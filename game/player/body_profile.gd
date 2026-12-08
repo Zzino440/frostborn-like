@@ -1,0 +1,32 @@
+class_name BodyProfile
+extends Resource
+## Un corpo e la sua taratura: tutto ciò che cambia da un corpo all'altro sta qui, un .tres accanto al modello del corpo.
+## Le regole che usano questi numeri sono in CharacterModel, la spiegazione in docs/character.md → "Taratura del corpo".
+
+@export var scene: PackedScene         ## modello importato col retarget sul profilo umanoide di Godot
+
+@export_group("Passi")
+@export var walk_speed := 1.5          ## m/s a cui la camminata non scivola
+@export var jog_speed := 4.5           ## m/s a cui la corsetta non scivola
+
+@export_group("Presa")
+## Centro del pugno chiuso nello spazio dell'osso RightHand (+Y dita, +X dal mignolo all'indice, +Z palmo):
+## si misura dalle articolazioni delle dita nella posa di presa (centro dell'anello che formano).
+@export var grip_center := Vector3.ZERO
+## Inclinazione della linea mignolo→indice verso le dita (gradi): il manico segue questa linea.
+@export var grip_tilt_deg := 0.0
+@export var grip_closed_diameter := 0.04   ## manico (m) che il pugno chiuso stringe esattamente
+@export var grip_open_diameter := 0.10     ## manico (m) per cui la mano resta del tutto aperta
+
+@export_group("Due mani")
+## Come porta gli oggetti a due mani mentre si muove: in spalla con la destra (posa di spalla e braccio destro, sopra la
+## locomozione). Non si disegna a mano: la cuoce tools/godot/bake_carry_two_handed.gd con l'IK, una volta per corpo.
+@export var carry_two_handed: Animation
+
+
+## Punto di presa della mano destra nello spazio dell'osso RightHand: +Y lungo il manico verso la testa (linea mignolo→indice),
+## +X verso il lato che colpisce (la direzione delle dita). Gli oggetti vi allineano il loro punto "Grip".
+func hand_socket() -> Transform3D:
+	return Transform3D(Basis(Vector3.BACK, deg_to_rad(grip_tilt_deg)) * Basis(Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1)),
+		grip_center)
+

@@ -85,7 +85,7 @@ Stessa convenzione di `art/README.md`; per ciò che dipende dal corpo si aggiung
   - `universal_animation_library/ual1_standard.glb`: 43 animazioni senza root motion, importate come **AnimationLibrary** (Godot toglie il suffisso `_Loop` e le mette in loop: `Idle`, `Walk`, `Jog_Fwd`, `Sprint`…).
   - `quaternius_bone_map.tres`: BoneMap scheletro Quaternius (nomi stile UE) → `SkeletonProfileHumanoid`, usata nel `.import` di ogni .glb (`_subresources` → `PATH:Armature/Skeleton3D` → `retarget/bone_map`). Lo scheletro diventa `%GeneralSkeleton`, le tracce `%GeneralSkeleton:Hips`…
 - Codice in `game/player/`:
-  - `character_appearance.gd` (`CharacterAppearance`): corpo, capelli, barba come scene.
+  - `character_appearance.gd` (`CharacterAppearance`): corpo (`BodyProfile`, vedi "Taratura del corpo"), capelli, barba come scene.
   - `character_model.gd` (`CharacterModel`): istanzia il corpo (ruotato di 180°: i glTF guardano verso +Z), sposta le mesh di capelli e barba sul suo scheletro (si legano alle ossa per nome), crea `hand_r` (`BoneAttachment3D` su `RightHand`) e un `AnimationTree`: `BlendSpace1D` sulla velocità (`Idle` 0, `Walk` 1,5 m/s, `Jog_Fwd` 4,5 m/s, `sync_mode` ciclico) e due `Blend2` per le dita (apertura secondo lo spessore, poi filtro sulle dita; vedi "Oggetti in mano").
   - `player.gd` passa la velocità orizzontale a `set_move_speed()`. Il sandbox mette l'oggetto in mano con `CharacterModel.hold()`.
 - Peso nel gioco (ETC2): corpo ~5 MB, capelli e barba ~2 MB l'uno (ognuno si porta dietro la sua copia della texture dei capelli), animazioni ~0,75 MB.
@@ -99,22 +99,34 @@ Due punti si allineano: il **punto di presa dell'oggetto** e quello **della mano
 - **Manico da 5 cm**: il pugno chiuso stringe 4 cm, a 5 la mano resta appena aperta e il manico non sembra uno stecco. `finish_model.py` stringe il manico se è più spesso (regola in `art/style-guide.md` → "Oggetti da impugnare"). Niente fisica: nei giochi la presa è una posa della mano su manici di spessore standard; dita "fisiche" o IK si usano in VR, qui la mano è grande 5–8 px.
 - **Punto di presa della mano**: `CharacterModel.hand_socket`, nello spazio dell'osso `RightHand` (+Y dita, +X dal mignolo all'indice, +Z palmo). Centro del pugno chiuso, +Y lungo la linea mignolo→indice. **Si tara una volta per corpo**: si misurano le articolazioni delle dita nella posa di presa (centro dell'anello che formano) e la linea tra le nocche di indice e mignolo. Per il corpo Quaternius: centro (0; 0,095; 0,025), linea inclinata di 13° verso le dita.
 - **Dita**: `CharacterModel.hold(oggetto)` porta le dita di ogni mano che impugna tra mano aperta (`A_TPose`) e pugno chiuso (`Idle`, pugni chiusi tutte e due) secondo `handle_diameter`: 4 cm = chiusa (`grip_closed_diameter`), 10 cm = aperta (`grip_open_diameter`); un manico più spesso sposta anche l'asse lontano dal palmo. Filtro solo sulle ossa delle dita, il resto del corpo continua ad animarsi. `hold(null)` = mani vuote.
-- Cambiando corpo si ritarano solo `hand_socket`, `two_hand_carry` ed `elbow_pole_l`; oggetti e posa delle dita restano validi (profilo umanoide).
+- Cambiando corpo si ritara solo il suo `BodyProfile` (vedi "Taratura del corpo"); oggetti e posa delle dita restano validi (profilo umanoide).
 
 ### A due mani
 
 - **Lo decide l'oggetto**: se ha anche il punto **`Grip2`** (`finish_model.py --grip2 <altezza_m>`) è a due mani, altrimenti a una. Niente flag nel codice o nei dati.
 - **`Grip2`** = mano sinistra, sullo stesso asse e con gli stessi assi di `Grip`. Destrorso: la sinistra sta più in basso (verso il fondo), la destra più in alto; mani a contatto = 10–11 cm tra i due punti (piccone: `Grip` 0,21, `Grip2` 0,10).
-- **Mano sinistra = specchio della destra**, non serve tararla: le mani del profilo umanoide sono simmetriche in X (misurato sul corpo Quaternius: pugno sinistro identico al destro specchiato). Il palmo sta dall'altro lato del manico: presa da ascia, polsi dallo stesso lato, pollici verso la testa (`MIRROR_X * hand_socket * MIRROR_Z`). Con lo specchio "di lato" il polso sinistro finiva oltre il manico e il braccio non ci arrivava.
-- **Posa di trasporto** (`CharacterModel.two_hand_carry`), finché non ci sono animazioni a due mani: l'oggetto sta davanti alla pancia, di traverso (fondo in basso a sinistra, testa in alto a destra) e segue l'osso `Chest`; le due braccia lo prendono con l'IK. Le animazioni di locomozione muovono gambe e busto, le braccia restano sul manico. Servono le due braccia in IK perché nelle animazioni a una mano la destra sta sul fianco e la sinistra non arriva al manico.
-- **IK** (modificatori di Godot 4.6+, in quest'ordine sotto lo scheletro, spenti con gli oggetti a una mano): `ModifierBoneTarget3D` sul petto (come un `BoneAttachment3D` ma aggiornato dentro i modificatori, niente ritardo di un frame) → per braccio `TwoBoneIK3D` (spalla-gomito-polso sul punto, gomito verso `elbow_pole_l`, il destro specchiato) → `CopyTransformModifier3D` (ruota la mano come il punto). Verificato: polsi a 0 cm e 0° dal bersaglio.
-- **Con le animazioni d'azione** (picconare, colpire a due mani), quando ci saranno: l'oggetto torna sulla mano destra (la posa la dà l'animazione) e resta in IK solo il braccio sinistro, sul `Grip2` seguito con un `ModifierBoneTarget3D` sulla mano destra. Stessi pezzi, cambia solo a cosa è agganciato l'oggetto.
+- **Mano sinistra = specchio della destra** (serve nelle animazioni d'azione), non serve tararla: le mani del profilo umanoide sono simmetriche in X (misurato sul corpo Quaternius: pugno sinistro identico al destro specchiato). Il palmo sta dall'altro lato del manico: presa da ascia, polsi dallo stesso lato, pollici verso la testa (`MIRROR_X * hand_socket * MIRROR_Z`). Con lo specchio "di lato" il polso sinistro finiva oltre il manico e il braccio non ci arrivava.
+- **Mentre si muove lo porta in spalla, con la sola destra** (`BodyProfile.carry_two_handed`): manico su e indietro oltre la spalla destra, testa dietro la spalla; il braccio sinistro resta libero e oscilla con la corsa. Scelta dall'utente tra quattro pose viste dalla camera di gioco (davanti al petto a due mani com'era prima, larga a due mani, in spalla, bassa lungo il fianco): dall'alto e da dietro le pose a due mani davanti al petto nascondono le braccia e il personaggio sembra senza braccia; in spalla l'attrezzo si legge bene. È anche come fanno di solito i giochi: due mani solo quando si colpisce.
+- **La posa è un'animazione cotta**, non IK a ogni frame: `tools/godot/bake_carry_two_handed.gd` (comando in testa allo script) mette l'attrezzo di riferimento (piccone v03) nella posa, porta il polso destro sul `Grip` con l'IK (`TwoBoneIK3D` + `CopyTransformModifier3D`) sopra `Idle` e salva le rotazioni di spalla, braccio e mano destri in `<corpo>_carry_two_handed.tres` accanto al profilo, che la riceve. Posa dell'attrezzo e gomito sono costanti nello script; si rilancia per ogni corpo nuovo. Nel BlendTree la posa si sovrappone alla locomozione (Blend2 `carry`) solo sulle ossa che la posa contiene. L'attrezzo sta nella mano destra come quelli a una mano.
+- **Con le animazioni d'azione** (picconare, colpire a due mani), quando ci saranno: l'animazione dà la posa con l'attrezzo nella destra; la sinistra va su `Grip2` con l'IK (`ModifierBoneTarget3D` sulla mano destra con sotto il punto `Grip2 * (MIRROR_X * hand_socket * MIRROR_Z)⁻¹`, poi `TwoBoneIK3D` senza pole + `CopyTransformModifier3D`), e le sue dita si chiudono come quelle della destra. Questo pezzo era già fatto e verificato (polso a 0 cm, gomito non spostato) ed è nella storia di git, commit `b9aac89`; si rimette quando arrivano le animazioni. Prima, con l'attrezzo davanti al petto e tutte e due le braccia in IK, in corsa un braccio entrava nel busto.
+
+## Taratura del corpo
+
+Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` accanto al suo modello (Quaternius: `assets/third_party/quaternius/universal_base_characters/superhero_male_profile.tres`). L'aspetto (`CharacterAppearance.body`) punta al profilo, non al `.glb`. È l'unico posto con numeri che dipendono dal corpo; le regole che li usano stanno in `CharacterModel`, la spiegazione qui.
+
+| Campo | Cosa | Quaternius |
+|---|---|---|
+| `scene` | modello del corpo (retarget sul profilo umanoide) | `superhero_male.glb` |
+| `walk_speed`, `jog_speed` | m/s a cui camminata e corsetta non scivolano | 1,5 / 4,5 (stime) |
+| `grip_center`, `grip_tilt_deg` | centro del pugno e inclinazione della linea mignolo→indice, spazio dell'osso `RightHand` | (0; 0,095; 0,025), 13° |
+| `grip_closed_diameter`, `grip_open_diameter` | manico stretto dal pugno chiuso / per cui la mano resta aperta | 0,04 / 0,10 m |
+| `carry_two_handed` | come porta gli oggetti a due mani mentre si muove (in spalla), cotta da `tools/godot/bake_carry_two_handed.gd` | `superhero_male_carry_two_handed.tres` |
 
 ## Da sistemare
 
 - Da fermo l'attrezzo sta in orizzontale in avanti: la posa `Idle` di Quaternius tiene i pugni girati. Serve una posa/animazione "fermo con attrezzo" (almeno per il braccio destro).
 - Velocità dei passi: `walk_speed`/`jog_speed` sono stime, i piedi possono scivolare un po'.
-- Posa a due mani: tarata a occhio sul corpo Quaternius (`two_hand_carry`), le mani stanno un po' basse (sotto l'ombelico); da rivedere col corpo definitivo o sostituire con un'animazione "fermo/corsa con attrezzo a due mani".
+- Trasporto in spalla: una sola posa ferma, in corsa il braccio destro non oscilla. Se sembra rigido si cuociono 2–3 pose (fermo, passo, corsa) con lo stesso strumento e si fondono come la locomozione.
 
 ## Piano
 
