@@ -24,6 +24,7 @@ Da `art/concept/<cartella>/<oggetto>/<id>_base_concept_vNN.png` a 2 candidati `.
 ## 3. Finitura e anteprima (Blender headless, ~15 s l'una)
 Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factory-startup --python <script> -- <args>`
 1. `tools/blender/finish_model.py -- <grezzo>.glb art/_inbox/<id>_3d/<id>_base_model_cand<N>.glb <dimensione_m>` (un oggetto, scala reale, origine al centro della base). Anche per la versione alta (`…_cand<N>_hires.glb`).
+   Oggetti da impugnare (strumenti, armi): aggiungi `--grip <altezza_m>` = dove sta il centro del pugno, misurato lungo il manico dalla sua estremità bassa (piccone 0,12). Crea il punto `Grip` sull'asse del manico (riga `GRIP` con l'inclinazione trovata); il gioco lo allinea alla mano.
 2. `tools/blender/preview_model.py -- <cand>.glb <cand>_preview.png` (6 viste: fronte, lato, retro, 3/4, visuale di gioco, wireframe).
 3. Controlla le righe `STATS`: tris e texture nel budget, dimensioni giuste.
 4. Scrivi `art/_inbox/<id>_3d/params.txt`: origine (concept), workflow e parametri, finitura, e per ogni candidato `candN: seed S, prompt_id <8 caratteri>, file: <nome grezzo>.glb` (anche le hires). La skill `pulizia` tiene i file citati qui.
@@ -31,7 +32,7 @@ Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factor
 ## 4. Revisione
 1. Mostra le anteprime in chat (Read del png) con le STATS, e di' quale preferisci e perché.
 2. Prova in gioco: copia il candidato scelto dall'utente in `playground/model_review/candidate.glb` (prima togli i `candidate*` vecchi, anche i png estratti da Godot). L'utente apre `playground/model_review/model_review.tscn` con F6: Tab cambia camera (orbita / gioco), F wireframe.
-   Oggetti da impugnare (strumenti, armi): proponi anche `playground/sandbox/sandbox.tscn` (F6) mettendo nell'Inspector del nodo `Sandbox` `held_item` = `playground/model_review/candidate.glb`, per vederlo in mano al personaggio in movimento; la presa si regola con `grip_offset`/`grip_rotation_deg`.
+   Oggetti da impugnare (strumenti, armi): proponi anche `playground/sandbox/sandbox.tscn` (F6) mettendo nell'Inspector del nodo `Sandbox` `held_item` = `playground/model_review/candidate.glb`, per vederlo in mano al personaggio in movimento. Se è impugnato male si corregge `--grip` (altezza) o, se il lato che colpisce è al contrario, si ruota `Grip` di 180° su Y: mai offset nel sandbox.
 3. Se va rifatto: cambia seed (forma) o tris/tex (dettaglio). Niente approvazione senza ok esplicito: poi `asset-approve`.
 
 ## Problemi noti
@@ -40,6 +41,7 @@ Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factor
 - `python -c` su più righe in Git Bash fallisce: usa `python - <<'EOF' … EOF`.
 - Godot estrae le texture del `.glb` in `candidate_*.png` accanto: sono ignorate da git (`candidate*`) ma vanno tolte quando cambi candidato.
 - Errore di copia della DLL di Terrain3D in esecuzione headless di Godot: succede con l'editor aperto, non dipende dal modello.
+- TRELLIS fa spesso il manico inclinato (piccone: 28°) e l'origine "centro della base" non sta sul manico: per questo `--grip` ricava l'asse del manico dal 40% basso del modello invece di mettere `Grip` in verticale sull'origine.
 - L'output grezzo di TRELLIS (700k tris, texture 4096, ~40 MB) non va mai nel gioco: passa sempre da `--tris/--tex` + `finish_model.py`.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

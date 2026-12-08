@@ -18,7 +18,8 @@ frostborn-like/              radice del progetto Godot (res://)
 ├─ art/                      sorgenti di lavoro, invisibili a Godot (.gdignore) — vedi art/README.md
 ├─ comfy/                    workflow e output ComfyUI (.gdignore)
 ├─ assets/                   ASPETTO: solo file finali approvati
-│  └─ items/ characters/ creatures/ environment/ ui/ audio/ fonts/
+│  ├─ items/ characters/ creatures/ environment/ ui/ audio/ fonts/
+│  └─ third_party/           asset di terzi provvisori (es. quaternius/: corpo e animazioni del PG), con licenza; si tolgono quando arrivano i nostri
 ├─ data/                     DEFINIZIONI (Resource .tres): items/ recipes/ creatures/ biomes/ …
 ├─ game/                     COMPORTAMENTO: scene + script, per funzione
 │  ├─ main/                  main.tscn (scena di avvio), autoload / stato globale
@@ -27,7 +28,7 @@ frostborn-like/              radice del progetto Godot (res://)
 │  ├─ items/                 scene e logica comuni degli oggetti
 │  ├─ systems/               inventory/ crafting/ building/ save/ …
 │  └─ ui/                    HUD, inventario, menu
-├─ tools/                    script di supporto fuori dal gioco (.gdignore): blender/preview_model.py (anteprima 6 viste di un .glb), blender/finish_model.py (scala reale e origine)
+├─ tools/                    script di supporto fuori dal gioco (.gdignore): blender/preview_model.py (anteprima 6 viste di un .glb), blender/finish_model.py (scala reale e origine), gltf_to_glb.py (.gltf+.bin+png → .glb unico, texture ≤1024)
 ├─ addons/                   plugin di Godot
 ├─ playground/               scene di prova (asset, prestazioni): mai referenziate dal gioco, escluse dall'export — vedi playground/README.md
 └─ docs/                     game design e decisioni di progetto

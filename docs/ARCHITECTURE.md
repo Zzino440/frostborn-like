@@ -38,7 +38,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 
 | Sistema | Documento | Codice | Stato |
 |---|---|---|---|
-| Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | deciso, base provvisoria da importare |
+| Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | base provvisoria Quaternius con animazioni nel sandbox; vestiti da fare |
 | Movimento e camera | — | `game/player/` | prova funzionante (`playground/sandbox`) |
 | Mappe: base, zone, nebbia, viaggio | [world.md](world.md) | `game/world/` | in definizione |
 | Terreno | [world.md](world.md) | Terrain3D | texture erba, terra, sottobosco approvate |

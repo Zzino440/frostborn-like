@@ -1,0 +1,8 @@
+Asset di Quaternius (quaternius.com), licenza CC0 1.0 Universal (pubblico dominio):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+- universal_base_characters/: "Universal Base Characters" [Standard], corpo superhero_male e capigliature "Rigged to Head Bone".
+  Ripacchettati in .glb con texture incorporate e ridotte a 1024 px (pelle "Light").
+- universal_animation_library/: "Universal Animation Library" [Standard], senza root motion.
+
+Base provvisoria del personaggio: si sostituisce con i nostri modelli (docs/character.md).

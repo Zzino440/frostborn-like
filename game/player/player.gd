@@ -7,6 +7,7 @@ extends CharacterBody3D
 @export var turn_speed := 12.0         ## quanto in fretta si gira verso la direzione di marcia
 
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
+@onready var model: CharacterModel = $Visual/CharacterModel
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -24,6 +25,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	move_and_slide()
+	model.set_move_speed(Vector2(velocity.x, velocity.z).length())
 
 	if dir.length_squared() > 0.01:
 		var yaw := atan2(-dir.x, -dir.z)
