@@ -16,6 +16,9 @@ $open = @{}
 Get-ChildItem -LiteralPath "$root\art\_inbox" -Recurse -File -Filter prompt.txt -ErrorAction SilentlyContinue |
     ForEach-Object { [regex]::Matches((Get-Content -LiteralPath $_.FullName -Raw), 'prompt_id:\s*([0-9a-f]{8})') } |
     ForEach-Object { $open[$_.Groups[1].Value] = $true }
+# ...e output che iniziano col nome di una cartella dell'inbox (es. inbox weapon_spear_3d -> weapon_spear_3d_c1_00001.glb):
+# le inbox dei modelli 3D non hanno prompt.txt
+$openNames = @(Get-ChildItem -LiteralPath "$rootrt\_inbox" -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name.ToLower() })
 
 # 3. Candidati alla pulizia: output grezzi nel progetto e nella cartella output di ComfyUI (prefisso frostborn-like)
 $targets = @()
@@ -23,7 +26,9 @@ $targets += Get-ChildItem -LiteralPath "$root\comfy\output" -File -ErrorAction S
 $targets += Get-ChildItem -LiteralPath "$comfyOut\frostborn-like" -Recurse -File -ErrorAction SilentlyContinue
 
 $del = $targets | Where-Object {
-    -not $refs[$_.Name.ToLower()] -and -not $open[$_.Name.Substring(0, [Math]::Min(8, $_.Name.Length))]
+    $name = $_.Name.ToLower()
+    -not $refs[$name] -and -not $open[$name.Substring(0, [Math]::Min(8, $name.Length))] -and
+    -not ($openNames | Where-Object { $name.StartsWith($_ + '_') })
 }
 $keep = $targets | Where-Object { $del -notcontains $_ }
 
