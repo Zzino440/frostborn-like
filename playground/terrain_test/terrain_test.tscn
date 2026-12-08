@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Terrain3DAssets" path="res://playground/terrain_test/terrain_test_assets.tres" id="1"]
+[ext_resource type="Script" path="res://playground/common/playground_camera.gd" id="3"]
+[ext_resource type="PackedScene" path="res://playground/common/debug_overlay.tscn" id="4"]
+
+[sub_resource type="Terrain3DMaterial" id="material"]
+world_background = 1
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[sub_resource type="CapsuleMesh" id="capsule"]
+radius = 0.3
+height = 1.8
+
+[node name="TerrainTest" type="Node3D"]
+
+[node name="Terrain3D" type="Terrain3D" parent="."]
+data_directory = "res://playground/terrain_test/terrain_data"
+material = SubResource("material")
+assets = ExtResource("1")
+light_target = NodePath("../Sun")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.556670, 0, 10, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="ScaleRef" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("capsule")
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 40.0
+script = ExtResource("3")
+
+[node name="DebugOverlay" parent="." instance=ExtResource("4")]

@@ -15,7 +15,7 @@ frostborn-like/            ← diventerà la radice del progetto Godot (res://)
 Le sottocartelle di `concept/`, `blender/` e `assets/` seguono **la stessa gerarchia**:
 `<macro>/<categoria>/<oggetto>/` → es. `items/tools/pickaxe/`.
 
-Macro previste: `items` (tools, weapons, resources, consumables), `characters`, `creatures`, `environment` (props, buildings, terrain), `ui` (icons, hud).
+Macro previste: `items` (tools, weapons, resources, consumables), `characters`, `creatures`, `environment` (props, buildings, ground = texture del terreno), `ui` (icons, hud).
 Le cartelle si creano solo quando serve la prima risorsa.
 
 ## Nomi dei file

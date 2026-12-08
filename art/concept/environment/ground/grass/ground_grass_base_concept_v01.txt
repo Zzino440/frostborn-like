@@ -1,0 +1,9 @@
+seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image, dense short meadow grass, soft green and olive tones with slight yellow variation, small clover patches, a few tiny scattered pebbles, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow
+seed: 731904
+batch: 4
+workflow: klein4b_t2i
+prompt_id: ae18ba31-49c8-42cc-b632-0384f56b9046
+candidato scelto: cand3
+file: comfy/output/ae18ba31_002.png
+tileabile: python comfy/tools/tile.py make (band 200)
+mappe: python comfy/tools/pbr.py (strength 3.0, rough 0.85)

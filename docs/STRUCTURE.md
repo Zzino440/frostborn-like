@@ -28,6 +28,7 @@ frostborn-like/              radice del progetto Godot (res://)
 │  ├─ systems/               inventory/ crafting/ building/ save/ …
 │  └─ ui/                    HUD, inventario, menu
 ├─ addons/                   plugin di Godot
+├─ playground/               scene di prova (asset, prestazioni): mai referenziate dal gioco, escluse dall'export — vedi playground/README.md
 └─ docs/                     game design e decisioni di progetto
 ```
 
@@ -55,3 +56,4 @@ frostborn-like/              radice del progetto Godot (res://)
 | Stile visivo e frasi di prompt | `art/style-guide.md` |
 | Convenzioni di nomi e cartelle degli asset | `art/README.md` |
 | Perché abbiamo deciso qualcosa | `docs/` |
+| Una scena per provare un asset o le prestazioni | `playground/` |

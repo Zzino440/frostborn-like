@@ -31,6 +31,32 @@ Varianti di inquadratura (da usare quando serve):
 
 Neve e ghiaccio non fanno parte dell'oggetto base: si aggiungono come variante/ambiente se serve.
 
+## Texture del terreno (tileabili)
+
+Prompt texture = `TEXTURE_HEAD` + `[superficie]` + `STYLE_TEXTURE`. Prefisso file `ground`, cartella `environment/ground`.
+
+**TEXTURE_HEAD**
+> seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image,
+
+**STYLE_TEXTURE**
+> stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow
+
+Superfici della prima mappa (frase `[superficie]`):
+
+| id | frase |
+|---|---|
+| `grass` | dense short meadow grass, soft green and olive tones with slight yellow variation, small clover patches, a few tiny scattered pebbles |
+
+Flusso (provato sull'erba, 2026-12-08):
+1. t2i Klein batch 4 → scegliere il candidato più **uniforme** (niente chiazze chiare o ciuffi grandi: ripetuti diventano motivi). Si giudica sull'anteprima ripetuta.
+2. `python comfy/tools/tile.py make <cand> <..._albedo_v01.png>` → senza giunture; controllo con `tile.py preview` (3×3).
+3. `python comfy/tools/pbr.py <..._albedo_v01.png> --pack-dir assets/environment/ground/<superficie>` → `_height`, `_normal` (OpenGL/Y+, come Godot), `_roughness`, tutte tileabili, accanto all'albedo; in `assets/` le due immagini RGBA per Terrain3D (`_albedo_height`, `_normal_roughness`).
+4. Approvazione: sorgenti (candidato + 4 mappe + `.txt`) in `art/concept/environment/ground/<superficie>/`, versioni impacchettate in `assets/environment/ground/<superficie>/`, riga in `art/catalog.md`.
+5. Import in Godot: nei due `.png.import` `compress/mode=2` (VRAM), `mipmaps/generate=true`, `compress/normal_map=2` (altrimenti la roughness nell'alfa si perde), `detect_3d/compress_to=0`. Prova in `playground/terrain_test/` (aggiungere la texture a `terrain_test_assets.tres`).
+Nomi: `ground_<superficie>_<variante>_<mappa>_v01.png` (mappa = albedo, normal, roughness, height).
+
+Le mappe normal/roughness/height si ricavano dall'albedo (non si generano): l'albedo non deve avere ombre o luci dipinte.
+
 ## Materiali (frasi per prompt e varianti)
 
 | id | frase prompt |
@@ -55,6 +81,7 @@ Si aggiungono categorie quando serve la prima risorsa (vedi `art/README.md`).
 ## Modelli e workflow
 
 - Concept da testo: FLUX.2 Klein 4B distilled fp8, 4 step, 1024², batch 4 — `comfy/workflows/klein4b_t2i.json`.
+- Texture tileabili: stesso t2i + `comfy/tools/tile.py` (giunture) + `comfy/tools/pbr.py` (mappe).
 - Modifiche a un'immagine: FLUX.2 Klein 4B Image Edit — `comfy/workflows/klein4b_edit.json`.
   Istruzione = cosa cambiare + "Keep everything else exactly the same: same shape, pose, colors, lighting and background."
 
@@ -63,3 +90,4 @@ Si aggiungono categorie quando serve la prima risorsa (vedi `art/README.md`).
 - 2026-12-08 — niente neve/ghiaccio sugli oggetti base (richiesta utente sul piccone).
 - 2026-12-08 — per modificare un'immagine si usa Image Edit, non si rigenera da zero (rigenerare cambia la forma).
 - 2026-12-08 — icone inventario = render del modello 3D finale con set fisso in Blender, non il concept ritagliato (il concept non corrisponde al modello e non esiste per le varianti di materiale). Ogni oggetto da inventario deve avere l'icona; stato tracciato in `art/catalog.md`.
+- 2026-12-08 — texture del terreno: tileabili, vista dall'alto, luce piatta; mappe PBR ricavate dall'albedo con script, non generate. Le giunture si tolgono con `tile.py` (spostamento di metà + fusione), non con Klein Edit: l'edit non toglie la linea della giuntura e sposta i colori.

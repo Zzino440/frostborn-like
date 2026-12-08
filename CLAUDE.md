@@ -24,6 +24,7 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 |---|---|
 | Nuovo concept da zero (es. "fammi un'accetta") | `asset-concept` |
 | Modificare un'immagine esistente senza rigenerarla | `asset-edit` |
+| Texture tileabile del terreno (erba, terra, sottobosco…) fino al test in Godot | `asset-texture` |
 | Approvare un candidato e archiviarlo | `asset-approve` |
 | Pulire output generati non più usati (anteprima + conferma, nel Cestino) | `pulizia` |
 
@@ -38,9 +39,17 @@ Regole comuni:
 Fonte di verità per riprendere in una nuova chat: aggiornala alla fine di ogni sessione di lavoro (cosa è fatto, cosa è in sospeso, decisioni prese).
 
 - Ambiente: ComfyUI Desktop v0.47.4 in `Z:\Zzino\Programs\Game Dev\Comfy UI\ComfyUI`, modelli FLUX.2 Klein 4B fp8 + qwen_3_4b + flux2-vae installati; comfy-mcp configurato in `.mcp.json`. Progetto Godot 4.7.2 creato, Godot MCP in `.mcp.json`. Blender, TRELLIS.2 e plugin GodotPrompter non ancora configurati.
-- Skill installate in `.claude/skills/` (asset-concept, asset-edit, asset-approve, pulizia).
-- Concept approvati (forme master): `art/concept/items/tools/pickaxe/tool_pickaxe_base_concept_v01.png`, `art/concept/items/tools/axe/tool_axe_base_concept_v01.png`, `art/concept/items/weapons/spear/weapon_spear_base_concept_v01.png` (lancia tutta di legno, punta intagliata e indurita al fuoco). Inbox vuota.
-- Da fare: per ogni modello 3D anche le icone delle sue varianti (skill da proporre alla prima icona); skill per texture tileabili (terreni, pareti) e per kit modulari d'ambiente (catacombe…); varianti di materiale; passaggio 3D con TRELLIS.2.
+- Skill installate in `.claude/skills/` (asset-concept, asset-edit, asset-approve, asset-texture, pulizia).
+- Concept approvati (forme master): `art/concept/items/tools/pickaxe/tool_pickaxe_base_concept_v01.png`, `art/concept/items/tools/axe/tool_axe_base_concept_v01.png`, `art/concept/items/weapons/spear/weapon_spear_base_concept_v01.png` (lancia tutta di legno, punta intagliata e indurita al fuoco). Texture terreno approvata: erba `ground_grass` base v01 (sorgenti in `art/concept/environment/ground/grass/`, impacchettate per Terrain3D in `assets/environment/ground/grass/`). Inbox vuota.
+- Godot: Terrain3D 1.1.0 abilitato; `playground/` con `terrain_test` (erba su terreno piatto, camera dall'alto, overlay FPS): ~120 FPS su PC (RTX 5070) col renderer Mobile, mai provato su un telefono vero.
+- Da fare: per ogni modello 3D anche le icone delle sue varianti (skill da proporre alla prima icona); altre superfici della prima mappa con `asset-texture` (terra, sottobosco, sentiero); skill per kit modulari d'ambiente (catacombe…); varianti di materiale; passaggio 3D con TRELLIS.2.
+
+## Addon Godot: segnalali sempre
+
+Quando un addon (Godot Asset Library, GitHub) può aiutare in modo sostanzioso il lavoro in corso, segnalalo all'utente, anche se non l'ha chiesto. Solo addon leggeri, compatibili con Godot 4.7 e il renderer Mobile, che non peggiorano le performance su mobile.
+- Ogni segnalazione dice: nome e link, **perché** lo segnali (quale problema del lavoro attuale risolve), **come ci aiuta** in concreto, il costo (peso, impatto sulle performance, licenza) e l'alternativa senza addon.
+- Annotalo in `TODO.md` → "Addon da valutare" (stato: proposto / installato / scartato, con il motivo).
+- Non installarlo senza l'ok dell'utente. Una volta installato va in `addons/`.
 
 ## Regola di auto-aggiornamento (importante)
 
