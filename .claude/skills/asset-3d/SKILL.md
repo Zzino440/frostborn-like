@@ -1,0 +1,44 @@
+---
+name: asset-3d
+description: Crea il modello 3D da gioco mobile di un asset partendo dal suo concept approvato (TRELLIS.2 in ComfyUI → finitura in Blender headless), nel budget di triangoli e texture della sua categoria, e lo mette in art/_inbox per la revisione (anteprima in chat + prova in Godot). Usala quando l'utente dice "fai il 3D del piccone", "crea il modello dell'accetta", "passiamo al 3D", "modello 3D di …", "genera la mesh", anche senza nominare la skill. Per approvare il modello scelto usa asset-approve.
+---
+
+# asset-3d
+
+Da `art/concept/<cartella>/<oggetto>/<id>_base_concept_vNN.png` a 2 candidati `.glb` pronti per il gioco in `art/_inbox/<id>_3d/`.
+
+## 1. Cosa serve
+- **id** (es. `tool_pickaxe`), concept approvato (riga in `art/catalog.md` con Concept `vNN`). Senza concept approvato: prima `asset-concept`.
+- **Budget** dalla categoria: `art/style-guide.md` → "Budget modelli 3D" (oggetti piccoli: `--tris 800 --tex 256`).
+- **Dimensione reale**: lato lungo in metri (piccone 0,7; accetta ~0,7; lancia ~2,0). Se non è ovvia, chiedila.
+
+## 2. Generazione (ComfyUI)
+1. `server_info` di comfy-mcp: ComfyUI Desktop deve essere avviato dall'utente.
+2. `upload_file` del concept (va nella cartella input di ComfyUI).
+3. Per ogni candidato (seed 100 e 200):
+   `python comfy/tools/prep3d.py --image <concept>.png --prefix frostborn-like/<id>_3d_c<N> --seed <S> --tris <T> --tex <X>`
+   poi `validate_workflow` e `run_workflow` (wait=false) sul file stampato, `job` action=wait. Un candidato alla volta: prep3d riscrive lo stesso workflow. Prima esecuzione ~2–4 min.
+4. **Versione alta per le icone**: stesso seed con `--tris 5000 --tex 1024` e prefisso `<id>_3d_c<N>_hires`. Se cambiano solo tris/tex, ComfyUI riusa la forma in cache e ci mette pochi secondi.
+5. Output in `Z:\Comfy-Desktop\ComfyUI-Shared\output\frostborn-like\<prefisso>_00001.glb`: copia da lì. Non usare `fetch_outputs` con le immagini inline.
+
+## 3. Finitura e anteprima (Blender headless, ~15 s l'una)
+Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factory-startup --python <script> -- <args>`
+1. `tools/blender/finish_model.py -- <grezzo>.glb art/_inbox/<id>_3d/<id>_base_model_cand<N>.glb <dimensione_m>` (un oggetto, scala reale, origine al centro della base). Anche per la versione alta (`…_cand<N>_hires.glb`).
+2. `tools/blender/preview_model.py -- <cand>.glb <cand>_preview.png` (6 viste: fronte, lato, retro, 3/4, visuale di gioco, wireframe).
+3. Controlla le righe `STATS`: tris e texture nel budget, dimensioni giuste.
+4. Scrivi `art/_inbox/<id>_3d/params.txt`: origine (concept), workflow e parametri, finitura, e per ogni candidato `candN: seed S, prompt_id <8 caratteri>, file: <nome grezzo>.glb` (anche le hires). La skill `pulizia` tiene i file citati qui.
+
+## 4. Revisione
+1. Mostra le anteprime in chat (Read del png) con le STATS, e di' quale preferisci e perché.
+2. Prova in gioco: copia il candidato scelto dall'utente in `playground/model_review/candidate.glb` (prima togli i `candidate*` vecchi, anche i png estratti da Godot). L'utente apre `playground/model_review/model_review.tscn` con F6: Tab cambia camera (orbita / gioco), F wireframe.
+3. Se va rifatto: cambia seed (forma) o tris/tex (dettaglio). Niente approvazione senza ok esplicito: poi `asset-approve`.
+
+## Problemi noti
+- Gli output di ComfyUI Desktop stanno in `Z:\Comfy-Desktop\ComfyUI-Shared\output`, non nella cartella dell'installazione.
+- `fetch_outputs` con immagini inline può chiudere la connessione ("Connection closed") anche se i file arrivano: copia i .glb direttamente dalla cartella condivisa.
+- `python -c` su più righe in Git Bash fallisce: usa `python - <<'EOF' … EOF`.
+- Godot estrae le texture del `.glb` in `candidate_*.png` accanto: sono ignorate da git (`candidate*`) ma vanno tolte quando cambi candidato.
+- Errore di copia della DLL di Terrain3D in esecuzione headless di Godot: succede con l'editor aperto, non dipende dal modello.
+- L'output grezzo di TRELLIS (700k tris, texture 4096, ~40 MB) non va mai nel gioco: passa sempre da `--tris/--tex` + `finish_model.py`.
+
+Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

@@ -23,6 +23,6 @@ Elimina solo **file generati e rifacibili**. Non tocca mai `art/concept/`, `art/
 5. Rispondi con: quanti file e MB eliminati, cosa è stato tenuto e perché.
 
 ## Problemi noti
-- Percorso di ComfyUI scritto nello script (`$comfyData`): se l'installazione si sposta, aggiornalo (vedi `server_info` di comfy-mcp, `workspace.desktop.data_dir`).
+- Gli output di ComfyUI Desktop NON stanno nella cartella `output` dell'installazione ma in `Z:\Comfy-Desktop\ComfyUI-Shared\output` (`$comfyOut` nello script). Se cambia, aggiornalo.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

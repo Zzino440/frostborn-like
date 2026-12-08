@@ -3,7 +3,7 @@
 param([switch]$Apply)
 
 $root = (Resolve-Path "$PSScriptRoot\..\..\..").Path
-$comfyData = 'Z:\Zzino\Programs\Game Dev\Comfy UI\ComfyUI\ComfyUI'
+$comfyOut = 'Z:\Comfy-Desktop\ComfyUI-Shared\output'  # output di ComfyUI Desktop (cartella condivisa, non quella dell'installazione)
 
 # 1. Riferimenti da tenere: nomi file citati nei .txt di art/ e assets/ e in art/catalog.md
 $refs = @{}
@@ -20,7 +20,7 @@ Get-ChildItem -LiteralPath "$root\art\_inbox" -Recurse -File -Filter prompt.txt 
 # 3. Candidati alla pulizia: output grezzi nel progetto e nella cartella output di ComfyUI (prefisso frostborn-like)
 $targets = @()
 $targets += Get-ChildItem -LiteralPath "$root\comfy\output" -File -ErrorAction SilentlyContinue
-$targets += Get-ChildItem -LiteralPath "$comfyData\output\frostborn-like" -Recurse -File -ErrorAction SilentlyContinue
+$targets += Get-ChildItem -LiteralPath "$comfyOut\frostborn-like" -Recurse -File -ErrorAction SilentlyContinue
 
 $del = $targets | Where-Object {
     -not $refs[$_.Name.ToLower()] -and -not $open[$_.Name.Substring(0, [Math]::Min(8, $_.Name.Length))]

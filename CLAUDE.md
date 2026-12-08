@@ -3,6 +3,8 @@
 Gioco mobile survival fantasy nordico (vichingo), camera isometrica dall'alto, in **Godot 4**.
 Questa cartella è la radice del progetto Godot 4.7.2 (`res://`): renderer Mobile, landscape (sensor), viewport 1280×720 stretch `canvas_items`/`expand`, compressione texture ETC2/ASTC. Scena principale `game/main/main.tscn` (vuota per ora).
 Godot: `Z:\Zzino\Programs\Game Dev\Godot_v4.7.2-stable_win64.exe\` (usa `Godot_Game_Engine_4.7.2_console.exe` per comandi da terminale/headless).
+Blender 5.3.1: `Z:\Zzino\Programs\Game Dev\Blender\blender.exe` (script headless: `blender.exe --background --python <script>`; l'MCP serve solo per il ritocco interattivo).
+Revisione modelli 3D (economica in token): 1) anteprima in chat con `blender.exe --background --factory-startup --python tools/blender/preview_model.py -- <in.glb> <out.png>` (6 viste + riga `STATS`, ~15 s); 2) l'utente approva in Godot con `playground/model_review/model_review.tscn` (F6) dopo che hai copiato il .glb in `playground/model_review/candidate.glb`.
 Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (ritocco) → Godot.
 
 ## Dove sta cosa
@@ -15,7 +17,7 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 - `comfy/workflows/` — workflow ComfyUI del progetto; `comfy/tools/prep.py` li prepara; `comfy/output/` output grezzi (`.gdignore`).
 - `.claude/skills/` — skill di progetto per gli asset.
 - `game/`, `data/`, `addons/`, `docs/` — vedi `docs/STRUCTURE.md`.
-- `.mcp.json` — server MCP del progetto: comfy-mcp, godot (`@coding-solo/godot-mcp`, via `cmd /c npx`).
+- `.mcp.json` — server MCP del progetto: comfy-mcp, godot (`@coding-solo/godot-mcp`, via `cmd /c npx`), blender (`uvx mcp-for-blender`, richiede l'addon `addon.py` attivo in Blender e Blender aperto).
 - Git: repo privata `github.com/Zzino440/frostborn-like`, branch `main`. Binari (png, glb, audio…) in Git LFS (`.gitattributes`), solo versioni approvate. Fuori da git, solo in locale: `art/blender/` e ogni `.blend`, `comfy/output/` (anche output TRELLIS), `.godot/` (dettagli in `art/README.md` → "Cosa va su git"). Commit e push solo su richiesta dell'utente.
 
 ## Asset: usa sempre le skill
@@ -25,6 +27,7 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 | Nuovo concept da zero (es. "fammi un'accetta") | `asset-concept` |
 | Modificare un'immagine esistente senza rigenerarla | `asset-edit` |
 | Texture tileabile del terreno (erba, terra, sottobosco…) fino al test in Godot | `asset-texture` |
+| Modello 3D da gioco mobile partendo dal concept approvato (TRELLIS.2 → Blender → prova in Godot) | `asset-3d` |
 | Approvare un candidato e archiviarlo | `asset-approve` |
 | Pulire output generati non più usati (anteprima + conferma, nel Cestino) | `pulizia` |
 
@@ -38,11 +41,11 @@ Regole comuni:
 
 Fonte di verità per riprendere in una nuova chat: aggiornala alla fine di ogni sessione di lavoro (cosa è fatto, cosa è in sospeso, decisioni prese).
 
-- Ambiente: ComfyUI Desktop v0.47.4 in `Z:\Zzino\Programs\Game Dev\Comfy UI\ComfyUI`, modelli FLUX.2 Klein 4B fp8 + qwen_3_4b + flux2-vae installati; comfy-mcp configurato in `.mcp.json`. Progetto Godot 4.7.2 creato, Godot MCP in `.mcp.json`. Blender, TRELLIS.2 e plugin GodotPrompter non ancora configurati.
-- Skill installate in `.claude/skills/` (asset-concept, asset-edit, asset-approve, asset-texture, pulizia).
-- Concept approvati (forme master): `art/concept/items/tools/pickaxe/tool_pickaxe_base_concept_v01.png`, `art/concept/items/tools/axe/tool_axe_base_concept_v01.png`, `art/concept/items/weapons/spear/weapon_spear_base_concept_v01.png` (lancia tutta di legno, punta intagliata e indurita al fuoco). Texture terreno approvata: erba `ground_grass` base v01 (sorgenti in `art/concept/environment/ground/grass/`, impacchettate per Terrain3D in `assets/environment/ground/grass/`). Inbox vuota.
+- Ambiente: ComfyUI Desktop v0.47.4 in `Z:\Zzino\Programs\Game Dev\Comfy UI\ComfyUI`, modelli FLUX.2 Klein 4B fp8 + qwen_3_4b + flux2-vae installati; comfy-mcp configurato in `.mcp.json`. Progetto Godot 4.7.2 creato, Godot MCP in `.mcp.json`. TRELLIS.2 installato (modelli in `Z:\Comfy-Desktop\ComfyUI-Shared\models`, workflow `comfy/workflows/trellis2_i2m.json` solo ramo TRELLIS.2); budget per categoria in `art/style-guide.md` → "Budget modelli 3D". Blender 5.3.1 installato, Blender MCP registrato in `.mcp.json` (addon da attivare). Plugin GodotPrompter attivo.
+- Skill installate in `.claude/skills/` (asset-concept, asset-edit, asset-3d, asset-approve, asset-texture, pulizia).
+- Concept approvati (forme master): `art/concept/items/tools/pickaxe/tool_pickaxe_base_concept_v01.png`, `art/concept/items/tools/axe/tool_axe_base_concept_v01.png`, `art/concept/items/weapons/spear/weapon_spear_base_concept_v01.png` (lancia tutta di legno, punta intagliata e indurita al fuoco). Texture terreno approvata: erba `ground_grass` base v01 (sorgenti in `art/concept/environment/ground/grass/`, impacchettate per Terrain3D in `assets/environment/ground/grass/`). Modello 3D approvato: piccone `assets/items/tools/pickaxe/tool_pickaxe_base_model_v01.glb` (800 tris, texture 256, 0,22 MB; versione alta per le icone in `art/blender/...`). Inbox vuota.
 - Godot: Terrain3D 1.1.0 abilitato; `playground/` con `terrain_test` (erba su terreno piatto, camera dall'alto, overlay FPS): ~120 FPS su PC (RTX 5070) col renderer Mobile, mai provato su un telefono vero.
-- Da fare: per ogni modello 3D anche le icone delle sue varianti (skill da proporre alla prima icona); altre superfici della prima mappa con `asset-texture` (terra, sottobosco, sentiero); skill per kit modulari d'ambiente (catacombe…); varianti di materiale; passaggio 3D con TRELLIS.2.
+- Da fare: per ogni modello 3D anche le icone delle sue varianti (skill da proporre alla prima icona); altre superfici della prima mappa con `asset-texture` (terra, sottobosco, sentiero); skill per kit modulari d'ambiente (catacombe…); varianti di materiale; modelli 3D di accetta e lancia con `asset-3d`; icona del piccone dal modello alto; rivedere il budget complessivo (`TODO.md`).
 
 ## Addon Godot: segnalali sempre
 

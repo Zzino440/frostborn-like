@@ -27,6 +27,7 @@ frostborn-like/              radice del progetto Godot (res://)
 │  ├─ items/                 scene e logica comuni degli oggetti
 │  ├─ systems/               inventory/ crafting/ building/ save/ …
 │  └─ ui/                    HUD, inventario, menu
+├─ tools/                    script di supporto fuori dal gioco (.gdignore): blender/preview_model.py (anteprima 6 viste di un .glb), blender/finish_model.py (scala reale e origine)
 ├─ addons/                   plugin di Godot
 ├─ playground/               scene di prova (asset, prestazioni): mai referenziate dal gioco, escluse dall'export — vedi playground/README.md
 └─ docs/                     game design e decisioni di progetto

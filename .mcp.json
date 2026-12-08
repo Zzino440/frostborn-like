@@ -20,6 +20,14 @@
       "env": {
         "GODOT_PATH": "Z:\\Zzino\\Programs\\Game Dev\\Godot_v4.7.2-stable_win64.exe\\Godot_Game_Engine_4.7.2_console.exe"
       }
+    },
+    "blender": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-for-blender"
+      ],
+      "env": {}
     }
   }
 }

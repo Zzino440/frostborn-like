@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/tool_axe"
+        "frostborn-like/ground_grass"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "A one-handed woodcutting axe: a straight brown wooden handle wrapped in leather straps with small rivets, a single dark iron axe head on top on one side only, the blade is a wide bearded crescent edge curving downward, a short flat poll on the back side of the head, simple and sturdy, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
+        "seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image, dense short meadow grass, soft green and olive tones with slight yellow variation, small clover patches, a few tiny scattered pebbles, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        58213,
+        731904,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              58213,
+              731904,
               "fixed"
             ]
           },

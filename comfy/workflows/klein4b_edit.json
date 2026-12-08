@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/test_edit"
+        "frostborn-like/ground_grass_seam"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "390cf9f3_000.png",
+        "work_offset.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Remove all the snow, ice, frost and snowflakes from the pickaxe. Keep everything else exactly the same: same shape, same pose and angle, same colors, same wooden handle with leather straps and rivets, same dark iron head, same lighting and same plain light grey background.",
-        5
+        "Remove the visible straight seam lines that cross the center of the image, one vertical and one horizontal, by repainting the grass across them so the grass blades, clovers and pebbles flow naturally with no visible lines. Keep everything else exactly the same: same grass, clovers, pebbles, colors, lighting and straight top-down view.",
+        5521
       ]
     }
   ],

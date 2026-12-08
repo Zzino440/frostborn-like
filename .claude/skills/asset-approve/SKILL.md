@@ -1,6 +1,6 @@
 ---
 name: asset-approve
-description: Approva un candidato di asset dall'inbox e lo archivia in art/concept con nome e cartella corretti, aggiorna art/catalog.md e svuota l'inbox. Usala quando l'utente dice "approva la 2", "va bene questa", "teniamo cand3", "ok salvala", "conferma questo concept", anche senza nominare la skill.
+description: Approva un candidato di asset dall'inbox (concept o modello 3D) e lo archivia con nome e cartella corretti (art/concept o assets), aggiorna art/catalog.md e svuota l'inbox. Usala quando l'utente dice "approva la 2", "va bene questa", "teniamo cand3", "ok salvala", "conferma questo concept", "il modello va bene", anche senza nominare la skill.
 ---
 
 # asset-approve
@@ -15,6 +15,15 @@ Solo con un ok **esplicito** dell'utente su un file preciso.
 5. Aggiorna `art/catalog.md`: riga `<p>_<o>` + variante (creala se manca, con Modello `—`, Icona `—` o `n/a` se non è un oggetto da inventario), colonna Concept = `vNN`, Stato = `concept ok`. Le note (seed, origine, "edit di … senza neve") vanno nel `.txt` del passo 4.
 6. Svuota la cartella inbox dell'oggetto: `Get-ChildItem -LiteralPath <dir> -File | Remove-Item`, poi rimuovi la cartella vuota. Gli originali restano in `comfy/output`.
 7. Rispondi con: percorso finale, riga di catalogo, e il prossimo passo logico (varianti di materiale, 3D, icona).
+
+## Modelli 3D (inbox `art/_inbox/<id>_3d/`, da `asset-3d`)
+Stessi passi, con queste differenze:
+- Destinazione: `assets/<cartella categoria>/<oggetto>/<id>_<variante>_model_vNN.glb` (file finale del gioco, va su git in LFS).
+- `.txt` accanto: origine (concept), workflow con seed/tris/tex, finitura (dimensione), risultato (tris, texture, misure), prompt_id e `file: <nome grezzo>.glb` dal `params.txt`; più la riga della versione alta.
+- Versione alta (`cand<N>_hires.glb`, per le icone): copiala in `art/blender/<cartella categoria>/<oggetto>/<id>_<variante>_model_vNN_hires.glb` (solo in locale, fuori da git).
+- Catalogo: colonna Modello = `vNN`, Stato = `modello ok`.
+- Togli anche `playground/model_review/candidate*` se contiene il candidato approvato o scartati.
+- Prossimo passo da proporre: l'icona dal modello alto.
 
 ## Problemi noti
 - `Remove-Item` con wildcard nel path è bloccato: usa la forma con `Get-ChildItem -LiteralPath`.

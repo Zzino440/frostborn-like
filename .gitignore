@@ -22,3 +22,6 @@ art/blender/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Candidato in revisione nel playground (sovrascritto a ogni modello)
+playground/model_review/candidate*

@@ -84,6 +84,22 @@ Si aggiungono categorie quando serve la prima risorsa (vedi `art/README.md`).
 - Texture tileabili: stesso t2i + `comfy/tools/tile.py` (giunture) + `comfy/tools/pbr.py` (mappe).
 - Modifiche a un'immagine: FLUX.2 Klein 4B Image Edit — `comfy/workflows/klein4b_edit.json`.
   Istruzione = cosa cambiare + "Keep everything else exactly the same: same shape, pose, colors, lighting and background."
+- Modelli 3D: TRELLIS.2 — `comfy/workflows/trellis2_i2m.json` preparato con `comfy/tools/prep3d.py`, poi `tools/blender/finish_model.py` (scala reale, origine alla base). Skill `asset-3d`.
+
+## Budget modelli 3D (mobile, camera isometrica)
+
+Gli oggetti si vedono da 6–14 m: un oggetto da 0,7 m occupa ~35–80 px su un telefono 1080p. Più dettaglio non si vede, pesa e basta.
+
+| Categoria | Triangoli | Texture (colore + ORM + normal) |
+|---|---|---|
+| Oggetti piccoli (tools, weapons, risorse) | 800–1500 | 256 |
+| Medi (mobili, casse, rocce piccole) | 1000–3000 | 512 |
+| Grandi (alberi, rocce, edifici) | 2000–6000 + LOD | 512–1024 |
+| Personaggi e creature | 5000–10000 | 1024 |
+
+- Si tiene la normal map: corregge le ombreggiature sporche della topologia decimata in automatico.
+- Dimensione reale: lato lungo in metri passato a `finish_model.py` (piccone 0,7 m).
+- Versione alta (5000 tris, texture 1024) tenuta solo in locale in `art/blender/...` per i render delle icone.
 
 ## Storico decisioni
 
@@ -91,3 +107,4 @@ Si aggiungono categorie quando serve la prima risorsa (vedi `art/README.md`).
 - 2026-12-08 — per modificare un'immagine si usa Image Edit, non si rigenera da zero (rigenerare cambia la forma).
 - 2026-12-08 — icone inventario = render del modello 3D finale con set fisso in Blender, non il concept ritagliato (il concept non corrisponde al modello e non esiste per le varianti di materiale). Ogni oggetto da inventario deve avere l'icona; stato tracciato in `art/catalog.md`.
 - 2026-12-08 — texture del terreno: tileabili, vista dall'alto, luce piatta; mappe PBR ricavate dall'albedo con script, non generate. Le giunture si tolgono con `tile.py` (spostamento di metà + fusione), non con Klein Edit: l'edit non toglie la linea della giuntura e sposta i colori.
+- 2026-12-08 — budget modelli 3D per categoria (tabella sopra), validato sul piccone v01: 800 tris + texture 256 = 0,22 MB contro 40 MB dell'output grezzo, silhouette e ombreggiatura invariate dalla visuale di gioco.
