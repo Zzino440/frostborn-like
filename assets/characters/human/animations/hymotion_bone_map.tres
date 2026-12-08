@@ -1,0 +1,28 @@
+[gd_resource type="BoneMap" format=3]
+
+[sub_resource type="SkeletonProfileHumanoid" id="SkeletonProfileHumanoid_hym"]
+
+[resource]
+profile = SubResource("SkeletonProfileHumanoid_hym")
+bone_map/Hips = &"Pelvis"
+bone_map/Spine = &"Spine1"
+bone_map/Chest = &"Spine2"
+bone_map/UpperChest = &"Spine3"
+bone_map/Neck = &"Neck"
+bone_map/Head = &"Head"
+bone_map/LeftShoulder = &"L_Collar"
+bone_map/LeftUpperArm = &"L_Shoulder"
+bone_map/LeftLowerArm = &"L_Elbow"
+bone_map/LeftHand = &"L_Wrist"
+bone_map/RightShoulder = &"R_Collar"
+bone_map/RightUpperArm = &"R_Shoulder"
+bone_map/RightLowerArm = &"R_Elbow"
+bone_map/RightHand = &"R_Wrist"
+bone_map/LeftUpperLeg = &"L_Hip"
+bone_map/LeftLowerLeg = &"L_Knee"
+bone_map/LeftFoot = &"L_Ankle"
+bone_map/LeftToes = &"L_Foot"
+bone_map/RightUpperLeg = &"R_Hip"
+bone_map/RightLowerLeg = &"R_Knee"
+bone_map/RightFoot = &"R_Ankle"
+bone_map/RightToes = &"R_Foot"

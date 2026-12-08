@@ -27,7 +27,7 @@ Non nominare giochi esistenti nei prompt: descrivere solo le qualità visive.
 
 Varianti di inquadratura (da usare quando serve):
 - per **TRELLIS / 3D**: preferire vista frontale o 3/4 con l'oggetto intero, senza ombre forti né oggetti accanto.
-- per **icone inventario**: NON dal concept. Render del modello 3D finale (una per variante di materiale) in Blender con un set fisso uguale per tutte: stessa camera 3/4, stessa luce, sfondo trasparente, 256 px, leggibile a 64 px. Il concept ritagliato solo come segnaposto finché il 3D non esiste.
+- per **icone inventario**: NON dal concept. Render del modello 3D finale (una per variante di materiale) in Blender con un set fisso uguale per tutte: stessa camera 3/4, stessa luce, sfondo trasparente, 256 px, leggibile a 64 px. Il set è `tools/blender/render_icon.py` (asse lungo dell'oggetto a 45°, testa in alto a destra, rollio 30°, camera ortografica frontale 15° dall'alto, luce key/fill/rim, senza contorno), dalla versione alta del modello. Il concept ritagliato solo come segnaposto finché il 3D non esiste.
 
 Neve e ghiaccio non fanno parte dell'oggetto base: si aggiungono come variante/ambiente se serve.
 
@@ -111,7 +111,18 @@ Strumenti e armi devono stare in mano al personaggio: la forma "massiccia e legg
 - **Punto di presa** `Grip` nel modello (`finish_model.py --grip <altezza_m>`, centro del pugno misurato lungo il manico dall'estremità bassa; piccone 0,12). Il gioco allinea `Grip` alla mano e chiude le dita in base allo spessore salvato nel modello.
 - **Concept**: nella descrizione dell'oggetto aggiungi la frase `long straight slender wooden handle` (o l'equivalente in altro materiale) e descrivi la testa come parte separata e più larga del manico.
 - Manici più grossi (clave, tronchi) sono possibili: si passa `--handle` col diametro voluto e la mano resta più aperta.
-- **A due mani** (piccone, asce grandi, lance, mazze): si aggiunge `--grip2 <altezza_m>`, punto della mano sinistra più in basso della destra (verso il fondo del manico); mani a contatto = `--grip` meno 10–11 cm (piccone: `--grip 0.21 --grip2 0.10`). Il manico deve avere almeno ~25 cm liberi sotto la testa. Senza `--grip2` l'oggetto si tiene a una mano. Quali oggetti sono a due mani lo decide l'utente (chiedilo prima del modello 3D).
+- **A due mani** (piccone, asce grandi, mazze; la lancia base no, è a una mano): si aggiunge `--grip2 <altezza_m>`, punto della mano sinistra più in basso della destra (verso il fondo del manico); mani a contatto = `--grip` meno 10–11 cm (piccone: `--grip 0.21 --grip2 0.10`). Il manico deve avere almeno ~25 cm liberi sotto la testa. Senza `--grip2` l'oggetto si tiene a una mano. Quali oggetti sono a due mani lo decide l'utente (chiedilo prima del modello 3D).
+
+## Interfaccia (kit UI)
+
+Direzione **D – Moderna, vetro scuro** (scelta tra quattro sul canvas del wireframe, `docs/ui.md`). Pulita e leggera: il carattere nordico lo danno le icone e i dettagli piccoli, non pannelli di legno o pietra.
+
+- **Pannelli**: scuri e semitrasparenti `rgba(16,18,18,0.74)`, bordo 1 px `rgba(255,255,255,0.18)`, angoli 14 px, ombra morbida. Sottile riga d'accento (48×3 px) in alto a sinistra sui pannelli grandi.
+- **Slot e pulsanti**: angoli 10 px; slot `rgba(255,255,255,0.07)`, bordo `rgba(255,255,255,0.24)`; slot vuoto `rgba(0,0,0,0.25)`; selezionato = bordo accento 3 px. Pulsanti tondi semitrasparenti con anello chiaro; ricarica = velo scuro che cala.
+- **Colore**: solo sulle azioni (attacco, contestuale, slot in mano, pulsante principale). Accento **ambra `#e3a24a`** con testo scuro `#15130f`. Vita `#d45a4a`, stamina `#e3c66a`; barre arrotondate su fondo `rgba(0,0,0,0.5)`.
+- **Testo**: `#f2f2ee`, secondario `#b9bfbb`. Font **Barlow Condensed SemiBold** per i titoli, **Barlow** (Regular, SemiBold, Bold) per testi e numeri; licenza OFL, si includono nel gioco: file e `OFL.txt` in `assets/fonts/barlow/`.
+- **Niente**: cornici di legno, cuoio o pietra, borchie, font medievali o gotici, gradienti vistosi, copia di forme di altri giochi (slot a rombo, barre a freccia, ardesia blu).
+- In Godot si fa con `StyleBoxFlat` (colore, bordo, raggio, ombra) in un solo `Theme`: niente texture 9-slice, più leggero sul telefono.
 
 ## Storico decisioni
 
@@ -123,3 +134,6 @@ Strumenti e armi devono stare in mano al personaggio: la forma "massiccia e legg
 - 2026-12-08 — oggetti da impugnare: manico dritto da 5 cm alla presa (prima 4 cm: troppo esile, l'utente lo voleva "più massiccio") e punto `Grip` nel modello (sezione "Oggetti da impugnare"). Motivo: il manico del piccone v01 (9,4 cm) era spesso il doppio del pugno e le dita entravano nel legno; nei giochi la presa si fa con pose della mano su manici di spessore standard, non con la fisica.
 - 2026-12-08 — oggetti a due mani: punto `Grip2` (mano sinistra) nel modello, sotto `Grip`; se c'è, il personaggio impugna a due mani in automatico (docs/character.md → "A due mani"). Il piccone diventa a due mani: `Grip` spostato da 0,12 a 0,21 per far stare la sinistra sotto la destra.
 - 2026-12-08 — oggetti a due mani mentre il personaggio si muove: in spalla con la sola destra (scelta dall'utente tra quattro pose viste dalla camera di gioco); a due mani davanti al petto, da dietro e dall'alto, le braccia sparivano. Le due mani solo nelle animazioni d'azione (docs/character.md → "A due mani").
+- 2026-12-08 — lancia base: 1,7 m, a una mano, `Grip` sulla fascia di cuoio a 0,35 m dal fondo (scelta utente).
+- 2026-12-08 — prima icona (lancia): set fisso in `tools/blender/render_icon.py`; senza contorno scuro (provato con contorno 3 px, l'utente ha scelto senza).
+- 2026-12-08 — kit UI: direzione D «Moderna, vetro scuro» (sezione "Interfaccia"). Scartate legno e ferro, cuoio e pergamena, pietra runica: l'utente le trovava "di vecchio", voleva un look moderno come quello dei survival mobile recenti. Accento ambra.

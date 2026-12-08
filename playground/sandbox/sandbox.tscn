@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="4"]
 [ext_resource type="Script" path="res://game/player/player_camera.gd" id="5"]
 [ext_resource type="PackedScene" path="res://playground/common/debug_overlay.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb" id="7"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1
@@ -29,6 +30,16 @@ albedo_color = Color(0.45, 0.45, 0.5, 1)
 [sub_resource type="BoxMesh" id="crate_mesh"]
 material = SubResource("mat_obstacle")
 
+[sub_resource type="SphereMesh" id="rock_mesh"]
+material = SubResource("mat_obstacle")
+radius = 0.38
+height = 0.84
+radial_segments = 7
+rings = 3
+
+[sub_resource type="SphereShape3D" id="rock_shape"]
+radius = 0.38
+
 [sub_resource type="BoxShape3D" id="crate_shape"]
 
 [sub_resource type="BoxMesh" id="pillar_mesh"]
@@ -40,7 +51,7 @@ size = Vector3(0.5, 2.5, 0.5)
 
 [node name="Sandbox" type="Node3D"]
 script = ExtResource("1")
-held_item = ExtResource("2")
+held_items = Array[PackedScene]([ExtResource("2"), ExtResource("7")])
 
 [node name="Terrain3D" type="Terrain3D" parent="."]
 data_directory = "res://playground/terrain_test/terrain_data"
@@ -50,6 +61,16 @@ collision_target = NodePath("../Player")
 light_target = NodePath("../Sun")
 
 [node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="PracticeRock" type="StaticBody3D" parent="."]
+position = Vector3(0.071, 0.292, -0.699)
+
+[node name="Mesh" type="MeshInstance3D" parent="PracticeRock"]
+mesh = SubResource("rock_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="PracticeRock"]
+position = Vector3(0, 0.04, 0)
+shape = SubResource("rock_shape")
 
 [node name="Shape" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("ground")
@@ -87,6 +108,19 @@ mesh = SubResource("pillar_mesh")
 shape = SubResource("pillar_shape")
 
 [node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Strike" type="Button" parent="UI"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -212.0
+offset_right = -24.0
+offset_top = -84.0
+offset_bottom = -28.0
+focus_mode = 0
+text = "Piccona [Spazio]"
 
 [node name="Joystick" type="VirtualJoystick" parent="UI"]
 anchors_preset = 2

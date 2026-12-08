@@ -1,0 +1,3 @@
+origine: art/blender/items/weapons/spear/weapon_spear_base_model_v01_hires.glb (modello v01, versione alta 5000 tris, texture 1024)
+script: tools/blender/render_icon.py (set fisso: asse lungo a 45°, testa in alto a destra, rollio 30°, camera ortografica frontale 15° dall'alto, luce key/fill/rim, Eevee Standard, sfondo trasparente, senza contorno)
+risultato: 256x256 PNG RGBA

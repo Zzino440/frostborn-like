@@ -23,7 +23,14 @@ Stessi passi, con queste differenze:
 - Versione alta (`cand<N>_hires.glb`, per le icone): copiala in `art/blender/<cartella categoria>/<oggetto>/<id>_<variante>_model_vNN_hires.glb` (solo in locale, fuori da git).
 - Catalogo: colonna Modello = `vNN`, Stato = `modello ok`.
 - Togli anche `playground/model_review/candidate*` se contiene il candidato approvato o scartati. Se `playground/sandbox/sandbox.tscn` ha `held_item` sul `candidate.glb`, puntalo al `.glb` approvato in `assets/` (altrimenti la scena non si apre più).
-- Prossimo passo da proporre: l'icona dal modello alto.
+- Prossimo passo da proporre: l'icona dal modello alto (skill `asset-icon`).
+
+## Icone (inbox `art/_inbox/<id>_icon/`, da `asset-icon`)
+Stessi passi, con queste differenze:
+- Destinazione: `assets/<cartella categoria>/<oggetto>/<id>_<variante>_icon_vNN.png`, accanto al modello (va su git in LFS).
+- `.txt` accanto: origine (versione alta del modello), script e set (`tools/blender/render_icon.py`), risultato (256x256 PNG RGBA).
+- Catalogo: colonna Icona = `vNN`; Stato = `completo` se Concept, Modello e Icona sono tutti pieni.
+- Prossimo passo da proporre: le icone delle altre varianti di materiale, se ci sono.
 
 ## Problemi noti
 - `Remove-Item` con wildcard nel path è bloccato: usa la forma con `Get-ChildItem -LiteralPath`.

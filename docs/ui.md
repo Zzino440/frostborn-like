@@ -1,0 +1,40 @@
+# Interfaccia (HUD, inventario, crafting)
+
+## In breve
+
+- Landscape 1280×720 (stretch `canvas_items`/`expand`), solo touch sul telefono.
+- Wireframe in grigio (solo disposizione): https://claude.ai/artifact/XzJ7kDGRks8oqULpgkrkLW — tre schermi cliccabili: HUD, inventario, crafting.
+- Dagli esempi di riferimento prendiamo le **convenzioni del genere** (dove stanno i comandi); cornici, icone, palette e font sono nostri e verranno dal kit UI in `art/style-guide.md`.
+
+## Decisioni
+
+- **Single player** (per ora): niente chat né nomi di altri giocatori nell'HUD. Se un giorno arriva il multiplayer, la chat va in basso al centro, sopra i menu rapidi.
+- **HUD**:
+  - in alto a sinistra: ritratto, vita, stamina (barra sottile), fame, sete, freddo, carico;
+  - in alto al centro: barra del nemico agganciato, solo quando c'è;
+  - in alto a destra: Missioni, Eroe, Opzioni e minimappa (tocco = mappa grande);
+  - sotto la minimappa: **Crafting sempre visibile**. Le ricette base si fanno ovunque, quelle avanzate chiedono una stazione (banco da lavoro, incudine…);
+  - a sinistra: tracker obiettivi riducibile;
+  - in basso a sinistra: joystick (`VirtualJoystick`), Corsa, Emote;
+  - in basso al centro: Zaino, Costruisci e la barra dell'esperienza col livello;
+  - in basso a destra, ad arco attorno al pollice: Attacco (pulsante grande, usa l'arma in mano), **2 abilità** con ricarica e pulsante **contestuale** temporaneo.
+- **Pulsante contestuale**: compare solo vicino a qualcosa e cambia nome (Accetta per un albero, Piccone per una roccia, Raccogli per un oggetto). Usa l'attrezzo giusto **anche se non è in mano**: lo prende dallo zaino, fa l'azione e torna all'arma. Perché: niente cambi manuali per raccogliere.
+- **5 slot rapidi** in basso a destra: tocco = impugna o usa (il cibo si mangia), pressione lunga = assegna. Lo slot in mano è evidenziato. Niente pulsante cibo separato: il cibo sta negli slot, per non avere doppioni.
+- **Inventario**: griglia 6×5 a sinistra, personaggio 3D ruotabile al centro con gli slot d'equipaggiamento di [character.md](character.md) (testa, torso, mani, gambe, piedi, schiena) più mano destra e sinistra, statistiche sotto.
+- **Crafting**: categorie a sinistra, griglia ricette, scheda di dettaglio con icona grande (render 3D), materiali posseduti/richiesti, quantità, pulsante Crea (spento se mancano materiali o la ricetta è bloccata).
+- **Kit grafico: direzione D «Moderna, vetro scuro»** (pannelli scuri semitrasparenti, bordi sottili, colore solo sulle azioni, accento ambra, font Barlow). Regole e colori in `art/style-guide.md` → "Interfaccia". Perché: le direzioni a tema materiale (legno, cuoio, pietra) sembravano vecchie.
+- Pulsanti touch di almeno 56–64 px a 720p; i comandi restano dentro la safe area (notch).
+
+## Da decidere
+
+- Icone dei pulsanti dell'HUD (Attacco, Corsa, Zaino, Crafting…): stile e come farle.
+- Auto-attacco / raccolta automatica (il pulsante "Auto" degli esempi): serve?
+- Indicatori di sopravvivenza definitivi (dipende da [gameplay.md](gameplay.md)).
+- Schermate ancora da disegnare: creazione del personaggio, mappa del mondo, costruzione, menu principale e opzioni.
+
+## Piano
+
+1. ~~Wireframe di HUD, inventario e crafting.~~
+2. ~~Kit UI nella style guide.~~ Font Barlow in `assets/fonts/barlow/` (importati). Prossimo: `Theme` di Godot con `StyleBoxFlat`.
+3. In Godot (`game/ui/`, grafica in `assets/ui/`): un solo `Theme` condiviso, Container per l'impaginazione, HUD su `CanvasLayer`, aggiornato con segnali dallo stato del giocatore.
+4. Prova su un telefono vero (leggibilità, pollici sopra i pulsanti).

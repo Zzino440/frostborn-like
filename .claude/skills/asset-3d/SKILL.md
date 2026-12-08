@@ -10,7 +10,7 @@ Da `art/concept/<cartella>/<oggetto>/<id>_base_concept_vNN.png` a 2 candidati `.
 ## 1. Cosa serve
 - **id** (es. `tool_pickaxe`), concept approvato (riga in `art/catalog.md` con Concept `vNN`). Senza concept approvato: prima `asset-concept`.
 - **Budget** dalla categoria: `art/style-guide.md` → "Budget modelli 3D" (oggetti piccoli: `--tris 800 --tex 256`).
-- **Dimensione reale**: lato lungo in metri (piccone 0,7; accetta ~0,7; lancia ~2,0). Se non è ovvia, chiedila.
+- **Dimensione reale**: lato lungo in metri (piccone 0,7; accetta ~0,7; lancia 1,7, a una mano, `--grip 0.35`). Se non è ovvia, chiedila.
 
 ## 2. Generazione (ComfyUI)
 1. `server_info` di comfy-mcp: ComfyUI Desktop deve essere avviato dall'utente.
@@ -23,7 +23,8 @@ Da `art/concept/<cartella>/<oggetto>/<id>_base_concept_vNN.png` a 2 candidati `.
 
 ## 3. Finitura e anteprima (Blender headless, ~15 s l'una)
 Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factory-startup --python <script> -- <args>`
-1. `tools/blender/finish_model.py -- <grezzo>.glb art/_inbox/<id>_3d/<id>_base_model_cand<N>.glb <dimensione_m>` (un oggetto, scala reale, origine al centro della base). Anche per la versione alta (`…_cand<N>_hires.glb`).
+1. `tools/blender/finish_model.py -- <grezzo>.glb art/_inbox/<id>_3d/<id>_base_model_cand<N>.glb <dimensione_m>` (un oggetto, scala reale, origine al centro della base). Anche per la versione alta (`…_cand<N>_hires.glb`). Percorsi **assoluti** (`Z:/...`) per input e output.
+   Se l'oggetto esce sdraiato lo script lo raddrizza da solo (riga `UPRIGHT`); guarda l'anteprima: se è capovolto (testa in basso) rifai con `--flip` (lancia: sempre `--flip`).
    Oggetti da impugnare (strumenti, armi): aggiungi `--grip <altezza_m>` = dove sta il centro del pugno, misurato lungo il manico dalla sua estremità bassa (piccone 0,12). Crea il punto `Grip` sull'asse del manico e stringe il manico a 5 cm (`--handle <diametro_m>` per cambiarlo): controlla la riga `GRIP` (inclinazione, diametro prima → dopo, dove inizia la testa). Il gioco allinea `Grip` alla mano e chiude le dita in base al diametro. Oggetti a due mani (chiedi all'utente quali sono): aggiungi `--grip2 <altezza_m>` = mano sinistra, 10–11 cm sotto `--grip` (piccone `--grip 0.21 --grip2 0.10`); con `Grip2` il personaggio lo prende a due mani da solo. Regole: `art/style-guide.md` → "Oggetti da impugnare".
 2. `tools/blender/preview_model.py -- <cand>.glb <cand>_preview.png` (6 viste: fronte, lato, retro, 3/4, visuale di gioco, wireframe).
 3. Controlla le righe `STATS`: tris e texture nel budget, dimensioni giuste.
@@ -43,6 +44,9 @@ Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factor
 - Errore di copia della DLL di Terrain3D in esecuzione headless di Godot: succede con l'editor aperto, non dipende dal modello.
 - TRELLIS fa manici spessi il doppio del pugno (piccone: 9,4 cm): le dita entravano nel legno. `--grip` li stringe a 5 cm (4 cm sembrava uno stecco); se la testa risulta "strozzata" o il manico si allarga prima della testa, controlla nella riga `GRIP` dove ha trovato la testa.
 - TRELLIS fa spesso il manico inclinato (piccone: 28°) e l'origine "centro della base" non sta sul manico: per questo `--grip` ricava l'asse del manico dal 40% basso del modello invece di mettere `Grip` in verticale sull'origine.
+- TRELLIS sdraia gli oggetti lunghi (lancia: asse lungo orizzontale, 90°): lo script assumeva l'oggetto in piedi, quindi asse del manico sbagliato e calcio deformato dallo stringimento. Ora `finish_model.py` raddrizza lungo l'asse principale; quale estremità va in alto non si capisce in automatico (la lancia è uscita sempre capovolta): `--flip`.
+- `preview_model.py` con percorsi relativi fallisce (`FileNotFoundError …_tmp_0.png`: Blender scrive i render altrove): usa percorsi assoluti.
+- Lancia (punta non più larga di 2× il manico): la "testa" trovata da `--grip` è la legatura sotto la punta (~1,07 m), va bene così: si stringe solo l'asta sotto.
 - L'output grezzo di TRELLIS (700k tris, texture 4096, ~40 MB) non va mai nel gioco: passa sempre da `--tris/--tex` + `finish_model.py`.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

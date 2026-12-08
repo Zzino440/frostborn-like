@@ -1,9 +1,10 @@
 """Finitura di un modello TRELLIS.2 per il gioco: scala reale, origine, un solo oggetto, export .glb pulito.
 
 Uso (Blender headless):
-  blender.exe --background --factory-startup --python tools/blender/finish_model.py -- <in.glb> <out.glb> <dimensione_m> [--grip <altezza_m> [--grip2 <altezza_m>] [--handle <diametro_m>]]
+  blender.exe --background --factory-startup --python tools/blender/finish_model.py -- <in.glb> <out.glb> <dimensione_m> [--flip] [--grip <altezza_m> [--grip2 <altezza_m>] [--handle <diametro_m>]]
 
 <dimensione_m> = lato più lungo dell'oggetto in metri (es. 0.7 per il piccone): il modello viene scalato in proporzione.
+Se TRELLIS lo fa sdraiato (lato lungo non verticale) lo raddrizza lungo l'asse principale; --flip = testa e base invertite.
 --grip = oggetti da impugnare: aggiunge il punto "Grip" sull'asse del manico, <altezza_m> dalla sua estremità bassa
   (centro del pugno). L'asse si ricava dal 40% basso del modello (il manico), quindi va bene anche se TRELLIS lo fa inclinato.
   Assi in Godot: +Y lungo il manico verso la testa, +X verso il lato che colpisce, nel piano principale dell'oggetto
@@ -48,6 +49,20 @@ obj = bpy.context.view_layer.objects.active
 for o in [o for o in bpy.context.scene.objects if o is not obj]:
     bpy.data.objects.remove(o, do_unlink=True)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+
+# In piedi: se il lato lungo non è verticale (TRELLIS a volte sdraia gli oggetti lunghi, es. la lancia), l'asse
+# principale del modello va su Z; resta in alto l'estremità che era più alta, --flip inverte le estremità.
+import numpy as np
+co = np.array([v.co[:] for v in obj.data.vertices])
+if (co.max(0) - co.min(0)).argmax() != 2 or "--flip" in args:
+    c = co - co.mean(0)
+    a = Vector(np.linalg.eigh(c.T @ c)[1][:, -1])
+    a = -a if a.z < 0 else a
+    a = -a if "--flip" in args else a
+    obj.data.transform(a.rotation_difference(Vector((0, 0, 1))).to_matrix().to_4x4())
+    obj.data.update()
+    bpy.context.view_layer.update()
+    print(f"UPRIGHT asse principale raddrizzato (era {a.angle(Vector((0, 0, 1))) * 57.2958:.1f} gradi dalla verticale)")
 
 # Scala: lato più lungo = size_m
 pts = [obj.matrix_world @ Vector(c) for c in obj.bound_box]

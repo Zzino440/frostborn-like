@@ -6,6 +6,7 @@ Visione d'insieme del gioco e indice dei documenti di dettaglio. Si aggiorna qua
 
 - Survival fantasy nordico (vichingo) per mobile, camera isometrica dall'alto, Godot 4.7 (renderer Mobile).
 - Si crea il personaggio, si parte da una **base** che si rende propria, si esce a esplorare **zone** generate ogni volta diverse per raccogliere risorse, loot e affrontare mostri, si torna alla base.
+- Single player (per ora).
 - Ispirazione: la **struttura di gioco** di Frostborn (base persistente, zone che si azzerano, loot sparso e dungeon). Solo le meccaniche: nomi, personaggi, grafica e musica sono nostri.
 
 ## Flusso di gioco
@@ -38,12 +39,12 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 
 | Sistema | Documento | Codice | Stato |
 |---|---|---|---|
-| Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | base provvisoria Quaternius con animazioni nel sandbox, oggetti a una e due mani; vestiti da fare |
+| Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | base Quaternius, picconata a due mani e affondo con lancia a una mano nel sandbox; vestiti da fare |
 | Movimento e camera | — | `game/player/` | prova funzionante (`playground/sandbox`) |
 | Mappe: base, zone, nebbia, viaggio | [world.md](world.md) | `game/world/` | in definizione |
 | Terreno | [world.md](world.md) | Terrain3D | texture erba, terra, sottobosco approvate |
 | Loot, dungeon, mostri, sopravvivenza, crafting | [gameplay.md](gameplay.md) | `game/systems/` | in definizione |
-| Interfaccia (HUD, inventario, creazione PG) | ui.md (da scrivere) | `game/ui/` | — |
+| Interfaccia (HUD, inventario, creazione PG) | [ui.md](ui.md) | `game/ui/` | wireframe di HUD, inventario e crafting; kit grafico scelto (moderna, vetro scuro); `Theme` da fare |
 | Salvataggio | (in questa pagina finché è piccolo) | `game/systems/save/` | — |
 | Asset (concept, modelli, texture) | `art/README.md`, `art/style-guide.md`, `art/catalog.md` | `assets/` | pipeline attiva |
 
@@ -54,7 +55,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | [world.md](world.md) | base, zone, generazione, reset, nebbia, mappa del mondo |
 | [gameplay.md](gameplay.md) | loot, dungeon, mostri, sopravvivenza, crafting, progressione |
 | [character.md](character.md) | corpo, aspetto, creazione PG, equipaggiamento visibile |
-| ui.md *(da scrivere)* | HUD, inventario, schermata di creazione, interfaccia della mappa del mondo |
+| [ui.md](ui.md) | HUD, inventario, crafting, schermata di creazione, interfaccia della mappa del mondo |
 | [STRUCTURE.md](STRUCTURE.md) | dove sta cosa nelle cartelle del progetto |
 
 ## Regole per i documenti

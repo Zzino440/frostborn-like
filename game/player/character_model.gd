@@ -5,6 +5,8 @@ extends Node3D
 ## (docs/character.md), quindi corpo e animazioni si sostituiscono senza toccare questo script.
 
 const ANIMATIONS := preload("res://assets/third_party/quaternius/universal_animation_library/ual1_standard.glb")
+const PICKAXE_STRIKE := preload("res://game/player/pickaxe_strike.tres")
+const SPEAR_THRUST := preload("res://game/player/spear_thrust.tres")
 @export var appearance: CharacterAppearance
 
 var body: BodyProfile                  ## il corpo scelto nell'aspetto, con la sua taratura
@@ -13,6 +15,40 @@ var hand_r: BoneAttachment3D           ## qui si agganciano attrezzi e armi tenu
 
 var _tree: AnimationTree
 var _held: Node3D
+
+func strike() -> void:
+	if not is_striking():
+		_tree["parameters/strike/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+
+func is_striking() -> bool:
+	return _tree["parameters/strike/active"] or _tree["parameters/strike/request"] == AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+
+
+## Seleziona il colpo dell'oggetto equipaggiato. Il colpo agisce solo sulle ossa
+## che l'animazione contiene: quelle che mancano (es. le dita nelle animazioni di HY-Motion) restano della presa.
+## Ogni variante ha un nome suo nella libreria: sostituendo la clip sotto lo stesso nome l'AnimationTree ne terrebbe la durata vecchia.
+func set_strike_animation(clip: Animation) -> void:
+	var library := _tree.get_animation_library(&"body")
+	var tree := _tree.tree_root as AnimationNodeBlendTree
+	var strike := tree.get_node(&"strike")
+	strike.fadein_time = 0.06 if clip == SPEAR_THRUST else 0.18
+	strike.fadeout_time = 0.10 if clip == SPEAR_THRUST else 0.23
+	var strike_clip := tree.get_node(&"strike_clip") as AnimationNodeAnimation
+	var old := _tree.get_animation(strike_clip.animation)
+	for track in old.get_track_count():
+		strike.set_filter_path(old.track_get_path(track), false)
+	var clip_name := &""
+	for name in library.get_animation_list():
+		if library.get_animation(name) == clip:
+			clip_name = name
+			break
+	if clip_name.is_empty():
+		clip_name = StringName("strike_%d" % library.get_animation_list().size())
+		library.add_animation(clip_name, clip)
+	strike_clip.animation = StringName("body/" + clip_name)
+	for track in clip.get_track_count():
+		strike.set_filter_path(clip.track_get_path(track), true)
+	strike.filter_enabled = true
 
 
 func _ready() -> void:
@@ -123,11 +159,21 @@ func _setup_animations(model: Node3D) -> void:
 	root.connect_node(&"grip", 0, previous)
 	root.connect_node(&"grip", 1, &"curl")
 	previous = &"grip"
-	root.connect_node(&"output", 0, previous)
+	var strike_clip := AnimationNodeAnimation.new()
+	strike_clip.animation = &"body/pickaxe_strike"
+	var strike := AnimationNodeOneShot.new()
+	strike.fadein_time = 0.18
+	strike.fadeout_time = 0.23
+	root.add_node(&"strike_clip", strike_clip)
+	root.add_node(&"strike", strike)
+	root.connect_node(&"strike", 0, previous)
+	root.connect_node(&"strike", 1, &"strike_clip")
+	root.connect_node(&"output", 0, &"strike")
 
 	_tree = AnimationTree.new()
 	_tree.add_animation_library(&"ual", ANIMATIONS)
 	var body_library := AnimationLibrary.new()
+	body_library.add_animation(&"pickaxe_strike", PICKAXE_STRIKE)
 	if body.carry_two_handed:
 		body_library.add_animation(&"carry_two_handed", body.carry_two_handed)
 	_tree.add_animation_library(&"body", body_library)

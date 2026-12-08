@@ -1,0 +1,3 @@
+origine: art/blender/items/tools/pickaxe/tool_pickaxe_base_model_v03_hires.glb (modello v03, versione alta 5000 tris, texture 1024; ricavata dalla v01_hires con finish_model.py 0.7 --grip 0.21 --grip2 0.10)
+script: tools/blender/render_icon.py (set fisso: asse lungo a 45°, testa in alto a destra, rollio 30°, camera ortografica frontale 15° dall'alto, luce key/fill/rim, Eevee Standard, sfondo trasparente, senza contorno)
+risultato: 256x256 PNG RGBA

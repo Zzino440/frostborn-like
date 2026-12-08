@@ -1,0 +1,33 @@
+---
+name: asset-icon
+description: Crea l'icona inventario di un oggetto (strumento, arma, risorsa, consumabile) renderizzando in Blender headless la versione alta del suo modello 3D approvato con il set fisso del progetto (diagonale, camera ortografica, sfondo trasparente, 256 px), la controlla a 256 e 64 px e la mette in art/_inbox per l'ok. Usala quando l'utente dice "fai l'icona della lancia", "icona inventario di …", "render dell'icona", "icona del piccone", "mancano le icone", anche senza nominare la skill. Per approvarla usa asset-approve.
+---
+
+# asset-icon
+
+Da `art/blender/<cartella>/<oggetto>/<id>_<variante>_model_vNN_hires.glb` all'icona `<id>_<variante>_icon_cand1.png` in `art/_inbox/<id>_icon/`.
+Regole di stile: `art/style-guide.md` → icone inventario. Mai dal concept.
+
+## 1. Cosa serve
+- Modello approvato: riga in `art/catalog.md` con Modello `vNN`. Senza modello: prima `asset-3d`.
+- Versione alta: `art/blender/<cartella>/<oggetto>/<id>_<variante>_model_vNN_hires.glb` (stessa `vNN` del modello). Se manca, rigenerala con `asset-3d` passo 2.4 (stesso seed del `.txt` del modello, `--tris 5000 --tex 1024`) e finiscila con gli **stessi** argomenti di `finish_model.py` del modello (`--flip`, `--grip`…, scritti nel `.txt`).
+  Se il modello è una rifinitura di una versione precedente (es. piccone v03 = v01 + `--grip`), basta passare la hires di quella versione a `finish_model.py` con gli argomenti della nuova (piccone: `v01_hires` → `0.7 --grip 0.21 --grip2 0.10` → `v03_hires`); controlla che la riga `GRIP` coincida con quella del `.txt`.
+- Una icona per variante di materiale.
+
+## 2. Render (Blender headless, ~10 s)
+```
+"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factory-startup --python tools/blender/render_icon.py -- <hires.glb> <inbox>/<id>_<variante>_icon_cand1.png --check <inbox>/check_cand1.png
+```
+Percorsi **assoluti** (`Z:/...`). Il set è fisso nello script (asse lungo a 45°, testa in alto a destra, rollio 30°, camera ortografica frontale 15° dall'alto, luce key/fill/rim, senza contorno, 256 px): non cambiarlo per un singolo oggetto. Se va cambiato, vale per tutte le icone: chiedilo all'utente, aggiorna la style guide e rifai le icone esistenti.
+Scrivi `<inbox>/params.txt`: origine (hires), script, eventuali note.
+
+## 3. Revisione
+1. Mostra all'utente `check_cand1.png` con `SendUserFile` (sfondo scuro e chiaro, a 256 e a 64 px): a 64 px l'oggetto si deve riconoscere.
+2. Se la testa finisce in basso a sinistra, la versione alta è capovolta: va rifinita con `--flip` (passo 1), non si ruota l'icona.
+3. Niente approvazione senza ok esplicito: poi `asset-approve` (sezione "Icone").
+
+## Problemi noti
+- Percorsi relativi a Blender: i render finiscono altrove (`FileNotFoundError`): usa percorsi assoluti.
+- Due render dello stesso modello hanno pixel identici ma file diversi (metadati PNG): per confrontarli usa PIL (`ImageChops.difference`), non `cmp`.
+
+Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

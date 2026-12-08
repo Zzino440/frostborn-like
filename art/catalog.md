@@ -10,9 +10,9 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 
 | Oggetto | Cartella | Variante | Concept | Modello | Icona | Stato |
 |---|---|---|---|---|---|---|
-| tool_pickaxe | items/tools/pickaxe | base | v01 | v03 (v01 + punti Grip/Grip2, a due mani + manico 5 cm) | — | modello ok |
+| tool_pickaxe | items/tools/pickaxe | base | v01 | v03 (v01 + punti Grip/Grip2, a due mani + manico 5 cm) | v01 | completo |
 | tool_axe | items/tools/axe | base | v01 | — | — | concept ok |
-| weapon_spear | items/weapons/spear | base | v01 | — | — | concept ok |
+| weapon_spear | items/weapons/spear | base | v01 | v01 (1,7 m, a una mano, punto Grip) | v01 | completo |
 | ground_grass | environment/ground/grass | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
 | ground_dirt | environment/ground/dirt | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
 | ground_forest_floor | environment/ground/forest_floor | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |

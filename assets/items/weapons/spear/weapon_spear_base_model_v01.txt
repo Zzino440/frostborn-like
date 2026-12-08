@@ -1,0 +1,6 @@
+origine: art/concept/items/weapons/spear/weapon_spear_base_concept_v01.png
+workflow: comfy/workflows/trellis2_i2m.json via comfy/tools/prep3d.py, seed 100, --tris 800 --tex 256, prompt_id 4dc1dfa7
+finitura: tools/blender/finish_model.py 1.7 --flip --grip 0.35 (--handle 0.05 di default): TRELLIS l'ha fatta sdraiata e capovolta (raddrizzata + --flip); a una mano, punto Grip sulla fascia di cuoio a 35 cm dall'estremità bassa, asta stretta da 9,4 a 5 cm fino alla legatura sotto la punta (1,07 m)
+risultato: 800 triangoli, 3 texture 256 (colore, ORM, normal), 0,13 x 0,17 x 1,70 m, 0,18 MB
+file: weapon_spear_3d_c1_00001.glb
+versione alta (icone): art/blender/items/weapons/spear/weapon_spear_base_model_v01_hires.glb — seed 100, --tris 5000 --tex 1024, prompt_id 1e225228, 5000 triangoli, texture 1024, 1,81 MB, file: weapon_spear_3d_c1_hires_00001.glb

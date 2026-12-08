@@ -15,6 +15,10 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dir := Vector3(input.x, 0.0, input.y)
+	if model.is_striking():
+		dir = Vector3.ZERO
+		velocity.x = 0
+		velocity.z = 0
 	var cam := get_viewport().get_camera_3d()
 	if cam:
 		dir = dir.rotated(Vector3.UP, cam.global_rotation.y)

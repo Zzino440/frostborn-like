@@ -29,4 +29,3 @@ extends Resource
 func hand_socket() -> Transform3D:
 	return Transform3D(Basis(Vector3.BACK, deg_to_rad(grip_tilt_deg)) * Basis(Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1)),
 		grip_center)
-

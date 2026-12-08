@@ -1,0 +1,57 @@
+{
+  "1": {
+    "class_type": "HYMotionLoadLLM",
+    "_meta": {"title": "Load text encoder (Qwen3 8B 4-bit)"},
+    "inputs": {"model_name": "Qwen3-8B-bnb-4bit", "quantization": "bnb-4bit", "offload_to_cpu": false}
+  },
+  "2": {
+    "class_type": "HYMotionLoadNetwork",
+    "_meta": {"title": "Load HY-Motion Lite"},
+    "inputs": {"model_name": "HY-Motion-1.0-Lite"}
+  },
+  "3": {
+    "class_type": "HYMotionEncodeText",
+    "_meta": {"title": "Motion prompt"},
+    "inputs": {
+      "llm": ["1", 0],
+      "text": "A person holds a pickaxe with both hands, raises it high over the right shoulder, swings it down hard to strike the ground in front, then pulls it back up."
+    }
+  },
+  "4": {
+    "class_type": "HYMotionGenerate",
+    "_meta": {"title": "Generate motion"},
+    "inputs": {
+      "network": ["2", 0],
+      "conditioning": ["3", 0],
+      "duration": 3.0,
+      "seed": 42,
+      "cfg_scale": 5.0,
+      "num_samples": 2
+    }
+  },
+  "5": {
+    "class_type": "HYMotionPreview",
+    "_meta": {"title": "Preview sample 1"},
+    "inputs": {"motion_data": ["4", 0], "sample_index": 0, "frame_step": 6, "image_size": 512}
+  },
+  "6": {
+    "class_type": "SaveImage",
+    "_meta": {"title": "Save preview sample 1"},
+    "inputs": {"images": ["5", 0], "filename_prefix": "hymotion/preview_s1"}
+  },
+  "7": {
+    "class_type": "HYMotionPreview",
+    "_meta": {"title": "Preview sample 2"},
+    "inputs": {"motion_data": ["4", 0], "sample_index": 1, "frame_step": 6, "image_size": 512}
+  },
+  "8": {
+    "class_type": "SaveImage",
+    "_meta": {"title": "Save preview sample 2"},
+    "inputs": {"images": ["7", 0], "filename_prefix": "hymotion/preview_s2"}
+  },
+  "9": {
+    "class_type": "HYMotionSaveNPZ",
+    "_meta": {"title": "Save motion data (NPZ)"},
+    "inputs": {"motion_data": ["4", 0], "output_dir": "hymotion_npz", "filename_prefix": "motion"}
+  }
+}
