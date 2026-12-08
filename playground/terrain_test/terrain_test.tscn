@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Terrain3DAssets" path="res://playground/terrain_test/terrain_test_assets.tres" id="1"]
+[ext_resource type="Terrain3DAssets" path="res://game/world/terrain/terrain_assets.tres" id="1"]
 [ext_resource type="Script" path="res://playground/common/playground_camera.gd" id="3"]
-[ext_resource type="PackedScene" path="res://playground/common/debug_overlay.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/ui/debug/debug_overlay.tscn" id="4"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1

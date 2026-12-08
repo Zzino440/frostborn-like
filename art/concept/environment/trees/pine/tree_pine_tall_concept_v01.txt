@@ -1,0 +1,7 @@
+a very tall slender old nordic pine tree, whole tree from the roots to the pointed tip, long straight trunk with rough deeply cracked dark brown bark and a few thick roots flaring out at the base, the lower half of the trunk is completely bare with a few short broken dead branch stubs, the foliage is only on the upper half: three small sparse separate layers of drooping branches covered in dark blue-green needle foliage, each layer a simple chunky clump, narrow crown with a pointed top, trunk clearly visible between the layers, no ground, no grass, no rocks, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 905512
+batch: 4
+workflow: klein4b_t2i
+prompt_id: d594d645-3d39-4d75-b576-80dab4f7613f
+
+file: comfy/output/d594d645_003.png

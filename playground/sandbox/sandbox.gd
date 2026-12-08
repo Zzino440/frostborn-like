@@ -3,7 +3,8 @@ extends Node3D
 ## Si cambia con i pulsanti in alto a destra o coi tasti 1…9 (0 = mani vuote).
 ## La presa viene dal punto "Grip" dell'oggetto e dal punto di presa della mano (CharacterModel.hand_socket).
 ## Il menu sopra "Piccona" (o il tasto V) sceglie l'animazione del colpo: quella attuale o una candidata
-## in `anim_candidates/` (.glb importati come AnimationLibrary, es. da tools/blender/hymotion_npz_to_glb.py).
+## in `anim_candidates/` (.glb importati come AnimationLibrary, es. da tools/blender/hymotion_npz_to_glb.py,
+## oppure .tres con una Animation già cotta).
 
 const CANDIDATES := "res://playground/sandbox/anim_candidates/"
 
@@ -42,11 +43,15 @@ func _add_strike_variants() -> void:
 	_strike_clips.append(CharacterModel.PICKAXE_STRIKE)
 	_variant.add_item("Colpo: attuale [V]")
 	for file in DirAccess.get_files_at(CANDIDATES):
-		if file.get_extension() != "glb":
-			continue
-		var library := load(CANDIDATES + file) as AnimationLibrary
-		for clip_name in library.get_animation_list():
-			_strike_clips.append(library.get_animation(clip_name))
+		var clips: Array[Animation] = []
+		if file.get_extension() == "glb":
+			var library := load(CANDIDATES + file) as AnimationLibrary
+			for clip_name in library.get_animation_list():
+				clips.append(library.get_animation(clip_name))
+		elif file.get_extension() == "tres":   # clip già cotta, es. da tools/godot/bake_left_grip.gd
+			clips.append(load(CANDIDATES + file) as Animation)
+		for clip in clips:
+			_strike_clips.append(clip)
 			_variant.add_item("Colpo: " + file.get_basename())
 	_variant.item_selected.connect(_set_strike_variant)
 

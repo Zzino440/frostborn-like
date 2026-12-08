@@ -40,8 +40,8 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | Sistema | Documento | Codice | Stato |
 |---|---|---|---|
 | Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | base Quaternius, picconata a due mani e affondo con lancia a una mano nel sandbox; vestiti da fare |
-| Movimento e camera | — | `game/player/` | prova funzionante (`playground/sandbox`) |
-| Mappe: base, zone, nebbia, viaggio | [world.md](world.md) | `game/world/` | in definizione |
+| Movimento e camera | — | `game/player/` | funzionante nella base e nel sandbox |
+| Mappe: base, zone, nebbia, viaggio | [world.md](world.md) | `game/world/` | base disegnata a mano (bozza da ritoccare) con nebbia e uscita, avviata da `main.tscn`; cambio di mappa da fare |
 | Terreno | [world.md](world.md) | Terrain3D | texture erba, terra, sottobosco approvate |
 | Loot, dungeon, mostri, sopravvivenza, crafting | [gameplay.md](gameplay.md) | `game/systems/` | in definizione |
 | Interfaccia (HUD, inventario, creazione PG) | [ui.md](ui.md) | `game/ui/` | wireframe di HUD, inventario e crafting; kit grafico scelto (moderna, vetro scuro); `Theme` da fare |

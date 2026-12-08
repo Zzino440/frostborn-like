@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.42, 0.41, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="mesh"]
+material = SubResource("stone")
+radius = 0.6
+height = 0.8
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.45
+
+[node name="Rock" type="StaticBody3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")

@@ -1,0 +1,7 @@
+Turn it into a dead dry pine tree: remove all the green needle foliage, leaving only the bare trunk with many bare grey-brown leafless dead branches pointing slightly downward, broken tip at the top, pale weathered bark with some peeled patches. Keep everything else exactly the same: same painterly style, same dark brown cracked bark, same flaring roots, same dark blue-green needle color, same lighting and plain light grey background.
+origine: art/concept/environment/trees/pine/tree_pine_base_concept_v01.png
+seed: 71503
+workflow: klein4b_edit
+prompt_id: 231a41e8-3706-4ccf-a8d6-a8bdbb3b81cc
+
+file: comfy/output/231a41e8_000.png

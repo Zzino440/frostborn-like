@@ -54,7 +54,7 @@ Flusso (provato sull'erba, 2026-12-08):
 2. `python comfy/tools/tile.py make <cand> <..._albedo_v01.png>` → senza giunture; controllo con `tile.py preview` (3×3).
 3. `python comfy/tools/pbr.py <..._albedo_v01.png> --pack-dir assets/environment/ground/<superficie>` → `_height`, `_normal` (OpenGL/Y+, come Godot), `_roughness`, tutte tileabili, accanto all'albedo; in `assets/` le due immagini RGBA per Terrain3D (`_albedo_height`, `_normal_roughness`).
 4. Approvazione: sorgenti (candidato + 4 mappe + `.txt`) in `art/concept/environment/ground/<superficie>/`, versioni impacchettate in `assets/environment/ground/<superficie>/`, riga in `art/catalog.md`.
-5. Import in Godot: nei due `.png.import` `compress/mode=2` (VRAM), `mipmaps/generate=true`, `compress/normal_map=2` (altrimenti la roughness nell'alfa si perde), `detect_3d/compress_to=0`. Prova in `playground/terrain_test/` (aggiungere la texture a `terrain_test_assets.tres`).
+5. Import in Godot: nei due `.png.import` `compress/mode=2` (VRAM), `mipmaps/generate=true`, `compress/normal_map=2` (altrimenti la roughness nell'alfa si perde), `detect_3d/compress_to=0`. Prova in `playground/terrain_test/` (aggiungere la texture a `game/world/terrain/terrain_assets.tres`).
 Nomi: `ground_<superficie>_<variante>_<mappa>_v01.png` (mappa = albedo, normal, roughness, height).
 
 Le mappe normal/roughness/height si ricavano dall'albedo (non si generano): l'albedo non deve avere ombre o luci dipinte.

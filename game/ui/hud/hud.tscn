@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[node name="Hud" type="CanvasLayer"]
+
+[node name="Joystick" type="VirtualJoystick" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -280.0
+offset_right = 280.0
+offset_bottom = -40.0
+action_left = &"move_left"
+action_right = &"move_right"
+action_up = &"move_up"
+action_down = &"move_down"

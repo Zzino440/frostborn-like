@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/ground_grass_seam"
+        "frostborn-like/tree_pine_noshadow_edit"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "work_offset.png",
+        "tree_pine_base_concept_v01.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Remove the visible straight seam lines that cross the center of the image, one vertical and one horizontal, by repainting the grass across them so the grass blades, clovers and pebbles flow naturally with no visible lines. Keep everything else exactly the same: same grass, clovers, pebbles, colors, lighting and straight top-down view.",
-        5521
+        "Remove the cast shadow on the floor: the background is a completely uniform plain light grey with no shadow at all under or beside the tree. Keep everything else exactly the same: same tree shape, same trunk, roots, dead branches and needle foliage layers, same colors and lighting on the tree.",
+        71503
       ]
     }
   ],

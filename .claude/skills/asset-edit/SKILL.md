@@ -31,5 +31,6 @@ Mostra prima/dopo (SendUserFile) e dì se qualcosa oltre alla modifica è cambia
 ## Problemi noti
 - Non usare `set_workflow_slot` (sfasa i subgraph) → solo `prep.py`.
 - Rigenerare con text-to-image cambia la forma: per "uguale ma…" usare sempre questa skill.
+- L'edit non cambia le proporzioni dell'oggetto (provato sul pino: "più alto e slanciato" e "giovane e piccolo" restituiscono l'immagine quasi identica). Funziona per togliere/sostituire parti (pino secco, pino spezzato). Per una variante con proporzioni diverse usare `asset-concept` (t2i) con la descrizione del concept base adattata.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

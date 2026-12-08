@@ -24,10 +24,10 @@ frostborn-like/              radice del progetto Godot (res://)
 ├─ game/                     COMPORTAMENTO: scene + script, per funzione
 │  ├─ main/                  main.tscn (scena di avvio), autoload / stato globale
 │  ├─ player/                personaggio, controlli, camera isometrica
-│  ├─ world/                 mappa, terreno, nodi risorsa (alberi, rocce da raccogliere)
+│  ├─ world/                 mappe (game_map.gd, base/), terrain/ (texture del terreno, comuni a gioco e playground), ambience/ (luce, cielo), map_edge/ (nebbia e uscita), nodi risorsa (tree_pine/, rock/)
 │  ├─ items/                 scene e logica comuni degli oggetti
 │  ├─ systems/               inventory/ crafting/ building/ save/ …
-│  └─ ui/                    HUD, inventario, menu
+│  └─ ui/                    HUD, inventario, menu, debug/ (pannello FPS, F3)
 ├─ tools/                    script di supporto fuori dal gioco (.gdignore): blender/preview_model.py (anteprima 6 viste di un .glb), blender/finish_model.py (scala reale e origine), gltf_to_glb.py (.gltf+.bin+png → .glb unico, texture ≤1024)
 ├─ addons/                   plugin di Godot
 ├─ playground/               scene di prova (asset, prestazioni): mai referenziate dal gioco, escluse dall'export — vedi playground/README.md
@@ -54,7 +54,8 @@ frostborn-like/              radice del progetto Godot (res://)
 | Il personaggio e la camera | `game/player/` |
 | Come è fatto il personaggio (corpi, aspetto, vestiti, nomi) | `docs/character.md` |
 | Una schermata o il HUD | `game/ui/` |
-| La scena che parte all'avvio | `game/main/main.tscn` |
+| La scena che parte all'avvio | `game/main/main.tscn` (PG, camera, HUD; carica la mappa) |
+| La base | `game/world/base/` (terreno in `terrain_data/`, bozza da `tools/godot/bake_base_draft.gd`) |
 | Stato di un asset (concept, modello, icona) | `art/catalog.md` |
 | Stile visivo e frasi di prompt | `art/style-guide.md` |
 | Convenzioni di nomi e cartelle degli asset | `art/README.md` |

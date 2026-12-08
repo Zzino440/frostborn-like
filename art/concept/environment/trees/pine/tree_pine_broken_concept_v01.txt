@@ -1,0 +1,15 @@
+Remove all the green needle foliage and the small leaves floating in the air: the broken tree is completely bare, only the snapped trunk with a few short broken dead branch stubs where the branches were. Keep everything else exactly the same: same trunk shape and height, same jagged splintered pale wood break at the top, same dark brown cracked bark, same flaring roots, same lighting and plain light grey background.
+origine: comfy/output/1710472a_000.png (spezzato con chioma, edit di tree_pine_base_concept_v01.png: vedi edit_prompt_broken.txt)
+seed: 71503
+workflow: klein4b_edit
+prompt_id: 29a75317-a1ab-431a-b582-6b1cd3abb724
+
+file: comfy/output/29a75317_000.png
+file: comfy/output/1710472a_000.png
+--- primo passaggio (edit_prompt_broken.txt) ---
+Turn it into a broken pine tree snapped by a storm: the trunk is snapped off at half height with a jagged splintered pale wood break at the top, only the two lowest layers of needle foliage remain below the break, the upper part of the tree is gone. Keep everything else exactly the same: same painterly style, same dark brown cracked bark, same flaring roots, same dark blue-green needle color, same lighting and plain light grey background.
+origine: art/concept/environment/trees/pine/tree_pine_base_concept_v01.png
+seed: 71503
+workflow: klein4b_edit
+prompt_id: 1710472a-681f-4186-9a9a-551d2762a8ad
+

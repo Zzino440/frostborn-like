@@ -484,7 +484,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        203,
+        103,
         "fixed",
         12,
         1,
@@ -674,7 +674,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        1024,
+        512,
         "fixed"
       ],
       "widgets_values_named": {
@@ -776,7 +776,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        201,
+        101,
         "fixed",
         20,
         7.5,
@@ -1423,7 +1423,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        200,
+        100,
         "fixed",
         12,
         7.5,
@@ -1712,7 +1712,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        1024,
+        512,
         64,
         0.71,
         1,
@@ -1767,7 +1767,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        1024,
+        512,
         0.05,
         true
       ],
@@ -1949,7 +1949,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        5000,
+        4000,
         "midpoint"
       ],
       "widgets_values_named": {
@@ -2519,7 +2519,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        202,
+        102,
         "fixed",
         12,
         7.5,
@@ -2575,7 +2575,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        "weapon_spear_base_concept_v01.png",
+        "rock_limestone_base_concept_v01.png",
         "image"
       ],
       "widgets_values_named": {
@@ -2730,7 +2730,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        "frostborn-like/weapon_spear_3d_c2_hires",
+        "frostborn-like/rock_limestone_3d_c1",
         "",
         1024,
         1024

@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://playground/sandbox/sandbox.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/items/tools/pickaxe/tool_pickaxe_base_model_v03.glb" id="2"]
-[ext_resource type="Terrain3DAssets" path="res://playground/terrain_test/terrain_test_assets.tres" id="3"]
+[ext_resource type="Terrain3DAssets" path="res://game/world/terrain/terrain_assets.tres" id="3"]
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="4"]
 [ext_resource type="Script" path="res://game/player/player_camera.gd" id="5"]
-[ext_resource type="PackedScene" path="res://playground/common/debug_overlay.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/ui/debug/debug_overlay.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb" id="7"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]

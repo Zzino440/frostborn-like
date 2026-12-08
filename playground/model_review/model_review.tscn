@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://playground/model_review/model_review.gd" id="1"]
 [ext_resource type="Script" path="res://playground/common/playground_camera.gd" id="2"]
-[ext_resource type="PackedScene" path="res://playground/common/debug_overlay.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/ui/debug/debug_overlay.tscn" id="3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 

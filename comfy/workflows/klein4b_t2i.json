@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/ground_forest_floor"
+        "frostborn-like/rock_limestone"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image, coniferous forest floor, dark damp soil covered by a dense even layer of fallen brown pine needles and small dry leaves in muted brown and dull orange, scattered small patches of dark green moss, a few tiny twigs, no grass, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow"
+        "a single natural limestone boulder, an irregular lumpy rounded rock with a few large soft faceted planes, pale warm grey-beige weathered stone, rough pitted surface with small cracks and chips, no stripes, no layers, no horizontal lines, no bricks, organic uneven shape like a real field boulder, slightly taller than wide, sitting directly on the ground with no loose pebbles around it, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural stone material, simplified chunky readable shapes, subtle wear, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, no moss, no grass, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        731904,
+        731204,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              731904,
+              731204,
               "fixed"
             ]
           },

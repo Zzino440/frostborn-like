@@ -1,0 +1,13 @@
+# Roccia di calcare (giacimento da rompere col piccone), 3 rocce amalgamate
+origine: edit (klein4b_edit) di cand3 del secondo batch t2i (seed t2i 731204, prompt_id d19f0e61-cc31-4e83-ab9b-cf90ec682fda, file comfy/output/d19f0e61_002.png)
+
+## prompt t2i
+a single natural limestone boulder, an irregular lumpy rounded rock with a few large soft faceted planes, pale warm grey-beige weathered stone, rough pitted surface with small cracks and chips, no stripes, no layers, no horizontal lines, no bricks, organic uneven shape like a real field boulder, slightly taller than wide, sitting directly on the ground with no loose pebbles around it, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural stone material, simplified chunky readable shapes, subtle wear, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, no moss, no grass, clean silhouette
+
+## edit
+Add two smaller limestone rocks of the same pale grey-beige stone, overlapping and partially buried into the lower sides of this boulder, so the stone surfaces blend together into one single solid rock formation made of three rocks: one large main rock and two smaller rocks growing out of its base, merged seamlessly with no visible gaps or seams between them, no loose pebbles. Keep everything else exactly the same: same main rock shape, same stone texture, cracks, colors, lighting and plain light grey background.
+
+seed edit: 2002
+workflow: klein4b_edit
+prompt_id: ce385655-c05b-40c6-9391-3cacf5d700ec
+file: comfy/output/ce385655_000.png
