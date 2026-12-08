@@ -1,0 +1,54 @@
+# frostborn-like
+
+Gioco mobile survival fantasy nordico (vichingo), camera isometrica dall'alto, in **Godot 4**.
+Progetto Godot non ancora creato: questa cartella ne diventerà la radice (`res://`).
+Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (ritocco) → Godot.
+
+## Dove sta cosa
+
+- `art/` — sorgenti di lavoro, ignorate da Godot (`.gdignore`). Convenzioni: `art/README.md`. Stile: `art/style-guide.md`.
+- `assets/` — file finali usati dal gioco.
+- `art/catalog.md` — stato di ogni oggetto+variante (concept, modello, icona). Ogni oggetto da inventario deve avere l'icona (render del modello 3D, non il concept).
+- `comfy/workflows/` — workflow ComfyUI del progetto; `comfy/tools/prep.py` li prepara; `comfy/output/` output grezzi (`.gdignore`).
+- `.claude/skills/` — skill di progetto per gli asset.
+- `.mcp.json` — server MCP del progetto (comfy-mcp).
+
+## Asset: usa sempre le skill
+
+| Cosa | Skill |
+|---|---|
+| Nuovo concept da zero (es. "fammi un'accetta") | `asset-concept` |
+| Modificare un'immagine esistente senza rigenerarla | `asset-edit` |
+| Approvare un candidato e archiviarlo | `asset-approve` |
+
+Regole comuni:
+- Prima di generare: `server_info` di comfy-mcp; ComfyUI deve essere avviato da Comfy Desktop (porta 8188). Se è spento, chiedi all'utente di avviarlo, non lanciarlo tu.
+- Non usare `set_workflow_slot` sui workflow Klein: sfasa i subgraph. Usa `comfy/tools/prep.py`, poi `validate_workflow` e `run_workflow`.
+- Stile e frasi di prompt vengono **solo** da `art/style-guide.md`. Mai nomi di giochi esistenti nei prompt.
+- Mostra sempre i risultati all'utente (immagini inline) e non approvare nulla senza il suo ok esplicito.
+
+## Stato del lavoro
+
+Fonte di verità per riprendere in una nuova chat: aggiornala alla fine di ogni sessione di lavoro (cosa è fatto, cosa è in sospeso, decisioni prese).
+
+- Ambiente: ComfyUI Desktop v0.47.4 in `Z:\Zzino\Programs\Game Dev\Comfy UI\ComfyUI`, modelli FLUX.2 Klein 4B fp8 + qwen_3_4b + flux2-vae installati; comfy-mcp configurato in `.mcp.json`. Godot, Blender, TRELLIS.2 non ancora configurati.
+- Skill installate in `.claude/skills/` (asset-concept, asset-edit, asset-approve); `skills-draft/` eliminata.
+- Concept approvati (forme master): `art/concept/items/tools/pickaxe/tool_pickaxe_base_concept_v01.png`, `art/concept/items/tools/axe/tool_axe_base_concept_v01.png`. Inbox vuota.
+- Da fare: per ogni modello 3D anche le icone delle sue varianti (skill da proporre alla prima icona); skill per texture tileabili (terreni, pareti) e per kit modulari d'ambiente (catacombe…); varianti di materiale; passaggio 3D con TRELLIS.2.
+
+## Regola di auto-aggiornamento (importante)
+
+Le skill e la documentazione devono restare allineate a come lavoriamo davvero. Nella stessa chat in cui succede:
+- **L'utente cambia una regola o una preferenza** (stile, inquadratura, nomi, cartelle, flusso) → aggiorna `art/style-guide.md` o `art/README.md` (con una riga nello "Storico decisioni" della style guide) e le skill che ne dipendono.
+- **Un workflow, un tool o un comando va in errore e trovi la soluzione** → correggi la skill o `prep.py` perché non ricapiti, e annota la causa nella sezione "Problemi noti" della skill.
+- **Un workflow nuovo o cambiato funziona** → salvalo in `comfy/workflows/` e aggiorna skill e style guide.
+- Dopo ogni modifica di questo tipo, dillo all'utente in una riga: cosa è cambiato e in quale file.
+Non lasciare la correzione solo nella conversazione: la prossima sessione non la vedrebbe.
+
+## Nuove skill per i flussi ripetibili
+
+Quando facciamo per la prima volta un processo che si ripeterà (es. il primo modello 3D con TRELLIS.2, il ritocco in Blender, l'import in Godot, un'icona, una texture tileabile):
+- Appena il flusso ha funzionato end-to-end, **proponi** all'utente di farne una skill: nome, quando si attiva, passi. Creala in `.claude/skills/<nome>/SKILL.md` **solo dopo il suo ok** (stesso formato delle skill esistenti: frontmatter `name`/`description` con frasi di attivazione, passi numerati, sezione "Problemi noti").
+- Nella skill metti i passi che hanno funzionato davvero (comandi, percorsi, parametri), non quelli provati e scartati.
+- Aggiungila alla tabella "Asset: usa sempre le skill" qui sopra.
+- Le volte successive usa la skill; se trovi errori o miglioramenti, aggiornala subito (regola di auto-aggiornamento).

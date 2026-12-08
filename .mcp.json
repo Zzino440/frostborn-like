@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "comfy-mcp": {
+      "type": "stdio",
+      "command": "C:\\Users\\Zzino\\.local\\bin\\comfy-mcp.exe",
+      "args": [],
+      "env": {
+        "COMFY_BIN": "C:\\Users\\Zzino\\.local\\bin\\comfy.exe"
+      }
+    }
+  }
+}

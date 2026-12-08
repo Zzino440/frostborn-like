@@ -1,0 +1,54 @@
+---
+name: asset-concept
+description: Genera da zero i concept di un nuovo asset del gioco (strumento, arma, albero, roccia, minerale…) con ComfyUI/FLUX.2 Klein nello stile del progetto, e li mette in art/_inbox per la scelta. Usala quando l'utente dice "fammi un'accetta", "crea il concept di…", "genera una spada", "nuovo asset …", "proviamo a fare un albero", anche senza nominare la skill. Per modificare un'immagine che esiste già usa asset-edit.
+---
+
+# asset-concept
+
+Crea 4 candidati di un oggetto nuovo e li mette in `art/_inbox/<categoria>_<oggetto>/`.
+
+## 1. Capire cosa serve
+Dalla richiesta ricava: **oggetto** (nome inglese, minuscolo: `axe`, `sword`, `pine_tree`), **categoria** e **variante** (default `base`).
+Categoria → prefisso file e cartella (vedi `art/README.md`):
+
+| Prefisso | Cartella |
+|---|---|
+| `tool` | `items/tools` |
+| `weapon` | `items/weapons` |
+| `tree` | `environment/trees` |
+| `plant` | `environment/plants` |
+| `rock` | `environment/rocks` |
+| `ore` | `environment/ores` |
+
+Se la categoria non esiste ancora, chiedila all'utente e poi aggiungila qui, in `art/README.md` e in `art/style-guide.md`.
+Chiedi solo se è davvero ambiguo; altrimenti procedi.
+
+## 2. Scrivere il prompt
+Leggi `art/style-guide.md` (sempre: può essere cambiata). Prompt = descrizione fisica dell'oggetto + `STYLE_OBJECT` + `FRAMING`.
+- La descrizione dice **la forma** in modo esplicito (parti, proporzioni, cosa c'è a destra e a sinistra): FLUX segue la forma solo se la descrivi. Es. per il piccone ha funzionato "T-shaped head, long curved double-ended pick, pointed spike on both sides".
+- Materiale: per la variante `base` usa ferro/legno standard della style guide; per altre varianti la frase della tabella materiali.
+- Mai nomi di giochi esistenti.
+- Se esiste già un concept approvato della stessa categoria (`art/concept/...`), mantieni coerenti manico, materiali e inquadratura.
+
+Scrivi il prompt in `art/_inbox/<prefisso>_<oggetto>/prompt.txt`.
+
+## 3. Generare
+1. `server_info` (comfy-mcp): `server.running` deve essere true. Se no, chiedi all'utente di avviare ComfyUI da Comfy Desktop e fermati.
+2. Dalla radice del progetto:
+   `python comfy/tools/prep.py t2i --prompt-file art/_inbox/<p>_<o>/prompt.txt --prefix frostborn-like/<p>_<o> --seed <seed> --batch 4`
+   Seed: uno nuovo (es. numero a caso); annotalo.
+3. `validate_workflow` su `comfy/workflows/klein4b_t2i.json` → deve essere `valid: true`.
+4. `run_workflow` (wait, timeout 110). Il primo run dopo l'avvio carica i modelli (~40 s), poi ~10 s.
+5. `fetch_outputs(prompt_id, out_dir=comfy/output, inline_images=true)`.
+6. Copia i 4 file in inbox come `<p>_<o>_<variante>_concept_cand1..4.png` e aggiungi a `prompt.txt` le righe `seed: …`, `batch: 4`, `workflow: klein4b_t2i`, `prompt_id: …`.
+
+## 4. Mostrare
+Mostra le 4 immagini (SendUserFile, display render) con un giudizio breve per ognuna: forma giusta? leggibile? adatta al 3D?
+Proponi la migliore e chiedi quale approvare (→ `asset-approve`) o cosa correggere (→ `asset-edit` se va ritoccata, nuova generazione se la forma è sbagliata in tutte).
+
+## Problemi noti
+- `set_workflow_slot` di comfy-mcp sfasa i valori dei subgraph Klein → usare solo `prep.py`.
+- Cambiare il prompt con lo stesso seed produce immagini diverse: per ritoccare un'immagine scelta usare `asset-edit`, non rigenerare.
+- `Remove-Item` con wildcard nel path è bloccato: per svuotare una cartella usa `Get-ChildItem -LiteralPath <dir> -File | Remove-Item`.
+
+Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md, regola di auto-aggiornamento).

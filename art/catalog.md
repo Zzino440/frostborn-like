@@ -1,0 +1,14 @@
+# Catalogo asset
+
+Una riga per **oggetto + variante**. Ogni colonna è un passaggio del flusso: la versione approvata (`v01`…) o `—` se manca.
+Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt` accanto a ogni file.
+
+- **Concept**: solo per la variante `base` (forma master), in `art/concept/...`.
+- **Modello**: `.glb` finale in `assets/...` (sorgente `.blend` in `art/blender/...`).
+- **Icona**: obbligatoria per gli oggetti da inventario (tools, weapons, resources, consumables); `n/a` per gli altri. In `assets/...` accanto al modello.
+- **Stato**: `concept ok` → `modello ok` → `completo` (tutte le colonne richieste piene).
+
+| Oggetto | Cartella | Variante | Concept | Modello | Icona | Stato |
+|---|---|---|---|---|---|---|
+| tool_pickaxe | items/tools/pickaxe | base | v01 | — | — | concept ok |
+| tool_axe | items/tools/axe | base | v01 | — | — | concept ok |

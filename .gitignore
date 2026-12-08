@@ -1,0 +1,20 @@
+# Output grezzi di ComfyUI (gli approvati sono copiati in art/concept)
+comfy/output/
+
+# Godot
+.godot/
+*.import.tmp
+export_presets.cfg
+/android/
+
+# Blender backup
+*.blend1
+*.blend2
+
+# Claude Code: impostazioni locali
+.claude/settings.local.json
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
