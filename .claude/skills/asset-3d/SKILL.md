@@ -31,6 +31,7 @@ Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factor
 ## 4. Revisione
 1. Mostra le anteprime in chat (Read del png) con le STATS, e di' quale preferisci e perché.
 2. Prova in gioco: copia il candidato scelto dall'utente in `playground/model_review/candidate.glb` (prima togli i `candidate*` vecchi, anche i png estratti da Godot). L'utente apre `playground/model_review/model_review.tscn` con F6: Tab cambia camera (orbita / gioco), F wireframe.
+   Oggetti da impugnare (strumenti, armi): proponi anche `playground/sandbox/sandbox.tscn` (F6) mettendo nell'Inspector del nodo `Sandbox` `held_item` = `playground/model_review/candidate.glb`, per vederlo in mano al personaggio in movimento; la presa si regola con `grip_offset`/`grip_rotation_deg`.
 3. Se va rifatto: cambia seed (forma) o tris/tex (dettaglio). Niente approvazione senza ok esplicito: poi `asset-approve`.
 
 ## Problemi noti

@@ -24,4 +24,4 @@ Regola in `CLAUDE.md` → "Addon Godot: segnalali sempre".
 
 ## Prove e test
 
-- [ ] **Prova su telefono vero**: preset di export Android (SDK, template, keystore di debug) + deploy con un clic dall'editor; nel preset escludere `playground/*` ma fare un preset "playground" che parte da `terrain_test.tscn` per misurare gli FPS sul dispositivo.
+- [ ] **Prova su telefono vero**: preset di export Android (SDK, template, keystore di debug) + deploy con un clic dall'editor; nel preset escludere `playground/*` ma fare un preset "playground" che parte da `sandbox/sandbox.tscn` (terreno + personaggio col joystick virtuale) per misurare gli FPS e provare i controlli touch sul dispositivo.

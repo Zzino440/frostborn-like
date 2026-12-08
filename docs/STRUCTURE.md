@@ -57,4 +57,4 @@ frostborn-like/              radice del progetto Godot (res://)
 | Stile visivo e frasi di prompt | `art/style-guide.md` |
 | Convenzioni di nomi e cartelle degli asset | `art/README.md` |
 | Perché abbiamo deciso qualcosa | `docs/` |
-| Una scena per provare un asset o le prestazioni | `playground/` |
+| Una scena per provare un asset, il personaggio o le prestazioni | `playground/` (il personaggio in movimento: `playground/sandbox/`) |

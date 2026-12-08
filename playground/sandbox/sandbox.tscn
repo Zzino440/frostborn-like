@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://playground/sandbox/sandbox.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/items/tools/pickaxe/tool_pickaxe_base_model_v01.glb" id="2"]
+[ext_resource type="Terrain3DAssets" path="res://playground/terrain_test/terrain_test_assets.tres" id="3"]
+[ext_resource type="PackedScene" path="res://game/player/player.tscn" id="4"]
+[ext_resource type="Script" path="res://game/player/player_camera.gd" id="5"]
+[ext_resource type="PackedScene" path="res://playground/common/debug_overlay.tscn" id="6"]
+
+[sub_resource type="Terrain3DMaterial" id="material"]
+world_background = 1
+
+[sub_resource type="WorldBoundaryShape3D" id="ground"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="mat_obstacle"]
+albedo_color = Color(0.45, 0.45, 0.5, 1)
+
+[sub_resource type="BoxMesh" id="crate_mesh"]
+material = SubResource("mat_obstacle")
+
+[sub_resource type="BoxShape3D" id="crate_shape"]
+
+[sub_resource type="BoxMesh" id="pillar_mesh"]
+material = SubResource("mat_obstacle")
+size = Vector3(0.5, 2.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="pillar_shape"]
+size = Vector3(0.5, 2.5, 0.5)
+
+[node name="Sandbox" type="Node3D"]
+script = ExtResource("1")
+held_item = ExtResource("2")
+
+[node name="Terrain3D" type="Terrain3D" parent="."]
+data_directory = "res://playground/terrain_test/terrain_data"
+material = SubResource("material")
+assets = ExtResource("3")
+collision_target = NodePath("../Player")
+light_target = NodePath("../Sun")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("ground")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.556670, 0, 10, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Player" parent="." instance=ExtResource("4")]
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+fov = 40.0
+script = ExtResource("5")
+target = NodePath("../Player")
+
+[node name="Crate" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, -2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Crate"]
+mesh = SubResource("crate_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Crate"]
+shape = SubResource("crate_shape")
+
+[node name="Pillar" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.25, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Pillar"]
+mesh = SubResource("pillar_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Pillar"]
+shape = SubResource("pillar_shape")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Joystick" type="VirtualJoystick" parent="UI"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -280.0
+offset_right = 280.0
+offset_bottom = -40.0
+action_left = &"move_left"
+action_right = &"move_right"
+action_up = &"move_up"
+action_down = &"move_down"
+
+[node name="DebugOverlay" parent="." instance=ExtResource("6")]

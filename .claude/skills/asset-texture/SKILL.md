@@ -42,7 +42,7 @@ Mostra albedo ripetuta 3×3 + le 4 mappe affiancate e chiedi l'approvazione. **N
 2. Nei due `.png.import` imposta `compress/mode=2`, `mipmaps/generate=true`, `compress/normal_map=2`, `detect_3d/compress_to=0`, poi rilancia `--import`.
 3. Aggiungi un `Terrain3DTextureAsset` in `playground/terrain_test/terrain_test_assets.tres` (`name`, `albedo_texture`, `normal_texture`, `uv_scale = 0.25` ≈ 4 m per ripetizione; stessa scala delle altre superfici).
 4. Verifica con uno screenshot: script temporaneo `extends SceneTree` nella radice che fa `change_scene_to_file` della scena, attende ~240 frame, salva `get_root().get_texture().get_image()` nello scratchpad; lancialo con `--path . --resolution 1280x720 -s res://_shot_tmp.gd`, poi cancellalo (con il suo `.uid`). Fuori dalle regioni il terreno mostra solo la texture con id 0: per vedere la nuova serve dipingerla in una regione (editor) oppure, per la sola anteprima, metterla temporaneamente come prima della lista.
-5. Mostra lo screenshot e aggiorna "Stato del lavoro" in CLAUDE.md.
+5. Mostra lo screenshot e aggiorna "Stato del lavoro" in CLAUDE.md. Per giudicare scala e ripetizione all'altezza del personaggio, l'utente può camminarci sopra in `playground/sandbox/sandbox.tscn` (F6): usa lo stesso `terrain_test_assets.tres` e gli stessi dati, non serve aggiungere nulla.
 
 ## Problemi noti
 - Klein Edit **non** toglie le giunture (la linea resta e i colori si spostano a bande): usare `tile.py`.

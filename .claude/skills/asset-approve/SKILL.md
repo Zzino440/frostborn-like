@@ -22,7 +22,7 @@ Stessi passi, con queste differenze:
 - `.txt` accanto: origine (concept), workflow con seed/tris/tex, finitura (dimensione), risultato (tris, texture, misure), prompt_id e `file: <nome grezzo>.glb` dal `params.txt`; più la riga della versione alta.
 - Versione alta (`cand<N>_hires.glb`, per le icone): copiala in `art/blender/<cartella categoria>/<oggetto>/<id>_<variante>_model_vNN_hires.glb` (solo in locale, fuori da git).
 - Catalogo: colonna Modello = `vNN`, Stato = `modello ok`.
-- Togli anche `playground/model_review/candidate*` se contiene il candidato approvato o scartati.
+- Togli anche `playground/model_review/candidate*` se contiene il candidato approvato o scartati. Se `playground/sandbox/sandbox.tscn` ha `held_item` sul `candidate.glb`, puntalo al `.glb` approvato in `assets/` (altrimenti la scena non si apre più).
 - Prossimo passo da proporre: l'icona dal modello alto.
 
 ## Problemi noti

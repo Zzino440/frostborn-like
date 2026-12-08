@@ -4,6 +4,7 @@ Qui si provano asset e idee (texture, modelli, luci, prestazioni) **senza toccar
 
 ## Regole
 - Niente in `game/`, `data/` o `assets/` deve mai puntare a file di `playground/`. Il contrario sì: il playground usa gli asset veri.
+- Il codice che il gioco userà (personaggio, camera, sistemi) va in `game/` anche se nasce per una prova: qui restano solo le scene di prova e i loro script di supporto.
 - Ogni prova in una sua cartella: `playground/<prova>/<prova>.tscn` (+ eventuali file suoi). Da buttare quando non serve più.
 - Il playground **non va nell'export**: nel preset di esportazione (quando lo creeremo) mettere in *Resources → Filters to exclude* `playground/*`.
 - Si avvia senza cambiare la scena principale: apri la scena e premi **F6** (Esegui scena corrente).
@@ -13,4 +14,5 @@ Qui si provano asset e idee (texture, modelli, luci, prestazioni) **senza toccar
 |---|---|
 | `common/` | `playground_camera.gd` (camera dall'alto: WASD/frecce o trascina per muoverti, rotella o pizzico per lo zoom), `debug_overlay.tscn` (FPS, draw call, VRAM, risoluzione; F3 lo nasconde) |
 | `model_review/` | Revisione di un modello 3D candidato: `candidate.glb` (fuori da git, sovrascritto a ogni modello) su piano neutro con luce del gioco e capsula di 1,8 m. **Tab** = camera libera / camera di gioco (55°), **F** = wireframe, trascina = ruota, rotella = zoom. In basso: triangoli, dimensioni in metri, texture, peso del file. |
+| `sandbox/` | Il personaggio di prova (`game/player/`, manichino di forme base alto 1,8 m) si muove sul terreno di `terrain_test` (stesse texture e stessi dati: se scolpisci lì, cambia anche qui). **WASD/frecce** o **joystick virtuale** (in basso a sinistra, touch) per muoverti, rotella per lo zoom della camera. Nell'Inspector del nodo `Sandbox`: `held_item` = il .glb messo in mano (punto `Visual/HandR`), `grip_offset`/`grip_rotation_deg` = presa provvisoria. Una cassa da 1 m e un pilastro da 2,5 m come riferimento di scala e collisione. |
 | `terrain_test/` | Terreno Terrain3D con le texture di `assets/environment/ground/`. Capsula alta 1,8 m per giudicare la scala. Fuori dalle regioni il terreno è piatto e infinito (`world_background = Flat`); per dipingere o scolpire crea una regione con gli strumenti di Terrain3D (i dati vanno in `terrain_test/terrain_data/`). Le texture si aggiungono in `terrain_test_assets.tres`. |
