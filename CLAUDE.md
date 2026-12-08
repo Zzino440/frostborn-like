@@ -1,7 +1,8 @@
 # frostborn-like
 
 Gioco mobile survival fantasy nordico (vichingo), camera isometrica dall'alto, in **Godot 4**.
-Progetto Godot non ancora creato: questa cartella ne diventerà la radice (`res://`).
+Questa cartella è la radice del progetto Godot 4.7.2 (`res://`): renderer Mobile, landscape (sensor), viewport 1280×720 stretch `canvas_items`/`expand`, compressione texture ETC2/ASTC. Scena principale `scenes/main.tscn` (vuota per ora).
+Godot: `Z:\Zzino\Programs\Game Dev\Godot_v4.7.2-stable_win64.exe\` (usa `Godot_Game_Engine_4.7.2_console.exe` per comandi da terminale/headless).
 Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (ritocco) → Godot.
 
 ## Dove sta cosa
@@ -11,7 +12,8 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 - `art/catalog.md` — stato di ogni oggetto+variante (concept, modello, icona). Ogni oggetto da inventario deve avere l'icona (render del modello 3D, non il concept).
 - `comfy/workflows/` — workflow ComfyUI del progetto; `comfy/tools/prep.py` li prepara; `comfy/output/` output grezzi (`.gdignore`).
 - `.claude/skills/` — skill di progetto per gli asset.
-- `.mcp.json` — server MCP del progetto (comfy-mcp).
+- `scenes/` — scene Godot.
+- `.mcp.json` — server MCP del progetto: comfy-mcp, godot (`@coding-solo/godot-mcp`, via `cmd /c npx`).
 - Git: repo privata `github.com/Zzino440/frostborn-like`, branch `main`. Binari (png, glb, blend, audio…) in Git LFS (`.gitattributes`); `comfy/output/` e `.godot/` ignorati. Commit e push solo su richiesta dell'utente.
 
 ## Asset: usa sempre le skill
@@ -32,7 +34,7 @@ Regole comuni:
 
 Fonte di verità per riprendere in una nuova chat: aggiornala alla fine di ogni sessione di lavoro (cosa è fatto, cosa è in sospeso, decisioni prese).
 
-- Ambiente: ComfyUI Desktop v0.47.4 in `Z:\Zzino\Programs\Game Dev\Comfy UI\ComfyUI`, modelli FLUX.2 Klein 4B fp8 + qwen_3_4b + flux2-vae installati; comfy-mcp configurato in `.mcp.json`. Godot, Blender, TRELLIS.2 non ancora configurati.
+- Ambiente: ComfyUI Desktop v0.47.4 in `Z:\Zzino\Programs\Game Dev\Comfy UI\ComfyUI`, modelli FLUX.2 Klein 4B fp8 + qwen_3_4b + flux2-vae installati; comfy-mcp configurato in `.mcp.json`. Progetto Godot 4.7.2 creato, Godot MCP in `.mcp.json`. Blender, TRELLIS.2 e plugin GodotPrompter non ancora configurati.
 - Skill installate in `.claude/skills/` (asset-concept, asset-edit, asset-approve); `skills-draft/` eliminata.
 - Concept approvati (forme master): `art/concept/items/tools/pickaxe/tool_pickaxe_base_concept_v01.png`, `art/concept/items/tools/axe/tool_axe_base_concept_v01.png`. Inbox vuota.
 - Da fare: per ogni modello 3D anche le icone delle sue varianti (skill da proporre alla prima icona); skill per texture tileabili (terreni, pareti) e per kit modulari d'ambiente (catacombe…); varianti di materiale; passaggio 3D con TRELLIS.2.

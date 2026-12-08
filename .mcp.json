@@ -7,6 +7,19 @@
       "env": {
         "COMFY_BIN": "C:\\Users\\Zzino\\.local\\bin\\comfy.exe"
       }
+    },
+    "godot": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@coding-solo/godot-mcp"
+      ],
+      "env": {
+        "GODOT_PATH": "Z:\\Zzino\\Programs\\Game Dev\\Godot_v4.7.2-stable_win64.exe\\Godot_Game_Engine_4.7.2_console.exe"
+      }
     }
   }
 }
