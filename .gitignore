@@ -8,6 +8,8 @@ export_presets.cfg
 /android/
 # Copie temporanee delle librerie degli addon create da Godot su Windows (~lib….dll, …TMP)
 addons/*/bin/~*
+# Demo di Terrain3D, ricreata dall'Asset Library a ogni aggiornamento dell'addon
+/demo/
 
 # Sorgenti Blender: solo in locale (pesanti, salvati spesso → riempirebbero Git LFS)
 art/blender/
