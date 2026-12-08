@@ -51,10 +51,11 @@ frostborn-like/              radice del progetto Godot (res://)
 | Statistiche o ricetta di un oggetto | `data/items/…`, `data/recipes/…` |
 | Come funziona l'inventario / il crafting / il salvataggio | `game/systems/<sistema>/` |
 | Il personaggio e la camera | `game/player/` |
+| Come è fatto il personaggio (corpi, aspetto, vestiti, nomi) | `docs/character.md` |
 | Una schermata o il HUD | `game/ui/` |
 | La scena che parte all'avvio | `game/main/main.tscn` |
 | Stato di un asset (concept, modello, icona) | `art/catalog.md` |
 | Stile visivo e frasi di prompt | `art/style-guide.md` |
 | Convenzioni di nomi e cartelle degli asset | `art/README.md` |
-| Perché abbiamo deciso qualcosa | `docs/` |
+| Com'è fatto il gioco (flusso, mappe, sistemi) e perché abbiamo deciso qualcosa | `docs/ARCHITECTURE.md` (indice degli altri documenti in `docs/`) |
 | Una scena per provare un asset, il personaggio o le prestazioni | `playground/` (il personaggio in movimento: `playground/sandbox/`) |

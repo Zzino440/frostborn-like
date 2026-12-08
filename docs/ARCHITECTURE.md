@@ -1,0 +1,65 @@
+# Architettura del gioco — da qui si parte
+
+Visione d'insieme del gioco e indice dei documenti di dettaglio. Si aggiorna quando cambia lo stato di un'area o una decisione di questa pagina.
+
+## Il gioco in breve
+
+- Survival fantasy nordico (vichingo) per mobile, camera isometrica dall'alto, Godot 4.7 (renderer Mobile).
+- Si crea il personaggio, si parte da una **base** che si rende propria, si esce a esplorare **zone** generate ogni volta diverse per raccogliere risorse, loot e affrontare mostri, si torna alla base.
+- Ispirazione: la **struttura di gioco** di Frostborn (base persistente, zone che si azzerano, loot sparso e dungeon). Solo le meccaniche: nomi, personaggi, grafica e musica sono nostri.
+
+## Flusso di gioco
+
+```
+Creazione PG ──► Base (prima mappa)
+                  │  esci nella nebbia ai bordi
+                  ▼
+               Mappa del mondo (3D, in miniatura)
+                  │  scegli un luogo
+                  ▼
+               Zona (generata) ──► nebbia ai bordi ──► Mappa del mondo ──► Base o altra zona
+```
+
+## Cosa resta e cosa si azzera
+
+La decisione che regge il resto: da qui dipendono salvataggio, generazione e caricamento delle scene.
+
+| | Base | Zone |
+|---|---|---|
+| Mappa | sempre la stessa | generata da un seed + elementi fissi |
+| Mostri | solo la prima volta; uccisi, non tornano | ricompaiono a ogni ingresso |
+| Loot e risorse | restano come lasciati | si azzerano a ogni ingresso |
+| Costruzioni del giocatore | salvate | — |
+| Nel salvataggio | stato completo della mappa | niente (al massimo "zona già scoperta") |
+
+Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) e stato della base.
+
+## Sistemi
+
+| Sistema | Documento | Codice | Stato |
+|---|---|---|---|
+| Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | deciso, base provvisoria da importare |
+| Movimento e camera | — | `game/player/` | prova funzionante (`playground/sandbox`) |
+| Mappe: base, zone, nebbia, viaggio | [world.md](world.md) | `game/world/` | in definizione |
+| Terreno | [world.md](world.md) | Terrain3D | texture erba, terra, sottobosco approvate |
+| Loot, dungeon, mostri, sopravvivenza, crafting | [gameplay.md](gameplay.md) | `game/systems/` | in definizione |
+| Interfaccia (HUD, inventario, creazione PG) | ui.md (da scrivere) | `game/ui/` | — |
+| Salvataggio | (in questa pagina finché è piccolo) | `game/systems/save/` | — |
+| Asset (concept, modelli, texture) | `art/README.md`, `art/style-guide.md`, `art/catalog.md` | `assets/` | pipeline attiva |
+
+## Documenti
+
+| Documento | Di cosa parla |
+|---|---|
+| [world.md](world.md) | base, zone, generazione, reset, nebbia, mappa del mondo |
+| [gameplay.md](gameplay.md) | loot, dungeon, mostri, sopravvivenza, crafting, progressione |
+| [character.md](character.md) | corpo, aspetto, creazione PG, equipaggiamento visibile |
+| ui.md *(da scrivere)* | HUD, inventario, schermata di creazione, interfaccia della mappa del mondo |
+| [STRUCTURE.md](STRUCTURE.md) | dove sta cosa nelle cartelle del progetto |
+
+## Regole per i documenti
+
+- Un documento per area. Si divide quando supera ~150 righe (es. loot e dungeon usciranno da `gameplay.md`).
+- Ogni documento d'area ha: **In breve**, **Decisioni** (con il perché), **Da decidere**, **Piano**.
+- Quando si lavora su un'area si aggiorna il suo documento nella stessa sessione, e la tabella **Sistemi** qui sopra se cambia lo stato.
+- Un documento non ancora scritto compare solo nell'indice, senza file vuoti.
