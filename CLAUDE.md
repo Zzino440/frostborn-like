@@ -14,7 +14,7 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 - `.claude/skills/` — skill di progetto per gli asset.
 - `scenes/` — scene Godot.
 - `.mcp.json` — server MCP del progetto: comfy-mcp, godot (`@coding-solo/godot-mcp`, via `cmd /c npx`).
-- Git: repo privata `github.com/Zzino440/frostborn-like`, branch `main`. Binari (png, glb, blend, audio…) in Git LFS (`.gitattributes`); `comfy/output/` e `.godot/` ignorati. Commit e push solo su richiesta dell'utente.
+- Git: repo privata `github.com/Zzino440/frostborn-like`, branch `main`. Binari (png, glb, audio…) in Git LFS (`.gitattributes`), solo versioni approvate. Fuori da git, solo in locale: `art/blender/` e ogni `.blend`, `comfy/output/` (anche output TRELLIS), `.godot/` (dettagli in `art/README.md` → "Cosa va su git"). Commit e push solo su richiesta dell'utente.
 
 ## Asset: usa sempre le skill
 

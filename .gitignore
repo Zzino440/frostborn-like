@@ -7,7 +7,9 @@ comfy/output/
 export_presets.cfg
 /android/
 
-# Blender backup
+# Sorgenti Blender: solo in locale (pesanti, salvati spesso → riempirebbero Git LFS)
+art/blender/
+*.blend
 *.blend1
 *.blend2
 

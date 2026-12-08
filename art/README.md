@@ -7,7 +7,7 @@ frostborn-like/            ← diventerà la radice del progetto Godot (res://)
 ├─ art/                    sorgenti di lavoro, NON importate da Godot (.gdignore)
 │  ├─ _inbox/              candidati da revisionare (si svuota dopo la scelta)
 │  ├─ concept/             immagini di riferimento approvate (input per il 3D)
-│  └─ blender/             file .blend sorgente
+│  └─ blender/             file .blend sorgente (SOLO in locale, fuori da git: fare backup)
 ├─ assets/                 file finali usati dal gioco (importati da Godot)
 └─ comfy/                  workflow ComfyUI e output grezzi (.gdignore)
 ```
@@ -33,10 +33,16 @@ Esempi: `tool_pickaxe_base_concept_v01.png`, `tool_pickaxe_iron_model_v01.glb`, 
 
 1. Genera in ComfyUI → candidati in `art/_inbox/<oggetto>/` con `prompt.txt`.
 2. Scelto il candidato → si sposta in `art/concept/...` rinominato `_v01`; gli altri si cancellano.
-3. Immagine → 3D (TRELLIS.2) → ritocco in `art/blender/...`.
+3. Immagine → 3D (TRELLIS.2, output grezzo in `comfy/output/`) → ritocco in `art/blender/...`.
 4. Export finale (`.glb`, texture) → `assets/...`.
 5. Icona: render del modello finale (una per variante di materiale) → `assets/...` accanto al modello, es. `tool_pickaxe_iron_icon_v01.png`. Obbligatoria per gli oggetti da inventario (tools, weapons, resources, consumables); non serve per ambiente, personaggi, creature. Regole di stile in `art/style-guide.md`.
 6. Ogni passaggio approvato aggiorna `art/catalog.md`.
+
+## Cosa va su git
+
+- **Su git (binari in LFS)**: concept approvati in `art/concept/` e tutto `assets/` (`.glb`, texture, icone) — solo versioni approvate.
+- **Solo in locale**: `art/blender/` e ogni `.blend`, `comfy/output/` (output grezzi ComfyUI e TRELLIS.2). Pesanti e salvati spesso: in LFS consumerebbero lo spazio gratuito a ogni salvataggio. Vanno coperti con un backup esterno (cartella sincronizzata o disco).
+- Spazio LFS usato: GitHub → Settings → Billing and licensing → Usage.
 
 ## Catalogo
 
