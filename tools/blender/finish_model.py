@@ -1,14 +1,20 @@
 """Finitura di un modello TRELLIS.2 per il gioco: scala reale, origine, un solo oggetto, export .glb pulito.
 
 Uso (Blender headless):
-  blender.exe --background --factory-startup --python tools/blender/finish_model.py -- <in.glb> <out.glb> <dimensione_m> [--grip <altezza_m>]
+  blender.exe --background --factory-startup --python tools/blender/finish_model.py -- <in.glb> <out.glb> <dimensione_m> [--grip <altezza_m> [--grip2 <altezza_m>] [--handle <diametro_m>]]
 
 <dimensione_m> = lato più lungo dell'oggetto in metri (es. 0.7 per il piccone): il modello viene scalato in proporzione.
 --grip = oggetti da impugnare: aggiunge il punto "Grip" sull'asse del manico, <altezza_m> dalla sua estremità bassa
   (centro del pugno). L'asse si ricava dal 40% basso del modello (il manico), quindi va bene anche se TRELLIS lo fa inclinato.
   Assi in Godot: +Y lungo il manico verso la testa, +X verso il lato che colpisce, nel piano principale dell'oggetto
   (se il lato è al contrario, ruota Grip di 180° su Y in Blender).
-  Il gioco allinea Grip al punto di presa della mano (docs/character.md → "Oggetti in mano").
+  Il gioco allinea Grip al punto di presa della mano destra (docs/character.md → "Oggetti in mano").
+--grip2 = oggetti da impugnare anche a due mani: aggiunge "Grip2", punto della mano sinistra sullo stesso asse e con gli
+  stessi assi, <altezza_m> dall'estremità bassa. Destrorso: la sinistra sta più in basso (verso il fondo del manico),
+  la destra più in alto; mani a contatto = 10-11 cm tra i due punti. Senza Grip2 l'oggetto si tiene solo a una mano.
+--handle = diametro del manico impugnabile (default 0.05 = 5 cm: il pugno, che chiuso stringe 4 cm, resta appena aperto). Il manico, dalla base
+  fino alla testa, viene stretto verso il suo asse se è più spesso; la testa non si tocca. Il diametro finale va in
+  Grip come proprietà "handle_diameter" (extras glTF): il gioco apre la mano di conseguenza.
 Origine: centro della base (il modello poggia su Y=0 in Godot). Assi glTF standard (+Y su, fronte -Z… come esce da TRELLIS).
 Materiale e texture restano quelli di TRELLIS (colore, ORM, normal): l'exporter glTF li reimpacchetta.
 Stampa una riga "STATS" con triangoli, dimensioni, texture.
@@ -23,6 +29,8 @@ args = sys.argv[sys.argv.index("--") + 1:]
 src, out, size_m = args[:3]
 size_m = float(size_m)
 grip_m = float(args[args.index("--grip") + 1]) if "--grip" in args else None
+grip2_m = float(args[args.index("--grip2") + 1]) if "--grip2" in args else None
+handle_d = float(args[args.index("--handle") + 1]) if "--handle" in args else 0.05
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
@@ -77,11 +85,42 @@ if grip_m is not None:
     my, qy = fit(zs, ys)
     axis = Vector((mx, my, 1.0)).normalized()
     side = Vector((0, 1, 0)).cross(axis).normalized()   # perpendicolare al manico nel piano X-Z di Blender
-    grip = bpy.data.objects.new("Grip", None)
-    grip.matrix_world = Matrix.Translation(Vector((qx, qy, 0.0)) + axis * grip_m) @ Matrix(
-        (side, axis.cross(side), axis)).transposed().to_4x4()
-    bpy.context.scene.collection.objects.link(grip)
-    print(f"GRIP manico inclinato di {axis.angle(Vector((0, 0, 1))) * 57.2958:.1f} gradi, punto {tuple(round(c, 3) for c in grip.location)}")
+    # Manico: raggio misurato attorno alla presa; testa = prima fetta (salendo) molto più larga del manico
+    p0 = Vector((qx, qy, 0.0))
+    polar = []
+    for v in obj.data.vertices:
+        d = v.co - p0
+        t_ax = d.dot(axis)
+        polar.append((v, t_ax, d - axis * t_ax))
+    def radius_at(t):  # raggio del manico attorno all'altezza t (80° percentile: ignora i nodi del legno)
+        near = sorted(r.length for _, t_ax, r in polar if abs(t_ax - t) < 0.05)
+        return near[int(len(near) * 0.8)]
+    r_handle = radius_at(grip_m)
+    head_t = max(t_ax for _, t_ax, _ in polar)
+    t_scan = grip_m
+    while t_scan < head_t:
+        sl = [r.length for _, t_ax, r in polar if t_scan <= t_ax < t_scan + 0.02]
+        if sl and max(sl) > 2.0 * r_handle:
+            head_t = t_scan
+            break
+        t_scan += 0.02
+    k = min(1.0, handle_d / (2 * r_handle))
+    if k < 1.0:
+        for v, t_ax, r in polar:
+            if t_ax < head_t - 0.01:
+                v.co = p0 + axis * t_ax + r * k
+    final_d = 2 * r_handle * k
+
+    for name, t in [("Grip", grip_m), ("Grip2", grip2_m)]:
+        if t is None:
+            continue
+        grip = bpy.data.objects.new(name, None)
+        grip["handle_diameter"] = round(final_d if name == "Grip" else min(2 * radius_at(t), final_d), 3)
+        grip.matrix_world = Matrix.Translation(Vector((qx, qy, 0.0)) + axis * t) @ Matrix(
+            (side, axis.cross(side), axis)).transposed().to_4x4()
+        bpy.context.scene.collection.objects.link(grip)
+        print(f"GRIP {name} manico inclinato di {axis.angle(Vector((0, 0, 1))) * 57.2958:.1f} gradi, punto {tuple(round(c, 3) for c in grip.location)}, "
+              f"diametro {2 * r_handle:.3f} -> {grip['handle_diameter']:.3f} m fino a {head_t:.2f} m (testa)")
 
 obj.data.calc_loop_triangles()
 tris = len(obj.data.loop_triangles)
@@ -89,9 +128,9 @@ dims = (hi - lo)
 
 bpy.ops.export_scene.gltf(
     filepath=out, export_format="GLB", use_selection=False,
-    export_image_format="AUTO", export_yup=True, export_apply=True,
+    export_image_format="AUTO", export_yup=True, export_apply=True, export_extras=True,
 )
 texs = sorted({f"{im.size[0]}x{im.size[1]}" for im in bpy.data.images if im.size[0]})
 print(f"STATS tris={tris} size_m={dims.x:.2f}x{dims.y:.2f}x{dims.z:.2f} "
       f"textures={len([i for i in bpy.data.images if i.size[0]])} ({', '.join(texs)}) "
-      f"file_mb={os.path.getsize(out) / 1048576:.2f}" + (f" grip_m={grip_m}" if grip_m is not None else ""))
+      f"file_mb={os.path.getsize(out) / 1048576:.2f}" + (f" grip_m={grip_m}" if grip_m is not None else "") + (f" grip2_m={grip2_m}" if grip2_m is not None else ""))

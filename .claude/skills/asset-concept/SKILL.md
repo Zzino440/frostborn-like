@@ -26,6 +26,7 @@ Chiedi solo se è davvero ambiguo; altrimenti procedi.
 ## 2. Scrivere il prompt
 Leggi `art/style-guide.md` (sempre: può essere cambiata). Prompt = descrizione fisica dell'oggetto + `STYLE_OBJECT` + `FRAMING`.
 - La descrizione dice **la forma** in modo esplicito (parti, proporzioni, cosa c'è a destra e a sinistra): FLUX segue la forma solo se la descrivi. Es. per il piccone ha funzionato "T-shaped head, long curved double-ended pick, pointed spike on both sides".
+- Oggetti da impugnare (strumenti, armi): aggiungi `long straight slender wooden handle` e descrivi la testa come parte separata e più larga; regole in `art/style-guide.md` → "Oggetti da impugnare".
 - Materiale: per la variante `base` usa ferro/legno standard della style guide; per altre varianti la frase della tabella materiali.
 - Mai nomi di giochi esistenti.
 - Se esiste già un concept approvato della stessa categoria (`art/concept/...`), mantieni coerenti manico, materiali e inquadratura.
