@@ -13,7 +13,7 @@ Idee e lavori rimandati. Lo stato del lavoro corrente sta in `CLAUDE.md` → "St
 
 Regola in `CLAUDE.md` → "Addon Godot: segnalali sempre".
 
-- [ ] **Terrain3D** (github.com/TokisanGames/Terrain3D) — *installato e abilitato (v1.1.0, 2026-12-08), provato in `playground/terrain_test`*.
+- [ ] **Terrain3D** (github.com/TokisanGames/Terrain3D) — *installato e abilitato (v1.1.0, 2026-12-08), provato in `playground/terrain_test`, su git con le librerie in LFS*.
   Perché: serve per il terreno della prima mappa (texture erba/terra/sottobosco/sentiero).
   Come aiuta: si dipingono i materiali a pennello nell'editor, si fondono in base alla height, LOD e scultura del terreno inclusi.
   Costo: GDExtension in C++, supporta il renderer Mobile, licenza MIT. Alternativa: mesh piana con shader di splatmap a 4 texture.

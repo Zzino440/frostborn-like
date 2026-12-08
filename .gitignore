@@ -6,6 +6,8 @@ comfy/output/
 *.import.tmp
 export_presets.cfg
 /android/
+# Copie temporanee delle librerie degli addon create da Godot su Windows (~lib….dll, …TMP)
+addons/*/bin/~*
 
 # Sorgenti Blender: solo in locale (pesanti, salvati spesso → riempirebbero Git LFS)
 art/blender/
