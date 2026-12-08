@@ -46,6 +46,7 @@ Superfici della prima mappa (frase `[superficie]`):
 | id | frase |
 |---|---|
 | `grass` | dense short meadow grass, soft green and olive tones with slight yellow variation, small clover patches, a few tiny scattered pebbles |
+| `dirt` | compacted bare earth, dry packed brown soil with subtle fine cracks, many small scattered pebbles and tiny stones, a few small dry grass blades, warm muted brown and grey-brown tones |
 
 Flusso (provato sull'erba, 2026-12-08):
 1. t2i Klein batch 4 → scegliere il candidato più **uniforme** (niente chiazze chiare o ciuffi grandi: ripetuti diventano motivi). Si giudica sull'anteprima ripetuta.

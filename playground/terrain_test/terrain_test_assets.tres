@@ -2,6 +2,8 @@
 
 [ext_resource type="Texture2D" path="res://assets/environment/ground/grass/ground_grass_base_albedo_height_v01.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/environment/ground/grass/ground_grass_base_normal_roughness_v01.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/dirt/ground_dirt_base_albedo_height_v01.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/dirt/ground_dirt_base_normal_roughness_v01.png" id="4"]
 
 [sub_resource type="Terrain3DTextureAsset" id="tex_grass"]
 name = "ground_grass_base"
@@ -9,5 +11,12 @@ albedo_texture = ExtResource("1")
 normal_texture = ExtResource("2")
 uv_scale = 0.25
 
+[sub_resource type="Terrain3DTextureAsset" id="tex_dirt"]
+name = "ground_dirt_base"
+id = 1
+albedo_texture = ExtResource("3")
+normal_texture = ExtResource("4")
+uv_scale = 0.25
+
 [resource]
-texture_list = Array[Terrain3DTextureAsset]([SubResource("tex_grass")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("tex_grass"), SubResource("tex_dirt")])

@@ -1,0 +1,10 @@
+seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image, compacted bare earth, dry packed brown soil with subtle fine cracks, many small scattered pebbles and tiny stones, a few small dry grass blades, warm muted brown and grey-brown tones, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow
+
+seed: 418263
+batch: 4
+workflow: klein4b_t2i
+prompt_id: f2c6cc63-ccec-4c03-9a66-2fc72b9e6880
+candidato scelto: cand2
+file: comfy/output/f2c6cc63_001.png
+tileabile: python comfy/tools/tile.py make (band 200)
+mappe: python comfy/tools/pbr.py (strength 3.0, rough 0.9)
