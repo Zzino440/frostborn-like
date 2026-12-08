@@ -1,0 +1,30 @@
+[origine] 2 modifiche (Flux.2 Klein 4B Image Edit) di un text-to-image.
+
+== text-to-image (cand4) ==
+A primitive hand-made survival spear made entirely of wood, no metal parts: a very long thin straight wooden pole with very long slender proportions, the top end carved and sharpened into a long tapered wooden point, the point darkened and slightly charred by fire hardening, a few turns of rough rope lashing just below the carved point, a leather strip wrapped around the middle as a grip, the bottom end plain and blunt, made of rough carved wood with visible grain, the spear placed diagonally from the bottom left corner to the top right corner of the image, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+seed: 30517
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 70c22ef0-a7b8-4c3d-990a-660db8257746
+file: comfy/output/70c22ef0_003.png
+
+== edit 1: punta di legno, niente braci (cand5) ==
+Replace the black and orange spear tip with a sharp point carved directly from the same wooden shaft: the wood simply tapers into a long pointed tip, one continuous piece of wood with visible grain, the tip only slightly darker brown from fire hardening, no glowing embers, no fire, no orange spots, no separate blade. Keep everything else exactly the same: same shape, pose, colors, lighting and background, same long wooden shaft, same rope lashings and same leather grip.
+
+source: art/_inbox/weapon_spear/weapon_spear_base_concept_cand4.png (t2i seed 30517, comfy/output/70c22ef0_003.png)
+seed: 1101
+workflow: klein4b_edit
+prompt_id: fead5921-cee7-4570-a3f9-d037a37a112a
+file: comfy/output/fead5921_000.png -> cand5
+
+== edit 2: punta leggermente scurita (cand6 = v01) ==
+Make only the carved wooden spear tip slightly darker: a subtle darker brown toward the very point, as if lightly hardened over a fire, still clearly wood with visible grain, not black, no embers, no fire, no glow. Keep everything else exactly the same: same shape, pose, colors, lighting and background, same tip shape, same long wooden shaft, same rope lashings and same leather grip.
+
+source: art/_inbox/weapon_spear/weapon_spear_base_concept_cand5.png
+seed: 2207
+workflow: klein4b_edit
+prompt_id: 715bae0e-d794-4a1a-9415-f49f2e9101d7
+file: comfy/output/715bae0e_000.png -> cand6
+
+file: comfy/output/715bae0e_000.png

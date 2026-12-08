@@ -39,7 +39,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala alla fine di ogni 
 
 - Ambiente: ComfyUI Desktop v0.47.4 in `Z:\Zzino\Programs\Game Dev\Comfy UI\ComfyUI`, modelli FLUX.2 Klein 4B fp8 + qwen_3_4b + flux2-vae installati; comfy-mcp configurato in `.mcp.json`. Progetto Godot 4.7.2 creato, Godot MCP in `.mcp.json`. Blender, TRELLIS.2 e plugin GodotPrompter non ancora configurati.
 - Skill installate in `.claude/skills/` (asset-concept, asset-edit, asset-approve, pulizia).
-- Concept approvati (forme master): `art/concept/items/tools/pickaxe/tool_pickaxe_base_concept_v01.png`, `art/concept/items/tools/axe/tool_axe_base_concept_v01.png`. Inbox vuota.
+- Concept approvati (forme master): `art/concept/items/tools/pickaxe/tool_pickaxe_base_concept_v01.png`, `art/concept/items/tools/axe/tool_axe_base_concept_v01.png`, `art/concept/items/weapons/spear/weapon_spear_base_concept_v01.png` (lancia tutta di legno, punta intagliata e indurita al fuoco). Inbox vuota.
 - Da fare: per ogni modello 3D anche le icone delle sue varianti (skill da proporre alla prima icona); skill per texture tileabili (terreni, pareti) e per kit modulari d'ambiente (catacombe…); varianti di materiale; passaggio 3D con TRELLIS.2.
 
 ## Regola di auto-aggiornamento (importante)

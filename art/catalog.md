@@ -12,3 +12,4 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 |---|---|---|---|---|---|---|
 | tool_pickaxe | items/tools/pickaxe | base | v01 | — | — | concept ok |
 | tool_axe | items/tools/axe | base | v01 | — | — | concept ok |
+| weapon_spear | items/weapons/spear | base | v01 | — | — | concept ok |
