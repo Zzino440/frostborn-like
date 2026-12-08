@@ -12,6 +12,7 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 - `comfy/workflows/` — workflow ComfyUI del progetto; `comfy/tools/prep.py` li prepara; `comfy/output/` output grezzi (`.gdignore`).
 - `.claude/skills/` — skill di progetto per gli asset.
 - `.mcp.json` — server MCP del progetto (comfy-mcp).
+- Git: repo privata `github.com/Zzino440/frostborn-like`, branch `main`. Binari (png, glb, blend, audio…) in Git LFS (`.gitattributes`); `comfy/output/` e `.godot/` ignorati. Commit e push solo su richiesta dell'utente.
 
 ## Asset: usa sempre le skill
 
