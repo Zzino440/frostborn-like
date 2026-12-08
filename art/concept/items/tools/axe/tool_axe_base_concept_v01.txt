@@ -4,3 +4,4 @@ seed: 58213
 batch: 4
 workflow: klein4b_t2i
 prompt_id: ce519b54-447c-4d0e-b4a1-665716e0a2a2
+file: comfy/output/ce519b54_000.png

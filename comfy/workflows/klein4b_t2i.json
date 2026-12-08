@@ -264,10 +264,6 @@
         "proxyWidgets": [
           [
             "-1",
-            "text"
-          ],
-          [
-            "-1",
             "value"
           ],
           [
@@ -285,6 +281,10 @@
           [
             "-1",
             "vae_name"
+          ],
+          [
+            "-1",
+            "text"
           ],
           [
             "73",
@@ -311,7 +311,9 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        ""
+        "",
+        58213,
+        "fixed"
       ]
     }
   ],

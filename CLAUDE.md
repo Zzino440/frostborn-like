@@ -1,18 +1,20 @@
 # frostborn-like
 
 Gioco mobile survival fantasy nordico (vichingo), camera isometrica dall'alto, in **Godot 4**.
-Questa cartella è la radice del progetto Godot 4.7.2 (`res://`): renderer Mobile, landscape (sensor), viewport 1280×720 stretch `canvas_items`/`expand`, compressione texture ETC2/ASTC. Scena principale `scenes/main.tscn` (vuota per ora).
+Questa cartella è la radice del progetto Godot 4.7.2 (`res://`): renderer Mobile, landscape (sensor), viewport 1280×720 stretch `canvas_items`/`expand`, compressione texture ETC2/ASTC. Scena principale `game/main/main.tscn` (vuota per ora).
 Godot: `Z:\Zzino\Programs\Game Dev\Godot_v4.7.2-stable_win64.exe\` (usa `Godot_Game_Engine_4.7.2_console.exe` per comandi da terminale/headless).
 Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (ritocco) → Godot.
 
 ## Dove sta cosa
+
+**Mappa completa e regole: `docs/STRUCTURE.md`** — leggila prima di creare file nel progetto Godot. In breve: `assets/` = aspetto, `data/` = definizioni (.tres), `game/` = scene + script per funzione; lo stesso id (`tool_pickaxe` + variante) ovunque.
 
 - `art/` — sorgenti di lavoro, ignorate da Godot (`.gdignore`). Convenzioni: `art/README.md`. Stile: `art/style-guide.md`.
 - `assets/` — file finali usati dal gioco.
 - `art/catalog.md` — stato di ogni oggetto+variante (concept, modello, icona). Ogni oggetto da inventario deve avere l'icona (render del modello 3D, non il concept).
 - `comfy/workflows/` — workflow ComfyUI del progetto; `comfy/tools/prep.py` li prepara; `comfy/output/` output grezzi (`.gdignore`).
 - `.claude/skills/` — skill di progetto per gli asset.
-- `scenes/` — scene Godot.
+- `game/`, `data/`, `addons/`, `docs/` — vedi `docs/STRUCTURE.md`.
 - `.mcp.json` — server MCP del progetto: comfy-mcp, godot (`@coding-solo/godot-mcp`, via `cmd /c npx`).
 - Git: repo privata `github.com/Zzino440/frostborn-like`, branch `main`. Binari (png, glb, audio…) in Git LFS (`.gitattributes`), solo versioni approvate. Fuori da git, solo in locale: `art/blender/` e ogni `.blend`, `comfy/output/` (anche output TRELLIS), `.godot/` (dettagli in `art/README.md` → "Cosa va su git"). Commit e push solo su richiesta dell'utente.
 
@@ -23,6 +25,7 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 | Nuovo concept da zero (es. "fammi un'accetta") | `asset-concept` |
 | Modificare un'immagine esistente senza rigenerarla | `asset-edit` |
 | Approvare un candidato e archiviarlo | `asset-approve` |
+| Pulire output generati non più usati (anteprima + conferma, nel Cestino) | `pulizia` |
 
 Regole comuni:
 - Prima di generare: `server_info` di comfy-mcp; ComfyUI deve essere avviato da Comfy Desktop (porta 8188). Se è spento, chiedi all'utente di avviarlo, non lanciarlo tu.
@@ -35,7 +38,7 @@ Regole comuni:
 Fonte di verità per riprendere in una nuova chat: aggiornala alla fine di ogni sessione di lavoro (cosa è fatto, cosa è in sospeso, decisioni prese).
 
 - Ambiente: ComfyUI Desktop v0.47.4 in `Z:\Zzino\Programs\Game Dev\Comfy UI\ComfyUI`, modelli FLUX.2 Klein 4B fp8 + qwen_3_4b + flux2-vae installati; comfy-mcp configurato in `.mcp.json`. Progetto Godot 4.7.2 creato, Godot MCP in `.mcp.json`. Blender, TRELLIS.2 e plugin GodotPrompter non ancora configurati.
-- Skill installate in `.claude/skills/` (asset-concept, asset-edit, asset-approve); `skills-draft/` eliminata.
+- Skill installate in `.claude/skills/` (asset-concept, asset-edit, asset-approve, pulizia).
 - Concept approvati (forme master): `art/concept/items/tools/pickaxe/tool_pickaxe_base_concept_v01.png`, `art/concept/items/tools/axe/tool_axe_base_concept_v01.png`. Inbox vuota.
 - Da fare: per ogni modello 3D anche le icone delle sue varianti (skill da proporre alla prima icona); skill per texture tileabili (terreni, pareti) e per kit modulari d'ambiente (catacombe…); varianti di materiale; passaggio 3D con TRELLIS.2.
 

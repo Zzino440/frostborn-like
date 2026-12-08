@@ -1,0 +1,57 @@
+# Struttura del progetto — dove cerco cosa
+
+Ogni cosa del gioco risponde a tre domande, ognuna con la sua cartella:
+
+| Domanda | Cartella | Esempio (piccone di ferro) |
+|---|---|---|
+| **Che aspetto ha?** | `assets/` | `assets/items/tools/pickaxe/tool_pickaxe_iron_model_v01.glb`, `…_icon_v01.png` |
+| **Cos'è?** (statistiche, ricette, peso, durata) | `data/` | `data/items/tools/tool_pickaxe_iron.tres` |
+| **Come si comporta?** (scene e script) | `game/` | `game/items/`, `game/systems/inventory/` |
+
+L'**id** (`<categoria>_<oggetto>` + variante, es. `tool_pickaxe` + `iron`) è lo stesso in catalogo, asset e dati: cercando `tool_pickaxe` si trova tutto.
+Il `.tres` in `data/` è il collegamento: punta a modello e icona in `assets/` e contiene le statistiche.
+
+## Mappa
+
+```
+frostborn-like/              radice del progetto Godot (res://)
+├─ art/                      sorgenti di lavoro, invisibili a Godot (.gdignore) — vedi art/README.md
+├─ comfy/                    workflow e output ComfyUI (.gdignore)
+├─ assets/                   ASPETTO: solo file finali approvati
+│  └─ items/ characters/ creatures/ environment/ ui/ audio/ fonts/
+├─ data/                     DEFINIZIONI (Resource .tres): items/ recipes/ creatures/ biomes/ …
+├─ game/                     COMPORTAMENTO: scene + script, per funzione
+│  ├─ main/                  main.tscn (scena di avvio), autoload / stato globale
+│  ├─ player/                personaggio, controlli, camera isometrica
+│  ├─ world/                 mappa, terreno, nodi risorsa (alberi, rocce da raccogliere)
+│  ├─ items/                 scene e logica comuni degli oggetti
+│  ├─ systems/               inventory/ crafting/ building/ save/ …
+│  └─ ui/                    HUD, inventario, menu
+├─ addons/                   plugin di Godot
+└─ docs/                     game design e decisioni di progetto
+```
+
+## Regole
+
+- **Script accanto alla sua scena**: `player.tscn` e `player.gd` nella stessa cartella.
+- **Cartelle per funzione, non per tipo di file**: niente `scripts/`, `scenes/`, `textures/` generici in `game/`.
+- **Nomi** (convenzione Godot): file e cartelle `snake_case`; `class_name` e nomi dei nodi `PascalCase`.
+- **`assets/` e `data/` seguono la gerarchia di `art/concept/`**: `<macro>/<categoria>/<oggetto>/` (es. `items/tools/pickaxe/`).
+- **`assets/` contiene solo file finali approvati**; tutto il lavoro intermedio resta in `art/` o `comfy/output/`.
+- **Le cartelle si creano quando serve il primo file**, non in anticipo.
+- Codice riusabile tra più funzioni (utility, componenti generici) → `game/common/` solo quando serve davvero.
+
+## Dove cerco…
+
+| Cerco | Dove |
+|---|---|
+| L'immagine/modello/icona di un oggetto | `assets/<macro>/<categoria>/<oggetto>/` |
+| Statistiche o ricetta di un oggetto | `data/items/…`, `data/recipes/…` |
+| Come funziona l'inventario / il crafting / il salvataggio | `game/systems/<sistema>/` |
+| Il personaggio e la camera | `game/player/` |
+| Una schermata o il HUD | `game/ui/` |
+| La scena che parte all'avvio | `game/main/main.tscn` |
+| Stato di un asset (concept, modello, icona) | `art/catalog.md` |
+| Stile visivo e frasi di prompt | `art/style-guide.md` |
+| Convenzioni di nomi e cartelle degli asset | `art/README.md` |
+| Perché abbiamo deciso qualcosa | `docs/` |

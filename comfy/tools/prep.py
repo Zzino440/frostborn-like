@@ -29,7 +29,14 @@ def prep_t2i(d, a):
     for i in (75, 9):
         by[i]["mode"] = 4
     sub = by[77]
-    sub["widgets_values"] = [a.size, a.size, MODEL, CLIP, VAE, ""]
+    # L'editor di ComfyUI legge widgets_values nell'ordine di properties.proxyWidgets, il convertitore di
+    # comfy-cli (run/validate) nell'ordine degli input del subgraph. Il template ha "text" per primo nei
+    # proxyWidgets e ultimo negli input → nell'editor i valori risultavano sfasati di uno.
+    # Allineo proxyWidgets all'ordine degli input (+ seed in coda) così le due letture coincidono.
+    sub["properties"]["proxyWidgets"] = [["-1", "value"], ["-1", "value_1"], ["-1", "unet_name"],
+                                         ["-1", "clip_name"], ["-1", "vae_name"], ["-1", "text"],
+                                         ["73", "noise_seed"], ["73", "control_after_generate"]]
+    sub["widgets_values"] = [a.size, a.size, MODEL, CLIP, VAE, "", a.seed, "fixed"]
     for sg in d["definitions"]["subgraphs"]:
         if sg["id"] == sub["type"]:
             for m in sg["nodes"]:

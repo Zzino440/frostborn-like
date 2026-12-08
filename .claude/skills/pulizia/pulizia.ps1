@@ -1,0 +1,45 @@
+# Pulizia dei file generati non piu' usati.
+# Senza -Apply elenca soltanto. Con -Apply sposta nel Cestino di Windows (recuperabili).
+param([switch]$Apply)
+
+$root = (Resolve-Path "$PSScriptRoot\..\..\..").Path
+$comfyData = 'Z:\Zzino\Programs\Game Dev\Comfy UI\ComfyUI\ComfyUI'
+
+# 1. Riferimenti da tenere: nomi file citati nei .txt di art/ e assets/ e in art/catalog.md
+$refs = @{}
+Get-ChildItem -LiteralPath "$root\art", "$root\assets" -Recurse -File -Include *.txt, *.md -ErrorAction SilentlyContinue |
+    ForEach-Object { [regex]::Matches((Get-Content -LiteralPath $_.FullName -Raw), '[\w\-]+\.(png|jpg|webp|glb|obj|ply)') } |
+    ForEach-Object { $refs[$_.Value.ToLower()] = $true }
+
+# 2. Lavori in corso: prompt_id dei candidati ancora in art/_inbox (prefisso di 8 caratteri dei file di output)
+$open = @{}
+Get-ChildItem -LiteralPath "$root\art\_inbox" -Recurse -File -Filter prompt.txt -ErrorAction SilentlyContinue |
+    ForEach-Object { [regex]::Matches((Get-Content -LiteralPath $_.FullName -Raw), 'prompt_id:\s*([0-9a-f]{8})') } |
+    ForEach-Object { $open[$_.Groups[1].Value] = $true }
+
+# 3. Candidati alla pulizia: output grezzi nel progetto e nella cartella output di ComfyUI (prefisso frostborn-like)
+$targets = @()
+$targets += Get-ChildItem -LiteralPath "$root\comfy\output" -File -ErrorAction SilentlyContinue
+$targets += Get-ChildItem -LiteralPath "$comfyData\output\frostborn-like" -Recurse -File -ErrorAction SilentlyContinue
+
+$del = $targets | Where-Object {
+    -not $refs[$_.Name.ToLower()] -and -not $open[$_.Name.Substring(0, [Math]::Min(8, $_.Name.Length))]
+}
+$keep = $targets | Where-Object { $del -notcontains $_ }
+
+"TENUTI ($($keep.Count)):"
+$keep | ForEach-Object { "  $($_.FullName)" }
+"DA ELIMINARE ($($del.Count), $([Math]::Round(($del | Measure-Object Length -Sum).Sum / 1MB, 1)) MB):"
+$del | ForEach-Object { "  $($_.FullName)" }
+
+# Segnalazioni (mai cancellate in automatico)
+Get-ChildItem -LiteralPath "$root\art\_inbox" -Directory -ErrorAction SilentlyContinue |
+    ForEach-Object { "INBOX APERTA (non toccata): $($_.FullName)" }
+
+if ($Apply -and $del) {
+    Add-Type -AssemblyName Microsoft.VisualBasic
+    foreach ($f in $del) {
+        [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($f.FullName, 'OnlyErrorDialogs', 'SendToRecycleBin')
+    }
+    "Spostati nel Cestino: $($del.Count) file."
+}
