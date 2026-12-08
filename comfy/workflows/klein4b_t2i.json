@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/ground_grass"
+        "frostborn-like/ground_forest_floor"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image, dense short meadow grass, soft green and olive tones with slight yellow variation, small clover patches, a few tiny scattered pebbles, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow"
+        "seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image, coniferous forest floor, dark damp soil covered by a dense even layer of fallen brown pine needles and small dry leaves in muted brown and dull orange, scattered small patches of dark green moss, a few tiny twigs, no grass, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow"
       ]
     },
     {

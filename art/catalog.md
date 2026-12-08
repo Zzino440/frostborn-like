@@ -15,3 +15,4 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | weapon_spear | items/weapons/spear | base | v01 | — | — | concept ok |
 | ground_grass | environment/ground/grass | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
 | ground_dirt | environment/ground/dirt | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
+| ground_forest_floor | environment/ground/forest_floor | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
