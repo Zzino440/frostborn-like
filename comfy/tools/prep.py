@@ -20,14 +20,11 @@ VAE = "flux2-vae.safetensors"
 
 
 def prep_t2i(d, a):
-    # Template image_flux2_klein_text_to_image: ramo 77->78 (distilled, 4 step) attivo, ramo base 75->9 bypassato.
+    # Template image_flux2_klein_text_to_image ridotto al solo ramo distilled (4 step): 76 prompt -> 77 subgraph -> 78 SaveImage.
+    # Il ramo base (75 -> 9, modello flux-2-klein-base-4b non installato) è stato tolto dal JSON.
     by = {n["id"]: n for n in d["nodes"]}
     by[76]["widgets_values"][0] = a.prompt
     by[78]["widgets_values"][0] = a.prefix
-    for i in (77, 78):
-        by[i]["mode"] = 0
-    for i in (75, 9):
-        by[i]["mode"] = 4
     sub = by[77]
     # L'editor di ComfyUI legge widgets_values nell'ordine di properties.proxyWidgets, il convertitore di
     # comfy-cli (run/validate) nell'ordine degli input del subgraph. Il template ha "text" per primo nei

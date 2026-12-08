@@ -49,7 +49,7 @@ Proponi la migliore e chiedi quale approvare (→ `asset-approve`) o cosa correg
 ## Problemi noti
 - `set_workflow_slot` di comfy-mcp sfasa i valori dei subgraph Klein → usare solo `prep.py`.
 - Cambiare il prompt con lo stesso seed produce immagini diverse: per ritoccare un'immagine scelta usare `asset-edit`, non rigenerare.
-- Workflow t2i aperto nell'editor di ComfyUI con modelli "mancanti" e valori sfasati di uno (unet = qwen, clip = vae): l'editor legge `widgets_values` del subgraph nell'ordine di `proxyWidgets`, comfy-cli nell'ordine degli input. `prep.py` ora riallinea `proxyWidgets` all'ordine degli input; se si riscarica il template, rilanciare `prep.py` prima di aprirlo.
+- Workflow t2i aperto nell'editor di ComfyUI con modelli "mancanti" e valori sfasati di uno (unet = qwen, clip = vae): l'editor legge `widgets_values` del subgraph nell'ordine di `proxyWidgets`, comfy-cli nell'ordine degli input. `prep.py` ora riallinea `proxyWidgets` all'ordine degli input; se si riscarica il template, rilanciare `prep.py` prima di aprirlo. Dal JSON è stato tolto anche il ramo "base" non distilled (modello `flux-2-klein-base-4b` non installato) e il link di download bf16 del caricatore UNET: in un template riscaricato vanno tolti di nuovo.
 - `Remove-Item` con wildcard nel path è bloccato: per svuotare una cartella usa `Get-ChildItem -LiteralPath <dir> -File | Remove-Item`.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md, regola di auto-aggiornamento).
