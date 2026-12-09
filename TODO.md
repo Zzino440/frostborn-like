@@ -2,6 +2,17 @@
 
 Idee e lavori rimandati. Lo stato del lavoro corrente sta in `CLAUDE.md` → "Stato del lavoro".
 
+## Prossimi lavori
+
+- [ ] Icone delle varianti di ogni modello 3D (`asset-icon`).
+- [ ] Pino: variante `tall` con `tools/blender/make_pine_boughs.py`; concept `tall`/`dead`/`broken` da riallineare allo stile rado; vento sugli alberi in Godot.
+- [ ] Oggetti bassi per riempire la base (in ordine di resa): ciuffi d'erba alta (anche come mesh del terreno in Terrain3D), cespugli, felci, ceppi, tronchi a terra, fiori; poi in `tools/godot/bake_base_draft.gd` (`docs/world.md`).
+- [ ] Texture del sentiero per la prima mappa (`asset-texture`): forse superata, la base ora non ha sentieri disegnati.
+- [ ] Modello 3D dell'accetta (`asset-3d`); varianti di materiale.
+- [ ] Skill per kit modulari d'ambiente (catacombe…).
+- [ ] Personaggio vero con scheletro e animazioni (piano in `docs/character.md`); animazioni da fermo/camminata con un attrezzo in mano; mano sinistra sul manico nelle animazioni d'azione a due mani.
+- [ ] Interfaccia: `Theme` in Godot (`docs/ui.md`).
+
 ## Pipeline asset
 
 - [ ] **Valutare Pixal3D come motore image→3D alternativo a TRELLIS.2.**
@@ -24,4 +35,4 @@ Regola in `CLAUDE.md` → "Addon Godot: segnalali sempre".
 
 ## Prove e test
 
-- [ ] **Prova su telefono vero**: preset di export Android (SDK, template, keystore di debug) + deploy con un clic dall'editor; nel preset escludere `playground/*` ma fare un preset "playground" che parte da `sandbox/sandbox.tscn` (terreno + personaggio col joystick virtuale) per misurare gli FPS e provare i controlli touch sul dispositivo.
+- [ ] **Prova su telefono vero** (su PC, RTX 5070, `terrain_test` fa ~120 FPS col renderer Mobile): preset di export Android (SDK, template, keystore di debug) + deploy con un clic dall'editor; nel preset escludere `playground/*` ma fare un preset "playground" che parte da `sandbox/sandbox.tscn` (terreno + personaggio col joystick virtuale) per misurare gli FPS e provare i controlli touch sul dispositivo.

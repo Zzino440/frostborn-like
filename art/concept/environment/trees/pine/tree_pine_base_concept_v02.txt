@@ -1,0 +1,7 @@
+a small sparse old nordic spruce tree about three times the height of a man, whole tree from the roots to the pointed tip, slender straight trunk with rough cracked dark brown bark clearly visible all the way up to the top, a few thick roots flaring out at the base, the lower third of the trunk is bare with a few thin bare dead forked twigs sticking out, above it six widely spaced tiers of thin brown woody branches, each branch clearly visible and carrying a few separate drooping fan-shaped sprays of narrow needle twigs hanging from its sides and tip, open airy crown with large gaps between the tiers and between the sprays, branches getting shorter towards the top, dark forest green needles with slightly lighter tips, some bare dead twigs poking out between the green sprays, no ground, no grass, no rocks, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 35786
+batch: 4
+workflow: klein4b_t2i
+prompt_id: f1854990-bde9-4ab2-8593-46ed5729cbe7
+file: tree_pine_base2_00001_.png
+nota: allineato al modello tree_pine_base_model_v02 (albero basso e rado); ha ancora l'ombra a terra

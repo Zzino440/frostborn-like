@@ -1,0 +1,5 @@
+prompt:
+a single flat spruce bough tip seen straight from above, top-down orthographic view, the bough lies flat with its base at the bottom center of the image, one thin brown woody twig entering from the bottom center that splits into a wide irregular fan of ten to twelve long narrow straight twigs of different lengths spreading upwards and sideways, each twig slender and densely covered with very short needles like a thin bottle brush, clear white gaps between the twigs, ragged spiky outline wider at the top than at the bottom, deep forest green needles with lighter olive green tips, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse lighting, no cast shadows, isolated on pure white background, no text, no snow
+seed: 61208, batch: 4, workflow: klein4b_t2i, prompt_id: 8b3d39f7
+file: tree_pine_sprigfan_00002_.png
+uso: vedi assets/environment/trees/pine/tree_pine_base_model_v02.glb.txt

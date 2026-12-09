@@ -1,0 +1,5 @@
+prompt:
+a single bare dead dry conifer branch without any needles or leaves seen straight from above, top-down orthographic view, the branch lies flat and runs vertically from the bottom edge to the top of the image, one thicker woody stem entering from the bottom center that forks irregularly into a few thin crooked pointed twigs, sparse open shape, weathered grey-brown and reddish brown wood, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse lighting, no cast shadows, isolated on pure white background, no text, no snow
+seed: 77102, batch: 4, workflow: klein4b_t2i, prompt_id: d9f8b777
+file: tree_pine_twig_00004_.png
+uso: vedi assets/environment/trees/pine/tree_pine_base_model_v02.glb.txt

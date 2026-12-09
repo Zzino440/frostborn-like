@@ -1,0 +1,6 @@
+origine: stile del concept art/concept/environment/trees/pine/tree_pine_base_concept_v01.png (TRELLIS scartato: aghi a schegge)
+tecnica: "cards" procedurali in Blender headless, tools/blender/make_pine_cards.py --preset base --seed 3
+  --branch art/concept/environment/trees/pine/tree_pine_branch_texture_v01.png --bark art/concept/environment/trees/pine/tree_pine_bark_texture_v01.png
+ramo: t2i klein4b seed 31337 prompt_id c2631ca9, file: tree_pine_branch_00002_.png
+corteccia: t2i klein4b seed 4242 prompt_id e0fbf74f, file: tree_pine_bark_00004_.png -> comfy/tools/tile.py make
+risultato: 1372 tris, 2 texture 512 (corteccia + ramo con alpha a ritaglio), 5,3 x 5,6 x 7,1 m, 0,96 MB; LOD generati da Godot all'import

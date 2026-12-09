@@ -1,0 +1,1 @@
+vedi assets/environment/trees/pine/tree_pine_base_model_v01.glb.txt

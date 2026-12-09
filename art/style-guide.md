@@ -127,6 +127,7 @@ Direzione **D – Moderna, vetro scuro** (scelta tra quattro sul canvas del wire
 ## Storico decisioni
 
 - 2026-12-08 — niente neve/ghiaccio sugli oggetti base (richiesta utente sul piccone).
+- 2026-12-09 — alberi: bassi (~6 m), radi, tronco e rami portanti visibili, fogliame a ciuffi piccoli appesi ai rami, rametti secchi che sporgono (richiesta utente: il pino v01 a cono pieno di 8 m era troppo alto e fitto). Servono due texture su fondo bianco col fusto in basso: ciuffo di aghi e ramo secco (prompt nei `.txt` accanto a `art/concept/environment/trees/pine/tree_pine_sprig_texture_v01.png` e `tree_pine_twig_texture_v01.png`; il ciuffo è un ventaglio di rametti stretti, non una fronda ovale). Approvato come `tree_pine_base_model_v02`.
 - 2026-12-08 — per modificare un'immagine si usa Image Edit, non si rigenera da zero (rigenerare cambia la forma).
 - 2026-12-08 — icone inventario = render del modello 3D finale con set fisso in Blender, non il concept ritagliato (il concept non corrisponde al modello e non esiste per le varianti di materiale). Ogni oggetto da inventario deve avere l'icona; stato tracciato in `art/catalog.md`.
 - 2026-12-08 — texture del terreno: tileabili, vista dall'alto, luce piatta; mappe PBR ricavate dall'albedo con script, non generate. Le giunture si tolgono con `tile.py` (spostamento di metà + fusione), non con Klein Edit: l'edit non toglie la linea della giuntura e sposta i colori.

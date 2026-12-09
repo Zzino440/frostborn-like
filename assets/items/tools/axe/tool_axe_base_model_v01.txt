@@ -1,0 +1,8 @@
+origine: art/concept/items/tools/axe/tool_axe_base_concept_v01.png
+workflow: comfy/workflows/trellis2_i2m.json via comfy/tools/prep3d.py, seed 200, --tris 800 --tex 256
+finitura: tools/blender/finish_model.py 0.6 --grip 0.21 --grip2 0.10 (--handle 0.05 di default): a due mani, punti Grip (destra, 21 cm dall'estremità bassa) e Grip2 (sinistra, 10 cm) sull'asse del manico (inclinato 4,6°), manico stretto da 6,7 a 5 cm fino alla testa (0,39 m); raddrizzato da 49,9°
+risultato: 800 triangoli, 3 texture 256 (colore, ORM, normal), 0,25 x 0,06 x 0,60 m, 0,17 MB
+prompt_id: 440fb49a
+file: tool_axe_3d_c2_00001.glb
+hires (per le icone, solo in locale): art/blender/items/tools/axe/tool_axe_base_model_v01_hires.glb (5000 tris, 1024, seed 200, prompt_id 3932b81b) — stessi argomenti di finitura
+file: tool_axe_3d_c2_hires_00001.glb

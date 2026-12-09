@@ -91,9 +91,15 @@ func _select(index: int) -> void:
 	var scene := held_items[index] if index >= 0 else null
 	var pickaxe := scene == preload("res://assets/items/tools/pickaxe/tool_pickaxe_base_model_v03.glb")
 	var spear := scene == preload("res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb")
+	var axe := scene == preload("res://assets/items/tools/axe/tool_axe_base_model_v01.glb")
 	_variant.visible = pickaxe
-	_strike.disabled = not (spear or pickaxe)
-	_strike.text = "Affonda [Spazio]" if spear else "Piccona [Spazio]"
-	if spear or pickaxe:
-		_model.set_strike_animation(CharacterModel.SPEAR_THRUST if spear else _strike_clips[_variant_index])
+	_strike.disabled = not (spear or pickaxe or axe)
+	_strike.text = "Affonda [Spazio]" if spear else "Taglia [Spazio]" if axe else "Piccona [Spazio]"
+	if spear or pickaxe or axe:
+		_model.set_strike_animation(CharacterModel.SPEAR_THRUST if spear else CharacterModel.AXE_CHOP if axe else _strike_clips[_variant_index])
+	# Con l'accetta il bersaglio di prova è un tronco al posto della roccia.
+	$PracticeTrunk.visible = axe
+	$PracticeTrunk/Shape.disabled = not axe
+	$PracticeRock.visible = not axe
+	$PracticeRock/Shape.disabled = axe
 	_model.hold(held_items[index].instantiate() if index >= 0 else null)

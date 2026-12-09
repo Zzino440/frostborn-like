@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine.tscn" id="4_y2bsb"]
 [ext_resource type="PackedScene" path="res://game/world/rock/rock.tscn" id="5_picri"]
+[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_dead.tscn" id="5_ykf8r"]
+[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_broken.tscn" id="6_3mf8n"]
 [ext_resource type="Script" path="res://game/world/map_edge/map_edge.gd" id="7_picri"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
@@ -28,856 +30,640 @@ metadata/_edit_lock_ = true
 
 [node name="Trees" type="Node3D" parent="Props" unique_id=213470194]
 
-[node name="TreePine1" type="StaticBody3D" parent="Props/Trees" unique_id=1385816983 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.6723557, 0, 0.45227838, 0, 0.81031966, 0, -0.45227838, 0, 0.6723557, -45.02014, -0.0035429962, -46.27104)
+[node name="TreePine1" type="StaticBody3D" parent="Props/Trees" unique_id=692697038 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.45466894, 0, -0.8703239, 0, 0.9819305, 0, 0.8703239, 0, 0.45466894, -5.5, -0.11756784, 1.5)
 
-[node name="TreePine2" type="StaticBody3D" parent="Props/Trees" unique_id=1665872211 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.1421152, 0, -0.33825886, 0, 1.1911533, 0, 0.33825886, 0, -1.1421152, -46.067577, -0.043919664, -40.804733)
+[node name="TreePineDead2" type="StaticBody3D" parent="Props/Trees" unique_id=2006029817 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.25297716, 0, 0.8680148, 0, 0.90412784, 0, -0.8680148, 0, -0.25297716, 5.5, 0.07153293, 0.5)
 
-[node name="TreePine3" type="StaticBody3D" parent="Props/Trees" unique_id=253764031 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.63858604, 0, 0.85002005, 0, 1.063168, 0, -0.85002005, 0, 0.63858604, -45.241474, -0.18101588, -32.61119)
+[node name="TreePineBroken3" type="StaticBody3D" parent="Props/Trees" unique_id=1191140589 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.8260032, 0, 0.5556335, 0, 0.9954948, 0, -0.5556335, 0, 0.8260032, 3.5, -0.077900745, 8)
 
-[node name="TreePine4" type="StaticBody3D" parent="Props/Trees" unique_id=1219821876 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.47334468, 0, 0.8521793, 0, 0.97481525, 0, -0.8521793, 0, 0.47334468, -46.552784, 0.016342483, -20.103714)
+[node name="TreePineBroken4" type="StaticBody3D" parent="Props/Trees" unique_id=1764478290 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.019730464, 0, -1.1049986, 0, 1.1051748, 0, 1.1049986, 0, 0.019730464, 4.2160645, 0.40488625, -17.596567)
 
-[node name="TreePine5" type="StaticBody3D" parent="Props/Trees" unique_id=778858408 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.8312206, 0, 0.6581729, 0, 1.0602449, 0, -0.6581729, 0, -0.8312206, -46.977287, 0.029740147, -15.823341)
+[node name="TreePine5" type="StaticBody3D" parent="Props/Trees" unique_id=1295825989 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(1.1111363, 0, -0.35577884, 0, 1.1667058, 0, 0.35577884, 0, 1.1111363, -29.625048, 0.14107692, 2.4229279)
 
-[node name="TreePine6" type="StaticBody3D" parent="Props/Trees" unique_id=1499042433 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0039825, 0, 0.5691168, 0, 1.1540688, 0, -0.5691168, 0, -1.0039825, -46.641907, 0.037180785, -13.0569105)
+[node name="TreePine6" type="StaticBody3D" parent="Props/Trees" unique_id=1071008109 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.42230102, 0, 0.7602836, 0, 0.86969495, 0, -0.7602836, 0, 0.42230102, -16.952034, -0.033810534, 21.352745)
 
-[node name="TreePine7" type="StaticBody3D" parent="Props/Trees" unique_id=1379973029 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.8487082, 0, -0.54497445, 0, 1.0086143, 0, 0.54497445, 0, -0.8487082, -47.26479, 0, -8.908953)
+[node name="TreePine7" type="StaticBody3D" parent="Props/Trees" unique_id=63117585 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.20480168, 0, 0.8891298, 0, 0.9124119, 0, -0.8891298, 0, -0.20480168, 23.817535, 0.09001017, -27.168875)
 
-[node name="TreePine8" type="StaticBody3D" parent="Props/Trees" unique_id=824057165 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.63353246, 0, -0.5755171, 0, 0.8559108, 0, 0.5755171, 0, -0.63353246, -46.00767, 0.028426236, -4.585641)
+[node name="TreePine8" type="StaticBody3D" parent="Props/Trees" unique_id=703359873 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.08778365, 0, 1.0185798, 0, 1.0223556, 0, -1.0185798, 0, -0.08778365, -22.260256, 0.26663807, 19.148674)
 
-[node name="TreePine9" type="StaticBody3D" parent="Props/Trees" unique_id=1280823666 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.1185497, 0, 0.63760257, 0, 1.2875133, 0, -0.63760257, 0, 1.1185497, -46.426292, 0.02157177, 9.544709)
+[node name="TreePine9" type="StaticBody3D" parent="Props/Trees" unique_id=1059904873 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.5974802, 0, 0.5971465, 0, 0.84472865, 0, -0.5971465, 0, 0.5974802, -7.614975, -0.35673058, 8.358051)
 
-[node name="TreePine10" type="StaticBody3D" parent="Props/Trees" unique_id=1539183895 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.45895684, 0, -1.0637437, 0, 1.1585301, 0, 1.0637437, 0, 0.45895684, -46.812862, -0.008494634, 13.462469)
+[node name="TreePineBroken10" type="StaticBody3D" parent="Props/Trees" unique_id=1959070527 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.35720804, 0, 0.74556774, 0, 0.8267217, 0, -0.74556774, 0, -0.35720804, 10.797943, -0.03630307, 39.526024)
 
-[node name="TreePine11" type="StaticBody3D" parent="Props/Trees" unique_id=728593311 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.2024179, 0, -0.038926035, 0, 1.2030478, 0, 0.038926035, 0, -1.2024179, -45.512615, -0.046232328, 17.024815)
+[node name="TreePine11" type="StaticBody3D" parent="Props/Trees" unique_id=1993968425 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.19576599, 0, -1.0558828, 0, 1.0738775, 0, 1.0558828, 0, -0.19576599, -10.176521, 0.36293647, 43.702446)
 
-[node name="TreePine12" type="StaticBody3D" parent="Props/Trees" unique_id=895986480 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.26171723, 0, 1.0580684, 0, 1.0899563, 0, -1.0580684, 0, 0.26171723, -46.219475, -0.03150769, 22.189415)
+[node name="TreePine12" type="StaticBody3D" parent="Props/Trees" unique_id=1617698555 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.4554784, 0, -1.0258689, 0, 1.1224382, 0, 1.0258689, 0, -0.4554784, 19.969543, -0.43277422, 28.96415)
 
-[node name="TreePine13" type="StaticBody3D" parent="Props/Trees" unique_id=1633508911 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0389858, 0, 0.35537085, 0, 1.0980802, 0, -0.35537085, 0, 1.0389858, -47.44376, 0, 26.467297)
+[node name="TreePine13" type="StaticBody3D" parent="Props/Trees" unique_id=984942421 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.53562677, 0, -0.6837075, 0, 0.8685344, 0, 0.6837075, 0, 0.53562677, -18.577482, -0.24515152, 7.351967)
 
-[node name="TreePine14" type="StaticBody3D" parent="Props/Trees" unique_id=1465938664 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.9471555, 0, 0.14657186, 0, 0.95842934, 0, -0.14657186, 0, -0.9471555, -46.929485, -0.049382586, 30.93598)
+[node name="TreePineBroken14" type="StaticBody3D" parent="Props/Trees" unique_id=1314087462 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.33207294, 0, -0.8652058, 0, 0.9267435, 0, 0.8652058, 0, -0.33207294, 8.846741, -0.114998125, -41.17446)
 
-[node name="TreePine15" type="StaticBody3D" parent="Props/Trees" unique_id=1741667821 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.33614454, 0, 0.82142204, 0, 0.88754004, 0, -0.82142204, 0, 0.33614454, -46.573242, -0.04664922, 34.813183)
+[node name="TreePine15" type="StaticBody3D" parent="Props/Trees" unique_id=1140854352 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.9886613, 0, 0.6758669, 0, 1.1976006, 0, -0.6758669, 0, -0.9886613, 11.005318, -0.101476744, -29.892635)
 
-[node name="TreePine16" type="StaticBody3D" parent="Props/Trees" unique_id=1977126436 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.75244546, 0, 0.6739567, 0, 1.0101445, 0, -0.6739567, 0, -0.75244546, -42.510365, -0.17892727, -42.6025)
+[node name="TreePine16" type="StaticBody3D" parent="Props/Trees" unique_id=513041907 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.116752885, 0, 1.0575331, 0, 1.0639585, 0, -1.0575331, 0, 0.116752885, -31.728096, 0.1317715, 35.296425)
 
-[node name="TreePine17" type="StaticBody3D" parent="Props/Trees" unique_id=790929651 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.4898303, 0, -0.9470603, 0, 1.066235, 0, 0.9470603, 0, 0.4898303, -41.672924, -0.59901136, -36.88493)
+[node name="TreePineDead17" type="StaticBody3D" parent="Props/Trees" unique_id=1906332244 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.9025518, 0, -0.40582734, 0, 0.9895936, 0, 0.40582734, 0, -0.9025518, 29.989067, -0.7699263, 10.664963)
 
-[node name="TreePine18" type="StaticBody3D" parent="Props/Trees" unique_id=1268438008 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0691808, 0, 0.17634551, 0, 1.083626, 0, -0.17634551, 0, -1.0691808, -41.45223, -0.38134325, -32.67456)
+[node name="TreePine18" type="StaticBody3D" parent="Props/Trees" unique_id=1977454861 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.14964634, 0, -1.1082928, 0, 1.1183501, 0, 1.1082928, 0, -0.14964634, 44.398964, -0.15522125, -5.8595886)
 
-[node name="TreePine19" type="StaticBody3D" parent="Props/Trees" unique_id=1513462753 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.647736, 0, -0.51438344, 0, 0.82713497, 0, 0.51438344, 0, -0.647736, -42.607407, -0.3614153, -29.154116)
+[node name="TreePine19" type="StaticBody3D" parent="Props/Trees" unique_id=415067090 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.82453924, 0, 0.13585034, 0, 0.8356556, 0, -0.13585034, 0, -0.82453924, 34.316895, -0.134811, 33.824837)
 
-[node name="TreePine20" type="StaticBody3D" parent="Props/Trees" unique_id=590042798 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0191842, 0, 0.19797547, 0, 1.0382345, 0, -0.19797547, 0, -1.0191842, -42.101925, -0.149277, -23.552208)
+[node name="TreePineDead20" type="StaticBody3D" parent="Props/Trees" unique_id=205612736 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(0.54715484, 0, -0.6420193, 0, 0.84354436, 0, 0.6420193, 0, 0.54715484, -33.772335, 0.66583, 23.333603)
 
-[node name="TreePine21" type="StaticBody3D" parent="Props/Trees" unique_id=2054246234 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.95665216, 0, -0.5050887, 0, 1.0818031, 0, 0.5050887, 0, -0.95665216, -41.114082, -0.035598416, -19.912374)
+[node name="TreePine21" type="StaticBody3D" parent="Props/Trees" unique_id=1021798372 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.6898768, 0, -0.6945857, 0, 0.9789685, 0, 0.6945857, 0, -0.6898768, 42.118187, -0.3099538, 7.104374)
 
-[node name="TreePine22" type="StaticBody3D" parent="Props/Trees" unique_id=1753248686 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.9876964, 0, 0.16273196, 0, 1.0010124, 0, -0.16273196, 0, -0.9876964, -40.68097, 0.034403563, -15.497016)
+[node name="TreePine22" type="StaticBody3D" parent="Props/Trees" unique_id=766427642 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.9406373, 0, -0.5525173, 0, 1.0909051, 0, 0.5525173, 0, 0.9406373, 3.736576, 0.3597554, -33.240433)
 
-[node name="TreePine23" type="StaticBody3D" parent="Props/Trees" unique_id=700524629 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.7193917, 0, 0.7946982, 0, 1.0719466, 0, -0.7946982, 0, 0.7193917, -43.03258, 0.23675734, -11.378552)
+[node name="TreePineDead23" type="StaticBody3D" parent="Props/Trees" unique_id=1803190234 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.6770417, 0, 0.90379953, 0, 1.1292648, 0, -0.90379953, 0, -0.6770417, 44.479767, 0.23164088, 44.108437)
 
-[node name="TreePine24" type="StaticBody3D" parent="Props/Trees" unique_id=901443694 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.9542219, 0, 0.7779642, 0, 1.2311652, 0, -0.7779642, 0, 0.9542219, -41.039124, 0.38118088, -9.495034)
+[node name="TreePineDead24" type="StaticBody3D" parent="Props/Trees" unique_id=1824353689 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.64821494, 0, 0.9735209, 0, 1.1695834, 0, -0.9735209, 0, -0.64821494, -14.92281, 0.49124935, -41.160744)
 
-[node name="TreePine25" type="StaticBody3D" parent="Props/Trees" unique_id=2006155 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.7064703, 0, -0.71129245, 0, 1.0025154, 0, 0.71129245, 0, -0.7064703, -40.426582, 0.17308892, 4.6316643)
+[node name="TreePine25" type="StaticBody3D" parent="Props/Trees" unique_id=110621722 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.7479338, 0, 0.73396665, 0, 1.0479084, 0, -0.73396665, 0, 0.7479338, 36.811966, -0.45591617, -1.6655464)
 
-[node name="TreePine26" type="StaticBody3D" parent="Props/Trees" unique_id=1730342359 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.92270744, 0, 0.31435177, 0, 0.9747851, 0, -0.31435177, 0, 0.92270744, -41.67769, -0.1333459, 12.9218445)
+[node name="TreePine26" type="StaticBody3D" parent="Props/Trees" unique_id=419372309 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.25956014, 0, 1.137621, 0, 1.166856, 0, -1.137621, 0, -0.25956014, 0.65021133, -0.57193065, 20.30645)
 
-[node name="TreePine27" type="StaticBody3D" parent="Props/Trees" unique_id=854211288 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0575243, 0, -0.34390318, 0, 1.1120374, 0, 0.34390318, 0, 1.0575243, -40.553577, -0.31832227, 17.681787)
+[node name="TreePine27" type="StaticBody3D" parent="Props/Trees" unique_id=2045240917 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-1.1928344, 0, -0.12209926, 0, 1.1990672, 0, 0.12209926, 0, -1.1928344, -37.81962, 0.18996006, 3.091446)
 
-[node name="TreePine28" type="StaticBody3D" parent="Props/Trees" unique_id=1143616436 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.2809739, 0, -0.16641001, 0, 1.2917378, 0, 0.16641001, 0, 1.2809739, -42.050922, -0.41827765, 25.850058)
+[node name="TreePine28" type="StaticBody3D" parent="Props/Trees" unique_id=4597606 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.7138319, 0, 0.45949912, 0, 0.8489378, 0, -0.45949912, 0, 0.7138319, 35.915573, -0.3589076, 15.917648)
 
-[node name="TreePine29" type="StaticBody3D" parent="Props/Trees" unique_id=203798896 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.63496655, 0, 1.0318652, 0, 1.211581, 0, -1.0318652, 0, -0.63496655, -42.488964, -0.5543457, 29.98486)
+[node name="TreePineBroken29" type="StaticBody3D" parent="Props/Trees" unique_id=1167562800 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.02789189, 0, 1.0022457, 0, 1.0026337, 0, -1.0022457, 0, 0.02789189, 20.403862, -0.10436961, -19.987566)
 
-[node name="TreePine30" type="StaticBody3D" parent="Props/Trees" unique_id=1945070844 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.62903666, 0, -0.5890042, 0, 0.86175, 0, 0.5890042, 0, -0.62903666, -41.854313, 0.046158604, 41.778023)
+[node name="TreePine30" type="StaticBody3D" parent="Props/Trees" unique_id=1366564598 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.66935974, 0, -0.49047205, 0, 0.8298224, 0, 0.49047205, 0, -0.66935974, -27.435987, 0.3982463, -40.94441)
 
-[node name="TreePine31" type="StaticBody3D" parent="Props/Trees" unique_id=637440529 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.1927138, 0, -1.0357581, 0, 1.0535338, 0, 1.0357581, 0, -0.1927138, -37.236076, 0.23780654, -42.781784)
+[node name="TreePine31" type="StaticBody3D" parent="Props/Trees" unique_id=118284826 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.9290649, 0, -0.3129784, 0, 0.9803658, 0, 0.3129784, 0, 0.9290649, 40.081512, -0.036834195, 39.339607)
 
-[node name="TreePine32" type="StaticBody3D" parent="Props/Trees" unique_id=615806142 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0672094, 0, 0.6671302, 0, 1.25857, 0, -0.6671302, 0, 1.0672094, -37.591248, 0.09677968, -38.838337)
+[node name="TreePine32" type="StaticBody3D" parent="Props/Trees" unique_id=1762363693 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.7803063, 0, 0.18399796, 0, 0.80170643, 0, -0.18399796, 0, 0.7803063, -19.320011, 0.12037378, 34.31069)
 
-[node name="TreePine33" type="StaticBody3D" parent="Props/Trees" unique_id=1615291519 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0580037, 0, -0.015503061, 0, 1.0581173, 0, 0.015503061, 0, 1.0580037, -37.49919, -0.17002232, -34.67005)
+[node name="TreePineDead33" type="StaticBody3D" parent="Props/Trees" unique_id=1906134482 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(0.8707969, 0, 0.56473744, 0, 1.03789, 0, -0.56473744, 0, 0.8707969, -43.181072, 0.1164399, -4.724571)
 
-[node name="TreePine34" type="StaticBody3D" parent="Props/Trees" unique_id=907703692 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.48173735, 0, -1.0865366, 0, 1.1885422, 0, 1.0865366, 0, -0.48173735, -38.75077, -0.15696838, -28.008793)
+[node name="TreePine34" type="StaticBody3D" parent="Props/Trees" unique_id=1674687208 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.26807925, 0, -0.8494431, 0, 0.8907413, 0, 0.8494431, 0, -0.26807925, -43.379486, 0.013164895, 9.398033)
 
-[node name="TreePine35" type="StaticBody3D" parent="Props/Trees" unique_id=22289239 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.009491047, 0, 1.1395953, 0, 1.1396348, 0, -1.1395953, 0, -0.009491047, -36.195343, 0.045047015, -23.82884)
+[node name="TreePineBroken35" type="StaticBody3D" parent="Props/Trees" unique_id=1195847532 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.22584201, 0, 0.9701406, 0, 0.996081, 0, -0.9701406, 0, -0.22584201, -36.57217, 0.17540202, -8.913479)
 
-[node name="TreePine36" type="StaticBody3D" parent="Props/Trees" unique_id=1640089700 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.3969892, 0, -0.82928705, 0, 0.9194115, 0, 0.82928705, 0, 0.3969892, -36.945915, 0.030741362, -16.840363)
+[node name="TreePineDead36" type="StaticBody3D" parent="Props/Trees" unique_id=428699529 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-1.132404, 0, -0.12738939, 0, 1.1395468, 0, 0.12738939, 0, -1.132404, 17.348255, 0.099007756, -7.942131)
 
-[node name="TreePine37" type="StaticBody3D" parent="Props/Trees" unique_id=138047244 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.033760924, 0, 1.213139, 0, 1.2136087, 0, -1.213139, 0, 0.033760924, -36.934658, 0.1362246, -13.051768)
+[node name="TreePine37" type="StaticBody3D" parent="Props/Trees" unique_id=2019391715 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(1.0765867, 0, -0.020281848, 0, 1.0767777, 0, 0.020281848, 0, 1.0765867, 13.185745, -0.8371963, 17.592266)
 
-[node name="TreePine38" type="StaticBody3D" parent="Props/Trees" unique_id=1102722221 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.6589017, 0, 0.64335114, 0, 0.9208975, 0, -0.64335114, 0, -0.6589017, -37.580246, 0.15346535, -9.266297)
+[node name="TreePine38" type="StaticBody3D" parent="Props/Trees" unique_id=1077662365 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.22486633, 0, 0.82091445, 0, 0.8511553, 0, -0.82091445, 0, 0.22486633, 10.476208, 0.1959621, 45.648766)
 
-[node name="TreePine39" type="StaticBody3D" parent="Props/Trees" unique_id=371993429 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0353096, 0, -0.50874543, 0, 1.1535544, 0, 0.50874543, 0, -1.0353096, -36.24545, 0.06906101, -5.480676)
+[node name="TreePineBroken39" type="StaticBody3D" parent="Props/Trees" unique_id=2068716658 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.14374545, 0, 0.8042991, 0, 0.81704336, 0, -0.8042991, 0, -0.14374545, -29.265682, 0.42470923, 10.901924)
 
-[node name="TreePine40" type="StaticBody3D" parent="Props/Trees" unique_id=137334745 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0492476, 0, 0.35364687, 0, 1.1072428, 0, -0.35364687, 0, -1.0492476, -37.753433, 0.15249223, 4.7019334)
+[node name="TreePine40" type="StaticBody3D" parent="Props/Trees" unique_id=1938637431 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.8191066, 0, 0.19762312, 0, 0.84260935, 0, -0.19762312, 0, 0.8191066, -9.82531, 0.36904642, -26.718079)
 
-[node name="TreePine41" type="StaticBody3D" parent="Props/Trees" unique_id=581293912 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.1389158, 0, -0.55702275, 0, 1.2678342, 0, 0.55702275, 0, 1.1389158, -36.20753, 0.19202141, 12.714038)
+[node name="TreePine41" type="StaticBody3D" parent="Props/Trees" unique_id=436059992 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.8357289, 0, -0.47535294, 0, 0.9614589, 0, 0.47535294, 0, 0.8357289, 3.391693, 0.32001746, -24.653181)
 
-[node name="TreePine42" type="StaticBody3D" parent="Props/Trees" unique_id=1159230413 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.162178, 0, -0.48084983, 0, 1.257726, 0, 0.48084983, 0, 1.162178, -37.747257, -0.4952873, 22.67603)
+[node name="TreePine42" type="StaticBody3D" parent="Props/Trees" unique_id=486159673 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.89164734, 0, 0.6953293, 0, 1.1307156, 0, -0.6953293, 0, 0.89164734, 6.680847, -0.46560985, 17.78159)
 
-[node name="TreePine43" type="StaticBody3D" parent="Props/Trees" unique_id=118757908 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0213525, 0, 0.6969216, 0, 1.236471, 0, -0.6969216, 0, 1.0213525, -36.3635, -0.6345579, 25.954903)
+[node name="TreePine43" type="StaticBody3D" parent="Props/Trees" unique_id=1882090404 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.58797973, 0, -0.59420216, 0, 0.8359404, 0, 0.59420216, 0, 0.58797973, -4.2984085, 0.56245714, -21.486612)
 
-[node name="TreePine44" type="StaticBody3D" parent="Props/Trees" unique_id=224894418 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.7732441, 0, 0.25853565, 0, 0.81532025, 0, -0.25853565, 0, -0.7732441, -37.901104, -0.74285305, 28.210567)
+[node name="TreePine44" type="StaticBody3D" parent="Props/Trees" unique_id=522436397 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.64449424, 0, -0.6166361, 0, 0.89197135, 0, 0.6166361, 0, -0.64449424, 40.662514, -0.34293774, -27.681917)
 
-[node name="TreePine45" type="StaticBody3D" parent="Props/Trees" unique_id=390012940 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0798349, 0, 0.1953474, 0, 1.0973624, 0, -0.1953474, 0, 1.0798349, -38.711315, -0.5142043, 34.288773)
+[node name="TreePine45" type="StaticBody3D" parent="Props/Trees" unique_id=515605184 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.4483668, 0, 0.88482577, 0, 0.9919423, 0, -0.88482577, 0, -0.4483668, 43.97641, 0.051839128, 27.791695)
 
-[node name="TreePine46" type="StaticBody3D" parent="Props/Trees" unique_id=350776616 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.16675955, 0, 1.1385252, 0, 1.150673, 0, -1.1385252, 0, 0.16675955, -37.29354, -0.50747305, 36.92586)
+[node name="TreePine46" type="StaticBody3D" parent="Props/Trees" unique_id=1698996633 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.6175386, 0, -0.8016371, 0, 1.011917, 0, 0.8016371, 0, -0.6175386, -45.83476, 0.21437536, 30.384438)
 
-[node name="TreePine47" type="StaticBody3D" parent="Props/Trees" unique_id=397779903 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.69832444, 0, 0.48677447, 0, 0.8512382, 0, -0.48677447, 0, -0.69832444, -37.38903, -0.1825257, 40.86015)
+[node name="TreePine47" type="StaticBody3D" parent="Props/Trees" unique_id=1182626381 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.73678625, 0, 0.5627404, 0, 0.92710876, 0, -0.5627404, 0, -0.73678625, -36.795372, 0.104052074, 9.58173)
 
-[node name="TreePine48" type="StaticBody3D" parent="Props/Trees" unique_id=94532841 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.39345476, 0, -0.96820956, 0, 1.0451012, 0, 0.96820956, 0, -0.39345476, -33.505756, 0.19520372, -44.558193)
+[node name="TreePineDead48" type="StaticBody3D" parent="Props/Trees" unique_id=245572296 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.031784438, 0, 1.1326938, 0, 1.1331396, 0, -1.1326938, 0, -0.031784438, 14.859055, 0.04838474, -24.561993)
 
-[node name="TreePine49" type="StaticBody3D" parent="Props/Trees" unique_id=1208978474 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.61629957, 0, -0.8610893, 0, 1.0589145, 0, 0.8610893, 0, 0.61629957, -33.65898, 0.28689763, -43.127663)
+[node name="TreePine49" type="StaticBody3D" parent="Props/Trees" unique_id=1479402433 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.95823467, 0, 0.2189886, 0, 0.9829393, 0, -0.2189886, 0, 0.95823467, 28.399368, -0.26529053, -20.678144)
 
-[node name="TreePine50" type="StaticBody3D" parent="Props/Trees" unique_id=1088575484 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0288057, 0, -0.0193817, 0, 1.0289882, 0, 0.0193817, 0, 1.0288057, -32.97003, 0.58815837, -37.02634)
+[node name="TreePine50" type="StaticBody3D" parent="Props/Trees" unique_id=272883456 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.8255875, 0, -0.7990992, 0, 1.1489797, 0, 0.7990992, 0, -0.8255875, -44.20842, 0.043075312, 15.651062)
 
-[node name="TreePine51" type="StaticBody3D" parent="Props/Trees" unique_id=107950021 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.95136505, 0, -0.82683, 0, 1.2604536, 0, 0.82683, 0, -0.95136505, -33.228436, 0.122507736, -24.557707)
+[node name="TreePineBroken51" type="StaticBody3D" parent="Props/Trees" unique_id=1883246386 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.8206363, 0, 0.2853614, 0, 0.86883545, 0, -0.2853614, 0, -0.8206363, -3.7126465, 0.3833866, 42.86161)
 
-[node name="TreePine52" type="StaticBody3D" parent="Props/Trees" unique_id=980566367 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.62732804, 0, 0.65052015, 0, 0.9037239, 0, -0.65052015, 0, 0.62732804, -31.911453, -0.014454693, -22.081705)
+[node name="TreePine52" type="StaticBody3D" parent="Props/Trees" unique_id=311069778 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.456195, 0, 0.8358116, 0, 0.9522053, 0, -0.8358116, 0, 0.456195, -39.884384, 0.6109849, 23.032494)
 
-[node name="TreePine53" type="StaticBody3D" parent="Props/Trees" unique_id=158739056 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.8112011, 0, 0.3463794, 0, 0.8820578, 0, -0.3463794, 0, -0.8112011, -32.732723, -0.007899994, -15.213047)
+[node name="TreePine53" type="StaticBody3D" parent="Props/Trees" unique_id=1666197768 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.7837977, 0, -0.2231539, 0, 0.8149457, 0, 0.2231539, 0, -0.7837977, 27.13124, -0.70420814, -41.44088)
 
-[node name="TreePine54" type="StaticBody3D" parent="Props/Trees" unique_id=2063784323 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0209904, 0, -0.11348015, 0, 1.0272775, 0, 0.11348015, 0, 1.0209904, -33.99483, 0.045392353, -9.154316)
+[node name="TreePineBroken54" type="StaticBody3D" parent="Props/Trees" unique_id=1032294670 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.5030051, 0, -0.62589544, 0, 0.80296904, 0, 0.62589544, 0, -0.5030051, -12.154442, -0.103721485, 12.77446)
 
-[node name="TreePine55" type="StaticBody3D" parent="Props/Trees" unique_id=1077342823 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.22372006, 0, 0.8766982, 0, 0.904793, 0, -0.8766982, 0, 0.22372006, -34.86985, -0.063967586, 0.9597668)
+[node name="TreePineBroken55" type="StaticBody3D" parent="Props/Trees" unique_id=1731713967 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.94920725, 0, 0.65106505, 0, 1.1510344, 0, -0.65106505, 0, 0.94920725, -29.54764, 0.6937254, -9.911438)
 
-[node name="TreePine56" type="StaticBody3D" parent="Props/Trees" unique_id=655742444 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.4519143, 0, 0.78597206, 0, 0.9066304, 0, -0.78597206, 0, 0.4519143, -34.08097, -0.03906042, 3.0130363)
+[node name="TreePine56" type="StaticBody3D" parent="Props/Trees" unique_id=1181473752 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.12512863, 0, 0.9910881, 0, 0.99895585, 0, -0.9910881, 0, -0.12512863, -1.9477692, 0.065595545, 35.32064)
 
-[node name="TreePine57" type="StaticBody3D" parent="Props/Trees" unique_id=1335453225 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.2242291, 0, -0.2887606, 0, 1.2578233, 0, 0.2887606, 0, -1.2242291, -32.331875, 0.19059052, 12.895803)
+[node name="TreePineDead57" type="StaticBody3D" parent="Props/Trees" unique_id=1977372007 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(1.0146575, 0, -0.52313495, 0, 1.1415778, 0, 0.52313495, 0, 1.0146575, 19.09298, -0.2746943, -30.489428)
 
-[node name="TreePine58" type="StaticBody3D" parent="Props/Trees" unique_id=1024731298 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0351156, 0, 0.7164003, 0, 1.2588462, 0, -0.7164003, 0, -1.0351156, -34.203907, 0.026180381, 17.206913)
+[node name="TreePine58" type="StaticBody3D" parent="Props/Trees" unique_id=1099607546 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-1.0791891, 0, -0.16876008, 0, 1.0923045, 0, 0.16876008, 0, -1.0791891, -44.61571, 0.27737242, 41.690918)
 
-[node name="TreePine59" type="StaticBody3D" parent="Props/Trees" unique_id=1021604 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.6746212, 0, -1.0659724, 0, 1.2615114, 0, 1.0659724, 0, 0.6746212, -33.165028, -0.22659512, 21.097067)
+[node name="TreePineDead59" type="StaticBody3D" parent="Props/Trees" unique_id=1048668009 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.84719247, 0, -0.26770738, 0, 0.88848317, 0, 0.26770738, 0, -0.84719247, -16.769308, 0.49065754, -9.29311)
 
-[node name="TreePine60" type="StaticBody3D" parent="Props/Trees" unique_id=1956105638 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.35798606, 0, 1.2372409, 0, 1.2879903, 0, -1.2372409, 0, -0.35798606, -34.25221, -0.57730526, 25.625721)
+[node name="TreePine60" type="StaticBody3D" parent="Props/Trees" unique_id=430883355 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.20613761, 0, 1.1670281, 0, 1.1850938, 0, -1.1670281, 0, -0.20613761, -13.53466, 0.6510483, -21.469666)
 
-[node name="TreePine61" type="StaticBody3D" parent="Props/Trees" unique_id=1063193386 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.13912894, 0, -0.90271944, 0, 0.91337794, 0, 0.90271944, 0, -0.13912894, -34.382088, -0.7778645, 30.56694)
+[node name="TreePine61" type="StaticBody3D" parent="Props/Trees" unique_id=157986308 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.8773015, 0, -0.7019104, 0, 1.1235373, 0, 0.7019104, 0, -0.8773015, 29.586449, -0.32961738, 3.9785042)
 
-[node name="TreePine62" type="StaticBody3D" parent="Props/Trees" unique_id=1056291013 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.37900984, 0, -1.0180465, 0, 1.086309, 0, 1.0180465, 0, -0.37900984, -33.962013, -0.7500265, 34.21339)
+[node name="TreePine62" type="StaticBody3D" parent="Props/Trees" unique_id=342142950 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.66080964, 0, -0.8609049, 0, 1.0852772, 0, 0.8609049, 0, 0.66080964, 13.811836, 0.38904318, 2.2968063)
 
-[node name="TreePine63" type="StaticBody3D" parent="Props/Trees" unique_id=1953664520 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.1360517, 0, -0.426278, 0, 1.2133945, 0, 0.426278, 0, -1.1360517, -33.47383, -0.66290146, 37.410007)
+[node name="TreePine63" type="StaticBody3D" parent="Props/Trees" unique_id=707085067 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.39128834, 0, -1.0989071, 0, 1.166492, 0, 1.0989071, 0, -0.39128834, 2.611, 0.11992121, -41.287586)
 
-[node name="TreePine64" type="StaticBody3D" parent="Props/Trees" unique_id=289327503 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.8517723, 0, -0.36543357, 0, 0.92685366, 0, 0.36543357, 0, -0.8517723, -33.312077, -0.3076754, 42.059834)
+[node name="TreePine64" type="StaticBody3D" parent="Props/Trees" unique_id=322097469 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.6183483, 0, 0.78194726, 0, 0.9968933, 0, -0.78194726, 0, 0.6183483, 7.0425797, -0.14083475, 34.71177)
 
-[node name="TreePine65" type="StaticBody3D" parent="Props/Trees" unique_id=473667844 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.6817786, 0, -0.8387799, 0, 1.0809134, 0, 0.8387799, 0, -0.6817786, -28.077513, 0, -47.230446)
+[node name="TreePine65" type="StaticBody3D" parent="Props/Trees" unique_id=977086291 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.9314775, 0, -0.4414596, 0, 1.0307943, 0, 0.4414596, 0, -0.9314775, 27.38031, -0.8863238, 42.777916)
 
-[node name="TreePine66" type="StaticBody3D" parent="Props/Trees" unique_id=2035777969 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.7520152, 0, -0.7195095, 0, 1.0407789, 0, 0.7195095, 0, -0.7520152, -27.874048, 0.7769264, -42.70267)
+[node name="TreePine66" type="StaticBody3D" parent="Props/Trees" unique_id=1418634549 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.37802273, 0, 1.0526706, 0, 1.1184886, 0, -1.0526706, 0, -0.37802273, -11.759365, 0.047546215, 25.516182)
 
-[node name="TreePine67" type="StaticBody3D" parent="Props/Trees" unique_id=170325864 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0398617, 0, 0.011735511, 0, 1.0399278, 0, -0.011735511, 0, 1.0398617, -30.400682, 0.62902, -34.622967)
+[node name="TreePineDead67" type="StaticBody3D" parent="Props/Trees" unique_id=427560842 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.3607874, 0, 1.0258195, 0, 1.0874158, 0, -1.0258195, 0, -0.3607874, -44.879448, -0.3021102, -29.894333)
 
-[node name="TreePine68" type="StaticBody3D" parent="Props/Trees" unique_id=663025422 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.1031518, 0, -0.20894673, 0, 1.1227657, 0, 0.20894673, 0, -1.1031518, -28.209204, 0.41535613, -30.669346)
+[node name="TreePineBroken68" type="StaticBody3D" parent="Props/Trees" unique_id=781973693 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.47435775, 0, 0.7210898, 0, 0.86312556, 0, -0.7210898, 0, 0.47435775, -37.338352, 0.8610829, 29.993324)
 
-[node name="TreePine69" type="StaticBody3D" parent="Props/Trees" unique_id=1462171525 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.7840633, 0, 0.5988495, 0, 0.98659813, 0, -0.5988495, 0, -0.7840633, -30.399849, -0.019295946, -24.687551)
+[node name="TreePineDead69" type="StaticBody3D" parent="Props/Trees" unique_id=582410606 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(0.65822357, 0, 0.8809559, 0, 1.0997007, 0, -0.8809559, 0, 0.65822357, 36.891106, -0.34576234, -21.419806)
 
-[node name="TreePine70" type="StaticBody3D" parent="Props/Trees" unique_id=1515251323 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.23131204, 0, -0.76925814, 0, 0.80328286, 0, 0.76925814, 0, 0.23131204, -29.746685, -0.017700057, -20.315466)
+[node name="TreePine70" type="StaticBody3D" parent="Props/Trees" unique_id=993536407 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.9677197, 0, 0.18576045, 0, 0.9853874, 0, -0.18576045, 0, 0.9677197, -4.6655807, 0.57427096, -12.944256)
 
-[node name="TreePine71" type="StaticBody3D" parent="Props/Trees" unique_id=357102445 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.7886851, 0, 0.21656889, 0, 0.8178791, 0, -0.21656889, 0, -0.7886851, -29.874287, 0.15103792, -13.72888)
+[node name="TreePine71" type="StaticBody3D" parent="Props/Trees" unique_id=414959473 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.4215795, 0, -0.8435899, 0, 0.9430659, 0, 0.8435899, 0, -0.4215795, -45.312553, -0.049193665, -37.436977)
 
-[node name="TreePine72" type="StaticBody3D" parent="Props/Trees" unique_id=574541921 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.633834, 0, -0.613498, 0, 0.8821141, 0, 0.613498, 0, -0.633834, -30.641579, -0.021476733, -7.689639)
+[node name="TreePine72" type="StaticBody3D" parent="Props/Trees" unique_id=144065831 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.91138834, 0, 0.21700564, 0, 0.9368672, 0, -0.21700564, 0, -0.91138834, 12.132343, 0.09478538, -18.487946)
 
-[node name="TreePine73" type="StaticBody3D" parent="Props/Trees" unique_id=1183871707 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.0255064, 0, -1.2478608, 0, 1.2481215, 0, 1.2478608, 0, 0.0255064, -28.01649, -0.2053853, -0.39808238)
+[node name="TreePine73" type="StaticBody3D" parent="Props/Trees" unique_id=690893436 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.8229584, 0, 0.38542145, 0, 0.908741, 0, -0.38542145, 0, -0.8229584, -39.515556, 0.68562186, 36.812714)
 
-[node name="TreePine74" type="StaticBody3D" parent="Props/Trees" unique_id=1054311010 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.54465246, 0, -0.65371525, 0, 0.850876, 0, 0.65371525, 0, 0.54465246, -28.689753, -0.15173157, 5.2491493)
+[node name="TreePineBroken74" type="StaticBody3D" parent="Props/Trees" unique_id=1518056578 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.6990252, 0, -0.7417561, 0, 1.0192342, 0, 0.7417561, 0, -0.6990252, 21.615799, -0.58926827, 19.101273)
 
-[node name="TreePine75" type="StaticBody3D" parent="Props/Trees" unique_id=400001675 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.097153, 0, 0.1433876, 0, 1.106483, 0, -0.1433876, 0, 1.097153, -30.183735, 0.012560075, 18.001179)
+[node name="TreePine75" type="StaticBody3D" parent="Props/Trees" unique_id=1460142208 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.85610056, 0, -0.5238634, 0, 1.0036638, 0, 0.5238634, 0, -0.85610056, -7.4847107, -0.23711325, 16.720428)
 
-[node name="TreePine76" type="StaticBody3D" parent="Props/Trees" unique_id=1027533483 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.34138548, 0, -1.0676014, 0, 1.1208555, 0, 1.0676014, 0, 0.34138548, -29.251577, -0.40379485, 21.243116)
+[node name="TreePine76" type="StaticBody3D" parent="Props/Trees" unique_id=891319177 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.5854235, 0, -0.75007653, 0, 0.9514912, 0, 0.75007653, 0, -0.5854235, 26.918938, -0.4459884, 22.343544)
 
-[node name="TreePine77" type="StaticBody3D" parent="Props/Trees" unique_id=278096172 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.88340676, 0, -0.78757775, 0, 1.1835059, 0, 0.78757775, 0, -0.88340676, -29.829943, -0.84624267, 28.611448)
+[node name="TreePine77" type="StaticBody3D" parent="Props/Trees" unique_id=75844531 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.9842269, 0, 0.121843055, 0, 0.99174005, 0, -0.121843055, 0, 0.9842269, -27.345716, 0.49070704, 17.019249)
 
-[node name="TreePine78" type="StaticBody3D" parent="Props/Trees" unique_id=1133048411 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.0031392323, 0, 1.0923847, 0, 1.0923892, 0, -1.0923847, 0, 0.0031392323, -29.04167, -0.6180731, 34.684715)
+[node name="TreePine78" type="StaticBody3D" parent="Props/Trees" unique_id=591540932 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.17550129, 0, 0.8267031, 0, 0.8451264, 0, -0.8267031, 0, -0.17550129, 34.349396, -0.5897016, -16.30911)
 
-[node name="TreePine79" type="StaticBody3D" parent="Props/Trees" unique_id=1539136487 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.4080296, 0, -1.0424142, 0, 1.1194264, 0, 1.0424142, 0, -0.4080296, -29.067566, -0.55680436, 36.61209)
+[node name="TreePine79" type="StaticBody3D" parent="Props/Trees" unique_id=847444501 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.41612405, 0, 1.0127553, 0, 1.094912, 0, -1.0127553, 0, -0.41612405, 30.32183, -0.56644595, 37.853477)
 
-[node name="TreePine80" type="StaticBody3D" parent="Props/Trees" unique_id=1127432305 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.69331163, 0, 0.5571159, 0, 0.889415, 0, -0.5571159, 0, -0.69331163, -27.783829, -0.75873786, 42.626774)
+[node name="TreePineDead80" type="StaticBody3D" parent="Props/Trees" unique_id=853601055 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.2898273, 0, 0.9150167, 0, 0.9598205, 0, -0.9150167, 0, -0.2898273, -32.850452, -0.0050567314, -2.2630997)
 
-[node name="TreePine81" type="StaticBody3D" parent="Props/Trees" unique_id=662650465 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.2278485, 0, 0.16430347, 0, 1.2387929, 0, -0.16430347, 0, -1.2278485, -24.097885, 0.14530261, -45.083523)
+[node name="TreePine81" type="StaticBody3D" parent="Props/Trees" unique_id=1644388303 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.19259705, 0, -0.78296304, 0, 0.80630314, 0, 0.78296304, 0, -0.19259705, -37.35263, -0.03930595, -30.932367)
 
-[node name="TreePine82" type="StaticBody3D" parent="Props/Trees" unique_id=214716535 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.93486834, 0, 0.015335009, 0, 0.9349941, 0, -0.015335009, 0, -0.93486834, -23.84824, 0.44579422, -43.194275)
+[node name="TreePine82" type="StaticBody3D" parent="Props/Trees" unique_id=1415490520 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-1.139636, 0, -0.17845474, 0, 1.1535234, 0, 0.17845474, 0, -1.139636, -22.875605, -0.17795102, 2.2475357)
 
-[node name="TreePine83" type="StaticBody3D" parent="Props/Trees" unique_id=909586252 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0002862, 0, -0.51572543, 0, 1.1254089, 0, 0.51572543, 0, 1.0002862, -24.377403, 0.8667683, -34.394222)
+[node name="TreePineDead83" type="StaticBody3D" parent="Props/Trees" unique_id=1382447488 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.63891226, 0, -0.5458264, 0, 0.84031856, 0, 0.5458264, 0, -0.63891226, 13.571587, -0.06745473, 26.959)
 
-[node name="TreePine84" type="StaticBody3D" parent="Props/Trees" unique_id=555390682 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.98711103, 0, 0.09360128, 0, 0.9915389, 0, -0.09360128, 0, 0.98711103, -23.938166, 0.3763558, -28.782888)
+[node name="TreePineBroken84" type="StaticBody3D" parent="Props/Trees" unique_id=833811527 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.12298275, 0, -1.0610547, 0, 1.0681581, 0, 1.0610547, 0, -0.12298275, 30.583382, -0.40842915, -10.699059)
 
-[node name="TreePine85" type="StaticBody3D" parent="Props/Trees" unique_id=950114071 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.12810527, 0, -1.0545919, 0, 1.0623441, 0, 1.0545919, 0, -0.12810527, -23.640514, 0.30170593, -24.127533)
+[node name="TreePine85" type="StaticBody3D" parent="Props/Trees" unique_id=1166801461 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.183316, 0, 0.9695828, 0, 0.98676014, 0, -0.9695828, 0, -0.183316, -28.822174, 0.3044551, -21.397034)
 
-[node name="TreePine86" type="StaticBody3D" parent="Props/Trees" unique_id=260153462 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0626373, 0, -0.33578655, 0, 1.1144284, 0, 0.33578655, 0, -1.0626373, -25.546825, 0.31230348, -21.103037)
+[node name="TreePineBroken86" type="StaticBody3D" parent="Props/Trees" unique_id=553087340 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.82212687, 0, -0.5199198, 0, 0.9727329, 0, 0.5199198, 0, 0.82212687, 35.34935, -0.041237805, 4.742996)
 
-[node name="TreePine87" type="StaticBody3D" parent="Props/Trees" unique_id=1536359045 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.8165055, 0, 0.035807967, 0, 0.8172903, 0, -0.035807967, 0, 0.8165055, -25.836376, 0.22597732, -17.041348)
+[node name="TreePine87" type="StaticBody3D" parent="Props/Trees" unique_id=854852943 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.5440997, 0, 0.8687033, 0, 1.0250317, 0, -0.8687033, 0, 0.5440997, -11.453434, 0.50163037, -10.826042)
 
-[node name="TreePine88" type="StaticBody3D" parent="Props/Trees" unique_id=30163108 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.39882854, 0, -1.0291187, 0, 1.103698, 0, 1.0291187, 0, 0.39882854, -24.870266, -0.15383032, -6.7300262)
+[node name="TreePine88" type="StaticBody3D" parent="Props/Trees" unique_id=1751070132 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.7761629, 0, 0.3085433, 0, 0.8352412, 0, -0.3085433, 0, -0.7761629, 23.405045, -0.017988155, -7.40469)
 
-[node name="TreePine89" type="StaticBody3D" parent="Props/Trees" unique_id=1352152845 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.6560762, 0, -0.8547381, 0, 1.0775032, 0, 0.8547381, 0, 0.6560762, -24.549614, -0.2500417, -3.9251041)
+[node name="TreePine89" type="StaticBody3D" parent="Props/Trees" unique_id=1854352549 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.5497313, 0, -0.66711795, 0, 0.86443675, 0, 0.66711795, 0, 0.5497313, -8.676941, 0.009990914, 35.65117)
 
-[node name="TreePine90" type="StaticBody3D" parent="Props/Trees" unique_id=1759497996 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.833585, 0, -0.6320569, 0, 1.0461166, 0, 0.6320569, 0, 0.833585, -24.770779, -1.1133552, 29.72762)
+[node name="TreePine90" type="StaticBody3D" parent="Props/Trees" unique_id=602133127 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.50603956, 0, -0.9424658, 0, 1.0697279, 0, 0.9424658, 0, -0.50603956, -31.243855, 0.24833652, -34.113525)
 
-[node name="TreePine91" type="StaticBody3D" parent="Props/Trees" unique_id=1615102808 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.5473647, 0, -0.837553, 0, 1.0005515, 0, 0.837553, 0, 0.5473647, -24.228691, -0.83422804, 34.582912)
+[node name="TreePineBroken91" type="StaticBody3D" parent="Props/Trees" unique_id=2073488171 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.5952427, 0, -0.69842553, 0, 0.9176667, 0, 0.69842553, 0, 0.5952427, 19.578117, -0.28784928, 7.9261246)
 
-[node name="TreePine92" type="StaticBody3D" parent="Props/Trees" unique_id=470813479 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.72997534, 0, -0.8330591, 0, 1.1076332, 0, 0.8330591, 0, 0.72997534, -19.936068, 0.30600756, -44.77)
+[node name="TreePine92" type="StaticBody3D" parent="Props/Trees" unique_id=1718156557 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.28671625, 0, 1.1441537, 0, 1.1795312, 0, -1.1441537, 0, 0.28671625, -33.067665, 0.08142731, -44.72317)
 
-[node name="TreePine93" type="StaticBody3D" parent="Props/Trees" unique_id=1399592615 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.5862474, 0, 0.84111154, 0, 1.0252583, 0, -0.84111154, 0, 0.5862474, -20.76771, 0.6292809, -42.57653)
+[node name="TreePine93" type="StaticBody3D" parent="Props/Trees" unique_id=1888344489 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.8841004, 0, -0.46750164, 0, 1.0000956, 0, 0.46750164, 0, 0.8841004, -21.291588, 0.02157986, -3.868805)
 
-[node name="TreePine94" type="StaticBody3D" parent="Props/Trees" unique_id=550280245 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.2043722, 0, -1.0536819, 0, 1.073319, 0, 1.0536819, 0, -0.2043722, -21.003761, 1.143708, -36.715775)
+[node name="TreePineDead94" type="StaticBody3D" parent="Props/Trees" unique_id=1732200033 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(1.0486386, 0, -0.15070717, 0, 1.0594128, 0, 0.15070717, 0, 1.0486386, 42.430763, -0.34448132, -44.514206)
 
-[node name="TreePine95" type="StaticBody3D" parent="Props/Trees" unique_id=1646617554 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.1698978, 0, -0.2616776, 0, 1.198806, 0, 0.2616776, 0, 1.1698978, -21.809822, 0.79518867, -32.53624)
+[node name="TreePine95" type="StaticBody3D" parent="Props/Trees" unique_id=1721057691 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.8712451, 0, 0.14448486, 0, 0.8831443, 0, -0.14448486, 0, 0.8712451, -37.355446, 0.028077945, -38.145405)
 
-[node name="TreePine96" type="StaticBody3D" parent="Props/Trees" unique_id=1261690994 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.6361924, 0, 0.8832191, 0, 1.0884929, 0, -0.8832191, 0, 0.6361924, -21.154297, 0.6168437, -29.585823)
+[node name="TreePine96" type="StaticBody3D" parent="Props/Trees" unique_id=1309813715 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.31740186, 0, -0.99131596, 0, 1.0408896, 0, 0.99131596, 0, 0.31740186, 18.893288, -0.52399844, -43.726055)
 
-[node name="TreePine97" type="StaticBody3D" parent="Props/Trees" unique_id=310415345 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.1762767, 0, -0.2525471, 0, 1.2030823, 0, 0.2525471, 0, -1.1762767, -22.18396, 0.3824562, -24.40523)
+[node name="TreePine97" type="StaticBody3D" parent="Props/Trees" unique_id=1794124106 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.77844226, 0, -0.7255294, 0, 1.0641265, 0, 0.7255294, 0, 0.77844226, -6.6882668, 0.33286697, -41.453865)
 
-[node name="TreePine98" type="StaticBody3D" parent="Props/Trees" unique_id=2097749242 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.1686205, 0, -0.9715665, 0, 0.9860904, 0, 0.9715665, 0, 0.1686205, -19.566917, 0.6803102, -21.842222)
+[node name="TreePine98" type="StaticBody3D" parent="Props/Trees" unique_id=270884044 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.63296545, 0, 0.8964066, 0, 1.097356, 0, -0.8964066, 0, 0.63296545, -4.837326, -0.29881006, 22.430214)
 
-[node name="TreePine99" type="StaticBody3D" parent="Props/Trees" unique_id=1438653332 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.66726667, 0, 0.89305896, 0, 1.114809, 0, -0.89305896, 0, 0.66726667, -19.597029, -0.8103058, 41.50153)
+[node name="TreePineDead99" type="StaticBody3D" parent="Props/Trees" unique_id=1073065326 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(0.40049532, 0, -1.080726, 0, 1.1525472, 0, 1.080726, 0, 0.40049532, 11.722839, -0.37524673, 10.3093605)
 
-[node name="TreePine100" type="StaticBody3D" parent="Props/Trees" unique_id=350748163 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.33754852, 0, -0.8641839, 0, 0.92776763, 0, 0.8641839, 0, 0.33754852, -15.852245, 0, -47.11634)
+[node name="TreePineBroken100" type="StaticBody3D" parent="Props/Trees" unique_id=603032940 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.024276355, 0, 1.1552724, 0, 1.1555274, 0, -1.1552724, 0, -0.024276355, -22.355595, 0.35376638, -24.036318)
 
-[node name="TreePine101" type="StaticBody3D" parent="Props/Trees" unique_id=568226898 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.46952516, 0, 1.0328705, 0, 1.1345816, 0, -1.0328705, 0, -0.46952516, -18.091084, 0.57581776, -42.67371)
+[node name="TreePineBroken101" type="StaticBody3D" parent="Props/Trees" unique_id=1423745895 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.85918146, 0, -0.30310023, 0, 0.9110777, 0, 0.30310023, 0, 0.85918146, 41.58747, -0.4684228, -35.844658)
 
-[node name="TreePine102" type="StaticBody3D" parent="Props/Trees" unique_id=1852398531 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.2605253, 0, 0.034018826, 0, 1.2609843, 0, -0.034018826, 0, -1.2605253, -15.8418865, 0.8930221, -37.752205)
+[node name="TreePineDead102" type="StaticBody3D" parent="Props/Trees" unique_id=1369074235 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.8073951, 0, -0.65731126, 0, 1.0411267, 0, 0.65731126, 0, -0.8073951, 2.5011368, -0.4743013, 13.93898)
 
-[node name="TreePine103" type="StaticBody3D" parent="Props/Trees" unique_id=1448538086 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.7720522, 0, -0.6412696, 0, 1.0036391, 0, 0.6412696, 0, -0.7720522, -16.695698, 0.8637093, -32.25216)
+[node name="TreePine103" type="StaticBody3D" parent="Props/Trees" unique_id=2019439525 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.89602476, 0, 0.4601609, 0, 1.0072777, 0, -0.4601609, 0, 0.89602476, 2.563816, 0.69542295, 44.415665)
 
-[node name="TreePine104" type="StaticBody3D" parent="Props/Trees" unique_id=1285647427 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.1306628, 0, -0.79763967, 0, 0.8082709, 0, 0.79763967, 0, -0.1306628, -18.050783, 0.7489164, -28.907598)
+[node name="TreePine104" type="StaticBody3D" parent="Props/Trees" unique_id=1863717245 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.42320648, 0, -0.7890068, 0, 0.895341, 0, 0.7890068, 0, 0.42320648, -2.0074959, -0.18894511, 9.939671)
 
-[node name="TreePine105" type="StaticBody3D" parent="Props/Trees" unique_id=1216717971 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.8326447, 0, 0.12664758, 0, 0.8422214, 0, -0.12664758, 0, -0.8326447, -16.2635, 0.6777477, -20.776033)
+[node name="TreePineDead105" type="StaticBody3D" parent="Props/Trees" unique_id=1695374697 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.8950595, 0, -0.3595964, 0, 0.96459377, 0, 0.3595964, 0, -0.8950595, 17.450119, -0.111291476, -14.493521)
 
-[node name="TreePine106" type="StaticBody3D" parent="Props/Trees" unique_id=1626600965 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.54591656, 0, 1.0032817, 0, 1.1421905, 0, -1.0032817, 0, 0.54591656, -18.045185, 0.38693365, -17.542892)
+[node name="TreePineDead106" type="StaticBody3D" parent="Props/Trees" unique_id=582103784 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(0.39719528, 0, -0.9880642, 0, 1.0649108, 0, 0.9880642, 0, 0.39719528, -15.095348, -0.42284217, -0.89025116)
 
-[node name="TreePine107" type="StaticBody3D" parent="Props/Trees" unique_id=2090856170 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.59056306, 0, -0.748769, 0, 0.95363504, 0, 0.748769, 0, 0.59056306, -16.85468, -0.44687662, 33.235508)
+[node name="TreePineDead107" type="StaticBody3D" parent="Props/Trees" unique_id=1783644829 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(0.13368666, 0, -0.8171735, 0, 0.8280366, 0, 0.8171735, 0, 0.13368666, -38.449577, 0.26058918, 44.315857)
 
-[node name="TreePine108" type="StaticBody3D" parent="Props/Trees" unique_id=500134646 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.19850625, 0, 1.2676809, 0, 1.2831287, 0, -1.2676809, 0, 0.19850625, -16.094465, -0.7264824, 37.473564)
+[node name="TreePineBroken108" type="StaticBody3D" parent="Props/Trees" unique_id=1544042849 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.43481988, 0, 1.0023994, 0, 1.0926449, 0, -1.0023994, 0, 0.43481988, -22.384892, -0.23155056, 40.43284)
 
-[node name="TreePine109" type="StaticBody3D" parent="Props/Trees" unique_id=563059797 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.67016625, 0, 0.44369918, 0, 0.80373615, 0, -0.44369918, 0, 0.67016625, -13.593515, 0.077413075, -45.541203)
+[node name="TreePine109" type="StaticBody3D" parent="Props/Trees" unique_id=1513134202 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.82896453, 0, 0.099016204, 0, 0.8348571, 0, -0.099016204, 0, 0.82896453, -36.50833, 0.21521243, -14.906942)
 
-[node name="TreePine110" type="StaticBody3D" parent="Props/Trees" unique_id=429285838 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.661612, 0, -0.72137535, 0, 0.97883236, 0, 0.72137535, 0, -0.661612, -13.805645, 0.44864058, -42.209793)
+[node name="TreePine110" type="StaticBody3D" parent="Props/Trees" unique_id=1646499642 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.7082358, 0, -0.6684612, 0, 0.97387797, 0, 0.6684612, 0, 0.7082358, 30.07972, -0.29797095, -1.5543633)
 
-[node name="TreePine111" type="StaticBody3D" parent="Props/Trees" unique_id=955528407 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.56446147, 0, 0.8632301, 0, 1.0313985, 0, -0.8632301, 0, -0.56446147, -13.002868, 0.84742594, -37.981644)
+[node name="TreePineBroken111" type="StaticBody3D" parent="Props/Trees" unique_id=961329016 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(1.0048605, 0, 0.106349915, 0, 1.0104727, 0, -0.106349915, 0, 1.0048605, -22.386988, 0.12345654, -36.462997)
 
-[node name="TreePine112" type="StaticBody3D" parent="Props/Trees" unique_id=1429458858 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.98975366, 0, -0.03395732, 0, 0.99033606, 0, 0.03395732, 0, -0.98975366, -13.581445, 0.8498045, -29.134092)
+[node name="TreePineDead112" type="StaticBody3D" parent="Props/Trees" unique_id=249456651 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(0.30855897, 0, -1.1168541, 0, 1.1586939, 0, 1.1168541, 0, 0.30855897, 8.302036, -0.12671661, 28.729652)
 
-[node name="TreePine113" type="StaticBody3D" parent="Props/Trees" unique_id=1820194743 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.88598055, 0, 0.42020035, 0, 0.9805763, 0, -0.42020035, 0, 0.88598055, -11.061448, 0.6779395, -26.03433)
+[node name="TreePine113" type="StaticBody3D" parent="Props/Trees" unique_id=1800512312 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.9898849, 0, 0.20020702, 0, 1.0099282, 0, -0.20020702, 0, -0.9898849, -30.633457, 0.30538923, -27.424507)
 
-[node name="TreePine114" type="StaticBody3D" parent="Props/Trees" unique_id=2120005891 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.13894501, 0, 1.0055915, 0, 1.0151453, 0, -1.0055915, 0, -0.13894501, -11.199585, 0.7072158, -19.876501)
+[node name="TreePine114" type="StaticBody3D" parent="Props/Trees" unique_id=1247337974 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.754365, 0, 0.5583746, 0, 0.93853545, 0, -0.5583746, 0, 0.754365, 27.89299, -0.15426767, -31.696587)
 
-[node name="TreePine115" type="StaticBody3D" parent="Props/Trees" unique_id=1886684607 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.88303477, 0, 0.17629641, 0, 0.90046144, 0, -0.17629641, 0, -0.88303477, -12.284912, -0.516973, 30.376482)
+[node name="TreePine115" type="StaticBody3D" parent="Props/Trees" unique_id=621377803 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(1.0159686, 0, -0.55862373, 0, 1.1594191, 0, 0.55862373, 0, 1.0159686, 28.245201, -0.31011695, 30.26847)
 
-[node name="TreePine116" type="StaticBody3D" parent="Props/Trees" unique_id=1177344221 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.07404763, 0, -0.9419146, 0, 0.94482076, 0, 0.9419146, 0, 0.07404763, -12.815539, -0.47298297, 32.574287)
+[node name="TreePine116" type="StaticBody3D" parent="Props/Trees" unique_id=2093880844 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.9590614, 0, -0.23853306, 0, 0.9882797, 0, 0.23853306, 0, 0.9590614, 44.72139, -0.097739324, 2.2570572)
 
-[node name="TreePine117" type="StaticBody3D" parent="Props/Trees" unique_id=1943893607 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.3460276, 0, 1.0517594, 0, 1.1072185, 0, -1.0517594, 0, 0.3460276, -11.983301, -0.70269215, 37.197918)
+[node name="TreePineDead117" type="StaticBody3D" parent="Props/Trees" unique_id=2083072019 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.315627, 0, -0.9442131, 0, 0.9955696, 0, 0.9442131, 0, -0.315627, -41.114937, -0.4924217, -25.428463)
 
-[node name="TreePine118" type="StaticBody3D" parent="Props/Trees" unique_id=1327754931 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0523986, 0, -0.18661298, 0, 1.0688157, 0, 0.18661298, 0, -1.0523986, -9.693845, -0.0067560407, -45.374607)
+[node name="TreePine118" type="StaticBody3D" parent="Props/Trees" unique_id=1726811349 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.7694661, 0, -0.5676932, 0, 0.9562184, 0, 0.5676932, 0, 0.7694661, -5.685772, 0.5999987, -35.962795)
 
-[node name="TreePine119" type="StaticBody3D" parent="Props/Trees" unique_id=1728380306 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.6723794, 0, 0.648524, 0, 0.93417203, 0, -0.648524, 0, 0.6723794, -8.567964, 0.45334712, -40.33315)
+[node name="TreePine119" type="StaticBody3D" parent="Props/Trees" unique_id=155420029 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.9210894, 0, -0.2458411, 0, 0.95333284, 0, 0.2458411, 0, 0.9210894, 2.7414284, -0.46558762, 28.766731)
 
-[node name="TreePine120" type="StaticBody3D" parent="Props/Trees" unique_id=1571667122 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.92748827, 0, -0.06390945, 0, 0.9296875, 0, 0.06390945, 0, -0.92748827, -7.6859517, 0.79244936, -28.112513)
+[node name="TreePine120" type="StaticBody3D" parent="Props/Trees" unique_id=359999936 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.8722413, 0, -0.27242205, 0, 0.91379356, 0, 0.27242205, 0, 0.8722413, -5.241516, 0.4669631, -29.962265)
 
-[node name="TreePine121" type="StaticBody3D" parent="Props/Trees" unique_id=566861856 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.30694285, 0, 0.94194144, 0, 0.99069047, 0, -0.94194144, 0, -0.30694285, -9.149701, 0.76297504, -24.205421)
+[node name="TreePine121" type="StaticBody3D" parent="Props/Trees" unique_id=361841288 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.8572186, 0, -0.6484474, 0, 1.0748525, 0, 0.6484474, 0, -0.8572186, -29.829592, -0.058572188, 40.686584)
 
-[node name="TreePine122" type="StaticBody3D" parent="Props/Trees" unique_id=1998992080 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.67018795, 0, -0.8586813, 0, 1.0892591, 0, 0.8586813, 0, -0.67018795, -7.3222084, 0.9475234, -20.071405)
+[node name="TreePine122" type="StaticBody3D" parent="Props/Trees" unique_id=752126854 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.6255012, 0, -0.84516263, 0, 1.0514522, 0, 0.84516263, 0, -0.6255012, 35.362167, -0.11606947, 25.269302)
 
-[node name="TreePine123" type="StaticBody3D" parent="Props/Trees" unique_id=477955623 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.44227633, 0, 0.8002236, 0, 0.9143119, 0, -0.8002236, 0, -0.44227633, -8.563816, 0.7781335, -17.491709)
+[node name="TreePineBroken123" type="StaticBody3D" parent="Props/Trees" unique_id=117665619 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.1660423, 0, -1.1391989, 0, 1.1512359, 0, 1.1391989, 0, 0.1660423, -25.291456, 0.07152185, 33.687424)
 
-[node name="TreePine124" type="StaticBody3D" parent="Props/Trees" unique_id=1791640186 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.5705688, 0, -1.0198874, 0, 1.1686399, 0, 1.0198874, 0, -0.5705688, -8.399476, -0.53659314, 37.593838)
+[node name="TreePine124" type="StaticBody3D" parent="Props/Trees" unique_id=64401974 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.4619725, 0, 0.7344096, 0, 0.86762667, 0, -0.7344096, 0, 0.4619725, 1.5983582, 0.5357143, -8.468052)
 
-[node name="TreePine125" type="StaticBody3D" parent="Props/Trees" unique_id=1896576689 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.8800238, 0, 0.39428863, 0, 0.964316, 0, -0.39428863, 0, 0.8800238, -7.002983, -0.4431925, 41.742672)
+[node name="TreePineDead125" type="StaticBody3D" parent="Props/Trees" unique_id=1136515931 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.8451824, 0, -0.06256083, 0, 0.8474946, 0, 0.06256083, 0, -0.8451824, 41.913254, -0.29524562, -13.217865)
 
-[node name="TreePine126" type="StaticBody3D" parent="Props/Trees" unique_id=1420823359 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.7167216, 0, 0.952928, 0, 1.1923765, 0, -0.952928, 0, 0.7167216, -4.470318, -0.14734763, -44.907097)
+[node name="TreePine126" type="StaticBody3D" parent="Props/Trees" unique_id=329223680 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.24328515, 0, -0.94991666, 0, 0.98057604, 0, 0.94991666, 0, 0.24328515, -12.00523, 0.5890765, -36.207546)
 
-[node name="TreePine127" type="StaticBody3D" parent="Props/Trees" unique_id=529476948 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.6173126, 0, -0.629274, 0, 0.88151044, 0, 0.629274, 0, 0.6173126, -2.598926, -0.22650494, -42.507095)
+[node name="TreePine127" type="StaticBody3D" parent="Props/Trees" unique_id=968490949 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.1692752, 0, -1.013999, 0, 1.0280311, 0, 1.013999, 0, -0.1692752, -29.173933, 0.3196925, 29.588417)
 
-[node name="TreePine128" type="StaticBody3D" parent="Props/Trees" unique_id=1247463928 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.2551646, 0, -0.8187225, 0, 0.8575637, 0, 0.8187225, 0, -0.2551646, -2.920648, 0.12413426, -38.655415)
+[node name="TreePineDead128" type="StaticBody3D" parent="Props/Trees" unique_id=895055530 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(0.70285416, 0, 0.81497705, 0, 1.0761931, 0, -0.81497705, 0, 0.70285416, -38.677776, 0.05790947, -44.208626)
 
-[node name="TreePine129" type="StaticBody3D" parent="Props/Trees" unique_id=1414200156 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0690172, 0, 0.14264461, 0, 1.0784922, 0, -0.14264461, 0, 1.0690172, -4.1027927, 0.35755512, -32.24404)
+[node name="TreePine129" type="StaticBody3D" parent="Props/Trees" unique_id=1017133059 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.517522, 0, -1.0124868, 0, 1.1370834, 0, 1.0124868, 0, 0.517522, -6.6973953, 0.15517108, -7.3194427)
 
-[node name="TreePine130" type="StaticBody3D" parent="Props/Trees" unique_id=2146894391 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.6529215, 0, -0.9493085, 0, 1.1521689, 0, 0.9493085, 0, -0.6529215, -3.9917498, 0.569555, -30.27121)
+[node name="TreePineDead130" type="StaticBody3D" parent="Props/Trees" unique_id=1734234129 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.5304464, 0, 0.76237506, 0, 0.9287568, 0, -0.76237506, 0, -0.5304464, 45.09677, -0.15521336, 16.01762)
 
-[node name="TreePine131" type="StaticBody3D" parent="Props/Trees" unique_id=1543941749 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.2381518, 0, 0.24948233, 0, 1.2630365, 0, -0.24948233, 0, -1.2381518, -4.6035385, 1.1105597, -25.301346)
+[node name="TreePine131" type="StaticBody3D" parent="Props/Trees" unique_id=185604071 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.73363596, 0, -0.3568626, 0, 0.81582636, 0, 0.3568626, 0, 0.73363596, 42.968643, 0.11738903, 34.518623)
 
-[node name="TreePine132" type="StaticBody3D" parent="Props/Trees" unique_id=1770307702 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.9147924, 0, -0.14153081, 0, 0.92567605, 0, 0.14153081, 0, -0.9147924, -3.835361, -0.6982308, 30.87641)
+[node name="TreePineBroken132" type="StaticBody3D" parent="Props/Trees" unique_id=414589095 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.4400021, 0, -0.6707153, 0, 0.8021601, 0, 0.6707153, 0, 0.4400021, 22.724052, 0.0047060885, -0.65872955)
 
-[node name="TreePine133" type="StaticBody3D" parent="Props/Trees" unique_id=39742634 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.1307893, 0, -0.5134604, 0, 1.2419041, 0, 0.5134604, 0, 1.1307893, -4.412803, -0.5652812, 33.377384)
+[node name="TreePine133" type="StaticBody3D" parent="Props/Trees" unique_id=246944219 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.7590394, 0, 0.29871407, 0, 0.81570274, 0, -0.29871407, 0, -0.7590394, -19.574446, -0.16115281, 27.30857)
 
-[node name="TreePine134" type="StaticBody3D" parent="Props/Trees" unique_id=439413821 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.2128211, 0, 1.1499599, 0, 1.1694874, 0, -1.1499599, 0, 0.2128211, -4.1769695, -0.45215335, 37.46318)
+[node name="TreePine134" type="StaticBody3D" parent="Props/Trees" unique_id=1900529450 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.74532425, 0, -0.87212884, 0, 1.1472214, 0, 0.87212884, 0, 0.74532425, 20.059326, -0.28409082, 45.03885)
 
-[node name="TreePine135" type="StaticBody3D" parent="Props/Trees" unique_id=345549853 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.30015537, 0, -1.0829312, 0, 1.1237586, 0, 1.0829312, 0, 0.30015537, -4.6131554, -0.56893396, 41.94215)
+[node name="TreePine135" type="StaticBody3D" parent="Props/Trees" unique_id=541129383 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.44846958, 0, -0.86090535, 0, 0.9707126, 0, 0.86090535, 0, -0.44846958, -19.62196, 0.16229875, -45.13078)
 
-[node name="TreePine136" type="StaticBody3D" parent="Props/Trees" unique_id=2030121237 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.26763204, 0, 0.8071866, 0, 0.8503982, 0, -0.8071866, 0, 0.26763204, -1.0521184, -0.1678433, -45.637276)
+[node name="TreePineBroken136" type="StaticBody3D" parent="Props/Trees" unique_id=2082307096 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.58530366, 0, 0.7926004, 0, 0.9852897, 0, -0.7926004, 0, -0.58530366, -36.366188, 0.66838664, 16.349117)
 
-[node name="TreePine137" type="StaticBody3D" parent="Props/Trees" unique_id=324237343 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.057824, 0, -0.13079554, 0, 1.0658795, 0, 0.13079554, 0, -1.057824, 0.8949048, 0.5424501, -32.888813)
+[node name="TreePineDead137" type="StaticBody3D" parent="Props/Trees" unique_id=1208071544 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-1.0911787, 0, 0.4134434, 0, 1.1668789, 0, -0.4134434, 0, -1.0911787, 19.657791, -0.65278494, 35.045387)
 
-[node name="TreePine138" type="StaticBody3D" parent="Props/Trees" unique_id=1639896036 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.19142397, 0, 1.0124669, 0, 1.030404, 0, -1.0124669, 0, -0.19142397, -0.7398535, 0.70823497, -29.89773)
+[node name="TreePine138" type="StaticBody3D" parent="Props/Trees" unique_id=706983240 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.35149395, 0, -1.1046635, 0, 1.1592366, 0, 1.1046635, 0, -0.35149395, 36.1483, -0.23177081, -10.961468)
 
-[node name="TreePine139" type="StaticBody3D" parent="Props/Trees" unique_id=1454545236 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.44123834, 0, -0.7013204, 0, 0.82857805, 0, 0.7013204, 0, -0.44123834, 0.20001383, -0.83876497, 34.87908)
+[node name="TreePineBroken139" type="StaticBody3D" parent="Props/Trees" unique_id=1631127361 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.66637367, 0, -0.4835171, 0, 0.823312, 0, 0.4835171, 0, -0.66637367, 9.314968, 0.21396519, -9.848888)
 
-[node name="TreePine140" type="StaticBody3D" parent="Props/Trees" unique_id=387894260 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.9153523, 0, 0.14007926, 0, 0.92600864, 0, -0.14007926, 0, 0.9153523, -0.38208312, -0.7928611, 36.98118)
+[node name="TreePineDead140" type="StaticBody3D" parent="Props/Trees" unique_id=719749817 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.5164611, 0, -1.0346367, 0, 1.1563759, 0, 1.0346367, 0, -0.5164611, -18.6849, 0.8306483, -16.126997)
 
-[node name="TreePine141" type="StaticBody3D" parent="Props/Trees" unique_id=101246686 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.2054085, 0, 0.44167253, 0, 1.2837774, 0, -0.44167253, 0, -1.2054085, 2.923249, -0.111218795, -45.094162)
+[node name="TreePineBroken141" type="StaticBody3D" parent="Props/Trees" unique_id=824740274 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.21095958, 0, 1.0876204, 0, 1.1078908, 0, -1.0876204, 0, 0.21095958, 23.089897, -0.80576724, 12.180332)
 
-[node name="TreePine142" type="StaticBody3D" parent="Props/Trees" unique_id=141261070 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.28841943, 0, 0.92315775, 0, 0.9671639, 0, -0.92315775, 0, 0.28841943, 5.221492, 0.24078082, -36.573486)
+[node name="TreePine142" type="StaticBody3D" parent="Props/Trees" unique_id=1563871196 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.2042528, 0, -0.7960049, 0, 0.82179254, 0, 0.7960049, 0, 0.2042528, -22.727154, 0.607939, -9.850258)
 
-[node name="TreePine143" type="StaticBody3D" parent="Props/Trees" unique_id=542623138 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.30229625, 0, -1.0178298, 0, 1.0617723, 0, 1.0178298, 0, -0.30229625, 4.326539, 0.2926372, -34.3513)
+[node name="TreePine143" type="StaticBody3D" parent="Props/Trees" unique_id=1056886396 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.10498705, 0, -0.7932102, 0, 0.8001279, 0, 0.7932102, 0, 0.10498705, -25.016474, 0.18393242, 24.174568)
 
-[node name="TreePine144" type="StaticBody3D" parent="Props/Trees" unique_id=1676494164 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.8477962, 0, 0.4888498, 0, 0.97863805, 0, -0.4888498, 0, -0.8477962, 5.3105206, 0.87717485, -27.7719)
+[node name="TreePine144" type="StaticBody3D" parent="Props/Trees" unique_id=850582703 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.9409086, 0, 0.7242905, 0, 1.1873945, 0, -0.7242905, 0, -0.9409086, -2.0804825, 0.28356105, -4.2176285)
 
-[node name="TreePine145" type="StaticBody3D" parent="Props/Trees" unique_id=1160661434 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.28553167, 0, 0.83991176, 0, 0.887119, 0, -0.83991176, 0, 0.28553167, 5.261634, 0.928488, -23.620646)
+[node name="TreePine145" type="StaticBody3D" parent="Props/Trees" unique_id=490046325 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(1.1175017, 0, -0.39534894, 0, 1.1853738, 0, 0.39534894, 0, 1.1175017, -14.687235, 0.19628687, 38.56324)
 
-[node name="TreePine146" type="StaticBody3D" parent="Props/Trees" unique_id=1167998208 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.19727384, 0, -0.80457836, 0, 0.82841015, 0, 0.80457836, 0, 0.19727384, 8.123597, -0.007964357, -46.347958)
+[node name="TreePine146" type="StaticBody3D" parent="Props/Trees" unique_id=109625507 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.82497305, 0, -0.08589825, 0, 0.82943296, 0, 0.08589825, 0, -0.82497305, -11.518963, -0.51487374, 4.358551)
 
-[node name="TreePine147" type="StaticBody3D" parent="Props/Trees" unique_id=158025383 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0001228, 0, -0.27076742, 0, 1.0361277, 0, 0.27076742, 0, 1.0001228, 7.6451793, 0.16146031, -42.22085)
+[node name="TreePineBroken147" type="StaticBody3D" parent="Props/Trees" unique_id=1710825706 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.79563457, 0, -0.1034303, 0, 0.80232924, 0, 0.1034303, 0, 0.79563457, -45.339283, -0.055974267, 2.1068268)
 
-[node name="TreePine148" type="StaticBody3D" parent="Props/Trees" unique_id=2107399262 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.9231466, 0, -0.5969275, 0, 1.099328, 0, 0.5969275, 0, 0.9231466, 7.2471237, 0.2651523, -33.475742)
+[node name="TreePine148" type="StaticBody3D" parent="Props/Trees" unique_id=247818406 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.4263983, 0, 0.83894956, 0, 0.94109076, 0, -0.83894956, 0, 0.4263983, -29.943705, 0.5880027, -15.849068)
 
-[node name="TreePine149" type="StaticBody3D" parent="Props/Trees" unique_id=504446605 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0784972, 0, 0.07016699, 0, 1.0807773, 0, -0.07016699, 0, 1.0784972, 9.578601, 0.45531306, -29.69467)
+[node name="TreePineDead149" type="StaticBody3D" parent="Props/Trees" unique_id=1873282818 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(1.0411577, 0, -0.06582643, 0, 1.0432366, 0, 0.06582643, 0, 1.0411577, 27.629417, -0.7557896, 16.833523)
 
-[node name="TreePine150" type="StaticBody3D" parent="Props/Trees" unique_id=36194869 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.8102924, 0, -0.9507533, 0, 1.249202, 0, 0.9507533, 0, 0.8102924, 9.238417, 0.5129719, -24.741539)
+[node name="TreePineBroken150" type="StaticBody3D" parent="Props/Trees" unique_id=1424362218 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(0.31624767, 0, -0.8357615, 0, 0.8935938, 0, 0.8357615, 0, 0.31624767, 40.217674, 0.042451695, 22.37822)
 
-[node name="TreePine151" type="StaticBody3D" parent="Props/Trees" unique_id=2065869688 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.48412883, 0, -1.1637485, 0, 1.260433, 0, 1.1637485, 0, -0.48412883, 7.9825, 0.74346906, -21.196886)
+[node name="TreePine151" type="StaticBody3D" parent="Props/Trees" unique_id=613517724 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.96783036, 0, -0.33827725, 0, 1.025245, 0, 0.33827725, 0, 0.96783036, -24.374014, 0.69950306, -16.568094)
 
-[node name="TreePine152" type="StaticBody3D" parent="Props/Trees" unique_id=2135502563 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.29263654, 0, 1.1452025, 0, 1.1820004, 0, -1.1452025, 0, -0.29263654, 9.102977, -0.6695626, 39.431847)
+[node name="TreePine152" type="StaticBody3D" parent="Props/Trees" unique_id=1193888418 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(1.0687478, 0, 0.267489, 0, 1.1017133, 0, -0.267489, 0, 1.0687478, -45.756004, -0.078732945, -11.563393)
 
-[node name="TreePine153" type="StaticBody3D" parent="Props/Trees" unique_id=1183195459 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0328281, 0, 0.2588517, 0, 1.0647714, 0, -0.2588517, 0, -1.0328281, 9.0297985, -0.6608041, 40.981888)
+[node name="TreePine153" type="StaticBody3D" parent="Props/Trees" unique_id=298099367 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.80136454, 0, 0.23941934, 0, 0.8363652, 0, -0.23941934, 0, 0.80136454, 19.163872, -0.47976807, -36.43999)
 
-[node name="TreePine154" type="StaticBody3D" parent="Props/Trees" unique_id=196991484 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.07047528, 0, 0.8092956, 0, 0.8123584, 0, -0.8092956, 0, 0.07047528, 11.378468, 0.0046109, -46.87642)
+[node name="TreePine154" type="StaticBody3D" parent="Props/Trees" unique_id=1026175089 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.7590382, 0, -0.763167, 0, 1.0763656, 0, 0.763167, 0, 0.7590382, 10.103596, 0.4381599, -4.0489807)
 
-[node name="TreePine155" type="StaticBody3D" parent="Props/Trees" unique_id=607470178 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.8179167, 0, -0.8222196, 0, 1.1597555, 0, 0.8222196, 0, -0.8179167, 12.269702, 0.42367902, -40.90205)
+[node name="TreePine155" type="StaticBody3D" parent="Props/Trees" unique_id=836044418 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.5740811, 0, -0.7281509, 0, 0.92723936, 0, 0.7281509, 0, -0.5740811, 25.161995, -0.3010907, -14.536383)
 
-[node name="TreePine156" type="StaticBody3D" parent="Props/Trees" unique_id=1215134830 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.6395024, 0, -0.8630561, 0, 1.0741644, 0, 0.8630561, 0, -0.6395024, 12.768546, 0.274038, -38.58216)
+[node name="TreePine156" type="StaticBody3D" parent="Props/Trees" unique_id=1460685391 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.74231076, 0, -0.67386615, 0, 1.0025572, 0, 0.67386615, 0, 0.74231076, 35.012398, -0.54372156, -29.712948)
 
-[node name="TreePine157" type="StaticBody3D" parent="Props/Trees" unique_id=1621115443 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.7908406, 0, -0.20273577, 0, 0.8164133, 0, 0.20273577, 0, 0.7908406, 12.567844, 0.3521307, -30.270226)
+[node name="TreePineBroken157" type="StaticBody3D" parent="Props/Trees" unique_id=558162438 instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.7513014, 0, -0.45138612, 0, 0.87647206, 0, 0.45138612, 0, -0.7513014, 45.511543, -0.09194402, -30.735683)
 
-[node name="TreePine158" type="StaticBody3D" parent="Props/Trees" unique_id=32147327 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.7744845, 0, -0.7218407, 0, 1.0587163, 0, 0.7218407, 0, 0.7744845, 12.581904, 0.44125733, -26.351757)
+[node name="TreePine158" type="StaticBody3D" parent="Props/Trees" unique_id=1210710524 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.012473301, 0, 1.0779086, 0, 1.0779808, 0, -1.0779086, 0, 0.012473301, -42.307243, -0.22764337, -16.606041)
 
-[node name="TreePine159" type="StaticBody3D" parent="Props/Trees" unique_id=2014419059 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.1319074, 0, -1.1352891, 0, 1.1429265, 0, 1.1352891, 0, 0.1319074, 13.280949, 0.48637158, -19.945122)
+[node name="TreePine159" type="StaticBody3D" parent="Props/Trees" unique_id=769378439 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.6726678, 0, 0.6193812, 0, 0.91439325, 0, -0.6193812, 0, 0.6726678, 13.479881, -0.26200786, 33.23896)
 
-[node name="TreePine160" type="StaticBody3D" parent="Props/Trees" unique_id=482516947 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.92711353, 0, -0.31299356, 0, 0.9785216, 0, 0.31299356, 0, 0.92711353, 13.373656, 0.54245925, -18.09005)
+[node name="TreePine160" type="StaticBody3D" parent="Props/Trees" unique_id=1456989185 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.78721386, 0, 0.60121495, 0, 0.99053776, 0, -0.60121495, 0, 0.78721386, -23.25903, 0.3268625, -30.765976)
 
-[node name="TreePine161" type="StaticBody3D" parent="Props/Trees" unique_id=1609885633 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.79909474, 0, 0.13958548, 0, 0.81119454, 0, -0.13958548, 0, -0.79909474, 12.394375, -0.97569114, 32.64193)
+[node name="TreePine161" type="StaticBody3D" parent="Props/Trees" unique_id=427502789 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.9663031, 0, 0.45024097, 0, 1.0660481, 0, -0.45024097, 0, -0.9663031, -16.64707, 0.42965087, -27.232876)
 
-[node name="TreePine162" type="StaticBody3D" parent="Props/Trees" unique_id=1862175445 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.39110014, 0, -1.0553733, 0, 1.1255097, 0, 1.0553733, 0, 0.39110014, 17.382267, 0.17166214, -45.663826)
+[node name="TreePine162" type="StaticBody3D" parent="Props/Trees" unique_id=1309474850 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.74183714, 0, 0.9002491, 0, 1.1665208, 0, -0.9002491, 0, -0.74183714, 32.532593, -0.29959667, -36.792088)
 
-[node name="TreePine163" type="StaticBody3D" parent="Props/Trees" unique_id=310881334 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.6972729, 0, 0.68245965, 0, 0.97567445, 0, -0.68245965, 0, 0.6972729, 16.88217, 0.36070874, -34.16538)
+[node name="TreePine163" type="StaticBody3D" parent="Props/Trees" unique_id=278361722 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.69603956, 0, -0.556508, 0, 0.8911634, 0, 0.556508, 0, 0.69603956, -34.45609, -0.009897269, -23.084866)
 
-[node name="TreePine164" type="StaticBody3D" parent="Props/Trees" unique_id=1376533376 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.025743758, 0, -1.0950351, 0, 1.0953376, 0, 1.0950351, 0, -0.025743758, 16.666985, 0.7066579, -24.288645)
+[node name="TreePine164" type="StaticBody3D" parent="Props/Trees" unique_id=766568941 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.09549927, 0, 1.0154433, 0, 1.0199242, 0, -1.0154433, 0, 0.09549927, 45.698174, -0.040209744, -18.773758)
 
-[node name="TreePine165" type="StaticBody3D" parent="Props/Trees" unique_id=1169214052 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.025632923, 0, 1.2198292, 0, 1.2200985, 0, -1.2198292, 0, -0.025632923, 16.271013, 0.58013433, -21.583794)
+[node name="TreePine165" type="StaticBody3D" parent="Props/Trees" unique_id=919941063 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.6119822, 0, 0.64723986, 0, 0.89075345, 0, -0.64723986, 0, -0.6119822, -23.596558, 0.051406443, 10.693298)
 
-[node name="TreePine166" type="StaticBody3D" parent="Props/Trees" unique_id=1492595391 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.7554641, 0, 0.32766366, 0, 0.82346183, 0, -0.32766366, 0, -0.7554641, 18.166454, 0.5312693, -16.009865)
+[node name="TreePine166" type="StaticBody3D" parent="Props/Trees" unique_id=732244081 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.16240175, 0, 1.121957, 0, 1.1336497, 0, -1.121957, 0, -0.16240175, 33.32801, -0.21016255, 44.548782)
 
-[node name="TreePine167" type="StaticBody3D" parent="Props/Trees" unique_id=437928483 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.17014644, 0, -0.83309627, 0, 0.8502936, 0, 0.83309627, 0, -0.17014644, 16.534433, 0.39200598, -13.025686)
+[node name="TreePine167" type="StaticBody3D" parent="Props/Trees" unique_id=667970168 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-1.0127835, 0, -0.46779057, 0, 1.1155978, 0, 0.46779057, 0, -1.0127835, -13.768208, -0.026947275, 30.861465)
 
-[node name="TreePine168" type="StaticBody3D" parent="Props/Trees" unique_id=1874573367 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.036576, 0, 0.64947164, 0, 1.2232348, 0, -0.64947164, 0, 1.036576, 16.15172, -0.56546116, 39.403976)
+[node name="TreePine168" type="StaticBody3D" parent="Props/Trees" unique_id=18362442 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.43427572, 0, -0.92956185, 0, 1.0260023, 0, 0.92956185, 0, -0.43427572, -17.479729, 0.22094367, 15.773006)
 
-[node name="TreePine169" type="StaticBody3D" parent="Props/Trees" unique_id=1628121472 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.566469, 0, -1.0615113, 0, 1.2032013, 0, 1.0615113, 0, -0.566469, 17.745813, -0.4269941, 42.991142)
+[node name="TreePine169" type="StaticBody3D" parent="Props/Trees" unique_id=434034541 instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.18291971, 0, 0.9414361, 0, 0.959042, 0, -0.9414361, 0, 0.18291971, 35.965622, -0.5409869, -42.23379)
 
-[node name="TreePine170" type="StaticBody3D" parent="Props/Trees" unique_id=960742200 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.9812232, 0, 0.81573594, 0, 1.2760189, 0, -0.81573594, 0, 0.9812232, 21.510355, 0.06928573, -46.84335)
+[node name="TreePineDead170" type="StaticBody3D" parent="Props/Trees" unique_id=2140649272 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.98461133, 0, -0.57812977, 0, 1.141794, 0, 0.57812977, 0, -0.98461133, -19.00526, -0.11585185, 44.78277)
 
-[node name="TreePine171" type="StaticBody3D" parent="Props/Trees" unique_id=1647721324 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.4574062, 0, 0.9465105, 0, 1.0512385, 0, -0.9465105, 0, -0.4574062, 21.0065, 0.73045194, -32.689953)
-
-[node name="TreePine172" type="StaticBody3D" parent="Props/Trees" unique_id=943720782 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.7895207, 0, 0.22319654, 0, 0.82046306, 0, -0.22319654, 0, -0.7895207, 22.05284, 1.0680263, -26.119202)
-
-[node name="TreePine173" type="StaticBody3D" parent="Props/Trees" unique_id=487981059 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.9111266, 0, -0.8337881, 0, 1.2350523, 0, 0.8337881, 0, -0.9111266, 21.639887, 0.6418974, -17.966578)
-
-[node name="TreePine174" type="StaticBody3D" parent="Props/Trees" unique_id=1458212254 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.46993393, 0, -1.1588478, 0, 1.2505064, 0, 1.1588478, 0, 0.46993393, 22.360424, 0.5144557, -9.393839)
-
-[node name="TreePine175" type="StaticBody3D" parent="Props/Trees" unique_id=43939404 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.5206945, 0, 0.6235774, 0, 0.81238633, 0, -0.6235774, 0, -0.5206945, 21.234962, -0.5805515, 28.600609)
-
-[node name="TreePine176" type="StaticBody3D" parent="Props/Trees" unique_id=674411267 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.14977, 0, 0.24262011, 0, 1.1750896, 0, -0.24262011, 0, -1.14977, 19.706179, -0.3371774, 37.93318)
-
-[node name="TreePine177" type="StaticBody3D" parent="Props/Trees" unique_id=738086662 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.73645854, 0, -0.38852227, 0, 0.8326588, 0, 0.38852227, 0, -0.73645854, 25.284842, 0, -47.356792)
-
-[node name="TreePine178" type="StaticBody3D" parent="Props/Trees" unique_id=188114802 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.997787, 0, -0.34131747, 0, 1.0545504, 0, 0.34131747, 0, -0.997787, 26.305117, 1.0255979, -40.7348)
-
-[node name="TreePine179" type="StaticBody3D" parent="Props/Trees" unique_id=806580654 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.38257316, 0, 0.8524527, 0, 0.9343649, 0, -0.8524527, 0, 0.38257316, 25.882334, 0.7977909, -37.0827)
-
-[node name="TreePine180" type="StaticBody3D" parent="Props/Trees" unique_id=1579598389 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.8911943, 0, 0.026732272, 0, 0.8915951, 0, -0.026732272, 0, 0.8911943, 26.178577, 0.9186161, -32.03053)
-
-[node name="TreePine181" type="StaticBody3D" parent="Props/Trees" unique_id=997613869 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0251515, 0, -0.4895435, 0, 1.1360407, 0, 0.4895435, 0, -1.0251515, 25.552708, 0.9071015, -29.501251)
-
-[node name="TreePine182" type="StaticBody3D" parent="Props/Trees" unique_id=1459910782 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.9185986, 0, 0.57781816, 0, 1.0852176, 0, -0.57781816, 0, -0.9185986, 24.634462, 0.77030754, -21.131586)
-
-[node name="TreePine183" type="StaticBody3D" parent="Props/Trees" unique_id=905395970 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.8664946, 0, -0.70542496, 0, 1.1173348, 0, 0.70542496, 0, -0.8664946, 25.48156, 0.43509585, -7.745468)
-
-[node name="TreePine184" type="StaticBody3D" parent="Props/Trees" unique_id=1977845682 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.5049913, 0, 0.72086275, 0, 0.88014734, 0, -0.72086275, 0, 0.5049913, 24.609749, -0.10763359, 17.464605)
-
-[node name="TreePine185" type="StaticBody3D" parent="Props/Trees" unique_id=930626472 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.3680348, 0, 0.75018585, 0, 0.8356006, 0, -0.75018585, 0, 0.3680348, 24.4014, -0.46511644, 22.065737)
-
-[node name="TreePine186" type="StaticBody3D" parent="Props/Trees" unique_id=114464401 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.1113704, 0, 0.28965655, 0, 1.148497, 0, -0.28965655, 0, 1.1113704, 26.620037, -0.26444334, 24.375946)
-
-[node name="TreePine187" type="StaticBody3D" parent="Props/Trees" unique_id=749317958 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.5698885, 0, 0.69034106, 0, 0.895178, 0, -0.69034106, 0, -0.5698885, 24.83699, -0.22402021, 28.145468)
-
-[node name="TreePine188" type="StaticBody3D" parent="Props/Trees" unique_id=1577775138 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.3900096, 0, 0.95633006, 0, 1.0327995, 0, -0.95633006, 0, 0.3900096, 24.689682, -0.5800125, 38.313484)
-
-[node name="TreePine189" type="StaticBody3D" parent="Props/Trees" unique_id=988270758 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.14722022, 0, 1.2395607, 0, 1.2482727, 0, -1.2395607, 0, -0.14722022, 24.169033, -0.43549478, 41.64839)
-
-[node name="TreePine190" type="StaticBody3D" parent="Props/Trees" unique_id=1428831126 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.6947152, 0, 0.6113608, 0, 0.9254141, 0, -0.6113608, 0, -0.6947152, 30.4245, 0.21752797, -45.064476)
-
-[node name="TreePine191" type="StaticBody3D" parent="Props/Trees" unique_id=799096746 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.6797681, 0, 1.0574788, 0, 1.2571181, 0, -1.0574788, 0, -0.6797681, 29.965012, 0.8208045, -37.80334)
-
-[node name="TreePine192" type="StaticBody3D" parent="Props/Trees" unique_id=1117746297 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.04209503, 0, 0.84244025, 0, 0.8434913, 0, -0.84244025, 0, -0.04209503, 29.044874, 1.0391502, -29.134989)
-
-[node name="TreePine193" type="StaticBody3D" parent="Props/Trees" unique_id=575223373 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.71686137, 0, -0.39822456, 0, 0.8200445, 0, 0.39822456, 0, 0.71686137, 30.941694, 0.85302645, -25.14965)
-
-[node name="TreePine194" type="StaticBody3D" parent="Props/Trees" unique_id=780229382 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.2191678, 0, -0.28194472, 0, 1.2513446, 0, 0.28194472, 0, 1.2191678, 30.073017, 0.76705456, -20.334429)
-
-[node name="TreePine195" type="StaticBody3D" parent="Props/Trees" unique_id=1184975454 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.6334036, 0, -0.8147736, 0, 1.0320156, 0, 0.8147736, 0, -0.6334036, 28.111542, 0.076173544, 7.6522083)
-
-[node name="TreePine196" type="StaticBody3D" parent="Props/Trees" unique_id=1062844384 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.8919911, 0, -0.007433608, 0, 0.8920221, 0, 0.007433608, 0, -0.8919911, 30.276897, -0.38490772, 12.296746)
-
-[node name="TreePine197" type="StaticBody3D" parent="Props/Trees" unique_id=877214929 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.9351698, 0, 0.4802642, 0, 1.0512831, 0, -0.4802642, 0, 0.9351698, 29.683603, -0.48347765, 35.248337)
-
-[node name="TreePine198" type="StaticBody3D" parent="Props/Trees" unique_id=1528263807 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.09353721, 0, 0.9647543, 0, 0.9692781, 0, -0.9647543, 0, 0.09353721, 29.654583, -0.5315985, 36.69235)
-
-[node name="TreePine199" type="StaticBody3D" parent="Props/Trees" unique_id=1397130115 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.1358514, 0, -0.44329938, 0, 1.2192919, 0, 0.44329938, 0, -1.1358514, 30.505943, -0.48124662, 43.05849)
-
-[node name="TreePine200" type="StaticBody3D" parent="Props/Trees" unique_id=865664623 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.53943986, 0, 0.68929815, 0, 0.875287, 0, -0.68929815, 0, -0.53943986, 33.875546, 0.05950191, -46.759426)
-
-[node name="TreePine201" type="StaticBody3D" parent="Props/Trees" unique_id=1260372584 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.149379, 0, 0.57947993, 0, 1.2871943, 0, -0.57947993, 0, 1.149379, 34.917835, 0.706378, -38.140884)
-
-[node name="TreePine202" type="StaticBody3D" parent="Props/Trees" unique_id=988291145 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.03775941, 0, 0.8764593, 0, 0.8772723, 0, -0.8764593, 0, 0.03775941, 32.584873, 0.964675, -33.833862)
-
-[node name="TreePine203" type="StaticBody3D" parent="Props/Trees" unique_id=711995926 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0176708, 0, -0.63508093, 0, 1.1995755, 0, 0.63508093, 0, 1.0176708, 34.162167, 1.1189256, -27.719366)
-
-[node name="TreePine204" type="StaticBody3D" parent="Props/Trees" unique_id=233153923 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0294299, 0, 0.14202896, 0, 1.0391815, 0, -0.14202896, 0, -1.0294299, 34.83243, 0.98845786, -25.88413)
-
-[node name="TreePine205" type="StaticBody3D" parent="Props/Trees" unique_id=1699670845 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.088779494, 0, 1.2109278, 0, 1.214178, 0, -1.2109278, 0, 0.088779494, 34.12412, 0.7513982, -21.02239)
-
-[node name="TreePine206" type="StaticBody3D" parent="Props/Trees" unique_id=374661140 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0357783, 0, -0.41613117, 0, 1.1162446, 0, 0.41613117, 0, -1.0357783, 34.369026, 0.4031885, -17.072615)
-
-[node name="TreePine207" type="StaticBody3D" parent="Props/Trees" unique_id=740121716 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.204084, 0, -0.23668163, 0, 1.2271254, 0, 0.23668163, 0, -1.204084, 33.534454, 0.3062615, -12.854983)
-
-[node name="TreePine208" type="StaticBody3D" parent="Props/Trees" unique_id=384856409 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.795243, 0, -0.85261023, 0, 1.165914, 0, 0.85261023, 0, 0.795243, 32.84052, 0.2708155, -9.062748)
-
-[node name="TreePine209" type="StaticBody3D" parent="Props/Trees" unique_id=67070332 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.35177463, 0, 0.78605163, 0, 0.86117506, 0, -0.78605163, 0, 0.35177463, 34.436268, 0.22378045, -4.6131124)
-
-[node name="TreePine210" type="StaticBody3D" parent="Props/Trees" unique_id=769160383 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.082852855, 0, -0.827219, 0, 0.83135784, 0, 0.827219, 0, 0.082852855, 35.036266, 0.016958514, -0.2922396)
-
-[node name="TreePine211" type="StaticBody3D" parent="Props/Trees" unique_id=1565764273 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.047582336, 0, -1.1252546, 0, 1.1262603, 0, 1.1252546, 0, 0.047582336, 34.7325, -0.05893313, 4.8868303)
-
-[node name="TreePine212" type="StaticBody3D" parent="Props/Trees" unique_id=471266006 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.1471115, 0, 0.35227984, 0, 1.1999859, 0, -0.35227984, 0, -1.1471115, 34.717274, -0.3286898, 7.8689184)
-
-[node name="TreePine213" type="StaticBody3D" parent="Props/Trees" unique_id=1683015503 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.936439, 0, 0.40240687, 0, 1.0192395, 0, -0.40240687, 0, -0.936439, 33.45766, -0.21040107, 14.200901)
-
-[node name="TreePine214" type="StaticBody3D" parent="Props/Trees" unique_id=1846778475 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.17172422, 0, 0.96924436, 0, 0.9843393, 0, -0.96924436, 0, 0.17172422, 34.586666, -0.04221888, 17.775194)
-
-[node name="TreePine215" type="StaticBody3D" parent="Props/Trees" unique_id=1881594902 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.85346866, 0, 0.48434058, 0, 0.9813228, 0, -0.48434058, 0, 0.85346866, 34.11307, 0.071355395, 22.488314)
-
-[node name="TreePine216" type="StaticBody3D" parent="Props/Trees" unique_id=147668053 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.40877858, 0, -0.91218096, 0, 0.99958694, 0, 0.91218096, 0, -0.40877858, 32.713707, -0.054565225, 26.883242)
-
-[node name="TreePine217" type="StaticBody3D" parent="Props/Trees" unique_id=80771311 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.1659946, 0, -0.1858102, 0, 1.180707, 0, 0.1858102, 0, 1.1659946, 32.95076, -0.136131, 28.387205)
-
-[node name="TreePine218" type="StaticBody3D" parent="Props/Trees" unique_id=1704559006 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.8354779, 0, -0.09652197, 0, 0.84103495, 0, 0.09652197, 0, 0.8354779, 35.2868, -0.037255134, 33.938885)
-
-[node name="TreePine219" type="StaticBody3D" parent="Props/Trees" unique_id=1621283434 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.35411483, 0, -1.2375847, 0, 1.2872503, 0, 1.2375847, 0, 0.35411483, 32.510273, -0.6393384, 40.77219)
-
-[node name="TreePine220" type="StaticBody3D" parent="Props/Trees" unique_id=626877437 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.79952735, 0, 0.05111102, 0, 0.8011593, 0, -0.05111102, 0, 0.79952735, 37.279198, 0.21866465, -44.54638)
-
-[node name="TreePine221" type="StaticBody3D" parent="Props/Trees" unique_id=834309686 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.50047493, 0, 1.1537554, 0, 1.2576275, 0, -1.1537554, 0, 0.50047493, 37.270058, 0.37937328, -40.481537)
-
-[node name="TreePine222" type="StaticBody3D" parent="Props/Trees" unique_id=994466217 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.84276134, 0, -0.6686641, 0, 1.0758059, 0, 0.6686641, 0, -0.84276134, 38.694836, 0.5888153, -36.98176)
-
-[node name="TreePine223" type="StaticBody3D" parent="Props/Trees" unique_id=1765793256 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.71135193, 0, 0.5118256, 0, 0.87634873, 0, -0.5118256, 0, -0.71135193, 37.361183, 1.1295165, -28.091324)
-
-[node name="TreePine224" type="StaticBody3D" parent="Props/Trees" unique_id=1070750275 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.4906215, 0, 0.8468439, 0, 0.97870016, 0, -0.8468439, 0, 0.4906215, 38.648735, 0.8574146, -23.983778)
-
-[node name="TreePine225" type="StaticBody3D" parent="Props/Trees" unique_id=1917433320 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.8094839, 0, 0.82290065, 0, 1.1543092, 0, -0.82290065, 0, 0.8094839, 38.396774, 0.74975234, -21.376375)
-
-[node name="TreePine226" type="StaticBody3D" parent="Props/Trees" unique_id=147615808 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.18887305, 0, 0.8139879, 0, 0.8356132, 0, -0.8139879, 0, 0.18887305, 36.61798, 0.4759226, -15.628131)
-
-[node name="TreePine227" type="StaticBody3D" parent="Props/Trees" unique_id=1284015650 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.168354, 0, 1.0957325, 0, 1.1085904, 0, -1.0957325, 0, -0.168354, 39.277195, 0.3273436, -11.997191)
-
-[node name="TreePine228" type="StaticBody3D" parent="Props/Trees" unique_id=1033421709 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0678867, 0, 0.11833032, 0, 1.0744227, 0, -0.11833032, 0, 1.0678867, 38.378605, 0.23088685, -7.382306)
-
-[node name="TreePine229" type="StaticBody3D" parent="Props/Trees" unique_id=1772025631 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.8290847, 0, 0.08166725, 0, 0.8330972, 0, -0.08166725, 0, -0.8290847, 36.881546, -0.22492523, 1.666471)
-
-[node name="TreePine230" type="StaticBody3D" parent="Props/Trees" unique_id=774130819 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.087228, 0, 0.12986465, 0, 1.0949564, 0, -0.12986465, 0, 1.087228, 36.80951, -0.33032218, 3.9139042)
-
-[node name="TreePine231" type="StaticBody3D" parent="Props/Trees" unique_id=723687278 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.14357619, 0, -0.96562827, 0, 0.97624385, 0, 0.96562827, 0, -0.14357619, 38.040173, -0.4460231, 13.469325)
-
-[node name="TreePine232" type="StaticBody3D" parent="Props/Trees" unique_id=1215572973 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.60870606, 0, 1.0507668, 0, 1.2143451, 0, -1.0507668, 0, 0.60870606, 39.435863, -0.06242103, 17.70553)
-
-[node name="TreePine233" type="StaticBody3D" parent="Props/Trees" unique_id=1069266856 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.9926551, 0, 0.4913101, 0, 1.1075873, 0, -0.4913101, 0, 0.9926551, 38.26659, 0.033352796, 20.855362)
-
-[node name="TreePine234" type="StaticBody3D" parent="Props/Trees" unique_id=2143951792 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.1748946, 0, 0.1923134, 0, 1.19053, 0, -0.1923134, 0, -1.1748946, 36.951927, 0.04165062, 26.357246)
-
-[node name="TreePine235" type="StaticBody3D" parent="Props/Trees" unique_id=728347656 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.1368846, 0, 0.49456412, 0, 1.2397984, 0, -0.49456412, 0, -1.1368846, 37.949314, 0.1893916, 32.94829)
-
-[node name="TreePine236" type="StaticBody3D" parent="Props/Trees" unique_id=1299457368 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.7382796, 0, 0.56279916, 0, 0.9283316, 0, -0.56279916, 0, 0.7382796, 36.71389, -0.22309682, 37.920708)
-
-[node name="TreePine237" type="StaticBody3D" parent="Props/Trees" unique_id=638469003 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.9424979, 0, -0.49179232, 0, 1.0630908, 0, 0.49179232, 0, 0.9424979, 37.187115, -0.35977072, 43.56552)
-
-[node name="TreePine238" type="StaticBody3D" parent="Props/Trees" unique_id=1606724934 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.2464099, 0, -0.81032515, 0, 0.84696203, 0, 0.81032515, 0, -0.2464099, 41.782352, 0.3976908, -41.38703)
-
-[node name="TreePine239" type="StaticBody3D" parent="Props/Trees" unique_id=1242986728 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.064438, 0, 0.4520898, 0, 1.1564659, 0, -0.4520898, 0, 1.064438, 41.21351, 0.59304255, -38.8812)
-
-[node name="TreePine240" type="StaticBody3D" parent="Props/Trees" unique_id=1519102278 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.84011465, 0, -0.3306464, 0, 0.9028398, 0, 0.3306464, 0, 0.84011465, 40.948467, 0.82480294, -33.680244)
-
-[node name="TreePine241" type="StaticBody3D" parent="Props/Trees" unique_id=424640697 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.32550696, 0, -1.0508015, 0, 1.100063, 0, 1.0508015, 0, 0.32550696, 43.69227, 0.66636, -20.610287)
-
-[node name="TreePine242" type="StaticBody3D" parent="Props/Trees" unique_id=1964403114 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.31791517, 0, -1.1507195, 0, 1.1938281, 0, 1.1507195, 0, 0.31791517, 42.47072, 0.44280556, -15.663163)
-
-[node name="TreePine243" type="StaticBody3D" parent="Props/Trees" unique_id=1656314598 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.75600076, 0, 0.4907563, 0, 0.90132064, 0, -0.4907563, 0, 0.75600076, 41.759968, -0.5281565, 0.46550125)
-
-[node name="TreePine244" type="StaticBody3D" parent="Props/Trees" unique_id=288601437 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.009979316, 0, -1.1099794, 0, 1.1100242, 0, 1.1099794, 0, 0.009979316, 42.811054, -0.9224367, 3.2070327)
-
-[node name="TreePine245" type="StaticBody3D" parent="Props/Trees" unique_id=311657088 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.0723014, 0, -0.70282483, 0, 1.2821048, 0, 0.70282483, 0, 1.0723014, 41.546295, -0.85554194, 9.930033)
-
-[node name="TreePine246" type="StaticBody3D" parent="Props/Trees" unique_id=306025994 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.36548364, 0, -0.73711985, 0, 0.8227539, 0, 0.73711985, 0, 0.36548364, 42.878036, -0.4559997, 12.231434)
-
-[node name="TreePine247" type="StaticBody3D" parent="Props/Trees" unique_id=1179055278 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-1.0549822, 0, 0.020126801, 0, 1.0551741, 0, -0.020126801, 0, -1.0549822, 43.696133, 0.13695756, 18.194227)
-
-[node name="TreePine248" type="StaticBody3D" parent="Props/Trees" unique_id=858429190 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.119877785, 0, 0.81850773, 0, 0.82723975, 0, -0.81850773, 0, 0.119877785, 43.203114, 0.20292424, 20.297804)
-
-[node name="TreePine249" type="StaticBody3D" parent="Props/Trees" unique_id=1297759758 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.30122146, 0, -1.2298914, 0, 1.2662413, 0, 1.2298914, 0, 0.30122146, 42.63748, 0.46914372, 25.981802)
-
-[node name="TreePine250" type="StaticBody3D" parent="Props/Trees" unique_id=2090558801 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(1.09436, 0, -0.004063329, 0, 1.0943675, 0, 0.004063329, 0, 1.09436, 43.023438, 0.56409115, 28.763256)
-
-[node name="TreePine251" type="StaticBody3D" parent="Props/Trees" unique_id=2030596056 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(0.053166747, 0, -1.1119926, 0, 1.1132629, 0, 1.1119926, 0, 0.053166747, 41.537014, 0.46640953, 34.87682)
-
-[node name="TreePine252" type="StaticBody3D" parent="Props/Trees" unique_id=1340968524 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.93398666, 0, -0.901496, 0, 1.2980856, 0, 0.901496, 0, -0.93398666, 43.609627, 0.51353025, 36.8631)
-
-[node name="TreePine253" type="StaticBody3D" parent="Props/Trees" unique_id=134185328 instance=ExtResource("4_y2bsb")]
-transform = Transform3D(-0.766114, 0, -0.23216437, 0, 0.80051917, 0, 0.23216437, 0, -0.766114, 43.054054, 0.17497335, 43.366337)
+[node name="TreePineDead171" type="StaticBody3D" parent="Props/Trees" unique_id=888928254 instance=ExtResource("5_ykf8r")]
+transform = Transform3D(1.1539981, 0, -0.021163872, 0, 1.1541922, 0, 0.021163872, 0, 1.1539981, -10.989468, 0.17042764, -45.193474)
 
 [node name="Rocks" type="Node3D" parent="Props" unique_id=2078178482]
 
-[node name="Rock1" type="StaticBody3D" parent="Props/Rocks" unique_id=1986154223 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.05855364, 0, 0.59739405, 0, 0.60025674, 0, -0.59739405, 0, -0.05855364, 35.161484, 0.34165722, -7.803936)
+[node name="Rock1" type="StaticBody3D" parent="Props/Rocks" unique_id=375933184 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.1889802, 0, -0.7418579, 0, 0.7655499, 0, 0.7418579, 0, -0.1889802, -7.803936, 0.33870003, -43.97741)
 
-[node name="Rock2" type="StaticBody3D" parent="Props/Rocks" unique_id=1915874121 instance=ExtResource("5_picri")]
-transform = Transform3D(0.30104852, 0, 0.5719126, 0, 0.6463081, 0, -0.5719126, 0, 0.30104852, 18.50652, 0.5476518, -34.323273)
+[node name="Rock2" type="StaticBody3D" parent="Props/Rocks" unique_id=1792837815 instance=ExtResource("5_picri")]
+transform = Transform3D(0.45460114, 0, 0.29932344, 0, 0.5442947, 0, -0.29932344, 0, 0.45460114, 9.335452, -0.18570907, -40.12608)
 
-[node name="Rock3" type="StaticBody3D" parent="Props/Rocks" unique_id=611419901 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.78845125, 0, 0.2853968, 0, 0.83851457, 0, -0.2853968, 0, -0.78845125, -42.494907, -0.39876106, -31.218313)
+[node name="Rock3" type="StaticBody3D" parent="Props/Rocks" unique_id=1021711866 instance=ExtResource("5_picri")]
+transform = Transform3D(0.411778, 0, 0.46621352, 0, 0.62202585, 0, -0.46621352, 0, 0.411778, -20.735903, 0.021443311, -32.20532)
 
-[node name="Rock4" type="StaticBody3D" parent="Props/Rocks" unique_id=1504015704 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.11640083, 0, -0.92363495, 0, 0.93094075, 0, 0.92363495, 0, -0.11640083, 20.763763, 0.16272084, 8.546471)
+[node name="Rock4" type="StaticBody3D" parent="Props/Rocks" unique_id=1400336431 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.07574558, 0, 1.2956004, 0, 1.2978127, 0, -1.2956004, 0, -0.07574558, -15.752217, 0.0025639501, 21.551704)
 
-[node name="Rock5" type="StaticBody3D" parent="Props/Rocks" unique_id=913331722 instance=ExtResource("5_picri")]
-transform = Transform3D(0.23086505, 0, -0.7452269, 0, 0.7801678, 0, 0.7452269, 0, 0.23086505, 38.419624, 0.32726532, -41.698456)
+[node name="Rock5" type="StaticBody3D" parent="Props/Rocks" unique_id=705416179 instance=ExtResource("5_picri")]
+transform = Transform3D(0.11533716, 0, -0.70016485, 0, 0.7096009, 0, 0.70016485, 0, 0.11533716, 24.829199, -0.043532737, -7.1116157)
 
-[node name="Rock6" type="StaticBody3D" parent="Props/Rocks" unique_id=2087359106 instance=ExtResource("5_picri")]
-transform = Transform3D(0.542386, 0, -0.50230694, 0, 0.7392529, 0, 0.50230694, 0, 0.542386, -21.18211, 0.98200226, -39.211594)
+[node name="Rock6" type="StaticBody3D" parent="Props/Rocks" unique_id=1224166864 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.54341555, 0, 1.2700056, 0, 1.3813814, 0, -1.2700056, 0, -0.54341555, -15.169854, -0.33351701, -2.9304292)
 
-[node name="Rock7" type="StaticBody3D" parent="Props/Rocks" unique_id=1127099970 instance=ExtResource("5_picri")]
-transform = Transform3D(0.079617344, 0, 1.0315418, 0, 1.0346098, 0, -1.0315418, 0, 0.079617344, -11.623348, -0.060878847, -4.1518784)
+[node name="Rock7" type="StaticBody3D" parent="Props/Rocks" unique_id=1399542311 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.053567555, 0, -0.5869447, 0, 0.5893841, 0, 0.5869447, 0, -0.053567555, 24.808647, -0.8451824, 13.228371)
 
-[node name="Rock8" type="StaticBody3D" parent="Props/Rocks" unique_id=1173299367 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.58275414, 0, 1.3619429, 0, 1.4813814, 0, -1.3619429, 0, -0.58275414, 21.488754, -0.34719443, 32.379448)
+[node name="Rock8" type="StaticBody3D" parent="Props/Rocks" unique_id=759027794 instance=ExtResource("5_picri")]
+transform = Transform3D(-1.1071957, 0, 0.5332176, 0, 1.2289033, 0, -0.5332176, 0, -1.1071957, 38.35859, -0.37316513, -3.0478592)
 
-[node name="Rock9" type="StaticBody3D" parent="Props/Rocks" unique_id=1035736731 instance=ExtResource("5_picri")]
-transform = Transform3D(1.058267, 0, 0.66586554, 0, 1.2503223, 0, -0.66586554, 0, 1.058267, 18.230755, -0.85599685, 24.808647)
+[node name="Rock9" type="StaticBody3D" parent="Props/Rocks" unique_id=672556985 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.58498085, 0, 0.11698959, 0, 0.5965645, 0, -0.11698959, 0, -0.58498085, 27.110987, -0.16341454, -22.38661)
 
-[node name="Rock10" type="StaticBody3D" parent="Props/Rocks" unique_id=1254465752 instance=ExtResource("5_picri")]
-transform = Transform3D(-1.4996687, 0, 0.33160418, 0, 1.5358931, 0, -0.33160418, 0, -1.4996687, 20.725304, -0.54812324, 30.55223)
+[node name="Rock10" type="StaticBody3D" parent="Props/Rocks" unique_id=1690050140 instance=ExtResource("5_picri")]
+transform = Transform3D(1.0851818, 0, -0.3618117, 0, 1.1439087, 0, 0.3618117, 0, 1.0851818, -37.196743, 0.8175739, 28.643745)
 
-[node name="Rock11" type="StaticBody3D" parent="Props/Rocks" unique_id=687730838 instance=ExtResource("5_picri")]
-transform = Transform3D(0.70972866, 0, 0.37853435, 0, 0.804365, 0, -0.37853435, 0, 0.70972866, 20.143494, 0.6466646, -6.285919)
+[node name="Rock11" type="StaticBody3D" parent="Props/Rocks" unique_id=94107750 instance=ExtResource("5_picri")]
+transform = Transform3D(0.3999823, 0, 1.2113715, 0, 1.2756985, 0, -1.2113715, 0, 0.3999823, 34.225845, -0.28368294, -7.86467)
 
-[node name="Rock12" type="StaticBody3D" parent="Props/Rocks" unique_id=1271431707 instance=ExtResource("5_picri")]
-transform = Transform3D(0.6901253, 0, -1.4336643, 0, 1.5911211, 0, 1.4336643, 0, 0.6901253, -25.236105, 0.19933209, -16.835093)
+[node name="Rock12" type="StaticBody3D" parent="Props/Rocks" unique_id=1219184834 instance=ExtResource("5_picri")]
+transform = Transform3D(-1.4221567, 0, -0.005913514, 0, 1.422169, 0, 0.005913514, 0, -1.4221567, 34.72188, -0.551966, -41.035305)
 
-[node name="Rock13" type="StaticBody3D" parent="Props/Rocks" unique_id=304332328 instance=ExtResource("5_picri")]
-transform = Transform3D(0.94274014, 0, 1.2499396, 0, 1.5656013, 0, -1.2499396, 0, 0.94274014, -17.882387, 1.0070255, -37.271088)
+[node name="Rock13" type="StaticBody3D" parent="Props/Rocks" unique_id=603375303 instance=ExtResource("5_picri")]
+transform = Transform3D(0.48082596, 0, 0.34093708, 0, 0.5894334, 0, -0.34093708, 0, 0.48082596, -19.980484, 0.74373406, -17.085665)
 
-[node name="Rock14" type="StaticBody3D" parent="Props/Rocks" unique_id=1997580309 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.55888104, 0, 0.88397783, 0, 1.0458322, 0, -0.88397783, 0, -0.55888104, 6.237465, -0.8804026, 17.276672)
+[node name="Rock14" type="StaticBody3D" parent="Props/Rocks" unique_id=1666947405 instance=ExtResource("5_picri")]
+transform = Transform3D(-1.0304078, 0, 0.090087995, 0, 1.0343385, 0, -0.090087995, 0, -1.0304078, 27.223442, -0.112941936, -32.962128)
 
-[node name="Rock15" type="StaticBody3D" parent="Props/Rocks" unique_id=1939362561 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.8015701, 0, 0.7724049, 0, 1.1131594, 0, -0.7724049, 0, -0.8015701, 14.928211, 0.4142292, -9.091064)
+[node name="Rock15" type="StaticBody3D" parent="Props/Rocks" unique_id=1366939787 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.68276966, 0, -1.3006219, 0, 1.4689424, 0, 1.3006219, 0, -0.68276966, 29.002804, -0.76022315, 12.220575)
 
-[node name="Rock16" type="StaticBody3D" parent="Props/Rocks" unique_id=925228788 instance=ExtResource("5_picri")]
-transform = Transform3D(-1.0652702, 0, 0.2768677, 0, 1.1006618, 0, -0.2768677, 0, -1.0652702, 9.328724, -0.5871317, 37.150864)
+[node name="Rock16" type="StaticBody3D" parent="Props/Rocks" unique_id=671678959 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.87488073, 0, -0.23926604, 0, 0.9070085, 0, 0.23926604, 0, -0.87488073, 21.05806, -0.56469893, 11.599333)
 
-[node name="Rock17" type="StaticBody3D" parent="Props/Rocks" unique_id=2016823297 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.5010594, 0, -0.34697706, 0, 0.60946995, 0, 0.34697706, 0, -0.5010594, 0.21482086, 0.38643143, -34.932915)
+[node name="Rock17" type="StaticBody3D" parent="Props/Rocks" unique_id=185948679 instance=ExtResource("5_picri")]
+transform = Transform3D(1.0206904, 0, -0.11880428, 0, 1.0275813, 0, 0.11880428, 0, 1.0206904, -39.342472, 0.8226945, 34.657005)
 
-[node name="Rock18" type="StaticBody3D" parent="Props/Rocks" unique_id=1733637567 instance=ExtResource("5_picri")]
-transform = Transform3D(1.2307912, 0, 0.013931219, 0, 1.2308701, 0, -0.013931219, 0, 1.2307912, 21.584435, -0.34432438, 40.188873)
+[node name="Rock18" type="StaticBody3D" parent="Props/Rocks" unique_id=190206235 instance=ExtResource("5_picri")]
+transform = Transform3D(0.7401083, 0, -0.37099388, 0, 0.82788694, 0, 0.37099388, 0, 0.7401083, -16.829742, 0.06341694, 20.306303)
 
-[node name="Rock19" type="StaticBody3D" parent="Props/Rocks" unique_id=1892712928 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.588832, 0, 0.92875326, 0, 1.0996844, 0, -0.92875326, 0, -0.588832, 31.206512, 0.3148042, -15.652296)
+[node name="Rock19" type="StaticBody3D" parent="Props/Rocks" unique_id=1271943459 instance=ExtResource("5_picri")]
+transform = Transform3D(-1.2637087, 0, -0.77785087, 0, 1.4839177, 0, 0.77785087, 0, -1.2637087, -37.24085, 0.39807367, 42.60803)
 
-[node name="Rock20" type="StaticBody3D" parent="Props/Rocks" unique_id=231191549 instance=ExtResource("5_picri")]
-transform = Transform3D(-1.1512781, 0, 0.543366, 0, 1.2730625, 0, -0.543366, 0, -1.1512781, 17.740261, -0.43798438, 41.266937)
+[node name="Rock20" type="StaticBody3D" parent="Props/Rocks" unique_id=1507862032 instance=ExtResource("5_picri")]
+transform = Transform3D(-1.0527968, 0, 0.043905254, 0, 1.0537119, 0, -0.043905254, 0, -1.0527968, 38.091354, -0.15528579, 9.826672)
 
-[node name="Rock21" type="StaticBody3D" parent="Props/Rocks" unique_id=2010613401 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.89965343, 0, 0.4002667, 0, 0.9846775, 0, -0.4002667, 0, -0.89965343, -5.876709, 0.1530005, -39.786243)
+[node name="Rock21" type="StaticBody3D" parent="Props/Rocks" unique_id=1233016893 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.15985796, 0, -0.71658987, 0, 0.73420405, 0, 0.71658987, 0, -0.15985796, -0.65470886, 0.60926586, -18.846792)
 
-[node name="Rock22" type="StaticBody3D" parent="Props/Rocks" unique_id=1130617054 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.76274306, 0, -0.38471928, 0, 0.8542751, 0, 0.38471928, 0, -0.76274306, -39.669266, 0.14401956, 3.4209366)
+[node name="Rock22" type="StaticBody3D" parent="Props/Rocks" unique_id=1404789665 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.41942784, 0, -0.66676545, 0, 0.7877156, 0, 0.66676545, 0, -0.41942784, -24.620193, 0.36645287, 15.279079)
 
-[node name="Rock23" type="StaticBody3D" parent="Props/Rocks" unique_id=1478992426 instance=ExtResource("5_picri")]
-transform = Transform3D(0.15733896, 0, -1.3463308, 0, 1.3554933, 0, 1.3463308, 0, 0.15733896, -42.137318, 0.0625881, -18.349693)
+[node name="Rock23" type="StaticBody3D" parent="Props/Rocks" unique_id=599072654 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.21613581, 0, 1.2454871, 0, 1.2641015, 0, -1.2454871, 0, -0.21613581, -14.321796, 0.11739725, 17.125729)
 
-[node name="Rock24" type="StaticBody3D" parent="Props/Rocks" unique_id=404341726 instance=ExtResource("5_picri")]
-transform = Transform3D(1.16393, 0, 0.98695755, 0, 1.5260466, 0, -0.98695755, 0, 1.16393, -40.071964, 0.034403563, -15.1459465)
+[node name="Rock24" type="StaticBody3D" parent="Props/Rocks" unique_id=1863233570 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.85456944, 0, 0.44794616, 0, 0.9648548, 0, -0.44794616, 0, -0.85456944, 35.378082, -0.24327213, -10.010288)
 
-[node name="Rock25" type="StaticBody3D" parent="Props/Rocks" unique_id=1923456361 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.30628565, 0, 0.9332005, 0, 0.9821782, 0, -0.9332005, 0, -0.30628565, -41.8232, 0.16748, -11.60891)
+[node name="Rock25" type="StaticBody3D" parent="Props/Rocks" unique_id=231382770 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.3864609, 0, -0.41024128, 0, 0.5636044, 0, 0.41024128, 0, -0.3864609, 1.4928169, 0.06035679, 36.842827)
 
-[node name="Rock26" type="StaticBody3D" parent="Props/Rocks" unique_id=1378249674 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.88000655, 0, -0.3726745, 0, 0.9556662, 0, 0.3726745, 0, -0.88000655, 43.171738, 0.6391524, -25.239624)
+[node name="Rock26" type="StaticBody3D" parent="Props/Rocks" unique_id=1490634050 instance=ExtResource("5_picri")]
+transform = Transform3D(0.5392527, 0, 0.6263747, 0, 0.8265221, 0, -0.6263747, 0, 0.5392527, -30.623661, 0.6300414, -12.722456)
 
-[node name="Rock27" type="StaticBody3D" parent="Props/Rocks" unique_id=61537960 instance=ExtResource("5_picri")]
-transform = Transform3D(1.3453515, 0, -0.36121234, 0, 1.3929985, 0, 0.36121234, 0, 1.3453515, -39.0736, 0.33046803, -6.9618416)
+[node name="Rock27" type="StaticBody3D" parent="Props/Rocks" unique_id=1371477592 instance=ExtResource("5_picri")]
+transform = Transform3D(-1.0945776, 0, 0.072409995, 0, 1.0969701, 0, -0.072409995, 0, -1.0945776, 15.473473, 0.4605129, 0.36734772)
 
-[node name="Rock28" type="StaticBody3D" parent="Props/Rocks" unique_id=440971589 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.7616867, 0, -1.2126198, 0, 1.4319963, 0, 1.2126198, 0, -0.7616867, -36.175743, -0.81298125, 30.746567)
+[node name="Rock28" type="StaticBody3D" parent="Props/Rocks" unique_id=230704662 instance=ExtResource("5_picri")]
+transform = Transform3D(1.2518982, 0, -0.13355093, 0, 1.2590015, 0, 0.13355093, 0, 1.2518982, -19.853962, -0.40197116, 3.186596)
 
-[node name="Rock29" type="StaticBody3D" parent="Props/Rocks" unique_id=1489765518 instance=ExtResource("5_picri")]
-transform = Transform3D(0.9239672, 0, 1.2504727, 0, 1.5547981, 0, -1.2504727, 0, 0.9239672, -15.802254, -0.49733722, 34.85166)
+[node name="Rock29" type="StaticBody3D" parent="Props/Rocks" unique_id=1100575643 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.3262776, 0, 1.3783005, 0, 1.4163932, 0, -1.3783005, 0, -0.3262776, -36.08778, 0.3508244, 1.1009216)
 
-[node name="Rock30" type="StaticBody3D" parent="Props/Rocks" unique_id=1648142452 instance=ExtResource("5_picri")]
-transform = Transform3D(-1.1571206, 0, 0.35228682, 0, 1.2095594, 0, -0.35228682, 0, -1.1571206, 39.022568, 0.28706673, 36.668716)
+[node name="Rock30" type="StaticBody3D" parent="Props/Rocks" unique_id=1167909069 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.17106523, 0, 0.56670374, 0, 0.59195983, 0, -0.56670374, 0, -0.17106523, 39.319923, -0.007613562, 30.178093)
+
+[node name="Rock31" type="StaticBody3D" parent="Props/Rocks" unique_id=1641615797 instance=ExtResource("5_picri")]
+transform = Transform3D(0.45698485, 0, -0.45898452, 0, 0.6476897, 0, 0.45898452, 0, 0.45698485, 19.79084, -0.15566905, 46.558502)
+
+[node name="Rock32" type="StaticBody3D" parent="Props/Rocks" unique_id=175951681 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.34991372, 0, 0.48393163, 0, 0.5971846, 0, -0.48393163, 0, -0.34991372, -5.921898, -0.22472732, 22.959854)
+
+[node name="Rock33" type="StaticBody3D" parent="Props/Rocks" unique_id=2059918193 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.58642125, 0, -0.13297229, 0, 0.60130817, 0, 0.13297229, 0, -0.58642125, 3.5192707, -0.01034907, 1.1716313)
+
+[node name="Rock34" type="StaticBody3D" parent="Props/Rocks" unique_id=617769508 instance=ExtResource("5_picri")]
+transform = Transform3D(0.23593728, 0, -1.357983, 0, 1.3783267, 0, 1.357983, 0, 0.23593728, 23.93972, -0.36196113, 25.39135)
+
+[node name="Rock35" type="StaticBody3D" parent="Props/Rocks" unique_id=876374664 instance=ExtResource("5_picri")]
+transform = Transform3D(0.3373476, 0, 0.5841316, 0, 0.6745466, 0, -0.5841316, 0, 0.3373476, -31.473024, 0.19843097, 33.801617)
+
+[node name="Rock36" type="StaticBody3D" parent="Props/Rocks" unique_id=863327805 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.966951, 0, 0.69697416, 0, 1.1919594, 0, -0.69697416, 0, -0.966951, 18.374758, -0.41668925, 9.430729)
+
+[node name="Rock37" type="StaticBody3D" parent="Props/Rocks" unique_id=1583247910 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.5595982, 0, 0.45336658, 0, 0.7202023, 0, -0.45336658, 0, -0.5595982, -19.525082, -0.17348108, 8.382622)
+
+[node name="Rock38" type="StaticBody3D" parent="Props/Rocks" unique_id=1153658909 instance=ExtResource("5_picri")]
+transform = Transform3D(0.2529795, 0, -1.1686058, 0, 1.1956748, 0, 1.1686058, 0, 0.2529795, -43.993877, 0.05493078, -6.3794894)
+
+[node name="Rock39" type="StaticBody3D" parent="Props/Rocks" unique_id=2971099 instance=ExtResource("5_picri")]
+transform = Transform3D(-0.24293421, 0, -1.0828851, 0, 1.1098006, 0, 1.0828851, 0, -0.24293421, -18.222391, -0.15830366, 28.175762)
+
+[node name="Rock40" type="StaticBody3D" parent="Props/Rocks" unique_id=1786513282 instance=ExtResource("5_picri")]
+transform = Transform3D(0.3863094, 0, -0.40904987, 0, 0.56263375, 0, 0.40904987, 0, 0.3863094, 18.093048, -0.3887105, -37.02267)
 
 [node name="MapEdge" type="Node3D" parent="." unique_id=1419459618 instance=ExtResource("4")]
 script = ExtResource("7_picri")

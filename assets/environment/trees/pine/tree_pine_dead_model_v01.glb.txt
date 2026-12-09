@@ -1,0 +1,6 @@
+origine: struttura del pino base v02 (tree_pine_base_model_v02.glb.txt); concept di riferimento art/concept/environment/trees/pine/tree_pine_dead_concept_v01.png (stile vecchio, da rifare)
+tecnica: Blender headless, tools/blender/make_pine_boughs.py --variant dead --seed 3 --height 6
+  --twig art/concept/environment/trees/pine/tree_pine_twig_texture_v01.png --bark art/concept/environment/trees/pine/tree_pine_bark_texture_v01.png
+rametto secco: t2i klein4b seed 77102 prompt_id d9f8b777, file: tree_pine_twig_00004_.png
+corteccia: t2i klein4b seed 4242 prompt_id e0fbf74f, file: tree_pine_bark_00004_.png -> comfy/tools/tile.py make; il legno sbiancato e' ricavato dalla corteccia nello script
+risultato: 679 tris, 3 texture 512 (corteccia, legno sbiancato, rametti con alpha a ritaglio), 3,8 x 3,9 x 5,9 m, 1,09 MB; LOD generati da Godot all'import

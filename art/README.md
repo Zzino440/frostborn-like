@@ -45,6 +45,13 @@ Esempi: `tool_pickaxe_base_concept_v01.png`, `tool_pickaxe_iron_model_v01.glb`, 
 - **Solo in locale**: `art/blender/` e ogni `.blend`, `comfy/output/` (output grezzi ComfyUI e TRELLIS.2). Pesanti e salvati spesso: in LFS consumerebbero lo spazio gratuito a ogni salvataggio. Vanno coperti con un backup esterno (cartella sincronizzata o disco).
 - Spazio LFS usato: GitHub → Settings → Billing and licensing → Usage.
 
+## Ambiente installato
+
+- ComfyUI Desktop v0.47.4 in `Z:\Zzino\Programs\Game Dev\Comfy UI\ComfyUI`; modelli FLUX.2 Klein 4B fp8 + qwen_3_4b + flux2-vae.
+- TRELLIS.2: modelli in `Z:\Comfy-Desktop\ComfyUI-Shared\models`, workflow `comfy/workflows/trellis2_i2m.json` (solo ramo TRELLIS.2). Budget per categoria in `art/style-guide.md` → "Budget modelli 3D".
+- HY-Motion (animazioni da testo, solo prove, licenza esclusa in UE): workflow `comfy/workflows/hymotion_t2m.json`, conversione `tools/blender/hymotion_npz_to_glb.py` (`docs/character.md` → "Animazioni generate con HY-Motion").
+- Godot 4.7.2 con Terrain3D 1.1.0 e plugin GodotPrompter; Blender 5.3.1. Server MCP in `.mcp.json` (comfy-mcp, godot, blender: addon da attivare in Blender).
+
 ## Catalogo
 
 Lo stato di ogni oggetto (concept, modello, icona) è in `art/catalog.md`. Seed, prompt e origine di ogni file stanno nel `.txt` accanto al file.

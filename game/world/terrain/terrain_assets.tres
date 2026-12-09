@@ -1,11 +1,31 @@
-[gd_resource type="Terrain3DAssets" format=3]
+[gd_resource type="Terrain3DAssets" format=3 uid="uid://bg8p41pjfnok"]
 
-[ext_resource type="Texture2D" path="res://assets/environment/ground/grass/ground_grass_base_albedo_height_v01.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/environment/ground/grass/ground_grass_base_normal_roughness_v01.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/environment/ground/dirt/ground_dirt_base_albedo_height_v01.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/environment/ground/dirt/ground_dirt_base_normal_roughness_v01.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/environment/ground/forest_floor/ground_forest_floor_base_albedo_height_v01.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/environment/ground/forest_floor/ground_forest_floor_base_normal_roughness_v01.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://cun607hi0a4lb" path="res://assets/environment/ground/grass/ground_grass_base_albedo_height_v01.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://b1gcp0k750tyr" path="res://assets/environment/ground/grass/ground_grass_base_normal_roughness_v01.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://beoq0okvtb2o3" path="res://assets/environment/ground/dirt/ground_dirt_base_albedo_height_v01.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://dxjls3eyttd1" path="res://assets/environment/ground/dirt/ground_dirt_base_normal_roughness_v01.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://bbmncjbmkdl43" path="res://assets/environment/ground/forest_floor/ground_forest_floor_base_albedo_height_v01.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://d2e7iqd0d64as" path="res://assets/environment/ground/forest_floor/ground_forest_floor_base_normal_roughness_v01.png" id="6"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ambga"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_dc0g2"]
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("StandardMaterial3D_ambga")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
 
 [sub_resource type="Terrain3DTextureAsset" id="tex_grass"]
 name = "ground_grass_base"
@@ -28,4 +48,5 @@ normal_texture = ExtResource("6")
 uv_scale = 0.25
 
 [resource]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_dc0g2")])
 texture_list = Array[Terrain3DTextureAsset]([SubResource("tex_grass"), SubResource("tex_dirt"), SubResource("tex_forest_floor")])

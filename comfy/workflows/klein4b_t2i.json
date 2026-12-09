@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/rock_limestone"
+        "frostborn-like/tree_pine_base2"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "a single natural limestone boulder, an irregular lumpy rounded rock with a few large soft faceted planes, pale warm grey-beige weathered stone, rough pitted surface with small cracks and chips, no stripes, no layers, no horizontal lines, no bricks, organic uneven shape like a real field boulder, slightly taller than wide, sitting directly on the ground with no loose pebbles around it, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural stone material, simplified chunky readable shapes, subtle wear, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, no moss, no grass, clean silhouette"
+        "a small sparse old nordic spruce tree about three times the height of a man, whole tree from the roots to the pointed tip, slender straight trunk with rough cracked dark brown bark clearly visible all the way up to the top, a few thick roots flaring out at the base, the lower third of the trunk is bare with a few thin bare dead forked twigs sticking out, above it six widely spaced tiers of thin brown woody branches, each branch clearly visible and carrying a few separate drooping fan-shaped sprays of narrow needle twigs hanging from its sides and tip, open airy crown with large gaps between the tiers and between the sprays, branches getting shorter towards the top, dark forest green needles with slightly lighter tips, some bare dead twigs poking out between the green sprays, no ground, no grass, no rocks, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        731204,
+        35786,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              731204,
+              35786,
               "fixed"
             ]
           },

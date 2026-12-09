@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/tree_pine_noshadow_edit"
+        "frostborn-like/tree_pine_solid_edit"
       ]
     },
     {
@@ -385,7 +385,7 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Remove the cast shadow on the floor: the background is a completely uniform plain light grey with no shadow at all under or beside the tree. Keep everything else exactly the same: same tree shape, same trunk, roots, dead branches and needle foliage layers, same colors and lighting on the tree.",
+        "Make the needle foliage into five thick solid drooping layers, each layer a solid sloped skirt of dense needles that hangs down and ends in a few large pointed tips along its lower edge, no thin spiky fringes, no small separate needle tufts, clear gaps between the layers showing the trunk. Keep everything else exactly the same: same trunk, same flaring roots, same two dead branches, same dark blue-green color, same pointed top, same overall size and silhouette, same lighting and plain light grey background.",
         71503
       ]
     }

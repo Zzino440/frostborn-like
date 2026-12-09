@@ -7,6 +7,7 @@ extends Node3D
 const ANIMATIONS := preload("res://assets/third_party/quaternius/universal_animation_library/ual1_standard.glb")
 const PICKAXE_STRIKE := preload("res://game/player/pickaxe_strike.tres")
 const SPEAR_THRUST := preload("res://game/player/spear_thrust.tres")
+const AXE_CHOP := preload("res://game/player/axe_chop.tres")
 @export var appearance: CharacterAppearance
 
 var body: BodyProfile                  ## il corpo scelto nell'aspetto, con la sua taratura
