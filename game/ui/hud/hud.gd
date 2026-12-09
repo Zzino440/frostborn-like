@@ -59,10 +59,12 @@ func _use_quick(index: int) -> void:
 func _refresh() -> void:
 	var items: Array[ItemData] = []
 	for slot in _player.inventory.slots:
-		if slot.item and slot.item.can_hold() and slot.item not in items:
+		if slot.item and slot.item.can_equip() and slot.item not in items:
 			items.append(slot.item)
 	for i in QUICK_COUNT:
 		var item: ItemData = items[i] if i < items.size() else null
 		_quick[i].show_item(item, 1, item != null and item == _player.held)
-	_attack.disabled = not _player.can_attack()
-	_attack.text = _player.held.display_name if _player.can_attack() else "Attacco"
+	# Con un'arma in mano il pulsante mostra solo la sua icona, grande; senza arma è un cerchio vuoto.
+	var armed: bool = _player.can_attack()
+	_attack.disabled = not armed
+	_attack.icon = _player.held.icon if armed else null

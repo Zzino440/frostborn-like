@@ -18,3 +18,9 @@ enum Kind { RESOURCE, TOOL, WEAPON }
 
 func can_hold() -> bool:
 	return held_scene != null
+
+
+## Solo le armi si impugnano dal giocatore (slot rapidi, zaino). Gli attrezzi basta averli nello zaino:
+## li prende in mano da solo il pulsante contestuale, il tempo del gesto.
+func can_equip() -> bool:
+	return kind == Kind.WEAPON and can_hold()

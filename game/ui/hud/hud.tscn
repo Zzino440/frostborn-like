@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://game/ui/hud/hud.gd" id="1"]
 [ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_backpack_base_icon_v01.svg" id="3"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_attack_base_icon_v01.svg" id="4"]
 [ext_resource type="PackedScene" path="res://game/ui/inventory/inventory_panel.tscn" id="5"]
 
 [node name="Hud" type="CanvasLayer"]
@@ -69,8 +68,7 @@ grow_vertical = 0
 tooltip_text = "Attacco [Spazio]"
 focus_mode = 0
 theme_type_variation = &"RoundAction"
-text = "Attacco"
-icon = ExtResource("4")
+expand_icon = true
 icon_alignment = 1
 vertical_icon_alignment = 0
 

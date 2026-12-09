@@ -60,7 +60,7 @@ func _refresh() -> void:
 	var item: ItemData = slots[_selected].item
 	_name.text = item.display_name if item else "Tocca un oggetto per vederlo"
 	_description.text = item.description if item else ""
-	_action.visible = item != null and item.can_hold()
+	_action.visible = item != null and item.can_equip()
 	_action.text = "Riponi" if item and item == _player.held else "Impugna"
 
 

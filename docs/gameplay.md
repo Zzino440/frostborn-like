@@ -11,7 +11,7 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
 - **Loot sparso nelle zone + dungeon**: casse e oggetti a terra in giro per la zona, dungeon dentro alcune zone con loot migliore. Tutto si azzera quando la zona si rigenera.
 - **Mostri per zona**: tipo e forza dipendono dal tipo e dalla difficoltà della zona ([world.md](world.md)). Nella base solo al primo ingresso.
 - **Oggetti come dati**: ogni oggetto (attrezzi, armi, vestiti) è un `.tres` in `data/items/`; i vestiti sono anche l'aspetto del PG ([character.md](character.md)).
-- **Tipo di oggetto** (`ItemData.kind`): risorsa, attrezzo o arma. Solo le armi vanno sul pulsante Attacco; gli attrezzi agiscono dal pulsante contestuale vicino al bersaglio ([ui.md](ui.md)).
+- **Tipo di oggetto** (`ItemData.kind`): risorsa, attrezzo o arma. Solo le armi vanno sul pulsante Attacco; gli attrezzi agiscono dal pulsante contestuale vicino al bersaglio ([ui.md](ui.md)) e basta averli nello zaino: non si impugnano a mano (`ItemData.can_equip()` vale solo per le armi).
 - **Zaino** (`game/systems/inventory/inventory.gd`): 30 slot fissi, pile fino a `max_stack` (attrezzi e armi 1), `add_item` restituisce quanti non ci stanno. Oggetto in mano: `Player.held` / `hold_item()`.
 - **Tabelle di loot come dati**: cosa può uscire e con che probabilità sta in `data/`, legato al tipo di zona e al contenitore. Bilanciare = cambiare dati.
 
