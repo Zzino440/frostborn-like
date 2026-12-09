@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/tree_pine_base2"
+        "frostborn-like/res_wood_log"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "a small sparse old nordic spruce tree about three times the height of a man, whole tree from the roots to the pointed tip, slender straight trunk with rough cracked dark brown bark clearly visible all the way up to the top, a few thick roots flaring out at the base, the lower third of the trunk is bare with a few thin bare dead forked twigs sticking out, above it six widely spaced tiers of thin brown woody branches, each branch clearly visible and carrying a few separate drooping fan-shaped sprays of narrow needle twigs hanging from its sides and tip, open airy crown with large gaps between the tiers and between the sprays, branches getting shorter towards the top, dark forest green needles with slightly lighter tips, some bare dead twigs poking out between the green sprays, no ground, no grass, no rocks, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
+        "a single short thick cut firewood log lying on its side, one chunky cylinder of wood about as long as a forearm and half as thick as it is long, placed diagonally with the near end at the bottom left facing the viewer, both ends sawn flat, the near round cut end clearly visible showing pale warm light wood with growth rings and a few small radial cracks, the side covered in rough cracked dark brown spruce bark with deep furrows, one small sawn-off branch stub on the side showing pale wood, one patch where the bark is chipped away showing lighter wood, uniform dark brown bark, no red tones, no green, no moss, no lichen, no rope, no leaves, no needles, only one log, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        35786,
+        27745,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              35786,
+              27745,
               "fixed"
             ]
           },

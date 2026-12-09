@@ -35,6 +35,8 @@ func bind(player: Node) -> void:
 		slot.custom_minimum_size = Vector2(0, 80)
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slot.pressed.connect(_select.bind(i))
+		slot.drag_index = i
+		slot.item_dropped.connect(_on_dropped.bind(i))
 		_grid.add_child(slot)
 		_slots.append(slot)
 	player.inventory.changed.connect(_refresh)
@@ -45,6 +47,12 @@ func bind(player: Node) -> void:
 func _select(index: int) -> void:
 	_selected = index
 	_refresh()
+
+
+## L'oggetto spostato resta selezionato nella sua nuova casella.
+func _on_dropped(from: int, to: int) -> void:
+	_selected = to
+	_player.inventory.move(from, to)
 
 
 func _on_action() -> void:

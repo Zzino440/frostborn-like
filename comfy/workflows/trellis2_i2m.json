@@ -484,7 +484,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        203,
+        103,
         "fixed",
         12,
         1,
@@ -776,7 +776,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        201,
+        101,
         "fixed",
         20,
         7.5,
@@ -1423,7 +1423,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        200,
+        100,
         "fixed",
         12,
         7.5,
@@ -2519,7 +2519,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        202,
+        102,
         "fixed",
         12,
         7.5,
@@ -2575,7 +2575,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        "tool_axe_base_concept_v01.png",
+        "res_wood_base_concept_cand1.png",
         "image"
       ],
       "widgets_values_named": {
@@ -2730,7 +2730,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        "frostborn-like/tool_axe_3d_c2_hires",
+        "frostborn-like/res_wood_log_3d_c1_hires",
         "",
         1024,
         1024

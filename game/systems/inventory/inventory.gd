@@ -63,6 +63,24 @@ func remove_item(item: ItemData, quantity := 1) -> void:
 		changed.emit()
 
 
+## Sposta lo slot `from` su `to`: stesso oggetto = unisce le pile finché c'è posto, altrimenti scambia.
+func move(from: int, to: int) -> void:
+	if from == to:
+		return
+	var a := slots[from]
+	var b := slots[to]
+	if a.item == b.item:
+		var moved := mini(a.quantity, a.item.max_stack - b.quantity)
+		b.quantity += moved
+		a.quantity -= moved
+		if a.quantity == 0:
+			a.item = null
+	else:
+		slots[from] = b
+		slots[to] = a
+	changed.emit()
+
+
 func get_item_count(item: ItemData) -> int:
 	var count := 0
 	for slot in slots:

@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/tree_pine_solid_edit"
+        "frostborn-like/res_wood_log_edit"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "tree_pine_base_concept_v01.png",
+        "res_wood_base_concept_cand1.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Make the needle foliage into five thick solid drooping layers, each layer a solid sloped skirt of dense needles that hangs down and ends in a few large pointed tips along its lower edge, no thin spiky fringes, no small separate needle tufts, clear gaps between the layers showing the trunk. Keep everything else exactly the same: same trunk, same flaring roots, same two dead branches, same dark blue-green color, same pointed top, same overall size and silhouette, same lighting and plain light grey background.",
-        71503
+        "Change the color of the bark to a dark neutral grey-brown, like old dark spruce bark, with no red, no maroon and no green tones. Keep everything else exactly the same: same shape, pose, colors, lighting and background, same cracks in the bark, same pale cut end with growth rings, same small pale branch stub on the side.",
+        3003
       ]
     }
   ],
