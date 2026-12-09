@@ -14,7 +14,10 @@ extends SceneTree
 ## dell'osso B-handProp.R. Serve al taglio laterale (TreeChopping02): il filo deve guardare nel verso della spazzata,
 ## mentre nella presa normale guarda verso le dita (giusto per i colpi dall'alto).
 ##
-## Godot --headless --path . --script tools/godot/bake_work_clip.gd -- <out.tres> <attrezzo.glb> <inizio> <ciclo> <fine> [rotazione_gradi]
+## velocita_estremi (facoltativo, default 1): accelera inizio e fine (tirare fuori e riporre l'attrezzo), non il ciclo.
+## velocita_ciclo (facoltativo, default 1): accelera il ciclo dei colpi (anche il primo, che parte dalla carica).
+##
+## Godot --headless --path . --script tools/godot/bake_work_clip.gd -- <out.tres> <attrezzo.glb> <inizio> <ciclo> <fine> [rotazione_gradi] [velocita_estremi] [velocita_ciclo]
 const SRC := "res://playground/sandbox/anim_candidates/work/humanpack_%s.glb"
 const PROFILE := preload("res://assets/characters/human/body/char_body_base_male_profile.tres")
 
@@ -37,14 +40,18 @@ func _bake() -> void:
 	var sk: Skeleton3D = model.get_node("%GeneralSkeleton")
 
 	# Durata di ogni parte = tempo della sua ultima chiave (la lunghezza importata ha un fotogramma in più).
+	var speed := float(args[6]) if args.size() > 6 else 1.0
+	var cycle_speed := float(args[7]) if args.size() > 7 else 1.0
 	var starts: Array[float] = []
 	var lengths: Array[float] = []
+	var scales: Array[float] = []
 	var clip := Animation.new()
 	clip.length = 0.0
 	for part in parts:
 		var hips := part.find_track(^"%GeneralSkeleton:Hips", Animation.TYPE_ROTATION_3D)
 		starts.append(part.track_get_key_time(hips, 0))
-		lengths.append(part.track_get_key_time(hips, part.track_get_key_count(hips) - 1) - starts[-1])
+		scales.append(cycle_speed if parts.size() == 3 and part == parts[1] else speed)
+		lengths.append((part.track_get_key_time(hips, part.track_get_key_count(hips) - 1) - starts[-1]) / scales[-1])
 		clip.length += lengths[-1]
 	for bone in sk.get_bone_count():
 		var path := NodePath("%GeneralSkeleton:" + sk.get_bone_name(bone))
@@ -63,10 +70,10 @@ func _bake() -> void:
 					for key in parts[i].track_get_key_count(found[i]):
 						if i > 0 and key == 0:
 							continue   # stessa posa dell'ultima chiave della parte prima
-						_key(clip, track, type, offset + maxf(parts[i].track_get_key_time(found[i], key) - starts[i], 0.0), parts[i].track_get_key_value(found[i], key))
+						_key(clip, track, type, offset + maxf(parts[i].track_get_key_time(found[i], key) - starts[i], 0.0) / scales[i], parts[i].track_get_key_value(found[i], key))
 				offset += lengths[i]
 	var prop := sk.find_bone(PROFILE.hand_bone)
-	if args.size() > 5:
+	if args.size() > 5 and float(args[5]) != 0.0:
 		var roll := clip.add_track(Animation.TYPE_ROTATION_3D)
 		clip.track_set_path(roll, NodePath("%GeneralSkeleton:" + PROFILE.hand_bone))
 		clip.rotation_track_insert_key(roll, 0.0, (sk.get_bone_rest(prop).basis * Basis(Vector3.UP, deg_to_rad(float(args[5])))).get_rotation_quaternion())

@@ -30,7 +30,7 @@ func _ready() -> void:
 
 	var model := $Model as Node3D           # solo il modello: la collisione (cilindro) resta com'è
 	model.rotate_y(_rng.randf() * TAU)
-	model.scale *= _rng.randf_range(0.85, 1.15)
+	model.scale *= _rng.randf_range(0.97, 1.03)  # misure omogenee: la variazione vera è quella della mappa (0,9–1,1)
 	var boulder := model.get_node("Boulder") as MeshInstance3D
 	for c in boulder.get_children():
 		if c.name.begins_with("Ore_"):

@@ -235,7 +235,7 @@ func _place_trees(base: Node3D, data: Terrain3DData) -> Array[Vector3]:
 		if not ok:
 			continue
 		pos.y = data.get_height(pos)
-		_add(parent, base, TREES[_pick_variant(rng)], pos, rng.randf() * TAU, Vector3.ONE * rng.randf_range(0.8, 1.2))
+		_add(parent, base, TREES[_pick_variant(rng)], pos, rng.randf() * TAU, Vector3.ONE * rng.randf_range(0.9, 1.1))  # misure omogenee
 		placed.append(pos)
 	return placed
 

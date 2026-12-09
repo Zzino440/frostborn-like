@@ -17,6 +17,7 @@ const GRIP_HANDS := preload("res://assets/third_party/human_pack/pose_grip_hands
 const PICKAXE_STRIKE := preload("res://assets/third_party/human_pack/strike_mining.tres")
 const SPEAR_THRUST := preload("res://game/player/spear_thrust.tres")
 const AXE_CHOP := preload("res://assets/third_party/human_pack/strike_chop02.tres")
+const XRAY := preload("res://game/player/xray_silhouette.tres")
 @export var appearance: CharacterAppearance
 
 var body: BodyProfile                  ## il corpo scelto nell'aspetto, con la sua taratura
@@ -25,14 +26,22 @@ var hand_r: BoneAttachment3D           ## qui si agganciano attrezzi e armi tenu
 
 var _tree: AnimationTree
 var _held: Node3D
+var _fading := false                   ## colpo interrotto che sta sfumando: non conta più come colpo in corso
 var _chain_input := 0                  ## quale delle due copie della clip del colpo sta suonando
 
 const CHAIN_XFADE := 0.2
 
 func strike() -> void:
 	if not is_striking():
+		_fading = false
 		_strike_clip(_chain_input).use_custom_timeline = false
 		_tree["parameters/strike/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+
+
+## Interrompe il colpo sfumando verso la locomozione (fadeout del OneShot).
+func stop_strike() -> void:
+	_fading = true
+	_tree["parameters/strike/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT
 
 
 ## Colpi di fila (player.gd → _strike_loop): a colpo in corso fa ripartire la clip dal secondo `from`
@@ -58,6 +67,8 @@ func strike_fadeout() -> float:
 	return ((_tree.tree_root as AnimationNodeBlendTree).get_node(&"strike") as AnimationNodeOneShot).fadeout_time
 
 func is_striking() -> bool:
+	if _fading:
+		return false
 	return _tree["parameters/strike/active"] or _tree["parameters/strike/request"] == AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
 
 
@@ -68,7 +79,7 @@ func set_strike_animation(clip: Animation) -> void:
 	var library := _tree.get_animation_library(&"body")
 	var tree := _tree.tree_root as AnimationNodeBlendTree
 	var strike := tree.get_node(&"strike")
-	strike.fadein_time = 0.06 if clip == SPEAR_THRUST else 0.18
+	strike.fadein_time = 0.06 if clip == SPEAR_THRUST else 0.25
 	strike.fadeout_time = 0.10 if clip == SPEAR_THRUST else 0.23
 	var old := _tree.get_animation((tree.get_node(&"strike_clip_0") as AnimationNodeAnimation).animation)
 	for track in old.get_track_count():
@@ -105,6 +116,7 @@ func _ready() -> void:
 	skeleton.add_child(hand_r)
 
 	_setup_animations(model)
+	_add_xray(model)
 
 
 ## Velocità orizzontale in m/s: sceglie e fonde fermo, camminata e corsa.
@@ -127,6 +139,7 @@ func hold(item: Node3D) -> void:
 	if not item:
 		return
 	hand_r.add_child(item)
+	_add_xray(item)
 	item.transform = _socket(body.hand_socket(), grip) * (grip.transform.affine_inverse() if grip else Transform3D.IDENTITY)
 
 
@@ -137,6 +150,22 @@ func _socket(socket: Transform3D, grip: Node3D) -> Transform3D:
 	_tree["parameters/curl/blend_amount"] = clampf(inverse_lerp(body.grip_open_diameter, body.grip_closed_diameter, diameter), 0.0, 1.0)
 	socket.origin.z += (diameter - body.grip_closed_diameter) / 2.0
 	return socket
+
+
+## Sagoma visibile quando il personaggio è coperto (xray_silhouette.gdshader).
+## I pixel dove il personaggio si vede scrivono 1 nello stencil: lì la sagoma non si disegna, così non copre sé stesso.
+func _add_xray(root: Node) -> void:
+	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_overlay = XRAY
+		for surface in mesh.get_surface_override_material_count():
+			var material := mesh.get_active_material(surface) as BaseMaterial3D
+			if material:
+				material = material.duplicate()
+				material.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
+				material.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
+				material.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
+				material.stencil_reference = 1
+				mesh.set_surface_override_material(surface, material)
 
 
 ## Sposta le mesh di un pezzo (capelli, barba…) sullo scheletro del corpo: si legano alle ossa per nome.

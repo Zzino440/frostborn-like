@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## Personaggio giocante: si muove sul piano rispetto alla camera e si gira verso la direzione di marcia.
 ## Input: azioni move_left/right/up/down (WASD/frecce su PC, VirtualJoystick su touch).
 
-@export var speed := 3.9               ## metri al secondo: quella della corsa, a cui i piedi non scivolano
+@export var speed := 3.2               ## metri al secondo: sotto la corsa (3,9), la locomozione fonde camminata e corsa
 @export var acceleration := 30.0
 @export var turn_speed := 12.0         ## quanto in fretta si gira verso la direzione di marcia
 @export var reach := 1.2               ## raggio in cui un nodo risorsa è a portata del pulsante contestuale
@@ -24,6 +24,7 @@ var held: ItemData                     ## oggetto in mano (null = mani vuote)
 var target: ResourceNode               ## nodo risorsa più vicino a portata
 var gathering := false                 ## pulsante contestuale tenuto premuto: colpi di fila
 var attacking := false                 ## pulsante Attacco tenuto premuto: colpi di fila
+var _glide_speed := 0.0                ## m/s mentre si avvicina al bersaglio: le gambe camminano invece di scivolare
 var _busy := false                     ## a metà raccolta: niente movimento né cambio di bersaglio
 var _reach_query := PhysicsShapeQueryParameters3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -90,7 +91,7 @@ func gather() -> void:
 	if not tool:
 		return
 	_busy = true
-	await _stand_at(node, tool.target_offset)
+	_stand_at(node, tool.target_offset)       # senza attendere: il gesto parte mentre si gira, senza fermarsi prima
 
 	model.set_strike_animation(tool.strike)
 	model.hold(tool.held_scene.instantiate())
@@ -119,19 +120,28 @@ func _pick_up(node: ResourceNode) -> void:
 	_busy = false
 
 
-## Si mette in 0,15 s dove il gesto è cotto: il nodo finisce in `offset` (x, z) rispetto al personaggio.
+## Si mette in 0,2–0,45 s (in proporzione alla distanza, con uscita dolce) dove il gesto è cotto: il nodo finisce in `offset` (x, z) rispetto al personaggio.
 func _stand_at(node: ResourceNode, target_offset: Vector2) -> void:
 	velocity = Vector3.ZERO
 	var to := node.global_position - global_position
 	var offset := Vector3(target_offset.x, 0.0, target_offset.y)
+	# Distanza tollerante: se è già quasi alla distanza giusta non si sposta (5 cm più vicino, 12 più lontano),
+	# altrimenti va solo fino al bordo della fascia
+	var reach := offset.length()
+	var current := Vector2(to.x, to.z).length()
+	offset *= clampf(current, reach - 0.05, reach + 0.12) / reach
 	var yaw := atan2(-to.x, -to.z) - atan2(-offset.x, -offset.z)
 	var stand := node.global_position - offset.rotated(Vector3.UP, yaw)
 	stand.y = global_position.y
 	var turn := visual.rotation.y + wrapf(yaw - visual.rotation.y, -PI, PI)
-	var tween := create_tween().set_parallel()
-	tween.tween_property(self, "global_position", stand, 0.15)
-	tween.tween_property(visual, "rotation:y", turn, 0.15)
+	var distance := global_position.distance_to(stand)
+	var duration := clampf(distance / 2.5, 0.2, 0.45)
+	_glide_speed = distance / duration * 0.5
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "global_position", stand, duration)
+	tween.tween_property(visual, "rotation:y", turn, duration)
 	await tween.finished
+	_glide_speed = 0.0
 
 
 ## Colpi di fila: a ogni colpo chiama on_impact all'impatto; se again() è ancora vero, a `chain_at`
@@ -150,6 +160,9 @@ func _strike_loop(item: ItemData, on_impact: Callable, again: Callable) -> void:
 		time = item.chain_from
 		model.chain_strike(time)
 	while model.is_striking():
+		if Input.get_vector("move_left", "move_right", "move_up", "move_down").length_squared() > 0.01:
+			model.stop_strike()      # si muove mentre ripone l'attrezzo: la posa sfuma e riparte subito
+			break
 		await get_tree().process_frame
 
 
@@ -198,7 +211,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	move_and_slide()
-	model.set_move_speed(Vector2(velocity.x, velocity.z).length())
+	model.set_move_speed(maxf(Vector2(velocity.x, velocity.z).length(), _glide_speed))
 
 	if dir.length_squared() > 0.01:
 		var yaw := atan2(-dir.x, -dir.z)
