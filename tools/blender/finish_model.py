@@ -5,6 +5,7 @@ Uso (Blender headless):
 
 <dimensione_m> = lato più lungo dell'oggetto in metri (es. 0.7 per il piccone): il modello viene scalato in proporzione.
 Se TRELLIS lo fa sdraiato (lato lungo non verticale) lo raddrizza lungo l'asse principale; --flip = testa e base invertite.
+--no-upright = non raddrizzare (oggetti più larghi che alti, es. rocce: il lato lungo è orizzontale ed è giusto così).
 --grip = oggetti da impugnare: aggiunge il punto "Grip" sull'asse del manico, <altezza_m> dalla sua estremità bassa
   (centro del pugno). L'asse si ricava dal 40% basso del modello (il manico), quindi va bene anche se TRELLIS lo fa inclinato.
   Assi in Godot: +Y lungo il manico verso la testa, +X verso il lato che colpisce, nel piano principale dell'oggetto
@@ -54,7 +55,7 @@ bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 # principale del modello va su Z; resta in alto l'estremità che era più alta, --flip inverte le estremità.
 import numpy as np
 co = np.array([v.co[:] for v in obj.data.vertices])
-if (co.max(0) - co.min(0)).argmax() != 2 or "--flip" in args:
+if "--no-upright" not in args and ((co.max(0) - co.min(0)).argmax() != 2 or "--flip" in args):
     c = co - co.mean(0)
     a = Vector(np.linalg.eigh(c.T @ c)[1][:, -1])
     a = -a if a.z < 0 else a

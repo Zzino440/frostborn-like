@@ -1,0 +1,12 @@
+# Giacimento di calcare: masso grande e basso + 3 rocce piccole staccate (base dei giacimenti di tutti i minerali)
+origine: t2i, cand3 del secondo batch
+
+## prompt t2i
+a natural limestone rock formation: one very large massive main boulder, broad and low, wider than tall, dominating the group, with three much smaller rocks around its base, each small rock about one fifth the size of the main boulder, one on the left, one on the right and one small in front, touching the base of the big boulder, strong size contrast between the huge main rock and the small rocks, realistic weathered limestone, light grey stone with slight cool and warm tones, soft darker grey weathering stains, rough granular surface with only a few small irregular pits, sharp fractured faces mixed with eroded rounded edges, some deep cracks and crevices, a few tiny pale lichen spots, natural believable rock shapes not geometric not blocky, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural stone material, simplified chunky readable shapes, subtle wear, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no moss, no grass, no loose pebbles, clean silhouette
+
+seed: 615203
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 22c6aaf1-6ce6-4e89-a71f-11f2caf322a1
+file: comfy output frostborn-like/rock_limestone_00013_..00016_.png
+file: comfy/output/frostborn-like/rock_limestone_00015_.png

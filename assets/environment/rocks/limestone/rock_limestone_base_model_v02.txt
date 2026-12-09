@@ -1,0 +1,16 @@
+# Giacimento (roccia base di tutti i minerali) — modello v02 (minerale incastonato)
+origine: art/concept/environment/rocks/limestone/rock_limestone_base_concept_v02.png
+workflow: trellis2_i2m, prep3d.py --seed 100 --tris 3000 --tex 1024; prompt_id d3d069da
+file: rock_limestone_3d_c1_00001.glb (comfy output frostborn-like/)
+finitura:
+  finish_model.py <raw> <tmp> 1.6 --no-upright
+  slim_model.py <tmp> <tmp2> --tex 512                      (texture JPEG: 2,83 -> 0,2 MB)
+  split_deposit.py <tmp2> <v02> --whole --ores 8 --socket 0.16
+risultato: pezzo unico "Boulder" (rocce piccole attaccate), 4598 tris, 1,60 x 1,54 x 1,07 m, texture 512 JPEG (colore, ORM, normal)
+punti Ore_01..08 (figli di Boulder), in fila lungo una vena della metà alta su facce rivolte in alto:
+  cavità di raggio 16 cm, profonde 7 cm, pareti ripide e fondo piatto, bordo rialzato (3 cm) che copre il bordo del grumo;
+  solco della vena largo 5,6 cm e profondo 4,8 cm tra punti consecutivi. Il punto sta a metà cavità.
+  Assi: +Z (Godot +Y) = normale della superficie, +X lungo la vena verso il punto successivo.
+grumi (da fare, regola provata in anteprima): lenti piatte larghe quanto la cavità (~30 x 22 x 12 cm) con la cima appena
+  sopra la superficie + un pezzetto sopra; pezzetti allungati (~12 cm) ogni ~7 cm nel solco tra i punti. Alone nello shader.
+supera: v01 (cavità morbide da 13 cm, 6 punti: minerale poco incastonato)

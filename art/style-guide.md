@@ -96,10 +96,11 @@ Gli oggetti si vedono da 6–14 m: un oggetto da 0,7 m occupa ~35–80 px su un 
 |---|---|---|
 | Oggetti piccoli (tools, weapons, risorse) | 800–1500 | 256 |
 | Medi (mobili, casse, rocce piccole) | 1000–3000 | 512 |
-| Grandi (alberi, rocce, edifici) | 2000–6000 + LOD | 512–1024 |
+| Grandi (alberi, rocce, edifici) | 2000–6000 + LOD | 512–1024 (rocce: 512) |
 | Personaggi e creature | 5000–10000 | 1024 |
 
 - Si tiene la normal map: corregge le ombreggiature sporche della topologia decimata in automatico.
+- Texture nel `.glb` in **JPEG** (`tools/blender/slim_model.py`, qualità 85): su disco pesano ~15 volte meno del PNG e in Godot vengono comunque ricompresse in VRAM (ETC2/ASTC), quindi in gioco la qualità non cambia. Le rocce grandi stanno a 512: da 6–14 m 1024 non si distingue.
 - Dimensione reale: lato lungo in metri passato a `finish_model.py` (piccone 0,7 m).
 - Versione alta (5000 tris, texture 1024) tenuta solo in locale in `art/blender/...` per i render delle icone.
 
@@ -127,6 +128,7 @@ Direzione **D – Moderna, vetro scuro** (scelta tra quattro sul canvas del wire
 
 ## Storico decisioni
 
+- 2026-12-09 — modelli più leggeri: texture JPEG nel `.glb` e rocce a 512 (richiesta utente: il giacimento pesava 2,8 MB; ora 0,18 MB, stessa resa dall'alto). Provato anche 2000 tris sulla roccia: la decimazione fa spigoli schizzati, si resta a 3000.
 - 2026-12-08 — niente neve/ghiaccio sugli oggetti base (richiesta utente sul piccone).
 - 2026-12-09 — alberi: bassi (~6 m), radi, tronco e rami portanti visibili, fogliame a ciuffi piccoli appesi ai rami, rametti secchi che sporgono (richiesta utente: il pino v01 a cono pieno di 8 m era troppo alto e fitto). Servono due texture su fondo bianco col fusto in basso: ciuffo di aghi e ramo secco (prompt nei `.txt` accanto a `art/concept/environment/trees/pine/tree_pine_sprig_texture_v01.png` e `tree_pine_twig_texture_v01.png`; il ciuffo è un ventaglio di rametti stretti, non una fronda ovale). Approvato come `tree_pine_base_model_v02`.
 - 2026-12-08 — per modificare un'immagine si usa Image Edit, non si rigenera da zero (rigenerare cambia la forma).
