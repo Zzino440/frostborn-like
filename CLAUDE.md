@@ -50,6 +50,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Pini approvati: base `tree_pine_base_model_v02` (rado, 6 m), `dead` e `broken` v01, tutti e tre nella base (rifatta piena e casuale). Da fare: oggetti bassi per riempire la base, variante `tall` → `docs/world.md`, `TODO.md`.
 - In revisione: pino `young` in `art/_inbox/tree_pine/` (aghi da rifare coerenti col base). I concept degli alberi hanno l'ombra a terra da togliere con `asset-edit` prima del 3D.
 - Stato degli asset: `art/catalog.md`. Stato dei sistemi: `docs/ARCHITECTURE.md` → Sistemi. Ambiente installato: `art/README.md` → "Ambiente installato".
+- Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD; prossimo: raccolta col pulsante contestuale).
 - Da fare: `TODO.md` → "Prossimi lavori".
 
 ## GodotPrompter

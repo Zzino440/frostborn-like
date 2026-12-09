@@ -3,7 +3,7 @@
 ## In breve
 
 - Landscape 1280×720 (stretch `canvas_items`/`expand`), solo touch sul telefono.
-- Wireframe in grigio (solo disposizione): https://claude.ai/artifact/XzJ7kDGRks8oqULpgkrkLW — tre schermi cliccabili: HUD, inventario, crafting.
+- Canvas di lavoro (nell'account attuale): https://claude.ai/artifact/VDis2HfnVbG8ZcedQuNrYr — riga 1 wireframe in grigio (HUD, inventario, crafting, cliccabili), riga 2 i quattro kit, riga 3 le bozze a colori nel kit D (HUD di esplorazione, inventario, crafting). Originale dei wireframe (altro account): https://claude.ai/artifact/XzJ7kDGRks8oqULpgkrkLW.
 - Dagli esempi di riferimento prendiamo le **convenzioni del genere** (dove stanno i comandi); cornici, icone, palette e font sono nostri e verranno dal kit UI in `art/style-guide.md`.
 
 ## Decisioni
@@ -17,12 +17,13 @@
   - a sinistra: tracker obiettivi riducibile;
   - in basso a sinistra: joystick (`VirtualJoystick`), Corsa, Emote;
   - in basso al centro: Zaino, Costruisci e la barra dell'esperienza col livello;
-  - in basso a destra, ad arco attorno al pollice: Attacco (pulsante grande, usa l'arma in mano), **2 abilità** con ricarica e pulsante **contestuale** temporaneo.
+  - in basso a destra, ad arco attorno al pollice: Attacco (pulsante grande, **solo armi**: con un attrezzo in mano resta spento; piccone e accetta si usano dal pulsante contestuale), **2 abilità** con ricarica e pulsante **contestuale** temporaneo.
 - **Pulsante contestuale**: compare solo vicino a qualcosa e cambia nome (Accetta per un albero, Piccone per una roccia, Raccogli per un oggetto). Usa l'attrezzo giusto **anche se non è in mano**: lo prende dallo zaino, fa l'azione e torna all'arma. Perché: niente cambi manuali per raccogliere.
 - **5 slot rapidi** in basso a destra: tocco = impugna o usa (il cibo si mangia), pressione lunga = assegna. Lo slot in mano è evidenziato. Niente pulsante cibo separato: il cibo sta negli slot, per non avere doppioni.
 - **Inventario**: griglia 6×5 a sinistra, personaggio 3D ruotabile al centro con gli slot d'equipaggiamento di [character.md](character.md) (testa, torso, mani, gambe, piedi, schiena) più mano destra e sinistra, statistiche sotto.
 - **Crafting**: categorie a sinistra, griglia ricette, scheda di dettaglio con icona grande (render 3D), materiali posseduti/richiesti, quantità, pulsante Crea (spento se mancano materiali o la ricetta è bloccata).
 - **Kit grafico: direzione D «Moderna, vetro scuro»** (pannelli scuri semitrasparenti, bordi sottili, colore solo sulle azioni, accento ambra, font Barlow). Regole e colori in `art/style-guide.md` → "Interfaccia". Perché: le direzioni a tema materiale (legno, cuoio, pietra) sembravano vecchie.
+- Pulsanti di menu solo icona, senza fondo; vetro scuro solo su pannelli, joystick, pulsanti d'azione e slot (`art/style-guide.md` → "Interfaccia").
 - Pulsanti touch di almeno 56–64 px a 720p; i comandi restano dentro la safe area (notch).
 
 ## Da decidere
@@ -36,5 +37,7 @@
 
 1. ~~Wireframe di HUD, inventario e crafting.~~
 2. ~~Kit UI nella style guide.~~ Font Barlow in `assets/fonts/barlow/` (importati). Prossimo: `Theme` di Godot con `StyleBoxFlat`.
+2b. Schermate vere nel kit D sul canvas: bozze di HUD di esplorazione, inventario e crafting fatte (riga 3, collegate tra loro in Play; da approvare).
 3. In Godot (`game/ui/`, grafica in `assets/ui/`): un solo `Theme` condiviso, Container per l'impaginazione, HUD su `CanvasLayer`, aggiornato con segnali dallo stato del giocatore.
+   Fatto (2026-12-09): `Theme` kit D in `game/ui/theme/ui_theme.tres` (varianti GlassPanel, DetailPanel, HudSlot, SlotSelected, AccentButton, RoundAction, IconButton, TitleLabel…); HUD con joystick, Zaino, Attacco e 5 slot rapidi; schermata Zaino (griglia 6×5, scheda con Impugna/Riponi, slot d'equipaggiamento, solo «Mano dx» attivo). Icone in `assets/ui/icons/`. Slot rapidi provvisori: i primi 5 oggetti da impugnare dello zaino (assegnazione con pressione lunga: da fare). Mancano: indicatori, minimappa, obiettivi, abilità, pulsante contestuale, personaggio 3D nello zaino, Crafting.
 4. Prova su un telefono vero (leggibilità, pollici sopra i pulsanti).

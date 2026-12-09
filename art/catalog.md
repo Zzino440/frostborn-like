@@ -13,6 +13,8 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | tool_pickaxe | items/tools/pickaxe | base | v01 | v03 (v01 + punti Grip/Grip2, a due mani + manico 5 cm) | v01 | completo |
 | tool_axe | items/tools/axe | base | v01 | v01 (a due mani, Grip/Grip2) | v01 | completo |
 | weapon_spear | items/weapons/spear | base | v01 | v01 (1,7 m, a una mano, punto Grip) | v01 | completo |
+| res_wood | items/resources/wood | base | — | — | — (da fare; nel gioco il nome al posto dell'icona) | dati in `data/items/resources/` |
+| res_stone | items/resources/stone | base | — | — | — (da fare; nel gioco il nome al posto dell'icona) | dati in `data/items/resources/` |
 | tree_pine | environment/trees/pine | base | v02 | v02 (rado, 6 m: rami portanti in geometria + ciuffi e rametti secchi a cards da `tools/blender/make_pine_boughs.py`, texture `tree_pine_sprig/twig/bark_texture_v01.png`; 977 tris. Il v01 a cono pieno di 7,1 m è superato) | n/a | modello ok |
 | tree_pine | environment/trees/pine | tall (slanciato, metà tronco nudo) | v01 | — | n/a | concept ok |
 | tree_pine | environment/trees/pine | dead (secco, senza aghi) | v01 (stile vecchio, da riallineare) | v01 (`make_pine_boughs.py --variant dead`: legno sbiancato, cima spezzata; 679 tris, 5,9 m) | n/a | modello ok |

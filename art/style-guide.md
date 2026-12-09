@@ -119,6 +119,7 @@ Direzione **D – Moderna, vetro scuro** (scelta tra quattro sul canvas del wire
 
 - **Pannelli**: scuri e semitrasparenti `rgba(16,18,18,0.74)`, bordo 1 px `rgba(255,255,255,0.18)`, angoli 14 px, ombra morbida. Sottile riga d'accento (48×3 px) in alto a sinistra sui pannelli grandi.
 - **Slot e pulsanti**: angoli 10 px; slot `rgba(255,255,255,0.07)`, bordo `rgba(255,255,255,0.24)`; slot vuoto `rgba(0,0,0,0.25)`; selezionato = bordo accento 3 px. Pulsanti tondi semitrasparenti con anello chiaro; ricarica = velo scuro che cala.
+- **Fondo scuro solo dove serve**: pannello obiettivi, joystick, Attacco, abilità, contestuale, slot rapidi, minimappa, ritratto, indicatori di stato. I pulsanti di menu (Missioni, Eroe, Opzioni, Crafting, Zaino, Costruisci, Corsa, Emote) sono **solo icona**, chiara con ombra scura (`drop-shadow`), senza fondo né bordo né scritta; l'area di tocco resta ≥56 px.
 - **Colore**: solo sulle azioni (attacco, contestuale, slot in mano, pulsante principale). Accento **ambra `#e3a24a`** con testo scuro `#15130f`. Vita `#d45a4a`, stamina `#e3c66a`; barre arrotondate su fondo `rgba(0,0,0,0.5)`.
 - **Testo**: `#f2f2ee`, secondario `#b9bfbb`. Font **Barlow Condensed SemiBold** per i titoli, **Barlow** (Regular, SemiBold, Bold) per testi e numeri; licenza OFL, si includono nel gioco: file e `OFL.txt` in `assets/fonts/barlow/`.
 - **Niente**: cornici di legno, cuoio o pietra, borchie, font medievali o gotici, gradienti vistosi, copia di forme di altri giochi (slot a rombo, barre a freccia, ardesia blu).
@@ -138,3 +139,4 @@ Direzione **D – Moderna, vetro scuro** (scelta tra quattro sul canvas del wire
 - 2026-12-08 — lancia base: 1,7 m, a una mano, `Grip` sulla fascia di cuoio a 0,35 m dal fondo (scelta utente).
 - 2026-12-08 — prima icona (lancia): set fisso in `tools/blender/render_icon.py`; senza contorno scuro (provato con contorno 3 px, l'utente ha scelto senza).
 - 2026-12-08 — kit UI: direzione D «Moderna, vetro scuro» (sezione "Interfaccia"). Scartate legno e ferro, cuoio e pergamena, pietra runica: l'utente le trovava "di vecchio", voleva un look moderno come quello dei survival mobile recenti. Accento ambra.
+- 2026-12-09 — HUD: i pulsanti di menu sono solo icona senza fondo (richiesta utente, come negli esempi del genere); il vetro scuro resta su pannelli, joystick, pulsanti d'azione e slot.

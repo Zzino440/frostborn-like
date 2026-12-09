@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"res_wood_base"
+display_name = "Legno"
+description = "Materiale da costruzione e crafting."
+max_stack = 100
+

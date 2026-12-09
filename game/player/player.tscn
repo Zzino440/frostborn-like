@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://assets/third_party/quaternius/universal_base_characters/superhero_male_profile.tres" id="4"]
 [ext_resource type="PackedScene" path="res://assets/third_party/quaternius/universal_base_characters/hair_long.glb" id="5"]
 [ext_resource type="PackedScene" path="res://assets/third_party/quaternius/universal_base_characters/hair_beard.glb" id="6"]
+[ext_resource type="Script" path="res://game/systems/inventory/inventory.gd" id="7"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.3
@@ -29,3 +30,6 @@ shape = SubResource("shape")
 [node name="CharacterModel" type="Node3D" parent="Visual"]
 script = ExtResource("2")
 appearance = SubResource("appearance")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("7")

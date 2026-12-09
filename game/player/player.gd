@@ -6,10 +6,35 @@ extends CharacterBody3D
 @export var acceleration := 30.0
 @export var turn_speed := 12.0         ## quanto in fretta si gira verso la direzione di marcia
 
+signal held_changed(item: ItemData)
+
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
 @onready var model: CharacterModel = $Visual/CharacterModel
+@onready var inventory: Inventory = $Inventory
 
+var held: ItemData                     ## oggetto in mano (null = mani vuote)
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+
+## Mette in mano un oggetto dello zaino (null = mani vuote). Non a metà colpo.
+func hold_item(item: ItemData) -> void:
+	if model.is_striking() or (item and not item.can_hold()):
+		return
+	held = item
+	if item and item.strike:
+		model.set_strike_animation(item.strike)
+	model.hold(item.held_scene.instantiate() if item else null)
+	held_changed.emit(held)
+
+
+## Pulsante Attacco: colpisce solo con un'arma in mano. Gli attrezzi colpiscono dal pulsante contestuale (da fare).
+func can_attack() -> bool:
+	return held != null and held.kind == ItemData.Kind.WEAPON and held.strike != null
+
+
+func attack() -> void:
+	if can_attack():
+		model.strike()
 
 
 func _physics_process(delta: float) -> void:

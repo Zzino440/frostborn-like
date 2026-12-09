@@ -1,0 +1,75 @@
+class_name Inventory
+extends Node
+## Zaino a slot fissi (griglia 6×5 di docs/ui.md). Gli slot sono stato di gioco, non asset: RefCounted.
+## Ogni operazione che cambia il contenuto emette `changed` una volta sola: da lì si aggiorna la UI.
+
+signal changed
+
+class Slot extends RefCounted:
+	var item: ItemData
+	var quantity := 0
+
+	func is_empty() -> bool:
+		return item == null
+
+
+@export var size := 30
+
+var slots: Array[Slot] = []
+
+
+func _ready() -> void:
+	for i in size:
+		slots.append(Slot.new())
+
+
+## Aggiunge e restituisce quanti non ci stanno (0 = tutti dentro).
+## Prima riempie le pile già aperte, poi gli slot vuoti.
+func add_item(item: ItemData, quantity := 1) -> int:
+	var left := quantity
+	for slot in slots:
+		if left == 0:
+			break
+		if slot.item == item and slot.quantity < item.max_stack:
+			var moved := mini(left, item.max_stack - slot.quantity)
+			slot.quantity += moved
+			left -= moved
+	for slot in slots:
+		if left == 0:
+			break
+		if slot.is_empty():
+			var moved := mini(left, item.max_stack)
+			slot.item = item
+			slot.quantity = moved
+			left -= moved
+	if left != quantity:
+		changed.emit()
+	return left
+
+
+## Toglie fino a `quantity` pezzi; se ce ne sono meno li toglie tutti.
+func remove_item(item: ItemData, quantity := 1) -> void:
+	var left := quantity
+	for slot in slots:
+		if left == 0:
+			break
+		if slot.item == item:
+			var moved := mini(left, slot.quantity)
+			slot.quantity -= moved
+			left -= moved
+			if slot.quantity == 0:
+				slot.item = null
+	if left != quantity:
+		changed.emit()
+
+
+func get_item_count(item: ItemData) -> int:
+	var count := 0
+	for slot in slots:
+		if slot.item == item:
+			count += slot.quantity
+	return count
+
+
+func has_item(item: ItemData, quantity := 1) -> bool:
+	return get_item_count(item) >= quantity

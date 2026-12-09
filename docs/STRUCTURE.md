@@ -39,7 +39,7 @@ frostborn-like/              radice del progetto Godot (res://)
 - **Script accanto alla sua scena**: `player.tscn` e `player.gd` nella stessa cartella.
 - **Cartelle per funzione, non per tipo di file**: niente `scripts/`, `scenes/`, `textures/` generici in `game/`.
 - **Nomi** (convenzione Godot): file e cartelle `snake_case`; `class_name` e nomi dei nodi `PascalCase`.
-- **`assets/` e `data/` seguono la gerarchia di `art/concept/`**: `<macro>/<categoria>/<oggetto>/` (es. `items/tools/pickaxe/`).
+- **`assets/` segue la gerarchia di `art/concept/`**: `<macro>/<categoria>/<oggetto>/` (es. `items/tools/pickaxe/`). **`data/`** si ferma alla categoria, un `.tres` per oggetto + variante: `data/items/tools/tool_pickaxe_base.tres`.
 - **`assets/` contiene solo file finali approvati**; tutto il lavoro intermedio resta in `art/` o `comfy/output/`.
 - **Le cartelle si creano quando serve il primo file**, non in anticipo.
 - Codice riusabile tra più funzioni (utility, componenti generici) → `game/common/` solo quando serve davvero.
