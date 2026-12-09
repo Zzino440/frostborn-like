@@ -1,0 +1,7 @@
+Musica della base, brano A. ACE-Step 1.5 XL turbo (ComfyUI), strumentale, 150 s, 72 BPM, Re minore.
+1) text-to-music, seed 4004, cfg_scale 3, temperature 1.0, 8 passi, shift 3, generate_audio_codes on.
+   tags: Skyrim style soundtrack, Crimson Desert style, epic fantasy orchestral, calm and majestic, full symphony orchestra, lush legato strings, warm solo french horn melody, soft distant male choir humming, harp arpeggios, distant timpani, nordic mountains at sunrise, open world exploration score, slow evolving dynamics, realistic live orchestra recording, concert hall reverb, instrumental
+2) audio-to-audio sul risultato, denoise 0.55, generate_audio_codes off, stesso seed.
+   tags: epic fantasy orchestral soundtrack, Skyrim style, Crimson Desert style, calm and majestic, real live symphony orchestra performance, expressive human players, natural rubato and breathing phrasing, subtle timing imperfections, bow noise and string texture, warm solo french horn with natural vibrato, soft male choir, harp, distant timpani, dynamic swells, recorded in a concert hall with room ambience, acoustic, warm analog mix, not electronic, no synth, instrumental
+Sorgente: ComfyUI output audio/frostborn/music_base_c4_human_d55_00001.flac (solo in locale).
+Conversione: ffmpeg loudnorm I=-16 TP=-1.5, OGG Vorbis q6, 48 kHz stereo.

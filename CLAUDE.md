@@ -32,13 +32,14 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 | Modello 3D da gioco mobile partendo dal concept approvato (TRELLIS.2 → Blender → prova in Godot) | `asset-3d` |
 | Icona inventario dal modello 3D approvato (render in Blender, set fisso) | `asset-icon` |
 | Creare o rifinire un'animazione del personaggio con attrezzi o equipaggiamento e verificarla nel sandbox | `animazione-personaggio` |
+| Musica di sottofondo di una mappa (stile e reference chiesti sempre, resa umana, OGG nella scaletta della mappa) | `asset-music` |
 | Approvare un candidato e archiviarlo | `asset-approve` |
 | Pulire output generati non più usati (anteprima + conferma, nel Cestino) | `pulizia` |
 
 Regole comuni:
 - Prima di generare: `server_info` di comfy-mcp; ComfyUI deve essere avviato da Comfy Desktop (porta 8188). Se è spento, chiedi all'utente di avviarlo, non lanciarlo tu.
 - Non usare `set_workflow_slot` sui workflow Klein: sfasa i subgraph. Usa `comfy/tools/prep.py`, poi `validate_workflow` e `run_workflow`.
-- Stile e frasi di prompt vengono **solo** da `art/style-guide.md`. Mai nomi di giochi esistenti nei prompt.
+- Stile e frasi di prompt vengono **solo** da `art/style-guide.md`. Mai nomi di giochi esistenti nei prompt di immagini e 3D (nei prompt musicali sì, come riferimento di stile).
 - Mostra sempre i risultati all'utente (immagini inline) e non approvare nulla senza il suo ok esplicito.
 
 ## Stato del lavoro
@@ -51,6 +52,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Pino `young`: candidati scartati (2026-12-09), da rifare da zero coerente col base se serve. I concept degli alberi hanno l'ombra a terra da togliere con `asset-edit` prima del 3D.
 - Giacimenti (rocce): calcare, ferro e rame fatti (varianti, shader con alone, grumi), nella base 4 di ferro e 4 di rame. Da verificare con F5; da fare: moncone dopo l'ultimo colpo, icone dei minerali, rifinitura leggera (`TODO.md`) → `docs/gameplay.md` → "Rocce = giacimenti".
 - Raccolta a mano (rami = Legno, sassi = Pietra): fatta, 120 oggetti nella base. Da verificare con F5; icone e gesto di raccolta fatti (animazione dai pacchetti in `HUMAN PACK/`, fuori da git) → `docs/gameplay.md` → "Raccolta a mano".
+- Musica: due brani nella base con dissolvenza (fatto, da sentire con F5; volume di sottofondo sul bus `Music`). Workflow (formato API): `comfy/workflows/acestep15xl_t2m.json` (testo → musica) e `acestep15xl_a2a.json` (ritocco "più umano" di un brano, denoise 0,55) → `docs/world.md` → Decisioni.
 - Stato degli asset: `art/catalog.md`. Stato dei sistemi: `docs/ARCHITECTURE.md` → Sistemi. Ambiente installato: `art/README.md` → "Ambiente installato".
 - Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta, raccolta a mano di rami e sassi; prossimo: prima costruzione nella base).
 - Da fare: `TODO.md` → "Prossimi lavori".

@@ -26,7 +26,7 @@ frostborn-like/              radice del progetto Godot (res://)
 │  ├─ player/                personaggio, controlli, camera isometrica
 │  ├─ world/                 mappe (game_map.gd, base/), terrain/ (texture del terreno, comuni a gioco e playground), ambience/ (luce, cielo), map_edge/ (nebbia e uscita), nodi risorsa (tree_pine/, rock/), oggetti da raccogliere a mano (pickup/)
 │  ├─ items/                 scene e logica comuni degli oggetti
-│  ├─ systems/               inventory/ harvest/ crafting/ building/ save/ …
+│  ├─ systems/               inventory/ harvest/ audio/ (musica) crafting/ building/ save/ …
 │  └─ ui/                    HUD, inventario, menu, debug/ (pannello FPS, F3)
 ├─ tools/                    script di supporto fuori dal gioco (.gdignore): blender/preview_model.py (anteprima 6 viste di un .glb), blender/finish_model.py (scala reale e origine), blender/split_deposit.py (giacimenti: punti Ore lungo la crepa), blender/slim_model.py (texture JPEG e più piccole, meno tris), blender/preview_deposit_ore.py (anteprima giacimento con grumi finti), blender/make_ore_lump.py (grumi di minerale dei giacimenti), blender/fbx_anim_to_glb.py (animazione .fbx dei pacchetti HUMAN PACK → .glb da importare col retarget), godot/bake_pickup.gd (gesto di raccolta da terra), gltf_to_glb.py (.gltf+.bin+png → .glb unico, texture ≤1024)
 ├─ addons/                   plugin di Godot

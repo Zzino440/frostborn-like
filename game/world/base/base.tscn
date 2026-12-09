@@ -13,6 +13,9 @@
 [ext_resource type="PackedScene" path="res://game/world/rock/rock_copper.tscn" id="9_copper"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_branch.tscn" id="pickup_branch"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_stone.tscn" id="pickup_stone"]
+[ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="music_player"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/base/music_base_a_v01.ogg" id="music_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/base/music_base_b_v01.ogg" id="music_b"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1
@@ -29,6 +32,10 @@ top_level = true
 metadata/_edit_lock_ = true
 
 [node name="Ambience" type="Node3D" parent="." unique_id=553681330 instance=ExtResource("3")]
+
+[node name="Music" type="Node" parent="." unique_id=1730492215]
+script = ExtResource("music_player")
+tracks = Array[AudioStream]([ExtResource("music_a"), ExtResource("music_b")])
 
 [node name="Props" type="Node3D" parent="." unique_id=1285528390]
 

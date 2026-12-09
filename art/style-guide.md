@@ -127,7 +127,35 @@ Direzione **D – Moderna, vetro scuro** (scelta tra quattro sul canvas del wire
 - **Niente**: cornici di legno, cuoio o pietra, borchie, font medievali o gotici, gradienti vistosi, copia di forme di altri giochi (slot a rombo, barre a freccia, ardesia blu).
 - In Godot si fa con `StyleBoxFlat` (colore, bordo, raggio, ombra) in un solo `Theme`: niente texture 9-slice, più leggero sul telefono.
 
+## Musica (ACE-Step)
+
+Obiettivo: musica che sembri **suonata da persone in una sala**, organica, con gli strumenti che si fondono e note morbide più che secche o meccaniche.
+Stile di base: orchestrale fantasy nordico, come le colonne sonore di Skyrim e Crimson Desert (qui i nomi dei giochi si possono citare); va comunque chiesto e precisato ogni volta (skill `asset-music`).
+Quelle che seguono sono **indicazioni, non divieti**: il metro è il risultato. I due brani della base v01 sono venuti bene e vanno presi come riferimento; nulla qui deve impedire di ottenere brani come quelli.
+
+**Riferimento: i tag della base v01** (approvati)
+- A (poi ritoccato a2a 0,55): *Skyrim style soundtrack, Crimson Desert style, epic fantasy orchestral, calm and majestic, full symphony orchestra, lush legato strings, warm solo french horn melody, soft distant male choir humming, harp arpeggios, distant timpani, nordic mountains at sunrise, open world exploration score, slow evolving dynamics, realistic live orchestra recording, concert hall reverb, instrumental*
+- B: *Skyrim ambient exploration music, Crimson Desert soundtrack style, cinematic fantasy orchestral, peaceful and wistful, solo cello theme over soft string ensemble, low brass swells, ethereal female choir, harp, wind ambience, ancient northern wilderness, gradual build and release, realistic orchestral recording, instrumental*
+Struttura: `[stile e riferimenti]` + `[umore e luogo]` + `[strumenti e sottofondo]` + `[resa: registrazione dal vivo, sala]` + `instrumental`. Parametri: 60–75 BPM, tonalità minore, 150 s, `cfg_scale` 3, `temperature` 1.0, 8 passi turbo.
+
+**Frasi che aiutano** (da aggiungere quando servono, non obbligatorie)
+- Resa umana: *real acoustic instruments, expressive human performance, legato phrasing, soft attacks, notes that bloom and fade naturally, natural rubato, gentle dynamics, warm hall reverb*
+- Fusione: *cohesive organic orchestration, instruments blend smoothly, balanced warm mix, background textures soft and low in the mix*
+- Ritocco a2a "più umano" (`MUSIC_HUMAN_A2A`): *real live symphony orchestra performance, expressive human players, natural rubato and breathing phrasing, subtle timing imperfections, bow noise and string texture, natural vibrato, recorded in a concert hall with room ambience, acoustic, warm analog mix*
+
+**Leve se un risultato non va** (correggere il problema sentito, non tutto insieme)
+- Note troppo secche o meccaniche → più strumenti ad attacco morbido (archi legato, violoncello, corno, legni gravi, coro), meno strumenti pizzicati o percussivi in primo piano (arpa, pianoforte, pizzicato, colpi di timpano: vanno bene se "distant/soft"); aggiungere le frasi di resa umana; ritocco a2a.
+- Uno strumento di sottofondo che sovrasta → descriverlo come *soft, distant, low in the mix* invece di toglierlo (droni, bordoni e vento ci stanno, come sottofondo); frasi di fusione.
+- Strumenti che cozzano → meno strumenti diversi nominati, o di famiglie più affini (archi + corno + coro); frasi di fusione.
+- Suono digitale → *realistic live orchestra recording, acoustic, warm analog mix*; evitare synth, arpeggiatori, drum machine, "electronic".
+- Ripetitivo → `temperature` 1.0, seed diverso, *slow evolving dynamics, gradual build and release*.
+ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no …" (lo farebbe comparire), si smette di nominarlo.
+
 ## Storico decisioni
+
+- 2026-12-09 — musica: indicazioni per una resa "umana" e organica (sezione "Musica"), come leve da usare sul problema sentito e non come divieti; riferimento = i tag della base v01, che sono venuti bene. Droni e vento ammessi come sottofondo morbido (richiesta utente: regole non rigide). Stile e reference si chiedono sempre all'inizio.
+
+- 2026-12-09 — musica: nei prompt audio (ACE-Step) si possono citare giochi esistenti come riferimento di stile (richiesta utente: "stile Skyrim / Crimson Desert", orchestrale fantasy, strumentale). Il divieto resta per i prompt di immagini e 3D. Primo tentativo folk-ambient scartato: ripetitivo e poco realistico.
 
 - 2026-12-09 — pulsanti tondi senza ombra e Raccogli da 96 a 72 px: con l'ombra il fondo sembrava nero accanto agli slot rapidi (richiesta utente).
 - 2026-12-09 — pulsanti d'azione tondi: anello bianco sottile al posto di quello ambra da 4 px (richiesta utente: il giallo stonava col resto della UI). L'ambra resta per lo stato attivo (premuto, slot selezionato).
