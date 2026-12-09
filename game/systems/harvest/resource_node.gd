@@ -9,6 +9,8 @@ signal depleted
 @export var tool: ItemData             ## attrezzo che serve (per ora l'oggetto esatto; con le varianti servirà un tipo di attrezzo)
 @export var drop: ItemData             ## cosa dà
 @export var drop_per_hit := 2
+@export var extra_drop: ItemData       ## dato in più a ogni colpo (null = niente), es. la pietra di un giacimento di ferro
+@export var extra_per_hit := 0
 @export var hits := 4                  ## colpi prima che sparisca
 @export var falls := false             ## all'ultimo colpo il modello cade, lontano da chi colpisce, e sprofonda
 @export var stump: PackedScene         ## resta al suo posto dopo l'ultimo colpo (null = niente)

@@ -128,6 +128,7 @@ Direzione **D – Moderna, vetro scuro** (scelta tra quattro sul canvas del wire
 
 ## Storico decisioni
 
+- 2026-12-09 — minerali dei giacimenti realistici (richiesta utente: «il ferro non è marrone», i grumi sembravano messi lì): ferro = ematite grigio acciaio metallica con bordo di ruggine bruna, rame = rame nativo arancio metallico con verderame; minerale dipinto dentro le cavità a faccette irregolari più cristalli tozzi, mai lenti lisce o spine (`docs/gameplay.md` → "Rocce = giacimenti").
 - 2026-12-09 — modelli più leggeri: texture JPEG nel `.glb` e rocce a 512 (richiesta utente: il giacimento pesava 2,8 MB; ora 0,18 MB, stessa resa dall'alto). Provato anche 2000 tris sulla roccia: la decimazione fa spigoli schizzati, si resta a 3000.
 - 2026-12-08 — niente neve/ghiaccio sugli oggetti base (richiesta utente sul piccone).
 - 2026-12-09 — alberi: bassi (~6 m), radi, tronco e rami portanti visibili, fogliame a ciuffi piccoli appesi ai rami, rametti secchi che sporgono (richiesta utente: il pino v01 a cono pieno di 8 m era troppo alto e fitto). Servono due texture su fondo bianco col fusto in basso: ciuffo di aghi e ramo secco (prompt nei `.txt` accanto a `art/concept/environment/trees/pine/tree_pine_sprig_texture_v01.png` e `tree_pine_twig_texture_v01.png`; il ciuffo è un ventaglio di rametti stretti, non una fronda ovale). Approvato come `tree_pine_base_model_v02`.

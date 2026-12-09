@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/rock/deposit_rock.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/rocks/limestone/rock_limestone_base_model_v02_Image_0.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/rocks/limestone/rock_limestone_base_model_v02_Image_1.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/environment/rocks/limestone/rock_limestone_base_model_v02_Image_2.jpg" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/orm_tex = ExtResource("3")
+shader_parameter/normal_tex = ExtResource("4")
+shader_parameter/ore_color = Color(0.36, 0.37, 0.41, 1)
+shader_parameter/ore_metallic = 0.9
+shader_parameter/ore_roughness = 0.3
+shader_parameter/patina_color = Color(0.42, 0.2, 0.1, 1)
+shader_parameter/halo_color = Color(0.88, 0.75, 0.67, 1)
+shader_parameter/fleck_color = Color(0.55, 0.56, 0.6, 1)

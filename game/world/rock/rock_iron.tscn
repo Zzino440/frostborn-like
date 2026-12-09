@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/rock/rock.tscn" id="1"]
+[ext_resource type="Resource" path="res://data/deposits/deposit_iron.tres" id="2"]
+
+[node name="Rock" instance=ExtResource("1")]
+deposit = ExtResource("2")

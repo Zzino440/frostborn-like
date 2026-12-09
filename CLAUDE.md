@@ -49,7 +49,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Da approvare nel sandbox: affondo della lancia v01 (2 → Spazio), picconata pesante col piccone v03 (Spazio) e taglio laterale con l'accetta v01 (3 → Spazio) → `docs/character.md`.
 - Pini approvati: base `tree_pine_base_model_v02` (rado, 6 m), `dead` e `broken` v01, tutti e tre nella base (rifatta piena e casuale). Da fare: oggetti bassi per riempire la base, variante `tall` → `docs/world.md`, `TODO.md`.
 - In revisione: pino `young` in `art/_inbox/tree_pine/` (aghi da rifare coerenti col base). I concept degli alberi hanno l'ombra a terra da togliere con `asset-edit` prima del 3D.
-- Giacimenti (rocce): modello base `rock_limestone_base_model_v02` fatto (pezzo unico, minerale incastonato in 8 punti `Ore` lungo una vena). Già nella base (`rock.tscn`). Da fare: script delle varianti, shader con alone, grumi di ferro e rame → `docs/gameplay.md` → "Rocce = giacimenti".
+- Giacimenti (rocce): calcare, ferro e rame fatti (varianti, shader con alone, grumi), nella base 4 di ferro e 4 di rame. Da verificare con F5; da fare: moncone dopo l'ultimo colpo, icone dei minerali, rifinitura leggera (`TODO.md`) → `docs/gameplay.md` → "Rocce = giacimenti".
 - Stato degli asset: `art/catalog.md`. Stato dei sistemi: `docs/ARCHITECTURE.md` → Sistemi. Ambiente installato: `art/README.md` → "Ambiente installato".
 - Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta; prossimo: prima costruzione nella base).
 - Da fare: `TODO.md` → "Prossimi lavori".

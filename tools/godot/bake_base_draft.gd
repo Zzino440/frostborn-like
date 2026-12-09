@@ -15,6 +15,8 @@ const TREES := {
 	"broken": preload("res://game/world/tree_pine/tree_pine_broken.tscn"),
 }
 const ROCK := preload("res://game/world/rock/rock.tscn")
+const ROCK_IRON := preload("res://game/world/rock/rock_iron.tscn")
+const ROCK_COPPER := preload("res://game/world/rock/rock_copper.tscn")
 const GRASS := 0
 const DIRT := 1
 const FOREST := 2
@@ -157,6 +159,7 @@ func _place_trees(base: Node3D, data: Terrain3DData) -> Array[Vector3]:
 
 
 ## Metà delle rocce ai piedi di un albero, le altre sparse; mai sopra un tronco né sul punto di partenza.
+## Una su dieci è un giacimento di ferro e una su dieci di rame (Rock4, 14… ferro; Rock8, 18… rame).
 func _place_rocks(base: Node3D, data: Terrain3DData, trees: Array[Vector3]) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED + 1
@@ -184,7 +187,8 @@ func _place_rocks(base: Node3D, data: Terrain3DData, trees: Array[Vector3]) -> v
 		if near_trunk:
 			continue
 		var s := rng.randf_range(0.5, 1.5)
-		_add(parent, base, ROCK, Vector3(px, data.get_height(Vector3(px, 0, pz)), pz), rng.randf() * TAU, Vector3.ONE * s)
+		var scene: PackedScene = ROCK_IRON if placed % 10 == 3 else ROCK_COPPER if placed % 10 == 7 else ROCK
+		_add(parent, base, scene, Vector3(px, data.get_height(Vector3(px, 0, pz)), pz), rng.randf() * TAU, Vector3.ONE * s)
 		placed += 1
 
 

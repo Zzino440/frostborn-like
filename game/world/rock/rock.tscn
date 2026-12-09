@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/systems/harvest/resource_node.gd" id="rn_script"]
+[ext_resource type="Script" path="res://game/world/rock/deposit.gd" id="rn_script"]
 [ext_resource type="Resource" path="res://data/items/tools/tool_pickaxe_base.tres" id="rn_tool"]
-[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="rn_drop"]
+[ext_resource type="Resource" path="res://data/deposits/deposit_limestone.tres" id="rn_deposit"]
 [ext_resource type="PackedScene" path="res://assets/environment/rocks/limestone/rock_limestone_base_model_v02.glb" id="1"]
 
 [sub_resource type="CylinderShape3D" id="shape"]
@@ -12,9 +12,7 @@ radius = 0.5
 [node name="Rock" type="StaticBody3D"]
 script = ExtResource("rn_script")
 tool = ExtResource("rn_tool")
-drop = ExtResource("rn_drop")
-drop_per_hit = 2
-hits = 4
+deposit = ExtResource("rn_deposit")
 
 [node name="Model" parent="." instance=ExtResource("1")]
 transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0, 0, 0)

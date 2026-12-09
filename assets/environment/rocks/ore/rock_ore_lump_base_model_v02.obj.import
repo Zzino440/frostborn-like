@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://q7obujb2ebtd"
+path="res://.godot/imported/rock_ore_lump_base_model_v02.obj-96e134ab06b2a2e168e1b264b3be113a.mesh"
+
+[deps]
+
+files=["res://.godot/imported/rock_ore_lump_base_model_v02.obj-96e134ab06b2a2e168e1b264b3be113a.mesh"]
+
+source_file="res://assets/environment/rocks/ore/rock_ore_lump_base_model_v02.obj"
+dest_files=["res://.godot/imported/rock_ore_lump_base_model_v02.obj-96e134ab06b2a2e168e1b264b3be113a.mesh", "res://.godot/imported/rock_ore_lump_base_model_v02.obj-96e134ab06b2a2e168e1b264b3be113a.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DepositData" format=3]
+
+[ext_resource type="Script" path="res://game/world/rock/deposit_data.gd" id="1"]
+[ext_resource type="Material" path="res://assets/environment/rocks/ore/rock_ore_iron_rock_material.tres" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_iron_base.tres" id="4"]
+[ext_resource type="Material" path="res://assets/environment/rocks/ore/rock_ore_iron_material.tres" id="3"]
+[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = &"deposit_iron"
+rock_material = ExtResource("2")
+ore_material = ExtResource("3")
+drop = ExtResource("4")
+extra_drop = ExtResource("5")
+extra_per_hit = 1

@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/rock/ore_crystal.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/metal_color = Color(0.86, 0.5, 0.32, 1)
+shader_parameter/patina_color = Color(0.2, 0.46, 0.34, 1)
+shader_parameter/roughness = 0.3

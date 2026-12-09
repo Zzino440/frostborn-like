@@ -20,7 +20,7 @@ frostborn-like/              radice del progetto Godot (res://)
 ├─ assets/                   ASPETTO: solo file finali approvati
 │  ├─ items/ characters/ creatures/ environment/ ui/ audio/ fonts/
 │  └─ third_party/           asset di terzi provvisori (es. quaternius/: corpo e animazioni del PG), con licenza; si tolgono quando arrivano i nostri
-├─ data/                     DEFINIZIONI (Resource .tres): items/ recipes/ creatures/ biomes/ …
+├─ data/                     DEFINIZIONI (Resource .tres): items/ deposits/ (tipi di giacimento) recipes/ creatures/ biomes/ …
 ├─ game/                     COMPORTAMENTO: scene + script, per funzione
 │  ├─ main/                  main.tscn (scena di avvio), autoload / stato globale
 │  ├─ player/                personaggio, controlli, camera isometrica
@@ -28,7 +28,7 @@ frostborn-like/              radice del progetto Godot (res://)
 │  ├─ items/                 scene e logica comuni degli oggetti
 │  ├─ systems/               inventory/ harvest/ crafting/ building/ save/ …
 │  └─ ui/                    HUD, inventario, menu, debug/ (pannello FPS, F3)
-├─ tools/                    script di supporto fuori dal gioco (.gdignore): blender/preview_model.py (anteprima 6 viste di un .glb), blender/finish_model.py (scala reale e origine), blender/split_deposit.py (giacimenti: punti Ore lungo la crepa), blender/slim_model.py (texture JPEG e più piccole, meno tris), blender/preview_deposit_ore.py (anteprima giacimento con grumi finti), gltf_to_glb.py (.gltf+.bin+png → .glb unico, texture ≤1024)
+├─ tools/                    script di supporto fuori dal gioco (.gdignore): blender/preview_model.py (anteprima 6 viste di un .glb), blender/finish_model.py (scala reale e origine), blender/split_deposit.py (giacimenti: punti Ore lungo la crepa), blender/slim_model.py (texture JPEG e più piccole, meno tris), blender/preview_deposit_ore.py (anteprima giacimento con grumi finti), blender/make_ore_lump.py (grumi di minerale dei giacimenti), gltf_to_glb.py (.gltf+.bin+png → .glb unico, texture ≤1024)
 ├─ addons/                   plugin di Godot
 ├─ playground/               scene di prova (asset, prestazioni): mai referenziate dal gioco, escluse dall'export — vedi playground/README.md
 └─ docs/                     game design e decisioni di progetto
