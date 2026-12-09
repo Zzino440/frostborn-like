@@ -5,6 +5,8 @@ extends Node3D
 ## Il menu sopra "Piccona" (o il tasto V) sceglie l'animazione del colpo: quella attuale o una candidata
 ## in `anim_candidates/` (.glb importati come AnimationLibrary, es. da tools/blender/hymotion_npz_to_glb.py,
 ## oppure .tres con una Animation già cotta).
+## Tasto R: prova il gesto di raccolta da terra candidato (`pickup_loot_*.tres` in `anim_candidates/`, da
+## tools/godot/bake_pickup.gd): con la destra a mani vuote, con la sinistra se c'è un oggetto in mano.
 
 const CANDIDATES := "res://playground/sandbox/anim_candidates/"
 
@@ -13,6 +15,7 @@ const CANDIDATES := "res://playground/sandbox/anim_candidates/"
 var _strike_clips: Array[Animation] = []
 var _variant: OptionButton
 var _variant_index := 0
+var _held_index := -1
 
 @onready var _model := $Player/Visual/CharacterModel
 @onready var _strike: Button = $UI/Strike
@@ -69,12 +72,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key and key.pressed and not key.echo and key.keycode == KEY_SPACE and not _strike.disabled:
 		_model.strike()
+	if key and key.pressed and not key.echo and key.keycode == KEY_R:
+		_pickup()
 	if key and key.pressed and not key.echo and key.keycode == KEY_V and _variant.visible:
 		_set_strike_variant((_variant_index + 1) % _strike_clips.size())
 	if key and key.pressed and not key.echo and key.keycode >= KEY_0 and key.keycode <= KEY_9:
 		var index := key.keycode - KEY_1 if key.keycode != KEY_0 else -1
 		if index < held_items.size():
 			_select(index)
+
+
+func _pickup() -> void:
+	var path := CANDIDATES + ("pickup_loot_sinistra_1.10s.tres" if _held_index >= 0 else "pickup_loot_destra_1.10s.tres")
+	if _model.is_striking() or not ResourceLoader.exists(path):
+		return
+	_model.set_strike_animation(load(path))
+	_model.strike()
+	while _model.is_striking():
+		await get_tree().process_frame
+	_select(_held_index)   # rimette il colpo dell'oggetto in mano
 
 
 func _add_button(bar: HBoxContainer, text: String, index: int) -> void:
@@ -88,6 +104,7 @@ func _add_button(bar: HBoxContainer, text: String, index: int) -> void:
 func _select(index: int) -> void:
 	if _model.is_striking():
 		return
+	_held_index = index
 	var scene := held_items[index] if index >= 0 else null
 	var pickaxe := scene == preload("res://assets/items/tools/pickaxe/tool_pickaxe_base_model_v03.glb")
 	var spear := scene == preload("res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb")

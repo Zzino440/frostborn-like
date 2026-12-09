@@ -1,0 +1,8 @@
+Animazioni ricavate dai pacchetti "Human …" di Kevin Iglesias (https://www.keviniglesias.com), licenza Standard
+Asset Store EULA: uso commerciale consentito senza royalty, rivendita dei file non consentita
+(dettagli: https://www.keviniglesias.com/#license). I pacchetti originali stanno in `HUMAN PACK/`, fuori da git.
+
+- pickup_loot_right.tres, pickup_loot_left.tres: "Loot01 - Begin" + "Loot01 - Stop" (Human Crafting Animations 2.2,
+  rig maschile), unite, accelerate a 0,9 s e portate sul profilo umanoide di Godot; la sinistra è lo specchio,
+  senza le tracce del braccio destro. Da tools/blender/fbx_anim_to_glb.py + tools/godot/bake_pickup.gd.
+  Usate per la raccolta a mano (game/player/player.gd).

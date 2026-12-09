@@ -50,7 +50,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Pini approvati: base `tree_pine_base_model_v02` (rado, 6 m), `dead` e `broken` v01, tutti e tre nella base (rifatta piena e casuale). Da fare: oggetti bassi per riempire la base, variante `tall` → `docs/world.md`, `TODO.md`.
 - In revisione: pino `young` in `art/_inbox/tree_pine/` (aghi da rifare coerenti col base). I concept degli alberi hanno l'ombra a terra da togliere con `asset-edit` prima del 3D.
 - Giacimenti (rocce): calcare, ferro e rame fatti (varianti, shader con alone, grumi), nella base 4 di ferro e 4 di rame. Da verificare con F5; da fare: moncone dopo l'ultimo colpo, icone dei minerali, rifinitura leggera (`TODO.md`) → `docs/gameplay.md` → "Rocce = giacimenti".
-- Raccolta a mano (rami = Legno, sassi = Pietra): fatta, 120 oggetti nella base. Da verificare con F5; icone di Legno e Pietra fatte; da fare: animazione del gesto → `docs/gameplay.md` → "Raccolta a mano".
+- Raccolta a mano (rami = Legno, sassi = Pietra): fatta, 120 oggetti nella base. Da verificare con F5; icone e gesto di raccolta fatti (animazione dai pacchetti in `HUMAN PACK/`, fuori da git) → `docs/gameplay.md` → "Raccolta a mano".
 - Stato degli asset: `art/catalog.md`. Stato dei sistemi: `docs/ARCHITECTURE.md` → Sistemi. Ambiente installato: `art/README.md` → "Ambiente installato".
 - Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta, raccolta a mano di rami e sassi; prossimo: prima costruzione nella base).
 - Da fare: `TODO.md` → "Prossimi lavori".

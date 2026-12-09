@@ -30,3 +30,6 @@ playground/model_review/candidate*
 
 # Animazioni candidate da confrontare nel sandbox (rigenerate da tools/blender/hymotion_npz_to_glb.py)
 playground/sandbox/anim_candidates/
+
+# Pacchetti di animazioni comprati (zip): si attinge solo ciò che serve, non vanno nel progetto
+HUMAN PACK/

@@ -7,6 +7,12 @@ extends CharacterBody3D
 @export var turn_speed := 12.0         ## quanto in fretta si gira verso la direzione di marcia
 @export var reach := 1.2               ## raggio in cui un nodo risorsa è a portata del pulsante contestuale
 
+## Raccolta a mano da terra (rami, sassi): con la destra a mani vuote, con la sinistra se la destra porta qualcosa.
+const PICKUP_RIGHT := preload("res://assets/third_party/human_pack/pickup_loot_right.tres")
+const PICKUP_LEFT := preload("res://assets/third_party/human_pack/pickup_loot_left.tres")
+const PICKUP_TOUCH := 0.42             ## secondi dall'inizio del gesto in cui la mano tocca terra
+const PICKUP_OFFSET := Vector2(0.12, -0.93)  ## dove tocca la mano destra rispetto al personaggio (x specchiata per la sinistra)
+
 signal held_changed(item: ItemData)
 signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
 
@@ -66,23 +72,13 @@ func gather() -> void:
 	var tool := tool_for(node)
 	if _busy or model.is_striking():
 		return
-	if node and not node.tool:  # a mano: niente attrezzo né gesto, entra subito nello zaino
-		_harvest(node)
+	if node and not node.tool:
+		await _pick_up(node)
 		return
 	if not tool:
 		return
 	_busy = true
-	velocity = Vector3.ZERO
-	var to := node.global_position - global_position
-	var offset := Vector3(tool.target_offset.x, 0.0, tool.target_offset.y)
-	var yaw := atan2(-to.x, -to.z) - atan2(-offset.x, -offset.z)
-	var stand := node.global_position - offset.rotated(Vector3.UP, yaw)
-	stand.y = global_position.y
-	var turn := visual.rotation.y + wrapf(yaw - visual.rotation.y, -PI, PI)
-	var tween := create_tween().set_parallel()
-	tween.tween_property(self, "global_position", stand, 0.15)
-	tween.tween_property(visual, "rotation:y", turn, 0.15)
-	await tween.finished
+	await _stand_at(node, tool.target_offset)
 
 	model.set_strike_animation(tool.strike)
 	model.hold(tool.held_scene.instantiate())
@@ -93,6 +89,37 @@ func gather() -> void:
 	if held and held.strike:
 		model.set_strike_animation(held.strike)
 	_busy = false
+
+
+## Raccolta a mano: si gira, si china e l'oggetto entra nello zaino quando la mano tocca terra.
+func _pick_up(node: ResourceNode) -> void:
+	_busy = true
+	var left := held != null
+	await _stand_at(node, PICKUP_OFFSET * Vector2(-1.0 if left else 1.0, 1.0))
+	model.set_strike_animation(PICKUP_LEFT if left else PICKUP_RIGHT)
+	model.strike()
+	await get_tree().create_timer(PICKUP_TOUCH).timeout
+	_harvest(node)
+	while model.is_striking():
+		await get_tree().process_frame
+	if held and held.strike:
+		model.set_strike_animation(held.strike)
+	_busy = false
+
+
+## Si mette in 0,15 s dove il gesto è cotto: il nodo finisce in `offset` (x, z) rispetto al personaggio.
+func _stand_at(node: ResourceNode, target_offset: Vector2) -> void:
+	velocity = Vector3.ZERO
+	var to := node.global_position - global_position
+	var offset := Vector3(target_offset.x, 0.0, target_offset.y)
+	var yaw := atan2(-to.x, -to.z) - atan2(-offset.x, -offset.z)
+	var stand := node.global_position - offset.rotated(Vector3.UP, yaw)
+	stand.y = global_position.y
+	var turn := visual.rotation.y + wrapf(yaw - visual.rotation.y, -PI, PI)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, "global_position", stand, 0.15)
+	tween.tween_property(visual, "rotation:y", turn, 0.15)
+	await tween.finished
 
 
 ## Colpi di fila: a ogni colpo chiama on_impact all'impatto; se again() è ancora vero, a `chain_at`
@@ -129,8 +156,11 @@ func _harvest(node: ResourceNode) -> void:
 		if leftover > 0:
 			print("Zaino pieno: persi %d %s" % [leftover, extra.display_name])
 	if node.is_queued_for_deletion():
-		target = null
-		target_changed.emit(null)
+		if node.tool:
+			target = null
+			target_changed.emit(null)
+		else:
+			_update_target()  # a mano: passa subito al prossimo a portata, così il pulsante resta premuto e si continua
 
 
 func _physics_process(delta: float) -> void:
