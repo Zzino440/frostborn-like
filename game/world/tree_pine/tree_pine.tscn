@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/systems/harvest/resource_node.gd" id="rn_script"]
 [ext_resource type="Resource" path="res://data/items/tools/tool_axe_base.tres" id="rn_tool"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="rn_drop"]
+[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_stump.tscn" id="rn_stump"]
 
 [ext_resource type="PackedScene" path="res://assets/environment/trees/pine/tree_pine_base_model_v02.glb" id="1"]
 
@@ -16,6 +17,8 @@ tool = ExtResource("rn_tool")
 drop = ExtResource("rn_drop")
 drop_per_hit = 2
 hits = 4
+falls = true
+stump = ExtResource("rn_stump")
 
 [node name="Model" parent="." instance=ExtResource("1")]
 

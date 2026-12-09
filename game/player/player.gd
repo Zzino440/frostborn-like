@@ -109,7 +109,7 @@ func _harvest(node: ResourceNode) -> void:
 	if not is_instance_valid(node):
 		return
 	var drop := node.drop
-	var leftover := inventory.add_item(drop, node.hit())
+	var leftover := inventory.add_item(drop, node.hit(global_position))
 	if leftover > 0:
 		print("Zaino pieno: persi %d %s" % [leftover, drop.display_name])  # a terra quando ci saranno gli oggetti a terra
 	if node.is_queued_for_deletion():

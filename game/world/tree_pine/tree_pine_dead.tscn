@@ -16,6 +16,7 @@ tool = ExtResource("rn_tool")
 drop = ExtResource("rn_drop")
 drop_per_hit = 2
 hits = 3
+falls = true
 
 [node name="Model" parent="." instance=ExtResource("1")]
 
