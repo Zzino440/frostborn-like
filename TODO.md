@@ -25,6 +25,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 - [ ] Personaggio vero con scheletro e animazioni (piano in `docs/character.md`); animazioni da fermo/camminata con un attrezzo in mano; mano sinistra sul manico nelle animazioni d'azione a due mani.
 - [ ] Interfaccia: `Theme` in Godot (`docs/ui.md`).
 - [ ] Ricontrollare il ritmo dei colpi di fila: accetta ogni 0,9 s (prima 1,33), piccone ogni 1,2 s (prima 1,63). Se è troppo veloce, abbassare `chain_from` (o alzare `chain_at`) in `data/items/tools/*.tres` per ripartire più indietro nella carica (`docs/gameplay.md` → Raccolta).
+- [ ] Rifinitura della caduta del pino (facoltativa, più avanti): suono di schianto e qualche particella di aghi/polvere quando tocca terra, con un `GPUParticles3D` senza asset nuovi (`game/systems/harvest/resource_node.gd` → `_fall`).
 
 ## Pipeline asset
 
