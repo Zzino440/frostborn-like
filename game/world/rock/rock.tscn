@@ -5,6 +5,8 @@
 [ext_resource type="Resource" path="res://data/deposits/deposit_limestone.tres" id="rn_deposit"]
 [ext_resource type="PackedScene" path="res://assets/environment/rocks/limestone/rock_limestone_base_model_v02.glb" id="1"]
 [ext_resource type="PackedScene" path="res://game/systems/harvest/hit_fx_stone.tscn" id="rn_fx"]
+[ext_resource type="PackedScene" path="res://game/systems/harvest/shatter_fx_stone.tscn" id="rn_break"]
+[ext_resource type="PackedScene" path="res://game/world/rock/rock_stump.tscn" id="rn_stump"]
 
 [sub_resource type="CylinderShape3D" id="shape"]
 height = 1.06
@@ -14,6 +16,8 @@ radius = 0.66
 script = ExtResource("rn_script")
 tool = ExtResource("rn_tool")
 deposit = ExtResource("rn_deposit")
+stump = ExtResource("rn_stump")
+break_fx = ExtResource("rn_break")
 hit_fx = ExtResource("rn_fx")
 hit_height = 0.6
 hit_radius = 0.55

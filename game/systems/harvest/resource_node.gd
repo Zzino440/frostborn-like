@@ -16,6 +16,7 @@ signal depleted
 @export var hits := 4                  ## colpi prima che sparisca
 @export var falls := false             ## all'ultimo colpo il modello cade, lontano da chi colpisce, e sprofonda
 @export var stump: PackedScene         ## resta al suo posto dopo l'ultimo colpo (null = niente)
+@export var break_fx: PackedScene      ## all'ultimo colpo, al posto del nodo e girato lontano da chi colpisce (shatter_fx_stone; null = niente)
 @export var hit_fx: PackedScene        ## particelle a ogni colpo (hit_fx_wood / hit_fx_stone; null = niente)
 @export var hit_height := 0.5          ## altezza dai piedi del nodo a cui l'attrezzo tocca (dove partono le particelle)
 @export var hit_radius := 0.3          ## distanza dal centro della superficie colpita (tronco, fianco della roccia)
@@ -42,12 +43,22 @@ func hit(from := Vector3.ZERO) -> int:
 			$Model.basis = _model_basis
 		if falls:
 			_fall(from)
+		if break_fx:
+			var away := global_position - from
+			away.y = 0.0
+			var fx := break_fx.instantiate() as Node3D
+			get_parent().add_child(fx)
+			fx.global_transform = Transform3D(Basis.looking_at(away) if away.length_squared() > 0.0001 else Basis(), global_position)
 		if stump:
-			var s := stump.instantiate() as Node3D
-			get_parent().add_child(s)
-			s.global_transform = global_transform
+			_place_stump(stump.instantiate() as Node3D)
 		queue_free()
 	return drop_per_hit
+
+
+## Mette il ceppo/moncone al posto del nodo; Deposit lo allinea al suo modello (rotazione, scala, tinta).
+func _place_stump(s: Node3D) -> void:
+	get_parent().add_child(s)
+	s.global_transform = global_transform
 
 
 ## Particelle sulla superficie verso chi colpisce, a `hit_height`: la scena guarda (-z) verso di lui.

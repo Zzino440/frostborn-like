@@ -18,6 +18,7 @@ var _lumps: MultiMeshInstance3D
 var _veins: MultiMeshInstance3D
 var _boulder: MeshInstance3D
 var _rng := RandomNumberGenerator.new()
+var _tint := Vector3.ONE
 
 
 func _ready() -> void:
@@ -42,7 +43,8 @@ func _ready() -> void:
 	boulder.material_override = mat
 	var shade := _rng.randf_range(0.88, 1.08)
 	var warm := _rng.randf_range(-0.03, 0.03)
-	boulder.set_instance_shader_parameter("tint", Vector3(shade * (1.0 + warm), shade, shade * (1.0 - warm)))
+	_tint = Vector3(shade * (1.0 + warm), shade, shade * (1.0 - warm))
+	boulder.set_instance_shader_parameter("tint", _tint)
 
 	if deposit.ore_material == null or _points.is_empty():
 		return
@@ -66,6 +68,16 @@ func hit(from := Vector3.ZERO) -> int:
 		_run.resize(_run.size() - take)
 		_build()
 	return got
+
+
+## Il moncone (rock_stump.tscn) prende rotazione, scala, pietra e tinta di questa roccia; niente minerale né alone.
+func _place_stump(s: Node3D) -> void:
+	super._place_stump(s)
+	var model := s.get_node("Model") as Node3D
+	model.transform = ($Model as Node3D).transform
+	var mesh := model.get_node("Boulder") as MeshInstance3D
+	mesh.material_override = deposit.rock_material
+	mesh.set_instance_shader_parameter("tint", _tint)
 
 
 func _multimesh(parent: Node3D, mesh: Mesh) -> MultiMeshInstance3D:

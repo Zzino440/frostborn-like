@@ -1,0 +1,7 @@
+# Moncone del giacimento (resta al posto della roccia dopo l'ultimo colpo) — modello v01
+origine: assets/environment/rocks/limestone/rock_limestone_base_model_v02.glb (nessun concept: derivato dal masso)
+script: blender.exe --background --factory-startup --python tools/blender/make_rock_stump.py -- rock_limestone_base_model_v02.glb rock_limestone_stump_model_v01.glb
+  parametri di default: --height 0.22 --squash 0.15 --vary 0.12 (parte sopra il 22% dell'altezza schiacciata al ~15%, variata da un rumore liscio)
+risultato: pezzo unico "Boulder" senza punti Ore, 4598 tris, 1,60 x 1,54 x 0,39 m, stesse UV e texture del base (512 JPEG)
+in gioco: game/world/rock/rock_stump.tscn; deposit.gd gli dà rotazione, scala, materiale e tinta della roccia rotta
+scartato: taglio con tappo (UV del tappo a righe o a tinta unita sbagliata, inset che si rovescia sui buchi concavi)

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/harvest/shatter_fx.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/items/resources/stone/res_stone_base_model_v01.glb" id="2"]
+[ext_resource type="PackedScene" path="res://game/systems/harvest/hit_fx_stone.tscn" id="3"]
+
+[node name="ShatterFxStone" type="Node3D"]
+script = ExtResource("1")
+piece = ExtResource("2")
+
+[node name="Dust" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0.4, 0)
