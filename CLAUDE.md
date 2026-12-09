@@ -48,7 +48,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Base di gioco (F5, `main.tscn`): bozza da ritoccare a mano in Terrain3D → `docs/world.md`.
 - Da approvare nel sandbox: affondo della lancia v01 (2 → Spazio), picconata pesante col piccone v03 (Spazio) e taglio laterale con l'accetta v01 (3 → Spazio) → `docs/character.md`.
 - Pini approvati: base `tree_pine_base_model_v02` (rado, 6 m), `dead` e `broken` v01, tutti e tre nella base (rifatta piena e casuale). Da fare: oggetti bassi per riempire la base, variante `tall` → `docs/world.md`, `TODO.md`.
-- In revisione: pino `young` in `art/_inbox/tree_pine/` (aghi da rifare coerenti col base). I concept degli alberi hanno l'ombra a terra da togliere con `asset-edit` prima del 3D.
+- Pino `young`: candidati scartati (2026-12-09), da rifare da zero coerente col base se serve. I concept degli alberi hanno l'ombra a terra da togliere con `asset-edit` prima del 3D.
 - Giacimenti (rocce): calcare, ferro e rame fatti (varianti, shader con alone, grumi), nella base 4 di ferro e 4 di rame. Da verificare con F5; da fare: moncone dopo l'ultimo colpo, icone dei minerali, rifinitura leggera (`TODO.md`) → `docs/gameplay.md` → "Rocce = giacimenti".
 - Raccolta a mano (rami = Legno, sassi = Pietra): fatta, 120 oggetti nella base. Da verificare con F5; icone e gesto di raccolta fatti (animazione dai pacchetti in `HUMAN PACK/`, fuori da git) → `docs/gameplay.md` → "Raccolta a mano".
 - Stato degli asset: `art/catalog.md`. Stato dei sistemi: `docs/ARCHITECTURE.md` → Sistemi. Ambiente installato: `art/README.md` → "Ambiente installato".
