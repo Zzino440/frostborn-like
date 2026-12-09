@@ -13,10 +13,10 @@ enum Kind { RESOURCE, TOOL, WEAPON }
 @export var icon: Texture2D            ## render del modello (art/catalog.md); null = segnaposto col nome
 @export var max_stack := 1             ## 1 per attrezzi e armi
 @export var held_scene: PackedScene    ## modello da mettere in mano; null = non si impugna
-@export var strike: Animation          ## colpo con l'oggetto in mano (game/player/*.tres); null = nessun colpo
+@export var strike: Animation          ## colpo con l'oggetto in mano (assets/third_party/human_pack/strike_*.tres); null = nessun colpo
 @export var impact_time := 0.0         ## secondi dall'inizio del colpo in cui l'attrezzo tocca il bersaglio
 ## Dove sta il centro del bersaglio rispetto ai piedi (x, z locali, il PG guarda verso -z): il colpo è cotto
-## su quella distanza (tools/godot/bake_*.gd), quindi prima di colpire il PG si mette lì.
+## su quella distanza (tools/godot/bake_work_clip.gd stampa il punto d'impatto), quindi prima di colpire il PG si mette lì.
 @export var target_offset := Vector2(0.0, -0.8)
 ## Colpi di fila (pulsante tenuto premuto): a `chain_at` secondi, dopo l'impatto, il colpo riparte da `chain_from`
 ## sfumando, invece di finire nella posa di partenza. Punti scelti dove le pose di mani e testa si somigliano.

@@ -268,7 +268,7 @@ func _place_rocks(base: Node3D, data: Terrain3DData, trees: Array[Vector3]) -> v
 				break
 		if near_trunk:
 			continue
-		var s := rng.randf_range(0.5, 1.5)
+		var s := rng.randf_range(0.9, 1.1)   # misura omogenea: la picconata è cotta sull'altezza del masso
 		var scene: PackedScene = ROCK_IRON if placed % 10 == 3 else ROCK_COPPER if placed % 10 == 7 else ROCK
 		_add(parent, base, scene, Vector3(px, data.get_height(Vector3(px, 0, pz)), pz), rng.randf() * TAU, Vector3.ONE * s)
 		placed += 1

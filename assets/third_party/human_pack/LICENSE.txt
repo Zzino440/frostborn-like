@@ -6,3 +6,13 @@ Asset Store EULA: uso commerciale consentito senza royalty, rivendita dei file n
   rig maschile), unite, accelerate a 0,9 s e portate sul profilo umanoide di Godot; la sinistra è lo specchio,
   senza le tracce del braccio destro. Da tools/blender/fbx_anim_to_glb.py + tools/godot/bake_pickup.gd.
   Usate per la raccolta a mano (game/player/player.gd).
+- locomotion_idle01.tres, locomotion_walk01.tres, locomotion_run01.tres: "Idle01", "Walk01_Forward", "Run01_Forward"
+  (Human Crafting Animations 2.2, rig maschile, senza root motion). Camminata e corsa ritoccate con
+  tools/blender/naturalize_locomotion.py (braccia e busto meno ampi, gomiti più chiusi, bacino più basso), poi
+  tools/godot/bake_locomotion.gd. Usate per la locomozione (game/player/character_model.gd).
+- strike_mining.tres: "Mining - Begin" + "Mining01 - Loop Ground" fuso al 45% con "Loop Wall" + "Mining - Stop"; strike_chop02.tres:
+  "TreeChopping - Begin" + "TreeChopping02 - Loop" + "TreeChopping - Stop" (Human Crafting Animations 2.2, rig maschile).
+  Corsa della mano sinistra accorciata sui nostri manici (tools/blender/fbx_anim_to_glb.py), unite da
+  tools/godot/bake_work_clip.gd; nel taglio l'accetta è girata di 70° attorno al manico. Colpi di piccone e accetta
+  (data/items/tools/).
+- pose_grip_hands.tres: dita della destra da "ObjectGripHands01" (Masked Poses), tools/godot/bake_pose.gd.

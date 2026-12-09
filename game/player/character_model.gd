@@ -5,9 +5,18 @@ extends Node3D
 ## (docs/character.md), quindi corpo e animazioni si sostituiscono senza toccare questo script.
 
 const ANIMATIONS := preload("res://assets/third_party/quaternius/universal_animation_library/ual1_standard.glb")
-const PICKAXE_STRIKE := preload("res://game/player/pickaxe_strike.tres")
+## Fermo, camminata e corsa da "Human Basic Motions" (tools/godot/bake_locomotion.gd)
+const LOCOMOTION := {
+	&"idle": preload("res://assets/third_party/human_pack/locomotion_idle01.tres"),
+	&"walk": preload("res://assets/third_party/human_pack/locomotion_walk01.tres"),
+	&"run": preload("res://assets/third_party/human_pack/locomotion_run01.tres"),
+}
+## Dita chiuse sul manico: posa "ObjectGripHands01" dei pacchetti Human (tools/godot/bake_pose.gd)
+const GRIP_HANDS := preload("res://assets/third_party/human_pack/pose_grip_hands.tres")
+## Picconata e taglio a due mani dalle clip di lavoro dei pacchetti Human (tools/godot/bake_work_clip.gd)
+const PICKAXE_STRIKE := preload("res://assets/third_party/human_pack/strike_mining.tres")
 const SPEAR_THRUST := preload("res://game/player/spear_thrust.tres")
-const AXE_CHOP := preload("res://game/player/axe_chop.tres")
+const AXE_CHOP := preload("res://assets/third_party/human_pack/strike_chop02.tres")
 @export var appearance: CharacterAppearance
 
 var body: BodyProfile                  ## il corpo scelto nell'aspetto, con la sua taratura
@@ -92,13 +101,13 @@ func _ready() -> void:
 
 	hand_r = BoneAttachment3D.new()
 	hand_r.name = "HandR"
-	hand_r.bone_name = "RightHand"
+	hand_r.bone_name = body.hand_bone
 	skeleton.add_child(hand_r)
 
 	_setup_animations(model)
 
 
-## Velocità orizzontale in m/s: sceglie e fonde fermo, camminata e corsetta.
+## Velocità orizzontale in m/s: sceglie e fonde fermo, camminata e corsa.
 func set_move_speed(speed: float) -> void:
 	_tree["parameters/locomotion/blend_position"] = speed
 
@@ -144,10 +153,10 @@ func _attach(scene: PackedScene) -> void:
 func _setup_animations(model: Node3D) -> void:
 	var locomotion := AnimationNodeBlendSpace1D.new()
 	locomotion.max_space = body.jog_speed
-	locomotion.sync_mode = AnimationNodeBlendSpace1D.SYNC_MODE_CYCLIC_MUTABLE  # passi a tempo mentre fonde camminata e corsetta
-	for point: Array in [[&"Idle", 0.0], [&"Walk", body.walk_speed], [&"Jog_Fwd", body.jog_speed]]:
+	locomotion.sync_mode = AnimationNodeBlendSpace1D.SYNC_MODE_CYCLIC_MUTABLE  # passi a tempo mentre fonde camminata e corsa
+	for point: Array in [[&"idle", 0.0], [&"walk", body.walk_speed], [&"run", body.jog_speed]]:
 		var clip := AnimationNodeAnimation.new()
-		clip.animation = "ual/" + point[0]
+		clip.animation = "locomotion/" + point[0]
 		locomotion.add_blend_point(clip, point[1], -1, point[0])
 
 	var root := AnimationNodeBlendTree.new()
@@ -167,8 +176,8 @@ func _setup_animations(model: Node3D) -> void:
 		root.connect_node(&"carry", 0, previous)
 		root.connect_node(&"carry", 1, &"carry_pose")
 		previous = &"carry"
-	# Dita sul manico: tra mano aperta (A_TPose) e pugno chiuso (Idle) secondo lo spessore, solo sulle ossa delle dita destre.
-	for pose: Array in [[&"curl_open", &"ual/A_TPose"], [&"curl_closed", &"ual/Idle"]]:
+	# Dita sul manico: tra mano rilassata (quella del fermo) e chiusa in presa secondo lo spessore, solo sulle ossa delle dita destre.
+	for pose: Array in [[&"curl_open", &"locomotion/idle"], [&"curl_closed", &"body/grip_hands"]]:
 		var clip := AnimationNodeAnimation.new()
 		clip.animation = pose[1]
 		root.add_node(pose[0], clip)
@@ -206,9 +215,13 @@ func _setup_animations(model: Node3D) -> void:
 	root.connect_node(&"output", 0, &"strike")
 
 	_tree = AnimationTree.new()
-	_tree.add_animation_library(&"ual", ANIMATIONS)
+	var locomotion_library := AnimationLibrary.new()
+	for clip_name: StringName in LOCOMOTION:
+		locomotion_library.add_animation(clip_name, LOCOMOTION[clip_name])
+	_tree.add_animation_library(&"locomotion", locomotion_library)
 	var body_library := AnimationLibrary.new()
 	body_library.add_animation(&"pickaxe_strike", PICKAXE_STRIKE)
+	body_library.add_animation(&"grip_hands", GRIP_HANDS)
 	if body.carry_two_handed:
 		body_library.add_animation(&"carry_two_handed", body.carry_two_handed)
 	_tree.add_animation_library(&"body", body_library)

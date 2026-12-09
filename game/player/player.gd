@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## Personaggio giocante: si muove sul piano rispetto alla camera e si gira verso la direzione di marcia.
 ## Input: azioni move_left/right/up/down (WASD/frecce su PC, VirtualJoystick su touch).
 
-@export var speed := 4.5               ## metri al secondo
+@export var speed := 3.9               ## metri al secondo: quella della corsa, a cui i piedi non scivolano
 @export var acceleration := 30.0
 @export var turn_speed := 12.0         ## quanto in fretta si gira verso la direzione di marcia
 @export var reach := 1.2               ## raggio in cui un nodo risorsa è a portata del pulsante contestuale

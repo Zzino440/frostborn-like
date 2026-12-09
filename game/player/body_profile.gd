@@ -6,10 +6,14 @@ extends Resource
 @export var scene: PackedScene         ## modello importato col retarget sul profilo umanoide di Godot
 
 @export_group("Passi")
-@export var walk_speed := 1.5          ## m/s a cui la camminata non scivola
-@export var jog_speed := 4.5           ## m/s a cui la corsetta non scivola
+@export var walk_speed := 2.0          ## m/s a cui la camminata non scivola (tools/godot/bake_locomotion.gd)
+@export var jog_speed := 3.4           ## m/s a cui la corsa non scivola (tools/godot/bake_locomotion.gd)
 
 @export_group("Presa")
+## Osso a cui si aggancia l'oggetto in mano. I corpi sullo scheletro dei pacchetti "Human …" hanno l'osso B-handProp.R,
+## animato dalle clip di lavoro (l'attrezzo scorre nella mano): lì grip_center è zero e grip_tilt_deg 90
+## (manico lungo +Y dell'osso, lato che colpisce verso le dita).
+@export var hand_bone := &"RightHand"
 ## Centro del pugno chiuso nello spazio dell'osso RightHand (+Y dita, +X dal mignolo all'indice, +Z palmo):
 ## si misura dalle articolazioni delle dita nella posa di presa (centro dell'anello che formano).
 @export var grip_center := Vector3.ZERO

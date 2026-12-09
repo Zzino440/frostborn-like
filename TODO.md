@@ -17,6 +17,8 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 
 ## Prossimi lavori
 
+- [ ] **Personaggio nostro sullo scheletro dei pacchetti Human** (corpo in Blender dal vivo, agganci, clip di lavoro e combattimento dai pacchetti) → `docs/character.md` → "Piano" e "Cosa prendere dai pacchetti Human".
+
 - [ ] Icone delle varianti di ogni modello 3D (`asset-icon`).
 - [ ] Pino: variante `tall` con `tools/blender/make_pine_boughs.py`; concept `tall`/`dead`/`broken` da riallineare allo stile rado; vento sugli alberi in Godot.
 - [ ] Oggetti bassi per riempire la base (in ordine di resa): ciuffi d'erba alta (anche come mesh del terreno in Terrain3D), cespugli, felci, ceppi, tronchi a terra, fiori; poi in `tools/godot/bake_base_draft.gd` (`docs/world.md`).

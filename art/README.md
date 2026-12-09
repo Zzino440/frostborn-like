@@ -51,6 +51,7 @@ Esempi: `tool_pickaxe_base_concept_v01.png`, `tool_pickaxe_iron_model_v01.glb`, 
 - TRELLIS.2: modelli in `Z:\Comfy-Desktop\ComfyUI-Shared\models`, workflow `comfy/workflows/trellis2_i2m.json` (solo ramo TRELLIS.2). Budget per categoria in `art/style-guide.md` → "Budget modelli 3D".
 - HY-Motion (animazioni da testo, solo prove, licenza esclusa in UE): workflow `comfy/workflows/hymotion_t2m.json`, conversione `tools/blender/hymotion_npz_to_glb.py` (`docs/character.md` → "Animazioni generate con HY-Motion").
 - Godot 4.7.2 con Terrain3D 1.1.0 e plugin GodotPrompter; Blender 5.3.1. Server MCP in `.mcp.json` (comfy-mcp, godot, blender: addon da attivare in Blender).
+- MPFB2 2.0.18 (MakeHuman per Blender, estensione installata da file nel repository "User Default"): base del corpo del personaggio (`docs/character.md` → "Piano").
 
 ## Catalogo
 

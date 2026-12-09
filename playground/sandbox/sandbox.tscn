@@ -55,14 +55,14 @@ albedo_color = Color(0.36, 0.25, 0.16, 1)
 
 [sub_resource type="CylinderMesh" id="trunk_mesh"]
 material = SubResource("mat_trunk")
-top_radius = 0.15
-bottom_radius = 0.15
+top_radius = 0.23
+bottom_radius = 0.23
 height = 2.5
 radial_segments = 16
 
 [sub_resource type="CylinderShape3D" id="trunk_shape"]
 height = 2.5
-radius = 0.15
+radius = 0.23
 
 [node name="Sandbox" type="Node3D"]
 script = ExtResource("1")
@@ -78,7 +78,7 @@ light_target = NodePath("../Sun")
 [node name="Ground" type="StaticBody3D" parent="."]
 
 [node name="PracticeRock" type="StaticBody3D" parent="."]
-position = Vector3(0.071, 0.292, -0.699)
+position = Vector3(-0.07, 0.292, -1.31)
 
 [node name="Mesh" type="MeshInstance3D" parent="PracticeRock"]
 mesh = SubResource("rock_mesh")
@@ -88,7 +88,7 @@ position = Vector3(0, 0.04, 0)
 shape = SubResource("rock_shape")
 
 [node name="PracticeTrunk" type="StaticBody3D" parent="."]
-position = Vector3(-0.15, 1.25, -0.8)
+position = Vector3(0.31, 1.25, -0.73)
 visible = false
 
 [node name="Mesh" type="MeshInstance3D" parent="PracticeTrunk"]

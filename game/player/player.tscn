@@ -3,9 +3,7 @@
 [ext_resource type="Script" path="res://game/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://game/player/character_model.gd" id="2"]
 [ext_resource type="Script" path="res://game/player/character_appearance.gd" id="3"]
-[ext_resource type="Resource" path="res://assets/third_party/quaternius/universal_base_characters/superhero_male_profile.tres" id="4"]
-[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/universal_base_characters/hair_long.glb" id="5"]
-[ext_resource type="PackedScene" path="res://assets/third_party/quaternius/universal_base_characters/hair_beard.glb" id="6"]
+[ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_profile.tres" id="4"]
 [ext_resource type="Script" path="res://game/systems/inventory/inventory.gd" id="7"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
@@ -15,8 +13,6 @@ height = 1.8
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("3")
 body = ExtResource("4")
-hair = ExtResource("5")
-beard = ExtResource("6")
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1")

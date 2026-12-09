@@ -550,124 +550,124 @@ transform = Transform3D(1.1539981, 0, -0.021163872, 0, 1.1541922, 0, 0.021163872
 [node name="Rocks" type="Node3D" parent="Props" unique_id=2078178482]
 
 [node name="Rock1" type="StaticBody3D" parent="Props/Rocks" unique_id=375933184 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.1889802, 0, -0.7418579, 0, 0.7655499, 0, 0.7418579, 0, -0.1889802, -7.803936, 0.33870003, -43.97741)
+transform = Transform3D(-0.23528, 0.0, -0.923613, 0.0, 0.95311, 0.0, 0.923613, 0.0, -0.23528, -7.803936, 0.33870003, -43.97741)
 
 [node name="Rock2" type="StaticBody3D" parent="Props/Rocks" unique_id=1792837815 instance=ExtResource("5_picri")]
-transform = Transform3D(0.45460114, 0, 0.29932344, 0, 0.5442947, 0, -0.29932344, 0, 0.45460114, 9.335452, -0.18570907, -40.12608)
+transform = Transform3D(0.759089, 0.0, 0.499808, 0.0, 0.908859, 0.0, -0.499808, 0.0, 0.759089, 9.335452, -0.18570907, -40.12608)
 
 [node name="Rock3" type="StaticBody3D" parent="Props/Rocks" unique_id=1021711866 instance=ExtResource("5_picri")]
-transform = Transform3D(0.411778, 0, 0.46621352, 0, 0.62202585, 0, -0.46621352, 0, 0.411778, -20.735903, 0.021443311, -32.20532)
+transform = Transform3D(0.611952, 0.0, 0.692849, 0.0, 0.924405, 0.0, -0.692849, 0.0, 0.611952, -20.735903, 0.021443311, -32.20532)
 
 [node name="Rock4" type="StaticBody3D" parent="Props/Rocks" unique_id=1400336431 instance=ExtResource("8_iron")]
-transform = Transform3D(-0.07574558, 0, 1.2956004, 0, 1.2978127, 0, -1.2956004, 0, -0.07574558, -15.752217, 0.0025639501, 21.551704)
+transform = Transform3D(-0.06184, 0.0, 1.057756, 0.0, 1.059563, 0.0, -1.057756, 0.0, -0.06184, -15.752217, 0.0025639501, 21.551704)
 
 [node name="Rock5" type="StaticBody3D" parent="Props/Rocks" unique_id=705416179 instance=ExtResource("5_picri")]
-transform = Transform3D(0.11533716, 0, -0.70016485, 0, 0.7096009, 0, 0.70016485, 0, 0.11533716, 24.829199, -0.043532737, -7.1116157)
+transform = Transform3D(0.153098, 0.0, -0.929395, 0.0, 0.94192, 0.0, 0.929395, 0.0, 0.153098, 24.829199, -0.043532737, -7.1116157)
 
 [node name="Rock6" type="StaticBody3D" parent="Props/Rocks" unique_id=1224166864 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.54341555, 0, 1.2700056, 0, 1.3813814, 0, -1.2700056, 0, -0.54341555, -15.169854, -0.33351701, -2.9304292)
+transform = Transform3D(-0.423392, 0.0, 0.9895, 0.0, 1.076276, 0.0, -0.9895, 0.0, -0.423392, -15.169854, -0.33351701, -2.9304292)
 
 [node name="Rock7" type="StaticBody3D" parent="Props/Rocks" unique_id=1399542311 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.053567555, 0, -0.5869447, 0, 0.5893841, 0, 0.5869447, 0, -0.053567555, 24.808647, -0.8451824, 13.228371)
+transform = Transform3D(-0.083423, 0.0, -0.914078, 0.0, 0.917877, 0.0, 0.914078, 0.0, -0.083423, 24.808647, -0.8451824, 13.228371)
 
 [node name="Rock8" type="StaticBody3D" parent="Props/Rocks" unique_id=759027794 instance=ExtResource("9_copper")]
-transform = Transform3D(-1.1071957, 0, 0.5332176, 0, 1.2289033, 0, -0.5332176, 0, -1.1071957, 38.35859, -0.37316513, -3.0478592)
+transform = Transform3D(-0.942209, 0.0, 0.453761, 0.0, 1.045781, 0.0, -0.453761, 0.0, -0.942209, 38.35859, -0.37316513, -3.0478592)
 
 [node name="Rock9" type="StaticBody3D" parent="Props/Rocks" unique_id=672556985 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.58498085, 0, 0.11698959, 0, 0.5965645, 0, -0.11698959, 0, -0.58498085, 27.110987, -0.16341454, -22.38661)
+transform = Transform3D(-0.901462, 0.0, 0.180282, 0.0, 0.919313, 0.0, -0.180282, 0.0, -0.901462, 27.110987, -0.16341454, -22.38661)
 
 [node name="Rock10" type="StaticBody3D" parent="Props/Rocks" unique_id=1690050140 instance=ExtResource("5_picri")]
-transform = Transform3D(1.0851818, 0, -0.3618117, 0, 1.1439087, 0, 0.3618117, 0, 1.0851818, -37.196743, 0.8175739, 28.643745)
+transform = Transform3D(0.975965, 0.0, -0.325398, 0.0, 1.028782, 0.0, 0.325398, 0.0, 0.975965, -37.196743, 0.8175739, 28.643745)
 
 [node name="Rock11" type="StaticBody3D" parent="Props/Rocks" unique_id=94107750 instance=ExtResource("5_picri")]
-transform = Transform3D(0.3999823, 0, 1.2113715, 0, 1.2756985, 0, -1.2113715, 0, 0.3999823, 34.225845, -0.28368294, -7.86467)
+transform = Transform3D(0.330828, 0.0, 1.001934, 0.0, 1.05514, 0.0, -1.001934, 0.0, 0.330828, 34.225845, -0.28368294, -7.86467)
 
 [node name="Rock12" type="StaticBody3D" parent="Props/Rocks" unique_id=1219184834 instance=ExtResource("5_picri")]
-transform = Transform3D(-1.4221567, 0, -0.005913514, 0, 1.422169, 0, 0.005913514, 0, -1.4221567, 34.72188, -0.551966, -41.035305)
+transform = Transform3D(-1.084424, 0.0, -0.004509, 0.0, 1.084434, 0.0, 0.004509, 0.0, -1.084424, 34.72188, -0.551966, -41.035305)
 
 [node name="Rock13" type="StaticBody3D" parent="Props/Rocks" unique_id=603375303 instance=ExtResource("5_picri")]
-transform = Transform3D(0.48082596, 0, 0.34093708, 0, 0.5894334, 0, -0.34093708, 0, 0.48082596, -19.980484, 0.74373406, -17.085665)
+transform = Transform3D(0.748759, 0.0, 0.530919, 0.0, 0.917887, 0.0, -0.530919, 0.0, 0.748759, -19.980484, 0.74373406, -17.085665)
 
 [node name="Rock14" type="StaticBody3D" parent="Props/Rocks" unique_id=1666947405 instance=ExtResource("8_iron")]
-transform = Transform3D(-1.0304078, 0, 0.090087995, 0, 1.0343385, 0, -0.090087995, 0, -1.0304078, 27.223442, -0.112941936, -32.962128)
+transform = Transform3D(-1.003041, 0.0, 0.087695, 0.0, 1.006868, 0.0, -0.087695, 0.0, -1.003041, 27.223442, -0.112941936, -32.962128)
 
 [node name="Rock15" type="StaticBody3D" parent="Props/Rocks" unique_id=1366939787 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.68276966, 0, -1.3006219, 0, 1.4689424, 0, 1.3006219, 0, -0.68276966, 29.002804, -0.76022315, 12.220575)
+transform = Transform3D(-0.508397, 0.0, -0.968455, 0.0, 1.093788, 0.0, 0.968455, 0.0, -0.508397, 29.002804, -0.76022315, 12.220575)
 
 [node name="Rock16" type="StaticBody3D" parent="Props/Rocks" unique_id=671678959 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.87488073, 0, -0.23926604, 0, 0.9070085, 0, 0.23926604, 0, -0.87488073, 21.05806, -0.56469893, 11.599333)
+transform = Transform3D(-0.946639, 0.0, -0.258891, 0.0, 0.981402, 0.0, 0.258891, 0.0, -0.946639, 21.05806, -0.56469893, 11.599333)
 
 [node name="Rock17" type="StaticBody3D" parent="Props/Rocks" unique_id=185948679 instance=ExtResource("5_picri")]
-transform = Transform3D(1.0206904, 0, -0.11880428, 0, 1.0275813, 0, 0.11880428, 0, 1.0206904, -39.342472, 0.8226945, 34.657005)
+transform = Transform3D(0.998773, 0.0, -0.116253, 0.0, 1.005516, 0.0, 0.116253, 0.0, 0.998773, -39.342472, 0.8226945, 34.657005)
 
 [node name="Rock18" type="StaticBody3D" parent="Props/Rocks" unique_id=190206235 instance=ExtResource("9_copper")]
-transform = Transform3D(0.7401083, 0, -0.37099388, 0, 0.82788694, 0, 0.37099388, 0, 0.7401083, -16.829742, 0.06341694, 20.306303)
+transform = Transform3D(0.8632, 0.0, -0.432696, 0.0, 0.965577, 0.0, 0.432696, 0.0, 0.8632, -16.829742, 0.06341694, 20.306303)
 
 [node name="Rock19" type="StaticBody3D" parent="Props/Rocks" unique_id=1271943459 instance=ExtResource("5_picri")]
-transform = Transform3D(-1.2637087, 0, -0.77785087, 0, 1.4839177, 0, 0.77785087, 0, -1.2637087, -37.24085, 0.39807367, 42.60803)
+transform = Transform3D(-0.934024, 0.0, -0.57492, 0.0, 1.096784, 0.0, 0.57492, 0.0, -0.934024, -37.24085, 0.39807367, 42.60803)
 
 [node name="Rock20" type="StaticBody3D" parent="Props/Rocks" unique_id=1507862032 instance=ExtResource("5_picri")]
-transform = Transform3D(-1.0527968, 0, 0.043905254, 0, 1.0537119, 0, -0.043905254, 0, -1.0527968, 38.091354, -0.15528579, 9.826672)
+transform = Transform3D(-1.009865, 0.0, 0.042115, 0.0, 1.010742, 0.0, -0.042115, 0.0, -1.009865, 38.091354, -0.15528579, 9.826672)
 
 [node name="Rock21" type="StaticBody3D" parent="Props/Rocks" unique_id=1233016893 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.15985796, 0, -0.71658987, 0, 0.73420405, 0, 0.71658987, 0, -0.15985796, -0.65470886, 0.60926586, -18.846792)
+transform = Transform3D(-0.206155, 0.0, -0.924125, 0.0, 0.946841, 0.0, 0.924125, 0.0, -0.206155, -0.65470886, 0.60926586, -18.846792)
 
 [node name="Rock22" type="StaticBody3D" parent="Props/Rocks" unique_id=1404789665 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.41942784, 0, -0.66676545, 0, 0.7877156, 0, 0.66676545, 0, -0.41942784, -24.620193, 0.36645287, 15.279079)
+transform = Transform3D(-0.509854, 0.0, -0.810517, 0.0, 0.957543, 0.0, 0.810517, 0.0, -0.509854, -24.620193, 0.36645287, 15.279079)
 
 [node name="Rock23" type="StaticBody3D" parent="Props/Rocks" unique_id=599072654 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.21613581, 0, 1.2454871, 0, 1.2641015, 0, -1.2454871, 0, -0.21613581, -14.321796, 0.11739725, 17.125729)
+transform = Transform3D(-0.180011, 0.0, 1.037317, 0.0, 1.05282, 0.0, -1.037317, 0.0, -0.180011, -14.321796, 0.11739725, 17.125729)
 
 [node name="Rock24" type="StaticBody3D" parent="Props/Rocks" unique_id=1863233570 instance=ExtResource("8_iron")]
-transform = Transform3D(-0.85456944, 0, 0.44794616, 0, 0.9648548, 0, -0.44794616, 0, -0.85456944, 35.378082, -0.24327213, -10.010288)
+transform = Transform3D(-0.879472, 0.0, 0.460999, 0.0, 0.992971, 0.0, -0.460999, 0.0, -0.879472, 35.378082, -0.24327213, -10.010288)
 
 [node name="Rock25" type="StaticBody3D" parent="Props/Rocks" unique_id=231382770 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.3864609, 0, -0.41024128, 0, 0.5636044, 0, 0.41024128, 0, -0.3864609, 1.4928169, 0.06035679, 36.842827)
+transform = Transform3D(-0.625848, 0.0, -0.664359, 0.0, 0.912721, 0.0, 0.664359, 0.0, -0.625848, 1.4928169, 0.06035679, 36.842827)
 
 [node name="Rock26" type="StaticBody3D" parent="Props/Rocks" unique_id=1490634050 instance=ExtResource("5_picri")]
-transform = Transform3D(0.5392527, 0, 0.6263747, 0, 0.8265221, 0, -0.6263747, 0, 0.5392527, -30.623661, 0.6300414, -12.722456)
+transform = Transform3D(0.629799, 0.0, 0.73155, 0.0, 0.965304, 0.0, -0.73155, 0.0, 0.629799, -30.623661, 0.6300414, -12.722456)
 
 [node name="Rock27" type="StaticBody3D" parent="Props/Rocks" unique_id=1371477592 instance=ExtResource("5_picri")]
-transform = Transform3D(-1.0945776, 0, 0.072409995, 0, 1.0969701, 0, -0.072409995, 0, -1.0945776, 15.473473, 0.4605129, 0.36734772)
+transform = Transform3D(-1.017171, 0.0, 0.067289, 0.0, 1.019394, 0.0, -0.067289, 0.0, -1.017171, 15.473473, 0.4605129, 0.36734772)
 
 [node name="Rock28" type="StaticBody3D" parent="Props/Rocks" unique_id=230704662 instance=ExtResource("9_copper")]
-transform = Transform3D(1.2518982, 0, -0.13355093, 0, 1.2590015, 0, 0.13355093, 0, 1.2518982, -19.853962, -0.40197116, 3.186596)
+transform = Transform3D(1.045866, 0.0, -0.111572, 0.0, 1.0518, 0.0, 0.111572, 0.0, 1.045866, -19.853962, -0.40197116, 3.186596)
 
 [node name="Rock29" type="StaticBody3D" parent="Props/Rocks" unique_id=1100575643 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.3262776, 0, 1.3783005, 0, 1.4163932, 0, -1.3783005, 0, -0.3262776, -36.08778, 0.3508244, 1.1009216)
+transform = Transform3D(-0.249542, 0.0, 1.054145, 0.0, 1.083279, 0.0, -1.054145, 0.0, -0.249542, -36.08778, 0.3508244, 1.1009216)
 
 [node name="Rock30" type="StaticBody3D" parent="Props/Rocks" unique_id=1167909069 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.17106523, 0, 0.56670374, 0, 0.59195983, 0, -0.56670374, 0, -0.17106523, 39.319923, -0.007613562, 30.178093)
+transform = Transform3D(-0.265398, 0.0, 0.879209, 0.0, 0.918392, 0.0, -0.879209, 0.0, -0.265398, 39.319923, -0.007613562, 30.178093)
 
 [node name="Rock31" type="StaticBody3D" parent="Props/Rocks" unique_id=1641615797 instance=ExtResource("5_picri")]
-transform = Transform3D(0.45698485, 0, -0.45898452, 0, 0.6476897, 0, 0.45898452, 0, 0.45698485, 19.79084, -0.15566905, 46.558502)
+transform = Transform3D(0.655846, 0.0, -0.658716, 0.0, 0.929538, 0.0, 0.658716, 0.0, 0.655846, 19.79084, -0.15566905, 46.558502)
 
 [node name="Rock32" type="StaticBody3D" parent="Props/Rocks" unique_id=175951681 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.34991372, 0, 0.48393163, 0, 0.5971846, 0, -0.48393163, 0, -0.34991372, -5.921898, -0.22472732, 22.959854)
+transform = Transform3D(-0.538734, 0.0, 0.74507, 0.0, 0.919437, 0.0, -0.74507, 0.0, -0.538734, -5.921898, -0.22472732, 22.959854)
 
 [node name="Rock33" type="StaticBody3D" parent="Props/Rocks" unique_id=2059918193 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.58642125, 0, -0.13297229, 0, 0.60130817, 0, 0.13297229, 0, -0.58642125, 3.5192707, -0.01034907, 1.1716313)
+transform = Transform3D(-0.897478, 0.0, -0.203505, 0.0, 0.920262, 0.0, 0.203505, 0.0, -0.897478, 3.5192707, -0.01034907, 1.1716313)
 
 [node name="Rock34" type="StaticBody3D" parent="Props/Rocks" unique_id=617769508 instance=ExtResource("8_iron")]
-transform = Transform3D(0.23593728, 0, -1.357983, 0, 1.3783267, 0, 1.357983, 0, 0.23593728, 23.93972, -0.36196113, 25.39135)
+transform = Transform3D(0.184129, 0.0, -1.059789, 0.0, 1.075665, 0.0, 1.059789, 0.0, 0.184129, 23.93972, -0.36196113, 25.39135)
 
 [node name="Rock35" type="StaticBody3D" parent="Props/Rocks" unique_id=876374664 instance=ExtResource("5_picri")]
-transform = Transform3D(0.3373476, 0, 0.5841316, 0, 0.6745466, 0, -0.5841316, 0, 0.3373476, -31.473024, 0.19843097, 33.801617)
+transform = Transform3D(0.467558, 0.0, 0.809596, 0.0, 0.934909, 0.0, -0.809596, 0.0, 0.467558, -31.473024, 0.19843097, 33.801617)
 
 [node name="Rock36" type="StaticBody3D" parent="Props/Rocks" unique_id=863327805 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.966951, 0, 0.69697416, 0, 1.1919594, 0, -0.69697416, 0, -0.966951, 18.374758, -0.41668925, 9.430729)
+transform = Transform3D(-0.842373, 0.0, 0.607179, 0.0, 1.038392, 0.0, -0.607179, 0.0, -0.842373, 18.374758, -0.41668925, 9.430729)
 
 [node name="Rock37" type="StaticBody3D" parent="Props/Rocks" unique_id=1583247910 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.5595982, 0, 0.45336658, 0, 0.7202023, 0, -0.45336658, 0, -0.5595982, -19.525082, -0.17348108, 8.382622)
+transform = Transform3D(-0.733521, 0.0, 0.594272, 0.0, 0.94404, 0.0, -0.594272, 0.0, -0.733521, -19.525082, -0.17348108, 8.382622)
 
 [node name="Rock38" type="StaticBody3D" parent="Props/Rocks" unique_id=1153658909 instance=ExtResource("9_copper")]
-transform = Transform3D(0.2529795, 0, -1.1686058, 0, 1.1956748, 0, 1.1686058, 0, 0.2529795, -43.993877, 0.05493078, -6.3794894)
+transform = Transform3D(0.219859, 0.0, -1.01561, 0.0, 1.039135, 0.0, 1.01561, 0.0, 0.219859, -43.993877, 0.05493078, -6.3794894)
 
 [node name="Rock39" type="StaticBody3D" parent="Props/Rocks" unique_id=2971099 instance=ExtResource("5_picri")]
-transform = Transform3D(-0.24293421, 0, -1.0828851, 0, 1.1098006, 0, 1.0828851, 0, -0.24293421, -18.222391, -0.15830366, 28.175762)
+transform = Transform3D(-0.223706, 0.0, -0.997175, 0.0, 1.02196, 0.0, 0.997175, 0.0, -0.223706, -18.222391, -0.15830366, 28.175762)
 
 [node name="Rock40" type="StaticBody3D" parent="Props/Rocks" unique_id=1786513282 instance=ExtResource("5_picri")]
-transform = Transform3D(0.3863094, 0, -0.40904987, 0, 0.56263375, 0, 0.40904987, 0, 0.3863094, 18.093048, -0.3887105, -37.02267)
+transform = Transform3D(0.626549, 0.0, -0.663431, 0.0, 0.912527, 0.0, 0.663431, 0.0, 0.626549, 18.093048, -0.3887105, -37.02267)
 
 [node name="MapEdge" type="Node3D" parent="." unique_id=1419459618 instance=ExtResource("4")]
 script = ExtResource("7_picri")
