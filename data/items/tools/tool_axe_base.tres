@@ -15,3 +15,7 @@ max_stack = 1
 icon = ExtResource("2")
 held_scene = ExtResource("3")
 strike = ExtResource("4")
+impact_time = 0.8
+target_offset = Vector2(-0.15, -0.8)
+chain_from = 0.25
+chain_at = 1.15

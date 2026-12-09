@@ -7,8 +7,8 @@ Idee e lavori rimandati. Lo stato del lavoro corrente sta in `CLAUDE.md` → "St
 Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge un anello: raccogli → costruisci → resisti → esplori → raccogli meglio.
 
 1. [x] **Inventario minimo + HUD** (2026-12-09): zaino 6×5 con quantità, oggetti in `data/items/`, Impugna/Riponi, 5 slot rapidi, Attacco solo con armi (`docs/ui.md`, `docs/gameplay.md`). Restano: assegnare gli slot rapidi a mano, icone di legno e pietra.
-2. [ ] **Raccolta** ← prossimo: pulsante contestuale (compare vicino al bersaglio, prende l'attrezzo giusto dallo zaino per il tempo del gesto: gli attrezzi non si impugnano a mano, `docs/ui.md`); picconate/colpi d'accetta colpiscono alberi e rocce (punti vita, drop di legno/pietra, ceppo o sparizione).
-3. [ ] **Un motivo per raccogliere**: prima ricetta/costruzione nella base (fuoco da campo o cassa).
+2. [x] **Raccolta** (2026-12-09): pulsante contestuale con l'icona dell'attrezzo, compare vicino a pini e rocce se l'attrezzo è nello zaino; il PG si mette alla distanza del colpo, legno/pietra entrano nello zaino all'impatto, il nodo sparisce all'ultimo colpo (`docs/gameplay.md`). Restano: scritta «+2 Legno», ceppo e ricrescita, oggetti a terra se lo zaino è pieno, controllare a occhio il contatto attrezzo-tronco sui pini veri.
+3. [ ] **Un motivo per raccogliere** ← prossimo: prima ricetta/costruzione nella base (fuoco da campo o cassa).
 4. [ ] **Pressione**: una statistica di sopravvivenza (freddo o fame) o un primo mostro (lupo) con la lancia; vita e morte del PG. Prima decidere in `docs/gameplay.md` → "Da decidere" (statistiche, comandi di combattimento su mobile, cosa si perde alla morte).
 5. [ ] **Uscire e tornare**: dalla nebbia a una zona generata semplice che si azzera, poi ritorno alla base (mappa del mondo 3D dopo).
 6. [ ] **Salvataggio minimo**: inventario e stato della base.

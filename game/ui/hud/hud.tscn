@@ -51,6 +51,27 @@ theme_type_variation = &"IconButton"
 icon = ExtResource("3")
 icon_alignment = 1
 
+[node name="Gather" type="Button" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -296.0
+offset_top = -212.0
+offset_right = -200.0
+offset_bottom = -116.0
+grow_horizontal = 0
+grow_vertical = 0
+tooltip_text = "Raccogli [E]"
+focus_mode = 0
+theme_type_variation = &"RoundAction"
+expand_icon = true
+icon_alignment = 1
+
 [node name="Attack" type="Button" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1

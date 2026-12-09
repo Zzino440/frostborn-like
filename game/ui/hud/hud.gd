@@ -2,7 +2,10 @@ extends CanvasLayer
 ## HUD di gioco (bozza "Esplorazione" kit D del canvas UI, docs/ui.md): joystick, Zaino in basso al centro,
 ## Attacco e 5 slot rapidi in basso a destra. Si aggiorna coi segnali del giocatore, mai a ogni frame.
 ## Slot rapidi provvisori: i primi 5 oggetti da impugnare dello zaino, in ordine (assegnarli a mano: da fare).
-## Tastiera: I/Tab zaino, Spazio attacco, 1–5 slot rapidi, 0 mani vuote.
+## Pulsante contestuale (Gather): compare vicino a un nodo risorsa se l'attrezzo giusto è nello zaino, ne mostra l'icona;
+## tenuto premuto ripete i colpi.
+## Attacco e Raccogli tenuti premuti fanno colpi di fila senza pause.
+## Tastiera: I/Tab zaino, Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
 
 const QUICK_COUNT := 5
 
@@ -10,6 +13,7 @@ var _player: Node
 var _quick: Array[ItemSlot] = []
 
 @onready var _attack: Button = %Attack
+@onready var _gather: Button = %Gather
 @onready var _inventory: Control = %InventoryPanel
 
 
@@ -27,7 +31,11 @@ func _ready() -> void:
 
 func bind(player: Node) -> void:
 	_player = player
-	_attack.pressed.connect(player.attack)
+	_attack.button_down.connect(func(): player.attacking = true)
+	_attack.button_up.connect(func(): player.attacking = false)
+	_gather.button_down.connect(func(): player.gathering = true)
+	_gather.button_up.connect(func(): player.gathering = false)
+	player.target_changed.connect(_refresh.unbind(1))
 	player.inventory.changed.connect(_refresh)
 	player.held_changed.connect(_refresh.unbind(1))
 	_inventory.bind(player)
@@ -36,13 +44,19 @@ func bind(player: Node) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if not key or not key.pressed or key.echo or not _player:
+	if not key or key.echo or not _player:
+		return
+	if key.keycode == KEY_E:
+		_player.gathering = key.pressed
+		return
+	if key.keycode == KEY_SPACE:
+		_player.attacking = key.pressed
+		return
+	if not key.pressed:
 		return
 	match key.keycode:
 		KEY_I, KEY_TAB:
 			_inventory.visible = not _inventory.visible
-		KEY_SPACE:
-			_player.attack()
 		KEY_0:
 			_player.hold_item(null)
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
@@ -68,3 +82,8 @@ func _refresh() -> void:
 	var armed: bool = _player.can_attack()
 	_attack.disabled = not armed
 	_attack.icon = _player.held.icon if armed else null
+	var tool: ItemData = _player.tool_for(_player.target)
+	_gather.visible = tool != null
+	_gather.icon = tool.icon if tool else null
+	if not tool:
+		_player.gathering = false  # il bersaglio è sparito sotto il dito: button_up potrebbe non arrivare

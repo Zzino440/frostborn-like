@@ -16,10 +16,37 @@ var hand_r: BoneAttachment3D           ## qui si agganciano attrezzi e armi tenu
 
 var _tree: AnimationTree
 var _held: Node3D
+var _chain_input := 0                  ## quale delle due copie della clip del colpo sta suonando
+
+const CHAIN_XFADE := 0.2
 
 func strike() -> void:
 	if not is_striking():
+		_strike_clip(_chain_input).use_custom_timeline = false
 		_tree["parameters/strike/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+
+
+## Colpi di fila (player.gd → _strike_loop): a colpo in corso fa ripartire la clip dal secondo `from`
+## con una dissolvenza incrociata (CHAIN_XFADE) dalla posa attuale, senza ripassare dalla posa di partenza.
+## Due copie della clip in un AnimationNodeTransition: una sfuma via mentre l'altra riparte.
+## La partenza a metà clip usa la timeline personalizzata del nodo: un TimeSeek farebbe chiudere il OneShot.
+func chain_strike(from: float) -> void:
+	_chain_input = 1 - _chain_input
+	var clip := _strike_clip(_chain_input)
+	clip.use_custom_timeline = from > 0.0
+	clip.start_offset = from
+	clip.timeline_length = _tree.get_animation(clip.animation).length - from
+	clip.stretch_time_scale = false
+	_tree["parameters/chain/transition_request"] = str(_chain_input)
+
+
+func _strike_clip(index: int) -> AnimationNodeAnimation:
+	return (_tree.tree_root as AnimationNodeBlendTree).get_node(StringName("strike_clip_%d" % index))
+
+
+## Dissolvenza d'uscita del colpo attuale: per ripartire prima che il corpo torni in posa.
+func strike_fadeout() -> float:
+	return ((_tree.tree_root as AnimationNodeBlendTree).get_node(&"strike") as AnimationNodeOneShot).fadeout_time
 
 func is_striking() -> bool:
 	return _tree["parameters/strike/active"] or _tree["parameters/strike/request"] == AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
@@ -34,8 +61,7 @@ func set_strike_animation(clip: Animation) -> void:
 	var strike := tree.get_node(&"strike")
 	strike.fadein_time = 0.06 if clip == SPEAR_THRUST else 0.18
 	strike.fadeout_time = 0.10 if clip == SPEAR_THRUST else 0.23
-	var strike_clip := tree.get_node(&"strike_clip") as AnimationNodeAnimation
-	var old := _tree.get_animation(strike_clip.animation)
+	var old := _tree.get_animation((tree.get_node(&"strike_clip_0") as AnimationNodeAnimation).animation)
 	for track in old.get_track_count():
 		strike.set_filter_path(old.track_get_path(track), false)
 	var clip_name := &""
@@ -46,7 +72,8 @@ func set_strike_animation(clip: Animation) -> void:
 	if clip_name.is_empty():
 		clip_name = StringName("strike_%d" % library.get_animation_list().size())
 		library.add_animation(clip_name, clip)
-	strike_clip.animation = StringName("body/" + clip_name)
+	for i in 2:
+		(tree.get_node(StringName("strike_clip_%d" % i)) as AnimationNodeAnimation).animation = StringName("body/" + clip_name)
 	for track in clip.get_track_count():
 		strike.set_filter_path(clip.track_get_path(track), true)
 	strike.filter_enabled = true
@@ -160,15 +187,22 @@ func _setup_animations(model: Node3D) -> void:
 	root.connect_node(&"grip", 0, previous)
 	root.connect_node(&"grip", 1, &"curl")
 	previous = &"grip"
-	var strike_clip := AnimationNodeAnimation.new()
-	strike_clip.animation = &"body/pickaxe_strike"
+	# Colpo: due copie della stessa clip in un Transition, per i colpi di fila (chain_strike).
+	var chain := AnimationNodeTransition.new()
+	chain.xfade_time = CHAIN_XFADE
+	root.add_node(&"chain", chain)
+	for i in 2:
+		var strike_clip := AnimationNodeAnimation.new()
+		strike_clip.animation = &"body/pickaxe_strike"
+		root.add_node(StringName("strike_clip_%d" % i), strike_clip)
+		chain.add_input(str(i))
+		root.connect_node(&"chain", i, StringName("strike_clip_%d" % i))
 	var strike := AnimationNodeOneShot.new()
 	strike.fadein_time = 0.18
 	strike.fadeout_time = 0.23
-	root.add_node(&"strike_clip", strike_clip)
 	root.add_node(&"strike", strike)
 	root.connect_node(&"strike", 0, previous)
-	root.connect_node(&"strike", 1, &"strike_clip")
+	root.connect_node(&"strike", 1, &"chain")
 	root.connect_node(&"output", 0, &"strike")
 
 	_tree = AnimationTree.new()
@@ -182,3 +216,4 @@ func _setup_animations(model: Node3D) -> void:
 	add_child(_tree)
 	_tree.root_node = _tree.get_path_to(model)
 	_tree.active = true
+	_tree["parameters/chain/transition_request"] = "0"  # il Transition parte senza stato: senza questo il colpo non suona

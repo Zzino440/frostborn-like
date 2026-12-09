@@ -5,14 +5,21 @@ extends CharacterBody3D
 @export var speed := 4.5               ## metri al secondo
 @export var acceleration := 30.0
 @export var turn_speed := 12.0         ## quanto in fretta si gira verso la direzione di marcia
+@export var reach := 1.2               ## raggio in cui un nodo risorsa è a portata del pulsante contestuale
 
 signal held_changed(item: ItemData)
+signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
 
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
 @onready var model: CharacterModel = $Visual/CharacterModel
 @onready var inventory: Inventory = $Inventory
 
 var held: ItemData                     ## oggetto in mano (null = mani vuote)
+var target: ResourceNode               ## nodo risorsa più vicino a portata
+var gathering := false                 ## pulsante contestuale tenuto premuto: colpi di fila
+var attacking := false                 ## pulsante Attacco tenuto premuto: colpi di fila
+var _busy := false                     ## a metà raccolta: niente movimento né cambio di bersaglio
+var _reach_query := PhysicsShapeQueryParameters3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -27,20 +34,99 @@ func hold_item(item: ItemData) -> void:
 	held_changed.emit(held)
 
 
-## Pulsante Attacco: colpisce solo con un'arma in mano. Gli attrezzi colpiscono dal pulsante contestuale (da fare).
+## Pulsante Attacco: colpisce solo con un'arma in mano. Gli attrezzi colpiscono dal pulsante contestuale.
 func can_attack() -> bool:
 	return held != null and held.kind == ItemData.Kind.WEAPON and held.strike != null
 
 
+## Un colpo d'arma; finché `attacking` resta vero (pulsante tenuto premuto) i colpi continuano senza pause.
 func attack() -> void:
-	if can_attack():
-		model.strike()
+	if not can_attack() or _busy or model.is_striking():
+		return
+	_busy = true
+	await _strike_loop(held, func() -> void: pass, func() -> bool: return attacking and can_attack())
+	_busy = false
+
+
+## Attrezzo dello zaino che serve per il nodo (null = non c'è o manca l'attrezzo).
+func tool_for(node: ResourceNode) -> ItemData:
+	return node.tool if node and inventory.has_item(node.tool) else null
+
+
+## Pulsante contestuale: prende l'attrezzo dallo zaino solo per il gesto, senza toccare `held`
+## (l'arma resta quella sul pulsante Attacco), si mette alla distanza su cui il colpo è cotto e colpisce.
+## Il materiale entra nello zaino all'impatto; finito il colpo torna in mano l'arma.
+func gather() -> void:
+	var node := target
+	var tool := tool_for(node)
+	if _busy or not tool or model.is_striking():
+		return
+	_busy = true
+	velocity = Vector3.ZERO
+	var to := node.global_position - global_position
+	var offset := Vector3(tool.target_offset.x, 0.0, tool.target_offset.y)
+	var yaw := atan2(-to.x, -to.z) - atan2(-offset.x, -offset.z)
+	var stand := node.global_position - offset.rotated(Vector3.UP, yaw)
+	stand.y = global_position.y
+	var turn := visual.rotation.y + wrapf(yaw - visual.rotation.y, -PI, PI)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, "global_position", stand, 0.15)
+	tween.tween_property(visual, "rotation:y", turn, 0.15)
+	await tween.finished
+
+	model.set_strike_animation(tool.strike)
+	model.hold(tool.held_scene.instantiate())
+	var alive: WeakRef = weakref(node)            # la lambda non deve tenere il nodo: sparisce all'ultimo colpo
+	await _strike_loop(tool, _harvest.bind(node),
+			func() -> bool: return gathering and alive.get_ref() != null and not alive.get_ref().is_queued_for_deletion())
+	model.hold(held.held_scene.instantiate() if held else null)
+	if held and held.strike:
+		model.set_strike_animation(held.strike)
+	_busy = false
+
+
+## Colpi di fila: a ogni colpo chiama on_impact all'impatto; se again() è ancora vero, a `chain_at`
+## il colpo riparte da `chain_from` sfumando (ItemData), così il gesto è continuo e non torna in posa.
+func _strike_loop(item: ItemData, on_impact: Callable, again: Callable) -> void:
+	var restart_at := item.chain_at if item.chain_at > 0.0 else item.strike.length - model.strike_fadeout()
+	restart_at = maxf(restart_at, item.impact_time)
+	var time := 0.0
+	model.strike()
+	while true:
+		await get_tree().create_timer(maxf(item.impact_time - time, 0.0)).timeout
+		on_impact.call()
+		await get_tree().create_timer(restart_at - maxf(item.impact_time, time)).timeout
+		if not again.call():
+			break
+		time = item.chain_from
+		model.chain_strike(time)
+	while model.is_striking():
+		await get_tree().process_frame
+
+
+## Impatto dell'attrezzo: il materiale entra nello zaino; all'ultimo colpo il nodo non è più il bersaglio.
+func _harvest(node: ResourceNode) -> void:
+	if not is_instance_valid(node):
+		return
+	var drop := node.drop
+	var leftover := inventory.add_item(drop, node.hit())
+	if leftover > 0:
+		print("Zaino pieno: persi %d %s" % [leftover, drop.display_name])  # a terra quando ci saranno gli oggetti a terra
+	if node.is_queued_for_deletion():
+		target = null
+		target_changed.emit(null)
 
 
 func _physics_process(delta: float) -> void:
+	if not _busy:
+		_update_target()
+		if gathering:
+			gather()
+		elif attacking:
+			attack()
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dir := Vector3(input.x, 0.0, input.y)
-	if model.is_striking():
+	if model.is_striking() or _busy:
 		dir = Vector3.ZERO
 		velocity.x = 0
 		velocity.z = 0
@@ -59,3 +145,25 @@ func _physics_process(delta: float) -> void:
 	if dir.length_squared() > 0.01:
 		var yaw := atan2(-dir.x, -dir.z)
 		visual.rotation.y = lerp_angle(visual.rotation.y, yaw, 1.0 - exp(-turn_speed * delta))
+
+
+## Interroga la fisica invece di usare un Area3D: con Jolt le aree non vedono i corpi statici (alberi, rocce).
+func _update_target() -> void:
+	if not _reach_query.shape:
+		var sphere := SphereShape3D.new()
+		sphere.radius = reach
+		_reach_query.shape = sphere
+		_reach_query.exclude = [get_rid()]
+	_reach_query.transform = Transform3D(Basis(), global_position + Vector3(0.0, 0.9, 0.0))
+	var best: ResourceNode
+	var best_distance := INF
+	for hit in get_world_3d().direct_space_state.intersect_shape(_reach_query, 16):
+		var node := hit.collider as ResourceNode
+		if node and not node.is_queued_for_deletion():
+			var distance := global_position.distance_squared_to(node.global_position)
+			if distance < best_distance:
+				best = node
+				best_distance = distance
+	if best != target:
+		target = best
+		target_changed.emit(target)

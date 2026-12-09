@@ -3,13 +3,11 @@ extends Node3D
 ## Per ora c'è solo la base; uscendo nella nebbia si registra l'evento (la mappa del mondo non c'è ancora).
 
 @export var start_map: PackedScene = preload("res://game/world/base/base.tscn")
-## Zaino iniziale finché non c'è la raccolta (TODO.md → "Verso il giocabile").
+## Zaino iniziale (provvisorio): gli attrezzi per raccogliere e un'arma; legno e pietra si raccolgono.
 @export var starter_items: Dictionary[ItemData, int] = {
 	preload("res://data/items/tools/tool_pickaxe_base.tres"): 1,
 	preload("res://data/items/tools/tool_axe_base.tres"): 1,
 	preload("res://data/items/weapons/weapon_spear_base.tres"): 1,
-	preload("res://data/items/resources/res_wood_base.tres"): 140,
-	preload("res://data/items/resources/res_stone_base.tres"): 45,
 }
 
 var map: GameMap

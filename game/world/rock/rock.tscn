@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://game/systems/harvest/resource_node.gd" id="rn_script"]
+[ext_resource type="Resource" path="res://data/items/tools/tool_pickaxe_base.tres" id="rn_tool"]
+[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="rn_drop"]
+
 [sub_resource type="StandardMaterial3D" id="stone"]
 albedo_color = Color(0.42, 0.41, 0.38, 1)
 roughness = 0.9
@@ -15,6 +19,11 @@ rings = 4
 radius = 0.45
 
 [node name="Rock" type="StaticBody3D"]
+script = ExtResource("rn_script")
+tool = ExtResource("rn_tool")
+drop = ExtResource("rn_drop")
+drop_per_hit = 2
+hits = 4
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
 mesh = SubResource("mesh")
