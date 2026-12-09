@@ -52,7 +52,7 @@ Fai anche 0,45 (più vicina all'originale) se l'utente vuole confrontare. Manda 
 1. `"<Godot console exe>" --headless --path . --import` (percorso in CLAUDE.md). Gli OGG restano senza loop: la scaletta la gestisce `MusicPlayer`.
 2. Nella scena della mappa aggiungi gli OGG all'array `tracks` del nodo `Music` (`MusicPlayer`, `game/systems/audio/music_player.gd`); se la mappa non ha il nodo, crealo come nella base (`game/world/base/base.tscn`).
 3. Verifica headless: script nello scratchpad (`extends SceneTree`) che istanzia la scena, controlla `tracks.size()`, e un secondo che fa `seek` a fine brano e stampa `volume_linear` dei due player per ~12 s (`--audio-driver Dummy`): il vecchio scende, il nuovo sale, poi il vecchio si ferma.
-4. L'utente ascolta con F5. Volume di sottofondo: bus `Music` in `default_bus_layout.tres` (oggi -12 dB); durata della dissolvenza: `crossfade_time` del nodo (8 s).
+4. L'utente ascolta con F5. Volume di sottofondo: bus `Music` in `default_bus_layout.tres` (oggi -24 dB); durata della dissolvenza: `crossfade_time` del nodo (8 s).
 5. Aggiorna `docs/world.md` (musica della mappa) e "Stato del lavoro" in CLAUDE.md.
 
 ## Problemi noti

@@ -27,6 +27,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 - [ ] Skill per kit modulari d'ambiente (catacombe…).
 - [ ] Personaggio vero con scheletro e animazioni (piano in `docs/character.md`); animazioni da fermo/camminata con un attrezzo in mano; mano sinistra sul manico nelle animazioni d'azione a due mani.
 - [ ] Interfaccia: `Theme` in Godot (`docs/ui.md`).
+- [ ] Schermata Impostazioni (non esiste ancora) con slider del volume della musica, poi effetti e generale: agisce sul bus `Music` (`AudioServer.set_bus_volume_db` con `linear_to_db`, a zero muto), valore salvato e ricaricato all'avvio. Oggi il volume è fisso a -24 dB in `default_bus_layout.tres` (skill `godot-prompter:audio-system` → audio settings).
 - [ ] Ricontrollare il ritmo dei colpi di fila: accetta ogni 0,9 s (prima 1,33), piccone ogni 1,2 s (prima 1,63). Se è troppo veloce, abbassare `chain_from` (o alzare `chain_at`) in `data/items/tools/*.tres` per ripartire più indietro nella carica (`docs/gameplay.md` → Raccolta).
 - [ ] Rifinitura leggera dei giacimenti di ferro e rame (accettati così il 2026-12-09, da rivedere più avanti): dalla camera di gioco (12 m) il minerale si legge ma è piccolo, valutare alone più largo o cristalli più grandi (`halo_radius`, `socket_radius` nei materiali in `assets/environment/rocks/ore/`, misure in `tools/blender/make_ore_lump.py`); sul fianco ripido della roccia qualche blocchetto sporge dal bordo della cavità (`docs/gameplay.md` → "Rocce = giacimenti").
 - [ ] Verificare con F5 la reazione ai colpi (schegge, polvere, oscillazione del pino) e regolarla a occhio: quantità, misure e colori in `game/systems/harvest/hit_fx_*.tscn`, punto d'uscita e oscillazione nelle scene di pini e rocce (`hit_height`, `hit_radius`, `sway_deg`). Poi il suono del colpo (`docs/gameplay.md` → "Reazione ai colpi").
@@ -44,6 +45,11 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 - [ ] **Rivedere il budget complessivo del gioco** quando sapremo quanti modelli e asset ci saranno (oggetti × varianti di materiale, ambiente, personaggi).
   Oggi: budget per singolo modello in `art/style-guide.md` → "Budget modelli 3D" (piccone 0,22 MB). Da stimare: peso dell'APK e VRAM per scena.
   Leve se si sfora: atlas di texture condivise tra oggetti simili, varianti di materiale che riusano la mesh e cambiano solo il colore, `size_limit` delle texture nell'import di Godot, LOD sugli oggetti grandi.
+
+- [ ] **Provare almeno una volta gli effetti sonori generati in locale** (Stable Audio Open 1.0 in ComfyUI, già supportato di serie; alternativa MMAudio per i suoni di contatto).
+  Perché: oggi gli impatti (piccone, accetta) usano campioni CC0 registrati con variazione in Godot (`AudioStreamRandomizer`); ACE-Step, che usiamo per la musica, non va bene per gli effetti (fa solo musica).
+  Test: generare ~8 colpi di piccone su roccia, tenere i 3 migliori, ripulirli (taglio, dissolvenza di 2–5 ms) e confrontarli in gioco con F5 contro i campioni CC0. Se non si sente la differenza, usare la generazione anche per ambienti e loop (vento, fuoco, acqua), dove rende meglio.
+  Licenza: Stability AI Community License (gratuita sotto 1 M$ di ricavi annui).
 
 ## Addon da valutare
 
