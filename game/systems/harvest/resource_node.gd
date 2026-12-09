@@ -16,6 +16,13 @@ signal depleted
 @export var hits := 4                  ## colpi prima che sparisca
 @export var falls := false             ## all'ultimo colpo il modello cade, lontano da chi colpisce, e sprofonda
 @export var stump: PackedScene         ## resta al suo posto dopo l'ultimo colpo (null = niente)
+@export var hit_fx: PackedScene        ## particelle a ogni colpo (hit_fx_wood / hit_fx_stone; null = niente)
+@export var hit_height := 0.5          ## altezza dai piedi del nodo a cui l'attrezzo tocca (dove partono le particelle)
+@export var hit_radius := 0.3          ## distanza dal centro della superficie colpita (tronco, fianco della roccia)
+@export_range(0.0, 5.0) var sway_deg := 0.0  ## a ogni colpo (non l'ultimo) il modello si inclina di tanto lontano da chi colpisce e torna oscillando
+
+var _sway: Tween
+var _model_basis: Basis
 
 
 ## Un colpo da `from` (posizione di chi colpisce): restituisce quante unità di `drop` dà.
@@ -25,8 +32,14 @@ func hit(from := Vector3.ZERO) -> int:
 	if hits <= 0:
 		return 0
 	hits -= 1
+	_hit_fx(from)
+	if hits > 0 and sway_deg > 0.0:
+		_sway_from(from)
 	if hits == 0:
 		depleted.emit()
+		if _sway:
+			_sway.kill()
+			$Model.basis = _model_basis
 		if falls:
 			_fall(from)
 		if stump:
@@ -35,6 +48,43 @@ func hit(from := Vector3.ZERO) -> int:
 			s.global_transform = global_transform
 		queue_free()
 	return drop_per_hit
+
+
+## Particelle sulla superficie verso chi colpisce, a `hit_height`: la scena guarda (-z) verso di lui.
+## Vanno nel genitore, così restano anche quando il nodo sparisce all'ultimo colpo.
+func _hit_fx(from: Vector3) -> void:
+	if hit_fx == null:
+		return
+	var toward := from - global_position
+	toward.y = 0.0
+	toward = toward.normalized() if toward.length_squared() > 0.0001 else Vector3.BACK
+	var at := global_position + toward * hit_radius * global_basis.get_scale().x + Vector3.UP * hit_height
+	var fx := hit_fx.instantiate() as Node3D
+	var parent := get_parent() as Node3D
+	fx.transform = parent.global_transform.affine_inverse() * Transform3D(Basis.looking_at(toward), at)  # prima di entrare: le particelle partono subito
+	parent.add_child(fx)
+
+
+## Oscillazione smorzata attorno alla base: si inclina lontano da chi colpisce e torna in ~0,45 s.
+func _sway_from(from: Vector3) -> void:
+	var model := $Model as Node3D
+	if _sway:
+		_sway.kill()
+		model.basis = _model_basis
+	else:
+		_model_basis = model.basis
+	var away := global_position - from
+	away.y = 0.0
+	if away.length_squared() < 0.0001:
+		return
+	var axis := global_basis.inverse() * Vector3.UP.cross(away.normalized())  # +angolo = cima verso `away`
+	axis = axis.normalized()
+	var base := _model_basis
+	var amp := deg_to_rad(sway_deg)
+	_sway = create_tween()
+	_sway.tween_method(func(t: float) -> void:
+		model.basis = Basis(axis, amp * exp(-5.0 * t) * sin(t * TAU * 2.6)) * base, 0.0, 0.45, 0.45)
+	_sway.tween_callback(func() -> void: model.basis = base)
 
 
 ## Il modello passa a un nodo suo (sopravvive al nodo risorsa): ruota attorno alla base come un albero

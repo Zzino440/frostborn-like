@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/systems/harvest/hit_fx_wood.tscn" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="needle_mat"]
+cull_mode = 2
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="needle_mesh"]
+material = SubResource("needle_mat")
+size = Vector3(0.015, 0.11, 0.004)
+
+[sub_resource type="Gradient" id="needle_colors"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.4, 0.44, 0.22, 1, 0.52, 0.5, 0.28, 1, 0.64, 0.56, 0.34, 1)
+
+[sub_resource type="Curve" id="needle_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.8, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="HitFxPine" instance=ExtResource("1")]
+
+[node name="Needles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0.15)
+emitting = false
+amount = 12
+lifetime = 1.6
+one_shot = true
+explosiveness = 0.6
+randomness = 0.6
+local_coords = false
+mesh = SubResource("needle_mesh")
+emission_shape = 3
+emission_box_extents = Vector3(2.0, 1.2, 2.0)
+direction = Vector3(0, -1, 0)
+spread = 30.0
+gravity = Vector3(0, -2.0, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
+damping_min = 0.8
+damping_max = 1.4
+angular_velocity_min = -360.0
+angular_velocity_max = 360.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("needle_scale")
+color_initial_ramp = SubResource("needle_colors")
