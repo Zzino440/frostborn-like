@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://game/world/map_edge/map_edge.gd" id="7_picri"]
 [ext_resource type="PackedScene" path="res://game/world/rock/rock_iron.tscn" id="8_iron"]
 [ext_resource type="PackedScene" path="res://game/world/rock/rock_copper.tscn" id="9_copper"]
+[ext_resource type="PackedScene" path="res://game/world/pickup/pickup_branch.tscn" id="pickup_branch"]
+[ext_resource type="PackedScene" path="res://game/world/pickup/pickup_stone.tscn" id="pickup_stone"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1
@@ -672,3 +674,365 @@ script = ExtResource("7_picri")
 
 [node name="SpawnPoint" type="Marker3D" parent="." unique_id=1183971291]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="Pickups" type="Node3D" parent="Props"]
+
+[node name="PickupBranch1" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-1.02303874492645, 0.0, 0.1320548504591, 0.0, 1.03152644634247, 0.0, -0.1320548504591, 0.0, -1.02303874492645, -38.5336418151855, 0.19680637121201, -12.4786510467529)
+
+[node name="PickupStone2" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-1.08263862133026, 0.0, -0.32811856269836, 0.0, 1.13126838207245, 0.0, 0.32811856269836, 0.0, -1.08263862133026, -35.4157791137695, 0.16086363792419, 11.1112594604492)
+
+[node name="PickupBranch3" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.88375174999237, 0.0, 0.56174618005753, 0.0, 1.04717516899109, 0.0, -0.56174618005753, 0.0, 0.88375174999237, 34.2380447387695, -0.52191913127899, -42.8723258972168)
+
+[node name="PickupStone4" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.84346705675125, 0.0, -0.63575410842896, 0.0, 1.05622911453247, 0.0, 0.63575410842896, 0.0, -0.84346705675125, -29.8844566345215, 0.44665622711182, 14.2477340698242)
+
+[node name="PickupBranch5" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.79994356632233, 0.0, 0.88138866424561, 0.0, 1.19027543067932, 0.0, -0.88138866424561, 0.0, 0.79994356632233, 21.9935302734375, -0.73569881916046, 15.9705505371094)
+
+[node name="PickupStone6" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.56549340486526, 0.0, 0.99681878089905, 0.0, 1.14604997634888, 0.0, -0.99681878089905, 0.0, 0.56549340486526, -9.92797088623047, 0.8338817358017, -14.0939788818359)
+
+[node name="PickupBranch7" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(1.00779223442078, 0.0, -0.17394727468491, 0.0, 1.02269387245178, 0.0, 0.17394727468491, 0.0, 1.00779223442078, 17.8012542724609, -0.16735243797302, -16.6930522918701)
+
+[node name="PickupStone8" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.47742119431496, 0.0, -0.85288947820663, 0.0, 0.97742080688477, 0.0, 0.85288947820663, 0.0, -0.47742119431496, -3.65901947021484, -0.29463160037994, 21.6371307373047)
+
+[node name="PickupBranch9" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.88747692108154, 0.0, 0.73825132846832, 0.0, 1.15439605712891, 0.0, -0.73825132846832, 0.0, 0.88747692108154, 34.0060424804688, -0.24119788408279, -9.93717193603516)
+
+[node name="PickupStone10" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.60572147369385, 0.0, -0.87018823623657, 0.0, 1.06024813652039, 0.0, 0.87018823623657, 0.0, 0.60572147369385, -29.8860931396484, 0.16177779436111, -24.8647918701172)
+
+[node name="PickupBranch11" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.66896343231201, 0.0, 0.7483201622963, 0.0, 1.00374054908752, 0.0, -0.7483201622963, 0.0, -0.66896343231201, -22.2755584716797, 0.14978037774563, 32.7210998535156)
+
+[node name="PickupStone12" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-1.18100321292877, 0.0, 0.12888015806675, 0.0, 1.18801462650299, 0.0, -0.12888015806675, 0.0, -1.18100321292877, -42.9653244018555, 0.94791167974472, 31.8173294067383)
+
+[node name="PickupBranch13" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.17533521354198, 0.0, 1.1627551317215, 0.0, 1.17590045928955, 0.0, -1.1627551317215, 0.0, 0.17533521354198, -39.7932662963867, -0.36467817425728, -22.1183414459229)
+
+[node name="PickupStone14" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(1.09567940235138, 0.0, 0.25781786441803, 0.0, 1.125603556633, 0.0, -0.25781786441803, 0.0, 1.09567940235138, -27.8605918884277, -0.00808456912637, 2.57233047485352)
+
+[node name="PickupBranch15" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.26225760579109, 0.0, -0.95437377691269, 0.0, 0.98975163698196, 0.0, 0.95437377691269, 0.0, -0.26225760579109, 11.5999984741211, -0.25897866487503, -32.034107208252)
+
+[node name="PickupStone16" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.28718665242195, 0.0, 0.84754157066345, 0.0, 0.89487588405609, 0.0, -0.84754157066345, 0.0, 0.28718665242195, -18.980936050415, 0.04571064934134, 38.2513275146484)
+
+[node name="PickupBranch17" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(1.01487648487091, 0.0, 0.08636268228292, 0.0, 1.0185444355011, 0.0, -0.08636268228292, 0.0, 1.01487648487091, 20.4412460327148, -0.55175733566284, -43.8417320251465)
+
+[node name="PickupStone18" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.37013298273087, 0.0, 0.97166222333908, 0.0, 1.03977203369141, 0.0, -0.97166222333908, 0.0, -0.37013298273087, 3.89373779296875, -0.45579412579536, 25.2010116577148)
+
+[node name="PickupBranch19" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.59984570741653, 0.0, 0.62600380182266, 0.0, 0.8670037984848, 0.0, -0.62600380182266, 0.0, 0.59984570741653, -23.4599437713623, 0.47466737031937, -20.9888000488281)
+
+[node name="PickupStone20" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.1888490319252, 0.0, -1.0591459274292, 0.0, 1.07585036754608, 0.0, 1.0591459274292, 0.0, 0.1888490319252, 16.0907897949219, 0.01389821618795, -23.2195167541504)
+
+[node name="PickupBranch21" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.98605179786682, 0.0, 0.01504915487021, 0.0, 0.9861666560173, 0.0, -0.01504915487021, 0.0, -0.98605179786682, 0.08574676513672, -0.39997911453247, 30.2397003173828)
+
+[node name="PickupStone22" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.03648839890957, 0.0, 0.94080245494843, 0.0, 0.94150978326797, 0.0, -0.94080245494843, 0.0, 0.03648839890957, 37.9941558837891, -0.11118624359369, 26.7451477050781)
+
+[node name="PickupBranch23" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(1.0640230178833, 0.0, -0.01072842627764, 0.0, 1.06407713890076, 0.0, 0.01072842627764, 0.0, 1.0640230178833, 6.7833137512207, 0.05744235962629, -36.0352821350098)
+
+[node name="PickupStone24" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.91130608320236, 0.0, -0.38119202852249, 0.0, 0.98781889677048, 0.0, 0.38119202852249, 0.0, 0.91130608320236, -2.25876998901367, 0.30458888411522, -42.239070892334)
+
+[node name="PickupBranch25" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.89209818840027, 0.0, -0.79270219802856, 0.0, 1.19340515136719, 0.0, 0.79270219802856, 0.0, 0.89209818840027, 27.840202331543, -0.24861361086369, -8.85557174682617)
+
+[node name="PickupStone26" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.68478512763977, 0.0, -0.77094686031342, 0.0, 1.03115940093994, 0.0, 0.77094686031342, 0.0, -0.68478512763977, -33.1828193664551, 0.27662196755409, 40.7998809814453)
+
+[node name="PickupBranch27" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.13545092940331, 0.0, -0.8454110622406, 0.0, 0.85619324445724, 0.0, 0.8454110622406, 0.0, 0.13545092940331, -24.5441799163818, -0.07550583779812, 0.29765319824219)
+
+[node name="PickupStone28" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.83303731679916, 0.0, -0.75883078575134, 0.0, 1.12684309482574, 0.0, 0.75883078575134, 0.0, -0.83303731679916, -15.33180809021, 0.56097513437271, -22.6641120910645)
+
+[node name="PickupBranch29" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.17217780649662, 0.0, 0.99763572216034, 0.0, 1.01238441467285, 0.0, -0.99763572216034, 0.0, -0.17217780649662, -3.17885971069336, 0.75510293245316, -31.4116020202637)
+
+[node name="PickupStone30" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.90105152130127, 0.0, 0.59583389759064, 0.0, 1.08023691177368, 0.0, -0.59583389759064, 0.0, 0.90105152130127, -2.85781478881836, 0.69199615716934, -29.9225578308105)
+
+[node name="PickupBranch31" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.66424679756165, 0.0, 0.5887798666954, 0.0, 0.8876291513443, 0.0, -0.5887798666954, 0.0, 0.66424679756165, -43.8089179992676, -0.30088084936142, -17.8796272277832)
+
+[node name="PickupStone32" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.09494921565056, 0.0, 1.01504600048065, 0.0, 1.01947724819183, 0.0, -1.01504600048065, 0.0, 0.09494921565056, -31.6916847229004, 0.55924731492996, 25.7121047973633)
+
+[node name="PickupBranch33" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.32097595930099, 0.0, -0.92427158355713, 0.0, 0.97841888666153, 0.0, 0.92427158355713, 0.0, -0.32097595930099, 32.1191177368164, -0.69916445016861, 14.2327041625977)
+
+[node name="PickupStone34" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.27494215965271, 0.0, 1.11117959022522, 0.0, 1.14468908309937, 0.0, -1.11117959022522, 0.0, 0.27494215965271, -25.3521575927734, 0.08342686295509, 31.4455947875977)
+
+[node name="PickupBranch35" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.72341901063919, 0.0, -0.52482038736343, 0.0, 0.89374017715454, 0.0, 0.52482038736343, 0.0, -0.72341901063919, 14.8185958862305, 0.01963311433792, -14.7632789611816)
+
+[node name="PickupStone36" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.69381266832352, 0.0, -0.88406622409821, 0.0, 1.1238100528717, 0.0, 0.88406622409821, 0.0, -0.69381266832352, -8.52555465698242, -0.09941770136356, 19.6861038208008)
+
+[node name="PickupBranch37" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.92232489585876, 0.0, -0.27561461925507, 0.0, 0.96262490749359, 0.0, 0.27561461925507, 0.0, 0.92232489585876, 19.8014335632324, -0.5921106338501, 43.1412811279297)
+
+[node name="PickupStone38" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.99917078018188, 0.0, -0.32477506995201, 0.0, 1.05062890052795, 0.0, 0.32477506995201, 0.0, 0.99917078018188, -30.8285026550293, 0.58976173400879, 20.2393417358398)
+
+[node name="PickupBranch39" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.64540934562683, 0.0, -0.80115652084351, 0.0, 1.0287880897522, 0.0, 0.80115652084351, 0.0, -0.64540934562683, 2.26850128173828, 0.02061366476119, -0.23855209350586)
+
+[node name="PickupStone40" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.51795947551727, 0.0, -0.77585244178772, 0.0, 0.93286061286926, 0.0, 0.77585244178772, 0.0, 0.51795947551727, 22.8031845092773, -0.0508986338973, -29.5522499084473)
+
+[node name="PickupBranch41" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(1.07894611358643, 0.0, 0.38143441081047, 0.0, 1.14438498020172, 0.0, -0.38143441081047, 0.0, 1.07894611358643, -16.5365085601807, -0.09820752590895, 24.2280426025391)
+
+[node name="PickupStone42" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.60057431459427, 0.0, 0.68903791904449, 0.0, 0.91403651237488, 0.0, -0.68903791904449, 0.0, 0.60057431459427, -40.1405448913574, 0.32311835885048, 19.0942993164063)
+
+[node name="PickupBranch43" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.9017436504364, 0.0, -0.52538102865219, 0.0, 1.0436315536499, 0.0, 0.52538102865219, 0.0, -0.9017436504364, 38.9991989135742, -0.18328811228275, 5.13253784179688)
+
+[node name="PickupStone44" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.5759648680687, 0.0, 0.88813751935959, 0.0, 1.05854797363281, 0.0, -0.88813751935959, 0.0, 0.5759648680687, -42.5111656188965, 0.11951953917742, -0.65390777587891)
+
+[node name="PickupBranch45" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.31071358919144, 0.0, 0.85025525093079, 0.0, 0.90524965524673, 0.0, -0.85025525093079, 0.0, -0.31071358919144, -21.9121589660645, 0.15746852755547, 33.2306289672852)
+
+[node name="PickupStone46" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.9979681968689, 0.0, 0.61532044410706, 0.0, 1.17241621017456, 0.0, -0.61532044410706, 0.0, -0.9979681968689, 31.9256362915039, -0.26007050275803, -27.2279644012451)
+
+[node name="PickupBranch47" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.58992320299149, 0.0, -0.61950033903122, 0.0, 0.85544729232788, 0.0, 0.61950033903122, 0.0, -0.58992320299149, -32.3424301147461, 0.13155801594257, -31.8342170715332)
+
+[node name="PickupStone48" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.31464341282845, 0.0, -1.02852165699005, 0.0, 1.07557308673859, 0.0, 1.02852165699005, 0.0, -0.31464341282845, 6.45095825195313, -0.13939437270164, 33.2291717529297)
+
+[node name="PickupBranch49" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.85632473230362, 0.0, 0.64418148994446, 0.0, 1.07156980037689, 0.0, -0.64418148994446, 0.0, -0.85632473230362, 2.8842887878418, 0.0, 2.7110710144043)
+
+[node name="PickupStone50" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.60697847604752, 0.0, 0.81770724058151, 0.0, 1.01836538314819, 0.0, -0.81770724058151, 0.0, -0.60697847604752, 12.6453895568848, -0.17493548989296, -30.1098556518555)
+
+[node name="PickupBranch51" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.32798662781715, 0.0, -0.84027487039566, 0.0, 0.90201830863953, 0.0, 0.84027487039566, 0.0, -0.32798662781715, -29.4883651733398, 0.4259244799614, -34.6189575195313)
+
+[node name="PickupStone52" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.46872743964195, 0.0, -1.05209982395172, 0.0, 1.15178966522217, 0.0, 1.05209982395172, 0.0, -0.46872743964195, 39.6153869628906, -0.32039722800255, -20.0827579498291)
+
+[node name="PickupBranch53" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.99506598711014, 0.0, -0.04666727408767, 0.0, 0.99615967273712, 0.0, 0.04666727408767, 0.0, 0.99506598711014, -0.74579620361328, 0.40276047587395, -23.1840381622314)
+
+[node name="PickupStone54" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.57951378822327, 0.0, 0.72914701700211, 0.0, 0.93139225244522, 0.0, -0.72914701700211, 0.0, 0.57951378822327, 37.1796722412109, -0.0201927665621, 39.8725662231445)
+
+[node name="PickupBranch55" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-1.02349543571472, 0.0, 0.18509133160114, 0.0, 1.04009699821472, 0.0, -0.18509133160114, 0.0, -1.02349543571472, -15.4470481872559, 0.37350711226463, -8.24333953857422)
+
+[node name="PickupStone56" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.1777478903532, 0.0, 1.06031835079193, 0.0, 1.07511365413666, 0.0, -1.06031835079193, 0.0, 0.1777478903532, 17.6885452270508, -0.40756285190582, 28.5750579833984)
+
+[node name="PickupBranch57" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.40138074755669, 0.0, 0.86952531337738, 0.0, 0.95769554376602, 0.0, -0.86952531337738, 0.0, -0.40138074755669, 0.71537399291992, 0.49909633398056, -10.9411163330078)
+
+[node name="PickupStone58" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.98738950490952, 0.0, -0.44791385531425, 0.0, 1.08423471450806, 0.0, 0.44791385531425, 0.0, -0.98738950490952, -22.6549835205078, -0.08100792020559, 27.681037902832)
+
+[node name="PickupBranch59" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.99111694097519, 0.0, -0.21805626153946, 0.0, 1.01482081413269, 0.0, 0.21805626153946, 0.0, -0.99111694097519, 42.8455505371094, -0.40042406320572, -31.1910781860352)
+
+[node name="PickupStone60" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.21681147813797, 0.0, 0.83286070823669, 0.0, 0.8606184720993, 0.0, -0.83286070823669, 0.0, -0.21681147813797, -23.3004913330078, 0.22618481516838, 21.2463912963867)
+
+[node name="PickupBranch61" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.62879884243011, 0.0, 0.82148343324661, 0.0, 1.03451585769653, 0.0, -0.82148343324661, 0.0, -0.62879884243011, -29.46706199646, 0.42283606529236, 9.31207656860352)
+
+[node name="PickupStone62" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.80630701780319, 0.0, 0.51476693153381, 0.0, 0.95661699771881, 0.0, -0.51476693153381, 0.0, 0.80630701780319, -37.2734489440918, 0.58179408311844, 40.8367462158203)
+
+[node name="PickupBranch63" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.96619939804077, 0.0, -0.43473890423775, 0.0, 1.05949950218201, 0.0, 0.43473890423775, 0.0, -0.96619939804077, 10.7257614135742, -0.74352759122849, 15.719654083252)
+
+[node name="PickupStone64" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.68819105625153, 0.0, 0.62144720554352, 0.0, 0.92725592851639, 0.0, -0.62144720554352, 0.0, 0.68819105625153, -24.1928806304932, 0.06987641751766, 34.6033782958984)
+
+[node name="PickupBranch65" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.11314057558775, 0.0, 1.10194480419159, 0.0, 1.10773777961731, 0.0, -1.10194480419159, 0.0, 0.11314057558775, 6.75044631958008, 0.20069535076618, -30.7650318145752)
+
+[node name="PickupStone66" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.1264016777277, 0.0, 0.84530925750732, 0.0, 0.85470759868622, 0.0, -0.84530925750732, 0.0, -0.1264016777277, -23.3696060180664, 0.3024777173996, -24.9707069396973)
+
+[node name="PickupBranch67" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.14402492344379, 0.0, 1.12165093421936, 0.0, 1.13085985183716, 0.0, -1.12165093421936, 0.0, -0.14402492344379, -39.577320098877, 0.41387468576431, 15.4649124145508)
+
+[node name="PickupStone68" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.00605030590668, 0.0, 1.13741171360016, 0.0, 1.13742780685425, 0.0, -1.13741171360016, 0.0, 0.00605030590668, -34.0915412902832, 0.7869148850441, 25.8648834228516)
+
+[node name="PickupBranch69" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.96161490678787, 0.0, 0.46256339550018, 0.0, 1.0670839548111, 0.0, -0.46256339550018, 0.0, -0.96161490678787, -3.29432678222656, 0.06079214066267, -1.24731826782227)
+
+[node name="PickupStone70" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.71426659822464, 0.0, 0.7003270983696, 0.0, 1.00031733512878, 0.0, -0.7003270983696, 0.0, 0.71426659822464, -1.92881011962891, -0.50281435251236, 12.0019035339355)
+
+[node name="PickupBranch71" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(1.13122236728668, 0.0, -0.27011546492577, 0.0, 1.16302466392517, 0.0, 0.27011546492577, 0.0, 1.13122236728668, -41.3512001037598, 0.82105886936188, 27.2157897949219)
+
+[node name="PickupStone72" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.74760675430298, 0.0, -0.8216849565506, 0.0, 1.11089241504669, 0.0, 0.8216849565506, 0.0, -0.74760675430298, -15.3591613769531, 0.0343127399683, 35.3368377685547)
+
+[node name="PickupBranch73" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.95267200469971, 0.0, -0.16990830004215, 0.0, 0.96770489215851, 0.0, 0.16990830004215, 0.0, -0.95267200469971, -27.8621349334717, 0.04164448007941, 33.7359008789063)
+
+[node name="PickupStone74" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.96929574012756, 0.0, 0.14057758450508, 0.0, 0.97943669557571, 0.0, -0.14057758450508, 0.0, -0.96929574012756, 20.6738433837891, -0.30458474159241, -31.3147201538086)
+
+[node name="PickupBranch75" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.9088072180748, 0.0, 0.20955704152584, 0.0, 0.93265467882156, 0.0, -0.20955704152584, 0.0, 0.9088072180748, 37.7305297851563, -0.47610783576965, -16.9705848693848)
+
+[node name="PickupStone76" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.24669423699379, 0.0, 1.0174081325531, 0.0, 1.04688942432404, 0.0, -1.0174081325531, 0.0, -0.24669423699379, -21.05930519104, -0.00066644325852, 25.6299133300781)
+
+[node name="PickupBranch77" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.44257453083992, 0.0, 0.74248492717743, 0.0, 0.86438190937042, 0.0, -0.74248492717743, 0.0, -0.44257453083992, -25.7822189331055, 0.58434987068176, -7.43825531005859)
+
+[node name="PickupStone78" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.91981267929077, 0.0, 0.02879904769361, 0.0, 0.92026340961456, 0.0, -0.02879904769361, 0.0, 0.91981267929077, -41.7973480224609, 0.22092814743519, 17.4322166442871)
+
+[node name="PickupBranch79" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.62539678812027, 0.0, 0.62221819162369, 0.0, 0.882199883461, 0.0, -0.62221819162369, 0.0, -0.62539678812027, -8.0673713684082, -0.07368418574333, -3.71305847167969)
+
+[node name="PickupStone80" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.7271403670311, 0.0, -0.69642746448517, 0.0, 1.00684869289398, 0.0, 0.69642746448517, 0.0, -0.7271403670311, 10.1631698608398, 0.08665036410093, -27.5666828155518)
+
+[node name="PickupBranch81" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.8857798576355, 0.0, 0.58665084838867, 0.0, 1.06243360042572, 0.0, -0.58665084838867, 0.0, -0.8857798576355, -25.4245738983154, 0.37291321158409, -39.0258255004883)
+
+[node name="PickupStone82" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.11089176684618, 0.0, 1.08992290496826, 0.0, 1.09554958343506, 0.0, -1.08992290496826, 0.0, -0.11089176684618, -36.7385635375977, 0.47227317094803, 14.0700607299805)
+
+[node name="PickupBranch83" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.72795075178146, 0.0, -0.53130733966827, 0.0, 0.90122127532959, 0.0, 0.53130733966827, 0.0, 0.72795075178146, 15.4076843261719, -0.42050892114639, 34.7550811767578)
+
+[node name="PickupStone84" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.8898366689682, 0.0, 0.37092205882072, 0.0, 0.96405005455017, 0.0, -0.37092205882072, 0.0, 0.8898366689682, 12.9893989562988, 0.15893268585205, 4.69004058837891)
+
+[node name="PickupBranch85" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.93358772993088, 0.0, 0.27188584208488, 0.0, 0.97237235307693, 0.0, -0.27188584208488, 0.0, 0.93358772993088, -43.4681625366211, -0.06806851178408, 2.98202514648438)
+
+[node name="PickupStone86" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.43729886412621, 0.0, -1.01714432239532, 0.0, 1.10716438293457, 0.0, 1.01714432239532, 0.0, -0.43729886412621, 34.0847015380859, -0.36269345879555, -23.2045440673828)
+
+[node name="PickupBranch87" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.99207448959351, 0.0, -0.01387388911098, 0.0, 0.99217146635056, 0.0, 0.01387388911098, 0.0, -0.99207448959351, -4.60898208618164, -0.23882123827934, 20.1995086669922)
+
+[node name="PickupStone88" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-1.08262860774994, 0.0, -0.10577419400215, 0.0, 1.08778345584869, 0.0, 0.10577419400215, 0.0, -1.08262860774994, -42.1583518981934, -0.02517040073872, -9.34208297729492)
+
+[node name="PickupBranch89" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.62484526634216, 0.0, 0.77749478816986, 0.0, 0.9974616765976, 0.0, -0.77749478816986, 0.0, -0.62484526634216, 14.5242309570313, -0.26026079058647, 24.6523742675781)
+
+[node name="PickupStone90" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.83990460634232, 0.0, 0.42054364085197, 0.0, 0.93930649757385, 0.0, -0.42054364085197, 0.0, 0.83990460634232, -19.6596355438232, -0.14144691824913, 39.6470565795898)
+
+[node name="PickupBranch91" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.75971806049347, 0.0, 0.47221785783768, 0.0, 0.89451730251312, 0.0, -0.47221785783768, 0.0, -0.75971806049347, -34.9073791503906, 0.36622139811516, -15.0819358825684)
+
+[node name="PickupStone92" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.3708533346653, 0.0, 0.76484680175781, 0.0, 0.85001343488693, 0.0, -0.76484680175781, 0.0, -0.3708533346653, 40.6968688964844, -0.05995899438858, 20.1371688842773)
+
+[node name="PickupBranch93" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-1.14869546890259, 0.0, -0.10868027806282, 0.0, 1.15382528305054, 0.0, 0.10868027806282, 0.0, -1.14869546890259, 1.65439224243164, 0.4823052585125, -34.8386917114258)
+
+[node name="PickupStone94" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.46543106436729, 0.0, 1.02426958084106, 0.0, 1.12505745887756, 0.0, -1.02426958084106, 0.0, 0.46543106436729, -25.8381824493408, 0.03215047717094, 29.6282730102539)
+
+[node name="PickupBranch95" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.96989387273788, 0.0, 0.15544329583645, 0.0, 0.98227119445801, 0.0, -0.15544329583645, 0.0, 0.96989387273788, 41.1298294067383, 0.12188011407852, 26.800537109375)
+
+[node name="PickupStone96" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.21394282579422, 0.0, 1.0414080619812, 0.0, 1.06315672397614, 0.0, -1.0414080619812, 0.0, -0.21394282579422, -37.6371383666992, 0.20602440834045, -5.77655792236328)
+
+[node name="PickupBranch97" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.56337893009186, 0.0, -0.82613962888718, 0.0, 0.99995124340057, 0.0, 0.82613962888718, 0.0, -0.56337893009186, -40.5810165405273, 0.19650541245937, -12.2666912078857)
+
+[node name="PickupStone98" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.76618522405624, 0.0, 0.59826213121414, 0.0, 0.97208917140961, 0.0, -0.59826213121414, 0.0, -0.76618522405624, 21.6348724365234, -0.01573352143168, -7.94148254394531)
+
+[node name="PickupBranch99" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.33853340148926, 0.0, -0.86586105823517, 0.0, 0.92968827486038, 0.0, 0.86586105823517, 0.0, -0.33853340148926, 17.5737838745117, -0.12855184078217, -12.0249214172363)
+
+[node name="PickupStone100" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.86753815412521, 0.0, -0.22177012264729, 0.0, 0.89543533325195, 0.0, 0.22177012264729, 0.0, -0.86753815412521, -31.6875915527344, 0.02384455129504, -1.41438674926758)
+
+[node name="PickupBranch101" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.66445237398148, 0.0, 0.88547831773758, 0.0, 1.10705411434174, 0.0, -0.88547831773758, 0.0, -0.66445237398148, 13.8514251708984, -0.47599297761917, 21.9804840087891)
+
+[node name="PickupStone102" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.20637062191963, 0.0, -0.87238919734955, 0.0, 0.89646625518799, 0.0, 0.87238919734955, 0.0, 0.20637062191963, -28.1501274108887, 0.07365620136261, 3.41410064697266)
+
+[node name="PickupBranch103" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(1.13085126876831, 0.0, 0.35966956615448, 0.0, 1.18667042255402, 0.0, -0.35966956615448, 0.0, 1.13085126876831, -9.30598068237305, -0.32352304458618, 6.12877655029297)
+
+[node name="PickupStone104" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.88405215740204, 0.0, 0.75494760274887, 0.0, 1.16253781318665, 0.0, -0.75494760274887, 0.0, 0.88405215740204, -23.5271072387695, 0.22157396376133, 13.0737419128418)
+
+[node name="PickupBranch105" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-1.06184852123261, 0.0, 0.06206915900111, 0.0, 1.06366109848022, 0.0, -0.06206915900111, 0.0, -1.06184852123261, -16.4237155914307, 0.47495239973068, -24.5537567138672)
+
+[node name="PickupStone106" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.22117120027542, 0.0, 1.10412931442261, 0.0, 1.12606310844421, 0.0, -1.10412931442261, 0.0, 0.22117120027542, -42.1625442504883, 0.2086339443922, -5.66845321655273)
+
+[node name="PickupBranch107" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.92067569494247, 0.0, -0.29438418149948, 0.0, 0.9665949344635, 0.0, 0.29438418149948, 0.0, 0.92067569494247, 2.12841033935547, -0.49327400326729, 22.2605895996094)
+
+[node name="PickupStone108" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.38769239187241, 0.0, 0.79980003833771, 0.0, 0.88881129026413, 0.0, -0.79980003833771, 0.0, -0.38769239187241, 3.61740112304688, 0.81695050001144, 42.9137878417969)
+
+[node name="PickupBranch109" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.52043944597244, 0.0, 0.8161706328392, 0.0, 0.96798330545425, 0.0, -0.8161706328392, 0.0, -0.52043944597244, -17.8203182220459, 0.6615629196167, -12.4577178955078)
+
+[node name="PickupStone110" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.7545793056488, 0.0, 0.4647673368454, 0.0, 0.88622719049454, 0.0, -0.4647673368454, 0.0, -0.7545793056488, -11.6355895996094, -0.27876147627831, -2.53226089477539)
+
+[node name="PickupBranch111" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.3446592092514, 0.0, 0.98453992605209, 0.0, 1.04312455654144, 0.0, -0.98453992605209, 0.0, -0.3446592092514, 17.7783813476563, 0.31585288047791, 0.92786026000977)
+
+[node name="PickupStone112" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(1.07479023933411, 0.0, 0.09836188703775, 0.0, 1.0792818069458, 0.0, -0.09836188703775, 0.0, 1.07479023933411, -20.2790050506592, 0.20702005922794, -41.021900177002)
+
+[node name="PickupBranch113" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.10221948474646, 0.0, 1.17329120635986, 0.0, 1.1777355670929, 0.0, -1.17329120635986, 0.0, 0.10221948474646, -14.782299041748, -0.016861371696, 24.0558319091797)
+
+[node name="PickupStone114" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.31703129410744, 0.0, 0.97956484556198, 0.0, 1.02959024906158, 0.0, -0.97956484556198, 0.0, 0.31703129410744, -43.7780570983887, -0.1245836392045, -40.8470611572266)
+
+[node name="PickupBranch115" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.38045498728752, 0.0, 0.83894181251526, 0.0, 0.92117822170258, 0.0, -0.83894181251526, 0.0, -0.38045498728752, 37.3337554931641, -0.09410507231951, 5.08841705322266)
+
+[node name="PickupStone116" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.4793347120285, 0.0, 0.9016495347023, 0.0, 1.0211433172226, 0.0, -0.9016495347023, 0.0, 0.4793347120285, 37.8952255249023, 0.01055587176234, 38.4077072143555)
+
+[node name="PickupBranch117" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.7067477107048, 0.0, 0.67124617099762, 0.0, 0.97471213340759, 0.0, -0.67124617099762, 0.0, -0.7067477107048, 13.1872215270996, -0.63102644681931, 12.3043251037598)
+
+[node name="PickupStone118" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.12495836615562, 0.0, 1.00314879417419, 0.0, 1.01090157032013, 0.0, -1.00314879417419, 0.0, 0.12495836615562, 6.75660705566406, 0.3742693066597, -19.636697769165)
+
+[node name="PickupBranch119" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.70187985897064, 0.0, 0.96464467048645, 0.0, 1.19296884536743, 0.0, -0.96464467048645, 0.0, 0.70187985897064, -1.55577850341797, 0.58840811252594, -20.3368015289307)
+
+[node name="PickupStone120" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.62913119792938, 0.0, -0.93120265007019, 0.0, 1.12380802631378, 0.0, 0.93120265007019, 0.0, -0.62913119792938, 14.831413269043, 0.44715386629105, -2.39770126342773)

@@ -1,0 +1,8 @@
+# Ramo secco di pino: oggetto raccoglibile a mano, è il Legno (modello a terra e icona)
+a single fallen dead dry spruce branch lying on its side, one thick sturdy slightly crooked main stick about as thick as a wrist, placed diagonally from the bottom left to the top right of the image, with two short stubby broken side twigs forking off near the upper end, rough cracked dark brown bark with deep furrows, a few patches where the bark has peeled off showing weathered grey-brown wood, the thick lower end is snapped off and splintered showing pale warm light wood inside, no needles, no leaves, no moss, no rope, not carved, not a tool, natural fallen wood, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+seed: 48217
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 7e75a730-d475-4fe1-b6ec-826d6a1a4cba
+file: comfy/output/7e75a730_001.png

@@ -1,0 +1,9 @@
+origine: art/concept/items/resources/wood/res_wood_base_concept_v01.png
+workflow: trellis2_i2m (prep3d.py), seed 100
+gioco: --tris 1200 --tex 1024, poi finish_model.py 0.9 (raddrizzato: nel gioco va sdraiato dalla scena) e slim_model.py --tex 256 --fill
+risultato: 1190 tris, texture 256 JPEG, 0,19x0,24x0,90 m, 0,09 MB
+alta (icona): --tris 5000 --tex 1024, finish_model.py 0.9
+cand1: seed 100, prompt_id (run da terminale, --wait), file: res_wood_3d_c1_t1024_00001.glb
+cand1_hires: seed 100, prompt_id d980ec14, file: res_wood_3d_c1_hires_00001.glb
+scartato: res_wood_3d_c1_00001.glb (--tris 1000 --tex 256 diretto: texture sfocata, rametti persi)
+alta: art/blender/items/resources/wood/res_wood_base_model_v01_hires.glb (solo in locale)

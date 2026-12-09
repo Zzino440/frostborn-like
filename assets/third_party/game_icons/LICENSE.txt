@@ -1,0 +1,6 @@
+Icone da game-icons.net, licenza CC BY 3.0 (citare l'autore nei crediti del gioco):
+https://creativecommons.org/licenses/by/3.0/
+
+- hand_pinch.svg: "Card pickup" di Quoting (https://game-icons.net/1x1/quoting/card-pickup.html).
+  Modificata: tolta la carta, resta la mano che pizzica; colore #f2f2ee, inquadratura centrata.
+  Usata nel pulsante di raccolta a mano (game/ui/hud/hud.gd).

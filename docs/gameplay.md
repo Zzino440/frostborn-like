@@ -26,6 +26,21 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
 - Crafting e costruzioni nella base: cosa si costruisce, con quali risorse?
 - Progressione del PG: livelli, abilità, solo equipaggiamento?
 
+## Raccolta a mano (fatta il 2026-12-09)
+
+Rami e sassi di calcare sparsi per la mappa, raccolti senza attrezzo con lo stesso pulsante contestuale di accetta e piccone (tasto E su PC); finiscono nello zaino. Decisioni dell'utente: ramo = Legno (`res_wood_base`) e sasso = Pietra (`res_stone_base`), gli stessi oggetti di pini e giacimenti; 1 unità a oggetto; sparsi ovunque a caso; l'icona della Pietra è il sasso (stesso modello a terra e nell'icona); l'icona del Legno no: è un solo tronchetto tagliato con la sezione tonda in vista (`res_wood_base_icon_v01`, scelta dell'utente; il ramo resta solo l'oggetto a terra).
+
+- **Scene**: `game/world/pickup/pickup_branch.tscn` e `pickup_stone.tscn`. Sono `ResourceNode` con `tool` vuoto (= a mano), 1 colpo, 1 unità. Collisione sul livello 2 con maschera 0: il PG (maschera 1) ci cammina sopra, ma la sua ricerca dei bersagli (query fisica su tutti i livelli) li trova. Sfera di raggio 0,4 m a 0,3 m da terra: si raccolgono fino a circa 1,1 m.
+- **Comando** (`player.gd`): `gather()` con un bersaglio senza attrezzo non si posiziona e non fa il gesto, mette subito l'oggetto nello zaino; tenendo premuto raccoglie anche i successivi a portata. `can_gather(node)` dice se un nodo si può raccogliere adesso; la ricerca del bersaglio salta i nodi che non si possono raccogliere (albero senza accetta), così un ramo accanto resta raggiungibile. Il pulsante mostra la mano (`assets/third_party/game_icons/hand_pinch.svg`, da game-icons.net CC BY 3.0, `hud.gd`).
+- **Modelli**: `assets/items/resources/wood/res_wood_base_model_v01.glb` (ramo, 0,9 m, in piedi nel file come gli attrezzi e sdraiato dalla scena) e `…/stone/res_stone_base_model_v01.glb` (sasso, 0,35 m). Nelle scene sono ingranditi (ramo ×1,25, sasso ×1,4): a misura reale dalla camera di gioco a 12 m quasi sparivano.
+- **Nella base**: 120 oggetti, metà rami e metà sassi, in `Props/Pickups` di `base.tscn`, mai dentro un tronco o una roccia. Si rifanno con `tools/godot/bake_base_draft.gd -- --pickups` (non tocca terreno, alberi e rocce).
+
+Da fare:
+- Una sola forma per tipo: 2-3 varianti di forma quando servirà più varietà.
+- Animazione: per ora nessuna. Nei pacchetti scaricati il gesto c'è: `PickUpObject01_L/R`, `Loot01` e `Gathering01-03` in `Downloads/Game Dev/packs/HUMAN PACK/Human Crafting Animations.zip` (fbx, non importato: servono bone map e retarget come per Quaternius, licenza da leggere nel pdf del pacchetto); nella libreria già importata (`ual1_standard.glb`) ci sono solo `PickUp_Table` (da un tavolo, non da terra) e `Interact`.
+- Stack: Legno e Pietra oggi a 100; da rivedere quando ci sono le ricette.
+- Zaino pieno: l'oggetto sparisce lo stesso (come per pini e rocce, finché non ci sono gli oggetti a terra).
+
 ## Piano (ordine proposto)
 
 1. ~~Raccolta di risorse da nodi nella mappa (alberi, rocce) con piccone e accetta~~ (2026-12-09).

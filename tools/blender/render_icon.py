@@ -1,12 +1,14 @@
 """Icona inventario dal modello 3D: set fisso uguale per tutti gli oggetti (art/style-guide.md → icone).
 
 Uso (Blender headless):
-  blender.exe --background --factory-startup --python tools/blender/render_icon.py -- <modello.glb> <icona.png> [--check <controllo.png>]
+  blender.exe --background --factory-startup --python tools/blender/render_icon.py -- <modello.glb> <icona.png> [--check <controllo.png>] [--toward <gradi>]
 
 Set fisso: oggetto con l'asse lungo (Z di Blender = Y di Godot, come esce da finish_model.py) sulla diagonale, testa in alto
 a destra, ruotato di 30° sul proprio asse per mostrare il volume; camera ortografica frontale leggermente dall'alto,
 inquadratura automatica con margine; luce chiave + riempimento + controluce; sfondo trasparente, senza contorno (scelta utente); 256 px.
 Usa la versione alta del modello (art/blender/.../*_hires.glb).
+--toward = inclina la testa dell'oggetto verso la camera (default 0). Solo per oggetti che si riconoscono dalla faccia in testa
+           (tronchetto: la sezione tonda con gli anelli, 40); attrezzi, armi e il resto restano a 0.
 --check = immagine di controllo: l'icona su sfondo scuro e chiaro, a 256 e a 64 px.
 """
 import math
@@ -25,6 +27,7 @@ PITCH_DEG = 15.0     # camera leggermente dall'alto
 args = sys.argv[sys.argv.index("--") + 1:]
 src, out = args[:2]
 check = args[args.index("--check") + 1] if "--check" in args else None
+toward = float(args[args.index("--toward") + 1]) if "--toward" in args else 0.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
@@ -36,7 +39,8 @@ bpy.context.scene.collection.objects.link(root)
 for o in bpy.context.scene.objects:
     if o.parent is None and o is not root:
         o.parent = root
-root.rotation_euler = (Euler((0, math.radians(DIAGONAL_DEG), 0)).to_matrix()
+root.rotation_euler = (Euler((math.radians(toward), 0, 0)).to_matrix()
+                       @ Euler((0, math.radians(DIAGONAL_DEG), 0)).to_matrix()
                        @ Euler((0, 0, math.radians(ROLL_DEG))).to_matrix()).to_euler()
 bpy.context.view_layer.update()
 

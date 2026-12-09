@@ -6,6 +6,7 @@ extends SceneTree
 ## Salva il terreno in game/world/base/terrain_data/ e alberi e rocce come nodi in base.tscn.
 ## Rifiuta di partire se il terreno esiste già (cancellerebbe i ritocchi): --force per rifarlo da capo.
 ##   Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/bake_base_draft.gd [-- --force]
+## Con `-- --pickups` rifà solo rami e sassi da raccogliere a mano (Props/Pickups), senza toccare terreno, alberi e rocce.
 
 const SCENE := "res://game/world/base/base.tscn"
 const DATA_DIR := "res://game/world/base/terrain_data"
@@ -17,6 +18,8 @@ const TREES := {
 const ROCK := preload("res://game/world/rock/rock.tscn")
 const ROCK_IRON := preload("res://game/world/rock/rock_iron.tscn")
 const ROCK_COPPER := preload("res://game/world/rock/rock_copper.tscn")
+const PICKUP_BRANCH := preload("res://game/world/pickup/pickup_branch.tscn")
+const PICKUP_STONE := preload("res://game/world/pickup/pickup_stone.tscn")
 const GRASS := 0
 const DIRT := 1
 const FOREST := 2
@@ -30,6 +33,7 @@ const TREE_MIN_DIST := 5.5      ## distanza minima tra due alberi
 const TREE_TRIES := 6000
 const TREES_UNTIL := 46.0       ## alberi fino all'inizio della nebbia (più in là spunterebbero sopra)
 const ROCKS := 40
+const PICKUPS := 120            ## rami e sassi a terra, metà e metà, ovunque a caso
 ## Uno di ogni pino nell'inquadratura iniziale (camera da sud, ~14×10 m attorno al PG).
 const PINNED := [["base", Vector3(-5.5, 0, 1.5)], ["dead", Vector3(5.5, 0, 0.5)], ["broken", Vector3(3.5, 0, 8.0)]]
 
@@ -41,6 +45,14 @@ var _jitter := FastNoiseLite.new()
 
 
 func _initialize() -> void:
+	if "--pickups" in OS.get_cmdline_user_args():
+		var scene: Node3D = load(SCENE).instantiate()
+		root.add_child(scene)
+		await process_frame
+		_place_pickups(scene, scene.get_node("Terrain3D").data)
+		_write_pickups(scene.get_node("Props/Pickups"))
+		quit()
+		return
 	var force := "--force" in OS.get_cmdline_user_args()
 	if not force and DirAccess.dir_exists_absolute(DATA_DIR) and not DirAccess.get_files_at(DATA_DIR).is_empty():
 		printerr("Il terreno della base esiste già (%s): rilancia con -- --force per sovrascrivere i ritocchi." % DATA_DIR)
@@ -77,8 +89,12 @@ func _initialize() -> void:
 			c.free()
 	var trees := _place_trees(base, t.data)
 	_place_rocks(base, t.data, trees)
+	_place_pickups(base, t.data)
 	base.get_node("SpawnPoint").position = SPAWN
+	_save(base)
 
+
+func _save(base: Node3D) -> void:
 	var packed := PackedScene.new()
 	packed.pack(base)
 	var err := ResourceSaver.save(packed, SCENE)
@@ -87,10 +103,76 @@ func _initialize() -> void:
 	var text := FileAccess.get_file_as_string(SCENE)
 	var fix := RegEx.create_from_string("_shader_parameters = \\{[^}]*\\}")
 	FileAccess.open(SCENE, FileAccess.WRITE).store_string(fix.sub(text, "world_background = 1"))
-	print("Base: %d regioni, %d alberi, %d rocce, salvataggio scena: %s" % [
-		t.data.get_region_count(), base.get_node("Props/Trees").get_child_count(),
-		base.get_node("Props/Rocks").get_child_count(), error_string(err)])
+	print("Base: %d alberi, %d rocce, %d da raccogliere a mano, salvataggio scena: %s" % [
+		base.get_node("Props/Trees").get_child_count(), base.get_node("Props/Rocks").get_child_count(),
+		base.get_node("Props/Pickups").get_child_count(), error_string(err)])
 	quit(0 if err == OK else 1)
+
+
+## Scrive Props/Pickups nel testo di base.tscn, senza ripassare dal salvataggio della scena: istanziata, la base ha
+## già eseguito i _ready di alberi e giacimenti (rotazioni e dati copiati) e salvarla li cuocerebbe in ogni istanza.
+func _write_pickups(pickups: Node) -> void:
+	var blocks: PackedStringArray = []
+	for block in FileAccess.get_file_as_string(SCENE).strip_edges().split("\n\n"):
+		if block.begins_with("[node name=\"Pickups\"") or "parent=\"Props/Pickups\"" in block.get_slice("\n", 0):
+			continue
+		if block.begins_with("[ext_resource"):
+			var lines: PackedStringArray = []
+			for line in block.split("\n"):
+				if not "/pickup/pickup_" in line:
+					lines.append(line)
+			for kind in ["branch", "stone"]:
+				lines.append("[ext_resource type=\"PackedScene\" path=\"res://game/world/pickup/pickup_%s.tscn\" id=\"pickup_%s\"]" % [kind, kind])
+			block = "\n".join(lines)
+		blocks.append(block)
+	blocks.append("[node name=\"Pickups\" type=\"Node3D\" parent=\"Props\"]")
+	for c: Node3D in pickups.get_children():
+		var kind := "branch" if c.scene_file_path.ends_with("pickup_branch.tscn") else "stone"
+		var b := c.transform.basis
+		var o := c.transform.origin
+		blocks.append("[node name=\"%s\" parent=\"Props/Pickups\" instance=ExtResource(\"pickup_%s\")]\n" % [c.name, kind]
+				+ "transform = Transform3D(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)" % [
+				b.x.x, b.y.x, b.z.x, b.x.y, b.y.y, b.z.y, b.x.z, b.y.z, b.z.z, o.x, o.y, o.z])
+	FileAccess.open(SCENE, FileAccess.WRITE).store_string("\n\n".join(blocks) + "\n")
+	print("Base: %d da raccogliere a mano scritti in %s" % [pickups.get_child_count(), SCENE])
+
+
+## Rami e sassi da raccogliere a mano: ovunque a caso (scelta dell'utente), mai dentro un tronco o una roccia
+## né sul punto di partenza. Rifà Props/Pickups da capo.
+func _place_pickups(base: Node3D, data: Terrain3DData) -> void:
+	var spots: Array[Vector3] = []
+	for group in ["Props/Trees", "Props/Rocks"]:
+		for c in base.get_node(group).get_children():
+			spots.append(c.position)
+	var props := base.get_node("Props")
+	var parent := props.get_node_or_null("Pickups")
+	if parent:
+		for c in parent.get_children():
+			c.free()
+	else:
+		parent = Node3D.new()
+		parent.name = "Pickups"
+		props.add_child(parent)
+		parent.owner = base
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 2
+	var placed := 0
+	while placed < PICKUPS:
+		var px := rng.randf_range(-44.0, 44.0)
+		var pz := rng.randf_range(-44.0, 44.0)
+		if Vector2(px - SPAWN.x, pz - SPAWN.z).length() < 1.5:
+			continue
+		var blocked := false
+		for q in spots:
+			if Vector2(q.x - px, q.z - pz).length() < 1.3:
+				blocked = true
+				break
+		if blocked:
+			continue
+		var scene: PackedScene = PICKUP_BRANCH if placed % 2 == 0 else PICKUP_STONE
+		_add(parent, base, scene, Vector3(px, data.get_height(Vector3(px, 0, pz)), pz), rng.randf() * TAU,
+				Vector3.ONE * rng.randf_range(0.85, 1.2))
+		placed += 1
 
 
 func _dist(x: float, z: float) -> float:

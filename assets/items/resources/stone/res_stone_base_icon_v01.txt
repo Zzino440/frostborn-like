@@ -1,0 +1,3 @@
+origine: art/blender/items/resources/stone/res_stone_base_model_v01_hires.glb
+script: tools/blender/render_icon.py (set fisso)
+risultato: 256x256 PNG RGBA

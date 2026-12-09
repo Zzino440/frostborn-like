@@ -8,6 +8,7 @@ extends CanvasLayer
 ## Tastiera: I/Tab zaino, Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
 
 const QUICK_COUNT := 5
+const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
 
 var _player: Node
 var _quick: Array[ItemSlot] = []
@@ -83,7 +84,8 @@ func _refresh() -> void:
 	_attack.disabled = not armed
 	_attack.icon = _player.held.icon if armed else null
 	var tool: ItemData = _player.tool_for(_player.target)
-	_gather.visible = tool != null
-	_gather.icon = tool.icon if tool else null
-	if not tool:
+	var by_hand: bool = _player.target != null and _player.target.tool == null
+	_gather.visible = tool != null or by_hand
+	_gather.icon = HAND_ICON if by_hand else tool.icon if tool else null
+	if not _gather.visible:
 		_player.gathering = false  # il bersaglio è sparito sotto il dito: button_up potrebbe non arrivare

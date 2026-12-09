@@ -43,7 +43,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | Movimento e camera | — | `game/player/` | funzionante nella base e nel sandbox |
 | Mappe: base, zone, nebbia, viaggio | [world.md](world.md) | `game/world/` | base disegnata a mano (bozza da ritoccare) con nebbia e uscita, avviata da `main.tscn`; cambio di mappa da fare |
 | Terreno | [world.md](world.md) | Terrain3D | texture erba, terra, sottobosco approvate |
-| Loot, dungeon, mostri, sopravvivenza, crafting | [gameplay.md](gameplay.md) | `game/systems/` | zaino, oggetti come dati (`data/items/`) e raccolta da pini e rocce fatti, giacimenti di calcare, ferro e rame (`data/deposits/`); mostri, crafting da fare |
+| Loot, dungeon, mostri, sopravvivenza, crafting | [gameplay.md](gameplay.md) | `game/systems/` | zaino, oggetti come dati (`data/items/`) e raccolta da pini e rocce e raccolta a mano di rami e sassi (`game/world/pickup/`) fatti, giacimenti di calcare, ferro e rame (`data/deposits/`); mostri, crafting da fare |
 | Interfaccia (HUD, inventario, creazione PG) | [ui.md](ui.md) | `game/ui/` | wireframe di HUD, inventario e crafting; `Theme` kit D, HUD (Zaino, Attacco, slot rapidi) e schermata Zaino in Godot; indicatori, contestuale, crafting da fare |
 | Salvataggio | (in questa pagina finché è piccolo) | `game/systems/save/` | — |
 | Asset (concept, modelli, texture) | `art/README.md`, `art/style-guide.md`, `art/catalog.md` | `assets/` | pipeline attiva |

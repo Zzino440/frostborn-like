@@ -27,6 +27,7 @@ Scrivi `<inbox>/params.txt`: origine (hires), script, eventuali note.
 3. Niente approvazione senza ok esplicito: poi `asset-approve` (sezione "Icone").
 
 ## Problemi noti
+- Oggetti che si riconoscono dalla faccia in testa (tronchetto: sezione tonda con gli anelli): col set fisso la faccia quasi non si vede. `render_icon.py … --toward 40` inclina la testa verso la camera; il resto del set non cambia. Non usarlo per attrezzi e armi.
 - Percorsi relativi a Blender: i render finiscono altrove (`FileNotFoundError`): usa percorsi assoluti.
 - Due render dello stesso modello hanno pixel identici ma file diversi (metadati PNG): per confrontarli usa PIL (`ImageChops.difference`), non `cmp`.
 

@@ -53,13 +53,23 @@ func tool_for(node: ResourceNode) -> ItemData:
 	return node.tool if node and inventory.has_item(node.tool) else null
 
 
+## Il nodo si può raccogliere adesso: a mano (nessun attrezzo richiesto) o con l'attrezzo che è nello zaino.
+func can_gather(node: ResourceNode) -> bool:
+	return node != null and (node.tool == null or inventory.has_item(node.tool))
+
+
 ## Pulsante contestuale: prende l'attrezzo dallo zaino solo per il gesto, senza toccare `held`
 ## (l'arma resta quella sul pulsante Attacco), si mette alla distanza su cui il colpo è cotto e colpisce.
 ## Il materiale entra nello zaino all'impatto; finito il colpo torna in mano l'arma.
 func gather() -> void:
 	var node := target
 	var tool := tool_for(node)
-	if _busy or not tool or model.is_striking():
+	if _busy or model.is_striking():
+		return
+	if node and not node.tool:  # a mano: niente attrezzo né gesto, entra subito nello zaino
+		_harvest(node)
+		return
+	if not tool:
 		return
 	_busy = true
 	velocity = Vector3.ZERO
@@ -165,7 +175,7 @@ func _update_target() -> void:
 	var best_distance := INF
 	for hit in get_world_3d().direct_space_state.intersect_shape(_reach_query, 16):
 		var node := hit.collider as ResourceNode
-		if node and not node.is_queued_for_deletion():
+		if node and not node.is_queued_for_deletion() and can_gather(node):
 			var distance := global_position.distance_squared_to(node.global_position)
 			if distance < best_distance:
 				best = node

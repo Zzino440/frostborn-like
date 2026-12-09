@@ -1,11 +1,15 @@
 """Alleggerisce un .glb finito: texture più piccole, JPEG invece di PNG, meno triangoli. Punti vuoti (Grip, Ore…) intatti.
 
 Uso (Blender headless):
-  blender.exe --background --factory-startup --python tools/blender/slim_model.py -- <in.glb> <out.glb> [--tex 512] [--tris 2000] [--png]
+  blender.exe --background --factory-startup --python tools/blender/slim_model.py -- <in.glb> <out.glb> [--tex 512] [--tris 2000] [--png] [--fill [soglia]]
 
 --tex  = lato massimo delle texture (ridimensiona solo se più grandi).
 --tris = triangoli finali (decimazione "collapse" che tiene i bordi UV); omesso = invariati.
 --png  = tiene il PNG (default JPEG: in Godot le texture vengono comunque ricompresse in VRAM, il JPEG pesa solo meno su disco).
+--fill = riempie i punti neri della texture del colore con il colore valido più vicino (TRELLIS sotto ~1500 tris lascia
+         nere le zone dove la mesh ridotta resta dentro il volume: sasso da 800 tris, 11% della texture).
+         Soglia = luminosità sotto cui un punto è un buco (0-1, default 0.06 = solo nero puro; pietra chiara: 0.19,
+         i buchi hanno il bordo grigio scuro; non usarla alta su materiali scuri come la corteccia).
 Stampa "STATS".
 """
 import os
@@ -20,6 +24,39 @@ tris = int(args[args.index("--tris") + 1]) if "--tris" in args else None
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
+
+if "--fill" in args:
+    import numpy as np
+    nxt = args[args.index("--fill") + 1:][:1]
+    fill = float(nxt[0]) if nxt and not nxt[0].startswith("--") else 0.06
+    for mat in bpy.data.materials:
+        bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if mat.use_nodes else None
+        link = bsdf.inputs["Base Color"].links[0] if bsdf and bsdf.inputs["Base Color"].links else None
+        im = link.from_node.image if link and link.from_node.type == "TEX_IMAGE" else None
+        if not im:
+            continue
+        w, h = im.size
+        px = np.empty(w * h * 4, dtype=np.float32)
+        im.pixels.foreach_get(px)
+        px = px.reshape(h, w, 4)
+        hole = px[..., :3].max(-1) < fill
+        filled = int(hole.sum())
+        while hole.any():  # si allarga dai bordi: ogni buco prende la media dei vicini già validi
+            acc = np.zeros_like(px[..., :3])
+            cnt = np.zeros((h, w), dtype=np.float32)
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                ok = np.roll(~hole, (dy, dx), (0, 1))
+                acc += np.roll(px[..., :3], (dy, dx), (0, 1)) * ok[..., None]
+                cnt += ok
+            new = hole & (cnt > 0)
+            if not new.any():
+                break
+            px[new, :3] = acc[new] / cnt[new][:, None]
+            hole &= ~new
+        im.pixels.foreach_set(px.ravel())
+        im.update()
+        im.pack()  # senza update + pack l'export riscrive i byte originali
+        print(f"FILL {im.name}: {100 * filled / (w * h):.1f}% riempito")
 
 for im in bpy.data.images:
     w, h = im.size

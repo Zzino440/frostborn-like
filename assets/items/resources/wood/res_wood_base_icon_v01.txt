@@ -1,0 +1,5 @@
+origine: art/blender/items/resources/wood/res_wood_base_model_v02_hires.glb (tronchetto tagliato, solo per l'icona, in locale)
+  concept: art/concept/items/resources/wood/res_wood_base_concept_v02.png
+  TRELLIS trellis2_i2m seed 100, --tris 5000 --tex 1024, prompt_id 450b3c49, file: res_wood_log_3d_c1_hires_00001.glb; finish_model.py 0.45
+script: tools/blender/render_icon.py --toward 40 (testa inclinata verso la camera per mostrare la sezione tonda)
+risultato: 256x256 PNG RGBA

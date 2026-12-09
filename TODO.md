@@ -6,13 +6,14 @@ Idee e lavori rimandati. Lo stato del lavoro corrente sta in `CLAUDE.md` → "St
 
 Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge un anello: raccogli → costruisci → resisti → esplori → raccogli meglio.
 
-1. [x] **Inventario minimo + HUD** (2026-12-09): zaino 6×5 con quantità, oggetti in `data/items/`, Impugna/Riponi, 5 slot rapidi, Attacco solo con armi (`docs/ui.md`, `docs/gameplay.md`). Restano: assegnare gli slot rapidi a mano, icone di legno e pietra.
+1. [x] **Inventario minimo + HUD** (2026-12-09): zaino 6×5 con quantità, oggetti in `data/items/`, Impugna/Riponi, 5 slot rapidi, Attacco solo con armi (`docs/ui.md`, `docs/gameplay.md`). Restano: assegnare gli slot rapidi a mano.
 2. [x] **Raccolta** (2026-12-09): pulsante contestuale con l'icona dell'attrezzo, compare vicino a pini e rocce se l'attrezzo è nello zaino; il PG si mette alla distanza del colpo, legno/pietra entrano nello zaino all'impatto, il nodo sparisce all'ultimo colpo (`docs/gameplay.md`). Restano: scritta «+2 Legno», ceppo basso vero al posto del pino spezzato (caduta fatta; niente ricrescita: i nodi tornano solo rientrando in una mappa che si azzera), oggetti a terra se lo zaino è pieno, controllare a occhio il contatto attrezzo-tronco sui pini veri, moncone delle rocce dopo l'ultimo colpo, icone dei minerali di ferro e rame (giacimenti fatti il 2026-12-09).
-3. [ ] **Un motivo per raccogliere** ← prossimo: prima ricetta/costruzione nella base (fuoco da campo o cassa).
-4. [ ] **Pressione**: una statistica di sopravvivenza (freddo o fame) o un primo mostro (lupo) con la lancia; vita e morte del PG. Prima decidere in `docs/gameplay.md` → "Da decidere" (statistiche, comandi di combattimento su mobile, cosa si perde alla morte).
-5. [ ] **Uscire e tornare**: dalla nebbia a una zona generata semplice che si azzera, poi ritorno alla base (mappa del mondo 3D dopo).
-6. [ ] **Salvataggio minimo**: inventario e stato della base.
-7. [ ] **Telefono vero, in parallelo e presto** (vedi "Prove e test"): comandi touch per raccogliere e combattere.
+3. [x] **Raccolta a mano** (2026-12-09): rami e sassi di calcare sparsi nella base (120), si raccolgono senza attrezzo con il pulsante contestuale (icona della mano) e finiscono nello zaino come Legno e Pietra (`docs/gameplay.md` → "Raccolta a mano"). Icone di Legno (tronchetto tagliato) e Pietra (sasso) fatte. Restano: animazione del gesto (c'è nei pacchetti scaricati, da importare), altre forme di ramo e sasso, dimensione degli stack.
+4. [ ] **Un motivo per raccogliere** ← prossimo: prima ricetta/costruzione nella base (fuoco da campo o cassa).
+5. [ ] **Pressione**: una statistica di sopravvivenza (freddo o fame) o un primo mostro (lupo) con la lancia; vita e morte del PG. Prima decidere in `docs/gameplay.md` → "Da decidere" (statistiche, comandi di combattimento su mobile, cosa si perde alla morte).
+6. [ ] **Uscire e tornare**: dalla nebbia a una zona generata semplice che si azzera, poi ritorno alla base (mappa del mondo 3D dopo).
+7. [ ] **Salvataggio minimo**: inventario e stato della base.
+8. [ ] **Telefono vero, in parallelo e presto** (vedi "Prove e test"): comandi touch per raccogliere e combattere.
 
 ## Prossimi lavori
 
@@ -27,6 +28,8 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 - [ ] Ricontrollare il ritmo dei colpi di fila: accetta ogni 0,9 s (prima 1,33), piccone ogni 1,2 s (prima 1,63). Se è troppo veloce, abbassare `chain_from` (o alzare `chain_at`) in `data/items/tools/*.tres` per ripartire più indietro nella carica (`docs/gameplay.md` → Raccolta).
 - [ ] Rifinitura leggera dei giacimenti di ferro e rame (accettati così il 2026-12-09, da rivedere più avanti): dalla camera di gioco (12 m) il minerale si legge ma è piccolo, valutare alone più largo o cristalli più grandi (`halo_radius`, `socket_radius` nei materiali in `assets/environment/rocks/ore/`, misure in `tools/blender/make_ore_lump.py`); sul fianco ripido della roccia qualche blocchetto sporge dal bordo della cavità (`docs/gameplay.md` → "Rocce = giacimenti").
 - [ ] Rifinitura della caduta del pino (facoltativa, più avanti): suono di schianto e qualche particella di aghi/polvere quando tocca terra, con un `GPUParticles3D` senza asset nuovi (`game/systems/harvest/resource_node.gd` → `_fall`).
+
+- [ ] `tools/godot/bake_base_draft.gd`, rifacimento completo (`--force`): salva la scena dopo che i `_ready` di alberi e giacimenti sono già passati (rotazione casuale del modello, dati copiati dal `DepositData`), che finirebbero scritti in ogni istanza di `base.tscn`. Prima di rilanciarlo, scrivere i nodi nel testo della scena come fa `_write_pickups`.
 
 ## Pipeline asset
 

@@ -1,0 +1,8 @@
+# Sasso di calcare: oggetto raccoglibile a mano, è la Pietra (modello a terra e icona)
+a single small loose limestone rock the size of a human head, one compact irregular chunky stone, slightly wider than tall, sitting flat on the ground, realistic weathered limestone, light grey stone with slight cool and warm tones, soft darker grey weathering stains, rough granular surface with only a few small irregular pits, a few sharp fractured faces mixed with eroded rounded edges, one or two thin cracks, a few tiny pale lichen spots, natural believable rock shape not geometric not blocky not a perfect sphere, no other rocks, no pebbles around it, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural stone material, simplified chunky readable shapes, subtle wear, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no moss, no grass, clean silhouette
+
+seed: 90351
+batch: 4
+workflow: klein4b_t2i
+prompt_id: f9e5657a-5c52-409d-a784-e882e7c7c537
+file: comfy/output/f9e5657a_003.png

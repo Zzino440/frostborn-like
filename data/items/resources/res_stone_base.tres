@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/resources/stone/res_stone_base_icon_v01.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = &"res_stone_base"
 display_name = "Pietra"
 description = "Materiale da costruzione e crafting."
+icon = ExtResource("2")
 max_stack = 100
 

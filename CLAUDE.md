@@ -50,8 +50,9 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Pini approvati: base `tree_pine_base_model_v02` (rado, 6 m), `dead` e `broken` v01, tutti e tre nella base (rifatta piena e casuale). Da fare: oggetti bassi per riempire la base, variante `tall` → `docs/world.md`, `TODO.md`.
 - In revisione: pino `young` in `art/_inbox/tree_pine/` (aghi da rifare coerenti col base). I concept degli alberi hanno l'ombra a terra da togliere con `asset-edit` prima del 3D.
 - Giacimenti (rocce): calcare, ferro e rame fatti (varianti, shader con alone, grumi), nella base 4 di ferro e 4 di rame. Da verificare con F5; da fare: moncone dopo l'ultimo colpo, icone dei minerali, rifinitura leggera (`TODO.md`) → `docs/gameplay.md` → "Rocce = giacimenti".
+- Raccolta a mano (rami = Legno, sassi = Pietra): fatta, 120 oggetti nella base. Da verificare con F5; icone di Legno e Pietra fatte; da fare: animazione del gesto → `docs/gameplay.md` → "Raccolta a mano".
 - Stato degli asset: `art/catalog.md`. Stato dei sistemi: `docs/ARCHITECTURE.md` → Sistemi. Ambiente installato: `art/README.md` → "Ambiente installato".
-- Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta; prossimo: prima costruzione nella base).
+- Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta, raccolta a mano di rami e sassi; prossimo: prima costruzione nella base).
 - Da fare: `TODO.md` → "Prossimi lavori".
 
 ## GodotPrompter
@@ -71,6 +72,7 @@ Le skill e la documentazione devono restare allineate a come lavoriamo davvero. 
 - **L'utente cambia una regola o una preferenza** (stile, inquadratura, nomi, cartelle, flusso) → aggiorna `art/style-guide.md` o `art/README.md` (con una riga nello "Storico decisioni" della style guide) e le skill che ne dipendono.
 - **Un workflow, un tool o un comando va in errore e trovi la soluzione** → correggi la skill o `prep.py` perché non ricapiti, e annota la causa nella sezione "Problemi noti" della skill.
 - **Un workflow nuovo o cambiato funziona** → salvalo in `comfy/workflows/` e aggiorna skill e style guide.
+- **Si cambia l'aspetto della UI** (colori, bordi, pulsanti, icone, layout dell'HUD o dei pannelli) → oltre al tema Godot e ad `art/style-guide.md` → "Interfaccia", aggiorna anche il design system, cioè il canvas `https://claude.ai/artifact/VDis2HfnVbG8ZcedQuNrYr` (schede del kit D: `KitD-Moderna`, `Esplorazione`, `InventarioD`, `CraftingD`), così gioco e canvas restano uguali.
 - **Si decide o si cambia qualcosa del gioco** (mappe, loot, personaggio, UI…) → aggiorna il documento dell'area in `docs/` (Decisioni / Da decidere / Piano) e, se cambia lo stato, la tabella "Sistemi" di `docs/ARCHITECTURE.md`. Qui in "Stato del lavoro" lascia solo il rimando.
 - Dopo ogni modifica di questo tipo, dillo all'utente in una riga: cosa è cambiato e in quale file.
 Non lasciare la correzione solo nella conversazione: la prossima sessione non la vedrebbe.

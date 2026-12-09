@@ -1,0 +1,9 @@
+# Tronchetto tagliato: modello dell'icona del Legno (v01 = ramo, resta l'oggetto a terra)
+a single short thick cut firewood log lying on its side, one chunky cylinder of wood about as long as a forearm and half as thick as it is long, placed diagonally with the near end at the bottom left facing the viewer, both ends sawn flat, the near round cut end clearly visible showing pale warm light wood with growth rings and a few small radial cracks, the side covered in rough cracked dark brown spruce bark with deep furrows, one small sawn-off branch stub on the side showing pale wood, one patch where the bark is chipped away showing lighter wood, uniform dark brown bark, no red tones, no green, no moss, no lichen, no rope, no leaves, no needles, only one log, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+seed: 27745
+batch: 4
+workflow: klein4b_t2i
+prompt_id: fbb97496-02ed-4395-ab16-6a01f17a2220
+file: comfy/output/fbb97496_000.png
+nota: provato un edit per scurire la corteccia (seed 3003, prompt_id 39013c22): è uscita grigia, scartato

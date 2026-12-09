@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/harvest/resource_node.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/resources/wood/res_wood_base_model_v01.glb" id="3"]
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.4
+
+[node name="PickupBranch" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+drop = ExtResource("2")
+drop_per_hit = 1
+hits = 1
+
+[node name="Model" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.25, 0, 0, 0, 0, -1.25, 0, 1.25, 0, 0, 0.12, 0.56)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("shape")
