@@ -30,8 +30,15 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
 ## Mette in mano un oggetto dello zaino (null = mani vuote). Non a metà colpo.
+## L'oggetto esce dallo zaino; quello che era in mano ci torna. Zaino pieno = resta tutto com'era.
 func hold_item(item: ItemData) -> void:
-	if model.is_striking() or (item and not item.can_hold()):
+	if model.is_striking() or (item and not item.can_hold()) or item == held:
+		return
+	if item:
+		inventory.remove_item(item)
+	if held and inventory.add_item(held) > 0:
+		if item:
+			inventory.add_item(item)
 		return
 	held = item
 	if item and item.strike:
@@ -54,14 +61,19 @@ func attack() -> void:
 	_busy = false
 
 
-## Attrezzo dello zaino che serve per il nodo (null = non c'è o manca l'attrezzo).
+## Attrezzo dello zaino (o in mano) che serve per il nodo (null = non c'è o manca l'attrezzo).
 func tool_for(node: ResourceNode) -> ItemData:
-	return node.tool if node and inventory.has_item(node.tool) else null
+	return node.tool if node and _owns(node.tool) else null
 
 
-## Il nodo si può raccogliere adesso: a mano (nessun attrezzo richiesto) o con l'attrezzo che è nello zaino.
+## Il nodo si può raccogliere adesso: a mano (nessun attrezzo richiesto) o con l'attrezzo nello zaino o in mano.
 func can_gather(node: ResourceNode) -> bool:
-	return node != null and (node.tool == null or inventory.has_item(node.tool))
+	return node != null and (node.tool == null or _owns(node.tool))
+
+
+## In mano non è più nello zaino: va contato a parte.
+func _owns(item: ItemData) -> bool:
+	return held == item or inventory.has_item(item)
 
 
 ## Pulsante contestuale: prende l'attrezzo dallo zaino solo per il gesto, senza toccare `held`

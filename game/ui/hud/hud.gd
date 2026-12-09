@@ -73,6 +73,8 @@ func _use_quick(index: int) -> void:
 
 func _refresh() -> void:
 	var items: Array[ItemData] = []
+	if _player.held:
+		items.append(_player.held)     # in mano non è più nello zaino: resta nel primo slot rapido
 	for slot in _player.inventory.slots:
 		if slot.item and slot.item.can_equip() and slot.item not in items:
 			items.append(slot.item)

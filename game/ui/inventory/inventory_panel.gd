@@ -4,11 +4,14 @@ extends Control
 
 const EQUIP_LEFT := ["Testa", "Torso", "Mani", "Gambe"]
 const EQUIP_RIGHT := ["Piedi", "Schiena", "Mano dx", "Mano sx"]
+const DOUBLE_TAP_MS := 350
 
 var _player: Node
 var _slots: Array[ItemSlot] = []
 var _selected := 0
 var _hand: ItemSlot
+var _last_tap := 0
+var _hand_tap := 0
 
 @onready var _grid: GridContainer = %Grid
 @onready var _name: Label = %ItemName
@@ -25,7 +28,7 @@ func _ready() -> void:
 			column[0].add_child(slot)
 			if part == "Mano dx":
 				_hand = slot.get_child(1)
-				_hand.pressed.connect(func(): _player.hold_item(null))
+				_hand.pressed.connect(_on_hand_pressed)
 
 
 func bind(player: Node) -> void:
@@ -44,9 +47,26 @@ func bind(player: Node) -> void:
 	_refresh()
 
 
+## Secondo tocco sulla stessa casella entro DOUBLE_TAP_MS = come premere Impugna.
+## Tempi misurati qui e non con `double_click` dell'evento: così vale uguale per dito e mouse.
 func _select(index: int) -> void:
+	var now := Time.get_ticks_msec()
+	var item: ItemData = _player.inventory.slots[index].item
+	if index == _selected and now - _last_tap < DOUBLE_TAP_MS and item and item.can_equip():
+		_on_action()
+		now = 0                                 # un terzo tocco non conta come altro doppio
+	_last_tap = now
 	_selected = index
 	_refresh()
+
+
+## Doppio tocco su «Mano dx» = l'oggetto torna nello zaino (come per impugnarlo).
+func _on_hand_pressed() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _hand_tap < DOUBLE_TAP_MS:
+		_player.hold_item(null)
+		now = 0
+	_hand_tap = now
 
 
 ## L'oggetto spostato resta selezionato nella sua nuova casella.
@@ -57,7 +77,7 @@ func _on_dropped(from: int, to: int) -> void:
 
 func _on_action() -> void:
 	var item: ItemData = _player.inventory.slots[_selected].item
-	_player.hold_item(null if item == _player.held else item)
+	_player.hold_item(item)
 
 
 func _refresh() -> void:
@@ -69,7 +89,6 @@ func _refresh() -> void:
 	_name.text = item.display_name if item else "Tocca un oggetto per vederlo"
 	_description.text = item.description if item else ""
 	_action.visible = item != null and item.can_equip()
-	_action.text = "Riponi" if item and item == _player.held else "Impugna"
 
 
 ## Slot d'equipaggiamento 72×72 con la parte del corpo scritta sopra.
