@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://game/systems/inventory/inventory.gd" id="7"]
 [ext_resource type="Script" path="res://game/player/footsteps.gd" id="8"]
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_grass.tres" id="9"]
+[ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_forest.tres" id="10"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.3
@@ -36,5 +37,6 @@ script = ExtResource("7")
 script = ExtResource("8")
 model = NodePath("../Visual/CharacterModel")
 sounds = Dictionary[StringName, AudioStream]({
-&"grass": ExtResource("9")
+&"grass": ExtResource("9"),
+&"forest": ExtResource("10")
 })

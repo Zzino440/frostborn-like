@@ -46,7 +46,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
   Oggi: budget per singolo modello in `art/style-guide.md` → "Budget modelli 3D" (piccone 0,22 MB). Da stimare: peso dell'APK e VRAM per scena.
   Leve se si sfora: atlas di texture condivise tra oggetti simili, varianti di materiale che riusano la mesh e cambiano solo il colore, `size_limit` delle texture nell'import di Godot, LOD sugli oggetti grandi.
 
-- [ ] **Passi**: sentire con F5 i passi sull'erba (volume `volume_db` di `Footsteps` in `player.tscn`, a tempo coi piedi); trovare una registrazione CC0 di sottobosco e decidere la terra (per ora usano l'erba) → `docs/gameplay.md` → "Passi".
+- [ ] **Passi**: sentire con F5 i passi sull'erba (volume `volume_db` di `Footsteps` in `player.tscn`, a tempo coi piedi); sentire anche il sottobosco (7 passi a strati: erba + scricchiolio) e decidere la terra (per ora usa l'erba) → `docs/gameplay.md` → "Passi".
 - [ ] **Provare almeno una volta gli effetti sonori generati in locale** (Stable Audio Open 1.0 in ComfyUI, già supportato di serie; alternativa MMAudio per i suoni di contatto).
   Perché: oggi gli impatti (piccone, accetta) usano campioni CC0 registrati con variazione in Godot (`AudioStreamRandomizer`); ACE-Step, che usiamo per la musica, non va bene per gli effetti (fa solo musica).
   Test: generare ~8 colpi di piccone su roccia, tenere i 3 migliori, ripulirli (taglio, dissolvenza di 2–5 ms) e confrontarli in gioco con F5 contro i campioni CC0. Se non si sente la differenza, usare la generazione anche per ambienti e loop (vento, fuoco, acqua), dove rende meglio.

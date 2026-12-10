@@ -33,3 +33,8 @@ footstep_grass_06/08/27/29/31/32/33/51.ogg
 Ritagliati (passi singoli da 0,5 s, mono, sfumati, picco -1,5 dB; tools/audio/build_footsteps_grass.py) da "foley, forest footsteps, dirt, grass, leaves" di camdenavenue
 https://freesound.org/s/869612/
 Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+footstep_forest_06/08/27/31/32/33/51.ogg
+A strati (tools/audio/build_footsteps_forest.py): il passo footstep_grass_NN qui sopra (camdenavenue, 869612) con sopra uno scricchiolio di 0,5 s a -5 dB (attacchi a 8,24 / 9,17 / 15,65 / 18,83 s) da "Walking on dry leaves and twigs.wav" di gabytoledosci
+https://freesound.org/s/398267/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.

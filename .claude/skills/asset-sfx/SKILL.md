@@ -22,7 +22,7 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - Inizio di ogni evento: primo punto entro 25 dB dal picco del tratto (o salto di +8 dB in 5 ms), meno 10 ms.
 - Esporta ogni evento in `C:\Users\Zzino\Downloads\Game Dev\prova_<area>\<lettera>_<nome>\<nome>_NN.ogg`: mono 44,1 kHz, fade-in 5 ms, fade-out 0,25 s, `loudnorm` tutti allo stesso livello per il confronto, OGG q6.
 - Finestre: colpi ~0,72 s (devono contenere la coda di detriti), detriti/schegge ~1 s.
-- Passi: `tools/audio/export_steps.py` (passi di una camminata, finestra fino al passo dopo, max 0,5 s, -18 LUFS); il nodo `Footsteps` li suona da solo quando il piede tocca terra (`docs/gameplay.md` → "Passi").
+- Passi: `tools/audio/export_steps.py` (passi di una camminata, finestra fino al passo dopo, max 0,5 s, -18 LUFS; scarta da solo quelli col colpo oltre 0,12 s o sopra un altro suono). Prima di tagliare, controlla che la registrazione abbia passi separati (autocorrelazione dell'inviluppo: un picco netto a 0,5–0,8 s). Se è uno scricchiolio continuo (foglie, ghiaia fine) fai i passi **a strati**: passo d'erba sotto + scricchiolio corto del materiale a -5 dB (`build_footsteps_forest.py`); il nodo `Footsteps` li suona da solo quando il piede tocca terra (`docs/gameplay.md` → "Passi").
 - Script di partenza: `tools/audio/export_hits.py` (tutti i colpi utilizzabili numerati) e `tools/audio/build_pickaxe_hits.py` (build finale con i numeri scelti).
 
 ## 4. L'utente sceglie a orecchio
@@ -49,6 +49,8 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - `docs/gameplay.md` → "Suono del colpo": cosa, sorgenti, ricetta, varianti scartate. `TODO.md` se resta qualcosa.
 
 ## Problemi noti
+- Sottobosco da una registrazione di foglie senza passi separati: i «passi» tagliati erano pezzi di scricchiolio, corti, sottili e col picco in ritardo. Soluzione: strati sopra il passo d'erba.
+- ebur128 su clip sotto 0,4 s dà I = -70 e un picco poco affidabile (un passo uscì 13 dB più forte degli altri): per clip corti usa volumedetect (mean/max).
 - Passi (e colpi) sfasati in gioco anche se il trigger è giusto: il clip parte da un fruscio e il colpo vero arriva dopo. Misura dove cade il picco nel clip e scarta (o riallinea) quelli oltre ~0,1 s.
 - Controlla tu la licenza sulla pagina Freesound prima di tagliare (agente web-fetch): una registrazione proposta per il sottobosco era CC BY-NC, quindi inutilizzabile.
 - Kenney `impactMining`: coda tonale di 0,39 s, suona metallico e finto. Usalo solo come ripiego.
