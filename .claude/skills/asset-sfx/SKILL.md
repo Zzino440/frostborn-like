@@ -1,0 +1,55 @@
+---
+name: asset-sfx
+description: Crea gli effetti sonori di un'azione del gioco (colpo del piccone, accetta sul tronco, detriti, roccia che si spacca, albero che cade, passi, raccolta…) da registrazioni vere CC0 di Freesound - suggerisce le parole chiave, taglia la registrazione in eventi numerati da scegliere a orecchio, monta gli eventi lunghi a tempo con l'animazione, esporta OGG e AudioStreamRandomizer e li collega ai nodi Godot. Usala quando l'utente dice "suono del colpo di …", "effetto sonoro di …", "rumore quando …", "metti i suoni a …", "taglia questa registrazione", "ho scaricato dei suoni", "i detriti si sentono troppo", anche senza nominare la skill. Per la musica usa asset-music.
+---
+
+# asset-sfx
+
+Flusso provato sulle rocce (piccone, detriti, rottura: commit `a5b8570`, 2026-12-10) e sugli alberi (accetta, schegge, caduta).
+Dettagli e ricette di ogni suono già fatto: `docs/gameplay.md` → "Suono del colpo".
+Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o generati (generazione locale: da provare, `TODO.md`).
+
+## 1. Capire l'evento
+- Dividilo in parti: **colpo** (ogni colpo), **detriti** (sotto il colpo, sfumati), **evento finale** (rottura, caduta), eventualmente altro.
+- Leggi nel codice durata e tempi dell'animazione legata (es. `_fall` in `game/systems/harvest/resource_node.gd`, i pezzi di `shatter_fx.gd`): servono per montare l'evento finale a tempo.
+
+## 2. Le registrazioni le sceglie l'utente
+- Suggerisci parole chiave in inglese per Freesound con filtro licenza **Creative Commons 0**, dicendo cosa evitare (es. per l'accetta: tronco in piedi, non ciocco su ceppo; niente vento o uccelli di fondo; meglio una registrazione lunga con tanti eventi separati).
+- L'utente scarica in `C:\Users\Zzino\Downloads\Game Dev\free sounds\<area>\` (fuori dal progetto). Ricordagli di verificare la licenza CC0 sulla pagina del suono; le NC non si usano.
+
+## 3. Tagliare in eventi numerati
+- `ffprobe` per durata e formato; poi inviluppo RMS a finestre (50 ms per la panoramica, 5 ms per l'attacco) con numpy, da un raw `f32le` mono fatto con ffmpeg.
+- Inizio di ogni evento: primo punto entro 25 dB dal picco del tratto (o salto di +8 dB in 5 ms), meno 10 ms.
+- Esporta ogni evento in `C:\Users\Zzino\Downloads\Game Dev\prova_<area>\<lettera>_<nome>\<nome>_NN.ogg`: mono 44,1 kHz, fade-in 5 ms, fade-out 0,25 s, `loudnorm` tutti allo stesso livello per il confronto, OGG q6.
+- Finestre: colpi ~0,72 s (devono contenere la coda di detriti), detriti/schegge ~1 s.
+- Script di partenza: `tools/audio/export_hits.py` (tutti i colpi utilizzabili numerati) e `tools/audio/build_pickaxe_hits.py` (build finale con i numeri scelti).
+
+## 4. L'utente sceglie a orecchio
+- Mandagli la cartella e fatti dire i **numeri**. Non scegliere tu con le metriche (centroide, flatness…): sulle rocce davano colpi "legnosi".
+- Chiedi anche quali hanno qualcosa di strano o un attacco troppo forte.
+
+## 5. Montare gli eventi lunghi a tempo
+- Evento finale: prendi solo i pezzi utili (es. burst + assestamento) e mettili ai tempi dell'animazione con `adelay` + `amix` + `afade`; accorcia e abbassa (rottura roccia: 1,1 s, -8 dB). Una sola variante basta.
+- Il clip parte già allineato: ritardo in Godot 0.
+
+## 6. Esportare e collegare
+- OGG in `assets/third_party/freesound/` (nome `<cosa>_<materiale>_NN.ogg`), sorgente e autore in `LICENSE.txt` della cartella. Git LFS li prende da `.gitattributes`.
+- Livelli: colpi `loudnorm` -16 LUFS; detriti -20 LUFS e in gioco `debris_volume_db` -14 dB con 0,06 s di ritardo.
+- `AudioStreamRandomizer` `.tres` in `game/systems/harvest/` (`playback_mode = 1`, `random_pitch` 1,03–1,08, `random_volume_offset_db` 1,5–2).
+- Collegamento: `hit_sound` / `debris_sound` di `resource_node.gd` nella scena della risorsa; suono finale con `_play(...)` (es. in `_fall`) o con `sound` di `shatter_fx.gd`. Tutto sul bus `SFX`, `AudioStreamPlayer3D` usa e getta con `unit_size` 6.
+- Lascia lo script di build in `tools/audio/` con i numeri scelti, così si può rifare.
+
+## 7. Verifica
+- Headless: il player parte sul bus `SFX` con i volumi giusti.
+- L'utente ascolta con F5; regolazioni tipiche: `debris_volume_db`, `sound_volume_db`, offset di montaggio a passi di 0,05 s.
+
+## 8. Documenti
+- `docs/gameplay.md` → "Suono del colpo": cosa, sorgenti, ricetta, varianti scartate. `TODO.md` se resta qualcosa.
+
+## Problemi noti
+- Kenney `impactMining`: coda tonale di 0,39 s, suona metallico e finto. Usalo solo come ripiego.
+- Aggiungere "corpo" (thump grave) ai colpi registrati non serve: l'utente l'ha bocciato.
+- Percorsi Windows con `\U` in heredoc Python: errore unicodeescape. Usa `/` nei percorsi o un file script.
+- `$(python -c ...)` dentro gli argomenti di ffmpeg dava valori vuoti: calcola prima i numeri.
+- Il link firmato di Kenney dà 403 con curl: scaricare dal browser.
+- Test headless: "resources still in use at exit" è solo un artefatto del test.

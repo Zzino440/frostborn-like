@@ -6,6 +6,8 @@
 
 [ext_resource type="PackedScene" path="res://assets/environment/trees/pine/tree_pine_dead_model_v01.glb" id="1"]
 [ext_resource type="PackedScene" path="res://game/systems/harvest/hit_fx_wood.tscn" id="rn_fx"]
+[ext_resource type="AudioStream" path="res://game/systems/harvest/hit_sound_wood.tres" id="rn_sound"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/tree_fall_timber.ogg" id="rn_fall"]
 
 [sub_resource type="CylinderShape3D" id="trunk_shape"]
 height = 2.0
@@ -19,6 +21,8 @@ drop_per_hit = 2
 hits = 3
 falls = true
 hit_fx = ExtResource("rn_fx")
+hit_sound = ExtResource("rn_sound")
+fall_sound = ExtResource("rn_fall")
 hit_height = 1.0
 hit_radius = 0.15
 sway_deg = 1.2

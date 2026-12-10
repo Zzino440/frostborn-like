@@ -33,6 +33,7 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 | Icona inventario dal modello 3D approvato (render in Blender, set fisso) | `asset-icon` |
 | Creare o rifinire un'animazione del personaggio con attrezzi o equipaggiamento e verificarla nel sandbox | `animazione-personaggio` |
 | Musica di sottofondo di una mappa (stile e reference chiesti sempre, resa umana, OGG nella scaletta della mappa) | `asset-music` |
+| Effetti sonori di un'azione (colpi, detriti, rotture, cadute) da registrazioni CC0 tagliate e scelte a orecchio, montate a tempo con l'animazione | `asset-sfx` |
 | Approvare un candidato e archiviarlo | `asset-approve` |
 | Pulire output generati non più usati (anteprima + conferma, nel Cestino) | `pulizia` |
 

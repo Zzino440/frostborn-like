@@ -23,6 +23,8 @@ signal depleted
 @export var hit_sound: AudioStream     ## suono di ogni colpo, dal punto colpito, bus SFX (AudioStreamRandomizer con le varianti; null = niente)
 @export var debris_sound: AudioStream  ## sassolini che cadono dopo il colpo, sfumati sotto (non all'ultimo: lì c'è break_fx; null = niente)
 @export var debris_volume_db := -14.0  ## quanto sotto il colpo
+@export var fall_sound: AudioStream    ## con `falls`: scricchiolio, fruscio e schianto, già montato a tempo con _fall (dura 2,4 s, la chioma tocca terra verso 2 s; null = niente)
+@export var fall_volume_db := 0.0
 @export_range(0.0, 5.0) var sway_deg := 0.0  ## a ogni colpo (non l'ultimo) il modello si inclina di tanto lontano da chi colpisce e torna oscillando
 
 var _sway: Tween
@@ -126,6 +128,7 @@ func _sway_from(from: Vector3) -> void:
 ## che cade (accelera, piccolo rimbalzo a terra), poi sprofonda nel terreno e viene tolto.
 ## Solo tween di proprietà: nessuna funzione di questo nodo, che intanto non esiste più.
 func _fall(from: Vector3) -> void:
+	_play(fall_sound, fall_volume_db)
 	var away := global_position - from
 	away.y = 0.0
 	if away.length_squared() < 0.0001:
@@ -139,7 +142,7 @@ func _fall(from: Vector3) -> void:
 	log.add_child(pivot)
 	$Model.reparent(pivot)  # tiene posa e scala dell'istanza
 	var tween := log.create_tween()
-	tween.tween_property(pivot, "rotation:x", -1.48, 1.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(pivot, "rotation:x", -1.48, 2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(pivot, "rotation:x", -1.36, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(pivot, "rotation:x", -1.48, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tween.tween_interval(0.6)

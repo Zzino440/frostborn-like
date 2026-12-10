@@ -13,3 +13,13 @@ debris_stone_07/10/17.ogg
 Ritagliati (raffiche a 11,9 / 21,4 / 43,8 s, 0,8 s, mono, sfumati) da "Rocks Skittering" di CheatinSloth
 https://freesound.org/s/738786/
 Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+hit_axe_wood_rec_NN.ogg (NN = numero del colpo nell'ascolto; tolti il 3 e il 4)
+Ritagliati (0,5 s, mono, sfumati, -16 LUFS) da "Axe chopping wood" di xkeril
+https://freesound.org/s/753925/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+tree_fall_timber.ogg
+Ritagliato da "timber tree falling 2" di matt_beer: 0,97-1,65 s + 1,73-4,55 s con dissolvenza incrociata di 0,1 s (rami a terra a 1,79 s, tronco a 2,02 s, sui tempi di _fall), mono, sfumato, picco -1,5 dB
+https://freesound.org/s/515312/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
