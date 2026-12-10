@@ -8,7 +8,7 @@ extends Node3D
 @export var sounds: Dictionary[StringName, AudioStream] = {}   ## materiale → suoni (AudioStreamRandomizer)
 @export var terrain_surfaces: Array[StringName] = [&"grass", &"dirt", &"forest"]  ## id della texture di Terrain3D → materiale
 @export var default_surface := &"grass"  ## materiale senza suoni suoi o non riconosciuto
-@export var volume_db := -10.0
+@export var volume_db := -16.0
 ## Altezza della caviglia sull'origine del personaggio (tarate sul corpo base, docs/gameplay.md → "Passi"):
 ## il passo parte quando il piede scende sotto contact_height, e si riarma quando risale sopra lift_height.
 @export var contact_height := 0.175
