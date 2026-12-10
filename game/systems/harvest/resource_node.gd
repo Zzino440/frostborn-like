@@ -21,6 +21,8 @@ signal depleted
 @export var hit_height := 0.5          ## altezza dai piedi del nodo a cui l'attrezzo tocca (dove partono le particelle)
 @export var hit_radius := 0.3          ## distanza dal centro della superficie colpita (tronco, fianco della roccia)
 @export var hit_sound: AudioStream     ## suono di ogni colpo, dal punto colpito, bus SFX (AudioStreamRandomizer con le varianti; null = niente)
+@export var debris_sound: AudioStream  ## sassolini che cadono dopo il colpo, sfumati sotto (non all'ultimo: lì c'è break_fx; null = niente)
+@export var debris_volume_db := -14.0  ## quanto sotto il colpo
 @export_range(0.0, 5.0) var sway_deg := 0.0  ## a ogni colpo (non l'ultimo) il modello si inclina di tanto lontano da chi colpisce e torna oscillando
 
 var _sway: Tween
@@ -35,7 +37,9 @@ func hit(from := Vector3.ZERO) -> int:
 		return 0
 	hits -= 1
 	_hit_fx(from)
-	_hit_sound()
+	_play(hit_sound)
+	if hits > 0:
+		_play(debris_sound, debris_volume_db, 0.06)
 	if hits > 0 and sway_deg > 0.0:
 		_sway_from(from)
 	if hits == 0:
@@ -79,17 +83,21 @@ func _hit_fx(from: Vector3) -> void:
 
 
 ## Il suono parte da un player usa e getta nel genitore, all'altezza del colpo: resta anche quando il nodo sparisce.
-func _hit_sound() -> void:
-	if hit_sound == null:
+func _play(stream: AudioStream, volume_db := 0.0, delay := 0.0) -> void:
+	if stream == null:
 		return
 	var p := AudioStreamPlayer3D.new()
-	p.stream = hit_sound
+	p.stream = stream
 	p.bus = &"SFX"
+	p.volume_db = volume_db
 	p.unit_size = 6.0                      # la camera di gioco sta a ~14 m: senza, il colpo arriva troppo basso
 	p.finished.connect(p.queue_free)
 	get_parent().add_child(p)
 	p.global_position = global_position + Vector3.UP * hit_height
-	p.play()
+	if delay > 0.0:
+		get_tree().create_timer(delay).timeout.connect(p.play)
+	else:
+		p.play()
 
 
 ## Oscillazione smorzata attorno alla base: si inclina lontano da chi colpisce e torna in ~0,45 s.

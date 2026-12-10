@@ -1,0 +1,14 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/debris_stone_07.ogg" id="1"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/debris_stone_10.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/debris_stone_17.ogg" id="3"]
+
+[resource]
+playback_mode = 1
+random_pitch = 1.06
+random_volume_offset_db = 2.0
+streams_count = 3
+stream_0/stream = ExtResource("1")
+stream_1/stream = ExtResource("2")
+stream_2/stream = ExtResource("3")

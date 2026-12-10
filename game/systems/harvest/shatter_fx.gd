@@ -8,9 +8,20 @@ extends Node3D
 @export var scale_range := Vector2(1.0, 2.0)
 @export var distance_range := Vector2(0.9, 1.6)     ## dove atterrano, dal centro (fuori dal moncone)
 @export var start_height := 0.6
+@export var sound: AudioStream                       ## sassi che cadono e si fermano (bus SFX; null = niente)
+@export var sound_volume_db := -8.0                 ## sotto il colpo del piccone
+@export var sound_delay := 0.0                       ## il suono è già montato sui tempi dei pezzi: scroscio a 0 s, sassi che atterrano da 0,4 s
 
 
 func _ready() -> void:
+	if sound:
+		var snd := AudioStreamPlayer3D.new()
+		snd.stream = sound
+		snd.bus = &"SFX"
+		snd.volume_db = sound_volume_db
+		snd.unit_size = 6.0
+		add_child(snd)
+		get_tree().create_timer(sound_delay).timeout.connect(snd.play)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var longest := 0.0
@@ -38,5 +49,7 @@ func _ready() -> void:
 		tw.tween_interval(rest)
 		tw.tween_property(p, "position:y", -0.3, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		longest = maxf(longest, fly + 0.2 + rest + 0.8)
+	if sound:
+		longest = maxf(longest, sound_delay + sound.get_length())
 	await get_tree().create_timer(longest + 0.1).timeout
 	queue_free()

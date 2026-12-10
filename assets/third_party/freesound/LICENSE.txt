@@ -1,0 +1,15 @@
+hit_pickaxe_stone_rec_NN.ogg (NN = numero del colpo nell'ascolto, tools/audio/export_hits.py)
+Ritagliati da "Garden pickaxe hitting rock" di Sadiquecat
+https://freesound.org/s/855629/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+Credito suggerito: "Pickaxe sound by Sadiquecat on Freesound.org in CC0 licence."
+
+rock_break_stones_settle.ogg
+Montato da "rock slide.wav" di 21100495: scroscio da 5,98 s (0,3 s) a 0 s + sassi da 6,84 s (0,72 s) a 0,4 s, mono, sfumato
+https://freesound.org/s/655368/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+debris_stone_07/10/17.ogg
+Ritagliati (raffiche a 11,9 / 21,4 / 43,8 s, 0,8 s, mono, sfumati) da "Rocks Skittering" di CheatinSloth
+https://freesound.org/s/738786/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.

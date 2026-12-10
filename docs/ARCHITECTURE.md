@@ -45,7 +45,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | Terreno | [world.md](world.md) | Terrain3D | texture erba, terra, sottobosco approvate |
 | Loot, dungeon, mostri, sopravvivenza, crafting | [gameplay.md](gameplay.md) | `game/systems/` | zaino, oggetti come dati (`data/items/`) e raccolta da pini e rocce e raccolta a mano di rami e sassi (`game/world/pickup/`) fatti, giacimenti di calcare, ferro e rame (`data/deposits/`); mostri, crafting da fare |
 | Interfaccia (HUD, inventario, creazione PG) | [ui.md](ui.md) | `game/ui/` | wireframe di HUD, inventario e crafting; `Theme` kit D, HUD (Zaino, Attacco, slot rapidi) e schermata Zaino in Godot; indicatori, contestuale, crafting da fare |
-| Musica | [world.md](world.md) → Decisioni | `game/systems/audio/` | due brani nella base con dissolvenza incrociata, bus `Music` a volume di sottofondo; effetti sonori, opzioni di volume e passaggio tra mappe da fare |
+| Musica | [world.md](world.md) → Decisioni | `game/systems/audio/` | due brani nella base con dissolvenza incrociata, bus `Music` a volume di sottofondo; effetti sonori: colpo del piccone sulle rocce (bus `SFX`, `docs/gameplay.md` → "Suono del colpo"), il resto da fare; opzioni di volume e passaggio tra mappe da fare |
 | Salvataggio | (in questa pagina finché è piccolo) | `game/systems/save/` | — |
 | Asset (concept, modelli, texture) | `art/README.md`, `art/style-guide.md`, `art/catalog.md` | `assets/` | pipeline attiva |
 

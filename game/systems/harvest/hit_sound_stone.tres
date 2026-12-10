@@ -1,18 +1,32 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/third_party/kenney/impact_mining_00.ogg" id="1"]
-[ext_resource type="AudioStream" path="res://assets/third_party/kenney/impact_mining_01.ogg" id="2"]
-[ext_resource type="AudioStream" path="res://assets/third_party/kenney/impact_mining_02.ogg" id="3"]
-[ext_resource type="AudioStream" path="res://assets/third_party/kenney/impact_mining_03.ogg" id="4"]
-[ext_resource type="AudioStream" path="res://assets/third_party/kenney/impact_mining_04.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_01.ogg" id="1"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_03.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_05.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_07.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_08.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_11.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_14.ogg" id="7"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_15.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_16.ogg" id="9"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_17.ogg" id="10"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_18.ogg" id="11"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hit_pickaxe_stone_rec_22.ogg" id="12"]
 
 [resource]
 playback_mode = 1
-random_pitch = 1.08
-random_volume_offset_db = 2.0
-streams_count = 5
+random_pitch = 1.03
+random_volume_offset_db = 1.5
+streams_count = 12
 stream_0/stream = ExtResource("1")
 stream_1/stream = ExtResource("2")
 stream_2/stream = ExtResource("3")
 stream_3/stream = ExtResource("4")
 stream_4/stream = ExtResource("5")
+stream_5/stream = ExtResource("6")
+stream_6/stream = ExtResource("7")
+stream_7/stream = ExtResource("8")
+stream_8/stream = ExtResource("9")
+stream_9/stream = ExtResource("10")
+stream_10/stream = ExtResource("11")
+stream_11/stream = ExtResource("12")
