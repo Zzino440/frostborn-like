@@ -29,7 +29,7 @@ Ritagliati (raffiche a 6,11 / 7,39 / 10,87 / 13,69 / 14,48 / 15,74 s, mono, sfum
 https://freesound.org/s/799519/
 Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
 
-footstep_grass_06/07/08/27/29/31/32/33/48/51.ogg
+footstep_grass_06/08/27/29/31/32/33/51.ogg
 Ritagliati (passi singoli da 0,5 s, mono, sfumati, picco -1,5 dB; tools/audio/build_footsteps_grass.py) da "foley, forest footsteps, dirt, grass, leaves" di camdenavenue
 https://freesound.org/s/869612/
 Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.

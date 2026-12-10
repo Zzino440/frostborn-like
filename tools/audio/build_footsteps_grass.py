@@ -5,7 +5,8 @@ import subprocess, sys, re
 src, out = sys.argv[1], sys.argv[2]
 # NN della prova d'ascolto (passo_NN di export_steps.py) -> attacco in s. Tenuti i passi di camminata con un solo colpo,
 # picco originale tra -31 e -26 dBFS e timbro medio; scartati doppi, troppo forti o deboli, troppo brillanti e la corsa (35-46).
-PICKS = {6: 4.39, 7: 5.02, 8: 5.74, 27: 18.17, 29: 19.54, 31: 21.00, 32: 21.64, 33: 22.29, 48: 29.15, 51: 32.34}
+# Tolti poi 7 e 48 (sentiti sfasati in gioco): il colpo vero arrivava a 0,2 e 0,3 s, dopo un fruscio iniziale.
+PICKS = {6: 4.39, 8: 5.74, 27: 18.17, 29: 19.54, 31: 21.00, 32: 21.64, 33: 22.29, 51: 32.34}
 DUR, TARGET, PEAK = 0.5, -20.0, -1.5  # s, LUFS, picco massimo
 
 def measure(start, af):

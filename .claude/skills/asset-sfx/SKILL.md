@@ -49,6 +49,7 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - `docs/gameplay.md` → "Suono del colpo": cosa, sorgenti, ricetta, varianti scartate. `TODO.md` se resta qualcosa.
 
 ## Problemi noti
+- Passi (e colpi) sfasati in gioco anche se il trigger è giusto: il clip parte da un fruscio e il colpo vero arriva dopo. Misura dove cade il picco nel clip e scarta (o riallinea) quelli oltre ~0,1 s.
 - Controlla tu la licenza sulla pagina Freesound prima di tagliare (agente web-fetch): una registrazione proposta per il sottobosco era CC BY-NC, quindi inutilizzabile.
 - Kenney `impactMining`: coda tonale di 0,39 s, suona metallico e finto. Usalo solo come ripiego.
 - Aggiungere "corpo" (thump grave) ai colpi registrati non serve: l'utente l'ha bocciato.
