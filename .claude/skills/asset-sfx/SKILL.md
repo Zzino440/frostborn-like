@@ -22,11 +22,13 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - Inizio di ogni evento: primo punto entro 25 dB dal picco del tratto (o salto di +8 dB in 5 ms), meno 10 ms.
 - Esporta ogni evento in `C:\Users\Zzino\Downloads\Game Dev\prova_<area>\<lettera>_<nome>\<nome>_NN.ogg`: mono 44,1 kHz, fade-in 5 ms, fade-out 0,25 s, `loudnorm` tutti allo stesso livello per il confronto, OGG q6.
 - Finestre: colpi ~0,72 s (devono contenere la coda di detriti), detriti/schegge ~1 s.
+- Passi: `tools/audio/export_steps.py` (passi di una camminata, finestra fino al passo dopo, max 0,5 s, -18 LUFS); il nodo `Footsteps` li suona da solo quando il piede tocca terra (`docs/gameplay.md` → "Passi").
 - Script di partenza: `tools/audio/export_hits.py` (tutti i colpi utilizzabili numerati) e `tools/audio/build_pickaxe_hits.py` (build finale con i numeri scelti).
 
 ## 4. L'utente sceglie a orecchio
 - Mandagli la cartella e fatti dire i **numeri**. Non scegliere tu con le metriche (centroide, flatness…): sulle rocce davano colpi "legnosi".
 - Chiedi anche quali hanno qualcosa di strano o un attacco troppo forte.
+- Se l'utente ti lascia scegliere ("decidi tu"): un solo colpo per clip, picco originale nella fascia media, timbro vicino alla mediana; scarta doppi, estremi e i tratti a ritmo diverso (es. passi di corsa). Scrivi i criteri nello script di build.
 
 ## 5. Montare gli eventi lunghi a tempo
 - Evento finale: prendi solo i pezzi utili (es. burst + assestamento) e mettili ai tempi dell'animazione con `adelay` + `amix` + `afade`; accorcia e abbassa (rottura roccia: 1,1 s, -8 dB). Una sola variante basta.
@@ -47,6 +49,7 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - `docs/gameplay.md` → "Suono del colpo": cosa, sorgenti, ricetta, varianti scartate. `TODO.md` se resta qualcosa.
 
 ## Problemi noti
+- Controlla tu la licenza sulla pagina Freesound prima di tagliare (agente web-fetch): una registrazione proposta per il sottobosco era CC BY-NC, quindi inutilizzabile.
 - Kenney `impactMining`: coda tonale di 0,39 s, suona metallico e finto. Usalo solo come ripiego.
 - Aggiungere "corpo" (thump grave) ai colpi registrati non serve: l'utente l'ha bocciato.
 - Percorsi Windows con `\U` in heredoc Python: errore unicodeescape. Usa `/` nei percorsi o un file script.

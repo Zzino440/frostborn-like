@@ -23,3 +23,13 @@ tree_fall_timber.ogg
 Ritagliato da "timber tree falling 2" di matt_beer: 0,97-1,65 s + 1,73-4,55 s con dissolvenza incrociata di 0,1 s (rami a terra a 1,79 s, tronco a 2,02 s, sui tempi di _fall), mono, sfumato, picco -1,5 dB
 https://freesound.org/s/515312/
 Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+debris_wood_06/07/10/12/13/14.ogg
+Ritagliati (raffiche a 6,11 / 7,39 / 10,87 / 13,69 / 14,48 / 15,74 s, mono, sfumati; tools/audio/build_wood_chips.py) da "Wood chips falling" di Throndronis
+https://freesound.org/s/799519/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+footstep_grass_06/07/08/27/29/31/32/33/48/51.ogg
+Ritagliati (passi singoli da 0,5 s, mono, sfumati, picco -1,5 dB; tools/audio/build_footsteps_grass.py) da "foley, forest footsteps, dirt, grass, leaves" di camdenavenue
+https://freesound.org/s/869612/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
