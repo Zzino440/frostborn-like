@@ -1,0 +1,106 @@
+class_name AmbiencePlayer
+extends Node
+## Suoni d'ambiente di una mappa, a strati: un letto in loop (vento), raffiche ogni tanto
+## e canti di uccelli in punti casuali attorno alla camera. Ogni mappa mette i suoi suoni;
+## uno strato lasciato vuoto non suona (es. niente uccelli in un dungeon).
+## Il volume generale si regola sul bus "Ambience" (default_bus_layout.tres).
+
+@export_group("Letto")
+@export var bed: AudioStream
+@export var bed_volume_db := -4.0
+## Il letto sale e scende piano di questi dB, per non restare piatto.
+@export var bed_drift_db := 2.0
+
+@export_group("Raffiche")
+@export var gusts: Array[AudioStream] = []
+## Secondi di pausa tra una raffica e l'altra (minimo, massimo).
+@export var gust_pause := Vector2(15.0, 40.0)
+
+@export_group("Uccelli")
+@export var birds: Array[AudioStream] = []
+## Secondi di silenzio tra un uccello e l'altro (minimo, massimo).
+@export var bird_pause := Vector2(3.0, 12.0)
+## Distanza dalla camera in metri (minimo, massimo): più lontano = più piano e ovattato.
+@export var bird_distance := Vector2(6.0, 24.0)
+## Probabilità che lo stesso uccello canti di nuovo subito dopo, dallo stesso punto.
+@export_range(0.0, 1.0) var bird_repeat_chance := 0.4
+
+var _bed: AudioStreamPlayer
+var _gust: AudioStreamPlayer
+var _bird: AudioStreamPlayer3D
+var _gust_timer: Timer
+var _bird_timer: Timer
+var _last_gust := -1
+var _last_bird := -1
+
+
+func _ready() -> void:
+	if bed:
+		if bed is AudioStreamOggVorbis:
+			bed.loop = true
+		_bed = AudioStreamPlayer.new()
+		_bed.bus = &"Ambience"
+		_bed.stream = bed
+		_bed.volume_db = -40.0
+		add_child(_bed)
+		_bed.play(randf() * bed.get_length())
+		_drift(4.0)
+	if not gusts.is_empty():
+		_gust = AudioStreamPlayer.new()
+		_gust.bus = &"Ambience"
+		add_child(_gust)
+		_gust_timer = _timer(_play_gust, randf_range(8.0, gust_pause.x))
+	if not birds.is_empty():
+		_bird = AudioStreamPlayer3D.new()
+		_bird.bus = &"Ambience"
+		_bird.unit_size = 8.0
+		_bird.max_db = 0.0
+		add_child(_bird)
+		_bird_timer = _timer(_play_bird, randf_range(2.0, 5.0))
+
+
+func _timer(callback: Callable, first_wait: float) -> Timer:
+	var t := Timer.new()
+	t.one_shot = true
+	t.timeout.connect(callback)
+	add_child(t)
+	t.start(first_wait)
+	return t
+
+
+func _drift(time: float) -> void:
+	var target := bed_volume_db + randf_range(-bed_drift_db, bed_drift_db)
+	var t := create_tween()
+	t.tween_property(_bed, "volume_db", target, time).set_trans(Tween.TRANS_SINE)
+	t.tween_callback(_drift.bind(randf_range(8.0, 18.0)))
+
+
+func _play_gust() -> void:
+	_last_gust = _pick(gusts.size(), _last_gust)
+	_gust.stream = gusts[_last_gust]
+	_gust.volume_db = randf_range(-6.0, -1.0)
+	_gust.play()
+	_gust_timer.start(_gust.stream.get_length() + randf_range(gust_pause.x, gust_pause.y))
+
+
+func _play_bird() -> void:
+	var same_bird := _last_bird >= 0 and randf() < bird_repeat_chance
+	var camera := get_viewport().get_camera_3d()
+	if camera and not same_bird:
+		var angle := randf() * TAU
+		var dist := randf_range(bird_distance.x, bird_distance.y)
+		_bird.global_position = camera.global_position + Vector3(cos(angle), 0.0, sin(angle)) * dist
+	_last_bird = _pick(birds.size(), _last_bird)
+	_bird.stream = birds[_last_bird]
+	_bird.pitch_scale = randf_range(0.97, 1.04)
+	_bird.play()
+	var pause := randf_range(0.5, 1.5) if same_bird else randf_range(bird_pause.x, bird_pause.y)
+	_bird_timer.start(_bird.stream.get_length() + pause)
+
+
+## Indice a caso, diverso dall'ultimo.
+func _pick(count: int, last: int) -> int:
+	if count < 2:
+		return 0
+	var i := randi() % (count - 1)
+	return i + 1 if i >= last and last >= 0 else i

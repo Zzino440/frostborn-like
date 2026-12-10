@@ -16,6 +16,26 @@
 [ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="music_player"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/base/music_base_a_v01.ogg" id="music_a"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/base/music_base_b_v01.ogg" id="music_b"]
+[ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="ambience_player"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_pine_loop.ogg" id="amb_bed"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_01.ogg" id="amb_gust_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_02.ogg" id="amb_gust_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_03.ogg" id="amb_gust_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_04.ogg" id="amb_gust_04"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_01.ogg" id="amb_bird_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_02.ogg" id="amb_bird_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_03.ogg" id="amb_bird_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_04.ogg" id="amb_bird_04"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_05.ogg" id="amb_bird_05"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_06.ogg" id="amb_bird_06"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_07.ogg" id="amb_bird_07"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_08.ogg" id="amb_bird_08"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_09.ogg" id="amb_bird_09"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_10.ogg" id="amb_bird_10"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_11.ogg" id="amb_bird_11"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_12.ogg" id="amb_bird_12"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_13.ogg" id="amb_bird_13"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_14.ogg" id="amb_bird_14"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1
@@ -36,6 +56,12 @@ metadata/_edit_lock_ = true
 [node name="Music" type="Node" parent="." unique_id=1730492215]
 script = ExtResource("music_player")
 tracks = Array[AudioStream]([ExtResource("music_a"), ExtResource("music_b")])
+
+[node name="AmbientSound" type="Node" parent="."]
+script = ExtResource("ambience_player")
+bed = ExtResource("amb_bed")
+gusts = Array[AudioStream]([ExtResource("amb_gust_01"), ExtResource("amb_gust_02"), ExtResource("amb_gust_03"), ExtResource("amb_gust_04")])
+birds = Array[AudioStream]([ExtResource("amb_bird_01"), ExtResource("amb_bird_02"), ExtResource("amb_bird_03"), ExtResource("amb_bird_04"), ExtResource("amb_bird_05"), ExtResource("amb_bird_06"), ExtResource("amb_bird_07"), ExtResource("amb_bird_08"), ExtResource("amb_bird_09"), ExtResource("amb_bird_10"), ExtResource("amb_bird_11"), ExtResource("amb_bird_12"), ExtResource("amb_bird_13"), ExtResource("amb_bird_14")])
 
 [node name="Props" type="Node3D" parent="." unique_id=1285528390]
 

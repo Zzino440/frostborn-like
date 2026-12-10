@@ -38,3 +38,18 @@ footstep_forest_06/08/27/31/32/33/51.ogg
 A strati (tools/audio/build_footsteps_forest.py): il passo footstep_grass_NN qui sopra (camdenavenue, 869612) con sopra uno scricchiolio di 0,5 s a -5 dB (attacchi a 8,24 / 9,17 / 15,65 / 18,83 s) da "Walking on dry leaves and twigs.wav" di gabytoledosci
 https://freesound.org/s/398267/
 Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+ambience/amb_wind_pine_loop.ogg
+Ritagliato (da 30 s, 96 s, chiuso in loop con dissolvenza incrociata di 8 s, passa-alto 70 Hz, stereo; tools/audio/build_ambience_base.py) da "WINDDsgn_Pine-Birch Forest Noise.Delicate.Less Foliage.Artificial 2_EM" di newlocknew
+https://freesound.org/s/880224/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+ambience/amb_gust_01/02/03/04.ogg
+Ritagliati (1-17 / 17-28,5 / 45,5-58 / 103,5-119,5 s, stereo, sfumati) da "gusts on coniferous tree 2" di bruno.auzet
+https://freesound.org/s/829004/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+ambience/amb_bird_01..14.ogg
+Canti singoli ritagliati (passa-alto 1,5 kHz per togliere il fondo, mono, sfumati) da "Birdsong with Blackcap, Nightingale, Robin, Chaffinch and Woodland Birds Ambience" di hoshisato
+https://freesound.org/s/853112/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
