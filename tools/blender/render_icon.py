@@ -9,6 +9,8 @@ inquadratura automatica con margine; luce chiave + riempimento + controluce; sfo
 Usa la versione alta del modello (art/blender/.../*_hires.glb).
 --toward = inclina la testa dell'oggetto verso la camera (default 0). Solo per oggetti che si riconoscono dalla faccia in testa
            (tronchetto: la sezione tonda con gli anelli, 40); attrezzi, armi e il resto restano a 0.
+--wear = vestiti (glb di asset-outfit, capo in piedi nella posa del corpo): niente diagonale, capo dritto girato di 3/4
+         (WEAR_ROLL_DEG); --pair = paio separato per lato (fasce/guanti): i due pezzi in piedi, affiancati, dorso verso la camera.
 --check = immagine di controllo: l'icona su sfondo scuro e chiaro, a 256 e a 64 px.
 """
 import math
@@ -28,10 +30,84 @@ args = sys.argv[sys.argv.index("--") + 1:]
 src, out = args[:2]
 check = args[args.index("--check") + 1] if "--check" in args else None
 toward = float(args[args.index("--toward") + 1]) if "--toward" in args else 0.0
+wear = "--wear" in args
+pair = "--pair" in args
+WEAR_ROLL_DEG = -25.0  # vestiti: girati di 3/4, lato sinistro del PG verso la camera
+PAIR_TURN_DEG = 20.0   # --pair: ogni pezzo girato verso l'esterno
+PAIR_TILT_DEG = 8.0    # --pair: cima indietro
+PAIR_SPLAY_DEG = 0.0   # --pair: cime aperte verso l'esterno
+PAIR_GAP = 0.095       # --pair: distanza di ogni pezzo dal centro (m)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+if wear:  # nei glb dei vestiti ci sono anche le forme delle ossa (Cube, Icosphere): fuori dal render e dall'inquadratura
+    for o in meshes:
+        if not o.name.startswith("wear_"):
+            o.hide_render = True
+    meshes = [o for o in meshes if o.name.startswith("wear_")]
+if wear:
+    # l'interno dei capi (faccia di dietro) si vede dalle aperture: lì il bake ha la pelle o colori a caso (fasce rosate
+    # in cima ai guanti). Dietro = cuoio scuro in ombra
+    for mat in {s.material for o in meshes for s in o.material_slots if s.material}:
+        nt = mat.node_tree
+        bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        links = bsdf.inputs["Base Color"].links
+        if not links:
+            continue
+        src_sock = links[0].from_socket
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        nt.links.new(geo.outputs["Backfacing"], mix.inputs["Factor"])
+        nt.links.new(src_sock, mix.inputs[6])
+        mix.inputs[7].default_value = (0.06, 0.04, 0.03, 1.0)
+        # attributo "rim" (solo --pair): orlo in cima alla fascia, dove il bake ha preso la pelle → cuoio medio
+        attr = nt.nodes.new("ShaderNodeAttribute")
+        attr.attribute_name = "rim"
+        rim = nt.nodes.new("ShaderNodeMix")
+        rim.data_type = "RGBA"
+        nt.links.new(attr.outputs["Fac"], rim.inputs["Factor"])
+        nt.links.new(src_sock, rim.inputs[6])
+        rim.inputs[7].default_value = (0.20, 0.11, 0.06, 1.0)
+        nt.links.new(rim.outputs[2], mix.inputs[6])
+        nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+if pair:
+    # paio (fasce/guanti): ogni pezzo in un oggetto suo, messo in piedi (mano in basso) col dorso verso la camera,
+    # poi i due affiancati come nel concept. Modificatori tolti: la posa è quella di riposo
+    import bmesh
+    from mathutils import Matrix
+    src_obj = meshes[0]
+    for m in list(src_obj.modifiers):
+        src_obj.modifiers.remove(m)
+    src_obj.parent = None
+    src_obj.data.transform(src_obj.matrix_world)
+    src_obj.matrix_world = Matrix()
+    parts = []
+    for side in (1, -1):
+        o = src_obj.copy()
+        o.data = src_obj.data.copy()
+        bpy.context.scene.collection.objects.link(o)
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.x * side < 0], context="VERTS")
+        top = min(abs(v.co.x) for v in bm.verts)
+        layer = bm.verts.layers.float.new("rim")
+        for v in bm.verts:
+            v[layer] = max(0.0, min(1.0, (top + 0.018 - abs(v.co.x)) / 0.010))
+        c = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)
+        stand = Euler((0, 0, math.radians(-90 * side))).to_matrix() @ Euler((0, math.radians(90 * side), 0)).to_matrix()
+        # poi: girato verso l'esterno (si vede il pollice), cima un po' indietro (non si vede dentro), punte un po' aperte
+        pose = (Euler((0, math.radians(PAIR_SPLAY_DEG * side), 0)).to_matrix()
+                @ Euler((math.radians(-PAIR_TILT_DEG), 0, 0)).to_matrix()
+                @ Euler((0, 0, math.radians(PAIR_TURN_DEG * side))).to_matrix())
+        m = Matrix.Translation((PAIR_GAP * side, 0, 0)) @ (pose @ stand).to_4x4()
+        bm.transform(m @ Matrix.Translation(-c))
+        bm.to_mesh(o.data)
+        bm.free()
+        parts.append(o)
+    bpy.data.objects.remove(src_obj)
+    meshes = parts
 
 # Posa fissa: rollio sul proprio asse, poi asse lungo inclinato verso destra
 root = bpy.data.objects.new("pose", None)
@@ -39,7 +115,11 @@ bpy.context.scene.collection.objects.link(root)
 for o in bpy.context.scene.objects:
     if o.parent is None and o is not root:
         o.parent = root
-root.rotation_euler = (Euler((math.radians(toward), 0, 0)).to_matrix()
+if wear:
+    # dritto e di 3/4 (il paio di guanti meno: si leggono meglio quasi di fronte)
+    root.rotation_euler = (0, 0, math.radians(WEAR_ROLL_DEG * (0.5 if pair else 1)))
+else:
+  root.rotation_euler = (Euler((math.radians(toward), 0, 0)).to_matrix()
                        @ Euler((0, math.radians(DIAGONAL_DEG), 0)).to_matrix()
                        @ Euler((0, 0, math.radians(ROLL_DEG))).to_matrix()).to_euler()
 bpy.context.view_layer.update()

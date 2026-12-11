@@ -166,7 +166,8 @@ e verdi = errore. Controllo rapido: blu medio > 0,9 sui pixel usati.
 4. Screenshot automatico: `$env:SHOT_OUT = "<scratchpad>/shot"; Godot…console.exe --path . --script tools/godot/shot_wear.gd --resolution 2560x1440`
    → `shot_a.png` e la riga `VISIBLE [...]` (il capo deve esserci, le parti nascoste no). Ritaglia attorno al PG
    (circa x 1180-1380, y 600-830 a 2560×1440) e confronta prima/dopo affiancati.
-5. Mostra all'utente griglia di Blender e ritaglio di Godot, poi chiedigli di provarlo lui: sandbox
+   Da vicino e in posa: viewer del personaggio `Godot…console.exe --path . res://playground/character_viewer/character_viewer.tscn -- --shot=<scratchpad>/v.png --outfit=base [--wear=…] [--hold=<id>] [--clip=<nome> --time=<s>] [--views=front,right,back,head] [--body=visible|hidden] [--studio]` (es. `--views=front,right,back,head`, poi una clip di colpo a metà con `--views=threequarter,hands`; `--body=visible` mostra dove la pelle buca il capo).
+5. Mostra all'utente griglia di Blender e ritaglio di Godot, poi chiedigli di provarlo lui: viewer `playground/character_viewer/character_viewer.tscn` (F6: capo per capo, clip ferma o al rallentatore) e sandbox
    `playground/sandbox/sandbox.tscn` (F6, **O** veste/sveste, WASD, 1 piccone, 3 accetta, Spazio colpo, R raccolta)
    e gioco (F5, dallo zaino). Il colpo di piccone e accetta va guardato a mano: lo screenshot non lo prova.
 
