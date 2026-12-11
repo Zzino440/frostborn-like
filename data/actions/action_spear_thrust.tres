@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://game/player/action_data.gd" id="1"]
+[ext_resource type="Animation" path="res://game/player/spear_thrust.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+clip = ExtResource("2")
+impact_time = 0.38
+chain_from = 0.14
+chain_at = 0.69
+fade_in = 0.06
+fade_out = 0.1

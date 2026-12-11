@@ -8,10 +8,9 @@ extends CharacterBody3D
 @export var reach := 1.2               ## raggio in cui un nodo risorsa è a portata del pulsante contestuale
 
 ## Raccolta a mano da terra (rami, sassi): con la destra a mani vuote, con la sinistra se la destra porta qualcosa.
-const PICKUP_RIGHT := preload("res://assets/third_party/human_pack/pickup_loot_right.tres")
-const PICKUP_LEFT := preload("res://assets/third_party/human_pack/pickup_loot_left.tres")
-const PICKUP_TOUCH := 0.42             ## secondi dall'inizio del gesto in cui la mano tocca terra
-const PICKUP_OFFSET := Vector2(0.12, -0.93)  ## dove tocca la mano destra rispetto al personaggio (x specchiata per la sinistra)
+## impact_time = la mano tocca terra, target_offset = dove tocca rispetto al personaggio.
+const PICKUP_RIGHT: ActionData = preload("res://data/actions/action_pickup_right.tres")
+const PICKUP_LEFT: ActionData = preload("res://data/actions/action_pickup_left.tres")
 const AIM_TIME := 0.12                 ## secondi per girarsi e fare il passo verso il bersaglio prima del colpo
 
 signal held_changed(item: ItemData)
@@ -41,12 +40,29 @@ var _gather_pressed := false
 var _attack_pressed := false
 var _glide_speed := 0.0                ## m/s mentre si avvicina al bersaglio: le gambe camminano invece di scivolare
 var _busy := false                     ## a metà raccolta: niente movimento né cambio di bersaglio
+var dead := false                      ## vita a zero: niente comandi finché la vita non torna (Health.reset)
 var _reach_query := PhysicsShapeQueryParameters3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
 func _ready() -> void:
 	equipment.changed.connect(_on_equipment_changed)
+	health.damaged.connect(func(_amount: float, _from: Vector3) -> void: model.hit())
+	health.died.connect(_set_dead.bind(true))
+	health.health_changed.connect(func(_health: float, _max: float) -> void:
+		if dead and health.is_alive():
+			_set_dead(false))
+
+
+## Morte e ritorno: il corpo cade (o si rialza) e i comandi si spengono (o tornano). Cosa succede dopo la morte
+## (ripartenza, oggetti persi) non è ancora deciso: docs/ARCHITECTURE.md.
+func _set_dead(value: bool) -> void:
+	dead = value
+	if dead:
+		gathering = false
+		attacking = false
+		model.stop_strike()
+	model.set_dead(dead)
 
 
 ## Mette in mano un oggetto dello zaino (null = mani vuote). Non a metà colpo.
@@ -61,9 +77,7 @@ func hold_item(item: ItemData) -> void:
 			inventory.add_item(item)
 		return
 	held = item
-	if item and item.strike:
-		model.set_strike_animation(item.strike)
-	_show_held()
+	model.equip(held)
 	held_changed.emit(held)
 
 
@@ -88,10 +102,10 @@ func unwear(slot: ItemData.Slot) -> void:
 	_set_wear(slot, null)
 
 
-## Equipaggiamento, modello e protezione insieme. Il corpo è maschile finché non c'è quello femminile.
+## Equipaggiamento, modello e protezione insieme.
 func _set_wear(slot: ItemData.Slot, item: ItemData) -> void:
 	equipment.set_item(slot, item)
-	model.set_wear(slot, item.wear_male if item else null, item.hides if item else PackedStringArray())
+	model.set_wear(slot, item)
 
 
 func _on_equipment_changed() -> void:
@@ -99,15 +113,9 @@ func _on_equipment_changed() -> void:
 	health.damage_reduction = equipment.get_stat(StatModifier.Stat.DAMAGE_REDUCTION)
 
 
-## Rimette in mano i modelli dell'arma: destra e, se l'arma ce l'ha, sinistra (scudo).
-func _show_held() -> void:
-	model.hold(held.held_scene.instantiate() if held else null)
-	model.hold_off_hand(held.off_hand_scene.instantiate() if held and held.off_hand_scene else null)
-
-
 ## Pulsante Attacco: colpisce solo con un'arma in mano. Gli attrezzi colpiscono dal pulsante contestuale.
 func can_attack() -> bool:
-	return held != null and held.kind == ItemData.Kind.WEAPON and held.strike != null
+	return held != null and held.kind == ItemData.Kind.WEAPON and held.action != null
 
 
 ## Colpi d'arma finché `attacking` resta vero e il joystick è fermo. A ogni colpo si gira verso il bersaglio
@@ -120,7 +128,7 @@ func attack() -> void:
 	_attack_pressed = false
 	_busy = true
 	var weapon := held
-	await _strike_loop(weapon, _melee_hit.bind(weapon),
+	await _strike_loop(weapon.action, _melee_hit.bind(weapon),
 			func() -> bool: return attacking and held == weapon and not _move_input(),
 			_face_target.bind(weapon.attack))
 	_busy = false
@@ -185,17 +193,13 @@ func gather() -> void:
 	if not tool:
 		return
 	_busy = true
-	_stand_at(node, tool.target_offset)       # senza attendere: il gesto parte mentre si gira, senza fermarsi prima
+	_stand_at(node, tool.action.target_offset)    # senza attendere: il gesto parte mentre si gira, senza fermarsi prima
 
-	model.set_strike_animation(tool.strike)
-	model.hold(tool.held_scene.instantiate())
-	model.hold_off_hand(null)                     # lo scudo si toglie il tempo del gesto: l'attrezzo è a due mani
+	model.equip(tool)                             # lo scudo si toglie il tempo del gesto: l'attrezzo è a due mani
 	var alive: WeakRef = weakref(node)            # la lambda non deve tenere il nodo: sparisce all'ultimo colpo
-	await _strike_loop(tool, _harvest.bind(node),
+	await _strike_loop(tool.action, _harvest.bind(node),
 			func() -> bool: return gathering and not _move_input() and alive.get_ref() != null and not alive.get_ref().is_queued_for_deletion())
-	_show_held()
-	if held and held.strike:
-		model.set_strike_animation(held.strike)
+	model.equip(held)
 	_busy = false
 
 
@@ -204,19 +208,20 @@ func _pick_up(node: ResourceNode) -> void:
 	_busy = true
 	var left := held != null
 	var shield := held != null and held.off_hand_scene != null   # la sinistra raccoglie: lo scudo sparisce il tempo del gesto
-	await _stand_at(node, PICKUP_OFFSET * Vector2(-1.0 if left else 1.0, 1.0))
+	var pickup := PICKUP_LEFT if left else PICKUP_RIGHT
+	await _stand_at(node, pickup.target_offset)
 	if shield:
 		model.hold_off_hand(null)
-	model.set_strike_animation(PICKUP_LEFT if left else PICKUP_RIGHT)
+	model.set_action(pickup)
 	model.strike()
-	await get_tree().create_timer(PICKUP_TOUCH).timeout
+	await get_tree().create_timer(pickup.impact_time).timeout
 	_harvest(node)
 	while model.is_striking():
 		await get_tree().process_frame
 	if shield and held:
 		model.hold_off_hand(held.off_hand_scene.instantiate())
-	if held and held.strike:
-		model.set_strike_animation(held.strike)
+	if held and held.action:
+		model.set_action(held.action)
 	_busy = false
 
 
@@ -245,11 +250,11 @@ func _stand_at(node: ResourceNode, target_offset: Vector2) -> void:
 
 
 ## Colpi di fila: a ogni colpo chiama on_swing (se c'è) alla partenza e on_impact all'impatto; se again() è
-## ancora vero, a `chain_at` il colpo riparte da `chain_from` sfumando (ItemData), così il gesto è continuo e non
+## ancora vero, a `chain_at` il colpo riparte da `chain_from` sfumando (ActionData), così il gesto è continuo e non
 ## torna in posa. Dopo l'impatto il joystick interrompe subito: il colpo sfuma e si cammina.
-func _strike_loop(item: ItemData, on_impact: Callable, again: Callable, on_swing := Callable()) -> void:
+func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swing := Callable()) -> void:
 	var chained := item.chain_at > 0.0   # senza punto di ripresa il colpo finisce e riparte da capo
-	var restart_at := maxf(item.chain_at if chained else item.strike.length, item.impact_time)
+	var restart_at := maxf(item.chain_at if chained else item.clip.length, item.impact_time)
 	var time := 0.0
 	if on_swing.is_valid():
 		on_swing.call()
@@ -309,7 +314,7 @@ func _harvest(node: ResourceNode) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _busy:
+	if not _busy and not dead:
 		_update_target()
 		if gathering and (_gather_pressed or not _move_input()):
 			gather()
@@ -317,7 +322,7 @@ func _physics_process(delta: float) -> void:
 			attack()
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dir := Vector3(input.x, 0.0, input.y)
-	if model.is_striking() or _busy:
+	if model.is_striking() or _busy or dead:
 		dir = Vector3.ZERO
 		velocity.x = 0
 		velocity.z = 0

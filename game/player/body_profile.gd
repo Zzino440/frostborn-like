@@ -4,6 +4,20 @@ extends Resource
 ## Le regole che usano questi numeri sono in CharacterModel, la spiegazione in docs/character.md → "Taratura del corpo".
 
 @export var scene: PackedScene         ## modello importato col retarget sul profilo umanoide di Godot
+@export var female := false            ## quale mesh dei vestiti indossa (ItemData.wear_male / wear_female)
+
+@export_group("Animazioni di base")
+## Fermo, camminata e corsa (tools/godot/bake_locomotion.gd) e variazioni del fermo, suonate ogni tanto sopra `idle`
+## (tools/godot/bake_idle.gd). Stanno qui perché un altro corpo (femminile, NPC) ha le sue.
+@export var idle: Animation
+@export var walk: Animation
+@export var run: Animation
+@export var idle_fidgets: Array[Animation] = []
+@export var grip_hands: Animation      ## dita chiuse sul manico (tools/godot/bake_pose.gd)
+## Colpo subito (suonato su busto, testa e braccia) e morte (resta sull'ultimo fotogramma): tools/godot/bake_clip.gd.
+## null = il corpo non reagisce.
+@export var hit: Animation
+@export var death: Animation
 
 @export_group("Passi")
 @export var walk_speed := 2.0          ## m/s a cui la camminata non scivola (tools/godot/bake_locomotion.gd)

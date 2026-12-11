@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://game/player/action_data.gd" id="1"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/pickup_loot_left.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+clip = ExtResource("2")
+impact_time = 0.42
+target_offset = Vector2(-0.12, -0.93)

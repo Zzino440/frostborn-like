@@ -19,16 +19,9 @@ enum Slot { HEAD, CHEST, HANDS, LEGS, FEET, BACK }
 ## Seconda parte dell'arma, nella mano sinistra (es. lo scudo di «spada e scudo»): l'arma resta un oggetto solo,
 ## in un solo slot (docs/gameplay.md → "Slot arma unico"). null = la sinistra resta libera.
 @export var off_hand_scene: PackedScene
-@export var strike: Animation          ## colpo con l'oggetto in mano (assets/third_party/human_pack/strike_*.tres); null = nessun colpo
-@export var impact_time := 0.0         ## secondi dall'inizio del colpo in cui l'attrezzo tocca il bersaglio
-## Dove sta il centro del bersaglio rispetto ai piedi (x, z locali, il PG guarda verso -z): il colpo è cotto
-## su quella distanza (tools/godot/bake_work_clip.gd stampa il punto d'impatto), quindi prima di colpire il PG si mette lì.
-@export var target_offset := Vector2(0.0, -0.8)
-## Colpi di fila (pulsante tenuto premuto): a `chain_at` secondi, dopo l'impatto, il colpo riparte da `chain_from`
-## sfumando, invece di finire nella posa di partenza. Punti scelti dove le pose di mani e testa si somigliano.
-## chain_at = 0: riparte dall'inizio appena prima della dissolvenza finale.
-@export var chain_from := 0.0
-@export var chain_at := 0.0
+## Gesto con l'oggetto in mano: clip, impatto, distanza dal bersaglio, colpi di fila (data/actions/*.tres,
+## game/player/action_data.gd); null = nessun colpo. Più oggetti possono puntare allo stesso gesto.
+@export var action: ActionData
 ## Danno, portata e passo verso il bersaglio dell'arma (game/systems/combat/attack_data.gd); null = non fa danni (attrezzi).
 @export var attack: AttackData
 

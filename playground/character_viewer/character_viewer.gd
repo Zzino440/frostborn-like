@@ -160,7 +160,7 @@ func _wear(slot: int, item: ItemData) -> void:
 		_worn[slot] = item
 	else:
 		_worn.erase(slot)
-	_model.set_wear(slot, item.wear_male if item else null, item.hides if item else PackedStringArray())
+	_model.set_wear(slot, item)
 	if _slot_options.has(slot):
 		var option := _slot_options[slot]
 		option.select(0 if not item else option.get_item_index(_wear_items.find(item) + 1))
@@ -205,13 +205,10 @@ func _hold(item: ItemData) -> void:
 	if _model.is_striking():
 		return
 	_held = item
-	_model.hold(item.held_scene.instantiate() if item else null)
-	_model.hold_off_hand(item.off_hand_scene.instantiate() if item and item.off_hand_scene else null)
-	if item and item.strike:
-		_model.set_strike_animation(item.strike)
+	_model.equip(item)
 	if _held_option:
 		_held_option.select(_held_items.find(item) + 1)
-		_strike_button.disabled = not (item and item.strike)
+		_strike_button.disabled = not (item and item.action)
 	_update_info()
 
 

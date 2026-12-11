@@ -3,8 +3,7 @@
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://d2xtglduyw4f1" path="res://assets/items/weapons/spear/weapon_spear_base_icon_v01.png" id="2"]
 [ext_resource type="PackedScene" uid="uid://bd0e173nlygq7" path="res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb" id="3"]
-[ext_resource type="Animation" path="res://game/player/spear_thrust.tres" id="4"]
-[ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="4_rht15"]
+[ext_resource type="Resource" path="res://data/actions/action_spear_thrust.tres" id="4"]
 [ext_resource type="Script" uid="uid://e1lmt35suuaq" path="res://game/systems/combat/attack_data.gd" id="5"]
 
 [sub_resource type="Resource" id="attack"]
@@ -19,8 +18,5 @@ display_name = "Lancia"
 description = "Arma a una mano, colpisce a distanza."
 icon = ExtResource("2")
 held_scene = ExtResource("3")
-strike = ExtResource("4")
-impact_time = 0.38
-chain_from = 0.14
-chain_at = 0.69
+action = ExtResource("4")
 attack = SubResource("attack")

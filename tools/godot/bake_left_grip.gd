@@ -43,7 +43,7 @@ func _bake() -> void:
 	body = VOLUMES.measure(model, sk)
 
 	# Punto di partenza: Idle (pugni chiusi, braccio sinistro lungo il fianco), poi la clip sopra.
-	var idle := CharacterModel.ANIMATIONS.get_animation(&"Idle")
+	var idle := (load("res://assets/third_party/quaternius/universal_animation_library/ual1_standard.glb") as AnimationLibrary).get_animation(&"Idle")
 	for track in idle.get_track_count():
 		var bone := sk.find_bone(idle.track_get_path(track).get_concatenated_subnames())
 		if bone >= 0 and idle.track_get_type(track) == Animation.TYPE_ROTATION_3D:
@@ -62,7 +62,7 @@ func _bake() -> void:
 		rest[sk.find_bone(name)] = sk.get_bone_pose_rotation(sk.find_bone(name))
 	for track in PROFILE.carry_two_handed.get_track_count():
 		rest[sk.find_bone(PROFILE.carry_two_handed.track_get_path(track).get_concatenated_subnames())] = PROFILE.carry_two_handed.rotation_track_interpolate(track, 0)
-	var open_hand := CharacterModel.ANIMATIONS.get_animation(&"A_TPose")
+	var open_hand := (load("res://assets/third_party/quaternius/universal_animation_library/ual1_standard.glb") as AnimationLibrary).get_animation(&"A_TPose")
 	var fingers := {}
 	for bone in sk.get_bone_count():
 		var name := String(sk.get_bone_name(bone))

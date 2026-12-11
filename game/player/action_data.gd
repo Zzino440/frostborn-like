@@ -1,0 +1,18 @@
+class_name ActionData
+extends Resource
+## Un gesto del personaggio (picconata, taglio, affondo, raccolta da terra): la clip con i suoi tempi e le sue misure.
+## Un .tres per gesto in data/actions/; gli oggetti lo puntano (ItemData.action), così più oggetti condividono lo stesso
+## gesto e i numeri stanno in un posto solo. Le misure valgono per il corpo su cui la clip è cotta (tools/animations.json).
+
+@export var clip: Animation
+@export var impact_time := 0.0         ## secondi dall'inizio in cui l'attrezzo (o la mano) tocca il bersaglio
+## Dove sta il centro del bersaglio rispetto ai piedi (x, z locali, il PG guarda verso -z): il gesto è cotto
+## su quella distanza (tools/godot/bake_work_clip.gd stampa il punto d'impatto), quindi prima il PG si mette lì.
+@export var target_offset := Vector2(0.0, -0.8)
+## Colpi di fila (pulsante tenuto premuto): a `chain_at` secondi, dopo l'impatto, il colpo riparte da `chain_from`
+## sfumando, invece di finire nella posa di partenza. Punti scelti dove le pose di mani e testa si somigliano.
+## chain_at = 0: riparte dall'inizio appena prima della dissolvenza finale.
+@export var chain_from := 0.0
+@export var chain_at := 0.0
+@export var fade_in := 0.25            ## dissolvenza dalla locomozione al gesto, secondi
+@export var fade_out := 0.23           ## dissolvenza dal gesto alla locomozione, secondi

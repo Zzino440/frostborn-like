@@ -35,7 +35,7 @@ func _bake() -> void:
 	root.add_child(model)
 	model.rotation.y = PI
 	sk = model.get_node("%GeneralSkeleton")
-	var idle := CharacterModel.ANIMATIONS.get_animation(&"Idle")
+	var idle := (load("res://assets/third_party/quaternius/universal_animation_library/ual1_standard.glb") as AnimationLibrary).get_animation(&"Idle")
 	var clip := Animation.new()
 	clip.length = KEYS[-1][0]
 	# Snapshot dell'Idle: riferimento per gli appoggi e dita già raccolte.
@@ -67,7 +67,7 @@ func _bake() -> void:
 	for name in ["LeftUpperArm", "LeftLowerArm", "LeftHand"]:
 		var bone := sk.find_bone(name)
 		arm_rest[bone] = sk.get_bone_pose_rotation(bone)
-	var open_hand := CharacterModel.ANIMATIONS.get_animation(&"A_TPose")
+	var open_hand := (load("res://assets/third_party/quaternius/universal_animation_library/ual1_standard.glb") as AnimationLibrary).get_animation(&"A_TPose")
 	var shoulder := sk.find_bone("RightShoulder")
 	var shoulder_idle := sk.get_bone_pose_rotation(shoulder)
 	var fingers := {}

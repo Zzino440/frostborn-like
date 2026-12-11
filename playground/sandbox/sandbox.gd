@@ -7,6 +7,7 @@ extends Node3D
 ## oppure .tres con una Animation già cotta).
 ## Tasto R: prova il gesto di raccolta da terra candidato (`pickup_loot_*.tres` in `anim_candidates/`, da
 ## tools/godot/bake_pickup.gd): con la destra a mani vuote, con la sinistra se c'è un oggetto in mano.
+## Tasto H: colpo subito. Tasto K: muore / si rialza (CharacterModel.hit, set_dead).
 ## Tasto O: veste/sveste tutto l'outfit (`OUTFIT`) con CharacterModel.set_wear, per guardarlo nelle animazioni.
 
 const CANDIDATES := "res://playground/sandbox/anim_candidates/"
@@ -18,6 +19,10 @@ const OUTFIT: Array[ItemData] = [
 	preload("res://data/items/wear/wear_boots_base.tres"),
 ]
 
+const MINING: ActionData = preload("res://data/actions/action_mining.tres")
+const CHOP: ActionData = preload("res://data/actions/action_chop.tres")
+const SPEAR_THRUST: ActionData = preload("res://data/actions/action_spear_thrust.tres")
+
 @export var held_items: Array[PackedScene] = []
 
 var _strike_clips: Array[Animation] = []
@@ -25,6 +30,7 @@ var _variant: OptionButton
 var _variant_index := 0
 var _held_index := -1
 var _dressed := false
+var _dead := false
 
 @onready var _model := $Player/Visual/CharacterModel
 @onready var _strike: Button = $UI/Strike
@@ -52,7 +58,7 @@ func _add_strike_variants() -> void:
 	_variant.offset_top = _strike.offset_top - 52
 	_variant.offset_bottom = _strike.offset_top - 8
 	$UI.add_child(_variant)
-	_strike_clips.append(CharacterModel.PICKAXE_STRIKE)
+	_strike_clips.append(MINING.clip)
 	_variant.add_item("Colpo: attuale [V]")
 	for file in DirAccess.get_files_at(CANDIDATES):
 		var clips: Array[Animation] = []
@@ -74,7 +80,14 @@ func _set_strike_variant(index: int) -> void:
 		return
 	_variant_index = index
 	_variant.select(index)
-	_model.set_strike_animation(_strike_clips[index])
+	_set_clip(_strike_clips[index])
+
+
+## Una clip candidata come gesto, con le dissolvenze predefinite.
+func _set_clip(clip: Animation) -> void:
+	var action := ActionData.new()
+	action.clip = clip
+	_model.set_action(action)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -83,10 +96,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		_model.strike()
 	if key and key.pressed and not key.echo and key.keycode == KEY_R:
 		_pickup()
+	if key and key.pressed and not key.echo and key.keycode == KEY_H:
+		_model.hit()
+	if key and key.pressed and not key.echo and key.keycode == KEY_K:
+		_dead = not _dead
+		_model.set_dead(_dead)
 	if key and key.pressed and not key.echo and key.keycode == KEY_O:
 		_dressed = not _dressed
 		for item in OUTFIT:
-			_model.set_wear(item.slot, item.wear_male if _dressed else null, item.hides)
+			_model.set_wear(item.slot, item if _dressed else null)
 	if key and key.pressed and not key.echo and key.keycode == KEY_V and _variant.visible:
 		_set_strike_variant((_variant_index + 1) % _strike_clips.size())
 	if key and key.pressed and not key.echo and key.keycode >= KEY_0 and key.keycode <= KEY_9:
@@ -99,7 +117,7 @@ func _pickup() -> void:
 	var path := CANDIDATES + ("pickup_loot_sinistra_1.10s.tres" if _held_index >= 0 else "pickup_loot_destra_1.10s.tres")
 	if _model.is_striking() or not ResourceLoader.exists(path):
 		return
-	_model.set_strike_animation(load(path))
+	_set_clip(load(path))
 	_model.strike()
 	while _model.is_striking():
 		await get_tree().process_frame
@@ -125,8 +143,12 @@ func _select(index: int) -> void:
 	_variant.visible = pickaxe
 	_strike.disabled = not (spear or pickaxe or axe)
 	_strike.text = "Affonda [Spazio]" if spear else "Taglia [Spazio]" if axe else "Piccona [Spazio]"
-	if spear or pickaxe or axe:
-		_model.set_strike_animation(CharacterModel.SPEAR_THRUST if spear else CharacterModel.AXE_CHOP if axe else _strike_clips[_variant_index])
+	if spear:
+		_model.set_action(SPEAR_THRUST)
+	elif axe:
+		_model.set_action(CHOP)
+	elif pickaxe:
+		_set_clip(_strike_clips[_variant_index])
 	# Con l'accetta il bersaglio di prova è un tronco al posto della roccia.
 	$PracticeTrunk.visible = axe
 	$PracticeTrunk/Shape.disabled = not axe

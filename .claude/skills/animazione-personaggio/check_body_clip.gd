@@ -16,7 +16,7 @@ func _run() -> void:
 	var model := PROFILE.scene.instantiate() as Node3D
 	root.add_child(model)
 	var sk: Skeleton3D = model.get_node("%GeneralSkeleton")
-	var idle := CharacterModel.ANIMATIONS.get_animation(&"Idle")
+	var idle := (load("res://assets/third_party/quaternius/universal_animation_library/ual1_standard.glb") as AnimationLibrary).get_animation(&"Idle")
 	_pose(sk, idle, 0.0)
 	var boxes: Dictionary = VOLUMES.measure(model, sk)
 	for bone: int in boxes:

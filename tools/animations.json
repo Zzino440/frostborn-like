@@ -22,6 +22,9 @@
 		"res://playground/sandbox/anim_candidates/work/humanpack_chop_loop02.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Work/Chopping/HumanM@TreeChopping02 - Loop.fbx", "sinistra_max_m": 0.105},
 		"res://playground/sandbox/anim_candidates/work/humanpack_chop_stop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Work/Chopping/HumanM@TreeChopping - Stop.fbx", "sinistra_max_m": 0.105},
 
+		"res://playground/sandbox/anim_candidates/combat/humanpack_damage01.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Combat/HumanM@Damage01.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_death01.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Combat/HumanM@Death01.fbx"},
+
 		"res://playground/sandbox/anim_candidates/humanpack_loot_begin.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Begin.fbx", "nota": "rigenerati dal .fbx, i due loot danno una raccolta diversa da quella approvata di 0,36° al massimo (spalla, fine clip): i .glb approvati sono di una versione precedente del convertitore"},
 		"res://playground/sandbox/anim_candidates/humanpack_loot_stop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Stop.fbx", "nota": "vedi loot_begin"}
 	},
@@ -66,7 +69,7 @@
 			"velocita_ciclo": 1,
 			"sorgenti": ["work/humanpack_mining_begin.glb", "work/humanpack_mining_loop_ground.glb", "work/humanpack_mining_loop_wall.glb", "work/humanpack_mining_stop.glb"],
 			"dipende_dal_corpo": "misure",
-			"note": "fusione 0.45 = 45% a parete: la punta si ferma all'altezza del masso. Le misure stampate vanno in data/items/tools/ (impact_time, chain_from, chain_at, target_offset)"
+			"note": "fusione 0.45 = 45% a parete: la punta si ferma all'altezza del masso. Le misure stampate vanno nel gesto, data/actions/action_mining.tres (impact_time, chain_from, chain_at, target_offset)"
 		},
 		{
 			"nome": "colpo_accetta",
@@ -90,7 +93,7 @@
 			"durata_s": 0.9,
 			"sorgenti": ["humanpack_loot_begin.glb", "humanpack_loot_stop.glb"],
 			"dipende_dal_corpo": "no",
-			"note": "cambiando durata: PICKUP_TOUCH in game/player/player.gd = durata x 0,47"
+			"note": "cambiando durata: impact_time in data/actions/action_pickup_right.tres e _left.tres = durata x 0,47"
 		},
 		{
 			"nome": "raccolta_sinistra",
@@ -100,6 +103,22 @@
 			"sinistra": true,
 			"sorgenti": ["humanpack_loot_begin.glb", "humanpack_loot_stop.glb"],
 			"dipende_dal_corpo": "no"
+		},
+		{
+			"nome": "colpo_subito",
+			"script": "bake_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/hit_damage01.tres",
+			"sorgenti": ["combat/humanpack_damage01.glb"],
+			"dipende_dal_corpo": "no",
+			"note": "BodyProfile.hit: CharacterModel.hit() la suona solo su busto, testa e braccia"
+		},
+		{
+			"nome": "morte",
+			"script": "bake_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/death_death01.tres",
+			"sorgenti": ["combat/humanpack_death01.glb"],
+			"dipende_dal_corpo": "no",
+			"note": "BodyProfile.death: resta sull'ultimo fotogramma finché CharacterModel.set_dead(false)"
 		},
 		{
 			"nome": "posa_in_spalla",

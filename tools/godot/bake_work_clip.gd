@@ -4,7 +4,7 @@ extends SceneTree
 ## playground/sandbox/anim_candidates/work/ (tools/blender/fbx_anim_to_glb.py con la corsa della sinistra adattata al manico,
 ## importati col retarget di humanpack_bone_map.tres). Resta anche la traccia dell'osso B-handProp.R: l'attrezzo è agganciato
 ## lì e scorre nella mano destra durante il colpo.
-## Stampa i numeri per il .tres dell'attrezzo (data/items/tools/): impact_time, chain_from, chain_at e target_offset,
+## Stampa i numeri per il .tres del gesto (data/actions/): impact_time, chain_from, chain_at e target_offset,
 ## misurati col punto dell'attrezzo più lontano sul lato che colpisce (+X del Grip). target_offset stampato è quel punto
 ## all'impatto: il centro del bersaglio va messo oltre, nel verso in cui guarda il filo (raggio del bersaglio meno ~2 cm).
 ##
