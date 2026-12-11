@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/res_wood_log"
+        "frostborn-like/wear_cap_base_r3"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "a single short thick cut firewood log lying on its side, one chunky cylinder of wood about as long as a forearm and half as thick as it is long, placed diagonally with the near end at the bottom left facing the viewer, both ends sawn flat, the near round cut end clearly visible showing pale warm light wood with growth rings and a few small radial cracks, the side covered in rough cracked dark brown spruce bark with deep furrows, one small sawn-off branch stub on the side showing pale wood, one patch where the bark is chipped away showing lighter wood, uniform dark brown bark, no red tones, no green, no moss, no lichen, no rope, no leaves, no needles, only one log, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
+        "a single medieval nordic hand-sewn peasant cap of thick felted homespun wool in muted warm grey-brown, a close-fitting rounded coif that follows the shape of the skull of a burly man, sewn from six panels with thick coarse visible seams meeting at a small knot on top of the crown, it covers the whole top of the head and comes down over the ears and the nape of the neck, the lower edge is a flat band of worn brown leather sewn tight to the wool with big rough stitches, rough uneven felted wool with a few darned spots, old fashioned medieval fantasy look, no ribbed knit, no rolled brim, no cuff, not a modern beanie, no ear flaps, no pompom, no tassel, no strings, no visor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted warm natural colors, the cap only, worn by an invisible ghost mannequin head so the cap keeps its full round 3D volume and is hollow inside, no head, no face, no hair, no skin, no mannequin, no stand, no body visible, three-quarter front view slightly from above, whole cap visible and centered, floating, no shadow on the ground, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        27745,
+        290517,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              27745,
+              290517,
               "fixed"
             ]
           },

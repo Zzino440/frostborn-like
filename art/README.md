@@ -15,7 +15,7 @@ frostborn-like/            ← diventerà la radice del progetto Godot (res://)
 Le sottocartelle di `concept/`, `blender/` e `assets/` seguono **la stessa gerarchia**:
 `<macro>/<categoria>/<oggetto>/` → es. `items/tools/pickaxe/`.
 
-Macro previste: `items` (tools, weapons, resources, consumables), `characters`, `creatures`, `environment` (props, buildings, ground = texture del terreno), `ui` (icons, hud).
+Macro previste: `items` (tools, weapons, wear, resources, consumables), `characters`, `creatures`, `environment` (props, buildings, ground = texture del terreno), `ui` (icons, hud).
 Le cartelle si creano solo quando serve la prima risorsa.
 
 ## Nomi dei file
@@ -23,7 +23,7 @@ Le cartelle si creano solo quando serve la prima risorsa.
 `<categoria>_<oggetto>_<variante>_<tipo>_v<NN>.<ext>` — tutto minuscolo, inglese, underscore.
 
 - **categoria**: `tool`, `weapon`, `wear` (vestiti e armature indossabili), `res`, `prop`, `char`, `ui`…
-- **variante**: `base` = forma master; poi il materiale: `wood`, `stone`, `iron`, `gold`…
+- **variante**: `base` = forma master; poi il materiale: `wood`, `stone`, `iron`, `gold`… Per i vestiti (`wear`) la variante è l'**outfit** a cui il capo appartiene, es. `wear_tunic_base`; cartelle per outfit (`items/wear/<outfit>/`), regole in `docs/character.md` → "Outfit: capi, nomi e rarità".
 - **corpo** (solo per ciò che dipende dal corpo: corpi, teste, vestiti): `male`/`female` prima del tipo, es. `wear_tunic_leather_male_model_v01.glb`. Dettagli in `docs/character.md`.
 - **tipo**: `concept`, `model`, `albedo`, `normal`, `icon`…
 - **vNN**: versione, si incrementa invece di sovrascrivere.

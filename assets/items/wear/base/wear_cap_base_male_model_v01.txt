@@ -1,0 +1,9 @@
+wear_cap_base (cuffia dell'outfit base), modello v01 — skill asset-outfit, approvato 2026-12-11
+origine: concept art/concept/items/wear/base/wear_cap_base_concept_v01.png → TRELLIS.2 (trellis2_i2m)
+  bassa: seed 100, 3000 tris, tex 1024, prompt_id b98b417b-9b07-4e27-883c-edff8455907b, file ComfyUI-Shared/output/frostborn-like/wear_cap_base_3d_c1_00001.glb
+  alta:  seed 100, 60000 tris, tex 2048, prompt_id 38d893cc-e5c8-4c01-bb13-b55d91b4ed06, file ComfyUI-Shared/output/frostborn-like/wear_cap_base_3d_c1_hires_00001.glb
+finitura:
+  blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/bake_wear.py -- <trellis alta> <out.glb> --item cap --name wear_cap_base --top 1.77 --hem 1.655 --tilt 8 --waist -1 --clearance 0.012 --lift 1.4 --tris 2400
+  blender.exe --background --factory-startup --python tools/blender/slim_model.py -- <out.glb> <out_slim.glb> --tex 512
+risultato: 272 tris (limite della testa del corpo da gioco), texture 512 JPEG (colore + normali), 97 KB; cima 1,77 m, orlo 1,655 m a y=0 inclinato di 8° (più su davanti), tutto su B-head; tinta lana come il concept, cuoio un po' più arancio; hides vuoto
+locale (fuori da git): art/blender/items/wear/base/wear_cap_base_male_model_v01_hires.glb (bake 1024, per l'icona), wear_cap_base_trellis_v01.glb (scultura alta), wear_cap_base_v01.blend

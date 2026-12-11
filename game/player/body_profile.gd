@@ -21,6 +21,10 @@ extends Resource
 @export var grip_tilt_deg := 0.0
 @export var grip_closed_diameter := 0.04   ## manico (m) che il pugno chiuso stringe esattamente
 @export var grip_open_diameter := 0.10     ## manico (m) per cui la mano resta del tutto aperta
+## Mano diversa da quella delle clip (tools/blender/fit_body_to_humanpack.py → proportions_from_body): le posizioni
+## di B-handProp nelle clip si scalano di questo valore (scala della mano / scala del bacino, perché Godot le moltiplica
+## già per motion_scale), così l'attrezzo resta nel pugno.
+@export var hand_scale := 1.0
 
 @export_group("Due mani")
 ## Come porta gli oggetti a due mani mentre si muove: in spalla con la destra (posa di spalla e braccio destro, sopra la

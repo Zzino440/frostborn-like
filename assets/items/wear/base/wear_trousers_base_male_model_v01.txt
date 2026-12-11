@@ -1,0 +1,9 @@
+wear_trousers_base, corpo maschile, v01 (approvato 2026-12-11; sostituisce il segnaposto di make_wear.py con lo stesso nome)
+origine: art/concept/items/wear/base/wear_trousers_base_concept_v01.png
+metodo: skill asset-outfit (mesh pulita dal corpo + aspetto di TRELLIS.2 cotto)
+TRELLIS.2 (trellis2_i2m): seed 200, --tris 60000 --tex 2048, prompt_id 29d1fa2f, file: wear_trousers_base_3d_c2_hires_00001.glb
+  (stesso seed, --tris 3000 --tex 1024: prompt_id 57e1cb0f, file: wear_trousers_base_3d_c2_00001.glb, solo per la scelta)
+finitura: tools/blender/bake_wear.py -- <trellis>.glb <out>.glb --item trousers --name wear_trousers_base --top 1.11 --hem 0 --waist -1 --tris 1300 --cut-below 0.30 (sul blend del corpo), poi tools/blender/slim_model.py --tex 512
+risultato: 1891 tris, colore + normali 512 JPEG, 168 KB; vita 1,085 m, fino alla caviglia (0,14); sbuffo libero tra 0,44 e 0,76 m, sopra max 1,5 cm dalla pelle (gonna della tunica), sotto max 1,2 cm (stivali); hides pelvis, thigh, shin
+versione alta (icone): art/blender/items/wear/base/wear_trousers_base_male_model_v01_hires.glb (texture 1024)
+scultura TRELLIS: art/blender/items/wear/base/wear_trousers_base_trellis_v01.glb (grezzo, per rifare il bake)

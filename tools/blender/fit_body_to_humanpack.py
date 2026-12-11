@@ -32,6 +32,85 @@ def bone_map():
     return m
 
 
+def proportions_from_body(target, rig, height):
+    """Porta le lunghezze dello scheletro del manichino a quelle del corpo MPFB (proporzioni umane), scalate fino a
+    `height` m. Il manichino ha avambracci corti (-26%), stinchi corti (-14%), collo corto, mani e piedi grandi:
+    docs/character.md → "Proporzioni umane, v07". Le direzioni delle ossa (posa a T, rollio) restano quelle del
+    manichino, cambiano solo le distanze tra le giunture; anche `B-handProp` segue la mano. Si lancia una volta, prima
+    di fit(), sullo scheletro originale. Restituisce (scala della mano, scala dell'altezza del bacino).
+    Le clip muovono le ossa con rotazioni; le posizioni (bacino, B-handProp) Godot le moltiplica per motion_scale
+    (altezza del bacino): per questo BodyProfile.hand_scale = scala della mano / scala del bacino."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    body = next(c for c in rig.children if c.type == "MESH")
+    ev = body.evaluated_get(dg)
+    mesh = ev.to_mesh()
+    zs = [(body.matrix_world @ v.co).z for v in mesh.vertices]
+    ev.to_mesh_clear()
+    to_t = target.matrix_world.inverted() @ rig.matrix_world
+    unit = (to_t.to_3x3() @ Vector((0, 0, 1))).length            # metri MPFB → unità dello scheletro
+    k = height / (max(zs) - min(zs))
+    J = lambda n: to_t @ rig.data.bones[n].head_local * k        # giuntura MPFB, già alla nuova altezza
+    jl = lambda a, b: (J(b) - J(a)).length
+    bones = target.data.edit_bones
+    bpy.context.view_layer.objects.active = target
+    bpy.ops.object.mode_set(mode="EDIT")
+    T = {e.name: (e.head.copy(), e.tail.copy()) for e in bones}
+    tl = lambda a, b: (T[b][0] - T[a][0]).length
+    hipz = lambda P: (P("thigh_l").z + P("thigh_r").z) / 2 if P is J else (T["B-thigh.L"][0].z + T["B-thigh.R"][0].z) / 2
+    s_trunk = (J("neck_01").z - hipz(J)) / (T["B-neck"][0].z - hipz(None))
+    f = {"B-spine": s_trunk, "B-chest": s_trunk, "B-neck": s_trunk, "B-shoulder.L": s_trunk, "B-shoulder.R": s_trunk,
+         "B-head": jl("neck_01", "head") / tl("B-neck", "B-head")}
+    s_hand = 1.0
+    for a, b in SIDES:
+        f["B-upperArm" + b] = jl("upperarm_l", "upperarm_r") / tl("B-upperArm.L", "B-upperArm.R")
+        f["B-forearm" + b] = jl("upperarm" + a, "lowerarm" + a) / tl("B-upperArm" + b, "B-forearm" + b)
+        f["B-hand" + b] = jl("lowerarm" + a, "hand" + a) / tl("B-forearm" + b, "B-hand" + b)
+        s_hand = jl("hand" + a, "middle_01" + a) / tl("B-hand" + b, "B-middleFinger01" + b)
+        f["B-handProp" + b] = s_hand
+        for m, g in FINGERS:
+            f["B-%s01%s" % (g, b)] = s_hand
+            for i in (2, 3):
+                f["B-%s0%d%s" % (g, i, b)] = jl("%s_0%d%s" % (m, i - 1, a), "%s_0%d%s" % (m, i, a)) / tl("B-%s0%d%s" % (g, i - 1, b), "B-%s0%d%s" % (g, i, b))
+        f["B-thigh" + b] = jl("thigh_l", "thigh_r") / tl("B-thigh.L", "B-thigh.R")
+        f["B-shin" + b] = jl("thigh" + a, "calf" + a) / tl("B-thigh" + b, "B-shin" + b)
+        f["B-foot" + b] = jl("calf" + a, "foot" + a) / tl("B-shin" + b, "B-foot" + b)
+        f["B-toe" + b] = jl("foot" + a, "ball" + a) / tl("B-foot" + b, "B-toe" + b)
+    WIDTH = {"B-thigh.L", "B-thigh.R", "B-upperArm.L", "B-upperArm.R"}
+    BALL = {"B-toe.L": "ball_l", "B-toe.R": "ball_r"}
+    new = {}
+    def place(e, head):
+        child = next((c for c in e.children if c.name in f), None)
+        ft = f[child.name] if child else f.get(e.name, 1.0)
+        new[e.name] = (head, head + (T[e.name][1] - T[e.name][0]) * ft)
+        for c in e.children:
+            offset = T[c.name][0] - T[e.name][0]
+            if c.name in WIDTH:                                   # anche e spalle: cambia solo la larghezza
+                offset.x *= f[c.name]
+            elif c.name in BALL:                                  # pianta del piede: quella MPFB (il manichino punta in giù)
+                offset = J(BALL[c.name]) - J(BALL[c.name].replace("ball", "foot"))
+            else:
+                offset *= f.get(c.name, 1.0)
+            place(c, head + offset)
+    for root in [e for e in bones if e.parent is None]:
+        place(root, T[root.name][0].copy())
+    ankle = (J("foot_l").z + J("foot_r").z) / 2 - min(zs) * k * unit   # caviglie all'altezza di quelle MPFB (da terra)
+    lift = Vector((0, 0, ankle - (new["B-foot.L"][0].z + new["B-foot.R"][0].z) / 2))
+    for e in bones:
+        e.use_connect = False
+    for e in bones:
+        up = lift if e.parent else Vector()                       # la radice resta a terra
+        e.head, e.tail = new[e.name][0] + up, new[e.name][1] + up
+    hips = new["B-hips"][0].z + lift.z
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for n in sorted(f):
+        if n.endswith(".L"):
+            continue
+        print("PROP %-20s ×%.3f" % (n, f[n]))
+    hips_ratio = hips / T["B-hips"][0].z
+    print("PROP altezza %.3f m (k %.3f), bacino ×%.3f, mano ×%.3f → BodyProfile.hand_scale %.3f" % (height, k, hips_ratio, s_hand, s_hand / hips_ratio))
+    return s_hand, hips_ratio
+
+
 def fit(body_name, out_name, target_name="Armature"):
     body = bpy.data.objects[body_name]
     rig = body.parent

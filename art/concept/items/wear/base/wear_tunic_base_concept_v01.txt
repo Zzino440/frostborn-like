@@ -1,0 +1,8 @@
+tunica dell'outfit base da sola (FRAMING_WEAR_PIECE, input per TRELLIS.2); maniche a tre quarti scelte dall'utente
+prompt:
+a simple long-sleeved tunic of thick muted dark green wool, straight cut reaching mid-thigh, fitted on the shoulders and chest of a burly broad-chested man, round neckline with a short vertical slit at the front, plain hemmed cuffs and hem, a wide brown leather belt with a simple square iron buckle cinched at the waist so the cloth gathers in soft folds above and below it, visible stitched seams, coarse woven wool texture, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single garment only, worn by an invisible ghost mannequin so the garment keeps its full 3D volume and is hollow inside, no body, no head, no hands visible, sleeves stretched straight out horizontally to the sides, front view, whole garment visible and centered, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 730219
+batch: 4
+workflow: klein4b_t2i
+prompt_id: f155ffcb-0a51-4ad2-a8ab-e06d62384ada
+file: comfy/output/f155ffcb_003.png

@@ -7,8 +7,16 @@ extends Node3D
 ## oppure .tres con una Animation già cotta).
 ## Tasto R: prova il gesto di raccolta da terra candidato (`pickup_loot_*.tres` in `anim_candidates/`, da
 ## tools/godot/bake_pickup.gd): con la destra a mani vuote, con la sinistra se c'è un oggetto in mano.
+## Tasto O: veste/sveste tutto l'outfit (`OUTFIT`) con CharacterModel.set_wear, per guardarlo nelle animazioni.
 
 const CANDIDATES := "res://playground/sandbox/anim_candidates/"
+const OUTFIT: Array[ItemData] = [
+	preload("res://data/items/wear/wear_cap_base.tres"),
+	preload("res://data/items/wear/wear_tunic_base.tres"),
+	preload("res://data/items/wear/wear_gloves_base.tres"),
+	preload("res://data/items/wear/wear_trousers_base.tres"),
+	preload("res://data/items/wear/wear_boots_base.tres"),
+]
 
 @export var held_items: Array[PackedScene] = []
 
@@ -16,6 +24,7 @@ var _strike_clips: Array[Animation] = []
 var _variant: OptionButton
 var _variant_index := 0
 var _held_index := -1
+var _dressed := false
 
 @onready var _model := $Player/Visual/CharacterModel
 @onready var _strike: Button = $UI/Strike
@@ -74,6 +83,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_model.strike()
 	if key and key.pressed and not key.echo and key.keycode == KEY_R:
 		_pickup()
+	if key and key.pressed and not key.echo and key.keycode == KEY_O:
+		_dressed = not _dressed
+		for item in OUTFIT:
+			_model.set_wear(item.slot, item.wear_male if _dressed else null, item.hides)
 	if key and key.pressed and not key.echo and key.keycode == KEY_V and _variant.visible:
 		_set_strike_variant((_variant_index + 1) % _strike_clips.size())
 	if key and key.pressed and not key.echo and key.keycode >= KEY_0 and key.keycode <= KEY_9:

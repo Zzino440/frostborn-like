@@ -27,6 +27,14 @@ Scrivi `<inbox>/params.txt`: origine (hires), script, eventuali note.
 3. Niente approvazione senza ok esplicito: poi `asset-approve` (sezione "Icone").
 
 ## Problemi noti
+- **Vestiti** (glb di `asset-outfit`, capo in posa a braccia in T con lo scheletro): col set diagonale la tunica finiva
+  storta → `--wear`: capo dritto girato di 3/4 (-25°), camera, luci e 256 px uguali; esclude le forme delle ossa
+  (Cube, Icosphere) che nel glb allargavano l'inquadratura (capo minuscolo). Paio separato per lato (fasce/guanti):
+  `--wear --pair` (i due pezzi in piedi, mano in basso, dorso verso la camera, affiancati): un guanto senza dita da solo
+  sembrava un sacco. Tunica, braghe, stivali, cuffia: solo `--wear`.
+- **Riga rosata in cima alle fasce** (pelle presa dal bake sull'orlo, in gioco sotto la manica): con `--pair` l'ultimo
+  cm e mezzo della fascia prende un cuoio medio (attributo `rim`); con `--wear` le facce interne sono cuoio scuro.
+  Tagliare la cima invece lasciava l'orlo frastagliato.
 - Oggetti che si riconoscono dalla faccia in testa (tronchetto: sezione tonda con gli anelli): col set fisso la faccia quasi non si vede. `render_icon.py … --toward 40` inclina la testa verso la camera; il resto del set non cambia. Non usarlo per attrezzi e armi.
 - Percorsi relativi a Blender: i render finiscono altrove (`FileNotFoundError`): usa percorsi assoluti.
 - Due render dello stesso modello hanno pixel identici ma file diversi (metadati PNG): per confrontarli usa PIL (`ImageChops.difference`), non `cmp`.

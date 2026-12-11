@@ -71,5 +71,8 @@ func _surface_at(foot: Vector3) -> StringName:
 	if _terrain == null:
 		return default_surface
 	var tex: Vector3 = _terrain.data.get_texture_id(foot)  # (base, overlay, quanto si vede l'overlay)
+	# fuori dalle regioni del terreno (sandbox: piano infinito) Terrain3D dà NaN, e int(NaN) è negativo
+	if is_nan(tex.x):
+		return default_surface
 	var id := int(tex.y if tex.z > 0.5 else tex.x)
-	return terrain_surfaces[id] if id < terrain_surfaces.size() else default_surface
+	return terrain_surfaces[id] if id >= 0 and id < terrain_surfaces.size() else default_surface

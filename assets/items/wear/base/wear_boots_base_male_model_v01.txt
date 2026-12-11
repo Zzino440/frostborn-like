@@ -1,0 +1,9 @@
+wear_boots_base, corpo maschile, v01 (approvato 2026-12-11; sostituisce il segnaposto di make_wear.py con lo stesso nome)
+origine: art/concept/items/wear/base/wear_boots_base_concept_v01.png
+metodo: skill asset-outfit (mesh pulita dal corpo + aspetto di TRELLIS.2 cotto)
+TRELLIS.2 (trellis2_i2m): seed 100, --tris 60000 --tex 2048, prompt_id 599ae246, file: wear_boots_base_3d_c1_hires_00001.glb
+  (stesso seed, --tris 3000 --tex 1024: prompt_id 05acc3cd, file: wear_boots_base_3d_c1_00001.glb, solo per la scelta; seed 200 fallito per memoria GPU, non rifatto su richiesta)
+finitura: tools/blender/bake_wear.py -- <trellis>.glb <out>.glb --item boots --name wear_boots_base --top 0.47 --hem 0 --waist -1 --clearance 0.02 --tris 1100 --lift 2.0 (sul blend del corpo), poi tools/blender/slim_model.py --tex 512
+risultato: 1650 tris, colore + normali 512 JPEG, 215 KB; gambale fino a 0,47 m sopra le braghe, suola a 0,004 m; ogni stivale spostato intero sulla sua gamba (~3 cm in x); cuoio schiarito ×2 (TRELLIS lo dava quasi nero); hides feet
+versione alta (icone): art/blender/items/wear/base/wear_boots_base_male_model_v01_hires.glb (texture 1024)
+scultura TRELLIS: art/blender/items/wear/base/wear_boots_base_trellis_v01.glb (grezzo, per rifare il bake)

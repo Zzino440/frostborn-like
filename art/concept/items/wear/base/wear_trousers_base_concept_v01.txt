@@ -1,0 +1,8 @@
+braghe dell'outfit base da sole (FRAMING_WEAR_PIECE adattato alle gambe, input per TRELLIS.2); giro 2: sbuffo sopra il ginocchio, stretta a metà polpaccio, beige caldo, niente piedi (giro 1 in giro1/, scartato)
+prompt:
+a pair of loose baggy peasant trousers of coarse undyed warm oatmeal beige linen, roomy full legs that balloon outward over the knees in big soft puffy folds, then taper sharply and are gathered tightly at mid-calf by a narrow cloth band, the trouser legs end at mid-calf with nothing below them, plain waistband with a simple drawstring, fitted on the hips and thighs of a burly broad-chested man, visible stitched seams, coarse woven linen texture with a few faint dirt stains, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear, painterly textures, muted warm natural colors, single garment only, worn by an invisible ghost mannequin so the garment keeps its full 3D volume and is hollow inside, no body, no legs visible, no feet, no shoes, no boots, no shirt, legs standing straight and slightly apart, front view, whole garment visible and centered, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 529641
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 7698eeef-c342-467d-b86e-60603236e5ee
+file: comfy/output/7698eeef_000.png

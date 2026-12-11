@@ -27,3 +27,21 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | music_base | audio/music/base | a (orchestrale fantasy: corno, archi, coro maschile) | n/a | v01 (ACE-Step 1.5 XL turbo, 150 s, OGG q6 -16 LUFS; origine nel .txt) | n/a | completo |
 | music_base | audio/music/base | b (orchestrale fantasy: violoncello, coro femminile, arpa) | n/a | v01 (come a) | n/a | completo |
 | rock_ore | environment/rocks/ore | base (cristalli di minerale dei giacimenti: gruppetto `lump` + scheggia della vena `vein`, senza texture, colore da `ore_crystal.gdshader`: ferro, rame) | n/a (procedurale) | v02 (`tools/blender/make_ore_lump.py`: blocchi tozzi, gruppetto 96 tris, scheggia 24 tris, .obj; v01 a lente liscia superato) | n/a | modello ok (da rifinire: `TODO.md`) |
+
+## Outfit (vestiti)
+
+Indice degli outfit completi: un concept per outfit, un capo per slot, ogni capo con modello e icona suoi. Regole su nomi, capi e rarità: `docs/character.md` → "Outfit: capi, nomi e rarità". Rarità provvisoria (il sistema di rarità di tutti gli oggetti è da fare, `TODO.md`): `common`, `uncommon`, `rare`, `epic`, `legendary`.
+
+| Outfit | Rarità | Materiali e colori | Concept | Testa | Torso | Mani | Gambe | Piedi | Stato |
+|---|---|---|---|---|---|---|---|---|---|
+| base (di partenza) | common | lana grigio-bruna, lana verde scuro, cuoio bruno, tela di lino grezza | v01 (`art/concept/items/wear/base/`) | `wear_cap_base` | `wear_tunic_base` (con cintura) | `wear_gloves_base` (fasce e guanti senza dita) | `wear_trousers_base` | `wear_boots_base` (con lacci) | concept ok |
+
+Una riga per capo (`wear_<capo>_<outfit>`, cartella `items/wear/<outfit>`) si aggiunge qui sotto quando arriva il suo modello:
+
+| Capo | Outfit | Slot | Modello | Icona | Stato |
+|---|---|---|---|---|---|
+| `wear_tunic_base` | base | torso | concept v01 (capo da solo, maniche a tre quarti); modello v01 (skill `asset-outfit`: mesh pulita dal corpo + colore e normali da TRELLIS.2, 1.730 tris, 512 JPEG) + v02 (`shade_outfit.py`: tinte comuni dell'outfit, ombre di contatto in ORM, sporcizia in basso) | v02 (dal modello v02, `render_icon.py --wear`) | completo |
+| `wear_trousers_base` | base | gambe | concept v01 (capo da solo: lino beige caldo, sbuffo sopra il ginocchio, polsino a metà polpaccio); modello v01 (skill `asset-outfit`: mesh pulita dal corpo + colore e normali da TRELLIS.2, 1.891 tris, 512 JPEG; nasconde bacino, coscia, stinco) + v02 (`shade_outfit.py`: tinte comuni dell'outfit, ombre di contatto in ORM, sporcizia in basso) | v02 (dal modello v02, `render_icon.py --wear`) | completo |
+| `wear_boots_base` | base | piedi | concept v01 (capo da solo: cuoio bruno, lacci incrociati su tutto il gambale, gambale largo sotto il ginocchio); modello v01 (skill `asset-outfit`: mesh pulita dal corpo + colore e normali da TRELLIS.2, 1.650 tris, 512 JPEG; nasconde il piede) + v02 (`shade_outfit.py`: tinte comuni dell'outfit, ombre di contatto in ORM, sporcizia in basso) | v02 (dal modello v02, `render_icon.py --wear`) | completo (da ricontrollare in gioco) |
+| `wear_gloves_base` | base | mani | concept v01 (capo da solo: fascia di cuoio lunga mezzo avambraccio con fibbia e rivetti, guanto senza dita); v01 (`asset-outfit`: mesh pulita dal corpo + bake da TRELLIS seed 100, `bake_wear.py --item gloves --hem 0.745 --clearance 0.006 --lift 2.0`, 742 tris, 133 KB; fascia da 0,53 m alle nocche, pollice a metà, non nasconde nulla) + v02 (`shade_outfit.py`: tinte comuni dell'outfit, ombre di contatto in ORM, sporcizia in basso) | v02 (dal modello v02, `render_icon.py --wear --pair`, paio in piedi) | completo (da ricontrollare in gioco) |
+| `wear_cap_base` | base | testa | concept v01 (capo da solo: cuffia medievale di feltro grigio-bruno a spicchi, bottoncino in cima, fascia di cuoio piatta all'orlo); v01 (`asset-outfit`: mesh pulita dalla testa + bake da TRELLIS seed 100, `bake_wear.py --item cap --top 1.77 --hem 1.655 --tilt 8 --lift 1.4`, 272 tris, 97 KB; tutta su `B-head`, orecchie scoperte, non nasconde nulla) + v02 (`shade_outfit.py`: tinte comuni dell'outfit, ombre di contatto in ORM, sporcizia in basso) | v02 (dal modello v02, `render_icon.py --wear`) | completo |

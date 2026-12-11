@@ -1,0 +1,5 @@
+wear_boots_base, icona inventario v02 — skill asset-icon, approvata 2026-12-11 (dal modello v02, tinte comuni dell'outfit)
+origine: art/blender/items/wear/base/wear_boots_base_male_model_v02_hires.glb
+script: blender.exe --background --factory-startup --python tools/blender/render_icon.py -- <hires> <icona> --wear
+set: vestiti (capo dritto di 3/4 a -25°, camera ortografica 15° dall'alto, luci key/fill/rim, interno in cuoio scuro)
+risultato: 256x256 PNG RGBA

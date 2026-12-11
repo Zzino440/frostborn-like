@@ -1,0 +1,8 @@
+fasce/guanti dell'outfit base da soli (FRAMING_WEAR_PIECE adattato alle mani, input per TRELLIS.2); secondo giro, candidato 3
+prompt:
+a matching pair of fingerless leather gloves with long leather bracers, each piece is one long tube: a long thick warm brown leather bracer covering the whole lower forearm, the bracer is twice as long as the hand, wrapped by two leather straps with simple iron buckles and a few iron rivets, the bracer continues into a fingerless glove covering the back of the hand and the palm, all five fingers are cut off short right at the knuckles with open holes, no fingertips, no glove fingers, visible stitched seams, scuffed creased leather texture, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted warm natural colors, the pair only, worn by an invisible ghost mannequin so the bracers and gloves keep their full 3D volume and are hollow inside, no hands, no fingers, no skin, no arms, no body visible, standing upright side by side, open bracer end at the top and knuckles at the bottom, backs of the hands facing the viewer, front view, whole pair visible and centered, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 907314
+batch: 4
+workflow: klein4b_t2i
+prompt_id: f850033d-3495-463c-bf86-ffdf1dddfbed
+file: comfy/output/f850033d_002.png

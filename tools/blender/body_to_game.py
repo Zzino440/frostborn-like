@@ -22,7 +22,7 @@ PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
 GAME_TRIS = 9800
 
 
-def build(src_version, out_version, targets, reference="char_body_base_male_game"):
+def build(src_version, out_version, targets, reference="char_body_base_male_game", height=None):
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
     folder = os.path.join(PROJECT, "art", "blender", "characters")
     with bpy.data.libraries.load(os.path.join(folder, "char_body_base_male_%s_mpfb_grezzo.blend" % src_version), link=False) as (_, dst):
@@ -46,6 +46,8 @@ def build(src_version, out_version, targets, reference="char_body_base_male_game
                              {body, rig, bpy.data.objects["Armature"]}, fake_user=True)
 
     exec(open(os.path.join(PROJECT, "tools", "blender", "fit_body_to_humanpack.py")).read(), globals())
+    if height:  # proporzioni umane: lo scheletro prende le lunghezze del corpo MPFB, vedi proportions_from_body()
+        proportions_from_body(bpy.data.objects["Armature"], rig, height)
     fitted = fit(body.name, "char_body_base_male_" + out_version)
 
     game = fitted.copy()
@@ -70,13 +72,9 @@ def build(src_version, out_version, targets, reference="char_body_base_male_game
         poly.use_smooth = True
     fitted.hide_set(True)
 
-    armature = bpy.data.objects["Armature"]
-    bpy.ops.object.select_all(action="DESELECT")
-    armature.select_set(True)
-    game.select_set(True)
-    bpy.context.view_layer.objects.active = armature
     out = os.path.join(PROJECT, "assets", "characters", "human", "body", "char_body_base_male_model_%s.glb" % out_version)
-    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_animations=False, export_skins=True, export_yup=True)
-    bpy.ops.object.select_all(action="DESELECT")
+    split_body = {"__name__": "split_body"}
+    exec(open(os.path.join(PROJECT, "tools", "blender", "split_body.py")).read(), split_body)
+    split_body["export_split"](game, out)  # corpo in parti body_<regione>, per i vestiti
     print("BODY %s: %d triangoli → %s" % (out_version, sum(len(p.vertices) - 2 for p in game.data.polygons), out))
     return game
