@@ -1,0 +1,9 @@
+origine: concept art/concept/characters/hair/char_hair_beard_short_concept_v01.png (capelli e barba insieme su testa-manichino grigia)
+TRELLIS.2: comfy/workflows/trellis2_i2m.json via comfy/tools/prep3d.py, seed 100, 60000 tris, texture 2048, prompt_id 5d3663d2-536f-4de1-ba9f-891040ea0dd4
+file: char_hair_beard_3d_c1_hires_00001.glb
+finitura: blender.exe --background art/blender/characters/char_body_base_male_v08.blend --python tools/blender/bake_hair.py -- <raw_c1_hires.glb> <cartella> (default: --tex 1024 --reach 0.08 --edge 0.002), poi slim_model.py --tex 512
+allineamento a punti fissi: cranio 1,750 m, mento 1,524 m, scala 0,379; bocca 1,572 m
+scultura: art/blender/characters/human/hair/char_hair_beard_short_trellis_v01.glb; lavoro: char_hair_beard_short_v01.blend; maschera della pelle: char_hair_beard_short_skin_stubble_v01.npy (skin_body.py --stubble)
+colore: texture grigia chiara, tinta da CharacterAppearance.hair_color
+risultato: barba corta squadrata con baffi e mento pieno (baffi, raccordi e mento fissati per zona), 600 tris, colore+normali 512 JPEG, 0,12 MB, tutto il peso su B-head
+versione alta (bake 1024): art/blender/characters/human/beard/char_beard_boxed_model_v01_hires.glb

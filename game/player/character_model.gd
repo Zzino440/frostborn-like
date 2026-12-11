@@ -40,6 +40,7 @@ var model: Node3D                      ## il corpo istanziato
 
 var _wear: Dictionary[int, Array] = {}                  ## slot → mesh del vestito montate sullo scheletro
 var _wear_hides: Dictionary[int, PackedStringArray] = {} ## slot → parti del corpo che il vestito nasconde
+var hair_meshes: Array[MeshInstance3D] = [] ## mesh dei capelli: spariscono sotto un capo con "hair" in hides (cuffia, elmi)
 
 var _tree: AnimationTree
 var _held: Node3D
@@ -144,9 +145,12 @@ func _ready() -> void:
 	add_child(model)
 	skeleton = model.get_node("%GeneralSkeleton")
 
-	for piece: PackedScene in [appearance.hair, appearance.beard]:
-		if piece:
-			_attach(piece)
+	if appearance.hair:
+		hair_meshes = _attach(appearance.hair)
+		_tint(hair_meshes, appearance.hair_color)
+	if appearance.beard:
+		_tint(_attach(appearance.beard), appearance.hair_color)
+	_tint(model.find_children("*", "MeshInstance3D", true, false), appearance.skin_color, "char_skin")
 
 	hand_r = BoneAttachment3D.new()
 	hand_r.name = "HandR"
@@ -252,8 +256,20 @@ func _add_xray(root: Node) -> void:
 				mesh.set_surface_override_material(surface, material)
 
 
+## Tinta (albedo_color) dei materiali delle mesh il cui nome comincia con `prefix`: capelli e barba hanno la
+## texture grigia, la pelle solo i materiali char_skin (le mutande condividono la texture ma restano come sono).
+func _tint(meshes: Array, color: Color, prefix := "") -> void:
+	for mesh: MeshInstance3D in meshes:
+		for surface in mesh.get_surface_override_material_count():
+			var material := mesh.get_active_material(surface) as BaseMaterial3D
+			if material and material.resource_name.begins_with(prefix):
+				material = material.duplicate()
+				material.albedo_color = color
+				mesh.set_surface_override_material(surface, material)
+
+
 ## Veste lo slot (ItemData.Slot) con le mesh della scena, legate allo scheletro come i capelli; null = lo svuota.
-## Le parti del corpo in `hides` spariscono finché almeno un pezzo indossato le copre. Un corpo senza mesh
+## Le parti del corpo in `hides` spariscono finché almeno un pezzo indossato le copre; "hair" toglie i capelli. Un corpo senza mesh
 ## `body_<regione>` (mesh unica, come il v04) non nasconde nulla. Un vestito senza modello non nasconde nulla.
 func set_wear(slot: int, scene: PackedScene, hides: PackedStringArray) -> void:
 	for mesh: Node in _wear.get(slot, []):
@@ -267,6 +283,8 @@ func set_wear(slot: int, scene: PackedScene, hides: PackedStringArray) -> void:
 	for regions in _wear_hides.values():
 		for region in regions:
 			hidden[region] = true
+	for mesh in hair_meshes:
+		mesh.visible = not hidden.has("hair")
 	var split := model.find_child("body_*", true, false) != null
 	for region in BODY_REGIONS:
 		var part := model.find_child("body_" + region, true, false) as Node3D

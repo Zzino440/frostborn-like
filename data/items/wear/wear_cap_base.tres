@@ -22,5 +22,6 @@ display_name = "Cuffia di lana"
 description = "Cuffia di feltro di lana cucita a spicchi, con fascia di cuoio."
 icon = ExtResource("4")
 slot = 0
+hides = PackedStringArray("hair")
 wear_male = ExtResource("3")
 modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction")])

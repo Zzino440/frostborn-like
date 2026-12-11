@@ -10,6 +10,8 @@
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_forest.tres" id="10"]
 [ext_resource type="Script" path="res://game/player/equipment.gd" id="11"]
 [ext_resource type="Script" path="res://game/systems/combat/health.gd" id="12"]
+[ext_resource type="PackedScene" uid="uid://cmbc50gd6npe1" path="res://assets/characters/human/hair/char_hair_short_model_v01.glb" id="hair"]
+[ext_resource type="PackedScene" uid="uid://botas2kav1a7" path="res://assets/characters/human/beard/char_beard_boxed_model_v01.glb" id="beard"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.3
@@ -18,6 +20,8 @@ height = 1.8
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("3")
 body = ExtResource("4")
+hair = ExtResource("hair")
+beard = ExtResource("beard")
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1")

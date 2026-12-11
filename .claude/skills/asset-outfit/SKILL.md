@@ -222,6 +222,10 @@ prende la parte sbagliata (es. cintura dentro la lana) correggi `masks`. Control
 col prima. Poi approvazione come al passo 6 (vNN nuova), e le icone vanno rifatte dalle `_v02_hires.glb`.
 Per un outfit nuovo: aggiungi la sua voce in `PALETTES`, i suoi materiali in `masks` e i suoi `HIDES`.
 
+**Capelli e barba** non passano da `bake_wear.py`: `tools/blender/bake_hair.py` (concept unico su testa-manichino grigia,
+allineamento a punti fissi, gusci dalla testa densa tagliati lungo una curva, `skin_stubble.npy` per la pelle). Comandi,
+numeri e problemi in `docs/character.md` → Piano, punto 6.
+
 ## Capi nuovi: come estendere `bake_wear.py`
 
 `--item` sceglie tutto il resto. Per un capo nuovo:
@@ -241,7 +245,7 @@ dell'outfit `base` (**da verificare**: aggiorna la riga quando il capo è fatto)
 | braghe | `build_trousers(tris)` (vita 1,085, caviglia 0,14) | `ITEMS["trousers"]` in `fit_wear`: fascia dei fianchi 0,85–1,0 per centro e stretta (×x e ×y), gambe spostate sulle caviglie del corpo (scorrimento dal cavallo alla caviglia) | **fatto** (2026-12-11): `caps` = max 1,5 cm dalla pelle sopra 0,76 (sotto la gonna) e 1,2 cm sotto 0,44 (negli stivali); sotto 0,85 un vertice non prende impatti dall'altra gamba; hides pelvis, thigh, shin |
 | stivali | `build_boots(tris)` (suola a z ≥ 0,004, gambale fino a 0,47) | `ITEMS["boots"]`: `legs="shift"`, ogni stivale (lato per segno di x) spostato **intero** in pianta finché il centro del gambale (fascia 0,15–0,35) sta sullo stinco; niente stretta | **fatto** (2026-12-11): `--item boots --top 0.47 --hem 0 --waist -1 --clearance 0.02 --tris 1100 --lift 2.0`, 1650 tris; dopo la pressione la suola torna a 0,004 (la pelle sotto il piede la spingeva giù); `legs_below` 0.85 come le braghe; hides feet |
 | fasce/guanti | `build_gloves` (avambraccio da 0,53 a nocche 0,735, pollice fino alla prima piega coi suoi ossi; pesi delle dita e di `thumb03` sulla mano) | `ITEMS["gloves"]` `arms=True` → `_place_gloves`: per lato scala sul palmo (15–30% dal basso) e rotazione su asse avambraccio→mano e pollice; poi la fascia si centra e si stringe sull'avambraccio a 2 cm (`GLOVE_GAP`) sezione per sezione, sfumando verso la mano | **fatto** (2026-12-11): `--item gloves --hem 0.745 --clearance 0.006 --lift 2.0` (`--hem` = taglio della scultura oltre le nocche), niente `caps`, 742 tris; hides vuoto |
-| cuffia | `build_cap(hem, slope, tris)` (tutta su `B-head`) | `ITEMS["cap"]`: rigida (`rigid`), scala tra `--top` e `--hem`, stretta sulla testa nella fascia sopra l'orlo, inclinata di `--tilt` | **fatto** (2026-12-11): `--item cap --top 1.77 --hem 1.655 --tilt 8 --waist -1 --lift 1.4 --tris 2400`, 272 tris; `caps` 3 cm e vertici sotto l'orlo riportati sull'orlo; hides vuoto |
+| cuffia | `build_cap(hem, slope, tris)` (tutta su `B-head`) | `ITEMS["cap"]`: rigida (`rigid`), scala tra `--top` e `--hem`, stretta sulla testa nella fascia sopra l'orlo, inclinata di `--tilt` | **fatto** (2026-12-11): `--item cap --top 1.77 --hem 1.655 --tilt 8 --waist -1 --lift 1.4 --tris 2400`, 272 tris; `caps` 3 cm e vertici sotto l'orlo riportati sull'orlo; hides `hair` (i capelli spariscono, obbligatorio per lo slot testa) |
 
 `--lift` schiarisce i pixel di `cloth_mask`: per i capi non verdi sono tutti i non neri, quindi funziona anche sul
 cuoio (stivali: `--lift 2.0`). Per decidere il valore confronta la tinta media della texture cotta con quella del capo

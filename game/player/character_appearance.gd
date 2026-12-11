@@ -6,3 +6,7 @@ extends Resource
 @export var body: BodyProfile
 @export var hair: PackedScene
 @export var beard: PackedScene
+## Colore di capelli e barba: moltiplica la loro texture, cotta grigia e chiara (tools/blender/bake_hair.py).
+@export var hair_color := Color(0.33, 0.23, 0.17)
+## Tinta della pelle: moltiplica la texture del corpo (bianco = com'è dipinta).
+@export var skin_color := Color.WHITE

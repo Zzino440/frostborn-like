@@ -194,7 +194,8 @@ func _apply_body_mode() -> void:
 			hidden[region] = true
 	for mesh in _body_meshes:
 		match _body_mode:
-			0: mesh.visible = not (mesh.name.begins_with("body_") and hidden.has(mesh.name.trim_prefix("body_")))
+			0: mesh.visible = not ((mesh.name.begins_with("body_") and hidden.has(mesh.name.trim_prefix("body_")))
+					or (mesh in _model.hair_meshes and hidden.has("hair")))
 			1: mesh.visible = true
 			2: mesh.visible = false
 	_update_info()

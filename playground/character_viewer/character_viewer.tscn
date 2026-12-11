@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://d378y6b8ibce1" path="res://game/player/character_model.gd" id="2"]
 [ext_resource type="Script" uid="uid://dxtyiio6kdwr4" path="res://game/player/character_appearance.gd" id="3"]
 [ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_profile.tres" id="4"]
+[ext_resource type="PackedScene" uid="uid://cmbc50gd6npe1" path="res://assets/characters/human/hair/char_hair_short_model_v01.glb" id="hair"]
+[ext_resource type="PackedScene" uid="uid://botas2kav1a7" path="res://assets/characters/human/beard/char_beard_boxed_model_v01.glb" id="beard"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 
@@ -28,6 +30,8 @@ roughness = 0.95
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("3")
 body = ExtResource("4")
+hair = ExtResource("hair")
+beard = ExtResource("beard")
 
 [node name="CharacterViewer" type="Node3D" unique_id=417017860]
 script = ExtResource("1")

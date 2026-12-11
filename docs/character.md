@@ -43,7 +43,7 @@ Player (CharacterBody3D)
 ```
 
 - Un solo script monta i pezzi a partire da **aspetto** + **equipaggiamento**. Il gameplay non tocca le mesh: dice solo "equipaggia questo oggetto in questo slot".
-- Un vestito **nasconde le parti del corpo** che copre (la tunica nasconde torso e braccia): niente compenetrazioni, meno triangoli. Un elmo può nascondere i capelli.
+- Un vestito **nasconde le parti del corpo** che copre (la tunica nasconde torso e braccia): niente compenetrazioni, meno triangoli. **Un copricapo nasconde i capelli** (deciso con l'utente il 2026-12-11: `"hair"` in `ItemData.hides`, obbligatorio per lo slot testa in `check_character.gd`); la barba resta.
 - Pelle e capelli cambiano colore con un parametro del materiale, non con texture diverse.
 
 ## Dati
@@ -253,6 +253,11 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 4. **Pezzi che cambiano la sagoma** (dalla camera alta il PG si legge dalla sagoma, e i capi aderenti la lasciano uguale al corpo): per l'outfit `base` collo di pelliccia o sciarpa sulle spalle e borsa alla cintura. Pezzi rigidi su un osso, poche centinaia di triangoli; concept e modello come la cuffia.
 5. **Movimento secondario**: gonna della tunica e code delle cinghie con 2–4 ossa a molla (`SpringBoneSimulator3D`), niente simulazione di stoffa. Più lavoro: dopo.
 6. **Il resto del personaggio**: texture della pelle, capelli e barba (vedi sotto, "Da fare" del corpo nuovo): per la coesione conta più di ogni ritocco ai vestiti.
+   - **Pelle e occhi v08** (approvati il 2026-12-11): `tools/blender/skin_body.py -- v07 v08 [--skin middleage_caucasian_male] [--eyes bluegreen] [--stubble <npy>]` sul blend v07. Skin MakeHuman CC0 «mezza età» ritoccata (pori ammorbiditi, meno rosa), mutande, sopracciglia folte e ciglia dipinte nella texture (proxy spianati sulle UV), occhi low-poly uniti alla testa, iride smorzata. 9.972 triangoli, `char_body_base_male_model_v08.glb`, profilo del corpo sul v08 (stesso scheletro del v07). Pacchetto MakeHuman in `art/blender/mpfb_assets/` (solo locale).
+   - **Capelli e barba v01** (approvati il 2026-12-11): concept unico su testa-manichino grigia (`art/concept/characters/hair/char_hair_beard_short_concept_v01.png`: concept separati davano teste finte, ciocche a punte, barba lunga), TRELLIS alta seed 100, poi `tools/blender/bake_hair.py` sul blend v08: allineamento a punti fissi (cima dei capelli = cranio + 2 cm, fondo della barba = mento − 3,5 cm, centro della testa; l'ICP con la scala libera rimpiccioliva la scultura fino alla faccia), gusci ricavati dalla testa densa del corpo pieno e tagliati lungo la curva del campo capelli/pelle (prendendo facce intere il bordo veniva a gradini), labbra libere, baffi, raccordi e mento fissati per zona (lì la scultura era argilla), bake di colore (in grigio chiaro) e normali, tutto il peso su `B-head`. Capelli 862 tris, barba 600; `assets/characters/human/hair/char_hair_short_model_v01.glb`, `…/beard/char_beard_boxed_model_v01.glb`. Lo script salva anche `skin_stubble.npy`: barba corta e attaccatura dipinte nella pelle (`skin_body.py --stubble`) per sfumare il bordo dei gusci.
+   - **Colori**: `CharacterAppearance.hair_color` (default castano scuro 0,33/0,23/0,17) moltiplica la texture di capelli e barba, `skin_color` quella della pelle (solo i materiali `char_skin`); `CharacterModel._tint` sui materiali già duplicati per personaggio. La barba corta dipinta nella pelle ha un colore fisso (bruno scuro): con capelli chiari andrà tinta anche lei.
+   - Sotto la cuffia i capelli uscivano dietro e ai lati → la cuffia ha `hides = ["hair"]` e `CharacterModel.set_wear` nasconde `hair_meshes` (sulla nuca resta l'attaccatura dipinta nella pelle).
+   - Da fare: prova in movimento e nei colpi (guardata solo da fermi).
 
 **Corpo nuovo (dal 2026-12-09), in ordine:**
 1. ~~Prova del manichino del pacchetto con le nostre clip~~ (fatta: si muove come nel video; file di prova in `playground/sandbox/anim_candidates/locomotion/humanpack_mannequin*`).
