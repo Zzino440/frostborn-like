@@ -119,7 +119,7 @@ Due punti si allineano: il **punto di presa dell'oggetto** e quello **della mano
 ### Seconda mano
 
 - **Slot arma unico** ([gameplay.md](gameplay.md) → Decisioni): un'arma in due parti (spada e scudo) è un oggetto solo; la seconda parte è `ItemData.off_hand_scene` e `CharacterModel.hold_off_hand(nodo)` la aggancia all'osso `LeftHand` (`hand_l`). Con la sinistra occupata le variazioni del fermo non muovono il braccio sinistro.
-- **Provvisorio** (2026-12-11, nessuno scudo ancora): il punto `Grip` dello scudo va sull'origine dell'osso, senza taratura. Col primo scudo: punto di presa della sinistra (o dell'avambraccio), posa di trasporto cotta come `carry_two_handed`, colpi e parata dai pacchetti (`Attack1H`, `AttackShield`, `BlockShield01`).
+- **Provvisorio** (2026-12-11, nessuno scudo ancora): il punto `Grip` dello scudo va sull'origine dell'osso, senza taratura. Col primo scudo: punto di presa della sinistra (o dell'avambraccio), posa di trasporto cotta come `carry_two_handed`, colpi dai pacchetti (`Attack1H`, `AttackShield`). Niente parata per ora (`BlockShield01` non serve, [gameplay.md](gameplay.md) → "Slot arma unico").
 
 ### Lancia a una mano
 
