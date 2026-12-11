@@ -26,7 +26,7 @@ func _ready() -> void:
 		mat.set_shader_parameter("outer", fog_full)
 		mat.set_shader_parameter("noise", noise)
 		mat.set_shader_parameter("layer_alpha", 0.45)
-		mat.set_shader_parameter("drift", Vector2(0.012, 0.007) * (1.0 + h * 0.2))
+		mat.set_shader_parameter("drift", 0.014 * (1.0 + h * 0.2))
 		_add_strips(h, mat)
 	_add_ring(Area3D.new(), exit_at, 6.0).body_entered.connect(_on_body_entered)
 	_add_ring(StaticBody3D.new(), fog_full, 2.0)

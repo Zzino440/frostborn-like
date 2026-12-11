@@ -57,3 +57,18 @@ move_down={
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+
+[shader_globals]
+
+wind_dir={
+"type": "vec2",
+"value": Vector2(1, 0)
+}
+wind_strength={
+"type": "float",
+"value": 0.0
+}
+wind_gust={
+"type": "float",
+"value": 0.0
+}

@@ -33,6 +33,9 @@ sway_deg = 1.2
 [node name="Model" parent="." instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 0.8, 0, 0, 0, 1, 0, 0, 0)
 
+[node name="tree_pine" parent="Model"]
+instance_shader_parameters/wind_weight = 0.6
+
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("trunk_shape")

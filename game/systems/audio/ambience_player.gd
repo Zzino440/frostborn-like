@@ -4,6 +4,7 @@ extends Node
 ## e canti di uccelli in punti casuali attorno alla camera. Ogni mappa mette i suoi suoni;
 ## uno strato lasciato vuoto non suona (es. niente uccelli in un dungeon).
 ## Il volume generale si regola sul bus "Ambience" (default_bus_layout.tres).
+## Le raffiche passano dal bus "Gust": il nodo Wind ne misura il volume e muove alberi e particelle.
 
 @export_group("Letto")
 @export var bed: AudioStream
@@ -47,7 +48,7 @@ func _ready() -> void:
 		_drift(4.0)
 	if not gusts.is_empty():
 		_gust = AudioStreamPlayer.new()
-		_gust.bus = &"Ambience"
+		_gust.bus = &"Gust"   # bus che manda su Ambience; il suo analizzatore fa vedere la raffica (Wind)
 		add_child(_gust)
 		_gust_timer = _timer(_play_gust, randf_range(8.0, gust_pause.x))
 	if not birds.is_empty():

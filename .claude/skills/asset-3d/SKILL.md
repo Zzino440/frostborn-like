@@ -35,6 +35,7 @@ Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factor
 1. Mostra le anteprime in chat (Read del png) con le STATS, e di' quale preferisci e perché.
 2. Prova in gioco: copia il candidato scelto dall'utente in `playground/model_review/candidate.glb` (prima togli i `candidate*` vecchi, anche i png estratti da Godot). L'utente apre `playground/model_review/model_review.tscn` con F6: Tab cambia camera (orbita / gioco), F wireframe.
    Oggetti da impugnare (strumenti, armi): proponi anche `playground/sandbox/sandbox.tscn` (F6) mettendo nell'Inspector del nodo `Sandbox` `held_item` = `playground/model_review/candidate.glb`, per vederlo in mano al personaggio in movimento. Se è impugnato male si corregge `--grip`/`--grip2` (altezza) o, se il lato che colpisce è al contrario, si ruota `Grip` di 180° su Y: mai offset nel sandbox.
+   Vegetazione (alberi, cespugli, erba, felci): all'approvazione imposta nel `.glb.import` `import_script/path="res://tools/godot/import_vegetation.gd"`, così prende il materiale col vento (`wind_sway.gdshader`); la rigidità si regola nella scena con `instance_shader_parameters/wind_weight` sulla mesh (vedi `game/world/tree_pine/`).
 3. Se va rifatto: cambia seed (forma) o tris/tex (dettaglio). Niente approvazione senza ok esplicito: poi `asset-approve`.
 
 ## Problemi noti
@@ -42,6 +43,7 @@ Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factor
 - `fetch_outputs` con immagini inline può chiudere la connessione ("Connection closed") anche se i file arrivano: copia i .glb direttamente dalla cartella condivisa.
 - `python -c` su più righe in Git Bash fallisce: usa `python - <<'EOF' … EOF`.
 - Godot estrae le texture del `.glb` in `candidate_*.png` accanto: sono ignorate da git (`candidate*`) ma vanno tolte quando cambi candidato.
+- Vegetazione bianca (senza texture) dopo l'import: lo shader del vento usa parametri globali (`shader_globals` in `project.godot`); se l'editor è stato aperto prima che esistessero non li conosce, lo shader non compila e il materiale si salva senza parametri. Riavvia l'editor e reimporta il `.glb` (o `touch` del `.glb` e `--headless --import`).
 - Errore di copia della DLL di Terrain3D in esecuzione headless di Godot: succede con l'editor aperto, non dipende dal modello.
 - TRELLIS fa manici spessi il doppio del pugno (piccone: 9,4 cm): le dita entravano nel legno. `--grip` li stringe a 5 cm (4 cm sembrava uno stecco); se la testa risulta "strozzata" o il manico si allarga prima della testa, controlla nella riga `GRIP` dove ha trovato la testa.
 - TRELLIS fa spesso il manico inclinato (piccone: 28°) e l'origine "centro della base" non sta sul manico: per questo `--grip` ricava l'asse del manico dal 40% basso del modello invece di mettere `Grip` in verticale sull'origine.

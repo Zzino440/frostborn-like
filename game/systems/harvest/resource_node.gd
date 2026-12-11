@@ -148,3 +148,6 @@ func _fall(from: Vector3) -> void:
 	tween.tween_interval(0.6)
 	tween.tween_property(log, "position:y", log.position.y - 1.6, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tween.tween_callback(log.queue_free)
+	for mi: GeometryInstance3D in log.find_children("*", "GeometryInstance3D", true, false):  # a terra il vento non lo muove (wind_sway.gdshader)
+		var weight: Variant = mi.get_instance_shader_parameter(&"wind_weight")
+		log.create_tween().tween_property(mi, "instance_shader_parameters/wind_weight", 0.0, 1.5).from(1.0 if weight == null else weight)

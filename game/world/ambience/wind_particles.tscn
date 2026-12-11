@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[sub_resource type="Gradient" id="needle_colors"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.55, 0.6, 0.3, 1, 0.72, 0.66, 0.38, 1, 0.85, 0.72, 0.45, 1)
+
+[sub_resource type="GradientTexture1D" id="needle_colors_tex"]
+gradient = SubResource("needle_colors")
+
+[sub_resource type="Curve" id="needle_scale"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.1, 1), 0.0, 0.0, 0, 0, Vector2(0.85, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="needle_scale_tex"]
+curve = SubResource("needle_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="needle_process"]
+emission_shape = 3
+emission_box_extents = Vector3(10, 2.5, 7)
+direction = Vector3(1, 0, 0)
+spread = 15.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.0
+gravity = Vector3(0, -0.35, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 6.0
+use_rotation_3d = true
+rotation_3d_min = Vector3(-180, -180, -180)
+rotation_3d_max = Vector3(180, 180, 180)
+use_rotation_velocity_3d = true
+rotation_velocity_3d_min = Vector3(-200, -120, -200)
+rotation_velocity_3d_max = Vector3(200, 120, 200)
+scale_min = 0.8
+scale_max = 1.3
+scale_curve = SubResource("needle_scale_tex")
+color_initial_ramp = SubResource("needle_colors_tex")
+
+[sub_resource type="StandardMaterial3D" id="needle_mat"]
+cull_mode = 2
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="needle_mesh"]
+material = SubResource("needle_mat")
+size = Vector3(0.05, 0.3, 0.01)
+
+[sub_resource type="Gradient" id="mote_alpha"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.75, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="mote_alpha_tex"]
+gradient = SubResource("mote_alpha")
+
+[sub_resource type="ParticleProcessMaterial" id="mote_process"]
+emission_shape = 3
+emission_box_extents = Vector3(10, 2.0, 7)
+direction = Vector3(1, 0, 0)
+spread = 20.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.0
+gravity = Vector3(0, 0, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.8
+turbulence_noise_scale = 4.0
+scale_min = 0.6
+scale_max = 1.4
+color = Color(0.93, 0.9, 0.82, 1)
+color_ramp = SubResource("mote_alpha_tex")
+
+[sub_resource type="StandardMaterial3D" id="mote_mat"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="mote_mesh"]
+material = SubResource("mote_mat")
+size = Vector2(0.12, 0.12)
+
+[node name="WindParticles" type="Node3D"]
+
+[node name="Needles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+amount = 22
+lifetime = 7.0
+preprocess = 7.0
+local_coords = false
+visibility_aabb = AABB(-24, -6, -18, 48, 12, 36)
+cast_shadow = 0
+process_material = SubResource("needle_process")
+draw_pass_1 = SubResource("needle_mesh")
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+amount = 40
+lifetime = 6.0
+preprocess = 6.0
+local_coords = false
+visibility_aabb = AABB(-24, -6, -18, 48, 12, 36)
+cast_shadow = 0
+process_material = SubResource("mote_process")
+draw_pass_1 = SubResource("mote_mesh")
