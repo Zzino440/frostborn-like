@@ -7,6 +7,8 @@ extends SceneTree
 ## Rifiuta di partire se il terreno esiste già (cancellerebbe i ritocchi): --force per rifarlo da capo.
 ##   Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/bake_base_draft.gd [-- --force]
 ## Con `-- --pickups` rifà solo rami e sassi da raccogliere a mano (Props/Pickups), senza toccare terreno, alberi e rocce.
+## Con `-- --contact` rifà solo l'ombra di contatto sotto alberi e rocce (color map del terreno), dalle loro posizioni
+## attuali in base.tscn: da rilanciare dopo averli spostati a mano. Riscrive il color map (non altezze né texture).
 
 const SCENE := "res://game/world/base/base.tscn"
 const DATA_DIR := "res://game/world/base/terrain_data"
@@ -45,6 +47,27 @@ var _jitter := FastNoiseLite.new()
 
 
 func _initialize() -> void:
+	var i := 0
+	for n in [_soil, _moss, _hills, _groves, _jitter]:
+		n.seed = SEED + i
+		i += 1
+	_soil.frequency = 0.09
+	_soil.fractal_octaves = 3
+	_moss.frequency = 0.07
+	_moss.fractal_octaves = 3
+	_hills.frequency = 0.015
+	_groves.frequency = 0.035
+	_jitter.frequency = 0.25
+	if "--contact" in OS.get_cmdline_user_args():
+		var scene: Node3D = load(SCENE).instantiate()
+		root.add_child(scene)
+		await process_frame
+		var data: Terrain3DData = scene.get_node("Terrain3D").data
+		_paint_contact(scene, data)
+		data.update_maps()
+		data.save_directory(DATA_DIR)
+		quit()
+		return
 	if "--pickups" in OS.get_cmdline_user_args():
 		var scene: Node3D = load(SCENE).instantiate()
 		root.add_child(scene)
@@ -59,17 +82,6 @@ func _initialize() -> void:
 		quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(DATA_DIR)
-	var i := 0
-	for n in [_soil, _moss, _hills, _groves, _jitter]:
-		n.seed = SEED + i
-		i += 1
-	_soil.frequency = 0.09
-	_soil.fractal_octaves = 3
-	_moss.frequency = 0.07
-	_moss.fractal_octaves = 3
-	_hills.frequency = 0.015
-	_groves.frequency = 0.035
-	_jitter.frequency = 0.25
 
 	var base: Node3D = load(SCENE).instantiate()
 	root.add_child(base)
@@ -89,6 +101,9 @@ func _initialize() -> void:
 			c.free()
 	var trees := _place_trees(base, t.data)
 	_place_rocks(base, t.data, trees)
+	_paint_contact(base, t.data)
+	t.data.update_maps()
+	t.data.save_directory(DATA_DIR)
 	_place_pickups(base, t.data)
 	base.get_node("SpawnPoint").position = SPAWN
 	_save(base)
@@ -198,8 +213,36 @@ func _paint(data: Terrain3DData) -> void:
 			data.set_control_base_id(p, GRASS)
 			data.set_control_overlay_id(p, DIRT if d > f else FOREST)
 			data.set_control_blend(p, w)
-			var tint := Color.WHITE.lerp(Color(0.85, 0.88, 0.8), clampf(_groves.get_noise_2d(x, z) + 0.3, 0.0, 1.0))
-			data.set_color(p, Color(tint.r, tint.g, tint.b, 0.5))
+			data.set_color(p, _tint(x, z))
+
+
+## Colore del terreno (moltiplica le texture): più spento nei boschetti. Alfa 0,5 = ruvidità invariata.
+func _tint(x: int, z: int, shade := 1.0) -> Color:
+	var tint := Color.WHITE.lerp(Color(0.85, 0.88, 0.8), clampf(_groves.get_noise_2d(x, z) + 0.3, 0.0, 1.0)) * shade
+	return Color(tint.r, tint.g, tint.b, 0.5)
+
+
+## Ombra di contatto: il renderer Mobile non ha SSAO, quindi alberi e rocce sembrano appoggiati sul terreno.
+## Scurisce il color map attorno alla base di ognuno (costo zero in gioco). Riscrive tutto il color map.
+func _paint_contact(base: Node3D, data: Terrain3DData) -> void:
+	var shade := {}   # Vector2i → fattore 0..1
+	var spots := []
+	for c: Node3D in base.get_node("Props/Trees").get_children():
+		var path := c.scene_file_path
+		spots.append([c.global_position, 1.6 if path.contains("broken") else (1.8 if path.contains("dead") else 2.2), 0.4])
+	for c: Node3D in base.get_node("Props/Rocks").get_children():
+		spots.append([c.global_position, 0.6 + 0.9 * c.scale.x, 0.45])
+	for s in spots:
+		var p: Vector3 = s[0]
+		var r: float = s[1]
+		for x in range(floori(p.x - r), ceili(p.x + r) + 1):
+			for z in range(floori(p.z - r), ceili(p.z + r) + 1):
+				var k := 1.0 - smoothstep(0.0, r, Vector2(x - p.x, z - p.z).length())
+				var cell := Vector2i(x, z)
+				shade[cell] = shade.get(cell, 1.0) * (1.0 - s[2] * k * k)
+	for x in range(-PAINT_HALF, PAINT_HALF + 1):
+		for z in range(-PAINT_HALF, PAINT_HALF + 1):
+			data.set_color(Vector3(x, 0, z), _tint(x, z, shade.get(Vector2i(x, z), 1.0)))
 
 
 func _pick_variant(rng: RandomNumberGenerator) -> String:

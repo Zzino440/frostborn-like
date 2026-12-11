@@ -24,7 +24,7 @@ frostborn-like/              radice del progetto Godot (res://)
 ├─ game/                     COMPORTAMENTO: scene + script, per funzione
 │  ├─ main/                  main.tscn (scena di avvio), autoload / stato globale
 │  ├─ player/                personaggio, controlli, camera isometrica
-│  ├─ world/                 mappe (game_map.gd, base/), terrain/ (texture del terreno, comuni a gioco e playground), ambience/ (luce, cielo, vento: shader `wind_sway`, particelle), map_edge/ (nebbia e uscita), nodi risorsa (tree_pine/, rock/), oggetti da raccogliere a mano (pickup/), manichino di prova (dummy/)
+│  ├─ world/                 mappe (game_map.gd, base/), terrain/ (texture del terreno, comuni a gioco e playground), ambience/ (luce, cielo, vento: shader `wind_sway`, particelle, ombre di nuvole), map_edge/ (nebbia e uscita), nodi risorsa (tree_pine/, rock/), oggetti da raccogliere a mano (pickup/), manichino di prova (dummy/)
 │  ├─ items/                 scene e logica comuni degli oggetti
 │  ├─ systems/               inventory/ harvest/ combat/ (vita, colpi in mischia) audio/ (musica, suoni d'ambiente) crafting/ building/ save/ …
 │  └─ ui/                    HUD, inventario, menu, debug/ (pannello FPS, F3)

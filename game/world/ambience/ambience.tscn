@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/world/ambience/ambience.gd" id="1"]
 [ext_resource type="Script" path="res://game/world/ambience/wind.gd" id="2"]
 [ext_resource type="PackedScene" path="res://game/world/ambience/wind_particles.tscn" id="3"]
+[ext_resource type="Script" path="res://game/world/ambience/cloud_shadows.gd" id="4"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.42, 0.53, 0.66, 1)
@@ -38,3 +39,6 @@ environment = SubResource("env")
 script = ExtResource("2")
 
 [node name="WindParticles" parent="Wind" instance=ExtResource("3")]
+
+[node name="CloudShadows" type="Decal" parent="."]
+script = ExtResource("4")

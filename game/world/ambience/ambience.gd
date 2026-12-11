@@ -15,7 +15,7 @@ const PRESETS := [
 		"amb_sky": 1.0, "amb_color": Color(0, 0, 0), "amb_energy": 1.0,
 		"tonemap": Environment.TONE_MAPPER_FILMIC, "exposure": 1.0, "white": 1.0,
 		"saturation": 1.0, "contrast": 1.0, "glow": false,
-		"fog_color": Color(0.78, 0.81, 0.84), "fog_density": 0.004,
+		"fog_color": Color(0.78, 0.81, 0.84), "fog_density": 0.004, "clouds": 0.0,
 	},
 	{
 		"name": "A · mattino limpido nordico",
@@ -24,7 +24,7 @@ const PRESETS := [
 		"amb_sky": 0.6, "amb_color": Color(0.55, 0.65, 0.80), "amb_energy": 1.0,
 		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
 		"saturation": 0.95, "contrast": 1.05, "glow": false,
-		"fog_color": Color(0.76, 0.81, 0.87), "fog_density": 0.004,
+		"fog_color": Color(0.76, 0.81, 0.87), "fog_density": 0.004, "clouds": 0.45,
 	},
 	{
 		"name": "B · coperto freddo",
@@ -33,7 +33,7 @@ const PRESETS := [
 		"amb_sky": 0.5, "amb_color": Color(0.70, 0.75, 0.82), "amb_energy": 1.2,
 		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
 		"saturation": 0.82, "contrast": 1.0, "glow": false,
-		"fog_color": Color(0.74, 0.77, 0.80), "fog_density": 0.004,
+		"fog_color": Color(0.74, 0.77, 0.80), "fog_density": 0.004, "clouds": 0.0,
 	},
 	{
 		"name": "C · tardo pomeriggio dorato",
@@ -42,12 +42,13 @@ const PRESETS := [
 		"amb_sky": 0.5, "amb_color": Color(0.45, 0.55, 0.78), "amb_energy": 1.0,
 		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.45, "white": 4.0,
 		"saturation": 1.0, "contrast": 1.08, "glow": true,
-		"fog_color": Color(0.82, 0.80, 0.78), "fog_density": 0.004,
+		"fog_color": Color(0.82, 0.80, 0.78), "fog_density": 0.004, "clouds": 0.4,
 	},
 ]
 
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _env: Environment = $WorldEnvironment.environment
+@onready var _clouds: Decal = $CloudShadows
 var _label: Label
 
 
@@ -83,6 +84,8 @@ func apply(index: int) -> void:
 	_env.glow_hdr_threshold = 1.2
 	_env.fog_light_color = p.fog_color
 	_env.fog_density = p.fog_density
+	_clouds.visible = p.clouds > 0.0   # ombre di nuvole (cloud_shadows.gd): niente col cielo coperto
+	_clouds.modulate.a = p.clouds
 
 
 func _unhandled_input(event: InputEvent) -> void:

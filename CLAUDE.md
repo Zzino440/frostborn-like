@@ -68,7 +68,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Suoni d'ambiente: nella base vento in loop, raffiche e uccelli a caso attorno alla camera (bus `Ambience`). Approvati a orecchio (bus a -20 dB); mancano picchio e corvo → `docs/world.md` → Decisioni.
 - Stato degli asset: `art/catalog.md`. Stato dei sistemi: `docs/ARCHITECTURE.md` → Sistemi. Ambiente installato: `art/README.md` → "Ambiente installato".
 - Struttura del PG consolidata (2026-12-11): gesti in `data/actions/` (`ActionData`), clip di base nel `BodyProfile`, ingressi unici `CharacterModel.equip` / `set_wear`; colpo subito e morte (sandbox: H, K). Da provare con F5 e sandbox; seguito in `TODO.md` → "Prossimi lavori" → `docs/character.md` → "Dati".
-- Vento visibile (pini, aghi e pulviscolo, nebbia) in sincrono con le raffiche che si sentono: da provare con F5 → `docs/world.md` → "Vento visibile", `TODO.md`.
+- Vento visibile (pini, aghi e pulviscolo, nebbia), ombre di nuvole e contatto a terra: da provare con F5 (anche sul telefono) → `docs/world.md` → "Vento visibile", `TODO.md`.
 - Luce di base: fissa la A per i test, altre 3 versioni tenute (tasto L); da rendere dinamica per mappa → `docs/world.md` → "Luce di base", `TODO.md`.
 - Combattimento: basi fatte (tenere premuto, auto-mira con passo, joystick che interrompe, danni a ventaglio, fermo immagine; manichini nella base). Da provare con F5 → `docs/gameplay.md` → "Combattimento: basi"; resto in "Da decidere" e `TODO.md`.
 - Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta, raccolta a mano di rami e sassi; prossimo: prima costruzione nella base).

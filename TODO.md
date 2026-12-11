@@ -18,6 +18,12 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 ## Prossimi lavori
 
 - [ ] **Vento, seguito** (2026-12-11; fatto: pini, aghi e pulviscolo, nebbia → `docs/world.md` → "Vento visibile"): da provare con F5 (raffica che si vede = raffica che si sente, intensità e quantità di particelle); vento su vestiti, capelli e barba del PG; erba, cespugli e felci con `tools/godot/import_vegetation.gd` quando arrivano; forza e direzione del vento nei futuri `LightPreset` (es. coperto = più vento).
+- [ ] **Atmosfera, altre idee** (2026-12-11; dopo ombre di nuvole e contatto a terra; tutte leggere per mobile):
+  - erba alta, felci, cespugli bassi col vento: `MultiMesh` dell'instancer di Terrain3D, poche facce, dissolvenza con la distanza; si muovono da soli con `tools/godot/import_vegetation.gd`;
+  - correzione colore (LUT) per ogni versione di luce nell'`Environment`: costo quasi nullo, più carattere a ogni luce;
+  - uccelli/corvi che ogni tanto attraversano il cielo, legati ai canti che già si sentono;
+  - foschia bassa a terra solo nella luce B (coperto): pochi piani trasparenti come la nebbia ai bordi, sottile (le trasparenze sovrapposte pesano sul telefono).
+  - da evitare su mobile: raggi di luce volumetrici, SSAO, nebbia volumetrica; misurare sul telefono vento, nuvole e particelle.
 - [ ] **Luce dinamica per mappa** (2026-12-11; per ora fissa la A per i test, le altre restano in `ambience.gd`). Rendere la luce modulare e scalabile:
   - ogni versione diventa una risorsa `LightPreset` (`data/world/light/*.tres`: sole, cielo, ambiente, tonemap, nebbia), così se ne aggiungono senza toccare il codice;
   - ogni mappa (`GameMap`) ha la sua lista di versioni ammesse con un peso; `Ambience` ne sceglie una a caso a ogni ingresso (zone: nuova a ogni ingresso, coerente col reset; base: da decidere se salvarla);

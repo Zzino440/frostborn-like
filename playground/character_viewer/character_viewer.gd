@@ -321,6 +321,7 @@ func _toggle_wireframe() -> void:
 func _set_studio(on: bool) -> void:
 	$Studio.visible = on
 	$Ambience/Sun.visible = not on
+	$Ambience/CloudShadows.visible = false   # in studio niente nuvole; fuori le rimette apply()
 	_env.background_mode = Environment.BG_COLOR if on else Environment.BG_SKY
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if on else Environment.AMBIENT_SOURCE_SKY
 	_env.fog_enabled = not on
