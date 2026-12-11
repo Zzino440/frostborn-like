@@ -266,6 +266,20 @@ dell'outfit `base` (**da verificare**: aggiorna la riga quando il capo è fatto)
 cuoio (stivali: `--lift 2.0`). Per decidere il valore confronta la tinta media della texture cotta con quella del capo
 nel concept (pixel con rosso > blu + 0,12 per il cuoio): stivali 0,19 contro 0,42 → ×2.
 
+### Pelliccia: guscio + carte di ciuffi (fatto: collo di pelliccia `base`, tunica v04, 2026-12-11)
+1. Atlante dei ciuffi: `blender.exe --background --factory-startup --python tools/blender/make_fur_tufts.py -- <atlante.png>`
+   (4 ciuffi da veri peli, 1024×512 RGBA, radice in alto; toni in `RAMP`/`TONES`). Si tiene in `art/blender/items/wear/<outfit>/`.
+2. Collo: `blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/make_collar.py
+   -- <tunica>_hires.glb <out.glb> --tufts <atlante.png>`: guscio sul corpo sopra la tunica (tono medio del pelo) + carte in
+   `CARD_ROWS` (una fila verso il collo, l'ultima ricade sulla tunica), più un bordo che sale attorno al collo (`RISE_*`:
+   senza, tra barba e pelo restava pelle scoperta e il collo «sembra fatto per nulla»; cima sotto nuca e mento, verso la
+   cima pesa su `B-neck`), pesi del guscio sotto, normali del guscio,
+   materiale delle carte con alpha a ritaglio e due lati (glTF `MASK`). L'atlante resta PNG (non passare da
+   `slim_model.py`, il JPEG perde l'alpha).
+3. Il collo fa parte della tunica: nuova versione della tunica = Armature + tunica da gioco + collo in un solo `.glb`
+   (vedi `wear_tunic_base_male_model_v04.txt`); la versione alta per l'icona = tunica hires + collo.
+4. Prova nel viewer con un `.tres` di prova che punta al `.glb` (via prima di ogni commit): fermo, corsa, piccone, testa.
+
 ## Problemi noti
 
 Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script salvo dove detto.
@@ -346,6 +360,20 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
 - **Seconda TRELLIS fallita per memoria GPU** (`torch.OutOfMemoryError` in `VaeDecodeTextureTrellis`, mesh da 45M
   facce) con altre sessioni sulla GPU: se il primo candidato è già fedele al concept chiedi all'utente se basta quello
   (stivali: sì) invece di rifarla.
+- **Pelliccia: TRELLIS non ce la fa** (collo di pelliccia `base`, 2026-12-11): il concept a ciuffi sfrangiati fa
+  `torch.OutOfMemoryError` in `VaeDecodeShapeTrellis` (14 GB allocati su 12) e con l'upsample a 1024 invece di 1536
+  dopo 7 minuti non aveva ancora finito. Ogni ciuffo diventa geometria. Per i capi di pelliccia niente TRELLIS: vedi
+  "Pelliccia: guscio + carte di ciuffi" in "Capi nuovi".
+- **Pelo in una texture tileabile (AI) sul guscio**: scartato dall'utente, «per niente naturale». Il pelo va fatto con le
+  carte di ciuffi resi da peli veri (`make_fur_tufts.py`).
+- **Ciuffi scuri sulle punte + guscio scuro** → in Godot il collo sembrava fatto di scaglie, con buchi neri tra i ciuffi
+  (in Blender non si vedeva). Punte poco più scure del corpo, guscio del tono medio del pelo, carte strette e ruotate a
+  caso (±18°): giudica sempre negli screenshot del viewer, non nell'anteprima di Blender.
+- **`.import` copiato senza `path`/`dest_files`** → «Failed loading resource» sul `.glb` anche dopo l'import. Cancella
+  il `.import` e i file in `.godot/imported/`, fai generare il `.import` a Godot con `--import`, poi aggiungi il
+  `_subresources` col `bone_map` (come negli altri capi) e reimporta.
+- **«material is null» (4 righe) nel viewer** quando si cambia un capo già indossato nello stesso slot (anche coi capi
+  approvati): difetto del cambio capo, non del modello. Per giudicare un capo nuovo, indossalo direttamente.
 - **Job TRELLIS "cancelled" senza errore** e nessun file in output: ComfyUI è stato fermato o riavviato (dopo,
   `comfy run` dà `server_not_running`). Chiedi all'utente di riavviarlo da Comfy Desktop; appena acceso la porta 8188
   può non rispondere ancora per qualche secondo (`Get-NetTCPConnection -State Listen` per vederla), poi rimetti in coda.

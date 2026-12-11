@@ -1,0 +1,11 @@
+wear_tunic_base, corpo maschile, v05 (approvato 2026-12-11; sostituisce v04 nel .tres, v04 resta accanto)
+origine: wear_tunic_base_male_model_v03 (tunica invariata) + collo di pelliccia wear_collar_base (concept art/concept/items/wear/base/wear_collar_base_concept_v01.png)
+metodo collo: niente TRELLIS (sulla pelliccia va in OOM o non finisce). Guscio dal corpo + carte di ciuffi:
+  - atlante dei ciuffi: tools/blender/make_fur_tufts.py (4 ciuffi da veri peli, 1024x512 RGBA) → art/blender/items/wear/base/wear_collar_base_tufts_v01.png
+  - collo: blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/make_collar.py -- art/blender/items/wear/base/wear_tunic_base_male_model_v03_hires.glb <out.glb> --tufts <atlante>
+    guscio 40x7 sul corpo sopra la tunica, tono medio del pelo; 250 carte in 6 file (una verso il collo, l'ultima ricade sulla tunica), ruotate ±18°, pesi del guscio sotto, normali del guscio
+    novità v05: bordo che sale attorno al collo (3 anelli, staccato 2-3 cm dalla pelle, cima a 1,588 m dietro e sui lati, 1,535 davanti sotto il mento) con 66 ciuffi in su; verso la cima pesa su B-neck (0,75)
+  - unione: la tunica v03 da gioco + il collo nello stesso glb (Armature + 2 mesh)
+risultato: tunica 1730 tris + collo 2064 tris; materiale wear_collar_fur (tinta unita) e wear_collar_fur_tufts (PNG 512x256 con alpha, ritaglio a 0,5, due lati); 440 KB
+import: stesso bone_map della v03 (humanpack_bone_map.tres)
+versione alta (icone): art/blender/items/wear/base/wear_tunic_base_male_model_v05_hires.glb (tunica v03 hires + collo); .blend del collo: art/blender/items/wear/base/wear_collar_base_v02.blend

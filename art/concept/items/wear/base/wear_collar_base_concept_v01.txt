@@ -1,0 +1,8 @@
+collo di pelliccia dell'outfit base, parte della tunica (scelta utente 2026-12-11: un pezzo solo, indossato con la tunica; roadmap Outfit punto 4, sagoma); FRAMING_WEAR_PIECE adattato, regole asset-outfit passo 0; secondo giro (il primo aveva manichino, maniche, lacci pendenti), candidato 2
+prompt:
+a single medieval nordic fur collar, a short thick round shoulder mantle of shaggy wolf fur in muted warm grey-brown with darker tips, it wraps closely around the base of the neck and lies flat on top of the shoulders of a burly man, it ends at the tips of the shoulders and covers only the upper chest and upper back, an even ring of fur all around with a soft rounded outer edge, closed at the front by the fur itself with no visible fastening, chunky clumped fur locks, old fashioned medieval fantasy look, no ties, no laces, no bow, no hood, no cape, no vest, no sleeves, no tails or animal head, no paws, no hanging straps, no chain, no metal brooch, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted warm natural colors, the fur collar only, worn by an invisible ghost mannequin so the collar keeps its full round 3D volume and is hollow inside, no body, no head, no neck, no arms, no skin, no mannequin, no stand, front view slightly from above, whole collar visible and centered, floating, no shadow on the ground, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 518840
+batch: 4
+workflow: klein4b_t2i
+prompt_id: aaa4f2dc-4c41-4013-8b5c-4f4d5889402b
+file: ComfyUI-Shared/output/frostborn-like/wear_collar_base_r2_00002_.png

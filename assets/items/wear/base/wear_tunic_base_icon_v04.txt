@@ -1,0 +1,5 @@
+wear_tunic_base, icona inventario v04 — skill asset-icon, approvata 2026-12-11 (dal modello v05, collo di pelliccia che sale sul collo)
+origine: art/blender/items/wear/base/wear_tunic_base_male_model_v05_hires.glb
+script: blender.exe --background --factory-startup --python tools/blender/render_icon.py -- <hires> <icona> --wear
+set: vestiti (capo dritto di 3/4 a -25°, camera ortografica 15° dall'alto, luci key/fill/rim, interno in cuoio scuro)
+risultato: 256x256 PNG RGBA
