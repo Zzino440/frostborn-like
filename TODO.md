@@ -17,6 +17,12 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 
 ## Prossimi lavori
 
+- [ ] **Luce dinamica per mappa** (2026-12-11; per ora fissa la A per i test, le altre restano in `ambience.gd`). Rendere la luce modulare e scalabile:
+  - ogni versione diventa una risorsa `LightPreset` (`data/world/light/*.tres`: sole, cielo, ambiente, tonemap, nebbia), così se ne aggiungono senza toccare il codice;
+  - ogni mappa (`GameMap`) ha la sua lista di versioni ammesse con un peso; `Ambience` ne sceglie una a caso a ogni ingresso (zone: nuova a ogni ingresso, coerente col reset; base: da decidere se salvarla);
+  - lo stesso formato servirà poi per giorno/notte (passaggio graduale tra due versioni) e meteo (versione + effetti);
+  - prima di chiuderla: controllare asset e vestiti sotto tutte le versioni, costo del glow e della nebbia su mobile → `docs/world.md` → "Luce di base".
+
 - [ ] PG consolidato, seguito (2026-12-11; fatti gesti in `data/actions/`, clip di base nel `BodyProfile`, ingressi unici `equip` / `set_wear` → `docs/character.md` → "Dati"): `check_character.gd` controlli anche oggetti e gesti (gesto senza clip, `impact_time` o `chain_at` oltre la durata della clip, attrezzo senza gesto); `docs/character.md` diviso in specifica attuale e storico; misure dei gesti per corpo quando arriva il femminile; **raccolta per tipo di attrezzo**: `ResourceNode.tool` chiede l'oggetto esatto (`player.gd` → `_owns`), quindi un piccone di ferro oggi ha modello e gesto con un solo `.tres` ma non scava ancora la roccia.
 
 - [ ] **Gesti del PG oltre ai colpi** (dalla revisione del PG del 2026-12-11). **Deciso dall'utente il 2026-12-11: colpo subito e morte**, fatti (strato `hit` + `life` nell'albero, `docs/character.md` → "Colpo subito e morte"; da approvare nel sandbox con H e K). Gli altri gesti qui sotto restano fuori finché non servono; la voce resta come promemoria delle considerazioni.

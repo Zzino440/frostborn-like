@@ -9,6 +9,8 @@ Qui si provano asset e idee (texture, modelli, luci, prestazioni) **senza toccar
 - Il playground **non va nell'export**: nel preset di esportazione (quando lo creeremo) mettere in *Resources → Filters to exclude* `playground/*`.
 - Si avvia senza cambiare la scena principale: apri la scena e premi **F6** (Esegui scena corrente).
 
+- Luce: `sandbox`, `model_review` e `character_viewer` usano la scena `game/world/ambience/ambience.tscn` del gioco; **L** cambia versione di luce, `--light=N` da riga di comando.
+
 ## Cosa c'è
 | Cartella | Cosa |
 |---|---|

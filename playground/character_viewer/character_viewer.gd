@@ -47,7 +47,7 @@ const FRAME := 1.0 / 30.0
 
 @onready var _model: CharacterModel = $CharacterModel
 @onready var _camera: Camera3D = $Camera
-@onready var _env: Environment = $WorldEnvironment.environment
+@onready var _env: Environment = $Ambience/WorldEnvironment.environment
 
 var _yaw := 0.0
 var _pitch := 0.0
@@ -320,9 +320,18 @@ func _toggle_wireframe() -> void:
 
 func _set_studio(on: bool) -> void:
 	$Studio.visible = on
-	$Sun.visible = not on
+	$Ambience/Sun.visible = not on
 	_env.background_mode = Environment.BG_COLOR if on else Environment.BG_SKY
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if on else Environment.AMBIENT_SOURCE_SKY
+	_env.fog_enabled = not on
+	if on:   # studio neutro, senza le tinte della luce di gioco
+		_env.background_color = Color(0.32, 0.33, 0.35)
+		_env.ambient_light_color = Color(0.55, 0.56, 0.6)
+		_env.ambient_light_energy = 1.0
+		_env.adjustment_enabled = false
+		_env.glow_enabled = false
+	else:
+		$Ambience.apply($Ambience.preset)
 
 
 # --- Scheletro -------------------------------------------------------------------------------

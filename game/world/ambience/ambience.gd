@@ -1,0 +1,108 @@
+extends Node3D
+## Luce della mappa: sole, cielo, luce ambiente, tonemap e nebbia di profondità.
+## Versioni di prova da confrontare: tasto L (solo in debug) passa alla successiva.
+## Quando se ne sceglie una, resta solo quella (docs/world.md → Decisioni).
+
+@export var preset := 1
+
+# sun_elev / sun_yaw in gradi; yaw -135 = luce da dietro a sinistra rispetto alla camera,
+# ombre verso il basso a destra dello schermo.
+const PRESETS := [
+	{
+		"name": "0 · attuale (prima della taratura)",
+		"sun_elev": 50.0, "sun_yaw": 30.0, "sun_color": Color(1, 0.96, 0.9), "sun_energy": 1.0, "shadow_blur": 1.0,
+		"sky_top": Color(0.42, 0.53, 0.66), "sky_horizon": Color(0.74, 0.78, 0.82),
+		"amb_sky": 1.0, "amb_color": Color(0, 0, 0), "amb_energy": 1.0,
+		"tonemap": Environment.TONE_MAPPER_FILMIC, "exposure": 1.0, "white": 1.0,
+		"saturation": 1.0, "contrast": 1.0, "glow": false,
+		"fog_color": Color(0.78, 0.81, 0.84), "fog_density": 0.004,
+	},
+	{
+		"name": "A · mattino limpido nordico",
+		"sun_elev": 32.0, "sun_yaw": -140.0, "sun_color": Color(1.0, 0.92, 0.80), "sun_energy": 1.7, "shadow_blur": 1.5,
+		"sky_top": Color(0.36, 0.50, 0.68), "sky_horizon": Color(0.78, 0.82, 0.86),
+		"amb_sky": 0.6, "amb_color": Color(0.55, 0.65, 0.80), "amb_energy": 1.0,
+		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
+		"saturation": 0.95, "contrast": 1.05, "glow": false,
+		"fog_color": Color(0.76, 0.81, 0.87), "fog_density": 0.004,
+	},
+	{
+		"name": "B · coperto freddo",
+		"sun_elev": 55.0, "sun_yaw": -125.0, "sun_color": Color(0.88, 0.92, 1.0), "sun_energy": 0.9, "shadow_blur": 3.0,
+		"sky_top": Color(0.55, 0.60, 0.66), "sky_horizon": Color(0.78, 0.80, 0.82),
+		"amb_sky": 0.5, "amb_color": Color(0.70, 0.75, 0.82), "amb_energy": 1.2,
+		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
+		"saturation": 0.82, "contrast": 1.0, "glow": false,
+		"fog_color": Color(0.74, 0.77, 0.80), "fog_density": 0.004,
+	},
+	{
+		"name": "C · tardo pomeriggio dorato",
+		"sun_elev": 20.0, "sun_yaw": -150.0, "sun_color": Color(1.0, 0.78, 0.55), "sun_energy": 2.0, "shadow_blur": 1.5,
+		"sky_top": Color(0.34, 0.45, 0.64), "sky_horizon": Color(0.86, 0.78, 0.68),
+		"amb_sky": 0.5, "amb_color": Color(0.45, 0.55, 0.78), "amb_energy": 1.0,
+		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.45, "white": 4.0,
+		"saturation": 1.0, "contrast": 1.08, "glow": true,
+		"fog_color": Color(0.82, 0.80, 0.78), "fog_density": 0.004,
+	},
+]
+
+@onready var _sun: DirectionalLight3D = $Sun
+@onready var _env: Environment = $WorldEnvironment.environment
+var _label: Label
+
+
+func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():   # -- --light=N per gli screenshot da riga di comando
+		if arg.begins_with("--light="):
+			preset = int(arg.get_slice("=", 1))
+	apply(preset)
+
+
+func apply(index: int) -> void:
+	preset = posmod(index, PRESETS.size())
+	var p: Dictionary = PRESETS[preset]
+	_sun.rotation_degrees = Vector3(-p.sun_elev, p.sun_yaw, 0.0)
+	_sun.light_color = p.sun_color
+	_sun.light_energy = p.sun_energy
+	_sun.shadow_blur = p.shadow_blur
+	var sky: ProceduralSkyMaterial = _env.sky.sky_material
+	sky.sky_top_color = p.sky_top
+	sky.sky_horizon_color = p.sky_horizon
+	sky.ground_horizon_color = p.sky_horizon
+	_env.ambient_light_sky_contribution = p.amb_sky
+	_env.ambient_light_color = p.amb_color
+	_env.ambient_light_energy = p.amb_energy
+	_env.tonemap_mode = p.tonemap
+	_env.tonemap_exposure = p.exposure
+	_env.tonemap_white = p.white
+	_env.adjustment_enabled = true
+	_env.adjustment_saturation = p.saturation
+	_env.adjustment_contrast = p.contrast
+	_env.glow_enabled = p.glow
+	_env.glow_intensity = 0.3
+	_env.glow_hdr_threshold = 1.2
+	_env.fog_light_color = p.fog_color
+	_env.fog_density = p.fog_density
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if OS.is_debug_build() and key and key.pressed and not key.echo and key.keycode == KEY_L:
+		apply(preset + 1)
+		_show_name()
+
+
+func _show_name() -> void:
+	if not _label:
+		var layer := CanvasLayer.new()
+		layer.layer = 100
+		add_child(layer)
+		_label = Label.new()
+		_label.position = Vector2(20, 20)
+		_label.add_theme_font_size_override("font_size", 22)
+		_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_label.add_theme_constant_override("outline_size", 6)
+		layer.add_child(_label)
+	_label.text = "Luce: " + PRESETS[preset].name + "   (L = prossima)"
+	_label.modulate.a = 1.0
+	create_tween().tween_property(_label, "modulate:a", 0.0, 1.0).set_delay(2.5)

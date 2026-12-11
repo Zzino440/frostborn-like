@@ -8,22 +8,12 @@
 [ext_resource type="PackedScene" path="res://game/ui/debug/debug_overlay.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb" id="7"]
 [ext_resource type="PackedScene" path="res://assets/items/tools/axe/tool_axe_base_model_v01.glb" id="8"]
+[ext_resource type="PackedScene" path="res://game/world/ambience/ambience.tscn" id="ambience"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1
 
 [sub_resource type="WorldBoundaryShape3D" id="ground"]
-
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
-[sub_resource type="Environment" id="env"]
-background_mode = 2
-sky = SubResource("sky")
-ambient_light_source = 3
-tonemap_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="mat_obstacle"]
 albedo_color = Color(0.45, 0.45, 0.5, 1)
@@ -73,7 +63,7 @@ data_directory = "res://playground/terrain_test/terrain_data"
 material = SubResource("material")
 assets = ExtResource("3")
 collision_target = NodePath("../Player")
-light_target = NodePath("../Sun")
+light_target = NodePath("../Ambience/Sun")
 
 [node name="Ground" type="StaticBody3D" parent="."]
 
@@ -101,12 +91,7 @@ disabled = true
 [node name="Shape" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("ground")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.556670, 0, 10, 0)
-shadow_enabled = true
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("env")
+[node name="Ambience" parent="." instance=ExtResource("ambience")]
 
 [node name="Player" parent="." instance=ExtResource("4")]
 
