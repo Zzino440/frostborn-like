@@ -10,7 +10,7 @@ args = sys.argv[sys.argv.index("--")+1:]
 item, hidden, out = args[0], set(args[1].split(",")) if args[1] else set(), args[2]
 P = r"Z:\Zzino\Projects\My Projects\frostborn-like"
 ns = {"__name__": "x"}; exec(open(os.path.join(P,"tools","blender","split_body.py")).read(), ns)
-body = bpy.data.objects["char_body_base_male_v04_game"]
+body = bpy.data.objects["char_body_base_male_v07_game"]
 reg = ns["face_regions"](body)
 bm = bmesh.new(); bm.from_mesh(body.data); bm.faces.ensure_lookup_table()
 bmesh.ops.delete(bm, geom=[f for f in bm.faces if reg[f.index] in hidden], context="FACES")

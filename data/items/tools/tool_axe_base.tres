@@ -15,6 +15,6 @@ icon = ExtResource("2")
 held_scene = ExtResource("3")
 strike = ExtResource("4")
 impact_time = 0.95
-target_offset = Vector2(0.31, -0.73)
+target_offset = Vector2(0.28, -0.77)
 chain_from = 0.31
 chain_at = 1.75

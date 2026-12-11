@@ -9,7 +9,7 @@ quando la si riduce. Qui il modello di TRELLIS (alta risoluzione) fa solo da "sc
 4. UV nuove, colore e normali cotti da TRELLIS (Cycles, "selected to active"), materiale unico;
 5. export come gli altri vestiti.
 
-    blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/bake_wear.py --
+    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/bake_wear.py --
         <trellis_hires.glb> <uscita.glb> --lift 1.7
     braghe: ... --item trousers --name wear_trousers_base --top 1.11 --hem 0 --waist -1
 """
@@ -51,7 +51,8 @@ def parse():
     p.add_argument("--tilt", type=float, default=0.0, help="cuffia: inclinazione dell'orlo in gradi, davanti più su")
     p.add_argument("--cut-below", type=float, default=0.0,
                    help="toglie la scultura sotto questa altezza (braghe: i piedi nudi di TRELLIS, sennò il bake mette la loro pelle sotto il polsino)")
-    return p.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    # le quote sono sul corpo v04: fit_wear.to_body le porta sul corpo aperto
+    return _load("fit_wear")["to_body"](p.parse_args(sys.argv[sys.argv.index("--") + 1:]))
 
 
 def drop_inner_wall(sculpt, skin, arm_skin):
@@ -256,8 +257,10 @@ def bake(obj, sculpt, size, out_dir, name, item):
 
 
 def main():
+    global Z, X
     a = parse()
     fit_wear = _load("fit_wear")
+    Z, X = fit_wear["Z"], fit_wear["X"]  # quote sul v04 → corpo aperto
     make_wear = _load("make_wear")
     sculpt, _ = fit_wear["fit"](a)
     body = bpy.data.objects[fit_wear["BODY"]]
@@ -303,7 +306,7 @@ def main():
         obj, caps = make_wear["build_cap"](a.hem + 0.004, math.tan(math.radians(a.tilt)), a.tris), [(0.0, 2.0, 0.03)]
     else:
         obj, caps = tunic(a, sculpt, make_wear), ()
-    missing = press(obj, sculpt, a.reach, a.clearance, skin, caps, 0.85 if a.item in ("trousers", "boots") else 0.0)
+    missing = press(obj, sculpt, a.reach, a.clearance, skin, caps, Z(0.85) if a.item in ("trousers", "boots") else 0.0)
     if a.item == "boots":  # la pelle sotto il piede spinge la suola in giù: torna sul pavimento
         mw, inv = obj.matrix_world, obj.matrix_world.inverted()
         for v in obj.data.vertices:
@@ -331,15 +334,15 @@ def trousers(make_wear, tris):
     """Braghe pulite di make_wear (vita 1,085, giù fino alla caviglia: senza stivali non resta il buco dello stinco)."""
     obj = make_wear["build_trousers"](tris)
     # sotto la gonna della tunica (orlo 0,743) e dentro il gambale degli stivali (fino a 0,43, a 2,2-2,6 cm dalla pelle)
-    return obj, [(0.76, 2.0, 0.015), (0.0, 0.44, 0.012)]
+    return obj, [(Z(0.76), 2.0, 0.015), (0.0, Z(0.44), 0.012)]
 
 
 def tunic(a, sculpt, make_wear):
     # polsini e orlo dove TRELLIS ha l'apertura (bordi rimasti senza la parete interna), dalla parte più corta:
     # l'orlo della manica è obliquo e oltre il bake non trova niente (fasce nere)
     loops = _rim_loops(sculpt)
-    cuff_loops = [l for l, length in loops if length > 0.2 and abs(sum(p.x for p in l) / len(l)) > 0.4]
-    hem_loops = [l for l, length in loops if length > 0.6 and sum(p.z for p in l) / len(l) < 0.95]
+    cuff_loops = [l for l, length in loops if length > 0.2 and abs(sum(p.x for p in l) / len(l)) > X(0.4)]
+    hem_loops = [l for l, length in loops if length > 0.6 and sum(p.z for p in l) / len(l) < Z(0.95)]
     cuffs = sorted(abs(p.x) for l in cuff_loops for p in l)
     hems = sorted(p.z for l in hem_loops for p in l)
     cuff = cuffs[len(cuffs) // 2]  # a metà dell'apertura obliqua; dove TRELLIS manca c'è la rete di bake()

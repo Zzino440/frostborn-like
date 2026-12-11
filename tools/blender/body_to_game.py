@@ -22,7 +22,7 @@ PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
 GAME_TRIS = 9800
 
 
-def build(src_version, out_version, targets, reference="char_body_base_male_game"):
+def build(src_version, out_version, targets, reference="char_body_base_male_game", height=None):
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
     folder = os.path.join(PROJECT, "art", "blender", "characters")
     with bpy.data.libraries.load(os.path.join(folder, "char_body_base_male_%s_mpfb_grezzo.blend" % src_version), link=False) as (_, dst):
@@ -46,6 +46,8 @@ def build(src_version, out_version, targets, reference="char_body_base_male_game
                              {body, rig, bpy.data.objects["Armature"]}, fake_user=True)
 
     exec(open(os.path.join(PROJECT, "tools", "blender", "fit_body_to_humanpack.py")).read(), globals())
+    if height:  # proporzioni umane: lo scheletro prende le lunghezze del corpo MPFB, vedi proportions_from_body()
+        proportions_from_body(bpy.data.objects["Armature"], rig, height)
     fitted = fit(body.name, "char_body_base_male_" + out_version)
 
     game = fitted.copy()

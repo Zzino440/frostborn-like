@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="ItemData" format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://8i4o7clsbyvt"]
 
-[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
-[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="2"]
-[ext_resource type="PackedScene" path="res://assets/items/wear/base/wear_tunic_base_male_model_v02.glb" id="3"]
-[ext_resource type="Texture2D" path="res://assets/items/wear/base/wear_tunic_base_icon_v02.png" id="4"]
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
+[ext_resource type="PackedScene" uid="uid://d2n2pc8vcke1y" path="res://assets/items/wear/base/wear_tunic_base_male_model_v02.glb" id="3"]
+[ext_resource type="Texture2D" uid="uid://c3tf1ovetlyv7" path="res://assets/items/wear/base/wear_tunic_base_icon_v02.png" id="4"]
 
 [sub_resource type="Resource" id="defense"]
 script = ExtResource("2")
@@ -21,7 +21,5 @@ kind = 3
 display_name = "Tunica"
 description = "Tunica di lana con cintura di cuoio."
 icon = ExtResource("4")
-slot = 1
 wear_male = ExtResource("3")
-hides = PackedStringArray("torso", "upperarm")
 modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction")])

@@ -149,7 +149,7 @@ func _add_clip(library: AnimationLibrary, clip_name: String, clip: Animation) ->
 		clip_name = clip_name.replace(bad, "_")
 	if library.has_animation(clip_name):
 		return
-	library.add_animation(clip_name, clip)
+	library.add_animation(clip_name, _model.for_body(clip))  # come nel gioco: presa scalata per la mano del corpo
 	if _scanning_candidates:
 		_candidates[StringName(clip_name)] = true
 	_clips.append(StringName(clip_name))

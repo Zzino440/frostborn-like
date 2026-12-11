@@ -10,7 +10,7 @@ Il capo arriva vuoto, "indossato" da un manichino invisibile con le braccia più
 5. distanza minima dalla pelle (`--clearance`) sulle parti coperte, così la pelle non buca il capo;
 6. riduzione a `--tris` (UV e texture restano) ed export come gli altri vestiti.
 
-    blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/fit_wear.py --
+    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/fit_wear.py --
         <grezzo.glb> <uscita.glb> --top 1.56 --hem 0.72 --waist 1.02 --tris 2000
 """
 import argparse
@@ -25,18 +25,23 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
-BODY = "char_body_base_male_v04_game"
+BODY = "char_body_base_male_v07_game"
 COVERED = {"torso", "upperarm", "forearm", "pelvis", "thigh"}
+# quote scritte sul corpo v04 e portate sul corpo aperto (body_marks.py): Z altezze, X lungo il braccio in T.
+# Anche --top, --hem, --waist, --cut-below sono sul v04 (per le fasce/guanti --hem è una X): li converte parse()
+_marks = {"__name__": "body_marks"}
+exec(open(os.path.join(PROJECT, "tools", "blender", "body_marks.py"), encoding="utf-8").read(), _marks)
+Z, X = _marks["mapper"](bpy.data.objects[BODY])
 # per capo: regioni del corpo sotto il capo, fascia di altezze per centro e profondità
 ITEMS = {
-    "tunic": dict(covered=COVERED, band=(1.2, 1.4)),
+    "tunic": dict(covered=COVERED, band=(Z(1.2), Z(1.4))),
     # braghe: TRELLIS le fa con i piedi nudi, quindi --hem 0 = suola e --top = bordo della vita
-    "trousers": dict(covered={"pelvis", "thigh", "shin"}, band=(0.85, 1.0), squeeze=True, legs="shear"),
+    "trousers": dict(covered={"pelvis", "thigh", "shin"}, band=(Z(0.85), Z(1.0)), squeeze=True, legs="shear"),
     # stivali: un paio rigido, --hem 0 = suola e --top = bordo del gambale; ogni stivale si sposta intero sulla sua gamba
-    "boots": dict(covered={"feet", "shin"}, band=(0.15, 0.35), legs="shift"),
+    "boots": dict(covered={"feet", "shin"}, band=(Z(0.15), Z(0.35)), legs="shift"),
     # fasce/guanti: un paio in piedi (fasce in alto, nocche in basso, dorsi verso chi guarda, pollici verso il centro);
     # ogni guanto si ruota sull'avambraccio in T e si scala sulla larghezza della mano (vedi _place_gloves)
-    "gloves": dict(covered={"forearm", "hands"}, band=(1.3, 1.5), arms=True),
+    "gloves": dict(covered={"forearm", "hands"}, band=(Z(1.3), Z(1.5)), arms=True),
     # cuffia: rigida su B-head. --top = cima, --hem = orlo a y=0; stretta in larghezza e profondità sulla testa appena
     # sopra l'orlo (fascia ricavata da --hem), poi inclinata di --tilt gradi (davanti più su: fronte libera)
     "cap": dict(covered={"head"}, band=None, squeeze=True, rigid="B-head"),
@@ -50,6 +55,7 @@ def cloth_mask(rgb, item):
     return rgb.sum(1) > 0.05
 
 
+REF_ELBOW = _marks["REF_X"][2]
 GLOVE_GAP = 0.02  # distanza massima della fascia dalla pelle (m)
 
 
@@ -67,7 +73,7 @@ def _place_gloves(me, body, arm, clearance):
         palm = [v.co for v in verts if z0 + 0.15 * length < v.co.z < z0 + 0.30 * length]
         g_c = sum(palm, Vector()) / len(palm)
         g_w = max(c.x for c in palm) - min(c.x for c in palm)
-        hand = [p for p in body_w if 0.66 < p.x * side < 0.74]
+        hand = [p for p in body_w if X(0.66) < p.x * side < X(0.74)]
         b_c = sum(hand, Vector()) / len(hand)
         b_w = max(p.y for p in hand) - min(p.y for p in hand)
         k = (b_w + 2 * clearance) / g_w
@@ -88,9 +94,11 @@ def _place_gloves(me, body, arm, clearance):
             return (p - o).dot(axis)
         def flat(p):
             return (p - o) - axis * along(p)
+        elbow = X(REF_ELBOW)  # distanze dal gomito lungo l'avambraccio, sul v04 0,16 e 0,24
+        t_full, t_end = X(REF_ELBOW + 0.16) - elbow, X(REF_ELBOW + 0.24) - elbow
         skin, cut = {}, {}
         for p in body_w:
-            if p.x * side > 0.40:
+            if p.x * side > X(0.40):
                 skin.setdefault(int(along(p) / 0.02), []).append(flat(p))
         for v in verts:
             cut.setdefault(int(along(v.co) / 0.02), []).append(flat(v.co))
@@ -98,9 +106,9 @@ def _place_gloves(me, body, arm, clearance):
         for v in verts:
             t = along(v.co)
             key = int(t / 0.02)
-            if t > 0.24 or key not in skin or key not in cut:
+            if t > t_end or key not in skin or key not in cut:
                 continue
-            w = 1.0 if t < 0.16 else (0.24 - t) / 0.08
+            w = 1.0 if t < t_full else (t_end - t) / (t_end - t_full)
             cb = sum(skin[key], Vector()) / len(skin[key])
             cs = sum(cut[key], Vector()) / len(cut[key])
             radii = sorted((q - cb).length for q in skin[key])
@@ -132,7 +140,19 @@ def parse():
     p.add_argument("--lift", type=float, default=1.0,
                    help="schiarisce la stoffa (pixel col verde dominante) del colore base, in sRGB; la cintura resta")
     p.add_argument("--tilt", type=float, default=0.0, help="cuffia: inclinazione in gradi, davanti più su")
-    return p.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    return to_body(p.parse_args(sys.argv[sys.argv.index("--") + 1:]))
+
+
+def to_body(a):
+    """Le quote dei comandi sono sul corpo v04 (come nelle note dei capi): qui passano sul corpo aperto."""
+    a.top = Z(a.top)
+    a.hem = X(a.hem) if getattr(a, "item", "tunic") == "gloves" else Z(a.hem)
+    if a.waist >= 0:  # -1 = niente gonna
+        a.waist = Z(a.waist)
+    if getattr(a, "cut_below", 0.0):
+        a.cut_below = Z(a.cut_below)
+    print("FIT quote sul corpo aperto: top %.3f hem %.3f waist %.3f" % (a.top, a.hem, a.waist))
+    return a
 
 
 def fit(a):
@@ -229,18 +249,35 @@ def fit(a):
                 v.co = rot @ v.co
             print("FIT inclinata di %.1f° (davanti più su)" % a.tilt)
 
+    if covered == COVERED:
+        # maniche lunghe come il braccio del corpo: la scultura si scala solo in altezza, e sul v04 i polsini venivano a
+        # metà avambraccio. Per lato la manica si allunga lungo il suo asse (sezioni intatte) quanto il braccio del
+        # corpo aperto rispetto al v04 tra l'attacco e la punta della manica (quote della scultura = quote sul v04)
+        for side in (1, -1):
+            sleeve = [v for v in me.vertices if v.co.x * side > 0.30]
+            tip = max(c.co.x * side for c in sleeve)
+            ring = lambda lo, hi: sum((v.co for v in sleeve if lo < v.co.x * side < hi), Vector()) / max(1, sum(1 for v in sleeve if lo < v.co.x * side < hi))
+            root_c, tip_c = ring(0.32, 0.38), ring(tip - 0.06, tip + 1)
+            axis = (tip_c - root_c).normalized()
+            r = (X(tip_c.x * side) - X(root_c.x * side)) / (tip_c.x * side - root_c.x * side)
+            for v in sleeve:
+                t = (v.co - root_c).dot(axis)
+                if t > 0:
+                    v.co += axis * t * (r - 1)
+            print("FIT manica %s allungata ×%.3f lungo il suo asse" % ("sx" if side > 0 else "dx", r))
+
     # --- 2. inclinazione delle maniche -------------------------------------------------------------------------------
     angles = {}
     # braghe: niente maniche (le gambe si spostano sulle caviglie del corpo, sotto)
     for side, bone in (((1, "B-upperArm.L"), (-1, "B-upperArm.R")) if covered == COVERED else ()):
-        sleeve = [v.co for v in me.vertices if v.co.x * side > 0.30]
+        sleeve = [v.co for v in me.vertices if v.co.x * side > X(0.30)]
         tip = max(sleeve, key=lambda c: c.x * side)
         tip_ring = [c for c in sleeve if c.x * side > tip.x * side - 0.06]
         tip_c = sum(tip_ring, Vector()) / len(tip_ring)
         # asse della manica: dal centro di un anello vicino alla spalla al centro dell'anello in punta. Conta anche
         # quanto va avanti: TRELLIS fa le maniche un po' in avanti e, correggendo solo l'angolo verso il basso,
         # il retro del braccio restava scoperto (bake_wear: fasce nere dietro ai polsini)
-        root_ring = [c for c in sleeve if 0.32 < c.x * side < 0.38]
+        root_ring = [c for c in sleeve if X(0.32) < c.x * side < X(0.38)]
         root_c = sum(root_ring, Vector()) / len(root_ring)
         angles[bone] = (tip_c - root_c).normalized()
     if item.get("legs") == "shift":
@@ -259,17 +296,17 @@ def fit(a):
     if item.get("legs") == "shear":
         # gambe: TRELLIS le fa un po' più o meno aperte del corpo. Per lato, scorrimento orizzontale che cresce dal
         # cavallo (fermo) alla caviglia, dove il centro della gamba va sul centro della caviglia del corpo
-        crotch = 0.80
+        crotch = Z(0.80)
         for side in (1, -1):
             leg = [v for v in me.vertices if v.co.x * side > 0.0 and v.co.z < crotch]
-            ankle = [v.co for v in leg if 0.10 < v.co.z < 0.16]
-            b_ankle = [p for p in body_w if 0.10 < p.z < 0.16 and p.x * side > 0.0]
+            ankle = [v.co for v in leg if Z(0.10) < v.co.z < Z(0.16)]
+            b_ankle = [p for p in body_w if Z(0.10) < p.z < Z(0.16) and p.x * side > 0.0]
             if not ankle or not b_ankle:
                 continue
             d = sum(b_ankle, Vector()) / len(b_ankle) - sum(ankle, Vector()) / len(ankle)
             d.z = 0.0
             for v in leg:
-                v.co += d * min(1.0, (crotch - v.co.z) / (crotch - 0.13))
+                v.co += d * min(1.0, (crotch - v.co.z) / (crotch - Z(0.13)))
             print("FIT gamba %s: caviglia spostata di x %+.3f y %+.3f" % ("sx" if side > 0 else "dx", d.x, d.y))
     print("FIT maniche: " + ", ".join("giù %.1f° avanti %.1f°" % (math.degrees(math.atan2(-d.z, abs(d.x))),
                                                                    math.degrees(math.atan2(-d.y, abs(d.x))))

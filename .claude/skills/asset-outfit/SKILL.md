@@ -72,8 +72,13 @@ un seed nuovo correggendo il prompt invece di proporli. Poi `asset-approve` (con
   ("warm oatmeal beige"): con descrizioni generiche il primo giro di braghe è uscito dritto e grigio, da rifare.
   "No feet" non basta, i piedi nudi escono lo stesso: va bene (vedi braghe al passo 3).
 - `data/items/wear/wear_<capo>_<outfit>.tres` (lo fa la parte dati/gioco; qui si collegano `wear_male` e `hides`).
-- Blend del corpo: `art/blender/characters/char_body_base_male_v01.blend` (corpo `char_body_base_male_v04_game`,
-  `Armature`, metri, braccia in T).
+- Blend del corpo: `art/blender/characters/char_body_base_male_v07.blend` (corpo `char_body_base_male_v07_game`,
+  `Armature`, metri, braccia in T). I capi `base` sono nati sul corpo v04; sul v07 ci sono arrivati con `refit_wear.py`
+  (vedi "Problemi noti"). **Quote sul corpo v04**: tutte le quote fisse di `make_wear` / `fit_wear` / `bake_wear` e i
+  `--top`, `--hem`, `--waist`, `--cut-below` dei comandi si scrivono sul corpo v04 (come nei `.txt` dei capi `base`);
+  `tools/blender/body_marks.py` (`Z()` altezze, `X()` lungo il braccio in T) le porta sullo stesso punto anatomico del
+  corpo aperto, per tratti tra le giunture. Le maniche della scultura si allungano col braccio (`FIT manica … ×1,135`).
+  Per un capo nuovo misura quindi le quote sul v04 (o converti all'inverso); spessori e distanze dalla pelle restano in m.
 - ComfyUI avviato dall'utente (`server_info` di comfy-mcp prima di tutto).
 - Regole dei nomi, slot e rarità: `docs/character.md` → "Outfit: capi, nomi e rarità".
 
@@ -99,7 +104,7 @@ assoluti `Z:/...` per i file passati a Blender.
 ## 3. Mesh pulita + bake (`tools/blender/bake_wear.py`)
 
 ```
-blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/bake_wear.py -- \
+blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/bake_wear.py -- \
     Z:/…/art/_inbox/wear_<capo>_<outfit>_3d/raw_c<N>_hires.glb Z:/…/art/_inbox/wear_<capo>_<outfit>_3d/wear_<capo>_<outfit>_male_model_cand<N>.glb \
     --name wear_<capo>_<outfit> --lift 1.7
 # braghe:
@@ -206,7 +211,7 @@ Ogni capo è cotto da solo: sembra appoggiato sugli altri e le tinte non si parl
    uguale, ma in pieno sole sembra dipinto e al buio non cambia.
 
 ```
-blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/shade_outfit.py -- \
+blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/shade_outfit.py -- \
     Z:/…/art/blender/items/wear/<outfit> Z:/…/art/_inbox/wear_outfit_<outfit>_shade [--outfit <outfit>] [--ver v02]
 # poi, per ogni capo: slim_model.py <…_v02_hires.glb> <…_v02_slim.glb> --tex 512
 ```
@@ -245,6 +250,14 @@ nel concept (pixel con rosso > blu + 0,12 per il cuoio): stivali 0,19 contro 0,4
 ## Problemi noti
 
 Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script salvo dove detto.
+
+- **Il corpo cambia forma o proporzioni** (stessa mesh MPFB, es. v04 → v07): non rifare i capi da TRELLIS. Si portano
+  sul corpo nuovo con `tools/blender/refit_wear.py` (Surface Deform dal corpo vecchio al nuovo, stesso scheletro del
+  file aperto; UV, texture, ORM e pesi restano), sia i `.glb` di `assets/` sia le `_hires.glb` (con `--png`). Poi
+  import di Godot e controllo nel viewer (fermo, corsa, colpi). Fatto il 2026-12-11 per i 5 capi `base` (v04 → v07).
+  Verifica: rifatti da TRELLIS sul v07 con gli stessi comandi, scarto mediano dai trasferiti 1-5 mm. Il primo
+  trasferimento portava la suola degli stivali fino a 5 cm sotto terra (piede v07 più basso): ora `refit_wear` riporta a
+  4 mm da terra tutto ciò che sta sotto, come `bake_wear`.
 
 - **TRELLIS usato direttamente come mesh**: interno nero sotto l'orlo, chiazze scure a scalini (ombra su sé stesso e
   faccette dei bozzi), orli a denti a 2000 tris → per questo il metodo mesh pulita + bake. Non tornare indietro.
@@ -304,7 +317,7 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
 - **Fascia del guanto e manica della tunica che si incrociano**: la fascia partiva a 0,50, dentro la manica (orlo 0,535) →
   parte a 0,53. Misura la distanza dalla pelle dei due capi per fasce di x (`find_nearest`) prima di guardare le immagini.
 - **"Buchi" nelle viste ravvicinate in Blender**: nel blend del corpo ci sono altri corpi nascosti (v02, v03, `HumanM_BodyMesh`…)
-  che il render mostra lo stesso → nelle viste di controllo tieni visibili solo `char_body_base_male_v04_game` e `wear_*`.
+  che il render mostra lo stesso → nelle viste di controllo tieni visibili solo `char_body_base_male_v07_game` e `wear_*`.
 - Il log `BAKE senza TRELLIS per zona` usa nomi di zona della tunica: per gli altri capi conta solo il totale.
 - **Cuffia: punte sotto l'orlo alle tempie** (la pressione prendeva un impatto lontano lungo la normale obliqua
   dell'orlo) → per `--item cap` `caps` = max 3 cm dalla pelle ovunque e i vertici sotto la linea dell'orlo inclinato

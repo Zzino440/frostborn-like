@@ -2,13 +2,16 @@
 
 [ext_resource type="Script" path="res://game/player/body_profile.gd" id="1"]
 [ext_resource type="Animation" path="res://assets/characters/human/body/char_body_base_male_carry_two_handed.tres" id="1_sumc3"]
-[ext_resource type="PackedScene" path="res://assets/characters/human/body/char_body_base_male_model_v05.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/body/char_body_base_male_model_v07.glb" id="2"]
 
 [resource]
 script = ExtResource("1")
 scene = ExtResource("2")
-walk_speed = 1.9
-jog_speed = 3.9
+walk_speed = 2.14
+jog_speed = 4.19
 hand_bone = &"B-handProp.R"
 grip_tilt_deg = 90.0
+grip_closed_diameter = 0.03
+grip_open_diameter = 0.076
+hand_scale = 0.755
 carry_two_handed = ExtResource("1_sumc3")

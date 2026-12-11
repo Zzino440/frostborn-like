@@ -15,7 +15,7 @@ sovrascritte):
 4. per ogni capo: `<out>/wear_<capo>_<outfit>_male_model_<ver>_hires.glb` (stessa mesh, UV, normali e pesi, solo il
    colore cambia) e `<out>/wear_<capo>_<outfit>_color.png`.
 
-    blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/shade_outfit.py --
+    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/shade_outfit.py --
         <cartella delle _v01_hires.glb> <cartella di uscita> [--outfit base] [--ver v02] [--compose-only]
 --compose-only riusa AO e quote della volta prima (`<out>/_work/`): per ritoccare tinte e intensità in pochi secondi.
 """

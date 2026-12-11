@@ -49,6 +49,7 @@ var _chain_input := 0                  ## quale delle due copie della clip del c
 var _speed := 0.0
 var _idle_wait := 0.0                  ## secondi da fermo che mancano alla prossima variazione
 var _last_fidget := &""
+var _body_clips: Dictionary[Animation, Animation] = {}  ## clip → copia con B-handProp scalato per la mano del corpo
 
 const CHAIN_XFADE := 0.2
 
@@ -105,6 +106,7 @@ func set_strike_animation(clip: Animation) -> void:
 	var old := _tree.get_animation((tree.get_node(&"strike_clip_0") as AnimationNodeAnimation).animation)
 	for track in old.get_track_count():
 		strike.set_filter_path(old.track_get_path(track), false)
+	clip = for_body(clip)
 	var clip_name := &""
 	for name in library.get_animation_list():
 		if library.get_animation(name) == clip:
@@ -118,6 +120,21 @@ func set_strike_animation(clip: Animation) -> void:
 	for track in clip.get_track_count():
 		strike.set_filter_path(clip.track_get_path(track), true)
 	strike.filter_enabled = true
+
+
+## La clip per la mano di questo corpo: con una mano rimpicciolita (BodyProfile.hand_scale) le posizioni di B-handProp,
+## nello spazio dell'osso della mano, si scalano allo stesso modo. Una copia per clip, sempre la stessa.
+func for_body(clip: Animation) -> Animation:
+	if is_equal_approx(body.hand_scale, 1.0):
+		return clip
+	if not _body_clips.has(clip):
+		var copy := clip.duplicate() as Animation
+		for track in copy.get_track_count():
+			if copy.track_get_type(track) == Animation.TYPE_POSITION_3D and "handProp" in str(copy.track_get_path(track)):
+				for key in copy.track_get_key_count(track):
+					copy.track_set_key_value(track, key, copy.track_get_key_value(track, key) * body.hand_scale)
+		_body_clips[clip] = copy
+	return _body_clips[clip]
 
 
 func _ready() -> void:
@@ -359,13 +376,13 @@ func _setup_animations(model: Node3D) -> void:
 	_tree = AnimationTree.new()
 	var locomotion_library := AnimationLibrary.new()
 	for clip_name: StringName in LOCOMOTION:
-		locomotion_library.add_animation(clip_name, LOCOMOTION[clip_name])
+		locomotion_library.add_animation(clip_name, for_body(LOCOMOTION[clip_name]))
 	_tree.add_animation_library(&"locomotion", locomotion_library)
 	var body_library := AnimationLibrary.new()
-	body_library.add_animation(&"pickaxe_strike", PICKAXE_STRIKE)
+	body_library.add_animation(&"pickaxe_strike", for_body(PICKAXE_STRIKE))
 	body_library.add_animation(&"grip_hands", GRIP_HANDS)
 	for clip_name: StringName in IDLE_FIDGETS:
-		body_library.add_animation(StringName("idle_" + clip_name), IDLE_FIDGETS[clip_name])
+		body_library.add_animation(StringName("idle_" + clip_name), for_body(IDLE_FIDGETS[clip_name]))
 	if body.carry_two_handed:
 		body_library.add_animation(&"carry_two_handed", body.carry_two_handed)
 	_tree.add_animation_library(&"body", body_library)

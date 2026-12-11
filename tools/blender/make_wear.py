@@ -2,7 +2,7 @@
 
 Da terminale, sul file del corpo (scena con `Armature` e il corpo da gioco legato):
 
-    blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/make_wear.py -- tunic trousers boots gloves cap
+    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/make_wear.py -- tunic trousers boots gloves cap
 
 Tunica (`build_tunic`): busto e maniche = superficie del corpo (torso, braccio, avambraccio, bacino) decimata e gonfiata
 di OFFSET, tagliata in orizzontale all'altezza della cintura; sotto, la gonna fino a metà coscia è un tubo di anelli che
@@ -25,19 +25,23 @@ from mathutils import Vector
 from mathutils.kdtree import KDTree
 
 PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
-BODY = "char_body_base_male_v04_game"
+BODY = "char_body_base_male_v07_game"
 OUTFIT = "base"
+# quote scritte sul corpo v04 e portate sul corpo aperto (body_marks.py): Z altezze, X lungo il braccio in T
+_marks = {"__name__": "body_marks"}
+exec(open(os.path.join(PROJECT, "tools", "blender", "body_marks.py"), encoding="utf-8").read(), _marks)
+Z, X = _marks["mapper"](bpy.data.objects[BODY])
 
 TUNIC = {
     "regions": {"torso", "upperarm", "forearm", "pelvis", "thigh"},
     "tris": 1100,           # busto e maniche dopo la decimazione
     "offset": 0.015,        # stoffa staccata dalla pelle (m)
-    "belt_z": 1.07,         # altezza della cintura e del taglio busto/gonna
-    "hem_z": 0.74,          # orlo della gonna, metà coscia
-    "neck_z": 1.56,         # scollo: altezza al centro (sopra il confine torso/testa, così la pelle del collo chiude l'apertura)…
+    "belt_z": Z(1.07),         # altezza della cintura e del taglio busto/gonna
+    "hem_z": Z(0.74),          # orlo della gonna, metà coscia
+    "neck_z": Z(1.56),         # scollo: altezza al centro (sopra il confine torso/testa, così la pelle del collo chiude l'apertura)…
     "neck_r": 0.12,         # …solo entro questo raggio dal collo (oltre c'è il trapezio)
     "neck_tilt": 0.30,      # …e quanto scende davanti
-    "cuff_x": 0.60,         # polsini (la mano parte a 0,63)
+    "cuff_x": X(0.60),      # polsini (sul v04 la mano parte a 0,63)
     "rings": 5,             # anelli della gonna sotto la cintura
     "flare": 0.05,          # svasatura in più all'orlo (m)
     "skirt_hips": 0.10,     # quota di peso del bacino nella gonna
@@ -131,7 +135,7 @@ def build_tunic(cfg=TUNIC):
 
     # 1. solo le regioni coperte, più collo e polsi abbondanti: gli orli si tagliano dopo con piani netti
     # (i confini tra le regioni sono a zig-zag)
-    wrist_x = cfg["cuff_x"] + 0.06
+    wrist_x = cfg["cuff_x"] + X(0.66) - X(0.60)
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bm.faces.ensure_lookup_table()
@@ -170,9 +174,9 @@ def build_tunic(cfg=TUNIC):
         bmesh.ops.bisect_plane(bm, geom=geom, plane_co=inv @ Vector(point), plane_no=(rot @ Vector(normal)).normalized(),
                                clear_outer=True)
     # scollo: piano inclinato, più basso davanti (−Y), solo vicino al collo
-    cut((0, 0, cfg["neck_z"]), (0, -cfg["neck_tilt"], 1), lambda c: c.x ** 2 + (c.y + 0.006) ** 2 < cfg["neck_r"] ** 2 and c.z > 1.40)
+    cut((0, 0, cfg["neck_z"]), (0, -cfg["neck_tilt"], 1), lambda c: c.x ** 2 + (c.y + 0.006) ** 2 < cfg["neck_r"] ** 2 and c.z > Z(1.40))
     for side in (1, -1):  # polsini
-        cut((side * cfg["cuff_x"], 0, 0), (side, 0, 0), lambda c, s=side: c.x * s > 0.4)
+        cut((side * cfg["cuff_x"], 0, 0), (side, 0, 0), lambda c, s=side: c.x * s > X(0.4))
     belt_local = inv @ Vector((0, 0, cfg["belt_z"]))
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=belt_local,
                            plane_no=(inv.to_3x3() @ Vector((0, 0, 1))).normalized(), clear_inner=True)
@@ -442,14 +446,15 @@ def build_trousers(tris=900):
     """Braghe di lino grezzo larghe, dalla vita (sotto la cintura) alla caviglia, gonfie sopra il ginocchio
     (infilate negli stivali). Nascondono bacino, coscia e stinco."""
     def keep(region, c, bone):
-        return (region in ("pelvis", "thigh", "shin") or (region == "torso" and c.z < 1.13)
-                or (region == "feet" and c.z > 0.11))
+        return (region in ("pelvis", "thigh", "shin") or (region == "torso" and c.z < Z(1.13))
+                or (region == "feet" and c.z > Z(0.11)))
     def offset(p):
-        if p.z > 0.95:
-            return 0.009 + 0.009 * _smoothstep(1.06, 0.95, p.z)
-        return 0.008 + 0.012 * _smoothstep(0.46, 0.52, p.z) + 0.018 * math.exp(-((p.z - 0.57) / 0.08) ** 2)
-    cuts = [((0, 0, 1.085), (0, 0, 1), lambda c: c.z > 0.95),
-            ((0, 0, 0.14), (0, 0, -1), lambda c: c.z < 0.30)]
+        if p.z > Z(0.95):
+            return 0.009 + 0.009 * _smoothstep(Z(1.06), Z(0.95), p.z)
+        return (0.008 + 0.012 * _smoothstep(Z(0.46), Z(0.52), p.z)
+                + 0.018 * math.exp(-((p.z - Z(0.57)) / (Z(0.65) - Z(0.57))) ** 2))
+    cuts = [((0, 0, Z(1.085)), (0, 0, 1), lambda c: c.z > Z(0.95)),
+            ((0, 0, Z(0.14)), (0, 0, -1), lambda c: c.z < Z(0.30))]
     return build_surface("trousers", keep, offset, cuts, tris, [("wear_trousers_linen", (0.42, 0.36, 0.24))],
                          lambda c: 0, clearance=0.006)
 
@@ -457,14 +462,14 @@ def build_trousers(tris=900):
 def build_boots(tris=900):
     """Stivali di cuoio morbido alti sotto il ginocchio, gambale largo sopra le braghe. Nascondono il piede."""
     def keep(region, c, bone):
-        return region == "feet" or (region == "shin" and c.z < 0.47)
+        return region == "feet" or (region == "shin" and c.z < Z(0.47))
     def offset(p):
-        return 0.014 + 0.012 * _smoothstep(0.12, 0.20, p.z) + 0.006 * _smoothstep(0.40, 0.43, p.z)
-    cuts = [((0, 0, 0.45), (0, 0, 1), lambda c: c.z > 0.30)]
+        return 0.014 + 0.012 * _smoothstep(Z(0.12), Z(0.20), p.z) + 0.006 * _smoothstep(Z(0.40), Z(0.43), p.z)
+    cuts = [((0, 0, Z(0.45)), (0, 0, 1), lambda c: c.z > Z(0.30))]
     obj = build_surface("boots", keep, offset, cuts, tris, [("wear_boots_leather", (0.30, 0.15, 0.07)),
                                                            ("wear_boots_sole", LEATHER_DARK)],
-                        lambda c: 1 if c.z < 0.03 else 0, smooth=6,
-                        clearance=lambda p: 0.022 if p.z > 0.16 else (0.02 if p.z > 0.07 else 0.0))  # il piede è nascosto: dita levigate via
+                        lambda c: 1 if c.z < 0.03 else 0, smooth=6,  # suola: 3 cm da terra, non si converte
+                        clearance=lambda p: 0.022 if p.z > Z(0.16) else (0.02 if p.z > Z(0.07) else 0.0))  # il piede è nascosto: dita levigate via
     for v in obj.data.vertices:  # suola non sotto il pavimento
         w = obj.matrix_world @ v.co
         if w.z < 0.004:
@@ -476,17 +481,17 @@ def build_gloves():
     """Fasce di cuoio sull'avambraccio (sopra la manica della tunica) e guanti senza dita sul dorso e sul palmo.
     Le dita restano scoperte: non nascondono nulla."""
     def keep(region, c, bone):
-        return ((region == "forearm" and abs(c.x) > 0.51)
+        return ((region == "forearm" and abs(c.x) > X(0.51))
                 # tutta la mano fino al taglio delle nocche (il palmo vicino alle dita è pesato sulle dita: filtrando per
                 # osso il guanto restava bucato sul lato dell'indice), punta del pollice esclusa
-                or (region == "hands" and not bone.startswith("B-thumb03") and abs(c.x) < 0.76))
+                or (region == "hands" and not bone.startswith("B-thumb03") and abs(c.x) < X(0.76)))
     def offset(p):
-        return 0.007 + 0.019 * _smoothstep(0.665, 0.62, abs(p.x))
+        return 0.007 + 0.019 * _smoothstep(X(0.665), X(0.62), abs(p.x))
     cuts = []
     for s in (1, -1):
         # la fascia parte appena dentro l'orlo della manica della tunica (0,535): più su i due capi si incrociavano
-        cuts.append(((s * 0.53, 0, 0), (-s, 0, 0), lambda c, s=s: 0.4 < c.x * s < 0.59))
-        cuts.append(((s * 0.735, 0, 0), (s, 0, 0), lambda c, s=s: c.x * s > 0.69))
+        cuts.append(((s * X(0.53), 0, 0), (-s, 0, 0), lambda c, s=s: X(0.4) < c.x * s < X(0.59)))
+        cuts.append(((s * X(0.735), 0, 0), (s, 0, 0), lambda c, s=s: c.x * s > X(0.69)))
     # un solo cuoio: col confine tra due materiali per faccia l'orlo usciva frastagliato
     obj = build_surface("gloves", keep, offset, cuts, 900, [("wear_gloves_leather", LEATHER)], lambda c: 0,
                         smooth=4, clearance=0.005)
@@ -506,15 +511,16 @@ def build_gloves():
     return obj
 
 
-def build_cap(hem=1.635, slope=0.45, tris=500):
+def build_cap(hem=None, slope=0.45, tris=500):
     """Cuffia di lana a maglia: copre la calotta e le orecchie, più alta davanti (fronte libera), un po' gonfia in cima,
     con il bordo arrotolato. Pezzo rigido: tutto il peso su `B-head`. Non nasconde nulla.
     `hem` = altezza dell'orlo a y=0, `slope` = quanto sale davanti (tangente dell'inclinazione): per bake_wear coincidono
     con l'orlo della scultura (--hem, --tilt)."""
+    hem = Z(1.635) if hem is None else hem
     def keep(region, c, bone):
-        return region == "head" and c.z > 1.58
+        return region == "head" and c.z > Z(1.58)
     def offset(p):
-        return 0.016 + 0.03 * _smoothstep(1.69, 1.77, p.z)
+        return 0.016 + 0.03 * _smoothstep(Z(1.69), Z(1.77), p.z)
     cuts = [((0, 0, hem), (0, -slope, -1), lambda c: True)]
     obj = build_surface("cap", keep, offset, cuts, tris, [("wear_cap_wool", (0.16, 0.14, 0.12))], lambda c: 0,
                         smooth=3, bone="B-head", clearance=0.012)
