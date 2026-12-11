@@ -222,6 +222,21 @@ prende la parte sbagliata (es. cintura dentro la lana) correggi `masks`. Control
 col prima. Poi approvazione come al passo 6 (vNN nuova), e le icone vanno rifatte dalle `_v02_hires.glb`.
 Per un outfit nuovo: aggiungi la sua voce in `PALETTES`, i suoi materiali in `masks` e i suoi `HIDES`.
 
+**Attenzione al corpo:** la passata completa riparte da `--src-ver` (default `v01`), cioè dalle hires dei capi **sul
+corpo per cui sono nate** (`base`: v04). Se nel frattempo i capi sono stati portati su un altro corpo con
+`refit_wear.py` (`base`: v02 sul v07), la passata completa rifarebbe la forma vecchia: o rifai prima il refit delle
+hires v01, o usa una passata solo-texture come quella qui sotto.
+
+**Ruvidità per materiale (canale G della ORM):** `ROUGH` (lana/feltro 0,95, lino 0,90, cuoio 0,62, altro 0,80) e
+`LEATHER_WORN` (cuoio più chiaro = consumato = più lucido, fino a −0,12), dalle stesse `masks`. Nella passata completa
+è già dentro. Su capi già passati (e già portati sul corpo nuovo) si rifà solo il G:
+```
+blender.exe --background --factory-startup --python tools/blender/shade_outfit.py -- \
+    Z:/…/art/blender/items/wear/<outfit> Z:/…/art/_inbox/wear_outfit_<outfit>_material --rough-only --src-ver v02 --ver v03
+```
+Le maschere si calcolano sul colore **prima** del ricolore (`--mask-ver v01`, stesse UV): sul colore già ritinto la
+tunica risultava per metà cuoio. In Godot il materiale importato deve avere `roughness` 1 con la texture sul canale G.
+
 **Capelli e barba** non passano da `bake_wear.py`: `tools/blender/bake_hair.py` (concept unico su testa-manichino grigia,
 allineamento a punti fissi, gusci dalla testa densa tagliati lungo una curva, `skin_stubble.npy` per la pelle). Comandi,
 numeri e problemi nella skill `asset-hair`.
@@ -349,6 +364,10 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
 - **Cuffia a 272 tris anche con `--tris` alto**: la mesh pulita non può avere più facce della testa del corpo da gioco
   sopra l'orlo; il dettaglio arriva dalla normal map.
 - `python -c` su più righe in Git Bash fallisce: `python - <<'EOF' … EOF`.
+- **Texture cambiata in Blender ma glb esportato con quella vecchia** (ORM v03, 2026-12-11): un'immagine importata da
+  un glb è impacchettata e l'export riusa quei byte anche dopo `pixels[:] = …` e `save()` → salva il PNG, ricaricalo con
+  `bpy.data.images.load`, `pack()` e `user_remap` sulla vecchia (`shade_outfit.rough_only`). Controllo: leggi il canale
+  dalla texture estratta da Godot (`…_orm.jpg`), non dal PNG salvato.
 - **Passata finale (`shade_outfit.py`), braghe da sole scure sopra e sotto**: l'AO con tutti i capi metteva l'ombra
   della tunica e degli stivali anche quando non ci sono → AO divisa (capo su sé stesso forte, dagli altri capi leggera).
   Il davanti scuro negli scatti del viewer è il lato in ombra rispetto al sole, non l'AO: confronta col retro.

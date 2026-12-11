@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
-[ext_resource type="PackedScene" uid="uid://c02uvmba4m8ll" path="res://assets/items/wear/base/wear_gloves_base_male_model_v02.glb" id="3"]
+[ext_resource type="PackedScene" uid="uid://dxg7uvpxrsd7k" path="res://assets/items/wear/base/wear_gloves_base_male_model_v03.glb" id="3"]
 [ext_resource type="Texture2D" uid="uid://b28jlabccph6c" path="res://assets/items/wear/base/wear_gloves_base_icon_v02.png" id="4"]
 
 [sub_resource type="Resource" id="defense"]

@@ -1,0 +1,6 @@
+wear_trousers_base, corpo maschile, v03 (approvato 2026-12-11; sostituisce v02 nel .tres, v02 resta accanto)
+origine: wear_trousers_base_male_model_v02 (già portato sul corpo v07 con refit_wear.py; stessa mesh, UV, pesi, colore e occlusione)
+metodo: skill asset-outfit, passo 8 (ruvidità per materiale, canale G della ORM)
+finitura: tools/blender/shade_outfit.py -- art/blender/items/wear/base <inbox> --rough-only --src-ver v02 --ver v03 (maschere dal colore v01; ROUGH lana/feltro 0,95, lino 0,90, cuoio 0,62 con consumato fino a -0,12, altro 0,80), poi tools/blender/slim_model.py --tex 512
+risultato: 1891 tris, colore + normali + ORM (R occlusione, G ruvidità) 512 JPEG, 178 KB; niente Rim (provato 0,15 e 0,3, scartato dall'utente)
+versione alta (icone): art/blender/items/wear/base/wear_trousers_base_male_model_v03_hires.glb (texture 1024)

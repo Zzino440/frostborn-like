@@ -48,6 +48,9 @@ AO_GAMMA = 1.5      # contrasto: a 1 l'ombra sotto orli e polsini non si vedeva 
 DIRT = {"boots": 0.30, "trousers": 0.18, "tunic": 0.08}   # sporcizia a terra, cala fino a DIRT_TOP
 DIRT_TOP = 0.55     # m
 DIRT_COLOR = (0.20, 0.15, 0.11)  # sRGB, terra
+ROUGH = {"wool": 0.95, "linen": 0.90, "felt": 0.95, "leather": 0.62}  # ruvidità (canale G della ORM) per materiale
+ROUGH_OTHER = 0.80  # pixel senza materiale (fibbia, suola, lacci)
+LEATHER_WORN = 0.12  # il cuoio più chiaro della mediana (consumato, bordi) è fino a tanto più lucido
 
 
 def parse():
@@ -59,6 +62,8 @@ def parse():
     p.add_argument("--src-ver", default="v01")
     p.add_argument("--samples", type=int, default=64)
     p.add_argument("--compose-only", action="store_true")
+    p.add_argument("--rough-only", action="store_true", help="solo la ruvidità (G della ORM) delle <src-ver>_hires")
+    p.add_argument("--mask-ver", default="v01", help="con --rough-only: hires col colore prima del ricolore")
     p.add_argument("--work", help="cartella di AO e quote (default <out>/_work)")
     p.add_argument("--ao-in", default="orm", choices=("color", "orm"),
                    help="orm (scelto 2026-12-11): AO non nel colore ma nel canale R di una texture ORM (glTF occlusion; in Godot scurisce "
@@ -252,6 +257,54 @@ def recolor(item, rgb, palette):
     return out
 
 
+def roughness(item, rgb):
+    """Ruvidità per pixel dal colore cotto da bake_wear (prima del ricolore: le maschere sono tarate lì)."""
+    hsv = rgb_to_hsv(rgb)
+    out = np.full(rgb.shape[:2], ROUGH_OTHER, np.float32)
+    report = []
+    for name, m in masks(item, rgb, hsv).items():
+        out[m] = ROUGH[name]
+        if name == "leather" and m.sum() >= 50:
+            v0 = np.median(hsv[m][:, 2])
+            worn = np.clip((hsv[..., 2] - v0) / max(v0, 1e-3), 0, 1)
+            out[m] -= LEATHER_WORN * worn[m]
+        report.append("%s %.0f%%" % (name, 100 * m.mean() / max((rgb.sum(-1) > 0.05).mean(), 1e-6)))
+    out = blur(out, 2)
+    print("SHADE", item, "ruvidità:", "; ".join(report), "→ %.2f-%.2f" % (out.min(), out.max()))
+    return out
+
+
+def rough_only(a):
+    """Riscrive solo il canale G (ruvidità) della ORM delle `<src-ver>_hires`; le maschere dal colore `--mask-ver`
+    (stesse UV). Mesh, pesi, colore e occlusione non cambiano: vale anche per capi già portati su un altro corpo."""
+    for item in ITEMS:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        _, img = _import(os.path.join(a.src, "wear_%s_%s_male_model_%s_hires.glb" % (item, a.outfit, a.mask_ver)))
+        rough = roughness(item, _pixels(img)[..., :3])
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=_glb(a, item, a.src_ver))
+        mesh = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("wear_"))
+        sep = next(n for n in mesh.data.materials[0].node_tree.nodes if n.type == "SEPARATE_COLOR")
+        orm = sep.inputs["Color"].links[0].from_node.image
+        px = _pixels(orm)
+        assert px.shape[:2] == rough.shape, "ORM e colore di dimensioni diverse"
+        px[..., 1] = rough
+        orm.pixels[:] = px.ravel()
+        orm.filepath_raw = os.path.join(a.out, "wear_%s_%s_orm.png" % (item, a.outfit))
+        orm.file_format = "PNG"
+        orm.save()
+        # l'export userebbe ancora i byte impacchettati dal glb d'origine: immagine nuova dal file salvato
+        new = bpy.data.images.load(orm.filepath_raw)
+        new.colorspace_settings.name = "Non-Color"
+        new.pack()
+        orm.user_remap(new)
+        for o in bpy.data.objects:
+            o.select_set(o.type in ("MESH", "ARMATURE") and (o.type == "ARMATURE" or o.name.startswith("wear_")))
+        bpy.ops.export_scene.gltf(filepath=_glb(a, item, a.ver), export_format="GLB", use_selection=True,
+                                  export_animations=False, export_skins=True, export_yup=True)
+        print("SHADE →", _glb(a, item, a.ver))
+
+
 def compose(a, work):
     palette = PALETTES[a.outfit]
     for item in ITEMS:
@@ -259,6 +312,7 @@ def compose(a, work):
         obj, img = _import(_glb(a, item, a.src_ver))
         px = _pixels(img)
         rgb = px[..., :3] ** (1 / 2.2) if img.is_float else px[..., :3]  # img.pixels è già sRGB per le 8 bit
+        rough = roughness(item, rgb)
         rgb = recolor(item, rgb, palette)
         lin = rgb ** 2.2
         own = np.clip(blur(np.load(os.path.join(work, "%s_aoself.npy" % item)), AO_BLUR), 0, 1)
@@ -288,7 +342,7 @@ def compose(a, work):
         tex.image = new
         new.pack()
         if a.ao_in == "orm":
-            _orm(mesh.data.materials[0], bsdf, shade, item, a)
+            _orm(mesh.data.materials[0], bsdf, shade, rough, item, a)
         for o in bpy.data.objects:  # forme delle ossa (Cube/Icosphere) fuori dall'export, come nei glb originali
             o.select_set(o.type in ("MESH", "ARMATURE") and (o.type == "ARMATURE" or o.name.startswith("wear_")))
         bpy.ops.export_scene.gltf(filepath=_glb(a, item, a.ver), export_format="GLB", use_selection=True,
@@ -296,7 +350,7 @@ def compose(a, work):
         print("SHADE →", _glb(a, item, a.ver))
 
 
-def _orm(mat, bsdf, shade, item, a):
+def _orm(mat, bsdf, shade, rough, item, a):
     """Texture ORM (R occlusione, G ruvidità, B metallo) collegata come la legge l'export glTF: R al gruppo
     "glTF Material Output" (Occlusion), G e B al BSDF. Godot la importa come AO con ao_light_affect 0."""
     h, w = shade.shape
@@ -304,7 +358,7 @@ def _orm(mat, bsdf, shade, item, a):
     img.colorspace_settings.name = "Non-Color"
     px = np.ones((h, w, 4), np.float32)
     px[..., 0] = shade
-    px[..., 1] = bsdf.inputs["Roughness"].default_value
+    px[..., 1] = rough
     px[..., 2] = 0.0
     img.pixels[:] = px.ravel()
     img.filepath_raw = os.path.join(a.out, img.name + ".png")
@@ -329,6 +383,8 @@ def _orm(mat, bsdf, shade, item, a):
 
 def main():
     a = parse()
+    if a.rough_only:
+        return rough_only(a)
     work = a.work or os.path.join(a.out, "_work")
     os.makedirs(work, exist_ok=True)
     if not a.compose_only:

@@ -34,7 +34,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 - [ ] **Personaggio nostro sullo scheletro dei pacchetti Human** (corpo in Blender dal vivo, agganci, clip di lavoro e combattimento dai pacchetti) → `docs/character.md` → "Piano" e "Cosa prendere dai pacchetti Human".
 
 - [ ] Combattimento, dopo le basi (`docs/gameplay.md` → "Combattimento: basi"): suono e particelle del colpo sul manichino (e sui mostri); barra del nemico agganciato in alto al centro (`docs/ui.md`); macchina a stati del PG col primo mostro (colpo subito, schivata, morte); rivedere lampo e oscillazione del manichino.
-- [ ] Outfit: rifinitura per realismo e coesione (fatti ombre di contatto e passata di colore; prossimi materiali stoffa/cuoio, pezzi che cambiano la sagoma, ossa a molla) → `docs/character.md` → Piano → "Outfit: rifinitura".
+- [ ] Outfit: rifinitura per realismo e coesione (fatti ombre di contatto, passata di colore e materiali stoffa/cuoio; prossimi pezzi che cambiano la sagoma, ossa a molla) → `docs/character.md` → Piano → "Outfit: rifinitura".
 - [ ] Outfit `base`: ricontrollare in gioco stivali e fasce/guanti v01 (approvati "per ora" il 2026-12-11): resa dalla camera di gioco, colpi di piccone e accetta, gambale nello sbuffo delle braghe in corsa; guanti: cinghia rossastra, punta vicino al pollice → `docs/character.md` → Vestiti.
 - [ ] Icone delle varianti di ogni modello 3D (`asset-icon`).
 - [ ] Rarità degli oggetti, per tutti gli oggetti (più avanti): livelli, aspetto nello Zaino, effetto su statistiche e materiali, campo nei dati → `docs/gameplay.md` → "Da decidere". Per i vestiti: bonus dell'outfit completo e `.tres` dell'outfit → `docs/character.md` → "Da decidere".
