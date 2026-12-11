@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
 [ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/base/wear_trousers_base_male_model_v01.glb" id="3"]
 
 [sub_resource type="Resource" id="defense"]
 script = ExtResource("2")
@@ -19,5 +20,6 @@ kind = 3
 display_name = "Braghe"
 description = "Braghe di lana robusta."
 slot = 3
+wear_male = ExtResource("3")
 hides = PackedStringArray("pelvis", "thigh", "shin")
 modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction")])

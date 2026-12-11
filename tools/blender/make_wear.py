@@ -2,13 +2,16 @@
 
 Da terminale, sul file del corpo (scena con `Armature` e il corpo da gioco legato):
 
-    blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/make_wear.py -- tunic
+    blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/make_wear.py -- tunic trousers boots gloves cap
 
 Tunica (`build_tunic`): busto e maniche = superficie del corpo (torso, braccio, avambraccio, bacino) decimata e gonfiata
 di OFFSET, tagliata in orizzontale all'altezza della cintura; sotto, la gonna fino a metà coscia è un tubo di anelli che
 seguono il contorno convesso di bacino e cosce (così copre le due gambe insieme), con un po' di svasatura. Pesi: busto
 e maniche li tengono dal corpo; la gonna metà dall'osso più vicino del corpo e metà dal bacino (`B-hips`), per non
 tirarsi tra le gambe nella corsa. Cintura = fascia separata col suo materiale, sul bacino.
+Braghe, stivali, fasce/guanti e cuffia (`build_surface`): solo superficie del corpo tenuta per regione, decimata,
+gonfiata di uno spessore che cambia con l'altezza (braghe gonfie sopra il ginocchio, gambale degli stivali più largo
+delle braghe, fasce più larghe della manica) e tagliata agli orli con piani. La cuffia è rigida: tutto su `B-head`.
 Esce `assets/items/wear/<outfit>/wear_<capo>_<outfit>_male_model_v01.glb` (Armature + mesh, senza animazioni) e una copia del
 file di lavoro in art/blender/items/wear/<outfit>/ (fuori da git).
 """
@@ -37,7 +40,7 @@ TUNIC = {
     "cuff_x": 0.60,         # polsini (la mano parte a 0,63)
     "rings": 5,             # anelli della gonna sotto la cintura
     "flare": 0.05,          # svasatura in più all'orlo (m)
-    "skirt_hips": 0.25,     # quota di peso del bacino nella gonna
+    "skirt_hips": 0.10,     # quota di peso del bacino nella gonna
     "belt_height": 0.05,
     "color": (0.105, 0.16, 0.10),
     "belt_color": (0.25, 0.13, 0.06),
@@ -256,6 +259,24 @@ def build_tunic(cfg=TUNIC):
                     hips.add([vi], share + w, "REPLACE")
                 else:
                     group.add([vi], w, "REPLACE")
+    # pesi della gonna levigati lungo ogni anello: al centro davanti il peso saltava da una coscia all'altra
+    # e nella corsa la gonna si strappava
+    gnames = {g.index: g.name for g in obj.vertex_groups}
+    for ring in skirt_index:
+        n_ring = len(ring)
+        cur = [{gnames[g.group]: g.weight for g in obj.data.vertices[vi].groups} for vi in ring]
+        for _ in range(4):
+            nxt = []
+            for i in range(n_ring):
+                acc = {}
+                for j, f in ((i - 1, 0.25), (i, 0.5), ((i + 1) % n_ring, 0.25)):
+                    for k, w in cur[j].items():
+                        acc[k] = acc.get(k, 0.0) + w * f
+                nxt.append(acc)
+            cur = nxt
+        for vi, ws in zip(ring, cur):
+            for k, w in ws.items():
+                obj.vertex_groups[k].add([vi], w, "REPLACE")
     for vi in belt_index:
         hips.add([vi], 0.6, "REPLACE")
         obj.vertex_groups["B-spine"].add([vi], 0.4, "REPLACE")
@@ -286,6 +307,229 @@ def export(obj, item):
     print("WEAR %s → %s" % (item, out))
 
 
+# --- capi ricavati solo dalla superficie del corpo (braghe, stivali, fasce, cuffia) -------------------------------
+
+def _smoothstep(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def _dominant_bones(body):
+    """Osso con più peso sommato sui vertici di ogni faccia (per distinguere dorso della mano e dita)."""
+    names = {g.index: g.name for g in body.vertex_groups}
+    result = []
+    for poly in body.data.polygons:
+        weight = {}
+        for vi in poly.vertices:
+            for g in body.data.vertices[vi].groups:
+                weight[names[g.group]] = weight.get(names[g.group], 0.0) + g.weight
+        result.append(max(weight, key=weight.get) if weight else "")
+    return result
+
+
+def build_surface(item, keep, offset, cuts, tris, materials, material_of, smooth=0, bone=None, clearance=0.0):
+    """Capo = copia della superficie del corpo: si tengono le facce `keep(regione, centro, osso)`, si decima a ~`tris`,
+    si gonfia di `offset(punto)` lungo le normali, si tagliano gli orli con i piani `cuts` [(punto, normale, dove)]
+    (si toglie la parte verso la normale, solo tra le facce con centro che soddisfa `dove`). Pesi: quelli del corpo,
+    oppure tutto su `bone` (pezzi rigidi come la cuffia). `smooth` = passate di levigatura dopo il gonfiaggio (toglie dita
+    dei piedi e orecchie); `clearance` = distanza minima dalla pelle dopo la levigatura, sennò la pelle buca il capo."""
+    split_body = {"__name__": "split_body"}
+    exec(open(os.path.join(PROJECT, "tools", "blender", "split_body.py")).read(), split_body)
+    body = bpy.data.objects[BODY]
+    regions = split_body["face_regions"](body)
+    bones = _dominant_bones(body)
+    world = body.matrix_world
+    inv = world.inverted()
+
+    obj = body.copy()
+    obj.data = body.data.copy()
+    obj.name = obj.data.name = "wear_%s_%s" % (item, OUTFIT)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.modifiers.clear()
+
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces
+                               if not keep(regions[f.index], world @ f.calc_center_median(), bones[f.index])],
+                     context="FACES")
+    bm.to_mesh(obj.data)
+    bm.free()
+
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    now = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+    if tris and now > tris * 1.5:  # i tagli aggiungono qualche faccia
+        dec = obj.modifiers.new("Decimate", "DECIMATE")
+        dec.ratio = tris * 1.5 / now
+        bpy.ops.object.modifier_apply(modifier="Decimate")
+
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.normal_update()
+    moves = [(v, v.normal * offset(world @ v.co)) for v in bm.verts]
+    for v, d in moves:
+        v.co += d
+    if smooth:
+        inner = [v for v in bm.verts if not v.is_boundary]
+        for _ in range(smooth):
+            bmesh.ops.smooth_vert(bm, verts=inner, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    if clearance:
+        from mathutils.bvhtree import BVHTree
+        skin = BVHTree.FromPolygons([world @ v.co for v in body.data.vertices], [p.vertices[:] for p in body.data.polygons])
+        for v in bm.verts:
+            w = world @ v.co
+            hit, normal, _, _ = skin.find_nearest(w)
+            need = clearance(w) if callable(clearance) else clearance
+            if hit is not None and need and (w - hit).dot(normal) < need:
+                v.co = inv @ (hit + normal * need)
+    rot = inv.to_3x3()
+    for point, normal, where in cuts:
+        faces = [f for f in bm.faces if where(world @ f.calc_center_median())]
+        geom = list({e for f in faces for e in f.edges}) + list({v for f in faces for v in f.verts}) + faces
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=inv @ Vector(point), plane_no=(rot @ Vector(normal)).normalized(),
+                               clear_outer=True)
+    # pezzi staccati rimasti dai tagli (isole piccole): via
+    islands, seen = [], set()
+    for f in bm.faces:
+        if f in seen:
+            continue
+        stack, island = [f], []
+        seen.add(f)
+        while stack:
+            g = stack.pop()
+            island.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h not in seen:
+                        seen.add(h)
+                        stack.append(h)
+        islands.append(island)
+    small = [f for island in islands if len(island) < 30 for f in island]
+    bmesh.ops.delete(bm, geom=small, context="FACES")
+    index = []
+    for f in bm.faces:
+        f.smooth = True
+        index.append(material_of(world @ f.calc_center_median()))
+    bm.to_mesh(obj.data)
+    bm.free()
+
+    obj.data.materials.clear()  # azzera anche material_index: si rimette dopo
+    for name, color in materials:
+        obj.data.materials.append(_material(name, color))
+    for poly, i in zip(obj.data.polygons, index):
+        poly.material_index = i
+    if bone:
+        for g in list(obj.vertex_groups):
+            if g.name != bone:
+                obj.vertex_groups.remove(g)
+        obj.vertex_groups[bone].add(range(len(obj.data.vertices)), 1.0, "REPLACE")
+
+    mod = obj.modifiers.new("Armature", "ARMATURE")
+    mod.object = bpy.data.objects["Armature"]
+    obj.parent = body.parent
+    obj.matrix_world = world
+    print("WEAR %s: %d triangoli" % (item, sum(len(p.vertices) - 2 for p in obj.data.polygons)))
+    return obj
+
+
+LEATHER = (0.25, 0.13, 0.06)
+LEATHER_DARK = (0.15, 0.075, 0.035)
+
+
+def build_trousers():
+    """Braghe di lino grezzo larghe, dalla vita (sotto la cintura) alla caviglia, gonfie sopra il ginocchio
+    (infilate negli stivali). Nascondono bacino, coscia e stinco."""
+    def keep(region, c, bone):
+        return (region in ("pelvis", "thigh", "shin") or (region == "torso" and c.z < 1.13)
+                or (region == "feet" and c.z > 0.11))
+    def offset(p):
+        if p.z > 0.95:
+            return 0.009 + 0.009 * _smoothstep(1.06, 0.95, p.z)
+        return 0.008 + 0.012 * _smoothstep(0.46, 0.52, p.z) + 0.018 * math.exp(-((p.z - 0.57) / 0.08) ** 2)
+    cuts = [((0, 0, 1.085), (0, 0, 1), lambda c: c.z > 0.95),
+            ((0, 0, 0.14), (0, 0, -1), lambda c: c.z < 0.30)]
+    return build_surface("trousers", keep, offset, cuts, 900, [("wear_trousers_linen", (0.42, 0.36, 0.24))],
+                         lambda c: 0, clearance=0.006)
+
+
+def build_boots():
+    """Stivali di cuoio morbido alti sotto il ginocchio, gambale largo sopra le braghe. Nascondono il piede."""
+    def keep(region, c, bone):
+        return region == "feet" or (region == "shin" and c.z < 0.47)
+    def offset(p):
+        return 0.014 + 0.012 * _smoothstep(0.12, 0.20, p.z) + 0.006 * _smoothstep(0.40, 0.43, p.z)
+    cuts = [((0, 0, 0.45), (0, 0, 1), lambda c: c.z > 0.30)]
+    obj = build_surface("boots", keep, offset, cuts, 900, [("wear_boots_leather", (0.30, 0.15, 0.07)),
+                                                           ("wear_boots_sole", LEATHER_DARK)],
+                        lambda c: 1 if c.z < 0.03 else 0, smooth=6,
+                        clearance=lambda p: 0.022 if p.z > 0.16 else (0.02 if p.z > 0.07 else 0.0))  # il piede è nascosto: dita levigate via
+    for v in obj.data.vertices:  # suola non sotto il pavimento
+        w = obj.matrix_world @ v.co
+        if w.z < 0.004:
+            v.co = obj.matrix_world.inverted() @ Vector((w.x, w.y, 0.004))
+    return obj
+
+
+def build_gloves():
+    """Fasce di cuoio sull'avambraccio (sopra la manica della tunica) e guanti senza dita sul dorso e sul palmo.
+    Le dita restano scoperte: non nascondono nulla."""
+    def keep(region, c, bone):
+        return ((region == "forearm" and abs(c.x) > 0.48)
+                or (region == "hands" and bone.startswith("B-hand.") and abs(c.x) < 0.76))
+    def offset(p):
+        return 0.007 + 0.019 * _smoothstep(0.665, 0.62, abs(p.x))
+    cuts = []
+    for s in (1, -1):
+        cuts.append(((s * 0.50, 0, 0), (-s, 0, 0), lambda c, s=s: 0.4 < c.x * s < 0.56))
+        cuts.append(((s * 0.735, 0, 0), (s, 0, 0), lambda c, s=s: c.x * s > 0.69))
+    # un solo cuoio: col confine tra due materiali per faccia l'orlo usciva frastagliato
+    obj = build_surface("gloves", keep, offset, cuts, 900, [("wear_gloves_leather", LEATHER)], lambda c: 0,
+                        smooth=4, clearance=0.005)
+    # il guanto segue solo la mano, non le dita: sennò nel pugno l'orlo si strappa a punte
+    names = {g.index: g.name for g in obj.vertex_groups}
+    for v in obj.data.vertices:
+        drop = [names[g.group] for g in v.groups if "Finger" in names[g.group] or "thumb" in names[g.group]
+                or "pinky" in names[g.group]]
+        if not drop:
+            continue
+        lost = sum(g.weight for g in v.groups if names[g.group] in drop)
+        for n in drop:
+            obj.vertex_groups[n].remove([v.index])
+        side = "L" if (obj.matrix_world @ v.co).x > 0 else "R"
+        obj.vertex_groups["B-hand." + side].add([v.index], lost, "ADD")
+    return obj
+
+
+def build_cap():
+    """Cuffia di lana a maglia: copre la calotta e le orecchie, più alta davanti (fronte libera), un po' gonfia in cima,
+    con il bordo arrotolato. Pezzo rigido: tutto il peso su `B-head`. Non nasconde nulla."""
+    def keep(region, c, bone):
+        return region == "head" and c.z > 1.58
+    def offset(p):
+        return 0.016 + 0.03 * _smoothstep(1.69, 1.77, p.z)
+    cuts = [((0, 0, 1.635), (0, -0.45, -1), lambda c: True)]
+    obj = build_surface("cap", keep, offset, cuts, 500, [("wear_cap_wool", (0.16, 0.14, 0.12))], lambda c: 0,
+                        smooth=3, bone="B-head", clearance=0.012)
+    # bordo arrotolato: i vertici vicini all'orlo un po' più fuori
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    edge = [v.co.copy() for v in bm.verts if v.is_boundary]
+    bm.normal_update()
+    for v in bm.verts:
+        d = min((v.co - e).length for e in edge)
+        if d < 0.025:
+            v.co += v.normal * 0.006 * (1 - d / 0.025)
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
+BUILDERS = {"tunic": build_tunic, "trousers": build_trousers, "boots": build_boots, "gloves": build_gloves,
+            "cap": build_cap}
+
+
 if __name__ == "__main__" and "--" in sys.argv:
-    item = sys.argv[sys.argv.index("--") + 1]
-    export({"tunic": build_tunic}[item](), item)
+    for item in sys.argv[sys.argv.index("--") + 1:]:
+        export(BUILDERS[item](), item)

@@ -40,4 +40,8 @@ Una riga per capo (`wear_<capo>_<outfit>`, cartella `items/wear/<outfit>`) si ag
 
 | Capo | Outfit | Slot | Modello | Icona | Stato |
 |---|---|---|---|---|---|
-| `wear_tunic_base` | base | torso | v01 (`tools/blender/make_wear.py -- tunic`, 1.656 tris, tinta unita: lana verde + cintura di cuoio) | da fare | modello da approvare (sandbox) |
+| `wear_tunic_base` | base | torso | concept v01 (capo da solo, maniche a tre quarti); modello v01 (skill `asset-outfit`: mesh pulita dal corpo + colore e normali da TRELLIS.2, 1.730 tris, 512 JPEG) | da fare | modello ok |
+| `wear_trousers_base` | base | gambe | v01 (`make_wear.py -- trousers`, 1.322 tris, tinta unita: lino grezzo; nasconde bacino, coscia, stinco) | da fare | segnaposto (forma e pesi da provare; mancano dettagli e texture) |
+| `wear_boots_base` | base | piedi | v01 (`make_wear.py -- boots`, 1.346 tris, tinta unita: cuoio + suola scura, lacci solo con la texture; nasconde il piede) | da fare | segnaposto (forma e pesi da provare; mancano dettagli e texture) |
+| `wear_gloves_base` | base | mani | v01 (`make_wear.py -- gloves`, 690 tris, tinta unita: cuoio; fasce sull'avambraccio + guanti senza dita, non nasconde nulla) | da fare | segnaposto (forma e pesi da provare; mancano dettagli e texture) |
+| `wear_cap_base` | base | testa | v01 (`make_wear.py -- cap`, 233 tris, tinta unita: lana grigio-bruna, tutto su `B-head`; non nasconde nulla) | da fare | segnaposto (forma e pesi da provare; mancano dettagli e texture) |

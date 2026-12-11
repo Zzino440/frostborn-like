@@ -28,6 +28,11 @@ Non nominare giochi esistenti nei prompt: descrivere solo le qualità visive.
 **FRAMING_WEAR** (concept di vestiti e outfit, categoria `wear`: il PG vestito, fronte e retro nella stessa immagine)
 > character turnaround sheet, the same character shown twice side by side, full body front view on the left and full body back view on the right, standing straight in a relaxed A-pose with arms slightly away from the body, feet slightly apart, whole figure visible from head to feet, orthographic view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
 
+**FRAMING_WEAR_PIECE** (concept di un singolo capo, input per TRELLIS.2: il capo da solo, vuoto, con la forma che avrebbe indossato dal PG nella posa di riposo del corpo, braccia in T)
+> single garment only, worn by an invisible ghost mannequin so the garment keeps its full 3D volume and is hollow inside, no body, no head, no hands visible, sleeves stretched straight out horizontally to the sides, front view, whole garment visible and centered, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+Il capo si descrive copiando forma, materiali e colori dal concept dell'outfit approvato (`art/concept/items/wear/<outfit>/`), così i capi restano coerenti tra loro.
+
 Varianti di inquadratura (da usare quando serve):
 - per **TRELLIS / 3D**: preferire vista frontale o 3/4 con l'oggetto intero, senza ombre forti né oggetti accanto.
 - per **icone inventario**: NON dal concept. Render del modello 3D finale (una per variante di materiale) in Blender con un set fisso uguale per tutte: stessa camera 3/4, stessa luce, sfondo trasparente, 256 px, leggibile a 64 px. Il set è `tools/blender/render_icon.py` (asse lungo dell'oggetto a 45°, testa in alto a destra, rollio 30°, camera ortografica frontale 15° dall'alto, luce key/fill/rim, senza contorno), dalla versione alta del modello. Il concept ritagliato solo come segnaposto finché il 3D non esiste.
@@ -160,6 +165,7 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 ## Storico decisioni
 
 - 2026-12-11 — barra della vita e pillole delle statistiche nel tema Godot (varianti `HealthBar` e `Pill`), riprese dalle schede `Esplorazione` e `InventarioD` del canvas: prima barra e prime statistiche del PG (vestiti con difesa e riduzione danni).
+- 2026-12-11 — capi dei vestiti: ognuno ha un concept suo (`FRAMING_WEAR_PIECE`, capo vuoto su manichino invisibile con le maniche in T come il corpo a riposo) che va a TRELLIS.2, per avere dettaglio e texture veri. Il modello fatto solo dalla superficie del corpo resta il segnaposto per vestibilità e pesi (richiesta utente: la tunica a tinta unita era «molto poco dettagliata»).
 - 2026-12-11 — outfit: capi `wear_<capo>_<outfit>`, cartelle per outfit, una rarità per outfit (richiesta utente: outfit completi riconoscibili e futura rarità). Regole in `docs/character.md` → "Outfit: capi, nomi e rarità", indice in `art/catalog.md` → "Outfit".
 - 2026-12-11 — nuova categoria `wear` (`items/wear`): il concept di vestiti e outfit è il PG vestito (uomo, corporatura massiccia), fronte e retro affiancati in A-pose (`FRAMING_WEAR`), per fissare forme e colori prima di modellare i capi in Blender sulla superficie del corpo v04.
 - 2026-12-09 — musica: indicazioni per una resa "umana" e organica (sezione "Musica"), come leve da usare sul problema sentito e non come divieti; riferimento = i tag della base v01, che sono venuti bene. Droni e vento ammessi come sottofondo morbido (richiesta utente: regole non rigide). Stile e reference si chiedono sempre all'inizio.

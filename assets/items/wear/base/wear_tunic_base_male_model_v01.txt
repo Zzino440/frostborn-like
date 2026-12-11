@@ -1,0 +1,9 @@
+wear_tunic_base, corpo maschile, v01 (approvato 2026-12-11; sostituisce il segnaposto di make_wear.py con lo stesso nome)
+origine: art/concept/items/wear/base/wear_tunic_base_concept_v01.png
+metodo: skill asset-outfit (mesh pulita dal corpo + aspetto di TRELLIS.2 cotto)
+TRELLIS.2 (trellis2_i2m): seed 200, --tris 60000 --tex 2048, prompt_id 2f71a74f, file: wear_tunic_base_3d_c2_hires_00001.glb
+  (stesso seed, --tris 3000 --tex 1024: prompt_id fd548b9b, file: wear_tunic_base_3d_c2_00001.glb, solo per le prove)
+finitura: tools/blender/bake_wear.py -- <trellis>.glb <out>.glb --lift 1.7 (sul blend del corpo), poi tools/blender/slim_model.py --tex 512
+risultato: 1730 tris, colore + normali 512 JPEG, 152 KB; maniche a tre quarti (polsini a x 0,535), orlo a 0,743 m; hides torso, upperarm
+versione alta (icone): art/blender/items/wear/base/wear_tunic_base_male_model_v01_hires.glb (texture 1024)
+scultura TRELLIS adattata: art/blender/items/wear/base/wear_tunic_base_trellis_v01.glb (grezzo, per rifare il bake)
