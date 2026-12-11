@@ -22,8 +22,8 @@ la pelle ma sono tinta unita. Quindi (deciso con l'utente il 2026-12-11, tunica 
 Risultato tunica: 1730 tris, uno strato solo, nessun interno nero, pieghe dalla normal map, cintura e fibbia dal
 bake, gonna che segue le gambe nella corsa.
 
-**Stato:** provato end-to-end **solo sulla tunica**. `tools/blender/bake_wear.py` oggi costruisce solo la tunica: per
-ogni capo nuovo va esteso (sezione "Capi nuovi"), e quello che si scopre va scritto qui, nella stessa chat (regola di
+**Stato:** provato end-to-end su **tunica, braghe e stivali** (`--item tunic|trousers|boots`). Per fasce e cuffia
+`tools/blender/bake_wear.py` va esteso (sezione "Capi nuovi"), e quello che si scopre va scritto qui, nella stessa chat (regola di
 auto-aggiornamento di CLAUDE.md). Se un passo qui sotto non funziona per un capo, non aggirarlo in silenzio:
 correggi lo script e la skill.
 
@@ -32,7 +32,10 @@ correggi lo script e la skill.
 - Concept dell'**outfit** approvato (`wear_outfit_<outfit>_concept_vNN.png`) e concept del **capo da solo**
   approvato (`wear_<capo>_<outfit>_concept_vNN.png`): si fa con `asset-concept` (`FRAMING_WEAR_PIECE`, forma e
   colori copiati dal concept dell'outfit; inbox `wear_<capo>_<outfit>`). Il capo da solo serve perché TRELLIS da
-  un'immagine col PG intero non separa i pezzi.
+  un'immagine col PG intero non separa i pezzi. Nel prompt scrivi **la forma che il capo ha nell'outfit** (braghe: "balloon
+  outward over the knees … gathered tightly at mid-calf … end at mid-calf with nothing below") e **la tinta precisa**
+  ("warm oatmeal beige"): con descrizioni generiche il primo giro di braghe è uscito dritto e grigio, da rifare.
+  "No feet" non basta, i piedi nudi escono lo stesso: va bene (vedi braghe al passo 3).
 - `data/items/wear/wear_<capo>_<outfit>.tres` (lo fa la parte dati/gioco; qui si collegano `wear_male` e `hides`).
 - Blend del corpo: `art/blender/characters/char_body_base_male_v01.blend` (corpo `char_body_base_male_v04_game`,
   `Armature`, metri, braccia in T).
@@ -64,6 +67,8 @@ assoluti `Z:/...` per i file passati a Blender.
 blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/bake_wear.py -- \
     Z:/…/art/_inbox/wear_<capo>_<outfit>_3d/raw_c<N>_hires.glb Z:/…/art/_inbox/wear_<capo>_<outfit>_3d/wear_<capo>_<outfit>_male_model_cand<N>.glb \
     --name wear_<capo>_<outfit> --lift 1.7
+# braghe:
+    … --item trousers --name wear_trousers_base --top 1.11 --hem 0 --waist -1 --tris 1300 --cut-below 0.30
 ```
 
 ~45 s. Salva il `.glb`, il `.blend` accanto (serve al controllo) e le due texture cotte `<name>_color.png`,
@@ -80,13 +85,18 @@ blender.exe --background art/blender/characters/char_body_base_male_v01.blend --
 
 Parametri (default = tunica `base`): `--top 1.56` colmo delle spalle, `--hem 0.72` orlo della scultura,
 `--waist 1.02`, `--hips 0.5` peso del bacino all'orlo, `--clearance 0.012`, `--lift 1.0` (tunica: 1.7),
-`--tris 1000`, `--rings 8`, `--reach 0.10`, `--tex 1024`.
+`--tris 1000`, `--rings 8`, `--reach 0.10`, `--tex 1024`, `--item tunic`, `--cut-below 0` (toglie la scultura sotto
+quell'altezza). Braghe: `--top` = bordo della vita, `--hem 0` = suola (TRELLIS le fa coi piedi nudi, che danno il
+pavimento per la scala), `--waist -1` (niente logica della gonna), `--tris 1300` (con 900 lo sbuffo era a faccette),
+`--cut-below 0.30` (via i piedi: sennò il bake mette la loro pelle sotto il polsino).
 
 **Leggi le righe del log** prima di guardare le immagini:
 - `FIT maniche: giù ~28° avanti ~11°` → valori così sono normali; se "avanti" è 0 e dietro le maniche escono nere, la
   misura dell'asse non ha trovato gli anelli (manica corta o capo senza maniche: adatta `fit`).
-- `BAKE parete interna tolta: N facce` → circa **metà** delle facce della scultura. Molto meno: il test non funziona
-  per quel capo (chiazze gialle/verdi nella normal map).
+- `FIT larghezza ×… profondità ×…` (braghe) → quanto si stringe la scultura sui fianchi del corpo (braghe base ×0,69 e
+  ×0,65: il manichino di TRELLIS le fa larghe una volta e mezza). `FIT gamba sx/dx: caviglia spostata` → pochi cm.
+- `BAKE parete interna tolta: N facce` → tunica circa **metà** delle facce della scultura; braghe ~15% (TRELLIS le fa
+  piene, con le gambe dentro). Se la normal map ha chiazze gialle/verdi il test non funziona per quel capo.
 - `BAKE polsini a X (apertura A-B), orlo a Z` → apertura molto larga = orlo obliquo, normale; X deve stare dentro.
 - `BAKE senza TRELLIS per zona: {…}` → qualche decina di punti su collo e scollo è normale (li copre la rete). Molti
   su "manica dietro" = maniche non allineate; su "gonna" = orlo troppo basso.
@@ -149,22 +159,28 @@ Usa `asset-approve` (parte "Modelli 3D") con queste differenze per i vestiti:
 
 ## Capi nuovi: come estendere `bake_wear.py`
 
-Oggi `bake_wear.py` chiama `make_wear.build_tunic` e ha tre parti pensate per la tunica: l'allineamento in
-`fit_wear.fit` (scala tra `--top` e `--hem`, centro sul petto, maniche), polsini e orlo da `_rim_loops`, e la
-rimozione della fascia della cintura. Per un capo nuovo aggiungi un'opzione `--item <capo>` che sceglie builder e
-allineamento, e lascia la tunica com'è (rifalla girare per controllare di non averla rotta). Piano per i capi
+`--item` sceglie tutto il resto. Per un capo nuovo:
+1. `fit_wear.ITEMS[<capo>]`: regioni del corpo sotto il capo (`covered`) e fascia di altezze (`band`) per centro e
+   profondità/larghezza; in `fit` l'allineamento proprio (maniche per la tunica, caviglie per le braghe).
+2. `fit_wear.cloth_mask`: quali pixel sono stoffa (per `--lift` e per il colore della rete): tunica = verde dominante,
+   gli altri = tutti i non neri. Se serve schiarire un capo non verde, decidi qui la maschera.
+3. `bake_wear.py`: una funzione `<capo>(make_wear, …)` che restituisce la mesh pulita e i `caps` (dove resta vicino
+   alla pelle perché sopra c'è un altro capo), e il ramo in `main`.
+4. Rifai girare la tunica (`art/blender/items/wear/base/wear_tunic_base_trellis_v01.glb`, `--lift 1.7`) e controlla
+   che il log dia gli stessi numeri (1730 tris, polsini 0,535, 73 vertici senza TRELLIS): così sai di non averla rotta. Piano per i capi
 dell'outfit `base` (**da verificare**: aggiorna la riga quando il capo è fatto):
 
 | Capo | Mesh pulita (`make_wear.py`) | Allineamento della scultura | Attenzioni |
 |---|---|---|---|
 | tunica | `build_tunic` | `--top` spalle, `--hem` orlo, maniche misurate | **fatto** (2026-12-11), hides torso, upperarm |
-| braghe | `build_trousers` (`build_surface`, taglio in vita 1,085 e alla caviglia 0,14) | vita → caviglia come `--top`/`--hem`; due gambe: separare la scultura per lato o misurare l'asse di ogni gamba come le maniche | stanno **sotto** tunica e stivali: `--clearance` più piccolo, niente pressione fuori dove li coprono; hides pelvis, thigh, shin |
-| stivali | `build_boots` (suola a z ≥ 0,004) | TRELLIS dà un paio: dividere per segno di x, suola a z 0, punta in −y | la suola non deve scendere sotto il piede; distanza dalle braghe al gambale (0,022) |
+| braghe | `build_trousers(tris)` (vita 1,085, caviglia 0,14) | `ITEMS["trousers"]` in `fit_wear`: fascia dei fianchi 0,85–1,0 per centro e stretta (×x e ×y), gambe spostate sulle caviglie del corpo (scorrimento dal cavallo alla caviglia) | **fatto** (2026-12-11): `caps` = max 1,5 cm dalla pelle sopra 0,76 (sotto la gonna) e 1,2 cm sotto 0,44 (negli stivali); sotto 0,85 un vertice non prende impatti dall'altra gamba; hides pelvis, thigh, shin |
+| stivali | `build_boots(tris)` (suola a z ≥ 0,004, gambale fino a 0,47) | `ITEMS["boots"]`: `legs="shift"`, ogni stivale (lato per segno di x) spostato **intero** in pianta finché il centro del gambale (fascia 0,15–0,35) sta sullo stinco; niente stretta | **fatto** (2026-12-11): `--item boots --top 0.47 --hem 0 --waist -1 --clearance 0.02 --tris 1100 --lift 2.0`, 1650 tris; dopo la pressione la suola torna a 0,004 (la pelle sotto il piede la spingeva giù); `legs_below` 0.85 come le braghe; hides feet |
 | fasce/guanti | `build_gloves` (senza dita: pesi delle dita sulla mano) | paio, per lato; avambraccio orizzontale (braccia in T) | il polso si piega: niente pressione profonda vicino alla mano; hides vuoto |
 | cuffia | `build_cap` (tutta su `B-head`) | rigida: basta scala e posizione sulla testa, niente "sposa" inversa | bordo arrotolato; non deve coprire gli occhi |
 
-Per i capi non verdi `--lift` (che schiarisce solo i pixel col verde dominante) non fa niente: se TRELLIS scurisce
-anche il cuoio, generalizza la scelta dei pixel (es. per tinta media del capo) e annota qui.
+`--lift` schiarisce i pixel di `cloth_mask`: per i capi non verdi sono tutti i non neri, quindi funziona anche sul
+cuoio (stivali: `--lift 2.0`). Per decidere il valore confronta la tinta media della texture cotta con quella del capo
+nel concept (pixel con rosso > blu + 0,12 per il cuoio): stivali 0,19 contro 0,42 → ×2.
 
 ## Problemi noti
 
@@ -202,6 +218,26 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
   una funzione chiamala direttamente (es. `_surface_at`); il movimento lo prova l'utente.
 - **Zone in ombra quasi nere in gioco** anche col capo giusto: luce ambiente bassa della scena, non è un problema
   del capo (da guardare a parte).
+- **Braghe enormi e a faccette** (sbuffo a 11 cm dalla pelle): la scultura di TRELLIS era larga 1,5× i nostri
+  fianchi e `fit` allargava soltanto → per le braghe si stringe anche (`FIT larghezza`).
+- **Fascia rossastra sotto il polsino delle braghe**: TRELLIS fa i piedi nudi e il bake ne prendeva la pelle →
+  `--cut-below 0.30`; lì il colore viene dalla rete (colore medio della stoffa).
+- **Telo tra le gambe fino al polpaccio**: l'interno coscia guardava l'altra gamba e la pressione prendeva la sua
+  stoffa → sotto 0,85 m niente impatti dall'altra parte (`press(..., legs_below)`). Da dietro lo sbuffo sopra il
+  ginocchio si tocca ancora tra le gambe: è normale per braghe larghe, approvato.
+- **Capi uno sopra l'altro**: braghe sotto la gonna della tunica e dentro gli stivali le bucavano → `caps` (distanza
+  massima dalla pelle dove un altro capo copre). Il lavoro "vero" dello sbuffo sta solo nella fascia che si vede.
+- **Per misurare dove il capo si allontana dalla pelle**: distanza dalla pelle per fasce di 10 cm sui vertici del
+  capo (find_nearest sul BVH delle regioni coperte); è il modo più rapido per capire se un difetto è forma o bake.
+- **Cuoio degli stivali quasi nero** (tinta media 0,19 contro 0,42 del concept): TRELLIS scurisce anche il cuoio →
+  `--lift 2.0` sui capi non verdi (vedi "Capi nuovi").
+- **Seconda TRELLIS fallita per memoria GPU** (`torch.OutOfMemoryError` in `VaeDecodeTextureTrellis`, mesh da 45M
+  facce) con altre sessioni sulla GPU: se il primo candidato è già fedele al concept chiedi all'utente se basta quello
+  (stivali: sì) invece di rifarla.
+- **Job TRELLIS "cancelled" senza errore** e nessun file in output: ComfyUI è stato fermato o riavviato (dopo,
+  `comfy run` dà `server_not_running`). Chiedi all'utente di riavviarlo da Comfy Desktop; appena acceso la porta 8188
+  può non rispondere ancora per qualche secondo (`Get-NetTCPConnection -State Listen` per vederla), poi rimetti in coda.
+- **Screenshot di `shot_wear.gd`**: `SHOT_OUT=<dir>/shot` scrive `<dir>/shot_a.png` (è un prefisso, non una cartella).
 - `python -c` su più righe in Git Bash fallisce: `python - <<'EOF' … EOF`.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

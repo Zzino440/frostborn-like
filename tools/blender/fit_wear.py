@@ -27,6 +27,21 @@ from mathutils.kdtree import KDTree
 PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
 BODY = "char_body_base_male_v04_game"
 COVERED = {"torso", "upperarm", "forearm", "pelvis", "thigh"}
+# per capo: regioni del corpo sotto il capo, fascia di altezze per centro e profondità
+ITEMS = {
+    "tunic": dict(covered=COVERED, band=(1.2, 1.4)),
+    # braghe: TRELLIS le fa con i piedi nudi, quindi --hem 0 = suola e --top = bordo della vita
+    "trousers": dict(covered={"pelvis", "thigh", "shin"}, band=(0.85, 1.0), squeeze=True, legs="shear"),
+    # stivali: un paio rigido, --hem 0 = suola e --top = bordo del gambale; ogni stivale si sposta intero sulla sua gamba
+    "boots": dict(covered={"feet", "shin"}, band=(0.15, 0.35), legs="shift"),
+}
+
+
+def cloth_mask(rgb, item):
+    """Pixel della stoffa: per la tunica quelli col verde dominante (la cintura di cuoio resta), sennò tutti i non neri."""
+    if item == "tunic":
+        return (rgb[:, 1] >= rgb[:, 0]) & (rgb[:, 1] >= rgb[:, 2])
+    return rgb.sum(1) > 0.05
 
 
 def parse():
@@ -34,6 +49,7 @@ def parse():
     p.add_argument("src")
     p.add_argument("out")
     p.add_argument("--name", default="wear_tunic_base")
+    p.add_argument("--item", default="tunic", choices=sorted(ITEMS))
     p.add_argument("--top", type=float, default=1.56, help="altezza del colmo delle spalle (m)")
     p.add_argument("--hem", type=float, default=0.72, help="altezza dell'orlo (m)")
     p.add_argument("--waist", type=float, default=1.02, help="sotto questa altezza la gonna (pesi levigati)")
@@ -52,6 +68,9 @@ def fit(a):
     split_body = {"__name__": "split_body"}
     exec(open(os.path.join(PROJECT, "tools", "blender", "split_body.py")).read(), split_body)
     regions = split_body["face_regions"](body)
+    item = ITEMS[getattr(a, "item", "tunic")]
+    covered = item["covered"]
+    lo, hi = item["band"]
 
     # --- 1. import, un solo oggetto, scala e posizione ---------------------------------------------------------------
     before = set(bpy.data.objects)
@@ -91,7 +110,7 @@ def fit(a):
             import numpy as np
             px = np.array(base.pixels[:], dtype=np.float32).reshape(-1, 4)
             rgb = px[:, :3]
-            cloth = (rgb[:, 1] >= rgb[:, 0]) & (rgb[:, 1] >= rgb[:, 2])
+            cloth = cloth_mask(rgb, getattr(a, "item", "tunic"))
             rgb[cloth] = np.clip(rgb[cloth] * a.lift, 0.0, 1.0)
             base.pixels[:] = px.ravel()
             base.pack()
@@ -99,25 +118,37 @@ def fit(a):
     zs = [v.co.z for v in me.vertices]
     s = (a.top - a.hem) / (max(zs) - min(zs))
     torso = [v.co for v in me.vertices if abs(v.co.x) < 0.15 * (max(zs) - min(zs))]
+    if lo < 1.0:  # braghe: centro sulla fascia dei fianchi (il cavallo è vuoto)
+        torso = [v.co for v in me.vertices if lo < (v.co.z - min(zs)) * s + a.hem < hi]
     cx = sum(c.x for c in torso) / len(torso)
     cy = sum(c.y for c in torso) / len(torso)
     body_w = [body.matrix_world @ v.co for v in body.data.vertices]
-    chest = [p for p in body_w if 1.2 < p.z < 1.4 and abs(p.x) < 0.2]
+    chest = [p for p in body_w if lo < p.z < hi and abs(p.x) < 0.2]
     by = sum(p.y for p in chest) / len(chest)
     for v in me.vertices:
         v.co = Vector(((v.co.x - cx) * s, (v.co.y - cy) * s + by, (v.co.z - min(zs)) * s + a.hem))
     # profondità: il manichino di TRELLIS è più piatto del nostro PG massiccio; si allarga avanti-dietro sul petto
-    g_chest = [v.co.y for v in me.vertices if 1.2 < v.co.z < 1.4 and abs(v.co.x) < 0.15]
+    g_chest = [v.co.y for v in me.vertices if lo < v.co.z < hi and abs(v.co.x) < 0.15]
     b_chest = [p.y for p in chest]
     fy = (max(b_chest) - min(b_chest) + 2 * a.clearance) / max(1e-3, max(g_chest) - min(g_chest))
-    if fy > 1:
+    if fy > 1 or item.get("squeeze"):
         for v in me.vertices:
             v.co.y = by + (v.co.y - by) * fy
+    if item.get("squeeze"):
+        # braghe: il manichino di TRELLIS le fa larghe una volta e mezza i nostri fianchi (sbuffo a 11 cm dalla pelle):
+        # anche in larghezza si stringono sui fianchi del corpo
+        g_hips = [v.co.x for v in me.vertices if lo < v.co.z < hi]
+        b_hips = [p.x for p in body_w if lo < p.z < hi]
+        fx = (max(b_hips) - min(b_hips) + 2 * a.clearance) / max(1e-3, max(g_hips) - min(g_hips))
+        for v in me.vertices:
+            v.co.x *= fx
+        print("FIT larghezza ×%.2f" % fx)
     print("FIT profondità ×%.2f" % fy)
 
     # --- 2. inclinazione delle maniche -------------------------------------------------------------------------------
     angles = {}
-    for side, bone in ((1, "B-upperArm.L"), (-1, "B-upperArm.R")):
+    # braghe: niente maniche (le gambe si spostano sulle caviglie del corpo, sotto)
+    for side, bone in (((1, "B-upperArm.L"), (-1, "B-upperArm.R")) if covered == COVERED else ()):
         sleeve = [v.co for v in me.vertices if v.co.x * side > 0.30]
         tip = max(sleeve, key=lambda c: c.x * side)
         tip_ring = [c for c in sleeve if c.x * side > tip.x * side - 0.06]
@@ -128,6 +159,34 @@ def fit(a):
         root_ring = [c for c in sleeve if 0.32 < c.x * side < 0.38]
         root_c = sum(root_ring, Vector()) / len(root_ring)
         angles[bone] = (tip_c - root_c).normalized()
+    if item.get("legs") == "shift":
+        # stivali: ogni stivale si sposta intero (in pianta) finché il centro del gambale sta sul centro dello stinco
+        for side in (1, -1):
+            boot = [v for v in me.vertices if v.co.x * side > 0.0]
+            g = [v.co for v in boot if lo < v.co.z < hi]
+            b = [p for p in body_w if lo < p.z < hi and p.x * side > 0.0]
+            if not g or not b:
+                continue
+            d = sum(b, Vector()) / len(b) - sum(g, Vector()) / len(g)
+            d.z = 0.0
+            for v in boot:
+                v.co += d
+            print("FIT stivale %s: spostato di x %+.3f y %+.3f" % ("sx" if side > 0 else "dx", d.x, d.y))
+    if item.get("legs") == "shear":
+        # gambe: TRELLIS le fa un po' più o meno aperte del corpo. Per lato, scorrimento orizzontale che cresce dal
+        # cavallo (fermo) alla caviglia, dove il centro della gamba va sul centro della caviglia del corpo
+        crotch = 0.80
+        for side in (1, -1):
+            leg = [v for v in me.vertices if v.co.x * side > 0.0 and v.co.z < crotch]
+            ankle = [v.co for v in leg if 0.10 < v.co.z < 0.16]
+            b_ankle = [p for p in body_w if 0.10 < p.z < 0.16 and p.x * side > 0.0]
+            if not ankle or not b_ankle:
+                continue
+            d = sum(b_ankle, Vector()) / len(b_ankle) - sum(ankle, Vector()) / len(ankle)
+            d.z = 0.0
+            for v in leg:
+                v.co += d * min(1.0, (crotch - v.co.z) / (crotch - 0.13))
+            print("FIT gamba %s: caviglia spostata di x %+.3f y %+.3f" % ("sx" if side > 0 else "dx", d.x, d.y))
     print("FIT maniche: " + ", ".join("giù %.1f° avanti %.1f°" % (math.degrees(math.atan2(-d.z, abs(d.x))),
                                                                    math.degrees(math.atan2(-d.y, abs(d.x))))
                                       for d in angles.values()))
@@ -157,7 +216,7 @@ def fit(a):
     names = {g.index: g.name for g in body.vertex_groups}
     covered_verts = set()
     for poly, r in zip(body.data.polygons, regions):
-        if r in COVERED:
+        if r in covered:
             covered_verts.update(poly.vertices)
     tree = KDTree(len(posed_w))
     for i in covered_verts:
@@ -218,7 +277,7 @@ def fit(a):
     bpy.context.view_layer.update()
 
     # --- 5. distanza minima dalla pelle (solo parti coperte) ---------------------------------------------------------
-    polys = [p.vertices[:] for p, r in zip(body.data.polygons, regions) if r in COVERED or r == "head"]
+    polys = [p.vertices[:] for p, r in zip(body.data.polygons, regions) if r in covered or r == "head"]
     skin_tree = BVHTree.FromPolygons(body_w, polys)
     # spinta levigata sulla mesh (spingere solo i vertici dentro la pelle frastaglia orli e maniche), poi quella netta
     def pushes():

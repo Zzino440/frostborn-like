@@ -438,7 +438,7 @@ LEATHER = (0.25, 0.13, 0.06)
 LEATHER_DARK = (0.15, 0.075, 0.035)
 
 
-def build_trousers():
+def build_trousers(tris=900):
     """Braghe di lino grezzo larghe, dalla vita (sotto la cintura) alla caviglia, gonfie sopra il ginocchio
     (infilate negli stivali). Nascondono bacino, coscia e stinco."""
     def keep(region, c, bone):
@@ -450,18 +450,18 @@ def build_trousers():
         return 0.008 + 0.012 * _smoothstep(0.46, 0.52, p.z) + 0.018 * math.exp(-((p.z - 0.57) / 0.08) ** 2)
     cuts = [((0, 0, 1.085), (0, 0, 1), lambda c: c.z > 0.95),
             ((0, 0, 0.14), (0, 0, -1), lambda c: c.z < 0.30)]
-    return build_surface("trousers", keep, offset, cuts, 900, [("wear_trousers_linen", (0.42, 0.36, 0.24))],
+    return build_surface("trousers", keep, offset, cuts, tris, [("wear_trousers_linen", (0.42, 0.36, 0.24))],
                          lambda c: 0, clearance=0.006)
 
 
-def build_boots():
+def build_boots(tris=900):
     """Stivali di cuoio morbido alti sotto il ginocchio, gambale largo sopra le braghe. Nascondono il piede."""
     def keep(region, c, bone):
         return region == "feet" or (region == "shin" and c.z < 0.47)
     def offset(p):
         return 0.014 + 0.012 * _smoothstep(0.12, 0.20, p.z) + 0.006 * _smoothstep(0.40, 0.43, p.z)
     cuts = [((0, 0, 0.45), (0, 0, 1), lambda c: c.z > 0.30)]
-    obj = build_surface("boots", keep, offset, cuts, 900, [("wear_boots_leather", (0.30, 0.15, 0.07)),
+    obj = build_surface("boots", keep, offset, cuts, tris, [("wear_boots_leather", (0.30, 0.15, 0.07)),
                                                            ("wear_boots_sole", LEATHER_DARK)],
                         lambda c: 1 if c.z < 0.03 else 0, smooth=6,
                         clearance=lambda p: 0.022 if p.z > 0.16 else (0.02 if p.z > 0.07 else 0.0))  # il piede è nascosto: dita levigate via

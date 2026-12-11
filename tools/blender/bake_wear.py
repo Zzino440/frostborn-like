@@ -11,6 +11,7 @@ quando la si riduce. Qui il modello di TRELLIS (alta risoluzione) fa solo da "sc
 
     blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/bake_wear.py --
         <trellis_hires.glb> <uscita.glb> --lift 1.7
+    braghe: ... --item trousers --name wear_trousers_base --top 1.11 --hem 0 --waist -1
 """
 import argparse
 import os
@@ -35,6 +36,7 @@ def parse():
     p.add_argument("src", help="TRELLIS ad alta risoluzione (.glb)")
     p.add_argument("out")
     p.add_argument("--name", default="wear_tunic_base")
+    p.add_argument("--item", default="tunic", choices=("tunic", "trousers", "boots"))
     p.add_argument("--top", type=float, default=1.56)
     p.add_argument("--hem", type=float, default=0.72)
     p.add_argument("--waist", type=float, default=1.02)
@@ -45,6 +47,8 @@ def parse():
     p.add_argument("--rings", type=int, default=8, help="anelli della gonna")
     p.add_argument("--reach", type=float, default=0.10, help="distanza massima tra mesh pulita e TRELLIS (m)")
     p.add_argument("--tex", type=int, default=1024)
+    p.add_argument("--cut-below", type=float, default=0.0,
+                   help="toglie la scultura sotto questa altezza (braghe: i piedi nudi di TRELLIS, sennò il bake mette la loro pelle sotto il polsino)")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 
@@ -92,8 +96,12 @@ def _rim_loops(sculpt):
     return out
 
 
-def press(obj, sculpt, reach, clearance, skin):
-    """Porta ogni vertice di `obj` sulla parete esterna di `sculpt`; restituisce quanti non l'hanno trovata."""
+def press(obj, sculpt, reach, clearance, skin, caps=(), legs_below=0.0):
+    """Porta ogni vertice di `obj` sulla parete esterna di `sculpt`; restituisce quanti non l'hanno trovata.
+    `caps` = [(z_min, z_max, distanza)]: lì il capo resta al massimo a quella distanza dalla pelle, perché sopra c'è un
+    altro capo (braghe sotto la gonna della tunica e dentro gli stivali) che altrimenti verrebbe bucato.
+    `legs_below`: sotto questa altezza un vertice non prende impatti dall'altra parte (x di segno opposto): l'interno
+    coscia guarda l'altra gamba e la prendeva, e tra le gambe restava un telo fino al polpaccio."""
     bm = bmesh.new()
     bm.from_mesh(sculpt.data)
     bm.transform(sculpt.matrix_world)
@@ -114,6 +122,8 @@ def press(obj, sculpt, reach, clearance, skin):
         while travelled < reach + 0.04:
             hit, _, _, dist = tree.ray_cast(origin, n, reach + 0.04 - travelled)
             if hit is None:
+                break
+            if p.z < legs_below and abs(p.x) > 0.01 and hit.x * p.x < 0:
                 break
             last = hit
             origin = hit + n * 1e-4
@@ -140,17 +150,23 @@ def press(obj, sculpt, reach, clearance, skin):
                  for i in range(len(delta))]
     for v, d in zip(bm.verts, delta):
         v.co = inv @ (mw @ v.co + d)
-    for v in bm.verts:  # distanza minima dalla pelle
+    for v in bm.verts:  # distanza minima dalla pelle (e massima sotto altri capi)
         p = mw @ v.co
         hit, normal, _, _ = skin.find_nearest(p)
-        if hit is not None and (p - hit).dot(normal) < clearance:
+        if hit is None:
+            continue
+        gap = (p - hit).dot(normal)
+        if gap < clearance:
             v.co = inv @ (hit + normal * clearance)
+        for z0, z1, most in caps:
+            if z0 < p.z < z1 and gap > most:
+                v.co = inv @ (p - normal * (gap - most))
     bm.to_mesh(me)
     bm.free()
     return missing
 
 
-def _backstop(obj, sculpt):
+def _backstop(obj, sculpt, item):
     """Copia della mesh pulita 25 mm più dentro, col colore medio della stoffa e normali piatte: dove TRELLIS non c'è
     (orli obliqui di maniche e scollo) il bake prende questa invece del nero. Blender sceglie l'impatto più vicino alla
     superficie, non il primo: a 5 mm la rete batteva la cintura di TRELLIS (dietro la cintura usciva a chiazze verdi)."""
@@ -158,7 +174,7 @@ def _backstop(obj, sculpt):
     src = sculpt.data.materials[0]
     img = next(n for n in src.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].links[0].from_node.image
     px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)[:, :3]
-    cloth = px[(px[:, 1] >= px[:, 0]) & (px[:, 1] >= px[:, 2]) & (px.sum(1) > 0.05)]
+    cloth = px[_load("fit_wear")["cloth_mask"](px, item) & (px.sum(1) > 0.05)]
     color = np.median(cloth, axis=0)
     back = obj.copy()
     back.data = obj.data.copy()
@@ -180,7 +196,7 @@ def _backstop(obj, sculpt):
     return back
 
 
-def bake(obj, sculpt, size, out_dir, name):
+def bake(obj, sculpt, size, out_dir, name, item):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
@@ -213,7 +229,7 @@ def bake(obj, sculpt, size, out_dir, name):
         tex = nt.nodes.new("ShaderNodeTexImage")
         tex.image = img
         images[kind] = (img, tex)
-    back = _backstop(obj, sculpt)
+    back = _backstop(obj, sculpt, item)
     obj.data.materials.clear()
     obj.data.materials.append(mat)
     for kind, bake_type, extra in (("color", "DIFFUSE", {"pass_filter": {"COLOR"}}),
@@ -246,11 +262,49 @@ def main():
     split_body = _load("split_body")
     regions = split_body["face_regions"](body)
     body_w = [body.matrix_world @ v.co for v in body.data.vertices]
+    covered = fit_wear["ITEMS"][a.item]["covered"]
     skin = BVHTree.FromPolygons(body_w, [p.vertices[:] for p, r in zip(body.data.polygons, regions)
-                                         if r in fit_wear["COVERED"]])
+                                         if r in covered])
     arm_skin = BVHTree.FromPolygons(body_w, [p.vertices[:] for p, r in zip(body.data.polygons, regions)
                                              if r in ("upperarm", "forearm")])
     print("BAKE parete interna tolta: %d facce" % drop_inner_wall(sculpt, skin, arm_skin))
+    if a.cut_below:
+        bm = bmesh.new()
+        bm.from_mesh(sculpt.data)
+        mw = sculpt.matrix_world
+        low = [f for f in bm.faces if (mw @ f.calc_center_median()).z < a.cut_below]
+        bmesh.ops.delete(bm, geom=low, context="FACES")
+        bm.to_mesh(sculpt.data)
+        bm.free()
+        print("BAKE scultura tolta sotto %.2f m: %d facce" % (a.cut_below, len(low)))
+    if a.item == "trousers":
+        obj, caps = trousers(make_wear, a.tris)
+    elif a.item == "boots":
+        obj, caps = make_wear["build_boots"](a.tris), ()
+    else:
+        obj, caps = tunic(a, sculpt, make_wear), ()
+    missing = press(obj, sculpt, a.reach, a.clearance, skin, caps, 0.85 if a.item in ("trousers", "boots") else 0.0)
+    if a.item == "boots":  # la pelle sotto il piede spinge la suola in giù: torna sul pavimento
+        mw, inv = obj.matrix_world, obj.matrix_world.inverted()
+        for v in obj.data.vertices:
+            w = mw @ v.co
+            if w.z < 0.004:
+                v.co = inv @ Vector((w.x, w.y, 0.004))
+    print("BAKE vertici senza TRELLIS vicino: %d su %d" % (missing, len(obj.data.vertices)))
+
+    out_dir = os.path.dirname(a.out)
+    bake(obj, sculpt, a.tex, out_dir, a.name, a.item)
+    finish(a, obj, sculpt)
+
+
+def trousers(make_wear, tris):
+    """Braghe pulite di make_wear (vita 1,085, giù fino alla caviglia: senza stivali non resta il buco dello stinco)."""
+    obj = make_wear["build_trousers"](tris)
+    # sotto la gonna della tunica (orlo 0,743) e dentro il gambale degli stivali (fino a 0,43, a 2,2-2,6 cm dalla pelle)
+    return obj, [(0.76, 2.0, 0.015), (0.0, 0.44, 0.012)]
+
+
+def tunic(a, sculpt, make_wear):
     # polsini e orlo dove TRELLIS ha l'apertura (bordi rimasti senza la parete interna), dalla parte più corta:
     # l'orlo della manica è obliquo e oltre il bake non trova niente (fasce nere)
     loops = _rim_loops(sculpt)
@@ -272,12 +326,10 @@ def main():
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
     bm.to_mesh(obj.data)
     bm.free()
+    return obj
 
-    missing = press(obj, sculpt, a.reach, a.clearance, skin)
-    print("BAKE vertici senza TRELLIS vicino: %d su %d" % (missing, len(obj.data.vertices)))
 
-    out_dir = os.path.dirname(a.out)
-    bake(obj, sculpt, a.tex, out_dir, a.name)
+def finish(a, obj, sculpt):
     bpy.data.objects.remove(sculpt)
     obj.name = obj.data.name = a.name  # col modello di TRELLIS nella scena prendeva il nome con ".001"
     print("BAKE %s: %d triangoli" % (a.name, sum(len(p.vertices) - 2 for p in obj.data.polygons)))

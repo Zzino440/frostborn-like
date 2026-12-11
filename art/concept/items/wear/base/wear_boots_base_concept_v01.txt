@@ -1,0 +1,8 @@
+stivali dell'outfit base da soli (FRAMING_WEAR_PIECE adattato ai piedi, input per TRELLIS.2)
+prompt:
+a pair of tall soft boots of worn warm brown leather reaching just below the knee, wide loose shaft that slightly flares at the top, crisscross leather lacing up the front of the shaft from the instep to the top, rounded toes, thick flat dark leather soles, visible stitched seams, scuffed creased leather texture, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted warm natural colors, the pair only, worn by an invisible ghost mannequin so the boots keep their full 3D volume and are hollow inside, no legs visible, no trousers, no body, standing straight side by side slightly apart, toes pointing forward, front three-quarter view, whole pair visible and centered, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 640187
+batch: 4
+workflow: klein4b_t2i
+prompt_id: ed92d480-1288-4b1d-8915-9d160e432e5a
+file: comfy/output/ed92d480_002.png
