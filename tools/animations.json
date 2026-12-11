@@ -1,0 +1,114 @@
+{
+	"_leggimi": "Ricette delle animazioni cotte del personaggio. Le rifà tools/godot/bake_all.gd (comando in testa allo script). sorgenti = i .glb da cui si cuoce (fuori da git): se manca, si rigenera dal .fbx del pacchetto in HUMAN PACK/ con tools/blender/fbx_anim_to_glb.py, salvo quelli 'a_mano'. cotture = cosa si cuoce, con quale script e con quali valori. dipende_dal_corpo: 'clip' = la clip cambia col corpo e va ricotta; 'misure' = la clip non cambia ma le misure stampate (velocità del piede, impact_time, target_offset) valgono per il corpo del profilo.",
+	"blender": "Z:/Zzino/Programs/Game Dev/Blender/blender.exe",
+	"pacchetti": "res://HUMAN PACK/",
+	"sorgenti": {
+		"res://playground/sandbox/anim_candidates/locomotion/humanpack_idle01.glb": {"a_mano": "azione Idle01 esportata dal .blend del corpo (art/blender/characters/), import PATH:Armature/Skeleton3D 30 fps"},
+		"res://playground/sandbox/anim_candidates/locomotion/humanpack_walk01.glb": {"a_mano": "azione Walk01_naturale (tools/blender/naturalize_locomotion.py, WALK) esportata dal .blend del corpo"},
+		"res://playground/sandbox/anim_candidates/locomotion/humanpack_run01.glb": {"a_mano": "azione Run01_naturale (tools/blender/naturalize_locomotion.py, RUN) esportata dal .blend del corpo"},
+
+		"res://playground/sandbox/anim_candidates/idle/humanpack_idle01_break01.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Idles/HumanM@Idle01_Break01.fbx"},
+		"res://playground/sandbox/anim_candidates/idle/humanpack_idle01_to_idle02.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Idles/HumanM@Idle01-Idle02.fbx"},
+		"res://playground/sandbox/anim_candidates/idle/humanpack_idle02.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Idles/HumanM@Idle02.fbx"},
+		"res://playground/sandbox/anim_candidates/idle/humanpack_idle02_to_idle01.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Idles/HumanM@Idle02-Idle01.fbx"},
+
+		"res://playground/sandbox/anim_candidates/work/humanpack_object_grip_hands.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Masked Poses/Human@ObjectGripHands01.fbx", "tracce_ferme": true},
+
+		"res://playground/sandbox/anim_candidates/work/humanpack_mining_begin.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Work/Mining/HumanM@Mining - Begin.fbx", "sinistra_max_m": 0.30},
+		"res://playground/sandbox/anim_candidates/work/humanpack_mining_loop_ground.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Work/Mining/HumanM@Mining01 - Loop Ground.fbx", "sinistra_max_m": 0.30},
+		"res://playground/sandbox/anim_candidates/work/humanpack_mining_loop_wall.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Work/Mining/HumanM@Mining01 - Loop Wall.fbx", "sinistra_max_m": 0.30},
+		"res://playground/sandbox/anim_candidates/work/humanpack_mining_stop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Work/Mining/HumanM@Mining - Stop.fbx", "sinistra_max_m": 0.30},
+		"res://playground/sandbox/anim_candidates/work/humanpack_chop_begin.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Work/Chopping/HumanM@TreeChopping - Begin.fbx", "sinistra_max_m": 0.105},
+		"res://playground/sandbox/anim_candidates/work/humanpack_chop_loop02.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Work/Chopping/HumanM@TreeChopping02 - Loop.fbx", "sinistra_max_m": 0.105},
+		"res://playground/sandbox/anim_candidates/work/humanpack_chop_stop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Work/Chopping/HumanM@TreeChopping - Stop.fbx", "sinistra_max_m": 0.105},
+
+		"res://playground/sandbox/anim_candidates/humanpack_loot_begin.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Begin.fbx", "nota": "rigenerati dal .fbx, i due loot danno una raccolta diversa da quella approvata di 0,36° al massimo (spalla, fine clip): i .glb approvati sono di una versione precedente del convertitore"},
+		"res://playground/sandbox/anim_candidates/humanpack_loot_stop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Stop.fbx", "nota": "vedi loot_begin"}
+	},
+	"cotture": [
+		{
+			"nome": "locomozione",
+			"script": "bake_locomotion.gd",
+			"profilo": "res://assets/characters/human/body/char_body_base_male_profile.tres",
+			"uscite": ["res://assets/third_party/human_pack/locomotion_idle01.tres", "res://assets/third_party/human_pack/locomotion_walk01.tres", "res://assets/third_party/human_pack/locomotion_run01.tres"],
+			"sorgenti": ["locomotion/humanpack_idle01.glb", "locomotion/humanpack_walk01.glb", "locomotion/humanpack_run01.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "stampa la velocità del piede in appoggio: va in walk_speed / jog_speed del profilo"
+		},
+		{
+			"nome": "fermo_variazioni",
+			"script": "bake_idle.gd",
+			"uscite": ["res://assets/third_party/human_pack/idle_break01.tres", "res://assets/third_party/human_pack/idle_shift02.tres"],
+			"sorgenti": ["idle/humanpack_idle01_break01.glb", "idle/humanpack_idle01_to_idle02.glb", "idle/humanpack_idle02.glb", "idle/humanpack_idle02_to_idle01.glb"],
+			"dipende_dal_corpo": "no"
+		},
+		{
+			"nome": "dita_presa",
+			"script": "bake_pose.gd",
+			"sorgente": "humanpack_object_grip_hands.glb",
+			"uscita": "res://assets/third_party/human_pack/pose_grip_hands.tres",
+			"ossa": ["RightThumb", "RightIndex", "RightMiddle", "RightRing", "RightLittle"],
+			"sorgenti": ["work/humanpack_object_grip_hands.glb"],
+			"dipende_dal_corpo": "no"
+		},
+		{
+			"nome": "colpo_piccone",
+			"script": "bake_work_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_mining.tres",
+			"attrezzo": "res://assets/items/tools/pickaxe/tool_pickaxe_base_model_v03.glb",
+			"inizio": "mining_begin",
+			"ciclo": "mining_loop_ground",
+			"ciclo_fuso_con": "mining_loop_wall",
+			"fusione": 0.45,
+			"fine": "mining_stop",
+			"rotazione_gradi": 0,
+			"velocita_estremi": 2.5,
+			"velocita_ciclo": 1,
+			"sorgenti": ["work/humanpack_mining_begin.glb", "work/humanpack_mining_loop_ground.glb", "work/humanpack_mining_loop_wall.glb", "work/humanpack_mining_stop.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "fusione 0.45 = 45% a parete: la punta si ferma all'altezza del masso. Le misure stampate vanno in data/items/tools/ (impact_time, chain_from, chain_at, target_offset)"
+		},
+		{
+			"nome": "colpo_accetta",
+			"script": "bake_work_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_chop02.tres",
+			"attrezzo": "res://assets/items/tools/axe/tool_axe_base_model_v01.glb",
+			"inizio": "chop_begin",
+			"ciclo": "chop_loop02",
+			"fine": "chop_stop",
+			"rotazione_gradi": -70,
+			"velocita_estremi": 2.5,
+			"velocita_ciclo": 1,
+			"sorgenti": ["work/humanpack_chop_begin.glb", "work/humanpack_chop_loop02.glb", "work/humanpack_chop_stop.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "-70°: nel taglio laterale il filo guarda nel verso della spazzata"
+		},
+		{
+			"nome": "raccolta_destra",
+			"script": "bake_pickup.gd",
+			"uscita": "res://assets/third_party/human_pack/pickup_loot_right.tres",
+			"durata_s": 0.9,
+			"sorgenti": ["humanpack_loot_begin.glb", "humanpack_loot_stop.glb"],
+			"dipende_dal_corpo": "no",
+			"note": "cambiando durata: PICKUP_TOUCH in game/player/player.gd = durata x 0,47"
+		},
+		{
+			"nome": "raccolta_sinistra",
+			"script": "bake_pickup.gd",
+			"uscita": "res://assets/third_party/human_pack/pickup_loot_left.tres",
+			"durata_s": 0.9,
+			"sinistra": true,
+			"sorgenti": ["humanpack_loot_begin.glb", "humanpack_loot_stop.glb"],
+			"dipende_dal_corpo": "no"
+		},
+		{
+			"nome": "posa_in_spalla",
+			"script": "bake_carry_two_handed.gd",
+			"profilo": "res://assets/characters/human/body/char_body_base_male_profile.tres",
+			"uscite": ["res://assets/characters/human/body/char_body_base_male_carry_two_handed.tres"],
+			"sorgenti": [],
+			"dipende_dal_corpo": "clip",
+			"disattiva": "lo script porta il polso su RightHand ma hand_socket() del corpo nuovo è nello spazio di B-handProp.R: va adeguato a hand_bone prima di rilanciarlo (docs/character.md -> Posa in spalla). Riscrive anche il profilo."
+		}
+	]
+}

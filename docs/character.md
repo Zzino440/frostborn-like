@@ -185,6 +185,12 @@ Inventario del 2026-12-09 (rig maschile; quasi tutto esiste anche femminile). Ob
 
 Nei pacchetti ci sono anche modelli di riferimento per le prese (`Models/Weapons`, `Models/Props`, `Models/Scenario`): mostrano come l'autore orienta l'oggetto sull'osso `B-handProp`. I nostri attrezzi dovranno seguire la stessa convenzione perché le clip di lavoro tornino senza IK.
 
+## Cottura delle animazioni: ricette e comando unico
+
+(2026-12-11) Le ricette di tutte le clip cotte del personaggio stanno in `tools/animations.json`: per ogni `.glb` sorgente lo zip e il `.fbx` del pacchetto (con `sinistra_max_m` per le clip a due mani), per ogni cottura script, valori con nome (fusione, rotazione, velocità…), file d'uscita e se dipende dal corpo. `tools/godot/bake_all.gd` (comando in testa) le rifà tutte o solo quelle nominate: rigenera dal `.fbx` le sorgenti che mancano (Blender headless + import), lancia gli script di cottura di sempre con quei valori, stampa le misure e tiene l'uid dei `.tres`. La cottura in sé non cambia: verificato che rifà le clip approvate identiche byte per byte, anche ricotte da sorgenti rigenerate (picconata, taglio, fermo, dita).
+- **Eccezioni**: camminata, corsa e fermo `Idle01` vengono dalle azioni `…_naturale` del `.blend` del corpo (vedi "Locomozione dal pacchetto Human") e non si rigenerano dal `.fbx`; la raccolta rigenerata dal `.fbx` differisce di 0,36° al massimo dall'approvata (`.glb` fatti con una versione precedente del convertitore): si tengono i `.glb` originali; la posa in spalla è disattivata finché `bake_carry_two_handed.gd` non è adeguato a `hand_bone`.
+- I colpi cotti a mano sul corpo Quaternius (`bake_pickaxe_strike`, `bake_axe_chop`, `bake_spear_thrust`, `bake_left_grip`) restano fuori dall'elenco.
+
 ## Taratura del corpo
 
 Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` accanto al suo modello (Quaternius: `assets/third_party/quaternius/universal_base_characters/superhero_male_profile.tres`). L'aspetto (`CharacterAppearance.body`) punta al profilo, non al `.glb`. È l'unico posto con numeri che dipendono dal corpo; le regole che li usano stanno in `CharacterModel`, la spiegazione qui.
