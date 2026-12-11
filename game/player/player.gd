@@ -44,8 +44,14 @@ func hold_item(item: ItemData) -> void:
 	held = item
 	if item and item.strike:
 		model.set_strike_animation(item.strike)
-	model.hold(item.held_scene.instantiate() if item else null)
+	_show_held()
 	held_changed.emit(held)
+
+
+## Rimette in mano i modelli dell'arma: destra e, se l'arma ce l'ha, sinistra (scudo).
+func _show_held() -> void:
+	model.hold(held.held_scene.instantiate() if held else null)
+	model.hold_off_hand(held.off_hand_scene.instantiate() if held and held.off_hand_scene else null)
 
 
 ## Pulsante Attacco: colpisce solo con un'arma in mano. Gli attrezzi colpiscono dal pulsante contestuale.
@@ -95,10 +101,11 @@ func gather() -> void:
 
 	model.set_strike_animation(tool.strike)
 	model.hold(tool.held_scene.instantiate())
+	model.hold_off_hand(null)                     # lo scudo si toglie il tempo del gesto: l'attrezzo è a due mani
 	var alive: WeakRef = weakref(node)            # la lambda non deve tenere il nodo: sparisce all'ultimo colpo
 	await _strike_loop(tool, _harvest.bind(node),
 			func() -> bool: return gathering and alive.get_ref() != null and not alive.get_ref().is_queued_for_deletion())
-	model.hold(held.held_scene.instantiate() if held else null)
+	_show_held()
 	if held and held.strike:
 		model.set_strike_animation(held.strike)
 	_busy = false
@@ -108,13 +115,18 @@ func gather() -> void:
 func _pick_up(node: ResourceNode) -> void:
 	_busy = true
 	var left := held != null
+	var shield := held != null and held.off_hand_scene != null   # la sinistra raccoglie: lo scudo sparisce il tempo del gesto
 	await _stand_at(node, PICKUP_OFFSET * Vector2(-1.0 if left else 1.0, 1.0))
+	if shield:
+		model.hold_off_hand(null)
 	model.set_strike_animation(PICKUP_LEFT if left else PICKUP_RIGHT)
 	model.strike()
 	await get_tree().create_timer(PICKUP_TOUCH).timeout
 	_harvest(node)
 	while model.is_striking():
 		await get_tree().process_frame
+	if shield and held:
+		model.hold_off_hand(held.off_hand_scene.instantiate())
 	if held and held.strike:
 		model.set_strike_animation(held.strike)
 	_busy = false

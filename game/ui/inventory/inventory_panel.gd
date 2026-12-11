@@ -1,9 +1,10 @@
 extends Control
 ## Schermata Zaino (bozza kit D del canvas UI, docs/ui.md): griglia 6×5 a sinistra con scheda dell'oggetto scelto,
-## slot d'equipaggiamento attorno al posto del personaggio 3D. Per ora si equipaggia solo la mano destra.
+## slot d'equipaggiamento attorno al posto del personaggio 3D. Per ora si equipaggia solo l'arma:
+## uno slot unico, anche per armi in due parti come spada e scudo (docs/gameplay.md → "Slot arma unico").
 
 const EQUIP_LEFT := ["Testa", "Torso", "Mani", "Gambe"]
-const EQUIP_RIGHT := ["Piedi", "Schiena", "Mano dx", "Mano sx"]
+const EQUIP_RIGHT := ["Piedi", "Schiena", "Arma"]
 const DOUBLE_TAP_MS := 350
 
 var _player: Node
@@ -26,7 +27,7 @@ func _ready() -> void:
 		for part: String in column[1]:
 			var slot := _equip_slot(part)
 			column[0].add_child(slot)
-			if part == "Mano dx":
+			if part == "Arma":
 				_hand = slot.get_child(1)
 				_hand.pressed.connect(_on_hand_pressed)
 
@@ -60,7 +61,7 @@ func _select(index: int) -> void:
 	_refresh()
 
 
-## Doppio tocco su «Mano dx» = l'oggetto torna nello zaino (come per impugnarlo).
+## Doppio tocco su «Arma» = l'oggetto torna nello zaino (come per impugnarlo).
 func _on_hand_pressed() -> void:
 	var now := Time.get_ticks_msec()
 	if now - _hand_tap < DOUBLE_TAP_MS:

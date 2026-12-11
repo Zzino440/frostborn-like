@@ -13,6 +13,9 @@ enum Kind { RESOURCE, TOOL, WEAPON }
 @export var icon: Texture2D            ## render del modello (art/catalog.md); null = segnaposto col nome
 @export var max_stack := 1             ## 1 per attrezzi e armi
 @export var held_scene: PackedScene    ## modello da mettere in mano; null = non si impugna
+## Seconda parte dell'arma, nella mano sinistra (es. lo scudo di «spada e scudo»): l'arma resta un oggetto solo,
+## in un solo slot (docs/gameplay.md → "Slot arma unico"). null = la sinistra resta libera.
+@export var off_hand_scene: PackedScene
 @export var strike: Animation          ## colpo con l'oggetto in mano (assets/third_party/human_pack/strike_*.tres); null = nessun colpo
 @export var impact_time := 0.0         ## secondi dall'inizio del colpo in cui l'attrezzo tocca il bersaglio
 ## Dove sta il centro del bersaglio rispetto ai piedi (x, z locali, il PG guarda verso -z): il colpo è cotto

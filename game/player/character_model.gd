@@ -27,14 +27,17 @@ const FIDGET_WAIT := Vector2(5.0, 10.0)   ## secondi da fermo prima di una varia
 const FIDGET_FADE := 0.4
 const IDLE_SPEED := 0.05                   ## sotto questa velocità (m/s) il personaggio è fermo
 const RIGHT_ARM := ["RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand"]
+const LEFT_ARM := ["LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand"]
 @export var appearance: CharacterAppearance
 
 var body: BodyProfile                  ## il corpo scelto nell'aspetto, con la sua taratura
 var skeleton: Skeleton3D
 var hand_r: BoneAttachment3D           ## qui si agganciano attrezzi e armi tenuti in una mano
+var hand_l: BoneAttachment3D           ## seconda parte dell'arma (scudo)
 
 var _tree: AnimationTree
 var _held: Node3D
+var _off_hand: Node3D
 var _fading := false                   ## colpo interrotto che sta sfumando: non conta più come colpo in corso
 var _chain_input := 0                  ## quale delle due copie della clip del colpo sta suonando
 var _speed := 0.0
@@ -126,6 +129,10 @@ func _ready() -> void:
 	hand_r.name = "HandR"
 	hand_r.bone_name = body.hand_bone
 	skeleton.add_child(hand_r)
+	hand_l = BoneAttachment3D.new()
+	hand_l.name = "HandL"
+	hand_l.bone_name = &"LeftHand"
+	skeleton.add_child(hand_l)
 
 	_setup_animations(model)
 	_add_xray(model)
@@ -177,6 +184,24 @@ func hold(item: Node3D) -> void:
 	hand_r.add_child(item)
 	_add_xray(item)
 	item.transform = _socket(body.hand_socket(), grip) * (grip.transform.affine_inverse() if grip else Transform3D.IDENTITY)
+
+
+## Seconda parte dell'arma nella mano sinistra (null = sinistra libera). Le variazioni del fermo non muovono più
+## il braccio sinistro. Provvisorio finché non c'è il primo scudo: il suo punto "Grip" va sull'origine dell'osso
+## LeftHand, senza taratura né posa di trasporto (docs/character.md → "Seconda mano").
+func hold_off_hand(item: Node3D) -> void:
+	if _off_hand:
+		_off_hand.queue_free()
+	_off_hand = item
+	var fidget := (_tree.tree_root as AnimationNodeBlendTree).get_node(&"fidget") as AnimationNodeOneShot
+	for bone in LEFT_ARM:
+		fidget.set_filter_path(NodePath("%GeneralSkeleton:" + bone), item == null)
+	if not item:
+		return
+	hand_l.add_child(item)
+	_add_xray(item)
+	var grip := item.get_node_or_null("Grip") as Node3D
+	item.transform = grip.transform.affine_inverse() if grip else Transform3D.IDENTITY
 
 
 ## Punto di presa della mano per il manico di questo Grip: chiude le dita

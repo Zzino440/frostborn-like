@@ -116,6 +116,11 @@ Due punti si allineano: il **punto di presa dell'oggetto** e quello **della mano
 - **Dita**: `CharacterModel.hold(oggetto)` porta le dita della destra tra mano rilassata (quella del fermo `Idle01`) e chiusa in presa (`pose_grip_hands.tres`, dalla posa `ObjectGripHands01` dei pacchetti Human, cotta con `tools/godot/bake_pose.gd`; fino al 2026-12-09 erano `A_TPose` e `Idle` Quaternius) secondo `handle_diameter`: 4 cm = chiusa (`grip_closed_diameter`), 10 cm = aperta (`grip_open_diameter`); un manico più spesso sposta anche l'asse lontano dal palmo. Filtro solo sulle ossa delle dita, il resto del corpo continua ad animarsi. `hold(null)` = mani vuote.
 - Cambiando corpo si ritara solo il suo `BodyProfile` (vedi "Taratura del corpo"); oggetti e posa delle dita restano validi (profilo umanoide).
 
+### Seconda mano
+
+- **Slot arma unico** ([gameplay.md](gameplay.md) → Decisioni): un'arma in due parti (spada e scudo) è un oggetto solo; la seconda parte è `ItemData.off_hand_scene` e `CharacterModel.hold_off_hand(nodo)` la aggancia all'osso `LeftHand` (`hand_l`). Con la sinistra occupata le variazioni del fermo non muovono il braccio sinistro.
+- **Provvisorio** (2026-12-11, nessuno scudo ancora): il punto `Grip` dello scudo va sull'origine dell'osso, senza taratura. Col primo scudo: punto di presa della sinistra (o dell'avambraccio), posa di trasporto cotta come `carry_two_handed`, colpi e parata dai pacchetti (`Attack1H`, `AttackShield`, `BlockShield01`).
+
 ### Lancia a una mano
 
 Nel sandbox **2 → Spazio / Affonda**. La destra solleva e arretra la lancia v01, poi la distende in avanti all'altezza del petto; la sinistra controbilancia, i piedi restano in appoggio. Massima estensione a 0,40 s, ritorno alla locomozione a 0,84 s. `tools/godot/bake_spear_thrust.gd` cuoce `game/player/spear_thrust.tres` sul Quaternius; le dita mantengono la presa impostata dal `Grip`. Solo animazione, senza danni o hitbox.
