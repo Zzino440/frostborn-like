@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://game/player/footsteps.gd" id="8"]
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_grass.tres" id="9"]
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_forest.tres" id="10"]
+[ext_resource type="Script" path="res://game/player/equipment.gd" id="11"]
+[ext_resource type="Script" path="res://game/systems/combat/health.gd" id="12"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.3
@@ -32,6 +34,12 @@ appearance = SubResource("appearance")
 
 [node name="Inventory" type="Node" parent="."]
 script = ExtResource("7")
+
+[node name="Equipment" type="Node" parent="."]
+script = ExtResource("11")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("12")
 
 [node name="Footsteps" type="Node3D" parent="." node_paths=PackedStringArray("model")]
 script = ExtResource("8")

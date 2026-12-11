@@ -1,0 +1,8 @@
+outfit base del PG (art/concept/items/wear/base) (riferimento di forme e colori per i 5 capi: cuffia di lana, tunica con cintura, braghe di tela, fasce/guanti di cuoio, stivali con lacci); fronte e retro, FRAMING_WEAR
+prompt:
+a burly broad-chested nordic viking man with a massive stocky build, thick arms and legs, short dark brown beard, wearing simple everyday cloth and leather clothes, no armor, no weapons, no cloak: on the head a close-fitting knitted grey-brown wool cap covering the top of the head and the ears; on the torso a long-sleeved muted dark green wool tunic reaching mid-thigh, fitted to the body, with a wide brown leather belt and a simple iron buckle at the waist; on the hands brown leather wraps around the wrists and forearms with fingerless leather gloves; on the legs loose undyed light brown linen trousers, tucked into the boots; on the feet calf-high soft brown leather boots with crisscross leather laces wrapped up to the calf, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, character turnaround sheet, the same character shown twice side by side, full body front view on the left and full body back view on the right, standing straight in a relaxed A-pose with arms slightly away from the body, feet slightly apart, whole figure visible from head to feet, orthographic view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 581734
+batch: 4
+workflow: klein4b_t2i
+prompt_id: ba7e49bd-d59f-428e-87b4-d7e6376a5b05
+file: comfy/output/ba7e49bd_000.png

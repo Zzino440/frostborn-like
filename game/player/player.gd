@@ -20,6 +20,8 @@ signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
 @onready var model: CharacterModel = $Visual/CharacterModel
 @onready var inventory: Inventory = $Inventory
+@onready var equipment: Equipment = $Equipment
+@onready var health: Health = $Health
 
 var held: ItemData                     ## oggetto in mano (null = mani vuote)
 var target: ResourceNode               ## nodo risorsa più vicino a portata
@@ -43,6 +45,10 @@ var _reach_query := PhysicsShapeQueryParameters3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
+func _ready() -> void:
+	equipment.changed.connect(_on_equipment_changed)
+
+
 ## Mette in mano un oggetto dello zaino (null = mani vuote). Non a metà colpo.
 ## L'oggetto esce dallo zaino; quello che era in mano ci torna. Zaino pieno = resta tutto com'era.
 func hold_item(item: ItemData) -> void:
@@ -59,6 +65,38 @@ func hold_item(item: ItemData) -> void:
 		model.set_strike_animation(item.strike)
 	_show_held()
 	held_changed.emit(held)
+
+
+## Indossa un vestito dello zaino nel suo slot. Esce dallo zaino; quello che era nello slot ci torna
+## (c'è sempre posto: il pezzo nuovo ha appena liberato il suo).
+func wear_item(item: ItemData) -> void:
+	if not item or not item.can_wear() or equipment.get_item(item.slot) == item:
+		return
+	var previous := equipment.get_item(item.slot)
+	inventory.remove_item(item)
+	if previous and inventory.add_item(previous) > 0:
+		inventory.add_item(item)
+		return
+	_set_wear(item.slot, item)
+
+
+## Toglie il pezzo dello slot e lo rimette nello zaino. Zaino pieno = resta indossato.
+func unwear(slot: ItemData.Slot) -> void:
+	var item := equipment.get_item(slot)
+	if not item or inventory.add_item(item) > 0:
+		return
+	_set_wear(slot, null)
+
+
+## Equipaggiamento, modello e protezione insieme. Il corpo è maschile finché non c'è quello femminile.
+func _set_wear(slot: ItemData.Slot, item: ItemData) -> void:
+	equipment.set_item(slot, item)
+	model.set_wear(slot, item.wear_male if item else null, item.hides if item else PackedStringArray())
+
+
+func _on_equipment_changed() -> void:
+	health.defense = equipment.get_stat(StatModifier.Stat.DEFENSE)
+	health.damage_reduction = equipment.get_stat(StatModifier.Stat.DAMAGE_REDUCTION)
 
 
 ## Rimette in mano i modelli dell'arma: destra e, se l'arma ce l'ha, sinistra (scudo).

@@ -19,15 +19,17 @@ Categoria → prefisso file e cartella (vedi `art/README.md`):
 | `plant` | `environment/plants` |
 | `rock` | `environment/rocks` |
 | `ore` | `environment/ores` |
+| `wear` | `items/wear/<outfit>` (vestiti e armature; concept = outfit intero sul PG con `FRAMING_WEAR`, fronte e retro; inbox `wear_outfit_<outfit>`, file `wear_outfit_<outfit>_concept_candN.png`; regole in `docs/character.md` → "Outfit: capi, nomi e rarità") |
 
 Se la categoria non esiste ancora, chiedila all'utente e poi aggiungila qui, in `art/README.md` e in `art/style-guide.md`.
 Chiedi solo se è davvero ambiguo; altrimenti procedi.
 
 ## 2. Scrivere il prompt
-Leggi `art/style-guide.md` (sempre: può essere cambiata). Prompt = descrizione fisica dell'oggetto + `STYLE_OBJECT` + `FRAMING`.
+Leggi `art/style-guide.md` (sempre: può essere cambiata). Prompt = descrizione fisica dell'oggetto + `STYLE_OBJECT` + `FRAMING` (per `wear`: `FRAMING_WEAR`).
 - La descrizione dice **la forma** in modo esplicito (parti, proporzioni, cosa c'è a destra e a sinistra): FLUX segue la forma solo se la descrivi. Es. per il piccone ha funzionato "T-shaped head, long curved double-ended pick, pointed spike on both sides".
 - Oggetti da impugnare (strumenti, armi): aggiungi `long straight slender wooden handle` e descrivi la testa come parte separata e più larga; regole in `art/style-guide.md` → "Oggetti da impugnare".
 - Materiale: per la variante `base` usa ferro/legno standard della style guide; per altre varianti la frase della tabella materiali.
+- Vestiti (`wear`): il PG vestito, uomo dalla corporatura massiccia, con ogni capo descritto per parte del corpo (testa, torso, mani, gambe, piedi): forma, lunghezza, materiale, colore. Capi aderenti al corpo: si modellano dalla sua superficie.
 - Mai nomi di giochi esistenti.
 - Se esiste già un concept approvato della stessa categoria (`art/concept/...`), mantieni coerenti manico, materiali e inquadratura.
 

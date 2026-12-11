@@ -27,3 +27,17 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | music_base | audio/music/base | a (orchestrale fantasy: corno, archi, coro maschile) | n/a | v01 (ACE-Step 1.5 XL turbo, 150 s, OGG q6 -16 LUFS; origine nel .txt) | n/a | completo |
 | music_base | audio/music/base | b (orchestrale fantasy: violoncello, coro femminile, arpa) | n/a | v01 (come a) | n/a | completo |
 | rock_ore | environment/rocks/ore | base (cristalli di minerale dei giacimenti: gruppetto `lump` + scheggia della vena `vein`, senza texture, colore da `ore_crystal.gdshader`: ferro, rame) | n/a (procedurale) | v02 (`tools/blender/make_ore_lump.py`: blocchi tozzi, gruppetto 96 tris, scheggia 24 tris, .obj; v01 a lente liscia superato) | n/a | modello ok (da rifinire: `TODO.md`) |
+
+## Outfit (vestiti)
+
+Indice degli outfit completi: un concept per outfit, un capo per slot, ogni capo con modello e icona suoi. Regole su nomi, capi e rarità: `docs/character.md` → "Outfit: capi, nomi e rarità". Rarità provvisoria (il sistema di rarità di tutti gli oggetti è da fare, `TODO.md`): `common`, `uncommon`, `rare`, `epic`, `legendary`.
+
+| Outfit | Rarità | Materiali e colori | Concept | Testa | Torso | Mani | Gambe | Piedi | Stato |
+|---|---|---|---|---|---|---|---|---|---|
+| base (di partenza) | common | lana grigio-bruna, lana verde scuro, cuoio bruno, tela di lino grezza | v01 (`art/concept/items/wear/base/`) | `wear_cap_base` | `wear_tunic_base` (con cintura) | `wear_gloves_base` (fasce e guanti senza dita) | `wear_trousers_base` | `wear_boots_base` (con lacci) | concept ok |
+
+Una riga per capo (`wear_<capo>_<outfit>`, cartella `items/wear/<outfit>`) si aggiunge qui sotto quando arriva il suo modello:
+
+| Capo | Outfit | Slot | Modello | Icona | Stato |
+|---|---|---|---|---|---|
+| `wear_tunic_base` | base | torso | v01 (`tools/blender/make_wear.py -- tunic`, 1.656 tris, tinta unita: lana verde + cintura di cuoio) | da fare | modello da approvare (sandbox) |

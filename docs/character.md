@@ -36,7 +36,7 @@ Per questo sul corpo provvisorio si fanno **solo 1–2 vestiti di prova**: la pr
 Player (CharacterBody3D)
 └─ Visual
    └─ CharacterModel ── Skeleton3D (profilo umanoide)
-      ├─ corpo a pezzi: head, torso, arms, hands, pelvis (mutande), legs, feet
+      ├─ corpo a pezzi body_<regione>: head, torso, upperarm, forearm, hands, pelvis (mutande), thigh, shin, feet
       ├─ hair, beard (pezzi intercambiabili)
       ├─ vestiti negli slot: head, chest, hands, legs, feet, back (mesh con pesi sullo stesso scheletro)
       └─ BoneAttachment3D: hand_r, hand_l, back → armi, attrezzi, scudo (oggetti rigidi)
@@ -55,7 +55,9 @@ Player (CharacterBody3D)
 - statistiche di gioco (calore, protezione, peso…);
 - mesh per corpo: una per `male`, una per `female`;
 - parti del corpo che nasconde;
-- varianti di materiale: stessa mesh, texture diversa.
+- outfit a cui appartiene (vedi sotto) e quindi la rarità.
+
+Un ricolore (stessa mesh, texture diversa) è un outfit nuovo che riusa le mesh di un altro.
 
 Un oggetto senza mesh (es. anello) cambia solo le statistiche.
 
@@ -69,15 +71,29 @@ Stessa convenzione di `art/README.md`; per ciò che dipende dal corpo si aggiung
 | Teste | `assets/characters/human/head/` | `char_head_<nome>_male_model_v01.glb` |
 | Capelli, barba | `assets/characters/human/hair/`, `…/beard/` | `char_hair_<nome>_model_v01.glb` |
 | Animazioni | `assets/characters/human/animations/` | `char_anim_<set>_v01.glb` |
-| Vestiti | `assets/items/wear/<oggetto>/` | `wear_tunic_leather_male_model_v01.glb` |
-| Dati dei vestiti | `data/items/wear/` | `wear_tunic_leather.tres` |
+| Concept dell'outfit | `art/concept/items/wear/<outfit>/` | `wear_outfit_base_concept_v01.png` |
+| Vestiti (modello, icona) | `assets/items/wear/<outfit>/` | `wear_tunic_base_male_model_v01.glb`, `wear_tunic_base_icon_v01.png` |
+| Dati dei vestiti | `data/items/wear/` | `wear_tunic_base.tres` |
 | Codice | `game/player/` (in `game/common/` quando servirà anche agli NPC) | |
+
+## Outfit: capi, nomi e rarità
+
+Decisione del 2026-12-11 (richiesta utente: outfit completi riconoscibili, nomi e materiali coerenti, una rarità per outfit).
+
+- **Outfit** = insieme coerente di capi (uno per slot: testa, torso, mani, gambe, piedi) disegnati insieme, con **un concept unico** (il PG vestito, fronte e retro) e **una rarità**. Ogni capo resta un oggetto a sé: si trova, si indossa e si mescola con capi di altri outfit; ha modello, icona e `.tres` suoi.
+- **Id del capo** = `wear_<capo>_<outfit>`: `<capo>` dice cos'è (vocabolario sotto), `<outfit>` a quale outfit appartiene. Il materiale **non** sta nell'id (lo dice l'outfit; nel nome mostrato sì: «Cuffia di lana»). Così `wear_*_base*` trova tutto un outfit e `wear_tunic_*` tutte le tuniche.
+- **Id dell'outfit**: una parola inglese che ne dice il carattere (`base` = outfit di partenza), mai la rarità né il materiale nel nome: la rarità può cambiare col bilanciamento.
+- **Cartelle per outfit**: concept in `art/concept/items/wear/<outfit>/`, modelli e icone in `assets/items/wear/<outfit>/`, dati in `data/items/wear/` (piatta, i nomi bastano). Un ricolore che riusa le mesh di un altro outfit punta a quei `.glb`.
+- **Vocabolario dei capi** (si allarga solo quando serve un tipo davvero diverso): testa `cap`, `hood`, `helmet`; torso `tunic`, `coat`, `mail`; mani `gloves`, `bracers`; gambe `trousers`; piedi `boots`, `shoes`; schiena `cloak`.
+- **Rarità**: sistema unico per **tutti gli oggetti**, si fa più avanti (`docs/gameplay.md` → "Da decidere", `TODO.md`). Per i vestiti vale per l'outfit: tutti i suoi capi la condividono. Livelli provvisori `common`, `uncommon`, `rare`, `epic`, `legendary`; l'outfit `base` è `common`.
+- Indice di tutti gli outfit con rarità, materiali, capi e stato: `art/catalog.md` → "Outfit". Punti aperti: "Da decidere" qui sotto.
 
 ## Come li faremo noi (dopo la base provvisoria)
 
 - **Corpi**: MPFB2 → proporzioni nostre → texture proiettata dal concept del PG e ritoccata.
 - **Teste, capelli, barba, elmi**: pipeline attuale (`asset-concept` → TRELLIS.2 → Blender), pezzi rigidi agganciati all'osso della testa.
 - **Vestiti**: in Blender. Aderenti: superficie del corpo duplicata, gonfiata e modellata. Larghi (mantello, gonna della tunica): modellati o da TRELLIS.2, poi adattati. Pesi copiati dal corpo (script). Versione donna trasferita da quella uomo con Surface Deform (possibile perché i due corpi hanno la stessa topologia). Dopo il primo riuscito: skill `asset-outfit`.
+  - **Tunica `base` v01** (2026-12-11, approvata dall'utente): `tools/blender/make_wear.py -- tunic` sul file del corpo. Busto e maniche = facce del corpo da gioco v04 (torso, braccia, bacino, più collo e polsi abbondanti), decimate e gonfiate di 1,5 cm; orli netti con piani: scollo inclinato (1,56 m al centro, più basso davanti, solo entro 12 cm dal collo: più largo bucava il trapezio) **sopra** il confine torso/testa, così la pelle del collo chiude l'apertura; polsini a 0,60 m dal centro. Sotto la cintura (1,07 m) la gonna fino a metà coscia (0,74 m) è un tubo di 5 anelli sul contorno convesso di bacino e cosce, svasato di 5 cm. Pesi: busto dal corpo; gonna 25% bacino + 75% osso più vicino (con 50% di bacino la coscia usciva dal davanti nella corsa). Cintura = fascia separata (60% bacino, 40% spina). Le facce aggiunte (gonna, cintura) si orientano verso fuori una per una: un ricalcolo su tutto il busto aperto girava facce vicino allo scollo, e in Godot il retro non si disegna. 1.656 triangoli, materiali a tinta unita `wear_tunic_wool` e `wear_belt_leather` (texture: da fare). Nasconde `torso`, `upperarm`, `forearm`. Controllo: render in Blender con il retro nascosto su riposo, due fotogrammi di `Run01_naturale` e `Idle01`, poi screenshot dal sandbox.
 - **Animazioni**: Universal Animation Library; azioni specifiche (abbattere, picconare) da fonti esterne con retarget o keyframe in Blender. `AnimationTree` con busto e gambe separati per ridurre il numero di animazioni.
 
 ## Base provvisoria (fatta il 2026-12-08)
@@ -214,6 +230,11 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 - Da fermo l'attrezzo sta in orizzontale in avanti: la posa `Idle` di Quaternius tiene i pugni girati (da ricontrollare col nuovo `Idle01` del pacchetto Human). Serve una posa/animazione "fermo con attrezzo" (almeno per il braccio destro).
 - Trasporto in spalla: una sola posa ferma, in corsa il braccio destro non oscilla. Se sembra rigido si cuociono 2–3 pose (fermo, passo, corsa) con lo stesso strumento e si fondono come la locomozione.
 
+## Da decidere
+
+- **Outfit** (vedi "Outfit: capi, nomi e rarità"): bonus per l'outfit completo (sì/no, quale); se serve un `.tres` dell'outfit (elenco dei capi, rarità, bonus) o bastano i capi; come mostrare nello Zaino a quale outfit appartiene un capo.
+- **Rarità dei vestiti**: si decide col sistema di rarità di tutti gli oggetti (`docs/gameplay.md` → "Da decidere"); qui resta da capire se salendo di rarità cambiano anche i materiali e il dettaglio dei capi (style guide).
+
 ## Piano
 
 **Corpo nuovo (dal 2026-12-09), in ordine:**
@@ -226,9 +247,10 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
    - **Forma v02, più massiccia** (2026-12-11, approvata dall'utente in Blender, da vedere nel sandbox): `char_body_base_male_model_v02.glb` (9.800 triangoli), il profilo punta a questo; il v01 resta accanto. Altezza e giunture invariate, quindi locomozione, colpi e posa in spalla non si ricuociono. Valori MPFB: `muscle` 1,0, `weight` 0,75, più i target di dettaglio `torso-muscle-dorsi-incr` 0,6, `torso-muscle-pectoral-incr` 0,5, `torso-vshape-incr` 0,4, `torso-scale-depth-incr` 0,3, `neck-scale-horiz-incr` 0,6, `neck-scale-depth-incr` 0,5, e per lato `upperarm-muscle-incr` 0,7, `upperarm-shoulder-muscle-incr` 0,7, `lowerarm-muscle-incr` 0,6, `upperleg-muscle-incr` 0,5, `lowerleg-muscle-incr` 0,5 (caricati con `TargetService.load_target`; solo target di volume, mai di lunghezza). Controllato in Blender su `Run01_naturale` e `Idle01` (braccia fuori dal busto) e nel sandbox su fermo e picconata. File (fuori da git): `…_v02_mpfb_grezzo.blend` (corpo MPFB con la forma, prima di `fit`; contiene solo gli oggetti, senza scena: si usa con Append di `char_body_mpfb` e `char_body_mpfb.rig` nel file del corpo) e `char_body_base_male_v02.blend` (copia del file di lavoro: v01 e v02 legati, versione da gioco nella collezione `forma_v02`, clip).
    - **Forma v03** (2026-12-11, da approvare con F5): l'utente vedeva le spalle «troppo impostate, indietro e larghe». Confronto nella posa di `Idle01` tra corpo v01 e v02: la posa è la stessa, la causa è soprattutto la **postura delle clip** (clavicole indietro e in su, braccia dietro il busto), in parte la forma. Nella forma: `torso-vshape-incr` 0, `torso-muscle-dorsi-incr` 0,25, `torso-muscle-pectoral-incr` 0,4, `upperarm-shoulder-muscle-incr` 0,3; il resto come v02. File `…_v03_mpfb_grezzo.blend` e `char_body_base_male_v03.blend` (il suo `.glb` non è mai entrato in git: sostituito dal v04). La correzione della postura provata insieme è stata tolta: vedi "Postura: clip come sono".
    - **Forma v04** (2026-12-11, nel gioco, da approvare con F5): l'utente vedeva il tricipite «innaturale e troppo grosso» nella corsa. Misurato a metà omero, a braccia in T: v01 11 cm avanti-dietro, v03 15 cm (quasi tutto sul retro), v04 13 cm. Per lato `upperarm-muscle-incr` 0,2 e `upperarm-scale-depth-decr` 0,5; il resto come v03. `char_body_base_male_model_v04.glb`, file `…_v04_mpfb_grezzo.blend`.
+   - **Corpo in parti, v05** (2026-12-11, per i vestiti; forma identica al v04): `tools/blender/split_body.py` divide il corpo da gioco in 9 mesh `body_<regione>` sullo stesso scheletro — `head` (con collo), `torso` (con clavicole), `pelvis` (mutande), `upperarm`, `forearm`, `hands`, `thigh`, `shin`, `feet`, destra e sinistra nello stesso oggetto. Ogni faccia va alla regione dell'osso con più peso (tagli sulle articolazioni, a zig-zag di qualche cm per la decimazione: gli orli dei vestiti devono scendere oltre il taglio); le mutande stanno tutte nel bacino. Le normali dei bordi vengono dal corpo intero (misurato sul `.glb`: 357 vertici di bordo, scarto massimo 0,03°), quindi il corpo nudo non mostra cuciture. Triangoli: testa 1.983, mani 2.013, piedi 1.590, torso 1.237, il resto 490–744. `char_body_base_male_model_v05.glb`, il profilo punta a questo; clip e posa in spalla non cambiano (stesso scheletro). `body_to_game.py` ora esporta già diviso. I vestiti nascondono le parti che coprono (vedi "Com'è fatto il personaggio").
    - **Dal corpo adattato a quello da gioco**: `tools/blender/body_to_game.py` → `build("v03", "v04", {target: peso})` fa tutto il giro in Blender dal vivo (forma, `fit`, copia da gioco, export); a mano restano `.glb.import` e profilo. Cosa fa: copia del corpo, `Decimate` a 9.800 triangoli applicato prima dell'`Armature`, materiali `char_skin` e `char_underwear` (le mutande si riprendono dal modello precedente: faccia più vicina), export glTF di `Armature` + mesh senza animazioni; il `.glb.import` è quello del v01 senza la riga `uid`.
    - ~~Dita e colpi di piccone e accetta dai pacchetti~~ (fatti il 2026-12-09, vedi "Colpi a due mani dai pacchetti Human"; da approvare nel sandbox).
-   - Da fare: lancia (decidere una o due mani), pelle e texture nel nostro stile, occhi, capelli/barba, divisione in parti, peso dell'oggetto in mano (mescola graduale per braccio, vedi sotto). Licenza dei modelli MPFB esportati ancora da verificare.
+   - Da fare: lancia (decidere una o due mani), pelle e texture nel nostro stile, occhi, capelli/barba, ~~divisione in parti~~ (v05), peso dell'oggetto in mano (mescola graduale per braccio, vedi sotto). Licenza dei modelli MPFB esportati ancora da verificare.
    - **Peso dell'oggetto in mano** (idea dell'utente, da fare quando si rifà la posa in spalla): la mescola `carry` diventa graduale e per braccio — 0 = il braccio oscilla libero, 1 = fermo nella posa di trasporto — col valore preso dall'oggetto (basso per un coltello, medio per la lancia, alto per il piccone). Per i carichi pesanti (tronchi, casse) le clip a corpo intero `Carry01`.
 3. Agganci: mani su `B-handProp.R/.L`, schiena e fianchi per gli attrezzi riposti; convenzione di presa degli attrezzi uguale a quella dei modelli del pacchetto.
 4. `BodyProfile` del corpo nuovo, poi clip di lavoro e combattimento dall'inventario qui sopra al posto di quelle cotte a mano.

@@ -70,13 +70,9 @@ def build(src_version, out_version, targets, reference="char_body_base_male_game
         poly.use_smooth = True
     fitted.hide_set(True)
 
-    armature = bpy.data.objects["Armature"]
-    bpy.ops.object.select_all(action="DESELECT")
-    armature.select_set(True)
-    game.select_set(True)
-    bpy.context.view_layer.objects.active = armature
     out = os.path.join(PROJECT, "assets", "characters", "human", "body", "char_body_base_male_model_%s.glb" % out_version)
-    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_animations=False, export_skins=True, export_yup=True)
-    bpy.ops.object.select_all(action="DESELECT")
+    split_body = {"__name__": "split_body"}
+    exec(open(os.path.join(PROJECT, "tools", "blender", "split_body.py")).read(), split_body)
+    split_body["export_split"](game, out)  # corpo in parti body_<regione>, per i vestiti
     print("BODY %s: %d triangoli → %s" % (out_version, sum(len(p.vertices) - 2 for p in game.data.polygons), out))
     return game

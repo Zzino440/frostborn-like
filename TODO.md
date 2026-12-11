@@ -21,6 +21,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 
 - [ ] Combattimento, dopo le basi (`docs/gameplay.md` → "Combattimento: basi"): suono e particelle del colpo sul manichino (e sui mostri); barra del nemico agganciato in alto al centro (`docs/ui.md`); macchina a stati del PG col primo mostro (colpo subito, schivata, morte); rivedere lampo e oscillazione del manichino.
 - [ ] Icone delle varianti di ogni modello 3D (`asset-icon`).
+- [ ] Rarità degli oggetti, per tutti gli oggetti (più avanti): livelli, aspetto nello Zaino, effetto su statistiche e materiali, campo nei dati → `docs/gameplay.md` → "Da decidere". Per i vestiti: bonus dell'outfit completo e `.tres` dell'outfit → `docs/character.md` → "Da decidere".
 - [ ] Pino: variante `tall` con `tools/blender/make_pine_boughs.py`; concept `tall`/`dead`/`broken` da riallineare allo stile rado; vento sugli alberi in Godot.
 - [ ] Oggetti bassi per riempire la base (in ordine di resa): ciuffi d'erba alta (anche come mesh del terreno in Terrain3D), cespugli, felci, ceppi, tronchi a terra, fiori; poi in `tools/godot/bake_base_draft.gd` (`docs/world.md`).
 - [ ] Texture del sentiero per la prima mappa (`asset-texture`): forse superata, la base ora non ha sentieri disegnati.

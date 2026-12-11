@@ -4,7 +4,10 @@ extends Resource
 ## Gli oggetti si confrontano per riferimento (Godot tiene in cache i .tres caricati): mai duplicate() a runtime.
 
 ## WEAPON va sul pulsante Attacco; TOOL solo sul pulsante contestuale (accanto a un albero, una roccia…), docs/ui.md.
-enum Kind { RESOURCE, TOOL, WEAPON }
+## WEAR si indossa in uno slot del corpo (Zaino), uno per slot: un'armatura futura sostituisce il vestito.
+enum Kind { RESOURCE, TOOL, WEAPON, WEAR }
+## Slot del corpo per i vestiti (docs/character.md). BACK non è ancora attivo nello Zaino.
+enum Slot { HEAD, CHEST, HANDS, LEGS, FEET, BACK }
 
 @export var id := &""                  ## es. tool_pickaxe_base: lo stesso id di catalogo e asset
 @export var kind := Kind.RESOURCE
@@ -29,6 +32,16 @@ enum Kind { RESOURCE, TOOL, WEAPON }
 ## Danno, portata e passo verso il bersaglio dell'arma (game/systems/combat/attack_data.gd); null = non fa danni (attrezzi).
 @export var attack: AttackData
 
+@export_group("Indossabile")
+@export var slot := Slot.CHEST
+## Mesh con i pesi sullo scheletro del corpo, una per corpo; null = nessun modello (cambia solo le statistiche).
+@export var wear_male: PackedScene
+@export var wear_female: PackedScene
+## Parti del corpo nascoste quando è indossato: regioni `body_<regione>` (CharacterModel.BODY_REGIONS).
+@export var hides: PackedStringArray = []
+## Statistiche che aggiunge al personaggio finché è indossato.
+@export var modifiers: Array[StatModifier] = []
+
 
 func can_hold() -> bool:
 	return held_scene != null
@@ -38,3 +51,8 @@ func can_hold() -> bool:
 ## li prende in mano da solo il pulsante contestuale, il tempo del gesto.
 func can_equip() -> bool:
 	return kind == Kind.WEAPON and can_hold()
+
+
+## Vestiti e (più avanti) armature: si indossano dallo Zaino nel loro slot, anche senza modello.
+func can_wear() -> bool:
+	return kind == Kind.WEAR

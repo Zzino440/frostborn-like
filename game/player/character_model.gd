@@ -28,12 +28,18 @@ const FIDGET_FADE := 0.4
 const IDLE_SPEED := 0.05                   ## sotto questa velocità (m/s) il personaggio è fermo
 const RIGHT_ARM := ["RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand"]
 const LEFT_ARM := ["LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand"]
+## Parti del corpo diviso: mesh `body_<regione>` (L e R nella stessa mesh) che i vestiti nascondono (ItemData.hides).
+const BODY_REGIONS := ["head", "torso", "upperarm", "forearm", "hands", "pelvis", "thigh", "shin", "feet"]
 @export var appearance: CharacterAppearance
 
 var body: BodyProfile                  ## il corpo scelto nell'aspetto, con la sua taratura
 var skeleton: Skeleton3D
 var hand_r: BoneAttachment3D           ## qui si agganciano attrezzi e armi tenuti in una mano
 var hand_l: BoneAttachment3D           ## seconda parte dell'arma (scudo)
+var model: Node3D                      ## il corpo istanziato
+
+var _wear: Dictionary[int, Array] = {}                  ## slot → mesh del vestito montate sullo scheletro
+var _wear_hides: Dictionary[int, PackedStringArray] = {} ## slot → parti del corpo che il vestito nasconde
 
 var _tree: AnimationTree
 var _held: Node3D
@@ -116,7 +122,7 @@ func set_strike_animation(clip: Animation) -> void:
 
 func _ready() -> void:
 	body = appearance.body
-	var model := body.scene.instantiate() as Node3D
+	model = body.scene.instantiate() as Node3D
 	model.rotation.y = PI              # i modelli glTF guardano verso +Z, il gioco verso -Z
 	add_child(model)
 	skeleton = model.get_node("%GeneralSkeleton")
@@ -229,15 +235,41 @@ func _add_xray(root: Node) -> void:
 				mesh.set_surface_override_material(surface, material)
 
 
-## Sposta le mesh di un pezzo (capelli, barba…) sullo scheletro del corpo: si legano alle ossa per nome.
-func _attach(scene: PackedScene) -> void:
+## Veste lo slot (ItemData.Slot) con le mesh della scena, legate allo scheletro come i capelli; null = lo svuota.
+## Le parti del corpo in `hides` spariscono finché almeno un pezzo indossato le copre. Un corpo senza mesh
+## `body_<regione>` (mesh unica, come il v04) non nasconde nulla. Un vestito senza modello non nasconde nulla.
+func set_wear(slot: int, scene: PackedScene, hides: PackedStringArray) -> void:
+	for mesh: Node in _wear.get(slot, []):
+		mesh.queue_free()
+	_wear.erase(slot)
+	_wear_hides.erase(slot)
+	if scene:
+		_wear[slot] = _attach(scene)
+		_wear_hides[slot] = hides
+	var hidden := {}
+	for regions in _wear_hides.values():
+		for region in regions:
+			hidden[region] = true
+	for region in BODY_REGIONS:
+		var part := model.find_child("body_" + region, true, false) as Node3D
+		if part:
+			part.visible = not hidden.has(region)
+
+
+## Sposta le mesh di un pezzo (capelli, barba, vestiti) sullo scheletro del corpo: si legano alle ossa per nome.
+## Restituisce le mesh spostate (per toglierle). La sagoma (_add_xray) si mette prima di spostarle: dopo sono figlie dello scheletro.
+func _attach(scene: PackedScene) -> Array[MeshInstance3D]:
 	var source := scene.instantiate()
+	_add_xray(source)
+	var meshes: Array[MeshInstance3D] = []
 	for mesh: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
 		mesh.get_parent().remove_child(mesh)
 		mesh.owner = null
 		skeleton.add_child(mesh)
 		mesh.skeleton = NodePath("..")
+		meshes.append(mesh)
 	source.free()
+	return meshes
 
 
 func _setup_animations(model: Node3D) -> void:

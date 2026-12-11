@@ -1,5 +1,5 @@
 extends CanvasLayer
-## HUD di gioco (bozza "Esplorazione" kit D del canvas UI, docs/ui.md): joystick, Zaino in basso al centro,
+## HUD di gioco (bozza "Esplorazione" kit D del canvas UI, docs/ui.md): vita in alto a sinistra, joystick, Zaino in basso al centro,
 ## Attacco e 5 slot rapidi in basso a destra. Si aggiorna coi segnali del giocatore, mai a ogni frame.
 ## Slot rapidi provvisori: i primi 5 oggetti da impugnare dello zaino, in ordine (assegnarli a mano: da fare).
 ## Pulsante contestuale (Gather): compare vicino a un nodo risorsa se l'attrezzo giusto è nello zaino, ne mostra l'icona;
@@ -39,8 +39,16 @@ func bind(player: Node) -> void:
 	player.target_changed.connect(_refresh.unbind(1))
 	player.inventory.changed.connect(_refresh)
 	player.held_changed.connect(_refresh.unbind(1))
+	player.health.health_changed.connect(_show_health)
+	_show_health(player.health.health, player.health.max_health)
 	_inventory.bind(player)
 	_refresh()
+
+
+func _show_health(health: float, max_health: float) -> void:
+	%HealthBar.max_value = max_health
+	%HealthBar.value = health
+	%HealthText.text = "%d / %d" % [ceili(health), ceili(max_health)]
 
 
 func _unhandled_input(event: InputEvent) -> void:

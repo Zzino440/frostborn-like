@@ -25,6 +25,9 @@ Non nominare giochi esistenti nei prompt: descrivere solo le qualità visive.
 **FRAMING** (concept di oggetti singoli)
 > single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
 
+**FRAMING_WEAR** (concept di vestiti e outfit, categoria `wear`: il PG vestito, fronte e retro nella stessa immagine)
+> character turnaround sheet, the same character shown twice side by side, full body front view on the left and full body back view on the right, standing straight in a relaxed A-pose with arms slightly away from the body, feet slightly apart, whole figure visible from head to feet, orthographic view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
 Varianti di inquadratura (da usare quando serve):
 - per **TRELLIS / 3D**: preferire vista frontale o 3/4 con l'oggetto intero, senza ombre forti né oggetti accanto.
 - per **icone inventario**: NON dal concept. Render del modello 3D finale (una per variante di materiale) in Blender con un set fisso uguale per tutte: stessa camera 3/4, stessa luce, sfondo trasparente, 256 px, leggibile a 64 px. Il set è `tools/blender/render_icon.py` (asse lungo dell'oggetto a 45°, testa in alto a destra, rollio 30°, camera ortografica frontale 15° dall'alto, luce key/fill/rim, senza contorno), dalla versione alta del modello. Il concept ritagliato solo come segnaposto finché il 3D non esiste.
@@ -76,6 +79,7 @@ Manici/impugnature standard: `brown wooden handle wrapped in leather straps with
 
 - `items/tools` — piccone, accetta, … (strumenti per raccogliere risorse)
 - `items/weapons` — armi
+- `items/wear` — vestiti e armature indossabili (slot testa, torso, mani, gambe, piedi), raggruppati per outfit (`items/wear/<outfit>/`); concept = outfit intero sul PG con `FRAMING_WEAR`, file `wear_outfit_<outfit>_concept_vNN.png`. Dentro un outfit materiali e colori restano coerenti tra i capi
 - `environment/trees`, `environment/plants` (erba, cespugli), `environment/rocks`, `environment/ores` (minerali)
 
 Si aggiungono categorie quando serve la prima risorsa (vedi `art/README.md`).
@@ -123,6 +127,8 @@ Direzione **D – Moderna, vetro scuro** (scelta tra quattro sul canvas del wire
 - **Fondo scuro solo dove serve**: pannello obiettivi, joystick, Attacco, abilità, contestuale, slot rapidi, minimappa, ritratto, indicatori di stato. I pulsanti di menu (Missioni, Eroe, Opzioni, Crafting, Zaino, Costruisci, Corsa, Emote) sono **solo icona**, chiara con ombra scura (`drop-shadow`), senza fondo né bordo né scritta; l'area di tocco resta ≥56 px.
 - **Icone dei gesti nei pulsanti d'azione** (es. mano della raccolta): sagoma **piena** `#f2f2ee`, non a sole linee, così stanno accanto alle icone 3D degli attrezzi. Si prendono da game-icons.net (CC BY 3.0, in `assets/third_party/game_icons/` con `LICENSE.txt` e autore), ritoccate e ricentrate; disegnate a mano venivano brutte.
 - **Colore**: solo sulle azioni (attacco, contestuale, slot in mano, pulsante principale). Accento **ambra `#e3a24a`** con testo scuro `#15130f`. Vita `#d45a4a`, stamina `#e3c66a`; barre arrotondate su fondo `rgba(0,0,0,0.5)`.
+- **Barra della vita** (variante `HealthBar` del tema, `ProgressBar`): alta 12 px, riempimento `#d45a4a`, fondo `rgba(0,0,0,0.5)` con bordo 1 px `rgba(255,255,255,0.24)`, angoli 6 px. Sopra, «Vita» a sinistra e «69 / 100» a destra in Barlow Bold 17 px con ombra scura. In alto a sinistra dell'HUD, larga 330 px.
+- **Pillole delle statistiche** (variante `Pill`, `PanelContainer`): fondo `rgba(255,255,255,0.07)`, bordo 1 px `rgba(255,255,255,0.18)`, tutta arrotondata, margini 14×6 px; nome in grigio secondario 13 px, valore in Barlow Bold 14 px chiaro («Difesa 8», «Riduzione 15%»). Sotto il personaggio nello Zaino.
 - **Testo**: `#f2f2ee`, secondario `#b9bfbb`. Font **Barlow Condensed SemiBold** per i titoli, **Barlow** (Regular, SemiBold, Bold) per testi e numeri; licenza OFL, si includono nel gioco: file e `OFL.txt` in `assets/fonts/barlow/`.
 - **Niente**: cornici di legno, cuoio o pietra, borchie, font medievali o gotici, gradienti vistosi, copia di forme di altri giochi (slot a rombo, barre a freccia, ardesia blu).
 - In Godot si fa con `StyleBoxFlat` (colore, bordo, raggio, ombra) in un solo `Theme`: niente texture 9-slice, più leggero sul telefono.
@@ -153,6 +159,9 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 
 ## Storico decisioni
 
+- 2026-12-11 — barra della vita e pillole delle statistiche nel tema Godot (varianti `HealthBar` e `Pill`), riprese dalle schede `Esplorazione` e `InventarioD` del canvas: prima barra e prime statistiche del PG (vestiti con difesa e riduzione danni).
+- 2026-12-11 — outfit: capi `wear_<capo>_<outfit>`, cartelle per outfit, una rarità per outfit (richiesta utente: outfit completi riconoscibili e futura rarità). Regole in `docs/character.md` → "Outfit: capi, nomi e rarità", indice in `art/catalog.md` → "Outfit".
+- 2026-12-11 — nuova categoria `wear` (`items/wear`): il concept di vestiti e outfit è il PG vestito (uomo, corporatura massiccia), fronte e retro affiancati in A-pose (`FRAMING_WEAR`), per fissare forme e colori prima di modellare i capi in Blender sulla superficie del corpo v04.
 - 2026-12-09 — musica: indicazioni per una resa "umana" e organica (sezione "Musica"), come leve da usare sul problema sentito e non come divieti; riferimento = i tag della base v01, che sono venuti bene. Droni e vento ammessi come sottofondo morbido (richiesta utente: regole non rigide). Stile e reference si chiedono sempre all'inizio.
 
 - 2026-12-09 — musica: nei prompt audio (ACE-Step) si possono citare giochi esistenti come riferimento di stile (richiesta utente: "stile Skyrim / Crimson Desert", orchestrale fantasy, strumentale). Il divieto resta per i prompt di immagini e 3D. Primo tentativo folk-ambient scartato: ripetitivo e poco realistico.

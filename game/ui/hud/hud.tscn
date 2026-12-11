@@ -110,6 +110,42 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 8
 
+[node name="Vitals" type="VBoxContainer" parent="Root"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 24.0
+offset_right = 362.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Row" type="HBoxContainer" parent="Root/Vitals"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Root/Vitals/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"NameLabel"
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+text = "Vita"
+
+[node name="HealthText" type="Label" parent="Root/Vitals/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+text = "100 / 100"
+
+[node name="HealthBar" type="ProgressBar" parent="Root/Vitals"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HealthBar"
+value = 100.0
+show_percentage = false
+
 [node name="InventoryPanel" parent="Root" instance=ExtResource("5")]
 unique_name_in_owner = true
 layout_mode = 1

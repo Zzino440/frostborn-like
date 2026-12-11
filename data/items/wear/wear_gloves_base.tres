@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="2"]
+
+[sub_resource type="Resource" id="defense"]
+script = ExtResource("2")
+value = 1.0
+
+[sub_resource type="Resource" id="reduction"]
+script = ExtResource("2")
+stat = 1
+value = 0.02
+
+[resource]
+script = ExtResource("1")
+id = &"wear_gloves_base"
+kind = 3
+display_name = "Fasce di cuoio"
+description = "Fasce di cuoio avvolte su mani e polsi."
+slot = 2
+hides = PackedStringArray("hands")
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction")])
