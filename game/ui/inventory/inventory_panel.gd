@@ -11,6 +11,7 @@ const WEAR_SLOTS := {
 	"Gambe": ItemData.Slot.LEGS, "Piedi": ItemData.Slot.FEET,
 }
 const DOUBLE_TAP_MS := 350
+const TURN_SPEED := 0.01                ## radianti per pixel di trascinamento sul personaggio
 
 var _player: Node
 var _slots: Array[ItemSlot] = []
@@ -21,6 +22,9 @@ var _last_tap := 0
 var _equip_taps: Dictionary[ItemSlot, int] = {}   ## ultimo tocco su ogni slot d'equipaggiamento
 var _defense: Label
 var _reduction: Label
+var _preview: CharacterModel            ## copia del PG nel riquadro: mondo 3D suo, aggiornata a ogni cambio d'equipaggiamento
+var _preview_wear: Dictionary[int, ItemData] = {}
+var _preview_held: ItemData
 
 @onready var _grid: GridContainer = %Grid
 @onready var _name: Label = %ItemName
@@ -44,10 +48,16 @@ func _ready() -> void:
 				wear.pressed.connect(_on_equip_pressed.bind(wear, func(): _player.unwear(WEAR_SLOTS[part])))
 	_defense = _pill("Difesa")
 	_reduction = _pill("Riduzione")
+	%Preview.gui_input.connect(_on_preview_input)
+	visibility_changed.connect(_on_visibility_changed)
 
 
 func bind(player: Node) -> void:
 	_player = player
+	_preview = CharacterModel.new()
+	_preview.appearance = player.model.appearance
+	%Turntable.add_child(_preview)
+	_on_visibility_changed()
 	for i in player.inventory.size:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(0, 80)
@@ -113,6 +123,31 @@ func _refresh() -> void:
 	_description.text = item.description if item else ""
 	_action.visible = item != null and (item.can_equip() or item.can_wear())
 	_action.text = "Indossa" if item and item.can_wear() else "Impugna"
+	_sync_preview()
+
+
+## Il personaggio del riquadro porta quello che porta il PG. Solo i pezzi cambiati: set_wear ricrea le mesh.
+func _sync_preview() -> void:
+	if _player.held != _preview_held:
+		_preview_held = _player.held
+		_preview.equip(_preview_held)
+	for slot in _wear:
+		var item: ItemData = _player.equipment.get_item(slot)
+		if item != _preview_wear.get(slot):
+			_preview_wear[slot] = item
+			_preview.set_wear(slot, item)
+
+
+## Trascinando sul personaggio (dito o mouse) lo si gira.
+func _on_preview_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		%Turntable.rotate_y(event.relative.x * TURN_SPEED)
+
+
+## Zaino chiuso: il riquadro non si disegna (update mode del SubViewport) e il personaggio non anima.
+func _on_visibility_changed() -> void:
+	if _preview:
+		_preview.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
 
 
 ## Slot d'equipaggiamento 72×72 con la parte del corpo scritta sopra.
