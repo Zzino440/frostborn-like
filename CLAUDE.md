@@ -57,6 +57,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Musica: due brani nella base con dissolvenza (fatto, da sentire con F5; volume di sottofondo sul bus `Music`). Workflow (formato API): `comfy/workflows/acestep15xl_t2m.json` (testo → musica) e `acestep15xl_a2a.json` (ritocco "più umano" di un brano, denoise 0,55) → `docs/world.md` → Decisioni.
 - Suoni d'ambiente: nella base vento in loop, raffiche e uccelli a caso attorno alla camera (bus `Ambience`). Approvati a orecchio (bus a -20 dB); mancano picchio e corvo → `docs/world.md` → Decisioni.
 - Stato degli asset: `art/catalog.md`. Stato dei sistemi: `docs/ARCHITECTURE.md` → Sistemi. Ambiente installato: `art/README.md` → "Ambiente installato".
+- Combattimento: basi fatte (tenere premuto, auto-mira con passo, joystick che interrompe, danni a ventaglio, fermo immagine; manichini nella base). Da provare con F5 → `docs/gameplay.md` → "Combattimento: basi"; resto in "Da decidere" e `TODO.md`.
 - Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta, raccolta a mano di rami e sassi; prossimo: prima costruzione nella base).
 - Da fare: `TODO.md` → "Prossimi lavori".
 

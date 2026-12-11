@@ -26,6 +26,8 @@ enum Kind { RESOURCE, TOOL, WEAPON }
 ## chain_at = 0: riparte dall'inizio appena prima della dissolvenza finale.
 @export var chain_from := 0.0
 @export var chain_at := 0.0
+## Danno, portata e passo verso il bersaglio dell'arma (game/systems/combat/attack_data.gd); null = non fa danni (attrezzi).
+@export var attack: AttackData
 
 
 func can_hold() -> bool:

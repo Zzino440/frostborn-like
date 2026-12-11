@@ -36,6 +36,7 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_12.ogg" id="amb_bird_12"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_13.ogg" id="amb_bird_13"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_14.ogg" id="amb_bird_14"]
+[ext_resource type="PackedScene" path="res://game/world/dummy/training_dummy.tscn" id="training_dummy"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1
@@ -1069,3 +1070,14 @@ transform = Transform3D(0.70187985897064, 0.0, 0.96464467048645, 0.0, 1.19296884
 
 [node name="PickupStone120" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
 transform = Transform3D(-0.62913119792938, 0.0, -0.93120265007019, 0.0, 1.12380802631378, 0.0, 0.93120265007019, 0.0, -0.62913119792938, 14.831413269043, 0.44715386629105, -2.39770126342773)
+
+[node name="Dummies" type="Node3D" parent="."]
+
+[node name="TrainingDummy1" parent="Dummies" instance=ExtResource("training_dummy")]
+transform = Transform3D(0.921061, 0, -0.389418, 0, 1, 0, 0.389418, 0, 0.921061, -2.0, 0, 1.5)
+
+[node name="TrainingDummy2" parent="Dummies" instance=ExtResource("training_dummy")]
+transform = Transform3D(0.980067, 0, 0.198669, 0, 1, 0, -0.198669, 0, 0.980067, -0.5, 0, 0.9)
+
+[node name="TrainingDummy3" parent="Dummies" instance=ExtResource("training_dummy")]
+transform = Transform3D(0.621610, 0, -0.783327, 0, 1, 0, 0.783327, 0, 0.621610, -3.3, 0, 3.0)

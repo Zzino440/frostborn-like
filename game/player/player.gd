@@ -12,6 +12,7 @@ const PICKUP_RIGHT := preload("res://assets/third_party/human_pack/pickup_loot_r
 const PICKUP_LEFT := preload("res://assets/third_party/human_pack/pickup_loot_left.tres")
 const PICKUP_TOUCH := 0.42             ## secondi dall'inizio del gesto in cui la mano tocca terra
 const PICKUP_OFFSET := Vector2(0.12, -0.93)  ## dove tocca la mano destra rispetto al personaggio (x specchiata per la sinistra)
+const AIM_TIME := 0.12                 ## secondi per girarsi e fare il passo verso il bersaglio prima del colpo
 
 signal held_changed(item: ItemData)
 signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
@@ -22,8 +23,20 @@ signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata
 
 var held: ItemData                     ## oggetto in mano (null = mani vuote)
 var target: ResourceNode               ## nodo risorsa più vicino a portata
-var gathering := false                 ## pulsante contestuale tenuto premuto: colpi di fila
-var attacking := false                 ## pulsante Attacco tenuto premuto: colpi di fila
+## Pulsanti tenuti premuti: colpi di fila. Col joystick mosso i colpi non ripartono da soli (si cammina),
+## ma una pressione nuova colpisce lo stesso, anche se arriva a metà colpo (resta in attesa: `_pressed`).
+var gathering := false:
+	set(value):
+		if value and not gathering:
+			_gather_pressed = true
+		gathering = value
+var attacking := false:
+	set(value):
+		if value and not attacking:
+			_attack_pressed = true
+		attacking = value
+var _gather_pressed := false
+var _attack_pressed := false
 var _glide_speed := 0.0                ## m/s mentre si avvicina al bersaglio: le gambe camminano invece di scivolare
 var _busy := false                     ## a metà raccolta: niente movimento né cambio di bersaglio
 var _reach_query := PhysicsShapeQueryParameters3D.new()
@@ -59,13 +72,49 @@ func can_attack() -> bool:
 	return held != null and held.kind == ItemData.Kind.WEAPON and held.strike != null
 
 
-## Un colpo d'arma; finché `attacking` resta vero (pulsante tenuto premuto) i colpi continuano senza pause.
+## Colpi d'arma finché `attacking` resta vero e il joystick è fermo. A ogni colpo si gira verso il bersaglio
+## più vicino a portata e fa un passo verso di lui (_face_target); all'impatto colpisce il ventaglio davanti (Melee).
 func attack() -> void:
+	if not can_attack():
+		_attack_pressed = false
 	if not can_attack() or _busy or model.is_striking():
 		return
+	_attack_pressed = false
 	_busy = true
-	await _strike_loop(held, func() -> void: pass, func() -> bool: return attacking and can_attack())
+	var weapon := held
+	await _strike_loop(weapon, _melee_hit.bind(weapon),
+			func() -> bool: return attacking and held == weapon and not _move_input(),
+			_face_target.bind(weapon.attack))
 	_busy = false
+
+
+## Auto-mira: si gira verso il bersaglio vivo più vicino e avanza fino a `stop_distance` (al massimo `lunge`),
+## in AIM_TIME e senza attendere: il colpo parte insieme. Nessun bersaglio = colpisce dove guarda.
+func _face_target(data: AttackData) -> void:
+	if not data:
+		return
+	var health := Melee.find_target(self, data.reach + data.lunge)
+	if not health:
+		return
+	var to: Vector3 = (health.get_parent() as Node3D).global_position - global_position
+	to.y = 0.0
+	if to.length_squared() < 0.0001:
+		return
+	var step := clampf(to.length() - data.stop_distance, 0.0, data.lunge)
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(visual, "rotation:y", visual.rotation.y + wrapf(atan2(-to.x, -to.z) - visual.rotation.y, -PI, PI), AIM_TIME)
+	if step > 0.01:
+		tween.tween_property(self, "global_position", global_position + to.normalized() * step, AIM_TIME)
+
+
+## Impatto dell'arma: danno a chi sta nel ventaglio davanti, fermo immagine se ha preso qualcuno.
+func _melee_hit(weapon: ItemData) -> void:
+	if weapon.attack and Melee.hit(self, -visual.global_basis.z, weapon.attack) > 0:
+		Melee.hitstop(get_tree(), weapon.attack.hitstop)
+
+
+func _move_input() -> bool:
+	return Input.get_vector("move_left", "move_right", "move_up", "move_down").length_squared() > 0.01
 
 
 ## Attrezzo dello zaino (o in mano) che serve per il nodo (null = non c'è o manca l'attrezzo).
@@ -91,6 +140,7 @@ func gather() -> void:
 	var tool := tool_for(node)
 	if _busy or model.is_striking():
 		return
+	_gather_pressed = false
 	if node and not node.tool:
 		await _pick_up(node)
 		return
@@ -104,7 +154,7 @@ func gather() -> void:
 	model.hold_off_hand(null)                     # lo scudo si toglie il tempo del gesto: l'attrezzo è a due mani
 	var alive: WeakRef = weakref(node)            # la lambda non deve tenere il nodo: sparisce all'ultimo colpo
 	await _strike_loop(tool, _harvest.bind(node),
-			func() -> bool: return gathering and alive.get_ref() != null and not alive.get_ref().is_queued_for_deletion())
+			func() -> bool: return gathering and not _move_input() and alive.get_ref() != null and not alive.get_ref().is_queued_for_deletion())
 	_show_held()
 	if held and held.strike:
 		model.set_strike_animation(held.strike)
@@ -156,26 +206,46 @@ func _stand_at(node: ResourceNode, target_offset: Vector2) -> void:
 	_glide_speed = 0.0
 
 
-## Colpi di fila: a ogni colpo chiama on_impact all'impatto; se again() è ancora vero, a `chain_at`
-## il colpo riparte da `chain_from` sfumando (ItemData), così il gesto è continuo e non torna in posa.
-func _strike_loop(item: ItemData, on_impact: Callable, again: Callable) -> void:
-	var restart_at := item.chain_at if item.chain_at > 0.0 else item.strike.length - model.strike_fadeout()
-	restart_at = maxf(restart_at, item.impact_time)
+## Colpi di fila: a ogni colpo chiama on_swing (se c'è) alla partenza e on_impact all'impatto; se again() è
+## ancora vero, a `chain_at` il colpo riparte da `chain_from` sfumando (ItemData), così il gesto è continuo e non
+## torna in posa. Dopo l'impatto il joystick interrompe subito: il colpo sfuma e si cammina.
+func _strike_loop(item: ItemData, on_impact: Callable, again: Callable, on_swing := Callable()) -> void:
+	var chained := item.chain_at > 0.0   # senza punto di ripresa il colpo finisce e riparte da capo
+	var restart_at := maxf(item.chain_at if chained else item.strike.length, item.impact_time)
 	var time := 0.0
+	if on_swing.is_valid():
+		on_swing.call()
 	model.strike()
 	while true:
 		await get_tree().create_timer(maxf(item.impact_time - time, 0.0)).timeout
 		on_impact.call()
-		await get_tree().create_timer(restart_at - maxf(item.impact_time, time)).timeout
-		if not again.call():
+		if await _wait_unless_moving(restart_at - maxf(item.impact_time, time)) or not again.call():
 			break
-		time = item.chain_from
-		model.chain_strike(time)
+		if on_swing.is_valid():
+			on_swing.call()
+		if chained:
+			time = item.chain_from
+			model.chain_strike(time)
+		else:
+			while model.is_striking():
+				await get_tree().process_frame
+			time = 0.0
+			model.strike()
 	while model.is_striking():
-		if Input.get_vector("move_left", "move_right", "move_up", "move_down").length_squared() > 0.01:
+		if _move_input():
 			model.stop_strike()      # si muove mentre ripone l'attrezzo: la posa sfuma e riparte subito
 			break
 		await get_tree().process_frame
+
+
+## Attende `seconds` (tempo di gioco); true se nel frattempo il joystick si è mosso.
+func _wait_unless_moving(seconds: float) -> bool:
+	while seconds > 0.0:
+		if _move_input():
+			return true
+		await get_tree().process_frame
+		seconds -= get_process_delta_time()
+	return false
 
 
 ## Impatto dell'attrezzo: il materiale entra nello zaino; all'ultimo colpo il nodo non è più il bersaglio.
@@ -203,9 +273,9 @@ func _harvest(node: ResourceNode) -> void:
 func _physics_process(delta: float) -> void:
 	if not _busy:
 		_update_target()
-		if gathering:
+		if gathering and (_gather_pressed or not _move_input()):
 			gather()
-		elif attacking:
+		elif attacking and (_attack_pressed or not _move_input()):
 			attack()
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dir := Vector3(input.x, 0.0, input.y)
