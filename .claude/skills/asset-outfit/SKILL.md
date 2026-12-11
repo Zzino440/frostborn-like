@@ -224,7 +224,7 @@ Per un outfit nuovo: aggiungi la sua voce in `PALETTES`, i suoi materiali in `ma
 
 **Capelli e barba** non passano da `bake_wear.py`: `tools/blender/bake_hair.py` (concept unico su testa-manichino grigia,
 allineamento a punti fissi, gusci dalla testa densa tagliati lungo una curva, `skin_stubble.npy` per la pelle). Comandi,
-numeri e problemi in `docs/character.md` → Piano, punto 6.
+numeri e problemi nella skill `asset-hair`.
 
 ## Capi nuovi: come estendere `bake_wear.py`
 

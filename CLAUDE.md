@@ -38,6 +38,7 @@ L'editor tiene in memoria `.tres` e `.tscn` e, salvando, li riscrive con la sua 
 | Texture tileabile del terreno (erba, terra, sottobosco…) fino al test in Godot | `asset-texture` |
 | Modello 3D da gioco mobile partendo dal concept approvato (TRELLIS.2 → Blender → prova in Godot) | `asset-3d` |
 | Concept di un capo singolo (regole per il 3D) e modello 3D di un capo d'abbigliamento del PG dal concept approvato (TRELLIS.2 come scultura → mesh pulita dal corpo + bake di colore e normali → prova nel sandbox) | `asset-outfit` |
+| Capelli e barba del PG (concept su testa-manichino → TRELLIS.2 → gusci dalla testa + bake, sfumatura nella pelle, colore dal materiale → viewer) | `asset-hair` |
 | Icona inventario dal modello 3D approvato (render in Blender, set fisso) | `asset-icon` |
 | Creare o rifinire un'animazione del personaggio con attrezzi o equipaggiamento e verificarla nel sandbox | `animazione-personaggio` |
 | Musica di sottofondo di una mappa (stile e reference chiesti sempre, resa umana, OGG nella scaletta della mappa) | `asset-music` |
@@ -66,6 +67,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Musica: due brani nella base con dissolvenza (fatto, da sentire con F5; volume di sottofondo sul bus `Music`). Workflow (formato API): `comfy/workflows/acestep15xl_t2m.json` (testo → musica) e `acestep15xl_a2a.json` (ritocco "più umano" di un brano, denoise 0,55) → `docs/world.md` → Decisioni.
 - Suoni d'ambiente: nella base vento in loop, raffiche e uccelli a caso attorno alla camera (bus `Ambience`). Approvati a orecchio (bus a -20 dB); mancano picchio e corvo → `docs/world.md` → Decisioni.
 - Stato degli asset: `art/catalog.md`. Stato dei sistemi: `docs/ARCHITECTURE.md` → Sistemi. Ambiente installato: `art/README.md` → "Ambiente installato".
+- Struttura del PG consolidata (2026-12-11): gesti in `data/actions/` (`ActionData`), clip di base nel `BodyProfile`, ingressi unici `CharacterModel.equip` / `set_wear`. Da provare con F5 e sandbox; seguito in `TODO.md` → "Prossimi lavori" → `docs/character.md` → "Dati".
 - Combattimento: basi fatte (tenere premuto, auto-mira con passo, joystick che interrompe, danni a ventaglio, fermo immagine; manichini nella base). Da provare con F5 → `docs/gameplay.md` → "Combattimento: basi"; resto in "Da decidere" e `TODO.md`.
 - Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta, raccolta a mano di rami e sassi; prossimo: prima costruzione nella base).
 - Da fare: `TODO.md` → "Prossimi lavori".
