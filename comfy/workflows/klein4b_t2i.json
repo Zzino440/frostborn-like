@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/char_hair_beard"
+        "frostborn-like/wear_collar_base_fur"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "head and neck bust of a burly medieval nordic man made of smooth plain light grey clay with no skin colour, calm neutral face with closed mouth and closed eyes, he has short thick dark brown hair with a few warm chestnut highlights, short on top and loosely swept back, sides cut short just above the ears, the back reaching the nape, and a short neatly trimmed full boxed beard about two fingers long covering the jaw, chin and lower cheeks with a broad square bottom edge just under the chin, short moustache joined to the beard, hair and beard sculpted as soft rounded chunky clumps lying close to the head, matte, no long beard, no pointed tip, no curled moustache, no braids, no beads, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, painterly textures, muted warm natural colors, the bust only, cut cleanly at the base of the neck, no shoulders, no clothes, no stand, front three-quarter view, whole head visible and centered, floating, no shadow, soft studio lighting, isolated on plain light grey background, no text, clean silhouette"
+        "seamless tileable fur texture, flat close-up view looking straight at a pelt surface filling the whole image, shaggy wolf fur in muted warm grey-brown with darker tips and slightly lighter roots, chunky clumped fur locks of even size all flowing straight downward from top to bottom, overlapping like roof tiles, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no large objects, no text, no snow"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        4301,
+        7310,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              4301,
+              7310,
               "fixed"
             ]
           },

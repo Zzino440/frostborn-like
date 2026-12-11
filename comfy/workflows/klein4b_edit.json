@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/res_wood_log_edit"
+        "frostborn-like/wear_collar_base_edit_s33"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "res_wood_base_concept_cand1.png",
+        "wear_collar_base_concept_v01.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Change the color of the bark to a dark neutral grey-brown, like old dark spruce bark, with no red, no maroon and no green tones. Keep everything else exactly the same: same shape, pose, colors, lighting and background, same cracks in the bark, same pale cut end with growth rings, same small pale branch stub on the side.",
-        3003
+        "Make the fur short, dense and smooth like a sheared sheepskin, lying flat in a few large soft clumps, with no long loose hairs or wispy strands sticking out of the silhouette and a clean smooth outer edge. Keep the same collar shape, size and opening, the same muted warm grey-brown fur color with darker tips. Keep everything else exactly the same: same shape, pose, colors, lighting and background.",
+        33
       ]
     }
   ],

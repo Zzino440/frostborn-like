@@ -61,3 +61,4 @@ Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factor
 - L'output grezzo di TRELLIS (700k tris, texture 4096, ~40 MB) non va mai nel gioco: passa sempre da `--tris/--tex` + `finish_model.py`.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).
+- Fronde scure e chiare a caso con qualsiasi luce (pini, 2026-12-11): con `cull_disabled` Godot ribalta la normale sulle facce viste da dietro, e quasi tutte le cards dei rami dalla camera di gioco si vedono da dietro: le normali personalizzate verso l'esterno della chioma finivano puntate verso l'interno. `wind_sway_cutout.gdshader` ora annulla il ribaltamento (`if (!FRONT_FACING) NORMAL = -NORMAL;`): ogni shader a due facce per fogliame con normali personalizzate deve farlo.

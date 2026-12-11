@@ -674,7 +674,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        2048,
+        1024,
         "fixed"
       ],
       "widgets_values_named": {
@@ -1712,7 +1712,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        2048,
+        1024,
         64,
         0.71,
         1,
@@ -1767,7 +1767,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        2048,
+        1024,
         0.05,
         true
       ],
@@ -1949,7 +1949,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        60000,
+        3000,
         "midpoint"
       ],
       "widgets_values_named": {
@@ -2575,7 +2575,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        "char_hair_beard_short_concept_v01.png",
+        "wear_collar_base_concept_cand2.png",
         "image"
       ],
       "widgets_values_named": {
@@ -2730,7 +2730,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        "frostborn-like/char_hair_beard_3d_c1_hires",
+        "frostborn-like/wear_collar_base_3d_c1",
         "",
         1024,
         1024
