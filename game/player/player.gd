@@ -41,7 +41,8 @@ var _attack_pressed := false
 var _glide_speed := 0.0                ## m/s mentre si avvicina al bersaglio: le gambe camminano invece di scivolare
 var _busy := false                     ## a metà raccolta: niente movimento né cambio di bersaglio
 var dead := false                      ## vita a zero: niente comandi finché la vita non torna (Health.reset)
-var _reach_query := PhysicsShapeQueryParameters3D.new()
+var _step := Vector3.ZERO              ## spostamento dell'ultimo tick di fisica (per il movimento fluido del modello)
+var _reach_query :=PhysicsShapeQueryParameters3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -335,12 +336,20 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
+	var before := global_position
 	move_and_slide()
+	_step = global_position - before
 	model.set_move_speed(maxf(Vector2(velocity.x, velocity.z).length(), _glide_speed))
 
 	if dir.length_squared() > 0.01:
 		var yaw := atan2(-dir.x, -dir.z)
 		visual.rotation.y = lerp_angle(visual.rotation.y, yaw, 1.0 - exp(-turn_speed * delta))
+
+
+## La fisica muove il corpo 60 volte al secondo: sopra i 60 fps il modello resterebbe fermo un fotogramma su due
+## mentre la camera scorre (PG che vibra, poco nitido). Tra un tick e l'altro il modello percorre l'ultimo passo.
+func _process(_delta: float) -> void:
+	visual.position = -_step * (1.0 - Engine.get_physics_interpolation_fraction())
 
 
 ## Interroga la fisica invece di usare un Area3D: con Jolt le aree non vedono i corpi statici (alberi, rocce).
