@@ -164,6 +164,7 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 
 ## Storico decisioni
 
+- 2026-12-11 — outfit: tinte comuni per materiale decise per tutto l'outfit (outfit `base`: lana verde spenta, lana grezza beige, feltro grigio-bruno, un solo cuoio bruno per tutti i pezzi di cuoio) e ombre di contatto cotte con tutti i capi insieme, in una texture ORM che scurisce solo la luce ambiente (scelta dell'utente dopo una prova A/B contro l'ombra nel colore). Script `tools/blender/shade_outfit.py`, skill `asset-outfit` → passo 8.
 - 2026-12-11 — barra della vita e pillole delle statistiche nel tema Godot (varianti `HealthBar` e `Pill`), riprese dalle schede `Esplorazione` e `InventarioD` del canvas: prima barra e prime statistiche del PG (vestiti con difesa e riduzione danni).
 - 2026-12-11 — capi dei vestiti: ognuno ha un concept suo (`FRAMING_WEAR_PIECE`, capo vuoto su manichino invisibile con le maniche in T come il corpo a riposo) che va a TRELLIS.2, per avere dettaglio e texture veri. Il modello fatto solo dalla superficie del corpo resta il segnaposto per vestibilità e pesi (richiesta utente: la tunica a tinta unita era «molto poco dettagliata»).
 - 2026-12-11 — outfit: capi `wear_<capo>_<outfit>`, cartelle per outfit, una rarità per outfit (richiesta utente: outfit completi riconoscibili e futura rarità). Regole in `docs/character.md` → "Outfit: capi, nomi e rarità", indice in `art/catalog.md` → "Outfit".

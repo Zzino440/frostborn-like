@@ -244,6 +244,14 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 
 ## Piano
 
+**Outfit: rifinitura per realismo e coesione** (roadmap decisa con l'utente il 2026-12-11, dopo l'outfit `base` v01; in ordine di resa per costo, tutto leggero per il mobile):
+1. **Ombre di contatto cotte** — *fatto, v02 approvati il 2026-12-11*: `tools/blender/shade_outfit.py` (skill `asset-outfit` → passo 8) cuoce l'AO del PG vestito tutto insieme, divisa in ombra del capo su sé stesso (forte) e ombra degli altri capi (leggera, perché i capi si indossano anche da soli). L'AO va in una texture ORM (R occlusione, G ruvidità) che Godot applica solo alla luce ambiente: scelta dell'utente dopo la prova A/B contro l'AO moltiplicata nel colore (di giorno uguale, in pieno sole sembrava dipinta). Più sporcizia che cresce verso terra, nel colore. Costo: una texture 512 in più per capo.
+2. **Passata di colore sull'outfit intero** — *fatto, v02 approvati il 2026-12-11*: stesso script, ricolore per materiale verso tinte comuni decise con l'utente (`PALETTES["base"]`, albedo sRGB): lana verde h82 s0,22 v0,30, lana grezza beige h36 s0,22 v0,52, feltro h32 s0,14 v0,38, un solo cuoio bruno h20 s0,52 v0,34 (prima tunica più gialla, braghe bianco-rosate, cuoi più arancio e diversi tra loro).
+3. **Materiale per stoffa e cuoio**: ruvidità diversa (cuoio un po' lucido sui bordi consumati, lana opaca) e un filo di luce radente sulla stoffa (`Rim` di `StandardMaterial3D`). La ruvidità va nel canale G della texture ORM dei v02 (oggi costante 0,9), con le stesse maschere dei materiali di `shade_outfit.py`.
+4. **Pezzi che cambiano la sagoma** (dalla camera alta il PG si legge dalla sagoma, e i capi aderenti la lasciano uguale al corpo): per l'outfit `base` collo di pelliccia o sciarpa sulle spalle e borsa alla cintura. Pezzi rigidi su un osso, poche centinaia di triangoli; concept e modello come la cuffia.
+5. **Movimento secondario**: gonna della tunica e code delle cinghie con 2–4 ossa a molla (`SpringBoneSimulator3D`), niente simulazione di stoffa. Più lavoro: dopo.
+6. **Il resto del personaggio**: texture della pelle, capelli e barba (vedi sotto, "Da fare" del corpo nuovo): per la coesione conta più di ogni ritocco ai vestiti.
+
 **Corpo nuovo (dal 2026-12-09), in ordine:**
 1. ~~Prova del manichino del pacchetto con le nostre clip~~ (fatta: si muove come nel video; file di prova in `playground/sandbox/anim_candidates/locomotion/humanpack_mannequin*`).
 2. Corpo nostro in Blender dal vivo: proporzioni e scheletro del manichino, stile del progetto, diviso in parti per i vestiti.

@@ -1,0 +1,7 @@
+wear_cap_base, corpo maschile, v02 (approvato 2026-12-11; sostituisce v01 nel .tres, v01 resta accanto)
+origine: wear_cap_base_male_model_v01 (stessa mesh, UV, normali e pesi: cambia solo l'aspetto)
+metodo: skill asset-outfit, passo 8 (passata finale dell'outfit)
+finitura: tools/blender/shade_outfit.py -- art/blender/items/wear/base <inbox> (sul blend del corpo; tinte PALETTES["base"], AO in ORM), poi tools/blender/slim_model.py --tex 512
+risultato: 272 tris, colore + normali + ORM (R occlusione, G ruvidità 0,9) 512 JPEG, 100 KB
+versione alta (icone): art/blender/items/wear/base/wear_cap_base_male_model_v02_hires.glb (texture 1024)
+AO e quote per rifare la passata: art/blender/items/wear/base/shade_v02_work/ (--compose-only --work)

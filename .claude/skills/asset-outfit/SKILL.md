@@ -193,6 +193,30 @@ Usa `asset-approve` (parte "Modelli 3D") con queste differenze per i vestiti:
 - Questa skill: ogni problema nuovo e la sua soluzione in "Problemi noti"; per un capo nuovo, la sua riga in
   "Capi nuovi" passa da "piano" a "fatto" con i parametri veri.
 
+## 8. Passata finale dell'outfit (quando tutti i capi sono approvati)
+
+Ogni capo è cotto da solo: sembra appoggiato sugli altri e le tinte non si parlano. `tools/blender/shade_outfit.py`
+(deciso con l'utente il 2026-12-11, outfit `base` v02) riparte dalle `_vNN_hires.glb` **senza toccarle**:
+1. tutti i capi sul corpo, AO a distanza corta (5 cm) cotta due volte per capo: da solo con la pelle scoperta e con
+   gli altri capi; l'ombra che arriva dagli altri capi è tenuta leggera (`CROSS_FLOOR` 0,80);
+2. ricolore per materiale (maschere in `masks`) verso le tinte comuni dell'outfit (`PALETTES[<outfit>]`, sRGB HSV,
+   decise con l'utente) + sporcizia che cresce verso terra (`DIRT`);
+3. AO nel canale R di una texture ORM (G ruvidità): Godot la importa come AO con `ao_light_affect` 0, cioè scurisce
+   solo la luce ambiente. Scelta dell'utente dopo la prova A/B: col colore moltiplicato (`--ao-in color`) di giorno è
+   uguale, ma in pieno sole sembra dipinto e al buio non cambia.
+
+```
+blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/shade_outfit.py -- \
+    Z:/…/art/blender/items/wear/<outfit> Z:/…/art/_inbox/wear_outfit_<outfit>_shade [--outfit <outfit>] [--ver v02]
+# poi, per ogni capo: slim_model.py <…_v02_hires.glb> <…_v02_slim.glb> --tex 512
+```
+~1,5 min la prima volta (AO e quote in `_work/`), poi `--compose-only` rifà tinte e intensità in ~20 s. Il log
+`SHADE <capo> tinte: <materiale> %…% h…→… s…→… v…→…` dice quanta texture è finita in ogni materiale: se un materiale
+prende la parte sbagliata (es. cintura dentro la lana) correggi `masks`. Controllo in Godot con `character_viewer`
+(`--outfit=<outfit>` e un capo da solo con `--wear=…`, viste `front,threequarter,back` e `game`), confronto
+col prima. Poi approvazione come al passo 6 (vNN nuova), e le icone vanno rifatte dalle `_v02_hires.glb`.
+Per un outfit nuovo: aggiungi la sua voce in `PALETTES`, i suoi materiali in `masks` e i suoi `HIDES`.
+
 ## Capi nuovi: come estendere `bake_wear.py`
 
 `--item` sceglie tutto il resto. Per un capo nuovo:
@@ -288,5 +312,12 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
 - **Cuffia a 272 tris anche con `--tris` alto**: la mesh pulita non può avere più facce della testa del corpo da gioco
   sopra l'orlo; il dettaglio arriva dalla normal map.
 - `python -c` su più righe in Git Bash fallisce: `python - <<'EOF' … EOF`.
+- **Passata finale (`shade_outfit.py`), braghe da sole scure sopra e sotto**: l'AO con tutti i capi metteva l'ombra
+  della tunica e degli stivali anche quando non ci sono → AO divisa (capo su sé stesso forte, dagli altri capi leggera).
+  Il davanti scuro negli scatti del viewer è il lato in ombra rispetto al sole, non l'AO: confronta col retro.
+- **Texture estratta da Godot col nome sbagliato** (`…_cap_color.jpg` invece di `…_wear_cap_base_color.jpg`): l'export
+  glTF prende il nome dell'immagine dal file, non da `image.name` → il PNG si chiama `wear_<capo>_<outfit>_color.png`.
+- **`STATS` di `slim_model.py` con 80 triangoli in più** rispetto al log del bake: è la forma d'osso (Icosphere) che
+  Blender importa; il glb ha la stessa mesh.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).
