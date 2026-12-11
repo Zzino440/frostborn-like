@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/wear_collar_base_fur"
+        "frostborn-like/plant_fern"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "seamless tileable fur texture, flat close-up view looking straight at a pelt surface filling the whole image, shaggy wolf fur in muted warm grey-brown with darker tips and slightly lighter roots, chunky clumped fur locks of even size all flowing straight downward from top to bottom, overlapping like roof tiles, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no large objects, no text, no snow"
+        "a single fern frond seen straight from above, top-down orthographic view, the frond lies flat with its stem at the bottom center of the image and its tip at the top center, one thin green central stem with many pairs of narrow leaflets on both sides, leaflets long in the middle and short at the base and at the pointed tip, each leaflet finely toothed, elongated lance shaped outline, clear white gaps between the leaflets, deep muted green with slightly lighter yellow green tips, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse lighting, no cast shadows, isolated on pure white background, no text, no snow"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        7310,
+        51734,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              7310,
+              51734,
               "fixed"
             ]
           },

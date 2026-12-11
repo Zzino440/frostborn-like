@@ -14,7 +14,7 @@ const PRESETS := [
 		"sky_top": Color(0.42, 0.53, 0.66), "sky_horizon": Color(0.74, 0.78, 0.82),
 		"amb_sky": 1.0, "amb_color": Color(0, 0, 0), "amb_energy": 1.0,
 		"tonemap": Environment.TONE_MAPPER_FILMIC, "exposure": 1.0, "white": 1.0,
-		"saturation": 1.0, "contrast": 1.0, "glow": false,
+		"saturation": 1.0, "contrast": 1.0, "glow": false, "grade": [],
 		"fog_color": Color(0.78, 0.81, 0.84), "fog_density": 0.004, "clouds": 0.0,
 	},
 	{
@@ -24,6 +24,7 @@ const PRESETS := [
 		"amb_sky": 0.6, "amb_color": Color(0.55, 0.65, 0.80), "amb_energy": 1.0,
 		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
 		"saturation": 0.95, "contrast": 1.05, "glow": false,
+		"grade": [Color(0.0, 0.005, 0.02), Color(0.50, 0.50, 0.48), Color(1.0, 0.98, 0.94)],
 		"fog_color": Color(0.76, 0.81, 0.87), "fog_density": 0.004, "clouds": 0.45,
 	},
 	{
@@ -33,6 +34,7 @@ const PRESETS := [
 		"amb_sky": 0.5, "amb_color": Color(0.70, 0.75, 0.82), "amb_energy": 1.2,
 		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
 		"saturation": 0.82, "contrast": 1.0, "glow": false,
+		"grade": [Color(0.01, 0.015, 0.03), Color(0.48, 0.50, 0.52), Color(0.96, 0.98, 1.0)],
 		"fog_color": Color(0.74, 0.77, 0.80), "fog_density": 0.004, "clouds": 0.0,
 	},
 	{
@@ -42,6 +44,7 @@ const PRESETS := [
 		"amb_sky": 0.5, "amb_color": Color(0.45, 0.55, 0.78), "amb_energy": 1.0,
 		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.45, "white": 4.0,
 		"saturation": 1.0, "contrast": 1.08, "glow": true,
+		"grade": [Color(0.0, 0.01, 0.03), Color(0.515, 0.495, 0.465), Color(1.0, 0.975, 0.92)],
 		"fog_color": Color(0.82, 0.80, 0.78), "fog_density": 0.004, "clouds": 0.4,
 	},
 ]
@@ -50,6 +53,7 @@ const PRESETS := [
 @onready var _env: Environment = $WorldEnvironment.environment
 @onready var _clouds: Decal = $CloudShadows
 var _label: Label
+var _grade_on := false   # correzione colore spenta di default (da rivalutare, TODO.md); G in debug
 
 
 func _ready() -> void:
@@ -79,6 +83,7 @@ func apply(index: int) -> void:
 	_env.adjustment_enabled = true
 	_env.adjustment_saturation = p.saturation
 	_env.adjustment_contrast = p.contrast
+	_env.adjustment_color_correction = _grade_texture(p.grade) if _grade_on else null
 	_env.glow_enabled = p.glow
 	_env.glow_intensity = 0.3
 	_env.glow_hdr_threshold = 1.2
@@ -88,10 +93,27 @@ func apply(index: int) -> void:
 	_clouds.modulate.a = p.clouds
 
 
+## Correzione colore: curve per canale da tre toni (ombre, medi, luci); vuoto = nessuna.
+func _grade_texture(tones: Array) -> Texture2D:
+	if tones.is_empty():
+		return null
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	g.colors = PackedColorArray(tones)
+	var tex := GradientTexture1D.new()
+	tex.gradient = g
+	return tex
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if OS.is_debug_build() and key and key.pressed and not key.echo and key.keycode == KEY_L:
 		apply(preset + 1)
+		_show_name()
+	elif OS.is_debug_build() and key and key.pressed and not key.echo and key.keycode == KEY_G:
+		# confronto: correzione colore accesa/spenta sulla stessa luce
+		_grade_on = not _grade_on
+		apply(preset)
 		_show_name()
 
 
@@ -106,6 +128,7 @@ func _show_name() -> void:
 		_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		_label.add_theme_constant_override("outline_size", 6)
 		layer.add_child(_label)
-	_label.text = "Luce: " + PRESETS[preset].name + "   (L = prossima)"
+	var grade := "SÌ" if _env.adjustment_color_correction else "NO"
+	_label.text = "Luce: %s   (L = prossima)\nCorrezione colore: %s   (G = accendi/spegni)" % [PRESETS[preset].name, grade]
 	_label.modulate.a = 1.0
 	create_tween().tween_property(_label, "modulate:a", 0.0, 1.0).set_delay(2.5)

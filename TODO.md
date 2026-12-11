@@ -18,10 +18,10 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 ## Prossimi lavori
 
 - [ ] **Vento, seguito** (2026-12-11; fatto: pini, aghi e pulviscolo, nebbia → `docs/world.md` → "Vento visibile"): da provare con F5 (raffica che si vede = raffica che si sente, intensità e quantità di particelle); vento su vestiti, capelli e barba del PG; erba, cespugli e felci con `tools/godot/import_vegetation.gd` quando arrivano; forza e direzione del vento nei futuri `LightPreset` (es. coperto = più vento).
+- [ ] **Correzione colore per luce**: fatta ma spenta di default (`ambience.gd`, `_grade_on`); rivalutarla più avanti con F5 → tasto G, eventualmente ritarando i toni (C forse troppo caldo).
 - [ ] **Erba alta da rivalutare** (2026-12-11): texture approvata (`art/concept/environment/plants/grass/plant_grass_tuft_texture_v01.png`), ciuffo a cards provato (`tools/blender/make_plant_cards.py --kind grass`, 30 tris, 0,57 m) ma nella base si confondeva con la texture del terreno. Da rivedere con l'utente: più alta e fitta, punte più chiare, o niente erba 3D. Poi mesh 2 in `terrain_assets.tres` e regole in `_place_ferns` di `bake_base_draft.gd`.
 - [ ] **Atmosfera, altre idee** (2026-12-11; dopo ombre di nuvole e contatto a terra; tutte leggere per mobile):
   - ~~felci col vento~~ (fatte: instancer di Terrain3D, `-- --plants` → `docs/world.md` → "Felci a gruppetti"); cespugli bassi allo stesso modo;
-  - correzione colore (LUT) per ogni versione di luce nell'`Environment`: costo quasi nullo, più carattere a ogni luce;
   - uccelli/corvi che ogni tanto attraversano il cielo, legati ai canti che già si sentono;
   - foschia bassa a terra solo nella luce B (coperto): pochi piani trasparenti come la nebbia ai bordi, sottile (le trasparenze sovrapposte pesano sul telefono).
   - da evitare su mobile: raggi di luce volumetrici, SSAO, nebbia volumetrica; misurare sul telefono vento, nuvole e particelle.
