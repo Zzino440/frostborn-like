@@ -267,10 +267,14 @@ func set_wear(slot: int, scene: PackedScene, hides: PackedStringArray) -> void:
 	for regions in _wear_hides.values():
 		for region in regions:
 			hidden[region] = true
+	var split := model.find_child("body_*", true, false) != null
 	for region in BODY_REGIONS:
 		var part := model.find_child("body_" + region, true, false) as Node3D
 		if part:
 			part.visible = not hidden.has(region)
+		elif split:
+			# corpo diviso ma con una parte dal nome sbagliato (es. `body_feet_001`): si vedrebbe sotto i vestiti
+			push_error("CharacterModel: nel corpo manca la mesh body_%s (tools/godot/check_character.gd)" % region)
 
 
 ## Sposta le mesh di un pezzo (capelli, barba, vestiti) sullo scheletro del corpo: si legano alle ossa per nome.

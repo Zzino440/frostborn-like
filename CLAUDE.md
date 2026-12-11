@@ -22,6 +22,13 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 - `.mcp.json` — server MCP del progetto: comfy-mcp, godot (`@coding-solo/godot-mcp`, via `cmd /c npx`), blender (`uvx mcp-for-blender`, richiede l'addon `addon.py` attivo in Blender e Blender aperto).
 - Git: repo privata `github.com/Zzino440/frostborn-like`, branch `main`. Binari (png, glb, audio…) in Git LFS (`.gitattributes`), solo versioni approvate. Fuori da git, solo in locale: `art/blender/` e ogni `.blend`, `comfy/output/` (anche output TRELLIS), `.godot/` (dettagli in `art/README.md` → "Cosa va su git"). Commit e push solo su richiesta dell'utente.
 
+## Editor Godot aperto: non farti sovrascrivere i file
+
+L'editor tiene in memoria `.tres` e `.tscn` e, salvando, li riscrive con la sua copia: se nel frattempo li hai cambiati da fuori, le tue modifiche spariscono senza errori (successo il 2026-12-11: `hides` dei capi, profilo del corpo tornato al v04, misure dei colpi, stili del tema).
+- Dopo aver scritto `.tres`/`.tscn` da fuori, di' all'utente di ricaricare il progetto (*Progetto → Ricarica progetto corrente*) prima di salvare o premere F5 nell'editor.
+- Prima di ogni commit guarda `git diff`: righe tolte o valori tornati indietro in file che non hai toccato sono un risalvataggio dell'editor. Non metterli nel commit: ripristinali o chiedi.
+- **Il corpo non deve vedersi sotto i vestiti.** Dopo aver toccato un corpo, un capo o i loro `.tres`, e prima di ogni commit che li contiene, lancia `timeout 60 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/check_character.gd` (da Bash; senza limite, se lo script ha un errore resta appeso): deve dare `CHECK ok` (controlla i nomi `body_<regione>` di ogni corpo e `hides` di ogni capo). In gioco `CharacterModel.set_wear` segnala lo stesso errore nel debugger.
+
 ## Asset: usa sempre le skill
 
 | Cosa | Skill |

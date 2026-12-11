@@ -23,4 +23,5 @@ description = "Braghe di lana robusta."
 icon = ExtResource("4")
 slot = 3
 wear_male = ExtResource("3")
+hides = PackedStringArray("pelvis", "thigh", "shin")
 modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction")])

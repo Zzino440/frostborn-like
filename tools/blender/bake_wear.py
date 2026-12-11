@@ -327,6 +327,12 @@ def main():
 
     out_dir = os.path.dirname(a.out)
     bake(obj, sculpt, a.tex, out_dir, a.name, a.item)
+    if a.item == "trousers":
+        # ogni gamba dalla sua parte e cavallo levigato: la stoffa gonfiata di una gamba sconfinava nell'altra e al centro
+        # restavano schegge che non seguivano le gambe. Dopo il bake: prima, i raggi partirebbero da vertici spostati
+        legs = _load("separate_legs")["separate_legs"]
+        legs(obj)
+        assert legs(obj, fix=False)[0] == 0, "gambe ancora incrociate"
     finish(a, obj, sculpt)
 
 

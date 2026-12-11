@@ -73,9 +73,18 @@ def split(body):
     normals = [v.normal.copy() for v in mesh.vertices]
     parts = []
     for region in REGIONS:
+        # le parti di un export precedente rimaste nel file prenderebbero il nome: le nuove uscivano `body_feet.001`
+        # e il gioco, che le cerca come `body_<regione>`, non nascondeva più nulla sotto i vestiti (corpo v08)
+        old = bpy.data.objects.get("body_" + region)
+        if old is not None:
+            old_mesh = old.data
+            bpy.data.objects.remove(old)
+            if old_mesh.users == 0:
+                bpy.data.meshes.remove(old_mesh)
         part = body.copy()
         part.data = mesh.copy()
         part.name = part.data.name = "body_" + region
+        assert part.name == "body_" + region, "nome occupato: %s" % part.name
         for collection in body.users_collection:
             collection.objects.link(part)
         import bmesh

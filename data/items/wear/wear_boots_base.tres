@@ -23,4 +23,5 @@ description = "Stivali di cuoio allacciati."
 icon = ExtResource("4")
 slot = 4
 wear_male = ExtResource("3")
+hides = PackedStringArray("feet")
 modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction")])

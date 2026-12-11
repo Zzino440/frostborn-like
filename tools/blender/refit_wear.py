@@ -85,6 +85,10 @@ for src, out in zip(pairs[0::2], pairs[1::2]):
         wear.matrix_parent_inverse = armature.matrix_world.inverted()
         wear.modifiers.new("Armature", "ARMATURE").object = armature
         print("REFIT %s: %d vertici" % (wear.name, len(wear.data.vertices)))
+        legs = {"__name__": "separate_legs"}
+        exec(open(path("tools/blender/separate_legs.py"), encoding="utf-8").read(), legs)
+        if legs["separate_legs"](wear, fix=False)[0]:
+            print("REFIT %s: gambe incrociate → lancia tools/blender/separate_legs.py sul glb d'uscita" % wear.name)
     bpy.ops.object.select_all(action="DESELECT")
     armature.select_set(True)
     for wear in [o for o in imported if o.type == "MESH" and o.vertex_groups]:

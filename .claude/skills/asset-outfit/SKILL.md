@@ -251,6 +251,26 @@ nel concept (pixel con rosso > blu + 0,12 per il cuoio): stivali 0,19 contro 0,4
 
 Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script salvo dove detto.
 
+- **Piedi nudi sotto le suole, pelle che esce da braghe e tunica, corpo «vecchio» sotto i capi** (2026-12-11): non è
+  la mesh. L'editor Godot, aperto mentre i `.tres` venivano scritti da fuori, li ha risalvati con la sua copia in
+  memoria: spariti `hides` dai capi, profilo del corpo tornato al v04, misure dei colpi vecchie. Controlla
+  `git diff` di `data/items/wear/` e di `char_body_base_male_profile.tres`; ripristina e fai ricaricare il progetto
+  (regola in `CLAUDE.md` → "Editor Godot aperto").
+- **Al centro delle braghe un pezzo «non si muove col resto», schegge al cavallo e sul sedere** (2026-12-11): la
+  stoffa gonfiata di una gamba sconfina nell'altra (braghe `base`: 201 vertici, fino a 10,5 cm) e il solco dei glutei
+  resta nel capo. Ora lo fa da solo `bake_wear.py --item trousers` dopo il bake (`separate_legs.py`: comprime
+  l'interno gamba dalla sua parte tenendo la curva, perché schiacciarlo su un piano dava gambe «segate», e leviga
+  cavallo, sedere e patta; il bake si ferma se restano vertici oltre la mezzeria). `refit_wear.py` misura e avvisa
+  (`REFIT … gambe incrociate`): in quel caso, o su un glb già fatto, lancia
+  `blender.exe --background --factory-startup --python tools/blender/separate_legs.py -- <capo.glb>` (`--check` solo
+  per misurare: deve dare `0 vertici oltre la mezzeria`). Un capo nuovo con le gambe (calze, gambali) va aggiunto alla
+  riga `if a.item == "trousers"` di `bake_wear.main`. Controlla sempre a corpo nascosto (`--body=hidden`) in corsa e
+  nel colpo di piccone, fronte e retro.
+- **Il corpo si vede sotto i capi** (2026-12-11, corpo v08): le mesh devono chiamarsi `body_<regione>` esatte; se nel
+  `.blend` restano le parti di un export precedente, le nuove uscivano `body_feet.001` e `CharacterModel.set_wear` non
+  le trovava. `split_body.split` ora toglie le vecchie prima di dividere. L'altra causa è `hides` vuoto nel `.tres`
+  del capo. Tutte e due le prende `tools/godot/check_character.gd` (deve dare `CHECK ok`): lancialo a fine capo e a
+  fine corpo. Slot → parti obbligatorie: torso → `torso`; gambe → `pelvis`, `thigh`, `shin`; piedi → `feet`.
 - **Il corpo cambia forma o proporzioni** (stessa mesh MPFB, es. v04 → v07): non rifare i capi da TRELLIS. Si portano
   sul corpo nuovo con `tools/blender/refit_wear.py` (Surface Deform dal corpo vecchio al nuovo, stesso scheletro del
   file aperto; UV, texture, ORM e pesi restano), sia i `.glb` di `assets/` sia le `_hires.glb` (con `--png`). Poi

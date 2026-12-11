@@ -22,4 +22,5 @@ display_name = "Tunica"
 description = "Tunica di lana con cintura di cuoio."
 icon = ExtResource("4")
 wear_male = ExtResource("3")
+hides = PackedStringArray("torso", "upperarm")
 modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction")])

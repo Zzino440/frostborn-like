@@ -5,3 +5,4 @@ finitura: tools/blender/shade_outfit.py -- art/blender/items/wear/base <inbox> (
 risultato: 1891 tris, colore + normali + ORM (R occlusione, G ruvidità 0,9) 512 JPEG, 177 KB
 versione alta (icone): art/blender/items/wear/base/wear_trousers_base_male_model_v02_hires.glb (texture 1024)
 AO e quote per rifare la passata: art/blender/items/wear/base/shade_v02_work/ (--compose-only --work)
+cavallo (2026-12-11): tools/blender/separate_legs.py sul glb da gioco e sulla versione alta: 102 vertici di una gamba oltre la mezzeria (max 10 cm) riportati dalla loro parte tenendo la curva, cavallo/sedere/patta levigati; 0 vertici oltre la mezzeria
