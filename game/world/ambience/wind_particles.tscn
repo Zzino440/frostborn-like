@@ -48,10 +48,17 @@ size = Vector3(0.05, 0.3, 0.01)
 
 [sub_resource type="Gradient" id="mote_alpha"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.75, 1, 1, 1, 0.75, 1, 1, 1, 0)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.7, 1, 1, 1, 0.7, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture1D" id="mote_alpha_tex"]
 gradient = SubResource("mote_alpha")
+
+[sub_resource type="Gradient" id="mote_tints"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.97, 0.9, 1, 0.98, 0.88, 0.66, 1, 0.86, 0.9, 0.95, 1)
+
+[sub_resource type="GradientTexture1D" id="mote_tints_tex"]
+gradient = SubResource("mote_tints")
 
 [sub_resource type="ParticleProcessMaterial" id="mote_process"]
 emission_shape = 3
@@ -64,13 +71,26 @@ gravity = Vector3(0, 0, 0)
 turbulence_enabled = true
 turbulence_noise_strength = 0.8
 turbulence_noise_scale = 4.0
-scale_min = 0.6
-scale_max = 1.4
-color = Color(0.93, 0.9, 0.82, 1)
+scale_min = 0.4
+scale_max = 1.6
 color_ramp = SubResource("mote_alpha_tex")
+color_initial_ramp = SubResource("mote_tints_tex")
+
+[sub_resource type="Gradient" id="mote_falloff"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="mote_dot"]
+gradient = SubResource("mote_falloff")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [sub_resource type="StandardMaterial3D" id="mote_mat"]
 transparency = 1
+albedo_texture = SubResource("mote_dot")
 shading_mode = 0
 vertex_color_use_as_albedo = true
 billboard_mode = 3
@@ -80,7 +100,7 @@ particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="mote_mesh"]
 material = SubResource("mote_mat")
-size = Vector2(0.12, 0.12)
+size = Vector2(0.2, 0.2)
 
 [node name="WindParticles" type="Node3D"]
 
