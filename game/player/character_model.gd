@@ -18,6 +18,15 @@ const PICKAXE_STRIKE := preload("res://assets/third_party/human_pack/strike_mini
 const SPEAR_THRUST := preload("res://game/player/spear_thrust.tres")
 const AXE_CHOP := preload("res://assets/third_party/human_pack/strike_chop02.tres")
 const XRAY := preload("res://game/player/xray_silhouette.tres")
+## Variazioni del fermo, suonate ogni tanto sopra Idle01 (tools/godot/bake_idle.gd)
+const IDLE_FIDGETS := {
+	&"break01": preload("res://assets/third_party/human_pack/idle_break01.tres"),
+	&"shift02": preload("res://assets/third_party/human_pack/idle_shift02.tres"),
+}
+const FIDGET_WAIT := Vector2(5.0, 10.0)   ## secondi da fermo prima di una variazione (a caso tra i due)
+const FIDGET_FADE := 0.4
+const IDLE_SPEED := 0.05                   ## sotto questa velocità (m/s) il personaggio è fermo
+const RIGHT_ARM := ["RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand"]
 @export var appearance: CharacterAppearance
 
 var body: BodyProfile                  ## il corpo scelto nell'aspetto, con la sua taratura
@@ -28,6 +37,9 @@ var _tree: AnimationTree
 var _held: Node3D
 var _fading := false                   ## colpo interrotto che sta sfumando: non conta più come colpo in corso
 var _chain_input := 0                  ## quale delle due copie della clip del colpo sta suonando
+var _speed := 0.0
+var _idle_wait := 0.0                  ## secondi da fermo che mancano alla prossima variazione
+var _last_fidget := &""
 
 const CHAIN_XFADE := 0.2
 
@@ -121,7 +133,27 @@ func _ready() -> void:
 
 ## Velocità orizzontale in m/s: sceglie e fonde fermo, camminata e corsa.
 func set_move_speed(speed: float) -> void:
+	_speed = speed
 	_tree["parameters/locomotion/blend_position"] = speed
+
+
+## Fermo vivo: dopo qualche secondo da fermo suona una variazione a caso; muovendosi o colpendo sfuma via.
+func _process(delta: float) -> void:
+	var busy := _speed > IDLE_SPEED or is_striking()
+	if busy:
+		_idle_wait = randf_range(FIDGET_WAIT.x, FIDGET_WAIT.y)
+		if _tree["parameters/fidget/active"]:
+			_tree["parameters/fidget/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT
+		return
+	if _tree["parameters/fidget/active"]:
+		return
+	_idle_wait -= delta
+	if _idle_wait <= 0.0:
+		_idle_wait = randf_range(FIDGET_WAIT.x, FIDGET_WAIT.y)
+		var choices := IDLE_FIDGETS.keys().filter(func(k): return k != _last_fidget)
+		_last_fidget = choices.pick_random()   # mai la stessa due volte di fila
+		_tree["parameters/fidget_pick/transition_request"] = str(_last_fidget)
+		_tree["parameters/fidget/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
 
 
 ## Mette in mano un oggetto (null = mani vuote): il suo punto "Grip" va sul punto di presa della mano destra.
@@ -134,6 +166,10 @@ func hold(item: Node3D) -> void:
 	_held = item
 	var grip := item.get_node_or_null("Grip") as Node3D if item else null
 	_tree["parameters/grip/blend_amount"] = 1.0 if item else 0.0
+	# Con un oggetto in mano le variazioni del fermo non muovono il braccio destro (l'oggetto resta fermo)
+	var fidget := (_tree.tree_root as AnimationNodeBlendTree).get_node(&"fidget") as AnimationNodeOneShot
+	for bone in RIGHT_ARM:
+		fidget.set_filter_path(NodePath("%GeneralSkeleton:" + bone), item == null)
 	if body.carry_two_handed:
 		_tree["parameters/carry/blend_amount"] = 1.0 if item and item.has_node("Grip2") else 0.0
 	if not item:
@@ -190,7 +226,27 @@ func _setup_animations(model: Node3D) -> void:
 
 	var root := AnimationNodeBlendTree.new()
 	root.add_node(&"locomotion", locomotion)
-	var previous := &"locomotion"
+	# Variazioni del fermo: OneShot sopra la locomozione con un Transition che sceglie la clip (_process).
+	# Filtro su tutte le osse delle clip; hold() toglie il braccio destro quando c'è un oggetto in mano.
+	var fidget_pick := AnimationNodeTransition.new()
+	root.add_node(&"fidget_pick", fidget_pick)
+	var fidget := AnimationNodeOneShot.new()
+	fidget.fadein_time = FIDGET_FADE
+	fidget.fadeout_time = FIDGET_FADE
+	fidget.filter_enabled = true
+	for clip_name: StringName in IDLE_FIDGETS:
+		var clip := AnimationNodeAnimation.new()
+		clip.animation = "body/idle_" + clip_name
+		root.add_node(StringName("fidget_" + clip_name), clip)
+		fidget_pick.add_input(clip_name)
+		root.connect_node(&"fidget_pick", fidget_pick.get_input_count() - 1, StringName("fidget_" + clip_name))
+		var anim: Animation = IDLE_FIDGETS[clip_name]
+		for track in anim.get_track_count():
+			fidget.set_filter_path(anim.track_get_path(track), true)
+	root.add_node(&"fidget", fidget)
+	root.connect_node(&"fidget", 0, &"locomotion")
+	root.connect_node(&"fidget", 1, &"fidget_pick")
+	var previous := &"fidget"
 	# Oggetti a due mani: la posa di trasporto del corpo sopra la locomozione, solo sulle ossa che la posa muove
 	# (spalla e braccio destro); gambe, busto e braccio sinistro restano della locomozione.
 	if body.carry_two_handed:
@@ -251,6 +307,8 @@ func _setup_animations(model: Node3D) -> void:
 	var body_library := AnimationLibrary.new()
 	body_library.add_animation(&"pickaxe_strike", PICKAXE_STRIKE)
 	body_library.add_animation(&"grip_hands", GRIP_HANDS)
+	for clip_name: StringName in IDLE_FIDGETS:
+		body_library.add_animation(StringName("idle_" + clip_name), IDLE_FIDGETS[clip_name])
 	if body.carry_two_handed:
 		body_library.add_animation(&"carry_two_handed", body.carry_two_handed)
 	_tree.add_animation_library(&"body", body_library)
@@ -259,3 +317,5 @@ func _setup_animations(model: Node3D) -> void:
 	_tree.root_node = _tree.get_path_to(model)
 	_tree.active = true
 	_tree["parameters/chain/transition_request"] = "0"  # il Transition parte senza stato: senza questo il colpo non suona
+	_tree["parameters/fidget_pick/transition_request"] = str(IDLE_FIDGETS.keys()[0])
+	_idle_wait = randf_range(FIDGET_WAIT.x, FIDGET_WAIT.y)
