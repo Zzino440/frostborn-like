@@ -14,6 +14,7 @@ quando la si riduce. Qui il modello di TRELLIS (alta risoluzione) fa solo da "sc
     braghe: ... --item trousers --name wear_trousers_base --top 1.11 --hem 0 --waist -1
 """
 import argparse
+import math
 import os
 import sys
 
@@ -36,7 +37,7 @@ def parse():
     p.add_argument("src", help="TRELLIS ad alta risoluzione (.glb)")
     p.add_argument("out")
     p.add_argument("--name", default="wear_tunic_base")
-    p.add_argument("--item", default="tunic", choices=("tunic", "trousers", "boots", "gloves"))
+    p.add_argument("--item", default="tunic", choices=("tunic", "trousers", "boots", "gloves", "cap"))
     p.add_argument("--top", type=float, default=1.56)
     p.add_argument("--hem", type=float, default=0.72)
     p.add_argument("--waist", type=float, default=1.02)
@@ -47,6 +48,7 @@ def parse():
     p.add_argument("--rings", type=int, default=8, help="anelli della gonna")
     p.add_argument("--reach", type=float, default=0.10, help="distanza massima tra mesh pulita e TRELLIS (m)")
     p.add_argument("--tex", type=int, default=1024)
+    p.add_argument("--tilt", type=float, default=0.0, help="cuffia: inclinazione dell'orlo in gradi, davanti più su")
     p.add_argument("--cut-below", type=float, default=0.0,
                    help="toglie la scultura sotto questa altezza (braghe: i piedi nudi di TRELLIS, sennò il bake mette la loro pelle sotto il polsino)")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -295,6 +297,10 @@ def main():
         obj, caps = make_wear["build_gloves"](), ()
     elif a.item == "boots":
         obj, caps = make_wear["build_boots"](a.tris), ()
+    elif a.item == "cap":
+        # orlo della mesh pulita appena sopra quello della scultura, sennò sotto la fascia di cuoio il bake trova la pelle
+        # caps: alle tempie l'orlo prendeva l'impatto sbagliato e pendeva a punta fuori dalla testa
+        obj, caps = make_wear["build_cap"](a.hem + 0.004, math.tan(math.radians(a.tilt)), a.tris), [(0.0, 2.0, 0.03)]
     else:
         obj, caps = tunic(a, sculpt, make_wear), ()
     missing = press(obj, sculpt, a.reach, a.clearance, skin, caps, 0.85 if a.item in ("trousers", "boots") else 0.0)
@@ -304,6 +310,16 @@ def main():
             w = mw @ v.co
             if w.z < 0.004:
                 v.co = inv @ Vector((w.x, w.y, 0.004))
+    if a.item == "cap":  # niente sotto l'orlo: le punte delle tempie tornano sulla linea dell'orlo
+        mw, inv = obj.matrix_world, obj.matrix_world.inverted()
+        slope, low = math.tan(math.radians(a.tilt)), 0
+        for v in obj.data.vertices:
+            w = mw @ v.co
+            brim = a.hem + 0.004 - slope * w.y
+            if w.z < brim:
+                v.co = inv @ Vector((w.x, w.y, brim))
+                low += 1
+        print("BAKE cuffia: %d vertici riportati sull'orlo" % low)
     print("BAKE vertici senza TRELLIS vicino: %d su %d" % (missing, len(obj.data.vertices)))
 
     out_dir = os.path.dirname(a.out)

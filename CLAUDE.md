@@ -30,7 +30,7 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 | Modificare un'immagine esistente senza rigenerarla | `asset-edit` |
 | Texture tileabile del terreno (erba, terra, sottobosco…) fino al test in Godot | `asset-texture` |
 | Modello 3D da gioco mobile partendo dal concept approvato (TRELLIS.2 → Blender → prova in Godot) | `asset-3d` |
-| Modello 3D di un capo d'abbigliamento del PG dal concept approvato (TRELLIS.2 come scultura → mesh pulita dal corpo + bake di colore e normali → prova nel sandbox) | `asset-outfit` |
+| Concept di un capo singolo (regole per il 3D) e modello 3D di un capo d'abbigliamento del PG dal concept approvato (TRELLIS.2 come scultura → mesh pulita dal corpo + bake di colore e normali → prova nel sandbox) | `asset-outfit` |
 | Icona inventario dal modello 3D approvato (render in Blender, set fisso) | `asset-icon` |
 | Creare o rifinire un'animazione del personaggio con attrezzi o equipaggiamento e verificarla nel sandbox | `animazione-personaggio` |
 | Musica di sottofondo di una mappa (stile e reference chiesti sempre, resa umana, OGG nella scaletta della mappa) | `asset-music` |
@@ -51,7 +51,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 
 - Base di gioco (F5, `main.tscn`): bozza da ritoccare a mano in Terrain3D → `docs/world.md`.
 - Corpo del personaggio: nel gioco il corpo nostro in forma v04, massiccia con spalle meno larghe e tricipiti ridotti, e variazioni da fermo (MPFB2 sullo scheletro dei pacchetti Human, senza texture né capelli) con fermo, camminata e corsa «naturali», dita e colpi a due mani dai pacchetti (picconata `Mining01` che si ferma sul masso, taglio laterale `TreeChopping02`, attrezzo sull'osso `B-handProp.R`; rocce della base riportate a misura omogenea). Da approvare nel sandbox (F6: Spazio col piccone, 3 → Spazio con l'accetta) e con F5. Da decidere: velocità dei colpi. Lancia: resta a una mano (affondo cotto sul corpo vecchio), si rivede alle rifiniture. Mancano texture, capelli/barba → `docs/character.md` → "Colpi a due mani dai pacchetti Human" e "Piano".
-- Vestiti (branch `feature/outfit-base`): corpo diviso in parti, equipaggiamento, vita e slot dello Zaino fatti; outfit `base`: tunica, braghe, stivali e fasce/guanti v01 approvati (metodo `asset-outfit`; stivali e guanti da ricontrollare in gioco, `TODO.md`); manca la cuffia (segnaposto, da rifare con la stessa skill); icone da fare → `docs/character.md`.
+- Vestiti (branch `feature/outfit-base`): corpo diviso in parti, equipaggiamento, vita e slot dello Zaino fatti; outfit `base` completo: tunica, braghe, stivali, fasce/guanti e cuffia v01 approvati (metodo `asset-outfit`; stivali e guanti da ricontrollare in gioco, `TODO.md`); icone da fare → `docs/character.md`.
 - Pini approvati: base `tree_pine_base_model_v02` (rado, 6 m), `dead` e `broken` v01, tutti e tre nella base (rifatta piena e casuale). Da fare: oggetti bassi per riempire la base, variante `tall` → `docs/world.md`, `TODO.md`.
 - Pino `young`: candidati scartati (2026-12-09), da rifare da zero coerente col base se serve. I concept degli alberi hanno l'ombra a terra da togliere con `asset-edit` prima del 3D.
 - Giacimenti (rocce): calcare, ferro e rame fatti (varianti, shader con alone, grumi), nella base 4 di ferro e 4 di rame. Da verificare con F5; da fare: moncone dopo l'ultimo colpo, icone dei minerali, rifinitura leggera (`TODO.md`) → `docs/gameplay.md` → "Rocce = giacimenti".

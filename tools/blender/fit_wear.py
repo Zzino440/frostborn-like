@@ -37,6 +37,9 @@ ITEMS = {
     # fasce/guanti: un paio in piedi (fasce in alto, nocche in basso, dorsi verso chi guarda, pollici verso il centro);
     # ogni guanto si ruota sull'avambraccio in T e si scala sulla larghezza della mano (vedi _place_gloves)
     "gloves": dict(covered={"forearm", "hands"}, band=(1.3, 1.5), arms=True),
+    # cuffia: rigida su B-head. --top = cima, --hem = orlo a y=0; stretta in larghezza e profondità sulla testa appena
+    # sopra l'orlo (fascia ricavata da --hem), poi inclinata di --tilt gradi (davanti più su: fronte libera)
+    "cap": dict(covered={"head"}, band=None, squeeze=True, rigid="B-head"),
 }
 
 
@@ -128,6 +131,7 @@ def parse():
     p.add_argument("--tris", type=int, default=2000)
     p.add_argument("--lift", type=float, default=1.0,
                    help="schiarisce la stoffa (pixel col verde dominante) del colore base, in sRGB; la cintura resta")
+    p.add_argument("--tilt", type=float, default=0.0, help="cuffia: inclinazione in gradi, davanti più su")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 
@@ -140,7 +144,7 @@ def fit(a):
     regions = split_body["face_regions"](body)
     item = ITEMS[getattr(a, "item", "tunic")]
     covered = item["covered"]
-    lo, hi = item["band"]
+    lo, hi = item["band"] or (a.hem, a.hem + 0.05)
 
     # --- 1. import, un solo oggetto, scala e posizione ---------------------------------------------------------------
     before = set(bpy.data.objects)
@@ -218,6 +222,12 @@ def fit(a):
                 v.co.x *= fx
             print("FIT larghezza ×%.2f" % fx)
         print("FIT profondità ×%.2f" % fy)
+        if getattr(a, "tilt", 0.0):
+            rot = (Matrix.Translation((0, 0, a.hem)) @ Matrix.Rotation(-math.radians(a.tilt), 4, "X")
+                   @ Matrix.Translation((0, 0, -a.hem)))
+            for v in me.vertices:
+                v.co = rot @ v.co
+            print("FIT inclinata di %.1f° (davanti più su)" % a.tilt)
 
     # --- 2. inclinazione delle maniche -------------------------------------------------------------------------------
     angles = {}
@@ -306,6 +316,8 @@ def fit(a):
                 acc[names[g.group]] = acc.get(names[g.group], 0.0) + g.weight * f
         tot = sum(acc.values()) or 1.0
         weights.append({k: w / tot for k, w in acc.items()})
+    if item.get("rigid"):  # cuffia: pezzo rigido, tutto sull'osso
+        weights = [{item["rigid"]: 1.0} for _ in me.vertices]
     # gonna: quota del bacino che cresce verso l'orlo, poi levigatura sulla mesh
     for v, w in zip(me.vertices, weights):
         if v.co.z < a.waist:

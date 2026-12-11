@@ -1,6 +1,6 @@
 ---
 name: asset-outfit
-description: Crea il modello 3D da gioco di un capo d'abbigliamento del PG (tunica, braghe, stivali, guanti/fasce, cuffia, mantello…) dal suo concept approvato - TRELLIS.2 fa da "scultura", la mesh vera è ricavata dal corpo (pesi come la pelle, uno strato solo) e colore e pieghe le arrivano col bake, fino alla prova nel sandbox, all'approvazione e al .tres. Usala ogni volta che si parla di modellare un vestito o un pezzo di un outfit, "fai il 3D della tunica", "passiamo alle braghe", "modella gli stivali", "prossimo pezzo dell'outfit", "rifai il capo, è brutto/bucato/a chiazze", "il vestito si buca nella corsa", "nuovo outfit", anche senza nominare la skill. Per armi, attrezzi e oggetti rigidi usa asset-3d; per il concept del capo asset-concept; per l'icona asset-icon.
+description: Crea il modello 3D da gioco di un capo d'abbigliamento del PG (tunica, braghe, stivali, guanti/fasce, cuffia, mantello…) dal suo concept approvato - TRELLIS.2 fa da "scultura", la mesh vera è ricavata dal corpo (pesi come la pelle, uno strato solo) e colore e pieghe le arrivano col bake, fino alla prova nel sandbox, all'approvazione e al .tres. Usala ogni volta che si parla di modellare un vestito o un pezzo di un outfit, "fai il 3D della tunica", "passiamo alle braghe", "modella gli stivali", "prossimo pezzo dell'outfit", "rifai il capo, è brutto/bucato/a chiazze", "il vestito si buca nella corsa", "nuovo outfit", anche senza nominare la skill. Vale anche per il concept del capo singolo ("fammi il concept della cuffia"): regole di prompt e scarto per il 3D al passo 0, comandi di asset-concept. Per armi, attrezzi e oggetti rigidi usa asset-3d; per il concept dell'outfit intero asset-concept; per l'icona asset-icon.
 ---
 
 # asset-outfit
@@ -22,16 +22,51 @@ la pelle ma sono tinta unita. Quindi (deciso con l'utente il 2026-12-11, tunica 
 Risultato tunica: 1730 tris, uno strato solo, nessun interno nero, pieghe dalla normal map, cintura e fibbia dal
 bake, gonna che segue le gambe nella corsa.
 
-**Stato:** provato end-to-end su **tunica, braghe, stivali e fasce/guanti** (`--item tunic|trousers|boots|gloves`). Per la cuffia
-`tools/blender/bake_wear.py` va esteso (sezione "Capi nuovi"), e quello che si scopre va scritto qui, nella stessa chat (regola di
+**Stato:** provato end-to-end su **tunica, braghe, stivali, fasce/guanti e cuffia** (`--item tunic|trousers|boots|gloves|cap`).
+Per un capo nuovo (mantello, cappuccio…) `tools/blender/bake_wear.py` va esteso (sezione "Capi nuovi"), e quello che si scopre va scritto qui, nella stessa chat (regola di
 auto-aggiornamento di CLAUDE.md). Se un passo qui sotto non funziona per un capo, non aggirarlo in silenzio:
 correggi lo script e la skill.
+
+## 0. Concept del capo (prima del 3D)
+
+Si genera con i comandi di `asset-concept` (prep.py t2i, batch 4, inbox `wear_<capo>_<outfit>`), ma il prompt e
+la scelta seguono queste regole, perché il concept è l'input di TRELLIS e del bake: un concept "bello" ma sbagliato
+per il 3D costa giri di aggiustamenti dopo.
+
+**Prompt** = descrizione del capo + `STYLE_OBJECT` + `FRAMING_WEAR_PIECE` adattato al capo. Nella descrizione:
+1. **Forma come indossata** dal PG massiccio a riposo, con lunghezze riferite al corpo ("reaching mid-thigh",
+   "gathered tightly at mid-calf", "comes down over the ears"), e **tinta precisa** ("warm oatmeal beige", "muted
+   dark green"). Materiali e colori dal concept dell'outfit.
+2. **Epoca esplicita**: "medieval nordic …", "hand-sewn", "homespun". Vieta per nome i dettagli moderni che il
+   modello tende a mettere (cuffia: "no ribbed knit, no rolled brim, no cuff, not a modern beanie"; in generale
+   niente zip, bottoni moderni, loghi, cuciture industriali).
+3. **Niente parti staccate dal corpo**: coprirecchie a punta, frange, lacci o cinghie pendenti, cappucci, tese larghe.
+   La mesh pulita segue la pelle: quello che sporge non ha pesi buoni e TRELLIS lo fa a pareti sottili. Se servono,
+   si scrivono "sewn flat", "tight".
+4. **Supporto**: "worn by an invisible ghost mannequin … hollow inside", e sempre anche "no mannequin, no stand, no
+   head/body/skin" e "floating, no shadow on the ground" (basi e ombre diventano geometria in TRELLIS).
+5. **Posa del corpo a riposo** e vista per capo:
+
+| Capo | Posa / vista nel prompt |
+|---|---|
+| tunica, giacche | "sleeves stretched straight out horizontally to the sides, front view" |
+| braghe | "legs standing straight and slightly apart, front view", "no feet, no shoes" (i piedi escono lo stesso: si tagliano col `--cut-below`) |
+| stivali | "the pair only … standing straight side by side slightly apart, toes pointing forward, front three-quarter view" |
+| guanti/fasce | "the pair only … standing upright side by side, open bracer end at the top and knuckles at the bottom, backs of the hands facing the viewer, front view" |
+| cuffia, copricapi | "three-quarter front view slightly from above", "the cap only" |
+
+Prompt approvati da cui partire: i `.txt` accanto ai concept in `art/concept/items/wear/base/`.
+
+**Prima di mostrare i candidati** scarta (e dillo all'utente con il motivo) quelli con: manichino, testa finta o
+supporto visibili; ombra o base sotto il capo; capo tagliato dall'inquadratura o più oggetti; parti che sporgono o
+pendono (punto 3); aspetto moderno; sagoma lontana dal corpo (cuffia a secchio, braghe dritte se il concept
+dell'outfit le vuole a sbuffo); tinta diversa dal concept dell'outfit. Se meno di due candidati passano, rigenera con
+un seed nuovo correggendo il prompt invece di proporli. Poi `asset-approve` (concept).
 
 ## 1. Cosa serve
 
 - Concept dell'**outfit** approvato (`wear_outfit_<outfit>_concept_vNN.png`) e concept del **capo da solo**
-  approvato (`wear_<capo>_<outfit>_concept_vNN.png`): si fa con `asset-concept` (`FRAMING_WEAR_PIECE`, forma e
-  colori copiati dal concept dell'outfit; inbox `wear_<capo>_<outfit>`). Il capo da solo serve perché TRELLIS da
+  approvato (`wear_<capo>_<outfit>_concept_vNN.png`): si fa come al passo 0. Il capo da solo serve perché TRELLIS da
   un'immagine col PG intero non separa i pezzi. Nel prompt scrivi **la forma che il capo ha nell'outfit** (braghe: "balloon
   outward over the knees … gathered tightly at mid-calf … end at mid-calf with nothing below") e **la tinta precisa**
   ("warm oatmeal beige"): con descrizioni generiche il primo giro di braghe è uscito dritto e grigio, da rifare.
@@ -176,7 +211,7 @@ dell'outfit `base` (**da verificare**: aggiorna la riga quando il capo è fatto)
 | braghe | `build_trousers(tris)` (vita 1,085, caviglia 0,14) | `ITEMS["trousers"]` in `fit_wear`: fascia dei fianchi 0,85–1,0 per centro e stretta (×x e ×y), gambe spostate sulle caviglie del corpo (scorrimento dal cavallo alla caviglia) | **fatto** (2026-12-11): `caps` = max 1,5 cm dalla pelle sopra 0,76 (sotto la gonna) e 1,2 cm sotto 0,44 (negli stivali); sotto 0,85 un vertice non prende impatti dall'altra gamba; hides pelvis, thigh, shin |
 | stivali | `build_boots(tris)` (suola a z ≥ 0,004, gambale fino a 0,47) | `ITEMS["boots"]`: `legs="shift"`, ogni stivale (lato per segno di x) spostato **intero** in pianta finché il centro del gambale (fascia 0,15–0,35) sta sullo stinco; niente stretta | **fatto** (2026-12-11): `--item boots --top 0.47 --hem 0 --waist -1 --clearance 0.02 --tris 1100 --lift 2.0`, 1650 tris; dopo la pressione la suola torna a 0,004 (la pelle sotto il piede la spingeva giù); `legs_below` 0.85 come le braghe; hides feet |
 | fasce/guanti | `build_gloves` (avambraccio da 0,53 a nocche 0,735, pollice fino alla prima piega coi suoi ossi; pesi delle dita e di `thumb03` sulla mano) | `ITEMS["gloves"]` `arms=True` → `_place_gloves`: per lato scala sul palmo (15–30% dal basso) e rotazione su asse avambraccio→mano e pollice; poi la fascia si centra e si stringe sull'avambraccio a 2 cm (`GLOVE_GAP`) sezione per sezione, sfumando verso la mano | **fatto** (2026-12-11): `--item gloves --hem 0.745 --clearance 0.006 --lift 2.0` (`--hem` = taglio della scultura oltre le nocche), niente `caps`, 742 tris; hides vuoto |
-| cuffia | `build_cap` (tutta su `B-head`) | rigida: basta scala e posizione sulla testa, niente "sposa" inversa | bordo arrotolato; non deve coprire gli occhi |
+| cuffia | `build_cap(hem, slope, tris)` (tutta su `B-head`) | `ITEMS["cap"]`: rigida (`rigid`), scala tra `--top` e `--hem`, stretta sulla testa nella fascia sopra l'orlo, inclinata di `--tilt` | **fatto** (2026-12-11): `--item cap --top 1.77 --hem 1.655 --tilt 8 --waist -1 --lift 1.4 --tris 2400`, 272 tris; `caps` 3 cm e vertici sotto l'orlo riportati sull'orlo; hides vuoto |
 
 `--lift` schiarisce i pixel di `cloth_mask`: per i capi non verdi sono tutti i non neri, quindi funziona anche sul
 cuoio (stivali: `--lift 2.0`). Per decidere il valore confronta la tinta media della texture cotta con quella del capo
@@ -246,6 +281,11 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
 - **"Buchi" nelle viste ravvicinate in Blender**: nel blend del corpo ci sono altri corpi nascosti (v02, v03, `HumanM_BodyMesh`…)
   che il render mostra lo stesso → nelle viste di controllo tieni visibili solo `char_body_base_male_v04_game` e `wear_*`.
 - Il log `BAKE senza TRELLIS per zona` usa nomi di zona della tunica: per gli altri capi conta solo il totale.
+- **Cuffia: punte sotto l'orlo alle tempie** (la pressione prendeva un impatto lontano lungo la normale obliqua
+  dell'orlo) → per `--item cap` `caps` = max 3 cm dalla pelle ovunque e i vertici sotto la linea dell'orlo inclinato
+  (`--hem`, `--tilt`) tornano sull'orlo (`BAKE cuffia: N vertici riportati sull'orlo`).
+- **Cuffia a 272 tris anche con `--tris` alto**: la mesh pulita non può avere più facce della testa del corpo da gioco
+  sopra l'orlo; il dettaglio arriva dalla normal map.
 - `python -c` su più righe in Git Bash fallisce: `python - <<'EOF' … EOF`.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

@@ -506,15 +506,17 @@ def build_gloves():
     return obj
 
 
-def build_cap():
+def build_cap(hem=1.635, slope=0.45, tris=500):
     """Cuffia di lana a maglia: copre la calotta e le orecchie, più alta davanti (fronte libera), un po' gonfia in cima,
-    con il bordo arrotolato. Pezzo rigido: tutto il peso su `B-head`. Non nasconde nulla."""
+    con il bordo arrotolato. Pezzo rigido: tutto il peso su `B-head`. Non nasconde nulla.
+    `hem` = altezza dell'orlo a y=0, `slope` = quanto sale davanti (tangente dell'inclinazione): per bake_wear coincidono
+    con l'orlo della scultura (--hem, --tilt)."""
     def keep(region, c, bone):
         return region == "head" and c.z > 1.58
     def offset(p):
         return 0.016 + 0.03 * _smoothstep(1.69, 1.77, p.z)
-    cuts = [((0, 0, 1.635), (0, -0.45, -1), lambda c: True)]
-    obj = build_surface("cap", keep, offset, cuts, 500, [("wear_cap_wool", (0.16, 0.14, 0.12))], lambda c: 0,
+    cuts = [((0, 0, hem), (0, -slope, -1), lambda c: True)]
+    obj = build_surface("cap", keep, offset, cuts, tris, [("wear_cap_wool", (0.16, 0.14, 0.12))], lambda c: 0,
                         smooth=3, bone="B-head", clearance=0.012)
     # bordo arrotolato: i vertici vicini all'orlo un po' più fuori
     bm = bmesh.new()
