@@ -476,13 +476,16 @@ def build_gloves():
     """Fasce di cuoio sull'avambraccio (sopra la manica della tunica) e guanti senza dita sul dorso e sul palmo.
     Le dita restano scoperte: non nascondono nulla."""
     def keep(region, c, bone):
-        return ((region == "forearm" and abs(c.x) > 0.48)
-                or (region == "hands" and bone.startswith("B-hand.") and abs(c.x) < 0.76))
+        return ((region == "forearm" and abs(c.x) > 0.51)
+                # tutta la mano fino al taglio delle nocche (il palmo vicino alle dita è pesato sulle dita: filtrando per
+                # osso il guanto restava bucato sul lato dell'indice), punta del pollice esclusa
+                or (region == "hands" and not bone.startswith("B-thumb03") and abs(c.x) < 0.76))
     def offset(p):
         return 0.007 + 0.019 * _smoothstep(0.665, 0.62, abs(p.x))
     cuts = []
     for s in (1, -1):
-        cuts.append(((s * 0.50, 0, 0), (-s, 0, 0), lambda c, s=s: 0.4 < c.x * s < 0.56))
+        # la fascia parte appena dentro l'orlo della manica della tunica (0,535): più su i due capi si incrociavano
+        cuts.append(((s * 0.53, 0, 0), (-s, 0, 0), lambda c, s=s: 0.4 < c.x * s < 0.59))
         cuts.append(((s * 0.735, 0, 0), (s, 0, 0), lambda c, s=s: c.x * s > 0.69))
     # un solo cuoio: col confine tra due materiali per faccia l'orlo usciva frastagliato
     obj = build_surface("gloves", keep, offset, cuts, 900, [("wear_gloves_leather", LEATHER)], lambda c: 0,
@@ -490,8 +493,9 @@ def build_gloves():
     # il guanto segue solo la mano, non le dita: sennò nel pugno l'orlo si strappa a punte
     names = {g.index: g.name for g in obj.vertex_groups}
     for v in obj.data.vertices:
-        drop = [names[g.group] for g in v.groups if "Finger" in names[g.group] or "thumb" in names[g.group]
-                or "pinky" in names[g.group]]
+        # il pollice fino alla prima piega resta coi suoi ossi (il guanto lo copre: senza, buco sul palmo)
+        drop = [names[g.group] for g in v.groups if "Finger" in names[g.group] or "pinky" in names[g.group]
+                or "thumb03" in names[g.group]]
         if not drop:
             continue
         lost = sum(g.weight for g in v.groups if names[g.group] in drop)

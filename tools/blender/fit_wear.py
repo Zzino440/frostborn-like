@@ -34,6 +34,9 @@ ITEMS = {
     "trousers": dict(covered={"pelvis", "thigh", "shin"}, band=(0.85, 1.0), squeeze=True, legs="shear"),
     # stivali: un paio rigido, --hem 0 = suola e --top = bordo del gambale; ogni stivale si sposta intero sulla sua gamba
     "boots": dict(covered={"feet", "shin"}, band=(0.15, 0.35), legs="shift"),
+    # fasce/guanti: un paio in piedi (fasce in alto, nocche in basso, dorsi verso chi guarda, pollici verso il centro);
+    # ogni guanto si ruota sull'avambraccio in T e si scala sulla larghezza della mano (vedi _place_gloves)
+    "gloves": dict(covered={"forearm", "hands"}, band=(1.3, 1.5), arms=True),
 }
 
 
@@ -42,6 +45,73 @@ def cloth_mask(rgb, item):
     if item == "tunic":
         return (rgb[:, 1] >= rgb[:, 0]) & (rgb[:, 1] >= rgb[:, 2])
     return rgb.sum(1) > 0.05
+
+
+GLOVE_GAP = 0.02  # distanza massima della fascia dalla pelle (m)
+
+
+def _place_gloves(me, body, arm, clearance):
+    """Ogni guanto di TRELLIS (lato = segno di x, sinistra del PG a +x) va sull'avambraccio in T: le nocche (giù nella
+    scultura) verso fuori lungo avambraccio→mano, il pollice (verso il centro nella scultura) verso il pollice del corpo
+    (avanti, palmo in giù). Scala: larghezza della scultura nella fascia del palmo = larghezza della mano + margine;
+    posizione: centro di quella fascia sul centro della mano."""
+    aw = arm.matrix_world
+    body_w = [body.matrix_world @ v.co for v in body.data.vertices]
+    for side, sfx in ((1, "L"), (-1, "R")):
+        verts = [v for v in me.vertices if v.co.x * side > 0.0]
+        zs = [v.co.z for v in verts]
+        z0, length = min(zs), max(zs) - min(zs)
+        palm = [v.co for v in verts if z0 + 0.15 * length < v.co.z < z0 + 0.30 * length]
+        g_c = sum(palm, Vector()) / len(palm)
+        g_w = max(c.x for c in palm) - min(c.x for c in palm)
+        hand = [p for p in body_w if 0.66 < p.x * side < 0.74]
+        b_c = sum(hand, Vector()) / len(hand)
+        b_w = max(p.y for p in hand) - min(p.y for p in hand)
+        k = (b_w + 2 * clearance) / g_w
+        fore, hnd = arm.data.bones["B-forearm." + sfx], arm.data.bones["B-hand." + sfx]
+        axis = ((aw @ hnd.tail_local) - (aw @ fore.head_local)).normalized()
+        thumb = (aw @ arm.data.bones["B-thumb01." + sfx].head_local) - (aw @ hnd.head_local)
+        thumb = (thumb - axis * thumb.dot(axis)).normalized()
+        src = Matrix((Vector((0, 0, -1)), Vector((-side, 0, 0)), Vector((0, 0, -1)).cross(Vector((-side, 0, 0))))).transposed()
+        dst = Matrix((axis, thumb, axis.cross(thumb))).transposed()
+        rot = dst @ src.inverted()
+        for v in verts:
+            v.co = b_c + rot @ ((v.co - g_c) * k)
+        # la fascia di TRELLIS è larga, squadrata e, col polso un po' piegato, 4 cm sotto l'avambraccio: lontana dal braccio
+        # il bake non la raggiunge (fascia a tinta unita). Sezione per sezione (2 cm lungo l'avambraccio) si centra sulla
+        # pelle e si stringe a `GLOVE_GAP` da lei; verso la mano l'effetto sfuma (lì basta la scala sul palmo)
+        o = aw @ fore.head_local
+        def along(p):
+            return (p - o).dot(axis)
+        def flat(p):
+            return (p - o) - axis * along(p)
+        skin, cut = {}, {}
+        for p in body_w:
+            if p.x * side > 0.40:
+                skin.setdefault(int(along(p) / 0.02), []).append(flat(p))
+        for v in verts:
+            cut.setdefault(int(along(v.co) / 0.02), []).append(flat(v.co))
+        moved = 0
+        for v in verts:
+            t = along(v.co)
+            key = int(t / 0.02)
+            if t > 0.24 or key not in skin or key not in cut:
+                continue
+            w = 1.0 if t < 0.16 else (0.24 - t) / 0.08
+            cb = sum(skin[key], Vector()) / len(skin[key])
+            cs = sum(cut[key], Vector()) / len(cut[key])
+            radii = sorted((q - cb).length for q in skin[key])
+            limit = radii[len(radii) * 3 // 4] + GLOVE_GAP
+            r = flat(v.co) - cs
+            if r.length > limit:
+                r *= limit / r.length
+            target = o + axis * t + cb + r
+            v.co = v.co.lerp(target, w)
+            moved += 1
+        print("FIT guanto %s: %d vertici centrati e stretti sull'avambraccio" % ("sx" if side > 0 else "dx", moved))
+        xs = [v.co.x * side for v in verts]
+        print("FIT guanto %s: scala %.3f, da %.3f a %.3f (mano larga %.3f, palmo della scultura %.3f)"
+              % ("sx" if side > 0 else "dx", k, min(xs), max(xs), b_w, g_w))
 
 
 def parse():
@@ -115,35 +185,39 @@ def fit(a):
             base.pixels[:] = px.ravel()
             base.pack()
             print("FIT stoffa schiarita ×%.2f su %d%% dei pixel" % (a.lift, 100 * cloth.mean()))
-    zs = [v.co.z for v in me.vertices]
-    s = (a.top - a.hem) / (max(zs) - min(zs))
-    torso = [v.co for v in me.vertices if abs(v.co.x) < 0.15 * (max(zs) - min(zs))]
-    if lo < 1.0:  # braghe: centro sulla fascia dei fianchi (il cavallo è vuoto)
-        torso = [v.co for v in me.vertices if lo < (v.co.z - min(zs)) * s + a.hem < hi]
-    cx = sum(c.x for c in torso) / len(torso)
-    cy = sum(c.y for c in torso) / len(torso)
     body_w = [body.matrix_world @ v.co for v in body.data.vertices]
-    chest = [p for p in body_w if lo < p.z < hi and abs(p.x) < 0.2]
-    by = sum(p.y for p in chest) / len(chest)
-    for v in me.vertices:
-        v.co = Vector(((v.co.x - cx) * s, (v.co.y - cy) * s + by, (v.co.z - min(zs)) * s + a.hem))
-    # profondità: il manichino di TRELLIS è più piatto del nostro PG massiccio; si allarga avanti-dietro sul petto
-    g_chest = [v.co.y for v in me.vertices if lo < v.co.z < hi and abs(v.co.x) < 0.15]
-    b_chest = [p.y for p in chest]
-    fy = (max(b_chest) - min(b_chest) + 2 * a.clearance) / max(1e-3, max(g_chest) - min(g_chest))
-    if fy > 1 or item.get("squeeze"):
+    if item.get("arms"):
+        _place_gloves(me, body, arm, a.clearance)
+    else:
+        zs = [v.co.z for v in me.vertices]
+        s = (a.top - a.hem) / (max(zs) - min(zs))
+        torso = [v.co for v in me.vertices if abs(v.co.x) < 0.15 * (max(zs) - min(zs))]
+        if lo < 1.0:  # braghe: centro sulla fascia dei fianchi (il cavallo è vuoto)
+            torso = [v.co for v in me.vertices if lo < (v.co.z - min(zs)) * s + a.hem < hi]
+        cx = sum(c.x for c in torso) / len(torso)
+        cy = sum(c.y for c in torso) / len(torso)
+        body_w = [body.matrix_world @ v.co for v in body.data.vertices]
+        chest = [p for p in body_w if lo < p.z < hi and abs(p.x) < 0.2]
+        by = sum(p.y for p in chest) / len(chest)
         for v in me.vertices:
-            v.co.y = by + (v.co.y - by) * fy
-    if item.get("squeeze"):
-        # braghe: il manichino di TRELLIS le fa larghe una volta e mezza i nostri fianchi (sbuffo a 11 cm dalla pelle):
-        # anche in larghezza si stringono sui fianchi del corpo
-        g_hips = [v.co.x for v in me.vertices if lo < v.co.z < hi]
-        b_hips = [p.x for p in body_w if lo < p.z < hi]
-        fx = (max(b_hips) - min(b_hips) + 2 * a.clearance) / max(1e-3, max(g_hips) - min(g_hips))
-        for v in me.vertices:
-            v.co.x *= fx
-        print("FIT larghezza ×%.2f" % fx)
-    print("FIT profondità ×%.2f" % fy)
+            v.co = Vector(((v.co.x - cx) * s, (v.co.y - cy) * s + by, (v.co.z - min(zs)) * s + a.hem))
+        # profondità: il manichino di TRELLIS è più piatto del nostro PG massiccio; si allarga avanti-dietro sul petto
+        g_chest = [v.co.y for v in me.vertices if lo < v.co.z < hi and abs(v.co.x) < 0.15]
+        b_chest = [p.y for p in chest]
+        fy = (max(b_chest) - min(b_chest) + 2 * a.clearance) / max(1e-3, max(g_chest) - min(g_chest))
+        if fy > 1 or item.get("squeeze"):
+            for v in me.vertices:
+                v.co.y = by + (v.co.y - by) * fy
+        if item.get("squeeze"):
+            # braghe: il manichino di TRELLIS le fa larghe una volta e mezza i nostri fianchi (sbuffo a 11 cm dalla pelle):
+            # anche in larghezza si stringono sui fianchi del corpo
+            g_hips = [v.co.x for v in me.vertices if lo < v.co.z < hi]
+            b_hips = [p.x for p in body_w if lo < p.z < hi]
+            fx = (max(b_hips) - min(b_hips) + 2 * a.clearance) / max(1e-3, max(g_hips) - min(g_hips))
+            for v in me.vertices:
+                v.co.x *= fx
+            print("FIT larghezza ×%.2f" % fx)
+        print("FIT profondità ×%.2f" % fy)
 
     # --- 2. inclinazione delle maniche -------------------------------------------------------------------------------
     angles = {}

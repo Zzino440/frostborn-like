@@ -36,7 +36,7 @@ def parse():
     p.add_argument("src", help="TRELLIS ad alta risoluzione (.glb)")
     p.add_argument("out")
     p.add_argument("--name", default="wear_tunic_base")
-    p.add_argument("--item", default="tunic", choices=("tunic", "trousers", "boots"))
+    p.add_argument("--item", default="tunic", choices=("tunic", "trousers", "boots", "gloves"))
     p.add_argument("--top", type=float, default=1.56)
     p.add_argument("--hem", type=float, default=0.72)
     p.add_argument("--waist", type=float, default=1.02)
@@ -266,7 +266,7 @@ def main():
     skin = BVHTree.FromPolygons(body_w, [p.vertices[:] for p, r in zip(body.data.polygons, regions)
                                          if r in covered])
     arm_skin = BVHTree.FromPolygons(body_w, [p.vertices[:] for p, r in zip(body.data.polygons, regions)
-                                             if r in ("upperarm", "forearm")])
+                                             if r in ("upperarm", "forearm") or (a.item == "gloves" and r == "hands")])
     print("BAKE parete interna tolta: %d facce" % drop_inner_wall(sculpt, skin, arm_skin))
     if a.cut_below:
         bm = bmesh.new()
@@ -277,8 +277,22 @@ def main():
         bm.to_mesh(sculpt.data)
         bm.free()
         print("BAKE scultura tolta sotto %.2f m: %d facce" % (a.cut_below, len(low)))
+    if a.item == "gloves":
+        # via le punte delle dita nude di TRELLIS oltre le nocche (--hem = distanza delle nocche dal centro):
+        # sennò il bake mette la loro pelle sull'orlo del guanto
+        bm = bmesh.new()
+        bm.from_mesh(sculpt.data)
+        mw = sculpt.matrix_world
+        tips = [f for f in bm.faces if abs((mw @ f.calc_center_median()).x) > a.hem]
+        bmesh.ops.delete(bm, geom=tips, context="FACES")
+        bm.to_mesh(sculpt.data)
+        bm.free()
+        print("BAKE scultura tolta oltre le nocche (%.3f m): %d facce" % (a.hem, len(tips)))
     if a.item == "trousers":
         obj, caps = trousers(make_wear, a.tris)
+    elif a.item == "gloves":
+        # la fascia di TRELLIS, larga e squadrata, la stringe già fit_wear._place_gloves sull'avambraccio
+        obj, caps = make_wear["build_gloves"](), ()
     elif a.item == "boots":
         obj, caps = make_wear["build_boots"](a.tris), ()
     else:

@@ -22,7 +22,7 @@ la pelle ma sono tinta unita. Quindi (deciso con l'utente il 2026-12-11, tunica 
 Risultato tunica: 1730 tris, uno strato solo, nessun interno nero, pieghe dalla normal map, cintura e fibbia dal
 bake, gonna che segue le gambe nella corsa.
 
-**Stato:** provato end-to-end su **tunica, braghe e stivali** (`--item tunic|trousers|boots`). Per fasce e cuffia
+**Stato:** provato end-to-end su **tunica, braghe, stivali e fasce/guanti** (`--item tunic|trousers|boots|gloves`). Per la cuffia
 `tools/blender/bake_wear.py` va esteso (sezione "Capi nuovi"), e quello che si scopre va scritto qui, nella stessa chat (regola di
 auto-aggiornamento di CLAUDE.md). Se un passo qui sotto non funziona per un capo, non aggirarlo in silenzio:
 correggi lo script e la skill.
@@ -175,7 +175,7 @@ dell'outfit `base` (**da verificare**: aggiorna la riga quando il capo è fatto)
 | tunica | `build_tunic` | `--top` spalle, `--hem` orlo, maniche misurate | **fatto** (2026-12-11), hides torso, upperarm |
 | braghe | `build_trousers(tris)` (vita 1,085, caviglia 0,14) | `ITEMS["trousers"]` in `fit_wear`: fascia dei fianchi 0,85–1,0 per centro e stretta (×x e ×y), gambe spostate sulle caviglie del corpo (scorrimento dal cavallo alla caviglia) | **fatto** (2026-12-11): `caps` = max 1,5 cm dalla pelle sopra 0,76 (sotto la gonna) e 1,2 cm sotto 0,44 (negli stivali); sotto 0,85 un vertice non prende impatti dall'altra gamba; hides pelvis, thigh, shin |
 | stivali | `build_boots(tris)` (suola a z ≥ 0,004, gambale fino a 0,47) | `ITEMS["boots"]`: `legs="shift"`, ogni stivale (lato per segno di x) spostato **intero** in pianta finché il centro del gambale (fascia 0,15–0,35) sta sullo stinco; niente stretta | **fatto** (2026-12-11): `--item boots --top 0.47 --hem 0 --waist -1 --clearance 0.02 --tris 1100 --lift 2.0`, 1650 tris; dopo la pressione la suola torna a 0,004 (la pelle sotto il piede la spingeva giù); `legs_below` 0.85 come le braghe; hides feet |
-| fasce/guanti | `build_gloves` (senza dita: pesi delle dita sulla mano) | paio, per lato; avambraccio orizzontale (braccia in T) | il polso si piega: niente pressione profonda vicino alla mano; hides vuoto |
+| fasce/guanti | `build_gloves` (avambraccio da 0,53 a nocche 0,735, pollice fino alla prima piega coi suoi ossi; pesi delle dita e di `thumb03` sulla mano) | `ITEMS["gloves"]` `arms=True` → `_place_gloves`: per lato scala sul palmo (15–30% dal basso) e rotazione su asse avambraccio→mano e pollice; poi la fascia si centra e si stringe sull'avambraccio a 2 cm (`GLOVE_GAP`) sezione per sezione, sfumando verso la mano | **fatto** (2026-12-11): `--item gloves --hem 0.745 --clearance 0.006 --lift 2.0` (`--hem` = taglio della scultura oltre le nocche), niente `caps`, 742 tris; hides vuoto |
 | cuffia | `build_cap` (tutta su `B-head`) | rigida: basta scala e posizione sulla testa, niente "sposa" inversa | bordo arrotolato; non deve coprire gli occhi |
 
 `--lift` schiarisce i pixel di `cloth_mask`: per i capi non verdi sono tutti i non neri, quindi funziona anche sul
@@ -238,6 +238,14 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
   `comfy run` dà `server_not_running`). Chiedi all'utente di riavviarlo da Comfy Desktop; appena acceso la porta 8188
   può non rispondere ancora per qualche secondo (`Get-NetTCPConnection -State Listen` per vederla), poi rimetti in coda.
 - **Screenshot di `shot_wear.gd`**: `SHOT_OUT=<dir>/shot` scrive `<dir>/shot_a.png` (è un prefisso, non una cartella).
+- **Fascia dei guanti a tinta unita** (bake senza scultura, 155 vertici su 493): TRELLIS fa il polso piegato e la fascia, piazzata
+  scalando sul palmo, restava 4 cm sotto l'avambraccio. Stringerla soltanto non basta: va **centrata** sulla pelle sezione per
+  sezione (`_place_gloves`), poi i vertici senza scultura scendono a ~50, solo ai bordi delle nocche.
+- **Fascia del guanto e manica della tunica che si incrociano**: la fascia partiva a 0,50, dentro la manica (orlo 0,535) →
+  parte a 0,53. Misura la distanza dalla pelle dei due capi per fasce di x (`find_nearest`) prima di guardare le immagini.
+- **"Buchi" nelle viste ravvicinate in Blender**: nel blend del corpo ci sono altri corpi nascosti (v02, v03, `HumanM_BodyMesh`…)
+  che il render mostra lo stesso → nelle viste di controllo tieni visibili solo `char_body_base_male_v04_game` e `wear_*`.
+- Il log `BAKE senza TRELLIS per zona` usa nomi di zona della tunica: per gli altri capi conta solo il totale.
 - `python -c` su più righe in Git Bash fallisce: `python - <<'EOF' … EOF`.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

@@ -1,0 +1,10 @@
+wear_gloves_base (fasce e guanti senza dita dell'outfit base), modello v01 — skill asset-outfit, approvato 2026-12-11
+origine: concept art/concept/items/wear/base/wear_gloves_base_concept_v01.png → TRELLIS.2 (trellis2_i2m)
+  bassa: seed 100, 3000 tris, tex 1024, prompt_id 84de2a2a-2eda-4fd4-9f77-9ed35bf20e53, file ComfyUI-Shared/output/frostborn-like/wear_gloves_base_3d_c1_00001.glb
+  alta:  seed 100, 60000 tris, tex 2048, prompt_id 3d08b6b8-6f5e-4e54-9771-9ca96e882e0b, file ComfyUI-Shared/output/frostborn-like/wear_gloves_base_3d_c1_hires_00001.glb
+finitura:
+  blender.exe --background art/blender/characters/char_body_base_male_v01.blend --python tools/blender/bake_wear.py -- <trellis alta> <out.glb> --item gloves --name wear_gloves_base --hem 0.745 --clearance 0.006 --lift 2.0
+  blender.exe --background --factory-startup --python tools/blender/slim_model.py -- <out.glb> <out_slim.glb> --tex 512
+risultato: 742 tris, texture 512 JPEG (colore + normali), 133 KB; fascia da 0,53 m (sotto l'orlo della manica della tunica) alle nocche 0,735 m, pollice coperto fino alla prima piega; hides vuoto
+locale (fuori da git): art/blender/items/wear/base/wear_gloves_base_male_model_v01_hires.glb (bake 1024, per l'icona), wear_gloves_base_trellis_v01.glb (scultura alta), wear_gloves_base_v01.blend
+da ricontrollare (richiesta utente): resa in gioco, cinghia un po' rossastra, punta vicino al pollice, colpi di piccone e accetta
