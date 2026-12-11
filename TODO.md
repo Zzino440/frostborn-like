@@ -18,8 +18,9 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 ## Prossimi lavori
 
 - [ ] **Vento, seguito** (2026-12-11; fatto: pini, aghi e pulviscolo, nebbia → `docs/world.md` → "Vento visibile"): da provare con F5 (raffica che si vede = raffica che si sente, intensità e quantità di particelle); vento su vestiti, capelli e barba del PG; erba, cespugli e felci con `tools/godot/import_vegetation.gd` quando arrivano; forza e direzione del vento nei futuri `LightPreset` (es. coperto = più vento).
+- [ ] **Erba alta da rivalutare** (2026-12-11): texture approvata (`art/concept/environment/plants/grass/plant_grass_tuft_texture_v01.png`), ciuffo a cards provato (`tools/blender/make_plant_cards.py --kind grass`, 30 tris, 0,57 m) ma nella base si confondeva con la texture del terreno. Da rivedere con l'utente: più alta e fitta, punte più chiare, o niente erba 3D. Poi mesh 2 in `terrain_assets.tres` e regole in `_place_ferns` di `bake_base_draft.gd`.
 - [ ] **Atmosfera, altre idee** (2026-12-11; dopo ombre di nuvole e contatto a terra; tutte leggere per mobile):
-  - erba alta, felci, cespugli bassi col vento: `MultiMesh` dell'instancer di Terrain3D, poche facce, dissolvenza con la distanza; si muovono da soli con `tools/godot/import_vegetation.gd`;
+  - ~~felci col vento~~ (fatte: instancer di Terrain3D, `-- --plants` → `docs/world.md` → "Felci a gruppetti"); cespugli bassi allo stesso modo;
   - correzione colore (LUT) per ogni versione di luce nell'`Environment`: costo quasi nullo, più carattere a ogni luce;
   - uccelli/corvi che ogni tanto attraversano il cielo, legati ai canti che già si sentono;
   - foschia bassa a terra solo nella luce B (coperto): pochi piani trasparenti come la nebbia ai bordi, sottile (le trasparenze sovrapposte pesano sul telefono).
@@ -52,7 +53,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 - [ ] Icone delle varianti di ogni modello 3D (`asset-icon`).
 - [ ] Rarità degli oggetti, per tutti gli oggetti (più avanti): livelli, aspetto nello Zaino, effetto su statistiche e materiali, campo nei dati → `docs/gameplay.md` → "Da decidere". Per i vestiti: bonus dell'outfit completo e `.tres` dell'outfit → `docs/character.md` → "Da decidere".
 - [ ] Pino: variante `tall` con `tools/blender/make_pine_boughs.py`; concept `tall`/`dead`/`broken` da riallineare allo stile rado. (Vento sugli alberi fatto il 2026-12-11 → `docs/world.md` → "Vento visibile".)
-- [ ] Oggetti bassi per riempire la base (in ordine di resa): ciuffi d'erba alta (anche come mesh del terreno in Terrain3D), cespugli, felci, ceppi, tronchi a terra, fiori; poi in `tools/godot/bake_base_draft.gd` (`docs/world.md`).
+- [ ] Oggetti bassi per riempire la base (in ordine di resa; felci fatte, erba da rivalutare): ciuffi d'erba alta (anche come mesh del terreno in Terrain3D), cespugli, ceppi, tronchi a terra, fiori; poi in `tools/godot/bake_base_draft.gd` (`docs/world.md`).
 - [ ] Texture del sentiero per la prima mappa (`asset-texture`): forse superata, la base ora non ha sentieri disegnati.
 - [ ] Modello 3D dell'accetta (`asset-3d`); varianti di materiale.
 - [ ] Skill per kit modulari d'ambiente (catacombe…).

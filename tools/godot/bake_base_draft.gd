@@ -9,6 +9,9 @@ extends SceneTree
 ## Con `-- --pickups` rifà solo rami e sassi da raccogliere a mano (Props/Pickups), senza toccare terreno, alberi e rocce.
 ## Con `-- --contact` rifà solo l'ombra di contatto sotto alberi e rocce (color map del terreno), dalle loro posizioni
 ## attuali in base.tscn: da rilanciare dopo averli spostati a mano. Riscrive il color map (non altezze né texture).
+## Con `-- --plants` rifà solo le felci (instancer di Terrain3D, mesh 1 in terrain_assets.tres) dalle posizioni attuali di
+## alberi, rocce e oggetti da raccogliere: da rilanciare dopo averli spostati o dopo `--pickups`. Cancella le felci
+## ritoccate a mano col pennello dell'instancer.
 
 const SCENE := "res://game/world/base/base.tscn"
 const DATA_DIR := "res://game/world/base/terrain_data"
@@ -36,6 +39,8 @@ const TREE_TRIES := 6000
 const TREES_UNTIL := 46.0       ## alberi fino all'inizio della nebbia (più in là spunterebbero sopra)
 const ROCKS := 40
 const PICKUPS := 120            ## rami e sassi a terra, metà e metà, ovunque a caso
+const FERN_ID := 1              ## id della felce in game/world/terrain/terrain_assets.tres
+const FERN_CLUMPS := 140        ## gruppetti di felci da 2 a 6, più spesso all'ombra dei pini e sul sottobosco
 ## Uno di ogni pino nell'inquadratura iniziale (camera da sud, ~14×10 m attorno al PG).
 const PINNED := [["base", Vector3(-5.5, 0, 1.5)], ["dead", Vector3(5.5, 0, 0.5)], ["broken", Vector3(3.5, 0, 8.0)]]
 
@@ -66,6 +71,15 @@ func _initialize() -> void:
 		_paint_contact(scene, data)
 		data.update_maps()
 		data.save_directory(DATA_DIR)
+		quit()
+		return
+	if "--plants" in OS.get_cmdline_user_args():
+		var scene: Node3D = load(SCENE).instantiate()
+		root.add_child(scene)
+		await process_frame
+		var terrain: Terrain3D = scene.get_node("Terrain3D")
+		_place_ferns(scene, terrain)
+		terrain.data.save_directory(DATA_DIR)
 		quit()
 		return
 	if "--pickups" in OS.get_cmdline_user_args():
@@ -105,6 +119,8 @@ func _initialize() -> void:
 	t.data.update_maps()
 	t.data.save_directory(DATA_DIR)
 	_place_pickups(base, t.data)
+	_place_ferns(base, t)
+	t.data.save_directory(DATA_DIR)
 	base.get_node("SpawnPoint").position = SPAWN
 	_save(base)
 
@@ -188,6 +204,55 @@ func _place_pickups(base: Node3D, data: Terrain3DData) -> void:
 		_add(parent, base, scene, Vector3(px, data.get_height(Vector3(px, 0, pz)), pz), rng.randf() * TAU,
 				Vector3.ONE * rng.randf_range(0.85, 1.2))
 		placed += 1
+
+
+## Felci a gruppetti (instancer di Terrain3D, non nodi): più spesso entro 4 m da un pino e dove c'è sottobosco,
+## mai addosso a tronchi, rocce, oggetti da raccogliere (non li nascondono) né sul punto di partenza. Rifà tutte le felci.
+func _place_ferns(base: Node3D, t: Terrain3D) -> void:
+	t.instancer.clear_by_mesh(FERN_ID)
+	var blocks := []   # [posizione, raggio libero]
+	for c: Node3D in base.get_node("Props/Trees").get_children():
+		blocks.append([c.position, 1.0])
+	for c: Node3D in base.get_node("Props/Rocks").get_children():
+		blocks.append([c.position, 0.6 + 0.6 * c.scale.x])
+	for c: Node3D in base.get_node("Props/Pickups").get_children():
+		blocks.append([c.position, 0.7])
+	blocks.append([SPAWN, 2.0])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 3
+	var xs: Array[Transform3D] = []
+	var clumps := 0
+	while clumps < FERN_CLUMPS:
+		var cx := rng.randf_range(-40.0, 40.0)
+		var cz := rng.randf_range(-40.0, 40.0)
+		var near_tree := false
+		for c: Node3D in base.get_node("Props/Trees").get_children():
+			if Vector2(c.position.x - cx, c.position.z - cz).length() < 4.0:
+				near_tree = true
+				break
+		var moss := _moss.get_noise_2d(cx, cz) > 0.0
+		if rng.randf() > (0.85 if near_tree else 0.2) + (0.15 if moss else 0.0):
+			continue
+		clumps += 1
+		var mine: Array[Vector3] = []
+		for k in rng.randi_range(2, 6):
+			var a := rng.randf() * TAU
+			var p := Vector3(cx, 0, cz) + Vector3(cos(a), 0, sin(a)) * (0.0 if k == 0 else rng.randf_range(0.7, 1.6))
+			var free := true
+			for b in blocks:
+				if Vector2(b[0].x - p.x, b[0].z - p.z).length() < b[1]:
+					free = false
+					break
+			for q in mine:
+				if q.distance_to(p) < 0.7:
+					free = false
+			if not free:
+				continue
+			mine.append(p)
+			p.y = t.data.get_height(p)
+			xs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.75, 1.2)), p))
+	t.instancer.add_transforms(FERN_ID, xs, PackedColorArray(), true)
+	print("Base: %d felci in %d gruppetti" % [xs.size(), clumps])
 
 
 func _dist(x: float, z: float) -> float:

@@ -350,6 +350,7 @@ func _physics_process(delta: float) -> void:
 ## mentre la camera scorre (PG che vibra, poco nitido). Tra un tick e l'altro il modello percorre l'ultimo passo.
 func _process(_delta: float) -> void:
 	visual.position = -_step * (1.0 - Engine.get_physics_interpolation_fraction())
+	RenderingServer.global_shader_parameter_set(&"player_pos", visual.global_position)   # erba e felci si scostano
 
 
 ## Interroga la fisica invece di usare un Area3D: con Jolt le aree non vedono i corpi statici (alberi, rocce).

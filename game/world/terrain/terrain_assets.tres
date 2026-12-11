@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dxjls3eyttd1" path="res://assets/environment/ground/dirt/ground_dirt_base_normal_roughness_v01.png" id="4"]
 [ext_resource type="Texture2D" uid="uid://bbmncjbmkdl43" path="res://assets/environment/ground/forest_floor/ground_forest_floor_base_albedo_height_v01.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://d2e7iqd0d64as" path="res://assets/environment/ground/forest_floor/ground_forest_floor_base_normal_roughness_v01.png" id="6"]
+[ext_resource type="PackedScene" uid="uid://b3tyc5b3dubtm" path="res://assets/environment/plants/fern/plant_fern_base_model_v01.glb" id="7"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ambga"]
 transparency = 4
@@ -26,6 +27,16 @@ material_override = SubResource("StandardMaterial3D_ambga")
 last_lod = 0
 last_shadow_lod = 0
 lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="mesh_fern"]
+name = "plant_fern_base"
+id = 1
+scene_file = ExtResource("7")
+density = 0.3
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 40.0
+fade_margin = 4.0
 
 [sub_resource type="Terrain3DTextureAsset" id="tex_grass"]
 name = "ground_grass_base"
@@ -48,5 +59,5 @@ normal_texture = ExtResource("6")
 uv_scale = 0.25
 
 [resource]
-mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_dc0g2")])
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_dc0g2"), SubResource("mesh_fern")])
 texture_list = Array[Terrain3DTextureAsset]([SubResource("tex_grass"), SubResource("tex_dirt"), SubResource("tex_forest_floor")])

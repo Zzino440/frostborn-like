@@ -21,6 +21,8 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | tree_pine | environment/trees/pine | tall (slanciato, metà tronco nudo) | v01 | — | n/a | concept ok |
 | tree_pine | environment/trees/pine | dead (secco, senza aghi) | v01 (stile vecchio, da riallineare) | v01 (`make_pine_boughs.py --variant dead`: legno sbiancato, cima spezzata; 679 tris, 5,9 m) | n/a | modello ok |
 | tree_pine | environment/trees/pine | broken (tronco spezzato, spoglio) | v01 (stile vecchio, da riallineare) | v01 (`make_pine_boughs.py --variant broken`: spaccatura a schegge di legno chiaro; 255 tris, 3,6 m) | n/a | modello ok |
+| plant_fern | environment/plants/fern | base | texture v01 (fronda su fondo bianco, `plant_fern_frond_texture_v01.png`) | v01 (8 fronde a cards da `tools/blender/make_plant_cards.py`, 64 tris, ~1 x 0,5 m) | n/a | modello ok |
+| plant_grass | environment/plants/grass | base (ciuffo d'erba alta) | texture v01 (`plant_grass_tuft_texture_v01.png`) | — (da rivalutare: candidato a cards provato, si nota poco) | n/a | concept ok |
 | ground_grass | environment/ground/grass | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
 | ground_dirt | environment/ground/dirt | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
 | ground_forest_floor | environment/ground/forest_floor | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |

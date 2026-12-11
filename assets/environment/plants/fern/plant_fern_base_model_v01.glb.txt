@@ -1,0 +1,5 @@
+origine: texture della fronda art/concept/environment/plants/fern/plant_fern_frond_texture_v01.png (t2i klein4b seed 51734 prompt_id 6e340f18, file: plant_fern_00001_.png)
+tecnica: 8 fronde a cards a rosetta (salgono dal centro e ricadono ad arco), Blender headless:
+  tools/blender/make_plant_cards.py --kind fern --tex art/concept/environment/plants/fern/plant_fern_frond_texture_v01.png --seed 3 (height 0.45, sat 1.7, gain 0.85)
+risultato: 64 tris, 1 texture 512 con alpha a ritaglio (materiale plant_fern_frond), 0,97 x 0,85 x 0,48 m, 0,22 MB
+import: import_script = tools/godot/import_vegetation.gd (vento, pianta bassa: piega forte e si scosta al passaggio del PG)

@@ -8,8 +8,14 @@ extends EditorScenePostImport
 
 const SHADER := preload("res://game/world/ambience/wind_sway.gdshader")
 const SHADER_CUTOUT := preload("res://game/world/ambience/wind_sway_cutout.gdshader")   ## solo dove il .glb ritaglia (fronde)
-const FRONDS := ["foliage", "twigs", "branch", "leaf", "grass"]
+const FRONDS := ["foliage", "twigs", "branch", "leaf", "grass", "fern", "frond"]
 const FLUTTER := 0.05
+## Piante basse (erba, felci): la piegatura scala con l'altezza, quindi a 0,5 m servirebbe un vento enorme;
+## sotto LOW_HEIGHT si piegano di più e si scostano al passaggio del PG.
+const LOW_HEIGHT := 1.5
+const LOW_BEND := 0.25
+const LOW_FLUTTER := 0.015
+const LOW_PUSH := 0.25
 
 
 func _post_import(scene: Node) -> Object:
@@ -31,6 +37,11 @@ func _post_import(scene: Node) -> Object:
 			mat.set_shader_parameter("base_y", aabb.position.y)
 			mat.set_shader_parameter("height", maxf(aabb.size.y, 0.1))
 			var name := src.resource_name.to_lower()
-			mat.set_shader_parameter("flutter", FLUTTER if FRONDS.any(func(w): return name.contains(w)) else 0.0)
+			var low := aabb.size.y < LOW_HEIGHT
+			var frond := FRONDS.any(func(w): return name.contains(w))
+			mat.set_shader_parameter("flutter", (LOW_FLUTTER if low else FLUTTER) if frond else 0.0)
+			if low:
+				mat.set_shader_parameter("bend", LOW_BEND)
+				mat.set_shader_parameter("push", LOW_PUSH)
 			mesh.surface_set_material(s, mat)
 	return scene
