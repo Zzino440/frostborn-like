@@ -55,7 +55,13 @@ func _init() -> void:
 		* Transform3D(strike, handle, strike.cross(handle), CARRY_GRIP)
 	var target := Node3D.new()
 	carry.add_child(target)
-	target.transform = _model._socket(body.hand_socket(), grip).affine_inverse()   # dove va il polso perché Grip stia nel pugno
+	# Dove va il polso perché Grip stia nel pugno. L'attrezzo è agganciato a hand_bone (sui corpi Human B-handProp.R,
+	# figlio della mano): il punto di presa va portato dallo spazio di quell'osso a quello di RightHand.
+	var hand := skeleton.find_bone("RightHand")
+	var prop := skeleton.find_bone(body.hand_bone)
+	var hand_to_prop := skeleton.get_bone_global_pose(hand).affine_inverse() * skeleton.get_bone_global_pose(prop)
+	target.transform = (hand_to_prop * _model._socket(body.hand_socket(), grip)).affine_inverse()
+	print("PRESA %s → RightHand: %s" % [body.hand_bone, hand_to_prop])
 	var pole := Node3D.new()
 	_model.add_child(pole)
 	pole.position = ELBOW_POLE

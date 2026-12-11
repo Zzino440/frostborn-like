@@ -108,7 +108,7 @@
 			"uscite": ["res://assets/characters/human/body/char_body_base_male_carry_two_handed.tres"],
 			"sorgenti": [],
 			"dipende_dal_corpo": "clip",
-			"disattiva": "lo script porta il polso su RightHand ma hand_socket() del corpo nuovo è nello spazio di B-handProp.R: va adeguato a hand_bone prima di rilanciarlo (docs/character.md -> Posa in spalla). Riscrive anche il profilo."
+			"note": "riscrive anche il profilo (carry_two_handed); con un corpo nuovo passa il suo profilo"
 		}
 	]
 }
