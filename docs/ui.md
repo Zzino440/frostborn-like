@@ -3,7 +3,7 @@
 ## In breve
 
 - Landscape 1280×720 (stretch `canvas_items`/`expand`), solo touch sul telefono.
-- Canvas di lavoro (nell'account attuale): https://claude.ai/artifact/VDis2HfnVbG8ZcedQuNrYr — riga 1 wireframe in grigio (HUD, inventario, crafting, cliccabili), riga 2 i quattro kit, riga 3 le bozze a colori nel kit D (HUD di esplorazione, inventario, crafting). Originale dei wireframe (altro account): https://claude.ai/artifact/XzJ7kDGRks8oqULpgkrkLW.
+- Canvas di lavoro (nell'account attuale): https://claude.ai/artifact/VDis2HfnVbG8ZcedQuNrYr — riga 1 wireframe in grigio (HUD, inventario, crafting, cliccabili), riga 2 i quattro kit, riga 3 le bozze a colori nel kit D (HUD di esplorazione, inventario, crafting, impostazioni). Originale dei wireframe (altro account): https://claude.ai/artifact/XzJ7kDGRks8oqULpgkrkLW.
 - Dagli esempi di riferimento prendiamo le **convenzioni del genere** (dove stanno i comandi); cornici, icone, palette e font sono nostri e verranno dal kit UI in `art/style-guide.md`.
 
 ## Decisioni
@@ -24,6 +24,7 @@
 - **Crafting**: categorie a sinistra, griglia ricette, scheda di dettaglio con icona grande (render 3D), materiali posseduti/richiesti, quantità, pulsante Crea (spento se mancano materiali o la ricetta è bloccata).
 - **Kit grafico: direzione D «Moderna, vetro scuro»** (pannelli scuri semitrasparenti, bordi sottili, colore solo sulle azioni, accento ambra, font Barlow). Regole e colori in `art/style-guide.md` → "Interfaccia". Perché: le direzioni a tema materiale (legno, cuoio, pietra) sembravano vecchie.
 - Pulsanti di menu solo icona, senza fondo; vetro scuro solo su pannelli, joystick, pulsanti d'azione e slot (`art/style-guide.md` → "Interfaccia").
+- **Impostazioni** (bozza 2026-12-11, dall'ingranaggio in alto a destra dell'HUD): pannello centrale con due colonne. «Gioco e grafica»: lingua, qualità grafica (Bassa/Media/Alta), risoluzione (75 %/Nativa), limite FPS (30/60), mostra FPS. «Audio»: un volume per bus (Generale, Musica, Effetti, Ambiente) con −/+ a passi del 10 %. In fondo versione, Ripristina predefinite, Torna al gioco. Niente social, account, server, codici promo, assistenza: non abbiamo quei sistemi. Volume con −/+ e non slider: su touch sono bersagli da 44 px sicuri; da rivedere quando si fa in Godot (`HSlider` col tema).
 - Pulsanti touch di almeno 56–64 px a 720p; i comandi restano dentro la safe area (notch).
 
 ## Da decidere
@@ -31,13 +32,13 @@
 - Icone dei pulsanti dell'HUD (Attacco, Corsa, Zaino, Crafting…): stile e come farle.
 - Auto-attacco / raccolta automatica (il pulsante "Auto" degli esempi): serve?
 - Indicatori di sopravvivenza definitivi (dipende da [gameplay.md](gameplay.md)).
-- Schermate ancora da disegnare: creazione del personaggio, mappa del mondo, costruzione, menu principale e opzioni.
+- Schermate ancora da disegnare: creazione del personaggio, mappa del mondo, costruzione, menu principale.
 
 ## Piano
 
 1. ~~Wireframe di HUD, inventario e crafting.~~
 2. ~~Kit UI nella style guide.~~ Font Barlow in `assets/fonts/barlow/` (importati). Prossimo: `Theme` di Godot con `StyleBoxFlat`.
-2b. Schermate vere nel kit D sul canvas: bozze di HUD di esplorazione, inventario e crafting fatte (riga 3, collegate tra loro in Play; da approvare).
+2b. Schermate vere nel kit D sul canvas: bozze di HUD di esplorazione, inventario e crafting e impostazioni fatte (riga 3, collegate tra loro in Play; da approvare).
 3. In Godot (`game/ui/`, grafica in `assets/ui/`): un solo `Theme` condiviso, Container per l'impaginazione, HUD su `CanvasLayer`, aggiornato con segnali dallo stato del giocatore.
    Fatto (2026-12-09): `Theme` kit D in `game/ui/theme/ui_theme.tres` (varianti GlassPanel, DetailPanel, HudSlot, SlotSelected, AccentButton, RoundAction, IconButton, TitleLabel…); HUD con joystick, Zaino, Attacco e 5 slot rapidi; schermata Zaino (griglia 6×5, scheda con Impugna/Riponi, slot d'equipaggiamento, solo «Arma» attivo). Icone in `assets/ui/icons/`. Slot rapidi provvisori: i primi 5 oggetti da impugnare dello zaino (assegnazione con pressione lunga: da fare). Pulsante contestuale (`Gather`, tasto E) con l'icona dell'attrezzo, a sinistra di Attacco: tocco = un colpo, tenuto premuto = colpi di fila senza pause fino a quando l'albero o la roccia sparisce; lo stesso vale per Attacco (decisione 2026-12-09: il gesto continua finché si tiene premuto, il colpo riparte prima che il corpo torni in posa). Mancano: indicatori, minimappa, obiettivi, abilità, personaggio 3D nello zaino, Crafting.
 4. Prova su un telefono vero (leggibilità, pollici sopra i pulsanti).
