@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjwwgwrk8wq0a"
-path="res://.godot/imported/plant_fern_base_model_v01_plant_fern_base_model_cand1.png-be7e256a8f0003e8abc62d187f08e917.ctex"
+path.s3tc="res://.godot/imported/plant_fern_base_model_v01_plant_fern_base_model_cand1.png-be7e256a8f0003e8abc62d187f08e917.s3tc.ctex"
+path.etc2="res://.godot/imported/plant_fern_base_model_v01_plant_fern_base_model_cand1.png-be7e256a8f0003e8abc62d187f08e917.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "76b6c8107dea3c0139d3143174502a32"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/plants/fern/plant_fern_base_model_v01_plant_fern_base_model_cand1.png"
-dest_files=["res://.godot/imported/plant_fern_base_model_v01_plant_fern_base_model_cand1.png-be7e256a8f0003e8abc62d187f08e917.ctex"]
+dest_files=["res://.godot/imported/plant_fern_base_model_v01_plant_fern_base_model_cand1.png-be7e256a8f0003e8abc62d187f08e917.s3tc.ctex", "res://.godot/imported/plant_fern_base_model_v01_plant_fern_base_model_cand1.png-be7e256a8f0003e8abc62d187f08e917.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
