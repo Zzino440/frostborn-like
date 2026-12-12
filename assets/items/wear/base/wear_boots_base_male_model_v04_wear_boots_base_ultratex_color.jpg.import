@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgdvcuji7piip"
-path="res://.godot/imported/wear_boots_base_male_model_v04_wear_boots_base_ultratex_color.jpg-c3be7e1cc958417447e3ab3cb0f01284.ctex"
+path.s3tc="res://.godot/imported/wear_boots_base_male_model_v04_wear_boots_base_ultratex_color.jpg-c3be7e1cc958417447e3ab3cb0f01284.s3tc.ctex"
+path.etc2="res://.godot/imported/wear_boots_base_male_model_v04_wear_boots_base_ultratex_color.jpg-c3be7e1cc958417447e3ab3cb0f01284.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1ee7df0e9674ad30233bd22b600b2bb8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/items/wear/base/wear_boots_base_male_model_v04_wear_boots_base_ultratex_color.jpg"
-dest_files=["res://.godot/imported/wear_boots_base_male_model_v04_wear_boots_base_ultratex_color.jpg-c3be7e1cc958417447e3ab3cb0f01284.ctex"]
+dest_files=["res://.godot/imported/wear_boots_base_male_model_v04_wear_boots_base_ultratex_color.jpg-c3be7e1cc958417447e3ab3cb0f01284.s3tc.ctex", "res://.godot/imported/wear_boots_base_male_model_v04_wear_boots_base_ultratex_color.jpg-c3be7e1cc958417447e3ab3cb0f01284.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
