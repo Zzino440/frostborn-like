@@ -286,12 +286,23 @@ tinte comuni e sovrascriverebbe il colore UltraTex.
 
 ## 6. Approvazione (solo con ok esplicito)
 
+**Flusso fisso dei capi (regola dell'utente, 2026-12-12: «il risultato migliore finora»).** Nessun capo si stringe o
+si deforma per stare sotto un altro: la parte coperta si spegne. Il taglio è **l'ultimo passo** prima dell'ok, dopo
+bake, UltraTex, `shade_outfit` e slim (quegli script riesportano il capo e non conoscono la mesh separata). Se un capo
+già tagliato va riesportato, si rifà il taglio sul file nuovo.
+
 Prima dell'ok, torso e braghe si tagliano dove un altro capo li copre:
 `blender.exe --background --factory-startup --python tools/blender/split_wear.py -- <in.glb> <out.glb> --slot chest|legs`
 (fine della manica → `wear_part_sleeve_end`, fondo delle braghe → `wear_part_leg_end`: in gioco la spengono guanti e
 stivali, che hanno la zona nei `hides`). Poi `LENGTHS ok` di
 `blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_lengths.py -- <capo.glb> --slot <slot> [--hides a,b]`
-(lunghezze alle giunture, «Regole dei capi»), come `CHECK ok` di `check_character.gd`.
+(lunghezze alle giunture, «Regole dei capi»), come `CHECK ok` di `check_character.gd`. `LENGTHS` fallisce anche se
+la parte oltre il taglio non è in `wear_part_<zona>`; `CHECK` se guanti o stivali non hanno la zona nei `hides`.
+Per slot:
+- torso: manica corta (fino a 0,50) o almeno fino a 0,545; oltre il taglio forma libera; poi `split_wear --slot chest`;
+- braghe: sotto il taglio (0,435), poi `split_wear --slot legs`;
+- guanti, bracciali: partono tra 0,545 e 0,565; `.tres` con `hides` "sleeve_end";
+- stivali: cima tra 0,435 e 0,455; `.tres` con `hides` "feet", "leg_end".
 
 Usa `asset-approve` (parte "Modelli 3D") con queste differenze per i vestiti:
 - file finale `assets/items/wear/<outfit>/wear_<capo>_<outfit>_male_model_vNN.glb` (il `_slim`); v01 anche se il
