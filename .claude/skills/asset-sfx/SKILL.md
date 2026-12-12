@@ -50,6 +50,8 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 ## 8. Documenti
 - `docs/gameplay.md` → "Suono del colpo": cosa, sorgenti, ricetta, varianti scartate. `TODO.md` se resta qualcosa.
 
+- **Gesti a strati validi in ogni mappa** (raccolta a mano, 2026-12-12): nel suono dell'oggetto solo il suo materiale (`hit_sound` della scena); terreno, corpo e borsa li aggiunge il codice riusando suoni che esistono già (passi del materiale sotto, fruscio di stoffa e colpo morbido dello Zaino). Così una mappa nuova non chiede suoni nuovi per quel gesto.
+
 ## Problemi noti
 - Suoni d'interfaccia tagliati sul picco più forte del tratto: in una registrazione con più gesti (borsa maneggiata) il pezzo partiva dal secondo e durava 0,13 s. Ancora il taglio al **primo** punto entro 8 dB dal massimo (inviluppo a 5 ms).
 - Livelli a pari RMS con tetto del picco: sui pezzi con crest alto (stoffa, catena ~22 dB) il tetto scattava e gli «equipaggia» uscivano 3 dB più bassi invece che più alti. Tieni l'RMS basso (-26/-23 dB) e alza il volume nel player; controlla con volumedetect.

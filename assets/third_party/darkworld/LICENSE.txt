@@ -7,3 +7,7 @@ inv_cloth_place_NN, inv_cloth_equip_NN: ClothesSyntheticfabric, ClothesRubberMov
 inv_metal_place_NN, inv_metal_equip_NN: gli stessi vestiti + GateWoodChain1 e MetalCabinet1
 inv_tool_place_NN: impactWood_medium di Kenney (CC0) + Hammer1-3
 inv_material_place_NN: impactSoft_medium di Kenney (CC0) + un filo di ClothesRubberMovement3
+
+pickup/ (tools/audio/build_pickup_sounds.py: ritagliati, a strati, mono, sfumati)
+pickup_branch_NN: WoodSnap1-3 + FootstepsDryBeachTwigs2/4
+pickup_stone_NN: FootstepsStoneDirt2/3 + FootstepsWetGravelStones2

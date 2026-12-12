@@ -51,12 +51,18 @@ func _physics_process(delta: float) -> void:
 
 
 func _step(foot: Vector3) -> void:
-	var stream: AudioStream = sounds.get(_surface_at(foot), sounds.get(default_surface))
+	var stream := ground_sound(foot)
 	if stream == null:
 		return
 	_player.global_position = foot
 	_player.stream = stream
 	_player.play()
+
+
+## Suoni del materiale sotto un punto: i passi, ma anche la mano che raccoglie da terra (Player._pick_up).
+## Così una mappa nuova coi suoi materiali dà il suono giusto anche alla raccolta, senza altro lavoro.
+func ground_sound(at: Vector3) -> AudioStream:
+	return sounds.get(_surface_at(at), sounds.get(default_surface))
 
 
 func _surface_at(foot: Vector3) -> StringName:

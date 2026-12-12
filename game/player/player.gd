@@ -7,6 +7,17 @@ extends CharacterBody3D
 @export var turn_speed := 12.0         ## quanto in fretta si gira verso la direzione di marcia
 @export var reach := 1.2               ## raggio in cui un nodo risorsa è a portata del pulsante contestuale
 
+## Raccolta a mano a strati (docs/gameplay.md → "Raccolta a mano"): il materiale lo suona il nodo (`hit_sound`
+## di ramo, sasso…), qui gli strati uguali per tutto e per ogni mappa.
+@export_group("Suoni della raccolta a mano")
+@export var pickup_body_sound: AudioStream        ## vestiti che si piegano: parte col gesto
+@export var pickup_body_volume_db := -12.0
+@export var pickup_ground_volume_db := -3.0       ## terreno sotto l'oggetto (suoni dei passi lì), rispetto ai passi
+@export var pickup_bag_sound: AudioStream         ## l'oggetto che entra nello zaino, poco dopo la presa
+@export var pickup_bag_volume_db := -4.0
+@export var pickup_bag_delay := 0.25
+@export_group("")
+
 ## Raccolta a mano da terra (rami, sassi): con la destra a mani vuote, con la sinistra se la destra porta qualcosa.
 ## impact_time = la mano tocca terra, target_offset = dove tocca rispetto al personaggio.
 const PICKUP_RIGHT: ActionData = preload("res://data/actions/action_pickup_right.tres")
@@ -216,7 +227,12 @@ func _pick_up(node: ResourceNode) -> void:
 		model.hold_off_hand(null)
 	model.set_action(pickup)
 	model.strike()
+	_play_at(pickup_body_sound, global_position + Vector3.UP, pickup_body_volume_db)
 	await get_tree().create_timer(pickup.impact_time).timeout
+	if is_instance_valid(node):
+		var ground: Vector3 = node.global_position
+		_play_at($Footsteps.ground_sound(ground), ground, $Footsteps.volume_db + pickup_ground_volume_db)
+		_play_at(pickup_bag_sound, global_position + Vector3.UP, pickup_bag_volume_db, pickup_bag_delay)
 	_harvest(node)
 	while model.is_striking():
 		await get_tree().process_frame
@@ -225,6 +241,24 @@ func _pick_up(node: ResourceNode) -> void:
 	if held and held.action:
 		model.set_action(held.action)
 	_busy = false
+
+
+## Suono usa e getta in un punto del mondo, bus SFX (come i colpi di ResourceNode).
+func _play_at(stream: AudioStream, at: Vector3, volume_db: float, delay := 0.0) -> void:
+	if stream == null:
+		return
+	var p := AudioStreamPlayer3D.new()
+	p.stream = stream
+	p.bus = &"SFX"
+	p.volume_db = volume_db
+	p.unit_size = 6.0                      # la camera sta a ~14 m
+	p.finished.connect(p.queue_free)
+	get_parent().add_child(p)
+	p.global_position = at
+	if delay > 0.0:
+		get_tree().create_timer(delay).timeout.connect(p.play)
+	else:
+		p.play()
 
 
 ## Si mette in 0,2–0,45 s (in proporzione alla distanza, con uscita dolce) dove il gesto è cotto: il nodo finisce in `offset` (x, z) rispetto al personaggio.

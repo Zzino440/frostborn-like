@@ -10,6 +10,8 @@
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_forest.tres" id="10"]
 [ext_resource type="Script" path="res://game/player/equipment.gd" id="11"]
 [ext_resource type="Script" path="res://game/systems/combat/health.gd" id="12"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="snd_body"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="snd_bag"]
 [ext_resource type="PackedScene" uid="uid://cmbc50gd6npe1" path="res://assets/characters/human/hair/char_hair_short_model_v01.glb" id="hair"]
 [ext_resource type="PackedScene" uid="uid://botas2kav1a7" path="res://assets/characters/human/beard/char_beard_boxed_model_v01.glb" id="beard"]
 
@@ -25,6 +27,8 @@ beard = ExtResource("beard")
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1")
+pickup_body_sound = ExtResource("snd_body")
+pickup_bag_sound = ExtResource("snd_bag")
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
