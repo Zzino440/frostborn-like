@@ -20,6 +20,7 @@ var _hand: ItemSlot
 var _wear: Dictionary[int, ItemSlot] = {}   ## ItemData.Slot → slot del pannello
 var _last_tap := 0
 var _equip_taps: Dictionary[ItemSlot, int] = {}   ## ultimo tocco su ogni slot d'equipaggiamento
+var _take_off: Dictionary[ItemSlot, Callable] = {}   ## slot d'equipaggiamento → rimette il suo oggetto nello zaino
 var _defense: Label
 var _reduction: Label
 var _preview: CharacterModel            ## copia del PG nel riquadro: mondo 3D suo, aggiornata a ogni cambio d'equipaggiamento
@@ -41,11 +42,21 @@ func _ready() -> void:
 			column[0].add_child(slot)
 			if part == "Arma":
 				_hand = slot.get_child(1)
-				_hand.pressed.connect(_on_equip_pressed.bind(_hand, func(): _player.hold_item(null)))
+				_take_off[_hand] = func(): _player.hold_item(null)
+				_hand.pressed.connect(_on_equip_pressed.bind(_hand))
+				_hand.accepts = func(from: int) -> bool: return _item_at(from) != null and _item_at(from).can_equip()
+				_hand.item_dropped.connect(func(from: int): _player.hold_item(_item_at(from)))
 			elif WEAR_SLOTS.has(part):
 				var wear: ItemSlot = slot.get_child(1)
 				_wear[WEAR_SLOTS[part]] = wear
-				wear.pressed.connect(_on_equip_pressed.bind(wear, func(): _player.unwear(WEAR_SLOTS[part])))
+				_take_off[wear] = func(): _player.unwear(WEAR_SLOTS[part])
+				wear.pressed.connect(_on_equip_pressed.bind(wear))
+				wear.accepts = func(from: int) -> bool:
+					var item := _item_at(from)
+					return item != null and item.can_wear() and item.slot == WEAR_SLOTS[part]
+				wear.item_dropped.connect(func(from: int): _player.wear_item(_item_at(from)))
+	for equip: ItemSlot in _take_off:
+		equip.drag_out = true
 	_defense = _pill("Difesa")
 	_reduction = _pill("Riduzione")
 	%Preview.gui_input.connect(_on_preview_input)
@@ -69,6 +80,7 @@ func bind(player: Node) -> void:
 		slot.pressed.connect(_select.bind(i))
 		slot.drag_index = i
 		slot.item_dropped.connect(_on_dropped.bind(i))
+		slot.equip_dropped.connect(_on_taken_off.bind(i))
 		_grid.add_child(slot)
 		_slots.append(slot)
 	player.inventory.changed.connect(_refresh)
@@ -91,18 +103,32 @@ func _select(index: int) -> void:
 
 
 ## Doppio tocco su uno slot d'equipaggiamento pieno (Arma o vestito) = l'oggetto torna nello zaino.
-func _on_equip_pressed(slot: ItemSlot, take_off: Callable) -> void:
+func _on_equip_pressed(slot: ItemSlot) -> void:
 	var now := Time.get_ticks_msec()
 	if now - _equip_taps.get(slot, 0) < DOUBLE_TAP_MS:
-		take_off.call()
+		_take_off[slot].call()
 		now = 0
 	_equip_taps[slot] = now
+
+
+func _item_at(index: int) -> ItemData:
+	return _player.inventory.slots[index].item
 
 
 ## L'oggetto spostato resta selezionato nella sua nuova casella.
 func _on_dropped(from: int, to: int) -> void:
 	_selected = to
 	_player.inventory.move(from, to)
+
+
+## Slot d'equipaggiamento trascinato su una casella dello zaino: l'oggetto torna nello zaino (dove c'è posto)
+## e poi si sposta nella casella dove è stato lasciato, scambiandosi con quello che c'era.
+func _on_taken_off(from: ItemSlot, to: int) -> void:
+	var item := from.item
+	var landing: int = _player.inventory.slots.find_custom(func(s: Inventory.Slot) -> bool: return s.is_empty())
+	_take_off[from].call()
+	if landing >= 0 and _item_at(landing) == item:
+		_on_dropped(landing, to)
 
 
 func _on_action() -> void:

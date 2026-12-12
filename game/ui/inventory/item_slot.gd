@@ -14,11 +14,15 @@ static var _rarity_styles := {}         ## (variante del tema, rarità) → Styl
 var item: ItemData
 var on_hud := false                    ## sopra il mondo: fondo a vetro scuro (HudSlot) invece dello slot da pannello
 var drag_index := -1                   ## >= 0: si trascina (dito o mouse) su un altro slot con drag_index
+var accepts: Callable                  ## slot d'equipaggiamento: accetta la casella dello zaino trascinata se accepts.call(indice)
+var drag_out := false                  ## slot d'equipaggiamento: si trascina su una casella dello zaino per toglierlo
 
 signal item_dropped(from: int)         ## un altro slot è stato lasciato qui sopra
+signal equip_dropped(from: ItemSlot)   ## uno slot d'equipaggiamento (drag_out) è stato lasciato qui sopra
 
 var _quantity: Label
 var _rarity: ColorRect
+var _drop_hint: Panel                  ## acceso mentre si trascina un oggetto che questo slot accetta (variante SlotDropTarget)
 
 
 func _init() -> void:
@@ -36,6 +40,12 @@ func _init() -> void:
 	_rarity.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rarity.visible = false
 	add_child(_rarity)
+	_drop_hint = Panel.new()
+	_drop_hint.theme_type_variation = &"SlotDropTarget"
+	_drop_hint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_drop_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_drop_hint.visible = false
+	add_child(_drop_hint)
 	_quantity = Label.new()
 	_quantity.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
 	_quantity.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -46,9 +56,18 @@ func _init() -> void:
 	add_child(_quantity)
 
 
+## Inizio e fine di ogni trascinamento arrivano a tutti i nodi: si accendono solo gli slot d'equipaggiamento
+## che accettano l'oggetto (le caselle dello zaino accettano tutto, non serve indicarle).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_BEGIN:
+		_drop_hint.visible = accepts.is_valid() and _can_drop_data(Vector2.ZERO, get_viewport().gui_get_drag_data())
+	elif what == NOTIFICATION_DRAG_END:
+		_drop_hint.visible = false
+
+
 ## Drag & drop integrato di Godot: col tocco funziona perché il tocco emula il mouse (default del progetto).
 func _get_drag_data(_at: Vector2) -> Variant:
-	if drag_index < 0 or item == null:
+	if (drag_index < 0 and not drag_out) or item == null:
 		return null
 	var preview := TextureRect.new()
 	preview.texture = icon
@@ -59,15 +78,22 @@ func _get_drag_data(_at: Vector2) -> Variant:
 	var anchor := Control.new()             # il preview segue il dito con l'icona centrata
 	anchor.add_child(preview)
 	set_drag_preview(anchor)
-	return drag_index
+	return drag_index if drag_index >= 0 else self
 
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
-	return drag_index >= 0 and data is int
+	if data is ItemSlot:
+		return drag_index >= 0
+	if not data is int:
+		return false
+	return accepts.call(data) if accepts.is_valid() else drag_index >= 0
 
 
 func _drop_data(_at: Vector2, data: Variant) -> void:
-	item_dropped.emit(data)
+	if data is ItemSlot:
+		equip_dropped.emit(data)
+	else:
+		item_dropped.emit(data)
 
 
 func show_item(new_item: ItemData, quantity: int, selected: bool) -> void:
