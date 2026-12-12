@@ -9,7 +9,9 @@ Uso (Blender headless):
          colore con R = 1 (nessuna occlusione), G = F + (1 - F) × ruvidità (default F 0) e B = metallo × G (default 1) di UltraTex, collegata come in
          shade_outfit._orm. Senza, ruvidità e metallo restano quelli del capo.
 """
-import bpy, sys
+import os, sys, tempfile
+
+import bpy
 import numpy as np
 
 args = sys.argv[sys.argv.index("--") + 1:]
@@ -41,7 +43,13 @@ if "--orm" in args:
     px[..., 1] = floor + (1 - floor) * chans[0]
     px[..., 2] = np.clip(chans[1] * gain, 0, 1)
     orm.pixels[:] = px.ravel()
-    orm.pack()
+    # in JPEG come le altre mappe: impacchettata finiva PNG nel .glb (1,2 MB a 1024 contro ~0,2)
+    orm.filepath_raw = os.path.join(tempfile.gettempdir(), name + "_orm.jpg")
+    orm.file_format = "JPEG"
+    orm.save()
+    orm = bpy.data.images.load(orm.filepath_raw)
+    orm.colorspace_settings.name = "Non-Color"
+    orm.name = name + "_orm"
     nt = obj.data.materials[0].node_tree
     t = nt.nodes.new("ShaderNodeTexImage")
     t.image = orm

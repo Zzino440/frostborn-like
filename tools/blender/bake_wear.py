@@ -51,6 +51,8 @@ def parse():
     p.add_argument("--cuff", type=float, default=0.0,
                    help="tunica: polsini a questa x (quota sul v04, es. 0.60 al polso) se le maniche di TRELLIS sono "
                         "bucate (cotta di maglia) e l'apertura non si trova")
+    p.add_argument("--pauldrons", action="store_true",
+                   help="tunica: spallacci rigidi a due lame sopra il guscio (tools/blender/armor_plates.py)")
     p.add_argument("--hem-at", type=float, default=0.0,
                    help="tunica: orlo della mesh pulita a questa altezza (quota sul v04) se la gonna di TRELLIS è bucata")
     p.add_argument("--tilt", type=float, default=0.0, help="cuffia: inclinazione dell'orlo in gradi, davanti più su")
@@ -221,6 +223,8 @@ def bake(obj, sculpt, size, out_dir, name, item):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.01)
+    # smart_project lascia vuota quasi due terzi della texture (torso huscarl: 36%): reimpacchetta sulla forma vera
+    bpy.ops.uv.pack_islands(shape_method="CONCAVE", rotate=True, margin=0.004)
     bpy.ops.object.mode_set(mode="OBJECT")
 
     mat = bpy.data.materials.new(name)
@@ -329,6 +333,8 @@ def main():
                 low += 1
         print("BAKE cuffia: %d vertici riportati sull'orlo" % low)
     print("BAKE vertici senza TRELLIS vicino: %d su %d" % (missing, len(obj.data.vertices)))
+    if a.pauldrons:  # dopo press: le lame non vanno premute sulla scultura
+        print("BAKE spallacci: %d triangoli" % _load("armor_plates")["pauldrons"](obj))
 
     out_dir = os.path.dirname(a.out)
     bake(obj, sculpt, a.tex, out_dir, a.name, a.item)

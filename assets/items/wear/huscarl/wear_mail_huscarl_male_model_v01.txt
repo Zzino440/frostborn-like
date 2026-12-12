@@ -1,0 +1,22 @@
+wear_mail_huscarl, corpo maschile, v01 (approvato 2026-12-12): torso dell'outfit raro huscarl (cotta di maglia, pettorale, spallacci rigidi, falde, cintura)
+concept: art/concept/items/wear/huscarl/wear_mail_huscarl_concept_v01.png
+metodo: skill asset-outfit (mesh pulita dal corpo + bake delle normali da TRELLIS.2 + spallacci rigidi + colore UltraTex dal concept)
+TRELLIS.2 (trellis2_i2m): seed 100, --tris 60000 --tex 2048, prompt_id 82898770-bd14-4b78-ac5a-7ba9d69abaaf, file: wear_mail_huscarl_3d_c1_hires_00001.glb
+  (stesso seed, --tris 3000 --tex 1024: prompt_id 170940b9-aa2f-430b-91d7-ebf59532dffc, file: wear_mail_huscarl_3d_c1_00001.glb; seed 200 scartato, spalle sfrangiate)
+finitura:
+  1. blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/bake_wear.py -- <trellis>.glb <cand>.glb --name wear_mail_huscarl --cuff 0.655 --hem-at 0.74 --pauldrons --tris 850
+     (--cuff/--hem-at: maglia bucata in TRELLIS, aperture non trovate; --cuff 0.655 = manica fino a x 0,722, fine dell'avambraccio;
+      --pauldrons: tools/blender/armor_plates.py, 2 lame per lato, 248 tris)
+  2. tools/blender/slim_model.py -- <cand>.glb <slim>.glb --tex 1024
+  3. UltraTex: tools/blender/ultratex_prep_mesh.py sullo slim (mesh Z:/Comfy-Desktop/ComfyUI-Shared/input/3d/wear_mail_huscarl_ut_d.glb), run_workflow,
+     prompt_id 7f81de34-1e17-41f2-b424-20384c96330c; file: Z:/Comfy-Desktop/ComfyUI-Shared/output/ultratex/wear_mail_huscarl_ut_d_albedo_00001.png (4096), _roughness_, _metallic_
+  4. orlo: tools/blender/hem_tone.py -- <slim>.glb wear_mail_huscarl <albedo 4K> <albedo corretta 4K> (frangia schiarita da UltraTex: luminosità 0,33 → 0,21)
+  5. tools/blender/ultratex_apply_color.py -- <slim>.glb wear_mail_huscarl <albedo corretta 1024 JPEG q85> <v01>.glb --orm <roughness 4K> <metallic 4K> --metal-gain 1.2 --rough-floor 0.35
+risultato: 1769 tris (spallacci 248); colore, normal e ORM 1024 JPEG; 693 KB; polsini a x 0,722, orlo a 0,74 m; hides torso, upperarm, forearm
+import: .import copiato dalla tunica base v06 senza uid/path
+versione alta (icone): art/blender/items/wear/huscarl/wear_mail_huscarl_male_model_v01_hires.glb (bake 1024 + colore UltraTex 1024 + ORM);
+  mappe UltraTex 4K accanto: wear_mail_huscarl_ultratex_albedo_v01_4k.png (orlo corretto), _roughness_, _metallic_
+scultura TRELLIS: art/blender/items/wear/huscarl/wear_mail_huscarl_trellis_v01.glb; blend di lavoro: wear_mail_huscarl_v01.blend
+dettagli: A spallacci a due lame (fatto, --pauldrons); A pettorale con lame e bordo rialzato (dipinto, da fare come pezzo); A falde sulla gonna (dipinte, da fare); A cintura nera con fibbia (dipinta, da fare); B orlo della maglia, polsini, bordo del pettorale (senza spessore, da fare); C anelli della maglia, ribattini, nodi incisi, graffi (normal map e colore)
+da rifinire: lama dello spallaccio vicino al collo un po' alzata in corsa; scollo dipinto ruvido al posto dei nodi incisi; acciaio che tira al blu alla luce del cielo; mancano icona e statistiche nel .tres
+licenza: FLUX.2 Klein (concept e UltraTex) sotto FLUX Non-Commercial License: verificare l'uso commerciale prima di un rilascio a pagamento
