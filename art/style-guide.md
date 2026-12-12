@@ -34,6 +34,15 @@ Non nominare giochi esistenti nei prompt: descrivere solo le qualità visive.
 **WEAR_LAYERS** (da aggiungere alla descrizione di outfit e capi che hanno pezzi sovrapposti, con i pezzi veri del capo al posto di quelli d'esempio)
 > built in clearly separate layers, thick separate steel shoulder plates overlapping the mail sleeves, raised riveted edges casting a shadow on the layer below, a wide leather belt worn over the plates, each piece with visible thickness
 
+**WEAR_LIMITS** (lunghezze dei capi, `docs/character.md` → «Regole dei capi»: nella descrizione di ogni capo le frasi degli slot che tocca, in quella dell'outfit l'ultima)
+- torso: > hem ending at mid-thigh, well above the knees, covering the waistband of the trousers; long sleeves reaching the wrists with slim cuffs made to be tucked under the gloves
+  (oppure, maniche corte: > short sleeves ending just below the elbows, bare forearms)
+- mani: > gloves or bracers covering the wrist and the lower half of the forearm, worn over the sleeve cuffs
+- gambe: > trousers reaching the ankles, slim where they are tucked into the boots, waistband hidden under the tunic
+- piedi: > tall boots reaching the upper shin just below the knee, worn over the trousers (niente scarpe basse; gli schinieri sono degli stivali)
+- outfit: > clean layered joints: the gloves cover the sleeve cuffs, the boots cover the trousers up to just below the knee, the tunic covers the waistband of the trousers down to mid-thigh
+- testa: da fissare con il primo elmo.
+
 Il capo si descrive copiando forma, materiali e colori dal concept dell'outfit approvato (`art/concept/items/wear/<outfit>/`), così i capi restano coerenti tra loro.
 
 Varianti di inquadratura (da usare quando serve):
@@ -178,6 +187,8 @@ Struttura: `[stile e riferimenti]` + `[umore e luogo]` + `[strumenti e sottofond
 ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no …" (lo farebbe comparire), si smette di nominarlo.
 
 ## Storico decisioni
+
+- 2026-12-12 — vestiti: **regole dei capi** per gli outfit futuri. Lunghezze fisse dove i capi si incontrano, così pezzi di outfit diversi si combinano senza invadersi: il guanto copre la fine della manica (metà avambraccio), lo stivale arriva sotto il ginocchio sopra le braghe, il torso copre la vita delle braghe fino a metà coscia. Concept con le frasi `WEAR_LIMITS`, controllo `tools/blender/wear_lengths.py`; centimetri, non millimetri (scelta dell'utente). La parte di un capo coperta da un altro non si disegna (`wear_part_<zona>`, spenta dal capo sopra), così gli spessori non contano. Dettagli in `docs/character.md` → «Regole dei capi».
 
 - 2026-12-12 — kit UI: **Zaino più denso** (l'utente trovava ancora più gradevole lo Zaino dei giochi di riferimento: mancavano densità e informazioni, non ornamento). Slot più chiari del pannello e ravvicinati, icone a tutto slot, quantità più grande, azioni sempre visibili, velo a vignetta dietro i pannelli.
 

@@ -11,10 +11,12 @@ extends SceneTree
 const BODIES := "res://assets/characters"
 const WEAR := "res://data/items/wear"
 const REGIONS := ["head", "torso", "upperarm", "forearm", "hands", "pelvis", "thigh", "shin", "feet"]
+## Zone dei vestiti (mesh `wear_part_<zona>`, tools/blender/split_wear.py) che un capo sopra spegne.
+const ZONES := ["sleeve_end", "leg_end"]
 ## Parti che un capo con modello deve nascondere per forza, per slot (ItemData.Slot). Testa: i capelli ("hair",
 ## deciso con l'utente il 2026-12-11: sotto la cuffia uscivano); mani e schiena: nessuna (viso e dita restano fuori).
 ## Un capo che ne copre di più le aggiunge nel suo .tres.
-const MUST_HIDE := {0: ["hair"], 1: ["torso"], 3: ["pelvis", "thigh", "shin"], 4: ["feet"]}
+const MUST_HIDE := {0: ["hair"], 1: ["torso"], 2: ["sleeve_end"], 3: ["pelvis", "thigh", "shin"], 4: ["feet", "leg_end"]}
 
 var _errors := 0
 
@@ -37,8 +39,8 @@ func _initialize() -> void:
 		if item == null or item.wear_male == null:
 			continue
 		for region in item.hides:
-			if not region in REGIONS and region != "hair":
-				_fail("%s: hides nomina «%s», che non è una parte del corpo" % [path.get_file(), region])
+			if not region in REGIONS and not region in ZONES and region != "hair":
+				_fail("%s: hides nomina «%s», che non è una parte del corpo né una zona dei vestiti" % [path.get_file(), region])
 		for region: String in MUST_HIDE.get(item.slot, []):
 			if not region in item.hides:
 				_fail("%s: hides non contiene «%s» (sotto il capo si vedrebbe il corpo)" % [path.get_file(), region])

@@ -54,7 +54,9 @@ per il 3D costa giri di aggiustamenti dopo.
 **Prompt** = descrizione del capo + `STYLE_OBJECT` + `FRAMING_WEAR_PIECE` adattato al capo. Nella descrizione:
 1. **Forma come indossata** dal PG massiccio a riposo, con lunghezze riferite al corpo ("reaching mid-thigh",
    "gathered tightly at mid-calf", "comes down over the ears"), e **tinta precisa** ("warm oatmeal beige", "muted
-   dark green"). Materiali e colori dal concept dell'outfit.
+   dark green"). Materiali e colori dal concept dell'outfit. Dove il capo incontra gli altri (polsi, vita, stinco)
+   le lunghezze sono quelle delle **regole dei capi**: frasi `WEAR_LIMITS` di `art/style-guide.md`, solo degli slot
+   che il capo tocca.
 2. **Epoca esplicita**: "medieval nordic …", "hand-sewn", "homespun". Vieta per nome i dettagli moderni che il
    modello tende a mettere (cuffia: "no ribbed knit, no rolled brim, no cuff, not a modern beanie"; in generale
    niente zip, bottoni moderni, loghi, cuciture industriali).
@@ -83,7 +85,8 @@ Prompt approvati da cui partire: i `.txt` accanto ai concept in `art/concept/ite
 supporto visibili; ombra o base sotto il capo; capo tagliato dall'inquadratura o più oggetti; parti molli che pendono
 (punto 3); nessun pezzo sovrapposto che si legga (capo liscio, tutto allo stesso livello) quando il concept dell'outfit
 ne ha; aspetto moderno; sagoma lontana dal corpo (cuffia a secchio, braghe dritte se il concept
-dell'outfit le vuole a sbuffo); tinta diversa dal concept dell'outfit. Se meno di due candidati passano, rigenera con
+dell'outfit le vuole a sbuffo); tinta diversa dal concept dell'outfit; lunghezze fuori regola (manica che finisce a
+metà avambraccio fuori dal guanto, torso sotto il ginocchio, stivali bassi, schinieri sulle braghe). Se meno di due candidati passano, rigenera con
 un seed nuovo correggendo il prompt invece di proporli. Poi `asset-approve` (concept).
 
 ## 1. Cosa serve
@@ -119,6 +122,9 @@ profondità al capo.
 
 Regole:
 - Nel dubbio tra A e C, è **A**: dalla camera di gioco conta la sagoma, e nello Zaino il PG si guarda da vicino.
+- Ogni pezzo A sta nel capo dello slot che copre quella parte del corpo («Regole dei capi» in `docs/character.md`):
+  schinieri e gambali negli stivali, bracciali nelle mani, scarselle e piastre del petto nel torso. Se il concept lo
+  disegna su un altro capo (schinieri sulle braghe), si sposta nel capo giusto.
 - Ogni voce A ha: nome, dove sta sul corpo, osso o ossa a cui si lega, quanto sporge (stima dal concept), triangoli
   previsti. I triangoli dei pezzi contano nel budget del PG vestito (passo 3): se serve, si tolgono al guscio con
   `--tris` (torso `huscarl` v01: guscio ridotto con `--tris 850`, 1769 triangoli in tutto di cui 248 di spallacci, come
@@ -128,6 +134,9 @@ Regole:
   il concept è troppo piatto e conviene ritoccarlo (`asset-edit`) o rifarlo col punto 3 del passo 0.
 - L'elenco va nel `.txt` del modello approvato (riga `dettagli:` con tipo e stato di ogni voce) e si ricontrolla al
   passo 4.
+- Sotto l'elenco, la riga **Limiti**: dove il capo inizia e finisce alle giunture che tocca (avambraccio, vita,
+  stinco, collo), letto sul concept, e se rispetta `docs/character.md` → «Regole dei capi». Se no, si corregge il
+  concept con `asset-edit` prima del 3D.
 
 Inbox di lavoro: `art/_inbox/wear_<capo>_<outfit>_3d/`. Comandi Blender:
 `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe"`; Godot:
@@ -276,6 +285,24 @@ tinte comuni e sovrascriverebbe il colore UltraTex.
    e gioco (F5, dallo zaino). Il colpo di piccone e accetta va guardato a mano: lo screenshot non lo prova.
 
 ## 6. Approvazione (solo con ok esplicito)
+
+**Flusso fisso dei capi (regola dell'utente, 2026-12-12: «il risultato migliore finora»).** Nessun capo si stringe o
+si deforma per stare sotto un altro: la parte coperta si spegne. Il taglio è **l'ultimo passo** prima dell'ok, dopo
+bake, UltraTex, `shade_outfit` e slim (quegli script riesportano il capo e non conoscono la mesh separata). Se un capo
+già tagliato va riesportato, si rifà il taglio sul file nuovo.
+
+Prima dell'ok, torso e braghe si tagliano dove un altro capo li copre:
+`blender.exe --background --factory-startup --python tools/blender/split_wear.py -- <in.glb> <out.glb> --slot chest|legs`
+(fine della manica → `wear_part_sleeve_end`, fondo delle braghe → `wear_part_leg_end`: in gioco la spengono guanti e
+stivali, che hanno la zona nei `hides`). Poi `LENGTHS ok` di
+`blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_lengths.py -- <capo.glb> --slot <slot> [--hides a,b]`
+(lunghezze alle giunture, «Regole dei capi»), come `CHECK ok` di `check_character.gd`. `LENGTHS` fallisce anche se
+la parte oltre il taglio non è in `wear_part_<zona>`; `CHECK` se guanti o stivali non hanno la zona nei `hides`.
+Per slot:
+- torso: manica corta (fino a 0,50) o almeno fino a 0,545; oltre il taglio forma libera; poi `split_wear --slot chest`;
+- braghe: sotto il taglio (0,435), poi `split_wear --slot legs`;
+- guanti, bracciali: partono tra 0,545 e 0,565; `.tres` con `hides` "sleeve_end";
+- stivali: cima tra 0,435 e 0,455; `.tres` con `hides` "feet", "leg_end".
 
 Usa `asset-approve` (parte "Modelli 3D") con queste differenze per i vestiti:
 - file finale `assets/items/wear/<outfit>/wear_<capo>_<outfit>_male_model_vNN.glb` (il `_slim`); v01 anche se il
@@ -567,5 +594,10 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
 - **`comfy run` va sul cloud** (2026-12-12): dopo un `auth_login` a Comfy Cloud il `comfy run` da terminale manda il
   workflow al cloud (`"where": "cloud"`, lì i modelli TRELLIS non ci sono e fallisce in validazione; potrebbe anche
   spendere crediti). Si lancia sempre con `run_workflow` di comfy-mcp, che punta a `127.0.0.1:8188`.
+
+- **Un capo esce da quello sopra (manica dal guanto, braghe dallo stivale)** (2026-12-12): non si stringe il capo
+  sotto per farlo stare dentro (la cotta `huscarl` stretta a 6 mm sotto i guanti `base` a mani nude sembrava «a
+  calza»). La parte coperta si mette in `wear_part_<zona>` con `split_wear.py` e il capo sopra la spegne (`hides`);
+  basta che rispetti le lunghezze delle «Regole dei capi».
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

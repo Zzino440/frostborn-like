@@ -23,4 +23,5 @@ description = "Fasce di cuoio avvolte su mani e polsi."
 icon = ExtResource("4")
 slot = 2
 wear_male = ExtResource("3")
+hides = PackedStringArray("sleeve_end")
 modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction")])
