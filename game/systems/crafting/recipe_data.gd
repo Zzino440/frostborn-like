@@ -6,3 +6,4 @@ extends Resource
 @export var result: ItemData
 @export var result_quantity := 1
 @export var ingredients: Dictionary[ItemData, int] = {}   ## oggetto → quanti ne servono
+@export_range(0.5, 30.0, 0.1, "suffix:s") var craft_time := 2.5   ## durata della barra «Creazione…» (docs/ui.md)

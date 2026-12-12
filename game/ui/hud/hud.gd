@@ -47,6 +47,7 @@ func bind(player: Node) -> void:
 	_show_health(player.health.health, player.health.max_health)
 	_inventory.bind(player)
 	_crafting.bind(player)
+	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	_refresh()
 
 

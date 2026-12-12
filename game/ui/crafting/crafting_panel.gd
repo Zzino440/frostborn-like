@@ -1,13 +1,22 @@
 extends Control
 ## Schermata Crafting (bozza CraftingD kit D del canvas UI, docs/ui.md): ricette a sinistra, scheda a destra con
 ## l'icona grande su un alone, ingredienti «posseduti / richiesti» (rossi se mancano) e Crea.
-## Le ricette sono quelle elencate qui (data/recipes/), non si cercano nelle cartelle. Crea: Crafting.craft.
+## Le ricette sono quelle elencate qui (data/recipes/), non si cercano nelle cartelle.
+## Crea: barra «Creazione…» lunga RecipeData.craft_time con passate di coltello e colpetti di martello a caso,
+## poi Crafting.craft, suono di fine e l'icona che sobbalza. Chiudere non ferma niente: la barra finisce anche a menu chiuso (gli ingredienti si tolgono a barra piena).
+## Suoni: tools/audio/build_crafting_sounds.py, bus SFX.
+
+## Creazione finita (anche a pannello chiuso): l'HUD mostra la notifica «Creato».
+signal crafted(item: ItemData, quantity: int)
 
 const CRAFT_TEXT := {
 	Crafting.Check.OK: "Crea",
 	Crafting.Check.MISSING: "Mancano materiali",
 	Crafting.Check.FULL: "Zaino pieno",
 }
+const WORK_BEAT := Vector2(0.30, 0.42)   ## pausa a caso tra due passate di coltello (s)
+const TAP_EVERY := 3                     ## un colpetto di martello ogni 3 passate…
+const TAP_DELAY := Vector2(0.08, 0.14)   ## …subito dopo la passata
 
 @export var recipes: Array[RecipeData] = []
 
@@ -15,13 +24,21 @@ var _player: Node
 var _tiles: Array[ItemSlot] = []
 var _names: Array[Label] = []
 var _selected := 0
+var _crafting: RecipeData                ## ricetta in corso; null = barra ferma
+var _elapsed := 0.0
+var _next_beat := 0.0
+var _beat := 0
+var _was_visible := false
 
 @onready var _craft: Button = %Craft
+@onready var _progress: ProgressBar = %Progress
 
 
 func _ready() -> void:
 	%Close.pressed.connect(hide)
 	_craft.pressed.connect(_on_craft)
+	visibility_changed.connect(_on_visibility_changed, CONNECT_DEFERRED)
+	set_process(false)
 	for i in recipes.size():
 		var tile := VBoxContainer.new()
 		tile.add_theme_constant_override(&"separation", 6)
@@ -46,12 +63,72 @@ func bind(player: Node) -> void:
 
 
 func _select(index: int) -> void:
+	if _crafting:
+		return
 	_selected = index
 	_refresh()
 
 
 func _on_craft() -> void:
-	Crafting.craft(recipes[_selected], _player.inventory)   # lo zaino cambia → _refresh
+	var recipe := recipes[_selected]
+	if Crafting.check(recipe, _player.inventory) != Crafting.Check.OK:
+		return
+	_crafting = recipe
+	_elapsed = 0.0
+	_next_beat = 0.0
+	_beat = 0
+	_progress.value = 0.0
+	_craft.hide()
+	_progress.show()
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	_progress.value = _elapsed / _crafting.craft_time
+	_next_beat -= delta
+	if _next_beat <= 0.0:
+		_work_beat()
+	if _elapsed >= _crafting.craft_time:
+		_finish()
+
+
+func _work_beat() -> void:
+	%WorkSound.play()
+	_beat += 1
+	if _beat % TAP_EVERY == 0:
+		get_tree().create_timer(randf_range(TAP_DELAY.x, TAP_DELAY.y)).timeout.connect(%TapSound.play)
+	_next_beat = randf_range(WORK_BEAT.x, WORK_BEAT.y)
+
+
+func _finish() -> void:
+	var recipe := _crafting
+	_stop()
+	if not Crafting.craft(recipe, _player.inventory):   # lo zaino cambia → _refresh
+		return
+	%DoneSound.play()
+	crafted.emit(recipe.result, recipe.result_quantity)
+	Input.vibrate_handheld(40)
+	var icon: Control = %BigIcon
+	icon.pivot_offset = icon.size / 2
+	var tween := create_tween()
+	tween.tween_property(icon, ^"scale", Vector2(1.18, 1.18), 0.09).set_ease(Tween.EASE_OUT)
+	tween.tween_property(icon, ^"scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _stop() -> void:
+	_crafting = null
+	set_process(false)
+	_progress.hide()
+	_craft.show()
+
+
+## Differito: Hud._toggle nasconde e riapre nello stesso frame, conta solo lo stato finale.
+func _on_visibility_changed() -> void:
+	if visible == _was_visible:
+		return
+	_was_visible = visible
+	(%OpenSound if visible else %CloseSound).play()
 
 
 func _refresh() -> void:

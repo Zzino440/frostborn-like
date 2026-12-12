@@ -40,6 +40,7 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - `AudioStreamRandomizer` `.tres` in `game/systems/harvest/` (`playback_mode = 1`, `random_pitch` 1,03–1,08, `random_volume_offset_db` 1,5–2).
 - Collegamento: `hit_sound` / `debris_sound` di `resource_node.gd` nella scena della risorsa; suono finale con `_play(...)` (es. in `_fall`) o con `sound` di `shatter_fx.gd`. Tutto sul bus `SFX`, `AudioStreamPlayer3D` usa e getta con `unit_size` 6.
 - Lascia lo script di build in `tools/audio/` con i numeri scelti, così si può rifare.
+- **Suoni d'interfaccia** (schermate, pulsanti; primo caso: Crafting, `tools/audio/build_crafting_sounds.py`): `AudioStreamPlayer` senza posizione dentro la scena del pannello, bus `SFX`, OGG in `assets/third_party/freesound/<schermata>/`, randomizer accanto alla scena (in `game/ui/sounds/` se più pannelli li usano, es. la borsa di Zaino e Crafting). Apertura e chiusura distinte: apertura chiara che cresce, chiusura scura e corta (anche un semitono più bassa). Gesti ripetuti (lavoro durante una barra): pezzi corti suonati a caso dal codice a intervalli casuali, non un loop: valgono per qualsiasi durata e non si sente la giunta.
 
 ## 7. Verifica
 - Headless: il player parte sul bus `SFX` con i volumi giusti.
@@ -49,6 +50,8 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - `docs/gameplay.md` → "Suono del colpo": cosa, sorgenti, ricetta, varianti scartate. `TODO.md` se resta qualcosa.
 
 ## Problemi noti
+- Registrazione con fruscio di fondo (intaglio del crafting, ~-57 dBFS): passa-alto 110 Hz + `afftdn=nr=15:nf=-52` sulla **registrazione intera** (su un tratto corto il profilo del rumore non fa in tempo ad adattarsi), poi gate morbido sulle code di ogni pezzo (sotto picco -36 dB scende a zero, rilascio 30 ms): i pezzi suonati uno sopra l'altro non sommano il fruscio.
+- Pixabay (utente «freesound_community»): ricarica suoni di Freesound con la Pixabay Content License, usabile ma non CC0. Annotarlo nel `LICENSE.txt` e preferire l'originale CC0 se c'è.
 - Sottobosco da una registrazione di foglie senza passi separati: i «passi» tagliati erano pezzi di scricchiolio, corti, sottili e col picco in ritardo. Soluzione: strati sopra il passo d'erba.
 - ebur128 su clip sotto 0,4 s dà I = -70 e un picco poco affidabile (un passo uscì 13 dB più forte degli altri): per clip corti usa volumedetect (mean/max).
 - Passi (e colpi) sfasati in gioco anche se il trigger è giusto: il clip parte da un fruscio e il colpo vero arriva dopo. Misura dove cade il picco nel clip e scarta (o riallinea) quelli oltre ~0,1 s.

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/inventory/inventory_panel.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://game/ui/crafting/crafting_panel.tscn" id="6"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_crafting_base_icon_v01.svg" id="7"]
+[ext_resource type="Script" path="res://game/ui/hud/item_toasts.gd" id="8"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -172,3 +173,18 @@ layout_mode = 1
 [node name="CraftingPanel" parent="Root" instance=ExtResource("6")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="ItemToasts" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 20.0
+offset_right = 240.0
+offset_bottom = 20.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("8")

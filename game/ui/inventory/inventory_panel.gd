@@ -26,6 +26,7 @@ var _reduction: Label
 var _preview: CharacterModel            ## copia del PG nel riquadro: mondo 3D suo, aggiornata a ogni cambio d'equipaggiamento
 var _preview_wear: Dictionary[int, ItemData] = {}
 var _preview_held: ItemData
+var _was_visible := false               ## per i suoni di apertura e chiusura
 
 @onready var _grid: GridContainer = %Grid
 @onready var _name: Label = %ItemName
@@ -65,6 +66,7 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_fit_preview)
 	_fit_preview.call_deferred()
 	visibility_changed.connect(_on_visibility_changed)
+	visibility_changed.connect(_play_open_close, CONNECT_DEFERRED)
 
 
 func bind(player: Node) -> void:
@@ -187,6 +189,15 @@ func _fit_preview() -> void:
 func _on_visibility_changed() -> void:
 	if _preview:
 		_preview.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
+
+
+## Fruscio della borsa all'apertura e colpo scuro alla chiusura, come il Crafting (docs/ui.md → "Crafting: barra e suoni").
+## Differito: Hud._toggle nasconde e riapre nello stesso frame, conta solo lo stato finale.
+func _play_open_close() -> void:
+	if visible == _was_visible:
+		return
+	_was_visible = visible
+	(%OpenSound if visible else %CloseSound).play()
 
 
 ## Slot d'equipaggiamento 72×72 con la parte del corpo scritta sopra.

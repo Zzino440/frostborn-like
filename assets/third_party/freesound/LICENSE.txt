@@ -53,3 +53,19 @@ ambience/amb_bird_01..14.ogg
 Canti singoli ritagliati (passa-alto 1,5 kHz per togliere il fondo, mono, sfumati) da "Birdsong with Blackcap, Nightingale, Robin, Chaffinch and Woodland Birds Ambience" di hoshisato
 https://freesound.org/s/853112/
 Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+crafting/ (tools/audio/build_crafting_sounds.py: passa-alto 110 Hz e riduzione del fruscio sulla registrazione intera, gate sulle code, mono, sfumati)
+crafting/craft_work_whittle_NN.ogg, craft_done_01.ogg
+Ritagliati da "R22-41-Whittle Wood with Knife.wav" di craigsmith
+https://freesound.org/s/481889/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+crafting/craft_work_tap_NN.ogg, craft_done_NN.ogg, tintinnio in craft_open_bag_01/25.ogg
+Ritagliati da "hammer_drop.wav" di moxobna
+https://freesound.org/s/75307/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+crafting/craft_open_bag_NN.ogg, craft_close_bag_NN.ogg (provvisori)
+Ritagliati da "Bag_leather" di Ko0kix (Freesound), caricato su Pixabay da freesound_community
+https://pixabay.com/sound-effects/bag-leather-67945/
+Licenza: Pixabay Content License (uso commerciale sì, senza attribuzione; non CC0: il file non si ridistribuisce da solo).
