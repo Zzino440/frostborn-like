@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/wear_mail_huscarl"
+        "frostborn-like/wear_trousers_huscarl_g2"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "a heavy medieval nordic armored torso piece: a long-sleeved riveted steel grey chainmail shirt reaching mid-thigh with sleeves down to the wrists, a heavy domed dark forged steel breastplate and matching backplate fitted closely to the chest and back of a burly broad-chested man, rounded pauldrons of two overlapping dark steel plates hugging the tops of the shoulders closely, layered dark steel fauld plates over the front and back of the chainmail skirt down to mid-thigh, a wide black leather belt with a dark steel buckle cinched at the waist, a band of shallow engraved nordic knotwork along the top edge of the breastplate and the bottom edges of the faulds, a few dark bronze rivets, blackened iron and dark steel tones, no fur, no collar, no cloak, no hood, no hanging straps, no pouches, no spikes, no gold, no red, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single garment only, worn by an invisible ghost mannequin so the garment keeps its full 3D volume and is hollow inside, no body, no head, no hands, no mannequin hands, no mannequin, no stand, no skin, sleeves stretched straight out horizontally to the sides, front view, whole garment visible and centered, floating in empty space, no cast shadow, no drop shadow beneath the garment, no shadow on the ground, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
+        "a pair of heavy medieval nordic armored trousers: dark charcoal grey padded quilted wool trousers with vertical quilted stitch lines, fitted closely on the hips and thighs of a burly broad-chested man, full length down to the ankles, a thick domed rounded dark forged steel knee cop strapped over each knee, a long curved dark steel greave plate covering the front of each shin from just below the knee down to the ankle, built in clearly separate layers, thick separate steel knee cops and shin greaves sitting on top of the padded cloth, raised riveted edges casting a shadow on the cloth below, each plate with visible thickness, a few dark bronze rivets, blackened iron and dark steel tones, no fur, no belt, no hanging straps, no buckles hanging loose, no pouches, no spikes, no gold, no red, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single garment only, worn by an invisible ghost mannequin so the garment keeps its full 3D volume and is hollow inside, no body, no legs visible, no feet, no shoes, no boots, the trouser legs end open at the ankles with nothing below them, no shirt, no mannequin, no stand, no skin, legs standing straight and slightly apart, front view, whole garment visible and centered, floating in mid-air high above the ground, shadowless flat even lighting, no cast shadow, no floor, no ground, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        118562,
+        731205,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              118562,
+              731205,
               "fixed"
             ]
           },

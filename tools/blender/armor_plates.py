@@ -108,3 +108,121 @@ def pauldrons(obj):
     bm.to_mesh(me)
     bm.free()
     return tris
+
+
+# Gambe (bake_wear.py --knees --greaves, braghe huscarl). Asse della gamba = ginocchio (testa di B-shin) → caviglia
+# (testa di B-foot); davanti = -y. Quote in m sul corpo aperto (v07): ginocchio a ~0,51, caviglia a ~0,07.
+# (cima e fondo rispetto al ginocchio, distanza dal guscio ai bordi, cupola in più al centro, arco ±°, contorno tondo 0-1)
+KNEE = (0.07, -0.065, 0.024, 0.024, 55, 1.0)    # bordo fuori dallo schiniere, cupola ~5 cm come nel concept
+KNEE_GRID = (5, 5)
+KNEE_FLAT = 0.3                                  # pesi quasi come la pelle: più rigida, in corsa si staccava dal ginocchio
+GREAVE = (-0.05, -0.38, 0.012, 0.012, 60, 0.0)   # da sotto la ginocchiera a ~0,13 da terra (sopra le scarpe huscarl)
+GREAVE_GRID = (5, 6)
+GREAVE_FLAT = 0.85                               # quasi rigido sullo stinco
+
+
+def _shell(obj):
+    mw = obj.matrix_world
+    me = obj.data
+    world = [mw @ v.co for v in me.vertices]
+    tree = BVHTree.FromPolygons(world, [p.vertices[:] for p in me.polygons])
+    kd = KDTree(len(world))
+    for i, p in enumerate(world):
+        kd.insert(p, i)
+    kd.balance()
+    return tree, kd, [{g.group: g.weight for g in v.groups} for v in me.vertices]
+
+
+def _leg_lame(bm, deform, obj, shell, side, spec, grid_size, flat):
+    """Una lama davanti alla gamba: griglia proiettata dall'asse sul guscio, scostata di off + dome al centro."""
+    tree, kd, weights = shell
+    mw, inv = obj.matrix_world, obj.matrix_world.inverted()
+    arm = bpy.data.objects["Armature"]
+    bone = lambda n: arm.matrix_world @ arm.data.bones[n].head_local
+    knee, ankle = bone("B-shin.L"), bone("B-foot.L")
+    knee.x, ankle.x = side * knee.x, side * ankle.x
+    axis = (ankle - knee).normalized()
+    front = Vector((0.0, -1.0, 0.0))
+    front = (front - axis * front.dot(axis)).normalized()
+    across = axis.cross(front)
+    top, bottom, off, dome, arc, roundness = spec
+    rows, cols = grid_size
+    z0, z1 = knee.z + top, knee.z + bottom  # quote rispetto al ginocchio (positivo = sopra)
+    grid, dirs = [], []
+    for i in range(rows):
+        z = z0 + (z1 - z0) * i / (rows - 1)
+        o = knee + axis * ((knee.z - z) / max(1e-6, -axis.z))
+        row, drow = [], []
+        r = -1 + 2 * i / (rows - 1)
+        width = 1 - roundness * (1 - math.sqrt(max(0.0, 1 - 0.75 * r * r)))  # ai capi il contorno si stringe
+        for k in range(cols):
+            u = -1 + 2 * k / (cols - 1)
+            th = math.radians(arc) * u * width
+            d = front * math.cos(th) + across * math.sin(th)
+            hit = tree.ray_cast(o, d)[0]
+            if hit is None:
+                hit = tree.find_nearest(o + d * 0.1)[0]
+            row.append(hit + d * (off + dome * max(0.0, 1 - r * r) * max(0.0, 1 - u * u)))
+            drow.append(d)
+        grid.append(row)
+        dirs.append(drow)
+    local = [[weights[kd.find(p)[1]] for p in row] for row in grid]
+    mean = {}
+    for row in local:
+        for w in row:
+            for g, v in w.items():
+                mean[g] = mean.get(g, 0.0) + v / (rows * cols)
+    verts = [[None] * cols for _ in range(rows)]
+    for i in range(rows):
+        for k in range(cols):
+            v = bm.verts.new(inv @ grid[i][k])
+            w = local[i][k]
+            for g in set(w) | set(mean):
+                x = (1 - flat) * w.get(g, 0.0) + flat * mean.get(g, 0.0)
+                if x > 1e-4:
+                    v[deform][g] = x
+            verts[i][k] = v
+    center = sum((p for row in grid for p in row), Vector()) / (rows * cols)
+    tris = 0
+    for i in range(rows - 1):
+        for k in range(cols - 1):
+            f = bm.faces.new((verts[i][k], verts[i + 1][k], verts[i + 1][k + 1], verts[i][k + 1]))
+            f.normal_update()
+            if (mw.to_3x3() @ f.normal).dot(dirs[i][k]) < 0:
+                f.normal_flip()
+            f.smooth = True
+            tris += 2
+    ring = ([(0, k) for k in range(cols)] + [(i, cols - 1) for i in range(1, rows)]
+            + [(rows - 1, k) for k in range(cols - 2, -1, -1)] + [(i, 0) for i in range(rows - 2, 0, -1)])
+    inner = {}
+    for i, k in ring:
+        v = bm.verts.new(inv @ (grid[i][k] - dirs[i][k] * RIM))
+        for g, w in verts[i][k][deform].items():
+            v[deform][g] = w
+        inner[(i, k)] = v
+    for n in range(len(ring)):
+        a, b = ring[n], ring[(n + 1) % len(ring)]
+        f = bm.faces.new((verts[a[0]][a[1]], verts[b[0]][b[1]], inner[b], inner[a]))
+        f.normal_update()
+        mid = (grid[a[0]][a[1]] + grid[b[0]][b[1]]) / 2
+        if (mw.to_3x3() @ f.normal).dot(mid - center) < 0:
+            f.normal_flip()
+        tris += 2
+    return tris
+
+
+def leg_plates(obj, knees=True, greaves=True):
+    """Ginocchiere a cupola e schinieri sopra il guscio delle braghe. Restituisce (tris ginocchiere, tris schinieri)."""
+    shell = _shell(obj)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    deform = bm.verts.layers.deform.verify()
+    tk = tg = 0
+    for side in (1, -1):
+        if greaves:  # prima lo schiniere: la ginocchiera gli si sovrappone sopra
+            tg += _leg_lame(bm, deform, obj, shell, side, GREAVE, GREAVE_GRID, GREAVE_FLAT)
+        if knees:
+            tk += _leg_lame(bm, deform, obj, shell, side, KNEE, KNEE_GRID, KNEE_FLAT)
+    bm.to_mesh(obj.data)
+    bm.free()
+    return tk, tg

@@ -53,6 +53,8 @@ def parse():
                         "bucate (cotta di maglia) e l'apertura non si trova")
     p.add_argument("--pauldrons", action="store_true",
                    help="tunica: spallacci rigidi a due lame sopra il guscio (tools/blender/armor_plates.py)")
+    p.add_argument("--knees", action="store_true", help="braghe: ginocchiere a cupola sopra il guscio (armor_plates.py)")
+    p.add_argument("--greaves", action="store_true", help="braghe: schinieri sopra il guscio (armor_plates.py)")
     p.add_argument("--hem-at", type=float, default=0.0,
                    help="tunica: orlo della mesh pulita a questa altezza (quota sul v04) se la gonna di TRELLIS è bucata")
     p.add_argument("--tilt", type=float, default=0.0, help="cuffia: inclinazione dell'orlo in gradi, davanti più su")
@@ -335,6 +337,9 @@ def main():
     print("BAKE vertici senza TRELLIS vicino: %d su %d" % (missing, len(obj.data.vertices)))
     if a.pauldrons:  # dopo press: le lame non vanno premute sulla scultura
         print("BAKE spallacci: %d triangoli" % _load("armor_plates")["pauldrons"](obj))
+    if a.knees or a.greaves:
+        print("BAKE ginocchiere %d, schinieri %d triangoli"
+              % _load("armor_plates")["leg_plates"](obj, a.knees, a.greaves))
 
     out_dir = os.path.dirname(a.out)
     bake(obj, sculpt, a.tex, out_dir, a.name, a.item)

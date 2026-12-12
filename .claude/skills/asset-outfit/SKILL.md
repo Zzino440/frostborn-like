@@ -361,6 +361,7 @@ dell'outfit `base` (**da verificare**: aggiorna la riga quando il capo è fatto)
 | fasce/guanti | `build_gloves` (avambraccio da 0,53 a nocche 0,735, pollice fino alla prima piega coi suoi ossi; pesi delle dita e di `thumb03` sulla mano) | `ITEMS["gloves"]` `arms=True` → `_place_gloves`: per lato scala sul palmo (15–30% dal basso) e rotazione su asse avambraccio→mano e pollice; poi la fascia si centra e si stringe sull'avambraccio a 2 cm (`GLOVE_GAP`) sezione per sezione, sfumando verso la mano | **fatto** (2026-12-11): `--item gloves --hem 0.745 --clearance 0.006 --lift 2.0` (`--hem` = taglio della scultura oltre le nocche), niente `caps`, 742 tris; hides vuoto |
 | cuffia | `build_cap(hem, slope, tris)` (tutta su `B-head`) | `ITEMS["cap"]`: rigida (`rigid`), scala tra `--top` e `--hem`, stretta sulla testa nella fascia sopra l'orlo, inclinata di `--tilt` | **fatto** (2026-12-11): `--item cap --top 1.77 --hem 1.655 --tilt 8 --waist -1 --lift 1.4 --tris 2400`, 272 tris; `caps` 3 cm e vertici sotto l'orlo riportati sull'orlo; hides `hair` (i capelli spariscono, obbligatorio per lo slot testa) |
 | torso d'armatura (`huscarl`) | `build_tunic` (come la tunica) + `armor_plates.pauldrons` | come la tunica; `--cuff`/`--hem-at` a mano (maglia bucata) | **fatto** (2026-12-12, `wear_mail_huscarl` v01): `--cuff 0.655 --hem-at 0.74 --pauldrons --tris 850`, slim `--tex 1024`, UltraTex + `hem_tone.py` + `--orm`; hides torso, upperarm, forearm |
+| braghe d'armatura (`huscarl`) | `build_trousers` (come le braghe base) + `armor_plates.leg_plates` | concept **senza piedi** (orlo aperto alle caviglie): `--hem 0.10` (caviglia sul v04) invece di `--hem 0`, niente `--cut-below` | **fatto** (2026-12-12, `wear_trousers_huscarl` v01): `--item trousers --top 1.11 --hem 0.10 --waist -1 --tris 1100 --knees --greaves`, 1914 tris, slim `--tex 1024`, UltraTex + `--orm`; hides pelvis, thigh, shin |
 
 `--lift` schiarisce i pixel di `cloth_mask`: per i capi non verdi sono tutti i non neri, quindi funziona anche sul
 cuoio (stivali: `--lift 2.0`). Per decidere il valore confronta la tinta media della texture cotta con quella del capo
@@ -387,7 +388,8 @@ cambiano la sagoma: per i prossimi pezzi parti dallo sporto del concept e contro
 |---|---|---|
 | spallacci | `--pauldrons`: due lame per lato (spalla, poi braccio più fuori e sovrapposta), `LAMES`, griglia 4×6, bordo 1,2 cm, +248 tris | **fatto**: torso `huscarl` v01, approvato il 2026-12-12 (da rifinire: lama vicino al collo un po' alzata in corsa) |
 | piastra del petto, scarselle | lame sul busto e sulla gonna, legate a petto e bacino/cosce | piano |
-| bracciali, ginocchiere, schinieri | lame sull'asse di avambraccio e gamba | piano |
+| ginocchiere, schinieri | `--knees --greaves` (`armor_plates.leg_plates`): lame davanti alla gamba sull'asse ginocchio→caviglia (davanti = -y), scostate ai bordi (`off`) più una cupola al centro (`dome`); ginocchiera a contorno tondo 5×5, 2,4 cm ai bordi + 2,4 di cupola, pesi `KNEE_FLAT` 0,3 (0,6 la staccava dal ginocchio in corsa); schiniere 5×6, ±60° (a ±75° dietro sporgevano alette), da sotto la ginocchiera a ~0,13 m, quasi rigido sullo stinco | **fatto**: braghe `huscarl` v01, approvate il 2026-12-12, 128 + 152 tris (schinieri solo davanti) |
+| bracciali | lame sull'asse dell'avambraccio (come `_leg_lame` di `leg_plates`) | piano |
 | cintura e fibbia | fascia con spessore vero, scostata dal guscio (**non** a filo né a 4 mm: Problemi noti, "Cintura a chiazze") + fibbia | piano |
 | orli, polsini, scollo (B) | costa di spessore sul bordo del guscio | piano |
 
@@ -535,6 +537,10 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
   `Create Camera Orbit` non ha la prima camera. Lo script la scrive nel `viewport_state` (`camera_info`).
 - **UltraTex: stesso risultato di prima** dopo aver cambiato la mesh: ComfyUI tiene in cache per nome di file. Ogni
   prova con un nome nuovo in `input/3d/`.
+- **UltraTex: job «completed» senza file in `output/ultratex/`** (2026-12-12, braghe huscarl): a
+  `ultratex_prep_mesh.py` era stato passato il percorso completo del concept; ComfyUI scarta tutte le uscite
+  (`Invalid image file` in `get_logs`) e il job finisce lo stesso in un secondo. L'ultimo argomento è il **nome** del file
+  caricato con `upload_file` (es. `wear_trousers_huscarl_concept_v01.png`).
 - **UltraTex: licenza** di FLUX.2 Klein 9B non commerciale: prima di un rilascio a pagamento va verificato l'uso delle
   immagini generate (Klein 4B dei concept non ha il vincolo).
 
