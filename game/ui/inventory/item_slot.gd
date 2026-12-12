@@ -19,10 +19,16 @@ var drag_out := false                  ## slot d'equipaggiamento: si trascina su
 
 signal item_dropped(from: int)         ## un altro slot è stato lasciato qui sopra
 signal equip_dropped(from: ItemSlot)   ## uno slot d'equipaggiamento (drag_out) è stato lasciato qui sopra
+signal drag_failed                     ## trascinato da qui e lasciato dove non si può: l'oggetto resta dov'era
+
+const BUMP_SCALE := 1.1                ## rimbalzo quando un oggetto arriva nello slot
+const BUMP_TIME := 0.12
 
 var _quantity: Label
 var _rarity: ColorRect
 var _drop_hint: Panel                  ## acceso mentre si trascina un oggetto che questo slot accetta (variante SlotDropTarget)
+var _dragging := false                 ## il trascinamento in corso è partito da qui
+var _bump: Tween
 
 
 func _init() -> void:
@@ -63,6 +69,20 @@ func _notification(what: int) -> void:
 		_drop_hint.visible = accepts.is_valid() and _can_drop_data(Vector2.ZERO, get_viewport().gui_get_drag_data())
 	elif what == NOTIFICATION_DRAG_END:
 		_drop_hint.visible = false
+		if _dragging and not get_viewport().gui_is_drag_successful():
+			drag_failed.emit()
+		_dragging = false
+
+
+## Piccolo rimbalzo quando un oggetto arriva qui, insieme al suono (docs/ui.md → "Suoni dello Zaino").
+## Solo la scala: la griglia non si sposta.
+func bump() -> void:
+	if _bump:
+		_bump.kill()
+	pivot_offset = size / 2
+	scale = Vector2.ONE * BUMP_SCALE
+	_bump = create_tween()
+	_bump.tween_property(self, ^"scale", Vector2.ONE, BUMP_TIME).from(Vector2.ONE * BUMP_SCALE).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Drag & drop integrato di Godot: col tocco funziona perché il tocco emula il mouse (default del progetto).
@@ -78,6 +98,7 @@ func _get_drag_data(_at: Vector2) -> Variant:
 	var anchor := Control.new()             # il preview segue il dito con l'icona centrata
 	anchor.add_child(preview)
 	set_drag_preview(anchor)
+	_dragging = true
 	return drag_index if drag_index >= 0 else self
 
 
@@ -119,10 +140,9 @@ func _show_rarity(rarity: ItemData.Rarity, selected: bool) -> void:
 	_rarity.color = get_theme_color(key, &"Rarity")
 	var cache_key := "%s:%d" % [theme_type_variation, rarity]
 	if not _rarity_styles.has(cache_key):
-		var box := get_theme_stylebox(&"normal").duplicate() as StyleBoxFlat
-		box.bg_color = Color(1, 1, 1, 0.1) if selected else Color(0, 0, 0, 0)
+		var box := get_theme_stylebox(&"frame_selected" if selected else &"frame", &"Rarity").duplicate() as StyleBoxTexture
 		if not selected:
-			box.border_color = get_theme_color(StringName(key + "_border"), &"Rarity")
+			box.modulate_color = get_theme_color(StringName(key + "_line"), &"Rarity")
 		_rarity_styles[cache_key] = box
 	for style in STYLES:
 		add_theme_stylebox_override(style, _rarity_styles[cache_key])

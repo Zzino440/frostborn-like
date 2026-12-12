@@ -21,3 +21,8 @@
 
 	Follow on Twitter for updates:
 	http://twitter.com/KenneyNL
+
+---- Nel progetto ----
+hit_pickaxe_stone_NN.ogg: da impactMining.
+inventory/inv_tool_equip_NN.ogg, inv_reject_NN.ogg: da impactPlank_medium + impactMetal_light e impactPunch_medium (tools/audio/build_inventory_sounds.py).
+Altri suoni dello Zaino con strati Kenney: ../darkworld/inventory/.

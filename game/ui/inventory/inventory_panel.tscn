@@ -4,6 +4,14 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="snd_open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="snd_close"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="snd_material_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_tool_place.tres" id="snd_tool_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_tool_equip.tres" id="snd_tool_equip"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="snd_cloth_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_equip.tres" id="snd_cloth_equip"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_place.tres" id="snd_metal_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_equip.tres" id="snd_metal_equip"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
 
 [sub_resource type="Environment" id="env"]
 ambient_light_source = 2
@@ -19,6 +27,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
+place_sounds = Dictionary[int, AudioStream]({
+1: ExtResource("snd_material_place"),
+2: ExtResource("snd_tool_place"),
+3: ExtResource("snd_cloth_place"),
+4: ExtResource("snd_metal_place")
+})
+equip_sounds = Dictionary[int, AudioStream]({
+2: ExtResource("snd_tool_equip"),
+3: ExtResource("snd_cloth_equip"),
+4: ExtResource("snd_metal_equip")
+})
+reject_sound = ExtResource("snd_reject")
 
 [node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1
@@ -49,11 +69,21 @@ theme_override_constants/separation = 16
 [node name="Header" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Panel/Content/Header"]
+[node name="Pad" type="Control" parent="Panel/Content/Header"]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"TitleLabel"
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Panel/Content/Header"]
+custom_minimum_size = Vector2(240, 40)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 0
+theme_type_variation = &"PlaqueLabel"
 text = "Inventario"
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
 
 [node name="Close" type="Button" parent="Panel/Content/Header"]
 unique_name_in_owner = true
@@ -187,4 +217,9 @@ bus = &"SFX"
 unique_name_in_owner = true
 stream = ExtResource("snd_close")
 volume_db = -12.0
+bus = &"SFX"
+
+[node name="ItemSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -10.0
 bus = &"SFX"

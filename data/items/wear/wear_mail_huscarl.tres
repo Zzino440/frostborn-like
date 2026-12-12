@@ -12,5 +12,6 @@ display_name = "Usbergo da huscarl"
 description = "Cotta di maglia con pettorale, spallacci e falde d'acciaio scuro."
 icon = ExtResource("4")
 rarity = 2
+sound = 4
 wear_male = ExtResource("3")
 hides = PackedStringArray("torso", "upperarm", "forearm")

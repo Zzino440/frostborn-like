@@ -12,6 +12,16 @@ const WEAR_SLOTS := {
 }
 const DOUBLE_TAP_MS := 350
 const TURN_SPEED := 0.01                ## radianti per pixel di trascinamento sul personaggio
+const VIBRATE_MS := 20                  ## vibrazione breve del telefono quando si impugna o si indossa
+
+## Suoni dello Zaino per famiglia di oggetto (ItemData.Sound, docs/ui.md → "Suoni dello Zaino").
+@export_group("Suoni degli oggetti")
+## Spostare, posare e togliere.
+@export var place_sounds: Dictionary[ItemData.Sound, AudioStream] = {}
+## Impugnare e indossare; una famiglia che qui non c'è usa il suono di posa.
+@export var equip_sounds: Dictionary[ItemData.Sound, AudioStream] = {}
+## Oggetto lasciato dove non può andare, o zaino pieno.
+@export var reject_sound: AudioStream
 
 var _player: Node
 var _slots: Array[ItemSlot] = []
@@ -46,7 +56,7 @@ func _ready() -> void:
 				_take_off[_hand] = func(): _player.hold_item(null)
 				_hand.pressed.connect(_on_equip_pressed.bind(_hand))
 				_hand.accepts = func(from: int) -> bool: return _item_at(from) != null and _item_at(from).can_equip()
-				_hand.item_dropped.connect(func(from: int): _player.hold_item(_item_at(from)))
+				_hand.item_dropped.connect(func(from: int): _equip(_item_at(from)))
 			elif WEAR_SLOTS.has(part):
 				var wear: ItemSlot = slot.get_child(1)
 				_wear[WEAR_SLOTS[part]] = wear
@@ -55,9 +65,10 @@ func _ready() -> void:
 				wear.accepts = func(from: int) -> bool:
 					var item := _item_at(from)
 					return item != null and item.can_wear() and item.slot == WEAR_SLOTS[part]
-				wear.item_dropped.connect(func(from: int): _player.wear_item(_item_at(from)))
+				wear.item_dropped.connect(func(from: int): _equip(_item_at(from)))
 	for equip: ItemSlot in _take_off:
 		equip.drag_out = true
+		equip.drag_failed.connect(func(): _play(reject_sound))
 	_defense = _pill("Difesa")
 	_reduction = _pill("Riduzione")
 	%Preview.gui_input.connect(_on_preview_input)
@@ -83,6 +94,7 @@ func bind(player: Node) -> void:
 		slot.drag_index = i
 		slot.item_dropped.connect(_on_dropped.bind(i))
 		slot.equip_dropped.connect(_on_taken_off.bind(i))
+		slot.drag_failed.connect(func(): _play(reject_sound))
 		_grid.add_child(slot)
 		_slots.append(slot)
 	player.inventory.changed.connect(_refresh)
@@ -108,7 +120,10 @@ func _select(index: int) -> void:
 func _on_equip_pressed(slot: ItemSlot) -> void:
 	var now := Time.get_ticks_msec()
 	if now - _equip_taps.get(slot, 0) < DOUBLE_TAP_MS:
-		_take_off[slot].call()
+		var item := slot.item
+		var landing := _unequip(slot)
+		if landing >= 0:
+			_feedback(item, _slots[landing], false)
 		now = 0
 	_equip_taps[slot] = now
 
@@ -119,26 +134,72 @@ func _item_at(index: int) -> ItemData:
 
 ## L'oggetto spostato resta selezionato nella sua nuova casella.
 func _on_dropped(from: int, to: int) -> void:
+	var item := _item_at(from)
 	_selected = to
 	_player.inventory.move(from, to)
+	if from != to:
+		_feedback(item, _slots[to], false)
 
 
 ## Slot d'equipaggiamento trascinato su una casella dello zaino: l'oggetto torna nello zaino (dove c'è posto)
 ## e poi si sposta nella casella dove è stato lasciato, scambiandosi con quello che c'era.
 func _on_taken_off(from: ItemSlot, to: int) -> void:
 	var item := from.item
-	var landing: int = _player.inventory.slots.find_custom(func(s: Inventory.Slot) -> bool: return s.is_empty())
-	_take_off[from].call()
-	if landing >= 0 and _item_at(landing) == item:
-		_on_dropped(landing, to)
+	var landing := _unequip(from)
+	if landing < 0:
+		return
+	if _item_at(landing) == item:
+		_selected = to
+		_player.inventory.move(landing, to)
+	_feedback(item, _slots[to], false)
 
 
 func _on_action() -> void:
-	var item: ItemData = _player.inventory.slots[_selected].item
-	if item and item.can_wear():
+	var item := _item_at(_selected)
+	if item:
+		_equip(item)
+
+
+## Impugna o indossa. Riuscito: suono della famiglia, rimbalzo dello slot e vibrazione;
+## non riuscito (zaino pieno per l'oggetto che c'era, colpo in corso): tonfo di rifiuto.
+func _equip(item: ItemData) -> void:
+	var slot: ItemSlot
+	if item.can_wear():
 		_player.wear_item(item)
+		slot = _wear.get(item.slot)
 	else:
 		_player.hold_item(item)
+		slot = _hand
+	if slot == null or slot.item != item:
+		_play(reject_sound)
+		return
+	_feedback(item, slot, true)
+	Input.vibrate_handheld(VIBRATE_MS)
+
+
+## Rimette nello zaino l'oggetto dello slot d'equipaggiamento: restituisce la casella dove finisce,
+## -1 se lo zaino è pieno (resta addosso, tonfo di rifiuto).
+func _unequip(slot: ItemSlot) -> int:
+	var item := slot.item
+	var landing: int = _player.inventory.slots.find_custom(func(s: Inventory.Slot) -> bool: return s.is_empty())
+	_take_off[slot].call()
+	if slot.item == item:
+		_play(reject_sound)
+		return -1
+	return landing
+
+
+## Suono della famiglia dell'oggetto e rimbalzo dello slot dove è arrivato.
+func _feedback(item: ItemData, slot: ItemSlot, equip: bool) -> void:
+	var family := item.sound_family()
+	_play(equip_sounds.get(family, place_sounds.get(family)) if equip else place_sounds.get(family))
+	slot.bump()
+
+
+func _play(stream: AudioStream) -> void:
+	if stream:
+		%ItemSound.stream = stream
+		%ItemSound.play()
 
 
 func _refresh() -> void:

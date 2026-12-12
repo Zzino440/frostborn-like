@@ -1,0 +1,22 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/third_party/darkworld/inventory/inv_cloth_equip_01.ogg" id="1"]
+[ext_resource type="AudioStream" path="res://assets/third_party/darkworld/inventory/inv_cloth_equip_02.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/darkworld/inventory/inv_cloth_equip_03.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/darkworld/inventory/inv_cloth_equip_04.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/third_party/darkworld/inventory/inv_cloth_equip_05.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/third_party/darkworld/inventory/inv_cloth_equip_06.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/third_party/darkworld/inventory/inv_cloth_equip_07.ogg" id="7"]
+
+[resource]
+playback_mode = 1
+random_pitch = 1.04
+random_volume_offset_db = 1.5
+streams_count = 7
+stream_0/stream = ExtResource("1")
+stream_1/stream = ExtResource("2")
+stream_2/stream = ExtResource("3")
+stream_3/stream = ExtResource("4")
+stream_4/stream = ExtResource("5")
+stream_5/stream = ExtResource("6")
+stream_6/stream = ExtResource("7")

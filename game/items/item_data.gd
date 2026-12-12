@@ -10,6 +10,9 @@ enum Kind { RESOURCE, TOOL, WEAPON, WEAR }
 enum Slot { HEAD, CHEST, HANDS, LEGS, FEET, BACK }
 ## Rarità (docs/gameplay.md → "Rarità degli oggetti"): negli slot COMMON non ha fondo, le altre il fondo colorato del tema (tipo Rarity).
 enum Rarity { COMMON, UNCOMMON, RARE, EPIC }
+## Famiglia dei suoni nello Zaino (docs/ui.md → "Suoni dello Zaino"). AUTO = dal kind: risorse MATERIAL,
+## attrezzi e armi TOOL, vestiti CLOTH; si cambia solo per le eccezioni (cotta di maglia = METAL).
+enum Sound { AUTO, MATERIAL, TOOL, CLOTH, METAL }
 
 @export var id := &""                  ## es. tool_pickaxe_base: lo stesso id di catalogo e asset
 @export var kind := Kind.RESOURCE
@@ -18,6 +21,7 @@ enum Rarity { COMMON, UNCOMMON, RARE, EPIC }
 @export var icon: Texture2D            ## render del modello (art/catalog.md); null = segnaposto col nome
 @export var rarity := Rarity.COMMON    ## per i vestiti è quella dell'outfit (docs/character.md)
 @export var max_stack := 1             ## 1 per attrezzi e armi
+@export var sound := Sound.AUTO
 @export var held_scene: PackedScene    ## modello da mettere in mano; null = non si impugna
 ## Seconda parte dell'arma, nella mano sinistra (es. lo scudo di «spada e scudo»): l'arma resta un oggetto solo,
 ## in un solo slot (docs/gameplay.md → "Slot arma unico"). null = la sinistra resta libera.
@@ -52,3 +56,14 @@ func can_equip() -> bool:
 ## Vestiti e (più avanti) armature: si indossano dallo Zaino nel loro slot, anche senza modello.
 func can_wear() -> bool:
 	return kind == Kind.WEAR
+
+
+func sound_family() -> Sound:
+	if sound != Sound.AUTO:
+		return sound
+	match kind:
+		Kind.RESOURCE:
+			return Sound.MATERIAL
+		Kind.WEAR:
+			return Sound.CLOTH
+	return Sound.TOOL

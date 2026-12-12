@@ -1,0 +1,9 @@
+Darkworld Audio - Survival Effects [Free] (copia del pacchetto in Downloads/Game Dev/free sounds)
+Licenza del pacchetto ("License Agreement.pdf"): uso gratuito in progetti personali e commerciali, senza attribuzione;
+modifiche e montaggi permessi dentro il progetto; non si rivendono i suoni da soli.
+
+inventory/ (tools/audio/build_inventory_sounds.py: ritagliati, mescolati, mono, sfumati)
+inv_cloth_place_NN, inv_cloth_equip_NN: ClothesSyntheticfabric, ClothesRubberMovement, LargeBagHandling
+inv_metal_place_NN, inv_metal_equip_NN: gli stessi vestiti + GateWoodChain1 e MetalCabinet1
+inv_tool_place_NN: impactWood_medium di Kenney (CC0) + Hammer1-3
+inv_material_place_NN: impactSoft_medium di Kenney (CC0) + un filo di ClothesRubberMovement3
