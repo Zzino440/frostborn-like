@@ -1,0 +1,20 @@
+[origine] text-to-image (cand4) + 1 modifica (ombra a terra tolta). Parte sinistra (scudo) dell'arma spada e scudo.
+
+== text-to-image (cand4) ==
+A simple plain round medieval nordic shield: a flat round disc made of vertical wooden planks with visible grain, a domed dark iron boss in the center, a thick rim of brown leather stitched all around the edge, a few small iron rivets, plain unpainted brown wood, no painted patterns, no decorations, the visible edge showing the thickness of the shield, made of rough carved wood with visible grain, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+seed: 71904
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 84e33947-02db-4dd6-aceb-8658acd90148
+file: comfy/output/84e33947_003.png
+
+== edit: ombra a terra tolta (cand5) ==
+Erase the dark grey shadow area on the floor at the bottom left of the shield and fill it with the same flat light grey as the rest of the background, so the shield appears isolated and floating on a completely uniform light grey background with no floor and no shadow. Keep everything else exactly the same: same shape, pose, colors, lighting, same wooden planks, same iron boss and rivets, same leather rim.
+
+source: art/_inbox/weapon_sword_shield/weapon_sword_shield_base_shield_concept_cand4.png (t2i seed 71904)
+seed: 5531
+workflow: klein4b_edit
+prompt_id: c9f30186-a673-4867-bc26-a9906d9cba43
+file: comfy/output/c9f30186_000.png -> cand5
+(primo tentativo "Remove the soft grey cast shadow on the ground…" seed 2207: ombra rimasta)

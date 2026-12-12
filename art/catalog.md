@@ -13,6 +13,7 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | tool_pickaxe | items/tools/pickaxe | base | v01 | v03 (v01 + punti Grip/Grip2, a due mani + manico 5 cm) | v01 | completo |
 | tool_axe | items/tools/axe | base | v01 | v01 (a due mani, Grip/Grip2) | v01 | completo |
 | weapon_spear | items/weapons/spear | base | v01 | v01 (1,7 m, a una mano, punto Grip) | v01 | completo |
+| weapon_sword_shield | items/weapons/sword_shield | base (arma unica: spada nella destra, scudo nella sinistra; rarità comune) | v01 (spada `_sword_` e scudo `_shield_`, due immagini) | — | — | concept ok |
 | res_wood | items/resources/wood | base (ramo secco di pino: si raccoglie a mano da terra, modello dell'oggetto a terra; l'icona del Legno è un tronchetto tagliato, concept v02 e modello alto v02 solo in locale) | v01 (ramo), v02 (tronchetto) | v01 (ramo: 1190 tris, 0,9 m, texture 256 JPEG, 0,09 MB; in piedi nel file, sdraiato da `game/world/pickup/pickup_branch.tscn`) | v01 (tronchetto, `render_icon.py --toward 40`) | completo |
 | res_stone | items/resources/stone | base (sasso di calcare: si raccoglie a mano da terra, è anche l'icona della Pietra) | v01 | v01 (800 tris, 0,35 m, texture 256 JPEG, 0,05 MB; `game/world/pickup/pickup_stone.tscn`) | v01 | completo |
 | char_hair_short | characters/human/hair | base (capelli corti fino alla nuca) | v01 (insieme alla barba su testa-manichino) | v01 (`bake_hair.py`: guscio dalla testa + bake da TRELLIS, 862 tris, 512 JPEG, colore dal materiale; sparisce sotto i copricapi) | n/a | modello ok |

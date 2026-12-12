@@ -1,0 +1,9 @@
+[origine] text-to-image (cand1). Parte destra (mano destra) dell'arma spada e scudo.
+
+A simple plain one-handed medieval nordic short sword: a broad straight double-edged blade with a shallow central fuller and a rounded tip, a short straight plain crossguard, a straight slender grip wrapped in brown leather straps, a simple round iron pommel, the blade clearly wider than the grip, no decorations, no engravings, made of dark forged iron with hammer marks, the sword placed diagonally from the bottom left corner to the top right corner of the image, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+seed: 48213
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 5377a8a3-e061-4caa-8c88-9cd16d61df75
+file: comfy/output/5377a8a3_000.png

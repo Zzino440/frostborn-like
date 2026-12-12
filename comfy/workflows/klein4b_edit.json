@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/wear_collar_base_edit_s33"
+        "frostborn-like/weapon_shield_edit"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "wear_collar_base_concept_v01.png",
+        "weapon_sword_shield_base_shield_concept_cand4.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Make the fur short, dense and smooth like a sheared sheepskin, lying flat in a few large soft clumps, with no long loose hairs or wispy strands sticking out of the silhouette and a clean smooth outer edge. Keep the same collar shape, size and opening, the same muted warm grey-brown fur color with darker tips. Keep everything else exactly the same: same shape, pose, colors, lighting and background.",
-        33
+        "Erase the dark grey shadow area on the floor at the bottom left of the shield and fill it with the same flat light grey as the rest of the background, so the shield appears isolated and floating on a completely uniform light grey background with no floor and no shadow. Keep everything else exactly the same: same shape, pose, colors, lighting, same wooden planks, same iron boss and rivets, same leather rim.",
+        5531
       ]
     }
   ],
