@@ -1,10 +1,12 @@
 class_name ItemToasts
 extends VBoxContainer
 ## Notifiche «oggetto ricevuto» in alto al centro dell'HUD, sopra i pannelli (docs/ui.md → "Notifica di creazione"):
-## icona dell'oggetto, scritta piccola (es. «Creato»), nome e «×N» in ambra (variante Toast del tema).
+## icona dell'oggetto, scritta piccola («Creato», «Raccolto»), nome e quantità in ambra (variante Toast del tema).
 ## Compare (dissolvenza e un piccolo ingrandimento), resta HOLD s, svanisce; al massimo MAX insieme, la più vecchia
-## se ne va subito. Non prende i tocchi. La chiama chi sa cosa è successo (Crafting a creazione finita; più avanti
-## raccolta e bottino), non ogni aggiunta allo zaino: anche togliersi un vestito aggiunge allo zaino.
+## se ne va subito. Stesso oggetto e stessa scritta mentre è a schermo = si somma lì («+2» → «+4»), sobbalza e
+## riparte il tempo: tenendo premuto Raccogli resta una notifica sola. Non prende i tocchi.
+## La chiama chi sa cosa è successo (Crafting a creazione finita, Player.gathered), non ogni aggiunta allo zaino:
+## anche togliersi un vestito aggiunge allo zaino.
 
 const MAX := 3
 const HOLD := 2.0      ## secondi a schermo, dopo la comparsa
@@ -12,16 +14,59 @@ const SHOW := 0.2
 const FADE := 0.35
 
 
+class Toast extends PanelContainer:
+	var item: ItemData
+	var caption := ""
+	var quantity := 0
+	var plus := false
+	var slot: ItemSlot
+	var amount: Label
+	var tween: Tween
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func show_item(item: ItemData, quantity: int, caption: String) -> void:
+## plus: quantità come «+N» (raccolta, si somma a vista) invece di «×N» (creazione).
+func show_item(item: ItemData, quantity: int, caption: String, plus := false) -> void:
+	for child in get_children():
+		var old := child as Toast
+		if old.item == item and old.caption == caption and not old.is_queued_for_deletion():
+			old.quantity += quantity
+			_play(old)
+			return
 	if get_child_count() >= MAX:
 		var oldest := get_child(0)
 		remove_child(oldest)
 		oldest.queue_free()
-	var toast := PanelContainer.new()
+	var toast := _make(item, caption)
+	toast.quantity = quantity
+	toast.plus = plus
+	add_child(toast)
+	toast.slot.show_item(item, 1, false)   # dentro l'albero: i colori della rarità vengono dal tema
+	toast.modulate.a = 0.0
+	_play(toast)
+
+
+## (Ri)parte: scrive la quantità, compare (o sobbalza se c'era già), resta HOLD s e svanisce.
+func _play(toast: Toast) -> void:
+	toast.amount.text = ("+%d" if toast.plus else "×%d") % toast.quantity
+	if toast.tween:
+		toast.tween.kill()
+	toast.scale = Vector2(0.9, 0.9) if toast.modulate.a < 0.5 else Vector2(1.08, 1.08)
+	toast.tween = toast.create_tween()
+	toast.tween.tween_property(toast, ^"modulate:a", 1.0, SHOW)
+	toast.tween.parallel().tween_property(toast, ^"scale", Vector2.ONE, SHOW).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	toast.tween.tween_interval(HOLD)
+	toast.tween.tween_property(toast, ^"modulate:a", 0.0, FADE)
+	toast.tween.tween_callback(toast.queue_free)
+
+
+func _make(item: ItemData, caption: String) -> Toast:
+	var toast := Toast.new()
+	toast.item = item
+	toast.caption = caption
 	toast.theme_type_variation = &"Toast"
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -33,6 +78,7 @@ func show_item(item: ItemData, quantity: int, caption: String) -> void:
 	slot.custom_minimum_size = Vector2(44, 44)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(slot)
+	toast.slot = slot
 	var text := _box(VBoxContainer.new(), -2)
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(text)
@@ -40,17 +86,9 @@ func show_item(item: ItemData, quantity: int, caption: String) -> void:
 	var line := _box(HBoxContainer.new(), 6)
 	text.add_child(line)
 	line.add_child(_label(item.display_name, &"NameLabel"))
-	line.add_child(_label("×%d" % quantity, &"AccentLabel"))
-	add_child(toast)
-	slot.show_item(item, 1, false)   # dentro l'albero: i colori della rarità vengono dal tema
-	toast.modulate.a = 0.0
-	toast.scale = Vector2(0.9, 0.9)
-	var tween := toast.create_tween()
-	tween.tween_property(toast, ^"modulate:a", 1.0, SHOW)
-	tween.parallel().tween_property(toast, ^"scale", Vector2.ONE, SHOW).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(HOLD)
-	tween.tween_property(toast, ^"modulate:a", 0.0, FADE)
-	tween.tween_callback(toast.queue_free)
+	toast.amount = _label("", &"AccentLabel")
+	line.add_child(toast.amount)
+	return toast
 
 
 func _box(box: BoxContainer, separation: int) -> BoxContainer:

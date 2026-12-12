@@ -48,6 +48,7 @@ func bind(player: Node) -> void:
 	_inventory.bind(player)
 	_crafting.bind(player)
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
+	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
 	_refresh()
 
 

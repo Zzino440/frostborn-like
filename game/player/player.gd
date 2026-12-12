@@ -15,6 +15,7 @@ const AIM_TIME := 0.12                 ## secondi per girarsi e fare il passo ve
 
 signal held_changed(item: ItemData)
 signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
+signal gathered(item: ItemData, quantity: int)  ## raccolta (attrezzo o a mano): quanti ne sono entrati nello zaino
 
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
 @onready var model: CharacterModel = $Visual/CharacterModel
@@ -299,19 +300,23 @@ func _harvest(node: ResourceNode) -> void:
 	var drop := node.drop
 	var extra := node.extra_drop
 	var extra_count := node.extra_per_hit
-	var leftover := inventory.add_item(drop, node.hit(global_position))
-	if leftover > 0:
-		print("Zaino pieno: persi %d %s" % [leftover, drop.display_name])  # a terra quando ci saranno gli oggetti a terra
+	_gather_item(drop, node.hit(global_position))
 	if extra and extra_count > 0:
-		leftover = inventory.add_item(extra, extra_count)
-		if leftover > 0:
-			print("Zaino pieno: persi %d %s" % [leftover, extra.display_name])
+		_gather_item(extra, extra_count)
 	if node.is_queued_for_deletion():
 		if node.tool:
 			target = null
 			target_changed.emit(null)
 		else:
 			_update_target()  # a mano: passa subito al prossimo a portata, così il pulsante resta premuto e si continua
+
+
+func _gather_item(item: ItemData, quantity: int) -> void:
+	var leftover := inventory.add_item(item, quantity)
+	if leftover > 0:
+		print("Zaino pieno: persi %d %s" % [leftover, item.display_name])  # a terra quando ci saranno gli oggetti a terra
+	if quantity > leftover:
+		gathered.emit(item, quantity - leftover)
 
 
 func _physics_process(delta: float) -> void:
