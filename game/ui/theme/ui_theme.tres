@@ -4,6 +4,7 @@
 [ext_resource type="FontFile" uid="uid://cilo6a1uks6wq" path="res://assets/fonts/barlow/Barlow-Bold.ttf" id="3"]
 [ext_resource type="FontFile" uid="uid://fjpr11y0ra6b" path="res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf" id="4"]
 [ext_resource type="Texture2D" uid="uid://b0vwq4ykauv3s" path="res://assets/ui/kit/ui_kit_atlas.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_slider_grabber_base_icon_v01.svg" id="6"]
 
 [sub_resource type="StyleBoxTexture" id="accent_disabled"]
 content_margin_left = 24.0
@@ -305,6 +306,36 @@ texture_margin_right = 14.0
 texture_margin_bottom = 14.0
 region_rect = Rect2(98, 0, 48, 48)
 
+[sub_resource type="StyleBoxFlat" id="slider_track"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.043, 0.051, 0.059, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.788, 0.671, 0.455, 0.7)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="slider_fill"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.925, 0.894, 0.824, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 1
+
 [resource]
 default_font = ExtResource("1")
 default_font_size = 16
@@ -353,6 +384,11 @@ GlassPanel/styles/panel = SubResource("glass_panel")
 HealthBar/base_type = &"ProgressBar"
 HealthBar/styles/background = SubResource("health_bg")
 HealthBar/styles/fill = SubResource("health_fill")
+HSlider/icons/grabber = ExtResource("6")
+HSlider/icons/grabber_highlight = ExtResource("6")
+HSlider/styles/grabber_area = SubResource("slider_fill")
+HSlider/styles/grabber_area_highlight = SubResource("slider_fill")
+HSlider/styles/slider = SubResource("slider_track")
 HudSlot/base_type = &"Button"
 HudSlot/styles/disabled = SubResource("hud_slot_empty")
 HudSlot/styles/hover = SubResource("hud_slot")
@@ -402,6 +438,10 @@ RoundAction/styles/disabled = SubResource("round_action_disabled")
 RoundAction/styles/hover = SubResource("round_action")
 RoundAction/styles/normal = SubResource("round_action")
 RoundAction/styles/pressed = SubResource("round_action")
+SectionLabel/base_type = &"Label"
+SectionLabel/colors/font_color = Color(0.788, 0.671, 0.455, 1)
+SectionLabel/font_sizes/font_size = 19
+SectionLabel/fonts/font = SubResource("title_spaced")
 SlotDropTarget/base_type = &"Panel"
 SlotDropTarget/styles/panel = SubResource("slot_drop_target")
 SlotSelected/base_type = &"Button"

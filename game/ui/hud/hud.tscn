@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://game/ui/crafting/crafting_panel.tscn" id="6"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_crafting_base_icon_v01.svg" id="7"]
 [ext_resource type="Script" path="res://game/ui/hud/item_toasts.gd" id="8"]
+[ext_resource type="PackedScene" path="res://game/ui/settings/settings_panel.tscn" id="9"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_settings_base_icon_v01.svg" id="10"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -69,6 +71,23 @@ tooltip_text = "Crafting [C]"
 focus_mode = 0
 theme_type_variation = &"IconButton"
 icon = ExtResource("7")
+icon_alignment = 1
+
+[node name="Settings" type="Button" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -142.0
+offset_top = 20.0
+offset_right = -78.0
+offset_bottom = 84.0
+grow_horizontal = 0
+tooltip_text = "Impostazioni [Esc]"
+focus_mode = 0
+theme_type_variation = &"IconButton"
+icon = ExtResource("10")
 icon_alignment = 1
 
 [node name="Gather" type="Button" parent="Root"]
@@ -171,6 +190,10 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="CraftingPanel" parent="Root" instance=ExtResource("6")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="SettingsPanel" parent="Root" instance=ExtResource("9")]
 unique_name_in_owner = true
 layout_mode = 1
 

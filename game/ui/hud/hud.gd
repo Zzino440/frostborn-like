@@ -5,8 +5,8 @@ extends CanvasLayer
 ## Pulsante contestuale (Gather): compare vicino a un nodo risorsa se l'attrezzo giusto è nello zaino, ne mostra l'icona;
 ## tenuto premuto ripete i colpi.
 ## Attacco e Raccogli tenuti premuti fanno colpi di fila senza pause.
-## Zaino e Crafting (docs/ui.md) non sono mai aperti insieme: aprirne uno chiude l'altro.
-## Tastiera: I/Tab zaino, C crafting, Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
+## Zaino, Crafting e Impostazioni (docs/ui.md) non sono mai aperti insieme: aprirne uno chiude gli altri.
+## Tastiera: I/Tab zaino, C crafting, Esc impostazioni (o chiude il pannello aperto), Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
 
 const QUICK_COUNT := 5
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
@@ -18,13 +18,16 @@ var _quick: Array[ItemSlot] = []
 @onready var _gather: Button = %Gather
 @onready var _inventory: Control = %InventoryPanel
 @onready var _crafting: Control = %CraftingPanel
+@onready var _settings: Control = %SettingsPanel
 
 
 func _ready() -> void:
 	_inventory.hide()
 	_crafting.hide()
+	_settings.hide()
 	%Backpack.pressed.connect(_toggle.bind(_inventory, true))
 	%Crafting.pressed.connect(_toggle.bind(_crafting, true))
+	%Settings.pressed.connect(_toggle.bind(_settings, true))
 	for i in QUICK_COUNT:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(64, 64)
@@ -75,6 +78,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle(_inventory, not _inventory.visible)
 		KEY_C:
 			_toggle(_crafting, not _crafting.visible)
+		KEY_ESCAPE:
+			var any_open := _inventory.visible or _crafting.visible or _settings.visible
+			_toggle(_settings, not any_open)
 		KEY_0:
 			_player.hold_item(null)
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
@@ -85,6 +91,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _toggle(panel: Control, open: bool) -> void:
 	_inventory.hide()
 	_crafting.hide()
+	_settings.hide()
 	panel.visible = open
 
 

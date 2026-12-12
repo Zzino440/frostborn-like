@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/settings/settings_panel.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
+
+[sub_resource type="Gradient" id="veil_gradient"]
+colors = PackedColorArray(0.04, 0.055, 0.067, 0.55, 0.016, 0.024, 0.031, 0.9)
+
+[sub_resource type="GradientTexture2D" id="veil"]
+gradient = SubResource("veil_gradient")
+width = 128
+height = 72
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 1)
+
+[node name="SettingsPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Dim" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+texture = SubResource("veil")
+expand_mode = 1
+
+[node name="Panel" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -220.0
+offset_right = 380.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"GlassPanel"
+
+[node name="Content" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+
+[node name="Pad" type="Control" parent="Panel/Content/Header"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Panel/Content/Header"]
+custom_minimum_size = Vector2(240, 40)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 0
+theme_type_variation = &"PlaqueLabel"
+text = "Impostazioni"
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="Close" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+tooltip_text = "Chiudi [Esc]"
+focus_mode = 0
+theme_type_variation = &"IconButton"
+icon = ExtResource("2")
+icon_alignment = 1
+
+[node name="Body" type="VBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="AudioTitle" type="Label" parent="Panel/Content/Body"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Audio"
+uppercase = true
+
+[node name="Audio" type="GridContainer" parent="Panel/Content/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 6
+columns = 4
+
+[node name="Hint" type="Label" parent="Panel/Content/Body"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Effetti = colpi, raccolta, zaino e crafting. Ambiente = vento e uccelli."
+
+[node name="Footer" type="HBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Version" type="Label" parent="Panel/Content/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DimLabel"
+text = "Versione 0.1 (bozza)"
+
+[node name="Reset" type="Button" parent="Panel/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 48)
+layout_mode = 2
+focus_mode = 0
+text = "Ripristina predefinite"
+
+[node name="Back" type="Button" parent="Panel/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"AccentButton"
+text = "Torna al gioco"
