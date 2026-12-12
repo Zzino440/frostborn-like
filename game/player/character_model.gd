@@ -19,6 +19,9 @@ const RIGHT_ARM := ["RightShoulder", "RightUpperArm", "RightLowerArm", "RightHan
 const LEFT_ARM := ["LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand"]
 ## Parti del corpo diviso: mesh `body_<regione>` (L e R nella stessa mesh) che i vestiti nascondono (ItemData.hides).
 const BODY_REGIONS := ["head", "torso", "upperarm", "forearm", "hands", "pelvis", "thigh", "shin", "feet"]
+## Parti dei vestiti che un altro capo copre: mesh `wear_part_<zona>` nel modello del capo (tools/blender/split_wear.py),
+## spente quando un capo indossato ha la zona in hides (es. i guanti spengono la fine della manica, "sleeve_end").
+const WEAR_PART := "wear_part_"
 @export var appearance: CharacterAppearance
 
 var body: BodyProfile                  ## il corpo scelto nell'aspetto, con la sua taratura
@@ -284,7 +287,8 @@ func _tint(meshes: Array, color: Color, prefix := "") -> void:
 
 ## Veste lo slot (ItemData.Slot) col capo, nella mesh fatta per questo corpo (maschile o femminile), legata allo
 ## scheletro come i capelli; null = lo svuota.
-## Le parti del corpo in `hides` spariscono finché almeno un pezzo indossato le copre; "hair" toglie i capelli. Un corpo senza mesh
+## Le parti del corpo in `hides` spariscono finché almeno un pezzo indossato le copre; "hair" toglie i capelli; una zona
+## dei vestiti ("sleeve_end", "leg_end") spegne la mesh `wear_part_<zona>` degli altri capi. Un corpo senza mesh
 ## `body_<regione>` (mesh unica, come il v04) non nasconde nulla. Un vestito senza modello non nasconde nulla.
 func set_wear(slot: int, item: ItemData) -> void:
 	for mesh: Node in _wear.get(slot, []):
@@ -301,6 +305,10 @@ func set_wear(slot: int, item: ItemData) -> void:
 			hidden[region] = true
 	for mesh in hair_meshes:
 		mesh.visible = not hidden.has("hair")
+	for meshes: Array in _wear.values():
+		for mesh: MeshInstance3D in meshes:
+			if mesh.has_meta(&"wear_zone"):
+				mesh.visible = not hidden.has(mesh.get_meta(&"wear_zone"))
 	var split := model.find_child("body_*", true, false) != null
 	for region in BODY_REGIONS:
 		var part := model.find_child("body_" + region, true, false) as Node3D
@@ -318,6 +326,8 @@ func _attach(scene: PackedScene) -> Array[MeshInstance3D]:
 	_add_xray(source)
 	var meshes: Array[MeshInstance3D] = []
 	for mesh: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+		if mesh.name.begins_with(WEAR_PART):  # il nome sotto lo scheletro può cambiare (doppioni): la zona si segna prima
+			mesh.set_meta(&"wear_zone", mesh.name.trim_prefix(WEAR_PART))
 		mesh.get_parent().remove_child(mesh)
 		mesh.owner = null
 		skeleton.add_child(mesh)

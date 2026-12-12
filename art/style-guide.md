@@ -188,7 +188,7 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 
 ## Storico decisioni
 
-- 2026-12-12 — vestiti: **regole dei capi** per gli outfit futuri. Lunghezze fisse dove i capi si incontrano, così pezzi di outfit diversi si combinano senza invadersi: il guanto copre la fine della manica (metà avambraccio), lo stivale arriva sotto il ginocchio sopra le braghe, il torso copre la vita delle braghe fino a metà coscia. Concept con le frasi `WEAR_LIMITS`, controllo `tools/blender/wear_lengths.py`; centimetri, non millimetri (scelta dell'utente). Dettagli in `docs/character.md` → «Regole dei capi».
+- 2026-12-12 — vestiti: **regole dei capi** per gli outfit futuri. Lunghezze fisse dove i capi si incontrano, così pezzi di outfit diversi si combinano senza invadersi: il guanto copre la fine della manica (metà avambraccio), lo stivale arriva sotto il ginocchio sopra le braghe, il torso copre la vita delle braghe fino a metà coscia. Concept con le frasi `WEAR_LIMITS`, controllo `tools/blender/wear_lengths.py`; centimetri, non millimetri (scelta dell'utente). La parte di un capo coperta da un altro non si disegna (`wear_part_<zona>`, spenta dal capo sopra), così gli spessori non contano. Dettagli in `docs/character.md` → «Regole dei capi».
 
 - 2026-12-12 — kit UI: **Zaino più denso** (l'utente trovava ancora più gradevole lo Zaino dei giochi di riferimento: mancavano densità e informazioni, non ornamento). Slot più chiari del pannello e ravvicinati, icone a tutto slot, quantità più grande, azioni sempre visibili, velo a vignetta dietro i pannelli.
 

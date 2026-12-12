@@ -1,0 +1,4 @@
+origine: wear_trousers_base_male_model_v03.glb (stessa mesh, stesse texture e materiali), tagliata alla linea dove un altro capo la copre (docs/character.md → «Regole dei capi»)
+comando: blender.exe --background --factory-startup --python tools/blender/split_wear.py -- wear_trousers_base_male_model_v03.glb wear_trousers_base_male_model_v04.glb --slot legs
+risultato: taglio a 0.435 m, 619 facce nella mesh wear_part_leg_end; in gioco la spegne il capo con «leg_end» in hides (stivali); LENGTHS ok
+icona: resta quella della versione precedente (il capo non cambia)

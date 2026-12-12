@@ -1,5 +1,6 @@
 """Lunghezze dei capi (docs/character.md → "Regole dei capi"): dove un capo inizia e finisce rispetto alle linee del
-corpo, a riposo, con margini di qualche cm. Niente strati né pose: le compenetrazioni le evitano le lunghezze.
+corpo, a riposo, con margini di qualche cm, e che la parte coperta da un altro capo sia nella mesh `wear_part_<zona>`
+(tools/blender/split_wear.py): in gioco il capo sopra la spegne, così non può uscire. Niente strati né pose.
 
     blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_lengths.py -- <capo.glb> --slot head|chest|hands|legs|feet [--hides a,b]
     blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_lengths.py -- --all
@@ -19,7 +20,8 @@ SLOTS = ("head", "chest", "hands", "legs", "feet", "back")  # ItemData.Slot
 FOREARM = 0.42        # gomito → polso: inizio dei guanti (0,55)
 WAIST = 0.134         # B-spine → B-chest: cima delle braghe (1,09)
 HEM = 0.33            # ginocchio → anca: orlo più basso del torso (0,65)
-BOOT = (0.75, 0.84)   # caviglia → ginocchio: cima degli stivali, sotto il ginocchio (0,40–0,44)
+SLEEVE_CUT = 0.015    # taglio della manica 1,5 cm oltre la linea dei guanti (0,565): il guanto parte nei 2 cm prima
+LEG_CUT = 0.83        # caviglia → ginocchio: taglio delle braghe (0,435): lo stivale arriva nei 2 cm sopra
 CM = 0.01
 
 
@@ -31,31 +33,44 @@ def lines():
     return {"shoulder": h("B-upperArm.L").x, "elbow": elbow, "wrist": wrist, "ankle": ankle,
             "forearm": lerp(elbow, wrist, FOREARM), "waist": lerp(h("B-spine").z, h("B-chest").z, WAIST),
             "hem": lerp(knee, h("B-thigh.L").z, HEM),
-            "boot_min": lerp(ankle, knee, BOOT[0]), "boot_max": lerp(ankle, knee, BOOT[1])}
+            "sleeve_cut": lerp(elbow, wrist, FOREARM) + SLEEVE_CUT, "leg_cut": lerp(ankle, knee, LEG_CUT)}
 
 
 def vertices(path):
-    """Vertici del capo a riposo, in metri nel mondo; toglie poi quello che ha importato."""
+    """Vertici del capo a riposo, in metri nel mondo, e quelli delle parti `wear_part_<zona>`; toglie poi quello che ha
+    importato."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
     new = [o for o in bpy.data.objects if o not in before]
     # senza gruppi di vertici è la forma d'osso (Icosfera) dell'export, non il capo
-    verts = [o.matrix_world @ v.co for o in new if o.type == "MESH" and o.vertex_groups for v in o.data.vertices]
+    wear = [o for o in new if o.type == "MESH" and o.vertex_groups]
+    verts = [o.matrix_world @ v.co for o in wear for v in o.data.vertices]
+    parts = {}
+    for o in wear:
+        if o.name.startswith("wear_part_"):
+            parts[o.name[len("wear_part_"):].split(".")[0]] = [o.matrix_world @ v.co for v in o.data.vertices]
     for o in new:
         bpy.data.objects.remove(o, do_unlink=True)
-    return verts
+    return verts, parts
 
 
-def rules(slot, verts, hides, L):
+def rules(slot, verts, parts, hides, L):
     errs = []
+    covered = lambda zone, out: [p for p in verts if out(p)] and not parts.get(zone) and errs.append(
+        "va oltre il taglio della zona «%s» ma non ha la mesh wear_part_%s (tools/blender/split_wear.py)" % (zone, zone))
+    stray = lambda zone, inside: any(inside(p) for p in parts.get(zone, [])) and errs.append(
+        "wear_part_%s ha vertici prima del taglio" % zone)
     arm = [abs(p.x) for p in verts if abs(p.x) >= L["shoulder"] + 0.08 and p.z > L["waist"]]  # braccia in T
     rest = [p.z for p in verts if not (abs(p.x) >= L["shoulder"] + 0.08 and p.z > L["waist"])]
     if slot == "chest":
         if arm:
-            end, short, inside = max(arm), L["forearm"] - 5 * CM, L["forearm"] + 2.5 * CM
-            if short < end < inside or end > L["wrist"] + CM:
-                errs.append("manica fino a %.3f: corta entro %.3f (sopra il guanto) o lunga da %.3f al polso %.3f "
-                            "(dentro il guanto)" % (end, short, inside, L["wrist"]))
+            end, short, glove = max(arm), L["sleeve_cut"] - 6.5 * CM, L["sleeve_cut"] - 2 * CM
+            if short < end < glove or end > L["wrist"] + 3 * CM:  # oltre il taglio è libera: sotto i guanti si spegne
+                errs.append("manica fino a %.3f: corta entro %.3f (avambraccio scoperto) o lunga da %.3f (dove può "
+                            "partire il guanto) a 3 cm oltre il polso, %.3f" % (end, short, glove, L["wrist"] + 3 * CM))
+            arm_out = lambda p: abs(p.x) > L["sleeve_cut"] + 0.002 and p.z > L["waist"]
+            covered("sleeve_end", arm_out)
+            stray("sleeve_end", lambda p: abs(p.x) < L["sleeve_cut"] - 0.002)
             if "upperarm" in hides and end < L["elbow"]:
                 errs.append("nasconde upperarm ma la manica finisce a %.3f, prima del gomito %.3f" % (end, L["elbow"]))
             if "forearm" in hides and end < L["wrist"] - 1.5 * CM:
@@ -68,25 +83,28 @@ def rules(slot, verts, hides, L):
         top, low = max(p.z for p in verts), min(p.z for p in verts)
         if top > L["waist"] + CM:
             errs.append("cima a %.3f, sopra la vita %.3f (esce dal torso)" % (top, L["waist"]))
-        if low > L["boot_min"] - 5 * CM:
-            errs.append("finisce a %.3f: non entra negli stivali (cima minima %.3f)" % (low, L["boot_min"]))
+        if low > L["leg_cut"]:
+            errs.append("finisce a %.3f: non entra negli stivali (taglio %.3f)" % (low, L["leg_cut"]))
+        covered("leg_end", lambda p: p.z < L["leg_cut"] - 0.002)
+        stray("leg_end", lambda p: p.z > L["leg_cut"] + 0.002)
         if "shin" in hides and low > L["ankle"] + 1.5 * CM:
             errs.append("nasconde shin ma finisce a %.3f, sopra la caviglia %.3f" % (low, L["ankle"]))
     elif slot == "feet":
         top = max(p.z for p in verts)
-        if not L["boot_min"] - CM <= top <= L["boot_max"] + CM:
-            errs.append("cima a %.3f, fuori da %.3f–%.3f (sotto il ginocchio)" % (top, L["boot_min"], L["boot_max"]))
+        if not L["leg_cut"] <= top <= L["leg_cut"] + 2 * CM:
+            errs.append("cima a %.3f, fuori da %.3f–%.3f (copre il taglio delle braghe, sotto il ginocchio)" % (
+                top, L["leg_cut"], L["leg_cut"] + 2 * CM))
     elif slot == "hands" and arm:
         start = min(arm)
-        if not L["forearm"] - CM <= start <= L["forearm"] + 2 * CM:
-            errs.append("parte a %.3f, fuori da %.3f–%.3f (metà avambraccio)" % (
-                start, L["forearm"] - CM, L["forearm"] + 2 * CM))
+        if not L["sleeve_cut"] - 2 * CM <= start <= L["sleeve_cut"]:
+            errs.append("parte a %.3f, fuori da %.3f–%.3f (copre il taglio della manica)" % (
+                start, L["sleeve_cut"] - 2 * CM, L["sleeve_cut"]))
     return errs
 
 
 def check(path, slot, hides, L):
     name = os.path.basename(path)
-    errs = rules(slot, vertices(path), hides, L)
+    errs = rules(slot, *vertices(path), hides, L)
     for e in errs:
         print("  ✗ " + e)
     print("LENGTHS ok %s" % name if not errs else "LENGTHS %s: %d problemi" % (name, len(errs)))

@@ -286,7 +286,10 @@ tinte comuni e sovrascriverebbe il colore UltraTex.
 
 ## 6. Approvazione (solo con ok esplicito)
 
-Prima dell'ok: `LENGTHS ok` di
+Prima dell'ok, torso e braghe si tagliano dove un altro capo li copre:
+`blender.exe --background --factory-startup --python tools/blender/split_wear.py -- <in.glb> <out.glb> --slot chest|legs`
+(fine della manica → `wear_part_sleeve_end`, fondo delle braghe → `wear_part_leg_end`: in gioco la spengono guanti e
+stivali, che hanno la zona nei `hides`). Poi `LENGTHS ok` di
 `blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_lengths.py -- <capo.glb> --slot <slot> [--hides a,b]`
 (lunghezze alle giunture, «Regole dei capi»), come `CHECK ok` di `check_character.gd`.
 
@@ -580,5 +583,10 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
 - **`comfy run` va sul cloud** (2026-12-12): dopo un `auth_login` a Comfy Cloud il `comfy run` da terminale manda il
   workflow al cloud (`"where": "cloud"`, lì i modelli TRELLIS non ci sono e fallisce in validazione; potrebbe anche
   spendere crediti). Si lancia sempre con `run_workflow` di comfy-mcp, che punta a `127.0.0.1:8188`.
+
+- **Un capo esce da quello sopra (manica dal guanto, braghe dallo stivale)** (2026-12-12): non si stringe il capo
+  sotto per farlo stare dentro (la cotta `huscarl` stretta a 6 mm sotto i guanti `base` a mani nude sembrava «a
+  calza»). La parte coperta si mette in `wear_part_<zona>` con `split_wear.py` e il capo sopra la spegne (`hides`);
+  basta che rispetti le lunghezze delle «Regole dei capi».
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).
