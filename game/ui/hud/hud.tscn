@@ -4,6 +4,8 @@
 [ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_backpack_base_icon_v01.svg" id="3"]
 [ext_resource type="PackedScene" path="res://game/ui/inventory/inventory_panel.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/ui/crafting/crafting_panel.tscn" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_crafting_base_icon_v01.svg" id="7"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -49,6 +51,23 @@ tooltip_text = "Zaino [I]"
 focus_mode = 0
 theme_type_variation = &"IconButton"
 icon = ExtResource("3")
+icon_alignment = 1
+
+[node name="Crafting" type="Button" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -142.0
+offset_top = 196.0
+offset_right = -78.0
+offset_bottom = 260.0
+grow_horizontal = 0
+tooltip_text = "Crafting [C]"
+focus_mode = 0
+theme_type_variation = &"IconButton"
+icon = ExtResource("7")
 icon_alignment = 1
 
 [node name="Gather" type="Button" parent="Root"]
@@ -147,5 +166,9 @@ value = 100.0
 show_percentage = false
 
 [node name="InventoryPanel" parent="Root" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="CraftingPanel" parent="Root" instance=ExtResource("6")]
 unique_name_in_owner = true
 layout_mode = 1

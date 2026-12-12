@@ -229,6 +229,18 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
+[sub_resource type="StyleBoxFlat" id="icon_stage"]
+bg_color = Color(0, 0, 0, 0.22)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
 [resource]
 default_font = ExtResource("1")
 default_font_size = 16
@@ -282,6 +294,10 @@ IconButton/styles/normal = SubResource("empty")
 IconButton/styles/pressed = SubResource("empty")
 Label/colors/font_color = Color(0.949, 0.949, 0.933, 1)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0)
+IconStage/base_type = &"PanelContainer"
+IconStage/styles/panel = SubResource("icon_stage")
+MissingLabel/base_type = &"NameLabel"
+MissingLabel/colors/font_color = Color(0.878, 0.439, 0.353, 1)
 NameLabel/base_type = &"Label"
 NameLabel/font_sizes/font_size = 17
 NameLabel/fonts/font = ExtResource("3")

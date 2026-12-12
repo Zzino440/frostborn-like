@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_opu6k"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="2_jdeao"]
+[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="3_fuyq8"]
+[ext_resource type="Resource" path="res://data/items/tools/tool_pickaxe_base.tres" id="4_05067"]
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="5_jr4cd"]
+
+[resource]
+script = ExtResource("5_jr4cd")
+result = ExtResource("4_05067")
+ingredients = Dictionary[ExtResource("1_opu6k"), int]({
+ExtResource("2_jdeao"): 3,
+ExtResource("3_fuyq8"): 4
+})

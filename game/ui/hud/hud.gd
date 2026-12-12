@@ -5,7 +5,8 @@ extends CanvasLayer
 ## Pulsante contestuale (Gather): compare vicino a un nodo risorsa se l'attrezzo giusto è nello zaino, ne mostra l'icona;
 ## tenuto premuto ripete i colpi.
 ## Attacco e Raccogli tenuti premuti fanno colpi di fila senza pause.
-## Tastiera: I/Tab zaino, Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
+## Zaino e Crafting (docs/ui.md) non sono mai aperti insieme: aprirne uno chiude l'altro.
+## Tastiera: I/Tab zaino, C crafting, Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
 
 const QUICK_COUNT := 5
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
@@ -16,11 +17,14 @@ var _quick: Array[ItemSlot] = []
 @onready var _attack: Button = %Attack
 @onready var _gather: Button = %Gather
 @onready var _inventory: Control = %InventoryPanel
+@onready var _crafting: Control = %CraftingPanel
 
 
 func _ready() -> void:
 	_inventory.hide()
-	%Backpack.pressed.connect(_inventory.show)
+	_crafting.hide()
+	%Backpack.pressed.connect(_toggle.bind(_inventory, true))
+	%Crafting.pressed.connect(_toggle.bind(_crafting, true))
 	for i in QUICK_COUNT:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(64, 64)
@@ -42,6 +46,7 @@ func bind(player: Node) -> void:
 	player.health.health_changed.connect(_show_health)
 	_show_health(player.health.health, player.health.max_health)
 	_inventory.bind(player)
+	_crafting.bind(player)
 	_refresh()
 
 
@@ -65,11 +70,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match key.keycode:
 		KEY_I, KEY_TAB:
-			_inventory.visible = not _inventory.visible
+			_toggle(_inventory, not _inventory.visible)
+		KEY_C:
+			_toggle(_crafting, not _crafting.visible)
 		KEY_0:
 			_player.hold_item(null)
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
 			_use_quick(key.keycode - KEY_1)
+
+
+## Apre (o chiude) un pannello a schermo intero; aperto uno, l'altro si chiude.
+func _toggle(panel: Control, open: bool) -> void:
+	_inventory.hide()
+	_crafting.hide()
+	panel.visible = open
 
 
 ## Tocco su uno slot rapido: impugna l'oggetto, o lo ripone se è già in mano.

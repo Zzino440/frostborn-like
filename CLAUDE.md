@@ -72,7 +72,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Felci a gruppetti nella base (instancer di Terrain3D, si scostano al passaggio del PG; branch `feature/plants`): da provare con F5; erba alta da rivalutare → `docs/world.md` → "Felci a gruppetti", `TODO.md`.
 - Luce di base: fissa la A per i test, altre 3 versioni tenute (tasto L); da rendere dinamica per mappa → `docs/world.md` → "Luce di base", `TODO.md`.
 - Combattimento: basi fatte (tenere premuto, auto-mira con passo, joystick che interrompe, danni a ventaglio, fermo immagine; manichini nella base). Da provare con F5 → `docs/gameplay.md` → "Combattimento: basi"; resto in "Da decidere" e `TODO.md`.
-- Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta, raccolta a mano di rami e sassi; prossimo: prima costruzione nella base).
+- Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta, raccolta a mano di rami e sassi, crafting minimo di piccone/accetta/lancia da provare con F5, tasto C → `docs/gameplay.md` → "Crafting"; prossimo: audio del crafting, prima costruzione nella base).
 - Da fare: `TODO.md` → "Prossimi lavori".
 
 ## GodotPrompter

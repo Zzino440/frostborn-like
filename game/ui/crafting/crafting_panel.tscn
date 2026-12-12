@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/crafting/crafting_panel.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="3"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_tool_pickaxe_base.tres" id="4"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_tool_axe_base.tres" id="5"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_weapon_spear_base.tres" id="6"]
+
+[sub_resource type="Gradient" id="glow_gradient"]
+colors = PackedColorArray(1, 1, 1, 0.13, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="glow"]
+gradient = SubResource("glow_gradient")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="shadow_gradient"]
+colors = PackedColorArray(0, 0, 0, 0.45, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="shadow"]
+gradient = SubResource("shadow_gradient")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="CraftingPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+recipes = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6")])
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.031, 0.039, 0.035, 0.62)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 16.0
+offset_right = -24.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"GlassPanel"
+
+[node name="Content" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "Crafting"
+
+[node name="Close" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+tooltip_text = "Chiudi"
+focus_mode = 0
+theme_type_variation = &"IconButton"
+icon = ExtResource("2")
+icon_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="Grid" type="GridContainer" parent="Panel/Content/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 14
+columns = 5
+
+[node name="Detail" type="PanelContainer" parent="Panel/Content/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DetailPanel"
+
+[node name="Box" type="VBoxContainer" parent="Panel/Content/Body/Detail"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Stage" type="PanelContainer" parent="Panel/Content/Body/Detail/Box"]
+custom_minimum_size = Vector2(0, 230)
+layout_mode = 2
+theme_type_variation = &"IconStage"
+
+[node name="Glow" type="TextureRect" parent="Panel/Content/Body/Detail/Box/Stage"]
+custom_minimum_size = Vector2(320, 230)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = SubResource("glow")
+expand_mode = 1
+
+[node name="Shadow" type="TextureRect" parent="Panel/Content/Body/Detail/Box/Stage"]
+custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+mouse_filter = 2
+texture = SubResource("shadow")
+expand_mode = 1
+
+[node name="BigIcon" type="TextureRect" parent="Panel/Content/Body/Detail/Box/Stage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 180)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RecipeName" type="Label" parent="Panel/Content/Body/Detail/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+
+[node name="RecipeDescription" type="Label" parent="Panel/Content/Body/Detail/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="Ingredients" type="HBoxContainer" parent="Panel/Content/Body/Detail/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Spacer" type="Control" parent="Panel/Content/Body/Detail/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Craft" type="Button" parent="Panel/Content/Body/Detail/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"AccentButton"
+text = "Crea"

@@ -81,6 +81,24 @@ func move(from: int, to: int) -> void:
 	changed.emit()
 
 
+## true se `quantity` pezzi di `item` ci starebbero, senza cambiare nulla. `freed` = pezzi che verrebbero tolti
+## prima (es. gli ingredienti di una ricetta), tolti nello stesso ordine di remove_item: le caselle che svuotano contano.
+func can_add(item: ItemData, quantity: int, freed: Dictionary[ItemData, int] = {}) -> bool:
+	var to_free := freed.duplicate()
+	var room := 0
+	for slot in slots:
+		var left := slot.quantity
+		if slot.item and to_free.get(slot.item, 0) > 0:
+			var moved := mini(left, to_free[slot.item])
+			to_free[slot.item] -= moved
+			left -= moved
+		if left == 0:
+			room += item.max_stack
+		elif slot.item == item:
+			room += item.max_stack - left
+	return room >= quantity
+
+
 func get_item_count(item: ItemData) -> int:
 	var count := 0
 	for slot in slots:

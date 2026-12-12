@@ -53,6 +53,8 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
   Schegge a ogni colpo sui pini (2026-12-10; tutti e tre): `debris_sound` = `game/systems/harvest/hit_debris_wood.tres`, 6 varianti `assets/third_party/freesound/debris_wood_06/07/10/12/13/14.ogg` (tono ±6 %, volume ±2 dB), a `debris_volume_db` -6 dB con lo stesso ritardo di 0,06 s delle rocce. Ritagli di 0,76–1,14 s da «Wood chips falling» di Throndronis (CC0, freesound.org/s/799519; 16,8 s, 14 raffiche), costruiti con `tools/audio/build_wood_chips.py`: mono, fade-out 0,25 s, guadagno fisso verso -31 LUFS con picco al massimo -1,5 dB (clip secchi, cresta 25–36 dB: `loudnorm` li schiaccerebbe e a -20 LUFS taglierebbero). L'utente ha detto che andavano bene tutte e ha lasciato scegliere: tenute le raffiche di tic sparsi; scartate 1, 3, 4, 11 (un solo tic all'inizio, 0,06 s dopo l'accetta sembra un colpo doppio) e 2, 5, 8, 9 (un secondo tic forte isolato). Più deboli dei sassolini delle rocce (circa -38 contro -34 LUFS in gioco); se si sentono troppo o troppo poco si cambia `debris_volume_db` nelle scene dei pini.
 - **Tabelle di loot come dati**: cosa può uscire e con che probabilità sta in `data/`, legato al tipo di zona e al contenitore. Bilanciare = cambiare dati.
 
+- **Crafting** (2026-12-12, prima versione: piccone, accetta, lancia). Ricetta = dati: `RecipeData` (`game/systems/crafting/recipe_data.gd`: `result`, `result_quantity`, `ingredients` oggetto → quantità), un `.tres` per ricetta in `data/recipes/` (`recipe_<id dell'oggetto>.tres`). Logica in `Crafting` (funzioni statiche): `check()` = OK / mancano ingredienti / zaino pieno, `craft()` toglie gli ingredienti e mette il risultato. Lo spazio si controlla **prima** di togliere (`Inventory.can_add`, contando le caselle che gli ingredienti svuotano): con lo zaino pieno non si consuma nulla. Le ricette disponibili sono elencate nel pannello (`crafting_panel.tscn` → `recipes`), non cercate nelle cartelle. Costi provvisori: piccone Legno 3 + Pietra 4, accetta Legno 3 + Pietra 2, lancia Legno 4 + Pietra 1. Si crea all'istante, ovunque. Lo zaino iniziale tiene ancora piccone, accetta e lancia (scelta dell'utente).
+
 ## Da decidere
 
 - Statistiche di sopravvivenza: fame, sete, freddo, stamina? Quali e quanto pesano?
@@ -63,7 +65,7 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
 - Torcia o lanterna (rimandata, 2026-12-11): non va nello slot arma. Idea dell'utente: attaccata da qualche parte sul PG (es. alla cintura) e accendibile/spegnibile. Dove e come si decide più avanti.
 - Cosa si perde alla morte (inventario, parte del loot, niente)?
 - Dungeon: mappe separate dentro la zona o aree della zona stessa? Generati anche loro?
-- Crafting e costruzioni nella base: cosa si costruisce, con quali risorse?
+- Crafting e costruzioni nella base: cosa si costruisce, con quali risorse? Attrezzi che si consumano (senza, un secondo piccone non serve)? Tempo di creazione e stazioni (banco da lavoro)?
 - Progressione del PG: livelli, abilità, solo equipaggiamento?
 
 ## Passi (in corso, 2026-12-10)

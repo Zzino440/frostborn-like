@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_vmucg"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="2_3g6g6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="3_q76v7"]
+[ext_resource type="Resource" path="res://data/items/tools/tool_axe_base.tres" id="4_g184e"]
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="5_osswh"]
+
+[resource]
+script = ExtResource("5_osswh")
+result = ExtResource("4_g184e")
+ingredients = Dictionary[ExtResource("1_vmucg"), int]({
+ExtResource("2_3g6g6"): 3,
+ExtResource("3_q76v7"): 2
+})
