@@ -5,7 +5,7 @@
 	"sorgenti": {
 		"res://playground/sandbox/anim_candidates/locomotion/humanpack_idle01.glb": {"a_mano": "azione Idle01 esportata dal .blend del corpo (art/blender/characters/), import PATH:Armature/Skeleton3D 30 fps"},
 		"res://playground/sandbox/anim_candidates/locomotion/humanpack_walk01.glb": {"a_mano": "azione Walk01_naturale (tools/blender/naturalize_locomotion.py, WALK) esportata dal .blend del corpo"},
-		"res://playground/sandbox/anim_candidates/locomotion/humanpack_run01.glb": {"a_mano": "azione Run01_naturale (tools/blender/naturalize_locomotion.py, RUN) esportata dal .blend del corpo"},
+		"res://playground/sandbox/anim_candidates/locomotion/humanpack_run01.glb": {"a_mano": "azione Run01_naturale: blender.exe --background art/blender/characters/<corpo>.blend --python tools/blender/naturalize_locomotion.py -- run (rifà l'azione con i valori RUN e la esporta), poi Godot --import"},
 
 		"res://playground/sandbox/anim_candidates/idle/humanpack_idle01_break01.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Idles/HumanM@Idle01_Break01.fbx"},
 		"res://playground/sandbox/anim_candidates/idle/humanpack_idle01_to_idle02.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Idles/HumanM@Idle01-Idle02.fbx"},

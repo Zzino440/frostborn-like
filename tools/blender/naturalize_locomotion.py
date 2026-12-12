@@ -10,22 +10,31 @@ Dentro Blender, con lo scheletro `Armature` e l'azione originale già caricata:
 - swing: quanto resta dell'oscillazione (1 = originale) di braccia, mani e busto attorno alla loro posa media;
 - elbows_in_deg: gradi di cui il braccio ruota verso il fianco (gomiti più chiusi);
 - hips_drop, hips_bob: bacino più basso (m) e quanto resta del suo rimbalzo; le gambe si ricalcolano con l'IK sugli
-  stessi appoggi dei piedi, quindi il passo non scivola e le ginocchia si piegano di più.
+  stessi appoggi dei piedi, quindi il passo non scivola e le ginocchia si piegano di più;
+- stride: lunghezza della falcata (1 = originale). Con la velocità di riproduzione di tools/godot/bake_locomotion.gd
+  (PLAYBACK) decide a che velocità la clip non scivola: la corsa deve dare la velocità del PG (player.gd `speed`),
+  così in gioco si vede la corsa pura e non un misto con la camminata (2026-12-12).
+
+Senza aprire Blender (rifà l'azione, la salva nel .blend e la esporta dove la legge bake_locomotion.gd):
+
+    blender.exe --background art/blender/characters/<corpo>.blend --python tools/blender/naturalize_locomotion.py -- run
 """
+import sys
+
 import math
 
 import bpy
 from bpy_extras import anim_utils
 from mathutils import Matrix
 
-RUN = dict(swing={"B-shoulder": 0.6, "B-upperArm": 0.55, "B-forearm": 0.6, "B-hand": 0.7, "B-chest": 0.75, "B-spine": 0.8},
-           elbows_in_deg=13, hips_drop=0.035, hips_bob=0.6)
+RUN = dict(swing={"B-shoulder": 0.6, "B-upperArm": 0.55, "B-forearm": 0.6, "B-hand": 0.7, "B-chest": 1.0, "B-spine": 1.0},
+           elbows_in_deg=13, hips_drop=0.035, hips_bob=0.85, stride=0.915)
 WALK = dict(swing={"B-shoulder": 0.7, "B-upperArm": 0.7, "B-forearm": 0.7, "B-hand": 0.8, "B-chest": 0.85, "B-spine": 0.9},
             elbows_in_deg=8, hips_drop=0.02, hips_bob=0.8)
 LEGS = ("B-thigh.L", "B-shin.L", "B-foot.L", "B-thigh.R", "B-shin.R", "B-foot.R")
 
 
-def naturalize(action_name, swing, elbows_in_deg, hips_drop, hips_bob, armature="Armature"):
+def naturalize(action_name, swing, elbows_in_deg, hips_drop, hips_bob, stride=1.0, armature="Armature"):
     arm = bpy.data.objects[armature]
     scene = bpy.context.scene
     old = bpy.data.actions.get(action_name + "_naturale")
@@ -72,6 +81,12 @@ def naturalize(action_name, swing, elbows_in_deg, hips_drop, hips_bob, armature=
         scene.frame_set(f)
         rec[f] = {n: (world @ arm.pose.bones[n].matrix).copy() for n in ("B-foot.L", "B-foot.R", "B-hips")}
     mean_z = sum(rec[f]["B-hips"].translation.z for f in frames) / len(frames)
+    # Falcata: la distanza avanti-dietro dei piedi dal bacino (l'asse orizzontale su cui si muovono di più) × stride
+    reach = [max(abs(rec[f][n].translation[a] - rec[f]["B-hips"].translation[a]) for f in frames for n in ("B-foot.L", "B-foot.R")) for a in (0, 1)]
+    fwd = reach.index(max(reach))
+    for f in frames:
+        for n in ("B-foot.L", "B-foot.R"):
+            rec[f][n].translation[fwd] = rec[f]["B-hips"].translation[fwd] + (rec[f][n].translation[fwd] - rec[f]["B-hips"].translation[fwd]) * stride
     targets = {}
     for n in ("B-foot.L", "B-foot.R"):
         empty = bpy.data.objects.new("IK_" + n, None)
@@ -127,3 +142,26 @@ def load_action(fbx_path, name, armature="Armature"):
     arm.animation_data.action = act
     arm.animation_data.action_slot = act.slots[0]
     return act
+
+
+def export_action(action, out, mesh="char_body_base_male_game", armature="Armature"):
+    """Esporta scheletro + azione in un .glb (con una mesh, perché il glTF abbia lo skin e Godot crei lo Skeleton3D)."""
+    arm = bpy.data.objects[armature]
+    arm.animation_data.action = action
+    arm.animation_data.action_slot = action.slots[0]
+    scene = bpy.context.scene
+    scene.frame_start, scene.frame_end = int(action.frame_range[0]), int(action.frame_range[1])
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in (arm, bpy.data.objects[mesh]):
+        o.hide_set(False)
+        o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_animations=True, export_skins=True,
+                              export_animation_mode="ACTIVE_ACTIONS", export_force_sampling=True, export_materials="NONE")
+    print("ESPORTATA %s -> %s" % (action.name, out))
+
+
+if "--" in sys.argv:
+    for which in sys.argv[sys.argv.index("--") + 1:]:
+        source, values = {"run": ("Run01", RUN), "walk": ("Walk01", WALK)}[which]
+        export_action(naturalize(source, **values), "playground/sandbox/anim_candidates/locomotion/humanpack_%s.glb" % source.lower())
+    bpy.ops.wm.save_mainfile()
