@@ -49,6 +49,10 @@ func _ready() -> void:
 	_defense = _pill("Difesa")
 	_reduction = _pill("Riduzione")
 	%Preview.gui_input.connect(_on_preview_input)
+	%Preview.texture = %Viewport.get_texture()
+	%Preview.resized.connect(_fit_preview)
+	get_tree().root.size_changed.connect(_fit_preview)
+	_fit_preview.call_deferred()
 	visibility_changed.connect(_on_visibility_changed)
 
 
@@ -142,6 +146,15 @@ func _sync_preview() -> void:
 func _on_preview_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		%Turntable.rotate_y(event.relative.x * TURN_SPEED)
+
+
+## Il riquadro del personaggio si disegna ai pixel veri dello schermo, non a quelli della UI a 1280×720:
+## con lo stretch canvas_items un SubViewport grande quanto il riquadro verrebbe ingrandito e sgranato.
+func _fit_preview() -> void:
+	var px: Vector2 = %Preview.size * get_viewport().get_final_transform().get_scale() \
+			* %Preview.get_global_transform_with_canvas().get_scale()
+	if px.x >= 1 and px.y >= 1:
+		%Viewport.size = Vector2i(px.round())
 
 
 ## Zaino chiuso: il riquadro non si disegna (update mode del SubViewport) e il personaggio non anima.
