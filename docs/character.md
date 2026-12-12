@@ -105,6 +105,23 @@ Decisione del 2026-12-11 (richiesta utente: outfit completi riconoscibili, nomi 
 - **Braghe `wear_trousers_huscarl` v01** (approvate il 2026-12-12): braghe imbottite antracite trapuntate con ginocchiere a cupola e schinieri d'acciaio scuro, fatti come pezzi in rilievo sopra il guscio (`tools/blender/armor_plates.py` `leg_plates`, `bake_wear.py --knees --greaves`: ginocchiere sporgenti ~5 cm con pesi a metà tra coscia e stinco, schinieri quasi rigidi sullo stinco). Lo schiniere scende fino a ~0,13 m perché gli stivali huscarl saranno scarpe a piastre basse (catalogo); con gli stivali `base` entra nel gambale. Concept senza piedi, quindi `--hem 0.10` e niente `--cut-below`. 1.914 tris, texture 1024 con ORM di UltraTex, nasconde `pelvis`, `thigh`, `shin`; rarità `RARE` nel `.tres`, icona v01 (`render_icon.py --wear`). Da fare: statistiche; v02 se servono le piastre attorno al polpaccio (oggi solo davanti, il retro è dipinto). Da rifinire: punte sul bordo della vita e sbavature della normal map sul sedere (coperte dalla cotta).
 - Indice di tutti gli outfit con rarità, materiali, capi e stato: `art/catalog.md` → "Outfit". Punti aperti: "Da decidere" qui sotto.
 
+## Regole dei capi: lunghezze e chi copre chi
+
+Decise con l'utente il 2026-12-12, per gli outfit futuri: ogni capo ha lunghezze fisse nelle zone dove incontra gli altri, così i capi di outfit diversi si combinano senza invadersi. Contano i centimetri, non i millimetri: niente misure di strati o di pose. I capi attuali si portano alle regole quando si rifanno.
+
+| Giuntura | Chi sta sopra | Regola (corpo v07) |
+|---|---|---|
+| Avambraccio | guanti, bracciali | il guanto parte a metà avambraccio (linea al 42% dal gomito al polso, 0,55; tra −1 e +2 cm) e copre il polso. La manica o è corta (entro 5 cm sopra la linea: avambraccio scoperto voluto) o entra nel guanto (da 2,5 cm sotto la linea fino al polso): mai a metà, mai oltre il polso. |
+| Vita | torso | il torso scende almeno 5 cm sotto la vita delle braghe (1,09) e non oltre la linea dell'orlo (0,65, sopra le ginocchia). Le braghe non salgono sopra la vita. |
+| Stinco | stivali | lo stivale arriva sotto il ginocchio (0,40–0,44): niente scarpe basse; schinieri e gambali sono degli stivali. Le braghe entrano nello stivale (finiscono almeno 5 cm sotto la sua cima). |
+| Collo | elmo | l'elmo resta sopra il mento (linea da fissare con il primo elmo). |
+
+- **Concept**: nel prompt le frasi `WEAR_LIMITS` di `art/style-guide.md`, solo degli slot che il capo tocca; un concept fuori regola si scarta o si corregge con `asset-edit`.
+- **Modello**: `blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_lengths.py -- <capo.glb> --slot <slot> [--hides a,b]` (oppure `-- --all`) deve dare `LENGTHS ok`, prima dell'approvazione. Controlla anche che `hides` non nasconda pelle che il capo non copre.
+- Le regole che non sono lunghezze (gli schinieri stanno sugli stivali, non sulle braghe) si guardano sul concept.
+
+Stato al 2026-12-12 (`--all`): 6 capi su 7 nelle regole. Fuori: torso `huscarl` v01 (manica fino a 0,722, oltre il polso). Le braghe `huscarl` v01 passano le lunghezze, ma hanno gli schinieri: da rifare senza, con gli schinieri sugli stivali `huscarl`.
+
 ## Come li faremo noi (dopo la base provvisoria)
 
 - **Corpi**: MPFB2 → proporzioni nostre → texture proiettata dal concept del PG e ritoccata.
