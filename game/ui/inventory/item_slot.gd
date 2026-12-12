@@ -56,8 +56,10 @@ func _init() -> void:
 	_quantity.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
 	_quantity.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_quantity.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_quantity.add_theme_font_size_override(&"font_size", 13)
-	_quantity.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.8))
+	_quantity.theme_type_variation = &"NameLabel"
+	_quantity.add_theme_font_size_override(&"font_size", 16)
+	_quantity.add_theme_constant_override(&"outline_size", 5)
+	_quantity.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
 	_quantity.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_quantity)
 

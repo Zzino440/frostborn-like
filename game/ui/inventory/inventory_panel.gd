@@ -88,8 +88,7 @@ func bind(player: Node) -> void:
 	_on_visibility_changed()
 	for i in player.inventory.size:
 		var slot := ItemSlot.new()
-		slot.custom_minimum_size = Vector2(0, 80)
-		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot.custom_minimum_size = Vector2(84, 84)
 		slot.pressed.connect(_select.bind(i))
 		slot.drag_index = i
 		slot.item_dropped.connect(_on_dropped.bind(i))
@@ -214,8 +213,9 @@ func _refresh() -> void:
 	var item: ItemData = slots[_selected].item
 	_name.text = item.display_name if item else "Tocca un oggetto per vederlo"
 	_description.text = item.description if item else ""
-	_action.visible = item != null and (item.can_equip() or item.can_wear())
-	_action.text = "Indossa" if item and item.can_wear() else "Impugna"
+	_action.disabled = item == null or not (item.can_equip() or item.can_wear())   # sempre visibile, spento se non vale
+	_action.text = "Indossa" if item and item.can_wear() else "Impugna" if item and item.can_equip() else "Usa"
+	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	_sync_preview()
 
 
@@ -261,7 +261,7 @@ func _play_open_close() -> void:
 	(%OpenSound if visible else %CloseSound).play()
 
 
-## Slot d'equipaggiamento 72×72 con la parte del corpo scritta sopra.
+## Slot d'equipaggiamento 76×76 con la parte del corpo scritta sopra.
 func _equip_slot(part: String) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 2)
@@ -271,7 +271,7 @@ func _equip_slot(part: String) -> VBoxContainer:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(label)
 	var slot := ItemSlot.new()
-	slot.custom_minimum_size = Vector2(72, 72)
+	slot.custom_minimum_size = Vector2(76, 76)
 	slot.show_item(null, 0, false)
 	box.add_child(slot)
 	return box
