@@ -1,6 +1,6 @@
 ---
 name: asset-outfit
-description: Crea il modello 3D da gioco di un capo d'abbigliamento del PG (tunica, braghe, stivali, guanti/fasce, cuffia, mantello…) dal suo concept approvato - TRELLIS.2 fa da "scultura", la mesh vera è ricavata dal corpo (pesi come la pelle, uno strato solo) e colore e pieghe le arrivano col bake, fino alla prova nel sandbox, all'approvazione e al .tres. Usala ogni volta che si parla di modellare un vestito o un pezzo di un outfit, "fai il 3D della tunica", "passiamo alle braghe", "modella gli stivali", "prossimo pezzo dell'outfit", "rifai il capo, è brutto/bucato/a chiazze", "il vestito si buca nella corsa", "nuovo outfit", anche senza nominare la skill. Vale anche per il concept del capo singolo ("fammi il concept della cuffia"): regole di prompt e scarto per il 3D al passo 0, comandi di asset-concept. Per armi, attrezzi e oggetti rigidi usa asset-3d; per il concept dell'outfit intero asset-concept; per l'icona asset-icon.
+description: Crea il modello 3D da gioco di un capo d'abbigliamento del PG (tunica, braghe, stivali, guanti/fasce, cuffia, mantello…) dal suo concept approvato - TRELLIS.2 fa da "scultura", la mesh vera è ricavata dal corpo (pesi come la pelle, uno strato solo), le pieghe le arrivano col bake delle normali e il colore lo dipinge UltraTex dal concept, fino alla prova nel sandbox, all'approvazione e al .tres. Usala ogni volta che si parla di modellare un vestito o un pezzo di un outfit, "fai il 3D della tunica", "passiamo alle braghe", "modella gli stivali", "prossimo pezzo dell'outfit", "rifai il capo, è brutto/bucato/a chiazze", "il vestito si buca nella corsa", "nuovo outfit", anche senza nominare la skill. Vale anche per il concept del capo singolo ("fammi il concept della cuffia"): regole di prompt e scarto per il 3D al passo 0, comandi di asset-concept. Per armi, attrezzi e oggetti rigidi usa asset-3d; per il concept dell'outfit intero asset-concept; per l'icona asset-icon.
 ---
 
 # asset-outfit
@@ -17,10 +17,17 @@ la pelle ma sono tinta unita. Quindi (deciso con l'utente il 2026-12-11, tunica 
 
 1. la **forma** e i **pesi** vengono dal corpo (mesh pulita di `make_wear.py`);
 2. la mesh pulita si **preme** sulla parete esterna di TRELLIS e ne prende la sagoma;
-3. **colore e normali** di TRELLIS (versione ad alta risoluzione) si **cuociono** sulla mesh pulita.
+3. le **normali** di TRELLIS (versione ad alta risoluzione) si **cuociono** sulla mesh pulita (pieghe);
+4. il **colore** lo dipinge **UltraTex** sulla mesh pulita guardando il concept (passo 4b, **sempre**): il colore
+   cotto da TRELLIS si butta.
 
 Risultato tunica: 1730 tris, uno strato solo, nessun interno nero, pieghe dalla normal map, cintura e fibbia dal
 bake, gonna che segue le gambe nella corsa.
+
+**Colore sempre da UltraTex (deciso con l'utente il 2026-12-12, tunica v06):** il colore cotto da TRELLIS esce
+scurito e a chiazze nere sulle maniche (serviva `--lift`); quello dipinto da UltraTex sulla mesh pulita è fedele al
+concept (verde, cintura, fibbia), senza chiazze, in ~2 minuti. Per ogni capo nuovo il flusso è: 0 → 1 → 2 → 3 → 4 →
+5.1 (slim) → **4b** → 5.2 e seguenti. Non proporre il colore di TRELLIS come risultato.
 
 **Stato:** provato end-to-end su **tunica, braghe, stivali, fasce/guanti e cuffia** (`--item tunic|trousers|boots|gloves|cap`).
 Per un capo nuovo (mantello, cappuccio…) `tools/blender/bake_wear.py` va esteso (sezione "Capi nuovi"), e quello che si scopre va scritto qui, nella stessa chat (regola di
@@ -157,11 +164,51 @@ fermo, da davanti/lato/dietro. Controlla, in quest'ordine:
 Guarda anche la normal map (`<name>_normal.png`): deve essere quasi tutta lilla uniforme con pieghe; macchie gialle
 e verdi = errore. Controllo rapido: blu medio > 0,9 sui pixel usati.
 
+## 4b. Colore con UltraTex (sempre: dopo lo slim del passo 5.1, prima della prova in gioco)
+
+Si fa sul `_slim.glb` (capo da gioco, 512) e sul `cand<N>.glb` del bake (versione alta, 1024): stessa mesh, stesse UV.
+`--lift` nel bake non serve più (il colore di TRELLIS si butta).
+
+Template ComfyUI `3d_ultratex_texture_3d_model` (FLUX.2 Klein base 9B + LoRA UltraTex, in locale, gratis), salvato in
+`comfy/workflows/ultratex_texture_mesh.json` (formato UI). Renderizza la mesh in 6 viste (4 attorno + sopra e sotto),
+le dipinge come il concept e le cuoce **sulle UV della mesh**: la texture si mette sul capo da gioco senza bake.
+Modelli (13 GB, cartelle condivise di ComfyUI): elenco e link nella nota del template; alla prima apertura del
+template Comfy Desktop offre il download.
+
+1. `upload_file` del concept del capo (`wear_<capo>_<outfit>_concept_vNN.png`).
+2. Copia `comfy/workflows/ultratex_texture_mesh.json` nello scratchpad, poi
+   `blender.exe --background --factory-startup --python tools/blender/ultratex_prep_mesh.py -- <capo da gioco.glb> wear_<capo>_<outfit> Z:/Comfy-Desktop/ComfyUI-Shared/input/3d/<nome nuovo>.glb <copia del workflow> <concept.png>`
+   → mesh in metri senza materiali e workflow con mesh, concept e camera frontale da +Z sul centro del capo.
+3. `validate_workflow` e `run_workflow` (`wait=False`, poi `job wait`): ~2 min sulla 5070. Uscite in
+   `output/ultratex/<nome>_albedo_*.png` (4096), `_roughness_`, `_metallic_` e il `.glb` dipinto.
+4. Anteprima: `preview_model.py` sul `.glb` dipinto e sulla versione attuale ridotta alla sola mesh del capo (stessa
+   inquadratura) → confronto con il concept.
+5. Albedo ridotta a 512 JPEG q85 (PIL, LANCZOS), poi
+   `blender.exe --background --factory-startup --python tools/blender/ultratex_apply_color.py -- <capo da gioco.glb> wear_<capo>_<outfit> <colore.jpg> <out.glb>`;
+   per la versione alta lo stesso su `…_hires.glb` con l'albedo a 1024 PNG. Normal map e ORM restano quelle del capo.
+6. Prova in gioco come al passo 5 (punti 2-5), poi approvazione al passo 6: le mappe UltraTex 4K vanno accanto alla
+   versione alta in `art/blender/…` (`wear_<capo>_<outfit>_ultratex_albedo_vNN_4k.png`).
+
+Tinta: UltraTex può saturare troppo (stivali: cuoio s 0,73 contro 0,47 del concept, arancione accanto a guanti e
+cintura). Confronta la tinta media (pixel con rosso > blu + 0,12) dell'albedo con quella del concept e correggi in HSV
+sull'albedo 4K prima di ridurla (stivali: s ×0,71, v ×0,85); giudica nel viewer con l'outfit intero, non in
+`preview_model`.
+
+**Stivali: punta accartocciata** (c'era dalla v01: le dita del corpo in `make_wear`, ~470 vertici in 5 cm). Prima di
+UltraTex: `tools/blender/boots_toe_fix.py -- <stivali.glb> <out.glb> <uv_mask.json>` (levigatura + proiezione radiale
+sull'inviluppo convesso della punta, 8,5 cm sfumati in 3,5) e `tools/blender/boots_toe_maps.py -- <out.glb>
+<uv_mask.json> <out_maps.glb>` (normal map piatta e occlusione uniforme sulla punta, sennò le vecchie grinze tornano).
+Stessi due passi sulla versione alta. Poi UltraTex sulla mesh corretta (nome nuovo in `input/3d/`).
+
+Attenzione: la passata di colore dell'outfit (passo 8, `shade_outfit.py` senza `--rough-only`) ricolora verso le
+tinte comuni e sovrascriverebbe il colore UltraTex.
+
 ## 5. Peso e prova in gioco
 
 1. `blender.exe --background --factory-startup --python tools/blender/slim_model.py -- <cand>.glb <cand>_slim.glb --tex 512`
    (JPEG 512: tunica 152 KB). Verifica che pelle e nome siano intatti: importa il `_slim.glb` e controlla che ci
    sia l'oggetto `wear_<capo>_<outfit>` con modificatore `ARMATURE` e i gruppi delle ossa.
+   Poi il colore con UltraTex (**passo 4b**) sul `_slim.glb` e sul `cand<N>.glb`: da qui in poi si prova quello.
 2. Per la prova copia il `_slim.glb` **sopra** `assets/items/wear/<outfit>/wear_<capo>_<outfit>_male_model_v01.glb`
    (il segnaposto di `make_wear.py` si rigenera; tienine comunque una copia nello scratchpad). Al primo capo il
    `.import` si copia da un altro capo **senza la riga uid**. Collega `wear_male` e `hides` nel `.tres`.
@@ -403,5 +450,14 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
   glTF prende il nome dell'immagine dal file, non da `image.name` → il PNG si chiama `wear_<capo>_<outfit>_color.png`.
 - **`STATS` di `slim_model.py` con 80 triangoli in più** rispetto al log del bake: è la forma d'osso (Icosphere) che
   Blender importa; il glb ha la stessa mesh.
+- **UltraTex: 5 viste su 6 vuote** (tunica, 2026-12-12): la mesh era uscita in **centimetri** (scheletro con scala
+  0,01; togliendo il genitore senza applicarla) e la camera, in metri, mirava nel vuoto. `ultratex_prep_mesh.py`
+  applica la scala ai vertici; il log `SIZE` deve dare misure in metri (tunica 1,16 × 0,37 × 0,83).
+- **UltraTex: senza camera nessuna vista**: da riga di comando il `viewport_state` di Load 3D (Advanced) è vuoto e
+  `Create Camera Orbit` non ha la prima camera. Lo script la scrive nel `viewport_state` (`camera_info`).
+- **UltraTex: stesso risultato di prima** dopo aver cambiato la mesh: ComfyUI tiene in cache per nome di file. Ogni
+  prova con un nome nuovo in `input/3d/`.
+- **UltraTex: licenza** di FLUX.2 Klein 9B non commerciale: prima di un rilascio a pagamento va verificato l'uso delle
+  immagini generate (Klein 4B dei concept non ha il vincolo).
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

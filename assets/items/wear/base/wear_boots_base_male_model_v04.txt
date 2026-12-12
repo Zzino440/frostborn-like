@@ -1,0 +1,19 @@
+wear_boots_base, corpo maschile, v04 (approvato 2026-12-12; sostituisce v03 nel .tres, v03 resta accanto)
+origine: wear_boots_base_male_model_v03 (pesi, UV e gambale invariati) con la punta rifatta + colore nuovo da UltraTex
+concept: art/concept/items/wear/base/wear_boots_base_concept_v01.png
+metodo:
+  1. punta: blender.exe --background --factory-startup --python tools/blender/boots_toe_fix.py -- <v03.glb> <fix.glb> <uv_mask.json>
+     (le dita del corpo di make_wear la lasciavano accartocciata dalla v01: ~470 vertici in 5 cm; levigatura + proiezione radiale
+     sull'inviluppo convesso della punta, 8,5 cm sfumati in 3,5)
+  2. mappe sulla punta: blender.exe ... --python tools/blender/boots_toe_maps.py -- <fix.glb> <uv_mask.json> <fix_maps.glb>
+     (normal map piatta, occlusione della ORM uniforme, sfumate al bordo)
+  3. UltraTex: tools/blender/ultratex_prep_mesh.py -- <fix.glb> wear_boots_base Z:/Comfy-Desktop/ComfyUI-Shared/input/3d/wear_boots_ultratex_b.glb <copia di comfy/workflows/ultratex_texture_mesh.json> wear_boots_base_concept_v01.png
+     run_workflow (seed 1 albedo / 4 ruvidità), prompt_id 0f6f8388-a08a-4fe4-ad70-3e39d424ca69
+     file: Z:/Comfy-Desktop/ComfyUI-Shared/output/ultratex/wear_boots_ultratex_b_albedo_00001.png (4096), _roughness_00001.png, wear_boots_ultratex_b_00001_.glb
+  4. tinta: albedo 4K in HSV, saturazione x0,71 e valore x0,85 (UltraTex dava cuoio s 0,73 contro 0,47 del concept: arancione accanto a guanti e cintura)
+  5. colore: albedo ridotta a 512 JPEG q85, poi tools/blender/ultratex_apply_color.py -- <fix_maps.glb> wear_boots_base <colore.jpg> <v04.glb>
+risultato: 1650 tris; colore 512 JPEG (wear_boots_base_ultratex_color), normal e ORM della v03 con la punta pulita; 225 KB
+controlli: check_character ok; viewer fermo (luce studio e di gioco), corsa (locomotion_run01), picconata (strike_mining)
+import: .import copiato dalla v03 senza uid/path (stesso bone_map)
+versione alta (icone): art/blender/items/wear/base/wear_boots_base_male_model_v04_hires.glb (v03 hires con gli stessi passi 1-2 + colore 1024 PNG); mappe UltraTex 4K accanto (wear_boots_base_ultratex_albedo_v04_4k.png già corretta di tinta, _roughness_)
+licenza: FLUX.2 Klein 9B è sotto FLUX Non-Commercial License: verificare l'uso commerciale delle immagini generate prima di un rilascio a pagamento
