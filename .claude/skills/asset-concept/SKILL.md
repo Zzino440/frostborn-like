@@ -29,7 +29,7 @@ Leggi `art/style-guide.md` (sempre: può essere cambiata). Prompt = descrizione 
 - La descrizione dice **la forma** in modo esplicito (parti, proporzioni, cosa c'è a destra e a sinistra): FLUX segue la forma solo se la descrivi. Es. per il piccone ha funzionato "T-shaped head, long curved double-ended pick, pointed spike on both sides".
 - Oggetti da impugnare (strumenti, armi): aggiungi `long straight slender wooden handle` e descrivi la testa come parte separata e più larga; regole in `art/style-guide.md` → "Oggetti da impugnare".
 - Materiale: per la variante `base` usa ferro/legno standard della style guide; per altre varianti la frase della tabella materiali.
-- Vestiti (`wear`): il PG vestito, uomo dalla corporatura massiccia, con ogni capo descritto per parte del corpo (testa, torso, mani, gambe, piedi): forma, lunghezza, materiale, colore. Capi aderenti al corpo: si modellano dalla sua superficie.
+- Vestiti (`wear`): il PG vestito, uomo dalla corporatura massiccia, con ogni capo descritto per parte del corpo (testa, torso, mani, gambe, piedi): forma, lunghezza, materiale, colore. Capi aderenti al corpo: si modellano dalla sua superficie. I pezzi che danno profondità (piastre, spallacci, bracciali, cintura con fibbia, borse, bordi spessi, pelliccia) si descrivono come pezzi distinti e spessi sopra lo strato sotto, con `WEAR_LAYERS` della style guide: diventano geometria separata nel 3D (skill `asset-outfit` → passo 1b); un outfit tutto allo stesso livello dà capi piatti.
 - Mai nomi di giochi esistenti.
 - Se esiste già un concept approvato della stessa categoria (`art/concept/...`), mantieni coerenti manico, materiali e inquadratura.
 

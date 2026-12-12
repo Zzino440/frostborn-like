@@ -11,6 +11,8 @@ Usa la versione alta del modello (art/blender/.../*_hires.glb).
            (tronchetto: la sezione tonda con gli anelli, 40); attrezzi, armi e il resto restano a 0.
 --wear = vestiti (glb di asset-outfit, capo in piedi nella posa del corpo): niente diagonale, capo dritto girato di 3/4
          (WEAR_ROLL_DEG); --pair = paio separato per lato (fasce/guanti): i due pezzi in piedi, affiancati, dorso verso la camera.
+--arms-down <gradi> = vestiti a maniche lunghe: braccia dello scheletro abbassate di tanti gradi dalla T (torso huscarl
+         45: in T il capo era largo e piccolo nell'icona).
 --check = immagine di controllo: l'icona su sfondo scuro e chiaro, a 256 e a 64 px.
 """
 import math
@@ -18,7 +20,7 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Euler, Vector
+from mathutils import Euler, Matrix, Vector
 
 SIZE = 256
 MARGIN = 1.12        # spazio attorno all'oggetto
@@ -32,6 +34,7 @@ check = args[args.index("--check") + 1] if "--check" in args else None
 toward = float(args[args.index("--toward") + 1]) if "--toward" in args else 0.0
 wear = "--wear" in args
 pair = "--pair" in args
+arms_down = float(args[args.index("--arms-down") + 1]) if "--arms-down" in args else 0.0
 WEAR_ROLL_DEG = -25.0  # vestiti: girati di 3/4, lato sinistro del PG verso la camera
 PAIR_TURN_DEG = 20.0   # --pair: ogni pezzo girato verso l'esterno
 PAIR_TILT_DEG = 8.0    # --pair: cima indietro
@@ -72,6 +75,14 @@ if wear:
         rim.inputs[7].default_value = (0.20, 0.11, 0.06, 1.0)
         nt.links.new(rim.outputs[2], mix.inputs[6])
         nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+if arms_down:
+    rig = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+    for side, name in ((1, "B-upperArm.L"), (-1, "B-upperArm.R")):
+        pb = rig.pose.bones[name]
+        head = rig.matrix_world @ pb.head
+        turn = Matrix.Translation(head) @ Matrix.Rotation(math.radians(arms_down * side), 4, "Y") @ Matrix.Translation(-head)
+        pb.matrix = rig.matrix_world.inverted() @ turn @ rig.matrix_world @ pb.matrix
+        bpy.context.view_layer.update()
 if pair:
     # paio (fasce/guanti): ogni pezzo in un oggetto suo, messo in piedi (mano in basso) col dorso verso la camera,
     # poi i due affiancati come nel concept. Modificatori tolti: la posa è quella di riposo

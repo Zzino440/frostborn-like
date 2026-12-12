@@ -2,6 +2,14 @@ class_name ItemSlot
 extends Button
 ## Uno slot di oggetto (zaino, slot rapidi, equipaggiamento): icona, quantità in basso a destra,
 ## nome al posto dell'icona finché l'oggetto non ne ha una. Vuoto = stile "disabled" del tema.
+## Rarità oltre la comune: fondo colorato dietro l'icona (rarity_slot.gdshader) e bordo del colore della rarità;
+## selezionato = bordo bianco del tema anche sugli oggetti rari.
+
+const RARITY_KEYS := { ItemData.Rarity.UNCOMMON: &"uncommon", ItemData.Rarity.RARE: &"rare", ItemData.Rarity.EPIC: &"epic" }
+const STYLES := [&"normal", &"hover", &"pressed"]
+
+static var _rarity_material: ShaderMaterial
+static var _rarity_styles := {}         ## (variante del tema, rarità) → StyleBoxFlat senza fondo, così si vede quello della rarità
 
 var item: ItemData
 var on_hud := false                    ## sopra il mondo: fondo a vetro scuro (HudSlot) invece dello slot da pannello
@@ -10,6 +18,7 @@ var drag_index := -1                   ## >= 0: si trascina (dito o mouse) su un
 signal item_dropped(from: int)         ## un altro slot è stato lasciato qui sopra
 
 var _quantity: Label
+var _rarity: ColorRect
 
 
 func _init() -> void:
@@ -17,6 +26,16 @@ func _init() -> void:
 	expand_icon = true
 	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clip_text = true
+	if not _rarity_material:
+		_rarity_material = ShaderMaterial.new()
+		_rarity_material.shader = preload("res://game/ui/inventory/rarity_slot.gdshader")
+	_rarity = ColorRect.new()
+	_rarity.material = _rarity_material
+	_rarity.show_behind_parent = true       # sotto al bordo e all'icona del pulsante
+	_rarity.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_rarity.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rarity.visible = false
+	add_child(_rarity)
 	_quantity = Label.new()
 	_quantity.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
 	_quantity.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -61,3 +80,23 @@ func show_item(new_item: ItemData, quantity: int, selected: bool) -> void:
 		theme_type_variation = &"HudSlotSelected" if on_hud else &"SlotSelected"
 	else:
 		theme_type_variation = &"HudSlot" if on_hud else &""
+	_show_rarity(item.rarity if item else ItemData.Rarity.COMMON, selected)
+
+
+func _show_rarity(rarity: ItemData.Rarity, selected: bool) -> void:
+	_rarity.visible = rarity != ItemData.Rarity.COMMON
+	for style in STYLES:
+		remove_theme_stylebox_override(style)
+	if not _rarity.visible:
+		return
+	var key: StringName = RARITY_KEYS[rarity]
+	_rarity.color = get_theme_color(key, &"Rarity")
+	var cache_key := "%s:%d" % [theme_type_variation, rarity]
+	if not _rarity_styles.has(cache_key):
+		var box := get_theme_stylebox(&"normal").duplicate() as StyleBoxFlat
+		box.bg_color = Color(1, 1, 1, 0.1) if selected else Color(0, 0, 0, 0)
+		if not selected:
+			box.border_color = get_theme_color(StringName(key + "_border"), &"Rarity")
+		_rarity_styles[cache_key] = box
+	for style in STYLES:
+		add_theme_stylebox_override(style, _rarity_styles[cache_key])

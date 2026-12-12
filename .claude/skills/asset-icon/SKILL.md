@@ -32,6 +32,9 @@ Scrivi `<inbox>/params.txt`: origine (hires), script, eventuali note.
   (Cube, Icosphere) che nel glb allargavano l'inquadratura (capo minuscolo). Paio separato per lato (fasce/guanti):
   `--wear --pair` (i due pezzi in piedi, mano in basso, dorso verso la camera, affiancati): un guanto senza dita da solo
   sembrava un sacco. Tunica, braghe, stivali, cuffia: solo `--wear`.
+- **Torso a maniche lunghe** (armatura `huscarl`): in T le maniche dritte facevano l'icona larga e il capo piccolo
+  → `--wear --arms-down 50` (ruota le ossa `B-upperArm.L/R` di 50° verso il basso prima del render; il resto del set
+  non cambia).
 - **Riga rosata in cima alle fasce** (pelle presa dal bake sull'orlo, in gioco sotto la manica): con `--pair` l'ultimo
   cm e mezzo della fascia prende un cuoio medio (attributo `rim`); con `--wear` le facce interne sono cuoio scuro.
   Tagliare la cima invece lasciava l'orlo frastagliato.

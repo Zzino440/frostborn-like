@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccjoeighu0lfi"
-path="res://.godot/imported/wear_mail_huscarl_male_model_v01_wear_mail_huscarl_ultratex_color.jpg-8d1a543cc9d49d9735e767c73c8ab0d2.ctex"
+path.s3tc="res://.godot/imported/wear_mail_huscarl_male_model_v01_wear_mail_huscarl_ultratex_color.jpg-8d1a543cc9d49d9735e767c73c8ab0d2.s3tc.ctex"
+path.etc2="res://.godot/imported/wear_mail_huscarl_male_model_v01_wear_mail_huscarl_ultratex_color.jpg-8d1a543cc9d49d9735e767c73c8ab0d2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a6c5d26c6ac026c3ca044b4009ff89d0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/items/wear/huscarl/wear_mail_huscarl_male_model_v01_wear_mail_huscarl_ultratex_color.jpg"
-dest_files=["res://.godot/imported/wear_mail_huscarl_male_model_v01_wear_mail_huscarl_ultratex_color.jpg-8d1a543cc9d49d9735e767c73c8ab0d2.ctex"]
+dest_files=["res://.godot/imported/wear_mail_huscarl_male_model_v01_wear_mail_huscarl_ultratex_color.jpg-8d1a543cc9d49d9735e767c73c8ab0d2.s3tc.ctex", "res://.godot/imported/wear_mail_huscarl_male_model_v01_wear_mail_huscarl_ultratex_color.jpg-8d1a543cc9d49d9735e767c73c8ab0d2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

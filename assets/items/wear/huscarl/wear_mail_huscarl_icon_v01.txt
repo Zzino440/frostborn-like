@@ -1,0 +1,5 @@
+wear_mail_huscarl, icona inventario v01 — skill asset-icon, approvata 2026-12-12 (dal modello v01)
+origine: art/blender/items/wear/huscarl/wear_mail_huscarl_male_model_v01_hires.glb
+script: blender.exe --background --factory-startup --python tools/blender/render_icon.py -- <hires> <icona> --wear --arms-down 50
+set: vestiti (capo dritto di 3/4 a -25°, camera ortografica 15° dall'alto, luci key/fill/rim, interno in cuoio scuro); braccia abbassate di 50° dalla T (in T il torso a maniche lunghe veniva largo e piccolo)
+risultato: 256x256 PNG RGBA

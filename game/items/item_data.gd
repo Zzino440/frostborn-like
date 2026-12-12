@@ -8,12 +8,15 @@ extends Resource
 enum Kind { RESOURCE, TOOL, WEAPON, WEAR }
 ## Slot del corpo per i vestiti (docs/character.md). BACK non è ancora attivo nello Zaino.
 enum Slot { HEAD, CHEST, HANDS, LEGS, FEET, BACK }
+## Rarità (docs/gameplay.md → "Rarità degli oggetti"): negli slot COMMON non ha fondo, le altre il fondo colorato del tema (tipo Rarity).
+enum Rarity { COMMON, UNCOMMON, RARE, EPIC }
 
 @export var id := &""                  ## es. tool_pickaxe_base: lo stesso id di catalogo e asset
 @export var kind := Kind.RESOURCE
 @export var display_name := ""
 @export_multiline var description := ""
 @export var icon: Texture2D            ## render del modello (art/catalog.md); null = segnaposto col nome
+@export var rarity := Rarity.COMMON    ## per i vestiti è quella dell'outfit (docs/character.md)
 @export var max_stack := 1             ## 1 per attrezzi e armi
 @export var held_scene: PackedScene    ## modello da mettere in mano; null = non si impugna
 ## Seconda parte dell'arma, nella mano sinistra (es. lo scudo di «spada e scudo»): l'arma resta un oggetto solo,

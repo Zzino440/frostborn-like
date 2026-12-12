@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/items/wear/huscarl/wear_mail_huscarl_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/huscarl/wear_mail_huscarl_icon_v01.png" id="4"]
 
 [resource]
 script = ExtResource("1")
@@ -9,5 +10,7 @@ id = &"wear_mail_huscarl"
 kind = 3
 display_name = "Usbergo da huscarl"
 description = "Cotta di maglia con pettorale, spallacci e falde d'acciaio scuro."
+icon = ExtResource("4")
+rarity = 2
 wear_male = ExtResource("3")
 hides = PackedStringArray("torso", "upperarm", "forearm")

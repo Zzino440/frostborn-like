@@ -14,6 +14,7 @@ extends Node3D
 	preload("res://data/items/wear/wear_gloves_base.tres"): 1,
 	preload("res://data/items/wear/wear_trousers_base.tres"): 1,
 	preload("res://data/items/wear/wear_boots_base.tres"): 1,
+	preload("res://data/items/wear/wear_mail_huscarl.tres"): 1,   # armatura rara, per provarla
 }
 
 var map: GameMap

@@ -31,6 +31,9 @@ base**. Tutto ciò che nel concept sporge, si sovrappone o è un pezzo a sé si 
 visibile** sopra il guscio, nello stesso `.glb` (come il collo di pelliccia): è questo che dà profondità e carattere
 all'outfit. Si decide **prima del 3D**, con l'elenco del passo 1b, e non è facoltativo: un capo consegnato con un
 dettaglio di tipo A solo dipinto non è finito.
+Vale **da qui in poi**, per i capi nuovi e per ogni versione nuova di un capo: quelli già approvati restano approvati
+(outfit `base`; torso `huscarl` v01, che ha fatti solo gli spallacci: le voci ancora dipinte sono nella riga
+`dettagli:` del suo `.txt` e vanno in una v02, perché aggiungere pezzi cambia UV e texture).
 
 **Colore sempre da UltraTex (deciso con l'utente il 2026-12-12, tunica v06):** il colore cotto da TRELLIS esce
 scurito e a chiazze nere sulle maniche (serviva `--lift`); quello dipinto da UltraTex sulla mesh pulita è fedele al
@@ -59,8 +62,8 @@ per il 3D costa giri di aggiustamenti dopo.
    tese larghe. Non hanno pesi buoni e TRELLIS le fa a pareti sottili. Se servono, si scrivono "sewn flat", "tight".
    **I pezzi sovrapposti, invece, si vogliono e si chiedono nel prompt**: piastre, spallacci, bracciali, cintura con
    fibbia, borse, bordi spessi, toppe e rinforzi di cuoio. Scrivili come pezzi distinti, spessi, appoggiati sopra lo
-   strato sotto, con il bordo che si legge ("thick separate steel shoulder plates overlapping the mail sleeves, raised
-   riveted edges, a wide leather belt worn over the plates"): saranno i pezzi in rilievo del passo 1b. Un concept dove
+   strato sotto, con il bordo che si legge: frase `WEAR_LAYERS` di `art/style-guide.md`, adattata ai pezzi del capo.
+   Saranno i pezzi in rilievo del passo 1b. Un concept dove
    tutto è allo stesso livello dà un capo piatto.
 4. **Supporto**: "worn by an invisible ghost mannequin … hollow inside", e sempre anche "no mannequin, no stand, no
    head/body/skin" e "floating, no shadow on the ground" (basi e ombre diventano geometria in TRELLIS).
@@ -110,7 +113,7 @@ profondità al capo.
 
 | Tipo | Cosa ci rientra | Come si fa |
 |---|---|---|
-| **A. Pezzo in rilievo** | ogni elemento che nel concept è un pezzo a sé appoggiato su un altro, o sporge dalla superficie di circa 1 cm o più, o fa ombra su ciò che ha sotto: spallacci, piastre del petto, scarselle, bracciali, ginocchiere, cintura e fibbia, borse e foderi, colli e bordi di pelliccia, rinforzi di cuoio spessi | **geometria separata** sopra il guscio, con bordo di spessore, scostata dal guscio quanto nel concept (mai sotto 1,5 cm: a filo non si vede), pesi quasi rigidi; nello stesso `.glb` → "Pezzi in rilievo" in "Capi nuovi" |
+| **A. Pezzo in rilievo** | ogni elemento che nel concept è un pezzo a sé appoggiato su un altro, o sporge dalla superficie di circa 1 cm o più, o fa ombra su ciò che ha sotto: spallacci, piastre del petto, scarselle, bracciali, ginocchiere, cintura e fibbia, borse e foderi, colli e bordi di pelliccia, rinforzi di cuoio spessi | **geometria separata** sopra il guscio, con bordo di spessore, scostata dal guscio **quanto nel concept** (misura lo sporto sul concept rispetto alla larghezza del corpo e riportalo in cm; 1,5 cm è il minimo, non il riferimento), pesi quasi rigidi; nello stesso `.glb` → "Pezzi in rilievo" in "Capi nuovi" |
 | **B. Bordo tra due strati** | dove uno strato finisce sopra un altro: orlo, polsini, scollo, maglia che esce da sotto la piastra, risvolti | **spessore vero** sul bordo (lo strato sopra più fuori di quello sotto, con la sua costa), non una riga dipinta |
 | **C. Rilievo fine** | sotto il centimetro: cuciture, borchie, incisioni, trama della maglia, graffi, pieghe | normal map e colore (bake + UltraTex), come sempre |
 
@@ -118,7 +121,9 @@ Regole:
 - Nel dubbio tra A e C, è **A**: dalla camera di gioco conta la sagoma, e nello Zaino il PG si guarda da vicino.
 - Ogni voce A ha: nome, dove sta sul corpo, osso o ossa a cui si lega, quanto sporge (stima dal concept), triangoli
   previsti. I triangoli dei pezzi contano nel budget del PG vestito (passo 3): se serve, si tolgono al guscio con
-  `--tris` (torso `huscarl`: guscio a 850 + spallacci 248 = 1689, come la tunica `base`).
+  `--tris` (torso `huscarl` v01: guscio ridotto con `--tris 850`, 1769 triangoli in tutto di cui 248 di spallacci, come
+  la tunica `base`). Budget da rifissare con l'utente: il passo 3 dice sotto ~10k, ma il viewer conta già 13.520
+  triangoli visibili con l'outfit `base` e 14.599 con il torso `huscarl` (2026-12-12).
 - Se l'elenco A è **vuoto** dillo all'utente prima di procedere: o il capo è davvero liscio (succede nei `common`), o
   il concept è troppo piatto e conviene ritoccarlo (`asset-edit`) o rifarlo col punto 3 del passo 0.
 - L'elenco va nel `.txt` del modello approvato (riga `dettagli:` con tipo e stato di ogni voce) e si ricontrolla al
@@ -374,11 +379,13 @@ Due strade, a seconda della forma:
 
 Per un pezzo nuovo da script: costanti in testa (dove inizia e finisce, scostamento dal guscio, arco, griglia), una
 funzione `<pezzo>(obj)` che restituisce i triangoli aggiunti, opzione `--<pezzo>` in `bake_wear.py` chiamata dopo
-`press`. Scostamento e spessore si leggono dal concept, non al minimo: 1,6 cm la lama vicina, 2,8 quella sopra.
+`press`. Scostamento e spessore si leggono dal concept, non al minimo. Gli spallacci `huscarl` v01 (1,6 cm la lama
+vicina, 2,8 quella sopra) da vicino si leggono, ma sono più piccoli di quelli del concept e nella vista `game` non
+cambiano la sagoma: per i prossimi pezzi parti dallo sporto del concept e controlla nella vista `game`.
 
 | Pezzo | Come | Stato |
 |---|---|---|
-| spallacci | `--pauldrons`: due lame per lato (spalla, poi braccio più fuori e sovrapposta), `LAMES`, griglia 4×6, bordo 1,2 cm, +248 tris | **provato** sul torso `huscarl` (2026-12-12), da approvare dall'utente |
+| spallacci | `--pauldrons`: due lame per lato (spalla, poi braccio più fuori e sovrapposta), `LAMES`, griglia 4×6, bordo 1,2 cm, +248 tris | **fatto**: torso `huscarl` v01, approvato il 2026-12-12 (da rifinire: lama vicino al collo un po' alzata in corsa) |
 | piastra del petto, scarselle | lame sul busto e sulla gonna, legate a petto e bacino/cosce | piano |
 | bracciali, ginocchiere, schinieri | lame sull'asse di avambraccio e gamba | piano |
 | cintura e fibbia | fascia con spessore vero, scostata dal guscio (**non** a filo né a 4 mm: Problemi noti, "Cintura a chiazze") + fibbia | piano |
@@ -549,7 +556,7 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
   reimpacchetta le UV (`pack_islands` CONCAVE, 63%) e per i capi rari si fa lo slim a `--tex 1024` (~6 px/cm).
   `--pauldrons` aggiunge spallacci rigidi a due lame (`tools/blender/armor_plates.py`: griglie proiettate dall'asse del
   braccio sul guscio, bordo di spessore, pesi livellati) dopo `press` e prima di UV e bake: UltraTex li dipinge col
-  resto. Griglia 4×6: +248 triangoli (5×8 ne faceva 400); con `--tris 850` il torso huscarl sta a 1689 come la
+  resto. Griglia 4×6: +248 triangoli (5×8 ne faceva 400); con `--tris 850` il torso huscarl sta a 1769 come la
   tunica base. L'ORM di `--orm` si salva in JPEG (impacchettata finiva PNG nel .glb: 1,2 MB su 1,74).
 - **`comfy run` va sul cloud** (2026-12-12): dopo un `auth_login` a Comfy Cloud il `comfy run` da terminale manda il
   workflow al cloud (`"where": "cloud"`, lì i modelli TRELLIS non ci sono e fallisce in validazione; potrebbe anche
