@@ -39,6 +39,7 @@ Indice degli outfit completi: un concept per outfit, un capo per slot, ogni capo
 | Outfit | Rarità | Materiali e colori | Concept | Testa | Torso | Mani | Gambe | Piedi | Stato |
 |---|---|---|---|---|---|---|---|---|---|
 | base (di partenza) | common | lana grigio-bruna, lana verde scuro, cuoio bruno, tela di lino grezza | v01 (`art/concept/items/wear/base/`) | `wear_cap_base` | `wear_tunic_base` (con cintura) | `wear_gloves_base` (fasce e guanti senza dita) | `wear_trousers_base` | `wear_boots_base` (con lacci) | concept ok |
+| huscarl (armatura pesante) | rare | acciaio scuro e ferro brunito a piastre, cotta di maglia grigia, pelliccia di lupo grigia, cuoio nero | v01 (`art/concept/items/wear/huscarl/`) | `wear_helmet_huscarl` (paraguance, nasale) | `wear_mail_huscarl` (pettorale, spallacci, falde su cotta di maglia, pelliccia) | `wear_bracers_huscarl` (bracciali e guanti a piastre) | `wear_trousers_huscarl` (ginocchiere e schinieri) | `wear_boots_huscarl` (scarpe a piastre) | concept ok |
 
 Una riga per capo (`wear_<capo>_<outfit>`, cartella `items/wear/<outfit>`) si aggiunge qui sotto quando arriva il suo modello:
 

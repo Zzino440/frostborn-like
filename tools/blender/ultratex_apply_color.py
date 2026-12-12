@@ -5,10 +5,15 @@ Uso (Blender headless):
 
 <colore> l'albedo UltraTex ridotta: 512 JPEG per il gioco, 1024 PNG per la versione alta (icone). Il formato del file
          resta nel .glb (export "AUTO"): i PNG con alpha degli altri materiali (ciuffi del collo) non diventano JPEG.
+--orm <roughness.png> <metallic.png> [--metal-gain G] [--rough-floor F]: per i capi di metallo (armature), una texture ORM grande come il
+         colore con R = 1 (nessuna occlusione), G = F + (1 - F) × ruvidità (default F 0) e B = metallo × G (default 1) di UltraTex, collegata come in
+         shade_outfit._orm. Senza, ruvidità e metallo restano quelli del capo.
 """
 import bpy, sys
+import numpy as np
 
-src, name, img_path, dst = sys.argv[sys.argv.index("--") + 1:][:4]
+args = sys.argv[sys.argv.index("--") + 1:]
+src, name, img_path, dst = args[:4]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 
@@ -20,5 +25,37 @@ while tex.type != "TEX_IMAGE":
 print("OLD", tex.image.name, tuple(tex.image.size))
 tex.image = bpy.data.images.load(img_path)
 print("NEW", tex.image.name, tuple(tex.image.size), tex.image.file_format)
+if "--orm" in args:
+    i = args.index("--orm")
+    gain = float(args[args.index("--metal-gain") + 1]) if "--metal-gain" in args else 1.0
+    floor = float(args[args.index("--rough-floor") + 1]) if "--rough-floor" in args else 0.0
+    w, h = tex.image.size
+    chans = []
+    for path in args[i + 1:i + 3]:
+        m = bpy.data.images.load(path)
+        m.scale(w, h)
+        chans.append(np.array(m.pixels[:], np.float32).reshape(h, w, 4)[..., 0])
+    orm = bpy.data.images.new(name + "_orm", w, h)
+    orm.colorspace_settings.name = "Non-Color"
+    px = np.ones((h, w, 4), np.float32)
+    px[..., 1] = floor + (1 - floor) * chans[0]
+    px[..., 2] = np.clip(chans[1] * gain, 0, 1)
+    orm.pixels[:] = px.ravel()
+    orm.pack()
+    nt = obj.data.materials[0].node_tree
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = orm
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(t.outputs["Color"], sep.inputs["Color"])
+    nt.links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
+    nt.links.new(sep.outputs["Blue"], bsdf.inputs["Metallic"])
+    group = bpy.data.node_groups.get("glTF Material Output")
+    if group is None:
+        group = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+        group.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+    node = nt.nodes.new("ShaderNodeGroup")
+    node.node_tree = group
+    nt.links.new(sep.outputs["Red"], node.inputs["Occlusion"])
+    print("ORM ruvidità %.2f metallo %.2f (×%.1f)" % (px[..., 1].mean(), px[..., 2].mean(), gain))
 print("MODS", [m.type for m in obj.modifiers], len(obj.vertex_groups))
 bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", export_image_format="AUTO")

@@ -100,6 +100,7 @@ Decisione del 2026-12-11 (richiesta utente: outfit completi riconoscibili, nomi 
 - **Cartelle per outfit**: concept in `art/concept/items/wear/<outfit>/`, modelli e icone in `assets/items/wear/<outfit>/`, dati in `data/items/wear/` (piatta, i nomi bastano). Un ricolore che riusa le mesh di un altro outfit punta a quei `.glb`.
 - **Vocabolario dei capi** (si allarga solo quando serve un tipo davvero diverso): testa `cap`, `hood`, `helmet`; torso `tunic`, `coat`, `mail`; mani `gloves`, `bracers`; gambe `trousers`; piedi `boots`, `shoes`; schiena `cloak`.
 - **Rarità**: sistema unico per **tutti gli oggetti**, si fa più avanti (`docs/gameplay.md` → "Da decidere", `TODO.md`). Per i vestiti vale per l'outfit: tutti i suoi capi la condividono. Livelli provvisori `common`, `uncommon`, `rare`, `epic`, `legendary`; l'outfit `base` è `common`.
+- **Rarità che si vede** (deciso con l'utente il 2026-12-12, outfit `huscarl`): `common` = abiti semplici di lana e cuoio (`base`); `rare` = armatura pesante nordica a piastre di acciaio scuro su cotta di maglia, con pelliccia (`huscarl`; l'utente ha scartato la versione «abiti ricchi» con tinte e bordi tessuti e la cotta leggera su giubba rossa). `uncommon` ed `epic` da definire. Prompt: qualità visive delle armature pesanti nordiche e d'acciaio dei fantasy, mai nomi di giochi.
 - Indice di tutti gli outfit con rarità, materiali, capi e stato: `art/catalog.md` → "Outfit". Punti aperti: "Da decidere" qui sotto.
 
 ## Come li faremo noi (dopo la base provvisoria)

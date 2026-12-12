@@ -48,6 +48,11 @@ def parse():
     p.add_argument("--rings", type=int, default=8, help="anelli della gonna")
     p.add_argument("--reach", type=float, default=0.10, help="distanza massima tra mesh pulita e TRELLIS (m)")
     p.add_argument("--tex", type=int, default=1024)
+    p.add_argument("--cuff", type=float, default=0.0,
+                   help="tunica: polsini a questa x (quota sul v04, es. 0.60 al polso) se le maniche di TRELLIS sono "
+                        "bucate (cotta di maglia) e l'apertura non si trova")
+    p.add_argument("--hem-at", type=float, default=0.0,
+                   help="tunica: orlo della mesh pulita a questa altezza (quota sul v04) se la gonna di TRELLIS è bucata")
     p.add_argument("--tilt", type=float, default=0.0, help="cuffia: inclinazione dell'orlo in gradi, davanti più su")
     p.add_argument("--cut-below", type=float, default=0.0,
                    help="toglie la scultura sotto questa altezza (braghe: i piedi nudi di TRELLIS, sennò il bake mette la loro pelle sotto il polsino)")
@@ -351,8 +356,10 @@ def tunic(a, sculpt, make_wear):
     hem_loops = [l for l, length in loops if length > 0.6 and sum(p.z for p in l) / len(l) < Z(0.95)]
     cuffs = sorted(abs(p.x) for l in cuff_loops for p in l)
     hems = sorted(p.z for l in hem_loops for p in l)
+    if a.cuff:
+        cuffs = [X(a.cuff)]
     cuff = cuffs[len(cuffs) // 2]  # a metà dell'apertura obliqua; dove TRELLIS manca c'è la rete di bake()
-    hem = hems[-len(hems) // 20 - 1] + 0.01
+    hem = Z(a.hem_at) if a.hem_at else hems[-len(hems) // 20 - 1] + 0.01
     cfg = dict(make_wear["TUNIC"], tris=a.tris, rings=a.rings, cuff_x=cuff, hem_z=hem, flare=0.03)
     print("BAKE polsini a %.3f (apertura TRELLIS %.3f-%.3f), orlo a %.3f (apertura %.3f-%.3f)"
           % (cuff, cuffs[0], cuffs[-1], hem, hems[0], hems[-1]))
