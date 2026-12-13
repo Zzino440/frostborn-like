@@ -14,26 +14,8 @@ import glob, os, re, sys
 import bpy
 
 P = r"Z:\Zzino\Projects\My Projects\frostborn-like"
-SLOTS = ("head", "chest", "hands", "legs", "feet", "back")  # ItemData.Slot
-
-# Linee: frazioni lungo l'osso tra due giunture (corpo v07 tra parentesi).
-FOREARM = 0.42        # gomito → polso: inizio dei guanti (0,55)
-WAIST = 0.134         # B-spine → B-chest: cima delle braghe (1,09)
-HEM = 0.33            # ginocchio → anca: orlo più basso del torso (0,65)
-SLEEVE_CUT = 0.015    # taglio della manica 1,5 cm oltre la linea dei guanti (0,565): il guanto parte nei 2 cm prima
-LEG_CUT = 0.83        # caviglia → ginocchio: taglio delle braghe (0,435): lo stivale arriva nei 2 cm sopra
-CM = 0.01
-
-
-def lines():
-    arm = bpy.data.objects["Armature"]
-    h = lambda n: arm.matrix_world @ arm.data.bones[n].head_local
-    lerp = lambda a, b, t: a + (b - a) * t
-    elbow, wrist, ankle, knee = h("B-forearm.L").x, h("B-hand.L").x, h("B-foot.L").z, h("B-shin.L").z
-    return {"shoulder": h("B-upperArm.L").x, "elbow": elbow, "wrist": wrist, "ankle": ankle,
-            "forearm": lerp(elbow, wrist, FOREARM), "waist": lerp(h("B-spine").z, h("B-chest").z, WAIST),
-            "hem": lerp(knee, h("B-thigh.L").z, HEM),
-            "sleeve_cut": lerp(elbow, wrist, FOREARM) + SLEEVE_CUT, "leg_cut": lerp(ankle, knee, LEG_CUT)}
+# linee e numeri comuni: tools/blender/wear_rules.py
+exec(open(os.path.join(P, "tools", "blender", "wear_rules.py"), encoding="utf-8").read())
 
 
 def vertices(path):
@@ -138,4 +120,5 @@ def main():
         check(args[0], opt["--slot"], opt.get("--hides", "").split(",") if opt.get("--hides") else [], L)
 
 
-main()
+if __name__ == "__main__":
+    main()

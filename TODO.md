@@ -49,6 +49,13 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 
 - [ ] Combattimento, dopo le basi (`docs/gameplay.md` → "Combattimento: basi"): suono e particelle del colpo sul manichino (e sui mostri); barra del nemico agganciato in alto al centro (`docs/ui.md`); macchina a stati del PG col primo mostro (colpo subito, schivata, morte); rivedere lampo e oscillazione del manichino.
 - [ ] Outfit: rifinitura per realismo e coesione (fatti ombre di contatto, passata di colore e materiali stoffa/cuoio; prossimi pezzi che cambiano la sagoma, ossa a molla) → `docs/character.md` → Piano → "Outfit: rifinitura".
+- [ ] **Standard dei capi, seguito** (2026-12-13 → `docs/character.md` → «Standard dei capi»):
+  - stivali `huscarl`: prima prova dello standard. Base dei piedi nuova (gambale = anello del polsino in un modulo comune, poi `SAME ok` sui bracciali v03), in grigio → ok sulla forma → ricetta → colore; riuscita = passa `WEAR ok` e il viewer senza ritocchi a mano. Con loro: schinieri via dalle braghe `huscarl`;
+  - `ARMOR_CLEAR` deve muovere tutta l'armatura: oggi solo gli anelli (polsino e pezzi sopra); campana, piastre delle dita e i pezzi di `armor_plates.py` hanno scostamenti propri. Nel modulo comune esprimere ogni scostamento come `ARMOR_CLEAR` + di più, e tenere l'orlo nella finestra dei guanti anche allargando;
+  - provare il «concept sopra la base» (render grigio della base come partenza di `asset-edit`) e confermare o togliere la nota al passo 0 della skill;
+  - basi mancanti, una per volta quando serve il capo: elmo (prima la linea del collo), pezzi del torso (pettorale, falde, cintura; spallacci da rifare su un osso), ginocchiere, mantello;
+  - `wear_check.py`: aggiungere una posa di colpo se un capo passa il controllo ma buca nei colpi; oggi riposo e due fotogrammi di corsa;
+  - più avanti: un capo morbido senza TRELLIS (sagoma da script, pieghe dal colore) per decidere se togliere il passo.
 - [ ] Outfit `base`: ricontrollare in gioco stivali e fasce/guanti v01 (approvati "per ora" il 2026-12-11): resa dalla camera di gioco, colpi di piccone e accetta, gambale nello sbuffo delle braghe in corsa; guanti: cinghia rossastra, punta vicino al pollice → `docs/character.md` → Vestiti.
 - [ ] Icone delle varianti di ogni modello 3D (`asset-icon`).
 - [ ] Rarità degli oggetti, per tutti gli oggetti (più avanti): livelli, aspetto nello Zaino, effetto su statistiche e materiali, campo nei dati → `docs/gameplay.md` → "Da decidere". Per i vestiti: bonus dell'outfit completo e `.tres` dell'outfit → `docs/character.md` → "Da decidere".

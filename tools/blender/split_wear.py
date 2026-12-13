@@ -7,15 +7,15 @@ in gioco CharacterModel.set_wear la spegne quando un capo indossato ha la zona i
 Zone: chest → `sleeve_end` (manica oltre SLEEVE_CUT, sotto i guanti), legs → `leg_end` (braghe sotto LEG_CUT, negli
 stivali). Taglio netto con un piano; pesi, UV e materiali restano. Le linee si leggono dallo scheletro del capo.
 """
+import os
 import sys
 
 import bmesh
 import bpy
 from mathutils import Vector
 
-FOREARM = 0.42      # gomito → polso: linea dei guanti (corpo v07: 0,550)
-SLEEVE_CUT = 0.015  # la manica si taglia 1,5 cm oltre la linea (0,565): il guanto parte entro i 2 cm prima
-LEG_CUT = 0.83      # caviglia → ginocchio: taglio delle braghe (0,435); lo stivale arriva entro 2 cm sopra
+# FOREARM, SLEEVE_CUT, LEG_CUT: numeri comuni dei capi
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wear_rules.py"), encoding="utf-8").read())
 ZONE = {"chest": "sleeve_end", "legs": "leg_end"}
 
 args = sys.argv[sys.argv.index("--") + 1:]

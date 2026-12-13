@@ -3,6 +3,8 @@ wear_bracers_huscarl_male_model_v03 — guanto d'arme sulla mesh di base, forme 
 origine: concept art/concept/items/wear/huscarl/wear_bracers_huscarl_concept_v01.png (niente TRELLIS)
 metodo: base della v02 + pezzi rigidi da script, tutti in tools/blender/gauntlet_base.py
   blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/gauntlet_base.py -- <out.glb>
+  (dal 2026-12-13 base e forme sono separate: stesso comando con la ricetta, … gauntlet_base.py -- tools/blender/wear_recipes/wear_bracers_huscarl.py <out.glb>;
+   verificato con tools/blender/wear_same.py: SAME ok, stesse posizioni e UV di questo file)
   - come v02: sottoguanto dalla mano del corpo, polsino rigido a >= 1 cm dalla pelle, piastre delle falangi (griglia 2×3)
   - nuovi, sull'avambraccio: orlo arrotolato in cima (ROLL), lama diagonale con aletta sul lato del pollice
     (LAME_*, WING_*), fascia del polso sopra la lama (BAND), 9 rivetti a cupola

@@ -188,6 +188,8 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 
 ## Storico decisioni
 
+- 2026-12-13 — vestiti: **standard dei capi** (richiesta dell'utente dopo i bracciali `huscarl`: metodo riproducibile, valori facili da cambiare, forme coerenti tra outfit). Un metodo solo: strato sotto dal corpo, TRELLIS solo per sagoma e pieghe dei capi morbidi, pezzi rigidi su un osso dalla mesh di base dello slot più la ricetta del capo, colore UltraTex. Numeri in un file (`tools/blender/wear_rules.py`), controllo unico `WEAR ok`. Per i concept: l'ingombro è dello slot, lo stile è del capo. → `docs/character.md` → «Standard dei capi», skill `asset-outfit`.
+
 - 2026-12-12 — vestiti: **regole dei capi** per gli outfit futuri. Lunghezze fisse dove i capi si incontrano, così pezzi di outfit diversi si combinano senza invadersi: il guanto copre la fine della manica (metà avambraccio), lo stivale arriva sotto il ginocchio sopra le braghe, il torso copre la vita delle braghe fino a metà coscia. Concept con le frasi `WEAR_LIMITS`, controllo `tools/blender/wear_lengths.py`; centimetri, non millimetri (scelta dell'utente). La parte di un capo coperta da un altro non si disegna (`wear_part_<zona>`, spenta dal capo sopra), così gli spessori non contano. Dettagli in `docs/character.md` → «Regole dei capi».
 
 - 2026-12-12 — kit UI: **Zaino più denso** (l'utente trovava ancora più gradevole lo Zaino dei giochi di riferimento: mancavano densità e informazioni, non ornamento). Slot più chiari del pannello e ravvicinati, icone a tutto slot, quantità più grande, azioni sempre visibili, velo a vignetta dietro i pannelli.

@@ -5,14 +5,14 @@ from mathutils import Vector, Matrix
 src, dst = sys.argv[sys.argv.index("--") + 1:][:2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
-o = bpy.data.objects["wear_bracers_huscarl"]
+o = next(ob for ob in bpy.data.objects if ob.type == "MESH" and ob.vertex_groups)   # il capo, non le forme d'osso
 mw = o.matrix_world.copy()
 o.parent = None; o.modifiers.clear()
 o.data.transform(mw); o.matrix_world = Matrix()
 sides = {s: [v for v in o.data.vertices if v.co.x * s > 0] for s in (1, -1)}   # prima di spostarne uno
 for s in (1, -1):
     vs = sides[s]
-    top = Vector((s * 0.552, sum(v.co.y for v in vs) / len(vs), sum(v.co.z for v in vs) / len(vs)))
+    top = Vector((s * min(abs(v.co.x) for v in vs), sum(v.co.y for v in vs) / len(vs), sum(v.co.z for v in vs) / len(vs)))
     Rm = Matrix(((0.0, s * 1.0, 0.0), (0.0, 0.0, -1.0), (-s * 1.0, 0.0, 0.0)))
     place = Vector((s * 0.09, 0, 1.0))
     for v in vs:
