@@ -141,7 +141,7 @@ non ai pezzi che danno carattere.
 | torso | ≤ 5.000 | cotta `huscarl` v01: 1.769 |
 | braghe | ≤ 3.000 | braghe `huscarl` v01: 1.914 |
 | stivali | ≤ 2.500 | stivali `base`: 1.650 |
-| mani (guanti, bracciali) | ≤ 2.500 | guanto d'arme sulla base: 2.594 |
+| mani (guanti, bracciali) | ≤ 2.500 | bracciali `huscarl` v03 (base + lame, campana, rivetti): 2.938, approvato |
 | testa (cuffia, elmo) | ≤ 2.500 | cuffia `base`: 272 |
 | PG raro vestito (corpo visibile, testa, capelli, barba) | ≤ ~22.000 | — |
 
@@ -433,7 +433,8 @@ cambiano la sagoma: per i prossimi pezzi parti dallo sporto del concept e contro
 | spallacci | `--pauldrons`: due lame per lato (spalla, poi braccio più fuori e sovrapposta), `LAMES`, griglia 4×6, bordo 1,2 cm, +248 tris | **fatto**: torso `huscarl` v01, approvato il 2026-12-12 (da rifinire: lama vicino al collo un po' alzata in corsa) |
 | piastra del petto, scarselle | lame sul busto e sulla gonna, legate a petto e bacino/cosce | piano |
 | ginocchiere, schinieri | `--knees --greaves` (`armor_plates.leg_plates`): lame davanti alla gamba sull'asse ginocchio→caviglia (davanti = -y), scostate ai bordi (`off`) più una cupola al centro (`dome`); ginocchiera a contorno tondo 5×5, 2,4 cm ai bordi + 2,4 di cupola, pesi `KNEE_FLAT` 0,3 (0,6 la staccava dal ginocchio in corsa); schiniere 5×6, ±60° (a ±75° dietro sporgevano alette), da sotto la ginocchiera a ~0,13 m, quasi rigido sullo stinco | **fatto**: braghe `huscarl` v01, approvate il 2026-12-12, 128 + 152 tris (schinieri solo davanti) |
-| bracciali, piastre delle dita | `--bracers` (`armor_plates.arm_plates(obj, fingers)`): lama sulla metà bassa dell'avambraccio (`BRACER_LAME`, davanti = +z, il dorso in T), bordo all'inizio (`BRACER_RIM`), piastra del dorso dal polso alle nocche (`HAND_PLATE`); con `--fingers` una piastra per falange (`FINGER_PLATE`, frazioni dell'osso; dita 01–03, pollice 02–03), rigida sul suo osso (`bone=`) | **fatto**: bracciali `huscarl` v01, approvati il 2026-12-13, 892 tris in tutto; piastre delle dita basse (da vicino si leggono poco) |
+| bracciali, piastre delle dita | `--bracers` (`armor_plates.arm_plates(obj, fingers)`): lama sulla metà bassa dell'avambraccio (`BRACER_LAME`, davanti = +z, il dorso in T), bordo all'inizio (`BRACER_RIM`), piastra del dorso dal polso alle nocche (`HAND_PLATE`); con `--fingers` una piastra per falange (`FINGER_PLATE`, frazioni dell'osso; dita 01–03, pollice 02–03), rigida sul suo osso (`bone=`) | superato dalla mesh di base (riga sotto); v01 dei bracciali `huscarl`, approvati il 2026-12-13, 892 tris in tutto; piastre delle dita basse (da vicino si leggono poco) |
+| bracciali, guanti d'arme (**da usare**) | **mesh di base** `tools/blender/gauntlet_base.py` (non `bake_wear`): sottoguanto dalla mano del corpo, polsino rigido a ≥ 1 cm dalla pelle, orlo arrotolato, lama diagonale con aletta, fascia del polso, piastra del dorso a campana, una piastra per falange, rivetti; UltraTex sulla coppia in piedi (`tools/blender/ultratex_pair.py`), poi `ultratex_apply_color.py --orm … --metal-gain 0.6 --rough-floor 0.35 --normal-from-color 2`. Forme nuove = costanti in testa allo script | **fatto**: bracciali `huscarl` v03, approvati il 2026-12-13 (2.938 tris) |
 | cintura e fibbia | fascia con spessore vero, scostata dal guscio (**non** a filo né a 4 mm: Problemi noti, "Cintura a chiazze") + fibbia | piano |
 | orli, polsini, scollo (B) | costa di spessore sul bordo del guscio | piano |
 

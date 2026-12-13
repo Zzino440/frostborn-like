@@ -1,8 +1,9 @@
 # Mesh di base del guanto d'arme (slot mani, strato armatura), in grigio.
 # blender.exe --background <corpo v07.blend> --python gauntlet_base.py -- out.glb
 # Strato sotto: mano e avambraccio del corpo (stessa topologia e pesi) scostati di pochi mm.
-# Strato sopra, tutto rigido (un osso per pezzo): polsino a profilo sull'avambraccio, piastra del dorso sulla mano,
-# una piastra per falange.
+# Strato sopra, tutto rigido (un osso per pezzo): polsino a profilo sull'avambraccio con orlo arrotolato, lama
+# diagonale con aletta e fascia del polso sovrapposte (avambraccio), piastra del dorso a campana (mano), una piastra
+# per falange, rivetti a cupola.
 import bpy, bmesh, math, sys, os
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
@@ -20,10 +21,16 @@ CUFF_SEG, CUFF_ST = 16, 6
 UNDER_RATIO = 0.35                 # semplificazione del sottoguanto (la mano del corpo è densa)
 THICK = 0.004
 MIN_CLEAR = 0.010                  # distanza minima dalla pelle in ogni direzione (oltre lo spessore)
-HAND_PLATE = (-0.010, 0.100, 0.006, 0.006, 75, 0.35)
-HAND_GRID = (7, 9)
 FINGER_PLATE = (0.10, 0.95, 0.0035, 0.0025, 75, 0.3)
-FINGER_GRID = (3, 4)
+FINGER_GRID = (2, 3)
+ROLL, ROLL_SIDES = 0.0035, 5        # orlo arrotolato in cima al polsino
+LAME_TOP, LAME_SLANT, LAME_OFF = 0.42, 0.20, 0.005   # lama diagonale: cima (t sul polsino) e inclinazione
+WING_UP, WING_OUT = 0.20, 0.016     # aletta a punta sul lato del pollice
+BAND = (0.78, 1.0, 0.007, 0.008)    # fascia del polso: da t, a t, scostamento, oltre la fine del polsino (m)
+EDGE = 0.003                        # spessore visibile dei bordi delle lame
+BELL = (-0.028, 0.092, 0.006, 0.013, 80)   # piastra del dorso: da, a (lungo la mano), scostamento in cima e in fondo, arco
+BELL_GRID = (5, 9)
+RIVET_R, RIVET_H = 0.0032, 0.0022
 FINGERS = ("indexFinger", "middleFinger", "ringFinger", "pinky")
 
 body = bpy.data.objects["char_body_base_male_v07_game"]
@@ -60,6 +67,26 @@ for v in bm.verts:
     kd.insert(v.co, v.index)
 kd.balance()
 shell = (tree, kd, [dict(v[deform]) for v in bm.verts])
+
+def face(vs, out_dir, kind=3):
+    f = bm.faces.new(vs); f.normal_update(); f.smooth = True; f[part] = kind
+    if f.normal.dot(out_dir) < 0:
+        f.normal_flip()
+    return f
+
+def vert(p, gi):
+    v = bm.verts.new(p); v[deform][gi] = 1.0
+    return v
+
+def rivet(p, n, gi):
+    """Cupola a 6 spicchi appoggiata sulla superficie, sullo stesso osso del pezzo."""
+    t1 = n.orthogonal().normalized(); t2 = n.cross(t1)
+    ring = [vert(p + n * 0.0004 + (t1 * math.cos(a) + t2 * math.sin(a)) * RIVET_R, gi)
+            for a in (2 * math.pi * j / 6 for j in range(6))]
+    top = vert(p + n * RIVET_H, gi)
+    for j in range(6):
+        f = face((ring[j], ring[(j + 1) % 6], top), n)
+        f.smooth = False
 
 # --- polsino: profilo attorno all'asse dell'avambraccio, rigido su B-forearm ---
 body_pts = [bw @ v.co for v in body.data.vertices]
@@ -131,11 +158,102 @@ def cuff(s, side):
         quad(outer[0][k], outer[0][(k + 1) % n], inn[0][(k + 1) % n], inn[0][k], -fore)
         quad(outer[-1][k], outer[-1][(k + 1) % n], inn[-1][(k + 1) % n], inn[-1][k], fore)
 
+    # superficie del polsino in coordinate (t lungo, angolo): per appoggiarci lame, orlo e rivetti
+    Rr = [[(rings[i][k] - cs[i]).length for k in range(n)] for i in range(CUFF_ST)]
+    def dirn(a):
+        return across * math.cos(a) + front * math.sin(a)
+    def surf(t, a, extra=0.0):
+        fi = min(max(t, 0.0), 1.0) * (CUFF_ST - 1); i0 = min(int(fi), CUFF_ST - 2); u = fi - i0
+        fk = (a % (2 * math.pi)) / (2 * math.pi) * n; k0 = int(fk) % n; w = fk - int(fk)
+        r = lambda i: Rr[i][k0] * (1 - w) + Rr[i][(k0 + 1) % n] * w
+        c = cs[i0] * (1 - u) + cs[i0 + 1] * u
+        over = max(0.0, t - 1.0) * (CUFF_END - START)          # oltre la fine: si prosegue lungo l'asse
+        return c + fore * over + dirn(a) * (r(i0) * (1 - u) + r(i0 + 1) * u + extra)
+    angs = [2 * math.pi * k / n for k in range(n)]
+
+    # orlo arrotolato: tubo attorno al bordo in cima
+    tube = []
+    for a in angs:
+        c = surf(0.0, a, -THICK / 2); d = dirn(a)
+        tube.append([vert(c + (d * math.cos(f_) - fore * math.sin(f_)) * ROLL, gi)
+                     for f_ in (2 * math.pi * j / ROLL_SIDES for j in range(ROLL_SIDES))])
+    for k in range(n):
+        for j in range(ROLL_SIDES):
+            a, b = tube[k][j], tube[(k + 1) % n][j]
+            c_, d_ = tube[(k + 1) % n][(j + 1) % ROLL_SIDES], tube[k][(j + 1) % ROLL_SIDES]
+            mid = (a.co + c_.co) / 2
+            face((a, b, c_, d_), mid - surf(0.0, angs[k], -THICK / 2))
+
+    # lama diagonale con aletta sul lato del pollice
+    phi = 0.0 if s == 1 else math.pi
+    def lame_top(a):
+        wing = max(0.0, math.cos(a - phi)) ** 4
+        return LAME_TOP - LAME_SLANT * math.cos(a - phi) - WING_UP * wing, WING_OUT * wing
+    rows_t = []
+    for a in angs:
+        t0, out = lame_top(a)
+        rows_t.append([(t0, out), (t0 + (BAND[0] + 0.03 - t0) * 0.5, out * 0.3), (BAND[0] + 0.03, 0.0)])
+    lame = [[vert(surf(t, a, LAME_OFF + o), gi) for (t, o) in rows_t[k]] for k, a in enumerate(angs)]
+    lip = [vert(surf(rows_t[k][0][0], a, 0.001), gi) for k, a in enumerate(angs)]
+    for k in range(n):
+        k1 = (k + 1) % n
+        for r in range(2):
+            face((lame[k][r], lame[k1][r], lame[k1][r + 1], lame[k][r + 1]), dirn(angs[k]))
+        face((lame[k][0], lame[k1][0], lip[k1], lip[k]), -fore)          # bordo della lama (spessore che si vede)
+    # fascia del polso, sopra la lama
+    t_a, t_b, off_b, past = BAND
+    t_end = 1.0 + past / (CUFF_END - START)
+    band = [[vert(surf(t, a, off_b), gi) for t in (t_a, t_end)] for a in angs]
+    band_in = [[vert(surf(t, a, off_b - EDGE), gi) for t in (t_a, t_end)] for a in angs]
+    for k in range(n):
+        k1 = (k + 1) % n
+        face((band[k][0], band[k1][0], band[k1][1], band[k][1]), dirn(angs[k]))
+        face((band[k][0], band[k1][0], band_in[k1][0], band_in[k][0]), -fore)
+        face((band[k][1], band[k1][1], band_in[k1][1], band_in[k][1]), fore)
+    # rivetti: fascia alta del polsino, lungo la lama, sulla fascia del polso
+    for a in (phi + math.pi / 2 - 0.5, phi + math.pi / 2 + 0.5, phi - math.pi / 2 + 0.5):
+        rivet(surf(0.16, a), dirn(a), gi)
+    for a in (phi + 0.9, phi + 1.9, phi - 0.9):
+        t0, out = lame_top(a)
+        rivet(surf(t0 + 0.07, a, LAME_OFF + out * 0.8), dirn(a), gi)
+    for a in (phi + math.pi / 2 - 0.6, phi + math.pi / 2 + 0.6, phi):
+        rivet(surf((t_a + t_end) / 2, a, off_b), dirn(a), gi)
+
+def bell(start, end, gi):
+    """Piastra del dorso a campana: segue il dorso della mano e si apre verso le nocche, bordo con spessore."""
+    axis = (end - start).normalized()
+    front = Vector((0, 0, 1)); front = (front - axis * front.dot(axis)).normalized(); across = axis.cross(front)
+    a0, a1, off0, off1, arc = BELL; rows, cols = BELL_GRID
+    grid, dirs = [], []
+    for i in range(rows):
+        r = i / (rows - 1); o = start + axis * (a0 + (a1 - a0) * r)
+        row, drow = [], []
+        for k in range(cols):
+            u = -1 + 2 * k / (cols - 1); th = math.radians(arc) * u
+            d = front * math.cos(th) + across * math.sin(th)
+            hit = tree.ray_cast(o, d)[0] or tree.find_nearest(o + d * 0.1)[0]
+            row.append(hit + d * (off0 + (off1 - off0) * r * r + 0.0015 * (1 - u * u))); drow.append(d)
+        grid.append(row); dirs.append(drow)
+    vs = [[vert(p, gi) for p in row] for row in grid]
+    for i in range(rows - 1):
+        for k in range(cols - 1):
+            face((vs[i][k], vs[i + 1][k], vs[i + 1][k + 1], vs[i][k + 1]), dirs[i][k])
+    ring = ([(0, k) for k in range(cols)] + [(i, cols - 1) for i in range(1, rows)]
+            + [(rows - 1, k) for k in range(cols - 2, -1, -1)] + [(i, 0) for i in range(rows - 2, 0, -1)])
+    inn = {ik: vert(grid[ik[0]][ik[1]] - dirs[ik[0]][ik[1]] * EDGE, gi) for ik in ring}
+    center = sum((p for row in grid for p in row), Vector()) / (rows * cols)
+    for j in range(len(ring)):
+        a, b = ring[j], ring[(j + 1) % len(ring)]
+        mid = (grid[a[0]][a[1]] + grid[b[0]][b[1]]) / 2
+        face((vs[a[0]][a[1]], vs[b[0]][b[1]], inn[b], inn[a]), mid - center)
+    for (i, k) in ((1, 2), (1, cols - 3), (rows - 2, 1), (rows - 2, cols - 2), (rows - 1 - 1, cols // 2)):
+        rivet(grid[i][k] + dirs[i][k] * 0.0003, dirs[i][k], gi)
+
 for s, side in ((1, "L"), (-1, "R")):
     cuff(s, side)
     wrist, tip = bones("B-hand." + side)
     bm.faces.ensure_lookup_table(); n0 = len(bm.faces)
-    NS["_arm_lame"](bm, deform, g, shell, wrist, tip, HAND_PLATE, HAND_GRID, 1.0, bone="B-hand." + side)
+    bell(wrist, tip, g.vertex_groups["B-hand." + side].index)
     names = ["B-%s0%d.%s" % (f, n, side) for f in FINGERS for n in (1, 2, 3)] + ["B-thumb0%d.%s" % (n, side) for n in (2, 3)]
     for name in names:
         h, t_ = bones(name)

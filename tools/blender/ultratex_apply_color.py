@@ -8,6 +8,7 @@ Uso (Blender headless):
 --orm <roughness.png> <metallic.png> [--metal-gain G] [--rough-floor F]: per i capi di metallo (armature), una texture ORM grande come il
          colore con R = 1 (nessuna occlusione), G = F + (1 - F) × ruvidità (default F 0) e B = metallo × G (default 1) di UltraTex, collegata come in
          shade_outfit._orm. Senza, ruvidità e metallo restano quelli del capo.
+--normal-from-color S: normal map dal colore (luminosità come altezza, forza S, ~2), per i capi senza bake delle normali.
 """
 import os, sys, tempfile
 
@@ -65,5 +66,27 @@ if "--orm" in args:
     node.node_tree = group
     nt.links.new(sep.outputs["Red"], node.inputs["Occlusion"])
     print("ORM ruvidità %.2f metallo %.2f (×%.1f)" % (px[..., 1].mean(), px[..., 2].mean(), gain))
+if "--normal-from-color" in args:
+    # rilievo fine (graffi, grana, incisioni) dalla luminosità del colore: più scuro = più basso
+    strength = float(args[args.index("--normal-from-color") + 1])
+    w, h = tex.image.size
+    lum = np.array(tex.image.pixels[:], np.float32).reshape(h, w, 4)[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+    for _ in range(2):   # sfocatura leggera: niente rumore che sfarfalla
+        lum = (lum + np.roll(lum, 1, 0) + np.roll(lum, -1, 0) + np.roll(lum, 1, 1) + np.roll(lum, -1, 1)) / 5
+    dy, dx = np.gradient(lum)
+    n = np.dstack([-dx * strength * w / 256, -dy * strength * h / 256, np.ones_like(lum)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    nm = bpy.data.images.new(name + "_normal", w, h)
+    nm.colorspace_settings.name = "Non-Color"
+    px = np.ones((h, w, 4), np.float32); px[..., :3] = n * 0.5 + 0.5
+    nm.pixels[:] = px.ravel()
+    nm.filepath_raw = os.path.join(tempfile.gettempdir(), name + "_normal.jpg"); nm.file_format = "JPEG"; nm.save()
+    nm = bpy.data.images.load(nm.filepath_raw); nm.colorspace_settings.name = "Non-Color"; nm.name = name + "_normal"
+    nt = obj.data.materials[0].node_tree
+    t = nt.nodes.new("ShaderNodeTexImage"); t.image = nm
+    nmap = nt.nodes.new("ShaderNodeNormalMap")
+    nt.links.new(t.outputs["Color"], nmap.inputs["Color"])
+    nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+    print("NORMAL dal colore, forza %.1f" % strength)
 print("MODS", [m.type for m in obj.modifiers], len(obj.vertex_groups))
 bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", export_image_format="AUTO")
