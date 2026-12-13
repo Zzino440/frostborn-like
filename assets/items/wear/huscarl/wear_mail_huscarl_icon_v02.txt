@@ -1,0 +1,4 @@
+origine: art/blender/items/wear/huscarl/wear_mail_huscarl_male_model_v04_hires.glb (torso v04, metodo Meshy)
+script: tools/blender/render_icon.py --wear --arms-down 50 (set fisso, uguale alla v01)
+risultato: 256x256 PNG RGBA
+approvata dall'utente il 2026-12-13; difetto minore noto: tinta rossastra dentro lo scollo (colore dell'interno)

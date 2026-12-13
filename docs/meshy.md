@@ -11,7 +11,7 @@ taglio e controlli. Passi M1–M7, prompt, parametri e problemi: `docs/meshy-ski
 `asset-outfit` come `references/meshy.md` più la scelta «standard o Meshy»). Strumenti: `tools/blender/body_views.py`,
 `tools/meshy/clean_views.py`, `tools/blender/meshy_fit_simple.py`, `tools/blender/pose_check.py`. Risultato: torso
 `huscarl` v04 (`assets/items/wear/huscarl/wear_mail_huscarl_male_model_v04.glb`, `WEAR ok`, 5.057 tris, metallo
-0,52), nel `.tres` al posto della v03, da approvare.
+0,52), nel `.tres` al posto della v03, **approvato dall'utente il 2026-12-13** (record in `wear_mail_huscarl_male_model_v04.txt`, versione alta e mappe 4K in `art/blender/items/wear/huscarl/`).
 
 ## Cosa offre Meshy (dal server MCP, 2026-12-13)
 
@@ -87,6 +87,8 @@ Pezzo rigido su un osso solo (`B-head`), ancora da fare: il caso più semplice p
 Costo stimato della prova 3: ~40 crediti.
 
 **Avanzamento (2026-12-13, sera)**: scelta come prima **base di slot con Meshy** (testa = un pezzo, un osso, niente split). Passi 1–2 fatti, gratis: elmo sulla testa del PG e testa tolta (`art/_inbox/wear_helmet_huscarl/`, `edit_log.txt`, `helmet_inputs_front.png`). Linea del collo proposta: bordo basso dell'elmo sopra il mento (prompt: paraguance fino alla mandibola, retro fino alla base del cranio, niente paranuca). Misure sul render (0,410 mm/px): 210 × 276 mm, centrato (0,6 mm), 61 mm sopra il cranio, paraguance 8 mm sopra il mento. Strada cambiata dopo la prova 2: **smart topology** da una vista (`meshy-t2.5`, `target_polycount` vicino alla guida della testa, senza texture, 5 crediti) invece di 7.5 + remesh; versione alta solo per il bake se manca il rilievo. In gioco: una scala uniforme e uno spostamento dalla scala del render, peso 1 su `B-head`. Limite da sapere: un elmo da Meshy è una mesh fissa, non segue `ARMOR_CLEAR` né i numeri delle ricette come `gauntlet_base.py`.
+
+**Elmo generato (2026-12-13, 5 crediti)**: `image_to_3d` `meshy-t2.5` da `helmet_ghost_front_s101.png`, `target_polycount` 2.500, senza texture (task `01a27191-ae9e-73c5-a0e8-46596240d3a8`, `comfy/output/meshy/helmet_huscarl_t25_2500.glb`): 2.580 tris, un pezzo, pulito; calotta con cresta, fascia, paraguance; il retro scende alla nuca (non nel concept). Metodo nuovo per i pezzi rigidi: niente fit da script, **ritocco a mano** dopo una posa automatica. `tools/blender/meshy_rigid_place.py` pulisce (normali, colori dei vertici, doppi), scala uniforme dalla larghezza del concept (210 mm → scala 0,294; pezzo 210 × 267 × 279 mm) e posa sull'osso (cima 61 mm sopra la testa) → `art/blender/items/wear/huscarl/wear_helmet_huscarl_fit.blend` + render `_front`/`_side`. Prima posa: fascia all'altezza degli occhi (~2 cm bassa), punte dei paraguance davanti al mento: da sistemare a mano.
 
 ## Dopo, se Meshy diventa il flusso
 

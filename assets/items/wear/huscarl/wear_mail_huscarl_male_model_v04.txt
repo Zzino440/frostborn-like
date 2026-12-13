@@ -1,0 +1,9 @@
+origine: concept dell'outfit huscarl v01 (art/concept/items/wear/huscarl/), ridisegnato da Klein sul corpo v07 a riposo «senza muovere la figura» (metodo Meshy «concept bloccato sul corpo», docs/meshy.md; sessione parallela del 2026-12-13)
+viste: render del corpo intero (tools/blender/body_views.py, ortografica 2,2 m, centro z 1,0) → Klein edit_dress_*_lock.txt → ghost (edit_ghost_lock.txt) → tools/meshy/clean_views.py; copie in art/blender/items/wear/huscarl/wear_mail_huscarl_v04_meshy_views/
+Meshy: multi_image_to_3d fronte, retro, lato; meshy-7.5, senza texture, 20 crediti; task 01a27170-83ba-704e-aadc-ad4e6fbbbd41 (forma alta: art/blender/items/wear/huscarl/wear_mail_huscarl_meshy_shape_v04.glb)
+sul corpo: tools/blender/meshy_fit_simple.py (scala uniforme 0,760, spostamento dall'ingombro delle viste; pelle che buca spinta fuori; tappi tolti; maniche avvicinate al braccio; spallacci rigidi; gonna sul bacino; riduzione a scalini; normali cotte su GPU dalla versione alta); log in art/_inbox/wear_mail_huscarl_meshy/locked/candC.log
+colore: UltraTex dal concept bloccato davanti (output ultratex/meshy_huscarl_candC_04_*, mappe 4K in art/blender/items/wear/huscarl/wear_mail_huscarl_ultratex_*_v04_4k.png), ultratex_apply_color.py --orm --metal-gain 1.2 --rough-floor 0.35
+taglio: split_wear.py --slot chest (wear_part_sleeve_end, spenta dai guanti)
+controlli: WEAR ok (5.057 triangoli, guida chest 5.000 +1%; texture 1024; metallo 0,52; pelle fuori 4), CHECK ok
+versione alta: art/blender/items/wear/huscarl/wear_mail_huscarl_male_model_v04_hires.glb (stessa mesh prima del taglio, colore 1024), .blend: wear_mail_huscarl_v04.blend
+approvato dall'utente il 2026-12-13, al posto della v03 nel .tres
