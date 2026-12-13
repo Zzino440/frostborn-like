@@ -41,6 +41,12 @@ cintura). Confronta la tinta media (pixel con rosso > blu + 0,12) dell'albedo co
 sull'albedo 4K prima di ridurla (stivali: s ×0,71, v ×0,85); giudica nel viewer con l'outfit intero, non in
 `preview_model`.
 
+Luminanza: UltraTex può anche **schiarire** troppo (elmo `huscarl` v01: acciaio a 0,34 contro 0,17 del concept e 0,14
+dei bracciali; in gioco chiaro e azzurrino accanto al torso, icona argento). Misura sempre la luminanza media dei pixel
+del capo (escluso lo sfondo, luminanza < 0,6) su concept e albedo; se sono lontane, correggi il valore in HSV
+sull'albedo 4K prima di ridurla (elmo: s ×0,7, v ×0,5 → 0,175). Si vede subito anche all'icona: se esce più chiara
+dei capi dello stesso outfit, il problema è qui.
+
 **Stivali morbidi (`build_boots`): punta accartocciata** (c'era dalla v01: le dita del corpo in `make_wear`, ~470 vertici in 5 cm). Prima di
 UltraTex: `tools/blender/boots_toe_fix.py -- <stivali.glb> <out.glb> <uv_mask.json>` (levigatura + proiezione radiale
 sull'inviluppo convesso della punta, 8,5 cm sfumati in 3,5) e `tools/blender/boots_toe_maps.py -- <out.glb>

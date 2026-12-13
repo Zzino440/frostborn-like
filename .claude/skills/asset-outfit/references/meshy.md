@@ -1,45 +1,6 @@
-# Bozza per la skill asset-outfit: metodo Meshy
+# Metodo Meshy: capo disegnato sul corpo, modello da Meshy
 
-Da applicare in `.claude/skills/asset-outfit/` (questa sessione non può scrivere in `.claude`). Tre modifiche:
-1. nuovo file `references/meshy.md` = la sezione «references/meshy.md» qui sotto, così com'è;
-2. in `SKILL.md`, **prima** di «## Scegli il percorso (prima di tutto, e dillo all'utente)», la sezione «Scegli il
-   metodo» qui sotto; il titolo esistente diventa «## Scegli il percorso (metodo standard; dillo all'utente)»;
-3. in `SKILL.md`: nella tabella dei percorsi, riga «torso misto», colonna Stato → «**manca il comando** (vedi sotto);
-   **col metodo Meshy si fa** (torso `huscarl` v04)»; nella `description` del frontmatter, dopo «controllo unico
-   `WEAR ok`,» aggiungere «oppure, a scelta dell'utente col consiglio della skill, il metodo Meshy (concept disegnato
-   sul render del corpo, capo intero da Meshy multi-vista, messo sul corpo da script, crediti con ok),» e tra le frasi
-   di attivazione «"fallo con Meshy", "metodo Meshy o TRELLIS?"».
-
----
-
-## Sezione per SKILL.md
-
-## Scegli il metodo: standard (TRELLIS e basi) o Meshy (chiedilo sempre, prima di tutto)
-
-Dal 2026-12-13 c'è un secondo metodo, **Meshy** (`references/meshy.md`): il concept si disegna sul render del corpo,
-Meshy ne fa il capo intero già della misura del PG, uno script lo mette sul corpo. **Prima di partire chiedi
-all'utente quale usare**, con un consiglio motivato da questa tabella e i costi; decide lui.
-
-| Il capo è… | Consiglio | Perché |
-|---|---|---|
-| torso o braghe **misti** (maglia o stoffa + pettorale, spallacci, falde, ginocchiere) | **Meshy** | lo standard non ha ancora il comando del capo misto; Meshy dà volumi e rilievi veri (torso `huscarl` v04) |
-| raro o più, con molto rilievo (piastre, rivetti, incisioni) | **Meshy** | il rilievo viene dalla versione alta di Meshy; con TRELLIS esce rotto o piatto |
-| morbido semplice e comune (tunica, braghe di stoffa, cuffia) | **standard** (morbido) | gratis, collaudato su tutti gli slot; Meshy non aggiunge molto |
-| mani, piedi, testa a pezzi rigidi (bracciali, stivali a piastre, elmo) | **standard** (rigido) | pezzi su un osso solo dalle basi; Meshy lì non è provato e fa una superficie sola |
-| il concept non si può disegnare sul corpo (mantello che pende, oggetti lontani dal corpo) | **standard** | il metodo Meshy vive del concept bloccato sul corpo |
-
-Costi da dire: Meshy **20 crediti** a capo (più eventuali rigenerazioni, sempre con ok: regole in `TODO.md` →
-«Urgente» e `references/meshy.md`), ~10 minuti di macchina; standard gratis, più lungo se manca la base dello slot.
-Col metodo Meshy l'ordine dei passi è in `references/meshy.md` (M1–M7); poi taglio, prova, controlli e approvazione
-sono quelli del metodo standard.
-
----
-
-## references/meshy.md
-
-# Metodo Meshy: capo intero da viste disegnate sul corpo
-
-Provato end-to-end il 2026-12-13 sul torso `huscarl` (v04, `WEAR ok`, viewer). Storia delle prove, numeri e scarti:
+Due percorsi, provati end-to-end: **capo intero** (torso `huscarl` v04, 2026-12-13: passi M1–M7) e **pezzo rigido su un osso** (elmo `huscarl` v02, 2026-12-14: passi P1–P5, in fondo). Storia delle prove, numeri e scarti:
 `docs/meshy.md`. Quando sceglierlo: `SKILL.md` → «Scegli il metodo».
 
 L'idea: il concept si disegna **sopra il render del nostro corpo**, senza che la figura si muova. Così il modello di
@@ -49,8 +10,8 @@ premuta, niente pezzi cercati uno per uno (i due modi provati prima, che rovinav
 ## Crediti (regola dell'utente, sempre)
 
 Prima di ogni chiamata a pagamento: input (immagini), parametri e costo, e si aspetta l'ok. Mai rigenerare senza aver
-capito cosa è andato storto; mai un `request_id` nuovo per una generazione dall'esito incerto. Un capo costa **20
-crediti** (multi-vista meshy-7.5 senza texture); il remesh di Meshy (+5) non serve. Tutto il resto è gratis (Klein,
+capito cosa è andato storto; mai un `request_id` nuovo per una generazione dall'esito incerto. Un capo intero costa **20
+crediti** (multi-vista meshy-7.5 senza texture), un pezzo rigido **5** (smart topology da una vista); il remesh di Meshy (+5) non serve. Tutto il resto è gratis (Klein,
 UltraTex, Blender). Saldo: `get_balance`.
 
 ## Passi
@@ -141,8 +102,9 @@ una superficie sola).
 
 ## Limiti noti (dirli all'utente quando scegli il metodo)
 
-- Provato solo sul **torso**. Braghe: dovrebbe funzionare uguale (da verificare i pesi tra le gambe). Mani, piedi,
-  testa: non provati; lì i pezzi rigidi su un osso solo contano di più e il metodo standard ha già le basi.
+- Capo intero provato solo sul **torso**. Braghe: dovrebbe funzionare uguale (da verificare i pesi tra le gambe).
+  Testa: col percorso del pezzo rigido (P1–P5). Mani: lo standard ha la base. Piedi a piastre: un pezzo su due ossa
+  (stinco e piede), quindi né P1–P5 né M1–M7 così come sono: da decidere al primo stivale a piastre.
 - Il capo è **una superficie sola**: i pezzi rigidi non sono separati. Gli spallacci si muovono in blocco ma restano
   grandi come li disegna il concept; nei colpi d'accetta il destro sale verso il mento. Se serve, si disegnano più
   piccoli nel concept.
@@ -165,3 +127,46 @@ una superficie sola).
 | `WEAR`: orlo sotto la linea | retro di Meshy più lungo | gonna accorciata in proporzione |
 | `ultratex_apply_color.py`: `IndexError` sul colore | nodo MIX dei colori dei vertici tra immagine e materiale | lo script ora segue qualsiasi ingresso |
 | `meshy_fit_simple.py`: `No module named PIL` | Blender non ha PIL | immagini lette con `bpy.data.images` |
+
+## Pezzo rigido su un osso solo (elmo; anche spallaccio o piastra staccati): P1–P5
+
+Provato con l'elmo `huscarl` (v02, `WEAR ok`, viewer; 5 crediti). Un pezzo rigido non si deforma: il fit è solo
+posizione e **scala uniforme**, cosa che a occhio è banale e da script si sbaglia (scala per asse, misure falsate dalla
+geometria interna). Quindi: posa automatica, **ritocco a mano dell'utente** in Blender se serve, poi script per tutto
+quello che è noioso e ripetibile (peso, export, colore, controlli). Non si scolpisce né si corregge la forma a mano:
+se la forma non va, si rifà il concept e si rigenera (5 crediti).
+
+**P1. Concept sulla parte del corpo** (gratis, Klein edit, `asset-edit`): render ortografici della parte (testa:
+davanti, lato, dietro, `head_views.txt` con scala e centro), il pezzo disegnato sopra («Keep everything else exactly
+the same: same head size and position …»), poi la parte tolta («Remove the grey mannequin bust completely … the
+helmet floats alone»). Misura sul render larghezza, altezza e distanza dalla cima della parte (elmo: 210 × 276 mm,
+61 mm sopra il cranio). Prompt usati: `art/concept/items/wear/huscarl/wear_helmet_huscarl_concept_v01.txt`.
+
+**P2. Meshy** (5 crediti, ok dell'utente): `create_upload` + PUT come in M4, poi `image_to_3d` con l'immagine senza
+corpo, `ai_model` meshy-t2.5 (smart topology), `target_polycount` = guida dello slot (`wear_rules.TRIS`),
+`should_texture` false. Esce leggero e pulito (elmo: 2.580 tris, un pezzo, niente doppi). Una vista basta: retro e
+profondità li inventa Meshy (l'elmo ha allungato il retro fino alla nuca); se la profondità non torna con la parte,
+serve la vista di lato nel concept, non una scala per asse. `preview_model.py` per guardarlo.
+
+**P3. Posa automatica + ritocco** (~10 s):
+```
+<B> --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/meshy_rigid_place.py -- \
+    <meshy.glb> art/blender/items/wear/<outfit>/wear_<capo>_<outfit>_fit.blend wear_<capo>_<outfit> --bone B-head --width 0.210 --top 0.061
+```
+Pulisce (normali, colori dei vertici, doppi), scala uniforme dalla larghezza, centro sulla parte pesata su `--bone`,
+cima a `--top` sopra di essa; salva il `.blend` col corpo del gioco e i render `_front`/`_side` (pezzo arancio
+semitrasparente): **mostrali all'utente**. Lui apre il `.blend`, sistema con `G` e solo `S` senza assi (Alt+Z per
+vedere attraverso), salva. Se va già bene (elmo), si va avanti senza ritocco.
+
+**P4. Export** (~5 s):
+```
+<B> --background <fit.blend> --python tools/blender/meshy_rigid_export.py -- wear_<capo>_<outfit> art/_inbox/wear_<capo>_<outfit>_3d/<c>.glb --bone B-head
+```
+Trasformazione applicata, UV a isole, **tutti i vertici con peso 1 sull'osso** (`RIGID … tutti su B-head`),
+Armature, immagine grigia del colore.
+
+**P5. Colore e resto**: `references/colore-ultratex.md` sul `<c>.glb`, con un concept del pezzo senza corpo e coi
+toni dell'outfit (elmo: ruggine ridotta con Klein, seed 101; un'istruzione più netta lo faceva nero plastica).
+Opzioni: `--orm … --metal-gain 0.8 --rough-floor 0.35 --fill-hidden --normal-from-color 2`. **Controlla la
+luminanza dell'albedo col concept** (`colore-ultratex.md`): sull'elmo era il doppio. Niente taglio (5.2) per testa,
+mani, piedi. Poi 5.3 (file di prova, `.tres` con `hides`, `bone_map`), Controlli, 5.4, 6, 7, icona `render_icon.py --wear`.

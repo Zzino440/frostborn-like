@@ -1,6 +1,6 @@
 ---
 name: asset-outfit
-description: Crea il modello 3D da gioco di un capo d'abbigliamento del PG (tunica, braghe, stivali, guanti/fasce, cuffia, mantello, e armature - bracciali e guanti d'arme, schinieri, elmo, piastre) dal suo concept approvato, seguendo lo standard dei capi - strato sotto ricavato dal corpo (pesi come la pelle), pezzi rigidi su un osso solo dalla mesh di base dello slot più la ricetta del capo (se la base dello slot manca, prima la costruisce), TRELLIS.2 solo come "scultura" per sagoma e pieghe dei capi morbidi, colore dipinto da UltraTex dal concept, controllo unico `WEAR ok`, fino alla prova nel viewer, all'approvazione e al .tres. Usala ogni volta che si parla di modellare un vestito o un pezzo di un outfit, "fai il 3D della tunica", "passiamo alle braghe", "modella gli stivali", "prossimo pezzo dell'outfit", "rifai il capo, è brutto/bucato/a chiazze", "il vestito si buca nella corsa", "la pelle esce dal capo", "nuovo outfit", "il capo è piatto", "mancano i rilievi", "più dettagli/profondità al capo", "nuova base per lo slot", "ricetta del capo", "armature più larghe o più aderenti", "cambia lo standard dei capi", anche senza nominare la skill. Vale anche per il concept del capo singolo ("fammi il concept della cuffia"): regole di prompt e scarto per il 3D al passo 0, comandi di asset-concept. Per armi, attrezzi e oggetti rigidi usa asset-3d; per il concept dell'outfit intero asset-concept; per l'icona asset-icon.
+description: Crea il modello 3D da gioco di un capo d'abbigliamento del PG (tunica, braghe, stivali, guanti/fasce, cuffia, mantello, e armature - bracciali e guanti d'arme, schinieri, elmo, piastre) dal suo concept approvato, seguendo lo standard dei capi - strato sotto ricavato dal corpo (pesi come la pelle), pezzi rigidi su un osso solo dalla mesh di base dello slot più la ricetta del capo (se la base dello slot manca, prima la costruisce), TRELLIS.2 solo come "scultura" per sagoma e pieghe dei capi morbidi, colore dipinto da UltraTex dal concept, controllo unico `WEAR ok`, oppure, a scelta dell'utente col consiglio della skill, il metodo Meshy (concept disegnato sul render del corpo, capo intero da Meshy multi-vista messo sul corpo da script, o pezzo rigido da Meshy posato in scala uniforme e ritoccato a mano; crediti con ok), fino alla prova nel viewer, all'approvazione e al .tres. Usala ogni volta che si parla di modellare un vestito o un pezzo di un outfit, "fai il 3D della tunica", "passiamo alle braghe", "modella gli stivali", "prossimo pezzo dell'outfit", "rifai il capo, è brutto/bucato/a chiazze", "il vestito si buca nella corsa", "la pelle esce dal capo", "nuovo outfit", "il capo è piatto", "mancano i rilievi", "più dettagli/profondità al capo", "nuova base per lo slot", "ricetta del capo", "armature più larghe o più aderenti", "cambia lo standard dei capi", "fallo con Meshy", "metodo Meshy o TRELLIS?", "elmo", anche senza nominare la skill. Vale anche per il concept del capo singolo ("fammi il concept della cuffia"): regole di prompt e scarto per il 3D al passo 0, comandi di asset-concept. Per armi, attrezzi e oggetti rigidi usa asset-3d; per il concept dell'outfit intero asset-concept; per l'icona asset-icon.
 ---
 
 # asset-outfit
@@ -42,7 +42,29 @@ Regole che valgono sempre:
 - Se un passo non funziona per un capo, non aggirarlo in silenzio: correggi lo script e questa skill nella stessa chat
   (regola di auto-aggiornamento di `CLAUDE.md`).
 
-## Scegli il percorso (prima di tutto, e dillo all'utente)
+## Scegli il metodo: standard (TRELLIS e basi) o Meshy (chiedilo sempre, prima di tutto)
+
+Dal 2026-12-13 c'è un secondo metodo, **Meshy** (`references/meshy.md`): il concept si disegna sul render del corpo e
+Meshy ne fa il modello già della misura del PG. Due percorsi: **capo intero** (M1–M7, messo sul corpo da script) e
+**pezzo rigido su un osso** (P1–P5, posa automatica in scala uniforme e ritocco a mano dell'utente). **Prima di
+partire chiedi all'utente quale metodo usare**, con un consiglio motivato da questa tabella e i costi; decide lui.
+
+| Il capo è… | Consiglio | Perché |
+|---|---|---|
+| torso o braghe **misti** (maglia o stoffa + pettorale, spallacci, falde, ginocchiere) | **Meshy, capo intero** | lo standard non ha ancora il comando del capo misto; Meshy dà volumi e rilievi veri (torso `huscarl` v04) |
+| raro o più, con molto rilievo (piastre, rivetti, incisioni) | **Meshy** | il rilievo viene da Meshy; con TRELLIS esce rotto o piatto |
+| testa rigida: elmo (e pezzi staccati su un osso solo) | **Meshy, pezzo rigido** | un osso, nessuna deformazione: 5 crediti e una posa; lo standard non ha la base della testa (elmo `huscarl` v02) |
+| morbido semplice e comune (tunica, braghe di stoffa, cuffia) | **standard** (morbido) | gratis, collaudato su tutti gli slot; Meshy non aggiunge molto |
+| mani a pezzi rigidi (bracciali, guanti d'arme) | **standard** (rigido) | la base delle mani c'è (`gauntlet_base.py`) |
+| piedi a piastre (stivali con schinieri) | da decidere col primo | pezzi su due ossa (stinco e piede): nessuno dei due metodi è provato |
+| il concept non si può disegnare sul corpo (mantello che pende, oggetti lontani dal corpo) | **standard** | il metodo Meshy vive del concept disegnato sul corpo |
+
+Costi da dire: Meshy **20 crediti** per un capo intero, **5** per un pezzo rigido (più eventuali rigenerazioni,
+sempre con ok: regole in `TODO.md` → «Urgente» e `references/meshy.md`); standard gratis, più lungo se manca la
+base dello slot. Col metodo Meshy l'ordine dei passi è in `references/meshy.md`; poi taglio, prova, controlli e
+approvazione sono quelli del metodo standard.
+
+## Scegli il percorso (metodo standard; dillo all'utente)
 
 I percorsi sono due e si chiamano per nome, **morbido** e **rigido** (le lettere A, B, C sono i tipi di dettaglio del
 passo 1b, un'altra cosa).
@@ -52,8 +74,8 @@ passo 1b, un'altra cosa).
 | morbido: tunica, braghe, stivali di cuoio, guanti e fasce di cuoio, cuffia, cotta di maglia senza piastre | **morbido** `references/strato-morbido.md` | `make_wear.py` (`build_tunic`, `build_trousers`, `build_boots`, `build_gloves`, `build_cap`) + `bake_wear.py --item …` | fatto per tutti e 5 gli slot |
 | mani a pezzi rigidi: bracciali, guanti d'arme | **rigido** `references/pezzi-rigidi.md` | base `gauntlet_base.py` + ricetta | **base fatta** (bracciali `huscarl` v03) |
 | piedi a pezzi rigidi: stivali a piastre con schinieri e gambali (sempre alti: «Regole dei capi») | **rigido** | base da costruire (il gambale è un anello come il polsino) | **base mancante** (prossima: stivali `huscarl`; con loro le braghe `huscarl` perdono gli schinieri) |
-| testa rigida: elmo | **rigido** | base da costruire (tutto su `B-head`; prima va fissata la linea del collo, `docs/character.md` → «Regole dei capi») | **base mancante** |
-| torso misto: maglia o stoffa + pettorale, spallacci, falde, cintura | **misto** | strato morbido + pezzi rigidi di una base del torso | **manca il comando** (vedi sotto); oggi solo spallacci col metodo di prima |
+| testa rigida: elmo | **rigido** | base da costruire (tutto su `B-head`; prima va fissata la linea del collo, `docs/character.md` → «Regole dei capi») | **base mancante**; **col metodo Meshy si fa** (elmo `huscarl` v02) |
+| torso misto: maglia o stoffa + pettorale, spallacci, falde, cintura | **misto** | strato morbido + pezzi rigidi di una base del torso | **manca il comando** (vedi sotto); oggi solo spallacci col metodo di prima; **col metodo Meshy si fa** (torso `huscarl` v04) |
 | gambe miste: braghe + ginocchiere | **misto** | strato morbido + pezzi rigidi di una base delle gambe | **manca il comando**; ginocchiere oggi col metodo di prima |
 | schiena: mantello | — | da decidere al primo mantello (stoffa che pende: nessuno dei due percorsi com'è oggi) | **mancante** |
 | pelliccia (colli, bordi) | carte di ciuffi | `references/strato-morbido.md` → «Pelliccia» | fatto (collo della tunica) |

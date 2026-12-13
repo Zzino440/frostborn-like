@@ -7,8 +7,8 @@ Iniziato il 2026-12-13. Abbonamento Pro dell'utente, server MCP remoto `meshy` i
 **Crediti**: ogni passo a pagamento si mostra prima (input, parametri, costo) e parte solo con l'ok dell'utente; niente rigenerazioni senza aver capito il difetto. Gli input si preparano gratis in locale (Klein, Blender).
 
 **Metodo riproducibile (2026-12-13)**: concept bloccato sul corpo → Meshy multi-vista → `meshy_fit_simple.py` → UltraTex →
-taglio e controlli. Passi M1–M7, prompt, parametri e problemi: `docs/meshy-skill-draft.md` (da copiare nella skill
-`asset-outfit` come `references/meshy.md` più la scelta «standard o Meshy»). Strumenti: `tools/blender/body_views.py`,
+taglio e controlli. Passi M1–M7 (capo intero) e P1–P5 (pezzo rigido), prompt, parametri e problemi: skill `asset-outfit` →
+`references/meshy.md`, scelta «standard o Meshy» in `SKILL.md` (copiati il 2026-12-14 dalla bozza, ora tolta). Strumenti: `tools/blender/body_views.py`,
 `tools/meshy/clean_views.py`, `tools/blender/meshy_fit_simple.py`, `tools/blender/pose_check.py`. Risultato: torso
 `huscarl` v04 (`assets/items/wear/huscarl/wear_mail_huscarl_male_model_v04.glb`, `WEAR ok`, 5.057 tris, metallo
 0,52), nel `.tres` al posto della v03, **approvato dall'utente il 2026-12-13** (record in `wear_mail_huscarl_male_model_v04.txt`, versione alta e mappe 4K in `art/blender/items/wear/huscarl/`).

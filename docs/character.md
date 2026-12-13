@@ -139,6 +139,8 @@ Stato al 2026-12-13 (`--all`): 8 capi su 8 nelle regole (bracciali `huscarl` v01
 
 ## Standard dei capi: un metodo, i numeri in un file
 
+Dal 2026-12-14 c'è anche il **metodo Meshy**, scelto dall'utente capo per capo col consiglio della skill: capo intero da Meshy multi-vista messo sul corpo da script (torso `huscarl` v04) e pezzo rigido su un osso posato in scala uniforme e ritoccato a mano (elmo `huscarl` v02). Passi e limiti: skill `asset-outfit` → `references/meshy.md`.
+
 Deciso con l'utente il 2026-12-13 (branch `feature/wear-standard`), dopo i bracciali `huscarl`: il metodo della mesh di base funzionava ma non era riusabile (base e forme del capo nello stesso script, numeri sparsi, controlli promessi e non scritti). Non è lo standard al millimetro scartato il 2026-12-12 (strati misurati nelle pose, capi approvati da adattare): qui i numeri sono pochi, i capi approvati non si toccano e la parte coperta resta spenta («Regole dei capi»).
 
 - **Un metodo solo, con un passo facoltativo**: strato sotto dal corpo (pesi della pelle) → solo per i capi morbidi, lo strato premuto sulla scultura di TRELLIS per prenderne la sagoma, con le pieghe della scultura cotte nelle normali → pezzi rigidi, ognuno su un osso solo, dalla **mesh di base dello slot** più la **ricetta** del capo → colore UltraTex → controlli. Fare tutto senza TRELLIS (una strada sola, niente ComfyUI per la forma) è stato valutato e rimandato: si perdono le pieghe della stoffa, le sagome morbide (sbuffo, gonna) andrebbero scritte a mano per capo e i 5 capi `base` approvati con le icone sarebbero da rifare. Da riprovare più avanti su un solo capo morbido (`TODO.md`).

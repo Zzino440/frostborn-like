@@ -184,5 +184,11 @@ dalle basi) e restano per capire i capi approvati.
   dove il pezzo sopra si stacca (sotto l'aletta, al bordo delle lame). `ultratex_apply_color.py --fill-hidden`: le
   facce che lungo la normale incontrano un altro pezzo entro 3 cm prendono la tinta scura delle parti viste (come in
   ombra). Controllo: facce col colore molto più chiaro della media (v03: da 31 a 8).
+- **Capo più chiaro degli altri dello stesso outfit (in gioco azzurrino, icona argento)** (elmo `huscarl` v01,
+  2026-12-14): UltraTex aveva dipinto l'albedo a luminanza doppia del concept. Correzione in HSV sull'albedo 4K:
+  `colore-ultratex.md` → «Luminanza».
+- **Viewer: `Parameter "material" is null` cambiando copricapo** (cuffia ↔ elmo, 2026-12-14): errore del
+  RenderingServer allo scambio di due capi della testa, non dipende dal modello (esce in tutti e due i sensi). Da
+  capire in `CharacterModel.set_wear`; per ora innocuo.
 
 Se qualcosa va in errore e trovi la soluzione, aggiungila qui (regola di auto-aggiornamento di `CLAUDE.md`).
