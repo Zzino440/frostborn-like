@@ -1,7 +1,9 @@
-# Percorso B: mesh di base a pezzi rigidi + ricetta
+# Percorso rigido: mesh di base a pezzi rigidi + ricetta
 
-Per le armature e per ogni pezzo che nel concept è rigido (voci A del passo 1b): guanti d'arme, schinieri, scarpe a
-piastre, elmo, pettorale, spallacci, falde, ginocchiere. Deciso con l'utente il 2026-12-13 (bracciali `huscarl`):
+L'ordine dei passi è in `SKILL.md` → «Ordine dei passi»; qui ci sono R1–R4 e come si costruisce una base.
+
+Per le armature e per ogni pezzo che nel concept è rigido (voci A del passo 1b): guanti d'arme, stivali a piastre con
+schinieri, elmo, pettorale, spallacci, falde, ginocchiere. Deciso con l'utente il 2026-12-13 (bracciali `huscarl`):
 la geometria di TRELLIS adattata al corpo e animata si rompe (doppie pareti, rumore, pezzi rigidi con i pesi della
 pelle → buchi sulle dita, braccio che esce, aspetto slavato). Quindi TRELLIS **non** entra in questo percorso.
 
@@ -25,8 +27,9 @@ Uno script per slot (`tools/blender/gauntlet_base.py` è il modello da seguire),
   di più (nella ricetta), così cambiando quel numero si allarga o si stringe tutta l'armatura. Nella base delle mani
   oggi lo seguono solo polsino, orlo, lama e fascia (prova del 2026-12-13 con 2 cm: avambraccio +1 cm, un osso solo,
   niente pelle fuori); campana del dorso e piastre delle dita hanno scostamenti propri (`BELL`, `FINGER_PLATE`), e a
-  2 cm l'orlo scivola al limite della finestra dei guanti (0,545: `WEAR` lo segnala, va ritoccato `GLOVE_START`). Da
-  sistemare quando l'anello passa nel modulo comune (base dei piedi).
+  2 cm l'orlo scivola al limite della finestra dei guanti (0,545: `WEAR` lo segnala, va ritoccato `GLOVE_START`).
+  Far seguire `ARMOR_CLEAR` anche a campana e dita cambia la mesh dei bracciali approvati (`SAME` non passerebbe):
+  è una versione nuova, **da decidere con l'utente**, non parte dello spostamento dell'anello nel modulo comune.
 - **`DEFAULTS`**: i valori che una ricetta può cambiare, ognuno col suo commento. I pezzi che non tutti i capi hanno
   valgono `None` (assenti) finché la ricetta non li chiede.
 
@@ -45,46 +48,53 @@ blender.exe --background art/blender/characters/char_body_base_male_v07.blend --
 - Le misure si leggono dal concept (sporto rispetto alla larghezza dell'arto, in cm), non al minimo.
 - Cambiare un numero della ricetta di un capo approvato cambia le UV: è una versione nuova, con texture da ridipingere.
 
-## Passi (al posto di 2, 3 e 4 del percorso A)
+## Passi R1–R4 (al posto di 2, 3, 4 e 5.1 del percorso morbido)
 
-- **B1. Ricetta** dal concept e dall'elenco 1b. Mostra all'utente elenco e ricetta in parole (quali pezzi, quanto
+- **R1. Ricetta** dal concept e dall'elenco 1b. Mostra all'utente elenco e ricetta in parole (quali pezzi, quanto
   sporgono) prima di costruire.
-- **B2. Forma in grigio**: lancia la base con la ricetta. Leggi `BASE … triangoli (… guida …)`.
-- **B3. Controllo della forma, prima della texture**: `wear_check.py` (passo «Controlli» di `SKILL.md`), poi il viewer
-  del personaggio con le viste da vicino della parte (mani: `hand_back`, `hand_low`), fermo, colpo a metà, corsa, da solo
-  e con i capi di un altro outfit; confronto col concept affiancato. Mostra il foglio all'utente e chiedi l'ok sulla
-  forma: la texture si fa dopo.
-- **B4. Colore**: `colore-ultratex.md`, con queste differenze:
+- **R2. Forma in grigio**: lancia la base con la ricetta. Leggi `BASE … triangoli (… guida …)`.
+- **R3. Controllo della forma, prima della texture**: metti il file grigio come file di prova (passo 5.3 di
+  `SKILL.md`), poi `wear_check.py` («Controlli») e il viewer del personaggio con le viste da vicino della parte
+  (mani: `hand_back`, `hand_low`; piedi: `feet`), fermo, colpo a metà, corsa, da solo e con i capi di un altro outfit; confronto col
+  concept affiancato. Mostra il foglio all'utente e chiedi l'ok sulla forma: la texture si fa dopo.
+- **R4. Colore**: `colore-ultratex.md`, con queste differenze:
   - guanti e bracciali: prima `tools/blender/ultratex_pair.py -- <capo.glb> <coppia.glb>` (i due pezzi, che nel corpo
     stanno sulle braccia in T, messi in piedi affiancati come nel concept, UV invariate), e UltraTex sulla coppia. Lo
     script ruota attorno all'asse del braccio: per gli stivali non serve (sono già in piedi affiancati) — **da
     verificare** col primo paio a pezzi rigidi;
-  - `ultratex_apply_color.py … --orm <roughness> <metallic> --metal-gain 0.6 --rough-floor 0.35 --normal-from-color 2
-    --fill-hidden` (metallo moderato: col metallo pieno il capo riflette il cielo ed esce slavato; normal map dalla
-    luminosità del colore; tinta d'ombra sotto i pezzi sovrapposti);
-  - niente slim separato se la base esce già al budget: il `.glb` della base col colore è anche la versione alta.
-- Poi i passi 5, 6 e 7 di `SKILL.md`.
+  - `ultratex_apply_color.py … --orm <roughness> <metallic> --metal-gain <g> --rough-floor 0.35 --normal-from-color 2
+    --fill-hidden`: ORM dalle mappe di UltraTex, normal map dalla luminosità del colore (la base non ha un bake),
+    tinta d'ombra sotto i pezzi sovrapposti. `--metal-gain` si regola finché `WEAR` dà il metallo sotto `METAL_MAX`
+    (bracciali `huscarl` v03: 0.6 → 0,44; col metallo pieno il capo riflette il cielo ed esce slavato);
+  - un file solo: l'albedo si riduce al lato della rarità (1024 per i rari) in **JPEG** (bracciali v03: q88), ORM e
+    normal map escono dallo script allo stesso lato, in JPEG. Niente slim: `<c>_ut.glb` è sia il capo da gioco sia
+    la versione alta;
+  - i ritocchi alla punta degli stivali di `colore-ultratex.md` (`boots_toe_fix.py`) valgono solo per gli stivali
+    morbidi: in una base la forma si corregge nella base, prima dell'ok sulla forma.
+- Poi `SKILL.md` → «Ordine dei passi» dal 5.3 in avanti (per mani, piedi e testa il taglio 5.2 non serve).
 
 ## Base mancante: costruirla prima del capo
 
 Se per lo slot del capo non c'è una base (tabella in `SKILL.md` → «Scegli il percorso»), **non** ripiegare sul percorso
-A né su `armor_plates.py` con i pesi della pelle: dillo all'utente e costruisci la base, che poi serve a tutti i capi
+morbido né su `armor_plates.py` con i pesi della pelle: dillo all'utente e costruisci la base, che poi serve a tutti i capi
 di quello slot.
 
-1. Guarda il concept del capo e quello dell'outfit: quali pezzi rigidi, su quali ossa, dove iniziano e finiscono
-   rispetto alle «Regole dei capi».
-2. Script `tools/blender/<pezzo>_base.py` fatto come `gauntlet_base.py` (sezione «Com'è fatta una base»). Quello che
-   un'altra base ha già (anello attorno a un arto, orlo arrotolato, rivetto, fascia, piastra a griglia con bordo) **non
-   si copia**: si sposta in un modulo comune caricato da tutte e due, e poi `wear_same.py` deve dare `SAME ok` sui capi
-   approvati della base esistente.
+1. Guarda il concept dell'outfit (e quello del capo, se c'è già): quali pezzi rigidi, su quali ossa, dove iniziano e
+   finiscono rispetto alle «Regole dei capi».
+2. Script `tools/blender/<parte>_base.py` fatto come `gauntlet_base.py` (sezione «Com'è fatta una base»; il nome lo
+   scegli tu e lo scrivi nella tabella dei pezzi qui sotto). Quello che un'altra base ha già (anello attorno a un
+   arto, orlo arrotolato, rivetto, fascia, piastra a griglia con bordo) **non si copia**: si sposta in un modulo
+   comune in `tools/blender/` caricato da tutte e due, **senza cambiarlo**, e poi `wear_same.py` deve dare `SAME ok`
+   sui capi approvati della base esistente. Un numero nuovo che vale per tutti i capi dello slot (dove parte il
+   gambale dentro la finestra delle «Regole dei capi», come `GLOVE_START` per i guanti) va in `wear_rules.py`.
 3. Prima in **grigio**, con la ricetta più semplice (solo `NAME`). Criteri di riuscita, da dire all'utente prima di
    mostrargliela:
    - nessun buco né pezzo stirato a riposo, in corsa e nei colpi, da vicino e da ogni lato;
    - ogni pezzo rigido su un osso solo, strato sotto con i pesi del corpo;
-   - `wear_check.py` → `WEAR ok` (lunghezze, pelle che non esce);
+   - `wear_check.py` → `WEAR ok` (lunghezze, pelle che non esce) sul file grigio messo come file di prova;
    - si porta con i capi degli altri outfit (viewer: base nuova + capi `base`, base nuova + capi `huscarl`);
    - si costruisce da script, senza ritocchi a mano.
-4. Ok dell'utente sulla forma grigia → ricetta del capo vero → B4.
+4. Ok dell'utente sulla forma grigia → R1, R2, R3 con la ricetta del capo vero (nuovo ok sulla forma) → R4.
 5. Aggiorna la tabella «Scegli il percorso» di `SKILL.md`, la tabella dei pezzi qui sotto e `docs/character.md` →
    «Standard dei capi».
 
@@ -102,23 +112,40 @@ di quello slot.
 
 Capi fatti: bracciali `huscarl` v03 (2.938 tris, approvati il 2026-12-13).
 
-## Pezzi rigidi sopra uno strato morbido (capi misti, metodo di prima)
+## Capo misto (strato morbido + pezzi rigidi): manca il comando
 
-Spallacci, ginocchiere e schinieri dei capi `huscarl` approvati sono fatti con `armor_plates.py` dentro `bake_wear.py`:
-restano validi, ma hanno i pesi «livellati» del guscio, non un osso solo. Per una versione nuova di quei capi, o per un
-pezzo nuovo (pettorale, falde, cintura), il pezzo va fatto come sopra: rigido su un osso, da ricetta.
+Torso con pettorale, spallacci, falde; braghe con ginocchiere. Lo standard li vuole così: strato morbido fino alla
+pressione sulla scultura, poi i pezzi rigidi della base dello slot, poi UV, bake e colore tutti insieme. **Oggi non
+si può fare**: una base è uno script a sé, con il suo strato sotto e le sue UV, e non c'è il modo di metterne i pezzi
+sopra uno strato morbido. Va costruito insieme alla prima base del torso o delle gambe, decidendo con l'utente:
+- da dove si misura la distanza dei pezzi (dal guscio premuto, non dalla pelle: la maglia sta già a 1 cm e più);
+- come la base riceve lo strato morbido al posto del suo strato sotto, e in che punto di `bake_wear.py` entra;
+- quando cade l'ok sulla forma grigia rispetto al bake.
+
+Fino ad allora:
+- i capi misti approvati (`wear_mail_huscarl`, `wear_trousers_huscarl`) restano com'è: spallacci, ginocchiere e
+  schinieri fatti con `armor_plates.py` dentro `bake_wear.py` (`--pauldrons`, `--knees`, `--greaves`), con i pesi
+  «livellati» del guscio, non un osso solo. Quelle opzioni servono **solo a rigenerare** quei capi;
+- una versione nuova che toglie soltanto un pezzo vecchio (braghe `huscarl` senza schinieri: stesso comando senza
+  `--greaves`) si può fare col metodo di prima, **chiedendolo all'utente**;
+- un pezzo rigido nuovo su un capo misto (pettorale, falde) aspetta il comando: dillo all'utente, non aggiungere
+  un'altra opzione a `bake_wear.py`.
+
+Appunti per quando si farà:
+- cintura e fibbia: fascia con spessore vero, scostata dal guscio (**non** a filo né a 4 mm: `problemi-noti.md`,
+  «Cintura a chiazze»);
+- oggetti con una forma loro (borsa, fodero, corno, cresta dell'elmo): mai provati; l'idea era un modello a parte da
+  `asset-3d`, legato a un osso e unito al `.glb` del capo come il collo di pelliccia;
+- bordi tra due strati dello strato morbido (orli, polsini, scollo: tipo B del passo 1b): lo strumento manca.
 
 ### Storico: pezzi in rilievo sopra il guscio (com'erano fatti fino al 2026-12-13)
 
 Serve a capire e a rigenerare i capi approvati, **non** a fare pezzi nuovi: quelli seguono «Com'è fatta una base» e
-«Base mancante». Le strade erano due, a seconda della forma:
+«Base mancante».
 - **Lame e piastre che seguono il corpo** (spallacci, bracciali, scarselle, ginocchiere, fasce di cintura): costruite
   da script in `tools/blender/armor_plates.py`, come griglie proiettate sul guscio da un asse (del braccio, della
   gamba, del busto), scostate verso fuori, con un bordo di spessore rivolto verso il corpo e pesi copiati dal guscio e
   livellati sulla lama (si muove quasi rigida). Entrano nella mesh del capo, stesso materiale.
-- **Oggetti con una forma loro** (borsa, fodero, fibbia grande, corno, cresta dell'elmo): modello a parte da `asset-3d`
-  (TRELLIS come oggetto rigido, budget degli oggetti piccoli), legato a un osso e unito al `.glb` del capo come il
-  collo di pelliccia. **Da verificare** alla prima volta: scrivi qui comandi e numeri.
 
 I pezzi da script erano: costanti in testa (dove inizia e finisce, scostamento dal guscio, arco, griglia), una
 funzione `<pezzo>(obj)` che restituisce i triangoli aggiunti, opzione `--<pezzo>` in `bake_wear.py` chiamata dopo
@@ -129,9 +156,5 @@ cambiano la sagoma: per i prossimi pezzi parti dallo sporto del concept e contro
 | Pezzo | Come | Stato |
 |---|---|---|
 | spallacci | `--pauldrons`: due lame per lato (spalla, poi braccio più fuori e sovrapposta), `LAMES`, griglia 4×6, bordo 1,2 cm, +248 tris | **fatto**: torso `huscarl` v01, approvato il 2026-12-12 (da rifinire: lama vicino al collo un po' alzata in corsa) |
-| piastra del petto, scarselle | lame sul busto e sulla gonna, legate a petto e bacino/cosce | da fare col percorso B (base del torso) |
 | ginocchiere, schinieri | `--knees --greaves` (`armor_plates.leg_plates`): lame davanti alla gamba sull'asse ginocchio→caviglia (davanti = -y), scostate ai bordi (`off`) più una cupola al centro (`dome`); ginocchiera a contorno tondo 5×5, 2,4 cm ai bordi + 2,4 di cupola, pesi `KNEE_FLAT` 0,3 (0,6 la staccava dal ginocchio in corsa); schiniere 5×6, ±60° (a ±75° dietro sporgevano alette), da sotto la ginocchiera a ~0,13 m, quasi rigido sullo stinco | **fatto**: braghe `huscarl` v01, approvate il 2026-12-12, 128 + 152 tris (schinieri solo davanti) |
-| bracciali, piastre delle dita | `--bracers` (`armor_plates.arm_plates(obj, fingers)`): lama sulla metà bassa dell'avambraccio (`BRACER_LAME`, davanti = +z, il dorso in T), bordo all'inizio (`BRACER_RIM`), piastra del dorso dal polso alle nocche (`HAND_PLATE`); con `--fingers` una piastra per falange (`FINGER_PLATE`, frazioni dell'osso; dita 01–03, pollice 02–03), rigida sul suo osso (`bone=`) | superato dalla mesh di base (riga sotto); v01 dei bracciali `huscarl`, approvati il 2026-12-13, 892 tris in tutto; piastre delle dita basse (da vicino si leggono poco) |
-| bracciali, guanti d'arme (**da usare**) | **mesh di base** `tools/blender/gauntlet_base.py` (non `bake_wear`): sottoguanto dalla mano del corpo, polsino rigido a ≥ 1 cm dalla pelle, orlo arrotolato, lama diagonale con aletta, fascia del polso, piastra del dorso a campana, una piastra per falange, rivetti; UltraTex sulla coppia in piedi (`tools/blender/ultratex_pair.py`), poi `ultratex_apply_color.py --orm … --metal-gain 0.6 --rough-floor 0.35 --normal-from-color 2 --fill-hidden`. Forme nuove = ricetta in `tools/blender/wear_recipes/` | **fatto**: bracciali `huscarl` v03, approvati il 2026-12-13 (2.938 tris) |
-| cintura e fibbia | fascia con spessore vero, scostata dal guscio (**non** a filo né a 4 mm: `problemi-noti.md`, "Cintura a chiazze") + fibbia | da fare col percorso B (base del torso) |
-| orli, polsini, scollo (B) | costa di spessore sul bordo del guscio | da fare (percorso A: bordo dello strato morbido) |
+| bracciali, piastre delle dita (v01, superati) | `--bracers` (`armor_plates.arm_plates(obj, fingers)`): lama sulla metà bassa dell'avambraccio (`BRACER_LAME`, davanti = +z, il dorso in T), bordo all'inizio (`BRACER_RIM`), piastra del dorso dal polso alle nocche (`HAND_PLATE`); con `--fingers` una piastra per falange (`FINGER_PLATE`, frazioni dell'osso; dita 01–03, pollice 02–03), rigida sul suo osso (`bone=`) | superato dalla base delle mani («Pezzi che le basi hanno già»); v01 dei bracciali `huscarl`, approvati il 2026-12-13, 892 tris in tutto; piastre delle dita basse (da vicino si leggono poco) |

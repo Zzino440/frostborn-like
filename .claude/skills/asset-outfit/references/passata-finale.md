@@ -1,6 +1,16 @@
 # Passo 8: passata finale dell'outfit
 
-## 8. Passata finale dell'outfit (quando tutti i capi sono approvati)
+## 8. Passata finale dell'outfit
+
+**Stato (2026-12-13): fatta una volta, sull'outfit `base`, prima di UltraTex.** Dava tre cose: ombre di contatto tra
+i capi (AO), tinte comuni per materiale (ricolore) e ruvidità per materiale. Da quando il colore viene da UltraTex:
+- il **ricolore non si usa**: sovrascrive il colore di UltraTex (le tinte comuni vengono dal concept dell'outfit);
+- **ruvidità e metallo** arrivano dalle mappe di UltraTex (`--orm`, `colore-ultratex.md`);
+- le **ombre di contatto tra capi** per un outfit colorato da UltraTex non hanno ancora un comando provato: **da
+  decidere con l'utente** al primo outfit nuovo completo (`TODO.md`). Non lanciare la passata intera su un outfit
+  nuovo senza chiederlo.
+
+Quello che segue è il metodo com'è stato usato sull'outfit `base`.
 
 Ogni capo è cotto da solo: sembra appoggiato sugli altri e le tinte non si parlano. `tools/blender/shade_outfit.py`
 (deciso con l'utente il 2026-12-11, outfit `base` v02) riparte dalle `_vNN_hires.glb` **senza toccarle**:

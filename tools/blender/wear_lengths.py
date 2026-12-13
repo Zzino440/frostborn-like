@@ -37,6 +37,8 @@ def vertices(path):
 
 
 def rules(slot, verts, parts, hides, L):
+    if slot not in SLOTS:
+        raise SystemExit("LENGTHS slot «%s» sconosciuto: usa uno di %s" % (slot, ", ".join(SLOTS)))
     errs = []
     covered = lambda zone, out: [p for p in verts if out(p)] and not parts.get(zone) and errs.append(
         "va oltre il taglio della zona «%s» ma non ha la mesh wear_part_%s (tools/blender/split_wear.py)" % (zone, zone))
@@ -102,8 +104,9 @@ def wear_from_tres():
             continue
         slot = re.search(r"^slot = (\d+)", text, re.M)
         hides = re.search(r'^hides = PackedStringArray\(([^)]*)\)', text, re.M)
+        rarity = re.search(r"^rarity = (\d+)", text, re.M)
         out.append((os.path.join(P, glb.group(1).replace("/", os.sep)), SLOTS[int(slot.group(1)) if slot else 1],
-                    re.findall(r'"([^"]+)"', hides.group(1)) if hides else []))
+                    re.findall(r'"([^"]+)"', hides.group(1)) if hides else [], int(rarity.group(1)) if rarity else 0))
     return out
 
 
@@ -113,7 +116,7 @@ def main():
     print("LINES " + ", ".join("%s %.3f" % kv for kv in L.items()))
     if args[0] == "--all":
         items = wear_from_tres()
-        ok = sum(check(path, slot, hides, L) for path, slot, hides in items)
+        ok = sum(check(path, slot, hides, L) for path, slot, hides, _ in items)
         print("LENGTHS %d/%d capi nelle regole" % (ok, len(items)))
     else:
         opt = dict(zip(args[1::2], args[2::2]))

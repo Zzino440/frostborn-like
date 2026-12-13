@@ -1,7 +1,7 @@
 """Controllo unico di un capo prima dell'approvazione (skill asset-outfit): una riga finale `WEAR ok <capo>` oppure
 `WEAR <capo>: N problemi`. Numeri e soglie: tools/blender/wear_rules.py.
 
-    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_check.py -- <capo.glb> --slot head|chest|hands|legs|feet [--hides a,b]
+    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_check.py -- <capo.glb> --slot head|chest|hands|legs|feet|back [--hides a,b]
     blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_check.py -- --all
 
 Cosa guarda:
@@ -10,12 +10,14 @@ Cosa guarda:
     che a riposo sta sotto il capo e che ha il capo subito sotto di sé, cioè lo buca (la pelle oltre il bordo del capo,
     come le dita di un guanto senza dita chiuse a pugno, non conta);
   ✗ metallo medio della ORM sopra METAL_MAX (in gioco il capo esce «slavato»);
-  ! triangoli sopra la guida dello slot (avviso: è una guida, lo sforo si dice all'utente col numero).
---all: i capi collegati in data/items/wear/*.tres (wear_male, slot e hides dal .tres).
+  ! triangoli sopra la guida dello slot (avviso: è una guida, lo sforo si dice all'utente col numero);
+  ! texture più grandi del lato della rarità (TEX_COMMON; TEX_RARE da RARE in su). La rarità si legge da
+    data/items/wear/<id>.tres, con <id> = inizio del nome del file (wear_<capo>_<outfit>); senza .tres non si controlla.
+--all: i capi collegati in data/items/wear/*.tres (wear_male, slot, hides e rarità dal .tres).
 Non guarda: aspetto, colpi con gli attrezzi, capi indossati insieme (viewer del personaggio) e nomi `body_<regione>` /
 `hides` obbligatori (tools/godot/check_character.gd).
 """
-import os, sys
+import os, re, sys
 
 import bpy
 import numpy as np
@@ -102,7 +104,7 @@ def metal(wear):
     return None
 
 
-def check(path, slot, hides, L):
+def check(path, slot, hides, L, rarity=None):
     name = os.path.basename(path)
     wear, new = import_wear(path)
     body = bpy.data.objects[BODY]
@@ -144,17 +146,34 @@ def check(path, slot, hides, L):
         errs.append("metallo medio %.2f, sopra %.2f: in gioco esce «slavato» (ultratex_apply_color.py --metal-gain)" % (
             m, NS["METAL_MAX"]))
     tris = sum(len(p.vertices) - 2 for o in wear for p in o.data.polygons)
+    if slot in ("head", "back"):
+        notes.append("slot %s: nessuna regola di lunghezza ancora (docs/character.md → «Regole dei capi»): guardala a mano" % slot)
     guide = NS["TRIS"].get(slot)
     if guide and tris > guide:
         notes.append("%d triangoli, guida %s %d (+%d%%%s)" % (tris, slot, guide, round((tris / guide - 1) * 100),
                      "" if tris <= guide * (1 + NS["TRIS_OVER"]) else ", oltre il margine: decidilo con l'utente"))
+    tex = max((max(n.image.size) for o in wear for m in o.data.materials if m and m.use_nodes
+               for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image), default=0)
+    if rarity is None:
+        tres = re.match(r"wear_[a-z0-9]+_[a-z0-9]+", name)
+        tres = tres and os.path.join(P, "data", "items", "wear", tres.group(0) + ".tres")
+        if tres and os.path.exists(tres):
+            found = re.search(r"^rarity = (\d+)", open(tres, encoding="utf-8").read(), re.M)
+            rarity = int(found.group(1)) if found else 0
+    if rarity is None:
+        notes.append("rarità non trovata (manca il .tres del capo): lato delle texture non controllato")
+    else:
+        side = NS["TEX_RARE"] if rarity >= 2 else NS["TEX_COMMON"]
+        if tex > side:
+            notes.append("texture %d, lato dei capi %s %d (slim_model.py --tex)" % (
+                tex, "rari" if rarity >= 2 else "comuni", side))
     for o in new:
         bpy.data.objects.remove(o, do_unlink=True)
     for e in errs:
         print("  ✗ " + e)
     for n in notes:
         print("  ! " + n)
-    facts = "%d triangoli, metallo %s, pelle fuori %d" % (tris, "—" if m is None else "%.2f" % m, worst[0])
+    facts = "%d triangoli, texture %d, metallo %s, pelle fuori %d" % (tris, tex, "—" if m is None else "%.2f" % m, worst[0])
     print("WEAR ok %s (%s)" % (name, facts) if not errs else "WEAR %s: %d problemi (%s)" % (name, len(errs), facts))
     return not errs
 
@@ -164,7 +183,7 @@ def main():
     L = NS["lines"]()
     if args[0] == "--all":
         items = NS["wear_from_tres"]()
-        ok = sum(check(path, slot, hides, L) for path, slot, hides in items)
+        ok = sum(check(path, slot, hides, L, rarity) for path, slot, hides, rarity in items)
         print("WEAR %d/%d capi a posto" % (ok, len(items)))
     else:
         opt = dict(zip(args[1::2], args[2::2]))

@@ -1,8 +1,8 @@
-# Percorso A: strato morbido (guscio dal corpo + scultura TRELLIS)
+# Percorso morbido: strato dal corpo + scultura TRELLIS
 
-Per stoffa, lana, cuoio morbido e maglia: tunica, braghe, stivali, guanti e fasce, cuffia. Lo strato morbido di un capo
-misto (cotta di maglia sotto le piastre) si fa qui; i suoi pezzi rigidi in `pezzi-rigidi.md`.
-I numeri dei passi (2, 3, 4) sono quelli della tabella dei passi in `SKILL.md`.
+Per stoffa, lana, cuoio morbido e maglia: tunica, braghe, stivali, guanti e fasce, cuffia. Qui ci sono i passi 2, 3 e
+4; l'ordine di tutti i passi è in `SKILL.md` → «Ordine dei passi». Per un capo misto (cotta di maglia sotto le
+piastre) leggi prima `pezzi-rigidi.md` → «Capo misto».
 
 ## Perché questo metodo (non cambiarlo senza motivo)
 
@@ -14,8 +14,8 @@ la pelle ma sono tinta unita. Quindi (deciso con l'utente il 2026-12-11, tunica 
 1. la **forma** e i **pesi** vengono dal corpo (mesh pulita di `make_wear.py`);
 2. la mesh pulita si **preme** sulla parete esterna di TRELLIS e ne prende la sagoma;
 3. le **normali** di TRELLIS (versione ad alta risoluzione) si **cuociono** sulla mesh pulita (pieghe);
-4. il **colore** lo dipinge **UltraTex** sulla mesh pulita guardando il concept (passo 4b, **sempre**): il colore
-   cotto da TRELLIS si butta.
+4. il **colore** lo dipinge **UltraTex** sulla mesh pulita guardando il concept (passo 4b, `colore-ultratex.md`,
+   **sempre**): il colore cotto da TRELLIS si butta.
 
 Risultato tunica: 1730 tris, uno strato solo, nessun interno nero, pieghe dalla normal map, cintura e fibbia dal
 bake, gonna che segue le gambe nella corsa.
@@ -28,13 +28,13 @@ visibile** sopra il guscio, nello stesso `.glb` (come il collo di pelliccia): è
 all'outfit. Si decide **prima del 3D**, con l'elenco del passo 1b, e non è facoltativo: un capo consegnato con un
 dettaglio di tipo A solo dipinto non è finito.
 Vale **da qui in poi**, per i capi nuovi e per ogni versione nuova di un capo: quelli già approvati restano approvati
-(outfit `base`; torso `huscarl` v01, che ha fatti solo gli spallacci: le voci ancora dipinte sono nella riga
-`dettagli:` del suo `.txt` e vanno in una v02, perché aggiungere pezzi cambia UV e texture).
+(outfit `base`; torso `huscarl`, che ha fatti solo gli spallacci: le voci ancora dipinte sono nella riga `dettagli:`
+del suo `.txt`). Dal 2026-12-13 i pezzi rigidi si fanno col percorso rigido (`pezzi-rigidi.md`), non più qui.
 
 **Colore sempre da UltraTex (deciso con l'utente il 2026-12-12, tunica v06):** il colore cotto da TRELLIS esce
 scurito e a chiazze nere sulle maniche (serviva `--lift`); quello dipinto da UltraTex sulla mesh pulita è fedele al
-concept (verde, cintura, fibbia), senza chiazze, in ~2 minuti. Per ogni capo nuovo il flusso è: 0 → 1 → 2 → 3 → 4 →
-5.1 (slim) → **4b** → 5.2 e seguenti. Non proporre il colore di TRELLIS come risultato.
+concept (verde, cintura, fibbia), senza chiazze, in ~2 minuti. Non proporre il colore di TRELLIS come risultato, e
+non giudicarlo: nel bake serve solo da fondo.
 
 **Stato:** provato end-to-end su **tunica, braghe, stivali, fasce/guanti e cuffia** (`--item tunic|trousers|boots|gloves|cap`).
 Per un capo morbido nuovo (cappuccio, gonna…) `tools/blender/bake_wear.py` va esteso (sezione «Capi nuovi» qui sotto; il mantello è da decidere: `SKILL.md` → «Scegli il percorso»), e quello che si scopre va scritto qui, nella stessa chat (regola di
@@ -51,7 +51,7 @@ correggi lo script e la skill.
 2. Copia da `Z:\Comfy-Desktop\ComfyUI-Shared\output\frostborn-like\` in inbox come `raw_c<N>.glb` e fai
    l'anteprima di ognuno con `tools/blender/preview_model.py` (`--factory-startup`, percorsi assoluti).
 3. Scegli il candidato con orli puliti e forma più fedele al concept (tunica: il c1 aveva l'orlo sfrangiato) e
-   dillo all'utente. Questa è solo la scultura: i difetti di mesh non contano, contano sagoma, colori e pieghe.
+   dillo all'utente. Questa è solo la scultura: i difetti di mesh e il colore non contano, contano sagoma e pieghe.
 4. **Versione alta** dello stesso seed, quella che si usa davvero:
    `prep3d.py … --prefix frostborn-like/wear_<capo>_<outfit>_3d_c<N>_hires --seed <S> --tris 60000 --tex 2048`
    → `raw_c<N>_hires.glb` (~12 MB). Pochi minuti se la forma è in cache.
@@ -61,7 +61,7 @@ correggi lo script e la skill.
 ```
 blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/bake_wear.py -- \
     Z:/…/art/_inbox/wear_<capo>_<outfit>_3d/raw_c<N>_hires.glb Z:/…/art/_inbox/wear_<capo>_<outfit>_3d/wear_<capo>_<outfit>_male_model_cand<N>.glb \
-    --name wear_<capo>_<outfit> --lift 1.7
+    --name wear_<capo>_<outfit>
 # braghe:
     … --item trousers --name wear_trousers_base --top 1.11 --hem 0 --waist -1 --tris 1300 --cut-below 0.30
 ```
@@ -78,18 +78,20 @@ blender.exe --background art/blender/characters/char_body_base_male_v07.blend --
 | Pressione | `press` | ogni vertice sull'**ultimo** impatto lungo la normale entro `--reach`; spostamento levigato; distanza dalla pelle |
 | Bake | `bake` | UV nuove (smart project), colore (DIFFUSE/COLOR) e normali (TANGENT) `--tex`, cage 3 cm, raggio 8 cm, rete di sicurezza 25 mm dietro |
 
-**Pezzi in rilievo (voci A del passo 1b)**: si aggiungono qui, **dopo** `press` e **prima** di UV e bake, così UV,
-normal map e UltraTex li prendono insieme al resto. Oggi c'è `--pauldrons` (spallacci, log `BAKE spallacci: N
-triangoli`); per ogni altro pezzo vale il percorso B (`pezzi-rigidi.md`: rigido su un osso solo, da ricetta), costruito prima di
-UV e bake. Non rimandarli a dopo l'approvazione: aggiunti dopo, cambiano UV e
-texture e il capo va rifatto.
+**Pezzi rigidi in rilievo (voci A del passo 1b)**: nel disegno dello standard entrano qui, **dopo** `press` e
+**prima** di UV e bake, così UV, normal map e UltraTex li prendono insieme al resto; aggiunti dopo l'approvazione
+cambiano UV e texture e il capo va rifatto. Il comando per farlo con i pezzi di una base non c'è ancora
+(`pezzi-rigidi.md` → «Capo misto»). Le opzioni `--pauldrons`, `--knees`, `--greaves`, `--fingers`, `--bracers` sono
+il metodo di prima e servono solo a rigenerare i capi `huscarl` approvati.
 
 Parametri (default = tunica `base`): `--top 1.56` colmo delle spalle, `--hem 0.72` orlo della scultura,
-`--waist 1.02`, `--hips 0.5` peso del bacino all'orlo, `--clearance 0.012`, `--lift 1.0` (tunica: 1.7),
+`--waist 1.02`, `--hips 0.5` peso del bacino all'orlo, `--clearance 0.012`, `--lift 1.0` (schiarisce il colore del
+bake, che non si usa più),
 `--tris 1000`, `--rings 8`, `--reach 0.10`, `--tex 1024`, `--item tunic`, `--cut-below 0` (toglie la scultura sotto
 quell'altezza). Braghe: `--top` = bordo della vita, `--hem 0` = suola (TRELLIS le fa coi piedi nudi, che danno il
 pavimento per la scala), `--waist -1` (niente logica della gonna), `--tris 1300` (con 900 lo sbuffo era a faccette),
-`--cut-below 0.30` (via i piedi: sennò il bake mette la loro pelle sotto il polsino).
+`--cut-below 0.30` (via i piedi: sennò il bake mette la loro pelle sotto il polsino). Se la scultura esce **senza
+piedi** (orlo aperto alle caviglie): `--hem 0.10` (caviglia sul v04) e niente `--cut-below`.
 
 **Leggi le righe del log** prima di guardare le immagini:
 - `FIT maniche: giù ~28° avanti ~11°` → valori così sono normali; se "avanti" è 0 e dietro le maniche escono nere, la
@@ -101,24 +103,24 @@ pavimento per la scala), `--waist -1` (niente logica della gonna), `--tris 1300`
 - `BAKE polsini a X (apertura A-B), orlo a Z` → apertura molto larga = orlo obliquo, normale; X deve stare dentro.
 - `BAKE senza TRELLIS per zona: {…}` → qualche decina di punti su collo e scollo è normale (li copre la rete). Molti
   su "manica dietro" = maniche non allineate; su "gonna" = orlo troppo basso.
-- `BAKE <name>: N triangoli` → tunica 1730. Budget del PG vestito: sotto ~10k tris in tutto (testa ~2000, mani ~2000).
+- `BAKE <name>: N triangoli` → tunica 1730. Guida dei triangoli per slot: `SKILL.md`, passo 1b.
 
 ## 4. Controllo in Blender
 
 ```
 blender.exe --background <…_cand<N>.blend> --python tools/blender/preview_wear.py -- <capo> <hides_csv> <out.png>
 ```
-(`<hides_csv>` = le regioni del corpo che il capo nasconde, es. `torso,upperarm`.) Griglia 3×4: riposo, corsa ×2,
+(`<capo>` è solo un'etichetta, es. `trousers`; `<hides_csv>` = le regioni del corpo che il capo nasconde, es. `torso,upperarm`.) Griglia 3×4: riposo, corsa ×2,
 fermo, da davanti/lato/dietro. Controlla, in quest'ordine:
 1. **Chiazze** gialle o verdi a "mimetica" → normali prese dalla parete interna (vedi log, passo 3).
 2. **Fasce nere** (polsini, scollo) → buchi del bake: rete di sicurezza assente o polsino oltre l'apertura.
 3. **Cintura o dettagli a chiazze** su un lato → due superfici coincidenti o rete troppo vicina (`problemi-noti.md`).
 4. **Pelle che buca** e **gonna strappata** nella corsa → `--clearance`, `--hips`.
-5. Sagoma e colore rispetto al concept.
+5. Sagoma rispetto al concept (il colore arriva al passo 4b).
 6. **Elenco del passo 1b, voce per voce**: ogni pezzo A si deve distinguere **dalla sagoma** (vista di lato o di 3/4:
-   il profilo del capo non è più quello del corpo) e avere il bordo in ombra sullo strato sotto; ogni bordo B deve
-   avere la sua costa. Un pezzo A che si vede solo perché è dipinto è da rifare (più scostamento o più spessore). Poi
-   lo stesso controllo in Godot al passo 5, con `--views=threequarter,game`: nella vista `game` gli A devono ancora
+   il profilo del capo non è più quello del corpo) e avere il bordo in ombra sullo strato sotto; i bordi B dei pezzi
+   hanno la loro costa (per quelli dello strato morbido lo strumento manca: passo 1b). Un pezzo A che si vede solo perché è dipinto è da rifare (più scostamento o più spessore). Poi
+   lo stesso controllo in Godot al passo 5.4, con `--views=threequarter,game`: nella vista `game` gli A devono ancora
    cambiare la sagoma. In corsa e nei colpi i pezzi non devono entrare nel guscio né nel corpo.
 Guarda anche la normal map (`<name>_normal.png`): deve essere quasi tutta lilla uniforme con pieghe; macchie gialle
 e verdi = errore. Controllo rapido: blu medio > 0,9 sui pixel usati.
@@ -133,23 +135,25 @@ e verdi = errore. Controllo rapido: blu medio > 0,9 sui pixel usati.
 3. `bake_wear.py`: una funzione `<capo>(make_wear, …)` che restituisce la mesh pulita e i `caps` (dove resta vicino
    alla pelle perché sopra c'è un altro capo), e il ramo in `main`.
 4. Rifai girare la tunica (`art/blender/items/wear/base/wear_tunic_base_trellis_v01.glb`, `--lift 1.7`) e controlla
-   che il log dia gli stessi numeri (1730 tris, polsini 0,535, 73 vertici senza TRELLIS): così sai di non averla rotta. Piano per i capi
-dell'outfit `base` (**da verificare**: aggiorna la riga quando il capo è fatto):
+   che il log dia gli stessi numeri (1730 tris, polsini 0,535, 73 vertici senza TRELLIS): così sai di non averla rotta.
+
+Capi fatti, con i parametri veri (quote dei comandi sul corpo **v04**, `SKILL.md` passo 1; i `hides` sono quelli di
+oggi nei `.tres`). Le ultime tre righe sono capi `huscarl` col **metodo di prima** per i pezzi rigidi: valgono per
+rigenerarli, non come modello per capi nuovi.
 
 | Capo | Mesh pulita (`make_wear.py`) | Allineamento della scultura | Attenzioni |
 |---|---|---|---|
 | tunica | `build_tunic` | `--top` spalle, `--hem` orlo, maniche misurate | **fatto** (2026-12-11), hides torso, upperarm |
 | braghe | `build_trousers(tris)` (vita 1,085, caviglia 0,14) | `ITEMS["trousers"]` in `fit_wear`: fascia dei fianchi 0,85–1,0 per centro e stretta (×x e ×y), gambe spostate sulle caviglie del corpo (scorrimento dal cavallo alla caviglia) | **fatto** (2026-12-11): `caps` = max 1,5 cm dalla pelle sopra 0,76 (sotto la gonna) e 1,2 cm sotto 0,44 (negli stivali); sotto 0,85 un vertice non prende impatti dall'altra gamba; hides pelvis, thigh, shin |
-| stivali | `build_boots(tris)` (suola a z ≥ 0,004, gambale fino a 0,47) | `ITEMS["boots"]`: `legs="shift"`, ogni stivale (lato per segno di x) spostato **intero** in pianta finché il centro del gambale (fascia 0,15–0,35) sta sullo stinco; niente stretta | **fatto** (2026-12-11): `--item boots --top 0.47 --hem 0 --waist -1 --clearance 0.02 --tris 1100 --lift 2.0`, 1650 tris; dopo la pressione la suola torna a 0,004 (la pelle sotto il piede la spingeva giù); `legs_below` 0.85 come le braghe; hides feet |
-| fasce/guanti | `build_gloves` (avambraccio da 0,53 a nocche 0,735, pollice fino alla prima piega coi suoi ossi; pesi delle dita e di `thumb03` sulla mano) | `ITEMS["gloves"]` `arms=True` → `_place_gloves`: per lato scala sul palmo (15–30% dal basso) e rotazione su asse avambraccio→mano e pollice; poi la fascia si centra e si stringe sull'avambraccio a 2 cm (`GLOVE_GAP`) sezione per sezione, sfumando verso la mano | **fatto** (2026-12-11): `--item gloves --hem 0.745 --clearance 0.006 --lift 2.0` (`--hem` = taglio della scultura oltre le nocche), niente `caps`, 742 tris; hides vuoto |
+| stivali | `build_boots(tris)` (suola a z ≥ 0,004, gambale fino a 0,47) | `ITEMS["boots"]`: `legs="shift"`, ogni stivale (lato per segno di x) spostato **intero** in pianta finché il centro del gambale (fascia 0,15–0,35) sta sullo stinco; niente stretta | **fatto** (2026-12-11): `--item boots --top 0.47 --hem 0 --waist -1 --clearance 0.02 --tris 1100 --lift 2.0`, 1650 tris; dopo la pressione la suola torna a 0,004 (la pelle sotto il piede la spingeva giù); `legs_below` 0.85 come le braghe; hides feet, leg_end |
+| fasce/guanti | `build_gloves` (avambraccio da 0,53 a nocche 0,735, pollice fino alla prima piega coi suoi ossi; pesi delle dita e di `thumb03` sulla mano) | `ITEMS["gloves"]` `arms=True` → `_place_gloves`: per lato scala sul palmo (15–30% dal basso) e rotazione su asse avambraccio→mano e pollice; poi la fascia si centra e si stringe sull'avambraccio a 2 cm (`GLOVE_GAP`) sezione per sezione, sfumando verso la mano | **fatto** (2026-12-11): `--item gloves --hem 0.745 --clearance 0.006 --lift 2.0` (`--hem` = taglio della scultura oltre le nocche), niente `caps`, 742 tris; hides sleeve_end (guanto senza dita: le mani restano) |
 | cuffia | `build_cap(hem, slope, tris)` (tutta su `B-head`) | `ITEMS["cap"]`: rigida (`rigid`), scala tra `--top` e `--hem`, stretta sulla testa nella fascia sopra l'orlo, inclinata di `--tilt` | **fatto** (2026-12-11): `--item cap --top 1.77 --hem 1.655 --tilt 8 --waist -1 --lift 1.4 --tris 2400`, 272 tris; `caps` 3 cm e vertici sotto l'orlo riportati sull'orlo; hides `hair` (i capelli spariscono, obbligatorio per lo slot testa) |
 | torso d'armatura (`huscarl`) | `build_tunic` (come la tunica) + `armor_plates.pauldrons` | come la tunica; `--cuff`/`--hem-at` a mano (maglia bucata) | **fatto** (2026-12-12, `wear_mail_huscarl` v01): `--cuff 0.655 --hem-at 0.74 --pauldrons --tris 850`, slim `--tex 1024`, UltraTex + `hem_tone.py` + `--orm`; hides torso, upperarm, forearm |
 | braghe d'armatura (`huscarl`) | `build_trousers` (come le braghe base) + `armor_plates.leg_plates` | concept **senza piedi** (orlo aperto alle caviglie): `--hem 0.10` (caviglia sul v04) invece di `--hem 0`, niente `--cut-below` | **fatto** (2026-12-12, `wear_trousers_huscarl` v01): `--item trousers --top 1.11 --hem 0.10 --waist -1 --tris 1100 --knees --greaves`, 1914 tris, slim `--tex 1024`, UltraTex + `--orm`; hides pelvis, thigh, shin |
-| bracciali e guanti a dita coperte (`huscarl`) | `build_gloves(fingers=True)`: mano intera coi pesi delle dita (a 3 mm sulle dita), niente taglio alle nocche + `armor_plates.arm_plates` | come i guanti; `--hem 0.735` taglia la scultura alle nocche: le dita di TRELLIS non stanno sulle nostre (pose diverse), dopo `press` i vertici delle dita tornano al loro posto (`BAKE dita: N vertici`) e il colore delle dita lo fa UltraTex | **fatto** (2026-12-13, `wear_bracers_huscarl` v01): `--item gloves --hem 0.735 --clearance 0.006 --fingers --bracers`, 2983 tris (bracciale e piastre 892), slim `--tex 1024`, UltraTex + `--orm`; hides hands, sleeve_end (il corpo non ha più le mani da mostrare) |
+| bracciali e guanti a dita coperte (`huscarl` v01, superati dalla base delle mani) | `build_gloves(fingers=True)`: mano intera coi pesi delle dita (a 3 mm sulle dita), niente taglio alle nocche + `armor_plates.arm_plates` | come i guanti; `--hem 0.735` taglia la scultura alle nocche: le dita di TRELLIS non stanno sulle nostre (pose diverse), dopo `press` i vertici delle dita tornano al loro posto (`BAKE dita: N vertici`) e il colore delle dita lo fa UltraTex | **fatto** (2026-12-13, `wear_bracers_huscarl` v01): `--item gloves --hem 0.735 --clearance 0.006 --fingers --bracers`, 2983 tris (bracciale e piastre 892), slim `--tex 1024`, UltraTex + `--orm`; hides hands, sleeve_end (il corpo non ha più le mani da mostrare) |
 
-`--lift` schiarisce i pixel di `cloth_mask`: per i capi non verdi sono tutti i non neri, quindi funziona anche sul
-cuoio (stivali: `--lift 2.0`). Per decidere il valore confronta la tinta media della texture cotta con quella del capo
-nel concept (pixel con rosso > blu + 0,12 per il cuoio): stivali 0,19 contro 0,42 → ×2.
+I `--lift` delle righe sopra schiarivano il colore cotto da TRELLIS, quando era il colore del capo: oggi il colore è
+di UltraTex e `--lift` non serve (resta nei comandi per rigenerare quei file identici).
 
 ### Pelliccia: guscio + carte di ciuffi (fatto: collo di pelliccia `base`, tunica v04, 2026-12-11)
 1. Atlante dei ciuffi: `blender.exe --background --factory-startup --python tools/blender/make_fur_tufts.py -- <atlante.png>`
@@ -163,4 +167,4 @@ nel concept (pixel con rosso > blu + 0,12 per il cuoio): stivali 0,19 contro 0,4
    `slim_model.py`, il JPEG perde l'alpha).
 3. Il collo fa parte della tunica: nuova versione della tunica = Armature + tunica da gioco + collo in un solo `.glb`
    (vedi `wear_tunic_base_male_model_v04.txt`); la versione alta per l'icona = tunica hires + collo.
-4. Prova nel viewer con un `.tres` di prova che punta al `.glb` (via prima di ogni commit): fermo, corsa, piccone, testa.
+4. Prova come ogni capo (`SKILL.md`, passi 5.3 e 5.4): fermo, corsa, piccone, testa.

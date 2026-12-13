@@ -1,7 +1,8 @@
 # Problemi noti di asset-outfit
 
-
-Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script salvo dove detto.
+Causa → soluzione, già nello script salvo dove detto. In ordine di scoperta: le voci su `--lift`, sul colore di
+TRELLIS e sui pezzi fatti con `armor_plates.py` raccontano il metodo di prima (oggi: colore da UltraTex, pezzi rigidi
+dalle basi) e restano per capire i capi approvati.
 
 - **Piedi nudi sotto le suole, pelle che esce da braghe e tunica, corpo «vecchio» sotto i capi** (2026-12-11): non è
   la mesh. L'editor Godot, aperto mentre i `.tres` venivano scritti da fuori, li ha risalvati con la sua copia in
@@ -22,7 +23,8 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
   `.blend` restano le parti di un export precedente, le nuove uscivano `body_feet.001` e `CharacterModel.set_wear` non
   le trovava. `split_body.split` ora toglie le vecchie prima di dividere. L'altra causa è `hides` vuoto nel `.tres`
   del capo. Tutte e due le prende `tools/godot/check_character.gd` (deve dare `CHECK ok`): lancialo a fine capo e a
-  fine corpo. Slot → parti obbligatorie: torso → `torso`; gambe → `pelvis`, `thigh`, `shin`; piedi → `feet`.
+  fine corpo. Parti obbligatorie per slot: `MUST_HIDE` in `tools/godot/check_character.gd` (testa `hair`; torso
+  `torso`; mani `sleeve_end`; gambe `pelvis`, `thigh`, `shin`; piedi `feet`, `leg_end`).
 - **Il corpo cambia forma o proporzioni** (stessa mesh MPFB, es. v04 → v07): non rifare i capi da TRELLIS. Si portano
   sul corpo nuovo con `tools/blender/refit_wear.py` (Surface Deform dal corpo vecchio al nuovo, stesso scheletro del
   file aperto; UV, texture, ORM e pesi restano), sia i `.glb` di `assets/` sia le `_hires.glb` (con `--png`). Poi
@@ -138,7 +140,7 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
 
 - **Cotta di maglia: `IndexError` in `tunic` su `cuffs`** (2026-12-12, torso huscarl): TRELLIS fa maniche e gonna di
   maglia piene di buchi, le aperture non si trovano (le maniche diventano un unico bordo lungo 20 m). Si passano a mano:
-  `--cuff 0.60` (polsini al polso, quota sul v04) e `--hem-at 0.74` (orlo a metà coscia). Il bake sulle maniche viene
+  `--cuff` (polsini al polso, quota sul v04; usato `0.655`, vedi la voce sotto) e `--hem-at 0.74` (orlo a metà coscia). Il bake sulle maniche viene
   grigio piatto: il colore della maglia lo mette UltraTex.
 - **Buco al polso con le maniche lunghe** (2026-12-12, torso huscarl): se il capo nasconde `forearm`, la manica deve
   arrivare fin dove finisce l'avambraccio del corpo (v08 in T: avambraccio fino a x 0,722, mano da 0,683). Con
@@ -146,18 +148,19 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
 - **Orlo schiarito da UltraTex** (torso huscarl: frangia biancastra in fondo alla gonna): sull'albedo 4K, prima di
   ridurla, `tools/blender/hem_tone.py -- <capo.glb> <oggetto> <albedo.png> <out.png> [--band 0.04]` porta la fascia
   dell'orlo a media e contrasto della fascia sopra.
-- **Capi di metallo opachi**: `ultratex_apply_color.py … --orm <roughness.png> <metallic.png> --metal-gain 1.2
-  --rough-floor 0.35` (mappe UltraTex 4K) aggiunge l'ORM. Con `--metal-gain 2` e senza `--rough-floor` il metallo
-  sembrava bagnato.
+- **Capi di metallo opachi**: `ultratex_apply_color.py … --orm <roughness.png> <metallic.png> --metal-gain <g>
+  --rough-floor 0.35` (mappe UltraTex 4K) aggiunge l'ORM. Il valore dipende dal capo e si regola sul metallo medio che
+  stampa `WEAR` (tetto `METAL_MAX`): cotta `huscarl` 1.2, bracciali `huscarl` 0.6; con 2 e senza `--rough-floor` il
+  metallo sembrava bagnato, col metallo medio a 1,0 (bracciali v01) il capo usciva slavato.
 - **Armature: piastre piatte e dettagli impastati** (2026-12-12, torso huscarl; da qui la regola dei pezzi in rilievo,
   passo 1b). Il guscio nasce dalla pelle e non ha piastre che sporgono; a 512 con le UV di smart_project (36% della texture) restavano ~2,5 px/cm. Ora `bake_wear`
   reimpacchetta le UV (`pack_islands` CONCAVE, 63%) e per i capi rari si fa lo slim a `--tex 1024` (~6 px/cm).
-  `--pauldrons` aggiunge spallacci rigidi a due lame (`tools/blender/armor_plates.py`: griglie proiettate dall'asse del
+  `--pauldrons` (metodo di prima, oggi solo per rigenerare quel capo) aggiungeva spallacci rigidi a due lame (`tools/blender/armor_plates.py`: griglie proiettate dall'asse del
   braccio sul guscio, bordo di spessore, pesi livellati) dopo `press` e prima di UV e bake: UltraTex li dipinge col
   resto. Griglia 4×6: +248 triangoli (5×8 ne faceva 400); con `--tris 850` il torso huscarl sta a 1769 come la
   tunica base. L'ORM di `--orm` si salva in JPEG (impacchettata finiva PNG nel .glb: 1,2 MB su 1,74).
-- **Guanti dalla scultura di TRELLIS usata direttamente** (2026-12-12, bracciali `huscarl`): la versione alta ridotta si rompe in schegge, quella bassa si accartoccia stretta sul braccio, senza stringerla non sta allineata. Le dita coperte si fanno dal corpo (`--fingers`), con le piastre come pezzi rigidi.
-- **Guanti che partono 1 mm oltre il taglio della manica** (`LENGTHS … parte a 0.566`): la mesh dei guanti si taglia a `X(0.53)` del v04, che sul v07 cade al limite della finestra 0,545–0,565. Bracciali v01: primo anello spostato di 1,2 cm verso il gomito sul glb finito (sfumato su 2,5 cm, UV invariate). Per il prossimo guanto conviene tagliare a `X(0.52)` in `build_gloves`.
+- **Guanti dalla scultura di TRELLIS usata direttamente** (2026-12-12, bracciali `huscarl`): la versione alta ridotta si rompe in schegge, quella bassa si accartoccia stretta sul braccio, senza stringerla non sta allineata. Le dita coperte si fanno dal corpo, con le piastre come pezzi rigidi: oggi con la base delle mani (`pezzi-rigidi.md`); `--fingers` era la v01.
+- **Guanti che partono 1 mm oltre il taglio della manica** (`LENGTHS … parte a 0.566`): la mesh dei guanti si taglia a `X(0.53)` del v04, che sul v07 cade al limite della finestra 0,545–0,565. Bracciali v01: primo anello spostato di 1,2 cm verso il gomito sul glb finito (sfumato su 2,5 cm, UV invariate). Per il prossimo guanto morbido conviene tagliare a `X(0.52)` in `build_gloves` (non ancora fatto: è una modifica allo script).
 - **`comfy run` va sul cloud** (2026-12-12): dopo un `auth_login` a Comfy Cloud il `comfy run` da terminale manda il
   workflow al cloud (`"where": "cloud"`, lì i modelli TRELLIS non ci sono e fallisce in validazione; potrebbe anche
   spendere crediti). Si lancia sempre con `run_workflow` di comfy-mcp, che punta a `127.0.0.1:8188`.
@@ -170,7 +173,7 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
 - **Pelle che esce dall'orlo di un polsino rigido** (2026-12-13, guanto d'arme sulla base): non erano i pesi (pelle e
   polsino tutti su `B-forearm`) ma la forma. Il polsino era un'ellisse grande quanto il riquadro della sezione del
   braccio: l'ellisse sta dentro il riquadro, la pelle no, e sulle diagonali usciva. Ora ogni vertice dell'anello sta
-  ad almeno `MIN_CLEAR` (1 cm) dalla pelle nella sua direzione. Controllo numerico: raggio dall'asse dell'avambraccio
+  ad almeno `ARMOR_CLEAR` (1 cm, `wear_rules.py`) dalla pelle nella sua direzione. Controllo numerico: raggio dall'asse dell'avambraccio
   per ogni vertice della pelle sotto il polsino contro la parete (0 vertici fuori).
 - **Polsino a zig-zag** (stesso capo): profilo preso stazione per stazione dalla sezione del corpo, che è rumorosa
   (polso, pollice). Centro e raggi si levigano con una retta sulle stazioni; la parete interna va fatta anello per
@@ -182,4 +185,4 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
   facce che lungo la normale incontrano un altro pezzo entro 3 cm prendono la tinta scura delle parti viste (come in
   ombra). Controllo: facce col colore molto più chiaro della media (v03: da 31 a 8).
 
-Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).
+Se qualcosa va in errore e trovi la soluzione, aggiungila qui (regola di auto-aggiornamento di `CLAUDE.md`).
