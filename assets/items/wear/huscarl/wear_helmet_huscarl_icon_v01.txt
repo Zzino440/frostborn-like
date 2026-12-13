@@ -1,0 +1,4 @@
+wear_helmet_huscarl_icon_v01 (approvata dall'utente il 2026-12-14)
+origine: versione alta art/blender/items/wear/huscarl/wear_helmet_huscarl_male_model_v02_hires.glb
+script: tools/blender/render_icon.py -- <hires.glb> <out.png> --wear (set fisso dei vestiti)
+risultato: 256x256 PNG RGBA

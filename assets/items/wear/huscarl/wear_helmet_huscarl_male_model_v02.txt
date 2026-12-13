@@ -1,0 +1,28 @@
+wear_helmet_huscarl_male_model_v02 — elmo da Meshy, pezzo rigido su B-head, posa automatica senza ritocchi (approvato dall'utente il 2026-12-14; sostituisce la v01, troppo chiara)
+
+origine: concept art/concept/items/wear/huscarl/wear_helmet_huscarl_concept_v01.png (elmo disegnato sulla testa del PG, testa tolta)
+forma: Meshy image_to_3d, meshy-t2.5 (smart topology), target_polycount 2500, senza texture, 5 crediti
+  input: la vista frontale con la ruggine (comfy/output/8b9eafbc_000.png); task 01a27191-ae9e-73c5-a0e8-46596240d3a8
+  file: comfy/output/meshy/helmet_huscarl_t25_2500.glb (copia: art/blender/items/wear/huscarl/wear_helmet_huscarl_meshy_v01.glb)
+posa: blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/meshy_rigid_place.py --
+        <meshy.glb> <fit.blend> wear_helmet_huscarl --bone B-head --width 0.210 --top 0.061
+      scala uniforme 0,2936; elmo 210 x 267 x 279 mm (l x p x a); nessun ritocco a mano (l'utente l'ha trovato già a posto)
+export: blender.exe --background <fit.blend> --python tools/blender/meshy_rigid_export.py -- wear_helmet_huscarl <out.glb> --bone B-head
+        RIGID 1318 vertici, tutti su B-head con peso 1
+colore: UltraTex dal concept senza ruggine marcata (prompt_id 11db77f5-29c9-4e3a-923f-fcae79a20f1f), albedo 1024 JPEG q85
+  ultratex_apply_color.py … --orm <roughness> <metallic> --metal-gain 0.8 --rough-floor 0.35 --fill-hidden --normal-from-color 2
+  (metallo 0,46, ruvidità 0,52; 125 facce coperte riempite)
+  v02: albedo 4K di UltraTex in HSV, saturazione x0,7 e valore x0,5 (luminanza 0,34 -> 0,175, come il concept), poi riapplicata con le stesse opzioni
+  sulla v01; la v01 aveva l'acciaio il doppio più chiaro di concept e bracciali (in gioco chiaro e azzurrino, icona argento)
+risultato: 2.580 tris (guida testa 2.500, +3%), colore + ORM + normal 1024, ~600 KB
+  WEAR ok wear_helmet_huscarl_male_model_v02.glb (2580 triangoli, texture 1024, metallo 0.46, pelle fuori 0)
+  CHECK ok; viewer: da solo, outfit huscarl, outfit base, picconata a metà
+hides: hair
+dettagli: A calotta con cresta centrale (B-head, mesh Meshy, fatto); A fascia della fronte in rilievo (fatto); A paraguance con rivetti (fatto);
+  C nodi incisi sulla fascia e graffi (colore + normal dal colore, fatto)
+limiti: testa senza regole di lunghezza; bordo basso sopra il mento, retro fino alla nuca
+differenze dal concept rimaste: il retro scende fino alla nuca (paranuca corto, nel concept finiva alla base del cranio);
+  qualche macchia di ruggine piccola; nessun nasale (come nel concept dell'outfit)
+versione alta (icona): art/blender/items/wear/huscarl/wear_helmet_huscarl_male_model_v02_hires.glb (stesso file)
+lavoro: art/blender/items/wear/huscarl/wear_helmet_huscarl_v02.blend, wear_helmet_huscarl_fit.blend (posa), mappe UltraTex 4K wear_helmet_huscarl_ultratex_*_v01_4k.png (albedo corretta: _albedo_v02_4k.png)
+icona: wear_helmet_huscarl_icon_v01.png
