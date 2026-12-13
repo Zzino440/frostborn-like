@@ -55,6 +55,10 @@ def parse():
                    help="tunica: spallacci rigidi a due lame sopra il guscio (tools/blender/armor_plates.py)")
     p.add_argument("--knees", action="store_true", help="braghe: ginocchiere a cupola sopra il guscio (armor_plates.py)")
     p.add_argument("--greaves", action="store_true", help="braghe: schinieri sopra il guscio (armor_plates.py)")
+    p.add_argument("--fingers", action="store_true",
+                   help="guanti: dita coperte (mano intera del corpo); pressatura e bake sulla scultura solo fino alle nocche")
+    p.add_argument("--bracers", action="store_true",
+                   help="guanti: lama del bracciale, costa del bordo e piastra del dorso della mano (armor_plates.py)")
     p.add_argument("--hem-at", type=float, default=0.0,
                    help="tunica: orlo della mesh pulita a questa altezza (quota sul v04) se la gonna di TRELLIS è bucata")
     p.add_argument("--tilt", type=float, default=0.0, help="cuffia: inclinazione dell'orlo in gradi, davanti più su")
@@ -308,7 +312,7 @@ def main():
         obj, caps = trousers(make_wear, a.tris)
     elif a.item == "gloves":
         # la fascia di TRELLIS, larga e squadrata, la stringe già fit_wear._place_gloves sull'avambraccio
-        obj, caps = make_wear["build_gloves"](), ()
+        obj, caps = make_wear["build_gloves"](a.fingers), ()
     elif a.item == "boots":
         obj, caps = make_wear["build_boots"](a.tris), ()
     elif a.item == "cap":
@@ -317,7 +321,14 @@ def main():
         obj, caps = make_wear["build_cap"](a.hem + 0.004, math.tan(math.radians(a.tilt)), a.tris), [(0.0, 2.0, 0.03)]
     else:
         obj, caps = tunic(a, sculpt, make_wear), ()
+    # dita del guanto: le dita della scultura hanno una posa loro e non combaciano, restano sulla mano del corpo
+    fingers = {v.index: v.co.copy() for v in obj.data.vertices
+               if a.fingers and abs((obj.matrix_world @ v.co).x) > a.hem - 0.01}
     missing = press(obj, sculpt, a.reach, a.clearance, skin, caps, Z(0.85) if a.item in ("trousers", "boots") else 0.0)
+    for i, co in fingers.items():
+        obj.data.vertices[i].co = co
+    if fingers:
+        print("BAKE dita: %d vertici lasciati sulla mano del corpo" % len(fingers))
     if a.item == "boots":  # la pelle sotto il piede spinge la suola in giù: torna sul pavimento
         mw, inv = obj.matrix_world, obj.matrix_world.inverted()
         for v in obj.data.vertices:
@@ -337,6 +348,8 @@ def main():
     print("BAKE vertici senza TRELLIS vicino: %d su %d" % (missing, len(obj.data.vertices)))
     if a.pauldrons:  # dopo press: le lame non vanno premute sulla scultura
         print("BAKE spallacci: %d triangoli" % _load("armor_plates")["pauldrons"](obj))
+    if a.bracers:
+        print("BAKE bracciali: %d triangoli" % _load("armor_plates")["arm_plates"](obj, a.fingers))
     if a.knees or a.greaves:
         print("BAKE ginocchiere %d, schinieri %d triangoli"
               % _load("armor_plates")["leg_plates"](obj, a.knees, a.greaves))

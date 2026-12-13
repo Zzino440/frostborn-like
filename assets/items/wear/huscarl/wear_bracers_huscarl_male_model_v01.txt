@@ -1,0 +1,23 @@
+wear_bracers_huscarl, corpo maschile, v01 (approvato 2026-12-13): mani dell'outfit raro huscarl (bracciali d'acciaio scuro a lame, guanti a piastre con le dita coperte)
+concept: art/concept/items/wear/huscarl/wear_bracers_huscarl_concept_v01.png
+metodo: skill asset-outfit (guanto dal corpo con le dita + bake delle normali da TRELLIS.2 fino alle nocche + bracciale e piastre rigide + colore UltraTex dal concept)
+TRELLIS.2 (trellis2_i2m): seed 100, --tris 60000 --tex 2048, prompt_id 55cd14af-9519-4916-9d5e-c948ee89c379, file: wear_bracers_huscarl_3d_c1_hires_00001.glb
+  (stesso seed, --tris 3000 --tex 1024: file wear_bracers_huscarl_3d_c1_00001.glb; una seconda scultura annullata su richiesta)
+finitura:
+  1. blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/bake_wear.py -- <trellis hires>.glb <cand>.glb --item gloves --name wear_bracers_huscarl --hem 0.735 --clearance 0.006 --fingers --bracers
+     (--fingers: make_wear.build_gloves(fingers=True), mano intera coi pesi delle dita, a 3 mm sulle dita, vertici delle dita rimessi dopo press;
+      --hem 0.735 = la scultura si taglia alle nocche, sulle dita il colore lo fa UltraTex;
+      --bracers: armor_plates.arm_plates, lama dell'avambraccio, bordo, piastra del dorso, una piastra per falange (dita 01-03, pollice 02-03), 892 tris)
+  2. tools/blender/slim_model.py -- <cand>.glb <slim>.glb --tex 1024
+  3. UltraTex: tools/blender/ultratex_prep_mesh.py sullo slim (mesh Z:/Comfy-Desktop/ComfyUI-Shared/input/3d/wear_bracers_huscarl_ut2.glb, concept wear_bracers_huscarl_concept_v01.png), run_workflow,
+     prompt_id 664a7b4b-ecff-41f7-8ee5-44f9b18e0869; file: Z:/Comfy-Desktop/ComfyUI-Shared/output/ultratex/wear_bracers_huscarl_ut2_albedo_00001.png (4096), _roughness_, _metallic_
+  4. tools/blender/ultratex_apply_color.py -- <slim>.glb wear_bracers_huscarl <wear_bracers_huscarl_ultratex_color.jpg 1024 q85> <out>.glb --orm <roughness 4K> <metallic 4K> --metal-gain 1.2 --rough-floor 0.35
+  5. inizio del bracciale portato da 0,566 a 0,554 (primo anello spostato di 1,2 cm verso il gomito, sfumato su 2,5 cm: partiva 1 mm oltre il taglio della manica)
+risultato: 2983 tris (sopra i ~2500 delle mani); colore, normal e ORM 1024 JPEG; 608 KB; parte a 0,554 (LENGTHS ok); hides hands, sleeve_end; niente split (slot mani)
+import: .import copiato dai guanti base (bone_map), senza uid
+versione alta (icone): art/blender/items/wear/huscarl/wear_bracers_huscarl_male_model_v01_hires.glb (bake 1024 + colore UltraTex 1024 PNG + ORM);
+  mappe UltraTex 4K accanto: wear_bracers_huscarl_ultratex_albedo_v01_4k.png, _roughness_, _metallic_
+scultura TRELLIS: art/blender/items/wear/huscarl/wear_bracers_huscarl_trellis_v01.glb; blend di lavoro: wear_bracers_huscarl_v01.blend
+dettagli: A lama del bracciale sulla metà bassa dell'avambraccio (fatta); A piastra del dorso (fatta); A piastre delle falangi (fatte, basse: da vicino si leggono poco); B bordo del bracciale (fatto, costa); C fascia incisa, rivetti, cuciture (normal map e colore)
+da rifinire: piastre delle dita più alte se servono; triangoli un po' sopra il budget; manca l'icona
+licenza: FLUX.2 Klein (concept e UltraTex) sotto FLUX Non-Commercial License: verificare l'uso commerciale prima di un rilascio a pagamento

@@ -226,3 +226,127 @@ def leg_plates(obj, knees=True, greaves=True):
     bm.to_mesh(obj.data)
     bm.free()
     return tk, tg
+
+
+# Braccia (bake_wear.py --bracers, bracciali huscarl), braccia in T col dorso della mano in alto (+z). Asse
+# dell'avambraccio = gomito (testa di B-forearm) → polso (testa di B-hand); della mano = polso → coda di B-hand.
+# (da, a: metri lungo l'asse dal polso, negativi verso il gomito; distanza dal guscio ai bordi; cupola al centro;
+#  arco ±° attorno al dorso; contorno tondo 0-1)
+BRACER_LAME = (-0.10, -0.012, 0.014, 0.006, 85, 0.0)  # lama bassa del bracciale, sopra il tubo, fino al polso
+BRACER_RIM = (None, 0.016, 0.007, 0.0, 178, 0.0)      # costa del bordo in cima al tubo (da = inizio del guscio)
+HAND_PLATE = (0.012, 0.072, 0.009, 0.006, 55, 0.5)    # piastra del dorso della mano, fino alle nocche
+BRACER_GRID, RIM_GRID, HAND_GRID = (5, 7), (2, 14), (4, 5)
+BRACER_FLAT, HAND_FLAT = 0.85, 0.9                    # quasi rigide sull'avambraccio e sulla mano
+# falangi (dita coperte): (da, a: frazioni dell'osso; distanza dal guscio; cupola; arco ±°; contorno tondo)
+FINGER_PLATE = (0.12, 0.92, 0.004, 0.002, 70, 0.3)
+FINGER_GRID, FINGER_RIM = (2, 3), 0.005
+FINGERS = ("indexFinger", "middleFinger", "ringFinger", "pinky")
+
+
+def _arm_lame(bm, deform, obj, shell, start, end, spec, grid_size, flat, bone=None):
+    """Una lama sul dorso del braccio: griglia proiettata dall'asse start→end sul guscio, scostata di off + dome.
+    `bone`: tutta sull'osso (falangi), invece dei pesi del guscio."""
+    tree, kd, weights = shell
+    mw, inv = obj.matrix_world, obj.matrix_world.inverted()
+    axis = (end - start).normalized()
+    front = Vector((0.0, 0.0, 1.0))
+    front = (front - axis * front.dot(axis)).normalized()
+    across = axis.cross(front)
+    a0, a1, off, dome, arc, roundness = spec
+    rows, cols = grid_size
+    grid, dirs = [], []
+    for i in range(rows):
+        o = start + axis * (a0 + (a1 - a0) * i / (rows - 1))
+        row, drow = [], []
+        r = -1 + 2 * i / (rows - 1)
+        width = 1 - roundness * (1 - math.sqrt(max(0.0, 1 - 0.75 * r * r)))
+        for k in range(cols):
+            u = -1 + 2 * k / (cols - 1)
+            th = math.radians(arc) * u * width
+            d = front * math.cos(th) + across * math.sin(th)
+            hit = tree.ray_cast(o, d)[0]
+            if hit is None:
+                hit = tree.find_nearest(o + d * 0.1)[0]
+            row.append(hit + d * (off + dome * max(0.0, 1 - r * r) * max(0.0, 1 - u * u)))
+            drow.append(d)
+        grid.append(row)
+        dirs.append(drow)
+    local = [[weights[kd.find(p)[1]] for p in row] for row in grid]
+    mean = {}
+    for row in local:
+        for w in row:
+            for g, v in w.items():
+                mean[g] = mean.get(g, 0.0) + v / (rows * cols)
+    verts = [[None] * cols for _ in range(rows)]
+    for i in range(rows):
+        for k in range(cols):
+            v = bm.verts.new(inv @ grid[i][k])
+            w = {obj.vertex_groups[bone].index: 1.0} if bone else local[i][k]
+            for g in set(w) | (set() if bone else set(mean)):
+                x = w.get(g, 0.0) if bone else (1 - flat) * w.get(g, 0.0) + flat * mean.get(g, 0.0)
+                if x > 1e-4:
+                    v[deform][g] = x
+            verts[i][k] = v
+    center = sum((p for row in grid for p in row), Vector()) / (rows * cols)
+    tris = 0
+    for i in range(rows - 1):
+        for k in range(cols - 1):
+            f = bm.faces.new((verts[i][k], verts[i + 1][k], verts[i + 1][k + 1], verts[i][k + 1]))
+            f.normal_update()
+            if (mw.to_3x3() @ f.normal).dot(dirs[i][k]) < 0:
+                f.normal_flip()
+            f.smooth = True
+            tris += 2
+    ring = ([(0, k) for k in range(cols)] + [(i, cols - 1) for i in range(1, rows)]
+            + [(rows - 1, k) for k in range(cols - 2, -1, -1)] + [(i, 0) for i in range(rows - 2, 0, -1)])
+    inner = {}
+    for i, k in ring:
+        v = bm.verts.new(inv @ (grid[i][k] - dirs[i][k] * (FINGER_RIM if bone else RIM)))
+        for g, w in verts[i][k][deform].items():
+            v[deform][g] = w
+        inner[(i, k)] = v
+    for n in range(len(ring)):
+        a, b = ring[n], ring[(n + 1) % len(ring)]
+        f = bm.faces.new((verts[a[0]][a[1]], verts[b[0]][b[1]], inner[b], inner[a]))
+        f.normal_update()
+        mid = (grid[a[0]][a[1]] + grid[b[0]][b[1]]) / 2
+        if (mw.to_3x3() @ f.normal).dot(mid - center) < 0:
+            f.normal_flip()
+        tris += 2
+    return tris
+
+
+def arm_plates(obj, fingers=False):
+    """Bracciali: lama bassa sul tubo, costa del bordo in cima e piastra del dorso della mano, per lato.
+    Restituisce i triangoli aggiunti."""
+    shell = _shell(obj)
+    arm = bpy.data.objects["Armature"]
+    world = [obj.matrix_world @ v.co for v in obj.data.vertices]
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    deform = bm.verts.layers.deform.verify()
+    tris = 0
+    for side, s in ((1, "L"), (-1, "R")):
+        elbow = arm.matrix_world @ arm.data.bones["B-forearm." + s].head_local
+        wrist = arm.matrix_world @ arm.data.bones["B-hand." + s].head_local
+        tip = arm.matrix_world @ arm.data.bones["B-hand." + s].tail_local
+        top = min(abs(p.x) for p in world if p.x * side > 0)  # inizio del guscio lungo il braccio
+        fore = (wrist - elbow).normalized()
+        # sull'asse dell'avambraccio le quote sono dal polso: la costa parte dall'inizio del guscio
+        rim = (-(abs(wrist.x) - top) + 0.002, -(abs(wrist.x) - top) + BRACER_RIM[1]) + BRACER_RIM[2:]
+        tris += _arm_lame(bm, deform, obj, shell, wrist, wrist + fore, BRACER_LAME, BRACER_GRID, BRACER_FLAT)
+        tris += _arm_lame(bm, deform, obj, shell, wrist, wrist + fore, rim, RIM_GRID, BRACER_FLAT)
+        tris += _arm_lame(bm, deform, obj, shell, wrist, tip, HAND_PLATE, HAND_GRID, HAND_FLAT)
+        if fingers:  # una piastra per falange, rigida sul suo osso (dita «a scaglie» dei guanti d'armatura)
+            bones = ["B-%s0%d.%s" % (f, n, s) for f in FINGERS for n in (1, 2, 3)] + ["B-thumb0%d.%s" % (n, s) for n in (2, 3)]
+            for name in bones:
+                b = arm.data.bones.get(name)
+                if b is None or name not in obj.vertex_groups:
+                    continue
+                head, tail = arm.matrix_world @ b.head_local, arm.matrix_world @ b.tail_local
+                length = (tail - head).length
+                spec = (FINGER_PLATE[0] * length, FINGER_PLATE[1] * length) + FINGER_PLATE[2:]
+                tris += _arm_lame(bm, deform, obj, shell, head, tail, spec, FINGER_GRID, 1.0, bone=name)
+    bm.to_mesh(obj.data)
+    bm.free()
+    return tris

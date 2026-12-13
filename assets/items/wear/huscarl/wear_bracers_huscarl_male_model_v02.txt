@@ -1,0 +1,20 @@
+wear_bracers_huscarl_male_model_v02 — guanto d'arme sulla mesh di base (approvato dall'utente il 2026-12-13)
+
+origine: concept art/concept/items/wear/huscarl/wear_bracers_huscarl_concept_v01.png (niente TRELLIS)
+metodo: mesh di base da script sul corpo v07, poi colore e ORM da UltraTex sulle UV della base
+  blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/gauntlet_base.py -- <out.glb>
+  - sottoguanto: mano del corpo da x 0,65 (stessa topologia e pesi), gonfiata 4 mm (2,5 mm sulle dita), Decimate 0,35
+  - polsino: da 0,552 a 0,718, rigido su B-forearm, tronco di cono levigato sulle stazioni, almeno 1 cm dalla pelle
+    in ogni direzione, orlo svasato, spessore 4 mm (parete interna anello per anello), 16 segmenti × 6 anelli
+  - piastra del dorso rigida su B-hand, una piastra per falange (dita 01-03, pollice 02-03), ognuna sul suo osso
+  - UV: polsino srotolato a cilindro (×1,7), interno ×0,5, resto smart project, pack
+colore: UltraTex (comfy/workflows/ultratex_texture_mesh.json), prompt_id 3d832d84-aa68-43e2-82f8-4a5ae67052ce,
+  mesh wear_gauntlet_base_ut4.glb (guanti in piedi affiancati, dorso verso la camera: script pair_pose nello
+  scratchpad della sessione, solo per UltraTex), albedo 1024 JPEG q88
+  ultratex_apply_color.py … --orm <roughness> <metallic> --metal-gain 0.6 --rough-floor 0.35 (metallo 0,46, ruvidità 0,63)
+risultato: 2.594 tris, colore + ORM 1024, nessuna normal map, 458 KB; LENGTHS ok (parte a 0,552), CHECK ok;
+  pelle fuori dal polsino a riposo 0/78 e 1/76 vertici (2 mm)
+hides: hands, sleeve_end
+versione alta (icona): art/blender/items/wear/huscarl/wear_bracers_huscarl_male_model_v02_hires.glb (stesso file)
+lavoro: art/blender/items/wear/huscarl/wear_bracers_huscarl_v02.blend, mappe UltraTex 4K wear_bracers_huscarl_ultratex_*_v02_4k.png
+da migliorare (v03): forme più fedeli al concept, vedi docs/character.md → «Bracciali `wear_bracers_huscarl`»

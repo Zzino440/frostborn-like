@@ -477,24 +477,33 @@ def build_boots(tris=900):
     return obj
 
 
-def build_gloves():
+def build_gloves(fingers=False):
     """Fasce di cuoio sull'avambraccio (sopra la manica della tunica) e guanti senza dita sul dorso e sul palmo.
-    Le dita restano scoperte: non nascondono nulla."""
+    Le dita restano scoperte: non nascondono nulla. `fingers`: guanto intero, dita comprese coi loro pesi e a 3 mm dalla
+    pelle (come nei giochi: il guanto è la mano del corpo gonfiata, così ogni dito si piega col suo; le mani del corpo
+    vanno nascoste)."""
     def keep(region, c, bone):
+        if fingers and region == "hands":
+            return True
         return ((region == "forearm" and abs(c.x) > X(0.51))
                 # tutta la mano fino al taglio delle nocche (il palmo vicino alle dita è pesato sulle dita: filtrando per
                 # osso il guanto restava bucato sul lato dell'indice), punta del pollice esclusa
                 or (region == "hands" and not bone.startswith("B-thumb03") and abs(c.x) < X(0.76)))
     def offset(p):
-        return 0.007 + 0.019 * _smoothstep(X(0.665), X(0.62), abs(p.x))
+        base = 0.007 + 0.019 * _smoothstep(X(0.665), X(0.62), abs(p.x))
+        f = _smoothstep(X(0.70), X(0.735), abs(p.x)) if fingers else 0.0
+        return base * (1 - f) + 0.003 * f
     cuts = []
     for s in (1, -1):
         # la fascia parte appena dentro l'orlo della manica della tunica (0,535): più su i due capi si incrociavano
         cuts.append(((s * X(0.53), 0, 0), (-s, 0, 0), lambda c, s=s: X(0.4) < c.x * s < X(0.59)))
-        cuts.append(((s * X(0.735), 0, 0), (s, 0, 0), lambda c, s=s: c.x * s > X(0.69)))
+        if not fingers:
+            cuts.append(((s * X(0.735), 0, 0), (s, 0, 0), lambda c, s=s: c.x * s > X(0.69)))
     # un solo cuoio: col confine tra due materiali per faccia l'orlo usciva frastagliato
-    obj = build_surface("gloves", keep, offset, cuts, 900, [("wear_gloves_leather", LEATHER)], lambda c: 0,
-                        smooth=4, clearance=0.005)
+    obj = build_surface("gloves", keep, offset, cuts, 1800 if fingers else 900, [("wear_gloves_leather", LEATHER)],
+                        lambda c: 0, smooth=4, clearance=0.005)
+    if fingers:
+        return obj
     # il guanto segue solo la mano, non le dita: sennò nel pugno l'orlo si strappa a punte
     names = {g.index: g.name for g in obj.vertex_groups}
     for v in obj.data.vertices:

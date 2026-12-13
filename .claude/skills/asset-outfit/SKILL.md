@@ -128,8 +128,24 @@ Regole:
 - Ogni voce A ha: nome, dove sta sul corpo, osso o ossa a cui si lega, quanto sporge (stima dal concept), triangoli
   previsti. I triangoli dei pezzi contano nel budget del PG vestito (passo 3): se serve, si tolgono al guscio con
   `--tris` (torso `huscarl` v01: guscio ridotto con `--tris 850`, 1769 triangoli in tutto di cui 248 di spallacci, come
-  la tunica `base`). Budget da rifissare con l'utente: il passo 3 dice sotto ~10k, ma il viewer conta già 13.520
-  triangoli visibili con l'outfit `base` e 14.599 con il torso `huscarl` (2026-12-12).
+  la tunica `base`). Budget: tabella «Triangoli: guida per slot» qui sotto.
+
+**Triangoli: guida per slot** (decisa con l'utente il 2026-12-13: «attenti alle prestazioni ma senza sacrificare
+troppo l'aspetto»). È una guida, non un tetto: un capo può sforare fino a ~20% se l'aspetto lo richiede (sagoma,
+pezzi A che si leggono, giunture senza buchi), dicendolo all'utente con il numero. Prima di tagliare guarda dove
+stanno i triangoli: si tolgono dove non si vedono (parti coperte, interno dei polsini, sottoguanto semplificato),
+non ai pezzi che danno carattere.
+
+| Slot | Guida | Esempio |
+|---|---|---|
+| torso | ≤ 5.000 | cotta `huscarl` v01: 1.769 |
+| braghe | ≤ 3.000 | braghe `huscarl` v01: 1.914 |
+| stivali | ≤ 2.500 | stivali `base`: 1.650 |
+| mani (guanti, bracciali) | ≤ 2.500 | guanto d'arme sulla base: 2.594 |
+| testa (cuffia, elmo) | ≤ 2.500 | cuffia `base`: 272 |
+| PG raro vestito (corpo visibile, testa, capelli, barba) | ≤ ~22.000 | — |
+
+Texture dei capi rari 1024 (colore e ORM, normal map se c'è), comuni 512. Un materiale per capo.
 - Se l'elenco A è **vuoto** dillo all'utente prima di procedere: o il capo è davvero liscio (succede nei `common`), o
   il concept è troppo piatto e conviene ritoccarlo (`asset-edit`) o rifarlo col punto 3 del passo 0.
 - L'elenco va nel `.txt` del modello approvato (riga `dettagli:` con tipo e stato di ogni voce) e si ricontrolla al
@@ -389,6 +405,7 @@ dell'outfit `base` (**da verificare**: aggiorna la riga quando il capo è fatto)
 | cuffia | `build_cap(hem, slope, tris)` (tutta su `B-head`) | `ITEMS["cap"]`: rigida (`rigid`), scala tra `--top` e `--hem`, stretta sulla testa nella fascia sopra l'orlo, inclinata di `--tilt` | **fatto** (2026-12-11): `--item cap --top 1.77 --hem 1.655 --tilt 8 --waist -1 --lift 1.4 --tris 2400`, 272 tris; `caps` 3 cm e vertici sotto l'orlo riportati sull'orlo; hides `hair` (i capelli spariscono, obbligatorio per lo slot testa) |
 | torso d'armatura (`huscarl`) | `build_tunic` (come la tunica) + `armor_plates.pauldrons` | come la tunica; `--cuff`/`--hem-at` a mano (maglia bucata) | **fatto** (2026-12-12, `wear_mail_huscarl` v01): `--cuff 0.655 --hem-at 0.74 --pauldrons --tris 850`, slim `--tex 1024`, UltraTex + `hem_tone.py` + `--orm`; hides torso, upperarm, forearm |
 | braghe d'armatura (`huscarl`) | `build_trousers` (come le braghe base) + `armor_plates.leg_plates` | concept **senza piedi** (orlo aperto alle caviglie): `--hem 0.10` (caviglia sul v04) invece di `--hem 0`, niente `--cut-below` | **fatto** (2026-12-12, `wear_trousers_huscarl` v01): `--item trousers --top 1.11 --hem 0.10 --waist -1 --tris 1100 --knees --greaves`, 1914 tris, slim `--tex 1024`, UltraTex + `--orm`; hides pelvis, thigh, shin |
+| bracciali e guanti a dita coperte (`huscarl`) | `build_gloves(fingers=True)`: mano intera coi pesi delle dita (a 3 mm sulle dita), niente taglio alle nocche + `armor_plates.arm_plates` | come i guanti; `--hem 0.735` taglia la scultura alle nocche: le dita di TRELLIS non stanno sulle nostre (pose diverse), dopo `press` i vertici delle dita tornano al loro posto (`BAKE dita: N vertici`) e il colore delle dita lo fa UltraTex | **fatto** (2026-12-13, `wear_bracers_huscarl` v01): `--item gloves --hem 0.735 --clearance 0.006 --fingers --bracers`, 2983 tris (bracciale e piastre 892), slim `--tex 1024`, UltraTex + `--orm`; hides hands, sleeve_end (il corpo non ha più le mani da mostrare) |
 
 `--lift` schiarisce i pixel di `cloth_mask`: per i capi non verdi sono tutti i non neri, quindi funziona anche sul
 cuoio (stivali: `--lift 2.0`). Per decidere il valore confronta la tinta media della texture cotta con quella del capo
@@ -416,7 +433,7 @@ cambiano la sagoma: per i prossimi pezzi parti dallo sporto del concept e contro
 | spallacci | `--pauldrons`: due lame per lato (spalla, poi braccio più fuori e sovrapposta), `LAMES`, griglia 4×6, bordo 1,2 cm, +248 tris | **fatto**: torso `huscarl` v01, approvato il 2026-12-12 (da rifinire: lama vicino al collo un po' alzata in corsa) |
 | piastra del petto, scarselle | lame sul busto e sulla gonna, legate a petto e bacino/cosce | piano |
 | ginocchiere, schinieri | `--knees --greaves` (`armor_plates.leg_plates`): lame davanti alla gamba sull'asse ginocchio→caviglia (davanti = -y), scostate ai bordi (`off`) più una cupola al centro (`dome`); ginocchiera a contorno tondo 5×5, 2,4 cm ai bordi + 2,4 di cupola, pesi `KNEE_FLAT` 0,3 (0,6 la staccava dal ginocchio in corsa); schiniere 5×6, ±60° (a ±75° dietro sporgevano alette), da sotto la ginocchiera a ~0,13 m, quasi rigido sullo stinco | **fatto**: braghe `huscarl` v01, approvate il 2026-12-12, 128 + 152 tris (schinieri solo davanti) |
-| bracciali | lame sull'asse dell'avambraccio (come `_leg_lame` di `leg_plates`) | piano |
+| bracciali, piastre delle dita | `--bracers` (`armor_plates.arm_plates(obj, fingers)`): lama sulla metà bassa dell'avambraccio (`BRACER_LAME`, davanti = +z, il dorso in T), bordo all'inizio (`BRACER_RIM`), piastra del dorso dal polso alle nocche (`HAND_PLATE`); con `--fingers` una piastra per falange (`FINGER_PLATE`, frazioni dell'osso; dita 01–03, pollice 02–03), rigida sul suo osso (`bone=`) | **fatto**: bracciali `huscarl` v01, approvati il 2026-12-13, 892 tris in tutto; piastre delle dita basse (da vicino si leggono poco) |
 | cintura e fibbia | fascia con spessore vero, scostata dal guscio (**non** a filo né a 4 mm: Problemi noti, "Cintura a chiazze") + fibbia | piano |
 | orli, polsini, scollo (B) | costa di spessore sul bordo del guscio | piano |
 
@@ -591,6 +608,8 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
   braccio sul guscio, bordo di spessore, pesi livellati) dopo `press` e prima di UV e bake: UltraTex li dipinge col
   resto. Griglia 4×6: +248 triangoli (5×8 ne faceva 400); con `--tris 850` il torso huscarl sta a 1769 come la
   tunica base. L'ORM di `--orm` si salva in JPEG (impacchettata finiva PNG nel .glb: 1,2 MB su 1,74).
+- **Guanti dalla scultura di TRELLIS usata direttamente** (2026-12-12, bracciali `huscarl`): la versione alta ridotta si rompe in schegge, quella bassa si accartoccia stretta sul braccio, senza stringerla non sta allineata. Le dita coperte si fanno dal corpo (`--fingers`), con le piastre come pezzi rigidi.
+- **Guanti che partono 1 mm oltre il taglio della manica** (`LENGTHS … parte a 0.566`): la mesh dei guanti si taglia a `X(0.53)` del v04, che sul v07 cade al limite della finestra 0,545–0,565. Bracciali v01: primo anello spostato di 1,2 cm verso il gomito sul glb finito (sfumato su 2,5 cm, UV invariate). Per il prossimo guanto conviene tagliare a `X(0.52)` in `build_gloves`.
 - **`comfy run` va sul cloud** (2026-12-12): dopo un `auth_login` a Comfy Cloud il `comfy run` da terminale manda il
   workflow al cloud (`"where": "cloud"`, lì i modelli TRELLIS non ci sono e fallisce in validazione; potrebbe anche
   spendere crediti). Si lancia sempre con `run_workflow` di comfy-mcp, che punta a `127.0.0.1:8188`.
@@ -599,5 +618,14 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
   sotto per farlo stare dentro (la cotta `huscarl` stretta a 6 mm sotto i guanti `base` a mani nude sembrava «a
   calza»). La parte coperta si mette in `wear_part_<zona>` con `split_wear.py` e il capo sopra la spegne (`hides`);
   basta che rispetti le lunghezze delle «Regole dei capi».
+
+- **Pelle che esce dall'orlo di un polsino rigido** (2026-12-13, guanto d'arme sulla base): non erano i pesi (pelle e
+  polsino tutti su `B-forearm`) ma la forma. Il polsino era un'ellisse grande quanto il riquadro della sezione del
+  braccio: l'ellisse sta dentro il riquadro, la pelle no, e sulle diagonali usciva. Ora ogni vertice dell'anello sta
+  ad almeno `MIN_CLEAR` (1 cm) dalla pelle nella sua direzione. Controllo numerico: raggio dall'asse dell'avambraccio
+  per ogni vertice della pelle sotto il polsino contro la parete (0 vertici fuori).
+- **Polsino a zig-zag** (stesso capo): profilo preso stazione per stazione dalla sezione del corpo, che è rumorosa
+  (polso, pollice). Centro e raggi si levigano con una retta sulle stazioni; la parete interna va fatta anello per
+  anello (dritta tra il primo e l'ultimo sbucava dove il polsino si stringe).
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).
