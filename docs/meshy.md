@@ -1,0 +1,101 @@
+# Meshy nel flusso degli asset: piano di prova
+
+Iniziato il 2026-12-13. Abbonamento Pro dell'utente, server MCP remoto `meshy` in `.mcp.json` (login con `/mcp`). Voci aperte in `TODO.md` → «Urgente»; standard attuale dei capi in `docs/character.md` → «Standard dei capi».
+
+**Obiettivo**: usare tutto quello che Meshy dà di più, senza che i passi del flusso attuale lo peggiorino.
+
+**Crediti**: ogni passo a pagamento si mostra prima (input, parametri, costo) e parte solo con l'ok dell'utente; niente rigenerazioni senza aver capito il difetto. Gli input si preparano gratis in locale (Klein, Blender).
+
+**Metodo riproducibile (2026-12-13)**: concept bloccato sul corpo → Meshy multi-vista → `meshy_fit_simple.py` → UltraTex →
+taglio e controlli. Passi M1–M7, prompt, parametri e problemi: `docs/meshy-skill-draft.md` (da copiare nella skill
+`asset-outfit` come `references/meshy.md` più la scelta «standard o Meshy»). Strumenti: `tools/blender/body_views.py`,
+`tools/meshy/clean_views.py`, `tools/blender/meshy_fit_simple.py`, `tools/blender/pose_check.py`. Risultato: torso
+`huscarl` v04 (`assets/items/wear/huscarl/wear_mail_huscarl_male_model_v04.glb`, `WEAR ok`, 5.057 tris, metallo
+0,52), nel `.tres` al posto della v03, da approvare.
+
+## Cosa offre Meshy (dal server MCP, 2026-12-13)
+
+| Strumento | Costo | Uso per noi |
+|---|---|---|
+| `image_to_3d` | 20 forma (+5 geometria 2k/4k), +10 texture | scultura o pezzo da un'immagine |
+| `multi_image_to_3d` | come sopra | 2–4 viste: retro e lati fedeli |
+| smart topology (`meshy-t3-preview`, `t2.5`) | 10 / 5 | mesh già bassa (quad o tri) a un numero di facce scelto, senza remesh |
+| `texture_model` | 10 (2k/4k), 15 (8k) | texture PBR su un modello Meshy o su un **nostro GLB caricato** (da verificare se tiene le UV) |
+| `remesh_model` | 5 | porta un modello a budget e topologia scelti, tiene la texture |
+| `rig_model` / `animate_model` | 5 / 3 | scheletro suo: non per i capi; da valutare per il PG |
+| `create_upload`, `get_task`, `download_model`, `get_balance` | gratis | download illimitati sul Pro |
+
+Non nel server MCP (solo API web): `add_low_poly`, `remove_lighting`.
+
+## Prova 1: torso `huscarl` come scultura (fatta, 25 crediti)
+
+`image_to_3d` dal concept approvato `wear_mail_huscarl_concept_v01.png`, meshy-7.5, geometria 4k, senza texture (task `01a27119-c35f-77dc-9b21-cd8fb3f5f2d3`, file in `comfy/output/meshy/`).
+- Molto meglio di TRELLIS seed 100: niente buchi, maglia ad anelli, nodi incisi, rivetti, retro credibile da una sola vista.
+- Mesh: un blocco unico **pieno** e chiuso, pezzi fusi, 3,7 M tris → ottima come scultura per il bake, non come mesh da gioco.
+- Difetto: pettorale con forme un po' femminili.
+
+## Prova 2: lo stesso torso nel nostro flusso (gratis, in corso)
+
+- **Variante A**: `bake_wear.py` con la scultura Meshy ridotta al posto di TRELLIS, parametri della v01 (`--cuff 0.655 --hem-at 0.74 --pauldrons --tris 850`), poi UltraTex, taglio e `WEAR ok`. Confronto con la v03 approvata.
+- **Variante B**: strato morbido solo per la maglia; pettorale, spallacci, falde e cintura presi dalla geometria di Meshy, ridotti al budget, rilievi cotti dalla 4k.
+- **Scala della qualità**: stessa inquadratura e luce dopo ogni passo (Meshy grezzo → adattato al corpo → guscio premuto → bake 2048 / 1024 → slim JPEG → UltraTex → gioco), per vedere quale passo perde dettaglio.
+- Nota: con la scultura da 400 k tris `bake_wear.py` impiega minuti (Python vertice per vertice). Per una texture 1024 ne bastano ~150 k.
+
+Dove il flusso attuale può perdere qualità di Meshy:
+1. il guscio dal corpo (~850 tris) si preme sulla scultura: il volume di pettorale, falde e cintura finisce solo nella normal map;
+2. texture a 1024 (budget mobile dei rari): limite di risoluzione del dettaglio.
+
+**Risultato variante A (2026-12-13)**: `art/_inbox/wear_mail_huscarl_meshy/` (`candA.glb`, `candA.log`, scala `ladder_A.png`). Scultura ridotta a 150 k (`comfy/output/meshy/huscarl_mail_meshy_sculpt_150k.glb`); con 400 k il bake non finiva in 10 minuti. 1.689 tris; 219 vertici su 774 senza scultura vicina (maniche in alto). **Due passi pensati per TRELLIS rompono Meshy**:
+- `fit_wear.fit` (scultura deformata verso proporzioni e posa del corpo): il pettorale si accartoccia, le piastre si storcono;
+- `drop_inner_wall` (toglie la parete interna di TRELLIS): Meshy ha una superficie sola, così toglie 36.093 facce vere e le maniche escono sfilacciate.
+Il guscio premuto poi copia questi difetti nella normal map. Conclusione: la scultura Meshy non va passata da `bake_wear.py` così com'è; meglio farla nascere della nostra misura (sotto).
+
+**Concept sulla sagoma (2026-12-13, gratis)**: render del corpo v07 a riposo (T) davanti e dietro → Klein lo veste col torso huscarl → Klein toglie il corpo → mani tolte riempiendo il fondo. File e catena in `art/_inbox/wear_mail_huscarl_meshy/silhouette/` (`edit_log.txt`, `meshy_front.png`, `meshy_back.png`). Problemi trovati: il retro va descritto esplicitamente (sennò Klein rifà il davanti); «hollow inside / interior» nel prompt di rimozione apre un buco tra le falde del retro (toglierlo); Klein allunga la figura in verticale (~10%), da correggere in Blender con punti misurati. `multi_image_to_3d` dal server MCP non ha `geometry_resolution`: geometria standard.
+
+**Prova 2b: Meshy dalla sagoma (2026-12-13, 20 crediti)**: `multi_image_to_3d` fronte + retro, meshy-7.5, senza texture (task `01a27136-3fd1-71ba-9145-4e0184d33f78`, `comfy/output/meshy/huscarl_mail_silhouette_meshy75_shape.glb`, confronto `huscarl_mail_compare2.png`). Petto maschile e piatto, maniche dritte a T come il corpo a riposo, retro fedele al disegno (schienale liscio, due falde, rivetti); maglia meno fine (geometria standard); ancora un blocco unico pieno (3,3 M tris).
+Messo sul corpo **senza deformarlo** (solo scala per asse + spostamento da punti misurati: polsi, spalle, orlo; `align_*.png`/`.glb` in `art/_inbox/wear_mail_huscarl_meshy/`): pelle fuori dall'armatura 31% dei vertici coperti (prova 1: 26%). Cause: Klein aveva allungato il busto, quindi a spalle e orlo giusti le maniche restano ~8 cm sotto le braccia; profondità troppo stretta dietro (la schiena esce dallo schienale). Una trasformazione sola non basta: i pezzi rigidi (pettorale, spallacci, falde, cintura) si possono mettere a posto ognuno col suo spostamento, le maniche di maglia no.
+**Remesh e ritaglio (2026-12-13, 5 crediti)**: `remesh_model` a 30.000 tris (task `01a2713b-298e-7140-85aa-674e8a1d6006`, `comfy/output/meshy/huscarl_mail_silhouette_30k.glb`). Il GLB ha i vertici divisi alle cuciture UV (478 pezzi): saldati è ancora **un pezzo solo chiuso**, piastre fuse con la maglia. Ritaglio lungo gli spigoli vivi (> 45°, `seg_45.png`): escono separati cintura, parte bassa del pettorale, falde, schienale e uno spallaccio; parte alta del pettorale e l'altro spallaccio restano attaccati alle maniche. Strumento adatto: **Auto Split** di Meshy (`by_parts` con i nomi dei pezzi, 10 crediti, modelli Meshy 6/7), che il server MCP remoto non ha: serve l'API REST o il server locale (con chiave API).
+
+**Auto Split (2026-12-13, 10 crediti)** via REST (`tools/meshy/meshy_api.py`, chiave in `MESHY_API_KEY` dell'utente; il server MCP remoto non ha lo split, il locale è deprecato): `POST openapi/v1/print/split` con `input_task_id` = remesh 30k, `mode: by_parts`, prompt «breastplate, backplate, left pauldron, right pauldron, belt, front fauld plates, back fauld plates, chainmail shirt» (task `01a27141-0043-724f-9835-cbcc386df609`, `comfy/output/meshy/huscarl_mail_silhouette_30k_split.glb`, `art/_inbox/wear_mail_huscarl_meshy/split_parts.png`). Accetta modelli meshy-7.5 (il server locale diceva solo 6/7/7.1). Esce in **15 pezzi chiusi**: 2 spallacci, 2 maniche di maglia, pettorale + schienale in un pezzo, cintura, 7 falde, gonna di maglia; ~34.000 tris in tutto. Superfici bitorzolute e spigoli ammorbiditi (lo split è pensato per la stampa e richiude ogni pezzo): la forma c'è, il dettaglio va cotto dalla versione alta.
+
+**Pezzi sul corpo (2026-12-13, gratis)**: `tools/blender/meshy_wear.py` (generico: allineamento globale con profondità dal petto, pezzi morbidi tolti, pezzi rigidi ridotti con normali sistemate e cotte dalla versione alta su GPU, poi ogni pezzo spostato ±6 cm e scalato attorno al suo osso finché la pelle vicina — entro 5 cm — sta ad ARMOR_CLEAR, al 90° percentile; strato dal corpo con `make_wear.build_tunic`) e `tools/blender/pose_check.py` (riposo e posa di corsa, Workbench o EEVEE con normal map). Risultato `art/_inbox/wear_mail_huscarl_meshy/plates/candB_*` : 5.440 tris (strato 1.441 + pezzi 3.999), un minuto di macchina. Funziona in posa (pezzi rigidi sull'osso, strato con i pesi della pelle). Correzioni del 2026-12-13 (sera): la ricerca premiava «più pelle vicina», cioè il pezzo sepolto nel corpo (spallacci dentro il deltoide, scala 1,5): ora vince meno scala e meno spostamento (`MOVE_COST`), griglia ±12 cm poi fine; i pezzi che girano attorno all'osso (cintura, pettorale, collarino) sono «anelli» e si allargano solo in orizzontale; distanza minima dalla pelle = strato morbido + 5 mm (la cintura finiva sotto la maglia); scala minima 0,97 (le falde si stringevano). Risultato: scale 0,97–1,19, spallacci proporzionati, cintura sopra la maglia (`candB_pose_eevee.png`). Restano: falde a cuscino (split sul remesh), spazio di maglia tra pettorale e cintura (allineamento globale in altezza, dall'allungamento di Klein). Prima di queste correzioni: Problemi: spallacci scalati ~1,5 (finivano dentro il braccio: l'allineamento globale li porta ~8 cm troppo bassi), falde «a cuscino» (lo split, fatto sul remesh da 30k, rende spesse le piastre sottili), cintura e collarino senza adattamento (nessuna posizione valida), colore ancora da fare (UltraTex o texture Meshy). Errori trovati e corretti nello script: scala gonfiata contando pelle lontana dal pezzo; normali dello split verso l'interno (rilievo cotto al contrario); facce piatte (rilievo a triangoloni).
+
+**Fino in fondo (2026-12-13, sera, gratis)**: candidato `art/_inbox/wear_mail_huscarl_meshy/plates/candB_ut_fill.glb` (5.440 tris, colore UltraTex 1024 dal concept sulla sagoma, ORM `--metal-gain 1.2 --rough-floor 0.35 --fill-hidden`), nel character viewer con braghe e bracciali `huscarl` (`viewer_candB_vs_v03.png`). **Esito: peggio della v03.** Diagnosi rivista: (1) `global_align` scala per asse (x 0,736, z 0,539): il capo esce schiacciato del ~27% in altezza, da qui pettorale «a botte» e maniche basse; Meshy era fedele alle viste (bbox 1,90 × 1,48 come l'immagine), è il disegno di Klein che non stava su spalle e orlo del corpo. Un pezzo Meshy va messo con **una scala uniforme** e uno spostamento presi dalla scala nota del render, mai per asse; se il concept non sta sulle linee del corpo si corregge l'immagine, non la mesh. (2) Strada sbagliata per un pezzo da gioco: 7.5 → remesh 30k → Auto Split (fatto per la stampa) → riduzione in Blender → `smart_project` danno isole UV a pezzetti e piastre molli; le istruzioni di Meshy dicono smart topology (`meshy-t2.5`/`t3-preview` con `target_polycount`) per un asset con budget di facce. Quindi la prova dice che **questa** catena non va, non che i pezzi di Meshy non arrivano in gioco. Maglia buona (UltraTex la dipinge bene sullo strato dal corpo); piastre lisce e quasi nere, senza ruggine, bordi e rivetti, pettorale «a botte», bordi degli spallacci rotti. Il dettaglio di Meshy non arriva in gioco: lo split sul remesh da 30k ammorbidisce tutto, il rilievo cotto non si vede alla distanza del viewer, UltraTex sulle piastre dà un grigio piatto.
+Correzioni trovate per strada (nello script, valgono per ogni capo):
+- pezzi ad anello (cintura, pettorale, collarino) messi a posto confrontando per spicchi il contorno esterno del pezzo e quello della pelle (`fit_ring`), anche stringendoli: con i raggi la geometria lasciata dallo split dentro i pezzi falsava le misure e la cintura scivolava sui fianchi;
+- normali dei pezzi girate verso fuori col test di parità (`outward_normals`, 407 facce): `normals_make_consistent` lasciava ~1.400 facce verso dentro, dipinte come «coperte» da `--fill-hidden` e invisibili in Godot;
+- colori dei vertici tolti (Auto Split colora ogni pezzo per la stampa, lo strato eredita quelli del corpo): il glTF li moltiplica col colore (piastre viola e marroni, maglia nera);
+- UV unica per strato e pezzi e un materiale solo con colore base su immagine, come vuole `ultratex_apply_color.py`;
+- un `.glb` di capo nuovo in Godot vuole nel `.import` la `retarget/bone_map` `humanpack_bone_map.tres` come gli altri capi, sennò le ossa non si legano e il capo esce enorme.
+Prova nel viewer: `data/items/wear/wear_mail_huscarl_meshy_candB.tres` e `assets/items/wear/huscarl/wear_mail_huscarl_male_model_meshy_candB.glb` (+ texture), solo locali, da togliere.
+Prossimi tentativi possibili, a pagamento: split sulla versione alta (10 crediti, forma delle falde) e colore dalla texture di Meshy (`texture_model` sul modello multi-vista, ~10 crediti) cotto sui pezzi al posto di UltraTex. Strada alternativa: Meshy per le **mesh di base** degli slot (`TODO.md` → "Urgente"), lasciando dettaglio e colore al flusso attuale.
+
+**Indicazione**: modello ibrido = strato di maglia dal corpo (come oggi, maniche comprese) + pezzi rigidi ritagliati dal modello Meshy, ognuno messo a posto senza deformarlo e su un osso solo, rilievi cotti dalla versione alta. Per i passi in Python usare la versione leggera di Meshy (`remesh_model`, 5 crediti); la versione alta solo per il bake (codice C di Blender, veloce anche con milioni di triangoli).
+
+## Prova 3: primo pezzo rigido «pronto da Meshy», elmo `wear_helmet_huscarl` (piano)
+
+Pezzo rigido su un osso solo (`B-head`), ancora da fare: il caso più semplice per misurare quanto di Meshy si usa direttamente.
+
+1. **Sagoma della testa del PG** (gratis): render ortografici della testa del corpo v07 a riposo, davanti / lato / dietro, grigio neutro, sfondo chiaro, scala in metri nota.
+2. **Concept dell'elmo sulla nostra testa** (gratis, Klein, skill `asset-edit`): l'elmo del concept dell'outfit (calotta tonda, fascia della fronte coi nodi, nasale, paraguance) disegnato sopra i tre render; poi la testa tolta («ghost mannequin», interno vuoto). Le viste hanno così misura e posizione della nostra testa. Approvazione dell'utente.
+3. **Meshy, forma** (~25 crediti, ok dell'utente): `multi_image_to_3d` con le viste, meshy-7.5, geometria 4k, senza texture. Controllo: pezzi, pareti, cavo/pieno, sagoma contro le viste.
+4. **Meshy, colore** (~10 crediti, ok dell'utente, solo se la forma va): `texture_model` meshy-7 PBR con il concept come riferimento; confronto con UltraTex sulla stessa mesh.
+5. **Budget** (~5 crediti o gratis): `remesh_model` a ~1.500–2.500 tris (guida testa 2.500, `wear_rules.py`) tenendo la texture, oppure riduzione in Blender + bake dalla 4k; si sceglie con la scala della qualità.
+6. **Nel gioco** (gratis): posizionato con la scala dei render del passo 1, peso 1 su `B-head`, `hides` dei capelli, `wear_check.py` → `WEAR ok`, viewer (fermo, corsa, colpi).
+7. **Esito**: se il pezzo arriva al passo 6 senza ritocchi a mano, i pezzi rigidi passano a Meshy (spallacci, pettorale, falde, stivali a piastre), uno per generazione; si aggiornano la skill `asset-outfit` e `docs/character.md` → «Standard dei capi». Poi le basi degli slot e il rig del PG.
+
+Costo stimato della prova 3: ~40 crediti.
+
+**Avanzamento (2026-12-13, sera)**: scelta come prima **base di slot con Meshy** (testa = un pezzo, un osso, niente split). Passi 1–2 fatti, gratis: elmo sulla testa del PG e testa tolta (`art/_inbox/wear_helmet_huscarl/`, `edit_log.txt`, `helmet_inputs_front.png`). Linea del collo proposta: bordo basso dell'elmo sopra il mento (prompt: paraguance fino alla mandibola, retro fino alla base del cranio, niente paranuca). Misure sul render (0,410 mm/px): 210 × 276 mm, centrato (0,6 mm), 61 mm sopra il cranio, paraguance 8 mm sopra il mento. Strada cambiata dopo la prova 2: **smart topology** da una vista (`meshy-t2.5`, `target_polycount` vicino alla guida della testa, senza texture, 5 crediti) invece di 7.5 + remesh; versione alta solo per il bake se manca il rilievo. In gioco: una scala uniforme e uno spostamento dalla scala del render, peso 1 su `B-head`. Limite da sapere: un elmo da Meshy è una mesh fissa, non segue `ARMOR_CLEAR` né i numeri delle ricette come `gauntlet_base.py`.
+
+## Dopo, se Meshy diventa il flusso
+
+- Adattamento al corpo con strumenti nativi di Blender (Data Transfer per i pesi, Shrinkwrap per premere il guscio) o numpy: da minuti a secondi.
+- Concept di ogni capo disegnato sulla sagoma del nostro PG, così i modelli nascono della misura giusta.
+- Skill: aggiornare `asset-outfit` (o una skill `asset-meshy` se il flusso diventa a sé), con i parametri che hanno funzionato.
+
+**Concept bloccato sul corpo (2026-12-13, 20 crediti)**: render del corpo **intero** nell'inquadratura (`body_views.py` con ortografica 2,2 m, centro z 1,0; coi piedi tagliati Klein reinquadrava e allungava la figura) e prompt «la figura non si muove» (`art/_inbox/wear_mail_huscarl_meshy/silhouette/full/edit_dress_*_lock.txt`): mani e piedi coincidono col render al pixel. Retro: chiedere la gonna «tubo chiuso, non pantaloncini» e lo schienale fino alla cintura. Lato: con la posa a T Klein gira il braccio in avanti (due seed); funziona dal render **senza braccia** (resta una manichetta pendente). Tre viste a `multi_image_to_3d` meshy-7.5 senza texture (task `01a27170-83ba-704e-aadc-ad4e6fbbbd41`, `comfy/output/meshy/huscarl_mail_locked3_shape.glb`).
+Messo sul corpo con `tools/blender/meshy_fit_simple.py`: una scala uniforme (0,76) e uno spostamento presi dall'ingombro delle viste, pelle che buca spinta fuori a 1,2 cm (721 vertici su 4.002), pesi copiati dalla pelle; nessuna ricerca per pezzi, un minuto. A riposo calza (`locked/candC_pose.png`). In posa: spallacci e piastre si piegano coi pesi della pelle (servono rigidi su un osso: ritaglio dei soli spallacci), gonna che si apre tra le gambe, maniche voluminose.
+Migliorie di `meshy_fit_simple.py` (stessa sera, gratis): tolti i tappi che Meshy mette ai capi pieni (pavimento sotto la gonna, polsi, collo: 41 facce), maniche di maglia al più 3 cm dalla pelle (482 vertici; Meshy arrivava a 13), spallacci rigidi (metà spalla, metà braccio), gonna sotto l'anca col peso al bacino, 5.959 tris (guida 5.000 +20%), normali cotte su GPU dalla versione alta (mezzo milione di tris, raggio 12 cm). Colore UltraTex dal concept bloccato davanti (`ultratex_apply_color.py --orm … --metal-gain 1.2 --rough-floor 0.35`: metallo 0,56, sotto `METAL_MAX`): `locked/wear_mail_huscarl_male_model_candC_ut.glb`, `locked/candC_ut_pose.png`. Resta: nella posa di prova (coscia 40° avanti) la coscia esce davanti dalla gonna; da vedere con le animazioni vere nel viewer.
+`ultratex_apply_color.py` ora trova l'immagine del colore anche con un nodo MIX in mezzo (colori dei vertici del glTF).
+Spigoli e strappi (stessa sera): venivano dalla riduzione in un salto solo (500 k → 6 k: punte e triangoli rotti) e dalle maniche tirate al braccio anche sotto gli spallacci (strappo alla giunzione). Ora riduzione a scalini (60 k, 15 k, 6 k), via i triangoli degeneri, levigatura Laplaciana che conserva il volume; maniche tirate con attenuazione, spallacci esclusi, vertici mossi levigati (`locked/candC_close2.png` contro `candC_close.png`). Poi: niente spinta fuori dalla pelle sopra la base del collo (punte del collarino) e pavimento tolto fino all'orlo. L'«orlo doppio» visto sotto la gonna è il retro, più lungo di ~5 cm come nel concept.

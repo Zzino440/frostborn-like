@@ -28,6 +28,10 @@
         "mcp-for-blender"
       ],
       "env": {}
+    },
+    "meshy": {
+      "type": "http",
+      "url": "https://mcp.meshy.ai/mcp"
     }
   }
 }

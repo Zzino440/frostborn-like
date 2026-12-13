@@ -2,6 +2,15 @@
 
 Idee e lavori rimandati. Lo stato del lavoro corrente sta in `CLAUDE.md` → "Stato del lavoro".
 
+## Urgente
+
+Meshy (abbonamento dell'utente dal 2026-12-13; server MCP remoto `meshy` in `.mcp.json`, login con `/mcp` → Authenticate). **Crediti: ogni generazione conta.** Prima di lanciarne una: input controllato (viste, sfondo, niente ombre), parametri scritti e mostrati all'utente con il costo; mai rigenerare senza aver capito cosa è andato storto e senza l'ok dell'utente. Preferire le operazioni gratuite in locale (Klein, Blender) per preparare gli input. **Piano e risultati delle prove: `docs/meshy.md`.**
+
+- [ ] **Meshy nel flusso dei capi, prova sull'outfit `huscarl`**: capire cosa ci fa risparmiare lavoro e cosa alza la qualità: multi-vista (2–4 viste del capo) al posto di TRELLIS, geometria 2k/4k per le normali, pezzi rigidi (piastre, elmo) usati direttamente come mesh invece delle ricette da script, texture PBR di Meshy contro UltraTex, `texture_model` sulle nostre UV, `remesh_model` nel budget. Esito → skill `asset-outfit` e `docs/character.md` → «Standard dei capi».
+  - Prova 1 (2026-12-13, 25 crediti, task `01a27119-c35f-77dc-9b21-cd8fb3f5f2d3`): torso `huscarl` da `wear_mail_huscarl_concept_v01.png`, `image_to_3d` meshy-7.5, geometria 4k, senza texture (`comfy/output/meshy/huscarl_mail_meshy75_4k_shape.glb`, confronto `huscarl_mail_compare.png`). Molto meglio di TRELLIS seed 100: niente buchi, maglia ad anelli leggibile, nodi incisi, rivetti, retro inventato in modo credibile. Mesh: un pezzo solo, chiuso e **pieno** (3,7 M tris, 0 bordi aperti; TRELLIS: 1.431 pezzi a doppia parete bucata) → come scultura per il bake è ottima; come mesh da gioco i pezzi sono fusi, da tagliare. Pettorale con forme un po' femminili. Prossimo (gratis): bake delle normali sullo strato del torso e confronto con la v03.
+- [ ] **Basi degli slot con Meshy**: controllare se Meshy dà mesh di base migliori di quelle da script (`gauntlet_base.py`; piedi, testa, torso ancora mancanti) → `docs/character.md` → «Standard dei capi».
+- [ ] **Rig migliore del PG con Meshy** (più avanti): valutare `check_rigging` / `rig_model` / animazioni di Meshy rispetto allo scheletro MPFB e ai pacchetti Human (`docs/character.md` → «Locomozione dal pacchetto Human»).
+
 ## Verso il giocabile (roadmap)
 
 Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge un anello: raccogli → costruisci → resisti → esplori → raccogli meglio.

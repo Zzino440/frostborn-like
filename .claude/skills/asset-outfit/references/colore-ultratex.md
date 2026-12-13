@@ -49,3 +49,8 @@ Stessi due passi sulla versione alta. Poi UltraTex sulla mesh corretta (nome nuo
 
 Attenzione: la passata di colore dell'outfit (passo 8, `passata-finale.md`: `shade_outfit.py` senza `--rough-only`)
 ricolora verso le tinte comuni e sovrascriverebbe il colore UltraTex: non lanciarla su un capo colorato da UltraTex.
+
+Problema noto (2026-12-13): `ultratex_apply_color.py` cercava l'immagine del colore seguendo solo il primo ingresso dei
+nodi; con i colori dei vertici nel `.glb` l'import mette un nodo MIX in mezzo e lo script andava in `IndexError`. Ora
+segue qualsiasi ingresso collegato. I colori dei vertici però moltiplicano il colore anche in gioco: toglierli dal capo
+prima dell'export (lo strato ricavato dal corpo li eredita).

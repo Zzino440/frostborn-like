@@ -24,8 +24,8 @@ bpy.ops.import_scene.gltf(filepath=src)
 obj = bpy.data.objects[name]
 bsdf = next(n for n in obj.data.materials[0].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
 tex = bsdf.inputs["Base Color"].links[0].from_node
-while tex.type != "TEX_IMAGE":
-    tex = tex.inputs[0].links[0].from_node
+while tex.type != "TEX_IMAGE":  # in mezzo può esserci un MIX (colori dei vertici): l'immagine è su un ingresso qualsiasi
+    tex = next(i.links[0].from_node for i in tex.inputs if i.is_linked)
 print("OLD", tex.image.name, tuple(tex.image.size))
 tex.image = bpy.data.images.load(img_path)
 print("NEW", tex.image.name, tuple(tex.image.size), tex.image.file_format)
