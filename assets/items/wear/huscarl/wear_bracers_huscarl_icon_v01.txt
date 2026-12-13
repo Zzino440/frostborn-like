@@ -1,0 +1,4 @@
+wear_bracers_huscarl icona v01 (approvata 2026-12-13)
+origine: art/blender/items/wear/huscarl/wear_bracers_huscarl_male_model_v03_hires.glb
+script: tools/blender/render_icon.py --wear --pair --no-rim (set fisso dei vestiti, paio in piedi; --no-rim lascia l'acciaio in cima)
+risultato: 256x256 PNG RGBA

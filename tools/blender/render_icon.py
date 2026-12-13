@@ -10,7 +10,8 @@ Usa la versione alta del modello (art/blender/.../*_hires.glb).
 --toward = inclina la testa dell'oggetto verso la camera (default 0). Solo per oggetti che si riconoscono dalla faccia in testa
            (tronchetto: la sezione tonda con gli anelli, 40); attrezzi, armi e il resto restano a 0.
 --wear = vestiti (glb di asset-outfit, capo in piedi nella posa del corpo): niente diagonale, capo dritto girato di 3/4
-         (WEAR_ROLL_DEG); --pair = paio separato per lato (fasce/guanti): i due pezzi in piedi, affiancati, dorso verso la camera.
+         (WEAR_ROLL_DEG); --pair = paio separato per lato (fasce/guanti): i due pezzi in piedi, affiancati, dorso verso la camera;
+         --no-rim con --pair: lascia il colore vero in cima (senza, l'ultimo cm e mezzo diventa cuoio medio).
 --arms-down <gradi> = vestiti a maniche lunghe: braccia dello scheletro abbassate di tanti gradi dalla T (torso huscarl
          45: in T il capo era largo e piccolo nell'icona).
 --check = immagine di controllo: l'icona su sfondo scuro e chiaro, a 256 e a 64 px.
@@ -34,6 +35,7 @@ check = args[args.index("--check") + 1] if "--check" in args else None
 toward = float(args[args.index("--toward") + 1]) if "--toward" in args else 0.0
 wear = "--wear" in args
 pair = "--pair" in args
+rim_fix = "--no-rim" not in args   # --no-rim: niente cuoio in cima (capi con orlo di metallo, es. bracciali v03)
 arms_down = float(args[args.index("--arms-down") + 1]) if "--arms-down" in args else 0.0
 WEAR_ROLL_DEG = -25.0  # vestiti: girati di 3/4, lato sinistro del PG verso la camera
 PAIR_TURN_DEG = 20.0   # --pair: ogni pezzo girato verso l'esterno
@@ -105,7 +107,7 @@ if pair:
         top = min(abs(v.co.x) for v in bm.verts)
         layer = bm.verts.layers.float.new("rim")
         for v in bm.verts:
-            v[layer] = max(0.0, min(1.0, (top + 0.018 - abs(v.co.x)) / 0.010))
+            v[layer] = max(0.0, min(1.0, (top + 0.018 - abs(v.co.x)) / 0.010)) if rim_fix else 0.0
         c = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)
         stand = Euler((0, 0, math.radians(-90 * side))).to_matrix() @ Euler((0, math.radians(90 * side), 0)).to_matrix()
         # poi: girato verso l'esterno (si vede il pollice), cima un po' indietro (non si vede dentro), punte un po' aperte

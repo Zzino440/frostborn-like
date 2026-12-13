@@ -38,6 +38,8 @@ Scrivi `<inbox>/params.txt`: origine (hires), script, eventuali note.
 - **Riga rosata in cima alle fasce** (pelle presa dal bake sull'orlo, in gioco sotto la manica): con `--pair` l'ultimo
   cm e mezzo della fascia prende un cuoio medio (attributo `rim`); con `--wear` le facce interne sono cuoio scuro.
   Tagliare la cima invece lasciava l'orlo frastagliato.
+  Capi con l'orlo di metallo in cima (bracciali `huscarl` v03, mesh di base): `--pair --no-rim`, sennò l'orlo d'acciaio
+  e la fascia incisa diventano cuoio.
 - Oggetti che si riconoscono dalla faccia in testa (tronchetto: sezione tonda con gli anelli): col set fisso la faccia quasi non si vede. `render_icon.py … --toward 40` inclina la testa verso la camera; il resto del set non cambia. Non usarlo per attrezzi e armi.
 - Percorsi relativi a Blender: i render finiscono altrove (`FileNotFoundError`): usa percorsi assoluti.
 - Due render dello stesso modello hanno pixel identici ma file diversi (metadati PNG): per confrontarli usa PIL (`ImageChops.difference`), non `cmp`.
