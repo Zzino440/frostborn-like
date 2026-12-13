@@ -8,6 +8,7 @@ Uso (Blender headless):
 --orm <roughness.png> <metallic.png> [--metal-gain G] [--rough-floor F]: per i capi di metallo (armature), una texture ORM grande come il
          colore con R = 1 (nessuna occlusione), G = F + (1 - F) × ruvidità (default F 0) e B = metallo × G (default 1) di UltraTex, collegata come in
          shade_outfit._orm. Senza, ruvidità e metallo restano quelli del capo.
+--fill-hidden: facce coperte da un altro pezzo (sotto lame e fasce) col tono scuro delle parti viste: UltraTex lì lascia strisce chiare.
 --normal-from-color S: normal map dal colore (luminosità come altezza, forza S, ~2), per i capi senza bake delle normali.
 """
 import os, sys, tempfile
@@ -28,6 +29,55 @@ while tex.type != "TEX_IMAGE":
 print("OLD", tex.image.name, tuple(tex.image.size))
 tex.image = bpy.data.images.load(img_path)
 print("NEW", tex.image.name, tuple(tex.image.size), tex.image.file_format)
+if "--fill-hidden" in args:
+    # UltraTex dipinge solo ciò che vede: sotto lame, alette e fasce sovrapposte lascia strisce chiare a caso, che si
+    # intravedono dove il pezzo sopra si stacca. Le facce coperte (lungo la normale c'è un altro pezzo entro 3 cm)
+    # prendono la tinta scura delle facce viste, come fossero in ombra.
+    from mathutils.bvhtree import BVHTree
+    mw = obj.matrix_world
+    me = obj.data
+    verts = [mw @ v.co for v in me.vertices]
+    tree = BVHTree.FromPolygons(verts, [tuple(p.vertices) for p in me.polygons])
+    rot = mw.to_3x3()
+    hidden = []
+    for p in me.polygons:
+        n = (rot @ p.normal).normalized()
+        c = sum((verts[i] for i in p.vertices), verts[0] * 0) / len(p.vertices)
+        hit = tree.ray_cast(c + n * 0.0005, n, 0.03)
+        if hit[0] is not None and hit[2] != p.index:
+            hidden.append(p)
+    w, h = tex.image.size
+    uv = me.uv_layers.active.data
+    mask = np.zeros((h, w), np.float32)                       # righe come i pixel di Blender (dal basso)
+    for p in hidden:
+        q = [np.array((uv[i].uv.x * w, uv[i].uv.y * h)) for i in p.loop_indices]
+        for t in range(1, len(q) - 1):                         # triangoli a ventaglio
+            a_, b_, c_ = q[0], q[t], q[t + 1]
+            x0, y0 = np.floor(np.minimum(np.minimum(a_, b_), c_)).astype(int)
+            x1, y1 = np.ceil(np.maximum(np.maximum(a_, b_), c_)).astype(int)
+            x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, w - 1), min(y1, h - 1)
+            if x1 < x0 or y1 < y0:
+                continue
+            X, Y = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+            d = (b_[1] - c_[1]) * (a_[0] - c_[0]) + (c_[0] - b_[0]) * (a_[1] - c_[1])
+            if abs(d) < 1e-9:
+                continue
+            l1 = ((b_[1] - c_[1]) * (X - c_[0]) + (c_[0] - b_[0]) * (Y - c_[1])) / d
+            l2 = ((c_[1] - a_[1]) * (X - c_[0]) + (a_[0] - c_[0]) * (Y - c_[1])) / d
+            inside = (l1 >= -0.02) & (l2 >= -0.02) & (1 - l1 - l2 >= -0.02)
+            mask[y0:y1 + 1, x0:x1 + 1] = np.maximum(mask[y0:y1 + 1, x0:x1 + 1], inside)
+    for _ in range(2):                                         # +2 px oltre il bordo
+        mask = np.maximum.reduce([mask, np.roll(mask, 1, 0), np.roll(mask, -1, 0), np.roll(mask, 1, 1), np.roll(mask, -1, 1)])
+    px = np.array(tex.image.pixels[:], np.float32).reshape(h, w, 4)
+    seen = px[mask < 0.5][:, :3]
+    dark = np.percentile(seen, 25, axis=0)                    # tinta scura delle parti viste
+    px[..., :3] = px[..., :3] * (1 - mask[..., None]) + dark * mask[..., None]
+    filled = bpy.data.images.new(tex.image.name + "_filled", w, h)
+    filled.pixels[:] = px.ravel()
+    filled.filepath_raw = os.path.join(tempfile.gettempdir(), os.path.basename(img_path))
+    filled.file_format = "JPEG"; filled.save()
+    tex.image = bpy.data.images.load(filled.filepath_raw)
+    print("HIDDEN facce coperte %d su %d, riempite col tono %s" % (len(hidden), len(me.polygons), np.round(dark, 3)))
 if "--orm" in args:
     i = args.index("--orm")
     gain = float(args[args.index("--metal-gain") + 1]) if "--metal-gain" in args else 1.0

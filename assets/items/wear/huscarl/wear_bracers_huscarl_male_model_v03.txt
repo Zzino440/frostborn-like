@@ -9,7 +9,8 @@ metodo: base della v02 + pezzi rigidi da script, tutti in tools/blender/gauntlet
   - nuova, sulla mano: piastra del dorso a campana con bordo in spessore (BELL), 5 rivetti
 colore: UltraTex, prompt_id e77231a1-e5db-4755-9a3c-5b87fb1894eb, mesh wear_gauntlet_v03_ut1.glb (coppia in piedi, tools/blender/ultratex_pair.py),
   albedo 1024 JPEG q88
-  ultratex_apply_color.py … --orm <roughness> <metallic> --metal-gain 0.6 --rough-floor 0.35 --normal-from-color 2
+  ultratex_apply_color.py … --orm <roughness> <metallic> --metal-gain 0.6 --rough-floor 0.35 --normal-from-color 2 --fill-hidden
+  (--fill-hidden aggiunto dopo l'approvazione: macchie chiare sotto lama e aletta, viste con la tunica; 1.104 facce coperte riempite)
   (metallo 0,44, ruvidità 0,61, normal map dalla luminosità del colore)
 risultato: 2.938 tris (guida mani 2.500, +18% approvato), colore + ORM + normal 1024, 646 KB;
   LENGTHS ok, CHECK ok; pelle fuori dal polsino a riposo 0/78 e 1/76 vertici (2 mm)

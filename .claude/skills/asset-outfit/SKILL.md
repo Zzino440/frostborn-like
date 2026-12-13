@@ -263,6 +263,8 @@ template Comfy Desktop offre il download.
 5. Albedo ridotta a 512 JPEG q85 (PIL, LANCZOS), poi
    `blender.exe --background --factory-startup --python tools/blender/ultratex_apply_color.py -- <capo da gioco.glb> wear_<capo>_<outfit> <colore.jpg> <out.glb>`;
    per la versione alta lo stesso su `…_hires.glb` con l'albedo a 1024 PNG. Normal map e ORM restano quelle del capo.
+   **Capi con pezzi sovrapposti (lame, fasce, piastre, alette): sempre `--fill-hidden`** (problema noto «Macchie chiare
+   sotto i pezzi sovrapposti»); il log `HIDDEN facce coperte N su M` dice quante ne ha riempite.
 6. Prova in gioco come al passo 5 (punti 2-5), poi approvazione al passo 6: le mappe UltraTex 4K vanno accanto alla
    versione alta in `art/blender/…` (`wear_<capo>_<outfit>_ultratex_albedo_vNN_4k.png`).
 
@@ -628,5 +630,11 @@ Tutti dalla tunica `base` (2026-12-11). Causa → soluzione, già nello script s
 - **Polsino a zig-zag** (stesso capo): profilo preso stazione per stazione dalla sezione del corpo, che è rumorosa
   (polso, pollice). Centro e raggi si levigano con una retta sulle stazioni; la parete interna va fatta anello per
   anello (dritta tra il primo e l'ultimo sbucava dove il polsino si stringe).
+
+- **Macchie chiare sotto i pezzi sovrapposti** (2026-12-13, bracciali `huscarl` v03 con la tunica): UltraTex dipinge
+  solo ciò che vede dalle sue 6 viste; sotto lame, alette e fasce lascia strisce chiare a caso, che si intravedono
+  dove il pezzo sopra si stacca (sotto l'aletta, al bordo delle lame). `ultratex_apply_color.py --fill-hidden`: le
+  facce che lungo la normale incontrano un altro pezzo entro 3 cm prendono la tinta scura delle parti viste (come in
+  ombra). Controllo: facce col colore molto più chiaro della media (v03: da 31 a 8).
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).
