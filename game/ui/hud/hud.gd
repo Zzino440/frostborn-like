@@ -47,6 +47,7 @@ func bind(player: Node) -> void:
 	player.inventory.changed.connect(_refresh)
 	player.held_changed.connect(_refresh.unbind(1))
 	player.health.health_changed.connect(_show_health)
+	player.enemy_target_changed.connect(%TargetBar.show_target)
 	_show_health(player.health.health, player.health.max_health)
 	_inventory.bind(player)
 	_crafting.bind(player)
@@ -62,6 +63,9 @@ func _show_health(health: float, max_health: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _is_tap(event) and _player:
+		_pick_target(event.position)
+		return
 	var key := event as InputEventKey
 	if not key or key.echo or not _player:
 		return
@@ -85,6 +89,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			_player.hold_item(null)
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
 			_use_quick(key.keycode - KEY_1)
+
+
+## Tocco (qualunque dito, anche col joystick tenuto) o clic sinistro sul mondo: i pulsanti dell'HUD lo prendono prima.
+## Il clic che Godot finge da un tocco (DEVICE_ID_EMULATION) si salta: il tocco è già arrivato.
+func _is_tap(event: InputEvent) -> bool:
+	if event is InputEventScreenTouch:
+		return event.pressed
+	var click := event as InputEventMouseButton
+	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT \
+			and click.device != InputEvent.DEVICE_ID_EMULATION
+
+
+## Tocco su un nemico = lo aggancia. Tocco altrove: niente (se un pulsante lasciasse passare il tocco
+## si perderebbe il bersaglio scelto); quello scelto si perde allontanandosi (Player.lose_range).
+func _pick_target(screen_pos: Vector2) -> void:
+	var health := Targeting.at_screen(get_viewport(), screen_pos)
+	if health:
+		_player.set_enemy_target(health, true)
 
 
 ## Apre (o chiude) un pannello a schermo intero; aperto uno, l'altro si chiude.

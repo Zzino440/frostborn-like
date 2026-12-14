@@ -1,0 +1,27 @@
+class_name Targeting
+## Scelta del bersaglio col tocco o col clic: il nemico la cui figura sullo schermo (dalla base alla barra)
+## passa più vicina al punto toccato, entro una tolleranza da dito. In 3D il corpo è piccolo (camera a ~14 m):
+## un raggio sulla collisione mancherebbe spesso.
+
+const GROUP := &"targets"              ## i corpi con un `Health` che ha un nome (Health._ready)
+const TOLERANCE_PX := 56.0             ## px a 720p: un polpastrello
+
+
+## Il bersaglio sotto `screen_pos` (null = nessuno vicino al tocco).
+static func at_screen(viewport: Viewport, screen_pos: Vector2) -> Health:
+	var camera := viewport.get_camera_3d()
+	if not camera:
+		return null
+	var best: Health
+	var best_distance := TOLERANCE_PX
+	for body: Node3D in viewport.get_tree().get_nodes_in_group(GROUP):
+		var health := Health.of(body)
+		if not health or camera.is_position_behind(body.global_position):
+			continue
+		var base := camera.unproject_position(body.global_position)
+		var top := camera.unproject_position(body.global_position + Vector3.UP * health.bar_height)
+		var distance := screen_pos.distance_to(Geometry2D.get_closest_point_to_segment(screen_pos, base, top))
+		if distance < best_distance:
+			best = health
+			best_distance = distance
+	return best

@@ -6,6 +6,8 @@ extends CharacterBody3D
 @export var acceleration := 30.0
 @export var turn_speed := 12.0         ## quanto in fretta si gira verso la direzione di marcia
 @export var reach := 1.2               ## raggio in cui un nodo risorsa è a portata del pulsante contestuale
+@export var target_range := 7.0        ## nemico più vicino entro questi metri = bersaglio agganciato da solo
+@export var lose_range := 14.0         ## un bersaglio scelto col tocco si perde oltre questi metri
 
 ## Raccolta a mano a strati (docs/gameplay.md → "Raccolta a mano"): il materiale lo suona il nodo (`hit_sound`
 ## di ramo, sasso…), qui gli strati uguali per tutto e per ogni mappa.
@@ -22,11 +24,13 @@ extends CharacterBody3D
 ## impact_time = la mano tocca terra, target_offset = dove tocca rispetto al personaggio.
 const PICKUP_RIGHT: ActionData = preload("res://data/actions/action_pickup_right.tres")
 const PICKUP_LEFT: ActionData = preload("res://data/actions/action_pickup_left.tres")
+const TARGET_SWITCH_GAP := 0.5         ## metri: di quanto un altro nemico dev'essere più vicino per prendere il bersaglio
 const AIM_TIME := 0.12                 ## secondi per girarsi e fare il passo verso il bersaglio prima del colpo
 
 signal held_changed(item: ItemData)
 signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
 signal gathered(item: ItemData, quantity: int)  ## raccolta (attrezzo o a mano): quanti ne sono entrati nello zaino
+signal enemy_target_changed(health: Health)     ## bersaglio agganciato (null = nessuno): barra sopra di lui e anello a terra
 
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
 @onready var model: CharacterModel = $Visual/CharacterModel
@@ -56,9 +60,15 @@ var dead := false                      ## vita a zero: niente comandi finché la
 var _step := Vector3.ZERO              ## spostamento dell'ultimo tick di fisica (per il movimento fluido del modello)
 var _reach_query :=PhysicsShapeQueryParameters3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+## Bersaglio agganciato (docs/gameplay.md → "Bersaglio agganciato"): il nemico più vicino, oppure quello toccato
+## (`_target_chosen`: resta finché è entro `lose_range`). Resta anche a vita zero, così la barra si vede vuota.
+var enemy_target: Health
+var _target_chosen := false
+var _ring := TargetRing.new()
 
 
 func _ready() -> void:
+	add_child(_ring)
 	equipment.changed.connect(_on_equipment_changed)
 	health.damaged.connect(func(_amount: float, _from: Vector3) -> void: model.hit())
 	health.died.connect(_set_dead.bind(true))
@@ -152,9 +162,13 @@ func attack() -> void:
 func _face_target(data: AttackData) -> void:
 	if not data:
 		return
-	var health := Melee.find_target(self, data.reach + data.lunge)
+	var health := enemy_target
+	if not health or not health.is_alive() or _distance_to(health) > data.reach + data.lunge:
+		health = Melee.find_target(self, data.reach + data.lunge)
 	if not health:
 		return
+	if not _target_chosen:
+		set_enemy_target(health)
 	var to: Vector3 = (health.get_parent() as Node3D).global_position - global_position
 	to.y = 0.0
 	if to.length_squared() < 0.0001:
@@ -353,7 +367,56 @@ func _gather_item(item: ItemData, quantity: int) -> void:
 		gathered.emit(item, quantity - leftover)
 
 
+## Aggancia un bersaglio: `chosen` = scelto col tocco (non lo cambia la vicinanza). null = torna alla vicinanza.
+func set_enemy_target(health: Health, chosen := false) -> void:
+	_target_chosen = chosen and health != null
+	if health == enemy_target:
+		return
+	enemy_target = health
+	_ring.follow(health)
+	enemy_target_changed.emit(health)
+
+
+## Scelto col tocco: resta finché è entro `lose_range`. Altrimenti il nemico vivo più vicino entro `target_range`;
+## si cambia solo se l'altro è più vicino di TARGET_SWITCH_GAP (niente sfarfallio tra due vicini), e quello attuale
+## resta anche a vita zero finché nessun altro è più vicino.
+func _update_enemy_target() -> void:
+	if enemy_target and not is_instance_valid(enemy_target):
+		set_enemy_target(null)
+	if enemy_target and _target_chosen:
+		if _distance_to(enemy_target) <= lose_range:
+			return
+		set_enemy_target(null)
+	var near := _nearest_enemy()
+	if enemy_target and near != enemy_target and _distance_to(enemy_target) <= target_range \
+			and (not near or _distance_to(near) > _distance_to(enemy_target) - TARGET_SWITCH_GAP):
+		return
+	set_enemy_target(near)
+
+
+## Il nemico vivo più vicino entro `target_range` (gruppo `targets`: niente query fisiche, che a 7 m
+## si riempirebbero di alberi e sassi).
+func _nearest_enemy() -> Health:
+	var best: Health
+	var best_distance := target_range
+	for body in get_tree().get_nodes_in_group(Targeting.GROUP):
+		var health := Health.of(body)
+		if health and health.is_alive():
+			var distance := _distance_to(health)
+			if distance <= best_distance:
+				best = health
+				best_distance = distance
+	return best
+
+
+func _distance_to(health: Health) -> float:
+	var to := (health.get_parent() as Node3D).global_position - global_position
+	to.y = 0.0
+	return to.length()
+
+
 func _physics_process(delta: float) -> void:
+	_update_enemy_target()
 	if not _busy and not dead:
 		_update_target()
 		if gathering and (_gather_pressed or not _move_input()):

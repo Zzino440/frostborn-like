@@ -11,7 +11,7 @@
 - **Single player** (per ora): niente chat né nomi di altri giocatori nell'HUD. Se un giorno arriva il multiplayer, la chat va in basso al centro, sopra i menu rapidi.
 - **HUD**:
   - in alto a sinistra: ritratto, vita, stamina (barra sottile), fame, sete, freddo, carico. In Godot per ora solo la **barra della vita** (2026-12-11): «Vita» e «69 / 100» sopra una barra rossa `#d45a4a` alta 12 px (variante `HealthBar` del tema), aggiornata dal segnale `Health.health_changed`;
-  - in alto al centro: barra del nemico agganciato, solo quando c'è;
+  - **barra del nemico agganciato sopra la sua testa** (2026-12-14, scelta dell'utente al posto di «in alto al centro»): nome, «vita / massimo» e barra rossa piccola (150 px), più un anello ambra tratteggiato a terra; regole in [gameplay.md](gameplay.md) → "Bersaglio agganciato";
   - in alto a destra: Missioni, Eroe, Opzioni e minimappa (tocco = mappa grande);
   - sotto la minimappa: **Crafting sempre visibile**. Le ricette base si fanno ovunque, quelle avanzate chiedono una stazione (banco da lavoro, incudine…);
   - a sinistra: tracker obiettivi riducibile;

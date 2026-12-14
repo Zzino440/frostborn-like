@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://game/ui/hud/item_toasts.gd" id="8"]
 [ext_resource type="PackedScene" path="res://game/ui/settings/settings_panel.tscn" id="9"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_settings_base_icon_v01.svg" id="10"]
+[ext_resource type="Script" path="res://game/ui/hud/target_bar.gd" id="11"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -184,6 +185,12 @@ mouse_filter = 2
 theme_type_variation = &"HealthBar"
 value = 100.0
 show_percentage = false
+
+[node name="TargetBar" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("11")
 
 [node name="InventoryPanel" parent="Root" instance=ExtResource("5")]
 unique_name_in_owner = true

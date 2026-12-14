@@ -78,6 +78,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Felci a gruppetti nella base (instancer di Terrain3D, si scostano al passaggio del PG; branch `feature/plants`): provate con F5 (2026-12-12); erba alta da rivalutare → `docs/world.md` → "Felci a gruppetti", `TODO.md`.
 - Luce di base: fissa la A per i test, altre 3 versioni tenute (tasto L); da rendere dinamica per mappa → `docs/world.md` → "Luce di base", `TODO.md`.
 - Combattimento: basi fatte (tenere premuto, auto-mira con passo, joystick che interrompe, danni a ventaglio, fermo immagine; manichini nella base), provate con F5 (2026-12-12) → `docs/gameplay.md` → "Combattimento: basi"; resto in "Da decidere" e `TODO.md`.
+- Bersaglio agganciato (2026-12-14): il più vicino o quello toccato/cliccato, barra della vita col nome sopra la testa e anello ambra a terra (manichino: vita 0 da piegato, si riempie quando si rialza); provato in headless e con uno screenshot, **da provare con F5** → `docs/gameplay.md` → "Bersaglio agganciato".
 - Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta, raccolta a mano di rami e sassi, crafting minimo di piccone/accetta/lancia con barra, suoni e notifiche, provato con F5 (2026-12-12), tasto C → `docs/gameplay.md` → "Crafting"; prossimo: prima costruzione nella base).
 - Da fare: `TODO.md` → "Prossimi lavori".
 

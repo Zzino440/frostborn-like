@@ -32,7 +32,7 @@ func _ready() -> void:
 
 func _on_damaged(amount: float, from: Vector3) -> void:
 	_last_from = from
-	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * 1.9, amount)
+	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * (_health.bar_height + 0.8), amount)  # sopra la barra della vita
 	_play_hit()
 	if _flash:
 		_flash.kill()

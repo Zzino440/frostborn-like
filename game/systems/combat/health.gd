@@ -14,12 +14,18 @@ const MAX_REDUCTION := 0.75            ## la riduzione danni non supera il 75%, 
 ## Danno subito = max(1, (colpo − defense) × (1 − min(damage_reduction, MAX_REDUCTION))).
 @export var defense := 0.0
 @export var damage_reduction := 0.0
+## Nome sopra la barra quando è il bersaglio (vuoto = non si aggancia: il PG). Chi ha un nome sta nel gruppo
+## `targets`, dove il tocco sullo schermo lo cerca (Targeting).
+@export var display_name := ""
+@export var bar_height := 2.2          ## metri sopra la base del corpo dove sta la barra della vita
 
 var health := max_health
 
 
 func _ready() -> void:
 	health = max_health
+	if display_name != "":
+		get_parent().add_to_group(Targeting.GROUP)
 
 
 func is_alive() -> bool:
