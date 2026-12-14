@@ -20,11 +20,11 @@ frostborn-like/              radice del progetto Godot (res://)
 ├─ assets/                   ASPETTO: solo file finali approvati
 │  ├─ items/ characters/ creatures/ environment/ ui/ audio/ fonts/
 │  └─ third_party/           asset di terzi provvisori (es. quaternius/: corpo e animazioni del PG; human_pack/: clip ricavate dai pacchetti in HUMAN PACK/; kenney/ e freesound/: effetti sonori CC0), con licenza; si tolgono quando arrivano i nostri
-├─ data/                     DEFINIZIONI (Resource .tres): items/ actions/ (gesti del personaggio: clip, tempi e misure, puntati dagli oggetti) deposits/ (tipi di giacimento) recipes/ build/ (pezzi da costruire nella base) creatures/ biomes/ …
+├─ data/                     DEFINIZIONI (Resource .tres): places/ (luoghi della mappa del mondo) items/ actions/ (gesti del personaggio: clip, tempi e misure, puntati dagli oggetti) deposits/ (tipi di giacimento) recipes/ build/ (pezzi da costruire nella base) creatures/ biomes/ …
 ├─ game/                     COMPORTAMENTO: scene + script, per funzione
 │  ├─ main/                  main.tscn (scena di avvio), autoload / stato globale
 │  ├─ player/                personaggio, controlli, camera isometrica
-│  ├─ world/                 mappe (game_map.gd, base/), terrain/ (texture del terreno, comuni a gioco e playground), ambience/ (luce, cielo, vento: shader `wind_sway`, particelle, ombre di nuvole), map_edge/ (nebbia e uscita), nodi risorsa (tree_pine/, rock/), oggetti da raccogliere a mano (pickup/), manichino di prova (dummy/)
+│  ├─ world/                 mappe (game_map.gd, base/, zones/ con zone_props.gd e una cartella per zona), world_map/ (mappa del mondo: plastico, luoghi, camera, viaggio, PlaceData), terrain/ (texture del terreno, comuni a gioco e playground), ambience/ (luce, cielo, vento: shader `wind_sway`, particelle, ombre di nuvole), map_edge/ (nebbia e uscita), nodi risorsa (tree_pine/, rock/), oggetti da raccogliere a mano (pickup/), manichino di prova (dummy/)
 │  ├─ items/                 scene e logica comuni degli oggetti
 │  ├─ systems/               inventory/ harvest/ combat/ (vita, colpi in mischia) audio/ (musica, suoni d'ambiente) crafting/ building/ save/ …
 │  └─ ui/                    HUD, inventario, menu, debug/ (pannello FPS, F3)

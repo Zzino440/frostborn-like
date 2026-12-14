@@ -27,10 +27,26 @@ func _ready() -> void:
 		SaveGame.register_map(map_id, func() -> Dictionary: return _state.duplicate(), _restore)
 
 
+func _exit_tree() -> void:
+	if persistent:
+		SaveGame.unregister_map(map_id)
+
+
 ## Mette il personaggio al punto di partenza e fa seguire a lui la collisione del terreno.
 func enter(player: Node3D) -> void:
 	terrain.collision_target = player
 	var p := spawn_point.global_position
+	player.global_position = Vector3(p.x, terrain.data.get_height(p) + 0.1, p.z)
+
+
+## Rientro dalla mappa del mondo con «Torna»: dove era uscito, riportato 5 m dentro l'uscita (fuori dall'area che fa uscire).
+func enter_from_edge(player: Node3D) -> void:
+	var p := player.global_position
+	var inside: float = $MapEdge.exit_at - 5.0
+	var far := maxf(absf(p.x), absf(p.z))
+	if far > inside:
+		p.x *= inside / far
+		p.z *= inside / far
 	player.global_position = Vector3(p.x, terrain.data.get_height(p) + 0.1, p.z)
 
 

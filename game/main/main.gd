@@ -1,8 +1,11 @@
 extends Node3D
-## Scena di avvio: tiene il personaggio, la camera e l'interfaccia, e carica la mappa in cui si trova.
-## Per ora c'è solo la base; uscendo nella nebbia si registra l'evento (la mappa del mondo non c'è ancora).
+## Scena di avvio: tiene il personaggio, la camera e l'interfaccia, e carica la mappa in cui si trova (docs/world.md).
+## Entrando nella nebbia ai bordi si apre la mappa del mondo: la mappa lasciata resta in memoria, ferma e nascosta (resta
+## accesa solo la sua `Ambience`, che illumina il plastico), finché con «Torna» ci si rientra o con «Entra» si va altrove.
+## Si parte sempre dalla base (anche chi aveva chiuso il gioco in una zona: la zona non si salva).
 
-@export var start_map: PackedScene = preload("res://game/world/base/base.tscn")
+@export var start_place: PlaceData = preload("res://data/places/place_base.tres")
+@export var world_map_scene: PackedScene = preload("res://game/world/world_map/world_map.tscn")
 ## Zaino iniziale (provvisorio): gli attrezzi per raccogliere, un'arma e il primo vestito (5 pezzi, ancora senza modello);
 ## legno e pietra si raccolgono.
 @export var starter_items: Dictionary[ItemData, int] = {
@@ -20,6 +23,8 @@ extends Node3D
 }
 
 var map: GameMap
+var place: PlaceData
+var _world_map: WorldMap
 
 @onready var _player: CharacterBody3D = $Player
 
@@ -37,13 +42,10 @@ func _ready() -> void:
 				if not _player.inventory.has_item(item) and not item in _player.equipment.worn.values() and _player.held != item:
 					_player.inventory.add_item(item, starter_items[item])
 	$Hud.bind(_player)
-	map = start_map.instantiate()
-	$World.add_child(map)
-	map.enter(_player)
-	map.exit_reached.connect(_on_exit_reached)
+	_load_place(start_place)
 	var pos: Array = data.get("player", {}).get("pos", [])
-	if pos.size() == 2:
-		var p := Vector3(pos[0], 0.0, pos[1])
+	if pos.size() == 2 and maxf(absf(pos[0]), absf(pos[1])) < map.get_node("MapEdge").fog_start:   # fuori: salvataggio
+		var p := Vector3(pos[0], 0.0, pos[1])                                                      # di una base più grande
 		var height := map.terrain.data.get_height(p)
 		if is_finite(height):   # fuori dal terreno (NaN): resta al punto di partenza
 			_player.global_position = Vector3(p.x, height + 0.1, p.z)
@@ -63,5 +65,72 @@ func _unhandled_input(event: InputEvent) -> void:
 				health.defense, health.damage_reduction * 100.0, health.health, health.max_health])
 
 
+func _load_place(where: PlaceData) -> void:
+	place = where
+	map = where.map_scene.instantiate()
+	$World.add_child(map)
+	map.enter(_player)
+	map.exit_reached.connect(_on_exit_reached)
+	SaveGame.save_position = map.persistent   # posizione salvata solo nella base
+
+
+## Nella nebbia: la segnalazione arriva da un'area di fisica, il cambio si fa dopo.
 func _on_exit_reached() -> void:
-	print("Uscita dalla mappa: qui si aprirà la mappa del mondo")
+	if not _world_map:
+		_open_world_map.call_deferred()
+
+
+func _open_world_map() -> void:
+	var p := _player.global_position
+	# Rientrando nella fisica (Torna, Entra) l'area d'uscita può segnalare il PG anche se ormai è dentro: conta dov'è.
+	if _world_map or maxf(absf(p.x), absf(p.z)) < map.get_node("MapEdge").exit_at - 2.0:
+		return
+	_set_playing(false)
+	SaveGame.save_position = false
+	SaveGame.save_soon()
+	_world_map = world_map_scene.instantiate()
+	_world_map.current = place
+	_world_map.back_requested.connect(_on_world_map_back)
+	_world_map.place_entered.connect(_on_place_entered)
+	$World.add_child(_world_map)
+
+
+## «Torna»: di nuovo nella mappa lasciata, un passo dentro dal bordo.
+func _on_world_map_back() -> void:
+	_close_world_map()
+	map.enter_from_edge(_player)   # prima di riaccendere: dove era uscito l'area d'uscita scatterebbe di nuovo
+	_set_playing(true)
+	SaveGame.save_position = map.persistent
+
+
+## «Entra»: la mappa lasciata si toglie (lo stato della base resta in SaveGame) e si carica quella scelta.
+func _on_place_entered(where: PlaceData) -> void:
+	_close_world_map()
+	_player.target = null
+	_player.target_changed.emit(null)
+	_player.set_enemy_target(null)
+	SaveGame.remember()
+	$World.remove_child(map)
+	map.queue_free()
+	_load_place(where)
+	_set_playing(true)
+	SaveGame.save_soon()
+
+
+func _close_world_map() -> void:
+	_world_map.queue_free()
+	_world_map = null
+
+
+## Fuori dal gioco (mappa del mondo): mappa, PG e HUD fermi e nascosti (il PG esce anche dalla fisica).
+func _set_playing(on: bool) -> void:
+	var mode := PROCESS_MODE_INHERIT if on else PROCESS_MODE_DISABLED
+	for node: Node in [map, _player, $Hud]:
+		node.process_mode = mode
+	_player.visible = on
+	$Hud.visible = on
+	for child in map.get_children():
+		if child is Node3D and child.name != &"Ambience":
+			child.visible = on
+	if on:
+		$Camera.make_current()

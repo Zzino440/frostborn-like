@@ -36,17 +36,18 @@ const DIRT := 1
 const FOREST := 2
 const SEED := 11
 const PAINT_HALF := 64          ## lato/2 dell'area dipinta (m), oltre la nebbia
-const FLAT_FROM := 42.0         ## da qui verso l'esterno il terreno scende a quota 0 (sotto la nebbia)
+const FLAT_FROM := 26.0         ## da qui verso l'esterno il terreno scende a quota 0 (sotto la nebbia)
 const HILL_HEIGHT := 2.0
 const SPAWN := Vector3(0, 0, 4)
 const SPAWN_CLEAR := 3.5        ## raggio libero attorno al punto di partenza
 const TREE_MIN_DIST := 5.5      ## distanza minima tra due alberi
 const TREE_TRIES := 6000
-const TREES_UNTIL := 46.0       ## alberi fino all'inizio della nebbia (più in là spunterebbero sopra)
-const ROCKS := 40
-const PICKUPS := 120            ## rami e sassi a terra, metà e metà, ovunque a caso
+const TREES_UNTIL := 30.0       ## alberi fino all'inizio della nebbia (più in là spunterebbero sopra)
+const PLACE_HALF := 28.0        ## rocce e raccoglibili fino all'inizio della nebbia (MapEdge.fog_start della base)
+const ROCKS := 18
+const PICKUPS := 52             ## rami e sassi a terra, metà e metà, ovunque a caso
 const FERN_ID := 1              ## id della felce in game/world/terrain/terrain_assets.tres
-const FERN_CLUMPS := 140        ## gruppetti di felci da 2 a 6, più spesso all'ombra dei pini e sul sottobosco
+const FERN_CLUMPS := 60         ## gruppetti di felci da 2 a 6, più spesso all'ombra dei pini e sul sottobosco
 ## Uno di ogni pino nell'inquadratura iniziale (camera da sud, ~14×10 m attorno al PG).
 const PINNED := [["base", Vector3(-5.5, 0, 1.5)], ["dead", Vector3(5.5, 0, 0.5)], ["broken", Vector3(3.5, 0, 8.0)]]
 ## Recinto della base: 24×24 m (12×12 caselle da 2 m). Messo così che lo SPAWN cada davanti alla porta della casetta
@@ -172,7 +173,24 @@ func _save(base: Node3D) -> void:
 	# si rimette com'era scritto a mano.
 	var text := FileAccess.get_file_as_string(SCENE)
 	var fix := RegEx.create_from_string("_shader_parameters = \\{[^}]*\\}")
-	FileAccess.open(SCENE, FileAccess.WRITE).store_string(fix.sub(text, "world_background = 1"))
+	text = fix.sub(text, "world_background = 1")
+	# La scena salvata da istanziata ha già eseguito i _ready: nelle istanze (alberi, rocce, manichini, Ambience) le
+	# proprietà della loro scena finirebbero copiate una per una. Di un'istanza si tiene solo la posizione.
+	var blocks: PackedStringArray = []
+	for block in text.strip_edges().split("\n\n"):
+		var head := block.get_slice("\n", 0)
+		if head.begins_with("[node") and "instance=" in head and not "name=\"MapEdge\"" in head:
+			var keep: PackedStringArray = [head]
+			for line in block.split("\n").slice(1):
+				if line.begins_with("transform ="):
+					keep.append(line)
+			block = "\n".join(keep)
+		blocks.append(block)
+	text = "\n\n".join(blocks) + "\n"
+	for id in RegEx.create_from_string("(?m)^\\[ext_resource [^\\n]*id=\"([^\"]+)\"\\]$").search_all(text):
+		if not "ExtResource(\"%s\")" % id.get_string(1) in text:
+			text = text.replace(id.get_string(0) + "\n", "")
+	FileAccess.open(SCENE, FileAccess.WRITE).store_string(text)
 	print("Base: %d alberi, %d rocce, %d da raccogliere a mano, salvataggio scena: %s" % [
 		base.get_node("Props/Trees").get_child_count(), base.get_node("Props/Rocks").get_child_count(),
 		base.get_node("Props/Pickups").get_child_count(), error_string(err)])
@@ -228,8 +246,8 @@ func _place_pickups(base: Node3D, data: Terrain3DData) -> void:
 	rng.seed = SEED + 2
 	var placed := 0
 	while placed < PICKUPS:
-		var px := rng.randf_range(-44.0, 44.0)
-		var pz := rng.randf_range(-44.0, 44.0)
+		var px := rng.randf_range(-PLACE_HALF, PLACE_HALF)
+		var pz := rng.randf_range(-PLACE_HALF, PLACE_HALF)
 		if Vector2(px - SPAWN.x, pz - SPAWN.z).length() < 1.5 or _plot_dist(px, pz) <= PLOT_CLEAR:
 			continue
 		var blocked := false
@@ -262,8 +280,8 @@ func _place_ferns(base: Node3D, t: Terrain3D) -> void:
 	var xs: Array[Transform3D] = []
 	var clumps := 0
 	while clumps < FERN_CLUMPS:
-		var cx := rng.randf_range(-40.0, 40.0)
-		var cz := rng.randf_range(-40.0, 40.0)
+		var cx := rng.randf_range(-PLACE_HALF + 2.0, PLACE_HALF - 2.0)
+		var cz := rng.randf_range(-PLACE_HALF + 2.0, PLACE_HALF - 2.0)
 		var near_tree := false
 		for c: Node3D in base.get_node("Props/Trees").get_children():
 			if Vector2(c.position.x - cx, c.position.z - cz).length() < 4.0:
@@ -404,8 +422,8 @@ func _place_rocks(base: Node3D, data: Terrain3DData, trees: Array[Vector3]) -> v
 			px = t.x + cos(a) * r
 			pz = t.z + sin(a) * r
 		else:
-			px = rng.randf_range(-44.0, 44.0)
-			pz = rng.randf_range(-44.0, 44.0)
+			px = rng.randf_range(-PLACE_HALF, PLACE_HALF)
+			pz = rng.randf_range(-PLACE_HALF, PLACE_HALF)
 		if Vector2(px - SPAWN.x, pz - SPAWN.z).length() < SPAWN_CLEAR:
 			continue
 		var near_trunk := false

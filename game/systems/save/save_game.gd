@@ -20,6 +20,9 @@ var path := "user://save/character.json"
 ## In headless (prove, controlli) non si salva: uno script di prova lo riaccende cambiando anche `path`.
 var enabled := DisplayServer.get_name() != "headless"
 
+## Falso fuori dalla base (zona, mappa del mondo): la posizione non si salva e al riavvio si riparte dallo spawn della base.
+var save_position := true
+
 var _player: Node
 var _loaded := {}
 var _base_save: Callable   ## chi possiede la base: restituisce il dizionario da salvare
@@ -113,28 +116,23 @@ func register_map(id: StringName, provide: Callable, receive: Callable) -> void:
 	receive.call(_loaded.get("world", {}).get(String(id), {}))
 
 
+## Mappa tolta dalla scena: il suo stato resta quello preso con remember().
+func unregister_map(id: StringName) -> void:
+	_map_saves.erase(id)
+
+
+## Prende lo stato attuale (zaino, base, mappe) senza scrivere il file: prima di togliere una mappa, così rientrando
+## la mappa ricaricata lo ritrova anche se il file non si scrive (headless, versione bloccata).
+func remember() -> void:
+	if _player:
+		_loaded = _data()
+
+
 func save() -> void:
 	if not enabled or _locked or not _player:
 		return
 	_timer.stop()
-	var cells := []
-	for slot: Inventory.Slot in _player.inventory.slots:
-		cells.append([slot.item.resource_path, slot.quantity] if slot.item else null)
-	var worn := {}
-	for slot: int in _player.equipment.worn:
-		worn[ItemData.Slot.find_key(slot)] = _player.equipment.worn[slot].resource_path
-	var pos: Vector3 = _player.global_position
-	var data := {
-		"version": VERSION,
-		"player": {
-			"inventory": cells,
-			"worn": worn,
-			"held": _player.held.resource_path if _player.held else null,
-			"pos": [pos.x, pos.z],
-		},
-		"base": _base_save.call() if _base_save.is_valid() else _loaded.get("base", {}),   # nessuno la possiede ancora: resta quella letta
-		"world": _world(),
-	}
+	var data := _data()
 	# File temporaneo e poi rinomina: un'interruzione a metà non rovina il salvataggio precedente.
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var tmp := path + ".tmp"
@@ -150,6 +148,27 @@ func save() -> void:
 	if err != OK:
 		push_error("Salvataggio non rinominato: %s" % error_string(err))
 	_loaded = data   # chi si registra di nuovo (mappa ricaricata) riceve lo stato attuale
+
+
+func _data() -> Dictionary:
+	var cells := []
+	for slot: Inventory.Slot in _player.inventory.slots:
+		cells.append([slot.item.resource_path, slot.quantity] if slot.item else null)
+	var worn := {}
+	for slot: int in _player.equipment.worn:
+		worn[ItemData.Slot.find_key(slot)] = _player.equipment.worn[slot].resource_path
+	var pos: Vector3 = _player.global_position
+	return {
+		"version": VERSION,
+		"player": {
+			"inventory": cells,
+			"worn": worn,
+			"held": _player.held.resource_path if _player.held else null,
+			"pos": [pos.x, pos.z] if save_position else [],
+		},
+		"base": _base_save.call() if _base_save.is_valid() else _loaded.get("base", {}),   # nessuno la possiede ancora: resta quella letta
+		"world": _world(),
+	}
 
 
 ## Stato delle mappe: quelle registrate dicono il loro, le altre restano come lette.
