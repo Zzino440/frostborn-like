@@ -24,7 +24,8 @@ extends CharacterBody3D
 ## impact_time = la mano tocca terra, target_offset = dove tocca rispetto al personaggio.
 const PICKUP_RIGHT: ActionData = preload("res://data/actions/action_pickup_right.tres")
 const PICKUP_LEFT: ActionData = preload("res://data/actions/action_pickup_left.tres")
-const TARGET_SWITCH_GAP := 0.5         ## metri: di quanto un altro nemico dev'essere più vicino per prendere il bersaglio
+const TARGET_SWITCH_GAP := 0.5         ## metri: di quanto un altro nemico (o nodo risorsa) dev'essere più vicino per prendere il bersaglio
+const TARGET_KEEP_MARGIN := 0.4        ## metri oltre `reach` entro cui il nodo risorsa attuale resta bersaglio
 const AIM_TIME := 0.12                 ## secondi per girarsi e fare il passo verso il bersaglio prima del colpo
 
 signal held_changed(item: ItemData)
@@ -252,19 +253,27 @@ func gather() -> void:
 
 	model.equip(tool)                             # lo scudo si toglie il tempo del gesto: l'attrezzo è a due mani
 	var alive: WeakRef = weakref(node)            # la lambda non deve tenere il nodo: sparisce all'ultimo colpo
-	await _strike_loop(tool.action, _harvest.bind(node),
-			func() -> bool: return gathering and not _move_input() and alive.get_ref() != null and not alive.get_ref().is_queued_for_deletion())
+	# Il primo colpo salta la carica come quelli di fila (chain_from); un tocco a colpo in corso vale come tenere
+	# premuto: aggancia il colpo dopo invece di aspettare la fine della clip e ripartire da capo.
+	var again := func() -> bool:
+		var go: bool = (gathering or _gather_pressed) and not _move_input() \
+				and alive.get_ref() != null and not alive.get_ref().is_queued_for_deletion()
+		if go:
+			_gather_pressed = false
+		return go
+	await _strike_loop(tool.action, _harvest.bind(node), again, Callable(), tool.action.chain_from)
 	model.equip(held)
 	_busy = false
 
 
-## Raccolta a mano: si gira, si china e l'oggetto entra nello zaino quando la mano tocca terra.
+## Raccolta a mano: si china mentre si gira (senza aspettare di essere in posizione, come gli attrezzi)
+## e l'oggetto entra nello zaino quando la mano tocca terra.
 func _pick_up(node: ResourceNode) -> void:
 	_busy = true
 	var left := held != null
 	var shield := held != null and held.off_hand_scene != null   # la sinistra raccoglie: lo scudo sparisce il tempo del gesto
 	var pickup := PICKUP_LEFT if left else PICKUP_RIGHT
-	await _stand_at(node, pickup.target_offset)
+	_stand_at(node, pickup.target_offset)
 	if shield:
 		model.hold_off_hand(null)
 	model.set_action(pickup)
@@ -330,13 +339,14 @@ func _stand_at(node: ResourceNode, target_offset: Vector2) -> void:
 ## Colpi di fila: a ogni colpo chiama on_swing (se c'è) alla partenza e on_impact all'impatto; se again() è
 ## ancora vero, a `chain_at` il colpo riparte da `chain_from` sfumando (ActionData), così il gesto è continuo e non
 ## torna in posa. Dopo l'impatto il joystick interrompe subito: il colpo sfuma e si cammina.
-func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swing := Callable()) -> void:
+## `start` = secondo della clip da cui parte il primo colpo (0 = da capo).
+func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swing := Callable(), start := 0.0) -> void:
 	var chained := item.chain_at > 0.0   # senza punto di ripresa il colpo finisce e riparte da capo
 	var restart_at := maxf(item.chain_at if chained else item.clip.length, item.impact_time)
-	var time := 0.0
+	var time := start
 	if on_swing.is_valid():
 		on_swing.call()
-	model.strike()
+	model.strike(start)
 	while true:
 		await get_tree().create_timer(maxf(item.impact_time - time, 0.0)).timeout
 		on_impact.call()
@@ -513,23 +523,37 @@ func _process(_delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"player_pos", visual.global_position)   # erba e felci si scostano
 
 
-## Interroga la fisica invece di usare un Area3D: con Jolt le aree non vedono i corpi statici (alberi, rocce).
+## Il più vicino a portata. Quello attuale resta finché non si allontana di TARGET_KEEP_MARGIN oltre `reach` e
+## nessun altro è più vicino di TARGET_SWITCH_GAP: al bordo della portata il pulsante Raccogli non sfarfalla
+## (nascondendosi perdeva il tocco).
 func _update_target() -> void:
-	if not _reach_query.shape:
-		var sphere := SphereShape3D.new()
-		sphere.radius = reach
-		_reach_query.shape = sphere
-		_reach_query.exclude = [get_rid()]
-	_reach_query.transform = Transform3D(Basis(), global_position + Vector3(0.0, 0.9, 0.0))
 	var best: ResourceNode
 	var best_distance := INF
-	for hit in get_world_3d().direct_space_state.intersect_shape(_reach_query, 16):
-		var node := hit.collider as ResourceNode
-		if node and not node.is_queued_for_deletion() and can_gather(node):
-			var distance := global_position.distance_squared_to(node.global_position)
-			if distance < best_distance:
-				best = node
-				best_distance = distance
+	for node in _nodes_in(reach):
+		var distance := global_position.distance_squared_to(node.global_position)
+		if distance < best_distance:
+			best = node
+			best_distance = distance
+	if best != target and target != null and is_instance_valid(target) and not target.is_queued_for_deletion() \
+			and can_gather(target) and sqrt(best_distance) > global_position.distance_to(target.global_position) - TARGET_SWITCH_GAP \
+			and target in _nodes_in(reach + TARGET_KEEP_MARGIN):
+		best = target
 	if best != target:
 		target = best
 		target_changed.emit(target)
+
+
+## Nodi risorsa raccoglibili entro `radius` dal personaggio. Interroga la fisica invece di usare un Area3D:
+## con Jolt le aree non vedono i corpi statici (alberi, rocce).
+func _nodes_in(radius: float) -> Array[ResourceNode]:
+	if not _reach_query.shape:
+		_reach_query.shape = SphereShape3D.new()
+		_reach_query.exclude = [get_rid()]
+	(_reach_query.shape as SphereShape3D).radius = radius
+	_reach_query.transform = Transform3D(Basis(), global_position + Vector3(0.0, 0.9, 0.0))
+	var nodes: Array[ResourceNode] = []
+	for hit in get_world_3d().direct_space_state.intersect_shape(_reach_query, 16):
+		var node := hit.collider as ResourceNode
+		if node and not node.is_queued_for_deletion() and can_gather(node):
+			nodes.append(node)
+	return nodes

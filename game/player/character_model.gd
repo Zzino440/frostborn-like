@@ -46,10 +46,16 @@ var _body_clips: Dictionary[Animation, Animation] = {}  ## clip → copia con B-
 
 const CHAIN_XFADE := 0.2
 
-func strike() -> void:
+## `from` > 0 = il colpo parte già a metà clip (salta la carica: primo colpo degli attrezzi, player.gd → gather).
+func strike(from := 0.0) -> void:
 	if not is_striking():
 		_fading = false
-		_strike_clip(_chain_input).use_custom_timeline = false
+		var clip := _strike_clip(_chain_input)
+		clip.use_custom_timeline = from > 0.0
+		if from > 0.0:
+			clip.start_offset = from
+			clip.timeline_length = _tree.get_animation(clip.animation).length - from
+			clip.stretch_time_scale = false
 		_tree["parameters/strike/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
 
 

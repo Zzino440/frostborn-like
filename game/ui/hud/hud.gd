@@ -52,7 +52,9 @@ func bind(player: Node) -> void:
 	_attack.button_down.connect(func(): player.attacking = true)
 	_attack.button_up.connect(func(): player.attacking = false)
 	_gather.button_down.connect(func(): player.gathering = true)
-	_gather.button_up.connect(func(): player.gathering = false)
+	_gather.button_up.connect(func():
+		player.gathering = false
+		_refresh())   # tenuto premuto restava visibile anche senza bersaglio: ora si può nascondere
 	player.target_changed.connect(_refresh.unbind(1))
 	player.inventory.changed.connect(_refresh)
 	player.held_changed.connect(_refresh.unbind(1))
@@ -85,6 +87,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if key.keycode == KEY_E:
 		_player.gathering = key.pressed
+		if not key.pressed:
+			_refresh()
 		return
 	if key.keycode == KEY_SPACE:
 		_player.attacking = key.pressed
@@ -174,7 +178,10 @@ func _refresh() -> void:
 	_attack.icon = _player.held.icon if armed else null
 	var tool: ItemData = _player.tool_for(_player.target)
 	var by_hand: bool = _player.target != null and _player.target.tool == null
-	_gather.visible = (tool != null or by_hand) and not _build.visible
-	_gather.icon = HAND_ICON if by_hand else tool.icon if tool else null
+	# Tenuto premuto non si nasconde (sotto il dito il tocco si perderebbe): si nasconde quando si lascia.
+	var shown := tool != null or by_hand
+	_gather.visible = (shown or (_gather.visible and _player.gathering)) and not _build.visible
+	if shown:
+		_gather.icon = HAND_ICON if by_hand else tool.icon
 	if not _gather.visible:
 		_player.gathering = false  # il bersaglio è sparito sotto il dito: button_up potrebbe non arrivare
