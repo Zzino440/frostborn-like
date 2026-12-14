@@ -27,6 +27,8 @@ COLLAR_UP = 0.03     # collarino: al più 3 cm sopra la base del collo (B-neck)
 SLEEVE_MAX = 0.03    # maniche: al più 3 cm dalla pelle (Meshy le gonfiava fino a 13)
 PAULDRON_R = 0.16    # spallaccio: entro 16 cm dalla testa dell'omero, sopra di essa…
 PAULDRON_OFF = 0.025 # …e staccato dalla pelle più di 2,5 cm (la manica di maglia aderisce, la piastra no)
+PAULDRON_GROW_OFF = 0.012  # dal nucleo il pezzo si allarga ai vertici staccati dalla pelle più di 1,2 cm
+PAULDRON_ARM = 0.65  # quota del braccio nel pezzo rigido (il resto alla spalla): a 0,5 col braccio giù restava ad ala
 SKIRT_PUSH = 0.02    # gonna: 2 cm dalle cosce (in corsa la coscia avanza dentro la gonna)
 SKIRT_LEG = 0.15     # gonna: quota della coscia propria…
 SKIRT_MIX = 0.15     # …e della media delle due cosce; il resto al bacino
@@ -51,6 +53,9 @@ p.add_argument("--name", required=True)
 p.add_argument("--tris", type=int, default=5000)
 p.add_argument("--tex", type=int, default=1024)
 p.add_argument("--slot", choices=("chest", "legs", "feet"), default="chest")
+p.add_argument("--game-mesh", help="mesh da gioco già fatta da Meshy (remesh_model dello stesso task): si usa al posto "
+               "della riduzione; <meshy.glb> resta la versione alta per le cotture")
+p.add_argument("--smooth", default="0.4,4", help="levigatura dopo la riduzione: forza,passate (0,0 = niente)")
 a = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 
@@ -94,6 +99,22 @@ if a.slot != "feet":
     off = np.array([target_cx, target_cy, target_top]) - np.array([c[0] * s, c[1] * s, hi[2] * s])
     high.data.vertices.foreach_set("co", (vs * s + off).astype(np.float32).ravel())
     high.data.update()
+    if a.game_mesh:  # stesso task Meshy, stesso sistema di riferimento: stessa scala e spostamento dell'alta
+        before2 = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=a.game_mesh)
+        game = next(o for o in bpy.data.objects if o not in before2 and o.type == "MESH")
+        for o in [o for o in bpy.data.objects if o not in before2 and o is not game]:
+            bpy.data.objects.remove(o)
+        gm = game.matrix_world.copy(); game.parent = None; game.data.transform(gm); game.matrix_world.identity()
+        for ca in list(game.data.color_attributes):
+            game.data.color_attributes.remove(ca)
+        gv = np.array([v.co[:] for v in game.data.vertices])
+        print("SIMPLE mesh da gioco Meshy: %d facce, ingombro %s contro alta %s" % (
+            len(game.data.polygons), np.round(gv.max(0) - gv.min(0), 3), np.round(hi - lo, 3)))
+        game.data.vertices.foreach_set("co", (gv * s + off).astype(np.float32).ravel()); game.data.update()
+        # i vertici divisi alle cuciture UV di Meshy si saldano: sennò la spinta fuori dalla pelle apre le cuciture
+        bm = bmesh.new(); bm.from_mesh(game.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+        bm.to_mesh(game.data); bm.free()
 else:
     RULES0 = {"__name__": "wear_rules"}
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wear_rules.py"), encoding="utf-8").read(), RULES0)
@@ -282,6 +303,8 @@ if a.slot == "feet":
     print("SIMPLE pareti interne tolte dal voxel: %d facce" % len(far))
 if low_src is not None:
     obj = low_src
+elif a.game_mesh:
+    obj = game
 else:
     obj = high.copy(); obj.data = high.data.copy(); bpy.context.scene.collection.objects.link(obj)
 # riduzione a scalini (un salto unico da 500 k a 6 k lasciava punte e triangoli rotti), poi via i triangoli
@@ -297,10 +320,12 @@ if a.slot == "feet":  # buchetti lasciati da remesh, pareti interne e riduzione;
                          sides=HOLE_SIDES)
 bmesh.ops.triangulate(bm, faces=bm.faces)
 bm.to_mesh(obj.data); bm.free()
-sm = obj.modifiers.new("ls", "LAPLACIANSMOOTH")
-sm.lambda_factor = 0.4; sm.iterations = 4; sm.use_volume_preserve = True; sm.use_normalized = True
-bpy.context.view_layer.objects.active = obj
-bpy.ops.object.modifier_apply(modifier=sm.name)
+sm_f, sm_n = a.smooth.split(",")
+if float(sm_f) > 0 and int(sm_n) > 0:  # la levigatura ammorbidisce anche i bordi delle piastre (sagoma molle)
+    sm = obj.modifiers.new("ls", "LAPLACIANSMOOTH")
+    sm.lambda_factor = float(sm_f); sm.iterations = int(sm_n); sm.use_volume_preserve = True; sm.use_normalized = True
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier=sm.name)
 if a.slot == "feet":
     # bordo in cima in piano: riduzione e levigatura abbassano qualche vertice del bordo (tacche sotto il taglio delle
     # braghe); i vertici di bordo negli ultimi 6 cm si portano alla quota della cima
@@ -485,12 +510,46 @@ def set_weights(v, w):
 pauldron = 0
 for side in (("L", "R") if a.slot == "chest" else ()):
     sh = bpos("B-upperArm." + side)
+    sgn = 1.0 if sh.x > 0 else -1.0  # verso il centro al più 3 cm oltre la testa dell'omero
+    arm_w = {"B-upperArm." + side: PAULDRON_ARM, "B-shoulder." + side: 1 - PAULDRON_ARM}
+    core = set()
     for v in obj.data.vertices:
         d = v.co - sh
         loc, _, _, dist = tree.find_nearest(v.co, 1.0)
-        if d.length < PAULDRON_R and v.co.z > sh.z - 0.02 and dist > PAULDRON_OFF and d.x * sh.x > -0.05:
-            set_weights(v, {"B-upperArm." + side: 0.5, "B-shoulder." + side: 0.5})
-            pauldron += 1
+        if d.length < PAULDRON_R and v.co.z > sh.z - 0.02 and dist > PAULDRON_OFF and d.x * sgn > -0.03:
+            core.add(v.index)
+    # il pezzo intero: dal nucleo si allarga sulla mesh finché si resta staccati dalla pelle e vicino alla spalla
+    # (prima il bordo dello spallaccio restava coi pesi della pelle: col braccio giù il pezzo si piegava ad ala)
+    bm = bmesh.new(); bm.from_mesh(obj.data); bm.verts.ensure_lookup_table()
+    full, front = set(core), list(core)
+    while front:
+        nxt = []
+        for i in front:
+            for e in bm.verts[i].link_edges:
+                j = e.other_vert(bm.verts[i]).index
+                if j in full:
+                    continue
+                co = obj.data.vertices[j].co; d = co - sh
+                if d.length < PAULDRON_R * 1.25 and co.z > sh.z - 0.06 and d.x * sgn > -0.03 \
+                        and tree.find_nearest(co, 1.0)[3] > PAULDRON_GROW_OFF:
+                    full.add(j); nxt.append(j)
+        front = nxt
+    # bordo sfumato di 2 anelli verso i pesi della pelle, senza scalino
+    rings, prev = [], set(full)
+    for _ in range(2):
+        r = {e.other_vert(bm.verts[i]).index for i in prev for e in bm.verts[i].link_edges} - full - set().union(*rings)
+        rings.append(r); prev = r
+    bm.free()
+    for i in full:
+        set_weights(obj.data.vertices[i], arm_w); pauldron += 1
+    for k, r in enumerate(rings):
+        t = (2 - k) / 3.0
+        for i in r:
+            w = weights(obj.data.vertices[i])
+            nw = {n: x * (1 - t) for n, x in w.items()}
+            for n, x in arm_w.items():
+                nw[n] = nw.get(n, 0) + x * t
+            set_weights(obj.data.vertices[i], nw)
 # 2. gonna: sotto l'anca le cosce pesano poco e uguali, il resto va al bacino (sennò si apre tra le gambe)
 hip_z = bpos("B-thigh.L").z
 skirt = 0
@@ -588,8 +647,35 @@ b = sc.render.bake; b.use_selected_to_active = True; b.use_cage = False
 b.cage_extrusion = 0.04; b.max_ray_distance = 0.12; b.margin = 4  # le maniche avvicinate stanno fino a 10 cm dentro l'alta
 arm.data.pose_position = "REST"
 bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT")
+# AO dalla versione alta (fessure tra piastre, sotto cintura e rivetti): Godot Mobile non ha SSAO, senza questa il
+# canale R dell'ORM restava 1 e il capo usciva piatto. Corto raggio: solo il rilievo del capo, non il corpo
+aoimg = bpy.data.images.new(a.name + "_ao", a.tex, a.tex); aoimg.colorspace_settings.name = "Non-Color"
+aoimg.generated_color = (1, 1, 1, 1)
+nt_.image = aoimg
+if sc.world is None:
+    sc.world = bpy.data.worlds.new("ao")
+sc.world.light_settings.distance = 0.06
+# l'AO vede tutta la scena: i corpi del .blend (anche le versioni vecchie, più grosse) uscivano dalle maniche e le
+# oscuravano a chiazze. Nel render restano solo capo e versione alta
+for o in bpy.data.objects:
+    if o.type == "MESH" and o not in (obj, high):
+        o.hide_render = True
+sc.cycles.samples = 64
+bpy.ops.object.bake(type="AO")
+# dove la mesh da gioco si è staccata dalla versione alta (maniche avvicinate al braccio, fino a ~10 cm) il raggio
+# trova l'alta dal lato sbagliato e l'AO esce nera a chiazze. Seconda cottura della mesh da gioco su sé stessa: dove
+# l'AO dall'alta è molto più scura di questa, vale questa
+ao_hi = np.array(aoimg.pixels[:], np.float32)
+b.use_selected_to_active = False; high.select_set(False)
+bpy.ops.object.bake(type="AO")
+ao_self = np.array(aoimg.pixels[:], np.float32)
+bad = ao_hi < ao_self - 0.35
+aoimg.pixels[:] = np.where(bad, ao_self, ao_hi)
+print("SIMPLE AO: %.1f%% dei canali dalla mesh da gioco (alta staccata)" % (100 * bad.mean()))
+b.use_selected_to_active = True; high.select_set(True)
+nt_.image = nimg
 out_dir = os.path.dirname(a.out)
-for im, stem in ((nimg, "_normal.png"), (cimg, "_color.png")):
+for im, stem in ((nimg, "_normal.png"), (cimg, "_color.png"), (aoimg, "_ao.png")):
     im.filepath_raw = os.path.join(out_dir, a.name + stem); im.file_format = "PNG"; im.save()
 nm = nt.nodes.new("ShaderNodeNormalMap")
 nt.links.new(nt_.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])

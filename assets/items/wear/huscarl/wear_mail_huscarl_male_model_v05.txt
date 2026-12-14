@@ -1,0 +1,10 @@
+origine: stessa forma Meshy della v04 (task 01a27170-83ba-704e-aadc-ad4e6fbbbd41, art/blender/items/wear/huscarl/wear_mail_huscarl_meshy_shape_v04.glb) e stesso colore UltraTex della v04 (mappe 4K art/blender/items/wear/huscarl/wear_mail_huscarl_ultratex_*_v04_4k.png); rifatta per la qualità in gioco (docs/meshy.md → «Qualità in gioco: dove si perde»)
+mesh da gioco: Meshy remesh_model 6.000 facce triangolari (5 crediti, task 01a273e0-eb11-73c3-ac9e-4e81a44f54ec; art/blender/items/wear/huscarl/wear_mail_huscarl_meshy_remesh_v05.glb) al posto della riduzione di Blender: triangoli e cuciture seguono i bordi dei pezzi
+sul corpo: tools/blender/meshy_fit_simple.py <shape_v04.glb> <viste v04> --name wear_mail_huscarl --tris 6000 --smooth 0,0 --game-mesh <remesh_v05.glb> (AO cotta dalla versione alta, art/blender/items/wear/huscarl/wear_mail_huscarl_ao_v05.png; spallacci rigidi interi, bordo sfumato, 0,65 braccio / 0,35 spalla)
+colore: tools/blender/wear_transfer.py <fit.glb> <ao.png> wear_mail_huscarl_male_model_v04.glb <albedo/rough/metal 4K v04> --name wear_mail_huscarl --zones --ao-in-color 0.6 --metal-lift 0.6 (variante «C» scelta dall'utente: AO anche nel colore, materiali per zona, acciaio schiarito)
+taglio: split_wear.py --slot chest (515 facce in wear_part_sleeve_end, spenta dai guanti)
+risultato: 6.120 triangoli, texture 1024 (albedo, ORM con AO, normal), 2650 KB, hides torso, upperarm, forearm
+controlli: WEAR ok (6.120 triangoli, guida chest 5.000 +22%, oltre il margine: tenuto dall'utente approvando; texture 1024; metallo 0,33; pelle fuori 4), CHECK ok
+differenze dal concept: fascia sbavata sotto gli spallacci (dal colore UltraTex della v04); acciaio più chiaro della v04
+versione alta: art/blender/items/wear/huscarl/wear_mail_huscarl_male_model_v05_hires.glb (prima del taglio)
+approvato dall'utente il 2026-12-14, al posto della v04 nel .tres
