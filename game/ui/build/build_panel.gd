@@ -1,0 +1,496 @@
+extends Control
+## Modalità costruzione (bozza CostruzioneD kit D del canvas UI, docs/ui.md → "Costruzione"): pezzi nella colonna a
+## sinistra col costo (rosso se manca), legno in alto a destra, Chiudi. La camera si allarga sul recinto (PlayerCamera).
+## Scelto un pezzo compare il fantasma (verde = si può, rosso col motivo) sul posto libero più vicino al centro dello
+## schermo; si sposta toccando o trascinandolo, ✓ costruisce (il legno si toglie e il fantasma passa al posto libero
+## vicino), ✗ lo toglie. Senza pezzo scelto, toccare un pezzo costruito lo evidenzia con Smantella (+ legno restituito:
+## tutto il costo, anche dei muri che restano senza pavimento).
+## Trascinare fuori dal fantasma sposta la vista entro il recinto. Il root ferma i tocchi: col pannello aperto
+## joystick e bersagli non li ricevono (l'HUD nasconde i suoi comandi e ferma il PG).
+
+const OK_COLOR := Color(0.45, 0.9, 0.45, 0.45)
+const BAD_COLOR := Color(0.95, 0.32, 0.28, 0.45)
+const PICK_COLOR := Color(1.0, 0.72, 0.3, 0.5)
+const TAP_SLOP := 12.0        ## px: oltre, il tocco diventa un trascinamento
+const GRAB_RADIUS := 80.0     ## px dal fantasma: si trascina lui invece della vista
+const WOOD := preload("res://data/items/resources/res_wood_base.tres")
+const CLOSE_ICON := preload("res://assets/ui/icons/ui_close_base_icon_v01.svg")
+const CHECK_ICON := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
+const PLACE_SOUND := preload("res://game/ui/sounds/inv_material_place.tres")
+const REJECT_SOUND := preload("res://game/ui/sounds/inv_reject.tres")
+const GRID_SHADER := preload("res://game/systems/building/plot_grid.gdshader")
+
+var _player: Node
+var _plot: BasePlot
+var _piece: BuildPieceData            ## pezzo scelto; null = nessuno
+var _spot: Variant                    ## dove sta il fantasma: casella (Vector2i) o bordo (Vector3i)
+var _reason := ""                     ## "" = si può costruire qui
+var _ghost: Node3D
+var _target: Variant                  ## pezzo costruito evidenziato per smantellarlo
+var _pressed := false
+var _moved := false
+var _grab_ghost := false
+var _press := Vector2.ZERO
+var _slots: Array[Button] = []
+var _costs: Array[Label] = []
+var _names: Array[Label] = []
+var _ghost_mat := StandardMaterial3D.new()
+var _pick_mat := StandardMaterial3D.new()
+var _sound := AudioStreamPlayer.new()
+var _grid_mesh: MeshInstance3D           ## griglia a terra, solo col pannello aperto
+
+var _grid: GridContainer
+var _wood: Label
+var _hint: Label
+var _actions: HBoxContainer
+var _confirm: Button
+var _why: Label
+var _remove: HBoxContainer
+var _remove_button: Button
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	for mat in [_ghost_mat, _pick_mat]:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_pick_mat.albedo_color = PICK_COLOR
+	_sound.bus = &"SFX"
+	add_child(_sound)
+	_build_ui()
+	visibility_changed.connect(_on_visibility_changed)
+	set_process(false)
+
+
+func bind(player: Node) -> void:
+	_player = player
+	player.inventory.changed.connect(_refresh)
+
+
+# --- Interfaccia ---------------------------------------------------------------------------------------------
+
+func _build_ui() -> void:
+	var column := PanelContainer.new()
+	column.theme_type_variation = &"GlassPanel"
+	column.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	column.custom_minimum_size.x = 212
+	add_child(column)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override(&"separation", 10)
+	column.add_child(list)
+	var pad := Control.new()
+	pad.custom_minimum_size.y = 12
+	list.add_child(pad)
+	var title := Label.new()
+	title.text = "Strutture"
+	title.uppercase = true
+	title.theme_type_variation = &"SectionLabel"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	list.add_child(title)
+	_grid = GridContainer.new()
+	_grid.columns = 1
+	_grid.add_theme_constant_override(&"h_separation", 8)
+	_grid.add_theme_constant_override(&"v_separation", 6)
+	list.add_child(_grid)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override(&"separation", 16)
+	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	top.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	top.position = Vector2(-32, 20)
+	add_child(top)
+	var pill := PanelContainer.new()
+	pill.theme_type_variation = &"Pill"
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(pill)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 6)
+	pill.add_child(row)
+	row.add_child(_icon(WOOD.icon, 32))
+	_wood = Label.new()
+	_wood.theme_type_variation = &"NameLabel"
+	_wood.add_theme_font_size_override(&"font_size", 20)
+	row.add_child(_wood)
+	var close := _icon_button(CLOSE_ICON, "Chiudi [B]")
+	close.pressed.connect(hide)
+	top.add_child(close)
+
+	var hint_pill := PanelContainer.new()
+	hint_pill.theme_type_variation = &"Pill"
+	hint_pill.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	hint_pill.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	hint_pill.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hint_pill.position.y -= 28
+	hint_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hint_pill)
+	_hint = Label.new()
+	_hint.theme_type_variation = &"DimLabel"
+	hint_pill.add_child(_hint)
+
+	_actions = HBoxContainer.new()
+	_actions.add_theme_constant_override(&"separation", 14)
+	add_child(_actions)
+	var cancel := _icon_button(CLOSE_ICON, "Annulla")
+	cancel.pressed.connect(_pick.bind(-1))
+	_actions.add_child(cancel)
+	_confirm = _icon_button(CHECK_ICON, "Costruisci qui")
+	_confirm.theme_type_variation = &"AccentButton"
+	_confirm.pressed.connect(_on_confirm)
+	_actions.add_child(_confirm)
+	_why = Label.new()
+	_why.theme_type_variation = &"MissingLabel"
+	_why.add_theme_constant_override(&"outline_size", 5)
+	_why.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
+	_why.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_why)
+
+	_remove = HBoxContainer.new()
+	_remove.add_theme_constant_override(&"separation", 10)
+	add_child(_remove)
+	var keep := _icon_button(CLOSE_ICON, "Annulla")
+	keep.custom_minimum_size = Vector2(48, 48)
+	keep.pressed.connect(_set_target.bind(null))
+	_remove.add_child(keep)
+	_remove_button = Button.new()
+	_remove_button.theme_type_variation = &"AccentButton"
+	_remove_button.focus_mode = Control.FOCUS_NONE
+	_remove_button.custom_minimum_size = Vector2(0, 48)
+	_remove_button.icon = WOOD.icon
+	_remove_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_remove_button.add_theme_constant_override(&"icon_max_width", 24)
+	_remove_button.pressed.connect(_on_remove)
+	_remove.add_child(_remove_button)
+
+
+## Un pulsante per pezzo del recinto: il recinto arriva con la mappa, dopo l'HUD, e si cerca alla prima apertura.
+func _make_slots() -> void:
+	for i in _plot.pieces.size():
+		var piece := _plot.pieces[i]
+		var tile := VBoxContainer.new()
+		tile.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		tile.add_theme_constant_override(&"separation", 2)
+		var slot := Button.new()
+		slot.custom_minimum_size = Vector2(88, 88)
+		slot.focus_mode = Control.FOCUS_NONE
+		slot.icon = piece.icon
+		slot.expand_icon = true
+		slot.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slot.tooltip_text = piece.display_name
+		slot.pressed.connect(_pick.bind(i))
+		tile.add_child(slot)
+		var cost := HBoxContainer.new()
+		cost.add_theme_constant_override(&"separation", 2)
+		cost.position = Vector2(6, 4)
+		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cost.add_child(_icon(WOOD.icon, 20))
+		var amount := Label.new()
+		amount.theme_type_variation = &"NameLabel"
+		amount.add_theme_constant_override(&"outline_size", 5)
+		amount.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
+		cost.add_child(amount)
+		slot.add_child(cost)
+		var label := Label.new()
+		label.text = piece.display_name
+		label.theme_type_variation = &"DimLabel"
+		label.add_theme_font_size_override(&"font_size", 13)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = 88
+		tile.add_child(label)
+		_grid.add_child(tile)
+		_slots.append(slot)
+		_costs.append(amount)
+		_names.append(label)
+
+
+func _icon(texture: Texture2D, side: int) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = texture
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = Vector2(side, side)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+func _icon_button(texture: Texture2D, tip: String) -> Button:
+	var button := Button.new()
+	button.theme_type_variation = &"IconButton"
+	button.icon = texture
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.tooltip_text = tip
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(56, 56)
+	return button
+
+
+func _refresh() -> void:
+	if not visible or not _plot:
+		return
+	_wood.text = str(_player.inventory.get_item_count(WOOD))
+	for i in _slots.size():
+		var piece := _plot.pieces[i]
+		var need: int = piece.cost.get(WOOD, 0)
+		_costs[i].text = str(need)
+		_costs[i].theme_type_variation = &"NameLabel" if _affordable(piece) else &"MissingLabel"
+		var on := piece == _piece
+		_slots[i].theme_type_variation = &"SlotSelected" if on else &""
+		_names[i].theme_type_variation = &"NameLabel" if on else &"DimLabel"
+	if _piece:
+		_show_spot()
+	if _piece:
+		_hint.text = "Trascina il pezzo o tocca dove metterlo, poi conferma"
+	elif _target != null:
+		_hint.text = "Smantella: torna tutto il legno"
+	else:
+		_hint.text = "Scegli un pezzo a sinistra, oppure tocca un pezzo costruito per smantellarlo"
+
+
+# --- Aperto / chiuso -----------------------------------------------------------------------------------------
+
+func _on_visibility_changed() -> void:
+	set_process(visible)
+	var camera := get_viewport().get_camera_3d()
+	if visible:
+		if not is_instance_valid(_plot):
+			_plot = get_tree().get_first_node_in_group(&"base_plot") as BasePlot
+			if not _plot:
+				hide.call_deferred()   # mappa senza recinto
+				return
+			for child in _grid.get_children():
+				child.free()
+			_slots.clear()
+			_costs.clear()
+			_names.clear()
+			_make_slots()
+		var corner := _plot.corner()
+		var side := _plot.cells * BasePlot.CELL
+		camera.set_build_view(true, AABB(corner, Vector3(side, 0, side)))
+		_show_grid(true)
+		_refresh()
+	else:
+		_pick(-1)
+		_set_target(null)
+		_show_grid(false)
+		if camera and camera.has_method(&"set_build_view"):
+			camera.set_build_view(false)
+
+
+func _show_grid(on: bool) -> void:
+	if on and not is_instance_valid(_grid_mesh):
+		var side := _plot.cells * BasePlot.CELL
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(side, side)
+		var mat := ShaderMaterial.new()
+		mat.shader = GRID_SHADER
+		mat.set_shader_parameter(&"cells", float(_plot.cells))
+		plane.material = mat
+		_grid_mesh = MeshInstance3D.new()
+		_grid_mesh.mesh = plane
+		_grid_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_plot.add_child(_grid_mesh)
+		_grid_mesh.global_position = _plot.corner() + Vector3(side * 0.5, 0.01, side * 0.5)
+	if is_instance_valid(_grid_mesh):
+		_grid_mesh.visible = on
+
+
+# --- Tocchi sul mondo ----------------------------------------------------------------------------------------
+
+func _gui_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button and button.button_index == MOUSE_BUTTON_LEFT:
+		if button.pressed:
+			_pressed = true
+			_moved = false
+			_press = button.global_position
+			_grab_ghost = _ghost != null and _screen_of(_ghost.global_position).distance_to(_press) < GRAB_RADIUS
+		elif _pressed:
+			_pressed = false
+			if not _moved:
+				_tap(button.global_position)
+		accept_event()
+		return
+	var motion := event as InputEventMouseMotion
+	if motion and _pressed:
+		if not _moved and motion.global_position.distance_to(_press) > TAP_SLOP:
+			_moved = true
+		if _moved:
+			if _grab_ghost:
+				_move_ghost(motion.global_position)
+			else:
+				get_viewport().get_camera_3d().pan(motion.relative)
+		accept_event()
+
+
+func _tap(screen: Vector2) -> void:
+	if _piece:
+		_move_ghost(screen)
+		return
+	var at := _ground(screen)
+	_set_target(_plot.piece_at(at) if at.is_finite() else null)
+
+
+## Punto del piano del recinto sotto il dito (INF se il raggio non lo tocca).
+func _ground(screen: Vector2) -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	var hit: Variant = Plane(Vector3.UP, _plot.corner().y).intersects_ray(
+			camera.project_ray_origin(screen), camera.project_ray_normal(screen))
+	return hit if hit != null else Vector3.INF
+
+
+func _screen_of(world: Vector3) -> Vector2:
+	return get_viewport().get_camera_3d().unproject_position(world)
+
+
+# --- Pezzo scelto e fantasma ---------------------------------------------------------------------------------
+
+## Sceglie il pezzo `index` della colonna (lo stesso di nuovo, o -1, = nessuno).
+func _pick(index: int) -> void:
+	var piece: BuildPieceData = _plot.pieces[index] if _plot and index >= 0 else null
+	if piece == _piece:
+		piece = null
+	if piece:
+		_set_target(null)
+	_piece = piece
+	if _ghost:
+		_ghost.queue_free()
+		_ghost = null
+	if piece:
+		_ghost = piece.scene.instantiate()
+		if _ghost is CollisionObject3D:
+			_ghost.collision_layer = 0
+			_ghost.collision_mask = 0
+		for mesh in _ghost.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = _ghost_mat
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_plot.add_child(_ghost)
+		_spot = _free_spot_near(_ground(get_viewport_rect().size * 0.5))
+	_refresh()
+
+
+func _move_ghost(screen: Vector2) -> void:
+	var at := _ground(screen)
+	if at.is_finite():
+		_spot = _plot.spot_at(_piece, at)
+		_show_spot()
+
+
+func _show_spot() -> void:
+	_ghost.global_transform = _plot.spot_transform(_spot)
+	_reason = _plot.check(_piece, _spot)
+	if _reason == "" and not _affordable(_piece):
+		_reason = "Manca legno"
+	_ghost_mat.albedo_color = OK_COLOR if _reason == "" else BAD_COLOR
+	_confirm.disabled = _reason != ""
+	_why.text = _reason
+	_why.visible = _reason != ""
+
+
+## Posto libero (dove `check` dice sì) più vicino al punto; nessuno libero = quello sotto il punto.
+func _free_spot_near(at: Vector3) -> Variant:
+	if not at.is_finite():
+		at = _plot.global_position
+	var best: Variant = _plot.spot_at(_piece, at)
+	var best_d := INF
+	for x in _plot.cells + 1:
+		for z in _plot.cells + 1:
+			var spots: Array = [Vector2i(x, z)] if _piece.kind == BuildPieceData.Kind.FLOOR \
+					else [Vector3i(x, z, BasePlot.EDGE_N), Vector3i(x, z, BasePlot.EDGE_W)]
+			for spot in spots:
+				if _plot.check(_piece, spot) != "":
+					continue
+				var d := _plot.spot_transform(spot).origin.distance_squared_to(at)
+				if d < best_d:
+					best_d = d
+					best = spot
+	return best
+
+
+func _affordable(piece: BuildPieceData) -> bool:
+	for item in piece.cost:
+		if _player.inventory.get_item_count(item) < piece.cost[item]:
+			return false
+	return true
+
+
+func _on_confirm() -> void:
+	if _reason != "":
+		_play(REJECT_SOUND)
+		return
+	for item in _piece.cost:
+		_player.inventory.remove_item(item, _piece.cost[item])
+	var placed := _plot.spot_transform(_spot).origin
+	_plot.place(_piece, _spot)
+	_play(PLACE_SOUND)
+	_spot = _free_spot_near(placed)
+	_refresh()
+
+
+# --- Smantella -----------------------------------------------------------------------------------------------
+
+func _set_target(spot: Variant) -> void:
+	if _target != null:
+		_highlight(_target, null)
+	_target = spot
+	if spot != null:
+		_highlight(spot, _pick_mat)
+		var total := 0
+		var refund := _plot.refund(spot)
+		for item in refund:
+			total += refund[item]
+		_remove_button.text = "Smantella  +%d" % total
+	_refresh()
+
+
+func _highlight(spot: Variant, mat: Material) -> void:
+	for s in _plot.removal(spot):
+		for mesh in _plot.node_at(s).find_children("*", "MeshInstance3D", true, false):
+			mesh.material_overlay = mat
+
+
+func _on_remove() -> void:
+	var refund := _plot.refund(_target)
+	for item in refund:
+		if not _player.inventory.can_add(item, refund[item]):
+			_play(REJECT_SOUND)
+			_hint.text = "Zaino pieno: libera spazio per riprendere il legno"
+			return
+	_highlight(_target, null)
+	_plot.remove(_target)
+	_target = null
+	for item in refund:
+		_player.inventory.add_item(item, refund[item])
+	_play(PLACE_SOUND)
+	_refresh()
+
+
+func _play(stream: AudioStream) -> void:
+	_sound.stream = stream
+	_sound.play()
+
+
+# --- Pulsanti sopra il pezzo ---------------------------------------------------------------------------------
+
+func _process(_delta: float) -> void:
+	_actions.visible = _ghost != null
+	_remove.visible = _target != null and _piece == null
+	if _ghost:
+		var top := _screen_of(_ghost.global_position + Vector3.UP * _top_of(_piece))
+		var base := _screen_of(_ghost.global_position)
+		_place(_actions, top - Vector2(_actions.size.x * 0.5, _actions.size.y + 10))
+		_place(_why, base + Vector2(-_why.size.x * 0.5, 14))
+	if _remove.visible:
+		var node := _plot.node_at(_target)
+		var piece: BuildPieceData = node.get_meta(&"piece")
+		var top := _screen_of(node.global_position + Vector3.UP * _top_of(piece))
+		_place(_remove, top - Vector2(_remove.size.x * 0.5, _remove.size.y + 10))
+
+
+func _top_of(piece: BuildPieceData) -> float:
+	return 2.4 if piece.kind == BuildPieceData.Kind.WALL else 0.3
+
+
+## Dentro lo schermo e fuori dalla colonna dei pezzi.
+func _place(control: Control, at: Vector2) -> void:
+	var screen := get_viewport_rect().size
+	control.position = Vector2(clampf(at.x, 220, screen.x - control.size.x - 8), clampf(at.y, 8, screen.y - control.size.y - 8))

@@ -32,13 +32,31 @@ var map: GameMap
 
 
 func _ready() -> void:
-	for item in starter_items:
-		_player.inventory.add_item(item, starter_items[item])
+	# Salvataggio dei progressi (SaveGame); `-- --new-game` lo ignora e lo sovrascrive.
+	var data := {} if OS.get_cmdline_user_args().has("--new-game") else SaveGame.load_data()
+	if data.is_empty():
+		for item in starter_items:
+			_player.inventory.add_item(item, starter_items[item])
+	else:
+		SaveGame.apply(_player, data)
+		if OS.is_debug_build():   # oggetti di prova aggiunti dopo il salvataggio: solo quelli che mancano del tutto
+			for item in starter_items:
+				if not _player.inventory.has_item(item) and not item in _player.equipment.worn.values() and _player.held != item:
+					_player.inventory.add_item(item, starter_items[item])
 	$Hud.bind(_player)
 	map = start_map.instantiate()
 	$World.add_child(map)
 	map.enter(_player)
 	map.exit_reached.connect(_on_exit_reached)
+	var pos: Array = data.get("player", {}).get("pos", [])
+	if pos.size() == 2:
+		var p := Vector3(pos[0], 0.0, pos[1])
+		var height := map.terrain.data.get_height(p)
+		if is_finite(height):   # fuori dal terreno (NaN): resta al punto di partenza
+			_player.global_position = Vector3(p.x, height + 0.1, p.z)
+	SaveGame.track(_player)
+	if data.is_empty():
+		SaveGame.save()   # primo avvio o partita nuova: il file c'è subito
 
 
 ## Debug: H = colpo da 20 al PG (nulla lo colpisce ancora), per provare vita e protezione dei vestiti.

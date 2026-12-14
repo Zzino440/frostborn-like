@@ -68,7 +68,7 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
 - Torcia o lanterna (rimandata, 2026-12-11): non va nello slot arma. Idea dell'utente: attaccata da qualche parte sul PG (es. alla cintura) e accendibile/spegnibile. Dove e come si decide più avanti.
 - Cosa si perde alla morte (inventario, parte del loot, niente)?
 - Dungeon: mappe separate dentro la zona o aree della zona stessa? Generati anche loro?
-- Crafting e costruzioni nella base: cosa si costruisce, con quali risorse? Attrezzi che si consumano (senza, un secondo piccone non serve)? Tempo di creazione e stazioni (banco da lavoro)?
+- Crafting e costruzioni nella base (prima versione delle costruzioni: "Base: costruzione e salvataggio" sotto): cosa si costruisce dopo pavimenti e muri, con quali risorse? Attrezzi che si consumano (senza, un secondo piccone non serve)? Tempo di creazione e stazioni (banco da lavoro)?
 - Progressione del PG: livelli, abilità, solo equipaggiamento?
 
 ## Passi (in corso, 2026-12-10)
@@ -97,6 +97,27 @@ Da fare:
 - Animazione: nel gioco dal 2026-12-09 (scelta dall'utente dopo l'anteprima), clip in `assets/third_party/human_pack/pickup_loot_right.tres` e `…_left.tres` (licenza accanto). Sorgente: `HUMAN PACK/Human Crafting Animations.zip` (cartella nella radice, fuori da git; licenza Standard Asset Store EULA: uso commerciale sì, rivendita dei file no). Guardate fotogramma per fotogramma: `Loot01` (Begin + Stop) è l'unica che va da in piedi a mano a terra e ritorno (inginocchiata, 1,77 s in tutto); `PickUpObject01` prende ad altezza petto restando in piedi, `Gathering01` coglie da un cespuglio in piedi, `Gathering02/03` sono cicli già accovacciati senza entrata né uscita. Flusso: fbx → `tools/blender/fbx_anim_to_glb.py` → .glb in `playground/sandbox/anim_candidates/` importato come AnimationLibrary col retarget di `assets/characters/human/animations/humanpack_bone_map.tres` → `tools/godot/bake_pickup.gd <out.tres> <durata> [sinistra]` unisce le due metà, le accelera e, con `sinistra`, le specchia lasciando libero il braccio destro (con la destra l'attrezzo in mano finisce a terra). Misurato sul corpo Quaternius: polso a 7 cm da terra, 0,93 m davanti al personaggio, a metà clip. Nel sandbox: tasto **R** (clip candidate in `anim_candidates/`). Per cambiare durata si ricuoce con `bake_pickup.gd` e si aggiorna `impact_time` in `data/actions/action_pickup_right.tres` e `…_left.tres` (= durata × 0,47). Da rifinire se serve: gesto ampio per un rametto, attrezzo in spalla vicino alla testa quando si china; nella libreria già importata (`ual1_standard.glb`) ci sono solo `PickUp_Table` (da un tavolo, non da terra) e `Interact`.
 - Stack: Legno e Pietra oggi a 100; da rivedere quando ci sono le ricette.
 - Zaino pieno: l'oggetto sparisce lo stesso (come per pini e rocce, finché non ci sono gli oggetti a terra).
+
+## Base: costruzione e salvataggio (fatta il 2026-12-14)
+
+Prima versione della base (roadmap 4 e 7 di `TODO.md`), decisa con l'utente il 2026-12-14. Senza raid di altri giocatori, la base è **dove accumuli e lavori**: subito dopo vengono i bauli (deposito) e le stazioni (banco, fucina) piazzabili solo nel recinto; è anche il posto sicuro dove torni.
+
+- **Un solo personaggio per giocatore** (come nel genere): niente slot di salvataggio, un file `user://save/character.json` = il tuo personaggio e la tua base. Più avanti il legame con l'account Google Play (salvataggio nel cloud): il file unico in JSON è già la forma giusta.
+- **Cosa si salva**: zaino (una voce per casella, vuote comprese: l'ordine resta), vestiti, oggetto in mano, posizione (x, z), pezzi della base. **Non si salvano** alberi, rocce e raccoglibili: tornano a ogni avvio finché non ci sono le zone.
+- **Salvataggio** (`game/systems/save/save_game.gd`, autoload `SaveGame`): JSON con `version` 1, scritto 2 s dopo un cambiamento (una scrittura per raffica) e subito alla chiusura della finestra o con l'app in pausa; file temporaneo e poi rinomina. Oggetti per `resource_path`, accettati solo sotto `res://data/`. JSON e non `.tres`: il file è dell'utente e caricare una risorsa può eseguire codice. Spento in headless; `-- --new-game` ignora e sovrascrive il salvataggio. Build di debug: gli oggetti di prova dello zaino iniziale che mancano del tutto vengono aggiunti anche a un salvataggio vecchio.
+- **Recinto** (`game/systems/building/base_plot.gd`, nodo `BasePlot` di `base.tscn`): 24×24 m = 12×12 caselle da 2 m nella radura spianata (`docs/world.md` → "Recinto della base"). Pavimenti sulle caselle, muri sui **bordi** con un pavimento accanto (N = lato a -Z, W = lato a -X). Griglia a dizionari (casella → pavimento, bordo → muro), un nodo per pezzo; casella e bordo si scelgono con la matematica di griglia sul piano del recinto, non con la fisica (scartati `GridMap`, perché i muri stanno sui bordi e i bauli vorranno nodi propri, e il piazzamento libero a fisica, storto su touch).
+- **Pezzi** = dati: `BuildPieceData` (`game/systems/building/build_piece_data.gd`: `id`, `display_name`, `icon`, `kind` FLOOR/WALL, `scene`, `cost`), un `.tres` per pezzo in `data/build/`: pavimento (2 legno), muro, muro con porta (varco senza porta), muro con finestra (3 legno). Scene **segnaposto** a box in `game/systems/building/pieces/` (meta `surface = wood`; i passi usano il suono di default finché non c'è quello del legno). L'ordine del pannello è `BasePlot.pieces`.
+- **Smantella**: rimborso pieno; un pavimento si porta via i muri che restano senza pavimento su entrambi i lati, e restituisce anche il loro costo. Zaino pieno = non smantella e lo dice.
+- **Casetta iniziale**: personaggio nuovo = `BasePlot.starter_layout` (stesso formato del salvataggio): 2×2 pavimenti, 6 muri, porta a sud davanti allo `SpawnPoint`, finestra a est. Pezzi normali: smantellandola tornano 32 legno. Se servirà un rimborso zero solo per questi, è un flag in più (da decidere guardandola in gioco).
+- **Formato nel salvataggio**: `base.pieces` = `{piece, cell, edge?, data}`; `data` è vuoto oggi e terrà il contenuto dei bauli (stesso formato delle caselle dello zaino) senza cambiare versione.
+- **Schermata**: `docs/ui.md` → "Costruzione".
+- **Prove headless**: `BasePlot` (casetta, regole, rimborso, ricarica) e giro completo in `main.tscn` (apri, piazza, smantella, chiudi, salvataggio su file di prova). Da provare con F5.
+
+Da decidere (non in questa versione):
+- **Bauli**: capacità limitata e potenziabile, limite al numero di bauli.
+- **Livello della base** (focolare/totem da potenziare) che allarga il recinto e alza il limite dei bauli: si decide con i bauli.
+- **Assalti dell'IA** solo a gioco aperto, con avviso e timer per tornare a difendere: allora i pezzi avranno vita e riparazione. Si decide dopo il primo mostro.
+- Salvataggio rovinato: oggi si riparte dallo zaino iniziale e lo si sovrascrive; tenere una copia di riserva?
 
 ## Piano (ordine proposto)
 

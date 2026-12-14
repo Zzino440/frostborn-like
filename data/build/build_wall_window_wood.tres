@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuildPieceData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/building/build_piece_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/systems/building/pieces/build_wall_window_wood.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_build_window_base_icon_v01.svg" id="3"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="4"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = &"build_wall_window_wood"
+display_name = "Muro con finestra"
+icon = ExtResource("3")
+kind = 1
+scene = ExtResource("2")
+cost = Dictionary[ExtResource("5"), int]({
+ExtResource("4"): 3
+})

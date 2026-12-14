@@ -57,6 +57,7 @@ var _attack_pressed := false
 var _glide_speed := 0.0                ## m/s mentre si avvicina al bersaglio: le gambe camminano invece di scivolare
 var _busy := false                     ## a metà raccolta: niente movimento né cambio di bersaglio
 var dead := false                      ## vita a zero: niente comandi finché la vita non torna (Health.reset)
+var frozen := false                    ## modalità costruzione aperta: fermo, niente colpi né raccolta
 var _step := Vector3.ZERO              ## spostamento dell'ultimo tick di fisica (per il movimento fluido del modello)
 var _reach_query :=PhysicsShapeQueryParameters3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -125,6 +126,15 @@ func unwear(slot: ItemData.Slot) -> void:
 	if not item or inventory.add_item(item) > 0:
 		return
 	_set_wear(slot, null)
+
+
+## Ripristino dal salvataggio (SaveGame): vestiti (slot → oggetto) e oggetto in mano, senza passare dallo zaino.
+func restore(worn: Dictionary, item: ItemData) -> void:
+	for slot: ItemData.Slot in worn:
+		_set_wear(slot, worn[slot])
+	held = item
+	model.equip(held)
+	held_changed.emit(held)
 
 
 ## Equipaggiamento, modello e protezione insieme.
@@ -441,7 +451,7 @@ func _distance_to(health: Health) -> float:
 func _physics_process(delta: float) -> void:
 	_update_enemy_target()
 	var chase := Vector3.ZERO
-	if not _busy and not dead:
+	if not _busy and not dead and not frozen:
 		_update_target()
 		chase = _chase_dir()
 		if gathering and (_gather_pressed or not _move_input()):
@@ -450,7 +460,7 @@ func _physics_process(delta: float) -> void:
 			attack()
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dir := Vector3(input.x, 0.0, input.y)
-	if model.is_striking() or _busy or dead:
+	if model.is_striking() or _busy or dead or frozen:
 		dir = Vector3.ZERO
 		velocity.x = 0
 		velocity.z = 0

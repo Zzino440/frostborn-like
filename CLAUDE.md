@@ -80,6 +80,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Combattimento: basi fatte (tenere premuto, auto-mira con passo, joystick che interrompe, danni a ventaglio, fermo immagine; manichini nella base), provate con F5 (2026-12-12) → `docs/gameplay.md` → "Combattimento: basi"; resto in "Da decidere" e `TODO.md`.
 - Bersaglio agganciato (2026-12-14): il più vicino o quello toccato/cliccato, barra della vita col nome sopra la testa e anello ambra a terra (manichino: vita 0 da piegato, si riempie quando si rialza); provato con F5; con un bersaglio scelto fuori portata Attacco fa avvicinare il PG (provato in headless, da provare con F5) → `docs/gameplay.md` → "Bersaglio agganciato".
 - Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta, raccolta a mano di rami e sassi, crafting minimo di piccone/accetta/lancia con barra, suoni e notifiche, provato con F5 (2026-12-12), tasto C → `docs/gameplay.md` → "Crafting"; prossimo: prima costruzione nella base).
+- Costruzione della base e salvataggio (branch `feature/building`, 2026-12-14): recinto spianato attorno allo spawn, pavimenti e muri in legno segnaposto, smantella con rimborso, casetta iniziale, modalità Costruisci (tasto B); un solo personaggio salvato in JSON. Prove headless passate, da provare con F5 → `docs/gameplay.md` → "Base: costruzione e salvataggio", `docs/ui.md` → "Costruzione", `TODO.md` → "Costruzione, seguito".
 - Da fare: `TODO.md` → "Prossimi lavori".
 
 ## GodotPrompter

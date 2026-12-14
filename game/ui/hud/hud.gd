@@ -5,8 +5,9 @@ extends CanvasLayer
 ## Pulsante contestuale (Gather): compare vicino a un nodo risorsa se l'attrezzo giusto è nello zaino, ne mostra l'icona;
 ## tenuto premuto ripete i colpi.
 ## Attacco e Raccogli tenuti premuti fanno colpi di fila senza pause.
-## Zaino, Crafting e Impostazioni (docs/ui.md) non sono mai aperti insieme: aprirne uno chiude gli altri.
-## Tastiera: I/Tab zaino, C crafting, Esc impostazioni (o chiude il pannello aperto), Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
+## Zaino, Crafting, Impostazioni e Costruzione (docs/ui.md) non sono mai aperti insieme: aprirne uno chiude gli altri.
+## In costruzione spariscono joystick, Attacco, slot rapidi e pulsanti, il PG sta fermo e i tasti di gioco non contano.
+## Tastiera: I/Tab zaino, C crafting, B costruzione, Esc impostazioni (o chiude il pannello aperto), Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
 
 const QUICK_COUNT := 5
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
@@ -19,15 +20,19 @@ var _quick: Array[ItemSlot] = []
 @onready var _inventory: Control = %InventoryPanel
 @onready var _crafting: Control = %CraftingPanel
 @onready var _settings: Control = %SettingsPanel
+@onready var _build: Control = %BuildPanel
 
 
 func _ready() -> void:
 	_inventory.hide()
 	_crafting.hide()
 	_settings.hide()
+	_build.hide()
+	_build.visibility_changed.connect(_on_build_toggled)
 	%Backpack.pressed.connect(_toggle.bind(_inventory, true))
 	%Crafting.pressed.connect(_toggle.bind(_crafting, true))
 	%Settings.pressed.connect(_toggle.bind(_settings, true))
+	%Build.pressed.connect(_toggle.bind(_build, true))
 	for i in QUICK_COUNT:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(64, 64)
@@ -51,6 +56,7 @@ func bind(player: Node) -> void:
 	_show_health(player.health.health, player.health.max_health)
 	_inventory.bind(player)
 	_crafting.bind(player)
+	_build.bind(player)
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
 	_refresh()
@@ -63,11 +69,13 @@ func _show_health(health: float, max_health: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _is_tap(event) and _player:
+	if _is_tap(event) and _player and not _build.visible:
 		_pick_target(event.position)
 		return
 	var key := event as InputEventKey
 	if not key or key.echo or not _player:
+		return
+	if _build.visible and key.keycode not in [KEY_B, KEY_ESCAPE, KEY_I, KEY_TAB, KEY_C]:
 		return
 	if key.keycode == KEY_E:
 		_player.gathering = key.pressed
@@ -82,8 +90,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle(_inventory, not _inventory.visible)
 		KEY_C:
 			_toggle(_crafting, not _crafting.visible)
+		KEY_B:
+			_toggle(_build, not _build.visible)
 		KEY_ESCAPE:
-			var any_open := _inventory.visible or _crafting.visible or _settings.visible
+			var any_open := _inventory.visible or _crafting.visible or _settings.visible or _build.visible
 			_toggle(_settings, not any_open)
 		KEY_0:
 			_player.hold_item(null)
@@ -114,7 +124,20 @@ func _toggle(panel: Control, open: bool) -> void:
 	_inventory.hide()
 	_crafting.hide()
 	_settings.hide()
+	_build.hide()
 	panel.visible = open
+
+
+## Costruzione aperta o chiusa: via i comandi di gioco, PG fermo.
+func _on_build_toggled() -> void:
+	var on := _build.visible
+	for node: CanvasItem in [$Joystick, $Root/Vitals, %Backpack, %Build, %Crafting, %Settings, %Attack, %QuickSlots]:
+		node.visible = not on
+	if _player:
+		_player.frozen = on
+		_player.attacking = false
+		_player.gathering = false
+		_refresh()
 
 
 ## Tocco su uno slot rapido: impugna l'oggetto, o lo ripone se è già in mano.
@@ -140,7 +163,7 @@ func _refresh() -> void:
 	_attack.icon = _player.held.icon if armed else null
 	var tool: ItemData = _player.tool_for(_player.target)
 	var by_hand: bool = _player.target != null and _player.target.tool == null
-	_gather.visible = tool != null or by_hand
+	_gather.visible = (tool != null or by_hand) and not _build.visible
 	_gather.icon = HAND_ICON if by_hand else tool.icon if tool else null
 	if not _gather.visible:
 		_player.gathering = false  # il bersaglio è sparito sotto il dito: button_up potrebbe non arrivare

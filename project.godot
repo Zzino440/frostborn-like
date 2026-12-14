@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.7", "Mobile")
 [autoload]
 
 Settings="*res://game/systems/settings/settings.gd"
+SaveGame="*res://game/systems/save/save_game.gd"
 
 [display]
 

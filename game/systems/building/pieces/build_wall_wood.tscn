@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.42, 0.3, 0.19, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh0"]
+material = SubResource("wood")
+size = Vector3(2.2, 2.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(2.2, 2.2, 0.2)
+
+[node name="BuildWall" type="StaticBody3D"]
+metadata/surface = &"wood"
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("mesh0")
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("shape0")

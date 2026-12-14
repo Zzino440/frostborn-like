@@ -12,6 +12,9 @@ extends SceneTree
 ## Con `-- --plants` rifà solo le felci (instancer di Terrain3D, mesh 1 in terrain_assets.tres) dalle posizioni attuali di
 ## alberi, rocce e oggetti da raccogliere: da rilanciare dopo averli spostati o dopo `--pickups`. Cancella le felci
 ## ritoccate a mano col pennello dell'instancer.
+## Con `-- --plot` spiana una volta la radura del recinto della base (docs/world.md → "Radura del recinto"): terreno a
+## quota unica nel quadrato con bordo raccordato, via alberi, rocce e raccoglibili dentro, manichini spostati appena
+## fuori, nodo `BasePlot` al centro. Poi rilanciare `--plants` e `--contact`.
 
 const SCENE := "res://game/world/base/base.tscn"
 const DATA_DIR := "res://game/world/base/terrain_data"
@@ -43,6 +46,14 @@ const FERN_ID := 1              ## id della felce in game/world/terrain/terrain_
 const FERN_CLUMPS := 140        ## gruppetti di felci da 2 a 6, più spesso all'ombra dei pini e sul sottobosco
 ## Uno di ogni pino nell'inquadratura iniziale (camera da sud, ~14×10 m attorno al PG).
 const PINNED := [["base", Vector3(-5.5, 0, 1.5)], ["dead", Vector3(5.5, 0, 0.5)], ["broken", Vector3(3.5, 0, 8.0)]]
+## Recinto della base: 24×24 m (12×12 caselle da 2 m). Messo così che lo SPAWN cada davanti alla porta della casetta
+## iniziale (caselle 5–6 × 7–8, porta sul lato sud della casella 5,8): angolo nord-ovest a SPAWN − (11, 19).
+const PLOT_CENTER := Vector3(1, 0, -3)
+const PLOT_HALF := 12.0
+const PLOT_BLEND := 3.0          ## raccordo del terreno fuori dal quadrato
+const PLOT_CLEAR := 1.0          ## margine senza oggetti attorno al quadrato
+## Manichini appena fuori dal lato sud del recinto, davanti al PG.
+const DUMMY_SPOTS := [Vector3(-3, 0, 11.5), Vector3(0, 0, 12.2), Vector3(3, 0, 11.5)]
 
 var _soil := FastNoiseLite.new()     ## chiazze di terra
 var _moss := FastNoiseLite.new()     ## chiazze di sottobosco
@@ -71,6 +82,17 @@ func _initialize() -> void:
 		_paint_contact(scene, data)
 		data.update_maps()
 		data.save_directory(DATA_DIR)
+		quit()
+		return
+	if "--plot" in OS.get_cmdline_user_args():
+		var scene: Node3D = load(SCENE).instantiate()
+		root.add_child(scene)
+		await process_frame
+		var data: Terrain3DData = scene.get_node("Terrain3D").data
+		var level := _flatten_plot(data)
+		data.update_maps()
+		data.save_directory(DATA_DIR)
+		_write_plot(scene, data, level)
 		quit()
 		return
 	if "--plants" in OS.get_cmdline_user_args():
@@ -191,7 +213,7 @@ func _place_pickups(base: Node3D, data: Terrain3DData) -> void:
 	while placed < PICKUPS:
 		var px := rng.randf_range(-44.0, 44.0)
 		var pz := rng.randf_range(-44.0, 44.0)
-		if Vector2(px - SPAWN.x, pz - SPAWN.z).length() < 1.5:
+		if Vector2(px - SPAWN.x, pz - SPAWN.z).length() < 1.5 or _plot_dist(px, pz) <= PLOT_CLEAR:
 			continue
 		var blocked := false
 		for q in spots:
@@ -238,7 +260,7 @@ func _place_ferns(base: Node3D, t: Terrain3D) -> void:
 		for k in rng.randi_range(2, 6):
 			var a := rng.randf() * TAU
 			var p := Vector3(cx, 0, cz) + Vector3(cos(a), 0, sin(a)) * (0.0 if k == 0 else rng.randf_range(0.7, 1.6))
-			var free := true
+			var free := _plot_dist(p.x, p.z) > PLOT_CLEAR
 			for b in blocks:
 				if Vector2(b[0].x - p.x, b[0].z - p.z).length() < b[1]:
 					free = false
@@ -380,6 +402,83 @@ func _place_rocks(base: Node3D, data: Terrain3DData, trees: Array[Vector3]) -> v
 		var scene: PackedScene = ROCK_IRON if placed % 10 == 3 else ROCK_COPPER if placed % 10 == 7 else ROCK
 		_add(parent, base, scene, Vector3(px, data.get_height(Vector3(px, 0, pz)), pz), rng.randf() * TAU, Vector3.ONE * s)
 		placed += 1
+
+
+## Distanza dal quadrato del recinto (≤ 0 = dentro).
+func _plot_dist(x: float, z: float) -> float:
+	return maxf(absf(x - PLOT_CENTER.x), absf(z - PLOT_CENTER.z)) - PLOT_HALF
+
+
+## Terreno del recinto a quota unica (la media di quello che c'era), raccordato fuori in PLOT_BLEND m.
+func _flatten_plot(data: Terrain3DData) -> float:
+	var sum := 0.0
+	var count := 0
+	for x in range(int(PLOT_CENTER.x - PLOT_HALF), int(PLOT_CENTER.x + PLOT_HALF) + 1):
+		for z in range(int(PLOT_CENTER.z - PLOT_HALF), int(PLOT_CENTER.z + PLOT_HALF) + 1):
+			sum += data.get_height(Vector3(x, 0, z))
+			count += 1
+	var level := sum / count
+	var r := int(PLOT_HALF + PLOT_BLEND) + 1
+	for x in range(int(PLOT_CENTER.x) - r, int(PLOT_CENTER.x) + r + 1):
+		for z in range(int(PLOT_CENTER.z) - r, int(PLOT_CENTER.z) + r + 1):
+			var p := Vector3(x, 0, z)
+			var d := _plot_dist(x, z)
+			if d < PLOT_BLEND:
+				data.set_height(p, lerpf(level, data.get_height(p), smoothstep(0.0, PLOT_BLEND, d)))
+	return level
+
+
+## Nel testo di base.tscn (come `_write_pickups`, per non cuocere i _ready già passati): toglie alberi, rocce e
+## raccoglibili nel recinto, rimette alla quota nuova quelli del raccordo, sposta i manichini, mette `BasePlot`.
+func _write_plot(base: Node3D, data: Terrain3DData, level: float) -> void:
+	var moved := {}     # "genitore/nome" → nuova origine
+	var removed := 0
+	for group in ["Props/Trees", "Props/Rocks", "Props/Pickups"]:
+		for c: Node3D in base.get_node(group).get_children():
+			var p := c.position
+			var d := _plot_dist(p.x, p.z)
+			if d <= PLOT_CLEAR:
+				moved[group + "/" + c.name] = null
+				removed += 1
+			elif d < PLOT_BLEND + 1.0:
+				moved[group + "/" + c.name] = Vector3(p.x, data.get_height(p), p.z)
+	var i := 0
+	for c: Node3D in base.get_node("Dummies").get_children():
+		var spot: Vector3 = DUMMY_SPOTS[i % DUMMY_SPOTS.size()]
+		moved["Dummies/" + c.name] = Vector3(spot.x, data.get_height(spot), spot.z)
+		i += 1
+	var number := RegEx.create_from_string("transform = Transform3D\\(([^)]*)\\)")
+	var blocks: PackedStringArray = []
+	var plot_transform := "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)" % [PLOT_CENTER.x, level, PLOT_CENTER.z]
+	var has_plot := false
+	for block in FileAccess.get_file_as_string(SCENE).strip_edges().split("\n\n"):
+		var head := block.get_slice("\n", 0)
+		if head.begins_with("[node name=\"BasePlot\""):
+			# solo la posizione: script e pezzi del recinto restano
+			has_plot = true
+			var plot_lines := block.split("\n")
+			for i in plot_lines.size():
+				if plot_lines[i].begins_with("transform = "):
+					plot_lines[i] = plot_transform
+			blocks.append("\n".join(plot_lines))
+			continue
+		var key := "%s/%s" % [head.get_slice("parent=\"", 1).get_slice("\"", 0), head.get_slice("name=\"", 1).get_slice("\"", 0)]
+		if head.begins_with("[node") and moved.has(key):
+			var to = moved[key]
+			if to == null:
+				continue
+			var m := number.search(block)
+			var v := m.get_string(1).split(",")
+			v[9] = " %s" % to.x
+			v[10] = " %s" % to.y
+			v[11] = " %s" % to.z
+			block = block.replace(m.get_string(), "transform = Transform3D(%s)" % ",".join(v).strip_edges())
+		blocks.append(block)
+	if not has_plot:   # prima volta: nodo nudo, lo script e i pezzi si aggiungono a mano (docs/world.md)
+		blocks.append("[node name=\"BasePlot\" type=\"Marker3D\" parent=\".\"]\n" + plot_transform)
+	FileAccess.open(SCENE, FileAccess.WRITE).store_string("\n\n".join(blocks) + "\n")
+	print("Recinto: centro (%s, %s), quota %.3f, %d oggetti tolti, manichini spostati" % [PLOT_CENTER.x, PLOT_CENTER.z,
+			level, removed])
 
 
 func _add(parent: Node, owner_node: Node, scene: PackedScene, pos: Vector3, yaw: float, scale: Vector3) -> void:

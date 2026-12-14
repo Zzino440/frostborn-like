@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://game/ui/settings/settings_panel.tscn" id="9"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_settings_base_icon_v01.svg" id="10"]
 [ext_resource type="Script" path="res://game/ui/hud/target_bar.gd" id="11"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_build_base_icon_v01.svg" id="12"]
+[ext_resource type="PackedScene" path="res://game/ui/build/build_panel.tscn" id="13"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -55,6 +57,26 @@ tooltip_text = "Zaino [I]"
 focus_mode = 0
 theme_type_variation = &"IconButton"
 icon = ExtResource("3")
+icon_alignment = 1
+
+[node name="Build" type="Button" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -90.0
+offset_right = 112.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 0
+tooltip_text = "Costruisci [B]"
+focus_mode = 0
+theme_type_variation = &"IconButton"
+icon = ExtResource("12")
 icon_alignment = 1
 
 [node name="Crafting" type="Button" parent="Root"]
@@ -201,6 +223,10 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="SettingsPanel" parent="Root" instance=ExtResource("9")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="BuildPanel" parent="Root" instance=ExtResource("13")]
 unique_name_in_owner = true
 layout_mode = 1
 

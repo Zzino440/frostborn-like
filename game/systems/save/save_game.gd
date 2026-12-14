@@ -1,0 +1,180 @@
+extends Node
+## Salvataggio dei progressi (autoload SaveGame): un solo personaggio per giocatore, file unico JSON in `path`.
+## Si salvano zaino, vestiti, oggetto in mano, posizione (x, z) e la parte `base` data da chi possiede la base.
+## Le risorse della mappa (alberi, rocce, rami) non si salvano: tornano a ogni avvio.
+## JSON e non .tres: il file è dell'utente e caricare una risorsa può eseguire codice. Gli oggetti si caricano
+## solo da path sotto res://data/.
+## Formato v1:
+##   { version: 1, player: { inventory: [[path, quantità] | null, …], worn: {slot: path}, held: path | null,
+##     pos: [x, z] }, base: {…} }
+## Il salvataggio non si perde mai: `version` è quella del formato, non del gioco (cambia solo se cambia il formato,
+## e i file vecchi si convertono in load_data); a ogni scrittura il file precedente resta in `.bak`; un file
+## illeggibile, o con oggetti che il gioco non conosce più, viene copiato a parte prima di essere sovrascritto;
+## un file di una versione più nuova del gioco non si sovrascrive.
+
+const VERSION := 1
+const DELAY := 2.0   ## secondi dopo il primo cambiamento: una scrittura per raffica
+
+var path := "user://save/character.json"
+## In headless (prove, controlli) non si salva: uno script di prova lo riaccende cambiando anche `path`.
+var enabled := DisplayServer.get_name() != "headless"
+
+var _player: Node
+var _loaded := {}
+var _base_save: Callable   ## chi possiede la base: restituisce il dizionario da salvare
+var _skipped := false      ## apply ha saltato oggetti sconosciuti
+var _locked := false       ## file di una versione più nuova del gioco: non si scrive
+var _timer := Timer.new()
+
+
+func _ready() -> void:
+	_timer.one_shot = true
+	_timer.wait_time = DELAY
+	_timer.timeout.connect(save)
+	add_child(_timer)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		save()
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(path)
+
+
+## Legge il file ({} = non c'è o non si legge). Tiene i dati per register_base.
+## Illeggibile: ne tiene una copia e prova il `.bak` (la scrittura precedente).
+func load_data() -> Dictionary:
+	_loaded = {}
+	if not enabled or not has_save():
+		return _loaded
+	var data = _read(path)
+	if data == null:
+		push_warning("Salvataggio illeggibile, si prova la copia precedente: %s" % path)
+		_keep_copy()
+		data = _read(path + ".bak")
+		if data == null:
+			return _loaded
+	if data.version > VERSION:
+		push_error("Salvataggio di una versione più nuova del gioco: non si legge e non si sovrascrive")
+		_locked = true
+		return _loaded
+	# Qui, quando il formato cambierà: _keep_copy() e conversione dalla versione del file a VERSION, un passo per versione.
+	_loaded = data
+	return _loaded
+
+
+## Mette nel personaggio zaino, vestiti e oggetto in mano letti da load_data. La posizione la applica main
+## dopo aver caricato la mappa. Niente suoni né notifiche.
+func apply(player: Node, data: Dictionary) -> void:
+	_skipped = false
+	var saved: Dictionary = data.get("player", {})
+	var inventory: Inventory = player.inventory
+	var cells: Array = saved.get("inventory", [])
+	for i in mini(cells.size(), inventory.slots.size()):
+		var slot: Inventory.Slot = inventory.slots[i]
+		var cell = cells[i]
+		var item: ItemData = _item(cell[0]) if cell is Array and cell.size() == 2 else null
+		slot.item = item
+		slot.quantity = clampi(int(cell[1]), 1, item.max_stack) if item else 0
+	inventory.changed.emit()
+	var worn := {}
+	for key in saved.get("worn", {}):
+		var item := _item(saved.worn[key])
+		if item and item.can_wear():
+			worn[item.slot] = item
+	var held := _item(saved.get("held"))
+	player.restore(worn, held if held and held.can_hold() else null)
+	if _skipped:
+		_keep_copy()   # gli oggetti saltati sparirebbero alla prossima scrittura: il file com'era resta a parte
+
+
+## Da qui in poi salva da solo quando cambiano zaino, vestiti o oggetto in mano.
+func track(player: Node) -> void:
+	_player = player
+	player.inventory.changed.connect(_schedule)
+	player.equipment.changed.connect(_schedule)
+	player.held_changed.connect(_schedule.unbind(1))
+
+
+## Chi possiede la base si registra con due funzioni: `provide()` → dizionario da salvare (pezzi
+## {piece, cell, edge, data}), `receive(base)` riceve subito quello salvato ({} se non c'è).
+func register_base(provide: Callable, receive: Callable) -> void:
+	_base_save = provide
+	receive.call(_loaded.get("base", {}))
+
+
+func save() -> void:
+	if not enabled or _locked or not _player:
+		return
+	_timer.stop()
+	var cells := []
+	for slot: Inventory.Slot in _player.inventory.slots:
+		cells.append([slot.item.resource_path, slot.quantity] if slot.item else null)
+	var worn := {}
+	for slot: int in _player.equipment.worn:
+		worn[ItemData.Slot.find_key(slot)] = _player.equipment.worn[slot].resource_path
+	var pos: Vector3 = _player.global_position
+	var data := {
+		"version": VERSION,
+		"player": {
+			"inventory": cells,
+			"worn": worn,
+			"held": _player.held.resource_path if _player.held else null,
+			"pos": [pos.x, pos.z],
+		},
+		"base": _base_save.call() if _base_save.is_valid() else _loaded.get("base", {}),   # nessuno la possiede ancora: resta quella letta
+	}
+	# File temporaneo e poi rinomina: un'interruzione a metà non rovina il salvataggio precedente.
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var tmp := path + ".tmp"
+	var file := FileAccess.open(tmp, FileAccess.WRITE)
+	if not file:
+		push_error("Salvataggio non scritto: %s" % error_string(FileAccess.get_open_error()))
+		return
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	if has_save():
+		DirAccess.copy_absolute(path, path + ".bak")
+	var err := DirAccess.rename_absolute(tmp, path)
+	if err != OK:
+		push_error("Salvataggio non rinominato: %s" % error_string(err))
+
+
+## Salvataggio tra DELAY secondi (es. la base è cambiata): una scrittura per raffica.
+func save_soon() -> void:
+	_schedule()
+
+
+## Dizionario del salvataggio, null se il file manca o non è un salvataggio.
+func _read(file_path: String):
+	var data = JSON.parse_string(FileAccess.get_file_as_string(file_path)) if FileAccess.file_exists(file_path) else null
+	return data if data is Dictionary and (data.get("version") is float or data.get("version") is int) else null
+
+
+## Copia del file com'è ora accanto all'originale, con data e ora (character.20261214-153000.json).
+func _keep_copy() -> void:
+	var copy := path.get_basename() + Time.get_datetime_string_from_system().replace("-", "").replace(":", "").replace("T", "-") \
+			.insert(0, ".") + ".json"
+	DirAccess.copy_absolute(path, copy)
+	push_warning("Copia del salvataggio tenuta in %s" % copy)
+
+
+func _schedule() -> void:
+	if _timer.is_stopped():
+		_timer.start()
+
+
+## Oggetto da un path del salvataggio: solo ItemData sotto res://data/, il resto è saltato con un avviso.
+func _item(item_path) -> ItemData:
+	if item_path == null:
+		return null
+	var p := str(item_path).simplify_path()
+	var item: ItemData = null
+	if p.begins_with("res://data/") and ResourceLoader.exists(p):
+		item = load(p) as ItemData
+	if not item:
+		_skipped = true
+		push_warning("Salvataggio: oggetto sconosciuto saltato: %s" % p)
+	return item
