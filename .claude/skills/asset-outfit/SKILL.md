@@ -80,6 +80,14 @@ più lavoro) oppure proponi il capo senza i pezzi rigidi.
   cinque giri di script non hanno convertito, uno dal vivo sì (`references/meshy.md`, riga `--cuff-tube`). Serve
   Blender aperto con l'addon MCP: se non risponde (`get_addon_status`), chiedilo all'utente. Prima di aprire un file
   guarda che quello aperto sia salvato (`bpy.data.is_dirty`).
+- **Ritocco a mano dell'utente (facoltativo, 2026-12-14)**: quello che si vede a occhio e da script diventa una regola
+  in più si propone all'utente come ritocco suo in Blender: pesi (spalle, gomiti, ginocchia, attacco degli spallacci:
+  Weight Paint in posa), piccole pulizie della mesh (punta lasciata dalla riduzione, buco, vertici da unire: Edit Mode
+  col proporzionale), macchie o cuciture del colore (Texture Paint sull'immagine del colore). Pesi e mesh si ritoccano
+  nel `.blend` del fit dopo il passo 3, poi riesporti tu il `<c>.glb` da quel `.blend` (MCP o export glTF come lo
+  script) e si va avanti dal passo 4; il colore si ritocca dopo il passo 4 e si rilancia la finitura. **Il ritocco è
+  l'ultimo giro su quel candidato**: se si rilancia il passo 3 si perde; se va rifatto più volte, portalo nello script.
+  Il pezzo rigido resta com'è in `references/meshy.md` (solo `G`/`S`, la forma non si corregge a mano).
 
 ## 2. Concept del capo e elenco dei dettagli
 

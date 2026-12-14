@@ -92,9 +92,9 @@ new = "res://" + dest.relative_to(ROOT).as_posix()
 if m:
     print(f"FINISH .tres: prima {m.group(1)}")
     tres.write_text(text.replace(m.group(1), new), encoding="utf-8")
+    print(f"FINISH .tres: ora {new}")
 else:
-    print("FINISH .tres: nessun wear_male, collegalo a mano")
-print(f"FINISH .tres: ora {new}")
+    print(f"FINISH .tres: nessun wear_male, collegalo a mano a {new}")
 
 # 5. controlli
 out = run([BLENDER, "--background", str(BODY), "--python", "tools/blender/wear_check.py", "--", str(dest),

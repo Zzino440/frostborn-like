@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/seidr_outfit_s202"
+        "frostborn-like/trousers_seidr_ghost_side"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "body_front.png",
+        "dress_side.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Dress this grey mannequin, as if the clothes were painted directly onto the existing figure, in a full medieval nordic seer's outfit: a long-sleeved thick quilted wool tunic in deep slate blue with a large stitched diamond quilting pattern, hem ending at mid-thigh, a thick crimson red wool collar band, crimson red trim along the hem and cuffs, round polished bronze medallions engraved with nordic knotwork down the chest, a wide dark brown leather belt with a large round bronze buckle over a crimson red sash; a deep hood of crimson red wool lined with slate blue, pulled up over the head and resting on the shoulders, the face fully visible and unchanged; dark charcoal wool trousers wrapped with crossed leather bands; tall dark brown leather boots up to just below the knees with a crimson red turned-down cuff and a small bronze disc on the side; dark leather bracers with bronze studs covering the wrists and lower forearms. Built in clearly separate layers, each piece with visible thickness, strong contrast between the dark blue wool, the bright crimson and the warm bronze, stylized-realistic 3D game asset for a dark nordic fantasy survival game, painterly textures. The mannequin must not move or change at all: the head stays exactly where it is with the same size, the arms stay exactly at the same height and length, the hands, legs and feet stay exactly in the same place, the whole figure keeps the same height and fills the frame exactly as now. Same front orthographic view, same lighting, same plain light grey background.",
-        202
+        "Remove the grey mannequin completely: erase the bald grey head, the neck, the bare grey torso, any grey arms and hands, and both grey feet below the trouser hems, and fill those areas with the same plain light grey as the rest of the background. Keep only the trousers, worn by an invisible mannequin so they keep their full 3D volume; the two trouser legs stay separate, with the background visible between them. Keep everything else exactly the same: same trousers, same shape, size and position, same colors, same lighting, same orthographic view and same plain light grey background.",
+        303
       ]
     }
   ],

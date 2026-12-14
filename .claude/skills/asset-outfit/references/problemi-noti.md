@@ -193,5 +193,9 @@ dalle basi) e restano per capire i capi approvati.
 - **Viewer: `Parameter "material" is null` cambiando copricapo** (cuffia ↔ elmo, 2026-12-14): errore del
   RenderingServer allo scambio di due capi della testa, non dipende dal modello (esce in tutti e due i sensi). Da
   capire in `CharacterModel.set_wear`; per ora innocuo.
+- **`.tres` nuovo senza `wear_male`: il capo non si vede** (braghe `seidr`, 2026-12-14): `finish_wear.py` sostituisce
+  solo un `wear_male` che c'è già; il `.tres` scritto da zero non lo aveva e lo script stampava comunque «ora …».
+  Il `.tres` si copia da un capo dello stesso slot **tenendo** riga `ext_resource` e `wear_male` (passo 2); ora lo
+  script, se manca, lo dice senza la riga «ora».
 
 Se qualcosa va in errore e trovi la soluzione, aggiungila qui (regola di auto-aggiornamento di `CLAUDE.md`).
