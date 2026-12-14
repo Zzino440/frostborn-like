@@ -56,7 +56,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 
 - [ ] **Personaggio nostro sullo scheletro dei pacchetti Human** (corpo in Blender dal vivo, agganci, clip di lavoro e combattimento dai pacchetti) → `docs/character.md` → "Piano" e "Cosa prendere dai pacchetti Human".
 
-- [ ] Combattimento, dopo le basi (`docs/gameplay.md` → "Combattimento: basi"): suono e particelle del colpo sul manichino (e sui mostri); barra del nemico agganciato in alto al centro (`docs/ui.md`); macchina a stati del PG col primo mostro (colpo subito, schivata, morte); rivedere lampo e oscillazione del manichino.
+- [ ] Combattimento, dopo le basi (`docs/gameplay.md` → "Combattimento: basi"): particelle del colpo sul manichino (e sui mostri; suono fatto e approvato a orecchio con F5 il 2026-12-14); barra del nemico agganciato in alto al centro (`docs/ui.md`); macchina a stati del PG col primo mostro (colpo subito, schivata, morte); rivedere lampo e oscillazione del manichino.
 - [ ] Outfit: rifinitura per realismo e coesione (fatti ombre di contatto, passata di colore e materiali stoffa/cuoio; prossimi pezzi che cambiano la sagoma, ossa a molla) → `docs/character.md` → Piano → "Outfit: rifinitura".
 - [ ] **Standard dei capi, seguito** (2026-12-13 → `docs/character.md` → «Standard dei capi»):
   - prima prova dello standard su un capo a pezzi rigidi nuovo (riuscita = passa `WEAR ok` e il viewer senza ritocchi a mano): gli stivali `huscarl` sono stati fatti col metodo Meshy (`--slot feet`, 2026-12-14, in prova), quindi la base dei piedi (gambale = anello del polsino in un modulo comune, poi `SAME ok` sui bracciali v03) resta da costruire col primo stivale a piastre fatto con lo standard;

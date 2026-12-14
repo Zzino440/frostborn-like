@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/world/dummy/training_dummy.gd" id="1"]
 [ext_resource type="Script" path="res://game/systems/combat/health.gd" id="2"]
+[ext_resource type="AudioStream" path="res://game/world/dummy/hit_sound_dummy.tres" id="3"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
 albedo_color = Color(0.36, 0.25, 0.16, 1)
@@ -47,6 +48,7 @@ radius = 0.3
 
 [node name="TrainingDummy" type="StaticBody3D"]
 script = ExtResource("1")
+hit_sound = ExtResource("3")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2")

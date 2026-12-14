@@ -11,3 +11,6 @@ inv_material_place_NN: impactSoft_medium di Kenney (CC0) + un filo di ClothesRub
 pickup/ (tools/audio/build_pickup_sounds.py: ritagliati, a strati, mono, sfumati)
 pickup_branch_NN: WoodSnap1-3 + FootstepsDryBeachTwigs2/4
 pickup_stone_NN: FootstepsStoneDirt2/3 + FootstepsWetGravelStones2
+
+combat/ (tools/audio/build_dummy_hits.py: ritagliati, a strati, mono, sfumati)
+hit_dummy_NN: DesignedPunch1-4 + impactPlank_medium di Kenney (CC0) + un filo di GrassRip1/2

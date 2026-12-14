@@ -7,6 +7,9 @@ extends StaticBody3D
 @export var flash_strength := 0.22     ## quanto si schiarisce al colpo (0–1)
 @export var knock_deg := 28.0          ## inclinazione a vita zero
 @export var respawn_delay := 1.5       ## secondi prima di tornare su
+@export var hit_sound: AudioStream     ## suono di ogni colpo, dal sacco, bus SFX (null = niente)
+@export var hit_volume_db := 0.0
+@export var hit_height := 1.15         ## altezza del suono (centro del sacco)
 
 @onready var _health: Health = $Health
 @onready var _model: Node3D = $Model
@@ -30,6 +33,7 @@ func _ready() -> void:
 func _on_damaged(amount: float, from: Vector3) -> void:
 	_last_from = from
 	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * 1.9, amount)
+	_play_hit()
 	if _flash:
 		_flash.kill()
 	_overlay.albedo_color.a = flash_strength
@@ -37,6 +41,21 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 	_flash.tween_property(_overlay, "albedo_color:a", 0.0, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	if _health.is_alive():
 		_sway(from)
+
+
+## Player usa e getta nel genitore, come ResourceNode._play: il suono finisce anche se il manichino si piega.
+func _play_hit() -> void:
+	if hit_sound == null:
+		return
+	var p := AudioStreamPlayer3D.new()
+	p.stream = hit_sound
+	p.bus = &"SFX"
+	p.volume_db = hit_volume_db
+	p.unit_size = 6.0                      # la camera di gioco sta a ~14 m: senza, il colpo arriva troppo basso
+	p.finished.connect(p.queue_free)
+	get_parent().add_child(p)
+	p.global_position = global_position + Vector3.UP * hit_height
+	p.play()
 
 
 ## Oscillazione smorzata attorno alla base, come i pini (ResourceNode._sway_from).
