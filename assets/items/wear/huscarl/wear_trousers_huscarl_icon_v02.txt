@@ -1,0 +1,5 @@
+wear_trousers_huscarl icona v02 (approvata 2026-12-14)
+origine: art/blender/items/wear/huscarl/wear_trousers_huscarl_male_model_v03_hires.glb (braghe v03, metodo Meshy, senza schinieri)
+script: tools/blender/render_icon.py --wear (set fisso dei vestiti: capo dritto girato di 3/4)
+risultato: 256x256 PNG RGBA
+note: la prima prova era marrone per le normali del modello girate verso dentro (corrette in meshy_fit_simple.py)

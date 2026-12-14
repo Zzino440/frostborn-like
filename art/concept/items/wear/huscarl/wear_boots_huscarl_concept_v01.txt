@@ -1,0 +1,7 @@
+stivali dell'outfit huscarl disegnati sul corpo (metodo Meshy «capo intero», skill asset-outfit → references/meshy.md → «Stivali»): stivali alti di cuoio nero, fascia d'acciaio scuro rivettata in cima, schiniere d'acciaio sul davanti del gambale, piastre sopra il piede, suola spessa di cuoio bruno
+render: tools/blender/body_views.py --legs (solo stinchi e piedi tagliati a 0,47 m, ortografica 0,7 m)
+davanti: Klein edit seed 303 su body_front_legs.png (edit_dress_front.txt) → poi edit dell'immagine vestita seed 303 (edit_add_greave.txt: gambale in acciaio, schiniere); scartati: con le cosce nell'inquadratura (stivali fino alla coscia o ginocchiere), seed 202 (schiniere lungo ma piede senza piastre)
+dietro: seed 202 (edit_dress_back.txt, «the entire grey calf … disappears inside one smooth continuous black leather boot shaft»; seed 303 staccava la fascia dal gambale); lato: seed 303
+corpo tolto: edit_ghost.txt seed 101; righe sopra la fascia riempite col fondo (davanti 236, dietro 198)
+prompt e immagini: art/blender/items/wear/huscarl/wear_boots_huscarl_v01_meshy_views/
+scelto da Claude su richiesta dell'utente («decidi tu»): mix tra i due candidati davanti

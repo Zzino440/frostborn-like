@@ -1,6 +1,6 @@
 # Metodo Meshy: capo disegnato sul corpo, modello da Meshy
 
-Due percorsi, provati end-to-end: **capo intero** (torso `huscarl` v04, 2026-12-13: passi M1–M7) e **pezzo rigido su un osso** (elmo `huscarl` v02, 2026-12-14: passi P1–P5, in fondo). Storia delle prove, numeri e scarti:
+Due percorsi, provati end-to-end: **capo intero** (torso `huscarl` v04, 2026-12-13; braghe `huscarl` v03, 2026-12-14: passi M1–M7) e **pezzo rigido su un osso** (elmo `huscarl` v02, 2026-12-14: passi P1–P5, in fondo). Storia delle prove, numeri e scarti:
 `docs/meshy.md`. Quando sceglierlo: `SKILL.md` → «Scegli il metodo».
 
 L'idea: il concept si disegna **sopra il render del nostro corpo**, senza che la figura si muova. Così il modello di
@@ -26,6 +26,7 @@ Cartella di lavoro: `art/_inbox/wear_<capo>_<outfit>_meshy/` (sotto: `views/` pe
 <B> --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/body_views.py -- <dir>/views --no-arms
 ```
 → `body_front.png`, `body_back.png`, `body_side_noarms.png`, `body_views.txt` (scala, centro, polsi in pixel).
+**Braghe**: usa i render `--no-arms` per tutte e tre le viste (`body_front_noarms.png`, …): le braccia non servono e Klein non aggiunge maniche.
 
 **M2. Vestire il corpo** (Klein edit, una vista per volta, ~6 s l'una). Tre prompt in `views/edit_dress_<vista>.txt`:
 la descrizione del capo è quella del concept approvato (frasi di `art/style-guide.md`), dentro queste cornici:
@@ -41,6 +42,7 @@ la descrizione del capo è quella del concept approvato (frasi di `art/style-gui
 - **lato**, sul render **senza braccia**: «This armless grey mannequin is seen exactly from its left side, in profile.
   Put on it, seen from the side, …» con le maniche come «only a short round sleeve opening seen end-on at the
   shoulder, no arms» + frase finale con «it stays armless» al posto delle braccia.
+**Prompt corti e solo in positivo** (braghe `huscarl`): ogni divieto («no greaves», «no belt», «no plates on the shins») fa comparire proprio quella cosa e spostare la figura; descrivi cosa si vede («from behind only the plain quilted cloth is visible … the torso stays bare grey skin and the feet stay bare»). Prompt usati: `art/blender/items/wear/huscarl/wear_trousers_huscarl_v03_meshy_views/edit_*.txt`.
 Controllo (obbligatorio, gratis): sovrapponi ogni vestito al suo render; mani e piedi devono coincidere al pixel
 (la testa può salire di qualche cm: si toglie). Se la figura si sposta, cambia seed prima di cambiare prompt.
 Prompt usati per il torso `huscarl`: `art/_inbox/wear_mail_huscarl_meshy/silhouette/full/edit_*_lock.txt`.
@@ -55,7 +57,8 @@ Salva come `ghost_front.png`, `ghost_back.png`, `ghost_side.png`, poi:
 ```
 python tools/meshy/clean_views.py <dir>/views <dir>/views/body_views.txt
 ```
-→ `meshy_front/back/side.png` (mani tolte oltre i polsini) e `meshy_inputs_sheet.png`: **mostralo all'utente**. Le
+→ `meshy_front/back/side.png` (mani tolte oltre i polsini) e `meshy_inputs_sheet.png`: **mostralo all'utente**.
+**Braghe**: Klein lascia i monconi dei piedi (e davanti un'ombra a terra): riempi col fondo le righe sotto l'orlo (riga più bassa con più di 20 pixel scuri, luminanza < 95) prima di mandarle. Per M5, se la vista davanti ha il fondo sfumato (righe `VIEW` con `y` vicino a 0), salvane una copia col fondo uniformato (pixel a meno di 75 dal fondo = fondo) e passa quella a `meshy_fit_simple.py`: l'ingombro si legge con soglia 40 e il rumore falsa cima e larghezza. Le
 righe `VIEW` danno l'ingombro: davanti e dietro devono avere la stessa larghezza (maniche).
 
 **M4. Meshy** (20 crediti, ok dell'utente): per ogni immagine `create_upload` (purpose image, png, byte esatti con
@@ -68,8 +71,9 @@ false, `should_remesh` false, `request_id` nuovo (es. `<capo>-<outfit>-locked-00
 ```
 <B> --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/meshy_fit_simple.py -- \
     comfy/output/meshy/<…>.glb <dir>/views/meshy_front.png <dir>/views/meshy_side.png <dir>/views/body_views.txt \
-    <dir>/<c>.glb --name wear_<capo>_<outfit> [--tris 5000] [--tex 1024]
+    <dir>/<c>.glb --name wear_<capo>_<outfit> [--tris 5000] [--tex 1024] [--slot chest|legs]
 ```
+`--slot legs` (braghe, `--tris 2850`: col taglio si arriva a 3.000): salta collarino, orlo, maniche, spallacci e gonna; toglie i tappi alla vita e alle caviglie; allunga la parte sotto il ginocchio fino alla caviglia (le braghe nascondono lo stinco: Meshy le fermava 3 cm sopra e `WEAR` dava «finisce sopra la caviglia»). I pesi della pelle tra le gambe vanno bene così (corsa nel viewer senza buchi).
 Cosa fa (righe `SIMPLE` nel log): scala uniforme e spostamento dall'ingombro delle viste; pelle che buca spinta fuori
 a 1,2 cm (gonna 2 cm); collarino al più 3 cm sopra la base del collo; gonna accorciata fino alla linea dell'orlo
 (`wear_rules.HEM`); tappi di Meshy tolti (pavimento della gonna, polsi, collo); riduzione a scalini con levigatura;
@@ -102,9 +106,11 @@ una superficie sola).
 
 ## Limiti noti (dirli all'utente quando scegli il metodo)
 
-- Capo intero provato solo sul **torso**. Braghe: dovrebbe funzionare uguale (da verificare i pesi tra le gambe).
-  Testa: col percorso del pezzo rigido (P1–P5). Mani: lo standard ha la base. Piedi a piastre: un pezzo su due ossa
-  (stinco e piede), quindi né P1–P5 né M1–M7 così come sono: da decidere al primo stivale a piastre.
+- Capo intero provato sul **torso**, sulle **braghe** (pesi tra le gambe dalla pelle: in corsa nessun buco) e sugli
+  **stivali a piastre** (`huscarl` v01, passi «Stivali» qui sotto). Testa: col percorso del pezzo rigido (P1–P5).
+  Mani: lo standard ha la base.
+- Stivali: piastre, fascia e schiniere sono **fusi in una superficie sola** dal voxel remesh (sagoma della fascia e della
+  punta sì, bordi delle piastre e rivetti solo dalla normal map e dal colore).
 - Il capo è **una superficie sola**: i pezzi rigidi non sono separati. Gli spallacci si muovono in blocco ma restano
   grandi come li disegna il concept; nei colpi d'accetta il destro sale verso il mento. Se serve, si disegnano più
   piccoli nel concept.
@@ -137,7 +143,7 @@ quello che è noioso e ripetibile (peso, export, colore, controlli). Non si scol
 se la forma non va, si rifà il concept e si rigenera (5 crediti).
 
 **P1. Concept sulla parte del corpo** (gratis, Klein edit, `asset-edit`): render ortografici della parte (testa:
-davanti, lato, dietro, `head_views.txt` con scala e centro), il pezzo disegnato sopra («Keep everything else exactly
+davanti, lato, dietro, `head_views.txt` con scala e centro: `body_views.py --head`), il pezzo disegnato sopra («Keep everything else exactly
 the same: same head size and position …»), poi la parte tolta («Remove the grey mannequin bust completely … the
 helmet floats alone»). Misura sul render larghezza, altezza e distanza dalla cima della parte (elmo: 210 × 276 mm,
 61 mm sopra il cranio). Prompt usati: `art/concept/items/wear/huscarl/wear_helmet_huscarl_concept_v01.txt`.

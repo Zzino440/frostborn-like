@@ -51,12 +51,12 @@ partire chiedi all'utente quale metodo usare**, con un consiglio motivato da que
 
 | Il capo è… | Consiglio | Perché |
 |---|---|---|
-| torso o braghe **misti** (maglia o stoffa + pettorale, spallacci, falde, ginocchiere) | **Meshy, capo intero** | lo standard non ha ancora il comando del capo misto; Meshy dà volumi e rilievi veri (torso `huscarl` v04) |
+| torso o braghe **misti** (maglia o stoffa + pettorale, spallacci, falde, ginocchiere) | **Meshy, capo intero** | lo standard non ha ancora il comando del capo misto; Meshy dà volumi e rilievi veri (torso `huscarl` v04, braghe `huscarl` v03) |
 | raro o più, con molto rilievo (piastre, rivetti, incisioni) | **Meshy** | il rilievo viene da Meshy; con TRELLIS esce rotto o piatto |
 | testa rigida: elmo (e pezzi staccati su un osso solo) | **Meshy, pezzo rigido** | un osso, nessuna deformazione: 5 crediti e una posa; lo standard non ha la base della testa (elmo `huscarl` v02) |
 | morbido semplice e comune (tunica, braghe di stoffa, cuffia) | **standard** (morbido) | gratis, collaudato su tutti gli slot; Meshy non aggiunge molto |
 | mani a pezzi rigidi (bracciali, guanti d'arme) | **standard** (rigido) | la base delle mani c'è (`gauntlet_base.py`) |
-| piedi a piastre (stivali con schinieri) | da decidere col primo | pezzi su due ossa (stinco e piede): nessuno dei due metodi è provato |
+| piedi a piastre (stivali con schinieri) | **Meshy, capo intero** (`--slot feet`) | stivali `huscarl` v01: un solo stivale da Meshy, specchiato, gambale rigido sullo stinco; le piastre restano fuse nella superficie (rilievo fine dalla normal map). Lo standard non ha la base dei piedi |
 | il concept non si può disegnare sul corpo (mantello che pende, oggetti lontani dal corpo) | **standard** | il metodo Meshy vive del concept disegnato sul corpo |
 
 Costi da dire: Meshy **20 crediti** per un capo intero, **5** per un pezzo rigido (più eventuali rigenerazioni,
@@ -73,10 +73,10 @@ passo 1b, un'altra cosa).
 |---|---|---|---|
 | morbido: tunica, braghe, stivali di cuoio, guanti e fasce di cuoio, cuffia, cotta di maglia senza piastre | **morbido** `references/strato-morbido.md` | `make_wear.py` (`build_tunic`, `build_trousers`, `build_boots`, `build_gloves`, `build_cap`) + `bake_wear.py --item …` | fatto per tutti e 5 gli slot |
 | mani a pezzi rigidi: bracciali, guanti d'arme | **rigido** `references/pezzi-rigidi.md` | base `gauntlet_base.py` + ricetta | **base fatta** (bracciali `huscarl` v03) |
-| piedi a pezzi rigidi: stivali a piastre con schinieri e gambali (sempre alti: «Regole dei capi») | **rigido** | base da costruire (il gambale è un anello come il polsino) | **base mancante** (prossima: stivali `huscarl`; con loro le braghe `huscarl` perdono gli schinieri) |
+| piedi a pezzi rigidi: stivali a piastre con schinieri e gambali (sempre alti: «Regole dei capi») | **rigido** | base da costruire (il gambale è un anello come il polsino) | **base mancante** (stivali `huscarl` fatti col metodo Meshy; la base serve per il primo stivale a piastre fatto con lo standard) |
 | testa rigida: elmo | **rigido** | base da costruire (tutto su `B-head`; prima va fissata la linea del collo, `docs/character.md` → «Regole dei capi») | **base mancante**; **col metodo Meshy si fa** (elmo `huscarl` v02) |
 | torso misto: maglia o stoffa + pettorale, spallacci, falde, cintura | **misto** | strato morbido + pezzi rigidi di una base del torso | **manca il comando** (vedi sotto); oggi solo spallacci col metodo di prima; **col metodo Meshy si fa** (torso `huscarl` v04) |
-| gambe miste: braghe + ginocchiere | **misto** | strato morbido + pezzi rigidi di una base delle gambe | **manca il comando**; ginocchiere oggi col metodo di prima |
+| gambe miste: braghe + ginocchiere | **misto** | strato morbido + pezzi rigidi di una base delle gambe | **manca il comando**; ginocchiere oggi col metodo di prima; **col metodo Meshy si fa** (braghe `huscarl` v03) |
 | schiena: mantello | — | da decidere al primo mantello (stoffa che pende: nessuno dei due percorsi com'è oggi) | **mancante** |
 | pelliccia (colli, bordi) | carte di ciuffi | `references/strato-morbido.md` → «Pelliccia» | fatto (collo della tunica) |
 

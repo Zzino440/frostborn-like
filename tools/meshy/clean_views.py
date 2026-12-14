@@ -20,7 +20,7 @@ sheet = []
 for v in ("front", "back", "side"):
     a = np.asarray(Image.open(os.path.join(folder, f"ghost_{v}.png")).convert("RGB")).copy()
     bg = np.median(a[5:40, 5:40].reshape(-1, 3), axis=0).astype(np.uint8)
-    if v != "side":
+    if v != "side" and xl > CUFF:  # polsi px 0 1024 (body_views.py --legs): niente mani da togliere
         a[:, :xl - CUFF] = bg
         a[:, xr + CUFF:] = bg
     m = np.abs(a.astype(int) - bg.astype(int)).sum(2) > 40

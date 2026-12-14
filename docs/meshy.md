@@ -11,7 +11,7 @@ taglio e controlli. Passi M1–M7 (capo intero) e P1–P5 (pezzo rigido), prompt
 `references/meshy.md`, scelta «standard o Meshy» in `SKILL.md` (copiati il 2026-12-14 dalla bozza, ora tolta). Strumenti: `tools/blender/body_views.py`,
 `tools/meshy/clean_views.py`, `tools/blender/meshy_fit_simple.py`, `tools/blender/pose_check.py`. Risultato: torso
 `huscarl` v04 (`assets/items/wear/huscarl/wear_mail_huscarl_male_model_v04.glb`, `WEAR ok`, 5.057 tris, metallo
-0,52), nel `.tres` al posto della v03, **approvato dall'utente il 2026-12-13** (record in `wear_mail_huscarl_male_model_v04.txt`, versione alta e mappe 4K in `art/blender/items/wear/huscarl/`).
+0,52), nel `.tres` al posto della v03, **approvato dall'utente il 2026-12-13** (record in `wear_mail_huscarl_male_model_v04.txt`, versione alta e mappe 4K in `art/blender/items/wear/huscarl/`). Secondo capo intero: braghe `huscarl` v03 (2026-12-14, 20 crediti, `meshy_fit_simple.py --slot legs`, record in `wear_trousers_huscarl_male_model_v03.txt`).
 
 ## Cosa offre Meshy (dal server MCP, 2026-12-13)
 

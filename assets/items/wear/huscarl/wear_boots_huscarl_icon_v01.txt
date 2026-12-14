@@ -1,0 +1,4 @@
+wear_boots_huscarl icona v01 (approvata 2026-12-14)
+origine: art/blender/items/wear/huscarl/wear_boots_huscarl_male_model_v01_hires.glb (stivali v01, metodo Meshy)
+script: tools/blender/render_icon.py --wear (set fisso dei vestiti: capo dritto girato di 3/4)
+risultato: 256x256 PNG RGBA

@@ -2,7 +2,12 @@
 scala uniforme presi dalle immagini, pesi copiati dalla pelle, pelle che buca spinta fuori. Niente ricerca per pezzi.
 
   blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/meshy_fit_simple.py -- \
-      <meshy.glb> <front.png> <side.png> <body_views.txt> <out.glb> --name wear_mail_huscarl [--tris 8000]
+      <meshy.glb> <front.png> <side.png> <body_views.txt> <out.glb> --name wear_mail_huscarl [--tris 8000] [--slot chest|legs]
+
+--slot legs (braghe): niente collarino, orlo, maniche, spallacci e gonna; si tolgono i tappi alla vita e alle caviglie.
+--slot feet (stivali): Meshy fa UNO stivale dalle viste del paio. Si gira con la punta verso -y, si scala uniforme
+    dall'altezza (suola a terra, cima a FEET_TOP sopra la linea leg_cut), si mette sul piede destro e si specchia sul
+    sinistro; via le pareti interne (normale opposta alla pelle). Le immagini servono solo come argomenti.
 
 <front.png>/<side.png> le viste mandate a Meshy (fondo uniforme, stessa camera dei render del corpo): l'ingombro del
 capo in pixel, con scala e centro di body_views.txt, dà la sua misura in metri sul corpo.
@@ -25,6 +30,19 @@ PAULDRON_OFF = 0.025 # …e staccato dalla pelle più di 2,5 cm (la manica di ma
 SKIRT_PUSH = 0.02    # gonna: 2 cm dalle cosce (in corsa la coscia avanza dentro la gonna)
 SKIRT_LEG = 0.15     # gonna: quota della coscia propria…
 SKIRT_MIX = 0.15     # …e della media delle due cosce; il resto al bacino
+FEET_TOP = 0.012     # stivali: cima 1,2 cm sopra leg_cut (finestra 0..2 cm delle regole; stivali base v04: 0,447)
+FEET_TOP_MAX = 0.018  # stivali: dopo la spinta la cima non supera leg_cut + 1,8 cm
+RIM_DROP = 0.07      # stivali: vertici dell'anello dell'apertura portati in piano fin da 7 cm sotto la cima
+FEET_FLOOR = -0.003  # stivali: suola alla quota più bassa del piede
+INNER_GAP = 0.04     # stivali: parete interna = il raggio dalla faccia ritrova lo stivale oltre 4 cm
+FOOT_K = 1.08       # stivali: sotto la caviglia si allarga al più così (la punta non si allunga)
+SHAFT_FROM, SHAFT_FULL = 0.03, 0.08  # stivali: sopra la caviglia il gambale passa dai pesi della pelle allo stinco
+RING_BINS = 48       # stivali: spicchi attorno allo stinco per trovare dove il gambale è un anello intero
+CAP_DEPTH = 0.05     # stivali: il tappo sta appena sotto il taglio in cima (più giù ci sono i gradini della fascia)
+CAP_R = 0.85        # stivali: tappo = faccia orizzontale entro l'85% del raggio esterno del gambale
+HOLE_SIDES = 40      # stivali: buchi chiusi fino a tanti lati (sotto la cima: l'apertura resta aperta)
+FAR = 0.006          # stivali: faccia del voxel più lontana di così dalla versione alta pulita = parete interna
+VOXEL = 0.004        # stivali: voxel remesh della mesh da gioco (piastre fuse col cuoio prima di ridurre)
 
 p = argparse.ArgumentParser()
 for k in ("glb", "front", "side", "views", "out"):
@@ -32,6 +50,7 @@ for k in ("glb", "front", "side", "views", "out"):
 p.add_argument("--name", required=True)
 p.add_argument("--tris", type=int, default=5000)
 p.add_argument("--tex", type=int, default=1024)
+p.add_argument("--slot", choices=("chest", "legs", "feet"), default="chest")
 a = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 
@@ -69,11 +88,52 @@ for ca in list(high.data.color_attributes):
     high.data.color_attributes.remove(ca)
 vs = np.array([v.co[:] for v in high.data.vertices])
 lo, hi = vs.min(0), vs.max(0)
-s = target_w / (hi[0] - lo[0])
-c = (lo + hi) / 2
-off = np.array([target_cx, target_cy, target_top]) - np.array([c[0] * s, c[1] * s, hi[2] * s])
-high.data.vertices.foreach_set("co", (vs * s + off).astype(np.float32).ravel())
-high.data.update()
+if a.slot != "feet":
+    s = target_w / (hi[0] - lo[0])
+    c = (lo + hi) / 2
+    off = np.array([target_cx, target_cy, target_top]) - np.array([c[0] * s, c[1] * s, hi[2] * s])
+    high.data.vertices.foreach_set("co", (vs * s + off).astype(np.float32).ravel())
+    high.data.update()
+else:
+    RULES0 = {"__name__": "wear_rules"}
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wear_rules.py"), encoding="utf-8").read(), RULES0)
+    top_z = RULES0["lines"]()["leg_cut"] + FEET_TOP
+    # punta: l'asse orizzontale più lungo; verso = da dove sta la gamba (fetta alta) a dove sporge il piede (fetta bassa)
+    h = hi[2] - lo[2]
+    ax = 0 if hi[0] - lo[0] > hi[1] - lo[1] else 1
+    bot = vs[vs[:, 2] < lo[2] + 0.15 * h].mean(0); top = vs[vs[:, 2] > hi[2] - 0.15 * h].mean(0)
+    sign = np.sign(bot[ax] - top[ax])
+    toe = np.zeros(3); toe[ax] = sign
+    ang = np.arctan2(-1.0, 0.0) - np.arctan2(toe[1], toe[0])  # gira la punta su -y
+    R = np.array([[np.cos(ang), -np.sin(ang), 0], [np.sin(ang), np.cos(ang), 0], [0, 0, 1]])
+    vs = vs @ R.T
+    lo, hi = vs.min(0), vs.max(0)
+    # scala dalla vista di lato (lunghezza e altezza dello stivale disegnato), suola a terra; poi solo il gambale
+    # (sopra la caviglia) si accorcia fino alla cima voluta: lo stivale disegnato arriva più su della finestra
+    sx0, sx1, sy0, sy1 = extent(a.side)
+    s = ((sx1 - sx0) * mpp / (hi[1] - lo[1]) + (sy1 - sy0) * mpp / (hi[2] - lo[2])) / 2
+    vs = (vs - [0, 0, lo[2]]) * s + [0, 0, FEET_FLOOR]
+    ank = RULES0["lines"]()["ankle"] + 0.03
+    k = (top_z - ank) / (vs[:, 2].max() - ank)
+    up = vs[:, 2] > ank
+    vs[up, 2] = ank + (vs[up, 2] - ank) * k
+    print("SIMPLE stivale: gambale accorciato x%.3f fino a %.3f" % (k, top_z))
+    # gambale sull'asse dello stinco destro alla quota della cima
+    shin_h, shin_t = (np.array(arm.matrix_world @ getattr(arm.data.bones["B-shin.R"], k)) for k in ("head_local", "tail_local"))
+    tc = vs[vs[:, 2] > top_z - 0.06].mean(0)
+    u = (tc[2] - shin_t[2]) / (shin_h[2] - shin_t[2])
+    axis = shin_t + (shin_h - shin_t) * u
+    vs[:, :2] += axis[:2] - tc[:2]
+    high.data.vertices.foreach_set("co", vs.astype(np.float32).ravel())
+    high.data.update()
+    left = high.copy(); left.data = high.data.copy(); bpy.context.scene.collection.objects.link(left)
+    lv = vs * [-1, 1, 1]
+    left.data.vertices.foreach_set("co", lv.astype(np.float32).ravel()); left.data.flip_normals(); left.data.update()
+    bpy.ops.object.select_all(action="DESELECT"); left.select_set(True); high.select_set(True)
+    bpy.context.view_layer.objects.active = high; bpy.ops.object.join()
+    off = axis[:2] - tc[:2]
+    print("SIMPLE stivale: punta da asse %d (%+d) a -y, lungo %.3f largo %.3f alto %.3f" % (
+        ax, sign, *(vs.max(0) - vs.min(0))))
 
 
 def decimate(o, n):
@@ -84,20 +144,191 @@ def decimate(o, n):
 
 
 decimate(high, HIGH_TRIS)  # versione alta per il bake: basta mezzo milione di triangoli
-obj = high.copy(); obj.data = high.data.copy(); bpy.context.scene.collection.objects.link(obj)
+
+
+def drop_inner(o):
+    """Pareti interne di Meshy (dentro il gambale): il raggio lungo la normale ritrova lo stivale oltre INNER_GAP,
+    cioè la parete di fronte attraverso la gamba (le sporgenze di piastre e rivetti stanno più vicine)."""
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+    t0 = BVHTree.FromBMesh(bm)
+    inner = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        hit = t0.ray_cast(c + f.normal * 0.001, f.normal, 0.3)
+        if hit[0] is not None and hit[3] > INNER_GAP and hit[0].x * c.x > 0:  # colpo sull'altro stivale: faccia esterna
+            inner.append(f)
+    bmesh.ops.delete(bm, geom=inner, context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(o.data); bm.free()
+    print("SIMPLE pareti interne tolte da %s: %d facce" % (o.name, len(inner)))
+
+
+low_src = None
+if a.slot == "feet":
+    # mesh da gioco: Meshy fa piastre e rivetti come isole a parete doppia sottile, che la riduzione a pochi triangoli
+    # strappa; un voxel remesh le fonde col cuoio in una superficie sola (il rilievo fine torna con la normal map)
+    low_src = high.copy(); low_src.data = high.data.copy(); bpy.context.scene.collection.objects.link(low_src)
+    drop_inner(high)
+    # lo stivale di Meshy in scala è più stretto della gamba: la spinta fuori dalla pelle lo gonfiava a forma di
+    # gamba e cancellava le piastre. Si allarga invece attorno all'asse dello stinco, a fette di quota: in ogni fetta
+    # il fattore che porta il 90% della superficie esterna ad almeno PUSH dalla pelle (sotto la caviglia al più FOOT_K)
+    body0 = bpy.data.objects[BODY]
+    t0 = BVHTree.FromPolygons([body0.matrix_world @ v.co for v in body0.data.vertices], [tuple(pl.vertices) for pl in body0.data.polygons])
+    hv = np.array([v.co[:] for v in high.data.vertices])
+    sides = {}
+    for side in "LR":
+        bh = np.array(arm.matrix_world @ arm.data.bones["B-shin." + side].head_local)
+        bt = np.array(arm.matrix_world @ arm.data.bones["B-shin." + side].tail_local)
+        sides[side] = (bh, bt)
+
+    def axis_at(side, z):
+        bh, bt = sides[side]
+        u = np.clip((z - bt[2]) / (bh[2] - bt[2]), -1, 2)
+        return (bt + (bh - bt) * u[:, None])[:, :2]
+
+    zs = np.arange(FEET_FLOOR, hv[:, 2].max() + 0.02, 0.02)
+    ks = np.ones(len(zs))
+    ank_z = RULES0["lines"]()["ankle"]
+    for i, z in enumerate(zs):
+        m = np.abs(hv[:, 2] - z) < 0.015
+        if m.sum() < 20:
+            continue
+        need = []
+        sl = hv[m]
+        rr = np.array([np.hypot(*(v[:2] - axis_at("L" if v[0] > 0 else "R", np.array([v[2]]))[0])) for v in sl])
+        for v, r in zip(sl, rr):
+            if r < 0.6 * rr.max():  # il tappo dentro il gambale (vicino all'asse) gonfiava il fattore in cima
+                continue
+            loc, nor, _, d = t0.find_nearest(Vector(v), 0.1)
+            if loc is None:
+                continue
+            out = (Vector(v) - loc).dot(nor)
+            need.append((r + PUSH - out) / r)
+        if need:
+            ks[i] = max(1.0, np.percentile(need, 90))
+        if z < ank_z + 0.03:
+            ks[i] = min(ks[i], FOOT_K)
+    ks = np.convolve(np.pad(ks, 2, mode="edge"), np.ones(5) / 5, mode="valid")  # niente gradini tra le fette
+
+    def widen(o):
+        vv = np.array([v.co[:] for v in o.data.vertices])
+        k = np.interp(vv[:, 2], zs, ks)
+        for side, msk in (("L", vv[:, 0] > 0), ("R", vv[:, 0] <= 0)):
+            c = axis_at(side, vv[msk, 2])
+            vv[msk, :2] = c + (vv[msk, :2] - c) * k[msk, None]
+        o.data.vertices.foreach_set("co", vv.astype(np.float32).ravel()); o.data.update()
+
+    widen(high); widen(low_src)
+    print("SIMPLE stivali allargati attorno allo stinco: fattore %.2f..%.2f" % (ks.min(), ks.max()))
+    print("SIMPLE fattore per quota: " + " ".join("%.2f:%.2f" % (z, k) for z, k in zip(zs, ks)))
+    # voxel remesh sul solido chiuso di Meshy, prima del taglio in cima (su una mesh aperta il remesh viene a pezzi)
+    rm = low_src.modifiers.new("vr", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = VOXEL; rm.adaptivity = 0.0
+    bpy.context.view_layer.objects.active = low_src
+    bpy.ops.object.modifier_apply(modifier=rm.name)
+    # cima in piano: il bordo di Meshy è frastagliato (tacche fino a 6 cm sotto la cima: lì, sopra il taglio delle
+    # braghe, restava un buco). Si taglia alla quota più alta dove il gambale è un anello intero (RING_BINS spicchi
+    # attorno all'asse dello stinco, quasi tutti pieni) e si riallunga il gambale fino alla cima voluta
+    hv = np.array([v.co[:] for v in high.data.vertices])
+    z_ring = top_z
+    for side, msk in (("L", hv[:, 0] > 0), ("R", hv[:, 0] <= 0)):
+        sv = hv[msk]
+        for zc in np.arange(sv[:, 2].max(), ank_z, -0.005):
+            sl = sv[np.abs(sv[:, 2] - zc) < 0.005]
+            c = axis_at(side, sl[:, 2])
+            ang = np.arctan2(sl[:, 1] - c[:, 1], sl[:, 0] - c[:, 0])
+            if len(np.unique(((ang + np.pi) / (2 * np.pi) * RING_BINS).astype(int) % RING_BINS)) == RING_BINS:
+                z_ring = min(z_ring, zc)
+                break
+    for o in (high, low_src):
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z_ring),
+                               plane_no=(0, 0, 1), clear_outer=True)
+        k = (top_z - (ank_z + 0.03)) / (z_ring - (ank_z + 0.03))
+        for v in bm.verts:
+            if v.co.z > ank_z + 0.03:
+                v.co.z = ank_z + 0.03 + (v.co.z - ank_z - 0.03) * k
+        bm.to_mesh(o.data); bm.free()
+    print("SIMPLE cima in piano: tagliata a %.3f, riportata a %.3f" % (z_ring, top_z))
+    # tappo di Meshy dentro il gambale (la vista disegnata aveva l'apertura «chiusa e scura»): facce orizzontali nel
+    # gambale, negli ultimi CAP_DEPTH sotto la cima, più vicine all'asse dello stinco di CAP_R del raggio esterno
+    # (solo sulla versione alta: sulla mesh da gioco il tappo cade col passo «lontano dalla versione alta pulita»,
+    # mentre tolto qui si portava via pezzi di parete vicino alla cima)
+    for o in (high,):
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+        vv = np.array([v.co[:] for v in bm.verts])
+        cap = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            if abs(f.normal.z) < 0.6 or c.z < top_z - CAP_DEPTH:
+                continue
+            side = "L" if c.x > 0 else "R"
+            ax = axis_at(side, np.array([c.z]))[0]
+            sl = vv[(np.abs(vv[:, 2] - c.z) < 0.01) & (np.sign(vv[:, 0]) == np.sign(c.x))]
+            rmax = np.hypot(sl[:, 0] - ax[0], sl[:, 1] - ax[1]).max()
+            if np.hypot(c.x - ax[0], c.y - ax[1]) < CAP_R * rmax:
+                cap.append(f)
+        bmesh.ops.delete(bm, geom=cap, context="FACES")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        bm.to_mesh(o.data); bm.free()
+        print("SIMPLE tappo dentro il gambale tolto da %s: %d facce" % (o.name, len(cap)))
+    # pareti interne della mesh da gioco: le facce lontane dalla versione alta già pulita (col raggio, sul voxel, il
+    # labbro della cima guarda in su e dentro e si perdeva a tacche)
+    tf = BVHTree.FromPolygons([v.co for v in high.data.vertices], [tuple(pl.vertices) for pl in high.data.polygons])
+    bm = bmesh.new(); bm.from_mesh(low_src.data)
+    far = [f for f in bm.faces if (lambda r: r[0] is None)(tf.find_nearest(f.calc_center_median(), FAR))]
+    bmesh.ops.delete(bm, geom=far, context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(low_src.data); bm.free()
+    print("SIMPLE pareti interne tolte dal voxel: %d facce" % len(far))
+if low_src is not None:
+    obj = low_src
+else:
+    obj = high.copy(); obj.data = high.data.copy(); bpy.context.scene.collection.objects.link(obj)
 # riduzione a scalini (un salto unico da 500 k a 6 k lasciava punte e triangoli rotti), poi via i triangoli
 # degeneri e una levigatura che conserva il volume: il dettaglio fine torna con la normal map
 for n in (60000, 15000, a.tris):
     decimate(obj, n)
+    print("SIMPLE riduzione: %d facce" % len(obj.data.polygons))
 bm = bmesh.new(); bm.from_mesh(obj.data)
 bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=0.002)
+if a.slot == "feet":  # buchetti lasciati da remesh, pareti interne e riduzione; non l'apertura in cima (va lasciata)
+    zt = max(v.co.z for v in bm.verts)
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary and max(v.co.z for v in e.verts) < zt - 0.03],
+                         sides=HOLE_SIDES)
 bmesh.ops.triangulate(bm, faces=bm.faces)
 bm.to_mesh(obj.data); bm.free()
 sm = obj.modifiers.new("ls", "LAPLACIANSMOOTH")
 sm.lambda_factor = 0.4; sm.iterations = 4; sm.use_volume_preserve = True; sm.use_normalized = True
 bpy.context.view_layer.objects.active = obj
 bpy.ops.object.modifier_apply(modifier=sm.name)
-print("SIMPLE scala %.3f spostamento (%.3f %.3f %.3f) larghezza %.3f cima %.3f" % (s, *off, target_w, target_top))
+if a.slot == "feet":
+    # bordo in cima in piano: riduzione e levigatura abbassano qualche vertice del bordo (tacche sotto il taglio delle
+    # braghe); i vertici di bordo negli ultimi 6 cm si portano alla quota della cima
+    bm = bmesh.new(); bm.from_mesh(obj.data)
+    zmax = max(v.co.z for v in bm.verts)
+    # solo l'anello di bordo più lungo di ogni stivale (l'apertura): i bordi dei buchetti vicini non si toccano
+    loops, seen = [], set()
+    for v0 in bm.verts:
+        if not v0.is_boundary or v0 in seen:
+            continue
+        lp, st = [], [v0]; seen.add(v0)
+        while st:
+            v = st.pop(); lp.append(v)
+            for e in v.link_edges:
+                w = e.other_vert(v)
+                if e.is_boundary and w not in seen:
+                    seen.add(w); st.append(w)
+        loops.append(lp)
+    rim = []
+    for sgn in (1, -1):
+        side = [lp for lp in loops if lp[0].co.x * sgn > 0]
+        if side:
+            rim += [v for v in max(side, key=len) if v.co.z > zmax - RIM_DROP]
+    for v in rim:
+        v.co.z = zmax
+    bm.to_mesh(obj.data); bm.free()
+    print("SIMPLE bordo in cima in piano a %.3f: %d vertici" % (zmax, len(rim)))
+print("SIMPLE scala %.3f spostamento %s larghezza %.3f cima %.3f" % (s, np.round(off, 3), target_w, target_top))
 
 # pelle che buca: vertici del capo dentro il corpo (o a meno di PUSH) spinti fuori lungo la normale della pelle
 bw = [body.matrix_world @ v.co for v in body.data.vertices]
@@ -117,10 +348,10 @@ for v in obj.data.vertices:
 neck_xy = (arm.matrix_world @ arm.data.bones["B-neck"].head_local).xy
 cap_z = neck_z + COLLAR_UP
 for v in obj.data.vertices:
-    if v.co.z > cap_z and (v.co.xy - neck_xy).length < 0.13:
+    if a.slot == "chest" and v.co.z > cap_z and (v.co.xy - neck_xy).length < 0.13:
         v.co.z = cap_z
 bm = bmesh.new(); bm.from_mesh(obj.data); bm.verts.ensure_lookup_table()
-collar = [v for v in bm.verts if v.co.z > neck_z - 0.06]
+collar = [v for v in bm.verts if v.co.z > neck_z - 0.06] if a.slot == "chest" else []
 for _ in range(4):
     bmesh.ops.smooth_vert(bm, verts=collar, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     for v in collar:
@@ -130,6 +361,12 @@ for _ in range(4):
             v.co.z = min(v.co.z, cap_z)  # la spinta lungo la normale della gola lo rialzava
 bm.to_mesh(obj.data); bm.free()
 print("SIMPLE vertici spinti fuori dalla pelle: %d su %d" % (moved, len(obj.data.vertices)))
+if a.slot == "feet":  # la spinta alza il bordo in cima oltre la finestra delle regole (leg_cut .. +2 cm)
+    RULES1 = {"__name__": "wear_rules"}
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wear_rules.py"), encoding="utf-8").read(), RULES1)
+    zlim = RULES1["lines"]()["leg_cut"] + FEET_TOP_MAX
+    for v in obj.data.vertices:  # e la spinta abbassa la suola sotto il piede (fino a -1 cm)
+        v.co.z = min(max(v.co.z, FEET_FLOOR), zlim)
 
 # orlo: il capo non scende sotto la linea dell'orlo (wear_rules.HEM, sopra le ginocchia): la parte sotto l'anca si
 # accorcia in proporzione (niente taglio netto: il retro di Meshy è più lungo del davanti)
@@ -138,15 +375,26 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wear_rules.p
 hem_line = RULES["lines"]()["hem"] + 0.005
 hip_line = (arm.matrix_world @ arm.data.bones["B-thigh.L"].head_local).z
 zlow = min(v.co.z for v in obj.data.vertices)
-if zlow < hem_line:
+if a.slot == "chest" and zlow < hem_line:
     k = (hip_line - hem_line) / (hip_line - zlow)
     for v in obj.data.vertices:
         if v.co.z < hip_line:
             v.co.z = hip_line - (hip_line - v.co.z) * k
     print("SIMPLE gonna accorciata: orlo da %.3f a %.3f" % (zlow, hem_line))
+if a.slot == "legs":
+    # braghe: nascondono lo stinco, quindi arrivano alla caviglia (la vista di Meshy si ferma ~3 cm sopra);
+    # la parte sotto il ginocchio si allunga in proporzione
+    lines = RULES["lines"]()
+    knee, ankle = (arm.matrix_world @ arm.data.bones["B-shin.L"].head_local).z, lines["ankle"] - 0.006
+    if zlow > ankle:
+        k = (knee - ankle) / (knee - zlow)
+        for v in obj.data.vertices:
+            if v.co.z < knee:
+                v.co.z = knee - (knee - v.co.z) * k
+        print("SIMPLE braghe allungate: orlo da %.3f a %.3f" % (zlow, ankle))
 for v in obj.data.vertices:  # gonna (anche accorciata) più staccata dalle cosce
     loc, nor, _, d = tree.find_nearest(v.co, 0.08)
-    if loc is not None and v.co.z < hip_line and (v.co - loc).dot(nor) < SKIRT_PUSH:
+    if a.slot == "chest" and loc is not None and v.co.z < hip_line and (v.co - loc).dot(nor) < SKIRT_PUSH:
         v.co = loc + nor * SKIRT_PUSH
 
 # Meshy fa un pieno chiuso: un «pavimento» sotto la gonna, tappi ai polsi e al collo. Si tolgono le facce che chiudono
@@ -157,9 +405,17 @@ hipz = (arm.matrix_world @ arm.data.bones["B-thigh.L"].head_local).z
 neck = arm.matrix_world @ arm.data.bones["B-neck"].head_local
 wrist = abs((arm.matrix_world @ arm.data.bones["B-hand.L"].head_local).x)
 caps = []
+zmax = max(v.co.z for v in bm.verts)
 for f in bm.faces:
     c = f.calc_center_median(); n = f.normal
     skin = tree.find_nearest(c)[3]
+    if a.slot == "feet":
+        continue
+    if a.slot == "legs":
+        # braghe: tappo della vita (in su, in cima) e delle caviglie (in giù, in fondo), dentro il capo
+        if (n.z > 0.7 and c.z > zmax - 0.04) or (n.z < -0.7 and c.z < zmin + 0.04):
+            caps.append(f)
+        continue
     if n.z < -0.7 and zmin - 0.01 < c.z < hipz and skin < 0.03:  # fino all'orlo: sopra 3 cm restava un orlo doppio
         caps.append(f)                       # pavimento della gonna (attraversato dalle cosce)
     elif abs(n.x) > 0.7 and abs(c.x) > wrist - 0.06 and n.x * c.x > 0:
@@ -177,7 +433,7 @@ sh_x = abs((arm.matrix_world @ arm.data.bones["B-upperArm.L"].head_local).x)
 heads = [arm.matrix_world @ arm.data.bones["B-upperArm." + k].head_local for k in "LR"]
 pulled = set()
 for v in obj.data.vertices:
-    if abs(v.co.x) < sh_x + 0.12:
+    if a.slot in ("legs", "feet") or abs(v.co.x) < sh_x + 0.12:
         continue
     loc, nor, _, d = tree.find_nearest(v.co)
     if any((v.co - h).length < PAULDRON_R and v.co.z > h.z - 0.02 for h in heads) and d > PAULDRON_OFF:
@@ -227,7 +483,7 @@ def set_weights(v, w):
 # 1. spallacci rigidi: il pezzo che sta sopra la spalla, staccato dalla pelle, si muove in blocco (metà spalla,
 #    metà braccio) invece di stirarsi coi pesi della pelle
 pauldron = 0
-for side in ("L", "R"):
+for side in (("L", "R") if a.slot == "chest" else ()):
     sh = bpos("B-upperArm." + side)
     for v in obj.data.vertices:
         d = v.co - sh
@@ -239,7 +495,7 @@ for side in ("L", "R"):
 hip_z = bpos("B-thigh.L").z
 skirt = 0
 for v in obj.data.vertices:
-    if v.co.z < hip_z:
+    if a.slot == "chest" and v.co.z < hip_z:
         w = weights(v)
         t = w.get("B-thigh.L", 0) + w.get("B-thigh.R", 0)
         if t == 0:
@@ -254,6 +510,22 @@ for v in obj.data.vertices:
         set_weights(v, nw)
         skirt += 1
 print("SIMPLE spallacci rigidi: %d vertici, gonna sul bacino: %d vertici" % (pauldron, skirt))
+# 3. stivali: il gambale è rigido sullo stinco (coi pesi della pelle la cima veniva tirata dalla coscia e si
+#    accartocciava dietro il ginocchio); sfuma coi pesi della pelle tra SHAFT_FROM e SHAFT_FULL sopra la caviglia
+shaft = 0
+if a.slot == "feet":
+    ank_z = RULES["lines"]()["ankle"]
+    for v in obj.data.vertices:
+        t = (v.co.z - ank_z - SHAFT_FROM) / (SHAFT_FULL - SHAFT_FROM)
+        if t <= 0:
+            continue
+        t = min(1.0, t)
+        bone = "B-shin." + ("L" if v.co.x > 0 else "R")
+        w = {n: x * (1 - t) for n, x in weights(v).items()}
+        w[bone] = w.get(bone, 0) + t
+        set_weights(v, w)
+        shaft += 1
+    print("SIMPLE gambale rigido sullo stinco: %d vertici" % shaft)
 
 obj.parent = arm
 obj.matrix_parent_inverse = arm.matrix_world.inverted()
@@ -266,6 +538,31 @@ bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.mesh.faces_shade_smooth()
 bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.01); bpy.ops.uv.pack_islands(margin=0.004)
 bpy.ops.object.mode_set(mode="OBJECT")
+if a.slot == "feet":  # due isole (gli stivali): il verso si sistema su ognuna
+    bm = bmesh.new(); bm.from_mesh(obj.data); bm.faces.ensure_lookup_table()
+    seen = set(); flipped = 0
+    for f0 in bm.faces:
+        if f0.index in seen:
+            continue
+        isl, stack = [], [f0]; seen.add(f0.index)
+        while stack:
+            f = stack.pop(); isl.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g.index not in seen:
+                        seen.add(g.index); stack.append(g)
+        outn = sum((f.calc_center_median() - tree.find_nearest(f.calc_center_median())[0]).dot(f.normal) > 0 for f in isl)
+        if outn < len(isl) / 2:
+            bmesh.ops.reverse_faces(bm, faces=isl); flipped += 1
+    bm.to_mesh(obj.data); bm.free()
+    print("SIMPLE stivali: isole girate %d" % flipped)
+# su una mesh aperta (braghe: vita e caviglie) normals_make_consistent può girarle tutte verso dentro (v03: 84 facce
+# fuori su 2.766, icona marrone, luce invertita): si misura il verso rispetto alla pelle e, se serve, si girano
+out = sum((pl.center - tree.find_nearest(pl.center)[0]).dot(pl.normal) > 0 for pl in obj.data.polygons)
+if out < len(obj.data.polygons) / 2:
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.flip_normals(); bpy.ops.object.mode_set(mode="OBJECT")
+print("SIMPLE normali verso fuori: %d su %d%s" % (out, len(obj.data.polygons), ", girate" if out < len(obj.data.polygons) / 2 else ""))
 sc = bpy.context.scene; sc.render.engine = "CYCLES"
 prefs = bpy.context.preferences.addons["cycles"].preferences
 for kind in ("OPTIX", "CUDA"):
