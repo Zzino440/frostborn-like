@@ -153,8 +153,10 @@ func can_attack() -> bool:
 	return held != null and held.kind == ItemData.Kind.WEAPON and held.action != null
 
 
-## Colpi d'arma finché `attacking` resta vero e il joystick è fermo. A ogni colpo si gira verso il bersaglio
-## più vicino a portata e fa un passo verso di lui (_face_target); all'impatto colpisce il ventaglio davanti (Melee).
+## Colpi d'arma finché `attacking` resta vero, il joystick è fermo e il bersaglio resta a portata. Regola unica
+## (docs/gameplay.md → "Bersaglio agganciato"): si attacca sempre il bersaglio agganciato (_attack_target). A ogni
+## colpo si gira verso di lui e fa un passo (_face_target); se esce di portata la serie si ferma e il PG gli va
+## incontro (_chase_dir). All'impatto colpisce tutto il ventaglio davanti (Melee).
 func attack() -> void:
 	_strike_after_chase = false
 	if not can_attack():
@@ -165,23 +167,36 @@ func attack() -> void:
 	_busy = true
 	var weapon := held
 	await _strike_loop(weapon.action, _melee_hit.bind(weapon),
-			func() -> bool: return attacking and held == weapon and not _move_input(),
+			func() -> bool: return attacking and held == weapon and not _move_input() and _in_reach(weapon.attack),
 			_face_target.bind(weapon.attack))
 	_busy = false
 
 
-## Auto-mira: si gira verso il bersaglio vivo più vicino e avanza fino a `stop_distance` (al massimo `lunge`),
-## in AIM_TIME e senza attendere: il colpo parte insieme. Nessun bersaglio = colpisce dove guarda.
+## Chi si attacca: il bersaglio agganciato se è vivo; altrimenti il nemico vivo più vicino entro `target_range`,
+## che diventa il bersaglio (barra e anello lo seguono). null = nessuno: si colpisce dove si guarda.
+func _attack_target() -> Health:
+	if enemy_target and enemy_target.is_alive():
+		return enemy_target
+	var near := _nearest_enemy()
+	if near:
+		set_enemy_target(near)
+	return near
+
+
+## Il colpo arriva al bersaglio (o non c'è bersaglio): la serie di colpi può continuare.
+func _in_reach(data: AttackData) -> bool:
+	var health := _attack_target()
+	return not data or not health or _distance_to(health) <= data.reach + data.lunge
+
+
+## Auto-mira: si gira verso il bersaglio e avanza fino a `stop_distance` (al massimo `lunge`), in AIM_TIME e senza
+## attendere: il colpo parte insieme. Nessun bersaglio a portata = colpisce dove guarda.
 func _face_target(data: AttackData) -> void:
 	if not data:
 		return
-	var health := enemy_target
-	if not health or not health.is_alive() or _distance_to(health) > data.reach + data.lunge:
-		health = Melee.find_target(self, data.reach + data.lunge)
-	if not health:
+	var health := _attack_target()
+	if not health or _distance_to(health) > data.reach + data.lunge:
 		return
-	if not _target_chosen or not enemy_target.is_alive():   # quello scelto a terra: il bersaglio segue chi colpisci
-		set_enemy_target(health)
 	var to: Vector3 = (health.get_parent() as Node3D).global_position - global_position
 	to.y = 0.0
 	if to.length_squared() < 0.0001:
@@ -392,7 +407,8 @@ func set_enemy_target(health: Health, chosen := false) -> void:
 
 ## Scelto col tocco: resta finché è entro `lose_range`. Altrimenti il nemico vivo più vicino entro `target_range`;
 ## si cambia solo se l'altro è più vicino di TARGET_SWITCH_GAP (niente sfarfallio tra due vicini), e quello attuale
-## resta anche a vita zero finché nessun altro è più vicino.
+## resta anche a vita zero finché nessun altro è più vicino. Mentre si attacca un bersaglio vivo la vicinanza
+## non lo cambia (il passo dell'auto-mira lo farebbe saltare tra due vicini).
 func _update_enemy_target() -> void:
 	if enemy_target and not is_instance_valid(enemy_target):
 		set_enemy_target(null)
@@ -400,6 +416,9 @@ func _update_enemy_target() -> void:
 		if _distance_to(enemy_target) <= lose_range:
 			return
 		set_enemy_target(null)
+	if enemy_target and enemy_target.is_alive() and (attacking or _busy or _chasing) \
+			and _distance_to(enemy_target) <= target_range:
+		return
 	var near := _nearest_enemy()
 	if enemy_target and near != enemy_target and _distance_to(enemy_target) <= target_range \
 			and (not near or _distance_to(near) > _distance_to(enemy_target) - TARGET_SWITCH_GAP):
@@ -422,8 +441,8 @@ func _nearest_enemy() -> Health:
 	return best
 
 
-## Avvicinamento: con un bersaglio scelto col tocco, vivo e fuori portata dell'arma, Attacco (anche una pressione
-## sola) fa camminare il PG verso di lui finché entra nella portata; poi il colpo parte (col passo di _face_target).
+## Avvicinamento: con il bersaglio (_attack_target) fuori portata dell'arma, Attacco (anche una pressione sola)
+## fa camminare il PG verso di lui finché entra nella portata; poi il colpo parte (col passo di _face_target).
 ## Il joystick lo interrompe. Direzione sul piano (ZERO = niente avvicinamento).
 func _chase_dir() -> Vector3:
 	if _move_input():
@@ -432,12 +451,14 @@ func _chase_dir() -> Vector3:
 			_attack_pressed = false
 		return Vector3.ZERO
 	var was_chasing := _chasing
-	_chasing = (attacking or _attack_pressed) and _target_chosen and can_attack() and held.attack != null \
-			and enemy_target.is_alive() and _distance_to(enemy_target) > held.attack.reach
+	var health: Health
+	if (attacking or _attack_pressed) and can_attack() and held.attack != null:
+		health = _attack_target()
+	_chasing = health != null and _distance_to(health) > held.attack.reach
 	if not _chasing:
 		_strike_after_chase = _strike_after_chase or (was_chasing and _attack_pressed)
 		return Vector3.ZERO
-	var to := (enemy_target.get_parent() as Node3D).global_position - global_position
+	var to := (health.get_parent() as Node3D).global_position - global_position
 	to.y = 0.0
 	return to.normalized()
 
