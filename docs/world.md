@@ -40,6 +40,19 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
   - *Camera* `world_map_camera.gd`: punto guardato dentro `bounds`, inclinazione fissa 52°, zoom = distanza (14–42 m), segue il segnalino in viaggio. Un dito (mouse emulato) trascina, due dita pinch, rotella su PC; un tocco è tale sotto 12 px di spostamento. Scartate camera orbitale (ruotare un plastico su mobile confonde) e l'addon phantom-camera.
   - *Viaggio*: arco `Curve3D` tra i due luoghi, trattini ambra ogni 0,7 m che compaiono al passaggio, segnalino (disco + punta + «Tu») davanti al modellino; durata 0,3 s/m, tra 3 e 8 s; «Torna» sparisce dopo il primo viaggio.
   - *Zona `pine_forest`* (`game/world/zones/pine_forest/`, 48×48 m, nebbia 20/26/30): terreno cotto una volta da `tools/godot/bake_zone_pines.gd` (più sottobosco della base), alberi, rocce (una su cinque ferro, una su cinque rame) e raccoglibili rimessi a ogni ingresso da `ZoneProps` (`game/world/zones/zone_props.gd`) con un seed nuovo; niente felci (stanno nell'instancer del terreno, fisse). Musica e suoni d'ambiente della base.
+- **Zone per difficoltà e tipo** (2026-12-15, grill; branch `feature/world-map-zones`): tre categorie, ognuna con una mappa **boscosa** e una **rocciosa**:
+  - **verdi**, *Facile*: farming di risorse e poco altro;
+  - **arancioni**, *Impegnativa*: risorse di alto livello, nemici più forti, un dungeon;
+  - **rosse**, *Pericolosa*: risorse avanzate, uno o due dungeon (da capire).
+  - *Sul plastico*:
+    - ad anelli attorno alla base, che sta al centro: verdi a ~14 m, arancioni a ~23, rosse a ~32. Più lontano vuol dire più pericoloso, e il viaggio più lungo lo fa sentire (base → rosse 8 s);
+    - il paesaggio cambia con l'anello: prati, poi terra e roccia, poi roccia scura e neve sulle creste;
+    - plastico 80×64 m (era 44×36, troppo piccolo), con pini e rocce sparsi tra i luoghi.
+  - *Come si legge*: stendardo del colore della difficoltà sul modellino, nome dello stesso colore, «Facile · Bosco» nella scheda e nella modale.
+  - *Zone e nomi*: verdi Bosco di pini e Pietraia; arancioni Bosco cupo e Gola delle rocce; rosse Foresta morta e Picchi di ferro. I nomi sono provvisori, nei `.tres` di `data/places/`.
+  - *Aperta = ha una mappa*: oggi solo il bosco di pini. Le altre mostrano «In arrivo». Rivede «tutti i luoghi aperti» del 2026-12-14; `unlock` resta per gli sblocchi futuri.
+  - *Scelta prima del viaggio*: toccare un luogo non fa partire nulla. Compare un anello a terra che pulsa, nel colore della difficoltà, e la camera ci scivola sopra. In basso appare una scheda con nome, difficoltà, tipo, tempo di viaggio e **Viaggia** («In arrivo» spento per le zone non costruite). Un tocco nel vuoto la chiude. Il luogo dove si è apre la modale con Entra, come prima.
+  - *Audio*: sulla mappa del mondo continuano musica e suoni d'ambiente della mappa lasciata: `Music` e `AmbientSound` restano `PROCESS_MODE_ALWAYS` mentre la mappa è ferma, e gli uccelli suonano attorno alla camera del plastico. Su «Entra» la musica della mappa lasciata si ferma e parte quella nuova, senza dissolvenza.
 - **Tipo di zona = una definizione in `data/`** (`data/biomes/…` o simile): terreno, vegetazione, mostri, tabelle di loot, difficoltà, modellino per la mappa del mondo. Aggiungere una zona nuova = aggiungere dati, non codice.
 - **Suoni d'ambiente a strati, nella scena di ogni mappa** (2026-12-10): nodo `AmbientSound` (`AmbiencePlayer`, `game/systems/audio/ambience_player.gd`) con tre strati, ognuno facoltativo: **letto** in loop (vento, non posizionale, volume che sale e scende piano di ±2 dB), **raffiche** ogni 15–40 s a volume casuale, **uccelli** come canti singoli in un punto casuale a 6–24 m dalla camera (`AudioStreamPlayer3D`: più lontano = più piano e ovattato; 40% di probabilità che lo stesso uccello ricanti subito dallo stesso punto, intonazione ±4%). Bus `Ambience` a -20 dB (abbassato da -12 in due passi dopo i primi ascolti). Una mappa senza uccelli (dungeon, neve) lascia vuoto lo strato. Base: `amb_wind_pine_loop` (96 s), `amb_gust_01–04`, `amb_bird_01–14` in `assets/third_party/freesound/ambience/`, registrazioni CC0 di Freesound montate da `tools/audio/build_ambience_base.py`. Scartati: un solo file in loop con tutto dentro (si sente il giro che si ripete), la generazione (uccelli finti; resta da provare sul vento, `TODO.md`), riverbero sul bus (costo su mobile). Da aggiungere se servono: picchio e corvo (registrazioni a parte), suoni locali 3D (pini secchi, falò, acqua), variante notturna. Col cambio di mappa andrà in un autoload insieme alla musica.
 
@@ -60,11 +73,10 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
 
 ## Da decidere
 
-- Quante zone all'inizio e con quali tipi (prima ipotesi: bosco fitto, terreno roccioso)?
-- Come cresce la difficoltà: per zona fissa, per distanza dalla base, a scelta del giocatore?
+- Cosa distingue davvero una zona arancione o rossa (mostri, risorse, dungeon), oltre al colore sul plastico?
 - Cosa è fisso in ogni zona: forma della mappa, punti di ingresso, dungeon, luoghi speciali?
 - Si può uscire con mostri vicini? (per ora sì, senza conferma)
-- Come si sbloccano le zone più avanti (esplorazione, livello, oggetti)? Per ora tutte aperte.
+- Come si sbloccano le zone più avanti (esplorazione, livello, oggetti)? Per ora entra chi ha una mappa.
 - Che costo avrà il viaggio quando ci sarà la sopravvivenza (tempo, fame, freddo)? Per ora solo scena.
 - Dimensione di una zona rispetto alle prestazioni su mobile (Terrain3D, densità di oggetti).
 

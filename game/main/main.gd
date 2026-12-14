@@ -131,6 +131,12 @@ func _set_playing(on: bool) -> void:
 	var mode := PROCESS_MODE_INHERIT if on else PROCESS_MODE_DISABLED
 	for node: Node in [map, _player, $Hud]:
 		node.process_mode = mode
+	# Musica e suoni d'ambiente della mappa lasciata continuano sulla mappa del mondo (gli uccelli suonano attorno alla
+	# camera attiva, cioè quella del plastico).
+	for audio: StringName in [&"Music", &"AmbientSound"]:
+		var node := map.get_node_or_null(NodePath(audio))
+		if node:
+			node.process_mode = PROCESS_MODE_INHERIT if on else PROCESS_MODE_ALWAYS
 	_player.visible = on
 	$Hud.visible = on
 	for child in map.get_children():

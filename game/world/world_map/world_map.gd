@@ -1,9 +1,11 @@
 class_name WorldMap
 extends Node3D
 ## Mappa del mondo (docs/world.md → «Mappa del mondo: decisioni della prima versione»): un plastico con i luoghi fissi.
-## Si apre entrando nella nebbia ai bordi di una mappa. Toccando un altro luogo parte il viaggio (qualche secondo: il
-## segnalino scorre su un sentiero tratteggiato che si disegna, a schermo da dove a dove e quanto manca); arrivati, toccando
-## il luogo si apre la modale con descrizione, risorse ed «Entra». «Torna» (solo finché non si è viaggiato) rimette nella
+## Si apre entrando nella nebbia ai bordi di una mappa. Toccando un altro luogo lo si seleziona (anello a terra nel colore
+## della difficoltà, scheda in basso con nome, difficoltà, tempo di viaggio e «Viaggia»; le zone non ancora costruite hanno
+## «In arrivo» spento); «Viaggia» fa partire il viaggio (qualche secondo: il segnalino scorre su un sentiero tratteggiato
+## che si disegna, a schermo da dove a dove e quanto manca); arrivati, toccando il luogo si apre la modale con
+## descrizione, risorse ed «Entra». «Torna» (solo finché non si è viaggiato) rimette nella
 ## mappa da cui si è usciti. Trascinare sposta la vista, pinch e rotella fanno lo zoom.
 ## main la mette in scena e ascolta i due segnali; il plastico sta lontano dalla mappa lasciata, che resta ferma e nascosta.
 
@@ -21,6 +23,9 @@ var current: PlaceData          ## dove si trova il PG: main lo imposta prima di
 
 var _origin: PlaceData
 var _here: WorldPlace
+var _selected: WorldPlace
+var _ring: MeshInstance3D
+var _ring_tween: Tween
 var _traveling := false
 var _pressing := false
 var _dragged := false
@@ -52,8 +57,11 @@ func _ready() -> void:
 	%Back.pressed.connect(back_requested.emit)
 	%Enter.pressed.connect(func() -> void: place_entered.emit(_here.place))
 	%Close.pressed.connect(%Modal.hide)
+	%TravelButton.pressed.connect(_on_travel_pressed)
+	_make_ring()
 	%Modal.hide()
 	%Travel.hide()
+	%Selection.hide()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -111,11 +119,49 @@ func _tap(screen: Vector2) -> void:
 				best_d = d
 				best = p
 	if not best:
-		return
-	if best == _here:
+		_deselect()
+	elif best == _here:
+		_deselect()
 		_open_modal()
 	else:
-		_travel(best)
+		_select(best)
+
+
+## Zona scelta ma non ancora partiti: anello che pulsa, camera sopra, scheda con «Viaggia».
+func _select(place: WorldPlace) -> void:
+	_selected = place
+	var data := place.place
+	_ring.position = _ground(place.position) + Vector3(0, 0.08, 0)
+	(_ring.material_override as StandardMaterial3D).albedo_color = data.color()
+	_ring.show()
+	if _ring_tween:
+		_ring_tween.kill()
+	_ring.scale = Vector3.ONE
+	_ring_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	_ring_tween.tween_property(_ring, "scale", Vector3(1.08, 1, 1.08), 0.7)
+	_ring_tween.tween_property(_ring, "scale", Vector3.ONE, 0.7)
+	_camera.focus = place.position
+	%SelName.text = data.title
+	%SelName.add_theme_color_override(&"font_color", data.color())
+	%SelInfo.text = "%s · ~%d s" % [data.summary(), roundi(_duration(_route_curve(_here, place)))]
+	%TravelButton.disabled = not data.is_open()
+	%TravelButton.text = "Viaggia" if data.is_open() else "In arrivo"
+	%Selection.show()
+
+
+func _deselect() -> void:
+	_selected = null
+	_ring.hide()
+	if _ring_tween:
+		_ring_tween.kill()
+	%Selection.hide()
+
+
+func _on_travel_pressed() -> void:
+	if _selected and _selected.place.is_open() and not _traveling:
+		var to := _selected
+		_deselect()
+		_travel(to)
 
 
 ## Viaggio fino a `to`: sentiero ad arco che si disegna mentre il segnalino lo percorre, camera che lo segue.
@@ -124,12 +170,7 @@ func _travel(to: WorldPlace) -> void:
 	%Back.hide()
 	for c in _route.get_children():
 		c.queue_free()
-	var a := _here.position + TOKEN_OFFSET
-	var b := to.position + TOKEN_OFFSET
-	var side := (b - a).cross(Vector3.UP).normalized() * a.distance_to(b) * 0.18
-	var curve := Curve3D.new()
-	curve.add_point(a, Vector3.ZERO, (side + (b - a) * 0.3))
-	curve.add_point(b, (side - (b - a) * 0.3), Vector3.ZERO)
+	var curve := _route_curve(_here, to)
 	var length := curve.get_baked_length()
 	var dashes: Array[MeshInstance3D] = []
 	var mat := StandardMaterial3D.new()
@@ -152,7 +193,7 @@ func _travel(to: WorldPlace) -> void:
 		_route.add_child(dash)
 		dashes.append(dash)
 		s += DASH_EVERY
-	var duration := clampf(length * SECONDS_PER_METER, 3.0, 8.0)
+	var duration := _duration(curve)
 	%TravelRoute.text = "%s  →  %s" % [_here.place.title, to.place.title]
 	%Travel.show()
 	_camera.follow = _token
@@ -167,6 +208,21 @@ func _travel(to: WorldPlace) -> void:
 	tween.tween_callback(_arrive.bind(to))
 
 
+## Sentiero ad arco da un luogo all'altro (davanti ai modellini, dove sta il segnalino).
+func _route_curve(from: WorldPlace, to: WorldPlace) -> Curve3D:
+	var a := from.position + TOKEN_OFFSET
+	var b := to.position + TOKEN_OFFSET
+	var side := (b - a).cross(Vector3.UP).normalized() * a.distance_to(b) * 0.18
+	var curve := Curve3D.new()
+	curve.add_point(a, Vector3.ZERO, (side + (b - a) * 0.3))
+	curve.add_point(b, (side - (b - a) * 0.3), Vector3.ZERO)
+	return curve
+
+
+func _duration(curve: Curve3D) -> float:
+	return clampf(curve.get_baked_length() * SECONDS_PER_METER, 3.0, 8.0)
+
+
 func _arrive(to: WorldPlace) -> void:
 	_here = to
 	_traveling = false
@@ -178,6 +234,8 @@ func _arrive(to: WorldPlace) -> void:
 func _open_modal() -> void:
 	var place := _here.place
 	%ModalTitle.text = place.title
+	%Difficulty.text = place.summary()
+	%Difficulty.add_theme_color_override(&"font_color", place.color())
 	%Description.text = place.description
 	%Preview.texture = place.preview
 	%Preview.visible = place.preview != null
@@ -211,6 +269,23 @@ func _find(place: PlaceData) -> WorldPlace:
 ## Punto sul plastico sotto (x, z).
 func _ground(p: Vector3) -> Vector3:
 	return Vector3(p.x, _diorama.height_at(p.x, p.z), p.z)
+
+
+## Anello della selezione: un toro schiacciato a terra attorno al luogo scelto, colore della difficoltà, sempre visibile.
+func _make_ring() -> void:
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = 3.1
+	mesh.outer_radius = 3.5
+	mesh.rings = 48
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.no_depth_test = true   # non sparisce dietro colline e modellini
+	_ring = MeshInstance3D.new()
+	_ring.mesh = mesh
+	_ring.material_override = mat
+	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ring.hide()
+	add_child(_ring)
 
 
 ## Segnalino: un disco e una punta color ambra con «Tu» sopra.

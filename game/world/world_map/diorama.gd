@@ -1,16 +1,23 @@
 extends MeshInstance3D
 ## Plastico della mappa del mondo (segnaposto, finché non c'è un modello vero): una tavola di terreno costruita dal
-## rumore, neve in alto e sui bordi, erba e terra in basso, colline più alte verso i bordi, piatta dove stanno i luoghi;
-## bordo di legno scuro tutto attorno come un plastico. Colori nei vertici, un solo materiale, nessuna texture.
+## rumore, ad anelli attorno alla base (al centro): prati vicino, terra e roccia a metà (zone impegnative), neve e
+## roccia scura con colline più alte ai bordi (zone pericolose); piatta dove stanno i luoghi; bordo di legno scuro tutto
+## attorno come un plastico. Colori nei vertici, un solo materiale, nessuna texture. Sopra, pini e rocce sparsi a caso
+## (`decor`), che cambiano con l'anello, perché tra un luogo e l'altro non resti una tavola spoglia.
 
-@export var size := Vector2(44, 36)
-@export var step := 0.5
+@export var size := Vector2(80, 64)
+@export var step := 0.8
 @export var height := 1.6
 @export var flat_spots: Array[Vector3] = []   ## dove stanno i luoghi (XZ; la Y non conta): terreno piatto attorno
 @export var flat_radius := 4.0
 @export var noise_seed := 7
+@export var decor_count := 90
+@export var pine: PackedScene
+@export var dead_pine: PackedScene
+@export var rock: PackedScene
 
 const SNOW := Color(0.9, 0.92, 0.95)
+const DARK_ROCK := Color(0.26, 0.26, 0.28)
 const GRASS := Color(0.4, 0.5, 0.29)
 const DIRT := Color(0.47, 0.4, 0.3)
 const ROCK := Color(0.42, 0.43, 0.45)
@@ -23,6 +30,7 @@ var _patch := FastNoiseLite.new()
 
 func _ready() -> void:
 	_build()
+	_decorate()
 
 
 func _build() -> void:
@@ -75,10 +83,15 @@ func _build() -> void:
 	mesh = mesh_out
 
 
-## Quota del plastico in (x, z): colline che crescono verso i bordi, piatte attorno ai luoghi.
+## 0 al centro (base), ~1 sull'anello delle zone pericolose, oltre verso gli angoli.
+func ring(x: float, z: float) -> float:
+	return Vector2(x / (size.x * 0.5), z / (size.y * 0.5)).length() / 0.85
+
+
+## Quota del plastico in (x, z): colline che crescono con l'anello, piatte attorno ai luoghi.
 func height_at(x: float, z: float) -> float:
-	var edge := maxf(absf(x) / (size.x * 0.5), absf(z) / (size.y * 0.5))
-	var h := (_hills.get_noise_2d(x, z) * 0.5 + 0.5) * height * (0.35 + 1.4 * smoothstep(0.55, 0.95, edge))
+	var r := ring(x, z)
+	var h := (_hills.get_noise_2d(x, z) * 0.5 + 0.5) * height * (0.25 + 0.9 * smoothstep(0.35, 0.8, r) + 1.6 * smoothstep(0.85, 1.2, r))
 	for s in flat_spots:
 		h = lerpf(0.2, h, smoothstep(flat_radius * 0.6, flat_radius, Vector2(x - s.x, z - s.z).length()))
 	return h
@@ -86,7 +99,48 @@ func height_at(x: float, z: float) -> float:
 
 func _color(x: float, z: float, h: float) -> Color:
 	var p := _patch.get_noise_2d(x, z)
+	var r := ring(x, z) + p * 0.12
 	var ground := GRASS.lerp(DIRT, smoothstep(0.15, 0.45, p))
-	var snow := smoothstep(0.7, 1.3, h + p * 0.4)
-	var rock := smoothstep(1.6, 2.2, h) * (1.0 - smoothstep(2.4, 3.0, h))
-	return ground.lerp(SNOW, snow).lerp(ROCK, rock * 0.5)
+	ground = ground.lerp(DIRT.lerp(ROCK, 0.4), smoothstep(0.45, 0.72, r) * 0.85)  # anello arancione: terra e roccia
+	ground = ground.lerp(DARK_ROCK, smoothstep(0.85, 1.05, r))                     # anello rosso: roccia scura
+	var snow := smoothstep(1.02, 1.3, r) * smoothstep(0.8, 1.6, h + p * 0.6)      # neve solo sulle creste oltre le rosse
+	return ground.lerp(SNOW, snow)
+
+
+## Pini e rocce sparsi fuori dai luoghi: pini vivi vicino alla base, più secchi e rocce verso i bordi.
+func _decorate() -> void:
+	if not (pine and dead_pine and rock):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = noise_seed
+	var placed := 0
+	var tries := 0
+	while placed < decor_count and tries < decor_count * 20:
+		tries += 1
+		var x := rng.randf_range(-size.x * 0.47, size.x * 0.47)
+		var z := rng.randf_range(-size.y * 0.47, size.y * 0.47)
+		var clear := true
+		for s in flat_spots:
+			if Vector2(x - s.x, z - s.z).length() < flat_radius + 1.5:
+				clear = false
+		if not clear:
+			continue
+		var r := ring(x, z)
+		var roll := rng.randf()
+		var scene: PackedScene
+		var scale := 0.0
+		if roll < 0.25 + 0.35 * smoothstep(0.4, 1.1, r):   # più rocce verso i bordi
+			scene = rock
+			scale = rng.randf_range(0.35, 0.55) * (1.0 + 0.6 * smoothstep(0.8, 1.1, r))
+		elif rng.randf() < smoothstep(0.55, 1.05, r):        # più pini secchi verso i bordi
+			scene = dead_pine
+			scale = rng.randf_range(0.22, 0.3)
+		else:
+			scene = pine
+			scale = rng.randf_range(0.22, 0.32)
+		var node: Node3D = scene.instantiate()
+		node.position = Vector3(x, height_at(x, z) - 0.05, z)
+		node.rotation.y = rng.randf() * TAU
+		node.scale = Vector3.ONE * scale
+		add_child(node)
+		placed += 1

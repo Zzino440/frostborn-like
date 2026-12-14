@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PlaceData" format=3]
+
+[ext_resource type="Script" path="res://game/world/world_map/place_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3"]
+[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="10"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_iron_base.tres" id="11"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="12"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="13"]
+
+[resource]
+script = ExtResource("1")
+id = &"place_stone_field"
+title = "Pietraia"
+description = "Sassi e massi a perdita d'occhio, pochi alberi. Il posto per fare scorta di pietra e minerali."
+resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
+difficulty = 1
+kind = 2

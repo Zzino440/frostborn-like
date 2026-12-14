@@ -10,6 +10,15 @@
 [ext_resource type="PackedScene" path="res://assets/environment/trees/pine/tree_pine_dead_model_v01.glb" id="8"]
 [ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="9"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="10"]
+[ext_resource type="PackedScene" path="res://assets/environment/rocks/limestone/rock_limestone_base_model_v02.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/environment/trees/pine/tree_pine_broken_model_v01.glb" id="12"]
+[ext_resource type="Resource" path="res://data/places/place_stone_field.tres" id="13"]
+[ext_resource type="Resource" path="res://data/places/place_dark_wood.tres" id="14"]
+[ext_resource type="Resource" path="res://data/places/place_rock_gorge.tres" id="15"]
+[ext_resource type="Resource" path="res://data/places/place_dead_forest.tres" id="16"]
+[ext_resource type="Resource" path="res://data/places/place_iron_peaks.tres" id="17"]
+[ext_resource type="ArrayMesh" path="res://assets/environment/rocks/ore/rock_ore_vein_base_model_v02.obj" id="18"]
+[ext_resource type="Material" path="res://assets/environment/rocks/ore/rock_ore_iron_material.tres" id="19"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
 albedo_color = Color(0.36, 0.24, 0.15, 1)
@@ -37,12 +46,15 @@ script = ExtResource("1")
 
 [node name="Diorama" type="MeshInstance3D" parent="."]
 script = ExtResource("2")
-flat_spots = Array[Vector3]([Vector3(-8, 0, 6), Vector3(9, 0, -5)])
+flat_spots = Array[Vector3]([Vector3(0, 0, 0), Vector3(12, 0, -7), Vector3(-12, 0, -6), Vector3(20, 0, 12), Vector3(-19, 0, 13), Vector3(28, 0, -17), Vector3(-28, 0, -16)])
+pine = ExtResource("7")
+dead_pine = ExtResource("8")
+rock = ExtResource("11")
 
 [node name="Places" type="Node3D" parent="."]
 
 [node name="Base" type="Node3D" parent="Places"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.2, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 script = ExtResource("3")
 place = ExtResource("5")
 
@@ -88,7 +100,7 @@ transform = Transform3D(0.27, 0, 0.1, 0, 0.22, 0, -0.1, 0, 0.27, 3.0, 0, -2.6)
 transform = Transform3D(0.28, 0, 0, 0, 0.22, 0, 0, 0, 0.28, 2.8, 0, 2.2)
 
 [node name="PineForest" type="Node3D" parent="Places"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.2, -5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.2, -7)
 script = ExtResource("3")
 place = ExtResource("6")
 label_height = 2.8
@@ -114,9 +126,179 @@ transform = Transform3D(0.29, 0, 0, 0, 0.23, 0, 0, 0, 0.29, 2.6, 0, -0.9)
 [node name="Pine7" parent="Places/PineForest" instance=ExtResource("7")]
 transform = Transform3D(0.27, 0, 0, 0, 0.22, 0, 0, 0, 0.27, -2.7, 0, -0.4)
 
+[node name="StoneField" type="Node3D" parent="Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.2, -6)
+script = ExtResource("3")
+place = ExtResource("13")
+label_height = 2.4
+
+[node name="Rock0" parent="Places/StoneField" instance=ExtResource("11")]
+transform = Transform3D(0.048, 0, 0.496, 0, 0.498, 0, -0.496, 0, 0.048, 0.00, 0.00, 0.00)
+
+[node name="Rock1" parent="Places/StoneField" instance=ExtResource("11")]
+transform = Transform3D(0.268, 0, -0.420, 0, 0.498, 0, 0.420, 0, 0.268, 1.19, 0.00, 2.19)
+
+[node name="Rock2" parent="Places/StoneField" instance=ExtResource("11")]
+transform = Transform3D(0.128, 0, 0.424, 0, 0.443, 0, -0.424, 0, 0.128, -0.38, 0.00, 0.74)
+
+[node name="Pine3" parent="Places/StoneField" instance=ExtResource("7")]
+transform = Transform3D(0.341, 0, -0.406, 0, 0.424, 0, 0.406, 0, 0.341, -1.93, 0.00, 0.36)
+
+[node name="Rock4" parent="Places/StoneField" instance=ExtResource("11")]
+transform = Transform3D(-0.296, 0, 0.268, 0, 0.399, 0, -0.268, 0, -0.296, -1.60, 0.00, -0.35)
+
+[node name="Rock5" parent="Places/StoneField" instance=ExtResource("11")]
+transform = Transform3D(0.247, 0, -0.252, 0, 0.353, 0, 0.252, 0, 0.247, -0.36, 0.00, -1.79)
+
+[node name="Rock6" parent="Places/StoneField" instance=ExtResource("11")]
+transform = Transform3D(0.533, 0, -0.006, 0, 0.533, 0, 0.006, 0, 0.533, 0.62, 0.00, -1.13)
+
+[node name="DarkWood" type="Node3D" parent="Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.2, 12)
+script = ExtResource("3")
+place = ExtResource("14")
+label_height = 3.0
+
+[node name="Pine0" parent="Places/DarkWood" instance=ExtResource("7")]
+transform = Transform3D(0.313, 0, -0.045, 0, 0.253, 0, 0.045, 0, 0.313, 0.00, 0.00, 0.00)
+
+[node name="Pine1" parent="Places/DarkWood" instance=ExtResource("7")]
+transform = Transform3D(-0.001, 0, 0.370, 0, 0.296, 0, -0.370, 0, -0.001, 2.73, 0.00, 1.15)
+
+[node name="Pine2" parent="Places/DarkWood" instance=ExtResource("7")]
+transform = Transform3D(0.192, 0, 0.284, 0, 0.275, 0, -0.284, 0, 0.192, 1.54, 0.00, 2.48)
+
+[node name="Dead3" parent="Places/DarkWood" instance=ExtResource("8")]
+transform = Transform3D(0.373, 0, -0.042, 0, 0.300, 0, 0.042, 0, 0.373, -0.33, 0.00, 1.29)
+
+[node name="Pine4" parent="Places/DarkWood" instance=ExtResource("7")]
+transform = Transform3D(0.086, 0, 0.361, 0, 0.297, 0, -0.361, 0, 0.086, -2.16, 0.00, 1.98)
+
+[node name="Pine5" parent="Places/DarkWood" instance=ExtResource("7")]
+transform = Transform3D(-0.209, 0, -0.234, 0, 0.251, 0, 0.234, 0, -0.209, -1.52, 0.00, 0.66)
+
+[node name="Pine6" parent="Places/DarkWood" instance=ExtResource("7")]
+transform = Transform3D(-0.286, 0, 0.153, 0, 0.259, 0, -0.153, 0, -0.286, -1.03, 0.00, -0.07)
+
+[node name="Pine7" parent="Places/DarkWood" instance=ExtResource("7")]
+transform = Transform3D(0.354, 0, -0.020, 0, 0.283, 0, 0.020, 0, 0.354, -0.55, 0.00, -0.72)
+
+[node name="Dead8" parent="Places/DarkWood" instance=ExtResource("8")]
+transform = Transform3D(0.350, 0, -0.106, 0, 0.292, 0, 0.106, 0, 0.350, -0.37, 0.00, -1.51)
+
+[node name="Pine9" parent="Places/DarkWood" instance=ExtResource("7")]
+transform = Transform3D(0.143, 0, -0.307, 0, 0.271, 0, 0.307, 0, 0.143, 0.63, 0.00, -1.43)
+
+[node name="Pine10" parent="Places/DarkWood" instance=ExtResource("7")]
+transform = Transform3D(0.363, 0, 0.106, 0, 0.302, 0, -0.106, 0, 0.363, 0.92, 0.00, -0.44)
+
+[node name="RockGorge" type="Node3D" parent="Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0.2, 13)
+script = ExtResource("3")
+place = ExtResource("15")
+label_height = 3.0
+
+[node name="Rock0" parent="Places/RockGorge" instance=ExtResource("11")]
+transform = Transform3D(0.281, 0, -0.574, 0, 1.022, 0, 0.574, 0, 0.281, 0.00, 0.00, -0.00)
+
+[node name="Rock1" parent="Places/RockGorge" instance=ExtResource("11")]
+transform = Transform3D(0.473, 0, -0.253, 0, 0.858, 0, 0.253, 0, 0.473, 1.35, 0.00, 2.32)
+
+[node name="Rock2" parent="Places/RockGorge" instance=ExtResource("11")]
+transform = Transform3D(0.382, 0, -0.518, 0, 1.030, 0, 0.518, 0, 0.382, 0.16, 0.00, 1.86)
+
+[node name="Dead3" parent="Places/RockGorge" instance=ExtResource("8")]
+transform = Transform3D(-0.243, 0, 0.602, 0, 1.039, 0, -0.602, 0, -0.243, -1.20, 0.00, 1.97)
+
+[node name="Rock4" parent="Places/RockGorge" instance=ExtResource("11")]
+transform = Transform3D(0.686, 0, 0.016, 0, 1.098, 0, -0.016, 0, 0.686, -0.89, 0.00, -0.19)
+
+[node name="Rock5" parent="Places/RockGorge" instance=ExtResource("11")]
+transform = Transform3D(0.318, 0, -0.512, 0, 0.964, 0, 0.512, 0, 0.318, -1.29, 0.00, -0.77)
+
+[node name="Rock6" parent="Places/RockGorge" instance=ExtResource("11")]
+transform = Transform3D(0.650, 0, -0.204, 0, 1.090, 0, 0.204, 0, 0.650, 0.37, 0.00, -1.46)
+
+[node name="Dead7" parent="Places/RockGorge" instance=ExtResource("8")]
+transform = Transform3D(0.527, 0, 0.046, 0, 0.847, 0, -0.046, 0, 0.527, 1.05, 0.00, -1.00)
+
+[node name="DeadForest" type="Node3D" parent="Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.2, -17)
+script = ExtResource("3")
+place = ExtResource("16")
+label_height = 3.0
+
+[node name="Dead0" parent="Places/DeadForest" instance=ExtResource("8")]
+transform = Transform3D(-0.330, 0, -0.044, 0, 0.266, 0, 0.044, 0, -0.330, 0.00, 0.00, 0.00)
+
+[node name="Broken1" parent="Places/DeadForest" instance=ExtResource("12")]
+transform = Transform3D(-0.093, 0, -0.354, 0, 0.293, 0, 0.354, 0, -0.093, 1.91, 0.00, 0.97)
+
+[node name="Dead2" parent="Places/DeadForest" instance=ExtResource("8")]
+transform = Transform3D(-0.250, 0, -0.173, 0, 0.244, 0, 0.173, 0, -0.250, 0.60, 0.00, 1.68)
+
+[node name="Dead3" parent="Places/DeadForest" instance=ExtResource("8")]
+transform = Transform3D(0.206, 0, -0.270, 0, 0.272, 0, 0.270, 0, 0.206, -0.52, 0.00, 0.82)
+
+[node name="Broken4" parent="Places/DeadForest" instance=ExtResource("12")]
+transform = Transform3D(-0.256, 0, -0.251, 0, 0.287, 0, 0.251, 0, -0.256, -1.07, 0.00, 0.49)
+
+[node name="Dead5" parent="Places/DeadForest" instance=ExtResource("8")]
+transform = Transform3D(0.362, 0, 0.028, 0, 0.290, 0, -0.028, 0, 0.362, -2.14, 0.00, -0.59)
+
+[node name="Broken6" parent="Places/DeadForest" instance=ExtResource("12")]
+transform = Transform3D(0.302, 0, 0.079, 0, 0.250, 0, -0.079, 0, 0.302, -1.68, 0.00, -0.69)
+
+[node name="Dead7" parent="Places/DeadForest" instance=ExtResource("8")]
+transform = Transform3D(-0.235, 0, 0.240, 0, 0.269, 0, -0.240, 0, -0.235, -0.17, 0.00, -1.51)
+
+[node name="Dead8" parent="Places/DeadForest" instance=ExtResource("8")]
+transform = Transform3D(-0.378, 0, -0.002, 0, 0.302, 0, 0.002, 0, -0.378, 1.54, 0.00, -2.20)
+
+[node name="Broken9" parent="Places/DeadForest" instance=ExtResource("12")]
+transform = Transform3D(-0.189, 0, -0.305, 0, 0.287, 0, 0.305, 0, -0.189, 1.52, 0.00, -1.18)
+
+[node name="IronPeaks" type="Node3D" parent="Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.2, -16)
+script = ExtResource("3")
+place = ExtResource("17")
+label_height = 3.4
+
+[node name="Rock0" parent="Places/IronPeaks" instance=ExtResource("11")]
+transform = Transform3D(-0.300, 0, 0.556, 0, 1.390, 0, -0.556, 0, -0.300, 0.00, 0.00, -0.00)
+
+[node name="Rock1" parent="Places/IronPeaks" instance=ExtResource("11")]
+transform = Transform3D(-0.640, 0, -0.153, 0, 1.448, 0, 0.153, 0, -0.640, 1.47, 0.00, 2.07)
+
+[node name="Rock2" parent="Places/IronPeaks" instance=ExtResource("11")]
+transform = Transform3D(0.307, 0, 0.694, 0, 1.668, 0, -0.694, 0, 0.307, -0.40, 0.00, 2.32)
+
+[node name="Rock3" parent="Places/IronPeaks" instance=ExtResource("11")]
+transform = Transform3D(-0.397, 0, 0.526, 0, 1.450, 0, -0.526, 0, -0.397, -1.80, 0.00, 1.48)
+
+[node name="Rock4" parent="Places/IronPeaks" instance=ExtResource("11")]
+transform = Transform3D(0.203, 0, 0.665, 0, 1.531, 0, -0.665, 0, 0.203, -1.38, 0.00, -0.17)
+
+[node name="Rock5" parent="Places/IronPeaks" instance=ExtResource("11")]
+transform = Transform3D(-0.368, 0, -0.522, 0, 1.404, 0, 0.522, 0, -0.368, -1.28, 0.00, -1.78)
+
+[node name="Rock6" parent="Places/IronPeaks" instance=ExtResource("11")]
+transform = Transform3D(-0.448, 0, 0.569, 0, 1.593, 0, -0.569, 0, -0.448, 0.55, 0.00, -2.04)
+
+[node name="Rock7" parent="Places/IronPeaks" instance=ExtResource("11")]
+transform = Transform3D(-0.049, 0, 0.623, 0, 1.375, 0, -0.623, 0, -0.049, 0.90, 0.00, -1.69)
+
+[node name="Ore8" type="MeshInstance3D" parent="Places/IronPeaks"]
+transform = Transform3D(0.282, 0, 0.530, 0, 0.600, 0, -0.530, 0, 0.282, 0.60, 0.00, 1.40)
+mesh = ExtResource("18")
+material_override = ExtResource("19")
+
 [node name="Camera" type="Camera3D" parent="."]
 fov = 40.0
 script = ExtResource("4")
+distance = 38.0
+max_distance = 60.0
+bounds = Rect2(-36, -29, 72, 58)
 
 [node name="UI" type="CanvasLayer" parent="."]
 
@@ -193,6 +375,52 @@ layout_mode = 2
 theme_type_variation = &"AccentLabel"
 horizontal_alignment = 1
 
+[node name="Selection" type="PanelContainer" parent="UI/Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -270.0
+offset_top = -112.0
+offset_right = 270.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"GlassPanel"
+
+[node name="Row" type="HBoxContainer" parent="UI/Root/Selection"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Text" type="VBoxContainer" parent="UI/Root/Selection/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="SelName" type="Label" parent="UI/Root/Selection/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 24
+uppercase = true
+
+[node name="SelInfo" type="Label" parent="UI/Root/Selection/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="TravelButton" type="Button" parent="UI/Root/Selection/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 52)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"AccentButton"
+text = "Viaggia"
+
 [node name="Modal" type="Control" parent="UI/Root"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -265,6 +493,12 @@ theme_type_variation = &"CloseButton"
 icon = ExtResource("10")
 icon_alignment = 1
 expand_icon = true
+
+[node name="Difficulty" type="Label" parent="UI/Root/Modal/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+horizontal_alignment = 1
 
 [node name="Body" type="HBoxContainer" parent="UI/Root/Modal/Panel/Content"]
 layout_mode = 2
