@@ -64,6 +64,8 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 ## (`_target_chosen`: resta finché è entro `lose_range`). Resta anche a vita zero, così la barra si vede vuota.
 var enemy_target: Health
 var _target_chosen := false
+var _chasing := false                  ## sta camminando verso il bersaglio scelto per colpirlo (_chase_dir)
+var _strike_after_chase := false       ## arrivato: colpisce anche se il pulsante è già stato lasciato (un tocco solo)
 var _ring := TargetRing.new()
 
 
@@ -144,6 +146,7 @@ func can_attack() -> bool:
 ## Colpi d'arma finché `attacking` resta vero e il joystick è fermo. A ogni colpo si gira verso il bersaglio
 ## più vicino a portata e fa un passo verso di lui (_face_target); all'impatto colpisce il ventaglio davanti (Melee).
 func attack() -> void:
+	_strike_after_chase = false
 	if not can_attack():
 		_attack_pressed = false
 	if not can_attack() or _busy or model.is_striking():
@@ -167,7 +170,7 @@ func _face_target(data: AttackData) -> void:
 		health = Melee.find_target(self, data.reach + data.lunge)
 	if not health:
 		return
-	if not _target_chosen:
+	if not _target_chosen or not enemy_target.is_alive():   # quello scelto a terra: il bersaglio segue chi colpisci
 		set_enemy_target(health)
 	var to: Vector3 = (health.get_parent() as Node3D).global_position - global_position
 	to.y = 0.0
@@ -409,6 +412,26 @@ func _nearest_enemy() -> Health:
 	return best
 
 
+## Avvicinamento: con un bersaglio scelto col tocco, vivo e fuori portata dell'arma, Attacco (anche una pressione
+## sola) fa camminare il PG verso di lui finché entra nella portata; poi il colpo parte (col passo di _face_target).
+## Il joystick lo interrompe. Direzione sul piano (ZERO = niente avvicinamento).
+func _chase_dir() -> Vector3:
+	if _move_input():
+		if _chasing:
+			_chasing = false
+			_attack_pressed = false
+		return Vector3.ZERO
+	var was_chasing := _chasing
+	_chasing = (attacking or _attack_pressed) and _target_chosen and can_attack() and held.attack != null \
+			and enemy_target.is_alive() and _distance_to(enemy_target) > held.attack.reach
+	if not _chasing:
+		_strike_after_chase = _strike_after_chase or (was_chasing and _attack_pressed)
+		return Vector3.ZERO
+	var to := (enemy_target.get_parent() as Node3D).global_position - global_position
+	to.y = 0.0
+	return to.normalized()
+
+
 func _distance_to(health: Health) -> float:
 	var to := (health.get_parent() as Node3D).global_position - global_position
 	to.y = 0.0
@@ -417,11 +440,13 @@ func _distance_to(health: Health) -> float:
 
 func _physics_process(delta: float) -> void:
 	_update_enemy_target()
+	var chase := Vector3.ZERO
 	if not _busy and not dead:
 		_update_target()
+		chase = _chase_dir()
 		if gathering and (_gather_pressed or not _move_input()):
 			gather()
-		elif attacking and (_attack_pressed or not _move_input()):
+		elif chase == Vector3.ZERO and (attacking or _strike_after_chase) and (_attack_pressed or not _move_input()):
 			attack()
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dir := Vector3(input.x, 0.0, input.y)
@@ -432,6 +457,8 @@ func _physics_process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam:
 		dir = dir.rotated(Vector3.UP, cam.global_rotation.y)
+	if chase != Vector3.ZERO and not model.is_striking():
+		dir = chase
 
 	var target := dir * speed
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
