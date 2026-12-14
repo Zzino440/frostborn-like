@@ -39,7 +39,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 
 | Sistema | Documento | Codice | Stato |
 |---|---|---|---|
-| Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | base Quaternius, picconata a due mani, affondo con lancia a una mano e taglio laterale con accetta a due mani nel sandbox; slot arma unico con seconda mano (scudo) pronta nel codice, senza scudo; vestiti nel codice (`Equipment`, `CharacterModel.set_wear` che nasconde le parti `body_<regione>`), 5 pezzi senza modello |
+| Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | base Quaternius, picconata a due mani, affondo con lancia a una mano, fendente con spada a una mano (`Attack1H04` del pacchetto) e taglio laterale con accetta a due mani nel sandbox; slot arma unico con seconda mano (scudo) pronta nel codice, senza scudo; vestiti nel codice (`Equipment`, `CharacterModel.set_wear` che nasconde le parti `body_<regione>`), 5 pezzi senza modello |
 | Movimento e camera | — | `game/player/` | funzionante nella base e nel sandbox |
 | Mappe: base, zone, nebbia, viaggio | [world.md](world.md) | `game/world/` | base disegnata a mano (bozza da ritoccare) con nebbia e uscita, avviata da `main.tscn`; cambio di mappa da fare |
 | Terreno | [world.md](world.md) | Terrain3D | texture erba, terra, sottobosco approvate |

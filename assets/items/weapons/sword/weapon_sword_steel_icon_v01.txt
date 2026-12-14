@@ -1,0 +1,5 @@
+origine: art/blender/items/weapons/sword/weapon_sword_steel_model_v01_hires.glb
+script: tools/blender/render_icon.py (set fisso)
+nota: versione alta girata sul proprio asse (-42,8° su Z) col piatto della lama lungo X: con il rollio fisso di 30° la lama usciva di taglio (una linea a 64 px).
+set: fisso (diagonale, rollio 30°, camera ortografica 15° dall'alto, key/fill/rim)
+risultato: 256x256 PNG RGBA

@@ -244,6 +244,13 @@ Due punti si allineano: il **punto di presa dell'oggetto** e quello **della mano
 
 Nel sandbox **2 → Spazio / Affonda**. La destra solleva e arretra la lancia v01, poi la distende in avanti all'altezza del petto; la sinistra controbilancia, i piedi restano in appoggio. Massima estensione a 0,40 s, ritorno alla locomozione a 0,84 s. `tools/godot/bake_spear_thrust.gd` cuoce `game/player/spear_thrust.tres` sul Quaternius; le dita mantengono la presa impostata dal `Grip`. Solo animazione, senza danni o hitbox.
 
+### Spada a una mano (`weapon_sword_steel`, non comune)
+
+(2026-12-14, approvato a vista con F5) Nel sandbox **4 → Spazio / Fendente**; in gioco è nello zaino iniziale. Clip `Attack1H04_R` del pacchetto Melee così com'è, cotta con `tools/godot/bake_attack_clip.gd` (ricetta `colpo_spada` in `tools/animations.json`) in `assets/third_party/human_pack/strike_attack1h04.tres`: carica sopra la spalla destra, fendente in diagonale verso il basso a sinistra, ritorno in guardia; parte e finisce nella guardia a una mano del pacchetto (anche girate di −36°). Scelta tra le 5 `Attack1H` perché è la più raccolta (anche spostate di 14 cm, le altre 24–57 cm; la 05 gira il busto di ~80°): le altre restano come sorgenti per le combo. Gesto `data/actions/action_sword_slash.tres`: impatto 0,43 s (punta più veloce, 1,7 m davanti al PG), ripresa da 0,01 a 1,05 s (un colpo ogni ~1,05 s tenendo premuto), `fade_in` 0,12, `fade_out` 0,12.
+- **Filo**: il piatto della lama sta lungo X del modello, quindi il filo guarda verso le dita (come gli attrezzi); misurato nel fendente, il filo guida il colpo (allineamento con la direzione della punta 0,73–0,92; girata di 90° sarebbe sotto 0,1, di piatto).
+- **Ripresa e `fade_out`**: il `OneShot` del colpo comincia a sfumare verso la locomozione quando alla fine della clip manca meno di `fade_out`; un `chain_at` dentro quel tratto non fa ripartire il colpo (prima prova: ripresa a 1,15 s con `fade_out` 0,25 su una clip di 1,20 s). `bake_attack_clip.gd` cerca `chain_at` lasciando 0,15 s (`TAIL`): `fade_out` del gesto ≤ 0,15.
+- Da fermo la spada si tiene col punto di presa comune (dritta in avanti), come la lancia; la guardia del pacchetto (`CombatIdle1H01`) non è usata.
+
 ### A due mani
 
 - **Lo decide l'oggetto**: se ha anche il punto **`Grip2`** (`finish_model.py --grip2 <altezza_m>`) è a due mani, altrimenti a una. Niente flag nel codice o nei dati.
@@ -299,7 +306,7 @@ Inventario del 2026-12-09 (rig maschile; quasi tutto esiste anche femminile). Ob
 | Portare carichi (tronchi, casse) | `Carry01` (prendi, fermo, posa) | Crafting |
 | Riporre e sfoderare attrezzi e armi | `Sheathe/UnsheatheBack01`, `…Hips01` | Crafting, Melee, Archer |
 | Lancia e armi inastate (al posto dell'affondo cotto a mano) | `AttackPolearm01–04`, `CombatIdlePolearm01`, `ParryPolearm01` | Melee |
-| Armi a una e due mani, scudo, pugni | `Attack1H01–05`, `Attack2H01–04`, `AttackShield`, `BlockShield01`, `AttackPunch/Kick` | Melee |
+| Armi a una e due mani, scudo, pugni (**nel gioco**: `Attack1H04_R`, fendente della spada) | `Attack1H01–05`, `Attack2H01–04`, `AttackShield`, `BlockShield01`, `AttackPunch/Kick` | Melee |
 | Arco, trappole | `BowShot01`, `BowIdle`, `SetTrap01–02` | Archer |
 | Lanciare lancia, ascia, sassi | `ThrowSpear01–02`, `ThrowWeapon01–04`, `ThrowBigRock01` | Throwing |
 | Colpi subiti e morte (**nel gioco**: `Damage01`, `Death01`) | `Damage01`, `CombatDamage01–02`, `Death01–02`, `CombatDeath01–06`, `Knockdown01`, `Stun01`, `IdleWounded01` | tutti |

@@ -1,0 +1,8 @@
+[origine] concept art/concept/items/weapons/sword/weapon_sword_steel_concept_v01.png (spada a una mano non comune, acciaio e bronzo).
+workflow: TRELLIS.2 (comfy/workflows/trellis2_i2m.json, prep3d.py) seed 100, --tris 1200 --tex 1024
+finitura: finish_model.py 0.9 --grip 0.10 (manico 5,8 -> 5 cm), slim_model.py --tex 256 --fill
+ritocco dal vivo (MCP Blender, richiesta utente: «più dritta e appuntita, sembra finta»): lama raddrizzata (fili dritti, 6,4 -> 5,4 cm, punta a ogiva da 0,70 m), spessore 1,8 -> ~1,1 cm con fili sottili; normal map della lama piatta; albedo della lama ridipinta acciaio grigio (grana attenuata, scanalatura appena accennata (-18 %, stretta, sfumata verso la punta; la prima, -38 % e larga, sembrava un blocco scuro), filo chiaro); ORM lama metallo 0,55, ruvidità 0,42–0,5. Export Blender JPEG q90.
+risultato: 1200 tris, 0,16 x 0,15 x 0,90 m, 3 texture 256 JPEG, 0,06 MB; punto Grip a 0,10 m dal pomo (una mano).
+prompt_id: a90e5530 (grezzo), file: weapon_sword_3d_c1_00001.glb
+versione alta: art/blender/items/weapons/sword/weapon_sword_steel_model_v01_hires.glb (seed 100, --tris 5000 --tex 1024, prompt_id 6e685b02, file: weapon_sword_3d_c1_hires_00001.glb; uscita capovolta senza --grip, raddrizzata e ritoccata allo stesso modo con l'MCP, poi girata di -42,8° su Z col piatto della lama lungo X per l'icona, JPEG q92)
+orientamento (2026-12-14, per l'animazione): mesh e Grip girati di +41,9° su Z (Blender) col piatto della lama lungo X: il filo guarda verso le dita e guida il fendente; Grip con extras handle_diameter 0,05 rimesso (export Blender con export_extras).

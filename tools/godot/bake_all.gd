@@ -87,6 +87,8 @@ func _script_args(bake: Dictionary) -> Array:
 				str(bake.get("rotazione_gradi", 0)), str(bake.get("velocita_estremi", 1)), str(bake.get("velocita_ciclo", 1))]
 		"bake_clip.gd":
 			return [bake.uscita] + bake.sorgenti
+		"bake_attack_clip.gd":
+			return [bake.uscita, bake.arma] + bake.sorgenti
 		"bake_pickup.gd":
 			return [bake.uscita, str(bake.durata_s)] + (["sinistra"] if bake.get("sinistra", false) else [])
 	push_error("Script senza argomenti noti: " + bake.script)

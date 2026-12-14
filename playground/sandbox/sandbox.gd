@@ -22,6 +22,7 @@ const OUTFIT: Array[ItemData] = [
 const MINING: ActionData = preload("res://data/actions/action_mining.tres")
 const CHOP: ActionData = preload("res://data/actions/action_chop.tres")
 const SPEAR_THRUST: ActionData = preload("res://data/actions/action_spear_thrust.tres")
+const SWORD_SLASH: ActionData = preload("res://data/actions/action_sword_slash.tres")
 
 @export var held_items: Array[PackedScene] = []
 
@@ -140,11 +141,14 @@ func _select(index: int) -> void:
 	var pickaxe := scene == preload("res://assets/items/tools/pickaxe/tool_pickaxe_base_model_v03.glb")
 	var spear := scene == preload("res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb")
 	var axe := scene == preload("res://assets/items/tools/axe/tool_axe_base_model_v01.glb")
+	var sword := scene == preload("res://assets/items/weapons/sword/weapon_sword_steel_model_v01.glb")
 	_variant.visible = pickaxe
-	_strike.disabled = not (spear or pickaxe or axe)
-	_strike.text = "Affonda [Spazio]" if spear else "Taglia [Spazio]" if axe else "Piccona [Spazio]"
+	_strike.disabled = not (spear or pickaxe or axe or sword)
+	_strike.text = "Affonda [Spazio]" if spear else "Fendente [Spazio]" if sword else "Taglia [Spazio]" if axe else "Piccona [Spazio]"
 	if spear:
 		_model.set_action(SPEAR_THRUST)
+	elif sword:
+		_model.set_action(SWORD_SLASH)
 	elif axe:
 		_model.set_action(CHOP)
 	elif pickaxe:

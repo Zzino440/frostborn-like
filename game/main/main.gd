@@ -9,6 +9,7 @@ extends Node3D
 	preload("res://data/items/tools/tool_pickaxe_base.tres"): 1,
 	preload("res://data/items/tools/tool_axe_base.tres"): 1,
 	preload("res://data/items/weapons/weapon_spear_base.tres"): 1,
+	preload("res://data/items/weapons/weapon_sword_steel.tres"): 1,   # spada non comune, per provarla
 	preload("res://data/items/wear/wear_cap_base.tres"): 1,
 	preload("res://data/items/wear/wear_tunic_base.tres"): 1,
 	preload("res://data/items/wear/wear_gloves_base.tres"): 1,

@@ -24,6 +24,11 @@
 
 		"res://playground/sandbox/anim_candidates/combat/humanpack_damage01.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Combat/HumanM@Damage01.fbx"},
 		"res://playground/sandbox/anim_candidates/combat/humanpack_death01.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Combat/HumanM@Death01.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attack1h01.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/1H/HumanM@Attack1H01_R.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attack1h02.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/1H/HumanM@Attack1H02_R.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attack1h03.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/1H/HumanM@Attack1H03_R.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attack1h04.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/1H/HumanM@Attack1H04_R.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attack1h05.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/1H/HumanM@Attack1H05_R.fbx"},
 
 		"res://playground/sandbox/anim_candidates/humanpack_loot_begin.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Begin.fbx", "nota": "rigenerati dal .fbx, i due loot danno una raccolta diversa da quella approvata di 0,36° al massimo (spalla, fine clip): i .glb approvati sono di una versione precedente del convertitore"},
 		"res://playground/sandbox/anim_candidates/humanpack_loot_stop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Stop.fbx", "nota": "vedi loot_begin"}
@@ -119,6 +124,15 @@
 			"sorgenti": ["combat/humanpack_death01.glb"],
 			"dipende_dal_corpo": "no",
 			"note": "BodyProfile.death: resta sull'ultimo fotogramma finché CharacterModel.set_dead(false)"
+		},
+		{
+			"nome": "colpo_spada",
+			"script": "bake_attack_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_attack1h04.tres",
+			"arma": "res://assets/items/weapons/sword/weapon_sword_steel_model_v01.glb",
+			"sorgenti": ["combat/humanpack_attack1h04.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "fendente diagonale dall'alto, il più raccolto dei 5 Attack1H (anche spostate di 14 cm). Le misure stampate vanno in data/actions/action_sword_slash.tres (impact_time, chain_from, chain_at). Le altre sorgenti attack1h01–05 restano per le combo"
 		},
 		{
 			"nome": "posa_in_spalla",
