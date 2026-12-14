@@ -1949,7 +1949,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        5000,
+        2000,
         "midpoint"
       ],
       "widgets_values_named": {
@@ -2575,7 +2575,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        "weapon_sword_steel_concept_v01.png",
+        "tree_pine_stump_concept_v01.png",
         "image"
       ],
       "widgets_values_named": {
@@ -2730,7 +2730,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        "frostborn-like/weapon_sword_3d_c2_hires",
+        "frostborn-like/tree_pine_stump_3d_c2",
         "",
         1024,
         1024

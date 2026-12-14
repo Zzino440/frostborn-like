@@ -1,0 +1,135 @@
+extends Control
+## Menu cheat, solo nelle build di debug (docs/ui.md → "Menu cheat"): F1 o il pulsante in alto dell'HUD.
+## Serve per provare senza restare senza risorse, visto che la base non si rigenera (docs/gameplay.md).
+## Schede: Oggetti (ogni ItemData di res://data/items/ con +1, +10, pila piena), Mappa (+50 risorse, rigenera le
+## risorse della mappa, azzera le costruzioni, teletrasporto). Costruito da codice: è uno strumento, non fa parte del
+## design dell'interfaccia di gioco (canvas UI).
+
+const ITEMS_DIR := "res://data/items/"
+const RESOURCES_DIR := "res://data/items/resources/"
+
+var _player: Node
+
+
+func bind(player: Node) -> void:
+	_player = player
+
+
+func _ready() -> void:
+	if not OS.is_debug_build():
+		return
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.03, 0.04, 0.7)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"GlassPanel"
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in [SIDE_LEFT, SIDE_TOP]:
+		panel.set_offset(side, 60)
+	for side in [SIDE_RIGHT, SIDE_BOTTOM]:
+		panel.set_offset(side, -60)
+	add_child(panel)
+
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override(&"separation", 12)
+	panel.add_child(content)
+	var header := HBoxContainer.new()
+	content.add_child(header)
+	var title := Label.new()
+	title.text = "Cheat (debug)"
+	title.theme_type_variation = &"PlaqueLabel"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	header.add_child(_button("Chiudi [F1]", hide))
+
+	var tabs := TabContainer.new()
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(tabs)
+	tabs.add_child(_items_tab())
+	tabs.add_child(_map_tab())
+
+
+func _items_tab() -> Control:
+	var scroll := ScrollContainer.new()
+	scroll.name = "Oggetti"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override(&"h_separation", 8)
+	scroll.add_child(grid)
+	for item in _items(ITEMS_DIR):
+		var icon := TextureRect.new()
+		icon.texture = item.icon
+		icon.custom_minimum_size = Vector2(48, 48)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		grid.add_child(icon)
+		var name_label := Label.new()
+		name_label.text = item.display_name
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(name_label)
+		for q: Array in [["+1", 1], ["+10", 10], ["Pila", item.max_stack]]:
+			var b := _button(q[0], _give.bind(item, q[1]))
+			b.custom_minimum_size.x = 80   # il pulsante del tema ha gli angoli tagliati: stretto si schiaccia
+			grid.add_child(b)
+	return scroll
+
+
+func _map_tab() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Mappa"
+	box.add_theme_constant_override(&"separation", 12)
+	box.add_child(_button("+50 di ogni risorsa (legno, pietra, minerali)", func() -> void:
+		for item in _items(RESOURCES_DIR):
+			_give(item, 50)))
+	box.add_child(_button("Rigenera alberi, rocce e raccoglibili (le costruzioni restano)", func() -> void:
+		_player.target = null
+		_player.target_changed.emit(null)
+		_map().reset_resources()))
+	box.add_child(_button("Azzera le costruzioni (torna la casetta iniziale, senza rimborso)", func() -> void:
+		var plot := _map().get_node_or_null("BasePlot") as BasePlot
+		if plot:
+			plot.reset_pieces()))
+	var label := Label.new()
+	label.text = "Teletrasporto (le altre mappe si aggiungono quando esistono)"
+	box.add_child(label)
+	box.add_child(_button("Base: punto di partenza", func() -> void:
+		_map().enter(_player)
+		hide()))
+	return box
+
+
+func _give(item: ItemData, quantity: int) -> void:
+	var left: int = _player.inventory.add_item(item, quantity)
+	if left > 0:
+		print("Cheat: zaino pieno, %d %s non aggiunti" % [left, item.display_name])
+
+
+func _map() -> GameMap:
+	return get_tree().get_first_node_in_group(&"game_map") as GameMap
+
+
+func _button(text: String, on_pressed: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size.y = 48
+	b.pressed.connect(on_pressed)
+	return b
+
+
+## Tutti gli ItemData sotto `dir`, sottocartelle comprese. ResourceLoader.list_directory vede anche i file
+## rimappati nell'export (sul telefono DirAccess darebbe i .remap).
+static func _items(dir: String) -> Array[ItemData]:
+	var out: Array[ItemData] = []
+	for entry in ResourceLoader.list_directory(dir):
+		if entry.ends_with("/"):
+			out.append_array(_items(dir + entry))
+		elif entry.ends_with(".tres"):
+			var item := load(dir + entry) as ItemData
+			if item:
+				out.append(item)
+	return out

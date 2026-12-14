@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/trousers_seidr_ghost_side"
+        "frostborn-like/tree_pine_stump_edit"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "dress_side.png",
+        "tree_pine_stump_base_concept_cand2.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Remove the grey mannequin completely: erase the bald grey head, the neck, the bare grey torso, any grey arms and hands, and both grey feet below the trouser hems, and fill those areas with the same plain light grey as the rest of the background. Keep only the trousers, worn by an invisible mannequin so they keep their full 3D volume; the two trouser legs stay separate, with the background visible between them. Keep everything else exactly the same: same trousers, same shape, size and position, same colors, same lighting, same orthographic view and same plain light grey background.",
-        303
+        "Erase the soft dark grey shadow area on the floor around the base and roots of the tree stump, especially at the bottom left and bottom right, and fill it with the same flat light grey as the rest of the background, so the stump appears isolated and floating on a completely uniform light grey background with no floor and no shadow. Keep everything else exactly the same: same shape, pose, colors, lighting and background, same flat pale cut top with growth rings and splinters, same dark brown cracked bark, same flaring roots.",
+        5521
       ]
     }
   ],

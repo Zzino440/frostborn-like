@@ -1,12 +1,13 @@
 extends Node
 ## Salvataggio dei progressi (autoload SaveGame): un solo personaggio per giocatore, file unico JSON in `path`.
-## Si salvano zaino, vestiti, oggetto in mano, posizione (x, z) e la parte `base` data da chi possiede la base.
-## Le risorse della mappa (alberi, rocce, rami) non si salvano: tornano a ogni avvio.
+## Si salvano zaino, vestiti, oggetto in mano, posizione (x, z), la parte `base` data da chi possiede la base e,
+## per le mappe persistenti (la base), lo stato di alberi, rocce e raccoglibili (`world`, dato da GameMap).
 ## JSON e non .tres: il file è dell'utente e caricare una risorsa può eseguire codice. Gli oggetti si caricano
 ## solo da path sotto res://data/.
 ## Formato v1:
 ##   { version: 1, player: { inventory: [[path, quantità] | null, …], worn: {slot: path}, held: path | null,
-##     pos: [x, z] }, base: {…} }
+##     pos: [x, z] }, base: {…}, world: { <id mappa>: { "x,z": "cut" | "gone" } } }
+## `world` è facoltativa (file vecchi senza: mondo intatto), per questo il formato resta il v1.
 ## Il salvataggio non si perde mai: `version` è quella del formato, non del gioco (cambia solo se cambia il formato,
 ## e i file vecchi si convertono in load_data); a ogni scrittura il file precedente resta in `.bak`; un file
 ## illeggibile, o con oggetti che il gioco non conosce più, viene copiato a parte prima di essere sovrascritto;
@@ -22,6 +23,7 @@ var enabled := DisplayServer.get_name() != "headless"
 var _player: Node
 var _loaded := {}
 var _base_save: Callable   ## chi possiede la base: restituisce il dizionario da salvare
+var _map_saves: Dictionary[StringName, Callable] = {}   ## id mappa → funzione che dà il suo stato
 var _skipped := false      ## apply ha saltato oggetti sconosciuti
 var _locked := false       ## file di una versione più nuova del gioco: non si scrive
 var _timer := Timer.new()
@@ -105,6 +107,12 @@ func register_base(provide: Callable, receive: Callable) -> void:
 	receive.call(_loaded.get("base", {}))
 
 
+## Una mappa persistente si registra come la base: `provide()` → stato da salvare, `receive(state)` riceve quello salvato.
+func register_map(id: StringName, provide: Callable, receive: Callable) -> void:
+	_map_saves[id] = provide
+	receive.call(_loaded.get("world", {}).get(String(id), {}))
+
+
 func save() -> void:
 	if not enabled or _locked or not _player:
 		return
@@ -125,6 +133,7 @@ func save() -> void:
 			"pos": [pos.x, pos.z],
 		},
 		"base": _base_save.call() if _base_save.is_valid() else _loaded.get("base", {}),   # nessuno la possiede ancora: resta quella letta
+		"world": _world(),
 	}
 	# File temporaneo e poi rinomina: un'interruzione a metà non rovina il salvataggio precedente.
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
@@ -140,6 +149,16 @@ func save() -> void:
 	var err := DirAccess.rename_absolute(tmp, path)
 	if err != OK:
 		push_error("Salvataggio non rinominato: %s" % error_string(err))
+	_loaded = data   # chi si registra di nuovo (mappa ricaricata) riceve lo stato attuale
+
+
+## Stato delle mappe: quelle registrate dicono il loro, le altre restano come lette.
+func _world() -> Dictionary:
+	var out: Dictionary = _loaded.get("world", {}).duplicate()
+	for id in _map_saves:
+		if _map_saves[id].is_valid():
+			out[String(id)] = _map_saves[id].call()
+	return out
 
 
 ## Salvataggio tra DELAY secondi (es. la base è cambiata): una scrittura per raffica.

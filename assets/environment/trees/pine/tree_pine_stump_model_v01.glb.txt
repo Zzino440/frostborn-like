@@ -1,0 +1,6 @@
+origine: art/concept/environment/trees/pine/tree_pine_stump_concept_v01.png
+workflow: trellis2_i2m (comfy/tools/prep3d.py), --tris 2000 --tex 1024
+finitura: tools/blender/finish_model.py 0.75 --no-upright (tronco ~0,47 m a mezza altezza come i pini base/secco/spezzato), slim_model.py --tex 512 --fill
+risultato: 1994 tris, 0,75 x 0,72 x 0,69 m, texture 512 JPEG, 0,2 MB; in scena schiacciato in altezza (Model y 0,65 → ~0,45 m)
+cand1: seed 100, prompt_id ef9d7971, file: tree_pine_stump_3d_c1_00001.glb
+(cand2 seed 200 annullato: l'utente ha chiesto un solo candidato; niente versione alta, il ceppo non ha icona)

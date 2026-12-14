@@ -1,0 +1,13 @@
+Erase the soft dark grey shadow area on the floor around the base and roots of the tree stump, especially at the bottom left and bottom right, and fill it with the same flat light grey as the rest of the background, so the stump appears isolated and floating on a completely uniform light grey background with no floor and no shadow. Keep everything else exactly the same: same shape, pose, colors, lighting and background, same flat pale cut top with growth rings and splinters, same dark brown cracked bark, same flaring roots.
+origine: art/_inbox/tree_pine_stump/tree_pine_stump_base_concept_cand2.png
+seed: 5521
+workflow: klein4b_edit
+prompt_id: 5f07b0b0-23d2-4a2f-9100-d66e540112fe
+file: comfy/output/5f07b0b0_000.png
+--- concept di partenza (cand2, prompt.txt) ---
+a short tree stump of an old nordic spruce freshly felled with an axe, knee height, slender trunk about as wide as a man's thigh, the top is cut almost flat with a slightly angled axe-chopped face showing pale fresh yellowish wood with visible growth rings and a few axe notch marks, a thin rim of torn splinters along one edge of the cut, rough cracked dark brown bark around the sides, a few thick roots flaring out at the base and sinking down, no branches, no needles, no leaves, no moss, no ground, no grass, no rocks, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 48213
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 92281ca4-e486-49f0-b1c0-9bc0a8b77e61
+file: comfy/output/92281ca4_001.png

@@ -6,6 +6,8 @@ extends Marker3D
 ## La scelta di casella e bordo è matematica di griglia sul piano del recinto, non fisica.
 ## Stato salvato da SaveGame (parte `base`): pezzi {piece, cell, edge, data}; `data` terrà il contenuto dei bauli.
 ## Personaggio nuovo (nessun pezzo salvato) = `starter_layout`, la casetta iniziale.
+## Alberi e rocce in piedi bloccano la casella o il bordo; ceppi e raccoglibili sotto un pezzo nuovo spariscono per
+## sempre (GameMap, il genitore).
 
 signal changed
 
@@ -84,6 +86,47 @@ func spot_transform(spot: Variant) -> Transform3D:
 
 ## "" = si può; altrimenti il motivo da mostrare. Il costo lo controlla chi costruisce.
 func check(piece: BuildPieceData, spot: Variant) -> String:
+	var why := _check_grid(piece, spot)
+	if why != "" or not _map():
+		return why
+	var node := _map().obstacle(footprint(spot))
+	if node:
+		return "C'è una roccia" if node is Deposit else "C'è un albero"
+	return ""
+
+
+## Impronta del pezzo sul piano XZ (x, z globali): la casella, o il bordo con 0,3 m di spessore.
+func footprint(spot: Variant) -> Rect2:
+	var c := corner()
+	if spot is Vector2i:
+		return Rect2(c.x + spot.x * CELL, c.z + spot.y * CELL, CELL, CELL)
+	if spot.z == EDGE_N:
+		return Rect2(c.x + spot.x * CELL, c.z + spot.y * CELL - 0.15, CELL, 0.3)
+	return Rect2(c.x + spot.x * CELL - 0.15, c.z + spot.y * CELL, 0.3, CELL)
+
+
+## Il punto (con un margine) sta sotto un pezzo costruito.
+func covers(world: Vector3, radius := 0.0) -> bool:
+	var p := Vector2(world.x, world.z)
+	for spots: Array in [floors.keys(), walls.keys()]:
+		for spot in spots:
+			if footprint(spot).grow(radius).has_point(p):
+				return true
+	return false
+
+
+## Cheat: via tutti i pezzi, torna la casetta iniziale (niente rimborso).
+func reset_pieces() -> void:
+	for node in floors.values():
+		node.queue_free()
+	for node in walls.values():
+		node.queue_free()
+	floors.clear()
+	walls.clear()
+	_load({})
+
+
+func _check_grid(piece: BuildPieceData, spot: Variant) -> String:
 	if piece.kind == BuildPieceData.Kind.FLOOR:
 		if not in_plot(spot):
 			return "Fuori dal recinto"
@@ -104,6 +147,8 @@ func place(piece: BuildPieceData, spot: Variant) -> void:
 		floors[spot] = node
 	else:
 		walls[spot] = node
+	if _map():
+		_map().clear(footprint(spot))
 	_changed()
 
 
@@ -178,8 +223,12 @@ func _load(base: Dictionary) -> void:
 		var edge: String = entry.get("edge", "")
 		var spot: Variant = Vector2i(int(c[0]), int(c[1])) if edge == "" \
 				else Vector3i(int(c[0]), int(c[1]), EDGE_N if edge == "N" else EDGE_W)
-		if check(piece, spot) == "":
+		if _check_grid(piece, spot) == "":   # solo la griglia: lo stato del mondo si ripristina dopo (GameMap)
 			place(piece, spot)
+
+
+func _map() -> GameMap:
+	return get_parent() as GameMap
 
 
 func _has_floor_beside(edge: Vector3i, with: Dictionary) -> bool:

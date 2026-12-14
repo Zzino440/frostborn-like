@@ -8,6 +8,7 @@ extends CanvasLayer
 ## Zaino, Crafting, Impostazioni e Costruzione (docs/ui.md) non sono mai aperti insieme: aprirne uno chiude gli altri.
 ## In costruzione spariscono joystick, Attacco, slot rapidi e pulsanti, il PG sta fermo e i tasti di gioco non contano.
 ## Tastiera: I/Tab zaino, C crafting, B costruzione, Esc impostazioni (o chiude il pannello aperto), Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
+## Solo nelle build di debug: pulsante Cheat in alto e F1 (game/ui/cheat/).
 
 const QUICK_COUNT := 5
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
@@ -21,6 +22,7 @@ var _quick: Array[ItemSlot] = []
 @onready var _crafting: Control = %CraftingPanel
 @onready var _settings: Control = %SettingsPanel
 @onready var _build: Control = %BuildPanel
+@onready var _cheat: Control = %CheatPanel
 
 
 func _ready() -> void:
@@ -28,6 +30,9 @@ func _ready() -> void:
 	_crafting.hide()
 	_settings.hide()
 	_build.hide()
+	_cheat.hide()
+	%Cheat.visible = OS.is_debug_build()
+	%Cheat.pressed.connect(_toggle.bind(_cheat, true))
 	_build.visibility_changed.connect(_on_build_toggled)
 	%Backpack.pressed.connect(_toggle.bind(_inventory, true))
 	%Crafting.pressed.connect(_toggle.bind(_crafting, true))
@@ -57,6 +62,7 @@ func bind(player: Node) -> void:
 	_inventory.bind(player)
 	_crafting.bind(player)
 	_build.bind(player)
+	_cheat.bind(player)
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
 	_refresh()
@@ -92,8 +98,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle(_crafting, not _crafting.visible)
 		KEY_B:
 			_toggle(_build, not _build.visible)
+		KEY_F1:
+			if OS.is_debug_build():
+				_toggle(_cheat, not _cheat.visible)
 		KEY_ESCAPE:
-			var any_open := _inventory.visible or _crafting.visible or _settings.visible or _build.visible
+			var any_open := _inventory.visible or _crafting.visible or _settings.visible or _build.visible or _cheat.visible
 			_toggle(_settings, not any_open)
 		KEY_0:
 			_player.hold_item(null)
@@ -125,6 +134,7 @@ func _toggle(panel: Control, open: bool) -> void:
 	_crafting.hide()
 	_settings.hide()
 	_build.hide()
+	_cheat.hide()
 	panel.visible = open
 
 
@@ -133,6 +143,7 @@ func _on_build_toggled() -> void:
 	var on := _build.visible
 	for node: CanvasItem in [$Joystick, $Root/Vitals, %Backpack, %Build, %Crafting, %Settings, %Attack, %QuickSlots]:
 		node.visible = not on
+	%Cheat.visible = not on and OS.is_debug_build()
 	if _player:
 		_player.frozen = on
 		_player.attacking = false

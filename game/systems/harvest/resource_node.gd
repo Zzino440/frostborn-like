@@ -4,7 +4,7 @@ extends StaticBody3D
 ## Lo script sta sulla radice della scena (tree_pine*.tscn, rock.tscn): tutte le istanze nelle mappe lo ereditano.
 ## Il PG lo trova con la sua area Reach e lo colpisce dal pulsante contestuale (player.gd → gather).
 
-signal depleted
+signal depleted(stump: Node3D)   ## all'ultimo colpo, col ceppo appena messo (null = niente ceppo)
 
 @export var tool: ItemData             ## attrezzo che serve (per ora l'oggetto esatto; con le varianti servirà un tipo di attrezzo);
 									   ## null = si raccoglie a mano (rami e sassi a terra, game/world/pickup/: livello di collisione 2,
@@ -33,7 +33,7 @@ var _model_basis: Basis
 
 ## Un colpo da `from` (posizione di chi colpisce): restituisce quante unità di `drop` dà.
 ## All'ultimo colpo il nodo sparisce subito (niente più bersaglio né collisione); il modello cade a parte
-## e al suo posto resta il ceppo. Niente ricrescita sul posto (docs/gameplay.md).
+## e al suo posto resta il ceppo. Niente ricrescita: nella base lo stato resta salvato (GameMap, docs/gameplay.md).
 func hit(from := Vector3.ZERO) -> int:
 	if hits <= 0:
 		return 0
@@ -45,7 +45,6 @@ func hit(from := Vector3.ZERO) -> int:
 	if hits > 0 and sway_deg > 0.0:
 		_sway_from(from)
 	if hits == 0:
-		depleted.emit()
 		if _sway:
 			_sway.kill()
 			$Model.basis = _model_basis
@@ -57,10 +56,28 @@ func hit(from := Vector3.ZERO) -> int:
 			var fx := break_fx.instantiate() as Node3D
 			get_parent().add_child(fx)
 			fx.global_transform = Transform3D(Basis.looking_at(away) if away.length_squared() > 0.0001 else Basis(), global_position)
-		if stump:
-			_place_stump(stump.instantiate() as Node3D)
+		var s := _add_stump()
 		queue_free()
+		depleted.emit(s)
 	return drop_per_hit
+
+
+## Ripristino da salvataggio (GameMap): già tagliato, resta solo il ceppo; niente effetti, suoni né materiale.
+## Restituisce il ceppo (null = niente).
+func restore_cut() -> Node3D:
+	hits = 0
+	var s := _add_stump()
+	queue_free()
+	return s
+
+
+func _add_stump() -> Node3D:
+	if not stump:
+		return null
+	var s := stump.instantiate() as Node3D
+	_place_stump(s)
+	s.add_to_group(&"stump")
+	return s
 
 
 ## Mette il ceppo/moncone al posto del nodo; Deposit lo allinea al suo modello (rotazione, scala, tinta).

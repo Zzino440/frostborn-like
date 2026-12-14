@@ -49,6 +49,7 @@ world_background = 1
 
 [node name="Base" type="Node3D" unique_id=307228208]
 script = ExtResource("1")
+persistent = true
 
 [node name="Terrain3D" type="Terrain3D" parent="." unique_id=909843140]
 data_directory = "res://game/world/base/terrain_data"
@@ -1020,3 +1021,57 @@ transform = Transform3D(0.621610, 0, -0.783327, 0, 1, 0, 0.783327, 0, 0.621610, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.15437895609756, -3.0)
 script = ExtResource("base_plot")
 pieces = Array[ExtResource("build_piece_data")]([ExtResource("build_floor_wood"), ExtResource("build_wall_wood"), ExtResource("build_wall_door_wood"), ExtResource("build_wall_window_wood")])
+
+[node name="PlotPine1" parent="Props/Trees" instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.44667369127274, 0.0, -0.82118612527847, 0.0, 0.93480694293976, 0.0, 0.82118612527847, 0.0, 0.44667369127274, 3.43669986724854, 0.15437895059586, -9.41454410552979)
+
+[node name="PlotPine2" parent="Props/Trees" instance=ExtResource("5_ykf8r")]
+transform = Transform3D(-0.48034530878067, 0.0, -0.90970689058304, 0.0, 1.02873623371124, 0.0, 0.90970689058304, 0.0, -0.48034530878067, -5.29265642166138, 0.15437895059586, 2.42344665527344)
+
+[node name="PlotPine3" parent="Props/Trees" instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.90668952465057, 0.0, -0.57596665620804, 0.0, 1.07416176795959, 0.0, 0.57596665620804, 0.0, -0.90668952465057, -3.50125122070313, 0.15437895059586, -6.52724027633667)
+
+[node name="PlotPine4" parent="Props/Trees" instance=ExtResource("6_3mf8n")]
+transform = Transform3D(-0.87878054380417, 0.0, -0.31350645422935, 0.0, 0.93302816152573, 0.0, 0.31350645422935, 0.0, -0.87878054380417, 11.108907699585, 0.15437895059586, 2.47932815551758)
+
+[node name="PlotPine5" parent="Props/Trees" instance=ExtResource("4_y2bsb")]
+transform = Transform3D(0.9927693605423, 0.0, -0.04404490068555, 0.0, 0.9937459230423, 0.0, 0.04404490068555, 0.0, 0.9927693605423, 0.36285400390625, 0.15437895059586, -13.1198120117188)
+
+[node name="PlotPine6" parent="Props/Trees" instance=ExtResource("5_ykf8r")]
+transform = Transform3D(0.87536728382111, 0.0, 0.39768570661545, 0.0, 0.96146857738495, 0.0, -0.39768570661545, 0.0, 0.87536728382111, -3.53056287765503, 0.15437895059586, 6.86159515380859)
+
+[node name="PlotPine7" parent="Props/Trees" instance=ExtResource("4_y2bsb")]
+transform = Transform3D(-0.1187185421586, 0.0, 0.92120981216431, 0.0, 0.92882806062698, 0.0, -0.92120981216431, 0.0, -0.1187185421586, 11.2559108734131, 0.15437895059586, -11.2354097366333)
+
+[node name="PlotRock1" parent="Props/Rocks" instance=ExtResource("5_picri")]
+transform = Transform3D(-0.52311700582504, 0.0, 0.89773762226105, 0.0, 1.03903043270111, 0.0, -0.89773762226105, 0.0, -0.52311700582504, 3.67213916778564, 0.15437895059586, -4.2085657119751)
+
+[node name="PlotRock2" parent="Props/Rocks" instance=ExtResource("8_iron")]
+transform = Transform3D(-0.94457322359085, 0.0, 0.42749315500259, 0.0, 1.0368070602417, 0.0, -0.42749315500259, 0.0, -0.94457322359085, 10.2571697235107, 0.15437895059586, -2.01916980743408)
+
+[node name="PlotRock3" parent="Props/Rocks" instance=ExtResource("5_picri")]
+transform = Transform3D(0.664157807827, 0.0, 0.67443299293518, 0.0, 0.94655454158783, 0.0, -0.67443299293518, 0.0, 0.664157807827, -3.33436965942383, 0.15437895059586, -10.9428062438965)
+
+[node name="PlotPickup1" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.92747634649277, 0.0, -0.59081655740738, 0.0, 1.09967112541199, 0.0, 0.59081655740738, 0.0, -0.92747634649277, 10.5457324981689, 0.15437895059586, -8.81652641296387)
+
+[node name="PlotPickup2" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.94513779878616, 0.0, -0.53460508584976, 0.0, 1.08585822582245, 0.0, 0.53460508584976, 0.0, 0.94513779878616, -6.02516746520996, 0.15437895059586, -4.26165199279785)
+
+[node name="PlotPickup3" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-0.57817113399506, 0.0, -0.73613786697388, 0.0, 0.93604528903961, 0.0, 0.73613786697388, 0.0, -0.57817113399506, 8.93829154968262, 0.15437895059586, -12.9833822250366)
+
+[node name="PlotPickup4" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.04248461127281, 0.0, 0.96908563375473, 0.0, 0.97001641988754, 0.0, -0.96908563375473, 0.0, -0.04248461127281, 7.32257652282715, 0.15437895059586, 1.64474010467529)
+
+[node name="PlotPickup5" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(0.70509904623032, 0.0, 0.80354160070419, 0.0, 1.06903874874115, 0.0, -0.80354160070419, 0.0, 0.70509904623032, -8.63139057159424, 0.15437895059586, 1.37962627410889)
+
+[node name="PlotPickup6" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(-0.1579143255949, 0.0, -1.01178014278412, 0.0, 1.02402925491333, 0.0, 1.01178014278412, 0.0, -0.1579143255949, 6.47892665863037, 0.15437895059586, -9.5843448638916)
+
+[node name="PlotPickup7" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
+transform = Transform3D(-1.06032133102417, 0.0, 0.15466271340847, 0.0, 1.07154178619385, 0.0, -0.15466271340847, 0.0, -1.06032133102417, 5.28955459594727, 0.15437895059586, -3.46639537811279)
+
+[node name="PlotPickup8" parent="Props/Pickups" instance=ExtResource("pickup_stone")]
+transform = Transform3D(0.88910585641861, 0.0, -0.30912715196609, 0.0, 0.94131231307983, 0.0, 0.30912715196609, 0.0, 0.88910585641861, 2.07100582122803, 0.15437895059586, -9.04180812835693)

@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/weapon_sword"
+        "frostborn-like/tree_pine_stump"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "A one-handed nordic viking longsword of fine quality: a long straight double-edged steel blade with very long slender proportions, a deep central fuller running along most of the blade, the blade gently tapering to a rounded point, a short thick straight crossguard of dark iron with two thin bronze inlay bands, a straight slender grip wrapped in dark brown leather with a thin bronze wire spiral, a heavy three-lobed pommel of dark iron with bronze edges, the blade clearly wider than the grip, no engravings, no gems, made of polished but worn steel, the sword placed diagonally from the bottom left corner to the top right corner of the image, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
+        "a short tree stump of an old nordic spruce freshly felled with an axe, knee height, slender trunk about as wide as a man's thigh, the top is cut almost flat with a slightly angled axe-chopped face showing pale fresh yellowish wood with visible growth rings and a few axe notch marks, a thin rim of torn splinters along one edge of the cut, rough cracked dark brown bark around the sides, a few thick roots flaring out at the base and sinking down, no branches, no needles, no leaves, no moss, no ground, no grass, no rocks, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        61427,
+        48213,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              61427,
+              48213,
               "fixed"
             ]
           },

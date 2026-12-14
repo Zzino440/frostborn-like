@@ -14,7 +14,10 @@ extends SceneTree
 ## ritoccate a mano col pennello dell'instancer.
 ## Con `-- --plot` spiana una volta la radura del recinto della base (docs/world.md → "Radura del recinto"): terreno a
 ## quota unica nel quadrato con bordo raccordato, via alberi, rocce e raccoglibili dentro, manichini spostati appena
-## fuori, nodo `BasePlot` al centro. Poi rilanciare `--plants` e `--contact`.
+## fuori, nodo `BasePlot` al centro. Poi rilanciare `--plot-props`, `--plants` e `--contact`.
+## Con `-- --plot-props` rimette dentro il recinto qualche pino, roccia e raccoglibile (nodi `Plot…`, rifatti da capo a ogni
+## lancio), lontano dalla casetta iniziale e dal punto di partenza: si tagliano e ci si costruisce sopra. Da rilanciare
+## dopo `--plot` e dopo `--pickups` (che rifà tutti i raccoglibili); poi `--plants` e `--contact`.
 
 const SCENE := "res://game/world/base/base.tscn"
 const DATA_DIR := "res://game/world/base/terrain_data"
@@ -52,6 +55,13 @@ const PLOT_CENTER := Vector3(1, 0, -3)
 const PLOT_HALF := 12.0
 const PLOT_BLEND := 3.0          ## raccordo del terreno fuori dal quadrato
 const PLOT_CLEAR := 1.0          ## margine senza oggetti attorno al quadrato
+## Dentro il recinto (`--plot-props`): quanti oggetti, e l'area libera attorno alla casetta iniziale (caselle 4–8 × 6–10,
+## cioè casetta + una casella di margine, coordinate del mondo) dove non se ne mettono.
+const PLOT_TREES := 7
+const PLOT_ROCKS := 3
+const PLOT_PICKUPS := 8
+const PLOT_EDGE := 1.5            ## distanza minima dal bordo del recinto
+const HOUSE_FREE := Rect2(-3, -3, 10, 10)
 ## Manichini appena fuori dal lato sud del recinto, davanti al PG.
 const DUMMY_SPOTS := [Vector3(-3, 0, 11.5), Vector3(0, 0, 12.2), Vector3(3, 0, 11.5)]
 
@@ -93,6 +103,13 @@ func _initialize() -> void:
 		data.update_maps()
 		data.save_directory(DATA_DIR)
 		_write_plot(scene, data, level)
+		quit()
+		return
+	if "--plot-props" in OS.get_cmdline_user_args():
+		var scene: Node3D = load(SCENE).instantiate()
+		root.add_child(scene)
+		await process_frame
+		_write_plot_props(scene.get_node("Terrain3D").data)
 		quit()
 		return
 	if "--plants" in OS.get_cmdline_user_args():
@@ -457,9 +474,9 @@ func _write_plot(base: Node3D, data: Terrain3DData, level: float) -> void:
 			# solo la posizione: script e pezzi del recinto restano
 			has_plot = true
 			var plot_lines := block.split("\n")
-			for i in plot_lines.size():
-				if plot_lines[i].begins_with("transform = "):
-					plot_lines[i] = plot_transform
+			for j in plot_lines.size():
+				if plot_lines[j].begins_with("transform = "):
+					plot_lines[j] = plot_transform
 			blocks.append("\n".join(plot_lines))
 			continue
 		var key := "%s/%s" % [head.get_slice("parent=\"", 1).get_slice("\"", 0), head.get_slice("name=\"", 1).get_slice("\"", 0)]
@@ -479,6 +496,57 @@ func _write_plot(base: Node3D, data: Terrain3DData, level: float) -> void:
 	FileAccess.open(SCENE, FileAccess.WRITE).store_string("\n\n".join(blocks) + "\n")
 	print("Recinto: centro (%s, %s), quota %.3f, %d oggetti tolti, manichini spostati" % [PLOT_CENTER.x, PLOT_CENTER.z,
 			level, removed])
+
+
+## Pini, rocce e raccoglibili dentro il recinto, scritti nel testo di base.tscn (come `_write_pickups`): via i `Plot…`
+## di prima, poi i nuovi in coda. Fuori dall'area della casetta e a PLOT_EDGE dal bordo; pini ad almeno 4 m tra loro.
+func _write_plot_props(data: Terrain3DData) -> void:
+	var text := FileAccess.get_file_as_string(SCENE).strip_edges()
+	var ids := {}
+	var ext := RegEx.create_from_string("\\[ext_resource type=\"PackedScene\" path=\"([^\"]+)\" id=\"([^\"]+)\"\\]")
+	for m in ext.search_all(text):
+		ids[m.get_string(1)] = m.get_string(2)
+	var blocks: PackedStringArray = []
+	for block in text.split("\n\n"):
+		if not block.begins_with("[node name=\"Plot"):
+			blocks.append(block)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 7
+	var taken: Array[Vector3] = []
+	var lists := [
+		["Props/Trees", "PlotPine", PLOT_TREES, 4.0, func(n: int) -> String:   # metà pini verdi, poi secchi e spezzati
+			return TREES["base" if n % 2 == 0 else ("dead" if n % 4 == 1 else "broken")].resource_path],
+		["Props/Rocks", "PlotRock", PLOT_ROCKS, 2.5, func(n: int) -> String: return (ROCK_IRON if n == 1 else ROCK).resource_path],
+		["Props/Pickups", "PlotPickup", PLOT_PICKUPS, 1.3, func(n: int) -> String: return (PICKUP_BRANCH if n % 2 == 0 else PICKUP_STONE).resource_path],
+	]
+	var count := 0
+	for l in lists:
+		var placed := 0
+		var tries := 0
+		while placed < l[2] and tries < 2000:
+			tries += 1
+			var px := rng.randf_range(PLOT_CENTER.x - PLOT_HALF + PLOT_EDGE, PLOT_CENTER.x + PLOT_HALF - PLOT_EDGE)
+			var pz := rng.randf_range(PLOT_CENTER.z - PLOT_HALF + PLOT_EDGE, PLOT_CENTER.z + PLOT_HALF - PLOT_EDGE)
+			if HOUSE_FREE.has_point(Vector2(px, pz)):
+				continue
+			var ok := true
+			for q in taken:
+				if Vector2(q.x - px, q.z - pz).length() < l[3]:
+					ok = false
+					break
+			if not ok:
+				continue
+			var pos := Vector3(px, data.get_height(Vector3(px, 0, pz)), pz)
+			taken.append(pos)
+			var path: String = l[4].call(placed)
+			placed += 1
+			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.9, 1.1))
+			blocks.append("[node name=\"%s%d\" parent=\"%s\" instance=ExtResource(\"%s\")]\n" % [l[1], placed, l[0], ids[path]]
+					+ "transform = Transform3D(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)" % [
+					b.x.x, b.y.x, b.z.x, b.x.y, b.y.y, b.z.y, b.x.z, b.y.z, b.z.z, pos.x, pos.y, pos.z])
+		count += placed
+	FileAccess.open(SCENE, FileAccess.WRITE).store_string("\n\n".join(blocks) + "\n")
+	print("Recinto: %d oggetti messi dentro (%s)" % [count, SCENE])
 
 
 func _add(parent: Node, owner_node: Node, scene: PackedScene, pos: Vector3, yaw: float, scale: Vector3) -> void:
