@@ -37,10 +37,10 @@ domanda insieme al costo del capo e a cosa si può fare gratis. Consiglio in pri
 
 | Il capo è… | Meshy (crediti) | Gratis (TRELLIS + basi) | Consiglio |
 |---|---|---|---|
-| morbido e comune (tunica, braghe di stoffa, cuffia, fasce) | 20 (capo intero) | **pronto**: strato dal corpo + TRELLIS (`strato-morbido.md`) | gratis |
-| mani a piastre (bracciali, guanti d'arme) | 20 | **pronto**: base `gauntlet_base.py` + ricetta (`pezzi-rigidi.md`) | gratis |
-| torso o braghe **misti** (maglia o stoffa + pettorale, spallacci, falde, ginocchiere) | 20 (+5 remesh, consigliato sul torso) | **solo lo strato morbido**: per i pezzi rigidi manca il comando del capo misto (`pezzi-rigidi.md` → «Capo misto») | Meshy |
-| piedi a piastre (stivali con schinieri) | 20 | **manca la base** dei piedi: va costruita prima (`pezzi-rigidi.md` → «Base mancante») | Meshy |
+| morbido e comune (tunica, braghe di stoffa, cuffia, fasce) | 25 (capo intero, remesh compreso) | **pronto**: strato dal corpo + TRELLIS (`strato-morbido.md`) | gratis |
+| mani a piastre (bracciali, guanti d'arme) | 25 | **pronto**: base `gauntlet_base.py` + ricetta (`pezzi-rigidi.md`) | gratis |
+| torso o braghe **misti** (maglia o stoffa + pettorale, spallacci, falde, ginocchiere) | 25 (20 forma + 5 remesh) | **solo lo strato morbido**: per i pezzi rigidi manca il comando del capo misto (`pezzi-rigidi.md` → «Capo misto») | Meshy |
+| piedi a piastre (stivali con schinieri) | 25 | **manca la base** dei piedi: va costruita prima (`pezzi-rigidi.md` → «Base mancante») | Meshy |
 | testa rigida (elmo) | 5 (una vista) | **manca la base** della testa | Meshy |
 | pezzo profondo che avvolge la parte (cappuccio con muso, elmo con cresta) | 20 (due viste) | come sopra | Meshy |
 | non disegnabile sul corpo (mantello che pende, oggetti lontani dal corpo) | — | da decidere al primo mantello | gratis |
@@ -72,6 +72,14 @@ più lavoro) oppure proponi il capo senza i pezzi rigidi.
 - **Texture**: capi comuni 512, rari e oltre 1024 (colore, ORM, normal map). Un materiale per capo.
 - **I capi approvati restano approvati**: le regole nuove valgono per i capi nuovi e le versioni nuove.
 - Se un passo non funziona, non aggirarlo in silenzio: correggi script e skill nella stessa chat (`CLAUDE.md`).
+- **Aggiustamenti di forma di un capo (polsini, orli, colli, punte, buchi, pezzi che si storcono): subito dal vivo
+  con l'MCP di Blender** (regola dell'utente, 2026-12-14). Apri il `.blend` del fit (`<c>.blend`, capo sul corpo),
+  rifai il pezzo con `execute_blender_code` su una copia, guardalo con `look` a riposo e in pose piegate (gomito,
+  polso, ginocchio ruotati sull'`Armature`), e solo quando regge portalo nello script come opzione, poi rilancia la
+  catena (fit, colore, finitura). Non iterare a cieca sui parametri degli script: sul polsino della tunica `seidr`
+  cinque giri di script non hanno convertito, uno dal vivo sì (`references/meshy.md`, riga `--cuff-tube`). Serve
+  Blender aperto con l'addon MCP: se non risponde (`get_addon_status`), chiedilo all'utente. Prima di aprire un file
+  guarda che quello aperto sia salvato (`bpy.data.is_dirty`).
 
 ## 2. Concept del capo e elenco dei dettagli
 

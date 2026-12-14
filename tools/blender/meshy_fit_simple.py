@@ -12,7 +12,7 @@ scala uniforme presi dalle immagini, pesi copiati dalla pelle, pelle che buca sp
 <front.png>/<side.png> le viste mandate a Meshy (fondo uniforme, stessa camera dei render del corpo): l'ingombro del
 capo in pixel, con scala e centro di body_views.txt, dà la sua misura in metri sul corpo.
 """
-import argparse, os, re, sys
+import argparse, math, os, re, sys
 
 import bmesh
 import bpy
@@ -44,6 +44,8 @@ CAP_DEPTH = 0.05     # stivali: il tappo sta appena sotto il taglio in cima (pi�
 CAP_R = 0.85        # stivali: tappo = faccia orizzontale entro l'85% del raggio esterno del gambale
 HOLE_SIDES = 40      # stivali: buchi chiusi fino a tanti lati (sotto la cima: l'apertura resta aperta)
 FAR = 0.006          # stivali: faccia del voxel più lontana di così dalla versione alta pulita = parete interna
+INNER_GAP_RAY = 0.03  # mesh da gioco: la parete interna ritrova il capo oltre 3 cm lungo la normale (si toglie)
+INNER_ISLAND = 40     # isole di etichetta più piccole prendono quella attorno
 VOXEL = 0.004        # stivali: voxel remesh della mesh da gioco (piastre fuse col cuoio prima di ridurre)
 
 p = argparse.ArgumentParser()
@@ -55,6 +57,10 @@ p.add_argument("--tex", type=int, default=1024)
 p.add_argument("--slot", choices=("chest", "legs", "feet"), default="chest")
 p.add_argument("--game-mesh", help="mesh da gioco già fatta da Meshy (remesh_model dello stesso task): si usa al posto "
                "della riduzione; <meshy.glb> resta la versione alta per le cotture")
+p.add_argument("--sleeve-max", type=float, default=SLEEVE_MAX, help="maniche avvicinate al braccio fino a questa distanza dalla pelle; 0 = niente (maniche imbottite larghe: tunica `seidr`, tirate facevano punte al polso)")
+p.add_argument("--skirt-leg", type=float, default=SKIRT_LEG, help="gonna: quota della coscia propria (tunica `seidr` lunga e imbottita: 0.5, sennò la coscia buca il davanti da fermo e in corsa)")
+p.add_argument("--skirt-push", type=float, default=SKIRT_PUSH, help="gonna: distanza minima dalle cosce (`seidr`: 0.04)")
+p.add_argument("--cuff-tube", action="store_true", help="manica rifatta dal gomito al polso: cono regolare e polsino a fascia con orlo (maniche larghe di Meshy, tunica `seidr`)")
 p.add_argument("--smooth", default="0.4,4", help="levigatura dopo la riduzione: forza,passate (0,0 = niente)")
 a = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
@@ -114,6 +120,41 @@ if a.slot != "feet":
         game.data.vertices.foreach_set("co", (gv * s + off).astype(np.float32).ravel()); game.data.update()
         # i vertici divisi alle cuciture UV di Meshy si saldano: sennò la spinta fuori dalla pelle apre le cuciture
         bm = bmesh.new(); bm.from_mesh(game.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+        # parete interna: il remesh di un capo spesso (tunica imbottita `seidr`) è un guscio a due pareti; quella
+        # interna, spinta fuori dalla pelle, attraversa l'esterna (strappi, colori a schegge). Interna = faccia il cui
+        # raggio lungo la normale ritrova il capo oltre INNER_GAP_RAY, dal davanti (la parete di fronte attraverso la
+        # cavità del corpo); l'esterna guarda fuori e non trova niente. Il corpo non serve: i test rispetto alla pelle
+        # (verso, posizione, coppie di pareti) toglievano pezzi d'esterna dove il braccio sporge dalla manica. Poi le
+        # isole di meno di INNER_ISLAND facce prendono l'etichetta che hanno attorno (niente buchi a macchia)
+        bm.faces.ensure_lookup_table()
+        gt = BVHTree.FromBMesh(bm)
+        lab = {}
+        for f in bm.faces:
+            c, n = f.calc_center_median(), f.normal
+            h = gt.ray_cast(c + n * 0.001, n, 0.6)
+            lab[f] = h[0] is not None and h[3] > INNER_GAP_RAY and h[1].dot(n) < 0
+        for _ in range(3):
+            seen, flips = set(), []
+            for f0 in bm.faces:
+                if f0 in seen:
+                    continue
+                isl, st = [f0], [f0]; seen.add(f0)
+                while st:
+                    f = st.pop()
+                    for e in f.edges:
+                        for g in e.link_faces:
+                            if g not in seen and lab[g] == lab[f0]:
+                                seen.add(g); st.append(g); isl.append(g)
+                if len(isl) < INNER_ISLAND:
+                    flips += isl
+            if not flips:
+                break
+            for f in flips:
+                lab[f] = not lab[f]
+        inner = [f for f in bm.faces if lab[f]]
+        bmesh.ops.delete(bm, geom=inner, context="FACES")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        print("SIMPLE parete interna tolta: %d facce" % len(inner))
         bm.to_mesh(game.data); bm.free()
 else:
     RULES0 = {"__name__": "wear_rules"}
@@ -419,8 +460,8 @@ if a.slot == "legs":
         print("SIMPLE braghe allungate: orlo da %.3f a %.3f" % (zlow, ankle))
 for v in obj.data.vertices:  # gonna (anche accorciata) più staccata dalle cosce
     loc, nor, _, d = tree.find_nearest(v.co, 0.08)
-    if a.slot == "chest" and loc is not None and v.co.z < hip_line and (v.co - loc).dot(nor) < SKIRT_PUSH:
-        v.co = loc + nor * SKIRT_PUSH
+    if a.slot == "chest" and loc is not None and v.co.z < hip_line and (v.co - loc).dot(nor) < a.skirt_push:
+        v.co = loc + nor * a.skirt_push
 
 # Meshy fa un pieno chiuso: un «pavimento» sotto la gonna, tappi ai polsi e al collo. Si tolgono le facce che chiudono
 # le aperture: rivolte giù tra orlo e anca vicino alle gambe, rivolte verso la mano oltre il polso, in su dentro il collo
@@ -463,8 +504,8 @@ for v in obj.data.vertices:
     loc, nor, _, d = tree.find_nearest(v.co)
     if any((v.co - h).length < PAULDRON_R and v.co.z > h.z - 0.02 for h in heads) and d > PAULDRON_OFF:
         continue
-    if d > SLEEVE_MAX:
-        nd = SLEEVE_MAX + max(0.0, d - SLEEVE_MAX - 0.04) * 0.0 + min(d - SLEEVE_MAX, 0.04) * 0.25
+    if a.sleeve_max > 0 and d > a.sleeve_max:
+        nd = a.sleeve_max + min(d - a.sleeve_max, 0.04) * 0.25
         v.co = loc + (v.co - loc).normalized() * nd
         pulled.add(v.index)
 bm = bmesh.new(); bm.from_mesh(obj.data); bm.verts.ensure_lookup_table()
@@ -474,6 +515,68 @@ for _ in range(3):
 bm.to_mesh(obj.data); bm.free()
 pulled = len(pulled)
 print("SIMPLE maniche avvicinate al braccio: %d vertici" % pulled)
+
+# --cuff-tube: la fine della manica di Meshy (larga, svasata, a punte) non si aggiusta a pezzi. Si taglia a TUBE_LEN dal
+# fondo e si rifà: cono regolare (sezione che passa dalla forma della manica a un cerchio) fino a un polsino a fascia
+# di TUBE_CUFF, con orlo ripiegato verso il polso e un tratto dentro, così guardandoci dentro si vede stoffa
+TUBE_LEN, TUBE_CUFF, TUBE_SEG = 0.25, 0.065, 8
+tube_x = 0.0
+if a.cuff_tube:
+    def _circ(vals, it):
+        n = len(vals)
+        for _ in range(it):
+            vals = [(vals[i - 1] + 2 * vals[i] + vals[(i + 1) % n]) / 4 for i in range(n)]
+        return vals
+    bm = bmesh.new(); bm.from_mesh(obj.data)
+    x_end = max(abs(v.co.x) for v in bm.verts)
+    tube_x = x_end - TUBE_LEN
+    for sign, k in ((1, "L"), (-1, "R")):
+        A = arm.matrix_world @ arm.data.bones["B-forearm." + k].head_local
+        B = arm.matrix_world @ arm.data.bones["B-hand." + k].head_local
+        d = (B - A).normalized(); u = d.cross(Vector((0, 0, 1))).normalized(); w = d.cross(u).normalized()
+        P0 = A + d * ((tube_x * sign - A.x) / d.x)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=P0, plane_no=d, clear_outer=True)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        loop = [v for v in bm.verts if v.is_boundary and abs((v.co - P0).dot(d)) < 0.002 and (v.co - P0).length < 0.15]
+        ang = lambda p: math.atan2((p - P0).dot(w), (p - P0).dot(u))
+        loop.sort(key=lambda v: ang(v.co)); angs = [ang(v.co) for v in loop]
+        r0 = _circ([((v.co - P0) - d * (v.co - P0).dot(d)).length for v in loop], 4)
+        rj = sum(r0) / len(r0)
+        send = (x_end * sign - P0.x) / d.x
+
+        def skin(s):  # raggio massimo della pelle attorno all'asse del braccio
+            c = P0 + d * s; m = 0.0
+            for i in range(24):
+                dv = u * math.cos(2 * math.pi * i / 24) + w * math.sin(2 * math.pi * i / 24)
+                h = tree.ray_cast(c + dv * 0.15, -dv, 0.15)
+                if h[0] is not None:
+                    m = max(m, (h[0] - c).length)
+            return m
+
+        sc = send - TUBE_CUFF
+        rc = max(skin(sc + TUBE_CUFF * t / 4) for t in range(5)) + 0.024
+
+        def ring(s, rad):
+            c = P0 + d * s
+            return [bm.verts.new(c + (u * math.cos(t) + w * math.sin(t)) * rad(i)) for i, t in enumerate(angs)]
+
+        rings = [loop]
+        for t in range(1, TUBE_SEG + 1):
+            s = sc * t / TUBE_SEG
+            rs = max(rj + (rc - 0.008 - rj) * s / sc, skin(s) + 0.015)
+            q = min(1.0, s / 0.10); q = q * q * (3 - 2 * q)
+            rings.append(ring(s, lambda i: r0[i] * (1 - q) + rs * q))
+        rings.append(ring(sc + 0.004, lambda i: rc))                       # gradino della fascia
+        rings.append(ring(send, lambda i: rc))                             # fondo della fascia
+        rings.append(ring(send + 0.003, lambda i: skin(send) + 0.010))     # orlo ripiegato
+        rings.append(ring(send - 0.035, lambda i: skin(send - 0.035) + 0.007))  # dentro
+        for ra, rb in zip(rings[:-1], rings[1:]):
+            for i in range(len(loop)):
+                j = (i + 1) % len(loop)
+                bm.faces.new((ra[i], ra[j], rb[j], rb[i]))
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(obj.data); bm.free()
+    print("SIMPLE manica rifatta dal gomito (|x| > %.3f): polsino a fascia" % tube_x)
 
 # pesi copiati dalla pelle (Data Transfer, faccia più vicina)
 obj.name = obj.data.name = a.name
@@ -560,8 +663,8 @@ for v in obj.data.vertices:
         if t == 0:
             continue
         k = min(1.0, (hip_z - v.co.z) / 0.25)  # sfuma dal bacino all'orlo
-        wl = SKIRT_LEG * w.get("B-thigh.L", 0) + SKIRT_MIX * t / 2
-        wr = SKIRT_LEG * w.get("B-thigh.R", 0) + SKIRT_MIX * t / 2
+        wl = a.skirt_leg * w.get("B-thigh.L", 0) + SKIRT_MIX * t / 2
+        wr = a.skirt_leg * w.get("B-thigh.R", 0) + SKIRT_MIX * t / 2
         nw = {n: x for n, x in w.items() if not n.startswith(("B-thigh", "B-shin", "B-foot"))}
         nw["B-thigh.L"] = (1 - k) * w.get("B-thigh.L", 0) + k * wl
         nw["B-thigh.R"] = (1 - k) * w.get("B-thigh.R", 0) + k * wr
@@ -585,6 +688,17 @@ if a.slot == "feet":
         set_weights(v, w)
         shaft += 1
     print("SIMPLE gambale rigido sullo stinco: %d vertici" % shaft)
+
+if a.cuff_tube:  # il polsino segue l'avambraccio: coi pesi della mano si storceva col polso
+    HANDB = ("B-hand", "B-thumb", "B-index", "B-middle", "B-ring", "B-pinky", "B-handProp")
+    for v in obj.data.vertices:
+        if abs(v.co.x) > tube_x:
+            k = "L" if v.co.x > 0 else "R"
+            w = {}
+            for n, x in weights(v).items():
+                n = "B-forearm." + k if n.startswith(HANDB) else n
+                w[n] = w.get(n, 0) + x
+            set_weights(v, w)
 
 obj.parent = arm
 obj.matrix_parent_inverse = arm.matrix_world.inverted()
@@ -637,6 +751,9 @@ nimg = bpy.data.images.new(a.name + "_normal", a.tex, a.tex); nimg.colorspace_se
 nimg.generated_color = (0.5, 0.5, 1, 1)
 cimg = bpy.data.images.new(a.name + "_color", a.tex, a.tex); cimg.generated_color = (0.3, 0.3, 0.31, 1)
 mat = bpy.data.materials.new(a.name); mat.use_nodes = True; nt = mat.node_tree
+# mesh da gioco senza parete interna: dentro polsini, collo e orlo si vedrebbe il vuoto (Godot non disegna il retro
+# delle facce). A due lati il retro della stoffa fa da fodera (glTF doubleSided, resta anche dopo UltraTex e taglio)
+mat.use_backface_culling = not a.game_mesh
 bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
 bsdf.inputs["Metallic"].default_value = 0.5; bsdf.inputs["Roughness"].default_value = 0.5
 ct = nt.nodes.new("ShaderNodeTexImage"); ct.image = cimg; nt.links.new(ct.outputs["Color"], bsdf.inputs["Base Color"])
@@ -672,6 +789,32 @@ ao_self = np.array(aoimg.pixels[:], np.float32)
 bad = ao_hi < ao_self - 0.35
 aoimg.pixels[:] = np.where(bad, ao_self, ao_hi)
 print("SIMPLE AO: %.1f%% dei canali dalla mesh da gioco (alta staccata)" % (100 * bad.mean()))
+# --cuff-tube: oltre il taglio l'alta ha ancora il polsino svasato e le sue pieghe sul tubo nuovo erano strappi.
+# Si cuoce |x| di ogni pixel (emissione della posizione) e lì normali piatte e AO della mesh da gioco, sfumando su 5 cm
+# (tagliare l'alta lasciava puntini sul bordo del taglio)
+if a.cuff_tube:
+    ximg = bpy.data.images.new(a.name + "_x", a.tex, a.tex, float_buffer=True); ximg.colorspace_settings.name = "Non-Color"
+    nt_.image = ximg
+    geo = nt.nodes.new("ShaderNodeNewGeometry"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    ab = nt.nodes.new("ShaderNodeMath"); ab.operation = "ABSOLUTE"; em = nt.nodes.new("ShaderNodeEmission")
+    out_n = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"); old = out_n.inputs["Surface"].links[0].from_socket
+    nt.links.new(geo.outputs["Position"], sep.inputs[0]); nt.links.new(sep.outputs["X"], ab.inputs[0])
+    nt.links.new(ab.outputs[0], em.inputs["Color"]); nt.links.new(em.outputs[0], out_n.inputs["Surface"])
+    b.use_selected_to_active = False; high.select_set(False); sc.cycles.samples = 1
+    bpy.ops.object.bake(type="EMIT")
+    nt.links.new(old, out_n.inputs["Surface"])
+    for n in (geo, sep, ab, em):
+        nt.nodes.remove(n)
+    xs = np.array(ximg.pixels[:], np.float32).reshape(-1, 4)[:, :1]
+    t = np.clip((xs - (tube_x - 0.03)) / 0.05, 0, 1); t = t * t * (3 - 2 * t)
+    npx = np.array(nimg.pixels[:], np.float32).reshape(-1, 4)
+    npx[:, :3] = npx[:, :3] * (1 - t) + np.array([0.5, 0.5, 1.0], np.float32) * t
+    nimg.pixels[:] = npx.ravel()
+    apx = np.array(aoimg.pixels[:], np.float32).reshape(-1, 4); spx = ao_self.reshape(-1, 4)
+    apx[:, :3] = apx[:, :3] * (1 - t) + spx[:, :3] * t
+    aoimg.pixels[:] = apx.ravel()
+    bpy.data.images.remove(ximg)
+    print("SIMPLE manica rifatta: normali piatte e AO propria su %.1f%% dei pixel" % (100 * (t > 0.5).mean()))
 b.use_selected_to_active = True; high.select_set(True)
 nt_.image = nimg
 out_dir = os.path.dirname(a.out)

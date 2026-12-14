@@ -12,8 +12,8 @@ premuta, niente pezzi cercati uno per uno (i due modi provati prima, che rovinav
 ## Crediti (regola dell'utente, sempre)
 
 Prima di ogni chiamata a pagamento: input (immagini), parametri e costo, e si aspetta l'ok. Mai rigenerare senza aver
-capito cosa è andato storto; mai un `request_id` nuovo per una generazione dall'esito incerto. Costi: capo intero **20 crediti**
-(multi-vista meshy-7.5 senza texture), più **5** per il remesh della mesh da gioco (consigliato sul torso, passo 3c);
+capito cosa è andato storto; mai un `request_id` nuovo per una generazione dall'esito incerto. Costi: capo intero **25 crediti**
+(20 multi-vista meshy-7.5 senza texture + 5 remesh della mesh da gioco, passo 3c: di default dal 2026-12-14);
 pezzo rigido **5** (smart topology da una vista); pezzo profondo **20** (due viste). Tutto il resto è gratis (Klein,
 UltraTex, Blender). Saldo: `get_balance`, da mettere nella domanda del passo 1.
 
@@ -44,7 +44,9 @@ la descrizione del capo è quella del concept approvato (frasi di `art/style-gui
   not shaped like shorts».
 - **lato**, sul render **senza braccia**: «This armless grey mannequin is seen exactly from its left side, in profile.
   Put on it, seen from the side, …» con le maniche come «only a short round sleeve opening seen end-on at the
-  shoulder, no arms» + frase finale con «it stays armless» al posto delle braccia.
+  shoulder, no arms» + frase finale con «it stays armless» al posto delle braccia. Nella descrizione del lato **non**
+  copiare le frasi delle maniche lunghe («long sleeves reaching the wrists», polsini): Klein disegna un braccio intero
+  che pende lungo il fianco (busto `seidr`, 3 seed su 3).
 **Prompt corti e solo in positivo** (braghe `huscarl`): ogni divieto («no greaves», «no belt», «no plates on the shins») fa comparire proprio quella cosa e spostare la figura; descrivi cosa si vede («from behind only the plain quilted cloth is visible … the torso stays bare grey skin and the feet stay bare»). Prompt usati: `art/blender/items/wear/huscarl/wear_trousers_huscarl_v03_meshy_views/edit_*.txt`.
 Controllo (obbligatorio, gratis): sovrapponi ogni vestito al suo render; mani e piedi devono coincidere al pixel
 (la testa può salire di qualche cm: si toglie). Se la figura si sposta, cambia seed prima di cambiare prompt.
@@ -88,7 +90,14 @@ peso al bacino; UV e normali cotte dalla versione alta; colore grigio su immagin
 <B> --background <dir>/<c>.blend --python tools/blender/pose_check.py -- wear_<capo>_<outfit> <dir>/<c>_pose.png <hides> [eevee]
 ```
 
-**3c. Mesh da gioco dal remesh di Meshy (torso `huscarl` v05, 2026-12-14; consigliato sul torso).** La riduzione di Blender taglia i bordi dei pezzi e fa
+Numero di viste: 3 (davanti, dietro, lato sinistro). L'API ne prende al più 4: la quarta (lato destro) serve solo se
+il capo non è simmetrico; sopra e sotto non aggiungono niente a un capo. Ogni vista in più è un disegno di Klein che
+deve combaciare con gli altri, altrimenti Meshy fa la media e la forma peggiora.
+
+**3c. Mesh da gioco dal remesh di Meshy (di default per ogni capo intero dal 2026-12-14; torso `huscarl` v05).**
+Della versione alta di Meshy (milioni di triangoli) si usano solo le cotture: **normal map** (rilievo fine: trapunte,
+rivetti, medaglioni, bordi) e **AO** (ombre negli incavi: il Mobile non ha SSAO, senza il capo è piatto). Non va
+chiesto `should_remesh` nella generazione: senza versione alta si perdono le due cotture. La riduzione di Blender taglia i bordi dei pezzi e fa
 cuciture UV a zig-zag (sbavature): per la mesh da gioco si usa `remesh_model` di Meshy sul task della forma (facce triangolari,
 **5 crediti, con l'ok dell'utente**; torso: 5.800, col taglio resta sotto i 6.000 del margine; la v05 a 6.000 è uscita
 a 6.120), e si rilancia il 3b con `--tris <stesso numero> --smooth 0,0 --game-mesh <remesh.glb>` (la forma alta resta per le cotture; esce
@@ -154,6 +163,10 @@ una superficie sola).
 | `meshy_fit_simple.py`: `No module named PIL` | Blender non ha PIL | immagini lette con `bpy.data.images` |
 | braghe: Klein aggiunge schinieri, cintura, gilet e sposta la figura | divieti nel prompt («no greaves», «no belt») | prompt corti solo in positivo, seed nuovo |
 | braghe: monconi dei piedi e ombra nelle viste per Meshy | Klein non toglie i piedi sotto l'orlo | righe sotto l'orlo riempite col fondo (2c) |
+| strappi scuri a triangoli e colori a schegge su petto e maniche, `SIMPLE normali verso fuori` poco sopra la metà (tunica `seidr`: 3.497 su 5.733) | il `remesh_model` di un capo spesso (imbottito) è un guscio a due pareti; la parete interna, spinta fuori dalla pelle, attraversa l'esterna | `meshy_fit_simple.py` toglie la parete interna della mesh da gioco (riga `SIMPLE parete interna tolta`): interna = faccia il cui raggio lungo la normale ritrova il capo oltre 3 cm dal davanti (`INNER_GAP_RAY`), poi le isole sotto 40 facce prendono l'etichetta attorno (`INNER_ISLAND`). **Non usare la pelle come riferimento** (verso, posizione o coppie di pareti rispetto al corpo): dove il braccio sporge dalla manica toglieva pezzi d'esterna, buchi a macchia su maniche, polsini e gonna (tre prove, `seidr`). Per controllare: colora le facce da togliere senza cancellarle e guardale; poi render con le facce posteriori nascoste dopo aver saldato le cuciture UV (`remove_doubles`): i bordi veri devono essere solo collo, polsi, orlo e tasche. Restano ~2/3 dei triangoli chiesti: se servono, chiedi al remesh ~1,5 volte la guida. Il materiale della mesh da gioco è a due lati (dentro polsini e collo si vede la stoffa, non il vuoto) |
+| maniche imbottite larghe con punte e lembi rotti al polso | il passo «maniche avvicinate al braccio» (`SLEEVE_MAX` 3 cm, tarato sulle maniche di maglia `huscarl`) tira a pezzi un polsino largo | `--sleeve-max 0` (tunica `seidr`) |
+| polsino largo, svasato e incoerente (anello che non si lega né alla manica né al polso; nella corsa la mano piegata ne esce e si vede il vuoto) | Meshy fa la fine della manica larga e a pezzi; aggiustarla a passi (fodera, spinte, pesi) non converge | `--cuff-tube` (tunica `seidr`): taglia la manica 25 cm prima del fondo e la rifà, cono regolare fino a un polsino a fascia di 6,5 cm con orlo ripiegato e tratto interno, pesi della mano passati all'avambraccio; normal map piatta e AO propria sul tratto rifatto, sfumate su 5 cm (maschera cotta da \|x\|: tagliare l'alta lasciava puntini sul bordo). Il trapuntato finisce al gomito. Provato prima dal vivo con l'MCP di Blender (`look` in pose piegate), poi messo nello script. Costa ~1.300 triangoli |
+| coscia che esce dal davanti della gonna da fermo (gambe aperte) e in corsa, gonna lunga e imbottita | le cosce pesano poco sulla gonna (`SKIRT_LEG` 0,15) e la gonna sta a 2 cm | `--skirt-leg 0.5 --skirt-push 0.04` (tunica `seidr`: `WEAR ok`, pelle fuori 4). In corsa la coscia avanza ancora un po' davanti: accettato dall'utente |
 | icona marrone e piatta, luce invertita (braghe v03) | `normals_make_consistent` su mesh aperta gira tutte le normali verso dentro (84 su 2.766 fuori) | `meshy_fit_simple.py` misura il verso rispetto alla pelle e le gira (riga `SIMPLE normali verso fuori`): deve essere la maggioranza |
 | `WEAR`: braghe «finiscono sopra la caviglia» | la vista di Meshy si ferma ~3 cm sopra | `--slot legs` allunga lo stinco fino alla caviglia |
 | stivali: strappi ovunque dopo la riduzione | piastre e rivetti di Meshy sono 208 isole a parete doppia sottile | voxel remesh (`VOXEL` 4 mm) della mesh da gioco prima di ridurre |

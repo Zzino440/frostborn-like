@@ -41,10 +41,12 @@ const VIEWS := {
 	"feet": [PI - 0.5, 0.35, 1.2, "LeftFoot,RightFoot"],
 	"hand_back": [-0.5, 0.15, 0.55, "LeftHand"],
 	"hand_low": [-PI / 2 - 0.4, -0.7, 0.55, "LeftHand"],
+	"hand_side": [PI / 2 + 0.4, 0.05, 0.7, "LeftHand"],
+	"hand_front": [PI, 0.05, 0.7, "LeftHand"],
 	"game": [0.0, deg_to_rad(55.0), 14.5, 1.0],
 }
 const VIEW_LABELS := {"full": "Intero", "front": "Fronte", "back": "Retro", "left": "Sinistra", "right": "Destra",
-	"threequarter": "3/4", "head": "Testa", "torso": "Busto", "hands": "Mani", "feet": "Piedi", "hand_back": "Mano dietro", "hand_low": "Mano sotto", "game": "Gioco 55°"}
+	"threequarter": "3/4", "head": "Testa", "torso": "Busto", "hands": "Mani", "feet": "Piedi", "hand_back": "Mano dietro", "hand_low": "Mano sotto", "hand_side": "Mano di lato", "hand_front": "Mano davanti", "game": "Gioco 55°"}
 const FRAME := 1.0 / 30.0
 
 @onready var _model: CharacterModel = $CharacterModel
