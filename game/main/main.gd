@@ -15,15 +15,8 @@ extends Node3D
 	preload("res://data/items/wear/wear_gloves_base.tres"): 1,
 	preload("res://data/items/wear/wear_trousers_base.tres"): 1,
 	preload("res://data/items/wear/wear_boots_base.tres"): 1,
-	preload("res://data/items/wear/wear_mail_huscarl.tres"): 1,   # armatura rara, per provarla
 	preload("res://data/items/resources/res_wood_base.tres"): 20,
 	preload("res://data/items/resources/res_stone_base.tres"): 20,
-	preload("res://data/items/wear/wear_trousers_huscarl.tres"): 1,
-	preload("res://data/items/wear/wear_bracers_huscarl.tres"): 1,
-	preload("res://data/items/wear/wear_boots_huscarl.tres"): 1,
-	preload("res://data/items/wear/wear_hood_berserker.tres"): 1,
-	preload("res://data/items/wear/wear_tunic_seidr.tres"): 1,
-	preload("res://data/items/wear/wear_trousers_seidr.tres"): 1,
 }
 
 var map: GameMap
