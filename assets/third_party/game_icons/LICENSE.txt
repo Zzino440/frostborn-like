@@ -4,3 +4,11 @@ https://creativecommons.org/licenses/by/3.0/
 - hand_pinch.svg: "Card pickup" di Quoting (https://game-icons.net/1x1/quoting/card-pickup.html).
   Modificata: tolta la carta, resta la mano che pizzica; colore #f2f2ee, inquadratura centrata.
   Usata nel pulsante di raccolta a mano (game/ui/hud/hud.gd).
+- knapsack.svg: "Knapsack" di Lorc (https://game-icons.net/1x1/lorc/knapsack.html).
+  Colore #f2f2ee, nessun'altra modifica. Pulsante Zaino dell'HUD (game/ui/hud/hud.tscn).
+- anvil.svg: "Anvil" di Lorc (https://game-icons.net/1x1/lorc/anvil.html).
+  Colore #f2f2ee, nessun'altra modifica. Pulsante Crafting dell'HUD (game/ui/hud/hud.tscn).
+- cog.svg: "Cog" di Lorc (https://game-icons.net/1x1/lorc/cog.html).
+  Colore #f2f2ee, nessun'altra modifica. Pulsante Impostazioni dell'HUD (game/ui/hud/hud.tscn).
+- wood_cabin.svg: "Wood cabin" di Delapouite (https://game-icons.net/1x1/delapouite/wood-cabin.html).
+  Colore #f2f2ee, nessun'altra modifica. Pulsante Costruisci dell'HUD (game/ui/hud/hud.tscn).

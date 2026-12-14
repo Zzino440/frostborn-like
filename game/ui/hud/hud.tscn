@@ -2,15 +2,15 @@
 
 [ext_resource type="Script" path="res://game/ui/hud/hud.gd" id="1"]
 [ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="2"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_backpack_base_icon_v01.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/knapsack.svg" id="3"]
 [ext_resource type="PackedScene" path="res://game/ui/inventory/inventory_panel.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://game/ui/crafting/crafting_panel.tscn" id="6"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_crafting_base_icon_v01.svg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/anvil.svg" id="7"]
 [ext_resource type="Script" path="res://game/ui/hud/item_toasts.gd" id="8"]
 [ext_resource type="PackedScene" path="res://game/ui/settings/settings_panel.tscn" id="9"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_settings_base_icon_v01.svg" id="10"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/cog.svg" id="10"]
 [ext_resource type="Script" path="res://game/ui/hud/target_bar.gd" id="11"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_build_base_icon_v01.svg" id="12"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wood_cabin.svg" id="12"]
 [ext_resource type="PackedScene" path="res://game/ui/build/build_panel.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://game/ui/cheat/cheat_panel.tscn" id="14"]
 
@@ -18,13 +18,14 @@
 script = ExtResource("1")
 
 [node name="Joystick" type="VirtualJoystick" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
+anchors_preset = -1
+anchor_top = 0.25
+anchor_right = 0.4
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -280.0
-offset_right = 280.0
-offset_bottom = -40.0
+joystick_mode = 1
+joystick_size = 170.0
+tip_size = 80.0
+initial_offset_ratio = Vector2(0.25, 0.72)
 action_left = &"move_left"
 action_right = &"move_right"
 action_up = &"move_up"
@@ -43,16 +44,16 @@ theme = ExtResource("2")
 [node name="Backpack" type="Button" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 3
+anchor_left = 1.0
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -32.0
-offset_top = -90.0
-offset_right = 32.0
-offset_bottom = -26.0
-grow_horizontal = 2
+offset_left = -456.0
+offset_top = -86.0
+offset_right = -392.0
+offset_bottom = -22.0
+grow_horizontal = 0
 grow_vertical = 0
 tooltip_text = "Zaino [I]"
 focus_mode = 0
@@ -63,17 +64,14 @@ icon_alignment = 1
 [node name="Build" type="Button" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = 48.0
-offset_top = -90.0
-offset_right = 112.0
-offset_bottom = -26.0
-grow_horizontal = 2
-grow_vertical = 0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -142.0
+offset_top = 196.0
+offset_right = -78.0
+offset_bottom = 260.0
+grow_horizontal = 0
 tooltip_text = "Costruisci [B]"
 focus_mode = 0
 theme_type_variation = &"IconButton"
@@ -83,14 +81,17 @@ icon_alignment = 1
 [node name="Crafting" type="Button" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 1
+anchors_preset = 3
 anchor_left = 1.0
+anchor_top = 1.0
 anchor_right = 1.0
-offset_left = -142.0
-offset_top = 196.0
-offset_right = -78.0
-offset_bottom = 260.0
+anchor_bottom = 1.0
+offset_left = -528.0
+offset_top = -86.0
+offset_right = -464.0
+offset_bottom = -22.0
 grow_horizontal = 0
+grow_vertical = 0
 tooltip_text = "Crafting [C]"
 focus_mode = 0
 theme_type_variation = &"IconButton"
@@ -123,10 +124,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -284.0
-offset_top = -200.0
-offset_right = -212.0
-offset_bottom = -128.0
+offset_left = -300.0
+offset_top = -232.0
+offset_right = -188.0
+offset_bottom = -120.0
 grow_horizontal = 0
 grow_vertical = 0
 tooltip_text = "Raccogli [E]"

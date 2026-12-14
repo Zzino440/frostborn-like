@@ -1,6 +1,6 @@
 extends CanvasLayer
-## HUD di gioco (bozza "Esplorazione" kit D del canvas UI, docs/ui.md): vita in alto a sinistra, joystick, Zaino in basso al centro,
-## Attacco e 5 slot rapidi in basso a destra. Si aggiorna coi segnali del giocatore, mai a ogni frame.
+## HUD di gioco (bozza "Esplorazione" kit D del canvas UI, docs/ui.md): vita in alto a sinistra, joystick dinamico sulla fascia sinistra,
+## Attacco, Raccogli, Zaino, Crafting e 5 slot rapidi in basso a destra, Impostazioni e Costruisci in alto a destra. Si aggiorna coi segnali del giocatore, mai a ogni frame.
 ## Slot rapidi provvisori: i primi 5 oggetti da impugnare dello zaino, in ordine (assegnarli a mano: da fare).
 ## Pulsante contestuale (Gather): compare vicino a un nodo risorsa se l'attrezzo giusto è nello zaino, ne mostra l'icona;
 ## tenuto premuto ripete i colpi.
