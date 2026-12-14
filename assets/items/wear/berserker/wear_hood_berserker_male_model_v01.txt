@@ -1,0 +1,15 @@
+wear_hood_berserker v01 - cappuccio a testa d'orso dell'outfit berserker (epic). Approvato dall'utente il 2026-12-14.
+origine: concept art/concept/items/wear/berserker/wear_hood_berserker_concept_v01.png (fronte+profilo); input Meshy _meshy_front.png e _meshy_side.png accanto al concept.
+metodo: Meshy pezzo rigido, ma multi-vista (skill asset-outfit -> references/meshy.md P2b). Una vista sola (meshy-t2.5, 5 crediti, task 01a27289-be9b-7361-8f37-10d470d94a69) dava 49 cm di profondita e falde davanti alla faccia: scartata.
+1. Meshy multi_image_to_3d [davanti, profilo] meshy-7.5, senza texture, senza remesh: task 01a2728c-c76c-7417-9e61-a8b6de3e0fa4, 20 crediti, 7.950.388 tris -> comfy/output/meshy/wear_hood_berserker_multi_01.glb
+2. tools/blender/meshy_decimate.py --tris 2900 --voxel 0.008 --smooth 15 (voxel 15 mm sulle misure di Meshy, 15 passate di lisciatura, poi riduzione) -> comfy/output/meshy/wear_hood_berserker_multi_02_vox.glb (2.889 tris)
+3. tools/blender/meshy_rigid_place.py --bone B-head --width 0.25 --top 0.07 (scala 0,1700; pezzo 250 x 316 x 318 mm)
+4. tools/blender/rigid_trim.py --cut 1.53 --round 0.03 (falde accorciate: a 1,505 in corsa toccavano il petto nudo; punte arrotondate)
+5. tools/blender/meshy_rigid_export.py --bone B-head (peso 1 su B-head, UV a isole)
+6. UltraTex (comfy/workflows/ultratex_texture_mesh.json, riferimento _meshy_front.png, prompt_id daf3090b-c8c2-424c-8468-937ac121fd90); albedo 4K corretta in HSV s x0,7 v x0,85 (troppo arancio: s 0,44 contro 0,28 del concept), ridotta a 1024 JPEG q85
+7. tools/blender/ultratex_apply_color.py --orm <roughness> <metallic> --metal-gain 0 --rough-floor 0.6 --normal-from-color 2
+risultato: 2.661 tris (guida testa 2.500, +6%), texture 1024 (colore, ORM, normal), metallo 0,00; hides: hair; rarita EPIC nel .tres.
+controlli: WEAR ok (pelle fuori 0; slot testa senza regola di lunghezza), CHECK ok. Viewer: fermo, corsa, colpo d'accetta a meta.
+dettagli: meta alta della testa d'orso coperta di pelo, muso sopra la fronte, orecchie tonde piccole, falde ai lati fino alla mandibola, retro fino alla nuca; faccia tutta scoperta, niente denti.
+differenze dal concept: orecchie piu piccole (voluto), falde piu corte (fino alla mandibola), occhi dell'orso solo dipinti.
+file di lavoro (solo locale): art/blender/items/wear/berserker/wear_hood_berserker_male_model_v01_hires.glb (= file del gioco), wear_hood_berserker_ultratex_albedo_v01_4k.png (corretta), wear_hood_berserker_ultratex_roughness_v01_4k.png, wear_hood_berserker_v01.blend.

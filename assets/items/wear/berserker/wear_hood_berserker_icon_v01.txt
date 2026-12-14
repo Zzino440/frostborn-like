@@ -1,0 +1,4 @@
+icona inventario di wear_hood_berserker v01. Approvata dall utente il 2026-12-14.
+origine: art/blender/items/wear/berserker/wear_hood_berserker_male_model_v01_hires.glb
+script: tools/blender/render_icon.py --wear (set fisso)
+risultato: 256x256 PNG RGBA

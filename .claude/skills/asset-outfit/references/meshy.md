@@ -134,6 +134,8 @@ una superficie sola).
 | `ultratex_apply_color.py`: `IndexError` sul colore | nodo MIX dei colori dei vertici tra immagine e materiale | lo script ora segue qualsiasi ingresso |
 | `meshy_fit_simple.py`: `No module named PIL` | Blender non ha PIL | immagini lette con `bpy.data.images` |
 
+- Copricapo che lascia la faccia scoperta (cappuccio a testa d'orso `berserker`): disegnarlo sul concept dell'outfit non funziona (il pezzo e la faccia stanno nello stesso punto, l'edit toglie l'uno o fonde i due): si fa solo sulla testa del PG (P1). Nel prompt la faccia «unchanged … same calm expression» e niente parole feroci («snarling», «fierce»): Klein le mette sulla faccia.
+
 ## Pezzo rigido su un osso solo (elmo; anche spallaccio o piastra staccati): P1–P5
 
 Provato con l'elmo `huscarl` (v02, `WEAR ok`, viewer; 5 crediti). Un pezzo rigido non si deforma: il fit è solo
@@ -153,6 +155,13 @@ corpo, `ai_model` meshy-t2.5 (smart topology), `target_polycount` = guida dello 
 `should_texture` false. Esce leggero e pulito (elmo: 2.580 tris, un pezzo, niente doppi). Una vista basta: retro e
 profondità li inventa Meshy (l'elmo ha allungato il retro fino alla nuca); se la profondità non torna con la parte,
 serve la vista di lato nel concept, non una scala per asse. `preview_model.py` per guardarlo.
+
+**P2b. Pezzo profondo (cappuccio `berserker`, 2026-12-14)**: con una vista sola `meshy-t2.5` inventa la profondità e
+la sbaglia (cappuccio profondo 49 cm, falde davanti alla faccia: 5 crediti persi). Per un pezzo che avvolge la parte
+(cappucci, elmi con muso o creste) usa `multi_image_to_3d` [davanti, profilo] meshy-7.5 senza texture (20 crediti):
+esce con ~8 milioni di triangoli (ciocche di pelo scolpite), da ridurre con
+`<B> --background --factory-startup --python tools/blender/meshy_decimate.py -- <in.glb> <out.glb> --tris 2500 --voxel 0.008`
+(~3 min; `--voxel` fonde le ciocche prima della riduzione: senza, restano schegge). Poi P3 come sempre.
 
 **P3. Posa automatica + ritocco** (~10 s):
 ```

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/berserker/wear_hood_berserker_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/berserker/wear_hood_berserker_icon_v01.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"wear_hood_berserker"
+kind = 3
+display_name = "Cappuccio d'orso"
+description = "La testa di un vecchio orso bruno, portata come un cappuccio."
+icon = ExtResource("4")
+rarity = 3
+sound = 4
+slot = 0
+wear_male = ExtResource("3")
+hides = PackedStringArray("hair")
