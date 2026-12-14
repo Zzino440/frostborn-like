@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2on1sonhpdfp"
-path="res://.godot/imported/wear_trousers_huscarl_male_model_v03_cand1_ut_albedo_1024.jpg-53631e98780c7eb3e9c6d030ba5220b0.ctex"
+path.s3tc="res://.godot/imported/wear_trousers_huscarl_male_model_v03_cand1_ut_albedo_1024.jpg-53631e98780c7eb3e9c6d030ba5220b0.s3tc.ctex"
+path.etc2="res://.godot/imported/wear_trousers_huscarl_male_model_v03_cand1_ut_albedo_1024.jpg-53631e98780c7eb3e9c6d030ba5220b0.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7ce25c68c5da75ca64eb8f52e373c6dd"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/items/wear/huscarl/wear_trousers_huscarl_male_model_v03_cand1_ut_albedo_1024.jpg"
-dest_files=["res://.godot/imported/wear_trousers_huscarl_male_model_v03_cand1_ut_albedo_1024.jpg-53631e98780c7eb3e9c6d030ba5220b0.ctex"]
+dest_files=["res://.godot/imported/wear_trousers_huscarl_male_model_v03_cand1_ut_albedo_1024.jpg-53631e98780c7eb3e9c6d030ba5220b0.s3tc.ctex", "res://.godot/imported/wear_trousers_huscarl_male_model_v03_cand1_ut_albedo_1024.jpg-53631e98780c7eb3e9c6d030ba5220b0.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

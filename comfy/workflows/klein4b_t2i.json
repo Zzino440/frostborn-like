@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/wear_bracers_huscarl"
+        "frostborn-like/wear_hood_berserker_portrait"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "a matching pair of heavy medieval nordic armored bracers with gauntlets, each piece is one tube: a dark forged steel vambrace made of two overlapping curved steel lames covering the wrist and the lower half of the forearm, the vambrace is as long as the hand, worn over the sleeve cuffs, raised riveted rolled edges and a few dark bronze rivets, a thin band of shallow engraved nordic knotwork along the top edge, the vambrace continues into a black leather gauntlet covering the back of the hand and the palm, a jointed dark steel plate over the back of the hand ending at the knuckles, all five fingers cut off short right at the knuckles with open holes, no fingertips, no glove fingers, blackened iron and dark steel tones, built in clearly separate layers, the steel lames overlapping each other and the leather glove, each piece with visible thickness, raised edges casting a shadow on the layer below, no spikes, no gold, no red, no hanging straps, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, the pair only, worn by an invisible ghost mannequin so the bracers and gauntlets keep their full 3D volume and are hollow inside, no hands, no fingers, no skin, no arms, no body visible, no mannequin, no stand, standing upright side by side, open bracer end at the top and knuckles at the bottom, backs of the hands facing the viewer, front view, whole pair visible and centered, floating, no shadow on the ground, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
+        "character turnaround of the head and shoulders of a burly nordic berserker warrior with a short dark brown beard, front view on the left and side profile view on the right, wearing a bear pelt headdress: the tanned upper head of a huge old grizzly bear sits on top of his head like a helmet, broad heavy bear skull, small rounded ears set low, heavy furrowed brow ridges over narrow deep-set bear eyes, the long bear muzzle with a wide black nose jutting forward above his forehead, no bear lower jaw, the edge of the bear head resting on his forehead just above his eyebrows, his own human face fully visible below the bear muzzle with calm eyes, nose, mouth and beard, two flaps of shaggy dark brown bear fur hanging down beside his face to the jaw and the pelt covering the back of his head and neck, bare shoulders, coarse matted dark brown fur, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, orthographic view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        483921,
+        918273,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              483921,
+              918273,
               "fixed"
             ]
           },

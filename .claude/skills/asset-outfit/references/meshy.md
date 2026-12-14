@@ -133,8 +133,47 @@ una superficie sola).
 | `WEAR`: orlo sotto la linea | retro di Meshy più lungo | gonna accorciata in proporzione |
 | `ultratex_apply_color.py`: `IndexError` sul colore | nodo MIX dei colori dei vertici tra immagine e materiale | lo script ora segue qualsiasi ingresso |
 | `meshy_fit_simple.py`: `No module named PIL` | Blender non ha PIL | immagini lette con `bpy.data.images` |
+| braghe: Klein aggiunge schinieri, cintura, gilet e sposta la figura | divieti nel prompt («no greaves», «no belt») | prompt corti solo in positivo, seed nuovo |
+| braghe: monconi dei piedi e ombra nelle viste per Meshy | Klein non toglie i piedi sotto l'orlo | righe sotto l'orlo riempite col fondo (M3) |
+| icona marrone e piatta, luce invertita (braghe v03) | `normals_make_consistent` su mesh aperta gira tutte le normali verso dentro (84 su 2.766 fuori) | `meshy_fit_simple.py` misura il verso rispetto alla pelle e le gira (riga `SIMPLE normali verso fuori`): deve essere la maggioranza |
+| `WEAR`: braghe «finiscono sopra la caviglia» | la vista di Meshy si ferma ~3 cm sopra | `--slot legs` allunga lo stinco fino alla caviglia |
+| stivali: strappi ovunque dopo la riduzione | piastre e rivetti di Meshy sono 208 isole a parete doppia sottile | voxel remesh (`VOXEL` 4 mm) della mesh da gioco prima di ridurre |
+| stivali: striscia rotta sul lato verso l'altra gamba | il raggio delle facce esterne colpiva l'altro stivale | contano solo i colpi sullo stesso stivale |
+| stivali a forma di gamba, piastre sparite | stivale in scala più stretto della gamba: la spinta fuori dalla pelle lo gonfiava | allargamento a fette attorno allo stinco |
+| stivali: tacche nel bordo in cima fino a 6 cm sotto (buco sopra il taglio delle braghe) | bordo di Meshy frastagliato, labbro del voxel tolto col raggio | taglio in piano all'anello intero, facce interne del voxel per distanza dalla versione alta, anello dell'apertura in piano |
+| stivali: disco lucido dentro l'apertura, spigoli di 14 cm che la attraversano | tappo di Meshy (la vista disegnata aveva l'apertura «closed and dark») | tolto dalla versione alta (`CAP_DEPTH`, `CAP_R`); sulla mesh da gioco cade con `FAR`. Nel prompt M3 non chiedere l'apertura chiusa |
+| stivali: voxel remesh a pezzi | remesh su una mesh già tagliata (aperta) | voxel prima del taglio in cima |
+| stivali: cima del gambale accartocciata dietro il ginocchio | pesi della pelle (la coscia tira la cima) | gambale rigido sullo stinco |
 
 - Copricapo che lascia la faccia scoperta (cappuccio a testa d'orso `berserker`): disegnarlo sul concept dell'outfit non funziona (il pezzo e la faccia stanno nello stesso punto, l'edit toglie l'uno o fonde i due): si fa solo sulla testa del PG (P1). Nel prompt la faccia «unchanged … same calm expression» e niente parole feroci («snarling», «fierce»): Klein le mette sulla faccia.
+
+### Stivali (`--slot feet`, stivali `huscarl` v01, 2026-12-14)
+
+Come M1–M7 con queste differenze:
+- **M1**: `body_views.py -- <dir>/views --legs` (solo stinchi e piedi, tagliati a 0,47 m, ortografica 0,7 m, 0,684
+  mm/px). Con le cosce nell'inquadratura Klein allunga gli stivali fino alla coscia o aggiunge ginocchiere; con il corpo
+  tagliato dal bordo dell'immagine reinquadra.
+- **M2**: prompt «Put on this pair of grey mannequin legs … covering the whole lower legs up to their top edge». La
+  vista davanti scelta si può ritoccare con un secondo edit sull'immagine vestita (schiniere aggiunto così). Dietro,
+  se Klein stacca la fascia dal gambale: «the entire grey calf … disappears inside one smooth continuous black leather
+  boot shaft». Prompt usati: `views/edit_*.txt` dei capi archiviati. Controllo di sovrapposizione: sagoma a righe fisse
+  confrontata col render del corpo (entro pochi pixel).
+- **M3**: Klein trasforma i monconi delle gambe in un tubo sopra la fascia: righe sopra la fascia riempite col fondo
+  (riga per riga, mediana dei bordi). `clean_views.py` salta le mani con `polsi px 0 1024` (lo scrive `--legs`).
+- **M4**: Meshy fa **uno stivale solo** di profilo dalle viste del paio: va bene, lo script lo specchia.
+- **M5**: `meshy_fit_simple.py … --slot feet --tris 2000` (esce ~2.550). Righe `SIMPLE` in ordine: punta girata su -y,
+  scala dalla vista di lato, suola a terra; gambale accorciato fino a `leg_cut` + `FEET_TOP`; destro sullo stinco e
+  specchiato; pareti interne tolte col raggio (`INNER_GAP`, solo colpi sullo stesso stivale); **allargamento attorno
+  allo stinco** a fette (lo stivale in scala è più stretto della gamba: con la sola spinta diventava a forma di gamba);
+  voxel remesh della mesh da gioco (`VOXEL`) sul solido chiuso; **cima in piano** alla quota più alta dove il gambale è
+  un anello intero (`RING_BINS`) e gambale riallungato; tappo dentro il gambale tolto dalla versione alta
+  (`CAP_DEPTH`, `CAP_R`); pareti interne del voxel = facce lontane più di `FAR` dalla versione alta pulita; buchetti
+  chiusi sotto la cima (`HOLE_SIDES`); anello dell'apertura portato in piano; gambale rigido sullo stinco sopra la
+  caviglia (`SHAFT_FROM`, `SHAFT_FULL`). Controllo a vista da vicino (render del solo capo, davanti/lato/dietro/3/4):
+  bordo in piano, niente buchi né tappo.
+- **M6**: UltraTex dipinge **scritte** sulla fascia dietro (3 volte su 6): trovale sull'albedo ridotta e copri i
+  pixel chiari col colore mediano attorno (albedo 4K), prima di ridurla. Metallo: `--metal-gain 0.75` → 0,50–0,54 (lo stesso gain varia di ±0,05 tra un giro e l'altro: rileggi la riga `ORM`).
+- **M7**: niente taglio (piedi). `hides` `feet`, `leg_end`.
 
 ## Pezzo rigido su un osso solo (elmo; anche spallaccio o piastra staccati): P1–P5
 
