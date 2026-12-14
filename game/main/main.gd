@@ -23,6 +23,7 @@ extends Node3D
 	preload("res://data/items/wear/wear_boots_huscarl.tres"): 1,
 	preload("res://data/items/wear/wear_hood_berserker.tres"): 1,
 	preload("res://data/items/wear/wear_tunic_seidr.tres"): 1,
+	preload("res://data/items/wear/wear_trousers_seidr.tres"): 1,
 }
 
 var map: GameMap
