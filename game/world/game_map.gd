@@ -9,6 +9,8 @@ extends Node3D
 
 signal exit_reached
 
+const TERRAIN_SHADER := preload("res://game/world/terrain/terrain_light.gdshader")
+
 @export var persistent := false
 @export var map_id := &"base"
 
@@ -22,6 +24,9 @@ var _in_plot: Array[ResourceNode] = []   ## nodi intatti dentro o vicino al reci
 
 func _ready() -> void:
 	add_to_group(&"game_map")
+	# Shader leggero del terreno, su PC e telefono (nell'editor resta quello completo, per dipingere): docs/optimization.md
+	terrain.material.shader_override = TERRAIN_SHADER
+	terrain.material.shader_override_enabled = true
 	$MapEdge.exit_reached.connect(func(_body: Node3D) -> void: exit_reached.emit())
 	if persistent:   # dopo i _ready dei figli: Deposit ha già scelto rotazione e tinta, BasePlot ha messo i pezzi
 		SaveGame.register_map(map_id, func() -> Dictionary: return _state.duplicate(), _restore)

@@ -112,6 +112,8 @@ func _build_ui() -> void:
 	_wood.add_theme_font_size_override(&"font_size", 20)
 	row.add_child(_wood)
 	var close := _icon_button(CLOSE_ICON, "Chiudi [B]")
+	close.theme_type_variation = &"CloseButton"
+	close.expand_icon = true
 	close.pressed.connect(hide)
 	top.add_child(close)
 

@@ -19,6 +19,7 @@ Categoria → prefisso file e cartella (vedi `art/README.md`):
 | `plant` | `environment/plants` |
 | `rock` | `environment/rocks` |
 | `ore` | `environment/ores` |
+| `ui` | `ui/<cosa>` (artwork non quadrati come quello di caricamento: `--width 1344 --height 768`; il PG va descritto capo per capo come nel concept dell'outfit, prima prova scartata perché era un vichingo qualsiasi) |
 | `wear` | `items/wear/<outfit>` (vestiti e armature; concept = outfit intero sul PG con `FRAMING_WEAR`, fronte e retro; inbox `wear_outfit_<outfit>`, file `wear_outfit_<outfit>_concept_candN.png`; regole in `docs/character.md` → "Outfit: capi, nomi e rarità"; un capo singolo per il 3D: inbox `wear_<capo>_<outfit>`, `FRAMING_WEAR_PIECE`; prompt e scarto dei candidati seguono **`asset-outfit` → passo 2 (concept del capo)**) |
 
 Se la categoria non esiste ancora, chiedila all'utente e poi aggiungila qui, in `art/README.md` e in `art/style-guide.md`.

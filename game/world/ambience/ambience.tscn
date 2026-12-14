@@ -40,5 +40,5 @@ script = ExtResource("2")
 
 [node name="WindParticles" parent="Wind" instance=ExtResource("3")]
 
-[node name="CloudShadows" type="Decal" parent="."]
+[node name="CloudShadows" type="Node" parent="."]
 script = ExtResource("4")

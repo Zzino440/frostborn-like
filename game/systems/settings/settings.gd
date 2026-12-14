@@ -2,11 +2,18 @@ extends Node
 ## Impostazioni del giocatore (autoload Settings): salvate in user://settings.cfg, applicate all'avvio.
 ## Volume per bus da 0 a 1: 1 = il livello del mix scritto in default_bus_layout.tres, non 0 dB
 ## (la musica al 100% resta di sottofondo). 0 o «muto» = bus spento; il muto tiene il volume per quando si riaccende.
+## Grafica (docs/optimization.md): qualità Bassa/Media/Alta, risoluzione 3D (scelta a mano = «Personalizzata»),
+## limite FPS, antialiasing (MSAA 2× sul 3D), mostra FPS. Quello che la qualità accende o spegne nella scena lo applica Ambience.
 
 signal changed
 
 const PATH := "user://settings.cfg"
 const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"Ambience"]
+const QUALITY_NAMES: Array[String] = ["Bassa", "Media", "Alta"]
+## Larghezza in pixel a cui si disegna il 3D per qualità (poi ingrandito; l'interfaccia resta nativa):
+## il costo della GPU segue i pixel. Telefono 2412 → Alta 0,6; PC 1920 → 0,75.
+const QUALITY_WIDTH: Array[float] = [1200.0, 1440.0, 1440.0]
+const MIN_SCALE := 0.5
 
 var _config := ConfigFile.new()
 var _mix_db := {}   ## bus → volume del mix (dB) letto all'avvio
@@ -18,6 +25,8 @@ func _ready() -> void:
 	_config.load(PATH)   # al primo avvio il file non c'è: valgono i predefiniti
 	for bus in BUSES:
 		_apply(bus)
+	get_tree().root.size_changed.connect(_apply_graphics)
+	_apply_graphics()
 
 
 func get_volume(bus: StringName) -> float:
@@ -38,10 +47,71 @@ func set_muted(bus: StringName, muted: bool) -> void:
 	_apply(bus)
 
 
+func get_quality() -> int:
+	return _config.get_value("graphics", "quality", 2)
+
+
+## Vero se la risoluzione 3D è stata scelta a mano: la qualità si mostra come «Personalizzata».
+func is_custom_scale() -> bool:
+	return _config.has_section_key("graphics", "render_scale")
+
+
+## Scala della risoluzione 3D (1 = nativa): quella scelta a mano, se c'è, se no quella della qualità.
+func get_render_scale() -> float:
+	if is_custom_scale():
+		return _config.get_value("graphics", "render_scale")
+	return quality_scale(get_quality())
+
+
+func quality_scale(quality: int) -> float:
+	return clampf(QUALITY_WIDTH[quality] / DisplayServer.window_get_size().x, MIN_SCALE, 1.0)
+
+
+func get_fps_cap() -> int:
+	return _config.get_value("graphics", "fps_cap", 30)
+
+
+func get_antialias() -> bool:
+	return _config.get_value("graphics", "antialias", true)
+
+
+func get_show_fps() -> bool:
+	return _config.get_value("graphics", "show_fps", OS.is_debug_build())
+
+
+## Scegliere una qualità toglie la risoluzione scelta a mano.
+func set_quality(quality: int) -> void:
+	_config.set_value("graphics", "quality", quality)
+	if is_custom_scale():
+		_config.erase_section_key("graphics", "render_scale")
+	_apply_graphics()
+
+
+func set_render_scale(scale: float) -> void:
+	_config.set_value("graphics", "render_scale", clampf(scale, MIN_SCALE, 1.0))
+	_apply_graphics()
+
+
+func set_fps_cap(fps: int) -> void:
+	_config.set_value("graphics", "fps_cap", fps)
+	_apply_graphics()
+
+
+func set_antialias(on: bool) -> void:
+	_config.set_value("graphics", "antialias", on)
+	_apply_graphics()
+
+
+func set_show_fps(show: bool) -> void:
+	_config.set_value("graphics", "show_fps", show)
+	changed.emit()
+
+
 func reset() -> void:
 	_config.clear()
 	for bus in BUSES:
 		_apply(bus)
+	_apply_graphics()
 
 
 ## Lo chiama il pannello quando si chiude, non a ogni passo dello slider.
@@ -55,4 +125,11 @@ func _apply(bus: StringName) -> void:
 	AudioServer.set_bus_mute(index, is_muted(bus) or volume <= 0.0)
 	if volume > 0.0:
 		AudioServer.set_bus_volume_db(index, _mix_db[bus] + linear_to_db(volume))
+	changed.emit()
+
+
+func _apply_graphics() -> void:
+	get_tree().root.scaling_3d_scale = get_render_scale()
+	get_tree().root.msaa_3d = Viewport.MSAA_2X if get_antialias() else Viewport.MSAA_DISABLED
+	Engine.max_fps = get_fps_cap()
 	changed.emit()

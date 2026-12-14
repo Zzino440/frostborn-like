@@ -51,12 +51,22 @@ const PRESETS := [
 
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _env: Environment = $WorldEnvironment.environment
-@onready var _clouds: Decal = $CloudShadows
+@onready var _clouds: CloudShadows = $CloudShadows
 var _label: Label
 var _grade_on := false   # correzione colore spenta di default (da rivalutare, TODO.md); G in debug
+## Effetti spenti a mano dalla scheda Grafica del menu Cheat (solo debug, non salvati): chiave → true = spento.
+## Chiavi: shadows, clouds, tonemap (resa colore lineare), adjust (regolazioni colore), fog.
+var debug_off := {}
+
+## Qualità Media e Bassa (Settings): resa colore Filmic senza regolazioni (−2,7 ms sul telefono di prova), con
+## l'esposizione ritarata perché i colori restino vicini all'AgX. Bassa spegne anche le ombre del sole (−3,5 ms).
+## docs/optimization.md → «Qualità grafica».
+const FAST_EXPOSURE := 0.8
 
 
 func _ready() -> void:
+	add_to_group(&"ambience")
+	Settings.changed.connect(func(): apply(preset))
 	for arg in OS.get_cmdline_user_args():   # -- --light=N per gli screenshot da riga di comando
 		if arg.begins_with("--light="):
 			preset = int(arg.get_slice("=", 1))
@@ -77,10 +87,14 @@ func apply(index: int) -> void:
 	_env.ambient_light_sky_contribution = p.amb_sky
 	_env.ambient_light_color = p.amb_color
 	_env.ambient_light_energy = p.amb_energy
-	_env.tonemap_mode = p.tonemap
-	_env.tonemap_exposure = p.exposure
+	var quality := Settings.get_quality()
+	var fast := quality < 2
+	_sun.shadow_enabled = quality > 0 and not debug_off.get("shadows", false)
+	_env.tonemap_mode = Environment.TONE_MAPPER_LINEAR if debug_off.get("tonemap", false) \
+			else Environment.TONE_MAPPER_FILMIC if fast else p.tonemap
+	_env.tonemap_exposure = p.exposure * (FAST_EXPOSURE if fast else 1.0)
 	_env.tonemap_white = p.white
-	_env.adjustment_enabled = true
+	_env.adjustment_enabled = not fast and not debug_off.get("adjust", false)
 	_env.adjustment_saturation = p.saturation
 	_env.adjustment_contrast = p.contrast
 	_env.adjustment_color_correction = _grade_texture(p.grade) if _grade_on else null
@@ -89,8 +103,8 @@ func apply(index: int) -> void:
 	_env.glow_hdr_threshold = 1.2
 	_env.fog_light_color = p.fog_color
 	_env.fog_density = p.fog_density
-	_clouds.visible = p.clouds > 0.0   # ombre di nuvole (cloud_shadows.gd): niente col cielo coperto
-	_clouds.modulate.a = p.clouds
+	_env.fog_enabled = not debug_off.get("fog", false)
+	_clouds.strength = 0.0 if debug_off.get("clouds", false) else p.clouds   # ombre di nuvole (cloud_shadows.gd): niente col cielo coperto
 
 
 ## Correzione colore: curve per canale da tre toni (ombre, medi, luci); vuoto = nessuna.

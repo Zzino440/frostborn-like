@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Misura le prestazioni sul telefono collegato (USB, debug USB attivo) con la sonda game/systems/debug/perf_probe.gd.
+# Uso (Git Bash, dalla radice del progetto): tools/godot/probe_android.sh [vk|gl]
+#   vk = renderer del progetto (Mobile, Vulkan); gl = esporta una variante Compatibility (OpenGL) senza toccare il progetto.
+# Esporta l'APK di debug, riavvia adb (l'export lo spegne), installa, attiva la sonda, avvia il gioco, salva gli
+# screenshot chiesti dalla sonda e stampa le righe PERF. Alla fine toglie il file che attiva la sonda.
+# Le prove si scelgono nella lista `steps` di perf_probe.gd. Regole e storico: docs/optimization.md.
+set -u
+cd "$(dirname "$0")/../.."
+MODE="${1:-vk}"
+A="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
+P=com.example.frostbornlike
+OUT=../frostborn-like-builds/android
+APK="$OUT/frostborn-like-$MODE.apk"
+SHOTS="$OUT/probe"; mkdir -p "$SHOTS"
+
+BAK="$(mktemp)"; cp project.godot "$BAK"
+# Senza vsync (Swappy è già spento nel progetto, 2026-12-14): con il vsync i FPS restano agganciati a 120/n e la GPU rallenta
+# per riempire l'attesa, e prove diverse danno tutte lo stesso tempo (docs/optimization.md)
+sed -i 's|^\[display\]|&\n\nwindow/vsync/vsync_mode=0|' project.godot
+[ "$MODE" = gl ] && sed -i 's|^renderer/rendering_method="mobile"|&\nrenderer/rendering_method.mobile="gl_compatibility"|' project.godot
+bash tools/godot/export_android.sh "$APK" 2>&1 | grep -E "Parse Error|Failed to load script"
+cp "$BAK" project.godot; rm -f "$BAK"
+
+"$A" kill-server >/dev/null 2>&1; "$A" start-server >/dev/null 2>&1
+timeout 30 "$A" wait-for-device || { echo "Telefono non trovato: cavo, debug USB, autorizzazione sul telefono"; exit 1; }
+"$A" install -r "$APK" | tail -1
+"$A" shell run-as $P touch files/perf_probe
+"$A" shell am force-stop $P; "$A" logcat -c
+"$A" shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+
+taken=""
+for _ in $(seq 1 150); do
+  sleep 2
+  L=$("$A" logcat -d -s godot:V)
+  for t in $(echo "$L" | grep -oE "PERF screenshot [a-z0-9_]+" | awk '{print $3}'); do
+    case " $taken " in *" $t "*) ;; *) sleep 1; "$A" exec-out screencap -p > "$SHOTS/$MODE-$t.png"; taken="$taken $t"; echo "screenshot $SHOTS/$MODE-$t.png";; esac
+  done
+  echo "$L" | grep -q "PERF fine" && break
+  echo "$L" | grep -qE "SCRIPT ERROR|Parse Error" && break
+done
+"$A" logcat -d -s godot:V | grep -E "PERF|SCRIPT ERROR|Parse Error|OpenGL API|Vulkan [0-9]" | grep -v "PERF screenshot" | sed -E 's/^.*godot\s*:\s*//'
+"$A" shell run-as $P rm -f files/perf_probe

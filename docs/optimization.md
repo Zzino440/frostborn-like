@@ -1,0 +1,172 @@
+# Ottimizzazione (prestazioni su telefono)
+
+## In breve
+
+- Telefono di prova: OPPO Reno10 5G (CPH2531), Android 15, GPU **Mali-G68 MC4**, schermo 2412×1080 (logico 1608×720).
+- Obiettivo: **30 FPS stabili** come base; più avanti **60 FPS** come opzione «Prestazioni» nelle Impostazioni.
+- Primo APK (2026-12-14): **8–9 FPS**, tutto per la GPU (CPU sotto 3 ms). Causa: lo **shader del terreno** di Terrain3D, che legge fino a 16 texture per pixel su 2,6 milioni di pixel.
+- Fatto: shader del terreno nostro (`game/world/terrain/terrain_light.gdshader`), attivo nel gioco su PC e telefono; APK senza asset non usati (`tools/godot/export_android.sh`). Risoluzione 3D a 1440 px di larghezza: sul telefono da 22 a 40 FPS. Qualità grafica, risoluzione 3D, limite FPS e antialiasing nelle Impostazioni; scheda Grafica nel menu Cheat per le prove (vedi «Qualità grafica»).
+
+### Cosa ha fatto guadagnare di più (telefono di prova, 2026-12-14)
+
+| Passo | Prima → dopo | Perché |
+|---|---|---|
+| **Shader del terreno nostro** (`terrain_light.gdshader`) al posto di quello completo di Terrain3D | 8–9 → 20 FPS (GPU 104–133 → 45 ms) | il completo legge fino a 16 texture per pixel (4 vertici × colore, normal, più proiezione e variazione macro); il nostro una lettura per ciascuna delle 3 texture, e solo di quelle presenti attorno al pixel |
+| **Risoluzione 3D a 1440 px** (scala 0,6 sul telefono) | 22 → 40 FPS | il telefono disegna a 2412×1080: il costo del terreno segue i pixel |
+| **Ombre delle nuvole dentro lo shader del terreno** (non più un `Decal`) + **normal map del terreno spente** | 39 → 45–48 FPS (fotogramma 26 → 21–22 ms) | il Decal ridisegnava tutto il terreno una seconda volta (~4 ms); le normal map costavano ~1,6 ms senza differenza a vista |
+
+La lezione: **sul telefono il terreno è il costo grosso, ed è il fragment shader per pixel**. Plugin, mesh, LOD, tassellazione, ombre proiettate dal terreno non contano. Prima di aggiungere qualcosa che si disegna sopra il terreno (decal, effetti a tutto schermo) o una texture in più, misurarlo sul telefono. Regole per chi lavora sul terreno: [world.md](world.md) → «Shader del terreno nel gioco».
+
+## Come si misura
+
+- `tools/godot/export_android.sh` → APK di debug in `../frostborn-like-builds/android/` (esclude playground e asset che il gioco non cita).
+- Sonda `game/systems/debug/perf_probe.gd` (autoload `PerfProbe`, solo build di debug), lanciata da `bash tools/godot/probe_android.sh [vk|gl]` (skill `prestazioni-telefono`): parte se sul telefono esiste `user://perf_probe` (`adb shell run-as com.example.frostbornlike touch files/perf_probe`; toglierlo con `rm`). Aspetta 8 s, spegne il **vsync**, poi per ogni prova della lista `steps` misura 6 s (dopo 2 s di assestamento) e scrive nel log righe `PERF <prova> fps … gpu … ms`; con un terzo campo nella prova chiede uno screenshot (`PERF screenshot <nome>`). Leggere con `adb logcat -s godot`. Il PG deve stare fermo.
+- **Vsync e Swappy spenti nelle misure**: `probe_android.sh` esporta l'APK di misura con `vsync_mode=0` (poi rimette `project.godot`); Swappy dal 2026-12-14 è spento nel progetto. Con Swappy acceso (allora default del progetto) i FPS restano agganciati a 60/30/20 e la GPU rallenta per riempire l'attesa: prove diverse danno tutte 20 FPS e 45 ms. Spegnere il vsync dalla sonda non basta. **Le misure prima di questa correzione (sezioni sotto, salvo l'ultima) sono inaffidabili** nei confronti fra prove vicine.
+- **Calore**: lo stesso riferimento passa da 104 a 124 ms nel giro di due minuti; ripetere la prova di riferimento in fondo e misurare a telefono freddo.
+- **adb si scollega dopo ogni export**: l'export headless di Godot spegne `adb` quando si chiude (impostazione editor `export/android/shutdown_adb_on_exit`). Dopo l'export: `adb kill-server`, `adb start-server`, `adb wait-for-device`, poi installare.
+
+## Misure (2026-12-14, vsync spento salvo dove detto)
+
+| Prova | Vulkan (Mobile) | OpenGL (Compatibility) |
+|---|---|---|
+| Com'era (shader completo di Terrain3D) | 9 FPS, GPU 104 ms | 10 FPS |
+| Shader `lightweight` di Terrain3D | 21 FPS, GPU 43 ms | 25 FPS |
+| `lightweight` + risoluzione 3D 0,85 | 26 FPS | 32 FPS |
+| `lightweight` + risoluzione 3D 0,75 | 28 FPS | 32 FPS |
+| Senza terreno (riferimento) | 43 FPS, GPU 18 ms | 33 FPS |
+
+Col vsync, spegnendo una cosa alla volta (shader completo): ombre, nebbia, correzione colore, tonemap, particelle, alberi e rocce, PG e HUD pesano poco o nulla; ombre delle nuvole (decal) fino a −20 ms ma misura instabile; opzioni del materiale di Terrain3D (auto shader, dual scaling, macro variation, projection: già spente), tassellazione, `mesh_size`, `mesh_lods`, `vertex_spacing`, ombre proiettate dal terreno: nessun effetto. Terreno grigio (senza texture): 104 → 77 ms in Vulkan, 99 → 39 ms in OpenGL.
+
+## Decisioni
+
+- **Terrain3D resta**: il costo è lo shader, non il plugin; toglierlo vorrebbe dire rifare strumenti di pittura, felci e collisioni senza guadagno.
+- **Shader del terreno nostro** `game/world/terrain/terrain_light.gdshader` (dal `lightweight` di Terrain3D): vertex uguale, fragment per le nostre 3 texture (erba 0, terra 1, sottobosco 2) con una lettura ciascuna, `normal_maps` accendibile (3 o 6 letture invece di 4–16), niente variazione macro, AO, proiezione. Lo mette `GameMap._ready` sul materiale del terreno di ogni mappa, **su PC e telefono** (l'utente vuole vedere sul PC il gioco come sul telefono); nell'editor resta lo shader completo, che serve per dipingere.
+- **Risoluzione 3D a 1440 pixel di larghezza, ingrandita bilineare** (2026-12-14; FSR1 c'è solo nel renderer Forward+: nel Mobile Godot avvisa e torna al bilineare, quindi le misure «con FSR» erano bilineari): `Settings` → `QUALITY_WIDTH` (era `main.gd`), scala = 1440 / larghezza della finestra (fra 0,5 e 1), ricalcolata se la finestra cambia; l'interfaccia resta nativa. Telefono 2412 → 0,6 (da 22 a 40 FPS, tetto del vsync), PC 1920 → 0,75. Su PC e telefono, per lo stesso aspetto. Poi: opzione Qualità/Prestazioni nelle Impostazioni.
+- **Swappy spento nel progetto** (2026-12-14, `display/window/frame_pacing/android/enable_frame_pacing=false`): Swappy legge `Engine.max_fps` solo all'avvio, quindi il Limite FPS cambiato a gioco aperto restava a 30 fino al riavvio (provato: 30 → riavvio → 52 FPS). Senza Swappy il limitatore di Godot cambia subito; a 120 Hz 30 e 60 sono multipli esatti del refresh. Si perde l'adattamento automatico (con 60 scelto Swappy scendeva da solo a 30 quando non ce la faceva).
+- **Lo shader del terreno legge solo le texture presenti** sui 4 vertici attorno al pixel (−2 ms).
+- **APK snello**: si esporta tutto tranne playground e modelli, suoni e icone di `assets/` che nessun file del gioco cita (le esclusioni si ricalcolano a ogni export); 143 → 99 MB. La selezione per dipendenze di Godot è stata scartata: perde in silenzio i `preload` degli script e altre dipendenze (capelli, barba).
+- Lo shader `lightweight` così com'è mostrava solo terra: considera sempre acceso l'auto-shader, e nella base il control map ha il bit «auto» ma `auto_shader_enabled` è spento (lo shader completo allora lo ignora); su terreno piano l'auto-shader dà tutta la seconda texture (terra). Nel nostro shader: uniform `auto_shader = false`. Con la correzione lo shader nuovo è uguale a vista al completo (screenshot dal telefono, 2026-12-14).
+
+## Misure shader nuovo (2026-12-14, Vulkan)
+
+- Shader nuovo **45 ms di GPU** contro 118–133 dello shader completo (stesso fotogramma, stessa scena): 20 FPS contro 7–8.
+- Normal map spente, luce Lambert senza speculare, terreno che non riceve ombre: nessun guadagno misurabile. Le letture delle texture non sono più il collo di bottiglia.
+- Risoluzione 3D: nella prima serie 0,85 → 36 ms (24 FPS); nella seconda, col telefono già caldo da 40 minuti di prove, tutte le risoluzioni (fino a 0,6) restano a 42–45 ms e 20 FPS esatti, e lo stesso riferimento a fine serie sale a 82 ms. Causa trovata: Swappy (vedi «Come si misura»), più il calore.
+
+## Misure senza Swappy (2026-12-14, Vulkan, shader nuovo)
+
+| Prova | GPU | FPS |
+|---|---|---|
+| Shader nuovo | 44 ms | 20 |
+| Senza terreno (né felci) | 20 ms | 41 |
+| Terreno a colore fisso | 31 ms | 28 |
+| Senza felci | 45 ms | 20 |
+| Terreno non fa ombra | 44 ms | 20 |
+| Risoluzione 3D 0,75 | 30 ms | 28 |
+| Shader completo | 127 ms | 7,5 |
+| Shader nuovo ripetuto, dopo il completo | 82 ms | 11 (calore) |
+
+- Il terreno costa ~24 ms: ~13 ms le texture (nuovo contro colore fisso), ~11 ms il resto (luce, ombre ricevute, nebbia per pixel, griglia).
+- Il costo segue i pixel: risoluzione 0,75 → −14 ms. Felci e ombre proiettate dal terreno: niente.
+- **Senza terreno la scena costa già 20 ms**: per i 60 FPS (16,7 ms) va alleggerito anche il resto, non solo il terreno.
+- Lo shader completo scalda il telefono: metterlo per ultimo o non provarlo.
+
+Seconda serie senza Swappy (stessa giornata, riferimento 44 → 45 ms a fine serie):
+
+| Prova | GPU | Risparmio |
+|---|---|---|
+| Terreno luce Lambert | 43,5 ms | −0,5 |
+| Terreno senza normal map | 41,5 ms | −2,5 |
+| Terreno senza ombre ricevute | 42,4 ms | −1,6 (ma spariscono le ombre degli alberi sul terreno: no) |
+| Terreno con tutte e 3 | 39,2 ms | −5 |
+| Ombre del sole spente | 40,9 ms | −3 |
+| Nebbia spenta | 43,8 ms | 0 |
+| Decal delle nuvole spento | 40,6 ms | −3,4 |
+
+- Nessuna leva sola vale quanto la risoluzione (0,75 → −14 ms). Nel terreno pesa la lettura delle texture (~13 ms): prossimo passo leggere solo le 2 texture che servono al pixel invece di tutte e 3, texture a 512, normal map spente.
+- Shader che salta le texture assenti sui 4 vertici (`continue` nel ciclo, nel gioco): 44,6 → 42,8 ms. Senza normal map 41,1; senza normal a risoluzione 0,85 → 33,4 ms (26 FPS), a 0,8 → 30,4 ms (28 FPS). Il fotogramma dura sempre ~5 ms più della GPU misurata. Texture a 512 non fatte: a questa distanza la GPU usa già il mip da 512 o meno.
+- Il telefono disegna a 2412×1080 (la finestra di Godot è nativa; 1608×720 è solo la misura logica della UI): ogni passaggio 3D lavora su 2,6 milioni di pixel. È la causa di fondo: il costo segue i pixel.
+- Confermato: finestra 2412×1080. Risoluzione 3D (shader nuovo, normal map accese): 1,0 → 22 FPS (41 ms); **0,6 → 41 FPS** (20,5 ms), uguale con FSR; 0,53 → 40 FPS, nessun guadagno in più. A 40 FPS si tocca il tetto del vsync: questo telefono in Vulkan non accetta il vsync spento (avviso «V-Sync mode Disabled is not available») e lo schermo a 120 Hz aggancia a 120/n (60, 40, 30…). Sotto 0,6 il costo vero non si vede. A vista 0,6 è appena più morbido (screenshot `probe/vk-r060*.png`; la differenza con «FSR» era solo impressione: FSR non c'è nel Mobile).
+
+## Verso i 60 FPS (2026-12-14, scala 0,6, senza Swappy)
+
+Tutti i tagli insieme (ombre del sole, ombre su 1 fascia, decal delle nuvole, normal map del terreno, UI nascosta) e poi uno alla volta riacceso. Si guarda il fotogramma: per i 60 serve ≤ 16,7 ms.
+
+| Prova | Fotogramma | FPS |
+|---|---|---|
+| Gioco com'è | 25,9 ms | 39 |
+| Tutto tagliato | 17,5 | 57 |
+| Tutto tagliato, scala 0,5 | 16,7 | 60 |
+| …tranne ombre del sole | 21,0 (+3,5) | 48 |
+| …tranne ombre su 1 fascia | 18,0 (+0,5) | 56 |
+| …tranne decal delle nuvole | 21,5 (+4) | 47 |
+| …tranne normal map | 19,1 (+1,6) | 52 |
+| …tranne UI nascosta | 18,3 (+0,8) | 55 |
+
+- Le due voci grosse: **decal delle nuvole (~4 ms)** e **ombre del sole (~3,5 ms)**. Il fotogramma resta ~5 ms sopra il tempo GPU misurato anche senza UI (causa da capire).
+- Prove lente: un passo durava minuti invece di 12 s (timer della sonda rallentati, forse `Engine.time_scale` del fermo immagine; ora i timer della sonda lo ignorano). Il PG era stato spostato durante la serie: valori indicativi.
+
+Dopo i primi tagli (2026-12-14): **ombre delle nuvole disegnate dallo shader del terreno** invece del Decal (`cloud_shadows.gd` passa texture e scorrimento al materiale del terreno; ora scuriscono solo il terreno, non alberi e PG) e **normal map del terreno spente** di default. Gioco 39 → 45–48 FPS (fotogramma 26 → 21–22 ms).
+
+| Prova | Fotogramma | FPS |
+|---|---|---|
+| Ombre del sole su 1 / 2 / 4 fasce, portata 35 m | 22,1 / 22,2 / 22,3 ms | 45 |
+| Ombre del sole spente | 19,8 | 50 |
+
+- Fasce e portata delle ombre non cambiano nulla: costa il passaggio delle ombre in sé (~2,5 ms). Restano come sono (4 fasce, 60 m).
+- Il fotogramma resta ~5 ms sopra la GPU misurata: sospetto il passaggio finale a risoluzione piena (tonemap **AgX**, il più pesante, più regolazioni di colore) su 2,6 milioni di pixel. Da misurare.
+- Le prove lente erano lo **schermo bloccato**: l'export dura ~5 minuti, il telefono si blocca, il gioco parte dietro il blocco e resta in pausa finché lo si sblocca.
+
+Resa colore (2026-12-14, scala 0,6; luce A: tonemap AgX + regolazioni saturazione/contrasto):
+
+| Prova | Fotogramma | GPU | FPS |
+|---|---|---|---|
+| Gioco (AgX + regolazioni) | 22,6 ms | 17,6 | 44 |
+| Filmic | 21,5 | 16,5 | 47 |
+| ACES | 21,9 | 16,9 | 46 |
+| Lineare | 20,9 | 16,0 | 48 |
+| Regolazioni spente | 20,7 | 16,4 | 48 |
+| Lineare + regolazioni spente | 19,3 | 14,9 | 52 |
+| Ombre del sole spente + scala 0,5 | 17,6 | 12,4 | 57 |
+
+- Il fotogramma è ~5 ms sopra la GPU perché col vsync obbligato (120 Hz) ogni fotogramma aspetta lo scatto successivo: con la GPU a 15–17 ms alcuni fotogrammi prendono 16,7 ms, altri 25. **Per 60 FPS fermi la GPU deve stare intorno ai 12 ms** (oggi 17,6).
+- Filmic al posto di AgX: a vista più chiaro e saturo (esposizione e bianco tarati per AgX, da ritarare).
+- Restano da capire i ~20 ms della scena senza terreno (alberi, PG, post-processing, particelle): servono per i 60 FPS.
+
+## Qualità grafica (2026-12-14)
+
+Deciso con l'utente (skill `miglioramento-ux-ui`, prototipo di confronto): pochi comandi chiari per il giocatore, gli interruttori fini solo nel debug.
+- **Impostazioni → Gioco e grafica** (`Settings`, salvate in `user://settings.cfg`):
+  - **Qualità** Bassa / Media / Alta (predefinita Alta). Alta = come oggi (AgX con regolazioni, ombre del sole, 3D a 1440 px). Media = resa colore Filmic senza regolazioni, esposizione × `Ambience.FAST_EXPOSURE` per restare vicina ad AgX (misura: −2,7 ms). Bassa = come Media, senza ombre del sole (−3,5 ms) e 3D a 1200 px. Le applica `Ambience.apply` (si riapplica a ogni `Settings.changed`).
+  - **Risoluzione 3D** 50–100 % a passi del 5 %: spostarla rende la qualità «Personalizzata» (nessun pulsante acceso); scegliere una qualità la riporta al suo valore.
+  - **Limite FPS** 30 / 60 (predefinito 30: con Alta il telefono di prova sta fra 40 e 48 e il vsync lo farebbe saltare fra 40 e 60; fermo a 30 è più regolare e scalda meno). `Engine.max_fps`; cambia subito, a gioco aperto.
+  - **Antialiasing** sì/no (predefinito sì, chiesto dall'utente per lo sfarfallio dei rami): MSAA 2× sul 3D. Da misurare sul telefono; sugli aghi in alpha scissor l'MSAA da solo non basta, serve l'alpha-to-coverage nei materiali (prossimo passo).
+  - **Mostra FPS** (predefinito sì nelle build di debug, no in quelle di rilascio, dove si vede solo la riga degli FPS; F3 lo cambia).
+- **Menu Cheat → Grafica** (solo debug, non salvato): tempi del fotogramma e della GPU in diretta e un interruttore per ombre del sole, ombre di nuvole, resa colore, regolazioni colore, nebbia e normal map del terreno (chiavi `Ambience.debug_off`). Serve per provare sul telefono senza riesportare.
+- Valutato e lasciato fuori: **risoluzione di tutto lo schermo** (interfaccia compresa: < 1 ms di guadagno, scritte sfocate); **preset di debug nel pannello del giocatore** (sostituiti dagli interruttori nel Cheat); ombre su meno fasce (nessun guadagno misurato).
+
+## Riscaldamento degli shader (2026-12-14)
+
+- **Problema**: il primo colpo su un albero, solo la prima volta, dava sul telefono un fotogramma da 121 ms con 7 pipeline preparate al volo, poi ~1,7 s a 52–73 ms (GPU 41–54 ms invece di ~18), e qualche secondo dopo un altro picco da 129 ms con 5 pipeline (la caduta). Godot 4.7 prepara la pipeline di un materiale la prima volta che lo disegna e, finché non è pronta, usa una versione generica più lenta. Sul PC le stesse 7 pipeline arrivano al primo colpo (picco da 57 ms): particelle degli aghi e, solo al colpo vero sul tronco (luce e ombre del posto), altre 5; le particelle create a mano in un punto qualsiasi non le preparano tutte.
+- **Correzione**: schermata di caricamento `game/ui/loading/loading_screen.tscn` (`LoadingScreen.cover`, chiamata da `main.gd` all'avvio e a ogni ingresso in una mappa, con `PlayerCamera.snap` prima). Sotto la copertura colpisce copie temporanee di ogni albero e roccia della mappa davanti al PG, una con un colpo normale e una col colpo finale (particelle, caduta, ceppo, rottura), col bus SFX muto e il PG fermo; finisce quando per 1 s non si prepara più nessuna pipeline (massimo 4 s), poi resta finché il gioco non gira fluido (15 fotogrammi di fila sotto i 40 ms, massimo 8 s): sul telefono, dopo l'ultima pipeline richiesta, la GPU restava ~3 s a 45–55 ms mentre Godot le preparava in sottofondo (log del 2026-12-14; dopo, nessun picco in partita). Le copie sono `duplicate` **senza segnali**: con i segnali il colpo finale segnava come tagliato l'albero vero nel salvataggio.
+- **Verifica**: nelle build di debug ogni fotogramma oltre 50 ms finisce nel log (`PICCO … ms: pipeline preparate al volo +N, script, fisica, GPU`, da `debug_overlay.gd`; sul telefono `adb logcat -d | grep PICCO`). Sul PC, dopo il riscaldamento, raccolta di albero e roccia senza pipeline nuove; copertura ~2 s all'avvio su PC.
+- Una cosa nuova che compare in gioco (nemico, effetto, oggetto in mano con materiale nuovo) va aggiunta al riscaldamento se il log mostra pipeline al primo uso.
+
+## Da decidere
+
+- **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.
+
+- **Vulkan o OpenGL (Compatibility)**: OpenGL rende ~15% in più con lo shader leggero ma schiarisce i colori (luce da ritarare). Da rimisurare con lo shader nostro.
+- **Risoluzione 3D** (`scaling_3d_scale`) sotto 1 sul telefono: 0,85 è il primo candidato.
+- **Normal map del terreno** accese o spente.
+- **Texture del terreno a 512** invece di 1024 (meno banda; con la camera a 14 m si vede poco).
+- **ASTC invece di ETC2**: oggi l'APK ha solo texture ETC2.
+- Esposizione di Media e Bassa (`FAST_EXPOSURE`) ritarata a vista sul telefono; costo dell'antialiasing e alpha-to-coverage sugli aghi.
+
+## Piano
+
+1. ~~Shader del terreno nostro: misura e confronto a vista~~ (fatto il 2026-12-14: 8 → 20 FPS, a vista uguale).
+2. Texture del terreno a 512, rimisura.
+3. Scelta Vulkan / OpenGL e risoluzione 3D sul telefono.
+4. Verso i 60 FPS: rimisurare aghi dei pini (alpha), ombre, decal delle nuvole e nebbia col budget di 16 ms; carta di riserva: terreno cotto in mesh (`Terrain3D.bake_mesh`) con una texture di colore pre-mescolata.
+5. Prova lunga (10+ minuti) per il calore.

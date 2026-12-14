@@ -46,6 +46,7 @@ L'editor tiene in memoria `.tres` e `.tscn` e, salvando, li riscrive con la sua 
 | Suoni d'ambiente di una mappa (vento in loop, raffiche, uccelli e altri versi a caso) da registrazioni CC0, fino al nodo `AmbientSound` della mappa | `asset-ambience` |
 | Approvare un candidato e archiviarlo | `asset-approve` |
 | Pulire output generati non più usati (anteprima + conferma, nel Cestino) | `pulizia` |
+| APK Android, prova sul telefono collegato e misura delle prestazioni (sonda `PerfProbe`, una cosa spenta alla volta, screenshot dal telefono) | `prestazioni-telefono` |
 
 Regole comuni:
 - Prima di generare: `server_info` di comfy-mcp; ComfyUI deve essere avviato da Comfy Desktop (porta 8188). Se è spento, chiedi all'utente di avviarlo, non lanciarlo tu.
@@ -83,6 +84,7 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 - Verso il giocabile: roadmap in `TODO.md` → "Verso il giocabile" (fatto: zaino + HUD, raccolta, raccolta a mano di rami e sassi, crafting minimo di piccone/accetta/lancia con barra, suoni e notifiche, provato con F5 (2026-12-12), tasto C → `docs/gameplay.md` → "Crafting"; prossimo: prima costruzione nella base).
 - Costruzione della base e salvataggio (branch `feature/building`, 2026-12-14): recinto spianato attorno allo spawn, pavimenti e muri in legno segnaposto, smantella con rimborso, casetta iniziale, modalità Costruisci (tasto B); un solo personaggio salvato in JSON. Prove headless passate, da provare con F5 → `docs/gameplay.md` → "Base: costruzione e salvataggio", `docs/ui.md` → "Costruzione", `TODO.md` → "Costruzione, seguito".
 - Base persistente (2026-12-14, branch `feature/persistent-base`): alberi, rocce e raccoglibili della base non tornano (stato in `world.base` del salvataggio), secco e spezzato lasciano il ceppo, nel recinto 7 pini e 3 rocce su cui costruire (il ceppo sotto il pezzo sparisce), menu cheat F1 solo in debug; prove headless passate, da provare con F5; ceppo `tree_pine_stump` v01 (concept, modello TRELLIS) approvato e in `tree_pine_stump.tscn` → `docs/gameplay.md` → «Base persistente», `docs/ui.md` → «Menu cheat», `TODO.md`.
+- Prestazioni sul telefono (2026-12-14): APK di debug snello (`tools/godot/export_android.sh`), primo APK a 8–9 FPS per lo shader del terreno; shader leggero nostro `terrain_light.gdshader` e risoluzione 3D a 1440 px (da 22 a 40 FPS sul telefono di prova), su PC e telefono; nelle Impostazioni qualità Bassa/Media/Alta, risoluzione 3D, limite FPS (30 di base) e antialiasing, scheda Grafica nel menu Cheat (da provare); schermata di caricamento con artwork, consigli e barra che riscalda gli shader (niente calo al primo colpo); prossimo: alpha-to-coverage sugli aghi → `docs/optimization.md`, skill `prestazioni-telefono`.
 - Da fare: `TODO.md` → "Prossimi lavori".
 
 ## GodotPrompter

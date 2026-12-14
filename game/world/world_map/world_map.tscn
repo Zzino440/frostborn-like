@@ -235,7 +235,7 @@ theme_override_constants/separation = 14
 layout_mode = 2
 
 [node name="Pad" type="Control" parent="UI/Root/Modal/Panel/Content/Header"]
-custom_minimum_size = Vector2(56, 0)
+custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 mouse_filter = 2
 
@@ -250,15 +250,21 @@ horizontal_alignment = 1
 vertical_alignment = 1
 uppercase = true
 
-[node name="Close" type="Button" parent="UI/Root/Modal/Panel/Content/Header"]
+[node name="CloseBox" type="MarginContainer" parent="UI/Root/Modal/Panel/Content/Header"]
+layout_mode = 2
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 4
+
+[node name="Close" type="Button" parent="UI/Root/Modal/Panel/Content/Header/CloseBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 tooltip_text = "Chiudi"
 focus_mode = 0
-theme_type_variation = &"IconButton"
+theme_type_variation = &"CloseButton"
 icon = ExtResource("10")
 icon_alignment = 1
+expand_icon = true
 
 [node name="Body" type="HBoxContainer" parent="UI/Root/Modal/Panel/Content"]
 layout_mode = 2

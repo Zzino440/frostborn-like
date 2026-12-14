@@ -28,6 +28,11 @@ func _ready() -> void:
 		_focus = target.global_position
 
 
+## Subito sul bersaglio, senza inseguirlo (il PG messo in un punto nuovo della mappa).
+func snap() -> void:
+	_focus = target.global_position
+
+
 ## Entra o esce dalla vista di costruzione: si allarga e si alza in `build_tween` s; `area` limita lo spostamento.
 func set_build_view(on: bool, area := AABB()) -> void:
 	if on == _building:

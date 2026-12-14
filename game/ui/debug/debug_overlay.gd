@@ -1,17 +1,49 @@
 extends CanvasLayer
 ## Pannello prestazioni per il playground: FPS, tempo frame, draw call, memoria video, risoluzione.
-## F3 mostra/nasconde. Si aggiorna due volte al secondo per essere leggibile.
+## Si vede se è acceso «Mostra FPS» nelle Impostazioni (F3 lo cambia); fuori dal debug solo la riga degli FPS.
+## Si aggiorna due volte al secondo per essere leggibile.
 
 @onready var _label: Label = $Label
 var _t := 0.0
 
 
+func _ready() -> void:
+	if OS.is_debug_build():
+		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	Settings.changed.connect(func(): visible = Settings.get_show_fps())
+	visible = Settings.get_show_fps()
+
+
+## Fotogrammi lenti nel log (solo debug, anche a overlay spento): durata e pipeline della GPU preparate al volo nel
+## fotogramma (Godot le prepara la prima volta che disegna un materiale: sul telefono è il calo «solo la prima volta»).
+const SPIKE_MS := 50.0
+var _pipelines := 0
+
+
+func _log_spike(delta: float) -> void:
+	var now := 0
+	for info in [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW,
+			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]:
+		now += RenderingServer.get_rendering_info(info)
+	if delta * 1000.0 > SPIKE_MS:
+		print("PICCO %.0f ms: pipeline preparate al volo +%d, script %.1f ms, fisica %.1f ms, GPU %.1f ms" % [
+			delta * 1000.0, now - _pipelines, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+			RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())])
+	_pipelines = now
+
+
 func _process(delta: float) -> void:
+	if OS.is_debug_build():
+		_log_spike(delta)
 	_t += delta
 	if _t < 0.5:
 		return
 	_t = 0.0
 	var vp := get_viewport()
+	if not OS.is_debug_build():
+		_label.text = "FPS %d" % Engine.get_frames_per_second()
+		return
 	_label.text = "FPS %d  (%.1f ms)\ndraw call %d   primitive %dk\nVRAM %d MB\n%s  %s" % [
 		Engine.get_frames_per_second(),
 		1000.0 / maxf(Engine.get_frames_per_second(), 1.0),
@@ -25,4 +57,4 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_F3:
-		visible = not visible
+		Settings.set_show_fps(not visible)

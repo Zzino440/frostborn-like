@@ -26,6 +26,10 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 
 ## Prossimi lavori
 
+- [ ] **Ombre delle nuvole anche su alberi e PG** (rinuncia del 2026-12-14 per le prestazioni: oggi scuriscono solo il terreno): da riprovare quando il gioco ha margine sul telefono (dopo alpha-to-coverage, aghi e il resto della strada verso i 60 FPS). Strade e versione Decal (commit `7ba017f`) in `docs/optimization.md` → «Da decidere».
+
+- [ ] **Zaino e Crafting a tutto schermo velato** (come le Impostazioni, 2026-12-14): prima sul canvas (InventarioD, CraftingD), poi in Godot con le misure nel tema (`docs/ui.md` → «Menu a tutto schermo velato»).
+
 - [ ] **Mappa del mondo, seguito** (2026-12-14, branch `feature/world-map`; fatto il giro base → mappa del mondo → zona → ritorno con plastico segnaposto, base a 64 m, zona bosco di pini 48 m → `docs/world.md` → «Mappa del mondo: com'è fatta»): provarla con F5 (uscire nella nebbia, Torna, viaggio, modale, Entra, zona diversa a ogni ingresso, ritorno in base con i tagli rimasti; trascinare e pinch sul telefono); concept e modello del plastico e modellini dei luoghi (`asset-concept`, poi 3D); anteprime delle zone nella modale; icone dei minerali (mancano anche qui); musica che sfuma tra le mappe (autoload); felci e terreno generato nelle zone; teletrasporto del menu cheat verso le zone; scheda «Mappa del mondo» nel canvas UI da rivedere col gioco.
 
 - [ ] **Base persistente e menu cheat** (2026-12-14; fatto, prove headless passate → `docs/gameplay.md` → «Base persistente», «Costruire sopra», `docs/ui.md` → «Menu cheat»): provare con F5 (tagliare un pino nel recinto, costruirci sopra, chiudere e riaprire, F1); ceppo vero `tree_pine_stump` v01 fatto e in gioco (2026-12-14; da guardare con F5: altezza ~0,45 m, anelli del taglio poco leggibili); teletrasporto verso le altre mappe quando esistono.
@@ -99,7 +103,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
   Per provarlo: scaricare `pixal3d_int8_convrot.safetensors` (5,2 GB, `models/diffusion_models`, da huggingface.co/Comfy-Org/Pixal3D) e `moge_2_vitl_normal_fp16.safetensors` (631 MB, `models/geometry_estimation`, da huggingface.co/Comfy-Org/MoGe); riscaricare il template e confrontare sullo stesso concept.
 
 - [ ] **Rivedere il budget complessivo del gioco** quando sapremo quanti modelli e asset ci saranno (oggetti × varianti di materiale, ambiente, personaggi).
-  Oggi: budget per singolo modello in `art/style-guide.md` → "Budget modelli 3D" (piccone 0,22 MB). Da stimare: peso dell'APK e VRAM per scena.
+  Oggi: budget per singolo modello in `art/style-guide.md` → "Budget modelli 3D" (piccone 0,22 MB). APK Android di debug 99 MB il 2026-12-14 (`tools/godot/export_android.sh`; 143 MB con tutte le risorse): circa metà sono texture ETC2 1024² da 1,4 MB l'una, soprattutto normal map dei capi; prima leva: normal map a 512 sul mobile. Da stimare: VRAM per scena.
   Leve se si sfora: atlas di texture condivise tra oggetti simili, varianti di materiale che riusano la mesh e cambiano solo il colore, `size_limit` delle texture nell'import di Godot, LOD sugli oggetti grandi.
 
 - [ ] **Passi**: sentire con F5 i passi sull'erba (volume `volume_db` di `Footsteps` in `player.tscn`, a tempo coi piedi); sentire anche il sottobosco (7 passi a strati: erba + scricchiolio) e decidere la terra (per ora usa l'erba) → `docs/gameplay.md` → "Passi".

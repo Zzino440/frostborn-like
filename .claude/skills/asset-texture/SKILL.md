@@ -45,6 +45,7 @@ Mostra albedo ripetuta 3×3 + le 4 mappe affiancate e chiedi l'approvazione. **N
 5. Mostra lo screenshot e aggiorna "Stato del lavoro" in CLAUDE.md. Per giudicare scala e ripetizione all'altezza del personaggio, l'utente può camminarci sopra in `playground/sandbox/sandbox.tscn` (F6): usa lo stesso `game/world/terrain/terrain_assets.tres` e gli stessi dati, non serve aggiungere nulla.
 
 ## Problemi noti
+- **Texture nuova che nel gioco non si vede** (nell'editor sì): in gioco il terreno usa `game/world/terrain/terrain_light.gdshader`, che legge solo le texture 0–2 (`for (int id = 0; id < 3; id++)` nel fragment). Per una quarta alzare il limite e rimisurare sul telefono (skill `prestazioni-telefono`); regole in `docs/world.md` → «Shader del terreno nel gioco».
 - Klein Edit **non** toglie le giunture (la linea resta e i colori si spostano a bande): usare `tile.py`.
 - `tile.py` sfuma la croce centrale: va bene per superfici uniformi; con elementi grandi (pietre grosse, radici) può mostrare doppi contorni → scegliere un candidato più fine o rigenerare.
 - Normal map importata con `compress/normal_map` attivo → Godot la comprime in RG e la roughness nell'alfa si perde: tenerlo a 2 (disattivato).

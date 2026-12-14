@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://b3n4ei7i13565" path="res://game/player/player_camera.gd" id="3"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/hud.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://game/ui/debug/debug_overlay.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/ui/loading/loading_screen.tscn" id="loading"]
 
 [node name="Main" type="Node3D" unique_id=1453242897]
 script = ExtResource("1")
@@ -21,3 +22,5 @@ target = NodePath("../Player")
 [node name="Hud" parent="." unique_id=1744509868 instance=ExtResource("4")]
 
 [node name="DebugOverlay" parent="." unique_id=1773860251 instance=ExtResource("5")]
+
+[node name="LoadingScreen" parent="." instance=ExtResource("loading")]

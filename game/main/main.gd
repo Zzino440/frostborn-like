@@ -50,6 +50,8 @@ func _ready() -> void:
 		if is_finite(height):   # fuori dal terreno (NaN): resta al punto di partenza
 			_player.global_position = Vector3(p.x, height + 0.1, p.z)
 	SaveGame.track(_player)
+	$Camera.snap()
+	$LoadingScreen.cover(map, _player)
 	if data.is_empty():
 		SaveGame.save()   # primo avvio o partita nuova: il file c'è subito
 
@@ -114,6 +116,8 @@ func _on_place_entered(where: PlaceData) -> void:
 	map.queue_free()
 	_load_place(where)
 	_set_playing(true)
+	$Camera.snap()
+	$LoadingScreen.cover(map, _player)
 	SaveGame.save_soon()
 
 

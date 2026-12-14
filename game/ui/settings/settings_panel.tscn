@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
 
 [sub_resource type="Gradient" id="veil_gradient"]
-colors = PackedColorArray(0.04, 0.055, 0.067, 0.55, 0.016, 0.024, 0.031, 0.9)
+colors = PackedColorArray(0.04, 0.055, 0.067, 0.3, 0.016, 0.024, 0.031, 0.55)
 
 [sub_resource type="GradientTexture2D" id="veil"]
 gradient = SubResource("veil_gradient")
@@ -35,17 +35,15 @@ texture = SubResource("veil")
 expand_mode = 1
 
 [node name="Panel" type="PanelContainer" parent="."]
-custom_minimum_size = Vector2(760, 0)
+self_modulate = Color(1, 1, 1, 0.82)
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -380.0
-offset_top = -220.0
-offset_right = 380.0
-offset_bottom = 220.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"GlassPanel"
@@ -58,7 +56,7 @@ theme_override_constants/separation = 16
 layout_mode = 2
 
 [node name="Pad" type="Control" parent="Panel/Content/Header"]
-custom_minimum_size = Vector2(56, 0)
+custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 mouse_filter = 2
 
@@ -73,38 +71,78 @@ horizontal_alignment = 1
 vertical_alignment = 1
 uppercase = true
 
-[node name="Close" type="Button" parent="Panel/Content/Header"]
+[node name="CloseBox" type="MarginContainer" parent="Panel/Content/Header"]
+layout_mode = 2
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 4
+
+[node name="Close" type="Button" parent="Panel/Content/Header/CloseBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 tooltip_text = "Chiudi [Esc]"
 focus_mode = 0
-theme_type_variation = &"IconButton"
+theme_type_variation = &"CloseButton"
 icon = ExtResource("2")
 icon_alignment = 1
+expand_icon = true
 
-[node name="Body" type="VBoxContainer" parent="Panel/Content"]
+[node name="Body" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/separation = 40
+
+[node name="AudioCol" type="VBoxContainer" parent="Panel/Content/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="AudioTitle" type="Label" parent="Panel/Content/Body"]
+[node name="AudioTitle" type="Label" parent="Panel/Content/Body/AudioCol"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
+theme_override_font_sizes/font_size = 22
 text = "Audio"
 uppercase = true
 
-[node name="Audio" type="GridContainer" parent="Panel/Content/Body"]
+[node name="Audio" type="GridContainer" parent="Panel/Content/Body/AudioCol"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 6
+theme_override_constants/v_separation = 10
 columns = 4
 
-[node name="Hint" type="Label" parent="Panel/Content/Body"]
+[node name="Hint" type="Label" parent="Panel/Content/Body/AudioCol"]
 layout_mode = 2
 theme_type_variation = &"DimLabel"
+theme_override_font_sizes/font_size = 16
 text = "Effetti = colpi, raccolta, zaino e crafting. Ambiente = vento e uccelli."
+autowrap_mode = 3
+
+[node name="GraphicsCol" type="VBoxContainer" parent="Panel/Content/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="GraphicsTitle" type="Label" parent="Panel/Content/Body/GraphicsCol"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+theme_override_font_sizes/font_size = 22
+text = "Gioco e grafica"
+uppercase = true
+
+[node name="Graphics" type="GridContainer" parent="Panel/Content/Body/GraphicsCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="GraphicsHint" type="Label" parent="Panel/Content/Body/GraphicsCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
 
 [node name="Footer" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2
@@ -114,19 +152,22 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"DimLabel"
+theme_override_font_sizes/font_size = 16
 text = "Versione 0.1 (bozza)"
 
 [node name="Reset" type="Button" parent="Panel/Content/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(210, 48)
+custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 focus_mode = 0
+theme_override_font_sizes/font_size = 18
 text = "Ripristina predefinite"
 
 [node name="Back" type="Button" parent="Panel/Content/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 48)
+custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"AccentButton"
+theme_override_font_sizes/font_size = 20
 text = "Torna al gioco"

@@ -34,6 +34,7 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | music_base | audio/music/base | a (orchestrale fantasy: corno, archi, coro maschile) | n/a | v01 (ACE-Step 1.5 XL turbo, 150 s, OGG q6 -16 LUFS; origine nel .txt) | n/a | completo |
 | music_base | audio/music/base | b (orchestrale fantasy: violoncello, coro femminile, arpa) | n/a | v01 (come a) | n/a | completo |
 | rock_ore | environment/rocks/ore | base (cristalli di minerale dei giacimenti: gruppetto `lump` + scheggia della vena `vein`, senza texture, colore da `ore_crystal.gdshader`: ferro, rame) | n/a (procedurale) | v02 (`tools/blender/make_ore_lump.py`: blocchi tozzi, gruppetto 96 tris, scheggia 24 tris, .obj; v01 a lente liscia superato) | n/a | modello ok (da rifinire: `TODO.md`) |
+| ui_loading_art | ui/loading | base (artwork di caricamento 16:9: PG di spalle con l'ascia, pini e montagne all'alba; splash di avvio e sfondo della schermata di caricamento) | v01 | n/a (immagine 1344×768 in `assets/ui/loading/`) | n/a | completo |
 
 ## Outfit (vestiti)
 

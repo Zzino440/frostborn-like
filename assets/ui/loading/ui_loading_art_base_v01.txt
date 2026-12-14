@@ -1,0 +1,1 @@
+da art/concept/ui/loading/ui_loading_art_base_concept_v01.png, allargata a 1728x768 (2,25:1, come i telefoni larghi) con i lati riempiti dalla stessa immagine sfocata e scurita (tools/ui/widen_art.py); usata dal gioco come boot splash e sfondo di LoadingScreen, entrambi in modalità Cover

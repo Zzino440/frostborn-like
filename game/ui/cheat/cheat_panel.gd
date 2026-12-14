@@ -2,13 +2,21 @@ extends Control
 ## Menu cheat, solo nelle build di debug (docs/ui.md → "Menu cheat"): F1 o il pulsante in alto dell'HUD.
 ## Serve per provare senza restare senza risorse, visto che la base non si rigenera (docs/gameplay.md).
 ## Schede: Oggetti (ogni ItemData di res://data/items/ con +1, +10, pila piena), Mappa (+50 risorse, rigenera le
-## risorse della mappa, azzera le costruzioni, teletrasporto). Costruito da codice: è uno strumento, non fa parte del
+## risorse della mappa, azzera le costruzioni, teletrasporto), Grafica (un interruttore per effetto, non salvato, e i
+## tempi in diretta: docs/optimization.md → «Qualità grafica»). Costruito da codice: è uno strumento, non fa parte del
 ## design dell'interfaccia di gioco (canvas UI).
 
 const ITEMS_DIR := "res://data/items/"
 const RESOURCES_DIR := "res://data/items/resources/"
 
 var _player: Node
+var _times: Label
+
+## Effetti spegnibili dalla scheda Grafica: chiave di Ambience.debug_off (normals = normal map del terreno).
+const GRAPHICS_TOGGLES := [
+	["shadows", "Ombre del sole"], ["clouds", "Ombre di nuvole"], ["tonemap", "Resa colore (spenta = lineare)"],
+	["adjust", "Regolazioni colore"], ["fog", "Nebbia"], ["normals", "Normal map del terreno"],
+]
 
 
 func bind(player: Node) -> void:
@@ -49,6 +57,47 @@ func _ready() -> void:
 	content.add_child(tabs)
 	tabs.add_child(_items_tab())
 	tabs.add_child(_map_tab())
+	tabs.add_child(_graphics_tab())
+
+
+func _process(_delta: float) -> void:
+	if _times and _times.is_visible_in_tree() and Engine.get_process_frames() % 30 == 0:
+		_times.text = "Fotogramma %.1f ms (%d FPS) · GPU %.1f ms · risoluzione 3D %d%%" % [
+			1000.0 / maxf(Engine.get_frames_per_second(), 1.0), Engine.get_frames_per_second(),
+			RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()),
+			roundi(get_tree().root.scaling_3d_scale * 100.0)]
+
+
+func _graphics_tab() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Grafica"
+	box.add_theme_constant_override(&"separation", 8)
+	_times = Label.new()
+	box.add_child(_times)
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	var note := Label.new()
+	note.text = "Accesi = come la qualità scelta. Spegnere vale fino all'uscita, non si salva."
+	box.add_child(note)
+	for t: Array in GRAPHICS_TOGGLES:
+		var check := CheckBox.new()
+		check.text = t[1]
+		check.button_pressed = t[0] != "normals"   # la normal map è spenta di base (terrain_light.gdshader)
+		check.focus_mode = Control.FOCUS_NONE
+		check.custom_minimum_size.y = 48
+		check.toggled.connect(_set_effect.bind(t[0]))
+		box.add_child(check)
+	return box
+
+
+func _set_effect(on: bool, key: String) -> void:
+	if key == "normals":
+		var terrain := _map().get_node_or_null("Terrain3D")
+		if terrain:
+			terrain.material.set_shader_param(&"normal_maps", on)
+		return
+	var ambience := get_tree().get_first_node_in_group(&"ambience")
+	ambience.debug_off[key] = not on
+	ambience.apply(ambience.preset)
 
 
 func _items_tab() -> Control:

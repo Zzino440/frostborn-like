@@ -1,8 +1,9 @@
-extends Decal
+class_name CloudShadows
+extends Node
 ## Ombre di nuvole che scorrono sul terreno nella direzione del vento (nodo Wind).
-## Un solo Decal grande (il renderer Mobile disegna al massimo 8 decal per mesh e il terreno è una mesh sola):
-## la texture contiene 2×2 ripetizioni di un rumore che si ripete senza cuciture, così il decal resta
-## fermo nel mondo mentre le nuvole scorrono e, quando la camera si allontana, salta di una ripetizione senza che si veda.
+## Le disegna lo shader del terreno (terrain_light.gdshader, uniform `cloud_*`) da un rumore che si ripete senza
+## cuciture: un Decal costava ~4 ms sul telefono (docs/optimization.md). Solo sul terreno, non su alberi e PG:
+## rinuncia da ricontrollare (docs/optimization.md → «Da decidere»; versione Decal nel commit 7ba017f).
 ## Quanto sono scure lo decide la versione di luce (ambience.gd → "clouds"; 0 = niente nuvole, es. cielo coperto).
 
 ## Lato di una ripetizione delle nuvole, in metri: deve superare la larghezza inquadrata.
@@ -13,7 +14,11 @@ extends Decal
 @export var resolution := 128
 @export var shadow_color := Color(0.16, 0.19, 0.25)
 
+## Opacità delle ombre (0 = spente), da ambience.gd.
+var strength := 0.0
+
 var _scroll := Vector2.ZERO
+var _mat: Resource   # Terrain3DMaterial della mappa (Ambience e Terrain3D sono fratelli)
 
 @onready var _wind: Node = $"../Wind"
 
@@ -24,29 +29,27 @@ func _ready() -> void:
 	noise.frequency = 0.03
 	noise.fractal_octaves = 3
 	var tile := noise.get_seamless_image(resolution, resolution)
-	var img := Image.create(resolution * 2, resolution * 2, false, Image.FORMAT_RGBA8)
+	var img := Image.create(resolution, resolution, false, Image.FORMAT_R8)
 	for y in resolution:
 		for x in resolution:
-			var a := smoothstep(0.48, 0.68, tile.get_pixel(x, y).r)
-			var c := Color(shadow_color, a)
-			img.set_pixel(x, y, c)
-			img.set_pixel(x + resolution, y, c)
-			img.set_pixel(x, y + resolution, c)
-			img.set_pixel(x + resolution, y + resolution, c)
+			img.set_pixel(x, y, Color(smoothstep(0.48, 0.68, tile.get_pixel(x, y).r), 0, 0))
 	img.generate_mipmaps()
-	texture_albedo = ImageTexture.create_from_image(img)
-	size = Vector3(period * 2.0, 60.0, period * 2.0)
-	normal_fade = 0.0
-	upper_fade = 0.0
-	lower_fade = 0.0
+	var terrain := get_node_or_null("../../Terrain3D")
+	if terrain:
+		_mat = terrain.material
+		_setup.call_deferred(ImageTexture.create_from_image(img))   # dopo GameMap._ready, che mette lo shader
+
+
+func _setup(tex: Texture2D) -> void:
+	_mat.set_shader_param("cloud_map", tex)
+	_mat.set_shader_param("cloud_period", period)
+	_mat.set_shader_param("cloud_color", shadow_color)
 
 
 func _process(delta: float) -> void:
+	if not _mat:
+		return
 	var dir := Vector2.from_angle(deg_to_rad(_wind.direction_deg))
 	_scroll = (_scroll + dir * speed * (1.0 + 0.5 * _wind.gust) * delta).posmod(period)
-	var camera := get_viewport().get_camera_3d()
-	if not camera:
-		return
-	var cam := Vector2(camera.global_position.x, camera.global_position.z)
-	var center := _scroll + ((cam - _scroll) / period).round() * period
-	global_position = Vector3(center.x, camera.global_position.y - 20.0, center.y)
+	_mat.set_shader_param("cloud_offset", _scroll)
+	_mat.set_shader_param("cloud_strength", strength)

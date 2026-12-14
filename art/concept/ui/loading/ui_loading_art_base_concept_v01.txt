@@ -1,0 +1,9 @@
+artwork di caricamento (splash di avvio e sfondo della schermata di caricamento), 16:9 1344x768
+prompt (secondo tentativo; il primo, prompt_try1, dava un PG non coerente e l'ascia in spalla storta):
+Wide cinematic key art for a game loading screen, stylized-realistic 3D game render. On the left third of the image a burly broad-chested nordic viking man with a massive stocky build, seen from behind in three-quarter back view, standing calmly on a flat mossy rock and looking out over the valley: a close-fitting knitted grey-brown wool cap, short dark brown hair and beard, a long-sleeved muted dark green wool tunic reaching mid-thigh with a wide brown leather belt, brown leather wraps on the forearms, loose undyed light brown linen trousers tucked into calf-high soft brown leather boots with crisscross laces. His right arm hangs relaxed along his side and his right hand holds a one-handed woodcutting axe pointing down beside his leg: a short straight wooden handle wrapped in leather straps and a single dark iron head with a wide bearded crescent blade. Below him a calm valley of tall sparse pine trees with soft morning mist, distant snow-capped mountains, warm golden dawn light from the low sun, cool blue shadows. Open sky and an empty misty center and right side. No text, no letters, no logo, no watermark, no glasses, no cloak, no weapons on the back. Believable hand-crafted materials, simplified chunky readable shapes, subtle wear, painterly textures, muted natural colors
+seed: 73120
+batch: 4
+size: 1344x768
+workflow: klein4b_t2i
+prompt_id: 1c1d95ad-ddc4-4725-b67b-325b5222d7bb
+file: comfy/output/1c1d95ad_003.png

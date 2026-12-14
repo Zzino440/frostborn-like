@@ -33,7 +33,7 @@ def prep_t2i(d, a):
     sub["properties"]["proxyWidgets"] = [["-1", "value"], ["-1", "value_1"], ["-1", "unet_name"],
                                          ["-1", "clip_name"], ["-1", "vae_name"], ["-1", "text"],
                                          ["73", "noise_seed"], ["73", "control_after_generate"]]
-    sub["widgets_values"] = [a.size, a.size, MODEL, CLIP, VAE, "", a.seed, "fixed"]
+    sub["widgets_values"] = [a.width or a.size, a.height or a.size, MODEL, CLIP, VAE, "", a.seed, "fixed"]
     for sg in d["definitions"]["subgraphs"]:
         if sg["id"] == sub["type"]:
             for m in sg["nodes"]:
@@ -65,6 +65,8 @@ def main():
     p.add_argument("--seed", type=int, default=1234)
     p.add_argument("--batch", type=int, default=4)
     p.add_argument("--size", type=int, default=1024)
+    p.add_argument("--width", type=int)    # t2i non quadrato (es. artwork 16:9: 1344 x 768)
+    p.add_argument("--height", type=int)
     p.add_argument("--image")
     a = p.parse_args()
     # Il prompt è il primo blocco del file; dopo una riga vuota ci sono i metadati (seed, prompt_id…).

@@ -57,6 +57,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | [gameplay.md](gameplay.md) | loot, dungeon, mostri, sopravvivenza, crafting, progressione |
 | [character.md](character.md) | corpo, aspetto, creazione PG, equipaggiamento visibile |
 | [ui.md](ui.md) | HUD, inventario, crafting, schermata di creazione, interfaccia della mappa del mondo |
+| [optimization.md](optimization.md) | prestazioni sul telefono: misure, cause, decisioni, come si misura |
 | [STRUCTURE.md](STRUCTURE.md) | dove sta cosa nelle cartelle del progetto |
 
 ## Regole per i documenti

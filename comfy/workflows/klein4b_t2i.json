@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/tree_pine_stump"
+        "frostborn-like/ui_loading_art"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "a short tree stump of an old nordic spruce freshly felled with an axe, knee height, slender trunk about as wide as a man's thigh, the top is cut almost flat with a slightly angled axe-chopped face showing pale fresh yellowish wood with visible growth rings and a few axe notch marks, a thin rim of torn splinters along one edge of the cut, rough cracked dark brown bark around the sides, a few thick roots flaring out at the base and sinking down, no branches, no needles, no leaves, no moss, no ground, no grass, no rocks, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
+        "Wide cinematic key art for a game loading screen, stylized-realistic 3D game render. On the left third of the image a burly broad-chested nordic viking man with a massive stocky build, seen from behind in three-quarter back view, standing calmly on a flat mossy rock and looking out over the valley: a close-fitting knitted grey-brown wool cap, short dark brown hair and beard, a long-sleeved muted dark green wool tunic reaching mid-thigh with a wide brown leather belt, brown leather wraps on the forearms, loose undyed light brown linen trousers tucked into calf-high soft brown leather boots with crisscross laces. His right arm hangs relaxed along his side and his right hand holds a one-handed woodcutting axe pointing down beside his leg: a short straight wooden handle wrapped in leather straps and a single dark iron head with a wide bearded crescent blade. Below him a calm valley of tall sparse pine trees with soft morning mist, distant snow-capped mountains, warm golden dawn light from the low sun, cool blue shadows. Open sky and an empty misty center and right side. No text, no letters, no logo, no watermark, no glasses, no cloak, no weapons on the back. Believable hand-crafted materials, simplified chunky readable shapes, subtle wear, painterly textures, muted natural colors"
       ]
     },
     {
@@ -186,13 +186,13 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        1024,
-        1024,
+        1344,
+        768,
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        48213,
+        73120,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              48213,
+              73120,
               "fixed"
             ]
           },
