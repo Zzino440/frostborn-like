@@ -1,6 +1,6 @@
-# Passo 8: passata finale dell'outfit
+# Passata finale dell'outfit
 
-## 8. Passata finale dell'outfit
+## Passata finale dell'outfit (dopo tutti i capi; per gli outfit nuovi da decidere)
 
 **Stato (2026-12-13): fatta una volta, sull'outfit `base`, prima di UltraTex.** Dava tre cose: ombre di contatto tra
 i capi (AO), tinte comuni per materiale (ricolore) e ruvidità per materiale. Da quando il colore viene da UltraTex:
@@ -31,7 +31,7 @@ blender.exe --background art/blender/characters/char_body_base_male_v07.blend --
 `SHADE <capo> tinte: <materiale> %…% h…→… s…→… v…→…` dice quanta texture è finita in ogni materiale: se un materiale
 prende la parte sbagliata (es. cintura dentro la lana) correggi `masks`. Controllo in Godot con `character_viewer`
 (`--outfit=<outfit>` e un capo da solo con `--wear=…`, viste `front,threequarter,back` e `game`), confronto
-col prima. Poi approvazione come al passo 6 (vNN nuova), e le icone vanno rifatte dalle `_v02_hires.glb`.
+col prima. Poi approvazione come al passo 7 di `SKILL.md` (vNN nuova), e le icone vanno rifatte dalle `_v02_hires.glb`.
 Per un outfit nuovo: aggiungi la sua voce in `PALETTES`, i suoi materiali in `masks` e i suoi `HIDES`.
 
 **Attenzione al corpo:** la passata completa riparte da `--src-ver` (default `v01`), cioè dalle hires dei capi **sul

@@ -1,8 +1,13 @@
-# Percorso rigido: mesh di base a pezzi rigidi + ricetta
+# Metodo basi: mesh di base a pezzi rigidi + ricetta (gratis)
 
-L'ordine dei passi è in `SKILL.md` → «Ordine dei passi»; qui ci sono R1–R4 e come si costruisce una base.
+Qui ci sono i passi 3a–3c del modello, le differenze del colore (passo 4) e come si costruisce una base; gli altri
+passi sono quelli di `SKILL.md`. Il concept si fa come per TRELLIS (`strato-morbido.md` → «Concept del capo»), con la
+nota «Concept sopra la base» qui sotto.
 
-Per le armature e per ogni pezzo che nel concept è rigido (voci A del passo 1b): guanti d'arme, stivali a piastre con
+**Se la base dello slot manca** l'inizio cambia: `.tres` (serve per provare il grigio) → «Base mancante» (la base si
+progetta sul concept dell'**outfit** e si approva in grigio) → concept del capo → elenco dei dettagli → 3a.
+
+Per le armature e per ogni pezzo che nel concept è rigido (voci A dell'elenco dei dettagli): guanti d'arme, stivali a piastre con
 schinieri, elmo, pettorale, spallacci, falde, ginocchiere. Deciso con l'utente il 2026-12-13 (bracciali `huscarl`):
 la geometria di TRELLIS adattata al corpo e animata si rompe (doppie pareti, rumore, pezzi rigidi con i pesi della
 pelle → buchi sulle dita, braccio che esce, aspetto slavato). Quindi TRELLIS **non** entra in questo percorso.
@@ -43,21 +48,32 @@ blender.exe --background art/blender/characters/char_body_base_male_v07.blend --
 ```
 
 - Un nome che la base non conosce ferma lo script (`BASE ricetta …: nomi sconosciuti`).
-- Ogni voce A dell'elenco del passo 1b diventa un pezzo della base con i suoi numeri. Se la base non ha quel pezzo, lo
+- Ogni voce A dell'elenco dei dettagli diventa un pezzo della base con i suoi numeri. Se la base non ha quel pezzo, lo
   si aggiunge **alla base** come pezzo facoltativo (non uno script a parte), e lo si scrive nella tabella qui sotto.
 - Le misure si leggono dal concept (sporto rispetto alla larghezza dell'arto, in cm), non al minimo.
 - Cambiare un numero della ricetta di un capo approvato cambia le UV: è una versione nuova, con texture da ridipingere.
 
-## Passi R1–R4 (al posto di 2, 3, 4 e 5.1 del percorso morbido)
+## Concept sopra la base (da provare col prossimo capo, poi confermare o togliere)
 
-- **R1. Ricetta** dal concept e dall'elenco 1b. Mostra all'utente elenco e ricetta in parole (quali pezzi, quanto
+La forma di fondo la dà la base dello slot, quindi un concept libero finisce con differenze che restano (bracciali
+`huscarl` v03: aletta, campana e polsino diversi dal concept). Ordine della prova: la base si progetta guardando il
+concept dell'**outfit** (che c'è già) e si approva in grigio; poi il concept del **capo** si fa con `asset-edit`
+partendo da un render grigio della base (ricetta con solo `NAME`, vista della tabella sopra), chiedendo materiali,
+pezzi sovrapposti e ornamenti dell'outfit sopra quella sagoma; da quel concept la ricetta. Il comando del render
+grigio non c'è ancora: scrivilo qui alla prima prova. La fantasia resta su materiali, numero e forma dei pezzi, bordi,
+incisioni, rivetti; cambiano poco ingombro e proporzioni, che sono dello standard.
+Per il concept chiedi all'utente se fare questa prova o un concept normale.
+
+## Passi del modello (3a–3c) e del colore
+
+- **3a. Ricetta** dal concept e dall'elenco dei dettagli. Mostra all'utente elenco e ricetta in parole (quali pezzi, quanto
   sporgono) prima di costruire.
-- **R2. Forma in grigio**: lancia la base con la ricetta. Leggi `BASE … triangoli (… guida …)`.
-- **R3. Controllo della forma, prima della texture**: metti il file grigio come file di prova (passo 5.3 di
-  `SKILL.md`), poi `wear_check.py` («Controlli») e il viewer del personaggio con le viste da vicino della parte
+- **3b. Forma in grigio**: lancia la base con la ricetta. Leggi `BASE … triangoli (… guida …)`.
+- **3c. Controllo della forma, prima della texture**: `finish_wear.py` sul file grigio (`SKILL.md`, passo 5: file di
+  prova e `WEAR`; col colore si rilancia con `--v NN` sulla stessa versione), poi il viewer del personaggio con le viste da vicino della parte
   (mani: `hand_back`, `hand_low`; piedi: `feet`), fermo, colpo a metà, corsa, da solo e con i capi di un altro outfit; confronto col
   concept affiancato. Mostra il foglio all'utente e chiedi l'ok sulla forma: la texture si fa dopo.
-- **R4. Colore**: `colore-ultratex.md`, con queste differenze:
+- **Colore** (passo 4): `colore-ultratex.md`, con queste differenze:
   - guanti e bracciali: prima `tools/blender/ultratex_pair.py -- <capo.glb> <coppia.glb>` (i due pezzi, che nel corpo
     stanno sulle braccia in T, messi in piedi affiancati come nel concept, UV invariate), e UltraTex sulla coppia. Lo
     script ruota attorno all'asse del braccio: per gli stivali non serve (sono già in piedi affiancati) — **da
@@ -71,11 +87,15 @@ blender.exe --background art/blender/characters/char_body_base_male_v07.blend --
     la versione alta;
   - i ritocchi alla punta degli stivali di `colore-ultratex.md` (`boots_toe_fix.py`) valgono solo per gli stivali
     morbidi: in una base la forma si corregge nella base, prima dell'ok sulla forma.
-- Poi `SKILL.md` → «Ordine dei passi» dal 5.3 in avanti (per mani, piedi e testa il taglio 5.2 non serve).
+- Poi `SKILL.md` dal passo 5 (per mani, piedi e testa `finish_wear.py` non taglia).
+- Base, `armor_plates.py`, un modulo comune o `wear_rules.py` toccati: rilancia la ricetta di ogni capo **approvato**
+  di quella base, poi `<B> --background --factory-startup --python tools/blender/wear_same.py -- <nuovo.glb>
+  <approvato.glb> <oggetto>` → `SAME ok` (stesse posizioni e UV: la texture vale ancora). Se è voluto che cambi, è una
+  versione nuova del capo. Riga attesa della base: `BASE pezzi rigidi: N vertici, ognuno su un osso solo`.
 
 ## Base mancante: costruirla prima del capo
 
-Se per lo slot del capo non c'è una base (tabella in `SKILL.md` → «Scegli il percorso»), **non** ripiegare sul percorso
+Se per lo slot del capo non c'è una base (tabella in `SKILL.md`, passo 1), **non** ripiegare sul percorso
 morbido né su `armor_plates.py` con i pesi della pelle: dillo all'utente e costruisci la base, che poi serve a tutti i capi
 di quello slot.
 
@@ -94,8 +114,8 @@ di quello slot.
    - `wear_check.py` → `WEAR ok` (lunghezze, pelle che non esce) sul file grigio messo come file di prova;
    - si porta con i capi degli altri outfit (viewer: base nuova + capi `base`, base nuova + capi `huscarl`);
    - si costruisce da script, senza ritocchi a mano.
-4. Ok dell'utente sulla forma grigia → R1, R2, R3 con la ricetta del capo vero (nuovo ok sulla forma) → R4.
-5. Aggiorna la tabella «Scegli il percorso» di `SKILL.md`, la tabella dei pezzi qui sotto e `docs/character.md` →
+4. Ok dell'utente sulla forma grigia → 3a, 3b, 3c con la ricetta del capo vero (nuovo ok sulla forma) → colore.
+5. Aggiorna la tabella del passo 1 di `SKILL.md`, la tabella dei pezzi qui sotto e `docs/character.md` →
    «Standard dei capi».
 
 ## Pezzi che le basi hanno già
@@ -136,7 +156,7 @@ Appunti per quando si farà:
   «Cintura a chiazze»);
 - oggetti con una forma loro (borsa, fodero, corno, cresta dell'elmo): mai provati; l'idea era un modello a parte da
   `asset-3d`, legato a un osso e unito al `.glb` del capo come il collo di pelliccia;
-- bordi tra due strati dello strato morbido (orli, polsini, scollo: tipo B del passo 1b): lo strumento manca.
+- bordi tra due strati dello strato morbido (orli, polsini, scollo: tipo B dell'elenco dei dettagli): lo strumento manca.
 
 ### Storico: pezzi in rilievo sopra il guscio (com'erano fatti fino al 2026-12-13)
 

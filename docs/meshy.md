@@ -94,6 +94,47 @@ Costo stimato della prova 3: ~40 crediti.
 
 **Colore troppo chiaro (stessa sera)**: all'icona l'elmo v01 usciva argento con ruggine in vista. UltraTex aveva dipinto l'acciaio a luminanza 0,34 contro 0,17 del concept (bracciali 0,14): in gioco sembrava più chiaro e azzurrino del torso. Corretto sull'albedo 4K in HSV (saturazione ×0,7, valore ×0,5 → 0,175), riapplicato con le stesse opzioni: v02, `WEAR ok`, `CHECK ok`. Regola: dopo UltraTex confrontare anche la luminanza dell'albedo con quella del concept, non solo la tinta.
 
+## Qualità in gioco: dove si perde (2026-12-14, gratis)
+
+Scala della qualità sul torso `huscarl` v04 (stessa camera e luce a ogni passo, poi Godot): Meshy grezzo buono; la
+riduzione a 5.000 tris + levigatura toglie bordi e spessori (tornano solo come normal map); in Godot il capo esce
+piatto perché **l'ORM non aveva AO** (canale R ≈ 1 su tutti i capi Meshy: `ultratex_apply_color.py --orm` scrive R = 1;
+il Mobile non ha SSAO) e perché ruvidità e metallo stimati da UltraTex non separano i materiali (ruvidità ~0,45
+ovunque, cintura di cuoio con metallo 0,8, braghe di stoffa con metallo 0,2).
+- `meshy_fit_simple.py` ora cuoce anche `<name>_ao.png` dalla versione alta (raggio 6 cm, 64 campioni; dove l'alta è
+  staccata vale l'AO della mesh da gioco su sé stessa) e ha `--smooth forza,passate` (default `0.4,4` come prima).
+  **Problema trovato**: l'AO di Cycles vede tutta la scena e il `.blend` del corpo contiene anche i corpi vecchi: le
+  loro braccia oscuravano le maniche a chiazze nere; nel render ora restano solo capo e versione alta.
+- `tools/blender/wear_transfer.py`: riporta colore/ruvidità/metallo di un capo approvato su una mesh nuova dello
+  stesso capo (copia per punto più vicino, non bake a raggi: con i raggi prendeva la superficie sbagliata), con
+  `--zones` (materiali per zona dal colore: piastra, maglia, bronzo, ruggine, cuoio), `--ao-in-color`, `--metal-lift`.
+  Il `.glb` di prova va importato in Godot col bone map dei capi (`.import` come la v04), sennò si sfascia.
+- Confronto in Godot (`art/_inbox/wear_mail_huscarl_quality/`, viste busto e retro): A +AO, B AO anche nel colore
+  (0,6), C +zone e metallo schiarito (0,6), D come C con mesh senza levigatura a 6.000 tris. Scelta: **C**.
+- Sbavature da vicino (render con triangoli e cuciture): la causa principale è la riduzione di Blender (i triangoli
+  tagliano i bordi dei pezzi, cuciture UV a zig-zag), poi il colore di UltraTex sbavato dove la camera non vedeva
+  (sotto gli spallacci) e il trasferimento al pixel più vicino (bordi a scalini: ora bilineare).
+- Prova `remesh_model` di Meshy (5 crediti, task `01a273e0-eb11-73c3-ac9e-4e81a44f54ec`, 6.000 facce triangolari
+  dalla forma v04) usata con `meshy_fit_simple.py --game-mesh <remesh.glb> --smooth 0,0`: triangoli e cuciture
+  seguono i bordi dei pezzi (cintura, fibbia, falde, piastra bassa), spallacci a blocco come la v04. In attesa
+  dell'ok dell'utente (oggi la versione alta della v05 in `art/blender/items/wear/huscarl/`).
+- Spallacci «ad ala» col braccio giù: era rigida solo la parte staccata più di 2,5 cm dalla pelle, il bordo seguiva la
+  pelle del braccio e il pezzo si piegava. Ora `meshy_fit_simple.py` allarga il pezzo rigido sulla mesh (vertici
+  staccati più di 1,2 cm, entro 20 cm dalla spalla, al più 3 cm verso il centro), sfuma il bordo in 2 anelli e dà
+  0,65 al braccio e 0,35 alla spalla (`PAULDRON_GROW_OFF`, `PAULDRON_ARM`). Provato da fermo e in corsa.
+- Direzione scelta dall'utente (2026-12-14): **stile pulito a blocchi**, meno dettagli ma ben fatto. Prova con la
+  scacchiera: le UV non stirano; lo stirato e il «fatto a caso» vengono dalla pittura di UltraTex (proiettata da poche
+  viste: tirata sui fianchi, ruggine e bordi inventati) e dalla forma molle di Meshy. `wear_transfer.py --zones --clean`:
+  un materiale per triangolo (maggioranza coi vicini), colori fissi `CLEAN_COL`, sfumatura in altezza, AO, maglia ad
+  anelli da 1,2 cm. Prova (cancellata): l'utente la trova ancora «storta e non ben disegnata» (la forma di Meshy non è simmetrica).
+- Prova «costruito» (2026-12-14, scartata): pezzi semplici costruiti da script attorno al corpo, Meshy solo come
+  riferimento. Forma pulita e si muoveva bene in Godot, ma il risultato era peggio della v05: aspetto generico a
+  scatole e tubi, maglia troppo fitta, acciaio troppo chiaro, spallacci senza disegno, 9.239 triangoli. Script e file
+  di lavoro cancellati. Si riprende solo se una prova piccola sullo stesso capo batte la v05 affiancata in luce studio.
+  Il punto debole del flusso Meshy resta il colore dipinto da UltraTex (stirato sui fianchi e sotto gli spallacci).
+- **Esito (2026-12-14)**: approvato il torso `huscarl` **v05** = variante C su mesh `remesh_model` con spallacci rigidi
+  interi (6.120 tris, `WEAR ok` con avviso triangoli +22%, `CHECK ok`); `.tres` sulla v05.
+
 ## Dopo, se Meshy diventa il flusso
 
 - Adattamento al corpo con strumenti nativi di Blender (Data Transfer per i pesi, Shrinkwrap per premere il guscio) o numpy: da minuti a secondi.

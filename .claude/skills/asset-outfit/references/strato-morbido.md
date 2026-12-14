@@ -1,8 +1,8 @@
-# Percorso morbido: strato dal corpo + scultura TRELLIS
+# Metodo TRELLIS: strato dal corpo + scultura TRELLIS (gratis)
 
-Per stoffa, lana, cuoio morbido e maglia: tunica, braghe, stivali, guanti e fasce, cuffia. Qui ci sono i passi 2, 3 e
-4; l'ordine di tutti i passi è in `SKILL.md` → «Ordine dei passi». Per un capo misto (cotta di maglia sotto le
-piastre) leggi prima `pezzi-rigidi.md` → «Capo misto».
+Per stoffa, lana, cuoio morbido e maglia: tunica, braghe, stivali, guanti e fasce, cuffia. Qui ci sono il concept del
+capo per TRELLIS e per le basi (passo 2 di `SKILL.md`) e i passi 3a–3d del modello; colore, finitura e prova sono
+quelli di `SKILL.md`. Per un capo misto (cotta di maglia sotto le piastre) leggi prima `pezzi-rigidi.md` → «Capo misto».
 
 ## Perché questo metodo (non cambiarlo senza motivo)
 
@@ -14,7 +14,7 @@ la pelle ma sono tinta unita. Quindi (deciso con l'utente il 2026-12-11, tunica 
 1. la **forma** e i **pesi** vengono dal corpo (mesh pulita di `make_wear.py`);
 2. la mesh pulita si **preme** sulla parete esterna di TRELLIS e ne prende la sagoma;
 3. le **normali** di TRELLIS (versione ad alta risoluzione) si **cuociono** sulla mesh pulita (pieghe);
-4. il **colore** lo dipinge **UltraTex** sulla mesh pulita guardando il concept (passo 4b, `colore-ultratex.md`,
+4. il **colore** lo dipinge **UltraTex** sulla mesh pulita guardando il concept (passo 4, `colore-ultratex.md`,
    **sempre**): il colore cotto da TRELLIS si butta.
 
 Risultato tunica: 1730 tris, uno strato solo, nessun interno nero, pieghe dalla normal map, cintura e fibbia dal
@@ -25,7 +25,7 @@ corpo sta a ~1 cm dalla pelle, quindi da solo ogni capo ha la sagoma del corpo e
 sembravano «tutti lo stesso pezzo con un colore diverso, senza profondità». Il guscio resta, ma è solo lo **strato di
 base**. Tutto ciò che nel concept sporge, si sovrappone o è un pezzo a sé si fa come **geometria separata e ben
 visibile** sopra il guscio, nello stesso `.glb` (come il collo di pelliccia): è questo che dà profondità e carattere
-all'outfit. Si decide **prima del 3D**, con l'elenco del passo 1b, e non è facoltativo: un capo consegnato con un
+all'outfit. Si decide **prima del 3D**, con l'elenco dei dettagli (`SKILL.md`, passo 2), e non è facoltativo: un capo consegnato con un
 dettaglio di tipo A solo dipinto non è finito.
 Vale **da qui in poi**, per i capi nuovi e per ogni versione nuova di un capo: quelli già approvati restano approvati
 (outfit `base`; torso `huscarl`, che ha fatti solo gli spallacci: le voci ancora dipinte sono nella riga `dettagli:`
@@ -37,11 +37,66 @@ concept (verde, cintura, fibbia), senza chiazze, in ~2 minuti. Non proporre il c
 non giudicarlo: nel bake serve solo da fondo.
 
 **Stato:** provato end-to-end su **tunica, braghe, stivali, fasce/guanti e cuffia** (`--item tunic|trousers|boots|gloves|cap`).
-Per un capo morbido nuovo (cappuccio, gonna…) `tools/blender/bake_wear.py` va esteso (sezione «Capi nuovi» qui sotto; il mantello è da decidere: `SKILL.md` → «Scegli il percorso»), e quello che si scopre va scritto qui, nella stessa chat (regola di
+Per un capo morbido nuovo (cappuccio, gonna…) `tools/blender/bake_wear.py` va esteso (sezione «Capi nuovi» qui sotto; il mantello è da decidere: `SKILL.md`, passo 1), e quello che si scopre va scritto qui, nella stessa chat (regola di
 auto-aggiornamento di CLAUDE.md). Se un passo qui sotto non funziona per un capo, non aggirarlo in silenzio:
 correggi lo script e la skill.
 
-## 2. TRELLIS.2: scelta della scultura
+## Concept del capo (TRELLIS e basi)
+
+Si genera con i comandi di `asset-concept` (prep.py t2i, batch 4, inbox `wear_<capo>_<outfit>`). Il concept è l'input di TRELLIS, della ricetta e di UltraTex: un concept "bello" ma sbagliato per il 3D costa giri dopo. Il capo da solo serve perché TRELLIS e UltraTex da un'immagine col PG intero non separano i pezzi.
+
+**Prompt** = descrizione del capo (regole 1–3 di `SKILL.md`, passo 2) + `STYLE_OBJECT` + `FRAMING_WEAR_PIECE` adattato al capo, e in più:
+
+- **Supporto**: "worn by an invisible ghost mannequin … hollow inside", e sempre anche "no mannequin, no stand, no
+   head/body/skin" e "floating, no shadow on the ground" (basi e ombre diventano geometria in TRELLIS).
+- **Posa del corpo a riposo** e vista per capo:
+
+| Capo | Posa / vista nel prompt |
+|---|---|
+| tunica, giacche | "sleeves stretched straight out horizontally to the sides, front view" |
+| braghe | "legs standing straight and slightly apart, front view", "no feet, no shoes" (i piedi escono lo stesso: si tagliano col `--cut-below`) |
+| stivali | "the pair only … standing straight side by side slightly apart, toes pointing forward, front three-quarter view" |
+| guanti/fasce | "the pair only … standing upright side by side, open bracer end at the top and knuckles at the bottom, backs of the hands facing the viewer, front view" |
+| cuffia, copricapi | "three-quarter front view slightly from above", "the cap only" |
+
+Prompt approvati da cui partire: i `.txt` accanto ai concept in `art/concept/items/wear/`. Quelli dell'outfit `base`
+sono nati prima delle regole dei capi: prendine forma e stile, le lunghezze alle giunture da `WEAR_LIMITS`.
+
+**Prima di mostrare i candidati** scarta (e dillo all'utente con il motivo) quelli con:
+- manichino, testa finta o supporto visibili; ombra o base sotto il capo;
+- capo tagliato dall'inquadratura o più oggetti;
+- parti molli che pendono (regola 3 di `SKILL.md`, passo 2);
+- nessun pezzo sovrapposto che si legga (capo liscio) quando il concept dell'outfit ne ha;
+- aspetto moderno;
+- sagoma lontana dal corpo (cuffia a secchio, braghe dritte se l'outfit le vuole a sbuffo);
+- tinta diversa dal concept dell'outfit;
+- lunghezze fuori regola (manica che finisce a metà avambraccio fuori dal guanto, torso sotto il ginocchio, stivali
+  bassi, schinieri sulle braghe).
+
+Se meno di due candidati passano, rigenera con un seed nuovo correggendo il prompt invece di proporli. Poi
+`asset-approve` (concept).
+
+**Quote dei comandi.** Regole dei capi, `wear_rules.py`, basi e controlli parlano del corpo v07. Le quote fisse di
+`make_wear` / `fit_wear` / `bake_wear` e i loro `--top`, `--hem`, `--waist`, `--cut-below`, `--cuff` si scrivono invece
+sul corpo **v04** (come nei `.txt` dei capi `base`, nati su quel corpo e portati sul v07 con `refit_wear.py`):
+`tools/blender/body_marks.py` (`Z()` altezze, `X()` lungo il braccio in T) le porta sullo stesso punto anatomico del
+v07. Spessori e distanze dalla pelle restano in metri. Blend del corpo: `art/blender/characters/char_body_base_male_v07.blend`
+(corpo `char_body_base_male_v07_game`, `Armature`, metri, braccia in T).
+
+**File dell'inbox** `art/_inbox/wear_<capo>_<outfit>_3d/` (`<c>` = `wear_<capo>_<outfit>_male_model_cand<N>`):
+
+| File | Cos'è | Nasce al passo |
+|---|---|---|
+| `raw_c<N>.glb`, `raw_c<N>_hires.glb` | sculture di TRELLIS: bassa per scegliere, alta per il bake | 3a (solo morbido) |
+| `<c>.glb` | morbido: uscita di `bake_wear.py` a 1024 (con `.blend`, `_color.png`, `_normal.png`); rigido: uscita della base, in grigio (con `.blend`) | 3b |
+| `<c>_slim.glb` | capo da gioco, ridotto di peso (solo morbido) | 3d |
+| `<c>_ut.glb`, `<c>_slim_ut.glb` | gli stessi col colore di UltraTex (uscite di `ultratex_apply_color.py`): da qui in poi si usano questi | 4 |
+| `<c>_cut.glb` | torso e braghe dopo il taglio (`finish_wear.py` lo scrive accanto al file che gli dai) | 5 |
+
+Versione da gioco = `<c>_slim_ut.glb` (morbido) o `<c>_ut.glb` (rigido), tagliata se è torso o braghe. Versione alta
+(icona) = `<c>_ut.glb`.
+
+## 3a. TRELLIS.2: scelta della scultura
 
 1. `upload_file` del concept del capo (overwrite), poi per i seed 100 e 200, uno dopo l'altro:
    `python comfy/tools/prep3d.py --image <nome caricato>.png --prefix frostborn-like/wear_<capo>_<outfit>_3d_c<N> --seed <S> --tris 3000 --tex 1024`
@@ -56,7 +111,7 @@ correggi lo script e la skill.
    `prep3d.py … --prefix frostborn-like/wear_<capo>_<outfit>_3d_c<N>_hires --seed <S> --tris 60000 --tex 2048`
    → `raw_c<N>_hires.glb` (~12 MB). Pochi minuti se la forma è in cache.
 
-## 3. Mesh pulita + bake (`tools/blender/bake_wear.py`)
+## 3b. Mesh pulita + bake (`tools/blender/bake_wear.py`)
 
 ```
 blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/bake_wear.py -- \
@@ -78,7 +133,7 @@ blender.exe --background art/blender/characters/char_body_base_male_v07.blend --
 | Pressione | `press` | ogni vertice sull'**ultimo** impatto lungo la normale entro `--reach`; spostamento levigato; distanza dalla pelle |
 | Bake | `bake` | UV nuove (smart project), colore (DIFFUSE/COLOR) e normali (TANGENT) `--tex`, cage 3 cm, raggio 8 cm, rete di sicurezza 25 mm dietro |
 
-**Pezzi rigidi in rilievo (voci A del passo 1b)**: nel disegno dello standard entrano qui, **dopo** `press` e
+**Pezzi rigidi in rilievo (voci A dell'elenco dei dettagli)**: nel disegno dello standard entrano qui, **dopo** `press` e
 **prima** di UV e bake, così UV, normal map e UltraTex li prendono insieme al resto; aggiunti dopo l'approvazione
 cambiano UV e texture e il capo va rifatto. Il comando per farlo con i pezzi di una base non c'è ancora
 (`pezzi-rigidi.md` → «Capo misto»). Le opzioni `--pauldrons`, `--knees`, `--greaves`, `--fingers`, `--bracers` sono
@@ -103,27 +158,34 @@ piedi** (orlo aperto alle caviglie): `--hem 0.10` (caviglia sul v04) e niente `-
 - `BAKE polsini a X (apertura A-B), orlo a Z` → apertura molto larga = orlo obliquo, normale; X deve stare dentro.
 - `BAKE senza TRELLIS per zona: {…}` → qualche decina di punti su collo e scollo è normale (li copre la rete). Molti
   su "manica dietro" = maniche non allineate; su "gonna" = orlo troppo basso.
-- `BAKE <name>: N triangoli` → tunica 1730. Guida dei triangoli per slot: `SKILL.md`, passo 1b.
+- `BAKE <name>: N triangoli` → tunica 1730. Guida dei triangoli per slot: `SKILL.md` → «Regole che valgono per ogni capo».
 
-## 4. Controllo in Blender
+## 3c. Controllo in Blender
 
 ```
 blender.exe --background <…_cand<N>.blend> --python tools/blender/preview_wear.py -- <capo> <hides_csv> <out.png>
 ```
 (`<capo>` è solo un'etichetta, es. `trousers`; `<hides_csv>` = le regioni del corpo che il capo nasconde, es. `torso,upperarm`.) Griglia 3×4: riposo, corsa ×2,
 fermo, da davanti/lato/dietro. Controlla, in quest'ordine:
-1. **Chiazze** gialle o verdi a "mimetica" → normali prese dalla parete interna (vedi log, passo 3).
+1. **Chiazze** gialle o verdi a "mimetica" → normali prese dalla parete interna (vedi log, passo 3b).
 2. **Fasce nere** (polsini, scollo) → buchi del bake: rete di sicurezza assente o polsino oltre l'apertura.
 3. **Cintura o dettagli a chiazze** su un lato → due superfici coincidenti o rete troppo vicina (`problemi-noti.md`).
 4. **Pelle che buca** e **gonna strappata** nella corsa → `--clearance`, `--hips`.
-5. Sagoma rispetto al concept (il colore arriva al passo 4b).
-6. **Elenco del passo 1b, voce per voce**: ogni pezzo A si deve distinguere **dalla sagoma** (vista di lato o di 3/4:
+5. Sagoma rispetto al concept (il colore arriva al passo 4).
+6. **Elenco dei dettagli, voce per voce**: ogni pezzo A si deve distinguere **dalla sagoma** (vista di lato o di 3/4:
    il profilo del capo non è più quello del corpo) e avere il bordo in ombra sullo strato sotto; i bordi B dei pezzi
-   hanno la loro costa (per quelli dello strato morbido lo strumento manca: passo 1b). Un pezzo A che si vede solo perché è dipinto è da rifare (più scostamento o più spessore). Poi
-   lo stesso controllo in Godot al passo 5.4, con `--views=threequarter,game`: nella vista `game` gli A devono ancora
+   hanno la loro costa (per quelli dello strato morbido lo strumento manca). Un pezzo A che si vede solo perché è dipinto è da rifare (più scostamento o più spessore). Poi
+   lo stesso controllo in Godot al passo 6 (viewer), con `--views=threequarter,game`: nella vista `game` gli A devono ancora
    cambiare la sagoma. In corsa e nei colpi i pezzi non devono entrare nel guscio né nel corpo.
 Guarda anche la normal map (`<name>_normal.png`): deve essere quasi tutta lilla uniforme con pieghe; macchie gialle
 e verdi = errore. Controllo rapido: blu medio > 0,9 sui pixel usati.
+
+## 3d. Slim
+
+`blender.exe --background --factory-startup --python tools/blender/slim_model.py -- <c>.glb <c>_slim.glb --tex <lato>`
+con `<lato>` 512 per i capi comuni e 1024 per i rari (JPEG; tunica a 512: 152 KB). Verifica che pelle e nome siano
+intatti: importa il `_slim.glb` e controlla che ci sia l'oggetto `wear_<capo>_<outfit>` con modificatore `ARMATURE`
+e i gruppi delle ossa. Poi il colore (`SKILL.md`, passo 4): da lì in poi si usano i file `_ut`.
 
 ## Capi nuovi: come estendere `bake_wear.py`
 
@@ -137,7 +199,7 @@ e verdi = errore. Controllo rapido: blu medio > 0,9 sui pixel usati.
 4. Rifai girare la tunica (`art/blender/items/wear/base/wear_tunic_base_trellis_v01.glb`, `--lift 1.7`) e controlla
    che il log dia gli stessi numeri (1730 tris, polsini 0,535, 73 vertici senza TRELLIS): così sai di non averla rotta.
 
-Capi fatti, con i parametri veri (quote dei comandi sul corpo **v04**, `SKILL.md` passo 1; i `hides` sono quelli di
+Capi fatti, con i parametri veri (quote dei comandi sul corpo **v04**, «Quote dei comandi» qui sopra; i `hides` sono quelli di
 oggi nei `.tres`). Le ultime tre righe sono capi `huscarl` col **metodo di prima** per i pezzi rigidi: valgono per
 rigenerarli, non come modello per capi nuovi.
 
@@ -167,4 +229,4 @@ di UltraTex e `--lift` non serve (resta nei comandi per rigenerare quei file ide
    `slim_model.py`, il JPEG perde l'alpha).
 3. Il collo fa parte della tunica: nuova versione della tunica = Armature + tunica da gioco + collo in un solo `.glb`
    (vedi `wear_tunic_base_male_model_v04.txt`); la versione alta per l'icona = tunica hires + collo.
-4. Prova come ogni capo (`SKILL.md`, passi 5.3 e 5.4): fermo, corsa, piccone, testa.
+4. Prova come ogni capo (`SKILL.md`, passi 5 e 6): fermo, corsa, piccone, testa.

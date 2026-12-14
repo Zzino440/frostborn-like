@@ -1,10 +1,10 @@
-# Passo 4b: colore con UltraTex
+# Passo 4: colore con UltraTex
 
-## 4b. Colore con UltraTex (sempre; quando cade: `SKILL.md` → «Ordine dei passi»)
+## Colore con UltraTex (tutti i metodi; Meshy e basi hanno le loro differenze nel loro riferimento)
 
 Capo morbido: si fa sul `<c>_slim.glb` (capo da gioco) e sul `<c>.glb` del bake (versione alta, 1024): stessa mesh,
-stesse UV. Capo a pezzi rigidi: sul `<c>.glb` della base, con le differenze del passo R4 (`pezzi-rigidi.md`).
-Nomi dei file: `SKILL.md` → «File dell'inbox». Lato delle texture del capo da gioco: 512 per i capi comuni, 1024 per
+stesse UV. Capo a pezzi rigidi: sul `<c>.glb` della base, con le differenze di `pezzi-rigidi.md` → «Passi del modello (3a–3c) e del colore».
+Nomi dei file: `strato-morbido.md` → «File dell'inbox». Lato delle texture del capo da gioco: 512 per i capi comuni, 1024 per
 i rari (`TEX_COMMON`, `TEX_RARE` di `wear_rules.py`).
 
 Template ComfyUI `3d_ultratex_texture_3d_model` (FLUX.2 Klein base 9B + LoRA UltraTex, in locale, gratis), salvato in
@@ -32,7 +32,7 @@ template Comfy Desktop offre il download.
    `--rough-floor` il metallo sembrava bagnato). I valori usati vanno nel `.txt` del capo.
    **Capi con pezzi sovrapposti (lame, fasce, piastre, alette): sempre `--fill-hidden`** (problema noto «Macchie chiare
    sotto i pezzi sovrapposti»); il log `HIDDEN facce coperte N su M` dice quante ne ha riempite.
-6. Poi si continua da `SKILL.md` → «Ordine dei passi» (taglio, file di prova, controlli, prova). All'approvazione le
+6. Poi si continua da `SKILL.md`, passo 5 (finitura) e 6 (prova). All'approvazione le
    mappe UltraTex 4K vanno accanto alla versione alta in `art/blender/…`
    (`wear_<capo>_<outfit>_ultratex_albedo_vNN_4k.png`).
 
@@ -53,7 +53,7 @@ sull'inviluppo convesso della punta, 8,5 cm sfumati in 3,5) e `tools/blender/boo
 <uv_mask.json> <out_maps.glb>` (normal map piatta e occlusione uniforme sulla punta, sennò le vecchie grinze tornano).
 Stessi due passi sulla versione alta. Poi UltraTex sulla mesh corretta (nome nuovo in `input/3d/`).
 
-Attenzione: la passata di colore dell'outfit (passo 8, `passata-finale.md`: `shade_outfit.py` senza `--rough-only`)
+Attenzione: la passata di colore dell'outfit («Passata finale dell'outfit», `passata-finale.md`: `shade_outfit.py` senza `--rough-only`)
 ricolora verso le tinte comuni e sovrascriverebbe il colore UltraTex: non lanciarla su un capo colorato da UltraTex.
 
 Problema noto (2026-12-13): `ultratex_apply_color.py` cercava l'immagine del colore seguendo solo il primo ingresso dei

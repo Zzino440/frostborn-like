@@ -1,5 +1,8 @@
 # Problemi noti di asset-outfit
 
+Quelli del metodo Meshy sono in `meshy.md` → «Problemi trovati e soluzioni». Qui: metodo TRELLIS (strato morbido),
+basi, UltraTex e problemi comuni (corpo, Godot, viewer); cerca per parola chiave (TRELLIS, UltraTex, base, `.import`…).
+
 Causa → soluzione, già nello script salvo dove detto. In ordine di scoperta: le voci su `--lift`, sul colore di
 TRELLIS e sui pezzi fatti con `armor_plates.py` raccontano il metodo di prima (oggi: colore da UltraTex, pezzi rigidi
 dalle basi) e restano per capire i capi approvati.

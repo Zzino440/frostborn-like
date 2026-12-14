@@ -22,9 +22,9 @@ Stessi passi, con queste differenze:
 - `.txt` accanto: origine (concept), workflow con seed/tris/tex, finitura (dimensione), risultato (tris, texture, misure), prompt_id e `file: <nome grezzo>.glb` dal `params.txt`; più la riga della versione alta.
 - Versione alta (`cand<N>_hires.glb`, per le icone): copiala in `art/blender/<cartella categoria>/<oggetto>/<id>_<variante>_model_vNN_hires.glb` (solo in locale, fuori da git).
 - Catalogo: colonna Modello = `vNN`, Stato = `modello ok`.
-- **Vestiti** (`assets/items/wear/`): prima di approvare, il flusso fisso di `asset-outfit` (passi 5.2, 5.3 e 6; lì il file è già in `assets/` come `vNN` di prova):
-  torso e braghe tagliati con `split_wear.py` (mesh `wear_part_<zona>`), `WEAR ok` di `wear_check.py` (lunghezze, pelle che non esce, metallo), e dopo il
-  `.tres` `CHECK ok` di `check_character.gd`. Senza, non si approva.
+- **Vestiti** (`assets/items/wear/`): prima di approvare, il flusso fisso di `asset-outfit` (passi 5 e 7; lì il file è già in `assets/` come `vNN` di prova):
+  `tools/finish_wear.py` (taglio di torso e braghe in `wear_part_<zona>`, `.tres`, `WEAR ok` di `wear_check.py` e `CHECK ok`
+  di `check_character.gd`). Senza, non si approva.
 - Togli anche `playground/model_review/candidate*` se contiene il candidato approvato o scartati. Se `playground/sandbox/sandbox.tscn` ha `held_item` sul `candidate.glb`, puntalo al `.glb` approvato in `assets/` (altrimenti la scena non si apre più).
 - Prossimo passo da proporre: l'icona dal modello alto (skill `asset-icon`).
 
