@@ -1,0 +1,7 @@
+[origine] concept art/concept/items/weapons/axe/weapon_axe_war_concept_v01.png (ascia da guerra a due mani rara, doppia lama, acciaio scuro, nodo in bronzo, impugnatura in cuoio).
+workflow Meshy (20 crediti: 10 forma + 10 texture, saldo 855):
+- forma: image_to_3d meshy-t3-preview, topology quad, target_polycount 750, senza texture, geometry_resolution standard; task 01a279b5-67d9-7513-944e-565ec8bfda09; file grezzo: comfy/output/meshy/axe_war_t3quad750_shape.glb
+- texture: texture_model meshy-7, PBR 2k, concept come riferimento (texture_image_upload_id); task 01a279b8-0249-7649-9f2f-6fe2c276e451; file grezzo: comfy/output/meshy/axe_war_tex7_pbr2k.glb (1486 tris, 3 texture 2048, 9 MB)
+finitura (Blender headless): raddrizzata sull'asse del manico (inclinazione 35,4 -> 1,1 gradi, comfy/output/meshy/axe_war_tex7_pbr2k_upright.glb); finish_model.py 1.7 --grip 0.30 --grip2 0.19 (manico 8,4 -> 5 cm fino a 1,26 m); slim_model.py --tex 256.
+risultato: 1486 tris, 0,72 x 0,10 x 1,70 m, 3 texture 256 JPEG, 0,16 MB; punto Grip a 0,30 m dal fondo (mano destra) e Grip2 a 0,19 m (mano sinistra, 11 cm tra i pugni): arma a due mani.
+versione alta: art/blender/items/weapons/axe/weapon_axe_war_model_v01_hires.glb (stessa mesh raddrizzata con Grip e Grip2, texture 2048, 9,0 MB, per l'icona).

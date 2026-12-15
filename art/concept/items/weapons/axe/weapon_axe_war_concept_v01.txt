@@ -1,0 +1,9 @@
+[origine] text-to-image (cand4). Ascia da guerra a due mani rara (rarità rare, blu), acciaio scuro con nodo in bronzo e impugnatura in cuoio. Nota: uscita ad ascia doppia (due lame) invece che a lama singola a barba lunga.
+
+A rare two-handed nordic great axe of fine quality: a very long straight slender wooden war shaft with very long slender proportions, wrapped in dark brown leather straps with small bronze rivets around the lower grip, a large wide crescent-shaped single-edged axe head mounted at the top, the axe head clearly wider and thicker than the shaft, a long curved beard on the lower part of the blade, the blade of dark forged steel with subtle hammer marks and a brighter worn cutting edge, an engraved band of bronze knotwork inlaid along the socket and the top of the head, two dark iron bands reinforcing the socket, a short iron spike at the top end of the shaft, the axe placed diagonally from the bottom left corner to the top right corner of the image, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, no glow, no gems, clean silhouette
+
+seed: 48713
+batch: 4
+workflow: klein4b_t2i
+prompt_id: b2a36686-0d3a-40d6-a159-63e96649f005
+file: comfy/output/b2a36686_003.png

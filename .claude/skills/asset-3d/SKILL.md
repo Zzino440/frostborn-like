@@ -38,6 +38,13 @@ Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factor
    Vegetazione (alberi, cespugli, erba, felci): all'approvazione imposta nel `.glb.import` `import_script/path="res://tools/godot/import_vegetation.gd"`, così prende il materiale col vento (`wind_sway.gdshader`, o `wind_sway_cutout.gdshader` sulle fronde col ritaglio alfa); la rigidità si regola nella scena con `instance_shader_parameters/wind_weight` sulla mesh (vedi `game/world/tree_pine/`).
 3. Se va rifatto: cambia seed (forma) o tris/tex (dettaglio). Niente approvazione senza ok esplicito: poi `asset-approve`.
 
+## 2b. Alternativa Meshy (oggetti singoli, su richiesta dell'utente)
+Flusso provato sull'ascia rara `weapon_axe_war` (2026-12-15, 20 crediti; dettagli `docs/meshy.md` → «Via Meshy per armi e oggetti»): chiedere l'ok prima di ogni passo a pagamento.
+1. Carica il concept con `create_upload` (purpose image) + PUT dei byte esatti all'`upload_url`.
+2. Forma, 10 crediti: `image_to_3d` `meshy-t3-preview`, `topology: quad`, `target_polycount` = tris desiderati / 2, `should_texture: false`, `geometry_resolution: standard`.
+3. Se la forma va (anteprima Blender), texture, 10 crediti: `texture_model` su `task_id` con `ai_model: meshy-7`, `enable_pbr: true`, `texture_resolution: 2k`, `texture_image_upload_id` = upload del concept (non `texture_prompt` insieme all'immagine).
+4. Scarica il glb (`download_model`, poi `get_task` di nuovo per il link se scaduto). Meshy tiene l'oggetto **inclinato come nel concept**: raddrizza lungo l'asse principale (PCA dei vertici) e poi `finish_model.py` con `--grip`/`--grip2`; `slim_model.py --tex <budget>`. La versione alta è il glb raddrizzato con texture 2048 e i punti Grip.
+
 ## Problemi noti
 - Gli output di ComfyUI Desktop stanno in `Z:\Comfy-Desktop\ComfyUI-Shared\output`, non nella cartella dell'installazione.
 - `fetch_outputs` con immagini inline può chiudere la connessione ("Connection closed") anche se i file arrivano: copia i .glb direttamente dalla cartella condivisa.
