@@ -32,6 +32,10 @@
     "meshy": {
       "type": "http",
       "url": "https://mcp.meshy.ai/mcp"
+    },
+    "tripo": {
+      "type": "http",
+      "url": "https://msapi.tripo3d.ai/mcp"
     }
   }
 }

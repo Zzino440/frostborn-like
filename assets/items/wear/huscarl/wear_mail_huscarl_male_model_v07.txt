@@ -1,0 +1,9 @@
+origine: v06 (Tripo P2.0 quad, colore e PBR di Tripo; record wear_mail_huscarl_male_model_v06.txt), due correzioni fatte nel Blender dell'utente via MCP sul file art/blender/items/wear/huscarl/wear_mail_huscarl_v06_tripo/v07_live.blend (copia di pbr_step2_weights.blend), provate con le braccia giù di 75° come in gioco
+spallacci: pesi rigidi per pezzo (la mesh ha 71 pezzi staccati: cuciture UV unite per posizione). Spallaccio grande (circa 950 vertici per lato) tutto 0,65 B-upperArm + 0,35 B-shoulder; pezzo interno sotto lo spallaccio (circa 250 vertici) tutto su B-shoulder; rivetti coi pesi del punto più vicino del pezzo su cui stanno. Forma invariata. Provato anche 100% sul braccio: lo spallaccio girava in verticale come uno scudo e scopriva la spalla
+manica: era fuori asse in avanti (y) di 25 mm sul braccio e fino a 73 mm al polso (avambraccio piegato in avanti di circa 10°); ogni sezione spostata indietro in y, 0 in cima alla manica, 25 mm da x 0,40 a 0,47, fino a 73 mm al polso (pezzo staccato, niente strappi); dopo: scarto entro 4 mm dal gomito al polso. Sezioni e texture invariate
+texture: 1024 (scratchpad export_1024.py), finitura: python tools/finish_wear.py wear_mail_huscarl_v07_1024.glb wear_mail_huscarl (309 facce in wear_part_sleeve_end)
+risultato: 9.797 triangoli, texture 1024 (colore, metallo/ruvidità, normal), hides torso, upperarm, forearm
+controlli: WEAR ok (9.797 triangoli, guida chest 5.000 +96%, tenuti dall'utente; texture 1024; metallo 0,35; pelle fuori 2), CHECK ok
+confronto: art/blender/items/wear/huscarl/wear_mail_huscarl_v06_tripo/v07_viewer_vs_v06.png
+versione alta: art/blender/items/wear/huscarl/wear_mail_huscarl_male_model_v07_hires.glb (texture 2048, prima del taglio)
+approvato dall'utente il 2026-12-15, al posto della v06 nel .tres

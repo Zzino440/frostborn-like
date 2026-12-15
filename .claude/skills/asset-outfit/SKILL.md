@@ -46,7 +46,11 @@ domanda insieme al costo del capo e a cosa si può fare gratis. Consiglio in pri
 | non disegnabile sul corpo (mantello che pende, oggetti lontani dal corpo) | — | da decidere al primo mantello | gratis |
 
 Esempi fatti: Meshy → torso, braghe, stivali ed elmo `huscarl`, cappuccio `berserker`; TRELLIS → outfit `base`; basi →
-bracciali `huscarl`. Ogni rigenerazione Meshy costa di nuovo: input controllati prima, mai rigenerare senza aver capito
+bracciali `huscarl`.
+
+**Tripo** (abbonamento Tripo, MCP `tripo`, ok dell'utente prima di ogni operazione a pagamento): provato sul torso
+`huscarl` v07, forma più pulita e simmetrica di Meshy, pezzi già staccati; passi e limiti in `references/meshy.md` →
+«Capo intero da Tripo». Proponilo accanto a Meshy per i capi misti, col costo. Ogni rigenerazione Meshy costa di nuovo: input controllati prima, mai rigenerare senza aver capito
 cosa non andava (`references/meshy.md` → «Crediti»).
 
 Se l'utente sceglie gratis per un capo con «manca»: diglielo prima di partire (va costruita la base o il comando,
