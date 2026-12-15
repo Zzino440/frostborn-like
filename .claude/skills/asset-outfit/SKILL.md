@@ -111,6 +111,9 @@ slot e rarità in `docs/character.md` → "Outfit: capi, nomi e rarità".
 - **Meshy**: il capo si disegna sul render del corpo del PG (`references/meshy.md` → «Capo intero», 2a–2c; pezzo rigido: «Pezzo rigido», 2).
 - **TRELLIS e basi**: concept del capo da solo su manichino invisibile, comandi di `asset-concept`, prompt e scarti in
   `references/strato-morbido.md` → «Concept del capo».
+- **Tripo, outfit intero in un colpo**: oltre alle viste del corpo intero servono **sempre anche le viste di ogni capo
+  da solo** (davanti, dietro, lato, in primo piano), per il colore capo per capo (regola dell'utente, 2026-12-15):
+  `references/tripo.md` → «Outfit intero in un colpo».
 
 Regole del prompt per tutti e due:
 1. **Forma come indossata** dal PG massiccio a riposo e **tinta precisa** ("warm oatmeal beige"), materiali e colori
@@ -146,6 +149,8 @@ Poi `asset-approve` (concept).
 Segui il riferimento del metodo scelto, per intero:
 - **Meshy**: `references/meshy.md` (capo intero: 3a–3c; pezzo rigido: «Pezzo rigido», 3a–3c).
 - **Tripo** (capo intero): `references/tripo.md` (forma, colore e PBR di Tripo, `tools/blender/tripo_fit.py`).
+- **Tripo, outfit intero in un colpo**: `references/tripo.md` → «Outfit intero in un colpo» (una generazione per tutti
+  i capi, `tools/blender/tripo_outfit.py` sul corpo e nei 5 capi, ritocchi alle giunture via MCP, `export_wear`).
 - **TRELLIS** (capo morbido): `references/strato-morbido.md` (scultura, mesh pulita + bake, controllo, slim).
 - **Basi** (pezzi rigidi): `references/pezzi-rigidi.md` (ricetta, forma in grigio, controllo della forma con l'utente).
 

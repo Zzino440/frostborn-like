@@ -1,0 +1,7 @@
+origine: concept outfit seidr v01; set intero da una generazione Tripo (multiview_to_model Smart Mesh quad, viste in art/blender/items/wear/seidr/wear_outfit_seidr_tripo_views/), diviso e messo sul corpo con tools/blender/tripo_outfit.py, forma ritoccata alle giunture nel Blender dell'utente via MCP (references/tripo.md → «Outfit intero in un colpo», passo 4), pesi dalla pelle con export_wear
+colore: texture da testo del set intero nella web app di Tripo (solo colore, 1024 a capo, 512 i bracciali), PBR nostro con tools/wear_zone_pbr.py (zone dal colore: stoffa 0,86, rosso 0,82, cuoio 0,62, medaglioni crema → bronzo metallico 0,38) e ultratex_apply_color.py --orm --normal-from-color 1.5; sul capo con tools/blender/tripo_set_align.py + tripo_uv_transfer.py (forma e pesi invariati, facce abbinate esatte)
+finitura: python tools/finish_wear.py <capo colorato> wear_hood_seidr
+risultato: 4.350 triangoli (guida head 2.500, decisa dall'utente), texture 1024; hides hair; WEAR: pelle fuori alle tempie (64 vertici fino a 12 mm, accettata come nella v01), CHECK ok; mantellina senza pesi delle braccia
+sorgenti: art/blender/items/wear/seidr/wear_outfit_seidr_tripo_src/ (set colorato, set PBR, set sul corpo, json di allineamento, glb pesati e colorati)
+versione alta: art/blender/items/wear/seidr/wear_hood_seidr_male_model_v02_hires.glb (uguale al modello del gioco)
+approvato dall'utente il 2026-12-15
