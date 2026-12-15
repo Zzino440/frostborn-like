@@ -23,7 +23,13 @@ tex = int(args[args.index("--tex") + 1]) if "--tex" in args else 512
 tris = int(args[args.index("--tris") + 1]) if "--tris" in args else None
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
+# modelli animati (Meshy, 30 fps): a 24 fps, quelli della scena vuota, l'export ricampiona e accorcia le clip
+bpy.context.scene.render.fps = 30
 bpy.ops.import_scene.gltf(filepath=src)
+# modelli con scheletro: l'icosfera che l'import crea come forma delle ossa non si esporta ma falserebbe i triangoli
+for shape in {pb.custom_shape for a in bpy.context.scene.objects if a.type == "ARMATURE"
+              for pb in a.pose.bones if pb.custom_shape}:
+    bpy.data.objects.remove(shape)
 
 if "--fill" in args:
     import numpy as np

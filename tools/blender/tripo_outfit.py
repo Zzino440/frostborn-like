@@ -2,7 +2,7 @@
 # Headless:
 #   blender art/blender/characters/char_body_base_male_v07.blend --background --python tools/blender/tripo_outfit.py -- \
 #       <tripo.fbx> <ghost_front.png> <ghost_side.png> <body_views.txt> <out_dir>
-#   -> <out_dir>/tripo_outfit_groups.blend con tripo_head/chest/legs/feet/hands, righe PLACE, GROUP, SHIFT_Y e
+#   -> <out_dir>/tripo_outfit_groups.blend con tripo_head/chest/legs/feet/hands, righe PLACE, GROUP, SHIFT_Y, SNAP e
 #      render tripo_outfit_groups.png (davanti, lato, dietro, un colore per capo).
 # Nel Blender dell'utente via MCP (dopo i ritocchi di forma), per ogni capo:
 #   exec(open(r"<progetto>/tools/blender/tripo_outfit.py", encoding="utf-8").read())
@@ -43,6 +43,53 @@ def export_wear(src_name, wear_id, out_dir):
     return path
 
 
+def snap_axis(groups):
+    """Avanti-dietro di ogni capo sulla sua parte del corpo (senza vista di lato non si ricava dalle viste): spostamento
+    rigido lungo y, forma invariata. Calotta sulla cima della testa, torso sul busto, guanti sull'avambraccio e stivali
+    sullo stinco (per lato). Righe SNAP con lo spostamento."""
+    arm = bpy.data.objects["Armature"]
+    hd = lambda n: arm.matrix_world @ arm.data.bones[n].head_local
+    wv = lambda o: np.array([o.matrix_world @ p.co for p in o.data.vertices])
+    body = wv(bpy.data.objects[BODY])
+    top = body[:, 2].max()
+    elbow, wrist = abs(hd("B-forearm.L").x), abs(hd("B-hand.L").x)
+    waist, chest = hd("B-spine").z + 0.05, hd("B-chest").z
+    knee = hd("B-shin.L").z
+    sides = (("", lambda v: np.ones(len(v), bool)),)
+    limb = (("L", lambda v: v[:, 0] > 0), ("R", lambda v: v[:, 0] < 0))
+    zone = {"head": (sides, lambda v: v[:, 2] > top - 0.08),
+            "chest": (sides, lambda v: (v[:, 2] > waist) & (v[:, 2] < chest) & (np.abs(v[:, 0]) < 0.12)),
+            "hands": (limb, lambda v: (np.abs(v[:, 0]) > elbow + 0.6 * (wrist - elbow)) & (np.abs(v[:, 0]) < wrist)),
+            "feet": (limb, lambda v: (v[:, 2] > 0.18) & (v[:, 2] < knee - 0.1))}
+
+    def ycen(v):
+        return (v[:, 1].min() + v[:, 1].max()) / 2 if len(v) > 20 else None
+
+    for g, (parts, band) in zone.items():
+        if not groups.get(g): continue
+        o = bpy.data.objects["tripo_" + g]
+        v = wv(o)
+        for side, sel in parts:
+            yb, yg = ycen(body[band(body) & sel(body)]), ycen(v[band(v) & sel(v)])
+            if yb is None or yg is None:
+                print(f"SNAP {g}{side} nessun punto nella fascia: lasciato com'è"); continue
+            dy = yb - yg
+            m = sel(v)
+            co = np.array([p.co[:] for p in o.data.vertices])
+            co[m, 1] += dy / o.matrix_world.to_scale().y
+            o.data.vertices.foreach_set("co", co.astype(np.float32).ravel()); o.data.update()
+            v = wv(o)
+            print(f"SNAP {g}{side} {dy * 100:+.1f} cm")
+            if g == "feet":  # suola sulla pianta del piede (raider: stivali 8 cm sotto il pavimento)
+                fb = body[(body[:, 2] < knee - 0.1) & sel(body)]
+                dz = fb[:, 2].min() - v[m, 2].min()
+                co = np.array([p.co[:] for p in o.data.vertices])
+                co[m, 2] += dz / o.matrix_world.to_scale().z
+                o.data.vertices.foreach_set("co", co.astype(np.float32).ravel()); o.data.update()
+                v = wv(o)
+                print(f"SNAP {g}{side} in altezza {dz * 100:+.1f} cm")
+
+
 def extent(path):
     im = bpy.data.images.load(path)
     w, h = im.size
@@ -65,12 +112,23 @@ def main(src, front, side, views, out):
     arm = bpy.data.objects["Armature"]
     arm.data.pose_position = "REST"
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.fbx(filepath=src)
-    obj = next(o for o in bpy.data.objects if o not in before and o.type == "MESH")
-    for o in [o for o in bpy.data.objects if o not in before and o is not obj]:
+    glb = src.lower().endswith(".glb")
+    if glb:  # GLB dalla web app di Tripo: tanti oggetti, davanti già verso -y
+        bpy.ops.import_scene.gltf(filepath=src)
+    else:
+        bpy.ops.import_scene.fbx(filepath=src)
+    meshes = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+    for o in meshes:
+        mw = o.matrix_world.copy(); o.parent = None; o.data.transform(mw); o.matrix_world.identity()
+    for o in [o for o in bpy.data.objects if o not in before and o.type != "MESH"]:
         bpy.data.objects.remove(o)
-    mw = obj.matrix_world.copy(); obj.parent = None; obj.data.transform(mw); obj.matrix_world.identity()
-    obj.data.transform(Matrix.Rotation(-1.5707963, 4, "Z"))  # FBX di Tripo: davanti verso +x -> davanti verso -y
+    obj = meshes[0]
+    if len(meshes) > 1:
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in meshes: o.select_set(True)
+        bpy.context.view_layer.objects.active = obj; bpy.ops.object.join()
+    if not glb:
+        obj.data.transform(Matrix.Rotation(-1.5707963, 4, "Z"))  # FBX di Tripo: davanti verso +x -> davanti verso -y
     me = obj.data
     vs = np.array([v.co[:] for v in me.vertices])
     lo, hi = vs.min(0), vs.max(0)
@@ -99,11 +157,13 @@ def main(src, front, side, views, out):
     hem = min(p.co.z for p in tunic.data.vertices)
     groups = {k: [] for k in ("head", "chest", "legs", "feet", "hands")}
     for o, mn, mx, mean, f in info:
-        if o is top or mn[2] > neck - 0.02: g = "head"
+        if o is top or (mn[2] > neck - 0.02 and abs(mean[0]) < 0.2): g = "head"  # rivetti dello spallaccio: torso
         elif o is tunic: g = "chest"
         elif abs(mean[0]) > elbow: g = "hands"
         elif mx[2] < knee + 0.02: g = "feet"
-        elif mean[2] < hem + 0.03 and mx[2] < hip + 0.25 and mn[2] < hem: g = "legs"
+        # braghe = pezzi che scendono fin sotto il ginocchio; camicia sotto il corpetto, cintura e corda (raider) vanno
+        # nel torso anche se stanno sotto l'orlo del pezzo più grande
+        elif mean[2] < hem + 0.03 and mx[2] < hip + 0.25 and mn[2] < hem and mn[2] < knee + 0.1: g = "legs"
         else: g = "chest"
         groups[g].append(o)
     col = {"head": (0.75, 0.15, 0.15, 1), "chest": (0.25, 0.35, 0.7, 1), "legs": (0.35, 0.35, 0.35, 1),
@@ -130,6 +190,7 @@ def main(src, front, side, views, out):
     for g in groups:
         if groups[g]: bpy.data.objects["tripo_" + g].data.transform(Matrix.Translation((0, dy, 0)))
     print(f"SHIFT_Y {dy * 100:.1f} cm")
+    snap_axis(groups)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "tripo_outfit_groups.blend"))
 
     # render di controllo: davanti, lato, dietro

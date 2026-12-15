@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/weapon_axe"
+        "frostborn-like/creature_wolf"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "A rare two-handed nordic great axe of fine quality: a very long straight slender wooden war shaft with very long slender proportions, wrapped in dark brown leather straps with small bronze rivets around the lower grip, a large wide crescent-shaped single-edged axe head mounted at the top, the axe head clearly wider and thicker than the shaft, a long curved beard on the lower part of the blade, the blade of dark forged steel with subtle hammer marks and a brighter worn cutting edge, an engraved band of bronze knotwork inlaid along the socket and the top of the head, two dark iron bands reinforcing the socket, a short iron spike at the top end of the shaft, the axe placed diagonally from the bottom left corner to the top right corner of the image, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, no glow, no gems, clean silhouette"
+        "a large wild grey wolf, full body, standing calmly on all four legs in a neutral pose, legs straight and slightly apart, all four paws flat on the ground and clearly visible, head held level looking forward, mouth closed, ears up, long bushy tail hanging down, thick shaggy fur in muted grey with darker grey back and lighter cream belly and legs, strong muscular shoulders, lean powerful body, simplified chunky fur clumps, a few old scars on the muzzle, amber eyes, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single creature, whole body visible from nose to tail tip and centered, side view in three-quarter profile, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        48713,
+        418273,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              48713,
+              418273,
               "fixed"
             ]
           },

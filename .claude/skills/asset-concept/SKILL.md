@@ -19,6 +19,7 @@ Categoria → prefisso file e cartella (vedi `art/README.md`):
 | `plant` | `environment/plants` |
 | `rock` | `environment/rocks` |
 | `ore` | `environment/ores` |
+| `creature` | `creatures/<animale>` (nemici e animali; prompt: «standing calmly on all four legs in a neutral pose, legs straight and slightly apart, all four paws … clearly visible, mouth closed» + `FRAMING` con «single creature, whole body visible from nose to tail tip … side view in three-quarter profile»: zampe separate per scheletro e 3D. «a few old scars» dà tagli rossi freschi: evitarlo o toglierli con `asset-edit`. Primo: lupo, 2026-12-15) |
 | `ui` | `ui/<cosa>` (artwork non quadrati come quello di caricamento: `--width 1344 --height 768`; il PG va descritto capo per capo come nel concept dell'outfit, prima prova scartata perché era un vichingo qualsiasi) |
 | `wear` | `items/wear/<outfit>` (vestiti e armature; concept = outfit intero sul PG con `FRAMING_WEAR`, fronte e retro; inbox `wear_outfit_<outfit>`, file `wear_outfit_<outfit>_concept_candN.png`; regole in `docs/character.md` → "Outfit: capi, nomi e rarità"; un capo singolo per il 3D: inbox `wear_<capo>_<outfit>`, `FRAMING_WEAR_PIECE`; prompt e scarto dei candidati: `asset-outfit` → `references/archivio/strato-morbido.md` → «Concept del capo») |
 
@@ -57,6 +58,7 @@ Proponi la migliore e chiedi quale approvare (→ `asset-approve`) o cosa correg
 - Oggetti lunghi (lance, aste) escono corti e tozzi in 1024²: scrivere "very long thin … with very long slender proportions" e "placed diagonally from the bottom left corner to the top right corner of the image" (ha funzionato con la lancia).
 - "charred"/"fire hardened" fa uscire braci accese e fuoco: evitarlo nel t2i; per una punta scurita meglio un `asset-edit` con "slightly darker brown … not black, no embers, no fire, no glow".
 - Immagini che devono rispettare una disposizione (es. terreno del plastico della mappa del mondo, `ui/world_map`): il t2i inventa la sua (sempre simmetrica, un cerchio al centro). Fare una bozza a macchie di colore al posto giusto (`tools/world_map_guide.py`) e ridipingerla con `prep.py edit` + prompt che dice «keep the same layout» e cosa diventa ogni colore. Le linee dritte della bozza (sentieri) restano: meglio non disegnarle o toglierle dopo con un edit.
+- Concept dell'outfit disegnato sul corpo (come `seidr` e `raider`): `prep.py edit` su `body_front.png` del corpo v07 (es. `art/blender/items/wear/seidr/wear_outfit_seidr_tripo_views/`), prompt «Dress this grey mannequin…» del `.txt` del concept seidr. L'immagine va in `Z:/Comfy-Desktop/ComfyUI-Shared/input/` (nella cartella `input` dell'installazione dà «Invalid image file» e `run_workflow` fallisce senza dettagli: guardare `get_logs`). `edit` non ha `--batch`: un `prep.py` per seed, copia del workflow nello scratchpad e un `run_workflow(wait=False)` per copia.
 - `Remove-Item` con wildcard nel path è bloccato: per svuotare una cartella usa `Get-ChildItem -LiteralPath <dir> -File | Remove-Item`.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md, regola di auto-aggiornamento).

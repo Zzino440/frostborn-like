@@ -15,6 +15,7 @@ FOREARM = 0.42        # gomito → polso: inizio dei guanti (0,55)
 WAIST = 0.134         # B-spine → B-chest: cima delle braghe (1,09)
 HEM = 0.33            # ginocchio → anca: orlo più basso del torso (0,65)
 SLEEVE_CUT = 0.015    # taglio della manica 1,5 cm oltre la linea dei guanti (0,565): il guanto parte nei 2 cm prima
+SHORT_SLEEVE = 0.065  # manica corta: finisce almeno 6,5 cm prima del taglio (0,50), avambraccio nudo voluto
 LEG_CUT = 0.83        # caviglia → ginocchio: taglio delle braghe (0,435): lo stivale arriva nei 2 cm sopra
 GLOVE_START = 0.002   # i guanti delle basi partono 2 mm oltre la linea dei guanti (0,552), dentro la finestra
 
@@ -27,7 +28,7 @@ ARMOR_CLEAR = 0.010   # pezzi rigidi attorno a un arto (polsino, gambale): minim
 # --- Guida dei triangoli per slot (non un tetto: fino a ~20% in più se l'aspetto lo chiede, dicendolo) ---
 TRIS = {"chest": 5000, "legs": 3000, "feet": 2500, "hands": 2500, "head": 2500}
 TRIS_OVER = 0.20
-TEX_COMMON, TEX_RARE = 512, 1024   # lato delle texture del capo da gioco: comuni e non comuni, rari in su
+TEX_COMMON, TEX_RARE = 512, 1024   # lato delle texture del capo da gioco: comuni 512, non comuni e oltre 1024 (non comuni: scelta dell'utente, 2026-12-15, `raider`: a 512 le lamelle e la corda si impastavano)
 
 # --- Aspetto ---
 METAL_MAX = 0.6       # metallo medio della ORM: oltre, il capo riflette il cielo e in gioco esce «slavato»
@@ -42,4 +43,5 @@ def lines():
     return {"shoulder": h("B-upperArm.L").x, "elbow": elbow, "wrist": wrist, "ankle": ankle,
             "forearm": lerp(elbow, wrist, FOREARM), "waist": lerp(h("B-spine").z, h("B-chest").z, WAIST),
             "hem": lerp(knee, h("B-thigh.L").z, HEM),
-            "sleeve_cut": lerp(elbow, wrist, FOREARM) + SLEEVE_CUT, "leg_cut": lerp(ankle, knee, LEG_CUT)}
+            "sleeve_cut": lerp(elbow, wrist, FOREARM) + SLEEVE_CUT, "leg_cut": lerp(ankle, knee, LEG_CUT),
+            "short_sleeve": lerp(elbow, wrist, FOREARM) + SLEEVE_CUT - SHORT_SLEEVE}

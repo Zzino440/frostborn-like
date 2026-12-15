@@ -46,6 +46,7 @@ Flusso provato sull'ascia rara `weapon_axe_war` (2026-12-15, 20 crediti; dettagl
 4. Scarica il glb (`download_model`, poi `get_task` di nuovo per il link se scaduto). Meshy tiene l'oggetto **inclinato come nel concept**: raddrizza lungo l'asse principale (PCA dei vertici) e poi `finish_model.py` con `--grip`/`--grip2`; `slim_model.py --tex <budget>`. La versione alta è il glb raddrizzato con texture 2048 e i punti Grip.
 
 ## Problemi noti
+- Modelli con scheletro e animazioni (lupo Meshy, 2026-12-15): **non passarli da Blender** (`slim_model.py`, `finish_model.py`): import+export sposta la posizione a riposo dell'osso radice (vi somma l'offset dell'oggetto armatura) ma non le chiavi delle clip, e in Godot il modello sprofonda di quell'offset. Le texture si riducono dentro il `.glb` con `python tools/glb_textures.py <in> <out> --tex 1024` (mesh, ossa e clip intatte). Se serve Blender, scena a 30 fps prima dell'import, altrimenti le clip Meshy (30 fps) escono accorciate.
 - Gli output di ComfyUI Desktop stanno in `Z:\Comfy-Desktop\ComfyUI-Shared\output`, non nella cartella dell'installazione.
 - `fetch_outputs` con immagini inline può chiudere la connessione ("Connection closed") anche se i file arrivano: copia i .glb direttamente dalla cartella condivisa.
 - `python -c` su più righe in Git Bash fallisce: usa `python - <<'EOF' … EOF`.

@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/seidr_tex_style_edit"
+        "frostborn-like/creature_wolf_edit"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "ghost_front.png",
+        "creature_wolf_cand3.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Replace the light grey background with a dark charcoal studio background with a soft vignette, like a professional 3D asset showcase render, and add soft warm key light from the upper left so the materials read clearly: quilted navy linen, crimson wool, brown leather, bronze. Keep everything else exactly the same: same shape, pose, colors and outfit, same quilted tunic, crimson hood, bronze brooches, belt, trousers and boots.",
-        33
+        "Remove all the red cuts, red scratches and blood marks from the wolf's face, chest, body and legs, replacing them with the same clean grey and cream fur around them. Keep the same amber eyes, black nose, ears, thick fur clumps, bushy tail and four paws with dark claws. Keep everything else exactly the same: same shape, pose, colors, lighting and background.",
+        5103
       ]
     }
   ],

@@ -67,7 +67,7 @@ sc.camera = cam
 cam.data.type = "ORTHO"
 cam.data.ortho_scale = ORTHO
 suffix = "_legs" if legs else "_noarms" if no_arms else ""
-for name, (dx, dy) in {"front": (0, -1), "back": (0, 1), "side": (1, 0)}.items():
+for name, (dx, dy) in {"front": (0, -1), "back": (0, 1), "side": (1, 0), "side_r": (-1, 0)}.items():
     d = Vector((dx, dy, 0))
     cam.location = center + d * 3.0
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
@@ -83,5 +83,5 @@ if not no_arms or legs:
         f.write(f"risoluzione {RES} px, larghezza inquadrata {ORTHO} m -> {mpp * 1000:.3f} mm/px\n")
         f.write(f"centro inquadratura (m, Blender z-up): {tuple(round(c, 4) for c in center)}\n")
         f.write(f"polsi px: 0 {RES}\n" if wrist is None else f"polsi px: {round(RES / 2 - wrist / mpp)} {round(RES / 2 + wrist / mpp)}\n")
-        f.write("viste: front (da -y), side (da +x, lato sinistro del PG; immagine x = +y), back (da +y)\n")
+        f.write("viste: front (da -y), side (da +x, lato sinistro del PG; immagine x = +y), side_r (da -x, lato destro; immagine x = -y), back (da +y)\n")
 print("BODY_VIEWS ->", out_dir)

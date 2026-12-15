@@ -1,0 +1,15 @@
+# Concept v01 = edit di cand3 (t2i) senza tagli rossi, seed edit 5101
+## t2i (cand3)
+a large wild grey wolf, full body, standing calmly on all four legs in a neutral pose, legs straight and slightly apart, all four paws flat on the ground and clearly visible, head held level looking forward, mouth closed, ears up, long bushy tail hanging down, thick shaggy fur in muted grey with darker grey back and lighter cream belly and legs, strong muscular shoulders, lean powerful body, simplified chunky fur clumps, a few old scars on the muzzle, amber eyes, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single creature, whole body visible from nose to tail tip and centered, side view in three-quarter profile, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 418273
+batch: 4
+workflow: klein4b_t2i
+prompt_id: fbeb2d99-c4a1-4153-96a3-0bff23b30698
+file t2i: comfy/output/fbeb2d99_002.png
+## edit
+Remove all the red cuts, red scratches and blood marks from the wolf's face, chest, body and legs, replacing them with the same clean grey and cream fur around them. Keep the same amber eyes, black nose, ears, thick fur clumps, bushy tail and four paws with dark claws. Keep everything else exactly the same: same shape, pose, colors, lighting and background.
+source: creature_wolf_base_concept_cand3.png (uploaded as creature_wolf_cand3.png)
+cand5 seed 5101 prompt_id fe6693de-20e4-4ddb-8286-16707d5faa1c
+cand6 seed 5102 prompt_id 696e0af7-4e67-4996-a29c-b652e4a13f5b
+cand7 seed 5103 prompt_id c320c4c9-4f13-4873-bfc6-d89b6f9aab1d
+file: comfy/output/fe6693de_000.png

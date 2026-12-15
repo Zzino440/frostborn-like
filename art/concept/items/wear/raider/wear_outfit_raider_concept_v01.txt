@@ -1,0 +1,35 @@
+Concept outfit raider v01 (approvato 2026-12-15, cand7; outfit non comune, predone del mare)
+origine: 3 passi Klein edit (klein4b_edit) sul corpo v07
+  1) body_front.png (art/blender/items/wear/seidr/wear_outfit_seidr_tripo_views/) -> cand4, seed 7340, prompt_id f6549be0-9f58-4d31-98e4-18bcb924bff9 (prompt giro 2 sotto)
+  2) cand4 -> cand5, seed 3306, prompt_id 6470f42d-2a21-4600-b86e-5df6888de5b3 (piu predone e cupo)
+  3) cand5 -> cand7, seed 1207, prompt_id f71c311e-a024-4d0d-8140-d9846f0f79d6 (guaina destra tolta; sparito anche il coltello a sinistra)
+file: comfy/output/f71c311e_000.png
+file: comfy/output/f6549be0_000.png
+file: comfy/output/6470f42d_000.png
+note: giro 1 (prompt_r1, giallo senape chiaro) scartato dall'utente; prova con 2 candidati per giro invece di 4
+note per il 3D: maniche corte strappate sopra il gomito, avambraccio nudo fino ai polsini svasati dei guanti; spallaccio solo a sinistra; stivali quasi neri con fasce grigie
+
+== prompt giro 2 (passo 1) ==
+Dress this grey mannequin, as if the clothes were painted directly onto the existing figure, in a full medieval nordic sea raider's outfit, light and practical, in dark muted weathered colors: a sleeveless vest of laced lamellar armor made of small overlapping rectangular plates of hardened dark brown leather blackened with tar, laced together in horizontal rows with thin dark cords, hem ending at mid-thigh, worn over a dirty unbleached greyish-brown linen shirt with short sleeves ending just below the elbows, bare forearms; a wide plain dark leather belt with a simple iron buckle, a coil of tarred rope hanging at the hip and a short knife in a dark leather sheath; on the head a rounded close-fitting cap of hardened dark brown leather made of segments with a thin dark iron rim around the brow, no nose guard, no cheek guards, over a faded dull ochre wool scarf knotted at the back of the head; dark brown leather gloves with wide flared stiff cuffs reaching halfway up the forearm, covering the wrist and the lower half of the forearm; slim dark wool trousers with narrow low-contrast vertical stripes of dark brown and faded dull ochre, reaching the ankles and tucked into the boots; tall dark brown leather boots reaching the upper shin just below the knee, tightly wrapped with flat dark grey wool leg wraps from the ankle to the top, no cuff, no fur, worn over the trousers. Dark tar stains and salt marks on the leather. Built in clearly separate layers, the lamellar vest as a thick separate layer over the linen shirt, raised laced rows casting a shadow on the layer below, the belt worn over the lamellar plates, the stiff glove cuffs standing out from the forearm, each piece with visible thickness. Dark, desaturated, earthy palette of tarred brown, smoky grey and dull ochre, nothing bright or saturated. Clean layered joints: the gloves cover the forearms, the boots cover the trousers up to just below the knee, the vest covers the waistband of the trousers down to mid-thigh. No quilting, no steel plates, no chain mail, no fur, no bronze, no blue, no red, no yellow. Stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors. The mannequin must not move or change at all: the head stays exactly where it is with the same size, the face fully visible and unchanged, the arms stay exactly at the same height and length, the hands, legs and feet stay exactly in the same place, the whole figure keeps the same height and fills the frame exactly as now. Same front orthographic view, same lighting, same plain light grey background, no cast shadow on the floor.
+
+giro 2 (colori cupi; giro 1 in prompt_r1.txt, scartato dall'utente: troppo giallo e chiaro)
+origine: Klein edit (klein4b_edit) su raider_body_front.png (body_front.png corpo v07)
+cand3: seed 5521, prompt_id faa0ea66-8257-4e83-a134-ac0004bbd4d5 (terzo braccio: da scartare)
+cand4: seed 7340, prompt_id f6549be0-9f58-4d31-98e4-18bcb924bff9
+workflow: klein4b_edit
+
+== edit passo 2 ==
+Make this character look like a menacing battle-hardened sea raider from a dark fantasy RPG instead of a simple traveler: change the light grey linen shirt into a dark charcoal wool shirt with a ragged frayed hem; add one thick dark leather shoulder guard with dark iron rivets on the left shoulder only, strapped over the lamellar vest; add dark iron studs on the flared glove cuffs; make the leather cap more battered with two thin dark iron bands crossing over the top; make the ochre scarf darker, dirtier and ragged; remove the second sheath and blade hanging on the right hip, keep only the knife sheath on the left hip and the coil of rope. Keep everything else exactly the same: same shape, pose, colors, lighting and background; same dark tarred leather lamellar vest with the front lacing, same striped dark trousers, same tall dark boots with grey wool wraps, same belt with iron buckle, same head and face fully visible and unchanged, same arms, hands, legs and feet in the same place, the figure fills the frame exactly as now, no cast shadow on the floor.
+
+origine: wear_outfit_raider_concept_cand4.png (raider_cand4.png in ComfyUI-Shared/input)
+cand5: seed 3306, prompt_id 6470f42d-2a21-4600-b86e-5df6888de5b3 (seconda guaina non tolta)
+cand6: seed 8812, prompt_id 4fabe41a-6191-473e-99b3-d41fc06af396 (seconda guaina non tolta, viso colorato)
+
+== edit passo 3 ==
+Erase the long dark leather sheath with the blade and its hanging strap at the right side of the image, below the coil of rope on the hip, and fill that area with the striped dark trousers and the ragged shirt hem that are behind it, so nothing hangs on that hip except the coil of rope. Keep everything else exactly the same: same shape, pose, colors, lighting and background; keep the knife sheath on the other hip, the coil of rope, the belt, the lamellar vest, the shoulder guard, the gloves, the boots, the head and face unchanged.
+
+seed: 1207, workflow klein4b_edit
+cand7: da cand5, prompt_id f71c311e-a024-4d0d-8140-d9846f0f79d6 (guaina destra tolta, sparito anche il coltello a sinistra)
+cand8: da cand6, prompt_id 5407ac55-913a-4442-b06a-206e19ef01bd (al posto della guaina una lama nuda: da scartare)
+
+controllo misure (tools/blender/view_check.py, 2026-12-15): manica corta fino a 0,434 (regola <= 0,500: ok); guanti da 0,453-0,468 (regola 0,545-0,565: partono quasi al gomito, ~9 cm troppo lunghi; tra manica e guanto restano 2-3 cm di pelle); cima degli stivali appena sotto 0,435; orlo della camicia sopra la linea 0,649 (ok)

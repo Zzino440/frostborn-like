@@ -1,8 +1,8 @@
 """UV e materiale del set colorato su un capo pesato (glb di export_wear), facce abbinate esatte, forma e pesi invariati.
 
   blender.exe --background --factory-startup --python tools/blender/tripo_uv_transfer.py -- <check/wear_<capo>_<outfit>.glb> \
-      <set_colorato.glb> <capo: tunic|trousers|boots|hood|bracers> <out.glb> <json di tripo_set_align.py>
-I capi del set si riconoscono dai triangoli (TN, valori del seidr: cambiali per un altro set). Atteso: 0 angoli senza faccia esatta.
+      <set_colorato.glb> <capo: tunic|trousers|boots|hood|bracers|cap|coat|gloves> <out.glb> <json di tripo_set_align.py>
+I capi del set si riconoscono dai triangoli (TN, valori del seidr e del raider: aggiungi quelli di un altro set). Atteso: 0 angoli senza faccia esatta.
 """
 
 import bpy, sys, numpy as np
@@ -10,7 +10,10 @@ from mathutils import Vector, Matrix
 from mathutils.kdtree import KDTree
 from mathutils.bvhtree import BVHTree
 chk_path, set_path, part, out = sys.argv[sys.argv.index("--")+1:][:4]
-TN = {5197:"boots",2606:"bracers",4350:"hood",1552:"trousers",6038:"tunic"}
+TN = {5197:"boots",2606:"bracers",4350:"hood",1552:"trousers",6038:"tunic",
+      5240:"boots",2815:"cap",16770:"coat",5130:"gloves",1953:"trousers"}  # seidr; raider (2026-12-15)
+import os
+OUTFIT = os.path.basename(chk_path).split(".")[0].split("_")[-1]  # wear_<capo>_<outfit>.glb
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=chk_path)
 garment = next(o for o in bpy.data.objects if o.type=="MESH" and o.name.endswith("_chk"))
@@ -65,7 +68,7 @@ for p in me.polygons:
 print(f"UV {part}: angoli senza faccia esatta {fallback} su {len(me.loops)}")
 me.materials.clear(); me.materials.append(tme.materials[0])
 for p in me.polygons: p.material_index = 0
-mat = tme.materials[0]; mat.name = f"wear_{part}_seidr"
+mat = tme.materials[0]; mat.name = f"wear_{part}_{OUTFIT}"
 bpy.ops.object.select_all(action="DESELECT"); arm.select_set(True); garment.select_set(True)
 bpy.context.view_layer.objects.active = garment
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_animations=False, export_image_format="AUTO")

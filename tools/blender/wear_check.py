@@ -163,10 +163,10 @@ def check(path, slot, hides, L, rarity=None):
     if rarity is None:
         notes.append("rarità non trovata (manca il .tres del capo): lato delle texture non controllato")
     else:
-        side = NS["TEX_RARE"] if rarity >= 2 else NS["TEX_COMMON"]
+        side = NS["TEX_RARE"] if rarity >= 1 else NS["TEX_COMMON"]
         if tex > side:
             notes.append("texture %d, lato dei capi %s %d (slim_model.py --tex)" % (
-                tex, "rari" if rarity >= 2 else "comuni", side))
+                tex, "non comuni e oltre" if rarity >= 1 else "comuni", side))
     for o in new:
         bpy.data.objects.remove(o, do_unlink=True)
     for e in errs:

@@ -24,7 +24,11 @@ src, out = sys.argv[sys.argv.index("--") + 1:][:2]
 # --- scena pulita + import -------------------------------------------------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
-meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+# modelli con scheletro: l'import crea un'icosfera di 2 m come forma delle ossa, che falserebbe misure e inquadratura
+for shape in {pb.custom_shape for a in bpy.context.scene.objects if a.type == "ARMATURE"
+              for pb in a.pose.bones if pb.custom_shape}:
+    bpy.data.objects.remove(shape)
+meshes =[o for o in bpy.context.scene.objects if o.type == "MESH"]
 
 deps = bpy.context.evaluated_depsgraph_get()
 tris = 0

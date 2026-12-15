@@ -14,6 +14,46 @@ Sul render del corpo (`tools/blender/body_views.py`, scrive anche `body_views.tx
 - **davanti** = concept approvato col corpo tolto;
 - **dietro** = vestito col prompt di `edit_dress_back`;
 - poi `edit_ghost` su tutte e due: corpo, viso e mani tolti, cappuccio vuoto (se no Tripo genera una testa).
+- **Dietro, posa e pezzi da un lato** (`raider`): senza la posa scritta in testa al prompt Klein abbassa le braccia
+  (2 seed su 2) e copia lo spallaccio su tutte e due le spalle. Apri con «seen from behind in a T pose, with both arms
+  stretched straight out horizontally… never lowered» e di' quale lato dell'immagine **non** ha il pezzo. Controlla che i
+  colori di un capo non passino a un altro (righe delle braghe sulla camicia: edit a parte «plain, no stripes»).
+- **Ghost con pelle scoperta** (avambracci, collo: `raider`): `edit_ghost` toglie il viso ma lascia gli avambracci (4 seed
+  su 4), e sulla vista dietro apre la calotta come se fosse vista davanti. Una pulizia Klein dopo li **rimette** color
+  pelle. Si fa con i pixel: `tools/views/erase_forearm.py` (colonne tra manica e polsino a
+  fondo, `--rect` per i monconi, `--neck` sotto la calotta), il ghost dietro dalla vista col corpo.
+- **Segmentazione SAM3** (provata sul `raider`, 2026-12-15, ~10 s a maschera, pesi
+  `checkpoints/sam3.1_multiplex_fp16.safetensors`): `python comfy/tools/sam3_mask.py <img in ComfyUI-Shared/input>
+  "<testo>" <prefisso> <out.json> [--threshold 0.4]` → `validate_workflow` → `run_workflow`; la maschera esce in
+  `ComfyUI-Shared/output/`. Per capo («leather helmet:1», «scarf:1», «leather vest, shirt, shoulder pad, belt, rope»,
+  «leather glove:2», «striped trousers:1», «boots:2») le maschere sono pulite e separate: base delle viste dei capi
+  singoli. «face, neck, bare forearm:2» prende la pelle; i polsini dei guanti vanno chiesti a parte. Controllo a colori:
+  `tools/views/mask_overlay.py`.
+- **Controlla il contorno del corpo sulle viste** (`python tools/views/outline.py body_front.png <vista> <out>`): Klein
+  alza la testa di ~18 cm e le spalle di ~9–14 cm rispetto al corpo v07 (anche nel `seidr`); braccia, mani, vita, gambe
+  e piedi restano a misura. `view_check.py` non lo vede (misura braccia e righe, non la testa).
+- **Viste senza corpo, passi fissi** (`raider`, approvate dall'utente il 2026-12-15; comandi esatti in
+  `art/blender/items/wear/raider/.../dress_back.txt` una volta archiviate):
+  1. `tools/views/erase_forearm.py` (avambracci, collo, monconi) sul ghost di Klein davanti e sulla vista col corpo dietro;
+  2. `tools/views/warp_upper.py front|back`: testa rigida giù, collo e spalle compressi sul corpo, sotto le ascelle e
+     dagli avambracci in fuori invariato (valori misurati sul `raider`: rimisurali con `outline.py` per un outfit
+     nuovo). Costo: la fascia spalle–ascelle si schiaccia ~45% (lamelle, spallaccio, fazzoletto più tozzi); l'utente
+     l'ha preferito ad abbassare le spalle nel 3D;
+  3. `tools/views/clean_ghost.py` (fondo di un solo grigio, via i gruppetti < 400 px) e `tools/views/floor_shadow.py`
+     (ombra a terra di Klein sotto i piedi, che diventerebbe una pedana), poi di nuovo `clean_ghost.py`;
+  4. controllo finale col contorno (`outline.py`) e a 3x sulle spalle: frange delle maniche intere, niente briciole.
+- **Vista di lato**: non si dà al generatore. Klein mette il braccio teso in avanti, maniche che pendono e niente guanti
+  (posa diversa da davanti e dietro). Con SAM3 («arm, hand, face, neck, ear») e la scala sul corpo
+  (`tools/views/side_fit.py`) serve solo a `tripo_outfit.py`, che ne usa la larghezza per la profondità.
+- **Attenzione allo spessore del corpo** (regola dell'utente, 2026-12-15): con davanti e dietro soli il generatore non
+  sa quanto è spesso il corpo avanti-dietro e lo inventa. Sul `raider` (Meshy) l'outfit è uscito 1–2 cm più sottile
+  del corpo su circa un quinto della pelle (petto, braccia, cosce, polpacci), uguale nell'alta e nella low-poly. Nel
+  gioco lo coprono i capi (`hides`), ma dove la pelle resta visibile (collo, avambracci scoperti, orli) si vede. Quando
+  si preparano le viste, fai in modo che lo spessore del corpo sia chiaro: cerca una vista di lato **nella stessa posa
+  a T** (braccia verso la camera, maniche non pendenti, guanti), controllata col contorno di `body_side.png`
+  (`tools/views/outline.py`), e dalla al generatore (Meshy ha le caselle Sinistra/Destra, Tripo `left`/`right`). Se
+  Klein non la fa giusta, dillo all'utente prima di generare: con solo davanti e dietro mettere in conto 1–2 cm di
+  corpo che esce, da correggere dopo.
 - **Il lato non riesce**: sul corpo senza braccia Klein disegna sempre un braccio lungo il fianco (3 seed su 3). Si va
   con **davanti e dietro soli**.
 - **Viste dei singoli capi, sempre** (regola dell'utente): davanti, dietro, lato di ogni capo da solo, in primo piano
@@ -21,7 +61,22 @@ Sul render del corpo (`tools/blender/body_views.py`, scrive anche `body_views.tx
   disegno), non con un concept nuovo. Servono al colore da immagini e all'icona di confronto. Controllale: nel dietro
   del `seidr` il cappuccio aveva l'apertura nera del viso, e Tripo l'avrebbe dipinta sulla nuca.
 
-Mostra le viste all'utente prima di spendere crediti.
+**Controllo delle misure** (gratis, prima dei crediti), sul concept col corpo e sul ghost davanti:
+```
+<B> --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/view_check.py -- \
+    <vista.png> <dir>/views/body_views.txt <dir>/check/view_check_<nome>.png [--body <dir>/views/body_front.png]
+```
+(`--body` se la vista ha ancora il corpo). Disegna le linee delle «Regole dei capi» (blu vita e orlo, verde manica corta
+0,50, arancio inizio guanto 0,545–0,565 e cima stivale 0,435–0,455, grigio gomito, polso, caviglia) e misura sulle
+braccia fine della manica e inizio del guanto (righe `ARM`, `OK`/`FUORI`). Vita, orlo, fondo delle braghe e cima degli
+stivali si guardano sull'immagine. Quello che è fuori si corregge sulle viste con Klein (gratis) o si annota per il
+passo 4. Provato sul `seidr` (segnala la cima degli stivali alta che poi si è corretta a mano) e sul `raider` (guanti
+che partono a 0,45–0,47, quasi al gomito).
+
+Mostra le viste e il controllo all'utente prima di spendere crediti.
+
+**Pezzo da un lato solo** (spallaccio del `raider`): con `symmetry` true Tripo lo copia anche sull'altro lato. Tieni la
+simmetria (forme pulite) e cancella la copia al passo 3, se è un'isola a sé.
 
 ## 2. Forma 3D (a crediti: ok dell'utente)
 
@@ -33,9 +88,16 @@ niente segmentazione a pagamento.
 - L'export di Tripo può restare in coda da 15 minuti a oltre un'ora e poi scadere (`expire` dopo 30 min): oltre 20
   minuti annulla e rilancia, o esporta dalla web app. I modelli fatti via MCP possono non comparire nella web app.
 
-**Meshy** (alternativa, **outfit intero non ancora provato**): `multi_image_to_3d` con le stesse viste, meshy-7.5 senza
-texture (~20 crediti), poi Auto Split via REST (`tools/meshy/meshy_api.py`). Se si prova, il passo 3 va adattato
-(`tripo_outfit.py` legge l'FBX di Tripo girato di -90° su Z) e l'esito si scrive qui. Esperienza Meshy sui capi
+**Meshy** (alternativa, provata sul `raider` il 2026-12-15 dalla web app: Meshy 7.5, multi-vista davanti + dietro,
+Ultra 2K, low-poly «meno facce», Dividi, senza texture né posa, ~45 crediti). Escono 3 modelli (via MCP `list_tasks`,
+stesso nome): intero alto (~1,8 M tris), **diviso** in 4 parti (testa; torso con spallaccio, cintura, corda e fazzoletto;
+braccia = maniche + guanti; gambe = braghe + stivali; più un bottoncino) e **low-poly** (10.082 tris, un solido unico,
+UV e normal map 2048 cotta dall'alto: con la normal map regge quasi tutto il dettaglio delle lamelle e dei rivetti; la
+sua anteprima su Meshy è quella dell'alto, non fidarti). Download gratis col piano Pro. Diversamente da Tripo **ogni
+parte è un solido chiuso** (nessuno strato sotto, niente isole separate): la divisione per isole di `tripo_outfit.py`
+non serve, va fatta per parte del corpo (etichette prese dal diviso). Dove la vista senza corpo ha un vuoto (nuca tra
+calotta e fazzoletto, mento dentro la calotta) Meshy lo riempie con una specie di cuffia: va tagliata. Se si prova, il
+passo 3 va adattato (`tripo_outfit.py` legge l'FBX di Tripo girato di -90° su Z) e l'esito si scrive qui. Esperienza Meshy sui capi
 singoli: `archivio/meshy.md`.
 
 ## 3. Sul corpo e diviso nei 5 capi (headless, ~1 min, gratis)
@@ -50,11 +112,28 @@ singoli: `archivio/meshy.md`.
 uniforme dalla larghezza della vista davanti, cima alla cima), `GROUP` (isole e triangoli per capo), `SHIFT_Y`
 (avanti-dietro).
 
-Cosa fa: FBX girato di -90° su Z; scala e posizione dall'ingombro delle viste; isole assegnate per altezza e ossa
+Cosa fa: legge l'FBX dell'MCP (girato di -90° su Z) o il **GLB della web app** (davanti già verso -y, i pezzi uniti e poi ridivisi per isole; l'FBX della web app è uguale al GLB ma non va girato: usa il GLB); scala e posizione dall'ingombro delle viste; isole assegnate per altezza e ossa
 (cappuccio = isola più alta e tutto sopra il collo, tunica = isola più grande e il resto sopra l'orlo, bracciali oltre il
 gomito, stivali sotto il ginocchio, braghe tra orlo e anca); avanti-dietro dal centro delle braghe sul centro delle
-cosce (senza vista di lato non si ricava: il `seidr` era 23,5 cm avanti). Un'isola finita nel capo sbagliato si sposta
-a mano via MCP.
+cosce (senza vista di lato non si ricava: il `seidr` era 23,5 cm avanti). Poi ogni capo si aggancia in avanti-dietro
+alla sua parte del corpo con uno spostamento rigido, forma invariata (righe `SNAP`): calotta sulla cima della testa,
+torso sul busto, guanti sull'avambraccio e stivali sullo stinco, per lato. Sul `seidr`: bracciali +5,4 cm (i 4–6 cm
+corretti allora a mano), torso +2,0, cappuccio e stivali sotto 1 cm. Dillo all'utente coi numeri. Un'isola finita nel
+capo sbagliato si sposta a mano via MCP. Dal `raider` (2026-12-15): braghe solo i pezzi che scendono sotto il
+ginocchio (camicia sotto il corpetto, cintura e corda finivano nelle braghe), pezzi sopra il collo lontani dal centro
+(rivetti dello spallaccio) nel torso, e stivali con la suola sulla pianta del piede (`SNAP feet in altezza`: sul
+`raider` Tripo aveva le gambe 8 cm più lunghe e gli stivali sotto il pavimento; dopo, cima a 0,449–0,452).
+
+**Da Meshy** (`raider`, 2026-12-15): `tools/blender/meshy_outfit.py -- <low.glb> <split.glb> <ghost_front> <ghost_side>
+<body_views.txt> <out_dir>` (stesso blend del corpo) → `meshy_outfit_groups.blend` con gli stessi nomi `tripo_<capo>`
+più `tripo_fill`. Ogni faccia della low-poly prende la parte del diviso più vicina; braccia tagliate all'inizio del
+polsino e gambe alla cima degli stivali **misurati sulla versione alta** (salto del raggio, righe `PROFILE`: sul
+`raider` polsini a 0,527/0,537, cioè 1–2 cm prima della regola, stivali a 0,436); tra fine della manica corta e polsino
+Meshy riempie l'avambraccio scoperto (`tripo_fill`, da togliere). Il corpo esce dal capo di 1–2 cm su circa un quinto
+della pelle (alta e low-poly uguali: Meshy non conosce lo spessore del corpo), ma busto, braccio, cosce e stinchi li
+nascondono i capi (`hides`): giudica il render con il solo corpo visibile nel gioco (testa, avambracci). Il fazzoletto
+il diviso lo mette metà nella testa (dietro) e metà nel torso (davanti): essendo fuso sulla superficie, staccarlo
+lascia un buco sotto.
 
 ## 4. Ritocchi di forma, capo per capo (Blender dell'utente, via MCP)
 
@@ -72,7 +151,11 @@ giunture: correzioni servite sul `seidr` (forma delle sezioni sempre invariata):
 | Braghe | finivano a 0,441, sotto il ginocchio | fondo di ogni gamba (sotto 0,46) portato alla caviglia (0,068), stretto alla sezione della caviglia ma non troppo: tubo troppo stretto davanti-dietro = tallone e collo del piede fuori in corsa |
 | Stivali | cima troppo alta; polpaccio fuori | risvolto e dischi abbassati interi (3,5 cm), gambale e cinghie accorciati solo in altezza tra 0,15 e la cima (cima 0,448, regola 0,435–0,455), piede invariato; dietro il polpaccio spinto in fuori di max 9,4 mm sfumando a zero entro 4 cm |
 | Tunica | manica a 0,534 (deve arrivare al polso, 0,699); spalle e colletto a 1,62–1,66 (corpo 1,50), colletto nel mento | manica allungata come le braghe (fine a 0,701); abbassata in modo continuo solo la parte sopra il petto. Non allargata: in profondità copriva già il corpo |
-| Bracciali | troppo lunghi verso il gomito; 4–6 cm avanti rispetto all'asse del braccio | lato del gomito compresso lungo il braccio (inizio 0,552, regola 0,545–0,565), polso invariato; ogni sezione spostata indietro dello scarto misurato (retta per lato), borchie spostate intere |
+| Bracciali | troppo lunghi verso il gomito; 4–6 cm avanti rispetto all'asse del braccio | lato del gomito compresso lungo il braccio (inizio 0,552, regola 0,545–0,565), polso invariato; ogni sezione spostata indietro dello scarto misurato (retta per lato), borchie spostate intere. Lo spostamento in blocco ora lo fa `SNAP` al passo 3 |
+| Guanti (`raider`) | polsino da 0,535 (1 cm prima della finestra); avambraccio nudo che buca il dorso del polsino fino a 12 mm; **dita storte in corsa**: mano del guanto 4–6,5 cm avanti e 2,3 cm sotto quella del corpo (`SNAP` allinea sull'avambraccio, non sulla mano), così `export_wear` dà a ogni dito i pesi del dito vicino sbagliato | lato del gomito compresso lungo il braccio (inizio 0,552), polso fermo; spinta guidata dalla pelle visibile (raggio dalla pelle dell'avambraccio → faccia del guanto bucata, +4 mm, 3 giri, sfumata 2,5 cm), mai dalla mano spenta; borchie (isole < 300 vertici) rimesse alla loro altezza sopra il polsino; mano dal polso in poi rigida (ICP sulla pelle della mano, ~9°) sopra quella del corpo, sfumata su 9 cm (0,64–0,73: con 4 cm il bordo dell'anello si stirava in una punta). Controllo: render in trasparenza mano del guanto su mano del corpo, poi pugni in corsa da vicino |
+| Corpetto, maniche (`raider`) | la manica finisce sfrangiata a 0,46 m (lo strappo è il carattere del capo), il polsino parte da 0,552: tra i due l'avambraccio nudo | **tenere la manica originale con gli strappi** (gonfiarla o stirarla la appiattisce: prova scartata dall'utente); sotto, **sotto-manica liscia aderente** da 0,21 a 0,585 (anelli da 32 punti ogni 1,5 cm, raggio dalla pelle con raggi dall'asse, offset 8 → 18 mm), l'inizio nascosto sotto la manica (se parte dove la manica è aperta si vede il bordo); normali del lato −x da invertire (altrimenti in Godot macchie scure); pesi ricalcati da `export_wear` |
+| Braghe e stivali (`raider`) | le braghe larghe stavano davanti al gambale (stivale dietro, bucato davanti) | braghe aderenti alla gamba sotto la cima degli stivali: da 0,46 a 0,38 m i vertici vanno verso la pelle (punto più vicino + 6 mm), sfumato; ora entrano negli stivali; dai buchi del gambale si vedono le braghe, non la pelle |
+| Cuffia (`raider`) | alta e inclinata indietro sulla testa | `tripo_head` abbassata di 1,3 cm e inclinata di 1° avanti attorno a (0, −0,04, 1,60); 4 cm e 6° coprivano gli occhi |
 | Cappuccio | troppo profondo (bordo del viso 6–9 cm avanti), punta 19 cm sopra la testa, buco dietro | rimpicciolito e chiuso dall'utente a mano: la stretta da script lo rendeva sproporzionato. Abbassato 3 cm perché la mantellina appoggi sulla tunica |
 
 **Fondi di maniche e braghe: sempre aperti, con orlo.** Tripo chiude manica e gamba con un tappo (anello piatto con un
@@ -127,6 +210,8 @@ sul set intero (tunica ~250 px su 1024) le texture uscivano sfocate.
 
 **C. In locale con UltraTex** (gratis, più lavoro): `archivio/colore-ultratex.md`. Usata sui capi `base` e `huscarl`
 prima di Tripo.
+
+**Tripo dà un atlante solo per tutto il set** (`raider`, 2026-12-15: 1 materiale, texture 2048 condivisa dai 5 capi, nomi dei capi persi in `Mesh_0..4`): `tripo_uv_transfer.py` (TN e nome materiale ora anche del raider) sul glb di `export_wear` di ogni capo, poi **`tools/blender/tripo_atlas_split.py <capo_col.glb> <out.glb> --size 1024`** (UV del capo reimpacchettate, albedo cotta dall'atlante, un materiale per capo, solo colore); la qualità: a 512 lamelle, corda e lacci si impastano, 1024 sì (scelta dell'utente: texture 1024 anche per i non comuni, `wear_rules.py`). Poi `tripo_set_fix_covered.py` (TN/LAYER/GROW_FROM ora anche raider) su un set unito dei capi già divisi (identità al posto del json); **la manica del corpetto sotto il polsino va tenuta com'è** (la tinta dominante era il cuoio: sbagliata per la lana), si usa solo l'albedo delle braghe. `wear_zone_pbr.py --dark` per le tinte scure e spente (cuoio s>0,17, ferro = grigio chiaro, lana ocra = stoffa; senza `--dark` le lamelle finivano stoffa), poi `ultratex_apply_color.py --orm … --normal-from-color 1.5` (percorsi assoluti tra virgolette) e `finish_wear.py --v 01`.
 
 **Parte coperta col colore giusto** (dopo A, **sempre, prima del PBR**): Tripo colora il set come lo vede indossato,
 quindi la manica sotto i bracciali, il fondo delle braghe negli stivali e la cima sotto la tunica prendono il cuoio del

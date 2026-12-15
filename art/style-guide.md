@@ -97,6 +97,7 @@ Manici/impugnature standard: `brown wooden handle wrapped in leather straps with
 - `items/tools` — piccone, accetta, … (strumenti per raccogliere risorse)
 - `items/weapons` — armi
 - `items/wear` — vestiti e armature indossabili (slot testa, torso, mani, gambe, piedi), raggruppati per outfit (`items/wear/<outfit>/`); concept = outfit intero sul PG con `FRAMING_WEAR`, file `wear_outfit_<outfit>_concept_vNN.png`. Dentro un outfit materiali e colori restano coerenti tra i capi
+- `creatures` — nemici e animali (prefisso `creature`): concept con `FRAMING` di 3/4 di profilo, in piedi su 4 zampe separate e bocca chiusa (base per scheletro e animazioni); niente icona
 - `environment/trees`, `environment/plants` (erba, cespugli), `environment/rocks`, `environment/ores` (minerali)
 
 Si aggiungono categorie quando serve la prima risorsa (vedi `art/README.md`).
@@ -192,6 +193,7 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 
 ## Storico decisioni
 
+- 2026-12-15 — nuova categoria `creatures` (prefisso `creature`) col lupo, primo nemico: concept di 3/4 di profilo su 4 zampe separate (base per il 3D con scheletro quadrupede); concept v01 approvato dall'utente (cand3 senza tagli rossi), il 3D lo fa l'utente su Meshy.
 - 2026-12-15 — terreno del plastico della mappa del mondo (`ui/world_map`): non un t2i libero (Klein mette sempre un cerchio al centro, simmetrico), ma una bozza a macchie di colore con le zone al loro posto (`tools/world_map_guide.py`) ridipinta con Klein Edit; niente sentieri nell'immagine (li disegna il gioco).
 - 2026-12-14 — icone di Zaino e Crafting: sagome piene crema di game-icons.net (`knapsack`, `anvil` di Lorc) al posto di quelle a linee (scelta dell'utente su un confronto; generarle con ComfyUI scartato: a 48 px le dipinte si leggono peggio). Stessa famiglia della mano della raccolta. Poi anche Impostazioni (`cog`) e Costruisci (`wood-cabin` di Delapouite): i pulsanti di menu dell'HUD sono sagome piene, non più a linee.
 - 2026-12-14 — HUD per il pollice (richiesta dell'utente): joystick dinamico su tutta la fascia sinistra (cerchio 170 px), contestuale da 72 a 112 px, Crafting e Zaino in basso a destra sulla riga degli slot rapidi, alla loro sinistra, Costruisci in alto a destra al posto del Crafting. → `docs/ui.md` → HUD.
