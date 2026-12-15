@@ -3,8 +3,8 @@ extends Node3D
 ## Mappa del mondo (docs/world.md → «Mappa del mondo: decisioni della prima versione»): un plastico con i luoghi fissi.
 ## Si apre entrando nella nebbia ai bordi di una mappa. Toccando un altro luogo lo si seleziona (anello a terra nel colore
 ## della difficoltà, scheda in basso con nome, difficoltà, tempo di viaggio e «Viaggia»; le zone non ancora costruite hanno
-## «In arrivo» spento); «Viaggia» fa partire il viaggio (qualche secondo: il segnalino scorre su un sentiero tratteggiato
-## che si disegna, a schermo da dove a dove e quanto manca); arrivati, toccando il luogo si apre la modale con
+## «In arrivo» spento); «Viaggia» fa partire il viaggio (qualche secondo: il medaglione «Tu» scorre su un sentiero di
+## frecce che si accendono, con sopra quanto manca); arrivati, toccando il luogo si apre la modale con
 ## descrizione, risorse ed «Entra». «Torna» (solo finché non si è viaggiato) rimette nella
 ## mappa da cui si è usciti. Trascinare sposta la vista, pinch e rotella fanno lo zoom.
 ## main la mette in scena e ascolta i due segnali; il plastico sta lontano dalla mappa lasciata, che resta ferma e nascosta.
@@ -14,10 +14,10 @@ signal place_entered(place: PlaceData)
 
 const TAP_SLOP := 12.0          ## pixel: oltre, la pressione è un trascinamento e non un tocco
 const PICK_RADIUS := 80.0       ## pixel attorno al luogo (o al suo nome) che contano come tocco sul luogo
-const DASH_EVERY := 0.7         ## m tra un trattino e l'altro del sentiero
+const DASH_EVERY := 1.6         ## m tra una freccia e l'altra del sentiero
 const SECONDS_PER_METER := 0.3  ## durata del viaggio, tra 3 e 8 s
-const TOKEN_COLOR := Color(0.89, 0.64, 0.29)
-const TOKEN_OFFSET := Vector3(0, 0, 2.6)   ## il segnalino sta davanti al modellino (verso la camera), non sopra
+const ROUTE_COLOR := Color(0.95, 0.93, 0.89)
+const TOKEN_OFFSET := Vector3(0, 0, 2.6)   ## il medaglione sta davanti al modellino (verso la camera), non sopra
 
 var current: PlaceData          ## dove si trova il PG: main lo imposta prima di metterla in scena
 
@@ -32,7 +32,7 @@ var _dragged := false
 var _press_pos := Vector2.ZERO
 var _touches := {}              ## indice del dito → posizione (per il pinch)
 var _pinch := 0.0
-var _token := Node3D.new()
+var _token := Node3D.new()       ## punto a terra dove sta il medaglione «Tu» (%Token, in UI)
 var _route := Node3D.new()
 
 @onready var _camera: WorldMapCamera = $Camera
@@ -49,7 +49,7 @@ func _ready() -> void:
 		_camera.environment.fog_enabled = false
 	_origin = current
 	_here = _find(current)
-	_make_token()
+	add_child(_token)
 	add_child(_route)
 	_token.position = _ground(_here.position + TOKEN_OFFSET)
 	_camera.focus = _here.position
@@ -60,7 +60,7 @@ func _ready() -> void:
 	%TravelButton.pressed.connect(_on_travel_pressed)
 	_make_ring()
 	%Modal.hide()
-	%Travel.hide()
+	%TokenTime.hide()
 	%Selection.hide()
 
 
@@ -173,12 +173,7 @@ func _travel(to: WorldPlace) -> void:
 	var curve := _route_curve(_here, to)
 	var length := curve.get_baked_length()
 	var dashes: Array[MeshInstance3D] = []
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = TOKEN_COLOR
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var dash_mesh := BoxMesh.new()
-	dash_mesh.size = Vector3(0.14, 0.05, 0.38)
-	dash_mesh.material = mat
+	var dash_mesh := _chevron_mesh()
 	var s := DASH_EVERY
 	while s < length - DASH_EVERY * 0.5:
 		var dash := MeshInstance3D.new()
@@ -194,8 +189,7 @@ func _travel(to: WorldPlace) -> void:
 		dashes.append(dash)
 		s += DASH_EVERY
 	var duration := _duration(curve)
-	%TravelRoute.text = "%s  →  %s" % [_here.place.title, to.place.title]
-	%Travel.show()
+	%TokenTime.show()
 	_camera.follow = _token
 	var tween := create_tween()
 	tween.tween_method(func(t: float) -> void:   # t lineare nel tempo: il conto alla rovescia scende regolare
@@ -203,7 +197,7 @@ func _travel(to: WorldPlace) -> void:
 		_token.position = _ground(curve.sample_baked(d))
 		for dash in dashes:
 			dash.visible = dash.get_meta(&"at") <= d
-		%TravelTime.text = "Arrivo tra %d s" % ceili(duration * (1.0 - t))
+		%TokenTime.text = "0:%02d" % ceili(duration * (1.0 - t))
 	, 0.0, 1.0, duration)
 	tween.tween_callback(_arrive.bind(to))
 
@@ -227,7 +221,7 @@ func _arrive(to: WorldPlace) -> void:
 	_here = to
 	_traveling = false
 	_camera.follow = null
-	%Travel.hide()
+	%TokenTime.hide()
 	%Back.visible = to.place == _origin
 
 
@@ -288,39 +282,24 @@ func _make_ring() -> void:
 	add_child(_ring)
 
 
-## Segnalino: un disco e una punta color ambra con «Tu» sopra.
-func _make_token() -> void:
+## Freccia del sentiero: una «V» piatta che punta avanti (-Z), chiara e senza luce, come un segno dipinto.
+func _chevron_mesh() -> ArrayMesh:
+	var outline := PackedVector2Array([Vector2(0, -0.54), Vector2(0.62, 0.08), Vector2(0.62, 0.38), Vector2(0, -0.24),
+			Vector2(-0.62, 0.38), Vector2(-0.62, 0.08)])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	for i in Geometry2D.triangulate_polygon(outline):
+		st.add_vertex(Vector3(outline[i].x, 0, outline[i].y))
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = TOKEN_COLOR
-	mat.roughness = 0.5
-	var disc := MeshInstance3D.new()
-	var disc_mesh := CylinderMesh.new()
-	disc_mesh.top_radius = 0.45
-	disc_mesh.bottom_radius = 0.5
-	disc_mesh.height = 0.12
-	disc_mesh.material = mat
-	disc.mesh = disc_mesh
-	disc.position.y = 0.06
-	_token.add_child(disc)
-	var pin := MeshInstance3D.new()
-	var pin_mesh := CylinderMesh.new()
-	pin_mesh.top_radius = 0.32
-	pin_mesh.bottom_radius = 0.0
-	pin_mesh.height = 0.9
-	pin_mesh.material = mat
-	pin.mesh = pin_mesh
-	pin.position.y = 0.6
-	_token.add_child(pin)
-	var label := Label3D.new()
-	label.text = "Tu"
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.no_depth_test = true
-	label.fixed_size = true
-	label.pixel_size = 0.0012
-	label.font_size = 30
-	label.outline_size = 10
-	label.modulate = TOKEN_COLOR.lightened(0.3)
-	label.outline_modulate = Color(0.03, 0.035, 0.045, 0.85)
-	label.position.y = 1.45
-	_token.add_child(label)
-	add_child(_token)
+	mat.albedo_color = ROUTE_COLOR
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mesh_out := st.commit()
+	mesh_out.surface_set_material(0, mat)
+	return mesh_out
+
+
+func _process(_delta: float) -> void:
+	%Token.visible = not _camera.is_position_behind(_token.global_position)
+	%Token.position = _camera.unproject_position(_token.global_position)

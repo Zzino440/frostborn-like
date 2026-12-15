@@ -1,0 +1,1 @@
+v02 con gradazione fredda senza schiarita (2026-12-15; v03 slavata nel gioco perché la schiarita nella texture si somma a luce e tonemapping): saturazione 0,85, rosso x0,95 e blu x1,05, neve (luminanza > 0,7) verso #d1e0f5 al 30%.  poi contrasto x1,15 e gamma 1,12. PIL, nessun output ComfyUI.

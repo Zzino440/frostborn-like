@@ -19,6 +19,8 @@
 [ext_resource type="Resource" path="res://data/places/place_iron_peaks.tres" id="17"]
 [ext_resource type="ArrayMesh" path="res://assets/environment/rocks/ore/rock_ore_vein_base_model_v02.obj" id="18"]
 [ext_resource type="Material" path="res://assets/environment/rocks/ore/rock_ore_iron_material.tres" id="19"]
+[ext_resource type="Texture2D" path="res://assets/ui/world_map/ui_world_map_terrain_base_v04.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_helmet_base_icon_v01.svg" id="21"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
 albedo_color = Color(0.36, 0.24, 0.15, 1)
@@ -50,6 +52,8 @@ flat_spots = Array[Vector3]([Vector3(0, 0, 0), Vector3(12, 0, -7), Vector3(-12, 
 pine = ExtResource("7")
 dead_pine = ExtResource("8")
 rock = ExtResource("11")
+terrain = ExtResource("20")
+decor_count = 160
 
 [node name="Places" type="Node3D" parent="."]
 
@@ -344,36 +348,53 @@ grow_vertical = 0
 focus_mode = 0
 text = "Torna"
 
-[node name="Travel" type="PanelContainer" parent="UI/Root"]
+[node name="Token" type="Control" parent="UI/Root"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -220.0
-offset_top = 72.0
-offset_right = 220.0
-offset_bottom = 132.0
-grow_horizontal = 2
 mouse_filter = 2
-theme_type_variation = &"GlassPanel"
 
-[node name="Box" type="VBoxContainer" parent="UI/Root/Travel"]
-layout_mode = 2
+[node name="TokenTime" type="Label" parent="UI/Root/Token"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -60.0
+offset_top = -118.0
+offset_right = 60.0
+offset_bottom = -86.0
 mouse_filter = 2
-theme_override_constants/separation = 2
-
-[node name="TravelRoute" type="Label" parent="UI/Root/Travel/Box"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"NameLabel"
-horizontal_alignment = 1
-
-[node name="TravelTime" type="Label" parent="UI/Root/Travel/Box"]
-unique_name_in_owner = true
-layout_mode = 2
 theme_type_variation = &"AccentLabel"
+theme_override_colors/font_outline_color = Color(0.03, 0.035, 0.045, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 26
+text = "0:05"
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Badge" type="Button" parent="UI/Root/Token"]
+layout_mode = 0
+offset_left = -40.0
+offset_top = -88.0
+offset_right = 40.0
+offset_bottom = -8.0
+mouse_filter = 2
+focus_mode = 0
+theme_type_variation = &"RoundAction"
+icon = ExtResource("21")
+icon_alignment = 1
+expand_icon = true
+
+[node name="You" type="Label" parent="UI/Root/Token"]
+layout_mode = 0
+offset_left = -50.0
+offset_top = -10.0
+offset_right = 50.0
+offset_bottom = 20.0
+mouse_filter = 2
+theme_type_variation = &"NameLabel"
+theme_override_colors/font_outline_color = Color(0.03, 0.035, 0.045, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Tu"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Selection" type="PanelContainer" parent="UI/Root"]
 unique_name_in_owner = true
@@ -384,35 +405,41 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -270.0
-offset_top = -112.0
+offset_top = -124.0
 offset_right = 270.0
 offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_type_variation = &"GlassPanel"
 
-[node name="Row" type="HBoxContainer" parent="UI/Root/Selection"]
+[node name="Pad" type="MarginContainer" parent="UI/Root/Selection"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 6
+
+[node name="Row" type="HBoxContainer" parent="UI/Root/Selection/Pad"]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="Text" type="VBoxContainer" parent="UI/Root/Selection/Row"]
+[node name="Text" type="VBoxContainer" parent="UI/Root/Selection/Pad/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="SelName" type="Label" parent="UI/Root/Selection/Row/Text"]
+[node name="SelName" type="Label" parent="UI/Root/Selection/Pad/Row/Text"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NameLabel"
 theme_override_font_sizes/font_size = 24
 uppercase = true
 
-[node name="SelInfo" type="Label" parent="UI/Root/Selection/Row/Text"]
+[node name="SelInfo" type="Label" parent="UI/Root/Selection/Pad/Row/Text"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 
-[node name="TravelButton" type="Button" parent="UI/Root/Selection/Row"]
+[node name="TravelButton" type="Button" parent="UI/Root/Selection/Pad/Row"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 52)
 layout_mode = 2

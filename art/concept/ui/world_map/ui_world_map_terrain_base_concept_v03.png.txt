@@ -1,0 +1,1 @@
+v02 con la gradazione B «fredda» (scelta dell'utente 2026-12-15): saturazione 0,75, rosso x0,95 e blu x1,05, schiarita del 6%, neve (luminanza > 0,7) verso #d1e0f5 al 30%. Fatta con PIL, nessun output ComfyUI.

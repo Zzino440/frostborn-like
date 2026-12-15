@@ -192,6 +192,7 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 
 ## Storico decisioni
 
+- 2026-12-15 — terreno del plastico della mappa del mondo (`ui/world_map`): non un t2i libero (Klein mette sempre un cerchio al centro, simmetrico), ma una bozza a macchie di colore con le zone al loro posto (`tools/world_map_guide.py`) ridipinta con Klein Edit; niente sentieri nell'immagine (li disegna il gioco).
 - 2026-12-14 — icone di Zaino e Crafting: sagome piene crema di game-icons.net (`knapsack`, `anvil` di Lorc) al posto di quelle a linee (scelta dell'utente su un confronto; generarle con ComfyUI scartato: a 48 px le dipinte si leggono peggio). Stessa famiglia della mano della raccolta. Poi anche Impostazioni (`cog`) e Costruisci (`wood-cabin` di Delapouite): i pulsanti di menu dell'HUD sono sagome piene, non più a linee.
 - 2026-12-14 — HUD per il pollice (richiesta dell'utente): joystick dinamico su tutta la fascia sinistra (cerchio 170 px), contestuale da 72 a 112 px, Crafting e Zaino in basso a destra sulla riga degli slot rapidi, alla loro sinistra, Costruisci in alto a destra al posto del Crafting. → `docs/ui.md` → HUD.
 - 2026-12-14 — barra del nemico agganciato sopra la sua testa (scelta dell'utente, prima era in alto al centro dell'HUD) e anello ambra tratteggiato a terra sotto di lui (richiesta dell'utente, preso dal canvas).

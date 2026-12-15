@@ -1,0 +1,4 @@
+edit della v01 (klein4b_edit, seed 515): via i sentieri dritti dipinti, li disegna il gioco
+Remove the five thin straight light brown trail lines that start from the center of the map and run toward the corners, and fill where they were with the same ground that surrounds them: meadow grass in the green center, dry yellow grass and brown soil in the ring around it, stones in the stony areas, forest floor in the forests. Keep everything else exactly the same: same layout, same areas, same colors, same painted style, same forests, rocks, snow and white mist border, same top-down view.
+prompt_id: 8ed5b67d-2997-4f53-8c17-48a3c7e049fe
+file: comfy/output/8ed5b67d_000.png
