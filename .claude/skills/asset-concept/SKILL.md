@@ -20,7 +20,7 @@ Categoria → prefisso file e cartella (vedi `art/README.md`):
 | `rock` | `environment/rocks` |
 | `ore` | `environment/ores` |
 | `ui` | `ui/<cosa>` (artwork non quadrati come quello di caricamento: `--width 1344 --height 768`; il PG va descritto capo per capo come nel concept dell'outfit, prima prova scartata perché era un vichingo qualsiasi) |
-| `wear` | `items/wear/<outfit>` (vestiti e armature; concept = outfit intero sul PG con `FRAMING_WEAR`, fronte e retro; inbox `wear_outfit_<outfit>`, file `wear_outfit_<outfit>_concept_candN.png`; regole in `docs/character.md` → "Outfit: capi, nomi e rarità"; un capo singolo per il 3D: inbox `wear_<capo>_<outfit>`, `FRAMING_WEAR_PIECE`; prompt e scarto dei candidati seguono **`asset-outfit` → passo 2 (concept del capo)**) |
+| `wear` | `items/wear/<outfit>` (vestiti e armature; concept = outfit intero sul PG con `FRAMING_WEAR`, fronte e retro; inbox `wear_outfit_<outfit>`, file `wear_outfit_<outfit>_concept_candN.png`; regole in `docs/character.md` → "Outfit: capi, nomi e rarità"; un capo singolo per il 3D: inbox `wear_<capo>_<outfit>`, `FRAMING_WEAR_PIECE`; prompt e scarto dei candidati: `asset-outfit` → `references/archivio/strato-morbido.md` → «Concept del capo») |
 
 Se la categoria non esiste ancora, chiedila all'utente e poi aggiungila qui, in `art/README.md` e in `art/style-guide.md`.
 Chiedi solo se è davvero ambiguo; altrimenti procedi.
@@ -30,7 +30,7 @@ Leggi `art/style-guide.md` (sempre: può essere cambiata). Prompt = descrizione 
 - La descrizione dice **la forma** in modo esplicito (parti, proporzioni, cosa c'è a destra e a sinistra): FLUX segue la forma solo se la descrivi. Es. per il piccone ha funzionato "T-shaped head, long curved double-ended pick, pointed spike on both sides".
 - Oggetti da impugnare (strumenti, armi): aggiungi `long straight slender wooden handle` e descrivi la testa come parte separata e più larga; regole in `art/style-guide.md` → "Oggetti da impugnare".
 - Materiale: per la variante `base` usa ferro/legno standard della style guide; per altre varianti la frase della tabella materiali.
-- Vestiti (`wear`): il PG vestito, uomo dalla corporatura massiccia, con ogni capo descritto per parte del corpo (testa, torso, mani, gambe, piedi): forma, lunghezza, materiale, colore. Capi aderenti al corpo: si modellano dalla sua superficie. I pezzi che danno profondità (piastre, spallacci, bracciali, cintura con fibbia, borse, bordi spessi, pelliccia) si descrivono come pezzi distinti e spessi sopra lo strato sotto, con `WEAR_LAYERS` della style guide: diventano geometria separata nel 3D (skill `asset-outfit` → passo 2 (elenco dei dettagli)); un outfit tutto allo stesso livello dà capi piatti.
+- Vestiti (`wear`): il PG vestito, uomo dalla corporatura massiccia, con ogni capo descritto per parte del corpo (testa, torso, mani, gambe, piedi): forma, lunghezza, materiale, colore. Capi aderenti al corpo: si modellano dalla sua superficie. I pezzi che danno profondità (piastre, spallacci, bracciali, cintura con fibbia, borse, bordi spessi, pelliccia) si descrivono come pezzi distinti e spessi sopra lo strato sotto, con `WEAR_LAYERS` della style guide: diventano geometria separata nel 3D (skill `asset-outfit`); un outfit tutto allo stesso livello dà capi piatti.
 - Mai nomi di giochi esistenti.
 - Se esiste già un concept approvato della stessa categoria (`art/concept/...`), mantieni coerenti manico, materiali e inquadratura.
 

@@ -107,7 +107,7 @@ riporta senza ridipingere con `wear_transfer.py <fit.glb> <ao.png> <capo approva
 colore, materiali per zona, acciaio schiarito). Per un capo nuovo l'ORM di `ultratex_apply_color.py` non ha AO
 (R = 1): usare comunque l'AO cotta. Il taglio del passo 5 aggiunge ~170 triangoli.
 
-**Passo 4. Colore**: `references/colore-ultratex.md` sul `<c>.glb`, col **concept davanti senza corpo** (`meshy_front.png`)
+**Passo 4. Colore**: `references/archivio/colore-ultratex.md` sul `<c>.glb`, col **concept davanti senza corpo** (`meshy_front.png`)
 come immagine. Capi di metallo: `--orm … --metal-gain 1.0 --rough-floor 0.35` e si abbassa il gain finché `WEAR`
 dà il metallo sotto `METAL_MAX` (torso `huscarl`: 1.2 → 0,62 troppo, 1.0 → 0,52). Niente `--fill-hidden` (il capo è
 una superficie sola).
@@ -271,7 +271,7 @@ vedere attraverso), salva. Se va già bene (elmo), si va avanti senza ritocco.
 Trasformazione applicata, UV a isole, **tutti i vertici con peso 1 sull'osso** (`RIGID … tutti su B-head`),
 Armature, immagine grigia del colore.
 
-**4. Colore e resto**: `references/colore-ultratex.md` sul `<c>.glb`, con un concept del pezzo senza corpo e coi
+**4. Colore e resto**: `references/archivio/colore-ultratex.md` sul `<c>.glb`, con un concept del pezzo senza corpo e coi
 toni dell'outfit (elmo: ruggine ridotta con Klein, seed 101; un'istruzione più netta lo faceva nero plastica).
 Opzioni: `--orm … --metal-gain 0.8 --rough-floor 0.35 --fill-hidden --normal-from-color 2`. **Controlla la
 luminanza dell'albedo col concept** (`colore-ultratex.md`): sull'elmo era il doppio. Poi `SKILL.md` dal passo 5

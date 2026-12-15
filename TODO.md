@@ -70,7 +70,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 - [ ] **Standard dei capi, seguito** (2026-12-13 → `docs/character.md` → «Standard dei capi»):
   - prima prova dello standard su un capo a pezzi rigidi nuovo (riuscita = passa `WEAR ok` e il viewer senza ritocchi a mano): gli stivali `huscarl` sono stati fatti col metodo Meshy (`--slot feet`, 2026-12-14, in prova), quindi la base dei piedi (gambale = anello del polsino in un modulo comune, poi `SAME ok` sui bracciali v03) resta da costruire col primo stivale a piastre fatto con lo standard;
   - `ARMOR_CLEAR` deve muovere tutta l'armatura: oggi solo gli anelli (polsino e pezzi sopra); campana, piastre delle dita e i pezzi di `armor_plates.py` hanno scostamenti propri. Nelle basi nuove ogni scostamento = `ARMOR_CLEAR` + di più; per i bracciali approvati sarebbe una versione nuova (mesh diversa), da decidere; tenere l'orlo nella finestra dei guanti anche allargando;
-  - comando per i capi misti (pezzi di una base sopra uno strato morbido), con la base del torso o delle gambe: da dove si misura la distanza dei pezzi, come entra in `bake_wear.py`, quando cade l'ok sul grigio → skill `asset-outfit` → `references/pezzi-rigidi.md` → «Capo misto»;
+  - comando per i capi misti (pezzi di una base sopra uno strato morbido), con la base del torso o delle gambe: da dove si misura la distanza dei pezzi, come entra in `bake_wear.py`, quando cade l'ok sul grigio → skill `asset-outfit` → `references/archivio/pezzi-rigidi.md` → «Capo misto»;
   - ombre di contatto tra capi negli outfit colorati da UltraTex: la passata finale (`shade_outfit.py`) ricolora, serve un modo solo-AO; da decidere al primo outfit nuovo completo;
   - spessore dei bordi dello strato morbido (orli, polsini, scollo: tipo B del passo 1b): oggi dalla normal map, manca lo strumento;
   - provare il «concept sopra la base» (render grigio della base come partenza di `asset-edit`) e confermare o togliere la nota al passo 0 della skill;
@@ -96,6 +96,8 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 - [ ] `tools/godot/bake_base_draft.gd`, rifacimento completo (`--force`): salva la scena dopo che i `_ready` di alberi e giacimenti sono già passati (rotazione casuale del modello, dati copiati dal `DepositData`), che finirebbero scritti in ogni istanza di `base.tscn`. Prima di rilanciarlo, scrivere i nodi nel testo della scena come fa `_write_pickups`.
 
 ## Pipeline asset
+
+- [ ] **Capi che sforano dal capo sopra** (piede che esce dallo stivale, gamba dalle braghe in corsa). Oggi il corpo sotto è spento dagli `hides` e le parti che escono si correggono a mano capo per capo (skill `asset-outfit`, passo 4). Da trovare una soluzione generale (es. controllo «capo dentro capo» in `wear_check.py` e spinta automatica, o spegnere anche la parte del capo sotto).
 
 - [ ] **Valutare Pixal3D come motore image→3D alternativo a TRELLIS.2.**
   Il template ComfyUI `3d_pixal3d_trellis2_image_to_model` supporta entrambi; abbiamo tenuto solo TRELLIS.2.
