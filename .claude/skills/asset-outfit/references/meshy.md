@@ -276,24 +276,3 @@ toni dell'outfit (elmo: ruggine ridotta con Klein, seed 101; un'istruzione più 
 Opzioni: `--orm … --metal-gain 0.8 --rough-floor 0.35 --fill-hidden --normal-from-color 2`. **Controlla la
 luminanza dell'albedo col concept** (`colore-ultratex.md`): sull'elmo era il doppio. Poi `SKILL.md` dal passo 5
 (`finish_wear.py` non taglia la testa; `.tres` con `hides`), icona `render_icon.py --wear`.
-
-## Capo intero da Tripo (torso `huscarl` v07, 2026-12-15)
-
-Forma più pulita e simmetrica di Meshy (scarto destra-sinistra 0,9 mm contro 11), pezzi già staccati, ma più triangoli
-(9.800 contro la guida di 5.000, tenuti dall'utente). Regola dell'utente: **non rovinare il capo**, nessuna riduzione,
-levigatura o spinta; ogni modifica di forma va detta e approvata prima, e si fa nel suo Blender via MCP.
-1. Forma: l'utente genera nella web app di Tripo (P2.0 Smart Mesh, quad, multi-vista) con le viste del concept bloccato
-   sul corpo (le stesse di Meshy) ed esporta FBX in `comfy/output/tripo/`.
-2. Colore: `tripo_import_model` (upload grant + PUT, `skip_normalization`, gratis), `tripo_texture_model` con davanti,
-   dietro e lato (`left` = vista di lato), 2K, delight, `original_image` (~10 crediti); `tripo_generate_pbr` (~5
-   crediti: metallo/ruvidità e normal); `tripo_export_model` GLB 2048 (gratis). La mesh non cambia.
-3. Sul corpo: scala uniforme e spostamento dall'ingombro delle viste (stessa logica di `meshy_fit_simple.py`), pesi
-   copiati dalla pelle (Data Transfer, faccia più vicina), materiale di Tripo tenuto.
-4. **Guarda il capo con le braccia giù di 75°** (il capo è pesato in posa a T): con i pesi della pelle gli spallacci si
-   stirano a cupola. Rendili rigidi **per pezzo** (pezzi = isole con le cuciture UV unite per posizione): spallaccio
-   0,65 `B-upperArm` + 0,35 `B-shoulder`, pezzo sotto lo spallaccio tutto sulla spalla, rivetti coi pesi del pezzo
-   su cui stanno. Tutto sul braccio no: lo spallaccio gira in verticale e scopre la spalla.
-5. Misura l'asse della manica contro le ossa del braccio (sezioni lungo x): Tripo può piegarla in avanti (v07: fino a
-   73 mm al polso, la mano sembrava staccata). Se è un pezzo staccato, sposta le sezioni senza deformarle.
-6. Texture a 1024, `tools/finish_wear.py`, viewer; versione alta = export a 2048 prima del taglio.
-

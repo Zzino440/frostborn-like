@@ -15,7 +15,7 @@ solo i passi 2 (concept) e 3 (modello); colore, finitura, prova e approvazione s
 |---|---|---|
 | 1 | scegli il metodo con l'utente | qui sotto |
 | 2 | concept del capo + elenco dei dettagli | qui; Meshy: `references/meshy.md`, 2a–2c (pezzo rigido: 2) |
-| 3 | modello | `references/meshy.md`, `references/strato-morbido.md` (TRELLIS) o `references/pezzi-rigidi.md` (basi) |
+| 3 | modello | `references/meshy.md`, `references/tripo.md`, `references/strato-morbido.md` (TRELLIS) o `references/pezzi-rigidi.md` (basi) |
 | 4 | colore | `references/colore-ultratex.md` |
 | 5 | finitura: taglio, file `vNN`, import, `.tres`, `WEAR`, `CHECK` | `tools/finish_wear.py` |
 | 6 | prova nel viewer | qui |
@@ -46,12 +46,12 @@ domanda insieme al costo del capo e a cosa si può fare gratis. Consiglio in pri
 | non disegnabile sul corpo (mantello che pende, oggetti lontani dal corpo) | — | da decidere al primo mantello | gratis |
 
 Esempi fatti: Meshy → torso, braghe, stivali ed elmo `huscarl`, cappuccio `berserker`; TRELLIS → outfit `base`; basi →
-bracciali `huscarl`.
+bracciali `huscarl`. Ogni rigenerazione Meshy costa di nuovo: input controllati prima, mai rigenerare senza aver capito
+cosa non andava (`references/meshy.md` → «Crediti»).
 
 **Tripo** (abbonamento Tripo, MCP `tripo`, ok dell'utente prima di ogni operazione a pagamento): provato sul torso
-`huscarl` v07, forma più pulita e simmetrica di Meshy, pezzi già staccati; passi e limiti in `references/meshy.md` →
-«Capo intero da Tripo». Proponilo accanto a Meshy per i capi misti, col costo. Ogni rigenerazione Meshy costa di nuovo: input controllati prima, mai rigenerare senza aver capito
-cosa non andava (`references/meshy.md` → «Crediti»).
+`huscarl` v07, forma più pulita e simmetrica di Meshy, pezzi già staccati; sul corpo con `tools/blender/tripo_fit.py`,
+passi e limiti in `references/tripo.md`. Proponilo accanto a Meshy per i capi misti, col costo.
 
 Se l'utente sceglie gratis per un capo con «manca»: diglielo prima di partire (va costruita la base o il comando,
 più lavoro) oppure proponi il capo senza i pezzi rigidi.
@@ -145,6 +145,7 @@ Poi `asset-approve` (concept).
 
 Segui il riferimento del metodo scelto, per intero:
 - **Meshy**: `references/meshy.md` (capo intero: 3a–3c; pezzo rigido: «Pezzo rigido», 3a–3c).
+- **Tripo** (capo intero): `references/tripo.md` (forma, colore e PBR di Tripo, `tools/blender/tripo_fit.py`).
 - **TRELLIS** (capo morbido): `references/strato-morbido.md` (scultura, mesh pulita + bake, controllo, slim).
 - **Basi** (pezzi rigidi): `references/pezzi-rigidi.md` (ricetta, forma in grigio, controllo della forma con l'utente).
 
