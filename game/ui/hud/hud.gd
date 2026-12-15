@@ -12,9 +12,15 @@ extends CanvasLayer
 
 const QUICK_COUNT := 5
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
+## Raccolta: icone del materiale che saltano fuori dal punto colpito e volano nello Zaino (docs/gameplay.md → "Sensazione del colpo").
+const FLY_MAX := 3                     ## icone a raccolta, anche se ne entrano di più
+const FLY_SIZE := Vector2(44, 44)
+const FLY_TIME := 0.45                 ## volo fino allo Zaino, dopo il salto
+const FLY_STAGGER := 0.07              ## una dopo l'altra
 
 var _player: Node
 var _quick: Array[ItemSlot] = []
+var _bump: Tween
 
 @onready var _attack: Button = %Attack
 @onready var _gather: Button = %Gather
@@ -66,7 +72,8 @@ func bind(player: Node) -> void:
 	_build.bind(player)
 	_cheat.bind(player)
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
-	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
+	player.gathered.connect(func(item: ItemData, quantity: int, _at: Vector3): %ItemToasts.show_item(item, quantity, "Raccolto", true))
+	player.gathered.connect(_fly_to_backpack)
 	_refresh()
 
 
@@ -185,3 +192,45 @@ func _refresh() -> void:
 		_gather.icon = HAND_ICON if by_hand else tool.icon
 	if not _gather.visible:
 		_player.gathering = false  # il bersaglio è sparito sotto il dito: button_up potrebbe non arrivare
+
+
+## Icone dal punto colpito allo Zaino: saltano su, volano in arco rimpicciolendo e, arrivate, lo Zaino sobbalza.
+func _fly_to_backpack(item: ItemData, quantity: int, at: Vector3) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var backpack: Control = %Backpack
+	if not item.icon or not cam or cam.is_position_behind(at) or not backpack.is_visible_in_tree():
+		return
+	var from := cam.unproject_position(at) - FLY_SIZE / 2
+	var to := backpack.get_global_rect().get_center() - FLY_SIZE / 2
+	for i in mini(quantity, FLY_MAX):
+		var icon := TextureRect.new()
+		icon.texture = item.icon
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.size = FLY_SIZE
+		icon.pivot_offset = FLY_SIZE / 2
+		icon.scale = Vector2.ZERO
+		$Root.add_child(icon)
+		var start := from + Vector2(randf_range(-20.0, 20.0), randf_range(-16.0, 4.0))
+		var peak := start + Vector2(randf_range(-50.0, 50.0), -randf_range(60.0, 100.0))
+		icon.global_position = start
+		var tween := icon.create_tween()
+		tween.tween_interval(i * FLY_STAGGER)
+		tween.tween_property(icon, ^"scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_method(func(t: float) -> void:
+			icon.global_position = start.bezier_interpolate(peak, peak, to, t), 0.0, 1.0, FLY_TIME) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(icon, ^"scale", Vector2(0.55, 0.55), FLY_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.tween_callback(_bump_backpack)
+		tween.tween_callback(icon.queue_free)
+
+
+func _bump_backpack() -> void:
+	var backpack: Control = %Backpack
+	backpack.pivot_offset = backpack.size / 2
+	if _bump:
+		_bump.kill()
+	backpack.scale = Vector2(1.18, 1.18)
+	_bump = backpack.create_tween()
+	_bump.tween_property(backpack, ^"scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

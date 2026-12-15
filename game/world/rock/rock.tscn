@@ -19,6 +19,7 @@ script = ExtResource("rn_script")
 tool = ExtResource("rn_tool")
 deposit = ExtResource("rn_deposit")
 stump = ExtResource("rn_stump")
+punch = 0.06
 break_fx = ExtResource("rn_break")
 hit_fx = ExtResource("rn_fx")
 hit_sound = ExtResource("rn_sound")

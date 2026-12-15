@@ -26,9 +26,16 @@ signal depleted(stump: Node3D)   ## all'ultimo colpo, col ceppo appena messo (nu
 @export var fall_sound: AudioStream    ## con `falls`: scricchiolio, fruscio e schianto, già montato a tempo con _fall (dura 2,4 s, la chioma tocca terra verso 2 s; null = niente)
 @export var fall_volume_db := 0.0
 @export_range(0.0, 5.0) var sway_deg := 0.0  ## a ogni colpo (non l'ultimo) il modello si inclina di tanto lontano da chi colpisce e torna oscillando
+@export_range(0.0, 0.3) var punch := 0.0     ## a ogni colpo (non l'ultimo) il modello si schiaccia di tanto (frazione dell'altezza) e torna elastico: per chi non oscilla (rocce)
+
+const HIT_PITCH_STEP := 0.04           ## ogni colpo suona un po' più acuto del precedente: si sente che manca poco
+const FALL_LANDS := 2.05               ## secondi dall'inizio di _fall a quando la chioma tocca terra (con lo schianto di fall_sound)
 
 var _sway: Tween
 var _model_basis: Basis
+var _punch: Tween
+var _model_scale: Vector3
+var _struck := 0                       ## colpi già presi
 
 
 ## Un colpo da `from` (posizione di chi colpisce): restituisce quante unità di `drop` dà.
@@ -38,16 +45,22 @@ func hit(from := Vector3.ZERO) -> int:
 	if hits <= 0:
 		return 0
 	hits -= 1
+	_struck += 1
 	_hit_fx(from)
-	_play(hit_sound)
+	_play(hit_sound, 0.0, 0.0, 1.0 + HIT_PITCH_STEP * (_struck - 1))
 	if hits > 0:
 		_play(debris_sound, debris_volume_db, 0.06)
 	if hits > 0 and sway_deg > 0.0:
 		_sway_from(from)
+	if hits > 0 and punch > 0.0:
+		_punch_model()
 	if hits == 0:
 		if _sway:
 			_sway.kill()
 			$Model.basis = _model_basis
+		if _punch:
+			_punch.kill()
+			$Model.scale = _model_scale
 		if falls:
 			_fall(from)
 		if break_fx:
@@ -102,13 +115,14 @@ func _hit_fx(from: Vector3) -> void:
 
 
 ## Il suono parte da un player usa e getta nel genitore, all'altezza del colpo: resta anche quando il nodo sparisce.
-func _play(stream: AudioStream, volume_db := 0.0, delay := 0.0) -> void:
+func _play(stream: AudioStream, volume_db := 0.0, delay := 0.0, pitch := 1.0) -> void:
 	if stream == null:
 		return
 	var p := AudioStreamPlayer3D.new()
 	p.stream = stream
 	p.bus = &"SFX"
 	p.volume_db = volume_db
+	p.pitch_scale = pitch
 	p.unit_size = 6.0                      # la camera di gioco sta a ~14 m: senza, il colpo arriva troppo basso
 	p.finished.connect(p.queue_free)
 	get_parent().add_child(p)
@@ -139,6 +153,19 @@ func _sway_from(from: Vector3) -> void:
 	_sway.tween_method(func(t: float) -> void:
 		model.basis = Basis(axis, amp * exp(-5.0 * t) * sin(t * TAU * 2.6)) * base, 0.0, 0.45, 0.45)
 	_sway.tween_callback(func() -> void: model.basis = base)
+
+
+## Si schiaccia (più basso e un po' più largo) e torna elastico in ~0,3 s: il colpo «entra» nella roccia.
+func _punch_model() -> void:
+	var model := $Model as Node3D
+	if _punch:
+		_punch.kill()
+		model.scale = _model_scale
+	else:
+		_model_scale = model.scale
+	model.scale = _model_scale * Vector3(1.0 + punch * 0.5, 1.0 - punch, 1.0 + punch * 0.5)
+	_punch = create_tween()
+	_punch.tween_property(model, ^"scale", _model_scale, 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 ## Il modello passa a un nodo suo (sopravvive al nodo risorsa): ruota attorno alla base come un albero

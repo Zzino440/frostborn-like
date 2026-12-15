@@ -21,6 +21,9 @@ var _build_focus := Vector3.ZERO       ## in costruzione segue questo punto (si 
 var _build_area := AABB()
 var _game_view := Vector2.ZERO         ## distanza e inclinazione di gioco, ripristinate all'uscita
 var _tween: Tween
+var _shake := 0.0                      ## scossone: ampiezza iniziale (m), durata e tempo che resta (shake)
+var _shake_time := 0.0
+var _shake_left := 0.0
 
 
 func _ready() -> void:
@@ -69,6 +72,20 @@ func _process(delta: float) -> void:
 	var back := Vector3(0.0, sin(deg_to_rad(pitch_deg)), cos(deg_to_rad(pitch_deg)))
 	global_position = look + back * distance
 	look_at(look)
+	if _shake_left > 0.0:
+		_shake_left = maxf(_shake_left - delta, 0.0)
+		var amp := _shake * _shake_left / _shake_time
+		var t := _shake_time - _shake_left
+		h_offset = sin(t * 71.0) * amp
+		v_offset = sin(t * 53.0 + 1.3) * amp
+
+
+## Scossone breve che si smorza (ultimo colpo, albero che tocca terra): `strength` in metri, `duration` in secondi.
+## Sposta l'inquadratura (h_offset/v_offset), non la camera: il calcolo della posizione resta quello di sempre.
+func shake(strength: float, duration: float) -> void:
+	_shake = strength
+	_shake_time = duration
+	_shake_left = duration
 
 
 func _unhandled_input(event: InputEvent) -> void:

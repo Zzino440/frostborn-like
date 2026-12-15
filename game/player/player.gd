@@ -18,6 +18,17 @@ extends CharacterBody3D
 @export var pickup_bag_sound: AudioStream         ## l'oggetto che entra nello zaino, poco dopo la presa
 @export var pickup_bag_volume_db := -4.0
 @export var pickup_bag_delay := 0.25
+## Sensazione del colpo con l'attrezzo (docs/gameplay.md → "Sensazione del colpo"): fermo immagine e vibrazione a ogni
+## colpo, più forti all'ultimo, che scuote anche la camera.
+@export_group("Sensazione del colpo")
+@export var gather_hitstop := 0.04                ## secondi reali di fermo immagine (Melee.hitstop)
+@export var gather_hitstop_last := 0.09
+@export var gather_vibrate_ms := 15               ## vibrazione del telefono
+@export var gather_vibrate_last_ms := 45
+@export var gather_shake := 0.15                  ## scossone della camera all'ultimo colpo (m) e durata (s)
+@export var gather_shake_time := 0.3
+@export var fall_shake := 0.12                    ## albero che tocca terra (ResourceNode.FALL_LANDS dopo l'ultimo colpo): scossone (m) e vibrazione
+@export var fall_vibrate_ms := 30
 @export_group("")
 
 ## Raccolta a mano da terra (rami, sassi): con la destra a mani vuote, con la sinistra se la destra porta qualcosa.
@@ -30,7 +41,7 @@ const AIM_TIME := 0.12                 ## secondi per girarsi e fare il passo ve
 
 signal held_changed(item: ItemData)
 signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
-signal gathered(item: ItemData, quantity: int)  ## raccolta (attrezzo o a mano): quanti ne sono entrati nello zaino
+signal gathered(item: ItemData, quantity: int, at: Vector3)  ## raccolta (attrezzo o a mano): quanti ne sono entrati nello zaino e da dove (punto colpito)
 signal enemy_target_changed(health: Health)     ## bersaglio agganciato (null = nessuno): barra sopra di lui e anello a terra
 
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
@@ -386,9 +397,12 @@ func _harvest(node: ResourceNode) -> void:
 	var drop := node.drop
 	var extra := node.extra_drop
 	var extra_count := node.extra_per_hit
-	_gather_item(drop, node.hit(global_position))
+	var at := node.global_position + Vector3.UP * node.hit_height
+	_gather_item(drop, node.hit(global_position), at)
 	if extra and extra_count > 0:
-		_gather_item(extra, extra_count)
+		_gather_item(extra, extra_count, at)
+	if node.tool:
+		_hit_feel(node.is_queued_for_deletion(), node.falls)
 	if node.is_queued_for_deletion():
 		if node.tool:
 			target = null
@@ -397,12 +411,33 @@ func _harvest(node: ResourceNode) -> void:
 			_update_target()  # a mano: passa subito al prossimo a portata, così il pulsante resta premuto e si continua
 
 
-func _gather_item(item: ItemData, quantity: int) -> void:
+func _gather_item(item: ItemData, quantity: int, at: Vector3) -> void:
 	var leftover := inventory.add_item(item, quantity)
 	if leftover > 0:
 		print("Zaino pieno: persi %d %s" % [leftover, item.display_name])  # a terra quando ci saranno gli oggetti a terra
 	if quantity > leftover:
-		gathered.emit(item, quantity - leftover)
+		gathered.emit(item, quantity - leftover, at)
+
+
+## Colpo dell'attrezzo andato a segno: fermo immagine e vibrazione; all'ultimo colpo più lunghi, e la camera trema
+## (di nuovo, più piano, quando l'albero tocca terra). Sta qui e non in ResourceNode: la schermata di caricamento
+## fa cadere copie dei nodi per scaldare gli shader, e lì non deve vibrare niente.
+func _hit_feel(last: bool, falls: bool) -> void:
+	Melee.hitstop(get_tree(), gather_hitstop_last if last else gather_hitstop)
+	Input.vibrate_handheld(gather_vibrate_last_ms if last else gather_vibrate_ms, 1.0 if last else 0.5)
+	if not last:
+		return
+	_shake_camera(gather_shake, gather_shake_time)
+	if falls:
+		get_tree().create_timer(ResourceNode.FALL_LANDS).timeout.connect(func() -> void:
+			_shake_camera(fall_shake, 0.35)
+			Input.vibrate_handheld(fall_vibrate_ms, 0.7))
+
+
+func _shake_camera(strength: float, duration: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam and cam.has_method(&"shake"):
+		cam.shake(strength, duration)
 
 
 ## Aggancia un bersaglio: `chosen` = scelto col tocco (non lo cambia la vicinanza). null = torna alla vicinanza.
