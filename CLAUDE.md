@@ -44,6 +44,7 @@ L'editor tiene in memoria `.tres` e `.tscn` e, salvando, li riscrive con la sua 
 | Musica di sottofondo di una mappa (stile e reference chiesti sempre, resa umana, OGG nella scaletta della mappa) | `asset-music` |
 | Effetti sonori di un'azione (colpi, detriti, rotture, cadute) da registrazioni CC0 tagliate e scelte a orecchio, montate a tempo con l'animazione | `asset-sfx` |
 | Suoni d'ambiente di una mappa (vento in loop, raffiche, uccelli e altri versi a caso) da registrazioni CC0, fino al nodo `AmbientSound` della mappa | `asset-ambience` |
+| Creatura nemica dal concept al gioco (Meshy con scheletro e animazioni → `glb_textures.py` e scala → attacco cotto in Godot → `EnemyData`, scena, bottino, prova headless) | `asset-creature` |
 | Approvare un candidato e archiviarlo | `asset-approve` |
 | Pulire output generati non più usati (anteprima + conferma, nel Cestino) | `pulizia` |
 | APK Android, prova sul telefono collegato e misura delle prestazioni (sonda `PerfProbe`, una cosa spenta alla volta, screenshot dal telefono) | `prestazioni-telefono` |
