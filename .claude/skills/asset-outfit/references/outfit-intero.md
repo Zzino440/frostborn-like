@@ -75,6 +75,20 @@ giunture: correzioni servite sul `seidr` (forma delle sezioni sempre invariata):
 | Bracciali | troppo lunghi verso il gomito; 4–6 cm avanti rispetto all'asse del braccio | lato del gomito compresso lungo il braccio (inizio 0,552, regola 0,545–0,565), polso invariato; ogni sezione spostata indietro dello scarto misurato (retta per lato), borchie spostate intere |
 | Cappuccio | troppo profondo (bordo del viso 6–9 cm avanti), punta 19 cm sopra la testa, buco dietro | rimpicciolito e chiuso dall'utente a mano: la stretta da script lo rendeva sproporzionato. Abbassato 3 cm perché la mantellina appoggi sulla tunica |
 
+**Fondi di maniche e braghe: sempre aperti, con orlo.** Tripo chiude manica e gamba con un tappo (anello piatto con un
+buco per polso o caviglia): visto senza bracciali o stivali sembra un tubo squadrato (`seidr` v04, rifatto nella v05).
+Dal vivo, sul glb colorato (`wear_<capo>_<outfit>_color_vN.glb`), per ogni lato:
+1. piano dal bordo esterno del tappo (vertici oltre il polso o sotto 9 cm, raggio > 3,4 cm per le maniche e > 5 cm
+   per le braghe; normale dalla SVD) spostato di 8–10 mm verso il capo, `bmesh.ops.bisect_plane(clear_outer=True)`.
+   Non cancellare i vertici del buco: i triangoli lunghi del tappo arrivano a metà avambraccio e si apre il fianco;
+2. dal bordo sul piano, `extrude_edge_only` tre volte: prolungamento di 3 cm con 3 mm di svasatura (senza, la manica
+   finiva a 0,682 e `WEAR` la scartava: deve arrivare al polso 0,699), orlo di 4 mm verso l'asse, fodera di 3 cm verso
+   l'interno fino al raggio del polso (2,6 cm) o della caviglia (4,2 cm), così dal buco non si vede il vuoto. Pesi e UV
+   vengono dal bordo (il colore del capo, a tinta unita lì);
+3. esporta capo + scheletro, con lo scheletro chiamato **`Armature`** (importando due capi nella stessa scena diventa
+   `Armature.001`: nel gioco il capo non si aggancia e resta enorme, anche con `WEAR ok`), poi `finish_wear.py --v NN`.
+Costa ~170 triangoli a manica, ~200 a gamba.
+
 Spallacci rigidi e manica fuori asse (torso `huscarl`): stesse correzioni di `capo-singolo.md`, punti 4 e 5.
 
 ## 5. Nel gioco, capo per capo
