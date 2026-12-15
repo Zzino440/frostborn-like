@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/raider/wear_coat_raider_male_model_v02.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"wear_coat_raider"
+kind = 3
+display_name = "Corpetto del predone"
+description = "Corpetto a lamelle di cuoio annerito, spallaccio rivettato e camicia di lana a maniche strappate."
+rarity = 1
+slot = 1
+wear_male = ExtResource("3")
+hides = PackedStringArray("torso", "upperarm")

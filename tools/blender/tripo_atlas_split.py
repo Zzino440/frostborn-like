@@ -1,6 +1,11 @@
 """Un capo del set colorato da Tripo con la sua texture, quando Tripo ha dato una texture sola per tutto il set.
 
   blender.exe --background --factory-startup --python tools/blender/tripo_atlas_split.py -- <capo_col.glb> <out.glb> [--size 512]
+      [--maps <cartella> [--occluders <altro_col.glb> ... <corpo.glb>]]
+
+--maps: cuoce anche, sulle stesse UV, la normal map e la ruvidità/metallo (rm, glTF: G ruvidità, B metallo) di Tripo
+        e l'occlusione ambientale (AO entro 12 cm; con --occluders anche dagli altri capi, MAI il corpo: dove esce dal capo, es. i pettorali, fa macchie nere) in <cartella>/<capo>_{albedo,
+        normal,rm,ao}.png, per tools/wear_tex_finish.py.
 
 `<capo_col.glb>` esce da tripo_uv_transfer.py (UV e materiale dell'atlante condiviso). Qui: UV del capo reimpacchettate
 (pack_islands) nel quadrato intero e colore (solo albedo: PBR e normal si rifanno dopo) cotto dall'atlante in un'immagine
@@ -10,10 +15,16 @@ import bpy, sys, os
 args = sys.argv[sys.argv.index("--") + 1:]
 src, out = args[:2]
 SIZE = int(args[args.index("--size") + 1]) if "--size" in args else 512
+MAPS = args[args.index("--maps") + 1] if "--maps" in args else None
+OCC = args[args.index("--occluders") + 1:] if "--occluders" in args else []
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 g = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.endswith("_chk"))
 arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+mine = set(bpy.data.objects)
+for p in OCC:                                   # solo per l'AO: si tolgono prima dell'export
+    bpy.ops.import_scene.gltf(filepath=p)
+occ = [o for o in bpy.data.objects if o not in mine]
 me = g.data
 mat = me.materials[0]
 old = me.uv_layers[0]; old.name = "UVAtlas"
@@ -44,6 +55,35 @@ sc.render.bake.use_pass_direct = False; sc.render.bake.use_pass_indirect = False
 sc.render.bake.margin = 8
 bpy.ops.object.bake(type="DIFFUSE")
 tgt.scale(SIZE, SIZE)
+if MAPS:
+    os.makedirs(MAPS, exist_ok=True)
+    pre = os.path.join(os.path.abspath(MAPS), os.path.basename(src).split(".")[0].replace("_col", "").split("_")[1])
+    def save(im, suf):
+        im.filepath_raw = pre + suf + ".png"; im.file_format = "PNG"; im.save()
+    save(tgt, "_albedo")
+    def bake(kind, samples=1):
+        im = bpy.data.images.new("bake_" + kind, big, big); im.colorspace_settings.name = "Non-Color"
+        tn.image = im; sc.cycles.samples = samples
+        if kind == "AO": bpy.ops.object.bake(type="AO")
+        else: bpy.ops.object.bake(type=kind)
+        im.scale(SIZE, SIZE); return im
+    # normal di Tripo riproiettata sulle UV nuove (la Normal Map legge le UV dell'atlante)
+    for n in nt.nodes:
+        if n.type == "NORMAL_MAP": n.uv_map = "UVAtlas"
+        if n.type == "TEX_IMAGE" and n is not tn and not n.inputs["Vector"].is_linked:
+            nt.links.new(uvn.outputs["UV"], n.inputs["Vector"])
+    save(bake("NORMAL"), "_normal")
+    # rm al posto del colore, cotto come il colore (EMIT dava il colore scurito)
+    rmn = bsdf.inputs["Roughness"].links[0].from_node.inputs["Color"].links[0].from_node
+    nt.links.new(rmn.outputs["Color"], bsdf.inputs["Base Color"])
+    save(bake("DIFFUSE"), "_rm")
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    sc.world = sc.world or bpy.data.worlds.new("w")
+    sc.world.light_settings.distance = 0.12     # solo pieghe e capi vicini, non tutto il set
+    sc.render.bake.margin = 8
+    save(bake("AO", 64), "_ao")
+    print("MAPS", pre, "occlusori", len([o for o in occ if o.type == "MESH"]))
+    for o in occ: bpy.data.objects.remove(o)
 # materiale pulito: solo albedo
 nt.nodes.remove(tn); nt.nodes.remove(uvn)
 texname = tex.name

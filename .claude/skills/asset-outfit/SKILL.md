@@ -18,7 +18,7 @@ tutti i capi, coerenti tra loro e già in pezzi. Comandi e numeri di ogni passo:
 | 3 | sul corpo e diviso nei 5 capi (`tripo_outfit.py`, gratis) | — |
 | 4 | ritocchi di forma capo per capo (Blender dell'utente, MCP) | ogni modifica di forma |
 | 5 | nel gioco senza colore (`export_wear` → `finish_wear.py`) | — |
-| 6 | colore + PBR | **Tripo da testo** (consigliato), Tripo da immagini o UltraTex; PBR nostro o di Tripo |
+| 6 | colore + PBR | **Tripo da testo** (consigliato), Tripo da immagini o UltraTex; poi **rifinitura** `wear_tex_finish.py` (occlusione, spigoli, normal e ruvidità di Tripo), o PBR nostro senza mappe |
 | 7 | prova in Godot (viewer, sandbox, F5) | ok dell'utente |
 | 8 | approvazione, icone, documenti | ok esplicito |
 
@@ -58,6 +58,9 @@ Con `AskUserQuestion`, consiglio in prima posizione col motivo, decide l'utente:
 - **Il corpo sotto il capo è spento** (`hides`): la pelle che esce dove un capo la nasconde non conta. **Problema
   aperto**: le parti di un capo che sforano dal capo sopra (piede che esce dallo stivale, gamba dalle braghe in corsa).
   Oggi si correggono capo per capo al passo 4; una soluzione generale è da trovare (`TODO.md`).
+- **Outfit in due tempi** (dal 2026-12-16): prima la base semplice (forma 3D senza accessori), poi gli accessori come
+  pezzi separati attaccati al capo (rigidi su un osso o appoggiati sulla superficie), texture unica per capo alla fine.
+  Passi in `references/outfit-intero.md` → «Regola: outfit in due tempi».
 - **Ogni pezzo sta nello slot che copre quella parte**: schinieri negli stivali, bracciali nelle mani, scarselle nel
   torso.
 - **Triangoli, guida per slot**: torso 5.000, gambe 3.000, piedi 2.500, mani 2.500, testa 2.500. Con Tripo si accetta

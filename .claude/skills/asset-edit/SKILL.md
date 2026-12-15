@@ -36,7 +36,7 @@ Mostra prima/dopo (SendUserFile) e dì se qualcosa oltre alla modifica è cambia
 - Togliere un pezzo dentro un ritocco con più cambi (raider 2026-12-15, guaina destra insieme a camicia, spallaccio, borchie): la rimozione viene ignorata. Va fatta da sola, nominando posizione e cosa riempie il buco («Erase the … at the right side of the image, below the …, and fill that area with the … behind it»). Se ci sono due pezzi simili (due guaine) può sparire anche l'altro o restare una lama nuda: controllare entrambi i lati.
 - Accorciare un pezzo su una vista disegnata sul corpo (guanti `raider` 2026-12-15: «make the gloves shorter» li lascia
   uguali): si cancella la parte in più rimettendo i pixel di `body_front.png` (stesse misure; script in
-  `art/_inbox/wear_outfit_raider_tripo/views/erase_cuff.py`, poi archiviato con le viste), poi un edit che pulisce il
+  `art/blender/items/wear/raider/wear_outfit_raider_tripo_src/views/erase_cuff.py`, poi archiviato con le viste), poi un edit che pulisce il
   bordo («make the lighter patches the same light grey… give the glove a clean cuff edge… do not make the gloves
   longer»). Se un lato riesce e l'altro no, si copia a specchio il lato buono (`mirror_arm.py`). Misura con
   `tools/blender/view_check.py`.

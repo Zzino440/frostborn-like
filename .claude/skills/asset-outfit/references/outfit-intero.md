@@ -8,6 +8,13 @@ icone; storia e numeri in `docs/meshy.md` → «Prova Tripo: outfit `seidr` inte
 Comandi: `<B>` = `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe"`, `<G>` = Godot console, percorsi assoluti `Z:/...`
 per Blender.
 
+**Regola: outfit in due tempi** (decisa dall'utente il 2026-12-16, dopo il `raider`: generati tutti insieme, cintura, cinghie, polsini e spallaccio si fondevano nella stoffa, storti e di spessore irregolare, e sembravano «andare per i fatti loro»). Dal prossimo outfit:
+1. **Concept intero** con tutti i pezzi (l'aspetto si decide subito), poi con Klein Edit due viste: **base** (capi semplici e continui, senza accessori) e **accessori**.
+2. **Forma 3D della sola base** (Tripo/Meshy), sul corpo, nei 5 capi, `finish_wear.py`.
+3. **Accessori come pezzi separati sopra la base** (cosa rende unico l'outfit): rigidi su un osso (spallaccio, fibbia, bande dell'elmo, come `gauntlet_base.py`), morbidi appoggiati sulla superficie del capo coi pesi presi dal capo (cinghie, cintura: provarli in corsa). Ogni accessorio **appartiene a un capo** (es. la cintura al corpetto): slot e `.tres` restano quelli.
+4. **Texture alla fine, una per capo** con gli accessori dentro (un materiale per capo: niente chiamate di disegno in più sul telefono).
+La rarità si legge soprattutto dagli accessori: la stessa base può servire a più outfit. Il `raider` resta fatto tutto insieme.
+
 ## 1. Viste dell'outfit (Klein, gratis)
 
 Sul render del corpo (`tools/blender/body_views.py`, scrive anche `body_views.txt` con le misure), con l'outfit intero:
@@ -211,7 +218,7 @@ sul set intero (tunica ~250 px su 1024) le texture uscivano sfocate.
 **C. In locale con UltraTex** (gratis, più lavoro): `archivio/colore-ultratex.md`. Usata sui capi `base` e `huscarl`
 prima di Tripo.
 
-**Tripo dà un atlante solo per tutto il set** (`raider`, 2026-12-15: 1 materiale, texture 2048 condivisa dai 5 capi, nomi dei capi persi in `Mesh_0..4`): `tripo_uv_transfer.py` (TN e nome materiale ora anche del raider) sul glb di `export_wear` di ogni capo, poi **`tools/blender/tripo_atlas_split.py <capo_col.glb> <out.glb> --size 1024`** (UV del capo reimpacchettate, albedo cotta dall'atlante, un materiale per capo, solo colore); la qualità: a 512 lamelle, corda e lacci si impastano, 1024 sì (scelta dell'utente: texture 1024 anche per i non comuni, `wear_rules.py`). Poi `tripo_set_fix_covered.py` (TN/LAYER/GROW_FROM ora anche raider) su un set unito dei capi già divisi (identità al posto del json); **la manica del corpetto sotto il polsino va tenuta com'è** (la tinta dominante era il cuoio: sbagliata per la lana), si usa solo l'albedo delle braghe. `wear_zone_pbr.py --dark` per le tinte scure e spente (cuoio s>0,17, ferro = grigio chiaro, lana ocra = stoffa; senza `--dark` le lamelle finivano stoffa), poi `ultratex_apply_color.py --orm … --normal-from-color 1.5` (percorsi assoluti tra virgolette) e `finish_wear.py --v 01`.
+**Tripo dà un atlante solo per tutto il set** (`raider`, 2026-12-15: 1 materiale, texture 2048 condivisa dai 5 capi, nomi dei capi persi in `Mesh_0..4`): `tripo_uv_transfer.py` (TN e nome materiale ora anche del raider) sul glb di `export_wear` di ogni capo, poi **`tools/blender/tripo_atlas_split.py <capo_col.glb> <out.glb> --size 1024 --maps <cartella> --occluders <gli altri 4 capi _col.glb>`** (UV del capo reimpacchettate, albedo cotta dall'atlante, un materiale per capo, solo colore; con `--maps` anche normal, ruvidità/metallo di Tripo e occlusione sulle stesse UV, per la rifinitura sotto); la qualità: a 512 lamelle, corda e lacci si impastano, 1024 sì (scelta dell'utente: texture 1024 anche per i non comuni, `wear_rules.py`). Poi `tripo_set_fix_covered.py` (TN/LAYER/GROW_FROM ora anche raider) su un set unito dei capi già divisi (identità al posto del json); **la manica del corpetto sotto il polsino va tenuta com'è** (la tinta dominante era il cuoio: sbagliata per la lana), si usa solo l'albedo delle braghe. Poi la **rifinitura** (sotto) al posto del PBR nostro (la v01 del raider, con `wear_zone_pbr.py --dark` e `--normal-from-color`, era slavata e piatta).
 
 **Parte coperta col colore giusto** (dopo A, **sempre, prima del PBR**): Tripo colora il set come lo vede indossato,
 quindi la manica sotto i bracciali, il fondo delle braghe negli stivali e la cima sotto la tunica prendono il cuoio del
@@ -228,7 +235,24 @@ braghe < tunica < stivali, bracciali, cappuccio); da bracciali e stivali la zona
 Triangoli dei capi (`TN`) e strati sono del `seidr`: per un outfit nuovo aggiornali. Controlla nel viewer ogni capo senza
 quelli che lo coprono (`--wear=wear_tunic_<outfit>,wear_trousers_<outfit>`).
 
-**PBR nostro** (gratis, dopo A, o dopo B se il PBR di Tripo non convince), capo per capo:
+**Rifinitura (consigliata, la strada di default dal 2026-12-16, raider v02 approvata dall'utente)**: profondità e
+materiali dalle mappe di `tripo_atlas_split.py --maps`, capo per capo:
+```
+python -I tools/wear_tex_finish.py <cartella mappe> <capo> <prefisso> [--albedo <coperto>/<capo>_albedo.png]
+<B> --background --factory-startup --python tools/blender/ultratex_apply_color.py -- "<capo diviso.glb>" <oggetto> \
+    "<prefisso>_color.jpg" "<out.glb>" --orm "<prefisso>_roughness.png" "<prefisso>_metallic.png" --normal "<prefisso>_normal.png"
+```
+Colore × occlusione (0,30 + 0,70 AO), fessure −30% e spigoli +14% dalla curvatura della normal map, saturazione +15%,
+toni allargati tra 0,02 e 0,48; normal vera di Tripo; ruvidità di Tripo ma mai sotto 0,62 (stoffa e cuoio Tripo li dà
+lucidi: guanti di plastica); metallo solo dove Tripo lo segna oltre 0,30, cioè quasi mai (il suo metallo è sbagliato:
+metà dei guanti sì, bande del casco no; il ferro vero va indicato a mano, da fare). Percorsi assoluti tra virgolette.
+- **L'occlusione mai col corpo tra gli occlusori**: dove esce dal capo (pettorali sotto il corpetto) fa macchie nere
+  piene; distanza 12 cm (pieghe e capi vicini). Le isole nere rimaste sono parti coperte, non si vedono.
+- Prima stesura troppo spinta (toni fino a 0,62, saturazione +25%, spigoli +22%): maniche argentate, tutto slavato.
+- Guadagno: da vicino netto (lamelle, sciarpa, cintura si staccano); dalla camera di gioco modesto. Per l'«epico» in
+  gioco contano di più luce di contorno e disegno (sagoma, colore d'accento).
+
+**PBR nostro** (vecchia strada, se non ci sono le mappe di Tripo; gratis, dopo A, o dopo B se il PBR di Tripo non convince), capo per capo:
 ```
 python -I tools/wear_zone_pbr.py <albedo del capo> <prefisso> [--base-leather]   # stivali e bracciali: --base-leather
 <B> --background --factory-startup --python tools/blender/ultratex_apply_color.py -- <set.glb> <oggetto> \

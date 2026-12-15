@@ -9,6 +9,7 @@ Uso (Blender headless):
          colore con R = 1 (nessuna occlusione), G = F + (1 - F) × ruvidità (default F 0) e B = metallo × G (default 1) di UltraTex, collegata come in
          shade_outfit._orm. Senza, ruvidità e metallo restano quelli del capo.
 --fill-hidden: facce coperte da un altro pezzo (sotto lame e fasce) col tono scuro delle parti viste: UltraTex lì lascia strisce chiare.
+--normal <normal.png>: normal map pronta (tangente, OpenGL), es. quella di Tripo cotta da tripo_atlas_split.py --maps.
 --normal-from-color S: normal map dal colore (luminosità come altezza, forza S, ~2), per i capi senza bake delle normali.
 """
 import os, sys, tempfile
@@ -138,5 +139,13 @@ if "--normal-from-color" in args:
     nt.links.new(t.outputs["Color"], nmap.inputs["Color"])
     nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
     print("NORMAL dal colore, forza %.1f" % strength)
+if "--normal" in args:
+    nm = bpy.data.images.load(args[args.index("--normal") + 1]); nm.colorspace_settings.name = "Non-Color"; nm.name = name + "_normal"
+    nt = obj.data.materials[0].node_tree
+    t = nt.nodes.new("ShaderNodeTexImage"); t.image = nm
+    nmap = nt.nodes.new("ShaderNodeNormalMap")
+    nt.links.new(t.outputs["Color"], nmap.inputs["Color"])
+    nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+    print("NORMAL", nm.filepath)
 print("MODS", [m.type for m in obj.modifiers], len(obj.vertex_groups))
 bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", export_image_format="AUTO")
