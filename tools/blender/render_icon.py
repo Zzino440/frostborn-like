@@ -14,6 +14,8 @@ Usa la versione alta del modello (art/blender/.../*_hires.glb).
          --no-rim con --pair: lascia il colore vero in cima (senza, l'ultimo cm e mezzo diventa cuoio medio).
 --arms-down <gradi> = vestiti a maniche lunghe: braccia dello scheletro abbassate di tanti gradi dalla T (torso huscarl
          45: in T il capo era largo e piccolo nell'icona).
+--hide-covered = vestiti: senza i pezzi `wear_part_*` (parte coperta da un altro capo; braghe seidr v03: il fondo dipinto
+         come lo stivale sembrava un gambale).
 --check = immagine di controllo: l'icona su sfondo scuro e chiaro, a 256 e a 64 px.
 """
 import math
@@ -36,6 +38,7 @@ toward = float(args[args.index("--toward") + 1]) if "--toward" in args else 0.0
 wear = "--wear" in args
 pair = "--pair" in args
 rim_fix = "--no-rim" not in args   # --no-rim: niente cuoio in cima (capi con orlo di metallo, es. bracciali v03)
+hide_covered = "--hide-covered" in args  # via i pezzi wear_part_* (parte coperta da un altro capo, split_wear.py)
 arms_down = float(args[args.index("--arms-down") + 1]) if "--arms-down" in args else 0.0
 WEAR_ROLL_DEG = -25.0  # vestiti: girati di 3/4, lato sinistro del PG verso la camera
 PAIR_TURN_DEG = 20.0   # --pair: ogni pezzo girato verso l'esterno
@@ -48,9 +51,9 @@ bpy.ops.import_scene.gltf(filepath=src)
 meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
 if wear:  # nei glb dei vestiti ci sono anche le forme delle ossa (Cube, Icosphere): fuori dal render e dall'inquadratura
     for o in meshes:
-        if not o.name.startswith("wear_"):
+        if not o.name.startswith("wear_") or (hide_covered and o.name.startswith("wear_part_")):
             o.hide_render = True
-    meshes = [o for o in meshes if o.name.startswith("wear_")]
+    meshes = [o for o in meshes if not o.hide_render]
 if wear:
     # l'interno dei capi (faccia di dietro) si vede dalle aperture: lì il bake ha la pelle o colori a caso (fasce rosate
     # in cima ai guanti). Dietro = cuoio scuro in ombra

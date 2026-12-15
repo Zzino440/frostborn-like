@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/weapons/axe/weapon_axe_war_icon_v01.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb" id="3"]
+[ext_resource type="Resource" path="res://data/actions/action_axe_war.tres" id="4"]
+[ext_resource type="Script" uid="uid://e1lmt35suuaq" path="res://game/systems/combat/attack_data.gd" id="5"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("5")
+damage = 70.0
+reach = 2.1
+arc_deg = 120.0
+
+[resource]
+script = ExtResource("1")
+id = &"weapon_axe_war"
+kind = 2
+display_name = "Ascia da guerra"
+description = "Ascia da guerra a due mani in acciaio scuro, con intarsi in bronzo sul collare e impugnatura in cuoio."
+icon = ExtResource("2")
+rarity = 2
+held_scene = ExtResource("3")
+action = ExtResource("4")
+attack = SubResource("attack")

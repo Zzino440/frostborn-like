@@ -29,6 +29,10 @@
 		"res://playground/sandbox/anim_candidates/combat/humanpack_attack1h03.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/1H/HumanM@Attack1H03_R.fbx"},
 		"res://playground/sandbox/anim_candidates/combat/humanpack_attack1h04.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/1H/HumanM@Attack1H04_R.fbx"},
 		"res://playground/sandbox/anim_candidates/combat/humanpack_attack1h05.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/1H/HumanM@Attack1H05_R.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attack2h01.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/2H/HumanM@Attack2H01.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attack2h02.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/2H/HumanM@Attack2H02.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attack2h03.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/2H/HumanM@Attack2H03.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attack2h04.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/2H/HumanM@Attack2H04.fbx"},
 
 		"res://playground/sandbox/anim_candidates/humanpack_loot_begin.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Begin.fbx", "nota": "rigenerati dal .fbx, i due loot danno una raccolta diversa da quella approvata di 0,36° al massimo (spalla, fine clip): i .glb approvati sono di una versione precedente del convertitore"},
 		"res://playground/sandbox/anim_candidates/humanpack_loot_stop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Stop.fbx", "nota": "vedi loot_begin"}
@@ -133,6 +137,15 @@
 			"sorgenti": ["combat/humanpack_attack1h04.glb"],
 			"dipende_dal_corpo": "misure",
 			"note": "fendente diagonale dall'alto, il più raccolto dei 5 Attack1H (anche spostate di 14 cm). Le misure stampate vanno in data/actions/action_sword_slash.tres (impact_time, chain_from, chain_at). Le altre sorgenti attack1h01–05 restano per le combo"
+		},
+		{
+			"nome": "colpo_ascia_guerra",
+			"script": "bake_attack_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_attack2h02.tres",
+			"arma": "res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb",
+			"sorgenti": ["combat/humanpack_attack2h02.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "attacco a due mani dell'ascia da guerra rara: molinello sopra la testa e schiacciata in avanti con affondo (Attack2H02); le altre sorgenti attack2h01-04 restano per le combo. Le misure stampate vanno in data/actions/action_axe_war.tres (impact_time, chain_from, chain_at)"
 		},
 		{
 			"nome": "posa_in_spalla",

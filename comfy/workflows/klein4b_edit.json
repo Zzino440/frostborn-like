@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/ui_world_map_terrain_nopath"
+        "frostborn-like/seidr_tex_style_edit"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "ui_world_map_terrain_base_v01.png",
+        "ghost_front.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Remove the five thin straight light brown trail lines that start from the center of the map and run toward the corners, and fill where they were with the same ground that surrounds them: meadow grass in the green center, dry yellow grass and brown soil in the ring around it, stones in the stony areas, forest floor in the forests. Keep everything else exactly the same: same layout, same areas, same colors, same painted style, same forests, rocks, snow and white mist border, same top-down view.",
-        515
+        "Replace the light grey background with a dark charcoal studio background with a soft vignette, like a professional 3D asset showcase render, and add soft warm key light from the upper left so the materials read clearly: quilted navy linen, crimson wool, brown leather, bronze. Keep everything else exactly the same: same shape, pose, colors and outfit, same quilted tunic, crimson hood, bronze brooches, belt, trousers and boots.",
+        33
       ]
     }
   ],

@@ -1,7 +1,9 @@
-# Metodo Tripo: capo intero, forma da Tripo messa sul corpo senza deformarla
+# Capo singolo con Tripo: un capo nuovo o rifatto, forma da Tripo messa sul corpo senza deformarla
+
+Per un capo solo (aggiungere un pezzo a un outfit, rifarne uno). Per un outfit nuovo si usa `outfit-intero.md`.
 
 Provato end-to-end sul torso `huscarl` (v06, poi v07 con spallacci e manica corretti, 2026-12-15). Stesse viste del
-concept bloccato sul corpo del metodo Meshy (`meshy.md`, passi 2 e 3). Crediti dell'abbonamento Tripo: ok dell'utente
+concept bloccato sul corpo del metodo Meshy (`archivio/meshy.md`, passi 2 e 3). Crediti dell'abbonamento Tripo: ok dell'utente
 prima di ogni operazione a pagamento (costi in `credit-rules.md` di `github.com/Tripo-Developer/Tripo-Studio-MCP`).
 Storia della prova e numeri: `docs/meshy.md` → «Prova Tripo P2.0 quad».
 
@@ -37,4 +39,3 @@ levigatura o spinta; ogni modifica di forma va detta e approvata prima, e si fa 
    `tools/finish_wear.py <name>_1024.glb wear_<capo>_<outfit>`, viewer; la versione alta per l'icona è `<name>_hires.glb`
    (rinominala `…_male_model_vNN_hires.glb` in `art/blender/items/wear/<outfit>/`).
    Prova del comando: rifà la v07 del torso `huscarl` con pesi identici e manica entro 15 mm da quella fatta a mano.
-
