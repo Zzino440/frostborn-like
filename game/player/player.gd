@@ -21,7 +21,7 @@ extends CharacterBody3D
 ## Sensazione del colpo con l'attrezzo (docs/gameplay.md → "Sensazione del colpo"): fermo immagine e vibrazione a ogni
 ## colpo, più forti all'ultimo, che scuote anche la camera.
 @export_group("Sensazione del colpo")
-@export var gather_hitstop := 0.04                ## secondi reali di fermo immagine (Melee.hitstop)
+@export var gather_hitstop := 0.04                ## secondi reali di fermo immagine, solo del PG (CharacterModel.freeze)
 @export var gather_hitstop_last := 0.09
 @export var gather_vibrate_ms := 15               ## vibrazione del telefono
 @export var gather_vibrate_last_ms := 45
@@ -423,7 +423,7 @@ func _gather_item(item: ItemData, quantity: int, at: Vector3) -> void:
 ## (di nuovo, più piano, quando l'albero tocca terra). Sta qui e non in ResourceNode: la schermata di caricamento
 ## fa cadere copie dei nodi per scaldare gli shader, e lì non deve vibrare niente.
 func _hit_feel(last: bool, falls: bool) -> void:
-	Melee.hitstop(get_tree(), gather_hitstop_last if last else gather_hitstop)
+	model.freeze(gather_hitstop_last if last else gather_hitstop)   # solo il PG: col fermo di tutto il gioco ogni colpo sembrava uno scatto
 	Input.vibrate_handheld(gather_vibrate_last_ms if last else gather_vibrate_ms, 1.0 if last else 0.5)
 	if not last:
 		return

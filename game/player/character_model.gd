@@ -43,6 +43,7 @@ var _speed := 0.0
 var _idle_wait := 0.0                  ## secondi da fermo che mancano alla prossima variazione
 var _last_fidget := -1
 var _body_clips: Dictionary[Animation, Animation] = {}  ## clip → copia con B-handProp scalato per la mano del corpo
+var _freezes := 0                      ## fermi immagine in corso (freeze): il corpo riparte quando finisce l'ultimo
 
 const CHAIN_XFADE := 0.2
 
@@ -98,6 +99,17 @@ func hit() -> void:
 func set_dead(dead: bool) -> void:
 	if body.death:
 		_tree["parameters/life/transition_request"] = "dead" if dead else "alive"
+
+
+## Fermo immagine solo del corpo (e di quello che ha in mano): per `seconds` reali la posa resta ferma, mentre camera,
+## particelle e interfaccia continuano. Al posto di Engine.time_scale, che a ogni colpo di raccolta sembrava un fotogramma perso.
+func freeze(seconds: float) -> void:
+	_freezes += 1
+	_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	await get_tree().create_timer(seconds, true, false, true).timeout
+	_freezes -= 1
+	if _freezes == 0:
+		_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 
 
 func is_striking() -> bool:

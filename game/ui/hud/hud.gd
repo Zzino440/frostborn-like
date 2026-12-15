@@ -13,10 +13,11 @@ extends CanvasLayer
 const QUICK_COUNT := 5
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
 ## Raccolta: icone del materiale che saltano fuori dal punto colpito e volano nello Zaino (docs/gameplay.md → "Sensazione del colpo").
-const FLY_MAX := 3                     ## icone a raccolta, anche se ne entrano di più
+const FLY_MAX := 2                     ## icone a raccolta, anche se ne entrano di più
 const FLY_SIZE := Vector2(44, 44)
-const FLY_TIME := 0.45                 ## volo fino allo Zaino, dopo il salto
-const FLY_STAGGER := 0.07              ## una dopo l'altra
+const FLY_UP := 0.2                    ## salita fino al punto più alto (rallenta, come un lancio)
+const FLY_DOWN := 0.34                 ## caduta nello Zaino (accelera), sfumando alla fine
+const FLY_STAGGER := 0.06              ## una dopo l'altra
 
 var _player: Node
 var _quick: Array[ItemSlot] = []
@@ -194,7 +195,9 @@ func _refresh() -> void:
 		_player.gathering = false  # il bersaglio è sparito sotto il dito: button_up potrebbe non arrivare
 
 
-## Icone dal punto colpito allo Zaino: saltano su, volano in arco rimpicciolendo e, arrivate, lo Zaino sobbalza.
+## Icone dal punto colpito allo Zaino, in un movimento solo come un oggetto lanciato: salgono rallentando e crescendo,
+## al punto più alto ricadono accelerando verso lo Zaino rimpicciolendo e sfumano; arrivate, lo Zaino sobbalza.
+## Niente pause tra una fase e l'altra: la velocità è zero solo in cima, come per un lancio vero.
 func _fly_to_backpack(item: ItemData, quantity: int, at: Vector3) -> void:
 	var cam := get_viewport().get_camera_3d()
 	var backpack: Control = %Backpack
@@ -210,18 +213,20 @@ func _fly_to_backpack(item: ItemData, quantity: int, at: Vector3) -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.size = FLY_SIZE
 		icon.pivot_offset = FLY_SIZE / 2
-		icon.scale = Vector2.ZERO
+		icon.scale = Vector2(0.5, 0.5)
+		icon.modulate.a = 0.0
 		$Root.add_child(icon)
-		var start := from + Vector2(randf_range(-20.0, 20.0), randf_range(-16.0, 4.0))
-		var peak := start + Vector2(randf_range(-50.0, 50.0), -randf_range(60.0, 100.0))
+		var start := from + Vector2(randf_range(-16.0, 16.0), randf_range(-10.0, 6.0))
+		var peak := start + Vector2(randf_range(-40.0, 40.0), -randf_range(55.0, 85.0))
 		icon.global_position = start
 		var tween := icon.create_tween()
 		tween.tween_interval(i * FLY_STAGGER)
-		tween.tween_property(icon, ^"scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tween.tween_method(func(t: float) -> void:
-			icon.global_position = start.bezier_interpolate(peak, peak, to, t), 0.0, 1.0, FLY_TIME) \
-				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tween.parallel().tween_property(icon, ^"scale", Vector2(0.55, 0.55), FLY_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.tween_property(icon, ^"global_position", peak, FLY_UP).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(icon, ^"scale", Vector2.ONE, FLY_UP).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(icon, ^"modulate:a", 1.0, FLY_UP * 0.4)
+		tween.tween_property(icon, ^"global_position", to, FLY_DOWN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(icon, ^"scale", Vector2(0.45, 0.45), FLY_DOWN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(icon, ^"modulate:a", 0.0, FLY_DOWN * 0.3).set_delay(FLY_DOWN * 0.7)
 		tween.tween_callback(_bump_backpack)
 		tween.tween_callback(icon.queue_free)
 
@@ -231,6 +236,6 @@ func _bump_backpack() -> void:
 	backpack.pivot_offset = backpack.size / 2
 	if _bump:
 		_bump.kill()
-	backpack.scale = Vector2(1.18, 1.18)
 	_bump = backpack.create_tween()
-	_bump.tween_property(backpack, ^"scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_bump.tween_property(backpack, ^"scale", Vector2(1.12, 1.12), 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_bump.tween_property(backpack, ^"scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
