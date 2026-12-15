@@ -176,6 +176,10 @@ una superficie sola).
 | stivali: disco lucido dentro l'apertura, spigoli di 14 cm che la attraversano | tappo di Meshy (la vista disegnata aveva l'apertura «closed and dark») | tolto dalla versione alta (`CAP_DEPTH`, `CAP_R`); sulla mesh da gioco cade con `FAR`. Nel prompt 2c non chiedere l'apertura chiusa |
 | stivali: voxel remesh a pezzi | remesh su una mesh già tagliata (aperta) | voxel prima del taglio in cima |
 | stivali: cima del gambale accartocciata dietro il ginocchio | pesi della pelle (la coscia tira la cima) | gambale rigido sullo stinco |
+| stivali «storti», cinghie doppie | UltraTex dipinge cinghie non allineate al rilievo; la spinta deformava il piede | `tools/wear_flat_albedo.py` (colore a zone, cinghie dalla normal map); niente spinta sotto la caviglia davanti |
+| stivali: orlo in cima sfilacciato, schegge dentro l'apertura | labbro interno rimasto dopo la riduzione | `LIP_BAND`/`LIP_R` dopo la riduzione, buchetti chiusi |
+| stivali: macchia chiara sul tallone, pelle fuori in corsa | triangoli larghi dentro il polpaccio; retro della caviglia sul piede | correzione sfumata `SKIN_FIX_*`; `ANKLE_LEN_BACK` 6 cm |
+| icona: apertura del capo bianca | culling delle facce dietro dal glb | `render_icon.py --wear` spegne il culling |
 
 - Copricapo che lascia la faccia scoperta (cappuccio a testa d'orso `berserker`): disegnarlo sul concept dell'outfit non funziona (il pezzo e la faccia stanno nello stesso punto, l'edit toglie l'uno o fonde i due): si fa solo sulla testa del PG («Pezzo rigido», passo 2). Nel prompt la faccia «unchanged … same calm expression» e niente parole feroci («snarling», «fierce»): Klein le mette sulla faccia.
 
@@ -206,6 +210,22 @@ Come il capo intero, con queste differenze:
 - **4**: UltraTex dipinge **scritte** sulla fascia dietro (3 volte su 6): trovale sull'albedo ridotta e copri i
   pixel chiari col colore mediano attorno (albedo 4K), prima di ridurla. Metallo: `--metal-gain 0.75` → 0,50–0,54 (lo stesso gain varia di ±0,05 tra un giro e l'altro: rileggi la riga `ORM`).
 - **5**: niente taglio (piedi). `hides` `feet`, `leg_end`.
+- **Stivali `seidr` v01 (2026-12-15): cosa è ora nello script.** Comando: `--slot feet --tris 2400 --smooth 0,0`.
+  - Pesi: caviglia piede→stinco sfumata con smoothstep da 1,2 cm sotto la caviglia per 15 cm davanti e 6 cm dietro
+    (`ANKLE_FROM`, `ANKLE_LEN`, `ANKLE_LEN_BACK`: dietro la pelle è all'83% sullo stinco, con 15 cm in corsa il polpaccio
+    bucava), metà del peso di `B-toe` passato a `B-foot` (`TOE_KEEP`). Prima, coi pesi della pelle, in corsa la caviglia
+    si accartocciava (bordi all'8%) e la punta si affilava.
+  - Niente spinta fuori dalla pelle sotto la caviglia davanti (il piede del corpo è spento: deformava la scarpa a bozzi).
+  - Labbro interno in cima tolto dopo la riduzione (`LIP_BAND`, `LIP_R`) e buchetti del risvolto chiusi.
+  - Pelle che buca in mezzo ai triangoli sopra la caviglia: correzione sfumata (`SKIN_FIX_R`, `SKIN_FIX_GAP`).
+  - `--keep-high` tiene la versione alta nel `.blend`; la riga `SIMPLE scostamento dalla versione alta` misura quanto la
+    mesh da gioco si allontana dalla forma di Meshy (seidr: medio 2,8 mm, 95% 10 mm).
+  - **Colore a zone** (`python tools/wear_flat_albedo.py <albedo UltraTex 4K> <ao.png> <colore_1024.jpg>`, tinte nello
+    script): cuoio, risvolto e disco piatti con variazione larga, AO ×0,6. Le cinghie di UltraTex cadevano fuori posto
+    rispetto a quelle in rilievo (righe doppie: l'utente vedeva gli stivali «storti»); con il colore a zone le cinghie
+    vengono solo dalla normal map. Per un altro capo vanno cambiate le tinte e le soglie delle zone.
+  - Provati e scartati: levigatura del voxel (laplaciano senza effetto, Smooth senza guadagno), QuadriFlow (orlo strappato,
+    due stivali diversi).
 
 ## Pezzo rigido su un osso solo (elmo, cappuccio; anche spallaccio o piastra staccati)
 

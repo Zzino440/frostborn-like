@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/ui_loading_art"
+        "frostborn-like/ui_world_map_terrain"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "Wide cinematic key art for a game loading screen, stylized-realistic 3D game render. On the left third of the image a burly broad-chested nordic viking man with a massive stocky build, seen from behind in three-quarter back view, standing calmly on a flat mossy rock and looking out over the valley: a close-fitting knitted grey-brown wool cap, short dark brown hair and beard, a long-sleeved muted dark green wool tunic reaching mid-thigh with a wide brown leather belt, brown leather wraps on the forearms, loose undyed light brown linen trousers tucked into calf-high soft brown leather boots with crisscross laces. His right arm hangs relaxed along his side and his right hand holds a one-handed woodcutting axe pointing down beside his leg: a short straight wooden handle wrapped in leather straps and a single dark iron head with a wide bearded crescent blade. Below him a calm valley of tall sparse pine trees with soft morning mist, distant snow-capped mountains, warm golden dawn light from the low sun, cool blue shadows. Open sky and an empty misty center and right side. No text, no letters, no logo, no watermark, no glasses, no cloak, no weapons on the back. Believable hand-crafted materials, simplified chunky readable shapes, subtle wear, painterly textures, muted natural colors"
+        "hand-painted fantasy world map terrain seen from directly above, top-down orthographic aerial view of a cold nordic land, the whole image is ground, irregular organic asymmetric natural layout, a large patchy green meadow slightly off center with soft irregular edges, small darker green patches of forest floor, mottled patches of thin snow over grass and brown earth spreading outward, wide areas of bare brown soil and dry yellow grass, grey stony ground, the borders of the image fade into soft white snow fields, a thin winding frozen stream and a few faint dirt trails, gentle painted soft shading of low rolling hills, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, soft painterly brush strokes, muted natural colors, soft even daylight, no perspective, no horizon, no sky, no cliffs, no mountains, no boulders, no trees, no buildings, no characters, no text, no labels, no icons, no map border, no symmetry"
       ]
     },
     {
@@ -186,13 +186,13 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        1344,
-        768,
+        1280,
+        1024,
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        73120,
+        90417,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              73120,
+              90417,
               "fixed"
             ]
           },

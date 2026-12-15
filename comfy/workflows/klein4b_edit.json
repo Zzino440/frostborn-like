@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/tree_pine_stump_edit"
+        "frostborn-like/ui_world_map_terrain_nopath"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "tree_pine_stump_base_concept_cand2.png",
+        "ui_world_map_terrain_base_v01.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Erase the soft dark grey shadow area on the floor around the base and roots of the tree stump, especially at the bottom left and bottom right, and fill it with the same flat light grey as the rest of the background, so the stump appears isolated and floating on a completely uniform light grey background with no floor and no shadow. Keep everything else exactly the same: same shape, pose, colors, lighting and background, same flat pale cut top with growth rings and splinters, same dark brown cracked bark, same flaring roots.",
-        5521
+        "Remove the five thin straight light brown trail lines that start from the center of the map and run toward the corners, and fill where they were with the same ground that surrounds them: meadow grass in the green center, dry yellow grass and brown soil in the ring around it, stones in the stony areas, forest floor in the forests. Keep everything else exactly the same: same layout, same areas, same colors, same painted style, same forests, rocks, snow and white mist border, same top-down view.",
+        515
       ]
     }
   ],

@@ -56,6 +56,9 @@ if wear:
     # in cima ai guanti). Dietro = cuoio scuro in ombra
     for mat in {s.material for o in meshes for s in o.material_slots if s.material}:
         nt = mat.node_tree
+        # facce dietro visibili: coi capi che escono da meshy_fit_simple (culling acceso) l'apertura degli stivali
+        # `seidr` era bianca, si vedeva lo sfondo attraverso
+        mat.use_backface_culling = False
         bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
         links = bsdf.inputs["Base Color"].links
         if not links:

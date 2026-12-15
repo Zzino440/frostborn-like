@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/seidr/wear_boots_seidr_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/seidr/wear_boots_seidr_icon_v01.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"wear_boots_seidr"
+kind = 3
+display_name = "Stivali del veggente"
+description = "Stivali alti di cuoio bruno con lacci incrociati e risvolto di lana cremisi."
+rarity = 3
+slot = 4
+icon = ExtResource("4")
+wear_male = ExtResource("3")
+hides = PackedStringArray("feet", "leg_end")

@@ -88,6 +88,12 @@ più lavoro) oppure proponi il capo senza i pezzi rigidi.
   script) e si va avanti dal passo 4; il colore si ritocca dopo il passo 4 e si rilancia la finitura. **Il ritocco è
   l'ultimo giro su quel candidato**: se si rilancia il passo 3 si perde; se va rifatto più volte, portalo nello script.
   Il pezzo rigido resta com'è in `references/meshy.md` (solo `G`/`S`, la forma non si corregge a mano).
+  **Prima del ritocco, nel `.blend` del fit si caricano gli altri capi dell'outfit** (regola dell'utente, 2026-12-15):
+  i `.glb` approvati da `assets/items/wear/<outfit>/` importati, mesh riparentate all'`Armature` del fit (modificatore
+  Armature sullo stesso oggetto, armatura importata cancellata), in una collezione `riferimento_<outfit>` che non si
+  esporta; parti del corpo coperte e `wear_part_<zona>` spente come in gioco. Pose vere dalle azioni già nel file
+  (`Run01_naturale`, `Walk01_naturale`, `Idle01`): le ossa sono in quaternioni, non cambiare `rotation_mode` o l'azione
+  non si vede più. Stivali `seidr` primo capo controllato così.
 
 ## 2. Concept del capo e elenco dei dettagli
 
