@@ -6,6 +6,7 @@ extends Node3D
 
 @export var start_place: PlaceData = preload("res://data/places/place_base.tres")
 @export var world_map_scene: PackedScene = preload("res://game/world/world_map/world_map.tscn")
+@export var respawn_delay := 2.5       ## secondi dalla morte alla rinascita (il tempo dell'animazione di morte)
 ## Zaino iniziale (provvisorio): gli attrezzi per raccogliere, un'arma e il primo vestito (5 pezzi, ancora senza modello);
 ## legno e pietra si raccolgono.
 @export var starter_items: Dictionary[ItemData, int] = {
@@ -51,6 +52,7 @@ func _ready() -> void:
 		if is_finite(height):   # fuori dal terreno (NaN): resta al punto di partenza
 			_player.global_position = Vector3(p.x, height + 0.1, p.z)
 	SaveGame.track(_player)
+	_player.health.died.connect(_on_player_died)
 	$Camera.snap()
 	$LoadingScreen.cover(map, _player)
 	if data.is_empty():
@@ -66,6 +68,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		health.damage(20.0, _player.global_position)
 		print("Colpo da 20: danno %.1f (difesa %.0f, riduzione %.0f%%), vita %.1f / %.0f" % [before - health.health,
 				health.defense, health.damage_reduction * 100.0, health.health, health.max_health])
+
+
+## Morte del PG: lo zaino si perde subito (salvato vuoto: chiudere il gioco non lo salva), vestiti e arma in mano
+## restano; dopo l'animazione rinasce alla partenza della base con la vita piena.
+func _on_player_died() -> void:
+	_player.inventory.clear()
+	SaveGame.save()
+	await get_tree().create_timer(respawn_delay).timeout
+	if place != start_place:
+		_player.target = null
+		_player.target_changed.emit(null)
+		_player.set_enemy_target(null)
+		SaveGame.remember()
+		$World.remove_child(map)
+		map.queue_free()
+		_load_place(start_place)
+	else:
+		map.enter(_player)
+	_player.health.reset()
+	$Camera.snap()
+	SaveGame.save_soon()
 
 
 func _load_place(where: PlaceData) -> void:

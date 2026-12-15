@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"res_meat_wolf"
+display_name = "Carne di lupo"
+description = "Carne cruda. Mangiata cura 25."
+max_stack = 100
+heal = 25.0

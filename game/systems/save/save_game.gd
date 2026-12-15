@@ -6,7 +6,7 @@ extends Node
 ## solo da path sotto res://data/.
 ## Formato v1:
 ##   { version: 1, player: { inventory: [[path, quantità] | null, …], worn: {slot: path}, held: path | null,
-##     pos: [x, z] }, base: {…}, world: { <id mappa>: { "x,z": "cut" | "gone" } } }
+##     pos: [x, z] }, base: {…}, world: { <id mappa>: { "x,z": "cut" | "gone", enemies: { "x,z": {…} | "gone" } } } }
 ## `world` è facoltativa (file vecchi senza: mondo intatto), per questo il formato resta il v1.
 ## Il salvataggio non si perde mai: `version` è quella del formato, non del gioco (cambia solo se cambia il formato,
 ## e i file vecchi si convertono in load_data); a ogni scrittura il file precedente resta in `.bak`; un file

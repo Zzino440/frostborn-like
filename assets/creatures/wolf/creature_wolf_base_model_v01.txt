@@ -1,0 +1,13 @@
+Origine: concept art/concept/creatures/wolf/creature_wolf_base_concept_v01.png
+Modello: Meshy (web app, fatto dall'utente il 2026-12-15): smart topology low poly + texture dal concept, rig quadrupede, animazioni della serie lupo.
+Sorgente: Meshy_AI_Ashen_Sentinel_20261215_animate.glb (10,3 MB, texture 2048), tenuta in locale come
+  art/blender/creatures/wolf/creature_wolf_base_model_v01_meshy_source.glb
+Finitura: python tools/glb_textures.py <sorgente> creature_wolf_base_model_v01.glb --tex 1024 (texture JPEG 85; mesh, ossa e clip intatte).
+  Niente Blender: import+export sposta il riposo dell'osso root e il lupo sprofonda (skill asset-3d, Problemi noti).
+Risultato: 8370 tris, 37 ossa (root, spine2, chest, neck_01/neck1/neck2, head, ear.L/R, 4 zampe, coda in 6), texture colore + ORM + normal 1024, 2,0 MB.
+Scala: import root_scale 1.5 (in .glb.import) = lupo grande accanto al PG di 1,8 m: 1,4 m a riposo dal muso alla coda,
+  dorso ~0,8 m, orecchie 1,13 m. Il file a 1.0 era 0,93 m (troppo piccolo).
+Clip Meshy (30 fps, non in loop all'import): wolf_idle 1,67 s, wolf_idle1 (ululato) 5 s, wolf_alert 3,07 s,
+  wolf_walk_fight_forward 1,2 s, wolf_run_fight_forward 0,43 s, wolf_dead 1,27 s (finisce sul fianco).
+Morso: creature_wolf_base_bite_v01.tres, cotto da tools/godot/bake_wolf_bite.gd sul modello in scala (nessun osso della
+  mascella: affondo con carica, scatto di collo e testa, orecchie indietro), 0,8 s, impatto 0,38 s (EnemyData.windup).

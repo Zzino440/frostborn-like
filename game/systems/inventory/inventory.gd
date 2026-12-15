@@ -99,6 +99,14 @@ func can_add(item: ItemData, quantity: int, freed: Dictionary[ItemData, int] = {
 	return room >= quantity
 
 
+## Svuota tutto (morte del PG: lo zaino si perde).
+func clear() -> void:
+	for slot in slots:
+		slot.item = null
+		slot.quantity = 0
+	changed.emit()
+
+
 func get_item_count(item: ItemData) -> int:
 	var count := 0
 	for slot in slots:

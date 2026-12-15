@@ -155,7 +155,10 @@ func _on_taken_off(from: ItemSlot, to: int) -> void:
 
 func _on_action() -> void:
 	var item := _item_at(_selected)
-	if item:
+	if item and item.can_use():
+		_player.use_item(item)
+		_play(place_sounds.get(item.sound_family()))
+	elif item:
 		_equip(item)
 
 
@@ -213,8 +216,9 @@ func _refresh() -> void:
 	var item: ItemData = slots[_selected].item
 	_name.text = item.display_name if item else "Tocca un oggetto per vederlo"
 	_description.text = item.description if item else ""
-	_action.disabled = item == null or not (item.can_equip() or item.can_wear())   # sempre visibile, spento se non vale
-	_action.text = "Indossa" if item and item.can_wear() else "Impugna" if item and item.can_equip() else "Usa"
+	_action.disabled = item == null or not (item.can_equip() or item.can_wear() or item.can_use())   # sempre visibile, spento se non vale
+	_action.text = "Indossa" if item and item.can_wear() else "Impugna" if item and item.can_equip() \
+			else "Mangia" if item and item.can_use() else "Usa"
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	_sync_preview()
 

@@ -42,6 +42,9 @@ enum Sound { AUTO, MATERIAL, TOOL, CLOTH, METAL }
 ## Statistiche che aggiunge al personaggio finché è indossato.
 @export var modifiers: Array[StatModifier] = []
 
+@export_group("Consumabile")
+@export var heal := 0.0                ## vita resa mangiandolo dallo Zaino (0 = non si mangia)
+
 
 func can_hold() -> bool:
 	return held_scene != null
@@ -56,6 +59,11 @@ func can_equip() -> bool:
 ## Vestiti e (più avanti) armature: si indossano dallo Zaino nel loro slot, anche senza modello.
 func can_wear() -> bool:
 	return kind == Kind.WEAR
+
+
+## Si usa dallo Zaino (pulsante «Mangia»): per ora solo il cibo che cura.
+func can_use() -> bool:
+	return heal > 0.0
 
 
 func sound_family() -> Sound:

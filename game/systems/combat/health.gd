@@ -43,6 +43,14 @@ func damage(amount: float, from := Vector3.ZERO) -> void:
 		died.emit()
 
 
+## Cura (cibo, rigenerazione): non oltre il massimo, niente da morto.
+func heal(amount: float) -> void:
+	if not is_alive() or amount <= 0.0 or health >= max_health:
+		return
+	health = minf(health + amount, max_health)
+	health_changed.emit(health, max_health)
+
+
 func reset() -> void:
 	health = max_health
 	health_changed.emit(health, max_health)

@@ -6,6 +6,8 @@ extends Node3D
 ## `Props` si salva in SaveGame (`world.<map_id>`), con chiave la posizione "x,z" (regge ai rinomini del bake):
 ## niente = intatto, "cut" = resta il ceppo, "gone" = tolto. I colpi a metà non si salvano (torna intero).
 ## Costruendo sopra un ceppo o un raccoglibile del recinto, quello sparisce per sempre (BasePlot.place → clear).
+## Nemici sotto `Enemies` (Enemy): stato nella parte `enemies` (chiave "x,z" del punto di partenza): niente = vivo,
+## {corpse: [x, z, yaw], loot: [[path, quantità], …]} = cadavere col bottino rimasto, "gone" = sparito.
 
 signal exit_reached
 
@@ -16,6 +18,7 @@ const TERRAIN_SHADER := preload("res://game/world/terrain/terrain_light.gdshader
 
 var _state: Dictionary[String, String] = {}
 var _stumps: Dictionary[String, Node3D] = {}
+var _enemy_state := {}   ## chiave del nemico → Enemy.save_state() (solo i morti)
 var _in_plot: Array[ResourceNode] = []   ## nodi intatti dentro o vicino al recinto: i soli che possono bloccare un pezzo
 
 @onready var terrain: Terrain3D = $Terrain3D
@@ -29,7 +32,7 @@ func _ready() -> void:
 	terrain.material.shader_override_enabled = true
 	$MapEdge.exit_reached.connect(func(_body: Node3D) -> void: exit_reached.emit())
 	if persistent:   # dopo i _ready dei figli: Deposit ha già scelto rotazione e tinta, BasePlot ha messo i pezzi
-		SaveGame.register_map(map_id, func() -> Dictionary: return _state.duplicate(), _restore)
+		SaveGame.register_map(map_id, _save_state, _restore)
 
 
 func _exit_tree() -> void:
@@ -85,21 +88,32 @@ func clear(area: Rect2) -> void:
 		SaveGame.save_soon()
 
 
-## Cheat: rimette alberi, rocce e raccoglibili come nella scena, tranne quelli sotto i pezzi costruiti.
+## Cheat: rimette alberi, rocce, raccoglibili e nemici come nella scena, tranne quelli sotto i pezzi costruiti.
 func reset_resources() -> void:
 	var fresh: Node = (load(scene_file_path) as PackedScene).instantiate()
-	var props := fresh.get_node("Props")
-	fresh.remove_child(props)
+	for part in ["Props", "Enemies"]:
+		if not has_node(part):
+			continue
+		var node := fresh.get_node(part)
+		fresh.remove_child(node)
+		var old := get_node(part)
+		var index := old.get_index()
+		remove_child(old)
+		old.queue_free()   # anche tronchi che cadono, ceppi, particelle e suoni
+		add_child(node)
+		move_child(node, index)
 	fresh.free()
-	var old := $Props
-	var index := old.get_index()
-	remove_child(old)
-	old.queue_free()   # anche tronchi che cadono, ceppi, particelle e suoni
-	add_child(props)
-	move_child(props, index)
 	_stumps.clear()
 	_restore({})
 	SaveGame.save_soon()
+
+
+func _save_state() -> Dictionary:
+	var out := {}   # non tipizzato: `enemies` è un dizionario, il resto stringhe
+	out.merge(_state)
+	if not _enemy_state.is_empty():
+		out["enemies"] = _enemy_state.duplicate(true)
+	return out
 
 
 func _restore(saved: Dictionary) -> void:
@@ -115,7 +129,38 @@ func _restore(saved: Dictionary) -> void:
 			node.queue_free()
 		else:
 			node.depleted.connect(_on_depleted.bind(key))
+	_restore_enemies(saved.get("enemies", {}))
 	_clear_under_pieces()
+
+
+## Lupi morti: cadavere col bottino rimasto o spariti; gli altri vivi al loro punto.
+func _restore_enemies(saved: Dictionary) -> void:
+	_enemy_state.clear()
+	var enemies := get_node_or_null("Enemies")
+	if not enemies:
+		return
+	for enemy in enemies.get_children():
+		if not enemy is Enemy:
+			continue
+		var key := key_of(enemy)
+		var was = saved.get(key)
+		if was is Dictionary:
+			_enemy_state[key] = was
+			enemy.restore_corpse(was)
+		elif was == "gone":
+			_enemy_state[key] = "gone"
+			enemy.queue_free()
+		if not enemy.is_queued_for_deletion():
+			enemy.state_changed.connect(_on_enemy_changed.bind(enemy, key))
+
+
+func _on_enemy_changed(enemy: Enemy, key: String) -> void:
+	var now = enemy.save_state()
+	if now == null:
+		_enemy_state.erase(key)
+	else:
+		_enemy_state[key] = now
+	SaveGame.save_soon()
 
 
 ## Quello che sta sotto un pezzo già costruito non c'è più (reset, o salvataggi con pezzi dove ora c'è un albero).

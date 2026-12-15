@@ -1,0 +1,229 @@
+extends SceneTree
+## Prova headless del primo mostro (docs/gameplay.md → «Primo mostro: lupo e pressione»): morso, protezione dei
+## vestiti, uccisione con la spada, cadavere-contenitore e pannello Bottino, salvataggio e rilettura, zaino pieno, carne, rigenerazione,
+## morte del PG, clip per stato. Salvataggio in un file temporaneo (user://test_wolf/).
+## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_wolf.gd
+## Esce con 0 se tutto passa (riga finale `WOLF ok`), 1 altrimenti.
+
+const SAVE := "user://test_wolf/character.json"
+const HIDE: ItemData = preload("res://data/items/resources/res_hide_wolf.tres")
+const MEAT: ItemData = preload("res://data/items/resources/res_meat_wolf.tres")
+const STONE: ItemData = preload("res://data/items/resources/res_stone_base.tres")
+const SWORD: ItemData = preload("res://data/items/weapons/weapon_sword_steel.tres")
+
+## Niente nomi di classe del gioco (Enemy, GameMap…): con --script si compilano prima degli autoload (SaveGame).
+const DEAD := 4      ## Enemy.State
+const CHASE := 1
+const RETURN := 3
+const IDLE := 0
+
+var _fails := 0
+var _main: Node
+var _player: CharacterBody3D
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	for f in [SAVE, SAVE + ".bak"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	var save_game: Node = root.get_node("SaveGame")
+	save_game.path = SAVE
+	save_game.enabled = true
+	await _start()
+	var map: Node = _main.map
+	var wolf: Node3D = map.get_node("Enemies/Wolf1")
+	var key := "%.2f,%.2f" % [wolf.global_position.x, wolf.global_position.z]
+	var health: Node = _player.health
+
+	# Clip in loop
+	var anim: AnimationPlayer = wolf._anim
+	_check(anim.get_animation(wolf.clip_idle).loop_mode == Animation.LOOP_LINEAR
+			and anim.get_animation(wolf.clip_run).loop_mode == Animation.LOOP_LINEAR, "clip ferma e corsa in loop")
+	_check(anim.current_animation == wolf.clip_idle, "da fermo: %s" % anim.current_animation)
+
+	# 1. Un lupo a 8 m si avvicina e morde: 20 da nudo
+	_place(wolf.global_position + Vector3(8.0, 0.0, 0.0))
+	var bites: Array[float] = []
+	health.damaged.connect(func(amount: float, _from: Vector3) -> void: bites.append(amount))
+	var ran := false
+	for i in 360:
+		await physics_frame
+		ran = ran or anim.current_animation == wolf.clip_run
+		if not bites.is_empty():
+			break
+	_check(ran, "inseguendo corre (clip %s)" % wolf.clip_run)
+	_check(bites.size() == 1 and is_equal_approx(bites[0], 20.0), "morso da nudo = 20 (%s)" % [bites])
+	_check(anim.current_animation == &"enemy/attack", "mordendo: %s" % anim.current_animation)
+	_check(wolf.global_position.distance_to(wolf.home) > 4.0, "si è avvicinato")
+
+	# 2. Con l'outfit base: 10,2
+	for item in _player.inventory.slots.map(func(s): return s.item).filter(func(it): return it and it.can_wear()):
+		_player.wear_item(item)
+	bites.clear()
+	for i in 240:
+		await physics_frame
+		if not bites.is_empty():
+			break
+	_check(bites.size() == 1 and is_equal_approx(bites[0], 10.2), "morso con l'outfit base = 10,2 (%s)" % [bites])
+
+	# 3. Due colpi di spada lo uccidono: il cadavere resta, con pelle e carne
+	health.reset()
+	_player.hold_item(SWORD)
+	for i in 2:
+		var to: Vector3 = wolf.global_position - _player.global_position
+		_player.global_position = wolf.global_position - _flat(to).normalized() * 1.2
+		Melee.hit(_player, _flat(to), SWORD.attack)
+	_check(not wolf.health.is_alive() and wolf.state == DEAD, "2 colpi di spada uccidono il lupo")
+	await _frames(2)
+	_check(_player.enemy_target == null, "il cadavere non resta agganciato")
+	await _frames(90)
+	_check(is_instance_valid(wolf) and wolf.is_in_group(&"containers"), "il cadavere resta ed è un contenitore")
+	_check(anim.current_animation == wolf.clip_dead or anim.assigned_animation == wolf.clip_dead, "clip di morte")
+	var loot: Node = wolf.get_node("Loot")
+	_check(loot.inventory.has_item(HIDE) and loot.inventory.has_item(MEAT), "dentro pelle e carne")
+	_check(_player.container == loot, "il PG vede il contenitore a portata")
+
+	# 4. Pulsante contestuale: il PG si china e si apre il Bottino; tocco sulla pelle = nello zaino, il cadavere resta
+	var panel: Control = _main.get_node("Hud/Root/LootPanel")
+	_player.gather()
+	for i in 120:
+		await process_frame
+		if panel.visible:
+			break
+	_check(panel.visible and panel.get_node("%LootTitle").text == "Lupo", "Bottino aperto chinandosi (%s)" % panel.get_node("%LootTitle").text)
+	var index: int = loot.inventory.slots.find_custom(func(s): return s.item == HIDE)
+	_check(panel._slots[index].item == HIDE, "il pannello mostra la pelle")
+	panel._take(index)
+	_check(_player.inventory.has_item(HIDE) and not loot.inventory.has_item(HIDE) and not wolf.gone, "presa la pelle, cadavere ancora lì")
+	_check(panel._slots[index].item == null and panel._bag.any(func(b): return b.item == HIDE), "pannello aggiornato: pelle nello zaino")
+	var start: Vector3 = _player.global_position
+	_player.global_position = start + _flat(_player.global_position - wolf.global_position).normalized() * 3.0
+	await _frames(3)
+	_check(not panel.visible, "allontanandosi il Bottino si chiude")
+	_player.global_position = start
+
+	# 5. Salvato e riletto: il cadavere con la sola carne
+	save_game.save()
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	var state = saved.get("world", {}).get("base", {}).get("enemies", {}).get(key)
+	_check(state is Dictionary and state.loot.size() == 1 and str(state.loot[0][0]) == MEAT.resource_path, "salvato: cadavere con la carne (%s)" % [state])
+	await _restart()
+	map = _main.map
+	wolf = map.get_node_or_null("Enemies/Wolf1")
+	_check(wolf != null and wolf.state == DEAD, "riletto: il lupo è un cadavere")
+	loot = wolf.get_node_or_null("Loot")
+	_check(loot != null and loot.inventory.has_item(MEAT) and not loot.inventory.has_item(HIDE), "riletto: c'è solo la carne")
+	_check(_player.inventory.has_item(HIDE), "riletto: la pelle è nello zaino")
+
+	# 6. Zaino pieno: quello che non ci sta resta nel cadavere
+	_player.inventory.add_item(STONE, 100000)
+	loot.take_all(_player)
+	_check(loot.inventory.has_item(MEAT) and not wolf.gone, "zaino pieno: la carne resta nel cadavere")
+	_player.inventory.remove_item(STONE, 200)
+
+	# 7. «Prendi tutto» dal pannello: si chiude, il cadavere sparisce e il salvataggio ha "gone"
+	panel = _main.get_node("Hud/Root/LootPanel")
+	_main.get_node("Hud")._open_loot(loot)
+	_check(panel.visible and not panel.get_node("%TakeAll").disabled, "Bottino riaperto, Prendi tutto acceso")
+	panel._take_all()
+	_check(not panel.visible, "svuotato: il Bottino si chiude")
+	_check(wolf.gone and _player.inventory.has_item(MEAT), "presa la carne: il cadavere sparisce")
+	await _frames(120)
+	_check(not is_instance_valid(wolf), "cadavere tolto dalla scena")
+	save_game.save()
+	saved = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	_check(saved.world.base.enemies.get(key) == "gone", "salvato: gone")
+
+	# 8. La carne cura 25 (a vita piena non si mangia)
+	health = _player.health
+	health.reset()
+	_player.use_item(MEAT)
+	_check(_player.inventory.has_item(MEAT), "a vita piena la carne resta")
+	health.health = 50.0
+	_player._since_hit = 0.0
+	_player.use_item(MEAT)
+	_check(is_equal_approx(health.health, 75.0) and not _player.inventory.has_item(MEAT), "la carne cura 25 (%.1f)" % health.health)
+
+	# 9. Rigenerazione: ferma per 5 s dall'ultimo colpo, poi sale
+	health.health = 50.0
+	_player._since_hit = 0.0
+	await _frames(240)
+	_check(is_equal_approx(health.health, 50.0), "a 4 s nessuna rigenerazione (%.1f)" % health.health)
+	await _frames(120)
+	_check(health.health > 51.0, "dopo 5 s risale (%.1f)" % health.health)
+
+	# 10. Ritorno: oltre il suo territorio torna al punto camminando, con la vita piena
+	var wolf2: Node3D = map.get_node("Enemies/Wolf2")
+	_place(wolf2.global_position + Vector3(0.0, 0.0, 6.0))
+	for i in 180:
+		await physics_frame
+		if wolf2.state == CHASE:
+			break
+	wolf2.health.damage(30.0)
+	wolf2.home += Vector3(0.0, 0.0, -25.0)   # ora è oltre leash_range dal suo punto
+	await _frames(30)
+	_check(wolf2.state == RETURN and wolf2._anim.current_animation == wolf2.clip_walk, "torna camminando (%s)" % wolf2._anim.current_animation)
+	_place(wolf2.global_position + Vector3(30.0, 0.0, 30.0))
+	wolf2.home = wolf2.global_position + Vector3(0.0, 0.0, -2.0)
+	for i in 300:
+		await physics_frame
+		if wolf2.state == IDLE:
+			break
+	_check(wolf2.state == IDLE and is_equal_approx(wolf2.health.health, wolf2.health.max_health), "a casa: fermo e vita piena")
+
+	# 11. Morte del PG: zaino vuoto, vestiti restano, alla partenza
+	var worn: int = _player.equipment.worn.size()
+	panel = _main.get_node("Hud/Root/LootPanel")
+	_main.get_node("Hud")._toggle(panel, true)
+	_player.health.damage(1000.0)
+	await _frames(5)
+	_check(not panel.visible, "da morto il Bottino si chiude")
+	_check(_player.inventory.slots.all(func(s): return s.is_empty()), "morto: zaino vuoto")
+	await _frames(180)
+	var spawn: Vector3 = map.spawn_point.global_position
+	_check(_player.health.is_alive() and not _player.dead, "rinato con la vita piena")
+	_check(_flat(_player.global_position - spawn).length() < 0.5, "rinato alla partenza")
+	_check(_player.equipment.worn.size() == worn and worn == 5 and _player.held == SWORD, "vestiti e spada restano")
+
+	print("WOLF ok" if _fails == 0 else "WOLF %d errori" % _fails)
+	quit(0 if _fails == 0 else 1)
+
+
+func _start() -> void:
+	_main = load("res://game/main/main.tscn").instantiate()
+	root.add_child(_main)
+	_player = _main.get_node("Player")
+	while _player.process_mode == Node.PROCESS_MODE_DISABLED:   # schermata di caricamento: PG fuori dalla fisica
+		await process_frame
+	await _frames(10)
+
+
+func _restart() -> void:
+	_main.queue_free()
+	await process_frame
+	await _start()
+
+
+func _place(at: Vector3) -> void:
+	var height: float = _main.map.terrain.data.get_height(at)
+	_player.global_position = Vector3(at.x, height + 0.1, at.z)
+	_player.velocity = Vector3.ZERO
+
+
+static func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _check(ok: bool, what: String) -> void:
+	print(("  ok  " if ok else "  NO  ") + what)
+	if not ok:
+		_fails += 1

@@ -8,6 +8,9 @@ extends CharacterBody3D
 @export var reach := 1.2               ## raggio in cui un nodo risorsa è a portata del pulsante contestuale
 @export var target_range := 7.0        ## nemico più vicino entro questi metri = bersaglio agganciato da solo
 @export var lose_range := 14.0         ## un bersaglio scelto col tocco si perde oltre questi metri
+@export var container_reach := 1.8     ## raggio in cui un contenitore (cadavere) si apre col pulsante contestuale
+@export var regen_delay := 5.0         ## secondi dall'ultimo colpo subito prima che la vita risalga
+@export var regen_rate := 2.0          ## vita al secondo che torna
 
 ## Raccolta a mano a strati (docs/gameplay.md → "Raccolta a mano"): il materiale lo suona il nodo (`hit_sound`
 ## di ramo, sasso…), qui gli strati uguali per tutto e per ogni mappa.
@@ -32,6 +35,7 @@ signal held_changed(item: ItemData)
 signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
 signal gathered(item: ItemData, quantity: int)  ## raccolta (attrezzo o a mano): quanti ne sono entrati nello zaino
 signal enemy_target_changed(health: Health)     ## bersaglio agganciato (null = nessuno): barra sopra di lui e anello a terra
+signal container_opened(loot: LootContainer)    ## il PG si è chinato sul contenitore: si apre il pannello Bottino
 
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
 @onready var model: CharacterModel = $Visual/CharacterModel
@@ -41,6 +45,7 @@ signal enemy_target_changed(health: Health)     ## bersaglio agganciato (null = 
 
 var held: ItemData                     ## oggetto in mano (null = mani vuote)
 var target: ResourceNode               ## nodo risorsa più vicino a portata
+var container: LootContainer           ## contenitore più vicino a portata (cadavere), se non c'è un nodo risorsa
 ## Pulsanti tenuti premuti: colpi di fila. Col joystick mosso i colpi non ripartono da soli (si cammina),
 ## ma una pressione nuova colpisce lo stesso, anche se arriva a metà colpo (resta in attesa: `_pressed`).
 var gathering := false:
@@ -69,20 +74,24 @@ var _target_chosen := false
 var _chasing := false                  ## sta camminando verso il bersaglio scelto per colpirlo (_chase_dir)
 var _strike_after_chase := false       ## arrivato: colpisce anche se il pulsante è già stato lasciato (un tocco solo)
 var _ring := TargetRing.new()
+var _since_hit := INF                  ## secondi dall'ultimo colpo subito (rigenerazione)
 
 
 func _ready() -> void:
+	add_to_group(&"player")
 	add_child(_ring)
 	equipment.changed.connect(_on_equipment_changed)
-	health.damaged.connect(func(_amount: float, _from: Vector3) -> void: model.hit())
+	health.damaged.connect(func(_amount: float, _from: Vector3) -> void:
+		_since_hit = 0.0
+		model.hit())
 	health.died.connect(_set_dead.bind(true))
 	health.health_changed.connect(func(_health: float, _max: float) -> void:
 		if dead and health.is_alive():
 			_set_dead(false))
 
 
-## Morte e ritorno: il corpo cade (o si rialza) e i comandi si spengono (o tornano). Cosa succede dopo la morte
-## (ripartenza, oggetti persi) non è ancora deciso: docs/ARCHITECTURE.md.
+## Morte e ritorno: il corpo cade (o si rialza) e i comandi si spengono (o tornano). Dopo la morte main svuota
+## lo zaino e fa rinascere il PG alla base (docs/gameplay.md → «Primo mostro: lupo e pressione»).
 func _set_dead(value: bool) -> void:
 	dead = value
 	if dead:
@@ -246,6 +255,9 @@ func gather() -> void:
 	if node and not node.tool:
 		await _pick_up(node)
 		return
+	if not node and container:
+		await _open_container(container)
+		return
 	if not tool:
 		return
 	_busy = true
@@ -292,6 +304,38 @@ func _pick_up(node: ResourceNode) -> void:
 	if held and held.action:
 		model.set_action(held.action)
 	_busy = false
+
+
+## Contenitore: si gira verso di lui, si china (gesto di raccolta) e quando la mano arriva a terra si apre il pannello.
+func _open_container(loot: LootContainer) -> void:
+	_busy = true
+	gathering = false
+	_gather_pressed = false
+	var to: Vector3 = (loot.get_parent() as Node3D).global_position - global_position
+	to.y = 0.0
+	if to.length_squared() > 0.0001:
+		create_tween().tween_property(visual, "rotation:y",
+				visual.rotation.y + wrapf(atan2(-to.x, -to.z) - visual.rotation.y, -PI, PI), 0.2)
+	var pickup := PICKUP_LEFT if held else PICKUP_RIGHT
+	model.set_action(pickup)
+	model.strike()
+	_play_at(pickup_body_sound, global_position + Vector3.UP, pickup_body_volume_db)
+	await get_tree().create_timer(pickup.impact_time).timeout
+	if is_instance_valid(loot) and not dead:
+		container_opened.emit(loot)
+	while model.is_striking():
+		await get_tree().process_frame
+	if held and held.action:
+		model.set_action(held.action)
+	_busy = false
+
+
+## Mangia dallo Zaino: cura e toglie un pezzo.
+func use_item(item: ItemData) -> void:
+	if not item or not item.can_use() or dead or not inventory.has_item(item) or health.health >= health.max_health:
+		return
+	health.heal(item.heal)
+	inventory.remove_item(item)
 
 
 ## Suono usa e getta in un punto del mondo, bus SFX (come i colpi di ResourceNode).
@@ -386,9 +430,9 @@ func _harvest(node: ResourceNode) -> void:
 	var drop := node.drop
 	var extra := node.extra_drop
 	var extra_count := node.extra_per_hit
-	_gather_item(drop, node.hit(global_position))
+	_lost(drop, gather_item(drop, node.hit(global_position)))
 	if extra and extra_count > 0:
-		_gather_item(extra, extra_count)
+		_lost(extra, gather_item(extra, extra_count))
 	if node.is_queued_for_deletion():
 		if node.tool:
 			target = null
@@ -397,12 +441,17 @@ func _harvest(node: ResourceNode) -> void:
 			_update_target()  # a mano: passa subito al prossimo a portata, così il pulsante resta premuto e si continua
 
 
-func _gather_item(item: ItemData, quantity: int) -> void:
+## Mette nello zaino e avvisa la notifica «Raccolto»: restituisce quanti non ci stanno.
+func gather_item(item: ItemData, quantity: int) -> int:
 	var leftover := inventory.add_item(item, quantity)
-	if leftover > 0:
-		print("Zaino pieno: persi %d %s" % [leftover, item.display_name])  # a terra quando ci saranno gli oggetti a terra
 	if quantity > leftover:
 		gathered.emit(item, quantity - leftover)
+	return leftover
+
+
+func _lost(item: ItemData, leftover: int) -> void:
+	if leftover > 0:
+		print("Zaino pieno: persi %d %s" % [leftover, item.display_name])  # a terra quando ci saranno gli oggetti a terra
 
 
 ## Aggancia un bersaglio: `chosen` = scelto col tocco (non lo cambia la vicinanza). null = torna alla vicinanza.
@@ -420,7 +469,8 @@ func set_enemy_target(health: Health, chosen := false) -> void:
 ## resta anche a vita zero finché nessun altro è più vicino. Mentre si attacca un bersaglio vivo la vicinanza
 ## non lo cambia (il passo dell'auto-mira lo farebbe saltare tra due vicini).
 func _update_enemy_target() -> void:
-	if enemy_target and not is_instance_valid(enemy_target):
+	if enemy_target and (not is_instance_valid(enemy_target) or enemy_target.is_queued_for_deletion() \
+			or not enemy_target.get_parent().is_in_group(Targeting.GROUP)):   # cadavere di un nemico: non è più un bersaglio
 		set_enemy_target(null)
 	if enemy_target and _target_chosen:
 		if _distance_to(enemy_target) <= lose_range:
@@ -481,6 +531,9 @@ func _distance_to(health: Health) -> float:
 
 func _physics_process(delta: float) -> void:
 	_update_enemy_target()
+	_since_hit += delta
+	if not dead and _since_hit >= regen_delay and health.health < health.max_health:
+		health.heal(regen_rate * delta)
 	var chase := Vector3.ZERO
 	if not _busy and not dead and not frozen:
 		_update_target()
@@ -538,9 +591,24 @@ func _update_target() -> void:
 			and can_gather(target) and sqrt(best_distance) > global_position.distance_to(target.global_position) - TARGET_SWITCH_GAP \
 			and target in _nodes_in(reach + TARGET_KEEP_MARGIN):
 		best = target
-	if best != target:
+	var loot := _nearest_container() if best == null else null
+	if best != target or loot != container:
 		target = best
+		container = loot
 		target_changed.emit(target)
+
+
+## Il contenitore più vicino entro `container_reach` (gruppo `containers`: pochi, niente query fisiche).
+func _nearest_container() -> LootContainer:
+	var best: LootContainer
+	var best_distance := container_reach
+	for body: Node3D in get_tree().get_nodes_in_group(LootContainer.GROUP):
+		var to := body.global_position - global_position
+		var distance := Vector2(to.x, to.z).length()
+		if distance <= best_distance:
+			best = LootContainer.of(body)
+			best_distance = distance
+	return best
 
 
 ## Nodi risorsa raccoglibili entro `radius` dal personaggio. Interroga la fisica invece di usare un Area3D:

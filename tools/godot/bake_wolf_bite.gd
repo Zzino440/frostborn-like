@@ -16,11 +16,11 @@ const POSES := {
 	IMPACT: {"neck_01": 6.0, "neck1": 4.0, "head": 12.0, "chest": 4.0, "ear.L": -45.0, "ear.R": -45.0},
 	0.55: {"neck_01": 4.0, "neck1": 3.0, "head": 8.0, "chest": 2.0, "ear.L": -30.0, "ear.R": -30.0},
 }
-## istante → spostamento di `root` (m, spazio dello scheletro: +Z = avanti)
+## istante → spostamento di `root` (m, spazio dello scheletro: +Z = avanti; misure per il lupo in scala di gioco ×1,5)
 const ROOT_MOVE := {
-	0.25: Vector3(0.0, -0.04, -0.08),
-	IMPACT: Vector3(0.0, -0.01, 0.14),
-	0.55: Vector3(0.0, 0.0, 0.06),
+	0.25: Vector3(0.0, -0.06, -0.12),
+	IMPACT: Vector3(0.0, -0.015, 0.21),
+	0.55: Vector3(0.0, 0.0, 0.09),
 }
 
 

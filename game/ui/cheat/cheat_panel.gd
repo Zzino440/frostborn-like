@@ -1,13 +1,14 @@
 extends Control
 ## Menu cheat, solo nelle build di debug (docs/ui.md → "Menu cheat"): F1 o il pulsante in alto dell'HUD.
 ## Serve per provare senza restare senza risorse, visto che la base non si rigenera (docs/gameplay.md).
-## Schede: Oggetti (ogni ItemData di res://data/items/ con +1, +10, pila piena), Mappa (+50 risorse, rigenera le
-## risorse della mappa, azzera le costruzioni, teletrasporto), Grafica (un interruttore per effetto, non salvato, e i
+## Schede: Oggetti (ogni ItemData di res://data/items/ con +1, +10, pila piena), Mappa (+50 risorse, lupo vicino,
+## rigenera le risorse e i lupi della mappa, azzera le costruzioni, teletrasporto), Grafica (un interruttore per effetto, non salvato, e i
 ## tempi in diretta: docs/optimization.md → «Qualità grafica»). Costruito da codice: è uno strumento, non fa parte del
 ## design dell'interfaccia di gioco (canvas UI).
 
 const ITEMS_DIR := "res://data/items/"
 const RESOURCES_DIR := "res://data/items/resources/"
+const WOLF_SCENE := preload("res://game/world/enemies/wolf.tscn")
 
 var _player: Node
 var _times: Label
@@ -134,7 +135,14 @@ func _map_tab() -> Control:
 	box.add_child(_button("+50 di ogni risorsa (legno, pietra, minerali)", func() -> void:
 		for item in _items(RESOURCES_DIR):
 			_give(item, 50)))
-	box.add_child(_button("Rigenera alberi, rocce e raccoglibili (le costruzioni restano)", func() -> void:
+	box.add_child(_button("Fai comparire un lupo vicino (non si salva)", func() -> void:
+		var wolf: Node3D = WOLF_SCENE.instantiate()
+		_map().add_child(wolf)   # fuori da Enemies: non entra nel salvataggio
+		var ahead: Vector3 = -_player.visual.global_basis.z
+		wolf.global_position = _player.global_position + ahead * 8.0
+		wolf.look_at(_player.global_position, Vector3.UP, true)   # il lupo guarda +Z
+		hide()))
+	box.add_child(_button("Rigenera alberi, rocce, raccoglibili e lupi (le costruzioni restano)", func() -> void:
 		_player.target = null
 		_player.target_changed.emit(null)
 		_map().reset_resources()))

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="3"]
+[ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="4"]
+[ext_resource type="AudioStream" path="res://game/world/dummy/hit_sound_dummy.tres" id="5"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
+
+[sub_resource type="Resource" id="bite"]
+script = ExtResource("2")
+damage = 20.0
+reach = 1.9
+arc_deg = 90.0
+lunge = 0.0
+hitstop = 0.0
+
+[resource]
+script = ExtResource("1")
+display_name = "Lupo"
+max_health = 90.0
+bar_height = 1.5
+speed = 3.0
+detect_range = 10.0
+leash_range = 20.0
+attack = SubResource("bite")
+attack_interval = 1.6
+windup = 0.38
+drops = Dictionary[ExtResource("6"), int]({
+ExtResource("3"): 1,
+ExtResource("4"): 1
+})
+hit_sound = ExtResource("5")

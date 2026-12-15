@@ -43,6 +43,7 @@
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_branch.tscn" id="pickup_branch"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_stone.tscn" id="pickup_stone"]
 [ext_resource type="PackedScene" path="res://game/world/dummy/training_dummy.tscn" id="training_dummy"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="wolf"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1
@@ -516,6 +517,14 @@ transform = Transform3D(0.980067, 0, 0.198669, 0, 1, 0, -0.198669, 0, 0.980067, 
 
 [node name="TrainingDummy3" type="StaticBody3D" parent="Dummies" unique_id=1841819900 instance=ExtResource("training_dummy")]
 transform = Transform3D(0.62161, 0, -0.783327, 0, 1, 0, 0.783327, 0, 0.62161, 3.0, -0.21410740911961, 11.5)
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Wolf1" parent="Enemies" instance=ExtResource("wolf")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -20, 0, -18)
+
+[node name="Wolf2" parent="Enemies" instance=ExtResource("wolf")]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 21, 0, 16)
 
 [node name="BasePlot" type="Marker3D" parent="." unique_id=318599185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.15437895609756, -3.0)

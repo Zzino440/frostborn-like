@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wood_cabin.svg" id="12"]
 [ext_resource type="PackedScene" path="res://game/ui/build/build_panel.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://game/ui/cheat/cheat_panel.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://game/ui/loot/loot_panel.tscn" id="15"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -248,6 +249,10 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="CheatPanel" parent="Root" instance=ExtResource("14")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="LootPanel" parent="Root" instance=ExtResource("15")]
 unique_name_in_owner = true
 layout_mode = 1
 
