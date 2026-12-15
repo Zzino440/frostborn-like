@@ -255,6 +255,10 @@ Nel sandbox **2 → Spazio / Affonda**. La destra solleva e arretra la lancia v0
 - **Ripresa e `fade_out`**: il `OneShot` del colpo comincia a sfumare verso la locomozione quando alla fine della clip manca meno di `fade_out`; un `chain_at` dentro quel tratto non fa ripartire il colpo (prima prova: ripresa a 1,15 s con `fade_out` 0,25 su una clip di 1,20 s). `bake_attack_clip.gd` cerca `chain_at` lasciando 0,15 s (`TAIL`): `fade_out` del gesto ≤ 0,15.
 - Da fermo la spada si tiene col punto di presa comune (dritta in avanti), come la lancia; la guardia del pacchetto (`CombatIdle1H01`) non è usata.
 
+### Ascia da guerra a due mani (`weapon_axe_war`, rara)
+
+(2026-12-15, da approvare a vista) Nel sandbox **5 Spazio / Schiacciata**; in gioco nello zaino iniziale. Clip `Attack2H02` del pacchetto Melee così com'è, cotta con `tools/godot/bake_attack_clip.gd` (ricetta `colpo_ascia_guerra` in `tools/animations.json`) in `assets/third_party/human_pack/strike_attack2h02.tres` (1,60 s): molinello sopra la testa, schiacciata in avanti con affondo, chiusura in ginocchio con l'ascia a terra, ritorno in guardia. Scelta tra le 4 `Attack2H`: la 01 fendente diagonale con 21° di scatto al polso sinistro, la 03 gira il busto e spazza di lato, la 04 salta in aria prima di schiacciare; la 02 è la più pulita (`check_rotations` max 10° per 5 ms) e il piatto delle lame resta nel piano del colpo (filo in basso nella discesa, visto da 3/4). Le altre sorgenti `attack2h01-04` restano per le combo. Gesto `data/actions/action_axe_war.tres`: impatto 0,76 s (punta più veloce, 2,12 m davanti al PG, altezza 1,44 m), ripresa da 0,10 a 1,45 s (un colpo ogni ~1,45 s tenendo premuto), `fade_in` 0,12, `fade_out` 0,12. Dati `data/items/weapons/weapon_axe_war.tres`: danno 70, portata 2,1 m, ventaglio 120°, rarità rara (`rarity` 2); valori provvisori, da bilanciare.
+
 ### A due mani
 
 - **Lo decide l'oggetto**: se ha anche il punto **`Grip2`** (`finish_model.py --grip2 <altezza_m>`) è a due mani, altrimenti a una. Niente flag nel codice o nei dati.

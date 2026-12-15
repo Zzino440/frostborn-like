@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb" id="7"]
 [ext_resource type="PackedScene" path="res://assets/items/tools/axe/tool_axe_base_model_v01.glb" id="8"]
 [ext_resource type="PackedScene" path="res://assets/items/weapons/sword/weapon_sword_steel_model_v01.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb" id="10"]
 [ext_resource type="PackedScene" path="res://game/world/ambience/ambience.tscn" id="ambience"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
@@ -57,7 +58,7 @@ radius = 0.23
 
 [node name="Sandbox" type="Node3D"]
 script = ExtResource("1")
-held_items = Array[PackedScene]([ExtResource("2"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
+held_items = Array[PackedScene]([ExtResource("2"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 
 [node name="Terrain3D" type="Terrain3D" parent="."]
 data_directory = "res://playground/terrain_test/terrain_data"

@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/ui_world_map_terrain"
+        "frostborn-like/weapon_axe"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "hand-painted fantasy world map terrain seen from directly above, top-down orthographic aerial view of a cold nordic land, the whole image is ground, irregular organic asymmetric natural layout, a large patchy green meadow slightly off center with soft irregular edges, small darker green patches of forest floor, mottled patches of thin snow over grass and brown earth spreading outward, wide areas of bare brown soil and dry yellow grass, grey stony ground, the borders of the image fade into soft white snow fields, a thin winding frozen stream and a few faint dirt trails, gentle painted soft shading of low rolling hills, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, soft painterly brush strokes, muted natural colors, soft even daylight, no perspective, no horizon, no sky, no cliffs, no mountains, no boulders, no trees, no buildings, no characters, no text, no labels, no icons, no map border, no symmetry"
+        "A rare two-handed nordic great axe of fine quality: a very long straight slender wooden war shaft with very long slender proportions, wrapped in dark brown leather straps with small bronze rivets around the lower grip, a large wide crescent-shaped single-edged axe head mounted at the top, the axe head clearly wider and thicker than the shaft, a long curved beard on the lower part of the blade, the blade of dark forged steel with subtle hammer marks and a brighter worn cutting edge, an engraved band of bronze knotwork inlaid along the socket and the top of the head, two dark iron bands reinforcing the socket, a short iron spike at the top end of the shaft, the axe placed diagonally from the bottom left corner to the top right corner of the image, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, no glow, no gems, clean silhouette"
       ]
     },
     {
@@ -186,13 +186,13 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        1280,
+        1024,
         1024,
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        90417,
+        48713,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              90417,
+              48713,
               "fixed"
             ]
           },
