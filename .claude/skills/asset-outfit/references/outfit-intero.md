@@ -218,7 +218,7 @@ sul set intero (tunica ~250 px su 1024) le texture uscivano sfocate.
 **C. In locale con UltraTex** (gratis, più lavoro): `archivio/colore-ultratex.md`. Usata sui capi `base` e `huscarl`
 prima di Tripo.
 
-**Tripo dà un atlante solo per tutto il set** (`raider`, 2026-12-15: 1 materiale, texture 2048 condivisa dai 5 capi, nomi dei capi persi in `Mesh_0..4`): `tripo_uv_transfer.py` (TN e nome materiale ora anche del raider) sul glb di `export_wear` di ogni capo, poi **`tools/blender/tripo_atlas_split.py <capo_col.glb> <out.glb> --size 1024 --maps <cartella> --occluders <gli altri 4 capi _col.glb>`** (UV del capo reimpacchettate, albedo cotta dall'atlante, un materiale per capo, solo colore; con `--maps` anche normal, ruvidità/metallo di Tripo e occlusione sulle stesse UV, per la rifinitura sotto); la qualità: a 512 lamelle, corda e lacci si impastano, 1024 sì (scelta dell'utente: texture 1024 anche per i non comuni, `wear_rules.py`). Poi `tripo_set_fix_covered.py` (TN/LAYER/GROW_FROM ora anche raider) su un set unito dei capi già divisi (identità al posto del json); **la manica del corpetto sotto il polsino va tenuta com'è** (la tinta dominante era il cuoio: sbagliata per la lana), si usa solo l'albedo delle braghe. Poi la **rifinitura** (sotto) al posto del PBR nostro (la v01 del raider, con `wear_zone_pbr.py --dark` e `--normal-from-color`, era slavata e piatta).
+**Tripo dà un atlante solo per tutto il set** (`raider`, 2026-12-15: 1 materiale, texture 2048 condivisa dai 5 capi, nomi dei capi persi in `Mesh_0..4`): `tripo_uv_transfer.py` (TN e nome materiale ora anche del raider) sul glb di `export_wear` di ogni capo, poi **`tools/blender/tripo_atlas_split.py <capo_col.glb> <out.glb> --size 1024 --maps <cartella>`** (UV del capo reimpacchettate, albedo cotta dall'atlante, un materiale per capo, solo colore; con `--maps` anche normal, ruvidità/metallo di Tripo e occlusione sulle stesse UV, per la rifinitura sotto); la qualità: a 512 lamelle, corda e lacci si impastano, 1024 sì (scelta dell'utente: texture 1024 anche per i non comuni, `wear_rules.py`). Poi `tripo_set_fix_covered.py` (TN/LAYER/GROW_FROM ora anche raider) su un set unito dei capi già divisi (identità al posto del json); **la manica del corpetto sotto il polsino va tenuta com'è** (la tinta dominante era il cuoio: sbagliata per la lana), si usa solo l'albedo delle braghe. Poi la **rifinitura** (sotto) al posto del PBR nostro (la v01 del raider, con `wear_zone_pbr.py --dark` e `--normal-from-color`, era slavata e piatta).
 
 **Parte coperta col colore giusto** (dopo A, **sempre, prima del PBR**): Tripo colora il set come lo vede indossato,
 quindi la manica sotto i bracciali, il fondo delle braghe negli stivali e la cima sotto la tunica prendono il cuoio del
@@ -246,8 +246,13 @@ Colore × occlusione (0,30 + 0,70 AO), fessure −30% e spigoli +14% dalla curva
 toni allargati tra 0,02 e 0,48; normal vera di Tripo; ruvidità di Tripo ma mai sotto 0,62 (stoffa e cuoio Tripo li dà
 lucidi: guanti di plastica); metallo solo dove Tripo lo segna oltre 0,30, cioè quasi mai (il suo metallo è sbagliato:
 metà dei guanti sì, bande del casco no; il ferro vero va indicato a mano, da fare). Percorsi assoluti tra virgolette.
-- **L'occlusione mai col corpo tra gli occlusori**: dove esce dal capo (pettorali sotto il corpetto) fa macchie nere
-  piene; distanza 12 cm (pieghe e capi vicini). Le isole nere rimaste sono parti coperte, non si vedono.
+- **L'occlusione solo dal capo stesso** (distanza 12 cm): col corpo tra gli occlusori i pettorali facevano macchie nere
+  piene sul corpetto; con gli stivali il fondo delle braghe veniva nero e nell'icona (o con altri stivali) sembrava un
+  gambale (braghe raider v03). I capi si mischiano tra outfit: niente ombre di un capo sull'altro.
+- **Capo di un materiale solo con macchie di Tripo** (guanti raider: dorso ruggine, dita grigio chiaro, nell'icona
+  stonavano): `wear_tex_finish.py … --uniform 0.7` porta tinta e luce verso quelle medie del capo, borchie e pieghe restano.
+- Se rifai le mappe di un capo, le UV reimpacchettate restano identiche (stesso `pack_islands`): l'albedo di
+  `tripo_set_fix_covered.py` resta valida.
 - Prima stesura troppo spinta (toni fino a 0,62, saturazione +25%, spigoli +22%): maniche argentate, tutto slavato.
 - Guadagno: da vicino netto (lamelle, sciarpa, cintura si staccano); dalla camera di gioco modesto. Per l'«epico» in
   gioco contano di più luce di contorno e disegno (sagoma, colore d'accento).

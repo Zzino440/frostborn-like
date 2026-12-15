@@ -1,0 +1,12 @@
+origine: concept outfit raider v01 (art/concept/items/wear/raider/); viste senza corpo davanti e dietro (views/); set intero da Tripo (web app, raider_tripo.glb, 105 pezzi), messo sul corpo e diviso con tools/blender/tripo_outfit.py, forma ritoccata alle giunture nel Blender dell'utente (references/outfit-intero.md, passo 4), pesi dalla pelle con export_wear
+descrizione: guanti chiusi con polsino corto svasato e borchiato
+colore: texture da testo del set intero nella web app di Tripo (atlante unico 2048 per i 5 capi), tripo_set_align.py + tripo_uv_transfer.py, diviso per capo con tools/blender/tripo_atlas_split.py --size 1024 --maps (occlusione solo dal capo)
+rifinitura: tools/wear_tex_finish.py --uniform 0.7 (occlusione entro 12 cm solo dal capo stesso, fessure e spigoli dalla normal map, saturazione +15%, toni 0,02–0,48; normal di Tripo; ruvidità di Tripo con minimo 0,62; metallo 0) e ultratex_apply_color.py --orm --normal
+finitura: python tools/finish_wear.py <capo rifinito> wear_gloves_raider --v 03
+risultato: 5.130 triangoli, texture 1024 (non comune: 1024 per scelta dell'utente), hides hands, sleeve_end; WEAR ok (pelle fuori 0), CHECK ok
+sorgenti: art/blender/items/wear/raider/wear_outfit_raider_tripo_src/ (set colorato di Tripo, set_to_body.json, mappe in tripo/maps, capi rifiniti in tripo/fin/out, blend tripo/tripo_outfit_groups.blend)
+versione alta: art/blender/items/wear/raider/wear_gloves_raider_male_model_v03_hires.glb (uguale al modello del gioco)
+v01 (colore Tripo + wear_zone_pbr.py, slavata) mai approvata: art/blender/items/wear/raider/v01_superata/
+
+v03 rispetto alla v02: dorso ruggine e dita grigio chiaro di Tripo uniformati al cuoio del capo (--uniform 0.7)
+approvato dall'utente il 2026-12-16

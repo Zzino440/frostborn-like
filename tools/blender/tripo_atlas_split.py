@@ -4,7 +4,7 @@
       [--maps <cartella> [--occluders <altro_col.glb> ... <corpo.glb>]]
 
 --maps: cuoce anche, sulle stesse UV, la normal map e la ruvidità/metallo (rm, glTF: G ruvidità, B metallo) di Tripo
-        e l'occlusione ambientale (AO entro 12 cm; con --occluders anche dagli altri capi, MAI il corpo: dove esce dal capo, es. i pettorali, fa macchie nere) in <cartella>/<capo>_{albedo,
+        e l'occlusione ambientale (AO entro 12 cm, solo dal capo stesso: con il corpo tra gli occlusori i pettorali facevano macchie nere sul corpetto, con gli stivali il fondo delle braghe veniva nero e sembrava un gambale appena il capo si porta con altri stivali; --occluders resta solo per prove) in <cartella>/<capo>_{albedo,
         normal,rm,ao}.png, per tools/wear_tex_finish.py.
 
 `<capo_col.glb>` esce da tripo_uv_transfer.py (UV e materiale dell'atlante condiviso). Qui: UV del capo reimpacchettate

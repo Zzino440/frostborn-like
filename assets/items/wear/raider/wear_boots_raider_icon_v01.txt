@@ -1,0 +1,4 @@
+origine: art/blender/items/wear/raider/wear_boots_raider_male_model_v02_hires.glb
+script: tools/blender/render_icon.py --wear (set fisso, 256 px)
+risultato: 256x256 PNG RGBA
+approvata dall'utente il 2026-12-16

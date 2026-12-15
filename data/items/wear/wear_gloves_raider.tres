@@ -1,7 +1,8 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/items/wear/raider/wear_gloves_raider_male_model_v02.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/raider/wear_gloves_raider_male_model_v03.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/raider/wear_gloves_raider_icon_v01.png" id="4"]
 
 [resource]
 script = ExtResource("1")
@@ -9,6 +10,7 @@ id = &"wear_gloves_raider"
 kind = 3
 display_name = "Guanti del predone"
 description = "Guanti di cuoio scuro con polsini svasati e borchiati."
+icon = ExtResource("4")
 rarity = 1
 slot = 2
 wear_male = ExtResource("3")

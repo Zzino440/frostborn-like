@@ -1,6 +1,8 @@
 # Rifinitura della texture di un capo: occlusione nelle fessure, spigoli schiariti, un po' più di contrasto e saturazione,
 # ruvidità e metallo di Tripo. Ingressi: le mappe di tripo_atlas_split.py --maps (stesse UV).
-# uso: python -I tools/wear_tex_finish.py <cartella_mappe> <capo> <prefisso_uscita> [--albedo <png>]
+# uso: python -I tools/wear_tex_finish.py <cartella_mappe> <capo> <prefisso_uscita> [--albedo <png>] [--uniform K]
+#   --uniform K: capo di un materiale solo (guanti raider: dorso ruggine e dita grigio chiaro di Tripo): tinta e luce verso
+#   quelle medie del capo per K (0..1), il dettaglio (borchie, pieghe) resta
 #   esce <prefisso>_color.jpg, _roughness.png, _metallic.png, _normal.png per ultratex_apply_color.py --orm … --normal …
 import sys, shutil, numpy as np
 from PIL import Image
@@ -19,6 +21,14 @@ curv = (np.gradient(nx, axis=1) - np.gradient(ny, axis=0)) * inner   # righe del
 curv = np.clip(curv / (np.percentile(np.abs(curv[inner]), 97) + 1e-6), -1, 1)
 edge, cav = np.clip(curv, 0, 1), np.clip(-curv, 0, 1)
 col = alb.copy()
+if '--uniform' in sys.argv:
+    k = float(sys.argv[sys.argv.index('--uniform') + 1])
+    w3 = np.array([0.3, 0.59, 0.11], np.float32)
+    lum0 = col @ w3; med = np.median(col[fg], axis=0); mlum = med @ w3
+    chroma = col - lum0[..., None]
+    chroma = chroma * (1 - k) + (med - mlum) * k
+    lum1 = mlum + (lum0 - mlum) * (1 - 0.5 * k)
+    col = np.clip(lum1[..., None] + chroma, 0, 1)
 col *= (0.30 + 0.70 * ao)[..., None]                           # occlusione: pieghe, sotto colletto, cintura, tra i capi
 col *= (1 - 0.30 * cav)[..., None]                             # fessure più scure
 col += (1 - col) * (0.14 * edge)[..., None]                    # spigoli schiariti (stile dipinto)
