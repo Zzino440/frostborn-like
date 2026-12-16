@@ -18,7 +18,9 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD }
 @export var clip_walk := &"wolf_walk_fight_forward"
 @export var clip_dead := &"wolf_dead"
 @export var wake_range := 40.0         ## oltre questi metri dal PG, da fermo, non fa nulla
-@export var return_speed := 0.5        ## frazione di `speed` tornando al suo punto (cammina)
+@export var return_speed := 0.3        ## frazione di `speed` tornando al suo punto (cammina)
+@export var run_clip_speed := 4.4      ## m/s a cui i piedi di `clip_run` non scivolano (misurati sulla clip)
+@export var walk_clip_speed := 0.9     ## idem per `clip_walk`: la clip gira a velocità vera ÷ questa
 @export var turn_speed := 10.0
 @export var flash_strength := 0.22
 @export var hit_volume_db := 0.0
@@ -161,9 +163,12 @@ func _prey_alive() -> bool:
 ## Passo sul piano verso `dir` (ZERO = fermo), poi posato sul terreno e girato verso dove va.
 func _move(dir: Vector3, speed: float, delta: float) -> void:
 	velocity = dir * speed
+	_anim.speed_scale = 1.0
 	if speed > 0.0:
 		move_and_slide()
 		_face(dir, delta)
+		var clip_speed := run_clip_speed if state == State.CHASE else walk_clip_speed
+		_anim.speed_scale = clampf(_flat(get_real_velocity()).length() / clip_speed, 0.3, 2.5)   # piedi attaccati a terra
 	_snap()
 
 
@@ -214,6 +219,7 @@ func _play_hit() -> void:
 
 
 func _on_died() -> void:
+	_anim.speed_scale = 1.0
 	_anim.play(clip_dead, 0.15)
 	_become_corpse(data.drops)
 	state_changed.emit()
