@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://game/world/rock/rock_stump.tscn" id="rn_stump"]
 [ext_resource type="AudioStream" path="res://game/systems/harvest/hit_sound_stone.tres" id="rn_sound"]
 [ext_resource type="AudioStream" path="res://game/systems/harvest/hit_debris_stone.tres" id="rn_debris"]
+[ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_rock.tres" id="mm_icon"]
 
 [sub_resource type="CylinderShape3D" id="shape"]
 height = 1.06
@@ -32,3 +34,7 @@ transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0, 0, 0)
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
 shape = SubResource("shape")
+
+[node name="MapMarker" type="Node3D" parent="."]
+script = ExtResource("mm_script")
+icon = ExtResource("mm_icon")

@@ -326,6 +326,7 @@ func _open_container(loot: LootContainer) -> void:
 	_play_at(pickup_body_sound, global_position + Vector3.UP, pickup_body_volume_db)
 	await get_tree().create_timer(pickup.impact_time).timeout
 	if is_instance_valid(loot) and not dead:
+		loot.open()
 		container_opened.emit(loot)
 	while model.is_striking():
 		await get_tree().process_frame

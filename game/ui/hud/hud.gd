@@ -11,6 +11,7 @@ extends CanvasLayer
 ## In costruzione spariscono joystick, Attacco, slot rapidi e pulsanti, il PG sta fermo e i tasti di gioco non contano.
 ## Tastiera: I/Tab zaino, C crafting, B costruzione, Esc impostazioni (o chiude il pannello aperto), Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
 ## Solo nelle build di debug: pulsante Cheat in alto e F1 (game/ui/cheat/).
+## Minimappa in alto a destra (game/ui/minimap/), Impostazioni alla sua sinistra, Costruisci sotto.
 
 const QUICK_COUNT := 5
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
@@ -70,11 +71,17 @@ func bind(player: Node) -> void:
 	_build.bind(player)
 	_cheat.bind(player)
 	_loot.bind(player)
+	%Minimap.bind(player)
 	player.container_opened.connect(_open_loot)
 	player.health.died.connect(_loot.hide)       # da morto lo zaino è già svuotato: niente prese nell'attesa
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
 	_refresh()
+
+
+## Nuova mappa caricata (main): la minimappa rifà il fondo e rilegge la base.
+func show_map(map: GameMap) -> void:
+	%Minimap.show_map(map)
 
 
 func _show_health(health: float, max_health: float) -> void:
@@ -160,7 +167,7 @@ func _open_loot(loot: LootContainer) -> void:
 ## Costruzione aperta o chiusa: via i comandi di gioco, PG fermo.
 func _on_build_toggled() -> void:
 	var on := _build.visible
-	for node: CanvasItem in [$Joystick, $Root/Vitals, %Backpack, %Build, %Crafting, %Settings, %Attack, %QuickSlots]:
+	for node: CanvasItem in [$Joystick, $Root/Vitals, %Backpack, %Build, %Crafting, %Settings, %Attack, %QuickSlots, %Minimap]:
 		node.visible = not on
 	%Cheat.visible = not on and OS.is_debug_build()
 	if _player:

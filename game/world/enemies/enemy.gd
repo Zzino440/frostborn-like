@@ -26,6 +26,8 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD }
 const ATTACK_CLIP := &"enemy/attack"
 const SINK_DEPTH := 0.7
 const SINK_TIME := 1.5
+const MAP_CLOSED := preload("res://data/map_icons/map_icon_container.tres")
+const MAP_OPENED := preload("res://data/map_icons/map_icon_container_opened.tres")
 const REAGGRO_MARGIN := 3.0              ## tornando riattacca solo se il PG è almeno così dentro il territorio (niente avanti e indietro sul bordo)
 
 var state := State.IDLE
@@ -228,13 +230,24 @@ func _become_corpse(items: Dictionary) -> void:
 	add_child(loot)
 	loot.fill(items)
 	loot.changed.connect(state_changed.emit)
+	loot.changed.connect(_show_on_map)
 	loot.emptied.connect(_vanish)
+	_show_on_map()
+
+
+## Sulla minimappa il cadavere è un baule: chiuso finché il PG non ci guarda dentro, poi aperto.
+func _show_on_map() -> void:
+	var marker := get_node_or_null(^"MapMarker") as MapMarker
+	if marker:
+		marker.icon = MAP_OPENED if LootContainer.of(self).opened else MAP_CLOSED
 
 
 ## Cadavere svuotato: affonda nel terreno e sparisce.
 func _vanish() -> void:
 	gone = true
 	remove_from_group(LootContainer.GROUP)
+	if has_node(^"MapMarker"):
+		$MapMarker.remove_from_group(MapMarker.GROUP)   # mentre affonda non è più sulla minimappa
 	state_changed.emit()
 	var tween := create_tween()
 	tween.tween_property(self, "global_position:y", global_position.y - SINK_DEPTH, SINK_TIME) \
@@ -248,7 +261,8 @@ func save_state() -> Variant:
 		return null
 	if gone:
 		return "gone"
-	return {"corpse": [global_position.x, global_position.z, rotation.y], "loot": LootContainer.of(self).to_save()}
+	var loot := LootContainer.of(self)
+	return {"corpse": [global_position.x, global_position.z, rotation.y], "loot": loot.to_save(), "opened": loot.opened}
 
 
 ## Dal salvataggio: già a terra sul fianco (ultimo fotogramma della clip di morte), col bottino rimasto.
@@ -265,6 +279,7 @@ func restore_corpse(saved: Dictionary) -> void:
 	_anim.play(clip_dead)
 	_anim.seek(_anim.current_animation_length, true)
 	_become_corpse({})
+	LootContainer.of(self).opened = saved.get("opened", false) == true
 	LootContainer.of(self).load_saved(saved.get("loot", []))
 	if LootContainer.of(self).is_empty():
 		gone = true

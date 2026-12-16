@@ -11,6 +11,14 @@ const GROUP := &"containers"           ## i corpi con un LootContainer chiamato 
 const SIZE := 12
 
 var inventory := Inventory.new()
+var opened := false                    ## il PG ci ha già guardato dentro (minimappa: baule aperto); si salva
+
+
+## Il PG si è chinato a guardare dentro.
+func open() -> void:
+	if not opened:
+		opened = true
+		changed.emit()
 
 
 func _init() -> void:

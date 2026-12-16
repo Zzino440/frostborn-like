@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/build/build_panel.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://game/ui/cheat/cheat_panel.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://game/ui/loot/loot_panel.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://game/ui/minimap/minimap.tscn" id="16"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -105,10 +106,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -142.0
-offset_top = 20.0
-offset_right = -78.0
-offset_bottom = 84.0
+offset_left = -268.0
+offset_top = 28.0
+offset_right = -204.0
+offset_bottom = 92.0
 grow_horizontal = 0
 tooltip_text = "Impostazioni [Esc]"
 focus_mode = 0
@@ -210,6 +211,18 @@ mouse_filter = 2
 theme_type_variation = &"HealthBar"
 value = 100.0
 show_percentage = false
+
+[node name="Minimap" parent="Root" instance=ExtResource("16")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -188.0
+offset_top = 24.0
+offset_right = -32.0
+offset_bottom = 180.0
+grow_horizontal = 0
 
 [node name="TargetBar" type="VBoxContainer" parent="Root"]
 unique_name_in_owner = true

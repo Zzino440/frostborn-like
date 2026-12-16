@@ -97,6 +97,7 @@ func _load_place(where: PlaceData) -> void:
 	$World.add_child(map)
 	map.enter(_player)
 	map.exit_reached.connect(_on_exit_reached)
+	$Hud.show_map(map)
 	SaveGame.save_position = map.persistent   # posizione salvata solo nella base
 
 

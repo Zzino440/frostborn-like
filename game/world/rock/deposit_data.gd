@@ -13,3 +13,4 @@ extends Resource
 @export var extra_drop: ItemData             ## in più a ogni colpo (la pietra dei giacimenti di minerale)
 @export var extra_per_hit := 0
 @export var hits := 4
+@export var map_icon: MapIconData            ## sulla minimappa; null = la roccia nuda di rock.tscn

@@ -27,6 +27,8 @@ func _ready() -> void:
 	extra_drop = deposit.extra_drop
 	extra_per_hit = deposit.extra_per_hit
 	hits = deposit.hits
+	if deposit.map_icon:
+		($MapMarker as MapMarker).icon = deposit.map_icon
 	_rng.seed = hash(global_position.snapped(Vector3(0.01, 0.01, 0.01)))
 
 	var model := $Model as Node3D           # solo il modello: la collisione (cilindro) resta com'è
