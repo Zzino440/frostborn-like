@@ -152,6 +152,13 @@ Deciso con l'utente (skill `miglioramento-ux-ui`, prototipo di confronto): pochi
 - **Verifica**: nelle build di debug ogni fotogramma oltre 50 ms finisce nel log (`PICCO … ms: pipeline preparate al volo +N, script, fisica, GPU`, da `debug_overlay.gd`; sul telefono `adb logcat -d | grep PICCO`). Sul PC, dopo il riscaldamento, raccolta di albero e roccia senza pipeline nuove; copertura ~2 s all'avvio su PC.
 - Una cosa nuova che compare in gioco (nemico, effetto, oggetto in mano con materiale nuovo) va aggiunta al riscaldamento se il log mostra pipeline al primo uso.
 
+## Scatto al cambio arma (2026-12-16)
+
+- **Problema**: ogni cambio arma dagli slot rapidi dava uno scatto sul telefono (picchi da ~100 ms con GPU a 16 ms: costo di CPU). Sul PC `hold_item` costava 22–47 ms a ogni cambio.
+- **Cause**: 1) un cambio emette 3 volte `inventory.changed`/`held_changed` e Zaino, Bottino e Crafting si ridisegnavano anche chiusi (~9 ms a volta); 2) `CharacterModel._add_xray` duplicava i materiali per lo stencil a ogni cambio: quando l'arma di prima spariva, Godot liberava lo shader e lo ricompilava (ascia da guerra e piccone: 22 ms e 7 pipeline a ogni cambio).
+- **Correzione**: i tre pannelli si aggiornano solo se visibili e all'apertura; una copia con stencil per materiale, tenuta in `_stencil_copies`. Ora ~2,3 ms a cambio sul PC, nessuna pipeline dopo il primo uso; provato sul telefono dall'utente, niente scatto.
+- Resta: 5 pipeline al primo uso dell'ascia da guerra (~25 ms sul PC), da mettere nel riscaldamento se si nota.
+
 ## Da decidere
 
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.

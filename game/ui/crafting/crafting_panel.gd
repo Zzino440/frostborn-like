@@ -129,9 +129,12 @@ func _on_visibility_changed() -> void:
 		return
 	_was_visible = visible
 	(%OpenSound if visible else %CloseSound).play()
+	_refresh()
 
 
 func _refresh() -> void:
+	if not _player or not is_visible_in_tree():   # chiuso: si aggiorna all'apertura (ogni cambio arma costava ~1 ms)
+		return
 	for i in _tiles.size():
 		_tiles[i].show_item(recipes[i].result, recipes[i].result_quantity, i == _selected)
 		if i == _selected:   # stessa misura, solo più chiaro: il nome non salta

@@ -263,19 +263,27 @@ func _socket(socket: Transform3D, grip: Node3D) -> Transform3D:
 	return socket
 
 
+## Copia con lo stencil di ogni materiale, una sola e tenuta viva: una copia nuova a ogni cambio arma faceva
+## ricompilare lo shader (Godot lo libera quando l'ultimo materiale che lo usa sparisce), uno scatto a ogni cambio.
+static var _stencil_copies := {}
+
+
 ## Sagoma visibile quando il personaggio è coperto (xray_silhouette.gdshader).
 ## I pixel dove il personaggio si vede scrivono 1 nello stencil: lì la sagoma non si disegna, così non copre sé stesso.
 func _add_xray(root: Node) -> void:
 	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_overlay = XRAY
 		for surface in mesh.get_surface_override_material_count():
-			var material := mesh.get_active_material(surface) as BaseMaterial3D
-			if material:
-				material = material.duplicate()
-				material.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
-				material.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
-				material.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
-				material.stencil_reference = 1
+			var source := mesh.get_active_material(surface) as BaseMaterial3D
+			if source:
+				var material: BaseMaterial3D = _stencil_copies.get(source)
+				if not material:
+					material = source.duplicate()
+					material.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
+					material.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
+					material.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
+					material.stencil_reference = 1
+					_stencil_copies[source] = material
 				mesh.set_surface_override_material(surface, material)
 
 

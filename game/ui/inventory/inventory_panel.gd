@@ -205,6 +205,8 @@ func _play(stream: AudioStream) -> void:
 
 
 func _refresh() -> void:
+	if not _player or not is_visible_in_tree():   # chiuso: si aggiorna all'apertura (ogni cambio arma costava ~3 ms)
+		return
 	var slots: Array = _player.inventory.slots
 	for i in _slots.size():
 		_slots[i].show_item(slots[i].item, slots[i].quantity, i == _selected)
@@ -254,6 +256,7 @@ func _fit_preview() -> void:
 func _on_visibility_changed() -> void:
 	if _preview:
 		_preview.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
+	_refresh()
 
 
 ## Fruscio della borsa all'apertura e colpo scuro alla chiusura, come il Crafting (docs/ui.md → "Crafting: barra e suoni").

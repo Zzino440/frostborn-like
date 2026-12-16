@@ -98,7 +98,7 @@ func _process(_delta: float) -> void:
 
 
 func _refresh() -> void:
-	if not _player:
+	if not _player or not is_visible_in_tree():   # chiuso: si aggiorna all'apertura (ogni cambio arma costava ~4 ms)
 		return
 	var slots: Array = _player.inventory.slots
 	for i in _bag.size():
@@ -115,6 +115,7 @@ func _on_visibility_changed() -> void:
 	set_process(visible)
 	if not visible:
 		_set_loot(null)
+	_refresh()
 
 
 func _play(stream: AudioStream) -> void:
