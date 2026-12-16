@@ -37,6 +37,7 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
   - **Equipaggiamento** (`game/player/equipment.gd`, nodo `Equipment` del Player): `worn` (slot → oggetto), `get_stat()` somma i modificatori, segnale `changed`. Il Player (`wear_item()` / `unwear()`) tiene insieme zaino, equipaggiamento e modello (`CharacterModel.set_wear`).
   - **Danni subiti**: il PG ha un nodo `Health` (vita 100) con `defense` e `damage_reduction` presi dall'equipaggiamento. In `Health.damage()`: **danno = max(1, (colpo − difesa) × (1 − min(riduzione, 0,75)))**. Sta in `Health` (0 per chi non ha protezione) così ogni colpo futuro dei mostri ci passa senza saperlo. Morte del PG: per ora solo il segnale `died` (cosa succede si decide con i mostri).
   - **Primo outfit** (`data/items/wear/`, valori provvisori, ancora senza modello): cuffia di lana (difesa 1, 2%), tunica (3, 5%; nasconde torso e braccia), fasce di cuoio (1, 2%; mani), braghe (2, 3%; bacino, cosce, stinchi), stivali (1, 3%; piedi). Tutti e 5: difesa 8, riduzione 15% → un colpo da 20 fa 10,2. Sono nello zaino iniziale (`main.gd`).
+  - **Scala per rarità** (decisa dall'utente il 2026-12-16): i valori dei capi `base` × 1 (comune), × 1,5 (non comune), × 2 (raro), × 2,5 (epico), divisi tra i capi con le stesse proporzioni della base (testa 1/2%, torso 3/5%, mani 1/2%, gambe 2/3%, piedi 1/3% × il fattore). Primo outfit con la scala: `raider` (non comune), in tutto difesa 12 e riduzione 22,5% (berretto 1,5/3%, corpetto 4,5/7,5%, guanti 1,5/3%, braghe 3/4,5%, stivali 1,5/4,5%) → il morso del lupo (20) fa 6,2 (base 10,2, nudo 20). `huscarl` (raro) e `seidr` (epico) non hanno ancora statistiche: da mettere con la stessa scala.
   - **Prova**: tasto **H** (solo build di debug, `main.gd`) = colpo da 20 al PG, stampa il danno effettivo. Nel sandbox tasto **O** veste/sveste tutto l'outfit.
 - **Zaino** (`game/systems/inventory/inventory.gd`): 30 slot fissi, pile fino a `max_stack` (attrezzi e armi 1), `add_item` restituisce quanti non ci stanno. Oggetto in mano: `Player.held` / `hold_item()`.
 - **Raccolta** (2026-12-09): pini e rocce sono `ResourceNode` (`game/systems/harvest/resource_node.gd`, script sulla radice di `tree_pine*.tscn` e `rock.tscn`): attrezzo richiesto, materiale, quantità per colpo, colpi. Pino 4 colpi, secco 3, spezzato 2, roccia 4; 2 unità a colpo. All'ultimo colpo il nodo sparisce (niente ricrescita sul posto: i nodi tornano solo rientrando in una mappa che si azzera, quando ci saranno le altre mappe; nella base non ricrescono). Il pino cade lontano da chi colpisce e sprofonda nel terreno (tween, `falls`), lasciando un ceppo (`tree_pine_stump.tscn`, modello `tree_pine_stump_model_v01.glb` schiacciato a ~0,45 m, tronco largo come quello dei pini); dal 2026-12-14 anche il secco e lo spezzato cadono e lasciano lo stesso ceppo (prima il secco cadeva senza ceppo e lo spezzato spariva). Nella base niente torna: vedi "Base: costruzione e salvataggio" → «Base persistente». Il PG cerca il nodo più vicino entro 1,2 m con una query fisica (non un `Area3D`: con Jolt le aree non vedono i corpi statici), si gira e si mette alla distanza su cui il colpo è cotto (`target_offset` del gesto, `ActionData` in `data/actions/`), il materiale entra nello zaino all'impatto (`impact_time` del gesto). Tenendo premuto i colpi si susseguono senza pause e senza tornare in spalla: dopo l'impatto la clip riparte da metà (presa a due mani) sfumando 0,2 s (`chain_from`/`chain_at` del gesto, `character_model.gd` → `chain_strike`). Accetta: da 0,25 a 1,15 s, un colpo ogni 0,9 s; piccone: da 0,30 a 1,50 s, ogni 1,2 s. Punti scelti cercando dove le pose di mani e testa si somigliano di più; nessuna animazione nuova. L'arma in mano non cambia. A ogni impatto, anche nella raccolta a mano, compare la notifica «Raccolto +N» ([ui.md](ui.md) → "Notifica di creazione"). Per ora l'attrezzo richiesto è l'oggetto esatto: con le varianti (accetta di ferro…) servirà un tipo di attrezzo.
@@ -82,7 +83,7 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
 
 - Statistiche di sopravvivenza: fame, sete, freddo, stamina? Quali e quanto pesano?
 - Combattimento, ancora da decidere: schivata e stamina (dopo il primo mostro), colpi di rimando e colpo subito del PG, combo di attacchi diversi.
-- **Rarità degli oggetti** (per tutti gli oggetti: attrezzi, armi, vestiti, risorse; decisione dell'utente del 2026-12-11). Fatto il 2026-12-12: campo `rarity` in `ItemData` (`COMMON`, `UNCOMMON`, `RARE`, `EPIC`), negli slot fondo colorato con alone e bordo dalla non comune in su (style guide → "Interfaccia"), primo oggetto raro il torso `wear_mail_huscarl`. Da decidere: `legendary` e il suo colore, cosa cambia (statistiche, materiali), dove sta nei dati (campo `rarity` in `ItemData`; per i vestiti la rarità è dell'outfit, `docs/character.md` → "Outfit: capi, nomi e rarità").
+- **Rarità degli oggetti** (per tutti gli oggetti: attrezzi, armi, vestiti, risorse; decisione dell'utente del 2026-12-11). Fatto il 2026-12-12: campo `rarity` in `ItemData` (`COMMON`, `UNCOMMON`, `RARE`, `EPIC`), negli slot fondo colorato con alone e bordo dalla non comune in su (style guide → "Interfaccia"), primo oggetto raro il torso `wear_mail_huscarl`. Da decidere: `legendary` e il suo colore, cosa cambia oltre alle statistiche dei vestiti (scala per rarità decisa, sopra) e ai materiali, dove sta nei dati (campo `rarity` in `ItemData`; per i vestiti la rarità è dell'outfit, `docs/character.md` → "Outfit: capi, nomi e rarità").
 - Scudo e danni: la riduzione dei danni dello scudo si decide più avanti, insieme alle armature (decisione dell'utente del 2026-12-11). Vestiti: difesa e riduzione fatte (sopra); valori da bilanciare coi mostri.
 - Altre statistiche dei vestiti (calore, peso…) con la sopravvivenza.
 - Torcia o lanterna (rimandata, 2026-12-11): non va nello slot arma. Idea dell'utente: attaccata da qualche parte sul PG (es. alla cintura) e accendibile/spegnibile. Dove e come si decide più avanti.
@@ -135,9 +136,25 @@ Prima versione della base (roadmap 4 e 7 di `TODO.md`), decisa con l'utente il 2
 - **Schermata**: `docs/ui.md` → "Costruzione".
 - **Prove headless**: `BasePlot` (casetta, regole, rimborso, ricarica) e giro completo in `main.tscn` (apri, piazza, smantella, chiudi, salvataggio su file di prova). Da provare con F5.
 
+### Bauli (deciso con l'utente il 2026-12-16, da costruire)
+
+Prossimo anello del giro: alla morte si perde lo zaino, il baule è dove si mette al sicuro quello che si raccoglie.
+
+| Decisione | Scelta | Perché | Da rivedere quando |
+|---|---|---|---|
+| Capacità | Fissa, 20 caselle, una taglia sola | prima il giro, il potenziamento dopo | arriva il potenziamento (taglie o livelli) |
+| Numero | Massimo 4 bauli, limite fisso | 80 caselle ≈ 3 zaini: si salva il necessario, non si accumula senza pensare | arriva il livello della base (focolare) |
+| Piazzamento | Solo su una casella **con pavimento**, uno per casella | la stanza va costruita prima | — |
+| Verso | Ruotabile, 4 versi, pulsante Ruota nella modalità Costruisci | scelta dell'utente | — |
+| Schermata | Zaino \| Baule affiancati, tocco su una casella = passa all'altra parte, «Deposita tutto»; estende il pannello Bottino, prima sul canvas UI | scambio veloce su touch | — |
+| Smantella | Solo se vuoto (il gioco lo dice) | niente oggetti persi né zaino che trabocca | — |
+| Asset | Modello completo: coperchio separato che si apre con la schermata, suoni di apertura e chiusura, icona nella Costruzione | finitura completa scelta dall'utente | — |
+| Salvataggio | Contenuto in `base.pieces[].data`, stesso formato delle caselle dello zaino (già previsto, formato v1) | — | — |
+
+- **Assunto** (da tarare in gioco): costo 8 legno.
+
 Da decidere (non in questa versione):
-- **Bauli**: capacità limitata e potenziabile, limite al numero di bauli.
-- **Livello della base** (focolare/totem da potenziare) che allarga il recinto e alza il limite dei bauli: si decide con i bauli.
+- **Bauli potenziabili** (taglie o livelli) e **livello della base** (focolare/totem da potenziare) che allarga il recinto e alza il limite dei bauli.
 - **Assalti dell'IA** solo a gioco aperto, con avviso e timer per tornare a difendere: allora i pezzi avranno vita e riparazione. Si decide dopo il primo mostro.
 - Salvataggio rovinato: oggi si riparte dallo zaino iniziale e lo si sovrascrive; tenere una copia di riserva?
 

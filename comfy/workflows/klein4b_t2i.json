@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/creature_wolf"
+        "frostborn-like/res_hide_wolf"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "a large wild grey wolf, full body, standing calmly on all four legs in a neutral pose, legs straight and slightly apart, all four paws flat on the ground and clearly visible, head held level looking forward, mouth closed, ears up, long bushy tail hanging down, thick shaggy fur in muted grey with darker grey back and lighter cream belly and legs, strong muscular shoulders, lean powerful body, simplified chunky fur clumps, a few old scars on the muzzle, amber eyes, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single creature, whole body visible from nose to tail tip and centered, side view in three-quarter profile, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
+        "# Pelle di lupo, giro 6 (giro 5 scartato: troppo rosa della pelle grezza, coda; serve solo pelle col pelo sopra, semplicissima)\na single simple piece of raw wolf hide, one irregular rounded flat piece of thick animal skin lying on the ground with slightly curled uneven natural edges, entirely covered on top by thick natural shaggy grey wolf fur in grey, charcoal and pale cream tones, only a thin edge of dark brown raw leather skin visible at the border, simple flat shape with very few details, no pink, no flesh, no tail, no legs, no paws, no head, no straps, no ropes, no metal, no blood, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no grass, clean simple silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        418273,
+        25871,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              418273,
+              25871,
               "fixed"
             ]
           },
