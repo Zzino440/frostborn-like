@@ -30,8 +30,9 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD }
 const ATTACK_CLIP := &"enemy/attack"
 const SINK_DEPTH := 0.7
 const SINK_TIME := 1.5
-const MAP_CLOSED := preload("res://data/map_icons/map_icon_container.tres")
-const MAP_OPENED := preload("res://data/map_icons/map_icon_container_opened.tres")
+const DEAD_DROP := 0.1                  ## la clip di morte (Meshy) lascia il fianco 10–14 cm sopra il terreno: il modello scende di tanto
+const MAP_CLOSED := preload("res://data/map_icons/map_icon_corpse.tres")
+const MAP_OPENED := preload("res://data/map_icons/map_icon_corpse_opened.tres")
 const REAGGRO_MARGIN := 3.0              ## tornando riattacca solo se il PG è almeno così dentro il territorio (niente avanti e indietro sul bordo)
 
 var state := State.IDLE
@@ -260,6 +261,7 @@ func _on_died() -> void:
 	_anim.speed_scale = 1.0
 	_anim.play(clip_dead, 0.15)
 	_play(data.death_sound, self)           # guaito, caduta a 0,68 s, lamento
+	create_tween().tween_property(_model, "position:y", -DEAD_DROP, 0.4).set_delay(0.5)   # mentre tocca terra
 	_become_corpse(data.drops)
 	state_changed.emit()
 
@@ -280,7 +282,7 @@ func _become_corpse(items: Dictionary) -> void:
 	_show_on_map()
 
 
-## Sulla minimappa il cadavere è un baule: chiuso finché il PG non ci guarda dentro, poi aperto.
+## Sulla minimappa il cadavere è un teschio: oro finché il PG non ci guarda dentro, poi oro spento.
 func _show_on_map() -> void:
 	var marker := get_node_or_null(^"MapMarker") as MapMarker
 	if marker:
@@ -323,6 +325,7 @@ func restore_corpse(saved: Dictionary) -> void:
 	health.health = 0.0
 	_anim.play(clip_dead)
 	_anim.seek(_anim.current_animation_length, true)
+	_model.position.y = -DEAD_DROP
 	_become_corpse({})
 	LootContainer.of(self).opened = saved.get("opened", false) == true
 	LootContainer.of(self).load_saved(saved.get("loot", []))

@@ -46,6 +46,7 @@ signal container_opened(loot: LootContainer)    ## il PG si è chinato sul conte
 var held: ItemData                     ## oggetto in mano (null = mani vuote)
 var target: ResourceNode               ## nodo risorsa più vicino a portata
 var container: LootContainer           ## contenitore più vicino a portata (cadavere), se non c'è un nodo risorsa
+var _chosen_container: LootContainer   ## toccato: vince sui nodi risorsa quando è a portata, finché non si apre o ci si allontana oltre `lose_range`
 ## Pulsanti tenuti premuti: colpi di fila. Col joystick mosso i colpi non ripartono da soli (si cammina),
 ## ma una pressione nuova colpisce lo stesso, anche se arriva a metà colpo (resta in attesa: `_pressed`).
 var gathering := false:
@@ -328,6 +329,7 @@ func _open_container(loot: LootContainer) -> void:
 	if is_instance_valid(loot) and not dead:
 		loot.open()
 		container_opened.emit(loot)
+	_chosen_container = null   # scelta usata: poi tornano i nodi vicini (per riaprirlo, un altro tocco)
 	while model.is_striking():
 		await get_tree().process_frame
 	if held and held.action:
@@ -597,11 +599,29 @@ func _update_target() -> void:
 			and target in _nodes_in(reach + TARGET_KEEP_MARGIN):
 		best = target
 	var loot := _nearest_container() if best == null else null
+	if _chosen_container and (not is_instance_valid(_chosen_container) \
+			or not _chosen_container.get_parent().is_in_group(LootContainer.GROUP) \
+			or _flat_distance(_chosen_container.get_parent()) > lose_range):
+		_chosen_container = null    # svuotato, sparito o lasciato indietro
+	if _chosen_container and _flat_distance(_chosen_container.get_parent()) <= container_reach:
+		best = null
+		loot = _chosen_container
 	if best != target or loot != container:
 		target = best
 		container = loot
 		_loot_ring.follow_body(loot.get_parent() as Node3D if loot else null)
 		target_changed.emit(target)
+
+
+## Contenitore toccato o cliccato: da ora il pulsante contestuale apre lui, anche con oggetti più vicini.
+func choose_container(loot: LootContainer) -> void:
+	_chosen_container = loot
+	_update_target()
+
+
+func _flat_distance(body: Node3D) -> float:
+	var to := body.global_position - global_position
+	return Vector2(to.x, to.z).length()
 
 
 ## Il contenitore più vicino entro `container_reach` (gruppo `containers`: pochi, niente query fisiche).

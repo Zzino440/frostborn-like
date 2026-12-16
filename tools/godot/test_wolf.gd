@@ -102,6 +102,17 @@ func _run() -> void:
 	var ring: Node3D = _player._loot_ring
 	_check(ring.visible and _flat(ring.global_position - wolf.global_position).length() < 0.01, "anello del bottino sotto il cadavere")
 
+	# 3b. Un sasso più vicino del cadavere vince; toccando il cadavere sullo schermo vince lui
+	var stone: Node3D = load("res://game/world/pickup/pickup_stone.tscn").instantiate()
+	wolf.get_parent().add_child(stone)
+	stone.global_position = _player.global_position + _flat(wolf.global_position - _player.global_position).normalized() * -0.6
+	await _frames(3)
+	_check(_player.target == stone and _player.container == null, "il sasso vicino vince sul cadavere")
+	var camera := root.get_viewport().get_camera_3d()
+	_main.get_node("Hud")._pick_target(camera.unproject_position(wolf.global_position + Vector3.UP * 0.2))
+	await _frames(2)
+	_check(_player.target == null and _player.container == loot, "toccato il cadavere: il pulsante apre lui")
+
 	# 4. Pulsante contestuale: il PG si china e si apre il Bottino; tocco sulla pelle = nello zaino, il cadavere resta
 	var panel: Control = _main.get_node("Hud/Root/LootPanel")
 	_player.gather()
@@ -110,6 +121,7 @@ func _run() -> void:
 		if panel.visible:
 			break
 	_check(panel.visible and panel.get_node("%LootTitle").text == "Lupo", "Bottino aperto chinandosi (%s)" % panel.get_node("%LootTitle").text)
+	stone.queue_free()
 	var index: int = loot.inventory.slots.find_custom(func(s): return s.item == HIDE)
 	_check(panel._slots[index].item == HIDE, "il pannello mostra la pelle")
 	_check(panel._slots[index]._get_drag_data(Vector2.ZERO) == index and panel._can_drop_on_bag(Vector2.ZERO, index), "la pelle si trascina sullo Zaino")

@@ -25,3 +25,22 @@ static func at_screen(viewport: Viewport, screen_pos: Vector2) -> Health:
 			best = health
 			best_distance = distance
 	return best
+
+
+## Il contenitore (cadavere) sotto `screen_pos`: la sua figura a terra, dalla base a mezzo metro d'altezza.
+static func container_at_screen(viewport: Viewport, screen_pos: Vector2) -> LootContainer:
+	var camera := viewport.get_camera_3d()
+	if not camera:
+		return null
+	var best: LootContainer
+	var best_distance := TOLERANCE_PX
+	for body: Node3D in viewport.get_tree().get_nodes_in_group(LootContainer.GROUP):
+		if camera.is_position_behind(body.global_position):
+			continue
+		var base := camera.unproject_position(body.global_position)
+		var top := camera.unproject_position(body.global_position + Vector3.UP * 0.5)
+		var distance := screen_pos.distance_to(Geometry2D.get_closest_point_to_segment(screen_pos, base, top))
+		if distance < best_distance:
+			best = LootContainer.of(body)
+			best_distance = distance
+	return best

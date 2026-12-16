@@ -138,12 +138,16 @@ func _is_tap(event: InputEvent) -> bool:
 			and click.device != InputEvent.DEVICE_ID_EMULATION
 
 
-## Tocco su un nemico = lo aggancia. Tocco altrove: niente (se un pulsante lasciasse passare il tocco
+## Tocco su un nemico = lo aggancia; su un cadavere = il pulsante contestuale apre quello. Tocco altrove: niente (se un pulsante lasciasse passare il tocco
 ## si perderebbe il bersaglio scelto); quello scelto si perde allontanandosi (Player.lose_range).
 func _pick_target(screen_pos: Vector2) -> void:
 	var health := Targeting.at_screen(get_viewport(), screen_pos)
 	if health:
 		_player.set_enemy_target(health, true)
+		return
+	var loot := Targeting.container_at_screen(get_viewport(), screen_pos)
+	if loot:
+		_player.choose_container(loot)
 
 
 ## Apre (o chiude) un pannello a schermo intero; aperto uno, l'altro si chiude.
