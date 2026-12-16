@@ -1,0 +1,12 @@
+outfit base raro «warden» (guardiano), staccato il 2026-12-16 dalla base del runekeeper v03 (stessi file, nomi interni cambiati); il runekeeper sarà questa base + piastre
+origine: concept outfit runekeeper v01 (art/concept/items/wear/runekeeper/); viste Klein sul corpo v09 (art/blender/items/wear/runekeeper/views/v09/, README); forma da Tripo HD con le parti, messa sul corpo v09 e divisa con tools/blender/tripo_outfit.py, ritoccata nel Blender dell'utente via MCP (references/outfit-intero.md, passo 4), pesi dalla pelle con export_wear
+descrizione: guanti di cuoio nero a polsino lungo, allungato verso il gomito angolo per angolo (sotto la manica senza fessure)
+v02 (2026-12-16): polsino stretto fino a 4 mm dentro la fine della manica (prima sporgeva sotto e dietro: blocco nero al taglio della manica), raccordo di 5 cm verso il polso, 39 vertici; forma ritoccata nel blend via MCP, portata sul capo colorato con tools/blender/wear_reshape_colored.py (UV e texture della v01)
+colore: texture da testo del set intero nella web app di Tripo (tripo/descrizione_tripo_runekeeper.txt; atlante 2048 per i 4 capi), tripo_set_align.py + tripo_uv_transfer.py, diviso con tools/blender/tripo_atlas_split.py --size 1024 --maps, parti coperte con tripo_set_fix_covered.py --max-dist 0.12
+rifinitura: tools/wear_tex_finish.py --clean (colore di Tripo intatto, bordi delle isole rifatti, ruvidità di Tripo con minimo 0,62, metallo 0; normal di Tripo) e ultratex_apply_color.py --orm --normal
+finitura: python tools/finish_wear.py <capo in tripo/fin_pulito/out_warden_v02> wear_bracers_warden --v 02
+risultato: 1.315 triangoli, texture 1024, hides hands, sleeve_end; WEAR ok, CHECK ok
+sorgenti: art/blender/items/wear/runekeeper/wear_outfit_runekeeper_tripo_src/ (blend tripo_outfit_groups.blend, set colorato tripo/runekeeper_set_text.glb, mappe tripo/maps, capi tripo/fin_pulito/out)
+versione alta: art/blender/items/wear/warden/wear_bracers_warden_male_model_v02_hires.glb (uguale al modello del gioco)
+prima: v01 (stessa texture, polsino largo); prima ancora capi wear_bracers_runekeeper v03, approvati il 2026-12-16 (v01 senza colore e v02 rifinita mai approvate); in git fino al commit 9fdfb50
+approvato dall'utente il 2026-12-16 (v01 tolta)

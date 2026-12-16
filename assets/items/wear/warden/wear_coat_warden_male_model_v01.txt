@@ -1,0 +1,11 @@
+outfit base raro «warden» (guardiano), staccato il 2026-12-16 dalla base del runekeeper v03 (stessi file, nomi interni cambiati); il runekeeper sarà questa base + piastre
+origine: concept outfit runekeeper v01 (art/concept/items/wear/runekeeper/); viste Klein sul corpo v09 (art/blender/items/wear/runekeeper/views/v09/, README); forma da Tripo HD con le parti, messa sul corpo v09 e divisa con tools/blender/tripo_outfit.py, ritoccata nel Blender dell'utente via MCP (references/outfit-intero.md, passo 4), pesi dalla pelle con export_wear
+descrizione: giaco trapuntato blu notte fino a metà coscia con strisce d'argento antico; manica allungata fino al polsino dei guanti, effetto seno tolto
+colore: texture da testo del set intero nella web app di Tripo (tripo/descrizione_tripo_runekeeper.txt; atlante 2048 per i 4 capi), tripo_set_align.py + tripo_uv_transfer.py, diviso con tools/blender/tripo_atlas_split.py --size 1024 --maps, parti coperte con tripo_set_fix_covered.py --max-dist 0.12
+rifinitura: tools/wear_tex_finish.py --clean (colore di Tripo intatto, bordi delle isole rifatti, ruvidità di Tripo con minimo 0,62, metallo 0; normal di Tripo) — tratti neri dipinti da Tripo tolti prima (coperto/coat_albedo_pulita.png) e ultratex_apply_color.py --orm --normal
+finitura: python tools/finish_wear.py <capo in tripo/fin_pulito/out_warden> wear_coat_warden --v 1
+risultato: 10.273 triangoli, guida 5000 (+105%: nota di wear_check, rimandata), texture 1024, hides torso, upperarm; WEAR ok, CHECK ok
+sorgenti: art/blender/items/wear/runekeeper/wear_outfit_runekeeper_tripo_src/ (blend tripo_outfit_groups.blend, set colorato tripo/runekeeper_set_text.glb, mappe tripo/maps, capi tripo/fin_pulito/out)
+versione alta: art/blender/items/wear/warden/wear_coat_warden_male_model_v01_hires.glb (uguale al modello del gioco)
+prima: capi wear_coat_runekeeper v03, approvati il 2026-12-16 (v01 senza colore e v02 rifinita mai approvate); in git fino al commit 9fdfb50
+approvato dall'utente il 2026-12-16

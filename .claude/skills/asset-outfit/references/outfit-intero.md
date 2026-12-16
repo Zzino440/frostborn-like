@@ -15,6 +15,11 @@ per Blender.
 4. **Texture alla fine, una per capo** con gli accessori dentro (un materiale per capo: niente chiamate di disegno in più sul telefono).
 La rarità si legge soprattutto dagli accessori: la stessa base può servire a più outfit. Il `raider` resta fatto tutto insieme.
 
+**Prima di partire: c'è già una base con lo stesso taglio?** In `art/wear_bases/` stanno forme di capi già sul corpo,
+ritoccate e approvate, senza colore (`warden`: giaco trapuntato lungo, guanti a polsino lungo, braghe aderenti, stivali
+alti). Se l'outfit nuovo ha quel taglio, si saltano i passi 1–4 e si parte dal colore (README della base). Proponilo
+all'utente col risparmio: niente viste, forma Tripo né ritocchi.
+
 ## 1. Viste dell'outfit (Klein, gratis)
 
 Sul render del corpo (`tools/blender/body_views.py`, scrive anche `body_views.txt` con le misure), con l'outfit intero:
@@ -304,6 +309,25 @@ colorato, json; atteso `SETALIGN` < 0,1 mm), poi per ogni capo `tools/blender/tr
 set: capo per capo l'ICP sbagliava fino a 26 mm (forme simmetriche).
 
 ## Problemi noti
+
+- **Ritocco di forma dopo il colore** (guanti e braghe `warden` v02, 2026-12-16): non si rifà il colore. Ritocca il capo
+  nel blend via MCP tenendo la mesh vecchia (`<capo>_v01_mesh`, fake user), salva dal Blender dell'utente le posizioni
+  mondo vecchie e nuove e le normali nuove (`.npy`), `export_wear` della forma nuova, poi
+  `tools/blender/wear_reshape_colored.py -- <capo colorato.glb> <vecchio.npy> <nuovo.npy> <normali.npy> <check nuovo.glb> <out.glb>`
+  (abbina i vertici per posizione, atteso «0 senza abbinamento»; pesi dei vertici spostati dal check nuovo) →
+  `finish_wear.py --v NN`. Aggiorna anche `art/wear_bases/<base>/` (capi e set da colorare, che deve combaciare col check).
+- **Guanto che sporge dalla manica** (blocco nero al taglio della manica nel gioco): il polsino era più largo della manica
+  sotto e dietro (7 contro 4,5 cm). Raggio della manica al taglio su 64 direzioni dall'asse dell'avambraccio, polsino
+  riportato 4 mm dentro fino al taglio e raccordato in 5 cm verso il polso, mai sotto pelle + 3 mm.
+- **Braghe senza stivali a forma di gambale** (squadrate, punta sul collo del piede, motivo dello stivale): sotto
+  `leg_cut` (0,452) le braghe con gli stivali non si vedono, quindi lì sono libere. Raggio dal fondo del ginocchio alla
+  pelle + 14 mm verso la caviglia, mai più larghe della fascia visibile dentro lo stivale (0,452–0,467, 4 mm dalla
+  parete: con un vincolo solo nella fascia restava una tacca, anello chiaro nel gioco), 6 giri di lisciatura, normali
+  lisce (Tripo le dà a facce piatte). Colore: `tools/blender/wear_repaint_below.py -- <in> <out> --below 0.49`
+  (colore, normal e ruvidità dalle braghe viste, anche nei margini delle isole: sotto il ginocchio le UV sono isolette
+  di un quadrato e col margine nero nel gioco si vede una griglia).
+- Uno script che importa due glb con scheletro e ne esporta uno: lo scheletro resta `Armature.001` e nel gioco il capo
+  esplode in triangoli enormi, con `WEAR ok` e `CHECK ok` (successo con `wear_reshape_colored.py`, ora lo rinomina).
 
 - `ultratex_apply_color.py --orm` su un glb che ha già la sua ORM (PBR rifatto sul set già con PBR): l'export glTF fonde
   le ORM vecchie e nuove in un PNG (tunica `seidr` v04: «orm-orm.002-orm», 0,5 MB invece di 65 kB). Riparti sempre dal set

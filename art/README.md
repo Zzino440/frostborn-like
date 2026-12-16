@@ -42,6 +42,7 @@ Esempi: `tool_pickaxe_base_concept_v01.png`, `tool_pickaxe_iron_model_v01.glb`, 
 ## Cosa va su git
 
 - **Su git (binari in LFS)**: concept approvati in `art/concept/` e tutto `assets/` (`.glb`, texture, icone) — solo versioni approvate.
+- **Basi dei capi** in `art/wear_bases/<base>/` (su git, LFS): forma approvata dei capi di un outfit, senza colore, sul corpo attuale, da ricolorare per outfit nuovi con lo stesso taglio (README nella cartella). Solo i `.glb`, il `.blend` resta in locale.
 - **Solo in locale**: `art/blender/` e ogni `.blend`, `comfy/output/` (output grezzi ComfyUI e TRELLIS.2). Pesanti e salvati spesso: in LFS consumerebbero lo spazio gratuito a ogni salvataggio. Vanno coperti con un backup esterno (cartella sincronizzata o disco).
 - Spazio LFS usato: GitHub → Settings → Billing and licensing → Usage.
 
