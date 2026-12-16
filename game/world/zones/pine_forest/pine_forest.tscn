@@ -25,8 +25,7 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_02.ogg" id="amb_gust_02"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_03.ogg" id="amb_gust_03"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_04.ogg" id="amb_gust_04"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/base/music_base_a_v01.ogg" id="music_a"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/base/music_base_b_v01.ogg" id="music_b"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/pine_forest/music_pine_forest_a_v01.ogg" id="music_a"]
 [ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="music_player"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
@@ -48,7 +47,7 @@ metadata/_edit_lock_ = true
 
 [node name="Music" type="Node" parent="."]
 script = ExtResource("music_player")
-tracks = Array[AudioStream]([ExtResource("music_b"), ExtResource("music_a")])
+tracks = Array[AudioStream]([ExtResource("music_a")])
 
 [node name="AmbientSound" type="Node" parent="."]
 script = ExtResource("ambience_player")

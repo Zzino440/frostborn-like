@@ -9,6 +9,8 @@ Flusso provato sulla base (`music_base_a/b_v01`, 2026-12-09). Prefisso `music_<m
 Indicazioni di suono, tag di riferimento e frasi: `art/style-guide.md` → "Musica (ACE-Step)". Leggila prima di scrivere i tag.
 Sono indicazioni, non divieti: il riferimento sono i due brani della base v01, e la skill non deve impedire di ottenere brani come quelli.
 
+**Via esterna (Lyria / app Gemini, provata sul bosco di pini 2026-12-16):** se l'utente genera lui con un'altra IA, scrivi il prompt come da style guide → "Via esterna", poi misura il file che ti manda (non puoi ascoltarlo: `ebur128` per LUFS e LRA, `showspectrumpic` per culmini, tagli e pulsazioni, durata e finale) e chiedi a lui il giudizio sul timbro. Approvazione e Godot come ai passi 4–5, con il prompt nel `.txt`.
+
 ## 1. Chiedere sempre, prima di generare
 Due domande, anche se la richiesta sembra chiara (AskUserQuestion):
 

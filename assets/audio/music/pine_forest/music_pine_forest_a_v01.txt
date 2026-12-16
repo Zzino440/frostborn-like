@@ -1,0 +1,10 @@
+Musica della zona bosco di pini, brano A. Google Lyria (app Gemini), strumentale, 199 s, La minore (stima da cromagramma), andamento lento senza percussioni.
+Generato dall'utente con questo prompt (secondo giro; il primo, troppo cinematico con culmine e pulsazione percussiva, è stato scartato):
+  Instrumental ambient orchestral music for wandering through a quiet, dark northern pine forest in a Nordic fantasy survival game. Atmospheric and mysterious, calm on the surface with a faint unease underneath. Background music that stays out of the way: no story arc, no build-up, no climax.
+  Very slow, free-flowing, around 60 BPM, minor key with suspended, unresolved harmonies. Long sustained low strings and soft string harmonics drifting slowly between chords. Occasional short, fragile motifs: a few notes on a solo cello or a low alto flute, then long silence. A soft distant choir breathing on a single low note, very far away, like mist. Faint cold wind texture in the background.
+  Sparse and spacious, lots of air between sounds. Dynamics stay soft and even throughout: the music changes in color, not in volume. No percussion, no drums, no rhythmic pulse.
+  Sound: real acoustic instruments, gentle human performance, soft attacks, notes that bloom and fade slowly, recorded in a large cold hall with long natural reverb. Instruments blend into one organic texture.
+  Avoid: percussion, drums, epic or cinematic build-ups, brass, fast rhythms, synths, electronic sounds, vocals with lyrics.
+Misure della sorgente: -14,5 LUFS, LRA 5,1 LU, nessun culmine, finale in dissolvenza; ostinato leggero in sottofondo (pulsazione ~117/min), approvato a orecchio dall'utente.
+Sorgente: Whispering_Pines_26050e67.mp3 (MP3 158 kbps, 48 kHz; solo in locale, caricato in chat il 2026-12-16).
+Conversione: ffmpeg loudnorm I=-16 TP=-1.5 LRA=11, OGG Vorbis q6, 48 kHz stereo.

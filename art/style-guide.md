@@ -193,8 +193,11 @@ Struttura: `[stile e riferimenti]` + `[umore e luogo]` + `[strumenti e sottofond
 - Ripetitivo → `temperature` 1.0, seed diverso, *slow evolving dynamics, gradual build and release*.
 ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no …" (lo farebbe comparire), si smette di nominarlo.
 
+**Via esterna: Google Lyria (app Gemini)** — la genera l'utente, noi scriviamo il prompt e misuriamo il file. Prompt descrittivo in inglese (frasi, non tag), senza nomi di giochi (descrivere le qualità), con una riga finale *Avoid: …* (qui i "no" funzionano). Parole come *tense, swells, heartbeat, epic, cinematic* portano culmini e percussioni: per un sottofondo atmosferico chiedere suoni tenuti, frammenti rari, *no story arc, no build-up, no climax*, *dynamics stay soft and even*, *no percussion*. Controllo sul file: LRA intorno a 4–6 LU come la base, nessun picco a metà nello spettrogramma. Esempio approvato: prompt in `assets/audio/music/pine_forest/music_pine_forest_a_v01.txt`.
+
 ## Storico decisioni
 
+- 2026-12-16 — musica: brano del bosco di pini fatto con Google Lyria (app Gemini) dall'utente, su nostro prompt; voluto **atmosferico, non cinematico** (scelta dell'utente dopo una prima versione con culmine e percussioni). Regole del prompt Lyria nella sezione "Musica".
 - 2026-12-16 — nuova categoria `build` (`environment/buildings`) per i pezzi della Costruzione, con lo stesso id del `.tres` (`build_chest_wood`); primo: il baule.
 - 2026-12-16 — anello a terra del contenitore a portata (cadavere, poi casse) **verde `#9cc27a`**, scelto dall'utente fra crema, bronzo, verde e ghiaccio; prendere dal Bottino = doppio tocco o trascinamento sullo Zaino, un tocco solo seleziona.
 - 2026-12-16 — icone degli oggetti che si trovano **solo nei contenitori** e non compaiono mai nel mondo (pelle e carne del lupo, scelta dell'utente): niente modello 3D, l'icona è il concept ritagliato (maschera BiRefNet di ComfyUI + `tools/icon_from_concept.py`, 256 px, margine 5 %). Gli oggetti che stanno anche nel mondo o in mano restano render del modello (regola del 2026-12-08).
