@@ -1,0 +1,8 @@
+# Pelle di lupo, giro 6 (giro 5 scartato: troppo rosa della pelle grezza, coda; serve solo pelle col pelo sopra, semplicissima)
+a single simple piece of raw wolf hide, one irregular rounded flat piece of thick animal skin lying on the ground with slightly curled uneven natural edges, entirely covered on top by thick natural shaggy grey wolf fur in grey, charcoal and pale cream tones, only a thin edge of dark brown raw leather skin visible at the border, simple flat shape with very few details, no pink, no flesh, no tail, no legs, no paws, no head, no straps, no ropes, no metal, no blood, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no grass, clean simple silhouette
+seed: 25871
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 1595c24e-e251-420d-9029-61d79e34c02b
+origine: giro 6, cand1 (giri 1-5 scartati: fagotto legato, rotolo con cinghie, pelli stese complesse, feltro, troppo rosa)
+file: comfy/output/1595c24e_000.png

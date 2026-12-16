@@ -1,0 +1,8 @@
+# Carne di lupo, giro 3 (giro 2 scartato: sembrava un prosciutto conservato; serve carne appena tagliata dal lupo)
+a single freshly butchered raw chunk of wild wolf meat, one irregular roughly hacked piece cut from the shoulder of an animal, uneven rough cut faces, dark lean deep red wild game meat with visible muscle fibres and a few thin pale sinews, a thin irregular layer of pale fat on one side, one short broken piece of white bone sticking out from one cut face, rustic natural hunted look, matte not glossy, not cured, not dried, not cooked, no rope, no twine, no fat cap, no blood drops, no plate, no board, no other objects, stylized-realistic 3D game asset for a dark nordic fantasy survival game, medieval fantasy loot item, believable natural materials, simplified chunky readable shapes, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no grass, clean silhouette
+seed: 84433
+batch: 4
+workflow: klein4b_t2i
+prompt_id: ea4debf7-8440-4a52-8efb-f5347b0b516a
+origine: giro 3, cand4 (giri 1 e 2 scartati: bordeaux plasticoso, poi prosciutto conservato)
+file: comfy/output/ea4debf7_003.png

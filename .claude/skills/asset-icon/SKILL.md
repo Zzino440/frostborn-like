@@ -26,6 +26,12 @@ Scrivi `<inbox>/params.txt`: origine (hires), script, eventuali note.
 2. Se la testa finisce in basso a sinistra, la versione alta è capovolta: va rifinita con `--flip` (passo 1), non si ruota l'icona.
 3. Niente approvazione senza ok esplicito: poi `asset-approve` (sezione "Icone").
 
+## Oggetti senza modello (solo nei contenitori)
+Pelle e carne del lupo (2026-12-16): niente 3D, l'icona viene dal concept approvato.
+1. `upload_file` del concept in ComfyUI; workflow API `LoadImage` → `LoadBackgroundRemovalModel` (`birefnet.safetensors`) → `RemoveBackground` → `MaskToImage` → `SaveImage`; la maschera esce in `Z:/Comfy-Desktop/ComfyUI-Shared/output/frostborn-like/`.
+2. `python tools/icon_from_concept.py <concept.png> <maschera.png> art/_inbox/<id>_icon/<id>_base_icon_cand1.png` (scrive anche `_check.png` a 256 e 64 px su fondo scuro).
+3. Approvazione come le altre (`asset-approve`, colonna Modello `n/a`), poi `icon` nel `.tres`.
+
 ## Problemi noti
 - **Vestiti** (glb di `asset-outfit`, capo in posa a braccia in T con lo scheletro): col set diagonale la tunica finiva
   storta → `--wear`: capo dritto girato di 3/4 (-25°), camera, luci e 256 px uguali; esclude le forme delle ossa

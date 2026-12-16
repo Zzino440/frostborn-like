@@ -13,7 +13,7 @@ Asset generati in locale: ComfyUI (immagini) → TRELLIS.2 (3D) → Blender (rit
 
 - `art/` — sorgenti di lavoro, ignorate da Godot (`.gdignore`). Convenzioni: `art/README.md`. Stile: `art/style-guide.md`.
 - `assets/` — file finali usati dal gioco.
-- `art/catalog.md` — stato di ogni oggetto+variante (concept, modello, icona). Ogni oggetto da inventario deve avere l'icona (render del modello 3D, non il concept).
+- `art/catalog.md` — stato di ogni oggetto+variante (concept, modello, icona). Ogni oggetto da inventario deve avere l'icona (render del modello 3D, non il concept; eccezione: gli oggetti che stanno solo nei contenitori, senza modello, hanno l'icona ritagliata dal concept con `tools/icon_from_concept.py`).
 - `comfy/workflows/` — workflow ComfyUI del progetto; `comfy/tools/prep.py` li prepara; `comfy/output/` output grezzi (`.gdignore`).
 - `.claude/skills/` — skill di progetto per gli asset.
 - `docs/ARCHITECTURE.md` — **visione del gioco**: flusso, cosa resta e cosa si azzera, sistemi e indice dei documenti per area (`world.md`, `gameplay.md`, `character.md`…). Leggila prima di lavorare su un sistema di gioco.

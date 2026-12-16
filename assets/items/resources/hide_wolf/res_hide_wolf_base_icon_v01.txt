@@ -1,0 +1,4 @@
+Origine: concept art/concept/items/resources/hide_wolf/res_hide_wolf_base_concept_v01.png (niente modello 3D: oggetto che sta solo nei contenitori, scelta dell utente del 2026-12-16)
+Maschera: ComfyUI LoadBackgroundRemovalModel (birefnet) -> RemoveBackground -> MaskToImage, file: comfy output frostborn-like/res_hide_wolf_icon_mask_00001_.png
+Script: python tools/icon_from_concept.py <concept> <maschera> <out> (margine 5%)
+Risultato: 256x256 PNG RGBA
