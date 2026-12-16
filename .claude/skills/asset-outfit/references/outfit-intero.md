@@ -309,6 +309,13 @@ colorato, json; atteso `SETALIGN` < 0,1 mm), poi per ogni capo `tools/blender/tr
 set: capo per capo l'ICP sbagliava fino a 26 mm (forme simmetriche).
 
 ## Problemi noti
+- **PG che cade dalla mappa con un capo indossato** (elmo `runekeeper` v01, 2026-12-16): la mesh nel `.glb` si chiamava
+  `wear_helmet_runekeeper_col` (dal file `_col` colorato di Tripo) e Godot, coi suffissi dei nomi attivi, crea uno
+  `StaticBody3D` per i nomi che finiscono in `_col`; attaccato alla testa, la capsula del PG ci si incastra e viene spinta
+  sotto il terreno. Nessun nome di mesh o nodo del capo deve finire in `_col`, `-col`, `_colonly`, `_convcol`, `_rigid`,
+  `_navmesh`, `_noimp`, `_occ` (togli il suffisso prima dell'export); per un `.glb` già approvato basta
+  `nodes/use_name_suffixes=false` nel suo `.import`. Controllo: nel viewer non deve esserci nessun `StaticBody3D` sotto il PG.
+
 - **Braghe di Tripo strappate in vita sotto il giaco** (braghe `warden` v02, 2026-12-16): Tripo fa la parte coperta dal giaco con lembi, buchi e colori a caso; indossate da sole si vedono. Rifatte come guscio dal corpo (bacino, coscia, stinco) portato sopra la forma delle braghe di Tripo, con il raggio preso solo dalla gamba dello stesso lato (sennò l'interno coscia si aggancia alla gamba opposta), sopra il cavallo una fascia ad anelli col massimo sui vicini (passa sopra la riga tra i glutei), poi colore e normal cotti dalle braghe di Tripo su un UV nuovo. Dettagli nel `.txt` di `wear_trousers_warden_male_model_v03`.
 
 - **Ritocco di forma dopo il colore** (guanti e braghe `warden` v02, 2026-12-16): non si rifà il colore. Ritocca il capo
