@@ -48,6 +48,12 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
   - ogni mappa (`GameMap`) ha la sua lista di versioni ammesse con un peso; `Ambience` ne sceglie una a caso a ogni ingresso (zone: nuova a ogni ingresso, coerente col reset; base: da decidere se salvarla);
   - lo stesso formato servirà poi per giorno/notte (passaggio graduale tra due versioni) e meteo (versione + effetti);
   - prima di chiuderla: controllare asset e vestiti sotto tutte le versioni, costo del glow e della nebbia su mobile → `docs/world.md` → "Luce di base".
+- [ ] **Rifiniture grafiche leggere** (2026-12-16; versioni «finte» degli effetti del renderer Forward+ che il Mobile non ha: valgono sul telefono e migliorano anche un'eventuale versione PC). In ordine di resa per costo; **ognuna si tiene solo se la misura sul telefono regge** (skill `prestazioni-telefono`, confronto prima/dopo):
+  1. **Occlusione cotta** nelle texture di rocce, ceppi e costruzioni (ombra nelle pieghe dipinta nel modello, costo zero in gioco): come per i vestiti con `tools/wear_tex_finish.py`, da estendere agli oggetti d'ambiente;
+  2. **Macchie di contatto** sotto tutto ciò che sta a terra (rocce, ceppi, costruzioni, lupi; decal o quad con sfumatura), come il «contatto a terra» del PG;
+  3. **Colore di riempimento per mappa** (luce ambiente dal cielo + riempimento caldo da terra, al posto della luce indiretta): da mettere nei `LightPreset` della voce «Luce dinamica per mappa» qui sopra;
+  4. **Bagliore (glow)**: accenderlo e misurarne il costo a risoluzione ridotta; serve a fuoco, minerali, effetti magici.
+  - Da non fare sul telefono: luce cotta (lightmap: zone generate e base che cambia), SSAO/SSIL/nebbia volumetrica in tempo reale (non ci sono nel renderer Mobile).
 
 - [ ] PG consolidato, seguito (2026-12-11; fatti gesti in `data/actions/`, clip di base nel `BodyProfile`, ingressi unici `equip` / `set_wear` → `docs/character.md` → "Dati"): `check_character.gd` controlli anche oggetti e gesti (gesto senza clip, `impact_time` o `chain_at` oltre la durata della clip, attrezzo senza gesto); `docs/character.md` diviso in specifica attuale e storico; misure dei gesti per corpo quando arriva il femminile; **raccolta per tipo di attrezzo**: `ResourceNode.tool` chiede l'oggetto esatto (`player.gd` → `_owns`), quindi un piccone di ferro oggi ha modello e gesto con un solo `.tres` ma non scava ancora la roccia.
 
