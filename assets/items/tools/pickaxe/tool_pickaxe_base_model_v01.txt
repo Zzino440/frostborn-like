@@ -1,0 +1,7 @@
+origine: art/concept/items/tools/pickaxe/tool_pickaxe_base_concept_v01.png
+workflow: trellis2_i2m (TRELLIS.2), comfy/tools/prep3d.py --seed 200 --tris 800 --tex 256
+finitura: tools/blender/finish_model.py 0.7 (lato lungo 0,7 m, origine al centro della base)
+risultato: 800 triangoli, 3 texture 256 (colore, ORM, normal), 0,56 x 0,70 x 0,10 m
+prompt_id: 9f392957-a448-4599-b63e-f55e6a56f995
+file: comfy/output/tool_pickaxe_3d_c2_800_00001.glb
+hires (per le icone, solo in locale): art/blender/items/tools/pickaxe/tool_pickaxe_base_model_v01_hires.glb (5000 tris, 1024) — file: comfy/output/tool_pickaxe_3d_c2_00001.glb
