@@ -1,0 +1,6 @@
+sturdy nordic storage chest for a viking base, rectangular box about twice as wide as it is deep, made of thick dark brown oak planks, slightly arched lid that is a separate part with a clear seam line between lid and box, lid closed, dark iron bands running over the lid and down the front and back, iron corner brackets with round rivets, a simple iron hasp and ring latch on the front center, an iron ring handle on each short side, the box stands flat on the ground on a low plank base, simple chunky shape, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 48213
+batch: 4
+workflow: klein4b_t2i
+prompt_id: e81bf1f0-11a2-462f-bfb4-6cee0ea4671d
+file: comfy/output/e81bf1f0_002.png

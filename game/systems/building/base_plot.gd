@@ -2,7 +2,8 @@ class_name BasePlot
 extends Marker3D
 ## Recinto della base (docs/gameplay.md → "Costruzione della base"): griglia di `cells`×`cells` caselle da CELL m
 ## centrata su questo nodo, alla sua quota (radura spianata da bake_base_draft.gd --plot).
-## Pavimenti sulle caselle, muri sui bordi (N = lato a -Z della casella, W = lato a -X) con un pavimento accanto.
+## Pavimenti sulle caselle, muri sui bordi (N = lato a -Z della casella, W = lato a -X) con un pavimento accanto,
+## bauli su una casella con pavimento (spot Vector3i(x, z, SPOT_CHEST), verso 0–3 di 90°, al massimo MAX_CHESTS).
 ## La scelta di casella e bordo è matematica di griglia sul piano del recinto, non fisica.
 ## Stato salvato da SaveGame (parte `base`): pezzi {piece, cell, edge, data}; `data` terrà il contenuto dei bauli.
 ## Personaggio nuovo (nessun pezzo salvato) = `starter_layout`, la casetta iniziale.
@@ -15,6 +16,8 @@ const CELL := 2.0
 const FLOOR_TOP := 0.03          ## i pezzi stanno su questa quota sopra il nodo (cima del pavimento)
 const EDGE_N := 0
 const EDGE_W := 1
+const SPOT_CHEST := 2            ## terza componente dello spot di un baule: Vector3i(x, z, SPOT_CHEST)
+const MAX_CHESTS := 4
 
 @export var cells := 12
 @export var pieces: Array[BuildPieceData] = []   ## tutto quello che si costruisce, nell'ordine del pannello
@@ -30,6 +33,7 @@ const EDGE_W := 1
 
 var floors: Dictionary[Vector2i, Node3D] = {}
 var walls: Dictionary[Vector3i, Node3D] = {}    ## (x, z, EDGE_N | EDGE_W)
+var chests: Dictionary[Vector3i, Node3D] = {}   ## (x, z, SPOT_CHEST); verso nella meta `turn`
 
 
 func _ready() -> void:
@@ -65,8 +69,12 @@ func edge_in_plot(edge: Vector3i) -> bool:
 	return edge.x >= 0 and edge.x <= cells and edge.y >= 0 and edge.y < cells
 
 
-func cell_transform(cell: Vector2i) -> Transform3D:
-	return Transform3D(Basis.IDENTITY, corner() + Vector3((cell.x + 0.5) * CELL, 0, (cell.y + 0.5) * CELL))
+func cell_transform(cell: Vector2i, turn := 0) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, turn * PI / 2), corner() + Vector3((cell.x + 0.5) * CELL, 0, (cell.y + 0.5) * CELL))
+
+
+static func is_chest(spot: Variant) -> bool:
+	return spot is Vector3i and spot.z == SPOT_CHEST
 
 
 func edge_transform(edge: Vector3i) -> Transform3D:
@@ -75,12 +83,22 @@ func edge_transform(edge: Vector3i) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, PI / 2), corner() + Vector3(edge.x * CELL, 0, (edge.y + 0.5) * CELL))
 
 
-## Dove va il pezzo per il punto toccato: casella (Vector2i) per i pavimenti, bordo (Vector3i) per i muri.
+## Dove va il pezzo per il punto toccato: casella (Vector2i) per i pavimenti, bordo (Vector3i) per i muri,
+## casella col terzo numero SPOT_CHEST per i bauli.
 func spot_at(piece: BuildPieceData, world: Vector3) -> Variant:
-	return cell_at(world) if piece.kind == BuildPieceData.Kind.FLOOR else edge_at(world)
+	match piece.kind:
+		BuildPieceData.Kind.FLOOR:
+			return cell_at(world)
+		BuildPieceData.Kind.CHEST:
+			var cell := cell_at(world)
+			return Vector3i(cell.x, cell.y, SPOT_CHEST)
+	return edge_at(world)
 
 
-func spot_transform(spot: Variant) -> Transform3D:
+## `turn` (0–3, quarti di giro) conta solo per i bauli.
+func spot_transform(spot: Variant, turn := 0) -> Transform3D:
+	if is_chest(spot):
+		return cell_transform(Vector2i(spot.x, spot.y), turn)
 	return cell_transform(spot) if spot is Vector2i else edge_transform(spot)
 
 
@@ -98,7 +116,7 @@ func check(piece: BuildPieceData, spot: Variant) -> String:
 ## Impronta del pezzo sul piano XZ (x, z globali): la casella, o il bordo con 0,3 m di spessore.
 func footprint(spot: Variant) -> Rect2:
 	var c := corner()
-	if spot is Vector2i:
+	if spot is Vector2i or is_chest(spot):
 		return Rect2(c.x + spot.x * CELL, c.z + spot.y * CELL, CELL, CELL)
 	if spot.z == EDGE_N:
 		return Rect2(c.x + spot.x * CELL, c.z + spot.y * CELL - 0.15, CELL, 0.3)
@@ -108,7 +126,7 @@ func footprint(spot: Variant) -> Rect2:
 ## Il punto (con un margine) sta sotto un pezzo costruito.
 func covers(world: Vector3, radius := 0.0) -> bool:
 	var p := Vector2(world.x, world.z)
-	for spots: Array in [floors.keys(), walls.keys()]:
+	for spots: Array in [floors.keys(), walls.keys(), chests.keys()]:
 		for spot in spots:
 			if footprint(spot).grow(radius).has_point(p):
 				return true
@@ -121,8 +139,11 @@ func reset_pieces() -> void:
 		node.queue_free()
 	for node in walls.values():
 		node.queue_free()
+	for node in chests.values():
+		node.queue_free()
 	floors.clear()
 	walls.clear()
+	chests.clear()
 	_load({})
 
 
@@ -131,6 +152,15 @@ func _check_grid(piece: BuildPieceData, spot: Variant) -> String:
 		if not in_plot(spot):
 			return "Fuori dal recinto"
 		return "Occupato" if floors.has(spot) else ""
+	if piece.kind == BuildPieceData.Kind.CHEST:
+		var cell := Vector2i(spot.x, spot.y)
+		if not in_plot(cell):
+			return "Fuori dal recinto"
+		if chests.has(spot):
+			return "Occupato"
+		if not floors.has(cell):
+			return "Serve un pavimento"
+		return "Massimo %d bauli" % MAX_CHESTS if chests.size() >= MAX_CHESTS else ""
 	if not edge_in_plot(spot):
 		return "Fuori dal recinto"
 	if walls.has(spot):
@@ -138,13 +168,17 @@ func _check_grid(piece: BuildPieceData, spot: Variant) -> String:
 	return "" if _has_floor_beside(spot, floors) else "Serve un pavimento accanto"
 
 
-func place(piece: BuildPieceData, spot: Variant) -> void:
+func place(piece: BuildPieceData, spot: Variant, turn := 0) -> void:
 	var node: Node3D = piece.scene.instantiate()
 	node.set_meta(&"piece", piece)
+	node.set_meta(&"turn", turn)
 	add_child(node)
-	node.global_transform = spot_transform(spot)
+	node.global_transform = spot_transform(spot, turn)
 	if spot is Vector2i:
 		floors[spot] = node
+	elif is_chest(spot):
+		chests[spot] = node
+		LootContainer.of(node).changed.connect(SaveGame.save_soon)   # il contenuto si salva come il resto della base
 	else:
 		walls[spot] = node
 	if _map():
@@ -152,7 +186,7 @@ func place(piece: BuildPieceData, spot: Variant) -> void:
 	_changed()
 
 
-## Pezzo costruito sotto il punto: prima un muro se il dito è vicino al suo bordo, poi il pavimento.
+## Pezzo costruito sotto il punto: prima un muro se il dito è vicino al suo bordo, poi il baule, poi il pavimento.
 func piece_at(world: Vector3) -> Variant:
 	var edge := edge_at(world)
 	var l := (world - corner()) / CELL
@@ -160,12 +194,23 @@ func piece_at(world: Vector3) -> Variant:
 	if walls.has(edge) and off < 0.25:
 		return edge
 	var cell := cell_at(world)
+	if chests.has(Vector3i(cell.x, cell.y, SPOT_CHEST)):
+		return Vector3i(cell.x, cell.y, SPOT_CHEST)
 	return cell if floors.has(cell) else null
+
+
+## "" = si può smantellare; altrimenti il motivo. Baule solo vuoto; pavimento non sotto un baule.
+func removal_block(spot: Variant) -> String:
+	if is_chest(spot):
+		return "" if LootContainer.of(chests[spot]).is_empty() else "Svuota il baule"
+	if spot is Vector2i and chests.has(Vector3i(spot.x, spot.y, SPOT_CHEST)):
+		return "C'è un baule"
+	return ""
 
 
 ## Pezzi che smantellare `spot` toglierebbe: lui e, per un pavimento, i muri che restano senza pavimento accanto.
 func removal(spot: Variant) -> Array:
-	if spot is Vector3i:
+	if spot is Vector3i:   # muro o baule
 		return [spot]
 	var rest := floors.duplicate()
 	rest.erase(spot)
@@ -191,12 +236,16 @@ func remove(spot: Variant) -> void:
 		node_at(s).queue_free()
 		if s is Vector2i:
 			floors.erase(s)
+		elif is_chest(s):
+			chests.erase(s)
 		else:
 			walls.erase(s)
 	_changed()
 
 
 func node_at(spot: Variant) -> Node3D:
+	if is_chest(spot):
+		return chests.get(spot)
 	return floors.get(spot) if spot is Vector2i else walls.get(spot)
 
 
@@ -207,6 +256,10 @@ func to_dict() -> Dictionary:
 	for edge in walls:
 		out.append({"piece": String(walls[edge].get_meta(&"piece").id), "cell": [edge.x, edge.y],
 				"edge": "N" if edge.z == EDGE_N else "W", "data": {}})
+	for spot in chests:   # dopo i pavimenti: al caricamento il pavimento sotto c'è già
+		var node := chests[spot]
+		out.append({"piece": String(node.get_meta(&"piece").id), "cell": [spot.x, spot.y],
+				"data": {"items": LootContainer.of(node).to_save(), "turn": int(node.get_meta(&"turn"))}})
 	return {"pieces": out}
 
 
@@ -223,8 +276,13 @@ func _load(base: Dictionary) -> void:
 		var edge: String = entry.get("edge", "")
 		var spot: Variant = Vector2i(int(c[0]), int(c[1])) if edge == "" \
 				else Vector3i(int(c[0]), int(c[1]), EDGE_N if edge == "N" else EDGE_W)
+		var data: Dictionary = entry.get("data", {}) if entry.get("data") is Dictionary else {}
+		if piece.kind == BuildPieceData.Kind.CHEST:
+			spot = Vector3i(int(c[0]), int(c[1]), SPOT_CHEST)
 		if _check_grid(piece, spot) == "":   # solo la griglia: lo stato del mondo si ripristina dopo (GameMap)
-			place(piece, spot)
+			place(piece, spot, int(data.get("turn", 0)) % 4)
+			if is_chest(spot) and data.get("items") is Array:
+				LootContainer.of(chests[spot]).load_saved(data["items"])
 
 
 func _map() -> GameMap:

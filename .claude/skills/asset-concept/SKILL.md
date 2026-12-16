@@ -19,6 +19,7 @@ Categoria → prefisso file e cartella (vedi `art/README.md`):
 | `plant` | `environment/plants` |
 | `rock` | `environment/rocks` |
 | `ore` | `environment/ores` |
+| `build` | `environment/buildings/<pezzo>` (pezzi della Costruzione, stesso id del `.tres` in `data/build/`: `build_chest_wood`; il baule ha il coperchio separato, da dire nel prompt con «separate part with a clear seam line»; primo: baule, 2026-12-16) |
 | `creature` | `creatures/<animale>` (nemici e animali; prompt: «standing calmly on all four legs in a neutral pose, legs straight and slightly apart, all four paws … clearly visible, mouth closed» + `FRAMING` con «single creature, whole body visible from nose to tail tip … side view in three-quarter profile»: zampe separate per scheletro e 3D. «a few old scars» dà tagli rossi freschi: evitarlo o toglierli con `asset-edit`. Primo: lupo, 2026-12-15) |
 | `ui` | `ui/<cosa>` (artwork non quadrati come quello di caricamento: `--width 1344 --height 768`; il PG va descritto capo per capo come nel concept dell'outfit, prima prova scartata perché era un vichingo qualsiasi) |
 | `wear` | `items/wear/<outfit>` (vestiti e armature; concept = outfit intero sul PG con `FRAMING_WEAR`, fronte e retro; inbox `wear_outfit_<outfit>`, file `wear_outfit_<outfit>_concept_candN.png`; regole in `docs/character.md` → "Outfit: capi, nomi e rarità"; un capo singolo per il 3D: inbox `wear_<capo>_<outfit>`, `FRAMING_WEAR_PIECE`; prompt e scarto dei candidati: `asset-outfit` → `references/archivio/strato-morbido.md` → «Concept del capo») |

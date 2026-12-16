@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/res_hide_wolf"
+        "frostborn-like/build_chest"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "# Pelle di lupo, giro 6 (giro 5 scartato: troppo rosa della pelle grezza, coda; serve solo pelle col pelo sopra, semplicissima)\na single simple piece of raw wolf hide, one irregular rounded flat piece of thick animal skin lying on the ground with slightly curled uneven natural edges, entirely covered on top by thick natural shaggy grey wolf fur in grey, charcoal and pale cream tones, only a thin edge of dark brown raw leather skin visible at the border, simple flat shape with very few details, no pink, no flesh, no tail, no legs, no paws, no head, no straps, no ropes, no metal, no blood, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no grass, clean simple silhouette"
+        "sturdy nordic storage chest for a viking base, rectangular box about twice as wide as it is deep, made of thick dark brown oak planks, slightly arched lid that is a separate part with a clear seam line between lid and box, lid closed, dark iron bands running over the lid and down the front and back, iron corner brackets with round rivets, a simple iron hasp and ring latch on the front center, an iron ring handle on each short side, the box stands flat on the ground on a low plank base, simple chunky shape, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        25871,
+        48213,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              25871,
+              48213,
               "fixed"
             ]
           },

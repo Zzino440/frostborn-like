@@ -14,3 +14,7 @@ pickup_stone_NN: FootstepsStoneDirt2/3 + FootstepsWetGravelStones2
 
 combat/ (tools/audio/build_dummy_hits.py: ritagliati, a strati, mono, sfumati)
 hit_dummy_NN: DesignedPunch1-4 + impactPlank_medium di Kenney (CC0) + un filo di GrassRip1/2
+
+chest/ (tools/audio/build_chest_sounds.py: ritagliati, mono, sfumati)
+chest_lid_open_01: OldDoorOpen (scatto + cigolio ravvicinati)
+chest_lid_close_01: OldDoorClose, 2 semitoni sotto

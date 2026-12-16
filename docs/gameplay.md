@@ -138,7 +138,7 @@ Prima versione della base (roadmap 4 e 7 di `TODO.md`), decisa con l'utente il 2
 - **Schermata**: `docs/ui.md` → "Costruzione".
 - **Prove headless**: `BasePlot` (casetta, regole, rimborso, ricarica) e giro completo in `main.tscn` (apri, piazza, smantella, chiudi, salvataggio su file di prova). Da provare con F5.
 
-### Bauli (deciso con l'utente il 2026-12-16, da costruire)
+### Bauli (deciso con l'utente il 2026-12-16; fatti il 2026-12-16, prova headless passata, da provare con F5)
 
 Prossimo anello del giro: alla morte si perde lo zaino, il baule è dove si mette al sicuro quello che si raccoglie.
 
@@ -154,6 +154,13 @@ Prossimo anello del giro: alla morte si perde lo zaino, il baule è dove si mett
 | Salvataggio | Contenuto in `base.pieces[].data`, stesso formato delle caselle dello zaino (già previsto, formato v1) | — | — |
 
 - **Assunto** (da tarare in gioco): costo 8 legno.
+- Suoni del coperchio (2026-12-16, scelti a orecchio dall'utente): apertura = scatto della serratura + cigolio ravvicinati (`OldDoorOpen` di Darkworld, 0,75 s, per stare nei 0,35 s del coperchio), chiusura = `OldDoorClose` 2 semitoni sotto (più «baule» che porta). Scartati: il cigolio da solo un tono sopra (andava, ma meno), i tonfi Kenney con o senza ferro. `tools/audio/build_chest_sounds.py` → `assets/third_party/darkworld/chest/`, `open_sound`/`close_sound` di `build_chest.gd` (player usa e getta sul bus `SFX`, `unit_size` 6). Il pannello suona anche la borsa dello Zaino all'apertura: da sentire con F5 se è troppo.
+
+Come è fatto (2026-12-16, branch `feature/chests`):
+- Il baule è un pezzo della griglia (`BuildPieceData.Kind.CHEST`, `data/build/build_chest_wood.tres`) che contiene un `LootContainer` (`keep`: si deposita anche, e vuoto non chiude il pannello), nel gruppo `containers`: il PG lo apre col pulsante contestuale come un cadavere. Scartata una classe `Chest` a parte: avrebbe duplicato contenitore, player e pannello.
+- `BasePlot`: posto del baule = `Vector3i(x, z, SPOT_CHEST)` sulla casella, `MAX_CHESTS` 4, verso 0–3 (meta `turn`); `removal_block` vieta di smantellare un baule pieno («Svuota il baule») e il pavimento sotto («C'è un baule»); il contenuto si salva da solo a ogni cambio (`changed` → `SaveGame.save_soon`).
+- Scena `game/systems/building/pieces/build_chest_wood.tscn`: modello `assets/environment/buildings/chest/build_chest_wood_model_v01.glb` (TRELLIS, coperchio separato con `tools/blender/split_lid.py`), `open_lid` col tween del coperchio e i suoni; il fantasma della Costruzione (layer 0) non entra fra i contenitori.
+- Prova headless: `tools/godot/test_chest.gd` (`CHEST ok`): regole di piazzamento e rotazione, pannello, deposita/prendi, coperchio e suoni, smantella e rimborso, salvataggio e morte.
 
 Da decidere (non in questa versione):
 - **Bauli potenziabili** (taglie o livelli) e **livello della base** (focolare/totem da potenziare) che allarga il recinto e alza il limite dei bauli.

@@ -1,0 +1,5 @@
+origine: art/concept/environment/buildings/chest/build_chest_wood_concept_v01.png
+workflow: trellis2_i2m, seed 200, --tris 2000 --tex 1024 (prompt_id a8b0aeaa, file: build_chest_3d_c2_00001.glb)
+finitura: finish_model.py 1.1 --no-upright; slim_model.py --tex 512; split_lid.py --cut 0.42
+risultato: 2268 tris, texture 512 JPEG, 1,10 x 0,86 x 0,70 m; oggetti Body e Lid (origine di Lid sul bordo dietro, apertura rotation.x negativa), materiale Interior scuro nel vano
+versione alta: nessuna (icona della Costruzione a linee)

@@ -12,6 +12,7 @@ const SIZE := 12
 
 var inventory := Inventory.new()
 var opened := false                    ## il PG ci ha già guardato dentro (minimappa: baule aperto); si salva
+var keep := false                      ## baule della base: si deposita anche, e vuoto non chiude il pannello
 
 
 ## Il PG si è chinato a guardare dentro.
@@ -54,6 +55,25 @@ func take_all(player: Node) -> void:
 	for i in inventory.slots.size():
 		if is_inside_tree():
 			take(i, player)
+
+
+## Sposta la casella `index` dello zaino del PG qui dentro: restituisce quanti pezzi sono entrati.
+func put(index: int, player: Node) -> int:
+	var slot: Inventory.Slot = player.inventory.slots[index]
+	if slot.is_empty():
+		return 0
+	var item := slot.item
+	var moved: int = slot.quantity - inventory.add_item(item, slot.quantity)
+	if moved > 0:
+		player.inventory.remove_item(item, moved)
+		changed.emit()
+	return moved
+
+
+## Deposita tutto lo zaino, finché c'è posto.
+func put_all(player: Node) -> void:
+	for i in player.inventory.slots.size():
+		put(i, player)
 
 
 func is_empty() -> bool:
