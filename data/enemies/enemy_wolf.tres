@@ -4,7 +4,12 @@
 [ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
 [ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="3"]
 [ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="4"]
-[ext_resource type="AudioStream" path="res://game/world/dummy/hit_sound_dummy.tres" id="5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_hurt.tres" id="5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_growl.tres" id="s_alert"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite.tres" id="s_bite"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite_flesh.tres" id="s_flesh"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_death.tres" id="s_death"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_howl.tres" id="s_howl"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
 
 [sub_resource type="Resource" id="bite"]
@@ -30,4 +35,9 @@ drops = Dictionary[ExtResource("6"), int]({
 ExtResource("3"): 1,
 ExtResource("4"): 1
 })
+alert_sound = ExtResource("s_alert")
+attack_sound = ExtResource("s_bite")
+bite_hit_sound = ExtResource("s_flesh")
 hit_sound = ExtResource("5")
+death_sound = ExtResource("s_death")
+idle_sound = ExtResource("s_howl")

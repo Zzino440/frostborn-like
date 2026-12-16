@@ -46,6 +46,12 @@ func _run() -> void:
 			and anim.get_animation(wolf.clip_run).loop_mode == Animation.LOOP_LINEAR, "clip ferma e corsa in loop")
 	_check(anim.current_animation == wolf.clip_idle, "da fermo: %s" % anim.current_animation)
 
+	# Suoni e particelle che il lupo mette nel genitore (AudioStreamPlayer3D usa e getta, ciuffo di pelo)
+	var heard: Array = []
+	wolf.get_parent().child_entered_tree.connect(func(n: Node) -> void:
+		if n is AudioStreamPlayer3D: heard.append(n.stream)
+		elif n.scene_file_path.ends_with("hit_fx_fur.tscn"): heard.append("fur"))
+
 	# 1. Un lupo a 8 m si avvicina e morde: 20 da nudo
 	_place(wolf.global_position + Vector3(8.0, 0.0, 0.0))
 	var bites: Array[float] = []
@@ -60,6 +66,9 @@ func _run() -> void:
 	_check(bites.size() == 1 and is_equal_approx(bites[0], 20.0), "morso da nudo = 20 (%s)" % [bites])
 	_check(anim.current_animation == &"enemy/attack", "mordendo: %s" % anim.current_animation)
 	_check(wolf.global_position.distance_to(wolf.home) > 4.0, "si è avvicinato")
+	var d: Resource = wolf.data
+	_check(d.alert_sound in heard and d.attack_sound in heard and d.bite_hit_sound in heard,
+			"suoni: ringhio all'avvistamento, morso, carne sul PG")
 
 	# 2. Con l'outfit base: 10,2
 	for item in _player.inventory.slots.map(func(s): return s.item).filter(func(it): return it and it.can_wear()):
@@ -74,11 +83,14 @@ func _run() -> void:
 	# 3. Due colpi di spada lo uccidono: il cadavere resta, con pelle e carne
 	health.reset()
 	_player.hold_item(SWORD)
+	heard.clear()
 	for i in 2:
 		var to: Vector3 = wolf.global_position - _player.global_position
 		_player.global_position = wolf.global_position - _flat(to).normalized() * 1.2
 		Melee.hit(_player, _flat(to), SWORD.attack)
 	_check(not wolf.health.is_alive() and wolf.state == DEAD, "2 colpi di spada uccidono il lupo")
+	_check(heard.count(wolf.data.hit_sound) == 1 and wolf.data.death_sound in heard and heard.count("fur") == 2,
+			"colpito: guaito una volta, morte, 2 ciuffi di pelo (%s)" % [heard])
 	await _frames(2)
 	_check(_player.enemy_target == null, "il cadavere non resta agganciato")
 	await _frames(90)

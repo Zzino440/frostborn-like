@@ -1,0 +1,30 @@
+wolf_*.ogg: versi del lupo montati a strati con tools/audio/build_wolf_sounds.py (2026-12-16).
+Sorgenti Freesound, anteprime HQ, tutte Creative Commons 0 (CC0 1.0), attribuzione non obbligatoria:
+401820 dog_growling_mono_4824.wav - Mystikuum - https://freesound.org/s/401820/
+122183 Dog Growling Snarling Grumbling - qubodup - https://freesound.org/s/122183/
+829986 Low dog growl - randbsoundbites - https://freesound.org/s/829986/
+830093 Jaw or teeth bite at air - Wigglesworth - https://freesound.org/s/830093/
+527489 Teeth Snapping.mp3 - LucasDuff - https://freesound.org/s/527489/
+160478 Dog's Yelping 7 - unfa - https://freesound.org/s/160478/
+827539 Dog Long Greeting Yelp - qubodup - https://freesound.org/s/827539/
+210440 20131202_dog whimper_ZoomH4nXY.wav - Soundscape_Leuphana - https://freesound.org/s/210440/
+752093 Malinois Dog Whining - qubodup - https://freesound.org/s/752093/
+500646 Cooper Creek solitary wolf howl - betchkal - https://freesound.org/s/500646/
+369589 howl.wav - taure - https://freesound.org/s/369589/
+399186 wolf 2.wav - genel - https://freesound.org/s/399186/
+853591 A body falling to the ground, with leaf crush - Wigglesworth - https://freesound.org/s/853591/
+504626 BODY FALL - V HVY - DIRT - leonelmail - https://freesound.org/s/504626/
+417994 Body fall.wav - DylanTheFish - https://freesound.org/s/417994/
+344409 Three Flesh Impacts.wav - jawbutch - https://freesound.org/s/344409/
+779805 Meaty Damage Impact - modusmogulus - https://freesound.org/s/779805/
+30931 rip_tear FLESH!.wav - aust_paul - https://freesound.org/s/30931/
+762900 Gore_Physical tear - gowoto - https://freesound.org/s/762900/
+540077 Meat Slap 1 - magnuswaker - https://freesound.org/s/540077/
+842231 dogs-fighting - rpardeza00 - https://freesound.org/s/842231/
+483190 Growling Dog 2.wav - SpaceJoe - https://freesound.org/s/483190/
+467701 monster bite - LucasDuff - https://freesound.org/s/467701/
+530995 Bite into flesh - surrogatemedia - https://freesound.org/s/530995/
+831735 Zombie Bite/Apple Bite/Bell Pepper Bite - Crimsonblaze - https://freesound.org/s/831735/
+445987 Horror / Zombie - Biting on bones - Breviceps - https://freesound.org/s/445987/
+
+In wolf_hurt_* c'e' anche DesignedPunch1-4 di Darkworld Audio - Survival Effects [Free] (uso commerciale, attribuzione non richiesta).

@@ -13,4 +13,11 @@ extends Resource
 @export var attack_interval := 1.6     ## secondi tra l'inizio di un morso e il successivo
 @export var windup := 0.38             ## secondi dall'inizio della clip del morso all'impatto
 @export var drops: Dictionary[ItemData, int] = {}   ## bottino nel cadavere
-@export var hit_sound: AudioStream
+@export_group("Suoni")                 ## bus SFX; docs/gameplay.md → «Suoni del lupo»
+@export var alert_sound: AudioStream    ## ti avvista e parte (ringhio)
+@export var attack_sound: AudioStream   ## parte col morso, impatto a `windup`
+@export var bite_hit_sound: AudioStream ## sul PG, solo se il morso lo prende (carne)
+@export var hit_sound: AudioStream      ## colpito ma vivo
+@export var death_sound: AudioStream    ## morte, già montata a tempo con la caduta della clip
+@export var idle_sound: AudioStream     ## ogni tanto da fermo, con la clip `Enemy.clip_idle_call` (ululato)
+@export var idle_sound_every := Vector2(25.0, 50.0)   ## secondi tra un verso da fermo e l'altro (a caso nell'intervallo)

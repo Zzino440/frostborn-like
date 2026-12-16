@@ -17,6 +17,8 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD }
 @export var clip_run := &"wolf_run_fight_forward"
 @export var clip_walk := &"wolf_walk_fight_forward"
 @export var clip_dead := &"wolf_dead"
+@export var clip_idle_call := &"wolf_idle1"   ## da fermo ogni tanto, col suono `EnemyData.idle_sound` (ululato)
+@export var hit_fx: PackedScene        ## particelle a ogni colpo (ciuffo di pelo), nel genitore verso chi colpisce
 @export var wake_range := 40.0         ## oltre questi metri dal PG, da fermo, non fa nulla
 @export var return_speed := 0.3        ## frazione di `speed` tornando al suo punto (cammina)
 @export var run_clip_speed := 4.4      ## m/s a cui i piedi di `clip_run` non scivolano (misurati sulla clip)
@@ -40,6 +42,7 @@ var _player: Node3D
 var _terrain: Terrain3D
 var _anim: AnimationPlayer
 var _cooldown := 0.0
+var _call_in := 0.0                    ## secondi al prossimo verso da fermo
 var _overlay := StandardMaterial3D.new()
 var _flash: Tween
 
@@ -70,6 +73,7 @@ func _ready() -> void:
 		_anim.add_animation_library(&"enemy", library)
 	_anim.play(clip_idle)
 	_anim.seek(randf() * _anim.current_animation_length, true)   # due lupi vicini non respirano insieme
+	_call_in = randf_range(data.idle_sound_every.x * 0.3, data.idle_sound_every.y)
 
 
 func _physics_process(delta: float) -> void:
@@ -93,6 +97,7 @@ func _physics_process(delta: float) -> void:
 			if prey and distance <= data.detect_range and _in_territory(0.0):
 				_set_state(State.CHASE)
 			_move(Vector3.ZERO, 0.0, delta)
+			_idle_call(delta)
 		State.CHASE:
 			if not prey or from_home > data.leash_range:
 				_set_state(State.RETURN)
@@ -123,6 +128,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _set_state(value: State) -> void:
+	if value == State.CHASE and state in [State.IDLE, State.RETURN]:
+		_play(data.alert_sound, self)   # ti ha visto: ringhia e parte
 	state = value
 	match state:
 		State.IDLE:
@@ -140,9 +147,24 @@ func _bite() -> void:
 	_cooldown = data.attack_interval
 	_anim.play(ATTACK_CLIP, 0.1)
 	_anim.queue(clip_idle)
+	_play(data.attack_sound, self)          # ringhio + schiocco, già a tempo con l'impatto
 	await get_tree().create_timer(data.windup, false).timeout
 	if state == State.ATTACK and is_inside_tree():
-		Melee.hit(self, global_basis.z, data.attack)
+		if Melee.hit(self, global_basis.z, data.attack) > 0:
+			_play(data.bite_hit_sound, _player)   # carne: solo se il morso prende
+
+
+## Da fermo, ogni tanto, il verso con la sua clip (il lupo ulula). Solo se il PG è entro `wake_range` (IDLE si
+## ferma prima, oltre): così non ulula nessuno lontano e fuori schermo.
+func _idle_call(delta: float) -> void:
+	_call_in -= delta
+	if _call_in > 0.0 or data.idle_sound == null:
+		return
+	_call_in = randf_range(data.idle_sound_every.x, data.idle_sound_every.y)
+	if _anim.has_animation(clip_idle_call):
+		_anim.play(clip_idle_call, 0.3)
+		_anim.queue(clip_idle)
+	_play(data.idle_sound, self)
 
 
 ## Il morso parte da qui: la portata del colpo meno un margine, così il muso arriva davvero.
@@ -191,7 +213,9 @@ static func _flat(v: Vector3) -> Vector3:
 
 func _on_damaged(amount: float, from: Vector3) -> void:
 	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * (health.bar_height + 0.8), amount)
-	_play_hit()
+	if health.is_alive():
+		_play(data.hit_sound, self)         # da morto suona `death_sound` (_on_died)
+	_spawn_hit_fx(from)
 	if _flash:
 		_flash.kill()
 	_overlay.albedo_color.a = flash_strength
@@ -203,24 +227,39 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 		_set_state(State.CHASE)
 
 
+## Ciuffo di pelo verso chi colpisce, all'altezza del corpo. Nel genitore: resta anche se il nemico sparisce.
+func _spawn_hit_fx(from: Vector3) -> void:
+	if hit_fx == null:
+		return
+	var toward := _flat(from - global_position)
+	toward = toward.normalized() if toward.length_squared() > 0.0001 else global_basis.z
+	var fx := hit_fx.instantiate() as Node3D
+	var parent := get_parent() as Node3D
+	var at := Transform3D(Basis.looking_at(toward), global_position + toward * 0.3 + Vector3.UP * 0.55)
+	fx.transform = parent.global_transform.affine_inverse() * at   # prima di entrare: le particelle partono subito
+	parent.add_child(fx)
+
+
 ## Player usa e getta nel genitore, come il manichino: il suono finisce anche se il nemico sparisce.
-func _play_hit() -> void:
-	if data.hit_sound == null:
+## `at` = nodo dove suona (il nemico, o il PG per la carne del morso).
+func _play(stream: AudioStream, at: Node3D) -> void:
+	if stream == null or at == null:
 		return
 	var p := AudioStreamPlayer3D.new()
-	p.stream = data.hit_sound
+	p.stream = stream
 	p.bus = &"SFX"
 	p.volume_db = hit_volume_db
 	p.unit_size = 6.0                      # la camera di gioco sta a ~14 m
 	p.finished.connect(p.queue_free)
 	get_parent().add_child(p)
-	p.global_position = global_position + Vector3.UP * 0.6
+	p.global_position = at.global_position + Vector3.UP * 0.6
 	p.play()
 
 
 func _on_died() -> void:
 	_anim.speed_scale = 1.0
 	_anim.play(clip_dead, 0.15)
+	_play(data.death_sound, self)           # guaito, caduta a 0,68 s, lamento
 	_become_corpse(data.drops)
 	state_changed.emit()
 
