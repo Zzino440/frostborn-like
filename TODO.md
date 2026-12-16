@@ -123,6 +123,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
   Perché: oggi gli impatti (piccone, accetta) usano campioni CC0 registrati con variazione in Godot (`AudioStreamRandomizer`); ACE-Step, che usiamo per la musica, non va bene per gli effetti (fa solo musica).
   Test: generare ~8 colpi di piccone su roccia, tenere i 3 migliori, ripulirli (taglio, dissolvenza di 2–5 ms) e confrontarli in gioco con F5 contro i campioni CC0. Se non si sente la differenza, usare la generazione anche per ambienti e loop (vento, fuoco, acqua), dove rende meglio.
   Licenza: Stability AI Community License (gratuita sotto 1 M$ di ricavi annui).
+  Prova 2026-12-16: morso del lupo con **Stable Audio 3.0 Medium Base** (template ComfyUI, categoria SFX, prompt scritto a mano, 2 s, 8 varianti in ~7 s): bocciati dall'utente, «brutti, sembrano dei Transformers» (versi metallici e sintetici). Peggio dei campioni Freesound: per i versi di animali restiamo su registrazioni CC0. Da riprovare semmai solo su ambienti e loop, o con MMAudio.
 
 ## Addon da valutare
 
