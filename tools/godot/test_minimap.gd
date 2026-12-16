@@ -1,6 +1,6 @@
 extends SceneTree
 ## Prova headless della minimappa (docs/ui.md → «Minimappa»): segnalini di alberi, rocce, giacimenti e lupi nella base,
-## lupo ucciso = baule chiuso, guardato dentro = baule aperto (salvato), svuotato = sparito; albero abbattuto = sparito;
+## lupo ucciso = teschio oro, guardato dentro = teschio spento (salvato), svuotato = sparito; albero abbattuto = sparito;
 ## pianta della casetta letta da BasePlot. In headless non c'è resa: il fondo dall'alto non si controlla qui.
 ## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_minimap.gd
 ## Esce con 0 se tutto passa (riga finale `MINIMAP ok`), 1 altrimenti.
@@ -12,8 +12,8 @@ const ICON_ROCK := preload("res://data/map_icons/map_icon_rock.tres")
 const ICON_IRON := preload("res://data/map_icons/map_icon_iron.tres")
 const ICON_COPPER := preload("res://data/map_icons/map_icon_copper.tres")
 const ICON_ENEMY := preload("res://data/map_icons/map_icon_enemy.tres")
-const ICON_CLOSED := preload("res://data/map_icons/map_icon_container.tres")
-const ICON_OPENED := preload("res://data/map_icons/map_icon_container_opened.tres")
+const ICON_CLOSED := preload("res://data/map_icons/map_icon_corpse.tres")
+const ICON_OPENED := preload("res://data/map_icons/map_icon_corpse_opened.tres")
 
 var _fails := 0
 var _main: Node
@@ -52,7 +52,7 @@ func _run() -> void:
 			rocks[str(n.deposit.id).trim_prefix("deposit_").replace("limestone", "rock")] += 1
 		else:
 			trees += 1
-	var wolves := map.get_node("Enemies").get_child_count()
+	var wolves := map.get_node("Enemies").get_children().filter(func(n): return n is CharacterBody3D).size()   # i suoni del lupo stanno lì accanto
 	print("  alberi %d, rocce %s, lupi %d; segnalini %s" % [trees, rocks, wolves, counts.values()])
 	_check(counts.get(ICON_TREE, 0) == trees and trees > 0, "alberi segnati: %d / %d" % [counts.get(ICON_TREE, 0), trees])
 	_check(counts.get(ICON_ROCK, 0) == rocks.rock, "rocce segnate: %d / %d" % [counts.get(ICON_ROCK, 0), rocks.rock])
@@ -77,15 +77,15 @@ func _run() -> void:
 	await create_timer(0.3).timeout
 	_check(is_equal_approx(minimap._radius_m, 20.0), "zoom vicino: %.1f m" % minimap._radius_m)
 
-	# 4. Lupo: ucciso = baule chiuso, guardato dentro = aperto (anche nel salvataggio), svuotato = via
+	# 4. Lupo: ucciso = teschio oro, guardato dentro = aperto (anche nel salvataggio), svuotato = via
 	var wolf: Node = map.get_node("Enemies").get_child(0)
 	var marker: Node = wolf.get_node("MapMarker")
 	wolf.health.damage(9999.0, wolf.global_position)
 	await _frames(2)
-	_check(marker.icon == ICON_CLOSED, "lupo morto = baule chiuso")
+	_check(marker.icon == ICON_CLOSED, "lupo morto = teschio oro")
 	var loot: Node = wolf.get_node("Loot")
 	loot.open()
-	_check(marker.icon == ICON_OPENED, "guardato dentro = baule aperto")
+	_check(marker.icon == ICON_OPENED, "guardato dentro = teschio spento")
 	_check(wolf.save_state().get("opened") == true, "«aperto» nel salvataggio")
 	loot.take_all(_player)
 	await _frames(2)
