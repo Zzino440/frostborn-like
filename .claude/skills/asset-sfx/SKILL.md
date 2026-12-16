@@ -54,6 +54,7 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 
 - **Gesti a strati validi in ogni mappa** (raccolta a mano, 2026-12-12): nel suono dell'oggetto solo il suo materiale (`hit_sound` della scena); terreno, corpo e borsa li aggiunge il codice riusando suoni che esistono già (passi del materiale sotto, fruscio di stoffa e colpo morbido dello Zaino). Così una mappa nuova non chiede suoni nuovi per quel gesto.
 
+- **Passi di una creatura** (lupo, 2026-12-16, `build_wolf_steps.py`): un suono solo per tutti i terreni (`EnemyData.step_sound`), suonato quando la clip di corsa o camminata supera un appoggio delle zampe (`Enemy.run_step_times` / `walk_step_times`). Al galoppo un colpo per coppia di zampe. Registrazione di zampe su foglie tagliata con `export_steps.py`; pezzi corti a crest alto: RMS -29 dB e volume nel player.
 - **Versi di una creatura** (lupo, 2026-12-16, `export_wolf_candidates.py` → `build_wolf_sounds.py`): le registrazioni le può cercare e scaricare Claude (con l'ok dell'utente su file e peso): ricerca Freesound col filtro CC0 dal browser, licenza controllata sulla pagina, anteprima `-hq.ogg` da `cdn.freesound.org` (l'originale chiede il login; per suoni di gioco basta). Versi composti a strati: un evento per suono (avvistamento, attacco, carne solo se colpisce, colpito, morte, verso da fermo) in `EnemyData`, montato a tempo con le clip (impatto del morso, caduta nella clip di morte). Tutti gli strati nella stessa stanza (convoluzione con una coda di rumore 0,35 s a -13 dB) + compressione leggera: senza, l'utente li sentiva «staccati».
 
 ## Problemi noti
@@ -74,3 +75,5 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - `$(python -c ...)` dentro gli argomenti di ffmpeg dava valori vuoti: calcola prima i numeri.
 - Il link firmato di Kenney dà 403 con curl: scaricare dal browser.
 - Test headless: "resources still in use at exit" è solo un artefatto del test.
+- Test headless: la posizione di un `AudioStreamPlayer3D` non avanza (resta a ~0,003 s) e `playing` non torna falso, quindi non si contano i suoni da lì. Conta le riproduzioni nuove: ogni `play()` crea un `get_stream_playback()` con un `get_instance_id()` diverso (`test_wolf.gd`, passi del lupo).
+- Tempi d'appoggio di una creatura Meshy in headless: `AnimationPlayer.seek` non muove le ossa e nemmeno le tracce applicate a mano in `_initialize`. Applica le tracce allo `Skeleton3D` in una funzione chiamata con `call_deferred`, poi `force_update_all_bone_transforms()`; l'appoggio è quando le dita (`frontToe.*`, `rearToe.*`) tornano al minimo dopo il volo.

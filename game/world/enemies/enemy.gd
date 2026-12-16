@@ -23,6 +23,11 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD }
 @export var return_speed := 0.3        ## frazione di `speed` tornando al suo punto (cammina)
 @export var run_clip_speed := 4.4      ## m/s a cui i piedi di `clip_run` non scivolano (misurati sulla clip)
 @export var walk_clip_speed := 0.9     ## idem per `clip_walk`: la clip gira a velocità vera ÷ questa
+## Secondi delle clip in cui le zampe toccano terra (`EnemyData.step_sound`), misurati sull'altezza delle dita.
+## Corsa al galoppo: un colpo per coppia di zampe, non uno per zampa (sarebbe un rullo).
+@export var run_step_times: PackedFloat32Array = [0.0, 0.27]
+@export var walk_step_times: PackedFloat32Array = [0.22, 0.52, 0.87, 1.1]
+@export var step_volume_db := -14.0
 @export var turn_speed := 10.0
 @export var flash_strength := 0.22
 @export var hit_volume_db := 0.0
@@ -46,6 +51,9 @@ var _cooldown := 0.0
 var _call_in := 0.0                    ## secondi al prossimo verso da fermo
 var _overlay := StandardMaterial3D.new()
 var _flash: Tween
+var _steps: AudioStreamPlayer3D
+var _step_clip := &""                  ## clip e posizione al tick prima, per vedere quando passa un appoggio
+var _step_pos := 0.0
 
 @onready var health: Health = $Health
 @onready var _model: Node3D = $Model
@@ -75,6 +83,14 @@ func _ready() -> void:
 	_anim.play(clip_idle)
 	_anim.seek(randf() * _anim.current_animation_length, true)   # due lupi vicini non respirano insieme
 	_call_in = randf_range(data.idle_sound_every.x * 0.3, data.idle_sound_every.y)
+	if data.step_sound:
+		_steps = AudioStreamPlayer3D.new()
+		_steps.stream = data.step_sound
+		_steps.bus = &"SFX"
+		_steps.volume_db = step_volume_db
+		_steps.unit_size = 6.0
+		_steps.max_polyphony = 2
+		add_child(_steps)
 
 
 func _physics_process(delta: float) -> void:
@@ -191,8 +207,29 @@ func _move(dir: Vector3, speed: float, delta: float) -> void:
 		move_and_slide()
 		_face(dir, delta)
 		var clip_speed := run_clip_speed if state == State.CHASE else walk_clip_speed
-		_anim.speed_scale = clampf(_flat(get_real_velocity()).length() / clip_speed, 0.3, 2.5)   # piedi attaccati a terra
+		var real_speed := _flat(get_real_velocity()).length()
+		_anim.speed_scale = clampf(real_speed / clip_speed, 0.3, 2.5)   # piedi attaccati a terra
+		if real_speed > 0.3:   # bloccato contro un muro: niente passi
+			_footsteps()
 	_snap()
+
+
+## Un passo quando la clip di corsa o camminata supera uno dei suoi appoggi (anche a cavallo del giro).
+func _footsteps() -> void:
+	if _steps == null:
+		return
+	var clip := _anim.current_animation
+	var pos := _anim.current_animation_position
+	if clip != _step_clip:
+		_step_clip = clip
+		_step_pos = pos
+		return
+	var times := run_step_times if clip == clip_run else walk_step_times if clip == clip_walk else PackedFloat32Array()
+	for t in times:
+		if (_step_pos < t and t <= pos) or (pos < _step_pos and (t > _step_pos or t <= pos)):
+			_steps.play()
+			break
+	_step_pos = pos
 
 
 func _face(dir: Vector3, delta: float) -> void:

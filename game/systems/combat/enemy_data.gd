@@ -19,5 +19,6 @@ extends Resource
 @export var bite_hit_sound: AudioStream ## sul PG, solo se il morso lo prende (carne)
 @export var hit_sound: AudioStream      ## colpito ma vivo
 @export var death_sound: AudioStream    ## morte, già montata a tempo con la caduta della clip
+@export var step_sound: AudioStream     ## zampe a terra, ai tempi `Enemy.run_step_times` / `walk_step_times`
 @export var idle_sound: AudioStream     ## ogni tanto da fermo, con la clip `Enemy.clip_idle_call` (ululato)
 @export var idle_sound_every := Vector2(25.0, 50.0)   ## secondi tra un verso da fermo e l'altro (a caso nell'intervallo)

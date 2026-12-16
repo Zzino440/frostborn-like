@@ -57,12 +57,19 @@ func _run() -> void:
 	var bites: Array[float] = []
 	health.damaged.connect(func(amount: float, _from: Vector3) -> void: bites.append(amount))
 	var ran := false
+	var steps := 0                          # passi: ogni play() del player dei passi crea una riproduzione nuova
+	var step_id := 0
 	for i in 360:
 		await physics_frame
 		ran = ran or anim.current_animation == wolf.clip_run
+		var playback: AudioStreamPlayback = wolf._steps.get_stream_playback() if wolf._steps.playing else null
+		if playback and playback.get_instance_id() != step_id:
+			steps += 1
+			step_id = playback.get_instance_id()
 		if not bites.is_empty():
 			break
 	_check(ran, "inseguendo corre (clip %s)" % wolf.clip_run)
+	_check(steps >= 3, "inseguendo si sentono i passi (%d)" % steps)
 	_check(bites.size() == 1 and is_equal_approx(bites[0], 20.0), "morso da nudo = 20 (%s)" % [bites])
 	_check(anim.current_animation == &"enemy/attack", "mordendo: %s" % anim.current_animation)
 	_check(wolf.global_position.distance_to(wolf.home) > 4.0, "si è avvicinato")

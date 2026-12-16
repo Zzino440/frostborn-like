@@ -10,6 +10,7 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite_flesh.tres" id="s_flesh"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_death.tres" id="s_death"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_howl.tres" id="s_howl"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_steps.tres" id="s_steps"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
 
 [sub_resource type="Resource" id="bite"]
@@ -40,4 +41,5 @@ attack_sound = ExtResource("s_bite")
 bite_hit_sound = ExtResource("s_flesh")
 hit_sound = ExtResource("5")
 death_sound = ExtResource("s_death")
+step_sound = ExtResource("s_steps")
 idle_sound = ExtResource("s_howl")
