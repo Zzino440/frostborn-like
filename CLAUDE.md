@@ -50,6 +50,7 @@ L'editor tiene in memoria `.tres` e `.tscn` e, salvando, li riscrive con la sua 
 | APK Android, prova sul telefono collegato e misura delle prestazioni (sonda `PerfProbe`, una cosa spenta alla volta, screenshot dal telefono) | `prestazioni-telefono` |
 
 Regole comuni:
+- Le skill di progetto qui sopra vengono prima delle skill generiche `blender-*` (plugin `blender-agent-skills`, attivo solo qui). Quelle servono come riferimento tecnico dentro i passi delle nostre (bake, UV, retopologia, ottimizzazione, controllo dell'export); non sostituiscono mai un flusso di progetto (es. vestiti → `asset-outfit` con `finish_wear.py`, `WEAR ok`, `CHECK ok`; non `blender-clothing`).
 - Prima di generare: `server_info` di comfy-mcp; ComfyUI deve essere avviato da Comfy Desktop (porta 8188). Se è spento, chiedi all'utente di avviarlo, non lanciarlo tu.
 - Non usare `set_workflow_slot` sui workflow Klein: sfasa i subgraph. Usa `comfy/tools/prep.py`, poi `validate_workflow` e `run_workflow`.
 - Stile e frasi di prompt vengono **solo** da `art/style-guide.md`. Mai nomi di giochi esistenti nei prompt di immagini e 3D (nei prompt musicali sì, come riferimento di stile).
