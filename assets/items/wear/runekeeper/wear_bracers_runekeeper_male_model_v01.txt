@@ -1,0 +1,10 @@
+bracciali dell'outfit epico «runekeeper» (custode delle rune): guanti warden v02 + un bracciale d'acciaio per avambraccio
+origine: concept outfit runekeeper v01; viste Klein dei soli bracciali sul manichino (art/blender/items/wear/runekeeper/bracciali/edit_keep_*.txt, seed 202 e 303) come riferimento di forma e colore; nessun credito (scelta dell'utente: Blender da script invece di Tripo)
+forma (MCP, tripo_outfit_groups.blend, collezione bracciali_runekeeper): tronco di cono costruito ad anelli attorno a B-forearm, raggio per angolo dal guanto e dalla manica visibile (raycast dall'esterno, +3 mm), mai più stretto verso il gomito, svasatura +9 mm al gomito; dal polso (5% dell'avambraccio) a sotto la fine della manica (54%), che ne copre l'orlo; orli rialzati di 4,5 mm alle due estremità; interno ad anelli che segue l'esterno 1,5 mm sotto (un interno a cono dritto usciva dall'esterno dove il braccio si allarga tardi: macchie marroni nell'icona); 32 lati, 576 facce per bracciale
+colore: texture 1024 disegnata (PIL): acciaio annerito e argento campionati dai pezzi del giaco runekeeper, righe incise vicino agli orli, 8 rune luminose (azzurro 70/190/255, forza 1,5); ruvidità 0,5 acciaio, 0,4 argento; metallo 0,6
+pesi: bracciale rigido su B-forearm (100%); guanto come warden v02, senza il polsino coperto dal bracciale (facce con un vertice oltre il 9% dell'avambraccio, spuntavano dalla cima)
+materiali: due (guanto 1024 di warden + bracciale 1024), come il giaco
+finitura: python tools/finish_wear.py art/blender/items/wear/runekeeper/bracciali/wear_bracers_runekeeper.glb wear_bracers_runekeeper
+risultato: 3.411 triangoli (guida mani 2.500, +36%), texture 1024, hides hands, sleeve_end; WEAR ok (pelle fuori 0; metallo stampato 0,00: WEAR legge solo il primo materiale), CHECK ok
+versione alta: art/blender/items/wear/runekeeper/wear_bracers_runekeeper_male_model_v01_hires.glb (uguale al modello del gioco)
+approvato dall'utente il 2026-12-16

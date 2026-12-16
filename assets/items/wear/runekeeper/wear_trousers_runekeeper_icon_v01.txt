@@ -1,0 +1,4 @@
+origine: art/blender/items/wear/runekeeper/wear_trousers_runekeeper_male_model_v01_hires.glb
+script: tools/blender/render_icon.py --wear
+risultato: 256x256 PNG RGBA
+approvata dall'utente il 2026-12-16

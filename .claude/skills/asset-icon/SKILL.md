@@ -48,6 +48,7 @@ Pelle e carne del lupo (2026-12-16): niente 3D, l'icona viene dal concept approv
   e la fascia incisa diventano cuoio.
 - **Parte coperta dipinta come l'altro capo** (braghe `seidr` v03: il fondo dentro gli stivali, colorato da Tripo come lo
   stivale, nell'icona sembrava un gambale): `--wear --hide-covered` toglie i pezzi `wear_part_*` (di `split_wear.py`).
+- **Polsino del guanto sotto la manica dipinto come la manica** (guanti `warden`, 2026-12-16): con `--pair` si vedeva un manicotto blu e arancio. Per l'icona si usa una copia del guanto senza le facce oltre il 9% dell'avambraccio (da `B-hand` verso il gomito), fatta con `art/blender/items/wear/warden/icone/icon_prep.py gloves`; il modello del gioco non si tocca.
 - Oggetti che si riconoscono dalla faccia in testa (tronchetto: sezione tonda con gli anelli): col set fisso la faccia quasi non si vede. `render_icon.py … --toward 40` inclina la testa verso la camera; il resto del set non cambia. Non usarlo per attrezzi e armi.
 - **Lame e oggetti piatti** (spada, 2026-12-14): il set ruota di 30° sul proprio asse dando per scontato che la faccia larga stia lungo X; la spada aveva il piatto della lama a 43° e usciva di taglio (una linea a 64 px). Gira la versione alta sul suo asse (Z) finché la faccia larga sta lungo X, poi rifai il render: il set non si cambia.
 - Percorsi relativi a Blender: i render finiscono altrove (`FileNotFoundError`): usa percorsi assoluti.

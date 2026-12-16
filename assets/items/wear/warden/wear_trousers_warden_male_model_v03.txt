@@ -1,0 +1,10 @@
+outfit raro «warden»: braghe aderenti scure con cintura, rifatte il 2026-12-16 perché la v02 indossata senza giaco aveva lembi strappati, buchi sui fianchi e dietro e la vita a colori casuali (Tripo le aveva fatte pensando al giaco sopra)
+forma (MCP, tripo_outfit_groups.blend, collezione braghe_warden_v03): guscio preso dal corpo v09 (body_pelvis + body_thigh + body_shin, saldati), dalla caviglia (0,08) a 0,90; ogni vertice spostato lungo la normale fin sopra le braghe v02 (gamba e wear_part_leg_end) + 2 mm (minimo 3 mm), solo se il raggio colpisce la gamba dello stesso lato (sennò l'interno coscia si agganciava alla gamba opposta: lama tra le gambe), 11 mm dove le v02 erano strappate; sopra il cavallo (da 0,90) fascia ad anelli attorno al bacino, raggio dal corpo (bacino e torso) col massimo su ±3 vertici, così la stoffa passa sopra la riga tra i glutei; cima inclinata come il bordo del bacino (z = 1,091 + 0,117·y), orlo a 4 mm dalla pelle; zona sopra 0,80 lisciata solo verso l'esterno
+pesi: dal corpo (copiati coi vertici); fascia sopra 0,90 dal vertice più vicino di bacino e torso
+UV: Smart UV Project (angolo 66°, margine 0,006); texture 1024: colore e normal cotti in Cycles dalle braghe v02 (selected to active, cage 3 cm); sopra 0,74–0,80 sfumati verso la stoffa liscia (mediana del colore delle gambe 26/26/21 + rumore) e normal piatta; cintura di cuoio (42/31/22) negli ultimi 3,8 cm con fibbia di ferro davanti; ORM: ruvidità 0,85 stoffa, 0,7 cuoio, 0,4 fibbia (metallo 0,6); script in art/blender/items/wear/warden/braghe_v03/ (comp.py)
+finitura: python tools/finish_wear.py art/blender/items/wear/warden/braghe_v03/wear_trousers_warden.glb wear_trousers_warden --v 03
+risultato: 2.355 triangoli (guida 3000), texture 1024, un materiale, hides pelvis, thigh, shin; WEAR ok (pelle fuori 0), CHECK ok
+differenze: le toppe scure sulle cosce vengono dalla v02; orlo alla caviglia un po' irregolare (dentro gli stivali)
+versione alta: art/blender/items/wear/warden/wear_trousers_warden_male_model_v03_hires.glb (prima del taglio di wear_part_leg_end)
+prima: v02 (resta in assets come ripiego)
+approvato dall'utente il 2026-12-16

@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
-[ext_resource type="PackedScene" path="res://assets/items/wear/warden/wear_trousers_warden_male_model_v02.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/warden/wear_trousers_warden_male_model_v03.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/warden/wear_trousers_warden_icon_v01.png" id="4"]
 
 [resource]
 script = ExtResource("1")
 id = &"wear_trousers_warden"
+icon = ExtResource("4")
 kind = 3
 display_name = "Braghe del guardiano"
 description = "Braghe nere aderenti."

@@ -1,0 +1,12 @@
+giaco dell'outfit epico «runekeeper» (custode delle rune): giaco warden v01 + pezzi rigidi (pettorale, cintura con placca, spallacci, collo di pelliccia)
+origine: concept outfit runekeeper v01; viste Klein dei soli pezzi sulle viste vestite v09, poi senza manichino (art/blender/items/wear/runekeeper/giaco_pezzi/, README: prompt, seed, scarti)
+forma dei pezzi: Tripo multi-vista HD v3.1 con le parti (balanced), senza quad e senza texture, task 01a27ffc-80f0-7deb-b645-a8dcdab7f11b, ~45 crediti (primo tentativo con quad fallito); 23 parti, 29.614 tris
+sul giaco via MCP (tripo_outfit_groups.blend, collezioni giaco_pezzi_runekeeper e giaco_runekeeper_unito): -90° su z, scala 0,761 dalla larghezza nelle viste, cima a 1,729 m; Decimate a 10.170 tris con normali dalla versione alta (scelto dall'utente dopo il confronto con 5.367)
+colore dei pezzi: Tripo da immagini (viste senza manichino davanti/dietro), 2K, delight, original_image (01a28009-8fb3-7e39-aec9-c5c96e0680d2) + PBR (01a2800b-12ac-79ce-bcae-024e8f635188), ~15 crediti; texture 1024, metallo x0,75 (da 0,79 a 0,60), ruvidità minima 0,5 sull'acciaio, 3 piastre grigio chiaro dei fianchi scurite, rune emissive (maschera stretta blu-rosso > 120 e verde-rosso > 70, azzurro 70/190/255, forza 1,5)
+giaco: warden v01 (versione alta) senza 1.190 facce sotto corazza, cintura e collo (non sotto gli spallacci); due materiali (giaco 1024 + pezzi 1024, scelta dell'utente)
+pesi dei pezzi: per faccia dal pezzo d'origine; corazza, cintura e piastrine dalla pelle senza braccia, cosce e testa; collo 75% B-chest + 25% B-neck; spallacci sfumati lungo x (dentro petto + spalla, fuori 65% braccio + 35% spalla); collo di pelliccia lisciato (Taubin, denti di sega di Tripo)
+finitura: python tools/finish_wear.py art/blender/items/wear/runekeeper/giaco_pezzi/wear_coat_runekeeper.glb wear_coat_runekeeper --v 01
+risultato: 19.579 triangoli (guida torso 5.000, tenuto dall'utente), texture 1024, hides torso, upperarm; WEAR ok (pelle fuori 1; metallo stampato 0,00: WEAR legge solo il primo materiale, i pezzi sono a 0,60), CHECK ok
+differenze dal concept: nessuna runa sulla gonna; schegge sottili rimaste sopra le spalle dietro il collo
+versione alta: art/blender/items/wear/runekeeper/wear_coat_runekeeper_male_model_v01_hires.glb (uguale al modello del gioco)
+approvato dall'utente il 2026-12-16

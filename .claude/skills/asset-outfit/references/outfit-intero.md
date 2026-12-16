@@ -309,6 +309,7 @@ colorato, json; atteso `SETALIGN` < 0,1 mm), poi per ogni capo `tools/blender/tr
 set: capo per capo l'ICP sbagliava fino a 26 mm (forme simmetriche).
 
 ## Problemi noti
+- **Braghe di Tripo strappate in vita sotto il giaco** (braghe `warden` v02, 2026-12-16): Tripo fa la parte coperta dal giaco con lembi, buchi e colori a caso; indossate da sole si vedono. Rifatte come guscio dal corpo (bacino, coscia, stinco) portato sopra la forma delle braghe di Tripo, con il raggio preso solo dalla gamba dello stesso lato (sennò l'interno coscia si aggancia alla gamba opposta), sopra il cavallo una fascia ad anelli col massimo sui vicini (passa sopra la riga tra i glutei), poi colore e normal cotti dalle braghe di Tripo su un UV nuovo. Dettagli nel `.txt` di `wear_trousers_warden_male_model_v03`.
 
 - **Ritocco di forma dopo il colore** (guanti e braghe `warden` v02, 2026-12-16): non si rifà il colore. Ritocca il capo
   nel blend via MCP tenendo la mesh vecchia (`<capo>_v01_mesh`, fake user), salva dal Blender dell'utente le posizioni
@@ -337,3 +338,41 @@ set: capo per capo l'ICP sbagliava fino a 26 mm (forme simmetriche).
   `glTF_not_exported`; resta anche il suo layer UV. Importa solo in modalità oggetto, e controlla vertici e UV del capo.
 - Export di Tripo fermo in coda: passo 2.
 - Texture a macchie: layer UV rimasto nel glb dato a Tripo (passo 6 B).
+- **Pezzo rigido da Tripo (elmo `runekeeper`, 2026-12-16)**: multi-vista HD v3.1 quad senza texture (~20 crediti) dalle
+  viste Klein sulla testa v09 (`art/blender/items/wear/runekeeper/elmo/README.txt`); Tripo lo fa guardare verso +X e
+  l'importatore glTF di Blender usa `rotation_mode` QUATERNION: impostare `rotation_euler` non fa nulla finché non passi
+  a `XYZ`. Scala uniforme e posizione misurate sulla testa (raggi dalla testa: nessuna parte fuori, salvo le fessure),
+  Decimate con normali trasferite dall'originale, peso tutto su `B-head`. Colore: strada B (mesh senza UV, face +X,
+  `skip_normalization`), torna con la stessa mesh: si rimette a posto con l'ingombro. Elmo chiuso: `hides` solo `hair`
+  (il collo sta in `body_head` e scende sotto l'elmo: con `head` si apre un buco).
+- **`Image.reload()` di un'immagine venuta da un glb** ricarica quella impacchettata (2048 di Tripo), non il file che hai
+  riscritto: carica il file nuovo con `bpy.data.images.load` e mettilo nel nodo.
+- **Rune luminose**: maschera di emissione dai glifi già dipinti da Tripo sulla fascia (pixel con blu−rosso > 52 e
+  verde−rosso > 30 dentro le facce della fascia), colore azzurro ghiaccio, nodo Emission Color, forza 3.
+- **Pezzi rigidi sopra un capo da Tripo (giaco `runekeeper`, 2026-12-16)**: viste Klein dei soli pezzi (poi senza
+  manichino), Tripo HD v3.1 **con le parti e senza quad** (parti + quad: il task fallisce), Decimate con normali dalla
+  versione alta (10.170 tris, sotto si vedevano bozzi), colore Tripo da immagini, capo unito con **due materiali**
+  (scelta dell'utente: niente atlante). Cosa ha dato problemi:
+  - pesi copiati **vertice per vertice** dai pezzi grigi a quelli colorati: qualche vertice dello spallaccio prende il
+    peso del collo e la faccia si allunga in una fascia. Copiali **per faccia** (ogni faccia al pezzo più vicino, i
+    vertici prendono i pesi di quel pezzo);
+  - spallaccio rigido al 65% sul braccio: Tripo lo fa arrivare sul petto e a braccia giù si alza «a tenda». Pesi
+    sfumati lungo x: dentro (|x| < 0,15 m) petto + spalla, fuori (|x| > 0,25 m) 65% braccio + 35% spalla;
+  - facce del giaco sotto i pezzi: toglile solo sotto quelli che stanno col busto (corazza, cintura, collo), non sotto
+    gli spallacci (a braccia giù resta il buco nella manica);
+  - collo di pelliccia a denti di sega (forma di Tripo): lisciatura Taubin (10 passi, 0,5/−0,53) dei soli vertici del
+    collo, il pelo resta nella texture;
+  - metallo di Tripo 0,79 sui pezzi: scalato a 0,60 (`WEAR` legge solo il primo materiale e stampa 0,00);
+    ruvidità minima 0,5 sull'acciaio (era uno specchio); fasce grigio chiaro dei fianchi scurite in texture;
+  - rune: maschera stretta (blu−rosso > 120, verde−rosso > 70, niente sfocatura), forza 1,5: con la maschera larga
+    e forza 3 in Godot erano macchie bianche.
+- **Pezzo rigido semplice senza generazione (bracciali `runekeeper`, 2026-12-16)**: se nelle viste Klein il pezzo è un
+  solido semplice (cono, anello, fascia), costruirlo in Blender da script costa zero crediti e viene più pulito di
+  Tripo (pezzo piccolo nelle viste, ~120 px). Anelli attorno all'osso (`B-forearm`), raggio per angolo con raycast
+  **dall'esterno verso l'asse** sui capi sotto (coi vertici soli i buchi erano tanti: mesh rade), solo sulla parte
+  visibile in gioco (manica senza `wear_part_sleeve_end`), mai più stretto verso il gomito, orli rialzati alle
+  estremità, interno chiuso; UV cilindrica, texture disegnata coi colori campionati dagli altri pezzi; peso rigido
+  sull'osso. L'orlo di sopra va fin sotto la fine della manica, sennò resta una fessura di pelle.
+  L'interno va ad anelli sotto l'esterno, non a cono dritto (usciva dove il braccio si allarga); il polsino del capo
+  sotto, coperto dal bracciale, si toglie (spuntava dalla cima nell'icona `--pair`).
+

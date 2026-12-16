@@ -1,0 +1,13 @@
+elmo chiuso dell'outfit epico «runekeeper» (custode delle rune), primo pezzo dopo la base warden
+origine: concept outfit runekeeper v01; viste Klein 4B edit sulla testa del corpo v09 (art/blender/items/wear/runekeeper/elmo/, README: prompt, seed, scarti), busto tolto (ghost_front/side/back.png)
+forma: Tripo multi-vista HD v3.1 quad senza texture (davanti, sinistra, dietro), task 01a27fdd-a0b3-7940-9cd0-b1edf7d0757e, ~20 crediti; comfy/output/tripo/tripo_helmet_runekeeper.glb (19.926 tris)
+messo sulla testa nel Blender dell'utente via MCP (tripo_outfit_groups.blend, collezione elmo_runekeeper): girato di -90° (Tripo guarda verso +X), scala uniforme 0,295, 4,8 cm in avanti (il naso usciva), cima a 1,905 m
+ritocchi approvati: Decimate a 3.499 tris (simmetria, normali trasferite dall'alto); parte sotto la fascia allungata di 4 cm (bordo da 1,61 a 1,57 m: mento e barba uscivano)
+colore: Tripo da immagini (strada B) sulle tre viste ghost, 2K, delight, original_image (task 01a27fed-5497-7dda-adb3-15a48a4ffa86, ~10 crediti) + PBR (01a27fee-9857-799a-85e3-9096f178d804, ~5 crediti), export GLB 2048 comfy/output/tripo/tripo_helmet_runekeeper_pbr2k.glb; stessa mesh, rimessa a posto con l'ingombro
+texture 1024; metallo scalato x0,9 (da 0,60 a 0,54, tetto WEAR); rune: emissione azzurro ghiaccio dai glifi dipinti da Tripo sulla fascia (blu-rosso > 52, verde-rosso > 30), forza 3; peso tutto su B-head
+finitura: python tools/finish_wear.py art/blender/items/wear/runekeeper/elmo/check/wear_helmet_runekeeper_col.glb wear_helmet_runekeeper --v 01
+risultato: 3.499 triangoli, texture 1024, metallo 0,54, hides hair (non head: il collo sta in body_head e scende sotto l'elmo); WEAR ok (pelle fuori 1), CHECK ok
+differenze dal concept: rune solo davanti e ai lati (il retro le aveva perse nelle viste); dalle fessure si vedono gli occhi
+versione alta: art/blender/items/wear/runekeeper/wear_helmet_runekeeper_male_model_v01_hires.glb (colore e normal 2048)
+scartato: elmo Meshy dell'utente (Meshy_AI_Runebound_Knight_Helm, cresta migliore, scelto Tripo dall'utente)
+approvato dall'utente il 2026-12-16

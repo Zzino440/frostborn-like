@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/runekeeper/wear_coat_runekeeper_icon_v01.png" id="4"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/runekeeper/wear_coat_runekeeper_male_model_v01.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"wear_coat_runekeeper"
+kind = 3
+display_name = "Giaco del custode delle rune"
+description = "Giaco trapuntato blu notte con pettorale e spallacci d'acciaio annerito incisi di rune azzurre, collo di pelliccia bianca."
+icon = ExtResource("4")
+rarity = 3
+slot = 1
+wear_male = ExtResource("3")
+hides = PackedStringArray("torso", "upperarm")

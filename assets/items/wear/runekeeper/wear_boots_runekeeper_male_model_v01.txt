@@ -1,0 +1,11 @@
+stivali dell'outfit epico «runekeeper» (custode delle rune): stivali warden v01 + uno schiniere d'acciaio sul davanti di ogni stinco
+origine: concept outfit runekeeper v01 e viste vestite v09 (rk09_dress_front/back) come riferimento; nessun credito (Blender da script, come i bracciali)
+forma (MCP, tripo_outfit_groups.blend, collezione schinieri_runekeeper): piastra di 160° attorno a B-shin (davanti), anelli dal 13% all'80% dello stinco (dalla cima dello stivale a sopra la caviglia), raggio per angolo dallo stivale con raycast dall'esterno (+4 mm, massimo su una finestra lungo lo stinco, lisciato), punta di 1,8 cm verso il ginocchio sul davanti, orli rialzati su tutti i lati, interno con gli stessi anelli dell'esterno, 2,5 mm sopra lo stivale (con meno anelli usciva dall'esterno vicino alla caviglia: macchia marrone nell'icona), fianchi chiusi; 622 facce per schiniere
+colore: texture 1024 disegnata (PIL): acciaio annerito e argento dei pezzi del giaco, bordo d'argento sui quattro lati con righe incise, una runa luminosa in alto (azzurro 70/190/255, forza 1,5); ruvidità 0,5 acciaio, 0,4 argento; metallo 0,6
+pesi: schiniere rigido su B-shin (100%); stivale come warden v01
+materiali: due (stivale 1024 di warden + schiniere 1024)
+finitura: python tools/finish_wear.py art/blender/items/wear/runekeeper/schinieri/wear_boots_runekeeper.glb wear_boots_runekeeper
+risultato: 4.214 triangoli (guida piedi 2.500, +69%), texture 1024, hides feet, leg_end; WEAR ok (pelle fuori 0; metallo stampato 0,00: WEAR legge solo il primo materiale), CHECK ok
+differenze dal concept: dietro lo stivale senza orlo d'argento in cima (resta quello del warden)
+versione alta: art/blender/items/wear/runekeeper/wear_boots_runekeeper_male_model_v01_hires.glb (uguale al modello del gioco)
+approvato dall'utente il 2026-12-16

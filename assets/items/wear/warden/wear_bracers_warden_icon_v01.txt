@@ -1,0 +1,4 @@
+origine: art/blender/items/wear/warden/wear_bracers_warden_male_model_v02_hires.glb, copia per l icona senza il polsino coperto dalla manica (oltre il 9% dell avambraccio, colorato come la manica): art/blender/items/wear/warden/icone/icon_bracers_warden.glb (icon_prep.py gloves)
+script: tools/blender/render_icon.py --wear --pair --no-rim
+risultato: 256x256 PNG RGBA
+approvata dall'utente il 2026-12-16

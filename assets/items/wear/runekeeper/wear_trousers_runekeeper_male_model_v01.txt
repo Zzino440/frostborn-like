@@ -1,0 +1,10 @@
+braghe dell'outfit epico «runekeeper» (custode delle rune): braghe warden v03 + una ginocchiera d'acciaio per gamba
+origine: concept outfit runekeeper v01 (braghe nere aderenti, senza differenze dal warden: ginocchiere aggiunte per distinguerle, scelta dell'utente del 2026-12-16); nessun credito (Blender da script, come bracciali e schinieri)
+forma (MCP, tripo_outfit_groups.blend, collezione braghe_runekeeper): piastra di 156° sul davanti del ginocchio, attorno all'asse di B-shin da 7,5 cm sotto il ginocchio a 7 cm sopra; raggio dalle braghe v03 con raycast dall'esterno (+4 mm, massimo su una finestra, lisciato), bombatura di 1,2 cm al centro, orli rialzati su tutti i lati, interno ad anelli 2,5 mm sopra le braghe, fianchi chiusi; 14 vertici per anello, 8 anelli (alleggerita: prima 22×13, 4.947 tris in tutto)
+colore: texture 1024 disegnata (PIL, ktex.py in art/blender/items/wear/runekeeper/braghe/, ricetta degli schinieri): acciaio annerito e argento, bordo d'argento con righe incise, una runa luminosa (azzurro 70/190/255, forza 1,5); ruvidità 0,5 acciaio, 0,4 argento; metallo 0,6
+pesi: ginocchiera rigida, metà su B-thigh e metà su B-shin (si piega a metà col ginocchio); braghe come warden v03
+materiali: due (braghe warden v03 + ginocchiere)
+finitura: python tools/finish_wear.py art/blender/items/wear/runekeeper/braghe/wear_trousers_runekeeper.glb wear_trousers_runekeeper --v 01
+risultato: 3.455 triangoli (guida gambe 3.000, +15%), texture 1024, hides pelvis, thigh, shin; WEAR ok (pelle fuori 0), CHECK ok
+versione alta: art/blender/items/wear/runekeeper/wear_trousers_runekeeper_male_model_v01_hires.glb (prima del taglio di wear_part_leg_end)
+approvato dall'utente il 2026-12-16
