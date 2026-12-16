@@ -32,12 +32,14 @@ def bone_map():
     return m
 
 
-def proportions_from_body(target, rig, height):
+def proportions_from_body(target, rig, height, knee_out=0.0):
     """Porta le lunghezze dello scheletro del manichino a quelle del corpo MPFB (proporzioni umane), scalate fino a
     `height` m. Il manichino ha avambracci corti (-26%), stinchi corti (-14%), collo corto, mani e piedi grandi:
     docs/character.md → "Proporzioni umane, v07". Le direzioni delle ossa (posa a T, rollio) restano quelle del
     manichino, cambiano solo le distanze tra le giunture; anche `B-handProp` segue la mano. Si lancia una volta, prima
     di fit(), sullo scheletro originale. Restituisce (scala della mano, scala dell'altezza del bacino).
+    `knee_out` (m): ginocchia e piedi spostati in fuori per lato, l'anca resta (v09: 0,015, gambe più distanti perché
+    le braghe non si tocchino in corsa; i target MPFB come leg-valgus non bastano, fit() rimette le giunture qui).
     Le clip muovono le ossa con rotazioni; le posizioni (bacino, B-handProp) Godot le moltiplica per motion_scale
     (altezza del bacino): per questo BodyProfile.hand_scale = scala della mano / scala del bacino."""
     dg = bpy.context.evaluated_depsgraph_get()
@@ -100,6 +102,14 @@ def proportions_from_body(target, rig, height):
     for e in bones:
         up = lift if e.parent else Vector()                       # la radice resta a terra
         e.head, e.tail = new[e.name][0] + up, new[e.name][1] + up
+    if knee_out:
+        inv = target.matrix_world.inverted().to_3x3()
+        for side, sign in ((".L", 1), (".R", -1)):
+            d = inv @ Vector((sign * knee_out, 0, 0))
+            shin = bones["B-shin" + side]
+            for e in [shin] + list(shin.children_recursive):
+                e.head, e.tail = e.head + d, e.tail + d
+            bones["B-thigh" + side].tail += d
     hips = new["B-hips"][0].z + lift.z
     bpy.ops.object.mode_set(mode="OBJECT")
     for n in sorted(f):

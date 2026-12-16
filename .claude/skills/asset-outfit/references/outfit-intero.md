@@ -39,6 +39,9 @@ Sul render del corpo (`tools/blender/body_views.py`, scrive anche `body_views.tx
 - **Controlla il contorno del corpo sulle viste** (`python tools/views/outline.py body_front.png <vista> <out>`): Klein
   alza la testa di ~18 cm e le spalle di ~9–14 cm rispetto al corpo v07 (anche nel `seidr`); braccia, mani, vita, gambe
   e piedi restano a misura. `view_check.py` non lo vede (misura braccia e righe, non la testa).
+  **Sul corpo v09 non succede più** (prova Klein del 2026-12-16, 4 viste del runekeeper sulle viste base v09 (`art/blender/characters/body_views_v09/prova_klein/`)): testa dentro l'elmo, spalle sotto gli spallacci, maniche +1..3 cm sopra e
+  −3 cm sotto il braccio, suola −3..4 cm; i gambali degli stivali sono larghi 2–4 cm per lato e a volte spostati in fuori
+  di ~2 cm (si corregge nel fit). Il passo 2 qui sotto (`warp_upper.py`) vale solo per le viste fatte sul v07.
 - **Viste senza corpo, passi fissi** (`raider`, approvate dall'utente il 2026-12-15; comandi esatti in
   `art/blender/items/wear/raider/.../dress_back.txt` una volta archiviate):
   1. `tools/views/erase_forearm.py` (avambracci, collo, monconi) sul ghost di Klein davanti e sulla vista col corpo dietro;
@@ -70,7 +73,7 @@ Sul render del corpo (`tools/blender/body_views.py`, scrive anche `body_views.tx
 
 **Controllo delle misure** (gratis, prima dei crediti), sul concept col corpo e sul ghost davanti:
 ```
-<B> --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/view_check.py -- \
+<B> --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/view_check.py -- \
     <vista.png> <dir>/views/body_views.txt <dir>/check/view_check_<nome>.png [--body <dir>/views/body_front.png]
 ```
 (`--body` se la vista ha ancora il corpo). Disegna le linee delle «Regole dei capi» (blu vita e orlo, verde manica corta
@@ -110,7 +113,7 @@ singoli: `archivio/meshy.md`.
 ## 3. Sul corpo e diviso nei 5 capi (headless, ~1 min, gratis)
 
 ```
-<B> art/blender/characters/char_body_base_male_v07.blend --background --python tools/blender/tripo_outfit.py -- \
+<B> art/blender/characters/char_body_base_male_v09.blend --background --python tools/blender/tripo_outfit.py -- \
     comfy/output/tripo/tripo_outfit_<outfit>_quad.fbx <dir>/views/ghost_front.png <dir>/views/ghost_side.png \
     <dir>/views/body_views.txt <dir>
 ```

@@ -74,7 +74,7 @@ Per il concept chiedi all'utente se fare questa prova o un concept normale.
   (mani: `hand_back`, `hand_low`; piedi: `feet`), fermo, colpo a metà, corsa, da solo e con i capi di un altro outfit; confronto col
   concept affiancato. Mostra il foglio all'utente e chiedi l'ok sulla forma: la texture si fa dopo.
 - **Colore** (passo 4): `colore-ultratex.md`, con queste differenze:
-  - guanti e bracciali: prima `tools/blender/ultratex_pair.py -- <capo.glb> <coppia.glb>` (i due pezzi, che nel corpo
+  - guanti e bracciali: prima `tools/_archivio/blender/ultratex_pair.py -- <capo.glb> <coppia.glb>` (i due pezzi, che nel corpo
     stanno sulle braccia in T, messi in piedi affiancati come nel concept, UV invariate), e UltraTex sulla coppia. Lo
     script ruota attorno all'asse del braccio: per gli stivali non serve (sono già in piedi affiancati) — **da
     verificare** col primo paio a pezzi rigidi;
@@ -89,7 +89,7 @@ Per il concept chiedi all'utente se fare questa prova o un concept normale.
     morbidi: in una base la forma si corregge nella base, prima dell'ok sulla forma.
 - Poi `SKILL.md` dal passo 5 (per mani, piedi e testa `finish_wear.py` non taglia).
 - Base, `armor_plates.py`, un modulo comune o `wear_rules.py` toccati: rilancia la ricetta di ogni capo **approvato**
-  di quella base, poi `<B> --background --factory-startup --python tools/blender/wear_same.py -- <nuovo.glb>
+  di quella base, poi `<B> --background --factory-startup --python tools/_archivio/blender/wear_same.py -- <nuovo.glb>
   <approvato.glb> <oggetto>` → `SAME ok` (stesse posizioni e UV: la texture vale ancora). Se è voluto che cambi, è una
   versione nuova del capo. Riga attesa della base: `BASE pezzi rigidi: N vertici, ognuno su un osso solo`.
 

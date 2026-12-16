@@ -1,7 +1,7 @@
 """Capo Meshy fatto da viste disegnate sul corpo bloccato (docs/meshy.md, «concept bloccato»): solo spostamento e
 scala uniforme presi dalle immagini, pesi copiati dalla pelle, pelle che buca spinta fuori. Niente ricerca per pezzi.
 
-  blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/meshy_fit_simple.py -- \
+  blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/meshy_fit_simple.py -- \
       <meshy.glb> <front.png> <side.png> <body_views.txt> <out.glb> --name wear_mail_huscarl [--tris 8000] [--slot chest|legs]
 
 --slot legs (braghe): niente collarino, orlo, maniche, spallacci e gonna; si tolgono i tappi alla vita e alle caviglie.
@@ -20,7 +20,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-BODY = "char_body_base_male_v07_game"
+BODY = "char_body_base_male_v09_game"
 PUSH = 0.012   # distanza minima dalla pelle dopo la spinta (m)
 SKIN_FIX_R, SKIN_FIX_GAP = 0.035, 0.008  # stivali: dove la pelle buca in mezzo ai triangoli, raggio della sfumatura e
 # distanza lasciata (m; con 4 mm in corsa la pelle usciva ancora di 12 mm)

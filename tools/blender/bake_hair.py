@@ -40,6 +40,8 @@ def parse():
     p.add_argument("--hair", default="char_hair_short")
     p.add_argument("--beard", default="char_beard_boxed")
     p.add_argument("--tex", type=int, default=1024)
+    p.add_argument("--game", default=BODY, help="corpo da gioco (v09: char_body_base_male_v09_game)")
+    p.add_argument("--full", default=FULL, help="corpo pieno adattato (v09: char_body_base_male_v09)")
     p.add_argument("--reach", type=float, default=0.08, help="spessore massimo dei capelli dalla pelle (m)")
     p.add_argument("--edge", type=float, default=0.002, help="distanza dalla pelle del bordo dei gusci (m)")
     p.add_argument("--split-z", type=float, default=0.0,
@@ -467,9 +469,9 @@ def main():
     px = image_px(image)
     classes = face_classes(sculpt, px)
     print("HAIR scultura: %d facce, %.0f%% capelli" % (len(classes), 100 * classes.mean()))
-    skin = head_skin(bpy.data.objects[FULL])
+    skin = head_skin(bpy.data.objects[a.full])
     align(sculpt, classes, skin)
-    pieces = shells(a, bpy.data.objects[BODY], bpy.data.objects[FULL], sculpt, classes, chin_z(skin))
+    pieces = shells(a, bpy.data.objects[a.game], bpy.data.objects[a.full], sculpt, classes, chin_z(skin))
     if a.check:
         bpy.ops.wm.save_as_mainfile(filepath=a.check, copy=True)
         print("HAIR controllo →", a.check)

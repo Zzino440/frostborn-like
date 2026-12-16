@@ -17,7 +17,7 @@ name, out = a[0], a[1]
 hides = set(a[2].split(",")) if len(a) > 2 and a[2] else set()
 eevee = len(a) > 3 and a[3] == "eevee"  # materiali veri (normal map), più lento
 PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
-BODY = "char_body_base_male_v07_game"
+BODY = "char_body_base_male_v09_game"
 sc = bpy.context.scene
 arm = bpy.data.objects["Armature"]
 body = bpy.data.objects[BODY]

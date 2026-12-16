@@ -5,7 +5,7 @@ misurata sul concept e lo posa sull'osso: centro in x, cima a una distanza nota 
 come la parte. Salva un .blend col corpo del gioco e il pezzo (oggetto <nome>, trasformazione non applicata: la sistemi
 a mano) e due render di controllo (davanti e di lato, corpo grigio, pezzo arancio semitrasparente).
 
-  blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/meshy_rigid_place.py --
+  blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/meshy_rigid_place.py --
       <in.glb> <out.blend> <nome> --bone B-head --width 0.210 --top 0.061
 
 --width: larghezza del pezzo in metri (misura sul concept disegnato sui render del PG).
@@ -18,7 +18,7 @@ import bmesh
 import bpy
 from mathutils import Vector
 
-BODY = "char_body_base_male_v07_game"
+BODY = "char_body_base_male_v09_game"
 args = sys.argv[sys.argv.index("--") + 1:]
 src, out_blend, name = (os.path.abspath(args[0]), os.path.abspath(args[1]), args[2])
 opt = {args[i]: args[i + 1] for i in range(3, len(args) - 1, 2)}

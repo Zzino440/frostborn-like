@@ -7,7 +7,7 @@ extends Node3D
 @export var start_place: PlaceData = preload("res://data/places/place_base.tres")
 @export var world_map_scene: PackedScene = preload("res://game/world/world_map/world_map.tscn")
 @export var respawn_delay := 2.5       ## secondi dalla morte alla rinascita (il tempo dell'animazione di morte)
-## Zaino iniziale (provvisorio): gli attrezzi per raccogliere, un'arma e il primo vestito (5 pezzi, ancora senza modello);
+## Zaino iniziale (provvisorio): gli attrezzi per raccogliere e le armi da provare (i vestiti, tolti col corpo v09, tornano rifatti);
 ## legno e pietra si raccolgono.
 @export var starter_items: Dictionary[ItemData, int] = {
 	preload("res://data/items/tools/tool_pickaxe_base.tres"): 1,
@@ -15,11 +15,6 @@ extends Node3D
 	preload("res://data/items/weapons/weapon_spear_base.tres"): 1,
 	preload("res://data/items/weapons/weapon_sword_steel.tres"): 1,   # spada non comune, per provarla
 	preload("res://data/items/weapons/weapon_axe_war.tres"): 1,   # ascia da guerra rara a due mani, per provarla
-	preload("res://data/items/wear/wear_cap_base.tres"): 1,
-	preload("res://data/items/wear/wear_tunic_base.tres"): 1,
-	preload("res://data/items/wear/wear_gloves_base.tres"): 1,
-	preload("res://data/items/wear/wear_trousers_base.tres"): 1,
-	preload("res://data/items/wear/wear_boots_base.tres"): 1,
 	preload("res://data/items/resources/res_wood_base.tres"): 20,
 	preload("res://data/items/resources/res_stone_base.tres"): 20,
 }

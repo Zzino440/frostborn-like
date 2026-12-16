@@ -15,7 +15,7 @@ template Comfy Desktop offre il download.
 
 1. `upload_file` del concept del capo (`wear_<capo>_<outfit>_concept_vNN.png`).
 2. Copia `comfy/workflows/ultratex_texture_mesh.json` nello scratchpad, poi
-   `blender.exe --background --factory-startup --python tools/blender/ultratex_prep_mesh.py -- <capo da gioco.glb> wear_<capo>_<outfit> Z:/Comfy-Desktop/ComfyUI-Shared/input/3d/<nome nuovo>.glb <copia del workflow> <concept.png>`
+   `blender.exe --background --factory-startup --python tools/_archivio/blender/ultratex_prep_mesh.py -- <capo da gioco.glb> wear_<capo>_<outfit> Z:/Comfy-Desktop/ComfyUI-Shared/input/3d/<nome nuovo>.glb <copia del workflow> <concept.png>`
    (`<concept.png>` = solo il **nome** del file caricato con `upload_file`, non il percorso)
    → mesh in metri senza materiali e workflow con mesh, concept e camera frontale da +Z sul centro del capo.
 3. `validate_workflow` e `run_workflow` (`wait=False`, poi `job wait`): ~2 min sulla 5070. Uscite in
@@ -48,8 +48,8 @@ sull'albedo 4K prima di ridurla (elmo: s ×0,7, v ×0,5 → 0,175). Si vede subi
 dei capi dello stesso outfit, il problema è qui.
 
 **Stivali morbidi (`build_boots`): punta accartocciata** (c'era dalla v01: le dita del corpo in `make_wear`, ~470 vertici in 5 cm). Prima di
-UltraTex: `tools/blender/boots_toe_fix.py -- <stivali.glb> <out.glb> <uv_mask.json>` (levigatura + proiezione radiale
-sull'inviluppo convesso della punta, 8,5 cm sfumati in 3,5) e `tools/blender/boots_toe_maps.py -- <out.glb>
+UltraTex: `tools/_archivio/blender/boots_toe_fix.py -- <stivali.glb> <out.glb> <uv_mask.json>` (levigatura + proiezione radiale
+sull'inviluppo convesso della punta, 8,5 cm sfumati in 3,5) e `tools/_archivio/blender/boots_toe_maps.py -- <out.glb>
 <uv_mask.json> <out_maps.glb>` (normal map piatta e occlusione uniforme sulla punta, sennò le vecchie grinze tornano).
 Stessi due passi sulla versione alta. Poi UltraTex sulla mesh corretta (nome nuovo in `input/3d/`).
 

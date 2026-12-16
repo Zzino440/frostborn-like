@@ -22,7 +22,20 @@ PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
 GAME_TRIS = 9800
 
 
-def build(src_version, out_version, targets, reference="char_body_base_male_game", height=None):
+def joint_detail_group(obj, armature):
+    """Gruppo `dettaglio`: 1 entro 6 cm da gomiti, spalle e anche, a 0 entro altri 6 cm. Col Decimate invertito quelle
+    zone restano piene (v09: le pieghe in posa non si spezzano), il resto paga i triangoli."""
+    pts = [armature.matrix_world @ armature.data.bones[b + s].head_local
+           for b in ("B-forearm", "B-upperArm", "B-thigh") for s in (".L", ".R")]
+    group = obj.vertex_groups.new(name="dettaglio")
+    for v in obj.data.vertices:
+        d = min((obj.matrix_world @ v.co - q).length for q in pts)
+        group.add([v.index], 1.0 if d < 0.06 else max(0.0, 1 - (d - 0.06) / 0.06), "REPLACE")
+    return group
+
+
+def build(src_version, out_version, targets, reference="char_body_base_male_game", height=None, knee_out=0.0,
+          joint_detail=False):
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
     folder = os.path.join(PROJECT, "art", "blender", "characters")
     with bpy.data.libraries.load(os.path.join(folder, "char_body_base_male_%s_mpfb_grezzo.blend" % src_version), link=False) as (_, dst):
@@ -42,12 +55,18 @@ def build(src_version, out_version, targets, reference="char_body_base_male_game
             TargetService.set_target_value(body, name, weight)
         else:
             TargetService.load_target(body, target_files[name], weight=weight, name=name)
+    # le giunture del rig MPFB seguono la forma (collo, testa…): senza, proportions_from_body misura il rig vecchio
+    # (v09: B-head 3,6 cm più in basso del corpo approvato, collo schiacciato)
+    from bl_ext.user_default.mpfb.services.rigservice import RigService
+    rig.data.pose_position = "POSE"
+    bpy.context.view_layer.update()
+    RigService.refit_existing_armature(rig, body)
     bpy.data.libraries.write(os.path.join(folder, "char_body_base_male_%s_mpfb_grezzo.blend" % out_version),
                              {body, rig, bpy.data.objects["Armature"]}, fake_user=True)
 
     exec(open(os.path.join(PROJECT, "tools", "blender", "fit_body_to_humanpack.py")).read(), globals())
     if height:  # proporzioni umane: lo scheletro prende le lunghezze del corpo MPFB, vedi proportions_from_body()
-        proportions_from_body(bpy.data.objects["Armature"], rig, height)
+        proportions_from_body(bpy.data.objects["Armature"], rig, height, knee_out)
     fitted = fit(body.name, "char_body_base_male_" + out_version)
 
     game = fitted.copy()
@@ -56,12 +75,18 @@ def build(src_version, out_version, targets, reference="char_body_base_male_game
     collection.objects.link(game)
     decimate = game.modifiers.new("Decimate", "DECIMATE")
     decimate.ratio = GAME_TRIS / sum(len(p.vertices) - 2 for p in game.data.polygons)
+    if joint_detail:
+        decimate.vertex_group = joint_detail_group(game, bpy.data.objects["Armature"]).name
+        decimate.invert_vertex_group = True
+        decimate.vertex_group_factor = 5.0
     bpy.context.view_layer.objects.active = game
     bpy.ops.object.select_all(action="DESELECT")
     game.select_set(True)
     while game.modifiers[0].name != "Decimate":
         bpy.ops.object.modifier_move_up(modifier="Decimate")
     bpy.ops.object.modifier_apply(modifier="Decimate")
+    if "dettaglio" in game.vertex_groups:
+        game.vertex_groups.remove(game.vertex_groups["dettaglio"])
     game.data.materials.clear()
     for material in ("char_skin", "char_underwear"):
         game.data.materials.append(bpy.data.materials[material])

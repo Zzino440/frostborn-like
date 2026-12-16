@@ -12,7 +12,7 @@ i capi (AO), tinte comuni per materiale (ricolore) e ruvidità per materiale. Da
 
 Quello che segue è il metodo com'è stato usato sull'outfit `base`.
 
-Ogni capo è cotto da solo: sembra appoggiato sugli altri e le tinte non si parlano. `tools/blender/shade_outfit.py`
+Ogni capo è cotto da solo: sembra appoggiato sugli altri e le tinte non si parlano. `tools/_archivio/blender/shade_outfit.py`
 (deciso con l'utente il 2026-12-11, outfit `base` v02) riparte dalle `_vNN_hires.glb` **senza toccarle**:
 1. tutti i capi sul corpo, AO a distanza corta (5 cm) cotta due volte per capo: da solo con la pelle scoperta e con
    gli altri capi; l'ombra che arriva dagli altri capi è tenuta leggera (`CROSS_FLOOR` 0,80);
@@ -23,7 +23,7 @@ Ogni capo è cotto da solo: sembra appoggiato sugli altri e le tinte non si parl
    uguale, ma in pieno sole sembra dipinto e al buio non cambia.
 
 ```
-blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/shade_outfit.py -- \
+blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/_archivio/blender/shade_outfit.py -- \
     Z:/…/art/blender/items/wear/<outfit> Z:/…/art/_inbox/wear_outfit_<outfit>_shade [--outfit <outfit>] [--ver v02]
 # poi, per ogni capo: slim_model.py <…_v02_hires.glb> <…_v02_slim.glb> --tex 512
 ```
@@ -43,7 +43,7 @@ hires v01, o usa una passata solo-texture come quella qui sotto.
 `LEATHER_WORN` (cuoio più chiaro = consumato = più lucido, fino a −0,12), dalle stesse `masks`. Nella passata completa
 è già dentro. Su capi già passati (e già portati sul corpo nuovo) si rifà solo il G:
 ```
-blender.exe --background --factory-startup --python tools/blender/shade_outfit.py -- \
+blender.exe --background --factory-startup --python tools/_archivio/blender/shade_outfit.py -- \
     Z:/…/art/blender/items/wear/<outfit> Z:/…/art/_inbox/wear_outfit_<outfit>_material --rough-only --src-ver v02 --ver v03
 ```
 Le maschere si calcolano sul colore **prima** del ricolore (`--mask-ver v01`, stesse UV): sul colore già ritinto la

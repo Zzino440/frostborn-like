@@ -2,8 +2,8 @@
 corpo, a riposo, con margini di qualche cm, e che la parte coperta da un altro capo sia nella mesh `wear_part_<zona>`
 (tools/blender/split_wear.py): in gioco il capo sopra la spegne, così non può uscire. Niente strati né pose.
 
-    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_lengths.py -- <capo.glb> --slot head|chest|hands|legs|feet [--hides a,b]
-    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_lengths.py -- --all
+    blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/wear_lengths.py -- <capo.glb> --slot head|chest|hands|legs|feet [--hides a,b]
+    blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/wear_lengths.py -- --all
 
 Per capo l'ultima riga è `LENGTHS ok <capo>` oppure `LENGTHS <capo>: N problemi` (uno per riga, con quanto manca).
 --all: i capi collegati in data/items/wear/*.tres (wear_male, slot e hides dal .tres). Quote in metri sul corpo

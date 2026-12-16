@@ -60,7 +60,7 @@ and no dark gap. Keep everything else exactly the same: same armor pieces, same 
 sleeves, same colors, same lighting, same orthographic view and same plain light grey background.»
 Salva come `ghost_front.png`, `ghost_back.png`, `ghost_side.png`, poi:
 ```
-python tools/meshy/clean_views.py <dir>/views <dir>/views/body_views.txt
+python tools/_archivio/meshy/clean_views.py <dir>/views <dir>/views/body_views.txt
 ```
 → `meshy_front/back/side.png` (mani tolte oltre i polsini) e `meshy_inputs_sheet.png`: **mostralo all'utente**.
 **Braghe**: Klein lascia i monconi dei piedi (e davanti un'ombra a terra): riempi col fondo le righe sotto l'orlo (riga più bassa con più di 20 pixel scuri, luminanza < 95) prima di mandarle. Per il 3b, se la vista davanti ha il fondo sfumato (righe `VIEW` con `y` vicino a 0), salvane una copia col fondo uniformato (pixel a meno di 75 dal fondo = fondo) e passa quella a `meshy_fit_simple.py`: l'ingombro si legge con soglia 40 e il rumore falsa cima e larghezza. Le
@@ -74,7 +74,7 @@ false, `should_remesh` false, `request_id` nuovo (es. `<capo>-<outfit>-locked-00
 
 **3b. Sul corpo** (~1 min, GPU):
 ```
-<B> --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/meshy_fit_simple.py -- \
+<B> --background art/blender/characters/char_body_base_male_v07.blend --python tools/_archivio/blender/meshy_fit_simple.py -- \
     comfy/output/meshy/<…>.glb <dir>/views/meshy_front.png <dir>/views/meshy_side.png <dir>/views/body_views.txt \
     <dir>/<c>.glb --name wear_<capo>_<outfit> [--tris 5000] [--tex 1024] [--slot chest|legs]
 ```
@@ -87,7 +87,7 @@ sfumato); gonna col
 peso al bacino; UV e normali cotte dalla versione alta; colore grigio su immagine. Uscite: `<c>.glb`, `.blend`,
 `_normal.png`, `_color.png`. Controllo veloce:
 ```
-<B> --background <dir>/<c>.blend --python tools/blender/pose_check.py -- wear_<capo>_<outfit> <dir>/<c>_pose.png <hides> [eevee]
+<B> --background <dir>/<c>.blend --python tools/_archivio/blender/pose_check.py -- wear_<capo>_<outfit> <dir>/<c>_pose.png <hides> [eevee]
 ```
 
 Numero di viste: 3 (davanti, dietro, lato sinistro). L'API ne prende al più 4: la quarta (lato destro) serve solo se
@@ -176,7 +176,7 @@ una superficie sola).
 | stivali: disco lucido dentro l'apertura, spigoli di 14 cm che la attraversano | tappo di Meshy (la vista disegnata aveva l'apertura «closed and dark») | tolto dalla versione alta (`CAP_DEPTH`, `CAP_R`); sulla mesh da gioco cade con `FAR`. Nel prompt 2c non chiedere l'apertura chiusa |
 | stivali: voxel remesh a pezzi | remesh su una mesh già tagliata (aperta) | voxel prima del taglio in cima |
 | stivali: cima del gambale accartocciata dietro il ginocchio | pesi della pelle (la coscia tira la cima) | gambale rigido sullo stinco |
-| stivali «storti», cinghie doppie | UltraTex dipinge cinghie non allineate al rilievo; la spinta deformava il piede | `tools/wear_flat_albedo.py` (colore a zone, cinghie dalla normal map); niente spinta sotto la caviglia davanti |
+| stivali «storti», cinghie doppie | UltraTex dipinge cinghie non allineate al rilievo; la spinta deformava il piede | `tools/_archivio/wear_flat_albedo.py` (colore a zone, cinghie dalla normal map); niente spinta sotto la caviglia davanti |
 | stivali: orlo in cima sfilacciato, schegge dentro l'apertura | labbro interno rimasto dopo la riduzione | `LIP_BAND`/`LIP_R` dopo la riduzione, buchetti chiusi |
 | stivali: macchia chiara sul tallone, pelle fuori in corsa | triangoli larghi dentro il polpaccio; retro della caviglia sul piede | correzione sfumata `SKIN_FIX_*`; `ANKLE_LEN_BACK` 6 cm |
 | icona: apertura del capo bianca | culling delle facce dietro dal glb | `render_icon.py --wear` spegne il culling |
@@ -220,7 +220,7 @@ Come il capo intero, con queste differenze:
   - Pelle che buca in mezzo ai triangoli sopra la caviglia: correzione sfumata (`SKIN_FIX_R`, `SKIN_FIX_GAP`).
   - `--keep-high` tiene la versione alta nel `.blend`; la riga `SIMPLE scostamento dalla versione alta` misura quanto la
     mesh da gioco si allontana dalla forma di Meshy (seidr: medio 2,8 mm, 95% 10 mm).
-  - **Colore a zone** (`python tools/wear_flat_albedo.py <albedo UltraTex 4K> <ao.png> <colore_1024.jpg>`, tinte nello
+  - **Colore a zone** (`python tools/_archivio/wear_flat_albedo.py <albedo UltraTex 4K> <ao.png> <colore_1024.jpg>`, tinte nello
     script): cuoio, risvolto e disco piatti con variazione larga, AO ×0,6. Le cinghie di UltraTex cadevano fuori posto
     rispetto a quelle in rilievo (righe doppie: l'utente vedeva gli stivali «storti»); con il colore a zone le cinghie
     vengono solo dalla normal map. Per un altro capo vanno cambiate le tinte e le soglie delle zone.
@@ -251,12 +251,12 @@ serve la vista di lato nel concept, non una scala per asse. `preview_model.py` p
 la sbaglia (cappuccio profondo 49 cm, falde davanti alla faccia: 5 crediti persi). Per un pezzo che avvolge la parte
 (cappucci, elmi con muso o creste) usa `multi_image_to_3d` [davanti, profilo] meshy-7.5 senza texture (20 crediti):
 esce con ~8 milioni di triangoli (ciocche di pelo scolpite), da ridurre con
-`<B> --background --factory-startup --python tools/blender/meshy_decimate.py -- <in.glb> <out.glb> --tris 2500 --voxel 0.008`
+`<B> --background --factory-startup --python tools/_archivio/blender/meshy_decimate.py -- <in.glb> <out.glb> --tris 2500 --voxel 0.008`
 (~3 min; `--voxel` fonde le ciocche prima della riduzione: senza, restano schegge). Poi 3b come sempre.
 
 **3b. Posa automatica + ritocco** (~10 s):
 ```
-<B> --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/meshy_rigid_place.py -- \
+<B> --background art/blender/characters/char_body_base_male_v07.blend --python tools/_archivio/blender/meshy_rigid_place.py -- \
     <meshy.glb> art/blender/items/wear/<outfit>/wear_<capo>_<outfit>_fit.blend wear_<capo>_<outfit> --bone B-head --width 0.210 --top 0.061
 ```
 Pulisce (normali, colori dei vertici, doppi), scala uniforme dalla larghezza, centro sulla parte pesata su `--bone`,
@@ -266,7 +266,7 @@ vedere attraverso), salva. Se va già bene (elmo), si va avanti senza ritocco.
 
 **3c. Export** (~5 s):
 ```
-<B> --background <fit.blend> --python tools/blender/meshy_rigid_export.py -- wear_<capo>_<outfit> art/_inbox/wear_<capo>_<outfit>_3d/<c>.glb --bone B-head
+<B> --background <fit.blend> --python tools/_archivio/blender/meshy_rigid_export.py -- wear_<capo>_<outfit> art/_inbox/wear_<capo>_<outfit>_3d/<c>.glb --bone B-head
 ```
 Trasformazione applicata, UV a isole, **tutti i vertici con peso 1 sull'osso** (`RIGID … tutti su B-head`),
 Armature, immagine grigia del colore.

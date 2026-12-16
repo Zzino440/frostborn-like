@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/player/body_profile.gd" id="1"]
 [ext_resource type="Animation" path="res://assets/characters/human/body/char_body_base_male_carry_two_handed.tres" id="1_sumc3"]
-[ext_resource type="PackedScene" path="res://assets/characters/human/body/char_body_base_male_model_v08.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/body/char_body_base_male_model_v09.glb" id="2"]
 [ext_resource type="Animation" path="res://assets/third_party/human_pack/locomotion_idle01.tres" id="3"]
 [ext_resource type="Animation" path="res://assets/third_party/human_pack/locomotion_walk01.tres" id="4"]
 [ext_resource type="Animation" path="res://assets/third_party/human_pack/locomotion_run01.tres" id="5"]
@@ -22,11 +22,11 @@ idle_fidgets = Array[Animation]([ExtResource("6"), ExtResource("7")])
 grip_hands = ExtResource("8")
 hit = ExtResource("9")
 death = ExtResource("10")
-walk_speed = 2.14
+walk_speed = 2.22
 jog_speed = 3.2
 hand_bone = &"B-handProp.R"
 grip_tilt_deg = 90.0
-grip_closed_diameter = 0.03
-grip_open_diameter = 0.076
-hand_scale = 0.755
+grip_closed_diameter = 0.031
+grip_open_diameter = 0.079
+hand_scale = 0.756
 carry_two_handed = ExtResource("1_sumc3")

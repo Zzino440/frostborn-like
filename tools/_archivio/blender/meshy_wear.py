@@ -1,7 +1,7 @@
 """Capo da un modello Meshy diviso in pezzi (Auto Split) + strato morbido dal corpo. docs/meshy.md.
 
 Uso (nel file del corpo, come bake_wear.py):
-  blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/meshy_wear.py -- \
+  blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/meshy_wear.py -- \
       <split.glb> <alta.glb> <uscita.glb> --name wear_mail_huscarl --soft 12,13,14 [--bone 11=B-chest] \
       [--item tunic --cuff 0.655 --hem-at 0.74] [--plates-tris 4000] [--tex 1024]
 
@@ -31,7 +31,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
-BODY = "char_body_base_male_v07_game"
+BODY = "char_body_base_male_v09_game"
 DEPTH_MARGIN = 0.07  # capo pieno di Meshy: petto del corpo + 3,5 cm davanti e dietro (pelle, distanza, spessore)
 CANDIDATES = ("B-hips", "B-spine", "B-chest", "B-neck", "B-upperArm.L", "B-upperArm.R")
 # pelle che un pezzo su quell'osso deve coprire (regioni di split_body.py)

@@ -8,7 +8,7 @@ quelli di `SKILL.md`. Per un capo misto (cotta di maglia sotto le piastre) leggi
 
 TRELLIS.2 fa capi belli da vedere ma con una mesh da scultura: chiusa a **doppia parete** (sotto l'orlo e nei
 polsini si vede l'interno, che in gioco esce nero), bozzi e orli frastagliati quando la si riduce a ~2000 triangoli,
-e si deforma male nelle animazioni. I capi ricavati dal corpo (`tools/blender/make_wear.py`) invece si deformano come
+e si deforma male nelle animazioni. I capi ricavati dal corpo (`tools/_archivio/blender/make_wear.py`) invece si deformano come
 la pelle ma sono tinta unita. Quindi (deciso con l'utente il 2026-12-11, tunica `base`):
 
 1. la **forma** e i **pesi** vengono dal corpo (mesh pulita di `make_wear.py`);
@@ -37,7 +37,7 @@ concept (verde, cintura, fibbia), senza chiazze, in ~2 minuti. Non proporre il c
 non giudicarlo: nel bake serve solo da fondo.
 
 **Stato:** provato end-to-end su **tunica, braghe, stivali, fasce/guanti e cuffia** (`--item tunic|trousers|boots|gloves|cap`).
-Per un capo morbido nuovo (cappuccio, gonna…) `tools/blender/bake_wear.py` va esteso (sezione «Capi nuovi» qui sotto; il mantello è da decidere: `SKILL.md`, passo 1), e quello che si scopre va scritto qui, nella stessa chat (regola di
+Per un capo morbido nuovo (cappuccio, gonna…) `tools/_archivio/blender/bake_wear.py` va esteso (sezione «Capi nuovi» qui sotto; il mantello è da decidere: `SKILL.md`, passo 1), e quello che si scopre va scritto qui, nella stessa chat (regola di
 auto-aggiornamento di CLAUDE.md). Se un passo qui sotto non funziona per un capo, non aggirarlo in silenzio:
 correggi lo script e la skill.
 
@@ -79,7 +79,7 @@ Se meno di due candidati passano, rigenera con un seed nuovo correggendo il prom
 **Quote dei comandi.** Regole dei capi, `wear_rules.py`, basi e controlli parlano del corpo v07. Le quote fisse di
 `make_wear` / `fit_wear` / `bake_wear` e i loro `--top`, `--hem`, `--waist`, `--cut-below`, `--cuff` si scrivono invece
 sul corpo **v04** (come nei `.txt` dei capi `base`, nati su quel corpo e portati sul v07 con `refit_wear.py`):
-`tools/blender/body_marks.py` (`Z()` altezze, `X()` lungo il braccio in T) le porta sullo stesso punto anatomico del
+`tools/_archivio/blender/body_marks.py` (`Z()` altezze, `X()` lungo il braccio in T) le porta sullo stesso punto anatomico del
 v07. Spessori e distanze dalla pelle restano in metri. Blend del corpo: `art/blender/characters/char_body_base_male_v07.blend`
 (corpo `char_body_base_male_v07_game`, `Armature`, metri, braccia in T).
 
@@ -111,10 +111,10 @@ Versione da gioco = `<c>_slim_ut.glb` (morbido) o `<c>_ut.glb` (rigido), tagliat
    `prep3d.py … --prefix frostborn-like/wear_<capo>_<outfit>_3d_c<N>_hires --seed <S> --tris 60000 --tex 2048`
    → `raw_c<N>_hires.glb` (~12 MB). Pochi minuti se la forma è in cache.
 
-## 3b. Mesh pulita + bake (`tools/blender/bake_wear.py`)
+## 3b. Mesh pulita + bake (`tools/_archivio/blender/bake_wear.py`)
 
 ```
-blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/bake_wear.py -- \
+blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/_archivio/blender/bake_wear.py -- \
     Z:/…/art/_inbox/wear_<capo>_<outfit>_3d/raw_c<N>_hires.glb Z:/…/art/_inbox/wear_<capo>_<outfit>_3d/wear_<capo>_<outfit>_male_model_cand<N>.glb \
     --name wear_<capo>_<outfit>
 # braghe:
@@ -163,7 +163,7 @@ piedi** (orlo aperto alle caviglie): `--hem 0.10` (caviglia sul v04) e niente `-
 ## 3c. Controllo in Blender
 
 ```
-blender.exe --background <…_cand<N>.blend> --python tools/blender/preview_wear.py -- <capo> <hides_csv> <out.png>
+blender.exe --background <…_cand<N>.blend> --python tools/_archivio/blender/preview_wear.py -- <capo> <hides_csv> <out.png>
 ```
 (`<capo>` è solo un'etichetta, es. `trousers`; `<hides_csv>` = le regioni del corpo che il capo nasconde, es. `torso,upperarm`.) Griglia 3×4: riposo, corsa ×2,
 fermo, da davanti/lato/dietro. Controlla, in quest'ordine:
@@ -218,9 +218,9 @@ I `--lift` delle righe sopra schiarivano il colore cotto da TRELLIS, quando era 
 di UltraTex e `--lift` non serve (resta nei comandi per rigenerare quei file identici).
 
 ### Pelliccia: guscio + carte di ciuffi (fatto: collo di pelliccia `base`, tunica v04, 2026-12-11)
-1. Atlante dei ciuffi: `blender.exe --background --factory-startup --python tools/blender/make_fur_tufts.py -- <atlante.png>`
+1. Atlante dei ciuffi: `blender.exe --background --factory-startup --python tools/_archivio/blender/make_fur_tufts.py -- <atlante.png>`
    (4 ciuffi da veri peli, 1024×512 RGBA, radice in alto; toni in `RAMP`/`TONES`). Si tiene in `art/blender/items/wear/<outfit>/`.
-2. Collo: `blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/make_collar.py
+2. Collo: `blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/_archivio/blender/make_collar.py
    -- <tunica>_hires.glb <out.glb> --tufts <atlante.png>`: guscio sul corpo sopra la tunica (tono medio del pelo) + carte in
    `CARD_ROWS` (una fila verso il collo, l'ultima ricade sulla tunica), più un bordo che sale attorno al collo (`RISE_*`:
    senza, tra barba e pelo restava pelle scoperta e il collo «sembra fatto per nulla»; cima sotto nuca e mento, verso la

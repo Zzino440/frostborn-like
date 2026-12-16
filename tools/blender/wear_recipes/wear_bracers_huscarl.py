@@ -1,7 +1,7 @@
 """Ricetta dei bracciali `wear_bracers_huscarl` (v03, approvata il 2026-12-13): guanto d'arme d'acciaio scuro.
 Base: tools/blender/gauntlet_base.py (lì il significato di ogni nome).
 
-    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/gauntlet_base.py -- tools/blender/wear_recipes/wear_bracers_huscarl.py <out.glb>
+    blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/gauntlet_base.py -- tools/blender/wear_recipes/wear_bracers_huscarl.py <out.glb>
 
 Forme lette dal concept art/concept/items/wear/huscarl/wear_bracers_huscarl_concept_v01.png. Cambiare un numero
 cambia le UV: versione nuova del capo e texture da ridipingere.

@@ -2,7 +2,7 @@
 references/outfit-intero.md, passo 1). La vista è disegnata sul render del corpo (body_views.py), quindi 1 px = misura nota:
 disegna sopra le linee delle «Regole dei capi» e misura sulle braccia dove finisce la manica e dove parte il guanto.
 
-  blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/view_check.py -- \
+  blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/view_check.py -- \
       <vista.png> <body_views.txt> <out.png> [--body <body_front.png>]
 
 --body: la vista ha ancora il corpo (concept, dress_front): capo = pixel diversi dal render del corpo. Senza: vista

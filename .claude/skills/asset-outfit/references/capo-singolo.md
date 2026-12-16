@@ -19,7 +19,7 @@ levigatura o spinta; ogni modifica di forma va detta e approvata prima, e si fa 
    crediti: metallo/ruvidità e normal); `tripo_export_model` GLB 2048 (gratis). La mesh non cambia.
 3. Sul corpo, un comando (`tools/blender/tripo_fit.py`, fa da solo i punti 4 e 5):
    ```
-   <B> --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/tripo_fit.py -- \
+   <B> --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/tripo_fit.py -- \
        <tripo.glb> <front.png> <side.png> <body_views.txt> <out_dir> --name wear_<capo>_<outfit> [--sleeve-axis] [--tex 1024]
    ```
    Scala uniforme e spostamento dall'ingombro delle viste (come `meshy_fit_simple.py`), pesi copiati dalla pelle,

@@ -28,7 +28,7 @@ from bpy_extras import anim_utils
 from mathutils import Matrix
 
 RUN = dict(swing={"B-shoulder": 0.6, "B-upperArm": 0.55, "B-forearm": 0.6, "B-hand": 0.7, "B-chest": 1.0, "B-spine": 1.0},
-           elbows_in_deg=13, hips_drop=0.035, hips_bob=0.85, stride=0.915)
+           elbows_in_deg=13, hips_drop=0.035, hips_bob=0.85, stride=0.874)  # v07: 0,915; v09 (gambe più lunghe): 0,874 per 3,2 m/s
 WALK = dict(swing={"B-shoulder": 0.7, "B-upperArm": 0.7, "B-forearm": 0.7, "B-hand": 0.8, "B-chest": 0.85, "B-spine": 0.9},
             elbows_in_deg=8, hips_drop=0.02, hips_bob=0.8)
 LEGS = ("B-thigh.L", "B-shin.L", "B-foot.L", "B-thigh.R", "B-shin.R", "B-foot.R")

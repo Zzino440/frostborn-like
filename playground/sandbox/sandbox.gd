@@ -11,13 +11,7 @@ extends Node3D
 ## Tasto O: veste/sveste tutto l'outfit (`OUTFIT`) con CharacterModel.set_wear, per guardarlo nelle animazioni.
 
 const CANDIDATES := "res://playground/sandbox/anim_candidates/"
-const OUTFIT: Array[ItemData] = [
-	preload("res://data/items/wear/wear_cap_base.tres"),
-	preload("res://data/items/wear/wear_tunic_base.tres"),
-	preload("res://data/items/wear/wear_gloves_base.tres"),
-	preload("res://data/items/wear/wear_trousers_base.tres"),
-	preload("res://data/items/wear/wear_boots_base.tres"),
-]
+const OUTFIT: Array[ItemData] = []   # vuoto: i capi vecchi sono in data/_archivio/ (corpo v09)
 
 const MINING: ActionData = preload("res://data/actions/action_mining.tres")
 const CHOP: ActionData = preload("res://data/actions/action_chop.tres")

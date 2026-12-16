@@ -1,0 +1,37 @@
+Concept outfit runekeeper v01 (approvato 2026-12-16, cand7; outfit leggendario, custode delle rune)
+origine: 3 passi Klein edit (klein4b_edit) sul corpo v07
+  1) raider_body_front.png (= body_front.png corpo v07, art/blender/items/wear/seidr/wear_outfit_seidr_tripo_views/) -> cand3, seed 4417, prompt_id 5e3b2a1d-446e-463c-a2e8-dc133eab4e8d (prompt sotto)
+  2) cand3 -> cand5, seed 2281, prompt_id 35efe744-1cf7-48ee-85fa-e8a9b460a19e (strato dietro la gonna e ginocchiere tolti)
+  3) cand5 -> cand7, seed 3150, prompt_id 1eee3824-9246-41f6-9ff2-3b82ef0247b0 (trapuntatura della gonna rimessa)
+file: comfy/output/1eee3824_000.png
+file: comfy/output/35efe744_000.png
+file: comfy/output/5e3b2a1d_000.png
+note: giro 1 senza la posa a T in apertura scartato (braccia abbassate o doppie); 2 candidati per giro
+note per il 3D: elmo chiuso (nasconde hair e head), collo di pelliccia bianca a ciocche compatte, rune azzurro ghiaccio solo sulle piastre (nel 3D si aggiungono alla fine, texture + emissione); cintura bruna da scurire al colore; outfit in due tempi (base liscia a Tripo, piastre e pelliccia come pezzi separati)
+controllo misure (view_check.py, 2026-12-16): orlo del giaco sulla linea 0,65; cima degli stivali nella fascia 0,435-0,455; bracciali dalla fascia 0,545-0,565; tutto in regola (art/blender/items/wear/runekeeper/view_check_concept_v01.png)
+
+== prompt passo 1 ==
+Keep this grey mannequin in exactly the same T pose, with both arms stretched straight out horizontally to the sides at shoulder height and the hands open at the ends, the arms are never lowered and there are only two arms. Dress this grey mannequin, as if the armor were painted directly onto the existing figure, in a full legendary nordic rune guardian's heavy armor, noble, clean and symmetrical, every piece matching the others: on the head a fully closed great helm of blackened steel with a rounded top, a flat face plate with two narrow horizontal eye slits and small breathing holes, no horns, no wings, a thin antique silver rim and one band of small engraved runes across the brow glowing pale icy blue, the helm covering the whole head and neck down to the collar; a thick collar of white polar bear fur made of big soft chunky compact clumps around the neck and resting on top of the shoulders; a long dark midnight blue quilted padded coat with vertical quilting, long sleeves running along the horizontal arms and reaching the wrists, the skirt ending at mid-thigh well above the knees; over it a smooth blackened steel breastplate with antique silver edges and one vertical line of engraved runes glowing pale icy blue down the center of the chest; two large rounded pauldrons of three overlapping blackened steel lames on both shoulders, the same on left and right, with silver edges and one glowing icy blue rune on each; a wide black leather belt over the breastplate with a square silver plate engraved with one glowing rune; black leather gloves on the open hands at the ends of the horizontal arms, with blackened steel bracers covering the wrist and the lower half of the forearm, worn over the sleeve cuffs, each bracer with silver edges and one band of glowing icy blue runes; slim dark charcoal trousers reaching the ankles, tucked into the boots; tall black leather boots reaching the upper shin just below the knee, with blackened steel greaves on the front of the shins with silver edges and one glowing icy blue rune each. Built in clearly separate layers: the breastplate, the pauldrons, the bracers and the greaves as thick separate steel plates over the padded coat and the leather, raised silver edges casting a shadow on the layer below, the fur collar as a separate thick layer on top, each piece with visible thickness. Perfectly symmetrical left and right, few large clean shapes, nothing hanging: no cape, no pouches, no ropes, no chains, no straps dangling, no weapons. Restricted palette: blackened steel, antique silver, midnight blue, white fur, and the pale icy blue rune glow as the only bright accent. The runes are small, carved into the steel and evenly glowing, only on the steel plates, nowhere else. Clean layered joints: the bracers cover the sleeve cuffs, the boots cover the trousers up to just below the knee, the coat covers the waistband of the trousers down to mid-thigh. Stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors. The mannequin must not move or change at all: the head stays exactly where it is with the same size, now fully inside the closed helm, the arms stay exactly at the same height and length, the hands, legs and feet stay exactly in the same place, the whole figure keeps the same height and fills the frame exactly as now. Same front orthographic view, same lighting, same plain light grey background, no cast shadow on the floor.
+
+== storia dei giri (passo 1) ==
+giro 1: Klein edit (klein4b_edit) su raider_body_front.png (body_front corpo v07)
+cand1: seed 4417, prompt_id 529ba5ea-d867-4c8b-9260-66cc6293f332 (braccia abbassate: posa persa)
+cand2: seed 9023, prompt_id c8e57b54-ea37-4487-b6d6-51398d1ba13b (braccia doppie: T del manichino + braccia armate abbassate)
+
+giro 2: stesso prompt con la posa a T in apertura (prompt.txt)
+cand3: seed 4417, prompt_id 5e3b2a1d-446e-463c-a2e8-dc133eab4e8d
+cand4: seed 9023, prompt_id d69e3be2-8c81-47d0-84b4-17be9afb0430
+
+== edit passo 2 ==
+Erase the second lower layer of the dark blue coat skirt that hangs behind the legs below the silver edged hem, so the coat skirt ends cleanly at the silver edged hem at mid-thigh and nothing hangs below it; between the hem and the boots show only the slim black trousers. Remove the rounded steel knee caps above the boots: the boots and their front steel greaves end cleanly just below the knees with a straight silver edged top, and the knees are covered only by the slim black trousers. Keep everything else exactly the same: same T pose with both arms stretched out horizontally, same closed helm with the glowing rune band, same white fur collar, same breastplate, pauldrons, belt, bracers and gloves, same glowing icy blue runes on the greaves, same colors, lighting and plain light grey background, the figure fills the frame exactly as now, no cast shadow on the floor.
+
+origine: cand3 (runekeeper_cand3.png), klein4b_edit
+cand5: seed 2281, prompt_id 35efe744-1cf7-48ee-85fa-e8a9b460a19e (ok, gonna senza trapuntatura)
+cand6: seed 6640, prompt_id 366ec735-006c-4392-8299-1a10a886f7b3 (ok, gonna senza trapuntatura)
+
+== edit passo 3 ==
+Add the same diamond quilting pattern of the sleeves to the dark midnight blue coat skirt below the belt, evenly stitched diamond quilting over the whole skirt between the vertical silver edged strips, the skirt keeps exactly the same shape, length and silver edges. Keep everything else exactly the same: same T pose with both arms stretched out horizontally, same closed helm, same white fur collar, same breastplate, pauldrons, belt, bracers, gloves, black trousers and boots, same glowing icy blue runes, same colors, lighting and plain light grey background, the figure fills the frame exactly as now, no cast shadow on the floor.
+
+origine: cand5 (runekeeper_cand5.png), klein4b_edit
+cand7: seed 3150, prompt_id 1eee3824-9246-41f6-9ff2-3b82ef0247b0
+cand8: seed 7712, prompt_id 0285c248-23a3-42f3-9c06-e9bbbc10889e (quasi uguale a cand7)

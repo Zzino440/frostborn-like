@@ -2,7 +2,7 @@
 # Diversamente da Tripo ogni parte di Meshy è un solido chiuso: la low-poly (un pezzo unico, UV + normal map) si divide
 # per faccia con le etichette del diviso (testa, torso, braccia, gambe) e le linee delle «Regole dei capi».
 # Headless:
-#   blender art/blender/characters/char_body_base_male_v07.blend --background --python tools/blender/meshy_outfit.py -- \
+#   blender art/blender/characters/char_body_base_male_v09.blend --background --python tools/blender/meshy_outfit.py -- \
 #       <low.glb> <split.glb> <ghost_front.png> <ghost_side.png> <body_views.txt> <out_dir>
 #   -> <out_dir>/meshy_outfit_groups.blend con tripo_head/chest/legs/feet/hands (stessi nomi di tripo_outfit.py, così
 #      export_wear e il resto del flusso valgono uguali) più tripo_fill (avambraccio riempito da Meshy dove la vista era

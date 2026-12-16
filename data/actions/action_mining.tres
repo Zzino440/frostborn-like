@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 clip = ExtResource("2")
-impact_time = 1.13
-target_offset = Vector2(-0.12, -1.58)
+impact_time = 1.16
+target_offset = Vector2(-0.12, -1.61)
 chain_from = 0.31
 chain_at = 1.63

@@ -1,8 +1,8 @@
 """Controllo unico di un capo prima dell'approvazione (skill asset-outfit): una riga finale `WEAR ok <capo>` oppure
 `WEAR <capo>: N problemi`. Numeri e soglie: tools/blender/wear_rules.py.
 
-    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_check.py -- <capo.glb> --slot head|chest|hands|legs|feet|back [--hides a,b]
-    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_check.py -- --all
+    blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/wear_check.py -- <capo.glb> --slot head|chest|hands|legs|feet|back [--hides a,b]
+    blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/wear_check.py -- --all
 
 Cosa guarda:
   ✗ lunghezze alle giunture e parte coperta in `wear_part_<zona>` (le regole di wear_lengths.py);
@@ -29,7 +29,7 @@ NS = {"__name__": "wear_lengths"}   # porta con sé wear_rules: linee, guida dei
 exec(open(os.path.join(P, "tools", "blender", "wear_lengths.py"), encoding="utf-8").read(), NS)
 SB = {"__name__": "split_body"}
 exec(open(os.path.join(P, "tools", "blender", "split_body.py"), encoding="utf-8").read(), SB)
-BODY = "char_body_base_male_v07_game"
+BODY = "char_body_base_male_v09_game"
 POSES = (("riposo", None, 0), ("corsa 5", "Run01_naturale", 5), ("corsa 14", "Run01_naturale", 14))
 REACH = 0.012  # quanto sotto la pelle si cerca il capo: più in là è un'altra parte del corpo (un dito chiuso sul palmo)
 COVER = 0.05   # a riposo il capo copre la pelle se le sta sopra entro questa distanza

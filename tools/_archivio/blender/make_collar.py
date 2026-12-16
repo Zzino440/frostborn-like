@@ -1,7 +1,7 @@
 """Collo di pelliccia sulle spalle (outfit base), senza TRELLIS: il concept di pelliccia sfrangiata manda TRELLIS.2 fuori
 memoria (skill asset-outfit → Problemi noti). La forma si ricava dalla tunica indossata, la pelliccia sta nella texture.
 
-    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/make_collar.py -- \
+    blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/make_collar.py -- \
         <tunica_hires.glb> <out.glb> [--seg 32] [--rings 7]
 
 Griglia ad anelli: per ogni angolo attorno al collo un raggio parte da un punto sull'asse del collo e scende verso
@@ -24,7 +24,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
-BODY = "char_body_base_male_v07_game"
+BODY = "char_body_base_male_v09_game"
 _marks = {"__name__": "body_marks"}
 exec(open(os.path.join(PROJECT, "tools", "blender", "body_marks.py"), encoding="utf-8").read(), _marks)
 Z, X = _marks["mapper"](bpy.data.objects[BODY])

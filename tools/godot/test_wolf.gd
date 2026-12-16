@@ -70,15 +70,8 @@ func _run() -> void:
 	_check(d.alert_sound in heard and d.attack_sound in heard and d.bite_hit_sound in heard,
 			"suoni: ringhio all'avvistamento, morso, carne sul PG")
 
-	# 2. Con l'outfit base: 10,2
-	for item in _player.inventory.slots.map(func(s): return s.item).filter(func(it): return it and it.can_wear()):
-		_player.wear_item(item)
-	bites.clear()
-	for i in 240:
-		await physics_frame
-		if not bites.is_empty():
-			break
-	_check(bites.size() == 1 and is_equal_approx(bites[0], 10.2), "morso con l'outfit base = 10,2 (%s)" % [bites])
+	# 2. Morso con l'outfit base (10,2): tolto col corpo v09, i capi vecchi sono in data/_archivio/wear/. Da rimettere
+	#    col primo outfit rifatto (era: indossa i capi dello zaino, poi un morso = 10,2).
 
 	# 3. Due colpi di spada lo uccidono: il cadavere resta, con pelle e carne
 	health.reset()
@@ -230,7 +223,7 @@ func _run() -> void:
 	var spawn: Vector3 = map.spawn_point.global_position
 	_check(_player.health.is_alive() and not _player.dead, "rinato con la vita piena")
 	_check(_flat(_player.global_position - spawn).length() < 0.5, "rinato alla partenza")
-	_check(_player.equipment.worn.size() == worn and worn == 5 and _player.held == SWORD, "vestiti e spada restano")
+	_check(_player.equipment.worn.size() == worn and _player.held == SWORD, "vestiti e spada restano")
 
 	print("WOLF ok" if _fails == 0 else "WOLF %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)

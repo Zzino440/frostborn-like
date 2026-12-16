@@ -1,0 +1,8 @@
+origine: concept art/concept/characters/hair/char_hair_beard_short_concept_v01.png e stessa scultura TRELLIS della v01 (art/blender/characters/human/hair/char_hair_beard_short_trellis_v01.glb, seed 100, prompt_id 5d3663d2-536f-4de1-ba9f-891040ea0dd4), rifatta sulla testa del corpo v09
+finitura: blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/bake_hair.py -- art/blender/characters/human/hair/char_hair_beard_short_trellis_v01.glb <cartella> --game char_body_base_male_v09_game.001 --full char_body_base_male_v09 (corpo con pelle del primo giro di skin_body.py, oggi char_body_base_male_v09_skin_game; default --tex 1024 --reach 0.08 --edge 0.002), poi slim_model.py --tex 512
+allineamento a punti fissi: cranio 1,850 m, mento 1,613 m, scala 0,395; bocca 1,666 m
+lavoro: art/blender/characters/human/hair/char_hair_beard_short_v02.blend; maschera della pelle: char_hair_beard_short_skin_stubble_v02.npy (skin_body.py --stubble, pelle del corpo v09)
+colore: texture grigia chiara, tinta da CharacterAppearance.hair_color
+approvato: 2026-12-16 (dall'utente, insieme alla pelle del corpo v09)
+risultato: barba corta squadrata con baffi e mento pieno, 599 tris, colore+normali 512 JPEG, 0,12 MB, tutto il peso su B-head
+versione alta (bake 1024): art/blender/characters/human/hair/char_beard_boxed_model_v02_hires.glb

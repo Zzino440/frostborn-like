@@ -35,6 +35,8 @@ Comandi: Blender `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe"` (`<B>`); God
 `"Z:\Zzino\Programs\Game Dev\Godot_v4.7.2-stable_win64.exe\Godot_Game_Engine_4.7.2_console.exe"` (`<G>`). Percorsi
 assoluti `Z:/...` per i file passati a Blender.
 
+> **Corpo v09 (dal 2026-12-16).** Tutti i capi si fanno sul corpo v09 (`char_body_base_male_v09.blend`, mesh `char_body_base_male_v09_game`); viste base tarate su Klein in `art/blender/characters/body_views_v09/` (copiate in ComfyUI come `v09_*.png`): `warp_upper.py` non serve più (prova Klein del 2026-12-16, 4 viste del runekeeper sulle viste base v09 (`art/blender/characters/body_views_v09/prova_klein/`): testa dentro l'elmo, spalle sotto gli spallacci, braccia al centro delle maniche; controlla comunque col contorno). I capi vecchi sono fuori dal gioco (`data/_archivio/wear/`). I controlli vanno ritarati sul v09 col primo capo nuovo (`TODO.md` → «Urgente»): le quote assolute citate qui sotto e in `references/` sono ancora del v07, valgono le linee stampate da `wear_check.py` (`LINES`). Gli script dei metodi vecchi sono in `tools/_archivio/` (i percorsi in `references/archivio/` puntano lì): non usarli senza riportarli e ritararli.
+
 ## Come chiedere le scelte
 
 Con `AskUserQuestion`, consiglio in prima posizione col motivo, decide l'utente:
@@ -108,7 +110,7 @@ Fa, in ordine (righe `FINISH`):
 
 Deve dare `WEAR ok` e `CHECK ok`. Le righe `!` sono avvisi da dire all'utente col numero (triangoli, texture). Per
 `head` e `back` le lunghezze si guardano a mano. A mano: `<B> --background
-art/blender/characters/char_body_base_male_v07.blend --python tools/blender/wear_check.py -- <capo.glb> --slot <slot>
+art/blender/characters/char_body_base_male_v09.blend --python tools/blender/wear_check.py -- <capo.glb> --slot <slot>
 [--hides a,b]` (o `-- --all`); `timeout 60 <G> --headless --path . --script tools/godot/check_character.gd`.
 
 Poi l'utente ricarica il progetto in Godot.

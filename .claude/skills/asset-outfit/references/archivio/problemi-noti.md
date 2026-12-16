@@ -18,7 +18,7 @@ dalle basi) e restano per capire i capi approvati.
   l'interno gamba dalla sua parte tenendo la curva, perché schiacciarlo su un piano dava gambe «segate», e leviga
   cavallo, sedere e patta; il bake si ferma se restano vertici oltre la mezzeria). `refit_wear.py` misura e avvisa
   (`REFIT … gambe incrociate`): in quel caso, o su un glb già fatto, lancia
-  `blender.exe --background --factory-startup --python tools/blender/separate_legs.py -- <capo.glb>` (`--check` solo
+  `blender.exe --background --factory-startup --python tools/_archivio/blender/separate_legs.py -- <capo.glb>` (`--check` solo
   per misurare: deve dare `0 vertici oltre la mezzeria`). Un capo nuovo con le gambe (calze, gambali) va aggiunto alla
   riga `if a.item == "trousers"` di `bake_wear.main`. Controlla sempre a corpo nascosto (`--body=hidden`) in corsa e
   nel colpo di piccone, fronte e retro.
@@ -29,7 +29,7 @@ dalle basi) e restano per capire i capi approvati.
   fine corpo. Parti obbligatorie per slot: `MUST_HIDE` in `tools/godot/check_character.gd` (testa `hair`; torso
   `torso`; mani `sleeve_end`; gambe `pelvis`, `thigh`, `shin`; piedi `feet`, `leg_end`).
 - **Il corpo cambia forma o proporzioni** (stessa mesh MPFB, es. v04 → v07): non rifare i capi da TRELLIS. Si portano
-  sul corpo nuovo con `tools/blender/refit_wear.py` (Surface Deform dal corpo vecchio al nuovo, stesso scheletro del
+  sul corpo nuovo con `tools/_archivio/blender/refit_wear.py` (Surface Deform dal corpo vecchio al nuovo, stesso scheletro del
   file aperto; UV, texture, ORM e pesi restano), sia i `.glb` di `assets/` sia le `_hires.glb` (con `--png`). Poi
   import di Godot e controllo nel viewer (fermo, corsa, colpi). Fatto il 2026-12-11 per i 5 capi `base` (v04 → v07).
   Verifica: rifatti da TRELLIS sul v07 con gli stessi comandi, scarto mediano dai trasferiti 1-5 mm. Il primo
@@ -149,7 +149,7 @@ dalle basi) e restano per capire i capi approvati.
   arrivare fin dove finisce l'avambraccio del corpo (v08 in T: avambraccio fino a x 0,722, mano da 0,683). Con
   `--cuff 0.60` finiva a 0,664 e tra manica e mano si vedeva attraverso; con `--cuff 0.655` arriva a 0,722.
 - **Orlo schiarito da UltraTex** (torso huscarl: frangia biancastra in fondo alla gonna): sull'albedo 4K, prima di
-  ridurla, `tools/blender/hem_tone.py -- <capo.glb> <oggetto> <albedo.png> <out.png> [--band 0.04]` porta la fascia
+  ridurla, `tools/_archivio/blender/hem_tone.py -- <capo.glb> <oggetto> <albedo.png> <out.png> [--band 0.04]` porta la fascia
   dell'orlo a media e contrasto della fascia sopra.
 - **Capi di metallo opachi**: `ultratex_apply_color.py … --orm <roughness.png> <metallic.png> --metal-gain <g>
   --rough-floor 0.35` (mappe UltraTex 4K) aggiunge l'ORM. Il valore dipende dal capo e si regola sul metallo medio che

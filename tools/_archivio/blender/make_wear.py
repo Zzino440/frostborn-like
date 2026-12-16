@@ -2,7 +2,7 @@
 
 Da terminale, sul file del corpo (scena con `Armature` e il corpo da gioco legato):
 
-    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/make_wear.py -- tunic trousers boots gloves cap
+    blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/make_wear.py -- tunic trousers boots gloves cap
 
 Tunica (`build_tunic`): busto e maniche = superficie del corpo (torso, braccio, avambraccio, bacino) decimata e gonfiata
 di OFFSET, tagliata in orizzontale all'altezza della cintura; sotto, la gonna fino a metà coscia è un tubo di anelli che
@@ -25,7 +25,7 @@ from mathutils import Vector
 from mathutils.kdtree import KDTree
 
 PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
-BODY = "char_body_base_male_v07_game"
+BODY = "char_body_base_male_v09_game"
 OUTFIT = "base"
 # quote scritte sul corpo v04 e portate sul corpo aperto (body_marks.py): Z altezze, X lungo il braccio in T
 _marks = {"__name__": "body_marks"}

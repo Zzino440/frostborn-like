@@ -9,7 +9,7 @@ quando la si riduce. Qui il modello di TRELLIS (alta risoluzione) fa solo da "sc
 4. UV nuove, colore e normali cotti da TRELLIS (Cycles, "selected to active"), materiale unico;
 5. export come gli altri vestiti.
 
-    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/bake_wear.py --
+    blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/bake_wear.py --
         <trellis_hires.glb> <uscita.glb> --lift 1.7
     braghe: ... --item trousers --name wear_trousers_base --top 1.11 --hem 0 --waist -1
 """

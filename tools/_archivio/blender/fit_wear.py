@@ -10,7 +10,7 @@ Il capo arriva vuoto, "indossato" da un manichino invisibile con le braccia più
 5. distanza minima dalla pelle (`--clearance`) sulle parti coperte, così la pelle non buca il capo;
 6. riduzione a `--tris` (UV e texture restano) ed export come gli altri vestiti.
 
-    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/fit_wear.py --
+    blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/fit_wear.py --
         <grezzo.glb> <uscita.glb> --top 1.56 --hem 0.72 --waist 1.02 --tris 2000
 """
 import argparse
@@ -25,7 +25,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
-BODY = "char_body_base_male_v07_game"
+BODY = "char_body_base_male_v09_game"
 COVERED = {"torso", "upperarm", "forearm", "pelvis", "thigh"}
 # quote scritte sul corpo v04 e portate sul corpo aperto (body_marks.py): Z altezze, X lungo il braccio in T.
 # Anche --top, --hem, --waist, --cut-below sono sul v04 (per le fasce/guanti --hem è una X): li converte parse()

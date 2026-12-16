@@ -4,7 +4,7 @@ dalla pelle, materiale e texture di Tripo tenuti. Poi le due correzioni trovate 
 spallacci rigidi per pezzo (sempre, sul torso) e manica riportata in asse col braccio (solo con --sleeve-axis, perché
 sposta la manica: prima guarda la riga SLEEVE e chiedi all'utente).
 
-  blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/tripo_fit.py -- \
+  blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/tripo_fit.py -- \
       <tripo.glb|fbx> <front.png> <side.png> <body_views.txt> <out_dir> --name wear_mail_huscarl [--sleeve-axis] [--tex 1024]
 
 Scrive in <out_dir>: <name>_hires.glb (texture di Tripo intere, per l'icona), <name>_<tex>.glb (da dare a
@@ -19,7 +19,7 @@ import numpy as np
 from mathutils import Vector, kdtree
 from mathutils.bvhtree import BVHTree
 
-BODY = "char_body_base_male_v07_game"
+BODY = "char_body_base_male_v09_game"
 PAULDRON_ARM = 0.65    # quota del braccio nello spallaccio rigido (il resto alla spalla): al 100% sul braccio la piastra
 #                        gira in verticale e scopre la spalla, a 0,5 resta ad ala (meshy_fit_simple.py)
 PAULDRON_R = 0.16      # pezzo dello spallaccio: centro entro 16 cm dalla testa dell'omero e sopra di essa

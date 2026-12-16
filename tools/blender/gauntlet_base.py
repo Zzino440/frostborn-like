@@ -1,5 +1,5 @@
 # Base «mani, armatura»: guanto d'arme a pezzi rigidi sopra un sottoguanto, in grigio (skill asset-outfit).
-#   blender.exe --background <corpo v07.blend> --python tools/blender/gauntlet_base.py -- <ricetta.py> <out.glb>
+#   blender.exe --background <corpo v09.blend> --python tools/blender/gauntlet_base.py -- <ricetta.py> <out.glb>
 # La BASE è uguale per tutti i guanti d'arme: sottoguanto = mano e avambraccio del corpo (stessa topologia e pesi)
 # scostati di pochi mm; sopra, pezzi tutti rigidi (un osso per pezzo): polsino a profilo sull'avambraccio, piastra del
 # dorso a campana (mano), una piastra per falange. Distanze dalla pelle e inizio del guanto: tools/blender/wear_rules.py.
@@ -58,7 +58,7 @@ globals().update(DEFAULTS)
 globals().update({k: v for k, v in recipe.items() if k in DEFAULTS})
 UNDER_OFF, MIN_CLEAR = RULES["UNDER"], RULES["ARMOR_CLEAR"]
 
-body = bpy.data.objects["char_body_base_male_v07_game"]
+body = bpy.data.objects["char_body_base_male_v09_game"]
 arm = bpy.data.objects["Armature"]
 bw = body.matrix_world
 bones = lambda n: (arm.matrix_world @ arm.data.bones[n].head_local, arm.matrix_world @ arm.data.bones[n].tail_local)

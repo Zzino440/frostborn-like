@@ -1,6 +1,6 @@
 # Outfit intero da Tripo (multi-vista davanti + dietro): sul corpo e diviso nei 5 capi.
 # Headless:
-#   blender art/blender/characters/char_body_base_male_v07.blend --background --python tools/blender/tripo_outfit.py -- \
+#   blender art/blender/characters/char_body_base_male_v09.blend --background --python tools/blender/tripo_outfit.py -- \
 #       <tripo.fbx> <ghost_front.png> <ghost_side.png> <body_views.txt> <out_dir>
 #   -> <out_dir>/tripo_outfit_groups.blend con tripo_head/chest/legs/feet/hands, righe PLACE, GROUP, SHIFT_Y, SNAP e
 #      render tripo_outfit_groups.png (davanti, lato, dietro, un colore per capo).
@@ -12,7 +12,7 @@ import bpy, sys, re, os
 import numpy as np
 from mathutils import Matrix, Vector
 
-BODY = "char_body_base_male_v07_game"
+BODY = "char_body_base_male_v09_game"
 
 
 def export_wear(src_name, wear_id, out_dir):

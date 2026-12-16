@@ -1,0 +1,7 @@
+origine: corpo MPFB2 (forma fatta dal vivo con l'utente il 2026-12-16), art/blender/characters/char_body_base_male_v09_mpfb_grezzo.blend; addominali: tools/blender/body_abs.py
+costruzione: blender.exe --background art/blender/characters/char_body_base_male_v03.blend, poi exec(tools/blender/body_to_game.py) e build("v09", "v09", {}, reference="char_body_base_male_v03_game", height=1.85, knee_out=0.015, joint_detail=True) → art/blender/characters/char_body_base_male_v09.blend
+pelle: blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/skin_body.py -- v09 v09 --stubble art/blender/characters/human/hair/char_hair_beard_short_skin_stubble_v02.npy (skin middleage_caucasian_male, occhi bluegreen, texture 1024: art/blender/characters/char_body_base_male_v09_skin.png)
+risultato: alto 1,850 m, 9.972 triangoli con gli occhi (gomiti, spalle e anche a piena densità), diviso in 9 parti body_<regione>; B-head 1,697 m, piede 27 × 9 cm
+profilo: char_body_base_male_profile.tres (walk 2,22 / jog 3,2 m/s, hand_scale 0,756, pugno 0,031 / 0,079)
+approvato: 2026-12-16 (forma in Blender, pelle con capelli e barba v02)
+dettagli: docs/character.md → «Corpo v09»

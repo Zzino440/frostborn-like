@@ -2,7 +2,7 @@
 render davanti/dietro/lato con body_views.py (stessa camera e scala). Klein veste una sagoma già spessa giusta anche in
 profondità (skill asset-outfit → references/outfit-intero.md).
 
-  blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/inflate_body.py -- \
+  blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/inflate_body.py -- \
       <cartella> cap=1.2 scarf=1.5 torso=2.0 sleeve=0.8 forearm=0 glove=0.4 hips=1.2 trousers=0.6 boots=1.2 [--no-arms]
 
 Spessori in cm. Zone: cap (testa sopra la fronte), scarf (collo), torso (busto fino alla spalla), sleeve (braccio fino
@@ -26,7 +26,7 @@ arm.data.pose_position = "REST"
 h = lambda n: arm.matrix_world @ arm.data.bones[n].head_local
 neck, head = h("B-neck").z, h("B-head").z
 brow = head + 0.09  # sopra la fronte: la calotta
-body = bpy.data.objects["char_body_base_male_v07_game"]
+body = bpy.data.objects["char_body_base_male_v09_game"]
 mw = body.matrix_world
 inv = mw.inverted()
 me = body.data

@@ -3,7 +3,7 @@ comandi) sono scritte sul corpo di riferimento v04, quello su cui sono state tar
 punto anatomico del corpo nella scena, per tratti lineari tra le giunture (docs/character.md → "Proporzioni umane, v07").
 
     marks = {"__name__": "body_marks"}; exec(open(".../body_marks.py").read(), marks)
-    Z, X = marks["mapper"](bpy.data.objects["char_body_base_male_v07_game"])
+    Z, X = marks["mapper"](bpy.data.objects["char_body_base_male_v09_game"])
 
 Z: altezza da terra (caviglia, ginocchio, anca, bacino, schiena, petto, collo, testa, cima). X: distanza dal centro
 lungo il braccio in T (spalla, gomito, polso, nocche, punta delle dita). Spessori e distanze dalla pelle non si
