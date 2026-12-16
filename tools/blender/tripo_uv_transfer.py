@@ -11,7 +11,8 @@ from mathutils.kdtree import KDTree
 from mathutils.bvhtree import BVHTree
 chk_path, set_path, part, out = sys.argv[sys.argv.index("--")+1:][:4]
 TN = {5197:"boots",2606:"bracers",4350:"hood",1552:"trousers",6038:"tunic",
-      5240:"boots",2815:"cap",16770:"coat",5130:"gloves",1953:"trousers"}  # seidr; raider (2026-12-15)
+      5240:"boots",2815:"cap",16770:"coat",5130:"gloves",1953:"trousers",  # seidr; raider (2026-12-15)
+      1726:"boots",1315:"bracers",10053:"coat",2769:"trousers"}  # runekeeper (2026-12-16)
 import os
 OUTFIT = os.path.basename(chk_path).split(".")[0].split("_")[-1]  # wear_<capo>_<outfit>.glb
 bpy.ops.wm.read_factory_settings(use_empty=True)

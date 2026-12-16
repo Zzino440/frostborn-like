@@ -15,7 +15,8 @@ args = sys.argv[sys.argv.index("--") + 1:]
 src, mpath, outdir = args[:3]
 MAXD = float(args[args.index("--max-dist") + 1]) if "--max-dist" in args else 0.06
 TN = {5197: "boots", 2606: "bracers", 4350: "hood", 1552: "trousers", 6038: "tunic",  # triangoli del set seidr
-      5240: "boots", 2815: "cap", 16770: "coat", 5130: "gloves", 1953: "trousers"}  # e del raider
+      5240: "boots", 2815: "cap", 16770: "coat", 5130: "gloves", 1953: "trousers",  # e del raider
+      1726: "boots", 1315: "bracers", 10053: "coat", 2769: "trousers"}  # e del runekeeper
 # strati: un capo è coperto solo da uno strato più esterno (sennò le pareti interne di stivali, cappuccio e bracciali,
 # che guardano verso la gamba, la testa o la manica, prendevano il colore di quel che sta dentro)
 LAYER = {"trousers": 0, "tunic": 1, "coat": 1, "boots": 2, "bracers": 2, "gloves": 2, "hood": 2, "cap": 2}

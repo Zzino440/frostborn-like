@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/runekeeper/wear_coat_runekeeper_male_model_v03.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"wear_coat_runekeeper"
+kind = 3
+display_name = "Giaco del custode delle rune"
+description = "Giaco trapuntato blu notte fino a metà coscia."
+rarity = 3
+slot = 1
+wear_male = ExtResource("3")
+hides = PackedStringArray("torso", "upperarm")

@@ -3,6 +3,7 @@
 # uso: python -I tools/wear_tex_finish.py <cartella_mappe> <capo> <prefisso_uscita> [--albedo <png>] [--uniform K]
 #   --uniform K: capo di un materiale solo (guanti raider: dorso ruggine e dita grigio chiaro di Tripo): tinta e luce verso
 #   quelle medie del capo per K (0..1), il dettaglio (borchie, pieghe) resta
+#   --clean: colore di Tripo intatto (niente occlusione, spigoli, contrasto), bordi delle isole rifatti, ruvidità ≥ 0,62
 #   esce <prefisso>_color.jpg, _roughness.png, _metallic.png, _normal.png per ultratex_apply_color.py --orm … --normal …
 import sys, shutil, numpy as np
 from PIL import Image
@@ -42,7 +43,18 @@ iron = np.clip(lum * 2.2, 0.35, 0.65)[..., None] * np.array([0.92, 0.93, 0.95], 
 col = col * (1 - metal[..., None]) + iron * metal[..., None]   # il ferro scuro come metallo sparisce: più chiaro e neutro
 rough = np.clip(np.maximum(rm[..., 1], 0.62) + 0.10 * cav + 0.08 * (1 - ao), 0.05, 1)  # stoffa e cuoio opachi (Tripo li dà lucidi)
 rough = rough * (1 - metal) + np.minimum(rough, 0.38) * metal
-col[~fg] = 0
+if '--clean' in sys.argv:  # outfit pulito (runekeeper): il colore di Tripo resta com'è, la rifinitura lo sporcava
+    def sh(m): return [np.roll(m, 1, 0), np.roll(m, -1, 0), np.roll(m, 1, 1), np.roll(m, -1, 1)]
+    known = fg.copy()
+    for _ in range(4): s = sh(known); known = known & s[0] & s[1] & s[2] & s[3]
+    col = alb * known[..., None]  # bordo delle isole (4 px) rifatto dall'interno: sfumava nel nero, strisce nere sulle cuciture
+    for _ in range(40):  # e oltre il bordo, come margine per le mipmap
+        acc = np.zeros_like(col); cnt = np.zeros(fg.shape, np.float32)
+        for x, k in zip(sh(col), sh(known)): acc += x * k[..., None]; cnt += k
+        new = (~known) & (cnt > 0); col[new] = acc[new] / cnt[new][..., None]; known |= new
+    rough = np.maximum(rm[..., 1], 0.62)
+else:
+    col[~fg] = 0
 Image.fromarray((col * 255).astype(np.uint8)).save(out + '_color.jpg', quality=93)
 Image.fromarray((rough * 255).astype(np.uint8)).save(out + '_roughness.png')
 Image.fromarray((metal * 255).astype(np.uint8)).save(out + '_metallic.png')

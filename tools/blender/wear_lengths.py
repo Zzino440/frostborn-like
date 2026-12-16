@@ -74,10 +74,11 @@ def rules(slot, verts, parts, hides, L):
         if "shin" in hides and low > L["ankle"] + 1.5 * CM:
             errs.append("nasconde shin ma finisce a %.3f, sopra la caviglia %.3f" % (low, L["ankle"]))
     elif slot == "feet":
-        top = max(p.z for p in verts)
-        if not L["leg_cut"] <= top <= L["leg_cut"] + 2 * CM:
-            errs.append("cima a %.3f, fuori da %.3f–%.3f (copre il taglio delle braghe, sotto il ginocchio)" % (
-                top, L["leg_cut"], L["leg_cut"] + 2 * CM))
+        for side, foot in (("sinistro", [p for p in verts if p.x > 0]), ("destro", [p for p in verts if p.x < 0])):
+            top = max((p.z for p in foot), default=0)  # ogni stivale: uno basso lascia il taglio scoperto (runekeeper)
+            if not L["leg_cut"] <= top <= L["leg_cut"] + 2 * CM:
+                errs.append("cima dello stivale %s a %.3f, fuori da %.3f–%.3f (copre il taglio delle braghe, sotto il "
+                            "ginocchio)" % (side, top, L["leg_cut"], L["leg_cut"] + 2 * CM))
     elif slot == "hands" and arm:
         start = min(arm)
         if not L["sleeve_cut"] - 2 * CM <= start <= L["sleeve_cut"]:

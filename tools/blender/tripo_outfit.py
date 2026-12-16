@@ -152,7 +152,8 @@ def main(src, front, side, views, out):
     for o in isl:
         v = np.array([o.matrix_world @ p.co for p in o.data.vertices])
         info.append((o, v.min(0), v.max(0), v.mean(0), len(o.data.polygons)))
-    top = max(info, key=lambda i: i[2][2])[0]
+    top = max(info, key=lambda i: i[2][2])
+    top = top[0] if top[3][2] > neck else None  # outfit senza copricapo (runekeeper base): il più alto è il torso
     tunic = max(info, key=lambda i: i[4] if i[0] is not top else 0)[0]
     hem = min(p.co.z for p in tunic.data.vertices)
     groups = {k: [] for k in ("head", "chest", "legs", "feet", "hands")}
@@ -199,8 +200,12 @@ def main(src, front, side, views, out):
     sc.display.shading.light = "STUDIO"; sc.display.shading.color_type = "OBJECT"; sc.display.shading.show_cavity = True
     sc.render.resolution_x, sc.render.resolution_y = 600, 1000
     bpy.data.objects[BODY].color = (0.8, 0.72, 0.65, 1)
-    for o in bpy.data.objects:
-        if o.type == "MESH" and o.name.startswith(("Cube", "Icosphere")): o.hide_render = True
+    for o in bpy.data.objects:  # nel blend restano i corpi vecchi: solo il corpo e i capi
+        if o.type == "MESH": o.hide_render = not (o.name == BODY or o.name.startswith("tripo_"))
+    b = bpy.data.objects[BODY]
+    if not b.visible_get():
+        b.hide_set(False); b.hide_viewport = False
+        if not b.visible_get(): sc.collection.objects.link(b)
     cam = bpy.data.objects.new("chk_cam", bpy.data.cameras.new("chk_cam")); sc.collection.objects.link(cam); sc.camera = cam
     cam.data.type = "ORTHO"; cam.data.ortho_scale = 2.1
     shots = []

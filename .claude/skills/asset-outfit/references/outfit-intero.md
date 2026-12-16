@@ -25,6 +25,10 @@ Sul render del corpo (`tools/blender/body_views.py`, scrive anche `body_views.tx
   (2 seed su 2) e copia lo spallaccio su tutte e due le spalle. Apri con «seen from behind in a T pose, with both arms
   stretched straight out horizontally… never lowered» e di' quale lato dell'immagine **non** ha il pezzo. Controlla che i
   colori di un capo non passino a un altro (righe delle braghe sulla camicia: edit a parte «plain, no stripes»).
+- **Dietro più lungo del davanti** (`runekeeper` sul v09, 2026-12-16: gonna 6 cm sotto la linea dell'orlo, stivali 4 cm più
+  bassi): Klein **non accorcia** (3 prompt, 6 seed: orlo fermo, o un mantello aggiunto). Si taglia coi pixel:
+  `python tools/views/skirt_cut.py <dietro> <out> --cut C --rows D --hem <fondo orlo> --boot-in <cima> --boot-out <cima davanti>`
+  (righe lette sulla vista ingrandita con la griglia; orlo e stivali alla stessa riga del davanti), poi `outline.py` e controllo a 3x del taglio.
 - **Ghost con pelle scoperta** (avambracci, collo: `raider`): `edit_ghost` toglie il viso ma lascia gli avambracci (4 seed
   su 4), e sulla vista dietro apre la calotta come se fosse vista davanti. Una pulizia Klein dopo li **rimette** color
   pelle. Si fa con i pixel: `tools/views/erase_forearm.py` (colonne tra manica e polsino a
@@ -95,6 +99,10 @@ simmetria (forme pulite) e cancella la copia al passo 3, se è un'isola a sé.
 `comfy/output/tripo/tripo_outfit_<outfit>_quad.fbx`. Il `seidr` è arrivato in 54 isole già separate (cappuccio con
 mantellina, tunica con maniche, braghe fino alla vita, stivali con risvolti e cinghie, bracciali, cintura, medaglioni):
 niente segmentazione a pagamento.
+**Tripo HD con le parti** (`raider`, 2026-12-15, dalla web app; annotato il 2026-12-16): multi-vista HD con la generazione
+delle parti, senza texture → GLB con **105 oggetti `tripo_part_N`** (113 isole: gusci aperti, non solidi chiusi come
+le parti di Meshy), 28.734 triangoli, niente quad; `tripo_outfit.py` lo legge così com'è. Listino Tripo: HD 15 + parti 30
+(+5 se quad) ≈ 45–50 crediti, contro 100 di Smart Mesh P2 quad. Più triangoli: la riduzione si fa in Blender (gratis).
 - L'export di Tripo può restare in coda da 15 minuti a oltre un'ora e poi scadere (`expire` dopo 30 min): oltre 20
   minuti annulla e rilancia, o esporta dalla web app. I modelli fatti via MCP possono non comparire nella web app.
 
@@ -121,6 +129,9 @@ singoli: `archivio/meshy.md`.
 `tripo_outfit_groups.png` (davanti, lato, dietro, un colore per capo): **mostralo all'utente**. Righe: `PLACE` (scala
 uniforme dalla larghezza della vista davanti, cima alla cima), `GROUP` (isole e triangoli per capo), `SHIFT_Y`
 (avanti-dietro).
+Outfit senza copricapo (`runekeeper` base, 2026-12-16): l'isola più alta va nella testa solo se il suo centro è sopra
+il collo, altrimenti `GROUP head vuoto` (prima il giaco finiva nella testa e non veniva agganciato al busto). Il blend
+del v09 contiene ancora i corpi vecchi (1,74 m): il render di controllo mostra solo `char_body_base_male_v09_game` e i capi.
 
 Cosa fa: legge l'FBX dell'MCP (girato di -90° su Z) o il **GLB della web app** (davanti già verso -y, i pezzi uniti e poi ridivisi per isole; l'FBX della web app è uguale al GLB ma non va girato: usa il GLB); scala e posizione dall'ingombro delle viste; isole assegnate per altezza e ossa
 (cappuccio = isola più alta e tutto sopra il collo, tunica = isola più grande e il resto sopra l'orlo, bracciali oltre il
@@ -165,6 +176,14 @@ giunture: correzioni servite sul `seidr` (forma delle sezioni sempre invariata):
 | Guanti (`raider`) | polsino da 0,535 (1 cm prima della finestra); avambraccio nudo che buca il dorso del polsino fino a 12 mm; **dita storte in corsa**: mano del guanto 4–6,5 cm avanti e 2,3 cm sotto quella del corpo (`SNAP` allinea sull'avambraccio, non sulla mano), così `export_wear` dà a ogni dito i pesi del dito vicino sbagliato | lato del gomito compresso lungo il braccio (inizio 0,552), polso fermo; spinta guidata dalla pelle visibile (raggio dalla pelle dell'avambraccio → faccia del guanto bucata, +4 mm, 3 giri, sfumata 2,5 cm), mai dalla mano spenta; borchie (isole < 300 vertici) rimesse alla loro altezza sopra il polsino; mano dal polso in poi rigida (ICP sulla pelle della mano, ~9°) sopra quella del corpo, sfumata su 9 cm (0,64–0,73: con 4 cm il bordo dell'anello si stirava in una punta). Controllo: render in trasparenza mano del guanto su mano del corpo, poi pugni in corsa da vicino |
 | Corpetto, maniche (`raider`) | la manica finisce sfrangiata a 0,46 m (lo strappo è il carattere del capo), il polsino parte da 0,552: tra i due l'avambraccio nudo | **tenere la manica originale con gli strappi** (gonfiarla o stirarla la appiattisce: prova scartata dall'utente); sotto, **sotto-manica liscia aderente** da 0,21 a 0,585 (anelli da 32 punti ogni 1,5 cm, raggio dalla pelle con raggi dall'asse, offset 8 → 18 mm), l'inizio nascosto sotto la manica (se parte dove la manica è aperta si vede il bordo); normali del lato −x da invertire (altrimenti in Godot macchie scure); pesi ricalcati da `export_wear` |
 | Braghe e stivali (`raider`) | le braghe larghe stavano davanti al gambale (stivale dietro, bucato davanti) | braghe aderenti alla gamba sotto la cima degli stivali: da 0,46 a 0,38 m i vertici vanno verso la pelle (punto più vicino + 6 mm), sfumato; ora entrano negli stivali; dai buchi del gambale si vedono le braghe, non la pelle |
+| Braghe (`runekeeper`, corpo v09) | 39% della pelle sotto il giaco fuori fino a 2,8 cm, quasi tutta dietro: braghe 1,5 cm troppo avanti e sottili | indietro di 1,5 cm (sfumato a 0 tra 0,70 e 0,80, così la parte sotto il giaco non lo buca), poi ogni vertice portato a 1 cm dalla pelle (normale del corpo), sfumato su 2,5 cm; restano punti in pieghe della stoffa: lisciatura locale (raggio 4,5 cm, 12 mm). Controllo con punti fitti sulle facce del corpo, non solo sui vertici. **Non ripetere spinte a raggio largo in loop**: rendono il capo bitorzoluto (ripartire da `_orig`) |
+| Torso (`runekeeper`) | due rigonfiamenti a forma di seno a x ±0,12, z 1,37 (3–4 cm sopra la forma liscia), più una gobba davanti | sporgenza misurata come (vertice − lisciatura a 30 giri) lungo la normale; nel cerchio di ~10 cm attorno: forma liscia + dettaglio fine (vertice − lisciatura a 3 giri), poi 1 cm dalla pelle. La sola riduzione dell'aria davanti (gobba) non bastava |
+| Guanti (`runekeeper`) | mano del guanto 1,5 cm sotto e ruotata di 7–9° rispetto a quella del corpo | ICP rigido della parte oltre il polso sulla mano del corpo, sfumato 0,64–0,73 (come il `raider`); la mano del corpo che resta fuori non conta (`hides = hands`) |
+| Polsino dei guanti (`runekeeper`) | guanto da 0,61 (orlo obliquo, dorso ~0,62): con i guanti la manica oltre `sleeve_cut` (0,583) si spegne → anello di pelle fino a 11 cm, che in Blender non si vede (la manica intera lo copre) | controlla sempre con la manica tagliata a `sleeve_cut`; polsino allungato verso il gomito **per angolo** attorno all'asse dell'avambraccio (inizio di ogni spicchio portato a ~0,564, dentro 0,563–0,583), aria dalla pelle tenuta (min 4 mm), bordo escluso dalla lisciatura (sennò rientra di ~1 cm). Uno stiramento unico lungo l'asse non basta: l'orlo obliquo resta corto sul dorso |
+| Braghe corte sotto gli stivali (`runekeeper`) | braghe fino a 0,416 con `hides` `shin` (obbligatorio per `check_character.gd`): senza stivali dalla caviglia a 0,416 la gamba non c'è (`wear_check`: «nasconde shin ma finisce…») | **calza aderente** aggiunta alla mesh delle braghe: anelli da 16 punti, 14 tra 0,47 (dentro l'orlo) e 0,085 (≤ caviglia + 1,5 cm), raggio dall'asse ginocchio→caviglia fino alla pelle + 4 mm, normali verso fuori; sotto `leg_cut` finisce in `wear_part_leg_end` e con gli stivali non si disegna. 32 punti ogni 1,5 cm pesavano 3.300 triangoli per niente: ne bastano ~830 |
+| Bocca degli stivali (`runekeeper`) | nel viewer, dentro il risvolto largo si vedeva il terreno: con gli stivali le braghe sotto `leg_cut` e lo stinco non si disegnano. In Blender non si vede (braghe intere): **guarda sempre i piedi nel `character_viewer` (`--views=feet`)** | fodera negli stivali: anello piatto a z 0,445 (sotto `leg_cut`), da pelle + 2 mm alla parete dello stivale − 2 mm, 24 spicchi per lato, normali in su |
+| Stivali di altezza diversa (`runekeeper`) | Tripo li fa diversi (sinistro 0,500, destro 0,467): abbassarli tutti e due della stessa misura ha portato il destro a 0,432, sotto il taglio delle braghe | meglio ancora: **tieni lo stivale più vicino alla regola e specchialo al posto dell'altro** (paio uguale, meno ritocchi); `wear_lengths.py` ora controlla la cima di ogni stivale (prima solo la più alta). Poi braghe dentro: sotto la cima ogni vertice a 3 mm dentro lo stivale (non sotto la pelle + 1 mm), e dove lo stivale è più stretto della gamba (polpaccio esterno) gambale allargato a pelle + 8 mm, sfumato 2,5 cm |
+| Stivali (`runekeeper`) | cima a 0,500 | risvolto (sopra 0,42) abbassato intero, gambale ×0,87 tra 0,15 e il risvolto → cima 0,465; fondo delle braghe sopra 0,43 portato a 0,425 (la V del fondo usciva sopra lo stivale). Nella vista di Blender le «schegge» in cima agli stivali erano le ossa: nascondi `Armature` |
 | Cuffia (`raider`) | alta e inclinata indietro sulla testa | `tripo_head` abbassata di 1,3 cm e inclinata di 1° avanti attorno a (0, −0,04, 1,60); 4 cm e 6° coprivano gli occhi |
 | Cappuccio | troppo profondo (bordo del viso 6–9 cm avanti), punta 19 cm sopra la testa, buco dietro | rimpicciolito e chiuso dall'utente a mano: la stretta da script lo rendeva sproporzionato. Abbassato 3 cm perché la mantellina appoggi sulla tunica |
 
@@ -259,6 +278,15 @@ metà dei guanti sì, bande del casco no; il ferro vero va indicato a mano, da f
 - Prima stesura troppo spinta (toni fino a 0,62, saturazione +25%, spigoli +22%): maniche argentate, tutto slavato.
 - Guadagno: da vicino netto (lamelle, sciarpa, cintura si staccano); dalla camera di gioco modesto. Per l'«epico» in
   gioco contano di più luce di contorno e disegno (sagoma, colore d'accento).
+- **Outfit pulito e nobile (`runekeeper`, 2026-12-16): `--clean`**, scelta dell'utente (v03 al posto della v02 rifinita).
+  La rifinitura è tarata su un outfit consumato: su capi scuri di un colore solo (braghe, guanti) l'allargamento dei toni
+  triplica gli spigoli della normal map in chiazze chiare «mimetiche», e sporca dove il concept è pulito. Confronta
+  sempre le due nel viewer, stessa luce, prima di scegliere. Con `--clean` il colore di Tripo resta com'è (solo parti
+  coperte e macchie già sistemate), normal di Tripo, ruvidità ≥ 0,62.
+- **Strisce nere sulle cuciture** (giaco `runekeeper`): l'atlante di `tripo_atlas_split.py` sfuma nel nero sul bordo
+  delle isole, e nel gioco i bordi diventano tratti neri lungo le cuciture. `--clean` rifà i 4 px di bordo dall'interno
+  e allarga il colore fuori dall'isola. Tripo aveva anche dipinto dei tratti neri dentro le isole del giaco: tolti a parte
+  (pixel sotto metà della luminosità mediana del capo, colore dal blu normale vicino, senza argento né nero).
 
 **PBR nostro** (vecchia strada, se non ci sono le mappe di Tripo; gratis, dopo A, o dopo B se il PBR di Tripo non convince), capo per capo:
 ```
