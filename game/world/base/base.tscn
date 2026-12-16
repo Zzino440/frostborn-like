@@ -32,6 +32,7 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_03.ogg" id="amb_gust_03"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_04.ogg" id="amb_gust_04"]
 [ext_resource type="Script" path="res://game/systems/building/base_plot.gd" id="base_plot"]
+[ext_resource type="Resource" path="res://data/build/build_chest_wood.tres" id="build_chest_wood"]
 [ext_resource type="Resource" path="res://data/build/build_floor_wood.tres" id="build_floor_wood"]
 [ext_resource type="Script" path="res://game/systems/building/build_piece_data.gd" id="build_piece_data"]
 [ext_resource type="Resource" path="res://data/build/build_wall_door_wood.tres" id="build_wall_door_wood"]
@@ -529,7 +530,7 @@ transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107
 [node name="BasePlot" type="Marker3D" parent="." unique_id=318599185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.15437895609756, -3.0)
 script = ExtResource("base_plot")
-pieces = Array[ExtResource("build_piece_data")]([ExtResource("build_floor_wood"), ExtResource("build_wall_wood"), ExtResource("build_wall_door_wood"), ExtResource("build_wall_window_wood")])
+pieces = Array[ExtResource("build_piece_data")]([ExtResource("build_floor_wood"), ExtResource("build_wall_wood"), ExtResource("build_wall_door_wood"), ExtResource("build_wall_window_wood"), ExtResource("build_chest_wood")])
 
 [node name="PlotPine1" parent="Props/Trees" instance=ExtResource("4_y2bsb")]
 transform = Transform3D(0.44667369127274, 0.0, -0.82118612527847, 0.0, 0.93480694293976, 0.0, 0.82118612527847, 0.0, 0.44667369127274, 3.43669986724854, 0.15437895059586, -9.41454410552979)

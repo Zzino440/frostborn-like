@@ -99,6 +99,7 @@ Manici/impugnature standard: `brown wooden handle wrapped in leather straps with
 - `items/wear` — vestiti e armature indossabili (slot testa, torso, mani, gambe, piedi), raggruppati per outfit (`items/wear/<outfit>/`); concept = outfit intero sul PG con `FRAMING_WEAR`, file `wear_outfit_<outfit>_concept_vNN.png`. Dentro un outfit materiali e colori restano coerenti tra i capi
 - `creatures` — nemici e animali (prefisso `creature`): concept con `FRAMING` di 3/4 di profilo, in piedi su 4 zampe separate e bocca chiusa (base per scheletro e animazioni); niente icona
 - `environment/trees`, `environment/plants` (erba, cespugli), `environment/rocks`, `environment/ores` (minerali)
+- `environment/buildings` — pezzi della Costruzione nella base (prefisso `build`, stesso id del `.tres` in `data/build/`, es. `build_chest_wood`); concept con `FRAMING`
 
 Si aggiungono categorie quando serve la prima risorsa (vedi `art/README.md`).
 
@@ -194,6 +195,7 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 
 ## Storico decisioni
 
+- 2026-12-16 — nuova categoria `build` (`environment/buildings`) per i pezzi della Costruzione, con lo stesso id del `.tres` (`build_chest_wood`); primo: il baule.
 - 2026-12-16 — anello a terra del contenitore a portata (cadavere, poi casse) **verde `#9cc27a`**, scelto dall'utente fra crema, bronzo, verde e ghiaccio; prendere dal Bottino = doppio tocco o trascinamento sullo Zaino, un tocco solo seleziona.
 - 2026-12-16 — icone degli oggetti che si trovano **solo nei contenitori** e non compaiono mai nel mondo (pelle e carne del lupo, scelta dell'utente): niente modello 3D, l'icona è il concept ritagliato (maschera BiRefNet di ComfyUI + `tools/icon_from_concept.py`, 256 px, margine 5 %). Gli oggetti che stanno anche nel mondo o in mano restano render del modello (regola del 2026-12-08).
 - 2026-12-16 — bottino degli animali (pelle e carne del lupo, scelte dell'utente dopo 6 giri): materiale **grezzo, appena preso dall'animale** e forma semplice. Pelle = un solo pezzo irregolare coperto di pelo, bordo di cuoio scuro appena visibile, niente lato interno rosa, niente coda, zampe, lacci o fibbie (scartati: fagotto legato, rotolo con cinghie, pelle stesa con zampe, piega col lato rosa). Carne = pezzo tagliato irregolare con osso spezzato, senza spago né grasso a calotta (scartati: prosciutto conservato, coscia da cartone). Prompt in `art/concept/items/resources/hide_wolf/` e `meat_wolf/`.

@@ -4,7 +4,8 @@ extends Control
 ## Scelto un pezzo compare il fantasma (verde = si può, rosso col motivo) sul posto libero più vicino al centro dello
 ## schermo; si sposta toccando o trascinandolo, ✓ costruisce (il legno si toglie e il fantasma passa al posto libero
 ## vicino), ✗ lo toglie. Senza pezzo scelto, toccare un pezzo costruito lo evidenzia con Smantella (+ legno restituito:
-## tutto il costo, anche dei muri che restano senza pavimento).
+## tutto il costo, anche dei muri che restano senza pavimento). Il baule si gira con Ruota (quarti di giro) e si smantella
+## solo vuoto; un pavimento con sopra un baule non si smantella.
 ## Trascinare fuori dal fantasma sposta la vista entro il recinto. Il root ferma i tocchi: col pannello aperto
 ## joystick e bersagli non li ricevono (l'HUD nasconde i suoi comandi e ferma il PG).
 
@@ -16,6 +17,7 @@ const GRAB_RADIUS := 80.0     ## px dal fantasma: si trascina lui invece della v
 const WOOD := preload("res://data/items/resources/res_wood_base.tres")
 const CLOSE_ICON := preload("res://assets/ui/icons/ui_close_base_icon_v01.svg")
 const CHECK_ICON := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
+const ROTATE_ICON := preload("res://assets/ui/icons/ui_rotate_base_icon_v01.svg")
 const PLACE_SOUND := preload("res://game/ui/sounds/inv_material_place.tres")
 const REJECT_SOUND := preload("res://game/ui/sounds/inv_reject.tres")
 const GRID_SHADER := preload("res://game/systems/building/plot_grid.gdshader")
@@ -25,6 +27,7 @@ var _plot: BasePlot
 var _piece: BuildPieceData            ## pezzo scelto; null = nessuno
 var _spot: Variant                    ## dove sta il fantasma: casella (Vector2i) o bordo (Vector3i)
 var _reason := ""                     ## "" = si può costruire qui
+var _turn := 0                        ## verso del baule fantasma, in quarti di giro
 var _ghost: Node3D
 var _target: Variant                  ## pezzo costruito evidenziato per smantellarlo
 var _pressed := false
@@ -44,6 +47,7 @@ var _wood: Label
 var _hint: Label
 var _actions: HBoxContainer
 var _confirm: Button
+var _rotate: Button
 var _why: Label
 var _remove: HBoxContainer
 var _remove_button: Button
@@ -135,6 +139,9 @@ func _build_ui() -> void:
 	var cancel := _icon_button(CLOSE_ICON, "Annulla")
 	cancel.pressed.connect(_pick.bind(-1))
 	_actions.add_child(cancel)
+	_rotate = _icon_button(ROTATE_ICON, "Ruota")
+	_rotate.pressed.connect(_on_rotate)
+	_actions.add_child(_rotate)
 	_confirm = _icon_button(CHECK_ICON, "Costruisci qui")
 	_confirm.theme_type_variation = &"AccentButton"
 	_confirm.pressed.connect(_on_confirm)
@@ -243,7 +250,9 @@ func _refresh() -> void:
 	if _piece:
 		_hint.text = "Trascina il pezzo o tocca dove metterlo, poi conferma"
 	elif _target != null:
-		_hint.text = "Smantella: torna tutto il legno"
+		var block := _plot.removal_block(_target)
+		_hint.text = block if block != "" else "Smantella: torna tutto il legno"
+		_remove_button.disabled = block != ""
 	else:
 		_hint.text = "Scegli un pezzo a sinistra, oppure tocca un pezzo costruito per smantellarlo"
 
@@ -366,6 +375,7 @@ func _pick(index: int) -> void:
 			mesh.material_override = _ghost_mat
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_plot.add_child(_ghost)
+		_rotate.visible = piece.kind == BuildPieceData.Kind.CHEST
 		_spot = _free_spot_near(_ground(get_viewport_rect().size * 0.5))
 	_refresh()
 
@@ -378,7 +388,7 @@ func _move_ghost(screen: Vector2) -> void:
 
 
 func _show_spot() -> void:
-	_ghost.global_transform = _plot.spot_transform(_spot)
+	_ghost.global_transform = _plot.spot_transform(_spot, _turn)
 	_reason = _plot.check(_piece, _spot)
 	if _reason == "" and not _affordable(_piece):
 		_reason = "Manca legno"
@@ -396,8 +406,14 @@ func _free_spot_near(at: Vector3) -> Variant:
 	var best_d := INF
 	for x in _plot.cells + 1:
 		for z in _plot.cells + 1:
-			var spots: Array = [Vector2i(x, z)] if _piece.kind == BuildPieceData.Kind.FLOOR \
-					else [Vector3i(x, z, BasePlot.EDGE_N), Vector3i(x, z, BasePlot.EDGE_W)]
+			var spots: Array
+			match _piece.kind:
+				BuildPieceData.Kind.FLOOR:
+					spots = [Vector2i(x, z)]
+				BuildPieceData.Kind.CHEST:
+					spots = [Vector3i(x, z, BasePlot.SPOT_CHEST)]
+				_:
+					spots = [Vector3i(x, z, BasePlot.EDGE_N), Vector3i(x, z, BasePlot.EDGE_W)]
 			for spot in spots:
 				if _plot.check(_piece, spot) != "":
 					continue
@@ -415,6 +431,11 @@ func _affordable(piece: BuildPieceData) -> bool:
 	return true
 
 
+func _on_rotate() -> void:
+	_turn = (_turn + 1) % 4
+	_show_spot()
+
+
 func _on_confirm() -> void:
 	if _reason != "":
 		_play(REJECT_SOUND)
@@ -422,7 +443,7 @@ func _on_confirm() -> void:
 	for item in _piece.cost:
 		_player.inventory.remove_item(item, _piece.cost[item])
 	var placed := _plot.spot_transform(_spot).origin
-	_plot.place(_piece, _spot)
+	_plot.place(_piece, _spot, _turn)
 	_play(PLACE_SOUND)
 	_spot = _free_spot_near(placed)
 	_refresh()
@@ -451,6 +472,9 @@ func _highlight(spot: Variant, mat: Material) -> void:
 
 
 func _on_remove() -> void:
+	if _plot.removal_block(_target) != "":
+		_play(REJECT_SOUND)
+		return
 	var refund := _plot.refund(_target)
 	for item in refund:
 		if not _player.inventory.can_add(item, refund[item]):
@@ -489,7 +513,12 @@ func _process(_delta: float) -> void:
 
 
 func _top_of(piece: BuildPieceData) -> float:
-	return 2.4 if piece.kind == BuildPieceData.Kind.WALL else 0.3
+	match piece.kind:
+		BuildPieceData.Kind.WALL:
+			return 2.4
+		BuildPieceData.Kind.CHEST:
+			return 0.7
+	return 0.3
 
 
 ## Dentro lo schermo e fuori dalla colonna dei pezzi.

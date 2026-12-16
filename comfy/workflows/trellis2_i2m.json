@@ -484,7 +484,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        103,
+        203,
         "fixed",
         12,
         1,
@@ -776,7 +776,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        101,
+        201,
         "fixed",
         20,
         7.5,
@@ -1423,7 +1423,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        100,
+        200,
         "fixed",
         12,
         7.5,
@@ -1949,7 +1949,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        5000,
+        2000,
         "midpoint"
       ],
       "widgets_values_named": {
@@ -2519,7 +2519,7 @@
         "ver": "0.17.0"
       },
       "widgets_values": [
-        102,
+        202,
         "fixed",
         12,
         7.5,
@@ -2575,7 +2575,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        "res_meat_wolf_base_concept_v01.png",
+        "build_chest_wood_concept_v01.png",
         "image"
       ],
       "widgets_values_named": {
@@ -2730,7 +2730,7 @@
         "ver": "0.33.0"
       },
       "widgets_values": [
-        "frostborn-like/res_meat_wolf_3d_c1_hires",
+        "frostborn-like/build_chest_3d_c2",
         "",
         1024,
         1024

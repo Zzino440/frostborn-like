@@ -4,9 +4,14 @@ extends Control
 ## sulla metà Zaino = la prende (un tocco solo la seleziona: niente prese per sbaglio),
 ## «Prendi tutto» prende quello che entra. La notifica «Raccolto» la fa l'HUD dal segnale Player.gathered.
 ## Si chiude con la X, allontanandosi oltre `container_reach` (+ CLOSE_MARGIN) o quando il contenitore si svuota.
+## Baule della base (`LootContainer.keep`, artboard «Baule – kit D»): 20 caselle a 5 colonne, anche lo zaino si tocca
+## (doppio tocco o trascinare sul baule = deposita), «Deposita tutto», vuoto non chiude; il coperchio si apre e chiude
+## col pannello (`open_lid` del corpo).
 
 const CLOSE_MARGIN := 0.6              ## metri oltre container_reach prima di chiudersi da solo
 const DOUBLE_TAP := 0.4                ## secondi entro cui il secondo tocco sulla stessa casella la prende
+const BAG := 1000                      ## indici delle caselle dello zaino (tocco e trascinamento): BAG + i
+const MAX_SLOTS := 20                  ## caselle del contenitore più grande (baule)
 
 ## Suono di posa per famiglia di oggetto (come lo Zaino); zaino pieno = rifiuto.
 @export var place_sounds: Dictionary[ItemData.Sound, AudioStream] = {}
@@ -14,7 +19,7 @@ const DOUBLE_TAP := 0.4                ## secondi entro cui il secondo tocco sul
 
 var _player: Node
 var _loot: LootContainer
-var _selected := -1                    ## casella toccata una volta (bordo bianco)
+var _selected := -1                    ## casella toccata una volta (bordo bianco): contenitore i, zaino BAG + i
 var _selected_at := 0.0
 var _bag: Array[ItemSlot] = []
 var _slots: Array[ItemSlot] = []
@@ -24,13 +29,15 @@ var _was_visible := false
 func _ready() -> void:
 	%Close.pressed.connect(hide)
 	%TakeAll.pressed.connect(_take_all)
+	%PutAll.pressed.connect(_put_all)
 	visibility_changed.connect(_on_visibility_changed)
 	visibility_changed.connect(_play_open_close, CONNECT_DEFERRED)
-	for i in LootContainer.SIZE:
+	for i in MAX_SLOTS:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(96, 96)
 		slot.pressed.connect(_tap.bind(i))
 		slot.drag_index = i                    # trascinato sulla metà Zaino: lo prende (_drop_on_bag)
+		slot.item_dropped.connect(_drop_on_loot.bind(Vector2.ZERO))   # una casella dello zaino lasciata qui: deposita
 		%LootGrid.add_child(slot)
 		_slots.append(slot)
 	set_process(false)
@@ -41,12 +48,16 @@ func bind(player: Node) -> void:
 	for i in player.inventory.size:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(80, 80)
-		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE   # lo zaino qui si guarda e basta
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE   # col cadavere lo zaino si guarda e basta; col baule si tocca
+		slot.pressed.connect(_tap.bind(BAG + i))
+		slot.drag_index = BAG + i
+		slot.item_dropped.connect(_drop_on_bag.bind(Vector2.ZERO))
 		%BagGrid.add_child(slot)
 		_bag.append(slot)
 	player.inventory.changed.connect(_refresh)
 	# Le caselle dello zaino ignorano il mouse: il rilascio risale fino alla colonna Zaino, che lo prende.
 	%BagGrid.get_parent().set_drag_forwarding(Callable(), _can_drop_on_bag, _drop_on_bag)
+	%LootGrid.get_parent().set_drag_forwarding(Callable(), _can_drop_on_loot, _drop_on_loot)
 
 
 ## Apre il pannello sul contenitore (Player.container_opened). Lo mostra l'HUD.
@@ -58,13 +69,36 @@ func open(loot: LootContainer) -> void:
 func _set_loot(loot: LootContainer) -> void:
 	if _loot and is_instance_valid(_loot):
 		_loot.changed.disconnect(_refresh)
-		_loot.emptied.disconnect(hide)
+		if _loot.emptied.is_connected(hide):
+			_loot.emptied.disconnect(hide)
+		if _loot.get_parent().has_method(&"open_lid"):
+			_loot.get_parent().open_lid(false)
 	_loot = loot
+	_selected = -1
+	var chest := loot != null and loot.keep
 	if loot:
 		loot.changed.connect(_refresh)
-		loot.emptied.connect(hide)
+		if not chest:
+			loot.emptied.connect(hide)
 		var body := loot.get_parent()
-		%LootTitle.text = body.data.display_name if "data" in body and body.data else "Bottino"
+		if body.has_meta(&"piece"):
+			%LootTitle.text = body.get_meta(&"piece").display_name
+		else:
+			%LootTitle.text = body.data.display_name if "data" in body and body.data else "Bottino"
+		if body.has_method(&"open_lid"):
+			body.open_lid(true)
+	# Baule: caselle come lo zaino (80 px, 5 colonne), zaino toccabile, Deposita tutto.
+	var side := 80 if chest else 96
+	%LootGrid.columns = 5 if chest else 4
+	%LootGrid.add_theme_constant_override(&"h_separation", 8 if chest else 14)
+	%LootGrid.add_theme_constant_override(&"v_separation", 8 if chest else 14)
+	for slot in _slots:
+		slot.custom_minimum_size = Vector2(side, side)
+	for slot in _bag:
+		slot.mouse_filter = Control.MOUSE_FILTER_STOP if chest else Control.MOUSE_FILTER_IGNORE
+	%PutAll.visible = chest
+	%ChestHint.visible = chest
+	%Hint.text = "" if chest else "Tocca due volte o trascina nello Zaino"
 
 
 func _take(index: int) -> void:
@@ -77,12 +111,25 @@ func _take(index: int) -> void:
 		_play(reject_sound)
 
 
-## Primo tocco: seleziona; secondo tocco sulla stessa casella entro DOUBLE_TAP: la prende.
+func _put(index: int) -> void:
+	if not _valid() or not _loot.keep:
+		return
+	var item: ItemData = _player.inventory.slots[index].item
+	if item and _loot.put(index, _player) > 0:
+		_play(place_sounds.get(item.sound_family()))
+	elif item:
+		_play(reject_sound)
+
+
+## Primo tocco: seleziona; secondo tocco sulla stessa casella entro DOUBLE_TAP: la sposta dall'altra parte.
 func _tap(index: int) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if index == _selected and now - _selected_at <= DOUBLE_TAP:
 		_selected = -1
-		_take(index)
+		if index >= BAG:
+			_put(index - BAG)
+		else:
+			_take(index)
 	else:
 		_selected = index
 		_selected_at = now
@@ -90,11 +137,39 @@ func _tap(index: int) -> void:
 
 
 func _can_drop_on_bag(_at: Vector2, data: Variant) -> bool:
-	return data is int and _valid() and _loot.inventory.slots[data].item != null
+	return data is int and data < BAG and _valid() and _loot.inventory.slots[data].item != null
 
 
+## Una casella del contenitore lasciata sullo zaino (colonna o casella): la prende.
 func _drop_on_bag(_at: Vector2, data: Variant) -> void:
-	_take(data)
+	if data is int and data < BAG:
+		_take(data)
+
+
+func _can_drop_on_loot(_at: Vector2, data: Variant) -> bool:
+	return data is int and data >= BAG and _valid() and _loot.keep and _player.inventory.slots[data - BAG].item != null
+
+
+## Una casella dello zaino lasciata sul baule (colonna o casella): la deposita.
+func _drop_on_loot(_at: Vector2, data: Variant) -> void:
+	if data is int and data >= BAG:
+		_put(data - BAG)
+
+
+func _put_all() -> void:
+	if not _valid() or not _loot.keep:
+		return
+	var before := _loot.to_save()
+	var first: ItemData
+	for slot in _player.inventory.slots:
+		if slot.item:
+			first = slot.item
+			break
+	_loot.put_all(_player)
+	if _loot.to_save() == before:
+		_play(reject_sound)                    # baule pieno o zaino vuoto: non è entrato nulla
+	elif first:
+		_play(place_sounds.get(first.sound_family()))
 
 
 func _take_all() -> void:
@@ -129,13 +204,18 @@ func _refresh() -> void:
 		return
 	var slots: Array = _player.inventory.slots
 	for i in _bag.size():
-		_bag[i].show_item(slots[i].item, slots[i].quantity, false)
+		_bag[i].show_item(slots[i].item, slots[i].quantity, BAG + i == _selected and slots[i].item != null)
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	var loot_slots: Array = _loot.inventory.slots if _valid() else []
 	for i in _slots.size():
 		var slot: Inventory.Slot = loot_slots[i] if i < loot_slots.size() else null
+		_slots[i].visible = i < (loot_slots.size() if _valid() else LootContainer.SIZE)
 		_slots[i].show_item(slot.item if slot else null, slot.quantity if slot else 0, i == _selected and slot != null and slot.item != null)
 	%TakeAll.disabled = not _valid() or _loot.is_empty()
+	if _valid() and _loot.keep:
+		var used: int = loot_slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0)
+		%Hint.text = "%d / %d slot" % [used, loot_slots.size()]
+		%PutAll.disabled = slots.all(func(s: Inventory.Slot) -> bool: return s.is_empty())
 
 
 func _on_visibility_changed() -> void:
