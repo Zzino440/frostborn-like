@@ -159,7 +159,7 @@ uppercase = true
 [node name="Hint" type="Label" parent="Panel/Content/Body/Loot/Head"]
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-text = "Tocca un oggetto per prenderlo"
+text = "Tocca due volte o trascina nello Zaino"
 horizontal_alignment = 2
 
 [node name="LootGrid" type="GridContainer" parent="Panel/Content/Body/Loot"]

@@ -74,12 +74,16 @@ var _target_chosen := false
 var _chasing := false                  ## sta camminando verso il bersaglio scelto per colpirlo (_chase_dir)
 var _strike_after_chase := false       ## arrivato: colpisce anche se il pulsante è già stato lasciato (un tocco solo)
 var _ring := TargetRing.new()
+var _loot_ring := TargetRing.new()    ## sotto il contenitore a portata (cadavere): si può aprire
 var _since_hit := INF                  ## secondi dall'ultimo colpo subito (rigenerazione)
 
 
 func _ready() -> void:
 	add_to_group(&"player")
 	add_child(_ring)
+	add_child(_loot_ring)
+	_loot_ring.scale = Vector3(1.4, 1.0, 1.4)   # il cadavere è lungo: anello più largo di quello del bersaglio
+	_loot_ring.set_color(Color("9cc27a"))      # verde: si può aprire (l'ambra resta del nemico), art/style-guide.md
 	equipment.changed.connect(_on_equipment_changed)
 	health.damaged.connect(func(_amount: float, _from: Vector3) -> void:
 		_since_hit = 0.0
@@ -595,6 +599,7 @@ func _update_target() -> void:
 	if best != target or loot != container:
 		target = best
 		container = loot
+		_loot_ring.follow_body(loot.get_parent() as Node3D if loot else null)
 		target_changed.emit(target)
 
 

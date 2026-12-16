@@ -16,6 +16,7 @@ const DEAD := 4      ## Enemy.State
 const CHASE := 1
 const RETURN := 3
 const IDLE := 0
+const ATTACK := 2
 
 var _fails := 0
 var _main: Node
@@ -86,6 +87,8 @@ func _run() -> void:
 	var loot: Node = wolf.get_node("Loot")
 	_check(loot.inventory.has_item(HIDE) and loot.inventory.has_item(MEAT), "dentro pelle e carne")
 	_check(_player.container == loot, "il PG vede il contenitore a portata")
+	var ring: Node3D = _player._loot_ring
+	_check(ring.visible and _flat(ring.global_position - wolf.global_position).length() < 0.01, "anello del bottino sotto il cadavere")
 
 	# 4. Pulsante contestuale: il PG si china e si apre il Bottino; tocco sulla pelle = nello zaino, il cadavere resta
 	var panel: Control = _main.get_node("Hud/Root/LootPanel")
@@ -97,7 +100,10 @@ func _run() -> void:
 	_check(panel.visible and panel.get_node("%LootTitle").text == "Lupo", "Bottino aperto chinandosi (%s)" % panel.get_node("%LootTitle").text)
 	var index: int = loot.inventory.slots.find_custom(func(s): return s.item == HIDE)
 	_check(panel._slots[index].item == HIDE, "il pannello mostra la pelle")
-	panel._take(index)
+	_check(panel._slots[index]._get_drag_data(Vector2.ZERO) == index and panel._can_drop_on_bag(Vector2.ZERO, index), "la pelle si trascina sullo Zaino")
+	panel._tap(index)
+	_check(loot.inventory.has_item(HIDE), "un tocco solo non la prende")
+	panel._tap(index)
 	_check(_player.inventory.has_item(HIDE) and not loot.inventory.has_item(HIDE) and not wolf.gone, "presa la pelle, cadavere ancora lì")
 	_check(panel._slots[index].item == null and panel._bag.any(func(b): return b.item == HIDE), "pannello aggiornato: pelle nello zaino")
 	var start: Vector3 = _player.global_position
@@ -132,6 +138,8 @@ func _run() -> void:
 	panel._take_all()
 	_check(not panel.visible, "svuotato: il Bottino si chiude")
 	_check(wolf.gone and _player.inventory.has_item(MEAT), "presa la carne: il cadavere sparisce")
+	await _frames(2)
+	_check(not _player._loot_ring.visible, "cadavere vuoto: l'anello sparisce")
 	await _frames(120)
 	_check(not is_instance_valid(wolf), "cadavere tolto dalla scena")
 	save_game.save()
@@ -164,9 +172,20 @@ func _run() -> void:
 		if wolf2.state == CHASE:
 			break
 	wolf2.health.damage(30.0)
-	wolf2.home += Vector3(0.0, 0.0, -25.0)   # ora è oltre leash_range dal suo punto
+	var home2: Vector3 = wolf2.home
+	wolf2.home += Vector3(0.0, 0.0, -40.0)   # ora è oltre leash_range dal suo punto
 	await _frames(30)
 	_check(wolf2.state == RETURN and wolf2._anim.current_animation == wolf2.clip_walk, "torna camminando (%s)" % wolf2._anim.current_animation)
+	wolf2.health.damage(5.0)
+	await _frames(2)
+	_check(wolf2.state == RETURN, "colpito col PG fuori dal territorio: continua a tornare")
+	# Il PG rientra nel territorio vicino al lupo che torna: lo riattacca
+	wolf2.home = wolf2.global_position + Vector3(0.0, 0.0, -10.0)
+	await _frames(5)
+	_check(wolf2.state == CHASE or wolf2.state == ATTACK, "PG di nuovo nel territorio: riattacca (stato %d)" % wolf2.state)
+	wolf2.home = home2 + Vector3(0.0, 0.0, -40.0)
+	await _frames(30)
+	_check(wolf2.state == RETURN, "di nuovo fuori: torna")
 	_place(wolf2.global_position + Vector3(30.0, 0.0, 30.0))
 	wolf2.home = wolf2.global_position + Vector3(0.0, 0.0, -2.0)
 	for i in 300:

@@ -1,10 +1,12 @@
 extends Control
 ## Pannello Bottino (artboard «Bottino – kit D» del canvas UI, docs/ui.md → «Bottino»): zaino a sinistra (solo da vedere),
-## contenitore a destra (cadavere ora, casse delle zone dopo). Tocco su una casella del contenitore = la prende,
+## contenitore a destra (cadavere ora, casse delle zone dopo). Doppio tocco su una casella del contenitore, o trascinarla
+## sulla metà Zaino = la prende (un tocco solo la seleziona: niente prese per sbaglio),
 ## «Prendi tutto» prende quello che entra. La notifica «Raccolto» la fa l'HUD dal segnale Player.gathered.
 ## Si chiude con la X, allontanandosi oltre `container_reach` (+ CLOSE_MARGIN) o quando il contenitore si svuota.
 
 const CLOSE_MARGIN := 0.6              ## metri oltre container_reach prima di chiudersi da solo
+const DOUBLE_TAP := 0.4                ## secondi entro cui il secondo tocco sulla stessa casella la prende
 
 ## Suono di posa per famiglia di oggetto (come lo Zaino); zaino pieno = rifiuto.
 @export var place_sounds: Dictionary[ItemData.Sound, AudioStream] = {}
@@ -12,6 +14,8 @@ const CLOSE_MARGIN := 0.6              ## metri oltre container_reach prima di c
 
 var _player: Node
 var _loot: LootContainer
+var _selected := -1                    ## casella toccata una volta (bordo bianco)
+var _selected_at := 0.0
 var _bag: Array[ItemSlot] = []
 var _slots: Array[ItemSlot] = []
 var _was_visible := false
@@ -25,7 +29,8 @@ func _ready() -> void:
 	for i in LootContainer.SIZE:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(96, 96)
-		slot.pressed.connect(_take.bind(i))
+		slot.pressed.connect(_tap.bind(i))
+		slot.drag_index = i                    # trascinato sulla metà Zaino: lo prende (_drop_on_bag)
 		%LootGrid.add_child(slot)
 		_slots.append(slot)
 	set_process(false)
@@ -40,6 +45,8 @@ func bind(player: Node) -> void:
 		%BagGrid.add_child(slot)
 		_bag.append(slot)
 	player.inventory.changed.connect(_refresh)
+	# Le caselle dello zaino ignorano il mouse: il rilascio risale fino alla colonna Zaino, che lo prende.
+	%BagGrid.get_parent().set_drag_forwarding(Callable(), _can_drop_on_bag, _drop_on_bag)
 
 
 ## Apre il pannello sul contenitore (Player.container_opened). Lo mostra l'HUD.
@@ -68,6 +75,26 @@ func _take(index: int) -> void:
 		_play(place_sounds.get(item.sound_family()))
 	elif item:
 		_play(reject_sound)
+
+
+## Primo tocco: seleziona; secondo tocco sulla stessa casella entro DOUBLE_TAP: la prende.
+func _tap(index: int) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if index == _selected and now - _selected_at <= DOUBLE_TAP:
+		_selected = -1
+		_take(index)
+	else:
+		_selected = index
+		_selected_at = now
+	_refresh()
+
+
+func _can_drop_on_bag(_at: Vector2, data: Variant) -> bool:
+	return data is int and _valid() and _loot.inventory.slots[data].item != null
+
+
+func _drop_on_bag(_at: Vector2, data: Variant) -> void:
+	_take(data)
 
 
 func _take_all() -> void:
@@ -107,7 +134,7 @@ func _refresh() -> void:
 	var loot_slots: Array = _loot.inventory.slots if _valid() else []
 	for i in _slots.size():
 		var slot: Inventory.Slot = loot_slots[i] if i < loot_slots.size() else null
-		_slots[i].show_item(slot.item if slot else null, slot.quantity if slot else 0, false)
+		_slots[i].show_item(slot.item if slot else null, slot.quantity if slot else 0, i == _selected and slot != null and slot.item != null)
 	%TakeAll.disabled = not _valid() or _loot.is_empty()
 
 

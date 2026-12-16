@@ -8,7 +8,7 @@ extends Resource
 @export var bar_height := 1.5          ## metri sopra la base del corpo dove sta la barra della vita
 @export var speed := 3.0               ## m/s inseguendo (tornando cammina a metà)
 @export var detect_range := 10.0       ## vede il PG entro questi metri
-@export var leash_range := 20.0        ## oltre questi metri dal suo punto lascia perdere e torna
+@export var leash_range := 30.0        ## oltre questi metri dal suo punto lascia perdere e torna (riattacca se il PG rientra)
 @export var attack: AttackData         ## danno, portata e arco del morso (Melee.hit)
 @export var attack_interval := 1.6     ## secondi tra l'inizio di un morso e il successivo
 @export var windup := 0.38             ## secondi dall'inizio della clip del morso all'impatto

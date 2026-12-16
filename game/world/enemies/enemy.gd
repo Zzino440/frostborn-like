@@ -26,6 +26,7 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD }
 const ATTACK_CLIP := &"enemy/attack"
 const SINK_DEPTH := 0.7
 const SINK_TIME := 1.5
+const REAGGRO_MARGIN := 3.0              ## tornando riattacca solo se il PG è almeno così dentro il territorio (niente avanti e indietro sul bordo)
 
 var state := State.IDLE
 var home := Vector3.ZERO               ## punto di partenza (dal salvataggio: la chiave del nemico)
@@ -85,7 +86,7 @@ func _physics_process(delta: float) -> void:
 	var from_home := _flat(global_position - home).length()
 	match state:
 		State.IDLE:
-			if prey and distance <= data.detect_range and _flat(_player.global_position - home).length() < data.leash_range:
+			if prey and distance <= data.detect_range and _in_territory(0.0):
 				_set_state(State.CHASE)
 			_move(Vector3.ZERO, 0.0, delta)
 		State.CHASE:
@@ -108,7 +109,9 @@ func _physics_process(delta: float) -> void:
 					_set_state(State.CHASE)
 		State.RETURN:
 			var to_home := _flat(home - global_position)
-			if to_home.length() < 0.4:
+			if prey and distance <= data.detect_range and _in_territory(REAGGRO_MARGIN):
+				_set_state(State.CHASE)   # il PG è tornato nel territorio: lo riattacca
+			elif to_home.length() < 0.4:
 				health.reset()
 				_set_state(State.IDLE)
 			else:
@@ -141,6 +144,11 @@ func _bite() -> void:
 ## Il morso parte da qui: la portata del colpo meno un margine, così il muso arriva davvero.
 func _bite_range() -> float:
 	return data.attack.reach - 0.4
+
+
+## Il PG è dentro il territorio (entro `leash_range` dal punto di partenza), con `margin` metri di scarto verso l'interno.
+func _in_territory(margin: float) -> bool:
+	return _flat(_player.global_position - home).length() < data.leash_range - margin
 
 
 func _prey_alive() -> bool:
@@ -182,7 +190,9 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 	_overlay.albedo_color.a = flash_strength
 	_flash = create_tween()
 	_flash.tween_property(_overlay, "albedo_color:a", 0.0, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	if state == State.IDLE and health.is_alive():   # colpito da lontano: insegue (tornando no, se no non si scappa)
+	# Colpito da fermo, o tornando mentre il PG è ancora nel territorio: insegue. Tornando con il PG fuori no,
+	# se no non si scappa.
+	if health.is_alive() and _player and (state == State.IDLE or (state == State.RETURN and _in_territory(REAGGRO_MARGIN))):
 		_set_state(State.CHASE)
 
 
