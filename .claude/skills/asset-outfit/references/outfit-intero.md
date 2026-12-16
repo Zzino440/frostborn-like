@@ -11,7 +11,7 @@ per Blender.
 **Regola: outfit in due tempi** (decisa dall'utente il 2026-12-16, dopo il `raider`: generati tutti insieme, cintura, cinghie, polsini e spallaccio si fondevano nella stoffa, storti e di spessore irregolare, e sembravano «andare per i fatti loro»). Dal prossimo outfit:
 1. **Concept intero** con tutti i pezzi (l'aspetto si decide subito), poi con Klein Edit due viste: **base** (capi semplici e continui, senza accessori) e **accessori**.
 2. **Forma 3D della sola base** (Tripo/Meshy), sul corpo, nei 5 capi, `finish_wear.py`.
-3. **Accessori come pezzi separati sopra la base** (cosa rende unico l'outfit): rigidi su un osso (spallaccio, fibbia, bande dell'elmo, come `gauntlet_base.py`), morbidi appoggiati sulla superficie del capo coi pesi presi dal capo (cinghie, cintura: provarli in corsa). Ogni accessorio **appartiene a un capo** (es. la cintura al corpetto): slot e `.tres` restano quelli.
+3. **Accessori come pezzi separati sopra la base** (cosa rende unico l'outfit): rigidi su un osso (spallaccio, fibbia, bande dell'elmo, come bracciale, schiniere e ginocchiera del `runekeeper`, fatti da script in Blender attorno a un osso: «Pezzo rigido semplice senza generazione» nei Problemi noti), morbidi appoggiati sulla superficie del capo coi pesi presi dal capo (cinghie, cintura: provarli in corsa). Ogni accessorio **appartiene a un capo** (es. la cintura al corpetto): slot e `.tres` restano quelli.
 4. **Texture alla fine, una per capo** con gli accessori dentro (un materiale per capo: niente chiamate di disegno in più sul telefono).
 La rarità si legge soprattutto dagli accessori: la stessa base può servire a più outfit. Il `raider` resta fatto tutto insieme.
 
@@ -45,22 +45,17 @@ Sul render del corpo (`tools/blender/body_views.py`, scrive anche `body_views.tx
   «leather glove:2», «striped trousers:1», «boots:2») le maschere sono pulite e separate: base delle viste dei capi
   singoli. «face, neck, bare forearm:2» prende la pelle; i polsini dei guanti vanno chiesti a parte. Controllo a colori:
   `tools/views/mask_overlay.py`.
-- **Controlla il contorno del corpo sulle viste** (`python tools/views/outline.py body_front.png <vista> <out>`): Klein
-  alza la testa di ~18 cm e le spalle di ~9–14 cm rispetto al corpo v07 (anche nel `seidr`); braccia, mani, vita, gambe
-  e piedi restano a misura. `view_check.py` non lo vede (misura braccia e righe, non la testa).
-  **Sul corpo v09 non succede più** (prova Klein del 2026-12-16, 4 viste del runekeeper sulle viste base v09 (`art/blender/characters/body_views_v09/prova_klein/`)): testa dentro l'elmo, spalle sotto gli spallacci, maniche +1..3 cm sopra e
+- **Controlla il contorno del corpo sulle viste** (`python tools/views/outline.py body_front.png <vista> <out>`).
+  Sul corpo v09 testa e spalle restano a misura (prova Klein del 2026-12-16, 4 viste del runekeeper sulle viste base v09 (`art/blender/characters/body_views_v09/prova_klein/`)): testa dentro l'elmo, spalle sotto gli spallacci, maniche +1..3 cm sopra e
   −3 cm sotto il braccio, suola −3..4 cm; i gambali degli stivali sono larghi 2–4 cm per lato e a volte spostati in fuori
-  di ~2 cm (si corregge nel fit). Il passo 2 qui sotto (`warp_upper.py`) vale solo per le viste fatte sul v07.
+  di ~2 cm (si corregge nel fit). Sul v07 Klein alzava testa e spalle e serviva `warp_upper.py` (ora in `tools/_archivio/views/`).
 - **Viste senza corpo, passi fissi** (`raider`, approvate dall'utente il 2026-12-15; comandi esatti in
   `art/blender/items/wear/raider/.../dress_back.txt` una volta archiviate):
-  1. `tools/views/erase_forearm.py` (avambracci, collo, monconi) sul ghost di Klein davanti e sulla vista col corpo dietro;
-  2. `tools/views/warp_upper.py front|back`: testa rigida giù, collo e spalle compressi sul corpo, sotto le ascelle e
-     dagli avambracci in fuori invariato (valori misurati sul `raider`: rimisurali con `outline.py` per un outfit
-     nuovo). Costo: la fascia spalle–ascelle si schiaccia ~45% (lamelle, spallaccio, fazzoletto più tozzi); l'utente
-     l'ha preferito ad abbassare le spalle nel 3D;
-  3. `tools/views/clean_ghost.py` (fondo di un solo grigio, via i gruppetti < 400 px) e `tools/views/floor_shadow.py`
+  1. `tools/views/erase_forearm.py` (avambracci, collo, monconi) sul ghost di Klein davanti e sulla vista col corpo dietro,
+     solo se il capo lascia pelle scoperta;
+  2. `tools/views/clean_ghost.py` (fondo di un solo grigio, via i gruppetti < 400 px) e `tools/views/floor_shadow.py`
      (ombra a terra di Klein sotto i piedi, che diventerebbe una pedana), poi di nuovo `clean_ghost.py`;
-  4. controllo finale col contorno (`outline.py`) e a 3x sulle spalle: frange delle maniche intere, niente briciole.
+  3. controllo finale col contorno (`outline.py`) e a 3x sulle spalle: frange delle maniche intere, niente briciole.
 - **Vista di lato**: non si dà al generatore. Klein mette il braccio teso in avanti, maniche che pendono e niente guanti
   (posa diversa da davanti e dietro). Con SAM3 («arm, hand, face, neck, ear») e la scala sul corpo
   (`tools/views/side_fit.py`) serve solo a `tripo_outfit.py`, che ne usa la larghezza per la profondità.
@@ -86,7 +81,7 @@ Sul render del corpo (`tools/blender/body_views.py`, scrive anche `body_views.tx
     <vista.png> <dir>/views/body_views.txt <dir>/check/view_check_<nome>.png [--body <dir>/views/body_front.png]
 ```
 (`--body` se la vista ha ancora il corpo). Disegna le linee delle «Regole dei capi» (blu vita e orlo, verde manica corta
-0,50, arancio inizio guanto 0,545–0,565 e cima stivale 0,435–0,455, grigio gomito, polso, caviglia) e misura sulle
+0,518, arancio inizio guanto 0,563–0,583 e cima stivale 0,452–0,472 (quote v09), grigio gomito, polso, caviglia) e misura sulle
 braccia fine della manica e inizio del guanto (righe `ARM`, `OK`/`FUORI`). Vita, orlo, fondo delle braghe e cima degli
 stivali si guardano sull'immagine. Quello che è fuori si corregge sulle viste con Klein (gratis) o si annota per il
 passo 4. Provato sul `seidr` (segnala la cima degli stivali alta che poi si è corretta a mano) e sul `raider` (guanti
@@ -227,14 +222,16 @@ toccarne forma e pesi.
 
 ## 6. Colore + PBR
 
-Tre strade, da scegliere con l'utente (`SKILL.md`, passo 6):
+Il colore viene da Tripo (A o B, da scegliere con l'utente: `SKILL.md`, passo 6); poi, sempre, parte coperta col colore
+giusto (dopo A) e **rifinitura** con `tools/wear_tex_finish.py` (sotto). Su `warden` e `runekeeper` la rifinitura è stata
+`--clean`: quella piena del `raider` (v02) l'utente l'ha scartata per il warden (sporcava il capo).
 
 **A. Da testo sul set intero (consigliata, `seidr`)**. Esporta il set sul corpo senza UV né materiali
 (`<outfit>_set_da_colorare.glb`): l'utente nella web app di Tripo lo dà al generatore di texture, scheda testo, con una
 descrizione del set (materiali e tinte dal concept) e «Rimuovi illuminazione». Il glb che torna ha forma identica (stessi
 triangoli in altro ordine, scala ×0,558 e spostato: rimesso a posto combacia entro 0,06 mm), nomi dei capi tenuti,
 1024 px a capo (512 i bracciali), nitido. **Solo colore** anche col PBR scelto (ruvidità 0,5 e metallo 0 fissi: la
-stoffa sembra plastica) → PBR nostro (sotto).
+stoffa sembra plastica) → rifinitura (sotto), o PBR nostro se mancano le mappe.
 
 **B. Da immagini, capo per capo** (~10 crediti + ~5 PBR a capo). Esporta il **solo capo, senza UV né materiali** (un
 layer UV rimasto viene tenuto da Tripo e la texture esce a macchie: successo al cappuccio), `tripo_import_model` (upload
@@ -242,10 +239,9 @@ grant + PUT, `skip_normalization`, gratis), `tripo_texture_model` con le viste d
 `original_image`; `tripo_generate_pbr`; `tripo_export_model` GLB 2048. Le immagini devono essere nette e del capo solo:
 sul set intero (tunica ~250 px su 1024) le texture uscivano sfocate.
 
-**C. In locale con UltraTex** (gratis, più lavoro): `archivio/colore-ultratex.md`. Usata sui capi `base` e `huscarl`
-prima di Tripo.
+Vecchia strada, in locale: `archivio/colore-ultratex.md` (capi `base` e `huscarl`, script in `tools/_archivio/`).
 
-**Tripo dà un atlante solo per tutto il set** (`raider`, 2026-12-15: 1 materiale, texture 2048 condivisa dai 5 capi, nomi dei capi persi in `Mesh_0..4`): `tripo_uv_transfer.py` (TN e nome materiale ora anche del raider) sul glb di `export_wear` di ogni capo, poi **`tools/blender/tripo_atlas_split.py <capo_col.glb> <out.glb> --size 1024 --maps <cartella>`** (UV del capo reimpacchettate, albedo cotta dall'atlante, un materiale per capo, solo colore; con `--maps` anche normal, ruvidità/metallo di Tripo e occlusione sulle stesse UV, per la rifinitura sotto); la qualità: a 512 lamelle, corda e lacci si impastano, 1024 sì (scelta dell'utente: texture 1024 anche per i non comuni, `wear_rules.py`). Poi `tripo_set_fix_covered.py` (TN/LAYER/GROW_FROM ora anche raider) su un set unito dei capi già divisi (identità al posto del json); **la manica del corpetto sotto il polsino va tenuta com'è** (la tinta dominante era il cuoio: sbagliata per la lana), si usa solo l'albedo delle braghe. Poi la **rifinitura** (sotto) al posto del PBR nostro (la v01 del raider, con `wear_zone_pbr.py --dark` e `--normal-from-color`, era slavata e piatta).
+**Tripo dà un atlante solo per tutto il set** (`raider`, 2026-12-15: 1 materiale, texture 2048 condivisa dai 5 capi, nomi dei capi persi in `Mesh_0..4`): `tripo_uv_transfer.py` (TN di `seidr`, `raider` e `runekeeper`) sul glb di `export_wear` di ogni capo, poi **`tools/blender/tripo_atlas_split.py <capo_col.glb> <out.glb> --size 1024 --maps <cartella>`** (UV del capo reimpacchettate, albedo cotta dall'atlante, un materiale per capo, solo colore; con `--maps` anche normal, ruvidità/metallo di Tripo e occlusione sulle stesse UV, per la rifinitura sotto); la qualità: a 512 lamelle, corda e lacci si impastano, 1024 sì (scelta dell'utente: texture 1024 anche per i non comuni, `wear_rules.py`). Poi `tripo_set_fix_covered.py` (TN di `seidr`, `raider` e `runekeeper`; LAYER e GROW_FROM con `coat`, `cap`, `gloves`) su un set unito dei capi già divisi (identità al posto del json); **la manica del corpetto sotto il polsino va tenuta com'è** (la tinta dominante era il cuoio: sbagliata per la lana), si usa solo l'albedo delle braghe. Poi la **rifinitura** (sotto) al posto del PBR nostro (la v01 del raider, con `wear_zone_pbr.py --dark` e `--normal-from-color`, era slavata e piatta).
 
 **Parte coperta col colore giusto** (dopo A, **sempre, prima del PBR**): Tripo colora il set come lo vede indossato,
 quindi la manica sotto i bracciali, il fondo delle braghe negli stivali e la cima sotto la tunica prendono il cuoio del
@@ -259,10 +255,10 @@ Esce `<capo>_albedo.png` (da dare a `wear_zone_pbr.py` al posto dell'albedo di T
 Coperto = punto della texture che lungo la normale (avanti o indietro, entro 12 cm) trova un capo più esterno (`LAYER`:
 braghe < tunica < stivali, bracciali, cappuccio); da bracciali e stivali la zona si allarga sul loro colore dipinto
 (collegato, ed entro 15 cm: fascia staccata dietro il gomito); dal cappuccio no, il suo rosso è anche della tunica.
-Triangoli dei capi (`TN`) e strati sono del `seidr`: per un outfit nuovo aggiornali. Controlla nel viewer ogni capo senza
+Triangoli dei capi (`TN`, anche in `tripo_uv_transfer.py`) e strati ci sono per `seidr`, `raider` e `runekeeper`: per un outfit nuovo aggiungi i suoi. Controlla nel viewer ogni capo senza
 quelli che lo coprono (`--wear=wear_tunic_<outfit>,wear_trousers_<outfit>`).
 
-**Rifinitura (consigliata, la strada di default dal 2026-12-16, raider v02 approvata dall'utente)**: profondità e
+**Rifinitura (sempre dopo il colore di Tripo, dal 2026-12-16; piena sul `raider` v02, `--clean` su `warden` e `runekeeper`: vedi sotto)**: profondità e
 materiali dalle mappe di `tripo_atlas_split.py --maps`, capo per capo:
 ```
 python -I tools/wear_tex_finish.py <cartella mappe> <capo> <prefisso> [--albedo <coperto>/<capo>_albedo.png]
@@ -343,8 +339,7 @@ set: capo per capo l'ICP sbagliava fino a 26 mm (forme simmetriche).
 - Importare un glTF con scheletro nel Blender dell'utente mentre un capo è in modalità modifica: l'importatore aggiunge
   la sua sfera per le ossa (42 vertici, 1 m) **dentro la mesh** del capo e lo sposta nella collezione nascosta
   `glTF_not_exported`; resta anche il suo layer UV. Importa solo in modalità oggetto, e controlla vertici e UV del capo.
-- Export di Tripo fermo in coda: passo 2.
-- Texture a macchie: layer UV rimasto nel glb dato a Tripo (passo 6 B).
+- Già descritti nei passi: export di Tripo fermo in coda (passo 2), texture a macchie per un layer UV rimasto (passo 6 B).
 - **Pezzo rigido da Tripo (elmo `runekeeper`, 2026-12-16)**: multi-vista HD v3.1 quad senza texture (~20 crediti) dalle
   viste Klein sulla testa v09 (`art/blender/items/wear/runekeeper/elmo/README.txt`); Tripo lo fa guardare verso +X e
   l'importatore glTF di Blender usa `rotation_mode` QUATERNION: impostare `rotation_euler` non fa nulla finché non passi

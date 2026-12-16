@@ -2,7 +2,7 @@
 come mesh sulla testa (docs/character.md → "Pelle, occhi"). Asset MakeHuman in art/blender/mpfb_assets/data/
 (pacchetto makehuman_system_assets_cc0.zip, fuori da git).
 
-    blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/skin_body.py --
+    blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/skin_body.py --
         <versione corpo> <versione uscita> [--skin middleage_caucasian_male] [--eyes bluegreen] [--tex 1024]
 
 Passi:

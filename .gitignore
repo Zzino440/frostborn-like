@@ -33,3 +33,6 @@ playground/sandbox/anim_candidates/
 
 # Pacchetti di animazioni comprati (zip): si attinge solo ciò che serve, non vanno nel progetto
 HUMAN PACK/
+
+# Stato dell IDE OpenIdea (per utente)
+.openidea/

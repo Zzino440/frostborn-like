@@ -3,7 +3,7 @@
 Il concept è un busto di argilla grigia con capelli e barba (art/concept/characters/hair/): TRELLIS fa la testa intera,
 quindi la scultura si allinea da sola alla nostra (ICP sulla pelle di argilla) e i capelli finiscono già al posto giusto.
 
-    blender.exe --background art/blender/characters/char_body_base_male_v08.blend --python tools/blender/bake_hair.py --
+    blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/bake_hair.py --
         <trellis alta.glb> <cartella uscita> [--hair char_hair_short] [--beard char_beard_boxed] [--tex 1024]
 
 1. scultura: un oggetto, cuciture saldate, metallo 0; ogni faccia è capello o argilla dal colore della texture;
@@ -29,8 +29,8 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
-BODY = "char_body_base_male_v08_game"   # testa da gioco (UV e pesi non servono: i gusci sono pezzi rigidi)
-FULL = "char_body_base_male_v07"        # corpo pieno adattato (13.380 vertici): pelle densa per l'ICP
+BODY = "char_body_base_male_v09_skin_game"   # testa da gioco (UV e pesi non servono: i gusci sono pezzi rigidi)
+FULL = "char_body_base_male_v09"        # corpo pieno adattato: pelle densa per l'ICP
 
 
 def parse():
@@ -40,7 +40,7 @@ def parse():
     p.add_argument("--hair", default="char_hair_short")
     p.add_argument("--beard", default="char_beard_boxed")
     p.add_argument("--tex", type=int, default=1024)
-    p.add_argument("--game", default=BODY, help="corpo da gioco (v09: char_body_base_male_v09_game)")
+    p.add_argument("--game", default=BODY, help="corpo da gioco (v09: char_body_base_male_v09_skin_game, con pelle e occhi)")
     p.add_argument("--full", default=FULL, help="corpo pieno adattato (v09: char_body_base_male_v09)")
     p.add_argument("--reach", type=float, default=0.08, help="spessore massimo dei capelli dalla pelle (m)")
     p.add_argument("--edge", type=float, default=0.002, help="distanza dalla pelle del bordo dei gusci (m)")

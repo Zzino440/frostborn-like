@@ -1,4 +1,0 @@
-origine: wear_mail_huscarl_male_model_v01.glb (stessa mesh, stesse texture e materiali), tagliata alla linea dove un altro capo la copre (docs/character.md → «Regole dei capi»)
-comando: blender.exe --background --factory-startup --python tools/blender/split_wear.py -- wear_mail_huscarl_male_model_v01.glb wear_mail_huscarl_male_model_v03.glb --slot chest
-risultato: taglio a 0.565 m, 125 facce nella mesh wear_part_sleeve_end; in gioco la spegne il capo con «sleeve_end» in hides (guanti); LENGTHS ok
-icona: resta quella della versione precedente (il capo non cambia)

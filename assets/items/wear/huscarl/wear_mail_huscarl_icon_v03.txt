@@ -1,4 +1,0 @@
-origine: art/blender/items/wear/huscarl/wear_mail_huscarl_male_model_v05_hires.glb (torso v05, Meshy + remesh)
-script: tools/blender/render_icon.py --wear --arms-down 50 (set fisso, come la v02)
-risultato: 256x256 PNG RGBA
-approvata dall'utente il 2026-12-14

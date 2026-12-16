@@ -27,7 +27,7 @@ Id: `creature_<nome>` (prefisso `creature`, cartella `creatures/<nome>`, vedi `a
 1. Texture: `python tools/glb_textures.py <sorgente.glb> assets/creatures/<nome>/<id>_base_model_v01.glb --tex 1024`
    (JPEG 85; mesh, ossa e clip restano identiche). **Niente Blender** sui modelli con scheletro (vedi Problemi noti).
 2. `Godot --headless --path . --import`, poi scala nel `.glb.import`: `nodes/apply_root_scale=true`,
-   `nodes/root_scale=<s>` scelto contro il PG di 1,8 m (lupo: 1.5 → 1,4 m muso-coda, dorso 0,8 m).
+   `nodes/root_scale=<s>` scelto contro il PG di 1,85 m (lupo: 1.5 → 1,4 m muso-coda, dorso 0,8 m).
 3. Revisione: copia in `playground/model_review/candidate.glb`, l'utente guarda in Godot (F6 su `model_review.tscn`).
 4. `.txt` accanto al modello: origine, sorgente, finitura, tris, ossa, scala, clip con durata (modello: quello del lupo).
 5. Approvazione: `asset-approve` (riga in `art/catalog.md`, Icona `n/a`).
@@ -61,7 +61,7 @@ Id: `creature_<nome>` (prefisso `creature`, cartella `creatures/<nome>`, vedi `a
   Godot il modello sprofonda. Per le texture usare solo `tools/glb_textures.py`.
 - Le clip Meshy arrivano **senza loop**: il loop di fermo, camminata e corsa lo mette `Enemy._ready` (`LOOP_LINEAR`), non
   l'import.
-- Scala 1.0 del file Meshy: il lupo era 0,93 m, troppo piccolo accanto al PG. Misurare sempre contro 1,8 m.
+- Scala 1.0 del file Meshy: il lupo era 0,93 m, troppo piccolo accanto al PG. Misurare sempre contro 1,85 m.
 - Il modello non ha la mascella: il morso è un affondo di collo, testa e radice, non una bocca che si apre.
 - Prove con `--script`: niente nomi di classe del gioco (`Enemy`, `GameMap`, `LootContainer`) nello script di prova, si
   compilano prima degli autoload («Identifier not found: SaveGame»); usare costanti int per gli stati.

@@ -165,7 +165,7 @@ Deciso con l'utente (skill `miglioramento-ux-ui`, prototipo di confronto): pochi
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.
 
 - **Vulkan o OpenGL (Compatibility)**: OpenGL rende ~15% in più con lo shader leggero ma schiarisce i colori (luce da ritarare). Da rimisurare con lo shader nostro.
-- **Risoluzione 3D** (`scaling_3d_scale`) sotto 1 sul telefono: 0,85 è il primo candidato.
+- ~~**Risoluzione 3D** (`scaling_3d_scale`) sotto 1 sul telefono: 0,85 è il primo candidato.~~ Decisa: 1440 px di larghezza (vedi Decisioni).
 - **Normal map del terreno** accese o spente.
 - **Texture del terreno a 512** invece di 1024 (meno banda; con la camera a 14 m si vede poco).
 - **ASTC invece di ETC2**: oggi l'APK ha solo texture ETC2.

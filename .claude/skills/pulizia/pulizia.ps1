@@ -5,10 +5,10 @@ param([switch]$Apply)
 $root = (Resolve-Path "$PSScriptRoot\..\..\..").Path
 $comfyOut = 'Z:\Comfy-Desktop\ComfyUI-Shared\output'  # output di ComfyUI Desktop (cartella condivisa, non quella dell'installazione)
 
-# 1. Riferimenti da tenere: nomi file citati nei .txt di art/ e assets/ e in art/catalog.md
+# 1. Riferimenti da tenere: nomi file citati nei .txt/.md di art/ e assets/, in docs/ e nelle skill
 $refs = @{}
-Get-ChildItem -LiteralPath "$root\art", "$root\assets" -Recurse -File -Include *.txt, *.md -ErrorAction SilentlyContinue |
-    ForEach-Object { [regex]::Matches((Get-Content -LiteralPath $_.FullName -Raw), '[\w\-]+\.(png|jpg|webp|glb|obj|ply)') } |
+Get-ChildItem -LiteralPath "$root\art", "$root\assets", "$root\docs", "$root\.claude\skills" -Recurse -File -Include *.txt, *.md -ErrorAction SilentlyContinue |
+    ForEach-Object { [regex]::Matches((Get-Content -LiteralPath $_.FullName -Raw), '[\w\-]+\.(png|jpg|webp|glb|obj|ply|fbx|stl|step)') } |
     ForEach-Object { $refs[$_.Value.ToLower()] = $true }
 
 # 2. Lavori in corso: prompt_id dei candidati ancora in art/_inbox (prefisso di 8 caratteri dei file di output)
@@ -18,11 +18,11 @@ Get-ChildItem -LiteralPath "$root\art\_inbox" -Recurse -File -Filter prompt.txt 
     ForEach-Object { $open[$_.Groups[1].Value] = $true }
 # ...e output che iniziano col nome di una cartella dell'inbox (es. inbox weapon_spear_3d -> weapon_spear_3d_c1_00001.glb):
 # le inbox dei modelli 3D non hanno prompt.txt
-$openNames = @(Get-ChildItem -LiteralPath "$rootrt\_inbox" -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name.ToLower() })
+$openNames = @(Get-ChildItem -LiteralPath "$root\art\_inbox" -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name.ToLower() })
 
 # 3. Candidati alla pulizia: output grezzi nel progetto e nella cartella output di ComfyUI (prefisso frostborn-like)
 $targets = @()
-$targets += Get-ChildItem -LiteralPath "$root\comfy\output" -File -ErrorAction SilentlyContinue
+$targets += Get-ChildItem -LiteralPath "$root\comfy\output" -Recurse -File -ErrorAction SilentlyContinue
 $targets += Get-ChildItem -LiteralPath "$comfyOut\frostborn-like" -Recurse -File -ErrorAction SilentlyContinue
 
 $del = $targets | Where-Object {

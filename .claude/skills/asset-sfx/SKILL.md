@@ -7,7 +7,7 @@ description: Crea gli effetti sonori di un'azione del gioco (colpo del piccone, 
 
 Flusso provato sulle rocce (piccone, detriti, rottura: commit `a5b8570`, 2026-12-10) e sugli alberi (accetta, schegge, caduta).
 Dettagli e ricette di ogni suono già fatto: `docs/gameplay.md` → "Suono del colpo".
-Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o generati (generazione locale: da provare, `TODO.md`).
+Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o generati (generazione locale: provata con Stable Audio sui versi del lupo e bocciata, vedi "Problemi noti"; da riprovare semmai su ambienti e loop, `TODO.md`).
 
 ## 1. Capire l'evento
 - Dividilo in parti: **colpo** (ogni colpo), **detriti** (sotto il colpo, sfumati), **evento finale** (rottura, caduta), eventualmente altro.

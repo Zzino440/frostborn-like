@@ -1,4 +1,4 @@
-"""Capo intero da Tripo (skill asset-outfit → references/tripo.md): messo sul corpo SENZA
+"""Capo intero da Tripo (skill asset-outfit → references/capo-singolo.md): messo sul corpo SENZA
 deformarlo. Scala uniforme e spostamento presi dalle viste del concept bloccato (come meshy_fit_simple.py), pesi copiati
 dalla pelle, materiale e texture di Tripo tenuti. Poi le due correzioni trovate sul torso huscarl v07:
 spallacci rigidi per pezzo (sempre, sul torso) e manica riportata in asse col braccio (solo con --sleeve-axis, perché

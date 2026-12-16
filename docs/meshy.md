@@ -1,5 +1,7 @@
 # Meshy nel flusso degli asset: piano di prova
 
+Le prove su `huscarl` e `seidr` riguardano outfit archiviati il 2026-12-16 (corpo v07, `data/_archivio/wear/`); i percorsi in `art/_inbox/` citati qui non esistono più (inbox vuota).
+
 Iniziato il 2026-12-13. Abbonamento Pro dell'utente, server MCP remoto `meshy` in `.mcp.json` (login con `/mcp`). Voci aperte in `TODO.md` → «Urgente»; standard attuale dei capi in `docs/character.md` → «Standard dei capi».
 
 **Obiettivo**: usare tutto quello che Meshy dà di più, senza che i passi del flusso attuale lo peggiorino.

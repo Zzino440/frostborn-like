@@ -1,3 +1,0 @@
-origine: art/blender/items/wear/seidr/wear_trousers_seidr_male_model_v01_hires.glb
-script: tools/blender/render_icon.py --wear (set fisso, 256 px)
-approvata dall'utente il 2026-12-14

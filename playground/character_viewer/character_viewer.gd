@@ -13,7 +13,7 @@ extends Node3D
 ##
 ## Screenshot da riga di comando (per Claude), una striscia di viste in un PNG, poi esce:
 ##   Godot_console.exe --path <progetto> res://playground/character_viewer/character_viewer.tscn -- \
-##     --shot=C:/percorso/out.png [--outfit=base] [--wear=wear_cap_base,wear_tunic_base] [--hold=tool_axe_base] \
+##     --shot=C:/percorso/out.png [--outfit=runekeeper] [--wear=wear_helmet_runekeeper,wear_coat_runekeeper] [--hold=tool_axe_base] \
 ##     [--clip=strike_mining] [--time=0.8] [--views=front,right,back,head] [--body=game|visible|hidden] [--studio] [--ui]
 ## Viste: full, front, back, left, right, threequarter, head, torso, hands, feet, game.
 

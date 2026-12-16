@@ -1,5 +1,5 @@
-"""Render del corpo del PG a riposo (T) da davanti, dietro e di lato, per disegnarci sopra un capo (metodo Meshy,
-skill asset-outfit → references/meshy.md). Corpo intero nell'inquadratura: con i piedi tagliati Klein reinquadra e
+"""Render del corpo del PG a riposo (T) da davanti, dietro e di lato, per disegnarci sopra un capo (skill
+asset-outfit → references/outfit-intero.md, passo 1). Corpo intero nell'inquadratura: con i piedi tagliati Klein reinquadra e
 allunga la figura. Grigio Workbench, fondo chiaro, ortografica: 1 px = misura nota, scritta in body_views.txt.
 
   blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/body_views.py -- <cartella> [--no-arms]

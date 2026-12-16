@@ -7,8 +7,8 @@ description: Crea capelli e barba del PG (acconciatura nuova, barba nuova o tutt
 
 Da un concept a `assets/characters/human/hair/char_hair_<nome>_model_vNN.glb` e
 `assets/characters/human/beard/char_beard_<nome>_model_vNN.glb`, montati da `CharacterAppearance` (`hair`, `beard`,
-`hair_color`). Provato una volta end-to-end il 2026-12-11 (capelli `short` e barba `boxed` v01). Dettagli e numeri in
-`docs/character.md` → Piano, punto 6.
+`hair_color`). Provato una volta end-to-end il 2026-12-11 (capelli `short` e barba `boxed` v01); v02 rifatti sul corpo
+v09 il 2026-12-16 (stessa scultura). Dettagli e numeri in `docs/character.md` → Piano, punto 6, e «Corpo v09».
 
 ## Perché questo metodo (non cambiarlo senza motivo)
 
@@ -46,16 +46,17 @@ Approvazione con `asset-approve` in `art/concept/characters/hair/`.
 ## 2. Gusci e bake (`tools/blender/bake_hair.py`)
 
 ```
-blender.exe --background art/blender/characters/char_body_base_male_v08.blend --python tools/blender/bake_hair.py -- \
+blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/bake_hair.py -- \
     Z:/…/art/_inbox/char_hair_<nome>_3d/raw_c1_hires.glb Z:/…/art/_inbox/char_hair_<nome>_3d \
-    --hair char_hair_<nome> --beard char_beard_<nome> [--check Z:/…/check.blend]
+    --hair char_hair_<nome> --beard char_beard_<nome> \
+    --game char_body_base_male_v09_skin_game --full char_body_base_male_v09 [--check Z:/…/check.blend]
 ```
 ~3 min. Prima volta con `--check` (solo allineamento e gusci) e un render di controllo con la scultura accanto.
 Righe del log da leggere:
 - `HAIR scultura: … % capelli` (busto v01: 57%);
-- `HAIR punti fissi: cranio 1.750 mento 1.524 scala …, scarto argilla mediano …` (v01: scala 0,379, scarto 1,7 cm;
-  molto di più = scultura storta o classificazione sbagliata);
-- `HAIR bocca a … m` (v01: 1,572; se è ~1,64 ha preso le palpebre);
+- `HAIR punti fissi: cranio 1.850 mento 1.613 scala …, scarto argilla mediano …` (corpo v09, v02: scala 0,395; v01:
+  scarto 1,7 cm; molto di più = scultura storta o classificazione sbagliata);
+- `HAIR bocca a … m` (v02: 1,666; se è all'altezza degli occhi ha preso le palpebre);
 - `HAIR hair/beard: N → M triangoli, spessore mediano …` (v01: capelli 862, barba 600; tetti in `TRIS`).
 Escono `<nome>_cand.glb` (bake 1024), le texture, `hair_work.blend` e `skin_stubble.npy`.
 
@@ -66,11 +67,11 @@ Zone fisse per il viso (costanti in testa allo script, pensate per barba corta c
 ## 3. Pelle
 
 ```
-blender.exe --background art/blender/characters/char_body_base_male_v07.blend --python tools/blender/skin_body.py -- \
-    v07 v08 --stubble Z:/…/skin_stubble.npy
+blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/skin_body.py -- \
+    v09 v09 --stubble Z:/…/skin_stubble.npy
 ```
-Rifà la pelle v08 con barba corta e attaccatura sfumate sotto il bordo dei gusci (`STUBBLE` = forze) ed esporta
-`char_body_base_male_model_v08.glb`. Il colore della barba dipinta è fisso (bruno scuro): con capelli chiari va tinto.
+Rifà la pelle v09 con barba corta e attaccatura sfumate sotto il bordo dei gusci (`STUBBLE` = forze) ed esporta
+`char_body_base_male_model_v09.glb`. Il colore della barba dipinta è fisso (bruno scuro): con capelli chiari va tinto.
 Un solo corpo per tutte le acconciature: se ne convivono più d'una, la maschera va unita o resa leggera.
 
 ## 4. Gioco
@@ -78,12 +79,12 @@ Un solo corpo per tutte le acconciature: se ne convivono più d'una, la maschera
 1. `slim_model.py <cand>.glb <slim>.glb --tex 512` per capelli e barba.
 2. Copia in `assets/characters/human/hair/char_hair_<nome>_model_vNN.glb` e `…/beard/char_beard_<nome>_model_vNN.glb`.
 3. `Godot…console.exe --headless --path . --import`, poi nel `.import` sostituisci tutto da `[params]` in giù con
-   quello di `assets/items/wear/base/wear_cap_base_male_model_v02.glb.import` (retarget `humanpack_bone_map.tres`:
+   quello di `assets/characters/human/hair/char_hair_short_model_v02.glb.import` (retarget `humanpack_bone_map.tres`:
    senza, la mesh non si lega a `Head`) e reimporta.
 4. `hair`/`beard` nell'aspetto di `game/player/player.tscn` e `playground/character_viewer/character_viewer.tscn`
    (ext_resource con l'uid del `.import`). Di' all'utente di ricaricare il progetto nell'editor.
 5. Prova: `Godot…console.exe --path . res://playground/character_viewer/character_viewer.tscn -- --shot=<scratchpad>/h.png --views=head,threequarter,back`
-   e con `--outfit=base` (capelli spariti sotto la cuffia); `tools/godot/check_character.gd` → `CHECK ok`. Corsa e
+   e con `--outfit=runekeeper` (capelli spariti sotto l'elmo); `tools/godot/check_character.gd` → `CHECK ok`. Corsa e
    colpi li guarda l'utente (F6).
 
 ## 5. Approvazione (solo con ok esplicito)

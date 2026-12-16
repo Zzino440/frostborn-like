@@ -1,4 +1,0 @@
-wear_tunic_seidr icona v01 (approvata 2026-12-14)
-origine: art/blender/items/wear/seidr/wear_tunic_seidr_male_model_v01_hires.glb (tunica v01, metodo Meshy)
-script: tools/blender/render_icon.py --wear --arms-down 50 (torso a maniche lunghe, come il torso huscarl)
-risultato: 256x256 PNG RGBA

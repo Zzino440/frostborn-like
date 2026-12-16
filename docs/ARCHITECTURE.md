@@ -39,7 +39,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 
 | Sistema | Documento | Codice | Stato |
 |---|---|---|---|
-| Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | base Quaternius, picconata a due mani, affondo con lancia a una mano, fendente con spada a una mano (`Attack1H04` del pacchetto) e taglio laterale con accetta a due mani nel sandbox; slot arma unico con seconda mano (scudo) pronta nel codice, senza scudo; vestiti nel codice (`Equipment`, `CharacterModel.set_wear` che nasconde le parti `body_<regione>`); corpo v09 dal 2026-12-16, capi vecchi tolti dal gioco (`data/_archivio/wear/`) e da rifare |
+| Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | corpo nostro v09 sullo scheletro dei pacchetti Human, picconata a due mani, affondo con lancia a una mano, fendente con spada a una mano (`Attack1H04` del pacchetto) e taglio laterale con accetta a due mani nel sandbox; slot arma unico con seconda mano (scudo) pronta nel codice, senza scudo; vestiti nel codice (`Equipment`, `CharacterModel.set_wear` che nasconde le parti `body_<regione>`); corpo v09 dal 2026-12-16, capi vecchi tolti dal gioco (`data/_archivio/wear/`) e da rifare |
 | Movimento e camera | — | `game/player/` | funzionante nella base e nel sandbox |
 | Mappe: base, zone, nebbia, viaggio | [world.md](world.md) | `game/world/` | base 64×64 m disegnata a mano (bozza da ritoccare), zona «bosco di pini» 48×48 m col contenuto a caso a ogni ingresso, mappa del mondo con plastico segnaposto e viaggio animato (prova headless passata, prova F5 fatta dall'utente (2026-12-16)) |
 | Terreno | [world.md](world.md) | Terrain3D | texture erba, terra, sottobosco approvate |
@@ -59,6 +59,8 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | [character.md](character.md) | corpo, aspetto, creazione PG, equipaggiamento visibile |
 | [ui.md](ui.md) | HUD, inventario, crafting, schermata di creazione, interfaccia della mappa del mondo |
 | [optimization.md](optimization.md) | prestazioni sul telefono: misure, cause, decisioni, come si misura |
+| [meshy.md](meshy.md) | prove di Meshy e Tripo per capi, armi e oggetti: crediti, esiti, quando usarli |
+| [research/](research/) | ricerche e note di approfondimento (es. outfit modulari) |
 | [STRUCTURE.md](STRUCTURE.md) | dove sta cosa nelle cartelle del progetto |
 
 ## Regole per i documenti

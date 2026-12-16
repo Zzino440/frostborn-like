@@ -1,4 +1,0 @@
-origine: art/blender/items/wear/seidr/wear_boots_seidr_male_model_v01_hires.glb
-script: tools/blender/render_icon.py --wear (set fisso, 256 px; culling delle facce dietro spento per l'apertura)
-risultato: 256x256 PNG RGBA
-approvata dall'utente il 2026-12-15

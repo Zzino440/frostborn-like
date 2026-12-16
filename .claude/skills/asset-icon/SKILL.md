@@ -1,12 +1,12 @@
 ---
 name: asset-icon
-description: Crea l'icona inventario di un oggetto (strumento, arma, risorsa, consumabile) renderizzando in Blender headless la versione alta del suo modello 3D approvato con il set fisso del progetto (diagonale, camera ortografica, sfondo trasparente, 256 px), la controlla a 256 e 64 px e la mette in art/_inbox per l'ok. Usala quando l'utente dice "fai l'icona della lancia", "icona inventario di …", "render dell'icona", "icona del piccone", "mancano le icone", anche senza nominare la skill. Per approvarla usa asset-approve.
+description: Crea l'icona inventario di un oggetto (strumento, arma, risorsa, consumabile) renderizzando in Blender headless la versione alta del suo modello 3D approvato con il set fisso del progetto (diagonale, camera ortografica, sfondo trasparente, 256 px), la controlla a 256 e 64 px e la mette in art/_inbox per l'ok. Usala quando l'utente dice "fai l'icona della lancia", "icona inventario di …", "render dell'icona", "icona del piccone", "icona del capo", "icone dell'outfit", "mancano le icone", anche senza nominare la skill. Per approvarla usa asset-approve.
 ---
 
 # asset-icon
 
 Da `art/blender/<cartella>/<oggetto>/<id>_<variante>_model_vNN_hires.glb` all'icona `<id>_<variante>_icon_cand1.png` in `art/_inbox/<id>_icon/`.
-Regole di stile: `art/style-guide.md` → icone inventario. Mai dal concept.
+Regole di stile: `art/style-guide.md` → icone inventario. Mai dal concept, tranne gli oggetti senza modello che stanno solo nei contenitori (sotto, "Oggetti senza modello").
 
 ## 1. Cosa serve
 - Modello approvato: riga in `art/catalog.md` con Modello `vNN`. Senza modello: prima `asset-3d`.
