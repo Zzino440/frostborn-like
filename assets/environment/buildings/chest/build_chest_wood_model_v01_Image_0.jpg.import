@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brp7p5v6xtypp"
-path="res://.godot/imported/build_chest_wood_model_v01_Image_0.jpg-de448b557fc34c870ceca87ef4ccd634.ctex"
+path.s3tc="res://.godot/imported/build_chest_wood_model_v01_Image_0.jpg-de448b557fc34c870ceca87ef4ccd634.s3tc.ctex"
+path.etc2="res://.godot/imported/build_chest_wood_model_v01_Image_0.jpg-de448b557fc34c870ceca87ef4ccd634.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1b4af3d5fe617e6890dbd17518f9c540"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/buildings/chest/build_chest_wood_model_v01_Image_0.jpg"
-dest_files=["res://.godot/imported/build_chest_wood_model_v01_Image_0.jpg-de448b557fc34c870ceca87ef4ccd634.ctex"]
+dest_files=["res://.godot/imported/build_chest_wood_model_v01_Image_0.jpg-de448b557fc34c870ceca87ef4ccd634.s3tc.ctex", "res://.godot/imported/build_chest_wood_model_v01_Image_0.jpg-de448b557fc34c870ceca87ef4ccd634.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
