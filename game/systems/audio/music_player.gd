@@ -14,9 +14,15 @@ extends Node
 ## così chi resta poco non sente sempre lo stesso pezzo; poi i brani proseguono in ordine dall'inizio.
 ## Vuoto = primo brano dall'inizio.
 @export var start_points: Array[PackedFloat32Array] = []
+## Con start_points: probabilità di partire dall'inizio (primo brano da 0) invece che da un altro punto.
+## Le partenze si alternano: dopo una a metà si riparte dall'inizio, dopo due dall'inizio una a metà.
+## 0 = sempre a caso tra tutti i punti (mappa del mondo).
+@export_range(0.0, 1.0) var from_top_chance := 0.0
 
 ## Ultima partenza scelta per ogni scaletta (chiave: primo brano), per non ripeterla all'ingresso dopo.
 static var _last_start := {}
+## Partenze dall'inizio di fila per ogni scaletta (chiave: primo brano).
+static var _tops := {}
 
 var _players: Array[AudioStreamPlayer] = []
 var _gain: Array[float] = [0.0, 0.0]  # dissolvenza di ogni player (brano che entra o esce)
@@ -42,10 +48,17 @@ func _ready() -> void:
 			for s in (start_points[i] if i < start_points.size() else PackedFloat32Array([0.0])):
 				starts.append(Vector2(i, s))
 		var last: Variant = _last_start.get(tracks[0])
+		var top := false
+		if from_top_chance > 0.0:
+			var tops: int = _tops.get(tracks[0], 0)
+			top = tops < 2 and ((last != null and tops == 0) or randf() < from_top_chance)
+			_tops[tracks[0]] = tops + 1 if top else 0
+			starts.erase(Vector2.ZERO)
 		if starts.size() > 1 and last != null:
 			starts.erase(last)
-		var pick: Vector2 = starts.pick_random()
-		_last_start[tracks[0]] = pick
+		var pick: Vector2 = Vector2.ZERO if top else starts.pick_random()
+		if not top:  # con le partenze alternate _last_start è l'ultima a metà
+			_last_start[tracks[0]] = pick
 		_track = int(pick.x)
 		from = pick.y
 	_start(0, tracks[_track], fade_in_time, from)

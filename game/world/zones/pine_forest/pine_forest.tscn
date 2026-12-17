@@ -48,6 +48,8 @@ metadata/_edit_lock_ = true
 [node name="Music" type="Node" parent="."]
 script = ExtResource("music_player")
 tracks = Array[AudioStream]([ExtResource("music_a")])
+start_points = Array[PackedFloat32Array]([PackedFloat32Array(32, 72, 120)])
+from_top_chance = 0.5
 
 [node name="AmbientSound" type="Node" parent="."]
 script = ExtResource("ambience_player")
