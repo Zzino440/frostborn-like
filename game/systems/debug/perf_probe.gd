@@ -34,30 +34,23 @@ func _ready() -> void:
 ## Prove di varianti che a vista non dovrebbero cambiare nulla (file user://perf_probe con scritto `exp`), a qualità Media.
 func _exp_steps() -> Array:
 	var main := get_tree().current_scene
-	var edge: Node = main.map.find_children("*", "MapEdge", true, false)[0]
-	var planes: Array = edge.get_children().filter(func(n): return n is MeshInstance3D)
-	var mid: Array = planes.slice(8, 12)   # 4 piani per strato, in ordine di altezza: il 3° (2,8 m)
-	var two: Array = planes.slice(0, 4) + planes.slice(12, 16)   # 1° (0,4 m) e 4° (4,8 m)
-	var only := func(list: Array, alpha: float, on: bool) -> void:
-		for m: MeshInstance3D in planes:
-			m.visible = (not on) or list.has(m)
-			m.material_override.set_shader_parameter("layer_alpha", alpha if on else 0.45)
-	var player: Node3D = main.get_node("Player")
-	var terrain: Node = main.map.get_node("Terrain3D")
-	var start := player.global_position
-	var center := func(on: bool) -> void:
-		var p := Vector3(4.0, 0.0, 4.0)
-		p.y = terrain.data.get_height(p) + 0.2
-		player.global_position = p if on else start
-		main.get_node("Camera").snap()
+	var sun: DirectionalLight3D = main.map.find_children("Sun", "DirectionalLight3D", true, false)[0]
+	var dist0 := sun.directional_shadow_max_distance
+	var mode0 := sun.directional_shadow_mode
+	var set_sun := func(on: bool, dist: float, mode: int) -> void:
+		sun.directional_shadow_max_distance = dist if on else dist0
+		sun.directional_shadow_mode = mode if on else mode0
+	var atlas := func(on: bool) -> void:
+		RenderingServer.directional_shadow_atlas_set_size(2048 if on else 4096, true)
 	Settings.set_quality(1)
+	print("PERF prove  ombra %.0f m  modo %d  atlante %d" % [dist0, mode0, ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")])
 	return [
-		["nebbia di oggi (5 strati)", func(on): pass, "fog5"],
-		["riferimento: nebbia spenta", func(on): only.call([], 0.45, on)],
-		["2 strati con rumore", func(on): only.call(two, 0.65, on), "fog2"],
-		["1 strato con rumore", func(on): only.call(mid, 0.9, on), "fog1"],
-		["PG al centro, nebbia di oggi", center, "centro"],
-		["nebbia di oggi (ripetuto)", func(on): pass],
+		["ombre di oggi", func(on): pass, "sh_oggi"],
+		["ombre fino a 40 m", func(on): set_sun.call(on, 40.0, mode0), "sh_40"],
+		["ombre 40 m, 2 fasce", func(on): set_sun.call(on, 40.0, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS), "sh_40_2"],
+		["ombre di oggi, atlante 2048", atlas, "sh_2048"],
+		["ombre 40 m, 2 fasce, atlante 2048", func(on): set_sun.call(on, 40.0, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS); atlas.call(on), "sh_tutto"],
+		["ombre di oggi (ripetuto)", func(on): pass],
 	]
 
 

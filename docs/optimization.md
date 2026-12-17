@@ -218,6 +218,10 @@ Sonda: `bash tools/godot/probe_android.sh vk` (base) o `… vk place_pine_forest
 - Bosco di pini all'ingresso (PG sul bordo, nebbia su mezzo schermo), Media: 5 strati GPU 17,1 ms (52,6 FPS), 2 strati 15,3 (59), spenta 14,7. Al centro del bosco già 59 FPS anche con 5 strati.
 - Serie completa dopo il cambio, bosco all'ingresso: Alta 53,5, Media 55–57, Bassa 60 FPS. Il telefono scalda: tra una serie e l'altra ±1 ms.
 
+## Ombre del sole: niente da guadagnare (2026-12-17)
+- Bosco all'ingresso, Media: ombre di oggi (60 m, 4 fasce, atlante 4096) 15,5 ms; 40 m 15,9; 40 m e 2 fasce 16,8; atlante 2048 15,7. Nessuna variante aiuta: restano come sono.
+- La stessa misura ripetuta a fine serie è salita a 19,0 ms: il telefono scalda e rallenta. Sotto ~1 ms le differenze tra prove non sono affidabili; confrontare solo prove vicine nel tempo e col telefono freddo.
+
 ## Da decidere
 
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.
