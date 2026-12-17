@@ -22,42 +22,42 @@ func _ready() -> void:
 	if what == "world_map":
 		await _run(vp, await _world_map_steps())
 		return
+	var exp := what.begins_with("exp")
+	what = what.trim_prefix("exp_")
 	if what.begins_with("place_"):   # una zona: ci si va dalla mappa del mondo, come il giocatore
 		await _world_map_steps()
 		get_tree().current_scene._on_place_entered(load("res://data/places/%s.tres" % what))
 		await _loaded()
-	await _run(vp, _exp_steps() if what == "exp" else _map_steps())
+	await _run(vp, _exp_steps() if exp else _map_steps())
 
 
 ## Prove di varianti che a vista non dovrebbero cambiare nulla (file user://perf_probe con scritto `exp`), a qualità Media.
 func _exp_steps() -> Array:
 	var main := get_tree().current_scene
+	var edge: Node = main.map.find_children("*", "MapEdge", true, false)[0]
+	var planes: Array = edge.get_children().filter(func(n): return n is MeshInstance3D)
+	var mid: Array = planes.slice(8, 12)   # 4 piani per strato, in ordine di altezza: il 3° (2,8 m)
+	var two: Array = planes.slice(0, 4) + planes.slice(12, 16)   # 1° (0,4 m) e 4° (4,8 m)
+	var only := func(list: Array, alpha: float, on: bool) -> void:
+		for m: MeshInstance3D in planes:
+			m.visible = (not on) or list.has(m)
+			m.material_override.set_shader_parameter("layer_alpha", alpha if on else 0.45)
+	var player: Node3D = main.get_node("Player")
 	var terrain: Node = main.map.get_node("Terrain3D")
-	var mat: Resource = terrain.material
-	var light: Shader = mat.shader_override
-	var variant := func(pairs: Array) -> Shader:
-		var sh := Shader.new()
-		sh.code = light.code
-		for pr in pairs:
-			assert(sh.code.contains(pr[0]), "manca: " + pr[0])
-			sh.code = sh.code.replace(pr[0], pr[1])
-		return sh
-	var no_color: Shader = variant.call([["vec4 color_map = region_uv.z > -1.0 ? textureLod(_color_maps, region_uv, region_mip) : COLOR_MAP;", "vec4 color_map = COLOR_MAP;"]])
-	var one_ctrl: Shader = variant.call([["texelFetch(_control_maps, index[1], 0).r", "texelFetch(_control_maps, index[0], 0).r"],
-			["texelFetch(_control_maps, index[2], 0).r", "texelFetch(_control_maps, index[0], 0).r"],
-			["texelFetch(_control_maps, index[3], 0).r", "texelFetch(_control_maps, index[0], 0).r"]])
-	var one_tex: Shader = variant.call([["for (int id = 0; id < 3; id++) {", "for (int id = 0; id < 1; id++) {"]])
-	var unshaded: Shader = variant.call([["render_mode blend_mix", "render_mode unshaded,blend_mix"]])
-	var use := func(sh: Shader, on: bool) -> void:
-		mat.shader_override = sh if on else light
+	var start := player.global_position
+	var center := func(on: bool) -> void:
+		var p := Vector3(4.0, 0.0, 4.0)
+		p.y = terrain.data.get_height(p) + 0.2
+		player.global_position = p if on else start
+		main.get_node("Camera").snap()
 	Settings.set_quality(1)
 	return [
-		["media", func(on): pass],
-		["terreno senza color map", func(on): use.call(no_color, on)],
-		["terreno controllo da 1 vertice", func(on): use.call(one_ctrl, on)],
-		["terreno 1 texture sola", func(on): use.call(one_tex, on)],
-		["terreno senza luce", func(on): use.call(unshaded, on)],
-		["media (ripetuto)", func(on): pass],
+		["nebbia di oggi (5 strati)", func(on): pass, "fog5"],
+		["riferimento: nebbia spenta", func(on): only.call([], 0.45, on)],
+		["2 strati con rumore", func(on): only.call(two, 0.65, on), "fog2"],
+		["1 strato con rumore", func(on): only.call(mid, 0.9, on), "fog1"],
+		["PG al centro, nebbia di oggi", center, "centro"],
+		["nebbia di oggi (ripetuto)", func(on): pass],
 	]
 
 

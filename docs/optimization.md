@@ -213,6 +213,11 @@ Sonda: `bash tools/godot/probe_android.sh vk` (base) o `… vk place_pine_forest
 - Ombre scomposte (base): alberi, rocce/oggetti o PG che non proiettano: nel rumore ciascuno. UI scomposta: minimappa, joystick, pulsanti, riquadro debug: ognuno ≤0,5 ms.
 - Leva rimasta per il bosco: la nebbia del bordo (5 strati trasparenti sovrapposti, `map_edge.gd`); ridurla cambia un po' l'aspetto → decide l'utente.
 
+## Nebbia del bordo a 2 strati (2026-12-17)
+- `map_edge.gd`: strati da 5 (0,4/1,4/2,8/4,8/7,5 m, alfa 0,45) a 2 (0,4 e 4,8 m, alfa 0,65); scelta dell'utente («conta poco, basta che resti l'atmosfera»). Confronto dal telefono: quasi uguale; 1 strato e sfumatura senza texture scartati (si vedono troppo).
+- Bosco di pini all'ingresso (PG sul bordo, nebbia su mezzo schermo), Media: 5 strati GPU 17,1 ms (52,6 FPS), 2 strati 15,3 (59), spenta 14,7. Al centro del bosco già 59 FPS anche con 5 strati.
+- Serie completa dopo il cambio, bosco all'ingresso: Alta 53,5, Media 55–57, Bassa 60 FPS. Il telefono scalda: tra una serie e l'altra ±1 ms.
+
 ## Da decidere
 
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.
