@@ -1,0 +1,9 @@
+# Gruppo di cristalli di ferro — modello v01 (sporge dalla roccia dei giacimenti, base affondata)
+origine: art/concept/environment/ores/iron/ore_iron_base_concept_v01.png
+generazione: Meshy (sotto chat del 2026-12-17), 20 crediti
+  forma: image_to_3d meshy-t3-preview, topology quad, target_polycount 400, should_texture false, standard -> task 01a284b8-f753-77d8-bbf7-7334402daa5a
+  texture: texture_model meshy-7, PBR, 2k, concept come riferimento -> task 01a284b9-b84a-728c-bc59-9bb789bb0474
+file: comfy/output/meshy/ore_iron_tex7_pbr2k.glb (forma: comfy/output/meshy/ore_iron_t3quad400_shape.glb)
+finitura: finish_model.py <raw> <fin> 0.5 --no-upright ; slim_model.py <fin> <v01> --tex 512
+risultato: 1011 tris, 0,44 x 0,44 x 0,50 m (lato lungo 0,5 nelle unità della roccia; scala in deposit.gd), texture 512 JPEG, 0,18 MB
+versione alta: art/blender/environment/ores/iron/ore_iron_base_model_v01_hires.glb (texture 2048)

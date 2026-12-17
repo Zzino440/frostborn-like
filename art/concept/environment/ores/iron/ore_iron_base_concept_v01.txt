@@ -1,0 +1,11 @@
+# Gruppo di cristalli di ferro (ematite con ruggine) da far sporgere dalla roccia dei giacimenti, base di pietra da affondare
+origine: t2i, cand1
+
+## prompt t2i
+a compact cluster of raw iron ore crystals: about seven chunky thick blocky hematite crystals of different sizes growing together from one common base, one large central crystal and smaller ones leaning outward around it, short and stocky, wider than tall overall, flat faceted faces with sharp but slightly chipped edges, not needle-like, not spiky, no thin points, dark steel grey metallic surface with bluish sheen and bright silvery highlights on the flat faces, patches of reddish brown rust and orange-brown iron oxide crust around the base and in the gaps between the crystals, the base is a rough irregular piece of grey stone, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 483917
+batch: 4
+workflow: klein4b_t2i
+prompt_id: afef59aa-fd2f-4d11-9b36-423530475b64
+file: comfy/output/afef59aa_000.png

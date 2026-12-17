@@ -1,0 +1,4 @@
+# Gruppetto di iron — modello v01 (attorno ai gruppi grandi sulla roccia dei giacimenti)
+origine: assets/environment/ores/iron/ore_iron_base_model_v01.glb
+finitura: vertici doppi uniti (cuciture UV, senza: la riduzione strappa la mesh) + Decimate collapse 0.25 in Blender headless
+risultato: 252 tris, stesse misure e texture 512 del gruppo grande (in gioco usa il materiale del grande: deposit.gd)

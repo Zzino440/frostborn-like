@@ -1,22 +1,23 @@
 class_name Deposit
 extends ResourceNode
 ## Giacimento (rock.tscn e varianti): la stessa roccia per ogni minerale, cosa contiene lo dice `deposit` (data/deposits/).
-## Quando compare ogni roccia diventa diversa (rotazione, scala ±15 %, tinta, punti occupati), sempre uguale
-## nello stesso posto (il caso parte dalla posizione). La vena è dipinta dallo shader della pietra
-## nelle cavità e nel solco; i cristalli stanno in due MultiMesh figli della mesh: un gruppetto in ogni punto `Ore` occupato
-## e schegge nel solco tra due punti occupati vicini. A ogni colpo sparisce il minerale in fondo alla fila. docs/gameplay.md → "Rocce = giacimenti".
+## Quando compare ogni roccia diventa diversa (rotazione, scala, tinta, punti occupati), sempre uguale
+## nello stesso posto (il caso parte dalla posizione). Su ogni punto `Ore` occupato spunta un gruppo di cristalli
+## (`deposit.ore_model`, un MultiMesh figlio della mesh), affondato nella pietra, con attorno 2–3 gruppetti piccoli
+## (`ore_small_model`, secondo MultiMesh) e un alone dipinto dallo shader della pietra. A ogni colpo sparisce un gruppo
+## con i suoi gruppetti. docs/gameplay.md → "Rocce = giacimenti".
 
-const LUMP_MESH := preload("res://assets/environment/rocks/ore/rock_ore_lump_base_model_v02.obj")
-const VEIN_MESH := preload("res://assets/environment/rocks/ore/rock_ore_vein_base_model_v02.obj")
-const VEIN_STEP := 0.07                     ## un pezzetto ogni 7 cm di solco
+const CLUSTER_SCALE := 1.0                  ## gruppo (lato lungo 0,5 m nel .glb) rispetto alla roccia
+const CLUSTER_SINK := 0.09                  ## quanto scende nella pietra, in metri del .glb (la base di pietra sparisce)
+const SMALL_SCALE := Vector2(0.3, 0.45)     ## gruppetti attorno ai grandi (punti Ore_NN_a/b/c), rispetto al gruppo grande
 
 @export var deposit: DepositData
 
-var _points: Array[Node3D] = []             ## Ore_01…08 in ordine lungo la vena
-var _run: Array[int] = []                   ## indici dei punti con il grumo, consecutivi
-var _lumps: MultiMeshInstance3D
-var _veins: MultiMeshInstance3D
-var _boulder: MeshInstance3D
+var _points: Array[Node3D] = []             ## Ore_01…04
+var _smalls := {}                           ## punto grande → i suoi Ore_NN_a/b/c
+var _run: Array[int] = []                   ## indici dei punti con il gruppo, consecutivi
+var _clusters: MultiMeshInstance3D
+var _small_clusters: MultiMeshInstance3D
 var _rng := RandomNumberGenerator.new()
 var _tint := Vector3.ONE
 
@@ -36,9 +37,11 @@ func _ready() -> void:
 	model.scale *= _rng.randf_range(0.97, 1.03)  # misure omogenee: la variazione vera è quella della mappa (0,9–1,1)
 	var boulder := model.get_node("Boulder") as MeshInstance3D
 	for c in boulder.get_children():
-		if c.name.begins_with("Ore_"):
+		if c.name.begins_with("Ore_") and c.name.length() == 6:
 			_points.append(c)
 	_points.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.name < b.name)
+	for p in _points:
+		_smalls[p] = boulder.get_children().filter(func(c: Node) -> bool: return c.name.begins_with(p.name + "_"))
 
 	var mat := deposit.rock_material
 	mat.set_shader_parameter("ore_points", PackedVector3Array(_points.map(func(p: Node3D) -> Vector3: return p.position)))
@@ -48,7 +51,7 @@ func _ready() -> void:
 	_tint = Vector3(shade * (1.0 + warm), shade, shade * (1.0 - warm))
 	boulder.set_instance_shader_parameter("tint", _tint)
 
-	if deposit.ore_material == null or _points.is_empty():
+	if deposit.ore_model == null or _points.is_empty():
 		return
 	var n := mini(_rng.randi_range(deposit.ore_min, deposit.ore_max), _points.size())
 	var start := _rng.randi_range(0, _points.size() - n)
@@ -57,9 +60,10 @@ func _ready() -> void:
 		_run.append(i)
 		mask |= 1 << i
 	boulder.set_instance_shader_parameter("halo_mask", mask)  # la pietra resta macchiata anche dopo i colpi
-	_boulder = boulder
-	_lumps = _multimesh(boulder, LUMP_MESH)
-	_veins = _multimesh(boulder, VEIN_MESH)
+	_clusters = _multimesh(boulder, _cluster_mesh(deposit.ore_model))
+	if deposit.ore_small_model:
+		_small_clusters = _multimesh(boulder, _cluster_mesh(deposit.ore_small_model))
+		_small_clusters.material_override = _clusters.multimesh.mesh.surface_get_material(0)  # stessa texture del grande
 	_build()
 
 
@@ -88,38 +92,39 @@ func _multimesh(parent: Node3D, mesh: Mesh) -> MultiMeshInstance3D:
 	mm.mesh = mesh
 	var inst := MultiMeshInstance3D.new()
 	inst.multimesh = mm
-	inst.material_override = deposit.ore_material
 	parent.add_child(inst)
 	return inst
 
 
-## Ricostruisce i cristalli dei punti in `_run` (stesso seme: quelli rimasti non cambiano forma)
-## e il minerale dipinto nelle cavità (ore_mask dello shader della pietra).
+func _cluster_mesh(scene: PackedScene) -> Mesh:
+	var root := scene.instantiate()
+	var mesh := (root.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	root.free()
+	return mesh
+
+
+## Ricostruisce i gruppi dei punti in `_run` (stesso seme: quelli rimasti non cambiano).
+## L'ore_mask dello shader resta 0: niente minerale dipinto nelle cavità (la roccia v03 non ne ha), solo l'alone.
 func _build() -> void:
-	var mask := 0
-	for i in _run:
-		mask |= 1 << i
-	_boulder.set_instance_shader_parameter("ore_mask", mask)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _rng.seed
-	var lumps: Array[Transform3D] = []
-	var veins: Array[Transform3D] = []
-	for k in _run.size():
-		var p := _points[_run[k]]
-		var b := p.transform.basis.rotated(p.transform.basis.y.normalized(), rng.randf_range(-0.2, 0.2))
-		lumps.append(Transform3D(b.scaled(Vector3.ONE * rng.randf_range(0.9, 1.1)), p.position))
-		if k + 1 < _run.size():
-			var q := _points[_run[k + 1]]
-			var steps := maxi(1, int(p.position.distance_to(q.position) / VEIN_STEP))
-			for s in range(1, steps):
-				var t := float(s) / steps
-				var x := (q.position - p.position).normalized()
-				var up := p.transform.basis.y.normalized().lerp(q.transform.basis.y.normalized(), t)
-				var z := x.cross(up).normalized()
-				var vb := Basis(x, z.cross(x), z).scaled(Vector3.ONE * rng.randf_range(0.85, 1.15))
-				veins.append(Transform3D(vb, p.position.lerp(q.position, t)))
-	_fill(_lumps.multimesh, lumps)
-	_fill(_veins.multimesh, veins)
+	var big: Array[Transform3D] = []
+	var small: Array[Transform3D] = []
+	for i in _run:
+		var p := _points[i]
+		big.append(_place(p, CLUSTER_SCALE * rng.randf_range(0.85, 1.15), rng))
+		for s: Node3D in _smalls[p]:
+			small.append(_place(s, CLUSTER_SCALE * rng.randf_range(SMALL_SCALE.x, SMALL_SCALE.y), rng))
+	_fill(_clusters.multimesh, big)
+	if _small_clusters:
+		_fill(_small_clusters.multimesh, small)
+
+
+## Gruppo sul punto: girato a caso attorno al suo asse, affondato nella pietra.
+func _place(p: Node3D, size: float, rng: RandomNumberGenerator) -> Transform3D:
+	var up := p.transform.basis.y.normalized()
+	var b := p.transform.basis.orthonormalized().rotated(up, rng.randf() * TAU).scaled(Vector3.ONE * size)
+	return Transform3D(b, p.position - up * CLUSTER_SINK * size)
 
 
 func _fill(mm: MultiMesh, xforms: Array[Transform3D]) -> void:

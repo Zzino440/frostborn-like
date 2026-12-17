@@ -1,0 +1,9 @@
+# Gruppo di cristalli di rame — modello v01 (sporge dalla roccia dei giacimenti, base affondata)
+origine: art/concept/environment/ores/copper/ore_copper_base_concept_v01.png
+generazione: Meshy (2026-12-17), 20 crediti
+  forma: image_to_3d meshy-t3-preview, topology quad, target_polycount 400, should_texture false, standard -> task 01a284c3-e412-70ae-b2b2-3cb2c226b887
+  texture: texture_model meshy-7, PBR, 2k, concept come riferimento (texture_image_upload_id) -> task 01a284c4-4562-76a8-a88a-98cacced30af
+file: comfy/output/meshy/ore_copper_tex7_pbr2k.glb (forma: comfy/output/meshy/ore_copper_t3quad400_shape.glb)
+finitura: finish_model.py <raw> <fin> 0.5 --no-upright ; slim_model.py <fin> <v01> --tex 512
+risultato: 1014 tris, 0,50 x 0,48 x 0,41 m (lato lungo 0,5 nelle unità della roccia; scala in deposit.gd), texture 512 JPEG, 0,16 MB
+versione alta: art/blender/environment/ores/copper/ore_copper_base_model_v01_hires.glb (texture 2048)

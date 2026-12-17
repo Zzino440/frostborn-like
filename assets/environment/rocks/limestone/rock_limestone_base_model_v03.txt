@@ -1,0 +1,10 @@
+# Giacimento (roccia base di tutti i minerali) — modello v03 (gruppi di cristalli che sporgono, 2026-12-17)
+origine: stesso grezzo TRELLIS della v02 (rock_limestone_3d_c1_00001.glb, comfy output frostborn-like/)
+finitura:
+  finish_model.py <raw> <tmp> 1.6 --no-upright
+  slim_model.py <tmp> <tmp2> --tex 512
+  place_ore_sockets.py <tmp2> <v03>          (--ores 4 --small 3 --seed 3, i valori di base)
+risultato: pezzo unico "Boulder", 3000 tris, 1,60 x 1,54 x 1,07 m, texture 512 JPEG identiche alla v02 (i materiali usano quelle della v02)
+punti: Ore_01 in cima e Ore_02..04 sui fianchi alti, girati attorno alla roccia; attorno a ognuno 3 punti piccoli Ore_NN_a/b/c (12 in tutto)
+  a 17-30 cm, per i gruppetti. Asse Y di Godot tra la normale media della zona e la verticale. Niente cavità né solco.
+supera: v02 (8 cavità e solco per i grumi piccoli incastonati)

@@ -16,3 +16,4 @@ shader_parameter/ore_roughness = 0.3
 shader_parameter/patina_color = Color(0.2, 0.46, 0.34, 1)
 shader_parameter/halo_color = Color(0.83, 0.92, 0.87, 1)
 shader_parameter/fleck_color = Color(0.25, 0.6, 0.42, 1)
+shader_parameter/halo_radius = 0.5

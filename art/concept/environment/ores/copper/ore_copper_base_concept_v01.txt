@@ -1,0 +1,11 @@
+# Gruppo di cristalli di rame nativo con verderame da far sporgere dalla roccia dei giacimenti, base di pietra da affondare (gemello del ferro v01)
+origine: t2i, cand1
+
+## prompt t2i
+a compact cluster of raw native copper ore crystals: about seven chunky thick blocky copper crystals of different sizes growing together from one common base, one large central crystal and smaller ones leaning outward around it, short and stocky, flat faceted faces with sharp but slightly chipped edges, not needle-like, not spiky, no thin points, bright warm orange copper metallic surface with polished reddish gold highlights on the flat faces, crusty patches of vivid turquoise green verdigris and malachite around the base and in the gaps between the crystals, the base is a rough irregular piece of grey stone, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 720451
+batch: 4
+workflow: klein4b_t2i
+prompt_id: c015e2c4-fc7b-4a82-8821-3c37be9ceb62
+file: comfy/output/c015e2c4_000.png
