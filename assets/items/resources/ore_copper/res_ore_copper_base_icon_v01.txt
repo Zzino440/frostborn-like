@@ -1,0 +1,4 @@
+Origine: concept art/concept/items/resources/ore_copper/res_ore_copper_base_concept_v01.png (niente modello 3D: il minerale va dritto nello zaino, pezzo unico ispirato ai giacimenti; scelta dell'utente del 2026-12-17)
+Maschera: ComfyUI LoadBackgroundRemovalModel (birefnet) -> RemoveBackground -> MaskToImage, file: comfy output frostborn-like/res_ore_copper_icon_mask_00001_.png
+Script: python tools/icon_from_concept.py <concept> <maschera> <out> (margine 5%)
+Risultato: 256x256 PNG RGBA

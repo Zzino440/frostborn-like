@@ -1,0 +1,9 @@
+# giro 2: pezzo unico (giro 1 scartato dall'utente: roccia con cristalli sopra)
+a single fist-sized chunk of raw iron ore, one solid piece made entirely of the ore itself, no separate crystals on top, no stone base, compact angular irregular chunk with a few broad flat faceted faces and chipped edges, dark steel grey metallic hematite with a subtle bluish sheen and bright silvery highlights on the flat faces, patches of reddish brown rust and orange-brown iron oxide in the hollows and along the edges, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 44129
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 3ede69d8-b4d7-4cc4-baa3-f5e6e699d4be
+origine: giro 2, cand4
+file: comfy/output/3ede69d8_003.png
