@@ -251,6 +251,7 @@ func _hitches() -> void:
 	await _walk()
 	for it: ItemData in items:
 		player.unwear(it.slot)
+		player.inventory.remove_item(it)   # la prova non deve restare nel salvataggio
 	await _watch("tolgo l'outfit", 1.5)
 	var edge: MapEdge = main.map.find_children("*", "MapEdge", true, false)[0]
 	var terrain: Node = main.map.get_node("Terrain3D")
