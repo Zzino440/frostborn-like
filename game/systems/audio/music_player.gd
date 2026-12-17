@@ -9,9 +9,14 @@ extends Node
 @export var crossfade_time := 8.0
 ## Secondi di entrata del primo brano.
 @export var fade_in_time := 4.0
-## Punti (secondi) da cui può partire il primo brano, scelto a caso a ogni ingresso: inizi di sezione,
-## così chi resta poco non sente sempre lo stesso pezzo. Vuoto = dall'inizio.
-@export var start_points: PackedFloat32Array = []
+## Punti (secondi) da cui può partire ogni brano, uno per brano nell'ordine di tracks: inizi di sezione.
+## Se c'è, a ogni ingresso si sceglie a caso brano e punto (mai la stessa coppia della volta prima),
+## così chi resta poco non sente sempre lo stesso pezzo; poi i brani proseguono in ordine dall'inizio.
+## Vuoto = primo brano dall'inizio.
+@export var start_points: Array[PackedFloat32Array] = []
+
+## Ultima partenza scelta per ogni scaletta (chiave: primo brano), per non ripeterla all'ingresso dopo.
+static var _last_start := {}
 
 var _players: Array[AudioStreamPlayer] = []
 var _gain: Array[float] = [0.0, 0.0]  # dissolvenza di ogni player (brano che entra o esce)
@@ -28,11 +33,22 @@ func _ready() -> void:
 		p.bus = &"Music"
 		add_child(p)
 		_players.append(p)
-	if not tracks.is_empty():
-		var from := 0.0
-		if not start_points.is_empty():
-			from = start_points[randi() % start_points.size()]
-		_start(0, tracks[0], fade_in_time, from)
+	if tracks.is_empty():
+		return
+	var from := 0.0
+	if not start_points.is_empty():
+		var starts: Array[Vector2] = []  # (brano, secondi)
+		for i in tracks.size():
+			for s in (start_points[i] if i < start_points.size() else PackedFloat32Array([0.0])):
+				starts.append(Vector2(i, s))
+		var last: Variant = _last_start.get(tracks[0])
+		if starts.size() > 1 and last != null:
+			starts.erase(last)
+		var pick: Vector2 = starts.pick_random()
+		_last_start[tracks[0]] = pick
+		_track = int(pick.x)
+		from = pick.y
+	_start(0, tracks[_track], fade_in_time, from)
 
 
 func _process(_delta: float) -> void:

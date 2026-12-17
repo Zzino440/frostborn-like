@@ -27,6 +27,7 @@
 [ext_resource type="Script" path="res://game/world/ambience/wind.gd" id="wind"]
 [ext_resource type="PackedScene" path="res://game/world/ambience/wind_particles.tscn" id="wind_particles"]
 [ext_resource type="AudioStream" uid="uid://c64w54foqpngb" path="res://assets/audio/music/world_map/music_world_map_a_v01.ogg" id="music_a"]
+[ext_resource type="AudioStream" uid="uid://ddbtf0hktg6yt" path="res://assets/audio/music/world_map/music_world_map_b_v01.ogg" id="music_b"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
 albedo_color = Color(0.36, 0.24, 0.15, 1)
@@ -682,5 +683,5 @@ visible = false
 
 [node name="Music" type="Node" parent="."]
 script = ExtResource("music_player")
-tracks = Array[AudioStream]([ExtResource("music_a")])
-start_points = PackedFloat32Array(0, 37, 76, 104, 115)
+tracks = Array[AudioStream]([ExtResource("music_a"), ExtResource("music_b")])
+start_points = Array[PackedFloat32Array]([PackedFloat32Array(0, 37, 76, 104, 115), PackedFloat32Array(0, 40, 64, 112, 138, 176, 242)])

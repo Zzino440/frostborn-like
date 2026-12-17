@@ -6,6 +6,6 @@ Generato dall'utente con questo prompt (primo giro, approvato il 2026-12-17):
   Sound: real acoustic folk instruments, natural human performance with small imperfections, soft attacks, recorded in a wooden hall with a warm, medium natural reverb. Intimate, like musicians playing by a fire.
   Avoid: epic orchestra, cinematic build-ups, loud drums, fast rhythms, battle music, synths, electronic sounds, vocals with lyrics.
 Misure della sorgente: -14,5 LUFS, LRA 5,8 LU, parte subito, sale piano (~-17 dB nei primi 100 s, ~-12,5 nell'ultimo minuto), finale tagliato di netto.
-Punti di partenza (MusicPlayer.start_points, scelti a caso a ogni ingresso sul plastico): 0, 37, 76, 104, 115 s. Trovati con un kernel di novità su croma e bande di timbro, vicino a pause di volume; scartato 150 s (parte più piena, a 40 s dalla fine). Cambio più netto a 99 s, ma è l'uscita verso la parte calma che inizia a 104.
+Punti di partenza (MusicPlayer.start_points, prima lista; brano e punto scelti a caso a ogni ingresso sul plastico): 0, 37, 76, 104, 115 s. Trovati con un kernel di novità su croma e bande di timbro, vicino a pause di volume; scartato 150 s (parte più piena, a 40 s dalla fine). Cambio più netto a 99 s, ma è l'uscita verso la parte calma che inizia a 104.
 Sorgente: Northbound_Path_00e5ba6a.mp3 (MP3 168 kbps, 48 kHz; solo in locale, caricato in chat il 2026-12-17).
 Conversione: ffmpeg -t 192, afade out 186–192 s, volume -1.5 dB (loudnorm a una passata qui non arrivava a -16), OGG Vorbis q6, 48 kHz stereo → -16,1 LUFS, picco -1,6 dBFS.
