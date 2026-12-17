@@ -181,11 +181,13 @@ func _update_freeze() -> void:
 ## sul telefono 36 ms di scatto a ogni apertura (docs/optimization.md → «Scatti»).
 func _snapshot(src: Texture2D) -> void:
 	var rd := RenderingServer.get_rendering_device()
+	if rd == null:   # headless (prove): niente GPU, niente foto
+		return
 	var src_rd := RenderingServer.texture_get_rd_texture(src.get_rid())
-	var size := src.get_size()
+	var fmt := rd.texture_get_format(src_rd)
+	var size := Vector2i(fmt.width, fmt.height)   # pixel veri: sul telefono non sono quelli di src.get_size()
 	var dst := _frozen.texture as Texture2DRD
-	if not dst or dst.get_size() != size:   # prima volta o finestra cambiata: texture nuova, la vecchia si libera dopo
-		var fmt := rd.texture_get_format(src_rd)
+	if not dst or Vector2i(dst.get_size()) != size:   # prima volta o finestra cambiata: texture nuova, la vecchia si libera dopo
 		fmt.usage_bits = RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_CAN_COPY_TO_BIT \
 				| RenderingDevice.TEXTURE_USAGE_CAN_COPY_FROM_BIT   # copia anche in uscita: serve alle prove (get_image)
 		var old := dst

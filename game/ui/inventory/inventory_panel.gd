@@ -13,6 +13,7 @@ const WEAR_SLOTS := {
 const DOUBLE_TAP_MS := 350
 const TURN_SPEED := 0.01                ## radianti per pixel di trascinamento sul personaggio
 const VIBRATE_MS := 20                  ## vibrazione breve del telefono quando si impugna o si indossa
+const LONG_PRESS_MS := 500             ## pressione lunga su una casella = selezione multipla
 const PREVIEW_HZ := 30.0                ## il riquadro del personaggio si ridisegna al massimo tante volte al secondo (telefono)
 
 ## Suoni dello Zaino per famiglia di oggetto (ItemData.Sound, docs/ui.md → "Suoni dello Zaino").
@@ -27,6 +28,7 @@ const PREVIEW_HZ := 30.0                ## il riquadro del personaggio si ridise
 var _player: Node
 var _slots: Array[ItemSlot] = []
 var _selected := 0
+var _equip_selected: ItemSlot             ## slot d'equipaggiamento scelto con un tocco (null = casella dello zaino)
 var _hand: ItemSlot
 var _wear: Dictionary[int, ItemSlot] = {}   ## ItemData.Slot → slot del pannello
 var _last_tap := 0
@@ -39,6 +41,12 @@ var _preview_wear: Dictionary[int, ItemData] = {}
 var _preview_held: ItemData
 var _preview_wait := 0.0
 var _was_visible := false               ## per i suoni di apertura e chiusura
+## Distruggere (docs/ui.md → «Distruggere oggetti nello Zaino»): selezione multipla, pressione lunga, caselle in conferma.
+var _selecting := false
+var _checked: Dictionary[int, bool] = {}
+var _press_token := 0                   ## cambia a ogni rilascio o trascinamento: annulla la pressione lunga in corso
+var _swallow_tap := false               ## la pressione lunga ha già scelto la casella: il rilascio non è un tocco
+var _destroying: Array[int] = []
 
 @onready var _grid: GridContainer = %Grid
 @onready var _name: Label = %ItemName
@@ -49,6 +57,12 @@ var _was_visible := false               ## per i suoni di apertura e chiusura
 func _ready() -> void:
 	%Close.pressed.connect(hide)
 	_action.pressed.connect(_on_action)
+	%Select.toggled.connect(_set_selecting)
+	%SelectCancel.pressed.connect(_set_selecting.bind(false))
+	%SelectDestroy.pressed.connect(func(): _ask_destroy(_checked.keys()))
+	%Trash.pressed.connect(func(): _ask_destroy([_selected]))
+	%Trash.set_drag_forwarding(Callable(), _trash_can_drop, _trash_drop)
+	%DestroyDialog.confirmed.connect(_on_destroy_confirmed)
 	for column: Array in [[%EquipLeft, EQUIP_LEFT], [%EquipRight, EQUIP_RIGHT]]:
 		for part: String in column[1]:
 			var slot := _equip_slot(part)
@@ -92,6 +106,8 @@ func bind(player: Node) -> void:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(84, 84)
 		slot.pressed.connect(_select.bind(i))
+		slot.button_down.connect(_on_slot_down.bind(i))
+		slot.button_up.connect(_on_slot_up)
 		slot.drag_index = i
 		slot.item_dropped.connect(_on_dropped.bind(i))
 		slot.equip_dropped.connect(_on_taken_off.bind(i))
@@ -107,6 +123,17 @@ func bind(player: Node) -> void:
 ## Secondo tocco sulla stessa casella entro DOUBLE_TAP_MS = come premere Impugna / Indossa.
 ## Tempi misurati qui e non con `double_click` dell'evento: così vale uguale per dito e mouse.
 func _select(index: int) -> void:
+	if _swallow_tap:
+		_swallow_tap = false
+		return
+	if _selecting:
+		if _item_at(index):
+			if _checked.has(index):
+				_checked.erase(index)
+			else:
+				_checked[index] = true
+			_refresh()
+		return
 	var now := Time.get_ticks_msec()
 	var item: ItemData = _player.inventory.slots[index].item
 	if index == _selected and now - _last_tap < DOUBLE_TAP_MS and item and (item.can_equip() or item.can_wear()):
@@ -114,19 +141,113 @@ func _select(index: int) -> void:
 		now = 0                                 # un terzo tocco non conta come altro doppio
 	_last_tap = now
 	_selected = index
+	_equip_selected = null
 	_refresh()
 
 
-## Doppio tocco su uno slot d'equipaggiamento pieno (Arma o vestito) = l'oggetto torna nello zaino.
+## Tocco su uno slot d'equipaggiamento pieno = lo sceglie (scheda dell'oggetto, pulsante «Togli»);
+## doppio tocco = l'oggetto torna nello zaino.
 func _on_equip_pressed(slot: ItemSlot) -> void:
+	if _selecting:                          # in selezione l'equipaggiamento è spento: quello addosso non si distrugge
+		return
 	var now := Time.get_ticks_msec()
+	_equip_selected = slot
 	if now - _equip_taps.get(slot, 0) < DOUBLE_TAP_MS:
-		var item := slot.item
-		var landing := _unequip(slot)
-		if landing >= 0:
-			_feedback(item, _slots[landing], false)
+		_take_off_selected()
 		now = 0
 	_equip_taps[slot] = now
+	_refresh()
+
+
+## Rimette nello zaino l'oggetto dello slot d'equipaggiamento scelto; riuscito, resta scelto nella sua casella.
+func _take_off_selected() -> void:
+	var item := _equip_selected.item
+	var landing := _unequip(_equip_selected)
+	if landing >= 0:
+		_feedback(item, _slots[landing], false)
+		_selected = landing
+		_equip_selected = null
+
+
+## Tenendo premuta una casella piena per LONG_PRESS_MS si entra nella selezione multipla con quella già spuntata.
+func _on_slot_down(index: int) -> void:
+	if _selecting or _item_at(index) == null:
+		return
+	_press_token += 1
+	var token := _press_token
+	await get_tree().create_timer(LONG_PRESS_MS / 1000.0).timeout
+	if token == _press_token and not _selecting and is_visible_in_tree():
+		_swallow_tap = true
+		_set_selecting(true, index)
+		Input.vibrate_handheld(VIBRATE_MS)
+
+
+## Rilascio: annulla la pressione lunga in corso. Il tocco che la segue (se c'è) arriva nello stesso evento:
+## il filtro del tocco si spegne dopo, così non resta acceso se il dito esce dalla casella.
+func _on_slot_up() -> void:
+	_press_token += 1
+	if _swallow_tap:
+		set_deferred(&"_swallow_tap", false)
+
+
+## Selezione multipla accesa o spenta (pulsante «Seleziona», Annulla, pressione lunga). Accesa: i tocchi spuntano,
+## non si trascina né si impugna, l'equipaggiamento si spegne.
+func _set_selecting(on: bool, first := -1) -> void:
+	_selecting = on
+	_checked.clear()
+	if first >= 0:
+		_checked[first] = true
+	_equip_selected = null
+	%Select.set_pressed_no_signal(on)
+	for i in _slots.size():
+		_slots[i].drag_index = -1 if on else i
+	for equip: ItemSlot in _take_off:
+		equip.drag_out = not on
+	%Right.modulate = Color(0.45, 0.45, 0.45) if on else Color.WHITE
+	_refresh()
+
+
+## Apre la conferma per le caselle date (quelle vuote si saltano).
+func _ask_destroy(indices: Array) -> void:
+	_destroying.assign(indices.filter(func(i: int) -> bool: return _item_at(i) != null))
+	_destroying.sort()
+	if not _destroying.is_empty():
+		%DestroyDialog.ask(_destroying.map(func(i: int) -> Inventory.Slot: return _player.inventory.slots[i]))
+
+
+## Confermato: una casella perde `quantity` pezzi, più caselle si svuotano. Tonfo e vibrazione breve (provvisori).
+func _on_destroy_confirmed(quantity: int) -> void:
+	var amounts: Dictionary[int, int] = {}
+	for i in _destroying:
+		amounts[i] = quantity if _destroying.size() == 1 else _player.inventory.slots[i].quantity
+	_destroying.clear()
+	_set_selecting(false)
+	_player.inventory.remove_at(amounts)
+	_play(reject_sound)
+	Input.vibrate_handheld(VIBRATE_MS)
+
+
+## Una casella dello zaino trascinata sul cestino: si sceglie e si chiede conferma.
+func _trash_can_drop(_at: Vector2, data: Variant) -> bool:
+	return data is int and not _selecting
+
+
+func _trash_drop(_at: Vector2, data: Variant) -> void:
+	_selected = data
+	_equip_selected = null
+	_refresh()
+	_ask_destroy([data])
+
+
+## Mentre si trascina una casella dello zaino il cestino si accende (come gli slot d'equipaggiamento giusti).
+func _notification(what: int) -> void:
+	if not is_node_ready():
+		return
+	if what == NOTIFICATION_DRAG_BEGIN:
+		_press_token += 1
+		%TrashHint.visible = get_viewport().gui_get_drag_data() is int
+	elif what == NOTIFICATION_DRAG_END:
+		%TrashHint.visible = false
 
 
 func _item_at(index: int) -> ItemData:
@@ -137,6 +258,7 @@ func _item_at(index: int) -> ItemData:
 func _on_dropped(from: int, to: int) -> void:
 	var item := _item_at(from)
 	_selected = to
+	_equip_selected = null
 	_player.inventory.move(from, to)
 	if from != to:
 		_feedback(item, _slots[to], false)
@@ -151,11 +273,16 @@ func _on_taken_off(from: ItemSlot, to: int) -> void:
 		return
 	if _item_at(landing) == item:
 		_selected = to
+		_equip_selected = null
 		_player.inventory.move(landing, to)
 	_feedback(item, _slots[to], false)
 
 
 func _on_action() -> void:
+	if _equip_selected:
+		_take_off_selected()
+		_refresh()
+		return
 	var item := _item_at(_selected)
 	if item and item.can_use():
 		_player.use_item(item)
@@ -210,21 +337,45 @@ func _refresh() -> void:
 	if not _player or not is_visible_in_tree():   # chiuso: si aggiorna all'apertura (ogni cambio arma costava ~3 ms)
 		return
 	var slots: Array = _player.inventory.slots
-	for i in _slots.size():
-		_slots[i].show_item(slots[i].item, slots[i].quantity, i == _selected)
-	_hand.show_item(_player.held, 1, false)
+	_hand.show_item(_player.held, 1, _equip_selected == _hand)
 	for slot in _wear:
-		_wear[slot].show_item(_player.equipment.get_item(slot), 1, false)
+		_wear[slot].show_item(_player.equipment.get_item(slot), 1, _equip_selected == _wear[slot])
+	if _equip_selected and _equip_selected.item == null:   # tolto o cambiato altrove: torna la casella dello zaino
+		_equip_selected = null
+	for i in _slots.size():
+		var ticked := _selecting and _checked.has(i) and slots[i].item != null
+		_slots[i].show_item(slots[i].item, slots[i].quantity, ticked if _selecting else i == _selected and not _equip_selected)
+		_slots[i].show_tick((1 if ticked else 0) if _selecting and slots[i].item else -1)
+		_slots[i].modulate.a = 0.45 if _selecting and not slots[i].item else 1.0
+	_show_selection()
+	%Trash.disabled = _equip_selected != null or slots[_selected].item == null
 	_defense.text = "%d" % _player.equipment.get_stat(StatModifier.Stat.DEFENSE)
 	_reduction.text = "%d%%" % roundi(minf(_player.equipment.get_stat(StatModifier.Stat.DAMAGE_REDUCTION), Health.MAX_REDUCTION) * 100.0)
-	var item: ItemData = slots[_selected].item
+	var item: ItemData = _equip_selected.item if _equip_selected else slots[_selected].item
 	_name.text = item.display_name if item else "Tocca un oggetto per vederlo"
 	_description.text = item.description if item else ""
+	if _equip_selected:
+		_action.disabled = false
+		_action.text = "Togli"
+		%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
+		_sync_preview()
+		return
 	_action.disabled = item == null or not (item.can_equip() or item.can_wear() or item.can_use())   # sempre visibile, spento se non vale
 	_action.text = "Indossa" if item and item.can_wear() else "Impugna" if item and item.can_equip() \
 			else "Mangia" if item and item.can_use() else "Usa"
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	_sync_preview()
+
+
+## Al posto della scheda dell'oggetto, in selezione: quante caselle e Distruggi (N).
+func _show_selection() -> void:
+	var count := _checked.keys().filter(func(i: int) -> bool: return _item_at(i) != null).size()
+	%Row.visible = not _selecting
+	%SelectRow.visible = _selecting
+	%SelectHint.visible = _selecting
+	%SelectTitle.text = "Nessun oggetto scelto" if count == 0 else "1 oggetto scelto" if count == 1 else "%d oggetti scelti" % count
+	%SelectDestroy.disabled = count == 0
+	%SelectDestroy.text = "Distruggi (%d)" % count if count else "Distruggi"
 
 
 ## Per HUD.warm_up (zaino aperto, sotto la schermata di caricamento): la copia del PG prova i capi uno alla volta.
@@ -271,6 +422,10 @@ func _process(delta: float) -> void:
 
 ## Zaino chiuso: il riquadro non si disegna e il personaggio non anima.
 func _on_visibility_changed() -> void:
+	if not is_visible_in_tree() and _selecting:   # richiuso: si riparte senza selezione né conferma
+		_set_selecting(false)
+	if not is_visible_in_tree():
+		%DestroyDialog.hide()
 	set_process(is_visible_in_tree())
 	_preview_wait = 0.0
 	if _preview:

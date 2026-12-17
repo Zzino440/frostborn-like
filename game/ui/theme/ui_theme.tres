@@ -26,6 +26,28 @@ texture_margin_left = 16.0
 texture_margin_right = 16.0
 region_rect = Rect2(98, 50, 48, 48)
 
+[sub_resource type="StyleBoxTexture" id="danger"]
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+texture = ExtResource("5")
+texture_margin_left = 16.0
+texture_margin_right = 16.0
+region_rect = Rect2(198, 50, 48, 48)
+
+[sub_resource type="StyleBoxFlat" id="warn_panel"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.937, 0.718, 0.376, 0.12)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.937, 0.718, 0.376, 0.55)
+
 [sub_resource type="StyleBoxTexture" id="slot_empty"]
 content_margin_left = 2.0
 content_margin_top = 2.0
@@ -379,6 +401,17 @@ CraftProgressLabel/fonts/font = ExtResource("3")
 ChoiceButton/base_type = &"Button"
 ChoiceButton/styles/hover_pressed = SubResource("slot_selected")
 ChoiceButton/styles/pressed = SubResource("slot_selected")
+DangerButton/base_type = &"Button"
+DangerButton/colors/font_color = Color(1, 0.965, 0.941, 1)
+DangerButton/colors/font_disabled_color = Color(0.725, 0.749, 0.733, 1)
+DangerButton/colors/font_hover_color = Color(1, 1, 1, 1)
+DangerButton/colors/font_pressed_color = Color(1, 0.965, 0.941, 1)
+DangerButton/font_sizes/font_size = 15
+DangerButton/fonts/font = ExtResource("3")
+DangerButton/styles/disabled = SubResource("accent_disabled")
+DangerButton/styles/hover = SubResource("danger")
+DangerButton/styles/normal = SubResource("danger")
+DangerButton/styles/pressed = SubResource("danger")
 DetailPanel/base_type = &"PanelContainer"
 DetailPanel/styles/panel = SubResource("detail_panel")
 DimLabel/base_type = &"Label"
@@ -465,3 +498,5 @@ TitleLabel/font_sizes/font_size = 26
 TitleLabel/fonts/font = SubResource("title_spaced")
 Toast/base_type = &"PanelContainer"
 Toast/styles/panel = SubResource("toast")
+WarnPanel/base_type = &"PanelContainer"
+WarnPanel/styles/panel = SubResource("warn_panel")

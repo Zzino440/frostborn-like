@@ -21,6 +21,7 @@ CELLS = {
     'plaque': (148, 0, 64, 40),
     'accent': (98, 50, 48, 48),
     'accent_disabled': (148, 50, 48, 48),
+    'danger': (198, 50, 48, 48),
     'slot': (0, 98, 32, 32),
     'slot_empty': (34, 98, 32, 32),
     'slot_hover': (68, 98, 32, 32),
@@ -115,6 +116,15 @@ def plaque():
     return c.done()
 
 
+def danger():
+    """Pulsante rosso per le azioni che non si annullano (Distruggi): stesso esagono di accent."""
+    c = Cell(48, 48)
+    c.fill(hexa(48, 48, 0), (30, 8, 4))
+    c.fill(hexa(48, 48, 2), (255, 201, 184))
+    c.gradient(hexa(48, 48, 3), (184, 74, 53), (147, 54, 31), 1.0, 3, 45)
+    return c.done()
+
+
 def accent(disabled):
     c = Cell(48, 48)
     if disabled:
@@ -149,6 +159,7 @@ def build():
         'plaque': plaque(),
         'accent': accent(False),
         'accent_disabled': accent(True),
+        'danger': danger(),
         'slot': slot(INK, (107, 122, 132), (54, 67, 77), (40, 50, 58)),
         'slot_empty': slot(INK, (54, 66, 74), (31, 40, 46), (26, 34, 39), 0.9),
         'slot_hover': slot(INK, (140, 152, 160), (62, 76, 86), (46, 57, 66)),

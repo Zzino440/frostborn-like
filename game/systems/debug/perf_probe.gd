@@ -22,6 +22,15 @@ func _ready() -> void:
 	if what == "world_map":
 		await _run(vp, await _world_map_steps())
 		return
+	if what == "foto":   # foto dietro i pannelli (hud.gd → _snapshot) uguale al fotogramma di prima?
+		var hud: Node = get_tree().current_scene.get_node("Hud")
+		get_viewport().get_texture().get_image().save_png("user://foto_prima.png")
+		hud._toggle(hud._inventory, true)
+		await get_tree().create_timer(1.0, true, false, true).timeout
+		hud._frozen.texture.get_image().save_png("user://foto_pannello.png")
+		hud._toggle(hud._inventory, false)
+		print("PERF fine")
+		return
 	if what == "scatti":
 		await _hitches()
 		return

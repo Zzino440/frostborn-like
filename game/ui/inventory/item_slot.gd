@@ -21,11 +21,16 @@ signal item_dropped(from: int)         ## un altro slot è stato lasciato qui so
 signal equip_dropped(from: ItemSlot)   ## uno slot d'equipaggiamento (drag_out) è stato lasciato qui sopra
 signal drag_failed                     ## trascinato da qui e lasciato dove non si può: l'oggetto resta dov'era
 
+const TICK_ON := preload("res://assets/ui/icons/ui_tick_on_base_icon_v01.svg")
+const TICK_OFF := preload("res://assets/ui/icons/ui_tick_off_base_icon_v01.svg")
+const TICK_SIZE := 22.0
+
 const BUMP_SCALE := 1.1                ## rimbalzo quando un oggetto arriva nello slot
 const BUMP_TIME := 0.12
 
 var _quantity: Label
 var _rarity: ColorRect
+var _tick: TextureRect                 ## pallino della selezione multipla dello Zaino (docs/ui.md → «Distruggere oggetti»)
 var _drop_hint: Panel                  ## acceso mentre si trascina un oggetto che questo slot accetta (variante SlotDropTarget)
 var _dragging := false                 ## il trascinamento in corso è partito da qui
 var _bump: Tween
@@ -52,6 +57,13 @@ func _init() -> void:
 	_drop_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_drop_hint.visible = false
 	add_child(_drop_hint)
+	_tick = TextureRect.new()
+	_tick.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_tick.position = Vector2(6, 6)
+	_tick.size = Vector2(TICK_SIZE, TICK_SIZE)
+	_tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tick.visible = false
+	add_child(_tick)
 	_quantity = Label.new()
 	_quantity.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
 	_quantity.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -130,6 +142,12 @@ func show_item(new_item: ItemData, quantity: int, selected: bool) -> void:
 	else:
 		theme_type_variation = &"HudSlot" if on_hud else &""
 	_show_rarity(item.rarity if item else ItemData.Rarity.COMMON, selected)
+
+
+## Selezione multipla: -1 = niente pallino, 0 = pallino vuoto, 1 = spuntato.
+func show_tick(state: int) -> void:
+	_tick.visible = state >= 0
+	_tick.texture = TICK_ON if state == 1 else TICK_OFF
 
 
 func _show_rarity(rarity: ItemData.Rarity, selected: bool) -> void:

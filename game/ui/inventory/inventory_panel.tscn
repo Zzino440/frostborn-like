@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://game/ui/inventory/inventory_panel.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_trash_base_icon_v01.svg" id="icon_trash"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_select_base_icon_v01.svg" id="icon_select"]
+[ext_resource type="PackedScene" path="res://game/ui/inventory/destroy_dialog.tscn" id="destroy_dialog"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="snd_open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="snd_close"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="snd_material_place"]
@@ -124,7 +127,38 @@ custom_minimum_size = Vector2(524, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Count" type="Label" parent="Panel/Content/Body/Left"]
+[node name="Head" type="HBoxContainer" parent="Panel/Content/Body/Left"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Select" type="Button" parent="Panel/Content/Body/Left/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+tooltip_text = "Scegli più oggetti da distruggere"
+focus_mode = 0
+theme_type_variation = &"ChoiceButton"
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 20
+theme_override_font_sizes/font_size = 16
+toggle_mode = true
+text = " Seleziona  "
+icon = ExtResource("icon_select")
+
+[node name="SelectHint" type="Label" parent="Panel/Content/Body/Left/Head"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+theme_override_font_sizes/font_size = 14
+text = "Tocca gli oggetti da distruggere"
+
+[node name="Spacer" type="Control" parent="Panel/Content/Body/Left/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Count" type="Label" parent="Panel/Content/Body/Left/Head"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
@@ -142,6 +176,7 @@ layout_mode = 2
 theme_type_variation = &"DetailPanel"
 
 [node name="Row" type="HBoxContainer" parent="Panel/Content/Body/Left/Detail"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 14
 
@@ -170,7 +205,72 @@ focus_mode = 0
 theme_type_variation = &"AccentButton"
 text = "Impugna"
 
+[node name="Trash" type="Button" parent="Panel/Content/Body/Left/Detail/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Distruggi (o trascina qui un oggetto)"
+focus_mode = 0
+theme_override_constants/icon_max_width = 22
+icon = ExtResource("icon_trash")
+icon_alignment = 1
+
+[node name="TrashHint" type="Panel" parent="Panel/Content/Body/Left/Detail/Row/Trash"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SlotDropTarget"
+
+[node name="SelectRow" type="HBoxContainer" parent="Panel/Content/Body/Left/Detail"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Text" type="VBoxContainer" parent="Panel/Content/Body/Left/Detail/SelectRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="SelectTitle" type="Label" parent="Panel/Content/Body/Left/Detail/SelectRow/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+
+[node name="SelectNote" type="Label" parent="Panel/Content/Body/Left/Detail/SelectRow/Text"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "L'equipaggiamento addosso non si distrugge."
+autowrap_mode = 3
+
+[node name="SelectCancel" type="Button" parent="Panel/Content/Body/Left/Detail/SelectRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Annulla"
+
+[node name="SelectDestroy" type="Button" parent="Panel/Content/Body/Left/Detail/SelectRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 48)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"DangerButton"
+text = "Distruggi"
+
 [node name="Right" type="HBoxContainer" parent="Panel/Content/Body"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
@@ -231,6 +331,10 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 8
+
+[node name="DestroyDialog" parent="." instance=ExtResource("destroy_dialog")]
+unique_name_in_owner = true
+layout_mode = 1
 
 [node name="OpenSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

@@ -31,8 +31,10 @@ func _run() -> void:
 	var save_game: Node = root.get_node("SaveGame")
 	save_game.path = SAVE
 	save_game.enabled = true
-	_main = load("res://game/main/main.tscn").instantiate()
-	root.add_child(_main)
+	change_scene_to_file("res://game/main/main.tscn")   # come il gioco: la schermata di caricamento cerca current_scene
+	while current_scene == null:
+		await process_frame
+	_main = current_scene
 	_player = _main.get_node("Player")
 	while _player.process_mode == Node.PROCESS_MODE_DISABLED:
 		await process_frame

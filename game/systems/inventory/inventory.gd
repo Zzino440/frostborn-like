@@ -63,6 +63,17 @@ func remove_item(item: ItemData, quantity := 1) -> void:
 		changed.emit()
 
 
+## Toglie pezzi da caselle precise: indice → quanti (distruggere dallo Zaino). Un solo `changed`.
+func remove_at(amounts: Dictionary[int, int]) -> void:
+	for index in amounts:
+		var slot := slots[index]
+		slot.quantity -= mini(amounts[index], slot.quantity)
+		if slot.quantity == 0:
+			slot.item = null
+	if not amounts.is_empty():
+		changed.emit()
+
+
 ## Sposta lo slot `from` su `to`: stesso oggetto = unisce le pile finché c'è posto, altrimenti scambia.
 func move(from: int, to: int) -> void:
 	if from == to:
