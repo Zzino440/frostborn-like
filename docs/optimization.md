@@ -206,6 +206,13 @@ Sonda: `bash tools/godot/probe_android.sh vk` (base) o `… vk place_pine_forest
 - `xray_silhouette.gdshader` leggeva la profondità della scena (`hint_depth_texture`): nel renderer Mobile vuol dire copiare il depth buffer a ogni fotogramma. Ora test di profondità invertito (`depth_test_inverted`) con i vertici avvicinati alla camera di `min_gap` lungo il raggio di vista: stessa forma sullo schermo, piedi nel terreno ancora esclusi. Telefono, Media: GPU 16,1 → 15,2 ms (uguale a sagoma spenta). Confronto a vista sul PC (PG dietro un pino) e dal telefono: uguale.
 - Provati e scartati: terreno senza filtro anisotropico (0 ms), luce Lambert sul terreno (0 ms, nel rumore).
 
+## Dove siamo (2026-12-17, sera)
+- Base, Media: ~59–60 FPS (GPU 14,7–15,4 ms). Pannelli aperti: 60.
+- Bosco di pini, Media: 52–56 FPS (GPU 16,1–17,4). Voci: terreno −3,0 ms, bordo nebbia −2,4, ombre del sole −2,0, UI −2,2.
+- Terreno scomposto (base): senza color map, controllo da 1 vertice, 1 texture sola, senza luce: tutto nel rumore (≤0,5 ms). Nessuno spreco da togliere nello shader; il costo è il pixel stesso.
+- Ombre scomposte (base): alberi, rocce/oggetti o PG che non proiettano: nel rumore ciascuno. UI scomposta: minimappa, joystick, pulsanti, riquadro debug: ognuno ≤0,5 ms.
+- Leva rimasta per il bosco: la nebbia del bordo (5 strati trasparenti sovrapposti, `map_edge.gd`); ridurla cambia un po' l'aspetto → decide l'utente.
+
 ## Da decidere
 
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.

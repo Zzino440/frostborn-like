@@ -35,30 +35,28 @@ func _exp_steps() -> Array:
 	var terrain: Node = main.map.get_node("Terrain3D")
 	var mat: Resource = terrain.material
 	var light: Shader = mat.shader_override
-	var no_aniso := Shader.new()
-	no_aniso.code = light.code.replace("filter_linear_mipmap_anisotropic", "filter_linear_mipmap")
-	var lambert := Shader.new()
-	lambert.code = light.code.replace("diffuse_burley", "diffuse_lambert")
-	var both := Shader.new()
-	both.code = no_aniso.code.replace("diffuse_burley", "diffuse_lambert")
-	var xray: ShaderMaterial = preload("res://game/player/xray_silhouette.tres")
-	var xray0: Shader = xray.shader
-	var inverted := Shader.new()
-	inverted.code = XRAY_INVERTED
-	var overlays := main.get_node("Player").find_children("*", "GeometryInstance3D", true, false).filter(
-			func(g): return g.material_overlay == xray)
-	var no_overlay := func(on: bool) -> void:
-		for g: GeometryInstance3D in overlays:
-			g.material_overlay = null if on else xray
+	var variant := func(pairs: Array) -> Shader:
+		var sh := Shader.new()
+		sh.code = light.code
+		for pr in pairs:
+			assert(sh.code.contains(pr[0]), "manca: " + pr[0])
+			sh.code = sh.code.replace(pr[0], pr[1])
+		return sh
+	var no_color: Shader = variant.call([["vec4 color_map = region_uv.z > -1.0 ? textureLod(_color_maps, region_uv, region_mip) : COLOR_MAP;", "vec4 color_map = COLOR_MAP;"]])
+	var one_ctrl: Shader = variant.call([["texelFetch(_control_maps, index[1], 0).r", "texelFetch(_control_maps, index[0], 0).r"],
+			["texelFetch(_control_maps, index[2], 0).r", "texelFetch(_control_maps, index[0], 0).r"],
+			["texelFetch(_control_maps, index[3], 0).r", "texelFetch(_control_maps, index[0], 0).r"]])
+	var one_tex: Shader = variant.call([["for (int id = 0; id < 3; id++) {", "for (int id = 0; id < 1; id++) {"]])
+	var unshaded: Shader = variant.call([["render_mode blend_mix", "render_mode unshaded,blend_mix"]])
+	var use := func(sh: Shader, on: bool) -> void:
+		mat.shader_override = sh if on else light
 	Settings.set_quality(1)
-	print("PERF prove  sagome %d" % overlays.size())
 	return [
-		["media", func(on): pass, "exp_media"],
-		["terreno senza anisotropico", func(on): mat.shader_override = no_aniso if on else light, "exp_aniso"],
-		["terreno luce Lambert", func(on): mat.shader_override = lambert if on else light],
-		["sagoma PG con profondità invertita", func(on): xray.shader = inverted if on else xray0],
-		["sagoma PG spenta", no_overlay],
-		["tutte e tre", func(on): mat.shader_override = both if on else light; xray.shader = inverted if on else xray0, "exp_tutte"],
+		["media", func(on): pass],
+		["terreno senza color map", func(on): use.call(no_color, on)],
+		["terreno controllo da 1 vertice", func(on): use.call(one_ctrl, on)],
+		["terreno 1 texture sola", func(on): use.call(one_tex, on)],
+		["terreno senza luce", func(on): use.call(unshaded, on)],
 		["media (ripetuto)", func(on): pass],
 	]
 
