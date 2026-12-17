@@ -202,6 +202,10 @@ Sonda: `bash tools/godot/probe_android.sh vk` (base) o `… vk place_pine_forest
 - **Anteprima del PG nello Zaino**: il SubViewport si ridisegna al massimo 30 volte al secondo (`PREVIEW_HZ`), non a ogni fotogramma.
 - Dopo questi passi, base a qualità Media: **54 FPS, GPU 16,8 ms** (Alta 50, Bassa 60). Per i 60 fissi serve GPU ≲ 15 ms: voci rimaste terreno 2,4 ms, ombre del sole 2,2, PG 1,7, interfaccia 1,5.
 
+## Sagoma del PG senza copia della profondità (2026-12-17)
+- `xray_silhouette.gdshader` leggeva la profondità della scena (`hint_depth_texture`): nel renderer Mobile vuol dire copiare il depth buffer a ogni fotogramma. Ora test di profondità invertito (`depth_test_inverted`) con i vertici avvicinati alla camera di `min_gap` lungo il raggio di vista: stessa forma sullo schermo, piedi nel terreno ancora esclusi. Telefono, Media: GPU 16,1 → 15,2 ms (uguale a sagoma spenta). Confronto a vista sul PC (PG dietro un pino) e dal telefono: uguale.
+- Provati e scartati: terreno senza filtro anisotropico (0 ms), luce Lambert sul terreno (0 ms, nel rumore).
+
 ## Da decidere
 
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.
