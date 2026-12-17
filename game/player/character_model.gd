@@ -333,6 +333,17 @@ func set_wear(slot: int, item: ItemData) -> void:
 			push_error("CharacterModel: nel corpo manca la mesh body_%s (tools/godot/check_character.gd)" % region)
 
 
+## Prova addosso i capi uno alla volta per `frames` fotogrammi ciascuno, poi rimette `worn` (slot → capo o null):
+## la GPU prepara la loro grafica adesso invece che al primo vero cambio (HUD.warm_up).
+func warm_wear(items: Array[ItemData], worn: Dictionary, frames := 2) -> void:
+	for item in items:
+		set_wear(item.slot, item)
+		for i in frames:
+			await get_tree().process_frame
+	for item in items:
+		set_wear(item.slot, worn.get(item.slot))
+
+
 ## Sposta le mesh di un pezzo (capelli, barba, vestiti) sullo scheletro del corpo: si legano alle ossa per nome.
 ## Restituisce le mesh spostate (per toglierle). La sagoma (_add_xray) si mette prima di spostarle: dopo sono figlie dello scheletro.
 func _attach(scene: PackedScene) -> Array[MeshInstance3D]:

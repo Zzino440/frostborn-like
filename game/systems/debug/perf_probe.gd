@@ -22,6 +22,9 @@ func _ready() -> void:
 	if what == "world_map":
 		await _run(vp, await _world_map_steps())
 		return
+	if what == "scatti":
+		await _hitches()
+		return
 	var exp := what.begins_with("exp")
 	what = what.trim_prefix("exp_")
 	if what.begins_with("place_"):   # una zona: ci si va dalla mappa del mondo, come il giocatore
@@ -196,6 +199,113 @@ func _run(vp: RID, steps: Array) -> void:
 
 
 var _saved := {}
+
+
+## Scatti (file user://perf_probe con scritto `scatti`): fotogramma più lento dopo aprire/chiudere lo Zaino, dopo il primo
+## equipaggiamento di un outfit (zaino aperto e chiuso) e al bordo della base. FPS limitati a 60 come nel gioco.
+func _hitches() -> void:
+	var main := get_tree().current_scene
+	var hud: Node = main.get_node("Hud")
+	var player: Node = main.get_node("Player")
+	Settings.set_quality(1)
+	await _gpu("fermo")
+	_cap60()
+	await _watch("controllo: fermo", 2.5)
+	await _walk()
+	await _watch("controllo: fermo", 2.5)
+	for i in 3:
+		hud._toggle(hud._inventory, true)
+		await _watch("apro Zaino %d" % (i + 1), 1.5)
+		hud._toggle(hud._inventory, false)
+		await _watch("chiudo Zaino %d" % (i + 1), 1.5)
+	hud._toggle(hud._crafting, true)
+	await _watch("apro Crafting", 1.5)
+	hud._toggle(hud._crafting, false)
+	await _watch("chiudo Crafting", 1.5)
+	for panel: Control in [hud._inventory, hud._crafting, hud._settings, hud._loot]:   # foto dei pannelli spenta
+		panel.visibility_changed.disconnect(hud._update_freeze)
+	for i in 2:
+		hud._toggle(hud._inventory, true)
+		await _watch("apro Zaino senza foto %d" % (i + 1), 1.5)
+		hud._toggle(hud._inventory, false)
+		await _watch("chiudo Zaino senza foto %d" % (i + 1), 1.5)
+	for panel: Control in [hud._inventory, hud._crafting, hud._settings, hud._loot]:
+		panel.visibility_changed.connect(hud._update_freeze, CONNECT_DEFERRED)
+	await _watch("controllo: fermo", 2.5)
+	var items: Array = []
+	for f in ["wear_coat_runekeeper", "wear_trousers_runekeeper", "wear_boots_runekeeper", "wear_bracers_runekeeper", "wear_helmet_runekeeper"]:
+		var it: ItemData = load("res://data/items/wear/%s.tres" % f)
+		player.inventory.add_item(it)
+		items.append(it)
+	hud._toggle(hud._inventory, true)
+	await _watch("Zaino aperto", 1.0)
+	print("PERF screenshot zaino")
+	await _watch("Zaino aperto (foto)", 4.0)
+	for it: ItemData in items:
+		player.wear_item(it)
+		await _watch("indosso %s (Zaino aperto)" % it.id, 1.5)
+	hud._toggle(hud._inventory, false)
+	await _watch("chiudo Zaino col nuovo outfit", 2.0)
+	await _gpu("fermo, con outfit runekeeper")
+	_cap60()
+	await _walk()
+	for it: ItemData in items:
+		player.unwear(it.slot)
+	await _watch("tolgo l'outfit", 1.5)
+	var edge: MapEdge = main.map.find_children("*", "MapEdge", true, false)[0]
+	var terrain: Node = main.map.get_node("Terrain3D")
+	await _gpu("fermo al centro")
+	var p := Vector3(26.0, 0.0, 2.0)
+	p.y = terrain.data.get_height(p) + 0.2
+	player.global_position = p
+	main.get_node("Camera").snap()
+	await _gpu("PG a 26 m (bordo)")
+	edge.visible = false
+	await _gpu("PG a 26 m, bordo spento")
+	edge.visible = true
+	print("PERF fine")
+
+
+func _cap60() -> void:
+	Engine.max_fps = 60
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
+
+
+func _walk() -> void:
+	for dir in ["move_right", "move_up", "move_left", "move_down"]:
+		Input.action_press(dir)
+		await _watch("cammino (%s)" % dir, 2.5)
+		Input.action_release(dir)
+
+
+## Costo GPU medio da fermi, senza limite FPS.
+func _gpu(label: String) -> void:
+	Engine.max_fps = 0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	await get_tree().create_timer(WARMUP, true, false, true).timeout
+	var r := await _measure(get_viewport().get_viewport_rid())
+	print("PERF %-40s fps %5.1f  gpu %5.1f ms" % [label, 1000.0 / r.x, r.y])
+
+
+## Per `seconds` secondi: fotogramma più lento, quanti oltre 20 ms, pipeline preparate al volo.
+func _watch(label: String, seconds: float) -> void:
+	var pipes := func() -> int:
+		return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) \
+				+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION)
+	var p0: int = pipes.call()
+	var worst := 0.0
+	var slow := 0
+	var last := Time.get_ticks_usec()
+	var t0 := last
+	while Time.get_ticks_usec() - t0 < seconds * 1e6:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		var ms := (now - last) / 1000.0
+		last = now
+		worst = maxf(worst, ms)
+		if ms > 20.0:
+			slow += 1
+	print("PERF %-40s peggiore %6.1f ms  oltre 20 ms: %2d  pipeline +%d" % [label, worst, slow, pipes.call() - p0])
 
 
 ## Valore originale di una proprietà (salvato alla prima lettura, prima di cambiarla).

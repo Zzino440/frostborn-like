@@ -227,6 +227,11 @@ func _refresh() -> void:
 	_sync_preview()
 
 
+## Per HUD.warm_up (zaino aperto, sotto la schermata di caricamento): la copia del PG prova i capi uno alla volta.
+func warm_preview(items: Array[ItemData]) -> void:
+	await _preview.warm_wear(items, _preview_wear, 3)   # 3 fotogrammi: il riquadro si ridisegna a 30 Hz
+
+
 ## Il personaggio del riquadro porta quello che porta il PG. Solo i pezzi cambiati: set_wear ricrea le mesh.
 func _sync_preview() -> void:
 	if _player.held != _preview_held:

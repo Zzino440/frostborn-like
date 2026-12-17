@@ -18,6 +18,8 @@ const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")
 
 var _player: Node
 var _quick: Array[ItemSlot] = []
+const WEAR_DIR := "res://data/items/wear/"
+var _warmed := false   ## warm_up già fatto in questa sessione
 var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_update_freeze)
 
 @onready var _attack: Button = %Attack
@@ -170,9 +172,62 @@ func _update_freeze() -> void:
 			_frozen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(_frozen)
 			move_child(_frozen, 0)
-		_frozen.texture = ImageTexture.create_from_image(vp.get_texture().get_image())
+		_snapshot(vp.get_texture())
 	_frozen.visible = open
 	vp.disable_3d = open
+
+
+## Copia l'ultimo fotogramma in `_frozen` restando nella GPU. Con get_image() la GPU si fermava ad aspettare la CPU:
+## sul telefono 36 ms di scatto a ogni apertura (docs/optimization.md → «Scatti»).
+func _snapshot(src: Texture2D) -> void:
+	var rd := RenderingServer.get_rendering_device()
+	var src_rd := RenderingServer.texture_get_rd_texture(src.get_rid())
+	var size := src.get_size()
+	var dst := _frozen.texture as Texture2DRD
+	if not dst or dst.get_size() != size:   # prima volta o finestra cambiata: texture nuova, la vecchia si libera dopo
+		var fmt := rd.texture_get_format(src_rd)
+		fmt.usage_bits = RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_CAN_COPY_TO_BIT \
+				| RenderingDevice.TEXTURE_USAGE_CAN_COPY_FROM_BIT   # copia anche in uscita: serve alle prove (get_image)
+		var old := dst
+		dst = Texture2DRD.new()
+		dst.texture_rd_rid = rd.texture_create(fmt, RDTextureView.new())
+		_frozen.texture = dst
+		if old:
+			rd.free_rid(old.texture_rd_rid)
+	rd.texture_copy(src_rd, dst.texture_rd_rid, Vector3.ZERO, Vector3.ZERO, Vector3(size.x, size.y, 1), 0, 0, 0, 0)
+
+
+func _exit_tree() -> void:
+	var dst := _frozen.texture as Texture2DRD if _frozen else null
+	if dst:
+		_frozen.texture = null
+		RenderingServer.get_rendering_device().free_rid(dst.texture_rd_rid)
+
+
+## Una volta per sessione, sotto la prima schermata di caricamento: apre un attimo i pannelli a tutto schermo e prova
+## addosso al PG e alla sua copia nello Zaino tutti i vestiti del gioco, così la GPU prepara lì la loro grafica e non
+## al primo tocco. Sul telefono la prima apertura dello Zaino bloccava ~1 s e il primo capo indossato ~0,3 s
+## (docs/optimization.md → «Scatti»).
+func warm_up() -> void:
+	if _warmed:
+		return
+	_warmed = true
+	var wear: Array[ItemData] = []
+	for file in ResourceLoader.list_directory(WEAR_DIR):
+		var item := load(WEAR_DIR + file) as ItemData
+		if item and item.can_wear():
+			wear.append(item)
+	for panel: Control in [_inventory, _crafting, _settings]:
+		_toggle(panel, true)
+		if panel == _inventory:
+			await _inventory.warm_preview(wear)
+		for i in 3:
+			await get_tree().process_frame
+	_toggle(_inventory, false)
+	var worn := {}
+	for item in wear:
+		worn[item.slot] = _player.equipment.get_item(item.slot)
+	await _player.model.warm_wear(wear, worn)
 
 
 ## Apre (o chiude) un pannello a schermo intero; aperto uno, l'altro si chiude.

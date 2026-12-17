@@ -26,6 +26,8 @@ cp "$BAK" project.godot; rm -f "$BAK"
 "$A" kill-server >/dev/null 2>&1; "$A" start-server >/dev/null 2>&1
 timeout 30 "$A" wait-for-device || { echo "Telefono non trovato: cavo, debug USB, autorizzazione sul telefono"; exit 1; }
 "$A" install -r "$APK" | tail -1
+# FRESCO=1: come appena installato, senza la grafica già preparata (shader e pipeline); i salvataggi restano
+[ "${FRESCO:-}" = 1 ] && "$A" shell "run-as $P rm -rf files/shader_cache files/vulkan"
 "$A" shell "run-as $P sh -c 'mkdir -p files; echo ${2:-} > files/perf_probe'"
 "$A" shell am force-stop $P; "$A" logcat -G 16M; "$A" logcat -c   # registro grande: col piccolo le prime righe PERF si perdono
 "$A" shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
@@ -40,5 +42,5 @@ for _ in $(seq 1 150); do
   echo "$L" | grep -q "PERF fine" && break
   echo "$L" | grep -qE "SCRIPT ERROR|Parse Error" && break
 done
-"$A" logcat -d -s godot:V | grep -E "PERF|SCRIPT ERROR|Parse Error|OpenGL API|Vulkan [0-9]" | grep -v "PERF screenshot" | sed -E 's/^.*godot\s*:\s*//'
+"$A" logcat -d -s godot:V | grep -E "PERF|PICCO|SCRIPT ERROR|Parse Error|OpenGL API|Vulkan [0-9]" | grep -v "PERF screenshot" | sed -E 's/^.*godot\s*:\s*//'
 "$A" shell run-as $P rm -f files/perf_probe

@@ -69,6 +69,9 @@ func cover(map: GameMap, player: Node3D) -> void:
 			if last:
 				copy.hits = 1
 			copy.hit(player.global_position)
+	var hud := get_tree().current_scene.get_node_or_null(^"Hud")
+	if hud:
+		await hud.warm_up()   # pannelli e vestiti dello zaino: la loro grafica si prepara qui, non al primo tocco
 	var start := Time.get_ticks_msec()
 	var quiet_since := start
 	var count := _pipelines()
