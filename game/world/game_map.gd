@@ -25,6 +25,17 @@ var _in_plot: Array[ResourceNode] = []   ## nodi intatti dentro o vicino al reci
 @onready var spawn_point: Marker3D = $SpawnPoint
 
 
+## Zone (non persistenti): si entra da un bordo a caso, appena dentro la nebbia. Qui e non in _ready perché
+## ZoneProps, nel suo _ready, lascia libero il giro attorno a SpawnPoint.
+func _enter_tree() -> void:
+	if persistent:
+		return
+	var edge: float = $MapEdge.fog_start - 1.0
+	var along := randf_range(-edge, edge) * 0.75
+	var out := edge if randf() < 0.5 else -edge
+	$SpawnPoint.position = Vector3(out, 0, along) if randf() < 0.5 else Vector3(along, 0, out)
+
+
 func _ready() -> void:
 	add_to_group(&"game_map")
 	# Shader leggero del terreno, su PC e telefono (nell'editor resta quello completo, per dipingere): docs/optimization.md
@@ -45,6 +56,8 @@ func enter(player: Node3D) -> void:
 	terrain.collision_target = player
 	var p := spawn_point.global_position
 	player.global_position = Vector3(p.x, terrain.data.get_height(p) + 0.1, p.z)
+	if not persistent:   # entrando dal bordo guarda verso il centro della zona (stesso verso di Player: -Z avanti)
+		(player.get(&"visual") as Node3D).rotation.y = atan2(p.x, p.z)
 
 
 ## Rientro dalla mappa del mondo con «Torna»: dove era uscito, riportato 5 m dentro l'uscita (fuori dall'area che fa uscire).
