@@ -32,6 +32,10 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | plant_grass | environment/plants/grass | base (ciuffo d'erba alta) | texture v01 (`plant_grass_tuft_texture_v01.png`) | — (da rivalutare: candidato a cards provato, si nota poco) | n/a | concept ok |
 | ground_grass | environment/ground/grass | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
 | ground_dirt | environment/ground/dirt | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
+| ground_grass | environment/ground/grass | painted | v01 | texture v01 (albedo/normal/roughness/height), grana del plastico della mappa del mondo | n/a | completo |
+| ground_dirt | environment/ground/dirt | painted | v01 | texture v01 (albedo/normal/roughness/height), grana del plastico della mappa del mondo | n/a | completo |
+| ground_rock | environment/ground/rock | painted | v01 | texture v01 (albedo/normal/roughness/height), grana del plastico della mappa del mondo | n/a | completo |
+| ground_snow | environment/ground/snow | painted | v01 | texture v01 (albedo/normal/roughness/height), grana del plastico della mappa del mondo | n/a | completo |
 | ground_forest_floor | environment/ground/forest_floor | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
 | rock_limestone | environment/rocks/limestone | base (giacimento: masso grande + 3 rocce piccole attaccate; base dei giacimenti di tutti i minerali. v01 = 3 rocce amalgamate, superato) | v02 | v02 (pezzo unico 1,6 m, 4598 tris, texture 512 JPEG, 0,2 MB; 8 punti `Ore` in cavità a pareti ripide con bordo, lungo una vena scavata: minerale incastonato. v01 a cavità morbide superato) | n/a (icona della risorsa calcare a parte) | modello ok |
 | rock_limestone | environment/rocks/limestone | stump (moncone dopo l'ultimo colpo: masso v02 schiacciato) | — (dal modello base) | v01 (4598 tris, 1,6 × 1,54 × 0,39 m, stesse texture del base; `make_rock_stump.py`) | n/a | modello ok |

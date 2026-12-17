@@ -1,0 +1,6 @@
+seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image, short meadow grass painted as soft dabs of pastel yellow-green and light olive, subtle lighter and darker green variation, no flowers, hand-painted miniature map texture for a nordic fantasy game, soft pastel colors, gentle visible brush strokes and soft painterly color blending, light and airy palette, even flat diffuse lighting, no cast shadows, no strong highlights, low contrast, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text
+seed 4101, batch 4, klein4b_t2i, prompt_id a7f14780
+candidato scelto: cand1
+file: comfy/output/a7f14780_000.png
+tile: python comfy/tools/tile.py make cand1 (band 200); pbr: python comfy/tools/pbr.py <albedo> --pack-dir assets/environment/ground/grass (default strength 3.0, rough 0.85)
+uso: grana a bassa intensità sul plastico della mappa del mondo (diorama_terrain.gdshader), non Terrain3D

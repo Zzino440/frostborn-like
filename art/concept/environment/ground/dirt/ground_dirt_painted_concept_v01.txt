@@ -1,0 +1,6 @@
+seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image, bare packed earth painted with soft strokes of pastel ochre and light warm brown, a few tiny scattered pebbles as small dabs, hand-painted miniature map texture for a nordic fantasy game, soft pastel colors, gentle visible brush strokes and soft painterly color blending, light and airy palette, even flat diffuse lighting, no cast shadows, no strong highlights, low contrast, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text
+seed 4102, batch 4, klein4b_t2i, prompt_id a563a467
+candidato scelto: cand2
+file: comfy/output/a563a467_001.png
+tile: python comfy/tools/tile.py make cand2 (band 200); pbr: python comfy/tools/pbr.py <albedo> --pack-dir assets/environment/ground/dirt (default strength 3.0, rough 0.85)
+uso: grana a bassa intensità sul plastico della mappa del mondo (diorama_terrain.gdshader), non Terrain3D

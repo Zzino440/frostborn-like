@@ -1,7 +1,7 @@
 extends MeshInstance3D
-## Plastico della mappa del mondo: il terreno dipinto (`terrain`, un'immagine sola che copre tutta la tavola, con le
-## zone al loro posto) su colline dal rumore che crescono verso i bordi, piatte dove stanno i luoghi. Sopra, pini e rocce
-## 3D messi dove l'immagine li suggerisce: pini sui boschi scuri, pini secchi sulla brina azzurrina, rocce sul grigio.
+## Plastico della mappa del mondo: suolo pulito (`ground`, colori semplici × grana delle texture del terreno, mappe da
+## tools/world_map_ground.py) su colline dal rumore che crescono verso i bordi, piatte dove stanno i luoghi. Sopra, pini e
+## rocce 3D radi dove la maschera li suggerisce: pini sul sottobosco, pini secchi sulla brina, rocce sulla roccia.
 
 @export var size := Vector2(80, 64)   ## parte coperta dall'immagine (e dai luoghi)
 @export var margin := 30.0   ## neve e colline tutto attorno, oltre l'immagine, perché il bordo della tavola non si veda
@@ -14,7 +14,7 @@ extends MeshInstance3D
 @export var pine: PackedScene
 @export var dead_pine: PackedScene
 @export var rock: PackedScene
-@export var terrain: Texture2D   ## immagine dall'alto di tutta la tavola: in alto il nord (-Z)
+@export var ground: ShaderMaterial   ## diorama_terrain.tres: le sue mappe coprono `size`, in alto il nord (-Z)
 
 const SKIRT := 1.2   ## spessore della tavola sotto lo zero
 
@@ -64,12 +64,7 @@ func _build() -> void:
 				st.add_vertex(v)
 	st.generate_normals()
 	var mesh_out := st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = terrain
-	mat.texture_repeat = false   # oltre l'immagine resta il bianco del suo bordo
-	mat.roughness = 1.0
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED   # le fasce del bordo hanno versi diversi
-	mesh_out.surface_set_material(0, mat)
+	mesh_out.surface_set_material(0, ground)   # oltre le mappe resta il bianco del loro bordo
 	mesh = mesh_out
 
 
@@ -91,11 +86,11 @@ func height_at(x: float, z: float) -> float:
 	return h
 
 
-## Pini e rocce fuori dai luoghi, dove l'immagine li suggerisce (colore sotto il punto); altrove niente.
+## Pini e rocce fuori dai luoghi, dove la maschera del suolo li suggerisce; altrove niente.
 func _decorate() -> void:
-	if not (pine and dead_pine and rock and terrain):
+	if not (pine and dead_pine and rock and ground):
 		return
-	_image = terrain.get_image()
+	_image = (ground.get_shader_parameter(&"mask_map") as Texture2D).get_image()
 	if _image.is_compressed():
 		_image.decompress()
 	var rng := RandomNumberGenerator.new()
@@ -115,9 +110,9 @@ func _decorate() -> void:
 		var scene := _decor_at(x, z, rng)
 		if not scene:
 			continue
-		var scale := rng.randf_range(0.22, 0.32)
+		var scale := rng.randf_range(0.3, 0.42)
 		if scene == rock:
-			scale = rng.randf_range(0.35, 0.6)
+			scale = rng.randf_range(0.4, 0.7)
 		var node: Node3D = scene.instantiate()
 		node.position = Vector3(x, height_at(x, z) - 0.05, z)
 		node.rotation.y = rng.randf() * TAU
@@ -126,17 +121,17 @@ func _decorate() -> void:
 		placed += 1
 
 
-## Cosa mettere in (x, z) secondo il colore dell'immagine: bosco scuro → pino, brina azzurrina → pino secco,
-## grigio spento → roccia; prato, terra e neve restano liberi (li fa l'immagine).
+## Cosa mettere in (x, z) secondo la maschera (R terra, G sottobosco, B roccia, A neve): sottobosco → pino, brina →
+## pino secco, roccia → masso; sul prato qua e là un pino o un sasso, radi.
 func _decor_at(x: float, z: float, rng: RandomNumberGenerator) -> PackedScene:
 	var uv := _uv(Vector3(x, 0, z))
-	var c := _image.get_pixel(int(uv.x * (_image.get_width() - 1)), int(uv.y * (_image.get_height() - 1)))
-	var lum := (c.r + c.g + c.b) / 3.0
-	var sat := maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))
-	if lum < 0.3 and c.g >= c.r and rng.randf() < 0.8:
-		return pine
-	if c.b > c.r + 0.06 and lum > 0.45 and lum < 0.85 and rng.randf() < 0.5:
-		return dead_pine
-	if sat < 0.09 and lum > 0.25 and lum < 0.6 and rng.randf() < 0.4:
-		return rock
+	var m := _image.get_pixel(int(uv.x * (_image.get_width() - 1)), int(uv.y * (_image.get_height() - 1)))
+	if m.g > 0.5:
+		return pine if rng.randf() < 0.7 else null
+	if m.a > 0.3 and m.a < 0.9 and ring(x, z) < 1.05:
+		return dead_pine if rng.randf() < 0.25 else null
+	if m.b > 0.4:
+		return rock if rng.randf() < 0.5 else null
+	if m.a < 0.1 and rng.randf() < 0.04:
+		return pine if rng.randf() < 0.6 else rock
 	return null

@@ -1,7 +1,7 @@
 extends Node3D
 ## Scena di avvio: tiene il personaggio, la camera e l'interfaccia, e carica la mappa in cui si trova (docs/world.md).
-## Entrando nella nebbia ai bordi si apre la mappa del mondo: la mappa lasciata resta in memoria, ferma e nascosta (resta
-## accesa solo la sua `Ambience`, che illumina il plastico), finché con «Torna» ci si rientra o con «Entra» si va altrove.
+## Entrando nella nebbia ai bordi si apre la mappa del mondo: la mappa lasciata resta in memoria, ferma e nascosta (il
+## plastico ha luce e cielo suoi), finché con «Torna» ci si rientra o con «Entra» si va altrove.
 ## Si parte sempre dalla base (anche chi aveva chiuso il gioco in una zona: la zona non si salva).
 
 @export var start_place: PlaceData = preload("res://data/places/place_base.tres")
@@ -165,7 +165,7 @@ func _set_playing(on: bool) -> void:
 	_player.visible = on
 	$Hud.visible = on
 	for child in map.get_children():
-		if child is Node3D and child.name != &"Ambience":
-			child.visible = on
+		if child is Node3D:
+			child.visible = on   # anche Ambience: il plastico ha luce e cielo suoi
 	if on:
 		$Camera.make_current()

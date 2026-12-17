@@ -1,0 +1,6 @@
+seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image, flat grey stone ground and fine gravel painted with soft strokes of pastel grey, cool blue-grey and light beige, small cracks as soft lines, hand-painted miniature map texture for a nordic fantasy game, soft pastel colors, gentle visible brush strokes and soft painterly color blending, light and airy palette, even flat diffuse lighting, no cast shadows, no strong highlights, low contrast, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text
+seed 4103, batch 4, klein4b_t2i, prompt_id d154ff36
+candidato scelto: cand4
+file: comfy/output/d154ff36_003.png
+tile: python comfy/tools/tile.py make cand4 (band 200); pbr: python comfy/tools/pbr.py <albedo> --pack-dir assets/environment/ground/rock (default strength 3.0, rough 0.85)
+uso: grana a bassa intensità sul plastico della mappa del mondo (diorama_terrain.gdshader), non Terrain3D

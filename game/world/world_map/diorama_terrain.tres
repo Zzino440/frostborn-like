@@ -1,0 +1,42 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/world_map/diorama_terrain.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/world_map/ui_world_map_color_v01.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/world_map/ui_world_map_mask_v01.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/grass/ground_grass_painted_albedo_height_v01.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/grass/ground_grass_painted_normal_roughness_v01.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/dirt/ground_dirt_painted_albedo_height_v01.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/dirt/ground_dirt_painted_normal_roughness_v01.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/rock/ground_rock_painted_albedo_height_v01.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/rock/ground_rock_painted_normal_roughness_v01.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/snow/ground_snow_painted_albedo_height_v01.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/snow/ground_snow_painted_normal_roughness_v01.png" id="11"]
+
+[sub_resource type="FastNoiseLite" id="cloud_src"]
+frequency = 0.006
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="cloud_noise"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("cloud_src")
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/color_map = ExtResource("2")
+shader_parameter/mask_map = ExtResource("3")
+shader_parameter/grass_tex = ExtResource("4")
+shader_parameter/grass_nr = ExtResource("5")
+shader_parameter/dirt_tex = ExtResource("6")
+shader_parameter/dirt_nr = ExtResource("7")
+shader_parameter/rock_tex = ExtResource("8")
+shader_parameter/rock_nr = ExtResource("9")
+shader_parameter/snow_tex = ExtResource("10")
+shader_parameter/snow_nr = ExtResource("11")
+shader_parameter/size = Vector2(80, 64)
+shader_parameter/tile_m = 3.5
+shader_parameter/grain = 1.0
+shader_parameter/normal_depth = 0.4
+shader_parameter/cloud_noise = SubResource("cloud_noise")

@@ -19,9 +19,13 @@
 [ext_resource type="Resource" path="res://data/places/place_iron_peaks.tres" id="17"]
 [ext_resource type="ArrayMesh" path="res://assets/environment/rocks/ore/rock_ore_vein_base_model_v02.obj" id="18"]
 [ext_resource type="Material" path="res://assets/environment/rocks/ore/rock_ore_iron_material.tres" id="19"]
-[ext_resource type="Texture2D" path="res://assets/ui/world_map/ui_world_map_terrain_base_v04.png" id="20"]
+[ext_resource type="Material" path="res://game/world/world_map/diorama_terrain.tres" id="20"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_helmet_base_icon_v01.svg" id="21"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_back_base_icon_v01.svg" id="back_icon"]
 [ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="music_player"]
+[ext_resource type="Shader" path="res://game/world/world_map/cloud_sea.gdshader" id="cloud_shader"]
+[ext_resource type="Script" path="res://game/world/ambience/wind.gd" id="wind"]
+[ext_resource type="PackedScene" path="res://game/world/ambience/wind_particles.tscn" id="wind_particles"]
 [ext_resource type="AudioStream" uid="uid://c64w54foqpngb" path="res://assets/audio/music/world_map/music_world_map_a_v01.ogg" id="music_a"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
@@ -44,6 +48,69 @@ size = Vector3(1.9, 0.7, 1.4)
 material = SubResource("wood")
 size = Vector3(0.14, 0.6, 0.14)
 
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.5, 0.62, 0.76, 1)
+sky_horizon_color = Color(0.8, 0.84, 0.88, 1)
+ground_bottom_color = Color(0.8, 0.84, 0.88, 1)
+ground_horizon_color = Color(0.8, 0.84, 0.88, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.74, 0.82, 0.95, 1)
+ambient_light_sky_contribution = 0.6
+ambient_light_energy = 1.15
+tonemap_mode = 2
+tonemap_white = 6.0
+adjustment_enabled = true
+adjustment_contrast = 1.04
+adjustment_saturation = 1.05
+
+[sub_resource type="FastNoiseLite" id="cloud_noise_src"]
+frequency = 0.008
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="cloud_noise"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("cloud_noise_src")
+
+[sub_resource type="ShaderMaterial" id="cloud_low"]
+render_priority = 0
+shader = ExtResource("cloud_shader")
+shader_parameter/noise_tex = SubResource("cloud_noise")
+shader_parameter/clear = Vector2(43, 35)
+shader_parameter/seed = 0.0
+shader_parameter/density = 0.9
+shader_parameter/shade_color = Color(0.64, 0.7, 0.78, 1)
+
+[sub_resource type="ShaderMaterial" id="cloud_mid"]
+render_priority = 1
+shader = ExtResource("cloud_shader")
+shader_parameter/noise_tex = SubResource("cloud_noise")
+shader_parameter/clear = Vector2(46, 37)
+shader_parameter/seed = 0.37
+shader_parameter/drift = Vector2(0.6, 0.2)
+shader_parameter/density = 0.85
+
+[sub_resource type="ShaderMaterial" id="cloud_top"]
+render_priority = 2
+shader = ExtResource("cloud_shader")
+shader_parameter/noise_tex = SubResource("cloud_noise")
+shader_parameter/clear = Vector2(50, 40)
+shader_parameter/seed = 0.71
+shader_parameter/drift = Vector2(0.75, 0.25)
+shader_parameter/density = 0.95
+shader_parameter/top_color = Color(1, 1, 1, 1)
+
+[sub_resource type="PlaneMesh" id="cloud_plane"]
+size = Vector2(260, 220)
+
 [node name="WorldMap" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1000, 0, 0)
 script = ExtResource("1")
@@ -54,8 +121,28 @@ flat_spots = Array[Vector3]([Vector3(0, 0, 0), Vector3(12, 0, -7), Vector3(-12, 
 pine = ExtResource("7")
 dead_pine = ExtResource("8")
 rock = ExtResource("11")
-terrain = ExtResource("20")
-decor_count = 160
+ground = ExtResource("20")
+decor_count = 260
+
+[node name="Clouds" type="Node3D" parent="."]
+
+[node name="Low" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+cast_shadow = 0
+mesh = SubResource("cloud_plane")
+surface_material_override/0 = SubResource("cloud_low")
+
+[node name="Mid" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+cast_shadow = 0
+mesh = SubResource("cloud_plane")
+surface_material_override/0 = SubResource("cloud_mid")
+
+[node name="Top" type="MeshInstance3D" parent="Clouds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
+cast_shadow = 0
+mesh = SubResource("cloud_plane")
+surface_material_override/0 = SubResource("cloud_top")
 
 [node name="Places" type="Node3D" parent="."]
 
@@ -299,12 +386,23 @@ transform = Transform3D(0.282, 0, 0.530, 0, 0.600, 0, -0.530, 0, 0.282, 0.60, 0.
 mesh = ExtResource("18")
 material_override = ExtResource("19")
 
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-58, -140, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.25
+shadow_enabled = true
+shadow_opacity = 0.7
+shadow_blur = 1.5
+directional_shadow_mode = 0
+directional_shadow_max_distance = 90.0
+
 [node name="Camera" type="Camera3D" parent="."]
+environment = SubResource("env")
 fov = 40.0
 script = ExtResource("4")
 distance = 38.0
 max_distance = 60.0
-bounds = Rect2(-36, -29, 72, 58)
+bounds = Rect2(-30, -24, 60, 48)
 
 [node name="UI" type="CanvasLayer" parent="."]
 
@@ -344,11 +442,13 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
 offset_top = -76.0
-offset_right = 164.0
+offset_right = 174.0
 offset_bottom = -24.0
 grow_vertical = 0
 focus_mode = 0
-text = "Torna"
+theme_type_variation = &"SecondaryButton"
+text = "TORNA"
+icon = ExtResource("back_icon")
 
 [node name="Token" type="Control" parent="UI/Root"]
 unique_name_in_owner = true
@@ -573,6 +673,12 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"AccentButton"
 text = "Entra"
+
+[node name="Wind" type="Node" parent="."]
+script = ExtResource("wind")
+
+[node name="WindParticles" parent="Wind" instance=ExtResource("wind_particles")]
+visible = false
 
 [node name="Music" type="Node" parent="."]
 script = ExtResource("music_player")

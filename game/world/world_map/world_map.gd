@@ -34,6 +34,7 @@ var _touches := {}              ## indice del dito → posizione (per il pinch)
 var _pinch := 0.0
 var _token := Node3D.new()       ## punto a terra dove sta il medaglione «Tu» (%Token, in UI)
 var _route := Node3D.new()
+var _badges := {}                ## WorldPlace → PlaceBadge (segnalini nella UI, sopra i luoghi)
 
 @onready var _camera: WorldMapCamera = $Camera
 @onready var _diorama: MeshInstance3D = $Diorama
@@ -41,12 +42,8 @@ var _route := Node3D.new()
 
 func _ready() -> void:
 	_camera.make_current()
-	# Luce e cielo sono quelli della mappa lasciata; la nebbia di profondità, tarata sui 14 m della camera di gioco,
-	# sbiadirebbe il plastico.
-	var env := get_viewport().find_world_3d().environment
-	if env:
-		_camera.environment = env.duplicate()
-		_camera.environment.fog_enabled = false
+	_pastelize($Diorama)
+	_pastelize($Places)
 	_origin = current
 	_here = _find(current)
 	add_child(_token)
@@ -59,6 +56,8 @@ func _ready() -> void:
 	%Close.pressed.connect(%Modal.hide)
 	%TravelButton.pressed.connect(_on_travel_pressed)
 	_make_ring()
+	_make_badges()
+	%Token.hide()   # da fermo il PG è il segnalino «sei qui» del luogo; il medaglione «Tu» si vede solo in viaggio
 	%Modal.hide()
 	%TokenTime.hide()
 	%Selection.hide()
@@ -134,6 +133,7 @@ func _select(place: WorldPlace) -> void:
 	_ring.position = _ground(place.position) + Vector3(0, 0.08, 0)
 	(_ring.material_override as StandardMaterial3D).albedo_color = data.color()
 	_ring.show()
+	_refresh_badges()
 	if _ring_tween:
 		_ring_tween.kill()
 	_ring.scale = Vector3.ONE
@@ -155,6 +155,8 @@ func _deselect() -> void:
 	if _ring_tween:
 		_ring_tween.kill()
 	%Selection.hide()
+	if _badges:
+		_refresh_badges()
 
 
 func _on_travel_pressed() -> void:
@@ -190,6 +192,9 @@ func _travel(to: WorldPlace) -> void:
 		s += DASH_EVERY
 	var duration := _duration(curve)
 	%TokenTime.show()
+	%Token.show()
+	_here = null   # in viaggio nessun luogo è «sei qui»
+	_refresh_badges()
 	_camera.follow = _token
 	var tween := create_tween()
 	tween.tween_method(func(t: float) -> void:   # t lineare nel tempo: il conto alla rovescia scende regolare
@@ -222,6 +227,8 @@ func _arrive(to: WorldPlace) -> void:
 	_traveling = false
 	_camera.follow = null
 	%TokenTime.hide()
+	%Token.hide()
+	_refresh_badges()
 	%Back.visible = to.place == _origin
 
 
@@ -301,5 +308,69 @@ func _chevron_mesh() -> ArrayMesh:
 
 
 func _process(_delta: float) -> void:
-	%Token.visible = not _camera.is_position_behind(_token.global_position)
 	%Token.position = _camera.unproject_position(_token.global_position)
+	for p: WorldPlace in _badges:
+		var at := p.global_position + Vector3(0, p.label_height, 0)
+		var badge: PlaceBadge = _badges[p]
+		badge.visible = not _camera.is_position_behind(at)
+		badge.place_at(_camera.unproject_position(at))
+
+
+## Un segnalino per luogo, sotto tutto il resto della UI della mappa.
+func _make_badges() -> void:
+	var layer := Control.new()
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	%Token.get_parent().add_child(layer)
+	%Token.get_parent().move_child(layer, 0)   # dietro titolo, «Torna», scheda e modale
+	for p: WorldPlace in $Places.get_children():
+		var badge := PlaceBadge.new(p.place)
+		layer.add_child(badge)
+		_badges[p] = badge
+	_refresh_badges()
+
+
+func _refresh_badges() -> void:
+	for p: WorldPlace in _badges:
+		_badges[p].set_state(p == _here, p == _selected)
+
+
+const PASTEL := preload("res://game/world/world_map/pastel_sway.gdshader")
+const PASTEL_CUTOUT := preload("res://game/world/world_map/pastel_sway_cutout.gdshader")
+const SWAY_CUTOUT := preload("res://game/world/ambience/wind_sway_cutout.gdshader")
+var _pastel_cache := {}   ## materiale del modello → versione pastello (una per materiale: le draw call non salgono)
+
+
+## Pini e rocce del plastico con la resa pastello (pastel.gdshaderinc), al posto dei loro materiali: stesso vento per
+## i pini (parametri copiati), rocce ferme. Solo sul plastico: i modelli nel gioco non cambiano.
+func _pastelize(root: Node) -> void:
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.material_override or not mi.mesh:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i)
+			if m:
+				mi.set_surface_override_material(i, _pastel_of(m))
+
+
+func _pastel_of(m: Material) -> Material:
+	if _pastel_cache.has(m):
+		return _pastel_cache[m]
+	var out := m
+	if m is ShaderMaterial:
+		var cutout := (m as ShaderMaterial).shader == SWAY_CUTOUT
+		var p := ShaderMaterial.new()
+		p.shader = PASTEL_CUTOUT if cutout else PASTEL
+		for u in (m as ShaderMaterial).shader.get_shader_uniform_list():
+			p.set_shader_parameter(u.name, m.get_shader_parameter(u.name))
+		out = p
+	elif m is StandardMaterial3D and (m as StandardMaterial3D).albedo_texture:
+		var p := ShaderMaterial.new()
+		p.shader = PASTEL
+		p.set_shader_parameter(&"albedo_tex", m.albedo_texture)
+		p.set_shader_parameter(&"albedo", m.albedo_color)
+		p.set_shader_parameter(&"roughness_value", m.roughness)
+		p.set_shader_parameter(&"bend", 0.0)
+		out = p
+	_pastel_cache[m] = out
+	return out

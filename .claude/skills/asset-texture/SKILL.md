@@ -55,6 +55,7 @@ Mostra albedo ripetuta 3×3 + le 4 mappe affiancate e chiedi l'approvazione. **N
 - Terrain3D: tutte le texture della lista devono avere stessa dimensione e stesso formato di import (1024², VRAM, mipmap).
 - `PIL.ImageFilter.GaussianBlur` non accetta immagini float (mode F): `pbr.py` sfoca via FFT, che gira anche sui bordi.
 - Bash: `python -c` su più righe va in errore nel wrapper; usare un heredoc `python - <<'EOF'`.
+- `pbr.py --pack-dir` non crea la cartella: per una superficie nuova `mkdir -p assets/environment/ground/<s>` prima (2026-12-17).
 - `Remove-Item` con wildcard nel path è bloccato: usa la forma con `Get-ChildItem -LiteralPath`.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md, regola di auto-aggiornamento).

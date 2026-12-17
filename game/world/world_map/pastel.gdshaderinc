@@ -1,0 +1,19 @@
+// Resa pastello di pini e rocce sul plastico (solo mappa del mondo; nel gioco restano i loro materiali).
+// Toni scuri schiariti (gamma) senza perdere la tinta, luce che «avvolge» (lato in ombra non nero), ombre schiarite e azzurrine.
+uniform float pastel_lift : hint_range(0.5, 1.0) = 0.8;   // gamma: sotto 1 schiarisce i toni scuri tenendo la tinta
+uniform float pastel_sat : hint_range(0.0, 1.5) = 0.95;
+uniform float wrap : hint_range(0.0, 1.0) = 0.35;           // luce che gira oltre il bordo in ombra
+uniform float shadow_floor : hint_range(0.0, 1.0) = 0.4;    // luce che resta nelle ombre portate
+uniform vec3 shadow_tint : source_color = vec3(0.72, 0.8, 0.98);
+
+vec3 pastel(vec3 c) {
+	float l = dot(c, vec3(0.3, 0.59, 0.11));
+	c = mix(vec3(l), c, pastel_sat);
+	return pow(max(c, vec3(0.0)), vec3(pastel_lift));   // verso il bianco si perdeva il verde: pini grigi
+}
+
+void light() {
+	float d = clamp((dot(NORMAL, LIGHT) + wrap) / (1.0 + wrap), 0.0, 1.0);
+	vec3 shade = mix(shadow_tint * shadow_floor, vec3(1.0), ATTENUATION);
+	DIFFUSE_LIGHT += LIGHT_COLOR * d * shade / PI;
+}
