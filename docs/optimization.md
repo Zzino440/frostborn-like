@@ -229,6 +229,11 @@ Misura con la sonda `scatti` (`FRESCO=1 bash tools/godot/probe_android.sh vk sca
 - **Camminata e chiusura dei pannelli**: nessuna pipeline nuova; 3–11 fotogrammi lenti ogni 2,5 s, come nel controllo da fermi (3–6). È margine di GPU (14,7–15,8 ms su 16,7 di budget, e a 120 Hz un fotogramma in ritardo dura 25 ms), non uno scatto da togliere.
 - **Bordo della base** (PG a 26 m): 52,7 FPS, GPU 17,1 ms; nebbia del bordo spenta 15,9 (≈1,2 ms di nebbia su mezzo schermo). Al centro 58,7.
 
+## Nebbia del bordo: il costo non è nella texture (2026-12-17)
+- Bordo della base (PG a 26 m), Media: nebbia di oggi 16,4–17,2 ms; rumore con mipmap 16,9; rumore 128 px 17,1; entrambi 17,0; nebbia spenta 15,9. Nessuna variante della texture aiuta: il costo è la trasparenza su mezzo schermo, non la lettura del rumore.
+- Anche senza nebbia il bordo resta più caro del centro (15,9 contro 15,3): si vede più terreno e più roba.
+- Leve rimaste, tutte visibili → decide l'utente: nebbia del bordo diversa (dentro lo shader del terreno, senza strati trasparenti), risoluzione 3D della qualità Media un filo più bassa.
+
 ## Da decidere
 
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.

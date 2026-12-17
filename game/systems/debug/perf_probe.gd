@@ -37,23 +37,40 @@ func _ready() -> void:
 ## Prove di varianti che a vista non dovrebbero cambiare nulla (file user://perf_probe con scritto `exp`), a qualità Media.
 func _exp_steps() -> Array:
 	var main := get_tree().current_scene
-	var sun: DirectionalLight3D = main.map.find_children("Sun", "DirectionalLight3D", true, false)[0]
-	var dist0 := sun.directional_shadow_max_distance
-	var mode0 := sun.directional_shadow_mode
-	var set_sun := func(on: bool, dist: float, mode: int) -> void:
-		sun.directional_shadow_max_distance = dist if on else dist0
-		sun.directional_shadow_mode = mode if on else mode0
-	var atlas := func(on: bool) -> void:
-		RenderingServer.directional_shadow_atlas_set_size(2048 if on else 4096, true)
+	var player: Node3D = main.get_node("Player")
+	var terrain: Node = main.map.get_node("Terrain3D")
+	var edge: MapEdge = main.map.find_children("*", "MapEdge", true, false)[0]
+	var mats: Array = []
+	for m: MeshInstance3D in edge.get_children().filter(func(n): return n is MeshInstance3D):
+		if not mats.has(m.material_override):
+			mats.append(m.material_override)
+	var shader0: Shader = mats[0].shader
+	var noise0: Texture2D = mats[0].get_shader_parameter("noise")
+	var mip := Shader.new()
+	mip.code = shader0.code.replace("repeat_enable, filter_linear;", "repeat_enable, filter_linear_mipmap;")
+	assert(mip.code != shader0.code)
+	var small := NoiseTexture2D.new()   # stesso disegno in 128 px: frequenza ×4
+	small.width = 128
+	small.height = 128
+	small.seamless = true
+	small.noise = FastNoiseLite.new()
+	small.noise.frequency = 0.08
+	var use := func(on: bool, sh: Shader, tex: Texture2D) -> void:
+		for mt: ShaderMaterial in mats:
+			mt.shader = sh if on else shader0
+			mt.set_shader_parameter("noise", tex if on else noise0)
+	var p := Vector3(26.0, 0.0, 2.0)
+	p.y = terrain.data.get_height(p) + 0.2
+	player.global_position = p
+	main.get_node("Camera").snap()
 	Settings.set_quality(1)
-	print("PERF prove  ombra %.0f m  modo %d  atlante %d" % [dist0, mode0, ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")])
 	return [
-		["ombre di oggi", func(on): pass, "sh_oggi"],
-		["ombre fino a 40 m", func(on): set_sun.call(on, 40.0, mode0), "sh_40"],
-		["ombre 40 m, 2 fasce", func(on): set_sun.call(on, 40.0, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS), "sh_40_2"],
-		["ombre di oggi, atlante 2048", atlas, "sh_2048"],
-		["ombre 40 m, 2 fasce, atlante 2048", func(on): set_sun.call(on, 40.0, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS); atlas.call(on), "sh_tutto"],
-		["ombre di oggi (ripetuto)", func(on): pass],
+		["bordo, nebbia di oggi", func(on): pass, "nb_oggi"],
+		["bordo, rumore con mipmap", func(on): use.call(on, mip, noise0), "nb_mip"],
+		["bordo, rumore 128 px", func(on): use.call(on, shader0, small), "nb_128"],
+		["bordo, mipmap e 128 px", func(on): use.call(on, mip, small), "nb_tutto"],
+		["bordo, nebbia spenta", func(on): edge.visible = not on],
+		["bordo, nebbia di oggi (ripetuto)", func(on): pass],
 	]
 
 
