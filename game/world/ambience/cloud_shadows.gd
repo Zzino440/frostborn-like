@@ -13,6 +13,8 @@ extends Node
 ## Pixel per ripetizione: le ombre sono morbide, ne bastano pochi.
 @export var resolution := 128
 @export var shadow_color := Color(0.16, 0.19, 0.25)
+## Spente dal 2026-12-17 (scelta dell'utente: stanno solo sul terreno, non su alberi e PG). Per riaccenderle: true.
+@export var enabled := false
 
 ## Opacità delle ombre (0 = spente), da ambience.gd.
 var strength := 0.0
@@ -52,4 +54,4 @@ func _process(delta: float) -> void:
 	var dir := Vector2.from_angle(deg_to_rad(_wind.direction_deg))
 	_scroll = (_scroll + dir * speed * (1.0 + 0.5 * _wind.gust) * delta).posmod(period)
 	_mat.set_shader_param("cloud_offset", _scroll)
-	_mat.set_shader_param("cloud_strength", strength)
+	_mat.set_shader_param("cloud_strength", strength if enabled else 0.0)
