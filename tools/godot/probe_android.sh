@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Misura le prestazioni sul telefono collegato (USB, debug USB attivo) con la sonda game/systems/debug/perf_probe.gd.
-# Uso (Git Bash, dalla radice del progetto): tools/godot/probe_android.sh [vk|gl]
+# Uso (Git Bash, dalla radice del progetto): tools/godot/probe_android.sh [vk|gl] [world_map]
+#   world_map = misura la mappa del mondo (sonda: _world_map_steps) invece della mappa di gioco.
 #   vk = renderer del progetto (Mobile, Vulkan); gl = esporta una variante Compatibility (OpenGL) senza toccare il progetto.
 # Esporta l'APK di debug, riavvia adb (l'export lo spegne), installa, attiva la sonda, avvia il gioco, salva gli
 # screenshot chiesti dalla sonda e stampa le righe PERF. Alla fine toglie il file che attiva la sonda.
@@ -25,8 +26,8 @@ cp "$BAK" project.godot; rm -f "$BAK"
 "$A" kill-server >/dev/null 2>&1; "$A" start-server >/dev/null 2>&1
 timeout 30 "$A" wait-for-device || { echo "Telefono non trovato: cavo, debug USB, autorizzazione sul telefono"; exit 1; }
 "$A" install -r "$APK" | tail -1
-"$A" shell run-as $P touch files/perf_probe
-"$A" shell am force-stop $P; "$A" logcat -c
+"$A" shell "run-as $P sh -c 'mkdir -p files; echo ${2:-} > files/perf_probe'"
+"$A" shell am force-stop $P; "$A" logcat -G 16M; "$A" logcat -c   # registro grande: col piccolo le prime righe PERF si perdono
 "$A" shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 
 taken=""

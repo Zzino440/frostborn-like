@@ -12,6 +12,7 @@ const REDRAW_HZ := 15.0
 const BAKE_PX := 512
 const BAKE_MARGIN := 4.0          ## metri ripresi oltre l'uscita della mappa (dentro la nebbia)
 const YOU := preload("res://assets/ui/map/map_you.svg")
+const MASK_SHADER := preload("res://game/ui/minimap/minimap_mask.gdshader")
 const YOU_PX := 18.0
 const BG := Color("141a1e")
 const EDGE := Color("07090b")
@@ -38,7 +39,9 @@ var _walls := PackedVector2Array()   ## coppie di punti (x, z)
 
 
 func _ready() -> void:
-	_mask.draw.connect(func() -> void: _mask.draw_circle(size * 0.5, size.x * 0.5 - 2.0, Color.WHITE, true, -1.0, true))
+	var mat := ShaderMaterial.new()   # ritaglio tondo (minimap_mask.gdshader), centro e raggio aggiornati a ogni disegno
+	mat.shader = MASK_SHADER
+	_content.material = mat
 	_content.draw.connect(_draw_content)
 	_ring.draw.connect(_draw_ring)
 	var timer := Timer.new()
@@ -163,6 +166,9 @@ func _world_to_screen() -> Transform2D:
 
 
 func _draw_content() -> void:
+	var xf := get_viewport().get_final_transform() * _mask.get_global_transform_with_canvas()
+	_content.material.set_shader_parameter(&"center", xf * (size * 0.5))
+	_content.material.set_shader_parameter(&"radius", (size.x * 0.5 - 2.0) * xf.get_scale().x)
 	_content.draw_rect(Rect2(Vector2.ZERO, size), BG)
 	if not _player or not is_instance_valid(_player):
 		return

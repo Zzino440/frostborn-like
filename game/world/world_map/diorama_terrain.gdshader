@@ -7,14 +7,14 @@ render_mode cull_disabled;
 
 uniform sampler2D color_map : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D mask_map : filter_linear_mipmap, repeat_disable;
-uniform sampler2D grass_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D grass_nr : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D dirt_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D dirt_nr : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D rock_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D rock_nr : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D snow_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D snow_nr : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D grass_nr : filter_linear_mipmap, repeat_enable;
+uniform sampler2D dirt_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D dirt_nr : filter_linear_mipmap, repeat_enable;
+uniform sampler2D rock_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D rock_nr : filter_linear_mipmap, repeat_enable;
+uniform sampler2D snow_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D snow_nr : filter_linear_mipmap, repeat_enable;
 uniform vec2 size = vec2(80.0, 64.0);   // metri coperti dalle mappe
 uniform float tile_m = 1.8;             // metri per ripetizione della grana
 uniform float grain : hint_range(0.0, 1.0) = 0.35;
@@ -35,8 +35,9 @@ void vertex() {
 }
 
 // Pennellate attorno a 1: colore del punto diviso la media della texture (mip più piccolo), due scale ruotate.
-vec3 strokes(sampler2D t, vec2 a, vec2 b) {
-	vec3 c = (texture(t, a).rgb + texture(t, b).rgb) * 0.5;
+// textureGrad: si chiama dentro rami che cambiano da pixel a pixel, dove le derivate implicite non valgono.
+vec3 strokes(sampler2D t, vec2 a, vec2 b, vec4 ga, vec4 gb) {
+	vec3 c = (textureGrad(t, a, ga.xy, ga.zw).rgb + textureGrad(t, b, gb.xy, gb.zw).rgb) * 0.5;
 	return c / max(textureLod(t, vec2(0.5), 12.0).rgb, vec3(0.05));
 }
 
@@ -51,12 +52,33 @@ void fragment() {
 	float sum = w_grass + w_dirt + w_rock + w_snow + 0.0001;
 	vec2 t1 = p / tile_m;
 	vec2 t2 = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p / (tile_m * 2.3);
-	vec3 s = (w_grass * strokes(grass_tex, t1, t2) + w_dirt * strokes(dirt_tex, t1, t2)
-			+ w_rock * strokes(rock_tex, t1, t2) + w_snow * strokes(snow_tex, t1, t2)) / sum;
-	vec4 nr = (w_grass * texture(grass_nr, t1) + w_dirt * texture(dirt_nr, t1) + w_rock * texture(rock_nr, t1)
-			+ w_snow * texture(snow_nr, t1)) / sum;
+	// Solo le superfici presenti nel punto (sul telefono leggerle tutte e quattro era metà del costo della mappa).
+	vec4 g1 = vec4(dFdx(t1), dFdy(t1));
+	vec4 g2 = vec4(dFdx(t2), dFdy(t2));
+	vec3 s = vec3(0.0);
+	vec4 nr = vec4(0.0);
+	if (w_grass > 0.01) {
+		s += w_grass * strokes(grass_tex, t1, t2, g1, g2);
+		nr += w_grass * textureGrad(grass_nr, t1, g1.xy, g1.zw);
+	}
+	if (w_dirt > 0.01) {
+		s += w_dirt * strokes(dirt_tex, t1, t2, g1, g2);
+		nr += w_dirt * textureGrad(dirt_nr, t1, g1.xy, g1.zw);
+	}
+	if (w_rock > 0.01) {
+		s += w_rock * strokes(rock_tex, t1, t2, g1, g2);
+		nr += w_rock * textureGrad(rock_nr, t1, g1.xy, g1.zw);
+	}
+	if (w_snow > 0.01) {
+		s += w_snow * strokes(snow_tex, t1, t2, g1, g2);
+		nr += w_snow * textureGrad(snow_nr, t1, g1.xy, g1.zw);
+	}
+	s /= sum;
+	nr /= sum;
 	// pennellate larghe: le strisce della terra dipinta, molto ingrandite, solo chiaroscuro
-	vec3 big = strokes(dirt_tex, p / macro_m, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / (macro_m * 1.7));
+	vec2 m1 = p / macro_m;
+	vec2 m2 = mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / (macro_m * 1.7);
+	vec3 big = strokes(dirt_tex, m1, m2, vec4(dFdx(m1), dFdy(m1)), vec4(dFdx(m2), dFdy(m2)));
 	float b = dot(big, vec3(0.33));
 	float sh = smoothstep(0.45, 0.62, texture(cloud_noise, (p - TIME * cloud_drift) * cloud_scale).r) * cloud_shadow;
 	float water = col.a;

@@ -160,6 +160,48 @@ Deciso con l'utente (skill `miglioramento-ux-ui`, prototipo di confronto): pochi
 - **Correzione**: i tre pannelli si aggiornano solo se visibili e all'apertura; una copia con stencil per materiale, tenuta in `_stencil_copies`. Ora ~2,3 ms a cambio sul PC, nessuna pipeline dopo il primo uso; provato sul telefono dall'utente, niente scatto.
 - Resta: 5 pipeline al primo uso dell'ascia da guerra (~25 ms sul PC), da mettere nel riscaldamento se si nota.
 
+## Mappa del mondo (2026-12-17, Vulkan, scala 0,6, vsync spento)
+Sonda: `bash tools/godot/probe_android.sh vk world_map` (apre la mappa dopo la schermata di caricamento, misura a tre distanze e da lontano spegne una cosa alla volta; `perf_probe.gd` → `_world_map_steps`).
+
+| Prova (GPU ms) | prima | dopo |
+|---|---|---|
+| vicina (14 m) | 22,8 | 16,5 |
+| media (30 m) | 26,5 | 19,5 |
+| lontana (42 m) | 32,4 (27 FPS) | 23,3 (36 FPS) |
+| lontana, terreno a colore fisso | 16,3 | 16,3 |
+| lontana, pini e rocce spenti (677 → 73 draw call) | 28,4 | 17,7 |
+| lontana, nuvole spente | 28,6 | 19,4 |
+| lontana, ombre del sole spente | 26,1 | 17,2 |
+
+- **Causa**: lo shader del plastico (`diorama_terrain.gdshader`) leggeva ~22 texture a pixel, sempre tutte e quattro le superfici, con filtro anisotropico: metà del tempo della GPU.
+- **Correzione**: legge solo le superfici con peso > 0,01 nel punto (rami con `textureGrad`, derivate calcolate fuori) e filtro `linear_mipmap` senza anisotropico. A vista uguale (confronto sul PC). Da lontano da 27 a 36 FPS, sopra il limite di 30.
+- Le draw call (fino a 677) pesano poco sul telefono: `MultiMesh` per pini e rocce non serve per ora. Resto diviso in parti simili (pini e rocce ~5 ms, nuvole ~4, ombre ~6).
+
+## Base e bosco di pini, una cosa alla volta (2026-12-17, Vulkan, vsync e limite FPS spenti)
+Sonda: `bash tools/godot/probe_android.sh vk` (base) o `… vk place_pine_forest` (ci va dalla mappa del mondo); misura dopo la schermata di caricamento, le tre qualità e poi, a qualità Media, una cosa spenta alla volta (`_map_steps`). Rumore ±1 ms, il telefono si scalda (riferimento ripetuto in fondo +1,3 ms).
+
+| Prova (GPU ms, FPS) | Base | Bosco di pini |
+|---|---|---|
+| Alta | 19,9 (41) | — |
+| Media | 17,3 (47) | ~18,5 (~43) |
+| Bassa | 12,4 (58) | 13,5 (55) |
+| Media, terreno a colore fisso | −3,3 | −5 |
+| Media, UI di gioco nascosta | −2,5 | −3,5 |
+| Media, ombre del sole spente | −2,3 | −2,4 |
+| Media, PG nascosto | −1,1 | ~0 |
+| Media, MSAA, nebbia, felci, alberi e rocce, particelle, bordo | nel rumore | nel rumore |
+| Media, Zaino aperto | +5,3 (35 FPS) | +4,7 (34 FPS) |
+| Media, Crafting / Impostazioni aperti | +5,9 / +4,4 | +4,3 / +2,4 |
+| Zaino, anteprima del PG senza MSAA | fotogramma −2 ms | −4 ms |
+
+- Le voci che contano: **terreno**, **interfaccia di gioco** (la minimappa ritaglia in tondo con `clip_children`: passata in più fuori schermo), **ombre del sole**, e i **pannelli aperti**: coprono quasi tutto lo schermo ma sotto si disegnano ancora mondo 3D e HUD, più l'anteprima del PG (SubViewport a risoluzione nativa, MSAA 4×).
+
+## Pannelli aperti e interfaccia (2026-12-17)
+- **Pannelli a tutto schermo** (Zaino, Crafting, Impostazioni, Bottino; `hud.gd` → `_update_freeze`): all'apertura una foto dell'ultimo fotogramma va dietro il pannello e il 3D del viewport principale si spegne (`disable_3d`) finché uno resta aperto; il gioco continua. Telefono, qualità Media: Zaino GPU 22,6 → 9,6 ms, Crafting 23,2 → 14,0, Impostazioni 21,7 → 13,7; tutti a 60 FPS (prima 34–36). A vista uguale.
+- **Minimappa**: il ritaglio tondo era `clip_children` (passata in più fuori schermo); ora `minimap_mask.gdshader` sul contenuto (centro e raggio in pixel dello schermo). UI nascosta: −2,5 → −1,5 ms.
+- **Anteprima del PG nello Zaino**: il SubViewport si ridisegna al massimo 30 volte al secondo (`PREVIEW_HZ`), non a ogni fotogramma.
+- Dopo questi passi, base a qualità Media: **54 FPS, GPU 16,8 ms** (Alta 50, Bassa 60). Per i 60 fissi serve GPU ≲ 15 ms: voci rimaste terreno 2,4 ms, ombre del sole 2,2, PG 1,7, interfaccia 1,5.
+
 ## Da decidere
 
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.

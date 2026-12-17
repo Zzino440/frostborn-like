@@ -18,6 +18,7 @@ const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")
 
 var _player: Node
 var _quick: Array[ItemSlot] = []
+var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_update_freeze)
 
 @onready var _attack: Button = %Attack
 @onready var _gather: Button = %Gather
@@ -43,6 +44,8 @@ func _ready() -> void:
 	%Crafting.pressed.connect(_toggle.bind(_crafting, true))
 	%Settings.pressed.connect(_toggle.bind(_settings, true))
 	%Build.pressed.connect(_toggle.bind(_build, true))
+	for panel: Control in [_inventory, _crafting, _settings, _loot]:
+		panel.visibility_changed.connect(_update_freeze, CONNECT_DEFERRED)
 	for i in QUICK_COUNT:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(64, 64)
@@ -148,6 +151,28 @@ func _pick_target(screen_pos: Vector2) -> void:
 	var loot := Targeting.container_at_screen(get_viewport(), screen_pos)
 	if loot:
 		_player.choose_container(loot)
+
+
+## Zaino, Crafting, Impostazioni e Bottino coprono lo schermo: mentre uno è aperto il mondo 3D non si disegna e dietro
+## resta la foto dell'ultimo fotogramma (stesso aspetto). Sul telefono il 3D sotto il pannello costava ~5 ms per niente
+## (docs/optimization.md → «Pannelli aperti»). Il gioco intanto continua.
+func _update_freeze() -> void:
+	var open := [_inventory, _crafting, _settings, _loot].any(func(p: Control) -> bool: return p.visible)
+	var vp := get_viewport()
+	if open == vp.disable_3d:
+		return   # da un pannello all'altro: la foto resta quella di prima (l'ultimo fotogramma ha già il pannello)
+	if open:
+		if not _frozen:
+			_frozen = TextureRect.new()
+			_frozen.set_anchors_preset(Control.PRESET_FULL_RECT)
+			_frozen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			_frozen.stretch_mode = TextureRect.STRETCH_SCALE
+			_frozen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(_frozen)
+			move_child(_frozen, 0)
+		_frozen.texture = ImageTexture.create_from_image(vp.get_texture().get_image())
+	_frozen.visible = open
+	vp.disable_3d = open
 
 
 ## Apre (o chiude) un pannello a schermo intero; aperto uno, l'altro si chiude.

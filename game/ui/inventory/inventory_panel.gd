@@ -13,6 +13,7 @@ const WEAR_SLOTS := {
 const DOUBLE_TAP_MS := 350
 const TURN_SPEED := 0.01                ## radianti per pixel di trascinamento sul personaggio
 const VIBRATE_MS := 20                  ## vibrazione breve del telefono quando si impugna o si indossa
+const PREVIEW_HZ := 30.0                ## il riquadro del personaggio si ridisegna al massimo tante volte al secondo (telefono)
 
 ## Suoni dello Zaino per famiglia di oggetto (ItemData.Sound, docs/ui.md → "Suoni dello Zaino").
 @export_group("Suoni degli oggetti")
@@ -36,6 +37,7 @@ var _reduction: Label
 var _preview: CharacterModel            ## copia del PG nel riquadro: mondo 3D suo, aggiornata a ogni cambio d'equipaggiamento
 var _preview_wear: Dictionary[int, ItemData] = {}
 var _preview_held: ItemData
+var _preview_wait := 0.0
 var _was_visible := false               ## per i suoni di apertura e chiusura
 
 @onready var _grid: GridContainer = %Grid
@@ -252,8 +254,20 @@ func _fit_preview() -> void:
 		%Viewport.size = Vector2i(px.round())
 
 
-## Zaino chiuso: il riquadro non si disegna (update mode del SubViewport) e il personaggio non anima.
+## Il personaggio del riquadro respira e si gira col dito: basta ridisegnarlo 30 volte al secondo anche a 60 FPS.
+## Sul telefono il riquadro (risoluzione piena, MSAA 4×) costava 2–4 ms a fotogramma (docs/optimization.md).
+func _process(delta: float) -> void:
+	_preview_wait -= delta
+	if _preview_wait <= 0.0:
+		_preview_wait += 1.0 / PREVIEW_HZ
+		_preview_wait = maxf(_preview_wait, 0.0)
+		%Viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Zaino chiuso: il riquadro non si disegna e il personaggio non anima.
 func _on_visibility_changed() -> void:
+	set_process(is_visible_in_tree())
+	_preview_wait = 0.0
 	if _preview:
 		_preview.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
 	_refresh()
