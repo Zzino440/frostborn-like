@@ -2,4 +2,4 @@ Musica della base, brano B. ACE-Step 1.5 XL turbo (ComfyUI), strumentale, 150 s,
 text-to-music, seed 5005, cfg_scale 3, temperature 1.0, 8 passi, shift 3, generate_audio_codes on.
 tags: Skyrim ambient exploration music, Crimson Desert soundtrack style, cinematic fantasy orchestral, peaceful and wistful, solo cello theme over soft string ensemble, low brass swells, ethereal female choir, harp, wind ambience, ancient northern wilderness, gradual build and release, realistic orchestral recording, instrumental
 Sorgente: ComfyUI output audio/frostborn/music_base_c5_00001.flac (solo in locale).
-Conversione: ffmpeg loudnorm I=-16 TP=-1.5, OGG Vorbis q6, 48 kHz stereo.
+Conversione: ffmpeg loudnorm I=-16 TP=-1.5, OGG Vorbis q6, 48 kHz stereo (usciva a -13,7 LUFS). Rifatta il 2026-12-17: volume -4.2 dB (sorgente -11,8 LUFS), OGG Vorbis q6, 48 kHz stereo → -16,0 LUFS, picco -6,0 dBFS.

@@ -7,4 +7,4 @@ Generato dall'utente con questo prompt (secondo giro; il primo, troppo cinematic
   Avoid: percussion, drums, epic or cinematic build-ups, brass, fast rhythms, synths, electronic sounds, vocals with lyrics.
 Misure della sorgente: -14,5 LUFS, LRA 5,1 LU, nessun culmine, finale in dissolvenza; ostinato leggero in sottofondo (pulsazione ~117/min), approvato a orecchio dall'utente.
 Sorgente: Whispering_Pines_26050e67.mp3 (MP3 158 kbps, 48 kHz; solo in locale, caricato in chat il 2026-12-16).
-Conversione: ffmpeg loudnorm I=-16 TP=-1.5 LRA=11, OGG Vorbis q6, 48 kHz stereo.
+Conversione: ffmpeg loudnorm I=-16 TP=-1.5 LRA=11, OGG Vorbis q6, 48 kHz stereo (usciva a -15,0 LUFS). Rifatta il 2026-12-17: volume -1.5 dB, OGG Vorbis q6, 48 kHz stereo → -16,0 LUFS, picco -2,0 dBFS.

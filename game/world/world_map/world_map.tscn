@@ -21,6 +21,8 @@
 [ext_resource type="Material" path="res://assets/environment/rocks/ore/rock_ore_iron_material.tres" id="19"]
 [ext_resource type="Texture2D" path="res://assets/ui/world_map/ui_world_map_terrain_base_v04.png" id="20"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_helmet_base_icon_v01.svg" id="21"]
+[ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="music_player"]
+[ext_resource type="AudioStream" uid="uid://c64w54foqpngb" path="res://assets/audio/music/world_map/music_world_map_a_v01.ogg" id="music_a"]
 
 [sub_resource type="StandardMaterial3D" id="wood"]
 albedo_color = Color(0.36, 0.24, 0.15, 1)
@@ -571,3 +573,8 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"AccentButton"
 text = "Entra"
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("music_player")
+tracks = Array[AudioStream]([ExtResource("music_a")])
+start_points = PackedFloat32Array(0, 37, 76, 104, 115)

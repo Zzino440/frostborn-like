@@ -54,14 +54,16 @@ Fai anche 0,45 (più vicina all'originale) se l'utente vuole confrontare. Manda 
 1. `"<Godot console exe>" --headless --path . --import` (percorso in CLAUDE.md). Gli OGG restano senza loop: la scaletta la gestisce `MusicPlayer`.
 2. Nella scena della mappa aggiungi gli OGG all'array `tracks` del nodo `Music` (`MusicPlayer`, `game/systems/audio/music_player.gd`); se la mappa non ha il nodo, crealo come nella base (`game/world/base/base.tscn`).
 3. Verifica headless: script nello scratchpad (`extends SceneTree`) che istanzia la scena, controlla `tracks.size()`, e un secondo che fa `seek` a fine brano e stampa `volume_linear` dei due player per ~12 s (`--audio-driver Dummy`): il vecchio scende, il nuovo sale, poi il vecchio si ferma.
-4. L'utente ascolta con F5. Volume di sottofondo: bus `Music` in `default_bus_layout.tres` (oggi -24 dB); durata della dissolvenza: `crossfade_time` del nodo (8 s).
-5. Aggiorna `docs/world.md` (musica della mappa) e "Stato del lavoro" in CLAUDE.md.
+4. Mappa dove si resta poco (es. il plastico): `start_points` del nodo `Music` = inizi di sezione in secondi, uno a caso a ogni ingresso. Trovali con un kernel di novità (Foote) su croma + bande di timbro, medie di 1 s, vicino a pause di volume (script numpy + ffmpeg, niente librosa: non è installato); taglia spezzoni di 17 s col cambio al 5° secondo da far sentire.
+5. L'utente ascolta con F5. Volume di sottofondo: bus `Music` in `default_bus_layout.tres` (oggi -24 dB); durata della dissolvenza: `crossfade_time` del nodo (8 s).
+6. Aggiorna `docs/world.md` (musica della mappa) e "Stato del lavoro" in CLAUDE.md.
 
 ## Problemi noti
 - ACE-Step 1.5 nasce per canzoni con voce: sugli orchestrali la versione turbo suona un po' sintetica e ripetitiva. Il ritocco a2a a 0,55 con `MUSIC_HUMAN_A2A` la rende più naturale. Se non basta, il passo successivo è il modello XL base (non turbo, più passi): da scaricare.
 - Note secche, sottofondo che sovrasta, strumenti che cozzano: vedi "Leve se un risultato non va" nella style guide. Droni e vento vanno bene come sottofondo: se sovrastano si descrivono *soft, distant, low in the mix*, non si tolgono.
 - `TextEncodeAceStepAudio1.5` con `generate_audio_codes` attivo in a2a fa inventare al modello una struttura nuova che lotta con l'audio di partenza: nel template a2a è spento.
 - I file in output e input di ComfyUI Desktop stanno in `Z:/Comfy-Desktop/ComfyUI-Shared/` (non nella cartella di installazione): `prep_music.py --audio` copia lì la reference.
+- `loudnorm` a una passata può non arrivare a -16 LUFS (brano Lyria del plastico: -14,6; `music_base_b` usciva a -13,7 e il bosco a -15,0, rifatti il 2026-12-17). Misura sempre dopo con `-af ebur128`; se è lontano, usa un guadagno fisso (`volume=<-16 - misura>dB`) e controlla il picco (`ebur128=peak=true`, sotto -1,5 dBFS).
 - Script GDScript `-s` con `add_child` in `_initialize`: `_ready` del nodo arriva solo al primo frame; un `Array[AudioStream]` tipizzato si riempie con `.assign([...])`, non con `=`.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md, regola di auto-aggiornamento).

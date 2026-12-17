@@ -142,6 +142,9 @@ func _on_place_entered(where: PlaceData) -> void:
 
 
 func _close_world_map() -> void:
+	var music: MusicPlayer = _world_map.get_node("Music")
+	music.reparent(self)  # sfuma mentre il plastico sparisce
+	music.fade_away()
 	_world_map.queue_free()
 	_world_map = null
 
@@ -151,12 +154,14 @@ func _set_playing(on: bool) -> void:
 	var mode := PROCESS_MODE_INHERIT if on else PROCESS_MODE_DISABLED
 	for node: Node in [map, _player, $Hud]:
 		node.process_mode = mode
-	# Musica e suoni d'ambiente della mappa lasciata continuano sulla mappa del mondo (gli uccelli suonano attorno alla
-	# camera attiva, cioè quella del plastico).
+	# I suoni d'ambiente della mappa lasciata continuano sulla mappa del mondo (gli uccelli suonano attorno alla
+	# camera attiva, cioè quella del plastico); la sua musica sfuma e si ferma lì dov'è, il plastico ha la sua.
 	for audio: StringName in [&"Music", &"AmbientSound"]:
 		var node := map.get_node_or_null(NodePath(audio))
 		if node:
 			node.process_mode = PROCESS_MODE_INHERIT if on else PROCESS_MODE_ALWAYS
+			if node is MusicPlayer:
+				node.set_silenced(not on)
 	_player.visible = on
 	$Hud.visible = on
 	for child in map.get_children():
