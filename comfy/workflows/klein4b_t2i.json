@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/build_chest"
+        "frostborn-like/res_ore_copper"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "sturdy nordic storage chest for a viking base, rectangular box about twice as wide as it is deep, made of thick dark brown oak planks, slightly arched lid that is a separate part with a clear seam line between lid and box, lid closed, dark iron bands running over the lid and down the front and back, iron corner brackets with round rivets, a simple iron hasp and ring latch on the front center, an iron ring handle on each short side, the box stands flat on the ground on a low plank base, simple chunky shape, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
+        "# giro 3: pezzo unico (giro 1: roccia con cristalli sopra, scartato dall'utente; giro 2: palla sferica coi buchi)\na single fist-sized nugget of raw native copper, one solid piece made entirely of copper metal, no stone base, flattened irregular elongated nugget clearly wider than tall, not a sphere, not round, organic lumpy shape like a natural metal blob with a few smooth rounded lobes and shallow dents, no holes, no round pits, mostly bright warm orange copper metal with polished reddish gold highlights on the lobes, a little turquoise green verdigris patina only in the shallow creases between the lobes, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        48213,
+        81574,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              48213,
+              81574,
               "fixed"
             ]
           },
