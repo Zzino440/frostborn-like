@@ -15,7 +15,7 @@ const PRESETS := [
 		"amb_sky": 1.0, "amb_color": Color(0, 0, 0), "amb_energy": 1.0,
 		"tonemap": Environment.TONE_MAPPER_FILMIC, "exposure": 1.0, "white": 1.0,
 		"saturation": 1.0, "contrast": 1.0, "glow": false, "grade": [],
-		"fog_color": Color(0.78, 0.81, 0.84), "fog_density": 0.004, "clouds": 0.0,
+		"fog_color": Color(0.78, 0.81, 0.84), "fog_max": 0.5, "clouds": 0.0,
 	},
 	{
 		"name": "A · mattino limpido nordico",
@@ -25,7 +25,7 @@ const PRESETS := [
 		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
 		"saturation": 0.95, "contrast": 1.05, "glow": false,
 		"grade": [Color(0.0, 0.005, 0.02), Color(0.50, 0.50, 0.48), Color(1.0, 0.98, 0.94)],
-		"fog_color": Color(0.76, 0.81, 0.87), "fog_density": 0.004, "clouds": 0.45,
+		"fog_color": Color(0.76, 0.81, 0.87), "fog_max": 0.5, "clouds": 0.45,
 	},
 	{
 		"name": "B · coperto freddo",
@@ -35,7 +35,7 @@ const PRESETS := [
 		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
 		"saturation": 0.82, "contrast": 1.0, "glow": false,
 		"grade": [Color(0.01, 0.015, 0.03), Color(0.48, 0.50, 0.52), Color(0.96, 0.98, 1.0)],
-		"fog_color": Color(0.74, 0.77, 0.80), "fog_density": 0.004, "clouds": 0.0,
+		"fog_color": Color(0.74, 0.77, 0.80), "fog_max": 0.6, "clouds": 0.0,
 	},
 	{
 		"name": "C · tardo pomeriggio dorato",
@@ -45,7 +45,7 @@ const PRESETS := [
 		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.45, "white": 4.0,
 		"saturation": 1.0, "contrast": 1.08, "glow": true,
 		"grade": [Color(0.0, 0.01, 0.03), Color(0.515, 0.495, 0.465), Color(1.0, 0.975, 0.92)],
-		"fog_color": Color(0.82, 0.80, 0.78), "fog_density": 0.004, "clouds": 0.4,
+		"fog_color": Color(0.82, 0.80, 0.78), "fog_max": 0.5, "clouds": 0.4,
 	},
 ]
 
@@ -62,6 +62,10 @@ var debug_off := {}
 ## l'esposizione ritarata perché i colori restino vicini all'AgX. Bassa spegne anche le ombre del sole (−3,5 ms).
 ## docs/optimization.md → «Qualità grafica».
 const FAST_EXPOSURE := 0.8
+## Nebbia di profondità: comincia oltre la camera di gioco (14,5 m, a terra entro ~21 m) e si infittisce verso il fondo
+## con lo zoom (30 m) o la vista Costruisci.
+const FOG_DEPTH_BEGIN := 30.0
+const FOG_DEPTH_END := 90.0
 
 
 func _ready() -> void:
@@ -101,8 +105,13 @@ func apply(index: int) -> void:
 	_env.glow_enabled = p.glow
 	_env.glow_intensity = 0.3
 	_env.glow_hdr_threshold = 1.2
+	# Nebbia solo oltre la vista di gioco (FOG_DEPTH_*): l'esponenziale velava tutto lo schermo allo stesso modo
+	# (docs/world.md → Decisioni). fog_max = opacità massima, raggiunta a FOG_DEPTH_END.
+	_env.fog_mode = Environment.FOG_MODE_DEPTH
+	_env.fog_depth_begin = FOG_DEPTH_BEGIN
+	_env.fog_depth_end = FOG_DEPTH_END
 	_env.fog_light_color = p.fog_color
-	_env.fog_density = p.fog_density
+	_env.fog_density = p.fog_max
 	_env.fog_enabled = not debug_off.get("fog", false)
 	_clouds.strength = 0.0 if debug_off.get("clouds", false) else p.clouds   # ombre di nuvole (cloud_shadows.gd): niente col cielo coperto
 

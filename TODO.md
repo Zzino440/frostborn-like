@@ -44,7 +44,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 - [ ] **Atmosfera, altre idee** (2026-12-11; dopo ombre di nuvole e contatto a terra; tutte leggere per mobile):
   - ~~felci col vento~~ (fatte: instancer di Terrain3D, `-- --plants` → `docs/world.md` → "Felci a gruppetti"); cespugli bassi allo stesso modo;
   - uccelli/corvi che ogni tanto attraversano il cielo, legati ai canti che già si sentono;
-  - foschia bassa a terra solo nella luce B (coperto): pochi piani trasparenti come la nebbia ai bordi, sottile (le trasparenze sovrapposte pesano sul telefono).
+  - foschia bassa a terra solo nella luce B (coperto): pochi piani trasparenti come la nebbia ai bordi, sottile (le trasparenze sovrapposte pesano sul telefono). Provata (2026-12-17) la versione a chiazze nello shader del terreno, per tutte le luci: scartata dall'utente, non piaceva → `docs/world.md` → Decisioni.
   - da evitare su mobile: raggi di luce volumetrici, SSAO, nebbia volumetrica; misurare sul telefono vento, nuvole e particelle.
 - [ ] **Luce dinamica per mappa** (2026-12-11; per ora fissa la A per i test, le altre restano in `ambience.gd`). Rendere la luce modulare e scalabile:
   - ogni versione diventa una risorsa `LightPreset` (`data/world/light/*.tres`: sole, cielo, ambiente, tonemap, nebbia), così se ne aggiungono senza toccare il codice;
