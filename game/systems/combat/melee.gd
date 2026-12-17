@@ -20,12 +20,15 @@ static func find_target(body: CollisionObject3D, reach: float) -> Health:
 
 
 ## Colpisce tutti i bersagli vivi nel ventaglio davanti (`facing` sul piano): restituisce quanti.
-static func hit(body: CollisionObject3D, facing: Vector3, attack: AttackData) -> int:
+## `only` = colpisce solo quel corpo (il morso dei mostri: solo il PG, non manichini né altri mostri).
+static func hit(body: CollisionObject3D, facing: Vector3, attack: AttackData, only: Node = null) -> int:
 	var count := 0
 	facing.y = 0.0
 	facing = facing.normalized()
 	var half := deg_to_rad(attack.arc_deg) * 0.5
 	for result in _overlap(body, attack.reach):
+		if only and result.collider != only:
+			continue
 		var health := Health.of(result.collider)
 		if not health or not health.is_alive():
 			continue

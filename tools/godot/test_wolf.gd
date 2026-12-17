@@ -54,6 +54,10 @@ func _run() -> void:
 
 	# 1. Un lupo a 8 m si avvicina e morde: 20 da nudo
 	_place(wolf.global_position + Vector3(8.0, 0.0, 0.0))
+	# Manichino accanto al PG, dal lato del lupo: il morso non deve toccarlo
+	var dummy: Node3D = load("res://game/world/dummy/training_dummy.tscn").instantiate()
+	wolf.get_parent().add_child(dummy)
+	dummy.global_position = _player.global_position + Vector3(-0.7, 0.0, 0.5)
 	var bites: Array[float] = []
 	health.damaged.connect(func(amount: float, _from: Vector3) -> void: bites.append(amount))
 	var ran := false
@@ -71,6 +75,13 @@ func _run() -> void:
 	_check(ran, "inseguendo corre (clip %s)" % wolf.clip_run)
 	_check(steps >= 3, "inseguendo si sentono i passi (%d)" % steps)
 	_check(bites.size() == 1 and is_equal_approx(bites[0], 20.0), "morso da nudo = 20 (%s)" % [bites])
+	var dummy_health: Node = dummy.get_node("Health")
+	var to_dummy := _flat(dummy.global_position - wolf.global_position)
+	var attack: Resource = wolf.data.attack
+	_check(to_dummy.length() < attack.reach and _flat(wolf.global_basis.z).angle_to(to_dummy) < deg_to_rad(attack.arc_deg) * 0.5,
+			"manichino nel ventaglio del morso (%.2f m)" % to_dummy.length())
+	_check(dummy_health.health == dummy_health.max_health, "il morso non tocca il manichino (vita %.0f)" % dummy_health.health)
+	dummy.queue_free()
 	_check(anim.current_animation == &"enemy/attack", "mordendo: %s" % anim.current_animation)
 	_check(wolf.global_position.distance_to(wolf.home) > 4.0, "si è avvicinato")
 	var d: Resource = wolf.data

@@ -157,8 +157,8 @@ func _set_state(value: State) -> void:
 			_anim.play(clip_walk, 0.25)
 
 
-## Il morso: clip cotta, danno all'impatto (`windup`) a chi sta nel ventaglio davanti (Melee → Health.damage,
-## quindi con difesa e riduzione dei vestiti). Poi aspetta `attack_interval` dall'inizio del morso.
+## Il morso: clip cotta, danno all'impatto (`windup`) al PG se sta nel ventaglio davanti (Melee → Health.damage,
+## quindi con difesa e riduzione dei vestiti; manichini e altri mostri no). Poi aspetta `attack_interval` dall'inizio del morso.
 func _bite() -> void:
 	state = State.ATTACK
 	_cooldown = data.attack_interval
@@ -167,7 +167,7 @@ func _bite() -> void:
 	_play(data.attack_sound, self)          # ringhio + schiocco, già a tempo con l'impatto
 	await get_tree().create_timer(data.windup, false).timeout
 	if state == State.ATTACK and is_inside_tree():
-		if Melee.hit(self, global_basis.z, data.attack) > 0:
+		if Melee.hit(self, global_basis.z, data.attack, _player) > 0:
 			_play(data.bite_hit_sound, _player)   # carne: solo se il morso prende
 
 
