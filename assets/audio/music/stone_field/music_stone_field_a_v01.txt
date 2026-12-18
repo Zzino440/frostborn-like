@@ -1,0 +1,11 @@
+Musica della zona Pietraia, brano A. Google Lyria (app Gemini), strumentale, 143 s, Re minore (stima da cromagramma), folk nordico spoglio, senza percussioni.
+Generato dall'utente con questo prompt (secondo giro, approvato il 2026-12-18; il primo, «orchestral / solemn» con corno e grande spazio, è uscito cinematico con un trombone solenne e fuori stile):
+  Instrumental Nordic folk ambient music for crossing a bare, windy stone highland in a Nordic fantasy survival game: grey rocks, few trees, a cold open sky. Lonely and austere, quietly melancholic, calm. Background music that stays out of the way: no story arc, no build-up, no climax.
+  Slow, around 62 BPM, Dorian or Aeolian mode, bare and open. A low, soft bowed drone on a cello or a bowed lyre, holding one note for a long time. Over it, a solo nyckelharpa or hardanger fiddle playing short, simple, sad phrases, with long silences between them. Now and then a few slow plucked notes on a kantele or an old lyre, like stones dropping. Very soft breathy wooden flute appearing once or twice, far back.
+  Very sparse, small ensemble of two or three players, lots of empty space. Dynamics stay soft and even throughout: the music changes in color, not in volume. No percussion, no drums, no rhythmic pulse.
+  Sound: real acoustic folk instruments, intimate and close, natural human performance with small imperfections, soft attacks, recorded in a small stone room with a cool, medium natural reverb. Plain and earthy, not polished.
+  Avoid: orchestra, brass, horns, trombone, trumpet, French horn, timpani, epic or cinematic sound, heroic or solemn fanfares, choir, big hall reverb, build-ups, fast rhythms, synths, electronic sounds, vocals with lyrics.
+Misure della sorgente: -14,5 LUFS, LRA 5,5 LU, RMS ogni 5 s tra -11 e -18 dB (nessun culmine), pulsazione debole (30/min, forza 0,26), 73% dell'energia sotto i 300 Hz, finale in dissolvenza (ultimi 5 s).
+Punti di partenza (MusicPlayer.start_points, from_top_chance 0,5): 26, 53, 84 s, da tools/audio/music_sections.py (cambi a 8, 26, 53, 74, 84, 109, 118 s; scartati 109 e 118, troppo vicini alla fine).
+Sorgente: Stone Highland (1).mp3 (MP3 190 kbps, 48 kHz; solo in locale, C:\Users\Zzino\Downloads, caricato in chat il 2026-12-18).
+Conversione: ffmpeg volume=-1.5dB, OGG Vorbis q6, 48 kHz stereo → -16,0 LUFS, LRA 5,5 LU, picco -1,6 dBFS.

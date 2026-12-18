@@ -59,6 +59,7 @@ Fai anche 0,45 (più vicina all'originale) se l'utente vuole confrontare. Manda 
 6. Aggiorna `docs/world.md` (musica della mappa) e "Stato del lavoro" in CLAUDE.md.
 
 ## Problemi noti
+- Lyria (Pietraia, 2026-12-18): *orchestral*, *solemn*, un corno e *huge open space* → colonna sonora da film con trombone, fuori stile. Lo stile del gioco con Lyria è il piccolo gruppo folk acustico ripreso da vicino (style guide → «Via esterna»); ottoni e orchestra si escludono per nome in *Avoid*.
 - ACE-Step 1.5 nasce per canzoni con voce: sugli orchestrali la versione turbo suona un po' sintetica e ripetitiva. Il ritocco a2a a 0,55 con `MUSIC_HUMAN_A2A` la rende più naturale. Se non basta, il passo successivo è il modello XL base (non turbo, più passi): da scaricare.
 - Note secche, sottofondo che sovrasta, strumenti che cozzano: vedi "Leve se un risultato non va" nella style guide. Droni e vento vanno bene come sottofondo: se sovrastano si descrivono *soft, distant, low in the mix*, non si tolgono.
 - `TextEncodeAceStepAudio1.5` con `generate_audio_codes` attivo in a2a fa inventare al modello una struttura nuova che lotta con l'audio di partenza: nel template a2a è spento.
