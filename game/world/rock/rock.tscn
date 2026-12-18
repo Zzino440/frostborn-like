@@ -14,7 +14,7 @@
 
 [sub_resource type="CylinderShape3D" id="shape"]
 height = 1.06
-radius = 1.25
+radius = 0.66
 
 [node name="Rock" type="StaticBody3D"]
 script = ExtResource("rn_script")
