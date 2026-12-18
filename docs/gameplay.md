@@ -233,6 +233,13 @@ Come nei survival mobile del genere: banco, fucina e baule non si pagano piazzan
 - Come è fatto: il `cost` del pezzo è il suo oggetto ×1, così costo, rimborso e Smantella restano la stessa logica dei muri; arredi = `Kind.CHEST`/`STATION`. Prova `tools/godot/test_furniture.gd` (`FURNITURE ok`).
 - Icone degli oggetti: render v01 dei modelli (`render_icon.py --prop`, approvate il 2026-12-18); nella Costruzione restano le icone a linee.
 
+## Mai bloccati nella base (scelta dell'utente del 2026-12-18)
+
+Un arredo largo quasi una casella (2 m) faceva da muro: in un corridoio di una casella il PG (0,6 m) non passava più e poteva restare chiuso dentro. Con le collisioni non si risolve da sole (per garantire il varco servirebbero noccioli di ~0,38 m, il PG entrerebbe fino a metà fucina), quindi due cose insieme (strada B, scelta dell'utente; scartati noccioli piccoli e arredi senza collisione):
+- **Collisioni ridotte di ~25%** (il PG può entrare un poco nei modelli): banco 1,3×0,6 m, fucina 1,3×1,3 m, baule 0,85×0,65 m. Per il gesto alla stazione conta il box spento `Reach` con la misura del modello (`Player._step_to_station`), così le mani arrivano ancora sul piano.
+- **Regola in `BasePlot.check`** per muri, bauli e stazioni: «**Ci sei sopra**» se l'impronta allargata di 0,3 m copre il PG; «**Ti chiuderesti dentro**» se, col pezzo nuovo, dalla casella del PG non si arriva più fuori dal recinto passando fra le caselle (a croce) senza muri (la porta sì, `BuildPieceData.passable`) né caselle con baule o stazione. PG fuori dal recinto: nessun controllo. Prova `tools/godot/test_no_stuck.gd` (`NOSTUCK ok`).
+- Non coperto: un baule o una stazione lasciati in una stanza senza porta costruendo da fuori (il pezzo resta irraggiungibile, il PG no).
+
 ## Piano (ordine proposto)
 
 1. ~~Raccolta di risorse da nodi nella mappa (alberi, rocce) con piccone e accetta~~ (2026-12-09).

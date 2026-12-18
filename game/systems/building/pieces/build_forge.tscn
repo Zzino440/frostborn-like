@@ -12,8 +12,11 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="r_wood"]
 [ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="r_script"]
 
-[sub_resource type="BoxShape3D" id="shape0"]
+[sub_resource type="BoxShape3D" id="reach"]
 size = Vector3(1.7, 1.15, 1.75)
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(1.3, 1.15, 1.3)
 
 [sub_resource type="ShaderMaterial" id="flame_mat"]
 render_priority = 1
@@ -239,3 +242,9 @@ bus = &"SFX"
 [node name="Shape0" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("shape0")
+
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
+shape = SubResource("reach")
+disabled = true

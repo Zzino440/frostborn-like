@@ -12,6 +12,7 @@ enum Kind { FLOOR, WALL, CHEST, STATION }
 @export var display_name := ""
 @export var icon: Texture2D
 @export var kind := Kind.FLOOR
+@export var passable := false          ## muro con la porta: il PG ci passa (BasePlot: «Ti chiuderesti dentro»)
 @export var scene: PackedScene         ## StaticBody3D; muro lungo l'asse X, centrato sul bordo, poggiato a y 0
 ## Smantellando torna tutto. Arredi (CHEST, STATION): il loro oggetto ×1, creato dal Crafting (data/items/build/),
 ## che piazzandolo esce dallo zaino e smantellandolo ci torna (docs/gameplay.md → «Arredi dal Crafting»).

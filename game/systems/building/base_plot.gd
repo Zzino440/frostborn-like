@@ -22,6 +22,7 @@ const EDGE_W := 1
 const SPOT_CHEST := 2            ## terza componente dello spot di un baule: Vector3i(x, z, SPOT_CHEST)
 const MAX_CHESTS := 4
 const SPOT_STATION := 3          ## terza componente dello spot di una stazione
+const PLAYER_RADIUS := 0.3       ## capsula del PG: un pezzo non si costruisce sopra di lui
 
 @export var cells := 12
 @export var pieces: Array[BuildPieceData] = []   ## tutto quello che si costruisce, nell'ordine del pannello
@@ -122,6 +123,8 @@ func spot_transform(spot: Variant, turn := 0) -> Transform3D:
 ## "" = si può; altrimenti il motivo da mostrare. Il costo lo controlla chi costruisce.
 func check(piece: BuildPieceData, spot: Variant) -> String:
 	var why := _check_grid(piece, spot)
+	if why == "" and piece.kind != BuildPieceData.Kind.FLOOR:
+		why = _check_player(piece, spot)
 	if why != "" or not _map():
 		return why
 	var node := _map().obstacle(footprint(spot))
@@ -379,6 +382,44 @@ func _load(base: Dictionary) -> void:
 
 func _map() -> GameMap:
 	return get_parent() as GameMap
+
+
+## Il PG non deve mai restare bloccato nella base (docs/gameplay.md → «Mai bloccati nella base»): niente pezzo sopra di
+## lui e, col pezzo nuovo, dalla sua casella si deve ancora arrivare fuori dal recinto passando fra le caselle (a croce)
+## senza attraversare muri (la porta sì) né caselle con un baule o una stazione.
+func _check_player(piece: BuildPieceData, spot: Variant) -> String:
+	var player := get_tree().get_first_node_in_group(&"player") as Node3D if is_inside_tree() else null
+	if not player:
+		return ""
+	var at := player.global_position
+	if footprint(spot).grow(PLAYER_RADIUS).has_point(Vector2(at.x, at.z)):
+		return "Ci sei sopra"
+	var start := cell_at(at)
+	if not in_plot(start):
+		return ""
+	var blocked_edge := func(edge: Vector3i) -> bool:
+		if edge == spot and piece.kind == BuildPieceData.Kind.WALL:
+			return not piece.passable
+		return walls.has(edge) and not walls[edge].get_meta(&"piece").passable
+	var blocked_cell := func(cell: Vector2i) -> bool:
+		return (is_cell_object(spot) and Vector2i(spot.x, spot.y) == cell) \
+				or chests.has(Vector3i(cell.x, cell.y, SPOT_CHEST)) or stations.has(Vector3i(cell.x, cell.y, SPOT_STATION))
+	var seen := {start: true}
+	var todo: Array[Vector2i] = [start]
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back()
+		for step in [[Vector2i(0, -1), Vector3i(c.x, c.y, EDGE_N)], [Vector2i(0, 1), Vector3i(c.x, c.y + 1, EDGE_N)],
+				[Vector2i(-1, 0), Vector3i(c.x, c.y, EDGE_W)], [Vector2i(1, 0), Vector3i(c.x + 1, c.y, EDGE_W)]]:
+			var n: Vector2i = c + step[0]
+			if seen.has(n) or blocked_edge.call(step[1]):
+				continue
+			if not in_plot(n):
+				return ""   # fuori dal recinto: c'è una via d'uscita
+			if blocked_cell.call(n):
+				continue
+			seen[n] = true
+			todo.append(n)
+	return "Ti chiuderesti dentro"
 
 
 func _has_floor_beside(edge: Vector3i, with: Dictionary) -> bool:

@@ -380,9 +380,11 @@ func _open_container(loot: LootContainer) -> void:
 
 ## Stazione aperta da lontano: il PG va (scivolando, mentre il gesto parte) a STATION_GAP dal bordo della sua
 ## collisione, lungo la linea verso il centro, così le mani arrivano sul piano. Già più vicino: resta dov'è.
+## Se la stazione ha `Reach` (box spento con la misura del modello: la collisione è più piccola, docs/gameplay.md →
+## «Mai bloccati nella base») si misura da quello.
 func _step_to_station(station: Node3D) -> void:
-	var shape: CollisionShape3D
-	for child in station.get_children():
+	var shape := station.get_node_or_null(^"Reach") as CollisionShape3D
+	for child in station.get_children() if not shape else []:
 		if child is CollisionShape3D and (child as CollisionShape3D).shape is BoxShape3D:
 			shape = child
 			break
