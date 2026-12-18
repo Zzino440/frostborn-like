@@ -8,7 +8,8 @@ signal exit_reached(body: Node3D)
 
 @export var fog_start := 44.0
 @export var fog_full := 54.0
-@export var exit_at := 50.0          ## entrando oltre questa distanza si esce dalla mappa
+@export var exit_at := 50.0          ## oltre questa distanza, fermandosi, si esce dalla mappa
+@export var stop_time := 0.5         ## quanto stare fermi nella fascia d'uscita prima di uscire (passarci correndo non basta)
 @export var reach := 90.0            ## fin dove arrivano gli strati di nebbia
 @export var layer_heights: Array[float] = [0.4, 4.8]   ## 2 strati: da 5 a 2 quasi uguale a vista, −1,8 ms sul telefono al bordo (docs/optimization.md)
 @export var shader: Shader = preload("res://game/world/map_edge/fog_edge.gdshader")
@@ -28,7 +29,9 @@ func _ready() -> void:
 		mat.set_shader_parameter("layer_alpha", 0.65)
 		mat.set_shader_parameter("drift", 0.014 * (1.0 + h * 0.2))
 		_add_strips(h, mat)
-	_add_ring(Area3D.new(), exit_at, 6.0).body_entered.connect(_on_body_entered)
+	var area: Area3D = _add_ring(Area3D.new(), exit_at, 6.0)
+	area.body_entered.connect(_on_body_entered)
+	area.body_exited.connect(_on_body_exited)
 	_add_ring(StaticBody3D.new(), fog_full, 2.0)
 
 
@@ -67,6 +70,29 @@ func _add_ring(body: CollisionObject3D, distance: float, thickness: float) -> Co
 	return body
 
 
+var _inside: CharacterBody3D   ## chi sta nella fascia d'uscita
+var _still := 0.0              ## da quanto ci sta fermo
+
+
 func _on_body_entered(body: Node3D) -> void:
 	if body is CharacterBody3D:
-		exit_reached.emit(body)
+		_inside = body
+		_still = 0.0
+
+
+func _on_body_exited(body: Node3D) -> void:
+	if body == _inside:
+		_inside = null
+
+
+## Si esce solo fermandosi nella fascia d'uscita (anche contro il muro in fondo), non passandoci.
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(_inside):
+		return
+	if Vector2(_inside.velocity.x, _inside.velocity.z).length() > 0.3:
+		_still = 0.0
+		return
+	_still += delta
+	if _still >= stop_time:
+		_still = 0.0
+		exit_reached.emit(_inside)

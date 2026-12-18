@@ -503,8 +503,8 @@ transform = Transform3D(-0.99111694, 0, -0.21805626, 0, 1.0148208, 0, 0.21805626
 [node name="MapEdge" type="Node3D" parent="." unique_id=1419459618 instance=ExtResource("4")]
 script = ExtResource("7_picri")
 fog_start = 28.0
-fog_full = 38.0
-exit_at = 34.0
+fog_full = 34.0
+exit_at = 31.0
 reach = 70.0
 
 [node name="SpawnPoint" type="Marker3D" parent="." unique_id=1183971291]

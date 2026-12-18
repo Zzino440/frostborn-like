@@ -11,10 +11,10 @@ const GRASS := 0
 const DIRT := 1
 const FOREST := 2
 const SEED := 31
-const PAINT_HALF := 40          ## lato/2 dell'area dipinta (m), oltre la nebbia (fog_full 30)
-const FLAT_FROM := 18.0         ## da qui verso l'esterno il terreno scende a quota 0 (sotto la nebbia)
+const PAINT_HALF := 52          ## lato/2 dell'area dipinta (m), oltre la nebbia (fog_full 42; zone da 72 m dal 2026-12-18)
+const FLAT_FROM := 30.0         ## da qui verso l'esterno il terreno scende a quota 0 (sotto la nebbia)
 const HILL_HEIGHT := 2.0
-const SPAWN := Vector3(0, 0, 14)
+const SPAWN := Vector3(0, 0, 26)
 
 var _soil := FastNoiseLite.new()
 var _moss := FastNoiseLite.new()

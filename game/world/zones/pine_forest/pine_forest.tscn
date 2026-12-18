@@ -59,14 +59,16 @@ birds = Array[AudioStream]([ExtResource("amb_bird_01"), ExtResource("amb_bird_02
 
 [node name="Props" type="Node3D" parent="."]
 script = ExtResource("5")
+half = 32.0
+tree_max = 36
 rocks = 6
 pickups = 15
 
 [node name="MapEdge" parent="." instance=ExtResource("4")]
-fog_start = 20.0
-fog_full = 30.0
-exit_at = 26.0
-reach = 60.0
+fog_start = 32.0
+fog_full = 38.0
+exit_at = 35.0
+reach = 72.0
 
 [node name="SpawnPoint" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26)
