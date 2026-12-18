@@ -1,0 +1,7 @@
+origine: art/concept/environment/ruins/planks/ruin_planks_base_concept_v01.png (upload Meshy 01a28ace10be708f98c545cc5c8f6a38.png)
+forma: Meshy image_to_3d meshy-t3-preview, quad, target_polycount 750, standard, senza texture (10 cr), task 01a28ace-4e02-72a5-8a9e-aaf2de33dca7, file: comfy/output/meshy/ruin_planks_shape_de33dca7.glb
+texture: Meshy texture_model meshy-7, PBR, 2k, immagine = concept (10 cr), task 01a28ace-be0c-7482-83ff-05f124295c0a, file: comfy/output/meshy/ruin_planks_tex_24295c0a.glb
+finitura: finish_model.py 1.8 --no-upright, slim_model.py --tex 512
+cand1: 1932 tris, 1,68 x 1,80 x 0,96 m, texture 512, 0,2 MB
+cand2: texture grezza del cand1 scurita verso il grigio-bruno (colore x 0.56,0.6,0.6, stesso script delle ossa art/blender/environment/ruins/bones/darken_bones.py), poi finish 1.8 --no-upright e slim --tex 512; 0 crediti
+approvato: cand2 come v01 (2026-12-18); risultato 1932 tris, 1,68 x 1,80 x 0,96 m, texture 512; collisione: da decidere nella scena (mucchio basso)

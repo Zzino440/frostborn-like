@@ -1,0 +1,8 @@
+a low messy pile of broken old wooden planks and two thick charred roof beams fallen across each other, planks snapped in half with jagged splintered ends, grey-brown weathered wood, the beams half blackened and cracked by an old fire with no embers, a few rusty iron nails, a flat low pile wider than tall, simple chunky shape, no ground, no grass, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 85642
+batch: 4
+workflow: klein4b_t2i
+prompt_id: f2ac6c43-4b15-4e69-b97a-60ad1f820fe9
+file: comfy/output/frostborn-like/ruin_planks_0000N_.png (candN)
+scelto: cand3
+file: comfy/output/frostborn-like/ruin_planks_00003_.png

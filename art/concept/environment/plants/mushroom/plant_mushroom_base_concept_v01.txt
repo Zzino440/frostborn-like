@@ -1,0 +1,8 @@
+a small cluster of five wild forest mushrooms of different sizes growing together from a small chunk of dark rotten wood with moss, thick pale beige stems, broad flat brown caps with a lighter rim and subtle cracks, the biggest cap as wide as a hand, chunky simple shapes, no red, no spots, no glow, no ground, no grass, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 63429
+batch: 4
+workflow: klein4b_t2i
+prompt_id: d40348ea-b659-40b1-a3c8-04287500da67
+file: comfy/output/frostborn-like/plant_mushroom_0000N_.png (candN)
+scelto: cand3
+file: comfy/output/frostborn-like/plant_mushroom_00003_.png

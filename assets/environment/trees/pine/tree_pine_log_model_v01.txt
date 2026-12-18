@@ -1,0 +1,8 @@
+origine: art/concept/environment/trees/pine/tree_pine_log_concept_v01.png
+via: Meshy (2026-12-18, 20 crediti)
+forma: image_to_3d meshy-t3-preview, topology quad, target_polycount 750, should_texture false, geometry_resolution standard; task 01a28aa8-993f-7675-a97b-6705f5768321 (10 cr)
+texture: texture_model meshy-7, enable_pbr true, 2k, texture_image_upload_id = concept; task 01a28aa9-2748-73aa-a1bf-c5dfc3cff3ba (10 cr)
+finitura: finish_model.py 2.5 --no-upright; slim_model.py --tex 512
+cand1: 1552 tris, 2,50 x 0,60 x 0,67 m (lungo x largo x alto, coi monconi dei rami), texture 512, 0,2 MB; file: comfy/output/meshy/tree_pine_log_tex_c3cff3ba.glb (forma: tree_pine_log_shape_f5768321.glb)
+approvato: cand1 come v01 (2026-12-18); niente versione alta: non è un oggetto da inventario
+collisione: da fare nella scena (capsula o box lungo il tronco)

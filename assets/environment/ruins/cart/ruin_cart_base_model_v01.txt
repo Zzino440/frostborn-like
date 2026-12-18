@@ -1,0 +1,9 @@
+origine: art/concept/environment/ruins/cart/ruin_cart_base_concept_v01.png
+via: Meshy (2026-12-18, 20 crediti)
+forma: image_to_3d meshy-t3-preview, topology quad, target_polycount 1500, should_texture false, geometry_resolution standard; task 01a28a89-1137-760a-b72f-4307ff358e8b (10 cr)
+texture: texture_model meshy-7, enable_pbr true, 2k, texture_image_upload_id = concept; task 01a28a89-c47f-7764-a21b-7e36ca0cc20e (10 cr)
+finitura: finish_model.py 3.0 --no-upright; slim_model.py --tex 512
+risultato: 3477 tris, 2,35 x 3,00 x 1,69 m (largo con le ruote x lungo con le stanghe x alto ai montanti), texture 512, 0,4 MB; nel wireframe dell'anteprima un filo sottile sotto il carro: nessuna faccia degenere, piede a 0 su più vertici, da guardare in model_review
+cand1: file: comfy/output/meshy/ruin_cart_tex_ca0cc20e.glb (forma senza texture: ruin_cart_shape_ff358e8b.glb)
+approvato: cand1 come v01 (2026-12-18); niente versione alta: le rovine non hanno icona
+collisione: da fare nella scena (box del cassone, stanghe fuori)

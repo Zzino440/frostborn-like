@@ -37,7 +37,11 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | tree_pine | environment/trees/pine | dead (secco, senza aghi) | v01 (stile vecchio, da riallineare) | v01 (`make_pine_boughs.py --variant dead`: legno sbiancato, cima spezzata; 679 tris, 5,9 m) | n/a | modello ok |
 | tree_pine | environment/trees/pine | broken (tronco spezzato, spoglio) | v01 (stile vecchio, da riallineare) | v01 (`make_pine_boughs.py --variant broken`: spaccatura a schegge di legno chiaro; 255 tris, 3,6 m) | n/a | modello ok |
 | tree_pine | environment/trees/pine | stump (ceppo tagliato con l'accetta, resta dopo l'ultimo colpo) | v01 | v01 (TRELLIS.2 seed 100, 1994 tris, 0,75 × 0,69 m, texture 512 JPEG; in scena schiacciato a ~0,45 m) | n/a | modello ok |
+| tree_pine | environment/trees/pine | log (tronco caduto, oggetto basso delle zone) | v01 | v01 (Meshy, 1552 tris, 2,5 m, diametro ~0,6 m, texture 512) | n/a | modello ok |
 | plant_fern | environment/plants/fern | base | texture v01 (fronda su fondo bianco, `plant_fern_frond_texture_v01.png`) | v01 (8 fronde a cards da `tools/blender/make_plant_cards.py`, 64 tris, ~1 x 0,5 m) | n/a | modello ok |
+| plant_bush | environment/plants/bush | base (ginepro basso a cumulo, oggetto basso delle zone) | v01 | v01 (cupola piena `make_bush.py` + 150 fronde del pino `make_bush_boughs.py --shell`, 1806 tris, 1,28 × 0,63 m; Meshy scartato: torta a strati) | n/a | modello ok |
+| plant_mushroom | environment/plants/mushroom | base (gruppetto su legno marcio, oggetto basso delle zone) | v01 | v01 (Meshy, 1138 tris, 0,35 m, texture 256) | n/a | modello ok |
+| plant_mushroom | environment/plants/mushroom | red (cappelli rossi a puntini bianchi, oggetto basso delle zone) | v01 (del base) | v01 (base v01 ricolorato con `recolor_caps.py`, 0 crediti) | n/a | modello ok |
 | plant_grass | environment/plants/grass | base (ciuffo d'erba alta) | texture v01 (`plant_grass_tuft_texture_v01.png`) | — (da rivalutare: candidato a cards provato, si nota poco) | n/a | concept ok |
 | ground_grass | environment/ground/grass | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
 | ground_dirt | environment/ground/dirt | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |
@@ -54,6 +58,11 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | build_chest | environment/buildings/chest | wood (baule della base, coperchio separato) | v01 | v01 | v01 (`render_icon.py --prop`; nella Costruzione resta l'icona a linee) | completo |
 | build_wall | environment/buildings/wall | wood (kit a tronchi: muri, porta, finestra, pavimento) | v01 (+ texture tronco e assi v01: albedo/normal/roughness/height) | — | n/a (icona della Costruzione a linee) | concept ok |
 | build_wall | environment/buildings/wall | wattle (livello 1: graticcio intrecciato, porta di rami, stuoie di paglia; script `tools/blender/make_build_kit_wattle.py`) | v01 (+ texture graticcio e paglia v01) | v01 | n/a (icona della Costruzione a linee) | modello ok |
+| ruin_palisade | environment/ruins/palisade | base (palizzata rotta, rovine delle zone) | v01 | v01 (Meshy, 3545 tris, 3,5×2 m, base a terra con `tint_moss.py`) | n/a | modello ok |
+| ruin_hut | environment/ruins/hut | base (capanna crollata, rovine delle zone) | v01 | v01 (Meshy, 6784 tris, 4×3,6 m, angolo 1,6 m, texture 1024) | n/a | modello ok |
+| ruin_cart | environment/ruins/cart | base (carro rotto, rovine delle zone) | v01 | v01 (Meshy, 3477 tris, 3×2,35 m, alto 1,7 m) | n/a | modello ok |
+| ruin_bones | environment/ruins/bones | base (resti di un cervide, oggetto basso delle zone) | v01 | v01 (Meshy, 2094 tris, 1,4 m, texture 512 scurita e ingiallita) | n/a | modello ok |
+| ruin_planks | environment/ruins/planks | base (mucchio di assi e travi bruciate, attorno alle rovine) | v01 | v01 (Meshy, 1932 tris, 1,8 m, texture 512 scurita) | n/a | modello ok |
 | music_base | audio/music/base | a (orchestrale fantasy: corno, archi, coro maschile) | n/a | v01 (ACE-Step 1.5 XL turbo, 150 s, OGG q6 -16 LUFS; origine nel .txt) | n/a | completo |
 | music_base | audio/music/base | b (orchestrale fantasy: violoncello, coro femminile, arpa) | n/a | v01 (come a) | n/a | completo |
 | music_pine_forest | audio/music/pine_forest | a (ambient orchestrale: archi tenuti, violoncello, coro lontano, senza percussioni) | n/a | v01 (Google Lyria dall'app Gemini, 199 s, OGG q6 -16 LUFS; prompt nel .txt) | n/a | completo |

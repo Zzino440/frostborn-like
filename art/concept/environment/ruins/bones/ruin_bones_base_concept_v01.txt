@@ -1,0 +1,8 @@
+the old bleached remains of a large elk lying on the ground: a big weathered elk skull lying on its side with one broad antler still attached and the other broken off, a curved row of a few loose rib bones and a long leg bone lying beside it, pale grey-ivory dry bone with cracks and dirt stains, no flesh, no blood, flat low arrangement, simple chunky shapes, no ground, no grass, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 74531
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 54c460b9-942b-44fa-a919-5cc911111186
+file: comfy/output/frostborn-like/ruin_bones_0000N_.png (candN)
+scelto: cand3
+file: comfy/output/frostborn-like/ruin_bones_00003_.png

@@ -54,6 +54,17 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 
 Traguardi (lavoro attivo, `balance_report.gd` → `BALANCE ok`): attrezzi di pietra 2 min, stanza 2×2 e baule 5,9 min, banco e fucina 5,6 min, piccone di ferro 7,1 min (+ 7,5 min di fucina), accetta e spada 15 min.
 
+## Bottino delle rovine (2026-12-18)
+
+Baule nel 35% delle rovine (1–2 a visita, `docs/world.md` → «Mappe più vive»): ~0,5 bauli a visita. Solo risorse lavorate (il valore è il lavoro attivo più l'attesa alla stazione risparmiata), e solo di materiali della zona (regola 2: niente ferro né cuoio prima della Pietraia).
+
+| Zona | Dentro | Valore medio di un baule | A visita |
+|---|---|---|---|
+| Bosco di pini | 2–4 assi | 27 s attivi (+45 s di banco) | ~14 s |
+| Pietraia | 2–4 assi; cuoio 1 al 40%; lingotto 1 al 15% | 55 s attivi (+~90 s di stazioni), al massimo 146 s | ~29 s |
+
+Una visita rende diversi minuti di lavoro attivo nel materiale della zona: il baule ne è pochi punti percentuali, un premio per la deviazione e non una scorciatoia. Tabelle in `ZoneProps` delle scene delle zone.
+
 ## Come si tara un contenuto nuovo
 
 1. Risorsa grezza nuova → prezzo in `PRICES` (da colpi, scarsità della zona, rischio).

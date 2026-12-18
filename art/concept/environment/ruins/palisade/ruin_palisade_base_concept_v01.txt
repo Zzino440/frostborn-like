@@ -1,0 +1,7 @@
+short broken section of an old abandoned viking palisade wall, a straight row of seven thick vertical tree-trunk logs with sharpened pointed tops, tied together with old rope to one horizontal log beam, several logs broken off at different heights with splintered tops, one gap where a log is missing, two broken logs fallen and lying on the ground in front of the row, the whole section leaning slightly, grey-brown weathered old wood with moss at the base, no fire, simple chunky shape, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 69559
+batch: 4
+workflow: klein4b_t2i
+prompt_id: bf43f537-7d32-43d6-85ae-f291c9b7f1e0
+origine: cand1
+file: comfy/output/frostborn-like/ruin_palisade_00001_.png

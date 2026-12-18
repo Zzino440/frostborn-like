@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/ground_rock"
+        "frostborn-like/plant_bush_clump"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image, bare weathered grey limestone bedrock surface, flat rough stone with fine cracks and shallow pits, subtle tonal variation in cool light and mid grey with faint ochre stains, a few tiny pale lichen spots, no plants, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow"
+        "a dense clump of wild juniper foliage seen straight from above, top-down orthographic view, a roughly round irregular mass of many crowded short twigs thickly covered in short needles, no stem, no trunk, no wood visible, the outline is ragged and spiky all around with many small needle tips sticking out on every side, small white gaps near the edges, darker green in the middle and lighter yellow-green needle tips at the edges, a few small dull brown dry patches, dull olive green and dark green, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse lighting, no cast shadows, isolated on pure white background, no text, no snow"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        284617,
+        81529,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              284617,
+              81529,
               "fixed"
             ]
           },

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/ruins/ruin_chest.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/chest/build_chest_wood_model_v01.glb" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/darkworld/chest/chest_lid_open_01.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/darkworld/chest/chest_lid_close_01.ogg" id="4"]
+[ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="5"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_container.tres" id="6"]
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(0.85, 0.7, 0.65)
+
+[node name="RuinChest" type="StaticBody3D" node_paths=PackedStringArray("lid")]
+script = ExtResource("1")
+lid = NodePath("Model/Lid")
+open_sound = ExtResource("3")
+close_sound = ExtResource("4")
+metadata/surface = &"wood"
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("shape0")
+
+[node name="MapMarker" type="Node3D" parent="."]
+script = ExtResource("5")
+icon = ExtResource("6")

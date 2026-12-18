@@ -1,0 +1,21 @@
+== concept di partenza (cand3)
+ruins of a small abandoned viking hut, seen slightly from above so the inside is visible: a rectangular foundation of rough grey dry-stone walls without mortar, about twice as wide as it is deep, one corner still standing waist high, the other walls collapsed into low uneven rubble with fallen stones scattered around, no roof left, two or three thick old wooden roof beams of dark weathered fire-darkened wood fallen inside, one leaning diagonally against the standing corner, a small broken piece of collapsed turf roof lying on one side, a few tufts of grass growing between the stones, no fire, no embers, no glow, no smoke, simple chunky shape, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 63196
+batch: 4
+workflow: klein4b_t2i
+prompt_id: fe75367a-32dd-430b-98b3-2724f81872bc
+
+== ritocco 1: crollo del muro davanti (cand6, seed 5202)
+The front right stone wall of the ruin, the wall closest to the viewer on the right side, has collapsed in its middle: replace the middle part of that wall with a low heap of fallen loose grey stones spilling outward onto the ground, leaving a wide gap in that wall. Keep the tall standing corner on the left, the dark wooden beams, the piece of turf and the grass exactly as they are. Keep everything else exactly the same: same shape, pose, colors, lighting and background.
+origine: ruin_hut_base_concept_cand3.png
+seed: 5101 (cand5, prompt_id 29f8c8c4), 5202 (cand6, 8a175523), 5303 (cand7, 76a2ddec)
+workflow: klein4b_edit
+file: comfy/output/frostborn-like/ruin_hut_edit_0000N_.png
+
+== ritocco 2: pietre irregolari (cand10, seed 7303)
+Change only the stonework of the walls: rebuild them as rough irregular dry-stone masonry, uneven flat and rounded field stones of many different sizes and shapes stacked without mortar, with irregular gaps, instead of regular rectangular brick-like blocks. Keep the walls exactly the same height, outline and position, keep the tall corner on the left, the collapsed gap with the heap of fallen stones at the front, the dark wooden beams, the piece of turf and the grass exactly as they are. Keep everything else exactly the same: same shape, pose, colors, lighting and background.
+origine: ruin_hut_base_concept_cand6.png (crollo, seed 5202)
+seed: 7101 (cand8, prompt_id 8aeb8500), 7202 (cand9, 6c1cde08), 7303 (cand10, 031abc4f)
+workflow: klein4b_edit
+file: comfy/output/frostborn-like/ruin_hut_edit2_0000N_.png
+file: comfy/output/frostborn-like/ruin_hut_edit2_00003_.png

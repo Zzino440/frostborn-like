@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/tool_axe_iron_edit2"
+        "frostborn-like/ruin_hut_edit2"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "tool_axe_iron_concept_v01.png",
+        "ruin_hut_base_concept_cand6.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Change only the color of the small metal collar band with two rivets, just under the axe blade, to warm golden bronze, polished and slightly shiny. Change the leather wrapping of the grip near the bottom of the handle to dark red dyed leather. The whole wooden handle stays the same brown wood, it is not metal and not gold. The iron axe blade stays bright steel grey. Keep everything else exactly the same: same shape, pose, colors, lighting and background.",
-        8303
+        "Change only the stonework of the walls: rebuild them as rough irregular dry-stone masonry, uneven flat and rounded field stones of many different sizes and shapes stacked without mortar, with irregular gaps, instead of regular rectangular brick-like blocks. Keep the walls exactly the same height, outline and position, keep the tall corner on the left, the collapsed gap with the heap of fallen stones at the front, the dark wooden beams, the piece of turf and the grass exactly as they are. Keep everything else exactly the same: same shape, pose, colors, lighting and background.",
+        7303
       ]
     }
   ],

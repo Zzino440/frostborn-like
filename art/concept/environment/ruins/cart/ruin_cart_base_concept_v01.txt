@@ -1,0 +1,14 @@
+== concept di partenza (cand1)
+broken abandoned viking wooden hand cart, two-wheeled cart with a flat plank bed and low plank sides, one large wooden spoked wheel broken off and lying flat on the ground beside the cart, so the cart is tilted down on that side with its corner resting on the ground, the other wheel still attached, two long wooden pulling shafts resting on the ground in front, some planks of the side broken, one torn empty cloth sack lying in the cart bed, grey-brown weathered old wood with rusty dark iron bands on the wheel, no animal, no person, simple chunky shape, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 91009
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 5128e66c-b69e-482f-9028-269776191d23
+
+== ritocco: tolto il timone staccato (cand5, seed 6101)
+Erase the single loose wooden pole lying alone on the ground at the bottom of the image, in front of the cart, and fill that area with the same flat light grey as the rest of the background. Keep the cart, both wheels, the broken left wheel, the shaft under the cart and the sack exactly as they are. Keep everything else exactly the same: same shape, pose, colors, lighting and background.
+origine: ruin_cart_base_concept_cand1.png
+seed: 6101 (cand5, prompt_id 3880bf6d), 6202 (cand6, 98be50fa), 6303 (cand7, 01696846)
+workflow: klein4b_edit
+file: comfy/output/frostborn-like/ruin_cart_edit_0000N_.png
+file: comfy/output/frostborn-like/ruin_cart_edit_00001_.png

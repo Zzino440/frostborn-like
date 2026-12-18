@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/ruins/cart/ruin_cart_base_model_v01.glb" id="1"]
+
+[sub_resource type="BoxShape3D" id="bed"]
+size = Vector3(2.2, 1.4, 2.3)
+
+[node name="RuinCart" type="StaticBody3D"]
+metadata/radius = 2.2
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Bed" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.7, -0.35)
+shape = SubResource("bed")
+
+[node name="ChestSpot" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.65, 0, -0.4)

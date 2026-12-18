@@ -1,0 +1,7 @@
+origine: art/concept/environment/plants/mushroom/plant_mushroom_base_concept_v01.png (upload Meshy 01a28ac5c2aa73669944f5d6fb547253.png)
+forma: Meshy image_to_3d meshy-t3-preview, quad, target_polycount 400, standard, senza texture (10 cr), task 01a28ac6-08ed-71f6-b7db-e8f919599cd6, file: comfy/output/meshy/plant_mushroom_shape_19599cd6.glb
+texture: Meshy texture_model meshy-7, PBR, 2k, immagine = concept (10 cr), task 01a28ac6-8fa8-7245-a866-964a371358fc, file: comfy/output/meshy/plant_mushroom_tex_371358fc.glb
+finitura: finish_model.py 0.35 --no-upright, slim_model.py --tex 256
+cand1: 1138 tris, 0,35 x 0,21 x 0,33 m, texture 256, 0,1 MB
+red cand1: stessa forma e texture del base cand1, cappelli ricolorati con tools/blender/recolor_caps.py (rosso 0.62,0.08,0.05, 70 puntini bianchi, seed 1), poi finish_model 0.35 --no-upright e slim --tex 256; 0 crediti
+approvato: red cand1 come v01 (2026-12-18): variante rossa a puntini bianchi del base v01 (recolor_caps.py), 0 crediti

@@ -1,0 +1,7 @@
+origine: art/concept/environment/ruins/bones/ruin_bones_base_concept_v01.png (upload Meshy 01a28aca13717264afacd35e417f748b.png)
+forma: Meshy image_to_3d meshy-t3-preview, quad, target_polycount 750, standard, senza texture (10 cr), task 01a28aca-5b9e-738b-b819-ec57858f7c84, file: comfy/output/meshy/ruin_bones_shape_858f7c84.glb
+texture: Meshy texture_model meshy-7, PBR, 2k, immagine = concept (10 cr), task 01a28aca-cff1-70f6-a20a-594907e54523, file: comfy/output/meshy/ruin_bones_tex_07e54523.glb
+finitura: finish_model.py 1.4 --no-upright, slim_model.py --tex 512
+cand1: 2094 tris, 1,40 x 1,11 x 0,84 m (le corna arrivano a 0,84), texture 512, 0,3 MB
+cand2: texture grezza del cand1 scurita e ingiallita (colore x 0.72,0.66,0.55; script art/blender/environment/ruins/bones/darken_bones.py), poi finish 1.4 --no-upright e slim --tex 512; 0 crediti
+approvato: cand2 come v01 (2026-12-18); risultato 2094 tris, 1,40 x 1,11 x 0,84 m, texture 512; collisione: nessuna (oggetto basso, si attraversa)

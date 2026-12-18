@@ -47,5 +47,6 @@ Mostra prima/dopo (SendUserFile) e dì se qualcosa oltre alla modifica è cambia
   del capo mantenendo la luce (`leather_fingers.py`, archiviato con le viste del `raider`), poi un edit che pulisce solo
   i bordi («the hands keep exactly the same shape, size, pose and finger positions»).
 - L'edit non cambia le proporzioni dell'oggetto (provato sul pino: "più alto e slanciato" e "giovane e piccolo" restituiscono l'immagine quasi identica). Funziona per togliere/sostituire parti (pino secco, pino spezzato). Per una variante con proporzioni diverse usare `asset-concept` (t2i) con la descrizione del concept base adattata.
+- Cambiare la muratura di tutti i muri (capanna `ruin_hut`, 2026-12-18: da blocchi a mattone a «rough irregular dry-stone»): i blocchi diventano solo più piccoli e vari, non pietra a secco vera, e 2 seed su 3 cambiano anche il colore (bruno, rosato) nonostante la frase di conservazione. Tenere il seed che resta grigio; per una forma davvero diversa serve un t2i nuovo. Il crollo di un tratto di muro («replace the middle part of that wall with a low heap of fallen loose stones») invece riesce in 3 seed su 3.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

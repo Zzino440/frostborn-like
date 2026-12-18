@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/ruins/planks/ruin_planks_base_model_v01.glb" id="1"]
+
+[sub_resource type="BoxShape3D" id="pile_shape"]
+size = Vector3(1.2, 0.55, 1.3)
+
+[node name="RuinPlanks" type="StaticBody3D"]
+metadata/radius = 0.9
+metadata/surface = &"wood"
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)
+shape = SubResource("pile_shape")

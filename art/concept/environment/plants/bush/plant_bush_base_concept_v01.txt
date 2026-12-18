@@ -1,0 +1,17 @@
+a low wide wild juniper shrub shaped like a flattened mound, twice as wide as it is tall, knee height, the foliage reaches all the way down to the ground and completely hides the base, no trunk, no roots, no bare branches visible, made of a few big chunky irregular clumps of dull olive-green and dark green needle foliage with small gaps between the clumps, some dull brown dry patches, uneven lumpy outline, not a sphere, no flowers, no berries, simple chunky shape, no ground, no grass, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 96753
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 1f2cdff2-2aee-4264-a243-138bb1a9ee5f
+file: comfy/output/frostborn-like/plant_bush_v2_0000N_.png (candN)
+scelto: cand2
+file: comfy/output/frostborn-like/plant_bush_v2_00002_.png
+prima prova scartata (palla bluastra, radici scoperte): prompt_v1.txt, seed 52318
+
+== prima prova scartata ==
+a low dense round wild juniper bush, knee height and wider than tall, made of a few big chunky rounded clumps of dark blue-green needle foliage packed together with no gaps, a few short dry grey twigs poking out at the bottom, some dull brown dry patches, compact solid silhouette like a mound, no flowers, no berries, no trunk visible, simple chunky shape, no ground, no grass, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 52318
+batch: 4
+workflow: klein4b_t2i
+prompt_id: f3e65593-366f-4a1a-8e91-522bd5c509df
+file: comfy/output/frostborn-like/plant_bush_0000N_.png (candN)

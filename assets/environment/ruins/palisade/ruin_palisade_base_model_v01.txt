@@ -1,0 +1,10 @@
+origine: art/concept/environment/ruins/palisade/ruin_palisade_base_concept_v01.png
+via: Meshy (2026-12-18, 20 crediti)
+forma: image_to_3d meshy-t3-preview, topology quad, target_polycount 1500, should_texture false, geometry_resolution standard; task 01a28a7d-20ea-70b3-8338-67a3ff1ccbe8 (10 cr)
+texture: texture_model meshy-7, enable_pbr true, 2k, texture_image_upload_id = concept; task 01a28a7f-704d-76a2-bc78-5beb50d8a1ca (10 cr)
+finitura: finish_model.py 3.5 --no-upright; slim_model.py --tex 512
+risultato: 3545 tris, 3,50 x 1,48 x 1,98 m (lungo x profondo x alto), texture 512 (colore + ORM + normal), 0,4 MB
+cand1: file: comfy/output/meshy/ruin_palisade_tex_50d8a1ca.glb (forma senza texture: ruin_palisade_shape_ff1ccbe8.glb)
+cand2: cand1 con il verde della base portato a terra bruno-grigia, ~30% di chiazze di muschio: tools/blender/tint_moss.py (default --keep 0.3 --earth 0.32,0.29,0.25); richiesta dell'utente: base verde stonava su ghiaia
+approvato: cand2 come v01 (2026-12-18); niente versione alta: le rovine non hanno icona
+collisione: da fare nella scena (nocciolo dei pali, i tronchi a terra fuori)

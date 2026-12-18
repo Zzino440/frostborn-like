@@ -1,0 +1,9 @@
+origine: art/concept/environment/ruins/hut/ruin_hut_base_concept_v01.png
+via: Meshy (2026-12-18, 20 crediti)
+forma: image_to_3d meshy-t3-preview, topology quad, target_polycount 2500, should_texture false, geometry_resolution standard; task 01a28a85-e9da-73a0-bf98-acfed13ed3bb (10 cr); uscita 6784 tris (sopra i 5000 chiesti)
+texture: texture_model meshy-7, enable_pbr true, 2k, texture_image_upload_id = concept; task 01a28a86-8be3-779e-941f-ef7f6876d186 (10 cr)
+finitura: finish_model.py 4.0 --no-upright; slim_model.py --tex 1024
+cand1: 3,60 x 4,00 x 1,91 m; file: comfy/output/meshy/ruin_hut_tex_6876d186.glb (forma senza texture: ruin_hut_shape_d13ed3bb.glb)
+cand2: cand1 schiacciato in altezza a 1,60 m (x0,836, script scale_z nello scratchpad: vertici in Z dal piede); 6784 tris, texture 1024, 0,9 MB; senza pavimento (dentro si vede il terreno)
+approvato: cand2 come v01 (2026-12-18); 6784 tris tenuti (sopra il budget di 6000, ok dell'utente: oggetti opachi nel rumore delle misure, 1-2 per zona); niente versione alta: le rovine non hanno icona
+collisione: da fare nella scena (muri come box, varco del crollo libero, interno percorribile)

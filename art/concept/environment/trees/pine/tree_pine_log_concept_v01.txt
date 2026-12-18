@@ -1,0 +1,8 @@
+a long fallen old nordic pine log lying horizontally on its side, about as long as two men are tall and as thick as a man's thigh, one end broken off with jagged torn splinters, the other end a rough old rotten cut, rough cracked dark brown bark peeling off in places showing pale grey weathered wood underneath, two short snapped-off branch stubs, a few small patches of dark green moss on the top, no needles, no leaves, simple chunky shape, no ground, no grass, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 41207
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 0ccc4345-adac-448f-b5fa-fe32223c7125
+file: comfy/output/frostborn-like/tree_pine_log_0000N_.png (candN)
+scelto: cand1
+file: comfy/output/frostborn-like/tree_pine_log_00001_.png

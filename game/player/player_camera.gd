@@ -3,8 +3,8 @@ extends Camera3D
 ## Nodo separato dal personaggio, così non ruota quando lui si gira.
 
 @export var target: Node3D
-@export var pitch_deg := 55.0          ## inclinazione verso il basso
-@export var distance := 14.5           ## inquadratura tarata sul riferimento dell'utente: PG alto ~1/9 dello schermo
+@export var pitch_deg := 50.0          ## inclinazione verso il basso
+@export var distance := 12.5           ## inquadratura tarata sul riferimento dell'utente (2026-12-18): PG alto ~15% dello schermo
 @export var min_distance := 5.0
 @export var max_distance := 30.0
 @export var follow_speed := 8.0        ## più alto = segue più stretto
