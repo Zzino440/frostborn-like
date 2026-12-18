@@ -7,6 +7,15 @@ uniform vec4 color : source_color = vec4(0.89, 0.635, 0.29, 1.0);
 uniform float dashes = 14.0;
 uniform float spin = 0.08;             // giri al secondo
 uniform float fade = 1.0;              // 1 = pieno, meno = bersaglio a terra
+// Altezza del terreno sotto ogni vertice della griglia 9×9 (TargetRing.GRID), rispetto all'origine dell'anello:
+// l'anello si piega su dossi e pendenze invece di esserne tagliato.
+uniform float heights[81];
+uniform float size = 1.3;              // TargetRing.SIZE
+
+void vertex() {
+	ivec2 g = ivec2(round((VERTEX.xz / size + 0.5) * 8.0));
+	VERTEX.y = heights[g.y * 9 + g.x];
+}
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;

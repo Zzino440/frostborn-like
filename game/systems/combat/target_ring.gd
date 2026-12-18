@@ -2,24 +2,33 @@ class_name TargetRing
 extends MeshInstance3D
 ## Anello a terra sotto il bersaglio agganciato: lo segue finché c'è, più tenue se il bersaglio è a terra (vita 0).
 ## Lo stesso anello segna anche il contenitore a portata (cadavere da saccheggiare): `follow_body`.
+## Griglia 9×9 piegata sull'altezza del terreno (lo shader alza ogni vertice): dossi e pendenze non lo tagliano.
+## Bersaglio staccato dal terreno (su un pavimento della base): anello piatto ai suoi piedi.
 
 const SIZE := 1.3                      ## diametro in metri
 const LIFT := 0.04                     ## sopra il terreno, contro lo z-fighting
+const GRID := 9                        ## vertici per lato (heights[81] nello shader)
+const OFF_GROUND := 0.3                ## piedi più alti del terreno di così: è su un pavimento, anello piatto
 
 var _target: Health
 var _body: Node3D                      ## seguito senza vita (contenitore): sempre pieno
 var _material := ShaderMaterial.new()
+var _heights := PackedFloat32Array()
 
 
 func _init() -> void:
 	top_level = true
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var quad := QuadMesh.new()
-	quad.size = Vector2(SIZE, SIZE)
-	quad.orientation = PlaneMesh.FACE_Y
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(SIZE, SIZE)
+	plane.subdivide_width = GRID - 2
+	plane.subdivide_depth = GRID - 2
 	_material.shader = preload("res://game/systems/combat/target_ring.gdshader")
-	quad.material = _material
-	mesh = quad
+	_material.set_shader_parameter(&"size", SIZE)
+	plane.material = _material
+	mesh = plane
+	custom_aabb = AABB(Vector3(-SIZE, -2.0, -SIZE), Vector3(SIZE, 2.0, SIZE) * 2.0)   # i vertici si spostano nello shader
+	_heights.resize(GRID * GRID)
 	hide()
 
 
@@ -44,4 +53,21 @@ func _process(_delta: float) -> void:
 			follow(null)
 		return
 	global_position = _body.global_position + Vector3.UP * LIFT
+	_fit_terrain()
 	_material.set_shader_parameter(&"fade", 0.4 if is_instance_valid(_target) and not _target.is_alive() else 1.0)
+
+
+func _fit_terrain() -> void:
+	var map := get_tree().get_first_node_in_group(&"game_map")
+	var data: Terrain3DData = map.terrain.data if map else null
+	var ground := data.get_height(global_position) if data else NAN
+	var flat := is_nan(ground) or global_position.y - LIFT - ground > OFF_GROUND
+	for gz in GRID:
+		for gx in GRID:
+			var h := 0.0
+			if not flat:
+				var local := Vector3((gx / (GRID - 1.0) - 0.5) * SIZE, 0.0, (gz / (GRID - 1.0) - 0.5) * SIZE)
+				var y := data.get_height(global_transform * local)
+				h = 0.0 if is_nan(y) else y + LIFT - global_position.y
+			_heights[gz * GRID + gx] = h
+	_material.set_shader_parameter(&"heights", _heights)
