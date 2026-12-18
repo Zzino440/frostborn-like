@@ -6,6 +6,12 @@
 [ext_resource type="Resource" path="res://data/recipes/recipe_tool_pickaxe_base.tres" id="4"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_tool_axe_base.tres" id="5"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_weapon_spear_base.tres" id="6"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_res_plank_base.tres" id="r_recipe_res_plank_base"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_res_leather_base.tres" id="r_recipe_res_leather_base"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_res_ingot_iron_base.tres" id="r_recipe_res_ingot_iron_base"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_tool_pickaxe_iron.tres" id="r_recipe_tool_pickaxe_iron"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_tool_axe_iron.tres" id="r_recipe_tool_axe_iron"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_weapon_sword_steel.tres" id="r_recipe_weapon_sword_steel"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="7"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="8"]
 [ext_resource type="AudioStream" path="res://game/ui/crafting/craft_work_whittle.tres" id="9"]
@@ -49,7 +55,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
-recipes = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6")])
+recipes = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("r_recipe_res_plank_base"), ExtResource("r_recipe_res_leather_base"), ExtResource("r_recipe_res_ingot_iron_base"), ExtResource("r_recipe_tool_pickaxe_iron"), ExtResource("r_recipe_tool_axe_iron"), ExtResource("r_recipe_weapon_sword_steel")])
 
 [node name="Dim" type="TextureRect" parent="."]
 layout_mode = 1

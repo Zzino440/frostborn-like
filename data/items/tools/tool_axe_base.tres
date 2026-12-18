@@ -14,3 +14,4 @@ description = "Abbatte gli alberi."
 icon = ExtResource("2")
 held_scene = ExtResource("3")
 action = ExtResource("4")
+tool_family = 2

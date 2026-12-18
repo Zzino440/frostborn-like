@@ -3,7 +3,8 @@ extends Marker3D
 ## Recinto della base (docs/gameplay.md → "Costruzione della base"): griglia di `cells`×`cells` caselle da CELL m
 ## centrata su questo nodo, alla sua quota (radura spianata da bake_base_draft.gd --plot).
 ## Pavimenti sulle caselle, muri sui bordi (N = lato a -Z della casella, W = lato a -X) con un pavimento accanto,
-## bauli su una casella con pavimento (spot Vector3i(x, z, SPOT_CHEST), verso 0–3 di 90°, al massimo MAX_CHESTS).
+## bauli su una casella con pavimento (spot Vector3i(x, z, SPOT_CHEST), verso 0–3 di 90°, al massimo MAX_CHESTS),
+## stazioni (banco, fucina) su una casella libera, una per tipo (spot Vector3i(x, z, SPOT_STATION), verso come i bauli).
 ## La scelta di casella e bordo è matematica di griglia sul piano del recinto, non fisica.
 ## Stato salvato da SaveGame (parte `base`): pezzi {piece, cell, edge, data}; `data` terrà il contenuto dei bauli.
 ## Personaggio nuovo (nessun pezzo salvato) = `starter_layout`, la casetta iniziale.
@@ -20,6 +21,7 @@ const EDGE_N := 0
 const EDGE_W := 1
 const SPOT_CHEST := 2            ## terza componente dello spot di un baule: Vector3i(x, z, SPOT_CHEST)
 const MAX_CHESTS := 4
+const SPOT_STATION := 3          ## terza componente dello spot di una stazione
 
 @export var cells := 12
 @export var pieces: Array[BuildPieceData] = []   ## tutto quello che si costruisce, nell'ordine del pannello
@@ -36,6 +38,7 @@ const MAX_CHESTS := 4
 var floors: Dictionary[Vector2i, Node3D] = {}
 var walls: Dictionary[Vector3i, Node3D] = {}    ## (x, z, EDGE_N | EDGE_W)
 var chests: Dictionary[Vector3i, Node3D] = {}   ## (x, z, SPOT_CHEST); verso nella meta `turn`
+var stations: Dictionary[Vector3i, Node3D] = {} ## (x, z, SPOT_STATION); CraftingStation, verso nella meta `turn`
 
 
 func _ready() -> void:
@@ -79,6 +82,15 @@ static func is_chest(spot: Variant) -> bool:
 	return spot is Vector3i and spot.z == SPOT_CHEST
 
 
+static func is_station(spot: Variant) -> bool:
+	return spot is Vector3i and spot.z == SPOT_STATION
+
+
+## Oggetto che sta su una casella (baule o stazione), non un muro.
+static func is_cell_object(spot: Variant) -> bool:
+	return is_chest(spot) or is_station(spot)
+
+
 func edge_transform(edge: Vector3i) -> Transform3D:
 	if edge.z == EDGE_N:
 		return Transform3D(Basis.IDENTITY, corner() + Vector3((edge.x + 0.5) * CELL, 0, edge.y * CELL))
@@ -94,12 +106,15 @@ func spot_at(piece: BuildPieceData, world: Vector3) -> Variant:
 		BuildPieceData.Kind.CHEST:
 			var cell := cell_at(world)
 			return Vector3i(cell.x, cell.y, SPOT_CHEST)
+		BuildPieceData.Kind.STATION:
+			var cell := cell_at(world)
+			return Vector3i(cell.x, cell.y, SPOT_STATION)
 	return edge_at(world)
 
 
-## `turn` (0–3, quarti di giro) conta solo per i bauli.
+## `turn` (0–3, quarti di giro) conta solo per bauli e stazioni.
 func spot_transform(spot: Variant, turn := 0) -> Transform3D:
-	if is_chest(spot):
+	if is_cell_object(spot):
 		return cell_transform(Vector2i(spot.x, spot.y), turn)
 	return cell_transform(spot) if spot is Vector2i else edge_transform(spot)
 
@@ -118,7 +133,7 @@ func check(piece: BuildPieceData, spot: Variant) -> String:
 ## Impronta del pezzo sul piano XZ (x, z globali): la casella, o il bordo con 0,3 m di spessore.
 func footprint(spot: Variant) -> Rect2:
 	var c := corner()
-	if spot is Vector2i or is_chest(spot):
+	if spot is Vector2i or is_cell_object(spot):
 		return Rect2(c.x + spot.x * CELL, c.z + spot.y * CELL, CELL, CELL)
 	if spot.z == EDGE_N:
 		return Rect2(c.x + spot.x * CELL, c.z + spot.y * CELL - 0.15, CELL, 0.3)
@@ -128,7 +143,7 @@ func footprint(spot: Variant) -> Rect2:
 ## Il punto (con un margine) sta sotto un pezzo costruito.
 func covers(world: Vector3, radius := 0.0) -> bool:
 	var p := Vector2(world.x, world.z)
-	for spots: Array in [floors.keys(), walls.keys(), chests.keys()]:
+	for spots: Array in [floors.keys(), walls.keys(), chests.keys(), stations.keys()]:
 		for spot in spots:
 			if footprint(spot).grow(radius).has_point(p):
 				return true
@@ -143,9 +158,12 @@ func reset_pieces() -> void:
 		node.queue_free()
 	for node in chests.values():
 		node.queue_free()
+	for node in stations.values():
+		node.queue_free()
 	floors.clear()
 	walls.clear()
 	chests.clear()
+	stations.clear()
 	_load({})
 
 
@@ -162,7 +180,19 @@ func _check_grid(piece: BuildPieceData, spot: Variant) -> String:
 			return "Occupato"
 		if not floors.has(cell):
 			return "Serve un pavimento"
+		if stations.has(Vector3i(cell.x, cell.y, SPOT_STATION)):
+			return "Occupato"
 		return "Massimo %d bauli" % MAX_CHESTS if chests.size() >= MAX_CHESTS else ""
+	if piece.kind == BuildPieceData.Kind.STATION:
+		var cell := Vector2i(spot.x, spot.y)
+		if not in_plot(cell):
+			return "Fuori dal recinto"
+		if stations.has(spot) or chests.has(Vector3i(cell.x, cell.y, SPOT_CHEST)):
+			return "Occupato"
+		for node in stations.values():
+			if node.get_meta(&"piece").id == piece.id:
+				return "Ne hai già uno"
+		return ""
 	if not edge_in_plot(spot):
 		return "Fuori dal recinto"
 	if walls.has(spot):
@@ -181,6 +211,9 @@ func place(piece: BuildPieceData, spot: Variant, turn := 0) -> void:
 	elif is_chest(spot):
 		chests[spot] = node
 		LootContainer.of(node).changed.connect(SaveGame.save_soon)   # il contenuto si salva come il resto della base
+	elif is_station(spot):
+		stations[spot] = node
+		(node as CraftingStation).changed.connect(SaveGame.save_soon)   # coda e uscita si salvano come il resto della base
 	else:
 		walls[spot] = node
 	if _map():
@@ -188,7 +221,7 @@ func place(piece: BuildPieceData, spot: Variant, turn := 0) -> void:
 	_changed()
 
 
-## Pezzo costruito sotto il punto: prima un muro se il dito è vicino al suo bordo, poi il baule, poi il pavimento.
+## Pezzo costruito sotto il punto: prima un muro se il dito è vicino al suo bordo, poi baule o stazione, poi il pavimento.
 func piece_at(world: Vector3) -> Variant:
 	var edge := edge_at(world)
 	var l := (world - corner()) / CELL
@@ -198,21 +231,28 @@ func piece_at(world: Vector3) -> Variant:
 	var cell := cell_at(world)
 	if chests.has(Vector3i(cell.x, cell.y, SPOT_CHEST)):
 		return Vector3i(cell.x, cell.y, SPOT_CHEST)
+	if stations.has(Vector3i(cell.x, cell.y, SPOT_STATION)):
+		return Vector3i(cell.x, cell.y, SPOT_STATION)
 	return cell if floors.has(cell) else null
 
 
-## "" = si può smantellare; altrimenti il motivo. Baule solo vuoto; pavimento non sotto un baule.
+## "" = si può smantellare; altrimenti il motivo. Baule solo vuoto, stazione senza coda né uscita;
+## pavimento non sotto un baule o una stazione.
 func removal_block(spot: Variant) -> String:
 	if is_chest(spot):
 		return "" if LootContainer.of(chests[spot]).is_empty() else "Svuota il baule"
+	if is_station(spot):
+		return "" if (stations[spot] as CraftingStation).is_idle() else "Svuota la stazione"
 	if spot is Vector2i and chests.has(Vector3i(spot.x, spot.y, SPOT_CHEST)):
 		return "C'è un baule"
+	if spot is Vector2i and stations.has(Vector3i(spot.x, spot.y, SPOT_STATION)):
+		return "C'è una stazione"
 	return ""
 
 
 ## Pezzi che smantellare `spot` toglierebbe: lui e, per un pavimento, i muri che restano senza pavimento accanto.
 func removal(spot: Variant) -> Array:
-	if spot is Vector3i:   # muro o baule
+	if spot is Vector3i:   # muro, baule o stazione
 		return [spot]
 	var rest := floors.duplicate()
 	rest.erase(spot)
@@ -274,6 +314,8 @@ func remove(spot: Variant) -> void:
 			floors.erase(s)
 		elif is_chest(s):
 			chests.erase(s)
+		elif is_station(s):
+			stations.erase(s)
 		else:
 			walls.erase(s)
 	_changed()
@@ -282,6 +324,8 @@ func remove(spot: Variant) -> void:
 func node_at(spot: Variant) -> Node3D:
 	if is_chest(spot):
 		return chests.get(spot)
+	if is_station(spot):
+		return stations.get(spot)
 	return floors.get(spot) if spot is Vector2i else walls.get(spot)
 
 
@@ -296,6 +340,11 @@ func to_dict() -> Dictionary:
 		var node := chests[spot]
 		out.append({"piece": String(node.get_meta(&"piece").id), "cell": [spot.x, spot.y],
 				"data": {"items": LootContainer.of(node).to_save(), "turn": int(node.get_meta(&"turn"))}})
+	for spot in stations:
+		var node := stations[spot]
+		var data: Dictionary = (node as CraftingStation).to_save()
+		data["turn"] = int(node.get_meta(&"turn"))
+		out.append({"piece": String(node.get_meta(&"piece").id), "cell": [spot.x, spot.y], "data": data})
 	return {"pieces": out}
 
 
@@ -318,10 +367,14 @@ func _load(base: Dictionary) -> void:
 		var data: Dictionary = entry.get("data", {}) if entry.get("data") is Dictionary else {}
 		if piece.kind == BuildPieceData.Kind.CHEST:
 			spot = Vector3i(int(c[0]), int(c[1]), SPOT_CHEST)
+		elif piece.kind == BuildPieceData.Kind.STATION:
+			spot = Vector3i(int(c[0]), int(c[1]), SPOT_STATION)
 		if _check_grid(piece, spot) == "":   # solo la griglia: lo stato del mondo si ripristina dopo (GameMap)
 			place(piece, spot, int(data.get("turn", 0)) % 4)
 			if is_chest(spot) and data.get("items") is Array:
 				LootContainer.of(chests[spot]).load_saved(data["items"])
+			elif is_station(spot):
+				(stations[spot] as CraftingStation).load_saved(data)
 
 
 func _map() -> GameMap:

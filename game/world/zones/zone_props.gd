@@ -4,6 +4,8 @@ extends Node3D
 ## con un seed nuovo (docs/world.md → «Zone che si azzerano»). Stesse regole della bozza della base
 ## (tools/godot/bake_base_draft.gd): Poisson con distanza minima, gruppetti dal rumore, pini 60/20/20, metà delle rocce
 ## ai piedi di un albero, niente sul punto di partenza. Gruppi `Trees`, `Rocks`, `Pickups` come nella base (GameMap).
+## Quali minerali ci sono lo dice la zona (`ore_rocks`, `ore_chance`): bosco di pini solo calcare, Pietraia anche ferro
+## (docs/gameplay.md → «Stazioni e metallo»).
 
 const TREES := [
 	preload("res://game/world/tree_pine/tree_pine.tscn"),
@@ -11,15 +13,15 @@ const TREES := [
 	preload("res://game/world/tree_pine/tree_pine_broken.tscn"),
 ]
 const ROCK := preload("res://game/world/rock/rock.tscn")
-const ROCK_IRON := preload("res://game/world/rock/rock_iron.tscn")
-const ROCK_COPPER := preload("res://game/world/rock/rock_copper.tscn")
 const PICKUP_BRANCH := preload("res://game/world/pickup/pickup_branch.tscn")
 const PICKUP_STONE := preload("res://game/world/pickup/pickup_stone.tscn")
 
 @export var half := 20.0              ## fin dove si mettono le cose (m dal centro): l'inizio della nebbia
 @export var tree_min_dist := 5.5
 @export var tree_tries := 2000
-@export var rocks := 10               ## una su cinque di ferro e una su cinque di rame
+@export var rocks := 10
+@export var ore_rocks: Array[PackedScene] = []   ## giacimenti di minerale della zona (rock_iron.tscn…); vuoto = solo calcare
+@export_range(0.0, 1.0) var ore_chance := 0.0    ## quota delle rocce che sono giacimenti di minerale
 @export var pickups := 24
 @export var spawn_clear := 4.0        ## raggio libero attorno al punto di partenza
 
@@ -70,7 +72,8 @@ func _place_rocks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 			p = trees[rng.randi() % trees.size()] + Vector3(cos(a), 0, sin(a)) * rng.randf_range(1.0, 2.2)
 		if _flat(p - spawn) < spawn_clear or _near(p, trees, 0.9):
 			continue
-		_add(group, ROCK_IRON if placed % 5 == 1 else ROCK_COPPER if placed % 5 == 3 else ROCK, p, data, rng)
+		var ore := not ore_rocks.is_empty() and rng.randf() < ore_chance
+		_add(group, ore_rocks[rng.randi() % ore_rocks.size()] if ore else ROCK, p, data, rng)
 		placed += 1
 
 

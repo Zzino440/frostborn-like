@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"res_leather_base"
+display_name = "Cuoio"
+description = "Pelle di lupo conciata al banco: impugnature e lacci per gli oggetti di ferro."
+max_stack = 100

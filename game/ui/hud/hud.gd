@@ -43,7 +43,7 @@ func _ready() -> void:
 	%Cheat.pressed.connect(_toggle.bind(_cheat, true))
 	_build.visibility_changed.connect(_on_build_toggled)
 	%Backpack.pressed.connect(_toggle.bind(_inventory, true))
-	%Crafting.pressed.connect(_toggle.bind(_crafting, true))
+	%Crafting.pressed.connect(_open_crafting.bind(null))
 	%Settings.pressed.connect(_toggle.bind(_settings, true))
 	%Build.pressed.connect(_toggle.bind(_build, true))
 	for panel: Control in [_inventory, _crafting, _settings, _loot]:
@@ -118,7 +118,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_I, KEY_TAB:
 			_toggle(_inventory, not _inventory.visible)
 		KEY_C:
-			_toggle(_crafting, not _crafting.visible)
+			if _crafting.visible:
+				_toggle(_crafting, false)
+			else:
+				_open_crafting(null)
 		KEY_B:
 			_toggle(_build, not _build.visible)
 		KEY_F1:
@@ -243,11 +246,21 @@ func _toggle(panel: Control, open: bool) -> void:
 	panel.visible = open
 
 
-## Il PG si è chinato sul contenitore: si apre il Bottino e il pulsante tenuto premuto non lo riapre di continuo.
+## Il PG si è chinato sul contenitore: si apre il Bottino (o, per una stazione, il Crafting con le sue ricette)
+## e il pulsante tenuto premuto non lo riapre di continuo.
 func _open_loot(loot: LootContainer) -> void:
 	_player.gathering = false
+	if loot.get_parent() is CraftingStation:
+		_open_crafting(loot.get_parent())
+		return
 	_toggle(_loot, true)                          # prima: chiudere il pannello toglie il contenitore
 	_loot.open(loot)
+
+
+## Crafting sulle ricette della stazione (null = quelle senza stazione: pulsante e tasto C).
+func _open_crafting(station: CraftingStation) -> void:
+	_crafting.use_station(station)
+	_toggle(_crafting, true)
 
 
 ## Costruzione aperta o chiusa: via i comandi di gioco, PG fermo.
@@ -290,6 +303,6 @@ func _refresh() -> void:
 	var shown := tool != null or by_hand
 	_gather.visible = (shown or (_gather.visible and _player.gathering)) and not _build.visible
 	if shown:
-		_gather.icon = HAND_ICON if by_hand else tool.icon
+		_gather.icon = HAND_ICON if by_hand else (tool.icon if tool.icon else _player.target.tool.icon)   # oggetto senza icona ancora: quella della famiglia
 	if not _gather.visible:
 		_player.gathering = false  # il bersaglio è sparito sotto il dito: button_up potrebbe non arrivare

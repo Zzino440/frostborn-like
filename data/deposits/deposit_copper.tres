@@ -17,4 +17,5 @@ ore_small_model = ExtResource("6")
 drop = ExtResource("4")
 extra_drop = ExtResource("5")
 extra_per_hit = 1
+tier = 2
 map_icon = ExtResource("mm_icon")

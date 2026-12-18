@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/items/tools/axe/tool_axe_base_model_v01.glb" id="3"]
+[ext_resource type="Resource" path="res://data/actions/action_chop.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"tool_axe_iron"
+kind = 1
+display_name = "Accetta di ferro"
+description = "Abbatte gli alberi, anche quelli più duri. Modello provvisorio: quello di pietra."
+rarity = 1
+held_scene = ExtResource("3")
+action = ExtResource("4")
+tool_family = 2
+tool_tier = 2

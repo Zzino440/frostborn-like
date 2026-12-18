@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/game_map.gd" id="1"]
+[ext_resource type="Terrain3DAssets" path="res://game/world/terrain/terrain_assets.tres" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/ambience/ambience.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="4"]
+[ext_resource type="Script" path="res://game/world/zones/zone_props.gd" id="5"]
+[ext_resource type="PackedScene" path="res://game/world/rock/rock_iron.tscn" id="rock_iron"]
+[ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="ambience_player"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_pine_loop.ogg" id="amb_bed"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_01.ogg" id="amb_bird_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_02.ogg" id="amb_bird_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_03.ogg" id="amb_bird_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_04.ogg" id="amb_bird_04"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_05.ogg" id="amb_bird_05"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_06.ogg" id="amb_bird_06"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_07.ogg" id="amb_bird_07"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_08.ogg" id="amb_bird_08"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_09.ogg" id="amb_bird_09"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_10.ogg" id="amb_bird_10"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_11.ogg" id="amb_bird_11"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_12.ogg" id="amb_bird_12"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_13.ogg" id="amb_bird_13"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_14.ogg" id="amb_bird_14"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_01.ogg" id="amb_gust_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_02.ogg" id="amb_gust_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_03.ogg" id="amb_gust_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_04.ogg" id="amb_gust_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/pine_forest/music_pine_forest_a_v01.ogg" id="music_a"]
+[ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="music_player"]
+
+[sub_resource type="Terrain3DMaterial" id="material"]
+world_background = 1
+
+[node name="StoneField" type="Node3D"]
+script = ExtResource("1")
+map_id = &"place_stone_field"
+
+[node name="Terrain3D" type="Terrain3D" parent="."]
+data_directory = "res://game/world/zones/pine_forest/terrain_data"
+material = SubResource("material")
+assets = ExtResource("2")
+displacement_sharpness = 0.5
+top_level = true
+metadata/_edit_lock_ = true
+
+[node name="Ambience" parent="." instance=ExtResource("3")]
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("music_player")
+tracks = Array[AudioStream]([ExtResource("music_a")])
+start_points = Array[PackedFloat32Array]([PackedFloat32Array(32, 72, 120)])
+from_top_chance = 0.5
+
+[node name="AmbientSound" type="Node" parent="."]
+script = ExtResource("ambience_player")
+bed = ExtResource("amb_bed")
+gusts = Array[AudioStream]([ExtResource("amb_gust_01"), ExtResource("amb_gust_02"), ExtResource("amb_gust_03"), ExtResource("amb_gust_04")])
+birds = Array[AudioStream]([ExtResource("amb_bird_01"), ExtResource("amb_bird_02"), ExtResource("amb_bird_03"), ExtResource("amb_bird_04"), ExtResource("amb_bird_05"), ExtResource("amb_bird_06"), ExtResource("amb_bird_07"), ExtResource("amb_bird_08"), ExtResource("amb_bird_09"), ExtResource("amb_bird_10"), ExtResource("amb_bird_11"), ExtResource("amb_bird_12"), ExtResource("amb_bird_13"), ExtResource("amb_bird_14")])
+
+[node name="Props" type="Node3D" parent="."]
+script = ExtResource("5")
+tree_min_dist = 10.0
+rocks = 22
+ore_rocks = Array[PackedScene]([ExtResource("rock_iron")])
+ore_chance = 0.45
+pickups = 18
+
+[node name="MapEdge" parent="." instance=ExtResource("4")]
+fog_start = 20.0
+fog_full = 30.0
+exit_at = 26.0
+reach = 60.0
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14)

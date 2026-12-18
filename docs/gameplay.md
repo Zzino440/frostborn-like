@@ -148,7 +148,7 @@ Riferimento: nel genere la base parte con muri deboli (graticcio su paglia) e si
 | Livelli | 1 graticcio di rami + pavimento di paglia, 2 tronchi + assi (kit già fatto, `make_build_kit.py`), 3 pietra; il 4 si decide dopo | progressione visibile della base | arriva il metallo (passo 1) |
 | Come si sale | Si costruisce sempre al livello 1; in Costruisci si tocca un pezzo → **Potenzia** lo sostituisce sul posto | come nel genere, un obiettivo chiaro | — |
 | Costo | Potenziare costa i materiali del livello nuovo; smantellando torna tutto il pagato | stessa regola di oggi (rimborso pieno) | — |
-| Requisiti | Anche il livello 2 vorrà una stazione (es. assi dal banco da lavoro); da decidere col passo 1 | lega la base alle stazioni | grill del passo 1 |
+| Requisiti | Il livello 2 costa **assi**, che si fanno solo al banco da lavoro (grill del 2026-12-18 → «Stazioni e metallo») | lega la base alle stazioni | livello 3 (pietra) |
 | Effetto | Per ora solo aspetto e costo; dopo vita contro gli assalti | gli assalti sono ancora da decidere | assalti dell'IA |
 | Altezza dei muri | ~1,5 m (all'altezza delle spalle del PG) | dall'alto si vede dentro la casa e il PG; dove copre resta la sagoma del PG (`xray_silhouette.gdshader`), nessuna dissolvenza dei muri (provata a dither e tolta il 2026-12-18: il `discard` toglie ai telefoni l'ottimizzazione della profondità) | — |
 | Casetta iniziale | Livello 1 | il primo potenziamento è subito un obiettivo | — |
@@ -188,6 +188,38 @@ Da decidere (non in questa versione):
 - **Bauli potenziabili** (taglie o livelli) e **livello della base** (focolare/totem da potenziare) che allarga il recinto e alza il limite dei bauli.
 - **Assalti dell'IA** solo a gioco aperto, con avviso e timer per tornare a difendere: allora i pezzi avranno vita e riparazione. Si decide dopo il primo mostro.
 - Salvataggio rovinato: oggi si riparte dallo zaino iniziale e lo si sovrascrive; tenere una copia di riserva?
+
+## Stazioni e metallo (grill con l'utente del 2026-12-18)
+
+Il passo che dà progressione al giro: ferro e pelle servono a qualcosa, la base diventa il posto dove si lavora, la Pietraia il posto dove si va a scavare.
+
+| Decisione | Scelta | Perché | Da rivedere quando |
+|---|---|---|---|
+| Dove si crea | Ricette di base (piccone, accetta, lancia di pietra) ovunque; tutte le altre solo alla loro stazione | in zona ti rifai un attrezzo rotto o perso, il resto si fa a casa | — |
+| Banco da lavoro | Prima stazione, costruita con legno e pietra. Fa **assi** (legno → assi) e **cuoio** (pelle di lupo → cuoio) | assi = livello 2 della base, cuoio = caccia utile | livello 3 (pietra) |
+| Fucina | Minerale + legno → **lingotto**. Lavora da sola, anche col giocatore fuori dalla base: coda fino a 10 fusioni, casella d'uscita che si riempie. Fa anche gli oggetti di ferro | dà un motivo per tornare alla base | arrivano rame e acciaio |
+| Quante e dove | Una per tipo, su una casella libera del recinto (pavimento non obbligatorio), ruotabili come il baule | semplice; la fucina all'aperto ha senso | livello della base |
+| Interfaccia | Pulsante contestuale vicino alla stazione → schermata Crafting con le sole ricette di quella stazione | come il baule; ogni stazione ha la sua lista | — |
+| Livelli dei giacimenti | Calcare 1, ferro 1, rame 2. Piccone di pietra = livello 1, piccone di ferro = 2; un attrezzo scava i giacimenti di livello uguale o più basso (scelta dell'utente: il rame sta oltre il ferro) | progressione a gradini senza blocchi circolari | nuovi minerali |
+| Dove stanno | Base e bosco di pini: solo calcare. Pietraia (verde rocciosa): calcare e ferro. Rame: zone arancioni o rosse (scelta dell'utente) | il metallo obbliga a uscire | zone arancioni |
+| Pietraia | Prima versione già in questo passo: stesso generatore del bosco di pini, aperta sul plastico | senza, il ferro non esiste | — |
+| Oggetti di ferro | Piccone di ferro, accetta di ferro, spada (`weapon_sword_steel`, nome mostrato «Spada di ferro»; file e id restano: il salvataggio tiene gli oggetti per percorso) | si usano asset già fatti | acciaio |
+| Accetta di ferro | Taglierà gli **alberi di livello**; quali alberi: rimandato (oggi tutti i pini sono di livello 1) | scelta dell'utente | zone arancioni |
+| Usura | Nessuna per ora | prima l'economia, poi la riparazione | economia più chiara |
+| Asset | Banco e fucina segnaposto; dopo concept → 3D → suoni; icone di assi, cuoio, lingotto e oggetti di ferro | prima il giro che funziona | — |
+
+Costi **assunti** (da tarare in gioco): banco 10 legno + 6 pietra, fucina 12 pietra + 4 legno; assi 2 legno → 1 asse; cuoio 1 pelle → 1 cuoio; lingotto 2 minerale di ferro + 1 legno in 20 s; piccone e accetta di ferro 3 lingotti + 2 legno + 1 cuoio; spada 4 lingotti + 1 cuoio; livello 2 di muri e pavimenti in assi.
+
+Come è fatto (scelte tecniche):
+- **Livello come numero nei dati**: `ItemData.tool_tier` sull'attrezzo e `ResourceNode.tier` sul nodo, più la famiglia dell'attrezzo; scartato un elenco di attrezzi ammessi per nodo, che crescerebbe a ogni variante.
+- **Fucina a tempo assoluto**: si salva l'ora d'inizio della coda e i lingotti fatti si calcolano quando si apre o si carica la base; scartato un timer che scorre a ogni frame, che si fermerebbe con la base non caricata.
+- **Stazione = campo della ricetta** (`RecipeData.station`): una ricetta nuova è solo un `.tres`.
+
+**Fatto (2026-12-18, prova headless `tools/godot/test_stations.gd` → `STATIONS ok`; da provare con F5)**:
+- Dati: `ItemData.tool_family`/`tool_tier`, `ResourceNode.tier` (copiato da `DepositData.tier`: rame 2), `RecipeData.station`/`queued`. Risorse nuove `res_plank_base`, `res_leather_base`, `res_ingot_iron_base`; attrezzi `tool_pickaxe_iron`, `tool_axe_iron` (modello provvisorio = quello di pietra, senza icona); 6 ricette nuove in `data/recipes/`. `Player.tool_for` prende l'attrezzo della famiglia giusta col livello più alto.
+- Stazioni: `CraftingStation` (`game/systems/crafting/crafting_station.gd`) è un pezzo del recinto (`BuildPieceData.Kind.STATION`, `data/build/build_workbench.tres`, `build_forge.tres`, scene segnaposto a box) con dentro un `LootContainer` d'uscita: il PG la trova e la apre come un baule, l'HUD apre il Crafting sulle sue ricette. Coda e uscita salvate in `base.pieces[].data`; si smantella solo ferma e vuota.
+- Mappe: base solo calcare (i 5 giacimenti di ferro e rame diventati calcare, anche in `bake_base_draft.gd`); bosco di pini solo calcare; **Pietraia** aperta (`game/world/zones/stone_field/stone_field.tscn`, `ZoneProps` con `ore_rocks` e `ore_chance` 0,45, pini più radi, terreno del bosco di pini per ora, niente lupi: nelle zone i nemici non ci sono ancora).
+- Restano: modelli veri di banco e fucina, icone di assi, cuoio, lingotto, piccone e accetta di ferro (`asset-icon`, `asset-3d`), avviso «serve un piccone migliore» vicino al rame (oggi il pulsante non compare), alberi di livello per l'accetta di ferro, gesto del PG alla stazione.
 
 ## Piano (ordine proposto)
 

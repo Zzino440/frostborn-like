@@ -9,8 +9,6 @@
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_dead.tscn" id="5_ykf8r"]
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_broken.tscn" id="6_3mf8n"]
 [ext_resource type="Script" path="res://game/world/map_edge/map_edge.gd" id="7_picri"]
-[ext_resource type="PackedScene" path="res://game/world/rock/rock_iron.tscn" id="8_iron"]
-[ext_resource type="PackedScene" path="res://game/world/rock/rock_copper.tscn" id="9_copper"]
 [ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="ambience_player"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_pine_loop.ogg" id="amb_bed"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_01.ogg" id="amb_bird_01"]
@@ -33,6 +31,8 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_04.ogg" id="amb_gust_04"]
 [ext_resource type="Script" path="res://game/systems/building/base_plot.gd" id="base_plot"]
 [ext_resource type="Resource" path="res://data/build/build_chest_wood.tres" id="build_chest_wood"]
+[ext_resource type="Resource" path="res://data/build/build_workbench.tres" id="build_workbench"]
+[ext_resource type="Resource" path="res://data/build/build_forge.tres" id="build_forge"]
 [ext_resource type="Resource" path="res://data/build/build_floor_wood.tres" id="build_floor_wood"]
 [ext_resource type="Script" path="res://game/systems/building/build_piece_data.gd" id="build_piece_data"]
 [ext_resource type="Resource" path="res://data/build/build_wall_door_wood.tres" id="build_wall_door_wood"]
@@ -303,7 +303,7 @@ transform = Transform3D(0.7590893, 0, 0.49980783, 0, 0.9088589, 0, -0.49980783, 
 [node name="Rock3" type="StaticBody3D" parent="Props/Rocks" unique_id=1832078010 instance=ExtResource("5_picri")]
 transform = Transform3D(0.6119516, 0, 0.6928493, 0, 0.92440516, 0, -0.6928493, 0, 0.6119516, -13.195574, 0.73304456, -20.494293)
 
-[node name="Rock4" type="StaticBody3D" parent="Props/Rocks" unique_id=1591503416 instance=ExtResource("8_iron")]
+[node name="Rock4" type="StaticBody3D" parent="Props/Rocks" unique_id=1591503416 instance=ExtResource("5_picri")]
 transform = Transform3D(-0.061840344, 0, 1.0577564, 0, 1.0595626, 0, -1.0577564, 0, -0.061840344, 14.2814779281616, 0.20735146105289, -4.60829496383667)
 
 [node name="Rock5" type="StaticBody3D" parent="Props/Rocks" unique_id=258357010 instance=ExtResource("5_picri")]
@@ -315,7 +315,7 @@ transform = Transform3D(-0.4233916, 0, 0.9895, 0, 1.0762763, 0, -0.9895, 0, -0.4
 [node name="Rock7" type="StaticBody3D" parent="Props/Rocks" unique_id=690518711 instance=ExtResource("5_picri")]
 transform = Transform3D(-0.08342338, 0, -0.9140778, 0, 0.9178768, 0, 0.9140778, 0, -0.08342338, 15.7873191833496, -0.16807663440704, 8.41805267333984)
 
-[node name="Rock8" type="StaticBody3D" parent="Props/Rocks" unique_id=405597929 instance=ExtResource("9_copper")]
+[node name="Rock8" type="StaticBody3D" parent="Props/Rocks" unique_id=405597929 instance=ExtResource("5_picri")]
 transform = Transform3D(-0.94220906, 0, 0.45376122, 0, 1.0457807, 0, -0.45376122, 0, -0.94220906, 24.410011, -0.1248127, -1.9395466)
 
 [node name="Rock10" type="StaticBody3D" parent="Props/Rocks" unique_id=1929771002 instance=ExtResource("5_picri")]
@@ -327,7 +327,7 @@ transform = Transform3D(0.33082834, 0, 1.0019344, 0, 1.0551398, 0, -1.0019344, 0
 [node name="Rock13" type="StaticBody3D" parent="Props/Rocks" unique_id=319985396 instance=ExtResource("5_picri")]
 transform = Transform3D(0.7487593, 0, 0.5309194, 0, 0.9178867, 0, -0.5309194, 0, 0.7487593, -0.32150483, -0.35753152, 28.901413)
 
-[node name="Rock14" type="StaticBody3D" parent="Props/Rocks" unique_id=553919395 instance=ExtResource("8_iron")]
+[node name="Rock14" type="StaticBody3D" parent="Props/Rocks" unique_id=553919395 instance=ExtResource("5_picri")]
 transform = Transform3D(-1.0030414, 0, 0.08769537, 0, 1.0068676, 0, -0.08769537, 0, -1.0030414, 17.324009, -0.047896218, -20.9759)
 
 [node name="Rock15" type="StaticBody3D" parent="Props/Rocks" unique_id=504841975 instance=ExtResource("5_picri")]
@@ -339,7 +339,7 @@ transform = Transform3D(-0.94663876, 0, -0.25889072, 0, 0.9814017, 0, 0.25889072
 [node name="Rock17" type="StaticBody3D" parent="Props/Rocks" unique_id=658039211 instance=ExtResource("5_picri")]
 transform = Transform3D(0.99877334, 0, -0.11625323, 0, 1.0055163, 0, 0.11625323, 0, 0.99877334, -25.036118, 0.3343745, 22.054459)
 
-[node name="Rock18" type="StaticBody3D" parent="Props/Rocks" unique_id=2140092147 instance=ExtResource("9_copper")]
+[node name="Rock18" type="StaticBody3D" parent="Props/Rocks" unique_id=2140092147 instance=ExtResource("5_picri")]
 transform = Transform3D(0.8631998, 0, -0.4326959, 0, 0.96557736, 0, 0.4326959, 0, 0.8631998, -26.621513, 0.10417847, 5.362554)
 
 [node name="Pickups" type="Node3D" parent="Props" unique_id=559565962]
@@ -532,7 +532,7 @@ transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107
 [node name="BasePlot" type="Marker3D" parent="." unique_id=318599185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.15437895609756, -3.0)
 script = ExtResource("base_plot")
-pieces = Array[ExtResource("build_piece_data")]([ExtResource("build_floor_wood"), ExtResource("build_wall_wood"), ExtResource("build_wall_door_wood"), ExtResource("build_wall_window_wood"), ExtResource("build_chest_wood")])
+pieces = Array[ExtResource("build_piece_data")]([ExtResource("build_floor_wood"), ExtResource("build_wall_wood"), ExtResource("build_wall_door_wood"), ExtResource("build_wall_window_wood"), ExtResource("build_chest_wood"), ExtResource("build_workbench"), ExtResource("build_forge")])
 
 [node name="PlotPine1" parent="Props/Trees" instance=ExtResource("4_y2bsb")]
 transform = Transform3D(0.44667369127274, 0.0, -0.82118612527847, 0.0, 0.93480694293976, 0.0, 0.82118612527847, 0.0, 0.44667369127274, 3.43669986724854, 0.15437895059586, -9.41454410552979)
@@ -558,7 +558,7 @@ transform = Transform3D(-0.1187185421586, 0.0, 0.92120981216431, 0.0, 0.92882806
 [node name="PlotRock1" parent="Props/Rocks" instance=ExtResource("5_picri")]
 transform = Transform3D(-0.52311700582504, 0.0, 0.89773762226105, 0.0, 1.03903043270111, 0.0, -0.89773762226105, 0.0, -0.52311700582504, 3.67213916778564, 0.15437895059586, -4.2085657119751)
 
-[node name="PlotRock2" parent="Props/Rocks" instance=ExtResource("8_iron")]
+[node name="PlotRock2" parent="Props/Rocks" instance=ExtResource("5_picri")]
 transform = Transform3D(-0.94457322359085, 0.0, 0.42749315500259, 0.0, 1.0368070602417, 0.0, -0.42749315500259, 0.0, -0.94457322359085, 10.2571697235107, 0.15437895059586, -2.01916980743408)
 
 [node name="PlotRock3" parent="Props/Rocks" instance=ExtResource("5_picri")]

@@ -14,3 +14,4 @@ description = "Estrae pietra e minerali."
 icon = ExtResource("2")
 held_scene = ExtResource("3")
 action = ExtResource("4")
+tool_family = 1

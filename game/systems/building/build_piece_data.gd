@@ -5,7 +5,8 @@ extends Resource
 ## più la sua scena. Si costruisce sempre il pezzo della colonna (livello 1); i livelli sopra sono una catena
 ## (`upgrade`) e non stanno nella colonna.
 
-enum Kind { FLOOR, WALL, CHEST }
+## STATION: banco, fucina… (CraftingStation), uno per tipo su una casella libera, anche senza pavimento.
+enum Kind { FLOOR, WALL, CHEST, STATION }
 
 @export var id := &""                  ## es. build_floor_wood: è anche la chiave nel salvataggio
 @export var display_name := ""

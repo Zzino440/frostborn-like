@@ -6,9 +6,10 @@ extends StaticBody3D
 
 signal depleted(stump: Node3D)   ## all'ultimo colpo, col ceppo appena messo (null = niente ceppo)
 
-@export var tool: ItemData             ## attrezzo che serve (per ora l'oggetto esatto; con le varianti servirà un tipo di attrezzo);
+@export var tool: ItemData             ## attrezzo che serve: conta la sua famiglia (`ItemData.tool_family`), con livello almeno `tier`;
 									   ## null = si raccoglie a mano (rami e sassi a terra, game/world/pickup/: livello di collisione 2,
 									   ## il PG ci cammina sopra ma la sua ricerca dei bersagli li vede)
+@export var tier := 1                  ## livello minimo dell'attrezzo (calcare e ferro 1, rame 2: docs/gameplay.md → «Stazioni e metallo»)
 @export var drop: ItemData             ## cosa dà
 @export var drop_per_hit := 2
 @export var extra_drop: ItemData       ## dato in più a ogni colpo (null = niente), es. la pietra di un giacimento di ferro

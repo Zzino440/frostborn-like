@@ -27,8 +27,6 @@ const TREES := {
 	"broken": preload("res://game/world/tree_pine/tree_pine_broken.tscn"),
 }
 const ROCK := preload("res://game/world/rock/rock.tscn")
-const ROCK_IRON := preload("res://game/world/rock/rock_iron.tscn")
-const ROCK_COPPER := preload("res://game/world/rock/rock_copper.tscn")
 const PICKUP_BRANCH := preload("res://game/world/pickup/pickup_branch.tscn")
 const PICKUP_STONE := preload("res://game/world/pickup/pickup_stone.tscn")
 const GRASS := 0
@@ -434,7 +432,7 @@ func _place_rocks(base: Node3D, data: Terrain3DData, trees: Array[Vector3]) -> v
 		if near_trunk:
 			continue
 		var s := rng.randf_range(0.9, 1.1)   # misura omogenea: la picconata è cotta sull'altezza del masso
-		var scene: PackedScene = ROCK_IRON if placed % 10 == 3 else ROCK_COPPER if placed % 10 == 7 else ROCK
+		var scene: PackedScene = ROCK   # nella base solo calcare: ferro e rame stanno nelle zone (docs/gameplay.md → «Stazioni e metallo»)
 		_add(parent, base, scene, Vector3(px, data.get_height(Vector3(px, 0, pz)), pz), rng.randf() * TAU, Vector3.ONE * s)
 		placed += 1
 
@@ -534,7 +532,7 @@ func _write_plot_props(data: Terrain3DData) -> void:
 	var lists := [
 		["Props/Trees", "PlotPine", PLOT_TREES, 4.0, func(n: int) -> String:   # metà pini verdi, poi secchi e spezzati
 			return TREES["base" if n % 2 == 0 else ("dead" if n % 4 == 1 else "broken")].resource_path],
-		["Props/Rocks", "PlotRock", PLOT_ROCKS, 2.5, func(n: int) -> String: return (ROCK_IRON if n == 1 else ROCK).resource_path],
+		["Props/Rocks", "PlotRock", PLOT_ROCKS, 2.5, func(_n: int) -> String: return ROCK.resource_path],
 		["Props/Pickups", "PlotPickup", PLOT_PICKUPS, 1.3, func(n: int) -> String: return (PICKUP_BRANCH if n % 2 == 0 else PICKUP_STONE).resource_path],
 	]
 	var count := 0

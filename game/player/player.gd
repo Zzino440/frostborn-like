@@ -233,19 +233,33 @@ func _move_input() -> bool:
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down").length_squared() > 0.01
 
 
-## Attrezzo dello zaino (o in mano) che serve per il nodo (null = non c'è o manca l'attrezzo).
+## Attrezzo dello zaino (o in mano) per il nodo: della famiglia di `node.tool` e di livello almeno `node.tier`;
+## tra più adatti il livello più alto (null = non c'è o manca l'attrezzo).
 func tool_for(node: ResourceNode) -> ItemData:
-	return node.tool if node and _owns(node.tool) else null
+	if not node or not node.tool:
+		return null
+	var best: ItemData
+	for item in _owned_items():
+		if item.tool_family == node.tool.tool_family and item.tool_tier >= node.tier \
+				and (best == null or item.tool_tier > best.tool_tier):
+			best = item
+	return best
 
 
-## Il nodo si può raccogliere adesso: a mano (nessun attrezzo richiesto) o con l'attrezzo nello zaino o in mano.
+## Il nodo si può raccogliere adesso: a mano (nessun attrezzo richiesto) o con un attrezzo adatto nello zaino o in mano.
 func can_gather(node: ResourceNode) -> bool:
-	return node != null and (node.tool == null or _owns(node.tool))
+	return node != null and (node.tool == null or tool_for(node) != null)
 
 
-## In mano non è più nello zaino: va contato a parte.
-func _owns(item: ItemData) -> bool:
-	return held == item or inventory.has_item(item)
+## Oggetti dello zaino più quello in mano (in mano non è più nello zaino).
+func _owned_items() -> Array[ItemData]:
+	var out: Array[ItemData] = []
+	if held:
+		out.append(held)
+	for slot in inventory.slots:
+		if not slot.is_empty() and slot.item not in out:
+			out.append(slot.item)
+	return out
 
 
 ## Pulsante contestuale: prende l'attrezzo dallo zaino solo per il gesto, senza toccare `held`

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"res_plank_base"
+display_name = "Assi"
+description = "Legno squadrato al banco da lavoro: serve per i muri e i pavimenti di livello 2."
+max_stack = 100

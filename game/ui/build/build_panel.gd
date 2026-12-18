@@ -36,7 +36,7 @@ var _moved := false
 var _grab_ghost := false
 var _press := Vector2.ZERO
 var _slots: Array[Button] = []
-var _costs: Array[Label] = []
+var _costs: Array[Dictionary] = []    ## per pulsante: materiale → etichetta della quantità
 var _names: Array[Label] = []
 var _ghost_mat := StandardMaterial3D.new()
 var _pick_mat := StandardMaterial3D.new()
@@ -202,12 +202,16 @@ func _make_slots() -> void:
 		cost.add_theme_constant_override(&"separation", 2)
 		cost.position = Vector2(6, 4)
 		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cost.add_child(_icon(WOOD.icon, 20))
-		var amount := Label.new()
-		amount.theme_type_variation = &"NameLabel"
-		amount.add_theme_constant_override(&"outline_size", 5)
-		amount.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
-		cost.add_child(amount)
+		var amounts := {}
+		for item: ItemData in piece.cost:   # icona e quantità per materiale; senza icona ancora, il nome
+			if item.icon:
+				cost.add_child(_icon(item.icon, 20))
+			var amount := Label.new()
+			amount.theme_type_variation = &"NameLabel"
+			amount.add_theme_constant_override(&"outline_size", 5)
+			amount.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
+			cost.add_child(amount)
+			amounts[item] = amount
 		slot.add_child(cost)
 		var label := Label.new()
 		label.text = piece.display_name
@@ -219,7 +223,7 @@ func _make_slots() -> void:
 		tile.add_child(label)
 		_grid.add_child(tile)
 		_slots.append(slot)
-		_costs.append(amount)
+		_costs.append(amounts)
 		_names.append(label)
 
 
@@ -250,9 +254,10 @@ func _refresh() -> void:
 	_wood.text = str(_player.inventory.get_item_count(WOOD))
 	for i in _slots.size():
 		var piece := _plot.pieces[i]
-		var need: int = piece.cost.get(WOOD, 0)
-		_costs[i].text = str(need)
-		_costs[i].theme_type_variation = &"NameLabel" if _affordable(piece) else &"MissingLabel"
+		for item: ItemData in _costs[i]:
+			var label: Label = _costs[i][item]
+			label.text = str(piece.cost[item]) if item.icon else "%d %s" % [piece.cost[item], item.display_name]
+			label.theme_type_variation = &"NameLabel" if _player.inventory.get_item_count(item) >= piece.cost[item] else &"MissingLabel"
 		var on := piece == _piece
 		_slots[i].theme_type_variation = &"SlotSelected" if on else &""
 		_names[i].theme_type_variation = &"NameLabel" if on else &"DimLabel"
@@ -391,7 +396,7 @@ func _pick(index: int) -> void:
 			mesh.material_override = _ghost_mat
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_plot.add_child(_ghost)
-		_rotate.visible = piece.kind == BuildPieceData.Kind.CHEST
+		_rotate.visible = piece.kind in [BuildPieceData.Kind.CHEST, BuildPieceData.Kind.STATION]
 		_spot = _free_spot_near(_ground(get_viewport_rect().size * 0.5))
 	_refresh()
 
@@ -407,7 +412,7 @@ func _show_spot() -> void:
 	_ghost.global_transform = _plot.spot_transform(_spot, _turn)
 	_reason = _plot.check(_piece, _spot)
 	if _reason == "" and not _affordable(_piece):
-		_reason = "Manca legno"
+		_reason = "Mancano materiali"
 	_ghost_mat.albedo_color = OK_COLOR if _reason == "" else BAD_COLOR
 	_confirm.disabled = _reason != ""
 	_why.text = _reason
@@ -428,6 +433,8 @@ func _free_spot_near(at: Vector3) -> Variant:
 					spots = [Vector2i(x, z)]
 				BuildPieceData.Kind.CHEST:
 					spots = [Vector3i(x, z, BasePlot.SPOT_CHEST)]
+				BuildPieceData.Kind.STATION:
+					spots = [Vector3i(x, z, BasePlot.SPOT_STATION)]
 				_:
 					spots = [Vector3i(x, z, BasePlot.EDGE_N), Vector3i(x, z, BasePlot.EDGE_W)]
 			for spot in spots:
@@ -473,15 +480,28 @@ func _set_target(spot: Variant) -> void:
 	_target = spot
 	if spot != null:
 		_highlight(spot, _pick_mat)
-		var total := 0
 		var refund := _plot.refund(spot)
-		for item in refund:
-			total += refund[item]
-		_remove_button.text = "Smantella  +%d" % total
+		_remove_button.text = "Smantella  +" + _cost_text(refund)
+		_remove_button.icon = _cost_icon(refund)
 		var next := _plot.next_level(spot)
 		if next:
-			_upgrade_button.text = "Potenzia  %d" % next.cost.get(WOOD, 0)
+			_upgrade_button.text = "Potenzia  " + _cost_text(next.cost)
+			_upgrade_button.icon = _cost_icon(next.cost)
 	_refresh()
+
+
+## Un solo materiale con l'icona: la quantità (l'icona va sul pulsante); altrimenti quantità e nomi («10 Legno + 6 Pietra»).
+func _cost_text(cost: Dictionary) -> String:
+	if _cost_icon(cost):
+		return str(cost.values()[0])
+	var parts: PackedStringArray = []
+	for item: ItemData in cost:
+		parts.append("%d %s" % [cost[item], item.display_name])
+	return " + ".join(parts)
+
+
+func _cost_icon(cost: Dictionary) -> Texture2D:
+	return cost.keys()[0].icon if cost.size() == 1 else null
 
 
 func _highlight(spot: Variant, mat: Material) -> void:
@@ -551,6 +571,8 @@ func _top_of(piece: BuildPieceData) -> float:
 			return 1.7
 		BuildPieceData.Kind.CHEST:
 			return 0.7
+		BuildPieceData.Kind.STATION:
+			return 1.1
 	return 0.3
 
 

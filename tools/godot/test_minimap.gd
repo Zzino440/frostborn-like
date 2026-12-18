@@ -40,6 +40,12 @@ func _run() -> void:
 		await process_frame
 	await _frames(10)
 	var map: Node = _main.map
+	# Nella base c'è solo calcare (docs/gameplay.md → «Stazioni e metallo»): un giacimento di ferro e uno di rame
+	# aggiunti qui per provare le loro icone.
+	for scene in ["res://game/world/rock/rock_iron.tscn", "res://game/world/rock/rock_copper.tscn"]:
+		var rock: Node3D = load(scene).instantiate()
+		map.get_node("Props/Rocks").add_child(rock)
+	await _frames(2)
 
 	# 1. Un segnalino per ogni albero, roccia e lupo; icona giusta per categoria
 	var counts := {}

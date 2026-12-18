@@ -13,6 +13,8 @@ enum Rarity { COMMON, UNCOMMON, RARE, EPIC }
 ## Famiglia dei suoni nello Zaino (docs/ui.md → "Suoni dello Zaino"). AUTO = dal kind: risorse MATERIAL,
 ## attrezzi e armi TOOL, vestiti CLOTH; si cambia solo per le eccezioni (cotta di maglia = METAL).
 enum Sound { AUTO, MATERIAL, TOOL, CLOTH, METAL }
+## Famiglia dell'attrezzo: un nodo risorsa chiede una famiglia e un livello minimo (docs/gameplay.md → «Stazioni e metallo»).
+enum ToolFamily { NONE, PICKAXE, AXE }
 
 @export var id := &""                  ## es. tool_pickaxe_base: lo stesso id di catalogo e asset
 @export var kind := Kind.RESOURCE
@@ -31,6 +33,10 @@ enum Sound { AUTO, MATERIAL, TOOL, CLOTH, METAL }
 @export var action: ActionData
 ## Danno, portata e passo verso il bersaglio dell'arma (game/systems/combat/attack_data.gd); null = non fa danni (attrezzi).
 @export var attack: AttackData
+
+@export_group("Attrezzo")
+@export var tool_family := ToolFamily.NONE
+@export var tool_tier := 1             ## scava/taglia i nodi di livello uguale o più basso (pietra 1, ferro 2)
 
 @export_group("Indossabile")
 @export var slot := Slot.CHEST
