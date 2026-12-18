@@ -30,6 +30,7 @@ var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_
 @onready var _build: Control = %BuildPanel
 @onready var _cheat: Control = %CheatPanel
 @onready var _loot: Control = %LootPanel
+@onready var _station: Control = %StationPanel
 
 
 func _ready() -> void:
@@ -39,14 +40,15 @@ func _ready() -> void:
 	_build.hide()
 	_cheat.hide()
 	_loot.hide()
+	_station.hide()
 	%Cheat.visible = OS.is_debug_build()
 	%Cheat.pressed.connect(_toggle.bind(_cheat, true))
 	_build.visibility_changed.connect(_on_build_toggled)
 	%Backpack.pressed.connect(_toggle.bind(_inventory, true))
-	%Crafting.pressed.connect(_open_crafting.bind(null))
+	%Crafting.pressed.connect(_open_crafting)
 	%Settings.pressed.connect(_toggle.bind(_settings, true))
 	%Build.pressed.connect(_toggle.bind(_build, true))
-	for panel: Control in [_inventory, _crafting, _settings, _loot]:
+	for panel: Control in [_inventory, _crafting, _settings, _loot, _station]:
 		panel.visibility_changed.connect(_update_freeze, CONNECT_DEFERRED)
 	for i in QUICK_COUNT:
 		var slot := ItemSlot.new()
@@ -76,9 +78,11 @@ func bind(player: Node) -> void:
 	_build.bind(player)
 	_cheat.bind(player)
 	_loot.bind(player)
+	_station.bind(player)
 	%Minimap.bind(player)
 	player.container_opened.connect(_open_loot)
 	player.health.died.connect(_loot.hide)       # da morto lo zaino è già svuotato: niente prese nell'attesa
+	player.health.died.connect(_station.hide)
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
 	player.tool_too_weak.connect(func(tool: ItemData): %ItemToasts.show_notice(tool, "Troppo duro",
@@ -123,14 +127,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _crafting.visible:
 				_toggle(_crafting, false)
 			else:
-				_open_crafting(null)
+				_open_crafting()
 		KEY_B:
 			_toggle(_build, not _build.visible)
 		KEY_F1:
 			if OS.is_debug_build():
 				_toggle(_cheat, not _cheat.visible)
 		KEY_ESCAPE:
-			var any_open := _inventory.visible or _crafting.visible or _settings.visible or _build.visible or _cheat.visible or _loot.visible
+			var any_open := _inventory.visible or _crafting.visible or _settings.visible or _build.visible or _cheat.visible or _loot.visible or _station.visible
 			_toggle(_settings, not any_open)
 		KEY_0:
 			_player.hold_item(null)
@@ -164,7 +168,7 @@ func _pick_target(screen_pos: Vector2) -> void:
 ## resta la foto dell'ultimo fotogramma (stesso aspetto). Sul telefono il 3D sotto il pannello costava ~5 ms per niente
 ## (docs/optimization.md → «Pannelli aperti»). Il gioco intanto continua.
 func _update_freeze() -> void:
-	var open := [_inventory, _crafting, _settings, _loot].any(func(p: Control) -> bool: return p.visible)
+	var open := [_inventory, _crafting, _settings, _loot, _station].any(func(p: Control) -> bool: return p.visible)
 	var vp := get_viewport()
 	if open == vp.disable_3d:
 		return   # da un pannello all'altro: la foto resta quella di prima (l'ultimo fotogramma ha già il pannello)
@@ -245,23 +249,24 @@ func _toggle(panel: Control, open: bool) -> void:
 	_build.hide()
 	_cheat.hide()
 	_loot.hide()
+	_station.hide()
 	panel.visible = open
 
 
-## Il PG si è chinato sul contenitore: si apre il Bottino (o, per una stazione, il Crafting con le sue ricette)
+## Il PG si è chinato sul contenitore: si apre il Bottino (o, per una stazione, il suo pannello)
 ## e il pulsante tenuto premuto non lo riapre di continuo.
 func _open_loot(loot: LootContainer) -> void:
 	_player.gathering = false
 	if loot.get_parent() is CraftingStation:
-		_open_crafting(loot.get_parent())
+		_toggle(_station, true)
+		_station.open(loot.get_parent())
 		return
 	_toggle(_loot, true)                          # prima: chiudere il pannello toglie il contenitore
 	_loot.open(loot)
 
 
-## Crafting sulle ricette della stazione (null = quelle senza stazione: pulsante e tasto C).
-func _open_crafting(station: CraftingStation) -> void:
-	_crafting.use_station(station)
+## Crafting (pulsante e tasto C).
+func _open_crafting() -> void:
 	_toggle(_crafting, true)
 
 

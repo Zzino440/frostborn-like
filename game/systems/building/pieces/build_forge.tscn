@@ -8,6 +8,9 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/forge/forge_fire_loop.ogg" id="6"]
 [ext_resource type="AudioStream" path="res://game/systems/crafting/forge_bellows.tres" id="7"]
 [ext_resource type="AudioStream" path="res://game/systems/crafting/forge_ready.tres" id="8"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_res_ingot_iron_base.tres" id="r_ingot"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="r_wood"]
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="r_script"]
 
 [sub_resource type="BoxShape3D" id="shape0"]
 size = Vector3(1.7, 1.15, 1.75)
@@ -136,8 +139,8 @@ color_ramp = SubResource("spark_ramp")
 script = ExtResource("1")
 station = &"forge"
 title = "Fucina"
-queue_size = 10
-output_size = 4
+recipes = Array[ExtResource("r_script")]([ExtResource("r_ingot")])
+fuel = ExtResource("r_wood")
 metadata/surface = &"stone"
 
 [node name="Model" parent="." instance=ExtResource("2")]

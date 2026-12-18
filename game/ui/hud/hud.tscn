@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/cheat/cheat_panel.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://game/ui/loot/loot_panel.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://game/ui/minimap/minimap.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://game/ui/station/station_panel.tscn" id="station_panel"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -266,6 +267,10 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="LootPanel" parent="Root" instance=ExtResource("15")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="StationPanel" parent="Root" instance=ExtResource("station_panel")]
 unique_name_in_owner = true
 layout_mode = 1
 

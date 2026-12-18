@@ -1,0 +1,380 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/station/station_panel.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_arrow_base_icon_v01.svg" id="3"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="snd_open"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="snd_close"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="snd_material_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_tool_place.tres" id="snd_tool_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="snd_cloth_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_place.tres" id="snd_metal_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
+
+[sub_resource type="StyleBoxLine" id="bronze_line"]
+color = Color(0.788, 0.671, 0.455, 0.35)
+vertical = true
+
+[sub_resource type="StyleBoxLine" id="bronze_line_h"]
+color = Color(0.788, 0.671, 0.455, 0.5)
+
+[sub_resource type="Gradient" id="veil_gradient"]
+colors = PackedColorArray(0.04, 0.055, 0.067, 0.55, 0.016, 0.024, 0.031, 0.9)
+
+[sub_resource type="GradientTexture2D" id="veil"]
+gradient = SubResource("veil_gradient")
+width = 128
+height = 72
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 1)
+
+[node name="StationPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+place_sounds = Dictionary[int, AudioStream]({
+1: ExtResource("snd_material_place"),
+2: ExtResource("snd_tool_place"),
+3: ExtResource("snd_cloth_place"),
+4: ExtResource("snd_metal_place")
+})
+reject_sound = ExtResource("snd_reject")
+
+[node name="Dim" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+texture = SubResource("veil")
+expand_mode = 1
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 16.0
+offset_right = -24.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"GlassPanel"
+
+[node name="Content" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+
+[node name="Pad" type="Control" parent="Panel/Content/Header"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 40)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 0
+theme_type_variation = &"PlaqueLabel"
+text = "Fucina"
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="CloseBox" type="MarginContainer" parent="Panel/Content/Header"]
+layout_mode = 2
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 4
+
+[node name="Close" type="Button" parent="Panel/Content/Header/CloseBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+tooltip_text = "Chiudi"
+focus_mode = 0
+theme_type_variation = &"CloseButton"
+icon = ExtResource("2")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Body" type="HBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+theme_override_constants/separation = 56
+
+[node name="Bag" type="VBoxContainer" parent="Panel/Content/Body"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Head" type="HBoxContainer" parent="Panel/Content/Body/Bag"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/Content/Body/Bag/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "Zaino"
+uppercase = true
+
+[node name="Count" type="Label" parent="Panel/Content/Body/Bag/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 2
+
+[node name="BagGrid" type="GridContainer" parent="Panel/Content/Body/Bag"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 6
+
+[node name="Separator" type="VSeparator" parent="Panel/Content/Body"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("bronze_line")
+
+[node name="Station" type="VBoxContainer" parent="Panel/Content/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(432, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Head" type="HBoxContainer" parent="Panel/Content/Body/Station"]
+layout_mode = 2
+
+[node name="StationTitle" type="Label" parent="Panel/Content/Body/Station/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "Fucina"
+uppercase = true
+
+[node name="Recipes" type="Button" parent="Panel/Content/Body/Station/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Ricette"
+
+[node name="Stage" type="PanelContainer" parent="Panel/Content/Body/Station"]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+theme_type_variation = &"IconStage"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Content/Body/Station/Stage"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 28
+
+[node name="Inputs" type="VBoxContainer" parent="Panel/Content/Body/Station/Stage/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="MaterialLabel" type="Label" parent="Panel/Content/Body/Station/Stage/Row/Inputs"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Minerale"
+horizontal_alignment = 1
+
+[node name="MaterialHolder" type="CenterContainer" parent="Panel/Content/Body/Station/Stage/Row/Inputs"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FuelBox" type="VBoxContainer" parent="Panel/Content/Body/Station/Stage/Row/Inputs"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Line" type="HSeparator" parent="Panel/Content/Body/Station/Stage/Row/Inputs/FuelBox"]
+custom_minimum_size = Vector2(80, 12)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/separator = SubResource("bronze_line_h")
+
+[node name="FuelHolder" type="CenterContainer" parent="Panel/Content/Body/Station/Stage/Row/Inputs/FuelBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FuelLabel" type="Label" parent="Panel/Content/Body/Station/Stage/Row/Inputs/FuelBox"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Legna"
+horizontal_alignment = 1
+
+[node name="Work" type="VBoxContainer" parent="Panel/Content/Body/Station/Stage/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Arrow" type="TextureRect" parent="Panel/Content/Body/Station/Stage/Row/Work"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Progress" type="ProgressBar" parent="Panel/Content/Body/Station/Stage/Row/Work"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CraftProgress"
+max_value = 1.0
+show_percentage = false
+
+[node name="TimeLeft" type="Label" parent="Panel/Content/Body/Station/Stage/Row/Work"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+text = "–"
+horizontal_alignment = 1
+
+[node name="Output" type="VBoxContainer" parent="Panel/Content/Body/Station/Stage/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="OutputLabel" type="Label" parent="Panel/Content/Body/Station/Stage/Row/Output"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Pronti"
+horizontal_alignment = 1
+
+[node name="OutputHolder" type="CenterContainer" parent="Panel/Content/Body/Station/Stage/Row/Output"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Status" type="Label" parent="Panel/Content/Body/Station"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="Panel/Content/Body/Station"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Tocca due volte o trascina dall'altra parte"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Panel/Content/Body/Station"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Take" type="Button" parent="Panel/Content/Body/Station"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"AccentButton"
+text = "Ritira"
+
+[node name="RecipeList" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="RecipeList"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.024, 0.031, 0.035, 0.6)
+
+[node name="Center" type="CenterContainer" parent="RecipeList"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Box" type="PanelContainer" parent="RecipeList/Center"]
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+theme_type_variation = &"DetailPanel"
+
+[node name="List" type="VBoxContainer" parent="RecipeList/Center/Box"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Head" type="HBoxContainer" parent="RecipeList/Center/Box/List"]
+layout_mode = 2
+
+[node name="ListTitle" type="Label" parent="RecipeList/Center/Box/List/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "Ricette"
+uppercase = true
+
+[node name="ListClose" type="Button" parent="RecipeList/Center/Box/List/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+tooltip_text = "Chiudi le ricette"
+focus_mode = 0
+theme_type_variation = &"CloseButton"
+icon = ExtResource("2")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Rows" type="VBoxContainer" parent="RecipeList/Center/Box/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="OpenSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("snd_open")
+volume_db = -12.0
+bus = &"SFX"
+
+[node name="CloseSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("snd_close")
+volume_db = -12.0
+bus = &"SFX"
+
+[node name="ItemSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -10.0
+bus = &"SFX"
+
+[node name="WorkSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -8.0
+bus = &"SFX"

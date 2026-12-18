@@ -2,26 +2,31 @@ class_name CraftingStation
 extends StaticBody3D
 ## Stazione di lavoro della base (banco, fucina: docs/gameplay.md → «Stazioni e metallo»). È un pezzo del recinto
 ## (BuildPieceData.Kind.STATION) e sta nel gruppo dei contenitori: il PG la apre col pulsante contestuale come un
-## baule, e l'HUD apre il Crafting con le sole ricette di `station` (RecipeData.station).
-## Ricette `queued` (fusioni): si pagano subito e vanno in coda; lavorano da sole a tempo assoluto (ora d'inizio salvata),
-## anche con la base non caricata, e il risultato finisce nell'uscita (un LootContainer da `output_size` caselle).
-## Nessun _process: i pezzi pronti si contano quando si guarda (`update`) e con un Timer da 1 s finché c'è coda.
+## baule, e l'HUD apre il pannello della stazione (game/ui/station/).
+## Caselle: il materiale (sopra) decide la ricetta tra `recipes` (l'ingrediente che non è `fuel`), la legna (sotto, solo
+## se la stazione ha `fuel`) brucia un pezzo per prodotto. Lavora da sola a tempo assoluto (ora d'inizio salvata), anche
+## con la base non caricata, un prodotto ogni `craft_time` s, finché bastano materiale e legna e l'uscita ha posto.
+## Materiale e legna si consumano a prodotto finito. Ferma (manca qualcosa, uscita piena) non accumula tempo.
+## Nessun _process: i pezzi pronti si contano quando si guarda (`update`) e con un Timer da 1 s mentre lavora.
 
 signal changed
-signal produced   ## uno o più pezzi della coda sono passati nell'uscita (suono «pronto» della fucina)
+signal produced   ## uno o più prodotti sono passati nell'uscita (suono «pronto» della fucina)
 
 ## Solo per le prove: secondi aggiunti all'orologio (avanzare il tempo senza aspettare).
 static var clock_offset := 0.0
 
-@export var station := &""              ## id delle ricette che fa (RecipeData.station)
-@export var title := ""                 ## titolo del pannello Crafting
-@export var queue_size := 0             ## fusioni in coda al massimo (0 = niente coda)
-@export var output_size := 0            ## caselle d'uscita (0 = niente uscita)
-@export var work_sound: AudioStream     ## lavoro durante la barra del Crafting (null = coltello del pannello)
-@export var work_beat := Vector2.ZERO   ## pausa a caso tra due colpi di `work_sound` (s); zero = quella del pannello
+@export var station := &""              ## id della stazione (RecipeData.station; sblocca le ricette del Crafting che la chiedono)
+@export var title := ""                 ## titolo del pannello
+@export var recipes: Array[RecipeData] = []   ## cosa fa: una ricetta per materiale
+@export var fuel: ItemData              ## combustibile della casella di sotto (fucina: legno); null = niente casella
+@export var slot_cap := 20              ## pezzi al massimo nella casella del materiale e in quella della legna
+@export var output_size := 1            ## caselle d'uscita
+@export var work_sound: AudioStream     ## lavoro mentre la stazione produce, a pannello aperto (null = niente)
+@export var work_beat := Vector2.ZERO   ## pausa a caso tra due colpi di `work_sound` (s)
 
-var queue: Array[RecipeData] = []
-var started_at := 0.0                   ## ora (unix, s) d'inizio della prima fusione in coda
+var material := Inventory.Slot.new()    ## casella di sopra
+var fuel_slot := Inventory.Slot.new()   ## casella di sotto
+var started_at := 0.0                   ## ora (unix, s) d'inizio del prodotto in corso; 0 = ferma
 var output: LootContainer
 var _timer := Timer.new()
 
@@ -41,81 +46,174 @@ func _init() -> void:
 
 func _ready() -> void:
 	output.inventory.size = output_size
-	output.changed.connect(changed.emit)
+	output.inventory.slots.resize(output_size)   # le caselle le crea già il _ready dell'inventario (figlio): 12 di base
+	output.changed.connect(_on_output_changed)
 	if collision_layer != 0:           # il fantasma della Costruzione ha layer 0: non si apre
 		add_to_group(LootContainer.GROUP)
 	update()
 
 
-## Mette in coda la ricetta togliendo subito gli ingredienti dallo zaino. false = coda piena o mancano materiali.
-func enqueue(recipe: RecipeData, inventory: Inventory) -> bool:
-	if queue.size() >= queue_size:
-		return false
-	for item in recipe.ingredients:
-		if not inventory.has_item(item, recipe.ingredients[item]):
-			return false
-	for item in recipe.ingredients:
-		inventory.remove_item(item, recipe.ingredients[item])
-	if queue.is_empty():
-		started_at = now()
-	queue.append(recipe)
+## Ricetta per quel materiale (null = la stazione non lo lavora).
+func recipe_for(item: ItemData) -> RecipeData:
+	if item == null:
+		return null
+	for r in recipes:
+		if r.ingredients.has(item) and item != fuel:
+			return r
+	return null
+
+
+## Ricetta in uso: quella del materiale nella casella di sopra.
+func recipe() -> RecipeData:
+	return recipe_for(material.item)
+
+
+## Casella che prende l'oggetto: material_slot o fuel_slot; null = la stazione non lo vuole.
+func slot_for(item: ItemData) -> Inventory.Slot:
+	if item != null and item == fuel:
+		return fuel_slot
+	return material if recipe_for(item) else null
+
+
+## Mette fino a `quantity` pezzi nella casella giusta: restituisce quanti ne sono entrati.
+func put(item: ItemData, quantity: int) -> int:
+	var slot := slot_for(item)
+	if slot == null or (slot.item != null and slot.item != item):
+		return 0
+	var moved := mini(quantity, slot_cap - slot.quantity)
+	if moved <= 0:
+		return 0
+	slot.item = item
+	slot.quantity += moved
+	update()
 	_changed()
-	return true
+	return moved
 
 
-## Sposta nell'uscita le fusioni finite. Con l'uscita piena la coda aspetta: il pezzo pronto resta in testa.
+## Riporta nello zaino la casella (material o fuel_slot): restituisce quanti pezzi sono entrati.
+func take_back(slot: Inventory.Slot, inventory: Inventory) -> int:
+	if slot.is_empty():
+		return 0
+	var moved := slot.quantity - inventory.add_item(slot.item, slot.quantity)
+	slot.quantity -= moved
+	if slot.quantity == 0:
+		slot.item = null
+	if moved > 0:
+		update()
+		_changed()
+	return moved
+
+
+## Quanti prodotti bastano materiale e legna a fare (0 = manca qualcosa).
+func batches() -> int:
+	var r := recipe()
+	if r == null:
+		return 0
+	var n := material.quantity / r.ingredients[material.item]
+	if fuel and r.ingredients.has(fuel):
+		n = mini(n, fuel_slot.quantity / r.ingredients[fuel] if fuel_slot.item == fuel else 0)
+	return n
+
+
+## C'è posto nell'uscita per il prossimo prodotto.
+func has_room() -> bool:
+	var r := recipe()
+	return r != null and output.inventory.can_add(r.result, r.result_quantity)
+
+
+func can_work() -> bool:
+	return batches() > 0 and has_room()
+
+
+func is_working() -> bool:
+	return started_at > 0.0
+
+
+## Conta i prodotti finiti dall'ora d'inizio e li sposta nell'uscita. Ferma = started_at a 0 (niente tempo accumulato).
 func update() -> void:
-	var moved := false
+	var was := started_at
+	var made := false
 	var t := now()
-	while not queue.is_empty():
-		var head := queue[0]
-		var done_at := started_at + head.craft_time
-		if t < done_at or not output.inventory.can_add(head.result, head.result_quantity):
-			break
-		output.inventory.add_item(head.result, head.result_quantity)
-		queue.pop_front()
-		started_at = done_at   # la prossima parte quando è finita questa
-		moved = true
-	if not queue.is_empty() and t > started_at + queue[0].craft_time:
-		started_at = t - queue[0].craft_time   # uscita piena: la testa resta pronta, la coda dietro non corre avanti
+	if started_at > 0.0:
+		while can_work() and t >= started_at + recipe().craft_time:
+			var r := recipe()
+			for item in r.ingredients:
+				var slot := fuel_slot if item == fuel else material
+				slot.quantity -= r.ingredients[item]
+				if slot.quantity == 0:
+					slot.item = null
+			started_at += r.craft_time   # il prossimo parte quando è finito questo
+			output.inventory.add_item(r.result, r.result_quantity)
+			made = true
+	if not can_work():
+		started_at = 0.0
+	elif started_at == 0.0:
+		started_at = t
 	if is_inside_tree():
-		if queue.is_empty():
+		if is_working():
+			if _timer.is_stopped():
+				_timer.start()
+		else:
 			_timer.stop()
-		elif _timer.is_stopped():
-			_timer.start()
-	if moved:
+	if made:
 		produced.emit()
+	if made or (was > 0.0) != is_working():
 		_changed()
 
 
-## Avanzamento della fusione in testa (0–1); 0 senza coda.
+## Avanzamento del prodotto in corso (0–1); 0 da ferma.
 func progress() -> float:
-	if queue.is_empty():
+	if not is_working():
 		return 0.0
-	return clampf((now() - started_at) / queue[0].craft_time, 0.0, 1.0)
+	return clampf((now() - started_at) / recipe().craft_time, 0.0, 1.0)
 
 
 func is_idle() -> bool:
-	return queue.is_empty() and output.is_empty()
+	return material.is_empty() and fuel_slot.is_empty() and output.is_empty()
 
 
-## Stato per il salvataggio (in `base.pieces[].data`): coda per percorso, ora d'inizio, uscita.
+## Stato per il salvataggio (in `base.pieces[].data`): caselle [percorso, quantità], ora d'inizio, uscita.
 func to_save() -> Dictionary:
-	return {"queue": queue.map(func(r: RecipeData) -> String: return r.resource_path),
-			"started_at": started_at, "items": output.to_save()}
+	return {"material": _slot_save(material), "fuel": _slot_save(fuel_slot), "started_at": started_at,
+			"items": output.to_save()}
 
 
 func load_saved(data: Dictionary) -> void:
-	queue.clear()
+	material = _slot_load(data.get("material"))
+	fuel_slot = _slot_load(data.get("fuel"))
+	# Salvataggi con la coda di prima (fusioni pagate subito): gli ingredienti tornano nelle caselle.
 	for p in data.get("queue", []):
 		var path := str(p).simplify_path()
-		var recipe := load(path) as RecipeData if path.begins_with("res://data/") and ResourceLoader.exists(path) else null
-		if recipe:
-			queue.append(recipe)
-	started_at = float(data.get("started_at", now()))
+		var r := load(path) as RecipeData if path.begins_with("res://data/") and ResourceLoader.exists(path) else null
+		if r:
+			for item in r.ingredients:
+				var slot := slot_for(item)
+				if slot and (slot.item == null or slot.item == item):
+					slot.item = item
+					slot.quantity += r.ingredients[item]
+	started_at = float(data.get("started_at", 0.0)) if data.has("material") else 0.0
 	if data.get("items") is Array:
 		output.load_saved(data["items"])
 	update()
+	_changed()
+
+
+func _on_output_changed() -> void:
+	update()   # ritirato: c'è di nuovo posto
+	_changed()
+
+
+static func _slot_save(slot: Inventory.Slot) -> Variant:
+	return null if slot.is_empty() else [slot.item.resource_path, slot.quantity]
+
+
+static func _slot_load(saved: Variant) -> Inventory.Slot:
+	var slot := Inventory.Slot.new()
+	if saved is Array and saved.size() == 2:
+		var p := str(saved[0]).simplify_path()
+		slot.item = load(p) as ItemData if p.begins_with("res://data/") and ResourceLoader.exists(p) else null
+		slot.quantity = int(saved[1]) if slot.item else 0
+	return slot
 
 
 func _changed() -> void:

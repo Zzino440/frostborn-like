@@ -180,6 +180,13 @@ func _world() -> Dictionary:
 	return out
 
 
+## Un pezzo con questo id è costruito nella base (anche con la base non caricata: si guarda lo stato ricordato).
+## Sblocca le ricette del Crafting che chiedono una stazione (RecipeData.station).
+func has_built(piece_id: String) -> bool:
+	var base: Dictionary = _base_save.call() if _base_save.is_valid() else _loaded.get("base", {})
+	return base.get("pieces", []).any(func(p: Variant) -> bool: return p is Dictionary and p.get("piece") == piece_id)
+
+
 ## Salvataggio tra DELAY secondi (es. la base è cambiata): una scrittura per raffica.
 func save_soon() -> void:
 	_schedule()

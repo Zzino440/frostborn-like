@@ -1,5 +1,5 @@
 extends Node3D
-## Fuoco della fucina (docs/gameplay.md → «Stazioni e metallo»): acceso finché la stazione genitore ha fusioni in coda.
+## Fuoco della fucina (docs/gameplay.md → «Stazioni e metallo»): acceso finché la stazione genitore lavora (minerale e legna nelle caselle).
 ## Braci con crepe che si accendono (`forge_embers.gdshader`), bagliore nella bocca in cima (`forge_glow.gdshader`), lingue di
 ## fiamma in cima e nella bocca (`forge_flame.gdshader`), fumo, scintille e luce che tremola; si accende in `fade_in` s, si spegne in `fade_out` s.
 ## Suoni 3D: fuoco in loop che segue il calore, un soffio di mantice ogni 4–8 s con la fiamma che si ravviva, e «pronto»
@@ -48,7 +48,7 @@ func is_lit() -> bool:
 
 
 func _sync() -> void:
-	_target = 0.0 if _station.queue.is_empty() else 1.0
+	_target = 1.0 if _station.is_working() else 0.0
 	smoke.emitting = is_lit()
 	sparks.emitting = is_lit()
 	_listening = true

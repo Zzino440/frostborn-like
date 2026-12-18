@@ -1,8 +1,9 @@
 extends SceneTree
 ## Prova headless di stazioni e metallo (docs/gameplay.md → «Stazioni e metallo»): banco e fucina nel recinto (una
-## per tipo, anche senza pavimento), il PG le apre come contenitori e il Crafting mostra solo le loro ricette, assi e
-## cuoio al banco, fusioni in coda alla fucina che vanno avanti col tempo (anche dopo salvataggio e rilettura), Ritira,
-## smantella solo a stazione ferma, livelli dei picconi su ferro e rame, minerali per mappa.
+## per tipo, anche senza pavimento), il PG le apre come contenitori e si apre il pannello a caselle; assi e cuoio al
+## banco, lingotti alla fucina (minerale + legna) che vanno avanti col tempo solo se possono lavorare (anche dopo
+## salvataggio e rilettura), Ritira, oggetti di ferro nel Crafting solo con la fucina costruita, smantella solo a
+## stazione vuota, salvataggi con la coda di prima, livelli dei picconi su ferro e rame, minerali per mappa.
 ## Salvataggio in un file temporaneo (user://test_stations/).
 ## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_stations.gd
 ## Esce con 0 se tutto passa (riga finale `STATIONS ok`), 1 altrimenti.
@@ -80,88 +81,138 @@ func _run() -> void:
 			"mani sopra il piano del banco (%s)" % [hands])
 	await opening
 	await _frames(2)
-	_check(crafting.visible and crafting.station == bench, "si apre il Crafting del banco")
-	_check(crafting.get_node("%WorkSound").stream == bench.work_sound and bench.work_sound != null, "al banco: sega e pialla durante la barra")
-	var ids: Array = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
-	_check(ids == [&"res_plank_base", &"res_leather_base"], "ricette del banco: assi e cuoio (%s)" % [ids])
-	_check(crafting._title.text == "Banco da lavoro", "titolo del banco")
+	var panel: Control = hud.get_node("%StationPanel")
+	_check(panel.visible and panel.station == bench and not crafting.visible, "si apre il pannello del banco")
+	_check(panel.get_node("%StationTitle").text == "Banco da lavoro" and not panel.get_node("%FuelBox").visible,
+			"banco: titolo e una casella sola (niente legna)")
 
-	# 3. Assi e cuoio al banco (barra «Creazione…»)
+	# 3. Banco: legno → assi e pelle → cuoio, a caselle e a tempo
 	_player.inventory.clear()
-	_player.inventory.add_item(WOOD, 4)
+	_player.inventory.add_item(WOOD, 30)
 	_player.inventory.add_item(HIDE, 1)
-	crafting._select(0)
-	crafting._on_craft()
-	await _seconds(PLANK_RECIPE.craft_time + 0.3)
-	_check(_player.inventory.get_item_count(PLANK) == 1 and _player.inventory.get_item_count(WOOD) == 2, "2 legno → 1 asse")
-	crafting._select(1)
-	crafting._on_craft()
-	await _seconds(3.3)
-	_check(_player.inventory.get_item_count(LEATHER) == 1 and _player.inventory.get_item_count(HIDE) == 0, "pelle → cuoio")
+	_player.inventory.add_item(STONE, 5)
+	await _frames(1)
+	var stone_i := _bag_index(STONE)
+	var wood_i := _bag_index(WOOD)
+	_check(panel._bag[stone_i].modulate.a < 1.0 and panel._bag[wood_i].modulate.a == 1.0, "zaino: la pietra è sbiadita, il legno no")
+	panel._tap(panel.BAG + stone_i)
+	panel._tap(panel.BAG + stone_i)
+	_check(bench.material.is_empty() and _player.inventory.get_item_count(STONE) == 5, "la pietra non entra nel banco")
+	panel._tap(panel.BAG + wood_i)
+	panel._tap(panel.BAG + wood_i)   # doppio tocco: la pila va nella casella, fino a 20
+	_check(bench.material.item == WOOD and bench.material.quantity == 20 and _player.inventory.get_item_count(WOOD) == 10,
+			"doppio tocco: 20 legno nella casella, 10 restano nello zaino")
+	_check(bench.is_working() and bench.recipe() == PLANK_RECIPE, "il banco lavora: assi")
+	_check(panel.get_node("%Status").text == "Assi · ancora 10", "riga: «%s»" % panel.get_node("%Status").text)
+	station_script.clock_offset += PLANK_RECIPE.craft_time * 3 + 0.5
+	bench.update()
+	_check(bench.output.inventory.get_item_count(PLANK) == 3 and bench.material.quantity == 14, "dopo 15 s: 3 assi, 14 legno")
+	panel._back(panel.MATERIAL)
+	_check(bench.material.is_empty() and not bench.is_working() and _player.inventory.get_item_count(WOOD) == 24,
+			"legno ripreso: torna nello zaino e il banco si ferma")
+	station_script.clock_offset += 100.0
+	bench.update()
+	_check(bench.output.inventory.get_item_count(PLANK) == 3, "fermo: il tempo non conta")
+	panel._tap(panel.BAG + _bag_index(HIDE))
+	panel._tap(panel.BAG + _bag_index(HIDE))
+	_check(bench.material.item == HIDE and not bench.is_working(), "pelle con le assi nell'uscita: fermo")
+	_check(panel.get_node("%Status").text.begins_with("Ritira"), "riga: «%s»" % panel.get_node("%Status").text)
+	panel._take_output()
+	_check(_player.inventory.get_item_count(PLANK) == 3 and bench.is_working(), "Ritira: 3 assi nello zaino, riparte col cuoio")
+	station_script.clock_offset += 10.5
+	bench.update()
+	_check(bench.output.inventory.get_item_count(LEATHER) == 1 and bench.material.is_empty() and not bench.is_working(),
+			"pelle → cuoio in 10 s")
+	panel._back(panel.OUTPUT)
+	_check(_player.inventory.get_item_count(LEATHER) == 1 and bench.is_idle(), "cuoio ritirato, banco vuoto")
 
-	# 4. Pannello C: solo le ricette senza stazione
-	hud._open_crafting(null)
+	# 4. Pannello C: niente assi, cuoio e lingotti; il ferro solo con la fucina costruita
+	panel.hide()
+	hud._open_crafting()
 	await _frames(2)
-	ids = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
+	var ids: Array = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
 	_check(ids == [&"tool_pickaxe_base", &"tool_axe_base", &"weapon_spear_base", &"build_workbench", &"build_forge",
-			&"build_chest_wood"], "pannello C: pietra e arredi (%s)" % [ids])
-
-	# 5. Fucina: fusioni in coda, vanno avanti col tempo
-	hud._open_crafting(forge)
+			&"build_chest_wood", &"tool_pickaxe_iron", &"tool_axe_iron", &"weapon_sword_steel"],
+			"pannello C con la fucina: pietra, arredi e ferro (%s)" % [ids])
+	crafting.hide()
+	await _frames(1)
+	plot.remove(forge_spot)
+	hud._open_crafting()
 	await _frames(2)
 	ids = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
-	_check(ids.has(&"res_ingot_iron_base") and ids.has(&"tool_pickaxe_iron") and ids.has(&"weapon_sword_steel"), "ricette della fucina (%s)" % [ids])
-	_check(crafting._queue_box.visible, "la fucina mostra la coda")
-	_check(crafting.get_node("%WorkSound").stream == crafting._whittle, "la fucina (senza suono di lavoro) torna al coltello")
+	_check(not ids.has(&"tool_pickaxe_iron") and not ids.has(&"weapon_sword_steel"), "senza fucina niente ferro (%s)" % [ids])
+	crafting.hide()
+	plot.place(FORGE, forge_spot, 2)
+	forge = plot.node_at(forge_spot)
+
+	# 5. Fucina: minerale sopra, legna sotto, un lingotto ogni 20 s
+	_place(forge.global_position + Vector3(0.0, 0.0, 1.6))
+	await _frames(5)
+	hud._open_loot(forge.output)
+	await _frames(2)
+	_check(panel.visible and panel.station == forge and panel.get_node("%FuelBox").visible, "fucina: due caselle (minerale e legna)")
 	var fire: Node = forge.get_node("Fire")
 	_check(not fire.is_lit() and not fire.get_node("Light").visible, "fucina ferma: fuoco spento")
 	_player.inventory.clear()
 	_player.inventory.add_item(ORE_IRON, 6)
-	_player.inventory.add_item(WOOD, 3)
-	crafting._select(ids.find(&"res_ingot_iron_base"))
-	_check(crafting._craft.text == "Metti in coda", "pulsante «Metti in coda» (%s)" % crafting._craft.text)
-	for i in 3:
-		crafting._on_craft()
-	_check(forge.queue.size() == 3 and _player.inventory.get_item_count(ORE_IRON) == 0, "3 fusioni in coda, minerale pagato subito")
-	_check(crafting._craft.text == "Mancano materiali", "senza minerale: «Mancano materiali»")
+	_player.inventory.add_item(WOOD, 2)
+	await _frames(1)
+	panel._put(_bag_index(ORE_IRON))
+	_check(forge.material.quantity == 6 and forge.fuel_slot.is_empty() and not forge.is_working(), "solo minerale: ferma")
+	_check(panel.get_node("%Status").text == "Metti la legna nella casella sotto", "riga: «%s»" % panel.get_node("%Status").text)
+	panel._drop_on_station(Vector2.ZERO, panel.BAG + _bag_index(WOOD))   # trascinata sulla stazione
+	_check(forge.fuel_slot.item == WOOD and forge.fuel_slot.quantity == 2 and forge.is_working(), "legna trascinata sotto: lavora")
 	await create_timer(1.2).timeout
 	_check(fire.is_lit() and fire.heat == 1.0 and fire.get_node("Light").visible and fire.get_node("Smoke").emitting,
-			"coda piena: fuoco acceso (braci, luce, fumo)")
+			"al lavoro: fuoco acceso (braci, luce, fumo)")
 	_check(fire.get_node("FireSound").playing and fire.get_node("FireSound").bus == &"SFX", "fuoco acceso: loop del fuoco sul bus SFX")
 	_check(not fire.get_node("ReadySound").playing, "niente «pronto» prima del lingotto")
-	station_script.clock_offset += INGOT_RECIPE.craft_time * 2 + 1.0
+	station_script.clock_offset += INGOT_RECIPE.craft_time + 0.5
 	forge.update()
-	_check(forge.output.inventory.get_item_count(INGOT) == 2 and forge.queue.size() == 1, "dopo 41 s: 2 lingotti pronti, 1 in coda")
+	_check(forge.output.inventory.get_item_count(INGOT) == 1 and forge.material.quantity == 4 and forge.fuel_slot.quantity == 1,
+			"dopo 20 s: 1 lingotto, 4 minerale e 1 legna restano")
 	_check(fire.get_node("ReadySound").playing, "lingotto pronto: tintinnio e sfrigolio")
-	_check(plot.removal_block(forge_spot) == "Svuota la stazione", "fucina al lavoro: non si smantella")
-	crafting.hide()
+	_check(plot.removal_block(forge_spot) == "Svuota la stazione", "fucina con materiali: non si smantella")
+	panel.hide()
 
-	# 6. Salvataggio: coda e uscita restano, il tempo passato fuori conta
+	# 6. Salvataggio: caselle e uscita restano, il tempo passato fuori conta
 	save_game.save()
 	await _restart()
 	plot = _main.map.get_node("BasePlot")
 	hud = _main.get_node("Hud")
-	crafting = hud.get_node("%CraftingPanel")
+	panel = hud.get_node("%StationPanel")
 	forge = plot.node_at(forge_spot)
-	_check(forge != null and forge.queue.size() == 1 and forge.output.inventory.get_item_count(INGOT) == 2,
-			"riletta: 1 in coda, 2 pronti")
+	_check(forge != null and forge.material.quantity == 4 and forge.fuel_slot.quantity == 1 and forge.is_working()
+			and forge.output.inventory.get_item_count(INGOT) == 1, "riletta: 4 minerale, 1 legna, 1 lingotto, lavora")
 	_check(int(forge.get_meta(&"turn")) == 2, "verso della fucina riletto")
-	station_script.clock_offset += INGOT_RECIPE.craft_time
+	station_script.clock_offset += INGOT_RECIPE.craft_time * 5
 	forge.update()
-	_check(forge.output.inventory.get_item_count(INGOT) == 3 and forge.queue.is_empty(), "il tempo passato da chiusa conta: 3 lingotti")
+	_check(forge.output.inventory.get_item_count(INGOT) == 2 and forge.material.quantity == 2 and forge.fuel_slot.is_empty()
+			and not forge.is_working(), "il tempo passato da chiusa conta: finita la legna, 2 lingotti e si ferma")
 	fire = forge.get_node("Fire")
-	_check(not fire.is_lit() and not fire.get_node("Smoke").emitting, "coda finita: il fuoco si spegne")
+	_check(not fire.is_lit() and not fire.get_node("Smoke").emitting, "ferma: il fuoco si spegne")
 	await create_timer(3.3).timeout
 	_check(fire.heat == 0.0 and not fire.get_node("Light").visible and not fire.is_processing(), "spento del tutto dopo 3 s, niente _process")
 	_check(not fire.get_node("FireSound").playing, "spenta: il loop del fuoco si ferma")
 	_player.inventory.clear()
-	hud._open_crafting(forge)
+	_place(forge.global_position + Vector3(0.0, 0.0, 1.6))
+	await _frames(5)
+	hud._open_loot(forge.output)
 	await _frames(2)
-	_check(not crafting._take.disabled, "Ritira acceso")
-	crafting._on_take()
-	_check(_player.inventory.get_item_count(INGOT) == 3 and forge.is_idle(), "Ritira: 3 lingotti nello zaino")
-	_check(plot.removal_block(forge_spot) == "", "fucina ferma e vuota: si smantella")
-	crafting.hide()
+	_check(not panel.get_node("%Take").disabled, "Ritira acceso")
+	panel._take_output()
+	panel._back(panel.MATERIAL)
+	_check(_player.inventory.get_item_count(INGOT) == 2 and _player.inventory.get_item_count(ORE_IRON) == 2 and forge.is_idle(),
+			"Ritira e minerale ripreso: fucina vuota")
+	_check(plot.removal_block(forge_spot) == "", "fucina vuota: si smantella")
+	panel.hide()
+	# Salvataggio di prima (coda già pagata): gli ingredienti tornano nelle caselle
+	forge.load_saved({"queue": [INGOT_RECIPE.resource_path, INGOT_RECIPE.resource_path], "started_at": 1.0, "items": []})
+	_check(forge.material.item == ORE_IRON and forge.material.quantity == 4 and forge.fuel_slot.quantity == 2,
+			"salvataggio vecchio con 2 fusioni in coda: 4 minerale e 2 legna nelle caselle")
+	forge.material = forge._slot_load(null)
+	forge.fuel_slot = forge._slot_load(null)
+	forge.update()
 
 	# 7. Livelli dei picconi: pietra su ferro sì, su rame no; ferro su tutto
 	var iron: Node3D = load("res://game/world/rock/rock_iron.tscn").instantiate()
@@ -238,6 +289,13 @@ func _restart() -> void:
 	_main.queue_free()
 	await process_frame
 	await _start()
+
+
+func _bag_index(item: ItemData) -> int:
+	for i in _player.inventory.slots.size():
+		if _player.inventory.slots[i].item == item:
+			return i
+	return -1
 
 
 func _place(at: Vector3) -> void:

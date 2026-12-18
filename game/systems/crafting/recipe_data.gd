@@ -6,10 +6,11 @@ extends Resource
 @export var result: ItemData
 @export var result_quantity := 1
 @export var ingredients: Dictionary[ItemData, int] = {}   ## oggetto → quanti ne servono
-@export_range(0.5, 120.0, 0.1, "suffix:s") var craft_time := 2.5   ## durata della barra «Creazione…» (docs/ui.md), o di una fusione in coda
-## Dove si crea (docs/gameplay.md → «Stazioni e metallo»): &"" ovunque (pannello C), altrimenti l'id della stazione
-## (`CraftingStation.station`: &"workbench", &"forge").
+@export_range(0.5, 120.0, 0.1, "suffix:s") var craft_time := 2.5   ## durata della barra «Creazione…» (docs/ui.md), o di un prodotto della stazione
+## Stazione (docs/gameplay.md → «Stazioni e metallo»): &"" = nessuna; altrimenti l'id di `CraftingStation.station`
+## (&"workbench", &"forge"). Senza `queued` la ricetta sta nel Crafting (tasto C) e compare solo con quella stazione
+## costruita nella base.
 @export var station := &""
-## Si mette in coda nella stazione e lavora da sola, anche col giocatore fuori (fusioni della fucina);
-## false = barra «Creazione…» col giocatore davanti.
+## Lavorata nelle caselle della stazione (materiale sopra, legna sotto): un prodotto ogni `craft_time` s, da sola,
+## anche col giocatore fuori. false = Crafting col giocatore, barra «Creazione…».
 @export var queued := false
