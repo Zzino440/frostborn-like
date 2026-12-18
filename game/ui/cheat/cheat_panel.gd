@@ -2,7 +2,7 @@ extends Control
 ## Menu cheat, solo nelle build di debug (docs/ui.md → "Menu cheat"): F1 o il pulsante in alto dell'HUD.
 ## Serve per provare senza restare senza risorse, visto che la base non si rigenera (docs/gameplay.md).
 ## Schede: Oggetti (ogni ItemData di res://data/items/ con +1, +10, pila piena), Mappa (+50 risorse, lupo vicino,
-## rigenera le risorse e i lupi della mappa, azzera le costruzioni, teletrasporto), Grafica (un interruttore per effetto, non salvato, e i
+## rigenera le risorse e i lupi della mappa, azzera le costruzioni, nuova partita, teletrasporto), Grafica (un interruttore per effetto, non salvato, e i
 ## tempi in diretta: docs/optimization.md → «Qualità grafica»). Costruito da codice: è uno strumento, non fa parte del
 ## design dell'interfaccia di gioco (canvas UI).
 
@@ -150,6 +150,13 @@ func _map_tab() -> Control:
 		var plot := _map().get_node_or_null("BasePlot") as BasePlot
 		if plot:
 			plot.reset_pieces()))
+	var reset := _button("Nuova partita: cancella tutto e riparti da zero (due tocchi)", func() -> void: pass)
+	reset.pressed.connect(func() -> void:
+		if reset.text.begins_with("Sicuro"):
+			SaveGame.new_game()
+		else:
+			reset.text = "Sicuro? Tocca ancora: zaino, base e mappe si azzerano (copia del file tenuta)")
+	box.add_child(reset)
 	var label := Label.new()
 	label.text = "Teletrasporto (le altre mappe si aggiungono quando esistono)"
 	box.add_child(label)

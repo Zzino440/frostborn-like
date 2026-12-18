@@ -187,6 +187,21 @@ func has_built(piece_id: String) -> bool:
 	return base.get("pieces", []).any(func(p: Variant) -> bool: return p is Dictionary and p.get("piece") == piece_id)
 
 
+## Debug (menu cheat): ricomincia da zero. Il file com'era resta in una copia con data e ora, poi si cancella e
+## la scena principale si ricarica: main, senza file, rifà lo zaino iniziale, la base intatta e la casetta.
+func new_game() -> void:
+	_timer.stop()
+	if has_save():
+		_keep_copy()
+		DirAccess.remove_absolute(path)
+	_player = null   # fino alla ricarica nulla si scrive (save esce senza PG)
+	_loaded = {}
+	_base_save = Callable()
+	_map_saves.clear()
+	save_position = true
+	get_tree().reload_current_scene()
+
+
 ## Salvataggio tra DELAY secondi (es. la base è cambiata): una scrittura per raffica.
 func save_soon() -> void:
 	_schedule()
