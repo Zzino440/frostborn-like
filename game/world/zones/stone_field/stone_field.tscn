@@ -33,6 +33,7 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_03.ogg" id="amb_bird_03"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_11.ogg" id="amb_bird_11"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/stone_field/music_stone_field_a_v01.ogg" id="music_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/stone_field/music_stone_field_b_v01.ogg" id="music_b"]
 [ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="music_player"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
@@ -54,8 +55,8 @@ metadata/_edit_lock_ = true
 
 [node name="Music" type="Node" parent="."]
 script = ExtResource("music_player")
-tracks = Array[AudioStream]([ExtResource("music_a")])
-start_points = Array[PackedFloat32Array]([PackedFloat32Array(26, 53, 84)])
+tracks = Array[AudioStream]([ExtResource("music_a"), ExtResource("music_b")])
+start_points = Array[PackedFloat32Array]([PackedFloat32Array(26, 53, 84), PackedFloat32Array(44, 85, 121)])
 from_top_chance = 0.5
 
 [node name="AmbientSound" type="Node" parent="."]

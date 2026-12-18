@@ -1,0 +1,6 @@
+Musica della zona Pietraia, brano B. Google Lyria (app Gemini), strumentale, 184 s, Sol minore (stima da cromagramma), folk nordico, senza percussioni.
+Generato dall'utente il 2026-12-18 (prompt non riportato in chat; presumibilmente lo stesso del brano A, vedi music_stone_field_a_v01.txt) e aggiunto alla scaletta della Pietraia su sua richiesta.
+Misure della sorgente: -14,5 LUFS, LRA 9,7 LU (più mosso del brano A: tratto più pieno tra ~70 e ~115 s, RMS fino a -10 dB contro -18/-20 dei tratti calmi), picco 0,0 dBFS, pulsazione quasi assente (forza 0,05), 90% dell'energia tra 100 e 1000 Hz, finale in dissolvenza (ultimi ~8 s).
+Punti di partenza (MusicPlayer.start_points, seconda lista; from_top_chance 0,5 sul nodo): 44, 85, 121 s, da tools/audio/music_sections.py (cambi a 13, 21, 32, 44, 60, 69, 85, 102, 113, 121, 128, 144, 156, 170 s; scartati quelli a meno di 60 s dalla fine).
+Sorgente: Nordic Highland.mp3 (MP3 163 kbps, 48 kHz; solo in locale, C:\Users\Zzino\Downloads, caricato in chat il 2026-12-18).
+Conversione: ffmpeg volume=-1.8dB (a -1,5 il picco restava a -1,3), OGG Vorbis q6, 48 kHz stereo → -16,2 LUFS, LRA 9,7 LU, picco -1,6 dBFS.
