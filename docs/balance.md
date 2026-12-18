@@ -2,11 +2,23 @@
 
 Decisioni dell'utente del 2026-12-18. Un solo metodo da cui escono costi, rese, tempi delle stazioni e durabilità: i contenuti nuovi (rame, acciaio, zone, attrezzi, armature) si tarano con le stesse regole e si controllano con `tools/godot/balance_report.gd`.
 
+## Principio: grind onesto (scelta dell'utente del 2026-12-18) — vale per ogni contenuto
+
+Il gioco sarà gratuito con acquisti solo estetici (`TODO.md` → «Aggancio del gioco»). Il grind **non si toglie**: in un survival senza scorciatoie a pagamento è il contenuto stesso e ciò che fa tornare per mesi. Ma **non si ottiene alzando le quantità**: i costi restano quelli del ritmo medio qui sotto (prova del 2026-12-18: costi ×3–5 «decisamente esagerato», anche +30% «troppo»; spada, baule e il resto restano come sono). Il grind in più arriverà **dai contenuti che si aggiungono** (livelli, zone, armature, l'inverno) e da modi di rendere più impegnativo costruire che non siano «più materiali» (es. banco e fucina: come renderli più impegnativi è da decidere). Regole:
+
+- **Mai un muro.** Nessun punto in cui si sta fermi senza poter fare niente di utile, nessuna energia, nessun timer che blocca il gioco. Non c'è niente in vendita che lo accorci, e nessun numero va tarato «perché qualcuno paghi».
+- **Sempre un obiettivo vicino e uno lontano.** A ogni momento: una cosa raggiungibile entro una sessione (15–20 min) e una grande a più sessioni di distanza. Se manca quella vicina, il grind diventa noia.
+- **Dove sta il grind:** contenuti nuovi in fila (ogni livello chiede una zona nuova, regola 2), stazioni lunghe, scarsità per zona, consumi (durabilità, sacco della morte, e poi la legna del focolare d'inverno). **Non** in più colpi per lo stesso nodo né in quantità gonfiate delle ricette che ci sono.
+- **Il grind ha uno scopo.** Si raccoglie per qualcosa che si vede (la base che cresce, un livello nuovo, prepararsi all'inverno), mai per far salire un numero e basta.
+- **Inizio veloce.** La prima mezz'ora resta rapida (attrezzi di pietra, casetta, primo baule): il giocatore deve agganciarsi.
+
+Da decidere: se le stazioni lavorano anche a gioco chiuso (tornare e trovare il lavoro fatto è il grind più gentile per un gioco da telefono).
+
 ## Decisioni
 
 | Decisione | Scelta | Perché | Da rivedere quando |
 |---|---|---|---|
-| Ritmo | **Medio** (tempo di gioco cumulativo): attrezzi di pietra ~3 min, stanza e baule ~15 min, banco e fucina ~30–40 min, primo attrezzo di ferro ~1 h, set di ferro ~2–3 h | sessioni da telefono di 15–20 min: ogni sessione porta a qualcosa | prova F5 cronometrata, contenuti nuovi |
+| Ritmo | **Medio**, confermato il 2026-12-18 dopo la prova del «grind onesto» (tempo di gioco cumulativo): attrezzi di pietra ~3 min, stanza e baule ~15 min, banco e fucina ~30–40 min, primo attrezzo di ferro ~1 h, set di ferro ~2–3 h | sessioni da telefono di 15–20 min: ogni sessione porta a qualcosa | prova F5 cronometrata, contenuti nuovi |
 | Dove sta la lentezza | **Stazioni lunghe** (lavorano anche da lontano) e **scarsità per zona**; non più colpi per nodo | aspettare senza fare nulla non annoia, ripetere lo stesso colpo sì | — |
 | Durabilità | **Si rompe e si rifà**: barra che scende a ogni uso, avviso al 20%, a zero l'oggetto sparisce. Ogni attrezzo rende ~10 volte il suo costo prima di rompersi | consumo continuo di risorse, nessuna schermata in più | se rifarli diventa noioso: riparazione al banco |
 | Morte | **Sacco da recuperare**: lo zaino resta in un sacco dove sei morto; in una zona finché non esci, nella base finché non lo svuoti. Vestiti e arma in mano restano come oggi | sfidante ma non frustrante: torni a prenderlo rischiando | — |
@@ -49,10 +61,10 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Assi (banco) | 2 legna → 1 | 15 s | 9 s |
 | Cuoio (banco) | 1 pelle → 1 | 60 s | 45 s |
 | Lingotto (fucina) | 2 minerale + 1 legna → 1 (erano 3 fino al 2026-12-18: con 4 minerale a roccia il piccone di ferro usciva di fascia) | 90 s | 85 s |
-| Piccone / accetta di ferro | 5 lingotti + 3 assi + 2 cuoio | 4 s | 526 s |
+| Piccone / accetta di ferro | 5 lingotti + 3 legna + 2 cuoio | 4 s | 526 s |
 | Spada di ferro | 6 lingotti + 2 cuoio | 5 s | 597 s |
 
-Traguardi (lavoro attivo, `balance_report.gd` → `BALANCE ok`): attrezzi di pietra 2 min, stanza 2×2 e baule 5,9 min, banco e fucina 5,6 min, piccone di ferro 8,8 min (+ 7,5 min di fucina), set di ferro 18,7 min (dal 2026-12-18, ferro a 4 per roccia e lingotto a 2 minerale).
+Traguardi (lavoro attivo, `balance_report.gd` → `BALANCE ok`): attrezzi di pietra 2 min, stanza 2×2 e baule 5,9 min, banco e fucina 5,6 min, piccone di ferro 8,8 min (+ 7,5 min di fucina), set di ferro 18,7 min (dal 2026-12-18, ferro a 4 per roccia e lingotto a 2 minerale). (Il 2026-12-18 provati costi ×3–5 e +30%: troppo, tornati a questi.)
 
 ## Bottino delle rovine (2026-12-18)
 
@@ -74,5 +86,6 @@ Una visita rende diversi minuti di lavoro attivo nel materiale della zona: il ba
 5. Dopo la prova F5 si ritocca prima il prezzo di base (o la fascia), non i costi uno per uno.
 
 ## Da fare
-- Prova F5 cronometrata con una partita nuova (menu cheat → Nuova partita): attrezzi di pietra, stanza, banco e fucina; giudizio «noioso / giusto / troppo facile».
+- ~~Prova F5 cronometrata con una partita nuova~~ (provata su PC e telefono, detto dall'utente il 2026-12-18).
+- Decidere come rendere banco e fucina più impegnativi senza alzare le quantità (vedi «Principio: grind onesto»).
 - Durabilità e sacco della morte (`TODO.md`).
