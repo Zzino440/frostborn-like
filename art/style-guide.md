@@ -128,6 +128,15 @@ Gli oggetti si vedono da 6–14 m: un oggetto da 0,7 m occupa ~35–80 px su un 
 - Dimensione reale: lato lungo in metri passato a `finish_model.py` (piccone 0,7 m).
 - Versione alta (5000 tris, texture 1024) tenuta solo in locale in `art/blender/...` per i render delle icone.
 
+## Pezzi della base: misure e collisioni
+
+Vale per ogni arredo o costruzione nuova del recinto (banco, fucina, baule e i prossimi); misure di riferimento: casella 2 m, muro spesso 0,32 m e centrato sul bordo (entra 0,16 m nella casella), PG largo 0,6 m (raggio 0,3). Obiettivo: il PG non resta mai bloccato, anche in spazi stretti (docs/gameplay.md → «Mai bloccati nella base»).
+- **Modello**: sta dentro la casella, lato lungo al massimo 1,7 m, poggiato a terra e centrato.
+- **Collisione = nocciolo del modello**: un box centrato di circa il 75% del modello, **mai oltre 1,3 m per lato**, alto quanto il corpo. Fuori dalla collisione le parti sporgenti o basse (mantice, attrezzi appoggiati, gambe, sporgenze del coperchio): il PG ci può entrare un poco. Nella scena il box si chiama `Shape0`.
+- **Stazioni**: in più un box spento `Reach` (`disabled = true`) con la misura piena del modello: il gesto alla stazione si ferma da lì (`Player._step_to_station`), così le mani arrivano sul piano anche con la collisione piccola.
+- **Corridoi di una casella**: nessuna collisione credibile lascia il varco (servirebbe un nocciolo di ~0,38 m), quindi la casella di un arredo conta come chiusa e ci pensa la regola «Ti chiuderesti dentro» di `BasePlot.check`. Un pezzo nuovo che occupa una casella deve essere `Kind.CHEST` o `Kind.STATION` (o un tipo nuovo aggiunto anche lì); un muro con un passaggio ha `passable = true`.
+- Controllo: la misura del box va scritta nel `.txt` del modello; prova headless `tools/godot/test_no_stuck.gd`.
+
 ## Oggetti da impugnare (regole funzionali)
 
 Strumenti e armi devono stare in mano al personaggio: la forma "massiccia e leggibile" vale per la testa/lama, non per il manico.
@@ -201,6 +210,7 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 **Via esterna: Google Lyria (app Gemini)** — la genera l'utente, noi scriviamo il prompt e misuriamo il file. Prompt descrittivo in inglese (frasi, non tag), senza nomi di giochi (descrivere le qualità), con una riga finale *Avoid: …* (qui i "no" funzionano). Parole come *tense, swells, heartbeat, epic, cinematic* portano culmini e percussioni: per un sottofondo atmosferico chiedere suoni tenuti, frammenti rari, *no story arc, no build-up, no climax*, *dynamics stay soft and even*, *no percussion*. Controllo sul file: LRA intorno a 4–6 LU come la base, nessun picco a metà nello spettrogramma. Esempio approvato: prompt in `assets/audio/music/pine_forest/music_pine_forest_a_v01.txt`.
 
 ## Storico decisioni
+- 2026-12-18 — pezzi della base: collisione = nocciolo centrato ~75% del modello e mai oltre 1,3 m per lato, stazioni con box spento `Reach` della misura del modello, casella dell'arredo chiusa per la regola «Ti chiuderesti dentro» (richiesta dell'utente: mai bloccati negli spazi stretti; banco, fucina e baule ridotti così).
 - 2026-12-18 — icone degli arredi della base (banco, fucina, baule, ora oggetti da zaino): `render_icon.py --prop`, dritti di 3/4 con camera a 30° dall'alto; la diagonale degli attrezzi li storceva e coricava la fucina.
 - 2026-12-18 — attrezzi di ferro: ogni livello di materiale ha un accento di colore suo per distinguersi dai base anche in mano e a 64 px; il ferro = finiture di bronzo dorato + grip di cuoio rosso scuro (scelta dell'utente). Si ottiene ritoccando il concept con `asset-edit` (un giro solo per l'accetta: «Change only the color of the small metal collar band… the whole wooden handle stays the same brown wood», altrimenti il manico diventa d'oro) e ricolorando lo stesso modello con Meshy `texture_model`.
 

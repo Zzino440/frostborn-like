@@ -45,6 +45,9 @@ Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factor
    Vegetazione (alberi, cespugli, erba, felci): all'approvazione imposta nel `.glb.import` `import_script/path="res://tools/godot/import_vegetation.gd"`, così prende il materiale col vento (`wind_sway.gdshader`, o `wind_sway_cutout.gdshader` sulle fronde col ritaglio alfa); la rigidità si regola nella scena con `instance_shader_parameters/wind_weight` sulla mesh (vedi `game/world/tree_pine/`).
 3. Se va rifatto: cambia seed (forma) o tris/tex (dettaglio). Niente approvazione senza ok esplicito: poi `asset-approve`.
 
+## Pezzi della base (arredi, costruzioni del recinto)
+Misure e collisione dalla regola `art/style-guide.md` → «Pezzi della base: misure e collisioni»: modello ≤ 1,7 m nella casella da 2 m; nella scena `Shape0` = box centrato ~75% del modello, mai oltre 1,3 m per lato; stazioni anche con il box spento `Reach` della misura piena; misura del box nel `.txt` del modello; poi `tools/godot/test_no_stuck.gd`.
+
 ## Problemi noti
 - Modelli con scheletro e animazioni (lupo Meshy, 2026-12-15): **non passarli da Blender** (`slim_model.py`, `finish_model.py`): import+export sposta la posizione a riposo dell'osso radice (vi somma l'offset dell'oggetto armatura) ma non le chiavi delle clip, e in Godot il modello sprofonda di quell'offset. Le texture si riducono dentro il `.glb` con `python tools/glb_textures.py <in> <out> --tex 1024` (mesh, ossa e clip intatte). Se serve Blender, scena a 30 fps prima dell'import, altrimenti le clip Meshy (30 fps) escono accorciate.
 - Gli output di ComfyUI Desktop stanno in `Z:\Comfy-Desktop\ComfyUI-Shared\output`, non nella cartella dell'installazione.
