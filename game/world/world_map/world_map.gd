@@ -4,7 +4,7 @@ extends Node3D
 ## Si apre entrando nella nebbia ai bordi di una mappa. Toccando un altro luogo lo si seleziona (anello a terra nel colore
 ## della difficoltà, scheda in basso con nome, difficoltà, tempo di viaggio e «Viaggia»; le zone non ancora costruite hanno
 ## «In arrivo» spento); «Viaggia» fa partire il viaggio (qualche secondo: il medaglione «Tu» scorre su un sentiero di
-## frecce che si accendono, con sopra quanto manca); arrivati, toccando il luogo si apre la modale con
+## frecce che si accendono, con sopra quanto manca); arrivati si apre da sola la modale con
 ## descrizione, risorse ed «Entra». «Torna» (solo finché non si è viaggiato) rimette nella
 ## mappa da cui si è usciti. Trascinare sposta la vista, pinch e rotella fanno lo zoom.
 ## main la mette in scena e ascolta i due segnali; il plastico sta lontano dalla mappa lasciata, che resta ferma e nascosta.
@@ -20,6 +20,7 @@ const ROUTE_COLOR := Color(0.95, 0.93, 0.89)
 const TOKEN_OFFSET := Vector3(0, 0, 2.6)   ## il medaglione sta davanti al modellino (verso la camera), non sopra
 
 var current: PlaceData          ## dove si trova il PG: main lo imposta prima di metterla in scena
+var resumed := false            ## riavvio dopo una chiusura in zona: si apre con la modale del luogo («Entra»)
 
 var _origin: PlaceData
 var _here: WorldPlace
@@ -61,6 +62,8 @@ func _ready() -> void:
 	%Modal.hide()
 	%TokenTime.hide()
 	%Selection.hide()
+	if resumed:
+		_open_modal()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -230,6 +233,7 @@ func _arrive(to: WorldPlace) -> void:
 	%Token.hide()
 	_refresh_badges()
 	%Back.visible = to.place == _origin
+	_open_modal()   # arrivati, la modale con «Entra» si apre da sola (richiesta dell'utente del 2026-12-18)
 
 
 func _open_modal() -> void:

@@ -6,7 +6,7 @@ extends Node
 ## solo da path sotto res://data/.
 ## Formato v1:
 ##   { version: 1, player: { inventory: [[path, quantità] | null, …], worn: {slot: path}, held: path | null,
-##     pos: [x, z] }, base: {…}, world: { <id mappa>: { "x,z": "cut" | "gone", enemies: { "x,z": {…} | "gone" } } } }
+##     pos: [x, z], place: path del PlaceData }, base: {…}, world: { <id mappa>: { "x,z": "cut" | "gone", enemies: { "x,z": {…} | "gone" } } } }
 ## `world` è facoltativa (file vecchi senza: mondo intatto), per questo il formato resta il v1.
 ## Il salvataggio non si perde mai: `version` è quella del formato, non del gioco (cambia solo se cambia il formato,
 ## e i file vecchi si convertono in load_data); a ogni scrittura il file precedente resta in `.bak`; un file
@@ -20,8 +20,10 @@ var path := "user://save/character.json"
 ## In headless (prove, controlli) non si salva: uno script di prova lo riaccende cambiando anche `path`.
 var enabled := DisplayServer.get_name() != "headless"
 
-## Falso fuori dalla base (zona, mappa del mondo): la posizione non si salva e al riavvio si riparte dallo spawn della base.
+## Falso fuori dalla base (zona, mappa del mondo): la posizione non si salva e al riavvio si riparte dallo spawn della mappa.
 var save_position := true
+## PlaceData della mappa in cui si gioca (la lasciata, sulla mappa del mondo): al riavvio si rientra lì (main).
+var place := ""
 
 var _player: Node
 var _loaded := {}
@@ -165,6 +167,7 @@ func _data() -> Dictionary:
 			"worn": worn,
 			"held": _player.held.resource_path if _player.held else null,
 			"pos": [pos.x, pos.z] if save_position else [],
+			"place": place,
 		},
 		"base": _base_save.call() if _base_save.is_valid() else _loaded.get("base", {}),   # nessuno la possiede ancora: resta quella letta
 		"world": _world(),
@@ -199,6 +202,7 @@ func new_game() -> void:
 	_base_save = Callable()
 	_map_saves.clear()
 	save_position = true
+	place = ""
 	get_tree().reload_current_scene()
 
 

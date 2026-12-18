@@ -2,7 +2,9 @@ extends Node3D
 ## Scena di avvio: tiene il personaggio, la camera e l'interfaccia, e carica la mappa in cui si trova (docs/world.md).
 ## Entrando nella nebbia ai bordi si apre la mappa del mondo: la mappa lasciata resta in memoria, ferma e nascosta (il
 ## plastico ha luce e cielo suoi), finché con «Torna» ci si rientra o con «Entra» si va altrove.
-## Si parte sempre dalla base (anche chi aveva chiuso il gioco in una zona: la zona non si salva).
+## Al riavvio si riparte da dove si giocava (`player.place` del salvataggio, docs/world.md → «Ripresa»): nella base dalla
+## posizione salvata; chi ha chiuso in una zona riparte sulla mappa del mondo, fermo su quella zona con «Entra» già aperto
+## (la zona non si salva: dietro c'è caricata nuova, «Entra» la rifà da capo).
 
 @export var start_place: PlaceData = preload("res://data/places/place_base.tres")
 @export var world_map_scene: PackedScene = preload("res://game/world/world_map/world_map.tscn")
@@ -39,7 +41,7 @@ func _ready() -> void:
 				if not _player.inventory.has_item(item) and not item in _player.equipment.worn.values() and _player.held != item:
 					_player.inventory.add_item(item, starter_items[item])
 	$Hud.bind(_player)
-	_load_place(start_place)
+	_load_place(_saved_place(data))
 	var pos: Array = data.get("player", {}).get("pos", [])
 	if pos.size() == 2 and maxf(absf(pos[0]), absf(pos[1])) < map.get_node("MapEdge").fog_start:   # fuori: salvataggio
 		var p := Vector3(pos[0], 0.0, pos[1])                                                      # di una base più grande
@@ -49,9 +51,38 @@ func _ready() -> void:
 	SaveGame.track(_player)
 	_player.health.died.connect(_on_player_died)
 	$Camera.snap()
-	$LoadingScreen.cover(map, _player)
 	if data.is_empty():
 		SaveGame.save()   # primo avvio o partita nuova: il file c'è subito
+	await $LoadingScreen.cover(map, _player)
+	if not map.persistent:
+		_show_world_map(true)
+
+
+## Mappa del salvataggio: solo PlaceData sotto res://data/places/ con una mappa da caricare, altrimenti la base.
+func _saved_place(data: Dictionary) -> PlaceData:
+	var p := str(data.get("player", {}).get("place", "")).simplify_path()
+	var saved := load(p) as PlaceData if p.begins_with("res://data/places/") and ResourceLoader.exists(p) else null
+	return saved if saved and saved.is_open() else start_place
+
+
+## Debug (menu cheat «Torna alla base»): da qualunque mappa, anche dalla mappa del mondo, al punto di partenza della base.
+func go_home() -> void:
+	if _world_map:
+		_close_world_map()
+		_set_playing(true)
+	if place != start_place:
+		_player.target = null
+		_player.target_changed.emit(null)
+		_player.set_enemy_target(null)
+		SaveGame.remember()
+		$World.remove_child(map)
+		map.queue_free()
+		_load_place(start_place)
+		$LoadingScreen.cover(map, _player)
+	else:
+		map.enter(_player)
+	$Camera.snap()
+	SaveGame.save_soon()
 
 
 ## Debug: H = colpo da 20 al PG (nulla lo colpisce ancora), per provare vita e protezione dei vestiti.
@@ -94,6 +125,7 @@ func _load_place(where: PlaceData) -> void:
 	map.exit_reached.connect(_on_exit_reached)
 	$Hud.show_map(map)
 	SaveGame.save_position = map.persistent   # posizione salvata solo nella base
+	SaveGame.place = where.resource_path
 
 
 ## Nella nebbia: la segnalazione arriva da un'area di fisica, il cambio si fa dopo.
@@ -107,11 +139,17 @@ func _open_world_map() -> void:
 	# Rientrando nella fisica (Torna, Entra) l'area d'uscita può segnalare il PG anche se ormai è dentro: conta dov'è.
 	if _world_map or maxf(absf(p.x), absf(p.z)) < map.get_node("MapEdge").exit_at - 2.0:
 		return
+	_show_world_map(false)
+
+
+## `resumed`: al riavvio dopo una chiusura in zona, con la modale del luogo già aperta.
+func _show_world_map(resumed: bool) -> void:
 	_set_playing(false)
 	SaveGame.save_position = false
 	SaveGame.save_soon()
 	_world_map = world_map_scene.instantiate()
 	_world_map.current = place
+	_world_map.resumed = resumed
 	_world_map.back_requested.connect(_on_world_map_back)
 	_world_map.place_entered.connect(_on_place_entered)
 	$World.add_child(_world_map)

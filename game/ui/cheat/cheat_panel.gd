@@ -160,9 +160,9 @@ func _map_tab() -> Control:
 	var label := Label.new()
 	label.text = "Teletrasporto (le altre mappe si aggiungono quando esistono)"
 	box.add_child(label)
-	box.add_child(_button("Base: punto di partenza", func() -> void:
-		_map().enter(_player)
-		hide()))
+	box.add_child(_button("Torna alla base: punto di partenza (da qualunque mappa)", func() -> void:
+		hide()
+		get_tree().current_scene.go_home()))
 	return box
 
 
