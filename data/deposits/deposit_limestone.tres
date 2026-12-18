@@ -12,4 +12,5 @@ id = &"deposit_limestone"
 rock_material = ExtResource("2")
 
 drop = ExtResource("4")
+drop_per_hit = 1
 

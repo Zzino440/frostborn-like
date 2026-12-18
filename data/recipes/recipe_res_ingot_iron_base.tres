@@ -10,9 +10,9 @@
 script = ExtResource("s")
 result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
-ExtResource("1"): 2,
+ExtResource("1"): 3,
 ExtResource("2"): 1
 })
-craft_time = 20.0
+craft_time = 90.0
 station = &"forge"
 queued = true

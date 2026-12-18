@@ -59,6 +59,8 @@ birds = Array[AudioStream]([ExtResource("amb_bird_01"), ExtResource("amb_bird_02
 
 [node name="Props" type="Node3D" parent="."]
 script = ExtResource("5")
+rocks = 6
+pickups = 15
 
 [node name="MapEdge" parent="." instance=ExtResource("4")]
 fog_start = 20.0

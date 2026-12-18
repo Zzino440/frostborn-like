@@ -10,6 +10,6 @@
 script = ExtResource("5_osswh")
 result = ExtResource("4_g184e")
 ingredients = Dictionary[ExtResource("1_vmucg"), int]({
-ExtResource("2_3g6g6"): 3,
-ExtResource("3_q76v7"): 2
+ExtResource("2_3g6g6"): 5,
+ExtResource("3_q76v7"): 3
 })

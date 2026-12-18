@@ -56,6 +56,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 |---|---|
 | [world.md](world.md) | base, zone, generazione, reset, nebbia, mappa del mondo |
 | [gameplay.md](gameplay.md) | loot, dungeon, mostri, sopravvivenza, crafting, progressione |
+| [balance.md](balance.md) | economia: prezzi delle risorse, costi, tempi delle stazioni, durabilità, traguardi del ritmo |
 | [character.md](character.md) | corpo, aspetto, creazione PG, equipaggiamento visibile |
 | [ui.md](ui.md) | HUD, inventario, crafting, schermata di creazione, interfaccia della mappa del mondo |
 | [optimization.md](optimization.md) | prestazioni sul telefono: misure, cause, decisioni, come si misura |

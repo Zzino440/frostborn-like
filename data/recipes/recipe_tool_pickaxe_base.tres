@@ -10,6 +10,6 @@
 script = ExtResource("5_jr4cd")
 result = ExtResource("4_05067")
 ingredients = Dictionary[ExtResource("1_opu6k"), int]({
-ExtResource("2_jdeao"): 3,
-ExtResource("3_fuyq8"): 4
+ExtResource("2_jdeao"): 4,
+ExtResource("3_fuyq8"): 6
 })

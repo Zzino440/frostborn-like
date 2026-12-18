@@ -36,11 +36,11 @@ func _run() -> void:
 
 	# 1. Crafting: ricetta senza stazione (pannello C), il banco finisce nello zaino
 	_check(RECIPE.station == &"" and RECIPE in crafting.recipes, "ricetta del banco nel pannello C")
-	_player.inventory.add_item(WOOD, 10)
-	_player.inventory.add_item(STONE, 6)
+	_player.inventory.add_item(WOOD, RECIPE.ingredients[WOOD])
+	_player.inventory.add_item(STONE, RECIPE.ingredients[STONE])
 	var wood: int = _player.inventory.get_item_count(WOOD)
 	_check(CRAFTING.craft(RECIPE, _player.inventory), "banco creato")
-	_check(_player.inventory.get_item_count(BENCH_ITEM) == 1 and _player.inventory.get_item_count(WOOD) == wood - 10,
+	_check(_player.inventory.get_item_count(BENCH_ITEM) == 1 and _player.inventory.get_item_count(WOOD) == wood - RECIPE.ingredients[WOOD],
 			"nello zaino: 1 banco, legno speso")
 
 	# 2. Costruzione: solo nella linguetta Arredi, con ×1

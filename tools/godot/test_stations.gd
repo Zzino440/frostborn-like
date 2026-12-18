@@ -119,10 +119,10 @@ func _run() -> void:
 	_check(panel.get_node("%Status").text.begins_with("Ritira"), "riga: «%s»" % panel.get_node("%Status").text)
 	panel._take_output()
 	_check(_player.inventory.get_item_count(PLANK) == 3 and bench.is_working(), "Ritira: 3 assi nello zaino, riparte col cuoio")
-	station_script.clock_offset += 10.5
+	station_script.clock_offset += 60.5
 	bench.update()
 	_check(bench.output.inventory.get_item_count(LEATHER) == 1 and bench.material.is_empty() and not bench.is_working(),
-			"pelle → cuoio in 10 s")
+			"pelle → cuoio in 60 s")
 	panel._back(panel.OUTPUT)
 	_check(_player.inventory.get_item_count(LEATHER) == 1 and bench.is_idle(), "cuoio ritirato, banco vuoto")
 
@@ -154,11 +154,11 @@ func _run() -> void:
 	var fire: Node = forge.get_node("Fire")
 	_check(not fire.is_lit() and not fire.get_node("Light").visible, "fucina ferma: fuoco spento")
 	_player.inventory.clear()
-	_player.inventory.add_item(ORE_IRON, 6)
+	_player.inventory.add_item(ORE_IRON, 8)
 	_player.inventory.add_item(WOOD, 2)
 	await _frames(1)
 	panel._put(_bag_index(ORE_IRON))
-	_check(forge.material.quantity == 6 and forge.fuel_slot.is_empty() and not forge.is_working(), "solo minerale: ferma")
+	_check(forge.material.quantity == 8 and forge.fuel_slot.is_empty() and not forge.is_working(), "solo minerale: ferma")
 	_check(panel.get_node("%Status").text == "Metti la legna nella casella sotto", "riga: «%s»" % panel.get_node("%Status").text)
 	panel._drop_on_station(Vector2.ZERO, panel.BAG + _bag_index(WOOD))   # trascinata sulla stazione
 	_check(forge.fuel_slot.item == WOOD and forge.fuel_slot.quantity == 2 and forge.is_working(), "legna trascinata sotto: lavora")
@@ -169,8 +169,8 @@ func _run() -> void:
 	_check(not fire.get_node("ReadySound").playing, "niente «pronto» prima del lingotto")
 	station_script.clock_offset += INGOT_RECIPE.craft_time + 0.5
 	forge.update()
-	_check(forge.output.inventory.get_item_count(INGOT) == 1 and forge.material.quantity == 4 and forge.fuel_slot.quantity == 1,
-			"dopo 20 s: 1 lingotto, 4 minerale e 1 legna restano")
+	_check(forge.output.inventory.get_item_count(INGOT) == 1 and forge.material.quantity == 5 and forge.fuel_slot.quantity == 1,
+			"dopo un lingotto: 5 minerale e 1 legna restano")
 	_check(fire.get_node("ReadySound").playing, "lingotto pronto: tintinnio e sfrigolio")
 	_check(plot.removal_block(forge_spot) == "Svuota la stazione", "fucina con materiali: non si smantella")
 	panel.hide()
@@ -182,8 +182,8 @@ func _run() -> void:
 	hud = _main.get_node("Hud")
 	panel = hud.get_node("%StationPanel")
 	forge = plot.node_at(forge_spot)
-	_check(forge != null and forge.material.quantity == 4 and forge.fuel_slot.quantity == 1 and forge.is_working()
-			and forge.output.inventory.get_item_count(INGOT) == 1, "riletta: 4 minerale, 1 legna, 1 lingotto, lavora")
+	_check(forge != null and forge.material.quantity == 5 and forge.fuel_slot.quantity == 1 and forge.is_working()
+			and forge.output.inventory.get_item_count(INGOT) == 1, "riletta: 5 minerale, 1 legna, 1 lingotto, lavora")
 	_check(int(forge.get_meta(&"turn")) == 2, "verso della fucina riletto")
 	station_script.clock_offset += INGOT_RECIPE.craft_time * 5
 	forge.update()
@@ -208,8 +208,8 @@ func _run() -> void:
 	panel.hide()
 	# Salvataggio di prima (coda già pagata): gli ingredienti tornano nelle caselle
 	forge.load_saved({"queue": [INGOT_RECIPE.resource_path, INGOT_RECIPE.resource_path], "started_at": 1.0, "items": []})
-	_check(forge.material.item == ORE_IRON and forge.material.quantity == 4 and forge.fuel_slot.quantity == 2,
-			"salvataggio vecchio con 2 fusioni in coda: 4 minerale e 2 legna nelle caselle")
+	_check(forge.material.item == ORE_IRON and forge.material.quantity == 6 and forge.fuel_slot.quantity == 2,
+			"salvataggio vecchio con 2 fusioni in coda: 6 minerale e 2 legna nelle caselle")
 	forge.material = forge._slot_load(null)
 	forge.fuel_slot = forge._slot_load(null)
 	forge.update()

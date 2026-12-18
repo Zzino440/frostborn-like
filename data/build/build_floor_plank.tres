@@ -15,5 +15,5 @@ kind = 0
 level = 2
 scene = ExtResource("2")
 cost = Dictionary[ExtResource("5"), int]({
-ExtResource("4"): 2
+ExtResource("4"): 4
 })
