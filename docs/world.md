@@ -121,7 +121,8 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
   | Modelli | **Meshy** (crediti: chiedere e controllare gli input prima di ogni generazione) | scelta dell'utente | — |
   | Laghetto | **rimandato** | prima rovine e oggetti | si riprende dopo il kit; una prova nel bosco, acqua senza lettura di schermo e profondità |
   | Varianti del terreno per zona | **no** | — | se torna il laghetto o servono rilievi che cambiano |
-  | Rilievi e atmosfera (corvi in volo, braci, suoni locali) | non decisi | dopo il primo lavoro | — |
+  | Rilievi | **no** (scelta dell'utente del 2026-12-18) | varietà da rovine, massi e oggetti bassi | se le zone sembrano piatte |
+  | Atmosfera (grill del 2026-12-18) | **solo nelle zone**, prima della misura sul telefono: **corvi** (concept + Meshy, ali staccate in Blender e battito in Godot, senza scheletro; 2–4 in cerchio in alto e qualcuno posato su rovine e ossa che si alza quando il PG si avvicina; Pietraia 3–4, bosco 0–2); **fuocherello spento** con braci e un filo di fumo davanti a ~1 rovina su 4 (niente luce vera); **suoni delle rovine** (legno che scricchiola, vento tra le assi, registrazioni CC0) | resa alta a costo GPU quasi zero; i versi dei corvi sono già nei suoni della Pietraia | misura sul telefono delle zone piene |
 
 ## Da decidere
 
