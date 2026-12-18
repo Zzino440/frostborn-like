@@ -2,7 +2,8 @@ class_name BuildPieceData
 extends Resource
 ## Un pezzo da costruire nel recinto della base (docs/gameplay.md → "Costruzione della base"): pavimento sulle
 ## caselle, muro sui bordi di un pavimento, baule su una casella con pavimento. Un pezzo nuovo = un .tres in data/build/
-## più la sua scena.
+## più la sua scena. Si costruisce sempre il pezzo della colonna (livello 1); i livelli sopra sono una catena
+## (`upgrade`) e non stanno nella colonna.
 
 enum Kind { FLOOR, WALL, CHEST }
 
@@ -12,3 +13,5 @@ enum Kind { FLOOR, WALL, CHEST }
 @export var kind := Kind.FLOOR
 @export var scene: PackedScene         ## StaticBody3D; muro lungo l'asse X, centrato sul bordo, poggiato a y 0
 @export var cost: Dictionary[ItemData, int] = {}   ## smantellando torna tutto
+@export var level := 1                  ## livello del pezzo (docs/gameplay.md → «Livelli di pavimenti e muri»)
+@export var upgrade: BuildPieceData     ## livello successivo (Potenzia lo mette al posto di questo); null = ultimo

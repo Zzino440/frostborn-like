@@ -1,23 +1,19 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="wood"]
-albedo_color = Color(0.42, 0.3, 0.19, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="mesh0"]
-material = SubResource("wood")
-size = Vector3(2.2, 2.2, 0.2)
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/wall/build_wall_wood_model_v01.glb" id="1"]
+[ext_resource type="Script" path="res://game/systems/building/pieces/build_wall.gd" id="2"]
 
 [sub_resource type="BoxShape3D" id="shape0"]
-size = Vector3(2.2, 2.2, 0.2)
+size = Vector3(2.2, 1.46, 0.32)
 
-[node name="BuildWall" type="StaticBody3D"]
+[node name="BuildWall" type="StaticBody3D" node_paths=PackedStringArray("model")]
+script = ExtResource("2")
+model = NodePath("Model")
 metadata/surface = &"wood"
 
-[node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
-mesh = SubResource("mesh0")
+[node name="Model" parent="." instance=ExtResource("1")]
 
 [node name="Shape0" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, 0)
 shape = SubResource("shape0")
+

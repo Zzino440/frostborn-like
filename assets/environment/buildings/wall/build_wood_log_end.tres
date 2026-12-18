@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/wall/build_wall_wood_log_end_albedo_v01.png" id="1"]
+
+[resource]
+resource_name = "build_wood_log_end"
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.9, 0.78, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.9

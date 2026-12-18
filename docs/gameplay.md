@@ -139,6 +139,27 @@ Prima versione della base (roadmap 4 e 7 di `TODO.md`), decisa con l'utente il 2
 - **Schermata**: `docs/ui.md` → "Costruzione".
 - **Prove headless**: `BasePlot` (casetta, regole, rimborso, ricarica) e giro completo in `main.tscn` (apri, piazza, smantella, chiudi, salvataggio su file di prova). Prova F5 fatta dall'utente (2026-12-16).
 
+### Livelli di pavimenti e muri (deciso con l'utente il 2026-12-18)
+
+Riferimento: nel genere la base parte con muri deboli (graticcio su paglia) e si potenzia pezzo per pezzo.
+
+| Decisione | Scelta | Perché | Da rivedere quando |
+|---|---|---|---|
+| Livelli | 1 graticcio di rami + pavimento di paglia, 2 tronchi + assi (kit già fatto, `make_build_kit.py`), 3 pietra; il 4 si decide dopo | progressione visibile della base | arriva il metallo (passo 1) |
+| Come si sale | Si costruisce sempre al livello 1; in Costruisci si tocca un pezzo → **Potenzia** lo sostituisce sul posto | come nel genere, un obiettivo chiaro | — |
+| Costo | Potenziare costa i materiali del livello nuovo; smantellando torna tutto il pagato | stessa regola di oggi (rimborso pieno) | — |
+| Requisiti | Anche il livello 2 vorrà una stazione (es. assi dal banco da lavoro); da decidere col passo 1 | lega la base alle stazioni | grill del passo 1 |
+| Effetto | Per ora solo aspetto e costo; dopo vita contro gli assalti | gli assalti sono ancora da decidere | assalti dell'IA |
+| Altezza dei muri | ~1,5 m (all'altezza delle spalle del PG) | dall'alto si vede dentro la casa e il PG; dove copre resta la sagoma del PG (`xray_silhouette.gdshader`), nessuna dissolvenza dei muri (provata a dither e tolta il 2026-12-18: il `discard` toglie ai telefoni l'ottimizzazione della profondità) | — |
+| Casetta iniziale | Livello 1 | il primo potenziamento è subito un obiettivo | — |
+| Struttura | Catena nei dati: ogni `BuildPieceData` punterà al suo livello successivo, quindi un livello in più è solo un `.tres` e una scena | nessun codice per livello | — |
+
+Ordine: prima gli asset del livello 1 (graticcio e paglia) al posto dei segnaposto; poi il Potenzia col livello 2 già pronto (tronchi da abbassare a ~1,5 m).
+
+**Livello 1 fatto (2026-12-18, da approvare con F5)**: modelli da `tools/blender/make_build_kit_wattle.py` (muro 1,5 m, pannello intrecciato spesso 7 cm con bacchetta in cima, niente pali d'angolo: a ogni testa un paletto sottile con raggio diverso per serie e lato, così dove si incontrano i muri i paletti stanno uno dentro l'altro senza sfarfallio; porta a tutta altezza con l'anta di bacchette sola nel varco; stuoie di paglia). Scene `game/systems/building/pieces/build_*_wattle.tscn`; i dati in `data/build/build_*_wood.tres` tengono gli id (compatibili coi salvataggi) e puntano a queste scene. Il kit a tronchi (`build_*_wood.tscn`, `make_build_kit.py`) resta per il livello 2.
+
+**Potenzia fatto (2026-12-18)**: `BuildPieceData.level` e `upgrade` (catena nei dati); livello 2 = `data/build/build_wall_log.tres`, `build_wall_door_log.tres`, `build_wall_window_log.tres`, `build_floor_plank.tres` (kit a tronchi abbassato a 1,46 m, porta a tutta altezza senza trave), fuori dalla colonna del pannello. `BasePlot.upgrade` sostituisce il pezzo sul posto, `paid_for` somma i costi della catena per il rimborso, il caricamento riconosce gli id di ogni livello. Costi provvisori del livello 2: muri 6 legno, pavimento 4 (solo legno finché non decidiamo le stazioni). Prova headless `tools/godot/test_upgrade.gd` (`UPGRADE ok`); provato con F5 dall'utente (2026-12-18).
+
 ### Bauli (deciso con l'utente il 2026-12-16; fatti il 2026-12-16, prova headless passata, prova F5 fatta dall'utente (2026-12-16))
 
 Prossimo anello del giro: alla morte si perde lo zaino, il baule è dove si mette al sicuro quello che si raccoglie.

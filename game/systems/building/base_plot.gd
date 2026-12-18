@@ -7,6 +7,8 @@ extends Marker3D
 ## La scelta di casella e bordo è matematica di griglia sul piano del recinto, non fisica.
 ## Stato salvato da SaveGame (parte `base`): pezzi {piece, cell, edge, data}; `data` terrà il contenuto dei bauli.
 ## Personaggio nuovo (nessun pezzo salvato) = `starter_layout`, la casetta iniziale.
+## Livelli: si costruisce il pezzo della colonna (livello 1), Potenzia (`upgrade`) lo sostituisce sul posto col pezzo
+## successivo della catena `BuildPieceData.upgrade`; smantellando torna tutto quello pagato per arrivare a quel livello.
 ## Alberi e rocce in piedi bloccano la casella o il bordo; ceppi e raccoglibili sotto un pezzo nuovo spariscono per
 ## sempre (GameMap, il genitore).
 
@@ -221,14 +223,48 @@ func removal(spot: Variant) -> Array:
 	return out
 
 
-## Materiali che tornano smantellando `spot` (tutto il costo dei pezzi tolti).
+## Materiali che tornano smantellando `spot` (tutto il pagato dei pezzi tolti, livelli compresi).
 func refund(spot: Variant) -> Dictionary[ItemData, int]:
 	var total: Dictionary[ItemData, int] = {}
 	for s in removal(spot):
-		var piece: BuildPieceData = node_at(s).get_meta(&"piece")
-		for item in piece.cost:
-			total[item] = total.get(item, 0) + piece.cost[item]
+		var paid := paid_for(node_at(s).get_meta(&"piece"))
+		for item in paid:
+			total[item] = total.get(item, 0) + paid[item]
 	return total
+
+
+## Costo di `piece` più quello dei livelli sotto (dal pezzo della colonna in su lungo la catena `upgrade`).
+func paid_for(piece: BuildPieceData) -> Dictionary[ItemData, int]:
+	var total: Dictionary[ItemData, int] = {}
+	for root in pieces:
+		var chain: Array[BuildPieceData] = []
+		var p := root
+		while p and p != piece:
+			chain.append(p)
+			p = p.upgrade
+		if p == piece:
+			chain.append(piece)
+			for step in chain:
+				for item in step.cost:
+					total[item] = total.get(item, 0) + step.cost[item]
+			return total
+	return piece.cost.duplicate()
+
+
+## Livello successivo del pezzo in `spot` (null = è già all'ultimo o non si potenzia).
+func next_level(spot: Variant) -> BuildPieceData:
+	var node := node_at(spot)
+	return node.get_meta(&"piece").upgrade if node else null
+
+
+## Potenzia: il pezzo in `spot` lascia il posto al suo livello successivo (stesso posto e verso). Il costo lo toglie
+## chi chiama.
+func upgrade(spot: Variant) -> void:
+	var old := node_at(spot)
+	var next: BuildPieceData = old.get_meta(&"piece").upgrade
+	var turn := int(old.get_meta(&"turn"))
+	old.queue_free()
+	place(next, spot, turn)
 
 
 func remove(spot: Variant) -> void:
@@ -266,7 +302,10 @@ func to_dict() -> Dictionary:
 func _load(base: Dictionary) -> void:
 	var by_id := {}
 	for piece in pieces:
-		by_id[String(piece.id)] = piece
+		var p := piece
+		while p:   # anche i livelli sopra, salvati col loro id
+			by_id[String(p.id)] = p
+			p = p.upgrade
 	for entry in base.get("pieces", starter_layout):
 		var piece: BuildPieceData = by_id.get(str(entry.get("piece")))
 		var c: Array = entry.get("cell", [])

@@ -5,7 +5,8 @@ extends Control
 ## schermo; si sposta toccando o trascinandolo, ✓ costruisce (il legno si toglie e il fantasma passa al posto libero
 ## vicino), ✗ lo toglie. Senza pezzo scelto, toccare un pezzo costruito lo evidenzia con Smantella (+ legno restituito:
 ## tutto il costo, anche dei muri che restano senza pavimento). Il baule si gira con Ruota (quarti di giro) e si smantella
-## solo vuoto; un pavimento con sopra un baule non si smantella.
+## solo vuoto; un pavimento con sopra un baule non si smantella. Accanto a Smantella c'è Potenzia (costo del livello
+## successivo, docs/gameplay.md → «Livelli di pavimenti e muri»): il pezzo resta evidenziato al nuovo livello.
 ## Trascinare fuori dal fantasma sposta la vista entro il recinto. Il root ferma i tocchi: col pannello aperto
 ## joystick e bersagli non li ricevono (l'HUD nasconde i suoi comandi e ferma il PG).
 
@@ -51,6 +52,7 @@ var _rotate: Button
 var _why: Label
 var _remove: HBoxContainer
 var _remove_button: Button
+var _upgrade_button: Button
 
 
 func _ready() -> void:
@@ -169,6 +171,15 @@ func _build_ui() -> void:
 	_remove_button.add_theme_constant_override(&"icon_max_width", 24)
 	_remove_button.pressed.connect(_on_remove)
 	_remove.add_child(_remove_button)
+	_upgrade_button = Button.new()
+	_upgrade_button.theme_type_variation = &"AccentButton"
+	_upgrade_button.focus_mode = Control.FOCUS_NONE
+	_upgrade_button.custom_minimum_size = Vector2(0, 48)
+	_upgrade_button.icon = WOOD.icon
+	_upgrade_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_upgrade_button.add_theme_constant_override(&"icon_max_width", 24)
+	_upgrade_button.pressed.connect(_on_upgrade)
+	_remove.add_child(_upgrade_button)
 
 
 ## Un pulsante per pezzo del recinto: il recinto arriva con la mappa, dopo l'HUD, e si cerca alla prima apertura.
@@ -251,7 +262,12 @@ func _refresh() -> void:
 		_hint.text = "Trascina il pezzo o tocca dove metterlo, poi conferma"
 	elif _target != null:
 		var block := _plot.removal_block(_target)
+		var next := _plot.next_level(_target)
 		_hint.text = block if block != "" else "Smantella: torna tutto il legno"
+		if next:
+			_hint.text += "  ·  Potenzia: %s (livello %d)" % [next.display_name, next.level]
+			_upgrade_button.disabled = not _affordable(next)
+		_upgrade_button.visible = next != null
 		_remove_button.disabled = block != ""
 	else:
 		_hint.text = "Scegli un pezzo a sinistra, oppure tocca un pezzo costruito per smantellarlo"
@@ -462,6 +478,9 @@ func _set_target(spot: Variant) -> void:
 		for item in refund:
 			total += refund[item]
 		_remove_button.text = "Smantella  +%d" % total
+		var next := _plot.next_level(spot)
+		if next:
+			_upgrade_button.text = "Potenzia  %d" % next.cost.get(WOOD, 0)
 	_refresh()
 
 
@@ -490,6 +509,20 @@ func _on_remove() -> void:
 	_refresh()
 
 
+func _on_upgrade() -> void:
+	var next := _plot.next_level(_target)
+	if not next or not _affordable(next):
+		_play(REJECT_SOUND)
+		return
+	for item in next.cost:
+		_player.inventory.remove_item(item, next.cost[item])
+	var spot: Variant = _target
+	_set_target(null)
+	_plot.upgrade(spot)
+	_set_target(spot)
+	_play(PLACE_SOUND)
+
+
 func _play(stream: AudioStream) -> void:
 	_sound.stream = stream
 	_sound.play()
@@ -515,7 +548,7 @@ func _process(_delta: float) -> void:
 func _top_of(piece: BuildPieceData) -> float:
 	match piece.kind:
 		BuildPieceData.Kind.WALL:
-			return 2.4
+			return 1.7
 		BuildPieceData.Kind.CHEST:
 			return 0.7
 	return 0.3

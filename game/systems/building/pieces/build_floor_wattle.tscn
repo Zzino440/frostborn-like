@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/wall/build_floor_wattle_model_v01.glb" id="1"]
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(2.0, 0.08, 2.0)
+
+[node name="BuildFloor" type="StaticBody3D"]
+metadata/surface = &"wood"
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+shape = SubResource("shape0")

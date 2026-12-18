@@ -1,0 +1,10 @@
+seamless tileable woven wattle texture, flat orthographic front view of a dense wattle fence panel, thin flexible debarked branches woven horizontally in and out between thin vertical sticks, the horizontal branches running perfectly from left to right and tightly packed with small dark gaps, the vertical sticks evenly spaced about one sixth of the image apart, weathered dry grey-brown and dark brown wood with some bark remains, flat surface filling the whole image, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow
+seed: 66203
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 271dd4b0-eb86-4d3b-bd8b-87c2ea48e838
+candidato scelto: cand2
+file: comfy/output/271dd4b0_001.png
+giunture: python comfy/tools/tile.py make (band 200 default)
+mappe: python comfy/tools/pbr.py --rough 0.85
+nel gioco: albedo/normal/roughness ridotte a 512 in assets/environment/buildings/wall

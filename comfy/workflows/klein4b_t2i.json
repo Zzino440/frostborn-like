@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/res_ore_copper"
+        "frostborn-like/build_wall_wattle_straw"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "# giro 3: pezzo unico (giro 1: roccia con cristalli sopra, scartato dall'utente; giro 2: palla sferica coi buchi)\na single fist-sized nugget of raw native copper, one solid piece made entirely of copper metal, no stone base, flattened irregular elongated nugget clearly wider than tall, not a sphere, not round, organic lumpy shape like a natural metal blob with a few smooth rounded lobes and shallow dents, no holes, no round pits, mostly bright warm orange copper metal with polished reddish gold highlights on the lobes, a little turquoise green verdigris patina only in the shallow creases between the lobes, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette"
+        "seamless tileable straw mat texture, top-down orthographic view of a flat woven mat of dry straw and reeds, bundles of straw woven in a simple tight basket weave pattern, a few loose dry straws lying on top, golden-beige and pale dry yellow-brown straw with slightly darker grey-brown dirty patches, flat surface filling the whole image, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        81574,
+        17748,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              81574,
+              17748,
               "fixed"
             ]
           },

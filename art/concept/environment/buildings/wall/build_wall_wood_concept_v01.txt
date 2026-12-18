@@ -1,0 +1,7 @@
+small corner section of a nordic viking log cabin seen from outside, two short walls meeting at a right-angle corner, each wall made of thick round horizontal pine logs stacked on top of each other, at the corner the log ends cross and stick out past the walls in a saddle notch joint showing the round sawn log ends with growth rings, one wall has a simple rectangular doorway with a plank door made of vertical boards with two dark iron strap hinges, the other wall has a small square window opening with a thick wooden frame and sill and no glass, the walls stand on a floor of wide rough wooden planks laid side by side, weathered dark brown and grey-brown wood, no roof, simple chunky shape, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 73519
+batch: 4
+workflow: klein4b_t2i
+prompt_id: ab583c3e-5014-4c52-9af8-43286bc65cd9
+file: comfy/output/ab583c3e_002.png
+nota: concept del kit di costruzione a tronchi (muro, angolo, porta, finestra, pavimento); solo riferimento di stile e colore per i modelli da script in Blender
