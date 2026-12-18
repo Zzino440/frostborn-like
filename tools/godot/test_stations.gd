@@ -159,7 +159,32 @@ func _run() -> void:
 	_player.inventory.clear()
 	_player.inventory.add_item(PICK_STONE)
 	_check(_player.can_gather(iron) and not _player.can_gather(copper), "piccone di pietra: ferro sì, rame no")
+	# Avviso «Serve un piccone migliore»: pulsante spento con l'icona del piccone di pietra, al tocco la notifica
+	_check(_player.weak_tool_for(copper) == PICK_STONE and _player.weak_tool_for(iron) == null, "rame: piccone troppo debole")
+	var weak_got: Array[ItemData] = []
+	var on_weak := func(tool: ItemData): weak_got.append(tool)
+	_player.tool_too_weak.connect(on_weak)
+	_player.target = copper
+	_player.container = null            # la fucina è a due passi: lì il pulsante aprirebbe lei
+	hud._refresh()
+	var gather_button: Button = hud._gather
+	_check(gather_button.visible and gather_button.modulate.a < 1.0 and gather_button.icon == PICK_STONE.icon, "pulsante spento col piccone di pietra")
+	_player.gathering = true
+	_player.gather()
+	_player.gather()                    # tenuto premuto: non si ripete
+	_player.gathering = false
+	var notice := hud.get_node("%ItemToasts").get_child(-1) as ItemToasts.Toast
+	_check(weak_got == [PICK_STONE] and notice and notice.item == PICK_STONE and notice.caption == "Troppo duro",
+			"tocco su rame: un solo avviso (%s)" % [weak_got])
+	_player.tool_too_weak.disconnect(on_weak)
+	_player.inventory.clear()
+	_check(_player.weak_tool_for(copper) == null, "senza piccone niente avviso")
+	_player.inventory.add_item(PICK_STONE)
 	_player.inventory.add_item(PICK_IRON)
+	_check(_player.weak_tool_for(copper) == null, "con il piccone di ferro niente avviso")
+	hud._refresh()
+	_check(gather_button.modulate.a == 1.0, "pulsante di nuovo acceso")
+	_player.target = null
 	_check(_player.can_gather(copper) and _player.tool_for(copper) == PICK_IRON, "piccone di ferro: anche il rame")
 	_check(_player.tool_for(iron) == PICK_IRON, "tra due picconi adatti, quello di livello più alto")
 	iron.queue_free()

@@ -81,6 +81,8 @@ func bind(player: Node) -> void:
 	player.health.died.connect(_loot.hide)       # da morto lo zaino è già svuotato: niente prese nell'attesa
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
+	player.tool_too_weak.connect(func(tool: ItemData): %ItemToasts.show_notice(tool, "Troppo duro",
+			"Serve un'accetta migliore" if tool.tool_family == ItemData.ToolFamily.AXE else "Serve un piccone migliore"))
 	_refresh()
 
 
@@ -300,9 +302,13 @@ func _refresh() -> void:
 	var tool: ItemData = _player.tool_for(_player.target)
 	var by_hand: bool = (_player.target != null and _player.target.tool == null) or _player.container != null
 	# Tenuto premuto non si nasconde (sotto il dito il tocco si perderebbe): si nasconde quando si lascia.
-	var shown := tool != null or by_hand
+	# Attrezzo troppo debole per il nodo: pulsante spento con la sua icona, il tocco dà l'avviso «Serve un … migliore».
+	var weak: ItemData = _player.weak_tool_for(_player.target) if tool == null and not by_hand else null
+	var shown := tool != null or by_hand or weak != null
 	_gather.visible = (shown or (_gather.visible and _player.gathering)) and not _build.visible
+	_gather.modulate.a = 0.45 if weak else 1.0
 	if shown:
-		_gather.icon = HAND_ICON if by_hand else (tool.icon if tool.icon else _player.target.tool.icon)   # oggetto senza icona ancora: quella della famiglia
+		var item: ItemData = tool if tool else weak
+		_gather.icon = HAND_ICON if by_hand else (item.icon if item.icon else _player.target.tool.icon)   # oggetto senza icona ancora: quella della famiglia
 	if not _gather.visible:
 		_player.gathering = false  # il bersaglio è sparito sotto il dito: button_up potrebbe non arrivare

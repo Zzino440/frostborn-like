@@ -49,9 +49,28 @@ func show_item(item: ItemData, quantity: int, caption: String, plus := false) ->
 	_play(toast)
 
 
+## Avviso senza quantità (es. «Troppo duro» / «Serve un piccone migliore» con l'icona dell'attrezzo che si ha):
+## lo stesso avviso mentre è a schermo sobbalza e riparte il tempo.
+func show_notice(item: ItemData, caption: String, text: String) -> void:
+	for child in get_children():
+		var old := child as Toast
+		if old.item == item and old.caption == caption and not old.is_queued_for_deletion():
+			_play(old)
+			return
+	if get_child_count() >= MAX:
+		var oldest := get_child(0)
+		remove_child(oldest)
+		oldest.queue_free()
+	var toast := _make(item, caption, text)
+	add_child(toast)
+	toast.slot.show_item(item, 1, false)
+	toast.modulate.a = 0.0
+	_play(toast)
+
+
 ## (Ri)parte: scrive la quantità, compare (o sobbalza se c'era già), resta HOLD s e svanisce.
 func _play(toast: Toast) -> void:
-	toast.amount.text = ("+%d" if toast.plus else "×%d") % toast.quantity
+	toast.amount.text = "" if toast.quantity == 0 else ("+%d" if toast.plus else "×%d") % toast.quantity   # 0 = avviso
 	if toast.tween:
 		toast.tween.kill()
 	toast.scale = Vector2(0.9, 0.9) if toast.modulate.a < 0.5 else Vector2(1.08, 1.08)
@@ -63,7 +82,7 @@ func _play(toast: Toast) -> void:
 	toast.tween.tween_callback(toast.queue_free)
 
 
-func _make(item: ItemData, caption: String) -> Toast:
+func _make(item: ItemData, caption: String, title := "") -> Toast:
 	var toast := Toast.new()
 	toast.item = item
 	toast.caption = caption
@@ -85,7 +104,7 @@ func _make(item: ItemData, caption: String) -> Toast:
 	text.add_child(_label(caption, &"DimLabel"))
 	var line := _box(HBoxContainer.new(), 6)
 	text.add_child(line)
-	line.add_child(_label(item.display_name, &"NameLabel"))
+	line.add_child(_label(title if title else item.display_name, &"NameLabel"))
 	toast.amount = _label("", &"AccentLabel")
 	line.add_child(toast.amount)
 	return toast

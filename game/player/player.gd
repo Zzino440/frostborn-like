@@ -35,6 +35,7 @@ signal held_changed(item: ItemData)
 signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
 signal gathered(item: ItemData, quantity: int)  ## raccolta (attrezzo o a mano): quanti ne sono entrati nello zaino
 signal enemy_target_changed(health: Health)     ## bersaglio agganciato (null = nessuno): barra sopra di lui e anello a terra
+signal tool_too_weak(tool: ItemData)  ## Raccogli toccato su un nodo troppo duro per l'attrezzo che si ha (il migliore della famiglia)
 signal container_opened(loot: LootContainer)    ## il PG si è chinato sul contenitore: si apre il pannello Bottino
 
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
@@ -246,6 +247,18 @@ func tool_for(node: ResourceNode) -> ItemData:
 	return best
 
 
+## Si ha un attrezzo della famiglia giusta ma di livello troppo basso (es. piccone di pietra sul rame): il migliore
+## che si ha (null = il nodo si raccoglie, o non si ha nessun attrezzo di quella famiglia).
+func weak_tool_for(node: ResourceNode) -> ItemData:
+	if not node or not node.tool or tool_for(node):
+		return null
+	var best: ItemData
+	for item in _owned_items():
+		if item.tool_family == node.tool.tool_family and (best == null or item.tool_tier > best.tool_tier):
+			best = item
+	return best
+
+
 ## Il nodo si può raccogliere adesso: a mano (nessun attrezzo richiesto) o con un attrezzo adatto nello zaino o in mano.
 func can_gather(node: ResourceNode) -> bool:
 	return node != null and (node.tool == null or tool_for(node) != null)
@@ -270,6 +283,7 @@ func gather() -> void:
 	var tool := tool_for(node)
 	if _busy or model.is_striking():
 		return
+	var pressed := _gather_pressed
 	_gather_pressed = false
 	if node and not node.tool:
 		await _pick_up(node)
@@ -278,6 +292,9 @@ func gather() -> void:
 		await _open_container(container)
 		return
 	if not tool:
+		var weak := weak_tool_for(node)
+		if weak and pressed:     # solo al tocco: tenendo premuto non si ripete
+			tool_too_weak.emit(weak)
 		return
 	_busy = true
 	_stand_at(node, tool.action.target_offset)    # senza attendere: il gesto parte mentre si gira, senza fermarsi prima
@@ -605,6 +622,8 @@ func _update_target() -> void:
 	var best_distance := INF
 	for node in _nodes_in(reach):
 		var distance := global_position.distance_squared_to(node.global_position)
+		if not can_gather(node):
+			distance += 10000.0      # troppo duro: bersaglio (per l'avviso) solo se non c'è niente da raccogliere
 		if distance < best_distance:
 			best = node
 			best_distance = distance
@@ -662,6 +681,6 @@ func _nodes_in(radius: float) -> Array[ResourceNode]:
 	var nodes: Array[ResourceNode] = []
 	for hit in get_world_3d().direct_space_state.intersect_shape(_reach_query, 16):
 		var node := hit.collider as ResourceNode
-		if node and not node.is_queued_for_deletion() and can_gather(node):
+		if node and not node.is_queued_for_deletion() and (can_gather(node) or weak_tool_for(node)):
 			nodes.append(node)
 	return nodes
