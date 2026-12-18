@@ -5,6 +5,7 @@
 
 [node name="Boulder" type="StaticBody3D"]
 script = ExtResource("1")
+metadata/surface = &"rock"
 
 [node name="Model" parent="." instance=ExtResource("2")]
 

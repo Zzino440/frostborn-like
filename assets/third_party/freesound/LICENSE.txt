@@ -39,6 +39,16 @@ A strati (tools/audio/build_footsteps_forest.py): il passo footstep_grass_NN qui
 https://freesound.org/s/398267/
 Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
 
+footstep_gravel_14/17/18/20/22/23/24/25.ogg
+Ritagliati (passi singoli da 0,5 s, mono, sfumati, picco -1,5 dB; tools/audio/build_footsteps_stone_field.py) dall'anteprima hq di "Footsteps_Mountain_Boots_Gravel_Mono.wav" di Nox_Sound
+https://freesound.org/s/556002/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+footstep_rock_02/04/05/07/08/11/12/15/16.ogg
+Ritagliati come la ghiaia (tools/audio/build_footsteps_stone_field.py) dall'anteprima hq di "Footsteps_Mountain_Boots_Rock_Walk_Sequence_Mono.wav" di Nox_Sound
+https://freesound.org/s/558472/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
 ambience/amb_wind_pine_loop.ogg
 Ritagliato (da 30 s, 96 s, chiuso in loop con dissolvenza incrociata di 8 s, passa-alto 70 Hz, stereo; tools/audio/build_ambience_base.py) da "WINDDsgn_Pine-Birch Forest Noise.Delicate.Less Foliage.Artificial 2_EM" di newlocknew
 https://freesound.org/s/880224/

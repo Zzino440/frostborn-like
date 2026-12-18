@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://game/player/footsteps.gd" id="8"]
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_grass.tres" id="9"]
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_forest.tres" id="10"]
+[ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_gravel.tres" id="steps_gravel"]
+[ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_rock.tres" id="steps_rock"]
 [ext_resource type="Script" path="res://game/player/equipment.gd" id="11"]
 [ext_resource type="Script" path="res://game/systems/combat/health.gd" id="12"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="snd_body"]
@@ -54,5 +56,7 @@ script = ExtResource("8")
 model = NodePath("../Visual/CharacterModel")
 sounds = Dictionary[StringName, AudioStream]({
 &"grass": ExtResource("9"),
-&"forest": ExtResource("10")
+&"forest": ExtResource("10"),
+&"gravel": ExtResource("steps_gravel"),
+&"rock": ExtResource("steps_rock")
 })
