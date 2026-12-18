@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctw6g5q6a4vrt"
-path="res://.godot/imported/build_workbench_base_model_v01_Image_0.jpg-220fbf66b4a29cdd4bdc8c92c80ba491.ctex"
+path.s3tc="res://.godot/imported/build_workbench_base_model_v01_Image_0.jpg-220fbf66b4a29cdd4bdc8c92c80ba491.s3tc.ctex"
+path.etc2="res://.godot/imported/build_workbench_base_model_v01_Image_0.jpg-220fbf66b4a29cdd4bdc8c92c80ba491.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7b5e13d530532aa3c1827c524cf1fdec"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/buildings/workbench/build_workbench_base_model_v01_Image_0.jpg"
-dest_files=["res://.godot/imported/build_workbench_base_model_v01_Image_0.jpg-220fbf66b4a29cdd4bdc8c92c80ba491.ctex"]
+dest_files=["res://.godot/imported/build_workbench_base_model_v01_Image_0.jpg-220fbf66b4a29cdd4bdc8c92c80ba491.s3tc.ctex", "res://.godot/imported/build_workbench_base_model_v01_Image_0.jpg-220fbf66b4a29cdd4bdc8c92c80ba491.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

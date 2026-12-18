@@ -67,7 +67,18 @@ func _run() -> void:
 	_place(bench.global_position + Vector3(0.0, 0.0, 1.3))
 	await _frames(5)
 	_check(_player.container != null and _player.container.get_parent() == bench, "il PG vicino al banco lo ha come contenitore")
-	hud._open_loot(_player.container)
+	# Gesto alla stazione (Gathering01): si avvicina al bordo e allunga le mani sul piano, poi si apre il pannello
+	var opening: Signal = _player.container_opened
+	_player._open_container(_player.container)
+	await _seconds(0.5)
+	var sk: Skeleton3D = _player.model.find_children("*", "Skeleton3D", true, false)[0]
+	var hands: Array = [&"LeftHand", &"RightHand"].map(func(b: StringName) -> Vector3:
+		return bench.global_transform.affine_inverse() * (sk.global_transform * sk.get_bone_global_pose(sk.find_bone(b))).origin)
+	var near := Vector2(bench.to_local(_player.global_position).x, bench.to_local(_player.global_position).z).length()
+	_check(absf(near - (0.385 + _player.STATION_GAP)) < 0.08, "si avvicina al bordo del banco (%.2f m dal centro)" % near)
+	_check(hands.all(func(h: Vector3) -> bool: return h.y > 0.9 and h.y < 1.45 and absf(h.x) < 0.85 and absf(h.z) < 0.6),
+			"mani sopra il piano del banco (%s)" % [hands])
+	await opening
 	await _frames(2)
 	_check(crafting.visible and crafting.station == bench, "si apre il Crafting del banco")
 	_check(crafting.get_node("%WorkSound").stream == bench.work_sound and bench.work_sound != null, "al banco: sega e pialla durante la barra")

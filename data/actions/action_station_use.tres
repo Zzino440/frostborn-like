@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://game/player/action_data.gd" id="1"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/station_use_gathering01.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+clip = ExtResource("2")
+impact_time = 0.55
+fade_in = 0.2
+fade_out = 0.25

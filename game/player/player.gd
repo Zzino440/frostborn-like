@@ -27,6 +27,8 @@ extends CharacterBody3D
 ## impact_time = la mano tocca terra, target_offset = dove tocca rispetto al personaggio.
 const PICKUP_RIGHT: ActionData = preload("res://data/actions/action_pickup_right.tres")
 const PICKUP_LEFT: ActionData = preload("res://data/actions/action_pickup_left.tres")
+const STATION_USE: ActionData = preload("res://data/actions/action_station_use.tres")   ## banco e fucina: mani avanti sul piano
+const STATION_GAP := 0.3     ## dal bordo della stazione al PG quando la apre: le mani (0,4–0,6 m avanti) arrivano sul piano
 const TARGET_SWITCH_GAP := 0.5         ## metri: di quanto un altro nemico (o nodo risorsa) dev'essere più vicino per prendere il bersaglio
 const TARGET_KEEP_MARGIN := 0.4        ## metri oltre `reach` entro cui il nodo risorsa attuale resta bersaglio
 const AIM_TIME := 0.12                 ## secondi per girarsi e fare il passo verso il bersaglio prima del colpo
@@ -352,7 +354,13 @@ func _open_container(loot: LootContainer) -> void:
 	if to.length_squared() > 0.0001:
 		create_tween().tween_property(visual, "rotation:y",
 				visual.rotation.y + wrapf(atan2(-to.x, -to.z) - visual.rotation.y, -PI, PI), 0.2)
-	var pickup := PICKUP_LEFT if held else PICKUP_RIGHT
+	# Stazione (banco, fucina): mani avanti all'altezza del piano, a mani vuote (l'oggetto in mano torna dopo);
+	# cadaveri e bauli: si china come per raccogliere.
+	var station := loot.get_parent() is CraftingStation
+	var pickup := STATION_USE if station else (PICKUP_LEFT if held else PICKUP_RIGHT)
+	if station:
+		model.equip(null)
+		_step_to_station(loot.get_parent())
 	model.set_action(pickup)
 	model.strike()
 	_play_at(pickup_body_sound, global_position + Vector3.UP, pickup_body_volume_db)
@@ -363,9 +371,42 @@ func _open_container(loot: LootContainer) -> void:
 	_chosen_container = null   # scelta usata: poi tornano i nodi vicini (per riaprirlo, un altro tocco)
 	while model.is_striking():
 		await get_tree().process_frame
-	if held and held.action:
+	if station:
+		model.equip(held)
+	elif held and held.action:
 		model.set_action(held.action)
 	_busy = false
+
+
+## Stazione aperta da lontano: il PG va (scivolando, mentre il gesto parte) a STATION_GAP dal bordo della sua
+## collisione, lungo la linea verso il centro, così le mani arrivano sul piano. Già più vicino: resta dov'è.
+func _step_to_station(station: Node3D) -> void:
+	var shape: CollisionShape3D
+	for child in station.get_children():
+		if child is CollisionShape3D and (child as CollisionShape3D).shape is BoxShape3D:
+			shape = child
+			break
+	if not shape:
+		return
+	var half: Vector3 = (shape.shape as BoxShape3D).size / 2.0
+	var center := shape.global_transform.origin
+	var local := shape.global_transform.affine_inverse() * global_position
+	var flat := Vector2(local.x, local.z)
+	if flat.length_squared() < 0.0001:
+		return
+	var dir := flat.normalized()
+	var edge := minf(half.x / maxf(absf(dir.x), 0.001), half.z / maxf(absf(dir.y), 0.001))   # dal centro al bordo
+	var far := flat.length() - (edge + STATION_GAP)
+	if far <= 0.02:
+		return
+	var to := center - global_position
+	to.y = 0.0
+	var stand := global_position + to.normalized() * far
+	var duration := clampf(far / 2.5, 0.15, 0.35)
+	_glide_speed = far / duration * 0.5
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "global_position", stand, duration)
+	tween.tween_callback(func(): _glide_speed = 0.0)
 
 
 ## Mangia dallo Zaino: cura e toglie un pezzo.

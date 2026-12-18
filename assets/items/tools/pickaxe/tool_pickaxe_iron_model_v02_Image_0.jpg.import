@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdskvqp60xn51"
-path="res://.godot/imported/tool_pickaxe_iron_model_v02_Image_0.jpg-b75ed5a70d7610ed09b372f315c98bec.ctex"
+path.s3tc="res://.godot/imported/tool_pickaxe_iron_model_v02_Image_0.jpg-b75ed5a70d7610ed09b372f315c98bec.s3tc.ctex"
+path.etc2="res://.godot/imported/tool_pickaxe_iron_model_v02_Image_0.jpg-b75ed5a70d7610ed09b372f315c98bec.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "29a8493f9bef98e8048452a031af9c3d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/items/tools/pickaxe/tool_pickaxe_iron_model_v02_Image_0.jpg"
-dest_files=["res://.godot/imported/tool_pickaxe_iron_model_v02_Image_0.jpg-b75ed5a70d7610ed09b372f315c98bec.ctex"]
+dest_files=["res://.godot/imported/tool_pickaxe_iron_model_v02_Image_0.jpg-b75ed5a70d7610ed09b372f315c98bec.s3tc.ctex", "res://.godot/imported/tool_pickaxe_iron_model_v02_Image_0.jpg-b75ed5a70d7610ed09b372f315c98bec.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
