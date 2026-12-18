@@ -80,7 +80,7 @@ func _init() -> void:
 ## che accettano l'oggetto (le caselle dello zaino accettano tutto, non serve indicarle).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_BEGIN:
-		_drop_hint.visible = accepts.is_valid() and _can_drop_data(Vector2.ZERO, get_viewport().gui_get_drag_data())
+		_drop_hint.visible = accepts.is_valid() and is_visible_in_tree() and _can_drop_data(Vector2.ZERO, get_viewport().gui_get_drag_data())
 	elif what == NOTIFICATION_DRAG_END:
 		_drop_hint.visible = false
 		if _dragging and not get_viewport().gui_is_drag_successful():

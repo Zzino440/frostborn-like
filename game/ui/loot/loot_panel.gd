@@ -37,7 +37,7 @@ func _ready() -> void:
 		slot.custom_minimum_size = Vector2(96, 96)
 		slot.pressed.connect(_tap.bind(i))
 		slot.drag_index = i                    # trascinato sulla metà Zaino: lo prende (_drop_on_bag)
-		slot.item_dropped.connect(_drop_on_loot.bind(Vector2.ZERO))   # una casella dello zaino lasciata qui: deposita
+		slot.item_dropped.connect(func(from: int): _drop_on_loot(Vector2.ZERO, from))   # una casella dello zaino lasciata qui: deposita
 		%LootGrid.add_child(slot)
 		_slots.append(slot)
 	set_process(false)
@@ -51,7 +51,7 @@ func bind(player: Node) -> void:
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE   # col cadavere lo zaino si guarda e basta; col baule si tocca
 		slot.pressed.connect(_tap.bind(BAG + i))
 		slot.drag_index = BAG + i
-		slot.item_dropped.connect(_drop_on_bag.bind(Vector2.ZERO))
+		slot.item_dropped.connect(func(from: int): _drop_on_bag(Vector2.ZERO, from))
 		%BagGrid.add_child(slot)
 		_bag.append(slot)
 	player.inventory.changed.connect(_refresh)
