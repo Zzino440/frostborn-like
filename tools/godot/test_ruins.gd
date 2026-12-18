@@ -69,7 +69,7 @@ func _check_chest(chest: Node3D, props: Node, terrain: Node, i: int) -> void:
 	var loot: Node = chest.get_node("Loot")
 	_check(chest.is_in_group(&"containers"), "giro %d: baule fuori dai contenitori" % i)
 	_check(not loot.keep, "giro %d: baule delle rovine con deposito" % i)
-	var ground: float = terrain.data.get_height(chest.global_position)
+	var ground: float = Ground.height(terrain.data, chest.global_position)
 	_check(absf(chest.global_position.y - ground) < 0.02, "giro %d: baule staccato da terra (%.2f)" % [i, chest.global_position.y - ground])
 	var found := {}
 	for slot in loot.inventory.slots:

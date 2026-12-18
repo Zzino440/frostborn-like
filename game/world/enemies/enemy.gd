@@ -54,6 +54,10 @@ var _flash: Tween
 var _steps: AudioStreamPlayer3D
 var _step_clip := &""                  ## clip e posizione al tick prima, per vedere quando passa un appoggio
 var _step_pos := 0.0
+var _rest_basis: Basis                 ## rotazione del modello in piano (com'è nella scena)
+var _tilt := Quaternion.IDENTITY       ## inclinazione del corpo sul pendio, seguita con morbidezza
+var _half_len := 0.5                   ## mezza lunghezza e mezza larghezza dell'appoggio delle zampe (dal modello)
+var _half_wid := 0.2
 
 @onready var health: Health = $Health
 @onready var _model: Node3D = $Model
@@ -74,6 +78,10 @@ func _ready() -> void:
 	for mesh in _model.find_children("*", "MeshInstance3D"):
 		(mesh as MeshInstance3D).material_overlay = _overlay
 	_anim = _model.find_children("*", "AnimationPlayer", true, false)[0]
+	_rest_basis = _model.basis
+	var box := Ground.model_box(_model, _model.transform)   # nello spazio del corpo: il modello guarda +Z
+	_half_len = maxf(absf(box.position.z), absf(box.end.z)) * 0.7
+	_half_wid = box.size.x * 0.3
 	for clip in [clip_idle, clip_run, clip_walk]:   # nel glb le clip non hanno il loop
 		_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	if attack_clip and not _anim.has_animation_library(&"enemy"):
@@ -100,7 +108,7 @@ func _physics_process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group(&"player")
 		var map := get_tree().get_first_node_in_group(&"game_map") as GameMap
 		_terrain = map.terrain if map else null
-		_snap()   # anche se il PG è lontano: posato sul terreno da subito
+		_snap(true)   # anche se il PG è lontano: posato sul terreno da subito
 		if not _player:
 			return
 	var to_player := _flat(_player.global_position - global_position)
@@ -237,12 +245,25 @@ func _face(dir: Vector3, delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-turn_speed * delta))   # il modello guarda +Z
 
 
-func _snap() -> void:
+## Posato sul terreno vero (Ground) sotto le quattro zampe: quota media degli appoggi e corpo inclinato come il pendio,
+## così sui dislivelli non resta sollevato da un lato né affondato dall'altro.
+func _snap(instant := false) -> void:
 	if not _terrain:
 		return
-	var height := _terrain.data.get_height(global_position)
-	if is_finite(height):
-		global_position.y = height
+	var data := _terrain.data
+	var p := global_position
+	var f := _flat(global_basis.z).normalized() * _half_len
+	var r := _flat(global_basis.x).normalized() * _half_wid
+	var front := Ground.height(data, p + f)
+	var back := Ground.height(data, p - f)
+	var right := Ground.height(data, p + r)
+	var left := Ground.height(data, p - r)
+	if not (is_finite(front) and is_finite(back) and is_finite(right) and is_finite(left)):
+		return
+	global_position.y = (front + back + right + left) * 0.25
+	var up := Vector3(-(right - left) / (2.0 * _half_wid), 1.0, -(front - back) / (2.0 * _half_len)).normalized()
+	_tilt = Quaternion(Vector3.UP, up) if instant else _tilt.slerp(Quaternion(Vector3.UP, up), 1.0 - exp(-12.0 * get_physics_process_delta_time()))
+	_model.basis = Basis(_tilt) * _rest_basis
 
 
 static func _flat(v: Vector3) -> Vector3:
@@ -358,7 +379,7 @@ func restore_corpse(saved: Dictionary) -> void:
 	if not _terrain:
 		var map := get_tree().get_first_node_in_group(&"game_map") as GameMap
 		_terrain = map.terrain if map else null
-	_snap()
+	_snap(true)
 	health.health = 0.0
 	_anim.play(clip_dead)
 	_anim.seek(_anim.current_animation_length, true)

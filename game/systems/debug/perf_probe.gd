@@ -69,7 +69,7 @@ func _exp_steps() -> Array:
 			mt.shader = sh if on else shader0
 			mt.set_shader_parameter("noise", tex if on else noise0)
 	var p := Vector3(26.0, 0.0, 2.0)
-	p.y = terrain.data.get_height(p) + 0.2
+	p.y = Ground.height(terrain.data, p) + 0.2
 	player.global_position = p
 	main.get_node("Camera").snap()
 	Settings.set_quality(1)
@@ -283,7 +283,7 @@ func _hitches() -> void:
 	var terrain: Node = main.map.get_node("Terrain3D")
 	await _gpu("fermo al centro")
 	var p := Vector3(26.0, 0.0, 2.0)
-	p.y = terrain.data.get_height(p) + 0.2
+	p.y = Ground.height(terrain.data, p) + 0.2
 	player.global_position = p
 	main.get_node("Camera").snap()
 	await _gpu("PG a 26 m (bordo)")

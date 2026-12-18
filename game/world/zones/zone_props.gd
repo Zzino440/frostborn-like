@@ -109,7 +109,7 @@ func _place_boulders(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vec
 			continue
 		var node: Boulder = boulder.instantiate()
 		node.setup(wide, tall, rng.randf_range(0.25, 0.35), deg_to_rad(rng.randf_range(0.0, 10.0 if spur else 4.0)), rng)
-		node.position = Vector3(p.x, data.get_height(p), p.z)
+		node.position = Vector3(p.x, Ground.height(data, p) - Ground.overhang(data, p, Vector3.UP, r * 0.9), p.z)   # raggio della sua collisione, oltre a quanto affonda già il suo setup
 		node.rotation.y = rng.randf() * TAU
 		group.add_child(node)
 		_boulders.append(p)
@@ -175,26 +175,27 @@ func _dress_ruins(rng: RandomNumberGenerator, terrain: Terrain3D) -> void:
 		for k in rng.randi_range(ruin_ferns.x, ruin_ferns.y):
 			var p := _by_wall(ruin, walls, rng, 0.15, 1.0)
 			if p != Vector3.INF:
-				p.y = data.get_height(p)
-				ferns.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.15)), p))
+				p.y = Ground.height(data, p)
+				ferns.append(Transform3D(Ground.lie(data, p, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.15)), p))
 		for k in rng.randi_range(ruin_rubble.x, ruin_rubble.y):
 			var p := _by_wall(ruin, walls, rng, 0.05, 1.4)
 			if p == Vector3.INF:
 				continue
 			var stone: Node3D = RUBBLE.instantiate()
 			ruin.add_child(stone)
-			stone.global_position = Vector3(p.x, data.get_height(p) - 0.04, p.z)
+			stone.global_position = Vector3(p.x, Ground.height(data, p) - 0.04, p.z)
 			stone.rotation = Vector3(rng.randf() * TAU, rng.randf() * TAU, rng.randf() * TAU)
 			stone.scale = Vector3.ONE * rng.randf_range(0.12, 0.3)
 		for k in rng.randi_range(ruin_stumps.x, ruin_stumps.y):
 			for t in 20:
 				var a := rng.randf() * TAU
 				var p := Vector3(ruin.position.x, 0, ruin.position.z) + Vector3(cos(a), 0, sin(a)) * (r + rng.randf_range(0.6, 1.8))
-				if _blocked(p, 0.5) or not _clear_of_chest(ruin, p):
+				var sink := Ground.overhang(data, p, Vector3.UP, 0.3)   # raggio del ceppo
+				if _blocked(p, 0.5) or not _clear_of_chest(ruin, p) or sink > Ground.MAX_SINK_UPRIGHT:
 					continue
 				var stump: Node3D = STUMP.instantiate()
 				ruin.add_child(stump)
-				stump.global_position = Vector3(p.x, data.get_height(p), p.z)
+				stump.global_position = Vector3(p.x, Ground.height(data, p) - sink, p.z)
 				stump.rotation.y = rng.randf() * TAU
 				_boulders.append(p)
 				_boulder_r.append(0.4)
@@ -207,9 +208,13 @@ func _dress_ruins(rng: RandomNumberGenerator, terrain: Terrain3D) -> void:
 				var p := Vector3(ruin.position.x, 0, ruin.position.z) + Vector3(cos(a), 0, sin(a)) * (r + dr + rng.randf_range(0.2, 1.2))
 				if _blocked(p, dr) or not _clear_of_chest(ruin, p):
 					continue
+				var tilt := Ground.lie(data, p, rng.randf() * TAU)
+				var sink := Ground.overhang_box(data, p, tilt, node)
+				if sink > Ground.MAX_SINK:
+					continue
 				ruin.add_child(node)
-				node.global_position = Vector3(p.x, data.get_height(p) - 0.03, p.z)
-				node.rotation.y = rng.randf() * TAU
+				node.global_basis = tilt
+				node.global_position = Vector3(p.x, Ground.height(data, p) - 0.03 - sink, p.z)
 				_boulders.append(p)
 				_boulder_r.append(dr)
 				break
@@ -278,11 +283,11 @@ func _clear_of_chest(ruin: Node3D, p: Vector3) -> bool:
 
 ## Il punto più basso del terreno sotto la rovina, o INF se il terreno pende troppo (la rovina galleggerebbe).
 func _low_ground(p: Vector3, r: float, data: Terrain3DData) -> float:
-	var low := data.get_height(p)
+	var low := Ground.height(data, p)
 	var high := low
 	for i in 8:
 		var a := TAU * i / 8.0
-		var h := data.get_height(p + Vector3(cos(a), 0, sin(a)) * r * 0.8)
+		var h := Ground.height(data, p + Vector3(cos(a), 0, sin(a)) * r * 0.8)
 		low = minf(low, h)
 		high = maxf(high, h)
 	return low if high - low <= 0.3 else INF
@@ -301,7 +306,7 @@ func _add_chest(ruin: Node3D, rng: RandomNumberGenerator, data: Terrain3DData) -
 	var chest: Node3D = RUIN_CHEST.instantiate()
 	ruin.add_child(chest)
 	chest.transform = spot.transform
-	chest.global_position.y = data.get_height(chest.global_position)
+	chest.global_position.y = Ground.height(data, chest.global_position)
 	chest.fill(items)
 
 
@@ -318,9 +323,9 @@ func _place_trees(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 						or absf(p.x) > half or absf(p.z) > half:
 					continue
 				var t := rng.randf()
-				_add(group, TREES[0 if t < green_share else (1 if t < (1.0 + green_share) * 0.5 else 2)], p, data, rng)
-				placed.append(p)
-				break
+				if _add(group, TREES[0 if t < green_share else (1 if t < (1.0 + green_share) * 0.5 else 2)], p, data, rng):
+					placed.append(p)
+					break
 	for k in tree_tries:
 		if tree_max > 0 and placed.size() >= tree_max:
 			break
@@ -337,8 +342,8 @@ func _place_trees(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 		if not ok:
 			continue
 		var r := rng.randf()
-		_add(group, TREES[0 if r < green_share else (1 if r < (1.0 + green_share) * 0.5 else 2)], p, data, rng)
-		placed.append(p)
+		if _add(group, TREES[0 if r < green_share else (1 if r < (1.0 + green_share) * 0.5 else 2)], p, data, rng):
+			placed.append(p)
 	return placed
 
 
@@ -356,9 +361,10 @@ func _place_rocks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 			continue
 		# ogni roccia è un giacimento con probabilità giacimenti rimasti / rocce rimaste: esattamente `ores`, a caso
 		var ore := rng.randi_range(1, rocks - placed) <= ores
+		if not _add(group, ore_rocks[rng.randi() % ore_rocks.size()] if ore else ROCK, p, data, rng):
+			continue
 		if ore:
 			ores -= 1
-		_add(group, ore_rocks[rng.randi() % ore_rocks.size()] if ore else ROCK, p, data, rng)
 		at.append(p)
 		placed += 1
 	return at
@@ -382,9 +388,12 @@ func _place_decor(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 				if absf(p.x) > half or absf(p.z) > half or _flat(p - spawn) < spawn_clear + r or _near(p, trees, 0.5 + r) \
 						or _near(p, rocks_at, 1.0 + r) or _blocked(p, r):
 					continue
-				node.position = Vector3(p.x, data.get_height(p) - 0.05, p.z)
-				node.rotation.y = rng.randf() * TAU
-				node.scale = Vector3.ONE * rng.randf_range(0.85, 1.15)
+				var tilt := Ground.lie(data, p, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.85, 1.15))
+				var sink := Ground.overhang_box(data, p, tilt, node)
+				if sink > Ground.MAX_SINK:
+					continue
+				node.basis = tilt
+				node.position = Vector3(p.x, Ground.height(data, p) - 0.05 - sink, p.z)
 				group.add_child(node)
 				_boulders.append(p)
 				_boulder_r.append(r)
@@ -404,8 +413,8 @@ func _place_pickups(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 			p = Vector3(ruin.position.x, 0, ruin.position.z) + Vector3(cos(a), 0, sin(a)) * (ruin.get_meta(&"radius") + rng.randf_range(0.7, 2.5))
 		if _flat(p - spawn) < 1.5 or _near(p, trees, 1.3) or _blocked(p, 0.6):
 			continue
-		_add(group, PICKUP_STONE if placed < roundi(stone_share * pickups) else PICKUP_BRANCH, p, data, rng)   # posti a caso: l'ordine non conta
-		placed += 1
+		if _add(group, PICKUP_STONE if placed < roundi(stone_share * pickups) else PICKUP_BRANCH, p, data, rng, true):   # posti a caso: l'ordine non conta
+			placed += 1
 
 
 ## Nemici isolati, lontani dall'arrivo e dai massi; si mettono come nella base (`Enemies`), e prendono lì il loro punto.
@@ -422,7 +431,7 @@ func _place_enemies(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 		if _flat(p - spawn) < enemy_clear or _near(p, placed, enemy_gap) or _near(p, trees, 1.2) or _blocked(p, 1.5):
 			continue
 		var node: Node3D = enemy.instantiate()
-		node.position = Vector3(p.x, data.get_height(p), p.z)
+		node.position = Vector3(p.x, Ground.height(data, p), p.z)
 		node.rotation.y = rng.randf() * TAU
 		group.add_child(node)
 		placed.append(p)
@@ -435,12 +444,15 @@ func _group(group_name: StringName) -> Node3D:
 	return group
 
 
-func _add(parent: Node3D, scene: PackedScene, p: Vector3, data: Terrain3DData, rng: RandomNumberGenerator) -> void:
+## `flat`: oggetto basso (raccoglibile) inclinato come il terreno; gli altri restano dritti. Tutti affondati di quanto
+## sporge il bordo della base; false (e niente oggetto) se il punto è così ripido da doverli affondare troppo.
+func _add(parent: Node3D, scene: PackedScene, p: Vector3, data: Terrain3DData, rng: RandomNumberGenerator, flat := false) -> bool:
 	var node: Node3D = scene.instantiate()
-	node.position = Vector3(p.x, data.get_height(p), p.z)
-	node.rotation.y = rng.randf() * TAU
-	node.scale = Vector3.ONE * rng.randf_range(0.9, 1.1)   # misure omogenee: i colpi sono cotti sull'altezza
+	if not Ground.settle(node, data, p, rng.randf() * TAU, rng.randf_range(0.9, 1.1), flat):   # misure omogenee: i colpi sono cotti sull'altezza
+		node.free()
+		return false
 	parent.add_child(node)
+	return true
 
 
 func _near(p: Vector3, spots: Array[Vector3], radius: float) -> bool:

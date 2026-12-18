@@ -45,7 +45,7 @@ func _ready() -> void:
 	var pos: Array = data.get("player", {}).get("pos", [])
 	if pos.size() == 2 and maxf(absf(pos[0]), absf(pos[1])) < map.get_node("MapEdge").fog_start:   # fuori: salvataggio
 		var p := Vector3(pos[0], 0.0, pos[1])                                                      # di una base più grande
-		var height := map.terrain.data.get_height(p)
+		var height := Ground.height(map.terrain.data, p)
 		if is_finite(height):   # fuori dal terreno (NaN): resta al punto di partenza
 			_player.global_position = Vector3(p.x, height + 0.1, p.z)
 	SaveGame.track(_player)

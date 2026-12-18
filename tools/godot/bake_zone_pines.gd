@@ -64,6 +64,7 @@ func _initialize() -> void:
 			var tint := Color.WHITE.lerp(Color(0.82, 0.86, 0.78), clampf(_groves.get_noise_2d(x, z) + 0.4, 0.0, 1.0))
 			t.data.set_color(p, Color(tint.r, tint.g, tint.b, 0.5))
 	t.data.update_maps()
+	Ground.settle_instances(t)   # le felci salvate seguono le altezze nuove
 	t.data.save_directory(DATA_DIR)
 	print("Zona bosco di pini: terreno salvato in %s" % DATA_DIR)
 	quit()

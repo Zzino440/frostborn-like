@@ -44,7 +44,7 @@ func _run() -> void:
 				var p := n.position
 				_check(absf(p.x) <= props.half + 0.01 and absf(p.z) <= props.half + 0.01, "giro %d: %s fuori zona" % [i, n.name])
 				_check(_flat(p - spawn) >= props.spawn_clear + r - 0.01, "giro %d: %s sull'arrivo" % [i, n.name])
-				_check(absf(p.y - (data.get_height(p) - 0.05)) < 0.02, "giro %d: %s staccato da terra" % [i, n.name])
+				_check(p.y - Ground.height(data, p) < -0.03 and p.y - Ground.height(data, p) > -0.5, "giro %d: %s staccato da terra" % [i, n.name])   # affondato di più sui terreni curvi (test_ground.gd)
 				for t: Node3D in props.get_node("Trees").get_children():
 					_check(_flat(t.position - p) >= 0.5 + r - 0.01, "giro %d: %s nel tronco di %s" % [i, n.name, t.name])
 				for t: Node3D in props.get_node("Rocks").get_children():

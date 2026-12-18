@@ -18,6 +18,8 @@ extends SceneTree
 ## Con `-- --plot-props` rimette dentro il recinto qualche pino, roccia e raccoglibile (nodi `Plot…`, rifatti da capo a ogni
 ## lancio), lontano dalla casetta iniziale e dal punto di partenza: si tagliano e ci si costruisce sopra. Da rilanciare
 ## dopo `--plot` e dopo `--pickups` (che rifà tutti i raccoglibili); poi `--plants` e `--contact`.
+## Dopo ogni lancio che cambia il terreno o rimette oggetti: tools/godot/settle_base.gd (oggetti e felci alla quota vera,
+## raccoglibili inclinati sui pendii), poi tools/godot/test_ground.gd → GROUND ok.
 
 const SCENE := "res://game/world/base/base.tscn"
 const DATA_DIR := "res://game/world/base/terrain_data"
@@ -256,7 +258,7 @@ func _place_pickups(base: Node3D, data: Terrain3DData) -> void:
 		if blocked:
 			continue
 		var scene: PackedScene = PICKUP_BRANCH if placed % 2 == 0 else PICKUP_STONE
-		_add(parent, base, scene, Vector3(px, data.get_height(Vector3(px, 0, pz)), pz), rng.randf() * TAU,
+		_add(parent, base, scene, Vector3(px, Ground.height(data, Vector3(px, 0, pz)), pz), rng.randf() * TAU,
 				Vector3.ONE * rng.randf_range(0.85, 1.2))
 		placed += 1
 
@@ -304,7 +306,7 @@ func _place_ferns(base: Node3D, t: Terrain3D) -> void:
 			if not free:
 				continue
 			mine.append(p)
-			p.y = t.data.get_height(p)
+			p.y = Ground.height(t.data, p)
 			xs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.75, 1.2)), p))
 	t.instancer.add_transforms(FERN_ID, xs, PackedColorArray(), true)
 	print("Base: %d felci in %d gruppetti" % [xs.size(), clumps])
@@ -379,7 +381,7 @@ func _place_trees(base: Node3D, data: Terrain3DData) -> Array[Vector3]:
 	var placed: Array[Vector3] = []
 	for pin in PINNED:
 		var pos: Vector3 = pin[1]
-		pos.y = data.get_height(pos)
+		pos.y = Ground.height(data, pos)
 		_add(parent, base, TREES[pin[0]], pos, rng.randf() * TAU, Vector3.ONE * rng.randf_range(0.9, 1.1))
 		placed.append(pos)
 	for k in TREE_TRIES:
@@ -397,7 +399,7 @@ func _place_trees(base: Node3D, data: Terrain3DData) -> Array[Vector3]:
 				break
 		if not ok:
 			continue
-		pos.y = data.get_height(pos)
+		pos.y = Ground.height(data, pos)
 		_add(parent, base, TREES[_pick_variant(rng)], pos, rng.randf() * TAU, Vector3.ONE * rng.randf_range(0.9, 1.1))  # misure omogenee
 		placed.append(pos)
 	return placed
@@ -433,7 +435,7 @@ func _place_rocks(base: Node3D, data: Terrain3DData, trees: Array[Vector3]) -> v
 			continue
 		var s := rng.randf_range(0.9, 1.1)   # misura omogenea: la picconata è cotta sull'altezza del masso
 		var scene: PackedScene = ROCK   # nella base solo calcare: ferro e rame stanno nelle zone (docs/gameplay.md → «Stazioni e metallo»)
-		_add(parent, base, scene, Vector3(px, data.get_height(Vector3(px, 0, pz)), pz), rng.randf() * TAU, Vector3.ONE * s)
+		_add(parent, base, scene, Vector3(px, Ground.height(data, Vector3(px, 0, pz)), pz), rng.randf() * TAU, Vector3.ONE * s)
 		placed += 1
 
 
@@ -474,11 +476,11 @@ func _write_plot(base: Node3D, data: Terrain3DData, level: float) -> void:
 				moved[group + "/" + c.name] = null
 				removed += 1
 			elif d < PLOT_BLEND + 1.0:
-				moved[group + "/" + c.name] = Vector3(p.x, data.get_height(p), p.z)
+				moved[group + "/" + c.name] = Vector3(p.x, Ground.height(data, p), p.z)
 	var i := 0
 	for c: Node3D in base.get_node("Dummies").get_children():
 		var spot: Vector3 = DUMMY_SPOTS[i % DUMMY_SPOTS.size()]
-		moved["Dummies/" + c.name] = Vector3(spot.x, data.get_height(spot), spot.z)
+		moved["Dummies/" + c.name] = Vector3(spot.x, Ground.height(data, spot), spot.z)
 		i += 1
 	var number := RegEx.create_from_string("transform = Transform3D\\(([^)]*)\\)")
 	var blocks: PackedStringArray = []
@@ -552,7 +554,7 @@ func _write_plot_props(data: Terrain3DData) -> void:
 					break
 			if not ok:
 				continue
-			var pos := Vector3(px, data.get_height(Vector3(px, 0, pz)), pz)
+			var pos := Vector3(px, Ground.height(data, Vector3(px, 0, pz)), pz)
 			taken.append(pos)
 			var path: String = l[4].call(placed)
 			placed += 1

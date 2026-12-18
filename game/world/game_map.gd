@@ -55,7 +55,7 @@ func _exit_tree() -> void:
 func enter(player: Node3D) -> void:
 	terrain.collision_target = player
 	var p := spawn_point.global_position
-	player.global_position = Vector3(p.x, terrain.data.get_height(p) + 0.1, p.z)
+	player.global_position = Vector3(p.x, Ground.height(terrain.data, p) + 0.1, p.z)
 	if not persistent:   # entrando dal bordo guarda verso il centro della zona (stesso verso di Player: -Z avanti)
 		(player.get(&"visual") as Node3D).rotation.y = atan2(p.x, p.z)
 
@@ -68,7 +68,7 @@ func enter_from_edge(player: Node3D) -> void:
 	if far > inside:
 		p.x *= inside / far
 		p.z *= inside / far
-	player.global_position = Vector3(p.x, terrain.data.get_height(p) + 0.1, p.z)
+	player.global_position = Vector3(p.x, Ground.height(terrain.data, p) + 0.1, p.z)
 
 
 static func key_of(node: Node3D) -> String:
