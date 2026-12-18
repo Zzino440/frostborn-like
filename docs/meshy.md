@@ -180,3 +180,7 @@ Flusso a due passi, 20 crediti totali, per un oggetto singolo a budget di facce 
 - Flusso di «Via Meshy per armi e oggetti»: `image_to_3d` `meshy-t3-preview` quad senza texture (10 crediti l'una), anteprima della forma, poi `texture_model` `meshy-7` PBR 2k col concept (10 l'una). `finish_model.py <lato> --no-upright` + `slim_model.py --tex 512`.
 - Banco: `target_polycount` 1000 → 1966 tris; fucina 1500 → 3761 tris (fornace a torre con mantice, incudine e ceppo: le parti separate costano triangoli). Forma presa al primo colpo per tutti e due.
 - Meshy fa un pezzo unico: le braci da accendere si staccano dopo per colore e posizione con `tools/blender/add_embers.py`.
+
+## Piccone e accetta di ferro (2026-12-18, 60 crediti)
+- Forma `meshy-t3-preview` quad 450 dal concept (10 crediti l'uno), anteprima senza colore, poi `texture_model` meshy-7 PBR 2k dal concept (10 l'uno); finitura come gli attrezzi base (`finish_model.py` con `--grip 0.21 --grip2 0.10`, `slim_model.py --tex 256 --tris 800`). Forme fedeli al primo colpo.
+- Per ricolorare (v02, bronzo e grip rosso) basta un nuovo `texture_model` sullo **stesso task della forma** con il concept ritoccato: la forma non si rifà (10 crediti l'uno).

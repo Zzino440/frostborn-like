@@ -1,0 +1,8 @@
+a single rolled piece of tanned brown leather, a thick smooth hide of cured leather rolled up into a short loose roll tied with one thin leather cord, warm brown leather with slightly darker uneven edges and a soft matte sheen, no fur, no hair, no pink, no blood, simple flat clean shape with very few details, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 61748
+batch: 4
+workflow: klein4b_t2i
+prompt_id: f66cb0e1-162b-448c-811f-ec6e5a06333c
+origine: cand3
+file: comfy/output/f66cb0e1_002.png

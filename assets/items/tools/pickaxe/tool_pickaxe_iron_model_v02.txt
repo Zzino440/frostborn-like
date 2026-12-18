@@ -1,0 +1,5 @@
+origine: art/concept/items/tools/pickaxe/tool_pickaxe_iron_concept_v02.png
+generatore: Meshy image_to_3d meshy-t3-preview quad 450 (forma, 10 crediti, task 01a2897d-5c4c-719b-8af6-2c058abf133a) + texture_model meshy-7 PBR 2k dal concept v02 bronzo e grip rosso (10 crediti, task 01a28991-733f-7376-9870-4dac4b94abba)
+finitura: tools/blender/finish_model.py 0.7 --grip 0.21 --grip2 0.10 (stessi argomenti del base), poi slim_model.py --tex 256 --tris 800
+risultato: 800 triangoli, 3 texture 256, 0,1 MB
+hires (per le icone): art/blender/items/tools/pickaxe/tool_pickaxe_iron_model_v02_hires.glb (980 tris, texture 2048)

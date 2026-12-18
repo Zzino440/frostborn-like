@@ -87,6 +87,7 @@ Le mappe normal/roughness/height si ricavano dall'albedo (non si generano): l'al
 | `stone` | made of rough chipped grey flint stone lashed with rope |
 | `bone` | made of pale weathered bone |
 | `iron` | made of dark forged iron with hammer marks |
+| `iron` (attrezzi e armi di ferro, 2026-12-18) | bright forged steel-grey iron head with honed edges, warm golden bronze collar, rivets and end cap, dark red dyed leather grip (accento del livello ferro: bronzo + rosso scuro, per distinguerli dai base) |
 | `steel` | made of polished but worn steel |
 | `gold` | made of worn gold with soft warm shine |
 
@@ -200,6 +201,7 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 **Via esterna: Google Lyria (app Gemini)** — la genera l'utente, noi scriviamo il prompt e misuriamo il file. Prompt descrittivo in inglese (frasi, non tag), senza nomi di giochi (descrivere le qualità), con una riga finale *Avoid: …* (qui i "no" funzionano). Parole come *tense, swells, heartbeat, epic, cinematic* portano culmini e percussioni: per un sottofondo atmosferico chiedere suoni tenuti, frammenti rari, *no story arc, no build-up, no climax*, *dynamics stay soft and even*, *no percussion*. Controllo sul file: LRA intorno a 4–6 LU come la base, nessun picco a metà nello spettrogramma. Esempio approvato: prompt in `assets/audio/music/pine_forest/music_pine_forest_a_v01.txt`.
 
 ## Storico decisioni
+- 2026-12-18 — attrezzi di ferro: ogni livello di materiale ha un accento di colore suo per distinguersi dai base anche in mano e a 64 px; il ferro = finiture di bronzo dorato + grip di cuoio rosso scuro (scelta dell'utente). Si ottiene ritoccando il concept con `asset-edit` (un giro solo per l'accetta: «Change only the color of the small metal collar band… the whole wooden handle stays the same brown wood», altrimenti il manico diventa d'oro) e ricolorando lo stesso modello con Meshy `texture_model`.
 
 - 2026-12-17 — mappa del mondo: suolo pulito (campiture pastello da script + grana di texture **dipinte**, niente illustrazione unica), pini e rocce in pastello solo sul plastico, nuvole ai bordi; luoghi con **segnalini** (medaglione col tipo, anello della difficoltà, targa col nome) al posto di nomi 3D e stendardi; «Torna» come pulsante secondario `SecondaryButton`. Dettagli: `docs/world.md` → «Plastico pulito», `docs/ui.md` → «Mappa del mondo».
 - 2026-12-16 — musica: brano del bosco di pini fatto con Google Lyria (app Gemini) dall'utente, su nostro prompt; voluto **atmosferico, non cinematico** (scelta dell'utente dopo una prima versione con culmine e percussioni). Regole del prompt Lyria nella sezione "Musica".

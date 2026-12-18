@@ -1,0 +1,8 @@
+a single iron ingot, one solid rectangular bar of forged dark steel-grey iron shaped like a short thick brick with slightly tapered sloped sides and a flat top, rough hand-cast metal surface with small pits and hammer marks, bright silvery highlights on the edges, a few faint patches of dark blue-black scale, no rust, no stamp, no text, no glow, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 61885
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 0455f831-d2ac-4255-ab31-8fa1b600d56a
+origine: cand4
+file: comfy/output/0455f831_003.png

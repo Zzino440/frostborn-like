@@ -1,0 +1,8 @@
+edit di tool_pickaxe_iron_concept_v01.png: finiture di bronzo dorato e grip di cuoio rosso scuro (scelta dell'utente del 2026-12-18, per distinguere il ferro dai base)
+Change the color of the metal collar ring at the top of the handle, its rivets, the small metal band on the handle and the metal end cap at the bottom of the handle to warm golden bronze, polished and slightly shiny. Change the leather wrapping of the grip near the bottom of the handle to dark red dyed leather. The iron head stays bright steel grey, the wooden handle stays the same brown wood. Keep everything else exactly the same: same shape, pose, colors, lighting and background.
+cand1: seed 7100+, prompt_id 11e72715
+cand2: seed 7200+, prompt_id 8fd61221
+cand3: seed 7300+, prompt_id 4a37364b
+origine: art/concept/items/tools/pickaxe/tool_pickaxe_iron_concept_v01.png; workflow klein4b_edit
+origine: cand2
+file: comfy/output/8fd61221_000.png

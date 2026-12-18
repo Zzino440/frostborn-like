@@ -1,0 +1,8 @@
+A one-handed woodcutting axe: a single forged steel-grey iron axe head on top on one side only, bright metal with hammer marks and a lighter honed polished cutting edge, the blade is a wide bearded crescent edge curving downward, a short flat poll on the back side of the head, a riveted iron collar around the top of the handle with two flat iron strips running down the handle, long straight slender dark oak wooden handle with a wrapped dark leather grip near the bottom, the head clearly separate and much wider than the handle, simple and sturdy, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+seed: 61474
+batch: 4
+workflow: klein4b_t2i
+prompt_id: f4acebca-3c75-44fa-b78b-f9729767d038
+origine: cand3
+file: comfy/output/f4acebca_002.png

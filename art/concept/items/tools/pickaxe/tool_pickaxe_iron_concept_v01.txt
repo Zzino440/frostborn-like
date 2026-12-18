@@ -1,0 +1,8 @@
+A heavy two-handed mining pickaxe with a T-shaped head: a long curved double-ended pick, pointed spike on both sides, the head made of bright forged steel-grey iron with hammer marks and lighter honed polished points, thicker and heavier than a simple tool, a riveted iron collar around the top of the handle with two flat iron strips running down the handle, long straight slender dark oak wooden handle, a wrapped dark leather grip near the bottom and a small iron end cap, the head clearly separate and much wider than the handle, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+seed: 61337
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 7a53f244-634c-4bab-85df-6f1090cb9325
+origine: cand2
+file: comfy/output/7a53f244_001.png

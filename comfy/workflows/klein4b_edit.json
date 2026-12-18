@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/build_forge_edit2"
+        "frostborn-like/tool_axe_iron_edit2"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "build_forge_A3.png",
+        "tool_axe_iron_concept_v01.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Make the small iron anvil on top of the tree stump on the right about one and a half times bigger, keeping exactly its same shape: a low wide flat-topped iron anvil, wider than it is tall, with a short pointed beak sticking out sideways, not a cube; the tree stump under it stays the same size. Keep everything else exactly the same: same shape, pose, colors, lighting and background.",
-        4303
+        "Change only the color of the small metal collar band with two rivets, just under the axe blade, to warm golden bronze, polished and slightly shiny. Change the leather wrapping of the grip near the bottom of the handle to dark red dyed leather. The whole wooden handle stays the same brown wood, it is not metal and not gold. The iron axe blade stays bright steel grey. Keep everything else exactly the same: same shape, pose, colors, lighting and background.",
+        8303
       ]
     }
   ],
