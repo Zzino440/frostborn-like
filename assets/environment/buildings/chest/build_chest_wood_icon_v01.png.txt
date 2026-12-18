@@ -1,0 +1,4 @@
+origine: assets/environment/buildings/chest/build_chest_wood_model_v01.glb
+script: tools/blender/render_icon.py --prop (arredi: dritto a 3/4, -35°, camera a 30°)
+risultato: 256x256 PNG RGBA
+approvata dall'utente il 2026-12-18 (cand1 col set diagonale scartato: storto)

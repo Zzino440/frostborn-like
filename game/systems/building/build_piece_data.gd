@@ -13,6 +13,8 @@ enum Kind { FLOOR, WALL, CHEST, STATION }
 @export var icon: Texture2D
 @export var kind := Kind.FLOOR
 @export var scene: PackedScene         ## StaticBody3D; muro lungo l'asse X, centrato sul bordo, poggiato a y 0
-@export var cost: Dictionary[ItemData, int] = {}   ## smantellando torna tutto
+## Smantellando torna tutto. Arredi (CHEST, STATION): il loro oggetto ×1, creato dal Crafting (data/items/build/),
+## che piazzandolo esce dallo zaino e smantellandolo ci torna (docs/gameplay.md → «Arredi dal Crafting»).
+@export var cost: Dictionary[ItemData, int] = {}
 @export var level := 1                  ## livello del pezzo (docs/gameplay.md → «Livelli di pavimenti e muri»)
 @export var upgrade: BuildPieceData     ## livello successivo (Potenzia lo mette al posto di questo); null = ultimo

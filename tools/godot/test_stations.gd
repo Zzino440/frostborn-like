@@ -103,7 +103,8 @@ func _run() -> void:
 	hud._open_crafting(null)
 	await _frames(2)
 	ids = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
-	_check(ids == [&"tool_pickaxe_base", &"tool_axe_base", &"weapon_spear_base"], "pannello C: solo pietra (%s)" % [ids])
+	_check(ids == [&"tool_pickaxe_base", &"tool_axe_base", &"weapon_spear_base", &"build_workbench", &"build_forge",
+			&"build_chest_wood"], "pannello C: pietra e arredi (%s)" % [ids])
 
 	# 5. Fucina: fusioni in coda, vanno avanti col tempo
 	hud._open_crafting(forge)

@@ -20,7 +20,7 @@ frostborn-like/              radice del progetto Godot (res://)
 ├─ assets/                   ASPETTO: solo file finali approvati
 │  ├─ items/ characters/ creatures/ environment/ ui/ audio/ fonts/
 │  └─ third_party/           asset di terzi provvisori (es. quaternius/: solo scheletro e clip vecchie per alcuni script di cottura, es. bake_spear_thrust.gd; human_pack/: clip ricavate dai pacchetti in HUMAN PACK/; kenney/ e freesound/: effetti sonori CC0; darkworld/: suoni di zaino, baule, raccolta e colpi; game_icons/: icone SVG di game-icons.net, CC BY), con licenza; si tolgono quando arrivano i nostri
-├─ data/                     DEFINIZIONI (Resource .tres): places/ (luoghi della mappa del mondo) items/ actions/ (gesti del personaggio: clip, tempi e misure, puntati dagli oggetti) deposits/ (tipi di giacimento) recipes/ build/ (pezzi da costruire nella base) enemies/ (nemici, `EnemyData`) map_icons/ (sagome della minimappa) biomes/ … e _archivio/ (dati tolti dal gioco, .gdignore: README)
+├─ data/                     DEFINIZIONI (Resource .tres): places/ (luoghi della mappa del mondo) items/ (anche build/: arredi da zaino, stesso id del pezzo) actions/ (gesti del personaggio: clip, tempi e misure, puntati dagli oggetti) deposits/ (tipi di giacimento) recipes/ build/ (pezzi da costruire nella base) enemies/ (nemici, `EnemyData`) map_icons/ (sagome della minimappa) biomes/ … e _archivio/ (dati tolti dal gioco, .gdignore: README)
 ├─ game/                     COMPORTAMENTO: scene + script, per funzione
 │  ├─ main/                  main.tscn (scena di avvio), autoload / stato globale
 │  ├─ player/                personaggio, controlli, camera isometrica

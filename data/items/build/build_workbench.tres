@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/workbench/build_workbench_base_icon_v01.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"build_workbench"
+display_name = "Banco da lavoro"
+icon = ExtResource("2")
+description = "Da piazzare nella base (Costruzione → Arredi). Fa assi e cuoio."
+max_stack = 1
+sound = 2

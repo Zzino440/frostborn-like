@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"build_chest_wood"
+display_name = "Baule"
+icon = ExtResource("2")
+description = "Da piazzare su un pavimento della base (Costruzione → Arredi): 20 caselle."
+max_stack = 4
+sound = 2

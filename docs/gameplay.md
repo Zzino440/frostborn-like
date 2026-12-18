@@ -175,7 +175,7 @@ Prossimo anello del giro: alla morte si perde lo zaino, il baule è dove si mett
 | Asset | Modello completo: coperchio separato che si apre con la schermata, suoni di apertura e chiusura, icona nella Costruzione | finitura completa scelta dall'utente | — |
 | Salvataggio | Contenuto in `base.pieces[].data`, stesso formato delle caselle dello zaino (già previsto, formato v1) | — | — |
 
-- **Assunto** (da tarare in gioco): costo 8 legno.
+- **Assunto** (da tarare in gioco): costo 8 legno, dal Crafting (→ «Arredi dal Crafting»).
 - Suoni del coperchio (2026-12-16, scelti a orecchio dall'utente): apertura = scatto della serratura + cigolio ravvicinati (`OldDoorOpen` di Darkworld, 0,75 s, per stare nei 0,35 s del coperchio), chiusura = `OldDoorClose` 2 semitoni sotto (più «baule» che porta). Scartati: il cigolio da solo un tono sopra (andava, ma meno), i tonfi Kenney con o senza ferro. `tools/audio/build_chest_sounds.py` → `assets/third_party/darkworld/chest/`, `open_sound`/`close_sound` di `build_chest.gd` (player usa e getta sul bus `SFX`, `unit_size` 6). Il pannello suona anche la borsa dello Zaino all'apertura: da sentire con F5 se è troppo.
 
 Come è fatto (2026-12-16, branch `feature/chests`):
@@ -195,8 +195,8 @@ Il passo che dà progressione al giro: ferro e pelle servono a qualcosa, la base
 
 | Decisione | Scelta | Perché | Da rivedere quando |
 |---|---|---|---|
-| Dove si crea | Ricette di base (piccone, accetta, lancia di pietra) ovunque; tutte le altre solo alla loro stazione | in zona ti rifai un attrezzo rotto o perso, il resto si fa a casa | — |
-| Banco da lavoro | Prima stazione, costruita con legno e pietra. Fa **assi** (legno → assi) e **cuoio** (pelle di lupo → cuoio) | assi = livello 2 della base, cuoio = caccia utile | livello 3 (pietra) |
+| Dove si crea | Ricette di base (piccone, accetta, lancia di pietra) e arredi (banco, fucina, baule) ovunque; tutte le altre solo alla loro stazione | in zona ti rifai un attrezzo rotto o perso, il resto si fa a casa | — |
+| Banco da lavoro | Prima stazione, creata dal Crafting con legno e pietra (→ «Arredi dal Crafting»). Fa **assi** (legno → assi) e **cuoio** (pelle di lupo → cuoio) | assi = livello 2 della base, cuoio = caccia utile | livello 3 (pietra) |
 | Fucina | Minerale + legno → **lingotto**. Lavora da sola, anche col giocatore fuori dalla base: coda fino a 10 fusioni, casella d'uscita che si riempie. Fa anche gli oggetti di ferro | dà un motivo per tornare alla base | arrivano rame e acciaio |
 | Quante e dove | Una per tipo, su una casella libera del recinto (pavimento non obbligatorio), ruotabili come il baule | semplice; la fucina all'aperto ha senso | livello della base |
 | Interfaccia | Pulsante contestuale vicino alla stazione → schermata Crafting con le sole ricette di quella stazione | come il baule; ogni stazione ha la sua lista | — |
@@ -223,6 +223,14 @@ Come è fatto (scelte tecniche):
 - **Fatto (2026-12-18)**: modelli v01 di banco e fucina nelle scene (`build_workbench.tscn`, `build_forge.tscn`, collisione a box); braci della fucina staccate dal modello (`Embers`, `tools/blender/add_embers.py`) e fuoco in `game/systems/crafting/forge_fire.gd` (figlio `Fire` della fucina): acceso con fusioni in coda; braci rifatte su richiesta dell'utente (la prima versione, arancio piatto uniforme, era «bruttina»): `forge_embers.gdshader` lascia nero il carbone e accende crepe e macchie di calore lente dal rosso al giallo, la cenere chiara no, il carbone sparso davanti alla bocca solo a puntini; in cima (rifatto su richiesta dell'utente: era storto e «rende poco») tre lingue `forge_flame.gdshader` (piani girati verso la camera, forma calcolata, `seed` diverso per non guizzare uguali) centrate sulla bocca vera (0; 1,12; -0,27 sul pezzo) e bagliore steso dentro la bocca `forge_glow.gdshader` (si vede dalla camera dall'alto), lingua di fiamma più rossa nella bocca in basso, 5 scintille che escono dalla bocca, 6 particelle di fumo, `OmniLight3D` 3 m senza ombre che tremola; si accende in 1 s, si spegne in 3 s, `_process` solo da acceso o in passaggio. Prova headless `test_stations.gd` con i controlli del fuoco. Da provare con F5 e da misurare sul telefono (luce).
 - **Suoni di fucina e banco (2026-12-18, scelti da Claude su richiesta dell'utente, `tools/audio/build_forge_sounds.py`)**: fucina accesa = loop 3D del fuoco (stufa chiusa, scoppi smorzati, volume col calore, parte da un punto a caso), soffio del mantice ogni 4–8 s con fiamme, braci e luce che si ravvivano per ~0,8 s (soffi umani -8 semitoni, passa-basso), «pronto» (tintinnio di metallo + sfrigolio) quando un lingotto passa nell'uscita (`CraftingStation.produced`, non per le fusioni finite a base scarica); banco = colpi di sega e passate di pialla durante la barra (`CraftingStation.work_sound` / `work_beat` 0,75–1,05 s), le altre stazioni e il pannello C restano col coltello. Prova `test_stations.gd` con i controlli dei suoni. Da sentire con F5.
 - Restano: icone di assi, cuoio, lingotto, piccone e accetta di ferro (`asset-icon`, `asset-3d`), avviso «serve un piccone migliore» vicino al rame (oggi il pulsante non compare), alberi di livello per l'accetta di ferro, gesto del PG alla stazione.
+
+## Arredi dal Crafting (scelte dell'utente del 2026-12-18)
+
+Come nei survival mobile del genere: banco, fucina e baule non si pagano piazzandoli, ma si **creano dal Crafting** (pannello C, ovunque, come piccone e accetta di pietra) e diventano un oggetto **nello zaino** (`data/items/build/`, stesso id del pezzo: banco e fucina 1 per casella, baule fino a 4). In Costruzione (B) la linguetta **Arredi** mostra solo quelli che si hanno, con ×N; piazzarne uno lo toglie dallo zaino (finito l'ultimo, la casella sparisce), smantellarlo lo rimette nello zaino (stazione ferma e vuota, baule vuoto, come prima). Nello zaino si perdono alla morte come il resto. Ricette: banco 10 legno + 6 pietra (4 s), fucina 12 pietra + 4 legno (4 s), baule 8 legno (3 s).
+
+- Scartati: magazzino separato degli arredi (scelta dell'utente: nello zaino), rimborso in materiali smantellando (torna l'oggetto), crearli solo alla base.
+- Come è fatto: il `cost` del pezzo è il suo oggetto ×1, così costo, rimborso e Smantella restano la stessa logica dei muri; arredi = `Kind.CHEST`/`STATION`. Prova `tools/godot/test_furniture.gd` (`FURNITURE ok`).
+- Icone degli oggetti: render v01 dei modelli (`render_icon.py --prop`, approvate il 2026-12-18); nella Costruzione restano le icone a linee.
 
 ## Piano (ordine proposto)
 

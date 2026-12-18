@@ -16,6 +16,8 @@ Usa la versione alta del modello (art/blender/.../*_hires.glb).
          45: in T il capo era largo e piccolo nell'icona).
 --hide-covered = vestiti: senza i pezzi `wear_part_*` (parte coperta da un altro capo; braghe seidr v03: il fondo dipinto
          come lo stivale sembrava un gambale).
+--prop [gradi] = arredi della base (banco, fucina, baule): niente diagonale, oggetto dritto girato di 3/4 (default
+         -35) e camera più dall'alto (PROP_PITCH_DEG), così si vede il piano.
 --check = immagine di controllo: l'icona su sfondo scuro e chiaro, a 256 e a 64 px.
 """
 import math
@@ -36,6 +38,10 @@ src, out = args[:2]
 check = args[args.index("--check") + 1] if "--check" in args else None
 toward = float(args[args.index("--toward") + 1]) if "--toward" in args else 0.0
 wear = "--wear" in args
+prop = "--prop" in args
+i = args.index("--prop") + 1 if prop else 0
+prop_yaw = float(args[i]) if prop and i < len(args) and not args[i].startswith("--") else -35.0
+PROP_PITCH_DEG = 30.0  # --prop: camera più dall'alto
 pair = "--pair" in args
 rim_fix = "--no-rim" not in args   # --no-rim: niente cuoio in cima (capi con orlo di metallo, es. bracciali v03)
 hide_covered = "--hide-covered" in args  # via i pezzi wear_part_* (parte coperta da un altro capo, split_wear.py)
@@ -134,7 +140,9 @@ bpy.context.scene.collection.objects.link(root)
 for o in bpy.context.scene.objects:
     if o.parent is None and o is not root:
         o.parent = root
-if wear:
+if prop:
+    root.rotation_euler = (0, 0, math.radians(prop_yaw))
+elif wear:
     # dritto e di 3/4 (il paio di guanti meno: si leggono meglio quasi di fronte)
     root.rotation_euler = (0, 0, math.radians(WEAR_ROLL_DEG * (0.5 if pair else 1)))
 else:
@@ -166,7 +174,7 @@ cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 cam.data.type = "ORTHO"
 scene.collection.objects.link(cam)
 scene.camera = cam
-p = math.radians(PITCH_DEG)
+p = math.radians(PROP_PITCH_DEG if prop else PITCH_DEG)
 fwd = Vector((0, math.cos(p), -math.sin(p)))
 right = Vector((1, 0, 0))
 up = right.cross(fwd)

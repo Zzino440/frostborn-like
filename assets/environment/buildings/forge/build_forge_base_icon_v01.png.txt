@@ -1,0 +1,4 @@
+origine: art/blender/environment/buildings/forge/build_forge_base_model_v01_hires.glb
+script: tools/blender/render_icon.py --prop (arredi: dritto a 3/4, -35°, camera a 30°)
+risultato: 256x256 PNG RGBA
+approvata dall'utente il 2026-12-18 (cand1 col set diagonale scartato: storto)

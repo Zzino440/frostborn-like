@@ -9,6 +9,7 @@ const SAVE := "user://test_chest/character.json"
 const WOOD: ItemData = preload("res://data/items/resources/res_wood_base.tres")
 const STONE: ItemData = preload("res://data/items/resources/res_stone_base.tres")
 const CHEST: Resource = preload("res://data/build/build_chest_wood.tres")
+const CHEST_ITEM: ItemData = preload("res://data/items/build/build_chest_wood.tres")
 const FLOOR: Resource = preload("res://data/build/build_floor_wood.tres")
 
 ## Niente nomi di classe del gioco: con --script si compilano prima degli autoload (SaveGame).
@@ -108,7 +109,7 @@ func _run() -> void:
 	_check(plot.removal_block(a) == "Svuota il baule", "baule pieno: non si smantella")
 	_check(plot.removal_block(Vector2i(6, 7)) == "C'è un baule", "pavimento sotto un baule: non si smantella")
 	var b := Vector3i(6, 8, SPOT_CHEST)
-	_check(plot.removal_block(b) == "" and plot.refund(b).get(WOOD, 0) == 8, "baule vuoto: si smantella, tornano 8 legno")
+	_check(plot.removal_block(b) == "" and plot.refund(b).get(CHEST_ITEM, 0) == 1, "baule vuoto: si smantella, torna il baule")
 	plot.remove(b)
 	await process_frame
 	_check(not plot.chests.has(b) and plot.removal_block(Vector2i(6, 8)) == "", "smantellato, il pavimento torna libero")

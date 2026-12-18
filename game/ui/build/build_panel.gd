@@ -9,6 +9,8 @@ extends Control
 ## successivo, docs/gameplay.md → «Livelli di pavimenti e muri»): il pezzo resta evidenziato al nuovo livello.
 ## Trascinare fuori dal fantasma sposta la vista entro il recinto. Il root ferma i tocchi: col pannello aperto
 ## joystick e bersagli non li ricevono (l'HUD nasconde i suoi comandi e ferma il PG).
+## Linguette Strutture | Arredi (canvas CostruzioneD): gli arredi (bauli e stazioni) si creano dal Crafting e qui si
+## vedono solo quelli che si hanno nello zaino, con ×N al posto del costo; smantellati tornano nello zaino.
 
 const OK_COLOR := Color(0.45, 0.9, 0.45, 0.45)
 const BAD_COLOR := Color(0.95, 0.32, 0.28, 0.45)
@@ -22,6 +24,9 @@ const ROTATE_ICON := preload("res://assets/ui/icons/ui_rotate_base_icon_v01.svg"
 const PLACE_SOUND := preload("res://game/ui/sounds/inv_material_place.tres")
 const REJECT_SOUND := preload("res://game/ui/sounds/inv_reject.tres")
 const GRID_SHADER := preload("res://game/systems/building/plot_grid.gdshader")
+const STRUCTURES_ICON := preload("res://assets/ui/icons/ui_build_structures_base_icon_v01.svg")
+const FURNITURE_ICON := preload("res://assets/ui/icons/ui_build_furniture_base_icon_v01.svg")
+const TAB_TITLES := ["Strutture", "Arredi"]
 
 var _player: Node
 var _plot: BasePlot
@@ -38,6 +43,11 @@ var _press := Vector2.ZERO
 var _slots: Array[Button] = []
 var _costs: Array[Dictionary] = []    ## per pulsante: materiale → etichetta della quantità
 var _names: Array[Label] = []
+var _tiles: Array[Control] = []
+var _tab := 0                         ## 0 = Strutture, 1 = Arredi
+var _tabs: Array[Button] = []
+var _title: Label
+var _empty: Label
 var _ghost_mat := StandardMaterial3D.new()
 var _pick_mat := StandardMaterial3D.new()
 var _sound := AudioStreamPlayer.new()
@@ -81,23 +91,51 @@ func _build_ui() -> void:
 	column.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	column.custom_minimum_size.x = 212
 	add_child(column)
+	var halves := HBoxContainer.new()
+	halves.add_theme_constant_override(&"separation", 12)
+	column.add_child(halves)
+	var rail := VBoxContainer.new()
+	rail.add_theme_constant_override(&"separation", 10)
+	halves.add_child(rail)
+	var rail_pad := Control.new()
+	rail_pad.custom_minimum_size.y = 12
+	rail.add_child(rail_pad)
+	for i in TAB_TITLES.size():
+		var tab := Button.new()
+		tab.custom_minimum_size = Vector2(52, 52)
+		tab.focus_mode = Control.FOCUS_NONE
+		tab.icon = [STRUCTURES_ICON, FURNITURE_ICON][i]
+		tab.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tab.add_theme_constant_override(&"icon_max_width", 26)
+		tab.tooltip_text = TAB_TITLES[i]
+		tab.pressed.connect(_on_tab.bind(i))
+		rail.add_child(tab)
+		_tabs.append(tab)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override(&"separation", 10)
-	column.add_child(list)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	halves.add_child(list)
 	var pad := Control.new()
 	pad.custom_minimum_size.y = 12
 	list.add_child(pad)
-	var title := Label.new()
-	title.text = "Strutture"
-	title.uppercase = true
-	title.theme_type_variation = &"SectionLabel"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	list.add_child(title)
+	_title = Label.new()
+	_title.uppercase = true
+	_title.theme_type_variation = &"SectionLabel"
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	list.add_child(_title)
 	_grid = GridContainer.new()
 	_grid.columns = 1
 	_grid.add_theme_constant_override(&"h_separation", 8)
 	_grid.add_theme_constant_override(&"v_separation", 6)
 	list.add_child(_grid)
+	_empty = Label.new()
+	_empty.text = "Crea banco, fucina e bauli dal Crafting: li trovi qui"
+	_empty.theme_type_variation = &"DimLabel"
+	_empty.add_theme_font_size_override(&"font_size", 13)
+	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_empty.custom_minimum_size.x = 110
+	list.add_child(_empty)
 
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override(&"separation", 16)
@@ -203,8 +241,8 @@ func _make_slots() -> void:
 		cost.position = Vector2(6, 4)
 		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var amounts := {}
-		for item: ItemData in piece.cost:   # icona e quantità per materiale; senza icona ancora, il nome
-			if item.icon:
+		for item: ItemData in piece.cost:   # icona e quantità per materiale; senza icona ancora, il nome; arredi: solo ×N
+			if item.icon and not _is_furniture(piece):
 				cost.add_child(_icon(item.icon, 20))
 			var amount := Label.new()
 			amount.theme_type_variation = &"NameLabel"
@@ -222,6 +260,7 @@ func _make_slots() -> void:
 		label.custom_minimum_size.x = 88
 		tile.add_child(label)
 		_grid.add_child(tile)
+		_tiles.append(tile)
 		_slots.append(slot)
 		_costs.append(amounts)
 		_names.append(label)
@@ -252,15 +291,27 @@ func _refresh() -> void:
 	if not visible or not _plot:
 		return
 	_wood.text = str(_player.inventory.get_item_count(WOOD))
+	_title.text = TAB_TITLES[_tab]
+	for t in _tabs.size():
+		_tabs[t].theme_type_variation = &"SlotSelected" if t == _tab else &"IconButton"
+	var shown := 0
 	for i in _slots.size():
 		var piece := _plot.pieces[i]
+		var furniture := _is_furniture(piece)
 		for item: ItemData in _costs[i]:
 			var label: Label = _costs[i][item]
-			label.text = str(piece.cost[item]) if item.icon else "%d %s" % [piece.cost[item], item.display_name]
-			label.theme_type_variation = &"NameLabel" if _player.inventory.get_item_count(item) >= piece.cost[item] else &"MissingLabel"
+			var owned: int = _player.inventory.get_item_count(item)
+			if furniture:
+				label.text = "×%d" % owned
+			else:
+				label.text = str(piece.cost[item]) if item.icon else "%d %s" % [piece.cost[item], item.display_name]
+			label.theme_type_variation = &"NameLabel" if owned >= piece.cost[item] else &"MissingLabel"
+		_tiles[i].visible = furniture == (_tab == 1) and (not furniture or _affordable(piece) or piece == _piece)
+		shown += int(_tiles[i].visible)
 		var on := piece == _piece
 		_slots[i].theme_type_variation = &"SlotSelected" if on else &""
 		_names[i].theme_type_variation = &"NameLabel" if on else &"DimLabel"
+	_empty.visible = _tab == 1 and shown == 0
 	if _piece:
 		_show_spot()
 	if _piece:
@@ -268,7 +319,8 @@ func _refresh() -> void:
 	elif _target != null:
 		var block := _plot.removal_block(_target)
 		var next := _plot.next_level(_target)
-		_hint.text = block if block != "" else "Smantella: torna tutto il legno"
+		var gives := "torna nello zaino" if _is_furniture(_plot.node_at(_target).get_meta(&"piece")) else "torna tutto il legno"
+		_hint.text = block if block != "" else "Smantella: " + gives
 		if next:
 			_hint.text += "  ·  Potenzia: %s (livello %d)" % [next.display_name, next.level]
 			_upgrade_button.disabled = not _affordable(next)
@@ -294,6 +346,7 @@ func _on_visibility_changed() -> void:
 			_slots.clear()
 			_costs.clear()
 			_names.clear()
+			_tiles.clear()
 			_make_slots()
 		var corner := _plot.corner()
 		var side := _plot.cells * BasePlot.CELL
@@ -412,7 +465,7 @@ func _show_spot() -> void:
 	_ghost.global_transform = _plot.spot_transform(_spot, _turn)
 	_reason = _plot.check(_piece, _spot)
 	if _reason == "" and not _affordable(_piece):
-		_reason = "Mancano materiali"
+		_reason = "Crealo dal Crafting" if _is_furniture(_piece) else "Mancano materiali"
 	_ghost_mat.albedo_color = OK_COLOR if _reason == "" else BAD_COLOR
 	_confirm.disabled = _reason != ""
 	_why.text = _reason
@@ -447,6 +500,17 @@ func _free_spot_near(at: Vector3) -> Variant:
 	return best
 
 
+func _on_tab(index: int) -> void:
+	if index == _tab:
+		return
+	_tab = index
+	_pick(-1)
+
+
+static func _is_furniture(piece: BuildPieceData) -> bool:
+	return piece.kind in [BuildPieceData.Kind.CHEST, BuildPieceData.Kind.STATION]
+
+
 func _affordable(piece: BuildPieceData) -> bool:
 	for item in piece.cost:
 		if _player.inventory.get_item_count(item) < piece.cost[item]:
@@ -468,6 +532,9 @@ func _on_confirm() -> void:
 	var placed := _plot.spot_transform(_spot).origin
 	_plot.place(_piece, _spot, _turn)
 	_play(PLACE_SOUND)
+	if _is_furniture(_piece) and not _affordable(_piece):   # piazzato l'ultimo: la sua casella sparisce
+		_pick(-1)
+		return
 	_spot = _free_spot_near(placed)
 	_refresh()
 
@@ -518,7 +585,7 @@ func _on_remove() -> void:
 	for item in refund:
 		if not _player.inventory.can_add(item, refund[item]):
 			_play(REJECT_SOUND)
-			_hint.text = "Zaino pieno: libera spazio per riprendere il legno"
+			_hint.text = "Zaino pieno: libera spazio per riprenderlo"
 			return
 	_highlight(_target, null)
 	_plot.remove(_target)
