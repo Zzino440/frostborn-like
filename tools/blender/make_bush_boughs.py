@@ -4,7 +4,7 @@ Uso (Blender headless):
   blender.exe --background --factory-startup --python tools/blender/make_bush_boughs.py -- <out.glb>
       --sprig <ciuffo.png su fondo bianco> --twig <ramo_secco.png su fondo bianco> --bark <corteccia_tileabile.png>
       [--width 1.2] [--height 0.6] [--stems 13] [--seed N]
-      [--shell <cupola.glb di make_bush.py> --fronds 150 --shell-tint 0.4 --shell-contrast 0.15]
+      [--shell <cupola.glb di make_bush.py> --fronds 150 --shell-tint 0.4 --shell-contrast 0.15] [--fronds-only]
 
 Con --shell (cespuglio plant_bush v01, approvato il 2026-12-18): niente nucleo né fusti; le fronde si piantano nella
 cupola piena fatta da make_bush.py, che dà massa e sagoma (le sole fronde sembravano una felce, la sola cupola un sasso
@@ -15,7 +15,7 @@ Perché: Meshy fa del fogliame una torta di anelli impilati e un guscio con text
 (2026-12-18). Struttura: un nucleo basso a cupola (corteccia scurita, fa da ombra interna), fusti che partono dal
 centro e salgono a ventaglio verso l'esterno, ciuffi alterni ai lati e in punta, qualche ciuffo dritto in cima e
 qualche rametto secco. Stesse texture e stesso atlante del pino (ciuffo | rametto, alpha a ritaglio): il cespuglio
-sta bene accanto ai pini. Materiale "foliage": import_vegetation.gd lo fa fremere e, sotto 1,5 m, scostare al passaggio
+sta bene accanto ai pini. Con --fronds-only la cupola posa le fronde ma non resta nel modello (tutto freme col vento). Materiale "foliage": import_vegetation.gd lo fa fremere e, sotto 1,5 m, scostare al passaggio
 del PG. Normali delle cards girate verso l'esterno della chioma. Origine al centro della base. Stampa una riga "STATS".
 """
 import math
@@ -243,6 +243,27 @@ if SHELL:
         L = 0.2 * K * rng.uniform(0.8, 1.1)
         card(c - n * 0.06 * K, yaw + rng.normal(0, 0.25), 0.6 * math.asin(d.z), rng.uniform(0.2, 0.4),
              L, L * sprig_aspect, math.radians(rng.normal(0, 25)), U_SPRIG)
+    if "--fronds-only" in args:  # senza cupola il centro resta vuoto: strato di fronde più dentro, quasi piatte
+        for idx in rng.choice(len(polys), NF // 2, p=area / area.sum()):
+            pl = polys[idx]
+            c = pl.center.copy()
+            n = pl.normal.normalized()
+            c -= n * rng.uniform(0.12, 0.25) * K
+            c.z = max(c.z, 0.08 * K)
+            yaw = math.atan2(c.y, c.x) + rng.normal(0, 0.6)
+            L = 0.22 * K * rng.uniform(0.85, 1.1)
+            card_normal = (n + Z).normalized()
+            card(c, yaw, math.radians(rng.uniform(0, 25)), rng.uniform(0.2, 0.4),
+                 L, L * sprig_aspect, math.radians(rng.normal(0, 25)), U_SPRIG)
+        top = max(v.co.z for v in shell.data.vertices)
+        for k in range(36):  # cima: ciuffi dal centro verso fuori, chiudono il buco visto dall'alto
+            yaw = rng.uniform(0, 2 * math.pi)
+            r = rng.uniform(0.0, 0.3) * R
+            c = Vector((math.cos(yaw) * r, math.sin(yaw) * r, top - rng.uniform(0.04, 0.16) * K))
+            card_normal = Z
+            L = 0.22 * K * rng.uniform(0.85, 1.1)
+            card(c, yaw + rng.normal(0, 0.4), math.radians(rng.uniform(5, 30)), rng.uniform(0.2, 0.4),
+                 L, L * sprig_aspect, math.radians(rng.normal(0, 25)), U_SPRIG)
 else:
     # fusti a ventaglio dal centro: salgono verso l'esterno, ciuffi alterni ai lati e in punta
     ph = rng.uniform(0, 2 * math.pi)
@@ -294,7 +315,9 @@ mesh.update()
 mesh.normals_split_custom_set_from_vertices([custom.get(v.index, tuple(v.normal)) for v in mesh.vertices])
 obj = bpy.data.objects.new("plant_bush", mesh)
 bpy.context.scene.collection.objects.link(obj)
-if shell:  # un solo oggetto: cupola + fronde
+if shell and "--fronds-only" in args:  # la cupola serve solo a posare le fronde: non va nel modello
+    bpy.data.objects.remove(shell)
+elif shell:  # un solo oggetto: cupola + fronde
     bpy.ops.object.select_all(action="DESELECT")
     shell.select_set(True)
     obj.select_set(True)

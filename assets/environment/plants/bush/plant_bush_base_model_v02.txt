@@ -1,0 +1,4 @@
+origine: plant_bush v01 senza cupola (richiesta utente 2026-12-18: la cupola stonava e non si muoveva col vento)
+make_bush_boughs.py --shell art/blender/environment/plants/bush/plant_bush_shell_v01.glb --fronds 260 --fronds-only + texture del pino (sprig/twig/bark v01); cupola usata solo per posare le fronde, poi tolta; strato di fronde interno (130) e 36 in cima
+risultato: 1.6k tris circa, 1,31 x 1,25 x 0,61 m, atlante 1024x512, un materiale plant_bush_foliage (tutto freme col vento)
+approvato: dall'anteprima, da provare con F5

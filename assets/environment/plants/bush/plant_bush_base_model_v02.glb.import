@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://30o6uqjh2gdu"
-path="res://.godot/imported/plant_bush_base_model_v01.glb-855cb968bc338e4c93e5c56657194dd2.scn"
+uid="uid://dpekdp1avjeuc"
+path="res://.godot/imported/plant_bush_base_model_v02.glb-27bf0a16b545d4884374b1e54976553a.scn"
 
 [deps]
 
-source_file="res://assets/environment/plants/bush/plant_bush_base_model_v01.glb"
-dest_files=["res://.godot/imported/plant_bush_base_model_v01.glb-855cb968bc338e4c93e5c56657194dd2.scn"]
+source_file="res://assets/environment/plants/bush/plant_bush_base_model_v02.glb"
+dest_files=["res://.godot/imported/plant_bush_base_model_v02.glb-27bf0a16b545d4884374b1e54976553a.scn"]
 
 [params]
 
