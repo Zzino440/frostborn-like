@@ -169,8 +169,8 @@ func _run() -> void:
 	_check(not fire.get_node("ReadySound").playing, "niente «pronto» prima del lingotto")
 	station_script.clock_offset += INGOT_RECIPE.craft_time + 0.5
 	forge.update()
-	_check(forge.output.inventory.get_item_count(INGOT) == 1 and forge.material.quantity == 5 and forge.fuel_slot.quantity == 1,
-			"dopo un lingotto: 5 minerale e 1 legna restano")
+	_check(forge.output.inventory.get_item_count(INGOT) == 1 and forge.material.quantity == 6 and forge.fuel_slot.quantity == 1,
+			"dopo un lingotto: 6 minerale e 1 legna restano")
 	_check(fire.get_node("ReadySound").playing, "lingotto pronto: tintinnio e sfrigolio")
 	_check(plot.removal_block(forge_spot) == "Svuota la stazione", "fucina con materiali: non si smantella")
 	panel.hide()
@@ -182,12 +182,12 @@ func _run() -> void:
 	hud = _main.get_node("Hud")
 	panel = hud.get_node("%StationPanel")
 	forge = plot.node_at(forge_spot)
-	_check(forge != null and forge.material.quantity == 5 and forge.fuel_slot.quantity == 1 and forge.is_working()
-			and forge.output.inventory.get_item_count(INGOT) == 1, "riletta: 5 minerale, 1 legna, 1 lingotto, lavora")
+	_check(forge != null and forge.material.quantity == 6 and forge.fuel_slot.quantity == 1 and forge.is_working()
+			and forge.output.inventory.get_item_count(INGOT) == 1, "riletta: 6 minerale, 1 legna, 1 lingotto, lavora")
 	_check(int(forge.get_meta(&"turn")) == 2, "verso della fucina riletto")
 	station_script.clock_offset += INGOT_RECIPE.craft_time * 5
 	forge.update()
-	_check(forge.output.inventory.get_item_count(INGOT) == 2 and forge.material.quantity == 2 and forge.fuel_slot.is_empty()
+	_check(forge.output.inventory.get_item_count(INGOT) == 2 and forge.material.quantity == 4 and forge.fuel_slot.is_empty()
 			and not forge.is_working(), "il tempo passato da chiusa conta: finita la legna, 2 lingotti e si ferma")
 	fire = forge.get_node("Fire")
 	_check(not fire.is_lit() and not fire.get_node("Smoke").emitting, "ferma: il fuoco si spegne")
@@ -202,14 +202,14 @@ func _run() -> void:
 	_check(not panel.get_node("%Take").disabled, "Ritira acceso")
 	panel._take_output()
 	panel._back(panel.MATERIAL)
-	_check(_player.inventory.get_item_count(INGOT) == 2 and _player.inventory.get_item_count(ORE_IRON) == 2 and forge.is_idle(),
+	_check(_player.inventory.get_item_count(INGOT) == 2 and _player.inventory.get_item_count(ORE_IRON) == 4 and forge.is_idle(),
 			"Ritira e minerale ripreso: fucina vuota")
 	_check(plot.removal_block(forge_spot) == "", "fucina vuota: si smantella")
 	panel.hide()
 	# Salvataggio di prima (coda già pagata): gli ingredienti tornano nelle caselle
 	forge.load_saved({"queue": [INGOT_RECIPE.resource_path, INGOT_RECIPE.resource_path], "started_at": 1.0, "items": []})
-	_check(forge.material.item == ORE_IRON and forge.material.quantity == 6 and forge.fuel_slot.quantity == 2,
-			"salvataggio vecchio con 2 fusioni in coda: 6 minerale e 2 legna nelle caselle")
+	_check(forge.material.item == ORE_IRON and forge.material.quantity == 4 and forge.fuel_slot.quantity == 2,
+			"salvataggio vecchio con 2 fusioni in coda: 4 minerale e 2 legna nelle caselle")
 	forge.material = forge._slot_load(null)
 	forge.fuel_slot = forge._slot_load(null)
 	forge.update()

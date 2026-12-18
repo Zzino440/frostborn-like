@@ -8,7 +8,7 @@ extends SceneTree
 const PRICES := {
 	&"res_wood_base": 4.5,
 	&"res_stone_base": 4.5,
-	&"res_ore_iron_base": 20.0,
+	&"res_ore_iron_base": 40.0,
 	&"res_ore_copper_base": 25.0,
 	&"res_hide_wolf": 45.0,
 	&"res_meat_wolf": 0.0,

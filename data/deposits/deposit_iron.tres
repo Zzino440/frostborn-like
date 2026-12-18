@@ -22,6 +22,7 @@ ore_small_model = ExtResource("6")
 ore_fx = ExtResource("ore_fx")
 ore_fx_colors = SubResource("ore_fx_colors")
 drop = ExtResource("4")
+drop_per_hit = 1
 extra_drop = ExtResource("5")
 extra_per_hit = 1
 map_icon = ExtResource("mm_icon")

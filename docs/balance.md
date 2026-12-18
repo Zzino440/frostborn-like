@@ -21,7 +21,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 |---|---|---|
 | Legna, pietra | 4,5 s | nodi da 1 pezzo a colpo (pino base 4 colpi, secco 3, spezzato 2; calcare 4), vicini tra loro |
 | Ramo, sasso a terra | ~4 s | solo spostamento (stessi oggetti: legna e pietra) |
-| Minerale di ferro | 20 s | 1–2 giacimenti a visita in Pietraia (8 minerale l'uno: 4 colpi × 2), lupi |
+| Minerale di ferro | 40 s | 1–2 giacimenti a visita in Pietraia (4 minerale l'uno: 4 colpi × 1, scelta dell'utente del 2026-12-18; erano 8 a 20 s), lupi |
 | Minerale di rame | 25 s (provvisorio) | zone arancioni |
 | Pelle di lupo | 45 s | un lupo |
 
@@ -48,11 +48,11 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Fucina | 10 legna + 30 pietra | 4 s | 180 s |
 | Assi (banco) | 2 legna → 1 | 15 s | 9 s |
 | Cuoio (banco) | 1 pelle → 1 | 60 s | 45 s |
-| Lingotto (fucina) | 3 minerale + 1 legna → 1 | 90 s | 65 s |
-| Piccone / accetta di ferro | 5 lingotti + 3 assi + 2 cuoio | 4 s | 426 s |
-| Spada di ferro | 6 lingotti + 2 cuoio | 5 s | 477 s |
+| Lingotto (fucina) | 2 minerale + 1 legna → 1 (erano 3 fino al 2026-12-18: con 4 minerale a roccia il piccone di ferro usciva di fascia) | 90 s | 85 s |
+| Piccone / accetta di ferro | 5 lingotti + 3 assi + 2 cuoio | 4 s | 526 s |
+| Spada di ferro | 6 lingotti + 2 cuoio | 5 s | 597 s |
 
-Traguardi (lavoro attivo, `balance_report.gd` → `BALANCE ok`): attrezzi di pietra 2 min, stanza 2×2 e baule 5,9 min, banco e fucina 5,6 min, piccone di ferro 7,1 min (+ 7,5 min di fucina), accetta e spada 15 min.
+Traguardi (lavoro attivo, `balance_report.gd` → `BALANCE ok`): attrezzi di pietra 2 min, stanza 2×2 e baule 5,9 min, banco e fucina 5,6 min, piccone di ferro 8,8 min (+ 7,5 min di fucina), set di ferro 18,7 min (dal 2026-12-18, ferro a 4 per roccia e lingotto a 2 minerale).
 
 ## Bottino delle rovine (2026-12-18)
 
