@@ -14,6 +14,7 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - Leggi nel codice durata e tempi dell'animazione legata (es. `_fall` in `game/systems/harvest/resource_node.gd`, i pezzi di `shatter_fx.gd`): servono per montare l'evento finale a tempo.
 
 ## 2. Le registrazioni le sceglie l'utente
+- Con la chiave API dell'utente in `FREESOUND_API_KEY` cerca e scarica tu le anteprime CC0 con `tools/audio/freesound.py` (`search`, `preview`), come nella skill `asset-ambience` → passo 2: l'utente sceglie solo a orecchio.
 - Suggerisci parole chiave in inglese per Freesound con filtro licenza **Creative Commons 0**, dicendo cosa evitare (es. per l'accetta: tronco in piedi, non ciocco su ceppo; niente vento o uccelli di fondo; meglio una registrazione lunga con tanti eventi separati).
 - L'utente scarica in `C:\Users\Zzino\Downloads\Game Dev\free sounds\<area>\` (fuori dal progetto). Ricordagli di verificare la licenza CC0 sulla pagina del suono; le NC non si usano.
 

@@ -1,6 +1,6 @@
 // Terreno leggero (pensato per il telefono): derivato da addons/terrain_3d/extras/shaders/lightweight.gdshader
 // (Terrain3D, licenza MIT, © Cory Petkovsek, Roope Palmroos e contributori). Vertex uguale all'originale;
-// fragment riscritto per le nostre 3 texture: 3 letture di colore (+3 di normal map se accese) invece di 4-16.
+// fragment riscritto per le nostre 5 texture: una lettura di colore (+1 di normal map se accese) per ogni texture presente sui 4 vertici, invece di 4-16.
 // Messo da game_map.gd nel gioco (PC e telefono); nell'editor resta lo shader completo di Terrain3D, per dipingere.
 
 shader_type spatial;
@@ -268,7 +268,7 @@ void vertex() {
 }
 
 ////////////////////////
-// Fragment: 3 texture fisse (erba 0, terra 1, sottobosco 2), una lettura ciascuna
+// Fragment: 5 texture fisse (erba 0, terra 1, sottobosco 2, ghiaia 3, roccia 4), una lettura per ognuna presente
 ////////////////////////
 
 group_uniforms mobile;
@@ -319,12 +319,12 @@ void fragment() {
 		((uint(fma(auto_blend, 255.0, 0.5)) & 0xFFu) << 14u);
 	control = control * (1u - is_auto) + u_auto * is_auto;
 
-	// Peso di ciascuna delle 3 texture: base e overlay dei 4 vertici, interpolati sul pixel
-	float tw[3] = float[3](0., 0., 0.);
+	// Peso di ciascuna delle 5 texture (erba, terra, sottobosco, ghiaia, roccia): base e overlay dei 4 vertici, interpolati sul pixel
+	float tw[5] = float[5](0., 0., 0., 0., 0.);
 	for (int i = 0; i < 4; i++) {
 		float blend = float(control[i] >> 14u & 0xFFu) * DIV_255;
-		tw[min(int(control[i] >> 27u & 0x1Fu), 2)] += weights[i] * (1.0 - blend);
-		tw[min(int(control[i] >> 22u & 0x1Fu), 2)] += weights[i] * blend;
+		tw[min(int(control[i] >> 27u & 0x1Fu), 4)] += weights[i] * (1.0 - blend);
+		tw[min(int(control[i] >> 22u & 0x1Fu), 4)] += weights[i] * blend;
 	}
 
 	vec4 albedo_height = vec4(0.);
@@ -332,7 +332,7 @@ void fragment() {
 	float normal_depth = 0.;
 	float total = 0.;
 	float sharpness = fma(56., blend_sharpness, 8.);
-	for (int id = 0; id < 3; id++) {
+	for (int id = 0; id < 5; id++) {
 		if (tw[id] <= 0.0) continue;   // texture assente sui 4 vertici: non leggerla (quasi ovunque se ne legge 1 sola)
 		float s = _texture_uv_scale_array[id] * 0.5;
 		vec3 tuv = vec3(fma(v_vertex.xz, vec2(s), vec2(0.5)), float(id));

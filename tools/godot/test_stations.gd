@@ -264,7 +264,7 @@ func _run() -> void:
 	pine.free()
 	var field: Node = load("res://game/world/zones/stone_field/stone_field.tscn").instantiate()
 	var props: Node = field.get_node("Props")
-	_check(props.ore_rocks.size() == 1 and props.ore_rocks[0].resource_path.ends_with("rock_iron.tscn") and props.ore_chance > 0.0,
+	_check(props.ore_rocks.size() == 1 and props.ore_rocks[0].resource_path.ends_with("rock_iron.tscn") and props.ore_max > 0,
 			"Pietraia: giacimenti di ferro")
 	field.free()
 	_check(load("res://data/places/place_stone_field.tres").is_open(), "Pietraia aperta sul plastico")

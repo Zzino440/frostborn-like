@@ -16,6 +16,15 @@ Approccio: **registrazioni vere CC0 tagliate**; la generazione (Stable Audio Ope
 - Uno strato può mancare: una mappa innevata o un dungeon non hanno uccelli. Chiedi all'utente se la mappa ha acqua, notte o altro che cambia l'elenco.
 
 ## 2. Le registrazioni le sceglie l'utente
+**Strada consigliata (dal 2026-12-18, Pietraia): cerca e prescegli tu con l'API di Freesound**, l'utente sceglie solo a orecchio.
+- Chiave API gratuita dell'utente in `FREESOUND_API_KEY` (variabile d'ambiente utente; mai in chat). Se manca, chiedila (si crea su `https://freesound.org/apiv2/apply`).
+- `python tools/audio/freesound.py search "<parole>" --min <s> [--max <s>] -n 10`: solo CC0 (filtro + licenza ricontrollata), con durata, download, voto e link. Più ricerche per strato (es. `wind mountain`, `wind whistling`, `wind howling gust`, `raven`, `common raven call`).
+- Prima di scaricare di' all'utente quanti file, da dove e quanto pesano (le anteprime HQ pesano ~1,3 MB/min) e aspetta l'ok; poi `python tools/audio/freesound.py preview <id> ... --out <scratchpad>/fs/<strato>`. Il CDN delle anteprime è lento (~1 MB ogni 20–30 s): lancia in background.
+- Analizza (passo 3), poi monta un **file d'ascolto** unico: tratti di 25 s per i letti (stesso RMS), 25–30 s per le raffiche, i versi interi (stesso picco), un bip prima di ognuno, e in chat la tabella tempo → codice (A1, B2, C1…) → suono → cosa dice l'analisi. L'utente risponde coi codici.
+- Le anteprime HQ MP3 bastano per i versi e, provate sulla Pietraia, anche per letto e raffiche; se un letto suona povero, l'utente scarica l'originale da loggato (l'API vuole OAuth2 per gli originali).
+- Copia le sorgenti scelte in `C:\Users\Zzino\Downloads\Game Dev\<mappa>\` (fuori dal progetto), come le altre.
+
+Strada a mano (se non c'è la chiave):
 - Dai le parole chiave in inglese per Freesound, strato per strato, con filtro licenza **Creative Commons 0**, cosa cercare, cosa evitare e quante scaricarne.
   - Letto: registrazione lunga (2+ min), regolare, senza folate; evitare traffico, aerei, voci, vento nel microfono.
   - Uccelli: specie adatte al luogo (base: europee/nordiche), un uccello per volta; evitare cori fitti e specie fuori posto.
@@ -49,6 +58,9 @@ Approccio: **registrazioni vere CC0 tagliate**; la generazione (Stable Audio Ope
 - `docs/world.md` → Decisioni (strati, valori, sorgenti, scartati) e, se cambia lo stato, la riga "Musica" di `docs/ARCHITECTURE.md` → Sistemi.
 
 ## Problemi noti
+- Raffiche: il rilevatore «picco +5 dB sulle valli» con finestre di 0,5 s e media su 5 ne trova pochissime nelle registrazioni di folate fitte. Meglio guardare l'inviluppo secondo per secondo (riga di caratteri) e tagliare da valle a valle sui minimi locali dell'inviluppo a 0,25 s (Pietraia: 5 tagli di 12–14 s).
+- Corvi: passa-alto a 300 Hz, non a 1,5 kHz come gli uccelli canori (il gracchio sta più in basso).
+- Script con caratteri non ASCII in `print` dalla console di Windows (cp1252): `UnicodeEncodeError`; `freesound.py` riapre `stdout` in UTF-8.
 - `loudnorm` sul loop del letto cambia il guadagno nel tempo e può far sentire la giunta: usa un guadagno fisso.
 - Registrazione di uccelli con fondo forte sotto i 300 Hz: il passa-alto a 1,5 kHz lo toglie senza toccare i canti (stanno a 3–4 kHz).
 - "Vento forte" registrato all'aperto è spesso rombo nel microfono (energia quasi tutta sotto i 100 Hz): inutilizzabile anche filtrato.

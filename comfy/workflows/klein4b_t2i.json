@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/res_plank_g2"
+        "frostborn-like/ground_rock"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "# giro 2: un'asse sola (giro 1 scartato dall'utente: più assi impilate, l'icona deve essere un'asse e basta)\na single sawn wooden plank, one flat straight long rectangular board of light brown pine wood lying on the ground diagonally, clear wood grain along its length, square sawn ends showing the end grain rings, thick and chunky board, only one plank, no stack, no other boards, no nails, no rope, no tools, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette"
+        "seamless tileable ground texture, top-down orthographic view looking straight down at the ground, flat surface filling the whole image, bare weathered grey limestone bedrock surface, flat rough stone with fine cracks and shallow pits, subtle tonal variation in cool light and mid grey with faint ochre stains, a few tiny pale lichen spots, no plants, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        62044,
+        284617,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              62044,
+              284617,
               "fixed"
             ]
           },

@@ -54,6 +54,37 @@ Canti singoli ritagliati (passa-alto 1,5 kHz per togliere il fondo, mono, sfumat
 https://freesound.org/s/853112/
 Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
 
+Pietraia (tools/audio/build_ambience_stone_field.py; sorgenti = anteprime HQ MP3 di Freesound, licenza ricontrollata da tools/audio/freesound.py):
+ambience/amb_wind_stone_loop.ogg
+Ritagliato (da 10 s, 96 s, chiuso in loop con dissolvenza incrociata di 8 s, passa-alto 70 Hz, stereo, RMS -26 dB) da "Larrun_Mountains_MedWind" di nicotep
+https://freesound.org/s/725630/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+ambience/amb_gust_stone_01..05.ogg
+Ritagliati (1,2-15 / 15-29 / 29-41,5 / 47,8-61,2 / 64-77,5 s, stereo, sfumati) da "Wind Gusts Cold Big 2" di jackstraton
+https://freesound.org/s/760238/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+ambience/amb_raven_01..03.ogg
+Gracchi ritagliati (passa-alto 300 Hz, mono, sfumati) da "Common Raven - Yellowstone National Park" di Nivatius
+https://freesound.org/s/519591/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+ambience/amb_raven_04..07.ogg
+Gracchi ritagliati (passa-alto 300 Hz, mono, sfumati) da "EcosuMaia - Corvo Imperiale 09.09.2024" di EcosuMaia
+https://freesound.org/s/790261/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+ambience/amb_pebbles_01..07.ogg
+Rotolii brevi ritagliati (passa-alto 200 Hz, mono, sfumati) da "Rocks Skittering" di CheatinSloth
+https://freesound.org/s/738786/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
+ambience/amb_rockslide_01.ogg
+Ritagliato (1,9-10,35 s, passa-alto 120 Hz, mono, sfumato) da "rock slide.wav" di 21100495
+https://freesound.org/s/655368/
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.
+
 crafting/ (tools/audio/build_crafting_sounds.py: passa-alto 110 Hz e riduzione del fruscio sulla registrazione intera, gate sulle code, mono, sfumati)
 crafting/craft_work_whittle_NN.ogg, craft_done_01.ogg
 Ritagliati da "R22-41-Whittle Wood with Knife.wav" di craigsmith

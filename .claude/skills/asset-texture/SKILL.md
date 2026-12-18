@@ -45,7 +45,7 @@ Mostra albedo ripetuta 3×3 + le 4 mappe affiancate e chiedi l'approvazione. **N
 5. Mostra lo screenshot e aggiorna "Stato del lavoro" in CLAUDE.md. Per giudicare scala e ripetizione all'altezza del personaggio, l'utente può camminarci sopra in `playground/sandbox/sandbox.tscn` (F6): usa lo stesso `game/world/terrain/terrain_assets.tres` e gli stessi dati, non serve aggiungere nulla.
 
 ## Problemi noti
-- **Texture nuova che nel gioco non si vede** (nell'editor sì): in gioco il terreno usa `game/world/terrain/terrain_light.gdshader`, che legge solo le texture 0–2 (`for (int id = 0; id < 3; id++)` nel fragment). Per una quarta alzare il limite e rimisurare sul telefono (skill `prestazioni-telefono`); regole in `docs/world.md` → «Shader del terreno nel gioco».
+- **Texture nuova che nel gioco non si vede** (nell'editor sì): in gioco il terreno usa `game/world/terrain/terrain_light.gdshader`, che legge solo le texture 0–4 (`tw[5]`, i due `min(…, 4)` e `for (int id = 0; id < 5; id++)` nel fragment; da 3 a 5 il 2026-12-18 per ghiaia e roccia). Per una sesta alzare il limite e rimisurare sul telefono (skill `prestazioni-telefono`); regole in `docs/world.md` → «Shader del terreno nel gioco».
 - Klein Edit **non** toglie le giunture (la linea resta e i colori si spostano a bande): usare `tile.py`.
 - `tile.py` sfuma la croce centrale: va bene per superfici uniformi; con elementi grandi (pietre grosse, radici) può mostrare doppi contorni → scegliere un candidato più fine o rigenerare.
 - Normal map importata con `compress/normal_map` attivo → Godot la comprime in RG e la roughness nell'alfa si perde: tenerlo a 2 (disattivato).
@@ -56,6 +56,7 @@ Mostra albedo ripetuta 3×3 + le 4 mappe affiancate e chiedi l'approvazione. **N
 - `PIL.ImageFilter.GaussianBlur` non accetta immagini float (mode F): `pbr.py` sfoca via FFT, che gira anche sui bordi.
 - Bash: `python -c` su più righe va in errore nel wrapper; usare un heredoc `python - <<'EOF'`.
 - `pbr.py --pack-dir` non crea la cartella: per una superficie nuova `mkdir -p assets/environment/ground/<s>` prima (2026-12-17).
+- Klein fa le pietre grigie tendenti all'azzurro (ghiaia e roccia, 2026-12-18). Se l'utente le vuole più neutre: dopo `tile.py`, desaturare l'albedo verso la luminanza (×0,35 della crominanza) e moltiplicare per (1,04; 1,0; 0,93), poi rifare `pbr.py`; annotarlo nel `.txt` (esempio: `ground_rock_base_concept_v01.txt`).
 - `Remove-Item` con wildcard nel path è bloccato: usa la forma con `Get-ChildItem -LiteralPath`.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md, regola di auto-aggiornamento).
