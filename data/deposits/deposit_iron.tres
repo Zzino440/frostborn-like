@@ -7,6 +7,11 @@
 [ext_resource type="PackedScene" path="res://assets/environment/ores/iron/ore_iron_small_model_v01.glb" id="6"]
 [ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="5"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_iron.tres" id="mm_icon"]
+[ext_resource type="PackedScene" path="res://game/world/rock/ore_burst_fx.tscn" id="ore_fx"]
+
+[sub_resource type="Gradient" id="ore_fx_colors"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.24, 0.26, 0.3, 1, 0.42, 0.44, 0.48, 1, 0.78, 0.8, 0.84, 1)
 
 [resource]
 script = ExtResource("1")
@@ -14,6 +19,8 @@ id = &"deposit_iron"
 rock_material = ExtResource("2")
 ore_model = ExtResource("3")
 ore_small_model = ExtResource("6")
+ore_fx = ExtResource("ore_fx")
+ore_fx_colors = SubResource("ore_fx_colors")
 drop = ExtResource("4")
 extra_drop = ExtResource("5")
 extra_per_hit = 1

@@ -70,11 +70,30 @@ func _ready() -> void:
 
 func hit(from := Vector3.ZERO) -> int:
 	var got := super.hit(from)
-	if got > 0 and hits > 0 and not _run.is_empty():
+	if got > 0 and not _run.is_empty():  # anche all'ultimo colpo: la roccia sparisce, le schegge dei gruppi rimasti partono
 		var take := ceili(float(_run.size()) / float(hits + 1))  # sparisce una parte, l'ultimo colpo toglie il resto
+		for i in _run.slice(_run.size() - take):
+			_ore_fx(_points[i])
 		_run.resize(_run.size() - take)
 		_build()
 	return got
+
+
+## Schegge del minerale dal punto del gruppo che sparisce, verso fuori dalla roccia (-z della scena = asse del punto).
+## Va nel genitore come hit_fx: resta anche quando la roccia sparisce all'ultimo colpo.
+func _ore_fx(p: Node3D) -> void:
+	if deposit.ore_fx == null:
+		return
+	var fx := deposit.ore_fx.instantiate() as Node3D
+	if deposit.ore_fx_colors:
+		var shards := fx.get_node("Shards") as CPUParticles3D
+		shards.color_initial_ramp = deposit.ore_fx_colors
+		(fx.get_node("Glints") as CPUParticles3D).color = deposit.ore_fx_colors.sample(1.0)
+	var out := p.global_basis.y.normalized()
+	var up := Vector3.UP if absf(out.y) < 0.99 else Vector3.BACK
+	var parent := get_parent() as Node3D
+	fx.transform = parent.global_transform.affine_inverse() * Transform3D(Basis.looking_at(out, up), p.global_position)
+	parent.add_child(fx)
 
 
 ## Il moncone (rock_stump.tscn) prende rotazione, scala, pietra e tinta di questa roccia; niente minerale né alone.

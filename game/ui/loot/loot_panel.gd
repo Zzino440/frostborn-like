@@ -7,6 +7,9 @@ extends Control
 ## Baule della base (`LootContainer.keep`, artboard «Baule – kit D»): 20 caselle a 5 colonne, anche lo zaino si tocca
 ## (doppio tocco o trascinare sul baule = deposita), «Deposita tutto», vuoto non chiude; il coperchio si apre e chiude
 ## col pannello (`open_lid` del corpo).
+## Trascinare su una casella precisa (docs/ui.md → «Caselle a posto libero»): l'oggetto va lì, nello stesso lato
+## (riordina) o dall'altro; casella occupata da altro = scambio. Nel cadavere non si deposita: un oggetto preso
+## e lasciato su una casella dello zaino occupata da altro va dove c'è posto.
 
 const CLOSE_MARGIN := 0.6              ## metri oltre container_reach prima di chiudersi da solo
 const DOUBLE_TAP := 0.4                ## secondi entro cui il secondo tocco sulla stessa casella la prende
@@ -37,7 +40,7 @@ func _ready() -> void:
 		slot.custom_minimum_size = Vector2(96, 96)
 		slot.pressed.connect(_tap.bind(i))
 		slot.drag_index = i                    # trascinato sulla metà Zaino: lo prende (_drop_on_bag)
-		slot.item_dropped.connect(func(from: int): _drop_on_loot(Vector2.ZERO, from))   # una casella dello zaino lasciata qui: deposita
+		slot.item_dropped.connect(_drop_on_loot_slot.bind(i))
 		%LootGrid.add_child(slot)
 		_slots.append(slot)
 	set_process(false)
@@ -48,14 +51,13 @@ func bind(player: Node) -> void:
 	for i in player.inventory.size:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(80, 80)
-		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE   # col cadavere lo zaino si guarda e basta; col baule si tocca
 		slot.pressed.connect(_tap.bind(BAG + i))
 		slot.drag_index = BAG + i
-		slot.item_dropped.connect(func(from: int): _drop_on_bag(Vector2.ZERO, from))
+		slot.item_dropped.connect(_drop_on_bag_slot.bind(i))
 		%BagGrid.add_child(slot)
 		_bag.append(slot)
 	player.inventory.changed.connect(_refresh)
-	# Le caselle dello zaino ignorano il mouse: il rilascio risale fino alla colonna Zaino, che lo prende.
+	# Rilascio fuori dalle caselle (spazi tra le caselle, intestazione): la colonna lo prende e va dove c'è posto.
 	%BagGrid.get_parent().set_drag_forwarding(Callable(), _can_drop_on_bag, _drop_on_bag)
 	%LootGrid.get_parent().set_drag_forwarding(Callable(), _can_drop_on_loot, _drop_on_loot)
 
@@ -94,8 +96,6 @@ func _set_loot(loot: LootContainer) -> void:
 	%LootGrid.add_theme_constant_override(&"v_separation", 8 if chest else 14)
 	for slot in _slots:
 		slot.custom_minimum_size = Vector2(side, side)
-	for slot in _bag:
-		slot.mouse_filter = Control.MOUSE_FILTER_STOP if chest else Control.MOUSE_FILTER_IGNORE
 	%PutAll.visible = chest
 	%ChestHint.visible = chest
 	%Hint.text = "" if chest else "Tocca due volte o trascina nello Zaino"
@@ -146,6 +146,43 @@ func _drop_on_bag(_at: Vector2, data: Variant) -> void:
 		_take(data)
 
 
+## Lasciata sulla casella `to` dello zaino: dallo zaino riordina, dal contenitore la prende proprio lì.
+func _drop_on_bag_slot(from: int, to: int) -> void:
+	if not _valid():
+		return
+	_selected = -1
+	var target: Inventory.Slot = _player.inventory.slots[to]
+	if from >= BAG:
+		var item: ItemData = _player.inventory.slots[from - BAG].item
+		_player.inventory.move(from - BAG, to)
+		if from - BAG != to:
+			_play(place_sounds.get(item.sound_family()))
+		return
+	var item := _loot.inventory.slots[from].item
+	if target.item and target.item != item and not _loot.keep:
+		_take(from)                            # lo scambio metterebbe nel cadavere un oggetto dello zaino
+	elif item and _loot.take_to(from, _player, to) > 0:
+		_play(place_sounds.get(item.sound_family()))
+	else:
+		_play(reject_sound)
+
+
+## Lasciata sulla casella `to` del contenitore: dal contenitore riordina, dallo zaino deposita proprio lì (solo baule).
+func _drop_on_loot_slot(from: int, to: int) -> void:
+	if not _valid():
+		return
+	_selected = -1
+	if from < BAG:
+		var item := _loot.inventory.slots[from].item
+		_loot.arrange(from, to)
+		if from != to:
+			_play(place_sounds.get(item.sound_family()))
+	elif _loot.keep and _loot.put_to(from - BAG, _player, to) > 0:
+		_play(place_sounds.get(_loot.inventory.slots[to].item.sound_family()))
+	else:
+		_play(reject_sound)
+
+
 func _can_drop_on_loot(_at: Vector2, data: Variant) -> bool:
 	return data is int and data >= BAG and _valid() and _loot.keep and _player.inventory.slots[data - BAG].item != null
 
@@ -179,8 +216,10 @@ func _take_all() -> void:
 	_loot.take_all(_player)
 	if is_instance_valid(_loot) and _loot.to_save() == before:
 		_play(reject_sound)                    # zaino pieno: non è entrato nulla
-	elif not before.is_empty():
-		_play(place_sounds.get(load(before[0][0]).sound_family()))
+	else:
+		var first: Array = before.filter(func(e: Variant) -> bool: return e != null)
+		if not first.is_empty():
+			_play(place_sounds.get(load(first[0][0]).sound_family()))
 
 
 func _valid() -> bool:

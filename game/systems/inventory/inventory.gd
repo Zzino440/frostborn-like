@@ -76,20 +76,32 @@ func remove_at(amounts: Dictionary[int, int]) -> void:
 
 ## Sposta lo slot `from` su `to`: stesso oggetto = unisce le pile finché c'è posto, altrimenti scambia.
 func move(from: int, to: int) -> void:
-	if from == to:
-		return
+	move_to(from, self, to)
+
+
+## Sposta la casella `from` sulla casella `to` di `other` (anche questo stesso inventario): vuota = ci va tutta,
+## stesso oggetto = unisce le pile finché c'è posto, altro oggetto = scambia. Restituisce quanti pezzi sono passati.
+func move_to(from: int, other: Inventory, to: int) -> int:
+	if other == self and from == to:
+		return 0
 	var a := slots[from]
-	var b := slots[to]
+	var b := other.slots[to]
+	if a.is_empty():
+		return 0
+	var moved := a.quantity
 	if a.item == b.item:
-		var moved := mini(a.quantity, a.item.max_stack - b.quantity)
+		moved = mini(a.quantity, a.item.max_stack - b.quantity)
 		b.quantity += moved
 		a.quantity -= moved
 		if a.quantity == 0:
 			a.item = null
 	else:
 		slots[from] = b
-		slots[to] = a
+		other.slots[to] = a
 	changed.emit()
+	if other != self:
+		other.changed.emit()
+	return moved
 
 
 ## true se `quantity` pezzi di `item` ci starebbero, senza cambiare nulla. `freed` = pezzi che verrebbero tolti

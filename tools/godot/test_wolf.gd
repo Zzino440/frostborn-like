@@ -151,7 +151,7 @@ func _run() -> void:
 	save_game.save()
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 	var state = saved.get("world", {}).get("base", {}).get("enemies", {}).get(key)
-	_check(state is Dictionary and state.loot.size() == 1 and str(state.loot[0][0]) == MEAT.resource_path, "salvato: cadavere con la carne (%s)" % [state])
+	_check(state is Dictionary and state.loot.filter(func(e): return e != null).map(func(e): return str(e[0])) == [MEAT.resource_path], "salvato: cadavere con la carne (%s)" % [state])
 	await _restart()
 	map = _main.map
 	wolf = map.get_node_or_null("Enemies/Wolf1")

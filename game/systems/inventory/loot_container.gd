@@ -70,6 +70,31 @@ func put(index: int, player: Node) -> int:
 	return moved
 
 
+## Casella `index` trascinata sulla casella `to` dello zaino del PG (Inventory.move_to): restituisce quanti pezzi sono entrati.
+func take_to(index: int, player: Node, to: int) -> int:
+	var item := inventory.slots[index].item
+	var moved := inventory.move_to(index, player.inventory, to)
+	if moved > 0:
+		player.gathered.emit(item, moved)
+		changed.emit()
+		_check_empty()
+	return moved
+
+
+## Casella `index` dello zaino del PG trascinata sulla casella `to` qui dentro: restituisce quanti pezzi sono entrati.
+func put_to(index: int, player: Node, to: int) -> int:
+	var moved: int = player.inventory.move_to(index, inventory, to)
+	if moved > 0:
+		changed.emit()
+	return moved
+
+
+## Riordina: la casella `from` sulla casella `to` (Inventory.move).
+func arrange(from: int, to: int) -> void:
+	inventory.move(from, to)
+	changed.emit()
+
+
 ## Deposita tutto lo zaino, finché c'è posto.
 func put_all(player: Node) -> void:
 	for i in player.inventory.slots.size():
@@ -80,25 +105,27 @@ func is_empty() -> bool:
 	return inventory.slots.all(func(s: Inventory.Slot) -> bool: return s.is_empty())
 
 
-## Contenuto per il salvataggio: [[path, quantità], …].
+## Contenuto per il salvataggio, casella per casella (l'ordine scelto dal giocatore resta): [[path, quantità] | null, …].
 func to_save() -> Array:
 	var out := []
 	for slot in inventory.slots:
-		if not slot.is_empty():
-			out.append([slot.item.resource_path, slot.quantity])
+		out.append(null if slot.is_empty() else [slot.item.resource_path, slot.quantity])
 	return out
 
 
-## Contenuto dal salvataggio: solo ItemData sotto res://data/ (come SaveGame).
+## Contenuto dal salvataggio, ogni voce nella sua casella (i salvataggi vecchi, senza null, riempiono dall'inizio):
+## solo ItemData sotto res://data/ (come SaveGame).
 func load_saved(saved: Array) -> void:
-	var items: Dictionary[ItemData, int] = {}
-	for entry in saved:
+	for i in mini(saved.size(), inventory.slots.size()):
+		var entry: Variant = saved[i]
 		if entry is Array and entry.size() == 2:
 			var p := str(entry[0]).simplify_path()
 			var item := load(p) as ItemData if p.begins_with("res://data/") and ResourceLoader.exists(p) else null
 			if item:
-				items[item] = items.get(item, 0) + int(entry[1])
-	fill(items)
+				inventory.slots[i].item = item
+				inventory.slots[i].quantity = mini(int(entry[1]), item.max_stack)
+	inventory.changed.emit()
+	changed.emit()
 
 
 func _check_empty() -> void:
