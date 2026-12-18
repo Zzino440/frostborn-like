@@ -79,6 +79,7 @@ var _chasing := false                  ## sta camminando verso il bersaglio scel
 var _strike_after_chase := false       ## arrivato: colpisce anche se il pulsante è già stato lasciato (un tocco solo)
 var _ring := TargetRing.new()
 var _loot_ring := TargetRing.new()    ## sotto il contenitore a portata (cadavere): si può aprire
+var _gather_ring := TargetRing.new()  ## attorno al nodo da raccogliere a portata (albero, giacimento, ramo, sasso)
 var _since_hit := INF                  ## secondi dall'ultimo colpo subito (rigenerazione)
 
 
@@ -88,6 +89,8 @@ func _ready() -> void:
 	add_child(_loot_ring)
 	_loot_ring.scale = Vector3(1.4, 1.0, 1.4)   # il cadavere è lungo: anello più largo di quello del bersaglio
 	_loot_ring.set_color(Color("9cc27a"))      # verde: si può aprire (l'ambra resta del nemico), art/style-guide.md
+	add_child(_gather_ring)
+	_gather_ring.set_color(Color("ece4d2"))    # crema, come la mano del pulsante Raccogli; tenue senza l'attrezzo giusto
 	equipment.changed.connect(_on_equipment_changed)
 	health.damaged.connect(func(_amount: float, _from: Vector3) -> void:
 		_since_hit = 0.0
@@ -686,7 +689,9 @@ func _update_target() -> void:
 		target = best
 		container = loot
 		_loot_ring.follow_body(loot.get_parent() as Node3D if loot else null)
+		_gather_ring.follow_body(target, TargetRing.diameter_around(target) if target else 0.0)
 		target_changed.emit(target)
+	_gather_ring.dimmed = target != null and not can_gather(target)
 
 
 ## Contenitore toccato o cliccato: da ora il pulsante contestuale apre lui, anche con oggetti più vicini.
