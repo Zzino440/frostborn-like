@@ -621,18 +621,23 @@ func _process(_delta: float) -> void:
 	_actions.visible = _ghost != null
 	_remove.visible = _target != null and _piece == null
 	if _ghost:
-		var top := _screen_of(_ghost.global_position + Vector3.UP * _top_of(_piece))
+		var top := _screen_of(_ghost.global_position + Vector3.UP * _top_of(_piece, _ghost))
 		var base := _screen_of(_ghost.global_position)
 		_place(_actions, top - Vector2(_actions.size.x * 0.5, _actions.size.y + 10))
 		_place(_why, base + Vector2(-_why.size.x * 0.5, 14))
 	if _remove.visible:
 		var node := _plot.node_at(_target)
 		var piece: BuildPieceData = node.get_meta(&"piece")
-		var top := _screen_of(node.global_position + Vector3.UP * _top_of(piece))
+		var top := _screen_of(node.global_position + Vector3.UP * _top_of(piece, node))
 		_place(_remove, top - Vector2(_remove.size.x * 0.5, _remove.size.y + 10))
 
 
-func _top_of(piece: BuildPieceData) -> float:
+## Altezza sopra cui stanno i pulsanti. Stazioni: la cima del box di collisione (banco 0,9 m, fucina 1,15 m).
+func _top_of(piece: BuildPieceData, node: Node3D) -> float:
+	if piece.kind == BuildPieceData.Kind.STATION:
+		for child in node.get_children():
+			if child is CollisionShape3D and child.shape is BoxShape3D:
+				return child.position.y + (child.shape as BoxShape3D).size.y * 0.5
 	match piece.kind:
 		BuildPieceData.Kind.WALL:
 			return 1.7
