@@ -1,0 +1,6 @@
+origine: art/concept/environment/ruins/campfire/ruin_campfire_base_concept_v01.png
+generazione: Tripo Studio, image_to_model Smart Mesh P2 (Nexus-v2.0-20260801), quad, face_limit 900, texture 2K + PBR (~115 crediti Tripo)
+task: 01a28afd-b1bc-7b83-9457-8d08619894ff, modello 01a28afe-4e3f-7ef4-8faf-4ca1296b9889
+file: comfy/output/tripo/ruin_campfire_p2.glb
+finitura: finish_model.py 1.4 --no-upright; art/blender/environment/ruins/campfire/darken_stones.py (sassi da chiari-azzurrini a grigio neutro: mezzi desaturati x 0.74,0.68,0.6); slim_model.py --tex 512
+risultato: 1886 tris, 1,38 x 1,40 x 0,29 m, texture 512 JPEG; braci e fumo come nodi a parte nella scena

@@ -1,0 +1,7 @@
+a single black raven gliding in flight with both wings fully spread out straight and flat to the sides like a cross, long broad wings with clearly separated fingered primary feathers at the wing tips, wedge-shaped tail fanned out behind, thick strong black beak, head pointing forward, legs tucked under the body, glossy black feathers with subtle dark blue-grey sheen, simplified chunky feather groups, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single creature, whole body visible from beak to tail tip and from wing tip to wing tip and centered, seen from above at three-quarter angle, soft studio lighting, isolated on plain light grey background, floating, no shadow on the ground, no text, no snow, no ice, clean silhouette
+seed: 61873
+batch: 4
+workflow: klein4b_t2i
+prompt_id: fb8f6754-93f4-4c1c-ac36-0f6d4d18b5a4
+scelto: cand3
+file: comfy/output/frostborn-like/creature_crow_00003_.png

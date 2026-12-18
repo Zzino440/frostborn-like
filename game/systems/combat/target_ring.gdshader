@@ -9,10 +9,17 @@ uniform float fade = 1.0;              // 1 = pieno, meno = bersaglio a terra
 // l'anello si piega su dossi e pendenze invece di esserne tagliato.
 uniform float heights[81];
 uniform float size = 1.3;              // TargetRing.SIZE
+// Il terreno disegnato non ha le altezze di get_height (geomorph tra i LOD, diagonali alternate): su creste e
+// pendii lo bucherebbe. L'anello si sposta di tanto verso la camera lungo la visuale: stessa posizione a schermo,
+// i piccoli rilievi non lo coprono più, un oggetto alto (roccia, lupo, chioma) sì, come prima.
+uniform float depth_bias = 0.3;
 
 void vertex() {
 	ivec2 g = ivec2(round((VERTEX.xz / size + 0.5) * 8.0));
 	VERTEX.y = heights[g.y * 9 + g.x];
+	vec4 view = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	view.xyz -= normalize(view.xyz) * depth_bias;
+	POSITION = PROJECTION_MATRIX * view;
 }
 
 void fragment() {

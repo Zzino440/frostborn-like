@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/crow/crow.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/creatures/crow/creature_crow_base_model_v01.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/creatures/crow/creature_crow_perched_model_v01.glb" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_01.ogg" id="c1"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_02.ogg" id="c2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_03.ogg" id="c3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_04.ogg" id="c4"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_05.ogg" id="c5"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_06.ogg" id="c6"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_07.ogg" id="c7"]
+
+[node name="Crow" type="Node3D"]
+script = ExtResource("1")
+caws = Array[AudioStream]([ExtResource("c1"), ExtResource("c2"), ExtResource("c3"), ExtResource("c4"), ExtResource("c5"), ExtResource("c6"), ExtResource("c7")])
+
+[node name="Fly" parent="." instance=ExtResource("2")]
+
+[node name="Perch" parent="." instance=ExtResource("3")]
+visible = false
+
+[node name="Caw" type="AudioStreamPlayer3D" parent="."]
+volume_db = -6.0
+unit_size = 4.0
+max_distance = 40.0
+bus = &"Ambience"

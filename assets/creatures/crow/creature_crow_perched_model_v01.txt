@@ -1,0 +1,6 @@
+origine: art/concept/creatures/crow/creature_crow_perched_concept_v01.png
+generazione: Tripo Studio, image_to_model Smart Mesh P2 (Nexus-v2.0-20260801), quad, face_limit 600, symmetry, texture 2K + PBR (~115 crediti Tripo)
+task: 01a28b1d-0395-7eb7-85fc-3e488e50d6c0, modello 01a28b1d-a62f-76e6-9d80-eb542c3aae26
+file: comfy/output/tripo/creature_crow_perched_p2.glb
+finitura: tools/blender/split_head.py --length 0.55 --neck 0.68 --rotz 90 --darken 0.6 (testa verso +Y Blender, Head figlia di Body con origine sul collo, base a Y=0), poi slim_model.py --tex 512
+risultato: 1364 tris (Body 1060 facce, Head 304), 0,17 x 0,55 x 0,43 m, texture 512 JPEG

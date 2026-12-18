@@ -63,6 +63,12 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 @export var ruin_decor_count := Vector2i(0, 0)    ## per rovina, da–a
 @export var decor: Array[PackedScene] = []        ## oggetti bassi sparsi nella zona (tronchi, cespugli, funghi…)
 @export var decor_counts: Array[Vector2i] = []    ## quanti a visita, da–a, per voce di `decor`
+@export var campfire: PackedScene     ## fuocherello spento con braci e fumo (ruin_campfire.tscn); null = nessuno
+@export_range(0.0, 1.0) var campfire_chance := 0.25   ## rovine con il fuocherello davanti
+@export var crow: PackedScene         ## corvo (game/world/crow/crow.tscn); null = nessuno
+@export var crows := Vector2i(0, 0)   ## corvi a visita, da–a
+@export_range(0.0, 1.0) var crow_perched_share := 0.4   ## quota posati (su un muro di rovina o accanto alle ossa)
+@export var crow_clear := 10.0       ## posati a più di tanti metri dal punto di partenza (non volano via subito)
 @export var enemy: PackedScene        ## nemico della zona (wolf.tscn); null = nessuno
 @export var enemy_min := 0
 @export var enemy_max := 0
@@ -90,6 +96,7 @@ func _ready() -> void:
 	_place_decor(rng, terrain.data, spawn, trees, rocks_at)
 	_place_pickups(rng, terrain.data, spawn, trees)
 	_place_enemies(rng, terrain.data, spawn, trees)
+	_place_crows(rng, terrain.data, spawn)
 
 
 ## Massi (uniformi) e speroni (alti e stretti), affondati nel terreno; il raggio a terra serve agli altri per evitarli.
@@ -220,6 +227,8 @@ func _dress_ruins(rng: RandomNumberGenerator, terrain: Terrain3D) -> void:
 				break
 			if not node.is_inside_tree():
 				node.free()
+		if campfire and rng.randf() < campfire_chance:
+			_add_campfire(ruin, r, rng, data)
 	data.update_maps()
 	if not ferns.is_empty():
 		terrain.instancer.add_transforms(ruin_fern_id, ferns, PackedColorArray(), true)
@@ -308,6 +317,63 @@ func _add_chest(ruin: Node3D, rng: RandomNumberGenerator, data: Terrain3DData) -
 	chest.transform = spot.transform
 	chest.global_position.y = Ground.height(data, chest.global_position)
 	chest.fill(items)
+
+
+## Fuocherello spento accanto alla rovina, fuori dai muri, dal baule e dagli altri oggetti; braci a caso tra un fuoco e l'altro.
+func _add_campfire(ruin: Node3D, r: float, rng: RandomNumberGenerator, data: Terrain3DData) -> void:
+	var fire: Node3D = campfire.instantiate()
+	var fr: float = fire.get_meta(&"radius", 0.75)
+	for t in 30:
+		var a := rng.randf() * TAU
+		var p := Vector3(ruin.position.x, 0, ruin.position.z) + Vector3(cos(a), 0, sin(a)) * (r + fr + rng.randf_range(0.3, 1.5))
+		var sink := Ground.overhang(data, p, Vector3.UP, fr * 0.6)   # cerchio di pietre
+		if _blocked(p, fr) or not _clear_of_chest(ruin, p) or sink > Ground.MAX_SINK:
+			continue
+		ruin.add_child(fire)
+		fire.global_position = Vector3(p.x, Ground.height(data, p) - 0.04 - sink, p.z)
+		fire.rotation.y = rng.randf() * TAU
+		(fire.get_node(^"Embers") as GeometryInstance3D).set_instance_shader_parameter(&"seed", rng.randf())
+		_boulders.append(p)
+		_boulder_r.append(fr)
+		return
+	fire.free()
+
+
+## Corvi: alcuni posati (in cima a un muro di rovina o accanto alle ossa, lontani dall'arrivo), gli altri in cerchio.
+func _place_crows(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3) -> void:
+	if not crow or crows.y <= 0:
+		return
+	var perches := _crow_perches(rng, data, spawn)
+	var group := _group(&"Crows")
+	for k in rng.randi_range(crows.x, crows.y):
+		var bird: Crow = crow.instantiate()
+		group.add_child(bird)
+		if not perches.is_empty() and rng.randf() < crow_perched_share:
+			bird.perch_at(perches.pop_at(rng.randi() % perches.size()), rng.randf() * TAU)
+		else:
+			var c := Vector3(rng.randf_range(-half, half) * 0.7, 0, rng.randf_range(-half, half) * 0.7)
+			c.y = Ground.height(data, c)
+			bird.circle(c)
+
+
+func _crow_perches(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for ruin in _ruins:
+		for w in ruin.get_children():
+			if w is CollisionShape3D and w.shape is BoxShape3D:
+				var size: Vector3 = w.shape.size
+				var along := Vector3(size.x, 0, 0) if size.x > size.z else Vector3(0, 0, size.z)
+				var top: Vector3 = w.global_transform * (along * rng.randf_range(-0.35, 0.35) + Vector3.UP * size.y * 0.5)
+				out.append(top)
+	for b in find_children("*", "Node3D", true, false):
+		if b.scene_file_path.ends_with("ruin_bones.tscn"):
+			var a := rng.randf() * TAU
+			var p: Vector3 = b.global_position + Vector3(cos(a), 0, sin(a)) * 0.7
+			p.y = Ground.height(data, p)
+			out.append(p)
+	var far: Array[Vector3] = []
+	far.assign(out.filter(func(p: Vector3) -> bool: return _flat(p - spawn) > crow_clear))
+	return far
 
 
 func _place_trees(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3) -> Array[Vector3]:

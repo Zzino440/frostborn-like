@@ -1,0 +1,8 @@
+an abandoned burnt-out campfire on the ground, messy and natural: a loose irregular scatter of six or seven grey field stones of different sizes, some tilted, one pushed away from the others, with gaps between them, not a neat ring; in the middle an uneven heap of pale grey ash and dark soil with three half-burnt wooden logs lying at random angles, one long log fallen across a stone, one short broken stub, the log ends blackened and cracked while the outer parts are still brown wood, a few dark charcoal chunks and small twigs scattered around outside the stones, no flames, no fire, no glow, no smoke, flat low object much wider than tall, simple chunky shapes, no ground plane, no grass, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view from above, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 52807
+batch: 4
+workflow: klein4b_t2i
+prompt_id: e2a16976-8e49-48e3-b3e8-e44e9f9c49ec
+(primo giro seed 39214 scartato: cerchio troppo regolare)
+scelto: cand3
+file: comfy/output/frostborn-like/ruin_campfire_b_00003_.png

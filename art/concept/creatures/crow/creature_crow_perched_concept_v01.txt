@@ -1,0 +1,7 @@
+a single black raven standing calmly on the ground on both legs, wings folded closed tight along the sides of its body with the long wing tips crossing over the tail, wedge-shaped tail pointing back and slightly down, thick strong black beak, head held up looking forward, strong dark grey legs and feet clearly visible, glossy black feathers with subtle dark blue-grey sheen, simplified chunky feather groups, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single creature, whole body visible from beak to tail tip and centered, side view in three-quarter profile, soft studio lighting, isolated on plain light grey background, no perch, no branch, no rock, no shadow on the ground, no text, no snow, no ice, clean silhouette
+seed: 27461
+batch: 4
+workflow: klein4b_t2i
+prompt_id: f2126dca-9795-43f9-8d45-615c4dd02f43
+scelto: cand4
+file: comfy/output/frostborn-like/creature_crow_perched_00004_.png

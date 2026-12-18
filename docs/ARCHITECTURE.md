@@ -7,6 +7,7 @@ Visione d'insieme del gioco e indice dei documenti di dettaglio. Si aggiorna qua
 - Survival fantasy nordico (vichingo) per mobile, camera isometrica dall'alto, Godot 4.7 (renderer Mobile).
 - Si crea il personaggio, si parte da una **base** che si rende propria, si esce a esplorare **zone** generate ogni volta diverse per raccogliere risorse, loot e affrontare mostri, si torna alla base.
 - Single player (per ora).
+- **Aggancio scelto (2026-12-18): l'inverno che avanza**, accanto alla promessa «gratuito, niente grind, niente pay-to-win» (acquisti solo estetici) → `TODO.md` → «Aggancio del gioco».
 - Ispirazione: la **struttura di gioco** di Frostborn (base persistente, zone che si azzerano, loot sparso e dungeon). Solo le meccaniche: nomi, personaggi, grafica e musica sono nostri.
 
 ## Flusso di gioco

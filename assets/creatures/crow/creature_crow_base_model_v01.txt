@@ -1,0 +1,6 @@
+origine: art/concept/creatures/crow/creature_crow_base_concept_v01.png
+generazione: Tripo Studio, image_to_model Smart Mesh P2 (Nexus-v2.0-20260801), quad, face_limit 600, symmetry, texture 2K + PBR (~115 crediti Tripo)
+task: 01a28afd-a9e5-7a5c-9837-10acf7d4921e, modello 01a28afe-2575-7dc6-9805-a17f30afc3bc
+file: comfy/output/tripo/creature_crow_p2.glb
+finitura: tools/blender/split_wings.py --span 0.9 --shoulder 0.07 --darken 0.6 --flip --elbow 0.45 (orizzontale, testa +Y Blender, ali WingL/WingR con origine sulla spalla, punte WingLTip/WingRTip figlie con origine sul gomito), poi slim_model.py --tex 512
+risultato: 1019 tris (Body 557 facce, ali 225+237), 0,90 x 0,70 x 0,43 m, texture 512 JPEG; ali alzate a V come nel concept

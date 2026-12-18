@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/plant_bush_clump"
+        "frostborn-like/creature_crow_perched"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "a dense clump of wild juniper foliage seen straight from above, top-down orthographic view, a roughly round irregular mass of many crowded short twigs thickly covered in short needles, no stem, no trunk, no wood visible, the outline is ragged and spiky all around with many small needle tips sticking out on every side, small white gaps near the edges, darker green in the middle and lighter yellow-green needle tips at the edges, a few small dull brown dry patches, dull olive green and dark green, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse lighting, no cast shadows, isolated on pure white background, no text, no snow"
+        "a single black raven standing calmly on the ground on both legs, wings folded closed tight along the sides of its body with the long wing tips crossing over the tail, wedge-shaped tail pointing back and slightly down, thick strong black beak, head held up looking forward, strong dark grey legs and feet clearly visible, glossy black feathers with subtle dark blue-grey sheen, simplified chunky feather groups, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single creature, whole body visible from beak to tail tip and centered, side view in three-quarter profile, soft studio lighting, isolated on plain light grey background, no perch, no branch, no rock, no shadow on the ground, no text, no snow, no ice, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        81529,
+        27461,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              81529,
+              27461,
               "fixed"
             ]
           },
