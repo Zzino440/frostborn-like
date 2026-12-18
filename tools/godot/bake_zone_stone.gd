@@ -15,7 +15,7 @@ const GRAVEL := 3
 const ROCK := 4
 const SEED := 47
 const PAINT_HALF := 52          ## lato/2 dell'area dipinta (m), oltre la nebbia (fog_full 42; zone da 72 m dal 2026-12-18)
-const FLAT_FROM := 30.0         ## da qui verso l'esterno il terreno scende a quota 0 (sotto la nebbia)
+const FLAT_FROM := 24.0         ## da qui il terreno scende a quota 0, piatto a FLAT_FROM + 6 = 30 prima della nebbia (fog_start 32): sopra lo strato basso (0,4 m) lo taglierebbe a gradini
 const HILL_HEIGHT := 2.4
 const BUMP_HEIGHT := 0.9        ## dossi rocciosi più fitti sopra le colline
 const ROCK_SLOPE := Vector2(0.14, 0.34)   ## pendenza (m/m) dove la roccia nuda comincia e dove copre tutto

@@ -35,7 +35,7 @@ func _run() -> void:
 		_check(stones >= 0.8 * pickups.size(), "giro %d: sassi %d su %d" % [i, stones, pickups.size()])
 		var trees := props.get_node("Trees").get_child_count()
 		_trees.append(trees)
-		_check(trees <= 10, "giro %d: pini %d (pochi)" % [i, trees])
+		_check(trees <= 20, "giro %d: pini %d (pochi)" % [i, trees])
 		var boulders := props.get_node("Boulders").get_children()
 		_check(boulders.size() >= 6, "giro %d: massi %d" % [i, boulders.size()])
 		var wolves := props.get_node("Enemies").get_children().filter(func(n): return n is CharacterBody3D)

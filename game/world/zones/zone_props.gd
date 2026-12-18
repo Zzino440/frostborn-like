@@ -8,6 +8,11 @@ extends Node3D
 ## Pietraia anche ferro, 1–2 giacimenti (docs/gameplay.md → «Stazioni e metallo», docs/world.md → «Pietraia, cosa la distingue»).
 ## Facoltativi: massi e speroni non scavabili (`boulder`, messi per primi, gli altri li evitano) e nemici (`enemy`, sotto
 ## `Enemies`, lontani dall'arrivo e tra loro; tornano a ogni ingresso come il resto).
+## Rovine (`ruins`, gruppo `Ruins`, dopo i massi): 1–2 diverse a visita, raccolte in un insediamento abbandonato, a volte
+## col baule di risorse lavorate; sotto e attorno terra e ombra dipinte sul terreno, felci, pini, ceppi, macerie e più
+## raccoglibili (docs/world.md → «Mappe più vive», contenuto per zona in docs/balance.md → «Bottino delle rovine»).
+## Oggetti bassi (scenario, gruppo `Decor`, dopo alberi e rocce): tronchi, cespugli, funghi… sparsi, metà ai piedi di un
+## pino; assi e ossa (`ruin_decor`) attorno alle rovine. Il loro cerchio (`metadata/radius`) lo evitano raccoglibili e nemici.
 
 const TREES := [
 	preload("res://game/world/tree_pine/tree_pine.tscn"),
@@ -17,11 +22,15 @@ const TREES := [
 const ROCK := preload("res://game/world/rock/rock.tscn")
 const PICKUP_BRANCH := preload("res://game/world/pickup/pickup_branch.tscn")
 const PICKUP_STONE := preload("res://game/world/pickup/pickup_stone.tscn")
+const RUIN_CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
+const RUBBLE := preload("res://assets/environment/rocks/limestone/rock_limestone_base_model_v03.glb")
+const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 
 @export var half := 20.0              ## fin dove si mettono le cose (m dal centro): l'inizio della nebbia
 @export var tree_min_dist := 5.5
 @export var tree_tries := 2000
 @export var tree_max := 0             ## pini al massimo (0 = senza limite): zone allargate a 72 m con gli stessi pini di prima
+@export_range(0.0, 1.0) var green_share := 0.6   ## quota di pini verdi (il resto metà secchi, metà spezzati; Pietraia: pochi verdi)
 @export_range(0.0, 1.0) var tree_chance := 1.0   ## quanti dei posti buoni diventano davvero un albero (Pietraia: pochi pini)
 @export var rocks := 10
 @export var ore_rocks: Array[PackedScene] = []   ## giacimenti di minerale della zona (rock_iron.tscn…); vuoto = solo calcare
@@ -34,6 +43,26 @@ const PICKUP_STONE := preload("res://game/world/pickup/pickup_stone.tscn")
 @export var boulder_count := 0
 @export_range(0.0, 1.0) var spur_share := 0.4    ## quota di speroni (alti e stretti) tra i massi
 @export var boulder_clear := 8.0      ## massi a più di tanti metri dal punto di partenza
+@export var ruins: Array[PackedScene] = []   ## rovine della zona (game/world/ruins/), diverse tra loro; vuoto = nessuna
+@export var ruins_min := 0            ## rovine a visita
+@export var ruins_max := 0
+@export var ruin_clear := 10.0        ## rovine a più di tanti metri dal punto di partenza
+@export_range(0.0, 1.0) var chest_chance := 0.35   ## rovine col baule
+@export var chest_items: Array[ItemData] = []      ## cosa può esserci nel baule (docs/balance.md → «Bottino delle rovine»)
+@export var chest_counts: Array[Vector2i] = []     ## quanti, da–a, per voce
+@export var chest_odds := PackedFloat32Array()     ## probabilità di ogni voce
+@export var ruin_ground_id := 1       ## texture di Terrain3D dipinta sotto le rovine (1 = terra)
+@export_range(0.0, 1.0) var ruin_shade := 0.45   ## ombra di contatto ai piedi dei muri (color map)
+@export var ruin_fern_id := 1         ## felce nell'instancer di Terrain3D (game/world/terrain/terrain_assets.tres)
+@export var ruin_ferns := Vector2i(0, 0)      ## felci per rovina, da–a
+@export var ruin_trees := Vector2i(0, 0)      ## pini a ridosso di ogni rovina
+@export var ruin_stumps := Vector2i(0, 0)     ## ceppi attorno
+@export var ruin_rubble := Vector2i(0, 0)     ## sassi caduti dai muri (modello del calcare in piccolo, senza collisione)
+@export_range(0.0, 1.0) var ruin_pickup_share := 0.0   ## quota dei raccoglibili messi attorno alle rovine
+@export var ruin_decor: Array[PackedScene] = []   ## oggetti bassi attorno alle rovine (assi, ossa), a caso tra questi
+@export var ruin_decor_count := Vector2i(0, 0)    ## per rovina, da–a
+@export var decor: Array[PackedScene] = []        ## oggetti bassi sparsi nella zona (tronchi, cespugli, funghi…)
+@export var decor_counts: Array[Vector2i] = []    ## quanti a visita, da–a, per voce di `decor`
 @export var enemy: PackedScene        ## nemico della zona (wolf.tscn); null = nessuno
 @export var enemy_min := 0
 @export var enemy_max := 0
@@ -43,6 +72,7 @@ const PICKUP_STONE := preload("res://game/world/pickup/pickup_stone.tscn")
 var _groves := FastNoiseLite.new()
 var _boulders: Array[Vector3] = []    ## punto di ogni masso
 var _boulder_r := PackedFloat32Array()   ## e il suo raggio a terra
+var _ruins: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -53,8 +83,11 @@ func _ready() -> void:
 	_groves.seed = rng.randi()
 	_groves.frequency = 0.05
 	_place_boulders(rng, terrain.data, spawn)
+	_place_ruins(rng, terrain.data, spawn)
+	_dress_ruins(rng, terrain)
 	var trees := _place_trees(rng, terrain.data, spawn)
-	_place_rocks(rng, terrain.data, spawn, trees)
+	var rocks_at := _place_rocks(rng, terrain.data, spawn, trees)
+	_place_decor(rng, terrain.data, spawn, trees, rocks_at)
 	_place_pickups(rng, terrain.data, spawn, trees)
 	_place_enemies(rng, terrain.data, spawn, trees)
 
@@ -83,9 +116,211 @@ func _place_boulders(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vec
 		_boulder_r.append(r)
 
 
+## Rovine (scenario, a volte col baule): diverse tra loro, su terreno quasi piano, lontane dall'arrivo. La prima dove
+## capita, le altre attorno a lei a 1–3 m di distacco (insediamento); la palizzata (`metadata/face_site`) di fianco, come
+## un recinto. Il loro cerchio (`metadata/radius` della scena) va tra quelli dei massi: gli altri le evitano allo stesso modo.
+func _place_ruins(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3) -> void:
+	if ruins.is_empty() or ruins_max <= 0:
+		return
+	var group := _group(&"Ruins")
+	var kinds := ruins.duplicate()
+	for i in kinds.size():   # mescolate col seed della zona
+		var j := rng.randi_range(i, kinds.size() - 1)
+		var t: PackedScene = kinds[i]
+		kinds[i] = kinds[j]
+		kinds[j] = t
+	var count := mini(rng.randi_range(ruins_min, ruins_max), kinds.size())
+	for i in count:
+		var node: Node3D = kinds[i].instantiate()
+		var r: float = node.get_meta(&"radius")
+		for k in (400 if i == 0 else 200):
+			var p := Vector3(rng.randf_range(-half + r, half - r), 0, rng.randf_range(-half + r, half - r))
+			if i > 0:
+				var a := rng.randf() * TAU
+				var r0: float = _ruins[0].get_meta(&"radius")
+				p = Vector3(_ruins[0].position.x, 0, _ruins[0].position.z) + Vector3(cos(a), 0, sin(a)) * (r0 + r + rng.randf_range(1.0, 4.0))
+			var low := _low_ground(p, r, data)
+			if absf(p.x) > half - r or absf(p.z) > half - r or _flat(p - spawn) < ruin_clear + r \
+					or _blocked(p, r + (2.0 if i == 0 else 0.8)) or low == INF:
+				continue
+			node.position = Vector3(p.x, low, p.z)
+			node.rotation.y = rng.randf() * TAU
+			if i > 0 and node.has_meta(&"face_site"):
+				var to := _ruins[0].position - node.position
+				node.rotation.y = atan2(to.x, to.z) + rng.randf_range(-0.4, 0.4)
+			group.add_child(node)
+			_ruins.append(node)
+			_boulders.append(p)
+			_boulder_r.append(r)
+			if rng.randf() < chest_chance:
+				_add_chest(node, rng, data)
+			break
+		if not node.is_inside_tree():
+			node.free()
+			if i == 0:
+				return
+
+
+## Attorno a ogni rovina: terra e ombra di contatto dipinte sul terreno (una volta al caricamento, costo zero in gioco),
+## felci nell'instancer, sassi caduti e ceppi. Pini e raccoglibili vicini li mettono `_place_trees` e `_place_pickups`.
+func _dress_ruins(rng: RandomNumberGenerator, terrain: Terrain3D) -> void:
+	if _ruins.is_empty():
+		return
+	var data := terrain.data
+	var ferns: Array[Transform3D] = []
+	for ruin in _ruins:
+		var r: float = ruin.get_meta(&"radius")
+		var walls := ruin.get_children().filter(func(n: Node) -> bool: return n is CollisionShape3D and n.shape is BoxShape3D)
+		_paint_ground(ruin, r, walls, data)
+		for k in rng.randi_range(ruin_ferns.x, ruin_ferns.y):
+			var p := _by_wall(ruin, walls, rng, 0.15, 1.0)
+			if p != Vector3.INF:
+				p.y = data.get_height(p)
+				ferns.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.15)), p))
+		for k in rng.randi_range(ruin_rubble.x, ruin_rubble.y):
+			var p := _by_wall(ruin, walls, rng, 0.05, 1.4)
+			if p == Vector3.INF:
+				continue
+			var stone: Node3D = RUBBLE.instantiate()
+			ruin.add_child(stone)
+			stone.global_position = Vector3(p.x, data.get_height(p) - 0.04, p.z)
+			stone.rotation = Vector3(rng.randf() * TAU, rng.randf() * TAU, rng.randf() * TAU)
+			stone.scale = Vector3.ONE * rng.randf_range(0.12, 0.3)
+		for k in rng.randi_range(ruin_stumps.x, ruin_stumps.y):
+			for t in 20:
+				var a := rng.randf() * TAU
+				var p := Vector3(ruin.position.x, 0, ruin.position.z) + Vector3(cos(a), 0, sin(a)) * (r + rng.randf_range(0.6, 1.8))
+				if _blocked(p, 0.5) or not _clear_of_chest(ruin, p):
+					continue
+				var stump: Node3D = STUMP.instantiate()
+				ruin.add_child(stump)
+				stump.global_position = Vector3(p.x, data.get_height(p), p.z)
+				stump.rotation.y = rng.randf() * TAU
+				_boulders.append(p)
+				_boulder_r.append(0.4)
+				break
+		for k in (rng.randi_range(ruin_decor_count.x, ruin_decor_count.y) if not ruin_decor.is_empty() else 0):
+			var node: Node3D = ruin_decor[rng.randi() % ruin_decor.size()].instantiate()
+			var dr: float = node.get_meta(&"radius", 0.5)
+			for t in 20:
+				var a := rng.randf() * TAU
+				var p := Vector3(ruin.position.x, 0, ruin.position.z) + Vector3(cos(a), 0, sin(a)) * (r + dr + rng.randf_range(0.2, 1.2))
+				if _blocked(p, dr) or not _clear_of_chest(ruin, p):
+					continue
+				ruin.add_child(node)
+				node.global_position = Vector3(p.x, data.get_height(p) - 0.03, p.z)
+				node.rotation.y = rng.randf() * TAU
+				_boulders.append(p)
+				_boulder_r.append(dr)
+				break
+			if not node.is_inside_tree():
+				node.free()
+	data.update_maps()
+	if not ferns.is_empty():
+		terrain.instancer.add_transforms(ruin_fern_id, ferns, PackedColorArray(), true)
+
+
+## Terra sotto la rovina che sfuma verso il bordo (bordo mosso dal rumore) e ombra di contatto ai piedi dei muri.
+func _paint_ground(ruin: Node3D, r: float, walls: Array, data: Terrain3DData) -> void:
+	var inv := ruin.global_transform.affine_inverse()
+	var c := ruin.position
+	var reach := r + 2.5
+	for x in range(floori(c.x - reach), ceili(c.x + reach) + 1):
+		for z in range(floori(c.z - reach), ceili(c.z + reach) + 1):
+			var p := Vector3(x, c.y, z)
+			var d := _flat(p - c)
+			if d > reach:
+				continue
+			var k := (1.0 - smoothstep(r * 0.6, reach, d)) * clampf(0.75 + 0.6 * _groves.get_noise_2d(x * 4.0, z * 4.0), 0.0, 1.0)
+			var cur := data.get_control_blend(p)
+			var same := data.get_control_overlay_id(p) == ruin_ground_id
+			if same or k > cur:
+				data.set_control_overlay_id(p, ruin_ground_id)
+				data.set_control_blend(p, maxf(k, cur) if same else k)
+			var wall := INF
+			for w: CollisionShape3D in walls:
+				wall = minf(wall, _box_dist(inv * p, w))
+			var shade := 1.0 - ruin_shade * pow(1.0 - smoothstep(0.0, 1.4, wall), 2.0)
+			var col := data.get_color(p)
+			data.set_color(p, Color(col.r * shade, col.g * shade, col.b * shade, col.a))
+
+
+## Un punto a terra fuori dai muri, a `near`–`far` m da uno di loro, lontano dal baule; INF se non lo trova.
+func _by_wall(ruin: Node3D, walls: Array, rng: RandomNumberGenerator, near: float, far: float) -> Vector3:
+	for t in 12:
+		var w: CollisionShape3D = walls[rng.randi() % walls.size()]
+		var h: Vector3 = (w.shape as BoxShape3D).size * 0.5
+		var local := w.position + Vector3(rng.randf_range(-h.x - far, h.x + far), 0, rng.randf_range(-h.z - far, h.z + far))
+		local.y = 0.0
+		var dist := INF
+		for v: CollisionShape3D in walls:
+			dist = minf(dist, _box_dist(local, v))
+		var p := ruin.global_transform * local
+		if dist >= near and dist <= far and _clear_of_chest(ruin, p):
+			return p
+	return Vector3.INF
+
+
+## Distanza in pianta da un box di collisione (0 dentro), in coordinate della rovina.
+func _box_dist(local: Vector3, w: CollisionShape3D) -> float:
+	var q: Vector3 = (local - w.position).abs() - (w.shape as BoxShape3D).size * 0.5
+	return Vector2(maxf(q.x, 0.0), maxf(q.z, 0.0)).length()
+
+
+## Lontano dal baule e dal posto davanti, dove si ferma il PG.
+func _clear_of_chest(ruin: Node3D, p: Vector3) -> bool:
+	for c in ruin.get_children():
+		if c.has_node(^"Loot"):
+			var front: Vector3 = c.global_position + c.global_transform.basis.z * 0.9
+			return _flat(p - c.global_position) > 0.9 and _flat(p - front) > 0.7
+	return true
+
+
+## Il punto più basso del terreno sotto la rovina, o INF se il terreno pende troppo (la rovina galleggerebbe).
+func _low_ground(p: Vector3, r: float, data: Terrain3DData) -> float:
+	var low := data.get_height(p)
+	var high := low
+	for i in 8:
+		var a := TAU * i / 8.0
+		var h := data.get_height(p + Vector3(cos(a), 0, sin(a)) * r * 0.8)
+		low = minf(low, h)
+		high = maxf(high, h)
+	return low if high - low <= 0.3 else INF
+
+
+func _add_chest(ruin: Node3D, rng: RandomNumberGenerator, data: Terrain3DData) -> void:
+	var items := {}
+	for i in chest_items.size():
+		if rng.randf() < chest_odds[i]:
+			var n := rng.randi_range(chest_counts[i].x, chest_counts[i].y)
+			if n > 0:
+				items[chest_items[i]] = n
+	if items.is_empty():
+		return
+	var spot: Marker3D = ruin.get_node("ChestSpot")
+	var chest: Node3D = RUIN_CHEST.instantiate()
+	ruin.add_child(chest)
+	chest.transform = spot.transform
+	chest.global_position.y = data.get_height(chest.global_position)
+	chest.fill(items)
+
+
 func _place_trees(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3) -> Array[Vector3]:
 	var group := _group(&"Trees")
 	var placed: Array[Vector3] = []
+	for ruin in _ruins:   # a ridosso delle rovine: l'insediamento sta nel bosco, non in uno spiazzo
+		var r: float = ruin.get_meta(&"radius")
+		for n in rng.randi_range(ruin_trees.x, ruin_trees.y):
+			for k in 20:
+				var a := rng.randf() * TAU
+				var p := Vector3(ruin.position.x, 0, ruin.position.z) + Vector3(cos(a), 0, sin(a)) * (r + rng.randf_range(1.2, 2.5))
+				if _flat(p - spawn) < spawn_clear + 2.0 or _blocked(p, 1.0) or _near(p, placed, tree_min_dist * 0.7) \
+						or absf(p.x) > half or absf(p.z) > half:
+					continue
+				var t := rng.randf()
+				_add(group, TREES[0 if t < green_share else (1 if t < (1.0 + green_share) * 0.5 else 2)], p, data, rng)
+				placed.append(p)
+				break
 	for k in tree_tries:
 		if tree_max > 0 and placed.size() >= tree_max:
 			break
@@ -102,13 +337,14 @@ func _place_trees(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 		if not ok:
 			continue
 		var r := rng.randf()
-		_add(group, TREES[0 if r < 0.6 else (1 if r < 0.8 else 2)], p, data, rng)
+		_add(group, TREES[0 if r < green_share else (1 if r < (1.0 + green_share) * 0.5 else 2)], p, data, rng)
 		placed.append(p)
 	return placed
 
 
-func _place_rocks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3, trees: Array[Vector3]) -> void:
+func _place_rocks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3, trees: Array[Vector3]) -> Array[Vector3]:
 	var group := _group(&"Rocks")
+	var at: Array[Vector3] = []
 	var ores := 0 if ore_rocks.is_empty() else mini(rng.randi_range(ore_min, ore_max), rocks)
 	var placed := 0
 	while placed < rocks:
@@ -123,7 +359,38 @@ func _place_rocks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 		if ore:
 			ores -= 1
 		_add(group, ore_rocks[rng.randi() % ore_rocks.size()] if ore else ROCK, p, data, rng)
+		at.append(p)
 		placed += 1
+	return at
+
+
+## Oggetti bassi sparsi: metà ai piedi di un pino, lontani da tronchi, rocce, massi e rovine e tra loro; leggermente
+## affondati (sui pendii non restano sospesi).
+func _place_decor(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3, trees: Array[Vector3], rocks_at: Array[Vector3]) -> void:
+	if decor.is_empty():
+		return
+	var group := _group(&"Decor")
+	for i in decor.size():
+		for n in rng.randi_range(decor_counts[i].x, decor_counts[i].y):
+			var node: Node3D = decor[i].instantiate()
+			var r: float = node.get_meta(&"radius", 0.5)
+			for k in 30:
+				var p := Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
+				if rng.randf() < 0.5 and not trees.is_empty():
+					var a := rng.randf() * TAU
+					p = trees[rng.randi() % trees.size()] + Vector3(cos(a), 0, sin(a)) * (r + rng.randf_range(0.8, 2.0))
+				if absf(p.x) > half or absf(p.z) > half or _flat(p - spawn) < spawn_clear + r or _near(p, trees, 0.5 + r) \
+						or _near(p, rocks_at, 1.0 + r) or _blocked(p, r):
+					continue
+				node.position = Vector3(p.x, data.get_height(p) - 0.05, p.z)
+				node.rotation.y = rng.randf() * TAU
+				node.scale = Vector3.ONE * rng.randf_range(0.85, 1.15)
+				group.add_child(node)
+				_boulders.append(p)
+				_boulder_r.append(r)
+				break
+			if not node.is_inside_tree():
+				node.free()
 
 
 func _place_pickups(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3, trees: Array[Vector3]) -> void:
@@ -131,6 +398,10 @@ func _place_pickups(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 	var placed := 0
 	while placed < pickups:
 		var p := Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
+		if not _ruins.is_empty() and rng.randf() < ruin_pickup_share:
+			var ruin := _ruins[rng.randi() % _ruins.size()]
+			var a := rng.randf() * TAU
+			p = Vector3(ruin.position.x, 0, ruin.position.z) + Vector3(cos(a), 0, sin(a)) * (ruin.get_meta(&"radius") + rng.randf_range(0.7, 2.5))
 		if _flat(p - spawn) < 1.5 or _near(p, trees, 1.3) or _blocked(p, 0.6):
 			continue
 		_add(group, PICKUP_STONE if placed < roundi(stone_share * pickups) else PICKUP_BRANCH, p, data, rng)   # posti a caso: l'ordine non conta
