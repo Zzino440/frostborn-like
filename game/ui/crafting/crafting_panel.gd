@@ -38,6 +38,7 @@ var _was_visible := false
 @onready var _craft: Button = %Craft
 @onready var _progress: ProgressBar = %Progress
 @onready var _title: Label = $Panel/Content/Header/Title
+@onready var _whittle: AudioStream = %WorkSound.stream   ## coltello: lavoro senza stazione o di una stazione senza suono
 var _queue_box := HBoxContainer.new()    ## coda della stazione: stato e Ritira
 var _queue_label := Label.new()
 var _take := Button.new()
@@ -74,6 +75,7 @@ func use_station(s: CraftingStation) -> void:
 		station.changed.connect(_refresh)
 		station.update()
 	_title.text = station.title if station else "Crafting"
+	%WorkSound.stream = station.work_sound if station and station.work_sound else _whittle
 	_build_grid()
 
 
@@ -151,7 +153,8 @@ func _work_beat() -> void:
 	_beat += 1
 	if _beat % TAP_EVERY == 0:
 		get_tree().create_timer(randf_range(TAP_DELAY.x, TAP_DELAY.y)).timeout.connect(%TapSound.play)
-	_next_beat = randf_range(WORK_BEAT.x, WORK_BEAT.y)
+	var beat := station.work_beat if station and station.work_beat != Vector2.ZERO else WORK_BEAT
+	_next_beat = randf_range(beat.x, beat.y)
 
 
 func _finish() -> void:

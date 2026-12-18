@@ -8,6 +8,7 @@ extends StaticBody3D
 ## Nessun _process: i pezzi pronti si contano quando si guarda (`update`) e con un Timer da 1 s finché c'è coda.
 
 signal changed
+signal produced   ## uno o più pezzi della coda sono passati nell'uscita (suono «pronto» della fucina)
 
 ## Solo per le prove: secondi aggiunti all'orologio (avanzare il tempo senza aspettare).
 static var clock_offset := 0.0
@@ -16,6 +17,8 @@ static var clock_offset := 0.0
 @export var title := ""                 ## titolo del pannello Crafting
 @export var queue_size := 0             ## fusioni in coda al massimo (0 = niente coda)
 @export var output_size := 0            ## caselle d'uscita (0 = niente uscita)
+@export var work_sound: AudioStream     ## lavoro durante la barra del Crafting (null = coltello del pannello)
+@export var work_beat := Vector2.ZERO   ## pausa a caso tra due colpi di `work_sound` (s); zero = quella del pannello
 
 var queue: Array[RecipeData] = []
 var started_at := 0.0                   ## ora (unix, s) d'inizio della prima fusione in coda
@@ -81,6 +84,7 @@ func update() -> void:
 		elif _timer.is_stopped():
 			_timer.start()
 	if moved:
+		produced.emit()
 		_changed()
 
 

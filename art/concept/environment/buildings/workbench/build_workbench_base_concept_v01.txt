@@ -1,0 +1,6 @@
+sturdy nordic carpenter's workbench for a viking base, long rectangular bench about twice as long as it is deep, thick heavy top made of dark brown oak planks, four sturdy splayed legs joined by low stretchers, a wooden screw vise clamped at one end of the top, a hand saw, a small bearded axe and a wooden hand plane resting on the top, a few cut planks stacked on the low shelf between the legs, dark iron nails and brackets, simple chunky shape, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 71834
+batch: 4
+workflow: klein4b_t2i
+prompt_id: bf701a5e-d7da-4a47-8c45-1fe7cf26edc0
+file: comfy/output/bf701a5e_000.png

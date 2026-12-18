@@ -70,6 +70,7 @@ func _run() -> void:
 	hud._open_loot(_player.container)
 	await _frames(2)
 	_check(crafting.visible and crafting.station == bench, "si apre il Crafting del banco")
+	_check(crafting.get_node("%WorkSound").stream == bench.work_sound and bench.work_sound != null, "al banco: sega e pialla durante la barra")
 	var ids: Array = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
 	_check(ids == [&"res_plank_base", &"res_leather_base"], "ricette del banco: assi e cuoio (%s)" % [ids])
 	_check(crafting._title.text == "Banco da lavoro", "titolo del banco")
@@ -99,6 +100,9 @@ func _run() -> void:
 	ids = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
 	_check(ids.has(&"res_ingot_iron_base") and ids.has(&"tool_pickaxe_iron") and ids.has(&"weapon_sword_steel"), "ricette della fucina (%s)" % [ids])
 	_check(crafting._queue_box.visible, "la fucina mostra la coda")
+	_check(crafting.get_node("%WorkSound").stream == crafting._whittle, "la fucina (senza suono di lavoro) torna al coltello")
+	var fire: Node = forge.get_node("Fire")
+	_check(not fire.is_lit() and not fire.get_node("Light").visible, "fucina ferma: fuoco spento")
 	_player.inventory.clear()
 	_player.inventory.add_item(ORE_IRON, 6)
 	_player.inventory.add_item(WOOD, 3)
@@ -108,9 +112,15 @@ func _run() -> void:
 		crafting._on_craft()
 	_check(forge.queue.size() == 3 and _player.inventory.get_item_count(ORE_IRON) == 0, "3 fusioni in coda, minerale pagato subito")
 	_check(crafting._craft.text == "Mancano materiali", "senza minerale: «Mancano materiali»")
+	await create_timer(1.2).timeout
+	_check(fire.is_lit() and fire.heat == 1.0 and fire.get_node("Light").visible and fire.get_node("Smoke").emitting,
+			"coda piena: fuoco acceso (braci, luce, fumo)")
+	_check(fire.get_node("FireSound").playing and fire.get_node("FireSound").bus == &"SFX", "fuoco acceso: loop del fuoco sul bus SFX")
+	_check(not fire.get_node("ReadySound").playing, "niente «pronto» prima del lingotto")
 	station_script.clock_offset += INGOT_RECIPE.craft_time * 2 + 1.0
 	forge.update()
 	_check(forge.output.inventory.get_item_count(INGOT) == 2 and forge.queue.size() == 1, "dopo 41 s: 2 lingotti pronti, 1 in coda")
+	_check(fire.get_node("ReadySound").playing, "lingotto pronto: tintinnio e sfrigolio")
 	_check(plot.removal_block(forge_spot) == "Svuota la stazione", "fucina al lavoro: non si smantella")
 	crafting.hide()
 
@@ -127,6 +137,11 @@ func _run() -> void:
 	station_script.clock_offset += INGOT_RECIPE.craft_time
 	forge.update()
 	_check(forge.output.inventory.get_item_count(INGOT) == 3 and forge.queue.is_empty(), "il tempo passato da chiusa conta: 3 lingotti")
+	fire = forge.get_node("Fire")
+	_check(not fire.is_lit() and not fire.get_node("Smoke").emitting, "coda finita: il fuoco si spegne")
+	await create_timer(3.3).timeout
+	_check(fire.heat == 0.0 and not fire.get_node("Light").visible and not fire.is_processing(), "spento del tutto dopo 3 s, niente _process")
+	_check(not fire.get_node("FireSound").playing, "spenta: il loop del fuoco si ferma")
 	_player.inventory.clear()
 	hud._open_crafting(forge)
 	await _frames(2)

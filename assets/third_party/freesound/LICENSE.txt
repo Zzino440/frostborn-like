@@ -69,3 +69,15 @@ crafting/craft_open_bag_NN.ogg, craft_close_bag_NN.ogg (provvisori)
 Ritagliati da "Bag_leather" di Ko0kix (Freesound), caricato su Pixabay da freesound_community
 https://pixabay.com/sound-effects/bag-leather-67945/
 Licenza: Pixabay Content License (uso commerciale sì, senza attribuzione; non CC0: il file non si ridistribuisce da solo).
+
+forge/ e crafting/craft_work_saw_NN.ogg, craft_work_plane_NN.ogg (tools/audio/build_forge_sounds.py, 2026-12-18; anteprime -hq.ogg)
+forge/forge_fire_loop.ogg: 12 s di "Fire in the stove" di mcmikai, scoppi smorzati, loop con dissolvenza incrociata
+https://freesound.org/s/532191/ - Licenza: Creative Commons 0 (CC0 1.0)
+forge/forge_ready_01.ogg: sfrigolio da "Hot metal in water.wav" di jokallset - https://freesound.org/s/395864/ - CC0
+forge/forge_ready_02.ogg: sfrigolio da "Blacksmith Workshop.WAV" di thefilmbakery - https://freesound.org/s/137836/ - CC0
+forge/forge_ready_NN.ogg: tintinnio da Kenney Impact Sounds (impactMetal_light_001/003), CC0 - https://kenney.nl
+forge/forge_bellows_NN.ogg: soffi HumanBreathingOut1-3 di Darkworld Audio "Survival Effects [Free]" (licenza commerciale
+senza attribuzione), -8 semitoni e passa-basso
+crafting/craft_work_saw_NN.ogg: colpi da "Hand Saw Sawing Wood" (deleted_user_7146007) - https://freesound.org/s/383725/ - CC0
+crafting/craft_work_plane_01-03.ogg: da "Jointer plane.wav" di Svanne78 - https://freesound.org/s/204403/ - CC0
+crafting/craft_work_plane_04-06.ogg: da "Victor No. 5, Face Planing, Doug Fir" di DeqstersLab - https://freesound.org/s/847374/ - CC0

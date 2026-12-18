@@ -1,0 +1,14 @@
+== concept di partenza (A3, fornace a torre)
+viking smelting furnace for a nordic base, one single chunky object on a low base of flat stones: a squat round tower furnace about chest high made of reddish brown clay and rough grey stones, slightly tapering to a wide open top, a small arched opening at the bottom front filled with dark coal and grey ash, no fire, no flames, no glow, a large teardrop-shaped leather hand bellows with wooden boards lying on a low wooden stand against its side with its nozzle going into the clay wall, beside the tower a small viking block anvil: a squat squared block of dark iron with a short blunt beak on one side, sunk into the top of a thick round tree stump, a blacksmith hammer and long iron tongs resting against the stump, simple chunky shapes, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 15731
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 5c18fad5-4b7d-4d0c-b7d6-5172a41df1f2
+file: comfy/output/5c18fad5_002.png
+
+== ritocco Klein (incudine 1,5x)
+Make the small iron anvil on top of the tree stump on the right about one and a half times bigger, keeping exactly its same shape: a low wide flat-topped iron anvil, wider than it is tall, with a short pointed beak sticking out sideways, not a cube; the tree stump under it stays the same size. Keep everything else exactly the same: same shape, pose, colors, lighting and background.
+origine: build_forge_base_concept_candA3.png (prompt_tower.txt, seed 15731, prompt_id 5c18fad5, comfy/output/frostborn-like/build_forge_tower_00003_.png)
+workflow: klein4b_edit
+seed: 4101 (E1, prompt_id 41664dec), 4202 (E2, prompt_id fc1d6eed), 4303 (E3, prompt_id 79b0c327)
+file: comfy/output/fc1d6eed_000.png

@@ -175,3 +175,8 @@ Flusso a due passi, 20 crediti totali, per un oggetto singolo a budget di facce 
 - gratis: Meshy tiene l'oggetto diagonale come nel concept (35°) → raddrizzato con l'asse principale dei vertici, poi `finish_model.py 1.7 --grip 0.30 --grip2 0.19` (manico 8,4 → 5 cm) e `slim_model.py --tex 256` (0,16 MB). Versione alta per l'icona = glb 2048 raddrizzato con Grip/Grip2.
 - Gruppi di cristalli dei giacimenti (2026-12-17, `ore_iron`, `ore_copper`): stessi due passi con `target_polycount: 400` (≈1000 tris), 20 crediti l'uno; forma pulita al primo colpo per entrambi. TRELLIS in locale era andato in errore di memoria. Task e finitura nei `.txt` accanto ai modelli.
 - Non serve `remesh_model`: la smart topology quad nasce già nel budget; `meshy-7.5` + remesh costerebbe di più per un oggetto lungo e sottile.
+
+## Stazioni della base: banco e fucina (2026-12-18, 40 crediti)
+- Flusso di «Via Meshy per armi e oggetti»: `image_to_3d` `meshy-t3-preview` quad senza texture (10 crediti l'una), anteprima della forma, poi `texture_model` `meshy-7` PBR 2k col concept (10 l'una). `finish_model.py <lato> --no-upright` + `slim_model.py --tex 512`.
+- Banco: `target_polycount` 1000 → 1966 tris; fucina 1500 → 3761 tris (fornace a torre con mantice, incudine e ceppo: le parti separate costano triangoli). Forma presa al primo colpo per tutti e due.
+- Meshy fa un pezzo unico: le braci da accendere si staccano dopo per colore e posizione con `tools/blender/add_embers.py`.

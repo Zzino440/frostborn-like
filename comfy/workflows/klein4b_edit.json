@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/creature_wolf_edit"
+        "frostborn-like/build_forge_edit2"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "creature_wolf_cand3.png",
+        "build_forge_A3.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Remove all the red cuts, red scratches and blood marks from the wolf's face, chest, body and legs, replacing them with the same clean grey and cream fur around them. Keep the same amber eyes, black nose, ears, thick fur clumps, bushy tail and four paws with dark claws. Keep everything else exactly the same: same shape, pose, colors, lighting and background.",
-        5103
+        "Make the small iron anvil on top of the tree stump on the right about one and a half times bigger, keeping exactly its same shape: a low wide flat-topped iron anvil, wider than it is tall, with a short pointed beak sticking out sideways, not a cube; the tree stump under it stays the same size. Keep everything else exactly the same: same shape, pose, colors, lighting and background.",
+        4303
       ]
     }
   ],

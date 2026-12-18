@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/build_wall_wattle_straw"
+        "frostborn-like/build_forge_roof"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "seamless tileable straw mat texture, top-down orthographic view of a flat woven mat of dry straw and reeds, bundles of straw woven in a simple tight basket weave pattern, a few loose dry straws lying on top, golden-beige and pale dry yellow-brown straw with slightly darker grey-brown dirty patches, flat surface filling the whole image, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse overcast lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no horizon, no sky, no large objects, no text, no snow"
+        "small nordic blacksmith workshop corner for a viking base, one single chunky object: a low lean-to roof of dark wooden planks on two thick wooden posts covering a waist high hearth of rough grey stones with a shallow bed of black coal and grey ash on top, no fire, no flames, no glow, a teardrop-shaped leather hand bellows hanging from a roof beam beside the hearth, under the roof next to the hearth a small viking block anvil: a squat squared block of dark iron with a short blunt beak on one side, sunk into the top of a thick round tree stump, a blacksmith hammer and long iron tongs resting against the stump, all on a low base of flat stones, simple chunky shapes, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        17748,
+        63018,
         "fixed"
       ]
     }
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              17748,
+              63018,
               "fixed"
             ]
           },

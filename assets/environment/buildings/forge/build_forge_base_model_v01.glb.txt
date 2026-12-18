@@ -1,0 +1,8 @@
+origine: art/concept/environment/buildings/forge/build_forge_base_concept_v01.png
+workflow: Meshy image_to_3d meshy-t3-preview quad, target_polycount 1500, senza texture (task 01a28915-cc04-7057-aa01-8c41a052808d, 10 crediti); texture_model meshy-7 PBR 2k col concept (task 01a28917-91d4-7419-9ff0-39115a886e0a, 10 crediti)
+finitura: finish_model.py 1.8 --no-upright; slim_model.py --tex 512
+cand1: 3761 tris, texture 512 JPEG, 1,74 x 1,80 x 1,18 m, file: build_forge_meshy_tex.glb (forma: build_forge_meshy_shape.glb)
+versione alta: build_forge_meshy_tex.glb (texture 2048)
+braci: tools/blender/add_embers.py --box -0.6 0.15 -0.42 0.15 0.35 (344 facce del carbone nella bocca e davanti -> oggetto Embers, materiale Embers; punto FlameTop al centro della bocca in cima, Blender (-0.135, 0.141, 1.170))
+risultato: 3761 tris, texture 512 JPEG, 1,74 x 1,80 x 1,18 m; oggetti Body ed Embers, vuoto FlameTop
+versione alta: art/blender/environment/buildings/forge/build_forge_base_model_v01_hires.glb (solo in locale, senza braci staccate)
