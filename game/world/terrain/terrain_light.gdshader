@@ -281,6 +281,10 @@ uniform float cloud_period = 64.0;
 uniform float cloud_strength = 0.0;
 uniform vec3 cloud_color : source_color = vec3(0.16, 0.19, 0.25); // spente: 3 letture invece di 6, luce solo dalle normali del terreno
 uniform float flat_roughness : hint_range(0., 1.) = 0.9; // ruvidità quando le normal map sono spente
+// Terreno più calmo (prova, branch stile-pittorico): ogni texture si avvicina al suo colore medio (mip piccola,
+// 1 lettura in più per texture) e i confini tra texture si ammorbidiscono. 0 = come prima.
+uniform float detail_calm : hint_range(0., 1.) = 0.45;
+uniform float border_soft : hint_range(0., 1.) = 0.5;
 group_uniforms;
 
 void fragment() {
@@ -331,13 +335,16 @@ void fragment() {
 	vec4 normal_rough = vec4(0.);
 	float normal_depth = 0.;
 	float total = 0.;
-	float sharpness = fma(56., blend_sharpness, 8.);
+	float sharpness = fma(56., blend_sharpness, 8.) * (1.0 - 0.75 * border_soft);
 	for (int id = 0; id < 5; id++) {
 		if (tw[id] <= 0.0) continue;   // texture assente sui 4 vertici: non leggerla (quasi ovunque se ne legge 1 sola)
 		float s = _texture_uv_scale_array[id] * 0.5;
 		vec3 tuv = vec3(fma(v_vertex.xz, vec2(s), vec2(0.5)), float(id));
 		vec4 dd = base_dd * s;
 		vec4 alb = textureGrad(_texture_array_albedo, tuv, dd.xy, dd.zw);
+		if (detail_calm > 0.0) {
+			alb.rgb = mix(alb.rgb, textureLod(_texture_array_albedo, tuv, 5.0).rgb, detail_calm);
+		}
 		alb.rgb *= _texture_color_array[id].rgb;
 		// stesso passaggio per altezza dello shader di Terrain3D: la texture più alta vince sul confine
 		float w = exp2(sharpness * log2(tw[id] + alb.a * v_normal.y));

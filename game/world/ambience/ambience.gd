@@ -47,6 +47,18 @@ const PRESETS := [
 		"grade": [Color(0.0, 0.01, 0.03), Color(0.515, 0.495, 0.465), Color(1.0, 0.975, 0.92)],
 		"fog_color": Color(0.82, 0.80, 0.78), "fog_max": 0.5, "clouds": 0.4,
 	},
+	{
+		# Prova (branch stile-pittorico): la A con ombre un filo più fredde e sole appena più caldo,
+		# stessa luminosità; correzione colore leggera sempre accesa.
+		"name": "A2 · mattino, ombre fredde (prova)",
+		"sun_elev": 32.0, "sun_yaw": -140.0, "sun_color": Color(1.0, 0.90, 0.75), "sun_energy": 1.75, "shadow_blur": 1.5,
+		"sky_top": Color(0.34, 0.48, 0.70), "sky_horizon": Color(0.76, 0.80, 0.88),
+		"amb_sky": 0.5, "amb_color": Color(0.50, 0.60, 0.90), "amb_energy": 1.05,
+		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
+		"saturation": 0.97, "contrast": 1.06, "glow": false, "grade_on": true,
+		"grade": [Color(0.0, 0.008, 0.035), Color(0.50, 0.50, 0.49), Color(1.0, 0.975, 0.93)],
+		"fog_color": Color(0.74, 0.79, 0.88), "fog_max": 0.5, "clouds": 0.45,
+	},
 ]
 
 @onready var _sun: DirectionalLight3D = $Sun
@@ -101,7 +113,7 @@ func apply(index: int) -> void:
 	_env.adjustment_enabled = not fast and not debug_off.get("adjust", false)
 	_env.adjustment_saturation = p.saturation
 	_env.adjustment_contrast = p.contrast
-	_env.adjustment_color_correction = _grade_texture(p.grade) if _grade_on else null
+	_env.adjustment_color_correction = _grade_texture(p.grade) if _grade_on or p.get("grade_on", false) else null
 	_env.glow_enabled = p.glow
 	_env.glow_intensity = 0.3
 	_env.glow_hdr_threshold = 1.2
