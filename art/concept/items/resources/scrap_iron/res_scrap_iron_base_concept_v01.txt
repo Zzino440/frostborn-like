@@ -1,0 +1,8 @@
+a small heap of old scrap iron pieces, a broken corroded iron ring, a bent hand-forged nail, a cracked rusty buckle and two twisted flat metal fragments lying together in one small pile, dark grey iron with orange-brown rust patches, no tools, no coins, no gold, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 71422
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 8e4b478c-5c36-41b4-ab41-f32b1a9b214e
+origine: cand2
+file: comfy/output/8e4b478c_001.png

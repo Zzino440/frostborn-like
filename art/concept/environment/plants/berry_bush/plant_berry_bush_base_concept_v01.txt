@@ -1,0 +1,8 @@
+a low wide wild lingonberry shrub shaped like a flattened mound, twice as wide as it is tall, knee height, the foliage reaches all the way down and hides the base, no trunk, no roots, made of a few chunky clumps of small glossy dark green oval leaves, covered with many clusters of bright red round berries clearly visible on the top and the sides, uneven lumpy outline, not a sphere, simple chunky shape, no ground, no grass, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+seed: 75161
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 7fee18d8-e7da-4918-b772-05a46af609e2
+origine: cand1
+file: comfy/output/7fee18d8_000.png

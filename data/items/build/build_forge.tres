@@ -8,6 +8,6 @@ script = ExtResource("1")
 id = &"build_forge"
 display_name = "Fucina"
 icon = ExtResource("2")
-description = "Da piazzare nella base (Costruzione → Arredi). Fonde il minerale in lingotti e fa gli oggetti di ferro."
+description = "Da piazzare nella base (Costruzione → Arredi). Fonde minerale o rottami in lingotti, forgia chiodi e fa gli oggetti di ferro."
 max_stack = 1
 sound = 2

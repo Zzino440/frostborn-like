@@ -27,6 +27,20 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | res_plank | items/resources/plank | base (assi dal banco da lavoro, 2026-12-18; un'asse sola di pino, scelta dell'utente) | v01 | n/a (va dritto nello zaino) | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | res_leather | items/resources/leather | base (cuoio dalla pelle di lupo, 2026-12-18; rotolo di cuoio conciato legato da un laccio) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | res_ingot_iron | items/resources/ingot_iron | base (lingotto di ferro dalla fucina, 2026-12-18; blocco di ferro grigio scuro coi bordi lucidi) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| res_fiber | items/resources/fiber | base (fibre vegetali dai ciuffi, materiali stratificati fase A, 2026-12-19) | v01 | n/a (va dritto nello zaino; il ciuffo a terra è `plant_fiber_tuft`) | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| res_berry | items/resources/berry | base (bacche dai cespugli, 2026-12-19) | v01 | n/a (va dritto nello zaino; il cespuglio a terra è `plant_berry_bush`) | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| res_bone | items/resources/bone | base (ossa del lupo, 2026-12-19) | v01 | n/a (solo nei contenitori) | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| res_rope | items/resources/rope | base (fune, 3 fibre a mano, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| res_resin | items/resources/resin | base (resina, bauli delle rovine del bosco, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| res_scrap_iron | items/resources/scrap_iron | base (rottami di ferro, bauli della Pietraia, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| res_leather_strip | items/resources/leather_strip | base (strisce di pelle, banco o bauli della Pietraia, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| res_cloth | items/resources/cloth | base (tessuto dal telaio, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| res_nail_iron | items/resources/nail_iron | base (chiodi dalla fucina, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| con_salve | items/consumables/salve | base (unguento, cura 15, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| con_bandage | items/consumables/bandage | base (bende, cura 50, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| build_loom | environment/buildings/loom | base (telaio, terza stazione, 2026-12-19, in `build_loom.tscn`) | v02 | v01 (Tripo Smart Mesh P2) | v01 | completo |
+| plant_fiber_tuft | environment/plants/fiber_tuft | base (ciuffo di fibre da raccogliere a mano, in `game/world/pickup/pickup_fiber.tscn`) | v01 | v01 | n/a | modello ok |
+| plant_berry_bush | environment/plants/berry_bush | base (cespuglio di bacche da raccogliere a mano, in `pickup_berry_bush.tscn`) | v01 | v01 (fronde da Klein + bacche in geometria) | n/a | modello ok |
 | tool_pickaxe | items/tools/pickaxe | iron (piccone di ferro, 2026-12-18: testa d'acciaio chiaro con punte lucidate, collare rivettato di bronzo, grip di cuoio rosso scuro, puntale) | v02 (bronzo e grip rosso) | v02 (Meshy t3-preview + meshy-7, 800 tris) | v02 | completo |
 | tool_axe | items/tools/axe | iron (accetta di ferro, 2026-12-18: lama sola chiara col filo lucidato, collare e strisce di ferro sul manico, grip di cuoio rosso scuro) | v02 (bronzo e grip rosso) | v02 (Meshy t3-preview + meshy-7, 800 tris) | v02 | completo |
 | build_workbench | environment/buildings/workbench | base (banco da lavoro, 2026-12-18) | v01 | v01 (Meshy t3-preview quad + meshy-7 PBR, 1966 tris, texture 512) | v01 (`render_icon.py --prop`; nella Costruzione resta l'icona UI a linee) | completo |

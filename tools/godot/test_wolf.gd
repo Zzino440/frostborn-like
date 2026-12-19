@@ -8,6 +8,8 @@ extends SceneTree
 const SAVE := "user://test_wolf/character.json"
 const HIDE: ItemData = preload("res://data/items/resources/res_hide_wolf.tres")
 const MEAT: ItemData = preload("res://data/items/resources/res_meat_wolf.tres")
+const BONE: ItemData = preload("res://data/items/resources/res_bone_base.tres")
+const ROPE: ItemData = preload("res://data/items/resources/res_rope_base.tres")
 const STONE: ItemData = preload("res://data/items/resources/res_stone_base.tres")
 const SWORD: ItemData = preload("res://data/items/weapons/weapon_sword_steel.tres")
 
@@ -109,6 +111,7 @@ func _run() -> void:
 	_check(anim.current_animation == wolf.clip_dead or anim.assigned_animation == wolf.clip_dead, "clip di morte")
 	var loot: Node = wolf.get_node("Loot")
 	_check(loot.inventory.has_item(HIDE) and loot.inventory.has_item(MEAT), "dentro pelle e carne")
+	_check(loot.inventory.get_item_count(BONE) == 2 and loot.inventory.get_item_count(ROPE) <= 1, "e 2 ossa, fune 0 o 1")
 	_check(_player.container == loot, "il PG vede il contenitore a portata")
 	var ring: Node3D = _player._loot_ring
 	_check(ring.visible and _flat(ring.global_position - wolf.global_position).length() < 0.01, "anello del bottino sotto il cadavere")
@@ -147,17 +150,20 @@ func _run() -> void:
 	_check(not panel.visible, "allontanandosi il Bottino si chiude")
 	_player.global_position = start
 
-	# 5. Salvato e riletto: il cadavere con la sola carne
+	# 5. Salvato e riletto: il cadavere senza la pelle (carne, 2 ossa, a volte la fune)
 	save_game.save()
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 	var state = saved.get("world", {}).get("base", {}).get("enemies", {}).get(key)
-	_check(state is Dictionary and state.loot.filter(func(e): return e != null).map(func(e): return str(e[0])) == [MEAT.resource_path], "salvato: cadavere con la carne (%s)" % [state])
+	var kept: Array = state.loot.filter(func(e): return e != null).map(func(e): return str(e[0])) if state is Dictionary else []
+	kept.erase(ROPE.resource_path)   # fune al 40% (EnemyData.chance_drops)
+	_check(kept == [MEAT.resource_path, BONE.resource_path], "salvato: cadavere con carne e ossa (%s)" % [state])
 	await _restart()
 	map = _main.map
 	wolf = map.get_node_or_null("Enemies/Wolf1")
 	_check(wolf != null and wolf.state == DEAD, "riletto: il lupo è un cadavere")
 	loot = wolf.get_node_or_null("Loot")
-	_check(loot != null and loot.inventory.has_item(MEAT) and not loot.inventory.has_item(HIDE), "riletto: c'è solo la carne")
+	_check(loot != null and loot.inventory.has_item(MEAT) and loot.inventory.get_item_count(BONE) == 2 and not loot.inventory.has_item(HIDE),
+			"riletto: carne e 2 ossa, senza pelle")
 	_check(_player.inventory.has_item(HIDE), "riletto: la pelle è nello zaino")
 
 	# 6. Zaino pieno: quello che non ci sta resta nel cadavere

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/build/build_loom.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="plank"]
+[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="stone"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="ingot"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("plank"): 10,
+ExtResource("stone"): 6,
+ExtResource("rope"): 4,
+ExtResource("ingot"): 1
+})
+craft_time = 4.0

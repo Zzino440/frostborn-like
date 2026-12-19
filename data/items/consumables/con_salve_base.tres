@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/consumables/salve/con_salve_base_icon_v01.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"con_salve_base"
+display_name = "Unguento"
+description = "Si fa a mano nel Crafting con 2 fibre e 2 bacche. Usato cura 15."
+max_stack = 20
+heal = 15.0
+icon = ExtResource("2")

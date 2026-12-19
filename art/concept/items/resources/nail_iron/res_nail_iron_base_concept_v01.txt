@@ -1,0 +1,8 @@
+four hand-forged iron nails lying loosely crossed on each other, each nail with a long square tapered shaft ending in a sharp point and a flat round hammered head, dark grey iron with bright silvery edges, small hammer marks, no rust, no hammer, no wood, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 71533
+batch: 4
+workflow: klein4b_t2i
+prompt_id: a3584479-80f3-4f10-8c73-76a61124e7a2
+origine: cand3
+file: comfy/output/a3584479_002.png

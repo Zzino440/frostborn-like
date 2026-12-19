@@ -1,0 +1,8 @@
+a simple upright nordic warp-weighted loom for a viking base, two tall straight wooden posts leaning slightly backwards joined at the top by a thick round wooden beam, about as wide as a workbench and a little taller than a man, many vertical pale wool warp threads hanging down from the top beam, kept taut by one row of round grey clay loom weights tied in bunches near the bottom, a band of half-woven pale beige cloth wound on the top beam, a short wooden crossbar at mid height, the posts stand on two short wooden feet, dark iron pegs, simple chunky shape, no person, no stool, no basket, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+seed: 75209
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 30477626-32a9-4a02-a2cb-fa37b77c74fe
+origine: cand1
+file: comfy/output/30477626_000.png

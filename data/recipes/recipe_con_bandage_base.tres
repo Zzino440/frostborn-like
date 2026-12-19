@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/consumables/con_bandage_base.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="cloth"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("cloth"): 2,
+ExtResource("rope"): 1
+})
+craft_time = 2.5

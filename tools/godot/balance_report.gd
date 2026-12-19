@@ -12,6 +12,12 @@ const PRICES := {
 	&"res_ore_copper_base": 25.0,
 	&"res_hide_wolf": 45.0,
 	&"res_meat_wolf": 0.0,
+	&"res_fiber_base": 3.0,
+	&"res_berry_base": 3.0,
+	&"res_bone_base": 20.0,
+	&"res_resin_base": 20.0,
+	&"res_scrap_iron_base": 20.0,
+	&"res_leather_strip_base": 15.0,
 }
 
 ## Traguardi: nome, cosa serve (id ricetta o pezzo → quanti), fascia di lavoro attivo in minuti. Il lavoro attivo è
@@ -20,8 +26,9 @@ const PRICES := {
 const MILESTONES := [
 	["Attrezzi di pietra", {&"tool_pickaxe_base": 1, &"tool_axe_base": 1, &"weapon_spear_base": 1}, 1.5, 3.0],
 	["Stanza e baule", {&"build_floor_wood": 4, &"build_wall_wood": 8, &"build_chest_wood": 1}, 5.0, 10.0],
-	["Banco e fucina", {&"build_workbench": 1, &"build_forge": 1}, 4.0, 10.0],
+	["Banco e fucina", {&"build_workbench": 1, &"build_forge": 1}, 4.0, 10.0],   # la fucina chiede il minerale: dopo la prima Pietraia
 	["Piccone di ferro", {&"tool_pickaxe_iron": 1}, 6.0, 12.0],
+	["Telaio e bende", {&"build_loom": 1, &"con_bandage_base": 2}, 3.0, 8.0],
 	["Set di ferro", {&"tool_axe_iron": 1, &"weapon_sword_steel": 1}, 12.0, 30.0],
 ]
 
@@ -33,7 +40,8 @@ func _initialize() -> void:
 	for f in DirAccess.get_files_at("res://data/recipes"):
 		if f.ends_with(".tres"):
 			var r: RecipeData = load("res://data/recipes/" + f)
-			_recipes[r.result.id] = r
+			if not _recipes.has(r.result.id):   # seconda strada per lo stesso prodotto (lingotto dai rottami): conta la prima
+				_recipes[r.result.id] = r
 	for f in DirAccess.get_files_at("res://data/build"):
 		if f.ends_with(".tres"):
 			var p: BuildPieceData = load("res://data/build/" + f)

@@ -9,6 +9,8 @@
 [ext_resource type="AudioStream" path="res://game/systems/crafting/forge_bellows.tres" id="7"]
 [ext_resource type="AudioStream" path="res://game/systems/crafting/forge_ready.tres" id="8"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_res_ingot_iron_base.tres" id="r_ingot"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_res_ingot_iron_scrap.tres" id="r_scrap"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_res_nail_iron_base.tres" id="r_nail"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="r_wood"]
 [ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="r_script"]
 
@@ -142,7 +144,7 @@ color_ramp = SubResource("spark_ramp")
 script = ExtResource("1")
 station = &"forge"
 title = "Fucina"
-recipes = Array[ExtResource("r_script")]([ExtResource("r_ingot")])
+recipes = Array[ExtResource("r_script")]([ExtResource("r_ingot"), ExtResource("r_scrap"), ExtResource("r_nail")])
 fuel = ExtResource("r_wood")
 metadata/surface = &"stone"
 

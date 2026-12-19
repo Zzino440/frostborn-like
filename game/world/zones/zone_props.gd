@@ -38,6 +38,8 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 @export var ore_max := 0
 @export var pickups := 24
 @export_range(0.0, 1.0) var stone_share := 0.5   ## quota di sassi tra i raccoglibili (il resto rami)
+@export var extra_pickups: Array[PackedScene] = []   ## altri raccoglibili a mano (ciuffi di fibre, cespugli di bacche), oltre ai `pickups`
+@export var extra_pickup_counts: Array[Vector2i] = []   ## quanti a visita, da–a, per voce di `extra_pickups`
 @export var spawn_clear := 4.0        ## raggio libero attorno al punto di partenza
 @export var boulder: PackedScene      ## masso non scavabile (boulder.tscn); null = niente massi
 @export var boulder_count := 0
@@ -470,8 +472,14 @@ func _place_decor(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 
 func _place_pickups(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3, trees: Array[Vector3]) -> void:
 	var group := _group(&"Pickups")
+	var scenes: Array[PackedScene] = []   # rami e sassi, poi gli altri: stesse regole per tutti
+	for i in pickups:
+		scenes.append(PICKUP_STONE if i < roundi(stone_share * pickups) else PICKUP_BRANCH)
+	for i in extra_pickups.size():
+		for n in rng.randi_range(extra_pickup_counts[i].x, extra_pickup_counts[i].y):
+			scenes.append(extra_pickups[i])
 	var placed := 0
-	while placed < pickups:
+	while placed < scenes.size():
 		var p := Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
 		if not _ruins.is_empty() and rng.randf() < ruin_pickup_share:
 			var ruin := _ruins[rng.randi() % _ruins.size()]
@@ -479,7 +487,7 @@ func _place_pickups(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 			p = Vector3(ruin.position.x, 0, ruin.position.z) + Vector3(cos(a), 0, sin(a)) * (ruin.get_meta(&"radius") + rng.randf_range(0.7, 2.5))
 		if _flat(p - spawn) < 1.5 or _near(p, trees, 1.3) or _blocked(p, 0.6):
 			continue
-		if _add(group, PICKUP_STONE if placed < roundi(stone_share * pickups) else PICKUP_BRANCH, p, data, rng, true):   # posti a caso: l'ordine non conta
+		if _add(group, scenes[placed], p, data, rng, true):   # posti a caso: l'ordine non conta
 			placed += 1
 
 

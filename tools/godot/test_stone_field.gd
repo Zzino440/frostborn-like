@@ -30,7 +30,8 @@ func _run() -> void:
 		irons.append(iron)
 		_check(iron >= 1 and iron <= 2, "giro %d: giacimenti di ferro %d (1–2)" % [i, iron])
 		_check(rocks.size() == 25, "giro %d: rocce %d (25)" % [i, rocks.size()])
-		var pickups := props.get_node("Pickups").get_children()
+		var pickups := props.get_node("Pickups").get_children().filter(func(n): return n.scene_file_path.ends_with("pickup_stone.tscn") \
+				or n.scene_file_path.ends_with("pickup_branch.tscn"))   # ciuffi e cespugli a parte (`extra_pickups`)
 		var stones := pickups.filter(func(n): return n.scene_file_path.ends_with("pickup_stone.tscn")).size()
 		_check(stones >= 0.8 * pickups.size(), "giro %d: sassi %d su %d" % [i, stones, pickups.size()])
 		var trees := props.get_node("Trees").get_child_count()

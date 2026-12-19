@@ -1,0 +1,17 @@
+# giro 2 (giro 1 scartato dall'utente: non sembrava una medicazione)
+a healer's salve: a small squat round clay jar of healing balm, the mouth half covered by a piece of linen cloth folded back and tied around the neck with brown twine, thick pale green herbal ointment visible inside, a sprig of white yarrow flowers and one broad green plantain leaf tucked into the twine, a small flat wooden spatula with balm on its tip resting across the rim, only one jar, no glass, no label, no berries, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+seed: 72853
+batch: 4
+workflow: klein4b_t2i
+prompt_id: b5d6fde3-6d7e-40a6-b3dc-44ebec21267e
+
+# giro 1
+a small round carved wooden pot without lid, short and wide, filled to the rim with thick smooth green-brown herbal ointment with a swirl on top, three small red lingonberries and one small green leaf resting on the ointment, warm brown wood with carved rim, only one pot, no spoon, no glass, no jar label, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 71570
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 071ff1db-0009-4208-ba27-2e681ca9be0e
+file: ComfyUI-Shared/output/frostborn-like/con_salve_0000N_.png
+origine: giro 2 cand2
+file: comfy/output/b5d6fde3_001.png

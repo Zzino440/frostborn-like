@@ -207,6 +207,15 @@ Più tipi di materiale, non più quantità (`docs/balance.md` → «Profondità,
 | Ricette | Un materiale nuovo **sostituisce** una parte di legna e pietra: costo attivo quasi uguale | regola del grind onesto | — |
 | Descrizioni | Ogni materiale dice **dove si trova** (`ItemData.description`) | il giocatore sa dove andare | — |
 
+**Come è fatto** (2026-12-19; icone e modelli fatti lo stesso giorno; prove headless passate, provata con F5 dall'utente il 2026-12-19):
+- **Oggetti** in `data/items/resources/` (`res_fiber_base`, `res_berry_base`, `res_bone_base`, `res_rope_base`, `res_resin_base`, `res_scrap_iron_base`, `res_leather_strip_base`, `res_cloth_base`, `res_nail_iron_base`) e nella cartella nuova `data/items/consumables/` (`con_salve_base` cura 15, `con_bandage_base` cura 50: campo `heal`, cura subito; nello Zaino il pulsante dice «Usa», non «Mangia»). Icone v01 dal concept (2026-12-19), senza modello 3D; le bende hanno la croce rossa sulla fascia (scelta dell'utente).
+- **Raccolta a mano**: ciuffo di fibre `game/world/pickup/pickup_fiber.tscn` e cespuglio di bacche `pickup_berry_bush.tscn` (`ResourceNode`, 1 tocco, 2 pezzi; suono dei rami). Nelle zone da `ZoneProps.extra_pickups` / `extra_pickup_counts`, con le regole dei rami e sassi: bosco di pini 8–12 ciuffi e 2–4 cespugli, Pietraia 4–6 e 0–2. Nella base 20 ciuffi a 1,5–4 m dai pini (dove crescono le felci) e 6 cespugli, più 3 ciuffi e 1 cespuglio nel recinto: `bake_base_draft.gd -- --fibers` (nodi `Fiber…`, `Berry…`, `PlotFiber…`, `PlotBerry…`), aggiunti senza rifare rami e sassi, perché il salvataggio riconosce i raccoglibili dalla posizione.
+- **Lupo**: `EnemyData.chance_drops` (oggetto → probabilità, 1 pezzo), tirato alla morte su una copia del bottino. Lupo: pelle, carne, **2 ossa**, **fune al 40%**.
+- **Bauli delle rovine**: bosco di pini assi 2–4 + resina 1–2 al 60%; Pietraia assi 2–4, strisce di pelle 2–3 al 40% (al posto del cuoio), rottami 2–4 al 45%, lingotto al 15% (`docs/balance.md` → «Bottino delle rovine»).
+- **Stazioni**: il banco fa anche strisce di pelle (1 cuoio → 3, 45 s); la fucina fa anche chiodi (1 lingotto + 1 legna → 4, 90 s) e lingotto dai rottami (4 rottami + 1 legna, 90 s): la ricetta la sceglie il materiale messo sopra. **Telaio** `build_loom` (terza stazione a caselle, senza legna): 2 fibre → 1 tessuto in 10 s; si crea nel Crafting e si piazza dalla linguetta Arredi (modello segnaposto: il banco stirato).
+- **Crafting a mano** (pannello C): fune, unguento, bende, telaio in più; costi riscritti di baule, banco, fucina (con 2 minerale di ferro), attrezzi e spada di ferro (con chiodi e strisce), muri di assi (con 1 chiodo). Numeri in `docs/balance.md` → «Numeri».
+- **Prova**: `tools/godot/test_materials.gd` → `MATERIALS ok`.
+
 ## Stazioni e metallo (grill con l'utente del 2026-12-18)
 
 Il passo che dà progressione al giro: ferro e pelle servono a qualcosa, la base diventa il posto dove si lavora, la Pietraia il posto dove si va a scavare.

@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_build_wall_base_icon_v01.svg" id="3"]
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="4"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="5"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="nail"]
 
 [resource]
 script = ExtResource("1")
@@ -15,5 +16,6 @@ kind = 1
 level = 2
 scene = ExtResource("2")
 cost = Dictionary[ExtResource("5"), int]({
-ExtResource("4"): 6
+ExtResource("4"): 4,
+ExtResource("nail"): 1
 })

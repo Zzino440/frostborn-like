@@ -1,0 +1,7 @@
+a single flat wild lingonberry sprig seen straight from above, top-down orthographic view, the sprig lies flat with its base at the bottom center of the image, one thin reddish brown woody twig entering from the bottom center that splits into a wide irregular fan of seven to nine short narrow twigs of different lengths spreading upwards and sideways, each twig densely covered with small glossy dark green oval leaves, several small clusters of bright red round berries along the twigs and at their tips, clear white gaps between the twigs, irregular outline wider at the top than at the bottom, dark green leaves with slightly lighter olive green edges, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, muted natural colors, even flat diffuse lighting, no cast shadows, isolated on pure white background, no text, no snow
+seed: 77319
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 34aa0764-bf0d-4e53-8947-13fb01479b99
+origine: cand1
+file: comfy/output/34aa0764_000.png

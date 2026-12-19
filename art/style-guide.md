@@ -99,6 +99,7 @@ Manici/impugnature standard: `brown wooden handle wrapped in leather straps with
 
 - `items/tools` — piccone, accetta, … (strumenti per raccogliere risorse)
 - `items/weapons` — armi
+- `items/resources` — materiali (prefisso `res`); `items/consumables` — oggetti che si usano dallo Zaino, come unguento e bende (prefisso `con`, dal 2026-12-19). Senza modello 3D: icona dal concept (`tools/icon_from_concept.py`)
 - `items/wear` — vestiti e armature indossabili (slot testa, torso, mani, gambe, piedi), raggruppati per outfit (`items/wear/<outfit>/`); concept = outfit intero sul PG con `FRAMING_WEAR`, file `wear_outfit_<outfit>_concept_vNN.png`. Dentro un outfit materiali e colori restano coerenti tra i capi
 - `creatures` — nemici e animali (prefisso `creature`): concept con `FRAMING` di 3/4 di profilo, in piedi su 4 zampe separate e bocca chiusa (base per scheletro e animazioni); niente icona
 - `environment/trees`, `environment/plants` (erba, cespugli), `environment/rocks`, `environment/ores` (minerali)

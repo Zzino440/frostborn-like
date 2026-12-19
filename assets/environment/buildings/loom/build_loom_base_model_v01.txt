@@ -1,0 +1,9 @@
+origine: art/concept/environment/buildings/loom/build_loom_base_concept_v02.png
+cand3 (Tripo): Tripo Studio image_to_model Smart Mesh P2 (Nexus-v2.0-20260801), quad, face_limit 1200, symmetry, texture 2K + PBR (~115 crediti Tripo)
+task: 01a28e1b-f674-7bc0-a153-ac1c1de3eace, modello 01a28e1c-80d6-7be3-bb1a-f361f5684d5e, export glb 2048
+file: comfy/output/tripo/build_loom_v02_p2.glb
+finitura: finish_model.py 1.6 --no-upright; slim_model.py --tex 512
+risultato: 2117 tris, 1,03 x 1,22 x 1,60 m, 3 texture 512 JPEG
+stoffa: art/blender/environment/buildings/loom/clean_cloth.py (parti chiare portate al beige del lino 1.07,1.0,0.88 e chiazze spianate al 30%: Tripo aveva dipinto macchie azzurre, gialle e grigie; richiesta dell'utente del 2026-12-19)
+scena: game/systems/building/pieces/build_loom.tscn, Shape0 0,78 x 1,2 x 0,9 m (~75%), Reach 1,05 x 1,2 x 1,25 m
+approvato: dall'anteprima il 2026-12-19

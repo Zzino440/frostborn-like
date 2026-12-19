@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/consumables/bandage/con_bandage_base_icon_v01.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"con_bandage_base"
+display_name = "Bende"
+description = "Si fanno a mano nel Crafting con 2 tessuti e 1 fune. Usate curano 50."
+max_stack = 20
+heal = 50.0
+icon = ExtResource("2")

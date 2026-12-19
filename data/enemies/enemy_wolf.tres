@@ -12,6 +12,8 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_howl.tres" id="s_howl"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_steps.tres" id="s_steps"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="bone"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
 
 [sub_resource type="Resource" id="bite"]
 script = ExtResource("2")
@@ -34,7 +36,11 @@ attack_interval = 1.6
 windup = 0.38
 drops = Dictionary[ExtResource("6"), int]({
 ExtResource("3"): 1,
-ExtResource("4"): 1
+ExtResource("4"): 1,
+ExtResource("bone"): 2
+})
+chance_drops = Dictionary[ExtResource("6"), float]({
+ExtResource("rope"): 0.4
 })
 alert_sound = ExtResource("s_alert")
 attack_sound = ExtResource("s_bite")

@@ -230,7 +230,8 @@ func _make_slots() -> void:
 		var slot := Button.new()
 		slot.custom_minimum_size = Vector2(88, 88)
 		slot.focus_mode = Control.FOCUS_NONE
-		slot.icon = piece.icon
+		var furniture_item: ItemData = piece.cost.keys()[0] if _is_furniture(piece) else null
+		slot.icon = furniture_item.icon if furniture_item and furniture_item.icon else piece.icon   # arredi: la stessa icona dello zaino
 		slot.expand_icon = true
 		slot.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		slot.tooltip_text = piece.display_name

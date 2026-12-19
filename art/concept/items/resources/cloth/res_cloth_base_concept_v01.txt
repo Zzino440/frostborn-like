@@ -1,0 +1,8 @@
+a single neatly folded piece of rough hand-woven linen cloth, a flat square folded in layers, pale undyed beige-grey fabric with a clearly visible coarse criss-cross weave and a slightly frayed edge, only one folded cloth, no pattern, no embroidery, no stack of many cloths, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 71496
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 8e0817f0-76de-42eb-bf44-2557ecc7325b
+origine: cand3
+file: comfy/output/8e0817f0_002.png

@@ -1,0 +1,7 @@
+origine: concept art/concept/environment/plants/berry_bush/plant_berry_bush_base_concept_v01.png
+rametto: Klein t2i art/_inbox/plant_berry_bush_sprig/prompt.txt, seed 77319, prompt_id 34aa0764, cand1 (file: plant_berry_bush_sprig_00001_.png)
+fronde: tools/blender/make_bush_boughs.py --sprig art/concept/environment/plants/berry_bush/plant_berry_bush_sprig_texture_v01.png --twig/--bark texture del pino v01 --shell art/blender/environment/plants/bush/plant_bush_shell_v01.glb --fronds 260 --fronds-only --seed 1 (come il ginepro v02)
+bacche: tools/blender/add_berries.py --shell <stessa cupola> --clusters 36 --per 3 --radius 0.026 --offset 0.05 --color 0.32,0.015,0.02 (nella texture le bacche del rametto sparivano)
+cand1: berry_cand1.glb, 3870 tris, 1,30 x 1,24 x 0,66 m, atlante 1024x512 + materiale berry_leaf
+scena: game/world/pickup/pickup_berry_bush.tscn (scala 0,55); import con tools/godot/import_vegetation.gd
+approvato: dall'anteprima il 2026-12-19

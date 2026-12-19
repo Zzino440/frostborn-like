@@ -1,0 +1,8 @@
+a single lump of hardened pine resin, a rounded irregular glossy blob of deep golden amber and orange tree sap with small drips and bubbles, two tiny brown pine needles stuck on its surface, solid and opaque at the base, only one lump, no light source, no fire, no glow, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 71385
+batch: 4
+workflow: klein4b_t2i
+prompt_id: f522c871-b0a7-4525-a4bd-338c53f2ff12
+origine: cand1
+file: comfy/output/f522c871_000.png

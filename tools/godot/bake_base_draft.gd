@@ -18,6 +18,10 @@ extends SceneTree
 ## Con `-- --plot-props` rimette dentro il recinto qualche pino, roccia e raccoglibile (nodi `Plot…`, rifatti da capo a ogni
 ## lancio), lontano dalla casetta iniziale e dal punto di partenza: si tagliano e ci si costruisce sopra. Da rilanciare
 ## dopo `--plot` e dopo `--pickups` (che rifà tutti i raccoglibili); poi `--plants` e `--contact`.
+## Con `-- --fibers` aggiunge ciuffi di fibre (vicino ai pini, dove crescono le felci) e cespugli di bacche, fuori e dentro
+## il recinto (nodi `Fiber…`, `Berry…`, `PlotFiber…`, `PlotBerry…` in Props/Pickups, rifatti da capo a ogni lancio), senza
+## toccare rami e sassi (il salvataggio li riconosce dalla posizione). Da rilanciare dopo `--pickups` e `--plot-props`;
+## poi `--plants` (le felci si scostano) e settle_base.gd (docs/gameplay.md → «Materiali stratificati, fase A»).
 ## Dopo ogni lancio che cambia il terreno o rimette oggetti: tools/godot/settle_base.gd (oggetti e felci alla quota vera,
 ## raccoglibili inclinati sui pendii), poi tools/godot/test_ground.gd → GROUND ok.
 
@@ -31,6 +35,8 @@ const TREES := {
 const ROCK := preload("res://game/world/rock/rock.tscn")
 const PICKUP_BRANCH := preload("res://game/world/pickup/pickup_branch.tscn")
 const PICKUP_STONE := preload("res://game/world/pickup/pickup_stone.tscn")
+const PICKUP_FIBER := preload("res://game/world/pickup/pickup_fiber.tscn")
+const PICKUP_BERRY := preload("res://game/world/pickup/pickup_berry_bush.tscn")
 const GRASS := 0
 const DIRT := 1
 const FOREST := 2
@@ -63,6 +69,11 @@ const PLOT_ROCKS := 3
 const PLOT_PICKUPS := 8
 const PLOT_EDGE := 1.5            ## distanza minima dal bordo del recinto
 const HOUSE_FREE := Rect2(-3, -3, 10, 10)
+## Ciuffi di fibre e cespugli di bacche (`--fibers`): fuori dal recinto e dentro.
+const FIBERS := 20
+const BERRIES := 6
+const PLOT_FIBERS := 3
+const PLOT_BERRIES := 1
 ## Manichini appena fuori dal lato sud del recinto, davanti al PG.
 const DUMMY_SPOTS := [Vector3(-3, 0, 11.5), Vector3(0, 0, 12.2), Vector3(3, 0, 11.5)]
 
@@ -120,6 +131,13 @@ func _initialize() -> void:
 		var terrain: Terrain3D = scene.get_node("Terrain3D")
 		_place_ferns(scene, terrain)
 		terrain.data.save_directory(DATA_DIR)
+		quit()
+		return
+	if "--fibers" in OS.get_cmdline_user_args():
+		var scene: Node3D = load(SCENE).instantiate()
+		root.add_child(scene)
+		await process_frame
+		_write_fibers(scene)
 		quit()
 		return
 	if "--pickups" in OS.get_cmdline_user_args():
@@ -573,3 +591,75 @@ func _add(parent: Node, owner_node: Node, scene: PackedScene, pos: Vector3, yaw:
 	n.owner = owner_node
 	n.name = "%s%d" % [n.name, parent.get_child_count()]
 	n.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(scale), pos)
+
+
+## Ciuffi e cespugli scritti nel testo di base.tscn (come `_write_plot_props`): via quelli di prima, poi i nuovi in coda.
+## I ciuffi a 1,5–4 m da un pino (dove `_place_ferns` mette più felci), i cespugli ovunque; mai addosso a tronchi, rocce,
+## altri raccoglibili, punto di partenza e casetta iniziale.
+func _write_fibers(base: Node3D) -> void:
+	var data: Terrain3DData = base.get_node("Terrain3D").data
+	var kinds := ["Fiber", "Berry", "PlotFiber", "PlotBerry"]
+	var taken: Array[Vector3] = [SPAWN]
+	var trees: Array[Vector3] = []
+	for c: Node3D in base.get_node("Props/Trees").get_children():
+		trees.append(c.position)
+		taken.append(c.position)
+	for c: Node3D in base.get_node("Props/Rocks").get_children():
+		taken.append(c.position)
+	for c: Node3D in base.get_node("Props/Pickups").get_children():
+		if not kinds.any(func(k: String) -> bool: return c.name.begins_with(k)):
+			taken.append(c.position)
+	var blocks: PackedStringArray = []
+	var ext_done := false
+	for block in FileAccess.get_file_as_string(SCENE).strip_edges().split("\n\n"):
+		var head := block.get_slice("\n", 0)
+		if "parent=\"Props/Pickups\"" in head and kinds.any(func(k: String) -> bool: return head.begins_with("[node name=\"" + k)):
+			continue
+		if block.begins_with("[ext_resource"):
+			var lines: PackedStringArray = []
+			for line in block.split("\n"):
+				if not ("pickup_fiber.tscn" in line or "pickup_berry_bush.tscn" in line):
+					lines.append(line)
+			block = "\n".join(lines)
+		if block.begins_with("[ext_resource") and not ext_done:
+			ext_done = true
+			var lines := block.split("\n")
+			lines.append("[ext_resource type=\"PackedScene\" path=\"%s\" id=\"pickup_fiber\"]" % PICKUP_FIBER.resource_path)
+			lines.append("[ext_resource type=\"PackedScene\" path=\"%s\" id=\"pickup_berry\"]" % PICKUP_BERRY.resource_path)
+			block = "\n".join(lines)
+		blocks.append(block)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 11
+	var count := 0
+	for l in [["Fiber", "pickup_fiber", FIBERS, false], ["Berry", "pickup_berry", BERRIES, false],
+			["PlotFiber", "pickup_fiber", PLOT_FIBERS, true], ["PlotBerry", "pickup_berry", PLOT_BERRIES, true]]:
+		var placed := 0
+		var tries := 0
+		while placed < l[2] and tries < 4000:
+			tries += 1
+			var p: Vector3
+			if l[3]:
+				p = Vector3(rng.randf_range(PLOT_CENTER.x - PLOT_HALF + PLOT_EDGE, PLOT_CENTER.x + PLOT_HALF - PLOT_EDGE), 0,
+						rng.randf_range(PLOT_CENTER.z - PLOT_HALF + PLOT_EDGE, PLOT_CENTER.z + PLOT_HALF - PLOT_EDGE))
+				if HOUSE_FREE.has_point(Vector2(p.x, p.z)):
+					continue
+			else:
+				if l[1] == "pickup_fiber":
+					var a := rng.randf() * TAU
+					p = trees[rng.randi() % trees.size()] + Vector3(cos(a), 0, sin(a)) * rng.randf_range(1.5, 4.0)
+				else:
+					p = Vector3(rng.randf_range(-PLACE_HALF, PLACE_HALF), 0, rng.randf_range(-PLACE_HALF, PLACE_HALF))
+				if absf(p.x) > PLACE_HALF or absf(p.z) > PLACE_HALF or _plot_dist(p.x, p.z) <= PLOT_CLEAR:
+					continue
+			if taken.any(func(q: Vector3) -> bool: return Vector2(q.x - p.x, q.z - p.z).length() < 1.3):
+				continue
+			p.y = Ground.height(data, p)
+			taken.append(p)
+			placed += 1
+			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.85, 1.15))
+			blocks.append("[node name=\"%s%d\" parent=\"Props/Pickups\" instance=ExtResource(\"%s\")]\n" % [l[0], placed, l[1]]
+					+ "transform = Transform3D(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)" % [
+					b.x.x, b.y.x, b.z.x, b.x.y, b.y.y, b.z.y, b.x.z, b.y.z, b.z.z, p.x, p.y, p.z])
+		count += placed
+	FileAccess.open(SCENE, FileAccess.WRITE).store_string("\n\n".join(blocks) + "\n")
+	print("Base: %d ciuffi e cespugli scritti in %s" % [count, SCENE])

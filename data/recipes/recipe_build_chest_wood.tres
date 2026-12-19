@@ -3,13 +3,16 @@
 [ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
 [ext_resource type="Resource" path="res://data/items/build/build_chest_wood.tres" id="r"]
-[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="1"]
-
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fiber_base.tres" id="fiber"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
 
 [resource]
 script = ExtResource("s")
 result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
-ExtResource("1"): 15
+ExtResource("wood"): 10,
+ExtResource("fiber"): 4,
+ExtResource("rope"): 1
 })
 craft_time = 3.0

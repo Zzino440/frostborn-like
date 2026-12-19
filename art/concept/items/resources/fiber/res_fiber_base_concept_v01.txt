@@ -1,0 +1,8 @@
+a single small bundle of raw dried plant fibers, many long thin fibrous strands of pale straw-yellow and dull grey-green wild grass and nettle fiber gathered together and tied around the middle with a twist of the same fibers, loose frayed ends fanning out at both ends, only one bundle, no rope coil, no basket, no flowers, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 71237
+batch: 4
+workflow: klein4b_t2i
+prompt_id: d06353d9-3312-4ace-b4cc-c4acbf476281
+origine: cand3
+file: comfy/output/d06353d9_002.png

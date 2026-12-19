@@ -1,0 +1,8 @@
+# giro 2 (struttura dalla reference dell'utente: telaio squadrato su base a slitta, pannello di stoffa ben visibile)
+a sturdy compact upright weaving loom for a viking base, a rectangular frame of thick squared dark brown timber beams, two thick upright posts leaning slightly backwards, standing on a low heavy rectangular wooden base frame made of two long flat feet joined by crossbeams like a sled, a thick round top beam with a roll of pale cloth wound on it, a large flat panel of half-woven pale beige linen cloth stretched tight inside the frame and filling the upper half of it, many vertical pale warp threads running down from the cloth to a lower wooden crossbar, wooden pegs and dark iron brackets at the joints, chest height, wider than deep, solid blocky readable shape, no hanging weights, no stool, no basket, no person, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+seed: 76243
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 9ec82a7d-265c-4736-8d52-672237ccb5d2
+origine: cand2
+file: comfy/output/9ec82a7d_001.png

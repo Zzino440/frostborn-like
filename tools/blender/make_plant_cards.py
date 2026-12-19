@@ -3,6 +3,7 @@
 Uso (Blender headless):
   blender.exe --background --factory-startup --python tools/blender/make_plant_cards.py -- <out.glb>
       --kind grass|fern --tex <texture.png su fondo bianco> [--height 0.5] [--cards N] [--seed N] [--sat 1.7] [--gain 0.85]
+      [--tilt 18,35] [--arch 15,30] [--foot 0.35]   (solo grass: inclinazione dalla verticale e piega, gradi min,max)
 
 grass = ciuffo visto di lato (texture col piede in basso): cards in piedi ma inclinate verso l'esterno a ventaglio,
         piegate ad arco; dalla camera a 55° non si leggono come linee (le cards verticali incrociate sì).
@@ -35,6 +36,9 @@ rng = np.random.default_rng(int(arg("--seed", "1")))
 TEX = 512
 SAT = float(arg("--sat", "1.7"))
 GAIN = float(arg("--gain", "0.85"))
+TILT = [float(x) for x in arg("--tilt", "18,35").split(",")]  # texture di un ciuffo intero: quasi dritte (es. 4,9)
+ARCH = [float(x) for x in arg("--arch", "15,30").split(",")]
+FOOT = float(arg("--foot", "0.35"))  # larghezza al piede (1 = piano largo uguale: la texture non si deforma)
 Z = Vector((0, 0, 1))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -92,7 +96,7 @@ def card(yaw, tilt0, arch, L, W, seg=3, lift=0.0):
         p = p + (out_d * math.sin(a) + Z * math.cos(a)) * (L / seg)
     rows = []
     for i, c in enumerate(pts):
-        w = W * (0.35 + 0.65 * min(1.0, i / max(1, seg - 1)))  # stretta al piede: il ciuffo nasce da un punto
+        w = W * (FOOT + (1 - FOOT) * min(1.0, i / max(1, seg - 1)))  # stretta al piede: il ciuffo nasce da un punto
         row = []
         for sgn in (-1, 1):
             v = bm.verts.new(c + side * (sgn * w / 2))
@@ -112,7 +116,7 @@ for k in range(N):
     yaw = ph + 2 * math.pi * k / N + rng.normal(0, 0.25)
     if KIND == "grass":  # in piedi, aperte a ventaglio, la cima ricade un po'
         L = H * rng.uniform(0.85, 1.1)
-        card(yaw, math.radians(rng.uniform(18, 35)), math.radians(rng.uniform(15, 30)), L, L * aspect * 0.8)
+        card(yaw, math.radians(rng.uniform(*TILT)), math.radians(rng.uniform(*ARCH)), L, L * aspect * 0.8)
     else:  # fronde: salgono ripide dal centro e ricadono ad arco fin quasi a terra
         L = H * 1.35 * rng.uniform(0.8, 1.1)
         card(yaw, math.radians(rng.uniform(15, 30)), math.radians(rng.uniform(40, 55)), L, L * aspect, seg=4, lift=0.02)

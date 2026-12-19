@@ -356,7 +356,11 @@ func _on_died() -> void:
 	_anim.play(clip_dead, 0.15)
 	_play(data.death_sound, self)           # guaito, caduta a 0,68 s, lamento
 	create_tween().tween_property(_model, "position:y", -DEAD_DROP, 0.4).set_delay(0.5)   # mentre tocca terra
-	_become_corpse(data.drops)
+	var items := data.drops.duplicate()   # la risorsa è condivisa: il tiro va su una copia
+	for item in data.chance_drops:
+		if randf() < data.chance_drops[item]:
+			items[item] = items.get(item, 0) + 1
+	_become_corpse(items)
 	state_changed.emit()
 
 

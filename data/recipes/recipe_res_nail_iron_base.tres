@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="ingot"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="wood"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+result_quantity = 4
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("ingot"): 1,
+ExtResource("wood"): 1
+})
+craft_time = 90.0
+station = &"forge"
+queued = true

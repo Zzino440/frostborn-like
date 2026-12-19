@@ -1,0 +1,8 @@
+a single long animal leg bone, pale weathered ivory-yellow bone with knobbly rounded joint ends at both ends and a straight slightly curved shaft, small cracks and stains, clean, no meat, no blood, no skull, only one bone, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 71311
+batch: 4
+workflow: klein4b_t2i
+prompt_id: ed29bae8-2909-49f5-a26b-a5b31c4a2019
+origine: cand1
+file: comfy/output/ed29bae8_000.png

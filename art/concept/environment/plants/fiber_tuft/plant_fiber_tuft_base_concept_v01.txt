@@ -1,0 +1,8 @@
+a small tuft of tall wild fiber grass, a dense upright clump of long thin straight blades and stalks of pale straw-yellow and dull grey-green growing from one tight base and fanning out slightly at the top, about knee height, a few dry broken bent tips, clearly a grass tuft and not a fern, no fronds, no flowers, no seeds, simple chunky shape, no ground, no soil, no cast shadow on the floor, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+seed: 75113
+batch: 4
+workflow: klein4b_t2i
+prompt_id: dd580255-a61b-4371-aa60-effe39c73566
+origine: cand1
+file: comfy/output/dd580255_000.png

@@ -362,7 +362,7 @@ func _refresh() -> void:
 		return
 	_action.disabled = item == null or not (item.can_equip() or item.can_wear() or item.can_use())   # sempre visibile, spento se non vale
 	_action.text = "Indossa" if item and item.can_wear() else "Impugna" if item and item.can_equip() \
-			else "Mangia" if item and item.can_use() else "Usa"
+			else "Mangia" if item and item.can_use() and not String(item.id).begins_with("con_") else "Usa"   # con_ = unguento, bende
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	_sync_preview()
 

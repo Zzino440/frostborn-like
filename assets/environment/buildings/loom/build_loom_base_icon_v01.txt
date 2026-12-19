@@ -1,0 +1,4 @@
+origine: art/blender/environment/buildings/loom/build_loom_base_model_v01_hires.glb (Tripo grezzo 2048 + finish_model 1.6 --no-upright + clean_cloth.py)
+script: tools/blender/render_icon.py --prop (arredi della base)
+risultato: 256x256 PNG RGBA
+approvata: 2026-12-19

@@ -1,0 +1,4 @@
+Origine: concept art/concept/items/consumables/bandage/con_bandage_base_concept_v01.png (niente modello 3D: va dritto nello zaino o sta nei contenitori; regola di CLAUDE.md)
+Maschera: ComfyUI LoadBackgroundRemovalModel (birefnet) -> RemoveBackground -> MaskToImage, file: comfy output frostborn-like/con_bandage_icon_mask_00001_.png
+Script: python tools/icon_from_concept.py <concept> <maschera> <out> (margine 5%)
+Risultato: 256x256 PNG RGBA

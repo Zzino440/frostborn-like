@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/crafting_station.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/loom/build_loom_base_model_v01.glb" id="2"]
+[ext_resource type="AudioStream" path="res://game/systems/crafting/craft_work_bench.tres" id="3"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_res_cloth_base.tres" id="r_cloth"]
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="r_script"]
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.05, 1.2, 1.25)
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(0.78, 1.2, 0.9)
+
+[node name="Loom" type="StaticBody3D"]
+script = ExtResource("1")
+station = &"loom"
+work_sound = ExtResource("3")
+work_beat = Vector2(0.75, 1.05)
+title = "Telaio"
+recipes = Array[ExtResource("r_script")]([ExtResource("r_cloth")])
+metadata/surface = &"wood"
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("shape0")
+
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("reach")
+disabled = true

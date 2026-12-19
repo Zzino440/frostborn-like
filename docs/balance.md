@@ -38,6 +38,10 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Minerale di ferro | 40 s | 1–2 giacimenti a visita in Pietraia (4 minerale l'uno: 4 colpi × 1, scelta dell'utente del 2026-12-18; erano 8 a 20 s), lupi |
 | Minerale di rame | 25 s (provvisorio) | zone arancioni |
 | Pelle di lupo | 45 s | un lupo |
+| Fibre, bacche | 3 s | ciuffi e cespugli a mano, 2 pezzi a tocco (2026-12-19) |
+| Ossa | 20 s | 2 a lupo, insieme a pelle e carne |
+| Resina, rottami di ferro | 20 s | solo bauli delle rovine (bosco; Pietraia): metà di un minerale, un premio e non una scorciatoia |
+| Strisce di pelle | 15 s | bauli della Pietraia; stesso prezzo della strada del banco (1 cuoio, 45 s → 3) |
 
 ## Regole
 
@@ -48,7 +52,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 5. **Zone**: un ingresso dà ~1/3 di zaino del materiale tipico della zona. Bosco di pini: pini fitti, 6 rocce, 15 raccoglibili. Pietraia: 1–2 giacimenti di ferro (decisione dell'altra sessione, `docs/world.md` → «Pietraia, cosa la distingue»).
 6. **Traguardi**: il lavoro attivo è circa metà del tempo di gioco (il resto è camminare, esplorare, combattere, aspettare); le fasce in `balance_report.gd` sono quindi la metà del ritmo.
 
-## Numeri (2026-12-18)
+## Numeri (2026-12-18, materiali stratificati dal 2026-12-19)
 
 | Cosa | Costo | Tempo | Attivo |
 |---|---|---|---|
@@ -57,25 +61,33 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Lancia | 6 legna + 2 pietra | 2,5 s | 36 s |
 | Pavimento / muro di legno (anche porta e finestra) | 4 / 6 legna | — | 18 / 27 s |
 | Pavimento / muro di assi (livello 2) | 4 / 6 assi | — | 36 / 54 s |
-| Baule | 15 legna | 3 s | 68 s |
-| Banco | 25 legna + 10 pietra | 4 s | 158 s |
-| Fucina | 10 legna + 30 pietra | 4 s | 180 s |
+| Pavimento di assi / muro di assi (livello 2; muro anche porta e finestra) | 4 assi / 4 assi + 1 chiodo (era 6 assi) | — | 36 / 58 s (era 54) |
+| Baule | 10 legna + 4 fibre + 1 fune (era 15 legna) | 3 s | 66 s (era 68) |
+| Banco | 20 legna + 8 pietra + 4 fune (era 25 + 10) | 4 s | 162 s (era 158) |
+| Fucina | 8 legna + 16 pietra + 2 minerale di ferro (era 10 + 30): dopo la prima Pietraia | 4 s | 188 s (era 180) |
+| Telaio | 10 assi + 6 pietra + 4 fune + 1 lingotto | 4 s | 238 s |
+| Fune (a mano) | 3 fibre → 1 | 2,5 s | 9 s |
+| Unguento / bende (a mano) | 2 fibre + 2 bacche / 2 tessuto + 1 fune | 2,5 s | 12 / 21 s |
+| Tessuto (telaio) | 2 fibre → 1 | 10 s | 6 s |
+| Strisce di pelle (banco) | 1 cuoio → 3 | 45 s | 15 s |
+| Chiodi (fucina) | 1 lingotto + 1 legna → 4 | 90 s | 22 s |
+| Lingotto dai rottami (fucina) | 4 rottami + 1 legna → 1 (seconda strada) | 90 s | 85 s |
 | Assi (banco) | 2 legna → 1 | 15 s | 9 s |
 | Cuoio (banco) | 1 pelle → 1 | 60 s | 45 s |
 | Lingotto (fucina) | 2 minerale + 1 legna → 1 (erano 3 fino al 2026-12-18: con 4 minerale a roccia il piccone di ferro usciva di fascia) | 90 s | 85 s |
-| Piccone / accetta di ferro | 5 lingotti + 3 legna + 2 cuoio | 4 s | 526 s |
-| Spada di ferro | 6 lingotti + 2 cuoio | 5 s | 597 s |
+| Piccone / accetta di ferro | 4 lingotti + 2 assi + 4 chiodi + 4 strisce di pelle (era 5 lingotti + 3 legna + 2 cuoio) | 4 s | 505 s (era 526) |
+| Spada di ferro | 5 lingotti + 1 asse + 4 chiodi + 4 strisce di pelle (era 6 lingotti + 2 cuoio) | 5 s | 581 s (era 597) |
 
-Traguardi (lavoro attivo, `balance_report.gd` → `BALANCE ok`): attrezzi di pietra 2 min, stanza 2×2 e baule 5,9 min, banco e fucina 5,6 min, piccone di ferro 8,8 min (+ 7,5 min di fucina), set di ferro 18,7 min (dal 2026-12-18, ferro a 4 per roccia e lingotto a 2 minerale). (Il 2026-12-18 provati costi ×3–5 e +30%: troppo, tornati a questi.)
+Traguardi (lavoro attivo, `balance_report.gd` → `BALANCE ok`): attrezzi di pietra 2 min, stanza 2×2 e baule 5,9 min, banco e fucina 5,8 min (la fucina dopo la prima Pietraia), piccone di ferro 8,4 min (+ fucina), telaio e 2 bende 4,7 min (traguardo nuovo, fascia 3–8), set di ferro 18,1 min (2026-12-19; costi attivi tutti entro ±10% di prima). Nel conto la seconda strada del lingotto (rottami) non sostituisce la prima: stesso costo, 85 s. (Il 2026-12-18 provati costi ×3–5 e +30%: troppo, tornati a questi.)
 
 ## Bottino delle rovine (2026-12-18)
 
-Baule nel 35% delle rovine (1–2 a visita, `docs/world.md` → «Mappe più vive»): ~0,5 bauli a visita. Solo risorse lavorate (il valore è il lavoro attivo più l'attesa alla stazione risparmiata), e solo di materiali della zona (regola 2: niente ferro né cuoio prima della Pietraia).
+Baule nel 35% delle rovine (1–2 a visita, `docs/world.md` → «Mappe più vive»): ~0,5 bauli a visita. Risorse lavorate (il valore è il lavoro attivo più l'attesa alla stazione risparmiata) e, dal 2026-12-19, i materiali che si trovano **solo** qui (resina, rottami di ferro, strisce di pelle); sempre solo materiali della zona (regola 2: niente ferro né cuoio prima della Pietraia).
 
 | Zona | Dentro | Valore medio di un baule | A visita |
 |---|---|---|---|
-| Bosco di pini | 2–4 assi | 27 s attivi (+45 s di banco) | ~14 s |
-| Pietraia | 2–4 assi; cuoio 1 al 40%; lingotto 1 al 15% | 55 s attivi (+~90 s di stazioni), al massimo 146 s | ~29 s |
+| Bosco di pini | 2–4 assi; resina 1–2 al 60% (dal 2026-12-19) | 45 s attivi (+45 s di banco) | ~23 s |
+| Pietraia | 2–4 assi; strisce di pelle 2–3 al 40% (al posto del cuoio, dal 2026-12-19); rottami di ferro 2–4 al 45%; lingotto 1 al 15% | 82 s attivi (+~90 s di stazioni), al massimo 246 s | ~41 s |
 
 Una visita rende diversi minuti di lavoro attivo nel materiale della zona: il baule ne è pochi punti percentuali, un premio per la deviazione e non una scorciatoia. Tabelle in `ZoneProps` delle scene delle zone.
 

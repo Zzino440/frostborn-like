@@ -9,6 +9,7 @@ extends SceneTree
 const SAVE := "user://test_upgrade/character.json"
 const WOOD: ItemData = preload("res://data/items/resources/res_wood_base.tres")
 const PLANK: ItemData = preload("res://data/items/resources/res_plank_base.tres")
+const NAIL: ItemData = preload("res://data/items/resources/res_nail_iron_base.tres")
 const WALL: Resource = preload("res://data/build/build_wall_wood.tres")
 const WALL_LOG: Resource = preload("res://data/build/build_wall_log.tres")
 const FLOOR_PLANK: Resource = preload("res://data/build/build_floor_plank.tres")
@@ -58,7 +59,10 @@ func _run() -> void:
 	_check(panel._upgrade_button.disabled, "col solo legno: Potenzia spento")
 	_player.inventory.add_item(PLANK, 10)
 	panel._refresh()
-	_check(not panel._upgrade_button.disabled, "con 10 assi: Potenzia acceso")
+	_check(panel._upgrade_button.disabled, "con le sole assi: Potenzia spento (servono i chiodi)")
+	_player.inventory.add_item(NAIL, 1)
+	panel._refresh()
+	_check(not panel._upgrade_button.disabled, "con 10 assi e 1 chiodo: Potenzia acceso")
 	var old: Node3D = plot.node_at(edge)
 	var where: Transform3D = old.global_transform
 	panel._on_upgrade()
@@ -67,11 +71,13 @@ func _run() -> void:
 	_check(now != old and now.get_meta(&"piece") == WALL_LOG, "potenziato: c'è il muro di tronchi")
 	_check(now.global_transform.is_equal_approx(where), "stesso posto e verso")
 	_check(not is_instance_valid(old), "il muro di prima non c'è più")
-	_check(_player.inventory.get_item_count(PLANK) == 7 and _player.inventory.get_item_count(WOOD) == 10,
-			"tolte 3 assi, il legno resta (assi %d)" % _player.inventory.get_item_count(PLANK))
+	_check(_player.inventory.get_item_count(PLANK) == 10 - WALL_LOG.cost[PLANK] and not _player.inventory.has_item(NAIL)
+			and _player.inventory.get_item_count(WOOD) == 10,
+			"tolte %d assi e il chiodo, il legno resta (assi %d)" % [WALL_LOG.cost[PLANK], _player.inventory.get_item_count(PLANK)])
 	_check(panel._target == edge and not panel._upgrade_button.visible, "resta scelto; all'ultimo livello niente Potenzia")
-	_check(plot.refund(edge).get(WOOD, 0) == 3 and plot.refund(edge).get(PLANK, 0) == 3,
-			"smantellando tornano 3 legno + 3 assi (%s)" % plot.refund(edge))
+	_check(plot.refund(edge).get(WOOD, 0) == WALL.cost[WOOD] and plot.refund(edge).get(PLANK, 0) == WALL_LOG.cost[PLANK]
+			and plot.refund(edge).get(NAIL, 0) == WALL_LOG.cost[NAIL],
+			"smantellando torna il costo dei due livelli (%s)" % plot.refund(edge))
 	panel._set_target(null)
 	panel.hide()
 

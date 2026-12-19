@@ -13,6 +13,7 @@ extends Resource
 @export var attack_interval := 1.6     ## secondi tra l'inizio di un morso e il successivo
 @export var windup := 0.38             ## secondi dall'inizio della clip del morso all'impatto
 @export var drops: Dictionary[ItemData, int] = {}   ## bottino nel cadavere
+@export var chance_drops: Dictionary[ItemData, float] = {}   ## in più nel cadavere, 1 pezzo con questa probabilità (0–1)
 @export_group("Suoni")                 ## bus SFX; docs/gameplay.md → «Suoni del lupo»
 @export var alert_sound: AudioStream    ## ti avvista e parte (ringhio)
 @export var attack_sound: AudioStream   ## parte col morso, impatto a `windup`

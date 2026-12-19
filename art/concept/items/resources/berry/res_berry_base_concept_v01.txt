@@ -1,0 +1,8 @@
+a small cluster of wild lingonberries on one short woody twig, eight small round glossy dark red berries with a few small oval leathery dark green leaves, only one twig, no bowl, no basket, no other fruits, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 71274
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 756fac5c-c653-4f75-bdd5-5e3d02566acf
+origine: cand3
+file: comfy/output/756fac5c_002.png

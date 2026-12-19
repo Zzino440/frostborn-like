@@ -1,0 +1,30 @@
+# giro 3 (reference dell'utente: due rotoli legati da una fascia con un segno rosso; croce rossa evitata, emblema protetto)
+a bundle of two rolled linen bandages: two thick rolls of off-white coarse linen gauze lying horizontally side by side and touching, both rolls the same size with the spiral end of each roll visible on the side, held together by one wide band of pale beige cloth wrapped around the middle of both rolls, the end of the band hanging loose with a frayed edge, a small dark red stitched rune mark sewn on the front of the band, clean, no blood, no herbs, no flowers, no cardboard tube, no hole in the middle of the rolls, no cross symbol, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+seed: 73119
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 16c7d171-47e6-4e54-89db-d87990a4d562
+
+# giro 2 (giro 1 scartato dall'utente: non sembrava una medicazione)
+a healer's field dressing: a thick roll of off-white linen bandage tied around with a thin brown twine cord in a small knot, a small bunch of dried healing herbs with tiny white yarrow flowers tucked under the twine, the loose end of the bandage unrolled in front and folded into a small pad with a faint pale green herbal stain in the middle, clean, no blood, no paper, no cardboard tube, no hole in the middle of the roll, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+seed: 72811
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 87b6f3a6-b4f3-48f2-b6d8-1ae6c2a28c1a
+
+# giro 1
+a single rolled linen bandage, a tight thick roll of pale off-white coarse woven cloth strip with the loose end partly unrolled and lying flat in front of the roll, visible weave texture and slightly frayed edges, clean, no blood, no pins, no box, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable natural materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view seen slightly from above, soft studio lighting, no cast shadow, isolated on plain light grey background, no text, no snow, no ice, no glow, clean silhouette
+
+seed: 71607
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 3dac54ee-a522-4d22-a35a-7c20ffc2d650
+file: ComfyUI-Shared/output/frostborn-like/con_bandage_0000N_.png
+
+# ritocco approvato (2026-12-19): edit Klein di giro 3 cand2 (seed 73119), croce rossa sulla fascia
+edit prompt: Keep exactly the same two rolled linen bandages, the same beige cloth band, the same colors, lighting, angle and background. Replace the small dark red stitched mark on the front of the beige band with one big bold bright red cross, a simple plus sign with four equal arms, painted flat on the beige band, centered on the band and filling most of its width, clearly visible. Nothing else changes, no other marks, no text.
+edit seed: 74001
+workflow: klein4b_edit
+prompt_id: 55051a2f-be7d-4c77-9711-1aca218238ed
+origine: giro 3 cand2 + edit 2a
+file: comfy/output/55051a2f_000.png

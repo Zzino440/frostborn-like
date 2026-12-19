@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/resources/rope/res_rope_base_icon_v01.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"res_rope_base"
+display_name = "Fune"
+description = "Si intreccia a mano nel Crafting con 3 fibre; a volte la lascia un lupo. Serve per baule, banco, telaio e bende."
+max_stack = 100
+icon = ExtResource("2")

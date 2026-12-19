@@ -36,8 +36,8 @@ func _run() -> void:
 
 	# 1. Crafting: ricetta senza stazione (pannello C), il banco finisce nello zaino
 	_check(RECIPE.station == &"" and RECIPE in crafting.recipes, "ricetta del banco nel pannello C")
-	_player.inventory.add_item(WOOD, RECIPE.ingredients[WOOD])
-	_player.inventory.add_item(STONE, RECIPE.ingredients[STONE])
+	for item in RECIPE.ingredients:   # legna, pietra e fune (docs/gameplay.md → «Materiali stratificati, fase A»)
+		_player.inventory.add_item(item, RECIPE.ingredients[item])
 	var wood: int = _player.inventory.get_item_count(WOOD)
 	_check(CRAFTING.craft(RECIPE, _player.inventory), "banco creato")
 	_check(_player.inventory.get_item_count(BENCH_ITEM) == 1 and _player.inventory.get_item_count(WOOD) == wood - RECIPE.ingredients[WOOD],

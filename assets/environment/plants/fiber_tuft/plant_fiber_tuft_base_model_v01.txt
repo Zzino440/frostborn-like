@@ -1,0 +1,5 @@
+origine: concept art/concept/environment/plants/fiber_tuft/plant_fiber_tuft_base_concept_v01.png, fondo grigio tolto (riempimento dai bordi + ombra a terra) -> art/blender/environment/plants/fiber_tuft/plant_fiber_tuft_card_tex_v01.png
+script: tools/blender/make_plant_cards.py -- <out> --kind grass --tex <texture> --height 0.6 --cards 3 --seed 1 --sat 1.4 --gain 0.9 --tilt 2,5 --arch 0,0 --foot 1
+(piani quasi dritti, senza piega e larghi uguali: la texture è già un ciuffo intero; con piega e piede stretto i fili sembravano ondulati, scartato dall'utente il 2026-12-19)
+risultato: 18 tris, 0,38 x 0,33 x 0,63 m, texture 512, un materiale plant_grass (vento con import_vegetation.gd)
+approvato: dall'anteprima il 2026-12-19

@@ -41,8 +41,11 @@
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_palisade.tscn" id="ruin_palisade"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_cart.tscn" id="ruin_cart"]
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="plank"]
-[ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="leather"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="ingot"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="scrap"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="strip"]
+[ext_resource type="PackedScene" path="res://game/world/pickup/pickup_fiber.tscn" id="pickup_fiber"]
+[ext_resource type="PackedScene" path="res://game/world/pickup/pickup_berry_bush.tscn" id="pickup_berry"]
 
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_log.tscn" id="decor_log"]
 [ext_resource type="PackedScene" path="res://game/world/plants/plant_bush.tscn" id="decor_bush"]
@@ -92,6 +95,8 @@ ore_rocks = Array[PackedScene]([ExtResource("rock_iron")])
 ore_min = 1
 ore_max = 2
 pickups = 18
+extra_pickups = Array[PackedScene]([ExtResource("pickup_fiber"), ExtResource("pickup_berry")])
+extra_pickup_counts = Array[Vector2i]([Vector2i(4, 6), Vector2i(0, 2)])
 stone_share = 0.85
 boulder = ExtResource("boulder")
 boulder_count = 8
@@ -101,9 +106,9 @@ enemy_max = 3
 ruins = Array[PackedScene]([ExtResource("ruin_hut"), ExtResource("ruin_palisade"), ExtResource("ruin_cart")])
 ruins_min = 1
 ruins_max = 2
-chest_items = Array[ItemData]([ExtResource("plank"), ExtResource("leather"), ExtResource("ingot")])
-chest_counts = Array[Vector2i]([Vector2i(2, 4), Vector2i(1, 1), Vector2i(1, 1)])
-chest_odds = PackedFloat32Array(1, 0.4, 0.15)
+chest_items = Array[ItemData]([ExtResource("plank"), ExtResource("strip"), ExtResource("scrap"), ExtResource("ingot")])
+chest_counts = Array[Vector2i]([Vector2i(2, 4), Vector2i(2, 3), Vector2i(2, 4), Vector2i(1, 1)])
+chest_odds = PackedFloat32Array(1, 0.4, 0.45, 0.15)
 ruin_ferns = Vector2i(0, 3)
 ruin_trees = Vector2i(0, 1)
 ruin_stumps = Vector2i(0, 1)
