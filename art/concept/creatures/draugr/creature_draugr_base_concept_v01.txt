@@ -1,0 +1,13 @@
+# Concept v01 = edit di cand2 (t2i) senza la borsa al fianco
+## t2i (cand2)
+an ancient nordic undead warrior risen from a burial mound, tall gaunt humanoid figure with a withered mummified corpse body, dry grey-blue skin pulled tight over the bones, sunken cheeks, thin bony arms and long bony fingers, long sparse grey hair and a long thin stringy grey beard, mouth closed, faint glowing ice-blue eyes, wearing a torn sleeveless tunic of rotten dark brown wool over a cracked old leather jerkin, a wide worn leather belt with a corroded iron buckle, tattered cloth wraps around the forearms and shins, ragged knee-length rotten cloth skirt, bare bony feet wrapped in rags, no weapon, no armor, empty open hands, full body, standing upright in a relaxed A-pose, both arms held straight and slightly away from the body, hands open and clearly separated from the hips, legs straight and slightly apart, feet flat on the ground, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single creature, whole body visible from head to feet and centered, front three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, no blood, clean silhouette
+seed: 731905
+batch: 4
+workflow: klein4b_t2i
+prompt_id: c7992f2b-ade2-4ea8-9b44-b991d8b6ceea
+file t2i: comfy/output/c7992f2b_001.png
+## edit
+Erase the brown leather pouch hanging from the belt on the right side of the image, at the figure's left hip, and fill that area with the same ragged brown wool tunic and olive-green rotten cloth skirt that are around it, so the belt goes around the waist with nothing hanging from it. Keep the same belt with its iron buckle, the same torn tunic, the same tattered skirt, the same cloth wraps on the forearms and ankles, the same grey-blue withered skin, long grey hair, grey beard and glowing ice-blue eyes. Keep everything else exactly the same: same shape, pose, colors, lighting and background.
+source: creature_draugr_base_concept_cand2.png
+cand5 seed 6201 prompt_id dcf87642-5463-43e7-9324-4971c475564d
+file: comfy/output/dcf87642_000.png

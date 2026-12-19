@@ -12,6 +12,7 @@ Dalla sessione sull'aggancio con l'utente (2026-12-18). Il gioco sarà **gratuit
   - **Prossimo passo:** grill del sistema (`godot-prompter:godot-grill`): durata del ciclo (tempo di gioco o reale), cosa cambia in ogni zona d'inverno, freddo e calore del PG, cosa succede alla base, legame con `docs/balance.md` (ritmo medio, scarsità per zona).
 - Da decidere ancora (domande della stessa sessione, non risposte): **single player e offline** come punto di forza dichiarato («nessuno ti distrugge la base») o co-op tra amici più avanti; **pietre runiche** (progressione per scoperta) come seconda fase dopo l'inverno; villaggio che cresce (abitanti che lavorano le stazioni) scartato per ora: il più caro da fare da soli.
 - **Grind onesto** (2026-12-18): il grind resta, ma non gonfiando le quantità (costi di prima confermati dopo due prove: troppo); cresce con i contenuti nuovi; banco e fucina più impegnativi in un altro modo, da decidere; mai un muro e sempre con uno scopo; ogni contenuto si tara su questo → `docs/balance.md` → «Principio: grind onesto». L'inverno è lo scopo naturale del grind (prepararsi).
+- [ ] **Da pensare: eventi sulle mappe** (appunto dell'utente del 2026-12-19, niente di deciso). Eventi che cambiano una mappa per un po': la rendono più difficile, cambiano il terreno o portano condizioni atmosferiche strane (bufere, nebbia fitta, gelo improvviso…). Da valutare insieme all'inverno che avanza (eventi come parte del ciclo delle stagioni o come sistema a sé) e alle regole di `docs/balance.md`.
 - Nome: «frostborn-like» è solo il nome di lavoro, il gioco avrà un nome suo (detto dall'utente il 2026-12-18).
 
 ## Urgente
@@ -43,6 +44,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 
 ## Prossimi lavori
 
+- [ ] **Secondo nemico: draugr** (grill del 2026-12-18, branch `feat/draugr`): base a mani nude (concept → Meshy con rig umanoide → clip dei pacchetti Human → stato `WANDER` → dati, scena, ferro vecchio, Pietraia → `test_draugr.gd`), poi varianti spada+scudo e ascia con armi antiche sue → `docs/gameplay.md` → «Secondo nemico: draugr».
 - [ ] **Misura sul telefono dopo la Pietraia** (2026-12-18, skill `prestazioni-telefono`): shader leggero del terreno da 3 a 5 texture (FPS di base e bosco prima/dopo: non devono calare) e Pietraia (massi, 2–3 lupi, ghiaia e roccia) → `docs/world.md` → «Pietraia, cosa la distingue», «Shader del terreno nel gioco».
 - [ ] **Ombre delle nuvole anche su alberi e PG** (rinuncia del 2026-12-14 per le prestazioni: oggi scuriscono solo il terreno): da riprovare quando il gioco ha margine sul telefono (dopo alpha-to-coverage, aghi e il resto della strada verso i 60 FPS). Strade e versione Decal (commit `7ba017f`) in `docs/optimization.md` → «Da decidere».
 

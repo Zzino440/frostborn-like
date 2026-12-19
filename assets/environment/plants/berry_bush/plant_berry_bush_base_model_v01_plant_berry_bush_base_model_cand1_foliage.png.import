@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cloym326ap8hn"
-path="res://.godot/imported/plant_berry_bush_base_model_v01_plant_berry_bush_base_model_cand1_foliage.png-a01494855b8b5fba21f31083c6e5399e.ctex"
+path.s3tc="res://.godot/imported/plant_berry_bush_base_model_v01_plant_berry_bush_base_model_cand1_foliage.png-a01494855b8b5fba21f31083c6e5399e.s3tc.ctex"
+path.etc2="res://.godot/imported/plant_berry_bush_base_model_v01_plant_berry_bush_base_model_cand1_foliage.png-a01494855b8b5fba21f31083c6e5399e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4941594b46bf7561d9801bbfa1f2853e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/plants/berry_bush/plant_berry_bush_base_model_v01_plant_berry_bush_base_model_cand1_foliage.png"
-dest_files=["res://.godot/imported/plant_berry_bush_base_model_v01_plant_berry_bush_base_model_cand1_foliage.png-a01494855b8b5fba21f31083c6e5399e.ctex"]
+dest_files=["res://.godot/imported/plant_berry_bush_base_model_v01_plant_berry_bush_base_model_cand1_foliage.png-a01494855b8b5fba21f31083c6e5399e.s3tc.ctex", "res://.godot/imported/plant_berry_bush_base_model_v01_plant_berry_bush_base_model_cand1_foliage.png-a01494855b8b5fba21f31083c6e5399e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

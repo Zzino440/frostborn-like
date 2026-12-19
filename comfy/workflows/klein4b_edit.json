@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/ruin_hut_edit2"
+        "frostborn-like/creature_draugr_edit"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "ruin_hut_base_concept_cand6.png",
+        "creature_draugr_base_concept_cand2.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Change only the stonework of the walls: rebuild them as rough irregular dry-stone masonry, uneven flat and rounded field stones of many different sizes and shapes stacked without mortar, with irregular gaps, instead of regular rectangular brick-like blocks. Keep the walls exactly the same height, outline and position, keep the tall corner on the left, the collapsed gap with the heap of fallen stones at the front, the dark wooden beams, the piece of turf and the grass exactly as they are. Keep everything else exactly the same: same shape, pose, colors, lighting and background.",
-        7303
+        "Erase the brown leather pouch hanging from the belt on the right side of the image, at the figure's left hip, and fill that area with the same ragged brown wool tunic and olive-green rotten cloth skirt that are around it, so the belt goes around the waist with nothing hanging from it. Keep the same belt with its iron buckle, the same torn tunic, the same tattered skirt, the same cloth wraps on the forearms and ankles, the same grey-blue withered skin, long grey hair, grey beard and glowing ice-blue eyes. Keep everything else exactly the same: same shape, pose, colors, lighting and background.",
+        6201
       ]
     }
   ],

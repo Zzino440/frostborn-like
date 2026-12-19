@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://muf7blwhrvv6"
-path="res://.godot/imported/ruin_campfire_base_model_v01_ruin_campfire_p2_metallic-ruin_campfire_p2_roughness.jpg-d39abb2ee432f7153cfc3f1eac41752c.ctex"
+path.s3tc="res://.godot/imported/ruin_campfire_base_model_v01_ruin_campfire_p2_metallic-ruin_campfire_p2_roughness.jpg-d39abb2ee432f7153cfc3f1eac41752c.s3tc.ctex"
+path.etc2="res://.godot/imported/ruin_campfire_base_model_v01_ruin_campfire_p2_metallic-ruin_campfire_p2_roughness.jpg-d39abb2ee432f7153cfc3f1eac41752c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "656bfe21e36b0169c9d4c49891a56430"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/ruins/campfire/ruin_campfire_base_model_v01_ruin_campfire_p2_metallic-ruin_campfire_p2_roughness.jpg"
-dest_files=["res://.godot/imported/ruin_campfire_base_model_v01_ruin_campfire_p2_metallic-ruin_campfire_p2_roughness.jpg-d39abb2ee432f7153cfc3f1eac41752c.ctex"]
+dest_files=["res://.godot/imported/ruin_campfire_base_model_v01_ruin_campfire_p2_metallic-ruin_campfire_p2_roughness.jpg-d39abb2ee432f7153cfc3f1eac41752c.s3tc.ctex", "res://.godot/imported/ruin_campfire_base_model_v01_ruin_campfire_p2_metallic-ruin_campfire_p2_roughness.jpg-d39abb2ee432f7153cfc3f1eac41752c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
