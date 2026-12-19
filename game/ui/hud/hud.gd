@@ -183,7 +183,8 @@ func _update_freeze() -> void:
 			add_child(_frozen)
 			move_child(_frozen, 0)
 		_snapshot(vp.get_texture())
-	_frozen.visible = open
+	if _frozen:   # chiusura senza un'apertura prima (3D spento da altri, es. le prove): non c'è foto da nascondere
+		_frozen.visible = open
 	vp.disable_3d = open
 
 
