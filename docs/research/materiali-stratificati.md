@@ -88,6 +88,26 @@ Questi dati sono **più affidabili della wiki** perché vengono dalla versione a
 | Bastone dello stregone | 4 assi + 2 cuoio + 1 cristallo blu | distretto 32 |
 | Arco maledetto | 4 assi + 4 funi + 2 cuoio | distretto 35 |
 | Cappa dello stregone | **1 cappa da apprendista** + 1 scaglie + 3 tessuto spesso + 2 cuoio + 1 fune | distretto 51 |
+| Unguento curativo (7 salute in 5 s) | 2 fibre + 2 bacche | subito |
+| Camicia | 5 tessuto + 4 fibre + 2 funi | subito |
+| Stivali | 2 tessuto + 2 fibre + 2 funi | subito |
+| Orto (coltiva i semi) | 6 tronchi + 2 fibre | subito, massimo 2 |
+| Tavolo da falegname I (assi dal legno) | 10 tronchi + 3 minerale di ferro | subito, massimo 2 |
+| Fonderia (lingotti di ferro e rame) | 6 assi + 10 calcare + 6 minerale di ferro | subito, massimo 2 |
+| Telaio | 4 assi + 2 lingotti + 6 calcare + 2 funi | massimo 2 |
+| Bastone da apprendista | 8 tronchi + 2 rottami + 1 cristallo | subito |
+| Banco da lavoro da campo piccolo (**smonta l'attrezzatura in componenti**) | 1 fune + 1 lingotto + 1 asse | distretto 17 |
+| Bende (40 salute in 4 s) | 4 tessuto + 2 funi | distretto 25 |
+| Tavolo dell'alchimista (bombe curative, pozioni, malta) | 15 assi + 6 lingotti + 15 cristalli + 6 petrolio + 5 polvere alchemica | distretto 28, massimo 2 |
+| Barile d'acido (**pulisce il minerale di rame impuro**) | 20 assi + 15 lingotti + 6 catene + 5 strisce di pelle + 5 chiodi | distretto 28, massimo 2 |
+| Pantaloni di pelle | **1 paio di pantaloni** + 4 cuoio + 3 lingotti + 5 funi | distretto 35 |
+| Corazza di pelle | **1 giacca trapuntata** + 3 cuoio + 3 lingotti + 1 tessuto + 1 asse | distretto 35 |
+| Corazza da razziatore | **1 giacca trapuntata** + 5 lingotti + 2 cuoio + 1 asse + 2 funi | distretto 40 |
+| Spada e scudo robusti | 4 assi + 4 lingotti + 2 cuoio | distretto 40 |
+| Sacco grande (10 caselle) | 20 tessuto + 15 cuoio + 4 strisce di pelle + 4 fibbie | distretto 44 |
+| Fonderia avanzata I (metalli complessi) | 20 assi scure + 20 blocchi di pietra + 20 lingotti + 10 piastre di ferro + 6 pinze | distretto 44, massimo 1 |
+
+Pelle non conciata: «si ottiene cacciando animali nelle aree boschive o rocciose. Può essere conciata».
 
 Altri progetti visti: fuoco da campo, raccoglitore di acqua piovana, unguento curativo, torcia, arco, vestiti di base, essiccatore di carne, distillatore, depositi separati per cibo, pesce e risorse, carretto e area del minatore, torre dei corvi, letto, bagno, fonderia avanzata. Le armi e i vestiti fabbricati si possono **offrire** in cambio di punti maestria.
 
@@ -98,6 +118,13 @@ Altri progetti visti: fuoco da campo, raccoglitore di acqua piovana, unguento cu
 - **Sottoprodotti di un'altra attività**: le ossa restano dopo aver mangiato.
 - **Il capo di livello alto si fa dal capo di livello basso** (cappa da apprendista → cappa dello stregone): l'oggetto vecchio non si butta, si migliora.
 - **Anche il baule più semplice chiede tre materiali** (tronchi, fibre, funi).
+- **Le prime stazioni chiedono il materiale grezzo**: falegname e fonderia si fanno con minerale di ferro non lavorato, che si usa prima ancora di poterlo fondere.
+- **Le quantità crescono solo alla fine**: 2–10 all'inizio, 15–20 per le stazioni avanzate.
+- **Un capo base, due strade**: dalla giacca trapuntata si fa la corazza di pelle (3 cuoio, 3 lingotti, 1 tessuto) **oppure** quella da razziatore (5 lingotti, 2 funi). È una scelta di stile di gioco, non solo di livello.
+- **Minerale «impuro»**: il rame si raccoglie ma serve a poco finché non si costruisce il barile d'acido che lo pulisce. Il materiale arriva prima della capacità di usarlo, e questo diventa l'obiettivo lontano.
+- **Smontare l'attrezzatura** in componenti (banco da campo): niente si spreca, quello che si trova nei bauli diventa materiale.
+- **Cura a gradini**: l'unguento (fibre + bacche) cura poco e piano, le bende (tessuto + fune) molto e in fretta. Lo stesso bisogno ha due livelli di ricetta.
+- **Stazioni contate**: quasi tutte al massimo 2, la fonderia avanzata 1. La base si pianifica.
 
 ## 2. Gli schemi che vale la pena prendere
 
@@ -110,6 +137,10 @@ Altri progetti visti: fuoco da campo, raccoglitore di acqua piovana, unguento cu
 7. **Materiali tipici di ogni regione**: 2–3 a zona, che fanno ricordare la zona e la rendono utile anche dopo.
 8. **Ogni tipo di posto ha la sua lista di materiali**: bauli delle zone, tombe, mostri, cibo. Esplorare una rovina o una tomba ha uno scopo preciso.
 9. **La descrizione dell'oggetto dice dove trovarlo.** Da noi basta il campo `description` di `ItemData`, che c'è già.
+11. **Un capo base, più capi avanzati**: la stessa giacca porta a due armature diverse; si sceglie lo stile.
+12. **Materiale che chiede una stazione per diventare utile** (minerale impuro → barile d'acido).
+13. **Smontare** gli oggetti trovati in componenti.
+14. **Due gradini per lo stesso bisogno** (unguento poi bende).
 10. **Il capo vecchio è ingrediente del nuovo.** Per noi è naturale: i capi runekeeper sono già «warden + piastre», quindi la ricetta può chiedere il capo warden.
 
 **Da non prendere**: le quantità (20 assi per un muro, 12 lingotti per una stazione), i tempi da ore e i livelli del distretto che sbloccano tutto. Sono il grind per quantità che abbiamo scartato. Non prendiamo nemmeno i nomi né i materiali «magici» uguali ai loro: i nostri materiali di zona li inventiamo noi.
