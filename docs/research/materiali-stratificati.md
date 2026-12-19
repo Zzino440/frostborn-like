@@ -247,6 +247,13 @@ Acciaio con il carbone di legna, metalli e materiali propri delle zone rosse, ul
 - Stazioni contate (massimo 1–2 per tipo).
 - Quantità di 2–10 per materiale, mai gonfiate (`balance.md`).
 
+### Decisioni dell'utente (2026-12-19)
+
+- **Fase A intera**: fibre, fune, ossa, bottino solo dei bauli (resina, rottami, strisce di pelle), chiodi, telaio e tessuto, unguento e bende con i cespugli di bacche, ricette riscritte.
+- **Fibre da ciuffi raccoglibili** a mano, messi vicino alle felci; le felci dell'instancer restano decorazione.
+- **Fucina con minerale di ferro grezzo**: prima si va in Pietraia, poi si costruisce.
+- **Fune a mano nel Crafting** (3 fibre → 1), a volte anche dai lupi.
+
 ## 5. Da decidere con l'utente
 
 1. Quali materiali entrano subito: proposta corda + resina + ossa + rottami + chiodi, poi telaio e tessuto insieme ai vestiti.

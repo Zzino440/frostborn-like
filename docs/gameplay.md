@@ -194,6 +194,19 @@ Da decidere (non in questa versione):
 - **Assalti dell'IA** solo a gioco aperto, con avviso e timer per tornare a difendere: allora i pezzi avranno vita e riparazione. Si decide dopo il primo mostro.
 - Salvataggio rovinato: oggi si riparte dallo zaino iniziale e lo si sovrascrive; tenere una copia di riserva?
 
+## Materiali stratificati, fase A (decisioni dell'utente del 2026-12-19)
+
+Più tipi di materiale, non più quantità (`docs/balance.md` → «Profondità, non difficoltà»). Struttura presa dagli screenshot di Frostborn: ricerca, piano in tre fasi e prime stime in `docs/research/materiali-stratificati.md`.
+
+| Decisione | Scelta | Perché | Da rivedere quando |
+|---|---|---|---|
+| Quanto entra | **Fase A intera**: fibre, fune, ossa, resina, rottami e strisce di pelle solo dai bauli delle rovine, chiodi (fucina, 1 lingotto → 4), telaio e tessuto (2 fibre), unguento (fibre + bacche) e bende (tessuto + fune), ricette riscritte | un gioco da capire, non più faticoso | prova F5 cronometrata |
+| Fibre | **Ciuffi raccoglibili** a mano vicino alle felci (come rami e sassi); le felci dell'instancer restano decorazione | meno lavoro sulla base, si legge cosa si prende | — |
+| Fucina | Chiede **minerale di ferro grezzo**: la prima visita in Pietraia sblocca la fucina | un obiettivo vicino che porta fuori dalla base | traguardi di `balance_report.gd` |
+| Fune | **A mano nel Crafting**, 3 fibre → 1, ovunque; a volte dal lupo | serve già al primo baule | — |
+| Ricette | Un materiale nuovo **sostituisce** una parte di legna e pietra: costo attivo quasi uguale | regola del grind onesto | — |
+| Descrizioni | Ogni materiale dice **dove si trova** (`ItemData.description`) | il giocatore sa dove andare | — |
+
 ## Stazioni e metallo (grill con l'utente del 2026-12-18)
 
 Il passo che dà progressione al giro: ferro e pelle servono a qualcosa, la base diventa il posto dove si lavora, la Pietraia il posto dove si va a scavare.
