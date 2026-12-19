@@ -137,11 +137,11 @@ Altri progetti visti: fuoco da campo, raccoglitore di acqua piovana, unguento cu
 7. **Materiali tipici di ogni regione**: 2–3 a zona, che fanno ricordare la zona e la rendono utile anche dopo.
 8. **Ogni tipo di posto ha la sua lista di materiali**: bauli delle zone, tombe, mostri, cibo. Esplorare una rovina o una tomba ha uno scopo preciso.
 9. **La descrizione dell'oggetto dice dove trovarlo.** Da noi basta il campo `description` di `ItemData`, che c'è già.
+10. **Il capo vecchio è ingrediente del nuovo.** Per noi è naturale: i capi runekeeper sono già «warden + piastre», quindi la ricetta può chiedere il capo warden.
 11. **Un capo base, più capi avanzati**: la stessa giacca porta a due armature diverse; si sceglie lo stile.
 12. **Materiale che chiede una stazione per diventare utile** (minerale impuro → barile d'acido).
 13. **Smontare** gli oggetti trovati in componenti.
 14. **Due gradini per lo stesso bisogno** (unguento poi bende).
-10. **Il capo vecchio è ingrediente del nuovo.** Per noi è naturale: i capi runekeeper sono già «warden + piastre», quindi la ricetta può chiedere il capo warden.
 
 **Da non prendere**: le quantità (20 assi per un muro, 12 lingotti per una stazione), i tempi da ore e i livelli del distretto che sbloccano tutto. Sono il grind per quantità che abbiamo scartato. Non prendiamo nemmeno i nomi né i materiali «magici» uguali ai loro: i nostri materiali di zona li inventiamo noi.
 
@@ -204,7 +204,50 @@ Il gioco deve essere **da capire**, non solo difficile. Materiali in più servon
 
 Da evitare: materiali che servono in un'unica ricetta (si raccolgono e si dimenticano) e catene lunghe senza niente da usare a metà.
 
-## 4. Da decidere con l'utente
+## 4. Piano proposto (dopo gli screenshot, 2026-12-19)
+
+Questo piano prende la **struttura** di Frostborn: poche unità per materiale, molte fonti diverse, capi e stazioni a catena. Restano **nostri** i nomi, le zone e i numeri, tarati con `balance.md`.
+
+### Fase A: base e zone verdi (la prima da fare)
+
+| Cosa | Da dove | Note |
+|---|---|---|
+| **Fibre** | felci e ciuffi raccoglibili a mano (base, bosco, Pietraia) | il materiale più comune dopo legna e pietra |
+| **Ossa** | lupo (con pelle e carne) | poi anche dal cibo cotto |
+| **Fune** | 3 fibre, a mano nel Crafting; a volte dai lupi | il primo prodotto intermedio |
+| **Resina, rottami di ferro, strisce di pelle** | **solo bauli delle rovine** (resina anche nel bosco, rottami e strisce dalla Pietraia) | esplorare dà materiali che non si fabbricano |
+| **Tessuto** | 2 fibre al **telaio** | nuova stazione, piccola |
+| **Chiodi** | 1 lingotto → 4, alla fucina | il ferro serve anche alla base |
+
+Ricette riscritte in Fase A (costo attivo quasi uguale, più materiali diversi):
+- **Baule**: legna + fibre + fune (come il baule piccolo: 3 materiali).
+- **Banco**: legna + pietra + fune.
+- **Fucina**: pietra + legna + **minerale di ferro grezzo**. Il primo viaggio in Pietraia diventa l'obiettivo che sblocca la fucina, come la fonderia di Frostborn.
+- **Telaio**: assi + pietra + fune + 1 lingotto.
+- **Attrezzi di ferro**: assi + lingotti + **chiodi** + **strisce di pelle** (dai bauli) oppure cuoio: due strade.
+- **Muri di assi (liv. 2)**: assi + chiodi.
+- **Cura**: unguento (fibre + bacche, poco e piano) → bende (tessuto + fune, tanto e in fretta). Le bacche servono cespugli raccoglibili, che riempiono anche la base.
+- **Vestiti comuni** (da rifare comunque): tessuto + fibre + fune.
+
+### Fase B: zone arancioni
+
+- **Rame impuro**: si scava ma serve a poco finché non c'è il **barile per pulirlo** (chiede catene, che si trovano nei bauli arancioni).
+- **Legno duro** dagli alberi di livello 2 (accetta di ferro), **assi dure**, **blocchi di pietra** (banco migliorato o scalpellino).
+- **Tessuto spesso** (2 tessuti).
+- **Capi a ramo**: il capo comune è l'ingrediente di **due** capi rari diversi (per esempio giaco di cuoio oppure di ferro); warden → runekeeper segue la stessa regola.
+- **Smontare** (banco): attrezzi e capi trovati tornano componenti.
+
+### Fase C: zone rosse
+
+Acciaio con il carbone di legna, metalli e materiali propri delle zone rosse, ultima stazione: da decidere quando si aprono.
+
+### In tutte le fasi
+
+- Ogni descrizione di materiale dice **dove si trova**.
+- Stazioni contate (massimo 1–2 per tipo).
+- Quantità di 2–10 per materiale, mai gonfiate (`balance.md`).
+
+## 5. Da decidere con l'utente
 
 1. Quali materiali entrano subito: proposta corda + resina + ossa + rottami + chiodi, poi telaio e tessuto insieme ai vestiti.
 2. La corda si fa a mano nel Crafting (veloce, per l'inizio) o al banco?
