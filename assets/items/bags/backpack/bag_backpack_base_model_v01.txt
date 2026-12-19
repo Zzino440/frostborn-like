@@ -1,0 +1,6 @@
+origine: art/concept/items/bags/backpack/bag_backpack_base_concept_v01.png
+workflow: Tripo Studio MCP, tripo_image_to_model, Smart Mesh Nexus-v2.0-20260801, triangoli, face_limit 3000, texture standard 2K + PBR + delight, senza simmetria
+task: 01a28f1e-2248-73fb-b84e-e72bcf34f8ee, modello 01a28f1f-01be-709f-ade4-5e409515321d, export GLB texture 1024 (01a28f21-8b4b-713e-9cd2-f65618a82184)
+risultato: 3017 tris, 3 texture 1024, 0,79x0,89x1,00 (non in scala: la sacca sta solo nello zaino), 0,4 MB
+file: comfy/output/tripo/tripo_bag_backpack_v01.glb
+versione alta: la stessa, in art/blender/items/bags/backpack/bag_backpack_base_model_v01_hires.glb

@@ -1,0 +1,7 @@
+small simple travel sack for a viking survivor, a plain soft drawstring bag of undyed grey-brown coarse wool cloth, round and squat, about as wide as it is tall, gathered and cinched at the top by a thick braided hemp rope tied in a simple knot with two short rope ends, the fabric bunched in soft folds around the neck, one plain dark leather carrying strap looped from the neck to the bottom, the sack sits on its rounded bottom slightly bulging as if half full, very simple chunky shape with few details, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette, no shadow on the ground, nothing hanging loosely
+seed: 51862
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 97eaaa79-9aa0-4d4a-8a1f-b18c6d8ef875
+file: comfy/output/97eaaa79_000.png
+nota: prima prova da zaino (seed 73519, 4b19ed2b) scartata dall'utente: «deve sembrare una sacca, più semplice»

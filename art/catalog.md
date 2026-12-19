@@ -10,6 +10,7 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 
 | Oggetto | Cartella | Variante | Concept | Modello | Icona | Stato |
 |---|---|---|---|---|---|---|
+| bag_backpack | items/bags/backpack | base | v01 | v01 (Tripo) | v01 | completo |
 | tool_pickaxe | items/tools/pickaxe | base | v01 | v03 (v01 + punti Grip/Grip2, a due mani + manico 5 cm) | v01 | completo |
 | tool_axe | items/tools/axe | base | v01 | v01 (a due mani, Grip/Grip2) | v01 | completo |
 | weapon_spear | items/weapons/spear | base | v01 | v01 (1,7 m, a una mano, punto Grip) | v01 | completo |
