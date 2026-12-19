@@ -65,7 +65,9 @@ func _build_grid() -> void:
 		tile.add_child(slot)
 		var label := Label.new()
 		label.text = _shown[i].result.display_name
-		label.theme_type_variation = &"DimLabel"
+		label.add_theme_font_size_override(&"font_size", 16)   # nome chiaro sotto l'icona, a capo se lungo (kit E: leggibile)
+		label.custom_minimum_size = Vector2(104, 0)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tile.add_child(label)
 		%Grid.add_child(tile)
@@ -160,9 +162,9 @@ func _refresh() -> void:
 	for i in _tiles.size():
 		_tiles[i].show_item(_shown[i].result, _shown[i].result_quantity, i == _selected)
 		if i == _selected:   # stessa misura, solo più chiaro: il nome non salta
-			_names[i].add_theme_color_override(&"font_color", Color("#f2f2ee"))
+			_names[i].add_theme_color_override(&"font_color", Color("#ffffff"))
 		else:
-			_names[i].remove_theme_color_override(&"font_color")
+			_names[i].add_theme_color_override(&"font_color", Color("#c3cdd2"))
 	var recipe := _shown[_selected]
 	%BigIcon.texture = recipe.result.icon
 	%RecipeName.text = recipe.result.display_name

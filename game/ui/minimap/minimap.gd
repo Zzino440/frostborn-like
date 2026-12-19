@@ -14,7 +14,7 @@ const BAKE_MARGIN := 4.0          ## metri ripresi oltre l'uscita della mappa (d
 const YOU := preload("res://assets/ui/map/map_you.svg")
 const MASK_SHADER := preload("res://game/ui/minimap/minimap_mask.gdshader")
 const YOU_PX := 18.0
-const BG := Color("141a1e")
+const BG := Color("1c242b")
 const EDGE := Color("07090b")
 const BRONZE := Color("c9ab74")
 const FLOOR := Color("a08d6c")
@@ -225,6 +225,6 @@ func _draw_markers(p: Vector2, t: Transform2D) -> void:
 func _draw_ring() -> void:
 	var c := size * 0.5
 	var r := size.x * 0.5
+	_ring.draw_arc(c, r + 3.0, 0.0, TAU, 96, Color(0.0, 0.0, 0.0, 0.18), 6.0, true)    # ombra esterna morbida (kit E)
 	_ring.draw_arc(c, r - 9.0, 0.0, TAU, 96, Color(0.0, 0.0, 0.0, 0.25), 14.0, true)   # ombra interna
-	_ring.draw_arc(c, r - 1.0, 0.0, TAU, 96, EDGE, 2.0, true)
-	_ring.draw_arc(c, r - 2.75, 0.0, TAU, 96, BRONZE, 1.5, true)
+	_ring.draw_arc(c, r - 1.25, 0.0, TAU, 96, BRONZE, 2.5, true)                         # unico filo bronzo dell'HUD

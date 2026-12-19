@@ -1,18 +1,18 @@
-"""Atlas delle cornici del kit UI «cornice nordica» (art/style-guide.md -> "Interfaccia").
+"""Atlas delle cornici del kit UI «E: tono medio e luce» (art/style-guide.md -> "Interfaccia", dal 2026-12-19).
 
 Disegna in un solo PNG i pezzi 9-slice usati da game/ui/theme/ui_theme.tres (StyleBoxTexture con region_rect).
 Le posizioni delle celle sono in CELLS: se cambiano, vanno aggiornati i region_rect del tema.
+Profondità con tono, ombre interne e luce dall'alto; il bronzo solo nelle staffe agli angoli dei pannelli grandi.
 
     python tools/ui/make_ui_atlas.py            -> assets/ui/kit/ui_kit_atlas.png
 """
+import math
 import os
 from PIL import Image, ImageDraw
 
 SS = 4                      # sovracampionamento per i bordi morbidi
-INK = (7, 9, 11)
 BRONZE = (201, 171, 116)
-STEEL = (86, 98, 106)
-CREAM = (233, 223, 198)
+ICE = (143, 214, 242)       # accento: selezione e pulsante principale
 
 # nome -> (x, y, larghezza, altezza) nell'atlas
 CELLS = {
@@ -29,24 +29,20 @@ CELLS = {
     'slot_frame': (136, 98, 32, 32),
     'slot_frame_selected': (170, 98, 32, 32),
     'slot_drop': (204, 98, 32, 32),
+    'raised': (0, 132, 32, 32),
+    'raised_hover': (34, 132, 32, 32),
 }
-ATLAS = (256, 132)
+ATLAS = (256, 166)
 
 
-def chamfer(x0, y0, x1, y1, c):
-    return [(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)]
-
-
-def hexa(w, h, d):
-    """Esagono con le punte ai lati, rientrato di d."""
-    t = 14
-    return [(t + 0.575 * d, d), (w - t - 0.575 * d, d), (w - 1.158 * d, h / 2), (w - t - 0.575 * d, h - d), (t + 0.575 * d, h - d), (1.158 * d, h / 2)]
-
-
-def trapeze(w, h, d):
-    t = 12
-    k = 0.3 * d
-    return [(1.04 * d + k, d), (w - 1.04 * d - k, d), (w - t - 1.04 * d + k, h - d), (t + 1.04 * d - k, h - d)]
+def rounded(x0, y0, x1, y1, r):
+    """Rettangolo con angoli tondi come poligono (r in px)."""
+    pts = []
+    for cx, cy, a0 in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
+        for k in range(9):
+            a = math.radians(a0 + k * 90 / 8)
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
 
 
 class Cell:
@@ -73,10 +69,21 @@ class Cell:
             d.line([(0, y), (self.img.size[0], y)], fill=col + (round(alpha * 255),))
         self.img.paste(layer, (0, 0), self.mask(pts))
 
-    def line(self, pts, color, alpha, width):
+    def shade(self, pts, color, a0, a1, y0, y1):
+        """Velo che sfuma da a0 (in y0) a a1 (in y1), sommato sopra e tagliato dal poligono: ombra interna o luce."""
+        layer = Image.new('RGBA', self.img.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        for y in range(self.img.size[1]):
+            t = min(1.0, max(0.0, (y / SS - y0) / max(1e-6, y1 - y0)))
+            d.line([(0, y), (self.img.size[0], y)], fill=color + (round((a0 + (a1 - a0) * t) * 255),))
+        clipped = Image.new('RGBA', self.img.size, (0, 0, 0, 0))
+        clipped.paste(layer, (0, 0), self.mask(pts))
+        self.img.alpha_composite(clipped)
+
+    def line(self, pts, color, alpha, width, closed=True):
         layer = Image.new('RGBA', self.img.size, (0, 0, 0, 0))
         p = [(x * SS, y * SS) for x, y in pts]
-        ImageDraw.Draw(layer).line(p + [p[0]], fill=color + (round(alpha * 255),), width=round(width * SS), joint='curve')
+        ImageDraw.Draw(layer).line(p + ([p[0]] if closed else []), fill=color + (round(alpha * 255),), width=round(width * SS), joint='curve')
         self.img.alpha_composite(layer)
 
     def done(self):
@@ -84,70 +91,102 @@ class Cell:
 
 
 def panel():
-    """Pannello grande: 6 px vuoti in alto (ci sporge la targa del titolo), angoli smussati con borchia, doppio filo."""
+    """Pannello grande: 6 px vuoti in alto (lì sta la targa del titolo), ardesia medio con luce dall'alto,
+    filo di luce sul bordo alto e staffe di bronzo agli angoli. Niente bordo scuro né doppio filo."""
     c = Cell(96, 96)
     top = 6
-    c.fill(chamfer(0, top, 96, 96, 16), INK)
-    c.gradient(chamfer(2, top + 2, 94, 94, 15), (30, 39, 45), (14, 18, 22), 0.95, 40, 56)
-    c.line(chamfer(4.5, top + 4.5, 91.5, 91.5, 14), BRONZE, 1.0, 1.4)
-    n, x0, y0, y1 = 14, 19, top + 11, 96 - 11
-    c.line([(x0 + n, y0), (96 - x0 - n, y0), (96 - x0 - n, y0 + n), (96 - x0, y0 + n), (96 - x0, y1 - n), (96 - x0 - n, y1 - n),
-            (96 - x0 - n, y1), (x0 + n, y1), (x0 + n, y1 - n), (x0, y1 - n), (x0, y0 + n), (x0 + n, y0 + n)], BRONZE, 0.4, 1.0)
-    for cx, cy in ((11.5, top + 11.5), (84.5, top + 11.5), (11.5, 84.5), (84.5, 84.5)):
-        d = [(cx, cy - 7), (cx + 7, cy), (cx, cy + 7), (cx - 7, cy)]
-        c.fill(d, (20, 26, 30))
-        c.line(d, BRONZE, 1.0, 1.4)
+    body = rounded(0, top, 96, 96, 14)
+    c.gradient(body, (66, 82, 94), (42, 53, 62), 0.97, top, 56)
+    c.line(rounded(0.5, top + 0.5, 95.5, 95.5, 13.5), (255, 255, 255), 0.06, 1)
+    c.shade(rounded(0, top, 96, top + 3, 1.5), (255, 255, 255), 0.10, 0.0, top, top + 3)
+    for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        x0 = 6 if sx > 0 else 90
+        y0 = top + 6 if sy > 0 else 90
+        c.line([(x0, y0 + sy * 16), (x0, y0 + sy * 4), (x0 + sx * 4, y0), (x0 + sx * 16, y0)], BRONZE, 1.0, 2, closed=False)
     return c.done()
 
 
 def panel_light():
+    """Pannello piccolo (scheda dell'oggetto, notifiche): ardesia più scura, luce sottile in alto."""
     c = Cell(48, 48)
-    c.fill(chamfer(0, 0, 48, 48, 10), INK)
-    c.fill(chamfer(2, 2, 46, 46, 9), (24, 32, 38), 0.92)
-    c.line(chamfer(2.6, 2.6, 45.4, 45.4, 9), BRONZE, 0.6, 1.2)
+    c.fill(rounded(0, 0, 48, 48, 10), (28, 36, 43), 0.92)
+    c.line(rounded(0.5, 0.5, 47.5, 47.5, 9.5), (255, 255, 255), 0.06, 1)
     return c.done()
 
 
 def plaque():
+    """Targa del titolo: scheda scura tonda, senza filo."""
     c = Cell(64, 40)
-    c.fill(trapeze(64, 40, 0), INK)
-    c.fill(trapeze(64, 40, 2), (20, 26, 30))
-    c.line(trapeze(64, 40, 4.2), BRONZE, 1.0, 1.4)
+    c.fill(rounded(0, 0, 64, 40, 8), (24, 31, 37), 0.88)
+    c.line(rounded(0.5, 0.5, 63.5, 39.5, 7.5), (255, 255, 255), 0.06, 1)
     return c.done()
 
 
-def danger():
-    """Pulsante rosso per le azioni che non si annullano (Distruggi): stesso esagono di accent."""
+def pressable(top, bottom, lip, highlight=0.10):
+    """Pulsante in rilievo: corpo con gradiente e un labbro scuro di 3 px sotto."""
     c = Cell(48, 48)
-    c.fill(hexa(48, 48, 0), (30, 8, 4))
-    c.fill(hexa(48, 48, 2), (255, 201, 184))
-    c.gradient(hexa(48, 48, 3), (184, 74, 53), (147, 54, 31), 1.0, 3, 45)
+    c.fill(rounded(0, 0, 48, 48, 8), lip)
+    c.gradient(rounded(0, 0, 48, 45, 8), top, bottom, 1.0, 0, 45)
+    c.shade(rounded(0, 0, 48, 45, 8), (255, 255, 255), highlight, 0.0, 0, 6)
     return c.done()
 
 
 def accent(disabled):
-    c = Cell(48, 48)
     if disabled:
-        c.fill(hexa(48, 48, 0), INK)
-        c.fill(hexa(48, 48, 2), (43, 51, 56))
-        c.fill(hexa(48, 48, 3), (20, 26, 30))
-    else:
-        c.fill(hexa(48, 48, 0), (42, 25, 5))
-        c.fill(hexa(48, 48, 2), (255, 232, 180))
-        c.gradient(hexa(48, 48, 3), (239, 183, 96), (201, 133, 47), 1.0, 3, 45)
+        c = Cell(48, 48)
+        c.fill(rounded(0, 0, 48, 48, 8), (42, 52, 60))
+        return c.done()
+    return pressable((169, 226, 247), (108, 187, 224), (47, 111, 143), 0.25)
+
+
+def danger():
+    """Pulsante rosso per le azioni che non si annullano (Distruggi)."""
+    return pressable((196, 84, 62), (147, 54, 31), (92, 30, 18), 0.15)
+
+
+def well(base, alpha=1.0):
+    """Casella incassata: più scura del pannello, ombra interna in alto, filo di luce in basso."""
+    c = Cell(32, 32)
+    shape = rounded(0, 0, 32, 32, 8)
+    c.fill(shape, base, alpha)
+    c.shade(shape, (0, 0, 0), 0.5, 0.0, 0, 6)
+    c.shade(shape, (255, 255, 255), 0.0, 0.06, 30, 32)
+    return c
+
+
+def slot_selected():
+    c = well((63, 78, 90))
+    c.line(rounded(1, 1, 31, 31, 7), ICE, 1.0, 2)
+    c.line(rounded(3, 3, 29, 29, 5), ICE, 0.25, 2)
     return c.done()
 
 
-def slot(outer, line, top, bottom, alpha=1.0, frame_only=False, veil=None):
+def frame(selected):
+    """Solo cornice, per gli slot con la rarità (il fondo lo disegna rarity_slot.gdshader).
+    Non selezionato: filo bianco che prende il colore dal modulate dello StyleBox."""
     c = Cell(32, 32)
-    c.fill(chamfer(0, 0, 32, 32, 9), outer)
-    c.fill(chamfer(2, 2, 30, 30, 8), line)
-    if frame_only:
-        c.fill(chamfer(3, 3, 29, 29, 7), (0, 0, 0), 0.0)
-    elif veil is not None:
-        c.fill(chamfer(3, 3, 29, 29, 7), (255, 255, 255), veil)
+    c.shade(rounded(0, 0, 32, 32, 8), (0, 0, 0), 0.4, 0.0, 0, 6)
+    if selected:
+        c.line(rounded(1, 1, 31, 31, 7), ICE, 1.0, 2)
+        c.line(rounded(3, 3, 29, 29, 5), ICE, 0.25, 2)
     else:
-        c.gradient(chamfer(3, 3, 29, 29, 7), top, bottom, alpha, 3, 29)
+        c.line(rounded(0.75, 0.75, 31.25, 31.25, 7.25), (255, 255, 255), 1.0, 1.5)
+    return c.done()
+
+
+def slot_drop():
+    c = Cell(32, 32)
+    c.fill(rounded(0, 0, 32, 32, 8), (255, 255, 255), 0.1)
+    c.line(rounded(1, 1, 31, 31, 7), (207, 214, 217), 1.0, 2)
+    return c.done()
+
+
+def raised(top, bottom):
+    """Pulsante secondario in rilievo (cella 32 px, labbro scuro sotto)."""
+    c = Cell(32, 32)
+    c.fill(rounded(0, 0, 32, 32, 8), (26, 34, 39))
+    c.gradient(rounded(0, 0, 32, 29, 8), top, bottom, 1.0, 0, 29)
+    c.shade(rounded(0, 0, 32, 29, 8), (255, 255, 255), 0.10, 0.0, 0, 5)
     return c.done()
 
 
@@ -160,14 +199,15 @@ def build():
         'accent': accent(False),
         'accent_disabled': accent(True),
         'danger': danger(),
-        'slot': slot(INK, (107, 122, 132), (54, 67, 77), (40, 50, 58)),
-        'slot_empty': slot(INK, (54, 66, 74), (31, 40, 46), (26, 34, 39), 0.9),
-        'slot_hover': slot(INK, (140, 152, 160), (62, 76, 86), (46, 57, 66)),
-        'slot_selected': slot(CREAM, INK, (74, 88, 98), (52, 63, 72)),
-        # solo cornice, per gli slot con la rarità: il filo è bianco e prende il colore dal modulate dello StyleBox
-        'slot_frame': slot((10, 12, 14), (255, 255, 255), None, None, frame_only=True),
-        'slot_frame_selected': slot(CREAM, INK, None, None, frame_only=True),
-        'slot_drop': slot((207, 214, 217), INK, None, None, veil=0.1),
+        'slot': well((37, 48, 57)).done(),
+        'slot_empty': well((24, 31, 37), 0.78).done(),
+        'slot_hover': well((48, 60, 70)).done(),
+        'slot_selected': slot_selected(),
+        'slot_frame': frame(False),
+        'slot_frame_selected': frame(True),
+        'slot_drop': slot_drop(),
+        'raised': raised((74, 89, 100), (56, 68, 78)),
+        'raised_hover': raised((88, 104, 116), (66, 80, 91)),
     }
     for name, img in parts.items():
         x, y, w, h = CELLS[name]
