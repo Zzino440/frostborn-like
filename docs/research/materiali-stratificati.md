@@ -57,6 +57,48 @@ Fonte: wiki dei fan di Frostborn (Fandom) e guide, lette dai risultati di ricerc
 | 2 legno | 20 assi + 10 calcare |
 | 3 pietra | blocchi di pietra + assi d'acero |
 
+### Dal gioco vero (screenshot dell'utente, 2026-12-19)
+
+Questi dati sono **più affidabili della wiki** perché vengono dalla versione attuale. Dove le due fonti sono in disaccordo vale questa sezione.
+
+**Materiali e da dove vengono** (la descrizione dell'oggetto dice sempre dove si trova):
+
+| Materiale | Da dove (descrizione nel gioco) |
+|---|---|
+| Fibra vegetale (icona a foglie di felce) | aree boschive o rocciose; serve per i tessuti semplici |
+| Ossa | «ciò che resta dopo una cena a base di carne»: **sottoprodotto del cibo** |
+| Fune | **bottino dei mostri** |
+| Resina | **bauli** delle aree boschive o rocciose gialle, santuario (nella versione attuale non dai pini) |
+| Rottami di ferro | bauli delle aree gialle, santuario |
+| Catena | bauli delle aree gialle, santuario («per i dispositivi meccanici») |
+| Strisce di pelle | bauli delle aree gialle, santuario («riparazioni e creazioni») |
+| Legaccio di osso | bauli delle aree gialle, santuario («per unire oggetti di varia natura») |
+| Petrolio, colla di pesce, polvere alchemica | **tombe**, santuario |
+| Superalcolico | risorsa («solo per uso esterno»: va negli unguenti) |
+| Visti nei bauli | assi, tronchi, tessuto, pelle, semi, piume, cristalli blu, minerale, calcare, polvere rossa |
+
+**Ricette viste**:
+
+| Oggetto | Costo | Sblocco |
+|---|---|---|
+| Baule piccolo | 5 tronchi + 5 fibre + 2 funi | subito (massimo 40 costruiti) |
+| Zaino (+5 caselle) | 2 tessuto + 2 funi + 2 pelle | subito |
+| Piccozza robusta (minerali rari, dura di più) | 6 assi + 4 lingotti + 2 chiodi + 5 strisce di pelle | distretto 25 |
+| Accetta robusta (aceri, muri resistenti) | 6 assi + 5 lingotti + 3 chiodi + 5 strisce di pelle | distretto 25 |
+| Bastone dello stregone | 4 assi + 2 cuoio + 1 cristallo blu | distretto 32 |
+| Arco maledetto | 4 assi + 4 funi + 2 cuoio | distretto 35 |
+| Cappa dello stregone | **1 cappa da apprendista** + 1 scaglie + 3 tessuto spesso + 2 cuoio + 1 fune | distretto 51 |
+
+Altri progetti visti: fuoco da campo, raccoglitore di acqua piovana, unguento curativo, torcia, arco, vestiti di base, essiccatore di carne, distillatore, depositi separati per cibo, pesce e risorse, carretto e area del minatore, torre dei corvi, letto, bagno, fonderia avanzata. Le armi e i vestiti fabbricati si possono **offrire** in cambio di punti maestria.
+
+**Cosa si impara dagli screenshot**:
+- **Le quantità sono basse**: 2–6 per materiale. La difficoltà sta nel **numero di fonti diverse** (la piccozza robusta chiede stazione del legno, fonderia, chiodi e bauli esplorati), non nel numero di pezzi.
+- **Molti materiali intermedi si trovano soltanto**: resina, rottami, catene, strisce di pelle e legacci vengono dai bauli delle zone gialle, petrolio e colla dalle tombe, la fune dai mostri. Ogni tipo di posto ha la sua lista.
+- **La descrizione dice dove si trova**: è la conoscenza del mondo scritta nell'oggetto, e il giocatore sa dove andare.
+- **Sottoprodotti di un'altra attività**: le ossa restano dopo aver mangiato.
+- **Il capo di livello alto si fa dal capo di livello basso** (cappa da apprendista → cappa dello stregone): l'oggetto vecchio non si butta, si migliora.
+- **Anche il baule più semplice chiede tre materiali** (tronchi, fibre, funi).
+
 ## 2. Gli schemi che vale la pena prendere
 
 1. **Raccolta secondaria a caso.** Il pino a volte dà anche resina. Il giocatore non fa niente di diverso, ma ogni tanto trova qualcosa in più che serve.
@@ -66,6 +108,9 @@ Fonte: wiki dei fan di Frostborn (Fandom) e guide, lette dai risultati di ricerc
 5. **Ogni livello di costruzione cambia materiale**: legno, poi assi e pietra, poi blocchi e legno raro.
 6. **Albero o roccia rari** che chiedono l'attrezzo migliore e stanno solo in certe zone.
 7. **Materiali tipici di ogni regione**: 2–3 a zona, che fanno ricordare la zona e la rendono utile anche dopo.
+8. **Ogni tipo di posto ha la sua lista di materiali**: bauli delle zone, tombe, mostri, cibo. Esplorare una rovina o una tomba ha uno scopo preciso.
+9. **La descrizione dell'oggetto dice dove trovarlo.** Da noi basta il campo `description` di `ItemData`, che c'è già.
+10. **Il capo vecchio è ingrediente del nuovo.** Per noi è naturale: i capi runekeeper sono già «warden + piastre», quindi la ricetta può chiedere il capo warden.
 
 **Da non prendere**: le quantità (20 assi per un muro, 12 lingotti per una stazione), i tempi da ore e i livelli del distretto che sbloccano tutto. Sono il grind per quantità che abbiamo scartato. Non prendiamo nemmeno i nomi né i materiali «magici» uguali ai loro: i nostri materiali di zona li inventiamo noi.
 
@@ -77,7 +122,7 @@ La regola è **sostituire, non aggiungere**. Quando un costo prende un materiale
 
 | Anello / zona | Grezzi nuovi | Prodotti nuovi | Dove si fanno |
 |---|---|---|---|
-| **Base e verdi** (bosco di pini, Pietraia) | **fibre** (dalle felci, a mano), **resina** (1 pino su ~4, con la legna), **ossa** (lupo) | **corda** (2 fibre), **tessuto** (2 fibre), **chiodi** (1 lingotto → 6) | corda a mano nel Crafting o al banco; tessuto al **telaio** (stazione nuova); chiodi alla fucina |
+| **Base e verdi** (bosco di pini, Pietraia) | **fibre** (dalle felci, a mano), **resina** (1 pino su ~4 con la legna, oppure solo dai bauli come in Frostborn oggi: da decidere), **ossa** (lupo, e cuocendo la carne quando ci sarà il cibo), **fune** anche dal bottino dei lupi | **corda** (2 fibre), **tessuto** (2 fibre), **chiodi** (1 lingotto → 6) | corda a mano nel Crafting o al banco; tessuto al **telaio** (stazione nuova); chiodi alla fucina |
 | Solo esplorando, verdi | **rottami di ferro** nei bauli delle rovine della Pietraia | lingotto da 4 rottami (seconda strada) | fucina |
 | **Arancioni** (Bosco cupo, Gola delle rocce) | **legno duro** da alberi di livello 2 (accetta di ferro: è già in sospeso in `gameplay.md`), **rame**, 1–2 materiali suoi della zona | **assi dure**, **blocchi di pietra**, **tessuto spesso**, **catene** (rame) | banco, telaio, scalpellino (o banco migliorato) |
 | **Rosse** (Foresta morta, Picchi di ferro) | ferro ricco (giacimenti che rendono di più), 1–2 materiali suoi della zona | **acciaio** (ferro + **carbone di legna**) | fucina migliorata |
@@ -135,6 +180,9 @@ Da evitare: materiali che servono in un'unica ricetta (si raccolgono e si diment
 3. Chiodi alla fucina o a un banco del fabbro a parte (una stazione in più = un traguardo in più)?
 4. I materiali propri di ogni zona arancione e rossa: da inventare quando si apre la zona.
 5. Controllare sul gioco vero (telefono, solo menu) le ricette che qui sono in conflitto, se serve.
+6. Scrivere «dove si trova» nella descrizione di ogni materiale, come fa Frostborn? Costa poco e aiuta a capire il gioco.
+7. Quali materiali vengono **solo** dalle rovine (proposta: rottami, strisce di pelle, poi catene) e quali dai mostri (fune, ossa)?
+8. I capi di livello alto chiedono il capo di livello basso (warden → runekeeper)?
 
 ## Fonti
 
