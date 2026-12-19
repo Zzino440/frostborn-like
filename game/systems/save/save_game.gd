@@ -5,7 +5,7 @@ extends Node
 ## JSON e non .tres: il file è dell'utente e caricare una risorsa può eseguire codice. Gli oggetti si caricano
 ## solo da path sotto res://data/.
 ## Formato v1:
-##   { version: 1, player: { inventory: [[path, quantità] | null, …], worn: {slot: path}, held: path | null,
+##   { version: 1, player: { inventory: [[path, quantità] | null, …], inventory_size: caselle (facoltativo), worn: {slot: path}, held: path | null,
 ##     pos: [x, z], place: path del PlaceData }, base: {…}, world: { <id mappa>: { "x,z": "cut" | "gone", enemies: { "x,z": {…} | "gone" } } } }
 ## `world` è facoltativa (file vecchi senza: mondo intatto), per questo il formato resta il v1.
 ## Il salvataggio non si perde mai: `version` è quella del formato, non del gioco (cambia solo se cambia il formato,
@@ -79,6 +79,7 @@ func apply(player: Node, data: Dictionary) -> void:
 	var saved: Dictionary = data.get("player", {})
 	var inventory: Inventory = player.inventory
 	var cells: Array = saved.get("inventory", [])
+	inventory.grow_to(int(saved.get("inventory_size", 0)))   # zaini usati; file vecchi senza: resta la misura di base
 	for i in mini(cells.size(), inventory.slots.size()):
 		var slot: Inventory.Slot = inventory.slots[i]
 		var cell = cells[i]
@@ -164,6 +165,7 @@ func _data() -> Dictionary:
 		"version": VERSION,
 		"player": {
 			"inventory": cells,
+			"inventory_size": _player.inventory.slots.size(),
 			"worn": worn,
 			"held": _player.held.resource_path if _player.held else null,
 			"pos": [pos.x, pos.z] if save_position else [],

@@ -58,14 +58,7 @@ func _ready() -> void:
 
 func bind(player: Node) -> void:
 	_player = player
-	for i in player.inventory.size:
-		var slot := ItemSlot.new()
-		slot.custom_minimum_size = Vector2(80, 80)
-		slot.pressed.connect(_tap.bind(BAG + i))
-		slot.drag_index = BAG + i
-		slot.item_dropped.connect(func(from: int): _drop_on_bag(Vector2.ZERO, from))
-		%BagGrid.add_child(slot)
-		_bag.append(slot)
+	_add_bag_slots()
 	player.inventory.changed.connect(_refresh)
 	%BagGrid.get_parent().set_drag_forwarding(Callable(), _can_drop_on_bag, _drop_on_bag)
 	%Station.set_drag_forwarding(Callable(), _can_drop_on_station, _drop_on_station)
@@ -201,6 +194,7 @@ func _refresh() -> void:
 	if not _player or not is_visible_in_tree() or not _valid():
 		return
 	var slots: Array = _player.inventory.slots
+	_add_bag_slots()
 	for i in _bag.size():
 		var item: ItemData = slots[i].item
 		_bag[i].show_item(item, slots[i].quantity, BAG + i == _selected and item != null)
@@ -319,3 +313,15 @@ func _play_open_close() -> void:
 		return
 	_was_visible = visible
 	(%OpenSound if visible else %CloseSound).play()
+
+
+## Una casella per ogni casella dello zaino; chiamata anche quando uno zaino lo allarga.
+func _add_bag_slots() -> void:
+	for i in range(_bag.size(), _player.inventory.slots.size()):
+		var slot := ItemSlot.new()
+		slot.custom_minimum_size = Vector2(80, 80)
+		slot.pressed.connect(_tap.bind(BAG + i))
+		slot.drag_index = BAG + i
+		slot.item_dropped.connect(func(from: int): _drop_on_bag(Vector2.ZERO, from))
+		%BagGrid.add_child(slot)
+		_bag.append(slot)

@@ -9,5 +9,5 @@ id = &"res_stone_base"
 display_name = "Pietra"
 description = "Materiale da costruzione e crafting."
 icon = ExtResource("2")
-max_stack = 100
+max_stack = 20
 

@@ -8,5 +8,5 @@ script = ExtResource("1")
 id = &"res_resin_base"
 display_name = "Resina"
 description = "Solo nei bauli delle rovine del bosco di pini."
-max_stack = 100
+max_stack = 20
 icon = ExtResource("2")

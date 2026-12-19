@@ -50,6 +50,7 @@ enum ToolFamily { NONE, PICKAXE, AXE }
 
 @export_group("Consumabile")
 @export var heal := 0.0                ## vita resa mangiandolo dallo Zaino (0 = non si mangia)
+@export var bag_size := 0              ## zaino: usato porta lo Zaino a tante caselle, una volta (0 = non è uno zaino)
 
 
 func can_hold() -> bool:
@@ -67,9 +68,9 @@ func can_wear() -> bool:
 	return kind == Kind.WEAR
 
 
-## Si usa dallo Zaino (pulsante «Mangia»): per ora solo il cibo che cura.
+## Si usa dallo Zaino (pulsante «Mangia» / «Usa»): il cibo e le cure, gli zaini.
 func can_use() -> bool:
-	return heal > 0.0
+	return heal > 0.0 or bag_size > 0
 
 
 func sound_family() -> Sound:

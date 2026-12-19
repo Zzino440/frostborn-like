@@ -8,5 +8,5 @@ script = ExtResource("1")
 id = &"res_fiber_base"
 display_name = "Fibre vegetali"
 description = "Si strappano a mano dai ciuffi d'erba vicino alle felci (base, bosco di pini, Pietraia). Servono per fune, tessuto e unguento."
-max_stack = 100
+max_stack = 20
 icon = ExtResource("2")

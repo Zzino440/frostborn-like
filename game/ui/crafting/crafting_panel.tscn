@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://data/recipes/recipe_con_salve_base.tres" id="r_recipe_con_salve_base"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_build_loom.tres" id="r_recipe_build_loom"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_con_bandage_base.tres" id="r_recipe_con_bandage_base"]
+[ext_resource type="Resource" path="res://data/recipes/recipe_bag_backpack_base.tres" id="r_recipe_bag_backpack_base"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_res_cloth_base.tres" id="r_recipe_res_cloth_base"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_res_nail_iron_base.tres" id="r_recipe_res_nail_iron_base"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_res_ingot_iron_scrap.tres" id="r_recipe_res_ingot_iron_scrap"]
@@ -66,7 +67,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
-recipes = Array[ExtResource("3")]([ExtResource("r_recipe_res_rope_base"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("r_recipe_con_salve_base"), ExtResource("r_recipe_build_workbench"), ExtResource("r_recipe_build_forge"), ExtResource("r_recipe_build_chest_wood"), ExtResource("r_recipe_build_loom"), ExtResource("r_recipe_con_bandage_base"), ExtResource("r_recipe_res_plank_base"), ExtResource("r_recipe_res_leather_base"), ExtResource("r_recipe_res_leather_strip_base"), ExtResource("r_recipe_res_ingot_iron_base"), ExtResource("r_recipe_res_ingot_iron_scrap"), ExtResource("r_recipe_res_nail_iron_base"), ExtResource("r_recipe_res_cloth_base"), ExtResource("r_recipe_tool_pickaxe_iron"), ExtResource("r_recipe_tool_axe_iron"), ExtResource("r_recipe_weapon_sword_steel")])
+recipes = Array[ExtResource("3")]([ExtResource("r_recipe_res_rope_base"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("r_recipe_con_salve_base"), ExtResource("r_recipe_build_workbench"), ExtResource("r_recipe_build_forge"), ExtResource("r_recipe_build_chest_wood"), ExtResource("r_recipe_build_loom"), ExtResource("r_recipe_con_bandage_base"), ExtResource("r_recipe_bag_backpack_base"), ExtResource("r_recipe_res_plank_base"), ExtResource("r_recipe_res_leather_base"), ExtResource("r_recipe_res_leather_strip_base"), ExtResource("r_recipe_res_ingot_iron_base"), ExtResource("r_recipe_res_ingot_iron_scrap"), ExtResource("r_recipe_res_nail_iron_base"), ExtResource("r_recipe_res_cloth_base"), ExtResource("r_recipe_tool_pickaxe_iron"), ExtResource("r_recipe_tool_axe_iron"), ExtResource("r_recipe_weapon_sword_steel")])
 
 [node name="Dim" type="TextureRect" parent="."]
 layout_mode = 1
@@ -140,7 +141,7 @@ theme_override_constants/separation = 24
 unique_name_in_owner = true
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
-theme_override_constants/h_separation = 20
+theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 14
 columns = 5
 
@@ -194,6 +195,7 @@ theme_type_variation = &"TitleLabel"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
+theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 
 [node name="Ingredients" type="HBoxContainer" parent="Panel/Content/Body/Detail/Box"]

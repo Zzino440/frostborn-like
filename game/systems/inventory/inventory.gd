@@ -1,6 +1,6 @@
 class_name Inventory
 extends Node
-## Zaino a slot fissi (griglia 6×5 di docs/ui.md). Gli slot sono stato di gioco, non asset: RefCounted.
+## Zaino a caselle (griglia da 5 colonne di docs/ui.md): 15 all'inizio, gli zaini creati lo allargano (grow_to). Gli slot sono stato di gioco, non asset: RefCounted.
 ## Ogni operazione che cambia il contenuto emette `changed` una volta sola: da lì si aggiorna la UI.
 
 signal changed
@@ -13,7 +13,7 @@ class Slot extends RefCounted:
 		return item == null
 
 
-@export var size := 30
+@export var size := 15
 
 var slots: Array[Slot] = []
 
@@ -21,6 +21,16 @@ var slots: Array[Slot] = []
 func _ready() -> void:
 	for i in size:
 		slots.append(Slot.new())
+
+
+## Allarga fino a `count` caselle (zaino usato, salvataggio); mai più piccolo.
+func grow_to(count: int) -> void:
+	if count <= slots.size():
+		return
+	for i in count - slots.size():
+		slots.append(Slot.new())
+	size = slots.size()
+	changed.emit()
 
 
 ## Aggiunge e restituisce quanti non ci stanno (0 = tutti dentro).

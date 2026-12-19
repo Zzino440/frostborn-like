@@ -48,14 +48,7 @@ func _ready() -> void:
 
 func bind(player: Node) -> void:
 	_player = player
-	for i in player.inventory.size:
-		var slot := ItemSlot.new()
-		slot.custom_minimum_size = Vector2(80, 80)
-		slot.pressed.connect(_tap.bind(BAG + i))
-		slot.drag_index = BAG + i
-		slot.item_dropped.connect(_drop_on_bag_slot.bind(i))
-		%BagGrid.add_child(slot)
-		_bag.append(slot)
+	_add_bag_slots()
 	player.inventory.changed.connect(_refresh)
 	# Rilascio fuori dalle caselle (spazi tra le caselle, intestazione): la colonna lo prende e va dove c'è posto.
 	%BagGrid.get_parent().set_drag_forwarding(Callable(), _can_drop_on_bag, _drop_on_bag)
@@ -242,6 +235,7 @@ func _refresh() -> void:
 	if not _player or not is_visible_in_tree():   # chiuso: si aggiorna all'apertura (ogni cambio arma costava ~4 ms)
 		return
 	var slots: Array = _player.inventory.slots
+	_add_bag_slots()
 	for i in _bag.size():
 		_bag[i].show_item(slots[i].item, slots[i].quantity, BAG + i == _selected and slots[i].item != null)
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
@@ -276,3 +270,15 @@ func _play_open_close() -> void:
 		return
 	_was_visible = visible
 	(%OpenSound if visible else %CloseSound).play()
+
+
+## Una casella per ogni casella dello zaino; chiamata anche quando uno zaino lo allarga.
+func _add_bag_slots() -> void:
+	for i in range(_bag.size(), _player.inventory.slots.size()):
+		var slot := ItemSlot.new()
+		slot.custom_minimum_size = Vector2(80, 80)
+		slot.pressed.connect(_tap.bind(BAG + i))
+		slot.drag_index = BAG + i
+		slot.item_dropped.connect(_drop_on_bag_slot.bind(i))
+		%BagGrid.add_child(slot)
+		_bag.append(slot)

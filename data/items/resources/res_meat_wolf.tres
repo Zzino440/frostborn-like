@@ -8,6 +8,6 @@ script = ExtResource("1")
 id = &"res_meat_wolf"
 display_name = "Carne di lupo"
 description = "Carne cruda. Mangiata cura 25."
-max_stack = 100
+max_stack = 20
 heal = 25.0
 icon = ExtResource("2")

@@ -8,5 +8,5 @@ script = ExtResource("1")
 id = &"res_bone_base"
 display_name = "Ossa"
 description = "Restano dai lupi: 2 a cadavere."
-max_stack = 100
+max_stack = 20
 icon = ExtResource("2")

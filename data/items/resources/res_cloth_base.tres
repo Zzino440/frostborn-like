@@ -8,5 +8,5 @@ script = ExtResource("1")
 id = &"res_cloth_base"
 display_name = "Tessuto"
 description = "Si tesse al telaio con 2 fibre. Serve per le bende."
-max_stack = 100
+max_stack = 20
 icon = ExtResource("2")

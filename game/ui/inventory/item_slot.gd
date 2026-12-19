@@ -20,10 +20,20 @@ var drag_out := false                  ## slot d'equipaggiamento: si trascina su
 signal item_dropped(from: int)         ## un altro slot è stato lasciato qui sopra
 signal equip_dropped(from: ItemSlot)   ## uno slot d'equipaggiamento (drag_out) è stato lasciato qui sopra
 signal drag_failed                     ## trascinato da qui e lasciato dove non si può: l'oggetto resta dov'era
+signal long_pressed                    ## la pressione lunga ha aperto la scheda: il rilascio che segue non è un tocco
+
+const LONG_PRESS_MS := 500             ## pressione lunga su uno slot con un oggetto = scheda dell'oggetto (ItemTooltip)
+const VIBRATE_MS := 20
+var tooltip := true                    ## spento dove la pressione lunga fa altro (slot rapidi dell'HUD)
+static var _sheet: ItemTooltip         ## una scheda sola per tutto il gioco, in un suo CanvasLayer sopra i pannelli
+var _press_token := 0                  ## cambia a ogni rilascio o trascinamento: annulla la pressione lunga in corso
 
 const TICK_ON := preload("res://assets/ui/icons/ui_tick_on_base_icon_v01.svg")
 const TICK_OFF := preload("res://assets/ui/icons/ui_tick_off_base_icon_v01.svg")
 const TICK_SIZE := 22.0
+
+const ICON_SPILL := Vector4(2, 4, 2, 0)   ## icona un po' più grande dello slot: sporge di 2 px ai lati e 4 in alto (sinistra, alto, destra, basso)
+const ICON_STATES := [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color", &"icon_focus_color", &"icon_disabled_color"]
 
 const BUMP_SCALE := 1.1                ## rimbalzo quando un oggetto arriva nello slot
 const BUMP_TIME := 0.12
@@ -39,8 +49,12 @@ var _bump: Tween
 func _init() -> void:
 	focus_mode = Control.FOCUS_NONE        # le frecce restano al movimento
 	expand_icon = true
+	button_down.connect(_on_down)
+	button_up.connect(_on_up)
 	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clip_text = true
+	for state in ICON_STATES:                 # l'icona la disegna _draw, più grande dello slot
+		add_theme_color_override(state, Color(1, 1, 1, 0))
 	if not _rarity_material:
 		_rarity_material = ShaderMaterial.new()
 		_rarity_material.shader = preload("res://game/ui/inventory/rarity_slot.gdshader")
@@ -69,17 +83,25 @@ func _init() -> void:
 	_quantity.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_quantity.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_quantity.theme_type_variation = &"NameLabel"
-	_quantity.add_theme_font_size_override(&"font_size", 16)
+	_quantity.add_theme_font_size_override(&"font_size", 18)
 	_quantity.add_theme_constant_override(&"outline_size", 5)
 	_quantity.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
 	_quantity.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_quantity)
 
 
+func _draw() -> void:
+	if icon:
+		draw_texture_rect(icon, Rect2(-ICON_SPILL.x, -ICON_SPILL.y, size.x + ICON_SPILL.x + ICON_SPILL.z, size.y + ICON_SPILL.y + ICON_SPILL.w), false)
+
+
 ## Inizio e fine di ogni trascinamento arrivano a tutti i nodi: si accendono solo gli slot d'equipaggiamento
 ## che accettano l'oggetto (le caselle dello zaino accettano tutto, non serve indicarle).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_BEGIN:
+		_press_token += 1
+		if _sheet:
+			_sheet.hide()
 		_drop_hint.visible = accepts.is_valid() and is_visible_in_tree() and _can_drop_data(Vector2.ZERO, get_viewport().gui_get_drag_data())
 	elif what == NOTIFICATION_DRAG_END:
 		_drop_hint.visible = false
@@ -166,3 +188,36 @@ func _show_rarity(rarity: ItemData.Rarity, selected: bool) -> void:
 		_rarity_styles[cache_key] = box
 	for style in STYLES:
 		add_theme_stylebox_override(style, _rarity_styles[cache_key])
+
+
+## Scheda dell'oggetto: tenendo premuto mezzo secondo uno slot con un oggetto, ovunque (Zaino, Crafting, Bottino,
+## Baule, Stazioni); resta finché il dito è giù, si chiude al rilascio o se parte un trascinamento.
+func _on_down() -> void:
+	_press_token += 1
+	if not tooltip or item == null:
+		return
+	var token := _press_token
+	await get_tree().create_timer(LONG_PRESS_MS / 1000.0).timeout
+	if token != _press_token or item == null or not is_visible_in_tree() or get_viewport().gui_is_dragging():
+		return
+	sheet().show_for(item, self)
+	Input.vibrate_handheld(VIBRATE_MS)
+	long_pressed.emit()
+
+
+func _on_up() -> void:
+	_press_token += 1
+	if _sheet:
+		_sheet.hide()
+
+
+## La scheda condivisa, creata la prima volta (anche per le prove headless).
+func sheet() -> ItemTooltip:
+	if not is_instance_valid(_sheet):
+		var layer := CanvasLayer.new()
+		layer.layer = 100
+		get_tree().root.add_child(layer)
+		_sheet = ItemTooltip.new()
+		_sheet.theme = preload("res://game/ui/theme/ui_theme.tres")
+		layer.add_child(_sheet)
+	return _sheet

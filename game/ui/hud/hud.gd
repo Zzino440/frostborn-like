@@ -54,6 +54,7 @@ func _ready() -> void:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(64, 64)
 		slot.on_hud = true
+		slot.tooltip = false   # qui la pressione lunga assegna lo slot rapido
 		slot.pressed.connect(_use_quick.bind(i))
 		%QuickSlots.add_child(slot)
 		_quick.append(slot)

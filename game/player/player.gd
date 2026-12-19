@@ -414,8 +414,13 @@ func _step_to_station(station: Node3D) -> void:
 	tween.tween_callback(func(): _glide_speed = 0.0)
 
 
-## Mangia dallo Zaino: cura e toglie un pezzo.
+## Usa dallo Zaino e toglie un pezzo: uno zaino allarga lo Zaino (solo se più grande di com'è), il resto cura.
 func use_item(item: ItemData) -> void:
+	if item and item.bag_size > 0:
+		if not dead and inventory.has_item(item) and item.bag_size > inventory.slots.size():
+			inventory.remove_item(item)
+			inventory.grow_to(item.bag_size)
+		return
 	if not item or not item.can_use() or dead or not inventory.has_item(item) or health.health >= health.max_health:
 		return
 	health.heal(item.heal)

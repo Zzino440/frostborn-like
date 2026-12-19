@@ -13,7 +13,7 @@ const WEAR_SLOTS := {
 const DOUBLE_TAP_MS := 350
 const TURN_SPEED := 0.01                ## radianti per pixel di trascinamento sul personaggio
 const VIBRATE_MS := 20                  ## vibrazione breve del telefono quando si impugna o si indossa
-const LONG_PRESS_MS := 500             ## pressione lunga su una casella = selezione multipla
+const SLOT_PX := 88                    ## lato massimo di una casella; si stringe se lo zaino non starebbe nello schermo
 const PREVIEW_HZ := 30.0                ## il riquadro del personaggio si ridisegna al massimo tante volte al secondo (telefono)
 
 ## Suoni dello Zaino per famiglia di oggetto (ItemData.Sound, docs/ui.md → "Suoni dello Zaino").
@@ -44,7 +44,6 @@ var _was_visible := false               ## per i suoni di apertura e chiusura
 ## Distruggere (docs/ui.md → «Distruggere oggetti nello Zaino»): selezione multipla, pressione lunga, caselle in conferma.
 var _selecting := false
 var _checked: Dictionary[int, bool] = {}
-var _press_token := 0                   ## cambia a ogni rilascio o trascinamento: annulla la pressione lunga in corso
 var _swallow_tap := false               ## la pressione lunga ha già scelto la casella: il rilascio non è un tocco
 var _destroying: Array[int] = []
 
@@ -90,6 +89,8 @@ func _ready() -> void:
 	%Preview.gui_input.connect(_on_preview_input)
 	%Preview.texture = %Viewport.get_texture()
 	%Preview.resized.connect(_fit_preview)
+	resized.connect(_fit_slots)
+	_description.custom_minimum_size.y = _description.get_line_height() * 2 + _description.get_theme_constant(&"line_spacing")   # sempre alta due righe: le caselle non cambiano misura scegliendo un oggetto (il testo intero è nella scheda a pressione lunga)
 	get_tree().root.size_changed.connect(_fit_preview)
 	_fit_preview.call_deferred()
 	visibility_changed.connect(_on_visibility_changed)
@@ -102,22 +103,30 @@ func bind(player: Node) -> void:
 	_preview.appearance = player.model.appearance
 	%Turntable.add_child(_preview)
 	_on_visibility_changed()
-	for i in player.inventory.size:
+	_add_slots()
+	player.inventory.changed.connect(_refresh)
+	player.held_changed.connect(_refresh.unbind(1))
+	player.equipment.changed.connect(_refresh)
+	_refresh()
+
+
+## Una casella per ogni casella dello zaino; chiamata anche quando uno zaino lo allarga.
+func _add_slots() -> void:
+	for i in range(_slots.size(), _player.inventory.slots.size()):
 		var slot := ItemSlot.new()
-		slot.custom_minimum_size = Vector2(84, 84)
+		slot.custom_minimum_size = Vector2(SLOT_PX, SLOT_PX)
 		slot.pressed.connect(_select.bind(i))
-		slot.button_down.connect(_on_slot_down.bind(i))
-		slot.button_up.connect(_on_slot_up)
+		slot.long_pressed.connect(func(): _swallow_tap = true)   # scheda aperta: il rilascio non sceglie la casella
+		slot.button_up.connect(func(): if _swallow_tap: set_deferred(&"_swallow_tap", false))   # rilasciato fuori: niente tocco da spegnere
 		slot.drag_index = i
 		slot.item_dropped.connect(_on_dropped.bind(i))
 		slot.equip_dropped.connect(_on_taken_off.bind(i))
 		slot.drag_failed.connect(func(): _play(reject_sound))
 		_grid.add_child(slot)
 		_slots.append(slot)
-	player.inventory.changed.connect(_refresh)
-	player.held_changed.connect(_refresh.unbind(1))
-	player.equipment.changed.connect(_refresh)
-	_refresh()
+		if _selecting:
+			slot.drag_index = -1
+	_fit_slots.call_deferred()
 
 
 ## Secondo tocco sulla stessa casella entro DOUBLE_TAP_MS = come premere Impugna / Indossa.
@@ -167,27 +176,6 @@ func _take_off_selected() -> void:
 		_feedback(item, _slots[landing], false)
 		_selected = landing
 		_equip_selected = null
-
-
-## Tenendo premuta una casella piena per LONG_PRESS_MS si entra nella selezione multipla con quella già spuntata.
-func _on_slot_down(index: int) -> void:
-	if _selecting or _item_at(index) == null:
-		return
-	_press_token += 1
-	var token := _press_token
-	await get_tree().create_timer(LONG_PRESS_MS / 1000.0).timeout
-	if token == _press_token and not _selecting and is_visible_in_tree():
-		_swallow_tap = true
-		_set_selecting(true, index)
-		Input.vibrate_handheld(VIBRATE_MS)
-
-
-## Rilascio: annulla la pressione lunga in corso. Il tocco che la segue (se c'è) arriva nello stesso evento:
-## il filtro del tocco si spegne dopo, così non resta acceso se il dito esce dalla casella.
-func _on_slot_up() -> void:
-	_press_token += 1
-	if _swallow_tap:
-		set_deferred(&"_swallow_tap", false)
 
 
 ## Selezione multipla accesa o spenta (pulsante «Seleziona», Annulla, pressione lunga). Accesa: i tocchi spuntano,
@@ -244,7 +232,6 @@ func _notification(what: int) -> void:
 	if not is_node_ready():
 		return
 	if what == NOTIFICATION_DRAG_BEGIN:
-		_press_token += 1
 		%TrashHint.visible = get_viewport().gui_get_drag_data() is int
 	elif what == NOTIFICATION_DRAG_END:
 		%TrashHint.visible = false
@@ -337,6 +324,7 @@ func _refresh() -> void:
 	if not _player or not is_visible_in_tree():   # chiuso: si aggiorna all'apertura (ogni cambio arma costava ~3 ms)
 		return
 	var slots: Array = _player.inventory.slots
+	_add_slots()
 	_hand.show_item(_player.held, 1, _equip_selected == _hand)
 	for slot in _wear:
 		_wear[slot].show_item(_player.equipment.get_item(slot), 1, _equip_selected == _wear[slot])
@@ -362,7 +350,7 @@ func _refresh() -> void:
 		return
 	_action.disabled = item == null or not (item.can_equip() or item.can_wear() or item.can_use())   # sempre visibile, spento se non vale
 	_action.text = "Indossa" if item and item.can_wear() else "Impugna" if item and item.can_equip() \
-			else "Mangia" if item and item.can_use() and not String(item.id).begins_with("con_") else "Usa"   # con_ = unguento, bende
+			else "Mangia" if item and item.heal > 0.0 and not String(item.id).begins_with("con_") else "Usa"   # con_ = unguento, bende
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	_sync_preview()
 
@@ -431,6 +419,23 @@ func _on_visibility_changed() -> void:
 	if _preview:
 		_preview.process_mode = Node.PROCESS_MODE_INHERIT if is_visible_in_tree() else Node.PROCESS_MODE_DISABLED
 	_refresh()
+	_fit_slots.call_deferred()
+
+
+## Caselle al lato più grande (SLOT_PX) con cui tutto il pannello sta nello schermo: uno zaino più grande aggiunge righe.
+func _fit_slots() -> void:
+	if _slots.is_empty():
+		return
+	var rows := ceili(_slots.size() / float(_grid.columns))
+	_size_slots(SLOT_PX)
+	var over: float = %Panel.get_combined_minimum_size().y - (size.y - %Panel.offset_top + %Panel.offset_bottom)
+	if over > 0.0:
+		_size_slots(maxi(56, SLOT_PX - ceili(over / rows)))
+
+
+func _size_slots(side: int) -> void:
+	for slot in _slots:
+		slot.custom_minimum_size = Vector2(side, side)
 
 
 ## Fruscio della borsa all'apertura e colpo scuro alla chiusura, come il Crafting (docs/ui.md → "Crafting: barra e suoni").

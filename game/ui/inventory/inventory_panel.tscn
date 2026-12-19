@@ -66,6 +66,7 @@ texture = SubResource("veil")
 expand_mode = 1
 
 [node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -103,7 +104,7 @@ uppercase = true
 
 [node name="CloseBox" type="MarginContainer" parent="Panel/Content/Header"]
 layout_mode = 2
-theme_override_constants/margin_top = 40
+theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 4
 
 [node name="Close" type="Button" parent="Panel/Content/Header/CloseBox"]
@@ -123,7 +124,7 @@ size_flags_vertical = 3
 theme_override_constants/separation = 32
 
 [node name="Left" type="VBoxContainer" parent="Panel/Content/Body"]
-custom_minimum_size = Vector2(524, 0)
+custom_minimum_size = Vector2(464, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
@@ -167,9 +168,9 @@ horizontal_alignment = 2
 [node name="Grid" type="GridContainer" parent="Panel/Content/Body/Left"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 4
-theme_override_constants/v_separation = 4
-columns = 6
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 5
 
 [node name="Detail" type="PanelContainer" parent="Panel/Content/Body/Left"]
 layout_mode = 2
@@ -195,6 +196,8 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 2
 
 [node name="Action" type="Button" parent="Panel/Content/Body/Left/Detail/Row"]
 unique_name_in_owner = true

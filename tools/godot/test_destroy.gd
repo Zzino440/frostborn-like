@@ -1,6 +1,6 @@
 extends SceneTree
 ## Prova headless del distruggere oggetti nello Zaino (docs/ui.md → «Distruggere oggetti nello Zaino»): cestino con
-## conferma e quantità per una pila, selezione multipla dal pulsante e dalla pressione lunga, avviso per gli oggetti
+## conferma e quantità per una pila, selezione multipla dal pulsante, scheda dalla pressione lunga, avviso per gli oggetti
 ## di valore, trascinamento sul cestino, pannello richiuso che riparte pulito. Salvataggio in un file temporaneo.
 ## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_destroy.gd
 ## Esce con 0 se tutto passa (riga finale `DESTROY ok`), 1 altrimenti.
@@ -37,6 +37,7 @@ func _run() -> void:
 	var dialog: Control = panel.get_node("%DestroyDialog")
 
 	# 1. Inventario: remove_at toglie da caselle precise
+	(WOOD as ItemData).set(&"max_stack", 100)                              # solo in memoria: le prove contano su una pila da 30 (in gioco 20)
 	inv.clear()
 	inv.add_item(WOOD, 30)
 	inv.add_item(STONE, 5)
@@ -86,23 +87,39 @@ func _run() -> void:
 	_check(inv.get_item_count(STONE) == 0 and inv.get_item_count(AXE) == 0 and inv.get_item_count(WOOD) == 13, "pile intere distrutte, il resto c'è")
 	_check(not panel._selecting and not panel.get_node("%Select").button_pressed and panel._slots[0].drag_index == 0, "dopo: selezione spenta, si trascina di nuovo")
 
-	# 4. Pressione lunga: entra in selezione con la casella spuntata; il rilascio non la toglie
-	panel._on_slot_down(0)
+	# 4. Pressione lunga: scheda dell'oggetto, niente selezione; il rilascio la chiude e non è un tocco
+	var slot0: ItemSlot = panel._slots[0]
+	slot0.button_down.emit()
 	await create_timer(0.7).timeout
-	_check(panel._selecting and panel._checked.has(0), "pressione lunga: selezione con la casella")
-	panel._on_slot_up()
+	_check(not panel._selecting and slot0.sheet().visible, "pressione lunga: scheda, niente selezione")
+	var picked_before: int = panel._selected
+	slot0.button_up.emit()
 	panel._select(0)
-	await process_frame
-	_check(panel._checked.has(0), "il rilascio della pressione lunga non la toglie")
-	panel._select(0)
-	_check(not panel._checked.has(0), "tocco dopo: la toglie")
-	panel._on_slot_down(0)                            # in selezione la pressione lunga non fa nulla
-	panel.get_node("%SelectCancel").pressed.emit()
-	_check(not panel._selecting, "Annulla: fuori dalla selezione")
-	panel._on_slot_down(0)
-	panel._on_slot_up()                               # rilasciata prima: niente selezione
+	_check(not slot0.sheet().visible and panel._selected == picked_before, "rilascio: scheda chiusa, nessun tocco")
+	slot0.button_down.emit()
+	slot0.button_up.emit()                            # rilasciata prima: niente scheda
 	await create_timer(0.7).timeout
-	_check(not panel._selecting, "pressione corta: niente selezione")
+	_check(not slot0.sheet().visible, "pressione corta: niente scheda")
+	# Ovunque ci sia l'icona: Crafting (ricetta) e slot rapidi (spenta, lì assegna)
+	hud._toggle(panel, false)
+	var crafting: Control = _main.get_node("Hud/Root/CraftingPanel")
+	hud._toggle(crafting, true)
+	await _frames(2)
+	var tile: ItemSlot = crafting._grid.get_child(0) if "_grid" in crafting else null
+	if tile == null:
+		for c in crafting.find_children("*", "ItemSlot", true, false):
+			if c.item and c.is_visible_in_tree():
+				tile = c
+				break
+	tile.button_down.emit()
+	await create_timer(0.7).timeout
+	_check(tile.sheet().visible and tile.sheet()._name.text == tile.item.display_name, "Crafting: scheda di «%s»" % tile.item.display_name)
+	tile.button_up.emit()
+	hud._toggle(crafting, false)
+	var quick: ItemSlot = hud._quick[0]
+	_check(not quick.tooltip, "slot rapidi: niente scheda (pressione lunga = assegna)")
+	hud._toggle(panel, true)
+	await _frames(2)
 
 	# 5. Trascinare sul cestino
 	_check(panel._trash_can_drop(Vector2.ZERO, 0) and not panel._trash_can_drop(Vector2.ZERO, panel._hand), "il cestino prende le caselle dello zaino, non l'equipaggiamento")

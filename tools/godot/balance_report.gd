@@ -29,6 +29,7 @@ const MILESTONES := [
 	["Banco e fucina", {&"build_workbench": 1, &"build_forge": 1}, 4.0, 10.0],   # la fucina chiede il minerale: dopo la prima Pietraia
 	["Piccone di ferro", {&"tool_pickaxe_iron": 1}, 6.0, 12.0],
 	["Telaio e bende", {&"build_loom": 1, &"con_bandage_base": 2}, 3.0, 8.0],
+	["Primo zaino", {&"build_loom": 1, &"bag_backpack_base": 1}, 4.0, 10.0],   # obiettivo vicino: il telaio per il tessuto, poi fune e cuoio
 	["Set di ferro", {&"tool_axe_iron": 1, &"weapon_sword_steel": 1}, 12.0, 30.0],
 ]
 

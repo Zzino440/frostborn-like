@@ -8,5 +8,5 @@ script = ExtResource("1")
 id = &"res_ore_iron_base"
 display_name = "Minerale di ferro"
 description = "Si fonde per ricavare il ferro."
-max_stack = 100
+max_stack = 20
 icon = ExtResource("2")
