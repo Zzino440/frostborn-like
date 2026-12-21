@@ -1,0 +1,157 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/barlow/BarlowCondensed-Regular.ttf" id="1"]
+[ext_resource type="FontFile" path="res://assets/fonts/barlow/BarlowCondensed-Medium.ttf" id="2"]
+[ext_resource type="FontFile" path="res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf" id="3"]
+
+[sub_resource type="Gradient" id="bg_gradient"]
+colors = PackedColorArray(0.31, 0.396, 0.467, 1, 0.212, 0.271, 0.322, 1)
+
+[sub_resource type="GradientTexture2D" id="bg"]
+gradient = SubResource("bg_gradient")
+width = 256
+height = 144
+fill = 1
+fill_from = Vector2(0.45, 0.2)
+fill_to = Vector2(1.15, 1.1)
+
+[sub_resource type="StyleBoxTexture" id="screen"]
+content_margin_left = 48.0
+content_margin_top = 10.0
+content_margin_right = 28.0
+content_margin_bottom = 20.0
+texture = SubResource("bg")
+
+[sub_resource type="StyleBoxFlat" id="close_strip"]
+bg_color = Color(0.165, 0.208, 0.243, 0.96)
+border_width_left = 1
+border_color = Color(1, 1, 1, 0.05)
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxFlat" id="slot"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.17, 0.22, 0.262, 1)
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.05)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="slot_empty"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.16, 0.212, 0.247, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="slot_hover"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.215, 0.275, 0.322, 1)
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.07)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="detail"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.192, 0.239, 0.286, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="stage"]
+bg_color = Color(0.165, 0.212, 0.255, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="dialog"]
+content_margin_left = 30.0
+content_margin_top = 4.0
+content_margin_right = 30.0
+content_margin_bottom = 26.0
+bg_color = Color(0.243, 0.302, 0.357, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.08)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 24
+shadow_offset = Vector2(0, 6)
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 20
+AccentButton/font_sizes/font_size = 22
+AccentButton/fonts/font = ExtResource("3")
+Button/font_sizes/font_size = 20
+Button/fonts/font = ExtResource("2")
+CloseButton/base_type = &"Button"
+CloseButton/constants/icon_max_width = 40
+CloseButton/constants/h_separation = 2
+CloseButton/font_sizes/font_size = 20
+CloseButton/fonts/font = ExtResource("1")
+CloseButton/styles/disabled = SubResource("empty")
+CloseButton/styles/focus = SubResource("empty")
+CloseButton/styles/hover = SubResource("empty")
+CloseButton/styles/normal = SubResource("empty")
+CloseButton/styles/pressed = SubResource("empty")
+CloseStrip/base_type = &"PanelContainer"
+CloseStrip/styles/panel = SubResource("close_strip")
+CraftProgressLabel/font_sizes/font_size = 18
+CraftProgressLabel/fonts/font = ExtResource("3")
+DangerButton/font_sizes/font_size = 22
+DangerButton/fonts/font = ExtResource("3")
+DetailPanel/base_type = &"PanelContainer"
+DetailPanel/styles/panel = SubResource("detail")
+DialogPanel/base_type = &"PanelContainer"
+DialogPanel/styles/panel = SubResource("dialog")
+DimLabel/base_type = &"Label"
+DimLabel/colors/font_color = Color(0.79, 0.824, 0.847, 1)
+DimLabel/font_sizes/font_size = 19
+GlassPanel/base_type = &"PanelContainer"
+GlassPanel/styles/panel = SubResource("screen")
+IconStage/base_type = &"PanelContainer"
+IconStage/styles/panel = SubResource("stage")
+NameLabel/base_type = &"Label"
+NameLabel/font_sizes/font_size = 24
+NameLabel/fonts/font = ExtResource("2")
+ScreenTitle/base_type = &"Label"
+ScreenTitle/colors/font_color = Color(0.949, 0.949, 0.933, 1)
+ScreenTitle/font_sizes/font_size = 32
+ScreenTitle/fonts/font = ExtResource("1")
+Slot/base_type = &"Button"
+Slot/styles/disabled = SubResource("slot_empty")
+Slot/styles/hover = SubResource("slot_hover")
+Slot/styles/normal = SubResource("slot")
+Slot/styles/pressed = SubResource("slot")
+SecondaryButton/font_sizes/font_size = 21
+SecondaryButton/fonts/font = ExtResource("2")
+SectionLabel/font_sizes/font_size = 22
+SectionLabel/fonts/font = ExtResource("3")
+TitleLabel/font_sizes/font_size = 30
+TitleLabel/fonts/font = ExtResource("3")

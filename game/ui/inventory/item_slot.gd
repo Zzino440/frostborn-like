@@ -159,10 +159,11 @@ func show_item(new_item: ItemData, quantity: int, selected: bool) -> void:
 	icon = item.icon if item else null
 	text = item.display_name if item and not item.icon else ""
 	_quantity.text = str(quantity) if quantity > 1 else ""
+	_quantity.add_theme_font_size_override(&"font_size", 18 if on_hud else 22)   # nei pannelli F i testi sono più grandi
 	if selected and item:
 		theme_type_variation = &"HudSlotSelected" if on_hud else &"SlotSelected"
 	else:
-		theme_type_variation = &"HudSlot" if on_hud else &""
+		theme_type_variation = &"HudSlot" if on_hud else &"Slot"
 	_show_rarity(item.rarity if item else ItemData.Rarity.COMMON, selected)
 
 

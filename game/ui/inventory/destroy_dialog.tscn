@@ -36,7 +36,7 @@ mouse_filter = 2
 [node name="Box" type="PanelContainer" parent="Center"]
 custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
-theme_type_variation = &"GlassPanel"
+theme_type_variation = &"DialogPanel"
 
 [node name="Pad" type="MarginContainer" parent="Center/Box"]
 layout_mode = 2

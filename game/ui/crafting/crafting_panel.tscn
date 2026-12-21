@@ -29,6 +29,7 @@
 [ext_resource type="AudioStream" path="res://game/ui/crafting/craft_work_whittle.tres" id="9"]
 [ext_resource type="AudioStream" path="res://game/ui/crafting/craft_work_tap.tres" id="10"]
 [ext_resource type="AudioStream" path="res://game/ui/crafting/craft_done.tres" id="11"]
+[ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 
 [sub_resource type="Gradient" id="glow_gradient"]
 colors = PackedColorArray(1, 1, 1, 0.13, 1, 1, 1, 0)
@@ -66,6 +67,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("screen_theme")
 script = ExtResource("1")
 recipes = Array[ExtResource("3")]([ExtResource("r_recipe_res_rope_base"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("r_recipe_con_salve_base"), ExtResource("r_recipe_build_workbench"), ExtResource("r_recipe_build_forge"), ExtResource("r_recipe_build_chest_wood"), ExtResource("r_recipe_build_loom"), ExtResource("r_recipe_con_bandage_base"), ExtResource("r_recipe_bag_backpack_base"), ExtResource("r_recipe_res_plank_base"), ExtResource("r_recipe_res_leather_base"), ExtResource("r_recipe_res_leather_strip_base"), ExtResource("r_recipe_res_ingot_iron_base"), ExtResource("r_recipe_res_ingot_iron_scrap"), ExtResource("r_recipe_res_nail_iron_base"), ExtResource("r_recipe_res_cloth_base"), ExtResource("r_recipe_tool_pickaxe_iron"), ExtResource("r_recipe_tool_axe_iron"), ExtResource("r_recipe_weapon_sword_steel")])
 
@@ -85,10 +87,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 16.0
-offset_right = -24.0
-offset_bottom = -16.0
+offset_right = -104.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"GlassPanel"
@@ -101,36 +100,18 @@ theme_override_constants/separation = 16
 layout_mode = 2
 
 [node name="Pad" type="Control" parent="Panel/Content/Header"]
-custom_minimum_size = Vector2(60, 0)
+custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="Panel/Content/Header"]
-custom_minimum_size = Vector2(240, 40)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 3
 size_flags_vertical = 0
-theme_type_variation = &"PlaqueLabel"
+theme_type_variation = &"ScreenTitle"
 text = "Crafting"
-horizontal_alignment = 1
 vertical_alignment = 1
-uppercase = true
-
-[node name="CloseBox" type="MarginContainer" parent="Panel/Content/Header"]
-layout_mode = 2
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 4
-
-[node name="Close" type="Button" parent="Panel/Content/Header/CloseBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-tooltip_text = "Chiudi"
-focus_mode = 0
-theme_type_variation = &"CloseButton"
-icon = ExtResource("2")
-icon_alignment = 1
-expand_icon = true
 
 [node name="Body" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2
@@ -143,7 +124,7 @@ custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 14
-columns = 5
+columns = 4
 
 [node name="Detail" type="PanelContainer" parent="Panel/Content/Body"]
 layout_mode = 2
@@ -155,12 +136,12 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Stage" type="PanelContainer" parent="Panel/Content/Body/Detail/Box"]
-custom_minimum_size = Vector2(0, 230)
+custom_minimum_size = Vector2(0, 190)
 layout_mode = 2
 theme_type_variation = &"IconStage"
 
 [node name="Glow" type="TextureRect" parent="Panel/Content/Body/Detail/Box/Stage"]
-custom_minimum_size = Vector2(320, 230)
+custom_minimum_size = Vector2(320, 190)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
@@ -178,7 +159,7 @@ expand_mode = 1
 
 [node name="BigIcon" type="TextureRect" parent="Panel/Content/Body/Detail/Box/Stage"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 180)
+custom_minimum_size = Vector2(160, 160)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -195,7 +176,6 @@ theme_type_variation = &"TitleLabel"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 
 [node name="Ingredients" type="HBoxContainer" parent="Panel/Content/Body/Detail/Box"]
@@ -237,6 +217,35 @@ theme_type_variation = &"CraftProgressLabel"
 text = "Creazione…"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="CloseStrip" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -104.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_type_variation = &"CloseStrip"
+
+[node name="CloseBox" type="MarginContainer" parent="CloseStrip"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/margin_top = 18
+
+[node name="Close" type="Button" parent="CloseStrip/CloseBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 84)
+layout_mode = 2
+tooltip_text = "Chiudi"
+focus_mode = 0
+theme_type_variation = &"CloseButton"
+icon = ExtResource("2")
+text = "Chiudi"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
 
 [node name="OpenSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

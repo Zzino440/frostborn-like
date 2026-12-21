@@ -57,20 +57,24 @@ func _build_grid() -> void:
 		return not r.queued and (r.station == &"" or SaveGame.has_built("build_" + r.station)))
 	_selected = maxi(0, _shown.find(picked))
 	for i in _shown.size():
-		var tile := VBoxContainer.new()
-		tile.add_theme_constant_override(&"separation", 6)
 		var slot := ItemSlot.new()
-		slot.custom_minimum_size = Vector2(96, 96)
+		slot.custom_minimum_size = Vector2(132, 132)
 		slot.pressed.connect(_select.bind(i))
-		tile.add_child(slot)
-		var label := Label.new()
+		var label := Label.new()   # nome dentro la tessera, in basso a sinistra sopra l'icona (pannelli F)
 		label.text = _shown[i].result.display_name
-		label.add_theme_font_size_override(&"font_size", 16)   # nome chiaro sotto l'icona, a capo se lungo (kit E: leggibile)
-		label.custom_minimum_size = Vector2(104, 0)
+		label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		label.offset_left = 8
+		label.offset_right = -6
+		label.offset_bottom = -4
+		label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tile.add_child(label)
-		%Grid.add_child(tile)
+		label.max_lines_visible = 2
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.add_theme_constant_override(&"outline_size", 6)
+		label.add_theme_color_override(&"font_outline_color", Color(0.06, 0.08, 0.1, 0.85))
+		label.add_theme_constant_override(&"line_spacing", -4)
+		slot.add_child(label)
+		%Grid.add_child(slot)
 		_tiles.append(slot)
 		_names.append(label)
 	_refresh()
@@ -178,19 +182,22 @@ func _refresh() -> void:
 	_craft.text = CRAFT_TEXT[check]
 
 
-## Ingrediente: slot 64×64 con l'icona e sotto «posseduti / richiesti», rosso se non bastano.
-func _ingredient(item: ItemData, need: int) -> VBoxContainer:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 4)
+## Ingrediente: casella 96×96 con l'icona e dentro, in basso a destra, «posseduti/richiesti», rosso se non bastano.
+func _ingredient(item: ItemData, need: int) -> ItemSlot:
 	var slot := ItemSlot.new()
-	slot.custom_minimum_size = Vector2(64, 64)
+	slot.custom_minimum_size = Vector2(96, 96)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.show_item(item, 1, false)
-	box.add_child(slot)
 	var have: int = _player.inventory.get_item_count(item)
 	var label := Label.new()
-	label.text = "%d / %d" % [have, need]
+	label.text = "%d/%d" % [have, need]
 	label.theme_type_variation = &"NameLabel" if have >= need else &"MissingLabel"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(label)
-	return box
+	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	label.offset_right = -6
+	label.offset_bottom = -2
+	label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	label.add_theme_constant_override(&"outline_size", 6)
+	label.add_theme_color_override(&"font_outline_color", Color(0.06, 0.08, 0.1, 0.9))
+	slot.add_child(label)
+	return slot

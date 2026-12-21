@@ -583,6 +583,7 @@ SectionLabel/base_type = &"Label"
 SectionLabel/colors/font_color = Color(0.788, 0.671, 0.455, 1)
 SectionLabel/font_sizes/font_size = 19
 SectionLabel/fonts/font = SubResource("title_spaced")
+Slot/base_type = &"Button"
 SlotDropTarget/base_type = &"Panel"
 SlotDropTarget/styles/panel = SubResource("slot_drop_target")
 SlotSelected/base_type = &"Button"

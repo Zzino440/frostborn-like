@@ -10,6 +10,7 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="snd_cloth_place"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_place.tres" id="snd_metal_place"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
+[ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 
 [sub_resource type="StyleBoxLine" id="bronze_line"]
 color = Color(0.788, 0.671, 0.455, 0.35)
@@ -36,6 +37,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("screen_theme")
 script = ExtResource("1")
 place_sounds = Dictionary[int, AudioStream]({
 1: ExtResource("snd_material_place"),
@@ -61,10 +63,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 16.0
-offset_right = -24.0
-offset_bottom = -16.0
+offset_right = -104.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"GlassPanel"
@@ -77,37 +76,19 @@ theme_override_constants/separation = 16
 layout_mode = 2
 
 [node name="Pad" type="Control" parent="Panel/Content/Header"]
-custom_minimum_size = Vector2(60, 0)
+custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="Panel/Content/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 40)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 3
 size_flags_vertical = 0
-theme_type_variation = &"PlaqueLabel"
+theme_type_variation = &"ScreenTitle"
 text = "Fucina"
-horizontal_alignment = 1
 vertical_alignment = 1
-uppercase = true
-
-[node name="CloseBox" type="MarginContainer" parent="Panel/Content/Header"]
-layout_mode = 2
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 4
-
-[node name="Close" type="Button" parent="Panel/Content/Header/CloseBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-tooltip_text = "Chiudi"
-focus_mode = 0
-theme_type_variation = &"CloseButton"
-icon = ExtResource("2")
-icon_alignment = 1
-expand_icon = true
 
 [node name="Body" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2
@@ -292,6 +273,35 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"AccentButton"
 text = "Ritira"
+
+[node name="CloseStrip" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -104.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_type_variation = &"CloseStrip"
+
+[node name="CloseBox" type="MarginContainer" parent="CloseStrip"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/margin_top = 18
+
+[node name="Close" type="Button" parent="CloseStrip/CloseBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 84)
+layout_mode = 2
+tooltip_text = "Chiudi"
+focus_mode = 0
+theme_type_variation = &"CloseButton"
+icon = ExtResource("2")
+text = "Chiudi"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
 
 [node name="RecipeList" type="Control" parent="."]
 unique_name_in_owner = true

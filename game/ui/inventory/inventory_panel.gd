@@ -13,7 +13,7 @@ const WEAR_SLOTS := {
 const DOUBLE_TAP_MS := 350
 const TURN_SPEED := 0.01                ## radianti per pixel di trascinamento sul personaggio
 const VIBRATE_MS := 20                  ## vibrazione breve del telefono quando si impugna o si indossa
-const SLOT_PX := 88                    ## lato massimo di una casella; si stringe se lo zaino non starebbe nello schermo
+const SLOT_PX := 100                    ## lato massimo di una casella; si stringe se lo zaino non starebbe nello schermo
 const PREVIEW_HZ := 30.0                ## il riquadro del personaggio si ridisegna al massimo tante volte al secondo (telefono)
 
 ## Suoni dello Zaino per famiglia di oggetto (ItemData.Sound, docs/ui.md → "Suoni dello Zaino").
@@ -447,7 +447,7 @@ func _play_open_close() -> void:
 	(%OpenSound if visible else %CloseSound).play()
 
 
-## Slot d'equipaggiamento 76×76 con la parte del corpo scritta sopra.
+## Slot d'equipaggiamento 88×88 con la parte del corpo scritta sopra.
 func _equip_slot(part: String) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 2)
@@ -457,7 +457,7 @@ func _equip_slot(part: String) -> VBoxContainer:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(label)
 	var slot := ItemSlot.new()
-	slot.custom_minimum_size = Vector2(76, 76)
+	slot.custom_minimum_size = Vector2(88, 88)
 	slot.show_item(null, 0, false)
 	box.add_child(slot)
 	return box
@@ -476,7 +476,6 @@ func _pill(text: String) -> Label:
 	row.add_child(label)
 	var value := Label.new()
 	value.theme_type_variation = &"NameLabel"
-	value.add_theme_font_size_override(&"font_size", 14)
 	row.add_child(value)
 	%Stats.add_child(pill)
 	return value
