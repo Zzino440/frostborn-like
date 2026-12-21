@@ -183,10 +183,10 @@ func _refresh() -> void:
 
 
 ## Ingrediente: casella 96×96 con l'icona e dentro, in basso a destra, «posseduti/richiesti», rosso se non bastano.
+## Tenendola premuta si apre la scheda dell'oggetto (ItemSlot), come nello Zaino.
 func _ingredient(item: ItemData, need: int) -> ItemSlot:
 	var slot := ItemSlot.new()
 	slot.custom_minimum_size = Vector2(96, 96)
-	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.show_item(item, 1, false)
 	var have: int = _player.inventory.get_item_count(item)
 	var label := Label.new()

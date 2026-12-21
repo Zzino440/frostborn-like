@@ -26,6 +26,7 @@ const LONG_PRESS_MS := 500             ## pressione lunga su uno slot con un ogg
 const VIBRATE_MS := 20
 var tooltip := true                    ## spento dove la pressione lunga fa altro (slot rapidi dell'HUD)
 static var _sheet: ItemTooltip         ## una scheda sola per tutto il gioco, in un suo CanvasLayer sopra i pannelli
+static var _sheet_owner: ItemSlot      ## la casella che ha aperto la scheda
 var _press_token := 0                  ## cambia a ogni rilascio o trascinamento: annulla la pressione lunga in corso
 
 const TICK_ON := preload("res://assets/ui/icons/ui_tick_on_base_icon_v01.svg")
@@ -108,6 +109,8 @@ func _notification(what: int) -> void:
 		if _dragging and not get_viewport().gui_is_drag_successful():
 			drag_failed.emit()
 		_dragging = false
+	elif what == NOTIFICATION_EXIT_TREE and _sheet_owner == self:   # casella rifatta col dito ancora giù (es. Crafting a barra finita)
+		_sheet.hide()
 
 
 ## Piccolo rimbalzo quando un oggetto arriva qui, insieme al suono (docs/ui.md → "Suoni dello Zaino").
@@ -212,6 +215,7 @@ func _on_down() -> void:
 	if token != _press_token or item == null or not is_visible_in_tree() or get_viewport().gui_is_dragging():
 		return
 	sheet().show_for(item, self)
+	_sheet_owner = self
 	Input.vibrate_handheld(VIBRATE_MS)
 	long_pressed.emit()
 

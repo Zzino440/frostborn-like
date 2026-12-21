@@ -284,10 +284,10 @@ func _show_recipes() -> void:
 	%RecipeList.show()
 
 
+## Icona dell'elenco ricette: tenendola premuta si apre la scheda dell'oggetto (ItemSlot).
 func _icon(item: ItemData, quantity: int) -> ItemSlot:
 	var slot := ItemSlot.new()
 	slot.custom_minimum_size = Vector2(64, 64)
-	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.show_item(item, quantity, false)
 	return slot
 
