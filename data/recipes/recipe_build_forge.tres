@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
 [ext_resource type="Resource" path="res://data/items/build/build_forge.tres" id="r"]
-[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="plank"]
 [ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="stone"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ore_iron_base.tres" id="ore"]
 
@@ -11,7 +11,7 @@
 script = ExtResource("s")
 result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
-ExtResource("wood"): 8,
+ExtResource("plank"): 4,
 ExtResource("stone"): 16,
 ExtResource("ore"): 2
 })

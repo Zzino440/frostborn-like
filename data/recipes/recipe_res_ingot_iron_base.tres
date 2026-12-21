@@ -13,6 +13,6 @@ ingredients = Dictionary[ExtResource("i"), int]({
 ExtResource("1"): 2,
 ExtResource("2"): 1
 })
-craft_time = 90.0
+craft_time = 255.0
 station = &"forge"
 queued = true

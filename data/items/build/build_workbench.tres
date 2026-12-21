@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1")
 id = &"build_workbench"
-display_name = "Banco da lavoro"
+display_name = "Banco del falegname"
 icon = ExtResource("2")
-description = "Da piazzare nella base (Costruzione → Arredi). Fa assi, cuoio e strisce di pelle."
+description = "Da piazzare nella base (Costruzione → Arredi). Fa le assi."
 max_stack = 1
 sound = 2

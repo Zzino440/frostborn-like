@@ -4,8 +4,9 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
 [ext_resource type="Resource" path="res://data/items/build/build_loom.tres" id="r"]
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="plank"]
-[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="stone"]
-[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
+[ext_resource type="Resource" path="res://data/items/resources/res_resin_base.tres" id="resin"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="bone"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="scrap"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="ingot"]
 
 [resource]
@@ -13,8 +14,9 @@ script = ExtResource("s")
 result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
 ExtResource("plank"): 10,
-ExtResource("stone"): 6,
-ExtResource("rope"): 4,
-ExtResource("ingot"): 1
+ExtResource("ingot"): 3,
+ExtResource("resin"): 4,
+ExtResource("bone"): 4,
+ExtResource("scrap"): 4
 })
 craft_time = 4.0

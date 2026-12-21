@@ -13,7 +13,7 @@ Il gioco sarà gratuito con acquisti solo estetici (`TODO.md` → «Aggancio del
 - **Profondità, non difficoltà** (precisazione dell'utente del 2026-12-19): il gioco si fa più ricco con **più tipi di materiale, catene di prodotti intermedi, strade alternative e scelte** (da capire), mai togliendo risorse dal mondo o alzando le quantità. Un materiale nuovo entra al posto di una parte di quelli che ci sono, così il costo attivo resta quasi uguale. Proposta di partenza: `docs/research/materiali-stratificati.md`.
 - **Inizio veloce.** La prima mezz'ora resta rapida (attrezzi di pietra, casetta, primo baule): il giocatore deve agganciarsi.
 
-Da decidere: se le stazioni lavorano anche a gioco chiuso (tornare e trovare il lavoro fatto è il grind più gentile per un gioco da telefono).
+Le stazioni lavorano **anche a gioco chiuso** (deciso il 2026-12-21, → «Stazioni a gioco chiuso»).
 
 ## Decisioni
 
@@ -47,7 +47,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 
 1. **Costo attivo** di un oggetto = somma dei prezzi dei materiali (anche attraverso i lavorati: un asse costa 2 legna = 9 s).
 2. **Livelli**: ogni livello costa ~2,5–3× il precedente e chiede un materiale di una zona nuova.
-3. **Stazioni**: un prodotto richiede ~1–1,5× il prezzo attivo dei suoi ingredienti (assi 15 s, cuoio 60 s, lingotto 90 s): la stazione non è il collo di bottiglia, ma si aspetta.
+3. **Stazioni**: un prodotto richiede **~3×** il prezzo attivo dei suoi ingredienti, arrotondato (assi 30 s, cuoio 2 min 15, lingotto 4 min 15; dal 2026-12-21, prima 1–1,5×): si carica la stazione e intanto si va in zona o si chiude il gioco. Il Crafting a mano (pannello C) resta di pochi secondi.
 4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Piccone di pietra ~100 colpi, di ferro ~400; armi: colpi a segno, stesso conto (lancia ~100, spada ~400).
 5. **Zone**: un ingresso dà ~1/3 di zaino del materiale tipico della zona. Bosco di pini: pini fitti, 6 rocce, 15 raccoglibili. Pietraia: 1–2 giacimenti di ferro (decisione dell'altra sessione, `docs/world.md` → «Pietraia, cosa la distingue»).
 6. **Traguardi**: il lavoro attivo è circa metà del tempo di gioco (il resto è camminare, esplorare, combattere, aspettare); le fasce in `balance_report.gd` sono quindi la metà del ritmo.
@@ -63,20 +63,23 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Pavimento / muro di assi (livello 2) | 4 / 6 assi | — | 36 / 54 s |
 | Pavimento di assi / muro di assi (livello 2; muro anche porta e finestra) | 4 assi / 4 assi + 1 chiodo (era 6 assi) | — | 36 / 58 s (era 54) |
 | Baule | 10 legna + 4 fibre + 1 fune (era 15 legna) | 3 s | 66 s (era 68) |
-| Banco | 20 legna + 8 pietra + 4 fune (era 25 + 10) | 4 s | 162 s (era 158) |
-| Fucina | 8 legna + 16 pietra + 2 minerale di ferro (era 10 + 30): dopo la prima Pietraia | 4 s | 188 s (era 180) |
-| Telaio | 10 assi + 6 pietra + 4 fune + 1 lingotto | 4 s | 238 s |
+| Banco del falegname (gradino 1) | 20 legna + 8 pietra + 4 fune (era 25 + 10) | 4 s | 162 s (era 158) |
+| Fucina (gradino 2) | 4 assi + 16 pietra + 2 minerale di ferro (era 8 legna, 2026-12-21): dopo la prima Pietraia | 4 s | 188 s |
+| Rastrelliera da concia (gradino 3, 2026-12-21) | 6 assi + 2 lingotti + 4 funi + 4 ossa | 4 s | 339 s |
+| Telaio (gradino 4) | 10 assi + 3 lingotti + 4 resina + 4 ossa + 4 rottami (era 10 assi + 6 pietra + 4 fune + 1 lingotto, 2026-12-21) | 4 s | 584 s (era 238) |
 | Fune (a mano) | 3 fibre → 1 | 2,5 s | 9 s |
 | Unguento / bende (a mano) | 2 fibre + 2 bacche / 2 tessuto + 1 fune | 2,5 s | 12 / 21 s |
-| Tessuto (telaio) | 2 fibre → 1 | 10 s | 6 s |
-| Strisce di pelle (banco) | 1 cuoio → 3 | 45 s | 15 s |
-| Chiodi (fucina) | 1 lingotto + 1 legna → 4 | 90 s | 22 s |
-| Lingotto dai rottami (fucina) | 4 rottami + 1 legna → 1 (seconda strada) | 90 s | 85 s |
-| Assi (banco) | 2 legna → 1 | 15 s | 9 s |
-| Cuoio (banco) | 1 pelle → 1 | 60 s | 45 s |
-| Lingotto (fucina) | 2 minerale + 1 legna → 1 (erano 3 fino al 2026-12-18: con 4 minerale a roccia il piccone di ferro usciva di fascia) | 90 s | 85 s |
+| Tessuto (telaio) | 2 fibre → 1 | 20 s | 6 s |
+| Strisce di pelle (conceria) | 1 cuoio → 3 | 2 min 15 | 15 s |
+| Chiodi (fucina) | 1 lingotto + 1 legna → 4 | 4 min 30 | 22 s |
+| Lingotto dai rottami (fucina) | 4 rottami + 1 legna → 1 (seconda strada) | 4 min 15 | 85 s |
+| Assi (banco del falegname) | 2 legna → 1 | 30 s | 9 s |
+| Cuoio (conceria) | 1 pelle → 1 | 2 min 15 | 45 s |
+| Lingotto (fucina) | 2 minerale + 1 legna → 1 (erano 3 fino al 2026-12-18: con 4 minerale a roccia il piccone di ferro usciva di fascia) | 4 min 15 | 85 s |
 | Piccone / accetta di ferro | 4 lingotti + 2 assi + 4 chiodi + 4 strisce di pelle (era 5 lingotti + 3 legna + 2 cuoio) | 4 s | 505 s (era 526) |
 | Spada di ferro | 5 lingotti + 1 asse + 4 chiodi + 4 strisce di pelle (era 6 lingotti + 2 cuoio) | 5 s | 581 s (era 597) |
+
+Traguardi dal 2026-12-21 (progressione delle stazioni): conceria e piccone di ferro 14,1 min (fascia 10–18), telaio e bende 10,4 min (fascia 8–15, telaio da metà gioco), primo zaino 7,7 min (conceria + zaino; il tessuto prima del telaio viene dai draugr); gli altri invariati, `BALANCE ok`.
 
 Traguardi (lavoro attivo, `balance_report.gd` → `BALANCE ok`): attrezzi di pietra 2 min, stanza 2×2 e baule 5,9 min, banco e fucina 5,8 min (la fucina dopo la prima Pietraia), piccone di ferro 8,4 min (+ fucina), telaio e 2 bende 4,7 min (traguardo nuovo, fascia 3–8), set di ferro 18,1 min (2026-12-19; costi attivi tutti entro ±10% di prima). Nel conto la seconda strada del lingotto (rottami) non sostituisce la prima: stesso costo, 85 s. (Il 2026-12-18 provati costi ×3–5 e +30%: troppo, tornati a questi.)
 
@@ -101,7 +104,61 @@ Una visita rende diversi minuti di lavoro attivo nel materiale della zona: il ba
 
 Confronto con Frostborn: prima la copia locale del suo wiki (`docs/research/frostborn-wiki.md`), il sito solo se la pagina manca o è vecchia; è un termine di paragone, non una tabella da copiare. Il numero usato come confronto si annota qui con pagina e data.
 
+## Stazioni a gioco chiuso (grill con l'utente del 2026-12-21)
+
+| Decisione | Scelta | Perché | Da rivedere quando |
+|---|---|---|---|
+| Gioco chiuso | Le stazioni lavorano **col tempo vero**, anche a gioco chiuso (già così nel codice: ora d'inizio salvata, `CraftingStation.now()`, `docs/gameplay.md` → «Stazioni e metallo») | il grind più gentile per un gioco da telefono: carichi, chiudi, torni a lavoro fatto | — |
+| Tempi | **~3×** il prezzo attivo degli ingredienti (regola 3); il Crafting a mano resta di pochi secondi | aspettare diventa organizzarsi; il lingotto viene ~4 min come in Frostborn (confronto sotto) | prova F5 dei tempi nuovi |
+| Limite | **20 pezzi** nella casella del materiale (`slot_cap`), come oggi: un carico pieno finisce in qualche ora, tornare dopo un giorno non vale più che tornare la sera | niente accumulo senza fatica | arrivano i livelli della base (più caselle o stazioni doppie) |
+| Avviso | **Nessuna notifica** sul telefono per ora; in gioco il suono «pronto» | le notifiche Android chiedono un permesso e un plugin | il ciclo carica-chiudi-torna è provato |
+| Orologio spostato | **Si lascia fare**: un giocatore solo, niente in vendita che accorci i tempi, chi bara toglie solo a sé. Solo: l'orologio che torna indietro non deve far perdere il lavoro già fatto | nessun danno ad altri, nessun controllo da costruire | arriva qualcosa di condiviso (classifiche, scambi) |
+
+Tempi nuovi (regola 3, ~3× e arrotondati; nei `craft_time` di `data/recipes/` dal 2026-12-21):
+
+| Prodotto | Stazione | Attivo | Prima | Ora | Carico pieno (20) |
+|---|---|---|---|---|---|
+| Asse (2 legna) | banco del falegname | 9 s | 15 s | 30 s | 10 min |
+| Cuoio (1 pelle) | conceria | 45 s | 60 s | 2 min 15 | 45 min |
+| Strisce di pelle (1 cuoio → 3) | conceria | 45 s | 45 s | 2 min 15 | 45 min |
+| Lingotto (2 minerale + 1 legna; o 4 rottami + 1 legna) | fucina | 85 s | 90 s | 4 min 15 | 1 h 25 |
+| Chiodi (1 lingotto + 1 legna → 4) | fucina | 90 s | 90 s | 4 min 30 | 1 h 30 |
+| Tessuto (2 fibre) | telaio | 6 s | 10 s | 20 s | 7 min |
+
+Progressione delle stazioni (falegname → fucina → conceria → telaio, a gradini come Frostborn): `docs/gameplay.md` → «Progressione delle stazioni sul modello di Frostborn» (2026-12-21); dopo il cambio, i tempi della tabella seguono la stazione nuova (cuoio e strisce alla conceria).
+
+Cosa cambia nel ritmo: i traguardi di `balance_report.gd` contano solo il lavoro attivo e non si muovono. Il primo attrezzo di ferro chiede 5 lingotti (4 + 1 per i chiodi): ~21 min di fucina più 4 min 30 di chiodi, da riempire con una visita in zona o una pausa.
+
+## Confronto con Frostborn (2026-12-21)
+
+Dal wiki (pagine omonime; date tra parentesi = ultima modifica). Rese di Frostborn: pino 4 colpi → 3 tronchi, calcare e ferro 5 colpi → 3 (9 nelle zone del nord) (`Pine_Tree`, `Limestone_Deposit`, `Iron_Deposit`, 2026-09); da noi ~1 pezzo a colpo, ferro 4 a giacimento. Per confrontare i costi conviene contare i **colpi** (nodi), non i pezzi: un tronco loro vale ~1,3 legna nostre.
+
+| Cosa | Noi | Frostborn | Lettura |
+|---|---|---|---|
+| Piccone di pietra | 4 legna + 6 pietra | 3 tronchi + 4 calcare (2026-09) | uguale in colpi (~10) |
+| Accetta di pietra | 5 legna + 3 pietra | 4 tronchi + 3 calcare (2026-09) | noi ~20% meno |
+| Lancia | 6 legna + 2 pietra | 2 tronchi + 2 calcare (2026-09) | noi ~30% di più |
+| Durabilità attrezzi base | ~100 colpi | 50 colpi (~12 pini) (2026-09) | noi il doppio |
+| Baule | 10 legna + 4 fibre + 1 fune (3 fibre), 20 caselle | 5 tronchi + 5 fibre + 2 funi (4 fibre), 15 caselle (2021) | noi più legna, più caselle |
+| Banco | 20 legna + 8 pietra + 4 funi | 10 tronchi + 3 minerale di ferro (2026-09) | loro meno legna ma ferro subito |
+| Fucina | 8 legna + 16 pietra + 2 minerale | 6 assi + 10 calcare + 6 minerale, livello 7 (2024) | loro 3× il ferro |
+| Telaio | 10 assi + 6 pietra + 4 funi + 1 lingotto | 20 assi + 12 lingotti + 8 resina + 10 fermagli d'osso + 15 rottami, livello 28 (2021) | loro da fine gioco, noi da inizio |
+| Assi | 2 legna → 1, 15 s | 1 tronco → 1, 4 min (2021) | loro 16× il tempo |
+| Lingotto | 2 minerale + 1 legna, 90 s | 2 minerale, 4 min; 4 rottami, 2 min 40 (2021) | stesso costo, loro ~2,7× il tempo |
+| Cuoio | 1 pelle, 60 s | 1 pelle, 4 min (2021) | loro 4× il tempo |
+| Fune | 3 fibre a mano, 2,5 s | 2 fibre, rastrelliera da concia, 4 min (2021) | noi più fibre, nessuna attesa |
+| Tessuto | 2 fibre, 10 s | 2 fibre, 2 min (2021) | stesso costo |
+| Chiodi | 1 lingotto + 1 legna → 4, 90 s | 1 lingotto, 4 min (resa non scritta) (2021) | — |
+| Strisce di pelle | 1 cuoio → 3, 45 s | 2 pelli gelate, 2 h 24 (2021) | loro materiale raro e lunghissimo |
+| Piccone di ferro | 4 lingotti + 2 assi + 4 chiodi + 4 strisce | 4 lingotti + 6 assi + 2 chiodi + 5 strisce, livello 24 (2021) | quasi uguale |
+| Accetta di ferro | come il piccone | 5 lingotti + 6 assi + 3 chiodi + 5 strisce (2021) | loro un po' di più |
+| Bende / unguento | 2 tessuto + 1 fune / 2 fibre + 2 bacche | 4 tessuto + 2 funi / 2 fibre + 2 bacche (2021 / 2025) | bende metà; unguento uguale |
+| Pavimento / muro livello 1 | 4 / 6 legna | 1 tronco / 1 tronco (2026-02) | noi 4–6× |
+| Pavimento / muro livello 2 | 4 assi / 4 assi + 1 chiodo | 5 assi + 5 calcare / 20 assi + 10 calcare (2026-02) | loro 1,5× / 4× |
+
+Lettura d'insieme: **i costi in materiali sono quasi gli stessi** (attrezzi di pietra e di ferro, lingotto, tessuto, unguento); le differenze vere sono tre. 1) **Tempi delle stazioni**: loro 4 min come base (fino a ore), noi 15–90 s; il loro tempo si regge sulle stazioni che lavorano a gioco chiuso (da noi ancora «Da decidere» in alto). 2) **Muri**: il loro livello 1 costa quasi niente e il livello 2 molto, noi l'opposto. 3) **Ferro presto**: loro chiedono minerale di ferro già per il banco e 6 per la fornace, e spostano il telaio a fine gioco.
+
 ## Da fare
 - ~~Prova F5 cronometrata con una partita nuova~~ (provata su PC e telefono, detto dall'utente il 2026-12-18).
-- Decidere come rendere banco e fucina più impegnativi senza alzare le quantità (vedi «Principio: grind onesto»).
+- ~~Decidere come rendere banco e fucina più impegnativi senza alzare le quantità~~ (2026-12-21: tempi ~3× a gioco chiuso, → «Stazioni a gioco chiuso»; si riapre dopo la prova F5 se non basta).
 - Durabilità e sacco della morte (`TODO.md`).

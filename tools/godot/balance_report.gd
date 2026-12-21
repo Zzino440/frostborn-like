@@ -28,8 +28,9 @@ const MILESTONES := [
 	["Stanza e baule", {&"build_floor_wood": 4, &"build_wall_wood": 8, &"build_chest_wood": 1}, 5.0, 10.0],
 	["Banco e fucina", {&"build_workbench": 1, &"build_forge": 1}, 4.0, 10.0],   # la fucina chiede il minerale: dopo la prima Pietraia
 	["Piccone di ferro", {&"tool_pickaxe_iron": 1}, 6.0, 12.0],
-	["Telaio e bende", {&"build_loom": 1, &"con_bandage_base": 2}, 3.0, 8.0],
-	["Primo zaino", {&"build_loom": 1, &"bag_backpack_base": 1}, 4.0, 10.0],   # obiettivo vicino: il telaio per il tessuto, poi fune e cuoio
+	["Conceria e piccone", {&"build_tannery": 1, &"tool_pickaxe_iron": 1}, 10.0, 18.0],   # le strisce si fanno alla conceria (gradino 3, 2026-12-21)
+	["Telaio e bende", {&"build_loom": 1, &"con_bandage_base": 2}, 8.0, 15.0],   # telaio da metà gioco, gradino 4 (2026-12-21)
+	["Primo zaino", {&"build_tannery": 1, &"bag_backpack_base": 1}, 4.0, 10.0],   # obiettivo vicino: conceria per il cuoio; il tessuto prima del telaio viene dai draugr
 	["Set di ferro", {&"tool_axe_iron": 1, &"weapon_sword_steel": 1}, 12.0, 30.0],
 ]
 

@@ -250,6 +250,31 @@ Il passo che dà progressione al giro: ferro e pelle servono a qualcosa, la base
 
 Costi e tempi: tarati col metodo di `docs/balance.md` (2026-12-18; prima erano assunti e bassi per le prove); al massimo 20 pezzi per casella; livello 2 di muri e pavimenti in assi.
 
+### Progressione delle stazioni sul modello di Frostborn (grill con l'utente del 2026-12-21, fatta il 2026-12-21)
+
+Richiesta dell'utente: progressione delle stazioni simile a Frostborn («fatta molto bene»), tarata già per i livelli che arriveranno. Riferimento dalla copia locale del wiki (`docs/research/frostborn-wiki.md`, `New_Heim.wiki`): banco del falegname liv. 4 (assi), fornace 7 (lingotti), rastrelliera da concia 17 (cuoio, fune), attrezzi di ferro 24, telaio 28 (tessuto), banco da lavoro 40 (chiodi), banco del fabbro 53 (strisce, piastre); chiodi e strisce si trovano nel bottino molto prima di poterli fare.
+
+| Decisione | Scelta | Perché | Da rivedere quando |
+|---|---|---|---|
+| Sblocco | **Gradino nei dati + catena dei costi**: ogni stazione ha un gradino (1, 2, 3…) che diventerà il livello richiesto; finché i livelli non ci sono, la blocca il costo (prodotti della stazione prima + materiali di una zona nuova) | quando arrivano i livelli basta agganciarli | arrivano i livelli |
+| Banco diviso | **Banco del falegname** = solo assi (gradino 1). **Rastrelliera da concia** = cuoio e strisce di pelle (gradino 3, dopo la fucina). La fune resta a mano | come Frostborn; la fune serve già a baule e banco | — |
+| Chiodi e strisce | Chiodi alla **fucina**, strisce alla **conceria**; i bauli delle rovine continuano a darne qualcuno come premio | il primo attrezzo di ferro resta raggiungibile senza fortuna | arriva un banco avanzato |
+| Telaio | **Gradino 4, dopo la conceria**, costo da metà gioco (assi, lingotti, ossa, resina, rottami): tessuto e bende arrivano dopo; l'unguento a mano resta la cura di inizio | come Frostborn | — |
+| Banchi avanzati | Gradini 5+ (banco da lavoro, banco del fabbro, fornace avanzata…) con i contenuti che li chiedono (acciaio, armature, livello 3 della base) | niente stazioni senza un prodotto che serva | contenuti nuovi |
+
+Fila e costi proposti (regole di `docs/balance.md`; da confermare con `balance_report.gd`):
+
+| Gradino | Stazione | Fa | Costo | Attivo |
+|---|---|---|---|---|
+| 1 | Banco del falegname (oggi «banco») | assi | 20 legna + 8 pietra + 4 funi (come oggi) | 162 s |
+| 2 | Fucina | lingotti, chiodi | 4 assi + 16 pietra + 2 minerale di ferro (era 8 legna + 16 pietra + 2 minerale) | 188 s |
+| 3 | Rastrelliera da concia (nuova) | cuoio, strisce di pelle | 6 assi + 2 lingotti + 4 funi + 4 ossa | 340 s |
+| 4 | Telaio | tessuto | 10 assi + 3 lingotti + 4 resina + 4 ossa + 4 rottami (era 10 assi + 6 pietra + 4 funi + 1 lingotto) | 585 s |
+
+Effetto: il primo attrezzo di ferro chiede anche la conceria (~+6 min di lavoro attivo sul traguardo «piccone di ferro»); il telaio esce dall'inizio.
+
+Fatto (2026-12-21): `BuildPieceData.unlock_tier` (gradino; banco 1, fucina 2, conceria 3, telaio 4); banco del falegname con le sole assi (`build_workbench`, id invariato, nome «Banco del falegname»); conceria `build_tannery` (stazione `&"tannery"`: cuoio e strisce) con scena segnaposto a box `game/systems/building/pieces/build_tannery.tscn` e l'icona del banco come segnaposto, nel Crafting (C) e negli Arredi della base; costi nuovi di fucina e telaio; tempi ~3× (`docs/balance.md` → «Stazioni a gioco chiuso»). `BALANCE ok`, prove headless `test_stations`, `test_materials`, `test_furniture`, `test_no_stuck` passate. Da fare: modello e icona della conceria (`asset-3d`, `asset-icon`); prova F5. Salvataggi vecchi: una pelle o un cuoio lasciati nel banco restano nella casella finché non li si riprende.
+
 Come è fatto (scelte tecniche):
 - **Livello come numero nei dati**: `ItemData.tool_tier` sull'attrezzo e `ResourceNode.tier` sul nodo, più la famiglia dell'attrezzo; scartato un elenco di attrezzi ammessi per nodo, che crescerebbe a ogni variante.
 - **Stazioni a tempo assoluto**: si salva l'ora d'inizio del prodotto in corso e i prodotti fatti si calcolano quando si apre o si carica la base; scartato un timer che scorre a ogni frame, che si fermerebbe con la base non caricata. Materiale e legna si consumano a prodotto finito; ferma (manca qualcosa, pronti pieni o con un altro prodotto) non accumula tempo. Salvataggi con la coda di prima: gli ingredienti già pagati tornano nelle caselle.

@@ -11,6 +11,6 @@ result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
 ExtResource("fiber"): 2
 })
-craft_time = 10.0
+craft_time = 20.0
 station = &"loom"
 queued = true

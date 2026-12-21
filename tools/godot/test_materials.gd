@@ -1,6 +1,6 @@
 extends SceneTree
 ## Prova headless dei materiali stratificati, fase A (docs/gameplay.md → «Materiali stratificati, fase A»): fune a mano,
-## telaio che fa tessuto, fucina che fa chiodi e lingotto dai rottami, banco che fa strisce di pelle, lupo con 1 osso
+## telaio che fa tessuto, fucina che fa chiodi e lingotto dai rottami, conceria che fa strisce di pelle, lupo con 1 osso
 ## (fune a volte), bauli delle rovine con resina, rottami e strisce, fucina che non si crea senza minerale, ciuffi e
 ## cespugli nelle zone e nella base. Senza la scena del gioco: stazioni, lupo e zaino istanziati da soli.
 ## timeout 120 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/test_materials.gd
@@ -11,6 +11,7 @@ const WOOD: ItemData = preload(R + "res_wood_base.tres")
 const STONE: ItemData = preload(R + "res_stone_base.tres")
 const ORE: ItemData = preload(R + "res_ore_iron_base.tres")
 const INGOT: ItemData = preload(R + "res_ingot_iron_base.tres")
+const PLANK: ItemData = preload(R + "res_plank_base.tres")
 const LEATHER: ItemData = preload(R + "res_leather_base.tres")
 const FIBER: ItemData = preload(R + "res_fiber_base.tres")
 const BERRY: ItemData = preload(R + "res_berry_base.tres")
@@ -69,40 +70,41 @@ func _run() -> void:
 	b2.add_item(WOOD, 40)
 	b2.add_item(STONE, 40)
 	b2.add_item(ROPE, 10)
+	b2.add_item(PLANK, 10)
 	_check(FORGE_RECIPE.ingredients.has(ORE), "la fucina chiede minerale di ferro")
 	_check(crafting.check(FORGE_RECIPE, b2) == 1, "senza minerale la fucina non si crea")
 	b2.add_item(ORE, FORGE_RECIPE.ingredients[ORE])
 	_check(crafting.craft(FORGE_RECIPE, b2), "col minerale sì")
 
-	# 4. Stazioni: telaio (tessuto), fucina (chiodi, lingotto dai rottami), banco (strisce di pelle)
+	# 4. Stazioni: telaio (tessuto), fucina (chiodi, lingotto dai rottami), conceria (strisce di pelle)
 	var station: GDScript = load(STATION)
 	station.clock_offset = 0.0
 	var loom: Node = load("res://game/systems/building/pieces/build_loom.tscn").instantiate()
 	var forge: Node = load("res://game/systems/building/pieces/build_forge.tscn").instantiate()
-	var bench: Node = load("res://game/systems/building/pieces/build_workbench.tscn").instantiate()
+	var bench: Node = load("res://game/systems/building/pieces/build_tannery.tscn").instantiate()
 	for s in [loom, forge, bench]:
 		root.add_child(s)
 	await process_frame
 	_check(loom.station == &"loom" and loom.put(FIBER, 4) == 4 and loom.is_working(), "telaio: 4 fibre, lavora")
-	station.clock_offset += 20.5
+	station.clock_offset += 40.5
 	loom.update()
-	_check(loom.output.inventory.get_item_count(CLOTH) == 2 and loom.material.is_empty(), "telaio: 2 tessuti in 20 s")
+	_check(loom.output.inventory.get_item_count(CLOTH) == 2 and loom.material.is_empty(), "telaio: 2 tessuti in 40 s")
 
 	forge.put(WOOD, 5)
 	_check(forge.put(INGOT, 1) == 1 and forge.recipe().result == NAIL, "fucina: un lingotto sopra fa chiodi")
-	station.clock_offset += 90.5
+	station.clock_offset += 270.5
 	forge.update()
 	_check(forge.output.inventory.get_item_count(NAIL) == 4, "fucina: 1 lingotto + 1 legna → 4 chiodi")
 	forge.output.inventory.remove_item(NAIL, 4)   # ritirati: l'uscita della fucina è una casella sola
 	_check(forge.put(SCRAP, 4) == 4 and forge.recipe().result == INGOT, "fucina: 4 rottami fanno un lingotto")
-	station.clock_offset += 90.5
+	station.clock_offset += 255.5
 	forge.update()
 	_check(forge.output.inventory.get_item_count(INGOT) == 1 and forge.material.is_empty(), "fucina: lingotto dai rottami")
 
-	_check(bench.put(LEATHER, 1) == 1, "banco: cuoio sopra")
-	station.clock_offset += 45.5
+	_check(bench.put(LEATHER, 1) == 1, "conceria: cuoio sopra")
+	station.clock_offset += 135.5
 	bench.update()
-	_check(bench.output.inventory.get_item_count(STRIP) == 3, "banco: 1 cuoio → 3 strisce di pelle")
+	_check(bench.output.inventory.get_item_count(STRIP) == 3, "conceria: 1 cuoio → 3 strisce di pelle")
 
 	# 5. Lupo: 1 osso sempre, la fune al 20% (dal 2026-12-21; erano 2 ossa e fune al 40%)
 	_check(WOLF.drops.get(BONE, 0) == 1 and is_equal_approx(WOLF.chance_drops.get(ROPE, 0.0), 0.2), "lupo: 1 osso, fune al 20%")

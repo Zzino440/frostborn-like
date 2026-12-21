@@ -34,6 +34,7 @@
 [ext_resource type="Resource" path="res://data/build/build_workbench.tres" id="build_workbench"]
 [ext_resource type="Resource" path="res://data/build/build_forge.tres" id="build_forge"]
 [ext_resource type="Resource" path="res://data/build/build_loom.tres" id="build_loom"]
+[ext_resource type="Resource" path="res://data/build/build_tannery.tres" id="build_tannery"]
 [ext_resource type="Resource" path="res://data/build/build_floor_wood.tres" id="build_floor_wood"]
 [ext_resource type="Script" path="res://game/systems/building/build_piece_data.gd" id="build_piece_data"]
 [ext_resource type="Resource" path="res://data/build/build_wall_door_wood.tres" id="build_wall_door_wood"]
@@ -340,7 +341,7 @@ transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107
 [node name="BasePlot" type="Marker3D" parent="." unique_id=318599185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.15437895609756, -3.0)
 script = ExtResource("base_plot")
-pieces = Array[ExtResource("build_piece_data")]([ExtResource("build_floor_wood"), ExtResource("build_wall_wood"), ExtResource("build_wall_door_wood"), ExtResource("build_wall_window_wood"), ExtResource("build_chest_wood"), ExtResource("build_workbench"), ExtResource("build_forge"), ExtResource("build_loom")])
+pieces = Array[ExtResource("build_piece_data")]([ExtResource("build_floor_wood"), ExtResource("build_wall_wood"), ExtResource("build_wall_door_wood"), ExtResource("build_wall_window_wood"), ExtResource("build_chest_wood"), ExtResource("build_workbench"), ExtResource("build_forge"), ExtResource("build_tannery"), ExtResource("build_loom")])
 
 [node name="PlotPine1" parent="Props/Trees" instance=ExtResource("4_y2bsb")]
 transform = Transform3D(0.446674, 0.0, -0.821186, 0.0, 0.934807, 0.0, 0.821186, 0.0, 0.446674, 3.4367, 0.154379, -9.414544)

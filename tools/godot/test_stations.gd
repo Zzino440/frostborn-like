@@ -1,7 +1,7 @@
 extends SceneTree
 ## Prova headless di stazioni e metallo (docs/gameplay.md → «Stazioni e metallo»): banco e fucina nel recinto (una
-## per tipo, anche senza pavimento), il PG le apre come contenitori e si apre il pannello a caselle; assi e cuoio al
-## banco, lingotti alla fucina (minerale + legna) che vanno avanti col tempo solo se possono lavorare (anche dopo
+## per tipo, anche senza pavimento), il PG le apre come contenitori e si apre il pannello a caselle; assi al
+## banco del falegname, lingotti alla fucina (minerale + legna) che vanno avanti col tempo solo se possono lavorare (anche dopo
 ## salvataggio e rilettura), Ritira, oggetti di ferro nel Crafting solo con la fucina costruita, smantella solo a
 ## stazione vuota, salvataggi con la coda di prima, livelli dei picconi su ferro e rame, minerali per mappa.
 ## Salvataggio in un file temporaneo (user://test_stations/).
@@ -14,7 +14,6 @@ const STONE: ItemData = preload("res://data/items/resources/res_stone_base.tres"
 const HIDE: ItemData = preload("res://data/items/resources/res_hide_wolf.tres")
 const ORE_IRON: ItemData = preload("res://data/items/resources/res_ore_iron_base.tres")
 const PLANK: ItemData = preload("res://data/items/resources/res_plank_base.tres")
-const LEATHER: ItemData = preload("res://data/items/resources/res_leather_base.tres")
 const INGOT: ItemData = preload("res://data/items/resources/res_ingot_iron_base.tres")
 const PICK_STONE: ItemData = preload("res://data/items/tools/tool_pickaxe_base.tres")
 const PICK_IRON: ItemData = preload("res://data/items/tools/tool_pickaxe_iron.tres")
@@ -83,7 +82,7 @@ func _run() -> void:
 	await _frames(2)
 	var panel: Control = hud.get_node("%StationPanel")
 	_check(panel.visible and panel.station == bench and not crafting.visible, "si apre il pannello del banco")
-	_check(panel.get_node("%StationTitle").text == "Banco da lavoro" and not panel.get_node("%FuelBox").visible,
+	_check(panel.get_node("%StationTitle").text == "Banco del falegname" and not panel.get_node("%FuelBox").visible,
 			"banco: titolo e una casella sola (niente legna)")
 
 	# 3. Banco: legno → assi e pelle → cuoio, a caselle e a tempo
@@ -115,16 +114,10 @@ func _run() -> void:
 	_check(bench.output.inventory.get_item_count(PLANK) == 3, "fermo: il tempo non conta")
 	panel._tap(panel.BAG + _bag_index(HIDE))
 	panel._tap(panel.BAG + _bag_index(HIDE))
-	_check(bench.material.item == HIDE and not bench.is_working(), "pelle con le assi nell'uscita: fermo")
-	_check(panel.get_node("%Status").text.begins_with("Ritira"), "riga: «%s»" % panel.get_node("%Status").text)
+	_check(bench.material.is_empty() and _player.inventory.get_item_count(HIDE) == 1,
+			"la pelle non entra nel banco del falegname (va alla conceria)")
 	panel._take_output()
-	_check(_player.inventory.get_item_count(PLANK) == 3 and bench.is_working(), "Ritira: 3 assi nello zaino, riparte col cuoio")
-	station_script.clock_offset += 60.5
-	bench.update()
-	_check(bench.output.inventory.get_item_count(LEATHER) == 1 and bench.material.is_empty() and not bench.is_working(),
-			"pelle → cuoio in 60 s")
-	panel._back(panel.OUTPUT)
-	_check(_player.inventory.get_item_count(LEATHER) == 1 and bench.is_idle(), "cuoio ritirato, banco vuoto")
+	_check(_player.inventory.get_item_count(PLANK) == 3 and bench.is_idle(), "Ritira: 3 assi nello zaino, banco vuoto")
 
 	# 4. Pannello C: niente assi, cuoio e lingotti; il ferro solo con la fucina costruita
 	panel.hide()
@@ -132,7 +125,7 @@ func _run() -> void:
 	await _frames(2)
 	var ids: Array = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
 	_check(ids == [&"res_rope_base", &"tool_pickaxe_base", &"tool_axe_base", &"weapon_spear_base", &"con_salve_base",
-			&"build_workbench", &"build_forge", &"build_chest_wood", &"build_loom", &"con_bandage_base", &"bag_backpack_base",
+			&"build_workbench", &"build_forge", &"build_chest_wood", &"build_tannery", &"build_loom", &"con_bandage_base", &"bag_backpack_base",
 			&"tool_pickaxe_iron", &"tool_axe_iron", &"weapon_sword_steel"],
 			"pannello C con la fucina: pietra, arredi e ferro (%s)" % [ids])
 	crafting.hide()
