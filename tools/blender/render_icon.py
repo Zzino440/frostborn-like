@@ -18,6 +18,8 @@ Usa la versione alta del modello (art/blender/.../*_hires.glb).
          come lo stivale sembrava un gambale).
 --prop [gradi] = arredi della base (banco, fucina, baule): niente diagonale, oggetto dritto girato di 3/4 (default
          -35) e camera più dall'alto (PROP_PITCH_DEG), così si vede il piano.
+--kit = pezzi del kit dei muri (assets/environment/buildings/wall/): materiali rifatti dai .tres di Godot
+         (build_kit_textured.py), sennò escono bianchi.
 --check = immagine di controllo: l'icona su sfondo scuro e chiaro, a 256 e a 64 px.
 """
 import math
@@ -54,6 +56,10 @@ PAIR_GAP = 0.095       # --pair: distanza di ogni pezzo dal centro (m)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
+if "--kit" in args:
+    sys.path.append(__import__("os").path.dirname(__file__))
+    import build_kit_textured
+    build_kit_textured.apply(src)
 meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
 if wear:  # nei glb dei vestiti ci sono anche le forme delle ossa (Cube, Icosphere): fuori dal render e dall'inquadratura
     for o in meshes:
