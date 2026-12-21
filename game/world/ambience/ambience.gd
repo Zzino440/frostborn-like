@@ -3,7 +3,7 @@ extends Node3D
 ## Versioni di prova da confrontare: tasto L (solo in debug) passa alla successiva.
 ## Quando se ne sceglie una, resta solo quella (docs/world.md → Decisioni).
 
-@export var preset := 1
+@export var preset := 4   ## luce unica per tutte le mappe (D, dal 2026-12-21)
 
 # sun_elev / sun_yaw in gradi; yaw -135 = luce da dietro a sinistra rispetto alla camera,
 # ombre verso il basso a destra dello schermo.
@@ -47,6 +47,19 @@ const PRESETS := [
 		"grade": [Color(0.0, 0.01, 0.03), Color(0.515, 0.495, 0.465), Color(1.0, 0.975, 0.92)],
 		"fog_color": Color(0.82, 0.80, 0.78), "fog_max": 0.5, "clouds": 0.4,
 	},
+	{
+		# luce unica di tutte le mappe (2026-12-21), tarata sugli screenshot veri dell'utente di un survival mobile di
+		# riferimento: cielo coperto, luce diffusa quasi tutta dal cielo, sole debole con ombre morbide e azzurrine, colori
+		# spenti e contrasto basso, niente nero. Il PG si legge perché è la cosa più calda della scena (docs/world.md).
+		"name": "D · coperto diffuso",
+		"sun_elev": 50.0, "sun_yaw": -140.0, "sun_color": Color(1.0, 0.95, 0.88), "sun_energy": 0.75, "shadow_blur": 4.0,
+		"sky_top": Color(0.58, 0.63, 0.68), "sky_horizon": Color(0.78, 0.80, 0.82),
+		"amb_sky": 0.6, "amb_color": Color(0.62, 0.68, 0.72), "amb_energy": 1.2,
+		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
+		"saturation": 0.85, "contrast": 1.0, "glow": false,
+		"grade": [Color(0.01, 0.015, 0.03), Color(0.48, 0.50, 0.51), Color(0.96, 0.98, 1.0)],
+		"fog_color": Color(0.80, 0.83, 0.86), "fog_max": 0.7, "clouds": 0.0,
+	},
 ]
 
 @onready var _sun: DirectionalLight3D = $Sun
@@ -58,8 +71,8 @@ var _grade_on := false   # correzione colore spenta di default (da rivalutare, T
 ## Chiavi: shadows, clouds, tonemap (resa colore lineare), adjust (regolazioni colore), fog.
 var debug_off := {}
 
-## Qualità Media e Bassa (Settings): resa colore Filmic senza regolazioni (−2,7 ms sul telefono di prova), con
-## l'esposizione ritarata perché i colori restino vicini all'AgX. Bassa spegne anche le ombre del sole (−3,5 ms).
+## Qualità Media e Bassa (Settings): resa colore Filmic (con le regolazioni colore solo a Media, dal 2026-12-21), con
+## l'esposizione ritarata perché i colori restino vicini all'AgX. Bassa spegne anche le regolazioni e le ombre del sole.
 ## docs/optimization.md → «Qualità grafica».
 const FAST_EXPOSURE := 0.8
 ## Nebbia di profondità: comincia oltre la camera di gioco (14,5 m, a terra entro ~21 m) e si infittisce verso il fondo
@@ -98,7 +111,7 @@ func apply(index: int) -> void:
 			else Environment.TONE_MAPPER_FILMIC if fast else p.tonemap
 	_env.tonemap_exposure = p.exposure * (FAST_EXPOSURE if fast else 1.0)
 	_env.tonemap_white = p.white
-	_env.adjustment_enabled = not fast and not debug_off.get("adjust", false)
+	_env.adjustment_enabled = quality > 0 and not debug_off.get("adjust", false)   # anche a Media (scelta dell'utente del 2026-12-21)
 	_env.adjustment_saturation = p.saturation
 	_env.adjustment_contrast = p.contrast
 	_env.adjustment_color_correction = _grade_texture(p.grade) if _grade_on else null

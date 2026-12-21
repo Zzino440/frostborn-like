@@ -65,7 +65,13 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 @export var ruin_decor_count := Vector2i(0, 0)    ## per rovina, da–a
 @export var decor: Array[PackedScene] = []        ## oggetti bassi sparsi nella zona (tronchi, cespugli, funghi…)
 @export var decor_counts: Array[Vector2i] = []    ## quanti a visita, da–a, per voce di `decor`
-@export var campfire: PackedScene     ## fuocherello spento con braci e fumo (ruin_campfire.tscn); null = nessuno
+@export var fern_groups := Vector2i(0, 0)    ## gruppetti di felci sparsi nella zona, da–a (felce `ruin_fern_id`)
+@export var fern_per_group := Vector2i(2, 6)
+@export var fern_scale := Vector2(0.7, 1.2)   ## scala delle felci sparse, da–a
+@export var ground_tint := Color.WHITE   ## tinta del suolo di tutta la zona, moltiplicata nel color map
+@export_range(0.0, 1.0) var ground_patches := 0.0   ## quanto scuriscono le macchie larghe (0 = niente)
+@export_range(0.0, 1.0) var ground_pools := 0.0     ## quanto è scura l'ombra sotto pini, rocce e oggetti bassi (0 = niente)
+@export var campfire: PackedScene    ## fuocherello spento con braci e fumo (ruin_campfire.tscn); null = nessuno
 @export_range(0.0, 1.0) var campfire_chance := 0.25   ## rovine con il fuocherello davanti
 @export var crow: PackedScene         ## corvo (game/world/crow/crow.tscn); null = nessuno
 @export var crows := Vector2i(0, 0)   ## corvi a visita, da–a
@@ -88,6 +94,9 @@ func _ready() -> void:
 	var spawn: Vector3 = get_parent().get_node("SpawnPoint").position
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
+	for arg in OS.get_cmdline_user_args():   # -- --seed=N: stesso contenuto a ogni avvio, per confrontare screenshot
+		if arg.begins_with("--seed="):
+			rng.seed = int(arg.get_slice("=", 1))
 	_groves.seed = rng.randi()
 	_groves.frequency = 0.05
 	_place_boulders(rng, terrain.data, spawn)
@@ -96,6 +105,8 @@ func _ready() -> void:
 	var trees := _place_trees(rng, terrain.data, spawn)
 	var rocks_at := _place_rocks(rng, terrain.data, spawn, trees)
 	_place_decor(rng, terrain.data, spawn, trees, rocks_at)
+	_shade_ground(terrain.data, trees, rocks_at)
+	_place_ferns(rng, terrain, spawn, trees, rocks_at)
 	_place_pickups(rng, terrain.data, spawn, trees)
 	_place_enemies(rng, terrain.data, spawn, trees)
 	_place_crows(rng, terrain.data, spawn)
@@ -234,6 +245,71 @@ func _dress_ruins(rng: RandomNumberGenerator, terrain: Terrain3D) -> void:
 	data.update_maps()
 	if not ferns.is_empty():
 		terrain.instancer.add_transforms(ruin_fern_id, ferns, PackedColorArray(), true)
+
+
+## Felci a gruppetti in tutta la zona (instancer di Terrain3D, come nella base): metà al bordo della chioma dei pini (sotto,
+## dall'alto, non si vedono), le altre quasi ovunque tranne dove il rumore dei boschetti è più basso; mai su tronchi, rocce, oggetti bassi, rovine o il punto di partenza.
+func _place_ferns(rng: RandomNumberGenerator, terrain: Terrain3D, spawn: Vector3, trees: Array[Vector3], rocks_at: Array[Vector3]) -> void:
+	if fern_groups.y <= 0:
+		return
+	var data := terrain.data
+	var ferns: Array[Transform3D] = []
+	for g in rng.randi_range(fern_groups.x, fern_groups.y):
+		var c := Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
+		if rng.randf() < 0.5 and not trees.is_empty():
+			var a := rng.randf() * TAU
+			c = trees[rng.randi() % trees.size()] + Vector3(cos(a), 0, sin(a)) * rng.randf_range(2.5, 4.5)   # fuori dalla chioma
+		elif _groves.get_noise_2d(c.x, c.z) < -0.3:
+			continue
+		for n in rng.randi_range(fern_per_group.x, fern_per_group.y):
+			var p := c + Vector3(rng.randf_range(-1.6, 1.6), 0, rng.randf_range(-1.6, 1.6))
+			if absf(p.x) > half or absf(p.z) > half or _flat(p - spawn) < spawn_clear or _near(p, trees, 0.6) \
+					or _near(p, rocks_at, 1.2) or _blocked(p, 0.2):
+				continue
+			p.y = Ground.height(data, p)
+			ferns.append(Transform3D(Ground.lie(data, p, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(fern_scale.x, fern_scale.y)), p))
+	if not ferns.is_empty():
+		terrain.instancer.add_transforms(ruin_fern_id, ferns, PackedColorArray(), true)
+
+
+## Suolo più cupo nel color map (una volta al caricamento, costo zero in gioco): tinta di tutta la zona, macchie
+## larghe più scure dal rumore e pozze d'ombra sotto pini, rocce e oggetti bassi (niente SSAO col renderer Mobile).
+func _shade_ground(data: Terrain3DData, trees: Array[Vector3], rocks_at: Array[Vector3]) -> void:
+	if ground_patches <= 0.0 and ground_pools <= 0.0 and ground_tint == Color.WHITE:
+		return
+	var patches := FastNoiseLite.new()
+	patches.seed = _groves.seed + 1
+	patches.frequency = 0.07
+	var spots: Array[Vector3] = []
+	var radii := PackedFloat32Array()
+	for t in trees:
+		spots.append(t)
+		radii.append(3.2)
+	for r in rocks_at:
+		spots.append(r)
+		radii.append(1.8)
+	for i in _boulders.size():
+		spots.append(_boulders[i])
+		radii.append(_boulder_r[i] + 0.8)
+	var reach := ceili(half + 8.0)
+	for x in range(-reach, reach + 1):
+		for z in range(-reach, reach + 1):
+			var p := Vector3(x, 0, z)
+			var k := 1.0 - ground_patches * smoothstep(-0.2, 0.5, patches.get_noise_2d(x, z))
+			var col := data.get_color(p)
+			data.set_color(p, Color(col.r * k * ground_tint.r, col.g * k * ground_tint.g, col.b * k * ground_tint.b, col.a))
+	for i in spots.size():
+		var c := spots[i]
+		var r := radii[i]
+		for x in range(floori(c.x - r), ceili(c.x + r) + 1):
+			for z in range(floori(c.z - r), ceili(c.z + r) + 1):
+				var p := Vector3(x, 0, z)
+				var d := _flat(c - p)
+				if d < r:
+					var k := 1.0 - ground_pools * pow(1.0 - d / r, 1.5)
+					var col := data.get_color(p)
+					data.set_color(p, Color(col.r * k, col.g * k, col.b * k, col.a))
+	data.update_maps()
 
 
 ## Terra sotto la rovina che sfuma verso il bordo (bordo mosso dal rumore) e ombra di contatto ai piedi dei muri.
