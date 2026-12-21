@@ -159,7 +159,7 @@ func show_item(new_item: ItemData, quantity: int, selected: bool) -> void:
 	icon = item.icon if item else null
 	text = item.display_name if item and not item.icon else ""
 	_quantity.text = str(quantity) if quantity > 1 else ""
-	_quantity.add_theme_font_size_override(&"font_size", 18 if on_hud else 22)   # nei pannelli F i testi sono più grandi
+	_quantity.add_theme_font_size_override(&"font_size", 22)   # nei pannelli F i testi sono più grandi
 	if selected and item:
 		theme_type_variation = &"HudSlotSelected" if on_hud else &"SlotSelected"
 	else:
@@ -174,12 +174,22 @@ func show_tick(state: int) -> void:
 
 
 func _show_rarity(rarity: ItemData.Rarity, selected: bool) -> void:
-	_rarity.visible = rarity != ItemData.Rarity.COMMON
+	_rarity.visible = rarity != ItemData.Rarity.COMMON and not on_hud   # sull'HUD niente fondo: solo il filo colorato
 	for style in STYLES:
 		remove_theme_stylebox_override(style)
-	if not _rarity.visible:
+	if rarity == ItemData.Rarity.COMMON:
 		return
 	var key: StringName = RARITY_KEYS[rarity]
+	if on_hud:
+		var hud_key := "hud:%s:%d" % [theme_type_variation, rarity]
+		if not _rarity_styles.has(hud_key):
+			var flat := get_theme_stylebox(&"normal").duplicate() as StyleBoxFlat
+			if not selected:
+				flat.border_color = get_theme_color(StringName(key + "_line"), &"Rarity")
+			_rarity_styles[hud_key] = flat
+		for style in STYLES:
+			add_theme_stylebox_override(style, _rarity_styles[hud_key])
+		return
 	_rarity.color = get_theme_color(key, &"Rarity")
 	var cache_key := "%s:%d" % [theme_type_variation, rarity]
 	if not _rarity_styles.has(cache_key):

@@ -21,7 +21,7 @@ func _ready() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for label in [_name, _value]:
 		label.theme_type_variation = &"NameLabel"
-		label.add_theme_font_size_override(&"font_size", 14)
+		label.add_theme_font_size_override(&"font_size", 18)
 		label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.8))
 		row.add_child(label)
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL

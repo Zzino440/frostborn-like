@@ -119,9 +119,9 @@ func _build_ui() -> void:
 	pad.custom_minimum_size.y = 12
 	list.add_child(pad)
 	_title = Label.new()
-	_title.uppercase = true
-	_title.theme_type_variation = &"SectionLabel"
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.theme_type_variation = &"NameLabel"
+	_title.add_theme_font_size_override(&"font_size", 26)
+	_title.add_theme_color_override(&"font_color", Color(0.949, 0.949, 0.933))
 	list.add_child(_title)
 	_grid = GridContainer.new()
 	_grid.columns = 1
@@ -131,7 +131,7 @@ func _build_ui() -> void:
 	_empty = Label.new()
 	_empty.text = "Crea banco, fucina e bauli dal Crafting: li trovi qui"
 	_empty.theme_type_variation = &"DimLabel"
-	_empty.add_theme_font_size_override(&"font_size", 13)
+	_empty.add_theme_font_size_override(&"font_size", 17)
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_empty.custom_minimum_size.x = 110
@@ -153,7 +153,7 @@ func _build_ui() -> void:
 	row.add_child(_icon(WOOD.icon, 32))
 	_wood = Label.new()
 	_wood.theme_type_variation = &"NameLabel"
-	_wood.add_theme_font_size_override(&"font_size", 20)
+	_wood.add_theme_font_size_override(&"font_size", 24)
 	row.add_child(_wood)
 	var close := _icon_button(CLOSE_ICON, "Chiudi [B]")
 	close.theme_type_variation = &"CloseButton"
@@ -255,7 +255,7 @@ func _make_slots() -> void:
 		var label := Label.new()
 		label.text = piece.display_name
 		label.theme_type_variation = &"DimLabel"
-		label.add_theme_font_size_override(&"font_size", 13)
+		label.add_theme_font_size_override(&"font_size", 18)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.custom_minimum_size.x = 88

@@ -165,6 +165,14 @@ Direzione **E: tono medio e luce** (2026-12-19, scelta dell'utente sul canvas, r
 - **Testi**: **Barlow Condensed** ovunque nei pannelli: base Regular 20 px, nomi Medium 24 (`NameLabel`), secondari Regular 19 `#c9d2d8` (`DimLabel`, più chiari di prima), titoli di sezione SemiBold 22–30, pulsanti 20–22, quantità nelle caselle 22. Mai sotto 19 px nei pannelli.
 - **Densità**: tessere grandi con l'icona che le riempie e **il nome dentro la tessera**, in basso a sinistra con contorno scuro (Crafting: tessere 132 px su 4 colonne; ingredienti 96 px con «posseduti/richiesti» dentro in basso a destra). Zaino: caselle 100 px (si stringono se lo zaino non sta), equipaggiamento 88 px, personaggio 330×470.
 
+**HUD «F»** (2026-12-21, scelta dell'utente; vince sui punti E qui sotto dove contrastano):
+- **Carattere**: Barlow Condensed anche nel tema base `ui_theme.tres` (HUD, notifiche, bersaglio, scheda dell'oggetto, Costruzione, Mappa del mondo): base Regular 19, nomi Medium 22, secondari 18 `#c9d2d8`, pulsanti 19–21; testo sul mondo bianco con ombra e contorno scuro α 0,45.
+- **Icone del menu** (Crafting, Zaino, Costruisci, Impostazioni): **in fila in alto**, a sinistra della minimappa, 64 px con sagome bianche di ~56 px (SVG importati a scala 1,4), su un alone scuro morbido senza fondo (variante `HudIcon`).
+- **Slot rapidi**: vetro scuro `#12171c` α 0,58 (vuoti α 0,34) con **filo chiaro** α 0,22, angoli 6; scelto = filo ghiaccio 2 px con alone. La rarità sull'HUD colora **solo il filo**, mai il fondo.
+- **Joystick**: **anello** chiaro α 0,55 di 3 px su un velo appena scuro, levetta piena chiara α 0,8.
+- **Vita**: barra 16 px con filo chiaro α 0,22 attorno.
+- **Costruzione, scheda dell'oggetto, Cheat**: fondo nel blu dei pannelli F (`#3e4f5e` α 0,95, angoli 10; scheda `#3e4d5b` con ombra), niente bronzo; titolo della Costruzione bianco, non in maiuscolo.
+
 - **Palette**: vetro ardesia freddo `#1e272d` → `#0e1216` (dall'alto in basso, α 0,95), bordo esterno quasi nero `#07090b`, **filo bronzo** `#c9ab74`, filo acciaio `#56626a` (slot e pulsanti secondari), crema `#e9dfc6` per la selezione, titoli `#ece4d2`.
 - **Pannelli grandi** (Zaino, Crafting, Impostazioni): angoli tondi 14 px, **niente bordo scuro né doppio filo né borchie**; luce dall'alto (gradiente più chiaro in alto, filo di luce bianco α 0,06–0,10 sul bordo), **staffe di bronzo** a L sui quattro angoli; titolo su una scheda scura tonda in alto al centro.
 - **Pannelli piccoli** (scheda dell'oggetto, riquadro del personaggio, scheda del crafting, notifiche): angoli tondi 10 px, fondo `#1c242b` α 0,92, filo di luce α 0,06; niente bronzo.
@@ -223,6 +231,7 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 
 ## Storico decisioni
 - 2026-12-21 — pannelli **a schermo intero «F»** (Zaino, Crafting, Stazioni, Bottino/Baule, Impostazioni): fondo blu-acciaio più chiaro, Barlow Condensed più grande, nome dentro le tessere, striscia «Chiudi» a destra; via finestra, targa e staffe bronzo. Scelta dell'utente dopo il confronto con i survival mobile di riferimento (il kit E restava troppo scuro, piccolo e vuoto). L'HUD resta nel kit E, da rivedere a parte.
+- 2026-12-21 — **HUD «F»**: Barlow Condensed anche nell'HUD e nel tema base, icone del menu in fila in alto e più grandi, slot rapidi a vetro con filo (rarità solo sul filo), joystick ad anello, barra della vita col filo; Costruzione, scheda dell'oggetto e Cheat nel blu dei pannelli F. Scelta dell'utente dopo il confronto con i riferimenti.
 - 2026-12-19 — HUD nel kit E: pulsanti tondi in vetro con ombra e senza bronzo, Attacco con anello ghiaccio, barra della vita senza bordo, minimappa con un solo anello bronzo più netto (scheda «Esplorazione» del canvas).
 - 2026-12-19 — kit UI: direzione **E «tono medio e luce»** al posto della D (scelta dell'utente sul canvas): la D sembrava piatta e poco leggibile accanto ai survival mobile di riferimento. Pannelli ardesia medio senza fili, caselle incassate, accento azzurro ghiaccio al posto dell'ambra, testi più grandi; icone che sporgono **solo un po'** dalla casella (l'utente non le voleva sporgenti come nel prototipo).
 - 2026-12-18 — anelli a terra (bersaglio, bottino, raccolta) a **filo luminoso** al posto dei trattini, scelto dall'utente fra trattini, filo luminoso, quattro archi, onda e alone (gli altri sembravano «poco moderni» o coprivano l'oggetto).

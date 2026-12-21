@@ -26,12 +26,12 @@ func _init() -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 	_name.theme_type_variation = &"NameLabel"
-	_name.add_theme_font_size_override(&"font_size", 20)
+	_name.add_theme_font_size_override(&"font_size", 24)
 	_sub.theme_type_variation = &"DimLabel"
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_desc.add_theme_font_size_override(&"font_size", 16)
+	_desc.add_theme_font_size_override(&"font_size", 19)
 	_stats.theme_type_variation = &"NameLabel"
-	_stats.add_theme_font_size_override(&"font_size", 16)
+	_stats.add_theme_font_size_override(&"font_size", 19)
 	for label: Label in [_name, _sub, _desc, _stats]:
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(label)

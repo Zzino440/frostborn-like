@@ -50,7 +50,7 @@ func _init(data: PlaceData) -> void:
 	_plaque.theme_type_variation = &"PlaqueLabel"
 	_plaque.text = data.title
 	_plaque.uppercase = true
-	_plaque.add_theme_font_size_override(&"font_size", 15)
+	_plaque.add_theme_font_size_override(&"font_size", 19)
 	_plaque.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_plaque.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_plaque.mouse_filter = MOUSE_FILTER_IGNORE
@@ -59,7 +59,7 @@ func _init(data: PlaceData) -> void:
 	_soon.text = "In arrivo"
 	_soon.uppercase = true
 	_soon.theme_type_variation = &"DimLabel"
-	_soon.add_theme_font_size_override(&"font_size", 11)
+	_soon.add_theme_font_size_override(&"font_size", 14)
 	_soon.add_theme_color_override(&"font_color", Color("f1ede4"))
 	_soon.add_theme_color_override(&"font_outline_color", Color(0.03, 0.035, 0.045, 0.9))
 	_soon.add_theme_constant_override(&"outline_size", 6)
