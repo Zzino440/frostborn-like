@@ -52,7 +52,7 @@ func _ready() -> void:
 		panel.visibility_changed.connect(_update_freeze, CONNECT_DEFERRED)
 	for i in QUICK_COUNT:
 		var slot := ItemSlot.new()
-		slot.custom_minimum_size = Vector2(64, 64)
+		slot.custom_minimum_size = Vector2(72, 72)
 		slot.on_hud = true
 		slot.tooltip = false   # qui la pressione lunga assegna lo slot rapido
 		slot.pressed.connect(_use_quick.bind(i))
