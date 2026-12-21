@@ -101,7 +101,8 @@ Fonte di verità per riprendere in una nuova chat: aggiornala a fine sessione co
 **Al centro: «grind onesto»** (`docs/balance.md`, scelta dell'utente del 2026-12-18): il grind resta ma **non si fa gonfiando le quantità** (costi del ritmo medio confermati: ×3–5 e +30% provati e scartati), arriva da contenuti nuovi e meccaniche; bilanciamento ragionevole, mai un muro, sempre un obiettivo vicino e uno lontano, grind con uno scopo, inizio veloce. Ogni contenuto nuovo si tara su questo. Ritmo, difficoltà e lentezza sono decisi in `docs/balance.md` (2026-12-18): ritmo medio, lentezza in stazioni lunghe e scarsità per zona (mai più colpi per nodo), durabilità «si rompe e si rifà», sacco della morte. Ogni volta che si aggiunge o cambia una risorsa, ricetta, pezzo della base, attrezzo, arma, armatura, nemico (bottino) o zona (quantità):
 - costi, rese, tempi delle stazioni e durabilità si ricavano con le regole di `docs/balance.md`, non a occhio; una risorsa grezza nuova prende un prezzo in `PRICES` di `tools/godot/balance_report.gd`;
 - si lancia `timeout 90 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/balance_report.gd` (deve dare `BALANCE ok`; per un traguardo nuovo si aggiunge a `MILESTONES`);
-- se una scelta dell'utente va contro queste regole, lo si dice prima e si aggiorna `docs/balance.md`.
+- se una scelta dell'utente va contro queste regole, lo si dice prima e si aggiorna `docs/balance.md`;
+- per confrontarsi con Frostborn (costi, tempi, risorse, potenziamenti) si cerca prima nella copia locale del suo wiki (`docs/research/frostborn-wiki/`, fuori da git; uso e aggiornamento in `docs/research/frostborn-wiki.md`), il sito solo se la pagina manca o è vecchia.
 
 ## GodotPrompter
 

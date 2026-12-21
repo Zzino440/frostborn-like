@@ -36,3 +36,6 @@ HUMAN PACK/
 
 # Stato dell IDE OpenIdea (per utente)
 .openidea/
+
+# Copia locale del Frostborn wiki (contenuto dei giocatori, rifatta da tools/wiki/frostborn_wiki.py)
+docs/research/frostborn-wiki/
