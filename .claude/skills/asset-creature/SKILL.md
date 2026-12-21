@@ -70,4 +70,12 @@ Id: `creature_<nome>` (prefisso `creature`, cartella `creatures/<nome>`, vedi `a
 - Dizionari tipizzati di risorse nei `.tres` (`drops`): `Dictionary[ExtResource("<id di item_data.gd>"), int]`, non
   `Dictionary[Resource, int]`.
 
+- **Bipede con scheletro Mixamo (draugr Tripo, 2026-12-21)**: per usare le clip dei pacchetti Human serve una BoneMap
+  verso `SkeletonProfileHumanoid` (`assets/creatures/draugr/mixamo_bone_map.tres`). I nomi delle ossa vanno scritti
+  `mixamorig_Hips`, non `mixamorig:Hips`: all'import Godot cambia i due punti in trattino basso. Riposo in A-pose:
+  senza `retarget/rest_fixer/fix_silhouette/enable = true` nell'import le clip girano con le braccia incrociate dietro
+  la schiena. Cambiare solo la BoneMap o le opzioni dell'import non fa reimportare il `.glb`: cancellare il suo `.scn`
+  in `.godot/imported/` e rilanciare `--import`. Riduzione dei triangoli: `tools/blender/slim_model.py --tris` va bene
+  su un rig senza clip (draugr 21.778 → 7.000, clip dei pacchetti ok).
+
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).

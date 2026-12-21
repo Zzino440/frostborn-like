@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="scrap"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="bone"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
+[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="cloth"]
+
+[sub_resource type="Resource" id="punch"]
+script = ExtResource("2")
+damage = 22.0
+reach = 1.6
+arc_deg = 80.0
+lunge = 0.0
+hitstop = 0.0
+
+[resource]
+script = ExtResource("1")
+display_name = "Draugr"
+max_health = 160.0
+bar_height = 2.15
+speed = 2.6
+detect_range = 9.0
+leash_range = 25.0
+attack = SubResource("punch")
+attack_interval = 3.2
+windup = 0.39
+more_impacts = PackedFloat32Array(1.86)
+drops = Dictionary[ExtResource("6"), int]({
+ExtResource("bone"): 2
+})
+chance_drops = Dictionary[ExtResource("6"), float]({
+ExtResource("rope"): 0.4,
+ExtResource("cloth"): 0.3,
+ExtResource("scrap"): 0.1
+})

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Prova headless dei materiali stratificati, fase A (docs/gameplay.md → «Materiali stratificati, fase A»): fune a mano,
-## telaio che fa tessuto, fucina che fa chiodi e lingotto dai rottami, banco che fa strisce di pelle, lupo con 2 ossa
+## telaio che fa tessuto, fucina che fa chiodi e lingotto dai rottami, banco che fa strisce di pelle, lupo con 1 osso
 ## (fune a volte), bauli delle rovine con resina, rottami e strisce, fucina che non si crea senza minerale, ciuffi e
 ## cespugli nelle zone e nella base. Senza la scena del gioco: stazioni, lupo e zaino istanziati da soli.
 ## timeout 120 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/test_materials.gd
@@ -104,20 +104,20 @@ func _run() -> void:
 	bench.update()
 	_check(bench.output.inventory.get_item_count(STRIP) == 3, "banco: 1 cuoio → 3 strisce di pelle")
 
-	# 5. Lupo: 2 ossa sempre, la fune al 40%
-	_check(WOLF.drops.get(BONE, 0) == 2 and is_equal_approx(WOLF.chance_drops.get(ROPE, 0.0), 0.4), "lupo: 2 ossa, fune al 40%")
+	# 5. Lupo: 1 osso sempre, la fune al 20% (dal 2026-12-21; erano 2 ossa e fune al 40%)
+	_check(WOLF.drops.get(BONE, 0) == 1 and is_equal_approx(WOLF.chance_drops.get(ROPE, 0.0), 0.2), "lupo: 1 osso, fune al 20%")
 	var ropes := 0
-	for i in 20:
+	for i in 30:
 		var wolf: Node = load("res://game/world/enemies/wolf.tscn").instantiate()
 		root.add_child(wolf)
 		await process_frame
 		wolf._on_died()
 		var loot: Node = wolf.get_node("Loot")
-		if loot.inventory.get_item_count(BONE) != 2 or loot.inventory.get_item_count(ROPE) > 1:
+		if loot.inventory.get_item_count(BONE) != 1 or loot.inventory.get_item_count(ROPE) > 1:
 			_check(false, "cadavere: ossa %d, fune %d" % [loot.inventory.get_item_count(BONE), loot.inventory.get_item_count(ROPE)])
 		ropes += loot.inventory.get_item_count(ROPE)
 		wolf.queue_free()
-	_check(ropes > 0 and ropes < 20, "20 lupi: ossa sempre 2, fune in %d" % ropes)
+	_check(ropes > 0 and ropes < 30, "30 lupi: osso sempre 1, fune in %d" % ropes)
 
 	# 6. Bauli delle rovine e raccoglibili delle zone
 	var forest: Node = _props("res://game/world/zones/pine_forest/pine_forest.tscn")

@@ -77,11 +77,11 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 @export var crows := Vector2i(0, 0)   ## corvi a visita, da–a
 @export_range(0.0, 1.0) var crow_perched_share := 0.4   ## quota posati (su un muro di rovina o accanto alle ossa)
 @export var crow_clear := 10.0       ## posati a più di tanti metri dal punto di partenza (non volano via subito)
-@export var enemy: PackedScene        ## nemico della zona (wolf.tscn); null = nessuno
-@export var enemy_min := 0
-@export var enemy_max := 0
-@export var enemy_clear := 16.0       ## nemici a più di tanti metri dal punto di partenza
-@export var enemy_gap := 10.0         ## e almeno a tanti metri tra loro (isolati, non a branco)
+@export var enemies: Array[PackedScene] = []   ## nemici della zona (draugr.tscn, wolf.tscn); vuoto = nessuno
+@export var enemy_counts: Array[Vector2i] = []  ## quanti di ognuno a visita, da–a (stesso ordine di `enemies`)
+@export var enemy_clear := 20.0       ## nemici a più di tanti metri dal punto di partenza (più di vista + giro del draugr: entrando non ti vedono)
+@export var enemy_edge := 8.0         ## e a più di tanti metri dal bordo (`half`): vagando non entrano nella nebbia
+@export var enemy_gap := 7.0          ## e almeno a tanti metri tra loro (10–16 a visita: a volte due vicini)
 
 var _groves := FastNoiseLite.new()
 var _boulders: Array[Vector3] = []    ## punto di ogni masso
@@ -567,20 +567,23 @@ func _place_pickups(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 			placed += 1
 
 
-## Nemici isolati, lontani dall'arrivo e dai massi; si mettono come nella base (`Enemies`), e prendono lì il loro punto.
+## Nemici sparsi (zone miste: più draugr che lupi), lontani dall'arrivo, dal bordo e dai massi; si mettono come nella base (`Enemies`), e prendono lì il loro punto.
 func _place_enemies(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3, trees: Array[Vector3]) -> void:
-	if not enemy or enemy_max <= 0:
+	var scenes: Array[PackedScene] = []
+	for i in enemies.size():
+		for n in rng.randi_range(enemy_counts[i].x, enemy_counts[i].y):
+			scenes.append(enemies[i])
+	if scenes.is_empty():
 		return
 	var group := _group(&"Enemies")
-	var count := rng.randi_range(enemy_min, enemy_max)
 	var placed: Array[Vector3] = []
-	for k in 2000:
-		if placed.size() >= count:
+	for k in 4000:
+		if placed.size() >= scenes.size():
 			break
-		var p := Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
+		var p := Vector3(rng.randf_range(-half + enemy_edge, half - enemy_edge), 0, rng.randf_range(-half + enemy_edge, half - enemy_edge))
 		if _flat(p - spawn) < enemy_clear or _near(p, placed, enemy_gap) or _near(p, trees, 1.2) or _blocked(p, 1.5):
 			continue
-		var node: Node3D = enemy.instantiate()
+		var node: Node3D = scenes[placed.size()].instantiate()   # posti a caso: l'ordine non conta
 		node.position = Vector3(p.x, Ground.height(data, p), p.z)
 		node.rotation.y = rng.randf() * TAU
 		group.add_child(node)

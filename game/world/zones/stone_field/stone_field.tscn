@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://game/world/zones/zone_props.gd" id="5"]
 [ext_resource type="PackedScene" path="res://game/world/rock/rock_iron.tscn" id="rock_iron"]
 [ext_resource type="PackedScene" path="res://game/world/rock/boulder.tscn" id="boulder"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="draugr"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="wolf"]
 [ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="ambience_player"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_stone_loop.ogg" id="amb_bed"]
@@ -100,9 +101,8 @@ extra_pickup_counts = Array[Vector2i]([Vector2i(4, 6), Vector2i(0, 2)])
 stone_share = 0.85
 boulder = ExtResource("boulder")
 boulder_count = 8
-enemy = ExtResource("wolf")
-enemy_min = 2
-enemy_max = 3
+enemies = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf")])
+enemy_counts = Array[Vector2i]([Vector2i(10, 13), Vector2i(2, 3)])
 ruins = Array[PackedScene]([ExtResource("ruin_hut"), ExtResource("ruin_palisade"), ExtResource("ruin_cart")])
 ruins_min = 1
 ruins_max = 2

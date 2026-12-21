@@ -35,12 +35,12 @@ attack = SubResource("bite")
 attack_interval = 1.6
 windup = 0.38
 drops = Dictionary[ExtResource("6"), int]({
-ExtResource("3"): 1,
 ExtResource("4"): 1,
-ExtResource("bone"): 2
+ExtResource("bone"): 1
 })
 chance_drops = Dictionary[ExtResource("6"), float]({
-ExtResource("rope"): 0.4
+ExtResource("3"): 0.4,
+ExtResource("rope"): 0.2
 })
 alert_sound = ExtResource("s_alert")
 attack_sound = ExtResource("s_bite")

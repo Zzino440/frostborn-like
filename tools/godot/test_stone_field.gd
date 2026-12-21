@@ -1,7 +1,7 @@
 extends SceneTree
 ## Prova headless della Pietraia (docs/world.md → «Pietraia, cosa la distingue»): la zona caricata più volte, ogni volta
-## col suo seed. Ferro 1–2 giacimenti, ~25 rocce, raccoglibili quasi tutti sassi, 2–3 lupi lontani dall'arrivo e tra loro,
-## massi lontani dall'arrivo e niente dentro un masso. Bosco di pini: niente ferro, massi né lupi.
+## col suo seed. Ferro 1–2 giacimenti, ~25 rocce, raccoglibili quasi tutti sassi, 10–13 draugr e 2–3 lupi lontani dall'arrivo e tra loro (fino al 2026-12-21 2–3 lupi),
+## massi lontani dall'arrivo e niente dentro un masso. Bosco di pini: niente ferro né massi, 7–9 draugr e 3–4 lupi.
 ## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_stone_field.gd
 ## Esce con 0 se tutto passa (riga finale `STONE_FIELD ok`), 1 altrimenti.
 
@@ -40,12 +40,13 @@ func _run() -> void:
 		var boulders := props.get_node("Boulders").get_children()
 		_check(boulders.size() >= 6, "giro %d: massi %d" % [i, boulders.size()])
 		var wolves := props.get_node("Enemies").get_children().filter(func(n): return n is CharacterBody3D)
-		_check(wolves.size() >= 2 and wolves.size() <= 3, "giro %d: lupi %d (2–3)" % [i, wolves.size()])
+		_check_enemies(wolves, Vector2i(10, 13), Vector2i(2, 3), "giro %d" % i)
 		for w in wolves:
-			_check(_flat(w.position - spawn) >= 16.0, "giro %d: lupo a %.1f m dall'arrivo" % [i, _flat(w.position - spawn)])
+			_check(_flat(w.position - spawn) >= 20.0, "giro %d: nemico a %.1f m dall'arrivo" % [i, _flat(w.position - spawn)])
+			_check(maxf(absf(w.position.x), absf(w.position.z)) <= 24.01, "giro %d: nemico a %s, vicino al bordo" % [i, w.position])
 			for v in wolves:
 				if v != w:
-					_check(_flat(v.position - w.position) >= 10.0, "giro %d: due lupi a %.1f m" % [i, _flat(v.position - w.position)])
+					_check(_flat(v.position - w.position) >= 7.0, "giro %d: due nemici a %.1f m" % [i, _flat(v.position - w.position)])
 		for b in boulders:
 			var r: float = b.get_node("Collision").shape.radius
 			_check(_flat(b.position - spawn) > 8.0, "giro %d: masso a %.1f m dall'arrivo" % [i, _flat(b.position - spawn)])
@@ -63,11 +64,19 @@ func _run() -> void:
 	var props: Node = pine.get_node("Props")
 	_check(props.get_node("Rocks").get_children().all(func(n): return not n.get("deposit") or n.deposit.id == &"deposit_limestone"),
 			"bosco di pini: solo calcare")
-	_check(not props.has_node("Boulders") and not props.has_node("Enemies"), "bosco di pini: niente massi né lupi")
+	_check(not props.has_node("Boulders"), "bosco di pini: niente massi")
+	_check_enemies(props.get_node("Enemies").get_children(), Vector2i(7, 9), Vector2i(3, 4), "bosco di pini")
 	pine.free()
 
 	print("STONE_FIELD ok" if _fails == 0 else "STONE_FIELD %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
+
+
+func _check_enemies(nodes: Array, draugr: Vector2i, wolves: Vector2i, where: String) -> void:
+	var d := nodes.filter(func(n): return n.data.display_name == "Draugr").size()
+	var w := nodes.filter(func(n): return n.data.display_name == "Lupo").size()
+	_check(d >= draugr.x and d <= draugr.y and w >= wolves.x and w <= wolves.y and d + w == nodes.size(),
+			"%s: draugr %d, lupi %d" % [where, d, w])
 
 
 func _check(ok: bool, what: String) -> void:

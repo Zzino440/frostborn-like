@@ -54,14 +54,21 @@ func _arg(key: String) -> String:
 
 
 func _setup_clips(model: Node) -> void:
-	var found := model.find_children("*", "AnimationPlayer", true, false)
-	if found.is_empty():
-		return
-	_player = found[0]
 	var extra := AnimationLibrary.new()
 	for f in DirAccess.get_files_at("res://playground/model_review/"):
 		if f.begins_with("candidate_") and f.ends_with(".tres"):
 			extra.add_animation(f.get_basename().trim_prefix("candidate_"), load("res://playground/model_review/" + f))
+	var found := model.find_children("*", "AnimationPlayer", true, false)
+	if found.is_empty():
+		if extra.get_animation_list().is_empty():
+			return
+		# Modello riggato senza clip (es. retarget sul profilo umanoide): le clip `candidate_*.tres` dei pacchetti
+		# girano su `%GeneralSkeleton` dal nodo radice del modello.
+		_player = AnimationPlayer.new()
+		model.add_child(_player)
+		_player.root_node = _player.get_path_to(model)
+	else:
+		_player = found[0]
 	_player.add_animation_library("extra", extra)
 	for n in _player.get_animation_list():
 		_player.get_animation(n).loop_mode = Animation.LOOP_LINEAR

@@ -122,6 +122,8 @@ func _load_place(where: PlaceData) -> void:
 	map = where.map_scene.instantiate()
 	$World.add_child(map)
 	map.enter(_player)
+	if not map.persistent:   # zone: 5 s senza danni appena entrati (lo scudo parte quando il PG si muove, dopo il caricamento)
+		_player.shield()
 	map.exit_reached.connect(_on_exit_reached)
 	$Hud.show_map(map)
 	SaveGame.save_position = map.persistent   # posizione salvata solo nella base
@@ -159,6 +161,8 @@ func _show_world_map(resumed: bool) -> void:
 func _on_world_map_back() -> void:
 	_close_world_map()
 	map.enter_from_edge(_player)   # prima di riaccendere: dove era uscito l'area d'uscita scatterebbe di nuovo
+	if not map.persistent:
+		_player.shield()
 	_set_playing(true)
 	SaveGame.save_position = map.persistent
 

@@ -5,15 +5,16 @@ extends CharacterBody3D
 ## «Primo mostro: lupo e pressione».
 ## Movimento: inseguimento diretto con move_and_slide (niente navmesh: bosco aperto, muri costruiti a runtime);
 ## se urta qualcosa e resta fermo (masso, sperone, tronco) lo aggira lungo il bordo, sempre dallo stesso lato (`_detour`).
-## Stato: enum nello script (5 stati, un tipo di nemico). L'altezza viene dal terreno (Terrain3D), non dalla gravità:
+## Stato: enum nello script (6 stati; WANDER solo con `wander_radius` > 0). L'altezza viene dal terreno (Terrain3D), non dalla gravità:
 ## la collisione del terreno esiste solo attorno al PG. Animazioni: l'AnimationPlayer del modello, una clip per stato.
 
 signal state_changed                   ## morto, bottino preso, sparito: GameMap aggiorna il salvataggio
 
-enum State { IDLE, CHASE, ATTACK, RETURN, DEAD }
+enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER }   # WANDER in fondo: le prove usano gli int
 
 @export var data: EnemyData
 @export var attack_clip: Animation     ## clip del morso cotta a parte (bake_wolf_bite.gd)
+@export var clips: AnimationLibrary    ## clip per un modello che non ne ha (draugr: pacchetti Human sul profilo umanoide)
 @export var clip_idle := &"wolf_idle"
 @export var clip_run := &"wolf_run_fight_forward"
 @export var clip_walk := &"wolf_walk_fight_forward"
@@ -32,6 +33,11 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD }
 @export var turn_speed := 10.0
 @export var flash_strength := 0.22
 @export var hit_volume_db := 0.0
+## Vagare a riposo (draugr): cammina piano verso punti a caso entro tanti metri dal suo punto, con pause in `clip_idle`.
+## 0 = resta fermo (lupo).
+@export var wander_radius := 0.0
+@export var wander_pause := Vector2(3.0, 7.0)   ## secondi di pausa tra un tratto e l'altro (a caso nell'intervallo)
+@export var wander_speed := 0.25               ## frazione di `speed` vagando
 
 const ATTACK_CLIP := &"enemy/attack"
 const SINK_DEPTH := 0.7
@@ -41,6 +47,7 @@ const MAP_CLOSED := preload("res://data/map_icons/map_icon_corpse.tres")
 const MAP_OPENED := preload("res://data/map_icons/map_icon_corpse_opened.tres")
 const DETOUR_TIME := 0.7               ## secondi di aggiramento dopo un urto che lo ferma
 const DETOUR_KEEP := 1.5               ## per tanto dopo l'ultimo urto gira ancora dallo stesso lato (niente avanti e indietro)
+const WANDER_GIVE_UP := 8.0              ## secondi massimi per un tratto: se non arriva (ostacolo) si ferma lì
 const REAGGRO_MARGIN := 3.0              ## tornando riattacca solo se il PG è almeno così dentro il territorio (niente avanti e indietro sul bordo)
 
 var state := State.IDLE
@@ -65,6 +72,9 @@ var _detour := Vector3.ZERO            ## direzione lungo il bordo dell'ostacolo
 var _detour_left := 0.0                ## secondi di aggiramento rimasti
 var _detour_side := 0.0                ## lato da cui gira (+1/−1), 0 = da scegliere
 var _since_block := INF                ## secondi dall'ultimo urto che l'ha fermato
+var _wander_in := 0.0                  ## secondi di pausa rimasti prima del prossimo tratto
+var _wander_to := Vector3.ZERO         ## meta del tratto
+var _wander_left := 0.0                ## secondi rimasti al tratto prima di rinunciare
 
 @onready var health: Health = $Health
 @onready var _model: Node3D = $Model
@@ -84,7 +94,15 @@ func _ready() -> void:
 	_overlay.albedo_color = Color(1.0, 0.95, 0.85, 0.0)
 	for mesh in _model.find_children("*", "MeshInstance3D"):
 		(mesh as MeshInstance3D).material_overlay = _overlay
-	_anim = _model.find_children("*", "AnimationPlayer", true, false)[0]
+	var players := _model.find_children("*", "AnimationPlayer", true, false)
+	if players.is_empty():   # modello senza clip (draugr): le tracce `%GeneralSkeleton:` partono dalla radice del modello
+		_anim = AnimationPlayer.new()
+		_model.add_child(_anim)
+		_anim.root_node = _anim.get_path_to(_model)
+	else:
+		_anim = players[0]
+	if clips and not _anim.has_animation_library(&""):
+		_anim.add_animation_library(&"", clips)
 	_rest_basis = _model.basis
 	var box := Ground.model_box(_model, _model.transform)   # nello spazio del corpo: il modello guarda +Z
 	_half_len = maxf(absf(box.position.z), absf(box.end.z)) * 0.7
@@ -98,6 +116,8 @@ func _ready() -> void:
 	_anim.play(clip_idle)
 	_anim.seek(randf() * _anim.current_animation_length, true)   # due lupi vicini non respirano insieme
 	_call_in = randf_range(data.idle_sound_every.x * 0.3, data.idle_sound_every.y)
+	if wander_radius > 0.0:   # solo chi vaga: il lupo tiene la sua sequenza di numeri a caso
+		_wander_in = randf_range(0.0, wander_pause.y)   # non partono tutti insieme
 	if data.step_sound:
 		_steps = AudioStreamPlayer3D.new()
 		_steps.stream = data.step_sound
@@ -120,7 +140,7 @@ func _physics_process(delta: float) -> void:
 			return
 	var to_player := _flat(_player.global_position - global_position)
 	var distance := to_player.length()
-	if state == State.IDLE and distance > wake_range:
+	if state in [State.IDLE, State.WANDER] and distance > wake_range:
 		return
 	var prey := _prey_alive()
 	var from_home := _flat(global_position - home).length()
@@ -130,6 +150,19 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.CHASE)
 			_move(Vector3.ZERO, 0.0, delta)
 			_idle_call(delta)
+			_wander_in -= delta
+			if wander_radius > 0.0 and _wander_in <= 0.0:
+				_start_wander()
+		State.WANDER:
+			var to_goal := _flat(_wander_to - global_position)
+			_wander_left -= delta
+			if prey and distance <= data.detect_range and _in_territory(0.0):
+				_set_state(State.CHASE)
+			elif to_goal.length() < 0.4 or _wander_left <= 0.0:
+				_wander_in = randf_range(wander_pause.x, wander_pause.y)
+				_set_state(State.IDLE)
+			else:
+				_move(to_goal.normalized(), data.speed * wander_speed, delta)
 		State.CHASE:
 			if not prey or from_home > data.leash_range:
 				_set_state(State.RETURN)
@@ -160,7 +193,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _set_state(value: State) -> void:
-	if value == State.CHASE and state in [State.IDLE, State.RETURN]:
+	if value == State.CHASE and state in [State.IDLE, State.RETURN, State.WANDER]:
 		_play(data.alert_sound, self)   # ti ha visto: ringhia e parte
 	state = value
 	match state:
@@ -168,22 +201,35 @@ func _set_state(value: State) -> void:
 			_anim.play(clip_idle, 0.25)
 		State.CHASE:
 			_anim.play(clip_run, 0.2)
-		State.RETURN:
+		State.RETURN, State.WANDER:
 			_anim.play(clip_walk, 0.25)
+
+
+## Tratto di vagare: una meta a caso entro `wander_radius` dal suo punto, camminando.
+func _start_wander() -> void:
+	var angle := randf() * TAU
+	_wander_to = home + Vector3(cos(angle), 0.0, sin(angle)) * sqrt(randf()) * wander_radius
+	_wander_left = WANDER_GIVE_UP
+	_set_state(State.WANDER)
 
 
 ## Il morso: clip cotta, danno all'impatto (`windup`) al PG se sta nel ventaglio davanti (Melee → Health.damage,
 ## quindi con difesa e riduzione dei vestiti; manichini e altri mostri no). Poi aspetta `attack_interval` dall'inizio del morso.
+## Più impatti nella stessa clip (pugni destro e sinistro): `EnemyData.more_impacts`, ognuno col suo danno.
 func _bite() -> void:
 	state = State.ATTACK
 	_cooldown = data.attack_interval
 	_anim.play(ATTACK_CLIP, 0.1)
 	_anim.queue(clip_idle)
 	_play(data.attack_sound, self)          # ringhio + schiocco, già a tempo con l'impatto
-	await get_tree().create_timer(data.windup, false).timeout
-	if state == State.ATTACK and is_inside_tree():
+	var at := 0.0
+	for impact: float in [data.windup] + Array(data.more_impacts):
+		await get_tree().create_timer(impact - at, false).timeout
+		at = impact
+		if state != State.ATTACK or not is_inside_tree():
+			return
 		if Melee.hit(self, global_basis.z, data.attack, _player) > 0:
-			_play(data.bite_hit_sound, _player)   # carne: solo se il morso prende
+			_play(data.bite_hit_sound, _player)   # carne: solo se il colpo prende
 
 
 ## Da fermo, ogni tanto, il verso con la sua clip (il lupo ulula). Solo se il PG è entro `wake_range` (IDLE si
@@ -318,7 +364,7 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 	_flash.tween_property(_overlay, "albedo_color:a", 0.0, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	# Colpito da fermo, o tornando mentre il PG è ancora nel territorio: insegue. Tornando con il PG fuori no,
 	# se no non si scappa.
-	if health.is_alive() and _player and (state == State.IDLE or (state == State.RETURN and _in_territory(REAGGRO_MARGIN))):
+	if health.is_alive() and _player and (state in [State.IDLE, State.WANDER] or (state == State.RETURN and _in_territory(REAGGRO_MARGIN))):
 		_set_state(State.CHASE)
 
 

@@ -29,6 +29,8 @@
 [ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="music_player"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_campfire.tscn" id="campfire"]
 [ext_resource type="PackedScene" path="res://game/world/crow/crow.tscn" id="crow"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="draugr"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="wolf"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_hut.tscn" id="ruin_hut"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_palisade.tscn" id="ruin_palisade"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_cart.tscn" id="ruin_cart"]
@@ -93,6 +95,8 @@ ruin_rubble = Vector2i(6, 10)
 ruin_pickup_share = 0.25
 ruin_decor = Array[PackedScene]([ExtResource("decor_planks"), ExtResource("decor_bones")])
 ruin_decor_count = Vector2i(1, 2)
+enemies = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf")])
+enemy_counts = Array[Vector2i]([Vector2i(7, 9), Vector2i(3, 4)])
 fern_groups = Vector2i(110, 140)
 fern_per_group = Vector2i(3, 7)
 fern_scale = Vector2(1.0, 1.5)

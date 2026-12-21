@@ -1,0 +1,12 @@
+Origine: concept art/concept/creatures/draugr/creature_draugr_base_concept_v01.png
+Modello: Tripo (web app, fatto dall'utente il 2026-12-21): modello texturizzato e riggato (scheletro Mixamo, 65 ossa con le dita), senza clip.
+Sorgente: 21.778 tris, tenuta in locale come art/blender/creatures/draugr/creature_draugr_base_model_v01_tripo_source.glb
+Finitura: blender --background --python tools/blender/slim_model.py -- <sorgente> creature_draugr_base_model_v01.glb --tex 1024 --tris 7000
+  (scelto dall'utente il 2026-12-21 tra 15k / 10k / 7k / 5k; con un rig senza clip slim_model va bene).
+Risultato: 7.000 tris, texture 1024 JPEG (colore, roughness/metallic, normal), 0,9 MB.
+Import: root_scale 1.9 (1,90 m), retarget/bone_map = mixamo_bone_map.tres (nomi `mixamorig_X`: Godot cambia `:` in `_`),
+  fix_silhouette acceso (la A-pose del rig senza fix dava braccia incrociate dietro la schiena).
+Clip: creature_draugr_base_clips_v01.tres (fermo, camminata, corsa, morte dei pacchetti Human, assets/third_party/human_pack/)
+  e pugni creature_draugr_base_punches_v01.tres (tools/godot/bake_punch_combo.gd: AttackPunch01_R + _L, ×1,3 più lenti, 2,95 s,
+  impatti 0,39 s e 1,86 s). Postura ingobbita sopra le clip: HunchModifier in draugr.tscn.
+Approvato dall'utente con F5 il 2026-12-21.

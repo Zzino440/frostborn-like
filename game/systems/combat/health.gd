@@ -20,6 +20,7 @@ const MAX_REDUCTION := 0.75            ## la riduzione danni non supera il 75%, 
 @export var bar_height := 2.2          ## metri sopra la base del corpo dove sta la barra della vita
 
 var health := max_health
+var invulnerable := false              ## nessun danno (scudo d'ingresso del PG nelle zone)
 
 
 func _ready() -> void:
@@ -33,7 +34,7 @@ func is_alive() -> bool:
 
 
 func damage(amount: float, from := Vector3.ZERO) -> void:
-	if not is_alive() or amount <= 0.0:
+	if not is_alive() or amount <= 0.0 or invulnerable:
 		return
 	amount = maxf(1.0, (amount - defense) * (1.0 - minf(damage_reduction, MAX_REDUCTION)))
 	health = maxf(health - amount, 0.0)

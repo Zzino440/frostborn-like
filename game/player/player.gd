@@ -11,6 +11,7 @@ extends CharacterBody3D
 @export var container_reach := 1.8     ## raggio in cui un contenitore (cadavere) si apre col pulsante contestuale
 @export var regen_delay := 5.0         ## secondi dall'ultimo colpo subito prima che la vita risalga
 @export var regen_rate := 2.0          ## vita al secondo che torna
+@export var shield_time := 5.0         ## secondi senza danni entrando in una zona (guscio azzurro attorno al PG)
 
 ## Raccolta a mano a strati (docs/gameplay.md → "Raccolta a mano"): il materiale lo suona il nodo (`hit_sound`
 ## di ramo, sasso…), qui gli strati uguali per tutto e per ogni mappa.
@@ -31,6 +32,7 @@ const STATION_USE: ActionData = preload("res://data/actions/action_station_use.t
 const STATION_GAP := 0.3     ## dal bordo della stazione al PG quando la apre: le mani (0,4–0,6 m avanti) arrivano sul piano
 const TARGET_SWITCH_GAP := 0.5         ## metri: di quanto un altro nemico (o nodo risorsa) dev'essere più vicino per prendere il bersaglio
 const TARGET_KEEP_MARGIN := 0.4        ## metri oltre `reach` entro cui il nodo risorsa attuale resta bersaglio
+const SHIELD_SHADER := preload("res://game/player/entry_shield.gdshader")
 const AIM_TIME := 0.12                 ## secondi per girarsi e fare il passo verso il bersaglio prima del colpo
 
 signal held_changed(item: ItemData)
@@ -81,6 +83,8 @@ var _ring := TargetRing.new()
 var _loot_ring := TargetRing.new()    ## sotto il contenitore a portata (cadavere): si può aprire
 var _gather_ring := TargetRing.new()  ## attorno al nodo da raccogliere a portata (albero, giacimento, ramo, sasso)
 var _since_hit := INF                  ## secondi dall'ultimo colpo subito (rigenerazione)
+var _shield_left := 0.0                ## secondi di scudo rimasti (Health.invulnerable)
+var _shield := MeshInstance3D.new()
 
 
 func _ready() -> void:
@@ -91,6 +95,18 @@ func _ready() -> void:
 	_loot_ring.set_color(Color("9cc27a"))      # verde: si può aprire (l'ambra resta del nemico), art/style-guide.md
 	add_child(_gather_ring)
 	_gather_ring.set_color(Color("ece4d2"))    # crema, come la mano del pulsante Raccogli; tenue senza l'attrezzo giusto
+	var bubble := SphereMesh.new()
+	bubble.radius = 0.85
+	bubble.height = 2.3
+	bubble.radial_segments = 24
+	bubble.rings = 12
+	bubble.material = ShaderMaterial.new()
+	bubble.material.shader = SHIELD_SHADER
+	_shield.mesh = bubble
+	_shield.position.y = 0.95
+	_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shield.visible = false
+	add_child(_shield)
 	equipment.changed.connect(_on_equipment_changed)
 	health.damaged.connect(func(_amount: float, _from: Vector3) -> void:
 		_since_hit = 0.0
@@ -618,8 +634,21 @@ func _distance_to(health: Health) -> float:
 	return to.length()
 
 
+## Scudo d'ingresso: `seconds` senza danni, con il guscio che sfuma nell'ultimo secondo. Il tempo scorre solo col PG
+## attivo: durante la schermata di caricamento resta fermo.
+func shield(seconds := shield_time) -> void:
+	_shield_left = seconds
+	health.invulnerable = seconds > 0.0
+	_shield.visible = seconds > 0.0
+
+
 func _physics_process(delta: float) -> void:
 	_update_enemy_target()
+	if _shield_left > 0.0:
+		_shield_left -= delta
+		(_shield.mesh.material as ShaderMaterial).set_shader_parameter(&"fade", clampf(_shield_left, 0.0, 1.0))
+		if _shield_left <= 0.0:
+			shield(0.0)
 	_since_hit += delta
 	if not dead and _since_hit >= regen_delay and health.health < health.max_health:
 		health.heal(regen_rate * delta)
