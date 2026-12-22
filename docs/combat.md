@@ -45,7 +45,7 @@ Tutte in `game/systems/combat/battle_runes.gd` (figlio del PG): il colpo dato ch
 - **Fruscio** (`ActionData.swing_sound`, `swing_at`): spada e lancia `blade_swing.tres`, ascia da guerra `heavy_swing.tres`, le stesse registrazioni dei nemici. `swing_at` è il secondo della clip in cui parte: il file ha il massimo a metà (~0,16 s la lama, ~0,31 s l'ascia), che cade ~0,04 s prima dell'impatto. A -10 dB (`Player.SWING_VOLUME`). Una schivata prima lo annulla. La regola resta: **il suono del colpo lo porta il bersaglio**; il fruscio è il movimento e si sente anche a vuoto.
 - **Scia** (`game/systems/combat/weapon_trail.gd`): nastro fra impugnatura e punta del modello, da 0,15 s prima a 0,08 s dopo l'impatto, sfuma in 0,12 s. Acciaio chiaro con un po' del colore della rarità, d'oro col colpo speciale delle rune. La lancia (`ActionData.thrust`) lascia una striscia corta e dritta. Un disegno solo, senza luci né ombre; col fermo immagine si ferma; niente scia agli attrezzi.
 - La punta è l'estremo del modello più lontano dal `Grip` lungo il suo asse lungo: **un'arma nuova non chiede niente**, basta che il suo gesto abbia `impact_time`, `swing_sound` e `swing_at`.
-- `WeaponTrail.warm(parent, at)` disegna una scia ferma: va chiamata nella schermata di caricamento (`loading_screen.gd`, posto già segnato; **da collegare**), così lo shader non si prepara al primo colpo di uno scontro.
+- `WeaponTrail.warm(parent, at)` disegna una scia ferma: la chiama la schermata di caricamento (`LoadingScreen._warm_fight`), così lo shader non si prepara al primo colpo di uno scontro.
 
 ## Chi prende il colpo
 
