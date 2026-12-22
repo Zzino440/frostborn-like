@@ -149,16 +149,33 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 | 12 | telaio, tessuto, lingotto di rame | 25 | (runa) |
 | 13 | stivali e guanti del guardiano | | |
 
-## Bottino delle rovine (2026-12-18)
+## Bottino delle rovine (2026-12-18, rifatto il 2026-12-22)
 
-Baule nel 35% delle rovine (1–2 a visita, `docs/world.md` → «Mappe più vive»): ~0,5 bauli a visita. Risorse lavorate (il valore è il lavoro attivo più l'attesa alla stazione risparmiata) e, dal 2026-12-19, i materiali che si trovano **solo** qui (resina, rottami di ferro, strisce di pelle); sempre solo materiali della zona (regola 2: niente ferro né cuoio prima della Pietraia).
+Prima c'erano 0,3–0,5 bauli a visita nelle terre verdi (due visite su tre senza) e 1,2–1,7 nelle altre, quasi solo materiali comuni. Richiesta dell'utente del 2026-12-22: tararli sulla progressione, perché dia più soddisfazione. Ora **almeno un baule a ogni visita, anche la prima**, di tre tipi (dove stanno e come si riconoscono: `docs/world.md` → «Bauli»):
 
-| Zona | Dentro | Valore medio di un baule | A visita |
-|---|---|---|---|
-| Bosco di pini | 2–4 assi; resina 1–2 al 60% (dal 2026-12-19) | 45 s attivi (+45 s di banco) | ~23 s |
-| Pietraia | 2–4 assi; strisce di pelle 2–3 al 40% (al posto del cuoio, dal 2026-12-19); rottami di ferro 2–4 al 45%; lingotto 1 al 15% | 82 s attivi (+~90 s di stazioni), al massimo 246 s | ~41 s |
+| Tipo | Verdi | Arancioni | Rosse | Dentro |
+|---|---|---|---|---|
+| Semplice | 1 (2 nelle prime due visite al Bosco di pini) | 1–2 | 1–2 | materiale della terra (`chest_*`) |
+| Sorvegliato | 70% delle visite | 1, nel luogo unico | 1, nel luogo unico | già lavorato, cure, argento (`rich_*`); 35% un materiale che serve adesso; 3% un pezzo pronto |
+| Buono | 20–25% | 30% | 40% | `rich_*` + sempre un materiale che serve adesso + un pezzo pronto (35%) o argento (1 nelle verdi, 1–2, 2–3) |
+| Sacco dimenticato | 0–2 | 0–2 | 0–2 | fibre, bacche, a volte fune o unguento: ~10 s |
 
-Una visita rende diversi minuti di lavoro attivo nel materiale della zona: il baule ne è pochi punti percentuali, un premio per la deviazione e non una scorciatoia. Tabelle in `ZoneProps` delle scene delle zone.
+- **Il contenuto segue chi gioca** (`ChestLoot`, `game/world/zones/chests/chest_loot.gd`). *Materiale che serve adesso*: uno di quelli chiesti dalle ricette a mano già aperte e non ancora fatte, le più recenti di più; mai di un anello più duro della terra.
+- **Pezzo pronto**: un'arma, un attrezzo o un capo che il gioco ha già, di solito (80%) **un grado sotto** quello a portata. Armi e attrezzi hanno già il 55–80% dei colpi consumati. Mai la casacca (traguardo della saga), mai una ricetta non ancora aperta, mai un capo già fatto o peggiore di quello addosso. Uno ogni 6–11 visite: un colpo di fortuna, non un'altra strada.
+- **Il ritmo non si sposta**: per avere più bauli, quantità e probabilità dentro sono state abbassate. `balance_report.gd` simula 6.000 visite per terra e fallisce se i bauli passano il 28% della visita o se la visita intera rende oltre il 9% più di prima.
+
+| Terra | Bauli e sacchi, prima → ora | Visita intera | Quota | La visita rende | Un pezzo pronto ogni |
+|---|---|---|---|---|---|
+| Bosco di pini | 24 → 92 s | 868 s | 11% | +8% | 11 visite |
+| Pietraia | 43 → 139 s | 1.239 s | 11% | +8% | 9 visite |
+| Bosco cupo | 340 → 428 s | 1.581 s | 27% | +6% | 7 visite |
+| Gola delle rocce | 580 → 704 s | 3.109 s | 23% | +4% | 8 visite |
+| Foresta morta | 513 → 738 s | 2.744 s | 27% | +9% | 6 visite |
+| Picchi di ferro | 766 → 1001 s | 4.111 s | 24% | +6% | 6 visite |
+
+Secondi di lavoro attivo. La visita intera conta giacimenti, alberi pregiati, piante, bottino medio dei nemici e una pila di legna e una di pietra. Un pezzo trovato consumato conta intero, perché si può ancora migliorare: la stima è per eccesso.
+
+La **Fama** di un baule scende da 25 a 15 e le tre richieste dei corvi sui bauli ne chiedono uno in più (3, 4 e 4): con più bauli in giro, livelli e richieste vanno al passo di prima.
 
 ## Come si tara un contenuto nuovo
 

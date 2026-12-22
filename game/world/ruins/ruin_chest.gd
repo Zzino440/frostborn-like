@@ -16,7 +16,7 @@ const GLOW_TIME := 1.8                 ## secondi di luce alla prima apertura
 const MAP_CLOSED := preload("res://data/map_icons/map_icon_container.tres")
 const MAP_OPENED := preload("res://data/map_icons/map_icon_container_opened.tres")
 
-@export var counts := true             ## un baule vero: la prima apertura si annuncia (Fama, richieste); falso = un sacco
+@export var announced := true          ## un baule vero: la prima apertura si annuncia (Fama, richieste); falso = un sacco
 @export var lid: Node3D                ## perno del coperchio, sul bordo posteriore
 @export var lid_open_deg := 100.0
 @export var lid_time := 0.35
@@ -157,6 +157,6 @@ func _show_on_map() -> void:
 	if opened and not _told:
 		_told = true
 		_reveal()
-		if counts:
+		if announced:
 			GameEvents.chest_opened.emit(self)
 	($MapMarker as MapMarker).icon = MAP_OPENED if opened else MAP_CLOSED

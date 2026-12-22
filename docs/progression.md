@@ -55,7 +55,7 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 | colpo che dà legna o pietra · ramo o sasso · ciuffo o cespuglio · colpo su ferro · su rame · su cristallo | 2 · 2 · 3 · 10 · 13 · 14 |
 | lupo · draugr · nemico arancione · nemico rosso | 20 · 25 · 50 · 100 |
 | nemico forte (porta il sigillo) · re | ×3 · 400 / 700 / 1.000 / 1.500 |
-| baule di rovina · uscita in zona | 25 · 30 |
+| baule · uscita in zona | 15 (25 fino al 2026-12-22: ora i bauli sono di più) · 30 |
 | **prime volte**: luogo · oggetto creato (gradino 1–4) · pezzo costruito · pietra letta | 100 · 30/60/120/200 · 15 · 80 |
 | obiettivo della saga · richiesta di un corvo | 50–300 · 60–150 |
 
