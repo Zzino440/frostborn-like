@@ -78,6 +78,7 @@ func _ready() -> void:
 	GameEvents.place_entered.connect(_on_place_entered)
 	Seasons.day_passed.connect(func(_day: int) -> void: add(FAME.day))
 	add_child(_effects)
+	SealBearer.register()              # da qui ogni zona ha chi porta il sigillo
 
 
 # --- Fama e livello -------------------------------------------------------
