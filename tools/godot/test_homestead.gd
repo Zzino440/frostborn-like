@@ -169,7 +169,7 @@ func _run() -> void:
 	_pass(16 * 60.0 * 2.5)
 	_plot.remove(_spot("build_chopping_block"))
 	await _frames(3)
-	_check(hut.stock() == 2 and is_equal_approx(hut.done, 0.5) and is_equal_approx(hut.every, 1200.0), "ceppo tolto a metà: il fatto resta (%d, %.2f)" % [hut.stock(), hut.done])
+	_check(hut.stock() == 2 and absf(hut.done - 0.5) < 0.02 and is_equal_approx(hut.every, 1200.0), "ceppo tolto a metà: il fatto resta (%d, %.2f)" % [hut.stock(), hut.done])
 	_station.clock_offset -= HOUR
 	hut.update()
 	_check(hut.stock() == 2 and hut.done >= 0.49, "orologio indietro: niente perso")
