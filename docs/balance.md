@@ -71,6 +71,8 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Fucina (gradino 2) | 4 assi + 16 pietra + 2 minerale di ferro (era 8 legna, 2026-12-21): dopo la prima Pietraia | 4 s | 188 s |
 | Rastrelliera da concia (gradino 3, 2026-12-21) | 6 assi + 2 lingotti + 4 funi + 4 ossa | 4 s | 339 s |
 | Telaio (gradino 4) | 10 assi + 3 lingotti + 2 resina + 4 ossa + 4 rottami (resina 4 fino al 2026-12-22: con ~0,45 a visita erano 9 uscite solo per lei, un muro) | 4 s | 544 s |
+| Paiolo (gradino 3) / incudine (5) / pietra delle rune (6), 2026-12-22 | 3 lingotti + 4 legna + 6 pietra / 8 lingotti + 4 assi dure + 12 pietra / 24 pietra + 4 lingotti di rame + 3 argento | 4–5 s | 298 / 826 / 706 s |
+| Zaini dopo il primo: di cuoio (livello 10, 25 caselle) / del guardiano (15, 30) / del custode (20, 35), 2026-12-22 | 4 cuoio + 4 strisce + 2 funi + 4 chiodi / 2 pelli d'orso + 4 cuoio + 2 rame + 2 funi / 6 cuoio + 2 acciaio + 3 cristalli di gelo + 2 argento | 4 s | 347 / 547 / 979 s |
 | Fune (a mano) | 3 fibre → 1 | 2,5 s | 9 s |
 | Unguento / bende (a mano) | 2 fibre + 2 bacche / 2 tessuto + 1 fune | 2,5 s | 12 / 21 s |
 | Tessuto (telaio) | 2 fibre → 1 | 20 s | 6 s |
@@ -119,16 +121,16 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 
 | Livello | Ricette | Livello | Ricette |
 |---|---|---|---|
-| 1 | attrezzi di pietra, lancia, fune, unguento, baule, banco, assi | 14 | piccone rinforzato, lancia e braghe del guardiano |
-| 2 | bende, guanti da cacciatore | 15 | accetta rinforzata, elmo del guardiano |
+| 1 | attrezzi di pietra, lancia, fune, unguento, baule, banco, assi; cucina e altri arredi, che aspettano il focolare | 14 | piccone rinforzato, lancia e braghe del guardiano |
+| 2 | bende, guanti da cacciatore | 15 | zaino del guardiano, accetta rinforzata, elmo del guardiano |
 | 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada e giaco del guardiano |
 | 4 | fucina, lingotti, braghe da cacciatore | 17 | ascia del guardiano |
 | 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio |
 | 6 | zaino, conceria, cuoio, strisce | 19 | stivali e bracciali del custode |
-| 7 | piccone di ferro | 20 | lancia e braghe del custode |
+| 7 | piccone di ferro | 20 | zaino, lancia e braghe del custode |
 | 8 | accetta di ferro, stivali e guanti borchiati | 21 | elmo del custode |
 | 9 | spada di ferro, elmo borchiato | 22 | giaco del custode |
-| 10 | ascia da guerra, braghe borchiate | 23 | spada del custode |
+| 10 | zaino di cuoio, ascia da guerra, braghe borchiate | 23 | spada del custode |
 | 11 | asse dura, casacca borchiata | 24 | ascia del custode |
 | 12 | telaio, tessuto, lingotto di rame | 25 | (runa) |
 | 13 | stivali e guanti del guardiano | | |
