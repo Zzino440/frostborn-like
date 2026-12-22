@@ -24,6 +24,8 @@ func _enter_tree() -> void:
 	# Luce sua: l'Environment di Ambience è uno solo per tutte le mappe, e qui sopra c'è ancora la terra. Lo indossa la camera (`wear_dark`).
 	var sky: WorldEnvironment = $Ambience/WorldEnvironment
 	sky.environment = sky.environment.duplicate(true)
+	sky.environment.fog_sky_affect = 0.0          # la nebbia prende il colore del cielo della terra: il vuoto attorno alle stanze resta nero
+	sky.environment.fog_aerial_perspective = 0.0
 
 
 func _exit_tree() -> void:
