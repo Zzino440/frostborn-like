@@ -416,6 +416,13 @@ func _in_game() -> void:
 	hud.close_panels()
 	await create_timer(1.2).timeout
 	_check(seen > 0.9 and under == 0.0 and band.modulate.a > 0.9, "il sussurro non copre i pannelli: sparisce e poi torna (%.1f, %.1f, %.1f)" % [seen, under, band.modulate.a])
+	hud.open_panel(&"SagaPanel")
+	await create_timer(0.5).timeout
+	_saga.stage.forget()                         # «Nuova partita» col sussurro ancora in attesa sotto le Impostazioni
+	_saga.stage.whisper("Riga della partita nuova.")
+	hud.close_panels()
+	await create_timer(2.2).timeout
+	_check(band.modulate.a > 0.9 and _saga.stage.get_node("%WhisperText").text == "Riga della partita nuova.", "partita nuova: il sussurro di quella vecchia non torna")
 
 	# Due passi chiusi di fila: si salutano tutti e due
 	var two: Array = _saga.objectives().slice(0, 2)
