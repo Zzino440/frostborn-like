@@ -1,7 +1,7 @@
 origine: fatto da script (nessun credito): tools/blender/make_sack.py assets/environment/ruins/cart/ruin_cart_base_model_v01.glb
   <out.glb> prop_sack_base_cloth_albedo_v01.png prop_sack_base_cloth_normal_v01.png
 forma: il sacco grande del carro rovesciato, messo in piedi e chiuso dietro e sotto; cinghie e coperta arrotolata dello script
-risultato: 1.313 tris, 0,51 x 0,36 x 0,57 m sopra il terreno (4-6 cm interrati, perché pende un po'), fronte +Z, schiena piatta
+risultato: 1.313 tris, 0,51 x 0,36 x 0,62 m, di cui 7 cm interrati (pende un po'); fronte +Z, schiena piatta
 texture: tela ripetibile 256 (colore + normali), generata dallo script; colori di tela, cuoio e lana nei vertici
 materiale: prop_sack_base_material.tres (game/world/ambience/snow_glow.gdshader), assegnato nell'import del .glb.
   snow_share 0,08: la neve quasi non lo copre, perché il giocatore deve ritrovarlo
