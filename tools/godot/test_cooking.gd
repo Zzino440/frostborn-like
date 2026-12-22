@@ -47,7 +47,8 @@ func _run() -> void:
 	crafting.open_tab(5)
 	await _frames(3)
 	var ids: Array = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
-	_check(ids.has(&"con_meat_roast") and not ids.has(&"con_smoked_meat"), "«Cibo e cure» col fuoco acceso: %s" % [ids])
+	var closed: Array = crafting._shown.filter(func(r: Resource) -> bool: return crafting.why_closed(r) != "").map(func(r: Resource) -> StringName: return r.result.id)
+	_check(ids.has(&"con_meat_roast") and not closed.has(&"con_meat_roast") and not ids.has(&"con_stew_hunter"), "«Cibo e cure» col fuoco acceso: %s, chiuse %s" % [ids, closed])
 	_main.get_node("Hud").close_panels()
 
 	# 2. Paiolo: carne sopra, legna sotto, uno stufato al minuto anche da soli
@@ -80,9 +81,12 @@ func _run() -> void:
 	var full: float = health.max_health
 	health.health = 20.0
 	_player.use_item(stew)
+	await _frames(90)                    # il gesto: mezzo secondo camminando piano
 	_check(health.health >= 20.0 + stew.heal, "stufato: +%d di vita (%.1f)" % [stew.heal, health.health])
 	_check(is_equal_approx(health.max_health, full + 20.0) and _player.stats.has_buff(&"food"), "stufato: vita massima %d" % health.max_health)
+	await _frames(60)
 	_player.use_item(broth)
+	await _frames(90)
 	_check(is_equal_approx(health.max_health, full) and _player.stats.value(3) > 0.5, "il brodo prende il posto dello stufato")
 	_player.stats._process(broth.buff_time + 1.0)
 	_check(not _player.stats.has_buff(&"food"), "finito il tempo l'effetto passa")
