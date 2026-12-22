@@ -1,0 +1,5 @@
+origine: disegnata con uno script (grana di pietra, 420 graffi inclinati, bordi sfumati), nessuna fonte esterna
+uso: la fascia raschiata della pietra davanti a casa, al posto delle rune (game/world/runestone/runestone.tscn, nodo Scrape);
+  a storia finita sopra ci si scrive il nome scelto dal giocatore
+formato: 160 x 448, colore e trasparenza
+stato: da approvare dall'utente (2026-12-22)

@@ -5,6 +5,7 @@ class_name Catalog
 ## mappa; che dica le stesse cose dei .tres lo controlla tools/godot/test_saga.gd.
 
 const ITEM_DIRS := {res = "resources", con = "consumables", tool = "tools", weapon = "weapons", wear = "wear", bag = "bags", build = "build"}
+const STATION_PIECES := {&"runes": &"build_rune_altar"}   ## stazioni il cui pezzo non si chiama build_<stazione>
 const PLACES := {                               ## titolo, anello, re da abbattere prima, chi ci sta in fondo
 	&"place_base": ["Accampamento", 0, 0, &""],
 	&"place_pine_forest": ["Bosco di pini", 1, 0, &""],
@@ -30,6 +31,11 @@ static func item(id: StringName) -> ItemData:
 
 static func piece(id: StringName) -> BuildPieceData:
 	return _load("res://data/build/%s.tres" % id) as BuildPieceData
+
+
+## Il pezzo della stazione che una ricetta chiede (null = si fa a mano).
+static func station(id: StringName) -> BuildPieceData:
+	return piece(STATION_PIECES.get(id, StringName("build_" + id))) if id != &"" else null
 
 
 ## Il luogo senza la sua mappa: titolo, anello, re che servono, se la mappa esiste (`is_open`). Non per entrarci.

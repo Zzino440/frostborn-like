@@ -322,7 +322,7 @@ reach = 70.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
 
 [node name="Runestone" parent="." instance=ExtResource("runestone")]
-transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -6.5, 0, 11)
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -6.5, -0.23, 11)
 stone = ExtResource("stone_home")
 
 [node name="Dummies" type="Node3D" parent="." unique_id=684648102]

@@ -6,5 +6,6 @@
 script = ExtResource("1")
 number = 3
 title = "Il Gelido"
+opening = "Dove il fiato resta fermo in aria."
 lines = PackedStringArray("Alberi morti in piedi, come gente in fila.", "Sui picchi il fiato cade, e cadendo fa rumore.", "Skarde non volle sciogliersi. Si sciolse.", "Tre porte aperte. Davanti alla quarta tremò la mano.")
 written_by = Array[StringName]([&"saga_dead_forest", &"saga_frost", &"saga_king_frost", &"saga_king_frost"])

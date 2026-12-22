@@ -6,5 +6,6 @@
 script = ExtResource("1")
 number = 1
 title = "Il Cacciatore"
+opening = "Un re, tre sigilli, una collina."
 lines = PackedStringArray("Ferro dalla pietraia, fiato nel mantice.", "Tre sigilli spezzati, tre passi verso il buio.", "Vemund fischiò ai suoi cani. I cani guardarono l'altro.", "Ai cacciatori tornò il nome, e la caccia finì.")
 written_by = Array[StringName]([&"saga_forge", &"saga_seals_green", &"saga_king_hunter", &"saga_king_hunter"])

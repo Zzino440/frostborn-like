@@ -45,6 +45,7 @@ func _run() -> void:
 	_stones()
 	await _ravens()
 	await _in_game()
+	await _scenes()
 	print("SAGA %s" % ("ok" if _errors == 0 else "%d errori" % _errors))
 	quit(0 if _errors == 0 else 1)
 
@@ -199,7 +200,7 @@ func _do(step: Resource) -> void:
 			_hearth.raise()
 		&"floor":
 			for i in missing:
-				_events.happened.emit(&"floor", &"")
+				_events.happened.emit(&"floor", StringName(str(_saga.deepest() + 1)))
 		&"stone":
 			for stone in _saga.all_stones().slice(0, step.quantity):
 				_saga.read_stone(stone)
@@ -394,6 +395,52 @@ func _in_game() -> void:
 	_main._load_place(load("res://data/places/place_pine_forest.tres"))
 	await process_frame
 	_check(_main.map.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == home_script()).is_empty(), "lette tutte: nel bosco nessuna pietra")
+
+
+# --- prologo e finale -----------------------------------------------------
+
+## Il gioco come lo vede chi gioca: i cartelli partono da soli, fermano il mondo e lo lasciano andare.
+func _scenes() -> void:
+	var stage: Node = _saga.stage
+	var home: Resource = _catalog.place(&"place_base")
+	_reset()
+	_saga.plays_scenes = true
+	_events.place_entered.emit(home)
+	await process_frame
+	_check(stage._on and paused, "partita nuova: il prologo ferma il gioco")
+	var seconds := 0.0
+	while stage._on and seconds < 30.0:
+		await process_frame
+		seconds += 1.0 / 60.0
+	_check(seconds < 12.0 and not paused, "il prologo passa da solo in %.1f s" % seconds)
+	_check(&"wake" in _saga.told, "poi Ásta dice da dove cominciare")
+	_events.place_entered.emit(home)
+	await process_frame
+	_check(not stage._on, "tornando a casa il prologo non si ripete")
+
+	_progress.beat_king(&"enemy_king_nameless")
+	while not stage.get_node("%NameBox").visible:
+		stage._tapped = true
+		await process_frame
+	stage._on_name_changed("A")
+	_check(stage.get_node("%Carve").disabled, "un nome di una lettera non si incide")
+	stage._take_name(stage.get_node("%Suggestions").get_child(0).text)
+	_check(not stage.get_node("%Carve").disabled, "un nome proposto sì: %s" % stage.get_node("%NameEdit").text)
+	stage._take_name("Runa")
+	stage._confirm_name()
+	while stage._on:
+		stage._tapped = true
+		await process_frame
+	_check(_saga.hero_name == "Runa" and _saga.ending == 1 and not paused and Engine.time_scale == 1.0, "caduto il Senza Nome: il nome è scelto, si torna a giocare")
+	_events.place_entered.emit(home)
+	await process_frame
+	_check(stage._on, "a casa si canta la saga")
+	while stage._on:
+		stage._tapped = true
+		await process_frame
+	_check(_saga.ending == 2 and not paused, "saga cantata, una volta sola")
+	_check(_saga.next_king().is_empty() == false, "restano gli altri re da contare")
+	_saga.plays_scenes = false
 
 
 func home_script() -> Script:

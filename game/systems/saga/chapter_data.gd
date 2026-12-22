@@ -5,5 +5,6 @@ extends Resource
 
 @export var number := 0
 @export var title := ""
+@export var opening := ""                     ## la riga che lo annuncia
 @export var lines: PackedStringArray = []
 @export var written_by: Array[StringName] = []

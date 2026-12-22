@@ -41,6 +41,7 @@ var tracker_open := true                        ## il segnalatore dell'HUD è ap
 var hero_name := ""                             ## il nome scelto alla fine
 var ending := Ending.NONE
 var started := false                            ## il prologo è passato
+var plays_scenes := true                       ## prologo, finale e sussurri partono da soli; spento se il gioco lo guida uno script
 var ravens := Ravens.new()
 var stage: StoryStage
 
@@ -53,6 +54,7 @@ var _checking := false
 
 
 func _ready() -> void:
+	plays_scenes = get_tree().get_script() == null
 	_objectives.assign(_load_dir(DIR))
 	_objectives.sort_custom(func(a: ObjectiveData, b: ObjectiveData) -> bool: return a.chapter * 100 + a.order < b.chapter * 100 + b.order)
 	_chapters.assign(_load_dir(CHAPTER_DIR))
@@ -71,6 +73,7 @@ func _ready() -> void:
 	GameEvents.chest_opened.connect(func(_body: Node3D) -> void: note(&"chest", &""))
 	GameEvents.place_entered.connect(_on_place_entered)
 	GameEvents.player_died.connect(func(_place: PlaceData) -> void: note(&"death", &""))
+	GameEvents.player_respawned.connect(_at_home)
 	GameEvents.happened.connect(func(what: StringName, target: StringName) -> void: note(what, target))
 	Seasons.day_passed.connect(func(_day: int) -> void: note(&"day", &""))
 	Hearth.raised.connect(func(level: int) -> void:
@@ -127,7 +130,17 @@ func current() -> ObjectiveData:
 
 ## A che punto è un obiettivo, al massimo la sua quantità.
 func count(objective: ObjectiveData) -> int:
-	return mini(maxi(tally(objective.event, objective.target), _standing(objective)), objective.quantity)
+	var counted := 0 if objective.event == &"floor" else tally(objective.event, objective.target)
+	return mini(maxi(counted, _standing(objective)), objective.quantity)
+
+
+## Il piano più profondo raggiunto nel tumulo senza fondo (il bersaglio del fatto `floor` è il numero del piano).
+func deepest() -> int:
+	var most := 0
+	for key: String in tallies:
+		if key.begins_with("floor:"):
+			most = maxi(most, int(key.get_slice(":", 1)))
+	return most
 
 
 ## Quello che lo stato del gioco dice da sé, anche in una partita cominciata prima della saga.
@@ -143,6 +156,8 @@ func _standing(objective: ObjectiveData) -> int:
 			return Progress.songs.size()
 		&"stone":
 			return stones.size()
+		&"floor":
+			return deepest()
 		&"king":
 			return int(Progress.has_beaten(objective.target))
 		&"place", &"made":
@@ -191,8 +206,7 @@ func blocked(objective: ObjectiveData) -> String:
 				return ""
 			if recipes[0].level > Progress.level:
 				return "La ricetta si apre al livello %d" % recipes[0].level
-			var station := recipes[0].station
-			var piece := Catalog.piece("build_" + station) if station != &"" else null
+			var piece := Catalog.station(recipes[0].station)
 			if piece and not SaveGame.has_built(piece.id):
 				return "Prima costruisci: %s" % piece.display_name
 		&"built":
@@ -241,7 +255,7 @@ func _check() -> void:
 		chapter_opened.emit(next.chapter)
 		var opened := chapter(next.chapter)
 		if opened:
-			GameEvents.announced.emit(opened.title, "Un altro pezzo della tua saga")
+			GameEvents.announced.emit(opened.title, opened.opening)
 	changed.emit()
 	_checking = true
 	_check.call_deferred()
@@ -263,13 +277,22 @@ func _on_built(piece: Resource, how: StringName) -> void:
 
 func _on_place_entered(place: PlaceData) -> void:
 	note(&"place", place.id)
-	if place.id != HOME or _driven():
+	if place.id == HOME:
+		_at_home()
+
+
+## A casa: il prologo la prima volta, la saga cantata quando si torna col nome (chiesto adesso, se il gioco si era chiuso prima).
+func _at_home() -> void:
+	if not plays_scenes:
 		return
-	if not started and not SaveGame.has_progress():
+	if not started:
+		started = true
 		stage.prologue()
+	elif Progress.has_beaten(LAST_KING) and ending == Ending.NONE:
+		await stage.ask_who_you_are()
+		stage.sing()
 	elif ending == Ending.NAMED:
 		stage.sing()
-	started = true
 
 
 # --- premi ----------------------------------------------------------------
@@ -322,7 +345,7 @@ func pin_state() -> Dictionary:
 		cost = pinned.ingredients
 		out.title = pinned.result.display_name
 		out.icon = pinned.result.icon
-		var station := Catalog.piece("build_" + pinned.station) if pinned.station != &"" else null
+		var station := Catalog.station(pinned.station)
 		ready = "C'è tutto: %s" % (station.display_name if pinned.queued and station else "aprila nel Crafting")
 		if pinned.level > Progress.level:
 			ready = "C'è tutto: si apre al livello %d" % pinned.level
@@ -354,7 +377,7 @@ func where(item: ItemData) -> String:
 	if item.found:
 		return item.found.get_slice("\n", 0)
 	for recipe in RecipeBook.making(item):
-		var station := Catalog.piece("build_" + recipe.station) if recipe.station != &"" else null
+		var station := Catalog.station(recipe.station)
 		return "Si fa qui: %s" % (station.display_name if station else "Crafting")
 	return ""
 
@@ -458,12 +481,12 @@ func tell(key: StringName) -> void:
 		return
 	told.append(key)
 	SaveGame.save_soon()
-	if not _driven():
+	if plays_scenes:
 		stage.whisper(Whispers.LINES[key])
 
 
 func _on_king_beaten(king: StringName) -> void:
-	if king == LAST_KING and not _driven():
+	if king == LAST_KING and plays_scenes:
 		stage.fall_of_the_nameless()
 
 
@@ -477,10 +500,6 @@ func set_name_chosen(chosen: String) -> void:
 	SaveGame.save_soon()
 	changed.emit()
 
-
-## Il gioco lo sta guidando uno script (prove, screenshot): niente cartelli né sussurri da soli.
-func _driven() -> bool:
-	return get_tree().get_script() != null
 
 
 # --- salvataggio ----------------------------------------------------------

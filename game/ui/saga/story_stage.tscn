@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/ui/saga/story_stage.gd" id="1"]
+[ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="ui_theme"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="theme"]
 [ext_resource type="FontFile" path="res://assets/fonts/barlow/BarlowCondensed-Medium.ttf" id="medium"]
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_stone.svg" id="stone"]
@@ -47,10 +48,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme = ExtResource("theme")
+theme = ExtResource("ui_theme")
 
 [node name="Whisper" type="Control" parent="Root"]
 unique_name_in_owner = true
+theme = ExtResource("theme")
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -94,6 +96,7 @@ autowrap_mode = 3
 
 [node name="Veil" type="Control" parent="Root"]
 unique_name_in_owner = true
+theme = ExtResource("theme")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

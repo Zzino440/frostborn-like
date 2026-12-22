@@ -10,6 +10,7 @@ signal arrived(request: ObjectiveData)          ## un corvo ne ha portata una nu
 signal served(request: ObjectiveData)           ## fatta: il premio è già nello zaino
 
 const DIR := "res://data/requests/"
+const ICON := preload("res://assets/third_party/game_icons/raven.svg")
 const MOST := 3
 const FROM_HEARTH := 2
 
@@ -35,6 +36,9 @@ func _ready() -> void:
 		refill(1)
 		changed.emit())
 	Saga.changed.connect(_check, CONNECT_DEFERRED)
+	GameEvents.place_entered.connect(func(place: PlaceData) -> void:
+		if place.id == Saga.HOME and is_open() and unseen:
+			GameEvents.notice.emit(ICON, "Un corvo sulla pietra", "Porta una richiesta: è davanti a casa"))
 
 
 func is_open() -> bool:
@@ -111,7 +115,8 @@ func is_possible(request: ObjectiveData) -> bool:
 	match request.event:
 		&"made":
 			return RecipeBook.making(Catalog.item(request.target)).any(func(r: RecipeData) -> bool:
-				return r.level <= Progress.level and (r.station == &"" or SaveGame.has_built("build_" + r.station)))
+				var station := Catalog.station(r.station)
+				return r.level <= Progress.level and (r.station == &"" or (station != null and SaveGame.has_built(station.id))))
 		&"stone":
 			return Saga.has_stones_left()
 	return true
@@ -140,7 +145,7 @@ func _check() -> void:
 		served_count += 1
 		SaveGame.save_soon()
 		served.emit(request)
-		GameEvents.notice.emit(preload("res://assets/third_party/game_icons/raven.svg"), "Richiesta dei corvi", "%s: fatto" % request.title)
+		GameEvents.notice.emit(ICON, "Richiesta dei corvi", "%s: fatto" % request.title)
 		Progress.add(request.fame, request.title)
 		Saga.give(request.rewards)
 		GameEvents.happened.emit(&"request", request.id)

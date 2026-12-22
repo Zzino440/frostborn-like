@@ -6,6 +6,17 @@
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_stone.svg" id="icon"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="marker"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_runestone.tres" id="map_icon"]
+[ext_resource type="FontFile" path="res://assets/fonts/barlow/BarlowCondensed-Medium.ttf" id="font"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/runestone/prop_runestone_home_scrape_v01.png" id="scrape"]
+
+[sub_resource type="StandardMaterial3D" id="scrape_material"]
+transparency = 1
+albedo_texture = ExtResource("scrape")
+roughness = 0.95
+
+[sub_resource type="QuadMesh" id="scrape"]
+material = SubResource("scrape_material")
+size = Vector2(0.4, 1.12)
 
 [sub_resource type="BoxShape3D" id="box"]
 size = Vector3(1, 1.9, 0.5)
@@ -19,6 +30,22 @@ metadata/radius = 0.9
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("box")
+
+[node name="Scrape" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.993896, 0.110322, 0, -0.110322, 0.993896, 0.01, 0.985, -0.006)
+visible = false
+cast_shadow = 0
+mesh = SubResource("scrape")
+
+[node name="Carved" type="Label3D" parent="Scrape"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+pixel_size = 0.002
+modulate = Color(0.561, 0.839, 0.949, 1)
+outline_modulate = Color(0.05, 0.09, 0.12, 0.85)
+text = ""
+font = ExtResource("font")
+font_size = 72
+outline_size = 10
 
 [node name="Loot" type="Node" parent="."]
 script = ExtResource("2")

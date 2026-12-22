@@ -169,12 +169,12 @@ func _request_card(request: ObjectiveData) -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 10)
 	panel.add_child(box)
-	box.add_child(_icon(Saga.icon_of(request), 84))
+	box.add_child(_icon(Saga.icon_of(request), 128))
 	var title := _label(request.title, 26, ICE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(title)
-	var how := _label(request.text, 20, PARCHMENT)
+	var how := _label(request.text, 22, PARCHMENT)
 	how.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	how.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -209,7 +209,7 @@ func _empty_card() -> Control:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override(&"separation", 12)
 	panel.add_child(box)
-	box.add_child(_icon(preload("res://assets/third_party/game_icons/raven.svg"), 64))
+	box.add_child(_icon(Ravens.ICON, 64))
 	var words := _label("Il prossimo corvo arriva alla prossima uscita", 20, PARCHMENT)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -248,7 +248,7 @@ func _where_is(stone: StoneData) -> String:
 	if stone.kings_needed > Progress.kings.size():
 		return "Più avanti"
 	var place := Catalog.place(stone.place)
-	return "Una pietra: %s" % (place.title if place else "in qualche terra")
+	return "Da trovare · %s" % (place.title if place else "in qualche terra")
 
 
 # --- conti ----------------------------------------------------------------
@@ -264,7 +264,7 @@ func _refresh_records() -> void:
 		["Re abbattuti", "%d di %d" % [Progress.kings.size(), Progress.KINGS.size()]],
 		["Sigilli spezzati", Saga.tally(&"seal")],
 		["Luoghi visti", _places_seen()],
-		["Piano più profondo", _deepest()],
+		["Piano più profondo", Saga.deepest() if Saga.deepest() > 0 else "–"],
 		["Bauli aperti", Saga.tally(&"chest")],
 		["Cose fatte", Saga.tally(&"made")],
 		["Richieste dei corvi", Saga.ravens.served_count],
@@ -292,11 +292,6 @@ func _places_seen() -> String:
 	var all := Catalog.places()
 	var seen := all.filter(func(place: PlaceData) -> bool: return Saga.tally(&"place", place.id) > 0).size()
 	return "%d di %d" % [seen, all.size()]
-
-
-func _deepest() -> String:
-	var floors: int = Saga.tally(&"floor")
-	return str(floors) if floors > 0 else "–"
 
 
 # --- pezzi ----------------------------------------------------------------

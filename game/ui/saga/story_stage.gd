@@ -7,9 +7,9 @@ extends CanvasLayer
 signal closed
 
 const PROLOGUE: Array[Dictionary] = [
-	{text = "Quattro re non vollero essere dimenticati.\nSi chiusero vivi nei tumuli, coi nomi degli altri.", seconds = 3.6},
-	{text = "Chi resta senza nome non muore.\nCammina.", seconds = 2.8},
-	{text = "Stamattina ti sei svegliato senza il tuo.\nFattene uno.", seconds = 3.4},
+	{text = "Quattro re non vollero essere dimenticati.\nSi chiusero vivi nei tumuli, coi nomi degli altri.", seconds = 3.2},
+	{text = "Chi resta senza nome non muore.\nCammina.", seconds = 2.4},
+	{text = "Stamattina ti sei svegliato senza il tuo.\nFattene uno.", seconds = 3.0},
 ]
 const FALL: Array[Dictionary] = [
 	{text = "L'elmo rotola fino ai tuoi piedi.\nDentro non c'è nessuno."},
@@ -82,6 +82,12 @@ func fall_of_the_nameless() -> void:
 	await get_tree().create_timer(1.8, true, false, true).timeout
 	Engine.time_scale = 1.0
 	await get_tree().create_timer(1.2).timeout
+	await ask_who_you_are()
+	Saga.tell(&"home_named")
+
+
+## Le ultime parole di Ásta sopra il silenzio, poi il nome.
+func ask_who_you_are() -> void:
 	var music := AudioServer.get_bus_index(&"Music")
 	var was_mute := AudioServer.is_bus_mute(music)
 	AudioServer.set_bus_mute(music, true)
@@ -92,7 +98,6 @@ func fall_of_the_nameless() -> void:
 	AudioServer.set_bus_mute(music, was_mute)
 	await _show({caption = "Inciso sulla pietra davanti a casa", text = Saga.hero_name, big = true})
 	await _close(1.0)
-	Saga.tell(&"home_named")
 
 
 ## Tornati a casa col nome: la saga intera, strofa per strofa, e l'invito a scendere ancora.

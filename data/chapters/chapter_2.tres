@@ -6,5 +6,6 @@
 script = ExtResource("1")
 number = 2
 title = "Il Fabbro"
+opening = "Sotto la gola qualcuno batte il ferro."
 lines = PackedStringArray("Querce cupe, colpi cupi, un orso contro il cielo.", "Rame rosso dalla gola, rosso come il suo mestiere.", "Ketill alzò il martello cento volte. Una di troppo.", "Sotto la collina, finalmente, il fuoco si riposa.")
 written_by = Array[StringName]([&"saga_bear", &"saga_anvil", &"saga_king_smith", &"saga_king_smith"])
