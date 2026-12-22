@@ -11,6 +11,7 @@ const ICON_TREE := preload("res://data/map_icons/map_icon_tree.tres")
 const ICON_ROCK := preload("res://data/map_icons/map_icon_rock.tres")
 const ICON_IRON := preload("res://data/map_icons/map_icon_iron.tres")
 const ICON_COPPER := preload("res://data/map_icons/map_icon_copper.tres")
+const ICON_HEARTH := preload("res://data/map_icons/map_icon_hearth.tres")
 const ICON_ENEMY := preload("res://data/map_icons/map_icon_enemy.tres")
 const ICON_CLOSED := preload("res://data/map_icons/map_icon_corpse.tres")
 const ICON_OPENED := preload("res://data/map_icons/map_icon_corpse_opened.tres")
@@ -40,6 +41,7 @@ func _run() -> void:
 		await process_frame
 	await _frames(10)
 	var map: Node = _main.map
+	map.get_node("FirstWolves").bring_back()   # partita nuova: i lupi arrivano solo alla prima arma
 	# Nella base c'è solo calcare (docs/gameplay.md → «Stazioni e metallo»): un giacimento di ferro e uno di rame
 	# aggiunti qui per provare le loro icone.
 	for scene in ["res://game/world/rock/rock_iron.tscn", "res://game/world/rock/rock_copper.tscn"]:
@@ -67,12 +69,13 @@ func _run() -> void:
 	_check(counts.get(ICON_IRON, 0) == rocks.iron and rocks.iron > 0, "ferro segnato: %d / %d" % [counts.get(ICON_IRON, 0), rocks.iron])
 	_check(counts.get(ICON_COPPER, 0) == rocks.copper and rocks.copper > 0, "rame segnato: %d / %d" % [counts.get(ICON_COPPER, 0), rocks.copper])
 	_check(counts.get(ICON_ENEMY, 0) == wolves and wolves > 0, "lupi segnati: %d / %d" % [counts.get(ICON_ENEMY, 0), wolves])
-	_check(counts.size() == 5, "nessun'altra icona (raccoglibili, ceppi): %d tipi" % counts.size())
+	_check(counts.get(ICON_HEARTH, 0) == 1, "focolare segnato")
+	_check(counts.size() == 6, "nessun'altra icona (raccoglibili, ceppi): %d tipi" % counts.size())
 
-	# 2. Pianta della casetta iniziale
+	# 2. Pianta della casa iniziale, in rovina: 3 pavimenti, 5 bordi
 	var minimap: Control = _main.get_node("Hud").get_node("%Minimap")
-	_check(minimap._floors.size() == 4, "pavimenti in pianta: %d" % minimap._floors.size())
-	_check(minimap._walls.size() >= 16, "muri in pianta (con varco della porta): %d punti" % minimap._walls.size())
+	_check(minimap._floors.size() == 3, "pavimenti in pianta: %d" % minimap._floors.size())
+	_check(minimap._walls.size() >= 10, "muri in pianta (con varco della porta): %d punti" % minimap._walls.size())
 
 	# 3. Tocco = zoom lontano e ritorno
 	var tap := InputEventMouseButton.new()

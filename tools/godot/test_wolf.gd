@@ -38,6 +38,7 @@ func _run() -> void:
 	save_game.enabled = true
 	await _start()
 	var map: Node = _main.map
+	map.get_node("FirstWolves").bring_back()   # partita nuova: arrivano solo alla prima arma
 	var wolf: Node3D = map.get_node("Enemies/Wolf1")
 	var key := "%.2f,%.2f" % [wolf.global_position.x, wolf.global_position.z]
 	var health: Node = _player.health

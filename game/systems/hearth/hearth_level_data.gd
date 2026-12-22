@@ -8,4 +8,5 @@ extends Resource
 @export var cost: Dictionary[ItemData, int] = {}
 @export var king: StringName                  ## re da abbattere prima (Progress.kings); vuoto = nessuno
 @export var opens: PackedStringArray = []     ## cosa apre, una riga l'una, come si legge nel pannello
+@export var icons: Array[Texture2D] = []      ## un'icona per riga di `opens`
 @export var chests := 0                       ## bauli in più nella base da questo gradino

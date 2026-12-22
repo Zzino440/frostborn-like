@@ -3,8 +3,8 @@ extends Control
 ## l'icona grande su un alone, ingredienti «posseduti / richiesti» (rossi se mancano) e Crea.
 ## Le ricette vengono da data/recipes/ (RecipeBook), con una linguetta per categoria (`RecipeData.category`) e l'elenco che
 ## scorre. Si vedono quelle che non si lavorano nelle caselle di una stazione (`queued`, pannello in game/ui/station/); quelle con
-## `station` (oggetti di ferro: fucina) solo se quella stazione è costruita nella base (pezzo "build_<station>",
-## docs/gameplay.md → «Stazioni e metallo»). L'elenco si rifà a ogni apertura.
+## `station` (oggetti di ferro: fucina) solo se quella stazione è nella base (Hearth.has_station; docs/gameplay.md →
+## «Stazioni e metallo»). Un arredo che il focolare non apre ancora si vede spento con «Focolare N». L'elenco si rifà a ogni apertura.
 ## Crea: barra «Creazione…» lunga RecipeData.craft_time con passate di coltello e colpetti di martello a caso,
 ## poi Crafting.craft, suono di fine e l'icona che sobbalza. Chiudere non ferma niente: la barra finisce anche a menu chiuso (gli ingredienti si tolgono a barra piena).
 ## Suoni: tools/audio/build_crafting_sounds.py, bus SFX.
@@ -64,10 +64,15 @@ func _on_tab(category: int) -> void:
 	_build_grid()
 
 
+## Aperto da una stazione dove si lavora a mano (CraftingPlace): si parte dalla sua linguetta.
+func open_tab(category: int) -> void:
+	_on_tab(category)
+
+
 ## Ricette che si possono vedere adesso, di tutte le categorie.
 func _open_recipes() -> Array[RecipeData]:
 	return recipes.filter(func(r: RecipeData) -> bool:
-		return r.station == &"" or SaveGame.has_built("build_" + r.station))
+		return Hearth.has_station(r.station))
 
 
 func _build_grid() -> void:
@@ -89,7 +94,9 @@ func _build_grid() -> void:
 		slot.mouse_filter = Control.MOUSE_FILTER_PASS   # il dito che trascina fa scorrere l'elenco
 		slot.pressed.connect(_select.bind(i))
 		var label := Label.new()   # nome dentro la tessera, in basso a sinistra sopra l'icona (pannelli F)
-		label.text = _shown[i].result.display_name
+		var locked := Hearth.item_needs(_shown[i].result)   # arredo da focolare più alto: si vede, spento, con quale serve
+		label.text = _shown[i].result.display_name if locked == "" else locked
+		slot.modulate.a = 1.0 if locked == "" else 0.5
 		label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		label.offset_left = 8
 		label.offset_right = -6
@@ -207,8 +214,9 @@ func _refresh() -> void:
 	for item in recipe.ingredients:
 		%Ingredients.add_child(_ingredient(item, recipe.ingredients[item]))
 	var check := Crafting.check(recipe, _player.inventory)
-	_craft.disabled = check != Crafting.Check.OK
-	_craft.text = CRAFT_TEXT[check]
+	var locked := Hearth.item_needs(recipe.result)   # arredo che il focolare non apre ancora: «Focolare 3»
+	_craft.disabled = check != Crafting.Check.OK or locked != ""
+	_craft.text = locked if locked != "" else CRAFT_TEXT[check]
 
 
 ## Ingrediente: casella 96×96 con l'icona e dentro, in basso a destra, «posseduti/richiesti», rosso se non bastano.

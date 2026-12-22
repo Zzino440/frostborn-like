@@ -6,15 +6,16 @@ extends Resource
 ## (`upgrade`) e non stanno nella colonna.
 
 ## STATION: banco, fucina… (CraftingStation), uno per tipo su una casella libera, anche senza pavimento.
-enum Kind { FLOOR, WALL, CHEST, STATION }
+## DECOR: arredo di casa (tavolo, pelliccia, trofeo…), quanti se ne vuole; con `passable` ci si cammina sopra.
+enum Kind { FLOOR, WALL, CHEST, STATION, DECOR }
 
 @export var id := &""                  ## es. build_floor_wood: è anche la chiave nel salvataggio
 @export var display_name := ""
 @export var icon: Texture2D
 @export var kind := Kind.FLOOR
-@export var passable := false          ## muro con la porta: il PG ci passa (BasePlot: «Ti chiuderesti dentro»)
+@export var passable := false          ## porta o pelliccia: il PG ci passa (BasePlot: «Ti chiuderesti dentro»)
 @export var scene: PackedScene         ## StaticBody3D; muro lungo l'asse X, centrato sul bordo, poggiato a y 0
-## Smantellando torna tutto. Arredi (CHEST, STATION): il loro oggetto ×1, creato dal Crafting (data/items/build/),
+## Smantellando torna tutto. Arredi (CHEST, STATION, DECOR): il loro oggetto ×1, creato dal Crafting (data/items/build/),
 ## che piazzandolo esce dallo zaino e smantellandolo ci torna (docs/gameplay.md → «Arredi dal Crafting»).
 @export var cost: Dictionary[ItemData, int] = {}
 @export var level := 1                  ## livello del pezzo (docs/gameplay.md → «Livelli di pavimenti e muri»)

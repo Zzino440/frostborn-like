@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/consumables/con_meat_roast.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="i0"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="i1"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("i0"): 1,
+ExtResource("i1"): 1
+})
+craft_time = 3.0
+station = &"hearth"
+category = 5
+order = 5

@@ -29,6 +29,7 @@ func _run() -> void:
 	save_game.path = SAVE
 	save_game.enabled = true
 	await _start()
+	_main.map.get_node("FirstWolves").bring_back()   # partita nuova: arrivano solo alla prima arma
 	var wolf: Node3D = _main.map.get_node("Enemies/Wolf1")
 	wolf.wander_radius = RADIUS
 	wolf.wander_pause = Vector2(0.5, 1.0)

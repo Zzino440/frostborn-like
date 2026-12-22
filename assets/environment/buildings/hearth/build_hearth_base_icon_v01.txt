@@ -1,0 +1,4 @@
+origine: art/blender/environment/buildings/hearth/build_hearth_base_model_v01_hires.glb
+script: tools/blender/render_icon.py --prop (arredi della base)
+risultato: 256x256 PNG RGBA
+stato: candidata, DA APPROVARE dall'utente (2026-12-22)

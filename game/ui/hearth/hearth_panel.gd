@@ -1,7 +1,256 @@
 extends ScreenPanel
-## Focolare, cioè il livello della base: a che gradino è, cosa chiede e cosa apre il prossimo (Hearth, docs/progression.md →
-## «Il focolare»). Si apre toccando il focolare.
+## Focolare, cioè il livello della base (Hearth, docs/progression.md → «Il focolare»): si apre toccando il focolare.
+## A sinistra i sette gradini come un sentiero, dal fuoco spento all'ultimo; toccandone uno si vede cosa apre e cosa chiede.
+## In mezzo il gradino scelto: costo contato su zaino e bauli, il re da abbattere, «Alza il fuoco» (solo il prossimo) e
+## «Segna» per seguirlo dall'HUD. A destra il riposo: quanto dura e i tre pezzi che renderebbero la casa più comoda.
+
+const KING_ICON := preload("res://assets/third_party/game_icons/viking_head.svg")
+const REST_ICON := preload("res://assets/third_party/game_icons/campfire.svg")
+const COMFORT_ICON := preload("res://assets/third_party/game_icons/wood_cabin.svg")
+const ICE := Color("8fd6f2")
+const AMBER := Color("e3a24a")
+const GREEN := Color("9cc27a")
+const DIM := Color("8a949a")
+
+var _picked := 0                      ## gradino mostrato (0 = il prossimo, o l'ultimo se è al massimo)
+
+
+func _bound() -> void:
+	Hearth.changed.connect(refresh)
+	Saga.changed.connect(refresh)
+	_player.inventory.changed.connect(refresh)
+	visibility_changed.connect(func() -> void: _picked = 0)
 
 
 func _refresh() -> void:
-	pass
+	%Title.text = "Focolare spento" if not Hearth.is_lit() else "Focolare %d · %s" % [Hearth.level, Hearth.data(Hearth.level).title]
+	for child in %Body.get_children():
+		%Body.remove_child(child)
+		child.queue_free()
+	var step := Hearth.data(_picked if _picked > 0 else mini(Hearth.level + 1, Hearth.levels().size()))
+	%Body.add_child(_path(step))
+	%Body.add_child(_step(step))
+	%Body.add_child(_rest())
+
+
+# --- Il sentiero dei gradini ---------------------------------------------------------------------------------
+
+func _path(shown: HearthLevelData) -> Control:
+	var column := VBoxContainer.new()
+	column.custom_minimum_size.x = 296
+	column.add_theme_constant_override(&"separation", 8)
+	for entry in Hearth.levels():
+		var done := entry.level <= Hearth.level
+		var next := entry.level == Hearth.level + 1
+		var row := Button.new()
+		row.theme_type_variation = &"ChoiceButton"
+		row.toggle_mode = true
+		row.button_pressed = entry == shown
+		row.focus_mode = Control.FOCUS_NONE
+		row.custom_minimum_size.y = 66
+		row.pressed.connect(_pick.bind(entry.level))
+		var line := HBoxContainer.new()
+		line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+		line.add_theme_constant_override(&"separation", 14)
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(line)
+		var number := _label(str(entry.level), &"TitleLabel", AMBER if done else (ICE if next else DIM))
+		number.custom_minimum_size.x = 30
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.add_child(number)
+		var words := VBoxContainer.new()
+		words.add_theme_constant_override(&"separation", -4)
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(words)
+		words.add_child(_label(entry.title, &"Label", Color.WHITE if done or next else DIM))
+		words.add_child(_label("Acceso" if done else ("Il prossimo" if next else _wants(entry)), &"DimLabel",
+				AMBER if done else (ICE if next else DIM)))
+		if done:
+			line.add_child(_icon(REST_ICON, 30, AMBER))
+		column.add_child(row)
+	return column
+
+
+func _pick(level: int) -> void:
+	_picked = level
+	refresh()
+
+
+## Riga sotto i gradini lontani: il re che chiedono, se non è ancora caduto.
+func _wants(entry: HearthLevelData) -> String:
+	return "Serve %s" % _king(entry).get_slice(" ", 0) if entry.king != &"" and not Progress.has_beaten(entry.king) else "Più avanti"
+
+
+func _king(entry: HearthLevelData) -> String:
+	return (load("res://data/enemies/%s.tres" % entry.king) as EnemyData).display_name
+
+
+# --- Il gradino scelto ---------------------------------------------------------------------------------------
+
+func _step(step: HearthLevelData) -> Control:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"DetailPanel"
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 10)
+	panel.add_child(box)
+	box.add_child(_label(step.title, &"TitleLabel"))
+	box.add_child(_label("Cosa apre", &"SectionLabel"))
+	for i in step.opens.size():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 12)
+		row.add_child(_icon(step.icons[i] if i < step.icons.size() else REST_ICON, 40, Color.WHITE))
+		row.add_child(_label(step.opens[i], &"Label"))
+		box.add_child(row)
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if step.level <= Hearth.level:
+		box.add_child(gap)
+		box.add_child(_label("Questo fuoco è già acceso.", &"DimLabel"))
+		return panel
+	box.add_child(_label("Cosa serve", &"SectionLabel"))
+	var needs := HBoxContainer.new()
+	needs.add_theme_constant_override(&"separation", 14)
+	box.add_child(needs)
+	for item: ItemData in step.cost:
+		needs.add_child(_need(item, step.cost[item]))
+	if step.king != &"":
+		var fell := Progress.has_beaten(step.king)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 12)
+		row.add_child(_icon(KING_ICON, 40, GREEN if fell else AMBER))
+		row.add_child(_label("%s è caduto" % _king(step) if fell else "Serve la forza di %s" % _king(step), &"Label", GREEN if fell else AMBER))
+		box.add_child(row)
+	box.add_child(gap)
+	box.add_child(_buttons(step))
+	return panel
+
+
+func _need(item: ItemData, amount: int) -> Control:
+	var cell := VBoxContainer.new()
+	cell.add_theme_constant_override(&"separation", 2)
+	var slot := ItemSlot.new()
+	slot.custom_minimum_size = Vector2(84, 84)
+	slot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	cell.add_child(slot)
+	slot.ready.connect(slot.show_item.bind(item, 1, false))   # i colori della rarità vengono dal tema: serve lo slot nell'albero
+	var have := Hearth.owned(item, _player)
+	var count := _label("%d / %d" % [mini(have, 999), amount], &"NameLabel" if have >= amount else &"MissingLabel")
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cell.add_child(count)
+	return cell
+
+
+func _buttons(step: HearthLevelData) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 14)
+	var is_next := step.level == Hearth.level + 1
+	var raise := Button.new()
+	raise.theme_type_variation = &"AccentButton"
+	raise.focus_mode = Control.FOCUS_NONE
+	raise.custom_minimum_size.y = 68
+	raise.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	raise.disabled = not (is_next and Hearth.can_raise() and Hearth.can_pay(_player))
+	if not is_next:
+		raise.text = "Prima il gradino %d" % (Hearth.level + 1)
+	elif not Hearth.can_raise():
+		raise.text = "Serve %s" % _king(step).get_slice(" ", 0)
+	elif raise.disabled:
+		raise.text = "Mancano materiali"
+	else:
+		raise.text = "Accendi il fuoco" if Hearth.level == 0 else "Alza il fuoco"
+	raise.pressed.connect(_on_raise)
+	row.add_child(raise)
+	var pin := Button.new()
+	pin.theme_type_variation = &"SecondaryButton"
+	pin.focus_mode = Control.FOCUS_NONE
+	pin.custom_minimum_size = Vector2(140, 68)
+	var pinned := Saga.pinned == step
+	pin.text = "Segnato" if pinned else "Segna"
+	pin.tooltip_text = "Tienilo sotto gli occhi mentre giochi"
+	pin.pressed.connect(func() -> void: Saga.pin(null if Saga.pinned == step else step))
+	row.add_child(pin)
+	return row
+
+
+## Prima si chiude il pannello, così la fiammata si vede; l'annuncio lo dà Hearth.
+func _on_raise() -> void:
+	hide()
+	Hearth.pay_and_raise(_player)
+
+
+# --- Riposo e comodità ---------------------------------------------------------------------------------------
+
+func _rest() -> Control:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"DetailPanel"
+	panel.custom_minimum_size.x = 296
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 10)
+	panel.add_child(box)
+	box.add_child(_label("Riposo", &"TitleLabel"))
+	if not Hearth.is_lit():
+		box.add_child(_wrapped("Acceso il fuoco, chi gli sta accanto riparte più forte."))
+		return panel
+	box.add_child(_wrapped("Stare accanto al fuoco ti prepara al viaggio."))
+	var gain := HBoxContainer.new()
+	gain.add_theme_constant_override(&"separation", 12)
+	gain.add_child(_icon(REST_ICON, 40, AMBER))
+	var words := _wrapped("%s\nper %d minuti" % [Hearth.rest_text(), Hearth.rest_minutes()], &"Label")
+	gain.add_child(words)
+	box.add_child(gain)
+	var most := Hearth.REST_MOST - Hearth.REST_MINUTES
+	box.add_child(_label("Comodità della casa  %d / %d" % [mini(Hearth.comfort(), most), most], &"SectionLabel"))
+	var ideas := Hearth.comfort_ideas()
+	if Hearth.comfort() >= most:
+		box.add_child(_wrapped("Più comoda di così non serve: si riposa al massimo."))
+	elif not ideas.is_empty():
+		box.add_child(_wrapped("Ogni punto è un minuto in più. Potresti fare:"))
+		for piece in ideas:
+			box.add_child(_idea(piece))
+	return panel
+
+
+func _idea(piece: BuildPieceData) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 12)
+	row.add_child(_icon(Hearth.icon_of(piece), 44, Color.WHITE))
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override(&"separation", -4)
+	words.add_child(_label(piece.display_name, &"Label"))
+	words.add_child(_label("+%d" % piece.comfort if Hearth.allows(piece) else "+%d · %s" % [piece.comfort, Hearth.needs(piece)], &"DimLabel"))
+	row.add_child(words)
+	return row
+
+
+# --- Pezzi ---------------------------------------------------------------------------------------------------
+
+func _label(text: String, variation: StringName, color := Color.TRANSPARENT) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = variation
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if color != Color.TRANSPARENT:
+		label.add_theme_color_override(&"font_color", color)
+	return label
+
+
+func _wrapped(text: String, variation := &"DimLabel") -> Label:
+	var label := _label(text, variation)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return label
+
+
+func _icon(texture: Texture2D, side: int, color: Color) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = texture
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = Vector2(side, side)
+	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rect.modulate = color
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect

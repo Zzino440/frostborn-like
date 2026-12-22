@@ -1,36 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/systems/crafting/crafting_station.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/tannery/build_tannery_base_model_v01.glb" id="2"]
 [ext_resource type="AudioStream" path="res://game/systems/crafting/craft_work_bench.tres" id="3"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_res_leather_base.tres" id="r_leather"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_res_leather_strip_base.tres" id="r_strip"]
 [ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="r_script"]
 
-[sub_resource type="StandardMaterial3D" id="wood"]
-albedo_color = Color(0.42, 0.29, 0.18, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="hide"]
-albedo_color = Color(0.62, 0.47, 0.33, 1)
-roughness = 1.0
-
-[sub_resource type="BoxMesh" id="post"]
-material = SubResource("wood")
-size = Vector3(0.1, 1.5, 0.1)
-
-[sub_resource type="BoxMesh" id="bar"]
-material = SubResource("wood")
-size = Vector3(1.5, 0.08, 0.08)
-
-[sub_resource type="BoxMesh" id="skin"]
-material = SubResource("hide")
-size = Vector3(1.1, 1.0, 0.03)
-
 [sub_resource type="BoxShape3D" id="reach"]
-size = Vector3(1.7, 1.5, 0.77)
+size = Vector3(1.32, 1.7, 1.2)
 
 [sub_resource type="BoxShape3D" id="shape0"]
-size = Vector3(1.3, 1.5, 0.4)
+size = Vector3(1, 1.7, 0.9)
 
 [node name="Tannery" type="StaticBody3D"]
 script = ExtResource("1")
@@ -41,33 +22,13 @@ title = "Rastrelliera da concia"
 recipes = Array[ExtResource("r_script")]([ExtResource("r_leather"), ExtResource("r_strip")])
 metadata/surface = &"wood"
 
-[node name="Model" type="Node3D" parent="."]
-
-[node name="PostL" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.75, 0)
-mesh = SubResource("post")
-
-[node name="PostR" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.75, 0)
-mesh = SubResource("post")
-
-[node name="BarTop" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
-mesh = SubResource("bar")
-
-[node name="BarLow" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-mesh = SubResource("bar")
-
-[node name="Hide" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-mesh = SubResource("skin")
+[node name="Model" parent="." instance=ExtResource("2")]
 
 [node name="Shape0" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 shape = SubResource("shape0")
 
 [node name="Reach" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 shape = SubResource("reach")
 disabled = true

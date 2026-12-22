@@ -5,6 +5,8 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="c0"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="c1"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="c2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/anvil_impact.svg" id="i0"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i1"]
 
 [resource]
 script = ExtResource("1")
@@ -17,4 +19,5 @@ ExtResource("c2"): 3
 })
 king = &"enemy_king_hunter"
 opens = PackedStringArray("Incudine: armi e abiti del guardiano", "Un baule in più")
+icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1")])
 chests = 1

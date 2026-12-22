@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/items/resources/wood/res_wood_base_model_v01.glb" id="log"]
+[ext_resource type="Texture2D" path="res://assets/items/resources/hide_wolf/res_hide_wolf_base_icon_v01.png" id="hide"]
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.2, 1.1, 0.5)
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(0.95, 1.1, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="hide_mat"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("hide")
+roughness = 0.95
+cull_mode = 2
+
+[sub_resource type="QuadMesh" id="hide_mesh"]
+material = SubResource("hide_mat")
+size = Vector2(1, 1)
+
+[node name="WolfTrophy" type="StaticBody3D"]
+metadata/surface = &"wood"
+
+[node name="Post1" parent="." instance=ExtResource("log")]
+transform = Transform3D(0.7, 0, 0, 0, 1.2345, 0.097421, 0, -0.1735, 0.69319, -0.5, 0, 0.02)
+
+[node name="Post2" parent="." instance=ExtResource("log")]
+transform = Transform3D(4.2863e-17, -0.1735, 0.69319, 0, 1.2345, 0.097421, -0.7, -1.0624e-17, 4.2446e-17, 0.5, 0, 0.02)
+
+[node name="Bar1" parent="." instance=ExtResource("log")]
+transform = Transform3D(3.6739e-17, -1.3333, 0, 0.6, 8.1643e-17, 0, 0, 0, 0.6, 0.6, 0.22, -0.010618)
+
+[node name="Bar2" parent="." instance=ExtResource("log")]
+transform = Transform3D(3.6739e-17, -1.3333, 0, 0.6, 8.1643e-17, 0, 0, 0, 0.6, 0.6, 1.045, -0.12544)
+
+[node name="Hide" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.12, 0, 0, 0, 1.1111, 0.13917, 0, -0.15615, 0.99027, 0, 0.616, -0.025731)
+mesh = SubResource("hide_mesh")
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("shape0")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("reach")
+disabled = true

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/furniture/build_trophy_wolf_icon_v01.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"build_trophy_wolf"
+display_name = "Trofeo del lupo"
+description = "Da piazzare nella base (Costruzione → Arredi). Tesa su un telaio, la pelle del primo che ti ha cercato."
+max_stack = 1
+sound = 2
+icon = ExtResource("2")

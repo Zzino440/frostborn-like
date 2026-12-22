@@ -5,6 +5,8 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="c0"]
 [ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="c1"]
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="c2"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/forge/build_forge_base_icon_v01.png" id="i0"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/raven.svg" id="i1"]
 
 [resource]
 script = ExtResource("1")
@@ -16,4 +18,5 @@ ExtResource("c1"): 10,
 ExtResource("c2"): 4
 })
 opens = PackedStringArray("Fucina: lingotti e chiodi", "I corvi portano richieste")
+icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1")])
 chests = 0

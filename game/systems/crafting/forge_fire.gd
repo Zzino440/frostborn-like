@@ -35,7 +35,7 @@ var _listening := false   ## «pronto» suona solo dopo il primo _sync (non per 
 func _ready() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = EMBERS_SHADER
-	mat.set_shader_parameter(&"albedo_tex", (embers.get_active_material(0) as StandardMaterial3D).albedo_texture)
+	mat.set_shader_parameter(&"albedo_tex", SnowSkin.albedo_of(embers.get_active_material(0)))
 	embers.material_override = mat
 	_station.changed.connect(_sync)
 	_station.produced.connect(_on_produced)
