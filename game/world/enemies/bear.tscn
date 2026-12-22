@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="1"]
+[ext_resource type="Resource" path="res://data/enemies/enemy_bear.tres" id="2"]
+
+[node name="Bear" instance=ExtResource("1")]
+data = ExtResource("2")
+
+[node name="Model" parent="." index="1"]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, 0)

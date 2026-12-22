@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HearthLevelData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/hearth/hearth_level_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="c0"]
+[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="c1"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="c2"]
+
+[resource]
+script = ExtResource("1")
+level = 2
+title = "Fiamma"
+cost = Dictionary[ExtResource("2"), int]({
+ExtResource("c0"): 10,
+ExtResource("c1"): 10,
+ExtResource("c2"): 4
+})
+opens = PackedStringArray("Fucina: lingotti e chiodi", "I corvi portano richieste")
+chests = 0

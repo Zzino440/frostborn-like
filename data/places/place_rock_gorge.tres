@@ -14,3 +14,5 @@ description = "Pareti di roccia e vene di metallo. Si scava molto, ma qui qualco
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12")])
 difficulty = 2
 kind = 2
+kings_needed = 1
+power = 48

@@ -1,12 +1,12 @@
 class_name PlaceBadge
 extends Control
 ## Segnalino di un luogo sulla mappa del mondo (canvas «Mappa del mondo – segnalini, targhe e Torna»): medaglione con
-## l'icona del tipo di luogo e l'anello nel colore della difficoltà, targa col nome sotto, «In arrivo» per le zone non
-## ancora costruite. Sta nella UI: world_map.gd lo mette ogni frame sopra il luogo, sempre della stessa misura.
+## l'icona del tipo di luogo e l'anello nel colore della difficoltà, targa col nome sotto, «Chiuso» per i luoghi che un
+## re tiene ancora (Progress.is_open) e «In arrivo» per quelli non ancora costruiti. Sta nella UI: world_map.gd lo mette ogni frame sopra il luogo, sempre della stessa misura.
 ## Stati: normale, spento (In arrivo), selezionato (alone crema), «sei qui» (medaglione più grande con l'elmo).
 
 const ICONS := [preload("res://assets/ui/map/map_house.svg"), preload("res://assets/ui/map/map_tree.svg"),
-		preload("res://assets/ui/map/map_rock.svg")]   ## per PlaceData.Kind
+		preload("res://assets/ui/map/map_rock.svg"), preload("res://assets/third_party/game_icons/dungeon_gate.svg")]   ## per PlaceData.Kind
 const HELMET := preload("res://assets/ui/icons/ui_helmet_base_icon_v01.svg")
 const BRONZE := Color("c9ab74")
 const CREAM := Color("e9dfc6")
@@ -56,7 +56,7 @@ func _init(data: PlaceData) -> void:
 	_plaque.mouse_filter = MOUSE_FILTER_IGNORE
 	_box.add_child(_plaque)
 
-	_soon.text = "In arrivo"
+	_soon.text = "Chiuso" if data.is_open() else "In arrivo"
 	_soon.uppercase = true
 	_soon.theme_type_variation = &"DimLabel"
 	_soon.add_theme_font_size_override(&"font_size", 14)
@@ -65,9 +65,9 @@ func _init(data: PlaceData) -> void:
 	_soon.add_theme_constant_override(&"outline_size", 6)
 	_soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_soon.mouse_filter = MOUSE_FILTER_IGNORE
-	_soon.visible = not data.is_open()
+	_soon.visible = not Progress.is_open(data)
 	_plaque.add_child(_soon)   # appeso sotto la targa, fuori dalla colonna (che sovrappone targa e medaglione)
-	if not data.is_open():
+	if not Progress.is_open(data):
 		_medal.modulate = Color(0.8, 0.8, 0.8)
 		_icon.modulate.a = 0.6
 		_plaque.add_theme_color_override(&"font_color", Color("a9b4b8"))
@@ -92,7 +92,7 @@ func _ready() -> void:
 	gem.size = Vector2(9, 9)
 	gem.pivot_offset = Vector2(4.5, 4.5)
 	gem.rotation_degrees = 45.0
-	if not place.is_open():
+	if not Progress.is_open(place):
 		gem.modulate = Color(0.8, 0.8, 0.8, 0.8)
 	_plaque.add_child(gem)
 	var put := func() -> void:

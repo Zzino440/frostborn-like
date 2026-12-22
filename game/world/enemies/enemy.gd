@@ -45,6 +45,7 @@ const SINK_TIME := 1.5
 const DEAD_DROP := 0.1                  ## la clip di morte (Meshy) lascia il fianco 10–14 cm sopra il terreno: il modello scende di tanto
 const MAP_CLOSED := preload("res://data/map_icons/map_icon_corpse.tres")
 const MAP_OPENED := preload("res://data/map_icons/map_icon_corpse_opened.tres")
+const ARROW := preload("res://game/systems/combat/projectile.gd")
 const EDGE_PROBE := 0.5                ## quanto avanti prova la strada seguendo un bordo (m)
 const EDGE_RADIUS := 0.5               ## raggio con cui piega verso il bordo quando lo perde: gira gli spigoli (m)
 const EDGE_MAX := 20.0                 ## metri lungo un bordo, poi riparte dritto e al prossimo urto prova dall'altro lato
@@ -99,7 +100,7 @@ func _ready() -> void:
 	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_overlay.albedo_color = Color(1.0, 0.95, 0.85, 0.0)
-	for mesh in _model.find_children("*", "MeshInstance3D"):
+	for mesh in _model.find_children("*", "MeshInstance3D", true, false):
 		(mesh as MeshInstance3D).material_overlay = _overlay
 	var players := _model.find_children("*", "AnimationPlayer", true, false)
 	if players.is_empty():   # modello senza clip (draugr): le tracce `%GeneralSkeleton:` partono dalla radice del modello
@@ -250,7 +251,9 @@ func _bite() -> void:
 		at = impact
 		if state != State.ATTACK or _held > 0.0 or not is_inside_tree():
 			return
-		if Melee.hit(self, global_basis.z, data.attack, _player) > 0:
+		if data.ranged:
+			ARROW.shoot(data.projectile, self, _player.global_position, data.attack, _player)
+		elif Melee.hit(self, global_basis.z, data.attack, _player) > 0:
 			_play(data.bite_hit_sound, _player)   # carne: solo se il colpo prende
 
 

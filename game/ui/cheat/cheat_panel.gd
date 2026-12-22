@@ -1,14 +1,24 @@
 extends Control
 ## Menu cheat, solo nelle build di debug (docs/ui.md → "Menu cheat"): F1 o il pulsante in alto dell'HUD.
 ## Serve per provare senza restare senza risorse, visto che la base non si rigenera (docs/gameplay.md).
-## Schede: Oggetti (ogni ItemData di res://data/items/ con +1, +10, pila piena), Mappa (+50 risorse, lupo vicino,
-## rigenera le risorse e i lupi della mappa, azzera le costruzioni, nuova partita, teletrasporto), Grafica (un interruttore per effetto, non salvato, e i
+## Schede: Oggetti (ogni ItemData di res://data/items/ con +1, +10, pila piena), Progressi (corredo di prova, Fama, re,
+## sigilli, focolare), Mappa (+50 risorse, lupo vicino, rigenera le risorse e i lupi della mappa, azzera le costruzioni, nuova partita, teletrasporto), Grafica (un interruttore per effetto, non salvato, e i
 ## tempi in diretta: docs/optimization.md → «Qualità grafica»). Costruito da codice: è uno strumento, non fa parte del
 ## design dell'interfaccia di gioco (canvas UI).
 
 const ITEMS_DIR := "res://data/items/"
 const RESOURCES_DIR := "res://data/items/resources/"
 const WOLF_SCENE := preload("res://game/world/enemies/wolf.tscn")
+## «Corredo di prova»: attrezzi e armi per provare senza rifare la partita da capo.
+const KIT: Dictionary[ItemData, int] = {
+	preload("res://data/items/tools/tool_pickaxe_iron.tres"): 1,
+	preload("res://data/items/tools/tool_axe_iron.tres"): 1,
+	preload("res://data/items/weapons/weapon_spear_base.tres"): 1,
+	preload("res://data/items/weapons/weapon_sword_steel.tres"): 1,
+	preload("res://data/items/weapons/weapon_axe_war.tres"): 1,
+	preload("res://data/items/resources/res_wood_base.tres"): 20,
+	preload("res://data/items/resources/res_stone_base.tres"): 20,
+}
 
 var _player: Node
 var _times: Label
@@ -57,6 +67,7 @@ func _ready() -> void:
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(tabs)
 	tabs.add_child(_items_tab())
+	tabs.add_child(_progress_tab())
 	tabs.add_child(_map_tab())
 	tabs.add_child(_graphics_tab())
 
@@ -126,6 +137,29 @@ func _items_tab() -> Control:
 			b.custom_minimum_size.x = 80   # il pulsante del tema ha gli angoli tagliati: stretto si schiaccia
 			grid.add_child(b)
 	return scroll
+
+
+func _progress_tab() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Progressi"
+	box.add_theme_constant_override(&"separation", 12)
+	box.add_child(_button("Corredo di prova: attrezzi di ferro, lancia, spada, ascia da guerra", func() -> void:
+		for item in KIT:
+			_give(item, KIT[item])))
+	box.add_child(_button("+1 livello", func() -> void: Progress.add(Progress.cost() - Progress.fame)))
+	box.add_child(_button("+5 livelli", func() -> void:
+		for i in 5:
+			Progress.add(Progress.cost() - Progress.fame)))
+	box.add_child(_button("+1 sigillo di ogni tumulo", func() -> void:
+		for ring in [PlaceData.Difficulty.EASY, PlaceData.Difficulty.MEDIUM, PlaceData.Difficulty.HARD]:
+			Progress.add_seal(ring)))
+	box.add_child(_button("Abbatti il prossimo re (apre le terre dopo)", func() -> void:
+		for king: StringName in Progress.KINGS:
+			if not Progress.has_beaten(king):
+				Progress.beat_king(king)
+				break))
+	box.add_child(_button("Focolare su di un gradino (gratis)", Hearth.raise))
+	return box
 
 
 func _map_tab() -> Control:

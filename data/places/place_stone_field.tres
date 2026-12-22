@@ -16,3 +16,4 @@ map_scene = ExtResource("20")
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("13")])
 difficulty = 1
 kind = 2
+power = 10

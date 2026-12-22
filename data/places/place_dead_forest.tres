@@ -13,3 +13,5 @@ description = "Tronchi secchi e silenzio. Pochi tornano, e chi torna porta cose 
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11")])
 difficulty = 3
 kind = 1
+kings_needed = 2
+power = 76

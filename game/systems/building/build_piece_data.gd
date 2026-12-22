@@ -20,5 +20,6 @@ enum Kind { FLOOR, WALL, CHEST, STATION }
 @export var level := 1                  ## livello del pezzo (docs/gameplay.md → «Livelli di pavimenti e muri»)
 @export var upgrade: BuildPieceData     ## livello successivo (Potenzia lo mette al posto di questo); null = ultimo
 ## Stazioni: gradino della progressione (1 falegname, 2 fucina, 3 conceria, 4 telaio; docs/gameplay.md →
-## «Progressione delle stazioni»). Diventerà il livello della base richiesto; oggi lo sblocco lo fa il costo. 0 = nessuno.
+## «Progressione delle stazioni»): il livello del focolare che serve per costruirlo (Hearth.allows). 0 = nessuno.
 @export var unlock_tier := 0
+@export var comfort := 0                ## punti di comodità della casa: più ce n'è, più dura «Riposato» (docs/progression.md → «Il focolare»)

@@ -1,7 +1,8 @@
 extends Node
-## La crescita del personaggio (autoload Progress, docs/progression.md): Fama e livello, rune incise, galdr imparati, doni
-## di Jól, prime volte. Ascolta i fatti di gioco (GameEvents) e dà la Fama; le statistiche arrivano al PG da PlayerStats,
-## che chiede a `stat`. Il livello non apre e non chiude niente: zone e ricette si aprono con materiali e fuochi.
+## La crescita del personaggio (autoload Progress, docs/progression.md): Fama e livello, rune incise, galdr imparati, re
+## abbattuti coi loro doni, sigilli dei tumuli, prime volte. Ascolta i fatti di gioco (GameEvents) e dà la Fama; le
+## statistiche arrivano al PG da PlayerStats, che chiede a `stat`. Il livello non chiude niente: le terre le aprono i re
+## (`is_open`), le stazioni il focolare (Hearth), le ricette i materiali trovati.
 ##   Progress.add(50, "Obiettivo")   Progress.has(&"rune_tiwaz")   if Progress.first("stone:asta_1"): …
 
 signal changed                                    ## livello, rune, galdr o doni cambiati: chi mostra si rinfresca
@@ -9,6 +10,8 @@ signal fame_gained(amount: int, reason: String)   ## `reason` vuota = roba di og
 signal level_up(level: int)
 signal rune_carved(rune: RuneData)
 signal galdr_learned(song: GaldrData)
+signal king_beaten(id: StringName)               ## prima volta che un re cade: si apre l'anello dopo
+signal seals_changed
 
 const RUNE_DIR := "res://data/runes/"
 const GALDR_DIR := "res://data/galdr/"
@@ -18,10 +21,14 @@ const LEVEL_COST := 100
 const LATE_COST := 2500
 const LEVEL_HEALTH := 3.0               ## vita in più a ogni livello
 const FIRST_RUNE := 3                   ## prima runa a questo livello, poi una ogni due
-const SONG_SLOTS := 2                   ## caselle dei galdr; la seconda si apre col primo fuoco di vetta
+## I re dei tumuli, nell'ordine in cui si affrontano (docs/progression.md → «I re»): id dell'EnemyData.
+const KINGS: Array[StringName] = [&"enemy_king_hunter", &"enemy_king_smith", &"enemy_king_frost", &"enemy_king_nameless"]
+const SONG_SLOTS := 2                   ## caselle dei galdr; la seconda si apre col primo re abbattuto
+const SEALS_FIRST := 3                  ## sigilli per aprire un tumulo la prima volta
+const SEALS_AGAIN := 1                  ## e ogni volta dopo
 
 ## Fama per i fatti che non hanno un dato loro (colpi: ItemData.fame; nemici: EnemyData.fame; obiettivi: ObjectiveData).
-const FAME := {chest = 25, day = 30, winter = 400, place = 100, built = 15, stone = 80}
+const FAME := {chest = 25, day = 30, place = 100, built = 15, stone = 80}
 const FAME_MADE := [30, 60, 120, 200]   ## prima volta che si crea un oggetto, per rarità (ItemData.Rarity)
 
 var level := 1
@@ -29,7 +36,9 @@ var fame := 0                           ## punti dentro il livello
 var carved: Array[StringName] = []      ## rune incise, nell'ordine scelto
 var songs: Array[StringName] = []       ## galdr imparati
 var slots: Array[StringName] = [&"", &""]   ## galdr sui pulsanti
-var gifts: Array[StringName] = []       ## doni scelti a Jól
+var gifts: Array[StringName] = []       ## doni presi ai re
+var kings: Array[StringName] = []       ## re dei tumuli abbattuti, nell'ordine
+var seals := {}                         ## anello (PlaceData.Difficulty) → sigilli che si hanno; non stanno nello zaino, non si perdono
 var firsts := {}                        ## prime volte già premiate: chiave → true
 
 var _runes: Array[RuneData] = []        ## tutte, per famiglia e ordine
@@ -52,10 +61,7 @@ func _ready() -> void:
 	GameEvents.enemy_killed.connect(func(data: Resource, _enemy: Node3D) -> void: add(data.fame))
 	GameEvents.chest_opened.connect(func(_body: Node3D) -> void: add(FAME.chest))
 	GameEvents.place_entered.connect(_on_place_entered)
-	Seasons.day_passed.connect(func(_summary: Dictionary) -> void: add(FAME.day))
-	Seasons.fire_lit.connect(func(_fires: int) -> void:
-		add(FAME.winter, "Inverno superato")
-		changed.emit())   # una runa in più
+	Seasons.day_passed.connect(func(_day: int) -> void: add(FAME.day))
 
 
 # --- Fama e livello -------------------------------------------------------
@@ -92,6 +98,11 @@ func _level_text(before: int) -> String:
 		lines.append("+%d di vita" % roundi(LEVEL_HEALTH * (mini(level, GROWING) - before)))
 	if rune_points() > 0:
 		lines.append("una runa da incidere" if rune_points() == 1 else "%d rune da incidere" % rune_points())
+	var recipes := 0
+	for reached in range(before + 1, level + 1):
+		recipes += RecipeBook.opened_at(reached).size()
+	if recipes > 0:
+		lines.append("una ricetta nuova" if recipes == 1 else "%d ricette nuove" % recipes)
 	return " · ".join(lines)
 
 
@@ -125,10 +136,10 @@ func runes() -> Array[RuneData]:
 	return _runes
 
 
-## Rune guadagnate in tutto: una ogni due livelli dal terzo, una a livello dopo il 25, una a fuoco di vetta.
+## Rune guadagnate in tutto: una ogni due livelli dal terzo, una a livello dopo il 25, una a re abbattuto.
 func runes_earned() -> int:
 	var by_level := maxi((mini(level, GROWING) - FIRST_RUNE) / 2 + 1, 0) + maxi(level - GROWING, 0)
-	return mini(by_level + Seasons.fires, _runes.size())
+	return mini(by_level + kings.size(), _runes.size())
 
 
 ## Rune guadagnate e non ancora incise.
@@ -188,9 +199,9 @@ func knows(id: StringName) -> bool:
 	return id in songs
 
 
-## Quante caselle sono aperte: la prima subito, la seconda col primo fuoco di vetta.
+## Quante caselle sono aperte: la prima subito, la seconda col primo re abbattuto.
 func open_slots() -> int:
-	return SONG_SLOTS if Seasons.fires > 0 else 1
+	return SONG_SLOTS if not kings.is_empty() else 1
 
 
 ## Impara il galdr e lo mette nella prima casella libera.
@@ -219,6 +230,66 @@ func set_song(index: int, id: StringName) -> void:
 	slots[index] = id
 	SaveGame.save_soon()
 	changed.emit()
+
+
+# --- re, sigilli e terre --------------------------------------------------
+
+func has_beaten(king: StringName) -> bool:
+	return king in kings
+
+
+## Un re è caduto. La prima volta apre l'anello dopo e dà una runa; il dono lo sceglie il giocatore (GiftPanel).
+func beat_king(king: StringName) -> void:
+	GameEvents.happened.emit(&"king", king)
+	if has_beaten(king):
+		return
+	kings.append(king)
+	SaveGame.save_soon()
+	king_beaten.emit(king)
+	changed.emit()
+
+
+## Il luogo si può raggiungere: la sua mappa esiste e i re che chiede sono caduti.
+func is_open(place: PlaceData) -> bool:
+	return place.is_open() and kings.size() >= place.kings_needed
+
+
+## Cosa manca per andarci, in una riga («Lo tiene il re di Bosco cupo»).
+func why_closed(place: PlaceData) -> String:
+	if not place.is_open():
+		return "Nessuno sa ancora come arrivarci"
+	var missing := place.kings_needed - kings.size()
+	return "Si apre quando cade %s" % ("un altro re dei tumuli" if missing == 1 else "%d re dei tumuli" % missing)
+
+
+func seals_of(ring: PlaceData.Difficulty) -> int:
+	return int(seals.get(ring, 0))
+
+
+func add_seal(ring: PlaceData.Difficulty) -> void:
+	seals[ring] = seals_of(ring) + 1
+	SaveGame.save_soon()
+	GameEvents.happened.emit(&"seal", &"")
+	seals_changed.emit()
+
+
+## Sigilli che la porta del tumulo chiede adesso (0 = non è un tumulo).
+func seals_needed(place: PlaceData) -> int:
+	if place.kind != PlaceData.Kind.BARROW:
+		return 0
+	return SEALS_AGAIN if firsts.has("open:" + place.id) else SEALS_FIRST
+
+
+## Spende i sigilli e apre la porta; falso = non bastano.
+func open_barrow(place: PlaceData) -> bool:
+	var needed := seals_needed(place)
+	if seals_of(place.difficulty) < needed:
+		return false
+	seals[place.difficulty] = seals_of(place.difficulty) - needed
+	first("open:" + place.id)
+	SaveGame.save_soon()
+	seals_changed.emit()
+	return true
 
 
 # --- doni -----------------------------------------------------------------
@@ -269,7 +340,7 @@ func _load_dir(dir: String) -> Array:
 
 func _save() -> Dictionary:
 	return {"level": level, "fame": fame, "carved": carved, "songs": songs, "slots": slots, "gifts": gifts,
-			"firsts": firsts.keys()}
+			"kings": kings, "seals": seals, "firsts": firsts.keys()}
 
 
 ## {} = si riparte da zero. Una runa, un galdr o un dono che il gioco non conosce più si salta: la runa torna da scegliere.
@@ -279,6 +350,16 @@ func _load(saved: Dictionary) -> void:
 	carved = _known(saved.get("carved"), _runes)
 	songs = _known(saved.get("songs"), _songs)
 	gifts = _known(saved.get("gifts"), _gifts)
+	kings.clear()
+	var saved_kings: Variant = saved.get("kings")
+	if saved_kings is Array:
+		for id in saved_kings:
+			kings.append(StringName(str(id)))
+	seals = {}
+	var saved_seals: Variant = saved.get("seals")
+	if saved_seals is Dictionary:
+		for ring in saved_seals:
+			seals[int(str(ring))] = maxi(int(saved_seals[ring]), 0)
 	slots = [&"", &""]
 	var saved_slots: Variant = saved.get("slots")
 	if saved_slots is Array:

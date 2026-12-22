@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="1"]
+[ext_resource type="Resource" path="res://data/enemies/enemy_king_frost.tres" id="2"]
+
+[node name="KingFrost" instance=ExtResource("1")]
+data = ExtResource("2")
+
+[node name="Model" parent="." index="1"]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0, 0, 0)

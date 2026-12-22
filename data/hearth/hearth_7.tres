@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HearthLevelData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/hearth/hearth_level_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="c0"]
+[ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="c1"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="c2"]
+
+[resource]
+script = ExtResource("1")
+level = 7
+title = "Fuoco che non si spegne"
+cost = Dictionary[ExtResource("2"), int]({
+ExtResource("c0"): 6,
+ExtResource("c1"): 6,
+ExtResource("c2"): 8
+})
+king = &"enemy_king_frost"
+opens = PackedStringArray("La casa di chi ha un nome", "Due bauli in più")
+chests = 2

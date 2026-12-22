@@ -32,6 +32,11 @@ static func of_station(station: StringName) -> Array[RecipeData]:
 	return all().filter(func(r: RecipeData) -> bool: return r.queued and r.station == station)
 
 
+## Ricette che si aprono a quel livello di Fama (per l'annuncio del livello nuovo e la schermata Eroe).
+static func opened_at(level: int) -> Array[RecipeData]:
+	return all().filter(func(r: RecipeData) -> bool: return r.level == level and level > 1)
+
+
 ## Ricette che danno quell'oggetto.
 static func making(item: ItemData) -> Array[RecipeData]:
 	return all().filter(func(r: RecipeData) -> bool: return r.result == item)

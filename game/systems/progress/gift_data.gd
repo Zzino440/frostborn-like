@@ -1,8 +1,9 @@
 class_name GiftData
 extends Resource
-## Un dono di Jól: dopo la prova di fine inverno se ne sceglie uno, resta per sempre (docs/winter.md → «La sera di Jól»).
+## La forza di un re dei tumuli: abbattuto lui se ne sceglie una fra le sue, resta per sempre (docs/progression.md → «I re»).
 
 @export var id: StringName
+@export var king: StringName              ## re che la offre (Progress.kings)
 @export var title := ""
 @export_multiline var text := ""
 @export var icon: Texture2D

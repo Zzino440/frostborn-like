@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="d0"]
+
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("2")
+damage = 78.0
+reach = 2.1
+arc_deg = 90.0
+lunge = 0.0
+hitstop = 0.0
+
+[resource]
+script = ExtResource("1")
+id = &"enemy_guard_chief"
+display_name = "Capitano della guardia"
+rank = 1
+fame = 260
+biped = true
+max_health = 760.0
+bar_height = 2.3
+speed = 2.6
+detect_range = 10.0
+leash_range = 25.0
+attack = SubResource("blow")
+attack_interval = 2.8
+windup = 0.76
+drops = Dictionary[ExtResource("6"), int]({
+ExtResource("d0"): 3
+})

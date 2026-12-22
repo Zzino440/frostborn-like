@@ -34,6 +34,11 @@ const TARGET_SWITCH_GAP := 0.5         ## metri: di quanto un altro nemico (o no
 const TARGET_KEEP_MARGIN := 0.4        ## metri oltre `reach` entro cui il nodo risorsa attuale resta bersaglio
 const SHIELD_SHADER := preload("res://game/player/entry_shield.gdshader")
 const AIM_TIME := 0.12                 ## secondi per girarsi e fare il passo verso il bersaglio prima del colpo
+const DODGE: ActionData = preload("res://data/actions/action_dodge.tres")
+const DODGE_SPEED := 6.0               ## m/s mentre rotola
+const DODGE_TIME := 0.5                ## secondi di spostamento (3 m)
+const DODGE_SAFE := 0.4                ## secondi senza danni dall'inizio
+const DODGE_WAIT := 0.8                ## secondi prima della prossima
 const WEAR_WARNING := 0.2              ## sotto questa quota attrezzi e armi avvisano che stanno per rompersi (docs/balance.md)
 
 signal held_changed(item: ItemData)
@@ -91,6 +96,11 @@ var _gather_ring := TargetRing.new()  ## attorno al nodo da raccogliere a portat
 var _since_hit := INF                  ## secondi dall'ultimo colpo subito (rigenerazione)
 var _shield_left := 0.0                ## secondi di scudo rimasti (Health.invulnerable)
 var _shield := MeshInstance3D.new()
+var _swing := 0                        ## numero del gesto in corso: cambia quando una schivata lo interrompe
+var _looping := false                  ## dentro _strike_loop: la schivata lo può interrompere (le raccolte da terra no)
+var _dodge_left := 0.0
+var _dodge_wait := 0.0
+var _dodge_dir := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -250,9 +260,46 @@ func _on_stats_changed() -> void:
 	health.set_max(base_health + stats.value(StatModifier.Stat.MAX_HEALTH))
 
 
+## La Forza: livello più quello che danno vestiti e arma in mano (`ItemData.power`). Un numero solo da confrontare con quella
+## consigliata per un luogo (`PlaceData.power`, docs/progression.md → «Equipaggiamento»); non entra nei colpi.
+func power() -> int:
+	var total: int = Progress.level + (held.power if held else 0)
+	for item: ItemData in equipment.worn.values():
+		total += item.power
+	return total
+
+
 ## Pulsante Attacco: colpisce solo con un'arma in mano. Gli attrezzi colpiscono dal pulsante contestuale.
 func can_attack() -> bool:
 	return held != null and held.kind == ItemData.Kind.WEAPON and held.action != null
+
+
+## Un gesto una volta sola, fuori dalla raccolta e dai colpi (galdr, corno, accendere un fuoco): a mani vuote se `bare`,
+## `on_impact` arriva a `action.impact_time`. Falso = adesso non può (morto, fermo, a metà di un altro gesto).
+func play_action(action: ActionData, on_impact: Callable, bare := false) -> bool:
+	if _busy or dead or frozen or model.is_striking():
+		return false
+	_busy = true
+	if bare:
+		model.equip(null)
+	model.set_action(action)
+	model.strike()
+	await get_tree().create_timer(action.impact_time).timeout
+	if not dead:
+		on_impact.call()
+	while model.is_striking():
+		await get_tree().process_frame
+	if bare:
+		model.equip(held)
+	elif held and held.action:
+		model.set_action(held.action)
+	_busy = false
+	return true
+
+
+## Libero di cominciare un gesto (galdr, schivata, uso di un oggetto).
+func is_free() -> bool:
+	return not (_busy or dead or frozen or model.is_striking())
 
 
 ## Colpi d'arma finché `attacking` resta vero, il joystick è fermo e il bersaglio resta a portata. Regola unica
@@ -268,9 +315,10 @@ func attack() -> void:
 	_attack_pressed = false
 	_busy = true
 	var weapon := held
-	await _strike_loop(weapon.action, _melee_hit.bind(weapon),
+	if not await _strike_loop(weapon.action, _melee_hit.bind(weapon),
 			func() -> bool: return attacking and held == weapon and not _move_input() and _in_reach(weapon.attack),
-			_face_target.bind(weapon.attack))
+			_face_target.bind(weapon.attack)):
+		return                                    # interrotto da una schivata: _busy è suo
 	_busy = false
 	if held == null:           # si è rotta sul colpo
 		_replace_broken(weapon)
@@ -398,7 +446,8 @@ func gather() -> void:
 		if go:
 			_gather_pressed = false
 		return go
-	await _strike_loop(tool.action, _harvest.bind(node, tool), again, Callable(), tool.action.chain_from)
+	if not await _strike_loop(tool.action, _harvest.bind(node, tool), again, Callable(), tool.action.chain_from):
+		return                                    # la schivata ha già rimesso in mano l'arma
 	model.equip(held)
 	_busy = false
 
@@ -570,7 +619,10 @@ func _stand_at(node: ResourceNode, target_offset: Vector2) -> void:
 ## ancora vero, a `chain_at` il colpo riparte da `chain_from` sfumando (ActionData), così il gesto è continuo e non
 ## torna in posa. Dopo l'impatto il joystick interrompe subito: il colpo sfuma e si cammina.
 ## `start` = secondo della clip da cui parte il primo colpo (0 = da capo).
-func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swing := Callable(), start := 0.0) -> void:
+func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swing := Callable(), start := 0.0) -> bool:
+	_swing += 1
+	_looping = true
+	var mine := _swing
 	var chained := item.chain_at > 0.0   # senza punto di ripresa il colpo finisce e riparte da capo
 	var restart_at := maxf(item.chain_at if chained else item.clip.length, item.impact_time)
 	var time := start
@@ -579,8 +631,13 @@ func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swi
 	model.strike(start)
 	while true:
 		await get_tree().create_timer(maxf(item.impact_time - time, 0.0)).timeout
+		if mine != _swing:
+			return false
 		on_impact.call()
-		if await _wait_unless_moving(restart_at - maxf(item.impact_time, time)) or not again.call():
+		var stop := await _wait_unless_moving(restart_at - maxf(item.impact_time, time))
+		if mine != _swing:
+			return false
+		if stop or not again.call():
 			break
 		if on_swing.is_valid():
 			on_swing.call()
@@ -590,6 +647,8 @@ func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swi
 		else:
 			while model.is_striking():
 				await get_tree().process_frame
+				if mine != _swing:
+					return false
 			time = 0.0
 			model.strike()
 	while model.is_striking():
@@ -597,6 +656,40 @@ func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swi
 			model.stop_strike()      # si muove mentre ripone l'attrezzo: la posa sfuma e riparte subito
 			break
 		await get_tree().process_frame
+		if mine != _swing:
+			return false
+	_looping = false
+	return true
+
+
+## Schivata: capriola verso il joystick (fermo = dove guarda), DODGE_SAFE secondi senza danni. Interrompe un colpo
+## d'arma o d'attrezzo (il suo impatto non arriva più), non una raccolta da terra.
+func dodge() -> void:
+	if dead or frozen or _dodge_wait > 0.0 or (_busy and not _looping):
+		return
+	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var cam := get_viewport().get_camera_3d()
+	_dodge_dir = Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, cam.global_rotation.y if cam else 0.0).normalized()
+	if _dodge_dir == Vector3.ZERO:
+		_dodge_dir = -visual.global_basis.z
+	_swing += 1
+	_looping = false
+	var mine := _swing
+	_busy = true
+	_dodge_left = DODGE_TIME
+	_dodge_wait = DODGE_TIME + DODGE_WAIT
+	visual.rotation.y = atan2(-_dodge_dir.x, -_dodge_dir.z)
+	if model.is_striking():
+		model.stop_strike()
+	model.equip(held)                 # se aveva un attrezzo in mano torna l'arma
+	model.set_action(DODGE)
+	model.strike()
+	while model.is_striking():
+		await get_tree().process_frame
+	if mine == _swing:
+		if held and held.action:
+			model.set_action(held.action)
+		_busy = false
 
 
 ## Attende `seconds` (tempo di gioco); true se nel frattempo il joystick si è mosso.
@@ -734,6 +827,10 @@ func _physics_process(delta: float) -> void:
 		(_shield.mesh.material as ShaderMaterial).set_shader_parameter(&"fade", clampf(_shield_left, 0.0, 1.0))
 		if _shield_left <= 0.0:
 			shield(0.0)
+	_dodge_wait = maxf(_dodge_wait - delta, 0.0)
+	if _dodge_left > 0.0:
+		_dodge_left -= delta
+		health.invulnerable = _shield_left > 0.0 or _dodge_left > DODGE_TIME - DODGE_SAFE
 	_since_hit += delta
 	if not dead and _since_hit >= regen_delay and health.health < health.limit():
 		health.heal(regen_rate * stats.factor(StatModifier.Stat.REGEN) * delta)
@@ -758,6 +855,10 @@ func _physics_process(delta: float) -> void:
 		dir = chase
 
 	var target := dir * speed * stats.factor(StatModifier.Stat.MOVE_SPEED)
+	if _dodge_left > 0.0 and not dead:
+		target = _dodge_dir * DODGE_SPEED
+		velocity.x = target.x
+		velocity.z = target.z
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
 	if not is_on_floor():

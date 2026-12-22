@@ -23,6 +23,7 @@ Settings="*res://game/systems/settings/settings.gd"
 SaveGame="*res://game/systems/save/save_game.gd"
 Seasons="*res://game/systems/seasons/seasons.gd"
 Progress="*res://game/systems/progress/progress.gd"
+Hearth="*res://game/systems/hearth/hearth.gd"
 Saga="*res://game/systems/saga/saga.gd"
 PerfProbe="*res://game/systems/debug/perf_probe.gd"
 

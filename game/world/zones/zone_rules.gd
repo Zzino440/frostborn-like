@@ -1,6 +1,6 @@
 class_name ZoneRules
-## Cosa cambia in una zona prima che si disponga a caso (docs/winter.md → «Le zone d'inverno», docs/world.md): la stagione,
-## le prime visite, gli eventi, i luoghi della saga. Ogni sistema aggiunge la sua regola una volta (nel _ready del suo
+## Cosa cambia in una zona prima che si disponga a caso (docs/progression.md → «Le terre», docs/world.md): le prime visite,
+## chi porta il sigillo, la neve, gli eventi, i luoghi della saga. Ogni sistema aggiunge la sua regola una volta (nel _ready del suo
 ## autoload); main le applica tutte fra la creazione della mappa e il suo ingresso nella scena.
 ##   ZoneRules.add(func(props: ZoneProps, place: PlaceData) -> void: props.landmarks.append(STONE))
 

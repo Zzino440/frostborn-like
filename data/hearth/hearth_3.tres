@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HearthLevelData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/hearth/hearth_level_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="c0"]
+[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="c1"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="c2"]
+
+[resource]
+script = ExtResource("1")
+level = 3
+title = "Fuoco vivo"
+cost = Dictionary[ExtResource("2"), int]({
+ExtResource("c0"): 8,
+ExtResource("c1"): 12,
+ExtResource("c2"): 2
+})
+opens = PackedStringArray("Conceria: cuoio e strisce", "Paiolo: si cucina", "Un baule in più")
+chests = 1

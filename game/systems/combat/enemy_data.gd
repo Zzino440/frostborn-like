@@ -19,6 +19,8 @@ enum Rank { COMMON, ELITE, NAMED, BOSS }   ## comune, forte (anello suo), con un
 @export var attack_interval := 1.6     ## secondi tra l'inizio di un morso e il successivo
 @export var windup := 0.38             ## secondi dall'inizio della clip del morso all'impatto
 @export var more_impacts := PackedFloat32Array()   ## altri impatti nella stessa clip, in secondi dall'inizio (pugni alternati)
+@export var ranged := false            ## tira invece di colpire: `attack.reach` = distanza di tiro
+@export var projectile: PackedScene    ## modello della freccia (punta verso −Z)
 @export var drops: Dictionary[ItemData, int] = {}   ## bottino nel cadavere
 @export var chance_drops: Dictionary[ItemData, float] = {}   ## in più nel cadavere, 1 pezzo con questa probabilità (0–1)
 @export_group("Suoni")                 ## bus SFX; docs/gameplay.md → «Suoni del lupo»

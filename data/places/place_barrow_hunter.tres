@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PlaceData" format=3]
+
+[ext_resource type="Script" path="res://game/world/world_map/place_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="3"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="10"]
+
+[resource]
+script = ExtResource("1")
+id = &"place_barrow_hunter"
+title = "Tumulo del Cacciatore"
+description = "Vemund si fece seppellire coi suoi cani. Di notte li si sente ancora correre, sotto la collina."
+resources = Array[ExtResource("3")]([ExtResource("10")])
+difficulty = 1
+kind = 3
+kings_needed = 0
+power = 30
+king = &"enemy_king_hunter"

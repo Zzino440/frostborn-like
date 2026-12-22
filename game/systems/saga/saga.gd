@@ -32,8 +32,7 @@ func _ready() -> void:
 	GameEvents.chest_opened.connect(func(_body: Node3D) -> void: note(&"chest", &""))
 	GameEvents.place_entered.connect(func(place: PlaceData) -> void: note(&"place", place.id))
 	GameEvents.happened.connect(func(what: StringName, target: StringName) -> void: note(what, target))
-	Seasons.day_passed.connect(func(_summary: Dictionary) -> void: note(&"day", &""))
-	Seasons.fire_lit.connect(func(_fires: int) -> void: note(&"fire", &""))
+	Seasons.day_passed.connect(func(_day: int) -> void: note(&"day", &""))
 
 
 ## Un fatto è successo `quantity` volte: si conta col suo bersaglio e nel totale.

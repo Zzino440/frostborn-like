@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HearthLevelData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/hearth/hearth_level_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="c0"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="c1"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="c2"]
+
+[resource]
+script = ExtResource("1")
+level = 6
+title = "Fuoco delle rune"
+cost = Dictionary[ExtResource("2"), int]({
+ExtResource("c0"): 10,
+ExtResource("c1"): 6,
+ExtResource("c2"): 5
+})
+king = &"enemy_king_smith"
+opens = PackedStringArray("Pietra delle rune: armi e abiti del custode", "Un baule in più")
+chests = 1

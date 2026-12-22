@@ -14,3 +14,5 @@ description = "Alberi fitti che tengono fuori la luce. Legno buono e bestie più
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12")])
 difficulty = 2
 kind = 1
+kings_needed = 1
+power = 38

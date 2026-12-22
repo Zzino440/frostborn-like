@@ -9,17 +9,9 @@ extends Node3D
 @export var start_place: PlaceData = preload("res://data/places/place_base.tres")
 @export var world_map_scene: PackedScene = preload("res://game/world/world_map/world_map.tscn")
 @export var respawn_delay := 2.5       ## secondi dalla morte alla rinascita (il tempo dell'animazione di morte)
-## Zaino iniziale (provvisorio): gli attrezzi per raccogliere e le armi da provare (i vestiti, tolti col corpo v09, tornano rifatti);
-## legno e pietra si raccolgono.
-@export var starter_items: Dictionary[ItemData, int] = {
-	preload("res://data/items/tools/tool_pickaxe_base.tres"): 1,
-	preload("res://data/items/tools/tool_axe_base.tres"): 1,
-	preload("res://data/items/weapons/weapon_spear_base.tres"): 1,
-	preload("res://data/items/weapons/weapon_sword_steel.tres"): 1,   # spada non comune, per provarla
-	preload("res://data/items/weapons/weapon_axe_war.tres"): 1,   # ascia da guerra rara a due mani, per provarla
-	preload("res://data/items/resources/res_wood_base.tres"): 20,
-	preload("res://data/items/resources/res_stone_base.tres"): 20,
-}
+## Zaino di una partita nuova: vuoto, si parte a mani nude (docs/progression.md → «I primi dieci minuti»). Il corredo per
+## provare armi e attrezzi sta nel menu cheat (F1).
+@export var starter_items: Dictionary[ItemData, int] = {}
 
 var map: GameMap
 var place: PlaceData
@@ -38,10 +30,6 @@ func _ready() -> void:
 			_player.inventory.add_item(item, starter_items[item])
 	else:
 		SaveGame.apply(_player, data)
-		if OS.is_debug_build():   # oggetti di prova aggiunti dopo il salvataggio: solo quelli che mancano del tutto
-			for item in starter_items:
-				if not _player.inventory.has_item(item) and not item in _player.equipment.worn.values() and _player.held != item:
-					_player.inventory.add_item(item, starter_items[item])
 	_player.stats.add_source(&"progress", Progress.stat)
 	Progress.changed.connect(_player.stats.refresh)
 	Seasons.changed.connect(func() -> void: Seasons.show_snow(Seasons.snow_at(place)))
@@ -70,7 +58,8 @@ func _process(delta: float) -> void:
 		_stay += delta
 
 
-## La giornata passa uscendo da una zona dopo Seasons.MIN_STAY secondi, o morendoci: una volta sola a visita (docs/winter.md).
+## La giornata passa uscendo da una zona dopo Seasons.MIN_STAY secondi, o morendoci: una volta sola a visita
+## (docs/progression.md → «Il giro»).
 func _end_day(died: bool) -> void:
 	if place.difficulty == PlaceData.Difficulty.NONE or _day_counted or (not died and _stay < Seasons.MIN_STAY):
 		return
@@ -82,7 +71,7 @@ func _end_day(died: bool) -> void:
 func _saved_place(data: Dictionary) -> PlaceData:
 	var p := str(data.get("player", {}).get("place", "")).simplify_path()
 	var saved := load(p) as PlaceData if p.begins_with("res://data/places/") and ResourceLoader.exists(p) else null
-	return saved if saved and saved.is_open() else start_place
+	return saved if saved and Progress.is_open(saved) else start_place
 
 
 ## Debug (menu cheat «Torna alla base»): da qualunque mappa, anche dalla mappa del mondo, al punto di partenza della base.
@@ -175,12 +164,14 @@ func _open_world_map() -> void:
 
 ## `resumed`: al riavvio dopo una chiusura in zona, con la modale del luogo già aperta.
 func _show_world_map(resumed: bool) -> void:
+	$Hud.close_panels()   # un pannello aperto terrebbe spento il 3D anche sul plastico
 	_set_playing(false)
 	_end_day(false)   # prima del plastico, che mostra la stagione nuova
 	SaveGame.save_position = false
 	SaveGame.save_soon()
 	_world_map = world_map_scene.instantiate()
 	_world_map.current = place
+	_world_map.power = _player.power()
 	_world_map.resumed = resumed
 	_world_map.back_requested.connect(_on_world_map_back)
 	_world_map.place_entered.connect(_on_place_entered)

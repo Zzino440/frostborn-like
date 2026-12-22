@@ -19,5 +19,8 @@ const CATEGORY_NAMES := ["Attrezzi", "Armi", "Vestiti", "Casa", "Materiali", "Ci
 ## Lavorata nelle caselle della stazione (materiale sopra, legna sotto): un prodotto ogni `craft_time` s, da sola,
 ## anche col giocatore fuori. false = Crafting col giocatore, barra «Creazione…».
 @export var queued := false
+## Livello di Fama che apre la ricetta (docs/progression.md → «I livelli»): prima si vede col lucchetto, così si sa cosa
+## arriva. Mai sopra il livello a cui ci si arriva giocando (docs/balance.md).
+@export var level := 1
 @export var category := Category.MATERIALS
 @export var order := 50                ## posto dentro la categoria: prima i numeri bassi (di 10 in 10, così ci si infila in mezzo)

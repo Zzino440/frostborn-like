@@ -26,7 +26,6 @@
 [ext_resource type="PackedScene" path="res://game/ui/death/death_panel.tscn" id="death_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/saga/saga_tracker.tscn" id="saga_tracker"]
 [ext_resource type="PackedScene" path="res://game/ui/hero/fame_bar.tscn" id="fame_bar"]
-[ext_resource type="PackedScene" path="res://game/ui/seasons/season_pill.tscn" id="season_pill"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/buff_strip.tscn" id="buff_strip"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/galdr_buttons.tscn" id="galdr_buttons"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/dodge_button.tscn" id="dodge_button"]
@@ -294,10 +293,6 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="BuffStrip" parent="Root/Play" instance=ExtResource("buff_strip")]
-unique_name_in_owner = true
-layout_mode = 1
-
-[node name="SeasonPill" parent="Root/Play" instance=ExtResource("season_pill")]
 unique_name_in_owner = true
 layout_mode = 1
 

@@ -1,8 +1,8 @@
 extends SceneTree
-## Prova headless delle fondamenta della progressione (docs/progression.md, docs/winter.md): calendario (giornate, fasi,
-## inverno chiamato, fuoco acceso), Fama e livelli, rune guadagnate, saga che si conta da sola, salvataggio delle parti,
-## partita vecchia che salta il prologo, giornata che passa uscendo da una zona, registro dei pannelli dell'HUD, ricette
-## dalla cartella, usura nelle caselle.
+## Prova headless delle fondamenta della progressione (docs/progression.md): giornate e neve, focolare che apre le stazioni,
+## re che aprono le terre, sigilli dei tumuli, Fama e livelli, rune guadagnate, saga che si conta da sola, salvataggio delle
+## parti, partita vecchia che trova il focolare acceso, giornata che passa uscendo da una zona, Forza, registro dei pannelli
+## dell'HUD, ricette dalla cartella, usura nelle caselle.
 ## timeout 90 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_foundation.gd
 ## Scrive su un file di prova (user://test_foundation/), mai sul salvataggio vero.
 
@@ -18,6 +18,7 @@ var _save: Node
 var _seasons: Node
 var _progress: Node
 var _saga: Node
+var _hearth: Node
 
 
 func _initialize() -> void:
@@ -31,10 +32,12 @@ func _run() -> void:
 	_seasons = root.get_node("Seasons")
 	_progress = root.get_node("Progress")
 	_saga = root.get_node("Saga")
+	_hearth = root.get_node("Hearth")
 	_save.path = SAVE
 	DirAccess.make_dir_recursive_absolute(SAVE.get_base_dir())
 	DirAccess.remove_absolute(SAVE)
 	_calendar()
+	_hearth_and_kings()
 	_levels()
 	_saga_counts()
 	_recipes()
@@ -44,39 +47,61 @@ func _run() -> void:
 	quit(0 if _errors == 0 else 1)
 
 
-## L'anno: prologo, disgelo, fasi nell'ordine giusto, inverno che non finisce da solo, fuoco che apre l'anno nuovo.
+## Il tempo: una giornata a uscita, ogni tanto nevica, il gelo solo nei luoghi freddi.
 func _calendar() -> void:
 	_seasons._load({})
-	_check(not _seasons.begun and _seasons.snow_at(HOME) > 0.5, "partita nuova: prologo con la neve")
-	_check(_seasons.frost_at(PINE) == 0.0, "nel prologo non si gela")
-	_seasons.raise_hearth()
-	_check(_seasons.begun and _seasons.hearth_level == 1 and _seasons.snow_at(HOME) == 0.0, "focolare acceso: disgelo")
-	var seen := []
-	for i in _seasons.year_length():
-		if seen.is_empty() or seen[-1] != _seasons.phase():
-			seen.append(_seasons.phase())
-		if i < _seasons.year_length() - 1:
-			_seasons.pass_day()
-	_check(seen == [0, 1, 2, 3], "fasi in ordine: %s" % [seen])
-	_check(_seasons.trial_open() and _seasons.days_to_winter() == 0, "ultima giornata d'inverno: colle aperto")
-	_seasons.pass_day()
-	_check(_seasons.is_winter() and _seasons.trial_open(), "l'inverno dura finché non si accende il fuoco")
-	_check(_seasons.snow_at(PINE) > 0.4 and _seasons.frost_at(PINE) > 0.0, "d'inverno neve e gelo nel bosco")
-	_check(_seasons.frost_at(HOME) == 0.0, "nella base non si gela")
-	_seasons.light_fire()
-	_check(_seasons.fires == 1 and _seasons.year == 2 and _seasons.day == 1 and _seasons.thaw_day, "fuoco acceso: anno nuovo, disgelo")
-	_seasons.pass_day()
-	_check(not _seasons.thaw_day, "il disgelo dura una giornata")
-	_seasons.call_winter()
-	_check(_seasons.is_winter() and _seasons.phase_day() == 1, "inverno chiamato: prima giornata d'inverno")
-	_check(_seasons.add_wood(25) == 25 and _seasons.pass_day().wood_burnt == 10 and _seasons.hearth_wood == 15, "d'inverno il focolare brucia 10 legna")
-	for i in 3:
+	_check(not _seasons.is_winter() and _seasons.snow_at(HOME) == 0.0, "partita nuova: niente neve")
+	var snowy := 0
+	for i in _seasons.GREEN_DAYS + _seasons.SNOW_DAYS:
+		snowy += int(_seasons.is_winter())
 		_seasons.pass_day()
-	_check(_seasons.hearth_wood == 0 and not _seasons.hearth_lit(), "legna finita: focolare spento")
+	_check(snowy == _seasons.SNOW_DAYS and not _seasons.is_winter(), "nevica %d giornate, poi smette da sola" % snowy)
+	_seasons._load({"days": _seasons.GREEN_DAYS})
+	_check(_seasons.snow_at(PINE) > 0.4 and _seasons.frost_at(PINE) == 0.0, "neve nel bosco, ma non si gela")
+	_seasons._load({})
+
+
+## Il focolare apre stazioni e bauli un gradino alla volta; i re aprono le terre; i sigilli i tumuli.
+func _hearth_and_kings() -> void:
+	_hearth._load({})
+	_progress._load({})
+	_check(_hearth.level == 0 and not _hearth.is_lit(), "partita nuova: focolare spento")
+	var bench: Resource = load("res://data/build/build_workbench.tres")
+	var forge: Resource = load("res://data/build/build_forge.tres")
+	_check(not _hearth.allows(bench), "focolare spento: niente banco")
+	_hearth.raise()
+	_check(_hearth.level == 1 and _hearth.allows(bench) and not _hearth.allows(forge), "acceso: banco sì, fucina no")
+	var chests: int = _hearth.max_chests()
+	while _hearth.can_raise():
+		_hearth.raise()
+	_check(_hearth.next() != null and _hearth.next().king == _progress.KINGS[0], "si ferma dove serve il primo re (gradino %d)" % _hearth.level)
+	_check(_hearth.max_chests() > chests, "col focolare più alto più bauli (%d)" % _hearth.max_chests())
+
+	var far: Resource = load("res://data/places/place_dark_wood.tres")
+	_check(far.kings_needed == 1 and not _progress.is_open(far) and _progress.why_closed(far) != "", "terre arancioni chiuse finché il primo re regna")
+	var runes: int = _progress.runes_earned()
+	_progress.beat_king(_progress.KINGS[0])
+	_progress.beat_king(_progress.KINGS[0])
+	_check(_progress.kings.size() == 1 and _progress.runes_earned() == mini(runes + 1, _progress.runes().size()), "un re conta una volta sola e dà una runa")
+	_check(_progress.open_slots() == 2, "col primo re la seconda casella dei galdr")
+
+	var barrow: Resource = load("res://game/world/world_map/place_data.gd").new()
+	barrow.id = &"place_barrow_test"
+	barrow.kind = 3
+	barrow.difficulty = 1
+	_check(_progress.seals_needed(barrow) == 3 and not _progress.open_barrow(barrow), "tumulo: 3 sigilli, senza non si apre")
+	for i in 4:
+		_progress.add_seal(1)
+	_check(_progress.open_barrow(barrow) and _progress.seals_of(1) == 1 and _progress.seals_needed(barrow) == 1, "aperto con 3, poi ne basta 1")
+	var data: Dictionary = JSON.parse_string(JSON.stringify(_progress._save()))
+	_progress._load({})
+	_progress._load(data)
+	_check(_progress.kings.size() == 1 and _progress.seals_of(1) == 1 and _progress.seals_needed(barrow) == 1, "re e sigilli salvati e riletti")
+	_progress._load({})
+	_hearth._load({})
 
 
 func _levels() -> void:
-	_seasons._load({"begun": true})
 	_progress._load({})
 	_check(_progress.level == 1 and _progress.runes_earned() == 0, "livello 1, nessuna runa")
 	_progress.add(300)   # 100 + 200
@@ -109,36 +134,38 @@ func _recipes() -> void:
 	_check(order == sorted, "ricette in ordine di categoria")
 
 
-## Le parti si salvano e tornano; un salvataggio senza `parts` è di chi ha già giocato: niente prologo.
+## Le parti si salvano e tornano; un salvataggio senza `parts` è di chi ha già giocato: focolare acceso.
 func _saving() -> void:
 	_save.enabled = true
-	_seasons._load({})
-	_seasons.raise_hearth()
+	_hearth._load({"level": 2})
 	_seasons.pass_day()
 	_progress.add(150)
 	_saga.note(&"chest", &"", 4)
 	await process_frame
 	change_scene_to_file("res://game/main/main.tscn")
 	await _ready_main()
-	_check(not _seasons.begun, "partita nuova: tutto da zero (il file non c'è)")
-	_seasons.raise_hearth()
+	_check(not _hearth.is_lit() and _seasons.days == 0, "partita nuova: tutto da zero (il file non c'è)")
+	_check(_main.get_node("Player").inventory.slots.all(func(s: RefCounted) -> bool: return s.item == null), "si parte a mani vuote")
+	_hearth.raise()
 	_seasons.pass_day()
 	_progress.add(150)
 	_saga.note(&"chest", &"", 4)
 	_save.save()
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-	_check(data.parts.seasons.day == 2.0 and data.parts.progress.level == 2.0 and data.parts.saga.tallies["chest:"] == 4.0, "parti scritte nel file")
+	_check(data.parts.seasons.days == 1.0 and data.parts.hearth.level == 1.0 and data.parts.progress.level == 2.0
+			and data.parts.saga.tallies["chest:"] == 4.0, "parti scritte nel file")
 	_seasons._load({})
 	_progress._load({})
 	_saga._load({})
+	_hearth._load({})
 	_save.load_data()
-	_check(_seasons.day == 2 and _seasons.begun and _progress.level == 2 and _saga.tally(&"chest") == 4, "parti rilette dal file")
+	_check(_seasons.days == 1 and _hearth.level == 1 and _progress.level == 2 and _saga.tally(&"chest") == 4, "parti rilette dal file")
 	data.erase("parts")
 	var file := FileAccess.open(SAVE, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data))
 	file.close()
 	_save.load_data()
-	_check(_seasons.begun and _seasons.hearth_level == 1 and _seasons.day == 1, "salvataggio di prima delle stagioni: niente prologo")
+	_check(_hearth.level >= 1, "salvataggio di prima del focolare: lo trova acceso (gradino %d)" % _hearth.level)
 	_save.enabled = false
 
 
@@ -147,6 +174,7 @@ func _in_game() -> void:
 	var hud: Node = _main.get_node("Hud")
 	_progress._load({"level": 5})
 	_check(player.health.max_health == 112.0, "livello 5: 112 di vita (%.0f)" % player.health.max_health)
+	_check(player.power() == 5 and player.power() == _progress.level, "a mani vuote la Forza è il livello")
 	_progress._load({})
 	for panel: StringName in [&"HeroPanel", &"SagaPanel", &"HearthPanel", &"TraderPanel", &"GiftPanel", &"DeathPanel"]:
 		var opened: Control = hud.open_panel(panel)
@@ -156,6 +184,8 @@ func _in_game() -> void:
 	_check(hud.close_panels() and not hud.close_panels(), "chiudi tutto: dice se c'era qualcosa")
 
 	# Usura: la casella mostra quanto resta, il primo slot rapido quello dell'arma in mano
+	player.inventory.add_item(WOOD, 5)
+	player.inventory.add_item(AXE, 1)
 	player.inventory.slots[1].wear = AXE.durability * 0.5 if player.inventory.slots[1].item == AXE else 0.0
 	hud._toggle(hud._inventory, true)
 	await process_frame
@@ -164,17 +194,17 @@ func _in_game() -> void:
 	hud.close_panels()
 
 	# Giornata: passa uscendo da una zona dopo 90 s, una volta sola a visita
-	_seasons._load({"begun": true})
+	_seasons._load({})
 	_main._load_place(PINE)
 	await process_frame
-	var before: int = _seasons.day
+	var before: int = _seasons.days
 	_main._stay = 10.0
 	_main._end_day(false)
-	_check(_seasons.day == before, "uscita dopo 10 s: la giornata non passa")
+	_check(_seasons.days == before, "uscita dopo 10 s: la giornata non passa")
 	_main._stay = 120.0
 	_main._end_day(false)
 	_main._end_day(true)
-	_check(_seasons.day == before + 1, "uscita dopo 2 minuti: passa una giornata, una sola")
+	_check(_seasons.days == before + 1, "uscita dopo 2 minuti: passa una giornata, una sola")
 	var enemies: int = _main.map.get_node("Props/Enemies").get_child_count()
 	_check(enemies >= 3 and enemies <= 7, "prima visita al bosco: pochi nemici (%d)" % enemies)
 

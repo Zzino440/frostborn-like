@@ -4,7 +4,7 @@ extends Resource
 ## gioco (`event` con il suo `target`) fino a `quantity`. Un .tres per obiettivo in data/saga/ e data/requests/.
 
 @export var id: StringName
-@export var chapter := 0                      ## 0 prologo e primo anno, 1 secondo… (richieste: da quale anno compaiono)
+@export var chapter := 0                      ## atto, da 0 (richieste: da quanti re abbattuti in poi compaiono)
 @export var order := 0                        ## posto dentro il capitolo
 @export var title := ""
 @export_multiline var text := ""              ## cosa fare e dove, una riga

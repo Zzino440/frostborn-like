@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/resources/scrap_iron/res_scrap_iron_base_icon_v01.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"res_rune_shard"
+display_name = "Scheggia runica"
+description = "Un pezzo di segno antico: brilla ancora."
+icon = ExtResource("2")
+rarity = 2
+max_stack = 20
+fame = 2
+found = "Guardie dei tumuli nelle terre rosse"

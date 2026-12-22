@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/resources/wood/res_wood_base_icon_v01.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"res_wood_hard"
+display_name = "Legno duro"
+description = "Quercia e frassino del Bosco cupo. Lo taglia solo un'accetta di ferro o migliore."
+icon = ExtResource("2")
+rarity = 1
+max_stack = 20
+fame = 4
+found = "Bosco cupo · Foresta morta"

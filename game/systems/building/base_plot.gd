@@ -3,7 +3,7 @@ extends Marker3D
 ## Recinto della base (docs/gameplay.md → "Costruzione della base"): griglia di `cells`×`cells` caselle da CELL m
 ## centrata su questo nodo, alla sua quota (radura spianata da bake_base_draft.gd --plot).
 ## Pavimenti sulle caselle, muri sui bordi (N = lato a -Z della casella, W = lato a -X) con un pavimento accanto,
-## bauli su una casella con pavimento (spot Vector3i(x, z, SPOT_CHEST), verso 0–3 di 90°, al massimo MAX_CHESTS),
+## bauli su una casella con pavimento (spot Vector3i(x, z, SPOT_CHEST), verso 0–3 di 90°, al massimo Hearth.max_chests()),
 ## stazioni (banco, fucina) su una casella libera, una per tipo (spot Vector3i(x, z, SPOT_STATION), verso come i bauli).
 ## La scelta di casella e bordo è matematica di griglia sul piano del recinto, non fisica.
 ## Stato salvato da SaveGame (parte `base`): pezzi {piece, cell, edge, data}; `data` terrà il contenuto dei bauli.
@@ -20,7 +20,6 @@ const FLOOR_TOP := 0.03          ## i pezzi stanno su questa quota sopra il nodo
 const EDGE_N := 0
 const EDGE_W := 1
 const SPOT_CHEST := 2            ## terza componente dello spot di un baule: Vector3i(x, z, SPOT_CHEST)
-const MAX_CHESTS := 4
 const SPOT_STATION := 3          ## terza componente dello spot di una stazione
 const PIECE_DIR := "res://data/build/"
 const PLAYER_RADIUS := 0.3       ## capsula del PG: un pezzo non si costruisce sopra di lui
@@ -201,7 +200,8 @@ func _check_grid(piece: BuildPieceData, spot: Variant) -> String:
 			return "Serve un pavimento"
 		if stations.has(Vector3i(cell.x, cell.y, SPOT_STATION)):
 			return "Occupato"
-		return "Massimo %d bauli" % MAX_CHESTS if chests.size() >= MAX_CHESTS else ""
+		var most := Hearth.max_chests()   # di più col focolare più alto (docs/progression.md)
+		return "Massimo %d bauli" % most if chests.size() >= most else ""
 	if piece.kind == BuildPieceData.Kind.STATION:
 		var cell := Vector2i(spot.x, spot.y)
 		if not in_plot(cell):

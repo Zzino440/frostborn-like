@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/enemies/enemy.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/combat/health.gd" id="2"]
+[ext_resource type="Resource" path="res://data/enemies/enemy_undead_guard.tres" id="3"]
+[ext_resource type="Script" path="res://game/world/enemies/humanoid_model.gd" id="4"]
+[ext_resource type="Script" path="res://game/player/character_appearance.gd" id="5"]
+[ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_profile.tres" id="6"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_short_model_v02.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/beard/char_beard_boxed_model_v02.glb" id="8"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="9"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_warden.tres" id="10"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_warden.tres" id="11"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_coat_warden.tres" id="13"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_bracers_warden.tres" id="14"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_axe_war.tres" id="12"]
+[ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_enemy.tres" id="mm_icon"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.35
+height = 1.5
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("5")
+body = ExtResource("6")
+hair = ExtResource("7")
+beard = ExtResource("8")
+hair_color = Color(0.85, 0.87, 0.9, 1)
+skin_color = Color(0.5, 0.58, 0.52, 1)
+
+[node name="UndeadGuard" type="CharacterBody3D" groups=["enemies"]]
+script = ExtResource("1")
+data = ExtResource("3")
+clip_idle = &"idle"
+clip_run = &"run"
+clip_walk = &"walk"
+clip_dead = &"death"
+clip_idle_call = &""
+run_clip_speed = 3.2
+walk_clip_speed = 2.22
+run_step_times = PackedFloat32Array(0.06, 0.42)
+walk_step_times = PackedFloat32Array(0.06, 0.43)
+wander_radius = 5.0
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("4")
+wear = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11"), ExtResource("13"), ExtResource("14")])
+wear_tint = Color(0.55, 0.62, 0.55, 1)
+eye_glow = Color(0.35, 0.8, 1, 1)
+weapon = ExtResource("12")
+appearance = SubResource("look")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("shape")
+
+[node name="MapMarker" type="Node3D" parent="."]
+script = ExtResource("mm_script")
+icon = ExtResource("mm_icon")

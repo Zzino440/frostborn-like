@@ -1,5 +1,5 @@
 extends ScreenPanel
-## Dono del disgelo: se ne sceglie uno, per sempre (docs/winter.md).
+## La forza di un re abbattuto: se ne sceglie una fra le sue, per sempre (docs/progression.md → «I re»).
 
 
 func _refresh() -> void:

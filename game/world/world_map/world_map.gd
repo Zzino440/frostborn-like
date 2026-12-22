@@ -2,8 +2,8 @@ class_name WorldMap
 extends Node3D
 ## Mappa del mondo (docs/world.md → «Mappa del mondo: decisioni della prima versione»): un plastico con i luoghi fissi.
 ## Si apre entrando nella nebbia ai bordi di una mappa. Toccando un altro luogo lo si seleziona (anello a terra nel colore
-## della difficoltà, scheda in basso con nome, difficoltà, tempo di viaggio e «Viaggia»; le zone non ancora costruite hanno
-## «In arrivo» spento); «Viaggia» fa partire il viaggio (qualche secondo: il medaglione «Tu» scorre su un sentiero di
+## della difficoltà, scheda in basso con nome, difficoltà, tempo di viaggio, Forza consigliata e «Viaggia»; un luogo ancora
+## chiuso dice cosa lo apre, `Progress.is_open`); «Viaggia» fa partire il viaggio (qualche secondo: il medaglione «Tu» scorre su un sentiero di
 ## frecce che si accendono, con sopra quanto manca); arrivati si apre da sola la modale con
 ## descrizione, risorse ed «Entra». «Torna» (solo finché non si è viaggiato) rimette nella
 ## mappa da cui si è usciti. Trascinare sposta la vista, pinch e rotella fanno lo zoom.
@@ -20,6 +20,7 @@ const ROUTE_COLOR := Color(0.95, 0.93, 0.89)
 const TOKEN_OFFSET := Vector3(0, 0, 2.6)   ## il medaglione sta davanti al modellino (verso la camera), non sopra
 
 var current: PlaceData          ## dove si trova il PG: main lo imposta prima di metterla in scena
+var power := 0                  ## Forza del PG (Player.power), da confrontare con quella dei luoghi
 var resumed := false            ## riavvio dopo una chiusura in zona: si apre con la modale del luogo («Entra»)
 
 var _origin: PlaceData
@@ -146,9 +147,13 @@ func _select(place: WorldPlace) -> void:
 	_camera.focus = place.position
 	%SelName.text = data.title
 	%SelName.add_theme_color_override(&"font_color", data.color())
-	%SelInfo.text = "%s · ~%d s" % [data.summary(), roundi(_duration(_route_curve(_here, place)))]
-	%TravelButton.disabled = not data.is_open()
-	%TravelButton.text = "Viaggia" if data.is_open() else "In arrivo"
+	var open := Progress.is_open(data)
+	%SelInfo.text = "%s · ~%d s" % [data.summary(), roundi(_duration(_route_curve(_here, place)))] if open else Progress.why_closed(data)
+	%SelPower.visible = open and data.power > 0
+	%SelPower.text = "Forza consigliata %d · la tua %d" % [data.power, power]
+	%SelPower.add_theme_color_override(&"font_color", PlaceData.power_color(power, data.power))
+	%TravelButton.disabled = not open
+	%TravelButton.text = "Viaggia" if open else "Chiuso" if data.is_open() else "In arrivo"
 	%Selection.show()
 
 
@@ -163,7 +168,7 @@ func _deselect() -> void:
 
 
 func _on_travel_pressed() -> void:
-	if _selected and _selected.place.is_open() and not _traveling:
+	if _selected and Progress.is_open(_selected.place) and not _traveling:
 		var to := _selected
 		_deselect()
 		_travel(to)

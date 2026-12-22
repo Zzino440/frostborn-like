@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="scrap"]
+
+[sub_resource type="Resource" id="swing"]
+script = ExtResource("2")
+damage = 26.0
+reach = 1.8
+arc_deg = 100.0
+lunge = 0.0
+hitstop = 0.0
+
+[resource]
+script = ExtResource("1")
+id = &"enemy_raider"
+biped = true
+display_name = "Predone"
+max_health = 140.0
+bar_height = 2.1
+speed = 2.9
+detect_range = 10.0
+leash_range = 25.0
+attack = SubResource("swing")
+attack_interval = 2.4
+windup = 0.43
+drops = Dictionary[ExtResource("6"), int]({
+ExtResource("scrap"): 1
+})

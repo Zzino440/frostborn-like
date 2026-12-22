@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="bone"]
+
+[sub_resource type="Resource" id="swing"]
+script = ExtResource("2")
+damage = 40.0
+reach = 2.1
+arc_deg = 120.0
+lunge = 0.0
+hitstop = 0.0
+
+[resource]
+script = ExtResource("1")
+id = &"enemy_undead_guard"
+biped = true
+display_name = "Guardiano caduto"
+max_health = 260.0
+bar_height = 2.15
+speed = 2.4
+detect_range = 9.0
+leash_range = 25.0
+attack = SubResource("swing")
+attack_interval = 3.4
+windup = 0.76
+drops = Dictionary[ExtResource("6"), int]({
+ExtResource("bone"): 3
+})

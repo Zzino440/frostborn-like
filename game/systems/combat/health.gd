@@ -8,7 +8,7 @@ signal died
 signal health_changed(health: float, max_health: float)  ## dopo ogni colpo o reset (barra della vita)
 
 const MAX_REDUCTION := 0.75            ## la riduzione danni non supera il 75%, qualunque cosa si indossi
-const MAX_FROST := 0.6                 ## il gelo non prende più del 60% della vita massima: da solo non uccide mai
+const MAX_FROST := 0.5                 ## il gelo non prende più di metà della vita massima: da solo non uccide mai
 
 @export var max_health := 100.0
 ## Protezione di chi lo possiede (per il PG: dall'equipaggiamento). 0 = colpo pieno.
@@ -22,7 +22,7 @@ const MAX_FROST := 0.6                 ## il gelo non prende più del 60% della 
 
 var health := max_health
 var invulnerable := false              ## nessun danno (scudo d'ingresso del PG nelle zone, schivata)
-## Gelo (docs/progression.md → «Il gelo»): frazione della vita massima, dal fondo della barra, che non si può usare finché
+## Gelo dei luoghi freddi (docs/progression.md → «Le terre»): frazione della vita massima, dal fondo della barra, che non si può usare finché
 ## non ci si scalda. Toglie la vita che ci sta sopra ma non uccide.
 var frost := 0.0:
 	set(value):

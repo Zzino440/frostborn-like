@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="d0"]
+[ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="d1"]
+
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("2")
+damage = 46.0
+reach = 2.4
+arc_deg = 90.0
+lunge = 0.0
+hitstop = 0.0
+
+[resource]
+script = ExtResource("1")
+id = &"enemy_bear"
+display_name = "Orso"
+rank = 0
+fame = 70
+biped = false
+max_health = 320.0
+bar_height = 2.0
+speed = 3.4
+detect_range = 10.0
+leash_range = 25.0
+attack = SubResource("blow")
+attack_interval = 2.6
+windup = 0.5
+drops = Dictionary[ExtResource("6"), int]({
+ExtResource("d0"): 2,
+ExtResource("d1"): 2
+})

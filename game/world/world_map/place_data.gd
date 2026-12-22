@@ -4,11 +4,11 @@ extends Resource
 ## La posizione sul plastico e il modellino stanno nella scena della mappa del mondo (luoghi fissi, messi a mano).
 
 enum Difficulty { NONE, EASY, MEDIUM, HARD }   ## NONE = la base; poi verde, arancione, rossa
-enum Kind { BASE, FOREST, ROCKY }
+enum Kind { BASE, FOREST, ROCKY, BARROW }   ## in coda: i .tres salvano il numero
 
 const DIFFICULTY_NAMES := ["", "Facile", "Impegnativa", "Pericolosa"]
 const DIFFICULTY_COLORS := [Color(0.95, 0.93, 0.89), Color("7fae5a"), Color("e3a24a"), Color("d45a4a")]
-const KIND_NAMES := ["Base", "Bosco", "Roccioso"]
+const KIND_NAMES := ["Base", "Bosco", "Roccioso", "Tumulo"]
 
 @export var id: StringName
 @export var title := ""
@@ -19,8 +19,10 @@ const KIND_NAMES := ["Base", "Bosco", "Roccioso"]
 @export var difficulty := Difficulty.NONE
 @export var kind := Kind.BASE
 @export var unlock := ""                  ## cosa serve per arrivarci, scritto nella scheda del plastico (vuota = niente)
-@export var fires_needed := 0             ## fuochi di vetta accesi che servono per raggiungerlo (Seasons.is_open)
-@export_range(0.0, 1.0) var cold := 0.0   ## freddo di suo, in ogni stagione (vette): neve e gelo di base (Seasons.snow_at)
+@export var kings_needed := 0             ## re dei tumuli da abbattere prima di poterci andare (Progress.is_open)
+@export var power := 0                    ## Forza consigliata (Player.power), scritta nella scheda; non chiude niente
+@export var king: StringName              ## tumuli: chi ci sta in fondo
+@export_range(0.0, 1.0) var cold := 0.0   ## freddo di suo, sempre (vette): neve e gelo (Seasons.snow_at, frost_at)
 
 
 ## Si può entrare: la mappa esiste (le zone non ancora costruite non ce l'hanno).
@@ -30,6 +32,11 @@ func is_open() -> bool:
 
 func color() -> Color:
 	return DIFFICULTY_COLORS[difficulty]
+
+
+## Colore del confronto tra la Forza che si ha e quella consigliata: verde, ambra (sotto fino a un quarto), rosso.
+static func power_color(have: int, wanted: int) -> Color:
+	return DIFFICULTY_COLORS[1 if have >= wanted else 2 if have >= wanted * 0.75 else 3]
 
 
 ## «Facile · Bosco» (la base: solo «Base»).
