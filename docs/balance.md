@@ -177,6 +177,8 @@ Secondi di lavoro attivo. La visita intera conta giacimenti, alberi pregiati, pi
 
 La **Fama** di un baule scende da 25 a 15 e le tre richieste dei corvi sui bauli ne chiedono uno in più (3, 4 e 4): con più bauli in giro, livelli e richieste vanno al passo di prima.
 
+Giocatore automatico, primo atto (4 partite prima, 6 dopo; minuti di gioco): fucina a 15,5 → 14,8, livello 8 a 16,7 → 15,2 (−9%); il livello 9 solo in 2 partite, 20,7 → 18,3 (−12%). Le partite variano molto tra loro: è un'indicazione, non una misura. Ferro, set e re non misurati così: da rivedere giocando.
+
 ## Come si tara un contenuto nuovo
 
 1. Risorsa grezza nuova → prezzo in `PRICES` (da colpi, scarsità della zona, rischio).

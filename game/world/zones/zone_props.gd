@@ -35,6 +35,7 @@ const CHEST_GUARDED := preload("res://game/world/zones/chests/chest_guarded.tscn
 const CHEST_HIDDEN := preload("res://game/world/zones/chests/chest_hidden.tscn")
 const SACK := preload("res://game/world/zones/chests/sack_lost.tscn")
 const GUARD := &"chest_guard"   ## segno di un nemico che sta a guardia di un baule
+const WAY_WIDTH := 0.7    ## raggio sgombro davanti a un baule
 const LEARNING := 2       ## prime visite al Bosco di pini: niente baule sorvegliato, due semplici
 const RUBBLE := preload("res://assets/environment/rocks/limestone/rock_limestone_base_model_v03.glb")
 const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
@@ -124,6 +125,7 @@ var _open := {}                       ## con le rupi: quadrati da 1 m dove si ar
 var _groves := FastNoiseLite.new()
 var _boulders: Array[Vector3] = []    ## punto di ogni masso
 var _boulder_r := PackedFloat32Array()   ## e il suo raggio a terra
+var _ways: Array[Vector3] = []        ## davanti ai bauli, da tenere sgombro: un albero nel varco di una capanna lo chiuderebbe
 var _ruins: Array[Node3D] = []
 var _posts: Array[Marker3D] = []      ## posti di guardia dei luoghi unici
 var _leveled := false                 ## qualche luogo unico ha spianato il terreno
@@ -613,6 +615,8 @@ func _add_chest(ruin: Node3D, rng: RandomNumberGenerator, data: Terrain3DData, k
 	chest.global_position.y = Ground.height(data, chest.global_position)
 	chest.dress(kind)
 	chest.fill(found.items, found.worn)
+	for k in 3:
+		_ways.append(chest.global_position + chest.global_basis.z * 1.3 * (k + 1))
 
 
 ## Fuocherello spento accanto alla rovina, fuori dai muri, dal baule e dagli altri oggetti; braci a caso tra un fuoco e l'altro.
@@ -900,6 +904,9 @@ func _near(p: Vector3, spots: Array[Vector3], radius: float) -> bool:
 func _blocked(p: Vector3, margin: float) -> bool:
 	for i in _boulders.size():
 		if _flat(_boulders[i] - p) < _boulder_r[i] + margin:
+			return true
+	for way in _ways:
+		if _flat(way - p) < WAY_WIDTH + margin:
 			return true
 	if _open.is_empty():
 		return false

@@ -29,7 +29,7 @@ hit_heavy.ogg
 Il tonfo di leonelmail (504626) + quello di courtneyeck (673424).
 
 song_learned.ogg
-"Tibetan bowl 1.wav" di trigramaton (https://freesound.org/s/626946/), tono 0,75, eco.
+"Tibetan bowl 1.wav" di trigramaton (https://freesound.org/s/626946/), tono 0,75, eco. Anche alla prima apertura di un baule con dentro qualcosa di raro (ruin_chest.gd).
 
 eat_bite.ogg
 "Crispy bite" di JoMungus (https://freesound.org/s/718593/).
