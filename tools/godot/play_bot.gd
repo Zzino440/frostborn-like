@@ -58,6 +58,7 @@ var _started_ms := 0
 var _station_script: GDScript
 var _unix_start := 0.0
 var _goal_text := ""
+var _signs: Array = []           ## avvisi a terra dei colpi annunciati (Telegraph)
 var _loading := false
 var _pending := {}               ## ItemData → quanti ne stanno facendo le stazioni di casa mentre si è fuori
 
@@ -124,6 +125,9 @@ func _tick() -> void:
 
 
 func _listen() -> void:
+	node_added.connect(func(node: Node) -> void:
+		if node is MeshInstance3D and node.has_signal(&"landed"):
+			_signs.append(node))
 	var events: GDScript = load("res://game/systems/events/game_events.gd")
 	_progress.level_up.connect(func(level: int) -> void:
 		_mark("livello %d" % level)
@@ -967,8 +971,10 @@ func _flat_threat() -> float:
 	return _flat(enemy.global_position) if enemy else INF
 
 
+## Avvisi a terra ancora da scoppiare (li raccoglie `node_added`: cercarli nella scena a ogni fotogramma costa troppo).
 func _warnings() -> Array:
-	return _main.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.has_method(&"covers") and n.has_signal(&"landed"))
+	_signs = _signs.filter(func(sign: Variant) -> bool: return is_instance_valid(sign) and sign.is_inside_tree())
+	return _signs
 
 
 func _heal() -> bool:

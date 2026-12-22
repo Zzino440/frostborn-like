@@ -7,7 +7,9 @@ const HOWL := preload("res://game/world/enemies/sounds/wolf_howl.tres")
 const ICON := preload("res://assets/third_party/game_icons/wolf_howl.svg")
 const HOWL_AFTER := 5.0                ## dall'arma in mano all'ululato (s)
 const RUN_AFTER := 3.0                 ## dall'ululato alla corsa del primo
-const SECOND_AFTER := 25.0             ## l'altro arriva quando il primo cade, o dopo questi secondi
+const SECOND_AFTER := 45.0             ## l'altro arriva quando il primo cade, o dopo questi secondi
+const BREATH := 20.0                   ## caduto il primo, si riprende fiato: al massimo questi secondi…
+const BREATH_HEALTH := 0.7             ## …o finché la vita non torna a questa quota
 
 @export var enemies: Node3D
 
@@ -67,6 +69,11 @@ func _look() -> void:
 			return
 		var waited := 0.0
 		while waited < SECOND_AFTER and is_instance_valid(wolf) and wolf.state != Enemy.State.DEAD:
+			_timer.start(0.5)
+			await _timer.timeout
+			waited += 0.5
+		waited = 0.0
+		while waited < BREATH and is_instance_valid(_player) and _player.health.health < _player.health.max_health * BREATH_HEALTH:
 			_timer.start(0.5)
 			await _timer.timeout
 			waited += 0.5
