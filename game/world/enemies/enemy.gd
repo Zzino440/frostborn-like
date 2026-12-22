@@ -262,6 +262,11 @@ func _physics_process(delta: float) -> void:
 				_move(to_home, data.speed * return_speed, delta)
 
 
+## La mappa cambia a metà scontro (il PG è morto mentre il re colpiva): la barra grande non resta appesa a casa.
+func _exit_tree() -> void:
+	_end_fight(false)
+
+
 func _set_state(value: State) -> void:
 	if value == State.CHASE and state in [State.IDLE, State.RETURN, State.WANDER]:
 		_play(data.alert_sound, self)   # ti ha visto: ringhia e parte

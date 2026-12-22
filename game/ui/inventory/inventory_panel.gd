@@ -91,7 +91,9 @@ func _ready() -> void:
 	%Preview.texture = %Viewport.get_texture()
 	%Preview.resized.connect(_fit_preview)
 	resized.connect(_fit_slots)
-	_description.custom_minimum_size.y = _description.get_line_height() * 2 + _description.get_theme_constant(&"line_spacing")   # sempre alta due righe: le caselle non cambiano misura scegliendo un oggetto (il testo intero è nella scheda a pressione lunga)
+	# Sempre alta tre righe, quanto la descrizione più lunga: le caselle non cambiano misura scegliendo un oggetto, e cosa fa un
+	# cibo o uno zaino (scritto per ultimo) si legge senza la pressione lunga.
+	_description.custom_minimum_size.y = _description.get_line_height() * 3 + _description.get_theme_constant(&"line_spacing") * 2
 	get_tree().root.size_changed.connect(_fit_preview)
 	_fit_preview.call_deferred()
 	visibility_changed.connect(_on_visibility_changed)

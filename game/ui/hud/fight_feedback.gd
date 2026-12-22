@@ -25,6 +25,7 @@ func _ready() -> void:
 	_border.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_border.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_border.modulate = Color(RED, 0.0)
+	_border.z_index = -1              # sotto la vita e i pulsanti: il rosso non copre quello che serve leggere proprio adesso
 	_border.hide()
 	add_child(_border)
 	set_process(false)

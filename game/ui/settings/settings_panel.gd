@@ -172,7 +172,6 @@ func _choice(box: HBoxContainer, labels: Array, on_pick: Callable) -> Array[Butt
 		b.theme_type_variation = &"ChoiceButton"   # acceso = cornice chiara (slot_selected del tema)
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(120, ROW)
-		b.add_theme_font_size_override(&"font_size", 18)
 		b.pressed.connect(on_pick.bind(i))
 		box.add_child(b)
 		buttons.append(b)

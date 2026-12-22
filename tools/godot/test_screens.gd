@@ -1,0 +1,253 @@
+extends SceneTree
+## Prova headless delle misure della UI (art/style-guide.md → «Interfaccia»): ogni pannello, coi dati di una partita avanzata (35
+## caselle, tutte le ricette, tre re caduti), su tre schermi (16:9, 20:9, 4:3). Niente testo sotto 19 px, niente pulsante sotto
+## 64 px da toccare (disegnato più basso = `RoomyButton`), niente testo tagliato, niente fuori dallo schermo.
+## Un pannello nuovo entra da solo se è uno `ScreenPanel` figlio di `Hud/Root`; se ha bisogno di dati si aggiunge in `_views`.
+## Uso: godot --headless --fixed-fps 60 --path . --script tools/godot/test_screens.gd → SCREENS ok
+
+const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1024, 768)]
+const MIN_TEXT := 19
+const MIN_TOUCH := 64.0
+const DEBUG := ["Cheat", "CheatPanel", "DebugOverlay"]     ## solo nelle build di prova
+
+var _fails := 0
+var _problems := {}                    ## problema → dove si è visto la prima volta
+var _views := 0
+var _main: Node
+var _hud: Node
+var _player: Node
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_fails += 1
+	print("%s %s" % ["  ok  " if ok else "  NO  ", what])
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await process_frame
+
+
+func _run() -> void:
+	root.size = SIZES[0]
+	root.get_node(^"SaveGame").enabled = false
+	root.get_node(^"Saga").plays_scenes = false
+	change_scene_to_file("res://game/main/main.tscn")
+	while current_scene == null or current_scene.name != "Main":
+		await process_frame
+	_main = current_scene
+	_hud = _main.get_node(^"Hud")
+	_player = _main.get_node(^"Player")
+	while _main.get_node(^"LoadingScreen").visible:
+		await process_frame
+	_late_game()
+	await _frames(3)
+
+	await _look(_hud.get_node(^"Root"), "HUD")
+	await _bag()
+	await _crafting()
+	await _stations()
+	await _build()
+	await _panels()
+	await _world_map()
+
+	for problem: String in _problems:
+		print("       %s: %s" % [_problems[problem], problem])
+	_check(_problems.is_empty(), "%d schermate a tre misure: testi interi e leggibili, pulsanti da toccare, tutto nello schermo" % _views)
+	print("SCREENS ok" if _fails == 0 else "SCREENS: %d errori" % _fails)
+	quit(0 if _fails == 0 else 1)
+
+
+## Livello 24, tre re caduti, focolare 6, zaino da 35 caselle con pile grandi e addosso l'outfit più alto.
+func _late_game() -> void:
+	root.get_node(^"Progress")._load({"level": 24, "fame": 1210, "kings": ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"],
+			"songs": ["galdr_flame", "galdr_stoneskin"], "slots": ["galdr_flame", "galdr_stoneskin"], "carved": ["rune_fehu", "rune_tiwaz"],
+			"gifts": ["gift_hunter_1", "gift_smith_2", "gift_frost_1"], "seals": {"1": 4, "2": 1, "3": 3}, "firsts": ["place:place_dark_wood", "open:place_barrow_frost"]})
+	root.get_node(^"Hearth")._load({"level": 6})
+	_player.inventory.clear()
+	_player.inventory.grow_to(35)
+	for path: String in ["weapons/weapon_axe_runekeeper", "tools/tool_axe_hard", "consumables/con_stew_hunter"]:
+		_player.inventory.add_item(load("res://data/items/%s.tres" % path))
+	for id: String in ["wood_base", "stone_base", "plank_base", "ingot_iron_base", "leather_base", "silver_barrow", "ore_iron_base", "hide_wolf"]:
+		_player.inventory.add_item(load("res://data/items/resources/res_%s.tres" % id), 57)
+	_player.hold_item(load("res://data/items/weapons/weapon_sword_runekeeper.tres"))
+
+
+# --- schermate ---------------------------------------------------------------------------------------------------------------
+
+func _bag() -> void:
+	_hud._toggle(_hud._inventory, true)
+	await _look(_hud._inventory, "Zaino")
+	# Ogni oggetto del gioco nelle righe della descrizione.
+	var text: Label = _hud._inventory.get_node(^"%ItemDescription")
+	root.size = SIZES[0]
+	await _frames(3)
+	for path in _files("res://data/items"):
+		var item := load(path) as ItemData
+		if item == null or "_archivio" in path:
+			continue
+		text.text = item.description
+		if text.get_line_count() > text.max_lines_visible:
+			_problems["descrizione di %d righe su %d: %s" % [text.get_line_count(), text.max_lines_visible, item.display_name]] = "Zaino"
+	_hud.close_panels()
+
+
+func _crafting() -> void:
+	_hud._open_crafting()
+	for tab: int in _hud._crafting._tabs:
+		_hud._crafting._on_tab(tab)
+		await _look(_hud._crafting, "Crafting %d" % tab)
+	_hud.close_panels()
+
+
+func _stations() -> void:
+	var plot: Node = _main.map.get_node(^"BasePlot")
+	for id: String in ["build_forge", "build_cauldron", "build_rune_altar"]:
+		var piece: BuildPieceData = load("res://data/build/%s.tres" % id)
+		var where := Vector3i(-1, 0, 0)
+		for i in 144:
+			if where.x < 0 and plot.check(piece, Vector3i(i % 12, i / 12, 3)) == "":
+				where = Vector3i(i % 12, i / 12, 3)
+		_check(where.x >= 0, "un posto nella base per %s" % piece.display_name)
+		if where.x < 0:
+			continue
+		plot.place(piece, where)
+		var node: Node3D = plot.node_at(where)
+		_player.global_position = node.global_position + Vector3(0.0, 0.1, 1.2)
+		await _frames(2)
+		_hud._open_loot(node.get_node(^"Loot"))
+		if _hud._station.visible:
+			await _look(_hud._station, piece.display_name)
+			_hud._station._show_recipes()
+			await _look(_hud._station, piece.display_name + ", ricette")
+		else:
+			await _look(_hud._crafting, piece.display_name)
+		_hud.close_panels()
+		plot.stations.erase(where)
+		node.queue_free()
+		await _frames(2)
+
+
+func _build() -> void:
+	_player.global_position = _main.map.get_node(^"BasePlot").global_position + Vector3(3.0, 0.2, 4.0)
+	_hud._toggle(_hud._build, true)
+	for tab in 2:
+		_hud._build._on_tab(tab)
+		await _look(_hud._build, "Costruzione %d" % tab)
+	_hud.close_panels()
+
+
+## Gli altri a tutto schermo, con ogni linguetta che hanno.
+func _panels() -> void:
+	for panel: Control in _hud._screens:
+		if panel in [_hud._inventory, _hud._crafting, _hud._station, _hud._loot]:
+			continue
+		var gifts: Array = root.get_node(^"Progress").gifts
+		var taken := gifts.duplicate()
+		if panel.name == &"GiftPanel":
+			gifts.clear()                          # un re caduto con la forza ancora da scegliere
+		_hud._toggle(panel, true)
+		if panel.name == &"DeathPanel":
+			panel.tell(load("res://data/places/place_iron_peaks.tres"),
+					_player.inventory.slots.filter(func(s: Inventory.Slot) -> bool: return not s.is_empty()).map(func(s: Inventory.Slot) -> Array: return s.to_save()), 40)
+		var tabs := panel.find_children("*", "Button", true, false).filter(func(b: Button) -> bool:
+			return b.is_visible_in_tree() and b.get_parent().name == &"Header")      # le linguette stanno nella testata
+		await _look(panel, panel.name)
+		for tab: Button in tabs:
+			tab.pressed.emit()
+			await _look(panel, "%s, %s" % [panel.name, tab.text])
+		_hud.close_panels()
+		gifts.assign(taken)
+
+
+func _world_map() -> void:
+	_main._show_world_map(false)
+	await _frames(8)
+	var map: Node = _main._world_map
+	var ui: Node = map.get_node(^"UI")
+	await _look(ui, "Mappa del mondo")
+	for spot: Node3D in map.get_node(^"Places").get_children():
+		if spot != map._here:
+			map._select(spot)
+			await create_timer(0.6).timeout
+			await _look(ui, "Mappa, " + spot.place.title, [SIZES[0], SIZES[2]])
+	map._deselect()
+	for spot: Node3D in map.get_node(^"Places").get_children():
+		map._here = spot
+		map._open_modal()
+		await _look(map.get_node(^"%Modal"), "Finestra del viaggio, " + spot.place.title)
+		map.get_node(^"%Modal").hide()
+
+
+# --- controllo ---------------------------------------------------------------------------------------------------------------
+
+func _look(top: Node, where: String, sizes := SIZES) -> void:
+	_views += 1
+	for size: Vector2i in sizes:
+		root.size = size
+		await _frames(3)
+		_lint(top, "%s a %d×%d" % [where, size.x, size.y])
+
+
+func _lint(top: Node, where: String) -> void:
+	var screen := Rect2(Vector2.ZERO, root.get_visible_rect().size).grow(1.0)
+	for c: Control in top.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree() or c.modulate.a < 0.05 or String(c.name) in DEBUG or String(c.get_parent().name) in DEBUG:
+			continue
+		var rect := c.get_global_rect()
+		var clipped := _clipped(c)
+		if (c is Label or c is Button) and c.text.strip_edges() != "":
+			var text: String = c.text.left(40).replace("\n", " / ")
+			var font_size := c.get_theme_font_size(&"font_size")
+			if font_size < MIN_TEXT:
+				_note(where, "testo a %d px «%s» (%s)" % [font_size, text, c.name])
+			if not clipped and not screen.encloses(rect):
+				_note(where, "fuori dallo schermo «%s» (%s)" % [text, c.name])
+			if c is Label and _cut(c, font_size):
+				_note(where, "testo tagliato «%s» (%s)" % [text, c.name])
+			if c is Button and c.get_minimum_size().x > rect.size.x + 1.0:
+				_note(where, "pulsante stretto «%s» (%s)" % [text, c.name])
+		if c is BaseButton and c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			if not c is RoomyButton and minf(rect.size.x, rect.size.y) < MIN_TOUCH - 0.5:
+				_note(where, "da toccare %d×%d «%s» (%s)" % [rect.size.x, rect.size.y, c.get(&"text"), c.name])
+			if not clipped and not screen.encloses(rect):
+				_note(where, "pulsante fuori dallo schermo (%s)" % c.name)
+
+
+## Il testo non ci sta: a capo oltre le righe visibili, o più largo della sua riga.
+func _cut(label: Label, font_size: int) -> bool:
+	if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+		return label.get_line_count() > label.get_visible_line_count()
+	var shown := label.text.to_upper() if label.uppercase else label.text
+	var width := label.get_theme_font(&"font").get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	return width > label.size.x + 1.5
+
+
+## Dentro qualcosa che scorre: può stare oltre il bordo.
+func _clipped(c: Control) -> bool:
+	var up := c.get_parent()
+	while up and up != root:
+		if up is ScrollContainer or (up is Control and up.clip_contents):
+			return true
+		up = up.get_parent()
+	return false
+
+
+func _note(where: String, problem: String) -> void:
+	if not _problems.has(problem):
+		_problems[problem] = where
+
+
+func _files(dir: String) -> Array[String]:
+	var out: Array[String] = []
+	for file in DirAccess.get_files_at(dir):
+		if file.ends_with(".tres"):
+			out.append(dir.path_join(file))
+	for sub in DirAccess.get_directories_at(dir):
+		out.append_array(_files(dir.path_join(sub)))
+	return out

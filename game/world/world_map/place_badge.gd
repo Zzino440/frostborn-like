@@ -13,8 +13,8 @@ const SACK := preload("res://data/map_icons/map_icon_sack.tres")
 const BRONZE := Color("c9ab74")
 const CREAM := Color("e9dfc6")
 const SIZE := 52.0
-const TITLE := Vector2(172.0, 64.0)    ## mezza larghezza e fondo della targa «Mappa del mondo» (px): i segnalini le stanno sotto
 const SIZE_HERE := 64.0
+const EDGE := 48.0              ## pixel: un luogo appena fuori dallo schermo tiene il segnalino sul bordo, più lontano no (lì si ammucchierebbero)
 
 var place: PlaceData
 
@@ -66,7 +66,7 @@ func _init(data: PlaceData) -> void:
 	_soon.text = BarrowCard.state(data) if barrow else "Chiuso" if data.is_open() else "In arrivo"
 	_soon.uppercase = true
 	_soon.theme_type_variation = &"DimLabel"
-	_soon.add_theme_font_size_override(&"font_size", 19 if barrow else 14)
+	_soon.add_theme_font_size_override(&"font_size", 19)
 	_soon.add_theme_color_override(&"font_color", Color("f1ede4"))
 	_soon.add_theme_color_override(&"font_outline_color", Color(0.03, 0.035, 0.045, 0.9))
 	_soon.add_theme_constant_override(&"outline_size", 6)
@@ -159,13 +159,16 @@ func light_up() -> void:
 	tween.tween_property(_medal, ^"scale", Vector2.ONE, 0.6)
 
 
-## Il punto in basso al centro del segnalino sta su `at` (pixel dello schermo), tenuto dentro lo schermo e fuori dai riquadri
-## `taken` (il titolo in alto, «Torna» in basso), che lo coprirebbero.
+## Il punto in basso al centro del segnalino sta su `at` (pixel dello schermo), tenuto dentro lo schermo con la riga sotto la
+## targa e fuori dai riquadri `taken` (il titolo in alto, «Torna» in basso); un luogo ben fuori dallo schermo non si mostra.
 func place_at(at: Vector2, taken: Array[Rect2] = []) -> void:
 	var screen := get_viewport_rect().size
+	visible = Rect2(Vector2.ZERO, screen).grow(EDGE).has_point(at)
+	if not visible:
+		return
 	var half := _box.size.x * 0.5
 	var tail := _soon.size.y if _soon.visible else 0.0   # la scritta appesa sotto la targa
-	position = Vector2(clampf(at.x, half + 8.0, screen.x - half - 8.0), maxf(at.y, _box.size.y + 8.0))
+	position = Vector2(clampf(at.x, half + 8.0, screen.x - half - 8.0), clampf(at.y, _box.size.y + 8.0, screen.y - 8.0 - tail))
 	for rect in taken:
 		if rect.grow(4.0).intersects(Rect2(position - Vector2(half, _box.size.y), _box.size + Vector2(0.0, tail))):
 			position.y = rect.end.y + 4.0 + _box.size.y if rect.position.y < screen.y * 0.5 else rect.position.y - 4.0 - tail

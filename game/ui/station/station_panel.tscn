@@ -11,6 +11,7 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_place.tres" id="snd_metal_place"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
+[ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
 
 [sub_resource type="StyleBoxLine" id="bronze_line"]
 color = Color(0.788, 0.671, 0.455, 0.35)
@@ -151,6 +152,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 text = "Ricette"
+script = ExtResource("roomy")
 
 [node name="Stage" type="PanelContainer" parent="Panel/Content/Body/Station"]
 custom_minimum_size = Vector2(0, 300)
@@ -274,6 +276,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"AccentButton"
 text = "Ritira"
+script = ExtResource("roomy")
 
 [node name="CloseStrip" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -362,6 +365,7 @@ theme_type_variation = &"CloseButton"
 icon = ExtResource("2")
 icon_alignment = 1
 expand_icon = true
+script = ExtResource("roomy")
 
 [node name="Rows" type="VBoxContainer" parent="RecipeList/Center/Box/List"]
 unique_name_in_owner = true

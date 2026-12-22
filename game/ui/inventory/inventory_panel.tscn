@@ -16,6 +16,7 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_equip.tres" id="snd_metal_equip"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
+[ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
 
 [sub_resource type="Environment" id="env"]
 ambient_light_source = 2
@@ -121,6 +122,7 @@ tooltip_text = "Unisce le pile e riordina lo zaino"
 focus_mode = 0
 theme_type_variation = &"ChoiceButton"
 text = "Ordina"
+script = ExtResource("roomy")
 
 [node name="Select" type="Button" parent="Panel/Content/Body/Left/Head"]
 unique_name_in_owner = true
@@ -134,6 +136,7 @@ theme_override_constants/icon_max_width = 20
 toggle_mode = true
 text = " Seleziona  "
 icon = ExtResource("icon_select")
+script = ExtResource("roomy")
 
 [node name="SelectHint" type="Label" parent="Panel/Content/Body/Left/Head"]
 unique_name_in_owner = true
@@ -185,7 +188,7 @@ layout_mode = 2
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 text_overrun_behavior = 3
-max_lines_visible = 2
+max_lines_visible = 3
 
 [node name="Action" type="Button" parent="Panel/Content/Body/Left/Detail/Row"]
 unique_name_in_owner = true
@@ -195,6 +198,7 @@ size_flags_vertical = 4
 focus_mode = 0
 theme_type_variation = &"AccentButton"
 text = "Impugna"
+script = ExtResource("roomy")
 
 [node name="Trash" type="Button" parent="Panel/Content/Body/Left/Detail/Row"]
 unique_name_in_owner = true
@@ -206,6 +210,7 @@ focus_mode = 0
 theme_override_constants/icon_max_width = 22
 icon = ExtResource("icon_trash")
 icon_alignment = 1
+script = ExtResource("roomy")
 
 [node name="TrashHint" type="Panel" parent="Panel/Content/Body/Left/Detail/Row/Trash"]
 unique_name_in_owner = true
@@ -250,6 +255,7 @@ size_flags_vertical = 4
 focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 text = "Annulla"
+script = ExtResource("roomy")
 
 [node name="SelectDestroy" type="Button" parent="Panel/Content/Body/Left/Detail/SelectRow"]
 unique_name_in_owner = true
@@ -259,6 +265,7 @@ size_flags_vertical = 4
 focus_mode = 0
 theme_type_variation = &"DangerButton"
 text = "Distruggi"
+script = ExtResource("roomy")
 
 [node name="Right" type="HBoxContainer" parent="Panel/Content/Body"]
 unique_name_in_owner = true

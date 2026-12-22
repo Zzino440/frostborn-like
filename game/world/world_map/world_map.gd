@@ -397,8 +397,10 @@ func _process(_delta: float) -> void:
 	for p: WorldPlace in _badges:
 		var at := p.global_position + Vector3(0, p.label_height, 0)
 		var badge: PlaceBadge = _badges[p]
-		badge.visible = not _camera.is_position_behind(at)
-		badge.place_at(_camera.unproject_position(at), taken)
+		if _camera.is_position_behind(at):
+			badge.hide()
+		else:
+			badge.place_at(_camera.unproject_position(at), taken)
 
 
 ## Un segnalino per luogo, sotto tutto il resto della UI della mappa.

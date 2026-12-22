@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://game/ui/inventory/item_slot.gd" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_trash_base_icon_v01.svg" id="3"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_warning_base_icon_v01.svg" id="4"]
+[ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
 
 [node name="DestroyDialog" type="Control"]
 visible = false
@@ -98,7 +99,7 @@ theme_override_font_sizes/font_size = 22
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 19
 autowrap_mode = 3
 
 [node name="Stack" type="HBoxContainer" parent="Center/Box/Pad/Content/Single"]
@@ -115,6 +116,7 @@ focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 theme_override_font_sizes/font_size = 28
 text = "−"
+script = ExtResource("roomy")
 
 [node name="Amount" type="HSlider" parent="Center/Box/Pad/Content/Single/Stack"]
 unique_name_in_owner = true
@@ -135,6 +137,7 @@ focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 theme_override_font_sizes/font_size = 28
 text = "+"
+script = ExtResource("roomy")
 
 [node name="Value" type="Label" parent="Center/Box/Pad/Content/Single/Stack"]
 unique_name_in_owner = true
@@ -151,6 +154,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 text = "  Tutti  "
+script = ExtResource("roomy")
 
 [node name="Multi" type="VBoxContainer" parent="Center/Box/Pad/Content"]
 unique_name_in_owner = true
@@ -168,7 +172,7 @@ theme_override_constants/v_separation = 6
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 19
 
 [node name="Warn" type="PanelContainer" parent="Center/Box/Pad/Content"]
 unique_name_in_owner = true
@@ -192,13 +196,13 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.953, 0.851, 0.651, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 19
 autowrap_mode = 3
 
 [node name="Note" type="Label" parent="Center/Box/Pad/Content"]
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 19
 text = "Gli oggetti distrutti spariscono per sempre."
 
 [node name="Buttons" type="HBoxContainer" parent="Center/Box/Pad/Content"]
@@ -213,6 +217,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 text = "Annulla"
+script = ExtResource("roomy")
 
 [node name="Confirm" type="Button" parent="Center/Box/Pad/Content/Buttons"]
 unique_name_in_owner = true
@@ -221,3 +226,4 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DangerButton"
 text = "Distruggi"
+script = ExtResource("roomy")

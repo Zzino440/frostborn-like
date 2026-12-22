@@ -26,7 +26,7 @@ const ICONS := {
 	seal = preload("res://assets/third_party/game_icons/dungeon_gate.svg"),
 	stone = preload("res://assets/third_party/game_icons/rune_stone.svg"),
 	floor = preload("res://assets/third_party/game_icons/stairs_goal.svg"),
-	chest = preload("res://assets/ui/map/map_chest.svg"),
+	chest = preload("res://assets/ui/icons/ui_chest_base_icon_v01.svg"),
 	other = preload("res://assets/third_party/game_icons/scroll_unfurled.svg"),
 }
 
