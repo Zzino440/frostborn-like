@@ -152,7 +152,7 @@ Prima versione della base (roadmap 4 e 7 di `TODO.md`), decisa con l'utente il 2
 - **Recinto** (`game/systems/building/base_plot.gd`, nodo `BasePlot` di `base.tscn`): 24×24 m = 12×12 caselle da 2 m nella radura spianata (`docs/world.md` → "Recinto della base"). Pavimenti sulle caselle, muri sui **bordi** con un pavimento accanto (N = lato a -Z, W = lato a -X). Griglia a dizionari (casella → pavimento, bordo → muro), un nodo per pezzo; casella e bordo si scelgono con la matematica di griglia sul piano del recinto, non con la fisica (scartati `GridMap`, perché i muri stanno sui bordi e i bauli vorranno nodi propri, e il piazzamento libero a fisica, storto su touch).
 - **Pezzi** = dati: `BuildPieceData` (`game/systems/building/build_piece_data.gd`: `id`, `display_name`, `icon`, `kind` FLOOR/WALL, `scene`, `cost`), un `.tres` per pezzo in `data/build/`: pavimento (4 legno), muro, muro con porta (varco senza porta), muro con finestra (6 legno; costi del 2026-12-18, `docs/balance.md`). Scene **segnaposto** a box in `game/systems/building/pieces/` (meta `surface = wood`; i passi usano il suono di default finché non c'è quello del legno). L'ordine del pannello è `BasePlot.pieces`.
 - **Smantella**: rimborso pieno; un pavimento si porta via i muri che restano senza pavimento su entrambi i lati, e restituisce anche il loro costo. Zaino pieno = non smantella e lo dice.
-- **Casetta iniziale**: personaggio nuovo = `BasePlot.starter_layout` (stesso formato del salvataggio): 2×2 pavimenti, 6 muri, porta a sud davanti allo `SpawnPoint`, finestra a est. Pezzi normali: smantellandola tornano 52 legno (costi del 2026-12-18). Se servirà un rimborso zero solo per questi, è un flag in più (da decidere guardandola in gioco).
+- **Casetta iniziale, dal 2026-12-22 in rovina** (`BasePlot.starter_layout`, stesso formato del salvataggio): 3 pavimenti e 5 bordi (parete in fondo, finestra e muro a ovest, porta a sud), aperta verso il focolare: mancano un pavimento e tre muri, e rimetterla in piedi è il primo lavoro da costruttore. Prima era intera: 2×2 pavimenti, 6 muri, porta a sud davanti allo `SpawnPoint`, finestra a est. Pezzi normali: smantellandola tornano 52 legno (costi del 2026-12-18). Se servirà un rimborso zero solo per questi, è un flag in più (da decidere guardandola in gioco).
 - **Formato nel salvataggio**: `base.pieces` = `{piece, cell, edge?, data}`; `data` è vuoto oggi e terrà il contenuto dei bauli (stesso formato delle caselle dello zaino) senza cambiare versione.
 - **Schermata**: `docs/ui.md` → "Costruzione".
 - **Prove headless**: `BasePlot` (casetta, regole, rimborso, ricarica) e giro completo in `main.tscn` (apri, piazza, smantella, chiudi, salvataggio su file di prova). Prova F5 fatta dall'utente (2026-12-16).
@@ -318,6 +318,58 @@ Un arredo largo quasi una casella (2 m) faceva da muro: in un corridoio di una c
 - **Regola in `BasePlot.check`** per muri, bauli e stazioni: «**Ci sei sopra**» se l'impronta allargata di 0,3 m copre il PG; «**Ti chiuderesti dentro**» se, col pezzo nuovo, dalla casella del PG non si arriva più fuori dal recinto passando fra le caselle (a croce) senza muri (la porta sì, `BuildPieceData.passable`) né caselle con baule o stazione. PG fuori dal recinto: nessun controllo. Prova `tools/godot/test_no_stuck.gd` (`NOSTUCK ok`).
 - **Regola per i pezzi nuovi** (richiesta dell'utente del 2026-12-18): le collisioni si fanno così da subito, misure in `art/style-guide.md` → «Pezzi della base: misure e collisioni» (anche nella skill `asset-3d`).
 - Non coperto: un baule o una stazione lasciati in una stanza senza porta costruendo da fuori (il pezzo resta irraggiungibile, il PG no).
+
+## Focolare nella base (2026-12-22)
+
+Gradini, costi e re stanno in `docs/progression.md` → «Il focolare»; qui come sta nella base. Prova `tools/godot/test_hearth.gd` (`HEARTH ok`).
+
+- **Dove**: una casella del recinto (`BasePlot.hearth_cell`, (7, 9): a 4 m dal risveglio), salvata con la base. Lì non si costruisce («Qui c'è il focolare»). Nelle partite di prima, se la casella è occupata va sulla libera più vicina: nessun pezzo si toglie. Nel prato sta su terra battuta, dentro un pavimento su una lastra di pietra (`BaseHearth.paved`).
+- **Aspetto per gradino** (`game/systems/hearth/base_hearth.gd`): 0 pietre fredde, 1 fuoco piccolo, 2 più alto, 3 brace e scintille, 4 colonna di fumo, 5 pali e traversa, 6 quattro pietre incise che si accendono, 7 cuore bianco e azzurro. Una luce sola senza ombre. Quando sale: fiammata di 2,4 s, sciame di 36 scintille, mantice e annuncio.
+- **Pagare**: prima lo zaino, poi i bauli della base (`Hearth.pay_and_raise`). Il re che manca si legge sul pulsante («Serve Vemund»).
+- **Quello che è chiuso si vede**: in Costruzione e nel Crafting resta in elenco, spento, con «Focolare N» (`Hearth.item_needs(item)`, `Hearth.needs(piece)`). I pezzi già costruiti restano.
+- **Primi minuti**: mani vuote, focolare spento, 8 rami e 7 sassi entro 12 m. I due lupi della base arrivano solo dopo la prima arma, uno alla volta e annunciati dall'ululato (`game/world/base/first_wolves.gd`). Il giocatore finto di `test_first_minutes.gd` accende il fuoco a 29 s e ha accetta, piccone e lancia a 2 min 21 s.
+- **Rune**: si ripensano dal pannello del focolare, gratis, con due tocchi.
+
+### Riposato e comodità
+
+- Tre secondi entro 4 m dal focolare acceso, o seduti sul ceppo entro 8 m, danno **Riposato**: +10% Fama e +50% di vita che torna (che riparte comunque solo fuori dal combattimento).
+- Dura 8 minuti più uno per punto di comodità, fino a 20. La comodità è la somma di `BuildPieceData.comfort` dei pezzi **diversi** nel recinto: due tavoli contano uno. Il pannello propone i prossimi tre pezzi.
+
+| Pezzo | Comodità | Focolare |
+|---|---|---|
+| Pavimento di assi, muro di tronchi, muro con finestra di tronchi, baule, telaio, tavolo, ceppo da sedere, trofeo del lupo, paiolo, stendardo | 1 | il loro |
+| Pelliccia a terra, trofeo dell'orso, pietre dei re | 2 | 2, 4, — |
+
+### Arredi nuovi
+
+Si creano dal Crafting (linguetta Casa) e si piazzano dagli Arredi della Costruzione, come banco e fucina. Specie `DECOR`: un oggetto per casella, ruotabile. La pelliccia si calpesta; sul ceppo ci si siede col pulsante contestuale (`build_seat.gd`): ci si alza col joystick, attaccando o se si viene colpiti.
+
+| Arredo | Costo | Focolare | Serve a |
+|---|---|---|---|
+| Paiolo | 3 lingotti di ferro, 4 legno, 6 pietra | 3 | cucina |
+| Incudine | 8 lingotti di ferro, 4 assi dure, 12 pietra | 5 | equipaggiamento di terzo livello (`station = &"anvil"`) |
+| Pietra delle rune | 24 pietra, 4 lingotti di rame, 3 argento | 6 | equipaggiamento di quarto livello (`station = &"runes"`) |
+| Tavolo | 6 assi, 2 legno | 1 | comodità |
+| Ceppo da sedere | 4 legno | 1 | sedersi, comodità |
+| Pelliccia a terra | 2 pelli, 1 fune | 2 | comodità |
+| Trofeo del lupo | 1 pelle, 2 ossa, 3 legno | 2 | comodità |
+| Stendardo | 4 tessuto, 6 bacche, 2 legno | 4 | comodità |
+| Trofeo dell'orso | 1 pelliccia d'orso, 2 assi, 2 funi | 4 | comodità |
+| Pietre di Vemund, Ketill e Skarde | dal baule del re | — | comodità, ricordo |
+
+### Cucina
+
+Il cibo aiuta, non serve mai per vivere. Vita subito e **un effetto alla volta** (l'ultimo piatto prende il posto di quello prima). Prova `tools/godot/test_cooking.gd` (`COOKING ok`).
+
+| Piatto | Dove | Ingredienti | Vita | Effetto |
+|---|---|---|---|---|
+| Carne arrosto | a mano, focolare acceso | 1 carne, 1 legno | 35 | +30% vita che torna, 5 min |
+| Carne affumicata | a mano, col paiolo | 2 carne, 3 legno, 1 resina | 40 | +5% velocità, 8 min |
+| Stufato del cacciatore | paiolo, 60 s | 2 carne, 1 legno | 60 | +20 vita massima, 10 min |
+| Brodo d'ossa | paiolo, 75 s | 3 ossa, 1 legno | 30 | +60% vita che torna, 10 min |
+| Idromele di bacche | paiolo, 90 s | 8 bacche, 1 legno | 10 | +8% danni, 8 min |
+
+Il paiolo è una stazione a caselle come banco e fucina: sopra l'ingrediente, sotto la legna, cuoce anche da solo.
 
 ## Zaino: caselle e primo zaino (scelte dell'utente del 2026-12-19)
 

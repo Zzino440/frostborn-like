@@ -14,9 +14,12 @@ const SECOND_AFTER := 25.0             ## l'altro arriva quando il primo cade, o
 var _away: Array[Enemy] = []
 var _coming := false
 var _player: Node
+var _timer := Timer.new()              ## figlio di questo nodo: se si lascia la base mentre arrivano, l'attesa finisce con lei
 
 
 func _ready() -> void:
+	_timer.one_shot = true
+	add_child(_timer)
 	_send_away.call_deferred()         # dopo GameMap, che rimette i nemici come nel salvataggio
 
 
@@ -49,10 +52,12 @@ func _look() -> void:
 	if _coming or _away.is_empty() or not _armed():
 		return
 	_coming = true
-	await get_tree().create_timer(HOWL_AFTER, false).timeout
+	_timer.start(HOWL_AFTER)
+	await _timer.timeout
 	_howl()
 	GameEvents.notice.emit(ICON, "Un ululato", "Ti hanno sentito. Tieni l'arma pronta")
-	await get_tree().create_timer(RUN_AFTER, false).timeout
+	_timer.start(RUN_AFTER)
+	await _timer.timeout
 	var pack := _away.duplicate()
 	bring_back()
 	for i in pack.size():
@@ -62,7 +67,8 @@ func _look() -> void:
 			return
 		var waited := 0.0
 		while waited < SECOND_AFTER and is_instance_valid(wolf) and wolf.state != Enemy.State.DEAD:
-			await get_tree().create_timer(0.5, false).timeout
+			_timer.start(0.5)
+			await _timer.timeout
 			waited += 0.5
 
 

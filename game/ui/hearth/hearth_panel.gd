@@ -13,13 +13,15 @@ const GREEN := Color("9cc27a")
 const DIM := Color("8a949a")
 
 var _picked := 0                      ## gradino mostrato (0 = il prossimo, o l'ultimo se è al massimo)
+var _rethinking := false              ## «Ripensa le rune» toccato una volta: aspetta la conferma
 
 
 func _bound() -> void:
 	Hearth.changed.connect(refresh)
 	Saga.changed.connect(refresh)
 	_player.inventory.changed.connect(refresh)
-	visibility_changed.connect(func() -> void: _picked = 0)
+	Progress.changed.connect(refresh)
+	visibility_changed.connect(_forget_choices)
 
 
 func _refresh() -> void:
@@ -31,6 +33,12 @@ func _refresh() -> void:
 	%Body.add_child(_path(step))
 	%Body.add_child(_step(step))
 	%Body.add_child(_rest())
+
+
+## Riaperto, il pannello riparte dal prossimo gradino.
+func _forget_choices() -> void:
+	_picked = 0
+	_rethinking = false
 
 
 # --- Il sentiero dei gradini ---------------------------------------------------------------------------------
@@ -210,7 +218,30 @@ func _rest() -> Control:
 		box.add_child(_wrapped("Ogni punto è un minuto in più. Potresti fare:"))
 		for piece in ideas:
 			box.add_child(_idea(piece))
+	if not Progress.carved.is_empty():
+		box.add_child(_rethink())
 	return panel
+
+
+## Le rune si rincidono al focolare, gratis: due tocchi, poi si apre la schermata Eroe per sceglierle di nuovo.
+func _rethink() -> Control:
+	var button := Button.new()
+	button.theme_type_variation = &"DangerButton" if _rethinking else &"SecondaryButton"
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size.y = 68
+	button.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	button.text = "Sì, ricomincio da capo" if _rethinking else "Ripensa le rune (%d)" % Progress.carved.size()
+	button.pressed.connect(_on_rethink)
+	return button
+
+
+func _on_rethink() -> void:
+	if not _rethinking:
+		_rethinking = true
+		refresh()
+		return
+	Progress.forget_runes()
+	get_tree().current_scene.get_node(^"Hud").open_panel(&"HeroPanel")
 
 
 func _idea(piece: BuildPieceData) -> Control:
