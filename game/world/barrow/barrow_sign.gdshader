@@ -1,0 +1,32 @@
+shader_type spatial;
+// Incisione sulla pietra dei tumuli (segni, fasce a catena, cerchio della sala): un piano appena sopra la pietra che ne disegna
+// solo il solco, scuro dentro e chiaro sul bordo in basso. `glow` per istanza: il segno si accende (soluzione, porta aperta).
+render_mode depth_draw_never, specular_disabled, shadows_disabled;
+
+uniform sampler2D sign_tex : filter_linear_mipmap, repeat_enable;
+uniform vec3 groove : source_color = vec3(0.035, 0.034, 0.04);
+uniform vec3 edge : source_color = vec3(0.62, 0.60, 0.56);
+uniform float depth = 0.85;
+uniform vec2 repeat = vec2(1.0);
+instance uniform vec4 glow : source_color = vec4(1.0, 0.62, 0.25, 0.0);   // colore e forza
+instance uniform float light = 0.5;                                       // quanta luce arriva lì (0–1)
+
+global uniform vec3 player_pos;
+varying float v_hide;
+
+void vertex() {
+	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_hide = smoothstep(-0.15, 0.6, world.z - player_pos.z) * smoothstep(0.3, 0.6, world.y);
+}
+
+void fragment() {
+	vec2 uv = UV * repeat;
+	float cut = texture(sign_tex, uv).a;
+	float lip = clamp(texture(sign_tex, uv - vec2(0.0, 0.012)).a - cut, 0.0, 1.0);
+	float halo = textureLod(sign_tex, uv, 3.5).a;
+	vec3 lit = glow.rgb * glow.a;
+	ALBEDO = mix(groove, edge, lip) * light;
+	EMISSION = edge * lip * light * 0.5 + lit * (cut * 1.5 + halo * 0.35);
+	ALPHA = clamp(max(max(cut * depth, lip * 0.55), halo * glow.a * 0.5), 0.0, 1.0) * (1.0 - v_hide);
+	ROUGHNESS = 1.0;
+}

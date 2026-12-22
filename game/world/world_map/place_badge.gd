@@ -56,18 +56,22 @@ func _init(data: PlaceData) -> void:
 	_plaque.mouse_filter = MOUSE_FILTER_IGNORE
 	_box.add_child(_plaque)
 
-	_soon.text = "Chiuso" if data.is_open() else "In arrivo"
+	var open := Progress.is_open(data)
+	var barrow := open and data.kind == PlaceData.Kind.BARROW
+	_soon.text = BarrowCard.state(data) if barrow else "Chiuso" if data.is_open() else "In arrivo"
 	_soon.uppercase = true
 	_soon.theme_type_variation = &"DimLabel"
-	_soon.add_theme_font_size_override(&"font_size", 14)
+	_soon.add_theme_font_size_override(&"font_size", 19 if barrow else 14)
 	_soon.add_theme_color_override(&"font_color", Color("f1ede4"))
 	_soon.add_theme_color_override(&"font_outline_color", Color(0.03, 0.035, 0.045, 0.9))
 	_soon.add_theme_constant_override(&"outline_size", 6)
 	_soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_soon.mouse_filter = MOUSE_FILTER_IGNORE
-	_soon.visible = not Progress.is_open(data)
+	_soon.visible = not open or barrow
+	if barrow and BarrowCard.ready_to_open(data):
+		_soon.add_theme_color_override(&"font_color", Color("8fe0a0"))
 	_plaque.add_child(_soon)   # appeso sotto la targa, fuori dalla colonna (che sovrappone targa e medaglione)
-	if not Progress.is_open(data):
+	if not open:
 		_medal.modulate = Color(0.8, 0.8, 0.8)
 		_icon.modulate.a = 0.6
 		_plaque.add_theme_color_override(&"font_color", Color("a9b4b8"))
@@ -114,6 +118,14 @@ func set_state(here: bool, selected: bool) -> void:
 	_style.shadow_size = 5 if selected else 4
 	_style.shadow_offset = Vector2.ZERO if selected else Vector2(0, 2)
 	_box.reset_size()
+
+
+## La terra si è appena aperta: il medaglione si gonfia e torna al suo posto.
+func light_up() -> void:
+	_medal.pivot_offset = _medal.size * 0.5
+	var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_medal, ^"scale", Vector2.ONE * 1.5, 0.5).from(Vector2.ONE * 0.6)
+	tween.tween_property(_medal, ^"scale", Vector2.ONE, 0.6)
 
 
 ## Il punto in basso al centro del segnalino sta su `at` (pixel dello schermo), tenuto dentro lo schermo.

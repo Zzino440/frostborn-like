@@ -1,0 +1,80 @@
+class_name BarrowLog
+## Quello che resta fra una discesa e l'altra (parte di salvataggio `barrows`): porte già aperte coi sigilli, discese senza un
+## oggetto unico, record delle profondità. La discesa in corso non si salva: chi esce dal gioco si ritrova davanti alla porta.
+
+const PITY := 5                        ## discese al massimo prima di un oggetto unico
+
+static var open_doors: Array[StringName] = []      ## tumuli aperti: si rientra senza sigilli finché il loro re non cade
+static var dry_runs: Dictionary[StringName, int] = {}   ## re abbattuti di fila senza un oggetto unico, per tumulo
+static var depth_record := 0
+static var _ready := false
+
+
+## Si aggancia al salvataggio la prima volta che serve (mappa del mondo o tumulo).
+static func ensure() -> void:
+	if _ready:
+		return
+	_ready = true
+	SaveGame.register_part(&"barrows", _save, _load)
+	SaveGame.register_part(&"depths", func() -> Dictionary: return {"record": depth_record},
+			func(state: Dictionary) -> void: depth_record = maxi(int(state.get("record", 0)), 0))
+
+
+static func is_open(place: PlaceData) -> bool:
+	ensure()
+	return place.id in open_doors
+
+
+## «Apri ed entra»: la prima volta spende i sigilli, poi la porta resta aperta finché il re è in piedi.
+static func open_door(place: PlaceData) -> bool:
+	ensure()
+	if place.id in open_doors:
+		return true
+	if not Progress.open_barrow(place):
+		return false
+	open_doors.append(place.id)
+	SaveGame.save_soon()
+	return true
+
+
+## Il re è caduto: la prossima volta la porta chiede di nuovo un sigillo.
+static func close_door(id: StringName) -> void:
+	open_doors.erase(id)
+	SaveGame.save_soon()
+
+
+## Tocca un oggetto unico? `chance` di suo, sicuro alla quinta discesa di fila senza.
+static func unique_due(id: StringName, roll: float, chance := 0.3) -> bool:
+	ensure()
+	var dry: int = dry_runs.get(id, 0) + 1
+	var due := roll < chance or dry >= PITY
+	dry_runs[id] = 0 if due else dry
+	return due
+
+
+static func reached(depth: int) -> void:
+	ensure()
+	if depth > depth_record:
+		depth_record = depth
+		SaveGame.save_soon()
+
+
+static func _save() -> Dictionary:
+	var dry := {}
+	for id in dry_runs:
+		dry[String(id)] = dry_runs[id]
+	return {"open": open_doors.map(func(id: StringName) -> String: return String(id)), "dry": dry}
+
+
+static func _load(state: Dictionary) -> void:
+	open_doors.clear()
+	dry_runs.clear()
+	var open: Variant = state.get("open")
+	if open is Array:
+		for id: Variant in open:
+			if id is String:
+				open_doors.append(StringName(id))
+	var dry: Variant = state.get("dry")
+	if dry is Dictionary:
+		for id: Variant in dry:
+			dry_runs[StringName(str(id))] = int(dry[id])

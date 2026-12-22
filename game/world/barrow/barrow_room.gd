@@ -1,0 +1,358 @@
+class_name BarrowRoom
+extends Node3D
+## Una stanza dei tumuli (docs/dungeon.md → «Le stanze»). La scena porta solo la **pianta**: un carattere = 2 m, il nord (−Z, verso
+## cui si avanza) in alto. Da lì `build` cuce i pezzi del kit in una mesh sola, mette le collisioni, le torce e i segnaposti, che
+## `Barrow` riempie (nemici, bauli, trappole). Una stanza nuova è un testo nuovo.
+##   #  roccia piena          E  ingresso (sud)       X  uscita (nord)          .  pavimento        spazio  vuoto
+##   T  muro con la torcia    S  loculi coi morti     N  nicchia con un draugr che dorme   n  nicchia vuota   F  fregio
+##   K  lastra con un segno   V  muso che sputa dardi H  muro crepato           P  pilastro  p  spezzato       l  mozzato
+##   B  braciere              D  sarcofago chiuso     C  contenitore            u  urne      o  macerie        t  stele
+##   g  guardiano  a  arciere  w  chi porta l'ascia   v  sfiato del fuoco       d  lastra a scatto  A  ascia a pendolo
+##   1 2 3  pilastri da girare  *  stanza nascosta dietro H, col baule in $ e un braciere in b (coperta finché non si sfonda)
+##   q  roccia senza muro: lì c'è già la cornice della porta ad anelli
+## Una riga vuota di roccia attorno la mette `build` da sé.
+
+signal cleared                         ## niente più nemici vivi: la grata si alza
+
+const CELL := 2.0
+const SOLID := "#TSNnFKVq"
+const HIDDEN := "H*$b"
+const LANDING := 2.4                   ## altezza del pianerottolo della scala d'ingresso
+const NORTH := Vector2i(0, -1)
+const EAST := Vector2i(1, 0)
+const SOUTH := Vector2i(0, 1)
+const WEST := Vector2i(-1, 0)
+
+@export_multiline var plan := ""
+@export var corridor := false          ## ci si passa e basta: l'uscita non ha la grata
+@export var night := 1.0               ## forza delle torce (meno di 1 = stanza più buia)
+@export var way_in := false            ## prima stanza: l'ingresso è la scala che scende da fuori
+@export var ring_door := false         ## l'uscita è la porta ad anelli: niente portale
+
+var cells: Dictionary[Vector2i, String] = {}
+var exit_cell := Vector2i.ZERO         ## casella dell'uscita, con l'ingresso in (0, 0)
+var torches: Array[Vector3] = []       ## punti luce nello spazio della stanza (torce e bracieri accesi)
+var powers: Array[float] = []
+var flames: Array[MeshInstance3D] = [] ## una per punto luce, stesso ordine
+var spots: Dictionary[String, Array] = {}   ## carattere → caselle, per chi riempie la stanza
+var enemies: Array[Node3D] = []        ## vivi o addormentati
+var returning := 0                     ## caduti che si stanno rialzando (prova «Ritorno»): la stanza non è ancora vuota
+var secret: BarrowSecret               ## muro crepato, se la stanza ne ha uno
+var body := StaticBody3D.new()
+
+var _cover: MeshInstance3D             ## tetto nero sulla stanza nascosta
+var _tool := SurfaceTool.new()
+var _iron := SurfaceTool.new()
+var _rng := RandomNumberGenerator.new()
+
+
+## Costruisce la stanza. `mirrored` = specchiata sull'asse nord–sud: la stessa pianta non si riconosce.
+func build(seed_value: int, mirrored := false) -> void:
+	_rng.seed = seed_value
+	_read(mirrored)
+	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for cell in cells:
+		if is_solid(cell):
+			_cap(cell)
+		else:
+			_floor(cell)
+	for cell in cells:
+		if not is_solid(cell):
+			for side: Vector2i in [NORTH, EAST, SOUTH, WEST]:
+				if cells.has(cell + side) and is_solid(cell + side):
+					_wall(cell, side)
+				elif cells.get(cell + side) == "H" and not cells[cell] in HIDDEN:
+					_hide(cell, side)
+			_furnish(cell)
+	if exit_cell != Vector2i.ZERO:
+		if not ring_door:
+			add_piece("arch", at(exit_cell) + Vector3(0.0, 0.0, 1.0))
+		add_piece("sill", at(exit_cell) + Vector3(0.0, 0.012, 1.0))
+	if way_in:
+		_stairs()
+	_finish(_tool, BarrowKit.STONE, "Stone")
+	_finish(_iron, BarrowKit.IRON, "Iron")
+	_collide()
+
+
+func is_solid(cell: Vector2i) -> bool:
+	return not cells.has(cell) or cells[cell] in SOLID
+
+
+## Centro della casella nello spazio della stanza.
+func at(cell: Vector2i) -> Vector3:
+	return Vector3(cell.x * CELL, 0.0, cell.y * CELL)
+
+
+func spot(mark: String) -> Array:
+	return spots.get(mark, [])
+
+
+## Mesh del kit cucita nella stanza (`turn` in gradi attorno a Y).
+func add_piece(piece: String, where: Vector3, turn := 0.0, iron := false, size := 1.0) -> void:
+	var basis_turned := Basis(Vector3.UP, deg_to_rad(turn)).scaled(Vector3.ONE * size)
+	(_iron if iron else _tool).append_from(BarrowKit.mesh(piece), 0, Transform3D(basis_turned, where))
+
+
+func add_torch(where: Vector3, power: float, size: Vector2) -> void:
+	var flame := BarrowKit.flame(size)
+	add_child(flame)
+	flame.position = where
+	torches.append(where + Vector3.UP * size.y * 0.35)
+	powers.append(power * night)
+	flames.append(flame)
+
+
+## Luce di fuori: una chiazza azzurra sul pavimento e il fascio che scende.
+func add_daylight(where: Vector3) -> void:
+	var pool := BarrowKit.daylight(Vector2(3.6, 4.6))
+	add_child(pool)
+	pool.position = where + Vector3.UP * 0.06
+	pool.rotation_degrees.x = -90.0
+
+
+func _read(mirrored: bool) -> void:
+	var rows := plan.split("\n", false)
+	var origin := Vector2i.ZERO
+	var read: Dictionary[Vector2i, String] = {}
+	var width := 0
+	for row in rows:
+		width = maxi(width, row.length())
+	for r in rows.size():
+		var row := rows[r].rpad(width)
+		if mirrored:
+			row = row.reverse()
+		for c in row.length():
+			if row[c] == " ":
+				continue
+			read[Vector2i(c, r)] = row[c]
+			if row[c] == "E":
+				origin = Vector2i(c, r)
+	for cell in read:
+		cells[cell - origin] = read[cell]
+	for cell in cells.keys():
+		if not is_solid(cell):
+			for x in [-1, 0, 1]:
+				for y in [-1, 0, 1]:
+					var near: Vector2i = cell + Vector2i(x, y)
+					if not cells.has(near) and near != Vector2i(0, 1) and not (cells[cell] == "X" and near == cell + NORTH):
+						cells[near] = "#"
+	for cell in cells:
+		var mark := cells[cell]
+		if mark == "X":
+			exit_cell = cell
+		if not spots.has(mark):
+			spots[mark] = []
+		spots[mark].append(cell)
+
+
+## Tetto nero sulla roccia piena: chiude i vuoti fra una stanza e l'altra.
+func _cap(cell: Vector2i) -> void:
+	var c := at(cell)
+	_tool.set_normal(Vector3.UP)
+	_tool.set_color(Color(0, 0, 0, 1))
+	var a := c + Vector3(-1, 2.55, -1)
+	var b := c + Vector3(1, 2.55, -1)
+	var d := c + Vector3(1, 2.55, 1)
+	var e := c + Vector3(-1, 2.55, 1)
+	for v: Vector3 in [a, b, d, a, d, e]:
+		_tool.add_vertex(v)
+
+
+func _floor(cell: Vector2i) -> void:
+	add_piece("floor_%d" % _rng.randi_range(0, 3), at(cell), 90.0 * _rng.randi_range(0, 3))
+
+
+func _wall(cell: Vector2i, side: Vector2i) -> void:
+	var where := at(cell) + Vector3(side.x, 0.0, side.y)
+	if side == SOUTH:
+		add_piece("ledge", where, 180.0)
+		return
+	var turn := 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
+	var mark := cells[cell + side]
+	match mark:
+		"N", "n":
+			add_piece("niche", where, turn)
+		"S":
+			add_piece("shelves", where, turn)
+		"q":
+			return
+		_:
+			add_piece("wall_%d" % _rng.randi_range(0, 2), where, turn)
+	var out := Vector3(-side.x, 0.0, -side.y)
+	match mark:
+		"T":
+			add_piece("torch_iron", where, turn, true)
+			add_piece("torch_wood", where, turn)
+			add_torch(where + out * 0.27 + Vector3.UP * 1.86, 1.9, Vector2(0.42, 0.72))
+		"F":
+			add_piece("frieze", where, turn)
+			_carve(BarrowKit.BAND, Vector2(1.8, 0.45), where + out * 0.115 + Vector3.UP * 1.5, turn)
+		"K":
+			add_piece("slab", where, turn)
+		"V":
+			add_piece("dart_face", where, turn)
+		"#":
+			if _rng.randf() < 0.16:
+				add_piece("roots_%d" % _rng.randi_range(0, 1), where, turn)
+
+
+## Muro crepato fra la stanza e quella nascosta, che resta sotto un tetto nero finché non lo si sfonda.
+func _hide(cell: Vector2i, side: Vector2i) -> void:
+	secret = BarrowSecret.new()
+	add_child(secret)
+	secret.position = at(cell) + Vector3(side.x, 0.0, side.y)
+	secret.rotation_degrees.y = 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
+	secret.found.connect(_reveal)
+	var dark := SurfaceTool.new()
+	dark.begin(Mesh.PRIMITIVE_TRIANGLES)
+	dark.set_normal(Vector3.UP)
+	dark.set_color(Color(0, 0, 0, 0.5))
+	for hidden in cells:
+		if cells[hidden] in HIDDEN:
+			var c := at(hidden) + Vector3.UP * 2.95
+			for v: Vector3 in [Vector3(-1, 0, -1.6), Vector3(1, 0, -1.6), Vector3(1, 0, 1), Vector3(-1, 0, -1.6), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
+				dark.add_vertex(c + v)
+	_cover = MeshInstance3D.new()
+	_cover.mesh = dark.commit()
+	_cover.material_override = BarrowKit.STONE
+	_cover.layers = 2
+	_cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_cover)
+
+
+## Il muro è caduto: via il tetto, il braciere prende.
+func _reveal() -> void:
+	_cover.queue_free()
+	for i in flames.size():
+		if cells.get(Vector2i((torches[i] / CELL).round().x, (torches[i] / CELL).round().z)) == "b":
+			await get_tree().create_timer(0.5, false).timeout
+			light_flame(i, 2.4)
+
+
+## Un fuoco spento prende: fiamma e luce salgono insieme.
+func light_flame(i: int, power: float) -> void:
+	BarrowKit.sound(self, BarrowKit.IGNITE, flames[i].global_position, -1.0, randf_range(0.9, 1.1))
+	create_tween().tween_method(func(v: float) -> void:
+			flames[i].set_instance_shader_parameter(&"intensity", v)
+			powers[i] = v * power * night, 0.0, 1.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _carve(texture: Texture2D, size: Vector2, where: Vector3, turn: float) -> MeshInstance3D:
+	var sign_mesh := BarrowKit.carving(texture, size)
+	add_child(sign_mesh)
+	sign_mesh.position = where
+	sign_mesh.rotation_degrees.y = turn
+	return sign_mesh
+
+
+func _furnish(cell: Vector2i) -> void:
+	var c := at(cell)
+	match cells[cell]:
+		"P":
+			add_piece("pillar", c)
+			_block(c, Vector3(0.95, 3.0, 0.95))
+			_carve(BarrowKit.BAND, Vector2(0.62, 0.155), c + Vector3(0.0, 1.78, 0.37), 0.0)
+		"p":
+			add_piece("pillar_broken", c, 90.0 * _rng.randi_range(0, 3))
+			_block(c, Vector3(0.95, 1.4, 0.95))
+		"l":
+			add_piece("pillar_low", c)
+			_block(c, Vector3(0.95, 1.4, 0.95))
+		"B":
+			add_piece("brazier", c)
+			add_piece("coals", c)
+			_block(c, Vector3(0.7, 1.2, 0.7))
+			add_torch(c + Vector3.UP * 0.86, 2.5, Vector2(0.8, 1.1))
+		"D":
+			add_piece("sarcophagus", c)
+			add_piece("lid", c + Vector3(0.0, 0.85, 0.0), _rng.randf_range(-4.0, 4.0))
+			_block(c, Vector3(1.4, 1.6, 2.6))
+		"v":
+			add_piece("vent", c)
+		"b":
+			add_piece("brazier", c)
+			add_piece("coals", c)
+			_block(c, Vector3(0.7, 1.2, 0.7))
+			add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(0.8, 1.1))
+			flames[-1].set_instance_shader_parameter(&"intensity", 0.0)
+		"o":
+			add_piece("rubble", c + Vector3(_rng.randf_range(-0.3, 0.3), 0.0, _rng.randf_range(-0.3, 0.3)), _rng.randf_range(0.0, 360.0), false, 0.85)
+
+
+## Scala d'ingresso: dal pianerottolo (2,4 m più in alto, con la luce di fuori) giù fino alla prima casella.
+func _stairs() -> void:
+	add_piece("stairs", Vector3(0.0, 0.0, 4.75))
+	for side in [-1.0, 1.0]:
+		for i in 3:
+			for level in 2:
+				add_piece("wall_%d" % _rng.randi_range(0, 2), Vector3(1.2 * side, 2.4 * level, 1.95 + 2.0 * i), -90.0 * side)
+	add_piece("floor_0", Vector3(0.0, LANDING, 5.85), 0.0, false, 1.22)
+	add_piece("floor_2", Vector3(0.0, LANDING, 8.25), 90.0, false, 1.22)
+	add_daylight(Vector3(0.0, LANDING, 6.6))
+	var ramp := CollisionShape3D.new()
+	var slope := ConvexPolygonShape3D.new()
+	slope.points = PackedVector3Array([Vector3(-1.4, 0, 0.9), Vector3(1.4, 0, 0.9), Vector3(-1.4, LANDING, 4.6), Vector3(1.4, LANDING, 4.6),
+			Vector3(-1.4, LANDING, 8.0), Vector3(1.4, LANDING, 8.0), Vector3(-1.4, 0, 8.0), Vector3(1.4, 0, 8.0)])
+	ramp.shape = slope
+	body.add_child(ramp)
+	_block(Vector3(-1.7, 0.0, 4.4), Vector3(1.0, 6.0, 7.2))
+	_block(Vector3(1.7, 0.0, 4.4), Vector3(1.0, 6.0, 7.2))
+	_block(Vector3(0.0, 0.0, 8.4), Vector3(4.0, 6.0, 1.0))
+
+
+func _block(where: Vector3, size: Vector3) -> void:
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.position = where + Vector3.UP * size.y * 0.5
+	body.add_child(shape)
+
+
+func _finish(tool_used: SurfaceTool, material: Material, called: String) -> void:
+	var mesh := tool_used.commit()
+	if mesh == null or mesh.get_surface_count() == 0:
+		return
+	var node := MeshInstance3D.new()
+	node.name = called
+	node.mesh = mesh
+	node.material_override = material
+	node.layers = 2                        # la pietra ha le torce nello shader: le luci vere sono per chi ci cammina
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+
+
+## Roccia piena a file (una scatola per ogni tratto) e un pavimento solo.
+func _collide() -> void:
+	body.name = "Body"
+	body.set_meta(&"surface", &"rock")
+	add_child(body)
+	var low := Vector2i(1000, 1000)
+	var high := Vector2i(-1000, -1000)
+	for cell in cells:
+		low = low.min(cell)
+		high = high.max(cell)
+	for z in range(low.y, high.y + 1):
+		var start := low.x
+		while start <= high.x:
+			if not (cells.has(Vector2i(start, z)) and is_solid(Vector2i(start, z))):
+				start += 1
+				continue
+			var end := start
+			while end < high.x and cells.has(Vector2i(end + 1, z)) and is_solid(Vector2i(end + 1, z)):
+				end += 1
+			_block((at(Vector2i(start, z)) + at(Vector2i(end, z))) * 0.5, Vector3((end - start + 1) * CELL, 3.0, CELL))
+			start = end + 1
+	var size := Vector2(high - low + Vector2i.ONE) * CELL
+	var middle := (at(low) + at(high)) * 0.5
+	_block(middle + Vector3.DOWN, Vector3(size.x, 1.0, size.y))
+
+
+func alive() -> int:
+	var n := returning
+	for enemy in enemies:
+		if is_instance_valid(enemy) and Health.of(enemy).is_alive():
+			n += 1
+	return n

@@ -98,6 +98,7 @@ var _attack_pressed := false
 var _glide_speed := 0.0                ## m/s mentre si avvicina al bersaglio: le gambe camminano invece di scivolare
 var _busy := false                     ## a metà raccolta: niente movimento né cambio di bersaglio (gather e attack lo tolgono sempre)
 var dead := false                      ## vita a zero: niente comandi finché la vita non torna (Health.reset)
+var fasting := false                   ## prova «Digiuno» dei tumuli: quello che cura non si può usare
 var frozen := false                    ## modalità costruzione aperta: fermo, niente colpi né raccolta
 var _step := Vector3.ZERO              ## spostamento dell'ultimo tick di fisica (per il movimento fluido del modello)
 var _reach_query :=PhysicsShapeQueryParameters3D.new()
@@ -664,6 +665,8 @@ func can_use_now(item: ItemData) -> bool:
 		return false
 	if item.bag_size > 0:
 		return item.bag_size > inventory.slots.size()
+	if fasting and item.heal > 0.0:
+		return false
 	return (item.heal > 0.0 and health.health < health.limit()) or (item.thaw > 0.0 and health.frost > 0.0) or not item.buffs.is_empty()
 
 

@@ -7,6 +7,8 @@ extends Node3D
 ## frecce che si accendono, con sopra quanto manca); arrivati si apre da sola la modale con
 ## descrizione, risorse ed «Entra». «Torna» (solo finché non si è viaggiato) rimette nella
 ## mappa da cui si è usciti. Trascinare sposta la vista, pinch e rotella fanno lo zoom.
+## I tumuli stanno fra una terra e l'altra, con la loro porta: il segnalino dice i sigilli, la modale (BarrowCard) li spende.
+## Caduto un re, la terra che teneva si accende la prima volta che si rivede la mappa (`_show_new_lands`).
 ## main la mette in scena e ascolta i due segnali; il plastico sta lontano dalla mappa lasciata, che resta ferma e nascosta.
 
 signal back_requested
@@ -54,7 +56,7 @@ func _ready() -> void:
 	_camera.focus = _here.position
 	_camera._place(1.0)
 	%Back.pressed.connect(back_requested.emit)
-	%Enter.pressed.connect(func() -> void: place_entered.emit(_here.place))
+	%Enter.pressed.connect(_on_enter_pressed)
 	%Close.pressed.connect(%Modal.hide)
 	%TravelButton.pressed.connect(_on_travel_pressed)
 	_make_ring()
@@ -65,6 +67,44 @@ func _ready() -> void:
 	%Selection.hide()
 	if resumed:
 		_open_modal()
+	else:
+		_show_new_lands()
+
+
+## «Entra»; davanti a un tumulo «Apri ed entra» spende prima i sigilli.
+func _on_enter_pressed() -> void:
+	var place := _here.place
+	if place.kind != PlaceData.Kind.BARROW or BarrowLog.open_door(place):
+		place_entered.emit(place)
+
+
+## Le terre che la caduta di un re ha aperto: la prima volta la camera ci va sopra, l'anello si accende e un avviso lo dice.
+func _show_new_lands() -> void:
+	var fresh: Array[WorldPlace] = []
+	for p: WorldPlace in $Places.get_children():
+		if p.place.kings_needed > 0 and Progress.is_open(p.place) and Progress.first("shown:" + p.place.id):
+			fresh.append(p)
+	for p in fresh:
+		await get_tree().create_timer(0.9).timeout
+		if not is_inside_tree() or _traveling or %Modal.visible or _selected:
+			return
+		_camera.focus = p.position
+		_ring.position = _ground(p.position) + Vector3(0, 0.08, 0)
+		var glow := _ring.material_override as StandardMaterial3D
+		glow.albedo_color = p.place.color()
+		glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_ring.show()
+		(_badges[p] as PlaceBadge).light_up()
+		GameEvents.notice.emit(PlaceBadge.ICONS[p.place.kind], p.place.title, "La strada è aperta")
+		var tween := create_tween()
+		tween.tween_property(_ring, ^"scale", Vector3.ONE, 1.1).from(Vector3(3.4, 1.0, 3.4)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(glow, ^"albedo_color:a", 1.0, 0.9).from(0.0)
+		tween.tween_property(glow, ^"albedo_color:a", 0.0, 0.7)
+		await tween.finished
+		if _selected:
+			return
+		glow.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+		_ring.hide()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -148,7 +188,10 @@ func _select(place: WorldPlace) -> void:
 	%SelName.text = data.title
 	%SelName.add_theme_color_override(&"font_color", data.color())
 	var open := Progress.is_open(data)
-	%SelInfo.text = "%s · ~%d s" % [data.summary(), roundi(_duration(_route_curve(_here, place)))] if open else Progress.why_closed(data)
+	var info := BarrowCard.state(data) if data.kind == PlaceData.Kind.BARROW else data.summary()
+	%SelInfo.text = "%s · ~%d s" % [info, roundi(_duration(_route_curve(_here, place)))] if open else Progress.why_closed(data)
+	if not open and data.kind == PlaceData.Kind.BARROW and data.kings_needed == Progress.KINGS.size() - 1:
+		%SelInfo.text = "Nessun segno sulla porta. Nessuno, qui attorno, ne parla."
 	%SelPower.visible = open and data.power > 0
 	%SelPower.text = "Forza consigliata %d · la tua %d" % [data.power, power]
 	%SelPower.add_theme_color_override(&"font_color", PlaceData.power_color(power, data.power))
@@ -261,7 +304,13 @@ func _open_modal() -> void:
 	%Preview.visible = place.preview != null
 	for c in %Resources.get_children():
 		c.queue_free()
-	for item in place.resources:
+	%BarrowCard.show_place(place, %Enter)
+	var found := place.resources.duplicate()
+	if place.kind == PlaceData.Kind.BARROW:
+		%Difficulty.text = "%s · Forza consigliata %d · la tua %d" % [place.summary(), place.power, power]
+		for item: ItemData in (load("res://data/barrows/%s.tres" % String(place.id).trim_prefix("place_")) as BarrowData).king_loot:
+			found.append(item)
+	for item in found:
 		var box := VBoxContainer.new()
 		box.alignment = BoxContainer.ALIGNMENT_CENTER
 		var icon := TextureRect.new()

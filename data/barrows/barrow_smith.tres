@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BarrowData" format=3]
+
+[ext_resource type="Script" path="res://game/world/barrow/barrow_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/king_smith.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_gallery.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_pillar_hall.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_trap_corridor.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_fire_corridor.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_riddle.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_urns.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/raider.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/archer.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_axe.tscn" id="14"]
+[ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="15"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="16"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="17"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="18"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="19"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="20"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="21"]
+
+[resource]
+script = ExtResource("1")
+place = &"place_barrow_smith"
+king = ExtResource("3")
+deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
+rooms = 4
+sleepers = Array[PackedScene]([ExtResource("11"), ExtResource("11")])
+guards = Array[PackedScene]([ExtResource("11"), ExtResource("12")])
+archer = ExtResource("13")
+champion = ExtResource("14")
+strength = 1.25
+silver = Vector2i(12, 16)
+king_loot = Dictionary[ExtResource("2"), int]({
+ExtResource("15"): 4,
+ExtResource("16"): 3,
+ExtResource("17"): 2
+})
+side_loot = Dictionary[ExtResource("2"), int]({
+ExtResource("18"): 2,
+ExtResource("19"): 2,
+ExtResource("20"): 2,
+ExtResource("21"): 1
+})

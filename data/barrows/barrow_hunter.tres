@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="BarrowData" format=3]
+
+[ext_resource type="Script" path="res://game/world/barrow/barrow_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/king_hunter.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_gallery.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_pillar_hall.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_trap_corridor.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_riddle.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_urns.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_axe.tscn" id="11"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="12"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="13"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="14"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="15"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="16"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="17"]
+[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="18"]
+
+[resource]
+script = ExtResource("1")
+place = &"place_barrow_hunter"
+king = ExtResource("3")
+deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
+rooms = 3
+sleepers = Array[PackedScene]([ExtResource("10")])
+guards = Array[PackedScene]([ExtResource("10")])
+champion = ExtResource("11")
+strength = 1.0
+silver = Vector2i(8, 12)
+king_loot = Dictionary[ExtResource("2"), int]({
+ExtResource("12"): 6,
+ExtResource("13"): 6,
+ExtResource("14"): 2
+})
+side_loot = Dictionary[ExtResource("2"), int]({
+ExtResource("15"): 2,
+ExtResource("16"): 4,
+ExtResource("17"): 1,
+ExtResource("18"): 2
+})
