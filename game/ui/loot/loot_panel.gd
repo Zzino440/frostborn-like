@@ -9,7 +9,7 @@ extends Control
 ## col pannello (`open_lid` del corpo).
 ## Trascinare su una casella precisa (docs/ui.md → «Caselle a posto libero»): l'oggetto va lì, nello stesso lato
 ## (riordina) o dall'altro; casella occupata da altro = scambio. Nel cadavere non si deposita: un oggetto preso
-## e lasciato su una casella dello zaino occupata da altro va dove c'è posto.
+## e lasciato su una casella dello zaino occupata da altro (o da un attrezzo uguale, che non si impila) va dove c'è posto.
 
 const CLOSE_MARGIN := 0.6              ## metri oltre container_reach prima di chiudersi da solo
 const DOUBLE_TAP := 0.4                ## secondi entro cui il secondo tocco sulla stessa casella la prende
@@ -152,7 +152,7 @@ func _drop_on_bag_slot(from: int, to: int) -> void:
 			_play(place_sounds.get(item.sound_family()))
 		return
 	var item := _loot.inventory.slots[from].item
-	if target.item and target.item != item and not _loot.keep:
+	if target.item and (target.item != item or item.max_stack == 1) and not _loot.keep:
 		_take(from)                            # lo scambio metterebbe nel cadavere un oggetto dello zaino
 	elif item and _loot.take_to(from, _player, to) > 0:
 		_play(place_sounds.get(item.sound_family()))

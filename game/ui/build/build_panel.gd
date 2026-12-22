@@ -584,11 +584,10 @@ func _on_remove() -> void:
 		_play(REJECT_SOUND)
 		return
 	var refund := _plot.refund(_target)
-	for item in refund:
-		if not _player.inventory.can_add(item, refund[item]):
-			_play(REJECT_SOUND)
-			_hint.text = "Zaino pieno: libera spazio per riprenderlo"
-			return
+	if not _player.inventory.can_add_all(refund):
+		_play(REJECT_SOUND)
+		_hint.text = "Zaino pieno: libera spazio per riprenderlo"
+		return
 	_highlight(_target, null)
 	_plot.remove(_target)
 	_target = null
