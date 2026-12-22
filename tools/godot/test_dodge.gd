@@ -36,8 +36,11 @@ func _run() -> void:
 	await _training_dummy()
 	await _from_target()
 	await _breaks_a_blow()
+	await _swing_and_trail()
 	await _wall()
 	await _against_a_bite()
+	await _control_back()
+	await _remembered()
 	await _button()
 	print("DODGE ok" if _fails == 0 else "DODGE %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
@@ -132,6 +135,46 @@ func _breaks_a_blow() -> void:
 	await _frames(5)
 
 
+## Fruscio e scia di ogni arma: un fruscio per colpo, appena prima dell'impatto, anche a vuoto; la scia c'è all'impatto e poi
+## sparisce. Schivando prima, niente fruscio e niente scia.
+func _swing_and_trail() -> void:
+	var sight: float = _player.target_range
+	_player.target_range = 0.0
+	var trail: Node3D = _player._trail
+	for id: String in ["weapon_sword_steel", "weapon_spear_base", "weapon_axe_war"]:
+		_to_start()
+		_player.hold_item(load("res://data/items/weapons/%s.tres" % id))
+		await _frames(80)
+		var action: Resource = _player.held.action
+		var heard: Array = []
+		var listen := func(node: Node) -> void:
+			if node is AudioStreamPlayer3D and node.stream == action.swing_sound:
+				heard.append(Engine.get_physics_frames())
+		node_added.connect(listen)
+		_player.attacking = true
+		await _frames(2)
+		_player.attacking = false
+		var from := Engine.get_physics_frames() - 1
+		await _frames(roundi(action.impact_time * 60.0))
+		_check(trail.visible and trail.mesh.get_surface_count() == 1, "%s: scia all'impatto, un disegno solo" % id)
+		await _until_free()
+		await _frames(20)
+		var at: float = (heard[0] - from) / 60.0 if heard else -1.0
+		_check(heard.size() == 1 and absf(at - action.swing_at) < 0.06, "%s: un fruscio a %.2f s (impatto a %.2f)" % [id, at, action.impact_time])
+		_check(not trail.visible and not trail.is_processing(), "%s: la scia sparisce" % id)
+		heard.clear()
+		_player.attacking = true
+		await _frames(4)
+		_player.attacking = false
+		_player.dodge()
+		await _frames(50)
+		_check(heard.is_empty() and not trail.visible, "%s: schivando prima niente fruscio né scia" % id)
+		node_added.disconnect(listen)
+	_player.hold_item(null)
+	_player.target_range = sight
+	await _frames(60)
+
+
 func _wall() -> void:
 	_to_start()
 	var wall := StaticBody3D.new()
@@ -171,6 +214,88 @@ func _against_a_bite() -> void:
 	await _frames(40)
 
 
+## Finito lo spostamento i comandi tornano subito, se il joystick o Attacco li chiedono; senza, la capriola finisce la sua posa.
+func _control_back() -> void:
+	_to_start()
+	var sight: float = _player.target_range
+	_player.target_range = 0.0         # il lupo della base non lo tira a sé
+	await _frames(80)
+	Input.action_press(&"move_left")
+	_player.dodge()
+	var free_at := await _frames_to_free()
+	_check(free_at <= 31, "joystick tenuto: libero dopo %d fotogrammi (al massimo 31)" % free_at)
+	var there := _player.global_position
+	await _frames(12)
+	Input.action_release(&"move_left")
+	_check(_flat(_player.global_position - there).length() > 0.35, "e cammina subito (%.2f m in 0,2 s)" % _flat(_player.global_position - there).length())
+	await _frames(80)
+	_player.dodge()
+	free_at = await _frames_to_free()
+	_check(free_at > 31, "joystick fermo: la clip finisce (%d fotogrammi)" % free_at)
+	await _frames(80)
+	_player.hold_item(load("res://data/items/weapons/weapon_sword_steel.tres"))
+	_player.dodge()
+	await _frames(5)
+	_player.attacking = true
+	for i in 40:
+		if _player._dodge_left <= 0.0 and _player._looping:
+			free_at = i + 5
+			break
+		await physics_frame
+	_check(free_at <= 32 and _player.model.is_striking(), "Attacco tenuto: il colpo parte dopo %d fotogrammi" % free_at)
+	_player.attacking = false
+	await _until_free()
+	await _frames(20)
+	_check(_player.model.held_model() != null and _player.is_free(), "e alla fine la spada è in mano e il PG è libero")
+	_player.target_range = sight
+
+
+## Una schivata chiesta troppo presto parte appena può (0,25 s), una chiesta prima si dimentica; mai dopo la morte, a comandi
+## fermi o lasciati.
+func _remembered() -> void:
+	var times := [0]
+	var count := func(_wait: float) -> void: times[0] += 1
+	_player.dodged.connect(count)
+	_to_start()
+	await _frames(80)
+	_player.dodge()
+	await _frames(30)
+	_player.dodge()                    # mancano 0,7 s: troppo presto
+	await _frames(60)
+	_check(times[0] == 1, "chiesta 0,7 s prima: dimenticata")
+	_player.dodge()
+	await _frames(60)
+	_player.dodge()                    # mancano 0,2 s
+	_check(times[0] == 2, "chiesta 0,2 s prima: per ora aspetta")
+	await _frames(16)
+	_check(times[0] == 3, "e parte da sola appena può")
+	for how: String in ["comandi lasciati", "comandi fermi"]:
+		await _frames(90)
+		times[0] = 0
+		_player.dodge()
+		await _frames(62)
+		_player.dodge()
+		match how:
+			"comandi lasciati":
+				_player.release_buttons()
+			"comandi fermi":
+				_player.frozen = true
+		await _frames(20)
+		_player.frozen = false
+		await _frames(20)
+		_check(times[0] == 1, "%s: quella in attesa non parte più" % how)
+	_player.dodged.disconnect(count)
+	_check(_player.is_free(), "e il PG è libero")
+
+
+func _frames_to_free() -> int:
+	for i in 90:
+		if _player.is_free():
+			return i
+		await physics_frame
+	return 90
+
+
 ## Pulsante e tasto dell'HUD: grandi abbastanza e collegati.
 func _button() -> void:
 	_to_start()
@@ -189,9 +314,12 @@ func _button() -> void:
 	await _frames(3)
 	_check(times[0] == 2, "Maiusc: rotola")
 	await _frames(60)
+	_player.dodge()                    # troppo presto dopo Maiusc: resta in attesa, e intanto muore
 	_player.health.damage(10000.0)
+	var before: int = times[0]
 	_player.dodge()
-	_check(times[0] == 2, "da morto no")
+	await _frames(20)
+	_check(times[0] == before, "da morto no, nemmeno quella in attesa")
 
 
 func _dummy(offset: Vector3) -> Node3D:
