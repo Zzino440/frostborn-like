@@ -82,12 +82,16 @@ func _refresh_raven() -> void:
 	var waiting: bool = Saga.ravens.is_open() and Saga.ravens.unseen
 	if waiting and not _raven:
 		_raven = CROW.instantiate()
-		_raven.flee_dist = 0.0
+		_raven.stays = true
+		_raven.ready.connect(_perch)
 		get_parent().add_child.call_deferred(_raven)
-		_raven.ready.connect(func() -> void: _raven.perch_at(to_global(PERCH_TOP), global_rotation.y))
-	elif waiting and _raven.is_inside_tree():
-		_raven.flee_dist = 0.0
-		_raven.perch_at(to_global(PERCH_TOP), global_rotation.y)
-	elif _raven:
-		_raven.flee_dist = INF
+	if _raven:
+		_raven.flee_dist = 0.0 if waiting else INF
+		if waiting and _raven.is_inside_tree() and _raven.state != Crow.State.PERCHED:
+			_perch()
 	_refresh()
+
+
+## In cima, girato verso chi arriva.
+func _perch() -> void:
+	_raven.perch_at(to_global(PERCH_TOP), global_rotation.y + PI)
