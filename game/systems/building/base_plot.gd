@@ -436,6 +436,29 @@ func _load(base: Dictionary) -> void:
 				LootContainer.of(chests[spot]).load_saved(data["items"])
 			elif is_station(spot) and stations[spot] is CraftingStation:
 				(stations[spot] as CraftingStation).load_saved(data)
+		else:
+			_give_back.call_deferred(paid_for(piece), data.get("items"))   # a mappa pronta: serve sapere dov'è il PG
+
+
+## Un pezzo salvato che qui non può più stare (regole cambiate, il focolare al suo posto) non si perde: materiali e contenuto
+## vanno nello zaino, e quello che non entra a terra accanto al PG.
+func _give_back(cost: Dictionary[ItemData, int], items: Variant) -> void:
+	var player := get_tree().get_first_node_in_group(&"player") if is_inside_tree() else null
+	if not player:
+		return
+	var slots: Array[Inventory.Slot] = []
+	for item in cost:
+		var slot := Inventory.Slot.new()
+		slot.item = item
+		slot.quantity = cost[item]
+		slots.append(slot)
+	for entry: Variant in items if items is Array else []:
+		var slot := LootContainer.read_slot(entry)
+		if slot:
+			slots.append(slot)
+	for slot in slots:
+		DeathSacks.spill(player, slot.item, slot.quantity - player.inventory.add_from(slot))
+	GameEvents.notice.emit(null, "Base sistemata", "Un pezzo non aveva più posto: ne hai di nuovo i materiali")
 
 
 ## Il focolare sulla casella salvata; altrimenti `hearth_cell`, o la migliore lì vicino (base fatta prima che ci fosse).
@@ -459,10 +482,10 @@ func _pave_hearth() -> void:
 				func(side: Vector2i) -> bool: return floors.has(hearth_cell + side))
 
 
-## La casella libera più vicina a `hearth_cell`, non davanti a una porta. Base tutta piena: quella che costa meno, cioè un
-## pavimento e mai un baule, una stazione, un albero o una roccia.
+## La casella libera più vicina a `hearth_cell`. Se non ce ne sono: prima un pavimento (torna in materiali), poi davanti a una
+## porta (chiuderebbe la casa), mai un baule, una stazione, un albero o una roccia.
 func _free_hearth_cell(saved_pieces: Array) -> Vector2i:
-	var cost: Dictionary[Vector2i, int] = {}   ## 1 = davanti a una porta, 2 = si perde un pavimento, 4 = c'è altro
+	var cost: Dictionary[Vector2i, int] = {}   ## 1 = si perde un pavimento, 2 = davanti a una porta, 4 = c'è altro
 	for entry in saved_pieces:
 		var c: Array = entry.get("cell", [])
 		if c.size() != 2:
@@ -471,10 +494,10 @@ func _free_hearth_cell(saved_pieces: Array) -> Vector2i:
 		var id := str(entry.get("piece"))
 		var edge: String = entry.get("edge", "")
 		if edge == "":
-			cost[cell] = cost.get(cell, 0) | (2 if id.begins_with("build_floor") else 4)
+			cost[cell] = cost.get(cell, 0) | (1 if id.begins_with("build_floor") else 4)
 		elif "_door_" in id:
 			for side: Vector2i in [cell, cell + (Vector2i.UP if edge == "N" else Vector2i.LEFT)]:
-				cost[side] = cost.get(side, 0) | 1
+				cost[side] = cost.get(side, 0) | 2
 	for node: Node3D in _map().find_children("*", "StaticBody3D", true, false) if _map() else []:
 		if node is ResourceNode and (node as ResourceNode).tool:
 			var cell := cell_at(node.global_position)
