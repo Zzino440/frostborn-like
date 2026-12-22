@@ -20,6 +20,7 @@ static var pace := 1.0
 
 @export var station := &""              ## id della stazione (RecipeData.station; sblocca le ricette del Crafting che la chiedono)
 @export var title := ""                 ## titolo del pannello
+@export var material_label := ""       ## scritta della casella del materiale; vuota = «Minerale» con la legna, «Materiale» senza
 @export var recipes: Array[RecipeData] = []   ## cosa fa; quelle di data/recipes/ con questa `station` si aggiungono da sole
 @export var fuel: ItemData              ## combustibile della casella di sotto (fucina: legno); null = niente
 @export var slot_cap := 20              ## pezzi al massimo nella casella del materiale e in quella della legna

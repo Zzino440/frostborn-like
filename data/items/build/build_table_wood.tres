@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"build_table_wood"
 display_name = "Tavolo"
-description = "Da piazzare nella base (Costruzione → Arredi). Una casa comincia da qui: un posto dove posare le cose."
+description = "Da piazzare nella base (Costruzione → Arredi), comodità +1. Una casa comincia da qui: un posto dove posare le cose."
 max_stack = 1
 sound = 2
 icon = ExtResource("2")

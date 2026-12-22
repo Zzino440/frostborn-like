@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"build_trophy_frost"
 display_name = "Pietra di Skarde"
-description = "Da piazzare nella base (Costruzione → Arredi). La brina ci si posa anche accanto al fuoco."
+description = "Da piazzare nella base (Costruzione → Arredi), comodità +2. La brina ci si posa anche accanto al fuoco."
 rarity = 2
 max_stack = 1
 sound = 2

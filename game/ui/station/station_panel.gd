@@ -79,6 +79,7 @@ func open(s: CraftingStation) -> void:
 		%Title.text = station.title
 		%StationTitle.text = station.title
 		%FuelBox.visible = station.recipes.any(func(r: RecipeData) -> bool: return station.below(r) != null)
+		%MaterialLabel.text = station.material_label if station.material_label else ("Minerale" if station.fuel else "Materiale")
 	_refresh()
 
 

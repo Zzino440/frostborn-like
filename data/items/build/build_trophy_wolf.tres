@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"build_trophy_wolf"
 display_name = "Trofeo del lupo"
-description = "Da piazzare nella base (Costruzione → Arredi). Tesa su un telaio, la pelle del primo che ti ha cercato."
+description = "Da piazzare nella base (Costruzione → Arredi), comodità +1. Tesa su un telaio, la pelle del primo che ti ha cercato."
 max_stack = 1
 sound = 2
 icon = ExtResource("2")

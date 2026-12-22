@@ -129,6 +129,7 @@ color_ramp = SubResource("spark_ramp")
 script = ExtResource("1")
 station = &"cauldron"
 title = "Paiolo"
+material_label = "Ingrediente"
 fuel = ExtResource("wood")
 metadata/surface = &"stone"
 

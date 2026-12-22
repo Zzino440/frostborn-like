@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"build_stool_wood"
 display_name = "Ceppo da sedere"
-description = "Da piazzare nella base (Costruzione → Arredi). Tagliato basso, lisciato con pazienza."
+description = "Da piazzare nella base (Costruzione → Arredi), comodità +1. Ci si siede: accanto al fuoco è il posto migliore della casa."
 max_stack = 1
 sound = 2
 icon = ExtResource("2")

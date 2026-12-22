@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"build_cauldron"
 display_name = "Paiolo"
-description = "Da piazzare nella base (Costruzione → Arredi). Sopra la carne, le ossa o le bacche, sotto la legna: cuoce da solo, anche quando sei via."
+description = "Da piazzare nella base (Costruzione → Arredi), comodità +1. Sopra la carne, le ossa o le bacche, sotto la legna: cuoce da solo, anche quando sei via."
 max_stack = 1
 sound = 2
 icon = ExtResource("2")

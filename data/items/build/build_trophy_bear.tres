@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"build_trophy_bear"
 display_name = "Trofeo dell'orso"
-description = "Da piazzare nella base (Costruzione → Arredi). Grande il doppio di quella del lupo. Come l'orso."
+description = "Da piazzare nella base (Costruzione → Arredi), comodità +2. Grande il doppio di quella del lupo. Come l'orso."
 max_stack = 1
 sound = 2
 icon = ExtResource("2")
