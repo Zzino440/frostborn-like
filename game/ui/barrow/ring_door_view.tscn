@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/ui/barrow/ring_door_view.gd" id="1"]
 [ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="close"]
 
 [node name="RingDoorView" type="CanvasLayer"]
 layer = 5
@@ -32,7 +33,7 @@ theme_type_variation = &"Pill"
 
 [node name="Text" type="Label" parent="Root/Hint"]
 layout_mode = 2
-text = "Tocca un anello per girarlo"
+text = "Tocca un anello per girarlo: contano i segni in alto"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -175,5 +176,8 @@ offset_top = 20.0
 offset_right = -20.0
 offset_bottom = 92.0
 grow_horizontal = 0
+focus_mode = 0
 theme_type_variation = &"CloseButton"
-text = "✕"
+icon = ExtResource("close")
+icon_alignment = 1
+expand_icon = true

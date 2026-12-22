@@ -215,15 +215,20 @@ func _on_king_died() -> void:
 	_open_back()
 
 
-## Il baule sale dal pavimento a sinistra del sarcofago, la pietra del canto a destra.
+## Il baule sale dal pavimento a sinistra del sarcofago, la pietra del canto a destra: fra i pilastri, dove si vedono subito.
+## Hanno una luce loro: quelle che seguono il PG non ci arrivano.
 func _reward() -> void:
+	var lamp := BarrowKit.lamp(6.5)
+	add_child(lamp)
+	lamp.position = COFFIN + Vector3(0.0, 2.6, 3.2)
+	create_tween().tween_property(lamp, ^"light_energy", 2.2, 1.5)
 	var chest := CHEST.instantiate()
-	_raise(chest, COFFIN + Vector3(-3.4, 0.0, 0.6), 25.0)
+	_raise(chest, COFFIN + Vector3(-2.0, 0.0, 1.3), 18.0)
 	chest.fill(loot)
 	if song:
 		var stone := SONG_STONE.instantiate()
 		stone.galdr = song
-		_raise(stone, COFFIN + Vector3(3.6, 0.0, 0.6), -20.0)
+		_raise(stone, COFFIN + Vector3(2.2, 0.0, 1.75), -14.0)
 
 
 func _raise(node: Node3D, where: Vector3, turn: float) -> void:

@@ -22,7 +22,7 @@ func _ready() -> void:
 	_time = offset
 	for vent in vents:
 		for i in 4:
-			var flame := BarrowKit.flame(Vector2(0.95, 1.7))
+			var flame := BarrowKit.flame(Vector2(0.95, 1.7), true)
 			add_child(flame)
 			flame.global_position = vent + Vector3(randf_range(-0.5, 0.5), 0.0, -0.45 + 0.3 * i)
 			_flames.append(flame)

@@ -8,6 +8,10 @@ extends Resource
 @export_group("Stanze")
 @export var deck: Array[PackedScene] = []      ## da qui se ne pescano `rooms`, mai due uguali
 @export var rooms := 4
+@export_group("Aspetto")
+@export var stone_dark := Color(0.4, 0.42, 0.44)      ## i due estremi fra cui sta la tinta di ogni blocco
+@export var stone_light := Color(0.57, 0.55, 0.52)
+@export var fire := Color(1.0, 0.56, 0.24)     ## torce, bracieri, segni accesi: ogni re ha il suo fuoco (le trappole restano arancioni)
 @export_group("Chi ci abita")
 @export var sleepers: Array[PackedScene] = []  ## nelle nicchie
 @export var guards: Array[PackedScene] = []
