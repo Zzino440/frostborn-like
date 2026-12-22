@@ -37,7 +37,7 @@ func build(seed_value: int, mirrored := false) -> void:
 
 
 ## Finché lui è in piedi (o dorme) la grata dietro si chiude.
-func holds() -> bool:
+func keeps_shut() -> bool:
 	return dead.is_up()
 
 

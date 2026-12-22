@@ -91,7 +91,7 @@ func _toughen(enemy: Node, own := data.strength) -> void:
 
 func _enter_room() -> void:
 	super()
-	if rooms[here] == vault and vault.holds():
+	if rooms[here] == vault and vault.keeps_shut():
 		_shut_behind()
 
 

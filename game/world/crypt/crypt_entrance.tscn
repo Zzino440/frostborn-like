@@ -23,7 +23,7 @@ script = ExtResource("1")
 metadata/radius = 2.9
 metadata/clear = 20.0
 metadata/ground = true
-metadata/surface = &"rock"
+metadata/surface = &"stone"
 
 [node name="Model" parent="." instance=ExtResource("3")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
