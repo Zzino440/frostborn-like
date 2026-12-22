@@ -3,6 +3,9 @@ extends SceneTree
 ## volte, ogni volta disposta a caso. Il suo materiale c'è sempre e nella quantità scritta nella scena, il luogo unico c'è
 ## sempre col baule buono e le sentinelle, i nemici stanno lontani dall'arrivo, niente sta dentro una rupe, e da dove si
 ## arriva si raggiunge a piedi tutto quello che si raccoglie, i bauli e i nemici. Le due terre verdi: test_stone_field.gd.
+## Bauli (docs/balance.md → «Bottino delle rovine»), in tutte e sei: uno almeno a ogni visita, anche la prima, quanti ne
+## dice la scena per tipo, lontani dall'arrivo e raggiungibili; le guardie sono nemici della visita e non in più; quello
+## che c'è dentro va bene a ogni punto della partita, da zero a dopo l'ultimo re.
 ## timeout 170 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/test_zones.gd
 ## Esce con 0 se tutto passa (riga finale `ZONES ok`), 1 altrimenti.
 
@@ -15,7 +18,13 @@ const LANDS := {
 	"iron_peaks": {tree = "", trees = Vector2i.ZERO, ore = {&"deposit_frost": Vector2i(3, 4), &"deposit_iron": Vector2i(3, 4)},
 			foes = ["undead_guard", "draugr_frost", "wolf_frost"]},
 }
+const GREEN := ["pine_forest", "stone_field"]
 const VISITS := 5
+const ROLLS := 250               ## bauli riempiti per ogni terra, tipo e punto della partita
+const REACHES := [[1, 0], [4, 0], [8, 0], [11, 0], [12, 1], [16, 1], [18, 2], [22, 2], [24, 3], [25, 4]]   ## livello, re abbattuti
+const SIMPLE := 0
+const GUARDED := 1
+const GOOD := 2
 const ENEMIES_MAX := 14          ## col portasigillo e la sua scorta si resta entro i 16 del telefono
 const HUMAN := ["raider", "archer", "undead_guard"]   ## nemici col corpo del personaggio: al massimo quattro
 const CELL := 0.5                ## passo della griglia su cui si cammina (m)
@@ -44,6 +53,9 @@ func _run() -> void:
 			await process_frame
 			map.free()
 		print("%s: %d visite, la più lenta a caricarsi %d ms" % [id, VISITS, slowest])
+	await _check_green()
+	for id: String in GREEN + LANDS.keys():
+		_check_contents(id)
 	print("ZONES ok" if _fails == 0 else "ZONES %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
 
@@ -68,7 +80,7 @@ func _check_visit(id: String, map: Node3D, where: String) -> void:
 	_check(marks.size() == 1, where + ": il luogo unico c'è")
 	for mark: Node3D in marks:
 		var chests := _scenes(mark, "ruin_chest")
-		_check(chests.size() == 1 and not chests[0].get_node(^"Loot").is_empty(), where + ": il baule buono è pieno")
+		_check(chests.size() == 1 and chests[0].kind == GUARDED and not chests[0].get_node(^"Loot").is_empty(), where + ": il baule del luogo unico è pieno")
 		for box in mark.find_children("Post*", "Marker3D"):
 			_check(_flat(box.global_position - spawn) >= 19.9, where + ": sentinella lontana dall'arrivo")
 	# i nemici
@@ -89,13 +101,101 @@ func _check_visit(id: String, map: Node3D, where: String) -> void:
 		for node in props.get_node(group).get_children():
 			if node is CollisionObject3D and not _reached(seen, node.position, 1.0 + _radius(node)):
 				_check(false, "%s: %s a %s non si raggiunge" % [where, node.scene_file_path.get_file(), node.position])
-	for chest: Node3D in _scenes(props, "ruin_chest"):
-		_check(_reached(seen, chest.global_position + chest.global_basis.z * 0.9, 0.8), "%s: baule a %s non si raggiunge" % [where, chest.global_position])
+	_check_chests(props, spawn, seen, where)
 	if props.top > 0.0:
 		for group: String in ["Trees", "Rocks", "Pickups", "Enemies"]:
 			for node in props.get_node(group).get_children():
 				if node is CollisionObject3D and Ground.height(data, node.position) > props.top:
 					_check(false, "%s: %s in cima a una rupe" % [where, node.scene_file_path.get_file()])
+
+
+## Le due terre verdi: la prima visita al Bosco di pini ha due bauli semplici e nessuna guardia, poi escono tutti e tre i tipi.
+func _check_green() -> void:
+	var saga := root.get_node(^"Saga")
+	for id: String in GREEN:
+		var place: Resource = load("res://data/places/place_%s.tres" % id)
+		var kinds := [0, 0, 0]
+		var visits := 12
+		for visit in visits:
+			saga.tallies["place:%s" % place.id] = visit
+			var map: Node3D = place.map_scene.instantiate()
+			var props: Node3D = map.get_node(^"Props")
+			props.place = place
+			root.add_child(map)
+			var spawn: Vector3 = map.get_node(^"SpawnPoint").position
+			var where := "%s, visita %d" % [id, visit + 1]
+			var here := _check_chests(props, spawn, _flood(_walkable(props, map, map.get_node(^"Terrain3D").data), spawn), where)
+			if id == "pine_forest" and visit < 2:
+				_check(here[SIMPLE] == 2 and here[GUARDED] == 0 and here[GOOD] == 0, where + ": due bauli semplici per imparare, %s" % [here])
+			for kind in 3:
+				kinds[kind] += here[kind]
+			await process_frame
+			map.free()
+		saga.tallies.erase("place:%s" % place.id)
+		print("%s: bauli in %d visite, semplici %d, sorvegliati %d, buoni %d" % ([id, visits] + kinds))
+		_check(kinds[GUARDED] > 0, id + ": in %d visite esce il sorvegliato" % visits)
+
+
+## I bauli di una visita: quanti per tipo, dove, chi li guarda. Ritorna quanti per tipo.
+func _check_chests(props: Node3D, spawn: Vector3, seen: Dictionary, where: String) -> Array:
+	var out := [0, 0, 0]
+	var foes := props.get_node(^"Enemies").get_children().filter(func(n: Node) -> bool: return n is CharacterBody3D)
+	var wanted := Vector2i.ZERO
+	for count: Vector2i in props.enemy_counts:
+		wanted += count
+	_in_range(foes.size(), wanted, where + ": nemici, coi bauli quanti prima")
+	for chest: Node3D in _scenes(props, "ruin_chest"):
+		var at := chest.global_position
+		out[chest.kind] += 1
+		_check(not chest.get_node(^"Loot").is_empty() and chest.is_in_group(&"containers"), where + ": baule vuoto")
+		_check(_flat(at - spawn) >= props.ruin_clear, "%s: baule a %.1f m dall'arrivo" % [where, _flat(at - spawn)])
+		_check(_reached(seen, at + chest.global_basis.z * 0.9, 0.8), "%s: baule a %s non si raggiunge" % [where, at])
+		var guards := foes.filter(func(foe: Node3D) -> bool: return foe.has_meta(&"chest_guard") and _flat(foe.global_position - at) < 8.0)
+		if chest.kind == GUARDED:
+			_check(guards.size() >= 1, where + ": il baule sorvegliato ha le sue guardie")
+		elif chest.kind == GOOD:
+			_check(_flat(at - spawn) >= props.chest_clear, where + ": il baule buono è lontano")
+	for sack: Node3D in _scenes(props, "sack_lost"):
+		_check(not sack.get_node(^"Loot").is_empty() and _reached(seen, sack.global_position, 1.2), where + ": sacco vuoto o irraggiungibile")
+	_check(out[SIMPLE] >= 1, where + ": almeno un baule c'è")
+	_check(out[GUARDED] <= 1 and out[GOOD] <= 1 and out[SIMPLE] <= 2, "%s: troppi bauli %s" % [where, out])
+	return out
+
+
+## Quello che c'è dentro, da zero a dopo ogni re: mai niente che non si saprebbe ancora fare, mai la casacca, mai un grado
+## oltre quello della terra; armi e attrezzi già consumati; il baule buono ha sempre dell'argento o un pezzo pronto.
+func _check_contents(id: String) -> void:
+	var loot: GDScript = load("res://game/world/zones/chests/chest_loot.gd")
+	var book: GDScript = load("res://game/systems/crafting/recipe_book.gd")
+	var place: Resource = load("res://data/places/place_%s.tres" % id)
+	var map: Node = place.map_scene.instantiate()
+	var props: Node = map.get_node(^"Props")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for at: Array in REACHES:
+		if at[1] < place.kings_needed:
+			continue
+		var made := {&"wear_boots_hunter": true, &"wear_helmet_studded": true}
+		var reach := {level = at[0], kings = at[1], best = {ItemData.Slot.LEGS: 5}, made = made}
+		var where := "%s, livello %d e %d re" % ([id] + at)
+		for kind in 4:
+			for n in ROLLS:
+				var found: Dictionary = loot.contents(kind, props, place.difficulty, reach, rng)
+				var gear: Array = found.items.keys().filter(func(item: ItemData) -> bool: return item.max_stack == 1)
+				_check(found.items.size() >= 1 and found.items.size() <= 12, where + ": %d cose in un baule" % found.items.size())
+				_check(gear.size() <= 1, where + ": un pezzo pronto al massimo")
+				for item: ItemData in found.items:
+					_check(found.items[item] >= 1 and found.items[item] <= item.max_stack, "%s: %s × %d" % [where, item.id, found.items[item]])
+				for item: ItemData in gear:
+					_check(book.making(item).any(func(r: Resource) -> bool: return r.level <= at[0]), "%s: %s prima della sua ricetta" % [where, item.id])
+					_check(not String(item.id).begins_with("wear_coat") and not made.has(item.id), "%s: %s non si trova" % [where, item.id])
+					_check(not item.can_wear() or item.power > reach.best.get(item.slot, 0), "%s: %s, ha già di meglio" % [where, item.id])
+					_check(item.wears_out() == found.worn.has(item) and found.worn.get(item, 0.5) < 1.0, "%s: %s consumato" % [where, item.id])
+					_check(not (place.difficulty == 1 and ("warden" in item.id or "hard" in item.id)) and not (place.difficulty < 3 and "runekeeper" in item.id),
+							"%s: %s è di un'altra terra" % [where, item.id])
+				if kind == GOOD:
+					_check(gear.size() == 1 or found.items.has(loot.SILVER), where + ": il baule buono vale il viaggio")
+	map.free()
 
 
 ## Celle su cui il personaggio può stare: niente collisioni di alberi, rocce, massi, rupi e luoghi, e niente pareti del terreno.

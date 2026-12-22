@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_banner.tscn" id="banner"]
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="bones"]
+[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_log.tscn" id="log"]
+
+[node name="ChestGuarded" type="Node3D"]
+metadata/radius = 2.4
+metadata/ground = true
+
+[node name="Banner" parent="." instance=ExtResource("banner")]
+transform = Transform3D(0.95106, 0, 0.30902, 0, 1, 0, -0.30902, 0, 0.95106, -0.95, 0, -0.6)
+
+[node name="Log" parent="." instance=ExtResource("log")]
+transform = Transform3D(0.7427, 0, 0.10438, 0, 0.75, 0, -0.10438, 0, 0.7427, 0.5, 0.02, -1.35)
+
+[node name="Bones1" parent="." instance=ExtResource("bones")]
+transform = Transform3D(0.70707, 0, 0.84265, 0, 1.1, 0, -0.84265, 0, 0.70707, 1.25, 0, 0.75)
+
+[node name="Bones2" parent="." instance=ExtResource("bones")]
+transform = Transform3D(-0.84572, 0, -0.30782, 0, 0.9, 0, 0.30782, 0, -0.84572, -1.5, 0, 0.9)
+
+[node name="ChestSpot" type="Marker3D" parent="."]
+
+[node name="Post1" type="Marker3D" parent="."]
+transform = Transform3D(-0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, -0.90631, -1.5, 0, 0.2)
+metadata/enemy = "draugr,wolf"
+
+[node name="Post2" type="Marker3D" parent="."]
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, 1.7, 0, -0.1)
+metadata/enemy = "draugr,wolf"
