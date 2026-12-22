@@ -446,6 +446,7 @@ func _open_door(room: Node3D, door: Node3D) -> bool:
 
 func _king(map: Node) -> void:
 	var hall: Node3D = map.hall
+	_note("davanti al re: vita %d, colpi presi %d (%d di vita), nemici uccisi %d, pasti %d" % [_player.health.health, _count.hits, _count.damage, _count.kills, _count.get("meals", 0)])
 	await _walk_point(hall.to_global(hall.COFFIN + Vector3(0.0, 0.0, 6.0)), 0.8, 20.0)
 	await _until(func() -> bool: return hall.king.is_in_group(ENEMY_GROUP) or _player.dead, 20.0)
 	var from := _clock
