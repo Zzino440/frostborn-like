@@ -334,6 +334,15 @@ func _open_loot(loot: LootContainer) -> void:
 		_toggle(_station, true)
 		_station.open(loot.get_parent())
 		return
+	var body := loot.get_parent()
+	if body.has_method(&"show_time") and body.show_time() > 0.0:   # roba rara: prima la si vede aprirsi, il pannello fermerebbe il 3D
+		body.open_lid(true)
+		await get_tree().create_timer(body.show_time(), false).timeout
+		if not is_instance_valid(loot) or not is_inside_tree():
+			return
+		if _player.dead or not _player.can_process() or _panels.any(func(p: Control) -> bool: return p.visible):   # intanto è successo altro
+			body.open_lid(false)
+			return
 	_toggle(_loot, true)                          # prima: chiudere il pannello toglie il contenitore
 	_loot.open(loot)
 

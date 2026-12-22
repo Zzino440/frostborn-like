@@ -12,10 +12,12 @@ const TINTS := {ChestLoot.Kind.SIMPLE: Color(1.7, 1.8, 1.85), ChestLoot.Kind.GUA
 const GLOWS := {ItemData.Rarity.UNCOMMON: Color("8fd1a6"), ItemData.Rarity.RARE: Color("8cc4f2"), ItemData.Rarity.EPIC: Color("b892f2")}
 const COINS := preload("res://game/ui/sounds/coin_silver.tres")
 const BOWL := preload("res://assets/third_party/freesound/combat/song_learned.ogg")   ## CC0, licenza accanto; da ascoltare
+const SHOW_TIME := 0.75                ## secondi in cui si vede aprirsi prima del pannello Bottino, che ferma il 3D (Hud._open_loot)
 const GLOW_TIME := 1.8                 ## secondi di luce alla prima apertura
 const MAP_CLOSED := preload("res://data/map_icons/map_icon_container.tres")
 const MAP_OPENED := preload("res://data/map_icons/map_icon_container_opened.tres")
 
+@export var title := "Baule"            ## nome in testa al pannello Bottino
 @export var announced := true          ## un baule vero: la prima apertura si annuncia (Fama, richieste); falso = un sacco
 @export var lid: Node3D                ## perno del coperchio, sul bordo posteriore
 @export var lid_open_deg := 100.0
@@ -28,6 +30,8 @@ static var _woods := {}                ## [materiale, tipo] → il suo legno tin
 var kind := -1                         ## ChestLoot.Kind; -1 = baule di un tumulo o di un assalto, col legno di sempre
 
 var _lid_tween: Tween
+var _lid_up := false
+var _shown_at := -1.0                  ## quando (s) è cominciata la luce della prima apertura
 var _told := false                     ## la prima apertura è già stata annunciata (GameEvents.chest_opened)
 
 
@@ -106,6 +110,7 @@ func _reveal() -> void:
 	var top := rarity()
 	if top == ItemData.Rarity.COMMON:
 		return
+	_shown_at = Time.get_ticks_msec() / 1000.0
 	var color: Color = GLOWS[top]
 	var at := global_position + Vector3.UP * 0.6
 	Burst.spawn(get_parent(), at, {count = 8 + 8 * top, color = color, size = 0.16 + 0.02 * top, speed = 1.5 + 0.3 * top, seconds = 0.9 + 0.3 * top, fall = -0.6,
@@ -128,6 +133,11 @@ func _reveal() -> void:
 		$Motes.emitting = false
 
 
+## Secondi che la prima apertura vuole ancora per sé prima che il pannello la copra; 0 = niente da vedere.
+func show_time() -> float:
+	return maxf(SHOW_TIME - (Time.get_ticks_msec() / 1000.0 - _shown_at), 0.0) if _shown_at >= 0.0 else 0.0
+
+
 func _play(sound: AudioStream, volume_db := 0.0, pitch := 1.0) -> void:
 	var p := AudioStreamPlayer3D.new()
 	p.stream = sound
@@ -142,6 +152,9 @@ func _play(sound: AudioStream, volume_db := 0.0, pitch := 1.0) -> void:
 
 
 func open_lid(on: bool) -> void:
+	if on == _lid_up:                      # già alzato per la luce della prima apertura
+		return
+	_lid_up = on
 	if on and open_sound or not on and close_sound:
 		_play(open_sound if on else close_sound)
 	if not lid:

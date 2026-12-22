@@ -175,7 +175,7 @@ Prima c'erano 0,3–0,5 bauli a visita nelle terre verdi (due visite su tre senz
 
 Secondi di lavoro attivo. La visita intera conta giacimenti, alberi pregiati, piante, bottino medio dei nemici e una pila di legna e una di pietra. Un pezzo trovato consumato conta intero, perché si può ancora migliorare: la stima è per eccesso.
 
-La **Fama** di un baule scende da 25 a 15 e le tre richieste dei corvi sui bauli ne chiedono uno in più (3, 4 e 4): con più bauli in giro, livelli e richieste vanno al passo di prima.
+La **Fama** di un baule scende da 25 a 15 e le tre richieste dei corvi sui bauli ne chiedono 5, 6 e 6 (erano 2, 3 e 3): con più bauli in giro si chiudono comunque in due o tre visite, e i livelli vanno al passo di prima.
 
 Giocatore automatico, primo atto (4 partite prima, 6 dopo; minuti di gioco): fucina a 15,5 → 14,8, livello 8 a 16,7 → 15,2 (−9%); il livello 9 solo in 2 partite, 20,7 → 18,3 (−12%). Le partite variano molto tra loro: è un'indicazione, non una misura. Ferro, set e re non misurati così: da rivedere giocando.
 

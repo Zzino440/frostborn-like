@@ -13,6 +13,7 @@ radius = 0.2
 [node name="SackLost" type="StaticBody3D"]
 script = ExtResource("1")
 open_sound = ExtResource("3")
+title = "Sacco"
 announced = false
 metadata/radius = 0.5
 

@@ -88,13 +88,14 @@ func _set_loot(loot: LootContainer) -> void:
 		if not chest:
 			loot.emptied.connect(hide)
 		var body := loot.get_parent()
-		%Title.text = "Baule" if body.has_method(&"open_lid") else "Bottino"
+		var chest_name: String = body.title if body is StaticBody3D and "title" in body else "Baule" if body.has_method(&"open_lid") else "Bottino"
+		%Title.text = chest_name
 		if body.has_meta(&"piece"):
 			%LootTitle.text = body.get_meta(&"piece").display_name
 		elif body is DeathSack:
 			%LootTitle.text = body.title
 		else:
-			%LootTitle.text = body.data.display_name if "data" in body and body.data else "Baule" if body.has_method(&"open_lid") else "Bottino"
+			%LootTitle.text = body.data.display_name if "data" in body and body.data else chest_name
 		if body.has_method(&"open_lid"):
 			body.open_lid(true)
 	# Baule: caselle come lo zaino (80 px, 5 colonne), zaino toccabile, Deposita. Sacco pieno: 7 colonne più piccole.
