@@ -138,8 +138,9 @@ func _run() -> void:
 	quit(0 if _fails == 0 else 1)
 
 
-## Muore e aspetta la schermata e il ritorno a casa.
+## Muore (senza lo scudo di chi è appena entrato) e aspetta la schermata e il ritorno a casa.
 func _die() -> void:
+	_player.shield(0.0)
 	_player.health.damage(100000.0)
 	for i in 900:
 		await process_frame
