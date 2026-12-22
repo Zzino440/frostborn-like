@@ -340,8 +340,16 @@ func set_wear(slot: int, item: ItemData) -> void:
 ## Prova addosso i capi uno alla volta per `frames` fotogrammi ciascuno, poi rimette `worn` (slot → capo o null):
 ## la GPU prepara la loro grafica adesso invece che al primo vero cambio (HUD.warm_up).
 func warm_wear(items: Array[ItemData], worn: Dictionary, frames := 2) -> void:
+	var rounds: Array[Dictionary] = []     # uno per parte del corpo alla volta: venti vestiti in quattro giri, non in venti
 	for item in items:
-		set_wear(item.slot, item)
+		var free := rounds.filter(func(one: Dictionary) -> bool: return not one.has(item.slot))
+		if free.is_empty():
+			rounds.append({item.slot: item})
+		else:
+			free[0][item.slot] = item
+	for one in rounds:
+		for slot: ItemData.Slot in one:
+			set_wear(slot, one[slot])
 		for i in frames:
 			await get_tree().process_frame
 	for item in items:

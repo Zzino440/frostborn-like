@@ -10,6 +10,7 @@ const BETTER := Color("9cc27a")
 const WORSE := Color("e0705a")
 const WIDTH := 330.0
 const GAP := 10.0                       ## distanza dalla casella
+const HAND := 110.0                     ## e quando deve stare per forza a destra, accanto alla mano
 
 static var wearer: Node                 ## il PG: con lui si confrontano armi e vestiti (lo dice lo Zaino)
 
@@ -49,7 +50,8 @@ func _init() -> void:
 		box.add_child(part)
 
 
-## Mostra la scheda di `item` accanto a `slot`: a destra se c'è spazio, se no a sinistra; dentro lo schermo.
+## Mostra la scheda di `item` accanto a `slot`, dove non c'è la mano: a sinistra, e cresce verso l'alto (il dito e il palmo coprono
+## destra e sotto). Se a sinistra non ci sta, a destra ma tutta sopra la casella; se nemmeno sopra ci sta, a destra ma più in là della mano.
 func show_for(item: ItemData, slot: Control) -> void:
 	_name.text = item.display_name
 	if item.rarity == ItemData.Rarity.COMMON:
@@ -78,8 +80,10 @@ func show_for(item: ItemData, slot: Control) -> void:
 	reset_size()                                     # riprende l'altezza giusta: prima dell'a capo la descrizione era una parola per riga
 	var r := slot.get_global_rect()
 	var screen := get_viewport_rect().size
-	var x := r.end.x + GAP if r.end.x + GAP + size.x <= screen.x else r.position.x - GAP - size.x
-	var y := clampf(r.position.y, 8.0, screen.y - size.y - 8.0)
+	var left := r.position.x - GAP - size.x >= 8.0
+	var above := r.position.y - GAP - size.y >= 8.0
+	var x := r.position.x - GAP - size.x if left else minf(r.end.x + (GAP if above else HAND), screen.x - size.x - 8.0)
+	var y := clampf((r.end.y if left else r.position.y - GAP) - size.y, 8.0, screen.y - size.y - 8.0)
 	global_position = Vector2(x, y)
 	modulate.a = 1.0
 

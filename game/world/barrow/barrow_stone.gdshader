@@ -3,7 +3,7 @@ shader_type spatial;
 // - la trama si proietta dal mondo, sulla faccia che guarda il pezzo;
 // - le torce ferme sono già cotte in due mappe viste dall'alto (BarrowLight): qui si leggono e basta, quante che siano;
 // - per vertice restano solo l'alone del PG e al massimo tre fuochi che cambiano (trappole, bracieri che prendono);
-// - tutto quello che sta fra la camera e il PG si abbassa da solo: il PG non resta mai nascosto da un muro;
+// - tutto quello che sta fra la camera e il PG si dissolve da solo, e ne resta il piede: il PG non resta mai nascosto da un muro;
 // - foschia bassa, umido, gelo e fuliggine stanno qui dentro: nessuno strato trasparente sopra il pavimento.
 // Colori dei vertici dal kit (make_barrow_kit.py): R luce nella fessura, G tinta del blocco, B terra,
 // A quando sta davanti al PG: 1 si abbassa, 0,5 resta com'è, 0 sparisce sotto il pavimento.
@@ -60,6 +60,7 @@ varying vec4 v_mix;                // x taglio, y tremolio e sveglia, z ambiente
 varying vec2 v_map;
 varying float v_open;              // 0 = la stanza dietro la porta che si sta aprendo, dove la luce non è ancora arrivata
 varying vec4 v_fire;               // rgb colore del fuoco qui, w a che altezza brucia
+varying vec2 v_gone;                // x quanto si è dissolto, y sotto quale altezza resta
 varying vec3 v_top;                // x buio in cima ai muri, y contatto in basso, z 1 = carbone di un braciere
 
 void vertex() {
@@ -67,9 +68,16 @@ void vertex() {
 	vec3 n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float cuts = abs(COLOR.a - 0.5) > 0.25 ? 1.0 : 0.0;
 	float limit = COLOR.a < 0.25 ? -0.3 : UV.y > 0.5 && !atlas ? 0.05 : cut_height;
-	float depth = UV2 == vec2(0.0) ? world.z : (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).z;   // UV2: il centro del pilastro
-	float near = smoothstep(0.25, 0.95, depth - player_pos.z) * cuts;
-	float y = min(world.y, mix(max(world.y, limit), limit, near));
+	bool post = UV2.y > 8000.0;                                             // colonna: sparisce solo se sta proprio davanti al PG
+	vec2 pin = UV2 == vec2(0.0) ? world.xz : (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y - (post ? 10000.0 : 0.0), 1.0)).xz;
+	vec2 off = pin - player_pos.xz;
+	float near = smoothstep(0.25, 0.75, off.y) * cuts;
+	if (post) {
+		near *= (1.0 - smoothstep(3.2, 3.7, off.y)) * (1.0 - smoothstep(1.2, 1.7, abs(off.x)));
+	}
+	// si dissolve a puntini (fragment) senza muoversi; la cima si abbassa solo quando ormai non si vede più: mai pietre schiacciate
+	v_gone = vec2(near, limit);
+	float y = near > 0.995 ? min(world.y, limit) : world.y;
 	vec4 blend;
 	blend.x = clamp((world.y - y) * 3.0, 0.0, 1.0);
 	VERTEX.y += (y - world.y) / length(MODEL_MATRIX[1].xyz);
@@ -111,6 +119,10 @@ void vertex() {
 }
 
 void fragment() {
+	if (v_gone.x > 0.0 && v_world.y > v_gone.y + 0.01
+			&& fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))) < v_gone.x) {
+		discard;
+	}
 	vec3 an = abs(v_normal);
 	vec2 uv;
 	vec3 tangent;

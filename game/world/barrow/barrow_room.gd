@@ -27,6 +27,7 @@ const SIDE := "G+&"
 const VEIL := 0.45                     ## secondi dalla spinta a quando si vede oltre l'architrave
 const GROUPS: Array[StringName] = [Targeting.GROUP, LootContainer.GROUP, MapMarker.GROUP]     ## quello che il giocatore può trovare
 const CAP := -0.6                      ## altezza della terra nera attorno alla stanza
+const POST := 10000.0                  ## (UV2) colonna: si dissolve solo se copre il PG
 const ALWAYS := 5000.0                 ## (UV2) sempre basso; col meno, sempre intero
 const SINK := Vector2(0.0, 0.5)        ## un muro a nord si abbassa quando il PG è già sulla soglia, non quando l'ha passata
 const LANDING := 2.4                   ## altezza del pianerottolo della scala d'ingresso
@@ -200,7 +201,9 @@ func add_piece(piece: String, where: Vector3, turn := 0.0, iron := false, size :
 		mesh = pinned(mesh, Vector2(where.x, where.z) + SINK)
 	elif absf(turn) == 90.0 and _faces_south(piece):
 		mesh = pinned(mesh, _side_pin(where))
-	elif piece.begins_with("pillar") or piece in ["door_frame", "wall_corner"]:
+	elif piece.begins_with("pillar"):
+		mesh = pinned(mesh, Vector2(where.x, where.z + POST))
+	elif piece in ["door_frame", "wall_corner"]:
 		mesh = pinned(mesh, Vector2(where.x, where.z))
 	elif piece == "coals":
 		mesh = _hot(mesh)

@@ -40,6 +40,9 @@ const TIPS := {
 }
 const TIP_SECONDS := 4.0
 
+static var carried := 0.0              ## a che punto era la barra del titolo: qui continua, non riparte da zero
+
+var _from := 0.0
 var _sfx := AudioServer.get_bus_index(&"SFX")
 var _tip_left := 0.0
 
@@ -58,8 +61,11 @@ func _process(delta: float) -> void:
 ## Copre lo schermo, riscalda con gli oggetti raccoglibili di `map` davanti a `player` e si toglie.
 func cover(map: GameMap, player: Node3D) -> void:
 	show()
-	_bar.value = 0.0
+	_from = carried
+	carried = 0.0
+	_bar.value = _from
 	_tip_left = 0.0
+	Settings.set_hurry(true)
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	AudioServer.set_bus_mute(_sfx, true)
 	var holder := Node3D.new()
@@ -105,13 +111,19 @@ func cover(map: GameMap, player: Node3D) -> void:
 	_progress(1.0)
 	await get_tree().process_frame
 	AudioServer.set_bus_mute(_sfx, false)
+	Settings.set_hurry(false)
 	player.process_mode = Node.PROCESS_MODE_INHERIT
 	hide()
 
 
+## La barra mentre si carica la scena di gioco (titolo).
+func follow(value: float) -> void:
+	_bar.value = maxf(_bar.value, value)
+
+
 ## La barra non torna mai indietro (una pipeline nuova azzera l'attesa, non l'avanzamento).
 func _progress(value: float) -> void:
-	_bar.value = maxf(_bar.value, value)
+	_bar.value = maxf(_bar.value, lerpf(_from, 1.0, value))
 
 
 static func _fraction(since: int, total: int) -> float:

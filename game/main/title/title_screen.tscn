@@ -194,24 +194,6 @@ focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 text = "Riconoscimenti"
 
-[node name="Loading" type="Label" parent="."]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -66.0
-offset_bottom = -36.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_colors/font_outline_color = Color(0.043, 0.051, 0.059, 0.9)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 20
-text = "Caricamento…"
-horizontal_alignment = 1
-
 [node name="SettingsPanel" parent="." instance=ExtResource("6")]
 unique_name_in_owner = true
 visible = false

@@ -30,6 +30,7 @@ var camera_shake: bool:
 		_apply_game()
 
 var _config := ConfigFile.new()
+var _hurry := false                    ## si sta caricando: niente limite di FPS (set_hurry)
 var _underground := false   ## la mappa aperta è un tumulo o una cripta (`set_underground`)
 var _mix_db := {}   ## bus → volume del mix (dB) letto all'avvio
 
@@ -179,7 +180,16 @@ func _apply_graphics() -> void:
 
 
 func _apply_cap() -> void:
+	if _hurry:
+		Engine.max_fps = 0
+		return
 	Engine.max_fps = maxi(get_fps_cap(), 60) if _underground and get_smooth_barrows() else get_fps_cap()
+
+
+## Schermata di caricamento: si contano fotogrammi, e a 30 al secondo si aspettava il doppio per niente.
+func set_hurry(on: bool) -> void:
+	_hurry = on
+	_apply_cap()
 
 
 func _apply_game() -> void:

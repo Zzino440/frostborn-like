@@ -5,6 +5,8 @@ extends Control
 ## Prove e strumenti che aprono `main.tscn` da soli non passano di qui; `-- --new-game` e la sonda delle prestazioni saltano il titolo.
 
 const GAME := "res://game/main/main.tscn"
+const LOADING := preload("res://game/ui/loading/loading_screen.tscn")
+const SHARE := 0.4                             ## quanta barra tocca al caricamento della scena; il resto è di LoadingScreen.cover
 const GAME_TITLE := "Senza nome"               ## provvisorio: si cambia solo qui
 const MOTTO := "Un nome si guadagna."
 const MUSIC := "res://assets/audio/music/title/music_title_a_v01.ogg"   ## finché non c'è: il brano della mappa del mondo
@@ -93,11 +95,17 @@ func _open_game() -> void:
 	tween.tween_property(%Shade, ^"modulate:a", 0.0, FADE)
 	tween.tween_property(%Art, ^"scale", Vector2.ONE, FADE)
 	%Menu.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
-	%Loading.show()
+	var screen := LOADING.instantiate() as LoadingScreen   # la stessa schermata e la stessa barra che poi continuano nel gioco
+	screen.layer = 1
+	add_child(screen)
 	$Music.set_silenced(true)
-	await tween.finished
-	while ResourceLoader.load_threaded_get_status(GAME) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+	var done := []
+	while tween.is_running() or ResourceLoader.load_threaded_get_status(GAME, done) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		screen.follow(SHARE * done[0] if done else 0.0)
 		await get_tree().process_frame
+	LoadingScreen.carried = SHARE
+	screen.follow(SHARE)
+	await get_tree().process_frame
 	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(GAME))
 
 
