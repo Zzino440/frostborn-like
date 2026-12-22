@@ -32,6 +32,7 @@ const NORTH := Vector2i(0, -1)
 const EAST := Vector2i(1, 0)
 const SOUTH := Vector2i(0, 1)
 const WEST := Vector2i(-1, 0)
+const FLAME := Vector2(1.08, 1.15)      ## la fiamma rispetto alla misura del fuoco: cresce solo il disegno, non la luce
 const TORCH_AT := Vector2(2.32, 0.58)    ## la fiamma di una torcia: altezza e metri dal muro
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 
@@ -232,7 +233,7 @@ func _hot(mesh: Mesh) -> ArrayMesh:
 func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.torch, lift := 0.0) -> void:
 	var on := 1.0 if power > 0.0 else 0.0
 	var smoke := air.put(BarrowAir.Kind.SMOKE, where + Vector3.UP * size.y * 0.5, Vector2(0.8, 1.6), tint, on) if size.y > 0.7 else -1       # prima della fiamma: le sta dietro
-	var flame := air.put(BarrowAir.Kind.FLAME, where + Vector3.UP * lift, size, tint, on, 1.0)
+	var flame := air.put(BarrowAir.Kind.FLAME, where + Vector3.UP * lift, size * FLAME, tint, on, 1.0)
 	flames.append(flame)
 	if smoke >= 0:
 		air.follow(flame, smoke, 1.0)
@@ -509,7 +510,7 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 				_torch.begin(Mesh.PRIMITIVE_TRIANGLES)
 			_torch.append_from(pinned(BarrowKit.mesh("torch"), Vector2(where.x, where.z) + (SINK if side == NORTH else Vector2.ZERO)), 0,
 					Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where))
-			air.stain(where + out * 0.27 + Vector3.UP * 2.35, out, Vector2(1.9, 1.5), 1.0)
+			air.stain(where + out * 0.27 + Vector3.UP * 2.7, out, Vector2(1.7, 1.5), 0.85)
 			add_torch(where + out * TORCH_AT.y + Vector3.UP * TORCH_AT.x, 1.9, Vector2(0.82, 1.25))
 		"F":
 			add_piece("frieze", where, turn)

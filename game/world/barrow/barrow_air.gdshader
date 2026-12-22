@@ -58,7 +58,7 @@ vec3 spark(float t, float seed) {
 
 // Colore di un fuoco a questo calore (0–1): le punte cupe e trasparenti, il corpo pieno, il cuore chiaro ma mai bianco.
 vec3 blaze(float heat) {
-	return exp2(v_warmth * mix(v_dusk, 0.62, smoothstep(0.1, 1.0, heat)));
+	return exp2(v_warmth * mix(v_dusk, 0.62, smoothstep(0.08, 0.98, heat)));
 }
 
 void vertex() {
@@ -150,9 +150,9 @@ void vertex() {
 	vec3 pure = COLOR.rgb / max(max(COLOR.r, COLOR.g), max(COLOR.b, 0.001));
 	float pale = min(pure.r, min(pure.g, pure.b));                           // un fuoco quasi bianco prende più tinta, che si legga la scala
 	pure.b = pure.g > max(pure.r, pure.b) ? mix(pure.b, 1.0, 0.4) : pure.b;   // verde: verso l'acqua, non verso il limone
-	v_glare = 1.0 + 0.2 * step(pure.r, 0.6) - 0.5 * smoothstep(0.35, 0.75, pale);
+	v_glare = 1.0 + 0.2 * step(pure.r, 0.6) - 0.32 * smoothstep(0.35, 0.75, pale);
 	v_warmth = log2(max(pure, vec3(0.02))) * sqrt(clamp(-1.43 / log(clamp(pale, 0.02, 0.98)), 0.4, 2.6));
-	v_dusk = mix(2.5, 3.4, step(pure.g, pure.r) * step(pure.b, pure.r));
+	v_dusk = mix(2.5, 3.1, step(pure.g, pure.r) * step(pure.b, pure.r));
 	MODELVIEW_MATRIX = VIEW_MATRIX;
 	VERTEX = world;
 }
