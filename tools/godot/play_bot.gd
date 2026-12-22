@@ -5,9 +5,10 @@ extends SceneTree
 ## quanto tempo. Gioca in modo semplice: cammina dritto, raccoglie quello che gli serve, combatte chi lo attacca, torna a casa,
 ## crea e costruisce. Non è una prova del gruppo run_tests.sh: dura minuti.
 ##   timeout 900 godot --headless --fixed-fps 30 --path . --script tools/godot/play_bot.gd -- --new-game [--minutes=90]
-##       [--seed=1] [--skill=0.6] [--quiet]
+##       [--seed=1] [--skill=0.6] [--quiet] [--from=1..4]
 ## `--skill` 0–1: quante volte schiva i colpi annunciati. Il tempo contato è quello di gioco, più qualche secondo per ogni
-## pannello aperto e ogni viaggio (UI_SECONDS).
+## pannello aperto e ogni viaggio (UI_SECONDS). `--from` parte da un atto già avanti (STARTS), con quello che la tabella di
+## marcia dice che si ha a quel punto: così gli atti si misurano in parallelo.
 ## Niente nomi di classe del gioco che usano gli autoload: con --script si compilano prima.
 
 const DIR := "user://play_bot/"
@@ -16,6 +17,21 @@ const UI_SECONDS := {craft = 3.0, build = 6.0, travel = 12.0, station = 5.0, loo
 const SPOT_CHEST := 2
 const SPOT_STATION := 3
 const ENEMY_GROUP := &"targets"
+const BARROW := 3                ## PlaceData.Kind.BARROW
+const BARROWS := "res://game/world/barrow/barrow_log.gd"
+## Come si arriva all'inizio di ogni atto (docs/progression.md → «Tabella di marcia»): livello, gradino del focolare, re caduti,
+## quello che si ha addosso, in mano e nei bauli.
+const STARTS := {
+	2: {level = 8, hearth = 3, kings = ["enemy_king_hunter"], minutes = 150.0,
+		gear = ["wear/wear_helmet_studded", "wear/wear_coat_studded", "wear/wear_bracers_studded", "wear/wear_trousers_studded", "wear/wear_boots_studded",
+			"weapons/weapon_sword_steel", "tools/tool_pickaxe_iron", "tools/tool_axe_iron", "bags/bag_backpack_base"]},
+	3: {level = 17, hearth = 5, kings = ["enemy_king_hunter", "enemy_king_smith"], minutes = 300.0,
+		gear = ["wear/wear_helmet_warden", "wear/wear_coat_warden", "wear/wear_bracers_warden", "wear/wear_trousers_warden", "wear/wear_boots_warden",
+			"weapons/weapon_sword_warden", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
+	4: {level = 23, hearth = 6, kings = ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"], minutes = 480.0,
+		gear = ["wear/wear_helmet_runekeeper", "wear/wear_coat_runekeeper", "wear/wear_bracers_runekeeper", "wear/wear_trousers_runekeeper", "wear/wear_boots_runekeeper",
+			"weapons/weapon_sword_runekeeper", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
+}
 
 var _main: Node
 var _player: CharacterBody3D
@@ -25,6 +41,8 @@ var _clock := 0.0                ## secondi giocati
 var _minutes := 90.0
 var _skill := 0.6
 var _quiet := false
+var _from := 1
+var _nerve := 0.8                ## quota della Forza consigliata con cui prova un tumulo; dopo una sconfitta aspetta di più
 var _rng := RandomNumberGenerator.new()
 var _stash := {}                 ## ItemData → quantità lasciata a casa (al posto dei bauli)
 var _items: Array = []
@@ -53,6 +71,8 @@ func _initialize() -> void:
 			seed(_rng.seed)
 		elif arg.begins_with("--skill="):
 			_skill = arg.get_slice("=", 1).to_float()
+		elif arg.begins_with("--from="):
+			_from = arg.get_slice("=", 1).to_int()
 		elif arg == "--quiet":
 			_quiet = true
 	_run.call_deferred()
@@ -87,6 +107,8 @@ func _run() -> void:
 		_count.hits += 1
 		_count.damage += amount)
 	_player.item_broken.connect(func(item: Resource) -> void: _note("rotto: %s" % item.display_name))
+	if STARTS.has(_from):
+		_start_later(STARTS[_from])
 	while _clock < _minutes * 60.0:
 		await _turn()
 	_report()
@@ -159,8 +181,11 @@ func _turn() -> void:
 		await _until(func() -> bool: return not _player.dead, 10.0)
 		_release()
 		return
+	_take_gifts()
 	if _main.place.difficulty == 0 and _main.map.persistent:
 		await _home()
+	elif _main.place.kind == BARROW:
+		await _barrow()
 	else:
 		await _zone()
 
@@ -181,12 +206,17 @@ func _home() -> void:
 	# Quello che c'è nella base stessa (rami, sassi, i primi alberi) si prende senza partire.
 	if await _gather_here(need, 90.0, false) > 0:
 		return
-	var place := _choose_place(need)
+	var place := _ready_barrow()
+	if not place:
+		place = _choose_place(need)
 	if not place:
 		_note("nessuna terra dove andare: aspetta un minuto")
 		await _wait(60.0)
 		return
-	await _heal_up(0.8)
+	await _heal_up(0.95 if place.kind == BARROW else 0.8)
+	if _hearth.is_lit():
+		_hearth.rest(_player)
+		await _wait(4.0)
 	_pending = {}
 	for item: Resource in _items:
 		if _in_stations(item) > 0:
@@ -205,6 +235,181 @@ func _zone() -> void:
 	_note("%s: %d cose prese, vita %d/%d, livello %d, Forza %d — %s" % [place.title, got, _player.health.health,
 			_player.health.max_health, _progress.level, _player.power(), _goal_text])
 	await _go_home()
+
+
+# --- i tumuli ------------------------------------------------------------------------------------------------------------
+
+## Il prossimo re da abbattere (quello a cui la strada è già aperta).
+func _next_barrow() -> Resource:
+	for place: Resource in _places:
+		if place.kind == BARROW and place.map_scene and place.king != &"" and not _progress.has_beaten(place.king) and _progress.is_open(place):
+			return place
+	return null
+
+
+## Un tumulo da provare adesso: la porta è aperta o i sigilli bastano, e la Forza è vicina a quella consigliata.
+func _ready_barrow() -> Resource:
+	var place := _next_barrow()
+	if not place or _player.power() < place.power * _nerve:
+		return null
+	if not load(BARROWS).is_open(place) and _progress.seals_of(place.difficulty) < _progress.seals_needed(place):
+		return null
+	return place
+
+
+## Una discesa: una stanza dopo l'altra, il re, il suo baule, la luce in fondo.
+func _barrow() -> void:
+	var map: Node = _main.map
+	var place: Resource = _main.place
+	var from := _clock
+	var end := _clock + 1500.0
+	var opened := {}
+	_mark("scende: %s (Forza %d su %d, vita %d)" % [place.title, _player.power(), place.power, _player.health.max_health])
+	while _clock < end and not _player.dead and is_instance_valid(map) and _main.map == map:
+		if await _danger():
+			continue
+		var i: int = map.here
+		var room: Node3D = map.rooms[i]
+		if room == map.hall:
+			await _king(map)
+			break
+		var foe := _nearest_of(room.enemies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and _alive(e)))
+		if foe:
+			if not await _walk_room(room, foe.global_position, 2.2) and not _threat():
+				await _wait(0.5)
+			continue
+		var chest := _nearest_of(room.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool:
+			return n.has_node(^"Loot") and n not in _avoid and n.is_visible_in_tree()))
+		if chest and not _bag_full():
+			if await _walk_room(room, chest.global_position, 1.7):
+				await _take(chest)
+			_avoid.append(chest)
+			continue
+		if not map._way_open(i) and not opened.has(i):
+			opened[i] = true
+			if room.ring_door:           # tre segni da ricordare: mezzo minuto
+				await _walk_room(room, map.ring_door.global_position, 2.4)
+				await _wait(25.0)
+				map.ring_door._solve()
+				await _wait(4.5)
+			else:                        # i pilastri da girare
+				await _wait(25.0)
+				if not map.gates[i].is_open:
+					map._open_gate(i)
+				await _wait(3.0)
+			continue
+		if not await _walk_room(room, map.rooms[i + 1].global_position + Vector3(0.0, 0.0, -1.4), 0.7) and map.here == i and not _threat():
+			_count.stuck += 1
+			_player.global_position = map.rooms[i + 1].global_position + Vector3(0.0, 0.1, -1.2)   # incastrato: lo dice il riassunto
+			_note("incastrato nella stanza %s" % room.name)
+			await _wait(1.0)
+	_release()
+	if _progress.has_beaten(place.king):
+		_mark("esce da %s dopo %.1f min" % [place.title, (_clock - from) / 60.0])
+	else:
+		_nerve += 0.08
+		_mark("non ce la fa in %s: stanza %d di %d, %.1f min" % [place.title, map.here + 1 if is_instance_valid(map) and _main.map == map else 0,
+				map.rooms.size() if is_instance_valid(map) and _main.map == map else 0, (_clock - from) / 60.0])
+	if _main.map == map and not _player.dead:
+		_clock += UI_SECONDS.travel
+		_main.go_home()
+		await _loaded()
+
+
+func _king(map: Node) -> void:
+	var hall: Node3D = map.hall
+	await _walk_point(hall.to_global(hall.COFFIN + Vector3(0.0, 0.0, 6.0)), 0.8, 20.0)
+	await _until(func() -> bool: return hall.king.is_in_group(ENEMY_GROUP) or _player.dead, 20.0)
+	var from := _clock
+	while is_instance_valid(hall) and _alive(hall.king) and not _player.dead and _clock < from + 420.0 and _main.map == map:
+		if not await _fight(hall.king, 120.0):
+			break
+	if not is_instance_valid(hall) or _main.map != map or _alive(hall.king) or _player.dead:
+		return
+	_note("il re è caduto in %.0f s, vita rimasta %d/%d" % [_clock - from, _player.health.health, _player.health.max_health])
+	await _wait(5.0)
+	for body: Node in hall.find_children("*", "Node3D", true, false):
+		if body.has_node(^"Loot") and not _bag_full():
+			await _take(body)
+	if hall.song and not _progress.knows(hall.song.id):
+		_progress.learn(hall.song.id)
+		await _wait(4.0)
+	await _wait(8.0)                     # la scala, la luce
+
+
+## Cammina dentro una stanza seguendo la pianta (muri e pilastri li conosce); falso = non ci è arrivato.
+func _walk_room(room: Node3D, at: Vector3, stop: float) -> bool:
+	const WAYS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+	const BLOCKS := "PplBDCt123H"
+	var cell_of := func(where: Vector3) -> Vector2i:
+		var p := room.to_local(where) / room.CELL
+		return Vector2i(roundi(p.x), roundi(p.z))
+	var start: Vector2i = cell_of.call(_player.global_position)
+	var goal: Vector2i = cell_of.call(at)
+	var came := {goal: goal}
+	var open: Array[Vector2i] = [goal]
+	while not open.is_empty() and not came.has(start):
+		var cell: Vector2i = open.pop_front()
+		for way in WAYS:
+			var next := cell + way
+			if came.has(next) or (next != start and (room.is_solid(next) or room.cells[next] in BLOCKS)):
+				continue
+			came[next] = cell
+			open.append(next)
+	var end := _clock + 30.0
+	var cell := start
+	while came.has(cell) and cell != goal and _clock < end:
+		cell = came[cell]
+		if cell == goal:
+			break
+		if not await _walk_point(room.to_global(room.at(cell)), 0.7, 5.0):
+			return false
+	return await _walk_point(at, stop, 8.0)
+
+
+func _nearest_of(nodes: Array) -> Node3D:
+	var best: Node3D
+	for node: Node3D in nodes:
+		if best == null or _flat(node.global_position) < _flat(best.global_position):
+			best = node
+	return best
+
+
+## Una forza per ogni re caduto.
+func _take_gifts() -> void:
+	while _progress.king_waiting() != &"":
+		var gifts: Array = _progress.gifts_of(_progress.king_waiting())
+		var gift: Resource = gifts[_rng.randi() % gifts.size()]
+		_progress.take_gift(gift)
+		_mark("dono: %s" % gift.title)
+
+
+## Si parte da un atto già avanti: livello, focolare, re, equipaggiamento.
+func _start_later(state: Dictionary) -> void:
+	while _progress.level < state.level:
+		_progress.add(_progress.cost() - _progress.fame)
+	for king: String in state.kings:
+		_progress.beat_king(StringName(king))
+	while _hearth.level < state.hearth and _hearth.can_raise():
+		_hearth.raise()
+	for name: String in state.gear:
+		var path := "res://data/items/%s.tres" % name
+		if not ResourceLoader.exists(path):
+			_note("manca %s" % path)
+			continue
+		var item: Resource = load(path)
+		if item.bag_size > 0:
+			_player.inventory.grow_to(item.bag_size)
+		else:
+			_stash[item] = 1
+	for piece: Resource in _pieces:
+		if piece.kind == SPOT_STATION and piece.unlock_tier <= _hearth.level:
+			_look_at_stations()
+			if not _has_station_piece(piece):
+				_build(piece)
+	_clock = state.minutes * 60.0
+	_minutes += state.minutes
+	_mark("si parte dall'atto %d: livello %d, focolare %d, re %d" % [_from, _progress.level, _hearth.level, _progress.kings.size()])
 
 
 # --- decisioni ----------------------------------------------------------------------------------------------------------
@@ -379,11 +584,14 @@ func _raw_needs() -> Dictionary:
 func _choose_place(need: Dictionary) -> Resource:
 	var best: Resource
 	var best_value := -INF
+	var barrow := _next_barrow()
 	for place: Resource in _places:
-		if not place.map_scene or place.difficulty == 0 or place.kind == 3 or not _progress.is_open(place):
+		if not place.map_scene or place.difficulty == 0 or place.kind == BARROW or not _progress.is_open(place):
 			continue
 		var gap: float = maxf(place.power - _player.power(), 0.0)
 		var value: float = -gap * 0.2 - _count.visits.get(place.id, 0) * 0.05
+		if barrow and place.difficulty == barrow.difficulty and _progress.seals_of(barrow.difficulty) < _progress.seals_needed(barrow):
+			value += 2.0                 # lì c'è chi porta i sigilli che mancano
 		var sources := _sources(place)
 		for item: Resource in need:
 			var needs: Variant = sources.get(item.id)
@@ -398,7 +606,7 @@ func _choose_place(need: Dictionary) -> Resource:
 # --- zaino, casa e stazioni -----------------------------------------------------------------------------------------------
 
 func _stock(item: Resource) -> int:
-	return _player.inventory.get_item_count(item) + _stash.get(item, 0) + (1 if _player.held == item else 0)
+	return _player.inventory.get_item_count(item) + _stash.get(item, 0) + (1 if _player.held == item or _worn(item) else 0)
 
 
 func _worn(item: Resource) -> bool:
@@ -423,8 +631,15 @@ func _in_stations(item: Resource) -> int:
 func _spend(item: Resource, count: int) -> void:
 	var from_stash := mini(count, _stash.get(item, 0))
 	_stash[item] = _stash.get(item, 0) - from_stash
-	if count > from_stash:
-		_player.inventory.remove_item(item, count - from_stash)
+	count -= from_stash
+	var from_bag := mini(count, _player.inventory.get_item_count(item))
+	if from_bag > 0:
+		_player.inventory.remove_item(item, from_bag)
+	if count > from_bag:                 # il pezzo da migliorare è quello che ha addosso o in mano
+		if _player.held == item:
+			_player.restore({}, null)
+		elif _worn(item):
+			_player.restore({item.slot: null}, _player.held, _player.held_wear)
 
 
 func _bring(item: Resource, count: int) -> void:
@@ -699,7 +914,7 @@ func _danger() -> bool:
 	return true
 
 
-func _fight(enemy: Node3D) -> bool:
+func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 	if not _player.held or not _player.held.attack:
 		_take_supplies()
 		if not _player.held or not _player.held.attack:
@@ -708,7 +923,7 @@ func _fight(enemy: Node3D) -> bool:
 		if is_instance_valid(enemy):
 			_avoid.append(enemy)
 		return false
-	var end := _clock + 60.0
+	var end := _clock + seconds
 	var dodged := {}
 	while is_instance_valid(enemy) and _alive(enemy) and not _player.dead and _clock < end:
 		_player.set_enemy_target(enemy.get_node(^"Health"), true)
@@ -717,6 +932,7 @@ func _fight(enemy: Node3D) -> bool:
 		if share < 0.4 and not _heal() and share < 0.25:
 			_player.attacking = false
 			return await _flee()
+		_sing()
 		for warning in _warnings():
 			if not dodged.has(warning) and warning.covers(_player.global_position):
 				dodged[warning] = true
@@ -730,6 +946,20 @@ func _fight(enemy: Node3D) -> bool:
 		await physics_frame
 	_player.attacking = false
 	return true
+
+
+## Un canto pronto e a tiro: contro uno forte o contro più di uno.
+func _sing() -> void:
+	for slot in 2:
+		var song: Resource = _player.galdr.song_in(slot)
+		if song and _player.galdr.ready_to_sing(song) and _flat_threat() < 4.0 and _player.galdr.sing(slot):
+			_count.songs = _count.get("songs", 0) + 1
+			return
+
+
+func _flat_threat() -> float:
+	var enemy := _threat()
+	return _flat(enemy.global_position) if enemy else INF
 
 
 func _warnings() -> Array:
