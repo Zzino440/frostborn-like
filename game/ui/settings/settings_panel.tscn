@@ -94,8 +94,18 @@ columns = 4
 [node name="Hint" type="Label" parent="Panel/Content/Body/AudioCol"]
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-text = "Effetti = colpi, raccolta, zaino e crafting. Ambiente = vento e uccelli."
-autowrap_mode = 3
+text = "Effetti: colpi, raccolta, zaino. Ambiente: vento e uccelli."
+
+[node name="PlayTitle" type="Label" parent="Panel/Content/Body/AudioCol"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Gioco"
+uppercase = true
+
+[node name="Play" type="HBoxContainer" parent="Panel/Content/Body/AudioCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="GraphicsCol" type="VBoxContainer" parent="Panel/Content/Body"]
 layout_mode = 2
@@ -105,7 +115,7 @@ theme_override_constants/separation = 10
 [node name="GraphicsTitle" type="Label" parent="Panel/Content/Body/GraphicsCol"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
-text = "Gioco e grafica"
+text = "Grafica"
 uppercase = true
 
 [node name="Graphics" type="GridContainer" parent="Panel/Content/Body/GraphicsCol"]
@@ -131,11 +141,21 @@ size_flags_horizontal = 3
 theme_type_variation = &"DimLabel"
 text = "Versione 0.1 (bozza)"
 
+[node name="ToTitle" type="Button" parent="Panel/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 64)
+layout_mode = 2
+tooltip_text = "Salva e torna alla schermata iniziale"
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Torna al titolo"
+
 [node name="Reset" type="Button" parent="Panel/Content/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 64)
+custom_minimum_size = Vector2(240, 64)
 layout_mode = 2
 focus_mode = 0
+theme_type_variation = &"SecondaryButton"
 text = "Ripristina predefinite"
 
 [node name="Back" type="Button" parent="Panel/Content/Footer"]

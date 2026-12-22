@@ -1,0 +1,114 @@
+extends Control
+## Schermata del titolo, la prima cosa che si vede: «Continua» con a che punto si era (livello, soprannome, giornate, Forza),
+## «Nuova partita», Impostazioni e Riconoscimenti. Intanto la scena di gioco si carica in sottofondo; l'immagine è la stessa
+## della schermata di caricamento: premuto «Continua» spariscono solo i pulsanti e arriva la barra.
+## Prove e strumenti che aprono `main.tscn` da soli non passano di qui; `-- --new-game` e la sonda delle prestazioni saltano il titolo.
+
+const GAME := "res://game/main/main.tscn"
+const GAME_TITLE := "Senza nome"               ## provvisorio: si cambia solo qui
+const MOTTO := "Un nome si guadagna."
+const MUSIC := "res://assets/audio/music/title/music_title_a_v01.ogg"   ## finché non c'è: il brano della mappa del mondo
+const FADE := 0.35
+const ZOOM := 1.06                             ## l'immagine respira: si avvicina piano e torna
+const ZOOM_TIME := 24.0
+
+var _leaving := false
+
+
+func _enter_tree() -> void:
+	if ResourceLoader.exists(MUSIC):
+		$Music.tracks = [load(MUSIC)] as Array[AudioStream]
+
+
+func _ready() -> void:
+	ResourceLoader.load_threaded_request(GAME)
+	%GameTitle.text = GAME_TITLE
+	%Motto.text = MOTTO
+	%Continue.pressed.connect(_open_game)
+	%NewGame.pressed.connect(_on_new_game)
+	%Settings.pressed.connect(%SettingsPanel.show)
+	%Credits.pressed.connect(%CreditsPanel.show)
+	%Confirm.confirmed.connect(_start_over)
+	%SettingsPanel.in_title = true
+	if OS.get_cmdline_user_args().has("--new-game") or (OS.is_debug_build() and FileAccess.file_exists("user://perf_probe")):
+		_open_game()
+		return
+	_show_save()
+	resized.connect(_center_art)
+	_center_art()
+	var tween := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(%Art, ^"scale", Vector2.ONE * ZOOM, ZOOM_TIME)
+	tween.tween_property(%Art, ^"scale", Vector2.ONE, ZOOM_TIME)
+
+
+## Zoom dal centro e fiocchi su tutta la larghezza, qualunque sia lo schermo.
+func _center_art() -> void:
+	%Art.pivot_offset = size / 2.0
+	%Snow.position = Vector2(size.x / 2.0, size.y / 2.0)
+	%Snow.emission_rect_extents = size / 2.0
+
+
+## «Continua» c'è solo con un salvataggio che si legge; leggerlo dà già a ogni sistema il suo stato, da qui livello e giornate.
+func _show_save() -> void:
+	var data := SaveGame.load_data()
+	%Continue.visible = not data.is_empty()
+	%Summary.visible = not data.is_empty()
+	%NewGame.theme_type_variation = &"AccentButton" if data.is_empty() else &"SecondaryButton"
+	%Newer.visible = SaveGame.is_newer()
+	if data.is_empty():
+		return
+	var power: int = Progress.level
+	for item in SaveGame.gear_of(data):
+		power += item.power
+	var epithet: String = Progress.call(&"epithet") if Progress.has_method(&"epithet") else ""
+	%Summary.text = "Livello %d%s\nGiornata %d · Forza %d" % [Progress.level, " · " + epithet if epithet else "", Seasons.days + 1, power]
+
+
+## Con una partita già cominciata si chiede conferma; senza, si parte.
+func _on_new_game() -> void:
+	if SaveGame.enabled and SaveGame.has_save():
+		%Confirm.show()
+	else:
+		_start_over()
+
+
+func _start_over() -> void:
+	SaveGame.wipe()
+	_open_game()
+
+
+func _open_game() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	var tween := create_tween().set_parallel()
+	tween.tween_property(%Menu, ^"modulate:a", 0.0, FADE)
+	tween.tween_property(%Shade, ^"modulate:a", 0.0, FADE)
+	tween.tween_property(%Art, ^"scale", Vector2.ONE, FADE)
+	%Menu.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
+	%Loading.show()
+	$Music.set_silenced(true)
+	await tween.finished
+	while ResourceLoader.load_threaded_get_status(GAME) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await get_tree().process_frame
+	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(GAME))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_go_back()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		_go_back()
+
+
+## Indietro (o Esc) chiude quello che è aperto; dal menu, sul telefono, esce dal gioco.
+func _go_back() -> void:
+	for window: Control in [%Confirm, %SettingsPanel, %CreditsPanel]:
+		if window.visible:
+			window.hide()
+			return
+	if OS.has_feature("mobile") and not _leaving:
+		get_tree().quit()

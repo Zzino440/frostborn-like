@@ -15,17 +15,26 @@ const FAST_MS := 40.0
 const FAST_FRAMES := 15
 const MAX_FAST_MS := 8000
 
-## Consigli durante il caricamento: solo cose che nel gioco ci sono già.
-const TIPS: Array[String] = [
-	"Tieni premuto Attacco per colpire di continuo il bersaglio agganciato.",
-	"L'ascia abbatte gli alberi, il piccone spacca rocce e giacimenti.",
-	"Rami e sassi a terra si raccolgono a mano: danno Legno e Pietra.",
-	"Con Legno e Pietra, nel Crafting si creano attrezzi e armi.",
-	"Nella base quello che tagli non ricresce: scegli bene cosa abbattere.",
-	"Entra nella nebbia ai bordi della mappa per aprire la mappa del mondo.",
-	"I vestiti proteggono: ogni capo indossato riduce i danni subiti.",
-	"Con Costruisci si posano pavimenti e muri nel recinto della base.",
-]
+## Consigli durante il caricamento: testo → livello da cui si vede (non si parla di quello che non c'è ancora). Solo cose vere.
+const TIPS := {
+	"Tieni premuto Attacco per colpire di continuo il bersaglio agganciato.": 1,
+	"Quando a terra si accende un segno sta arrivando un colpo: togliti di lì.": 1,
+	"Rami e sassi a terra si raccolgono a mano: danno Legno e Pietra.": 1,
+	"Entra nella nebbia ai bordi della mappa per aprire la mappa del mondo.": 1,
+	"Se cadi, il sacco con le tue cose resta dov'eri: torna a riprenderlo.": 1,
+	"Vestiti e arma in mano restano con te anche quando cadi.": 1,
+	"Tieni premuto un oggetto per leggere a cosa serve.": 1,
+	"Tieni premuto uno slot rapido per scegliere cosa ci sta.": 1,
+	"Nella base quello che tagli non ricresce: scegli bene cosa abbattere.": 1,
+	"Far crescere il focolare apre stazioni nuove.": 2,
+	"Le stazioni lavorano anche a gioco chiuso: lasciale cariche prima di uscire.": 3,
+	"Un attrezzo consumato si rompe: tieni da parte il materiale per rifarlo.": 3,
+	"Un albero o un giacimento troppo duro chiede un attrezzo migliore.": 3,
+	"La Forza consigliata di un luogo non chiude niente: rossa vuol dire «pensaci».": 3,
+	"Tre sigilli aprono un tumulo la prima volta, dopo ne basta uno.": 4,
+	"Nel baule «Deposita uguali» mette via solo quello che c'è già.": 4,
+	"Le rune si rincidono al focolare quando vuoi, senza spendere niente.": 5,
+}
 const TIP_SECONDS := 4.0
 
 var _sfx := AudioServer.get_bus_index(&"SFX")
@@ -39,10 +48,8 @@ func _process(delta: float) -> void:
 	_tip_left -= delta
 	if _tip_left <= 0.0:
 		_tip_left = TIP_SECONDS
-		var next := _tip.text
-		while next == _tip.text:
-			next = TIPS.pick_random()
-		_tip.text = next
+		var known := TIPS.keys().filter(func(tip: String) -> bool: return TIPS[tip] <= Progress.level and tip != _tip.text)
+		_tip.text = known.pick_random()
 
 
 ## Copre lo schermo, riscalda con gli oggetti raccoglibili di `map` davanti a `player` e si toglie.

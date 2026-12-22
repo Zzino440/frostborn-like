@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/hud/dodge_button.tscn" id="dodge_button"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/boss_bar.tscn" id="boss_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/announcer.tscn" id="announcer"]
+[ext_resource type="Script" path="res://game/ui/hud/hint_bubble.gd" id="hint_bubble"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -333,6 +334,18 @@ layout_mode = 1
 [node name="FameBar" parent="Root/Play" instance=ExtResource("fame_bar")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="HintBubble" type="PanelContainer" parent="Root/Play"]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"DetailPanel"
+script = ExtResource("hint_bubble")
+
+[node name="Text" type="Label" parent="Root/Play/HintBubble"]
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 20
 
 [node name="TargetBar" type="VBoxContainer" parent="Root"]
 unique_name_in_owner = true

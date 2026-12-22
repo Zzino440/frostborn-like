@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/main/title/title_screen.gd" id="1"]
+[ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="2"]
+[ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="9"]
+[ext_resource type="Texture2D" path="res://assets/ui/loading/ui_loading_art_base_v01.png" id="3"]
+[ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/world_map/music_world_map_a_v01.ogg" id="5"]
+[ext_resource type="PackedScene" path="res://game/ui/settings/settings_panel.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/main/title/credits_panel.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/main/title/new_game_dialog.tscn" id="8"]
+
+[sub_resource type="Gradient" id="shade_gradient"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.043, 0.051, 0.059, 0, 0.043, 0.051, 0.059, 0.62, 0.043, 0.051, 0.059, 0.86)
+
+[sub_resource type="GradientTexture2D" id="shade"]
+gradient = SubResource("shade_gradient")
+width = 128
+height = 4
+
+[sub_resource type="Gradient" id="flake_gradient"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="flake"]
+gradient = SubResource("flake_gradient")
+width = 12
+height = 12
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="flake_life"]
+offsets = PackedFloat32Array(0, 0.15, 0.85, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.75, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("9")
+script = ExtResource("1")
+
+[node name="Back" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043, 0.051, 0.059, 1)
+
+[node name="Art" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Snow" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(640, 360)
+amount = 36
+lifetime = 12.0
+preprocess = 12.0
+texture = SubResource("flake")
+emission_shape = 3
+emission_rect_extents = Vector2(640, 360)
+direction = Vector2(-1, 0.45)
+spread = 25.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 10.0
+initial_velocity_max = 34.0
+scale_amount_min = 0.35
+scale_amount_max = 1.0
+color_ramp = SubResource("flake_life")
+
+[node name="Shade" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -760.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("shade")
+expand_mode = 1
+
+[node name="Menu" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -516.0
+offset_top = -290.0
+offset_right = -76.0
+offset_bottom = 290.0
+grow_horizontal = 0
+grow_vertical = 2
+theme = ExtResource("2")
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="GameTitle" type="Label" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ScreenTitle"
+theme_override_constants/line_spacing = -10
+theme_override_font_sizes/font_size = 92
+text = "Senza nome"
+uppercase = true
+
+[node name="Motto" type="Label" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+theme_override_font_sizes/font_size = 24
+text = "Un nome si guadagna."
+
+[node name="Gap" type="Control" parent="Menu"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Continue" type="Button" parent="Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"AccentButton"
+theme_override_font_sizes/font_size = 26
+text = "Continua"
+
+[node name="Summary" type="Label" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Newer" type="Label" parent="Menu"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+theme_override_font_sizes/font_size = 20
+text = "La tua partita è di una versione più nuova del gioco: aggiornalo per continuarla."
+autowrap_mode = 3
+
+[node name="NewGame" type="Button" parent="Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 22
+text = "Nuova partita"
+
+[node name="Row" type="HBoxContainer" parent="Menu"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Settings" type="Button" parent="Menu/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Impostazioni"
+
+[node name="Credits" type="Button" parent="Menu/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Riconoscimenti"
+
+[node name="Loading" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -66.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0.043, 0.051, 0.059, 0.9)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 20
+text = "Caricamento…"
+horizontal_alignment = 1
+
+[node name="SettingsPanel" parent="." instance=ExtResource("6")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="CreditsPanel" parent="." instance=ExtResource("7")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="Confirm" parent="." instance=ExtResource("8")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("4")
+tracks = Array[AudioStream]([ExtResource("5")])
+fade_in_time = 2.0

@@ -1,5 +1,5 @@
 extends Control
-## Schermata Impostazioni (bozza ImpostazioniD kit D del canvas UI, docs/ui.md): colonne Audio e Gioco e grafica.
+## Schermata Impostazioni (bozza ImpostazioniD kit D del canvas UI, docs/ui.md): colonne Audio e gioco, Grafica.
 ## Audio, ogni riga: nome, altoparlante (tocco = muto/acceso, il volume resta), slider a passi del 5 %, percentuale.
 ## Grafica: le scelte sono gruppi di pulsanti (uno acceso); la qualità senza pulsante acceso = «Personalizzata».
 ## A tutto schermo su un velo leggero (docs/ui.md): si vede il gioco cambiare dietro. Misure da telefono: testi 20,
@@ -15,8 +15,16 @@ const ROWS := [
 	[&"SFX", "Effetti"],
 	[&"Ambience", "Ambiente"],
 ]
+const TITLE := "res://game/main/title/title_screen.tscn"
 const SOUND_ON := preload("res://assets/ui/icons/ui_sound_on_base_icon_v01.svg")
 const SOUND_OFF := preload("res://assets/ui/icons/ui_sound_off_base_icon_v01.svg")
+
+## Aperta dalla schermata del titolo: «Torna al titolo» non serve e si chiude con «Fatto».
+var in_title := false:
+	set(on):
+		in_title = on
+		%ToTitle.visible = not on
+		%Back.text = "Fatto" if on else "Torna al gioco"
 
 var _sliders := {}   ## bus → HSlider
 var _mutes := {}     ## bus → Button
@@ -27,6 +35,8 @@ var _scale_value: Label
 var _fps: Array[Button] = []
 var _aa: Array[Button] = []
 var _show_fps: Array[Button] = []
+var _vibration: Button
+var _shake: Button
 
 const QUALITY_HINTS: Array[String] = [
 	"Bassa: colori semplificati, niente ombre del sole, meno pixel nel 3D. Per i telefoni lenti.",
@@ -38,6 +48,7 @@ const QUALITY_HINTS: Array[String] = [
 func _ready() -> void:
 	%Close.pressed.connect(hide)
 	%Back.pressed.connect(hide)
+	%ToTitle.pressed.connect(_to_title)
 	%Reset.pressed.connect(func(): Settings.reset(); _refresh())
 	visibility_changed.connect(func(): if not visible: Settings.save())
 	for row in ROWS:
@@ -77,8 +88,17 @@ func _ready() -> void:
 		_sliders[bus] = slider
 		_mutes[bus] = mute
 		_values[bus] = value
+	_vibration = _toggle(func(on: bool): Settings.vibration = on; Haptics.buzz(30))
+	_shake = _toggle(func(on: bool): Settings.camera_shake = on)
 	_build_graphics()
 	_refresh()
+
+
+## Si salva e si torna alla schermata del titolo: in una zona vale come chiudere il gioco lì (si riparte dalla mappa del mondo).
+func _to_title() -> void:
+	hide()
+	SaveGame.leave()
+	get_tree().change_scene_to_file(TITLE)
 
 
 func _build_graphics() -> void:
@@ -124,6 +144,20 @@ func _row(text: String, control: Control) -> Label:
 	value.add_theme_font_size_override(&"font_size", TEXT)
 	%Graphics.add_child(value)
 	return value
+
+
+## Riga Gioco: un'opzione in un pulsante solo, acceso = cornice chiara; il testo («Vibrazione: sì») lo scrive _refresh.
+func _toggle(on_change: Callable) -> Button:
+	var b := Button.new()
+	b.toggle_mode = true
+	b.theme_type_variation = &"ChoiceButton"
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size.y = ROW
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override(&"font_size", TEXT)
+	b.toggled.connect(func(on: bool): on_change.call(on); _refresh())
+	%Play.add_child(b)
+	return b
 
 
 ## Pulsanti a scelta singola dentro `box`; `on_pick` riceve l'indice.
@@ -174,4 +208,8 @@ func _refresh() -> void:
 	_pick(_fps, 0 if Settings.get_fps_cap() == 30 else 1)
 	_pick(_aa, 1 if Settings.get_antialias() else 0)
 	_pick(_show_fps, 1 if Settings.get_show_fps() else 0)
+	_vibration.set_pressed_no_signal(Settings.vibration)
+	_vibration.text = "Vibrazione: %s" % ("sì" if Settings.vibration else "no")
+	_shake.set_pressed_no_signal(Settings.camera_shake)
+	_shake.text = "Scossoni: %s" % ("sì" if Settings.camera_shake else "no")
 	%GraphicsHint.text = "Personalizzata: risoluzione 3D scelta a mano." if custom else QUALITY_HINTS[Settings.get_quality()]
