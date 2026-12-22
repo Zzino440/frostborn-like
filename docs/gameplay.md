@@ -366,7 +366,7 @@ Gradini, costi e re stanno in `docs/progression.md` → «Il focolare»; qui com
 - **Aspetto per gradino** (`game/systems/hearth/base_hearth.gd`): 0 pietre fredde, 1 fuoco piccolo, 2 più alto, 3 brace e scintille, 4 colonna di fumo, 5 pali e traversa, 6 quattro pietre incise che si accendono, 7 cuore bianco e azzurro. Una luce sola senza ombre. Quando sale: fiammata di 2,4 s, sciame di 36 scintille, mantice e annuncio.
 - **Pagare**: prima lo zaino, poi i bauli della base (`Hearth.pay_and_raise`). Il re che manca si legge sul pulsante («Serve Vemund»).
 - **Quello che è chiuso si vede**: in Costruzione e nel Crafting resta in elenco, spento, con «Focolare N» (`Hearth.item_needs(item)`, `Hearth.needs(piece)`). I pezzi già costruiti restano.
-- **Primi minuti**: mani vuote, focolare spento, 8 rami e 7 sassi entro 12 m. I due lupi della base arrivano solo dopo la prima arma, uno alla volta e annunciati dall'ululato (`game/world/base/first_wolves.gd`). Il giocatore finto di `test_first_minutes.gd` accende il fuoco a 29 s e ha accetta, piccone e lancia a 2 min 21 s.
+- **Primi minuti**: mani vuote, focolare spento, 11 rami e 9 sassi entro 12 m (8 e 7 messi apposta per questo). I due lupi della base arrivano solo dopo la prima arma, uno alla volta e annunciati dall'ululato (`game/world/base/first_wolves.gd`). Il giocatore finto di `test_first_minutes.gd` accende il fuoco a 29 s e ha accetta, piccone e lancia a 2 min 21 s.
 - **Rune**: si ripensano dal pannello del focolare, gratis, con due tocchi.
 
 ### Riposato e comodità
@@ -408,7 +408,7 @@ Il cibo aiuta, non serve mai per vivere. Vita subito e **un effetto alla volta**
 | Brodo d'ossa | paiolo, 75 s | 3 ossa, 1 legno | 30 | +60% vita che torna, 10 min |
 | Idromele di bacche | paiolo, 90 s | 8 bacche, 1 legno | 10 | +8% danni, 8 min |
 
-Il paiolo è una stazione a caselle come banco e fucina: sopra l'ingrediente, sotto la legna, cuoce anche da solo.
+Il paiolo è una stazione a caselle come banco e fucina: sopra l'ingrediente, sotto la legna, cuoce anche da solo. La scritta della casella si sceglie con `CraftingStation.material_label`.
 
 ## Zaino: caselle e primo zaino (scelte dell'utente del 2026-12-19)
 
