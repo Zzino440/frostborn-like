@@ -25,7 +25,10 @@ const WOOD := preload("res://data/items/resources/res_wood_base.tres")
 const CLOSE_ICON := preload("res://assets/ui/icons/ui_close_base_icon_v01.svg")
 const CHECK_ICON := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
 const ROTATE_ICON := preload("res://assets/ui/icons/ui_rotate_base_icon_v01.svg")
-const PLACE_SOUND := preload("res://game/ui/sounds/inv_material_place.tres")
+const PLACE_SOUND := preload("res://game/ui/sounds/build_place.tres")
+const PLACE_STONE_SOUND := preload("res://game/ui/sounds/build_place_stone.tres")   ## BuildPieceData.stone
+const REMOVE_SOUND := preload("res://game/ui/sounds/build_remove.tres")
+const UPGRADE_SOUND := preload("res://game/ui/sounds/build_upgrade.tres")
 const REJECT_SOUND := preload("res://game/ui/sounds/inv_reject.tres")
 const GRID_SHADER := preload("res://game/systems/building/plot_grid.gdshader")
 const STRUCTURES_ICON := preload("res://assets/ui/icons/ui_build_structures_base_icon_v01.svg")
@@ -587,7 +590,8 @@ func _on_confirm() -> void:
 	var placed := _plot.spot_transform(_spot).origin
 	_plot.place(_piece, _spot, _turn)
 	GameEvents.built.emit(_piece)
-	_play(PLACE_SOUND)
+	_play(PLACE_STONE_SOUND if _piece.stone else PLACE_SOUND)
+	Haptics.buzz(20)
 	if _is_furniture(_piece) and not _affordable(_piece):   # piazzato l'ultimo: la sua casella sparisce
 		_pick(-1)
 		return
@@ -647,7 +651,7 @@ func _on_remove() -> void:
 	_target = null
 	for item in refund:
 		Supplies.give(item, refund[item], _player)
-	_play(PLACE_SOUND)
+	_play(REMOVE_SOUND)
 	_refresh()
 
 
@@ -663,7 +667,8 @@ func _on_upgrade() -> void:
 	_plot.upgrade(spot)
 	GameEvents.upgraded.emit(next)
 	_set_target(spot)
-	_play(PLACE_SOUND)
+	_play(UPGRADE_SOUND)
+	Haptics.buzz(40)
 
 
 func _play(stream: AudioStream) -> void:

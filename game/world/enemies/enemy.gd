@@ -34,7 +34,7 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER, MARCH }   # i nuovi in f
 @export var walk_step_times: PackedFloat32Array = [0.22, 0.52, 0.87, 1.1]
 @export var step_volume_db := -14.0
 @export var turn_speed := 10.0
-@export var flash_strength := 0.22
+@export var flash_strength := 0.45
 @export var hit_volume_db := 0.0
 ## Vagare a riposo (draugr): cammina piano verso punti a caso entro tanti metri dal suo punto, con pause in `clip_idle`.
 ## 0 = resta fermo (lupo).
@@ -77,6 +77,17 @@ const MARCH_GRUDGE := 4.0                ## secondi in cui cerca chi l'ha colpit
 const MARCH_REACH := 1.9                 ## metri dalla meta a cui si ferma e la prende a colpi
 const MARCH_SHOT := 8.0                  ## idem chi tira, se la vede
 const MARCH_BARRED := 0.4                ## secondi fermo contro un pezzo prima di colpirlo
+## Contraccolpo del modello, via da chi colpisce (docs/combat.md → «Chi prende il colpo»): gradi per `EnemyData.Rank`. È solo
+## disegno: non ferma, non ritarda e non annulla niente.
+const RECOIL_DEG: PackedFloat32Array = [12.0, 6.0, 4.0, 2.0]
+const RECOIL_OUT := 0.04
+const RECOIL_BACK := 0.16
+const FLASH_HOLD := 0.05                 ## secondi in cui il lampo resta pieno (due fotogrammi scarsi a 30 FPS)…
+const FLASH_FADE := 0.16                 ## …e in cui si spegne
+const HIT_FX := &"enemy_hit_fx"          ## gruppo degli effetti di colpo vivi: al massimo MAX_HIT_FX insieme
+const MAX_HIT_FX := 4
+const KILL_STOP := 0.03                  ## fermo immagine quando il PG abbatte un nemico comune (s)
+const FALL_DUST := {count = 10, color = Color(0.56, 0.52, 0.45, 0.5), size = 0.5, speed = 1.7, seconds = 0.6, fall = -0.4, radius = 0.4, lift = 0.3}
 const BODY_STAYS := 2.6                  ## secondi in cui resta a terra chi non lascia bottino
 
 static var _striking: Dictionary[int, bool] = {}   ## chi sta colpendo il PG (id dell'istanza)
@@ -94,6 +105,8 @@ var _cooldown := 0.0
 var _call_in := 0.0                    ## secondi al prossimo verso da fermo
 var _overlay := StandardMaterial3D.new()
 var _flash: Tween
+var _recoil := Quaternion.IDENTITY     ## contraccolpo del modello, nello spazio del corpo
+var _recoiling: Tween
 var _steps: AudioStreamPlayer3D
 var _step_clip := &""                  ## clip e posizione al tick prima, per vedere quando passa un appoggio
 var _step_pos := 0.0
@@ -291,7 +304,7 @@ func _set_state(value: State) -> void:
 	if _goal and value in [State.RETURN, State.IDLE]:
 		value = State.MARCH                # chi marcia non ha una casa a cui tornare
 	if value == State.CHASE and state in [State.IDLE, State.RETURN, State.WANDER]:
-		_play(data.alert_sound, self)   # ti ha visto: ringhia e parte
+		_say(data.alert_sound)          # ti ha visto: ringhia e parte
 		_begin_fight()
 	elif value == State.RETURN:
 		if _moves:
@@ -711,7 +724,7 @@ func _idle_call(delta: float) -> void:
 	if _anim.has_animation(clip_idle_call):
 		_anim.play(clip_idle_call, 0.3)
 		_anim.queue(clip_idle)
-	_play(data.idle_sound, self)
+	_say(data.idle_sound)
 
 
 ## Il morso parte da qui: la portata del colpo meno un margine, così il muso arriva davvero.
@@ -852,11 +865,41 @@ func _snap(instant := false) -> void:
 	global_position.y = (front + back + right + left) * 0.25
 	var up := Vector3(-(right - left) / (2.0 * _half_wid), 1.0, -(front - back) / (2.0 * _half_len)).normalized()
 	_tilt = Quaternion(Vector3.UP, up) if instant else _tilt.slerp(Quaternion(Vector3.UP, up), 1.0 - exp(-12.0 * get_physics_process_delta_time()))
-	_model.basis = Basis(_tilt) * _rest_basis
+	_pose_model()
+
+
+## Pendio e contraccolpo insieme: chi cambia uno dei due passa di qui, se no l'altro si perde.
+func _pose_model() -> void:
+	_model.basis = Basis(_recoil * _tilt) * _rest_basis
+
+
+## Il modello si piega dalla parte opposta a chi l'ha colpito e torna su. Sotto i piedi (pali) non c'è una parte: resta dritto.
+func _recoil_from(from: Vector3) -> void:
+	var away := _flat(global_position - from)
+	if away.length_squared() < 0.01:
+		return
+	var axis := (global_basis.inverse() * Vector3.UP.cross(away)).normalized()
+	var start := _recoil
+	var lean := Quaternion(axis, deg_to_rad(RECOIL_DEG[data.rank]))
+	if _recoiling:
+		_recoiling.kill()
+	_recoiling = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_recoiling.tween_method(_lean.bind(start, lean), 0.0, 1.0, RECOIL_OUT).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_recoiling.tween_method(_lean.bind(lean, Quaternion.IDENTITY), 0.0, 1.0, RECOIL_BACK).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _lean(weight: float, start: Quaternion, end: Quaternion) -> void:
+	_recoil = end if weight >= 1.0 else start.slerp(end, weight)
+	_pose_model()
 
 
 static func _flat(v: Vector3) -> Vector3:
 	return Vector3(v.x, 0.0, v.z)
+
+
+## Sotto la schermata di caricamento (LoadingScreen): il lampo addosso, spento, così la GPU ne prepara la grafica prima del primo colpo.
+func warm_flash(on: bool) -> void:
+	_wear_overlay(_overlay if on else null)
 
 
 ## Il lampo del colpo sta addosso solo mentre si vede: anche trasparente, ridisegnerebbe tutto il nemico a ogni fotogramma.
@@ -869,8 +912,12 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * (health.bar_height + 0.8), amount)
 	var stopped := data.guard > 0.0 and health.damage_reduction > 0.0
 	if health.is_alive():
-		_play(data.guard_sound if stopped else data.hit_sound, self)   # da morto suona `death_sound` (_on_died)
+		if stopped:
+			_play(data.guard_sound, self)
+		else:
+			_say(data.hit_sound)           # da morto suona `death_sound` (_on_died)
 	_spawn_hit_fx(from)
+	_recoil_from(from)
 	asleep = false
 	if _goal and _flat(from - global_position).length() > 0.5:   # più vicino: non è un colpo, sono i pali che ha sotto i piedi
 		_grudge = MARCH_GRUDGE
@@ -881,7 +928,8 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 	_overlay.albedo_color.a = flash_strength
 	_wear_overlay(_overlay)
 	_flash = create_tween()
-	_flash.tween_property(_overlay, "albedo_color:a", 0.0, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_flash.tween_interval(FLASH_HOLD)
+	_flash.tween_property(_overlay, "albedo_color:a", 0.0, FLASH_FADE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_flash.tween_callback(_wear_overlay.bind(null))
 	# Colpito da fermo, o tornando mentre il PG è ancora nel territorio: insegue. Tornando con il PG fuori no,
 	# se no non si scappa.
@@ -918,13 +966,19 @@ func push(direction: Vector3, speed: float) -> void:
 		_push = _flat(direction).normalized() * speed
 
 
-## Ciuffo di pelo verso chi colpisce, all'altezza del corpo. Nel genitore: resta anche se il nemico sparisce.
+## Pelo, schegge d'osso o faville verso chi colpisce, all'altezza del corpo. Nel genitore: resta anche se il nemico sparisce.
+## Un colpo largo in mezzo a un gruppo non ne accende più di MAX_HIT_FX: il più vecchio, già sfumato, lascia il posto.
 func _spawn_hit_fx(from: Vector3) -> void:
 	if hit_fx == null:
 		return
 	var toward := _flat(from - global_position)
 	toward = toward.normalized() if toward.length_squared() > 0.0001 else global_basis.z
+	var live := get_tree().get_nodes_in_group(HIT_FX)
+	for old in live.slice(0, maxi(live.size() - MAX_HIT_FX + 1, 0)):
+		old.remove_from_group(HIT_FX)      # subito: `queue_free` lo toglie solo a fine fotogramma
+		old.queue_free()
 	var fx := hit_fx.instantiate() as Node3D
+	fx.add_to_group(HIT_FX)
 	var parent := get_parent() as Node3D
 	var at := Transform3D(Basis.looking_at(toward), global_position + toward * 0.3 + Vector3.UP * 0.55)
 	fx.transform = parent.global_transform.affine_inverse() * at   # prima di entrare: le particelle partono subito
@@ -933,18 +987,25 @@ func _spawn_hit_fx(from: Vector3) -> void:
 
 ## Player usa e getta nel genitore, come il manichino: il suono finisce anche se il nemico sparisce.
 ## `at` = nodo dove suona (il nemico, o il PG per la carne del morso).
-func _play(stream: AudioStream, at: Node3D) -> void:
+func _play(stream: AudioStream, at: Node3D, pitch := 1.0) -> void:
 	if stream == null or at == null:
 		return
 	var p := AudioStreamPlayer3D.new()
 	p.stream = stream
 	p.bus = &"SFX"
 	p.volume_db = hit_volume_db
+	p.pitch_scale = pitch
 	p.unit_size = 6.0                      # la camera di gioco sta a ~14 m
 	p.finished.connect(p.queue_free)
 	get_parent().add_child(p)
 	p.global_position = at.global_position + Vector3.UP * 0.6
 	p.play()
+
+
+## La sua voce (avviso, lamento, morte, verso da fermo) all'altezza di `EnemyData.voice_pitch`. I suoni dei colpi mai: sono
+## montati a tempo col caricamento del gesto.
+func _say(stream: AudioStream) -> void:
+	_play(stream, self, data.voice_pitch)
 
 
 func _on_died() -> void:
@@ -958,7 +1019,11 @@ func _on_died() -> void:
 	_end_fight(true)
 	_anim.speed_scale = 1.0
 	_anim.play(clip_dead, 0.15)
-	_play(data.death_sound, self)           # guaito, caduta a 0,68 s, lamento
+	_say(data.death_sound)                  # guaito, caduta a 0,68 s, lamento
+	if data.rank == EnemyData.Rank.COMMON:   # forti e re hanno già il loro rallentatore (Player)
+		create_tween().tween_callback(func() -> void: Burst.spawn(get_parent(), global_position + Vector3.UP * 0.1, FALL_DUST)).set_delay(0.5)
+		if is_instance_valid(health.attacker) and health.attacker.is_in_group(&"player"):
+			Melee.hitstop(get_tree(), KILL_STOP)
 	create_tween().tween_property(_model, "position:y", -DEAD_DROP, 0.4).set_delay(0.5)   # mentre tocca terra
 	if spoils:
 		var items := data.drops.duplicate()   # la risorsa è condivisa: il tiro va su una copia

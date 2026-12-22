@@ -8,7 +8,7 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup_slow.tres" id="r6"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r7"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_shout.tres" id="r8"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/bear/bear_slam.ogg" id="r9"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_heavy.tres" id="r9"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r10"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_hurt.tres" id="r11"]
 [ext_resource type="Animation" path="res://assets/characters/human/poses/clip_shout.tres" id="r12"]
@@ -138,6 +138,7 @@ ExtResource("r15"): 4,
 ExtResource("r16"): 3
 })
 phase_sound = ExtResource("r8")
+voice_pitch = 0.92
 alert_sound = ExtResource("r8")
 attack_sound = ExtResource("r6")
 bite_hit_sound = ExtResource("r7")
