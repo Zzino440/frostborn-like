@@ -111,6 +111,26 @@ func put_all(player: Node) -> void:
 		put(i, player)
 
 
+## Deposita solo quello che qui dentro c'è già (materiali e consumabili; un attrezzo uguale resta con il PG, gli serve):
+## restituisce quanti pezzi sono passati.
+func put_same(player: Node) -> int:
+	var here := {}
+	for slot in inventory.slots:
+		if slot.item and slot.item.max_stack > 1:
+			here[slot.item] = true
+	var moved := 0
+	for i in player.inventory.slots.size():
+		if here.has(player.inventory.slots[i].item):
+			moved += put(i, player)
+	return moved
+
+
+## Riordina le caselle (Inventory.sort).
+func sort() -> void:
+	inventory.sort()
+	changed.emit()
+
+
 func is_empty() -> bool:
 	return inventory.slots.all(func(s: Inventory.Slot) -> bool: return s.is_empty())
 

@@ -5,8 +5,9 @@ extends Control
 ## «Prendi tutto» prende quello che entra. La notifica «Raccolto» la fa l'HUD dal segnale Player.gathered.
 ## Si chiude con la X, allontanandosi oltre `container_reach` (+ CLOSE_MARGIN) o quando il contenitore si svuota.
 ## Baule della base (`LootContainer.keep`, artboard «Baule – kit D»): 20 caselle a 5 colonne, anche lo zaino si tocca
-## (doppio tocco o trascinare sul baule = deposita), «Deposita tutto», vuoto non chiude; il coperchio si apre e chiude
-## col pannello (`open_lid` del corpo).
+## (doppio tocco o trascinare sul baule = deposita), «Deposita uguali» (solo quello che nel baule c'è già) e «Deposita tutto»,
+## «Ordina» per tutti e due; vuoto non chiude; il coperchio si apre e chiude col pannello (`open_lid` del corpo).
+## Il sacco di una morte (DeathSack) può avere più caselle: griglia più fitta.
 ## Trascinare su una casella precisa (docs/ui.md → «Caselle a posto libero»): l'oggetto va lì, nello stesso lato
 ## (riordina) o dall'altro; casella occupata da altro = scambio. Nel cadavere non si deposita: un oggetto preso
 ## e lasciato su una casella dello zaino occupata da altro (o da un attrezzo uguale, che non si impila) va dove c'è posto.
@@ -14,7 +15,7 @@ extends Control
 const CLOSE_MARGIN := 0.6              ## metri oltre container_reach prima di chiudersi da solo
 const DOUBLE_TAP := 0.4                ## secondi entro cui il secondo tocco sulla stessa casella la prende
 const BAG := 1000                      ## indici delle caselle dello zaino (tocco e trascinamento): BAG + i
-const MAX_SLOTS := 20                  ## caselle del contenitore più grande (baule)
+const MAX_SLOTS := 20                  ## caselle del contenitore più grande (baule); un sacco più pieno aggiunge le sue
 
 ## Suono di posa per famiglia di oggetto (come lo Zaino); zaino pieno = rifiuto.
 @export var place_sounds: Dictionary[ItemData.Sound, AudioStream] = {}
@@ -33,17 +34,28 @@ func _ready() -> void:
 	%Close.pressed.connect(hide)
 	%TakeAll.pressed.connect(_take_all)
 	%PutAll.pressed.connect(_put_all)
+	%PutSame.pressed.connect(_put_same)
+	%SortBag.pressed.connect(func() -> void:
+		_player.inventory.sort()
+		_play(place_sounds.get(ItemData.Sound.CLOTH)))
+	%SortLoot.pressed.connect(func() -> void:
+		if _valid():
+			_loot.sort()
+			_play(place_sounds.get(ItemData.Sound.CLOTH)))
 	visibility_changed.connect(_on_visibility_changed)
 	visibility_changed.connect(_play_open_close, CONNECT_DEFERRED)
-	for i in MAX_SLOTS:
+	_add_loot_slots(MAX_SLOTS)
+	set_process(false)
+
+
+func _add_loot_slots(count: int) -> void:
+	for i in range(_slots.size(), count):
 		var slot := ItemSlot.new()
-		slot.custom_minimum_size = Vector2(96, 96)
 		slot.pressed.connect(_tap.bind(i))
 		slot.drag_index = i                    # trascinato sulla metà Zaino: lo prende (_drop_on_bag)
 		slot.item_dropped.connect(_drop_on_loot_slot.bind(i))
 		%LootGrid.add_child(slot)
 		_slots.append(slot)
-	set_process(false)
 
 
 func bind(player: Node) -> void:
@@ -78,18 +90,24 @@ func _set_loot(loot: LootContainer) -> void:
 		var body := loot.get_parent()
 		if body.has_meta(&"piece"):
 			%LootTitle.text = body.get_meta(&"piece").display_name
+		elif body is DeathSack:
+			%LootTitle.text = body.title
 		else:
-			%LootTitle.text = body.data.display_name if "data" in body and body.data else "Bottino"
+			%LootTitle.text = body.data.display_name if "data" in body and body.data else "Baule" if body.has_method(&"open_lid") else "Bottino"
 		if body.has_method(&"open_lid"):
 			body.open_lid(true)
-	# Baule: caselle come lo zaino (80 px, 5 colonne), zaino toccabile, Deposita tutto.
-	var side := 80 if chest else 96
-	%LootGrid.columns = 5 if chest else 4
-	%LootGrid.add_theme_constant_override(&"h_separation", 8 if chest else 14)
-	%LootGrid.add_theme_constant_override(&"v_separation", 8 if chest else 14)
+	# Baule: caselle come lo zaino (80 px, 5 colonne), zaino toccabile, Deposita. Sacco pieno: 7 colonne più piccole.
+	var count := loot.inventory.slots.size() if loot else 0
+	var full := count > MAX_SLOTS
+	_add_loot_slots(count)
+	var side := 72 if full else 80 if chest else 96
+	%LootGrid.columns = 7 if full else 5 if chest else 4
+	%LootGrid.add_theme_constant_override(&"h_separation", 8 if chest or full else 14)
+	%LootGrid.add_theme_constant_override(&"v_separation", 8 if chest or full else 14)
 	for slot in _slots:
 		slot.custom_minimum_size = Vector2(side, side)
-	%PutAll.visible = chest
+	%PutRow.visible = chest
+	%SortLoot.visible = chest
 	%ChestHint.visible = chest
 	%Hint.text = "" if chest else "Tocca due volte o trascina nello Zaino"
 
@@ -202,6 +220,13 @@ func _put_all() -> void:
 		_play(place_sounds.get(first.sound_family()))
 
 
+## Solo le cose di cui nel baule c'è già una pila: si svuota lo zaino senza pensarci, attrezzi e provviste nuove restano.
+func _put_same() -> void:
+	if not _valid() or not _loot.keep:
+		return
+	_play(place_sounds.get(ItemData.Sound.MATERIAL) if _loot.put_same(_player) > 0 else reject_sound)
+
+
 func _take_all() -> void:
 	if not _valid():
 		return
@@ -249,6 +274,7 @@ func _refresh() -> void:
 		var used: int = loot_slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0)
 		%Hint.text = "%d / %d slot" % [used, loot_slots.size()]
 		%PutAll.disabled = slots.all(func(s: Inventory.Slot) -> bool: return s.is_empty())
+		%PutSame.disabled = not slots.any(func(s: Inventory.Slot) -> bool: return s.item and s.item.max_stack > 1 and _loot.inventory.has_item(s.item))
 
 
 func _on_visibility_changed() -> void:

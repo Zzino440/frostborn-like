@@ -56,6 +56,7 @@ var _destroying: Array[int] = []
 func _ready() -> void:
 	%Close.pressed.connect(hide)
 	_action.pressed.connect(_on_action)
+	%Sort.pressed.connect(_sort)
 	%Select.toggled.connect(_set_selecting)
 	%SelectCancel.pressed.connect(_set_selecting.bind(false))
 	%SelectDestroy.pressed.connect(func(): _ask_destroy(_checked.keys()))
@@ -99,6 +100,7 @@ func _ready() -> void:
 
 func bind(player: Node) -> void:
 	_player = player
+	ItemTooltip.wearer = player
 	_preview = CharacterModel.new()
 	_preview.appearance = player.model.appearance
 	%Turntable.add_child(_preview)
@@ -212,7 +214,7 @@ func _on_destroy_confirmed(quantity: int) -> void:
 	_set_selecting(false)
 	_player.inventory.remove_at(amounts)
 	_play(reject_sound)
-	Input.vibrate_handheld(VIBRATE_MS)
+	Haptics.buzz(VIBRATE_MS)
 
 
 ## Una casella dello zaino trascinata sul cestino: si sceglie e si chiede conferma.
@@ -274,8 +276,32 @@ func _on_action() -> void:
 	if item and item.can_use():
 		_player.use_item(item)
 		_play(place_sounds.get(item.sound_family()))
-	elif item:
+	elif item and (item.can_equip() or item.can_wear()):
 		_equip(item)
+	elif item:
+		_split()
+
+
+## Materiali: la metà della pila passa in una casella vuota, che resta scelta.
+func _split() -> void:
+	var item := _item_at(_selected)
+	var half: int = _player.inventory.split(_selected)
+	if half < 0:
+		_play(reject_sound)
+		return
+	_selected = half
+	_refresh()
+	_feedback(item, _slots[half], false)
+
+
+## «Ordina»: pile unite, cose dello stesso genere vicine. L'oggetto scelto resta scelto dov'è finito.
+func _sort() -> void:
+	var item := _item_at(_selected)
+	_player.inventory.sort()
+	_selected = maxi(_player.inventory.slots.find_custom(func(s: Inventory.Slot) -> bool: return item and s.item == item), 0)
+	_equip_selected = null
+	_refresh()
+	_play(place_sounds.get(ItemData.Sound.CLOTH))
 
 
 ## Impugna o indossa. Riuscito: suono della famiglia, rimbalzo dello slot e vibrazione;
@@ -292,7 +318,7 @@ func _equip(item: ItemData) -> void:
 		_play(reject_sound)
 		return
 	_feedback(item, slot, true)
-	Input.vibrate_handheld(VIBRATE_MS)
+	Haptics.buzz(VIBRATE_MS)
 
 
 ## Rimette nello zaino l'oggetto dello slot d'equipaggiamento: restituisce la casella dove finisce,
@@ -348,9 +374,11 @@ func _refresh() -> void:
 		%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 		_sync_preview()
 		return
-	_action.disabled = item == null or not (item.can_equip() or item.can_wear() or _player.can_use_now(item))   # sempre visibile, spento se non vale
+	# Sempre visibile, spento se non vale. Materiali e arredi non si usano da qui: il pulsante divide la pila.
+	var splits: bool = item != null and not (item.can_equip() or item.can_wear() or item.can_use()) and item.max_stack > 1
+	_action.disabled = item == null or not (item.can_equip() or item.can_wear() or _player.can_use_now(item) or (splits and slots[_selected].quantity > 1))
 	_action.text = "Indossa" if item and item.can_wear() else "Impugna" if item and item.can_equip() \
-			else "Mangia" if item and item.is_food else "Usa"
+			else "Dividi" if splits else "Mangia" if item and item.is_food else "Usa"
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	_sync_preview()
 
@@ -358,6 +386,7 @@ func _refresh() -> void:
 ## Al posto della scheda dell'oggetto, in selezione: quante caselle e Distruggi (N).
 func _show_selection() -> void:
 	var count := _checked.keys().filter(func(i: int) -> bool: return _item_at(i) != null).size()
+	%Sort.visible = not _selecting
 	%Row.visible = not _selecting
 	%SelectRow.visible = _selecting
 	%SelectHint.visible = _selecting

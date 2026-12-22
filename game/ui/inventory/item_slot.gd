@@ -20,11 +20,12 @@ var drag_out := false                  ## slot d'equipaggiamento: si trascina su
 signal item_dropped(from: int)         ## un altro slot è stato lasciato qui sopra
 signal equip_dropped(from: ItemSlot)   ## uno slot d'equipaggiamento (drag_out) è stato lasciato qui sopra
 signal drag_failed                     ## trascinato da qui e lasciato dove non si può: l'oggetto resta dov'era
-signal long_pressed                    ## la pressione lunga ha aperto la scheda: il rilascio che segue non è un tocco
+signal long_pressed                    ## pressione lunga (scheda aperta, o `long_press`): il rilascio che segue non è un tocco
 
 const LONG_PRESS_MS := 500             ## pressione lunga su uno slot con un oggetto = scheda dell'oggetto (ItemTooltip)
 const VIBRATE_MS := 20
 var tooltip := true                    ## spento dove la pressione lunga fa altro (slot rapidi dell'HUD)
+var long_press := false                ## senza scheda la pressione lunga avvisa lo stesso (long_pressed)
 static var _sheet: ItemTooltip         ## una scheda sola per tutto il gioco, in un suo CanvasLayer sopra i pannelli
 static var _sheet_owner: ItemSlot      ## la casella che ha aperto la scheda
 var _press_token := 0                  ## cambia a ogni rilascio o trascinamento: annulla la pressione lunga in corso
@@ -224,15 +225,16 @@ func _show_rarity(rarity: ItemData.Rarity, selected: bool) -> void:
 ## Baule, Stazioni); resta finché il dito è giù, si chiude al rilascio o se parte un trascinamento.
 func _on_down() -> void:
 	_press_token += 1
-	if not tooltip or item == null:
+	if not (tooltip or long_press) or item == null:
 		return
 	var token := _press_token
 	await get_tree().create_timer(LONG_PRESS_MS / 1000.0).timeout
 	if token != _press_token or item == null or not is_visible_in_tree() or get_viewport().gui_is_dragging():
 		return
-	sheet().show_for(item, self)
-	_sheet_owner = self
-	Input.vibrate_handheld(VIBRATE_MS)
+	if tooltip:
+		sheet().show_for(item, self)
+		_sheet_owner = self
+	Haptics.buzz(VIBRATE_MS)
 	long_pressed.emit()
 
 

@@ -1,17 +1,24 @@
 class_name ItemTooltip
 extends PanelContainer
 ## Scheda dell'oggetto che appare tenendo premuta una casella (docs/ui.md → «Scheda dell'oggetto»):
-## nome nel colore della rarità, rarità e tipo, descrizione e numeri utili. Resta finché il dito è giù.
+## nome nel colore della rarità, rarità e tipo, descrizione, numeri utili col confronto con quello che si ha addosso (verde =
+## meglio, rosso = peggio), a cosa serve e dove si trova. Resta finché il dito è giù.
 
 const RARITY_NAMES := { ItemData.Rarity.COMMON: "Comune", ItemData.Rarity.UNCOMMON: "Non comune", ItemData.Rarity.RARE: "Raro", ItemData.Rarity.EPIC: "Epico" }
 const KIND_NAMES := { ItemData.Kind.RESOURCE: "Materiale", ItemData.Kind.TOOL: "Attrezzo", ItemData.Kind.WEAPON: "Arma", ItemData.Kind.WEAR: "Da indossare" }
-const WIDTH := 300.0
+const BETTER := Color("9cc27a")
+const WORSE := Color("e0705a")
+const WIDTH := 330.0
 const GAP := 10.0                       ## distanza dalla casella
+
+static var wearer: Node                 ## il PG: con lui si confrontano armi e vestiti (lo dice lo Zaino)
 
 var _name := Label.new()
 var _sub := Label.new()
 var _desc := Label.new()
-var _stats := Label.new()
+var _stats := GridContainer.new()       ## nome, numero, differenza con quello addosso
+var _uses := Label.new()
+var _found := Label.new()
 var _shown := 0                         ## conta le aperture: scarta la misura di una scheda già sostituita
 
 
@@ -30,11 +37,16 @@ func _init() -> void:
 	_sub.theme_type_variation = &"DimLabel"
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_desc.add_theme_font_size_override(&"font_size", 19)
-	_stats.theme_type_variation = &"NameLabel"
-	_stats.add_theme_font_size_override(&"font_size", 19)
-	for label: Label in [_name, _sub, _desc, _stats]:
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_child(label)
+	_stats.columns = 3
+	_stats.add_theme_constant_override(&"h_separation", 14)
+	_stats.add_theme_constant_override(&"v_separation", 0)
+	for label: Label in [_uses, _found]:
+		label.theme_type_variation = &"DimLabel"
+		label.add_theme_font_size_override(&"font_size", 19)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for part: Control in [_name, _sub, _desc, _stats, _uses, _found]:
+		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(part)
 
 
 ## Mostra la scheda di `item` accanto a `slot`: a destra se c'è spazio, se no a sinistra; dentro lo schermo.
@@ -45,11 +57,15 @@ func show_for(item: ItemData, slot: Control) -> void:
 	else:
 		var key: StringName = ItemSlot.RARITY_KEYS[item.rarity]
 		_name.add_theme_color_override(&"font_color", get_theme_color(StringName(key + "_line"), &"Rarity").lightened(0.25))
-	_sub.text = "%s · %s" % [RARITY_NAMES[item.rarity], KIND_NAMES[item.kind]]
+	_sub.text = "%s · %s" % [RARITY_NAMES[item.rarity], kind_name(item)]
 	_desc.text = item.description
 	_desc.visible = item.description != ""
-	_stats.text = "\n".join(_stat_lines(item))
-	_stats.visible = _stats.text != ""
+	_fill_stats(item)
+	var uses := ItemUses.text(item)
+	_uses.text = "Serve per: %s" % uses
+	_uses.visible = uses != ""
+	_found.text = "Si trova: %s" % item.found
+	_found.visible = item.found != ""
 	size = Vector2(WIDTH, 0)
 	reset_size()
 	_shown += 1
@@ -68,21 +84,82 @@ func show_for(item: ItemData, slot: Control) -> void:
 	modulate.a = 1.0
 
 
-func _stat_lines(item: ItemData) -> PackedStringArray:
-	var lines := PackedStringArray()
-	if item.attack:
-		lines.append("Danno %d" % roundi(item.attack.damage))
-	if item.tool_family != ItemData.ToolFamily.NONE:
-		lines.append("Livello %d" % item.tool_tier)
-	for m in item.modifiers:
-		if m.stat == StatModifier.Stat.DEFENSE:
-			lines.append("Difesa +%d" % roundi(m.value))
-		elif m.stat == StatModifier.Stat.DAMAGE_REDUCTION:
-			lines.append("Riduzione +%d%%" % roundi(m.value * 100.0))
-	if item.heal > 0.0:
-		lines.append("Cura %d" % roundi(item.heal))
+## Cos'è, a parole: i consumabili non sono «materiali».
+static func kind_name(item: ItemData) -> String:
+	if item.is_furniture():
+		return "Arredo"
 	if item.bag_size > 0:
-		lines.append("Zaino da %d caselle" % item.bag_size)
-	if item.max_stack > 1:
-		lines.append("Pila fino a %d" % item.max_stack)
-	return lines
+		return "Zaino"
+	if item.can_use():
+		return "Cibo" if item.is_food else "Cura"
+	return KIND_NAMES[item.kind]
+
+
+func _fill_stats(item: ItemData) -> void:
+	for child in _stats.get_children():
+		_stats.remove_child(child)
+		child.queue_free()
+	var rows := _rows(item)
+	var other := _compared(item)
+	var others := _rows(other) if other else {}
+	for title: String in others:           # quello addosso ha qualcosa che questo non dà
+		if not rows.has(title):
+			rows[title] = [0.0, others[title][1]]
+	for title: String in rows:
+		var row: Array = rows[title]
+		var name_label := _cell(title, &"DimLabel")
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_cell(row[1] % _shown_number(row), &"NameLabel")
+		var change: float = row[0] - (others[title][0] if others.has(title) else 0.0) if other else 0.0
+		var diff := _cell("" if is_zero_approx(change) else ("+" if change > 0.0 else "") + row[1] % _shown_number([change, row[1]]), &"NameLabel")
+		diff.add_theme_color_override(&"font_color", BETTER if change > 0.0 else WORSE)
+	_stats.visible = not rows.is_empty()
+
+
+func _cell(text: String, variation: StringName) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = variation
+	label.add_theme_font_size_override(&"font_size", 19)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stats.add_child(label)
+	return label
+
+
+static func _shown_number(row: Array) -> int:
+	return roundi(row[0] * 100.0) if row[1].ends_with("%%") else roundi(row[0])
+
+
+## Quello che si porta adesso allo stesso posto, da confrontare; null se è lo stesso o non si confronta.
+static func _compared(item: ItemData) -> ItemData:
+	if not is_instance_valid(wearer):
+		return null
+	var now: ItemData = null
+	if item.can_wear():
+		now = wearer.equipment.get_item(item.slot)
+	elif item.can_equip():
+		now = wearer.held if wearer.held and wearer.held.can_equip() else null
+	return now if now != item else null
+
+
+## Numeri utili: nome → [valore, forma].
+static func _rows(item: ItemData) -> Dictionary:
+	var rows := {}
+	if item.power > 0:
+		rows["Forza"] = [item.power, "%d"]
+	if item.attack:
+		rows["Danno"] = [item.attack.damage, "%d"]
+	if item.tool_family != ItemData.ToolFamily.NONE:
+		rows["Gradino"] = [item.tool_tier, "%d"]
+	for m in item.modifiers + item.buffs:
+		var label: Array = StatModifier.LABELS[m.stat]
+		rows[label[0]] = [m.value, "%d%%" if label[1] else "%d"]
+	if item.heal > 0.0:
+		rows["Cura"] = [item.heal, "%d"]
+	if item.buff_time > 0.0 and not item.buffs.is_empty():
+		rows["Durata in minuti"] = [item.buff_time / 60.0, "%d"]
+	if item.bag_size > 0:
+		rows["Caselle dello zaino"] = [item.bag_size, "%d"]
+	if item.durability > 0:
+		rows["Usi"] = [item.durability, "%d"]
+	return rows

@@ -161,7 +161,7 @@ func _finish() -> void:
 	%DoneSound.play()
 	crafted.emit(recipe.result, recipe.result_quantity)
 	GameEvents.crafted.emit(recipe.result, recipe.result_quantity)
-	Input.vibrate_handheld(40)
+	Haptics.buzz(40)
 	var icon: Control = %BigIcon
 	icon.pivot_offset = icon.size / 2
 	var tween := create_tween()

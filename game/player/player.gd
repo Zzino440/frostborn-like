@@ -748,12 +748,16 @@ func _harvest(node, tool: ItemData = null) -> void:
 			_update_target()  # a mano: passa subito al prossimo a portata, così il pulsante resta premuto e si continua
 
 
-## Mette nello zaino e avvisa la notifica «Raccolto»: restituisce quanti non ci stanno.
+## Mette nello zaino e avvisa la notifica «Raccolto». Quello che non ci sta non si perde: finisce in un sacchetto ai piedi
+## (DeathSacks.spill), con l'avviso; restituisce quanti pezzi.
 func gather_item(item: ItemData, quantity: int) -> int:
 	var leftover := inventory.add_item(item, quantity)
 	if quantity > leftover:
 		gathered.emit(item, quantity - leftover)
 		GameEvents.gathered.emit(item, quantity - leftover)
+	if leftover > 0:
+		DeathSacks.spill(self, item, leftover)
+		GameEvents.notice.emit(item.icon, "Zaino pieno", "%d %s a terra, accanto a te" % [leftover, item.display_name])
 	return leftover
 
 
