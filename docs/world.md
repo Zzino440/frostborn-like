@@ -53,7 +53,7 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
     - plastico 80×64 m (era 44×36, troppo piccolo), con pini e rocce sparsi tra i luoghi.
   - *Come si legge*: segnalino del luogo con l'anello nel colore della difficoltà (dal 2026-12-17, al posto di stendardo e nome colorato, vedi `docs/ui.md` → «Mappa del mondo»), «Facile · Bosco» nella scheda e nella modale.
   - *Zone e nomi*: verdi Bosco di pini e Pietraia; arancioni Bosco cupo e Gola delle rocce; rosse Foresta morta e Picchi di ferro. I nomi sono provvisori, nei `.tres` di `data/places/`.
-  - *Aperta = ha una mappa*: oggi il bosco di pini e, dal 2026-12-18, la Pietraia (calcare e ferro, docs/gameplay.md → «Stazioni e metallo»). Le altre mostrano «In arrivo». Rivede «tutti i luoghi aperti» del 2026-12-14; `unlock` resta per gli sblocchi futuri.
+  - *Aperta = ha una mappa*: dal 2026-12-22 tutte e sei (vedi «Le quattro terre nuove»); arancioni e rosse si raggiungono battendo i re dei tumuli (`kings_needed`). Rivede «tutti i luoghi aperti» del 2026-12-14; `unlock` resta per gli sblocchi futuri.
   - *Scelta prima del viaggio*: toccare un luogo non fa partire nulla. Compare un anello a terra che pulsa, nel colore della difficoltà, e la camera ci scivola sopra. In basso appare una scheda con nome, difficoltà, tipo, tempo di viaggio e **Viaggia** («In arrivo» spento per le zone non costruite). Un tocco nel vuoto la chiude. Il luogo dove si è apre la modale con Entra, come prima.
   - *Terreno dipinto* (2026-12-15, **sostituito il 2026-12-17**, vedi *Plastico pulito* sotto): il plastico è un'immagine sola dall'alto (`assets/ui/world_map/ui_world_map_terrain_base_v04.png`, tolta dal progetto il 2026-12-17 e rimasta nella storia git, 80×64 m, nord in alto) su colline dal rumore, piatte dove stanno i luoghi. L'immagine nasce da una bozza a macchie di colore con le zone al loro posto (`tools/world_map_guide.py`, 16 px/m), ridipinta con Klein Edit: senza bozza Klein inventa la sua disposizione (sempre un cerchio al centro). Sentieri tolti dall'immagine (v02): li disegna il gioco in viaggio. Gradazione fredda perché il giallo-verde caldo stonava con la neve: v04 = saturazione 0,85, tinta fredda, neve un po' azzurra, contrasto 1,15 (la v03 aveva anche una schiarita, che nella texture si somma a luce e tonemapping: plastico slavato). Le correzioni di colore vanno provate nel gioco, non sullo screenshot. Attorno 30 m di neve e colline oltre l'immagine (`margin`), così il bordo non si vede. Pini, pini secchi e rocce 3D messi dove il colore dell'immagine li suggerisce (`_decor_at`). Scartati: modello Meshy (un oggetto solo, non un terreno) e colori nei vertici (sembrava un prototipo). Per spostare o aggiungere zone si rifà la bozza e si ridipinge.
   - *Plastico pulito* (2026-12-17, al posto del terreno dipinto: un'illustrazione unica con luce e alberi dipinti dentro sembrava «disegnata» e non combaciava col 3D):
@@ -88,6 +88,46 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
   **Musica sua (2026-12-18, approvata dall'utente)**: `music_stone_field_a_v01` (Google Lyria, 143 s, folk nordico spoglio: bordone d'arco basso, nyckelharpa, kantele, flauto lontano, niente percussioni; -16 LUFS, LRA 5,5), punti di partenza 26/53/84 s con `from_top_chance` 0,5; prompt nel `.txt` accanto. Primo giro scartato: prompt «orchestral, solemn» con corno e «huge open space» uscito cinematico con un trombone solenne, fuori stile; il secondo è tornato al piccolo gruppo folk dei brani approvati. Secondo brano `music_stone_field_b_v01` (2026-12-18, Lyria, generato e voluto dall'utente): 184 s, più mosso (LRA 9,7 contro 5,5, tratto più pieno a metà), partenze 44/85/121 s; i due brani si alternano con la dissolvenza. Da sentire con F5.
 
   Restano: misura sul telefono (shader a 5 texture, massi e lupi: nel PC 270–310 k primitive contro 130 k della prima Pietraia). Da guardare con F5: lupi che si incastrano sui massi (inseguimento diretto, senza navmesh), resa dei massi e degli speroni.
+- **Le quattro terre nuove** (2026-12-22): Bosco cupo, Gola delle rocce, Foresta morta e Picchi di ferro sono aperte. Stessa misura e stesso generatore delle due verdi (72 m, tutto a caso a ogni ingresso); ognuna si riconosce dal terreno, da cosa c'è e da cosa manca, e dà **il materiale del suo anello** (chi lo usa: `docs/progression.md`).
+
+  | | Bosco cupo | Gola delle rocce | Foresta morta | Picchi di ferro |
+  |---|---|---|---|---|
+  | Si apre con | 1 re | 1 re | 2 re | 2 re |
+  | Forza consigliata | 38 | 48 | 76 | 88 |
+  | Materiale | **legno duro**: 5–7 querce, accetta di ferro | **rame**: 3–4 giacimenti (e 1–2 di ferro) | **schegge di runa** dai nemici e dai bauli, 2–3 querce secche | **cristalli di gelo**: 3–4 giacimenti, piccone di grado 3 (e 3–4 di ferro) |
+  | Suolo | sottobosco scuro, muschio e pozze di terra, felci alte | terra ocra e ghiaia tra pareti di roccia | terra grigia crepata, niente verde | roccia e ghiaia sotto la neve, tutto l'anno |
+  | Alberi | pini vecchi, alti e fitti (≤ 42) | pochi (≤ 12) | pini bruciati e spezzati (≤ 34) | ≤ 9, secchi |
+  | Nemici per visita | 3–4 orsi, 2 razziatori, 1 arciere, 2–3 lupi | 2 razziatori, 1 arciere, 2–3 orsi, 3–4 lupi | 2–3 guardie, 4–5 draugr di brina, 3–4 lupi del gelo | 2 guardie, 3–4 draugr di brina, 4–5 lupi del gelo |
+  | Luogo unico, col baule buono | accampamento dei razziatori | posto di vedetta | cerchio di pietre | conca di ghiaccio |
+
+  - *Luogo unico* (`ZoneProps.landmarks`): uno per terra, in un punto a caso ma sempre presente. I nemici che ci stanno di guardia (`Post…`, `metadata/enemy`) sono presi tra quelli della visita, non in più. Se non c'è un posto piatto abbastanza grande il terreno si spiana di quel che serve (`_level_ground`, al massimo 1,3 m, raccordato).
+  - *Rupi* (`game/world/cliffs/cliffs.gd`): nella Gola e ai Picchi sono fisse, disegnate come una sola MultiMesh con cilindri di collisione. Alte a nord e basse a sud, perché dalla camera non coprano il personaggio. Oggetti e nemici stanno solo dove si arriva a piedi dall'arrivo (`ZoneProps._find_paths`).
+  - *Bauli*: quelli delle rovine danno il materiale della terra e poco altro; quello del luogo unico (`rich_*`) il materiale già lavorato e, una volta su tre nelle arancioni e tre su cinque nelle rosse, argento del tumulo.
+
+    | | Baule di rovina (quantità, probabilità) | Baule del luogo unico |
+    |---|---|---|
+    | Bosco cupo | legno duro 3–5; cuoio 1–2 (40%), rottami 2–4 (40%), resina 1–2 (40%), lingotto di ferro (25%) | assi dure 2–4; lingotti di ferro 2–3 (70%), unguento 1–2 (60%), tessuto 2–3 (50%), argento 1–2 (35%) |
+    | Gola delle rocce | minerale di rame 3–5; rottami 2–4 (45%), strisce di cuoio 2–3 (40%), lingotto di ferro (30%) | lingotti di rame 2–3; lingotti di ferro 2–3 (60%), bende 1–2 (60%), argento 1–2 (35%) |
+    | Foresta morta | legno duro 3–5; ossa 2–4 (60%), scheggia di runa (40%), lingotti di rame 1–2 (35%), argento (30%) | schegge di runa 2–3; argento 2–3 (60%), 2 unguenti (60%), lingotto d'acciaio (40%) |
+    | Picchi di ferro | lingotti di ferro 2–3; cristalli 1–2 (60%), lingotti di rame 1–2 (40%), argento (25%) | lingotti d'acciaio 1–2; cristalli 2–3 (80%), argento 2–3 (60%), schegge di runa 1–2 (50%) |
+  - *Terreni*: cotti da `tools/godot/bake_zone_lands.gd` (`terrain_data` di ogni terra); piatti prima della nebbia come le altre. Musica: per ora quella della Pietraia e del Bosco di pini.
+  - *Prova headless*: `tools/godot/test_zones.gd` → `ZONES ok` (5 visite per terra: materiale nella quantità giusta, luogo unico col baule pieno, nemici a ≥ 20 m dall'arrivo e quattro al massimo col corpo del personaggio, e da dove si arriva si raggiunge a piedi tutto).
+- **Il gelo** (2026-12-22, `game/world/zones/cold/biting_cold.gd`, nodo `Cold` ai Picchi e nella Foresta morta): coi minuti una parte della vita **gela** (`Health.frost`): non uccide e non passa mai metà della vita, ma quella parte non torna finché non ci si scalda. Il ghiaccio si vede in fondo alla barra della vita (`game/ui/hud/frost_bar.gd`).
+  - *Quanto morde* lo dice il luogo (`PlaceData.cold`): 10% della vita al minuto ai Picchi, 3% nella Foresta morta. Niente gelo nei primi 5 s, con lo scudo d'ingresso.
+  - *Come si tiene fuori*: vestiti caldi (`StatModifier.WARMTH`: 50 punti ai Picchi e 15 nella Foresta morta lo fermano del tutto, in proporzione sotto).
+  - *Come si scioglie*: accanto a un fuoco acceso (gruppo `warm_fires`, entro 3,5 m: 5% al secondo) o coi cibi caldi (`ItemData.thaw`). Tornando a casa sparisce.
+  - *Come si impara*: un avviso la prima volta, un altro a visita quando è gelato un quarto della vita.
+- **Imprevisti** (2026-12-22, `game/world/zones/finds/`): a ogni uscita una scena piccola a caso, due volte su cinque due, mai le stesse dell'uscita prima. Nessuno li annuncia: si trovano camminando. Li mette `ZoneRules.prepare` come luoghi unici, dopo tutti gli altri; nei primi due viaggi al Bosco di pini non ce ne sono.
+
+  | Imprevisto | Cosa c'è |
+  |---|---|
+  | Il viandante | ossa, una lancia piantata e il suo sacco: un baule di rovina più bende e fune |
+  | La carcassa | due o tre lupi della terra attorno (presi tra i suoi), poi pelli, ossa e carne |
+  | Il vecchio fuoco | si riaccende con 2 legni: scioglie il gelo e, fermandosi 3 s, dà «Riposato» per 4 minuti (solo la vita che torna, meno del focolare). Ai Picchi c'è sempre |
+  | Il nascondiglio | un sacco sotto i sassi, col corvo che ci gira sopra e grida: lo si sente prima di vederlo |
+  | Il draugr avaro | uno in più, solo accanto alla sua tomba, con vita e Fama ×1,7 e 1–4 argento del tumulo secondo l'anello |
+
+  Prova headless `tools/godot/test_finds.gd` → `FINDS ok` (gelo, fuoco, e ogni imprevisto in tre terre).
 - **Tipo di zona = una definizione in `data/`** (`data/biomes/…` o simile): terreno, vegetazione, mostri, tabelle di loot, difficoltà, modellino per la mappa del mondo. Aggiungere una zona nuova = aggiungere dati, non codice.
 - **Suoni d'ambiente a strati, nella scena di ogni mappa** (2026-12-10): nodo `AmbientSound` (`AmbiencePlayer`, `game/systems/audio/ambience_player.gd`) con tre strati, ognuno facoltativo: **letto** in loop (vento, non posizionale, volume che sale e scende piano di ±2 dB), **raffiche** ogni 15–40 s a volume casuale, **uccelli** come canti singoli in un punto casuale a 6–24 m dalla camera (`AudioStreamPlayer3D`: più lontano = più piano e ovattato; 40% di probabilità che lo stesso uccello ricanti subito dallo stesso punto, intonazione ±4%). Bus `Ambience` a -20 dB (abbassato da -12 in due passi dopo i primi ascolti). Una mappa senza uccelli (dungeon, neve) lascia vuoto lo strato. Base: `amb_wind_pine_loop` (96 s), `amb_gust_01–04`, `amb_bird_01–14` in `assets/third_party/freesound/ambience/`, registrazioni CC0 di Freesound montate da `tools/audio/build_ambience_base.py`. Scartati: un solo file in loop con tutto dentro (si sente il giro che si ripete), la generazione (uccelli finti; resta da provare sul vento, `TODO.md`), riverbero sul bus (costo su mobile). Da aggiungere se servono: picchio (il corvo c'è dal 2026-12-18 nella Pietraia: `amb_raven_01–07`), suoni locali 3D (pini secchi, falò, acqua), variante notturna. Col cambio di mappa andrà in un autoload insieme alla musica.
 
@@ -129,10 +169,7 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
 
 ## Da decidere
 
-- Cosa distingue davvero una zona arancione o rossa (mostri, risorse, dungeon), oltre al colore sul plastico?
-- Cosa è fisso in ogni zona: forma della mappa, punti di ingresso, dungeon, luoghi speciali?
 - Si può uscire con mostri vicini? (per ora sì, senza conferma)
-- Come si sbloccano le zone più avanti (esplorazione, livello, oggetti)? Per ora entra chi ha una mappa.
 - Che costo avrà il viaggio quando ci sarà la sopravvivenza (tempo, fame, freddo)? Per ora solo scena.
 - Dimensione di una zona rispetto alle prestazioni su mobile (Terrain3D, densità di oggetti).
 

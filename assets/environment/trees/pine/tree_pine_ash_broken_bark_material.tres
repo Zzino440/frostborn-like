@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/ambience/wind_sway.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/trees/pine/tree_pine_broken_model_v01_tree_pine_broken_model_cand3_bark.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/albedo = Color(0.5, 0.5, 0.54, 1)
+shader_parameter/alpha_scissor = 0.5
+shader_parameter/roughness_value = 0.9
+shader_parameter/base_y = -0.3
+shader_parameter/height = 3.93
+shader_parameter/flutter = 0.0

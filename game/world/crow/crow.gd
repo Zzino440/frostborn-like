@@ -16,6 +16,7 @@ const REST_V := 35.0                    ## gradi: il modello ha le ali alzate a 
 @export var speed := 4.0                ## m/s in cerchio
 @export var climb := 0.6                ## m/s con cui, finito il decollo, sale fino alla quota del giro
 @export var caws: Array[AudioStream] = []
+@export var caw_pause := Vector2(8.0, 20.0)       ## secondi tra un verso e l'altro (chi sta su un nascondiglio insiste)
 
 var state := State.CIRCLE
 
@@ -97,7 +98,7 @@ func _process(delta: float) -> void:
 			_wings(delta)
 			_caw_in -= delta
 			if _caw_in <= 0.0:
-				_caw_in = randf_range(8.0, 20.0)
+				_caw_in = randf_range(caw_pause.x, caw_pause.y)
 				if randf() < 0.5:
 					_play_caw()
 		State.PERCHED:

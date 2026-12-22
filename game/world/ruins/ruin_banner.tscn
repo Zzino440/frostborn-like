@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/environment/buildings/wall/build_wood_log.tres" id="e1"]
+[ext_resource type="Shader" path="res://game/world/ambience/wind_sway_cutout.gdshader" id="e2"]
+[ext_resource type="Texture2D" path="res://assets/environment/ruins/banner/ruin_banner_texture_v01.png" id="e3"]
+
+[sub_resource type="CylinderMesh" id="s1"]
+material = ExtResource("e1")
+top_radius = 0.0473
+bottom_radius = 0.055
+height = 2.9
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="s2"]
+material = ExtResource("e1")
+top_radius = 0.0301
+bottom_radius = 0.035
+height = 0.95
+radial_segments = 7
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="s3"]
+shader = ExtResource("e2")
+shader_parameter/albedo_tex = ExtResource("e3")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/alpha_scissor = 0.5
+shader_parameter/roughness_value = 1.0
+shader_parameter/base_y = 0.0
+shader_parameter/height = 3.0
+shader_parameter/flutter = 0.06
+
+[sub_resource type="QuadMesh" id="s4"]
+material = SubResource("s3")
+size = Vector2(0.86, 1.3)
+
+[node name="RuinBanner" type="Node3D"]
+metadata/radius = 0.3
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("s1")
+
+[node name="Bar" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, -0, 0, 0, 1, 0, 2.62, 0.06)
+mesh = SubResource("s2")
+
+[node name="Cloth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 1.95, 0.1)
+mesh = SubResource("s4")

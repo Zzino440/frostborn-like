@@ -4,6 +4,11 @@ extends Node3D
 ## Quando se ne sceglie una, resta solo quella (docs/world.md → Decisioni).
 
 @export var preset := 4   ## luce unica per tutte le mappe (D, dal 2026-12-21)
+## Nebbia di profondità di questa terra: la luce resta quella unica, cambia solo l'aria. Trasparente = quella del preset.
+@export var fog_color := Color(0, 0, 0, 0)
+@export var fog_begin := FOG_DEPTH_BEGIN   ## metri dalla camera dove comincia (il personaggio sta a 12,5)
+@export var fog_end := FOG_DEPTH_END
+@export_range(0.0, 1.0) var fog_max := 0.7   ## quanto copre in fondo (conta solo con `fog_color`)
 
 # sun_elev / sun_yaw in gradi; yaw -135 = luce da dietro a sinistra rispetto alla camera,
 # ombre verso il basso a destra dello schermo.
@@ -121,10 +126,10 @@ func apply(index: int) -> void:
 	# Nebbia solo oltre la vista di gioco (FOG_DEPTH_*): l'esponenziale velava tutto lo schermo allo stesso modo
 	# (docs/world.md → Decisioni). fog_max = opacità massima, raggiunta a FOG_DEPTH_END.
 	_env.fog_mode = Environment.FOG_MODE_DEPTH
-	_env.fog_depth_begin = FOG_DEPTH_BEGIN
-	_env.fog_depth_end = FOG_DEPTH_END
-	_env.fog_light_color = p.fog_color
-	_env.fog_density = p.fog_max
+	_env.fog_depth_begin = fog_begin
+	_env.fog_depth_end = fog_end
+	_env.fog_light_color = fog_color if fog_color.a > 0.0 else p.fog_color
+	_env.fog_density = fog_max if fog_color.a > 0.0 else p.fog_max
 	_env.fog_enabled = not debug_off.get("fog", false)
 	_clouds.strength = 0.0 if debug_off.get("clouds", false) else p.clouds   # ombre di nuvole (cloud_shadows.gd): niente col cielo coperto
 

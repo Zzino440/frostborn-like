@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/zones/finds/find_miser.gd" id="e1"]
+[ext_resource type="Material" path="res://assets/environment/rocks/limestone/rock_limestone_grave_material.tres" id="e2"]
+[ext_resource type="PackedScene" path="res://assets/environment/rocks/limestone/rock_limestone_cliff_model_v01.glb" id="e3"]
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="e4"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.8, 1.6, 0.4)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.8, 0.4, 1.6)
+
+[node name="FindMiser" type="StaticBody3D"]
+script = ExtResource("e1")
+metadata/radius = 2.2
+metadata/ground = true
+metadata/surface = &"rock"
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(0.99452, -0.01274, 0.10375, 0, 0.99255, 0.12187, -0.10453, -0.1212, 0.98711, 0, -0.2, -1.25)
+
+[node name="Model" parent="Head" instance=ExtResource("e3")]
+transform = Transform3D(0.62, 0, 0, 0, 1.75, -0, 0, 0, 0.34, 0, 0, 0)
+
+[node name="Boulder" parent="Head/Model" index="0"]
+material_override = ExtResource("e2")
+
+[node name="Lid" type="Node3D" parent="."]
+transform = Transform3D(0.93271, 0.26745, 0.24192, -0.27564, 0.96126, -0, -0.23255, -0.06668, 0.9703, 1.05, 0.12, -0.1)
+
+[node name="Model" parent="Lid" instance=ExtResource("e3")]
+transform = Transform3D(0.62, 0, 0, 0, 0.26, -0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="Boulder" parent="Lid/Model" index="0"]
+material_override = ExtResource("e2")
+
+[node name="Edge1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -0.62, -0.08, -0.75)
+
+[node name="Model" parent="Edge1" instance=ExtResource("e3")]
+transform = Transform3D(0.3, 0, 0, 0, 0.36, -0, 0, 0, 0.36, 0, 0, 0)
+
+[node name="Boulder" parent="Edge1/Model" index="0"]
+material_override = ExtResource("e2")
+
+[node name="Edge2" type="Node3D" parent="."]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, -0, -0.93969, 0, 0.34202, -0.7, -0.08, -0.1)
+
+[node name="Model" parent="Edge2" instance=ExtResource("e3")]
+transform = Transform3D(0.27, 0, 0, 0, 0.36, -0, 0, 0, 0.324, 0, 0, 0)
+
+[node name="Boulder" parent="Edge2/Model" index="0"]
+material_override = ExtResource("e2")
+
+[node name="Edge3" type="Node3D" parent="."]
+transform = Transform3D(-0.76604, 0, 0.64279, 0, 1, -0, -0.64279, 0, -0.76604, -0.62, -0.08, 0.55)
+
+[node name="Model" parent="Edge3" instance=ExtResource("e3")]
+transform = Transform3D(0.3, 0, 0, 0, 0.36, -0, 0, 0, 0.36, 0, 0, 0)
+
+[node name="Boulder" parent="Edge3/Model" index="0"]
+material_override = ExtResource("e2")
+
+[node name="Edge4" type="Node3D" parent="."]
+transform = Transform3D(-0.86603, 0, -0.5, 0, 1, -0, 0.5, -0, -0.86603, 0, -0.08, 0.85)
+
+[node name="Model" parent="Edge4" instance=ExtResource("e3")]
+transform = Transform3D(0.26, 0, 0, 0, 0.36, -0, 0, 0, 0.312, 0, 0, 0)
+
+[node name="Boulder" parent="Edge4/Model" index="0"]
+material_override = ExtResource("e2")
+
+[node name="Bones" parent="." instance=ExtResource("e4")]
+transform = Transform3D(-0.13892, 0, 0.78785, 0, 0.8, -0, -0.78785, 0, -0.13892, -1.35, 0, 0.95)
+
+[node name="HeadShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0.8, -1.25)
+shape = SubResource("s1")
+
+[node name="LidShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, -0, -0.24192, 0, 0.9703, 1.05, 0.2, -0.1)
+shape = SubResource("s2")
+
+[node name="Post1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -0.1, 0, 1.75)

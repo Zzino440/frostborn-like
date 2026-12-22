@@ -15,9 +15,11 @@ static func prepare(map: Node, place: PlaceData) -> void:
 	var props := map.get_node_or_null(^"Props") as ZoneProps
 	if not props:
 		return
+	props.place = place
 	for rule in _rules:
 		if rule.is_valid():
 			rule.call(props, place)
+	ZoneFinds.lay(props, place)   # per ultimi: prendono il posto che resta
 
 
 ## Quanti nemici in più o in meno di quel tipo a visita (indice trovato dal nome del file della scena).
