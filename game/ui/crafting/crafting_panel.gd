@@ -299,7 +299,7 @@ func _select(index: int) -> void:
 ## Passo nuovo della saga che chiede di creare qualcosa: la prima volta ci si trova già davanti alla sua ricetta.
 func _open_on_step() -> void:
 	var step: ObjectiveData = Saga.current()
-	if not step or step.id == _step:
+	if not step or step.id == _step or not _player.can_process():   # sotto la schermata di caricamento (Hud.warm_up) non vale
 		return
 	_step = step.id
 	var recipe: RecipeData = Saga.recipe_now()
