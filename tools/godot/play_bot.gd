@@ -1,0 +1,971 @@
+extends SceneTree
+## Un giocatore automatico: gioca la partita vera (main.tscn) dall'inizio, a tempo accelerato, e dice quanto ci mette ad
+## arrivare a ogni traguardo (livelli, focolare, attrezzi, armi, re), quante volte muore e dove si blocca. Serve a tarare la
+## progressione (docs/progression.md, docs/balance.md): test_progression.gd dice se si può arrivare in fondo, questo dice in
+## quanto tempo. Gioca in modo semplice: cammina dritto, raccoglie quello che gli serve, combatte chi lo attacca, torna a casa,
+## crea e costruisce. Non è una prova del gruppo run_tests.sh: dura minuti.
+##   timeout 900 godot --headless --fixed-fps 30 --path . --script tools/godot/play_bot.gd -- --new-game [--minutes=90]
+##       [--seed=1] [--skill=0.6] [--quiet]
+## `--skill` 0–1: quante volte schiva i colpi annunciati. Il tempo contato è quello di gioco, più qualche secondo per ogni
+## pannello aperto e ogni viaggio (UI_SECONDS).
+## Niente nomi di classe del gioco che usano gli autoload: con --script si compilano prima.
+
+const DIR := "user://play_bot/"
+const SAVE := DIR + "character.json"
+const UI_SECONDS := {craft = 3.0, build = 6.0, travel = 12.0, station = 5.0, loot = 2.0, wear = 3.0}
+const SPOT_CHEST := 2
+const SPOT_STATION := 3
+const ENEMY_GROUP := &"targets"
+
+var _main: Node
+var _player: CharacterBody3D
+var _progress: Node
+var _hearth: Node
+var _clock := 0.0                ## secondi giocati
+var _minutes := 90.0
+var _skill := 0.6
+var _quiet := false
+var _rng := RandomNumberGenerator.new()
+var _stash := {}                 ## ItemData → quantità lasciata a casa (al posto dei bauli)
+var _items: Array = []
+var _recipes: Array = []
+var _pieces: Array = []
+var _log: Array[String] = []
+var _count := {deaths = 0, kills = 0, visits = {}, stuck = 0, hits = 0, damage = 0.0, gathered = {}, fled = 0}
+var _place_sources := {}         ## id del luogo → { id oggetto: [famiglia, gradino] }
+var _places: Array = []
+var _last_visit := {}
+var _avoid: Array[Node] = []     ## cose a cui non è riuscito ad arrivare in questa visita
+var _started_ms := 0
+var _station_script: GDScript
+var _unix_start := 0.0
+var _goal_text := ""
+var _loading := false
+var _pending := {}               ## ItemData → quanti ne stanno facendo le stazioni di casa mentre si è fuori
+
+
+func _initialize() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--minutes="):
+			_minutes = arg.get_slice("=", 1).to_float()
+		elif arg.begins_with("--seed="):
+			_rng.seed = arg.get_slice("=", 1).to_int()
+			seed(_rng.seed)
+		elif arg.begins_with("--skill="):
+			_skill = arg.get_slice("=", 1).to_float()
+		elif arg == "--quiet":
+			_quiet = true
+	_run.call_deferred()
+
+
+func _run() -> void:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	for f in DirAccess.get_files_at(DIR):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + f))
+	var save_game: Node = root.get_node("SaveGame")
+	save_game.path = SAVE
+	save_game.enabled = true
+	_progress = root.get_node("Progress")
+	_hearth = root.get_node("Hearth")
+	_station_script = load("res://game/systems/crafting/crafting_station.gd")
+	_unix_start = Time.get_unix_time_from_system()
+	_started_ms = Time.get_ticks_msec()
+	_items = _load_all("res://data/items/")
+	_recipes = _load_all("res://data/recipes/")
+	_pieces = _load_all("res://data/build/")
+	_places = _load_all("res://data/places/")
+	_listen()
+	change_scene_to_file("res://game/main/main.tscn")
+	while current_scene == null:
+		await process_frame
+	_main = current_scene
+	_player = _main.get_node("Player")
+	while _player.process_mode == Node.PROCESS_MODE_DISABLED:
+		await process_frame
+	process_frame.connect(_tick)
+	_player.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
+		_count.hits += 1
+		_count.damage += amount)
+	_player.item_broken.connect(func(item: Resource) -> void: _note("rotto: %s" % item.display_name))
+	while _clock < _minutes * 60.0:
+		await _turn()
+	_report()
+	quit(0)
+
+
+func _tick() -> void:
+	if _loading:                     # la schermata di caricamento conta in millisecondi veri: qui non è tempo di gioco
+		return
+	_clock += root.get_process_delta_time()
+	# Le stazioni lavorano con l'orologio vero: si sposta di quanto il gioco corre più del tempo vero.
+	_station_script.clock_offset = _clock - (Time.get_unix_time_from_system() - _unix_start)
+
+
+func _listen() -> void:
+	var events: GDScript = load("res://game/systems/events/game_events.gd")
+	_progress.level_up.connect(func(level: int) -> void:
+		_mark("livello %d" % level)
+		_carve.call_deferred())
+	_hearth.raised.connect(func(level: int) -> void: _mark("focolare %d" % level))
+	_progress.king_beaten.connect(func(king: StringName) -> void: _mark("RE ABBATTUTO %s" % king))
+	_progress.galdr_learned.connect(func(song: Resource) -> void:
+		_mark("galdr «%s»" % song.display_name)
+		for i in _progress.open_slots():
+			if _progress.slots[i] == &"":
+				_progress.set_song(i, song.id)
+				break)
+	events.crafted.connect(func(item: Resource, _n: int) -> void:
+		if item.kind != 0 and _first(item.id):
+			_mark("creato: %s" % item.display_name))
+	events.enemy_killed.connect(func(_data: Resource, _enemy: Node3D) -> void: _count.kills += 1)
+	events.gathered.connect(func(item: Resource, n: int) -> void: _count.gathered[item.id] = _count.gathered.get(item.id, 0) + n)
+	events.player_died.connect(func(place: Resource) -> void:
+		_count.deaths += 1
+		_note("MORTO in %s (vita massima %d, Forza %d)" % [place.title, _player.health.max_health, _player.power()]))
+
+
+var _seen := {}
+
+func _first(key: StringName) -> bool:
+	if _seen.has(key):
+		return false
+	_seen[key] = true
+	return true
+
+
+## Un traguardo: resta nel riassunto finale.
+func _mark(what: String) -> void:
+	_log.append("%5.1f min  %s" % [_clock / 60.0, what])
+	if not _quiet:
+		print("%6.1f  * %s" % [_clock / 60.0, what])
+
+
+func _note(what: String) -> void:
+	if not _quiet:
+		print("%6.1f    %s" % [_clock / 60.0, what])
+
+
+func _carve() -> void:
+	while _progress.rune_points() > 0:
+		var choices: Array = _progress.choices()
+		if choices.is_empty() or not _progress.carve(choices[_rng.randi() % choices.size()]):
+			return
+
+
+# --- il giro: casa → zona → casa ---------------------------------------------------------------------------------------
+
+func _turn() -> void:
+	if _player.dead:
+		await _until(func() -> bool: return not _player.dead, 10.0)
+		_release()
+		return
+	if _main.place.difficulty == 0 and _main.map.persistent:
+		await _home()
+	else:
+		await _zone()
+
+
+## A casa: posa, ritira dalle stazioni, crea e costruisce tutto quello che serve e che si può, poi parte.
+func _home() -> void:
+	await _frames(3)
+	_look_at_stations()
+	_put_away()
+	_collect_stations()
+	for i in 40:                     # una cosa alla volta, dalla più importante
+		if not await _do_something_useful():
+			break
+	_load_stations()
+	_wear_best()
+	_take_supplies()
+	var need := _raw_needs()
+	# Quello che c'è nella base stessa (rami, sassi, i primi alberi) si prende senza partire.
+	if await _gather_here(need, 90.0, false) > 0:
+		return
+	var place := _choose_place(need)
+	if not place:
+		_note("nessuna terra dove andare: aspetta un minuto")
+		await _wait(60.0)
+		return
+	await _heal_up(0.8)
+	_pending = {}
+	for item: Resource in _items:
+		if _in_stations(item) > 0:
+			_pending[item] = _in_stations(item)
+	await _travel(place)
+
+
+## In una terra: raccoglie quello che serve finché lo zaino è pieno o non c'è più niente, combatte, torna.
+func _zone() -> void:
+	var place: Resource = _main.place
+	_avoid.clear()
+	var need := _raw_needs()
+	var got: int = await _gather_here(need, 420.0, true)
+	if _player.dead:
+		return
+	_note("%s: %d cose prese, vita %d/%d, livello %d, Forza %d — %s" % [place.title, got, _player.health.health,
+			_player.health.max_health, _progress.level, _player.power(), _goal_text])
+	await _go_home()
+
+
+# --- decisioni ----------------------------------------------------------------------------------------------------------
+
+## Le cose da fare in ordine d'importanza: attrezzi e arma, focolare, stazioni, equipaggiamento migliore, cure.
+func _goals() -> Array:
+	var out := []
+	for family in [2, 1]:            # accetta, poi piccone: senza non si va avanti
+		var tool: Resource = _best_makeable(func(item: Resource) -> bool: return item.tool_family == family, func(item: Resource) -> float: return item.tool_tier)
+		if tool:
+			out.append({what = "attrezzo", item = tool})
+	var weapon: Resource = _best_makeable(func(item: Resource) -> bool: return item.kind == 2 and item.attack != null, _weapon_value)
+	if weapon:
+		out.append({what = "arma", item = weapon})
+	if _hearth.can_raise():
+		out.append({what = "focolare", cost = _hearth.next().cost})
+	for piece: Resource in _pieces:
+		if piece.kind == SPOT_STATION and piece.unlock_tier <= _hearth.level and not _has_station_piece(piece):
+			out.append({what = "costruisci", piece = piece, cost = piece.cost})
+	for slot in 5:
+		var wear: Resource = _best_makeable(func(item: Resource) -> bool: return item.kind == 3 and item.slot == slot, _wear_value)
+		if wear:
+			out.append({what = "vestito", item = wear})
+	var bag: Resource = _best_makeable(func(item: Resource) -> bool: return item.bag_size > _player.inventory.slots.size(), func(item: Resource) -> float: return item.bag_size)
+	if bag:
+		out.append({what = "zaino", item = bag})
+	var cure: Resource = _best_makeable(func(item: Resource) -> bool: return item.heal > 0.0, func(item: Resource) -> float: return item.heal, true)
+	if cure and _stock(cure) < 4:
+		out.append({what = "cura", item = cure})
+	return out
+
+
+## Il migliore che si potrebbe creare adesso (livello e stazione ci sono) e che è meglio di quello che si ha già.
+func _best_makeable(fits: Callable, value: Callable, repeat := false) -> Resource:
+	var owned := -1.0
+	for item: Resource in _items:
+		if fits.call(item) and (_stock(item) > 0 or _worn(item)):
+			owned = maxf(owned, value.call(item))
+	var best: Resource
+	var best_value := -INF if repeat else owned
+	for recipe: Resource in _recipes:
+		var item: Resource = recipe.result
+		if fits.call(item) and value.call(item) > best_value and _can_use(recipe) and _obtainable(recipe):
+			best = item
+			best_value = value.call(item)
+	return best
+
+
+func _weapon_value(item: Resource) -> float:
+	var swing: float = item.action.chain_at - item.action.chain_from if item.action and item.action.chain_at > 0.0 else (item.action.clip.length if item.action else 1.0)
+	return item.attack.damage / maxf(swing, 0.3)
+
+
+func _wear_value(item: Resource) -> float:
+	var total := float(item.power)
+	for modifier: Resource in item.modifiers:
+		total += absf(modifier.value) * 0.01
+	return total
+
+
+func _can_use(recipe: Resource) -> bool:
+	return recipe.level <= _progress.level and (recipe.station == &"" or _known_stations.has(recipe.station))
+
+
+## Tutto ciò che serve si trova in una terra già aperta o si ha già.
+func _obtainable(recipe: Resource) -> bool:
+	for item: Resource in recipe.ingredients:
+		if not _reachable(item, 0):
+			return false
+	return true
+
+
+func _reachable(item: Resource, depth: int) -> bool:
+	if _stock(item) > 0 or _found_in_open(item):
+		return true
+	if depth > 5:
+		return false
+	for recipe: Resource in _recipes:
+		if recipe.result == item and _can_use(recipe) and recipe.ingredients.keys().all(func(i: Resource) -> bool: return _reachable(i, depth + 1)):
+			return true
+	return false
+
+
+func _found_in_open(item: Resource) -> bool:
+	for place: Resource in _places:
+		if place.map_scene and _progress.is_open(place):
+			var needs: Variant = _sources(place).get(item.id)
+			if needs and (needs[0] == 0 or _tool_tier(needs[0]) >= needs[1]):
+				return true
+	return false
+
+
+func _tool_tier(family: int) -> int:
+	var best := 0
+	for item: Resource in _items:
+		if item.tool_family == family and _stock(item) > 0:
+			best = maxi(best, item.tool_tier)
+	return best
+
+
+## Fa la prima cosa possibile con quello che c'è a casa; falso = manca materiale per tutto.
+func _do_something_useful() -> bool:
+	for goal: Dictionary in _goals():
+		var cost: Dictionary = goal.cost if goal.has("cost") else {goal.item: _stock(goal.item) + 1}
+		var plan := _plan(cost)
+		if not plan.raw.is_empty():
+			continue
+		var steps: Array = plan.steps.filter(func(s: Array) -> bool: return not s[0].queued)
+		if plan.steps.any(func(s: Array) -> bool: return s[0].queued):
+			continue                     # deve lavorare una stazione: ci pensa _load_stations
+		for step: Array in steps:
+			for n in step[1]:
+				if not _craft(step[0]):
+					return false
+			await _wait(UI_SECONDS.craft + step[0].craft_time * step[1])
+		if goal.what == "focolare":
+			for item: Resource in cost:
+				_spend(item, cost[item])
+			_hearth.raise()
+			await _wait(UI_SECONDS.build)
+		elif goal.what == "costruisci":
+			if not _build(goal.piece):
+				return false
+			await _wait(UI_SECONDS.build)
+		elif goal.what == "zaino":
+			_bring(goal.item, 1)
+			_player.use_item(goal.item)
+		return true
+	return false
+
+
+## Cosa manca per avere `cost`: materiali grezzi da trovare e ricette da fare, in ordine.
+func _plan(cost: Dictionary) -> Dictionary:
+	var plan := {raw = {}, steps = [], used = {}}
+	for item: Resource in cost:
+		_expand(item, cost[item], plan, 0)
+	return plan
+
+
+func _expand(item: Resource, count: int, plan: Dictionary, depth: int) -> void:
+	var free: int = _stock(item) + _in_stations(item) - plan.used.get(item, 0)
+	var take := clampi(free, 0, count)
+	plan.used[item] = plan.used.get(item, 0) + take
+	count -= take
+	if count <= 0:
+		return
+	if depth < 6:
+		for recipe: Resource in _recipes:
+			if recipe.result == item and _can_use(recipe):
+				var times := ceili(count / float(recipe.result_quantity))
+				for part: Resource in recipe.ingredients:
+					_expand(part, recipe.ingredients[part] * times, plan, depth + 1)
+				plan.steps.append([recipe, times])
+				return
+	plan.raw[item] = plan.raw.get(item, 0) + count
+
+
+## I materiali grezzi che servono per i prossimi traguardi (i primi contano di più: si raccoglie per tre alla volta).
+func _raw_needs() -> Dictionary:
+	var need := {}
+	var goals := _goals()
+	_goal_text = "punta a " + ", ".join(goals.slice(0, 3).map(func(g: Dictionary) -> String:
+		return g.item.display_name if g.has("item") else (g.piece.display_name if g.has("piece") else "focolare %d" % (_hearth.level + 1))))
+	for goal: Dictionary in goals.slice(0, 4):
+		var plan := _plan(goal.cost if goal.has("cost") else {goal.item: _stock(goal.item) + 1})
+		for item: Resource in plan.raw:
+			need[item] = maxi(need.get(item, 0), plan.raw[item])
+	return need
+
+
+## Dove si trova di più di quello che serve, fra le terre aperte e alla portata; a parità la meno visitata.
+func _choose_place(need: Dictionary) -> Resource:
+	var best: Resource
+	var best_value := -INF
+	for place: Resource in _places:
+		if not place.map_scene or place.difficulty == 0 or place.kind == 3 or not _progress.is_open(place):
+			continue
+		var gap: float = maxf(place.power - _player.power(), 0.0)
+		var value: float = -gap * 0.2 - _count.visits.get(place.id, 0) * 0.05
+		var sources := _sources(place)
+		for item: Resource in need:
+			var needs: Variant = sources.get(item.id)
+			if needs and (needs[0] == 0 or _tool_tier(needs[0]) >= needs[1]):
+				value += 3.0
+		if value > best_value:
+			best = place
+			best_value = value
+	return best
+
+
+# --- zaino, casa e stazioni -----------------------------------------------------------------------------------------------
+
+func _stock(item: Resource) -> int:
+	return _player.inventory.get_item_count(item) + _stash.get(item, 0) + (1 if _player.held == item else 0)
+
+
+func _worn(item: Resource) -> bool:
+	return item.kind == 3 and _player.equipment.worn.get(item.slot) == item
+
+
+## Quello che le stazioni hanno già fatto o faranno con ciò che hanno dentro (fuori casa: com'era alla partenza).
+func _in_stations(item: Resource) -> int:
+	if not _plot():
+		return _pending.get(item, 0)
+	var total := 0
+	for node: Node in _plot().stations.values():
+		if not &"output" in node:
+			continue
+		total += node.output.inventory.get_item_count(item)
+		var recipe: Resource = node.recipe()
+		if recipe and recipe.result == item:
+			total += node.batches() * recipe.result_quantity
+	return total
+
+
+func _spend(item: Resource, count: int) -> void:
+	var from_stash := mini(count, _stash.get(item, 0))
+	_stash[item] = _stash.get(item, 0) - from_stash
+	if count > from_stash:
+		_player.inventory.remove_item(item, count - from_stash)
+
+
+func _bring(item: Resource, count: int) -> void:
+	var missing: int = count - _player.inventory.get_item_count(item)
+	var take := mini(maxi(missing, 0), _stash.get(item, 0))
+	if take > 0:
+		_stash[item] -= take - _player.inventory.add_item(item, take)
+
+
+func _craft(recipe: Resource) -> bool:
+	for item: Resource in recipe.ingredients:
+		if _stock(item) < recipe.ingredients[item]:
+			return false
+	for item: Resource in recipe.ingredients:
+		_spend(item, recipe.ingredients[item])
+	_stash[recipe.result] = _stash.get(recipe.result, 0) + recipe.result_quantity
+	load("res://game/systems/events/game_events.gd").crafted.emit(recipe.result, recipe.result_quantity)
+	return true
+
+
+func _put_away() -> void:
+	for slot in _player.inventory.slots:
+		if not slot.is_empty() and slot.item.tool_family == 0 and slot.item.durability == 0:
+			_stash[slot.item] = _stash.get(slot.item, 0) + slot.quantity
+			_player.inventory.remove_item(slot.item, slot.quantity)
+
+
+## Attrezzi, armi e cure da portare con sé.
+func _take_supplies() -> void:
+	for family in [1, 2]:
+		var tool := _best_owned(func(item: Resource) -> bool: return item.tool_family == family, func(item: Resource) -> float: return item.tool_tier)
+		if tool:
+			_bring(tool, 1)
+	var weapon := _best_owned(func(item: Resource) -> bool: return item.kind == 2 and item.attack != null, _weapon_value)
+	if weapon and _player.held != weapon:
+		_bring(weapon, 1)
+		_player.hold_item(weapon)
+	for item: Resource in _items:
+		if item.heal > 0.0:
+			_bring(item, mini(5, _stock(item)))
+
+
+func _wear_best() -> void:
+	for slot in 6:
+		var best := _best_owned(func(item: Resource) -> bool: return item.kind == 3 and item.slot == slot, _wear_value)
+		if best and not _worn(best):
+			_bring(best, 1)
+			_player.wear_item(best)
+
+
+func _best_owned(fits: Callable, value: Callable) -> Resource:
+	var best: Resource
+	for item: Resource in _items:
+		if fits.call(item) and (_stock(item) > 0 or _worn(item)) and (best == null or value.call(item) > value.call(best)):
+			best = item
+	return best
+
+
+func _plot() -> Node:
+	return _main.map.get_node_or_null(^"BasePlot")
+
+
+func _stations() -> Array:
+	return _plot().stations.values().filter(func(n: Node) -> bool: return &"output" in n) if _plot() else []
+
+
+## Le stazioni che ci sono a casa (si guarda quando ci si è).
+func _look_at_stations() -> void:
+	if not _plot():
+		return
+	_known_stations = {}
+	_known_pieces = {}
+	for node: Node in _plot().stations.values():
+		_known_pieces[node.scene_file_path] = true
+		if &"station" in node:
+			_known_stations[node.station] = true
+
+var _known_stations := {}
+var _known_pieces := {}
+
+
+func _has_station_piece(piece: Resource) -> bool:
+	return piece.scene == null or _known_pieces.has(piece.scene.resource_path)
+
+
+func _collect_stations() -> void:
+	for node: Node in _stations():
+		node.update()
+		for slot in node.output.inventory.slots:
+			if not slot.is_empty():
+				_stash[slot.item] = _stash.get(slot.item, 0) + slot.quantity
+				load("res://game/systems/events/game_events.gd").produced.emit(slot.item, slot.quantity)
+				node.output.inventory.remove_item(slot.item, slot.quantity)
+		node.update()
+
+
+## Mette nelle stazioni quello che i traguardi chiedono (una ricetta alla volta per stazione).
+func _load_stations() -> void:
+	for goal: Dictionary in _goals():
+		var plan := _plan(goal.cost if goal.has("cost") else {goal.item: _stock(goal.item) + 1})
+		for step: Array in plan.steps:
+			var recipe: Resource = step[0]
+			if not recipe.queued:
+				continue
+			for node: Node in _stations():
+				if node.station != recipe.station or (not node.material.is_empty() and not recipe.ingredients.has(node.material.item)):
+					continue
+				var times: int = step[1]
+				for item: Resource in recipe.ingredients:
+					times = mini(times, _stock(item) / recipe.ingredients[item])
+				if times <= 0:
+					continue
+				for item: Resource in recipe.ingredients:
+					var moved: int = node.put(item, recipe.ingredients[item] * times)
+					_spend(item, moved)
+				_clock += UI_SECONDS.station
+
+
+func _build(piece: Resource) -> bool:
+	var plot := _plot()
+	if not plot:
+		return false
+	for x in plot.cells:
+		for z in plot.cells:
+			var spot := Vector3i(x, z, SPOT_STATION)
+			if plot.check(piece, spot) == "":
+				for item: Resource in piece.cost:
+					_spend(item, piece.cost[item])
+				plot.place(piece, spot)
+				load("res://game/systems/events/game_events.gd").built.emit(piece)
+				_look_at_stations()
+				_mark("costruito: %s" % piece.display_name)
+				return true
+	_note("non c'è posto per %s" % piece.display_name)
+	return false
+
+
+# --- muoversi, raccogliere, combattere ---------------------------------------------------------------------------------------
+
+## Raccoglie nella mappa attuale quello che serve, il più vicino prima, finché c'è posto e tempo. Quante cose ha preso.
+func _gather_here(need: Dictionary, seconds: float, wander: bool) -> int:
+	var until := _clock + seconds
+	var got := 0
+	while _clock < until and not _player.dead:
+		if await _danger():
+			continue
+		if _player.health.health < _player.health.max_health * 0.35 and wander:
+			if not _heal():
+				if not await _heal_up(0.6):
+					break
+		var goal := _nearest_useful(need, wander)
+		if not goal:
+			break
+		var before := _bag_total()
+		if await _take(goal):
+			var gained := _bag_total() - before
+			got += maxi(gained, 0)
+			need = _raw_needs()
+		if _bag_full():
+			break
+	return got
+
+
+func _bag_total() -> int:
+	var total := 0
+	for slot in _player.inventory.slots:
+		total += slot.quantity
+	return total
+
+
+func _bag_full() -> bool:
+	return _player.inventory.slots.all(func(slot: Object) -> bool: return not slot.is_empty())
+
+
+## Il nodo, baule o nemico utile più vicino (un nemico conta come 6 m più lontano: si va da lui se dà quello che serve).
+func _nearest_useful(need: Dictionary, wander: bool) -> Node3D:
+	var best: Node3D
+	var best_distance := INF
+	for node: Node3D in _resource_nodes(_main.map):
+		if node in _avoid or not _player.can_gather(node) or not (need.has(node.drop) or (node.extra_drop and need.has(node.extra_drop))):
+			continue
+		var distance := _flat(node.global_position)
+		if distance < best_distance:
+			best = node
+			best_distance = distance
+	if wander or _player.held:
+		for body: Node3D in get_nodes_in_group(&"containers"):
+			if body in _avoid or not body.has_node(^"Loot") or body.get_node(^"Loot").keep or body.get_node(^"Loot").inventory.slots.all(func(s: Object) -> bool: return s.is_empty()):
+				continue
+			var distance := _flat(body.global_position) * 0.6
+			if distance < best_distance:
+				best = body
+				best_distance = distance
+		for body: Node3D in get_nodes_in_group(ENEMY_GROUP):
+			if body in _avoid or not body.has_method(&"unaware") or not _alive(body) or not _player.held:
+				continue
+			var distance := _flat(body.global_position) + 6.0
+			if distance < best_distance:
+				best = body
+				best_distance = distance
+	return best
+
+
+func _resource_nodes(map: Node) -> Array:
+	var out := []
+	var script: Script = load("res://game/systems/harvest/resource_node.gd")
+	for node in map.find_children("*", "StaticBody3D", true, false):
+		var s: Script = node.get_script()
+		while s and s != script:
+			s = s.get_base_script()
+		if s and node.hits > 0 and not node.is_queued_for_deletion():
+			out.append(node)
+	return out
+
+
+func _alive(body: Node) -> bool:
+	var health := body.get_node_or_null(^"Health")
+	return health != null and health.is_alive()
+
+
+## Va dalla cosa e la prende (o la combatte). Falso = non ci è arrivato.
+func _take(goal: Node3D) -> bool:
+	if goal.is_in_group(ENEMY_GROUP):
+		return await _fight(goal)
+	var container := goal.has_node(^"Loot")
+	if not await _walk_to(goal, 1.5 if container else 0.9):
+		if is_instance_valid(goal) and not _player.dead and not _threat():
+			_avoid.append(goal)
+			_count.stuck += 1
+		return false
+	if container:
+		if _player.container == null:
+			_player.choose_container(goal.get_node(^"Loot"))
+		_player.gather()
+		await _wait(1.2)
+		if is_instance_valid(goal) and goal.has_node(^"Loot"):
+			goal.get_node(^"Loot").take_all(_player)
+			_main.get_node("Hud").close_panels()
+			await _wait(UI_SECONDS.loot)
+			if is_instance_valid(goal):
+				_avoid.append(goal)
+		return true
+	var id := goal.get_instance_id()
+	_player.gathering = true
+	await _until(func() -> bool:
+		return not is_instance_id_valid(id) or instance_from_id(id).is_queued_for_deletion() or _threat() or _player.dead or _bag_full(), 12.0)
+	_player.gathering = false
+	await _until(func() -> bool: return _player.is_free(), 2.0)
+	if is_instance_id_valid(id) and not _threat() and not _bag_full() and not instance_from_id(id).is_queued_for_deletion():
+		_avoid.append(goal)
+	return true
+
+
+## Un nemico sveglio e vicino: si combatte (o si scappa).
+func _threat() -> Node3D:
+	var best: Node3D
+	var best_distance := 7.0
+	for body: Node3D in get_nodes_in_group(ENEMY_GROUP):
+		if body.has_method(&"unaware") and _alive(body) and not body.unaware():   # i manichini non hanno `unaware`
+			var distance := _flat(body.global_position)
+			if distance < best_distance:
+				best = body
+				best_distance = distance
+	return best
+
+
+func _danger() -> bool:
+	var enemy := _threat()
+	if not enemy:
+		return false
+	await _fight(enemy)
+	return true
+
+
+func _fight(enemy: Node3D) -> bool:
+	if not _player.held or not _player.held.attack:
+		_take_supplies()
+		if not _player.held or not _player.held.attack:
+			return await _flee()
+	if _flat(enemy.global_position) > 5.0 and not await _walk_to(enemy, 4.0):
+		if is_instance_valid(enemy):
+			_avoid.append(enemy)
+		return false
+	var end := _clock + 60.0
+	var dodged := {}
+	while is_instance_valid(enemy) and _alive(enemy) and not _player.dead and _clock < end:
+		_player.set_enemy_target(enemy.get_node(^"Health"), true)
+		_player.attacking = true
+		var share: float = _player.health.health / _player.health.max_health
+		if share < 0.4 and not _heal() and share < 0.25:
+			_player.attacking = false
+			return await _flee()
+		for warning in _warnings():
+			if not dodged.has(warning) and warning.covers(_player.global_position):
+				dodged[warning] = true
+				if _rng.randf() < _skill:
+					_player.attacking = false
+					var away: Vector3 = (_player.global_position - warning.global_position) * Vector3(1, 0, 1)
+					_steer(away.normalized() if away.length() > 0.1 else Vector3.RIGHT)
+					_player.dodge()
+					await _wait(0.5)
+					_release()
+		await physics_frame
+	_player.attacking = false
+	return true
+
+
+func _warnings() -> Array:
+	return _main.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.has_method(&"covers") and n.has_signal(&"landed"))
+
+
+func _heal() -> bool:
+	for slot in _player.inventory.slots:
+		if not slot.is_empty() and slot.item.heal > 0.0 and _player.can_use_now(slot.item):
+			_player.use_item(slot.item)
+			_clock += 1.0
+			return true
+	return false
+
+
+## Aspetta che la vita risalga (fermo, senza nemici): vero se ci è riuscito.
+func _heal_up(share: float) -> bool:
+	return await _until(func() -> bool:
+		return _player.health.health >= _player.health.limit() * share or _threat() != null or _player.dead, 60.0) and not _threat()
+
+
+## Troppo pericoloso: corre verso il bordo più vicino e torna a casa.
+func _flee() -> bool:
+	_count.fled += 1
+	_note("scappa da %s (vita %d%s)" % [_main.place.title, _player.health.health, "" if _player.held else ", senza arma"])
+	if not _main.map.persistent:
+		await _go_home()
+		return false
+	var end := _clock + 12.0         # a casa non si esce: si corre via da lui finché molla
+	while _clock < end and _threat() and not _player.dead:
+		var away: Vector3 = _player.global_position - _threat().global_position
+		await _step_towards(_player.global_position + (away * Vector3(1, 0, 1)).normalized() * 6.0)
+	_release()
+	return false
+
+
+func _go_home() -> void:
+	if _main.map.persistent or _player.dead:
+		return
+	var edge: Node = _main.map.get_node_or_null(^"MapEdge")
+	if edge:
+		var p := _player.global_position
+		var out := Vector3(signf(p.x) * edge.exit_at, p.y, p.z) if absf(p.x) > absf(p.z) else Vector3(p.x, p.y, signf(p.z) * edge.exit_at)
+		await _walk_point(out, 1.0, 40.0, false)
+	if _player.dead:
+		return
+	_clock += UI_SECONDS.travel
+	_main.go_home()
+	await _loaded()
+
+
+## Aspetta che la schermata di caricamento abbia finito.
+func _loaded() -> void:
+	_loading = true
+	await process_frame
+	while _player.process_mode == Node.PROCESS_MODE_DISABLED or _main.get_node("LoadingScreen").visible:
+		await process_frame
+	_loading = false
+	await _frames(3)
+
+
+func _travel(place: Resource) -> void:
+	_release()
+	_count.visits[place.id] = _count.visits.get(place.id, 0) + 1
+	_clock += UI_SECONDS.travel
+	_main._show_world_map(false)
+	await _frames(2)
+	_main._on_place_entered(place)
+	await _loaded()
+	if _first(place.id):
+		_mark("prima volta: %s" % place.title)
+
+
+func _walk_to(goal: Node3D, stop: float) -> bool:
+	var id := goal.get_instance_id()
+	var end := _clock + 45.0
+	while _clock < end and is_instance_id_valid(id) and not _player.dead:
+		if not goal.is_in_group(ENEMY_GROUP) and _threat():
+			_release()
+			return false
+		if _flat(goal.global_position) <= stop or (_player.target == goal and _flat(goal.global_position) < 1.6):
+			_release()
+			return true
+		if not await _step_towards(goal.global_position):
+			break
+	_release()
+	return is_instance_id_valid(id) and _flat(goal.global_position) <= stop + 0.6
+
+
+func _walk_point(at: Vector3, stop: float, seconds: float, careful := true) -> bool:
+	var end := _clock + seconds
+	while _clock < end and not _player.dead:
+		if careful and _threat():
+			break
+		if _flat(at) <= stop:
+			_release()
+			return true
+		if not await _step_towards(at):
+			break
+	_release()
+	return false
+
+
+var _slow := 0
+var _side := 1.0
+
+## Un quarto di secondo di cammino verso il punto; se non avanza gira attorno all'ostacolo. Falso = bloccato del tutto.
+func _step_towards(at: Vector3) -> bool:
+	var to := (at - _player.global_position) * Vector3(1, 0, 1)
+	var from := _player.global_position
+	_steer(to.normalized())
+	await _wait(0.25)
+	if ((_player.global_position - from) * Vector3(1, 0, 1)).length() > 0.25:
+		_slow = maxi(_slow - 1, 0)
+		return true
+	_slow += 2
+	if _slow > 24:
+		_slow = 0
+		return false
+	if _slow % 8 == 0:
+		_side = -_side
+	_steer(to.normalized().rotated(Vector3.UP, _side * PI * (0.5 if _slow < 12 else 0.75)))
+	await _wait(0.35 + 0.1 * _slow)
+	return true
+
+
+func _steer(dir: Vector3) -> void:
+	var cam := root.get_camera_3d()
+	var d := dir.rotated(Vector3.UP, -cam.global_rotation.y) if cam else dir
+	for pair: Array in [["move_right", d.x], ["move_left", -d.x], ["move_down", d.z], ["move_up", -d.z]]:
+		if pair[1] > 0.02:
+			Input.action_press(pair[0], pair[1])
+		else:
+			Input.action_release(pair[0])
+
+
+func _release() -> void:
+	for action: String in ["move_right", "move_left", "move_down", "move_up"]:
+		Input.action_release(action)
+
+
+func _flat(at: Vector3) -> float:
+	return ((at - _player.global_position) * Vector3(1, 0, 1)).length()
+
+
+func _wait(seconds: float) -> void:
+	var end := _clock + seconds
+	while _clock < end:
+		await process_frame
+
+
+func _until(done: Callable, seconds: float) -> bool:
+	var end := _clock + seconds
+	while _clock < end:
+		if done.call():
+			return true
+		await process_frame
+	return done.call()
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+
+# --- cosa c'è nelle mappe (come test_progression.gd) -----------------------------------------------------------------------
+
+func _sources(place: Resource) -> Dictionary:
+	if _place_sources.has(place.id):
+		return _place_sources[place.id]
+	var out := {}
+	var map: Node = place.map_scene.instantiate()
+	_scan(map, out)
+	var props := map.get_node_or_null(^"Props")
+	if props:
+		for property in props.get_property_list():
+			if not property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				continue
+			var value: Variant = props.get(property.name)
+			for thing: Variant in (value if value is Array else [value]):
+				if thing is PackedScene:
+					var node: Node = thing.instantiate()
+					_scan(node, out)
+					node.free()
+				elif thing is Resource and &"tool_family" in thing and str(property.name).begins_with("chest"):
+					out[thing.id] = [0, 0]
+		var always: Array = ["res://game/world/pickup/pickup_branch.tscn", "res://game/world/pickup/pickup_stone.tscn", "res://game/world/tree_pine/tree_pine.tscn"]
+		if &"rocks" in props and props.rocks > 0:
+			always.append("res://game/world/rock/rock.tscn")
+		for path: String in always:
+			if ResourceLoader.exists(path):
+				var node: Node = load(path).instantiate()
+				_scan(node, out)
+				node.free()
+	map.free()
+	_place_sources[place.id] = out
+	return out
+
+
+func _scan(node: Node, out: Dictionary) -> void:
+	if &"drop" in node and node.drop:
+		var family: int = node.tool.tool_family if node.tool else 0
+		_source(out, node.drop, family, node.tier)
+		if &"extra_drop" in node and node.extra_drop:
+			_source(out, node.extra_drop, family, node.tier)
+	if &"data" in node and node.data and &"chance_drops" in node.data:
+		for item: Resource in node.data.drops.keys() + node.data.chance_drops.keys():
+			_source(out, item, 0, 0)
+	for child in node.get_children():
+		_scan(child, out)
+
+
+func _source(out: Dictionary, item: Resource, family: int, tier: int) -> void:
+	var known: Variant = out.get(item.id)
+	if known == null or known[1] > tier:
+		out[item.id] = [family, tier]
+
+
+func _load_all(dir: String) -> Array:
+	var out := []
+	for file in ResourceLoader.list_directory(dir):
+		if file.ends_with("/"):
+			out.append_array(_load_all(dir + file))
+		elif file.ends_with(".tres"):
+			out.append(load(dir + file))
+	return out
+
+
+func _report() -> void:
+	print("\n== RIASSUNTO: %.0f minuti di gioco in %.0f s ==" % [_clock / 60.0, (Time.get_ticks_msec() - _started_ms) / 1000.0])
+	for line in _log:
+		print(line)
+	print("livello %d, focolare %d, Forza %d, re %d" % [_progress.level, _hearth.level, _player.power(), _progress.kings.size()])
+	print("morti %d, fughe %d, nemici uccisi %d, colpi presi %d, cose irraggiungibili %d" % [_count.deaths, _count.fled, _count.kills, _count.hits, _count.stuck])
+	print("visite: ", _count.visits)
+	print("raccolto: ", _count.gathered)
+	var goals := _goals()
+	print("adesso punta a: ", ", ".join(goals.slice(0, 5).map(func(g: Dictionary) -> String:
+		return g.item.display_name if g.has("item") else (g.piece.display_name if g.has("piece") else "focolare"))))
