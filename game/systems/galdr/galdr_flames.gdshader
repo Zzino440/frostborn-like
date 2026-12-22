@@ -1,6 +1,6 @@
 shader_type spatial;
 // Cortina di fiamme della Vampa: un cilindro aperto che si allarga; le lingue salgono e si sfilacciano verso l'alto.
-render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_add;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_add, fog_disabled;
 
 uniform float fade = 1.0;
 uniform float turns = 14.0;            // lingue lungo il giro
