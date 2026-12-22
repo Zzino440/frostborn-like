@@ -19,7 +19,7 @@ func _begin() -> void:
 	var body := body_of(target)
 	_at = Vector3(body.global_position.x, ground(body.global_position), body.global_position.z)
 	_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_look.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_look.disable_fog = true               # sul prato chiaro e nella foschia una luce sommata sbiadirebbe
 	_look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_look.vertex_color_use_as_albedo = true
 	_look.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -93,7 +93,7 @@ static func _ribbon(mesh: ImmediateMesh, path: PackedVector3Array, eye: Vector3,
 	for i in path.size():
 		var along := path[mini(i + 1, last)] - path[maxi(i - 1, 0)]
 		sides.append(along.cross(eye - path[i]).normalized() * lerpf(1.0, 0.5, i / float(last)))
-	for layer: Array in [[halo, Color(0.25, 0.5, 1.0, 0.5), Color(0.2, 0.4, 1.0, 0.0)], [core, Color(1.0, 1.0, 1.0, 1.0), Color(0.7, 0.88, 1.0, 0.7)]]:
+	for layer: Array in [[halo, Color(0.3, 0.58, 1.0, 0.6), Color(0.2, 0.45, 1.0, 0.0)], [core, Color(1.0, 1.0, 1.0, 1.0), Color(0.78, 0.92, 1.0, 0.85)]]:
 		for i in last:
 			for edge: float in [-layer[0], layer[0]]:
 				var a := path[i]

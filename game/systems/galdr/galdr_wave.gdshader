@@ -2,7 +2,7 @@ shader_type spatial;
 // L'onda dei galdr disegnata a terra (GaldrEffect.wave): un fronte luminoso che corre dal centro, con la scia dietro. Con
 // `rough` il bordo è a lingue (fuoco, radici, fulmine), con `rings` sono più anelli in fila (urlo). Un solo disegno, senza
 // texture: il rumore è calcolato, basta un'ottava doppia.
-render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 uniform float size = 8.0;              // metri: lato del disegno
 uniform vec4 color : source_color = vec4(0.94, 0.27, 0.04, 1.0);
