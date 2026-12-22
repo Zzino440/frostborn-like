@@ -105,7 +105,7 @@ Nel gioco ma **senza l'ok dell'utente**. Quando uno è approvato (skill `asset-a
 | Gruppo | Cartella | Cosa |
 |---|---|---|
 | Creature | `creatures/bear`, `creatures/lord` | orso, re dei tumuli |
-| Tumuli e cripte | `environment/barrow`, `environment/ruins/barrow` | kit delle stanze v02 (porta, muri, pavimenti, arredi dei quattro tumuli, sala del re; elenco in `docs/dungeon.md` → «Il kit»), segni delle porte (`barrow_door_sign_*_v01`, `tools/barrow_signs.py`), atlante degli arredi `barrow_props` v01, torcia al muro `barrow_torch` v01 (Meshy, 1.262 tris, texture 512) e statua del re guerriero `barrow_statue` v01 (Meshy, 2.088 tris, pietra del kit), ingresso |
+| Tumuli e cripte | `environment/barrow`, `environment/ruins/barrow` | kit delle stanze v03 (porta, muri, pavimenti, arredi dei quattro tumuli, sala del re; elenco in `docs/dungeon.md` → «Il kit»), segni delle porte (`barrow_door_sign_*_v01`, `tools/barrow_signs.py`), atlante degli arredi `barrow_props` v02, pietra `barrow_stone` v02 e terra `barrow_ground` v01 (dalle texture delle terre, `tools/barrow_ground_tex.py`), torcia al muro `barrow_torch` v01 (Meshy, 1.262 tris, texture 512) e statua del re guerriero `barrow_statue` v01 (Meshy, 2.088 tris, pietra del kit), ingresso |
 | Terre | `environment/trees/oak`, `environment/rocks/frost`, `environment/ores/frost`, `rocks/limestone/rock_limestone_cliff` | quercia, spoglia e ceppo; roccia e cristalli di gelo; rupe |
 | Luoghi | `environment/props/beacon`, `/runestone`, `/sack` | falò di segnale, pietra incisa, sacco della morte |
 | Base | `environment/buildings/hearth`, `/tannery`, `/furniture`, `/raid` | focolare, conceria, incudine, arredi e trofei, corno e sette stendardi |

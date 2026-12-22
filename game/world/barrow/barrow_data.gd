@@ -9,8 +9,9 @@ extends Resource
 @export var deck: Array[PackedScene] = []      ## da qui se ne pescano `rooms`, mai due uguali
 @export var rooms := 4
 @export_group("Aspetto")
-@export var stone_dark := Color(0.4, 0.42, 0.44)      ## i due estremi fra cui sta la tinta di ogni blocco
-@export var stone_light := Color(0.57, 0.55, 0.52)
+@export var stone_dark := Color(0.438, 0.435, 0.429)      ## i due estremi fra cui sta la tinta di ogni blocco
+@export var stone_light := Color(0.485, 0.482, 0.476)
+@export var earth := Color(0.87, 0.85, 0.81)            ## tinta della terra battuta e della ghiaia fra le lastre (moltiplica la texture)
 @export var fire := Color(1.0, 0.56, 0.24)     ## torce, bracieri, segni accesi: ogni re ha il suo fuoco (le trappole restano arancioni)
 @export var torch := Color(0, 0, 0, 0)          ## le torce fino alla sala del re, se bruciano diverse dal suo fuoco (alfa 0 = uguali)
 @export var glim := Color(1.0, 0.68, 0.34)     ## candele e lumini: di solito caldi, staccano dal fuoco del re

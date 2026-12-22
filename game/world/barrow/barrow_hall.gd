@@ -209,6 +209,7 @@ func _reward() -> void:
 	lamp.position = COFFIN + Vector3(0.0, 2.6, 3.2)
 	create_tween().tween_property(lamp, ^"light_energy", 2.2, 1.5)
 	var chest := CHEST.instantiate()
+	BarrowKit.dress_chest(chest)
 	_raise(chest, COFFIN + Vector3(-2.0, 0.0, 1.3), 18.0)
 	chest.fill(loot)
 	if song:

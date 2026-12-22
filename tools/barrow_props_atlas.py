@@ -1,15 +1,20 @@
-"""Atlante dei materiali degli arredi dei tumuli (docs/dungeon.md → «Il kit»): 16 riquadri da 256 px, dipinti qui coi numeri,
-senza foto né sorgenti esterne. Escono due immagini: colore con l'altezza nell'alfa, e normali. I riquadri li sa anche
+"""Atlante dei materiali degli arredi dei tumuli (docs/dungeon.md → «Il kit»): 16 riquadri da 256 px, dipinti qui coi numeri;
+le due querce sono le tavole e i tronchi dei muri della base, così porte e panche sono lo stesso legno. Colori smorzati come fuori:
+la luce delle torce scalda già da sola. Escono due immagini: colore con l'altezza nell'alfa, e normali. I riquadri li sa anche
 tools/blender/barrow_kit/core.py (`CELLS`): stesso ordine, da sinistra a destra e dall'alto in basso.
 Uso: python3 -I tools/barrow_props_atlas.py <cartella>
 """
 import math
+import os
 import sys
 
 import numpy as np
 from PIL import Image
 
 out = sys.argv[1]
+WOOD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../assets/environment/buildings/wall")
+PLANKS = ((8, 60), (210, 258), (324, 364), (455, 508))      # tavole intere, senza le fessure
+LOGS = ((270, 362), (140, 250))
 N = 256
 rng = np.random.default_rng(7)
 V, U = np.mgrid[0:N, 0:N] / N      # V = lungo la vena, U = di traverso
@@ -96,28 +101,40 @@ def wood(dark, mid, light, cracks=5):
     return color, h * (1 - 0.8 * split)
 
 
+def timber(name, boards, tint, level, contrast):
+    """Legno della base (assets/environment/buildings/wall): `boards` = strisce (da, a) in pixel, messe in piedi una accanto all'altra."""
+    img = Image.open(f"{WOOD}/build_wall_wood_{name}_albedo_v01.png").convert("RGB")
+    strips = [img.crop((0, a, img.width, b)).rotate(90, expand=True).resize((N // len(boards), N), Image.LANCZOS) for a, b in boards]
+    color = np.concatenate([np.asarray(s).astype(float) for s in strips], 1)
+    color = np.pad(color, ((0, 0), (0, N - color.shape[1]), (0, 0)), "edge")
+    grey = color.mean(2)
+    h = np.clip(0.5 + (grey - grey.mean()) / 90, 0, 1)
+    color = (color - color.mean((0, 1))) * contrast + color.mean((0, 1)) / grey.mean() * level
+    return color * np.array(tint), h
+
+
 def oak():
-    return wood((40, 30, 22), (84, 62, 45), (128, 99, 72))
+    return timber("plank", PLANKS, (1.13, 0.985, 0.83), 78, 0.9)
 
 
 def old_oak():
-    return wood((52, 45, 38), (98, 87, 74), (146, 132, 114), 8)
+    return timber("log", LOGS, (1.03, 1.0, 0.94), 92, 0.75)
 
 
 def carved():
-    color, h = wood((46, 30, 19), (92, 62, 38), (138, 100, 66), 2)
+    color, h = wood((52, 41, 32), (92, 72, 55), (134, 108, 84), 2)
     b = braid()
     edge = np.maximum(step(0.06, 0.03, U), step(0.94, 0.97, U))
     b = np.maximum(b, edge)
-    return color * (0.32 + 0.95 * b)[..., None], h * 0.2 + b * 0.8
+    return color * (0.5 + 0.72 * b)[..., None], h * 0.2 + b * 0.8
 
 
 def clay():
     n, fine = noise(5, 5, 4), noise(40, 14, 3)
-    color = ramp(n * 0.6 + fine * 0.4, (72, 36, 22), (124, 68, 42), (166, 104, 68))
+    color = ramp(n * 0.6 + fine * 0.4, (74, 56, 46), (116, 88, 70), (152, 124, 102))
     band = np.maximum(step(0.035, 0.02, np.abs(V - 0.3)), step(0.05, 0.035, np.abs(V - 0.5 - 0.04 * np.sin(U * math.tau * 6))))
     band = band * step(0.12, 0.4, n)
-    return color * (1 - band)[..., None] + np.array((52, 34, 28.0)) * band[..., None], 0.4 + 0.3 * fine + 0.1 * n
+    return color * (1 - band)[..., None] + np.array((58, 46, 40.0)) * band[..., None], 0.4 + 0.3 * fine + 0.1 * n
 
 
 def iron(rust):
@@ -127,7 +144,7 @@ def iron(rust):
     t = 0.25 + dents * 0.35 + fine * 0.3
     color = ramp(t, (24, 25, 28), (50, 52, 57), (92, 95, 100))
     r = step(1 - rust, 1.15 - rust, noise(6, 6, 5))
-    color = color * (1 - r)[..., None] + ramp(fine, (42, 27, 19), (86, 54, 34), (120, 80, 50)) * r[..., None]
+    color = color * (1 - r)[..., None] + ramp(fine, (44, 33, 26), (80, 58, 43), (110, 82, 60)) * r[..., None]
     return color, dents * 0.6 + fine * 0.25 + r * 0.15
 
 
@@ -157,9 +174,9 @@ def fur():
 def cloth():
     weave = 0.5 + 0.25 * np.sin(U * math.tau * 64) + 0.25 * np.sin(V * math.tau * 64)
     dirt = noise(4, 3, 5)
-    color = ramp(0.35 * weave + 0.65 * dirt, (58, 20, 16), (106, 38, 28), (140, 58, 40))
+    color = ramp(0.35 * weave + 0.65 * dirt, (60, 32, 27), (100, 54, 43), (130, 78, 62))
     b = braid(0.05, 0.5, 0.15)
-    pale = np.array((176, 146, 96.0)) * (0.55 + 0.5 * dirt)[..., None]
+    pale = np.array((168, 148, 114.0)) * (0.55 + 0.5 * dirt)[..., None]
     mark = step(0.15, 0.4, b) * step(0.02, 0.4, dirt)
     band = np.maximum(step(0.03, 0.02, np.abs(U - 0.17)), step(0.03, 0.02, np.abs(U - 0.83))) * step(0.1, 0.4, dirt)
     mark = np.maximum(mark, band)
@@ -169,15 +186,15 @@ def cloth():
 
 def wax():
     n = noise(6, 3, 4)
-    return ramp(n * 0.6 + V * 0.4, (196, 176, 134), (172, 146, 102), (136, 104, 66)), 0.5 + 0.3 * n
+    return ramp(n * 0.6 + V * 0.4, (192, 176, 142), (166, 146, 112), (130, 106, 76)), 0.5 + 0.3 * n
 
 
 def ice():
     d, e, tint = cells(14)
     vein = np.maximum(step(0.09, 0.0, e), step(0.03, 0.0, np.abs(noise(5, 5, 3) - 0.5)) * 0.7)
     n = noise(5, 5, 5)
-    color = ramp(0.55 * n + 0.45 * tint, (36, 70, 98), (70, 116, 146), (120, 164, 186))
-    color = color * (1 - vein)[..., None] + np.array((176, 206, 218.0)) * vein[..., None]
+    color = ramp(0.55 * n + 0.45 * tint, (50, 74, 94), (86, 116, 138), (132, 160, 176))
+    color = color * (1 - vein)[..., None] + np.array((176, 198, 208.0)) * vein[..., None]
     return color, 0.4 + 0.3 * n + 0.3 * vein
 
 
@@ -195,7 +212,7 @@ def bark():
     n = noise(5, 5, 3)
     color = ramp(ridges * 0.75 + n * 0.25, (26, 21, 17), (62, 50, 40), (102, 86, 68))
     moss = step(0.66, 0.9, noise(4, 4, 4))
-    color = color * (1 - 0.6 * moss)[..., None] + np.array((74, 86, 42.0)) * (0.6 * moss)[..., None]
+    color = color * (1 - 0.6 * moss)[..., None] + np.array((76, 84, 52.0)) * (0.6 * moss)[..., None]
     return color, ridges
 
 
@@ -217,7 +234,7 @@ def water():
 def cap():
     spots, e, tint = cells(22)
     n = noise(6, 6, 4)
-    color = ramp(n * 0.5 + (1 - V) * 0.5, (104, 54, 26), (160, 96, 48), (202, 152, 92))
+    color = ramp(n * 0.5 + (1 - V) * 0.5, (98, 66, 46), (142, 102, 72), (184, 150, 112))
     s = step(0.34, 0.22, spots) * (tint > 0.35)
     return color * (1 - s)[..., None] + np.array((226, 208, 172.0)) * s[..., None], 0.5 + 0.3 * s + 0.15 * n
 
@@ -225,7 +242,7 @@ def cap():
 def bronze():
     d, e, tint = cells(120)
     n = noise(8, 8, 4)
-    color = ramp(np.clip(d, 0, 1) * 0.35 + n * 0.45, (54, 38, 18), (128, 92, 42), (198, 156, 84))
+    color = ramp(np.clip(d, 0, 1) * 0.35 + n * 0.45, (54, 44, 30), (118, 96, 62), (180, 154, 108))
     green = step(0.68, 0.9, noise(5, 5, 4)) * 0.6
     return color * (1 - green)[..., None] + np.array((62, 92, 74.0)) * green[..., None], np.clip(d, 0, 1) * 0.6 + n * 0.2
 
@@ -244,5 +261,6 @@ for i, (rgb, h) in enumerate(ORDER):
     color[y:y + N, x:x + N, :3] = np.clip(rgb, 0, 255)
     color[y:y + N, x:x + N, 3] = np.clip(h * 255, 1, 255)
     normal[y:y + N, x:x + N] = np.stack([(dx / length + 1) * 127.5, (dy / length + 1) * 127.5, (1 / length + 1) * 127.5], -1)
-Image.fromarray(color, "RGBA").save(f"{out}/barrow_props_base_albedo_height_v01.png")
-Image.fromarray(normal, "RGB").save(f"{out}/barrow_props_base_normal_v01.png")
+Image.fromarray(color, "RGBA").save(f"{out}/barrow_props_base_albedo_height_v02.png")
+# le normali a metà misura: i fusi sono piani come quelli delle terre, e la memoria va alla terra del pavimento
+Image.fromarray(normal, "RGB").resize((N * 2, N * 2), Image.BOX).save(f"{out}/barrow_props_base_normal_v02.png")

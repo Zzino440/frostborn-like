@@ -3,6 +3,7 @@ Due famiglie di pezzi: la pietra, senza UV (la trama la proietta lo shader), e g
 tools/barrow_props_atlas.py. Negli arredi B non è terra ma brace: quanto il punto fa luce da sé."""
 import math
 import random
+import zlib
 
 import bmesh
 import bpy
@@ -50,6 +51,7 @@ class Piece:
     ombra: il pavimento e, per ciò che sta appeso o appoggiato, il muro dietro (y = 0)."""
 
     def __init__(self, name, cut=1.0, atlas=False, ground=True, wall=False):
+        rng.seed(zlib.crc32(name.encode()))      # ogni pezzo il suo caso: rifarne uno non rimescola gli altri
         self.name, self.cut, self.atlas, self.ground, self.wall = name, cut, atlas, ground, wall
         self.bm = bmesh.new()
         self.color = self.bm.loops.layers.float_color.new("Color")
@@ -105,9 +107,9 @@ class Piece:
     # --- forme ---
 
     def block(self, center, size, rot=0.0, bevel=0.025, jitter=0.02, tint=None, front=None, earth=0.0, tilt=0.0,
-              matrix=None, keep=None, light=1.0, cut=None, mat=None, grain=None, fit=None, taper=None):
+              matrix=None, keep=None, light=1.0, cut=None, mat=None, grain=None, fit=None, taper=None, deep=0.55):
         """Blocco smussato. `front` = direzione della faccia in luce (None = tutte); `keep` = solo le facce che guardano lì;
-        `taper` = quanto si stringe in cima (x, y)."""
+        `taper` = quanto si stringe in cima (x, y); `deep` = luce dei fianchi, quando c'è `front`."""
         tmp = bmesh.new()
         bmesh.ops.create_cube(tmp, size=1.0)
         for v in tmp.verts:
@@ -135,11 +137,11 @@ class Piece:
         half = Vector(size) * 0.5
 
         def value(p, n):
-            deep = 1.0
+            lit = 1.0
             if front is not None:
                 depth = (p - c).dot(front) / max(abs(half.dot(Vector((abs(front.x), abs(front.y), abs(front.z))))), 0.01)
-                deep = 1.0 if depth > 0.62 else 0.22
-            return deep * light, shade, earth
+                lit = 1.0 if depth > 0.62 else deep
+            return lit * light, shade, earth
 
         self._add(tmp, value, cut, uvs)
         tmp.free()
@@ -176,8 +178,9 @@ class Piece:
         self._add(tmp, lambda p, n: (light, shade, earth), cut, uvs, not flat)
         tmp.free()
 
-    def flag(self, outline, top, light=1.0, tint=None, earth=0.0, bevel=0.03, sag=0.0, tilt=(0.0, 0.0), foot=-0.07):
-        """Lastra di pavimento: contorno (antiorario) visto da sopra, dorso consumato, bordo smussato. Sotto non c'è niente."""
+    def flag(self, outline, top, light=1.0, tint=None, earth=0.0, bevel=0.03, sag=0.0, tilt=(0.0, 0.0), foot=-0.045, rim=0.42, side=0.8):
+        """Lastra di pavimento: contorno (antiorario) visto da sopra, dorso consumato, orlo che scende nella terra. Sotto non c'è niente.
+        `rim` = quanta terra c'è sull'orlo (lo shader la sfrangia con la trama), `side` = luce del fianco."""
         c = Vector((sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline)))
         n = len(outline)
         tmp = bmesh.new()
@@ -190,17 +193,15 @@ class Piece:
                 out.append(tmp.verts.new((q.x, q.y, z + (q.x - c.x) * tilt[0] + (q.y - c.y) * tilt[1] + rng.uniform(-wobble, wobble))))
             return out
 
-        low, edge = ring(0.0, top - bevel * 0.9), ring(bevel * 1.25, top, 0.004)
-        base = ring(-0.012, foot)
+        base, edge = ring(0.0, foot), ring(bevel * 1.5, top, 0.004)
         mid = tmp.verts.new((c.x, c.y, top - sag))
-        for a, b in ((base, low), (low, edge)):
-            for i in range(n):
-                j = (i + 1) % n
-                tmp.faces.new([a[i], a[j], b[j], b[i]])
         for i in range(n):
-            tmp.faces.new([edge[i], edge[(i + 1) % n], mid])
+            j = (i + 1) % n
+            tmp.faces.new([base[i], base[j], edge[j], edge[i]])
+            tmp.faces.new([edge[i], edge[j], mid])
         shade = rng.random() if tint is None else tint
-        self._add(tmp, lambda p, nn: (light * (0.12 if p.z < top - bevel * 1.6 - 0.02 else 0.6 if p.z < top - bevel * 0.5 - 0.02 else 1.0), shade, earth))
+        inner = {tuple(v.co): max(earth, rim) for v in edge} | {tuple(v.co): 0.95 for v in base}
+        self._add(tmp, lambda p, nn: (light * (side if inner.get(tuple(p), 0) > 0.9 else 1.0), shade, inner.get(tuple(p), earth)))
         tmp.free()
 
     def grid(self, points, value, mat=None, fit=(1.0, 1.0), cut=None, both=False, flip=False, raw=False):

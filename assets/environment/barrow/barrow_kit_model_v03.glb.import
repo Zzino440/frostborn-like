@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b4iqsykbm6gnd"
-path="res://.godot/imported/barrow_kit_model_v02.glb-3573a3f85347c435c5a5a1194330e6e0.scn"
+uid="uid://b31ir3jeqxw7a"
+path="res://.godot/imported/barrow_kit_model_v03.glb-7efba9b64fd4d5de096abbae13706fab.scn"
 
 [deps]
 
-source_file="res://assets/environment/barrow/barrow_kit_model_v02.glb"
-dest_files=["res://.godot/imported/barrow_kit_model_v02.glb-3573a3f85347c435c5a5a1194330e6e0.scn"]
+source_file="res://assets/environment/barrow/barrow_kit_model_v03.glb"
+dest_files=["res://.godot/imported/barrow_kit_model_v03.glb-7efba9b64fd4d5de096abbae13706fab.scn"]
 
 [params]
 

@@ -79,20 +79,20 @@ def common():
     for i in range(12):
         a, r = i * 2.4 + rng.uniform(-0.3, 0.3), 0.85 * math.sqrt((i + 0.3) / 12)
         s = rng.uniform(0.16, 0.3) * (1.7 - r)
-        p.rock((math.cos(a) * r, math.sin(a) * r * 0.75, s * 0.24), (s * 1.3, s, s * 0.85), cuts=1 if s > 0.3 else 0, rough=0.14, rot=rng.uniform(0, 3), keep=SEEN + (BACK,))
-    p.done()
+        p.rock((math.cos(a) * r, math.sin(a) * r * 0.75, s * 0.24), (s * 1.3, s, s * 0.85), cuts=1, rough=0.14, square=0.35, rot=rng.uniform(0, 3), keep=SEEN + (BACK,))
+    p.done(sharp=1.2, shade=0.8, reach=0.35)
 
     p = Piece("rubble_slope", 0.5, wall=True)          # frana contro il muro
     rows = []
     for j, (y, z) in enumerate(((-1.25, -0.03), (-0.9, 0.14), (-0.5, 0.42), (-0.15, 0.78), (0.05, 1.0))):
         rows.append([Vector(((i / 5 * 2 - 1) * (1.05 - 0.09 * j), y + (0.25 - 0.09 * j) * abs(i / 5 * 2 - 1) ** 2 + rng.uniform(-0.05, 0.05), max(-0.04, z * (1 - 0.75 * abs(i / 5 * 2 - 1) ** 2.2) - 0.03 + rng.uniform(-0.04, 0.05)))) for i in range(6)])
-    p.grid(rows, plain(1.0, 0.4, 0.5))
+    p.grid(rows, plain(1.0, 0.4, 0.95))
     for i in range(13):
         x, t = rng.uniform(-0.8, 0.8), rng.uniform(0.0, 1.0)
         s = rng.uniform(0.16, 0.44)
         z = (1 - t) * 0.72 * (1 - 0.75 * abs(x) ** 2.2)
-        p.rock((x, -0.12 - t * 1.0, z + s * 0.12), (s * 1.25, s, s * 0.8), cuts=1 if s > 0.3 else 0, rough=0.13, rot=rng.uniform(0, 3), keep=SEEN + (BACK,))
-    p.done()
+        p.rock((x, -0.12 - t * 1.0, z + s * 0.12), (s * 1.25, s, s * 0.8), cuts=1, rough=0.13, square=0.35, rot=rng.uniform(0, 3), keep=SEEN + (BACK,))
+    p.done(sharp=1.2, shade=0.8, reach=0.35)
 
     p = Piece("bench", 0.5, atlas=True)
     plank_box(p, (0, -0.09, 0.42), (1.5, 0.17, 0.07), 0.8)
@@ -246,7 +246,7 @@ def common():
 
     p = Piece("standing_stone", 1.0)                # pietra ritta con un intreccio scolpito
     p.rock((0, 0, 0.98), (0.82, 0.4, 2.1), cuts=3, rough=0.05, square=0.78, tint=0.8, earth=0.15)
-    p.block((0, -0.17, 1.02), (0.42, 0.08, 1.2), bevel=0.02, jitter=0.006, tint=0.9, light=0.5, keep=SEEN)
+    p.block((0, -0.17, 1.02), (0.42, 0.08, 1.2), bevel=0.02, jitter=0.006, tint=0.9, light=0.72, keep=SEEN)
     braid(p, (0, -0.21, 0.48), (0, -0.21, 1.56), FRONT, 0.12, 0.09, 0.045, 2.0, plain(1.0, 1.0), steps=8)
     for a in range(5):
         s = rng.uniform(0.2, 0.34)
@@ -523,7 +523,7 @@ def king():
     p = Piece("king_headwall")
     masonry(p, -1, 1)
     p.rock((0, -0.03, 1.3), (1.5, 0.3, 2.6), cuts=3, rough=0.02, square=0.94, tint=0.85, keep=SEEN)
-    p.block((0, -0.17, 1.28), (1.1, 0.08, 2.1), bevel=0.03, jitter=0.006, tint=0.9, light=0.5, keep=SEEN)
+    p.block((0, -0.17, 1.28), (1.1, 0.08, 2.1), bevel=0.03, jitter=0.006, tint=0.9, light=0.72, keep=SEEN)
     for side in (-1, 1):
         braid(p, (side * 0.36, -0.215, 0.35), (side * 0.36, -0.215, 1.72), FRONT, 0.1, 0.075, 0.045, 3.0, plain(1.0, 1.0), steps=7)
         p.ribbon([(side * 0.52, -0.21, 0.28), (side * 0.52, -0.21, 2.26)], 0.07, 0.05, FRONT, plain(1.0, 0.95))

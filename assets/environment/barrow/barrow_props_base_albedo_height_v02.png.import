@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bu75bwttjkycl"
-path.s3tc="res://.godot/imported/barrow_props_base_albedo_height_v01.png-1d2f917efd3253912f6382159ce372f4.s3tc.ctex"
-path.etc2="res://.godot/imported/barrow_props_base_albedo_height_v01.png-1d2f917efd3253912f6382159ce372f4.etc2.ctex"
+uid="uid://coeesll0dc63d"
+path.s3tc="res://.godot/imported/barrow_props_base_albedo_height_v02.png-dc64738a2fc13bef42d815a3bd2bc08b.s3tc.ctex"
+path.etc2="res://.godot/imported/barrow_props_base_albedo_height_v02.png-dc64738a2fc13bef42d815a3bd2bc08b.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/environment/barrow/barrow_props_base_albedo_height_v01.png"
-dest_files=["res://.godot/imported/barrow_props_base_albedo_height_v01.png-1d2f917efd3253912f6382159ce372f4.s3tc.ctex", "res://.godot/imported/barrow_props_base_albedo_height_v01.png-1d2f917efd3253912f6382159ce372f4.etc2.ctex"]
+source_file="res://assets/environment/barrow/barrow_props_base_albedo_height_v02.png"
+dest_files=["res://.godot/imported/barrow_props_base_albedo_height_v02.png-dc64738a2fc13bef42d815a3bd2bc08b.s3tc.ctex", "res://.godot/imported/barrow_props_base_albedo_height_v02.png-dc64738a2fc13bef42d815a3bd2bc08b.etc2.ctex"]
 
 [params]
 

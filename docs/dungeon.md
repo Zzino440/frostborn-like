@@ -73,9 +73,9 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 
 - **Una stanza è un testo**: `game/world/barrow/rooms/room_*.tscn` porta solo `plan`, un carattere = 2 m, nord in alto (legenda in testa a `barrow_room.gd`). `build` cuce i pezzi del kit in due mesh, mette collisioni, torce e segnaposti; `barrow.gd` li riempie. Stanza nuova: un file nuovo, poi nel mazzo di `data/barrows/barrow_*.tres`; `test_barrow.gd` controlla che si arrivi dappertutto.
 - **Tutto viene da un numero** (`Barrow.seed_value`): lo stesso numero rifà la stessa discesa.
-- **Il kit** (`assets/environment/barrow/barrow_kit_model_v02.glb`, 102 pezzi, più torcia e statua con un modello loro): vedi «Il kit» qui sotto. Segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`.
+- **Il kit** (`assets/environment/barrow/barrow_kit_model_v03.glb`, 102 pezzi, più torcia e statua con un modello loro): vedi «Il kit» qui sotto. Segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`.
 - **La luce** è cotta quando si monta il tumulo e letta dallo shader della pietra (`barrow_stone.gdshader`): vedi «Come è fatta la luce». I muri fra la camera e il PG si abbassano da soli. Preset «E · tumulo» in `ambience.gd`.
-- **Aspetto di un tumulo** (`BarrowData` → Aspetto): due tinte di pietra e il colore del fuoco; `BarrowKit.dress` le mette nei materiali prima di montare le stanze.
+- **Aspetto di un tumulo** (`BarrowData` → Aspetto): due tinte di pietra (vicine fra loro), la tinta della terra (`earth`) e il colore del fuoco; `BarrowKit.dress` le mette nei materiali prima di montare le stanze.
 - **Arredo** (`barrow_decor.gd`): lungo i muri e negli angoli, da una lista pesata per tumulo (`BarrowData.dressing`, quantità `clutter`), con un caso suo che non sposta nemici e bottino. Mai su trappole, porte, bottino, steli, arrivo e corsia centrale; senza collisioni; cucito nelle mesh della stanza. Pavimenti e muri diversi ogni tanto: `floors` e `walls`. Un pezzo che manca nel kit si salta (`BarrowKit.has_piece`).
 - **Luci vere**: due, senza ombre, solo per chi cammina (PG e nemici), prese dalla luce cotta e dal fuoco più vicino; più una nella sala quando sale il baule del re (`BarrowKit.lamp`).
 - **Tornare indietro**: si può fino alla scala; le porte restano aperte. Pavimento e muri ci sono sempre, anche delle stanze spente (nessuno può cadere).
@@ -86,13 +86,14 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 - **Camerette** (`BarrowSide`): nella pianta `G` = porta, `+` pavimento, `&` posto di quello che c'è dentro; `with_side` spento = muro pieno.
 - **Cosa si vede e vive** (`Barrow._show_rooms` → `BarrowRoom.set_awake`): la stanza in cui si è, più la vicina se la porta è aperta e il PG le è abbastanza vicino perché entri nell'inquadratura (12 m verso nord, 7 verso la camera). Una stanza spenta esce anche dai gruppi (bersagli, contenitori, minimappa). Misure in finestra senza HUD, prima del kit nuovo: 60–127 draw call, 155–275 mila primitive (i massimi con una porta aperta: sopra il tetto di 110 e 260 mila, da riportare sotto col kit e la luce nuovi). Sul telefono: da misurare.
 
-## Il kit (v02, 2026-12-22, da approvare)
+## Il kit (v03, 2026-12-22, da approvare)
 
-Fatto con Blender senza finestra, tranne **torcia e statua**, che vengono da Meshy (`barrow_torch_base_model_v01`, `barrow_statue_base_model_v01`, note nei `.txt` accanto; `tools/blender/barrow_meshy_piece.py` dà loro misure e colori dei vertici del kit). `BarrowKit.MODELS`: a pari nome vale l'ultimo, quindi `statue` del kit v02 non si usa più. Rifare il kit:
+Fatto con Blender senza finestra, tranne **torcia e statua**, che vengono da Meshy (`barrow_torch_base_model_v01`, `barrow_statue_base_model_v01`, note nei `.txt` accanto; `tools/blender/barrow_meshy_piece.py` dà loro misure e colori dei vertici del kit). `BarrowKit.MODELS`: a pari nome vale l'ultimo, quindi `statue` del kit non si usa più. Rifare il kit:
 
-1. `python3 -I tools/barrow_props_atlas.py assets/environment/barrow` — l'atlante degli arredi (16 materiali dipinti coi numeri, 1024 px, colore + altezza e normali).
-2. `blender --background --factory-startup --python tools/blender/make_barrow_kit.py -- assets/environment/barrow/barrow_kit_model_v02.glb` — i pezzi (codice in `tools/blender/barrow_kit/`: `doors`, `shell`, `works`, `props`; stampa i triangoli di ognuno).
-3. Guardarli con la camera e le torce del gioco, anche senza importarli: `tools/godot/barrow_kit_shot.gd` (uso in testa al file; la luce la cuoce `BarrowLight` come in gioco).
+1. `python3 -I tools/barrow_props_atlas.py assets/environment/barrow` — l'atlante degli arredi (16 materiali: le due querce sono tavole e tronchi dei muri della base, il resto dipinto coi numeri; colore + altezza a 1024 px, normali a 512).
+2. `python3 -I tools/barrow_ground_tex.py assets/environment assets/environment/barrow` — pietra e terra dalle texture delle terre (512 px).
+3. `blender --background --factory-startup --python tools/blender/make_barrow_kit.py -- assets/environment/barrow/barrow_kit_model_v03.glb` — i pezzi (codice in `tools/blender/barrow_kit/`: `doors`, `shell`, `works`, `props`; stampa i triangoli di ognuno; ogni pezzo ha il suo seme, dal nome: rifarne uno non cambia gli altri).
+4. Guardarli con la camera e le torce del gioco, anche senza importarli: `tools/godot/barrow_kit_shot.gd` (uso in testa al file; la luce la cuoce `BarrowLight` come in gioco).
 
 **Materiali**: la pietra non ha UV e la trama la proietta lo shader; chi ha le UV pesca dall'atlante (`barrow_prop_material.tres`, stesso shader con `atlas = true`). Il materiale giusto lo dà `BarrowKit.material_for(nome)`; `BarrowRoom.add_piece` cuce ogni pezzo nella mesh del suo materiale: gli arredi di una stanza costano **una** draw call in più, quanti che siano.
 
@@ -103,15 +104,15 @@ Fatto con Blender senza finestra, tranne **torcia e statua**, che vengono da Mes
 | Dove | Pezzi (triangoli) |
 |---|---|
 | Porta | `door_frame` 3.758 (vano 2,0 × 2,3 m) · `door_left`, `door_right` 1.312 (origine sul cardine, a x = −1 e +1; stanno bene 0,1 m davanti al centro del portale) · `door_bar` 300 (origine al centro, larga 1,9) |
-| Muri da 2 m | `wall_0`–`wall_2` ~600 · `wall_boulder` 754 (massi) · `wall_buttress` 1.288 (speroni) · `wall_fallen` 970 (crollo con la terra: niente torce né fregi sopra) · `wall_half` 310 · `niche` 566 · `shelves` 830 · `wall_corner` 112 (angolo: riempie la cima fra due muri) |
-| Bordo verso la camera | `ledge` 214 · `rock_edge` 166 (senza filo di pietre) · `rock_edge_corner` 72 (angolo di fondo a destra 180, a sinistra 90) |
-| Pavimento 2 × 2 m | `floor_0`–`floor_3` ~240 · `floor_path_0/1` ~190 (consumato, per il passaggio) · `floor_slab` 178 · `floor_broken_0/1` ~390 (terra e ghiaia) · `floor_ember` 258 con `ember_cracks` 228 (stesso posto e stesso giro) · `floor_pool` 310 con `puddle` o `ice_sheet` (scala 0,78, y −0,06) · `floor_drain` 286 con `floor_bars` 60 (ferro). I lati fanno tutti la stessa esse: si possono girare di 90° come si vuole |
-| Tutti | `offering_table`, `bench`, `carved_post` 284, `coffin_closed` 320, `coffin_open` 774, `urn_heap` 760, `standing_stone` 664, `standing_stone_fallen` 290, `rubble` 252 (centro) · `weapon_rack` 520, `shield_broken` 186, `banner` 104, `rubble_slope` 474 (muro) · `cobweb` 252 (angolo) |
+| Muri da 2 m | `wall_0`–`wall_2` ~710 · `wall_boulder` 837 (massi) · `wall_buttress` 1.133 (speroni) · `wall_fallen` 1.130 (crollo con la terra: niente torce né fregi sopra) · `wall_half` 359 · `niche` 626 · `shelves` 845 · `wall_corner` 116 (angolo: riempie la cima fra due muri) |
+| Bordo verso la camera | `ledge` 184 · `rock_edge` 152 (senza filo di pietre) · `rock_edge_corner` 72 (angolo di fondo a destra 180, a sinistra 90) |
+| Pavimento 2 × 2 m | `floor_0`–`floor_3` ~185 · `floor_path_0/1` ~175 (consumato, per il passaggio) · `floor_slab` 162 · `floor_broken_0/1` ~320 (terra e ghiaia) · `floor_ember` 165 con `ember_cracks` 252 (stesso posto e stesso giro) · `floor_pool` 428 con `puddle` o `ice_sheet` (scala 0,78, y −0,06) · `floor_drain` 214 con `floor_bars` 60 (ferro). I lati fanno tutti la stessa esse: si possono girare di 90° come si vuole |
+| Tutti | `offering_table`, `bench`, `carved_post` 284, `coffin_closed` 320, `coffin_open` 774, `urn_heap` 760, `standing_stone` 664, `standing_stone_fallen` 290, `rubble` 556 (centro) · `weapon_rack` 520, `shield_broken` 186, `banner` 104, `rubble_slope` 620 (muro) · `cobweb` 252 (angolo) |
 | Cacciatore | `bone_heap`, `antler_heap`, `pelt` 168, `toadstools` 504 (centro) · `antlers` 404, `roots_floor` 456, `roots_0/1` (muro) |
 | Fabbro | `anvil` 340, `slag_heap` 201, `crucible` 276, `ingots` 308, `chain_lamp` 688 (appeso: coppa a 1,9 m) (centro) · `chain` 380 (muro, ferro) |
 | Gelido | `ice_spikes` 188, `ice_block` 174, `ice_sheet` 64 (centro) · `icicles` 264 (muro) |
 | Senza Nome | `skull_pile`, `candles` (fiamma a y 0,36), `puddle` 70 (centro) · `statue` 2.088 (alta 2,75 m, piede 1,2 × 1,06 m, guarda +Z: spalle al muro a 0,75 m) |
-| Sala del re | `sarcophagus` 1.824 e `lid` 464 (il re scolpito; stesse misure di prima) · `king_headwall` 1.976 (al posto di un muro da 2 m: scende con lui) · `king_tusk` 240 (zanna ai lati) |
+| Sala del re | `sarcophagus` 1.824 e `lid` 464 (il re scolpito; stesse misure di prima) · `king_headwall` 1.912 (al posto di un muro da 2 m: scende con lui) · `king_tusk` 240 (zanna ai lati) |
 | Gioco | porta ad anelli, grata, braciere e `coals` (brace vera), `torch` 1.262 (muro; ferro e legna, materiale suo `barrow_torch_material.tres`, piastra a 1,15 m, legna che arde a 2,45 m), urne, trappole, stele, `turnstone`: nomi, origini e misure della v01 |
 
 **Peso**: le stanze vere stanno fra 18 e 40 mila triangoli di pietra; una di 9 × 8 caselle sta sui 42 mila. Gli arredi ne aggiungono 4–8 mila.
@@ -119,6 +120,35 @@ Fatto con Blender senza finestra, tranne **torcia e statua**, che vengono da Mes
 **Bordo della stanza**: la roccia scende e si perde nel nero su tutti i lati. Per questo il tetto nero (`BarrowRoom._cap`) verso la camera sta sotto il pavimento, e le cime dei muri davanti al PG spariscono invece di abbassarsi. La roccia dietro il muro a nord sta bassa per tutta la fila: a porta aperta non taglia il pavimento della stanza dopo.
 
 **Passando la porta**: muro a nord, portale e torce si abbassano **interi** quando il PG è sulla soglia (`BarrowRoom.pinned`, `SINK`: UV2 porta il punto del muro). Vertice per vertice le pietre si stiravano in punte e il PG spariva dietro. I muri di lato scendono a rampa. Ogni nicchia ha un lumino ai piedi: col muro abbassato chi dorme non sembra appeso nel vuoto. Le pozze hanno il giro di pietre diverso una dall'altra (`_uneven`).
+
+## Come i tumuli stanno col resto del gioco (2026-12-22)
+
+Richiesta dell'utente: «la grafica dei dungeon coerente con la grafica di tutto il resto del gioco». La luce era già approvata: posti, colori e forza delle torce, buio e luna non sono cambiati. Un tumulo è fatto **della stessa roccia e della stessa terra di fuori, al buio**.
+
+- **Pietra**: è `ground_rock_base`, la roccia dipinta del terreno, sbiancata, con le crepe schiarite e macchie d'ocra e licheni larghi. Normali piane come quelle delle terre. Fra un blocco e l'altro il valore cambia poco (`stone_dark` e `stone_light` vicini): prima arrivava a tre volte.
+- **Pavimento**: lastroni rotti posati nella terra battuta, con chiazze di ghiaia (`ground_dirt_base` e `ground_gravel_base`, stessa tinta del terreno, in una texture sola da 512 px). La terra arriva a filo e sale sfrangiata sugli orli. **Niente fughe nere**: i fondi scuri restano solo dove dicono qualcosa (crepe di brace, griglie, pozze, piastre delle trappole, muro crepato).
+- **Muri**: massi tondi al piede, sopra pietre spaccate di ogni forma, giunti di terra a 3 cm dalla faccia. Mai filari regolari: sembrano mattoni.
+- **Opaca**: l'umido riflette un quarto di prima; acqua ferma e ferro come prima.
+- **Muschio e fuliggine** nascono nelle crepe e nei giunti, a chiazze, non come un velo.
+- **Arredi**: stesso legno dei muri della base; coccio, stoffa, bronzo, ghiaccio e funghi smorzati. Alle torce si scaldano già da soli: **non inseguire la saturazione nelle foto**, viene dalla luce.
+- **Baule**: era una sagoma nera, perché non leggeva le torce cotte. Ora `BarrowKit.dress_chest` gli dà lo shader dei tumuli con le sue texture (`bare = true`: modello senza colori nei vertici).
+- **Regola per i prossimi ritocchi**: la luminosità media di una stanza resta quella di prima (±5% circa); se una pietra cambia di valore si compensa con la sua tinta, mai con la luce.
+
+Misure (stesse stanze, stesso seme, `barrow_shot.gd`, renderer Compatibility su PC; 27 stanze dei tumuli e 13 delle cripte):
+
+| | Prima | Dopo | Le terre |
+|---|---|---|---|
+| Contrasto fine | 0,095–0,181 (media 0,157) | 0,079–0,147 (media 0,115) | 0,113–0,139 |
+| Punti neri dentro la luce | 2,3–9,6 % (media 7,0) | 0,3–6,0 % (media 3,2) | 0,6 % |
+| Luminosità media | — | da −6 a +7 % (35 stanze su 40 entro 5) | — |
+| Saturazione | 0,28–0,74 | 0,25–0,75 (è la luce) | 0,19 |
+| Draw call | 28–83 | 28–83 | |
+| Primitive (massimo) | 167.147 | 166.150 | |
+| Texture del kit (ETC2) | 3,5 MB | 2,6 MB | |
+
+Con la porta aperta la sala dei pilastri del Fabbro fa 53 draw call e 173 mila primitive. Da misurare sul telefono: lo shader legge una texture in più per punto (la terra).
+
+Foto di una cripta: `barrow_shot.gd` con `--place=<terra>` (es. `stone_field`, `dark_wood`, `dead_forest`).
 
 ## Come è fatta la luce (2026-12-22)
 - **Cotta in due mappe viste dall'alto** (`barrow_light.gd`, 0,5 m per punto, un compito per stanza sui fili di lavoro): nella prima quanta luce arriva in basso e sui muri, l'ombra d'angolo e quanto si vede; nella seconda da che parte viene, luna, candele e umido. Torce e candele quindi non costano niente per fotogramma, quante che siano. Montare un tumulo passa da circa 155 a 295 ms (PC, senza finestra).
@@ -152,6 +182,7 @@ Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto 
 | Chiave | sigilli dai nemici forti, tre poi uno | ogni uscita ha un bersaglio, nessuna attesa | chiave a tempo, moneta |
 | Enigmi | uno a tumulo, 20–40 s, risposta sempre visibile | respiro fra due combattimenti, giocabile col pollice | enigmi lunghi o a tempo |
 | Uscita | scorciatoia dalla sala del re | non si rifà la strada a vuoto | tornare indietro a piedi |
+| Pietra e terra | le texture delle terre, luce invariata | richiesta dell'utente: tumuli coerenti col gioco | pietra da foto, lastre con le fughe nere, muri a filari |
 | Luce | torce e bracieri cotti in due mappe lette dallo shader, due luci vere per chi cammina, una sul baule del re | il telefono | luci vere per ogni torcia |
 
 ## Da decidere con l'utente

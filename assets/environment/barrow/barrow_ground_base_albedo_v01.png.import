@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cywrsg3s1jiml"
-path.s3tc="res://.godot/imported/barrow_stone_base_albedo_height_v01.png-26b793a58cd43627227b59f098af280d.s3tc.ctex"
-path.etc2="res://.godot/imported/barrow_stone_base_albedo_height_v01.png-26b793a58cd43627227b59f098af280d.etc2.ctex"
+uid="uid://3t1am553dd0c"
+path.s3tc="res://.godot/imported/barrow_ground_base_albedo_v01.png-7839957440326ec170ccf40ae2b3923a.s3tc.ctex"
+path.etc2="res://.godot/imported/barrow_ground_base_albedo_v01.png-7839957440326ec170ccf40ae2b3923a.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/environment/barrow/barrow_stone_base_albedo_height_v01.png"
-dest_files=["res://.godot/imported/barrow_stone_base_albedo_height_v01.png-26b793a58cd43627227b59f098af280d.s3tc.ctex", "res://.godot/imported/barrow_stone_base_albedo_height_v01.png-26b793a58cd43627227b59f098af280d.etc2.ctex"]
+source_file="res://assets/environment/barrow/barrow_ground_base_albedo_v01.png"
+dest_files=["res://.godot/imported/barrow_ground_base_albedo_v01.png-7839957440326ec170ccf40ae2b3923a.s3tc.ctex", "res://.godot/imported/barrow_ground_base_albedo_v01.png-7839957440326ec170ccf40ae2b3923a.etc2.ctex"]
 
 [params]
 

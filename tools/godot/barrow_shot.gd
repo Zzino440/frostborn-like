@@ -3,6 +3,7 @@ extends SceneTree
 ## Uso: godot --path . --resolution 1280x720 --script tools/godot/barrow_shot.gd -- --place=hunter --out=<cartella> [--seed=5]
 ## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--at=door|side] (davanti alla porta
 ## d'uscita o a quella della cameretta) [--ready] (sbarra tolta) [--open=N] (porta aperta e fotografata dopo N fotogrammi).
+## `--place` è un tumulo, o una terra (dead_forest, stone_field, iron_peaks…): allora si vede la sua cripta.
 ## [--z=-2] (nella sala del re, metri a sud del centro) [--dawn] (stanza che si sta accendendo) [--bench] (tempo medio di un fotogramma). Stampa draw call e primitive.
 
 const SET := ["helmet", "coat", "bracers", "trousers", "boots"]
@@ -39,7 +40,10 @@ func _run() -> void:
 		else:
 			player.hold_item(item)
 	load("res://game/world/barrow/barrow.gd").next_seed = int(asked.seed)
-	var map = load("res://game/world/barrow/barrow_%s.tscn" % asked.place).instantiate()
+	var land := "res://data/places/place_%s.tres" % asked.place
+	var map = load("res://game/world/crypt/crypt.tscn" if ResourceLoader.exists(land) else "res://game/world/barrow/barrow_%s.tscn" % asked.place).instantiate()
+	if ResourceLoader.exists(land):    # --place=dead_forest: la cripta di quella terra
+		map.land = load(land)
 	world.add_child(map)
 	map.enter(player)
 	player.health.invulnerable = true
