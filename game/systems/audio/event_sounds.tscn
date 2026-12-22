@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/goal_done.ogg" id="5"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/seal_get.ogg" id="6"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/king_fallen.ogg" id="7"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/rune_ready.ogg" id="8"]
 
 [node name="EventSounds" type="Node"]
 script = ExtResource("1")
@@ -14,5 +15,6 @@ hurt = ExtResource("2")
 death = ExtResource("3")
 heartbeat = ExtResource("4")
 goal_done = ExtResource("5")
+rune_ready = ExtResource("8")
 seal_get = ExtResource("6")
 king_fallen = ExtResource("7")

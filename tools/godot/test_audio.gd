@@ -174,5 +174,12 @@ func _check_event_sounds() -> void:
 	progress.king_beaten.emit(&"king_hunter")
 	await create_timer(EventSounds.KING_WAIT + 0.2).timeout
 	_expect(fanfare.playing and fanfare.stream == sounds.king_fallen, "il re cade senza corno")
+	var level: int = progress.level
+	progress.level = level + 10
+	if progress.runes_earned() > 0:    # senza rune in data/runes/ non c'è niente da sentire
+		progress.level_up.emit(progress.level)
+		await create_timer(EventSounds.RUNE_WAIT + 0.2).timeout
+		_expect(fanfare.stream == sounds.rune_ready, "la runa da incidere non si sente")
+	progress.level = level
 	for node: Node in [sounds, player]:
 		node.free()
