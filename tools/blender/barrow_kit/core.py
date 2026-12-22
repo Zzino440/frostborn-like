@@ -234,7 +234,8 @@ class Piece:
 
     def disc(self, rings, sides, value, mat, wobble=0.12):
         """Macchia piatta (acqua, ghiaccio, cera): anelli (raggio, altezza) da fuori a dentro, trama stesa in pianta."""
-        ways = [1 + rng.uniform(-wobble, wobble) for _ in range(sides)]
+        a, b, c = (rng.uniform(0, TAU) for _ in range(3))
+        ways = [1 + wobble * (0.5 * math.sin(2 * t + a) + 0.35 * math.sin(3 * t + b) + 0.2 * math.sin(5 * t + c)) for t in (i / sides * TAU for i in range(sides))]
         tmp = bmesh.new()
         big = rings[0][0] * (1 + wobble)
         rows = [[tmp.verts.new((math.cos(i / sides * TAU) * r * ways[i], math.sin(i / sides * TAU) * r * ways[i], z)) for i in range(sides)] for r, z in rings]

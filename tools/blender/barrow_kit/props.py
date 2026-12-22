@@ -25,7 +25,7 @@ def skull(p, at, turn=0.0, s=1.0, nod=0.0, jaw=True, tint=0.8):
     for y, rx, rz, z in ((0.13, 0.03, 0.03, 0.15), (0.10, 0.085, 0.08, 0.15), (0.02, 0.112, 0.105, 0.155), (-0.06, 0.1, 0.095, 0.15), (-0.105, 0.078, 0.075, 0.135), (-0.12, 0.03, 0.03, 0.13)):
         rings.append([Vector((math.cos(k / 7 * TAU) * rx, y, z + math.sin(k / 7 * TAU) * rz)) for k in range(7)])
     p.loft(rings, plain(1.0, tint), mat="bone", matrix=m)
-    p.block((0, 0, 0), (0.115, 0.1, 0.09), matrix=m @ place((0, -0.085, 0.055)), bevel=0.02, jitter=0.004, mat="bone", tint=tint * 0.8, taper=(1.25, 1.0))
+    p.block((0, 0, 0), (0.115, 0.1, 0.09), matrix=m @ place((0, -0.085, 0.055)), bevel=0, jitter=0.004, mat="bone", tint=tint * 0.8, taper=(1.25, 1.0))
     for side in (-1, 1):
         p.lathe([(0.032, 0.0), (0.001, 0.004)], 5, plain(0.0, 0.0), mat="slag", matrix=m @ place((side * 0.042, -0.123, 0.135), rx=QUARTER + 0.12))
     p.block((0, 0, 0), (0.022, 0.012, 0.03), matrix=m @ place((0, -0.13, 0.092)), bevel=0, jitter=0, mat="slag", tint=0, light=0.0)
@@ -42,7 +42,7 @@ def ribs(p, at, turn=0.0, s=1.0, n=4):
 
 
 def candle(p, x, y, z, h, r, lit=True):
-    p.lathe([(r * 1.7, 0.0), (r * 1.15, 0.02), (r, 0.05), (r * 0.95, h * 0.8), (r * 0.98, h), (r * 0.4, h - 0.012), (0.001, h - 0.014)], 7,
+    p.lathe([(r * 1.7, 0.0), (r, 0.04), (r * 0.95, h * 0.7), (r * 0.98, h), (0.001, h - 0.014)], 5,
             lambda c, n: (1.0, 0.8, (0.45 * max(0.0, (c.z - z) / h - 0.35) if lit else 0.0)), at=(x, y, z), mat="wax", wobble=0.08)
     p.block((x, y, z + h + 0.008), (0.012, 0.012, 0.035), bevel=0, jitter=0, mat="slag", tint=0.1, earth=0.7 if lit else 0.0)
 
@@ -132,7 +132,7 @@ def common():
     for side in (-1, 1):
         p.tube([(side * 0.07, 0.0, 2.34), (side * 0.13, 0.14, 2.44), (side * 0.12, 0.26, 2.42)], [0.045, 0.035, 0.006], 4, plain(1.0, 0.6), mat="old_oak")
         p.lathe([(0.03, 0.0), (0.001, 0.02)], 5, plain(1.0, 1.0), mat="bronze", matrix=place((side * 0.105, -0.17, 2.34), ry=side * QUARTER))
-    p.done()
+    p.done(shade=0.7, reach=0.15)
 
     for name, open_ in (("coffin_closed", False), ("coffin_open", True)):      # bara di tavole, più stretta ai piedi
         p = Piece(name, 0.5, atlas=True)
@@ -295,11 +295,12 @@ def hunter():
     p.done()
 
     p = Piece("pelt", 0.5, atlas=True)                      # pelle stesa a terra, le zampe aperte
-    half = [(-0.98, 0.1), (-0.9, 0.2), (-0.72, 0.62), (-0.6, 0.66), (-0.5, 0.4), (0.0, 0.42), (0.36, 0.46), (0.5, 0.78), (0.66, 0.74), (0.66, 0.36), (0.8, 0.2), (1.02, 0.17), (1.12, 0.06)]
+    half = [(-1.2, 0.05), (-1.12, 0.13), (-0.98, 0.2), (-0.86, 0.3), (-0.74, 0.86), (-0.6, 0.94), (-0.46, 0.52), (0.0, 0.5), (0.4, 0.56), (0.56, 1.0), (0.74, 0.94), (0.78, 0.42), (0.94, 0.24), (1.1, 0.26), (1.24, 0.1)]
     rows = []
     for y, w in half:
-        rows.append([Vector((w * (i / 4 * 2 - 1) + 0.02 * math.sin(y * 9 + i), y, (0.045 if 0 < i < 4 else 0.0) + 0.018 * math.sin(y * 6 + i * 1.7) * (0 < i < 4))) for i in range(5)])
-    p.grid(rows, lambda c, n: (1.0, 0.7, 0.0), mat="fur")
+        paw = 0.1 if w > 0.8 else 0.0
+        rows.append([Vector((w * (i / 6 * 2 - 1) + 0.015 * math.sin(y * 9 + i), y + paw * abs(i / 6 * 2 - 1) ** 3 * (1 if y > 0 else -1), (0.05 if 0 < i < 6 else 0.004) + 0.022 * math.sin(y * 5 + i * 1.7) * (0 < i < 6))) for i in range(7)])
+    p.grid(rows, lambda c, n: (0.75 if c.z < 0.01 else 1.0, 0.9, 0.0), mat="fur")
     p.done(1.2, shade=0.4)
 
     p = Piece("roots_floor", 0.5, atlas=True)               # radici che entrano dal muro (y = 0) e corrono sul pavimento
@@ -419,7 +420,7 @@ def frost():
     p.done(0.6, shade=0.5)
 
     p = Piece("ice_sheet", 0.5, atlas=True)                  # acqua gelata: disco basso e irregolare
-    p.disc([(0.95, -0.02), (0.9, 0.016)], 14, plain(1.0, 0.75), "ice")
+    p.disc([(0.95, -0.02), (0.9, 0.016)], 22, plain(1.0, 0.6), "ice", 0.3)
     p.done(1.2, shade=0)
     p = Piece("ice_block", 0.5, atlas=True)                 # blocco di ghiaccio con una spada dentro
     p.rock((0, 0, 0.5), (1.0, 0.8, 1.1), cuts=1, rough=0.12, square=0.7, mat="ice", tint=0.8, flat=True, keep=SEEN + (BACK,))
@@ -441,13 +442,13 @@ def nameless():
     p.done()
 
     p = Piece("candles", 0.5, atlas=True)                  # grappolo di candele colate; fiamme a (0, 0, 0,36), vedi docs
-    p.disc([(0.32, -0.01), (0.26, 0.022)], 11, plain(0.8, 0.3), "wax", 0.2)
+    p.disc([(0.32, -0.01), (0.26, 0.022)], 11, plain(0.8, 0.3), "wax", 0.35)
     for x, y, h, r in ((0, 0.02, 0.34, 0.05), (0.13, -0.05, 0.22, 0.045), (-0.12, -0.06, 0.26, 0.042), (0.05, -0.17, 0.12, 0.05), (-0.17, 0.09, 0.15, 0.04), (0.18, 0.1, 0.3, 0.036)):
         candle(p, x, y, 0.01, h, r)
     p.done(1.2, shade=0.7, reach=0.2)
 
     p = Piece("puddle", 0.5, atlas=True)                   # acqua nera, piatta
-    p.disc([(1.0, 0.0), (0.93, 0.014)], 16, plain(1.0, 0.8), "water", 0.16)
+    p.disc([(1.0, 0.0), (0.96, 0.014)], 24, plain(1.0, 0.8), "water", 0.32)
     p.done(1.3, shade=0)
 
     # guardiano: guerriero incappucciato, le mani sul pomo della spada

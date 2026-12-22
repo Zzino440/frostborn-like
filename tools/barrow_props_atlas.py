@@ -97,7 +97,7 @@ def wood(dark, mid, light, cracks=5):
 
 
 def oak():
-    return wood((34, 26, 20), (70, 52, 38), (108, 84, 62))
+    return wood((40, 30, 22), (84, 62, 45), (128, 99, 72))
 
 
 def old_oak():
@@ -150,7 +150,7 @@ def fur():
         strands = np.maximum(strands, fall * (0.5 + 0.5 * base[np.floor(y2).astype(int) % 14, (xi * 7) % f]))
     t = strands * 0.7 + noise(4, 3, 3) * 0.3
     spine = np.exp(-((U - 0.5) / 0.16) ** 2)
-    color = ramp(t, (30, 24, 20), (72, 58, 46), (122, 104, 82)) * (1 - 0.45 * spine)[..., None]
+    color = ramp(t, (44, 38, 34), (98, 86, 74), (158, 144, 124)) * (1 - 0.45 * spine)[..., None]
     return color, t
 
 

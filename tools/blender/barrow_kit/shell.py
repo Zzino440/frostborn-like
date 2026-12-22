@@ -98,7 +98,7 @@ def crest(p, x0, x1, z=WALL_H, back=1.7, y=0.0, stones=True, cols=5):
             bump = 0.13 * math.sin(j * 2.1) if not inner else rng.uniform(-0.13, 0.17)      # ai lati sempre uguale: i muri si saldano
             row.append(Vector((x + (rng.uniform(-0.08, 0.08) if inner else 0), y - lean_out(z) * 0.8 + d + (rng.uniform(-0.05, 0.05) if inner and j else 0), z - 0.02 + dz + (bump if j else 0))))
         rows.append(row)
-    p.grid(rows, lambda c, nn: (0.95 * max(0.0, 1 - max(0.0, c.y - y - 0.05) / (back * 0.72)) ** 1.1, 0.35, 0.36 + 0.3 * lump(c, 9.0, 1.6)))
+    p.grid(rows, lambda c, nn: (0.95 * max(0.0, 1 - max(0.0, c.y - y - 0.05) / (back * 0.72)) ** 1.1, 0.35, 0.36 + 0.3 * lump(c, 9.0, 1.6)), cut=0.0)      # davanti al PG sparisce: abbassata sarebbe un tappo nero largo quasi due metri
     if stones:
         x = x0
         while x < x1 - 0.05:
@@ -173,9 +173,9 @@ def walls():
         y = 1.7 * j / 4
         rows.append([Vector((-1.7 * (1 - i / 4), y, WALL_H + 0.24 * math.sin(min(1.0, (i / 4 + 0.0)) * 1.2) * 0 + 0.12 + 0.2 * math.sin(j * 1.1) * math.sin((4 - i) * 1.1)
                              + rng.uniform(-0.05, 0.1))) for i in range(5)])
-    p.grid(rows, lambda c, n: (0.95 * max(0.0, 1 - math.hypot(c.x, c.y) / 1.25), 0.4, 0.4))
-    p.rock((-0.12, 0.12, WALL_H - 0.02), (0.6, 0.6, 0.5), cuts=1, rough=0.1, keep=SEEN)
-    p.rock((-0.5, 0.42, WALL_H + 0.1), (0.5, 0.42, 0.36), cuts=1, rough=0.12, rot=0.5, keep=SEEN)
+    p.grid(rows, lambda c, n: (0.95 * max(0.0, 1 - math.hypot(c.x, c.y) / 1.25), 0.4, 0.4), cut=0.0)
+    p.rock((-0.12, 0.12, WALL_H - 0.02), (0.6, 0.6, 0.5), cuts=1, rough=0.1, keep=SEEN, cut=0.0)
+    p.rock((-0.5, 0.42, WALL_H + 0.1), (0.5, 0.42, 0.36), cuts=1, rough=0.12, rot=0.5, keep=SEEN, cut=0.0)
     p.done()
 
     # fregio e lastra scolpita: una faccia liscia per le incisioni (barrow_sign.gdshader)
@@ -279,7 +279,7 @@ def edges():
     p = Piece("rock_edge_corner", 0.5)
     rows = [[Vector((-1.4 * (1 - i / 4), 1.4 * j / 4, 0.13 * (1 - min(1.0, math.hypot(1 - i / 4, j / 4))) - 0.03 + rng.uniform(-0.04, 0.05))) for i in range(5)] for j in range(5)]
     p.grid(rows, lambda c, n: (0.85 * max(0.0, 1 - math.hypot(c.x, c.y) / 1.25), 0.4, 0.45))
-    p.rock((-0.18, 0.18, 0.08), (0.56, 0.5, 0.36), cuts=1, rough=0.1, rot=0.6, keep=SEEN + (BACK,))
+    p.rock((-0.2, 0.2, 0.03), (0.62, 0.54, 0.3), cuts=1, rough=0.14, square=0.4, rot=0.6, keep=SEEN + (BACK,), light=0.65, tint=0.4)
     p.done()
 
 
@@ -364,7 +364,7 @@ def inset(poly, gap):
     return out
 
 
-def soil(p, depth=-0.045, wave=0.02, light=0.6, n=4):
+def soil(p, depth=-0.062, wave=0.02, light=0.6, n=4):
     rows = [[Vector((*warp(-1 + 2 * i / n, -1 + 2 * j / n), depth + (wave * lump((i, j, 0), rng.uniform(0, 9), 1.3) if 0 < i < n and 0 < j < n else 0))) for i in range(n + 1)] for j in range(n + 1)]
     p.grid(rows, lambda c, nn: (light, 0.3, 0.55), raw=True)
 
@@ -380,7 +380,7 @@ def flags(p, cells, gap=0.016, level=0.012, sunk=0.1, missing=0.0, worn=0.0, bev
         poly = curved(poly)
         if len(poly) < 3 or rng.random() < missing:
             continue
-        low = 0.035 if rng.random() < sunk else 0.0
+        low = 0.018 if rng.random() < sunk else 0.0
         p.flag(inset(poly, gap + rng.uniform(0, 0.012)), rng.uniform(-level, level * 0.6) - low, tint=rng.random(), light=0.9 if low else rng.uniform(0.88, 1.0),
                earth=0.2 if low else rng.choice((0, 0, 0, 0.14, 0.22)), bevel=bevel, sag=worn * rng.uniform(0.6, 1.0), tilt=(rng.uniform(-0.014, 0.014), rng.uniform(-0.014, 0.014)))
 
@@ -433,14 +433,14 @@ def floors():
     # crepe di brace: la pietra e, a parte, il fuoco che ci corre dentro (stessa origine, stesso giro)
     state = rng.getstate()
     p = Piece("floor_ember", 0.5, ground=False)
-    cells = shards(8)
+    cells = shards(9, 0.55)
     for poly in cells:
         p.flag(inset(curved(poly), 0.035), rng.uniform(-0.012, 0.008), tint=rng.uniform(0, 0.4), light=0.9, bevel=0.035)
     soil(p, -0.07, light=0.4, n=3)
     p.done(shade=1.0, reach=0.16)
     rng.setstate(state)
     p = Piece("ember_cracks", 0.5, atlas=True, ground=False)
-    cells = shards(8)
+    cells = shards(9, 0.55)
     seen = set()
     for poly in cells:
         for a, b in zip(poly, poly[1:] + poly[:1]):
@@ -453,14 +453,22 @@ def floors():
             p.ribbon(path, [0.06, 0.11, 0.06], 0.012, UP, heat, mat="slag")
     p.done(shade=0)
 
-    # pozza: le lastre si abbassano verso il mezzo; ci va sopra `puddle`, `ice_sheet` o niente
+    # pozza: una conca tonda col giro di pietre; ci va sopra `puddle`, `ice_sheet` o niente (scala 0,78, y −0,06)
     p = Piece("floor_pool", 0.5, ground=False)
-    for poly in shards(9):
-        poly = curved(poly)
-        c = (sum(x for x, _ in poly) / len(poly), sum(y for _, y in poly) / len(poly))
-        deep = max(0.0, 1 - math.hypot(*c) / 0.8)
-        p.flag(inset(poly, 0.02), -0.13 * deep ** 0.7, light=1 - 0.5 * deep, tint=rng.random(), earth=0.4 * deep, tilt=(c[0] * 0.09, c[1] * 0.09), foot=-0.2)
-    soil(p, -0.16, light=0.4, n=3)
+    around = [i / 9 * TAU + 0.2 + rng.uniform(-0.12, 0.12) for i in range(9)]
+    rim = [rng.uniform(0.68, 0.8) for _ in around]
+    def side(a):
+        k = 1 / max(abs(math.cos(a)), abs(math.sin(a)))
+        return (math.cos(a) * k, math.sin(a) * k)
+    for i in range(9):
+        a0, a1 = around[i], around[(i + 1) % 9] + (TAU if i == 8 else 0)
+        poly = [(math.cos(a1) * rim[(i + 1) % 9], math.sin(a1) * rim[(i + 1) % 9]), (math.cos(a0) * rim[i], math.sin(a0) * rim[i]), side(a0)]
+        poly += [side(c) for c in (math.radians(45 + 90 * k) for k in range(9)) if a0 < c < a1] + [side(a1)]
+        c = Vector((math.cos((a0 + a1) / 2), math.sin((a0 + a1) / 2)))
+        p.flag(inset(curved(poly), 0.016), rng.uniform(0.0, 0.03), tint=rng.random(), tilt=tuple(c * 0.03), foot=-0.2, bevel=0.035)
+    rows = [[Vector((-0.85 + 1.7 * i / 4, -0.85 + 1.7 * j / 4, -0.16 + rng.uniform(-0.015, 0.02))) for i in range(5)] for j in range(5)]
+    p.grid(rows, plain(0.7, 0.2, 0.3))
+    soil(p, n=3, depth=-0.17)
     p.done(shade=1.0, reach=0.2)
 
     # griglia: un pozzetto quadrato in mezzo alle lastre, le sbarre a parte (ferro)

@@ -105,7 +105,7 @@ Nel gioco ma **senza l'ok dell'utente**. Quando uno è approvato (skill `asset-a
 | Gruppo | Cartella | Cosa |
 |---|---|---|
 | Creature | `creatures/bear`, `creatures/lord` | orso, re dei tumuli |
-| Tumuli e cripte | `environment/barrow`, `environment/ruins/barrow` | kit delle stanze, ingresso |
+| Tumuli e cripte | `environment/barrow`, `environment/ruins/barrow` | kit delle stanze v02 (porta, muri, pavimenti, arredi dei quattro tumuli, sala del re; elenco in `docs/dungeon.md` → «Il kit»), atlante degli arredi `barrow_props` v01, ingresso |
 | Terre | `environment/trees/oak`, `environment/rocks/frost`, `environment/ores/frost`, `rocks/limestone/rock_limestone_cliff` | quercia, spoglia e ceppo; roccia e cristalli di gelo; rupe |
 | Luoghi | `environment/props/beacon`, `/runestone`, `/sack` | falò di segnale, pietra incisa, sacco della morte |
 | Base | `environment/buildings/hearth`, `/tannery`, `/furniture`, `/raid` | focolare, conceria, incudine, arredi e trofei, corno e sette stendardi |

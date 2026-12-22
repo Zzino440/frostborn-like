@@ -122,7 +122,7 @@ def leaf(name, side):
     # il ferro del cardine
     for z in (0.42, 1.78):
         p.lathe([(0.045, z - 0.09), (0.045, z + 0.09), (0.001, z + 0.1)], 7, plain(0.9, 0.6), mat="iron", at=(side * 0.0, -0.03, 0))
-    return p.done(shade=1.35, reach=0.3)
+    return p.done(shade=0.7, reach=0.12)       # le tavole hanno solo gli spigoli: un'ombra larga le annerirebbe tutte
 
 
 def build():

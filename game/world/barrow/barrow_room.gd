@@ -275,7 +275,7 @@ func _cap(cell: Vector2i) -> void:
 	var c := at(cell)
 	var open := func(x: int, z: int) -> bool: return cells.has(cell + Vector2i(x, z)) and not is_solid(cell + Vector2i(x, z))
 	if open.call(0, -1) or open.call(0, -2) or (open.call(1, -1) and not open.call(1, 0)) or (open.call(-1, -1) and not open.call(-1, 0)) \
-			or cells.get(cell + EAST) == "X" or cells.get(cell + WEST) == "X":       # lì accanto comincia il bordo della stanza dopo
+			or [EAST, WEST, SOUTH + EAST, SOUTH + WEST].any(func(way: Vector2i) -> bool: return cells.get(cell + way) == "X"):       # lì accanto comincia il bordo della stanza dopo
 		c.y -= 2.9
 	_black.set_normal(Vector3.UP)
 	_black.set_color(Color(0, 0, 0, 1))
