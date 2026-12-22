@@ -138,11 +138,12 @@ func _step(step: HearthLevelData) -> Control:
 	return panel
 
 
-## Dove si trova quello che manca («Argento del tumulo · Tumuli dei re»): al massimo due righe, una se c'è anche il re.
+## Dove si trova quello che manca («Argento del tumulo · Tumuli dei re»): una riga a materiale, al massimo due se c'è anche
+## il re. Quello che si crea (assi, lingotti) non ne ha.
 func _where(step: HearthLevelData) -> Array[Control]:
 	var out: Array[Control] = []
 	for item: ItemData in step.cost:
-		if item.found != "" and Hearth.owned(item, _player) < step.cost[item] and out.size() < (2 if step.king == &"" else 1):
+		if item.found != "" and Hearth.owned(item, _player) < step.cost[item] and out.size() < (3 if step.king == &"" else 2):
 			out.append(_wrapped("%s · %s" % [item.display_name, item.found]))
 	return out
 
