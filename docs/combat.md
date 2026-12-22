@@ -7,7 +7,9 @@ Come si combatte, oltre alle basi di `gameplay.md` («Combattimento: basi», «B
 
 - Pulsante tondo a sinistra di Attacco, **Maiusc** su PC. Rotola di 3,3 m in mezzo secondo verso il joystick; a joystick fermo si allontana dal bersaglio agganciato, senza bersaglio va dove guarda.
 - **0,35 s senza danni** dall'inizio, torna in 1,2 s (Ehwaz: 0,8). Muri e massi la fermano.
-- Interrompe un colpo d'arma o d'attrezzo prima dell'impatto, un canto, un boccone. Non interrompe la raccolta da terra.
+- Interrompe un colpo d'arma o d'attrezzo prima dell'impatto, un canto, un boccone. La raccolta da terra solo dopo la presa.
+- **Comandi che tornano subito** (2026-12-22, da provare): finito lo spostamento (0,5 s), se il joystick è mosso o Attacco è premuto la coda della capriola si lascia; altrimenti la clip finisce (~0,65 s).
+- **Tocco in anticipo**: chiesta quando non si può (ricarica, raccolta in corso) resta valida 0,25 s (`DODGE_MEMORY`) e parte appena può. Si dimentica con la morte, i comandi fermi, un pannello aperto o i comandi lasciati.
 - Numeri: costanti `DODGE_*` in `player.gd`. Clip: `tools/godot/bake_roll.gd`.
 
 ## Galdr
@@ -31,8 +33,32 @@ Tutte in `game/systems/combat/battle_runes.gd` (figlio del PG): il colpo dato ch
 
 - `ActionData.weight` (0–1: lancia 0,2, spada 0,4, ascia da guerra 1) decide quanto si sposta chi prende il colpo e quanto si muove la camera. Con un'arma pesante un nemico comune resta fermo 0,22 s (il suo colpo va a vuoto); uno forte si sposta la metà, un re mai.
 - Colpi speciali delle rune (da ×1,5): numero grande e dorato, tonfo, fermo immagine più lungo. Un nemico forte o un re che cade: un attimo di rallentatore.
+- **Un fermo più corto non tronca quello in corso** (`Melee.hitstop`, 2026-12-22): prima il fermo dell'arma arrivava subito dopo il rallentatore del nemico forte e lo spegneva dopo 0,05 s.
 - Colpiti: camera spinta dalla parte opposta, vibrazione, freccia rossa sul bordo se chi ha colpito è fuori dallo schermo. Sotto un quarto di vita il bordo dello schermo pulsa di rosso (`fight_feedback.gd`: una cornice, niente disegni a tutto schermo).
 - Le scosse e la vibrazione tacciono se il giocatore le spegne (`Settings.camera_shake`, `Settings.vibration`).
+- **Attrezzi** (2026-12-22, da provare sul telefono): vibrazione leggera a ogni colpo (0,2), appena sentita prendendo da terra (0,08), forte all'ultimo colpo di un albero o di una roccia (0,6) con una spinta leggera della camera e un fermo immagine di 0,03 s. Il permesso Android lo accende `tools/godot/export_android.sh`.
+
+## Fruscio e scia dell'arma
+
+(2026-12-22, di Claude: suono da ascoltare e scia da approvare con F5.)
+
+- **Fruscio** (`ActionData.swing_sound`, `swing_at`): spada e lancia `blade_swing.tres`, ascia da guerra `heavy_swing.tres`, le stesse registrazioni dei nemici. `swing_at` è il secondo della clip in cui parte: il file ha il massimo a metà (~0,16 s la lama, ~0,31 s l'ascia), che cade ~0,04 s prima dell'impatto. A -10 dB (`Player.SWING_VOLUME`). Una schivata prima lo annulla. La regola resta: **il suono del colpo lo porta il bersaglio**; il fruscio è il movimento e si sente anche a vuoto.
+- **Scia** (`game/systems/combat/weapon_trail.gd`): nastro fra impugnatura e punta del modello, da 0,15 s prima a 0,08 s dopo l'impatto, sfuma in 0,12 s. Acciaio chiaro con un po' del colore della rarità, d'oro col colpo speciale delle rune. La lancia (`ActionData.thrust`) lascia una striscia corta e dritta. Un disegno solo, senza luci né ombre; col fermo immagine si ferma; niente scia agli attrezzi.
+- La punta è l'estremo del modello più lontano dal `Grip` lungo il suo asse lungo: **un'arma nuova non chiede niente**, basta che il suo gesto abbia `impact_time`, `swing_sound` e `swing_at`.
+- `WeaponTrail.warm(parent, at)` disegna una scia ferma: la chiama la schermata di caricamento (`LoadingScreen._warm_fight`), così lo shader non si prepara al primo colpo di uno scontro.
+
+## Chi prende il colpo
+
+Tutto in `enemy.gd`, **solo aspetto**: non ferma, non ritarda e non annulla un attacco (quello lo fa solo il peso ≥ 0,8 su un comune, sopra). Costruito il 2026-12-22, da provare con F5.
+
+- **Contraccolpo**: il modello si piega via da chi colpisce di 12° (comune), 6° (forte), 2° (re), va in 0,04 s e torna in 0,16. Si somma alla pendenza del terreno (`_pose_model`): chi tocca la rotazione del modello passa di lì.
+- **Lampo** a 0,45 per 0,05 s, poi sfuma in 0,16. Il materiale sopra c'è solo mentre si vede.
+- **Effetto di colpo** (`hit_fx`, al massimo 17 particelle e quattro effetti vivi insieme; niente sangue): pelo per lupi e orso, schegge d'osso e polvere `hit_fx_bone` per draugr, guardie e il Senza Nome, faville e fili `hit_fx_cloth` per i predoni, ghiaccio per chi è di brina. Cacciatore e Fabbro senza, di proposito.
+- **Comune abbattuto**: polvere quando il corpo tocca terra (0,5 s) e, se l'ha ucciso il PG, fermo immagine di 0,03 s se non ne corre già uno più lungo. In pratica si nota coi galdr: con un'arma vale il suo, più lungo.
+- **Voce** `EnemyData.voice_pitch`: avviso, lamento, morte e verso da fermo più grossi o più acuti (capobranco 0,85, lupo di brina 1,08, capo dei predoni 0,9, arciere 1,06; Cacciatore 0,92, Fabbro 0,85, Gelido 1,0, Senza Nome 1,1). Mai i suoni dei colpi, montati a tempo col gesto.
+- **Botte a terra**: `slam_heavy.tres` (quattro varianti) per forti e re; il tonfo semplice resta all'orso.
+- Il primo scontro non scatta: la schermata di caricamento prepara prima questi effetti (`docs/optimization.md` → «Riscaldamento degli shader»).
+- Prova: `test_hits.gd` → `HITS ok`. Voci ed effetti sonori **da ascoltare**.
 
 ## Mangiare e curarsi
 

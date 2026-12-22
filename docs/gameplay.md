@@ -160,6 +160,13 @@ Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, ara
 
 ## Raccolta a mano (fatta il 2026-12-09)
 
+**Tenere premuto Raccogli** (2026-12-22, di Claude: **da confermare**). Tenendo premuto, a joystick fermo e senza niente a portata, il PG cammina da solo al nodo più vicino dello stesso genere di quello da cui è partito (stesso materiale, a mano o con l'attrezzo) entro 6 m e continua a raccogliere; l'anello crema è già sul prossimo.
+- **Si ferma** con joystick, pulsante lasciato, zaino pieno, attrezzo troppo debole, un nemico che dà la caccia, colpisce o marcia entro 10 m, mezzo secondo senza avvicinarsi. Dopo serve una pressione nuova.
+- **Nella base** niente ricresce: collega solo quello che si prende a mano, e un secondo albero o una seconda roccia non si toccano mai senza un'altra pressione, nemmeno se sono già a portata.
+- **Anche nelle zone** la stessa pressione non passa da sola a un altro genere di albero o roccia (dal pino al masso accanto), né apre contenitori o stazioni. Rami e sassi già a portata si prendono comunque, senza cambiare quello che cerca.
+- Mai verso l'uscita: lascia stare i nodi a meno di 4 m dal punto in cui si esce dalla mappa.
+- Codice: `Player._gather_dir` (come `_chase_dir`), distanza in `GATHER_WALK` (0 = spento). Prova: `test_gather_walk.gd`.
+
 **Anello di raccolta** (2026-12-18, richiesta dell'utente): attorno al nodo a portata del pulsante contestuale (albero, giacimento, ramo, sasso) un anello crema `#ece4d2` come la mano del pulsante Raccogli, tenue senza l'attrezzo giusto; misura presa dalla collisione (`TargetRing.diameter_around`), piegato sul terreno come quello del bersaglio (`Player._gather_ring`).
 
 Rami e sassi di calcare sparsi per la mappa, raccolti senza attrezzo con lo stesso pulsante contestuale di accetta e piccone (tasto E su PC); finiscono nello zaino. Decisioni dell'utente: ramo = Legno (`res_wood_base`) e sasso = Pietra (`res_stone_base`), gli stessi oggetti di pini e giacimenti; 1 unità a oggetto; sparsi ovunque a caso; l'icona della Pietra è il sasso (stesso modello a terra e nell'icona); l'icona del Legno no: è un solo tronchetto tagliato con la sezione tonda in vista (`res_wood_base_icon_v01`, scelta dell'utente; il ramo resta solo l'oggetto a terra).
@@ -172,6 +179,7 @@ Rami e sassi di calcare sparsi per la mappa, raccolti senza attrezzo con lo stes
   - **corpo**: vestiti che si piegano quando parte il gesto (`Player.pickup_body_sound`, il fruscio di stoffa dello Zaino, -12 dB);
   - **borsa**: 0,25 s dopo la presa il colpo morbido dei materiali dello Zaino (`pickup_bag_sound`, -4 dB): l'oggetto «entra nello zaino» col suono che ha nell'inventario.
   Volumi e ritardo sono export di `Player` (gruppo «Suoni della raccolta a mano»). La raccolta con gli attrezzi resta con colpo e detriti, senza borsa: ogni secondo sarebbe troppo. Sorgenti: pacchetto Darkworld, `tools/audio/export_pickup_candidates.py` (candidati, scelti dall'utente: ramo 11–15, sasso 2, 4, 8) e `build_pickup_sounds.py` (strati e livelli), `assets/third_party/darkworld/LICENSE.txt`.
+- **Lasciare il gesto** (2026-12-22, da provare): con l'oggetto già in mano (0,42 s) il joystick o una schivata lasciano il gesto e si riparte subito; a joystick fermo la clip dura sempre 0,9 s, com'era stata scelta. Vale anche per cadaveri e bauli; porte e stazioni finiscono il gesto a due mani.
 - **Modelli**: `assets/items/resources/wood/res_wood_base_model_v01.glb` (ramo, 0,9 m, in piedi nel file come gli attrezzi e sdraiato dalla scena) e `…/stone/res_stone_base_model_v01.glb` (sasso, 0,35 m). Nelle scene sono ingranditi (ramo ×1,25, sasso ×1,4): a misura reale dalla camera di gioco a 12 m quasi sparivano. Il ramo è curvo: steso con la curva verso l'alto poggiava solo sulle punte e al centro restava sollevato di 6–7,5 cm (l'utente lo vedeva sospeso); dal 2026-12-12 è girato di 225° sul suo asse e inclinato di 3°, così la curva sta di lato e poggia quasi tutto, entro 1–3 cm da terra (misurato). Inclinare rami e sassi come il terreno nella base non serviva (+1 cm al massimo), non fatto.
 - **Nella base** (64 m, dal 2026-12-14): 60 oggetti, metà rami e metà sassi (8 nel recinto), in `Props/Pickups` di `base.tscn`, mai dentro un tronco o una roccia. Si rifanno con `tools/godot/bake_base_draft.gd -- --pickups` (non tocca terreno, alberi e rocce).
 
@@ -197,6 +205,10 @@ Prima versione della base (roadmap 4 e 7 di `TODO.md`), decisa con l'utente il 2
 - **Formato nel salvataggio**: `base.pieces` = `{piece, cell, edge?, data}`; `data` è vuoto oggi e terrà il contenuto dei bauli (stesso formato delle caselle dello zaino) senza cambiare versione.
 - **Schermata**: `docs/ui.md` → "Costruzione".
 - **Prove headless**: `BasePlot` (casetta, regole, rimborso, ricarica) e giro completo in `main.tscn` (apri, piazza, smantella, chiudi, salvataggio su file di prova). Prova F5 fatta dall'utente (2026-12-16).
+
+### Suoni della costruzione (2026-12-22, da ascoltare)
+
+Posare, smantellare e potenziare hanno ognuno il suo suono (`game/ui/sounds/build_*.tres`, montati da `tools/audio/build_building_sounds.py` con ritagli CC0 già nel progetto): legno che si appoggia con uno o due colpetti (di pietra per i pezzi con `BuildPieceData.stone`: fucina, incudine, pietra delle rune), tonfo sordo con legni che cadono, colpetti che stringono e chiudono sul «fatto». Picco a −14 dB. Vibrazione breve quando si posa (20 ms), più lunga quando si potenzia (40).
 
 ### Livelli di pavimenti e muri (deciso con l'utente il 2026-12-18)
 
@@ -263,9 +275,9 @@ Più tipi di materiale, non più quantità (`docs/balance.md` → «Profondità,
 
 **Come è fatto** (2026-12-19; icone e modelli fatti lo stesso giorno; prove headless passate, provata con F5 dall'utente il 2026-12-19):
 - **Oggetti** in `data/items/resources/` (`res_fiber_base`, `res_berry_base`, `res_bone_base`, `res_rope_base`, `res_resin_base`, `res_scrap_iron_base`, `res_leather_strip_base`, `res_cloth_base`, `res_nail_iron_base`) e nella cartella nuova `data/items/consumables/` (`con_salve_base` cura 15, `con_bandage_base` cura 50: campo `heal`, cura subito; nello Zaino il pulsante dice «Usa», non «Mangia»). Icone v01 dal concept (2026-12-19), senza modello 3D; le bende hanno la croce rossa sulla fascia (scelta dell'utente).
-- **Raccolta a mano**: ciuffo di fibre `game/world/pickup/pickup_fiber.tscn` e cespuglio di bacche `pickup_berry_bush.tscn` (`ResourceNode`, 1 tocco, 2 pezzi; suono dei rami). Ingranditi il 2026-12-21 (si vedevano poco, confronto con screenshot dalla camera): ciuffo e cespuglio di bacche ×2 (~0,75 × 1,27 m e ~1,43 × 0,73 m), cespuglio decorativo `plant_bush.tscn` ×1,75 (~2,3 × 1,2 m; a ×2 copriva troppo); collisione (e quindi cerchio di raccolta) e `metadata/radius` scalati uguale. Nelle zone da `ZoneProps.extra_pickups` / `extra_pickup_counts`, con le regole dei rami e sassi: bosco di pini 8–12 ciuffi e 2–4 cespugli, Pietraia 4–6 e 0–2. Nella base 20 ciuffi a 1,5–4 m dai pini (dove crescono le felci) e 6 cespugli, più 3 ciuffi e 1 cespuglio nel recinto: `bake_base_draft.gd -- --fibers` (nodi `Fiber…`, `Berry…`, `PlotFiber…`, `PlotBerry…`), aggiunti senza rifare rami e sassi, perché il salvataggio riconosce i raccoglibili dalla posizione.
+- **Raccolta a mano**: ciuffo di fibre `game/world/pickup/pickup_fiber.tscn` e cespuglio di bacche `pickup_berry_bush.tscn` (`ResourceNode`, 1 tocco, 2 pezzi; suono dei rami). Ingranditi il 2026-12-21 (si vedevano poco, confronto con screenshot dalla camera): ciuffo e cespuglio di bacche ×2 (~0,75 × 1,27 m e ~1,43 × 0,73 m), cespuglio decorativo `plant_bush.tscn` ×1,75 (~2,3 × 1,2 m; a ×2 copriva troppo); collisione (e quindi cerchio di raccolta) e `metadata/radius` scalati uguale. Nelle zone da `ZoneProps.extra_pickups` / `extra_pickup_counts`, con le regole dei rami e sassi: bosco di pini 10–14 ciuffi e 7–10 cespugli, Pietraia 8–11 e 6–8 (dal 2026-12-22, richiesta dell'utente: nelle terre verdi si trova sempre di che curarsi, prima erano 2–4 e 0–2), con almeno due per tipo entro 15 m dall'arrivo (`ZoneProps.extra_near`). Nella base 20 ciuffi a 1,5–4 m dai pini (dove crescono le felci) e 6 cespugli, più 3 ciuffi e 1 cespuglio nel recinto: `bake_base_draft.gd -- --fibers` (nodi `Fiber…`, `Berry…`, `PlotFiber…`, `PlotBerry…`), aggiunti senza rifare rami e sassi, perché il salvataggio riconosce i raccoglibili dalla posizione.
 - **Lupo**: `EnemyData.chance_drops` (oggetto → probabilità, 1 pezzo), tirato alla morte su una copia del bottino. Lupo: pelle, carne, **2 ossa**, **fune al 40%**.
-- **Bauli delle rovine**: bosco di pini assi 2–4 + resina 1–2 al 60%; Pietraia assi 2–4, strisce di pelle 2–3 al 40% (al posto del cuoio), rottami 2–4 al 45%, lingotto al 15% (`docs/balance.md` → «Bottino delle rovine»).
+- **Bauli delle rovine** (rifatti il 2026-12-22 → `docs/world.md` → «Bauli»; fino ad allora): bosco di pini assi 2–4 + resina 1–2 al 60%; Pietraia assi 2–4, strisce di pelle 2–3 al 40% (al posto del cuoio), rottami 2–4 al 45%, lingotto al 15% (`docs/balance.md` → «Bottino delle rovine»).
 - **Stazioni**: il banco fa anche strisce di pelle (1 cuoio → 3, 45 s); la fucina fa anche chiodi (1 lingotto + 1 legna → 4, 90 s) e lingotto dai rottami (4 rottami + 1 legna, 90 s): la ricetta la sceglie il materiale messo sopra. **Telaio** `build_loom` (terza stazione a caselle, senza legna): 2 fibre → 1 tessuto in 10 s; si crea nel Crafting e si piazza dalla linguetta Arredi (modello segnaposto: il banco stirato).
 - **Crafting a mano** (pannello C): fune, unguento, bende, telaio in più; costi riscritti di baule, banco, fucina (con 2 minerale di ferro), attrezzi e spada di ferro (con chiodi e strisce), muri di assi (con 1 chiodo). Numeri in `docs/balance.md` → «Numeri».
 - **Prova**: `tools/godot/test_materials.gd` → `MATERIALS ok`.
@@ -289,7 +301,7 @@ Il passo che dà progressione al giro: ferro e pelle servono a qualcosa, la base
 | Usura | Decisa il 2026-12-18, da costruire: si rompe e si rifà, ~10 volte il suo costo (→ `docs/balance.md`) | consumo continuo di risorse | se rifare annoia |
 | Asset | Fatti il 2026-12-18: modelli di banco e fucina (Meshy), fuoco e suoni; icone di assi, cuoio e lingotto dal concept; piccone e accetta di ferro (Meshy) con l'accento del livello ferro (bronzo + grip rosso scuro) | prima il giro che funziona | — |
 
-Costi e tempi: tarati col metodo di `docs/balance.md` (2026-12-18; prima erano assunti e bassi per le prove); al massimo 20 pezzi per casella; livello 2 di muri e pavimenti in assi.
+Costi e tempi: tarati col metodo di `docs/balance.md` (2026-12-18; prima erano assunti e bassi per le prove); al massimo 20 pezzi per casella (banco e telaio 40 dal focolare 4, 2026-12-22); livello 2 di muri e pavimenti in assi.
 
 ### Secondo ingrediente e livelli (2026-12-22)
 
@@ -324,7 +336,7 @@ Fatto (2026-12-21): `BuildPieceData.unlock_tier` (gradino; banco 1, fucina 2, co
 Come è fatto (scelte tecniche):
 - **Livello come numero nei dati**: `ItemData.tool_tier` sull'attrezzo e `ResourceNode.tier` sul nodo, più la famiglia dell'attrezzo; scartato un elenco di attrezzi ammessi per nodo, che crescerebbe a ogni variante.
 - **Stazioni a tempo assoluto**: si salva l'ora d'inizio del prodotto in corso e i prodotti fatti si calcolano quando si apre o si carica la base; scartato un timer che scorre a ogni frame, che si fermerebbe con la base non caricata. Materiale e legna si consumano a prodotto finito; ferma (manca qualcosa, pronti pieni o con un altro prodotto) non accumula tempo. Salvataggi con la coda di prima: gli ingredienti già pagati tornano nelle caselle.
-- **Stazione a caselle** (2026-12-18): `CraftingStation` ha `recipes` (una per materiale), `fuel` (fucina: legno; banco: niente), caselle `material`/`fuel_slot` (massimo `slot_cap` 20) e l'uscita (`LootContainer` da una casella); `RecipeData.queued` = si lavora nelle caselle. Sblocco del ferro: `SaveGame.has_built("build_<station>")`, che guarda la base viva o quella ricordata (vale anche in zona). Banco: sega e pialla suonano a pannello aperto mentre lavora (non c'è più la barra). Pannello `game/ui/station/`, prova `test_stations.gd`.
+- **Stazione a caselle** (2026-12-18): `CraftingStation` ha `recipes` (una per materiale), `fuel` (fucina: legno; banco: niente), caselle `material`/`fuel_slot` (massimo `cap()`: `slot_cap` 20, `big_cap` 40 a banco e telaio dal focolare 4) e l'uscita (`LootContainer` da una casella); `RecipeData.queued` = si lavora nelle caselle. Sblocco del ferro: `SaveGame.has_built("build_<station>")`, che guarda la base viva o quella ricordata (vale anche in zona). Banco: sega e pialla suonano a pannello aperto mentre lavora (non c'è più la barra). Pannello `game/ui/station/`, prova `test_stations.gd`.
 - **Stazione = campo della ricetta** (`RecipeData.station`): una ricetta nuova è solo un `.tres`.
 
 **Fatto (2026-12-18, prova headless `tools/godot/test_stations.gd` → `STATIONS ok`; provato su PC e telefono, detto dall'utente il 2026-12-18)**:
@@ -346,11 +358,25 @@ Come nei survival mobile del genere: banco, fucina e baule non si pagano piazzan
 
 ## Creare coi materiali dei bauli e migliorare un pezzo (2026-12-22)
 
-- **Bauli della base**: dentro il recinto il Crafting conta anche i materiali dei bauli (`Supplies`, `game/systems/crafting/`); si prende prima dallo zaino, poi da lì. Fuori dal recinto no: in zona conta quello che si ha addosso. Le caselle delle stazioni e i bauli delle rovine non contano.
+- **Bauli della base**: a casa tutto conta anche i materiali dei bauli → «Il magazzino della base» qui sotto.
 - **Migliorare**: dal secondo grado un vestito o un'arma si fa col pezzo di prima. Si cerca nello zaino, poi nei bauli, infine **addosso o in mano**: in quel caso il pezzo nuovo prende il suo posto (`Crafting.craft_for`), non serve posto nello zaino, e la scheda lo dice prima («Migliora quello che hai addosso»). Di armi e attrezzi va via il più consumato; quello nuovo è intero.
 - **Primo pezzo**: se il posto è vuoto, un vestito appena fatto si indossa da solo e un'arma va in mano.
 - **Cosa apre una ricetta** (`CraftingPanel.why_closed`, in quest'ordine): il livello di Fama (`RecipeData.level`), la stazione (`station`; per le ricette del fuoco, il focolare acceso) e, per gli arredi, il gradino del focolare che li lascia mettere giù (`BuildPieceData.unlock_tier`): non si spendono materiali per un arredo che poi resta nello zaino.
 - Prova headless: `tools/godot/test_gear.gd`.
+
+## Il magazzino della base (richiesta dell'utente del 2026-12-22)
+
+I bauli della base valgono come un magazzino solo: non si passa più di baule in baule a cercare la roba. La gestione resta (posti contati, bauli da costruire e da ingrandire, scelta di cosa portarsi dietro), sparisce il giro a vuoto. Dettagli decisi da Claude, da provare con F5.
+- **Una sola porta**, `Supplies` (`game/systems/crafting/supplies.gd`): Crafting (anche paiolo, incudine, pietra delle rune), Costruzione, stazioni, focolare, gente e mercante contano e prendono da lì. **Prima lo zaino, poi i bauli.** Chi aggiunge un costo nuovo usa `Supplies.count` e `Supplies.take`, mai lo zaino da solo.
+- **Solo da casa**: dentro il recinto o a un passo fuori (2 m, per le stazioni sul bordo). In zona conta quello che si ha addosso. Le caselle delle stazioni e i bauli delle rovine non sono magazzino.
+- **Costruzione**: pezzi e potenziamenti si pagano coi bauli; un arredo che sta in un baule si piazza da lì. Smantellando, quello che non entra nello zaino va nei bauli; se non c'è posto da nessuna parte non si smantella.
+- **Stazioni**: la fila «Nei bauli» mostra quello che la stazione prende; si carica senza passare dallo zaino. A zaino pieno il ritiro e il materiale ripreso vanno nei bauli.
+- **Deposita**: un tocco (sull'HUD quando si è a casa carichi, nello Zaino aperto a casa e nel Magazzino) manda ai bauli **risorse e materiali**, prima sulle pile già iniziate, poi dove c'è posto, partendo dal baule che ha già quell'oggetto. Attrezzi, armi, vestiti, cibo, cure e arredi restano addosso. L'avviso dice quanti pezzi, e quanti non ci stavano. Mai in automatico: decide il giocatore.
+- **Magazzino**: schermata con tutto quello che c'è nei bauli, per tipo (`Supplies.type_of`: Risorse, Lavorati = quello che nasce da una ricetta, Cibo e cure, Attrezzi e armi, Vestiti e zaini, Arredi) → `docs/ui.md` → «Magazzino». Riprendendo, si svuotano prima le pile piccole; degli attrezzi si prende il più intero.
+- **Non cambia**: 20 posti a baule, numero massimo dal focolare, bauli veri da aprire, riempire a mano e svuotare prima di smantellarli. Formato del salvataggio uguale.
+- **Venduto a zaino pieno**: l'argento va nei bauli; a terra solo se non c'è posto nemmeno lì.
+- **Tocchi** per «torno carico, deposito, carico il banco, ritiro le assi, costruisco un muro»: 11, contati dalla prova (1 per il deposito).
+- Prove headless: `tools/godot/test_storehouse.gd` (`STOREHOUSE ok`) e `test_storehouse_hard.gd` (`STOREHOUSE HARD ok`: mosse a caso con poco posto, usura, due stazioni, morte, salvataggio, giro intero coi tocchi veri).
 
 ## Mai bloccati nella base (scelta dell'utente del 2026-12-18)
 
@@ -424,6 +450,7 @@ Dal focolare 2, accanto al fuoco c'è un corno. Il giocatore lo suona **quando �
 
 - Il fuoco regge 40 colpi. Vita dei nemici: 40% di quella delle terre, più 7% a livello (`Raid.LIFE`, `LIFE_STEP`). Tarato col giocatore automatico: alla Forza consigliata e con dieci fra cibi e cure 24 vittorie su 28, spesso tirate; con sei soltanto 8 su 21: le scorte contano, perché la vita non torna da sola. Al massimo sei nemici insieme. Chi marcia va al focolare; due alla volta lasciano la strada per il giocatore.
 - **I muri servono davvero**: fermano finché reggono (`BuildPieceData.toughness`), i nemici cercano il varco o il punto più debole (`RaidWalls`). Finito l'assalto tornano su da soli, gratis, e nel salvataggio la base non cambia mai.
+- **Vinto**: il fuoco riprende forza col suono del focolare che cresce, piano (`RaidMood.won`, da ascoltare).
 - **Non si perde niente**: fuoco spento o giocatore caduto = se ne vanno, si riprova. Uscire dalla base lo chiude, e prima il gioco chiede.
 - Premio: la prima volta uno stendardo da appendere e Fama; poi Fama e un baule di materiali, più ricco con più fiamme accese. Una vittoria per ritorno.
 - Prova: `test_raid.gd`. Scartati: assalti a sorpresa o a orologio, muri da riparare, bauli rubati. Rimandati: pali aguzzi, obiettivo della saga dedicato.

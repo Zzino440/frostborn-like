@@ -38,8 +38,8 @@ func _init() -> void:
 
 
 ## `extra` = quanto alone (fiamma) o su quanti metri si sparge (braci, pulviscolo). Ritorna il numero con cui cambiarne la forza.
-func put(kind: Kind, where: Vector3, size: Vector2, color: Color, level := 1.0, extra := 0.0, grain := randf()) -> int:
-	_items.append([Transform3D(Basis.from_scale(Vector3(size.x, size.y, 1.0)), where), color, Color(kind, grain, level, extra)])
+func put(kind: Kind, where: Vector3, size: Vector2, color: Color, level := 1.0, extra := 0.0, grain := randf(), stands := false) -> int:
+	_items.append([Transform3D(Basis.from_scale(Vector3(size.x, size.y, 2.0 if stands else 1.0)), where), color, Color(kind, grain, level, extra)])
 	if not _stale:
 		_stale = true
 		_fill.call_deferred()
@@ -47,9 +47,9 @@ func put(kind: Kind, where: Vector3, size: Vector2, color: Color, level := 1.0, 
 
 
 ## Il nero che una torcia lascia sul muro: `out` = verso cui guarda il muro.
-func stain(where: Vector3, out: Vector3, size: Vector2, level: float) -> void:
+func stain(where: Vector3, out: Vector3, size: Vector2, level: float, stands := false) -> void:
 	put(Kind.SOOT, where, size, Color.BLACK, level)
-	_items[-1][0] = Transform3D(Basis(out.cross(Vector3.UP).normalized() * size.x, Vector3.UP * size.y, out), where)
+	_items[-1][0] = Transform3D(Basis(out.cross(Vector3.UP).normalized() * size.x, Vector3.UP * size.y, out * (2.0 if stands else 1.0)), where)
 
 
 ## Scintille e fumo di una fiamma: si accendono e si spengono con lei.

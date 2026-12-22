@@ -24,6 +24,10 @@
 [ext_resource type="PackedScene" path="res://game/ui/saga/saga_panel.tscn" id="saga_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/hearth/hearth_panel.tscn" id="hearth_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/trader/trader_panel.tscn" id="trader_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/storehouse/storehouse_panel.tscn" id="storehouse_panel"]
+[ext_resource type="Script" path="res://game/ui/hud/storehouse_button.gd" id="storehouse_button"]
+[ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_chest_base_icon_v01.svg" id="chest_icon"]
 [ext_resource type="PackedScene" path="res://game/ui/raid/raid_panel.tscn" id="raid_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/raid/raid_bar.tscn" id="raid_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/theme/ask_dialog.tscn" id="ask_dialog"]
@@ -40,6 +44,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/hud/boss_bar.tscn" id="boss_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/announcer.tscn" id="announcer"]
 [ext_resource type="Script" path="res://game/ui/hud/hint_bubble.gd" id="hint_bubble"]
+[ext_resource type="PackedScene" path="res://game/ui/hud/homecoming.tscn" id="homecoming"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -295,6 +300,12 @@ offset_right = -32.0
 offset_bottom = 180.0
 grow_horizontal = 0
 
+[node name="TargetBar" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("11")
+
 [node name="Play" type="Control" parent="Root"]
 layout_mode = 1
 anchors_preset = 15
@@ -337,6 +348,48 @@ focus_mode = 0
 theme_type_variation = &"HudIcon"
 icon = ExtResource("hero_icon")
 icon_alignment = 1
+
+[node name="Storehouse" type="Button" parent="Root/Play"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -664.0
+offset_top = -94.0
+offset_right = -592.0
+offset_bottom = -22.0
+grow_horizontal = 0
+grow_vertical = 0
+tooltip_text = "Magazzino [M]"
+focus_mode = 0
+theme_type_variation = &"HudIcon"
+icon = ExtResource("chest_icon")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("storehouse_button")
+
+[node name="StashNow" type="Button" parent="Root/Play/Storehouse"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(136, 56)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -68.0
+offset_top = -64.0
+offset_right = 68.0
+offset_bottom = -8.0
+grow_horizontal = 2
+tooltip_text = "Le risorse vanno nei bauli; attrezzi, armi, vestiti, cibo e cure restano addosso"
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Deposita"
+script = ExtResource("roomy")
 
 [node name="SagaTracker" parent="Root/Play" instance=ExtResource("saga_tracker")]
 unique_name_in_owner = true
@@ -386,11 +439,9 @@ layout_mode = 2
 theme_type_variation = &"NameLabel"
 theme_override_font_sizes/font_size = 20
 
-[node name="TargetBar" type="VBoxContainer" parent="Root"]
+[node name="Homecoming" parent="Root/Play" instance=ExtResource("homecoming")]
 unique_name_in_owner = true
-layout_mode = 0
-mouse_filter = 2
-script = ExtResource("11")
+layout_mode = 1
 
 [node name="Cheat" type="Button" parent="Root"]
 unique_name_in_owner = true
@@ -451,6 +502,10 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="TraderPanel" parent="Root" instance=ExtResource("trader_panel")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="StorehousePanel" parent="Root" instance=ExtResource("storehouse_panel")]
 unique_name_in_owner = true
 layout_mode = 1
 

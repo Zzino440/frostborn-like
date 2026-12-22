@@ -17,11 +17,15 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 
 - [ ] **Giocarla con F5 e sul telefono**: nessuno l'ha ancora fatto. Prestazioni di terre nuove, tumuli e assalto mai misurate (skill `prestazioni-telefono`).
 - [ ] **Sentire i suoni** e **approvare gli asset** fatti in autonomia (`art/catalog.md`, voci «da approvare»).
+- [ ] **Chi prende il colpo e costruzione con peso** (2026-12-22): provare con F5 contraccolpo, lampo e particelle; ascoltare voci, botte a terra, suoni della costruzione e dell'assalto vinto; sul telefono la durata del caricamento e il primo scontro (`docs/combat.md` → «Chi prende il colpo», `docs/optimization.md`).
 - [ ] **Confermare le scelte**: sezioni «Decisioni (di Claude…)» di `docs/progression.md`, `docs/dungeon.md`, `docs/folk.md`.
+- [ ] **Mano del giocatore** (2026-12-22): da provare con F5 e sul telefono scia e fruscio delle armi (`docs/combat.md` → «Fruscio e scia dell'arma»), vibrazione, schivata in anticipo, raccolta lasciata col joystick; **da confermare** il cammino da solo tenendo premuto Raccogli (`docs/gameplay.md` → «Tenere premuto Raccogli»).
 - [ ] **Assalto, seguito** (tarato col giocatore automatico il 2026-12-22): pali aguzzi e obiettivo della saga rimandati.
 - [ ] **Extra non cominciati**: cucciolo che accompagna, presagi sulla mappa del mondo, orto.
 - [ ] **Crash raro del motore** (segnale 11), solo nelle prove accelerate: 4 volte su circa 800 lanci. Due tracce complete sono identiche: è il filo dell'audio di Godot, che legge i volumi di un suono mentre il gioco li cambia; il motore butta i dati vecchi un fotogramma dopo, e nelle prove un fotogramma dura circa un millisecondo. A velocità normale è molto meno probabile, ma non escluso: se succede in gioco, salvare il log.
-- [ ] **Baule irraggiungibile, raro**: `test_zones` una volta ha trovato nella Foresta cupa un baule chiuso da ciò che ha attorno; quattro giri dopo tutti buoni.
+- [ ] **Magazzino della base** (2026-12-22, `docs/gameplay.md` → «Il magazzino della base»): da provare con F5; riportare sul canvas la schermata Magazzino, i pulsanti nello Zaino, la fila «Nei bauli» delle stazioni, l'icona e il pulsante «Deposita» sull'HUD.
+- [ ] **Bauli delle terre** (rifatti il 2026-12-22 → `docs/balance.md` → «Bottino delle rovine», `docs/world.md` → «Bauli»): provarli con F5 (quanti, quanto valgono, si riconoscono i tre tipi?), ascoltare i suoni della prima apertura (monete e ciotola), misurare sul telefono.
+- [x] **Baule irraggiungibile, raro**: era un albero nel varco di una rovina. Dal 2026-12-22 davanti a ogni baule resta sgombro (`ZoneProps._ways`); 146 visite di fila tutte buone.
 - `test_enemy_detour.gd` fallisce circa una volta su dieci (ostacolo da 2,2–2,3 m: il nemico resta fermo dietro); era così già prima. Da guardare l'aggiramento degli ostacoli larghi (`Enemy._detour`).
 
 ## Urgente

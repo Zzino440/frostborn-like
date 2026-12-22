@@ -9,6 +9,7 @@ const MARK := preload("res://data/map_icons/map_icon_raid.tres")
 const WAR_CRY := preload("res://game/world/enemies/sounds/war_horn.tres")
 const LAUGH := preload("res://game/world/enemies/sounds/raider_effort.tres")
 const STRUCK := preload("res://game/world/enemies/sounds/fire_burst.tres")
+const WON := preload("res://assets/third_party/freesound/progress/hearth_raise.ogg")   ## il fuoco che riprende forza
 const COLD_SUN := Color(0.72, 0.84, 1.0)       ## verso dove si sposta il sole…
 const COLD_AIR := Color(0.44, 0.55, 0.7)       ## …e la luce ambiente
 const COLD := 0.55                             ## di quanto
@@ -75,6 +76,7 @@ func hearth_struck(at: Vector3) -> void:
 
 func won() -> void:
 	calm()
+	_play(WON, (get_parent() as Raid).plot.hearth.global_position, -9.0, 1.0)
 
 
 ## Risata: quattro colpi di voce che scendono, da chi è rimasto.

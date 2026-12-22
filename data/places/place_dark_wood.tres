@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="12"]
 [ext_resource type="Resource" path="res://data/items/resources/res_fiber_base.tres" id="13"]
 [ext_resource type="Texture2D" path="res://assets/ui/world_map/previews/ui_preview_dark_wood_v01.png" id="preview"]
+[ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="r_meat_wolf"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r_scrap_iron_base"]
 
 [resource]
 script = ExtResource("1")
@@ -16,7 +18,7 @@ title = "Bosco cupo"
 description = "Pini vecchi, così fitti che a terra fa sera. In mezzo crescono le querce: il loro legno è duro, ci vuole un'accetta di ferro. Dove vedi fumo ci sono i predoni."
 map_scene = ExtResource("2")
 preview = ExtResource("preview")
-resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
+resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("r_meat_wolf"), ExtResource("r_scrap_iron_base")])
 difficulty = 2
 kind = 1
 kings_needed = 1

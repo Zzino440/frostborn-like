@@ -49,6 +49,7 @@ func _run() -> void:
 
 	_data()
 	await _locked(hud)
+	await _news_and_rows()
 	await _upgrades()
 	await _chests()
 	await _tools()
@@ -122,6 +123,103 @@ func _locked(hud: Node) -> void:
 	_check(_panel.why_closed(_recipe("wear_coat_runekeeper")) == "Serve la pietra delle rune", "col livello ma senza stazione: «Serve la pietra delle rune»")
 
 
+## 2b. Un pezzo più debole di quello addosso non è «Nuova»; quattro funi con un ordine solo; un tocco sulla barra ferma dopo
+## quella in corso; «Torna a: …» dopo un ingrediente toccato.
+func _news_and_rows() -> void:
+	var hat := _recipe("wear_helmet_hunter")
+	_level(5)
+	_panel._seen.erase(_panel._key(hat))
+	_wear("", "")
+	_check(_panel._is_new(hat), "a testa nuda il berretto da cacciatore è «Nuova»")
+	_wear("studded", "sword_steel")
+	_check(not _panel._is_new(hat) and not _panel._is_new(_recipe("weapon_spear_bone")), "con l'elmo borchiato e la spada, berretto e lancia d'osso no")
+	_wear("", "")
+	var told := [-1]
+	var hear := func(count: int) -> void: told[0] = count
+	_panel.news_changed.connect(hear)
+	_bag({load("res://data/items/wear/wear_helmet_studded.tres"): 1})
+	_check(not _panel._is_new(hat) and told[0] == _panel._news(), "elmo più forte nello zaino: il numero sul pulsante si aggiorna subito")
+	_panel.news_changed.disconnect(hear)
+
+	var rope := _recipe("res_rope_base")
+	var fiber: Resource = load("res://data/items/resources/res_fiber_base.tres")
+	var each: int = rope.ingredients[fiber]
+	_bag({fiber: each * 4 + 1})
+	await _panel.open_recipe(rope)
+	_check(_panel.get_node("%Amount").visible, "fune: ci sono − e +")
+	for i in 6:
+		_panel._change_amount(1)
+	_check(_panel._amount == 4 and _panel.get_node("%More").disabled, "al massimo 4, quante ne danno le fibre")
+	await _craft(rope)
+	_check(_count(rope.result) == 4 and _count(fiber) == 1 and _panel._amount == 1, "4 funi con un ordine solo")
+
+	_bag({fiber: each * 4})
+	await _frames(1)
+	for i in 3:
+		_panel._change_amount(1)
+	_panel._on_craft()
+	while _count(rope.result) < 1:
+		await process_frame
+	_check(_count(fiber) == each * 3, "le fibre se ne vanno una fune alla volta")
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	_panel._on_bar_input(tap)
+	while _panel._crafting:
+		await process_frame
+	_check(_count(rope.result) == 2 and _count(fiber) == each * 2, "fermata a metà: due funi, il resto delle fibre c'è ancora")
+
+	_bag({fiber: each * 4})
+	await _frames(1)
+	_panel._change_amount(1)
+	_panel._on_craft()
+	_level(9)   # un livello salito a metà della fila
+	while _panel._crafting:
+		await process_frame
+	_check(_panel._drawn == str([_panel._category, _panel.recipes.map(_panel.why_closed)]), "livello salito a metà: a fila finita l'elenco è rifatto")
+	_level(5)
+
+	_bag({fiber: each * 4})
+	await _frames(1)
+	_panel._change_amount(1)
+	_panel._on_craft()
+	while _count(rope.result) < 1:
+		await process_frame
+	for slot in _player.inventory.slots.size():   # lo zaino si riempie mentre la seconda è in corso
+		if _player.inventory.slots[slot].item == null or _player.inventory.slots[slot].item == rope.result:
+			_player.inventory.slots[slot].item = load("res://data/items/tools/tool_axe_base.tres")
+			_player.inventory.slots[slot].quantity = 1
+	while _panel._crafting:
+		await process_frame
+	_check(_count(fiber) == each * 3 and _count(rope.result) == 0, "zaino pieno a metà: si ferma e le fibre restano")
+
+	_bag({})
+	var user: Resource = null
+	for recipe in _panel.recipes:
+		if recipe.ingredients.has(rope.result) and _panel.why_closed(recipe) == "":
+			user = recipe
+	await _panel.open_recipe(user)
+	_check(not _panel.get_node("%TrailBack").visible, "scelta dalla griglia: niente «Torna a»")
+	_panel._ask(rope.result)
+	await _frames(2)
+	_check(_panel._shown[_panel._selected] == rope and _panel.get_node("%TrailBack").text == "Torna a: " + user.result.display_name, _panel.get_node("%TrailBack").text)
+	var tab: int = _panel._category
+	_panel._on_tab(0 if tab != 0 else 1)
+	_check(not _panel.get_node("%TrailBack").visible, "cambiata linguetta: «Torna a» sparisce")
+	_panel._on_tab(tab)
+	await _panel.open_recipe(user)
+	_panel._ask(rope.result)
+	await _frames(2)
+	_panel.get_node("%TrailBack").pressed.emit()
+	await _frames(2)
+	_check(_panel._shown[_panel._selected] == user and not _panel.get_node("%TrailBack").visible, "un passo indietro")
+	_level(24)
+
+
+func _count(item: Resource) -> int:
+	return _player.inventory.get_item_count(item)
+
+
 ## 3. Il pezzo vecchio diventa quello nuovo dov'è: addosso, in mano, nello zaino.
 func _upgrades() -> void:
 	var crafting: GDScript = load("res://game/systems/crafting/crafting.gd")
@@ -131,6 +229,9 @@ func _upgrades() -> void:
 	var rest: Dictionary = bracers.ingredients.duplicate()
 	rest.erase(old)
 	_bag(rest)
+	root.get_node("Saga").pin(bracers)
+	_check(root.get_node("Saga").pin_state().item == null, "segnati: i guanti addosso contano, non manca niente")
+	root.get_node("Saga").pin(null)
 	_check(crafting.craft_for(bracers, _player), "guanti borchiati: si fanno col paio che si ha addosso")
 	_check(_player.equipment.get_item(old.slot) == bracers.result and _player.inventory.get_item_count(old) == 0 and _used() == 0,
 			"il paio vecchio è diventato quello nuovo, materiali finiti")
@@ -258,7 +359,7 @@ func _level(level: int) -> void:
 
 func _craft(recipe: Resource) -> void:
 	_panel._on_craft()
-	var left := 600
+	var left := 1200
 	while _panel._crafting and left > 0:
 		left -= 1
 		await process_frame

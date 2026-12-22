@@ -9,6 +9,8 @@
 [ext_resource type="AudioStream" path="res://game/ui/crafting/craft_work_tap.tres" id="10"]
 [ext_resource type="AudioStream" path="res://game/ui/crafting/craft_done.tres" id="11"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
+[ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_back_base_icon_v01.svg" id="back"]
 
 [sub_resource type="Gradient" id="glow_gradient"]
 colors = PackedColorArray(1, 1, 1, 0.13, 1, 1, 1, 0)
@@ -193,10 +195,27 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="RecipeName" type="Label" parent="Panel/Content/Body/Detail/Box"]
+[node name="Name" type="HBoxContainer" parent="Panel/Content/Body/Detail/Box"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RecipeName" type="Label" parent="Panel/Content/Body/Detail/Box/Name"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
+text_overrun_behavior = 3
+
+[node name="TrailBack" type="Button" parent="Panel/Content/Body/Detail/Box/Name"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+icon = ExtResource("back")
+script = ExtResource("roomy")
 
 [node name="Facts" type="HFlowContainer" parent="Panel/Content/Body/Detail/Box"]
 unique_name_in_owner = true
@@ -241,6 +260,39 @@ focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 text = "Segna"
 
+[node name="Amount" type="HBoxContainer" parent="Panel/Content/Body/Detail/Box/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Less" type="Button" parent="Panel/Content/Body/Detail/Box/Buttons/Amount"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 64)
+layout_mode = 2
+tooltip_text = "Uno in meno"
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "−"
+script = ExtResource("roomy")
+
+[node name="AmountText" type="Label" parent="Panel/Content/Body/Detail/Box/Buttons/Amount"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+horizontal_alignment = 1
+
+[node name="More" type="Button" parent="Panel/Content/Body/Detail/Box/Buttons/Amount"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 64)
+layout_mode = 2
+tooltip_text = "Uno in più"
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "+"
+script = ExtResource("roomy")
+
 [node name="Craft" type="Button" parent="Panel/Content/Body/Detail/Box/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
@@ -256,12 +308,13 @@ visible = false
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
+mouse_filter = 0
 theme_type_variation = &"CraftProgress"
 max_value = 1.0
 show_percentage = false
 
-[node name="Label" type="Label" parent="Panel/Content/Body/Detail/Box/Buttons/Progress"]
+[node name="ProgressLabel" type="Label" parent="Panel/Content/Body/Detail/Box/Buttons/Progress"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

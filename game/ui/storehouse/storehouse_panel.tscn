@@ -1,0 +1,257 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/storehouse/storehouse_panel.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
+[ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="open"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="snd_material_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_tool_place.tres" id="snd_tool_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="snd_cloth_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_place.tres" id="snd_metal_place"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
+
+[sub_resource type="Gradient" id="veil_gradient"]
+colors = PackedColorArray(0.04, 0.055, 0.067, 0.3, 0.016, 0.024, 0.031, 0.55)
+
+[sub_resource type="GradientTexture2D" id="veil"]
+gradient = SubResource("veil_gradient")
+width = 128
+height = 72
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 1)
+
+[node name="StorehousePanel" type="Control" groups=["screen_panel"]]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("screen_theme")
+script = ExtResource("1")
+place_sounds = Dictionary[int, AudioStream]({
+1: ExtResource("snd_material_place"),
+2: ExtResource("snd_tool_place"),
+3: ExtResource("snd_cloth_place"),
+4: ExtResource("snd_metal_place")
+})
+reject_sound = ExtResource("snd_reject")
+
+[node name="Dim" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+texture = SubResource("veil")
+expand_mode = 1
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -104.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"GlassPanel"
+
+[node name="Content" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_type_variation = &"ScreenTitle"
+text = "Magazzino"
+vertical_alignment = 1
+
+[node name="Room" type="Label" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Caselle occupate nei bauli"
+theme_type_variation = &"NameLabel"
+
+[node name="Body" type="HBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="List" type="Control" parent="Panel/Content/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Content/Body/List"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Sections" type="VBoxContainer" parent="Panel/Content/Body/List/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Empty" type="Label" parent="Panel/Content/Body/List"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.12
+anchor_right = 0.88
+anchor_bottom = 0.85
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"NameLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Side" type="VBoxContainer" parent="Panel/Content/Body"]
+custom_minimum_size = Vector2(332, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CardSpace" type="Control" parent="Panel/Content/Body/Side"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Panel/Content/Body/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"DetailPanel"
+
+[node name="Lines" type="VBoxContainer" parent="Panel/Content/Body/Side/Card"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Stage" type="PanelContainer" parent="Panel/Content/Body/Side/Card/Lines"]
+custom_minimum_size = Vector2(0, 136)
+layout_mode = 2
+theme_type_variation = &"IconStage"
+
+[node name="Icon" type="TextureRect" parent="Panel/Content/Body/Side/Card/Lines/Stage"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ItemName" type="Label" parent="Panel/Content/Body/Side/Card/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+autowrap_mode = 3
+
+[node name="Counts" type="Label" parent="Panel/Content/Body/Side/Card/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.561, 0.839, 0.949, 1)
+
+[node name="Description" type="Label" parent="Panel/Content/Body/Side/Card/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 5
+
+[node name="Pile" type="Button" parent="Panel/Content/Body/Side/Card/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Prendi una pila"
+
+[node name="All" type="Button" parent="Panel/Content/Body/Side/Card/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Prendi tutto"
+
+[node name="Bag" type="Label" parent="Panel/Content/Body/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1
+
+[node name="Stash" type="Button" parent="Panel/Content/Body/Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+tooltip_text = "Le risorse dello zaino vanno nei bauli; attrezzi, armi, vestiti, cibo e cure restano addosso"
+focus_mode = 0
+theme_type_variation = &"AccentButton"
+text = "Deposita le risorse"
+
+[node name="CloseStrip" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -104.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_type_variation = &"CloseStrip"
+
+[node name="CloseBox" type="MarginContainer" parent="CloseStrip"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/margin_top = 18
+
+[node name="Close" type="Button" parent="CloseStrip/CloseBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 84)
+layout_mode = 2
+tooltip_text = "Chiudi [Esc]"
+focus_mode = 0
+theme_type_variation = &"CloseButton"
+icon = ExtResource("2")
+text = "Chiudi"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="OpenSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("open")
+volume_db = -12.0
+bus = &"SFX"
+
+[node name="CloseSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("close")
+volume_db = -12.0
+bus = &"SFX"
+
+[node name="ItemSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -12.0
+bus = &"SFX"

@@ -592,6 +592,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 
+[node name="SelResources" type="HBoxContainer" parent="UI/Root/Selection/Pad/Row/Text"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_constants/separation = 12
+
 [node name="TravelButton" type="Button" parent="UI/Root/Selection/Pad/Row"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 52)
@@ -710,10 +716,11 @@ theme_type_variation = &"SectionLabel"
 text = "Cosa trovi"
 uppercase = true
 
-[node name="Resources" type="HBoxContainer" parent="UI/Root/Modal/Panel/Content/Body/Info"]
+[node name="Resources" type="HFlowContainer" parent="UI/Root/Modal/Panel/Content/Body/Info"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
 
 [node name="BarrowCard" type="VBoxContainer" parent="UI/Root/Modal/Panel/Content/Body/Info"]
 unique_name_in_owner = true

@@ -36,6 +36,13 @@ done < <(find assets -type f \( -name '*.glb' -o -name '*.obj' -o -name '*.fbx' 
 
 sed -i -E 's|^export_filter=.*|export_filter="all_resources"|; /^export_files=/d; s|^include_filter=.*|include_filter=""|' export_presets.cfg
 sed -i -E "s|^exclude_filter=.*|exclude_filter=\"$EXCL\"|" export_presets.cfg
+# Vibrazione dei colpi (Haptics): senza il permesso il telefono non vibra e non dice niente.
+if grep -q '^permissions/vibrate=' export_presets.cfg; then
+  sed -i -E 's|^permissions/vibrate=.*|permissions/vibrate=true|' export_presets.cfg
+else
+  sed -i -E 's|^(\[preset\.[0-9]+\.options\])$|\1\n\npermissions/vibrate=true|' export_presets.cfg
+fi
+grep -q '^permissions/vibrate=true' export_presets.cfg || echo "ATTENZIONE: permesso di vibrazione non acceso in export_presets.cfg"
 echo "Esclusi: $(echo "$EXCL" | tr ',' '\n' | wc -l) voci"
 
 mkdir -p "$(dirname "$OUT")"

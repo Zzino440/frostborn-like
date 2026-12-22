@@ -4,7 +4,8 @@ extends CanvasLayer
 ## «Riscaldamento degli shader»): Godot prepara la pipeline di un materiale la prima volta che lo disegna, e sul
 ## telefono quel primo colpo su un albero costava un fotogramma da 120 ms e ~2 s a metà FPS. Qui colpisce copie
 ## temporanee di ogni albero e roccia della mappa (un colpo normale e un colpo finale: particelle, caduta, ceppo,
-## rottura) davanti alla camera, a volume zero, finché Godot non smette di preparare pipeline.
+## rottura) davanti alla camera, più gli effetti dello scontro (`_warm_fight`), a volume
+## zero, finché Godot non smette di preparare pipeline.
 ## La barra segue le due attese vere (pipeline fino al 60 %, gioco fluido fino al 100 %); sopra girano i consigli.
 
 const LEVEL_UP: PackedScene = preload("res://game/systems/progress/level_up_fx.tscn")
@@ -29,6 +30,8 @@ const TIPS := {
 	"Tieni premuto un oggetto per leggere a cosa serve.": 1,
 	"Tieni premuto uno slot rapido per scegliere cosa ci sta.": 1,
 	"Nella base quello che tagli non ricresce: scegli bene cosa abbattere.": 1,
+	"Smantellando un pezzo della base riprendi tutto quello che è costato.": 1,
+	"In Costruzione tocca un muro o un pavimento che hai già: Potenzia lo migliora.": 2,
 	"Far crescere il focolare apre stazioni nuove.": 2,
 	"Le stazioni lavorano anche a gioco chiuso: lasciale cariche prima di uscire.": 3,
 	"Un attrezzo consumato si rompe: tieni da parte il materiale per rifarlo.": 3,
@@ -40,6 +43,10 @@ const TIPS := {
 }
 const TIP_SECONDS := 4.0
 
+static var _fought := false            ## effetti di scontro uguali per tutti già preparati in questa sessione
+static var carried := 0.0              ## a che punto era la barra del titolo: qui continua, non riparte da zero
+
+var _from := 0.0
 var _sfx := AudioServer.get_bus_index(&"SFX")
 var _tip_left := 0.0
 
@@ -58,8 +65,11 @@ func _process(delta: float) -> void:
 ## Copre lo schermo, riscalda con gli oggetti raccoglibili di `map` davanti a `player` e si toglie.
 func cover(map: GameMap, player: Node3D) -> void:
 	show()
-	_bar.value = 0.0
+	_from = carried
+	carried = 0.0
+	_bar.value = _from
 	_tip_left = 0.0
+	Settings.set_hurry(true)
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	AudioServer.set_bus_mute(_sfx, true)
 	var holder := Node3D.new()
@@ -78,6 +88,7 @@ func cover(map: GameMap, player: Node3D) -> void:
 			offset += 1
 			copy.hits = 1 if last else maxi(copy.hits, 2)   # nella base l'originale può essere già a metà
 			copy.hit(player.global_position)
+	var flashing := _warm_fight(map, player, holder)
 	var hud := get_tree().current_scene.get_node_or_null(^"Hud")
 	if hud:
 		await hud.warm_up()   # pannelli e vestiti dello zaino: la loro grafica si prepara qui, non al primo tocco
@@ -96,6 +107,9 @@ func cover(map: GameMap, player: Node3D) -> void:
 		_progress(0.6 * maxf(_fraction(start, MAX_MS), _fraction(quiet_since, QUIET_MS)))
 	if is_instance_valid(holder):          # mappa cambiata a metà caricamento: se n'è già andato con lei
 		holder.queue_free()
+	for enemy: Variant in flashing:
+		if is_instance_valid(enemy):
+			enemy.warm_flash(false)
 	start = Time.get_ticks_msec()
 	var fast := 0
 	while fast < FAST_FRAMES and Time.get_ticks_msec() - start < MAX_FAST_MS:
@@ -105,13 +119,77 @@ func cover(map: GameMap, player: Node3D) -> void:
 	_progress(1.0)
 	await get_tree().process_frame
 	AudioServer.set_bus_mute(_sfx, false)
+	Settings.set_hurry(false)
 	player.process_mode = Node.PROCESS_MODE_INHERIT
 	hide()
 
 
+## Il primo scontro: quello che di solito compare la prima volta a metà di un colpo si disegna qui, davanti alla camera e sotto la
+## copertura. Tutto figlio di `holder` (se ne va con lui), senza segnali né danni. Una volta per sessione, tranne gli effetti di
+## colpo dei nemici di questa mappa. Restituisce i nemici col lampo addosso, uno per tipo: chi chiama glielo toglie.
+func _warm_fight(map: GameMap, player: Node3D, holder: Node3D) -> Array[Enemy]:
+	var at := player.global_position + Vector3(0.0, 0.0, 2.0)
+	var effects := {}
+	var kinds := {}
+	for enemy: Enemy in map.find_children("*", "Enemy", true, false):
+		if enemy.hit_fx:
+			effects[enemy.hit_fx] = true
+		if enemy.health.is_alive() and not kinds.has(enemy.scene_file_path):
+			kinds[enemy.scene_file_path] = enemy
+			enemy.warm_flash(true)
+	for scene in map.foes_to_come():
+		var enemy := scene.instantiate() as Enemy   # mai nella scena: serve solo sapere che effetto ha
+		if enemy.hit_fx:
+			effects[enemy.hit_fx] = true
+		enemy.free()
+	for effect: PackedScene in effects:
+		var fx := effect.instantiate() as Node3D
+		fx.position = at
+		holder.add_child(fx)
+	var out: Array[Enemy] = []
+	out.assign(kinds.values())
+	if _fought:
+		return out
+	_fought = true
+	Telegraph.circle(holder, at, 1.0, 1.0)
+	Telegraph.line(holder, at, Vector3.RIGHT, 2.0, 0.8, 1.0)
+	Telegraph.cone(holder, at, Vector3.LEFT, 2.0, 70.0, 1.0)
+	for glow in [false, true]:
+		Burst.spawn(holder, at, {count = 2, glow = glow})
+	for strong in [false, true]:
+		DamageNumber.strong = strong
+		DamageNumber.spawn(holder, at, 10.0)
+	DamageNumber.strong = false
+	var body := Node3D.new()
+	holder.add_child(body)
+	body.global_position = at
+	SweepRing.spawn(body, 1.5)
+	WeaponTrail.warm(holder, at)
+	for scene: PackedScene in _weapons(player):
+		var weapon := scene.instantiate() as Node3D
+		holder.add_child(weapon)
+		weapon.global_position = at + Vector3.UP
+	return out
+
+
+## Modelli delle armi che ha con sé: in mano o nello zaino.
+func _weapons(player: Node3D) -> Array:
+	var found := {}
+	var items: Array = player.inventory.slots.map(func(slot: Inventory.Slot) -> ItemData: return slot.item)
+	for item: ItemData in items + [player.held]:
+		if item and item.kind == ItemData.Kind.WEAPON and item.held_scene:
+			found[item.held_scene] = true
+	return found.keys()
+
+
+## La barra mentre si carica la scena di gioco (titolo).
+func follow(value: float) -> void:
+	_bar.value = maxf(_bar.value, value)
+
+
 ## La barra non torna mai indietro (una pipeline nuova azzera l'attesa, non l'avanzamento).
 func _progress(value: float) -> void:
-	_bar.value = maxf(_bar.value, value)
+	_bar.value = maxf(_bar.value, lerpf(_from, 1.0, value))
 
 
 static func _fraction(since: int, total: int) -> float:

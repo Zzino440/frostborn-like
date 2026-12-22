@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_planks.tscn" id="planks"]
+[ext_resource type="PackedScene" path="res://assets/environment/rocks/limestone/rock_limestone_base_model_v03.glb" id="stone"]
+
+[node name="ChestForgotten" type="Node3D"]
+metadata/radius = 1.7
+metadata/ground = true
+
+[node name="Planks" parent="." instance=ExtResource("planks")]
+transform = Transform3D(0.65532, 0, 0.45886, 0, 0.8, 0, -0.45886, 0, 0.65532, -1, 0, -0.75)
+
+[node name="Stone1" parent="." instance=ExtResource("stone")]
+transform = Transform3D(0.22981, 0, 0.19284, 0, 0.3, 0, -0.19284, 0, 0.22981, 0.95, -0.04, -0.35)
+
+[node name="Stone2" parent="." instance=ExtResource("stone")]
+transform = Transform3D(-0.12856, 0, 0.15321, 0, 0.2, 0, -0.15321, 0, -0.12856, 0.75, -0.04, -0.75)
+
+[node name="ChestSpot" type="Marker3D" parent="."]

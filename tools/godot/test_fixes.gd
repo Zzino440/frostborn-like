@@ -4,7 +4,8 @@ extends SceneTree
 ## 4 uscita dalla mappa da morto · 5 nemico nella fascia d'uscita · 6 mappa del mondo nera con un pannello aperto ·
 ## 7 colpi a metà nella base · 8 e 15 orologio indietro · 9 disco pieno · 10 copie del salvataggio · 11 vita salvata ·
 ## 12 tasto Indietro · 13 oggetto sparito a metà gesto · 14 zaino pieno · 16 contenitore nella fascia d'uscita ·
-## 17 zaino pieno accanto a un contenitore · 18 dita alzate a comandi fermi · 19 scheda dell'oggetto rimasta aperta.
+## 17 zaino pieno accanto a un contenitore · 18 dita alzate a comandi fermi · 19 scheda dell'oggetto rimasta aperta ·
+## 20 raccolta da terra e contenitore lasciati col joystick o con la schivata.
 ## timeout 90 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_fixes.gd
 ## Deve dare FIXES ok. Scrive su un file di prova (user://test_fixes/), mai sul salvataggio vero.
 
@@ -56,6 +57,7 @@ func _run() -> void:
 	await _exit_band()
 	await _container_at_the_edge()
 	await _full_bag_by_a_container()
+	await _leave_the_pickup()
 	await _lost_release()
 	await _sheet_left_open()
 	await _back_button()
@@ -353,6 +355,76 @@ func _full_bag_by_a_container() -> void:
 	await _frames(3)
 	_check(_player.target == null and _player.container != null, "17. con un contenitore accanto lascia il pulsante a lui")
 	rock.tier = tier
+	body.free()
+	await _frames(3)
+
+
+## 20. Con l'oggetto già in mano il joystick (o una schivata) lascia il gesto: libero entro 3 fotogrammi, scudo e arma al loro
+## posto. A joystick fermo la clip dura sempre 0,9 s. Lo stesso su un cadavere; morire a metà non lascia niente di storto.
+func _leave_the_pickup() -> void:
+	var shielded: ItemData = SWORD.duplicate()   # nessuna arma ha ancora lo scudo: una spada con la sua seconda parte
+	shielded.off_hand_scene = load("res://assets/items/weapons/shield/weapon_shield_round_model_v01.glb")
+	for how: String in ["joystick", "schivata", "fermo", "morto"]:
+		_bag([])
+		_player.restore({}, shielded)
+		var stick: ResourceNode = await _stand_by("Pickups")
+		await _frames(80)
+		var id := stick.get_instance_id()
+		await _press(&"gathering")
+		_check(_player._busy and _player.model._off_hand == null, "20. %s: si china, lo scudo sparisce" % how)
+		if how == "morto":
+			_player.health.damage(10000.0)
+		for i in 60:
+			if not is_instance_id_valid(id) or instance_from_id(id).is_queued_for_deletion() or how == "morto" and not _player._busy:
+				break
+			await physics_frame
+		match how:
+			"joystick":
+				Input.action_press(&"move_right")
+			"schivata":
+				_player.dodge()
+		var free := 0
+		while _player._busy and free < 90 and _player._dodge_left <= 0.0:
+			free += 1
+			await physics_frame
+		match how:
+			"joystick", "schivata":
+				_check(free <= 3, "20. %s dopo la presa: libero in %d fotogrammi" % [how, free])
+			"fermo":
+				_check(free > 20, "20. joystick fermo: la clip finisce (%d fotogrammi)" % free)
+			"morto":
+				_check(not _player._busy and is_instance_id_valid(id), "20. morto a metà: gesto chiuso, il ramo resta a terra")
+		var at := _player.global_position
+		await _frames(10)
+		if how == "joystick":
+			_check(at.distance_to(_player.global_position) > 0.25, "20. e cammina (%.2f m in 0,17 s)" % at.distance_to(_player.global_position))
+			Input.action_release(&"move_right")
+		await _frames(60)
+		_check(not _player._busy and _player.held == shielded and _player.model.held_model() != null and _player.model._off_hand != null,
+				"20. %s: arma e scudo di nuovo in mano" % how)
+		_check(_player.model._tree.get_animation(_player.model._strike_clip(0).animation) == _player.model.for_body(SWORD.action.clip), "20. %s: pronto il gesto dell'arma" % how)
+		if how == "morto":
+			_player.health.reset()
+			await _frames(30)
+			_leave_death()
+			_player.frozen = false
+	_player.restore({}, null)
+	_player.shield(0.0)
+	_place(_main.map.spawn_point.global_position)
+	var body := _container(_player.global_position + Vector3(0.8, 0, 0), {WOOD: 1})
+	await _frames(3)
+	_player.choose_container(body.get_node(^"Loot"))
+	await _press(&"gathering")
+	for i in 60:
+		if _hud._loot.visible:
+			break
+		await physics_frame
+	_check(_hud._loot.visible and _player._busy, "20. sul cadavere: il pannello si apre a gesto in corso")
+	Input.action_press(&"move_right")
+	await _frames(3)
+	Input.action_release(&"move_right")
+	_check(_player.is_free(), "20. e il joystick lascia il gesto")
+	_hud.close_panels()
 	body.free()
 	await _frames(3)
 

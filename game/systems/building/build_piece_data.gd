@@ -24,4 +24,5 @@ enum Kind { FLOOR, WALL, CHEST, STATION, DECOR }
 ## «Progressione delle stazioni»): il livello del focolare che serve per costruirlo (Hearth.allows). 0 = nessuno.
 @export var unlock_tier := 0
 @export var toughness := 0.0            ## vita di un muro o di una porta, solo durante un assalto (RaidWalls): poi torna su da solo
+@export var stone := false               ## posato suona di pietra invece che di legno (fucina, incudine, pietra delle rune)
 @export var comfort := 0                ## punti di comodità della casa: più ce n'è, più dura «Riposato» (docs/progression.md → «Il focolare»)

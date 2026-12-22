@@ -1,0 +1,46 @@
+Suoni montati da tools/audio/build_building_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+build_place_01.ogg: legno che si appoggia, poi uno o due colpetti di martello
+  assets/third_party/freesound/hit_axe_wood_rec_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crafting/craft_work_tap_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crafting/craft_work_tap_13.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+build_place_02.ogg: legno che si appoggia, poi uno o due colpetti di martello
+  assets/third_party/freesound/hit_axe_wood_rec_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crafting/craft_work_tap_07.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+build_place_03.ogg: legno che si appoggia, poi uno o due colpetti di martello
+  assets/third_party/freesound/hit_axe_wood_rec_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crafting/craft_work_tap_20.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crafting/craft_work_tap_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+build_place_stone_01.ogg: blocco di pietra posato, con un tonfo sotto e un po' di briciole
+  assets/third_party/freesound/hit_pickaxe_stone_rec_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/hit_axe_wood_rec_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/debris_stone_07.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+build_place_stone_02.ogg: blocco di pietra posato, con un tonfo sotto e un po' di briciole
+  assets/third_party/freesound/hit_pickaxe_stone_rec_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/hit_axe_wood_rec_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/debris_stone_10.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+build_place_stone_03.ogg: blocco di pietra posato, con un tonfo sotto e un po' di briciole
+  assets/third_party/freesound/hit_pickaxe_stone_rec_11.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/hit_axe_wood_rec_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/debris_stone_17.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+build_remove_01.ogg: tonfo sordo e pezzi di legno che cadono
+  assets/third_party/freesound/hit_axe_wood_rec_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/debris_wood_12.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+build_remove_02.ogg: tonfo sordo e pezzi di legno che cadono
+  assets/third_party/freesound/hit_axe_wood_rec_06.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/debris_wood_07.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+build_remove_03.ogg: tonfo sordo e pezzi di legno che cadono
+  assets/third_party/freesound/hit_axe_wood_rec_09.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/debris_wood_14.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+build_upgrade_01.ogg: tre colpetti che stringono e il pezzo finito
+  assets/third_party/freesound/crafting/craft_work_tap_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crafting/craft_work_tap_07.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crafting/craft_work_tap_13.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crafting/craft_done_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+build_upgrade_02.ogg: tre colpetti che stringono e il pezzo finito
+  assets/third_party/freesound/crafting/craft_work_tap_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crafting/craft_work_tap_20.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crafting/craft_work_tap_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crafting/craft_done_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)

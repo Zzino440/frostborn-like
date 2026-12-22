@@ -123,6 +123,34 @@ func _run() -> void:
 	_check(ItemTooltip.kind_name(salve) == "Cura" and ItemTooltip.kind_name(wood) == "Materiale", "unguento = Cura, legno = Materiale")
 	sheet.hide()
 
+	# 5b. Forza, targhette e freccia «più forte di adesso»
+	bag.clear()
+	var hat: ItemData = load("res://data/items/wear/wear_helmet_hunter.tres")
+	var axe: ItemData = load("res://data/items/weapons/weapon_axe_war.tres")
+	bag.add_item(axe)
+	bag.add_item(hat)
+	bag.add_item(pick)
+	await create_timer(0.6).timeout
+	_check(panel._power.text == str(_player.power()) and panel.get_node("%Stats").get_child(0).is_ancestor_of(panel._power), "pillola Forza %s, la prima" % panel._power.text)
+	_check(panel._slots[0]._better.visible and panel._slots[1]._better.visible and not panel._slots[2]._better.visible, "freccia su ascia e berretto, non sul piccone")
+	panel._select(0)
+	var facts := panel.get_node("%Facts").get_children().map(func(l: Label) -> String: return l.text)
+	_check("Forza %d » %d" % [spear.power, axe.power] in facts and panel._description.max_lines_visible == 1, "ascia scelta: %s" % ", ".join(facts))
+	panel._set_selecting(true)
+	_check(not panel._slots[0]._better.visible, "coi pallini della selezione la freccia non si vede")
+	panel._set_selecting(false)
+	_check(panel._slots[0]._better.visible, "finita la selezione torna")
+	var strength: int = _player.power()
+	panel._on_action()
+	await create_timer(0.6).timeout
+	_check(_player.held == axe and panel._slots.all(func(s: ItemSlot) -> bool: return s.item != spear or not s._better.visible), "impugnata: sulla lancia niente freccia")
+	_check(_player.power() == strength + axe.power - spear.power and panel._power.text == str(_player.power()), "la Forza conta fino a %d" % _player.power())
+	panel._select(bag.slots.find_custom(func(s: Inventory.Slot) -> bool: return s.item == pick))
+	_check(not panel.get_node("%Facts").visible and panel._description.max_lines_visible == 3, "un attrezzo non ha targhette")
+	bag.clear()
+	bag.add_item(wood, 15)
+	bag.add_item(stone, 4)
+
 	# 6. Baule: Deposita uguali
 	var chest := LootContainer.new()
 	_main.map.add_child(chest)

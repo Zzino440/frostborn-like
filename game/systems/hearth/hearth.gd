@@ -75,16 +75,13 @@ func raise() -> void:
 
 func _announce(step: HearthLevelData) -> void:
 	if step.level == level:   # nel frattempo può essere cominciata un'altra partita
-		GameEvents.announced.emit("Focolare %d · %s" % [step.level, step.title],
-				"Si apre: %s" % "  ·  ".join(Array(step.opens).map(func(line: String) -> String: return line.get_slice(":", 0))))
+		GameEvents.announced_with.emit("Focolare %d · %s" % [step.level, step.title],
+				"Si apre: %s" % "  ·  ".join(Array(step.opens).map(func(line: String) -> String: return line.get_slice(":", 0))), step.icons)
 
 
 ## Quanti ce ne sono fra lo zaino e i bauli della base.
 func owned(item: ItemData, player: Node) -> int:
-	var total: int = player.inventory.get_item_count(item)
-	for chest in _chests():
-		total += chest.inventory.get_item_count(item)
-	return total
+	return Supplies.count(item, player)
 
 
 ## C'è tutto quello che il gradino dopo chiede.
@@ -99,16 +96,7 @@ func pay_and_raise(player: Node) -> bool:
 		return false
 	var cost := next().cost
 	for item: ItemData in cost:
-		var left := cost[item]
-		var from_bag := mini(left, player.inventory.get_item_count(item))
-		if from_bag > 0:
-			player.inventory.remove_item(item, from_bag)
-			left -= from_bag
-		for chest in _chests():
-			var from_chest := mini(left, chest.inventory.get_item_count(item))
-			if from_chest > 0:
-				chest.inventory.remove_item(item, from_chest)
-				left -= from_chest
+		Supplies.take(item, cost[item], player)
 	raise()
 	return true
 
@@ -237,15 +225,6 @@ func _load(saved: Dictionary) -> void:
 
 func _plot() -> BasePlot:
 	return get_tree().get_first_node_in_group(&"base_plot") as BasePlot
-
-
-func _chests() -> Array[LootContainer]:
-	var out: Array[LootContainer] = []
-	var plot := _plot()
-	if plot:
-		for chest: Node3D in plot.chests.values():
-			out.append(LootContainer.of(chest))
-	return out
 
 
 func _all_pieces() -> Array[BuildPieceData]:

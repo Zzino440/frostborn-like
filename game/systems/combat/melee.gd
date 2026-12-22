@@ -8,6 +8,7 @@ const PUSH_SPEED := 4.5                ## m/s a chi prende un colpo di peso 1 (s
 const STAGGER := 0.22                  ## secondi in cui un nemico comune resta fermo dopo un colpo pesante
 
 static var _stop := 0                  ## numero dell'ultimo rallentamento: solo lui rimette il tempo normale
+static var _running: SceneTreeTimer    ## quello in corso (null = tempo normale)
 
 
 ## Il bersaglio vivo più vicino entro `reach` dal corpo (null = nessuno): serve all'auto-mira.
@@ -67,14 +68,17 @@ static func stagger(body: Node3D, direction: Vector3, weight: float) -> void:
 
 
 ## Fermo immagine: rallenta tutto il gioco per `seconds` reali. `speed` più alta = rallentatore (la caduta di un nemico forte).
+## Uno più corto non tronca quello in corso: il colpo che abbatte un nemico forte ne chiede due, il secondo è quello dell'arma.
 static func hitstop(tree: SceneTree, seconds: float, speed := _HITSTOP_SCALE) -> void:
-	if seconds <= 0.0:
+	if seconds <= 0.0 or (_running and _running.time_left > seconds):
 		return
 	_stop += 1
 	var mine := _stop
 	Engine.time_scale = speed
-	await tree.create_timer(seconds, true, false, true).timeout
+	_running = tree.create_timer(seconds, true, false, true)
+	await _running.timeout
 	if mine == _stop:
+		_running = null
 		Engine.time_scale = 1.0
 
 

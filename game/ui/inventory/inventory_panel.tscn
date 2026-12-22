@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/ui/inventory/inventory_panel.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_trash_base_icon_v01.svg" id="icon_trash"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_chest_base_icon_v01.svg" id="icon_chest"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_select_base_icon_v01.svg" id="icon_select"]
 [ext_resource type="PackedScene" path="res://game/ui/inventory/destroy_dialog.tscn" id="destroy_dialog"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="snd_open"]
@@ -100,6 +101,36 @@ theme_type_variation = &"ScreenTitle"
 text = "Zaino"
 vertical_alignment = 1
 
+[node name="Home" type="HBoxContainer" parent="Panel/Content/Header"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Storehouse" type="Button" parent="Panel/Content/Header/Home"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(156, 56)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Tutto quello che c'è nei bauli"
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+theme_override_constants/icon_max_width = 28
+text = " Magazzino"
+icon = ExtResource("icon_chest")
+script = ExtResource("roomy")
+
+[node name="Stash" type="Button" parent="Panel/Content/Header/Home"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(206, 56)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Le risorse vanno nei bauli; attrezzi, armi, vestiti, cibo e cure restano addosso"
+focus_mode = 0
+theme_type_variation = &"AccentButton"
+text = "Deposita le risorse"
+script = ExtResource("roomy")
+
 [node name="Body" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -167,30 +198,38 @@ columns = 5
 layout_mode = 2
 theme_type_variation = &"DetailPanel"
 
-[node name="Row" type="HBoxContainer" parent="Panel/Content/Body/Left/Detail"]
+[node name="Row" type="VBoxContainer" parent="Panel/Content/Body/Left/Detail"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Text" type="VBoxContainer" parent="Panel/Content/Body/Left/Detail/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
 theme_override_constants/separation = 2
 
-[node name="ItemName" type="Label" parent="Panel/Content/Body/Left/Detail/Row/Text"]
+[node name="ItemName" type="Label" parent="Panel/Content/Body/Left/Detail/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NameLabel"
 
-[node name="ItemDescription" type="Label" parent="Panel/Content/Body/Left/Detail/Row/Text"]
+[node name="Facts" type="HBoxContainer" parent="Panel/Content/Body/Left/Detail/Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Line" type="HBoxContainer" parent="Panel/Content/Body/Left/Detail/Row"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="ItemDescription" type="Label" parent="Panel/Content/Body/Left/Detail/Row/Line"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 text_overrun_behavior = 3
 max_lines_visible = 3
 
-[node name="Action" type="Button" parent="Panel/Content/Body/Left/Detail/Row"]
+[node name="Action" type="Button" parent="Panel/Content/Body/Left/Detail/Row/Line"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 48)
 layout_mode = 2
@@ -200,7 +239,7 @@ theme_type_variation = &"AccentButton"
 text = "Impugna"
 script = ExtResource("roomy")
 
-[node name="Trash" type="Button" parent="Panel/Content/Body/Left/Detail/Row"]
+[node name="Trash" type="Button" parent="Panel/Content/Body/Left/Detail/Row/Line"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
@@ -212,7 +251,7 @@ icon = ExtResource("icon_trash")
 icon_alignment = 1
 script = ExtResource("roomy")
 
-[node name="TrashHint" type="Panel" parent="Panel/Content/Body/Left/Detail/Row/Trash"]
+[node name="TrashHint" type="Panel" parent="Panel/Content/Body/Left/Detail/Row/Line/Trash"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

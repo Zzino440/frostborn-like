@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://game/world/enemies/hunch_modifier.gd" id="hunch"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_enemy.tres" id="mm_icon"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/hit_fx_bone.tscn" id="fx"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -28,6 +29,7 @@ run_clip_speed = 3.2
 walk_clip_speed = 2.22
 run_step_times = PackedFloat32Array(0.06, 0.42)
 walk_step_times = PackedFloat32Array(0.06, 0.43)
+hit_fx = ExtResource("fx")
 wander_radius = 6.0
 
 [node name="Health" type="Node" parent="."]

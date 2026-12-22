@@ -62,6 +62,7 @@ ExtResource("r9"): 1
 chance_drops = Dictionary[ExtResource("r3"), float]({
 ExtResource("r10"): 0.6
 })
+voice_pitch = 1.08
 alert_sound = ExtResource("r11")
 attack_sound = ExtResource("r5")
 bite_hit_sound = ExtResource("r6")

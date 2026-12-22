@@ -413,6 +413,17 @@ func _place_slabs() -> void:
 		stele.read.connect(func(which: int) -> void: ring_door.known[which] = true)
 
 
+func foes_to_come() -> Array[PackedScene]:
+	var out: Array[PackedScene] = [depths.king().king if depths else data.king, data.archer, data.champion]
+	out.append_array(data.guards + data.sleepers)
+	var kinds := {}                            # le liste ripetono chi deve capitare più spesso
+	for scene in out:
+		if scene:
+			kinds[scene] = true
+	out.assign(kinds.keys())
+	return out
+
+
 ## `side` = sta nella cameretta: non conta per la stanza finché la sua porta è chiusa.
 func _enemy(room: BarrowRoom, scene: PackedScene, where: Vector3, side: BarrowSide = null) -> Node3D:
 	if scene == null:

@@ -4,6 +4,7 @@ extends Control
 ## l'icona del tipo di luogo e l'anello nel colore della difficoltà, targa col nome sotto, «Chiuso» per i luoghi che un
 ## re tiene ancora (Progress.is_open) e «In arrivo» per quelli non ancora costruiti. Sta nella UI: world_map.gd lo mette ogni frame sopra il luogo, sempre della stessa misura.
 ## Dove è rimasto un sacco del PG (DeathSacks) c'è il suo tondino azzurro appeso al medaglione.
+## Dove si trova quello che manca (Saga.places_to_mark) c'è un segno azzurro pieno dall'altra parte (`mark_wanted`).
 ## Stati: normale, spento (In arrivo), selezionato (alone crema), «sei qui» (medaglione più grande con l'elmo).
 
 const ICONS := [preload("res://assets/ui/map/map_house.svg"), preload("res://assets/ui/map/map_tree.svg"),
@@ -12,6 +13,7 @@ const HELMET := preload("res://assets/ui/icons/ui_helmet_base_icon_v01.svg")
 const SACK := preload("res://data/map_icons/map_icon_sack.tres")
 const BRONZE := Color("c9ab74")
 const CREAM := Color("e9dfc6")
+const ICE := Color("8fd6f2")
 const SIZE := 52.0
 const SIZE_HERE := 64.0
 const EDGE := 48.0              ## pixel: un luogo appena fuori dallo schermo tiene il segnalino sul bordo, più lontano no (lì si ammucchierebbero)
@@ -135,6 +137,31 @@ func _sack_mark() -> Control:
 	icon.size = Vector2(20, 20)
 	mark.add_child(icon)
 	return mark
+
+
+## Segno azzurro in alto a sinistra: qui si trova quello che manca a ciò che si è segnato, o lo chiede la saga.
+func mark_wanted() -> void:
+	var mark := Panel.new()
+	mark.name = "Wanted"
+	var style := StyleBoxFlat.new()
+	style.bg_color = ICE
+	style.set_border_width_all(3)
+	style.border_color = Color("07131a")
+	style.set_corner_radius_all(12)
+	mark.add_theme_stylebox_override(&"panel", style)
+	mark.mouse_filter = MOUSE_FILTER_IGNORE
+	mark.position = Vector2(-9, -7)
+	mark.size = Vector2(24, 24)
+	var dot := Panel.new()
+	var dot_style := StyleBoxFlat.new()
+	dot_style.bg_color = Color("07131a")
+	dot_style.set_corner_radius_all(4)
+	dot.add_theme_stylebox_override(&"panel", dot_style)
+	dot.mouse_filter = MOUSE_FILTER_IGNORE
+	dot.position = Vector2(8, 8)
+	dot.size = Vector2(8, 8)
+	mark.add_child(dot)
+	_medal.add_child(mark)
 
 
 ## `here`: il PG è in questo luogo (elmo al posto dell'icona); `selected`: alone crema attorno al medaglione.

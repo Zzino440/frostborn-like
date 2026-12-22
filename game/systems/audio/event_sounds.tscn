@@ -8,6 +8,9 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/seal_get.ogg" id="6"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/king_fallen.ogg" id="7"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/rune_ready.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/level_up.ogg" id="9"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/recipe_new.ogg" id="10"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/find_epic.ogg" id="11"]
 
 [node name="EventSounds" type="Node"]
 script = ExtResource("1")
@@ -18,3 +21,6 @@ goal_done = ExtResource("5")
 rune_ready = ExtResource("8")
 seal_get = ExtResource("6")
 king_fallen = ExtResource("7")
+level_up = ExtResource("9")
+find_rare = ExtResource("10")
+find_epic = ExtResource("11")

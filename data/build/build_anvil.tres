@@ -17,3 +17,4 @@ cost = Dictionary[ExtResource("5"), int]({
 ExtResource("7"): 1
 })
 unlock_tier = 5
+stone = true

@@ -16,12 +16,14 @@ extends CanvasLayer
 ## Minimappa in alto a destra (game/ui/minimap/), Impostazioni alla sua sinistra, Costruisci sotto.
 
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
-const PANEL_KEYS := {KEY_K: &"HeroPanel", KEY_J: &"SagaPanel"}
+const READY_PAUSE := 10000                ## ms: una stazione che finisce di nuovo entro questi non dà un altro avviso
+const PANEL_KEYS := {KEY_K: &"HeroPanel", KEY_J: &"SagaPanel"}   ## M (Magazzino, solo da casa) la tiene storehouse_button.gd
 
 var _player: Node
 const WEAR_DIR := "res://data/items/wear/"
 var _warmed := false   ## warm_up già fatto in questa sessione
 var _worn_told := {}   ## oggetti per cui l'avviso «Quasi rotto» è già uscito
+var _ready_told := {}  ## stazione → quando (ms) si è detto che ha finito
 var _can_build := false   ## questa mappa ha il recinto: altrove il pulsante Costruisci non c'è
 var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_update_freeze)
 
@@ -57,6 +59,7 @@ func _ready() -> void:
 	%Hero.pressed.connect(open_panel.bind(&"HeroPanel"))
 	%Saga.pressed.connect(open_panel.bind(&"SagaPanel"))
 	GameEvents.notice.connect(%ItemToasts.show_message)
+	GameEvents.station_ready.connect(_on_station_ready)
 	for panel in _screens:
 		panel.visibility_changed.connect(_update_freeze, CONNECT_DEFERRED)
 
@@ -134,7 +137,10 @@ func bind(player: Node) -> void:
 	player.item_broken.connect(func(item: ItemData): %ItemToasts.show_notice(item, "Rotto", item.display_name))
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	_crafting.count_on(%Crafting)
-	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
+	_inventory.storehouse_asked.connect(open_panel.bind(&"StorehousePanel"))
+	player.gathered.connect(%ItemToasts.collect)
+	GameEvents.looted.connect(%ItemToasts.mark_found)
+	GameEvents.produced.connect(%ItemToasts.mark_found)
 	player.tool_too_weak.connect(func(tool: ItemData): %ItemToasts.show_notice(tool, "Troppo duro",
 			"Serve un'accetta migliore" if tool.tool_family == ItemData.ToolFamily.AXE else "Serve un piccone migliore"))
 	_refresh()
@@ -146,6 +152,8 @@ func show_map(map: GameMap) -> void:
 	var plot := get_tree().get_first_node_in_group(&"base_plot")
 	_can_build = plot != null and map.is_ancestor_of(plot)
 	%Build.visible = _can_build and not _build.visible
+	if not map.persistent:
+		%Homecoming.leave()
 
 
 func _show_health(health: float, max_health: float) -> void:
@@ -334,6 +342,15 @@ func _open_loot(loot: LootContainer) -> void:
 		_toggle(_station, true)
 		_station.open(loot.get_parent())
 		return
+	var body := loot.get_parent()
+	if body.has_method(&"show_time") and body.show_time() > 0.0:   # roba rara: prima la si vede aprirsi, il pannello fermerebbe il 3D
+		body.open_lid(true)
+		await get_tree().create_timer(body.show_time(), false).timeout
+		if not is_instance_valid(loot) or not is_inside_tree():
+			return
+		if _player.dead or not _player.can_process() or _panels.any(func(p: Control) -> bool: return p.visible):   # intanto è successo altro
+			body.open_lid(false)
+			return
 	_toggle(_loot, true)                          # prima: chiudere il pannello toglie il contenitore
 	_loot.open(loot)
 
@@ -353,6 +370,18 @@ func _on_build_toggled() -> void:
 	if _player:
 		_player.frozen = on
 		release_controls()
+
+
+## Una stazione della base ha finito: un avviso solo, e se riprende e finisce di nuovo entro READY_PAUSE si aggiorna quello.
+## Davanti al suo pannello niente: lì si vede già.
+func _on_station_ready(station: CraftingStation, item: ItemData, quantity: int) -> void:
+	if _station.visible and _station.station == station:
+		return
+	var now := Time.get_ticks_msec()
+	var again: bool = now - _ready_told.get(station.station, -READY_PAUSE) < READY_PAUSE
+	if not again:
+		_ready_told[station.station] = now
+	%ItemToasts.show_ready(station.title, item, quantity, not again)
 
 
 ## Attrezzo o arma consumati sotto la soglia: un avviso solo, quando la passa (Player.WEAR_WARNING, docs/balance.md).

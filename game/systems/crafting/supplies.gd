@@ -1,17 +1,40 @@
 class_name Supplies
-## Quello che il giocatore ha sotto mano per creare: lo zaino e, da dentro il recinto della base, i suoi bauli
-## (docs/gameplay.md → «Creare coi materiali dei bauli»). Si prende sempre prima dallo zaino.
+## Il magazzino della base (docs/gameplay.md → «Il magazzino della base»): quello che il giocatore ha sotto mano è lo zaino e, da
+## casa, tutti i suoi bauli insieme. Unica porta per chi spende, conta, deposita o riprende: Crafting, Costruzione, stazioni,
+## focolare, mercante, schermata Magazzino. Si spende prima dallo zaino, poi dai bauli; si deposita prima sulle pile già
+## iniziate, poi dove c'è posto. Fuori casa i bauli non esistono: conta quello che si ha addosso.
 ## Solo funzioni statiche: si chiede ogni volta al giocatore (Player), niente da tenere aggiornato.
 
+## Tipi di oggetto della schermata Magazzino, nell'ordine in cui si vedono.
+enum Type { RAW, WORKED, FOOD, GEAR, WEAR, FURNITURE }
 
-## I bauli della base a portata: tutti, ma solo da dentro il recinto. Le stazioni e i bauli delle zone non contano.
+const TYPE_NAMES := {
+	Type.RAW: "Risorse", Type.WORKED: "Lavorati", Type.FOOD: "Cibo e cure", Type.GEAR: "Attrezzi e armi",
+	Type.WEAR: "Vestiti e zaini", Type.FURNITURE: "Arredi",
+}
+## Metri oltre il recinto che valgono ancora come casa: una stazione sul bordo si usa anche stando un passo fuori.
+const DOORSTEP := 2.0
+const ICON := preload("res://assets/ui/icons/ui_chest_base_icon_v01.svg")
+
+
+## Il giocatore è a casa: dentro il recinto, o un passo fuori.
+static func at_home(player: Node) -> bool:
+	var plot: Node = player.get_tree().get_first_node_in_group(&"base_plot")   # BasePlot: per nome no, porta con sé gli autoload (prove)
+	if not plot:
+		return false
+	var side: float = plot.cells * plot.CELL
+	var corner: Vector3 = plot.corner()
+	return Rect2(corner.x, corner.z, side, side).grow(DOORSTEP).has_point(Vector2(player.global_position.x, player.global_position.z))
+
+
+## I bauli della base a portata: tutti, ma solo da casa. Le stazioni e i bauli delle zone non contano; nemmeno quello che si sta
+## smantellando, che c'è fino alla fine del fotogramma.
 static func chests(player: Node) -> Array[LootContainer]:
 	var out: Array[LootContainer] = []
-	var plot: Node = player.get_tree().get_first_node_in_group(&"base_plot")
-	if plot and plot.in_plot(plot.cell_at(player.global_position)):
+	if at_home(player):
 		for body in player.get_tree().get_nodes_in_group(LootContainer.GROUP):
 			var loot := LootContainer.of(body)
-			if loot and loot.keep and not body is CraftingStation:
+			if loot and loot.keep and not body is CraftingStation and not body.is_queued_for_deletion():
 				out.append(loot)
 	return out
 
@@ -30,6 +53,18 @@ static func count(item: ItemData, player: Node) -> int:
 	return player.inventory.get_item_count(item) + int(stored(player).get(item, 0))
 
 
+## Caselle dei bauli: x piene, y in tutto.
+static func room(player: Node) -> Vector2i:
+	var out := Vector2i.ZERO
+	for loot in chests(player):
+		out.y += loot.inventory.slots.size()
+		for slot in loot.inventory.slots:
+			out.x += int(not slot.is_empty())
+	return out
+
+
+# --- spendere --------------------------------------------------------------------------------------------------
+
 ## Toglie fino a `quantity` pezzi: prima lo zaino, poi i bauli. Di attrezzi e armi va via il più consumato.
 static func take(item: ItemData, quantity: int, player: Node) -> void:
 	var left := quantity
@@ -37,12 +72,188 @@ static func take(item: ItemData, quantity: int, player: Node) -> void:
 		left -= 1
 	var in_bag := mini(left, player.inventory.get_item_count(item))
 	player.inventory.remove_item(item, in_bag)
-	left -= in_bag
-	for loot in chests(player):
-		if left <= 0:
-			return
+	take_stored(item, left - in_bag, player)
+
+
+## Toglie fino a `quantity` pezzi dai soli bauli (la stazione caricata dal magazzino).
+static func take_stored(item: ItemData, quantity: int, player: Node) -> void:
+	var left := quantity
+	var from := chests(player).filter(func(loot: LootContainer) -> bool: return loot.inventory.has_item(item))
+	if item.wears_out():   # il più consumato di tutti i bauli, non del primo che capita
+		for i in mini(left, from.reduce(func(n: int, loot: LootContainer) -> int: return n + loot.inventory.get_item_count(item), 0)):
+			var worst: LootContainer
+			for loot: LootContainer in from:
+				var slot := loot.inventory.most_worn(item)
+				if slot and (worst == null or slot.wear > worst.inventory.most_worn(item).wear):
+					worst = loot
+			worst.inventory.take_worn(item)
+			worst.changed.emit()
+		return
+	for loot: LootContainer in from:
 		var here := mini(left, loot.inventory.get_item_count(item))
-		if here > 0:
-			loot.inventory.remove_item(item, here)
-			loot.changed.emit()   # la base si salva
-			left -= here
+		if here <= 0:
+			break
+		loot.inventory.remove_item(item, here)
+		loot.changed.emit()   # la base si salva
+		left -= here
+
+
+# --- depositare ------------------------------------------------------------------------------------------------
+
+## Mette nei bauli fino a `quantity` pezzi nuovi: prima le pile già iniziate di tutti i bauli, poi le caselle vuote, cominciando
+## dal baule che quell'oggetto lo tiene già. Restituisce quanti non ci stanno.
+static func store(item: ItemData, quantity: int, player: Node) -> int:
+	var left := quantity
+	var here := chests(player)
+	var with_it := here.filter(func(loot: LootContainer) -> bool: return loot.inventory.has_item(item))
+	for loot: LootContainer in with_it:
+		for slot in loot.inventory.slots:
+			if slot.item == item and slot.wear <= 0.0 and left > 0 and slot.quantity < item.max_stack:
+				var moved := mini(left, item.max_stack - slot.quantity)
+				slot.quantity += moved
+				left -= moved
+				loot.changed.emit()
+	for loot: LootContainer in with_it + here.filter(func(loot: LootContainer) -> bool: return not loot in with_it):
+		if left <= 0:
+			break
+		var rest := loot.inventory.add_item(item, left)
+		if rest != left:
+			left = rest
+			loot.changed.emit()
+	return left
+
+
+## Risorse e materiali: quello che «Deposita» manda ai bauli. Attrezzi, armi, vestiti, cibo, cure e arredi restano addosso.
+## Senza guardare le ricette (type_of): l'HUD lo chiede a ogni cambio dello zaino.
+static func is_supply(item: ItemData) -> bool:
+	return item != null and item.kind == ItemData.Kind.RESOURCE and not item.can_wear() and item.bag_size == 0 \
+			and not item.can_use() and not item.is_furniture()
+
+
+## «Deposita»: tutte le risorse dello zaino nei bauli. Restituisce x pezzi messi via, y pezzi che non ci stavano.
+static func stash(player: Node) -> Vector2i:
+	var out := Vector2i.ZERO
+	var gone: Dictionary[int, int] = {}
+	var slots: Array = player.inventory.slots
+	for i in slots.size():
+		if is_supply(slots[i].item):
+			var left := store(slots[i].item, slots[i].quantity, player)
+			if left < slots[i].quantity:
+				gone[i] = slots[i].quantity - left
+				out.x += gone[i]
+			out.y += left
+	player.inventory.remove_at(gone)
+	return out
+
+
+## «Deposita» col suo avviso («42 pezzi messi via», e quanti non ci stavano): restituisce i pezzi messi via.
+static func stash_and_tell(player: Node) -> int:
+	var done := stash(player)
+	var left := "%d non %s" % [done.y, "ci stava" if done.y == 1 else "ci stavano"]
+	if done.x > 0:
+		var put := "%d %s nel magazzino" % [done.x, "pezzo" if done.x == 1 else "pezzi"]
+		GameEvents.notice.emit(ICON, "Depositato" if done.y == 0 else "Magazzino pieno", put if done.y == 0 else "%s, %s" % [put, left])
+	elif done.y > 0:
+		GameEvents.notice.emit(ICON, "Magazzino pieno", "Serve un altro baule, o un po' di posto")
+	return done.x
+
+
+## Quanti pezzi manderebbe ai bauli «Deposita», se ci stanno.
+static func to_stash(player: Node) -> int:
+	return player.inventory.slots.reduce(func(n: int, slot: Inventory.Slot) -> int:
+		return n + (slot.quantity if is_supply(slot.item) else 0), 0)
+
+
+## Dà al giocatore dei pezzi nuovi (rimborso di un pezzo smantellato): nello zaino, il resto nei bauli. Restituisce quanti non ci stanno.
+static func give(item: ItemData, quantity: int, player: Node) -> int:
+	var left: int = player.inventory.add_item(item, quantity)
+	return store(item, left, player) if left > 0 else 0
+
+
+## Zaino e bauli insieme hanno posto per tutto (oggetto → quantità). `without` = il baule che sta per essere tolto.
+static func has_room(items: Dictionary, player: Node, without: Node = null) -> bool:
+	var all := Inventory.new()   # uno zaino finto con le caselle di tutti: stessi conti, niente si sposta
+	all.slots.append_array(player.inventory.slots)
+	for loot in chests(player):
+		if loot.get_parent() != without:
+			all.slots.append_array(loot.inventory.slots)
+	var fits := all.can_add_all(items)
+	all.free()
+	return fits
+
+
+# --- riprendere ------------------------------------------------------------------------------------------------
+
+## Dai bauli allo zaino, fino a `quantity` pezzi: prima le pile più piccole (si liberano caselle), degli attrezzi il più intero.
+## Restituisce quanti pezzi sono passati.
+static func fetch(item: ItemData, quantity: int, player: Node) -> int:
+	var piles := []   # [contenitore, indice]
+	for loot in chests(player):
+		for i in loot.inventory.slots.size():
+			if loot.inventory.slots[i].item == item:
+				piles.append([loot, i])
+	piles.sort_custom(func(a: Array, b: Array) -> bool:
+		var x: Inventory.Slot = a[0].inventory.slots[a[1]]
+		var y: Inventory.Slot = b[0].inventory.slots[b[1]]
+		return x.wear < y.wear if x.wear != y.wear else x.quantity < y.quantity)
+	var left := quantity
+	for pile in piles:
+		var slot: Inventory.Slot = pile[0].inventory.slots[pile[1]]
+		var moved := 0
+		if left <= 0:
+			break
+		if slot.wear > 0.0:
+			moved = int(player.inventory.add_worn(item, slot.wear))
+		else:
+			var want := mini(left, slot.quantity)
+			moved = want - player.inventory.add_item(item, want)
+		if moved == 0:
+			break   # zaino pieno
+		pile[0].inventory.remove_from(pile[1], moved)
+		pile[0].changed.emit()
+		left -= moved
+	if left < quantity:
+		player.gathered.emit(item, quantity - left)
+	return quantity - left
+
+
+## Ritira la casella `index` di una stazione: nello zaino, e quello che non ci sta nei bauli. Restituisce quanti pezzi sono usciti.
+static func collect(output: LootContainer, index: int, player: Node) -> int:
+	var moved := output.take(index, player)
+	var slot := output.inventory.slots[index]
+	if slot.is_empty() or slot.wear > 0.0:
+		return moved
+	var item := slot.item
+	var kept := slot.quantity - store(item, slot.quantity, player)
+	if kept > 0:
+		output.inventory.remove_from(index, kept)
+		output._taken(item, kept, player)
+		output.changed.emit()
+	return moved + kept
+
+
+# --- per la schermata ------------------------------------------------------------------------------------------
+
+static func type_of(item: ItemData) -> Type:
+	if item.kind == ItemData.Kind.TOOL or item.kind == ItemData.Kind.WEAPON:
+		return Type.GEAR
+	if item.can_wear() or item.bag_size > 0:
+		return Type.WEAR
+	if item.can_use():
+		return Type.FOOD
+	if item.is_furniture():
+		return Type.FURNITURE
+	return Type.RAW if RecipeBook.making(item).is_empty() else Type.WORKED
+
+
+## Quello che c'è nei bauli, diviso per tipo e in ordine di nome: tipo → [oggetti].
+static func by_type(here: Dictionary[ItemData, int]) -> Dictionary:
+	var out := {}
+	for type: Type in TYPE_NAMES:
+		out[type] = []
+	for item in here:
+		out[type_of(item)].append(item)
+	for type: Type in out:
+		out[type].sort_custom(func(a: ItemData, b: ItemData) -> bool:
+			return [-a.rarity, a.display_name] < [-b.rarity, b.display_name] if type in [Type.GEAR, Type.WEAR] else a.display_name < b.display_name)
+	return out

@@ -175,6 +175,11 @@ func _same(before: Dictionary, after: Dictionary) -> bool:
 	return changed.is_empty() and added.is_empty()
 
 
+## La musica di sottofondo di questa mappa si sente (non è in pausa).
+func _sounds(map: Node) -> bool:
+	return map.get_node("Music").get_children().any(func(p: AudioStreamPlayer) -> bool: return p.playing and not p.stream_paused)
+
+
 ## Il PG-robot: scende, risale, riscende, la finisce, esce dalla luce in fondo.
 func _whole_run() -> void:
 	var progress: Node = root.get_node("Progress")
@@ -210,6 +215,13 @@ func _whole_run() -> void:
 	await door.go_down(_player)
 	_player.shield(INF)
 	_check(door.crypt == crypt and crypt.here == 0, "si riscende nella stessa cripta")
+	var foe: Node = crypt.find_children("*", "Enemy", true, false)[0]
+	var events: GDScript = load("res://game/systems/events/game_events.gd")
+	events.boss_started.emit(foe)
+	await _frames(90)
+	events.boss_ended.emit(foe, true)
+	await _frames(700)
+	_check(not _sounds(map) and _sounds(crypt), "finito uno scontro sotto suona solo la musica di sotto")
 	var seals: int = progress.seals_of(1)
 	for i in crypt.rooms.size() - 1:
 		var room = crypt.rooms[i]

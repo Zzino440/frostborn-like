@@ -17,6 +17,8 @@ const STONE_DIR := "res://data/stones/"
 const STONE_SCENE := "res://game/world/runestone/runestone.tscn"
 const STAGE_SCENE := "res://game/ui/saga/story_stage.tscn"
 const HOME := &"place_base"
+const MARKS := 2                                ## luoghi segnati sulla mappa del mondo al massimo
+const SEEK_STEPS := 3                           ## passi di ricetta all'indietro per arrivare al materiale grezzo
 const LAST_KING := &"enemy_king_nameless"
 const ICONS := {
 	hearth = preload("res://assets/third_party/game_icons/campfire.svg"),
@@ -407,14 +409,101 @@ func pin_state() -> Dictionary:
 		ready = "C'è tutto: torna al focolare"
 		if pinned.king != &"" and not Progress.has_beaten(pinned.king):
 			ready = "Prima deve cadere %s" % king_name(pinned.king)
-	var stored := SaveGame.in_chests()
-	var player := get_tree().get_first_node_in_group(&"player")
+	var stock := _stock()
 	for item in cost:
-		var have: int = int(stored.get(item.resource_path, 0)) + (player.inventory.get_item_count(item) if player else 0)
+		var have := int(stock.get(item.resource_path, 0))
 		if have < cost[item]:
 			out.merge({item = item, have = have, need = cost[item], hint = where(item)}, true)
 			return out
 	out.hint = ready
+	return out
+
+
+## Il materiale grezzo da andare a prendere per quello che si è segnato: quello che manca se una terra lo dà, altrimenti ciò che
+## serve per farlo e non c'è ancora (assi → legno). Vuoto = niente di segnato, o c'è tutto. `places`: i luoghi veri, con le risorse.
+func pin_wanted(places: Array[PlaceData]) -> Array[ItemData]:
+	var out: Array[ItemData] = []
+	if pinned:
+		var cost: Dictionary = pinned.ingredients if pinned is RecipeData else pinned.cost
+		var stock := _stock()
+		for item: ItemData in cost:
+			_seek(item, cost[item] - int(stock.get(item.resource_path, 0)), stock, places, SEEK_STEPS, out)
+	return out
+
+
+## Dove andare per un oggetto: la terra aperta più facile che lo dà, o quelle (al massimo due) che danno ciò che serve a farlo; a
+## pari difficoltà quella dove è più tipico (`PlaceData.resources` è in quest'ordine). Casa non conta: lì le cose non tornano.
+func places_for(item: ItemData, places: Array[PlaceData]) -> Array[PlaceData]:
+	var raw: Array[ItemData] = []
+	_seek(item, 1, _stock(), places, SEEK_STEPS, raw)
+	return _giving(raw, places)
+
+
+## I luoghi da segnare sulla mappa: quello che il passo della saga chiede, poi quelli di ciò che si è segnato. Al massimo due.
+func places_to_mark(places: Array[PlaceData]) -> Array[PlaceData]:
+	var out: Array[PlaceData] = []
+	var step := current()
+	if step and step.event in [&"gathered", &"looted"] and Catalog.item(step.target):
+		out = places_for(Catalog.item(step.target), places)
+	elif step:
+		for place in places:
+			var asked := place.id == step.target if step.event == &"place" else step.event == &"king" and place.king == step.target
+			if asked and Progress.is_open(place):
+				out.append(place)
+	for place in _giving(pin_wanted(places), places):
+		if not place in out:
+			out.append(place)
+	return out.slice(0, MARKS)
+
+
+## I luoghi aperti che insieme danno di più: ognuno dopo il primo deve dare qualcosa che gli altri non danno.
+func _giving(items: Array[ItemData], places: Array[PlaceData]) -> Array[PlaceData]:
+	var out: Array[PlaceData] = []
+	var left := items.duplicate()
+	while out.size() < MARKS:
+		var best: PlaceData
+		var best_rank := []
+		for i in places.size():
+			var place := places[i]
+			var found := left.filter(func(item: ItemData) -> bool: return item in place.resources)
+			if found.is_empty() or place.id == HOME or not Progress.is_open(place):
+				continue
+			var rank := [place.difficulty, -found.size(), place.resources.find(found[0]), i]
+			if best == null or rank < best_rank:
+				best = place
+				best_rank = rank
+		if best == null:
+			break
+		out.append(best)
+		left = left.filter(func(item: ItemData) -> bool: return not item in best.resources)
+	return out
+
+
+## Aggiunge a `out` i grezzi per avere ancora `missing` pezzi di `item`, tolto quello che c'è in `stock`. `steps` ferma le
+## ricette che girano in tondo.
+func _seek(item: ItemData, missing: int, stock: Dictionary, places: Array[PlaceData], steps: int, out: Array[ItemData]) -> void:
+	if missing <= 0 or item in out:
+		return
+	if places.any(func(p: PlaceData) -> bool: return p.id != HOME and item in p.resources):
+		out.append(item)
+	elif steps > 0:
+		for recipe in RecipeBook.making(item):
+			for part in recipe.ingredients:
+				var need: int = recipe.ingredients[part] * ceili(missing / float(recipe.result_quantity))
+				_seek(part, need - int(stock.get(part.resource_path, 0)), stock, places, steps - 1, out)
+
+
+## Quello che si ha, fra zaino, bauli della base, addosso e in mano (un pezzo che si porta si migliora lì): path → quanti.
+func _stock() -> Dictionary:
+	var out := SaveGame.in_chests()
+	var player := get_tree().get_first_node_in_group(&"player")
+	if player:
+		for slot: Inventory.Slot in player.inventory.slots:
+			if slot.item:
+				out[slot.item.resource_path] = int(out.get(slot.item.resource_path, 0)) + slot.quantity
+		for item: ItemData in player.equipment.worn.values() + [player.held]:
+			if item:
+				out[item.resource_path] = int(out.get(item.resource_path, 0)) + 1
 	return out
 
 
