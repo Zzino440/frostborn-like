@@ -101,8 +101,8 @@ Il livello della base (`BuildPieceData.unlock_tier` = gradino che serve). Si acc
 | 2 Fiamma | fucina, richieste dei corvi | legna, pietra, ossa |
 | 3 Fuoco vivo | conceria, paiolo, +1 baule | assi, pietra, lingotti |
 | 4 Gran fuoco | telaio, mercante, +1 baule | **re Cacciatore** + argento |
-| 5 Fuoco del fabbro | incudine (gradino 3), +1 baule | legno duro, rame, argento |
-| 6 Fuoco delle rune | pietra delle rune (gradino 4), +1 baule | **re Fabbro** + argento |
+| 5 Fuoco del fabbro | incudine (gradino 3; stivali e bracciali si fanno già alla fucina), +1 baule | legno duro, rame, argento |
+| 6 Fuoco delle rune | pietra delle rune (gradino 4; stivali e bracciali già all'incudine), +1 baule | **re Fabbro** + argento |
 | 7 Fuoco che non si spegne | la casa di chi ha un nome, +2 bauli | **re del Gelo** + acciaio, cristalli |
 
 **Riposato**: stare accanto al fuoco dà un bonus a tempo per l'uscita dopo; più la casa è comoda (`BuildPieceData.comfort`), più dura. La base serve a qualcosa oltre che a contenere.

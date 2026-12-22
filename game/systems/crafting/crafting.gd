@@ -56,18 +56,27 @@ static func lands(recipe: RecipeData, player: Node) -> Lands:
 	return Lands.BAG
 
 
-static func check_for(recipe: RecipeData, player: Node) -> Check:
+## `times`: tante volte di fila.
+static func check_for(recipe: RecipeData, player: Node, times := 1) -> Check:
 	var stored := Supplies.stored(player)
 	var from_bag: Dictionary[ItemData, int] = {}
 	for item in recipe.ingredients:
-		var need: int = recipe.ingredients[item]
+		var need: int = recipe.ingredients[item] * times
 		var in_bag: int = player.inventory.get_item_count(item)
 		if in_bag + int(stored.get(item, 0)) < need and not (item == base_of(recipe) and uses_worn(recipe, player)):
 			return Check.MISSING
 		from_bag[item] = mini(need, in_bag)
-	if lands(recipe, player) == Lands.BAG and not player.inventory.can_add(recipe.result, recipe.result_quantity, from_bag):
+	if lands(recipe, player) == Lands.BAG and not player.inventory.can_add(recipe.result, recipe.result_quantity * times, from_bag):
 		return Check.FULL
 	return Check.OK
+
+
+## Quante volte di fila si può creare adesso, coi materiali e lo spazio che ci sono: al massimo `limit`.
+static func most_for(recipe: RecipeData, player: Node, limit: int) -> int:
+	var times := 0
+	while times < limit and check_for(recipe, player, times + 1) == Check.OK:
+		times += 1
+	return times
 
 
 static func craft_for(recipe: RecipeData, player: Node) -> bool:

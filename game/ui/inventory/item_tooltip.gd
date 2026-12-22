@@ -100,7 +100,7 @@ func _fill_stats(item: ItemData) -> void:
 		_stats.remove_child(child)
 		child.queue_free()
 	var rows := _rows(item)
-	var other := _compared(item)
+	var other := compared(item)
 	var others := _rows(other) if other else {}
 	for title: String in others:           # quello addosso ha qualcosa che questo non dà
 		if not rows.has(title):
@@ -130,16 +130,27 @@ static func _shown_number(row: Array) -> int:
 	return roundi(row[0] * 100.0) if row[1].ends_with("%%") else roundi(row[0])
 
 
-## Quello che si porta adesso allo stesso posto, da confrontare; null se è lo stesso o non si confronta.
-static func _compared(item: ItemData) -> ItemData:
+## Quello che si porta adesso allo stesso posto; null = posto vuoto, o oggetto che non si porta.
+static func in_use(item: ItemData) -> ItemData:
 	if not is_instance_valid(wearer):
 		return null
-	var now: ItemData = null
 	if item.can_wear():
-		now = wearer.equipment.get_item(item.slot)
-	elif item.can_equip():
-		now = wearer.held if wearer.held and wearer.held.can_equip() else null
+		return wearer.equipment.get_item(item.slot)
+	return wearer.held if item.can_equip() and wearer.held and wearer.held.can_equip() else null
+
+
+## Quello che si porta adesso allo stesso posto, da confrontare; null se è lo stesso o non si confronta.
+static func compared(item: ItemData) -> ItemData:
+	var now := in_use(item)
 	return now if now != item else null
+
+
+## Più Forza di quello che si porta adesso: la freccia sulle caselle (ItemSlot.show_better). Gli attrezzi mai.
+static func is_better(item: ItemData) -> bool:
+	if item == null or not is_instance_valid(wearer) or not (item.can_wear() or item.can_equip()):
+		return false
+	var now := in_use(item)
+	return item.power > (now.power if now else 0)
 
 
 ## Numeri utili: nome → [valore, forma].
