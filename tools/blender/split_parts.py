@@ -12,11 +12,14 @@ Uso (Blender headless), dopo finish_model.py e prima di slim_model.py:
     [--shift x0,y0,z0,x1,y1,z1:dx,dy,dz]...       i pezzi tutti dentro la scatola si spostano (metri)
     [--tint x0,y0,z0,x1,y1,z1:r,g,b]...           colore del pezzo che riempie la scatola (non di quelli più piccoli che
                                                   ci stanno dentro) moltiplicato per (r, g, b)
+    [--bed <Nome>:x,y,z,raggio,alto,u,v,raggio_uv]...  letto tondo e basso (cenere) aggiunto al nodo, con la texture presa
+                                                  da un cerchio dell'atlante che c'è già (u, v da in basso a sinistra)
     [--pivot <Nome>:x,y,z]...                     origine del nodo (default 0,0,0 come il modello intero)
     [--empty <Nome>:x,y,z]...                     punto vuoto (es. FireTop)
 Misure in metri, assi di Blender (X destra, Y in fondo, Z su): il punto (x, y, z) in Godot è (x, z, -y).
 Stampa una riga "PART" per nodo e "STATS".
 """
+import math
 import os
 import sys
 
@@ -49,6 +52,7 @@ boxes = [named(t) for t in every("--part")]
 drops = [numbers(t) for t in every("--drop")]
 shifts = [tuple(numbers(v) for v in t.split(":")) for t in every("--shift")]
 tints = [tuple(numbers(v) for v in t.split(":")) for t in every("--tint")]
+beds = [named(t) for t in every("--bed")]
 pivots = dict(named(t) for t in every("--pivot"))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -166,6 +170,29 @@ for piece in pieces:
     owner[piece] = next((name for name, box in boxes if inside(piece, box)), rest)
 face_owner = np.array([owner[p] or "" for p in face_piece])
 
+
+
+def add_bed(bm: bmesh.types.BMesh, x, y, z, radius, height, u, v, uv_radius) -> None:
+    """Cupola bassa di 42 triangoli: il bordo va sotto le pietre, il centro sta appena più alto."""
+    sides = 14
+    uv = bm.loops.layers.uv.active
+    rings = [[bm.verts.new((x, y, z + height))]]
+    for reach, rise in ((0.55, 0.75), (1.0, 0.0)):
+        rings.append([bm.verts.new((x + math.cos(a) * radius * reach, y + math.sin(a) * radius * reach,
+                                    z + height * rise * (1.0 + 0.25 * math.sin(a * 3.0))))
+                      for a in (i * math.tau / sides for i in range(sides))])
+    faces = []
+    for i in range(sides):
+        j = (i + 1) % sides
+        faces.append(bm.faces.new((rings[0][0], rings[1][i], rings[1][j])))
+        faces.append(bm.faces.new((rings[1][i], rings[2][i], rings[2][j], rings[1][j])))
+    for face in faces:
+        face.smooth = True
+        for loop in face.loops:
+            at = (loop.vert.co - Vector((x, y, 0))).to_2d() / radius
+            loop[uv].uv = (u + at.x * uv_radius, v + at.y * uv_radius)
+
+
 total = 0
 for name in [rest] + list(dict.fromkeys(n for n, _ in boxes)):
     keep = face_owner == name
@@ -179,6 +206,9 @@ for name in [rest] + list(dict.fromkeys(n for n, _ in boxes)):
     bm.from_mesh(part.data)
     bm.faces.ensure_lookup_table()
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep[f.index]], context="FACES")
+    for bed_name, values in beds:
+        if bed_name == name:
+            add_bed(bm, *values)
     bm.to_mesh(part.data)
     bm.free()
     pivot = Vector(pivots.get(name, (0, 0, 0)))
