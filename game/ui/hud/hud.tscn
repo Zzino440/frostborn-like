@@ -387,15 +387,15 @@ layout_mode = 2
 theme_type_variation = &"NameLabel"
 theme_override_font_sizes/font_size = 20
 
-[node name="Homecoming" parent="Root/Play" instance=ExtResource("homecoming")]
-unique_name_in_owner = true
-layout_mode = 1
-
 [node name="TargetBar" type="VBoxContainer" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 0
 mouse_filter = 2
 script = ExtResource("11")
+
+[node name="Homecoming" parent="Root/Play" instance=ExtResource("homecoming")]
+unique_name_in_owner = true
+layout_mode = 1
 
 [node name="Cheat" type="Button" parent="Root"]
 unique_name_in_owner = true
