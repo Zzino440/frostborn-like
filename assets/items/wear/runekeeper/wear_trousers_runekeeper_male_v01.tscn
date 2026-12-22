@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/items/wear/runekeeper/wear_trousers_runekeeper_male_model_v01.glb" id="model"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/runekeeper/wear_trousers_runekeeper_male_model_v01_trousers_v03_color.png" id="color"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/runekeeper/wear_trousers_runekeeper_male_model_v01_trousers_v03_orm.png" id="orm"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/runekeeper/wear_trousers_runekeeper_male_model_v01_trousers_v03_normal.png" id="normal"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+resource_name = "wear_trousers_runekeeper"
+cull_mode = 2
+albedo_texture = ExtResource("color")
+metallic = 1.0
+metallic_texture = ExtResource("orm")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("orm")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("normal")
+grow = true
+grow_amount = -0.015
+
+[node name="wear_trousers_runekeeper" instance=ExtResource("model")]
+
+[node name="wear_part_leg_end" parent="Armature/GeneralSkeleton" index="0"]
+surface_material_override/0 = SubResource("cloth")
+
+[node name="wear_trousers_runekeeper" parent="Armature/GeneralSkeleton" index="1"]
+surface_material_override/0 = SubResource("cloth")

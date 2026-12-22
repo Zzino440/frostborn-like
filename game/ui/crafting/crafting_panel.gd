@@ -3,7 +3,7 @@ extends Control
 ## categoria (`RecipeData.category`) e una linguetta per vederne una sola; a destra la scheda con icona, numeri, ingredienti e Crea.
 ## Le ricette vengono da data/recipes/ (RecipeBook), tranne quelle che si lavorano nelle caselle di una stazione (`queued`,
 ## game/ui/station/). In fondo a ogni sezione, sbiadite, quelle che si apriranno: a un livello di Fama (`RecipeData.level`) o con
-## una stazione costruita (`RecipeData.STATIONS`). Così si vede sempre il prossimo pezzo.
+## una stazione costruita (`RecipeData.STATIONS`), e gli arredi che il focolare non apre ancora. Così si vede sempre il prossimo pezzo.
 ## Segni sulle tessere: spunta = si può creare adesso, «Nuova» = appena aperta e mai guardata, lucchetto con «Liv. 8» o la
 ## stazione = chiusa.
 ## Gli ingredienti si contano nello zaino e, dentro il recinto, anche nei bauli (Supplies); chi migliora un pezzo lo può avere
@@ -25,6 +25,7 @@ const CRAFT_TEXT := {
 }
 const LOCK := preload("res://assets/ui/icons/ui_lock_base_icon_v01.svg")
 const PART := &"recipes"                 ## parte del salvataggio: le ricette già guardate
+const PIECE_DIR := "res://data/build/"
 const COLUMNS := 4
 const TILE := Vector2(132, 132)
 const INGREDIENT := Vector2(84, 84)
@@ -50,6 +51,7 @@ var _names: Array[Label] = []
 var _badges: Array[Label] = []
 var _locks: Array[TextureRect] = []
 var _built := {}                         ## stazione → c'è nella base (riletto a ogni apertura)
+var _steps: Dictionary[ItemData, int] = {} ## arredo → gradino del focolare che serve per metterlo giù
 var _drawn := ""                         ## linguetta e ricette chiuse quando si è fatta la griglia: uguale = non si rifà
 var _seen := {}                          ## ricette già guardate (nome del file): le altre aperte da un livello sono «Nuova»
 var _asked: ItemData                     ## ingrediente toccato: la riga in basso parla di lui
@@ -79,7 +81,13 @@ func _ready() -> void:
 		%Tabs.add_child(tab)
 		_tabs[category] = tab
 	SaveGame.register_part(PART, func() -> Dictionary: return {"seen": _seen.keys()}, _restore)
+	for file in ResourceLoader.list_directory(PIECE_DIR):
+		var piece := load(PIECE_DIR + file) as BuildPieceData
+		if piece and piece.kind not in [BuildPieceData.Kind.FLOOR, BuildPieceData.Kind.WALL]:
+			_steps[piece.cost.keys()[0]] = piece.unlock_tier
 	Progress.changed.connect(_on_progress)
+	Hearth.changed.connect(_on_progress)
+	GameEvents.built.connect(_on_progress.unbind(1), CONNECT_DEFERRED)   # la stazione nuova apre le sue ricette
 	Saga.changed.connect(_show_pin)
 
 
@@ -121,13 +129,20 @@ func count_on(button: Button) -> void:
 
 # --- ricette aperte e chiuse ----------------------------------------------
 
-## Cosa manca per aprire la ricetta («Livello 8», «Serve la fucina»); "" = aperta.
+## Cosa manca per aprire la ricetta («Livello 8», «Serve la fucina», «Focolare 2»); "" = aperta.
 func why_closed(recipe: RecipeData) -> String:
 	if Progress.level < recipe.level:
 		return "Livello %d" % recipe.level
 	if recipe.station != &"" and not _has_station(recipe.station):
 		return "Serve %s" % RecipeData.STATIONS[recipe.station].name
+	if Hearth.level < _step_of(recipe):
+		return "Focolare %d" % _step_of(recipe)
 	return ""
+
+
+## Il gradino del focolare per mettere giù quello che si crea (0 = non è un arredo, o va bene sempre).
+func _step_of(recipe: RecipeData) -> int:
+	return _steps.get(recipe.result, 0)
 
 
 func _has_station(station: StringName) -> bool:
@@ -156,7 +171,7 @@ func _look(recipe: RecipeData) -> void:
 		news_changed.emit(_news())
 
 
-## Livello salito, anche a pannello aperto: si riaprono sezioni e segni.
+## Livello o focolare saliti, stazione costruita, anche a pannello aperto: si riaprono sezioni e segni.
 func _on_progress() -> void:
 	_built.clear()
 	news_changed.emit(_news())
@@ -435,12 +450,19 @@ func _show_tile(i: int, stored: Dictionary[ItemData, int]) -> void:
 	_locks[i].visible = closed != ""
 	var badge := _badges[i]
 	if closed != "":
-		badge.text = "Liv. %d" % recipe.level if Progress.level < recipe.level else RecipeData.STATIONS[recipe.station].short
+		badge.text = _short(recipe, closed)
 		badge.theme_type_variation = &"LockBadge"
 	else:
 		badge.text = "Nuova"
 		badge.theme_type_variation = &"NewBadge"
 	badge.visible = closed != "" or _is_new(recipe)
+
+
+## Il segno sul lucchetto: «Liv. 8», «Fucina», «Focolare 2».
+func _short(recipe: RecipeData, closed: String) -> String:
+	if Progress.level < recipe.level:
+		return "Liv. %d" % recipe.level
+	return RecipeData.STATIONS[recipe.station].short if recipe.station != &"" and not _has_station(recipe.station) else closed
 
 
 ## Ingredienti tutti sotto mano. Lo spazio nello zaino si guarda solo per la ricetta scelta.
@@ -555,8 +577,10 @@ func _notes(recipe: RecipeData, stored: Dictionary[ItemData, int]) -> PackedStri
 		return [_asked.display_name + " · " + _source(_asked)]
 	if Progress.level < recipe.level:
 		out.append("Si apre al livello %d di Fama: adesso sei al %d." % [recipe.level, Progress.level])
-	elif why_closed(recipe) != "":
+	elif recipe.station != &"" and not _has_station(recipe.station):
 		out.append("Si crea solo con %s nella base." % RecipeData.STATIONS[recipe.station].name)
+	elif Hearth.level < _step_of(recipe):
+		out.append("Si apre col focolare al gradino %d: nutri il fuoco della base." % _step_of(recipe))
 	for item in recipe.ingredients:
 		var missing: int = recipe.ingredients[item] - _player.inventory.get_item_count(item) - int(stored.get(item, 0))
 		if missing > 0 and out.size() < NOTES and not (item.kind != ItemData.Kind.RESOURCE and Crafting.uses_worn(recipe, _player)):
