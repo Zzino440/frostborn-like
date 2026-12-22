@@ -1,0 +1,11 @@
+origine: fatto da script (nessun credito): tools/blender/make_beacon.py <out.glb> assets/environment/ruins/campfire/ruin_campfire_base_model_v01.glb
+forma: 20 tronchi incrociati su 7 giri e 8 pali a cono fatti dallo script; pietre = quelle del fuoco spento delle rovine, alleggerite
+risultato: 3.194 tris, 2,44 x 2,33 x 2,62 m
+texture: nessuna nel .glb, usa quelle che il gioco ha già (tronchi dei muri 512, roccia del terreno 1024); colore dei vertici = tinta e ombra
+materiali (assegnati nell'import del .glb): build_wood_log.tres e build_wood_log_end.tres del kit dei muri,
+  prop_beacon_base_stone_material.tres per le pietre
+nodi: Stones (1.322 tris), Logs (catasta, 1.520), Poles (pali, 352), FireTop (vuoto, 0 / 1,76 / 0 m: qui si accende)
+  separati per farla crescere: solo Stones = base vuota, + Logs = mezza, + Poles = pronta
+fuoco: provato il nodo Fire della fucina (build_forge.tscn) su FireTop a scala 2, senza MouthFlame
+collisione consigliata: cilindro raggio 1,15 alto 1,8 m
+stato: candidato, DA APPROVARE dall'utente (2026-12-22)
