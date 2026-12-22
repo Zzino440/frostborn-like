@@ -16,7 +16,6 @@ const DIR := "res://data/raids/"
 const FROM_HEARTH := 2                         ## gradino del focolare da cui il corno sta in piedi
 const READY_TIME := 15.0
 const PAUSE_TIME := 12.0
-const BREATH := 0.3                            ## quota di vita che il fuoco ridà quando un'ondata è respinta
 const WAVES := 3
 const MOST := 6                                ## vivi insieme
 const MOST_HUMANOIDS := 4                      ## di cui con lo scheletro del PG
@@ -223,9 +222,6 @@ func _end_wave() -> void:
 		return
 	phase = Phase.PAUSE
 	_left = PAUSE_TIME
-	var player := get_tree().get_first_node_in_group(&"player")
-	if player and Health.of(player).is_alive():
-		Health.of(player).heal(Health.of(player).max_health * BREATH)
 	mood.show_sides(sides_of_next())
 	GameEvents.announced.emit("Ondata respinta", ("L'ultima arriva %s" if wave == WAVES - 1 else "La prossima arriva %s") % _words())
 	changed.emit()

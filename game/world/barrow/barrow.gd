@@ -377,6 +377,7 @@ func _chest(room: BarrowRoom, where: Vector3) -> Node3D:
 	var silver := _silver(data.side_silver.x, data.side_silver.y)
 	if silver > 0:
 		items[SILVER] = silver
+	items[preload("res://data/items/consumables/con_bandage_base.tres")] = 1
 	var side := data.side_loot.keys()
 	if not side.is_empty():
 		var item: ItemData = side[_rng.randi_range(0, side.size() - 1)]
@@ -405,6 +406,8 @@ func _urns(room: BarrowRoom, where: Vector3) -> void:
 			urn.loot = preload("res://data/items/resources/res_bone_base.tres")
 		elif roll < 0.55:
 			urn.loot = preload("res://data/items/resources/res_cloth_base.tres")
+		elif roll < 0.75:
+			urn.loot = preload("res://data/items/consumables/con_salve_base.tres")   # la vita non torna da sola: qualcosa si trova qui
 
 
 ## La lastra scatta dal muso sulla stessa riga, il più vicino.

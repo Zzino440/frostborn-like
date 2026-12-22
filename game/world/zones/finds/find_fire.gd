@@ -9,7 +9,7 @@ const NEAR := 3.0                      ## metri dal fuoco
 const SIT := 3.0                       ## secondi fermi accanto prima di sentirsi riposati
 const RESTED := &"rested"              ## lo stesso effetto del focolare: si rinnova, non si somma
 const MINUTES := 4
-const REGEN := 0.5
+const HEALING := 0.5
 const GLOW := 1.2                      ## luce del fuoco: sulla neve basta poca
 
 var _player: Node3D
@@ -60,5 +60,5 @@ func _process(delta: float) -> void:
 	for buff in _player.stats.buffs():
 		if buff.id == RESTED and buff.time_left > MINUTES * 60.0:
 			return
-	_player.stats.add_buff(RESTED, "Riposato", ICON, [StatModifier.make(StatModifier.Stat.REGEN, REGEN)] as Array[StatModifier], MINUTES * 60.0)
-	GameEvents.notice.emit(ICON, "Riposato", "%s per %d minuti" % [StatModifier.describe(StatModifier.Stat.REGEN, REGEN), MINUTES])
+	_player.stats.add_buff(RESTED, "Riposato", ICON, [StatModifier.make(StatModifier.Stat.HEALING, HEALING)] as Array[StatModifier], MINUTES * 60.0)
+	GameEvents.notice.emit(ICON, "Riposato", "%s per %d minuti" % [StatModifier.describe(StatModifier.Stat.HEALING, HEALING), MINUTES])

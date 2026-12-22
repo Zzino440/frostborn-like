@@ -24,6 +24,8 @@ const TIPS := {
 	"Entra nella nebbia ai bordi e fermati: si apre la mappa del mondo.": 1,
 	"Se cadi, il sacco con le tue cose resta dov'eri: torna a riprenderlo.": 1,
 	"Vestiti e arma in mano restano con te anche quando cadi.": 1,
+	"La vita non torna da sola: mangia o medicati, e parti con qualche scorta.": 1,
+	"Bacche e fibre fanno un unguento anche lontano da casa.": 1,
 	"Tieni premuto un oggetto per leggere a cosa serve.": 1,
 	"Tieni premuto uno slot rapido per scegliere cosa ci sta.": 1,
 	"Nella base quello che tagli non ricresce: scegli bene cosa abbattere.": 1,

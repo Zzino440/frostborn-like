@@ -1,7 +1,7 @@
 extends SceneTree
 ## Prova headless: morire lascia il sacco, non cancella lo zaino (DeathSacks). Nella base resta dov'è successo; in una zona si
 ## ritrova alla visita dopo, su un posto libero a metà strada, segnato sulla minimappa; più morti nello stesso luogo si sommano;
-## tutto regge salvataggio, riavvio e partita nuova. Schermata della morte, 60% della vita, sacchetto di quello che non entra.
+## tutto regge salvataggio, riavvio e partita nuova. Schermata della morte, vita intera, sacchetto di quello che non entra.
 ## Uso: godot --headless --path . --script tools/godot/test_death_sack.gd → DEATH SACK ok
 
 const SAVE := "user://test_death_sack/character.json"
@@ -53,8 +53,8 @@ func _run() -> void:
 	await _die()
 	_check(_player.inventory.slots.all(func(s): return s.is_empty()), "zaino vuoto dopo la morte")
 	_check(_sacks.has(base) and _sacks.count(base) == filled, "sacco nella base con %d caselle (%d)" % [filled, _sacks.count(base)])
-	_check(_player.health.is_alive() and is_equal_approx(_player.health.health, _player.health.max_health * 0.6),
-			"rinato col 60%% della vita (%.0f/%.0f)" % [_player.health.health, _player.health.max_health])
+	_check(_player.health.is_alive() and is_equal_approx(_player.health.health, _player.health.max_health),
+			"rinato a vita intera (%.0f/%.0f)" % [_player.health.health, _player.health.max_health])
 	_check(_player.held == held, "l'arma in mano resta")
 	var panel: Control = _hud.get_node("%DeathPanel")
 	_check(panel.visible and _player.frozen and _player.health.invulnerable, "schermata della morte aperta, PG al sicuro")

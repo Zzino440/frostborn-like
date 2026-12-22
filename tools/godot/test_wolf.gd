@@ -197,18 +197,14 @@ func _run() -> void:
 	_player.use_item(MEAT)
 	_check(_player.inventory.has_item(MEAT), "a vita piena la carne resta")
 	health.health = 50.0
-	_player._since_hit = 0.0
 	_player.use_item(MEAT)
 	await _frames(45)                       # il gesto di mangiare: cura dopo mezzo secondo
 	_check(is_equal_approx(health.health, 75.0) and not _player.inventory.has_item(MEAT), "la carne cura 25 (%.1f)" % health.health)
 
-	# 9. Rigenerazione: ferma per 5 s dall'ultimo colpo, poi sale
+	# 9. La vita non torna da sola, nemmeno stando fermi
 	health.health = 50.0
-	_player._since_hit = 0.0
-	await _frames(240)
-	_check(is_equal_approx(health.health, 50.0), "a 4 s nessuna rigenerazione (%.1f)" % health.health)
-	await _frames(120)
-	_check(health.health > 51.0, "dopo 5 s risale (%.1f)" % health.health)
+	await _frames(600)
+	_check(is_equal_approx(health.health, 50.0), "in 10 s la vita non risale da sola (%.1f)" % health.health)
 
 	# 10. Ritorno: oltre il suo territorio torna al punto camminando, con la vita piena
 	var wolf2: Node3D = map.get_node("Enemies/Wolf2")

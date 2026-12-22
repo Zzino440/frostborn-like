@@ -71,7 +71,7 @@ func damage(amount: float, from := Vector3.ZERO, by: Node3D = null) -> void:
 		died.emit()
 
 
-## Cura (cibo, rigenerazione): non oltre il massimo (meno il gelo), niente da morto.
+## Cura (cibo, unguenti, rune): non oltre il massimo (meno il gelo), niente da morto.
 func heal(amount: float) -> void:
 	if not is_alive() or amount <= 0.0 or health >= limit():
 		return

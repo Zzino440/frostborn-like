@@ -13,7 +13,7 @@ extends Node3D
 ## provare armi e attrezzi sta nel menu cheat (F1).
 @export var starter_items: Dictionary[ItemData, int] = {}
 
-const RESPAWN_HEALTH := 0.6             ## quota di vita con cui si rinasce
+const RESPAWN_HEALTH := 1.0             ## quota di vita con cui si rinasce: intera, che da sola non torna
 const RESPAWN_SHIELD := 3.0             ## secondi senza danni dopo la schermata della morte
 const HEARTH_STEP := 1.8                ## metri dal focolare
 

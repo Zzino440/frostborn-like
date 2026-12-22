@@ -18,9 +18,9 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 - [ ] **Giocarla con F5 e sul telefono**: nessuno l'ha ancora fatto. Prestazioni di terre nuove, tumuli e assalto mai misurate (skill `prestazioni-telefono`).
 - [ ] **Sentire i suoni** e **approvare gli asset** fatti in autonomia (`art/catalog.md`, voci «da approvare»).
 - [ ] **Confermare le scelte**: sezioni «Decisioni (di Claude…)» di `docs/progression.md`, `docs/dungeon.md`, `docs/folk.md`.
-- [ ] **Assalto da tarare** col giocatore automatico (non sa ancora suonare il corno); pali aguzzi e obiettivo della saga rimandati.
+- [ ] **Assalto, seguito** (tarato col giocatore automatico il 2026-12-22): pali aguzzi e obiettivo della saga rimandati.
 - [ ] **Extra non cominciati**: cucciolo che accompagna, presagi sulla mappa del mondo, orto.
-- [ ] **Crash raro del motore** (segnale 11): due volte su circa 600 lanci headless, in `test_enemies` e `test_battle_runes`, in punti diversi, mai riprodotto rilanciando la stessa prova (12 su 12 buone). Se succede in gioco, salvare il log.
+- [ ] **Crash raro del motore** (segnale 11), solo nelle prove accelerate: 4 volte su circa 800 lanci. Due tracce complete sono identiche: è il filo dell'audio di Godot, che legge i volumi di un suono mentre il gioco li cambia; il motore butta i dati vecchi un fotogramma dopo, e nelle prove un fotogramma dura circa un millisecondo. A velocità normale è molto meno probabile, ma non escluso: se succede in gioco, salvare il log.
 - [ ] **Baule irraggiungibile, raro**: `test_zones` una volta ha trovato nella Foresta cupa un baule chiuso da ciò che ha attorno; quattro giri dopo tutti buoni.
 - `test_enemy_detour.gd` fallisce circa una volta su dieci (ostacolo da 2,2–2,3 m: il nemico resta fermo dietro); era così già prima. Da guardare l'aggiramento degli ostacoli larghi (`Enemy._detour`).
 

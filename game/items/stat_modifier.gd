@@ -8,7 +8,7 @@ enum Stat {
 	DEFENSE,            ## punti tolti a ogni colpo
 	DAMAGE_REDUCTION,   ## frazione del colpo tolta (0,05 = 5%), al massimo Health.MAX_REDUCTION in tutto
 	MAX_HEALTH,         ## punti vita in più
-	REGEN,              ## frazione in più della vita che torna da sola (0,5 = +50%)
+	HEALING,            ## frazione in più della vita resa da cibo e cure (0,5 = +50%)
 	WEAPON_DAMAGE,      ## frazione in più del danno delle armi
 	MOVE_SPEED,         ## frazione in più della velocità
 	WARMTH,             ## calore: punti che frenano il gelo d'inverno
@@ -24,7 +24,7 @@ const LABELS := {
 	Stat.DEFENSE: ["Difesa", false],
 	Stat.DAMAGE_REDUCTION: ["Riduzione danni", true],
 	Stat.MAX_HEALTH: ["Vita massima", false],
-	Stat.REGEN: ["Vita che torna", true],
+	Stat.HEALING: ["Vita da cibo e cure", true],
 	Stat.WEAPON_DAMAGE: ["Danno delle armi", true],
 	Stat.MOVE_SPEED: ["Velocità", true],
 	Stat.WARMTH: ["Calore", false],

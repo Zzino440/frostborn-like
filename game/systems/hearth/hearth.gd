@@ -17,7 +17,7 @@ const RESTED := &"rested"      ## id dell'effetto «Riposato» (PlayerStats)
 const REST_MINUTES := 8        ## durata senza comodità; +1 minuto per punto
 const REST_MOST := 20
 const REST_FAME := 0.1
-const REST_REGEN := 0.5
+const REST_HEALING := 0.5
 const REST_ICON := preload("res://assets/third_party/game_icons/campfire.svg")
 const HERE := &"hearth"        ## `RecipeData.station` di quello che si fa a mano sul fuoco acceso
 const STATION_PIECE := {&"runes": "build_rune_altar"}   ## stazioni il cui pezzo non si chiama build_<stazione>
@@ -202,15 +202,15 @@ func rest(player: Node) -> void:
 	if left > seconds - 5.0:
 		return
 	player.stats.add_buff(RESTED, "Riposato", REST_ICON, [StatModifier.make(StatModifier.Stat.FAME, REST_FAME),
-			StatModifier.make(StatModifier.Stat.REGEN, REST_REGEN)] as Array[StatModifier], seconds)
+			StatModifier.make(StatModifier.Stat.HEALING, REST_HEALING)] as Array[StatModifier], seconds)
 	if left < seconds * 0.5:
 		GameEvents.notice.emit(REST_ICON, "Riposato", "%s per %d minuti" % [rest_text(), rest_minutes()])
 		GameEvents.happened.emit(&"rest", &"")
 
 
-## «+10% di Fama e +50% di vita che torna», come si legge nel pannello e nell'avviso.
+## «+10% di Fama e +50% di vita da cibo e cure», come si legge nel pannello e nell'avviso.
 func rest_text() -> String:
-	return "%s, %s" % [StatModifier.describe(StatModifier.Stat.FAME, REST_FAME), StatModifier.describe(StatModifier.Stat.REGEN, REST_REGEN)]
+	return "%s, %s" % [StatModifier.describe(StatModifier.Stat.FAME, REST_FAME), StatModifier.describe(StatModifier.Stat.HEALING, REST_HEALING)]
 
 
 func max_chests() -> int:

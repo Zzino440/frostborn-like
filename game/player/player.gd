@@ -9,8 +9,6 @@ extends CharacterBody3D
 @export var target_range := 7.0        ## nemico più vicino entro questi metri = bersaglio agganciato da solo
 @export var lose_range := 14.0         ## un bersaglio scelto col tocco si perde oltre questi metri
 @export var container_reach := 1.8     ## raggio in cui un contenitore (cadavere) si apre col pulsante contestuale
-@export var regen_delay := 5.0         ## secondi dall'ultimo colpo subito prima che la vita risalga
-@export var regen_rate := 2.0          ## vita al secondo che torna
 @export var shield_time := 5.0         ## secondi senza danni entrando in una zona (guscio azzurro attorno al PG)
 
 ## Raccolta a mano a strati (docs/gameplay.md → "Raccolta a mano"): il materiale lo suona il nodo (`hit_sound`
@@ -113,7 +111,6 @@ var _strike_after_chase := false       ## arrivato: colpisce anche se il pulsant
 var _ring := TargetRing.new()
 var _loot_ring := TargetRing.new()    ## sotto il contenitore a portata (cadavere): si può aprire
 var _gather_ring := TargetRing.new()  ## attorno al nodo da raccogliere a portata (albero, giacimento, ramo, sasso)
-var _since_hit := INF                  ## secondi dall'ultimo colpo subito (rigenerazione)
 var _since_full := INF                 ## secondi dall'ultimo avviso «Zaino pieno»
 var _shield_left := 0.0                ## secondi di scudo rimasti (Health.invulnerable)
 var _shield := MeshInstance3D.new()
@@ -166,7 +163,6 @@ func _ready() -> void:
 
 ## Colpo subito: sussulto, camera spinta dalla parte opposta, vibrazione, rune che rispondono.
 func _on_hurt(amount: float, from: Vector3) -> void:
-	_since_hit = 0.0
 	var share := clampf(amount / health.max_health * 4.0, 0.25, 1.0)
 	if stats.has_buff(&"galdr_stoneskin"):
 		share *= 0.3
@@ -777,10 +773,10 @@ func _consume(item: ItemData) -> void:
 	GameEvents.used.emit(item)
 
 
-## Vita che torna da un oggetto o da un nemico abbattuto (non la rigenerazione): col numero verde sopra la testa.
+## Vita resa da cibo, cure o rune, col numero verde sopra la testa. Da sola non torna mai (scelta dell'utente del 2026-12-22).
 func cure(amount: float) -> void:
 	var before := health.health
-	health.heal(runes.healing(amount))
+	health.heal(runes.healing(amount * stats.factor(StatModifier.Stat.HEALING)))
 	if health.health - before >= 1.0:
 		DamageNumber.heal(get_parent(), global_position + Vector3.UP * 2.3, health.health - before)
 
@@ -1087,10 +1083,7 @@ func _physics_process(delta: float) -> void:
 	if _dodge_left > 0.0:
 		_dodge_left -= delta
 		health.invulnerable = _shield_left > 0.0 or _dodge_left > DODGE_TIME - DODGE_SAFE
-	_since_hit += delta
 	_since_full += delta
-	if not dead and _since_hit >= regen_delay and health.health < health.limit():
-		health.heal(regen_rate * stats.factor(StatModifier.Stat.REGEN) * delta)
 	var chase := Vector3.ZERO
 	if not _busy and not dead and not frozen:
 		_update_target()

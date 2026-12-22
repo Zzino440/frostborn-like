@@ -531,7 +531,7 @@ func _goals() -> Array:
 	if bag:
 		out.append({what = "zaino", item = bag})
 	var cure: Resource = _best_makeable(func(item: Resource) -> bool: return item.heal > 0.0, func(item: Resource) -> float: return item.heal, true)
-	if cure and _stock(cure) < 4:
+	if cure and _stock(cure) < 8:
 		out.append({what = "cura", item = cure})
 	return out
 
@@ -792,7 +792,7 @@ func _take_supplies() -> void:
 		_player.hold_item(weapon)
 	for item: Resource in _items:
 		if item.heal > 0.0:
-			_bring(item, mini(5, _stock(item)))
+			_bring(item, mini(8, _stock(item)))
 
 
 func _wear_best() -> void:
@@ -1127,10 +1127,15 @@ func _heal() -> bool:
 	return false
 
 
-## Aspetta che la vita risalga (fermo, senza nemici): vero se ci è riuscito.
+## Mangia e si medica finché la vita non arriva a `share` (da sola non torna): vero se ci è riuscito.
 func _heal_up(share: float) -> bool:
-	return await _until(func() -> bool:
-		return _player.health.health >= _player.health.limit() * share or _threat() != null or _player.dead, 60.0) and not _threat()
+	while not _threat() and not _player.dead and _player.health.health < _player.health.limit() * share:
+		if _main.map.persistent:        # in casa attinge ai bauli
+			_take_supplies()
+		if not await _heal():
+			return false
+		await _wait(0.5)
+	return not _threat() and not _player.dead
 
 
 ## Troppo pericoloso: corre verso il bordo più vicino e torna a casa.
@@ -1159,6 +1164,7 @@ func _go_home() -> void:
 	if _player.dead:
 		return
 	_clock += UI_SECONDS.travel
+	_main._end_day(false)            # nel gioco si passa dal plastico, che chiude la giornata
 	_main.go_home()
 	await _loaded()
 

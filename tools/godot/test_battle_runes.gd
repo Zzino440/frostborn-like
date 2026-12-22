@@ -187,7 +187,6 @@ func _eating() -> void:
 	health.reset()
 	_check(not _player.use_item(meat) and _player.inventory.has_item(meat, 2), "a vita piena non si mangia")
 	health.health = 40.0
-	_player._since_hit = 0.0             # appena colpito: la vita non risale da sola
 	_check(_player.use_item(meat), "ferito: comincia a mangiare")
 	_check(is_equal_approx(health.health, 40.0) and _player.inventory.has_item(meat, 2), "il pezzo non sparisce subito")
 	await _frames(8)
@@ -196,7 +195,6 @@ func _eating() -> void:
 	_check(_player.inventory.has_item(meat, 2) and is_equal_approx(health.health, 40.0), "schivando il boccone resta nello zaino")
 	await _until_dodge()
 	health.health = 40.0
-	_player._since_hit = 0.0
 	_player.use_item(meat)
 	await _frames(40)
 	_check(is_equal_approx(health.health, 40.0 + meat.heal) and not _player.inventory.has_item(meat, 2), "a gesto finito cura %.0f e ne toglie uno" % meat.heal)

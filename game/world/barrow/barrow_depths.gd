@@ -18,7 +18,7 @@ const HELPS: Array = [                 ## nome, icona, statistica → quanto
 	["Mano pesante", "muscle_up", {StatModifier.Stat.WEAPON_DAMAGE: 0.12}],
 	["Passo di volpe", "dodging", {StatModifier.Stat.MOVE_SPEED: 0.08}],
 	["Fame di battaglia", "crossed_axes", {StatModifier.Stat.KILL_HEAL: 6.0}],
-	["Respiro lungo", "campfire", {StatModifier.Stat.REGEN: 0.6}],
+	["Respiro lungo", "campfire", {StatModifier.Stat.HEALING: 0.6}],
 	["Scudo di cenere", "shield_reflect", {StatModifier.Stat.DAMAGE_REDUCTION: 0.07}],
 	["Voce antica", "rune_stone", {StatModifier.Stat.GALDR_HASTE: 0.15}],
 	["Filo duro", "rune_sword", {StatModifier.Stat.WEAR_SAVING: 0.4}],
