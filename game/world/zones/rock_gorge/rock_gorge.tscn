@@ -100,10 +100,12 @@ ruin_decor_count = Vector2i(1, 2)
 ruin_pickup_share = 0.25
 campfire = ExtResource("e42")
 chest_items = Array[ItemData]([ExtResource("e43"), ExtResource("e44"), ExtResource("e45"), ExtResource("e46")])
-chest_counts = Array[Vector2i]([Vector2i(3, 5), Vector2i(2, 4), Vector2i(2, 3), Vector2i(1, 1)])
-chest_odds = PackedFloat32Array(1, 0.45, 0.4, 0.3)
+chest_counts = Array[Vector2i]([Vector2i(2, 3), Vector2i(1, 2), Vector2i(1, 2), Vector2i(1, 1)])
+chest_odds = PackedFloat32Array(1, 0.45, 0.4, 0.15)
+simple_chests = Vector2i(1, 2)
+good_chance = 0.3
 rich_items = Array[ItemData]([ExtResource("e47"), ExtResource("e46"), ExtResource("e48"), ExtResource("e49")])
-rich_counts = Array[Vector2i]([Vector2i(2, 3), Vector2i(2, 3), Vector2i(1, 2), Vector2i(1, 2)])
+rich_counts = Array[Vector2i]([Vector2i(1, 2), Vector2i(1, 2), Vector2i(1, 2), Vector2i(1, 1)])
 rich_odds = PackedFloat32Array(1, 0.6, 0.6, 0.35)
 
 [node name="MapEdge" parent="." instance=ExtResource("e50")]

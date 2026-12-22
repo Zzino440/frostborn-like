@@ -20,7 +20,8 @@ fov = 40.0
 script = ExtResource("3")
 target = NodePath("../Player")
 
-[node name="EventSounds" parent="." instance=ExtResource("event_sounds")]
+[node name="EventSounds" parent="." node_paths=PackedStringArray("fame_bar") instance=ExtResource("event_sounds")]
+fame_bar = NodePath("../Hud/Root/Play/FameBar")
 
 [node name="Hud" parent="." unique_id=1744509868 instance=ExtResource("4")]
 

@@ -342,10 +342,11 @@ func set_wear(slot: int, item: ItemData) -> void:
 			push_error("CharacterModel: nel corpo manca la mesh body_%s (tools/godot/check_character.gd)" % region)
 
 
-## Prova addosso i capi uno alla volta per `frames` fotogrammi ciascuno, poi rimette `worn` (slot → capo o null):
-## la GPU prepara la loro grafica adesso invece che al primo vero cambio (HUD.warm_up).
-func warm_wear(items: Array[ItemData], worn: Dictionary, frames := 2) -> void:
-	var rounds: Array[Dictionary] = []     # uno per parte del corpo alla volta: venti vestiti in quattro giri, non in venti
+## Prova addosso tutti i capi, un giro per volta con uno per parte del corpo (venti capi in quattro giri), poi rimette `worn`
+## (slot → capo o null): la GPU prepara la loro grafica adesso, o il primo cambio in partita scatta (HUD.warm_up).
+## Ogni giro resta almeno `frames` fotogrammi e `seconds`: chi si ridisegna più di rado (il riquadro dello Zaino) deve vederli tutti.
+func warm_wear(items: Array[ItemData], worn: Dictionary, frames := 2, seconds := 0.0) -> void:
+	var rounds: Array[Dictionary] = []
 	for item in items:
 		var free := rounds.filter(func(one: Dictionary) -> bool: return not one.has(item.slot))
 		if free.is_empty():
@@ -355,8 +356,14 @@ func warm_wear(items: Array[ItemData], worn: Dictionary, frames := 2) -> void:
 	for one in rounds:
 		for slot: ItemData.Slot in one:
 			set_wear(slot, one[slot])
-		for i in frames:
+		for meshes: Array in _wear.values():
+			for mesh: MeshInstance3D in meshes:
+				mesh.visible = true            # anche i pezzi che un altro capo del giro coprirebbe (fine manica sotto i bracciali)
+		var start := Time.get_ticks_msec()
+		var drawn := 0
+		while drawn < frames or Time.get_ticks_msec() - start < seconds * 1000.0:
 			await get_tree().process_frame
+			drawn += 1
 	for item in items:
 		set_wear(item.slot, worn.get(item.slot))
 

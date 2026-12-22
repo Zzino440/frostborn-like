@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="12"]
 [ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="13"]
 [ext_resource type="Texture2D" path="res://assets/ui/world_map/previews/ui_preview_rock_gorge_v01.png" id="preview"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r_scrap_iron_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r_hide_wolf"]
 
 [resource]
 script = ExtResource("1")
@@ -16,7 +18,7 @@ title = "Gola delle rocce"
 description = "Passaggi stretti tra pareti alte, e nella roccia vene di rame: ci vuole un piccone di ferro. I predoni guardano tutto da una torretta."
 map_scene = ExtResource("2")
 preview = ExtResource("preview")
-resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
+resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("r_scrap_iron_base"), ExtResource("r_hide_wolf")])
 difficulty = 2
 kind = 2
 kings_needed = 1

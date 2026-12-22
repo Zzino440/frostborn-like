@@ -16,6 +16,7 @@ radius = 0.38
 
 [node name="FindTraveller" type="StaticBody3D"]
 script = ExtResource("e1")
+title = "Viandante"
 items = Array[ItemData]([ExtResource("e2"), ExtResource("e3")])
 counts = Array[Vector2i]([Vector2i(1, 2), Vector2i(1, 2)])
 odds = PackedFloat32Array(0.7, 0.5)

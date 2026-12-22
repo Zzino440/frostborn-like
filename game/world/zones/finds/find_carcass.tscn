@@ -14,6 +14,7 @@ radius = 0.35
 
 [node name="FindCarcass" type="StaticBody3D"]
 script = ExtResource("e1")
+title = "Carcassa"
 items = Array[ItemData]([ExtResource("e2"), ExtResource("e3"), ExtResource("e4")])
 counts = Array[Vector2i]([Vector2i(1, 2), Vector2i(2, 4), Vector2i(2, 3)])
 odds = PackedFloat32Array(1, 1, 1)
