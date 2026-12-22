@@ -34,7 +34,7 @@ const RUNE_ICON := preload("res://assets/third_party/game_icons/rune_stone.svg")
 const NAME_MAX := 18                    ## lettere del nome scelto (deve stare nella schermata Eroe e nel salvataggio)
 
 ## Fama per i fatti che non hanno un dato loro (colpi: ItemData.fame; nemici: EnemyData.fame; obiettivi: ObjectiveData).
-const FAME := {chest = 25, day = 30, place = 100, built = 15, stone = 80}
+const FAME := {chest = 15, day = 30, place = 100, built = 15, stone = 80}
 const FAME_MADE := [30, 60, 120, 200]   ## prima volta che si crea un oggetto, per rarità (ItemData.Rarity)
 
 ## Come ti chiamano, dal livello indicato in su. Il nome vero (`chosen_name`) arriva solo alla fine della saga.

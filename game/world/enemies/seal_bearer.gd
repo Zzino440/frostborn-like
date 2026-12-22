@@ -84,8 +84,7 @@ static func _appoint(props: ZoneProps, difficulty: PlaceData.Difficulty) -> void
 
 ## Le guardie: i nemici comuni più vicini, spostati accanto a lui dove non c'è niente in mezzo.
 static func _gather_guards(props: ZoneProps, group: Node, strong: Enemy, count: int) -> void:
-	var others: Array[Node] = group.get_children()
-	others.erase(strong)
+	var others: Array[Node] = group.get_children().filter(func(n: Node) -> bool: return n != strong and not n.has_meta(ZoneProps.GUARD))   # chi guarda un baule resta lì
 	others.sort_custom(func(a: Node3D, b: Node3D) -> bool:
 		return a.position.distance_squared_to(strong.position) < b.position.distance_squared_to(strong.position))
 	for guard: Enemy in others.slice(0, count):
