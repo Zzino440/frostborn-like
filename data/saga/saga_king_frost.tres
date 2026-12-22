@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_king_frost"
+chapter = 3
+order = 12
+title = "Skarde il Gelido"
+text = "Colpisce chi si ferma. Le strisce di ghiaccio durano."
+event = &"king"
+target = &"enemy_king_frost"
+fame = 300
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 3
+})

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_wood"
+chapter = 0
+order = 1
+title = "Rami per il fuoco"
+text = "Sono a terra, qui attorno: passaci vicino e tocca la mano."
+event = &"gathered"
+target = &"res_wood_base"
+quantity = 6
+fame = 50

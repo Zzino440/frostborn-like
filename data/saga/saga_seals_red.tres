@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_seals_red"
+chapter = 3
+order = 10
+title = "La porta di brina"
+text = "Tre sigilli dai capitani della guardia."
+event = &"seal"
+target = &"3"
+quantity = 3
+fame = 250

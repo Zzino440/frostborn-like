@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"req_copper_red"
+chapter = 2
+order = 9
+title = "Ancora rame"
+text = "Quattordici minerali di rame."
+event = &"gathered"
+target = &"res_ore_copper_base"
+quantity = 14
+place = &"place_rock_gorge"
+fame = 120
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 1
+})

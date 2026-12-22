@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_barrow_frost"
+chapter = 3
+order = 11
+title = "Scendi dal Gelido"
+text = "Dentro il fiato resta fermo in aria. Tu no."
+event = &"place"
+target = &"place_barrow_frost"
+fame = 200

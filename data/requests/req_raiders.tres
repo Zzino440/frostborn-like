@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"req_raiders"
+chapter = 1
+order = 3
+title = "Fuochi degli altri"
+text = "Cinque predoni in meno."
+event = &"killed"
+target = &"enemy_raider"
+quantity = 5
+place = &"place_dark_wood"
+fame = 120
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 6
+})

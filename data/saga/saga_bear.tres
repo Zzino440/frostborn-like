@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="r0"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/bear_head.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_bear"
+chapter = 2
+order = 8
+title = "Più grosso di te"
+text = "Un orso. Quando si alza, non stargli davanti."
+event = &"killed"
+target = &"enemy_bear"
+fame = 150
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 2
+})
+icon = ExtResource("icon")

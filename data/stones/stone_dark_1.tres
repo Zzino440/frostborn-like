@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/stone_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stone_dark_1"
+order = 6
+title = "La pietra del carbone"
+text = "Ketill non sopportava che un altro battesse il ferro meglio di lui.
+Comprò i nomi dei fabbri, uno a uno, e li pagò bene. Loro pensavano a uno scherzo."
+place = &"place_dark_wood"
+kings_needed = 1

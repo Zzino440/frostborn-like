@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_dead_forest"
+chapter = 3
+order = 1
+title = "La Foresta morta"
+text = "Tronchi in piedi per abitudine. Cammina piano."
+event = &"place"
+target = &"place_dead_forest"
+fame = 150

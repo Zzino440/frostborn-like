@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_seals_green"
+chapter = 1
+order = 12
+title = "Tre sigilli"
+text = "Capobranco e draugr con l'ascia: uno a uscita."
+event = &"seal"
+target = &"1"
+quantity = 3
+fame = 150

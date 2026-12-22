@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_axe"
+chapter = 0
+order = 4
+title = "Un'accetta"
+text = "Si fa a mano: apri il Crafting, l'incudine in basso."
+event = &"made"
+target = &"tool_axe_base"
+fame = 50

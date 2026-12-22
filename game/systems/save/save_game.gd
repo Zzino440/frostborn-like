@@ -245,6 +245,22 @@ func has_built(piece_id: String) -> bool:
 	return base.get("pieces", []).any(func(p: Variant) -> bool: return p is Dictionary and p.get("piece") == piece_id)
 
 
+## Cosa c'è nei bauli della base, anche da fuori (si guarda lo stato ricordato): path dell'oggetto → quantità.
+func in_chests() -> Dictionary:
+	var out := {}
+	var base: Dictionary = _base_save.call() if _base_save.is_valid() else _loaded.get("base", {})
+	for piece: Variant in base.get("pieces", []):
+		if not piece is Dictionary or not str(piece.get("piece")).begins_with("build_chest"):
+			continue
+		var data: Variant = piece.get("data")
+		if not (data is Dictionary and data.get("items") is Array):
+			continue
+		for cell: Variant in data["items"]:
+			if cell is Array and cell.size() >= 2 and cell[0] is String:
+				out[cell[0]] = int(out.get(cell[0], 0)) + int(cell[1])
+	return out
+
+
 ## Debug (menu cheat): ricomincia da zero. Il file com'era resta in una copia con data e ora, poi si cancella e
 ## la scena principale si ricarica: main, senza file, rifà lo zaino iniziale, la base intatta e la casetta.
 func new_game() -> void:

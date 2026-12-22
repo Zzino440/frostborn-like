@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/stone_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stone_gorge_1"
+order = 8
+title = "La pietra dell'incudine"
+text = "I colpi che senti sotto la gola sono di Ketill: batte sempre lo stesso ferro.
+Ha cento mestieri rubati e nessuna idea sua."
+place = &"place_rock_gorge"
+kings_needed = 1

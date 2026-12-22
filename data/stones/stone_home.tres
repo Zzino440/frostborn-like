@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/stone_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stone_home"
+order = 1
+title = "La pietra di casa"
+text = "Qui c'era un nome. L'hanno grattato via con calma, da destra a sinistra.
+Chi l'ha fatto ha lasciato in piedi la pietra. Come se gli servisse ancora."
+place = &"place_base"

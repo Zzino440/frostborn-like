@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"req_draugr_axe"
+chapter = 0
+order = 9
+title = "Quello con l'ascia"
+text = "Un draugr armato. Fa un passo lungo prima di colpire."
+event = &"killed"
+target = &"enemy_draugr_axe"
+place = &"place_pine_forest"
+fame = 130
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 1
+})

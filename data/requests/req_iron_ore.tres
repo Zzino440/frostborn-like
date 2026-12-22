@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"req_iron_ore"
+chapter = 0
+order = 5
+title = "Ferro da beccare"
+text = "Minerale di ferro, dalla Pietraia."
+event = &"gathered"
+target = &"res_ore_iron_base"
+quantity = 8
+place = &"place_stone_field"
+fame = 90
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 4
+})

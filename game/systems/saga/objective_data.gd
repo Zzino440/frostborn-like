@@ -8,9 +8,10 @@ extends Resource
 @export var order := 0                        ## posto dentro il capitolo
 @export var title := ""
 @export_multiline var text := ""              ## cosa fare e dove, una riga
-@export var event: StringName                 ## fatto che conta: chiave di `Saga.tally` (&"gathered", &"crafted", &"place"…)
+@export var event: StringName                 ## fatto che conta: chiave di `Saga.tally` (&"gathered", &"made", &"place"…)
 @export var target: StringName                ## id di oggetto, pezzo, nemico, luogo…; vuoto = qualunque
 @export var quantity := 1
+@export var place: StringName                 ## luogo dove si fa (richieste: si offre solo se è aperto); vuoto = ovunque
 @export var fame := 50
 @export var rewards: Dictionary[ItemData, int] = {}
-@export var icon: Texture2D
+@export var icon: Texture2D                   ## null = quella dell'oggetto o del fatto (Saga.icon_of)

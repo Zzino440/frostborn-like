@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/stone_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stone_field_1"
+order = 4
+title = "La pietra dei quattro"
+text = "Un re che muore si canta una volta sola. Quattro re non si fidarono:
+una canzone si dimentica, dissero, una porta di pietra no. E scesero da vivi."
+place = &"place_stone_field"

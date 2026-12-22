@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/ui/saga/saga_panel.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_stone.svg" id="rune"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
 
@@ -16,6 +17,13 @@ height = 72
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="dot"]
+bg_color = Color(0.561, 0.839, 0.949, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [node name="SagaPanel" type="Control" groups=["screen_panel"]]
 visible = false
@@ -55,6 +63,7 @@ theme_override_constants/separation = 16
 
 [node name="Header" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Panel/Content/Header"]
 unique_name_in_owner = true
@@ -66,11 +75,182 @@ theme_type_variation = &"ScreenTitle"
 text = "Saga"
 vertical_alignment = 1
 
-[node name="Body" type="HBoxContainer" parent="Panel/Content"]
+[node name="StoryTab" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "Atti"
+
+[node name="RequestsTab" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "Richieste"
+
+[node name="RequestsDot" type="Panel" parent="Panel/Content/Header/RequestsTab"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -20.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 20.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("dot")
+
+[node name="StonesTab" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "Pietre"
+
+[node name="RecordsTab" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "Conti"
+
+[node name="Story" type="HBoxContainer" parent="Panel/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 24
+
+[node name="Chapters" type="VBoxContainer" parent="Panel/Content/Story"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Page" type="VBoxContainer" parent="Panel/Content/Story"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="VerseTitle" type="Label" parent="Panel/Content/Story/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+theme_override_font_sizes/font_size = 24
+
+[node name="Verse" type="VBoxContainer" parent="Panel/Content/Story/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Line" type="HSeparator" parent="Panel/Content/Story/Page"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Content/Story/Page"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Steps" type="VBoxContainer" parent="Panel/Content/Story/Page/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Requests" type="VBoxContainer" parent="Panel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="RequestsNote" type="Label" parent="Panel/Content/Requests"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+
+[node name="Cards" type="HBoxContainer" parent="Panel/Content/Requests"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="Stones" type="HBoxContainer" parent="Panel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Content/Stones"]
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="StoneList" type="VBoxContainer" parent="Panel/Content/Stones/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Reading" type="PanelContainer" parent="Panel/Content/Stones"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DetailPanel"
+
+[node name="Lines" type="VBoxContainer" parent="Panel/Content/Stones/Reading"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Emblem" type="TextureRect" parent="Panel/Content/Stones/Reading/Lines"]
+modulate = Color(0.561, 0.839, 0.949, 0.9)
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("rune")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StoneTitle" type="Label" parent="Panel/Content/Stones/Reading/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StoneText" type="Label" parent="Panel/Content/Stones/Reading/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.925, 0.894, 0.824, 1)
+theme_override_constants/line_spacing = 6
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Records" type="MarginContainer" parent="Panel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="RecordGrid" type="GridContainer" parent="Panel/Content/Records"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 4
 
 [node name="CloseStrip" type="PanelContainer" parent="."]
 layout_mode = 1

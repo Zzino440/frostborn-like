@@ -1,9 +1,156 @@
 extends Control
-## Obiettivo di adesso sotto la vita: titolo, quanto manca, tocco = Saga (docs/progression.md → «Sempre un obiettivo vicino e uno lontano»).
+## Cosa fare adesso, a sinistra sotto la vita (docs/progression.md → «Sempre un obiettivo vicino, uno medio, uno lontano»):
+## il passo della saga col suo contatore e come si fa, quello che il giocatore ha segnato con cosa manca e dove si trova, il
+## prossimo re. Un tocco sulla prima riga lo riduce a quella sola (`Saga.tracker_open`, salvato). Il resto lascia passare i
+## tocchi: sotto c'è il joystick. Un contatore che sale sobbalza; un passo finito lampeggia col segno di fatto ed esce.
+
+const DONE_ICON := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
+const KING_ICON := preload("res://assets/third_party/game_icons/dungeon_gate.svg")
+const ICE := Color("8fd6f2")
+const DONE_SECONDS := 1.3
+const GAP_BELOW := 8.0                          ## tra il segnalatore e la striscia degli effetti
 
 var _player: Node
+var _finished: Array[ObjectiveData] = []        ## da salutare, uno alla volta
+var _saluting := false
+var _dirty := false
+var _counts := {}                               ## riga → ultimo conto mostrato, per far sobbalzare solo quello che cambia
+var _tweens := {}
+
+@onready var _rows: Array[Control] = [%Step, %Pinned, %King]
 
 
 ## Lo chiama l'HUD una volta, col PG.
 func bind(player: Node) -> void:
 	_player = player
+	Saga.changed.connect(_later)
+	Saga.completed.connect(func(objective: ObjectiveData) -> void:
+		_finished.append(objective)
+		_salute.call_deferred())
+	Progress.changed.connect(_later)
+	Progress.seals_changed.connect(_later)
+	Hearth.changed.connect(_later)
+	player.inventory.changed.connect(func() -> void:
+		if Saga.pinned:
+			_later())
+	%Tap.pressed.connect(func() -> void:
+		Saga.tracker_open = not Saga.tracker_open
+		SaveGame.save_soon()
+		_refresh())
+	%Panel.resized.connect(_push_below)
+	_refresh()
+
+
+## Più cambiamenti nello stesso fotogramma: un aggiornamento solo.
+func _later() -> void:
+	if not _dirty:
+		_dirty = true
+		_refresh.call_deferred()
+
+
+func _refresh() -> void:
+	_dirty = false
+	if not _saluting:
+		_show_step(Saga.current())
+	_show_pinned()
+	_show_king()
+	%Arrow.rotation = PI / 2.0 if Saga.tracker_open else 0.0
+	visible = _rows.any(func(row: Control) -> bool: return row.visible)
+	%Panel.reset_size.call_deferred()
+
+
+func _show_step(objective: ObjectiveData) -> void:
+	%Step.visible = objective != null
+	if not objective:
+		return
+	var count: int = Saga.count(objective)
+	_fill(%Step, Saga.icon_of(objective), objective.title, "%d/%d" % [count, objective.quantity] if objective.quantity > 1 else "",
+			Saga.hint(objective) if Saga.tracker_open else "", objective.id)
+
+
+func _show_pinned() -> void:
+	var state: Dictionary = Saga.pin_state() if Saga.tracker_open else {}
+	%Pinned.visible = not state.is_empty()
+	if state.is_empty():
+		return
+	var missing: ItemData = state.item
+	if missing:
+		_fill(%Pinned, state.icon, state.title, "%d/%d" % [state.have, state.need],
+				"%s · %s" % [missing.display_name, state.hint] if state.hint else missing.display_name, Saga.pinned.resource_path)
+	else:
+		_fill(%Pinned, state.icon, state.title, "", state.hint, Saga.pinned.resource_path)
+
+
+## Il re compare quando la sua porta comincia a contare: dal secondo atto, o al primo sigillo.
+func _show_king() -> void:
+	var state: Dictionary = Saga.next_king() if Saga.tracker_open else {}
+	var step := Saga.current()
+	%King.visible = not state.is_empty() and (state.have > 0 or (step != null and step.chapter > 0))
+	if not %King.visible:
+		return
+	var ready: bool = state.have >= state.need
+	_fill(%King, KING_ICON, state.place.title, "" if ready else "%d/%d" % [state.have, state.need],
+			"Ti aspetta" if ready else "", state.place.id)
+
+
+## Scrive una riga; se il conto di quella stessa cosa è cambiato, sobbalza e per un attimo si schiarisce.
+func _fill(row: Control, icon: Texture2D, title: String, count: String, hint: String, what: Variant) -> void:
+	(row.get_node(^"Icon") as TextureRect).texture = icon
+	(row.get_node(^"Text/Line/Title") as Label).text = title
+	var counter := row.get_node(^"Text/Line/Count") as Label
+	var under := row.get_node(^"Text/Hint") as Label
+	under.text = hint
+	under.visible = hint != ""
+	counter.text = count
+	var before: Array = _counts.get(row, [null, ""])
+	_counts[row] = [what, count]
+	if before[0] == what and before[1] != count and count != "":
+		counter.pivot_offset = counter.size * 0.5
+		counter.scale = Vector2(1.35, 1.35)
+		counter.modulate = Color(1.6, 1.6, 1.6)
+		var tween := _tween(row)
+		tween.tween_property(counter, ^"scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(counter, ^"modulate", Color.WHITE, 0.5)
+
+
+## Il passo finito resta un momento col segno di fatto, poi scivola via ed entra il prossimo. Se se ne chiudono molti
+## insieme (partita che ritrova cose già fatte) si saluta solo l'ultimo.
+func _salute() -> void:
+	if _saluting or _finished.is_empty() or not is_inside_tree():
+		return
+	_saluting = true
+	while not _finished.is_empty():
+		var objective: ObjectiveData = _finished.back() if _finished.size() > 2 else _finished.front()
+		if _finished.size() > 2:
+			_finished.clear()
+		else:
+			_finished.pop_front()
+		%Step.show()
+		show()
+		_fill(%Step, DONE_ICON, objective.title, "", "Fatto · +%d Fama" % objective.fame if Saga.tracker_open else "", &"done")
+		%Flash.color.a = 0.55
+		var tween := _tween(%Step)
+		tween.tween_property(%Flash, ^"color:a", 0.0, 0.7)
+		tween.tween_interval(DONE_SECONDS - 0.7)
+		tween.tween_property(%Step, ^"modulate:a", 0.0, 0.22)
+		tween.parallel().tween_property(%Panel, ^"position:x", -26.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		await tween.finished
+	_saluting = false
+	_refresh()
+	var enter := _tween(%Step)
+	enter.tween_property(%Panel, ^"position:x", 0.0, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	enter.parallel().tween_property(%Step, ^"modulate:a", 1.0, 0.3)
+
+
+func _tween(row: Control) -> Tween:
+	if _tweens.get(row):
+		_tweens[row].kill()
+	_tweens[row] = create_tween()
+	return _tweens[row]
+
+
+## La striscia degli effetti sta sempre sotto, qualunque altezza abbia il segnalatore.
+func _push_below() -> void:
+	var strip := get_node_or_null(^"../BuffStrip") as Control
+	if strip:
+		strip.position.y = position.y + %Panel.size.y + GAP_BELOW

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_salve"
+chapter = 0
+order = 9
+title = "Un unguento"
+text = "Due fibre e due bacche, dal Crafting. Ferma il sangue in viaggio."
+event = &"made"
+target = &"con_salve_base"
+fame = 50

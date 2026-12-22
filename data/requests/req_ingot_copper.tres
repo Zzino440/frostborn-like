@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"req_ingot_copper"
+chapter = 1
+order = 8
+title = "Colate rosse"
+text = "Tre lingotti di rame, dalla fucina."
+event = &"made"
+target = &"res_ingot_copper_base"
+quantity = 3
+fame = 110
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 4
+})

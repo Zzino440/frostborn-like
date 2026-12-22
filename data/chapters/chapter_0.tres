@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ChapterData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/chapter_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+number = 0
+title = "Il risveglio"
+lines = PackedStringArray("Senza nome si svegliò, su una terra senza fumo.", "Soffiò sulla brace, e la brace gli rispose.", "Due lupi lo videro. Due lupi tacquero.", "Il bosco lo fece entrare, e poi lo fece tornare.")
+written_by = Array[StringName]([&"saga_wood", &"saga_hearth_1", &"saga_wolves", &"saga_draugr"])

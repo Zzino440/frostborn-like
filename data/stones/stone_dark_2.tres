@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/stone_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stone_dark_2"
+order = 7
+title = "La pietra del fuoco"
+text = "Ho visto i senza nome rubare pane, coltelli, coperte. Mai accendere un fuoco.
+Il fuoco lo accende chi aspetta qualcuno. O chi si ricorda di averlo fatto."
+place = &"place_dark_wood"
+kings_needed = 1

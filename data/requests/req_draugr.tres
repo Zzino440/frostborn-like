@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"req_draugr"
+chapter = 0
+order = 7
+title = "Lasciali dormire"
+text = "Sei draugr rimessi giù."
+event = &"killed"
+target = &"enemy_draugr"
+quantity = 6
+place = &"place_pine_forest"
+fame = 100
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 4
+})
