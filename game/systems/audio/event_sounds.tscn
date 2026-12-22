@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/audio/event_sounds.gd" id="1"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/player_hurt.tres" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/fight/player_death.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/fight/heartbeat.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/goal_done.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/seal_get.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/king_fallen.ogg" id="7"]
+
+[node name="EventSounds" type="Node"]
+script = ExtResource("1")
+hurt = ExtResource("2")
+death = ExtResource("3")
+heartbeat = ExtResource("4")
+goal_done = ExtResource("5")
+seal_get = ExtResource("6")
+king_fallen = ExtResource("7")

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/hud/hud.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://game/ui/debug/debug_overlay.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://game/ui/loading/loading_screen.tscn" id="loading"]
+[ext_resource type="PackedScene" path="res://game/systems/audio/event_sounds.tscn" id="event_sounds"]
 
 [node name="Main" type="Node3D" unique_id=1453242897]
 script = ExtResource("1")
@@ -18,6 +19,8 @@ script = ExtResource("1")
 fov = 40.0
 script = ExtResource("3")
 target = NodePath("../Player")
+
+[node name="EventSounds" parent="." instance=ExtResource("event_sounds")]
 
 [node name="Hud" parent="." unique_id=1744509868 instance=ExtResource("4")]
 

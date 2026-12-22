@@ -72,6 +72,7 @@ beat = 0.75
 x = rec(332819, 0.0, 8 * beat, 0, af="highpass=f=35")
 x = np.tanh(x * 2.2) * 0.6
 x = fx(x, "bass=g=2:f=90,equalizer=f=220:t=q:w=1:g=9,lowpass=f=900")[:int(8 * beat * SR)]
+x = warm(x, 4.0, 210, 1300)                  # un cuore sta sotto i 100 Hz: sul telefono resta solo quello che si aggiunge qui
 save_loop(fade(x, 0.002, 0.03), OUT / "heartbeat.ogg", -24, "cuore a 80 battiti, otto battiti in cerchio", q=4)
 
 licence(OUT, "tools/audio/build_combat_sounds.py")
