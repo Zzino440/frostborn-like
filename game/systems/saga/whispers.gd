@@ -4,7 +4,7 @@ extends Node
 ## nella partita (`Saga.tell`). Corte, asciutte, mai un ordine: cosa fare lo dice il segnalatore. Figlio dell'autoload Saga.
 
 const LINES := {
-	&"wake": "Hai aperto gli occhi. Lì davanti c'è un cerchio di pietre fredde: comincia da quello.",
+	&"wake": "Hai aperto gli occhi. Qui accanto c'è un cerchio di pietre fredde: comincia da quello.",
 	&"fire_1": "Nessun draugr ha mai acceso un fuoco. Me lo segno.",
 	&"fire_2": "Adesso il fumo si vede da lontano. I corvi hanno già smesso di litigare.",
 	&"fire_4": "Un fuoco così non è più un riparo. È una casa.",
@@ -13,7 +13,7 @@ const LINES := {
 	&"draugr": "Era un cacciatore. Il nome l'ha perso prima delle gambe.",
 	&"seal": "Un pezzo di porta. Con tre, la collina ti sente bussare.",
 	&"stone": "Quella mano è la mia. Ne ho lasciate altre, in giro.",
-	&"death": "Sei tornato al fuoco. Anche i draugr si rialzano, ma non tornano mai a casa.",
+	&"death": "Sei tornato. Anche i draugr si rialzano, ma a casa non ci tornano mai.",
 	&"snow": "Nevica. Qualche uscita e passa: la terra si copre, non cambia idea.",
 	&"before_enemy_king_hunter": "Vemund non rincorre: prende la mira. Quando abbassa la testa, spostati.",
 	&"before_enemy_king_smith": "Ketill colpisce la terra. Stai dove la terra non si accende.",

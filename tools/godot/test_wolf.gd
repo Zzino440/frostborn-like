@@ -240,7 +240,7 @@ func _run() -> void:
 			break
 	_check(wolf2.state == IDLE and is_equal_approx(wolf2.health.health, wolf2.health.max_health), "a casa: fermo e vita piena")
 
-	# 11. Morte del PG: zaino vuoto, vestiti restano, alla partenza
+	# 11. Morte del PG: zaino vuoto, vestiti restano, si rinasce accanto al focolare
 	var worn: int = _player.equipment.worn.size()
 	panel = _main.get_node("Hud/Root/LootPanel")
 	_main.get_node("Hud")._toggle(panel, true)
@@ -249,9 +249,9 @@ func _run() -> void:
 	_check(not panel.visible, "da morto il Bottino si chiude")
 	_check(_player.inventory.slots.all(func(s): return s.is_empty()), "morto: zaino vuoto")
 	await _frames(180)
-	var spawn: Vector3 = map.spawn_point.global_position
+	var fire: Vector3 = get_first_node_in_group(&"hearth").global_position
 	_check(_player.health.is_alive() and not _player.dead, "rinato con la vita piena")
-	_check(_flat(_player.global_position - spawn).length() < 0.5, "rinato alla partenza")
+	_check(_flat(_player.global_position - fire).length() < 2.5, "rinato accanto al focolare (%.1f m)" % _flat(_player.global_position - fire).length())
 	_check(_player.equipment.worn.size() == worn and _player.held == SWORD, "vestiti e spada restano")
 
 	print("WOLF ok" if _fails == 0 else "WOLF %d errori" % _fails)

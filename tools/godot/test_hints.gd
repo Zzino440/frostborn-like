@@ -41,16 +41,24 @@ func _run() -> void:
 	for file: String in ["res_wood_base", "res_stone_base", "res_fiber_base"]:
 		_player.inventory.add_item(load("res://data/items/resources/%s.tres" % file), 20)
 	await create_timer(0.6).timeout
-	_check(_bubble._now == &"craft" or _bubble._now == &"gather", "con legno e pietra tocca al Crafting (o a quello che si può raccogliere lì): %s" % _bubble._now)
 	_player.gathered.emit(load("res://data/items/resources/res_wood_base.tres"), 1)
 	await create_timer(0.6).timeout
-	_check(_bubble._now == &"craft", "raccolto qualcosa: resta il Crafting")
+	_check(_bubble._now == &"", "a fuoco spento niente: legno e pietra servono al focolare (%s)" % _bubble._now)
+	root.get_node(^"Hearth").raise()
+	await create_timer(0.6).timeout
+	_check(_bubble._now == &"craft", "acceso il fuoco tocca al Crafting (%s)" % _bubble._now)
 	_main.get_node("Hud")._open_crafting()
 	await create_timer(0.6).timeout
 	_check(_bubble._done.has(&"craft"), "aperto il Crafting: fatto")
 	_main.get_node("Hud").close_panels()
 	await create_timer(0.6).timeout
-	_check(_bubble._now == &"bag", "poi lo zaino")
+	_check(_bubble._now == &"bag", "poi lo zaino (%s)" % _bubble._now)
+	var progress := root.get_node(^"Progress")
+	while progress.level < 3:
+		progress.add(progress.cost())
+	await create_timer(0.6).timeout
+	_check(_bubble._now == &"rune", "una runa da incidere passa avanti (%s)" % _bubble._now)
+	_check(_bubble.position.y > _main.get_node("Hud/%Hero").get_global_rect().end.y, "in alto la riga sta sotto il pulsante")
 
 	save.save()
 	_main.queue_free()
@@ -59,7 +67,7 @@ func _run() -> void:
 	_check(_bubble._done.has(&"move") and _bubble._done.has(&"craft") and not _bubble._done.has(&"bag"), "dopo il riavvio non ripete quello che si sa")
 
 	_bubble._restore({})
-	_check(_bubble._done.size() == 5 and not _bubble._done.has(&"dodge"), "chi giocava già vede solo la schivata")
+	_check(_bubble._done.size() == 7 and not _bubble._done.has(&"dodge"), "chi giocava già vede solo la schivata")
 
 	print("HINTS ok" if _fails == 0 else "HINTS %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)

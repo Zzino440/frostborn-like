@@ -5,8 +5,8 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="3"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="4"]
 [ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="5"]
-[ext_resource type="Resource" path="res://data/items/resources/res_ore_iron_base.tres" id="6"]
-[ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="7"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fiber_base.tres" id="6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_berry_base.tres" id="7"]
 
 [resource]
 script = ExtResource("1")

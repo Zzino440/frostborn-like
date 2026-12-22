@@ -1,18 +1,36 @@
 extends Control
 ## Annuncio grande in alto al centro (GameEvents.announced): nuovo livello, stagione, capitolo della saga, luogo scoperto.
 ## Uno alla volta, gli altri in coda; aspetta che finisca il caricamento e che i pannelli siano chiusi. Non prende tocchi.
+## Sta in alto, sopra la testa del PG (che è al centro), subito sotto le notifiche e la barra del re se ci sono.
 
 const HOLD := 2.2
 const FADE := 0.35
+const TOP := 96.0                       ## con al massimo una notifica
+const GAP := 10.0
 
 var _queue: Array[Array] = []           ## [titolo, testo]
 var _showing := false
+
+
+@onready var _above: Array[Control] = [get_node_or_null(^"../ItemToasts"), get_node_or_null(^"../Play/BossBar")]
 
 
 func _ready() -> void:
 	GameEvents.announced.connect(func(title: String, text: String) -> void:
 		_queue.append([title, text])
 		_next.call_deferred())
+	if _above[0]:
+		_above[0].resized.connect(_make_room)
+
+
+## Una riga di storia aspetta che sia finito (StoryStage.whisper): due voci insieme non si leggono.
+func is_busy() -> bool:
+	return _showing or not _queue.is_empty()
+
+
+func _make_room() -> void:
+	position.y = _above.reduce(func(top: float, other: Control) -> float:
+		return maxf(top, other.position.y + other.size.y + GAP) if other and other.visible else top, TOP)
 
 
 func _next() -> void:
@@ -25,6 +43,7 @@ func _next() -> void:
 	%Title.text = words[0]
 	%Text.text = words[1]
 	%Text.visible = words[1] != ""
+	_make_room()
 	pivot_offset = size * 0.5
 	scale = Vector2(0.94, 0.94)
 	var tween := create_tween()

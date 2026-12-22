@@ -53,6 +53,7 @@ hit_sound = ExtResource("3")
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2")
 display_name = "Manichino"
+harmless = true
 
 [node name="Model" type="Node3D" parent="."]
 

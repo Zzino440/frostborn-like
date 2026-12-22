@@ -86,7 +86,7 @@ func _run() -> void:
 	await _frames(3)
 	_check(_hearth.level == 1 and _count("wood_base") == 1 and _count("stone_base") == 0, "acceso: legno e pietra spesi")
 	_check(not panel.visible and body.get_node("Light").visible, "il pannello si chiude e il fuoco si vede")
-	_check(events == null or _announced.has("Brace"), "annuncio: %s" % [_announced])
+	_check(events == null or _announced.has("Focolare 1 · Brace"), "annuncio: %s" % [_announced])
 	_check(_plot.check(bench, Vector3i(3, 3, SPOT_STATION)) == "", "ora il banco si può mettere")
 
 	# 4. Riposo: 3 s accanto al fuoco
@@ -128,7 +128,7 @@ func _run() -> void:
 	_check(_hearth.can_pay(_player) and not _hearth.can_raise() and not _hearth.pay_and_raise(_player), "gradino 4: serve il re")
 	_main.get_node("Hud").open_panel(&"HearthPanel")
 	await _frames(3)
-	_check(_button(panel, "Serve Vemund") != null, "pannello: «Serve Vemund»")
+	_check(_button(panel, "Dopo re Vemund") != null, "pannello: «Dopo re Vemund»")
 	_button(panel, "Segna").pressed.emit()
 	await _frames(2)
 	_check(root.get_node("Saga").pinned == _hearth.data(4), "«Segna» tiene il gradino sott'occhio")

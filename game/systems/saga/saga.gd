@@ -184,6 +184,17 @@ func _recipes_for(objective: ObjectiveData) -> Array[RecipeData]:
 	return out
 
 
+## La ricetta del passo di adesso (un oggetto da creare, un arredo da posare): il Crafting si apre già su quella. null = non si crea niente.
+func recipe_now() -> RecipeData:
+	var step := current()
+	var recipes: Array[RecipeData] = []
+	if step and step.event in [&"made", &"made_set"]:
+		recipes = _recipes_for(step)
+	elif step and step.event == &"built" and Catalog.item(step.target):
+		recipes = RecipeBook.making(Catalog.item(step.target))
+	return null if recipes.is_empty() else recipes[0]
+
+
 ## Il gioco sa ancora cosa chiede l'obiettivo: uno che nomina un oggetto, un pezzo o un
 ## luogo che non c'è si salta, la storia non si ferma.
 func _known(objective: ObjectiveData) -> bool:

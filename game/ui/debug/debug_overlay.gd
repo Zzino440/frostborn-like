@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## Pannello prestazioni per il playground: FPS, tempo frame, draw call, memoria video, risoluzione.
 ## Si vede se è acceso «Mostra FPS» nelle Impostazioni (F3 lo cambia); fuori dal debug solo la riga degli FPS.
-## Si aggiorna due volte al secondo per essere leggibile.
+## Si aggiorna due volte al secondo per essere leggibile. Sta in basso a sinistra, sotto il joystick: in alto coprirebbe la
+## vita e l'obiettivo.
 
 @onready var _label: Label = $Label
 var _t := 0.0
@@ -44,7 +45,7 @@ func _process(delta: float) -> void:
 	if not OS.is_debug_build():
 		_label.text = "FPS %d" % Engine.get_frames_per_second()
 		return
-	_label.text = "FPS %d  (%.1f ms)\ndraw call %d   primitive %dk\nVRAM %d MB\n%s  %s" % [
+	_label.text = "FPS %d (%.1f ms) · draw call %d · primitive %dk\nVRAM %d MB · %s %s" % [
 		Engine.get_frames_per_second(),
 		1000.0 / maxf(Engine.get_frames_per_second(), 1.0),
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),

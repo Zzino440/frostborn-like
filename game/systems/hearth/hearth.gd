@@ -69,7 +69,8 @@ func raise() -> void:
 	GameEvents.happened.emit(&"hearth", &"")
 	changed.emit()
 	var step := data(level)
-	GameEvents.announced.emit(step.title, "Focolare %d. %s" % [level, "  ·  ".join(step.opens)])
+	GameEvents.announced.emit("Focolare %d · %s" % [level, step.title],
+			"Si apre: %s" % "  ·  ".join(Array(step.opens).map(func(line: String) -> String: return line.get_slice(":", 0))))
 
 
 ## Quanti ce ne sono fra lo zaino e i bauli della base.

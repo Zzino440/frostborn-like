@@ -1,7 +1,8 @@
 extends PanelContainer
-## Primi passi: una riga accanto al comando che serve in quel momento (joystick, Raccogli, Crafting, Attacco, Schivata, Zaino). Una sola
+## Primi passi: una riga accanto al comando che serve in quel momento (joystick, Raccogli, Crafting, Attacco, Schivata, Eroe, Zaino). Una sola
 ## alla volta, sparisce appena la cosa è fatta e non torna più (parte `hints` del salvataggio). Dice *come* si fa: *cosa* fare
-## lo dice la saga. Sta in Root/Play dell'HUD: sotto i pannelli e in costruzione non si vede.
+## lo dice la saga, e un aiuto non la scavalca mai: il Crafting si indica solo a fuoco acceso, lo Zaino dopo il Crafting.
+## Sta in Root/Play dell'HUD: sotto i pannelli e in costruzione non si vede.
 
 const LOOK_EVERY := 0.25               ## secondi tra un controllo e l'altro
 const STEPS := 2.5                     ## metri camminati: il joystick è imparato
@@ -12,11 +13,13 @@ const MARGIN := 16.0                   ## dal bordo dello schermo
 ## id → testo; l'ordine è la precedenza.
 const HINTS := {
 	&"move": "Trascina qui per muoverti",
+	&"weapon": "A mani nude non si combatte: serve un'arma",
 	&"attack": "Tieni premuto per colpire",
-	&"dodge": "Schiva quando a terra si accende un segno",
+	&"dodge": "Schiva quando sta per colpirti",
 	&"gather": "Tieni premuto per raccogliere",
 	&"craft": "Qui puoi creare un attrezzo",
-	&"bag": "Qui si indossa, si mangia e si riordina",
+	&"rune": "Qui si incide la runa nuova",
+	&"bag": "Qui si indossa e si mangia",
 }
 
 var _player: Node
@@ -32,7 +35,7 @@ var _fade: Tween
 @onready var _text: Label = $Text
 @onready var _controls := {
 	&"move": owner.get_node(^"Joystick"), &"gather": owner.get_node(^"%Gather"), &"craft": owner.get_node(^"%Crafting"),
-	&"bag": owner.get_node(^"%Backpack"), &"attack": owner.get_node(^"%Attack"), &"dodge": owner.get_node(^"%DodgeButton"),
+	&"rune": owner.get_node(^"%Hero"), &"bag": owner.get_node(^"%Backpack"), &"weapon": owner.get_node(^"%Attack"), &"attack": owner.get_node(^"%Attack"), &"dodge": owner.get_node(^"%DodgeButton"),
 }
 
 
@@ -52,7 +55,7 @@ func bind(player: Node) -> void:
 		player.connect(&"dodged", func(_wait: float) -> void: _finish(&"dodge"))
 	else:
 		_done[&"dodge"] = true
-	var panels := {&"craft": owner.get_node(^"%CraftingPanel"), &"bag": owner.get_node(^"%InventoryPanel")}
+	var panels := {&"craft": owner.get_node(^"%CraftingPanel"), &"rune": owner.get_node(^"%HeroPanel"), &"bag": owner.get_node(^"%InventoryPanel")}
 	for id: StringName in panels:
 		panels[id].visibility_changed.connect(func() -> void:
 			if panels[id].visible and not _loading():   # sotto la schermata di caricamento i pannelli si aprono da soli (warm_up)
@@ -77,6 +80,8 @@ func _process(delta: float) -> void:
 		return
 	_left = LOOK_EVERY
 	_walk()
+	if _player.can_attack():
+		_finish(&"weapon")
 	if _enemy and _player.attacking:
 		_finish(&"attack")
 	var next := &""
@@ -105,15 +110,21 @@ func _walk() -> void:
 func _wanted(id: StringName) -> bool:
 	if not _controls[id].is_visible_in_tree() or _player.dead:
 		return false
+	if id in [&"craft", &"bag"] and Saga.stage.is_whispering():   # il sussurro passa proprio lì
+		return false
 	match id:
+		&"weapon":
+			return _enemy != null and not _enemy.harmless
 		&"attack":
 			return _enemy != null and _player.can_attack()
 		&"dodge":
 			return _hurt and _enemy != null
 		&"craft":
-			return RecipeBook.by_hand().any(_can_make)
+			return Hearth.is_lit() and RecipeBook.by_hand().any(_can_make)
+		&"rune":
+			return Progress.rune_points() > 0 and _enemy == null
 		&"bag":
-			return _player.inventory.slots.filter(func(s: Inventory.Slot) -> bool: return s.item != null).size() >= FULL_BAG
+			return _done.has(&"craft") and _player.inventory.slots.filter(func(s: Inventory.Slot) -> bool: return s.item != null).size() >= FULL_BAG
 	return true
 
 
@@ -146,7 +157,8 @@ func _show_hint(id: StringName) -> void:
 	show()
 	reset_size()
 	var target := _rect_of(id)
-	var place := Vector2(target.get_center().x - size.x / 2.0, target.position.y - GAP - size.y)
+	var above := target.position.y - GAP - size.y
+	var place := Vector2(target.get_center().x - size.x / 2.0, above if above >= MARGIN else target.end.y + GAP)   # in alto: sotto il pulsante
 	position = place.clamp(Vector2.ONE * MARGIN, get_parent_area_size() - size - Vector2.ONE * MARGIN)
 	modulate.a = 0.0
 	_fade.tween_property(self, ^"modulate:a", 1.0, 0.25)

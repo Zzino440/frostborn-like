@@ -135,7 +135,7 @@ func _salute() -> void:
 		show()
 		%Step.modulate.a = 1.0                    # quello di prima è uscito sfumando: anche questo si deve vedere
 		%Panel.position.x = 0.0
-		_fill(%Step, DONE_ICON, objective.title, "", "Fatto · +%d Fama" % objective.fame if Saga.tracker_open else "", &"done")
+		_fill(%Step, DONE_ICON, objective.title, "", "Fatto · +%d Fama" % Progress.worth(objective.fame) if Saga.tracker_open else "", &"done")
 		%Flash.color.a = 0.55
 		var tween := _tween(%Step)
 		tween.tween_property(%Flash, ^"color:a", 0.0, 0.7)

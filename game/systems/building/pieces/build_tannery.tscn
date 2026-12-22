@@ -18,7 +18,7 @@ script = ExtResource("1")
 station = &"tannery"
 work_sound = ExtResource("3")
 work_beat = Vector2(0.75, 1.05)
-title = "Rastrelliera da concia"
+title = "Conceria"
 recipes = Array[ExtResource("r_script")]([ExtResource("r_leather"), ExtResource("r_strip")])
 metadata/surface = &"wood"
 

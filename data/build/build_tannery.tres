@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1")
 id = &"build_tannery"
-display_name = "Rastrelliera da concia"
+display_name = "Conceria"
 icon = ExtResource("3")
 kind = 3
 scene = ExtResource("2")

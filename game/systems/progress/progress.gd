@@ -88,11 +88,16 @@ func cost(from := level) -> int:
 	return LEVEL_COST * from if from < GROWING else LATE_COST
 
 
-## Dà Fama, con quella in più di `_fame_bonus`; può far salire più livelli insieme.
+## La Fama che si prende davvero: `amount` con quella in più di `_fame_bonus` (chi la scrive a schermo usi questa).
+func worth(amount: int) -> int:
+	return roundi(amount * (1.0 + _fame_bonus()))
+
+
+## Dà Fama; può far salire più livelli insieme.
 func add(amount: int, reason := "") -> void:
 	if amount <= 0:
 		return
-	amount = roundi(amount * (1.0 + _fame_bonus()))
+	amount = worth(amount)
 	fame += amount
 	fame_gained.emit(amount, reason)
 	var before := level
@@ -103,7 +108,8 @@ func add(amount: int, reason := "") -> void:
 		_recount()
 		for reached in range(before + 1, level + 1):
 			level_up.emit(reached)
-		GameEvents.announced.emit("Livello %d · %s" % [level, epithet()], _level_text(before))
+		var called := " · " + epithet() if epithet() != epithet(before) else ""   # solo quando cambia
+		GameEvents.announced.emit("Livello %d%s" % [level, called], _level_text(before))
 		GameEvents.happened.emit(&"level", &"")
 		changed.emit()
 	SaveGame.save_soon()

@@ -61,6 +61,7 @@ func _run() -> void:
 	_check(plot.stations.size() == 1 and _player.inventory.get_item_count(BENCH_ITEM) == 0, "piazzato: zaino senza banco")
 	_check(panel._piece == null and not panel._tiles[i].visible and panel._empty.visible,
 			"ultimo piazzato: casella sparita, scritta «crealo dal Crafting»")
+	_check(not panel._why.visible, "posato l'ultimo: nessuna scritta rossa rimasta accanto")
 
 	# 4. Smantellarlo lo rende
 	var spot: Vector3i = plot.stations.keys()[0]

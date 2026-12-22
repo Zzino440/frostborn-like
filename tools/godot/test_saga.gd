@@ -37,7 +37,8 @@ func _run() -> void:
 	_book = load("res://game/systems/crafting/recipe_book.gd")
 	_save.path = SAVE
 	DirAccess.make_dir_recursive_absolute(SAVE.get_base_dir())
-	DirAccess.remove_absolute(SAVE)
+	for copy: String in ["", ".bak", ".day.bak"]:   # quelle della prova prima: il gioco le leggerebbe al posto del file che non c'è
+		DirAccess.remove_absolute(SAVE + copy)
 	root.size = Vector2i(1280, 720)
 	_data()
 	await _whole_chain()

@@ -354,6 +354,9 @@ func _on_visibility_changed() -> void:
 			_names.clear()
 			_tiles.clear()
 			_make_slots()
+		var asked: RecipeData = Saga.recipe_now()   # la saga aspetta proprio l'arredo che si ha nello zaino: ci si trova già lì
+		if asked and asked.result.is_furniture() and _player.inventory.get_item_count(asked.result) > 0:
+			_tab = 1
 		var corner := _plot.corner()
 		var side := _plot.cells * BasePlot.CELL
 		camera.set_build_view(true, AABB(corner, Vector3(side, 0, side)))
@@ -446,6 +449,7 @@ func _pick(index: int) -> void:
 	if _ghost:
 		_ghost.queue_free()
 		_ghost = null
+	_why.hide()   # il motivo è del fantasma: senza, resterebbe scritto accanto al pezzo appena posato
 	if piece:
 		_ghost = piece.scene.instantiate()
 		if _ghost is CollisionObject3D:
