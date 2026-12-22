@@ -22,7 +22,7 @@ frostborn-like/              radice del progetto Godot (res://)
 │  └─ third_party/           asset di terzi provvisori (es. quaternius/: solo scheletro e clip vecchie per alcuni script di cottura, es. bake_spear_thrust.gd; human_pack/: clip ricavate dai pacchetti in HUMAN PACK/; kenney/ e freesound/: effetti sonori CC0; darkworld/: suoni di zaino, baule, raccolta e colpi; game_icons/: icone SVG di game-icons.net, CC BY), con licenza; si tolgono quando arrivano i nostri
 ├─ data/                     DEFINIZIONI (Resource .tres): places/ (luoghi della mappa del mondo) items/ (anche build/: arredi da zaino, stesso id del pezzo) actions/ (gesti del personaggio: clip, tempi e misure, puntati dagli oggetti) deposits/ (tipi di giacimento) recipes/ build/ (pezzi da costruire nella base) enemies/ (nemici, `EnemyData`) map_icons/ (sagome della minimappa) biomes/ … e _archivio/ (dati tolti dal gioco, .gdignore: README)
 ├─ game/                     COMPORTAMENTO: scene + script, per funzione
-│  ├─ main/                  main.tscn (scena di avvio), autoload / stato globale
+│  ├─ main/                  main.tscn (la scena di gioco), title/ (schermata del titolo, scena di avvio)
 │  ├─ player/                personaggio, controlli, camera isometrica
 │  ├─ world/                 mappe (game_map.gd, base/, zones/ con zone_props.gd e una cartella per zona), world_map/ (mappa del mondo: plastico, luoghi, camera, viaggio, PlaceData), terrain/ (texture del terreno, comuni a gioco e playground), ambience/ (luce, cielo, vento: shader `wind_sway`, particelle, ombre di nuvole), map_edge/ (nebbia e uscita), nodi risorsa (tree_pine/, rock/), rovine e oggetti bassi delle zone (ruins/, plants/), oggetti da raccogliere a mano (pickup/), manichino di prova (dummy/)
 │  ├─ items/                 scene e logica comuni degli oggetti
@@ -55,7 +55,7 @@ frostborn-like/              radice del progetto Godot (res://)
 | Il personaggio e la camera | `game/player/` |
 | Come è fatto il personaggio (corpi, aspetto, vestiti, nomi) | `docs/character.md` |
 | Una schermata o il HUD | `game/ui/` |
-| La scena che parte all'avvio | `game/main/main.tscn` (PG, camera, HUD; carica la mappa) |
+| La scena che parte all'avvio | `game/main/title/title_screen.tscn` (titolo), che apre `game/main/main.tscn` (PG, camera, HUD; carica la mappa) |
 | La base | `game/world/base/` (terreno in `terrain_data/`, bozza da `tools/godot/bake_base_draft.gd`) |
 | Stato di un asset (concept, modello, icona) | `art/catalog.md` |
 | Stile visivo e frasi di prompt | `art/style-guide.md` |

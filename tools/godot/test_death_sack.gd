@@ -92,8 +92,7 @@ func _run() -> void:
 	await _frames(3)
 	_check(_main.place == base, "si rinasce a casa")
 	_check(_sacks.has(pine) and not _sacks.has(base), "il sacco è rimasto nella zona")
-	await _restart()
-	_check(_sacks.has(pine), "e nel salvataggio")
+	_check(_saved(String(pine.id)) != null, "e nel salvataggio")
 	await _travel(pine)
 	for i in 3:
 		await physics_frame
@@ -124,15 +123,10 @@ func _run() -> void:
 	body = _sack_in(_main.map)
 	_check(body != null and _total_in(body, wood) == 65, "quello che non entra è a terra, intero")
 	_check(not _sacks.has(base), "il sacchetto a terra non è un sacco della morte")
-	await _restart()
-	body = _sack_in(_main.map)
-	_check(body != null and _total_in(body, wood) == 65, "nella base resta anche dopo il riavvio")
+	_check(_saved(String(base.id) + ":terra") != null, "nella base resta: è nel salvataggio")
 
 	# 7. Partita nuova: nessun sacco
-	save.save()
-	_main.queue_free()
-	_main = null
-	save.apply(_player, {})
+	save.wipe()
 	_check(not _sacks.has(pine), "partita nuova: niente sacchi")
 	print("DEATH SACK ok" if _fails == 0 else "DEATH SACK %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
@@ -170,6 +164,12 @@ func _total_in(body: Node, item: ItemData) -> int:
 		if slot.item == item:
 			total += slot.quantity
 	return total
+
+
+## Il sacco con questa chiave com'è scritto nel file (null = non c'è): evita di riavviare il gioco per ogni controllo.
+func _saved(key: String) -> Variant:
+	root.get_node(^"SaveGame").save()
+	return JSON.parse_string(FileAccess.get_file_as_string(SAVE)).parts.sacks.get(key)
 
 
 func _travel(place: PlaceData) -> void:

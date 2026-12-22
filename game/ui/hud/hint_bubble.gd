@@ -15,7 +15,7 @@ const HINTS := {
 	&"attack": "Tieni premuto per colpire",
 	&"dodge": "Schiva quando a terra si accende un segno",
 	&"gather": "Tieni premuto per raccogliere",
-	&"craft": "Hai di che creare un attrezzo",
+	&"craft": "Qui puoi creare un attrezzo",
 	&"bag": "Qui si indossa, si mangia e si riordina",
 }
 

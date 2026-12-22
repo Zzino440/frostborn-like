@@ -75,6 +75,7 @@ func _death_mid_hit() -> void:
 		_check(is_instance_valid(node) and node.hits == hits and not _player._busy, "1. il nodo non ha perso il colpo, gesto finito")
 		await _frames(150)
 		_check(not _player.dead and _items() == 0, "1. rinato con lo zaino vuoto")
+		_leave_death()
 
 
 ## 2. Vita massima: con un vestito la vita resta com'è, con un livello i punti arrivano pieni.
@@ -267,6 +268,7 @@ func _exit_band() -> void:
 	_check(_main._world_map == null, "4. morto nella fascia d'uscita: la mappa del mondo non si apre")
 	await _frames(100)
 	_check(not _player.dead and _main._world_map == null and _hud.visible, "4. rinato nella base")
+	_leave_death()
 
 	_main._show_world_map(false)
 	await _frames(5)
@@ -274,6 +276,7 @@ func _exit_band() -> void:
 	await _frames(200)
 	_check(not _player.dead and _main._world_map == null and _hud.visible and _player.visible and _save.save_position,
 			"4. morto con la mappa del mondo aperta: si chiude e si rinasce nella base")
+	_leave_death()
 
 
 ## 12. Indietro del telefono: una finestra alla volta, poi le Impostazioni; mai chiudere il gioco.
@@ -589,6 +592,12 @@ func _start_gesture() -> void:
 			return
 		await physics_frame
 	_check(false, "il gesto non è partito")
+
+
+## Chiude la schermata della morte come farebbe il giocatore, e toglie lo scudo di chi si è appena rialzato.
+func _leave_death() -> void:
+	_hud.close_panels()
+	_player.shield(0.0)
 
 
 func _place(at: Vector3) -> void:
