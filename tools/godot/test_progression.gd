@@ -26,6 +26,7 @@ func _run() -> void:
 	var pieces := _load_all("res://data/build/")
 	var hearth := _load_all("res://data/hearth/")
 	hearth.sort_custom(func(a: Resource, b: Resource) -> bool: return a.level < b.level)
+	var raids := _load_all("res://data/raids/")
 	var places := _load_all("res://data/places/")
 	var sources := {}   # luogo → cosa c'è (letto una volta: istanziare una mappa costa)
 	for place: Resource in places:
@@ -39,6 +40,10 @@ func _run() -> void:
 				_visit(place, sources[place.id], sources, places)
 		for recipe: Resource in recipes:
 			_craft(recipe, pieces)
+		for raid: Resource in raids:   # gli assalti danno il loro stendardo, dal gradino che li apre
+			if _hearth >= maxi(raid.level, 2):
+				for item: Resource in raid.first_prize.keys() + raid.spoils.keys():
+					_obtain(item.id)
 		if _hearth < hearth.size():
 			var next: Resource = hearth[_hearth]
 			if next.cost.keys().all(func(item: Resource) -> bool: return _have.has(item.id)) and (next.king == &"" or _king_number(next.king) <= _kings):

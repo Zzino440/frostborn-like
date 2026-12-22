@@ -21,10 +21,7 @@ func _init(person: PersonData) -> void:
 	stage.theme_type_variation = &"IconStage"
 	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(stage)
-	var portrait := TextureRect.new()
-	portrait.texture = person.portrait
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var portrait := PersonSide.bust(person.portrait)
 	portrait.modulate = Color.WHITE if lives else SHADE
 	stage.add_child(portrait)
 	column.add_child(_label(person.display_name if lives else ("Senza nome" if person.king != &"" else "Di passaggio"), &"TitleLabel",

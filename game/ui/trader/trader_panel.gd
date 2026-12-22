@@ -7,7 +7,7 @@ const AMBER := Color("e3a24a")
 const GREEN := Color("9cc27a")
 const SLOT := 76.0
 const ROW := 88.0
-const BUTTON := Vector2(148.0, 66.0)
+const BUTTON := Vector2(120.0, 66.0)
 
 var _side := PersonSide.new()
 var _goods := VBoxContainer.new()
@@ -16,8 +16,9 @@ var _wanted := VBoxContainer.new()
 
 func _ready() -> void:
 	super()
+	_side.custom_minimum_size.x = 236.0        # qui servono le due colonne della roba
 	%Body.add_child(_side)
-	%Body.add_child(_column("Sulla coperta", _goods, 1.55))
+	%Body.add_child(_column("Sulla coperta", _goods, 1.2))
 	%Body.add_child(_column("Oggi cerca", _wanted, 1.0))
 
 

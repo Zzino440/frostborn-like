@@ -4,7 +4,7 @@ extends PanelContainer
 
 const WIDTH := 292.0
 
-var _portrait := TextureRect.new()
+var _portrait := bust(null)
 var _words := Label.new()
 
 
@@ -18,8 +18,6 @@ func _init() -> void:
 	stage.theme_type_variation = &"IconStage"
 	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(stage)
-	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.custom_minimum_size.y = 200.0
 	stage.add_child(_portrait)
 	_words.add_theme_font_size_override(&"font_size", 22)
@@ -30,6 +28,19 @@ func _init() -> void:
 	column.add_child(_words)
 
 
+## Il ritratto che riempie la cornice: via il vuoto sopra la testa, i gomiti fuori se la cornice è stretta.
+static func bust(portrait: Texture2D) -> TextureRect:
+	var face := AtlasTexture.new()
+	face.atlas = portrait
+	face.region = Rect2(0.0, 70.0, 420.0, 410.0)
+	var rect := TextureRect.new()
+	rect.texture = face
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	rect.clip_contents = true
+	return rect
+
+
 func tell(data: PersonData, words: String) -> void:
-	_portrait.texture = data.portrait
+	(_portrait.texture as AtlasTexture).atlas = data.portrait
 	_words.text = "«%s»" % words

@@ -1,7 +1,7 @@
 extends Control
 ## Annuncio grande in alto al centro (GameEvents.announced): nuovo livello, stagione, capitolo della saga, luogo scoperto.
 ## Uno alla volta, gli altri in coda; aspetta che finisca il caricamento e che i pannelli siano chiusi. Non prende tocchi.
-## Sta in alto, sopra la testa del PG (che è al centro), subito sotto le notifiche e la barra del re se ci sono.
+## Sta in alto, sopra la testa del PG (che è al centro), subito sotto le notifiche e la barra del re o del fuoco se ci sono.
 
 const HOLD := 2.2
 const FADE := 0.35
@@ -12,7 +12,8 @@ var _queue: Array[Array] = []           ## [titolo, testo]
 var _showing := false
 
 
-@onready var _above: Array[Control] = [get_node_or_null(^"../ItemToasts"), get_node_or_null(^"../Play/BossBar")]
+@onready var _above: Array[Control] = [get_node_or_null(^"../ItemToasts"), get_node_or_null(^"../Play/BossBar"),
+		get_node_or_null(^"../Play/RaidBar")]
 
 
 func _ready() -> void:

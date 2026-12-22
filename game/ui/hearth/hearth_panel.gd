@@ -244,13 +244,13 @@ func _rest() -> Control:
 	var most := Hearth.REST_MOST - Hearth.REST_MINUTES
 	box.add_child(_label("Comodità della casa  %d / %d" % [mini(Hearth.comfort(), most), most], &"SectionLabel"))
 	var ideas := Hearth.comfort_ideas()
+	var raid := get_tree().get_first_node_in_group(&"raid")
 	if Hearth.comfort() >= most:
 		box.add_child(_wrapped("Più comoda di così non serve: si riposa al massimo."))
 	elif not ideas.is_empty():
 		box.add_child(_wrapped("Ogni punto è un minuto in più. Potresti fare:"))
-		for piece in ideas:
+		for piece in ideas.slice(0, 2 if raid and raid.is_known() and not Progress.carved.is_empty() else 3):
 			box.add_child(_idea(piece))
-	var raid := get_tree().get_first_node_in_group(&"raid")
 	if raid and raid.is_known():
 		box.add_child(_raid_button())
 	if not Progress.carved.is_empty():
@@ -318,6 +318,7 @@ func _label(text: String, variation: StringName, color := Color.TRANSPARENT) -> 
 func _wrapped(text: String, variation := &"DimLabel") -> Label:
 	var label := _label(text, variation)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = 180.0       # senza, appena nato va a capo a ogni lettera e il pannello resta alto così
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return label
 
