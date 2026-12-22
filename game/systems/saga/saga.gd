@@ -538,7 +538,8 @@ func _load(saved: Dictionary) -> void:
 		for key in saved_tallies:
 			tallies[str(key)] = int(saved_tallies[key])
 	done = _names(saved.get("done"))
-	stones = _names(saved.get("stones"))
+	stones = _names(saved.get("stones")).filter(func(id: StringName) -> bool:
+		return _stones.any(func(stone: StoneData) -> bool: return stone.id == id))
 	told = _names(saved.get("told"))
 	tracker_open = bool(saved.get("tracker_open", true))
 	hero_name = str(saved.get("hero_name", ""))

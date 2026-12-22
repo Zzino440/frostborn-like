@@ -37,7 +37,11 @@ func _ready() -> void:
 		changed.emit())
 	Saga.changed.connect(_check, CONNECT_DEFERRED)
 	GameEvents.place_entered.connect(func(place: PlaceData) -> void:
-		if place.id == Saga.HOME and is_open() and unseen:
+		if place.id != Saga.HOME or not is_open():
+			return
+		if active.is_empty() and _past.is_empty():   # partita di prima dei corvi: il focolare era già alto
+			refill(MOST)
+		if unseen:
 			GameEvents.notice.emit(ICON, "Un corvo sulla pietra", "Porta una richiesta: è davanti a casa"))
 
 
@@ -178,7 +182,7 @@ func _load(saved: Dictionary) -> void:
 	var saved_base: Variant = saved.get("base")
 	if saved_active is Array:
 		for id in saved_active:
-			if _find(StringName(str(id))) and active.size() < MOST:
+			if _find(StringName(str(id))) and not StringName(str(id)) in active and active.size() < MOST:
 				active.append(StringName(str(id)))
 				_base[active.back()] = int(saved_base.get(str(id), 0)) if saved_base is Dictionary else 0
 	var saved_past: Variant = saved.get("past")

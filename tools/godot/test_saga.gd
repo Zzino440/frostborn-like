@@ -308,6 +308,14 @@ func _ravens() -> void:
 	ravens._load(kept)
 	_check(ravens.count(wolves) == 3 and ravens.active == ([&"req_wolves"] as Array[StringName]), "richiesta a metà: 3 lupi su 4 anche dopo aver ricaricato")
 
+	# Partita di prima dei corvi, col focolare già alto: le prime tre arrivano tornando a casa. Un file sporco non fa danni
+	ravens._load({})
+	_events.place_entered.emit(_catalog.place(&"place_base"))
+	_check(ravens.active.size() == 3 and ravens.unseen, "focolare già alto: le prime tre arrivano a casa")
+	ravens._load({"active": ["req_wolves", "req_sparita", "req_wolves"], "past": null})
+	_saga._load({"stones": ["stone_pine_1", "stone_sparita"], "done": ["saga_wood", "saga_sparita"]})
+	_check(ravens.active.size() == 1 and _saga.stones.size() == 1 and _saga.current().id == &"saga_stone", "file con cose sparite o doppie: si salta quello che non c'è")
+
 
 func _serve(ravens: Node, request: Resource) -> void:
 	var before: int = ravens.served_count
