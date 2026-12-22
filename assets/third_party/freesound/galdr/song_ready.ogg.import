@@ -2,12 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
-uid="uid://cq5pede1npdte"
-valid=false
+uid="uid://civgle5whdfru"
+path="res://.godot/imported/song_ready.ogg-6ecbac5fefd5007bd58a77fb1ab5cef4.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/third_party/freesound/galdr/song_ready.ogg"
+dest_files=["res://.godot/imported/song_ready.ogg-6ecbac5fefd5007bd58a77fb1ab5cef4.oggvorbisstr"]
 
 [params]
 

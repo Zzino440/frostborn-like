@@ -3,11 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://cddte5bqg7l3a"
-valid=false
+path="res://.godot/imported/hearth_fire_loop.ogg-ac1b28467b8b8e0af6a3e210fe09f987.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/third_party/freesound/hearth/hearth_fire_loop.ogg"
+dest_files=["res://.godot/imported/hearth_fire_loop.ogg-ac1b28467b8b8e0af6a3e210fe09f987.oggvorbisstr"]
 
 [params]
 

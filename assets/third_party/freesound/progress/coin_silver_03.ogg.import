@@ -2,12 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
-uid="uid://dj50cqrrkavrn"
-valid=false
+uid="uid://drpbnxb2eclwx"
+path="res://.godot/imported/coin_silver_03.ogg-d8023ad643bdf8ce4aadab20e1356af1.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/third_party/freesound/progress/coin_silver_03.ogg"
+dest_files=["res://.godot/imported/coin_silver_03.ogg-d8023ad643bdf8ce4aadab20e1356af1.oggvorbisstr"]
 
 [params]
 

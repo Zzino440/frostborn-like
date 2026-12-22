@@ -2,12 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
-uid="uid://ywghm8a4854v"
-valid=false
+uid="uid://cgk5i47mdyf6h"
+path="res://.godot/imported/amb_gust_snow_03.ogg-feae5c5f2e3286044a48e97062cb461f.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/third_party/freesound/ambience/amb_gust_snow_03.ogg"
+dest_files=["res://.godot/imported/amb_gust_snow_03.ogg-feae5c5f2e3286044a48e97062cb461f.oggvorbisstr"]
 
 [params]
 

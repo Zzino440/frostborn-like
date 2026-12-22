@@ -2,12 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
-uid="uid://d5f4p3ceay43"
-valid=false
+uid="uid://dla1jmj8g115y"
+path="res://.godot/imported/footstep_stone_06.ogg-4ee22e56b1d9d63ac35835792b55e5e4.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/third_party/freesound/footsteps/footstep_stone_06.ogg"
+dest_files=["res://.godot/imported/footstep_stone_06.ogg-4ee22e56b1d9d63ac35835792b55e5e4.oggvorbisstr"]
 
 [params]
 
