@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GiftData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/gift_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/shield_reflect.svg" id="2"]
+[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("stat")
+value = 2.0
+
+[sub_resource type="Resource" id="m2"]
+script = ExtResource("stat")
+stat = 1
+value = 0.04
+
+[resource]
+script = ExtResource("1")
+id = &"gift_frost_2"
+king = &"enemy_king_frost"
+title = "Pelle del Gelido"
+text = "+2 di difesa e 4% di danni in meno da ogni colpo."
+icon = ExtResource("2")
+modifiers = Array[ExtResource("stat")]([SubResource("m1"), SubResource("m2")])

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RuneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/rune_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/runes/rune_hagalaz.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rune_hagalaz"
+title = "Hagalaz"
+aett = 1
+glyph = ExtResource("2")
+meaning = "La grandine, il più freddo dei semi."
+text = "Chi ti colpisce rallenta per 2 secondi."

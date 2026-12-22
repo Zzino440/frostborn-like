@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RuneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/rune_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/runes/rune_laguz.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rune_laguz"
+title = "Laguz"
+aett = 2
+order = 5
+glyph = ExtResource("2")
+meaning = "L'acqua che cade dal monte e non si ferma."
+text = "Il colpo dopo una schivata fa il 60% di danni in più."

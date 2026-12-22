@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RuneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/rune_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/runes/rune_raidho.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rune_raidho"
+title = "Raidho"
+order = 5
+glyph = ExtResource("2")
+meaning = "Il cavalcare: lieve a chi lo racconta, duro a chi sta in sella."
+text = "Cammini il 10% più in fretta quando non combatti."

@@ -180,7 +180,7 @@ func _process(delta: float) -> void:
 	station.update()
 	var working := station.is_working()
 	%Progress.value = station.progress()
-	%TimeLeft.text = "%d s" % ceili((1.0 - station.progress()) * station.recipe().craft_time) if working else "–"
+	%TimeLeft.text = "%d s" % ceili((1.0 - station.progress()) * station.work_time()) if working else "–"
 	if working and station.work_sound:
 		_next_beat -= delta
 		if _next_beat <= 0.0:
@@ -275,7 +275,7 @@ func _show_recipes() -> void:
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		text.add_child(name_label)
 		var time := Label.new()
-		time.text = "%d s" % roundi(r.craft_time)
+		time.text = "%d s" % roundi(r.craft_time * CraftingStation.pace)
 		time.theme_type_variation = &"DimLabel"
 		time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		text.add_child(time)

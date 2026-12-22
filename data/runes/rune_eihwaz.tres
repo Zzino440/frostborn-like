@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RuneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/rune_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/runes/rune_eihwaz.svg" id="2"]
+[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("stat")
+stat = 8
+value = 0.3333
+
+[resource]
+script = ExtResource("1")
+id = &"rune_eihwaz"
+title = "Eihwaz"
+aett = 1
+order = 5
+glyph = ExtResource("2")
+meaning = "Il tasso: legno che si piega e non si spezza."
+text = "Attrezzi e armi durano la metà in più."
+modifiers = Array[ExtResource("stat")]([SubResource("m1")])

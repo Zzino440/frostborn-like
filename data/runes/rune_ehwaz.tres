@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RuneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/rune_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/runes/rune_ehwaz.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rune_ehwaz"
+title = "Ehwaz"
+aett = 2
+order = 3
+glyph = ExtResource("2")
+meaning = "Il cavallo, orgoglio di chi lo monta e riposo degli inquieti."
+text = "La schivata torna pronta in due terzi del tempo."

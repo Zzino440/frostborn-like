@@ -7,3 +7,4 @@ extends Resource
 @export var color := Color.WHITE
 @export var size_px := 12.0      ## lato a zoom vicino; da lontano un po' più piccolo (Minimap.FAR_ICON_SCALE)
 @export var layer := 0           ## più alto = sopra: risorse 0, edifici 1, contenitori 2, nemici 3
+@export var always := false       ## fuori dal cerchio resta sul bordo, verso dov'è: cose da ritrovare (il proprio sacco)

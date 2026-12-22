@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RuneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/rune_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/runes/rune_uruz.svg" id="2"]
+[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("stat")
+stat = 2
+value = 25.0
+
+[resource]
+script = ExtResource("1")
+id = &"rune_uruz"
+title = "Uruz"
+order = 2
+glyph = ExtResource("2")
+meaning = "L'uro, il bue selvatico che nessuno ha mai aggiogato."
+text = "+25 di vita."
+modifiers = Array[ExtResource("stat")]([SubResource("m1")])

@@ -13,6 +13,7 @@ signal galdr_learned(song: GaldrData)
 signal king_beaten(id: StringName)               ## prima volta che un re cade: si apre l'anello dopo
 signal seals_changed
 
+const RuneEffects := preload("res://game/systems/progress/rune_effects.gd")
 const RUNE_DIR := "res://data/runes/"
 const GALDR_DIR := "res://data/galdr/"
 const GIFT_DIR := "res://data/gifts/"
@@ -26,10 +27,15 @@ const KINGS: Array[StringName] = [&"enemy_king_hunter", &"enemy_king_smith", &"e
 const SONG_SLOTS := 2                   ## caselle dei galdr; la seconda si apre col primo re abbattuto
 const SEALS_FIRST := 3                  ## sigilli per aprire un tumulo la prima volta
 const SEALS_AGAIN := 1                  ## e ogni volta dopo
+const NAME_MAX := 18                    ## lettere del nome scelto (deve stare nella schermata Eroe e nel salvataggio)
 
 ## Fama per i fatti che non hanno un dato loro (colpi: ItemData.fame; nemici: EnemyData.fame; obiettivi: ObjectiveData).
 const FAME := {chest = 25, day = 30, place = 100, built = 15, stone = 80}
 const FAME_MADE := [30, 60, 120, 200]   ## prima volta che si crea un oggetto, per rarità (ItemData.Rarity)
+
+## Come ti chiamano, dal livello indicato in su. Il nome vero (`chosen_name`) arriva solo alla fine della saga.
+const EPITHETS := {1: "Senza nome", 3: "Mano nuda", 5: "Spaccalegna", 8: "Cacciatore di lupi", 11: "Lama di ferro",
+	14: "Terrore dei tumuli", 17: "Spezza-anelli", 20: "Guardiano", 23: "Flagello dei re"}
 
 var level := 1
 var fame := 0                           ## punti dentro il livello
@@ -38,6 +44,11 @@ var songs: Array[StringName] = []       ## galdr imparati
 var slots: Array[StringName] = [&"", &""]   ## galdr sui pulsanti
 var gifts: Array[StringName] = []       ## doni presi ai re
 var kings: Array[StringName] = []       ## re dei tumuli abbattuti, nell'ordine
+var chosen_name := "":                  ## il nome che il giocatore si dà a saga finita ("" = non ancora)
+	set(value):
+		chosen_name = value.strip_edges().left(NAME_MAX)
+		SaveGame.save_soon()
+		changed.emit()
 var seals := {}                         ## anello (PlaceData.Difficulty) → sigilli che si hanno; non stanno nello zaino, non si perdono
 var firsts := {}                        ## prime volte già premiate: chiave → true
 
@@ -45,6 +56,7 @@ var _runes: Array[RuneData] = []        ## tutte, per famiglia e ordine
 var _songs: Array[GaldrData] = []
 var _gifts: Array[GiftData] = []
 var _sums := {}                         ## StatModifier.Stat → somma di livello, rune e doni
+var _effects := RuneEffects.new()       ## quello che rune e doni fanno oltre alle statistiche
 
 
 func _ready() -> void:
@@ -62,6 +74,7 @@ func _ready() -> void:
 	GameEvents.chest_opened.connect(func(_body: Node3D) -> void: add(FAME.chest))
 	GameEvents.place_entered.connect(_on_place_entered)
 	Seasons.day_passed.connect(func(_day: int) -> void: add(FAME.day))
+	add_child(_effects)
 
 
 # --- Fama e livello -------------------------------------------------------
@@ -86,10 +99,21 @@ func add(amount: int, reason := "") -> void:
 		_recount()
 		for reached in range(before + 1, level + 1):
 			level_up.emit(reached)
-		GameEvents.announced.emit("Livello %d" % level, _level_text(before))
+		GameEvents.announced.emit("Livello %d · %s" % [level, epithet()], _level_text(before))
 		GameEvents.happened.emit(&"level", &"")
 		changed.emit()
 	SaveGame.save_soon()
+
+
+## Come ti chiamano a quel livello; col nome scelto a saga finita, quello.
+func epithet(at := level) -> String:
+	if chosen_name != "":
+		return chosen_name
+	var title := ""
+	for from: int in EPITHETS:
+		if at >= from:
+			title = EPITHETS[from]
+	return title
 
 
 func _level_text(before: int) -> String:
@@ -138,8 +162,19 @@ func runes() -> Array[RuneData]:
 
 ## Rune guadagnate in tutto: una ogni due livelli dal terzo, una a livello dopo il 25, una a re abbattuto.
 func runes_earned() -> int:
-	var by_level := maxi((mini(level, GROWING) - FIRST_RUNE) / 2 + 1, 0) + maxi(level - GROWING, 0)
-	return mini(by_level + kings.size(), _runes.size())
+	return mini(_runes_by(level) + kings.size(), _runes.size())
+
+
+func _runes_by(at: int) -> int:
+	return maxi((mini(at, GROWING) - FIRST_RUNE) / 2 + 1, 0) + maxi(at - GROWING, 0)
+
+
+## Il livello che dà la prossima runa.
+func next_rune_level() -> int:
+	var at := level + 1
+	while _runes_by(at) == _runes_by(level):
+		at += 1
+	return at
 
 
 ## Rune guadagnate e non ancora incise.
@@ -298,8 +333,33 @@ func all_gifts() -> Array[GiftData]:
 	return _gifts
 
 
+func gifts_of(king: StringName) -> Array[GiftData]:
+	return _gifts.filter(func(gift: GiftData) -> bool: return gift.king == king)
+
+
+func has_gift(id: StringName) -> bool:
+	return id in gifts
+
+
+## La forza presa a quel re (null = non ancora scelta, o il re è in piedi).
+func gift_from(king: StringName) -> GiftData:
+	for gift in gifts_of(king):
+		if has_gift(gift.id):
+			return gift
+	return null
+
+
+## Il primo re abbattuto a cui non si è ancora presa la forza (&"" = nessuno).
+func king_waiting() -> StringName:
+	for king in kings:
+		if not gifts_of(king).is_empty() and not gift_from(king):
+			return king
+	return &""
+
+
+## Una forza sola per re, per sempre.
 func take_gift(gift: GiftData) -> void:
-	if gift.id in gifts:
+	if not has_beaten(gift.king) or gift_from(gift.king):
 		return
 	gifts.append(gift.id)
 	_recount()
@@ -310,9 +370,9 @@ func take_gift(gift: GiftData) -> void:
 
 # --- statistiche ----------------------------------------------------------
 
-## Fonte di PlayerStats: quanto danno insieme livello, rune e doni.
+## Fonte di PlayerStats: quanto danno insieme livello, rune e doni, più quello che vale solo in questo momento.
 func stat(of_stat: StatModifier.Stat) -> float:
-	return _sums.get(of_stat, 0.0)
+	return _sums.get(of_stat, 0.0) + _effects.boon(of_stat)
 
 
 func _recount() -> void:
@@ -340,7 +400,7 @@ func _load_dir(dir: String) -> Array:
 
 func _save() -> Dictionary:
 	return {"level": level, "fame": fame, "carved": carved, "songs": songs, "slots": slots, "gifts": gifts,
-			"kings": kings, "seals": seals, "firsts": firsts.keys()}
+			"kings": kings, "seals": seals, "firsts": firsts.keys(), "name": chosen_name}
 
 
 ## {} = si riparte da zero. Una runa, un galdr o un dono che il gioco non conosce più si salta: la runa torna da scegliere.
@@ -372,7 +432,7 @@ func _load(saved: Dictionary) -> void:
 		for key in saved_firsts:
 			firsts[str(key)] = true
 	_recount()
-	changed.emit()
+	chosen_name = str(saved.get("name", ""))   # per ultimo: è lui ad avvisare che è cambiato tutto
 
 
 func _known(ids: Variant, among: Array) -> Array[StringName]:
