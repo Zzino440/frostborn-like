@@ -19,6 +19,11 @@ script = ExtResource("2")
 stat = 2
 value = 15.0
 
+[sub_resource type="Resource" id="warmth"]
+script = ExtResource("2")
+stat = 6
+value = 14.0
+
 [resource]
 script = ExtResource("1")
 id = &"wear_coat_warden"
@@ -31,4 +36,4 @@ slot = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("torso", "upperarm")
 power = 13
-modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("mark")])
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("mark"), SubResource("warmth")])

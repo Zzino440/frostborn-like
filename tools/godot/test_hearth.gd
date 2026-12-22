@@ -63,10 +63,10 @@ func _run() -> void:
 	await _frames(3)
 	var shown: Array = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
 	var i: int = shown.find(&"build_workbench")
-	_check(i >= 0 and crafting._names[i].text == "Focolare 1", "Crafting: il banco si vede, chiuso")
+	_check(i >= 0 and crafting._badges[i].text == "Focolare 1", "Crafting: il banco si vede, chiuso")
 	crafting._select(i)
 	_check(crafting._craft.disabled and crafting._craft.text == "Focolare 1", "Crafting: «Crea» spento con il motivo")
-	_check(not shown.has(&"con_meat_roast"), "senza fuoco niente arrosto")
+	_check(crafting.why_closed(load("res://data/recipes/recipe_con_meat_roast.tres")) == "Serve il focolare acceso", "senza fuoco niente arrosto")
 	_main.get_node("Hud").close_panels()
 
 	# 3. Pulsante contestuale → pannello; senza materiali non si accende

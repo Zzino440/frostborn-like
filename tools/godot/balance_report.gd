@@ -47,6 +47,9 @@ const MILESTONES := [
 	["Arma del guardiano", {&"weapon_sword_warden": 1}, 15.0, 32.0],
 	["Arma del custode", {&"weapon_sword_runekeeper": 1}, 38.0, 75.0],
 	["Attrezzo rinforzato", {&"tool_pickaxe_hard": 1}, 15.0, 28.0],
+	["Zaino di cuoio", {&"bag_backpack_hide": 1}, 4.0, 8.0],
+	["Zaino del guardiano", {&"bag_backpack_warden": 1}, 7.0, 12.0],
+	["Zaino del custode", {&"bag_backpack_runekeeper": 1}, 12.0, 20.0],
 ]
 
 const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]

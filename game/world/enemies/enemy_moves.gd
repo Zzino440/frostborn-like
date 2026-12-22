@@ -276,7 +276,7 @@ func _hurt(move: EnemyMoveData, damage := move.damage) -> bool:
 	if not health:
 		return false
 	var before := health.health
-	health.damage(damage * _me.might, _me.global_position)
+	health.damage(damage * _me.might, _me.global_position, _me)
 	var passed := health.health < before
 	if passed:
 		_chill(move)

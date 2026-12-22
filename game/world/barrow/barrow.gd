@@ -220,7 +220,7 @@ func _fill_hall() -> void:
 	if ring_door:
 		_place_slabs()
 	var king := (depths.king() if depths else data).king.instantiate()
-	_toughen(king)
+	_toughen(king, 1.0)                        # il re ha già i numeri del suo anello (data/enemies/enemy_king_*.tres)
 	hall.add_child(king)
 	king.position = BarrowHall.COFFIN
 	king.visible = false
@@ -268,8 +268,8 @@ func _enemy(room: BarrowRoom, scene: PackedScene, where: Vector3) -> Node3D:
 
 
 ## Vita e colpi del tumulo: la risorsa è condivisa con le terre, qui se ne usa una copia.
-func _toughen(enemy: Node) -> void:
-	var strength := data.strength * (BarrowTrials.STRONGER if &"blood" in trials else 1.0) * (depths.strength() if depths else 1.0)
+func _toughen(enemy: Node, own := data.strength) -> void:
+	var strength := own * (BarrowTrials.STRONGER if &"blood" in trials else 1.0) * (depths.strength() if depths else 1.0)
 	if strength == 1.0:
 		return
 	enemy.data = enemy.data.duplicate()

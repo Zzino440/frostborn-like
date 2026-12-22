@@ -17,7 +17,7 @@ extends Resource
 @export var guards: Array[PackedScene] = []
 @export var archer: PackedScene
 @export var champion: PackedScene              ## chi porta l'ascia: uno per sala dei pilastri
-@export var strength := 1.0                    ## moltiplica vita e colpi di tutti, re compreso
+@export var strength := 1.0                    ## moltiplica vita e colpi di tutti tranne il re, che ha già i numeri del suo anello
 @export_group("Bottino")
 @export var silver := Vector2i(8, 12)          ## argento nel baule del re (minimo, massimo)
 @export var king_loot: Dictionary[ItemData, int] = {}    ## materiali del gradino dopo, sempre nel baule del re

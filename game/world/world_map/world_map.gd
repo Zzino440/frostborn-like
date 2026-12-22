@@ -193,6 +193,8 @@ func _select(place: WorldPlace) -> void:
 	%SelName.add_theme_color_override(&"font_color", data.color())
 	var open := Progress.is_open(data)
 	var info := BarrowCard.state(data) if data.kind == PlaceData.Kind.BARROW else data.summary()
+	if open and SealBearer.expected(data):
+		info += " · qualcuno porta un sigillo"
 	%SelInfo.text = "%s · ~%d s" % [info, roundi(_duration(_route_curve(_here, place)))] if open else Progress.why_closed(data)
 	if not open and data.kind == PlaceData.Kind.BARROW and data.kings_needed == Progress.KINGS.size() - 1:
 		%SelInfo.text = "Nessun segno sulla porta. Nessuno, qui attorno, ne parla."
