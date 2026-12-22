@@ -3,7 +3,8 @@ extends Control
 ## zaino a sinistra, stazione a destra con la casella del materiale (sopra), quella della legna o del secondo ingrediente
 ## (sotto, solo se una ricetta della stazione la usa), freccia con barra e tempo che manca, casella dei pronti e Ritira.
 ## Doppio tocco o trascinare (come il baule): dallo zaino la pila va da sola nella casella giusta; da una casella della
-## stazione torna nello zaino. Le caselle dello zaino che la stazione non accetta sono sbiadite. «Ricette» apre l'elenco da
+## stazione torna nello zaino, e nei bauli se lo zaino è pieno (anche Ritira). «Nei bauli», sotto la stazione: quello che c'è nel
+## magazzino della base e che la stazione prende, da mettere dentro senza passare dallo zaino (Supplies). Le caselle dello zaino che la stazione non accetta sono sbiadite. «Ricette» apre l'elenco da
 ## consultare; quelle che si apriranno a un livello di Fama hanno il lucchetto.
 ## Mentre la stazione lavora suona il suo `work_sound` (banco: sega e pialla). Si chiude allontanandosi come il Bottino.
 
@@ -13,6 +14,8 @@ const BAG := 1000                      ## indici delle caselle dello zaino: BAG 
 const MATERIAL := 2000
 const FUEL := 2001
 const OUTPUT := 2002
+const STORE := 3000                    ## indici di «Nei bauli»: STORE + i
+const STORE_PX := 68
 const FADED := 0.4                     ## zaino: oggetti che la stazione non prende
 const GHOST := 0.22                    ## casella vuota: icona di quello che ci va
 const CLOSED := 0.5                    ## elenco: ricetta ancora chiusa
@@ -26,6 +29,8 @@ var _bag: Array[ItemSlot] = []
 var _material := ItemSlot.new()
 var _fuel := ItemSlot.new()
 var _output := ItemSlot.new()
+var _store: Array[ItemSlot] = []
+var _stored: Array[ItemData] = []      ## cosa mostra «Nei bauli», una voce per casella
 var _ghosts := {}                      ## ItemSlot → TextureRect con l'icona sbiadita
 var _selected := -1
 var _selected_at := 0.0
@@ -92,7 +97,9 @@ func _tap(index: int) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if index == _selected and now - _selected_at <= DOUBLE_TAP:
 		_selected = -1
-		if index >= MATERIAL:
+		if index >= STORE:
+			_put_stored(index - STORE)
+		elif index >= MATERIAL:
 			_back(index)
 		else:
 			_put(index - BAG)
@@ -119,7 +126,21 @@ func _put(index: int) -> void:
 		_play(reject_sound)
 
 
-## Casella della stazione → zaino.
+## «Nei bauli» → casella giusta della stazione: quanto ne entra, dai bauli che ce l'hanno.
+func _put_stored(index: int) -> void:
+	if not _valid() or index >= _stored.size():
+		return
+	var item := _stored[index]
+	var moved := station.put(item, int(Supplies.stored(_player).get(item, 0)))
+	if moved > 0:
+		Supplies.take_stored(item, moved, _player)
+		_play(place_sounds.get(item.sound_family()))
+		_refresh()
+	else:
+		_play(reject_sound)
+
+
+## Casella della stazione → zaino; quello che non ci sta va nei bauli.
 func _back(index: int) -> void:
 	if not _valid():
 		return
@@ -127,13 +148,14 @@ func _back(index: int) -> void:
 	var moved := 0
 	if index == OUTPUT:
 		item = station.output.inventory.slots[0].item
-		moved = station.output.take(0, _player) if item else 0
+		moved = Supplies.collect(station.output, 0, _player) if item else 0
 	else:
 		var slot := station.material if index == MATERIAL else station.fuel_slot
 		item = slot.item
-		moved = station.take_back(slot, _player.inventory)
+		moved = station.take_back(slot, _player.inventory, _player)
 	if moved > 0:
 		_play(place_sounds.get(item.sound_family()))
+		_refresh()   # i bauli possono essere cambiati
 	elif item:
 		_play(reject_sound)
 
@@ -142,7 +164,9 @@ func _take_output() -> void:
 	if not _valid():
 		return
 	var before := station.output.to_save()
-	station.output.take_all(_player)
+	for i in station.output.inventory.slots.size():
+		Supplies.collect(station.output, i, _player)
+	_refresh()
 	if station.output.to_save() == before:
 		_play(reject_sound)
 	elif not before.is_empty():
@@ -153,19 +177,29 @@ func _can_drop_on_bag(_at: Vector2, data: Variant) -> bool:
 	return data is int and data >= MATERIAL and _valid()
 
 
+## Dalla stazione torna indietro; da «Nei bauli» se ne prende una pila.
 func _drop_on_bag(_at: Vector2, data: Variant) -> void:
-	if data is int and data >= MATERIAL:
+	if not _can_drop_on_bag(_at, data):
+		return
+	if data < STORE:
 		_back(data)
+	elif data - STORE < _stored.size():
+		var item := _stored[data - STORE]
+		_play(place_sounds.get(item.sound_family()) if Supplies.fetch(item, item.max_stack, _player) > 0 else reject_sound)
 
 
 func _can_drop_on_station(_at: Vector2, data: Variant) -> bool:
+	if data is int and data >= STORE:
+		return _valid()
 	if not (data is int and data >= BAG and data < MATERIAL and _valid()):
 		return false
 	return station.slot_for(_player.inventory.slots[data - BAG].item) != null
 
 
 func _drop_on_station(_at: Vector2, data: Variant) -> void:
-	if data is int and data >= BAG and data < MATERIAL:
+	if data is int and data >= STORE:
+		_put_stored(data - STORE)
+	elif data is int and data >= BAG and data < MATERIAL:
 		_put(data - BAG)
 
 
@@ -202,6 +236,7 @@ func _refresh() -> void:
 		_bag[i].show_item(item, slots[i].quantity, BAG + i == _selected and item != null, slots[i].condition())
 		_bag[i].modulate.a = 1.0 if item == null or station.slot_for(item) else FADED
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
+	_show_stored()
 	var recipe := station.recipe()
 	var first: RecipeData = station.recipes[0] if not station.recipes.is_empty() else null
 	var below := station.below(recipe) if recipe else station.fuel
@@ -215,6 +250,26 @@ func _refresh() -> void:
 	%Progress.value = station.progress()
 	%Take.disabled = station.output.is_empty()
 	%Status.text = _status(recipe)
+
+
+## «Nei bauli»: gli oggetti del magazzino che la stazione prende, in fila; nessuno (o fuori casa) = la fila non c'è.
+func _show_stored() -> void:
+	var here := Supplies.stored(_player)
+	_stored.assign(here.keys().filter(func(item: ItemData) -> bool: return station.slot_for(item) != null))
+	_stored.sort_custom(func(a: ItemData, b: ItemData) -> bool: return a.display_name < b.display_name)
+	for i in range(_store.size(), _stored.size()):
+		var slot := ItemSlot.new()
+		slot.custom_minimum_size = Vector2.ONE * STORE_PX
+		slot.pressed.connect(_tap.bind(STORE + i))
+		slot.drag_index = STORE + i
+		slot.item_dropped.connect(func(_from: int) -> void: _play(reject_sound))   # qui si prende soltanto
+		%StoreRow.add_child(slot)
+		_store.append(slot)
+	for i in _store.size():
+		_store[i].visible = i < _stored.size()
+		if i < _stored.size():
+			_store[i].show_item(_stored[i], here[_stored[i]], STORE + i == _selected)
+	%Store.visible = not _stored.is_empty()
 
 
 func _show_slot(view: ItemSlot, slot: Inventory.Slot, index: int, ghost: ItemData) -> void:

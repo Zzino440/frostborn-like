@@ -3,6 +3,9 @@ extends Control
 ## slot d'equipaggiamento attorno al posto del personaggio 3D. Arma: uno slot unico, anche per armi in due parti
 ## come spada e scudo (docs/gameplay.md → "Slot arma unico"). Vestiti: Testa, Torso, Mani, Gambe, Piedi, uno per slot;
 ## Schiena non è ancora attiva. Sotto il personaggio le statistiche dell'equipaggiamento (pillole).
+## In base, accanto al titolo: «Deposita» (le risorse dello zaino nei bauli, Supplies.stash) e «Magazzino».
+
+signal storehouse_asked                 ## «Magazzino» toccato: lo apre l'HUD
 
 const EQUIP_LEFT := ["Testa", "Torso", "Mani", "Gambe"]
 const EQUIP_RIGHT := ["Piedi", "Schiena", "Arma"]
@@ -57,6 +60,9 @@ func _ready() -> void:
 	%Close.pressed.connect(hide)
 	_action.pressed.connect(_on_action)
 	%Sort.pressed.connect(_sort)
+	%Stash.pressed.connect(func() -> void:
+		_play(place_sounds.get(ItemData.Sound.MATERIAL) if Supplies.stash_and_tell(_player) > 0 else reject_sound))
+	%Storehouse.pressed.connect(func() -> void: storehouse_asked.emit())
 	%Select.toggled.connect(_set_selecting)
 	%SelectCancel.pressed.connect(_set_selecting.bind(false))
 	%SelectDestroy.pressed.connect(func(): _ask_destroy(_checked.keys()))
@@ -353,6 +359,7 @@ func _refresh() -> void:
 		return
 	var slots: Array = _player.inventory.slots
 	_add_slots()
+	_show_home()
 	_hand.show_item(_player.held, 1, _equip_selected == _hand, _player.held_condition())
 	for slot in _wear:
 		_wear[slot].show_item(_player.equipment.get_item(slot), 1, _equip_selected == _wear[slot])
@@ -383,6 +390,15 @@ func _refresh() -> void:
 			else "Dividi" if splits else "Mangia" if item and item.is_food else "Usa"
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	_sync_preview()
+
+
+## I comandi del magazzino: solo da casa; «Deposita» quando c'è almeno un baule.
+func _show_home() -> void:
+	%Storehouse.visible = Supplies.at_home(_player) and not _selecting
+	%Stash.visible = %Storehouse.visible and not Supplies.chests(_player).is_empty()
+	var to_go := Supplies.to_stash(_player)
+	%Stash.disabled = to_go == 0
+	%Stash.text = "Deposita %d %s" % [to_go, "risorsa" if to_go == 1 else "risorse"] if to_go > 0 else "Deposita le risorse"
 
 
 ## Al posto della scheda dell'oggetto, in selezione: quante caselle e Distruggi (N).

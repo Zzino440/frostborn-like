@@ -16,7 +16,7 @@ extends CanvasLayer
 ## Minimappa in alto a destra (game/ui/minimap/), Impostazioni alla sua sinistra, Costruisci sotto.
 
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
-const PANEL_KEYS := {KEY_K: &"HeroPanel", KEY_J: &"SagaPanel"}
+const PANEL_KEYS := {KEY_K: &"HeroPanel", KEY_J: &"SagaPanel"}   ## M (Magazzino, solo da casa) la tiene storehouse_button.gd
 
 var _player: Node
 const WEAR_DIR := "res://data/items/wear/"
@@ -134,6 +134,7 @@ func bind(player: Node) -> void:
 	player.item_broken.connect(func(item: ItemData): %ItemToasts.show_notice(item, "Rotto", item.display_name))
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	_crafting.count_on(%Crafting)
+	_inventory.storehouse_asked.connect(open_panel.bind(&"StorehousePanel"))
 	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
 	player.tool_too_weak.connect(func(tool: ItemData): %ItemToasts.show_notice(tool, "Troppo duro",
 			"Serve un'accetta migliore" if tool.tool_family == ItemData.ToolFamily.AXE else "Serve un piccone migliore"))

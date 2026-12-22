@@ -21,6 +21,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 - [ ] **Assalto, seguito** (tarato col giocatore automatico il 2026-12-22): pali aguzzi e obiettivo della saga rimandati.
 - [ ] **Extra non cominciati**: cucciolo che accompagna, presagi sulla mappa del mondo, orto.
 - [ ] **Crash raro del motore** (segnale 11), solo nelle prove accelerate: 4 volte su circa 800 lanci. Due tracce complete sono identiche: è il filo dell'audio di Godot, che legge i volumi di un suono mentre il gioco li cambia; il motore butta i dati vecchi un fotogramma dopo, e nelle prove un fotogramma dura circa un millisecondo. A velocità normale è molto meno probabile, ma non escluso: se succede in gioco, salvare il log.
+- [ ] **Magazzino della base** (2026-12-22, `docs/gameplay.md` → «Il magazzino della base»): da provare con F5; riportare sul canvas la schermata Magazzino, i pulsanti nello Zaino, la fila «Nei bauli» delle stazioni e l'icona sull'HUD.
 - [ ] **Baule irraggiungibile, raro**: `test_zones` una volta ha trovato nella Foresta cupa un baule chiuso da ciò che ha attorno; quattro giri dopo tutti buoni.
 - `test_enemy_detour.gd` fallisce circa una volta su dieci (ostacolo da 2,2–2,3 m: il nemico resta fermo dietro); era così già prima. Da guardare l'aggiramento degli ostacoli larghi (`Enemy._detour`).
 

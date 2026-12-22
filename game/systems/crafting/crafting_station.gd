@@ -161,11 +161,15 @@ func put(item: ItemData, quantity: int) -> int:
 	return moved
 
 
-## Riporta nello zaino la casella (material o fuel_slot): restituisce quanti pezzi sono entrati.
-func take_back(slot: Inventory.Slot, inventory: Inventory) -> int:
+## Riporta nello zaino la casella (material o fuel_slot), e nei bauli di `player` quello che non ci sta: restituisce quanti
+## pezzi sono usciti.
+func take_back(slot: Inventory.Slot, inventory: Inventory, player: Node = null) -> int:
 	if slot.is_empty():
 		return 0
-	var moved := slot.quantity - inventory.add_item(slot.item, slot.quantity)
+	var left := inventory.add_item(slot.item, slot.quantity)
+	if left > 0 and player:
+		left = Supplies.store(slot.item, left, player)
+	var moved := slot.quantity - left
 	slot.quantity -= moved
 	if slot.quantity == 0:
 		slot.item = null
