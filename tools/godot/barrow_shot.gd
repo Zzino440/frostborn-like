@@ -1,0 +1,83 @@
+extends SceneTree
+## Fotografa le stanze di un tumulo col PG e la camera del gioco, senza caricare la base (docs/dungeon.md → «Come è fatto»).
+## Uso: godot --path . --resolution 1280x720 --script tools/godot/barrow_shot.gd -- --place=hunter --out=<cartella> [--seed=5]
+## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi). Stampa draw call e primitive.
+
+const SET := ["helmet", "coat", "bracers", "trousers", "boots"]
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var asked := {place = "hunter", out = "user://", seed = "5", only = ""}
+	for arg in OS.get_cmdline_user_args():
+		var pair := arg.trim_prefix("--").split("=")
+		asked[pair[0]] = pair[1] if pair.size() > 1 else "si"
+	var save = root.get_node("SaveGame")
+	save.path = "user://barrow_shot/character.json"
+	save.enabled = false
+	var world := Node3D.new()
+	root.add_child(world)
+	var player = load("res://game/player/player.tscn").instantiate()
+	world.add_child(player)
+	var camera := Camera3D.new()
+	camera.fov = 40.0
+	camera.set_script(load("res://game/player/player_camera.gd"))
+	camera.set(&"target", player)
+	world.add_child(camera)
+	await process_frame
+	player.inventory.grow_to(30)
+	for path: String in ["weapons/weapon_sword_steel"] + SET.map(func(part: String) -> String: return "wear/wear_%s_hunter" % part):
+		var item = load("res://data/items/%s.tres" % path)
+		player.inventory.add_item(item, 1)
+		if item.kind == 3:
+			player.wear_item(item)
+		else:
+			player.hold_item(item)
+	load("res://game/world/barrow/barrow.gd").next_seed = int(asked.seed)
+	var map = load("res://game/world/barrow/barrow_%s.tscn" % asked.place).instantiate()
+	world.add_child(map)
+	map.enter(player)
+	player.health.invulnerable = true
+	for i in map.rooms.size():
+		var room = map.rooms[i]
+		var called: String = "Hall" if room == map.hall else String(room.scene_file_path.get_file().get_basename()).trim_prefix("room_")
+		if asked.only and not Array(asked.only.to_lower().split(",")).any(func(part: String) -> bool: return called.to_lower().contains(part)):
+			continue
+		for k in i:
+			if map.gates[k]:
+				map.gates[k].open(true)
+		map.here = i
+		map._show_rooms()
+		if room == map.hall:
+			player.global_position = room.to_global(room.CENTER + Vector3(0.0, 0.1, 3.5 if asked.has("wake") else 7.0))
+		else:
+			player.global_position = room.to_global(_spot(room)) + Vector3.UP * 0.1
+			for enemy in room.enemies:
+				if is_instance_valid(enemy):
+					enemy.set_physics_process(false)
+		camera.call(&"snap")
+		for n in 70 if room == map.hall and asked.has("wake") else 14:
+			await process_frame
+		var file := "%s/%s_%d_%s.png" % [asked.out, asked.place, i, called]
+		root.get_texture().get_image().save_png(file)
+		print("FOTO %s: %d draw call, %d primitive" % [file.get_file(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+	quit()
+
+
+## Una casella libera un po' a sud del centro: si vede la stanza davanti.
+func _spot(room) -> Vector3:
+	var low := 1000
+	var high := -1000
+	for cell: Vector2i in room.cells:
+		low = mini(low, cell.y)
+		high = maxi(high, cell.y)
+	var want := Vector2(0.0, (low * 2.0 + high * 3.0) / 5.0)
+	var best := Vector2i.ZERO
+	for cell: Vector2i in room.cells:
+		if room.cells[cell] == "." and (best == Vector2i.ZERO or Vector2(cell).distance_to(want) < Vector2(best).distance_to(want)):
+			best = cell
+	return room.at(best)
