@@ -1,0 +1,23 @@
+origine: art/concept/environment/ruins/barrow/ruin_barrow_base_concept_v01.png
+forma: Meshy image-to-3d, smart topology quad, target 2300 facce (10 crediti), task 01a29b2d-9056-7693-b1bb-870b8a7ce0d4
+colore: Meshy retexture PBR 2k dall'immagine del concept (10 crediti), task 01a29b2e-2b90-75f8-8079-cd90b5745f1c
+finitura: finish_model.py 6.25 --no-upright
+  split_parts.py --rest Mound --part Stones:-2.95,-2.51,-0.01,3.09,-0.81,2.59
+    --fit -0.92,-1.72,0,-0.2,-0.84,2.0:-0.72,-1.72,0,-0.31,-0.84,2.0 --fit 0.8,-1.71,0,1.5,-0.81,2.0:1.06,-1.71,0,1.44,-0.81,2.0
+    (stipiti interni spostati di lato: il passaggio era largo 1 m) --smooth Mound:60 --smooth Stones:38
+    --tint sui tre blocchi degli stipiti interni: 0.62,0.62,0.62
+  make_barrow.py --rock ground_rock_base_albedo_height_v01.png --bricks 0.422,0.535,0.478,0.612
+    (collina tagliata nella porta e coperta con l'erba del terreno, fianchi stretti, corridoio buio, lastra Door scolpita)
+  poi slim_model.py --tex 1024
+risultato: 5.480 tris (Barrow 5.384, Door 96), 5,34 x 5,01 x 2,60 m, porta verso +Z, luce della porta 1,38 x 1,95 m
+texture: pietre e corridoio 1024 JPEG (colore, ORM, normali); collina con l'erba del terreno (nessuna texture in più);
+  Door 512 JPEG (colore, normali) + maschera di luce 512 PNG
+nodi: Barrow (due materiali), Door (origine al centro della base), Entrance (vuoto, 0,6 m davanti alla porta, a terra)
+materiali: ruin_barrow_base_grass_material.tres e ruin_barrow_base_door_material.tres, assegnati nell'import del .glb: basta
+  istanziare il modello. La neve arriva da SnowSkin (Barrow) e da snow_glow.gdshader (Door)
+aprire: abbassare la lastra, ($Door as Node3D).position.y da 0 a -2.1, oppure nasconderla; dietro c'è il corridoio nero, 2,3 m
+accendere l'incisione: ($Door as MeshInstance3D).set_instance_shader_parameter(&"glow", 1.0)
+collisione consigliata (scatole, larghezza x altezza x profondità, centro): fianchi 1,75 x 2,4 x 4,4 in (-1,6, 1,2, 0,1) e
+  (1,6, 1,2, 0,1); fondo 1,5 x 2,4 x 2,6 in (0, 1,2, -0,8); lastra 1,45 x 2,0 x 0,25 in (0, 1, 2,0), da spegnere quando si apre
+versione alta: art/blender/environment/ruins/barrow/ruin_barrow_base_model_v01_hires.glb (2k, solo in locale)
+stato: candidato, DA APPROVARE dall'utente (2026-12-22)

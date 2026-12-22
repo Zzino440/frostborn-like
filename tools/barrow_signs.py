@@ -1,0 +1,191 @@
+"""Segni dei tumuli (docs/dungeon.md → «I segni»): lupo, corvo, serpente, la fascia a catena d'anelli e il cerchio
+intrecciato della sala del re. Disegnati qui a tratti, bianchi su trasparente: lo stesso file serve da incisione nella
+pietra (lo shader legge l'alfa) e da icona nei pannelli.
+Uso: python3 -I tools/barrow_signs.py <cartella>
+"""
+import math
+import sys
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+out = sys.argv[1]
+SIZE, SCALE = 256, 5
+N = SIZE * SCALE
+
+
+def curve(points, steps=26):
+    """Catmull-Rom per i punti dati (x, y, larghezza)."""
+    pts = [points[0]] + list(points) + [points[-1]]
+    path = []
+    for i in range(1, len(pts) - 2):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
+        for s in range(steps):
+            t = s / steps
+            path.append(tuple(0.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+                              for a, b, c, d in zip(p0, p1, p2, p3)))
+    path.append(pts[-2])
+    return path
+
+
+def stroke(draw, points, fill=255, grow=0.0, steps=26):
+    for x, y, w in curve(points, steps * 3):
+        r = max(w / 2 + grow, 0.001) * N
+        draw.ellipse((x * N - r, y * N - r, x * N + r, y * N + r), fill=fill)
+
+
+def shape(draw, points, fill=255):
+    draw.polygon([(x * N, y * N) for x, y, _ in curve([(x, y, 0) for x, y in points + [points[0]]])], fill=fill)
+
+
+def corners(draw, points, fill=255):
+    draw.polygon([(x * N, y * N) for x, y in points], fill=fill)
+
+
+def spiral(draw, cx, cy, r0, r1, turns, start, w0, w1, fill):
+    steps = int(90 * turns)
+    for i in range(steps + 1):
+        t = i / steps
+        a, r = start + turns * math.tau * t, r0 + (r1 - r0) * t
+        w = (w0 + (w1 - w0) * t) / 2 * N
+        x, y = (cx + math.cos(a) * r) * N, (cy + math.sin(a) * r) * N
+        draw.ellipse((x - w, y - w, x + w, y + w), fill=fill)
+
+
+def save(mask, name, size=(SIZE, SIZE)):
+    mask = mask.resize(size, Image.LANCZOS)
+    image = Image.new("RGBA", size, (255, 255, 255, 0))
+    image.putalpha(mask)
+    image.save(f"{out}/{name}.png")
+
+
+def new():
+    mask = Image.new("L", (N, N), 0)
+    return mask, ImageDraw.Draw(mask)
+
+
+# --- serpente: un nodo che si morde quasi la coda -------------------------------------------------------------------
+mask, d = new()
+body = [(0.17, 0.80, 0.02), (0.30, 0.88, 0.05), (0.47, 0.84, 0.075), (0.56, 0.70, 0.09), (0.46, 0.56, 0.1), (0.29, 0.50, 0.105),
+        (0.20, 0.36, 0.105), (0.30, 0.22, 0.105), (0.48, 0.24, 0.105), (0.56, 0.40, 0.105), (0.60, 0.56, 0.105), (0.74, 0.64, 0.1),
+        (0.84, 0.52, 0.095), (0.80, 0.36, 0.085), (0.72, 0.27, 0.08)]
+stroke(d, body[:10])
+stroke(d, body[8:], fill=0, grow=0.032)      # il secondo giro passa sopra il primo
+stroke(d, body[7:])
+shape(d, [(0.80, 0.33), (0.72, 0.13), (0.55, 0.075), (0.53, 0.14), (0.60, 0.19), (0.545, 0.225), (0.62, 0.30)])
+d.ellipse([(0.665 - 0.019) * N, (0.17 - 0.019) * N, (0.665 + 0.019) * N, (0.17 + 0.019) * N], fill=0)
+stroke(d, [(0.535, 0.185, 0.014), (0.46, 0.17, 0.014), (0.41, 0.125, 0.008)])
+stroke(d, [(0.47, 0.172, 0.012), (0.42, 0.205, 0.007)])
+for x, y, a in ((0.225, 0.40, 0.3), (0.33, 0.225, 1.2), (0.50, 0.27, 2.2), (0.57, 0.47, 2.9), (0.70, 0.63, 1.9), (0.835, 0.47, 0.2), (0.39, 0.53, 1.2), (0.545, 0.76, -0.4)):
+    stroke(d, [(x - math.cos(a) * 0.03, y - math.sin(a) * 0.03, 0.012), (x + math.cos(a) * 0.03, y + math.sin(a) * 0.03, 0.012)], fill=0)
+save(mask, "barrow_sign_serpent_v01")
+
+# --- corvo: di profilo, ala a tre penne col ricciolo sulla spalla ----------------------------------------------------------
+mask, d = new()
+shape(d, [(0.33, 0.21), (0.44, 0.19), (0.53, 0.29), (0.68, 0.42), (0.80, 0.60), (0.74, 0.70), (0.58, 0.74), (0.42, 0.69), (0.32, 0.55), (0.29, 0.36)])
+shape(d, [(0.42, 0.17), (0.33, 0.13), (0.24, 0.17), (0.215, 0.27), (0.27, 0.36), (0.38, 0.38), (0.47, 0.29)])
+shape(d, [(0.26, 0.19), (0.13, 0.215), (0.045, 0.32), (0.10, 0.315), (0.16, 0.295), (0.255, 0.31)])
+corners(d, [(0.70, 0.52), (0.955, 0.72), (0.90, 0.765), (0.93, 0.84), (0.845, 0.825), (0.84, 0.90), (0.755, 0.855), (0.60, 0.70)])
+for x in (0.47, 0.585):
+    stroke(d, [(x, 0.70, 0.035), (x - 0.015, 0.80, 0.03), (x - 0.02, 0.87, 0.028)])
+    for dx, dy in ((-0.085, 0.045), (-0.02, 0.06), (0.05, 0.045)):
+        stroke(d, [(x - 0.02, 0.865, 0.026), (x - 0.02 + dx, 0.865 + dy, 0.01)])
+d.ellipse([(0.295 - 0.021) * N, (0.225 - 0.021) * N, (0.295 + 0.021) * N, (0.225 + 0.021) * N], fill=0)
+stroke(d, [(0.075, 0.313, 0.012), (0.17, 0.262, 0.013), (0.262, 0.262, 0.013)], fill=0)
+spiral(d, 0.475, 0.425, 0.0, 0.085, 1.35, 0.4, 0.02, 0.02, 0)
+stroke(d, [(0.555, 0.40, 0.02), (0.68, 0.50, 0.02), (0.80, 0.64, 0.018), (0.895, 0.755, 0.014)], fill=0)
+stroke(d, [(0.50, 0.51, 0.02), (0.62, 0.58, 0.02), (0.74, 0.70, 0.018), (0.83, 0.815, 0.014)], fill=0)
+stroke(d, [(0.41, 0.50, 0.02), (0.48, 0.605, 0.02), (0.60, 0.665, 0.018)], fill=0)
+save(mask, "barrow_sign_raven_v01")
+
+# --- lupo: testa di profilo a fauci aperte -----------------------------------------------------------------------------------------
+mask, d = new()
+shape(d, [(0.06, 0.36), (0.09, 0.29), (0.25, 0.27), (0.38, 0.19), (0.52, 0.19), (0.68, 0.30), (0.80, 0.48), (0.86, 0.70), (0.85, 0.90), (0.66, 0.90),
+          (0.47, 0.88), (0.43, 0.76), (0.37, 0.70), (0.42, 0.60), (0.34, 0.50), (0.22, 0.45), (0.10, 0.44)])
+corners(d, [(0.46, 0.24), (0.50, 0.035), (0.60, 0.13), (0.665, 0.30)])
+corners(d, [(0.60, 0.25), (0.73, 0.09), (0.755, 0.24), (0.745, 0.42)])
+shape(d, [(0.45, 0.66), (0.33, 0.69), (0.20, 0.665), (0.115, 0.62), (0.115, 0.68), (0.18, 0.755), (0.31, 0.81), (0.46, 0.82)])   # mascella
+for x, y, dx, h in ((0.115, 0.43, 0.022, 0.105), (0.215, 0.445, 0.02, 0.075), (0.30, 0.485, 0.02, 0.07)):
+    corners(d, [(x - dx, y - 0.01), (x + dx, y - 0.01), (x + 0.004, y + h)])
+for x, y, dx, h in ((0.15, 0.665, 0.018, 0.085), (0.235, 0.69, 0.016, 0.06), (0.31, 0.70, 0.015, 0.05)):
+    corners(d, [(x - dx, y), (x + dx, y), (x - 0.004, y - h)])
+corners(d, [(0.80, 0.50), (0.95, 0.60), (0.85, 0.66), (0.96, 0.77), (0.85, 0.80), (0.93, 0.93), (0.80, 0.90)])
+corners(d, [(0.315, 0.325), (0.42, 0.285), (0.445, 0.325), (0.39, 0.36)], fill=0)
+stroke(d, [(0.10, 0.335, 0.016), (0.135, 0.355, 0.012)], fill=0)
+stroke(d, [(0.17, 0.39, 0.014), (0.29, 0.42, 0.016), (0.39, 0.485, 0.018), (0.455, 0.57, 0.018)], fill=0)
+spiral(d, 0.60, 0.585, 0.0, 0.10, 1.5, 2.6, 0.021, 0.021, 0)
+stroke(d, [(0.70, 0.565, 0.02), (0.73, 0.70, 0.021), (0.70, 0.86, 0.018)], fill=0)
+stroke(d, [(0.55, 0.705, 0.018), (0.585, 0.78, 0.02), (0.57, 0.88, 0.016)], fill=0)
+stroke(d, [(0.52, 0.10, 0.013), (0.555, 0.18, 0.015), (0.60, 0.26, 0.012)], fill=0)
+save(mask, "barrow_sign_wolf_v01")
+
+# --- fascia a catena d'anelli: si ripete in orizzontale ogni 256 px -------------------------------------------------------------------------
+W, H = 256 * SCALE, 64 * SCALE
+band = Image.new("L", (W, H), 0)
+d = ImageDraw.Draw(band)
+for y0, y1 in ((0.03, 0.09), (0.91, 0.97)):
+    d.rectangle([0, y0 * H, W, y1 * H], fill=255)
+layers = []
+for phase in (0, 1):      # due nastri a onda, sopra e sotto a turno
+    layer = Image.new("L", (W, H), 0)
+    ld = ImageDraw.Draw(layer)
+    for i in range(W * 2):
+        t = i / (W * 2)
+        x, y = t * W, H * (0.5 + 0.27 * math.sin(t * math.tau * 2 + phase * math.pi))
+        r = 0.075 * H
+        ld.ellipse((x - r, y - r, x + r, y + r), fill=255)
+    layers.append(layer)
+halo = layers[1].filter(ImageFilter.MaxFilter(int(0.05 * H) | 1))
+first = ImageChops.multiply(layers[0], ImageChops.invert(halo))
+over = Image.new("L", (W, H), 0)
+od = ImageDraw.Draw(over)
+for k in range(4):        # a ogni secondo incrocio passa sopra il primo nastro
+    if k % 2:
+        od.rectangle([(k - 0.5) / 4 * W, 0, (k + 0.5) / 4 * W, H], fill=255)
+halo0 = layers[0].filter(ImageFilter.MaxFilter(int(0.05 * H) | 1))
+a = ImageChops.lighter(first, layers[1])
+b = ImageChops.lighter(layers[0], ImageChops.multiply(layers[1], ImageChops.invert(halo0)))
+band.paste(ImageChops.lighter(band, Image.composite(b, a, over)))
+d = ImageDraw.Draw(band)
+for k in range(2):        # anelli attorno ai rombi
+    cx = (k + 0.5) / 2 * W - W / 8 * 0
+    for sx in (-W, 0, W):
+        d.ellipse([cx + sx - 0.17 * H - W / 4 * 0, 0.33 * H, cx + sx + 0.17 * H, 0.67 * H], outline=255, width=int(0.055 * H))
+save(band, "barrow_band_v01", (256, 64))
+
+# --- cerchio della sala del re: due nastri intrecciati fra due cerchi ------------------------------------------------------------------------------
+BIG = 512 * 3
+ring = Image.new("L", (BIG, BIG), 0)
+d = ImageDraw.Draw(ring)
+c = BIG / 2
+for r, w in ((0.485, 0.012), (0.33, 0.012), (0.30, 0.006)):
+    d.ellipse([c - r * BIG, c - r * BIG, c + r * BIG, c + r * BIG], outline=255, width=int(w * BIG))
+WAVES = 12
+
+
+def ribbon(phase, a0, a1, grow, fill, target):
+    steps = int(2600 * (a1 - a0) / math.tau) + 2
+    for i in range(steps):
+        a = a0 + (a1 - a0) * i / (steps - 1)
+        r = 0.408 + 0.05 * math.sin(a * WAVES / 2 * 2 + phase)
+        x, y = c + math.cos(a) * r * BIG, c + math.sin(a) * r * BIG
+        w = (0.011 + grow) * BIG
+        target.ellipse((x - w, y - w, x + w, y + w), fill=fill)
+
+
+ribbon(0, 0, math.tau, 0, 255, d)
+ribbon(math.pi, 0, math.tau, 0.008, 0, d)
+ribbon(math.pi, 0, math.tau, 0, 255, d)
+for k in range(WAVES):    # incroci pari: di nuovo sopra il primo nastro
+    a = k * math.tau / WAVES
+    ribbon(0, a - 0.085, a + 0.085, 0.008, 0, d)
+    ribbon(0, a - 0.12, a + 0.12, 0, 255, d)
+for k in range(8):        # raggi dal centro
+    a = k * math.tau / 8
+    for r0, r1, w in ((0.06, 0.27, 0.0045),):
+        d.line([c + math.cos(a) * r0 * BIG, c + math.sin(a) * r0 * BIG, c + math.cos(a) * r1 * BIG, c + math.sin(a) * r1 * BIG], fill=255, width=int(w * 2 * BIG))
+    for s in (-1, 1):
+        r = 0.2
+        x, y = c + math.cos(a) * r * BIG, c + math.sin(a) * r * BIG
+        d.line([x, y, x + math.cos(a + s * 0.7) * 0.055 * BIG, y + math.sin(a + s * 0.7) * 0.055 * BIG], fill=255, width=int(0.009 * BIG))
+d.ellipse([c - 0.05 * BIG, c - 0.05 * BIG, c + 0.05 * BIG, c + 0.05 * BIG], outline=255, width=int(0.01 * BIG))
+save(ring, "barrow_ring_v01", (512, 512))

@@ -60,7 +60,19 @@ const PRESETS := [
 		"grade": [Color(0.01, 0.015, 0.03), Color(0.48, 0.50, 0.51), Color(0.96, 0.98, 1.0)],
 		"fog_color": Color(0.80, 0.83, 0.86), "fog_max": 0.7, "clouds": 0.0,
 	},
+	{
+		# al chiuso (tumuli): buio grigio-azzurro appena leggibile, il caldo lo mettono le torce (docs/dungeon.md)
+		"name": "E · tumulo",
+		"sun_elev": 62.0, "sun_yaw": -150.0, "sun_color": Color(0.62, 0.74, 0.95), "sun_energy": 0.16, "shadow_blur": 4.0,
+		"sky_top": Color(0.004, 0.004, 0.006), "sky_horizon": Color(0.004, 0.004, 0.006),
+		"amb_sky": 0.0, "amb_color": Color(0.46, 0.55, 0.70), "amb_energy": 0.62,
+		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
+		"saturation": 0.95, "contrast": 1.05, "glow": false,
+		"grade": [], "fog_color": Color(0.004, 0.004, 0.006), "fog_max": 0.0, "clouds": 0.0,
+	},
 ]
+
+const INDOOR := 5                      ## indice della luce dei tumuli
 
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _env: Environment = $WorldEnvironment.environment
@@ -101,6 +113,8 @@ func apply(index: int) -> void:
 	sky.sky_top_color = p.sky_top
 	sky.sky_horizon_color = p.sky_horizon
 	sky.ground_horizon_color = p.sky_horizon
+	_env.background_mode = Environment.BG_COLOR if p.amb_sky == 0.0 else Environment.BG_SKY   # al chiuso niente cielo: nero
+	_env.background_color = p.sky_top
 	_env.ambient_light_sky_contribution = p.amb_sky
 	_env.ambient_light_color = p.amb_color
 	_env.ambient_light_energy = p.amb_energy

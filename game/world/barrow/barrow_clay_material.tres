@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/barrow/barrow_stone.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/barrow/barrow_stone_base_albedo_height_v01.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/barrow/barrow_stone_base_normal_v01.png" id="3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/stone_tex = ExtResource("2")
+shader_parameter/stone_normal = ExtResource("3")
+shader_parameter/tile = 0.9
+shader_parameter/tint_a = Color(0.36, 0.25, 0.18, 1)
+shader_parameter/tint_b = Color(0.52, 0.35, 0.23, 1)

@@ -1,0 +1,198 @@
+extends SceneTree
+## Prova headless dei tumuli (docs/dungeon.md): ogni stanza ha una strada libera dall'ingresso all'uscita, lo stesso numero rifà la
+## stessa discesa, un PG-robot arriva in fondo (grate, pilastri, porta ad anelli, re, baule, luce), i sigilli si spendono una volta sola.
+## Uso: timeout 60 godot --headless --path . --script tools/godot/test_barrow.gd
+
+const PLACES := ["hunter", "smith", "frost", "nameless"]
+const BLOCKS := "PplBDCt123$b"           ## caselle occupate da qualcosa di solido
+
+var _bad := 0
+var _player
+var _save
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	print("ok   " if ok else "NO   ", what)
+	if not ok:
+		_bad += 1
+
+
+func _run() -> void:
+	_save = root.get_node("SaveGame")
+	_save.path = "user://test_barrow/character.json"
+	_save.enabled = false
+	var world := Node3D.new()
+	root.add_child(world)
+	_player = load("res://game/player/player.tscn").instantiate()
+	world.add_child(_player)
+	await process_frame
+	_rooms_have_a_way()
+	await _same_seed(world)
+	_doors_and_seals()
+	await _whole_run(world, "hunter", 7)
+	await _whole_run(world, "frost", 21)
+	Engine.time_scale = 1.0
+	print("BARROW ok" if _bad == 0 else "BARROW NO: %d" % _bad)
+	quit(1 if _bad else 0)
+
+
+## Dall'ingresso all'uscita (e a ogni cosa da usare) senza attraversare muri, pilastri o bauli.
+func _rooms_have_a_way() -> void:
+	for file in DirAccess.get_files_at("res://game/world/barrow/rooms"):
+		if not file.ends_with(".tscn"):
+			continue
+		var room = load("res://game/world/barrow/rooms/" + file).instantiate()
+		root.add_child(room)
+		room.build(3)
+		var seen := {Vector2i.ZERO: true}
+		var open: Array[Vector2i] = [Vector2i.ZERO]
+		while not open.is_empty():
+			var cell: Vector2i = open.pop_back()
+			for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				var next := cell + way
+				if not seen.has(next) and room.cells.has(next) and not room.is_solid(next):
+					seen[next] = true
+					if not room.cells[next] in BLOCKS:
+						open.append(next)
+		var all := true
+		for cell in room.cells:
+			if not room.is_solid(cell) and not seen.has(cell):
+				all = false
+		_check(seen.has(room.exit_cell) and room.exit_cell != Vector2i.ZERO and all, "%s: si arriva dappertutto" % file)
+		room.queue_free()
+
+
+func _make(world: Node3D, place: String, seed_value: int):
+	load("res://game/world/barrow/barrow.gd").next_seed = seed_value
+	var map = load("res://game/world/barrow/barrow_%s.tscn" % place).instantiate()
+	world.add_child(map)
+	map.enter(_player)
+	return map
+
+
+func _plan(map) -> Array:
+	return map.rooms.map(func(room) -> String: return room.plan) + [map.ring_door.answer]
+
+
+func _same_seed(world: Node3D) -> void:
+	for place: String in PLACES:
+		var a = _make(world, place, 11)
+		var first := _plan(a)
+		var names := {}
+		for room in a.rooms:
+			names[room.plan] = true
+		_check(names.size() == a.rooms.size(), "%s: %d stanze tutte diverse" % [place, a.rooms.size()])
+		_check(a.rooms.any(func(room) -> bool: return not room.spot("t").is_empty()), "%s: le lastre della porta ci sono" % place)
+		a.queue_free()
+		await process_frame
+		var b = _make(world, place, 11)
+		_check(_plan(b) == first, "%s: stesso numero, stessa discesa" % place)
+		b.queue_free()
+		await process_frame
+
+
+func _doors_and_seals() -> void:
+	var progress = root.get_node("Progress")
+	var barrows = load("res://game/world/barrow/barrow_log.gd")
+	var place = load("res://data/places/place_barrow_hunter.tres")
+	barrows.ensure()
+	_check(not barrows.is_open(place) and not barrows.open_door(place), "senza sigilli la porta resta chiusa")
+	for i in 3:
+		progress.add_seal(place.difficulty)
+	_check(barrows.open_door(place) and progress.seals_of(place.difficulty) == 0, "tre sigilli la aprono e si consumano")
+	_check(barrows.open_door(place) and barrows.is_open(place), "poi si rientra senza spenderne altri")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(barrows._save()))
+	barrows._load({})
+	_check(not barrows.is_open(place), "partita nuova: porta chiusa")
+	barrows._load(kept)
+	_check(barrows.is_open(place), "dal salvataggio: porta ancora aperta")
+	var dry := 0
+	while not barrows.unique_due(&"prova", 0.99):
+		dry += 1
+	_check(dry == 4, "oggetto unico sicuro alla quinta discesa")
+
+
+## Un PG-robot invulnerabile: entra in ogni stanza, uccide, risolve, passa.
+func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
+	Engine.time_scale = 6.0
+	var map = _make(world, place, seed_value)
+	_player.health.invulnerable = true
+	var beaten := []
+	var on_king := func(id: StringName) -> void: beaten.append(id)
+	root.get_node("Progress").king_beaten.connect(on_king)
+	await _frames(10)
+	_check(_player.global_position.y > 2.0, "%s: si parte in cima alla scala" % place)
+	for i in map.rooms.size() - 1:
+		var room = map.rooms[i]
+		await _go(room.global_position)
+		await _frames(4)
+		_check(map.here == i and room.visible, "%s, stanza %d (%s): ci si entra" % [place, i, room.name])
+		var gate = map.gates[i]
+		if gate and not gate.is_open:
+			_check(not map.rooms[i + 1].visible, "  la stanza dopo non si vede finché la grata è chiusa")
+		for enemy in room.enemies:
+			enemy.health.damage(100000.0)
+		if not room.spot("1").is_empty():
+			await _solve(room)
+		if room.ring_door:
+			for ring in 3:
+				while map.ring_door.shown[ring] != map.ring_door.answer[ring]:
+					await map.ring_door.turn(ring)
+			await _seconds(6.0)
+		await _seconds(3.0)
+		_check(map._way_open(i) and map.rooms[i + 1].visible, "  la strada si apre")
+		await _go(room.to_global(room.at(room.exit_cell)))
+	await _go(map.hall.global_position + Vector3(0, 0, -0.4))
+	await _frames(6)
+	_check(map.here == map.rooms.size() - 1, "%s: nella sala del re" % place)
+	_check(map.gates[map.rooms.size() - 2] != null and not map.gates[map.rooms.size() - 2].is_open, "  la porta si chiude alle spalle")
+	await _go(map.hall.to_global(map.hall.CENTER))
+	await _seconds(12.0)
+	var king = map.hall.king
+	_check(king.visible and king.is_physics_processing() and king.global_position.y > -0.5, "  il re si alza e combatte")
+	king.health.damage(1.0e6)
+	await _seconds(9.0)
+	_check(beaten.size() == 1 or root.get_node("Progress").has_beaten(load("res://data/places/place_barrow_%s.tres" % place).king), "  il re è caduto e resta segnato")
+	_check(not load("res://game/world/barrow/barrow_log.gd").is_open(map.place), "  la porta fuori si richiude")
+	var chests: Array = map.hall.find_children("*", "StaticBody3D", true, false).filter(func(n) -> bool: return n.has_method(&"open_lid"))
+	_check(chests.size() == 1 and not map.hall.loot.is_empty(), "  il baule del re è uscito, con dentro qualcosa")
+	var out := [false]
+	map.exit_reached.connect(func() -> void: out[0] = true)
+	await _go(map.hall.to_global(map.hall.way_out))
+	await _seconds(1.0)
+	_check(out[0], "  in cima alla scala si esce")
+	root.get_node("Progress").king_beaten.disconnect(on_king)
+	map.queue_free()
+	await process_frame
+
+
+func _solve(room) -> void:
+	var stones: Array = room.find_children("*", "", true, false).filter(func(n) -> bool: return n.has_method(&"lock"))
+	_check(stones.size() == 3, "  tre pilastri da girare")
+	for a in 3:
+		for b in 3:
+			for c in 3:
+				if stones[0].locked:
+					return
+				await stones[2].turn()
+			await stones[1].turn()
+		await stones[0].turn()
+
+
+func _go(where: Vector3) -> void:
+	_player.global_position = where + Vector3.UP * 0.1
+	_player.velocity = Vector3.ZERO
+	await _frames(3)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _seconds(s: float) -> void:
+	await create_timer(s, true, true).timeout

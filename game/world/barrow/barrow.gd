@@ -1,0 +1,521 @@
+class_name Barrow
+extends GameMap
+## Un tumulo (docs/dungeon.md): la scala che scende, tre o quattro stanze pescate dal mazzo e mai uguali fra loro, la porta ad
+## anelli, la sala del re e la luce in fondo. Le stanze stanno in fila verso nord; quella dopo si vede (e vive) solo quando la
+## grata si apre. Tutto viene da `seed_value`: lo stesso numero rifà la stessa discesa. La discesa non si salva.
+
+const ENTRANCE := preload("res://game/world/barrow/rooms/room_entrance.tscn")
+const ANTECHAMBER := preload("res://game/world/barrow/rooms/room_antechamber.tscn")
+const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
+const GATE_ICON := preload("res://assets/third_party/game_icons/dungeon_gate.svg")
+const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
+const LAMP_RANGE := 6.5
+
+static var next_seed := 0              ## prove e ricostruzioni: 0 = a caso
+
+@export var data: BarrowData
+
+var seed_value := 0
+var rooms: Array[BarrowRoom] = []
+var gates: Array[BarrowGate] = []      ## uscita di ogni stanza (null = senza grata)
+var hall: BarrowHall
+var ring_door: RingDoor
+var here := 0                          ## stanza in cui sta il PG
+var place: PlaceData
+var trials: Array[StringName] = []     ## prove accese davanti alla porta (BarrowTrials): valgono per questa discesa
+
+var _rng := RandomNumberGenerator.new()
+var _player: Node3D
+var _lamps: Array[OmniLight3D] = []    ## due luci vere, solo per chi cammina: seguono i fuochi più vicini
+var _relight := 0.0
+var _left := false
+var _warned: Dictionary[int, bool] = {}
+var _exits: Array[Vector3] = []        ## punti da cui si esce (mondo)
+
+
+func _ready() -> void:
+	super()
+	BarrowLog.ensure()
+	place = load("res://data/places/%s.tres" % data.place)
+	seed_value = next_seed if next_seed else randi()
+	next_seed = 0
+	trials = BarrowTrials.lit.duplicate()
+	BarrowTrials.lit.clear()
+	_rng.seed = seed_value
+	_assemble()
+	for i in 2:
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color(1.0, 0.66, 0.36)
+		lamp.omni_range = LAMP_RANGE
+		lamp.omni_attenuation = 1.1
+		lamp.light_energy = 0.0
+		lamp.light_cull_mask = 1           # la pietra (livello 2) ha già la sua luce nello shader
+		lamp.shadow_enabled = false
+		add_child(lamp)
+		_lamps.append(lamp)
+	_show_rooms()
+
+
+func enter(player: Node3D) -> void:
+	super(player)
+	_player = player
+	if &"fast" in trials:
+		player.fasting = true
+	for room in rooms:
+		for trap in room.find_children("*", "BarrowTrap", true, false):
+			trap.player = player
+
+
+## «Torna» dalla mappa del mondo: di nuovo in cima alla scala da cui era uscito, a un passo dall'uscita.
+func enter_from_edge(player: Node3D) -> void:
+	var nearest := _exits[0]
+	for point in _exits:
+		if point.distance_squared_to(player.global_position) < nearest.distance_squared_to(player.global_position):
+			nearest = point
+	player.global_position = nearest + (Vector3(0.0, 0.1, -1.4) if nearest == _exits[0] else Vector3(0.0, 0.1, 1.4))
+	_left = false
+
+
+func _exit_tree() -> void:
+	if &"fast" in trials and is_instance_valid(_player):
+		_player.fasting = false
+
+
+# --- montaggio ---------------------------------------------------------------------------------------------------------------
+
+func _assemble() -> void:
+	var holder := Node3D.new()
+	holder.name = "Rooms"
+	add_child(holder)
+	var deck := data.deck.duplicate()
+	var picked: Array[PackedScene] = [ENTRANCE]
+	for i in mini(data.rooms, deck.size()):
+		picked.append(deck.pop_at(_rng.randi_range(0, deck.size() - 1)))
+	picked.append(ANTECHAMBER)
+	var at := Vector3.ZERO
+	for scene in picked:
+		var room: BarrowRoom = scene.instantiate()
+		holder.add_child(room)
+		room.position = at
+		room.build(_rng.randi(), _rng.randf() < 0.5)
+		rooms.append(room)
+		at += room.at(room.exit_cell) + Vector3(0.0, 0.0, -BarrowRoom.CELL)
+	hall = BarrowHall.new()
+	holder.add_child(hall)
+	hall.position = at
+	hall.build(_rng.randi())
+	rooms.append(hall)
+	for i in rooms.size() - 1:
+		_fill(i)
+	_fill_hall()
+	spawn_point.position = Vector3(0.0, BarrowRoom.LANDING, 6.1)
+	_exits = [Vector3(0.0, BarrowRoom.LANDING, 7.5), hall.to_global(hall.way_out)]
+
+
+## Riempie una stanza dai segnaposti della sua pianta.
+func _fill(i: int) -> void:
+	var room := rooms[i]
+	for cell: Vector2i in room.spot("N"):
+		_sleeper(room, cell)
+	for cell: Vector2i in room.spot("g"):
+		_enemy(room, data.guards[_rng.randi_range(0, data.guards.size() - 1)], room.at(cell))
+	for cell: Vector2i in room.spot("a"):
+		_enemy(room, data.archer, room.at(cell))
+	for cell: Vector2i in room.spot("w"):
+		_enemy(room, data.champion, room.at(cell))
+	for cell: Vector2i in room.spot("C") + room.spot("$"):
+		_chest(room, room.at(cell))
+	for cell: Vector2i in room.spot("u"):
+		_urns(room, room.at(cell))
+	for cell: Vector2i in room.spot("d"):
+		_darts(room, cell)
+	for cell: Vector2i in room.spot("A"):
+		var axe := BarrowAxe.new()
+		axe.room = room
+		axe.phase = cell.y * 1.3
+		room.add_child(axe)
+		axe.position = room.at(cell)
+	_fires(room)
+	if room.ring_door:
+		ring_door = RingDoor.new()
+		ring_door.setup(_rng)
+		room.add_child(ring_door)
+		ring_door.position = room.at(room.exit_cell) + Vector3(0.0, 0.0, 1.0)
+		ring_door.opened.connect(_show_rooms)
+		gates.append(null)
+	elif room.corridor:
+		gates.append(null)
+	else:
+		var gate := BarrowGate.new()
+		room.add_child(gate)
+		gate.position = room.at(room.exit_cell) + Vector3(0.0, 0.0, 0.35)
+		gates.append(gate)
+		if not room.spot("1").is_empty():
+			_riddle(room, i)
+		elif room.enemies.is_empty():
+			gate.open(true)
+
+
+func _fill_hall() -> void:
+	_place_slabs()
+	var king := data.king.instantiate()
+	_toughen(king)
+	hall.add_child(king)
+	king.position = BarrowHall.COFFIN
+	king.visible = false
+	king.remove_from_group(Targeting.GROUP)
+	king.process_mode = Node.PROCESS_MODE_DISABLED
+	hall.king = king
+	hall.enemies.append(king)
+	hall.loot = _king_loot()
+	for song in Progress.all_songs():
+		if song.place == data.place and not Progress.knows(song.id):
+			hall.song = song
+	hall.king_rose.connect(_on_king_rose)
+	hall.king_fell.connect(_on_king_fell)
+
+
+## Tre lastre coi segni della porta ad anelli, in tre stanze diverse (le più lontane dall'ingresso se sono di più).
+func _place_slabs() -> void:
+	var where: Array[BarrowRoom] = []
+	for room in rooms:
+		if not room.spot("t").is_empty():
+			where.append(room)
+	for ring in 3:
+		var room := where[(where.size() - 3 + ring) % where.size()] if where.size() >= 3 else where[ring % where.size()]
+		var cells := room.spot("t")
+		var stele := BarrowStele.new()
+		stele.ring = ring
+		stele.shown = ring_door.answer[ring]
+		room.add_child(stele)
+		stele.position = room.at(cells[ring % cells.size()] if where.size() < 3 else cells[0])
+		stele.read.connect(func(which: int) -> void: ring_door.known[which] = true)
+
+
+func _enemy(room: BarrowRoom, scene: PackedScene, where: Vector3) -> Node3D:
+	if scene == null:
+		return null
+	var enemy := scene.instantiate() as Node3D
+	_toughen(enemy)
+	room.add_child(enemy)
+	enemy.position = where
+	enemy.home = enemy.global_position
+	enemy.rotation.y = _rng.randf() * TAU
+	room.enemies.append(enemy)
+	Health.of(enemy).died.connect(_on_enemy_died.bind(room, scene, enemy), CONNECT_DEFERRED)
+	return enemy
+
+
+## Vita e colpi del tumulo: la risorsa è condivisa con le terre, qui se ne usa una copia.
+func _toughen(enemy: Node) -> void:
+	var strength := data.strength * (BarrowTrials.STRONGER if &"blood" in trials else 1.0)
+	if strength == 1.0:
+		return
+	enemy.data = enemy.data.duplicate()
+	enemy.data.max_health *= strength
+	enemy.data.attack = enemy.data.attack.duplicate()
+	enemy.data.attack.damage *= strength
+
+
+func _sleeper(room: BarrowRoom, cell: Vector2i) -> void:
+	if data.sleepers.is_empty():
+		return
+	var side := Vector2i.ZERO
+	for way: Vector2i in [BarrowRoom.SOUTH, BarrowRoom.EAST, BarrowRoom.WEST]:
+		if not room.is_solid(cell + way):
+			side = way
+	var out := Vector3(side.x, 0.0, side.y)
+	var enemy := _enemy(room, data.sleepers[_rng.randi_range(0, data.sleepers.size() - 1)], room.at(cell) + out * 0.62)
+	enemy.rotation.y = atan2(out.x, out.z)
+	var sleeper := BarrowSleeper.new()
+	sleeper.name = "Sleeper"
+	sleeper.out = out
+	enemy.add_child(sleeper)
+	sleeper.woke.connect(_rouse.bind(room))
+
+
+## Uno si è svegliato: gli altri lo sentono, uno dopo l'altro.
+func _rouse(room: BarrowRoom) -> void:
+	if room.has_meta(&"roused"):
+		return
+	room.set_meta(&"roused", true)
+	while is_inside_tree():
+		await get_tree().create_timer(3.2, false).timeout
+		if not is_inside_tree():
+			return
+		var next: BarrowSleeper = null
+		for enemy in room.enemies:
+			var sleeper := (enemy.get_node_or_null(^"Sleeper") if is_instance_valid(enemy) else null) as BarrowSleeper
+			if sleeper and not sleeper.awake and (next == null or enemy.global_position.distance_squared_to(_player.global_position) \
+					< next.get_parent().global_position.distance_squared_to(_player.global_position)):
+				next = sleeper
+		if next == null:
+			return
+		if room.alive() - _asleep(room) < 3:      # mai più di tre addosso insieme
+			next.wake()
+
+
+func _asleep(room: BarrowRoom) -> int:
+	return room.enemies.filter(func(e: Variant) -> bool:
+		return is_instance_valid(e) and e.has_node(^"Sleeper") and not e.get_node(^"Sleeper").awake).size()
+
+
+func _chest(room: BarrowRoom, where: Vector3) -> void:
+	var chest := CHEST.instantiate()
+	room.add_child(chest)
+	chest.position = where
+	var items := {SILVER: _silver(1, 3)}
+	var side := data.side_loot.keys()
+	if not side.is_empty():
+		var item: ItemData = side[_rng.randi_range(0, side.size() - 1)]
+		items[item] = data.side_loot[item]
+	chest.fill(items)
+
+
+func _urns(room: BarrowRoom, where: Vector3) -> void:
+	for i in _rng.randi_range(2, 3):
+		var urn := BarrowUrn.new()
+		room.add_child(urn)
+		var angle := TAU * i / 3.0 + _rng.randf()
+		urn.position = where + Vector3(cos(angle), 0.0, sin(angle)) * _rng.randf_range(0.36, 0.55)
+		urn.setup(_rng.randi_range(0, 2), _rng.randf() * TAU)
+		var roll := _rng.randf()
+		if roll < 0.16:
+			urn.loot = SILVER
+		elif roll < 0.42:
+			urn.loot = preload("res://data/items/resources/res_bone_base.tres")
+		elif roll < 0.55:
+			urn.loot = preload("res://data/items/resources/res_cloth_base.tres")
+
+
+## La lastra scatta dal muso sulla stessa riga, il più vicino.
+func _darts(room: BarrowRoom, cell: Vector2i) -> void:
+	var from := Vector2i.ZERO
+	for face: Vector2i in room.spot("V"):
+		if face.y == cell.y and (from == Vector2i.ZERO or absi(face.x - cell.x) < absi(from.x - cell.x)):
+			from = face
+	var way := signi(cell.x - from.x)
+	var trap := BarrowDarts.new()
+	trap.room = room
+	trap.direction = Vector3(way, 0.0, 0.0)
+	var wall := room.at(from) + Vector3(way, 0.0, 0.0)
+	var length := 0.0
+	var probe := from + Vector2i(way, 0)
+	while not room.is_solid(probe):
+		length += BarrowRoom.CELL
+		probe.x += way
+	trap.length = length
+	room.add_child(trap)
+	trap.position = room.at(cell)
+	trap.mouth = room.to_global(wall + Vector3(way * 0.3, 0.87, 0.0))
+
+
+func _fires(room: BarrowRoom) -> void:
+	var rows: Dictionary[int, Array] = {}
+	for cell: Vector2i in room.spot("v"):
+		if not rows.has(cell.y):
+			rows[cell.y] = []
+		rows[cell.y].append(room.to_global(room.at(cell)))
+	var turn := 0.0
+	for row in rows:
+		var fire := BarrowFire.new()
+		fire.room = room
+		fire.vents.assign(rows[row])
+		fire.offset = turn
+		turn += 2.0
+		room.add_child(fire)
+
+
+## Tre pilastri da girare come dicono le lastre sui muri: a sinistra, in fondo, a destra.
+func _riddle(room: BarrowRoom, i: int) -> void:
+	var stones: Array[BarrowTurnstone] = []
+	var slabs := room.spot("K")
+	slabs.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x)
+	var wanted: Array[int] = []
+	var marks: Array[MeshInstance3D] = []
+	for k in 3:
+		wanted.append(_rng.randi_range(0, 2))
+		var stone := BarrowTurnstone.new()
+		stone.shown = (wanted[k] + _rng.randi_range(1, 2)) % 3
+		room.add_child(stone)
+		stones.append(stone)
+		marks.append(_slab_sign(room, slabs[k], BarrowKit.SIGNS[wanted[k]]))
+	var cells: Array[Vector2i] = []
+	for mark: String in ["1", "2", "3"]:
+		cells.append(room.spot(mark)[0])
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x)
+	for k in 3:
+		stones[k].position = room.at(cells[k])
+		stones[k].turned.connect(func() -> void:
+			if gates[i].is_open or range(3).any(func(n: int) -> bool: return stones[n].shown != wanted[n]):
+				return
+			for n in 3:
+				stones[n].lock()
+				BarrowKit.glow(marks[n], 1.4)
+			_open_gate(i))
+
+
+func _slab_sign(room: BarrowRoom, cell: Vector2i, texture: Texture2D) -> MeshInstance3D:
+	for way: Vector2i in [BarrowRoom.SOUTH, BarrowRoom.EAST, BarrowRoom.WEST]:
+		if not room.is_solid(cell + way):
+			var out := Vector3(way.x, 0.0, way.y)
+			var mark := BarrowKit.carving(texture, Vector2(0.95, 0.95))
+			room.add_child(mark)
+			mark.position = room.at(cell) + out * 1.16 + Vector3.UP * 1.36
+			mark.rotation.y = atan2(out.x, out.z)
+			mark.set_instance_shader_parameter(&"glow", Color(BarrowKit.FIRE, 0.35))
+			mark.set_instance_shader_parameter(&"light", 0.9)
+			return mark
+	return null
+
+
+# --- la discesa -----------------------------------------------------------------------------------------------------------------
+
+func _physics_process(_delta: float) -> void:
+	if _player == null or not _player.can_process():
+		return
+	var z := _player.global_position.z
+	while here + 1 < rooms.size() and z < rooms[here + 1].global_position.z + 0.6:
+		here += 1
+		_enter_room()
+	while here > 0 and z > rooms[here].global_position.z + 1.4:
+		here -= 1
+	if not _left:
+		for point in _exits:
+			if _player.global_position.distance_squared_to(point) < 0.8:
+				_left = true
+				exit_reached.emit()
+	_hint_gate()
+
+
+func _process(delta: float) -> void:
+	_relight -= delta
+	if _player == null or _relight > 0.0:
+		return
+	_relight = 0.12
+	_light_up()
+
+
+func _enter_room() -> void:
+	_show_rooms()
+	if rooms[here] == hall and hall.king and Health.of(hall.king).is_alive():
+		var gate := BarrowGate.new()
+		rooms[here - 1].add_child(gate)
+		gate.position = ring_door.position + Vector3(0.0, 0.0, -0.9)
+		gate.open(true)
+		gate.close()
+		gates[here - 1] = gate
+
+
+## Si vedono (e vivono) la stanza in cui si è, quella prima e quella dopo se la strada è aperta.
+func _show_rooms() -> void:
+	for i in rooms.size():
+		var open := i <= here or (i == here + 1 and _way_open(here))
+		var on := open and i >= here - 1
+		rooms[i].visible = on
+		rooms[i].process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+func _way_open(i: int) -> bool:
+	if rooms[i].ring_door:
+		return ring_door.is_open
+	return gates[i] == null or gates[i].is_open
+
+
+func _on_enemy_died(room: BarrowRoom, scene: PackedScene, enemy: Node3D) -> void:
+	if &"again" in trials and not enemy.has_meta(&"again"):
+		_come_back(room, scene, enemy)
+		return
+	var i := rooms.find(room)
+	if room.alive() == 0 and gates[i] and not gates[i].is_open:
+		room.cleared.emit()
+		_open_gate(i)
+
+
+## Prova «Ritorno»: chi cade si rialza una volta sola, con metà vita.
+func _come_back(room: BarrowRoom, scene: PackedScene, fallen: Node3D) -> void:
+	room.returning += 1
+	var where := fallen.position
+	await get_tree().create_timer(2.6, false).timeout
+	room.returning -= 1
+	fallen.queue_free()
+	var enemy := _enemy(room, scene, where)
+	enemy.set_meta(&"again", true)
+	Health.of(enemy).health *= 0.5
+	BarrowKit.sound(room, BarrowKit.HORN, enemy.global_position, -8.0, 1.7)
+	BarrowKit.dust(room, enemy.global_position + Vector3.UP * 0.2, Vector3(0.4, 0.1, 0.4), 16)
+
+
+func _open_gate(i: int) -> void:
+	await get_tree().create_timer(0.7, false).timeout
+	gates[i].open()
+	_show_rooms()
+
+
+## La prima volta che si arriva davanti a una grata chiusa si dice perché.
+func _hint_gate() -> void:
+	var gate := gates[here] if here < gates.size() else null
+	if gate == null or gate.is_open or _warned.has(here) or BarrowTrap.flat(gate.global_position, _player.global_position) > 2.0:
+		return
+	_warned[here] = true
+	var riddle := not rooms[here].spot("1").is_empty()
+	GameEvents.notice.emit(GATE_ICON, "La grata è chiusa", "I pilastri guardano altrove: i segni giusti sono sui muri." if riddle \
+			else "Si apre quando in questa stanza non si muove più niente.")
+
+
+func _on_king_rose(king: Node3D) -> void:
+	if not king.has_method(&"rise"):       # i re che si annunciano da soli hanno già acceso la loro barra
+		GameEvents.boss_started.emit(king)
+
+
+func _on_king_fell() -> void:
+	if not hall.king.has_method(&"rise"):
+		GameEvents.boss_ended.emit(hall.king, true)
+	BarrowLog.close_door(data.place)
+	Progress.beat_king(place.king)
+
+
+func _king_loot() -> Dictionary:
+	var items := {SILVER: _silver(data.silver.x, data.silver.y)}
+	items.merge(data.king_loot)
+	if not data.uniques.is_empty() and BarrowLog.unique_due(data.place, _rng.randf()):
+		items[data.uniques[_rng.randi_range(0, data.uniques.size() - 1)]] = 1
+	return items
+
+
+## Argento fra `low` e `high`, di più per ogni braciere di prova acceso.
+func _silver(low: int, high: int) -> int:
+	return roundi(_rng.randi_range(low, high) * (1.0 + BarrowTrials.SILVER * trials.size()))
+
+
+# --- luce -----------------------------------------------------------------------------------------------------------------------------
+
+## Gli otto fuochi più vicini vanno alla pietra. Delle due luci vere una sta sul PG (la torcia che porta), l'altra sul fuoco più vicino.
+func _light_up() -> void:
+	var near: Array = []
+	var from := _player.global_position + Vector3(0.0, 0.0, -1.5)
+	var dim := BarrowTrials.HALF_LIGHT if &"dark" in trials else 1.0
+	for i in range(maxi(here - 1, 0), mini(here + 2, rooms.size())):
+		var room := rooms[i]
+		if not room.visible:
+			continue
+		for k in room.torches.size():
+			if room.powers[k] > 0.01:
+				var at := room.to_global(room.torches[k])
+				near.append([at.distance_squared_to(from), at, room.powers[k] * dim])
+				room.flames[k].visible = at.z < _player.global_position.z + 0.9 or at.y < 1.3
+	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var torches := PackedVector4Array()
+	for k in mini(near.size(), BarrowKit.MAX_TORCHES):
+		torches.append(Vector4(near[k][1].x, near[k][1].y, near[k][1].z, near[k][2]))
+	BarrowKit.light_stone(torches)
+	_lamps[0].global_position = _player.global_position + Vector3(0.0, 2.3, 1.1)
+	_lamps[0].light_energy = 0.9
+	var lamp := _lamps[1]
+	if near.is_empty():
+		lamp.light_energy = 0.0
+		return
+	if lamp.global_position.distance_squared_to(near[0][1]) > 0.5:
+		lamp.global_position = near[0][1] + Vector3.UP * 0.4
+		lamp.light_energy = 0.0
+	lamp.light_energy = lerpf(lamp.light_energy, near[0][2] * 1.3, 0.35)
