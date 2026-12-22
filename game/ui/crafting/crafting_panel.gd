@@ -80,6 +80,8 @@ func _ready() -> void:
 		_tabs[category] = tab
 	SaveGame.register_part(PART, func() -> Dictionary: return {"seen": _seen.keys()}, _restore)
 	Progress.changed.connect(_on_progress)
+	Hearth.changed.connect(_on_progress)
+	GameEvents.built.connect(_on_progress.unbind(1), CONNECT_DEFERRED)   # la stazione nuova apre le sue ricette
 	Saga.changed.connect(_show_pin)
 
 
@@ -121,7 +123,7 @@ func count_on(button: Button) -> void:
 
 # --- ricette aperte e chiuse ----------------------------------------------
 
-## Cosa manca per aprire la ricetta («Livello 8», «Serve la fucina»); "" = aperta.
+## Cosa manca per aprire la ricetta («Livello 8», «Serve la fucina», «Focolare 2»); "" = aperta.
 func why_closed(recipe: RecipeData) -> String:
 	if Progress.level < recipe.level:
 		return "Livello %d" % recipe.level
@@ -156,7 +158,7 @@ func _look(recipe: RecipeData) -> void:
 		news_changed.emit(_news())
 
 
-## Livello salito, anche a pannello aperto: si riaprono sezioni e segni.
+## Livello o focolare saliti, stazione costruita, anche a pannello aperto: si riaprono sezioni e segni.
 func _on_progress() -> void:
 	_built.clear()
 	news_changed.emit(_news())

@@ -308,6 +308,7 @@ Come nei survival mobile del genere: banco, fucina e baule non si pagano piazzan
 - **Bauli della base**: dentro il recinto il Crafting conta anche i materiali dei bauli (`Supplies`, `game/systems/crafting/`); si prende prima dallo zaino, poi da lì. Fuori dal recinto no: in zona conta quello che si ha addosso. Le caselle delle stazioni e i bauli delle rovine non contano.
 - **Migliorare**: dal secondo grado un vestito o un'arma si fa col pezzo di prima. Si cerca nello zaino, poi nei bauli, infine **addosso o in mano**: in quel caso il pezzo nuovo prende il suo posto (`Crafting.craft_for`), non serve posto nello zaino, e la scheda lo dice prima («Migliora quello che hai addosso»). Di armi e attrezzi va via il più consumato; quello nuovo è intero.
 - **Primo pezzo**: se il posto è vuoto, un vestito appena fatto si indossa da solo e un'arma va in mano.
+- **Cosa apre una ricetta** (`CraftingPanel.why_closed`, in quest'ordine): il livello di Fama (`RecipeData.level`), la stazione (`station`; per le ricette del fuoco, il focolare acceso) e, per gli arredi, il gradino del focolare che li lascia mettere giù (`BuildPieceData.unlock_tier`): non si spendono materiali per un arredo che poi resta nello zaino.
 - Prova headless: `tools/godot/test_gear.gd`.
 
 ## Mai bloccati nella base (scelta dell'utente del 2026-12-18)

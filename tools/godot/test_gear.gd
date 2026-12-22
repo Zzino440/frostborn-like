@@ -120,6 +120,14 @@ func _locked(hud: Node) -> void:
 	_check(root.get_node("Saga").pinned == null, "fatta: non è più segnata")
 	_level(24)
 	_check(_panel.why_closed(_recipe("wear_coat_runekeeper")) == "Serve la pietra delle rune", "col livello ma senza stazione: «Serve la pietra delle rune»")
+	var hearth: Node = root.get_node("Hearth")
+	var forge := _recipe("build_forge")
+	hearth._load({"level": 1})
+	await _panel.open_recipe(forge)
+	_check(_panel.why_closed(forge) == "Focolare 2" and _panel._badges[_panel._shown.find(forge)].text == "Focolare 2",
+			"focolare al gradino 1: la fucina si vede chiusa («%s»)" % _panel.why_closed(forge))
+	hearth._load({"level": 2})
+	_check(_panel.why_closed(forge) == "", "focolare al gradino 2: la fucina si apre anche a pannello aperto")
 
 
 ## 3. Il pezzo vecchio diventa quello nuovo dov'è: addosso, in mano, nello zaino.

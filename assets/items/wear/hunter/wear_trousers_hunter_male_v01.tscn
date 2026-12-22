@@ -16,6 +16,8 @@ roughness_texture = ExtResource("wear_trousers_hunter_orm_v01_jpg")
 roughness_texture_channel = 1
 normal_enabled = true
 normal_texture = ExtResource("wear_trousers_warden_male_model_v03_trousers_v03_normal_png")
+grow = true
+grow_amount = -0.015
 
 [node name="wear_trousers_hunter" instance=ExtResource("wear_trousers_warden_male_model_v03_glb")]
 

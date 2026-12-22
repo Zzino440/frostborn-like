@@ -49,6 +49,8 @@ func _material(data: Dictionary, index: int, ext: Dictionary) -> String:
 	text += "roughness_texture = ExtResource(\"%s\")\nroughness_texture_channel = 1\n" % _id(data.orm)
 	if normal != "":
 		text += "normal_enabled = true\nnormal_texture = ExtResource(\"%s\")\n" % _id(normal)
+	if data.has("grow"):
+		text += "grow = true\ngrow_amount = %.3f\n" % data.grow
 	if data.has("glow"):
 		text += "emission_enabled = true\nemission = Color(0, 0, 0, 1)\nemission_energy_multiplier = %.1f\nemission_texture = ExtResource(\"%s\")\n" % [GLOW, _id(data.glow)]
 	return text
