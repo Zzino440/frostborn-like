@@ -48,6 +48,8 @@ func _ready() -> void:
 	_timer.wait_time = DELAY
 	_timer.timeout.connect(save)
 	add_child(_timer)
+	# L'ora delle stazioni di lavoro sta in una classe, non in un autoload: non può registrarsi da sola.
+	register_part(&"clock", CraftingStation.save_clock, CraftingStation.load_clock)
 
 
 func _notification(what: int) -> void:

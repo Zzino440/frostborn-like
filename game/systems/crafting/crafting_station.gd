@@ -30,9 +30,34 @@ var started_at := 0.0                   ## ora (unix, s) d'inizio del prodotto i
 var output: LootContainer
 var _timer := Timer.new()
 
+static var _seen := 0.0      ## ultima ora data da now()
+static var _seen_at := 0     ## quando (ms dall'avvio)
+static var _shift := 0.0     ## quanto l'orologio del telefono è stato spostato indietro (s)
 
+
+## L'ora delle stazioni: quella del telefono, che però non torna mai indietro. Se l'orologio viene spostato indietro lo scarto
+## finisce in `_shift` e il lavoro già fatto resta; in avanti si lascia fare (docs/balance.md → «Stazioni a gioco chiuso»).
 static func now() -> float:
-	return Time.get_unix_time_from_system() + clock_offset
+	var ticks := Time.get_ticks_msec()
+	var t := Time.get_unix_time_from_system() + clock_offset + _shift
+	var back := _seen + (ticks - _seen_at) / 1000.0 - t
+	if back > 1.0:           # meno è solo l'arrotondamento fra i due orologi
+		_shift += back
+		t += back
+	_seen = maxf(t, _seen)
+	_seen_at = ticks
+	return _seen
+
+
+## L'ora sta nel salvataggio (parte `clock`, la registra SaveGame): l'orologio può essere spostato anche a gioco chiuso.
+static func save_clock() -> Dictionary:
+	return {"seen": now(), "shift": _shift}
+
+
+static func load_clock(state: Dictionary) -> void:
+	_seen = float(state.get("seen", 0.0))
+	_seen_at = Time.get_ticks_msec()
+	_shift = float(state.get("shift", 0.0))
 
 
 func _init() -> void:
@@ -139,6 +164,7 @@ func update() -> void:
 	var made := false
 	var t := now()
 	if started_at > 0.0:
+		started_at = minf(started_at, t)   # salvato da una versione che non si accorgeva dell'orologio spostato indietro
 		while can_work() and t >= started_at + recipe().craft_time:
 			var r := recipe()
 			for item in r.ingredients:
