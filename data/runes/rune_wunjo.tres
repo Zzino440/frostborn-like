@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RuneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/rune_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/runes/rune_wunjo.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rune_wunjo"
+title = "Wunjo"
+order = 8
+glyph = ExtResource("2")
+meaning = "La gioia di chi ha un tetto, un fuoco e dei vicini."
+text = "L'albero che cade ne trascina giù un altro vicino, e la legna è tua."

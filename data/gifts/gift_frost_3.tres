@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GiftData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/gift_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_sword.svg" id="2"]
+[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("stat")
+stat = 9
+value = 4.0
+
+[resource]
+script = ExtResource("1")
+id = &"gift_frost_3"
+king = &"enemy_king_frost"
+title = "Fame del Gelido"
+text = "Ogni nemico abbattuto ti rende 4 di vita."
+icon = ExtResource("2")
+modifiers = Array[ExtResource("stat")]([SubResource("m1")])

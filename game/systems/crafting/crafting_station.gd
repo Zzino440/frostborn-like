@@ -14,6 +14,8 @@ signal produced   ## uno o più prodotti sono passati nell'uscita (suono «pront
 
 ## Solo per le prove: secondi aggiunti all'orologio (avanzare il tempo senza aspettare).
 static var clock_offset := 0.0
+## Quota del tempo delle ricette (runa Kenaz, dono del Fabbro): la scrive Progress. 1 = tempo pieno.
+static var pace := 1.0
 
 @export var station := &""              ## id della stazione (RecipeData.station; sblocca le ricette del Crafting che la chiedono)
 @export var title := ""                 ## titolo del pannello
@@ -125,6 +127,11 @@ func has_room() -> bool:
 	return r != null and output.inventory.can_add(r.result, r.result_quantity)
 
 
+## Secondi per il prossimo prodotto, con rune e doni.
+func work_time() -> float:
+	return recipe().craft_time * pace if recipe() else 0.0
+
+
 func can_work() -> bool:
 	return batches() > 0 and has_room()
 
@@ -139,14 +146,15 @@ func update() -> void:
 	var made := false
 	var t := now()
 	if started_at > 0.0:
-		while can_work() and t >= started_at + recipe().craft_time:
+		while can_work() and t >= started_at + work_time():
 			var r := recipe()
+			var spent := work_time()
 			for item in r.ingredients:
 				var slot := fuel_slot if item == fuel else material
 				slot.quantity -= r.ingredients[item]
 				if slot.quantity == 0:
 					slot.item = null
-			started_at += r.craft_time   # il prossimo parte quando è finito questo
+			started_at += spent          # il prossimo parte quando è finito questo
 			output.inventory.add_item(r.result, r.result_quantity)
 			made = true
 	if not can_work():
@@ -169,7 +177,7 @@ func update() -> void:
 func progress() -> float:
 	if not is_working():
 		return 0.0
-	return clampf((now() - started_at) / recipe().craft_time, 0.0, 1.0)
+	return clampf((now() - started_at) / work_time(), 0.0, 1.0)
 
 
 func is_idle() -> bool:

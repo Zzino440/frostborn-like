@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GiftData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/gift_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/crossed_axes.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"gift_hunter_1"
+king = &"enemy_king_hunter"
+title = "Mira del Cacciatore"
+text = "Il primo colpo a un nemico ancora illeso fa il 40% di danni in più."
+icon = ExtResource("2")

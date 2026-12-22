@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RuneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/rune_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/runes/rune_jera.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rune_jera"
+title = "Jera"
+aett = 1
+order = 4
+glyph = ExtResource("2")
+meaning = "L'anno buono: quello che si semina torna."
+text = "Fibre, bacche e funghi raccolti a mano sono doppi."

@@ -214,7 +214,9 @@ func _draw_markers(p: Vector2, t: Transform2D) -> void:
 		var pos := t * (Vector2(marker.global_position.x, marker.global_position.z) - p)
 		var s := marker.icon.size_px * zoom_scale
 		if pos.distance_to(center) > limit + s * 0.5:
-			continue
+			if not marker.icon.always:
+				continue
+			pos = center + (pos - center).normalized() * (limit - s * 0.7)
 		layers[clampi(marker.icon.layer, 0, 3)].append([marker.icon, pos, s])
 	for layer in layers:
 		for m: Array in layer:
