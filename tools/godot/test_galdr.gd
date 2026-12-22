@@ -79,6 +79,7 @@ func _stone() -> void:
 func _flame() -> void:
 	var near := await _foe("wolf", Vector3(2.0, 0.0, 0.0))
 	var far := await _foe("wolf", Vector3(-5.5, 0.0, 0.0), false)
+	near.hold(3.0)                       # fermo: si misura la spinta, non quanto è già tornato addosso
 	var from := _gap(near)
 	await _sing(&"galdr_flame")
 	await _frames(30)
@@ -140,6 +141,7 @@ func _stoneskin() -> void:
 
 func _wolf() -> void:
 	await _sing(&"galdr_wolf")
+	_player.shield(60.0)                 # il draugr morso si sveglia: qui conta il lupo, non lo scontro
 	await _frames(20)
 	var brother: Node = _effect("galdr_wolf")
 	_check(brother != null, "Fratello lupo: è accanto al PG")
@@ -152,6 +154,7 @@ func _wolf() -> void:
 	_check(foe.health.health <= 1000.0 - 24.0 * 3.0, "morde il bersaglio (%.0f danni in 5 s)" % (1000.0 - foe.health.health))
 	await _frames(20 * 60 - 300 + 90)
 	_check(not is_instance_valid(brother), "dopo 20 s svanisce")
+	_player.shield(0.0)
 	await _clear([foe])
 
 

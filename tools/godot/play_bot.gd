@@ -948,6 +948,7 @@ func _danger() -> bool:
 	if not enemy:
 		return false
 	await _fight(enemy)
+	await physics_frame                  # chi chiama ricomincia da capo: mai un giro senza un fotogramma
 	return true
 
 
@@ -956,7 +957,7 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 		_take_supplies()
 		if not _player.held or not _player.held.attack:
 			return await _flee()
-	if _flat(enemy.global_position) > 5.0 and not await _walk_to(enemy, 4.0):
+	if _flat(enemy.global_position) > 7.5 and not await _walk_to(enemy, 5.0):   # più vicino ci va da solo, col bersaglio agganciato
 		if is_instance_valid(enemy):
 			_avoid.append(enemy)
 		return false

@@ -39,12 +39,9 @@ func _run() -> void:
 	for wolf in enemies.get_children():
 		wolf.free()
 	var bear: Node3D = load(BEAR).instantiate()
-	bear.data = bear.data.duplicate()   # qui solo la zampata di base; carica e schianto stanno in test_moves.gd
-	var none: Array[EnemyMoveData] = []
-	bear.data.moves = none
 	bear.wander_pause = Vector2(0.5, 1.0)
 	enemies.add_child(bear)
-	bear._moves._moves = bear.data.moves.filter(func(m: Resource) -> bool: return m.id == &"swipe")   # qui solo la zampata
+	bear._moves._moves = bear.data.moves.filter(func(m: Resource) -> bool: return m.id == &"swipe")   # qui solo la zampata; carica e schianto stanno in test_moves.gd
 	bear.global_position = home
 	bear.home = home
 	var inward := Vector3(-home.x, 0.0, -home.z).normalized()   # verso il centro della base: oltre il bordo si apre la mappa
