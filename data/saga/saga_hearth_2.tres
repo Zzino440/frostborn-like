@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_hearth_2"
+chapter = 0
+order = 15
+title = "Alza il fuoco"
+text = "Legna, pietra e ossa: poi la fucina, e i corvi."
+event = &"hearth"
+quantity = 2
+fame = 100

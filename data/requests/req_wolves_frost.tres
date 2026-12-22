@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="r0"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wolf_head.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"req_wolves_frost"
+chapter = 2
+order = 3
+title = "Fiato bianco"
+text = "Cinque lupi del gelo."
+event = &"killed"
+target = &"enemy_wolf_frost"
+quantity = 5
+place = &"place_dead_forest"
+fame = 140
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 1
+})
+icon = ExtResource("icon")

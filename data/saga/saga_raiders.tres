@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/consumables/con_bandage_base.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_raiders"
+chapter = 2
+order = 5
+title = "Gente viva, stavolta"
+text = "I predoni cacciano nelle terre arancioni. Prima l'arciere."
+event = &"killed"
+target = &"enemy_raider"
+quantity = 4
+fame = 140
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 1
+})

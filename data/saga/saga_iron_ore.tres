@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_iron_ore"
+chapter = 1
+order = 2
+title = "Pietra che sanguina"
+text = "Le rocce con le vene scure danno minerale di ferro."
+event = &"gathered"
+target = &"res_ore_iron_base"
+quantity = 4
+fame = 80
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 2
+})

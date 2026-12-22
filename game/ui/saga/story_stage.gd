@@ -1,0 +1,304 @@
+class_name StoryStage
+extends CanvasLayer
+## Le parole della storia sopra il gioco (docs/progression.md → «La storia»): cartelli a schermo pieno che fermano il mondo
+## (prologo, pietre di Ásta, finale col nome da scrivere) e i sussurri, una riga in basso che non ferma niente. È figlio
+## dell'autoload Saga: resta quando la scena si ricarica. Un tocco va avanti, «Salta» o Esc chiudono tutto.
+
+signal closed
+
+const PROLOGUE: Array[Dictionary] = [
+	{text = "Quattro re non vollero essere dimenticati.\nSi chiusero vivi nei tumuli, coi nomi degli altri.", seconds = 3.2},
+	{text = "Chi resta senza nome non muore.\nCammina.", seconds = 2.4},
+	{text = "Stamattina ti sei svegliato senza il tuo.\nFattene uno.", seconds = 3.0},
+]
+const FALL: Array[Dictionary] = [
+	{text = "L'elmo rotola fino ai tuoi piedi.\nDentro non c'è nessuno."},
+	{text = "Il quarto re si alzò, aprì la porta da dentro\ne posò il suo nome sulla soglia,\nperché gli altri potessero riprendersi i loro."},
+	{text = "Poi camminò fino a un cerchio di pietre fredde\ne si addormentò.\nEri tu."},
+	{text = "Quel nome non lo rivuole nessuno. Nemmeno tu.\nHo lo scalpello in mano da un pezzo: dimmi il prossimo."},
+]
+const LAST_WORDS := "Sotto il quarto tumulo la scala scende ancora.\nNessuno sa quanto. Adesso però sanno chi ci va."
+## Nomi proposti a chi non ne ha uno pronto.
+const NAMES: Array[String] = ["Eirik", "Sigrid", "Halvard", "Runa", "Torsten", "Ingrid", "Leif", "Solveig", "Ivar", "Freydis",
+		"Orm", "Hilda", "Sverre", "Thora", "Ulf", "Liv"]
+const NAME_MIN := 2
+const NAME_MAX := 16
+const FADE := 0.45
+const WHISPER_FADE := 0.4
+const CAMERA_WAKE := 6.0                        ## distanza della camera quando si riaprono gli occhi, poi torna la sua
+
+var _tapped := false
+var _skipped := false
+var _on := false                                ## un cartello copre lo schermo
+var _paused_here := false
+var _lines: Array[String] = []                  ## sussurri in coda
+var _whispering := false
+
+@onready var _veil: Control = %Veil
+
+
+func _ready() -> void:
+	_veil.hide()
+	%Whisper.modulate.a = 0.0
+	_veil.gui_input.connect(_on_veil_input)
+	%Skip.pressed.connect(_skip)
+	%NameEdit.text_changed.connect(_on_name_changed)
+	%NameEdit.text_submitted.connect(func(_text: String) -> void: _confirm_name())
+	%Carve.pressed.connect(_confirm_name)
+	%Others.pressed.connect(_suggest)
+
+
+# --- scene ----------------------------------------------------------------
+
+## Partita nuova: tre cartelli sul nero (meno di 12 secondi), poi si aprono gli occhi accanto al fuoco spento.
+func prologue() -> void:
+	_open(1.0, true)
+	for card in PROLOGUE:
+		if not _skipped:
+			await _show(card)
+	var camera := get_viewport().get_camera_3d()
+	if camera and &"distance" in camera:
+		var usual: float = camera.get(&"distance")
+		camera.set(&"distance", CAMERA_WAKE)
+		create_tween().tween_property(camera, ^"distance", usual, 4.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _close(1.4)
+	Saga.tell(&"wake")
+
+
+## Una pietra di Ásta: il titolo, le sue righe che compaiono come incise, quante se ne sono lette.
+func show_stone(stone: StoneData) -> void:
+	_open(0.86, false)
+	var words := stone.text
+	if stone.place == Saga.HOME and Saga.hero_name:
+		words = "%s.\nQui c'era un nome grattato via. Adesso ce n'è uno inciso a fondo." % Saga.hero_name
+	await _show({caption = stone.title, text = words, emblem = true,
+			hint = "Pietre lette %d di %d" % [Saga.stones.size(), Saga.all_stones().size()]})
+	await _close(0.35)
+
+
+## Il Senza Nome è caduto: l'elmo, la risposta, il nome da scegliere. Il bottino resta lì: a casa si torna coi propri piedi.
+func fall_of_the_nameless() -> void:
+	Engine.time_scale = 0.35
+	await get_tree().create_timer(1.8, true, false, true).timeout
+	Engine.time_scale = 1.0
+	await get_tree().create_timer(1.2).timeout
+	await ask_who_you_are()
+	Saga.tell(&"home_named")
+
+
+## Le ultime parole di Ásta sopra il silenzio, poi il nome.
+func ask_who_you_are() -> void:
+	var music := AudioServer.get_bus_index(&"Music")
+	var was_mute := AudioServer.is_bus_mute(music)
+	AudioServer.set_bus_mute(music, true)
+	_open(1.0, false)
+	for card in FALL:
+		await _show(card)
+	Saga.set_name_chosen(await _ask_name())
+	AudioServer.set_bus_mute(music, was_mute)
+	await _show({caption = "Inciso sulla pietra davanti a casa", text = Saga.hero_name, big = true})
+	await _close(1.0)
+
+
+## Tornati a casa col nome: la saga intera, strofa per strofa, e l'invito a scendere ancora.
+func sing() -> void:
+	_open(1.0, true)
+	for data in Saga.chapters():
+		if _skipped:
+			break
+		var lines: Array[String] = []
+		for i in data.lines.size():
+			lines.append(Saga.verse(data, i))
+		await _show({caption = data.title, text = "\n".join(lines), seconds = 6.5})
+	_skipped = false
+	await _show({caption = "La saga di %s" % Saga.hero_name, text = LAST_WORDS})
+	Saga.ending = Saga.Ending.SUNG
+	SaveGame.save_soon()
+	await _close(1.0)
+
+
+# --- cartelli -------------------------------------------------------------
+
+## Copre lo schermo e ferma il mondo. `skippable` = col pulsante «Salta».
+func _open(darkness: float, skippable: bool) -> void:
+	var scene := get_tree().current_scene
+	var hud := scene.get_node_or_null(^"Hud") if scene else null
+	if hud and hud.has_method(&"close_panels"):
+		hud.close_panels()
+	_on = true
+	_skipped = false
+	%Dark.color.a = darkness
+	%Card.modulate.a = 0.0
+	%NameBox.hide()
+	%Skip.visible = skippable
+	_veil.modulate.a = 1.0
+	_veil.show()
+	if not get_tree().paused:
+		get_tree().paused = true
+		_paused_here = true
+
+
+func _close(seconds: float) -> void:
+	%Skip.hide()
+	if _paused_here:
+		get_tree().paused = false
+		_paused_here = false
+	var tween := create_tween()
+	tween.tween_property(_veil, ^"modulate:a", 0.0, seconds)
+	await tween.finished
+	_veil.hide()
+	_on = false
+	closed.emit()
+
+
+## Un cartello: {text, caption, seconds (senza = aspetta un tocco), hint, emblem, big}.
+func _show(card: Dictionary) -> void:
+	%Caption.text = card.get("caption", "")
+	%Caption.visible = %Caption.text != ""
+	%Emblem.visible = card.get("emblem", false)
+	%Words.text = card.text
+	%Words.add_theme_font_size_override(&"font_size", 96 if card.get("big", false) else 34)
+	%Words.add_theme_color_override(&"font_color", Color("8fd6f2") if card.get("big", false) else Color("ece4d2"))
+	var waits: bool = not card.has("seconds")
+	%Hint.text = card.get("hint", "")
+	%Tap.visible = waits
+	%NameBox.hide()
+	%Card.show()
+	%Words.visible_ratio = 0.0
+	_tapped = false
+	var tween := create_tween()
+	tween.tween_property(%Card, ^"modulate:a", 1.0, FADE)
+	tween.parallel().tween_property(%Words, ^"visible_ratio", 1.0, clampf(card.text.length() * 0.016, 0.5, 2.0))
+	await _wait(INF if waits else card.seconds)
+	if tween.is_running():                       # primo tocco mentre si scrive: le righe intere, poi si aspetta il secondo
+		tween.kill()
+		%Card.modulate.a = 1.0
+		%Words.visible_ratio = 1.0
+		_tapped = false
+		await _wait(INF if waits else card.seconds)
+	var out := create_tween()
+	out.tween_property(%Card, ^"modulate:a", 0.0, FADE * 0.7)
+	await out.finished
+
+
+## Fino al tocco, a «Salta» o a `seconds`.
+func _wait(seconds: float) -> void:
+	var left := seconds
+	while not _tapped and not _skipped and left > 0.0:
+		await get_tree().process_frame
+		left -= get_process_delta_time()
+
+
+func _on_veil_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if (event is InputEventScreenTouch and event.pressed) or (click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT):
+		_tapped = true
+
+
+func _input(event: InputEvent) -> void:
+	if not _on:
+		return
+	var key := event as InputEventKey
+	if not key or %NameBox.visible:
+		return
+	if key.pressed and not key.echo:
+		if key.keycode == KEY_ESCAPE and %Skip.visible:
+			_skip()
+		elif key.keycode in [KEY_ESCAPE, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
+			_tapped = true
+	get_viewport().set_input_as_handled()          # sotto un cartello i tasti del gioco non contano
+
+
+func _skip() -> void:
+	_skipped = true
+
+
+# --- il nome --------------------------------------------------------------
+
+## Chiede il nome (2–16 lettere) e lo restituisce. In alto, così la tastiera del telefono non lo copre.
+func _ask_name() -> String:
+	%Card.hide()
+	%NameBox.modulate.a = 0.0
+	%NameBox.show()
+	%NameEdit.text = ""
+	_on_name_changed("")
+	_suggest()
+	create_tween().tween_property(%NameBox, ^"modulate:a", 1.0, FADE)
+	var chosen: String = await _named
+	%NameBox.hide()
+	return chosen
+
+
+signal _named(chosen: String)
+
+
+func _suggest() -> void:
+	var pool := NAMES.duplicate()
+	pool.shuffle()
+	for i in %Suggestions.get_child_count() - 1:
+		var button := %Suggestions.get_child(i) as Button
+		button.text = pool[i]
+		if button.pressed.is_connected(_take_name):
+			button.pressed.disconnect(_take_name)
+		button.pressed.connect(_take_name.bind(pool[i]))
+
+
+func _take_name(suggested: String) -> void:
+	%NameEdit.text = suggested
+	_on_name_changed(suggested)
+
+
+func _on_name_changed(text: String) -> void:
+	var clean := clean_name(text)
+	if clean != text:
+		var caret: int = %NameEdit.caret_column
+		%NameEdit.text = clean
+		%NameEdit.caret_column = mini(caret, clean.length())
+	%Carve.disabled = clean.strip_edges().length() < NAME_MIN
+
+
+func _confirm_name() -> void:
+	var chosen: String = clean_name(%NameEdit.text).strip_edges()
+	if chosen.length() >= NAME_MIN:
+		_named.emit(chosen)
+
+
+## Lettere (anche accentate), spazi, apostrofi e trattini, al massimo NAME_MAX.
+static func clean_name(text: String) -> String:
+	var out := ""
+	for letter in text:
+		if letter.to_upper() != letter.to_lower() or letter in [" ", "'", "’", "-"]:
+			out += letter
+	return out.strip_edges(true, false).left(NAME_MAX)
+
+
+# --- sussurri -------------------------------------------------------------
+
+## Una riga di Ásta in basso, senza fermare niente: una alla volta, quando si può leggere.
+func whisper(line: String) -> void:
+	_lines.append(line)
+	_next_whisper.call_deferred()
+
+
+func _next_whisper() -> void:
+	if _whispering or _lines.is_empty():
+		return
+	_whispering = true
+	while _hidden():
+		await get_tree().create_timer(0.3).timeout
+	var line: String = _lines.pop_front()
+	%WhisperText.text = line
+	var tween := create_tween()
+	tween.tween_property(%Whisper, ^"modulate:a", 1.0, WHISPER_FADE)
+	tween.tween_interval(maxf(3.6, line.length() * 0.062))
+	tween.tween_property(%Whisper, ^"modulate:a", 0.0, WHISPER_FADE)
+	await tween.finished
+	_whispering = false
+	_next_whisper()
+
+
+## Sotto un cartello, un pannello o il caricamento un sussurro non si leggerebbe.
+func _hidden() -> bool:
+	var scene := get_tree().current_scene
+	var loading := scene.get_node_or_null(^"LoadingScreen") as CanvasLayer if scene else null
+	return _on or get_viewport().disable_3d or not scene or (loading != null and loading.visible)

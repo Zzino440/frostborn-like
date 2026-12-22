@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_hearth_7"
+chapter = 4
+order = 2
+title = "Il fuoco che non si spegne"
+text = "Acciaio, cristalli e argento, al focolare."
+event = &"hearth"
+quantity = 7
+fame = 300

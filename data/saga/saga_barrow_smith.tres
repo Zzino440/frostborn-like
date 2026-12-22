@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_barrow_smith"
+chapter = 2
+order = 14
+title = "Scendi dal Fabbro"
+text = "La pietra sopra il suo tumulo scotta. È normale."
+event = &"place"
+target = &"place_barrow_smith"
+fame = 150

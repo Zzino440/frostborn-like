@@ -1,0 +1,457 @@
+extends SceneTree
+## Prova headless della saga (docs/progression.md → «La storia»): dati a posto (ogni obiettivo e richiesta nomina cose che
+## esistono), la catena si chiude tutta coi fatti di gioco in ordine e non chiede mai una cosa chiusa, versi e nome, pietre
+## (una a uscita, Fama una volta sola), richieste dei corvi sempre possibili a ogni stadio, «Segna» con zaino e bauli, premi
+## con lo zaino pieno, salvataggio a metà strada, segnalatore, pannello e pietra di casa in gioco.
+## timeout 110 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_saga.gd
+## Scrive su un file di prova (user://test_saga/), mai sul salvataggio vero.
+
+const SAVE := "user://test_saga/character.json"
+const TITLE_MOST := 30                  ## lettere: oltre, nel segnalatore il titolo si taglia
+const TEXT_MOST := 78                   ## lettere: oltre, le righe sotto il titolo diventano tre
+
+var _errors := 0
+var _main: Node
+var _save: Node
+var _progress: Node
+var _saga: Node
+var _hearth: Node
+var _seasons: Node
+var _catalog: Script
+var _events: Script
+var _book: Script
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_save = root.get_node("SaveGame")
+	_progress = root.get_node("Progress")
+	_saga = root.get_node("Saga")
+	_hearth = root.get_node("Hearth")
+	_seasons = root.get_node("Seasons")
+	_catalog = load("res://game/systems/saga/catalog.gd")
+	_events = load("res://game/systems/events/game_events.gd")
+	_book = load("res://game/systems/crafting/recipe_book.gd")
+	_save.path = SAVE
+	DirAccess.make_dir_recursive_absolute(SAVE.get_base_dir())
+	DirAccess.remove_absolute(SAVE)
+	root.size = Vector2i(1280, 720)
+	_data()
+	await _whole_chain()
+	_names()
+	_stones()
+	await _ravens()
+	await _in_game()
+	await _scenes()
+	print("SAGA %s" % ("ok" if _errors == 0 else "%d errori" % _errors))
+	quit(0 if _errors == 0 else 1)
+
+
+# --- dati -----------------------------------------------------------------
+
+func _data() -> void:
+	var seen := {}
+	var wrong: Array[String] = []
+	for objective in _saga.objectives() + _saga.ravens.all():
+		if seen.has(objective.id):
+			wrong.append("%s doppio" % objective.id)
+		seen[objective.id] = true
+		if objective.title.length() > TITLE_MOST or objective.text.length() > TEXT_MOST or objective.text == "":
+			wrong.append("%s: testo lungo o vuoto" % objective.id)
+		if not _exists(objective):
+			wrong.append("%s: %s:%s non esiste" % [objective.id, objective.event, objective.target])
+		if objective.fame < 50 or objective.fame > 300 or objective.quantity < 1:
+			wrong.append("%s: Fama o quantità fuori misura" % objective.id)
+		if objective.place != &"" and _catalog.place(objective.place) == null:
+			wrong.append("%s: luogo %s" % [objective.id, objective.place])
+	_check(wrong.is_empty(), "%d obiettivi e %d richieste: id, testi e bersagli a posto %s"
+			% [_saga.objectives().size(), _saga.ravens.all().size(), "\n        ".join(wrong)])
+	for chapter in _saga.chapters():
+		_check(chapter.lines.size() == 4 and chapter.written_by.size() == 4
+				and chapter.written_by.all(func(id: StringName) -> bool: return seen.has(id)), "strofa di «%s»: quattro versi, ognuno col suo passo" % chapter.title)
+	var stones: Array = _saga.all_stones()
+	var apart: Array[String] = []
+	for file in ResourceLoader.list_directory("res://data/places/"):
+		var real: Resource = load("res://data/places/" + file)
+		var light: Resource = _catalog.place(real.id)
+		if light == null or [light.title, light.difficulty, light.kings_needed, light.king, light.is_open(), light.kind == 3] \
+				!= [real.title, real.difficulty, real.kings_needed, real.king, real.is_open(), real.kind == 3]:
+			apart.append(real.id)
+	_check(apart.is_empty() and _catalog.PLACES.size() == ResourceLoader.list_directory("res://data/places/").size(),
+			"Catalog.PLACES dice le stesse cose dei luoghi %s" % str(apart))
+	_check(stones.size() == 14 and stones.all(func(s: Resource) -> bool: return s.text.count("\n") == 1 and s.text.length() < 190),
+			"14 pietre, due capoversi l'una")
+
+
+func _exists(objective: Resource) -> bool:
+	match objective.event:
+		&"gathered", &"looted", &"made":
+			return _catalog.item(objective.target) != null or _coming(objective.target)
+		&"made_set":
+			return not _saga._recipes_for(objective).is_empty() or _coming(objective.target)
+		&"built":
+			return _catalog.piece(objective.target) != null or _coming(objective.target)
+		&"killed", &"king":
+			return ResourceLoader.exists("res://data/enemies/%s.tres" % objective.target)
+		&"place":
+			return _catalog.place(objective.target) != null
+		&"seal", &"hearth", &"stone", &"chest", &"floor":
+			return true
+	return false
+
+
+## Pezzi che un altro ramo di lavoro porta con sé: qui la catena li salta, la prova lo dice.
+func _coming(id: StringName) -> bool:
+	print("  --  %s non c'è ancora: la saga lo salta" % id)
+	return id in [&"weapon_spear_bone", &"wear_coat_hunter", &"wear_coat_studded", &"weapon_warden", &"weapon_runekeeper",
+			&"build_anvil", &"build_rune_altar"]
+
+
+# --- la catena intera -----------------------------------------------------
+
+func _whole_chain() -> void:
+	_save.enabled = false
+	for place in _catalog.places():              # le terre ancora senza mappa: qui si prova la catena, non la mappa
+		if not place.is_open():
+			print("  --  %s non ha ancora la mappa" % place.id)
+			place.map_scene = PackedScene.new()
+	_reset()
+	var closed := [0]
+	var openings: Array[int] = []
+	var counter := func(_o: Resource) -> void: closed[0] += 1
+	var opener := func(chapter: int) -> void: openings.append(chapter)
+	_saga.completed.connect(counter)
+	_saga.chapter_opened.connect(opener)
+	var steps: int = _saga.objectives().filter(func(o: Resource) -> bool: return _saga._known(o)).size()
+	var locked: Array[String] = []
+	var stuck := ""
+	for i in steps:
+		var step: Resource = _saga.current()
+		if not step:
+			break
+		# La Fama della saga da sola è circa un terzo di quella che si fa: qui si misura il resto con lo stesso passo.
+		var wall: String = _saga.blocked(step)
+		if wall.contains("livello"):
+			_progress.level = maxi(_progress.level, _level_with(step))
+			wall = _saga.blocked(step)
+		if wall:
+			locked.append("%s: %s" % [step.id, wall])
+		_do(step)
+		for frame in 4:
+			await process_frame
+		if _saga.current() == step:
+			stuck = step.id
+			break
+	_check(stuck == "" and _saga.current() == null, "la catena si chiude tutta coi fatti in ordine (%d passi)%s" % [closed[0], " fermo a " + stuck if stuck else ""])
+	_check(locked.is_empty(), "nessun passo chiede una cosa chiusa %s" % "\n        ".join(locked))
+	_check(openings == [1, 2, 3, 4], "gli atti si aprono in ordine: %s" % str(openings))
+	var unwritten := 0
+	for chapter in _saga.chapters():
+		for i in 4:
+			unwritten += int(not _saga.is_written(chapter, i))
+	_check(unwritten == 0, "a saga finita ci sono tutti i versi")
+	_saga.completed.disconnect(counter)
+	_saga.chapter_opened.disconnect(opener)
+
+	# Partita ricominciata: tutto a zero, senza annunci
+	var noise := [0]
+	var listener := func(_t: String, _s: String) -> void: noise[0] += 1
+	_events.announced.connect(listener)
+	_reset()
+	await process_frame
+	_check(_saga.current().id == &"saga_wood" and _saga.stones.is_empty() and _saga.hero_name == "" and noise[0] == 0, "partita nuova: saga da capo, in silenzio")
+	_events.announced.disconnect(listener)
+
+
+## Il livello che la tabella di marcia promette a chi arriva a quel passo (docs/progression.md).
+func _level_with(step: Resource) -> int:
+	return [5, 12, 18, 24, 25][step.chapter]
+
+
+## Fa succedere un passo coi segnali del gioco, come lo farebbe chi gioca.
+func _do(step: Resource) -> void:
+	var missing: int = step.quantity - _saga.count(step)
+	match step.event:
+		&"gathered":
+			_events.gathered.emit(_catalog.item(step.target), missing)
+		&"looted":
+			_events.looted.emit(_catalog.item(step.target), missing)
+		&"made":
+			_events.crafted.emit(_catalog.item(step.target), missing)
+		&"made_set":
+			_events.produced.emit(_saga._recipes_for(step)[0].result, missing)
+		&"built":
+			_put_piece(step.target)
+			_events.built.emit(_catalog.piece(step.target))
+		&"killed":
+			for i in missing:
+				_events.enemy_killed.emit(load("res://data/enemies/%s.tres" % step.target), null)
+		&"place":
+			_events.place_entered.emit(_catalog.place(step.target))
+		&"king":
+			_progress.beat_king(step.target)
+		&"seal":
+			for i in missing:
+				_progress.add_seal(int(String(step.target)))
+		&"hearth":
+			_hearth.raise()
+		&"floor":
+			for i in missing:
+				_events.happened.emit(&"floor", StringName(str(_saga.deepest() + 1)))
+		&"stone":
+			for stone in _saga.all_stones().slice(0, step.quantity):
+				_saga.read_stone(stone)
+
+
+## Una stazione nella base ricordata dal salvataggio, come se fosse costruita.
+func _put_piece(id: StringName, data := {}) -> void:
+	var base: Dictionary = _save._loaded.get_or_add("base", {})
+	var pieces: Array = base.get_or_add("pieces", [])
+	pieces.append({"piece": String(id), "cell": [0, 0], "edge": 0, "data": data})
+
+
+func _reset() -> void:
+	_save._loaded = {}
+	for part in [_hearth, _progress, _seasons, _saga, _saga.ravens]:
+		part._load({})
+
+
+# --- nome, pietre ---------------------------------------------------------
+
+func _names() -> void:
+	var stage: Node = _saga.stage
+	_check(stage.clean_name("  Ásta-Líf 3!") == "Ásta-Líf " and stage.clean_name("x".repeat(40)).length() == stage.NAME_MAX, "il nome tiene lettere e accenti, niente numeri, al massimo 16")
+	_check(stage.NAMES.all(func(n: String) -> bool: return stage.clean_name(n) == n and n.length() >= stage.NAME_MIN), "nomi proposti validi")
+	_saga.set_name_chosen("Freydis")
+	var last: Resource = _saga.chapters()[-1]
+	_check(_saga.verse(last, 3).contains("«Freydis»") and _saga.ending == 1, "l'ultimo verso porta il nome scelto")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(_saga._save()))
+	_saga._load({})
+	_saga._load(kept)
+	_check(_saga.hero_name == "Freydis" and _saga.ending == 1, "nome e finale tornano dal salvataggio")
+
+
+func _stones() -> void:
+	_reset()
+	var pine: Resource = _catalog.place(&"place_pine_forest")
+	var first: Resource = _saga.next_stone(pine.id)
+	var fame: int = _progress.fame
+	_saga.read_stone(first)
+	_saga.read_stone(first)
+	_check(_progress.fame == fame + _progress.FAME.stone and _saga.stones.size() == 1, "una pietra vale %d Fama, una volta sola" % _progress.FAME.stone)
+	var second: Resource = _saga.next_stone(pine.id)
+	_check(second != null and second != first, "la prossima visita ne porta un'altra")
+	_saga.read_stone(second)
+	_check(_saga.next_stone(pine.id) == null, "finite quelle del bosco, niente pietra")
+	for king in _progress.KINGS.slice(0, 3):
+		_progress.beat_king(king)
+	_check(_saga.next_stone(pine.id) != null and _saga.next_stone(pine.id).id == &"stone_last", "dopo tre re l'ultima pietra si trova in qualunque terra")
+
+
+# --- corvi ----------------------------------------------------------------
+
+func _ravens() -> void:
+	var ravens: Node = _saga.ravens
+	for kings in 4:
+		_reset()
+		_check(ravens.active.is_empty() and not ravens.is_open(), "focolare basso: niente corvi")
+		_progress.level = [5, 13, 19, 24][kings]
+		for king in _progress.KINGS.slice(0, kings):
+			_progress.beat_king(king)
+		for station in [&"build_workbench", &"build_forge", &"build_tannery", &"build_loom"].slice(0, 2 + kings):
+			_put_piece(station)
+		_hearth.level = 2
+		_hearth.raised.emit(2)
+		_check(ravens.active.size() == 3, "%d re: arrivano tre richieste" % kings)
+		var bad: Array[String] = []
+		var kinds := {}
+		for round in 30:
+			for request in ravens.requests():
+				kinds[request.id] = true
+				if not ravens.is_possible(request) or ravens.count(request) != 0 and round == 0:
+					bad.append(request.id)
+			await _serve(ravens, ravens.requests()[round % ravens.active.size()])
+			_seasons.day_passed.emit(round)
+			if ravens.active.size() != 3:
+				bad.append("sono %d" % ravens.active.size())
+		_check(bad.is_empty() and kinds.size() >= 8, "%d re: sempre tre, sempre possibili, %d diverse in 30 uscite %s" % [kings, kinds.size(), str(bad)])
+
+	var request: Resource = ravens.requests()[0]
+	var other: Resource = ravens.requests()[1]
+	_check(ravens.swap(request) and not request.id in ravens.active and not ravens.swap(other), "se ne cambia una a uscita, non due")
+	_seasons.day_passed.emit(99)
+	_check(ravens.can_swap, "uscita dopo: si può cambiare di nuovo")
+
+	# Il conto parte da quando il corvo arriva, e torna dal salvataggio
+	var wolves: Resource = ravens.all().filter(func(o: Resource) -> bool: return o.id == &"req_wolves")[0]
+	_saga.note(&"killed", &"enemy_wolf", 50)
+	ravens._load({"active": ["req_wolves"], "base": {"req_wolves": _saga.tally(&"killed", &"enemy_wolf")}})
+	_saga.note(&"killed", &"enemy_wolf", 3)
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(ravens._save()))
+	ravens._load({})
+	ravens._load(kept)
+	_check(ravens.count(wolves) == 3 and ravens.active == ([&"req_wolves"] as Array[StringName]), "richiesta a metà: 3 lupi su 4 anche dopo aver ricaricato")
+
+
+func _serve(ravens: Node, request: Resource) -> void:
+	var before: int = ravens.served_count
+	if request.event == &"stone":
+		_events.happened.emit(&"stone", &"prova")
+	else:
+		_saga.note(request.event, request.target, request.quantity)
+	await process_frame
+	await process_frame
+	if ravens.served_count <= before:
+		_check(false, "%s non si chiude" % request.id)
+
+
+# --- in gioco -------------------------------------------------------------
+
+func _in_game() -> void:
+	_save.enabled = true
+	_reset()
+	change_scene_to_file("res://game/main/main.tscn")
+	while current_scene == null:
+		await process_frame
+	_main = current_scene
+	while _main.get_node("LoadingScreen").visible:
+		await process_frame
+	var hud: Node = _main.get_node("Hud")
+	var player: Node = _main.get_node("Player")
+	var tracker: Control = hud.get_node("Root/Play/SagaTracker")
+	_check(not _saga.stage._on, "le prove non fanno partire il prologo")
+	_check(tracker.visible and _title(tracker, "Step") == _saga.current().title, "segnalatore: «%s»" % _title(tracker, "Step"))
+	await process_frame
+	_check(tracker.get_node("Panel").size.x <= 340.0 and tracker.get_node("Panel").get_global_rect().end.y < 260.0, "segnalatore stretto e lontano dal joystick (%s)" % str(tracker.get_node("Panel").get_global_rect()))
+
+	# «Segna»: zaino + bauli della base, dove si trova quello che manca, poi si toglie da solo
+	var recipe: Resource = load("res://data/recipes/recipe_tool_axe_base.tres")
+	var wood: Resource = load("res://data/items/resources/res_wood_base.tres")
+	var need: int = recipe.ingredients[wood]
+	_saga.pin(recipe)
+	var state: Dictionary = _saga.pin_state()
+	_check(state.item != null, "segnata l'accetta: manca %s, %s" % [state.item.display_name, state.hint])
+	player.inventory.add_item(wood, need - 1)
+	var bench := _save._base_save as Callable
+	_save._base_save = func() -> Dictionary:
+		return {"pieces": [{"piece": "build_chest_wood", "cell": [0, 0], "edge": 0, "data": {"items": [null, [wood.resource_path, 1]]}},
+				{"piece": "build_workbench", "cell": [0, 0], "edge": 0, "data": {"items": [[wood.resource_path, 9]]}}]}
+	_check(_save.in_chests() == {wood.resource_path: 1} and _saga.pin_state().get("item") != wood, "conta anche i bauli, non le stazioni")
+	_save._base_save = bench
+	_events.crafted.emit(recipe.result, 1)
+	_check(_saga.pinned == null, "fatta: il segno si toglie da solo")
+
+	# Premi con lo zaino pieno: aspettano una casella
+	var rope: Resource = load("res://data/items/resources/res_rope_base.tres")
+	var stone: Resource = load("res://data/items/resources/res_stone_base.tres")
+	while player.inventory.add_item(stone, 100) == 0:
+		pass
+	_saga.give({rope: 2})
+	_check(player.inventory.get_item_count(rope) == 0 and _saga._owed.size() == 1, "zaino pieno: il premio aspetta")
+	player.inventory.remove_item(stone, 100)
+	await process_frame
+	await process_frame
+	_check(player.inventory.get_item_count(rope) == 2 and _saga._owed.is_empty(), "liberata una casella: il premio arriva")
+
+	# Salva e ricarica a metà strada
+	_events.gathered.emit(wood, 6)
+	for i in 4:
+		await process_frame
+	var step: StringName = _saga.current().id
+	_saga.pin(load("res://data/recipes/recipe_tool_pickaxe_iron.tres"))
+	_save.save()
+	_saga._load({})
+	_save.load_data()
+	_check(_saga.current().id == step and step != &"saga_wood" and _saga.pinned != null, "salvato e ricaricato: stesso passo (%s), stesso segno" % step)
+	_save.enabled = false
+
+	# Pannello: le quattro linguette, dai corvi al re
+	_hearth.level = 2
+	_hearth.raised.emit(2)
+	for tab in [&"story", &"requests", &"stones", &"records"]:
+		hud.open_panel(&"SagaPanel").show_tab(tab)
+		await process_frame
+	var panel: Control = hud.open_panel(&"SagaPanel")
+	panel.show_tab(&"requests")
+	await process_frame
+	_check(panel.get_node("%Cards").get_child_count() == 3 and not _saga.ravens.unseen, "pannello: tre richieste, il corvo le sa lette")
+	hud.close_panels()
+
+	# La pietra di casa e quella del bosco
+	var home: Node = _main.map.find_child("Runestone", true, false)
+	_check(home != null and home._use.active and home.stone.id == &"stone_home", "la pietra di casa si legge")
+	var plot: Node = _main.map.get_node("BasePlot")
+	_check(home != null and not plot.is_inside(home.global_position) if plot.has_method(&"is_inside") else home != null, "la pietra di casa sta fuori dal recinto")
+	for expected in [&"stone_pine_1", &"stone_pine_2"]:
+		_main._load_place(load("res://data/places/place_pine_forest.tres"))
+		await process_frame
+		var found: Array = _main.map.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == home_script())
+		_check(found.size() == 1 and found[0].stone.id == expected, "nel bosco una pietra sola, non letta (%s)" % expected)
+		if found.size() == 1:
+			_saga.read_stone(found[0].stone)
+	_main._load_place(load("res://data/places/place_pine_forest.tres"))
+	await process_frame
+	_check(_main.map.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == home_script()).is_empty(), "lette tutte: nel bosco nessuna pietra")
+
+
+# --- prologo e finale -----------------------------------------------------
+
+## Il gioco come lo vede chi gioca: i cartelli partono da soli, fermano il mondo e lo lasciano andare.
+func _scenes() -> void:
+	var stage: Node = _saga.stage
+	var home: Resource = _catalog.place(&"place_base")
+	_reset()
+	_saga.plays_scenes = true
+	_events.place_entered.emit(home)
+	await process_frame
+	_check(stage._on and paused, "partita nuova: il prologo ferma il gioco")
+	var seconds := 0.0
+	while stage._on and seconds < 30.0:
+		await process_frame
+		seconds += 1.0 / 60.0
+	_check(seconds < 12.0 and not paused, "il prologo passa da solo in %.1f s" % seconds)
+	_check(&"wake" in _saga.told, "poi Ásta dice da dove cominciare")
+	_events.place_entered.emit(home)
+	await process_frame
+	_check(not stage._on, "tornando a casa il prologo non si ripete")
+
+	_progress.beat_king(&"enemy_king_nameless")
+	while not stage.get_node("%NameBox").visible:
+		stage._tapped = true
+		await process_frame
+	stage._on_name_changed("A")
+	_check(stage.get_node("%Carve").disabled, "un nome di una lettera non si incide")
+	stage._take_name(stage.get_node("%Suggestions").get_child(0).text)
+	_check(not stage.get_node("%Carve").disabled, "un nome proposto sì: %s" % stage.get_node("%NameEdit").text)
+	stage._take_name("Runa")
+	stage._confirm_name()
+	while stage._on:
+		stage._tapped = true
+		await process_frame
+	_check(_saga.hero_name == "Runa" and _saga.ending == 1 and not paused and Engine.time_scale == 1.0, "caduto il Senza Nome: il nome è scelto, si torna a giocare")
+	_events.place_entered.emit(home)
+	await process_frame
+	_check(stage._on, "a casa si canta la saga")
+	while stage._on:
+		stage._tapped = true
+		await process_frame
+	_check(_saga.ending == 2 and not paused, "saga cantata, una volta sola")
+	_check(_saga.next_king().is_empty() == false, "restano gli altri re da contare")
+	_saga.plays_scenes = false
+
+
+func home_script() -> Script:
+	return load("res://game/world/runestone/runestone.gd")
+
+
+func _title(tracker: Control, row: String) -> String:
+	return tracker.get_node("Panel/Rows/%s/Text/Line/Title" % row).text
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_errors += 1
+	print("  %s  %s" % ["ok" if ok else "NO", what])

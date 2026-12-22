@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/stone_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stone_gorge_2"
+order = 9
+title = "La pietra del quarto"
+text = "Del quarto re nessuno racconta niente. Non era il peggiore.
+Arrivò alla collina per ultimo, si fermò sulla soglia e guardò il fumo delle case."
+place = &"place_rock_gorge"
+kings_needed = 1

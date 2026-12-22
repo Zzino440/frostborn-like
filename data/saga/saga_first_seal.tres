@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/consumables/con_bandage_base.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_first_seal"
+chapter = 1
+order = 7
+title = "Il portasigillo"
+text = "Un nemico forte per terra ne tiene uno: è segnato sulla minimappa."
+event = &"seal"
+target = &"1"
+fame = 150
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 1
+})

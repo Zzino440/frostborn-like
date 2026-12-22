@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"req_stones"
+chapter = 0
+order = 2
+title = "Sassi per un muretto"
+text = "Venticinque pietre, dalle rocce o da terra."
+event = &"gathered"
+target = &"res_stone_base"
+quantity = 25
+fame = 60
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 2
+})

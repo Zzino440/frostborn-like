@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_dark_wood"
+chapter = 2
+order = 1
+title = "Il Bosco cupo"
+text = "La terra che teneva Vemund. Alberi fitti, legno duro."
+event = &"place"
+target = &"place_dark_wood"
+fame = 100

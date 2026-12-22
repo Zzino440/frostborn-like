@@ -49,6 +49,8 @@
 [ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="wolf"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_fiber.tscn" id="pickup_fiber"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_berry_bush.tscn" id="pickup_berry"]
+[ext_resource type="PackedScene" path="res://game/world/runestone/runestone.tscn" id="runestone"]
+[ext_resource type="Resource" path="res://data/stones/stone_home.tres" id="stone_home"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1
@@ -318,6 +320,10 @@ reach = 70.0
 
 [node name="SpawnPoint" type="Marker3D" parent="." unique_id=1183971291]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="Runestone" parent="." instance=ExtResource("runestone")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -6.5, -0.23, 11)
+stone = ExtResource("stone_home")
 
 [node name="Dummies" type="Node3D" parent="." unique_id=684648102]
 

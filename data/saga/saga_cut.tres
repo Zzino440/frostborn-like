@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_cut"
+chapter = 0
+order = 5
+title = "Abbatti un albero"
+text = "Vicino a un pino tieni premuta l'accetta."
+event = &"gathered"
+target = &"res_wood_base"
+quantity = 24
+fame = 50

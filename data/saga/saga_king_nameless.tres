@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_king_nameless"
+chapter = 4
+order = 5
+title = "Il Senza Nome"
+text = "Usa le tue armi, la tua schivata, i tuoi canti."
+event = &"king"
+target = &"enemy_king_nameless"
+fame = 300

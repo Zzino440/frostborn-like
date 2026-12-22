@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_pine_forest"
+chapter = 0
+order = 10
+title = "Va' nel Bosco di pini"
+text = "Cammina nella nebbia ai bordi: si apre la mappa del mondo."
+event = &"place"
+target = &"place_pine_forest"
+fame = 60
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 2
+})

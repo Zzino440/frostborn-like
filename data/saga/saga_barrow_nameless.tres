@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_barrow_nameless"
+chapter = 4
+order = 4
+title = "Scendi nel tumulo senza nome"
+text = "È aperto da più tempo di quanto credi."
+event = &"place"
+target = &"place_barrow_nameless"
+fame = 300

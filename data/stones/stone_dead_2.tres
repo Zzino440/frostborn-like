@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoneData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/stone_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stone_dead_2"
+order = 11
+title = "La pietra della porta"
+text = "Una porta di tumulo si chiude da fuori. Lo scrivo perché me lo chiedono sempre.
+La quarta ha i segni dentro: unghie, una spalla, un ginocchio."
+place = &"place_dead_forest"
+kings_needed = 2

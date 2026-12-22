@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"req_shards"
+chapter = 2
+order = 2
+title = "Segni spezzati"
+text = "Quattro schegge runiche."
+event = &"looted"
+target = &"res_rune_shard"
+quantity = 4
+place = &"place_dead_forest"
+fame = 140
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 1
+})

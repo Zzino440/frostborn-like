@@ -304,7 +304,7 @@ func seals_of(ring: PlaceData.Difficulty) -> int:
 func add_seal(ring: PlaceData.Difficulty) -> void:
 	seals[ring] = seals_of(ring) + 1
 	SaveGame.save_soon()
-	GameEvents.happened.emit(&"seal", &"")
+	GameEvents.happened.emit(&"seal", StringName(str(ring)))   # la saga li conta per anello
 	seals_changed.emit()
 
 

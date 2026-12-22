@@ -1,40 +1,102 @@
 extends Node
-## La saga (autoload Saga, docs/progression.md): la catena di obiettivi della storia, uno alla volta, e i conti di tutto
-## quello che il giocatore ha fatto. I conti partono dall'inizio della partita: un obiettivo già fatto si chiude da solo.
+## La saga (autoload Saga, docs/progression.md → «La storia»): la catena di obiettivi della storia, uno alla volta, e i conti
+## di tutto quello che il giocatore ha fatto. I conti partono dall'inizio della partita: un obiettivo già fatto si chiude da
+## solo. Qui stanno anche le pietre di Ásta (una non letta a uscita), i versi, i sussurri e il nome scelto; le richieste dei
+## corvi in `ravens` (Ravens), i cartelli a schermo pieno in `stage` (StoryStage).
 ## Chi aggiunge un fatto nuovo lo annuncia con GameEvents (o `GameEvents.happened`): qui si conta da solo.
+##   Saga.tally(&"killed", &"enemy_wolf")   Saga.pin(recipe)   Saga.tell(&"first_fire")
 
-signal changed                                  ## obiettivo o conti cambiati
+signal changed                                  ## obiettivo, conti o «Segna» cambiati
 signal completed(objective: ObjectiveData)
 signal chapter_opened(chapter: int)
+signal stone_read(stone: StoneData)
 
 const DIR := "res://data/saga/"
+const CHAPTER_DIR := "res://data/chapters/"
+const STONE_DIR := "res://data/stones/"
+const STONE_SCENE := "res://game/world/runestone/runestone.tscn"
+const STAGE_SCENE := "res://game/ui/saga/story_stage.tscn"
+const HOME := &"place_base"
+const LAST_KING := &"enemy_king_nameless"
+const ICONS := {
+	hearth = preload("res://assets/third_party/game_icons/campfire.svg"),
+	place = preload("res://assets/third_party/game_icons/treasure_map.svg"),
+	killed = preload("res://assets/third_party/game_icons/crossed_swords.svg"),
+	king = preload("res://assets/third_party/game_icons/tombstone.svg"),
+	seal = preload("res://assets/third_party/game_icons/dungeon_gate.svg"),
+	stone = preload("res://assets/third_party/game_icons/rune_stone.svg"),
+	floor = preload("res://assets/third_party/game_icons/stairs_goal.svg"),
+	other = preload("res://assets/third_party/game_icons/scroll_unfurled.svg"),
+}
+
+## Il finale: niente, il nome è stato scelto (si torna a casa), la saga è stata cantata davanti alla pietra.
+enum Ending { NONE, NAMED, SUNG }
 
 var tallies := {}                               ## «fatto:bersaglio» → quante volte; «fatto:» = con qualunque bersaglio
 var done: Array[StringName] = []                ## obiettivi chiusi
 var pinned: Resource                            ## «Segna»: RecipeData, BuildPieceData o HearthLevelData da tenere sullo schermo (null = niente)
+var stones: Array[StringName] = []              ## pietre lette, nell'ordine
+var told: Array[StringName] = []                ## sussurri già detti (Whispers)
+var tracker_open := true                        ## il segnalatore dell'HUD è aperto
+var hero_name := ""                             ## il nome scelto alla fine
+var ending := Ending.NONE
+var started := false                            ## il prologo è passato
+var plays_scenes := true                       ## prologo, finale e sussurri partono da soli; spento se il gioco lo guida uno script
+var ravens := Ravens.new()
+var stage: StoryStage
 
 var _objectives: Array[ObjectiveData] = []      ## tutti, in ordine
+var _chapters: Array[ChapterData] = []
+var _stones: Array[StoneData] = []
+var _stone_here: StoneData                      ## la pietra che la mappa in arrivo mette giù
+var _owed := {}                                 ## premi che non entravano nello zaino: path → quantità
+var _checking := false
 
 
 func _ready() -> void:
-	for file in ResourceLoader.list_directory(DIR):
-		if file.ends_with(".tres"):
-			_objectives.append(load(DIR + file))
+	plays_scenes = get_tree().get_script() == null
+	_objectives.assign(_load_dir(DIR))
 	_objectives.sort_custom(func(a: ObjectiveData, b: ObjectiveData) -> bool: return a.chapter * 100 + a.order < b.chapter * 100 + b.order)
+	_chapters.assign(_load_dir(CHAPTER_DIR))
+	_chapters.sort_custom(func(a: ChapterData, b: ChapterData) -> bool: return a.number < b.number)
+	_stones.assign(_load_dir(STONE_DIR))
+	_stones.sort_custom(func(a: StoneData, b: StoneData) -> bool: return a.order < b.order)
 	SaveGame.register_part(&"saga", _save, _load)
 	GameEvents.gathered.connect(func(item: ItemData, quantity: int) -> void: note(&"gathered", item.id, quantity))
 	GameEvents.looted.connect(func(item: ItemData, quantity: int) -> void: note(&"looted", item.id, quantity))
-	GameEvents.crafted.connect(func(item: ItemData, quantity: int) -> void: note(&"crafted", item.id, quantity))
-	GameEvents.produced.connect(func(item: ItemData, quantity: int) -> void: note(&"produced", item.id, quantity))
+	GameEvents.crafted.connect(_on_made.bind(&"crafted"))
+	GameEvents.produced.connect(_on_made.bind(&"produced"))
 	GameEvents.used.connect(func(item: ItemData) -> void: note(&"used", item.id))
-	GameEvents.built.connect(func(piece: Resource) -> void: note(&"built", piece.id))
-	GameEvents.upgraded.connect(func(piece: Resource) -> void: note(&"upgraded", piece.id))
+	GameEvents.built.connect(_on_built.bind(&"built"))
+	GameEvents.upgraded.connect(_on_built.bind(&"upgraded"))
 	GameEvents.enemy_killed.connect(func(data: Resource, _enemy: Node3D) -> void: note(&"killed", data.id))
 	GameEvents.chest_opened.connect(func(_body: Node3D) -> void: note(&"chest", &""))
-	GameEvents.place_entered.connect(func(place: PlaceData) -> void: note(&"place", place.id))
+	GameEvents.place_entered.connect(_on_place_entered)
+	GameEvents.player_died.connect(func(_place: PlaceData) -> void: note(&"death", &""))
+	GameEvents.player_respawned.connect(_at_home)
 	GameEvents.happened.connect(func(what: StringName, target: StringName) -> void: note(what, target))
 	Seasons.day_passed.connect(func(_day: int) -> void: note(&"day", &""))
+	Hearth.raised.connect(func(level: int) -> void:
+		if pinned is HearthLevelData and pinned.level <= level:
+			pin(null))
+	Progress.king_beaten.connect(_on_king_beaten)
+	ZoneRules.add(_place_stone)
+	ravens.name = "Ravens"
+	add_child(ravens)
+	stage = (load(STAGE_SCENE) as PackedScene).instantiate()
+	add_child(stage)
+	add_child(Whispers.new())
 
+
+func _load_dir(dir: String) -> Array:
+	var out := []
+	for file in ResourceLoader.list_directory(dir):
+		if file.ends_with(".tres"):
+			out.append(load(dir + file))
+	return out
+
+
+# --- conti e obiettivi ----------------------------------------------------
 
 ## Un fatto è successo `quantity` volte: si conta col suo bersaglio e nel totale.
 func note(event: StringName, target: StringName, quantity := 1) -> void:
@@ -45,7 +107,9 @@ func note(event: StringName, target: StringName, quantity := 1) -> void:
 		tallies[key] = int(tallies.get(key, 0)) + quantity
 	SaveGame.save_soon()
 	changed.emit()
-	_check.call_deferred()   # dopo chi ha annunciato il fatto: il premio può riempire lo zaino
+	if not _checking:
+		_checking = true
+		_check.call_deferred()   # dopo chi ha annunciato il fatto: il premio può riempire lo zaino
 
 
 func tally(event: StringName, target := &"") -> int:
@@ -59,15 +123,208 @@ func objectives() -> Array[ObjectiveData]:
 ## L'obiettivo di adesso: il primo non chiuso (null = storia finita).
 func current() -> ObjectiveData:
 	for objective in _objectives:
-		if not objective.id in done:
+		if not objective.id in done and _known(objective):
 			return objective
 	return null
 
 
 ## A che punto è un obiettivo, al massimo la sua quantità.
 func count(objective: ObjectiveData) -> int:
-	return mini(tally(objective.event, objective.target), objective.quantity)
+	var counted := 0 if objective.event == &"floor" else tally(objective.event, objective.target)
+	return mini(maxi(counted, _standing(objective)), objective.quantity)
 
+
+## Il piano più profondo raggiunto nel tumulo senza fondo (il bersaglio del fatto `floor` è il numero del piano).
+func deepest() -> int:
+	var most := 0
+	for key: String in tallies:
+		if key.begins_with("floor:"):
+			most = maxi(most, int(key.get_slice(":", 1)))
+	return most
+
+
+## Quello che lo stato del gioco dice da sé, anche in una partita cominciata prima della saga.
+func _standing(objective: ObjectiveData) -> int:
+	match objective.event:
+		&"hearth":
+			return Hearth.level
+		&"level":
+			return Progress.level
+		&"rune":
+			return Progress.carved.size()
+		&"galdr":
+			return Progress.songs.size()
+		&"stone":
+			return stones.size()
+		&"floor":
+			return deepest()
+		&"king":
+			return int(Progress.has_beaten(objective.target))
+		&"place", &"made":
+			return int(Progress.firsts.has("%s:%s" % [objective.event, objective.target]))
+		&"built":
+			return int(SaveGame.has_built(objective.target))
+	return 0
+
+
+## Famiglia e variante di un oggetto, senza il pezzo («weapon_warden»): un obiettivo che vale con qualunque arma del
+## guardiano conta `made_set`.
+func _set_of(item: ItemData) -> StringName:
+	var words := String(item.id).split("_")
+	return StringName(words[0] + "_" + words[-1])
+
+
+## Le ricette che chiudono un obiettivo di `made` o `made_set`, dalla prima che si apre.
+func _recipes_for(objective: ObjectiveData) -> Array[RecipeData]:
+	var out: Array[RecipeData] = RecipeBook.making(Catalog.item(objective.target)) if objective.event == &"made" \
+			else RecipeBook.all().filter(func(r: RecipeData) -> bool: return _set_of(r.result) == objective.target)
+	out.sort_custom(func(a: RecipeData, b: RecipeData) -> bool: return a.level < b.level)
+	return out
+
+
+## Il gioco sa ancora cosa chiede l'obiettivo: uno che nomina un oggetto, un pezzo o un
+## luogo che non c'è si salta, la storia non si ferma.
+func _known(objective: ObjectiveData) -> bool:
+	match objective.event:
+		&"made", &"made_set":
+			return not _recipes_for(objective).is_empty()
+		&"built":
+			return Catalog.piece(objective.target) != null
+		&"place":
+			return Catalog.place(objective.target).is_open()
+		&"king":
+			return Catalog.places().any(func(place: PlaceData) -> bool: return place.king == objective.target and place.is_open())
+	return true
+
+
+## Perché adesso non si può ancora fare, in una riga («La ricetta si apre al livello 6»); "" = si può.
+func blocked(objective: ObjectiveData) -> String:
+	match objective.event:
+		&"made", &"made_set":
+			var recipes := _recipes_for(objective)
+			if recipes.is_empty():
+				return ""
+			if recipes[0].level > Progress.level:
+				return "La ricetta si apre al livello %d" % recipes[0].level
+			var piece := Catalog.station(recipes[0].station)
+			if piece and not SaveGame.has_built(piece.id):
+				return "Prima costruisci: %s" % piece.display_name
+		&"built":
+			var wanted := Catalog.piece(objective.target)
+			if wanted and not Hearth.allows(wanted):
+				return "Serve il focolare %d · %s" % [wanted.unlock_tier, Hearth.data(wanted.unlock_tier).title]
+		&"place":
+			var place := Catalog.place(objective.target)
+			if place and not Progress.is_open(place):
+				return Progress.why_closed(place)
+		&"hearth":
+			var next := Hearth.next()
+			if next and next.king != &"" and not Progress.has_beaten(next.king):
+				return "Prima deve cadere %s" % king_name(next.king)
+	return ""
+
+
+## Cosa dire sotto il titolo: come si fa, o che cosa manca prima.
+func hint(objective: ObjectiveData) -> String:
+	var wall := blocked(objective)
+	return wall if wall else objective.text
+
+
+func icon_of(objective: ObjectiveData) -> Texture2D:
+	if objective.icon:
+		return objective.icon
+	var item := Catalog.item(objective.target)
+	if item and item.icon:
+		return item.icon
+	return ICONS.get(String(objective.event), ICONS.other)
+
+
+## Chiude l'obiettivo di adesso se è già fatto, e i successivi se lo sono anche loro.
+func _check() -> void:
+	_checking = false
+	var objective := current()
+	if not objective or count(objective) < objective.quantity:
+		return
+	done.append(objective.id)
+	SaveGame.save_soon()
+	completed.emit(objective)
+	Progress.add(objective.fame, objective.title)
+	give(objective.rewards)
+	var next := current()
+	if next and next.chapter != objective.chapter:
+		chapter_opened.emit(next.chapter)
+		var opened := chapter(next.chapter)
+		if opened:
+			GameEvents.announced.emit(opened.title, opened.opening)
+	changed.emit()
+	_checking = true
+	_check.call_deferred()
+
+
+func _on_made(item: ItemData, quantity: int, how: StringName) -> void:
+	note(how, item.id, quantity)
+	note(&"made", item.id, quantity)
+	note(&"made_set", _set_of(item), quantity)
+	if pinned is RecipeData and pinned.result == item:
+		pin(null)
+
+
+func _on_built(piece: Resource, how: StringName) -> void:
+	note(how, piece.id)
+	if pinned == piece:
+		pin(null)
+
+
+func _on_place_entered(place: PlaceData) -> void:
+	note(&"place", place.id)
+	if place.id == HOME:
+		_at_home()
+
+
+## A casa: il prologo la prima volta, la saga cantata quando si torna col nome (chiesto adesso, se il gioco si era chiuso prima).
+func _at_home() -> void:
+	if not plays_scenes:
+		return
+	if not started:
+		started = true
+		stage.prologue()
+	elif Progress.has_beaten(LAST_KING) and ending == Ending.NONE:
+		await stage.ask_who_you_are()
+		stage.sing()
+	elif ending == Ending.NAMED:
+		stage.sing()
+
+
+# --- premi ----------------------------------------------------------------
+
+## Mette i premi nello zaino con un avviso; quello che non entra aspetta che si liberi una casella, non si perde.
+func give(rewards: Dictionary) -> void:
+	var player := get_tree().get_first_node_in_group(&"player")
+	for item: ItemData in rewards:
+		var left: int = player.inventory.add_item(item, rewards[item]) if player else rewards[item]
+		if left < rewards[item]:
+			GameEvents.notice.emit(item.icon, "Premio", "%s ×%d" % [item.display_name, rewards[item] - left])
+		if left > 0:
+			_owed[item.resource_path] = int(_owed.get(item.resource_path, 0)) + left
+			GameEvents.notice.emit(item.icon, "Zaino pieno", "%s ×%d ti aspetta: libera una casella" % [item.display_name, left])
+	if player and not player.inventory.changed.is_connected(_give_owed):
+		player.inventory.changed.connect(_give_owed, CONNECT_DEFERRED)
+
+
+func _give_owed() -> void:
+	if _owed.is_empty():
+		return
+	var player := get_tree().get_first_node_in_group(&"player")
+	for path: String in _owed.keys():
+		var item := load(path) as ItemData
+		var owed: int = _owed[path]
+		if not item or not player.inventory.can_add(item, 1):
+			continue
+		_owed.erase(path)                        # prima: aggiungendo, lo zaino richiama qui
+		give({item: owed})
+
+
+# --- «Segna» --------------------------------------------------------------
 
 ## «Segna» su una ricetta, un pezzo o un gradino del focolare: il segnalatore conta cosa manca e dove si trova. null = togli.
 func pin(thing: Resource) -> void:
@@ -76,24 +333,180 @@ func pin(thing: Resource) -> void:
 	changed.emit()
 
 
-## Chiude l'obiettivo di adesso se è già fatto, e i successivi se lo sono anche loro.
-func _check() -> void:
-	var objective := current()
-	if not objective or count(objective) < objective.quantity:
-		return
-	done.append(objective.id)
-	SaveGame.save_soon()
-	completed.emit(objective)
-	Progress.add(objective.fame, objective.title)
-	var next := current()
-	if next and next.chapter != objective.chapter:
-		chapter_opened.emit(next.chapter)
-	changed.emit()
-	_check.call_deferred()
+## Cosa manca a quello che si è segnato, contando zaino e bauli della base:
+## {title, icon, item (il primo che manca, null = c'è tutto), have, need, hint}; {} = niente di segnato.
+func pin_state() -> Dictionary:
+	if not pinned:
+		return {}
+	var out := {title = "", icon = null, item = null, have = 0, need = 0, hint = ""}
+	var cost: Dictionary[ItemData, int]
+	var ready := "C'è tutto"
+	if pinned is RecipeData:
+		cost = pinned.ingredients
+		out.title = pinned.result.display_name
+		out.icon = pinned.result.icon
+		var station := Catalog.station(pinned.station)
+		ready = "C'è tutto: %s" % (station.display_name if pinned.queued and station else "aprila nel Crafting")
+		if pinned.level > Progress.level:
+			ready = "C'è tutto: si apre al livello %d" % pinned.level
+	elif pinned is BuildPieceData:
+		cost = pinned.cost
+		out.title = pinned.display_name
+		out.icon = pinned.icon
+		ready = "C'è tutto: apri Costruisci"
+	elif pinned is HearthLevelData:
+		cost = pinned.cost
+		out.title = pinned.title
+		out.icon = ICONS.hearth
+		ready = "C'è tutto: torna al focolare"
+		if pinned.king != &"" and not Progress.has_beaten(pinned.king):
+			ready = "Prima deve cadere %s" % king_name(pinned.king)
+	var stored := SaveGame.in_chests()
+	var player := get_tree().get_first_node_in_group(&"player")
+	for item in cost:
+		var have: int = int(stored.get(item.resource_path, 0)) + (player.inventory.get_item_count(item) if player else 0)
+		if have < cost[item]:
+			out.merge({item = item, have = have, need = cost[item], hint = where(item)}, true)
+			return out
+	out.hint = ready
+	return out
 
+
+## Dove si prende un oggetto, in una riga: il posto se ne ha uno («Pietraia»), altrimenti chi lo fa («Fucina»).
+func where(item: ItemData) -> String:
+	if item.found:
+		return item.found.get_slice("\n", 0)
+	for recipe in RecipeBook.making(item):
+		var station := Catalog.station(recipe.station)
+		return "Si fa qui: %s" % (station.display_name if station else "Crafting")
+	return ""
+
+
+# --- re e versi -----------------------------------------------------------
+
+## Il prossimo re e la porta del suo tumulo: {place, have, need, open} ({} = sono caduti tutti).
+func next_king() -> Dictionary:
+	for king in Progress.KINGS:
+		if Progress.has_beaten(king):
+			continue
+		for place in Catalog.places():
+			if place.king == king:
+				var need := Progress.seals_needed(place)
+				return {place = place, have = mini(Progress.seals_of(place.difficulty), need), need = need,
+						open = need == Progress.SEALS_AGAIN}
+	return {}
+
+
+## «Vemund il Cacciatore»: è il titolo del passo che lo chiede.
+func king_name(king: StringName) -> String:
+	for objective in _objectives:
+		if objective.event == &"king" and objective.target == king:
+			return objective.title
+	return ""
+
+
+func chapters() -> Array[ChapterData]:
+	return _chapters
+
+
+func chapter(number: int) -> ChapterData:
+	for data in _chapters:
+		if data.number == number:
+			return data
+	return null
+
+
+## Un verso è scritto quando il suo obiettivo è chiuso, o quando l'atto è passato.
+func is_written(data: ChapterData, line: int) -> bool:
+	var step := current()
+	return data.written_by[line] in done or not step or step.chapter > data.number
+
+
+## Il verso com'è adesso, col nome scelto al suo posto.
+func verse(data: ChapterData, line: int) -> String:
+	return data.lines[line].replace("%s", hero_name if hero_name else "…")
+
+
+# --- pietre di Ásta -------------------------------------------------------
+
+func all_stones() -> Array[StoneData]:
+	return _stones
+
+
+## La prossima pietra da leggere in quella terra (null = lette tutte): prima le sue, poi quelle senza un posto.
+func next_stone(place: StringName) -> StoneData:
+	for own: bool in [true, false]:
+		for stone in _stones:
+			if not stone.id in stones and stone.kings_needed <= Progress.kings.size() \
+					and (stone.place == place if own else stone.place == &""):
+				return stone
+	return null
+
+
+## C'è una pietra non letta in una terra dove si può andare (richieste dei corvi).
+func has_stones_left() -> bool:
+	return _stones.any(func(stone: StoneData) -> bool:
+		var place := Catalog.place(stone.place)
+		return not stone.id in stones and stone.place != HOME and place != null and Progress.is_open(place))
+
+
+## Il giocatore l'ha letta: la prima volta vale Fama e resta nel pannello Saga.
+func read_stone(stone: StoneData) -> void:
+	if stone.id in stones:
+		return
+	stones.append(stone.id)
+	Progress.add(Progress.FAME.stone, stone.title)
+	GameEvents.happened.emit(&"stone", stone.id)
+	stone_read.emit(stone)
+
+
+## Regola delle zone: una pietra non letta a uscita. La scena la chiede con `stone_here`.
+func _place_stone(props: ZoneProps, place: PlaceData) -> void:
+	_stone_here = next_stone(place.id)
+	if _stone_here:
+		var more := props.landmarks.duplicate()
+		more.append(load(STONE_SCENE))
+		props.landmarks = more
+
+
+func stone_here() -> StoneData:
+	return _stone_here
+
+
+# --- la voce e il finale --------------------------------------------------
+
+## Una riga di Ásta, una volta sola nella partita.
+func tell(key: StringName) -> void:
+	if key in told or not Whispers.LINES.has(key):
+		return
+	told.append(key)
+	SaveGame.save_soon()
+	if plays_scenes:
+		stage.whisper(Whispers.LINES[key])
+
+
+func _on_king_beaten(king: StringName) -> void:
+	if king == LAST_KING and plays_scenes:
+		stage.fall_of_the_nameless()
+
+
+## Il nome scelto: resta nella saga, nella schermata Eroe e sulla pietra davanti a casa.
+func set_name_chosen(chosen: String) -> void:
+	hero_name = chosen
+	ending = Ending.NAMED
+	if &"chosen_name" in Progress:
+		Progress.set(&"chosen_name", chosen)
+		Progress.changed.emit()
+	SaveGame.save_soon()
+	changed.emit()
+
+
+
+# --- salvataggio ----------------------------------------------------------
 
 func _save() -> Dictionary:
-	return {"tallies": tallies, "done": done, "pinned": pinned.resource_path if pinned else ""}
+	return {"tallies": tallies, "done": done, "pinned": pinned.resource_path if pinned else "", "stones": stones, "told": told,
+			"tracker_open": tracker_open, "hero_name": hero_name, "ending": ending, "started": started, "owed": _owed}
 
 
 func _load(saved: Dictionary) -> void:
@@ -102,11 +515,32 @@ func _load(saved: Dictionary) -> void:
 	if saved_tallies is Dictionary:
 		for key in saved_tallies:
 			tallies[str(key)] = int(saved_tallies[key])
-	done.clear()
-	var saved_done: Variant = saved.get("done")
-	if saved_done is Array:
-		for id in saved_done:
-			done.append(StringName(str(id)))
+	done = _names(saved.get("done"))
+	stones = _names(saved.get("stones"))
+	told = _names(saved.get("told"))
+	tracker_open = bool(saved.get("tracker_open", true))
+	hero_name = str(saved.get("hero_name", ""))
+	ending = clampi(int(saved.get("ending", Ending.NONE)), Ending.NONE, Ending.SUNG) as Ending
+	started = bool(saved.get("started", false))
+	_owed = {}
+	var saved_owed: Variant = saved.get("owed")
+	if saved_owed is Dictionary:
+		for path in saved_owed:
+			if str(path).begins_with("res://data/items/") and ResourceLoader.exists(str(path)):
+				_owed[str(path)] = int(saved_owed[path])
+	if saved.is_empty() and SaveGame.has_progress():   # partita di prima della saga: il risveglio è già passato
+		started = true
+		for objective in _objectives:
+			if objective.chapter == 0:
+				done.append(objective.id)
 	var path := str(saved.get("pinned", "")).simplify_path()
 	pinned = load(path) if path.begins_with("res://data/") and ResourceLoader.exists(path) else null
 	changed.emit()
+
+
+func _names(ids: Variant) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if ids is Array:
+		for id in ids:
+			out.append(StringName(str(id)))
+	return out

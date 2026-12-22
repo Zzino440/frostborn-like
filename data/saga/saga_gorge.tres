@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_gorge"
+chapter = 2
+order = 6
+title = "La Gola delle rocce"
+text = "Pareti alte e vene di rame. I colpi che senti non sono tuoi."
+event = &"place"
+target = &"place_rock_gorge"
+fame = 100

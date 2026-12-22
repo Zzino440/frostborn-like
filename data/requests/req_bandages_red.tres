@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r0"]
+
+[resource]
+script = ExtResource("1")
+id = &"req_bandages_red"
+chapter = 2
+order = 10
+title = "Sangue che gela"
+text = "Cinque bende, prima di salire."
+event = &"made"
+target = &"con_bandage_base"
+quantity = 5
+fame = 110
+rewards = Dictionary[ExtResource("2"), int]({
+ExtResource("r0"): 4
+})

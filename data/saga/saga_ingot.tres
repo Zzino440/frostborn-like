@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_ingot"
+chapter = 1
+order = 4
+title = "Ferro vero"
+text = "Minerale e legna nella fucina: esce un lingotto."
+event = &"made"
+target = &"res_ingot_iron_base"
+quantity = 2
+fame = 80

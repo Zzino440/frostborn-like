@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_sword.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_runekeeper_weapon"
+chapter = 3
+order = 8
+title = "Un'arma che si ricorda"
+text = "Alla pietra delle rune: lancia, spada o ascia, coi segni dentro."
+event = &"made_set"
+target = &"weapon_runekeeper"
+fame = 250
+icon = ExtResource("icon")

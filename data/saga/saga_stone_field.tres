@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_stone_field"
+chapter = 1
+order = 1
+title = "La Pietraia"
+text = "Dalla mappa del mondo. Lì c'è il ferro."
+event = &"place"
+target = &"place_stone_field"
+fame = 60
