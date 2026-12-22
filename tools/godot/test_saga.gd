@@ -242,6 +242,15 @@ func _names() -> void:
 
 func _stones() -> void:
 	_reset()
+	# Il re: tre sigilli, poi la porta resta aperta finché è in piedi, anche per chi ci è morto dentro
+	for i in 2:
+		_progress.add_seal(1)
+	var door: Dictionary = _saga.next_king()
+	_check(door.have == 2 and door.need == 3 and not door.open, "due sigilli su tre")
+	_progress.add_seal(1)
+	_progress.open_barrow(_catalog.place(&"place_barrow_hunter"))
+	door = _saga.next_king()
+	_check(door.open and door.have >= door.need, "porta aperta e re in piedi: ti aspetta, niente altri sigilli")
 	var pine: Resource = _catalog.place(&"place_pine_forest")
 	var first: Resource = _saga.next_stone(pine.id)
 	var fame: int = _progress.fame
@@ -307,6 +316,14 @@ func _ravens() -> void:
 	ravens._load({})
 	ravens._load(kept)
 	_check(ravens.count(wolves) == 3 and ravens.active == ([&"req_wolves"] as Array[StringName]), "richiesta a metà: 3 lupi su 4 anche dopo aver ricaricato")
+
+	# Partita di prima dei corvi, col focolare già alto: le prime tre arrivano tornando a casa. Un file sporco non fa danni
+	ravens._load({})
+	_events.place_entered.emit(_catalog.place(&"place_base"))
+	_check(ravens.active.size() == 3 and ravens.unseen, "focolare già alto: le prime tre arrivano a casa")
+	ravens._load({"active": ["req_wolves", "req_sparita", "req_wolves"], "past": null})
+	_saga._load({"stones": ["stone_pine_1", "stone_sparita"], "done": ["saga_wood", "saga_sparita"]})
+	_check(ravens.active.size() == 1 and _saga.stones.size() == 1 and _saga.current().id == &"saga_stone", "file con cose sparite o doppie: si salta quello che non c'è")
 
 
 func _serve(ravens: Node, request: Resource) -> void:
@@ -399,6 +416,13 @@ func _in_game() -> void:
 	hud.close_panels()
 	await create_timer(1.2).timeout
 	_check(seen > 0.9 and under == 0.0 and band.modulate.a > 0.9, "il sussurro non copre i pannelli: sparisce e poi torna (%.1f, %.1f, %.1f)" % [seen, under, band.modulate.a])
+	hud.open_panel(&"SagaPanel")
+	await create_timer(0.5).timeout
+	_saga.stage.forget()                         # «Nuova partita» col sussurro ancora in attesa sotto le Impostazioni
+	_saga.stage.whisper("Riga della partita nuova.")
+	hud.close_panels()
+	await create_timer(2.2).timeout
+	_check(band.modulate.a > 0.9 and _saga.stage.get_node("%WhisperText").text == "Riga della partita nuova.", "partita nuova: il sussurro di quella vecchia non torna")
 
 	# Due passi chiusi di fila: si salutano tutti e due
 	var two: Array = _saga.objectives().slice(0, 2)

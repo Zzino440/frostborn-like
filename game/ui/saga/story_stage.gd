@@ -35,6 +35,7 @@ var _paused_here := false
 var _asking := false                            ## si sta già chiedendo il nome
 var _lines: Array[String] = []                  ## sussurri in coda
 var _whispering := false
+var _stale := false                              ## il sussurro in vista è della partita di prima
 
 @onready var _veil: Control = %Veil
 
@@ -81,6 +82,8 @@ func show_stone(stone: StoneData) -> void:
 ## Il Senza Nome è caduto: l'elmo, la risposta, il nome da scegliere. Il bottino resta lì: a casa si torna coi propri piedi.
 func fall_of_the_nameless() -> void:
 	await get_tree().create_timer(FALL_PAUSE).timeout
+	if not _in_game():                            # nel frattempo si è tornati al titolo: lo si chiede a casa
+		return
 	await ask_who_you_are()
 	Saga.tell(&"home_named")
 
@@ -132,9 +135,10 @@ func calm() -> void:
 		await get_tree().create_timer(0.3).timeout
 
 
-## Partita nuova o ricaricata: i sussurri in coda erano di quella di prima.
+## Partita nuova o ricaricata: i sussurri in coda, e quello che aspetta sotto un pannello, erano di quella di prima.
 func forget() -> void:
 	_lines.clear()
+	_stale = true
 
 
 ## Copre lo schermo e ferma il mondo. `skippable` = col pulsante «Salta».
@@ -337,15 +341,16 @@ func _next_whisper() -> void:
 		return
 	_whispering = true
 	await calm()
+	_stale = false
 	var line: String = "" if _lines.is_empty() else _lines.pop_front()
 	%WhisperText.text = _balanced(line, %WhisperText, %WhisperText.get_theme_font_size(&"font_size"), %WhisperText.size.x)
 	var left := maxf(3.6, line.length() * 0.062) if line else 0.0
-	while left > 0.0:                             # un pannello sopra (il dono del re, il bottino): sparisce e torna dopo
+	while left > 0.0 and not _stale:              # un pannello sopra (il dono del re, il bottino): sparisce e torna dopo
 		await _fade_whisper(1.0)
-		while left > 0.0 and not _hidden():
+		while left > 0.0 and not _stale and not _hidden():
 			await get_tree().create_timer(0.1).timeout
 			left -= 0.1
-		if left > 0.0:
+		if left > 0.0 and not _stale:
 			%Whisper.modulate.a = 0.0
 			await calm()
 			left = maxf(left, 2.5)
@@ -360,8 +365,14 @@ func _fade_whisper(alpha: float) -> void:
 	await tween.finished
 
 
-## Sotto un cartello, un pannello o il caricamento un sussurro non si leggerebbe.
+## Sotto un cartello, un pannello o il caricamento un sussurro non si leggerebbe; alla schermata del titolo non c'entra.
 func _hidden() -> bool:
+	if _on or get_viewport().disable_3d or not _in_game():
+		return true
+	var loading := get_tree().current_scene.get_node_or_null(^"LoadingScreen") as CanvasLayer
+	return loading != null and loading.visible
+
+
+func _in_game() -> bool:
 	var scene := get_tree().current_scene
-	var loading := scene.get_node_or_null(^"LoadingScreen") as CanvasLayer if scene else null
-	return _on or get_viewport().disable_3d or not scene or (loading != null and loading.visible)
+	return scene != null and scene.has_node(^"Hud")

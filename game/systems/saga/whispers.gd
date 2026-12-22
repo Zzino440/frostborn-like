@@ -6,7 +6,7 @@ extends Node
 const LINES := {
 	&"wake": "Hai aperto gli occhi. Lì davanti c'è un cerchio di pietre fredde: comincia da quello.",
 	&"fire_1": "Nessun draugr ha mai acceso un fuoco. Me lo segno.",
-	&"fire_2": "Adesso il fumo si vede da lontano. I corvi hanno già smesso di litigare.",
+	&"fire_2": "Adesso il fumo si vede da lontano.\nI corvi hanno già smesso di litigare.",
 	&"fire_4": "Un fuoco così non è più un riparo. È una casa.",
 	&"fire_7": "Questo non si spegne più. Nemmeno se te ne vai.",
 	&"rune": "La prima runa si taglia piano. Le altre vengono da sole.",
