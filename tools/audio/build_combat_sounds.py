@@ -38,7 +38,7 @@ for i in range(3):
     p = [(L(jacket(i + 1)), 0.0, 0), (L(whoosh(i, 1)), 0.0, -3), (L(thud(i, 1)), 0.21, -3), (L(ground((6, 27, 33)[i], -1)), 0.19, -5), (L(ground((8, 31, 51)[i], 1)), 0.34, -9)]
     out("dodge", i + 1, room(place(p, 0.75), "bosco", -16), -20, "scarto: vesti nell'aria, spalla a terra a 0,2 s, foglie")
 p = [(L(curve(fade(rec(685256, 1.55, 0.62, 3), 0.1, 0.05), [(0, -14), (0.5, 0)])), 0.0, 0), (L(curve(fade(ring(1, -1)[::-1].copy(), 0.1, 0.02), [(0, -12), (0.4, 0)])), 0.1, -8)]
-out("warning", 0, room(place(p, 0.6), "pietra", -16), -22, "avviso corto che sale: fra poco arriva il colpo pesante", lead=None)
+out("warning", 0, room(place(p, 0.6), "pietra", -16), -18, "avviso corto che sale: fra poco arriva il colpo pesante (forte: deve passare sopra i tamburi del re)", lead=None)
 
 out("bow_draw", 0, place([(L(leather(0.15, 0.75)), 0.0, 0), (L(fade(rec(536187, 0.95, 0.5, -1), 0.05, 0.1)), 0.05, -4)], 0.8), -23, "corda e legno che si tendono")
 shot = lambda i: [(L(fade(head(rec(394185 if i != 1 else 394179, 0.0, None, (0, 0, -2)[i]), 0.32, 12, 0.003), 0.001, 0.15)), 0.0, 0), (L(fly((0.28, 1.33, 2.43)[i])), 0.03, -4)]
@@ -53,7 +53,7 @@ for name, at in (("archer_shot", 0.43), ("archer_shot_slow", 0.85)):
 
 for i in range(4):
     p = [(L(flesh(i, -3)), 0.0, 0), (L(thud(i, -2)), 0.0, 1), (L(boom((-3, -5, -4, -6)[i])), 0.0, 0), (L(ground((8, 32, 27, 6)[i], -2)), 0.02, -9)]
-    out("heavy_hit", i + 1, room(place(p, 0.8), "bosco", -15), -15.5, "colpo pesante che entra: carne, tonfo, un colpo di tamburo sotto")
+    out("heavy_hit", i + 1, room(place(p, 0.8), "bosco", -15), -15.5, "colpo pesante che entra: carne, tonfo, un colpo di tamburo sotto", end=0.42)
 for i in range(3):
     out("blow_fist", i + 1, room(place([(L(thud(i, 2)), 0.0, 0), (L(flesh(i + 4, -1)), 0.0, -4), (L(jacket(i, 2)), 0.0, -10)], 0.45), "bosco", -16), -18, "pugno sul PG: cuoio e corpo")
     out("blow_blade", i + 1, room(place([(L(flesh((3, 5, 7)[i], -1)), 0.0, 0), (L(fade(rec(395373, (0.19, 1.45, 0.19)[i], 0.32, (-3, -2, -5)[i], af="lowpass=f=6000"), 0.01, 0.15)), 0.0, -6), (L(thud(i, 1)), 0.0, -3)], 0.5), "bosco", -16), -17.5,

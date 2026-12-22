@@ -53,7 +53,7 @@ def events():
     far = lambda x: room(fx(x, "lowpass=f=2600"), "sala", -4)
     # lontani: stereo, li suona AmbiencePlayer come raffiche
     wide = lambda x: np.stack([x, np.roll(x, int(0.011 * SR)) * 0.92], 1)
-    out("barrow_far", 1, wide(far(place([(L(rumble(-2)), 0.0, 2), (L(stone(4.05, 0.5, -4)), 1.6, -6), (L(crumbs(2.6, -3)), 1.8, -10)], 7.0))), -23, "crollo lontano: rombo, sassi, polvere", tail=40)
+    out("barrow_far", 1, wide(far(place([(L(warm(rumble(-2), 1.2)), 0.0, 2), (L(stone(4.05, 0.5, -4)), 1.6, -6), (L(crumbs(2.6, -3)), 1.8, -10)], 7.0))), -23, "crollo lontano: rombo, sassi, polvere", tail=40)
     out("barrow_far", 2, wide(far(place([(L(fade(rec(643741, 0.0, 3.5, -7), 0.6, 1.6)), 0.2, 0), (L(fade(rec(445995, 0.0, 1.4, -9), 0.4, 0.8)), 2.6, -9)], 6.5))), -24, "lamento lontano di chi non dorme", tail=40)
     out("barrow_far", 3, wide(far(place([(L(drag(16.2, 1.2, -5, 0.3, 0.4)), 0.0, 0), (L(clunk(1, -8)), 1.5, -2)], 5.0))), -24, "una lastra che si sposta in un'altra stanza", tail=40)
     out("barrow_far", 4, wide(far(place([(L(fade(rec(732443, 2.0, 4.0, -5), 1.2, 1.8)), 0.0, 0), (L(rumble(-4)), 0.8, -2)], 7.0))), -25, "un canto di gola in fondo alla pietra", tail=40)
@@ -76,8 +76,10 @@ def props():
          (L(curve(fade(rec(844329, 5.0, 4.4, -3), 0.4, 0.4), [(0, -5), (1.5, 0), (3.5, 0), (3.7, -30)])), 0.5, 1),
          (L(curve(fade(rec(243699, 0.3, 2.8, -5), 0.4, 0.4), [(0, -4), (3, 0)])), 0.9, 0), (L(rumble(-3)), 0.4, 2),
          (L(clunk(2, -8)), 4.05, 13), (L(fade(rec(711657, 0.0, 1.2, -6), 0.002, 0.7)), 4.05, 6), (L(sub(1.6)), 4.05, 3), (L(fade(rec(703247, 0.02, 2.2, -2), 0.005, 1.4)), 4.07, -3), (L(crumbs(2.6)), 1.6, -9), (L(crumbs(2.8, -1)), 4.2, -5)]
-    out("ring_door_open", 0, crypt(place(p, 7.0), -11), -16.5, "la porta ad anelli: sblocco, 4 s di macina, fermo a 4,05 s, polvere che ricade", tail=38)
-    gate = lambda a, d, st=-1.0: fade(rec(336888, a, d, st, af="highpass=f=60"), 0.01, 0.35)
+    out("ring_door_open", 0, crypt(place(p, 7.0), -11), -16.5, "la porta ad anelli: sblocco, 4 s di macina, fermo a 4,05 s, polvere che ricade", tail=38, end=1.3)
+    # il cardine vero fischia fisso a 1548 Hz e armoniche, 15 dB sopra il resto: tenuto basso, se no copre catena e sbarre
+    hush = "".join(f",equalizer=f={f}:t=h:w={w}:g={g}" for f, w, g in ((1548 / 2 ** (1 / 12), 90, -24), (3098 / 2 ** (1 / 12), 120, -16), (4643 / 2 ** (1 / 12), 160, -14), (6195 / 2 ** (1 / 12), 200, -10)))
+    gate = lambda a, d, st=-1.0: fade(rec(336888, a, d, st, af="highpass=f=60" + hush), 0.01, 0.35)
     out("grate_open", 0, crypt(place([(L(chain(18.3, 1.1)), 0.0, -4), (L(gate(0.08, 1.5)), 0.0, 0), (L(plate_iron(6.05, 1.0, -2)), 1.08, 0)], 2.6)), -17, "grata che scende: catena, sbarre, fermo a 1,5 s", tail=40)
     out("grate_close", 0, crypt(place([(L(chain(17.3, 0.5)), 0.0, -7), (L(plate_iron(6.05, 1.0, -3)), 0.38, 2), (L(clunk(1, -4)), 0.38, 0), (L(sub(0.8)), 0.38, -8)], 1.8)), -16.5, "grata che ti chiude dentro: colpo a 0,4 s", tail=40)
     slide = lambda x: fade(x[:int(1.38 * SR)], 0.12, 0.05)
@@ -85,10 +87,10 @@ def props():
          (L(slide(rumble())), 0.0, -7), (L(crumbs(1.5)), 0.7, -7)]
     out("lid_slide", 0, crypt(place(p, 2.4)), -17, "il coperchio del sarcofago che scivola: 1,38 s, poi cade (lid_fall)", tail=38)
     out("lid_fall", 0, crypt(place([(curve(L(fade(rec(711657, 0.0, 1.6, -5), 0.002, 0.9)), [(0, 9), (0.14, 7), (0.32, -3), (2.0, -6)]), 0.0, 0), (L(clunk(0, -8)), 0.0, 8), (L(sub(1.6)), 0.0, 2), (L(clunk(1, -5)), 0.36, 2),
-        (L(fade(rec(703247, 0.02, 2.4, -3), 0.01, 1.5)), 0.05, -4), (L(crumbs(2.6)), 0.7, -7)], 4.0), -13), -18, "il coperchio del sarcofago tocca terra a 0 s, rimbalza, polvere", tail=38)
+        (L(fade(rec(703247, 0.02, 2.4, -3), 0.01, 1.5)), 0.05, -4), (L(crumbs(2.6)), 0.7, -7)], 4.0), -13), -18, "il coperchio del sarcofago tocca terra a 0 s, rimbalza, polvere", tail=38, end=1.0)
     out("brazier_light", 0, crypt(place([(L(fade(rec(683179, 0.0, 1.6, -2), 0.02, 0.8)), 0.0, 0), (L(fade(rec(539972, 0.0, 0.7, 0, af="highpass=f=70"), 0.01, 0.4)), 0.0, -3),
         (L(fade(own("third_party/freesound/forge/forge_fire_loop.ogg", 2.0, 2.2), 0.4, 1.4)), 0.3, -8)], 2.6), -13), -18, "braciere che prende fuoco da solo", tail=40)
-    out("trap_click", 0, crypt(place([(L(stone(8.0, 0.25, -3)), 0.0, 0), (L(fade(rec(322434, 0.72, 0.4, -2), 0.002, 0.2)), 0.05, -1), (L(drag(26.5, 0.35, -1, 0.02, 0.1)), 0.0, -8)], 0.6), -14), -17, "la lastra cede e qualcosa scatta", tail=40)
+    out("trap_click", 0, crypt(place([(L(stone(8.0, 0.25, -3)), 0.0, 0), (L(fade(rec(322434, 0.72, 0.4, -2), 0.002, 0.2)), 0.05, -1), (L(drag(26.5, 0.35, -1, 0.02, 0.1)), 0.0, -8)], 0.6), -14), -17, "la lastra cede e qualcosa scatta", tail=40, passes=4)
     for i in range(2):
         w = [fade(rec(394185, 0.0, 0.42, 2 + k), 0.003, 0.2) for k in (0, 1, 2)]
         fly = [fade(rec(675821, a, 0.5, 5), 0.05, 0.2) for a in ((0.25, 1.3, 2.4) if i == 0 else (3.5, 4.8, 1.3))]

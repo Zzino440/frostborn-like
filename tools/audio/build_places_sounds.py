@@ -43,22 +43,40 @@ def steps():
         files = []
         for i, a in enumerate(at):
             x = fade(head(rec(sid, a, d + 0.2, af=af), d, 14, 0.004), 0.002, 0.12)
+            if name == "snow":                     # lo scarpone si assesta a 0,25 s: più forte del passo, sembra un secondo piede
+                x = curve(x, [(0, 0), (0.15, 0), (0.24, -18), (0.4, -30)])
             if where:
                 x = room(x, *where)
             f = out / f"footstep_{name}_{i + 1:02d}.ogg"
-            save(x, f, lufs, note, tail=34)
+            save(x, f, lufs, note, tail=34, passes=4)
             files.append(str(f.relative_to(ROOT)))
         bank(f"game/player/footstep_{name}.tres", files, 1.08, 2.0)
     licence(out, "tools/audio/build_places_sounds.py")
 
 
-def gust(name, sid, a, d, st=0.0, af="highpass=f=90", note="raffica"):
-    x = fade(rec(sid, a, d, st, ch=2, af=af), 2.5, 3.5)
-    raw(peak(x, -6), AMB / f"{name}.ogg", note, 4)
+def gust(name, sid, a, d, st=0.0, af="highpass=f=90", note="raffica", air=None):
+    """`air` = (registrazione, inizio, dB): aria vera sotto un vento che è quasi solo una nota, se no sembra un ronzio o un bicchiere."""
+    x = rec(sid, a, d, st, ch=2, af=af)
+    if air:
+        y = rec(air[0], air[1], len(x) / SR, 0, ch=2, af="highpass=f=160,lowpass=f=5000")
+        n = min(len(x), len(y))
+        rms = lambda v: v / np.sqrt(np.mean(v ** 2))
+        x = rms(x[:n]) + rms(y[:n]) * gain(air[2])
+    x = level(fade(x, 2.5, 3.5), -20)            # come le raffiche già approvate (-19 la base, -22 la Pietraia): a pari picco un fischio usciva 8 dB più forte
+    raw(peak(x, -6) if np.abs(x).max() > gain(-6) else x, AMB / f"{name}.ogg", note, 4)
 
 
-def call(name, sid, a, b, st=0.0, af="highpass=f=300", note="verso", db=-3):
-    x = fade(rec(sid, max(0.0, a - 0.15), b - a + 0.5, st, af=af), 0.1, 0.3)
+def call(name, sid, a, b, st=0.0, af="highpass=f=300", note="verso", db=-3, after=0.35, push=0, body=None):
+    """Verso fra `a` e `b` secondi. `after` = quanto resta dopo: poco se subito dopo ne comincia un altro, che uscirebbe tagliato.
+    `push` = dB tolti ai picchi, per chi resta troppo piano. `body` = semitoni del ramo vero messo sotto uno schiocco tutto acuto."""
+    x = fade(rec(sid, max(0.0, a - 0.15), b - a + 0.15 + after, st, af=af), 0.1, min(0.3, after))
+    if body is not None:
+        y = fade(rec(452109, 0.47, 0.35, body, af="highpass=f=90"), 0.004, 0.2)
+        at = max(0, onset(x, 2) - onset(y, 2))
+        y = y[:len(x) - at] * (0.6 * np.abs(x).max() / np.abs(y).max())
+        x[at:at + len(y)] += y
+    if push:
+        x = limit(x / np.abs(x).max(), gain(-push))
     raw(peak(x, db), AMB / f"{name}.ogg", note)
 
 
@@ -74,21 +92,21 @@ def lands():
     # bosco cupo: allocchi e tronchi che scricchiolano
     for i, (s, a, b) in enumerate(((745208, 6.54, 6.79), (745208, 27.30, 28.60), (688869, 2.47, 3.12), (688869, 14.66, 15.34), (465697, 0.24, 1.00))):
         call(f"amb_owl_{i + 1:02d}", s, a, b, 0, "highpass=f=380,lowpass=f=5000", "allocco nel bosco cupo", -5)
-    for i, (s, a, b, st) in enumerate(((554651, 1.55, 2.82, -2), (554651, 19.36, 20.37, -3), (554651, 23.64, 24.76, -1), (441041, 6.45, 6.96, -4), (620759, 44.12, 45.38, 0))):
-        call(f"amb_creak_{i + 1:02d}", s, a, b, st, "highpass=f=110,lowpass=f=6000", "tronco che scricchiola nel vento", -6)
+    for i, (s, a, b, st) in enumerate(((554651, 1.55, 2.82, -2), (554651, 19.36, 20.37, -3), (554651, 23.64, 25.32, -1), (441041, 6.45, 6.96, -4), (620759, 44.12, 45.38, 0))):
+        call(f"amb_creak_{i + 1:02d}", s, a, b, st, "highpass=f=110,lowpass=f=6000", "tronco che scricchiola nel vento", -6, push=(0, 0, 0, 4, 6)[i])
     # foresta morta: rami secchi che cedono
     for i, (s, a, b, st) in enumerate(((452109, 0.47, 0.72, 0), (824111, 3.42, 3.60, -5), (824111, 9.10, 9.24, -7), (637746, 2.03, 2.40, -3), (441041, 10.99, 11.41, -2))):
-        call(f"amb_branch_{i + 1:02d}", s, a, b, st, "highpass=f=150", "ramo secco che cede", -7)
+        call(f"amb_branch_{i + 1:02d}", s, a, b, st, "highpass=f=150", "ramo secco che cede", -7, body=(None, 2, -2, -4, None)[i], push=(0, 3, 4, 6, 0)[i])
     # corvi in più: corvo imperiale e cornacchia
     for i, (s, a, b, st) in enumerate(((572720, 0.75, 1.11, 0), (572720, 1.70, 2.10, 0), (572720, 2.60, 3.28, 0), (741366, 0.10, 0.98, -3), (675958, 7.77, 8.62, -2))):
-        call(f"amb_raven_{i + 8:02d}", s, a, b, st, "highpass=f=300,highpass=f=300,lowpass=f=6500", "corvo, variazione")
+        call(f"amb_raven_{i + 8:02d}", s, a, b, st, "highpass=f=300,highpass=f=300,lowpass=f=6500", "corvo, variazione", after=0.35 if i < 3 else 0.13)
     # gola: vento che canta nella roccia; vette: raffiche di neve
-    gust("amb_gust_gorge_01", 233191, 2.0, 13.0, -3, "highpass=f=90,lowpass=f=2500", "vento che canta in una fessura della gola")
+    gust("amb_gust_gorge_01", 233191, 2.0, 13.0, -3, "highpass=f=90,lowpass=f=2500", "vento che canta in una fessura della gola", air=(117610, 20.0, 0))
     gust("amb_gust_gorge_02", 117610, 2.0, 12.0, -2, "highpass=f=130,lowpass=f=3000", "vento che ulula fra le rocce")
-    gust("amb_gust_gorge_03", 546871, 5.0, 11.0, -7, "highpass=f=120,lowpass=f=2200", "fischio basso del vento nella gola")
+    gust("amb_gust_gorge_03", 546871, 5.0, 11.0, -7, "highpass=f=120,lowpass=f=2200", "fischio basso del vento nella gola", air=(117610, 6.0, 0))
     gust("amb_gust_snow_01", 117136, 6.0, 13.0, 0, "highpass=f=140,highpass=f=140", "raffica di neve sulle vette")
     gust("amb_gust_snow_02", 505999, 40.0, 12.0, 1, "highpass=f=160,highpass=f=160,lowpass=f=8000", "raffica di neve sulle vette")
-    gust("amb_gust_snow_03", 546871, 6.0, 10.0, -4, "highpass=f=150", "il vento che fischia in quota")
+    gust("amb_gust_snow_03", 546871, 6.0, 10.0, -4, "highpass=f=150", "il vento che fischia in quota", air=(505999, 20.0, 1))
     licence(AMB, "tools/audio/build_places_sounds.py", "Solo i suoni delle terre nuove; per gli altri file di questa cartella vedi ../LICENSE.txt.", file="LICENSE_terre_nuove.txt")
     g = lambda n, k: [f"{n}_{i:02d}" for i in k]
     scene("dark_wood", "amb_wind_pine_loop", -5.0, g("amb_gust", (1, 2, 3)), (14, 30), g("amb_owl", range(1, 6)) + g("amb_creak", range(1, 6)), (9, 24), 0.2)
@@ -129,7 +147,10 @@ def hearth():
     crack = rec(484338, 12.0, 30.0, -2, af="highpass=f=400,lowpass=f=7000")
     rms = lambda x: x / np.sqrt(np.mean(x ** 2))
     m = min(len(fire), len(crack), int(30 * SR))
-    save_loop(loop(rms(fire[:m]) + np.tanh(rms(crack[:m]) * 0.5) * 0.7, 4.0), FS / "hearth/hearth_fire_loop.ogg", -25, "focolare che arde piano, brace e qualche schiocco", 4)
+    x = rms(loop(rms(fire[:m]) + np.tanh(rms(crack[:m]) * 0.5) * 0.7, 4.0))
+    big = np.abs(x) > 3.2                    # uno schiocco solo, 22 dB sopra il resto, fa riconoscere il giro: piegato a 14
+    x[big] = np.sign(x[big]) * (3.2 + 1.8 * np.tanh((np.abs(x[big]) - 3.2) / 1.8))
+    save_loop(x, FS / "hearth/hearth_fire_loop.ogg", -25, "focolare che arde piano, brace e qualche schiocco", 4)
     licence(FS / "hearth", "tools/audio/build_places_sounds.py")
 
 

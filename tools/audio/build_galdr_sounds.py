@@ -45,7 +45,7 @@ out("song_roots", 0, room(place(p, 2.1), "bosco", -14), -16, "radici: terra che 
 
 p = [(L(stone(t0, 0.45, -4)), t, g) for t0, t, g in ((1.54, 0.0, 0), (4.09, 0.10, -1), (12.37, 0.19, 0), (15.83, 0.30, 1), (10.84, 0.42, 3))]
 p += [(L(fade(rec(738784, 8.05, 0.9, -4), 0.05, 0.4)), 0.0, -1), (L(fade(rec(59159, 0.2, 2.4, -5), 0.02, 1.6)), 0.42, -6), (L(sub(0.9)), 0.42, 0), (L(voice(8.0, 1.0, -5)), 0.0, -6)]
-out("song_stoneskin", 0, room(place(p, 2.0), "pietra", -12), -16.5, "pelle di pietra: lastre che si chiudono addosso, risonanza bassa", squeeze=True, tail=38)
+out("song_stoneskin", 0, room(place(p, 2.0), "pietra", -12), -16.5, "pelle di pietra: lastre che si chiudono addosso, risonanza bassa", squeeze=True, tail=38, end=0.7)
 
 howl = fade(own("third_party/freesound/wolf/wolf_howl_01.ogg", 0.0, 2.3, 1.5), 0.15, 0.9)
 p = [(L(howl), 0.1, 0), (L(fade(rec(852822, 30.0, 2.6, 2), 0.7, 1.2)), 0.0, -8), (L(voice(5.0, 1.5, -1, 0.1, 0.8)), 0.0, -8), (L(fade(rec(767407, 5.0, 0.6, -6), 0.1, 0.3)), 0.0, -7)]
