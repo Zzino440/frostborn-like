@@ -2,7 +2,7 @@ extends SceneTree
 ## Prova headless del focolare (docs/progression.md → «Il focolare»): partita nuova spenta con rami e sassi vicini, si
 ## accende dal pannello, il costo esce da zaino e bauli, il re che manca blocca il gradino, pezzi chiusi con «Focolare N»
 ## in Costruzione e nel Crafting, niente si mette sulla sua casella, riposo e comodità, lupi solo alla prima arma,
-## salvataggio e rilettura, base vecchia con un pezzo al suo posto. File temporaneo (user://test_hearth/).
+## salvataggio e rilettura, base vecchia con un pezzo o una porta al suo posto. File temporaneo (user://test_hearth/).
 ## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_hearth.gd
 ## Esce con 0 se tutto passa (riga finale `HEARTH ok`), 1 altrimenti.
 
@@ -87,7 +87,9 @@ func _run() -> void:
 	await _frames(3)
 	_check(_hearth.level == 1 and _count("wood_base") == 1 and _count("stone_base") == 0, "acceso: legno e pietra spesi")
 	_check(not panel.visible and body.get_node("Light").visible, "il pannello si chiude e il fuoco si vede")
-	_check(events == null or _announced.has("Brace"), "annuncio: %s" % [_announced])
+	_check(events == null or not _announced.has("Brace"), "prima la fiammata, senza scritte sopra")
+	await _frames(100)
+	_check(events == null or _announced.has("Brace"), "poi l'annuncio: %s" % [_announced])
 	_check(_plot.check(bench, Vector3i(3, 3, SPOT_STATION)) == "", "ora il banco si può mettere")
 
 	# 4. Riposo: 3 s accanto al fuoco
@@ -230,6 +232,24 @@ func _run() -> void:
 	_check(_hearth.level == 2, "salvataggio vecchio con la fucina: già acceso al 2 (%d)" % _hearth.level)
 	_check(_plot.floors.has(cell) and _plot.hearth_cell != cell and _plot.object_on(_plot.hearth_cell) == null,
 			"il suo pavimento resta, il focolare si sposta in %s" % _plot.hearth_cell)
+
+	# 13. Base vecchia coi bauli di troppo per il suo gradino, una porta che dà dove andrebbe il focolare, dati rovinati
+	saved.base.pieces = []
+	for x in 7:
+		saved.base.pieces.append({"piece": "build_floor_wood", "cell": [x + 1, 3], "data": {}})
+	saved.base.pieces.append({"piece": "build_floor_wood", "cell": [cell.x, cell.y - 1], "data": {}})
+	saved.base.pieces.append({"piece": "build_wall_door_wood", "cell": [cell.x, cell.y], "edge": "N", "data": {}})
+	for x in 7:
+		saved.base.pieces.append({"piece": "build_chest_wood", "cell": [x + 1, 3], "data": {"items": [["res://data/items/resources/res_stone_base.tres", 3]]}})
+	saved.base.hearth = "rovinato"
+	file = FileAccess.open(SAVE, FileAccess.WRITE)
+	file.store_string(JSON.stringify(saved))
+	file.close()
+	_main.queue_free()
+	await process_frame
+	await _start()
+	_check(_plot.chests.size() == 7 and _hearth.max_chests() < 7, "i bauli già costruiti restano tutti, anche oltre il massimo (%d su %d)" % [_plot.chests.size(), _hearth.max_chests()])
+	_check(_plot.walls.size() == 1 and _plot.hearth_cell not in [cell, cell + Vector2i.UP], "il focolare non sta davanti a una porta (%s)" % _plot.hearth_cell)
 
 	print("HEARTH ok" if _fails == 0 else "HEARTH %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)

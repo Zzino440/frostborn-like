@@ -12,6 +12,7 @@ signal raised(level: int)      ## salito di un gradino (1 = acceso la prima volt
 const DIR := "res://data/hearth/"
 const PIECES := "res://data/build/"
 const FIRST_CHESTS := 4        ## bauli prima che i gradini ne diano altri
+const ANNOUNCE_AFTER := 1.5    ## dalla fiammata alla scritta grande col nome del gradino (s)
 const RESTED := &"rested"      ## id dell'effetto «Riposato» (PlayerStats)
 const REST_MINUTES := 8        ## durata senza comodità; +1 minuto per punto
 const REST_MOST := 20
@@ -68,8 +69,12 @@ func raise() -> void:
 	raised.emit(level)
 	GameEvents.happened.emit(&"hearth", &"")
 	changed.emit()
-	var step := data(level)
-	GameEvents.announced.emit(step.title, "Focolare %d. %s" % [level, "  ·  ".join(step.opens)])
+	# Prima si guarda la fiammata, poi arriva la scritta: la sua fascia sta proprio sopra il fuoco.
+	get_tree().create_timer(ANNOUNCE_AFTER).timeout.connect(_announce.bind(data(level)))
+
+
+func _announce(step: HearthLevelData) -> void:
+	GameEvents.announced.emit(step.title, "Focolare %d. %s" % [step.level, "  ·  ".join(step.opens)])
 
 
 ## Quanti ce ne sono fra lo zaino e i bauli della base.
