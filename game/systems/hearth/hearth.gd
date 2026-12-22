@@ -74,7 +74,8 @@ func raise() -> void:
 
 
 func _announce(step: HearthLevelData) -> void:
-	GameEvents.announced.emit(step.title, "Focolare %d. %s" % [step.level, "  ·  ".join(step.opens)])
+	if step.level == level:   # nel frattempo può essere cominciata un'altra partita
+		GameEvents.announced.emit(step.title, "Focolare %d. %s" % [step.level, "  ·  ".join(step.opens)])
 
 
 ## Quanti ce ne sono fra lo zaino e i bauli della base.
