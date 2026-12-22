@@ -72,7 +72,7 @@ aura_radius = 2.6
 aura_slow = 0.25
 death_move = SubResource("m_burst")
 drops = Dictionary[ExtResource("r3"), int]({
-ExtResource("r9"): 2,
+ExtResource("r9"): 1,
 ExtResource("r10"): 2
 })
 chance_drops = Dictionary[ExtResource("r3"), float]({

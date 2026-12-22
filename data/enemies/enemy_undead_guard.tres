@@ -11,11 +11,10 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/shield_block.tres" id="r9"]
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r10"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="r11"]
-[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r12"]
-[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r13"]
-[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="r14"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_hurt.tres" id="r15"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_death.tres" id="r16"]
+[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="r13"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_hurt.tres" id="r14"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_death.tres" id="r15"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -75,16 +74,15 @@ moves = Array[ExtResource("r4")]([SubResource("m_cut"), SubResource("m_bash")])
 guard = 0.7
 drops = Dictionary[ExtResource("r3"), int]({
 ExtResource("r10"): 2,
-ExtResource("r11"): 1,
-ExtResource("r12"): 1
+ExtResource("r11"): 1
 })
 chance_drops = Dictionary[ExtResource("r3"), float]({
-ExtResource("r13"): 0.4,
-ExtResource("r14"): 0.15
+ExtResource("r12"): 0.4,
+ExtResource("r13"): 0.15
 })
 alert_sound = ExtResource("r8")
 attack_sound = ExtResource("r6")
 bite_hit_sound = ExtResource("r7")
-hit_sound = ExtResource("r15")
-death_sound = ExtResource("r16")
+hit_sound = ExtResource("r14")
+death_sound = ExtResource("r15")
 guard_sound = ExtResource("r9")

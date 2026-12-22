@@ -3,7 +3,7 @@ shader_type spatial;
 render_mode unshaded, blend_add, shadows_disabled, fog_disabled, depth_draw_never;
 
 uniform vec4 color : source_color = vec4(0.56, 0.84, 0.96, 1.0);
-uniform float strength = 0.42;
+uniform float strength = 0.55;
 
 void fragment() {
 	float r = length(UV - 0.5) * 2.0;

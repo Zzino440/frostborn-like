@@ -86,7 +86,7 @@ attack_interval = 2.8
 windup = 0.98
 moves = Array[ExtResource("r4")]([SubResource("m_swipe"), SubResource("m_slam"), SubResource("m_charge")])
 drops = Dictionary[ExtResource("r3"), int]({
-ExtResource("r10"): 2,
+ExtResource("r10"): 1,
 ExtResource("r11"): 2
 })
 chance_drops = Dictionary[ExtResource("r3"), float]({

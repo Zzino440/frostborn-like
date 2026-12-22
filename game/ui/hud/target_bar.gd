@@ -45,6 +45,7 @@ func show_target(health: Health) -> void:
 		return
 	health.health_changed.connect(_on_health_changed)
 	_name.text = health.display_name
+	_name.custom_minimum_size.x = _name.get_theme_font(&"font").get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x   # un nome lungo allarga la barra, non si taglia
 	if _tween:
 		_tween.kill()
 	_bar.max_value = health.max_health
