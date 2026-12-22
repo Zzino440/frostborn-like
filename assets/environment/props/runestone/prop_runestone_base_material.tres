@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/ambience/snow_glow.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/runestone/prop_runestone_base_model_v01_Image_0.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/runestone/prop_runestone_base_model_v01_Image_1.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/runestone/prop_runestone_base_model_v01_Image_2.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/runestone/prop_runestone_base_glow_v01.png" id="5"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/orm_tex = ExtResource("3")
+shader_parameter/normal_tex = ExtResource("4")
+shader_parameter/glow_tex = ExtResource("5")
+shader_parameter/glow_color = Color(0.561, 0.839, 0.949, 1)
+shader_parameter/glow_energy = 1.2
+shader_parameter/pulse = 0.35
