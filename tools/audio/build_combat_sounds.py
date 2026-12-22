@@ -19,7 +19,7 @@ def out(group, i, x, lufs, note, **kw):
     f = OUT / (f"{group}_{i:02d}.ogg" if i else f"{group}.ogg")
     kw.setdefault("tail", 40)
     save(x, f, lufs, note, **kw)
-    names.setdefault(group, []).append(str(f.relative_to(ROOT)))
+    names.setdefault(group, []).append(f.relative_to(ROOT).as_posix())
 
 
 thud = lambda i, st=0.0: fade(rec(482267, (1.74, 3.79, 6.02)[i % 3], 0.35, st, af="highpass=f=70,lowpass=f=3000"), 0.002, 0.2)

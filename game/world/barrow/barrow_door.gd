@@ -35,7 +35,7 @@ const SIGNS: Dictionary[StringName, Array] = {
 	&"blade": [preload("res://assets/environment/barrow/barrow_door_sign_blade_v01.png"), "Una lama appesa", "Guarda dove metti i piedi.",
 			preload("res://assets/third_party/freesound/barrow/trap_axe_01.ogg"), 0.75],
 	&"flame": [preload("res://assets/environment/barrow/barrow_door_sign_flame_v01.png"), "Tre lingue di fuoco", "Il legno è caldo sotto la mano.",
-			preload("res://assets/third_party/freesound/barrow/trap_fire.ogg"), 0.7],
+			preload("res://assets/third_party/freesound/barrow/trap_fire_02.ogg"), 0.7],
 	&"eye": [preload("res://assets/environment/barrow/barrow_door_sign_eye_v01.png"), "Un occhio aperto", "Qui conta guardare, prima di toccare.",
 			preload("res://assets/third_party/freesound/barrow/ring_turn_02.ogg"), 0.7],
 	&"hoard": [preload("res://assets/environment/barrow/barrow_door_sign_hoard_v01.png"), "Un bracciale spezzato", "Qualcosa è stato chiuso qui dentro.",

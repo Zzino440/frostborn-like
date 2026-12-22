@@ -6,6 +6,7 @@ const PIVOT := 2.95
 const ARM := 1.98                      ## metri dal perno al centro della lama
 const SWING := 62.0                    ## gradi per lato
 const PERIOD := 2.6
+const LEAD := 0.25                     ## secondi d'anticipo del fischio: culmina quando la lama è in basso
 const REST := 0.9                      ## secondi prima che possa colpire di nuovo lo stesso passaggio
 
 var phase := 0.0
@@ -14,6 +15,7 @@ var _arm := Node3D.new()
 var _time := 0.0
 var _wait := 0.0
 var _side := 0.0
+var _coming := 0.0
 
 
 func _ready() -> void:
@@ -34,12 +36,16 @@ func _physics_process(delta: float) -> void:
 	_wait -= delta
 	var angle := deg_to_rad(SWING) * sin(_time * TAU / PERIOD + phase)
 	_arm.rotation.z = angle
-	if signf(angle) != _side:          # passa dal basso: il fischio, e chi dei nemici sta sulla fascia
+	var next := signf(sin((_time + LEAD) * TAU / PERIOD + phase))
+	if next != _coming:
+		_coming = next
+		var quiet := hush(global_position)
+		if quiet > -INF:
+			BarrowKit.sound(self, BarrowKit.WHOOSH, global_position + Vector3.UP, quiet - 4.0)
+	if signf(angle) != _side:          # passa dal basso: chi dei nemici sta sulla fascia
 		_side = signf(angle)
 		strike_foes(func(body: Node3D) -> bool: return absf(body.global_position.z - global_position.z) < 0.45 \
 				and absf(body.global_position.x - global_position.x) < ARM, global_position + Vector3.UP)
-		if player and flat(player.global_position, global_position) < 9.0:
-			BarrowKit.sound(self, BarrowKit.WHOOSH, global_position + Vector3.UP, -3.0)
 	if _wait > 0.0 or absf(angle) > deg_to_rad(48.0):
 		return
 	var blade := _arm.to_global(Vector3(0.0, -ARM, 0.0))

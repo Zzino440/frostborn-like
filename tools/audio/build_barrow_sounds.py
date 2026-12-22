@@ -1,6 +1,6 @@
 """Suoni dei tumuli: l'aria della cripta e tutto quello che si muove dentro (docs/dungeon.md).
 
-Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_barrow_sounds.py [bed|events|props]
+Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_barrow_sounds.py [bed|events|props|traps]
 Uscita: assets/third_party/freesound/barrow/ e randomizer in game/world/barrow/sounds/.
 La coda della cripta è già dentro (il bus SFX non ha riverbero): pietra che pesa, polvere che ricade dopo.
 Tempi dei meccanismi: piastra che scatta 0 s, dardi subito dopo il clic; anello 0,9 s di giro, poi l'incastro;
@@ -21,7 +21,7 @@ STONES = 567701      # impatti di sassi
 def out(group, i, x, lufs, note, **kw):
     f = OUT / (f"{group}_{i:02d}.ogg" if i else f"{group}.ogg")
     save(x, f, lufs, note, **kw)
-    names.setdefault(group, []).append(str(f.relative_to(ROOT)))
+    names.setdefault(group, []).append(f.relative_to(ROOT).as_posix())
 
 
 L = lambda x, db=-20.0: level(x, db)
@@ -88,21 +88,6 @@ def props():
     out("lid_slide", 0, crypt(place(p, 2.4)), -17, "il coperchio del sarcofago che scivola: 1,38 s, poi cade (lid_fall)", tail=38)
     out("lid_fall", 0, crypt(place([(curve(L(fade(rec(711657, 0.0, 1.6, -5), 0.002, 0.9)), [(0, 9), (0.14, 7), (0.32, -3), (2.0, -6)]), 0.0, 0), (L(clunk(0, -8)), 0.0, 8), (L(sub(1.6)), 0.0, 2), (L(clunk(1, -5)), 0.36, 2),
         (L(fade(rec(703247, 0.02, 2.4, -3), 0.01, 1.5)), 0.05, -4), (L(crumbs(2.6)), 0.7, -7)], 4.0), -13), -18, "il coperchio del sarcofago tocca terra a 0 s, rimbalza, polvere", tail=38, end=1.0)
-    out("brazier_light", 0, crypt(place([(L(fade(rec(683179, 0.0, 1.6, -2), 0.02, 0.8)), 0.0, 0), (L(fade(rec(539972, 0.0, 0.7, 0, af="highpass=f=70"), 0.01, 0.4)), 0.0, -3),
-        (L(fade(own("third_party/freesound/forge/forge_fire_loop.ogg", 2.0, 2.2), 0.4, 1.4)), 0.3, -8)], 2.6), -13), -18, "braciere che prende fuoco da solo", tail=40)
-    out("trap_click", 0, crypt(place([(L(stone(8.0, 0.25, -3)), 0.0, 0), (L(fade(rec(322434, 0.72, 0.4, -2), 0.002, 0.2)), 0.05, -1), (L(drag(26.5, 0.35, -1, 0.02, 0.1)), 0.0, -8)], 0.6), -14), -17, "la lastra cede e qualcosa scatta", tail=40, passes=4)
-    for i in range(2):
-        w = [fade(rec(394185, 0.0, 0.42, 2 + k), 0.003, 0.2) for k in (0, 1, 2)]
-        fly = [fade(rec(675821, a, 0.5, 5), 0.05, 0.2) for a in ((0.25, 1.3, 2.4) if i == 0 else (3.5, 4.8, 1.3))]
-        p = [(L(w[k]), t, 0) for k, t in enumerate((0.0, 0.09, 0.17))] + [(L(fly[k]), t, -5) for k, t in enumerate((0.0, 0.08, 0.18))]
-        p += [(L(stone((13.6, 5.33, 6.39)[(k + i) % 3], 0.2, 5)), 0.26 + 0.07 * k, -9) for k in range(3)]
-        out("trap_darts", i + 1, crypt(place(p, 1.0), -13), -17, "tre dardi dal muro, uno dietro l'altro", tail=40)
-    for i in range(3):
-        w = fade(rec(767407, (2.92, 5.09, 5.65)[i] - 0.12, 0.62, (-5, -5, -7)[i]), 0.08, 0.25)
-        creak = fade(rec(734930, (2.4, 0.55, 3.4)[i], 0.75, -3, af="highpass=f=150"), 0.1, 0.3)
-        out("trap_axe", i + 1, crypt(place([(L(w), 0.0, 0), (L(creak), 0.05, -9), (L(chain((13.36, 16.44, 23.89)[i], 0.4)), 0.35, -19)], 1.3), -13), -17, "la lama a pendolo che passa", tail=40)
-    fire = fade(rec(563138, 1.0, 1.9, -1, ch=1), 0.08, 0.7)
-    out("trap_fire", 0, crypt(place([(L(fade(rec(539972, 0.0, 0.7), 0.004, 0.4)), 0.0, 1), (L(fire), 0.03, 0), (L(fade(rec(683179, 0.0, 1.5, -3), 0.02, 0.8)), 0.0, -4)], 2.4), -13), -16, "fuoco dal pavimento, 1,2 s pieni e si spegne", tail=40)
     for i, (a, d) in enumerate(((0.47, 0.8), (2.85, 0.95), (5.79, 1.1), (8.79, 0.9))):
         out("urn_break", i + 1, crypt(place([(L(fade(rec(399080, a, d, (0, 1, -1, 2)[i]), 0.002, 0.35)), 0, 0), (L(stone((2.88, 5.33, 6.39, 8.0)[i], 0.25, -2)), 0, -7)], 1.4), -13), -18, "urna di coccio che va in pezzi", tail=40)
     out("lever", 0, crypt(place([(L(fade(rec(843093, 2.98, 0.8, -3), 0.005, 0.25)), 0.0, 0), (L(fade(rec(322434, 0.72, 0.6, -4), 0.002, 0.3)), 0.5, 2), (L(chain(16.44, 0.4)), 0.55, -10), (L(clunk(2, -4)), 0.52, -4)], 1.4), -13), -17, "leva di ferro: corsa e scatto a 0,5 s", tail=40)
@@ -117,6 +102,30 @@ def props():
         out("niche_wake", i + 1, crypt(place(p, 2.6), -12), -18, "un morto si alza dalla nicchia: pietra, ossa, terra che cade, fiato", tail=40)
 
 
+def traps():
+    """Quello che si ripete finché si sta nella stanza (2026-12-22, segnalato dall'utente: «troppo forti»): più basso e più scuro dei
+    suoni unici. Niente getto di lanciafiamme né sibili sopra i 4 kHz: vampate, aria smossa, pietra e legno."""
+    soft = lambda x, f=4200: fx(x, f"lowpass=f={f}")
+    flare = lambda st, d=1.3: fade(rec(675772, 0.12, d, st), 0.09, 0.6)
+    gust = lambda st, d=1.7: fade(rec(412558, 0.3, d, st), 0.1, 0.8)
+    crackle = lambda a, d: fade(own("third_party/freesound/hearth/hearth_fire_loop.ogg", a, d), 0.25, 0.8)
+    for i, (st, a) in enumerate(((3, 2.0), (1, 9.0), (5, 16.0))):
+        out("trap_fire", i + 1, crypt(soft(place([(L(warm(flare(st))), 0.0, 0), (L(warm(gust(st + 1))), 0.05, -1), (L(crackle(a, 1.6)), 0.15, -7)], 2.0), 3600), -15), -21, "vampata dal pavimento: si alza piano, 1,2 s, si spegne", tail=36, end=0.4)
+    for i, (st, a) in enumerate(((0, 2.0), (-2, 12.0))):
+        out("brazier_light", i + 1, crypt(soft(place([(L(warm(gust(st + 2, 1.4))), 0.0, 0), (L(crackle(a, 2.0)), 0.3, -5)], 2.4), 4000), -15), -21, "un fuoco che prende: vampata corta, poi scoppietta", tail=36, end=0.5)
+    out("trap_click", 0, crypt(place([(L(fade(rec(466272, 0.0, 0.5, 1), 0.002, 0.2)), 0.0, 0), (L(fade(rec(422870, 0.05, 0.6, -3, af="lowpass=f=4500"), 0.01, 0.25)), 0.0, -3), (L(soft(fade(rec(322434, 0.72, 0.4, -3), 0.002, 0.2))), 0.09, -9)], 0.7), -15), -20, "la lastra di pietra cede sotto il piede", tail=38, passes=3)
+    for i in range(2):
+        p = [(L(soft(fade(rec(334168, 0.0, 0.4, st + i), 0.004, 0.2), 5000)), t, g) for st, t, g in ((2, 0.0, 0), (4, 0.09, -2), (0, 0.17, -3))]
+        p += [(L(fade(rec(384908, 0.0, 0.35, 1 + k), 0.01, 0.2)), 0.03 + 0.08 * k, -5) for k in range(3)]
+        p += [(L(stone((13.6, 5.33, 6.39)[(k + i) % 3], 0.2, 2)), 0.28 + 0.07 * k, -10) for k in range(3)]
+        out("trap_darts", i + 1, crypt(place(p, 1.0), -15), -20, "tre soffi dal muro e le punte sulla pietra", tail=38)
+    for i, (st, src, a) in enumerate(((-3, 590150, 0.0), (-4, 590148, 0.45), (-2, 590158, 0.3))):
+        swing = fade(rec(855719, 0.05, 0.7, st), 0.12, 0.25)
+        air = fade(rec(427823, 0.05, 0.5, st - 5), 0.1, 0.25)
+        creak = soft(fade(rec(src, a, 0.7, -5), 0.15, 0.35), 2500)
+        out("trap_axe", i + 1, crypt(place([(L(swing), 0.0, 0), (L(air), 0.0, -4), (L(creak), 0.3, -14)], 1.1), -16), -22, "la lama a pendolo che passa: aria smossa e il legno che geme", tail=36)
+
+
 def plate_iron(a, d, st=-1.0):
     return fade(rec(734930, a, d, st), 0.003, 0.4)
 
@@ -125,10 +134,10 @@ def chain(a, d, st=-3.0):
     return fade(rec(637356, a, d, st, af="lowpass=f=9000"), 0.01, 0.2)
 
 
-for part in (events, props, bed):
+for part in (events, props, traps, bed):
     if not ONLY or part.__name__ in ONLY:
         part()
 licence(OUT, "tools/audio/build_barrow_sounds.py")
-for g in ("ring_turn", "trap_darts", "trap_axe", "urn_break", "niche_wake"):
+for g in ("ring_turn", "trap_darts", "trap_axe", "trap_fire", "brazier_light", "urn_break", "niche_wake"):
     if g in names:
         bank(f"{RES}/{g}.tres", names[g], 1.06, 1.5)

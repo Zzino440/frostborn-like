@@ -17,7 +17,7 @@ def out(group, i, x, lufs, note, **kw):
     f = OUT / (f"{group}_{i:02d}.ogg" if i else f"{group}.ogg")
     kw.setdefault("tail", 40)
     save(x, f, lufs, note, **kw)
-    names.setdefault(group, []).append(str(f.relative_to(ROOT)))
+    names.setdefault(group, []).append(f.relative_to(ROOT).as_posix())
 
 
 horn = lambda d, st=0.0, i=0.06, o=0.5, a=0.62: fade(rec(704440, a, d, st, af="lowpass=f=2600"), i, o)          # RE4 a 0, LA3 a -5, RE3 a -12

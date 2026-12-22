@@ -3,7 +3,7 @@ shader_type spatial;
 // - la trama si proietta dal mondo, sulla faccia che guarda il pezzo;
 // - le torce ferme sono già cotte in due mappe viste dall'alto (BarrowLight): qui si leggono e basta, quante che siano;
 // - per vertice restano solo l'alone del PG e al massimo tre fuochi che cambiano (trappole, bracieri che prendono);
-// - tutto quello che sta fra la camera e il PG si dissolve da solo, e ne resta il piede: il PG non resta mai nascosto da un muro;
+// - i muri fra la camera e il PG si dissolvono da soli e ne resta il piede; le colonne restano intere (dietro c'è la sagoma del PG);
 // - foschia bassa, umido, gelo e fuliggine stanno qui dentro: nessuno strato trasparente sopra il pavimento.
 // Colori dei vertici dal kit (make_barrow_kit.py): R luce nella fessura, G tinta del blocco, B terra,
 // A quando sta davanti al PG: 1 si abbassa, 0,5 resta com'è, 0 sparisce sotto il pavimento.
@@ -75,13 +75,9 @@ void vertex() {
 	vec3 n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float cuts = abs(COLOR.a - 0.5) > 0.25 ? 1.0 : 0.0;
 	float limit = COLOR.a < 0.25 ? -0.3 : UV.y > 0.5 && !atlas ? 0.05 : cut_height;
-	bool post = UV2.y > 8000.0;                                             // colonna: sparisce solo se sta proprio davanti al PG
-	vec2 pin = UV2 == vec2(0.0) ? world.xz : (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y - (post ? 10000.0 : 0.0), 1.0)).xz;
+	vec2 pin = UV2 == vec2(0.0) ? world.xz : (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).xz;
 	vec2 off = pin - player_pos.xz;
 	float near = smoothstep(0.25, 0.75, off.y) * cuts;
-	if (post) {
-		near *= (1.0 - smoothstep(3.2, 3.7, off.y)) * (1.0 - smoothstep(1.2, 1.7, abs(off.x)));
-	}
 	// si dissolve a puntini (fragment) senza muoversi; la cima si abbassa solo quando ormai non si vede più: mai pietre schiacciate
 	v_gone = vec2(near, limit);
 	float y = near > 0.995 ? min(world.y, limit + max(world.y - limit, 0.0) * 0.003) : world.y;    // non proprio in piano: le facce schiacciate si litigavano a righe
