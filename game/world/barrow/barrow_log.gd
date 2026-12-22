@@ -7,6 +7,7 @@ const PITY := 5                        ## discese al massimo prima di un oggetto
 static var open_doors: Array[StringName] = []      ## tumuli aperti: si rientra senza sigilli finché il loro re non cade
 static var dry_runs: Dictionary[StringName, int] = {}   ## re abbattuti di fila senza un oggetto unico, per tumulo
 static var depth_record := 0
+static var go_deeper := false          ## la prossima discesa è nel tumulo senza fondo (lo dice la modale della mappa)
 static var _ready := false
 
 

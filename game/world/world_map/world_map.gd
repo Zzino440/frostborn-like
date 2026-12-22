@@ -57,6 +57,9 @@ func _ready() -> void:
 	_camera._place(1.0)
 	%Back.pressed.connect(back_requested.emit)
 	%Enter.pressed.connect(_on_enter_pressed)
+	%BarrowCard.deeper_requested.connect(func() -> void:
+		BarrowLog.go_deeper = true
+		place_entered.emit(_here.place))
 	%Close.pressed.connect(%Modal.hide)
 	%TravelButton.pressed.connect(_on_travel_pressed)
 	_make_ring()
@@ -82,12 +85,13 @@ func _on_enter_pressed() -> void:
 func _show_new_lands() -> void:
 	var fresh: Array[WorldPlace] = []
 	for p: WorldPlace in $Places.get_children():
-		if p.place.kings_needed > 0 and Progress.is_open(p.place) and Progress.first("shown:" + p.place.id):
+		if p.place.kings_needed > 0 and Progress.is_open(p.place) and not Progress.firsts.has("shown:" + p.place.id):
 			fresh.append(p)
 	for p in fresh:
 		await get_tree().create_timer(0.9).timeout
 		if not is_inside_tree() or _traveling or %Modal.visible or _selected:
 			return
+		Progress.first("shown:" + p.place.id)
 		_camera.focus = p.position
 		_ring.position = _ground(p.position) + Vector3(0, 0.08, 0)
 		var glow := _ring.material_override as StandardMaterial3D

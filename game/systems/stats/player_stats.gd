@@ -43,6 +43,12 @@ func value(stat: StatModifier.Stat) -> float:
 	return total
 
 
+## Toglie una fonte (gli aiuti del tumulo senza fondo, quando si esce).
+func remove_source(id: StringName) -> void:
+	if _sources.erase(id):
+		refresh()
+
+
 ## Moltiplicatore per le statistiche in frazione: 1 + somma (mai sotto 0,1).
 func factor(stat: StatModifier.Stat) -> float:
 	return maxf(1.0 + value(stat), 0.1)

@@ -77,7 +77,9 @@ func _side(angle: float, door: bool) -> void:
 			add_piece("frieze", where, turn)
 			_carve(BarrowKit.BAND, Vector2(1.8, 0.45), where - out * 0.115 + Vector3.UP * 1.5, turn)
 	if not door:
-		_dark(where + out * 0.36, out, 0.26 if low else 2.55, low)
+		_dark(angle, 0.2, 0.5)                 # il pavimento che sporge dal cerchio
+		if not low:
+			_dark(angle, 2.55, 1.0)            # la cima della roccia, che si abbassa col muro
 	var wall := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(CELL + 0.3, 3.0, 1.4)
@@ -88,20 +90,20 @@ func _side(angle: float, door: bool) -> void:
 		_back_shape = wall
 
 
-## Fuori dal cerchio è tutto nero.
-func _dark(where: Vector3, out: Vector3, height: float, low: bool) -> void:
-	var across := out.cross(Vector3.UP) * (CELL * 0.75)
+## Fuori dal cerchio è tutto nero: uno spicchio d'anello per lato, a questa altezza. `cut` = alfa dei vertici (barrow_stone.gdshader).
+func _dark(angle: float, height: float, cut: float) -> void:
+	var half := TAU / SIDES * 0.52
+	var from := Vector3(sin(angle - half), 0.0, cos(angle - half))
+	var to := Vector3(sin(angle + half), 0.0, cos(angle + half))
+	var near := RADIUS + 0.36
+	var far := RADIUS + 5.0
+	var up := CENTER + Vector3.UP * height
 	_tool.set_normal(Vector3.UP)
-	_tool.set_color(Color(0, 0, 0, 0.5 if low else 1.0))
-	var up := Vector3.UP * height
-	var a := where - across + up
-	var b := where + across + up
-	var c := where + across * 1.6 + out * 4.0 + up
-	var d := where - across * 1.6 + out * 4.0 + up
-	for v: Vector3 in [a, b, c, a, c, d]:
-		_tool.add_vertex(v)
-	for v: Vector3 in [a, c, b, a, d, c]:
-		_tool.add_vertex(v)
+	_tool.set_color(Color(0, 0, 0, cut))
+	for v: Vector3 in [from * near, to * near, to * far, from * near, to * far, from * far]:
+		_tool.add_vertex(up + v)
+	for v: Vector3 in [from * near, to * far, to * near, from * near, from * far, to * far]:
+		_tool.add_vertex(up + v)
 
 
 func _furnish_hall() -> void:

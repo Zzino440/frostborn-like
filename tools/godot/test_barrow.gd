@@ -35,6 +35,8 @@ func _run() -> void:
 	_doors_and_seals()
 	await _whole_run(world, "hunter", 7)
 	await _whole_run(world, "frost", 21)
+	await _secret_and_trials(world)
+	await _depths(world)
 	Engine.time_scale = 1.0
 	print("BARROW ok" if _bad == 0 else "BARROW NO: %d" % _bad)
 	quit(1 if _bad else 0)
@@ -168,6 +170,68 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	root.get_node("Progress").king_beaten.disconnect(on_king)
 	map.queue_free()
 	await process_frame
+
+
+## Il muro crepato si sfonda; con «Ritorno» chi cade si rialza una volta, con «Digiuno» il cibo non cura.
+func _secret_and_trials(world: Node3D) -> void:
+	var trials = load("res://game/world/barrow/barrow_trials.gd")
+	for id: StringName in [&"again", &"fast", &"blood"]:
+		trials.toggle(id, true)
+	Engine.time_scale = 6.0
+	var map = _make(world, "hunter", 5)
+	_check(map.trials.size() == 3 and trials.lit.is_empty(), "le prove valgono per una discesa sola")
+	_check(_player.fasting, "  digiuno: quello che cura non si usa")
+	var with_secret: Array = map.rooms.filter(func(room) -> bool: return room.secret != null)
+	_check(not with_secret.is_empty(), "  c'è una stanza nascosta")
+	if not with_secret.is_empty():
+		var room = with_secret[0]
+		room.visible = true
+		room.process_mode = Node.PROCESS_MODE_INHERIT
+		room.secret.smash()
+		await _seconds(6.0)
+		_check(room._cover == null or not is_instance_valid(room._cover), "  sfondato il muro si vede dentro")
+	var fighting: Array = map.rooms.filter(func(room) -> bool: return room != map.hall and not room.enemies.is_empty())
+	var fight = fighting[0]
+	fight.process_mode = Node.PROCESS_MODE_INHERIT
+	var many: int = fight.alive()
+	for enemy in fight.enemies.duplicate():
+		enemy.health.damage(1.0e6)
+	await _frames(3)
+	_check(fight.alive() == many, "  ritorno: chi cade conta ancora")
+	await _seconds(4.0)
+	_check(fight.enemies.filter(func(e) -> bool: return is_instance_valid(e) and e.health.is_alive()).size() == many, "  ritorno: si rialzano")
+	map.queue_free()
+	await process_frame
+	_check(not _player.fasting, "  usciti, si mangia di nuovo")
+
+
+## Tumulo senza fondo: due piani, un aiuto scelto, poi il piano del re.
+func _depths(world: Node3D) -> void:
+	var barrows = load("res://game/world/barrow/barrow_log.gd")
+	barrows.go_deeper = true
+	var map = _make(world, "nameless", 3)
+	var depths = map.depths
+	_check(depths != null and not barrows.go_deeper and map.hall == null, "senza fondo: piano 1, senza sala del re")
+	var health: float = _player.health.max_health
+	for floor_number in [1, 4]:
+		depths.depth = floor_number
+		await _go(map._down)
+		await _seconds(1.0)
+		var view = depths.get_children()[-1] if depths.get_child_count() else null
+		_check(view != null and _player.frozen, "  piano %d finito: si sceglie" % floor_number)
+		view.chosen.emit(1)
+		view.queue_free()
+		_player.frozen = false
+		await _frames(4)
+		_check(depths.depth == floor_number + 1 and map.here == 0 and _player.global_position.y > 2.0, "  si riparte in cima alla scala del piano %d" % depths.depth)
+	_check(_player.health.max_health > health, "  l'aiuto scelto vale")
+	_check(barrows.depth_record == 4, "  il record resta")
+	_check(map.hall != null and depths.is_king_floor() and map.trials.size() == 1, "  al quinto piano c'è un re, con una regola in più")
+	map.queue_free()
+	await process_frame
+	await process_frame
+	_check(is_equal_approx(_player.health.max_health, health), "  usciti, l'aiuto finisce")
+	barrows._load({})
 
 
 func _solve(room) -> void:

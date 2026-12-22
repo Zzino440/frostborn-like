@@ -112,6 +112,23 @@ func add_daylight(where: Vector3) -> void:
 	pool.rotation_degrees.x = -90.0
 
 
+## Oltre l'uscita la scala continua a scendere, nel buio (tumulo senza fondo).
+func add_descent() -> void:
+	var top := at(exit_cell) + Vector3(0.0, 0.0, -1.0)
+	var steps := BarrowKit.piece("stairs")
+	steps.layers = 2
+	add_child(steps)
+	steps.position = top + Vector3.DOWN * LANDING
+	for side in [-1.0, 1.0]:
+		for i in 2:
+			var wall := BarrowKit.piece("wall_%d" % i)
+			wall.layers = 2
+			add_child(wall)
+			wall.position = top + Vector3(1.1 * side, -1.6, -1.0 - 2.0 * i)
+			wall.rotation_degrees.y = -90.0 * side
+	_block(top + Vector3(0.0, 0.0, -0.9), Vector3(4.0, 3.0, 1.0))
+
+
 func _read(mirrored: bool) -> void:
 	var rows := plan.split("\n", false)
 	var origin := Vector2i.ZERO
@@ -210,10 +227,20 @@ func _hide(cell: Vector2i, side: Vector2i) -> void:
 	dark.set_normal(Vector3.UP)
 	dark.set_color(Color(0, 0, 0, 0.5))
 	for hidden in cells:
-		if cells[hidden] in HIDDEN:
-			var c := at(hidden) + Vector3.UP * 2.95
-			for v: Vector3 in [Vector3(-1, 0, -1.6), Vector3(1, 0, -1.6), Vector3(1, 0, 1), Vector3(-1, 0, -1.6), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
-				dark.add_vertex(c + v)
+		if not cells[hidden] in HIDDEN:
+			continue
+		var c := at(hidden)
+		for v: Vector3 in [Vector3(-1, 3, -1.6), Vector3(1, 3, -1.6), Vector3(1, 3, 1), Vector3(-1, 3, -1.6), Vector3(1, 3, 1), Vector3(-1, 3, 1)]:
+			dark.add_vertex(c + v)
+		for way: Vector2i in [SOUTH, EAST, WEST]:       # e i fianchi, che da sud si vedrebbe dentro
+			if hidden + way == cell or cells.get(hidden + way, "") in HIDDEN:
+				continue
+			var out := Vector3(way.x, 0.0, way.y)
+			var across := out.cross(Vector3.UP)
+			var a := c + out - across
+			var b := c + out + across
+			for v: Vector3 in [a, b, b + Vector3.UP * 3, a, b + Vector3.UP * 3, a + Vector3.UP * 3, a, b + Vector3.UP * 3, b, a, a + Vector3.UP * 3, b + Vector3.UP * 3]:
+				dark.add_vertex(v)
 	_cover = MeshInstance3D.new()
 	_cover.mesh = dark.commit()
 	_cover.material_override = BarrowKit.STONE
