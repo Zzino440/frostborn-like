@@ -6,8 +6,9 @@ const BETTER := Color("#8fd6f2")
 const WORSE := Color("#e0705a")
 
 
-## Riempie `box` coi numeri di `item`, confrontati con `old` (null = niente confronto). `bag_slots`: caselle dello zaino di adesso.
-static func show(box: Control, item: ItemData, old: ItemData, bag_slots := 0) -> void:
+## Riempie `box` coi numeri di `item`, confrontati con `old` (null = niente confronto). `bag_slots`: caselle dello
+## zaino di adesso; `width` > 0: una riga sola, larga al massimo così.
+static func show(box: Control, item: ItemData, old: ItemData, bag_slots := 0, width := 0.0) -> void:
 	for child in box.get_children():
 		box.remove_child(child)
 		child.queue_free()
@@ -28,7 +29,20 @@ static func show(box: Control, item: ItemData, old: ItemData, bag_slots := 0) ->
 		_add(box, "Cura", item.heal, 0.0)
 	if item.bag_size > 0:
 		_add(box, "Caselle", item.bag_size, bag_slots)
+	if width > 0.0:
+		_fit(box, width)
 	box.visible = box.get_child_count() > 0
+
+
+## Una riga sola: le targhette che non ci stanno si saltano, i numeri interi sono nella scheda a pressione lunga.
+static func _fit(box: Control, width: float) -> void:
+	var gap := box.get_theme_constant(&"separation")
+	var used := float(-gap)
+	for chip: Label in box.get_children():
+		chip.text = chip.text.replace("Riduzione danni", "Riduzione")
+		var needed := chip.get_minimum_size().x + gap
+		chip.visible = used + needed <= width
+		used += needed if chip.visible else 0.0
 
 
 static func _add(box: Control, label: String, value: float, before: float, unit := "") -> void:

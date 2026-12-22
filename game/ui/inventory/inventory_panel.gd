@@ -13,7 +13,8 @@ const WEAR_SLOTS := {
 }
 const DOUBLE_TAP_MS := 350
 const TURN_SPEED := 0.01                ## radianti per pixel di trascinamento sul personaggio
-const DETAIL_HEIGHT := 122.0            ## scheda di un pezzo: nome, targhette, pulsante
+const DETAIL_HEIGHT := 112.0            ## scheda di un pezzo: nome, targhette, pulsante
+const FACTS_WIDTH := 490.0              ## la scheda è larga quanto la colonna: più numeri la allargherebbero
 const VIBRATE_MS := 20                  ## vibrazione breve del telefono quando si impugna o si indossa
 const SLOT_PX := 100                    ## lato massimo di una casella; si stringe se lo zaino non starebbe nello schermo
 const POWER_TIME := 0.35                ## s in cui la Forza conta fino al numero nuovo quando si cambia un pezzo
@@ -102,6 +103,7 @@ func _ready() -> void:
 	# Scheda sempre alta uguale, quanto tre righe di descrizione o i numeri di un pezzo con una riga: le caselle non cambiano misura
 	# scegliendo un oggetto, e cosa fa un cibo o uno zaino (scritto per ultimo) si legge senza la pressione lunga.
 	%Row.custom_minimum_size.y = maxf(_name.get_minimum_size().y + _description.get_line_height() * 3 + _description.get_theme_constant(&"line_spacing") * 2, DETAIL_HEIGHT)
+	%SelectRow.custom_minimum_size.y = %Row.custom_minimum_size.y
 	get_tree().root.size_changed.connect(_fit_preview)
 	_fit_preview.call_deferred()
 	visibility_changed.connect(_on_visibility_changed)
@@ -384,7 +386,7 @@ func _refresh() -> void:
 	%Facts.visible = gear
 	_description.max_lines_visible = 1 if gear else 3
 	if gear:
-		ItemFacts.show(%Facts, item, ItemTooltip.compared(item))
+		ItemFacts.show(%Facts, item, ItemTooltip.compared(item), 0, FACTS_WIDTH)
 	if _equip_selected:
 		_action.disabled = false
 		_action.text = "Togli"
@@ -492,7 +494,7 @@ func _on_visibility_changed() -> void:
 ## Caselle al lato più grande (SLOT_PX) con cui tutto il pannello sta nello schermo: uno zaino più grande aggiunge righe, e oltre
 ## 25 caselle una colonna (con 7 righe sarebbero troppo piccole per il dito).
 func _fit_slots() -> void:
-	if _slots.is_empty():
+	if _slots.is_empty() or _selecting:   # in selezione le caselle restano com'erano: il testo andato a capo si misura solo dopo
 		return
 	var big := _slots.size() > 25
 	_grid.columns = 6 if big else 5

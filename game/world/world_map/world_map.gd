@@ -352,7 +352,7 @@ func _show_resources(row: Container, place: PlaceData, side: int) -> void:
 			row.add_child(icon)
 			continue
 		var box := VBoxContainer.new()
-		box.alignment = BoxContainer.ALIGNMENT_BEGIN
+		box.custom_minimum_size.x = 104.0   # in colonna, tre per riga
 		box.add_child(icon)
 		var label := Label.new()
 		label.theme_type_variation = &"DimLabel"

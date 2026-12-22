@@ -409,10 +409,9 @@ func pin_state() -> Dictionary:
 		ready = "C'è tutto: torna al focolare"
 		if pinned.king != &"" and not Progress.has_beaten(pinned.king):
 			ready = "Prima deve cadere %s" % king_name(pinned.king)
-	var stored := SaveGame.in_chests()
-	var player := get_tree().get_first_node_in_group(&"player")
+	var stock := _stock()
 	for item in cost:
-		var have: int = int(stored.get(item.resource_path, 0)) + (player.inventory.get_item_count(item) if player else 0)
+		var have := int(stock.get(item.resource_path, 0))
 		if have < cost[item]:
 			out.merge({item = item, have = have, need = cost[item], hint = where(item)}, true)
 			return out
@@ -432,8 +431,8 @@ func pin_wanted(places: Array[PlaceData]) -> Array[ItemData]:
 	return out
 
 
-## Dove andare per un oggetto: le terre aperte che lo danno, o che danno ciò che serve a farlo; al massimo due, prima la più
-## facile, poi quella dove è più tipico (`PlaceData.resources` è in quest'ordine). Casa non conta: lì le cose non tornano.
+## Dove andare per un oggetto: la terra aperta più facile che lo dà, o quelle (al massimo due) che danno ciò che serve a farlo; a
+## pari difficoltà quella dove è più tipico (`PlaceData.resources` è in quest'ordine). Casa non conta: lì le cose non tornano.
 func places_for(item: ItemData, places: Array[PlaceData]) -> Array[PlaceData]:
 	var raw: Array[ItemData] = []
 	_seek(item, 1, _stock(), places, SEEK_STEPS, raw)
@@ -457,19 +456,27 @@ func places_to_mark(places: Array[PlaceData]) -> Array[PlaceData]:
 	return out.slice(0, MARKS)
 
 
+## I luoghi aperti che insieme danno di più: ognuno dopo il primo deve dare qualcosa che gli altri non danno.
 func _giving(items: Array[ItemData], places: Array[PlaceData]) -> Array[PlaceData]:
-	var ease := {}   # luogo → [difficoltà, quanto è tipico, posto nell'elenco]
-	for i in places.size():
-		if places[i].id == HOME or not Progress.is_open(places[i]):
-			continue
-		for item in items:
-			var typical := places[i].resources.find(item)
-			if typical >= 0:
-				ease[places[i]] = mini(ease.get(places[i], 1000000), places[i].difficulty * 10000 + typical * 100 + i)
 	var out: Array[PlaceData] = []
-	out.assign(ease.keys())
-	out.sort_custom(func(a: PlaceData, b: PlaceData) -> bool: return ease[a] < ease[b])
-	return out.slice(0, MARKS)
+	var left := items.duplicate()
+	while out.size() < MARKS:
+		var best: PlaceData
+		var best_rank := []
+		for i in places.size():
+			var place := places[i]
+			var found := left.filter(func(item: ItemData) -> bool: return item in place.resources)
+			if found.is_empty() or place.id == HOME or not Progress.is_open(place):
+				continue
+			var rank := [place.difficulty, -found.size(), place.resources.find(found[0]), i]
+			if best == null or rank < best_rank:
+				best = place
+				best_rank = rank
+		if best == null:
+			break
+		out.append(best)
+		left = left.filter(func(item: ItemData) -> bool: return not item in best.resources)
+	return out
 
 
 ## Aggiunge a `out` i grezzi per avere ancora `missing` pezzi di `item`, tolto quello che c'è in `stock`. `steps` ferma le
@@ -486,7 +493,7 @@ func _seek(item: ItemData, missing: int, stock: Dictionary, places: Array[PlaceD
 				_seek(part, need - int(stock.get(part.resource_path, 0)), stock, places, steps - 1, out)
 
 
-## Quello che si ha, fra zaino e bauli della base: path → quanti.
+## Quello che si ha, fra zaino, bauli della base, addosso e in mano (un pezzo che si porta si migliora lì): path → quanti.
 func _stock() -> Dictionary:
 	var out := SaveGame.in_chests()
 	var player := get_tree().get_first_node_in_group(&"player")
@@ -494,6 +501,9 @@ func _stock() -> Dictionary:
 		for slot: Inventory.Slot in player.inventory.slots:
 			if slot.item:
 				out[slot.item.resource_path] = int(out.get(slot.item.resource_path, 0)) + slot.quantity
+		for item: ItemData in player.equipment.worn.values() + [player.held]:
+			if item:
+				out[item.resource_path] = int(out.get(item.resource_path, 0)) + 1
 	return out
 
 

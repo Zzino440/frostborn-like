@@ -210,7 +210,8 @@ func _lint(top: Node, where: String) -> void:
 				_note(where, "testo a %d px «%s» (%s)" % [font_size, text, c.name])
 			if not clipped and not screen.encloses(rect):
 				_note(where, "fuori dallo schermo «%s» (%s)" % [text, c.name])
-			if c is Label and _cut(c, font_size):
+			var one_line: bool = c.name == &"ItemDescription" and c.max_lines_visible == 1   # un pezzo: i puntini sono voluti
+			if c is Label and not one_line and _cut(c, font_size):
 				_note(where, "testo tagliato «%s» (%s)" % [text, c.name])
 			if c is Button and c.get_minimum_size().x > rect.size.x + 1.0:
 				_note(where, "pulsante stretto «%s» (%s)" % [text, c.name])

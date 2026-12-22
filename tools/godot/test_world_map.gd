@@ -128,8 +128,8 @@ func _wanted_marks() -> void:
 	pin.ingredients.assign({plank: 2})
 	saga.pin(pin)
 	map = await _open("place_base", 1)
-	_check(map._wanted == [load("res://data/items/resources/res_wood_base.tres")] and _marked(map).front() == &"place_pine_forest" and _marked(map).size() <= 2,
-			"mancano le assi: si cerca il legno, prima il Bosco di pini (%s)" % [_marked(map)])
+	_check(map._wanted == [load("res://data/items/resources/res_wood_base.tres")] and _marked(map) == [&"place_pine_forest"],
+			"mancano le assi: si cerca il legno, nel Bosco di pini (%s)" % [_marked(map)])
 	await _close(map)
 	pin.ingredients.clear()
 	saga.pin(pin)

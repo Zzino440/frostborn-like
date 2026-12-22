@@ -497,10 +497,6 @@ func _refresh() -> void:
 	ItemFacts.show(%Facts, recipe.result, old, _player.inventory.slots.size())
 	%TrailBack.visible = not _trail.is_empty() and not _crafting
 	%TrailBack.text = "" if _trail.is_empty() else "Torna a: %s" % _trail[-1].result.display_name
-	for child in %Ingredients.get_children():
-		child.queue_free()
-	for item in recipe.ingredients:
-		_add_ingredient(recipe, item, int(stored.get(item, 0)))
 	%Note.text = "\n".join(_notes(recipe, stored))
 	%Note.visible = %Note.text != ""
 	var closed := why_closed(recipe)
@@ -508,6 +504,10 @@ func _refresh() -> void:
 	_craft.disabled = closed != "" or check != Crafting.Check.OK
 	_craft.text = closed if closed != "" else ("Migliora" if upgrade and check == Crafting.Check.OK else CRAFT_TEXT[check])
 	_show_amount(recipe)
+	for child in %Ingredients.get_children():
+		child.queue_free()
+	for item in recipe.ingredients:
+		_add_ingredient(recipe, item, int(stored.get(item, 0)))
 	_show_pin()
 
 
@@ -571,9 +571,9 @@ func _compared(recipe: RecipeData) -> ItemData:
 
 
 ## Ingrediente: casella con l'icona e «posseduti/richiesti» in basso a destra, rosso se non bastano; sotto, quanti stanno nei
-## bauli o se è il pezzo che ha addosso. Tenendola premuta si apre la scheda dell'oggetto (ItemSlot), come nello Zaino.
+## bauli o se è il pezzo che ha addosso. Facendone più di uno, quanti ne servono in tutto. Tenendola premuta si apre la scheda dell'oggetto (ItemSlot), come nello Zaino.
 func _add_ingredient(recipe: RecipeData, item: ItemData, in_chests: int) -> void:
-	var need: int = recipe.ingredients[item]
+	var need: int = recipe.ingredients[item] * (1 if _crafting else _amount)
 	var worn := item.kind != ItemData.Kind.RESOURCE and Crafting.uses_worn(recipe, _player)
 	var have: int = need if worn else _player.inventory.get_item_count(item) + in_chests
 	var box := VBoxContainer.new()

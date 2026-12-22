@@ -206,6 +206,9 @@ func _upgrades() -> void:
 	var rest: Dictionary = bracers.ingredients.duplicate()
 	rest.erase(old)
 	_bag(rest)
+	root.get_node("Saga").pin(bracers)
+	_check(root.get_node("Saga").pin_state().item == null, "segnati: i guanti addosso contano, non manca niente")
+	root.get_node("Saga").pin(null)
 	_check(crafting.craft_for(bracers, _player), "guanti borchiati: si fanno col paio che si ha addosso")
 	_check(_player.equipment.get_item(old.slot) == bracers.result and _player.inventory.get_item_count(old) == 0 and _used() == 0,
 			"il paio vecchio è diventato quello nuovo, materiali finiti")
