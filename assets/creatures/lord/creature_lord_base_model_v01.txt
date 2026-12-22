@@ -1,0 +1,21 @@
+DA APPROVARE: candidato del 2026-12-22, fatto in autonomia.
+Origine: concept art/concept/creatures/lord/creature_lord_base_concept_v01.png
+Modello: Meshy via API, 31 crediti col concept: forma low poly a quad 10 (task 01a29b2a-7b09-71d0-872e-f204ad6a6cfe),
+  texture PBR 2048 10 (01a29b2b-d32d-7265-9e6d-67b511643c3a), rig bipede con dita 5 (01a29b2e-eca4-73d1-9c23-48052ced3121).
+  I task scadono il 2026-12-25: rig e mappe a 2048 (servono solo per rifare i colori) vanno scaricati prima, in art/blender/.
+Finitura, tutta senza crediti:
+  1. tools/blender/prep_creature.py --height 2.7 (la texture torna con le normali a facce piatte: qui si lisciano)
+  2. tools/glb_textures.py --tex 1024, poi il rig su Meshy
+  3. tools/rig_lord.py (il rig automatico non aveva i gomiti: ossa delle braccia e pesi rifatti, ghiaccio in una mesh a parte)
+  4. tools/lord_looks.py (brina, occhi, crepe e i tre aspetti: colori e mappa della luce)
+Risultato: 8.889 tris (corpo 7.947 + ghiaccio 942), 65 ossa, 2,70 m, texture 1024 (colore, ORM, normal, luce), 1,1 MB.
+Import: retarget/bone_map = quello del draugr (mixamo_bone_map.tres), fix_silhouette solo su tronco, collo, testa e gambe.
+Aspetti, stesso modello e stesse texture ORM, normal e luce:
+  gelo = il modello com'è (lord.tscn): pelliccia scura con la brina, cristalli, luce azzurra.
+  neve = creature_lord_snow_v01.tres (lord_snow.tscn): pellicce bianche, luce più chiara.
+  vento = creature_lord_wind_v01.tres (lord_wind.tscn): grigio-azzurro, mantello strappato (soglia di trasparenza), senza cristalli.
+Clip: creature_lord_base_clips_v01.tres (fermo, camminata e corsa dei pacchetti Human, più la morte pesante
+  creature_lord_base_death_v01.tres) e colpo a due pugni creature_lord_base_smash_v01.tres: 2,5 s, impatto a 1,35 s
+  (EnemyData.windup). Morte e colpo cotti da tools/godot/bake_heavy_clips.gd (lord_smash, lord_death).
+  Sullo scheletro vanno anche i colpi di assets/third_party/human_pack/ (provati strike_attack2h02 e strike_chop02).
+Prova: tools/godot/test_lord.gd (LORD ok).

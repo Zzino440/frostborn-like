@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("2")
 damage = 46.0
-reach = 2.4
+reach = 2.0
 arc_deg = 90.0
 lunge = 0.0
 hitstop = 0.0
@@ -22,13 +22,13 @@ rank = 0
 fame = 70
 biped = false
 max_health = 320.0
-bar_height = 2.0
+bar_height = 1.75
 speed = 3.4
 detect_range = 10.0
 leash_range = 25.0
 attack = SubResource("blow")
 attack_interval = 2.6
-windup = 0.5
+windup = 0.98
 drops = Dictionary[ExtResource("6"), int]({
 ExtResource("d0"): 2,
 ExtResource("d1"): 2

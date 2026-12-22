@@ -1,0 +1,18 @@
+DA APPROVARE: candidato del 2026-12-22, fatto in autonomia.
+Origine: concept art/concept/creatures/bear/creature_bear_base_concept_v01.png
+Modello: Meshy via API, 46 crediti coi due concept: forma low poly a quad 10 (task 01a29b2a-8e5d-753f-9bf0-78608854832a),
+  texture PBR 2048 10 (01a29b2b-df3b-75fd-ba45-6cab8978d98c), rig quadrupede con camminata e corsa 5
+  (01a29b2f-08cb-76d1-9a6a-f279dfb95616), tre clip della serie leopardo 9 (01a29b31-bef6-7497-a244-1883e9e8fcfb).
+  I task scadono il 2026-12-25: chi vuole tenere i file grezzi li scarica prima, in art/blender/.
+Finitura, tutta senza crediti:
+  1. tools/blender/prep_creature.py --scale 1.9 --turn -90 (normali lisciate, muso verso +Z: il rig lo vuole così)
+  2. tools/glb_textures.py --tex 1024, poi il rig su Meshy
+  3. tools/glb_merge_clips.py rig_walking.glb <uscita> rig_running.glb anim.glb --name Walking=bear_walk Running=bear_run
+     leopard_idle=bear_idle leopard_dead=bear_dead leopard_roar_start=bear_rear_slam
+     --soften bear_run=0.62:1.45:-0.03 --drop bear_dead=0.13:1.05:1.35 --tint 1,0.9,0.76
+     (galoppo reso pesante, corpo che arriva a terra, colore scaldato verso il concept)
+Risultato: 8.182 tris, 52 ossa, 1,90 m dal muso alla coda, ~1,3 m al garrese, texture 1024 (colore, ORM, normal), 1,1 MB.
+Clip: bear_idle 2,0 s, bear_walk 0,67 s (~1,5 m/s), bear_run 0,54 s (~4,1 m/s), bear_dead 1,83 s, bear_rear_slam 0,67 s
+  (materia prima del colpo). Zampata: creature_bear_base_slam_v01.tres, 1,9 s, impatto a 0,98 s (EnemyData.windup),
+  cotta da tools/godot/bake_heavy_clips.gd (bear_slam): si alza sulle zampe dietro e cala quelle davanti.
+Prova: tools/godot/test_bear.gd (BEAR ok).
