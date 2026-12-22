@@ -1,5 +1,5 @@
-"""Cristalli di gelo: i gruppi del minerale di ferro con le punte affilate, ridipinti di ghiaccio e con aghi sottili in
-più, e la roccia innevata.
+"""Cristalli di gelo: i gruppi del minerale di ferro con le punte affilate, ridipinti di ghiaccio, e la roccia innevata.
+Prismi grossi e basta: aghi sottili in più (provati e tolti) da lontano facevano sembrare il gruppo un ciuffo d'erba blu.
 
 Uso (Blender headless), dalla radice del progetto:
   blender --background --factory-startup --python tools/blender/make_frost.py -- [--icon <modello_per_icona.glb>]
@@ -24,15 +24,18 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from atlas_paint import noise as noise3  # noqa: E402
+
 IRON = "assets/environment/ores/iron/ore_iron_{}_model_v01.glb"
 STONE = "assets/environment/rocks/limestone/rock_limestone_base_model_v03.glb"
 ORES, ROCKS = "assets/environment/ores/frost", "assets/environment/rocks/frost"
-SIDE_UV = (0.372, 0.497, 0.150, 0.482)    # u0, u1, v0, v1: faccetta alta coi bordi chiari, per i lati degli aghi
-NEEDLES = {"base": (10, 5), "small": (5, 4)}      # quanti, lati
-IRON_FACES = {"base": 0.62, "small": 1.0}         # quota di facce tenute del gruppo del ferro
-DEEP = (0.06, 0.22, 0.44)                 # colore dei vertici alla base (lineare): il ghiaccio è più blu in fondo
+IRON_FACES = {"base": 0.75, "small": 1.0}         # quota di facce tenute del gruppo del ferro
+DEEP = (0.05, 0.17, 0.35)                 # colore dei vertici alla base (lineare): il ghiaccio è più blu in fondo
+ASIDE = (0.34, 0.50, 0.66)                # faccette che guardano di lato: più scure e più blu; in alto e in punta restano chiare
 TIPS = ((0.0, -0.01, 0.50), (-0.13, -0.20, 0.29), (-0.17, 0.08, 0.31), (0.17, 0.19, 0.35), (0.17, -0.10, 0.25))  # cime
-PINCH_FROM, PINCH, STRETCH = 0.50, 0.80, 0.16      # da dove si stringe ogni cristallo, quanto, e di quanto si allunga
+PINCH_FROM, PINCH, STRETCH = 0.50, 0.80, 0.14      # da dove si stringe ogni cristallo, quanto, e di quanto si allunga
+BLUNT = 2.6                               # più alto = prisma grosso con la punta corta, più basso = lama
 SHARDS = (((0, 0, 0), 4, 0, 1.0, 0.185), ((0.10, 0.02, 0.17), 30, 20, 0.62, 0.115),        # icona: piede, inclinazione,
           ((-0.09, -0.05, 0.14), 34, 200, 0.55, 0.105), ((0.02, -0.12, 0.10), 38, 285, 0.40, 0.085))      # giro, lunghezza, raggio
 NECK = 0.72                               # dove comincia la punta di ogni scheggia dell'icona (0-1)
@@ -95,16 +98,20 @@ def blur(data: np.ndarray, times: int) -> np.ndarray:
     return data
 
 
-def shards(size: int, count: int) -> tuple:
-    """Celle di Voronoi: (crepe dritte tra una e l'altra 0..1, tono di ogni cella 0..1)."""
-    spots, tones = (np.random.rand(*shape).astype(np.float32) for shape in ((count, 2), (count,)))
-    spots *= size
-    ys, xs = np.mgrid[0:size, 0:size].astype(np.float32)
-    away = np.stack([np.hypot(xs - s[0], (ys - s[1]) * 0.55) for s in spots])
-    order = np.argsort(away, axis=0)[:2]
-    first, second = np.take_along_axis(away, order, axis=0)
-    strength = (tones[order[0]] + tones[order[1]]) % 1.0        # ogni crepa ha la sua forza, qualcuna non si vede
-    return (1 - smoothstep(0.6, 2.4, second - first)) * smoothstep(0.25, 0.9, strength), tones[order[0]]
+def shards(xs: np.ndarray, ys: np.ndarray, area: tuple, count: int, thin: float) -> tuple:
+    """Celle di Voronoi più lunghe che larghe su un'area (larga, alta): (crepe dritte tra una e l'altra 0..1, tono di
+    ogni cella 0..1). `thin` = larghezza delle crepe, nella misura di xs e ys."""
+    spots, tones = np.random.rand(count, 2) * area, np.random.rand(count).astype(np.float32)
+    first, second = np.full(xs.shape, 1e9, dtype=np.float32), np.full(xs.shape, 1e9, dtype=np.float32)
+    tone, other = np.zeros(xs.shape, dtype=np.float32), np.zeros(xs.shape, dtype=np.float32)
+    for (x, y), t in zip(spots, tones):
+        away = np.hypot(xs - x, (ys - y) * 0.55).astype(np.float32)
+        nearest, next_one = away < first, (away >= first) & (away < second)
+        second[nearest], other[nearest] = first[nearest], tone[nearest]
+        first[nearest], tone[nearest] = away[nearest], t
+        second[next_one], other[next_one] = away[next_one], t
+    strength = (tone + other) % 1.0        # ogni crepa ha la sua forza, qualcuna non si vede
+    return (1 - smoothstep(thin * 0.25, thin, second - first)) * smoothstep(0.25, 0.9, strength), tone
 
 
 mix = lambda a, b, k: a * (1 - k[..., None]) + np.array(b, dtype=np.float32) * k[..., None]
@@ -116,10 +123,11 @@ light = iron["color"] @ np.array((0.3, 0.59, 0.11), dtype=np.float32)
 crystal = smoothstep(0.12, 0.3, blur(iron["orm"][..., 2], 1))        # metallo = faccette; ruggine e pietra sotto
 edge = smoothstep(0.42, 0.62, light) * crystal
 cloud = noise(size, 5) * 0.6 + noise(size, 14) * 0.4
-ice = mix(np.full((size, size, 3), (0.50, 0.76, 0.89), dtype=np.float32), (0.74, 0.91, 0.97), np.clip(0.5 + 0.8 * cloud, 0, 1))
-veins, planes = shards(size, 70)                                     # lastre e crepe dritte dentro il ghiaccio
-ice = ice * (0.82 + 0.22 * planes[..., None])
-ice = mix(ice, (0.95, 0.99, 1.0), veins * 0.6)
+ice = mix(np.full((size, size, 3), (0.36, 0.63, 0.79), dtype=np.float32), (0.60, 0.83, 0.92), np.clip(0.5 + 0.8 * cloud, 0, 1))
+rows, cols = np.mgrid[0:size, 0:size].astype(np.float32)
+veins, planes = shards(cols, rows, (size, size), 70, 2.4)            # lastre e crepe dritte dentro il ghiaccio
+ice = ice * (0.76 + 0.32 * planes[..., None])
+ice = mix(ice, (0.88, 0.96, 1.0), veins * 0.45)
 ice = mix(ice, (0.95, 0.99, 1.0), edge)
 rime = np.full((size, size, 3), (0.80, 0.89, 0.95), dtype=np.float32) * (0.92 + 0.12 * cloud[..., None])
 ice = ice * crystal[..., None] + rime * (1 - crystal[..., None])
@@ -127,39 +135,11 @@ ice *= 1 + 0.9 * (light - blur(light, 6))[..., None] * (1 - edge[..., None])    
 save(f"{ORES}/ore_frost_albedo_v01.png", ice)
 rough = 0.20 * crystal + 0.85 * (1 - crystal) + 0.12 * veins * crystal
 save(f"{ORES}/ore_frost_orm_v01.png", np.dstack([np.ones_like(rough), rough, np.zeros_like(rough)]))
-glow = crystal * (0.35 + 0.65 * planes) * (1 - 0.5 * edge) + 0.15 * (1 - crystal)
+glow = crystal * (0.22 + 0.48 * planes) + 0.5 * edge + 0.10 * (1 - crystal)     # la luce sta sugli spigoli, non sbianca le facce
 save(f"{ORES}/ore_frost_glow_v01.png", np.dstack([glow] * 3))
 
 
-# --- Gruppi: cristalli del ferro più gli aghi -----------------------------------------------------------------------
-def needles(bm: bmesh.types.BMesh, kind: str) -> None:
-    uv = bm.loops.layers.uv.active
-    count, sides = NEEDLES[kind]
-    u0, u1, v0, v1 = SIDE_UV
-    for n in range(count):
-        angle = 2 * math.pi * (n + rng.uniform(-0.25, 0.25)) / count
-        lean = math.radians(rng.choice((24, 38, 52)) + rng.uniform(-6, 6))
-        length = rng.uniform(0.30, 0.44) * (1.12 - lean * 0.35)
-        radius = length * rng.uniform(0.075, 0.105)
-        along = Vector((math.sin(lean) * math.cos(angle), math.sin(lean) * math.sin(angle), math.cos(lean)))
-        foot = Vector((math.cos(angle) * 0.075, math.sin(angle) * 0.075, 0.05))
-        a = along.orthogonal().normalized()
-        b = along.cross(a)
-        spin = rng.uniform(0, 6.28)
-        ring = [a * math.cos(spin + 2 * math.pi * k / sides) + b * math.sin(spin + 2 * math.pi * k / sides) for k in range(sides)]
-        low = [bm.verts.new(foot + r * radius * 0.82) for r in ring]
-        neck = [bm.verts.new(foot + along * length * rng.uniform(0.60, 0.72) + r * radius) for r in ring]
-        tip = bm.verts.new(foot + along * length + a * radius * rng.uniform(-0.3, 0.3))
-        for k in range(sides):
-            m = (k + 1) % sides
-            side = bm.faces.new((low[k], low[m], neck[m], neck[k]))
-            top = bm.faces.new((neck[k], neck[m], tip))
-            for loop, at in zip(side.loops, ((u0, v0), (u1, v0), (u1, v1 - 0.10), (u0, v1 - 0.10))):
-                loop[uv].uv = at
-            for loop, at in zip(top.loops, ((u0, v1 - 0.10), (u1, v1 - 0.10), ((u0 + u1) / 2, v1))):
-                loop[uv].uv = at
-
-
+# --- Gruppi: i cristalli del ferro ----------------------------------------------------------------------------------
 def sharpen(bm: bmesh.types.BMesh) -> None:
     """Affila i cristalli: ognuno si stringe e si allunga verso la cima, lungo il proprio asse. Vale uguale per i due
     gruppi, che sono lo stesso pezzo con più o meno facce."""
@@ -180,7 +160,7 @@ def sharpen(bm: bmesh.types.BMesh) -> None:
         _, foot, along, length, t = best
         k = min(1.0, max(0.0, (t / length - PINCH_FROM) / (1 - PINCH_FROM)))
         side = vert.co - foot - along * t
-        vert.co = foot + along * (t + STRETCH * length * k * k) + side * (1 - PINCH * k ** 1.3)
+        vert.co = foot + along * (t + STRETCH * length * k * k) + side * (1 - PINCH * k ** BLUNT)
 
 
 def decimated(bm: bmesh.types.BMesh, ratio: float) -> bmesh.types.BMesh:
@@ -202,8 +182,7 @@ def cluster(kind: str) -> bpy.types.Mesh:
     if IRON_FACES[kind] < 1:
         bm = decimated(bm, IRON_FACES[kind])
     sharpen(bm)
-    needles(bm, kind)
-    return finish(bm, 0.06, 0.48)
+    return finish(bm, 0.06, 0.46, True)
 
 
 def shard_piece() -> bpy.types.Mesh:
@@ -233,33 +212,49 @@ def shard_piece() -> bpy.types.Mesh:
 
 
 def paint_shard(size: int = 768) -> np.ndarray:
-    """Ghiaccio per l'icona: blu in fondo e chiaro in punta, bordi bianchi, lastre e crepe dentro, brina alla base."""
+    """Ghiaccio per l'icona: blu in fondo e chiaro in punta, spigoli chiari scheggiati, lastre e crepe dentro, brina alla
+    base. Tutto si misura sul pezzo (metri) e non sulla texture: sulle facce lunghe le lastre diventavano strisce."""
     ys, xs = (np.mgrid[0:size, 0:size] + 0.5) / size
     col, row = np.floor(xs * 6), np.floor(ys * len(SHARDS))
     s, v = xs * 6 - col, ys * len(SHARDS) - row
-    veins, planes = shards(size, 90)
-    fine, chips = shards(size, 260)
-    data = mix(np.full((size, size, 3), (0.11, 0.27, 0.42), dtype=np.float32), (0.27, 0.53, 0.68), smoothstep(0.05, 0.55, v))
-    data = mix(data, (0.60, 0.82, 0.90), smoothstep(0.5, 1.0, v))
-    data *= (0.62 + 0.46 * planes + 0.26 * chips + 0.08 * ((col * 5 + row * 3) % 4 - 1.5) / 1.5)[..., None]
-    data = mix(data, (0.86, 0.96, 1.0), np.clip(veins * 0.6 + fine * 0.3, 0, 1))
+    long, wide = (np.array([shard[k] for shard in SHARDS])[row.astype(int)] for k in (3, 4))
+    shut = np.where(v > NECK, (1 - v) / (1 - NECK), np.minimum(1.0, v / 0.1))      # la faccia si chiude in punta e al piede
+    x, y = (s - 0.5) * wide * shut, v * long
+    spot = np.dstack([x, y, col * 3.7 + row * 29.0]).astype(np.float32)
+    apart_x, apart_y = x + 0.12 + col * 0.24, y + row * 1.1                            # ogni faccia in un posto suo
+    area = (1.44, 1.1 * len(SHARDS))
+    veins, planes = shards(apart_x, apart_y, area, 220, 0.0042)
+    fine, chips = shards(apart_x, apart_y, area, 640, 0.0028)
+    data = mix(np.full((size, size, 3), (0.105, 0.245, 0.375), dtype=np.float32), (0.255, 0.485, 0.620), smoothstep(0.05, 0.55, v))
+    data = mix(data, (0.550, 0.745, 0.820), smoothstep(0.5, 1.0, v))
+    data *= (0.66 + 0.40 * planes + 0.20 * chips + 0.08 * ((col * 5 + row * 3) % 4 - 1.5) / 1.5)[..., None]
+    data = mix(data, (0.80, 0.90, 0.94), np.clip(veins * 0.55 + fine * 0.22, 0, 1))
     half = np.where(v > NECK, 0.5 * (1 - (v - NECK) / (1 - NECK)), 0.5)      # mezza larghezza della faccia a quell'altezza
-    grain = noise(size, 40) * 0.5 + noise(size, 90) * 0.5
-    rim = np.maximum(1 - smoothstep(0.004, 0.034, half - np.abs(s - 0.5) + grain * 0.03),       # spigoli scheggiati
-                     1 - smoothstep(0.002, 0.009, np.abs(v - NECK) + grain * 0.008))
-    data = mix(data, (0.86, 0.95, 0.99), rim * 0.62)
-    return mix(data, (0.80, 0.90, 0.96), smoothstep(0.30, 0.02, v + grain * 0.22) * 0.8)
+    grain, chip = noise3(spot, 190, 46, 2), noise3(spot, 70, 44, 2) - 0.5
+    rim = np.maximum(1 - smoothstep(0.004, 0.038, half - np.abs(s - 0.5) + chip * 0.08),       # spigoli scheggiati
+                     1 - smoothstep(0.002, 0.010, np.abs(v - NECK) + chip * 0.020))
+    data = mix(data, (0.80, 0.90, 0.94), rim * 0.58) * (0.91 + 0.18 * grain)[..., None]
+    rime = smoothstep(0.52, 0.72, noise3(spot, 24, 47, 3) + 0.34 * smoothstep(0.36, 0.0, v)
+                      + 0.12 * (1 - smoothstep(0.0, 0.16, half - np.abs(s - 0.5))) + 0.22 * (grain - 0.5))
+    return mix(data, (0.70, 0.81, 0.87), rime * (0.15 + 0.60 * grain))
 
 
-def finish(bm: bmesh.types.BMesh, low: float, high: float) -> bpy.types.Mesh:
-    """Triangoli, facce piatte e colore dei vertici: blu da `low`, pieno da `high` (altezze in metri)."""
+def finish(bm: bmesh.types.BMesh, low: float, high: float, faceted: bool = False) -> bpy.types.Mesh:
+    """Triangoli, facce piatte e colore dei vertici: blu da `low`, pieno da `high` (altezze in metri). Con `faceted` le
+    faccette di lato sono più scure di quelle che guardano in su, ognuna col suo tono: il gruppo si legge anche da lontano."""
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bm.normal_update()
     color = bm.loops.layers.float_color.new("Col")
     for face in bm.faces:
         face.smooth = False
+        up = min(1.0, max(0.0, (face.normal.z + 0.05) / 0.80)) ** 1.5 if faceted else 1.0
+        # il tono dipende dal verso della faccetta, non dal triangolo: i due triangoli di un lato restano uguali
+        turn = math.atan2(face.normal.y, face.normal.x)
+        tone = 0.90 + 0.14 * math.sin(turn * 3 + 1.0) * math.cos(turn * 2) if faceted else 1.0
         for loop in face.loops:
-            k = min(1.0, max(0.0, (loop.vert.co.z - low) / (high - low))) ** 0.8
-            loop[color] = (*[d + (1 - d) * k for d in DEEP], 1.0)
+            k = min(1.0, max(0.0, (loop.vert.co.z - low) / (high - low)))
+            clear = up + (1 - up) * 0.85 * k ** 2.5
+            loop[color] = (*[min(1.0, (d + (1 - d) * k ** 0.8) * (s + (1 - s) * clear) * tone) for d, s in zip(DEEP, ASIDE)], 1.0)
     mesh = bpy.data.meshes.new("Crystals")
     bm.to_mesh(mesh)
     bm.free()
@@ -275,7 +270,7 @@ def material(name: str, color: str = "", glowing: str = "", power: float = 0.0) 
     if color:
         nodes, links = made.node_tree.nodes, made.node_tree.links
         shader = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-        shader.inputs["Roughness"].default_value = 0.22
+        shader.inputs["Roughness"].default_value = 0.34
         for path, socket in ((color, "Base Color"), (glowing, "Emission Color")):
             image = nodes.new("ShaderNodeTexImage")
             image.image = bpy.data.images.load(os.path.abspath(path))
@@ -311,7 +306,7 @@ for kind in ("base", "small"):
 if icon_path:
     painted = os.path.splitext(icon_path)[0] + "_albedo.png"
     save(painted, paint_shard())
-    export(icon_path, [("Shard", shard_piece(), material("ice", painted, painted, 0.10))])
+    export(icon_path, [("Shard", shard_piece(), material("ice", painted, painted, 0.05))])
 
 # --- Calcare con la neve dove guarda in su -------------------------------------------------------------------------
 rng.seed(5)                 # le rocce escono uguali con o senza --icon
@@ -353,11 +348,15 @@ for _ in range(6):          # margini delle isole
         layer[:] = np.where(weight > 0, layer, spread / np.maximum(around, 1))
     weight = np.maximum(weight, (around > 0).astype(np.float32))
 rough_edge = noise(size, 26) * 0.5 + noise(size, 60) * 0.5
+drift = noise(size, 7) * 0.6 + noise(size, 16) * 0.4                 # macchie larghe: dove la neve è sottile spunta la pietra
 grey = stone["color"] @ np.array((0.3, 0.59, 0.11), dtype=np.float32)
-snow = smoothstep(0.44, 0.62, up + rough_edge * 0.14 - (grey - blur(grey, 8)) * 0.5)
+relief = grey - blur(grey, 8)
+snow = smoothstep(0.46, 0.60, up + rough_edge * 0.24 + drift * 0.30 - relief * 1.5)
 cold = (stone["color"] * 0.55 + grey[..., None] * 0.45) * np.array((0.88, 0.99, 1.10), dtype=np.float32)
 cold = mix(cold, (0.70, 0.86, 0.95), 0.55 * smoothstep(0.15, 0.85, near + rough_edge * 0.25))     # brina attorno ai cristalli
-white = np.full((size, size, 3), (0.80, 0.85, 0.91), dtype=np.float32) * (1 + 0.05 * noise(size, 8) + 0.03 * rough_edge)[..., None]
+white = mix(np.full((size, size, 3), (0.80, 0.85, 0.91), dtype=np.float32), (0.60, 0.69, 0.79),     # avvallamenti azzurri
+            0.75 * smoothstep(0.05, 0.70, noise(size, 12) * 0.7 - drift * 0.4 + rough_edge * 0.3))
+white *= (1 + 0.06 * rough_edge + 1.1 * relief)[..., None]          # sotto la neve si legge ancora la pietra
 save(f"{ROCKS}/rock_frost_albedo_v01.png", cold * (1 - snow[..., None]) + white * snow[..., None])
 
 
