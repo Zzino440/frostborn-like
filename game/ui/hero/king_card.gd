@@ -94,7 +94,8 @@ func refresh() -> void:
 		_text.text = _where()
 	else:
 		_title.text = "Un re più lontano"
-		_text.text = "%s: si apre quando ne saranno caduti %d." % [_barrow.title, _barrow.kings_needed]
+		_text.text = "%s: si apre quando %s." % [_barrow.title,
+				"cade il primo re" if _barrow.kings_needed == 1 else "ne saranno caduti %d" % _barrow.kings_needed]
 
 
 ## Dove aspetta, quanti sigilli servono ancora per la sua porta e cosa lascia.

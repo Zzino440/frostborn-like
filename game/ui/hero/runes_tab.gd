@@ -3,6 +3,7 @@ extends VBoxContainer
 ## da incidere, o quella toccata nella fila. «Rincidi» le fa tornare tutte da scegliere, gratis, ma solo nella base.
 
 const AETT_NAMES := ["Freyr", "Hagall", "Týr"]
+const AMONG := ["", "è rimasta una famiglia sola", "scegline una fra queste due", "scegline una fra queste tre"]   ## per famiglie non finite
 
 var _player: Node
 var _branches: Array[RuneBranch] = []
@@ -79,10 +80,8 @@ func refresh() -> void:
 
 func _status_text() -> String:
 	var points: int = Progress.rune_points()
-	if points == 1:
-		return "Hai una runa da incidere: scegline una fra queste tre"
-	if points > 1:
-		return "Hai %d rune da incidere: scegline una fra queste tre" % points
+	if points > 0:
+		return "Hai %s da incidere: %s" % ["una runa" if points == 1 else "%d rune" % points, AMONG[Progress.choices().size()]]
 	if Progress.choices().is_empty():
 		return "Le hai incise tutte: nessuno, da vivo, ne ha portate tante"
 	return "La prossima runa arriva al livello %d, o quando cade un re dei tumuli" % Progress.next_rune_level()

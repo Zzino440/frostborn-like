@@ -44,9 +44,11 @@ var songs: Array[StringName] = []       ## galdr imparati
 var slots: Array[StringName] = [&"", &""]   ## galdr sui pulsanti
 var gifts: Array[StringName] = []       ## doni presi ai re
 var kings: Array[StringName] = []       ## re dei tumuli abbattuti, nell'ordine
-var chosen_name := "":                  ## il nome che il giocatore si dà a saga finita ("" = non ancora)
+var chosen_name: String:                ## il nome che il giocatore si dà a saga finita ("" = non ancora); si salva da sé
+	get:
+		return _name
 	set(value):
-		chosen_name = value.strip_edges().left(NAME_MAX)
+		_name = _trimmed(value)
 		SaveGame.save_soon()
 		changed.emit()
 var seals := {}                         ## anello (PlaceData.Difficulty) → sigilli che si hanno; non stanno nello zaino, non si perdono
@@ -55,6 +57,7 @@ var firsts := {}                        ## prime volte già premiate: chiave →
 var _runes: Array[RuneData] = []        ## tutte, per famiglia e ordine
 var _songs: Array[GaldrData] = []
 var _gifts: Array[GiftData] = []
+var _name := ""
 var _sums := {}                         ## StatModifier.Stat → somma di livello, rune e doni
 var _effects := RuneEffects.new()       ## quello che rune e doni fanno oltre alle statistiche
 
@@ -172,7 +175,7 @@ func runes_earned() -> int:
 
 
 func _runes_by(at: int) -> int:
-	return maxi((mini(at, GROWING) - FIRST_RUNE) / 2 + 1, 0) + maxi(at - GROWING, 0)
+	return maxi(mini(at, GROWING) - FIRST_RUNE + 2, 0) / 2 + maxi(at - GROWING, 0)   # il +2 prima di dividere: -1 / 2 fa 0, e ne darebbe una al 2
 
 
 ## Il livello che dà la prossima runa.
@@ -437,8 +440,13 @@ func _load(saved: Dictionary) -> void:
 	if saved_firsts is Array:
 		for key in saved_firsts:
 			firsts[str(key)] = true
+	_name = _trimmed(str(saved.get("name", "")))   # non dal setter: leggere un salvataggio non deve farne scrivere un altro
 	_recount()
-	chosen_name = str(saved.get("name", ""))   # per ultimo: è lui ad avvisare che è cambiato tutto
+	changed.emit()
+
+
+func _trimmed(text: String) -> String:
+	return text.strip_edges().left(NAME_MAX).strip_edges()
 
 
 func _known(ids: Variant, among: Array) -> Array[StringName]:

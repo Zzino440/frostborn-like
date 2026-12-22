@@ -72,10 +72,18 @@ func refresh() -> void:
 		_slots[i].theme_type_variation = &"SlotSelected" if open and i == _picked else &"Slot"
 		_slots[i].icon = song.icon if song else null
 		_slot_names[i].text = song.title if song else "Libera" if open else "Chiusa"
-		_slot_notes[i].text = "Tocca un canto per metterlo qui" if open and i == _picked else "" if open else "Si apre quando cade il primo re dei tumuli"
+		_slot_notes[i].text = _note(i, open)
 		_slot_notes[i].visible = _slot_notes[i].text != ""
 	for card in _cards:
 		card.refresh()
+
+
+func _note(index: int, open: bool) -> String:
+	if not open:
+		return "Si apre quando cade il primo re dei tumuli"
+	if index != _picked:
+		return ""
+	return "I canti si imparano davanti alle loro pietre" if Progress.songs.is_empty() else "Tocca un canto per metterlo qui"
 
 
 func _choose(song: GaldrData) -> void:

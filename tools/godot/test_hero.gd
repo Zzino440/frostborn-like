@@ -27,6 +27,8 @@ func _run() -> void:
 	DirAccess.remove_absolute(SAVE)
 	root.size = Vector2i(1280, 720)
 	_epithets()
+	_schedule()
+	_lend_songs()
 	change_scene_to_file("res://game/main/main.tscn")
 	while current_scene == null:
 		await process_frame
@@ -49,16 +51,35 @@ func _epithets() -> void:
 	_progress._load({"level": 1})
 	_check(_progress.epithet() == "Senza nome", "si comincia Senza nome")
 	_check(_progress.epithet(7) == "Spaccalegna" and _progress.epithet(24) == "Flagello dei re", "il soprannome cambia coi livelli")
-	_progress._load({"level": 25, "name": "  Ásta Mano di Ferro la Lunga  "})
+	_progress._load({"level": 25})
+	_progress.chosen_name = "  Ásta Mano di Ferro la Lunga  "
 	_check(_progress.epithet() == "Ásta Mano di Ferro", "il nome scelto prende il suo posto, tagliato a %d lettere (%s)" % [_progress.NAME_MAX, _progress.epithet()])
 	_check(_progress._save().name == _progress.chosen_name, "il nome scelto sta nel salvataggio")
+	var timer: Timer = root.get_node("SaveGame")._timer
+	_check(not timer.is_stopped(), "scelto il nome si salva")
+	timer.stop()
+	_progress._load({"level": 25, "name": "Ásta"})
+	_check(_progress.epithet() == "Ásta" and timer.is_stopped(), "letto da un salvataggio resta, senza farne scrivere un altro")
 	_progress._load({})
 	_check(_progress.chosen_name == "", "partita nuova: di nuovo senza nome")
+
+
+## Rune per livello: 3, 5, 7… fino al 25, poi una a livello.
+func _schedule() -> void:
+	var given := []
+	for level in range(1, 28):
+		_progress._load({"level": level})
+		if _progress.rune_points() > (given.size() if level > 1 else 0):
+			given.append(level)
+	_check(given == [3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 26, 27], "una runa ai livelli %s" % [given])
+	_progress._load({"level": 1})
+	_check(_progress.next_rune_level() == 3, "la prima arriva al 3")
 
 
 func _fame_and_level() -> void:
 	var bar: Node = _hud.get_node("%FameBar")
 	_progress._load({"level": 2})
+	_check(_hud.get_node("%Hero").get_children().all(func(dot: Node) -> bool: return dot.get("count") in [null, 0]), "al livello 2 niente da scegliere, niente pallino")
 	_progress.add(10)
 	_progress.add(14, "Prima volta: Piccone")
 	_check(bar.get_node("%Gain").text == "+24" and bar.get_node("%Reason").text == "Prima volta: Piccone", "la barra somma i punti e dice perché")
@@ -107,15 +128,20 @@ func _carving() -> void:
 	runes.refresh()
 	_check(runes._forget.disabled, "fuori dal recinto no")
 	_player.global_position = home
+	_progress._load({"level": 40})
+	for i in 16:
+		_progress.carve(_progress.choices()[0])   # sempre la prima famiglia non finita
+	_check(runes._status.text == "Hai 8 rune da incidere: è rimasta una famiglia sola" and runes._cards[0]._state.text == "Incisa",
+			"finite due famiglie si sceglie nella terza")
+	while _progress.rune_points() > 0:
+		_progress.carve(_progress.choices()[0])
+	_check(_progress.carved.size() == 24 and runes._status.text.begins_with("Le hai incise tutte"), "incise tutte e 24")
 	_hud.close_panels()
 	await process_frame
 
 
 func _songs() -> void:
 	var known: Array = _progress.all_songs()
-	if known.is_empty():
-		print("  --  nessun galdr in data/galdr/: caselle non provate")
-		return
 	_progress._load({"level": 5, "songs": [str(known[0].id), str(known[1].id)]})
 	_hud.open_panel(&"HeroPanel")
 	await process_frame
@@ -134,6 +160,18 @@ func _songs() -> void:
 	_check(_progress.slots[1] == known[0].id, "col primo re si riempie anche la seconda")
 	_hud.close_panels()
 	await process_frame
+
+
+## Senza galdr in data/galdr/ la linguetta sarebbe vuota: se ne prestano tre, solo in memoria.
+func _lend_songs() -> void:
+	if not _progress.all_songs().is_empty():
+		return
+	for place in [&"place_pine_forest", &"place_barrow_hunter", &"place_dark_wood"]:
+		var song: Resource = load("res://game/systems/progress/galdr_data.gd").new()
+		song.id = StringName("galdr_%s" % place)
+		song.title = "Canto di prova"
+		song.place = place
+		_progress._songs.append(song)
 
 
 func _card_of(tab: Node, id: StringName) -> Node:
