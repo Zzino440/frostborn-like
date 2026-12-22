@@ -116,6 +116,8 @@ func enter_from_edge(player: Node3D) -> void:
 			nearest = point
 	player.global_position = nearest + (Vector3(0.0, 0.1, -1.4) if nearest == _exits[0] else Vector3(0.0, 0.1, 1.4))
 	_left = false
+	if depths:
+		depths.came_back()
 
 
 func _exit_tree() -> void:
@@ -311,7 +313,7 @@ func _rouse(room: BarrowRoom) -> void:
 	room.set_meta(&"roused", true)
 	while is_inside_tree():
 		await get_tree().create_timer(3.2, false).timeout
-		if not is_inside_tree():
+		if not is_inside_tree() or not is_instance_valid(room):   # uscito dal tumulo, o sceso al piano dopo
 			return
 		var next: BarrowSleeper = null
 		for enemy in room.enemies:
@@ -486,9 +488,10 @@ func _enter_room() -> void:
 		if gates[here - 1]:
 			gates[here - 1].close()
 			return
+		var before := rooms[here - 1]          # nel tumulo senza fondo può essere una stanza senza porta ad anelli
 		var gate := BarrowGate.new()
-		rooms[here - 1].add_child(gate)
-		gate.position = ring_door.position + Vector3(0.0, 0.0, -0.9)
+		before.add_child(gate)
+		gate.position = before.at(before.exit_cell) + Vector3(0.0, 0.0, 0.1 if before.ring_door else 0.35)
 		gate.open(true)
 		gate.close()
 		gates[here - 1] = gate
@@ -532,6 +535,8 @@ func _come_back(room: BarrowRoom, scene: PackedScene, fallen: Node3D) -> void:
 	room.returning += 1
 	var where := fallen.position
 	await get_tree().create_timer(2.6, false).timeout
+	if not is_instance_valid(room):
+		return
 	room.returning -= 1
 	fallen.queue_free()
 	var enemy := _enemy(room, scene, where)
@@ -542,9 +547,11 @@ func _come_back(room: BarrowRoom, scene: PackedScene, fallen: Node3D) -> void:
 
 
 func _open_gate(i: int) -> void:
+	var gate := gates[i]
 	await get_tree().create_timer(0.7, false).timeout
-	gates[i].open()
-	_show_rooms()
+	if is_instance_valid(gate):                # sceso al piano dopo prima che si alzasse
+		gate.open()
+		_show_rooms()
 
 
 ## La prima volta che si arriva davanti a una grata chiusa si dice perché.

@@ -75,17 +75,20 @@ func _set_away(on: bool) -> void:
 	get_tree().paused = on
 	Settings.set_silent(on)
 	if on:
-		_player.attacking = false   # il dito non è più sullo schermo: il rilascio non arriva
-		_player.gathering = false
+		_player.halt()   # il dito non è più sullo schermo: il rilascio non arriva
 
 
 ## Indietro del telefono (da solo non chiude mai il gioco: `quit_on_go_back` è spento nel progetto): chiude la finestra più in
-## alto; se non ce n'è, durante il gioco apre le Impostazioni.
+## alto; se non ce n'è, durante il gioco apre le Impostazioni. Le viste a tutto schermo che non sono pannelli dell'HUD (porta ad
+## anelli, scelta fra i piani) stanno nel gruppo `overlay` e rispondono loro.
 func _go_back() -> void:
 	if $LoadingScreen.visible:
 		return
+	var overlay := get_tree().get_first_node_in_group(&"overlay")
 	if _world_map:
 		_world_map.go_back()
+	elif overlay:
+		overlay.call(&"go_back")
 	elif not $Hud.close_top_panel():
 		$Hud.open_panel(&"SettingsPanel")
 
@@ -288,6 +291,8 @@ func _close_world_map() -> void:
 ## Fuori dal gioco (mappa del mondo): mappa, PG e HUD fermi e nascosti (il PG esce anche dalla fisica).
 func _set_playing(on: bool) -> void:
 	var mode := PROCESS_MODE_INHERIT if on else PROCESS_MODE_DISABLED
+	if not on:
+		_player.halt()   # col pulsante ancora premuto o a metà schivata, «Torna» lo rimetterebbe subito fuori
 	for node: Node in [map, _player, $Hud]:
 		node.process_mode = mode
 	# I suoni d'ambiente della mappa lasciata continuano sulla mappa del mondo (gli uccelli suonano attorno alla

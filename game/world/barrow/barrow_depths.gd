@@ -100,9 +100,12 @@ func finish_floor() -> void:
 	add_child(view)
 	view.open(_barrow.visitor(), depth, three)
 	view.chosen.connect(_go_down)
-	view.left.connect(func() -> void:
-		_choosing = false
-		_barrow.exit_reached.emit())
+	view.left.connect(_barrow.exit_reached.emit)      # `_choosing` resta: è ancora sulla scala, e la scelta si riaprirebbe
+
+
+## «Torna» dalla mappa del mondo: di nuovo in cima al piano, che si può rifinire.
+func came_back() -> void:
+	_choosing = false
 
 
 func _go_down(help: int) -> void:

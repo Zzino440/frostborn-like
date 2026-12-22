@@ -15,6 +15,7 @@ var _hud: CanvasLayer
 
 
 func _ready() -> void:
+	add_to_group(&"overlay")
 	%Close.pressed.connect(close)
 
 
@@ -33,11 +34,17 @@ func open(door: RingDoor, player: Node3D) -> void:
 	if _hud:
 		_hud.hide()
 	door.opened.connect(close)
+	Health.of(player).died.connect(close)
 	for i in 3:
 		var slot := _slots.get_child(i)
 		slot.get_node(^"Name").text = RING_NAMES[i]
 		slot.get_node(^"Sign").texture = BarrowKit.SIGNS[door.answer[i]] if door.known[i] else null
 		slot.get_node(^"Unknown").visible = not door.known[i]
+
+
+## Tasto Indietro del telefono (main).
+func go_back() -> void:
+	close()
 
 
 func close() -> void:

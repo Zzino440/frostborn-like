@@ -96,6 +96,7 @@ var attacking := false:
 var _gather_pressed := false
 var _attack_pressed := false
 var _glide_speed := 0.0                ## m/s mentre si avvicina al bersaglio: le gambe camminano invece di scivolare
+var _broken: ItemData                  ## arma appena rotta in mano: _replace_broken ne cerca un'altra
 var _busy := false                     ## a metà raccolta: niente movimento né cambio di bersaglio (gather e attack lo tolgono sempre)
 var dead := false                      ## vita a zero: niente comandi finché la vita non torna (Health.reset)
 var fasting := false                   ## prova «Digiuno» dei tumuli: quello che cura non si può usare
@@ -230,6 +231,7 @@ func use_up(item: ItemData, uses := 1.0) -> void:
 		if item == held:
 			held = null
 			held_wear = 0.0
+			_broken = item if item.can_equip() else null
 			held_changed.emit(null)
 		else:
 			slot.quantity -= 1
@@ -255,9 +257,14 @@ func held_condition() -> float:
 	return 1.0 - held_wear / held.durability if held and held.wears_out() else 1.0
 
 
-## Arma rotta a metà scontro: in mano ne va subito un'altra, uguale se c'è, altrimenti la prima dello zaino.
-func _replace_broken(broken: ItemData) -> void:
-	var next: ItemData = broken if inventory.has_item(broken) else null
+## Arma rotta a metà scontro: appena il colpo finisce o si interrompe (schivata, canto, boccone) in mano ne va un'altra, uguale se
+## c'è, altrimenti la prima dello zaino.
+func _replace_broken() -> void:
+	if _broken == null or held != null:
+		_broken = null
+		return
+	var next: ItemData = _broken if inventory.has_item(_broken) else null
+	_broken = null
 	for slot in inventory.slots:
 		if next:
 			break
@@ -380,6 +387,7 @@ func break_off() -> bool:
 		_walking = false
 		_busy = false
 		model.stop_strike()
+		_replace_broken()
 		model.equip(held)                     # se aveva un attrezzo in mano torna l'arma
 	return true
 
@@ -390,6 +398,16 @@ func face(body: Node3D) -> void:
 	if Vector2(to.x, to.z).length_squared() > 0.0001:
 		create_tween().tween_property(visual, "rotation:y",
 				visual.rotation.y + wrapf(atan2(-to.x, -to.z) - visual.rotation.y, -PI, PI), AIM_TIME)
+
+
+## Il gioco si interrompe (mappa del mondo, un'altra app): via i pulsanti tenuti, che nessuno rilascerà, e lo slancio della schivata.
+func halt() -> void:
+	attacking = false
+	gathering = false
+	_attack_pressed = false
+	_gather_pressed = false
+	_dodge_left = 0.0
+	velocity = Vector3.ZERO
 
 
 ## Libero di cominciare un gesto (galdr, schivata, uso di un oggetto).
@@ -416,8 +434,7 @@ func attack() -> void:
 			_face_target.bind(weapon.attack)):
 		return                                    # interrotto da una schivata: _busy è suo
 	_busy = false
-	if held == null:           # si è rotta sul colpo
-		_replace_broken(weapon)
+	_replace_broken()
 
 
 ## Chi si attacca: il bersaglio agganciato se è vivo; altrimenti il nemico vivo più vicino entro `target_range`,
@@ -868,6 +885,7 @@ func dodge() -> void:
 			speed = 1.3, seconds = 0.55, fall = 0.25, radius = 0.3, lift = 0.4})
 	if model.is_striking():
 		model.stop_strike()
+	_replace_broken()
 	model.equip(held)                 # se aveva un attrezzo in mano torna l'arma
 	model.set_action(DODGE)
 	model.strike()

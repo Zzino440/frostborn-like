@@ -9,6 +9,15 @@ var _player: Node3D
 @onready var _cards: HBoxContainer = %Cards
 
 
+func _ready() -> void:
+	add_to_group(&"overlay")
+
+
+## Tasto Indietro del telefono (main): qui si sceglie, scendere o uscire. Non fa niente.
+func go_back() -> void:
+	pass
+
+
 func open(player: Node3D, depth: int, three: Array[int]) -> void:
 	_player = player
 	_player.frozen = true
