@@ -14,3 +14,5 @@ ExtResource("1"): 1
 craft_time = 135.0
 station = &"tannery"
 queued = true
+category = 4
+order = 30

@@ -49,6 +49,8 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 @export var ruins_min := 0            ## rovine a visita
 @export var ruins_max := 0
 @export var ruin_clear := 10.0        ## rovine a più di tanti metri dal punto di partenza
+@export var landmarks: Array[PackedScene] = []     ## luoghi unici (pietra runica, tumulo, tana…): ognuno una volta, dopo le rovine; `metadata/radius` = posto che occupa
+@export var landmark_clear := 14.0    ## a più di tanti metri dal punto di partenza
 @export_range(0.0, 1.0) var chest_chance := 0.35   ## rovine col baule
 @export var chest_items: Array[ItemData] = []      ## cosa può esserci nel baule (docs/balance.md → «Bottino delle rovine»)
 @export var chest_counts: Array[Vector2i] = []     ## quanti, da–a, per voce
@@ -101,6 +103,7 @@ func _ready() -> void:
 	_groves.frequency = 0.05
 	_place_boulders(rng, terrain.data, spawn)
 	_place_ruins(rng, terrain.data, spawn)
+	_place_landmarks(rng, terrain.data, spawn)
 	_dress_ruins(rng, terrain)
 	var trees := _place_trees(rng, terrain.data, spawn)
 	var rocks_at := _place_rocks(rng, terrain.data, spawn, trees)
@@ -179,6 +182,31 @@ func _place_ruins(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 			node.free()
 			if i == 0:
 				return
+
+
+## Luoghi unici della zona (gruppo `Landmarks`): su terreno quasi piano, lontani dall'arrivo e da massi e rovine, rivolti
+## verso chi arriva (la fronte è +Z). Un posto non trovato = il luogo oggi non c'è (avviso nel log).
+func _place_landmarks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3) -> void:
+	if landmarks.is_empty():
+		return
+	var group := _group(&"Landmarks")
+	for scene in landmarks:
+		var node: Node3D = scene.instantiate()
+		var r: float = node.get_meta(&"radius", 1.5)
+		for k in 600:
+			var p := Vector3(rng.randf_range(-half + r, half - r), 0, rng.randf_range(-half + r, half - r))
+			var low := _low_ground(p, r, data)
+			if _flat(p - spawn) < landmark_clear + r or _blocked(p, r + (2.0 if k < 300 else 0.8)) or low == INF:
+				continue
+			node.position = Vector3(p.x, low, p.z)
+			node.rotation.y = atan2(spawn.x - p.x, spawn.z - p.z) + rng.randf_range(-0.5, 0.5)
+			group.add_child(node)
+			_boulders.append(p)
+			_boulder_r.append(r)
+			break
+		if not node.is_inside_tree():
+			push_warning("Zona: nessun posto per %s" % scene.resource_path)
+			node.free()
 
 
 ## Attorno a ogni rovina: terra e ombra di contatto dipinte sul terreno (una volta al caricamento, costo zero in gioco),

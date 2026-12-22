@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/hud/announcer.gd" id="1"]
+
+[sub_resource type="Gradient" id="band"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(0.03, 0.04, 0.05, 0, 0.03, 0.04, 0.05, 0.72, 0.03, 0.04, 0.05, 0.72, 0.03, 0.04, 0.05, 0)
+
+[sub_resource type="GradientTexture2D" id="band_tex"]
+gradient = SubResource("band")
+width = 256
+height = 4
+
+[node name="Announcer" type="Control"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -420.0
+offset_top = 224.0
+offset_right = 420.0
+offset_bottom = 324.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Band" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("band_tex")
+expand_mode = 1
+
+[node name="Lines" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Title" type="Label" parent="Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 40
+text = "Titolo"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Testo"
+horizontal_alignment = 1

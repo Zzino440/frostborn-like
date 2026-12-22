@@ -12,3 +12,93 @@ https://creativecommons.org/licenses/by/3.0/
   Colore #f2f2ee, nessun'altra modifica. Pulsante Impostazioni dell'HUD (game/ui/hud/hud.tscn).
 - wood_cabin.svg: "Wood cabin" di Delapouite (https://game-icons.net/1x1/delapouite/wood-cabin.html).
   Colore #f2f2ee, nessun'altra modifica. Pulsante Costruisci dell'HUD (game/ui/hud/hud.tscn).
+- bear_head.svg: "Bear head" di Delapouite (https://game-icons.net/1x1/delapouite/bear-head.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- broken_axe.svg: "Broken axe" di Delapouite (https://game-icons.net/1x1/delapouite/broken-axe.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- calendar.svg: "Calendar" di Delapouite (https://game-icons.net/1x1/delapouite/calendar.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- cave_entrance.svg: "Cave entrance" di Delapouite (https://game-icons.net/1x1/delapouite/cave-entrance.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- cooking_pot.svg: "Cooking pot" di Delapouite (https://game-icons.net/1x1/delapouite/cooking-pot.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- dungeon_gate.svg: "Dungeon gate" di Delapouite (https://game-icons.net/1x1/delapouite/dungeon-gate.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- horizon_road.svg: "Horizon road" di Delapouite (https://game-icons.net/1x1/delapouite/horizon-road.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- meal.svg: "Meal" di Delapouite (https://game-icons.net/1x1/delapouite/meal.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- shield_bash.svg: "Shield bash" di Delapouite (https://game-icons.net/1x1/delapouite/shield-bash.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- stairs_goal.svg: "Stairs goal" di Delapouite (https://game-icons.net/1x1/delapouite/stairs-goal.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- thermometer_cold.svg: "Thermometer cold" di Delapouite (https://game-icons.net/1x1/delapouite/thermometer-cold.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- thermometer_hot.svg: "Thermometer hot" di Delapouite (https://game-icons.net/1x1/delapouite/thermometer-hot.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- upgrade.svg: "Upgrade" di Delapouite (https://game-icons.net/1x1/delapouite/upgrade.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- viking_head.svg: "Viking head" di Delapouite (https://game-icons.net/1x1/delapouite/viking-head.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- viking_helmet.svg: "Viking helmet" di Delapouite (https://game-icons.net/1x1/delapouite/viking-helmet.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- anvil_impact.svg: "Anvil impact" di Lorc (https://game-icons.net/1x1/lorc/anvil-impact.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- battle_gear.svg: "Battle gear" di Lorc (https://game-icons.net/1x1/lorc/battle-gear.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- campfire.svg: "Campfire" di Lorc (https://game-icons.net/1x1/lorc/campfire.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- crossed_axes.svg: "Crossed axes" di Lorc (https://game-icons.net/1x1/lorc/crossed-axes.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- crossed_swords.svg: "Crossed swords" di Lorc (https://game-icons.net/1x1/lorc/crossed-swords.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- dodging.svg: "Dodging" di Lorc (https://game-icons.net/1x1/lorc/dodging.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- frozen_orb.svg: "Frozen orb" di Lorc (https://game-icons.net/1x1/lorc/frozen-orb.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- heart_inside.svg: "Heart inside" di Lorc (https://game-icons.net/1x1/lorc/heart-inside.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- hourglass.svg: "Hourglass" di Lorc (https://game-icons.net/1x1/lorc/hourglass.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- meat.svg: "Meat" di Lorc (https://game-icons.net/1x1/lorc/meat.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- moon.svg: "Moon" di Lorc (https://game-icons.net/1x1/lorc/moon.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- muscle_up.svg: "Muscle up" di Lorc (https://game-icons.net/1x1/lorc/muscle-up.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- night_sky.svg: "Night sky" di Lorc (https://game-icons.net/1x1/lorc/night-sky.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- raven.svg: "Raven" di Lorc (https://game-icons.net/1x1/lorc/raven.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- rune_stone.svg: "Rune stone" di Lorc (https://game-icons.net/1x1/lorc/rune-stone.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- rune_sword.svg: "Rune sword" di Lorc (https://game-icons.net/1x1/lorc/rune-sword.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- scroll_unfurled.svg: "Scroll unfurled" di Lorc (https://game-icons.net/1x1/lorc/scroll-unfurled.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- shattered_sword.svg: "Shattered sword" di Lorc (https://game-icons.net/1x1/lorc/shattered-sword.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- shield_reflect.svg: "Shield reflect" di Lorc (https://game-icons.net/1x1/lorc/shield-reflect.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- snowflake_1.svg: "Snowflake 1" di Lorc (https://game-icons.net/1x1/lorc/snowflake-1.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- snowflake_2.svg: "Snowflake 2" di Lorc (https://game-icons.net/1x1/lorc/snowflake-2.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- spinning_blades.svg: "Spinning blades" di Lorc (https://game-icons.net/1x1/lorc/spinning-blades.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- spinning_sword.svg: "Spinning sword" di Lorc (https://game-icons.net/1x1/lorc/spinning-sword.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- sun.svg: "Sun" di Lorc (https://game-icons.net/1x1/lorc/sun.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- sword_spin.svg: "Sword spin" di Lorc (https://game-icons.net/1x1/lorc/sword-spin.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- tombstone.svg: "Tombstone" di Lorc (https://game-icons.net/1x1/lorc/tombstone.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- treasure_map.svg: "Treasure map" di Lorc (https://game-icons.net/1x1/lorc/treasure-map.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- trophy.svg: "Trophy" di Lorc (https://game-icons.net/1x1/lorc/trophy.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- wolf_head.svg: "Wolf head" di Lorc (https://game-icons.net/1x1/lorc/wolf-head.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- wolf_howl.svg: "Wolf howl" di Lorc (https://game-icons.net/1x1/lorc/wolf-howl.html).
+  Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).

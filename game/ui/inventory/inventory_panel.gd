@@ -325,20 +325,20 @@ func _refresh() -> void:
 		return
 	var slots: Array = _player.inventory.slots
 	_add_slots()
-	_hand.show_item(_player.held, 1, _equip_selected == _hand)
+	_hand.show_item(_player.held, 1, _equip_selected == _hand, _player.held_condition())
 	for slot in _wear:
 		_wear[slot].show_item(_player.equipment.get_item(slot), 1, _equip_selected == _wear[slot])
 	if _equip_selected and _equip_selected.item == null:   # tolto o cambiato altrove: torna la casella dello zaino
 		_equip_selected = null
 	for i in _slots.size():
 		var ticked := _selecting and _checked.has(i) and slots[i].item != null
-		_slots[i].show_item(slots[i].item, slots[i].quantity, ticked if _selecting else i == _selected and not _equip_selected)
+		_slots[i].show_item(slots[i].item, slots[i].quantity, ticked if _selecting else i == _selected and not _equip_selected, slots[i].condition())
 		_slots[i].show_tick((1 if ticked else 0) if _selecting and slots[i].item else -1)
 		_slots[i].modulate.a = 0.45 if _selecting and not slots[i].item else 1.0
 	_show_selection()
 	%Trash.disabled = _equip_selected != null or slots[_selected].item == null
-	_defense.text = "%d" % _player.equipment.get_stat(StatModifier.Stat.DEFENSE)
-	_reduction.text = "%d%%" % roundi(minf(_player.equipment.get_stat(StatModifier.Stat.DAMAGE_REDUCTION), Health.MAX_REDUCTION) * 100.0)
+	_defense.text = "%d" % roundi(_player.stats.value(StatModifier.Stat.DEFENSE))
+	_reduction.text = "%d%%" % roundi(minf(_player.stats.value(StatModifier.Stat.DAMAGE_REDUCTION), Health.MAX_REDUCTION) * 100.0)
 	var item: ItemData = _equip_selected.item if _equip_selected else slots[_selected].item
 	_name.text = item.display_name if item else "Tocca un oggetto per vederlo"
 	_description.text = item.description if item else ""
@@ -348,9 +348,9 @@ func _refresh() -> void:
 		%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 		_sync_preview()
 		return
-	_action.disabled = item == null or not (item.can_equip() or item.can_wear() or item.can_use())   # sempre visibile, spento se non vale
+	_action.disabled = item == null or not (item.can_equip() or item.can_wear() or _player.can_use_now(item))   # sempre visibile, spento se non vale
 	_action.text = "Indossa" if item and item.can_wear() else "Impugna" if item and item.can_equip() \
-			else "Mangia" if item and item.heal > 0.0 and not String(item.id).begins_with("con_") else "Usa"   # con_ = unguento, bende
+			else "Mangia" if item and item.is_food else "Usa"
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	_sync_preview()
 

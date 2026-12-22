@@ -49,7 +49,7 @@ func _run() -> void:
 	var anim: AnimationPlayer = wolf._anim
 	_check(anim.get_animation(wolf.clip_idle).loop_mode == Animation.LOOP_LINEAR
 			and anim.get_animation(wolf.clip_run).loop_mode == Animation.LOOP_LINEAR, "clip ferma e corsa in loop")
-	_check(anim.current_animation == wolf.clip_idle, "da fermo: %s" % anim.current_animation)
+	_check(anim.current_animation in [String(wolf.clip_idle), String(wolf.clip_idle_call)], "da fermo (o ulula): %s" % anim.current_animation)
 
 	# Suoni e particelle che il lupo mette nel genitore (AudioStreamPlayer3D usa e getta, ciuffo di pelo)
 	var heard: Array = []

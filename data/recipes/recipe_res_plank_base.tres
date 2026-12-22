@@ -14,3 +14,5 @@ ExtResource("1"): 2
 craft_time = 30.0
 station = &"workbench"
 queued = true
+category = 4
+order = 20

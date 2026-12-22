@@ -2,29 +2,6 @@
 
 [ext_resource type="Script" path="res://game/ui/crafting/crafting_panel.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
-[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="3"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_tool_pickaxe_base.tres" id="4"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_tool_axe_base.tres" id="5"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_weapon_spear_base.tres" id="6"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_res_plank_base.tres" id="r_recipe_res_plank_base"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_res_leather_base.tres" id="r_recipe_res_leather_base"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_res_ingot_iron_base.tres" id="r_recipe_res_ingot_iron_base"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_tool_pickaxe_iron.tres" id="r_recipe_tool_pickaxe_iron"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_tool_axe_iron.tres" id="r_recipe_tool_axe_iron"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_weapon_sword_steel.tres" id="r_recipe_weapon_sword_steel"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_build_workbench.tres" id="r_recipe_build_workbench"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_build_forge.tres" id="r_recipe_build_forge"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_build_chest_wood.tres" id="r_recipe_build_chest_wood"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_res_rope_base.tres" id="r_recipe_res_rope_base"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_con_salve_base.tres" id="r_recipe_con_salve_base"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_build_loom.tres" id="r_recipe_build_loom"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_build_tannery.tres" id="r_recipe_build_tannery"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_con_bandage_base.tres" id="r_recipe_con_bandage_base"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_bag_backpack_base.tres" id="r_recipe_bag_backpack_base"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_res_cloth_base.tres" id="r_recipe_res_cloth_base"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_res_nail_iron_base.tres" id="r_recipe_res_nail_iron_base"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_res_ingot_iron_scrap.tres" id="r_recipe_res_ingot_iron_scrap"]
-[ext_resource type="Resource" path="res://data/recipes/recipe_res_leather_strip_base.tres" id="r_recipe_res_leather_strip_base"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="7"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="8"]
 [ext_resource type="AudioStream" path="res://game/ui/crafting/craft_work_whittle.tres" id="9"]
@@ -70,7 +47,6 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("screen_theme")
 script = ExtResource("1")
-recipes = Array[ExtResource("3")]([ExtResource("r_recipe_res_rope_base"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("r_recipe_con_salve_base"), ExtResource("r_recipe_build_workbench"), ExtResource("r_recipe_build_forge"), ExtResource("r_recipe_build_chest_wood"), ExtResource("r_recipe_build_tannery"), ExtResource("r_recipe_build_loom"), ExtResource("r_recipe_con_bandage_base"), ExtResource("r_recipe_bag_backpack_base"), ExtResource("r_recipe_res_plank_base"), ExtResource("r_recipe_res_leather_base"), ExtResource("r_recipe_res_leather_strip_base"), ExtResource("r_recipe_res_ingot_iron_base"), ExtResource("r_recipe_res_ingot_iron_scrap"), ExtResource("r_recipe_res_nail_iron_base"), ExtResource("r_recipe_res_cloth_base"), ExtResource("r_recipe_tool_pickaxe_iron"), ExtResource("r_recipe_tool_axe_iron"), ExtResource("r_recipe_weapon_sword_steel")])
 
 [node name="Dim" type="TextureRect" parent="."]
 layout_mode = 1
@@ -106,20 +82,32 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="Panel/Content/Header"]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(190, 56)
 layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 0
 theme_type_variation = &"ScreenTitle"
 text = "Crafting"
 vertical_alignment = 1
+
+[node name="Tabs" type="HBoxContainer" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 6
 
 [node name="Body" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 24
 
-[node name="Grid" type="GridContainer" parent="Panel/Content/Body"]
+[node name="Scroll" type="ScrollContainer" parent="Panel/Content/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(584, 0)
+layout_mode = 2
+horizontal_scroll_mode = 0
+scroll_deadzone = 12
+
+[node name="Grid" type="GridContainer" parent="Panel/Content/Body/Scroll"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2

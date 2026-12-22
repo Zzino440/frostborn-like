@@ -16,6 +16,22 @@
 [ext_resource type="PackedScene" path="res://game/ui/loot/loot_panel.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://game/ui/minimap/minimap.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://game/ui/station/station_panel.tscn" id="station_panel"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/viking_helmet.svg" id="hero_icon"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/scroll_unfurled.svg" id="saga_icon"]
+[ext_resource type="PackedScene" path="res://game/ui/hero/hero_panel.tscn" id="hero_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/saga/saga_panel.tscn" id="saga_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/hearth/hearth_panel.tscn" id="hearth_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/trader/trader_panel.tscn" id="trader_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/gift/gift_panel.tscn" id="gift_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/death/death_panel.tscn" id="death_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/saga/saga_tracker.tscn" id="saga_tracker"]
+[ext_resource type="PackedScene" path="res://game/ui/hero/fame_bar.tscn" id="fame_bar"]
+[ext_resource type="PackedScene" path="res://game/ui/seasons/season_pill.tscn" id="season_pill"]
+[ext_resource type="PackedScene" path="res://game/ui/hud/buff_strip.tscn" id="buff_strip"]
+[ext_resource type="PackedScene" path="res://game/ui/hud/galdr_buttons.tscn" id="galdr_buttons"]
+[ext_resource type="PackedScene" path="res://game/ui/hud/dodge_button.tscn" id="dodge_button"]
+[ext_resource type="PackedScene" path="res://game/ui/hud/boss_bar.tscn" id="boss_bar"]
+[ext_resource type="PackedScene" path="res://game/ui/hud/announcer.tscn" id="announcer"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -230,6 +246,77 @@ offset_right = -32.0
 offset_bottom = 180.0
 grow_horizontal = 0
 
+[node name="Play" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Saga" type="Button" parent="Root/Play"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -416.0
+offset_top = 28.0
+offset_right = -352.0
+offset_bottom = 92.0
+grow_horizontal = 0
+tooltip_text = "Saga [J]"
+focus_mode = 0
+theme_type_variation = &"HudIcon"
+icon = ExtResource("saga_icon")
+icon_alignment = 1
+
+[node name="Hero" type="Button" parent="Root/Play"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -342.0
+offset_top = 28.0
+offset_right = -278.0
+offset_bottom = 92.0
+grow_horizontal = 0
+tooltip_text = "Eroe [K]"
+focus_mode = 0
+theme_type_variation = &"HudIcon"
+icon = ExtResource("hero_icon")
+icon_alignment = 1
+
+[node name="SagaTracker" parent="Root/Play" instance=ExtResource("saga_tracker")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="BuffStrip" parent="Root/Play" instance=ExtResource("buff_strip")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="SeasonPill" parent="Root/Play" instance=ExtResource("season_pill")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="GaldrButtons" parent="Root/Play" instance=ExtResource("galdr_buttons")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="DodgeButton" parent="Root/Play" instance=ExtResource("dodge_button")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="BossBar" parent="Root/Play" instance=ExtResource("boss_bar")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="FameBar" parent="Root/Play" instance=ExtResource("fame_bar")]
+unique_name_in_owner = true
+layout_mode = 1
+
 [node name="TargetBar" type="VBoxContainer" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 0
@@ -276,6 +363,34 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="StationPanel" parent="Root" instance=ExtResource("station_panel")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="HeroPanel" parent="Root" instance=ExtResource("hero_panel")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="SagaPanel" parent="Root" instance=ExtResource("saga_panel")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="HearthPanel" parent="Root" instance=ExtResource("hearth_panel")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="TraderPanel" parent="Root" instance=ExtResource("trader_panel")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="GiftPanel" parent="Root" instance=ExtResource("gift_panel")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="DeathPanel" parent="Root" instance=ExtResource("death_panel")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="Announcer" parent="Root" instance=ExtResource("announcer")]
 unique_name_in_owner = true
 layout_mode = 1
 

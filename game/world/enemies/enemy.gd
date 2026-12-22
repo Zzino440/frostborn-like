@@ -50,6 +50,7 @@ const EDGE_RADIUS := 0.5               ## raggio con cui piega verso il bordo qu
 const EDGE_MAX := 20.0                 ## metri lungo un bordo, poi riparte dritto e al prossimo urto prova dall'altro lato
 const FLOOR_Y := 0.6                   ## normale più verticale di così = suolo, non un ostacolo
 const WANDER_GIVE_UP := 8.0              ## secondi massimi per un tratto: se non arriva (ostacolo) si ferma lì
+const PUSH_STOP := 14.0                ## quanto in fretta si ferma chi è stato spinto (m/s ogni secondo)
 const REAGGRO_MARGIN := 3.0              ## tornando riattacca solo se il PG è almeno così dentro il territorio (niente avanti e indietro sul bordo)
 
 var state := State.IDLE
@@ -77,6 +78,10 @@ var _detour_from := INF                ## distanza dalla meta quando ha urtato: 
 var _wander_in := 0.0                  ## secondi di pausa rimasti prima del prossimo tratto
 var _wander_to := Vector3.ZERO         ## meta del tratto
 var _wander_left := 0.0                ## secondi rimasti al tratto prima di rinunciare
+var _held := 0.0                       ## secondi in cui non si muove e non colpisce (`hold`)
+var _slow_left := 0.0                  ## secondi in cui va piano (`slow`)
+var _slow_factor := 1.0
+var _push := Vector3.ZERO              ## spinta che si spegne (`push`)
 
 @onready var health: Health = $Health
 @onready var _model: Node3D = $Model
@@ -132,6 +137,20 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
+		return
+	if _push != Vector3.ZERO:
+		velocity = _push
+		move_and_slide()
+		_push = _push.move_toward(Vector3.ZERO, PUSH_STOP * delta)
+		_snap()
+	_slow_left -= delta
+	if _held > 0.0:
+		_held -= delta
+		_cooldown -= delta
+		if _held <= 0.0:
+			_anim.speed_scale = 1.0
+			if state == State.ATTACK:
+				_set_state(State.CHASE)
 		return
 	if not _player:
 		_player = get_tree().get_first_node_in_group(&"player")
@@ -229,7 +248,7 @@ func _bite() -> void:
 	for impact: float in [data.windup] + Array(data.more_impacts):
 		await get_tree().create_timer(impact - at, false).timeout
 		at = impact
-		if state != State.ATTACK or not is_inside_tree():
+		if state != State.ATTACK or _held > 0.0 or not is_inside_tree():
 			return
 		if Melee.hit(self, global_basis.z, data.attack, _player) > 0:
 			_play(data.bite_hit_sound, _player)   # carne: solo se il colpo prende
@@ -266,6 +285,8 @@ func _prey_alive() -> bool:
 ## Passo sul piano verso la meta (`to_goal`, ZERO = fermo), poi posato sul terreno e girato verso dove va.
 func _move(to_goal: Vector3, speed: float, delta: float) -> void:
 	var dir := to_goal.normalized()
+	if _slow_left > 0.0:
+		speed *= _slow_factor
 	if speed > 0.0 and _detour != Vector3.ZERO:
 		dir = _follow_edge(to_goal, speed, delta)
 	velocity = dir * speed
@@ -399,6 +420,32 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 		_set_state(State.CHASE)
 
 
+## Non ti ha ancora visto: fermo o che vaga (runa Dagaz: il primo colpo).
+func unaware() -> bool:
+	return state in [State.IDLE, State.WANDER]
+
+
+## Fermo dov'è per `seconds`: non cammina, non colpisce, un colpo già partito va a vuoto (Urlo, Radici).
+func hold(seconds: float) -> void:
+	if state == State.DEAD:
+		return
+	_held = maxf(_held, seconds)
+	velocity = Vector3.ZERO
+	_anim.speed_scale = 0.0
+
+
+## Va piano per `seconds`: `factor` 0,5 = metà velocità. Vale il rallentamento più forte.
+func slow(factor: float, seconds: float) -> void:
+	_slow_factor = minf(factor, _slow_factor) if _slow_left > 0.0 else factor
+	_slow_left = maxf(_slow_left, seconds)
+
+
+## Spinto via: `speed` m/s lungo `direction`, si ferma in fretta (Vampa).
+func push(direction: Vector3, speed: float) -> void:
+	if state != State.DEAD:
+		_push = _flat(direction).normalized() * speed
+
+
 ## Ciuffo di pelo verso chi colpisce, all'altezza del corpo. Nel genitore: resta anche se il nemico sparisce.
 func _spawn_hit_fx(from: Vector3) -> void:
 	if hit_fx == null:
@@ -439,6 +486,7 @@ func _on_died() -> void:
 			items[item] = items.get(item, 0) + 1
 	_become_corpse(items)
 	state_changed.emit()
+	GameEvents.enemy_killed.emit(data, self)
 
 
 ## Morto: fermo, fuori dai bersagli, attraversabile, contenitore col bottino.

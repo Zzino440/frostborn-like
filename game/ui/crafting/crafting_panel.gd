@@ -1,8 +1,8 @@
 extends Control
 ## Schermata Crafting (bozza CraftingD kit D del canvas UI, docs/ui.md): ricette a sinistra, scheda a destra con
 ## l'icona grande su un alone, ingredienti «posseduti / richiesti» (rossi se mancano) e Crea.
-## Le ricette sono quelle elencate qui (data/recipes/), non si cercano nelle cartelle. Si vedono quelle che non si
-## lavorano nelle caselle di una stazione (`RecipeData.queued`, pannello della stazione in game/ui/station/); quelle con
+## Le ricette vengono da data/recipes/ (RecipeBook), con una linguetta per categoria (`RecipeData.category`) e l'elenco che
+## scorre. Si vedono quelle che non si lavorano nelle caselle di una stazione (`queued`, pannello in game/ui/station/); quelle con
 ## `station` (oggetti di ferro: fucina) solo se quella stazione è costruita nella base (pezzo "build_<station>",
 ## docs/gameplay.md → «Stazioni e metallo»). L'elenco si rifà a ogni apertura.
 ## Crea: barra «Creazione…» lunga RecipeData.craft_time con passate di coltello e colpetti di martello a caso,
@@ -21,9 +21,11 @@ const WORK_BEAT := Vector2(0.30, 0.42)   ## pausa a caso tra due passate di colt
 const TAP_EVERY := 3                     ## un colpetto di martello ogni 3 passate…
 const TAP_DELAY := Vector2(0.08, 0.14)   ## …subito dopo la passata
 
-@export var recipes: Array[RecipeData] = []
+var recipes: Array[RecipeData] = RecipeBook.by_hand()
 
 var _shown: Array[RecipeData] = []       ## ricette visibili, nell'ordine di `recipes`
+var _category := -1                      ## linguetta scelta (RecipeData.Category); -1 = tutte
+var _tabs: Dictionary[int, Button] = {}  ## categoria → linguetta
 var _player: Node
 var _tiles: Array[ItemSlot] = []
 var _names: Array[Label] = []
@@ -43,7 +45,29 @@ func _ready() -> void:
 	_craft.pressed.connect(_on_craft)
 	visibility_changed.connect(_on_visibility_changed, CONNECT_DEFERRED)
 	set_process(false)
+	for category in [-1] + RecipeData.Category.values():
+		var tab := Button.new()
+		tab.text = "Tutto" if category < 0 else RecipeData.CATEGORY_NAMES[category]
+		tab.custom_minimum_size = Vector2(76, 52)
+		tab.focus_mode = Control.FOCUS_NONE
+		tab.pressed.connect(_on_tab.bind(category))
+		%Tabs.add_child(tab)
+		_tabs[category] = tab
 	_build_grid()
+
+
+func _on_tab(category: int) -> void:
+	if _crafting or category == _category:
+		return
+	_category = category
+	%Scroll.scroll_vertical = 0
+	_build_grid()
+
+
+## Ricette che si possono vedere adesso, di tutte le categorie.
+func _open_recipes() -> Array[RecipeData]:
+	return recipes.filter(func(r: RecipeData) -> bool:
+		return r.station == &"" or SaveGame.has_built("build_" + r.station))
 
 
 func _build_grid() -> void:
@@ -53,12 +77,16 @@ func _build_grid() -> void:
 	_tiles.clear()
 	_names.clear()
 	var picked: RecipeData = _shown[_selected] if _selected < _shown.size() else null
-	_shown = recipes.filter(func(r: RecipeData) -> bool:
-		return not r.queued and (r.station == &"" or SaveGame.has_built("build_" + r.station)))
+	var open := _open_recipes()
+	for category in _tabs:   # una categoria ancora vuota non si mostra
+		_tabs[category].visible = category < 0 or open.any(func(r: RecipeData) -> bool: return r.category == category)
+		_tabs[category].theme_type_variation = &"SlotSelected" if category == _category else &"IconButton"
+	_shown = open.filter(func(r: RecipeData) -> bool: return _category < 0 or r.category == _category)
 	_selected = maxi(0, _shown.find(picked))
 	for i in _shown.size():
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(132, 132)
+		slot.mouse_filter = Control.MOUSE_FILTER_PASS   # il dito che trascina fa scorrere l'elenco
 		slot.pressed.connect(_select.bind(i))
 		var label := Label.new()   # nome dentro la tessera, in basso a sinistra sopra l'icona (pannelli F)
 		label.text = _shown[i].result.display_name
@@ -132,6 +160,7 @@ func _finish() -> void:
 		return
 	%DoneSound.play()
 	crafted.emit(recipe.result, recipe.result_quantity)
+	GameEvents.crafted.emit(recipe.result, recipe.result_quantity)
 	Input.vibrate_handheld(40)
 	var icon: Control = %BigIcon
 	icon.pivot_offset = icon.size / 2

@@ -21,8 +21,9 @@ static func find_target(body: CollisionObject3D, reach: float) -> Health:
 
 ## Colpisce tutti i bersagli vivi nel ventaglio davanti (`facing` sul piano): restituisce quanti.
 ## `only` = colpisce solo quel corpo (il morso dei mostri: solo il PG, non manichini né altri mostri).
-## `scale` = moltiplicatore del danno (statistiche del PG, galdr).
-static func hit(body: CollisionObject3D, facing: Vector3, attack: AttackData, only: Node = null, scale := 1.0) -> int:
+## `scale` = moltiplicatore del danno (statistiche del PG, galdr); `each` = un altro per bersaglio, `each.call(health) -> float`
+## (rune: chi non ti ha visto, chi cammina su due piedi…).
+static func hit(body: CollisionObject3D, facing: Vector3, attack: AttackData, only: Node = null, scale := 1.0, each := Callable()) -> int:
 	var count := 0
 	facing.y = 0.0
 	facing = facing.normalized()
@@ -37,7 +38,7 @@ static func hit(body: CollisionObject3D, facing: Vector3, attack: AttackData, on
 		to.y = 0.0
 		if to.length_squared() > 0.0001 and facing.angle_to(to) > half:
 			continue
-		health.damage(attack.damage * scale, body.global_position)
+		health.damage(attack.damage * scale * (each.call(health) if each.is_valid() else 1.0), body.global_position)
 		count += 1
 	return count
 
@@ -49,6 +50,16 @@ static func hitstop(tree: SceneTree, seconds: float) -> void:
 	Engine.time_scale = _HITSTOP_SCALE
 	await tree.create_timer(seconds, true, false, true).timeout
 	Engine.time_scale = 1.0
+
+
+## Tutti i bersagli vivi entro `radius` dal corpo, in ogni direzione (galdr attorno al PG).
+static func around(body: CollisionObject3D, radius: float) -> Array[Health]:
+	var out: Array[Health] = []
+	for result in _overlap(body, radius):
+		var health := Health.of(result.collider)
+		if health and health.is_alive() and not health in out:
+			out.append(health)
+	return out
 
 
 static func _overlap(body: CollisionObject3D, radius: float) -> Array[Dictionary]:

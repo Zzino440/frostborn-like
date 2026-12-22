@@ -83,6 +83,11 @@ func _load_file() -> Dictionary:
 	return _loaded
 
 
+## C'è una partita già cominciata, magari di prima che un sistema esistesse: chi si registra da zero può partire «da veterano».
+func has_progress() -> bool:
+	return not _loaded.is_empty()
+
+
 ## Un sistema salva il suo stato in `parts.<id>`: `provide()` → dizionario (solo tipi JSON), `receive(state)` lo riceve subito
 ## e di nuovo a ogni lettura del file; {} = partita nuova, si riparte da zero. Gli autoload si registrano nel loro _ready.
 func register_part(id: StringName, provide: Callable, receive: Callable) -> void:

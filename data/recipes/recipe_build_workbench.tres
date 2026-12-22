@@ -16,3 +16,5 @@ ExtResource("stone"): 8,
 ExtResource("rope"): 4
 })
 craft_time = 4.0
+category = 3
+order = 10

@@ -18,6 +18,9 @@ hitstop = 0.0
 
 [resource]
 script = ExtResource("1")
+id = &"enemy_draugr"
+fame = 25
+biped = true
 display_name = "Draugr"
 max_health = 160.0
 bar_height = 2.15

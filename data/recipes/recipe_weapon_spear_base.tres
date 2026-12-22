@@ -13,3 +13,5 @@ ingredients = Dictionary[ExtResource("1_3odj8"), int]({
 ExtResource("2_iskmb"): 6,
 ExtResource("3_w3wsw"): 2
 })
+category = 1
+order = 10

@@ -25,6 +25,7 @@ hitstop = 0.0
 
 [resource]
 script = ExtResource("1")
+id = &"enemy_wolf"
 display_name = "Lupo"
 max_health = 90.0
 bar_height = 1.5

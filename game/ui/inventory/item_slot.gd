@@ -39,6 +39,15 @@ const ICON_STATES := [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_
 const BUMP_SCALE := 1.1                ## rimbalzo quando un oggetto arriva nello slot
 const BUMP_TIME := 0.12
 
+## Usura di attrezzi e armi: filo in basso, lungo quanto resta (canvas «InventarioD»); sotto WORN diventa rosso.
+const WEAR_SIDE := 10.0
+const WEAR_BOTTOM := 7.0
+const WEAR_HEIGHT := 4.0
+const WORN := 0.25
+const WEAR_COLOR := Color("9cc27a")
+const WORN_COLOR := Color("e0705a")
+
+var condition := 1.0                   ## quota di vita rimasta (1 = nuovo, o oggetto che non si consuma: niente filo)
 var _quantity: Label
 var _rarity: ColorRect
 var _tick: TextureRect                 ## pallino della selezione multipla dello Zaino (docs/ui.md → «Distruggere oggetti»)
@@ -94,6 +103,10 @@ func _init() -> void:
 func _draw() -> void:
 	if icon:
 		draw_texture_rect(icon, Rect2(-ICON_SPILL.x, -ICON_SPILL.y, size.x + ICON_SPILL.x + ICON_SPILL.z, size.y + ICON_SPILL.y + ICON_SPILL.w), false)
+	if item and condition < 0.995:
+		var track := Rect2(WEAR_SIDE, size.y - WEAR_BOTTOM - WEAR_HEIGHT, size.x - WEAR_SIDE * 2.0, WEAR_HEIGHT)
+		draw_rect(track, Color(0, 0, 0, 0.55))
+		draw_rect(Rect2(track.position, Vector2(maxf(track.size.x * condition, 2.0), WEAR_HEIGHT)), WORN_COLOR if condition < WORN else WEAR_COLOR)
 
 
 ## Inizio e fine di ogni trascinamento arrivano a tutti i nodi: si accendono solo gli slot d'equipaggiamento
@@ -156,8 +169,11 @@ func _drop_data(_at: Vector2, data: Variant) -> void:
 		item_dropped.emit(data)
 
 
-func show_item(new_item: ItemData, quantity: int, selected: bool) -> void:
+## `left` = quota di vita rimasta (Inventory.Slot.condition, Player.held_condition).
+func show_item(new_item: ItemData, quantity: int, selected: bool, left := 1.0) -> void:
 	item = new_item
+	condition = left
+	queue_redraw()
 	disabled = item == null
 	icon = item.icon if item else null
 	text = item.display_name if item and not item.icon else ""

@@ -18,7 +18,9 @@ const KIND_NAMES := ["Base", "Bosco", "Roccioso"]
 @export var resources: Array[ItemData] = []   ## cosa ci si trova, come icone nella modale
 @export var difficulty := Difficulty.NONE
 @export var kind := Kind.BASE
-@export var unlock := ""                  ## condizione di sblocco futura (vuota = nessuna)
+@export var unlock := ""                  ## cosa serve per arrivarci, scritto nella scheda del plastico (vuota = niente)
+@export var fires_needed := 0             ## fuochi di vetta accesi che servono per raggiungerlo (Seasons.is_open)
+@export_range(0.0, 1.0) var cold := 0.0   ## freddo di suo, in ogni stagione (vette): neve e gelo di base (Seasons.snow_at)
 
 
 ## Si può entrare: la mappa esiste (le zone non ancora costruite non ce l'hanno).

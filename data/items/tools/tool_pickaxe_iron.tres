@@ -17,3 +17,4 @@ held_scene = ExtResource("3")
 action = ExtResource("4")
 tool_family = 1
 tool_tier = 2
+durability = 400

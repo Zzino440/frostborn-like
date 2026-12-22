@@ -14,3 +14,5 @@ ExtResource("fiber"): 2,
 ExtResource("berry"): 2
 })
 craft_time = 2.5
+category = 5
+order = 10

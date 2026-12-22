@@ -23,6 +23,8 @@ enum ToolFamily { NONE, PICKAXE, AXE }
 @export var icon: Texture2D            ## render del modello (art/catalog.md); null = segnaposto col nome
 @export var rarity := Rarity.COMMON    ## per i vestiti è quella dell'outfit (docs/character.md)
 @export var max_stack := 1             ## 1 per attrezzi e armi
+@export var fame := 2                  ## Fama per ogni colpo o presa che lo raccoglie da un nodo (docs/progression.md → «Fama»)
+@export_multiline var found := ""      ## dove si trova, per chi lo cerca («Pietraia · Gola delle rocce»); vuoto = si crea
 @export var sound := Sound.AUTO
 @export var held_scene: PackedScene    ## modello da mettere in mano; null = non si impugna
 ## Seconda parte dell'arma, nella mano sinistra (es. lo scudo di «spada e scudo»): l'arma resta un oggetto solo,

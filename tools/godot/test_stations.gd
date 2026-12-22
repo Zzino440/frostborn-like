@@ -124,10 +124,12 @@ func _run() -> void:
 	hud._open_crafting()
 	await _frames(2)
 	var ids: Array = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
-	_check(ids == [&"res_rope_base", &"tool_pickaxe_base", &"tool_axe_base", &"weapon_spear_base", &"con_salve_base",
+	var here := [&"res_rope_base", &"tool_pickaxe_base", &"tool_axe_base", &"weapon_spear_base", &"con_salve_base",
 			&"build_workbench", &"build_forge", &"build_chest_wood", &"build_tannery", &"build_loom", &"con_bandage_base", &"bag_backpack_base",
-			&"tool_pickaxe_iron", &"tool_axe_iron", &"weapon_sword_steel"],
-			"pannello C con la fucina: pietra, arredi e ferro (%s)" % [ids])
+			&"tool_pickaxe_iron", &"tool_axe_iron", &"weapon_sword_steel"]
+	_check(here.all(func(id: StringName) -> bool: return id in ids), "pannello C con la fucina: pietra, arredi e ferro (%s)" % [ids])
+	_check(not [&"res_plank_base", &"res_leather_base", &"res_ingot_iron_base", &"res_cloth_base"].any(
+			func(id: StringName) -> bool: return id in ids), "quello che si lavora nelle stazioni nel pannello C non c'è")
 	crafting.hide()
 	await _frames(1)
 	plot.remove(forge_spot)

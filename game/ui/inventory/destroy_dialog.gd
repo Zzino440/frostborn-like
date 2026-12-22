@@ -28,7 +28,7 @@ func ask(entries: Array) -> void:
 	if _single:
 		var slot: Inventory.Slot = entries[0]
 		%Title.text = "Distruggere questo oggetto?"
-		%BigSlot.show_item(slot.item, slot.quantity, false)
+		%BigSlot.show_item(slot.item, slot.quantity, false, slot.condition())
 		%ItemName.text = slot.item.display_name
 		%Owned.text = "Ne hai %d" % slot.quantity if slot.quantity > 1 else slot.item.description
 		%Stack.visible = slot.quantity > 1
@@ -44,7 +44,7 @@ func ask(entries: Array) -> void:
 			shown.custom_minimum_size = Vector2(LIST_SLOT, LIST_SLOT)
 			shown.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			%List.add_child(shown)
-			shown.show_item(slot.item, slot.quantity, false)
+			shown.show_item(slot.item, slot.quantity, false, slot.condition())
 			total += slot.quantity
 		%Summary.text = "%d oggetti · %d pezzi in tutto" % [entries.size(), total]
 	var valuable: Array[String] = []

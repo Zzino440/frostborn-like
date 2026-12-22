@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/saga/saga_tracker.gd" id="1"]
+
+[node name="SagaTracker" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 32.0
+offset_top = 82.0
+offset_right = 332.0
+offset_bottom = 160.0
+mouse_filter = 2
+script = ExtResource("1")

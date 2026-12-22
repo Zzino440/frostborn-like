@@ -7,19 +7,23 @@ extends CanvasLayer
 ## tenuto premuto ripete i colpi.
 ## Attacco e Raccogli tenuti premuti fanno colpi di fila senza pause.
 ## Zaino, Crafting, Impostazioni, Costruzione e Bottino (docs/ui.md) non sono mai aperti insieme: aprirne uno chiude gli altri.
+## Un pannello nuovo (ScreenPanel) è un figlio di Root nel gruppo `screen_panel`: qui non si aggiunge niente, si apre con
+## `open_panel(&"Nome")`. Un pezzo nuovo dell'HUD di gioco è un figlio di Root/Play (sparisce in costruzione) con `bind(player)`.
 ## Il Bottino si apre quando il PG si china su un contenitore (Player.container_opened).
 ## In costruzione spariscono joystick, Attacco, slot rapidi e pulsanti, il PG sta fermo e i tasti di gioco non contano.
-## Tastiera: I/Tab zaino, C crafting, B costruzione, Esc impostazioni (o chiude il pannello aperto), Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
+## Tastiera: I/Tab zaino, C crafting, K eroe, J saga, B costruzione, Esc impostazioni (o chiude il pannello aperto), Spazio attacco, E raccogli (tenuti premuti: colpi di fila), 1–5 slot rapidi, 0 mani vuote.
 ## Solo nelle build di debug: pulsante Cheat in alto e F1 (game/ui/cheat/).
 ## Minimappa in alto a destra (game/ui/minimap/), Impostazioni alla sua sinistra, Costruisci sotto.
 
 const QUICK_COUNT := 5
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
+const PANEL_KEYS := {KEY_K: &"HeroPanel", KEY_J: &"SagaPanel"}
 
 var _player: Node
 var _quick: Array[ItemSlot] = []
 const WEAR_DIR := "res://data/items/wear/"
 var _warmed := false   ## warm_up già fatto in questa sessione
+var _worn_told := {}   ## oggetti per cui l'avviso «Quasi rotto» è già uscito
 var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_update_freeze)
 
 @onready var _attack: Button = %Attack
@@ -31,16 +35,14 @@ var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_
 @onready var _cheat: Control = %CheatPanel
 @onready var _loot: Control = %LootPanel
 @onready var _station: Control = %StationPanel
+## Pannelli che coprono lo schermo (il mondo 3D sotto si ferma) e tutti i pannelli, uno solo aperto alla volta.
+@onready var _screens: Array[Control] = _with_new_panels([_inventory, _crafting, _settings, _loot, _station])
+@onready var _panels: Array[Control] = _screens + ([_build, _cheat] as Array[Control])
 
 
 func _ready() -> void:
-	_inventory.hide()
-	_crafting.hide()
-	_settings.hide()
-	_build.hide()
-	_cheat.hide()
-	_loot.hide()
-	_station.hide()
+	for panel in _panels:
+		panel.hide()
 	%Cheat.visible = OS.is_debug_build()
 	%Cheat.pressed.connect(_toggle.bind(_cheat, true))
 	_build.visibility_changed.connect(_on_build_toggled)
@@ -48,7 +50,10 @@ func _ready() -> void:
 	%Crafting.pressed.connect(_open_crafting)
 	%Settings.pressed.connect(_toggle.bind(_settings, true))
 	%Build.pressed.connect(_toggle.bind(_build, true))
-	for panel: Control in [_inventory, _crafting, _settings, _loot, _station]:
+	%Hero.pressed.connect(open_panel.bind(&"HeroPanel"))
+	%Saga.pressed.connect(open_panel.bind(&"SagaPanel"))
+	GameEvents.notice.connect(%ItemToasts.show_message)
+	for panel in _screens:
 		panel.visibility_changed.connect(_update_freeze, CONNECT_DEFERRED)
 	for i in QUICK_COUNT:
 		var slot := ItemSlot.new()
@@ -58,6 +63,28 @@ func _ready() -> void:
 		slot.pressed.connect(_use_quick.bind(i))
 		%QuickSlots.add_child(slot)
 		_quick.append(slot)
+
+
+func _with_new_panels(known: Array[Control]) -> Array[Control]:
+	for child in $Root.get_children():
+		if child.is_in_group(ScreenPanel.GROUP):
+			known.append(child)
+	return known
+
+
+## Apre un pannello nuovo dal nome del suo nodo e lo restituisce, per dirgli cosa mostrare.
+func open_panel(panel_name: StringName) -> Control:
+	var panel: Control = $Root.get_node(NodePath(panel_name))
+	_toggle(panel, true)
+	return panel
+
+
+## Chiude quello che è aperto; vero se c'era qualcosa.
+func close_panels() -> bool:
+	var open := _panels.any(func(p: Control) -> bool: return p.visible)
+	for panel in _panels:
+		panel.hide()
+	return open
 
 
 func bind(player: Node) -> void:
@@ -74,16 +101,13 @@ func bind(player: Node) -> void:
 	player.health.health_changed.connect(_show_health)
 	player.enemy_target_changed.connect(%TargetBar.show_target)
 	_show_health(player.health.health, player.health.max_health)
-	_inventory.bind(player)
-	_crafting.bind(player)
-	_build.bind(player)
-	_cheat.bind(player)
-	_loot.bind(player)
-	_station.bind(player)
-	%Minimap.bind(player)
+	for node in $Root.get_children() + $Root/Play.get_children():   # pannelli, minimappa e pezzi dell'HUD
+		if node.has_method(&"bind"):
+			node.bind(player)
 	player.container_opened.connect(_open_loot)
-	player.health.died.connect(_loot.hide)       # da morto lo zaino è già svuotato: niente prese nell'attesa
-	player.health.died.connect(_station.hide)
+	player.health.died.connect(close_panels)       # da morto lo zaino è già svuotato: niente prese nell'attesa
+	player.wear_changed.connect(_on_wear_changed)
+	player.item_broken.connect(func(item: ItemData): %ItemToasts.show_notice(item, "Rotto", item.display_name))
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
 	player.tool_too_weak.connect(func(tool: ItemData): %ItemToasts.show_notice(tool, "Troppo duro",
@@ -121,6 +145,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not key.pressed:
 		return
+	if PANEL_KEYS.has(key.keycode):
+		var panel: Control = $Root.get_node(NodePath(PANEL_KEYS[key.keycode]))
+		_toggle(panel, not panel.visible)
+		return
 	match key.keycode:
 		KEY_I, KEY_TAB:
 			_toggle(_inventory, not _inventory.visible)
@@ -135,8 +163,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if OS.is_debug_build():
 				_toggle(_cheat, not _cheat.visible)
 		KEY_ESCAPE:
-			var any_open := _inventory.visible or _crafting.visible or _settings.visible or _build.visible or _cheat.visible or _loot.visible or _station.visible
-			_toggle(_settings, not any_open)
+			if not close_panels():
+				_toggle(_settings, true)
 		KEY_0:
 			_player.hold_item(null)
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
@@ -169,7 +197,7 @@ func _pick_target(screen_pos: Vector2) -> void:
 ## resta la foto dell'ultimo fotogramma (stesso aspetto). Sul telefono il 3D sotto il pannello costava ~5 ms per niente
 ## (docs/optimization.md → «Pannelli aperti»). Il gioco intanto continua.
 func _update_freeze() -> void:
-	var open := [_inventory, _crafting, _settings, _loot, _station].any(func(p: Control) -> bool: return p.visible)
+	var open := _screens.any(func(p: Control) -> bool: return p.visible)
 	var vp := get_viewport()
 	if open == vp.disable_3d:
 		return   # da un pannello all'altro: la foto resta quella di prima (l'ultimo fotogramma ha già il pannello)
@@ -245,13 +273,9 @@ func warm_up() -> void:
 
 ## Apre (o chiude) un pannello a schermo intero; aperto uno, l'altro si chiude.
 func _toggle(panel: Control, open: bool) -> void:
-	_inventory.hide()
-	_crafting.hide()
-	_settings.hide()
-	_build.hide()
-	_cheat.hide()
-	_loot.hide()
-	_station.hide()
+	for other in _panels:
+		if other != panel:
+			other.hide()
 	panel.visible = open
 
 
@@ -259,6 +283,9 @@ func _toggle(panel: Control, open: bool) -> void:
 ## e il pulsante tenuto premuto non lo riapre di continuo.
 func _open_loot(loot: LootContainer) -> void:
 	_player.gathering = false
+	if loot is Interactable:                      # pietra runica, focolare, porta: ci pensa lui
+		loot.use(_player)
+		return
 	if loot.get_parent() is CraftingStation:
 		_toggle(_station, true)
 		_station.open(loot.get_parent())
@@ -275,7 +302,7 @@ func _open_crafting() -> void:
 ## Costruzione aperta o chiusa: via i comandi di gioco, PG fermo.
 func _on_build_toggled() -> void:
 	var on := _build.visible
-	for node: CanvasItem in [$Joystick, $Root/Vitals, %Backpack, %Build, %Crafting, %Settings, %Attack, %QuickSlots, %Minimap]:
+	for node: CanvasItem in [$Joystick, $Root/Vitals, %Backpack, %Build, %Crafting, %Settings, %Attack, %QuickSlots, %Minimap, $Root/Play]:
 		node.visible = not on
 	%Cheat.visible = not on and OS.is_debug_build()
 	if _player:
@@ -283,6 +310,24 @@ func _on_build_toggled() -> void:
 		_player.attacking = false
 		_player.gathering = false
 		_refresh()
+
+
+## Attrezzo o arma consumati sotto la soglia: un avviso solo, quando la passa (Player.WEAR_WARNING, docs/balance.md).
+func _on_wear_changed(item: ItemData, left: float) -> void:
+	_refresh()
+	if left <= _player.WEAR_WARNING and not item.id in _worn_told:
+		_worn_told[item.id] = true
+		%ItemToasts.show_notice(item, "Quasi rotto", "%s: resta il %d%%" % [item.display_name, ceili(left * 100.0)])
+	elif left > _player.WEAR_WARNING:
+		_worn_told.erase(item.id)
+
+
+## Quota di vita di un oggetto degli slot rapidi: quello in mano, o il più consumato dello zaino (è quello che si usa).
+func _condition(item: ItemData) -> float:
+	if item == _player.held:
+		return _player.held_condition()
+	var slot: Inventory.Slot = _player.inventory.most_worn(item) if item and item.wears_out() else null
+	return slot.condition() if slot else 1.0
 
 
 ## Tocco su uno slot rapido: impugna l'oggetto, o lo ripone se è già in mano.
@@ -301,7 +346,7 @@ func _refresh() -> void:
 			items.append(slot.item)
 	for i in QUICK_COUNT:
 		var item: ItemData = items[i] if i < items.size() else null
-		_quick[i].show_item(item, 1, item != null and item == _player.held)
+		_quick[i].show_item(item, 1, item != null and item == _player.held, _condition(item))
 	# Con un'arma in mano il pulsante mostra solo la sua icona, grande; senza arma è un cerchio vuoto.
 	var armed: bool = _player.can_attack()
 	_attack.disabled = not armed
@@ -316,6 +361,7 @@ func _refresh() -> void:
 	_gather.modulate.a = 0.45 if weak else 1.0
 	if shown:
 		var item: ItemData = tool if tool else weak
-		_gather.icon = HAND_ICON if by_hand else (item.icon if item.icon else _player.target.tool.icon)   # oggetto senza icona ancora: quella della famiglia
+		var use := _player.container as Interactable
+		_gather.icon = use.icon if use and use.icon and (_player.target == null or _player.target.tool == null) else HAND_ICON if by_hand else (item.icon if item.icon else _player.target.tool.icon)   # oggetto senza icona ancora: quella della famiglia
 	if not _gather.visible:
 		_player.gathering = false  # il bersaglio è sparito sotto il dito: button_up potrebbe non arrivare

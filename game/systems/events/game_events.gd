@@ -19,6 +19,9 @@ static var chest_opened := _signal(&"chest_opened", ["body"])           ## Node3
 static var place_entered := _signal(&"place_entered", ["place"])        ## PlaceData: mappa caricata col PG dentro (anche la base)
 static var player_died := _signal(&"player_died", ["place"])            ## PlaceData dov'è successo
 static var player_respawned := _signal(&"player_respawned", [])
+## Un fatto senza un segnale suo: cosa (&"rune", &"galdr", &"hearth", &"stone", &"campfire"…) e quale (StringName, può essere
+## vuoto). La saga lo conta da sola (`Saga.tally(cosa, quale)`).
+static var happened := _signal(&"happened", ["what", "target"])
 
 ## Avviso piccolo nella colonna delle notifiche (come «Troppo duro»): Texture2D o null, titolo, testo.
 static var notice := _signal(&"notice", ["icon", "title", "text"])

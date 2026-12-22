@@ -24,6 +24,8 @@ extends Node3D
 var map: GameMap
 var place: PlaceData
 var _world_map: WorldMap
+var _stay := 0.0                       ## secondi giocati in questa visita alla zona
+var _day_counted := false              ## la giornata di questa visita è già passata («Torna» non la conta due volte)
 
 @onready var _player: CharacterBody3D = $Player
 
@@ -40,6 +42,9 @@ func _ready() -> void:
 			for item in starter_items:
 				if not _player.inventory.has_item(item) and not item in _player.equipment.worn.values() and _player.held != item:
 					_player.inventory.add_item(item, starter_items[item])
+	_player.stats.add_source(&"progress", Progress.stat)
+	Progress.changed.connect(_player.stats.refresh)
+	Seasons.changed.connect(func() -> void: Seasons.show_snow(Seasons.snow_at(place)))
 	$Hud.bind(_player)
 	_load_place(_saved_place(data))
 	var pos: Array = data.get("player", {}).get("pos", [])
@@ -56,6 +61,21 @@ func _ready() -> void:
 	await $LoadingScreen.cover(map, _player)
 	if not map.persistent:
 		_show_world_map(true)
+	else:
+		GameEvents.place_entered.emit(place)
+
+
+func _process(delta: float) -> void:
+	if map and not _world_map and not _player.dead:
+		_stay += delta
+
+
+## La giornata passa uscendo da una zona dopo Seasons.MIN_STAY secondi, o morendoci: una volta sola a visita (docs/winter.md).
+func _end_day(died: bool) -> void:
+	if place.difficulty == PlaceData.Difficulty.NONE or _day_counted or (not died and _stay < Seasons.MIN_STAY):
+		return
+	_day_counted = true
+	Seasons.pass_day()
 
 
 ## Mappa del salvataggio: solo PlaceData sotto res://data/places/ con una mappa da caricare, altrimenti la base.
@@ -78,6 +98,7 @@ func go_home() -> void:
 		$World.remove_child(map)
 		map.queue_free()
 		_load_place(start_place)
+		GameEvents.place_entered.emit(place)
 		$LoadingScreen.cover(map, _player)
 	else:
 		map.enter(_player)
@@ -99,9 +120,11 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Morte del PG: lo zaino si perde subito (salvato vuoto: chiudere il gioco non lo salva), vestiti e arma in mano
 ## restano; dopo l'animazione rinasce alla partenza della base con la vita piena.
 func _on_player_died() -> void:
+	GameEvents.player_died.emit(place)
 	_player.inventory.clear()
 	SaveGame.save()
 	await get_tree().create_timer(respawn_delay).timeout
+	_end_day(true)
 	if place != start_place:
 		_player.target = null
 		_player.target_changed.emit(null)
@@ -114,13 +137,19 @@ func _on_player_died() -> void:
 		map.enter(_player)
 	_player.health.reset()
 	$Camera.snap()
+	GameEvents.player_respawned.emit()
 	SaveGame.save_soon()
 
 
 func _load_place(where: PlaceData) -> void:
 	place = where
+	_stay = 0.0
+	_day_counted = false
 	map = where.map_scene.instantiate()
+	ZoneRules.prepare(map, where)   # stagione, visite, saga: prima che la zona si disponga a caso
 	$World.add_child(map)
+	SnowSkin.apply(map)
+	Seasons.show_snow(Seasons.snow_at(where))
 	map.enter(_player)
 	if not map.persistent:   # zone: 5 s senza danni appena entrati (lo scudo parte quando il PG si muove, dopo il caricamento)
 		_player.shield()
@@ -147,6 +176,7 @@ func _open_world_map() -> void:
 ## `resumed`: al riavvio dopo una chiusura in zona, con la modale del luogo già aperta.
 func _show_world_map(resumed: bool) -> void:
 	_set_playing(false)
+	_end_day(false)   # prima del plastico, che mostra la stagione nuova
 	SaveGame.save_position = false
 	SaveGame.save_soon()
 	_world_map = world_map_scene.instantiate()
@@ -179,6 +209,7 @@ func _on_place_entered(where: PlaceData) -> void:
 	_load_place(where)
 	_set_playing(true)
 	$Camera.snap()
+	GameEvents.place_entered.emit(where)
 	$LoadingScreen.cover(map, _player)
 	SaveGame.save_soon()
 

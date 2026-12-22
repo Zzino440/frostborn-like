@@ -19,3 +19,5 @@ ExtResource("strip"): 4
 })
 craft_time = 4.0
 station = &"forge"
+category = 0
+order = 30

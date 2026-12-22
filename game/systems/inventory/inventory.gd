@@ -13,6 +13,10 @@ class Slot extends RefCounted:
 	func is_empty() -> bool:
 		return item == null
 
+	## Quota di vita rimasta (1 = nuovo, o oggetto che non si consuma).
+	func condition() -> float:
+		return clampf(1.0 - wear / item.durability, 0.0, 1.0) if item and item.wears_out() else 1.0
+
 	func clear() -> void:
 		item = null
 		quantity = 0

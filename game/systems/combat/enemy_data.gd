@@ -3,7 +3,13 @@ extends Resource
 ## Definizione di un nemico (data/enemies/*.tres): vita, movimento, morso e bottino. Lo legge game/world/enemies/enemy.gd.
 ## docs/gameplay.md → «Primo mostro: lupo e pressione».
 
+enum Rank { COMMON, ELITE, NAMED, BOSS }   ## comune, forte (anello suo), con un nome, signore di un luogo
+
+@export var id := &""                  ## es. enemy_wolf: lo stesso del file (saga, richieste, conti delle uccisioni)
 @export var display_name := ""
+@export var rank := Rank.COMMON
+@export var fame := 20                 ## Fama di chi lo uccide (docs/progression.md → «Fama»)
+@export var biped := false             ## cammina su due piedi (runa Mannaz)
 @export var max_health := 90.0
 @export var bar_height := 1.5          ## metri sopra la base del corpo dove sta la barra della vita
 @export var speed := 3.0               ## m/s inseguendo (tornando cammina più piano, Enemy.return_speed)

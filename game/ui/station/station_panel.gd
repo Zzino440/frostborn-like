@@ -197,7 +197,7 @@ func _refresh() -> void:
 	_add_bag_slots()
 	for i in _bag.size():
 		var item: ItemData = slots[i].item
-		_bag[i].show_item(item, slots[i].quantity, BAG + i == _selected and item != null)
+		_bag[i].show_item(item, slots[i].quantity, BAG + i == _selected and item != null, slots[i].condition())
 		_bag[i].modulate.a = 1.0 if item == null or station.slot_for(item) else FADED
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	var recipe := station.recipe()

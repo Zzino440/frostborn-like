@@ -3,6 +3,11 @@ extends Resource
 ## Ricetta di crafting: un .tres per ricetta in data/recipes/ (stesso id dell'oggetto che crea).
 ## Solo dati: controllo e creazione stanno in Crafting (crafting.gd).
 
+## Linguette della schermata Crafting, nell'ordine in cui si vedono. Le nuove in coda: i .tres salvano il numero.
+enum Category { TOOLS, WEAPONS, WEAR, HOME, MATERIALS, SUPPLIES }
+
+const CATEGORY_NAMES := ["Attrezzi", "Armi", "Vestiti", "Casa", "Materiali", "Cibo e cure"]
+
 @export var result: ItemData
 @export var result_quantity := 1
 @export var ingredients: Dictionary[ItemData, int] = {}   ## oggetto → quanti ne servono
@@ -14,3 +19,5 @@ extends Resource
 ## Lavorata nelle caselle della stazione (materiale sopra, legna sotto): un prodotto ogni `craft_time` s, da sola,
 ## anche col giocatore fuori. false = Crafting col giocatore, barra «Creazione…».
 @export var queued := false
+@export var category := Category.MATERIALS
+@export var order := 50                ## posto dentro la categoria: prima i numeri bassi (di 10 in 10, così ci si infila in mezzo)

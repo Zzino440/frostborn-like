@@ -45,6 +45,10 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	recipes = recipes.duplicate()
+	for recipe in RecipeBook.of_station(station):   # una ricetta nuova basta metterla in data/recipes/
+		if not recipe in recipes:
+			recipes.append(recipe)
 	output.inventory.size = output_size
 	output.inventory.slots.resize(output_size)   # le caselle le crea già il _ready dell'inventario (figlio): 12 di base
 	output.changed.connect(_on_output_changed)

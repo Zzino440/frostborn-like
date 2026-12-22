@@ -22,10 +22,11 @@ const EDGE_W := 1
 const SPOT_CHEST := 2            ## terza componente dello spot di un baule: Vector3i(x, z, SPOT_CHEST)
 const MAX_CHESTS := 4
 const SPOT_STATION := 3          ## terza componente dello spot di una stazione
+const PIECE_DIR := "res://data/build/"
 const PLAYER_RADIUS := 0.3       ## capsula del PG: un pezzo non si costruisce sopra di lui
 
 @export var cells := 12
-@export var pieces: Array[BuildPieceData] = []   ## tutto quello che si costruisce, nell'ordine del pannello
+@export var pieces: Array[BuildPieceData] = []   ## quello che si costruisce, nell'ordine del pannello; i pezzi nuovi di data/build/ si aggiungono da soli in coda
 ## Casetta 2×2 col PG che nasce davanti alla porta (sud della casella 5,8): stesso formato del salvataggio.
 @export var starter_layout: Array[Dictionary] = [
 	{"piece": "build_floor_wood", "cell": [5, 7]}, {"piece": "build_floor_wood", "cell": [6, 7]},
@@ -44,7 +45,22 @@ var stations: Dictionary[Vector3i, Node3D] = {} ## (x, z, SPOT_STATION); Craftin
 
 func _ready() -> void:
 	add_to_group(&"base_plot")
+	pieces = _with_new(pieces)
 	SaveGame.register_base(to_dict, _load)
+
+
+## I pezzi di data/build/ che la scena non elenca (e che non sono il livello sopra di un altro).
+func _with_new(known: Array[BuildPieceData]) -> Array[BuildPieceData]:
+	var out: Array[BuildPieceData] = known.duplicate()
+	var found: Array[BuildPieceData] = []
+	for file in ResourceLoader.list_directory(PIECE_DIR):
+		var piece := load(PIECE_DIR + file) as BuildPieceData
+		if piece:
+			found.append(piece)
+	for piece in found:
+		if not piece in out and not found.any(func(other: BuildPieceData) -> bool: return other.upgrade == piece):
+			out.append(piece)
+	return out
 
 
 ## Angolo nord-ovest del recinto, in coordinate globali (quota della cima dei pavimenti).

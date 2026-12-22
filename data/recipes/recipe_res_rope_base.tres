@@ -12,3 +12,5 @@ ingredients = Dictionary[ExtResource("i"), int]({
 ExtResource("fiber"): 3
 })
 craft_time = 2.5
+category = 4
+order = 10

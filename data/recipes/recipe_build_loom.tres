@@ -20,3 +20,5 @@ ExtResource("bone"): 4,
 ExtResource("scrap"): 4
 })
 craft_time = 4.0
+category = 3
+order = 50

@@ -14,3 +14,5 @@ ExtResource("fiber"): 2
 craft_time = 20.0
 station = &"loom"
 queued = true
+category = 4
+order = 80

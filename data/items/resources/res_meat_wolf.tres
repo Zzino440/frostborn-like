@@ -11,3 +11,4 @@ description = "Carne cruda. Mangiata cura 25."
 max_stack = 20
 heal = 25.0
 icon = ExtResource("2")
+is_food = true

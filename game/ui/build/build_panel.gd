@@ -532,6 +532,7 @@ func _on_confirm() -> void:
 		_player.inventory.remove_item(item, _piece.cost[item])
 	var placed := _plot.spot_transform(_spot).origin
 	_plot.place(_piece, _spot, _turn)
+	GameEvents.built.emit(_piece)
 	_play(PLACE_SOUND)
 	if _is_furniture(_piece) and not _affordable(_piece):   # piazzato l'ultimo: la sua casella sparisce
 		_pick(-1)
@@ -607,6 +608,7 @@ func _on_upgrade() -> void:
 	var spot: Variant = _target
 	_set_target(null)
 	_plot.upgrade(spot)
+	GameEvents.upgraded.emit(next)
 	_set_target(spot)
 	_play(PLACE_SOUND)
 

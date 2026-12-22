@@ -16,3 +16,5 @@ ExtResource("2"): 1
 craft_time = 255.0
 station = &"forge"
 queued = true
+category = 4
+order = 50
