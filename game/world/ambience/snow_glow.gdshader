@@ -1,10 +1,13 @@
 shader_type spatial;
 // Pietre e cristalli che si accendono: come snow_prop.gdshader (stesse texture, stessa neve) più una luce propria.
+// Serve anche per gli oggetti che la neve non deve nascondere (zaino perduto): `snow_share` dice quanta ne prendono.
 // `glow` si comanda per istanza dal codice: mesh.set_instance_shader_parameter(&"glow", 1.0). SnowSkin non lo tocca (è già ShaderMaterial).
 render_mode cull_disabled;
 #include "res://game/world/ambience/snow.gdshaderinc"
 uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo : source_color = vec4(1.0);
+uniform bool vertex_tint = false;    // moltiplica il colore dei vertici, come vertex_color_use_as_albedo
+uniform float snow_share : hint_range(0.0, 1.0) = 1.0;   // 0 = la neve non lo copre mai
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;   // G ruvidità, B metallo
 uniform float roughness_value = 1.0;
 uniform float metallic = 0.0;
@@ -26,7 +29,8 @@ void vertex() {
 
 void fragment() {
 	vec3 c = texture(albedo_tex, UV).rgb * albedo.rgb;
-	vec3 covered = snow_on(c, snow_up, c.g);
+	if (vertex_tint) c *= COLOR.rgb;
+	vec3 covered = mix(c, snow_on(c, snow_up, c.g), snow_share);
 	vec4 orm = texture(orm_tex, UV);
 	float buried = 1.0 - clamp(distance(covered, c) * 2.5, 0.0, 1.0) * (1.0 - glow_through);
 	ALBEDO = covered;
