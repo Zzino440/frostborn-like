@@ -1,9 +1,10 @@
 extends Control
 ## Pannello di una stazione (artboard «Stazione – fucina / banco da lavoro» del canvas UI, docs/ui.md → «Stazioni»):
-## zaino a sinistra, stazione a destra con la casella del materiale (sopra), la legna (sotto, solo se la stazione ha
-## `fuel`), freccia con barra e secondi che mancano, casella dei pronti e Ritira. Doppio tocco o trascinare (come il
-## baule): dallo zaino la pila va da sola nella casella giusta; da una casella della stazione torna nello zaino.
-## Le caselle dello zaino che la stazione non accetta sono sbiadite. «Ricette» apre l'elenco da consultare.
+## zaino a sinistra, stazione a destra con la casella del materiale (sopra), quella della legna o del secondo ingrediente
+## (sotto, solo se una ricetta della stazione la usa), freccia con barra e tempo che manca, casella dei pronti e Ritira.
+## Doppio tocco o trascinare (come il baule): dallo zaino la pila va da sola nella casella giusta; da una casella della
+## stazione torna nello zaino. Le caselle dello zaino che la stazione non accetta sono sbiadite. «Ricette» apre l'elenco da
+## consultare; quelle che si apriranno a un livello di Fama hanno il lucchetto.
 ## Mentre la stazione lavora suona il suo `work_sound` (banco: sega e pialla). Si chiude allontanandosi come il Bottino.
 
 const CLOSE_MARGIN := 0.6              ## metri oltre container_reach prima di chiudersi da solo
@@ -14,6 +15,7 @@ const FUEL := 2001
 const OUTPUT := 2002
 const FADED := 0.4                     ## zaino: oggetti che la stazione non prende
 const GHOST := 0.22                    ## casella vuota: icona di quello che ci va
+const CLOSED := 0.5                    ## elenco: ricetta ancora chiusa
 
 @export var place_sounds: Dictionary[ItemData.Sound, AudioStream] = {}
 @export var reject_sound: AudioStream
@@ -76,8 +78,7 @@ func open(s: CraftingStation) -> void:
 		station.update()
 		%Title.text = station.title
 		%StationTitle.text = station.title
-		%FuelBox.visible = station.fuel != null
-		%MaterialLabel.text = "Minerale" if station.fuel else "Materiale"
+		%FuelBox.visible = station.recipes.any(func(r: RecipeData) -> bool: return station.below(r) != null)
 	_refresh()
 
 
@@ -180,7 +181,7 @@ func _process(delta: float) -> void:
 	station.update()
 	var working := station.is_working()
 	%Progress.value = station.progress()
-	%TimeLeft.text = "%d s" % ceili((1.0 - station.progress()) * station.recipe().craft_time) if working else "–"
+	%TimeLeft.text = _time((1.0 - station.progress()) * station.recipe().craft_time) if working else "–"
 	if working and station.work_sound:
 		_next_beat -= delta
 		if _next_beat <= 0.0:
@@ -202,8 +203,10 @@ func _refresh() -> void:
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	var recipe := station.recipe()
 	var first: RecipeData = station.recipes[0] if not station.recipes.is_empty() else null
-	_show_slot(_material, station.material, MATERIAL, _input_of(recipe if recipe else first))
-	_show_slot(_fuel, station.fuel_slot, FUEL, station.fuel)
+	var below := station.below(recipe) if recipe else station.fuel
+	_show_slot(_material, station.material, MATERIAL, station.above(recipe if recipe else first) if first else null)
+	_show_slot(_fuel, station.fuel_slot, FUEL, below)
+	%FuelLabel.text = below.display_name if below else ""
 	var out: Inventory.Slot = station.output.inventory.slots[0]
 	_show_slot(_output, out, OUTPUT, (recipe if recipe else first).result if first else null)
 	var working := station.is_working()
@@ -225,30 +228,33 @@ func _status(recipe: RecipeData) -> String:
 	if station.is_working():
 		return "%s · ancora %d" % [recipe.result.display_name, station.batches()]
 	if recipe == null:
-		var names := station.recipes.map(func(r: RecipeData) -> String: return _input_of(r).display_name.to_lower())
-		return "Metti %s nella casella sopra" % " o ".join(names) if station.fuel else "Metti %s nella casella" % " o ".join(names)
+		return "Metti il materiale nella casella%s: vedi Ricette" % (" sopra" if %FuelBox.visible else "")
 	var need: int = recipe.ingredients[station.material.item]
 	if station.material.quantity < need:
-		return "Servono %d %s" % [need, station.material.item.display_name.to_lower()]
+		return "%s: ne servono %d per volta" % [station.material.item.display_name, need]
 	if station.batches() == 0:
-		return "Metti la legna nella casella sotto"
+		var below := station.below(recipe)
+		if station.fuel_slot.is_empty():
+			return "Sotto manca: %s" % " o ".join(station.pairs(station.material.item).map(
+					func(item: ItemData) -> String: return item.display_name))
+		if station.fuel_slot.item != below:
+			return "%s qui non serve: sotto ci va %s" % [station.fuel_slot.item.display_name, below.display_name]
+		return "%s: ne servono %d per volta" % [below.display_name, recipe.ingredients[below]]
 	var out: Inventory.Slot = station.output.inventory.slots[0]
 	if out.item and out.item != recipe.result:
-		return "Ritira %s per continuare" % out.item.display_name.to_lower()
+		return "Ritira quello che è pronto per continuare"
 	return "Pronti pieni: ritira per continuare"
 
 
-## Materiale della ricetta: l'ingrediente che non è il combustibile della stazione.
-func _input_of(recipe: RecipeData) -> ItemData:
-	if recipe == null:
-		return null
-	for item in recipe.ingredients:
-		if item != station.fuel:
-			return item
-	return null
+## Tempo corto: «48 s», «5 min», «9:20».
+func _time(seconds: float) -> String:
+	var left := ceili(seconds)
+	if left < 60:
+		return "%d s" % left
+	return "%d min" % (left / 60) if left % 60 == 0 else "%d:%02d" % [left / 60, left % 60]
 
 
-## Elenco da consultare: ingredienti ▶ risultato, nome e tempo.
+## Elenco da consultare: ingredienti » risultato, nome e tempo (o il livello che la apre).
 func _show_recipes() -> void:
 	if not _valid():
 		return
@@ -256,16 +262,19 @@ func _show_recipes() -> void:
 	for child in %Rows.get_children():
 		child.queue_free()
 	for r in station.recipes:
+		var open := station.is_open(r)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 12)
+		row.modulate.a = 1.0 if open else CLOSED
+		%Rows.add_child(row)
 		for item in r.ingredients:
-			row.add_child(_icon(item, r.ingredients[item]))
+			_add_icon(row, item, r.ingredients[item])
 		var arrow := Label.new()
-		arrow.text = "▶"
-		arrow.theme_type_variation = &"DimLabel"
+		arrow.text = "»"
+		arrow.theme_type_variation = &"NameLabel"
 		arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(arrow)
-		row.add_child(_icon(r.result, r.result_quantity))
+		_add_icon(row, r.result, r.result_quantity)
 		var text := VBoxContainer.new()
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -275,21 +284,20 @@ func _show_recipes() -> void:
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		text.add_child(name_label)
 		var time := Label.new()
-		time.text = "%d s" % roundi(r.craft_time)
+		time.text = _time(r.craft_time) if open else "Livello %d" % r.level
 		time.theme_type_variation = &"DimLabel"
 		time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		text.add_child(time)
 		row.add_child(text)
-		%Rows.add_child(row)
 	%RecipeList.show()
 
 
 ## Icona dell'elenco ricette: tenendola premuta si apre la scheda dell'oggetto (ItemSlot).
-func _icon(item: ItemData, quantity: int) -> ItemSlot:
+func _add_icon(row: Container, item: ItemData, quantity: int) -> void:
 	var slot := ItemSlot.new()
 	slot.custom_minimum_size = Vector2(64, 64)
+	row.add_child(slot)
 	slot.show_item(item, quantity, false)
-	return slot
 
 
 func _on_visibility_changed() -> void:

@@ -169,10 +169,9 @@ alignment = 1
 theme_override_constants/separation = 6
 
 [node name="MaterialLabel" type="Label" parent="Panel/Content/Body/Station/Stage/Row/Inputs"]
-unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-text = "Minerale"
+text = "Materiale"
 horizontal_alignment = 1
 
 [node name="MaterialHolder" type="CenterContainer" parent="Panel/Content/Body/Station/Stage/Row/Inputs"]
@@ -195,6 +194,7 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="FuelLabel" type="Label" parent="Panel/Content/Body/Station/Stage/Row/Inputs/FuelBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 text = "Legna"

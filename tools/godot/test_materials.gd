@@ -77,6 +77,7 @@ func _run() -> void:
 	_check(crafting.craft(FORGE_RECIPE, b2), "col minerale sì")
 
 	# 4. Stazioni: telaio (tessuto), fucina (chiodi, lingotto dai rottami), conceria (strisce di pelle)
+	root.get_node("Progress").level = 12   # telaio, chiodi e conceria aperti (i livelli si provano in test_gear.gd)
 	var station: GDScript = load(STATION)
 	station.clock_offset = 0.0
 	var loom: Node = load("res://game/systems/building/pieces/build_loom.tscn").instantiate()

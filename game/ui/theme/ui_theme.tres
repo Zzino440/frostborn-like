@@ -251,6 +251,42 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 corner_detail = 3
 
+[sub_resource type="StyleBoxFlat" id="new_badge"]
+content_margin_left = 8.0
+content_margin_top = 1.0
+content_margin_right = 8.0
+content_margin_bottom = 1.0
+bg_color = Color(0.561, 0.839, 0.949, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+corner_detail = 4
+
+[sub_resource type="StyleBoxFlat" id="lock_badge"]
+content_margin_left = 8.0
+content_margin_top = 1.0
+content_margin_right = 8.0
+content_margin_bottom = 1.0
+bg_color = Color(0.05, 0.075, 0.095, 0.82)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+corner_detail = 4
+
+[sub_resource type="StyleBoxFlat" id="fact"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.165, 0.208, 0.243, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 4
+
 [sub_resource type="FontVariation" id="title_spaced"]
 base_font = ExtResource("4")
 spacing_glyph = 1
@@ -550,6 +586,11 @@ DetailPanel/styles/panel = SubResource("detail_panel")
 DimLabel/base_type = &"Label"
 DimLabel/colors/font_color = Color(0.79, 0.824, 0.847, 1)
 DimLabel/font_sizes/font_size = 18
+FactLabel/base_type = &"Label"
+FactLabel/colors/font_color = Color(0.89, 0.906, 0.918, 1)
+FactLabel/font_sizes/font_size = 20
+FactLabel/fonts/font = ExtResource("3")
+FactLabel/styles/normal = SubResource("fact")
 GlassPanel/base_type = &"PanelContainer"
 GlassPanel/styles/panel = SubResource("glass_panel")
 HealthBar/base_type = &"ProgressBar"
@@ -591,11 +632,21 @@ IconStage/base_type = &"PanelContainer"
 IconStage/styles/panel = SubResource("icon_stage")
 Label/colors/font_color = Color(0.949, 0.949, 0.933, 1)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0)
+LockBadge/base_type = &"Label"
+LockBadge/colors/font_color = Color(0.89, 0.906, 0.918, 1)
+LockBadge/font_sizes/font_size = 19
+LockBadge/fonts/font = ExtResource("3")
+LockBadge/styles/normal = SubResource("lock_badge")
 MissingLabel/base_type = &"NameLabel"
 MissingLabel/colors/font_color = Color(0.878, 0.439, 0.353, 1)
 NameLabel/base_type = &"Label"
 NameLabel/font_sizes/font_size = 22
 NameLabel/fonts/font = ExtResource("3")
+NewBadge/base_type = &"Label"
+NewBadge/colors/font_color = Color(0.043, 0.094, 0.125, 1)
+NewBadge/font_sizes/font_size = 19
+NewBadge/fonts/font = ExtResource("4")
+NewBadge/styles/normal = SubResource("new_badge")
 Pill/base_type = &"PanelContainer"
 Pill/styles/panel = SubResource("pill")
 PlaqueLabel/base_type = &"Label"

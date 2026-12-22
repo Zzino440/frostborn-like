@@ -3,10 +3,11 @@ extends StaticBody3D
 ## Stazione di lavoro della base (banco, fucina: docs/gameplay.md → «Stazioni e metallo»). È un pezzo del recinto
 ## (BuildPieceData.Kind.STATION) e sta nel gruppo dei contenitori: il PG la apre col pulsante contestuale come un
 ## baule, e l'HUD apre il pannello della stazione (game/ui/station/).
-## Caselle: il materiale (sopra) decide la ricetta tra `recipes` (l'ingrediente che non è `fuel`), la legna (sotto, solo
-## se la stazione ha `fuel`) brucia un pezzo per prodotto. Lavora da sola a tempo assoluto (ora d'inizio salvata), anche
-## con la base non caricata, un prodotto ogni `craft_time` s, finché bastano materiale e legna e l'uscita ha posto.
-## Materiale e legna si consumano a prodotto finito. Ferma (manca qualcosa, uscita piena) non accumula tempo.
+## Caselle: il materiale sopra, sotto la legna (`fuel`) o il secondo ingrediente della ricetta (i cristalli dell'acciaio); la ricetta
+## è quella che vuole tutti e due, così lo stesso lingotto con la legna fa chiodi e coi cristalli acciaio. Una ricetta sopra il
+## livello di Fama del giocatore non prende materiale. Lavora da sola a tempo assoluto (ora d'inizio salvata), anche
+## con la base non caricata, un prodotto ogni `craft_time` s, finché bastano gli ingredienti e l'uscita ha posto.
+## Gli ingredienti si consumano a prodotto finito. Ferma (manca qualcosa, uscita piena) non accumula tempo.
 ## Nessun _process: i pezzi pronti si contano quando si guarda (`update`) e con un Timer da 1 s mentre lavora.
 
 signal changed
@@ -17,15 +18,15 @@ static var clock_offset := 0.0
 
 @export var station := &""              ## id della stazione (RecipeData.station; sblocca le ricette del Crafting che la chiedono)
 @export var title := ""                 ## titolo del pannello
-@export var recipes: Array[RecipeData] = []   ## cosa fa: una ricetta per materiale
-@export var fuel: ItemData              ## combustibile della casella di sotto (fucina: legno); null = niente casella
+@export var recipes: Array[RecipeData] = []   ## cosa fa; quelle di data/recipes/ con questa `station` si aggiungono da sole
+@export var fuel: ItemData              ## combustibile della casella di sotto (fucina: legno); null = niente
 @export var slot_cap := 20              ## pezzi al massimo nella casella del materiale e in quella della legna
 @export var output_size := 1            ## caselle d'uscita
 @export var work_sound: AudioStream     ## lavoro mentre la stazione produce, a pannello aperto (null = niente)
 @export var work_beat := Vector2.ZERO   ## pausa a caso tra due colpi di `work_sound` (s)
 
 var material := Inventory.Slot.new()    ## casella di sopra
-var fuel_slot := Inventory.Slot.new()   ## casella di sotto
+var fuel_slot := Inventory.Slot.new()   ## casella di sotto: legna o secondo ingrediente
 var started_at := 0.0                   ## ora (unix, s) d'inizio del prodotto in corso; 0 = ferma
 var output: LootContainer
 var _timer := Timer.new()
@@ -57,26 +58,62 @@ func _ready() -> void:
 	update()
 
 
-## Ricetta per quel materiale (null = la stazione non lo lavora).
+## Ingrediente della casella di sotto: il combustibile della stazione o, se la ricetta non lo vuole, il suo secondo ingrediente;
+## null = la ricetta ha solo il materiale.
+func below(r: RecipeData) -> ItemData:
+	if fuel and r.ingredients.has(fuel):
+		return fuel
+	return r.ingredients.keys()[1] if r.ingredients.size() > 1 else null
+
+
+## Materiale della casella di sopra.
+func above(r: RecipeData) -> ItemData:
+	var other := below(r)
+	for item in r.ingredients:
+		if item != other:
+			return item
+	return null
+
+
+## Il livello di Fama del giocatore basta (RecipeData.level).
+func is_open(r: RecipeData) -> bool:
+	return not is_inside_tree() or r.level <= get_node(^"/root/Progress").level
+
+
+## La prima ricetta aperta per quel materiale (null = la stazione non lo lavora, o non ancora).
 func recipe_for(item: ItemData) -> RecipeData:
-	if item == null:
-		return null
 	for r in recipes:
-		if r.ingredients.has(item) and item != fuel:
+		if item != null and above(r) == item and is_open(r):
 			return r
 	return null
 
 
-## Ricetta in uso: quella del materiale nella casella di sopra.
+## Ricetta in uso: quella che vuole il materiale di sopra e quello che c'è sotto; con sotto vuoto, la prima del materiale.
 func recipe() -> RecipeData:
-	return recipe_for(material.item)
+	var first: RecipeData = null
+	for r in recipes:
+		if material.item != null and above(r) == material.item:
+			if below(r) == fuel_slot.item:
+				return r
+			if first == null:
+				first = r
+	return first
 
 
-## Casella che prende l'oggetto: material_slot o fuel_slot; null = la stazione non lo vuole.
+## Cosa può andare sotto a quel materiale (nelle ricette aperte).
+func pairs(item: ItemData) -> Array[ItemData]:
+	var out: Array[ItemData] = []
+	for r in recipes:
+		if above(r) == item and is_open(r) and below(r) and not below(r) in out:
+			out.append(below(r))
+	return out
+
+
+## Casella che prende l'oggetto: material o fuel_slot; null = la stazione non lo vuole.
 func slot_for(item: ItemData) -> Inventory.Slot:
-	if item != null and item == fuel:
-		return fuel_slot
-	return material if recipe_for(item) else null
+	if recipe_for(item):
+		return material
+	return fuel_slot if item != null and recipes.any(func(r: RecipeData) -> bool: return below(r) == item and is_open(r)) else null
 
 
 ## Mette fino a `quantity` pezzi nella casella giusta: restituisce quanti ne sono entrati.
@@ -108,14 +145,15 @@ func take_back(slot: Inventory.Slot, inventory: Inventory) -> int:
 	return moved
 
 
-## Quanti prodotti bastano materiale e legna a fare (0 = manca qualcosa).
+## Quanti prodotti si fanno con quello che c'è nelle caselle (0 = manca qualcosa).
 func batches() -> int:
 	var r := recipe()
 	if r == null:
 		return 0
 	var n := material.quantity / r.ingredients[material.item]
-	if fuel and r.ingredients.has(fuel):
-		n = mini(n, fuel_slot.quantity / r.ingredients[fuel] if fuel_slot.item == fuel else 0)
+	var other := below(r)
+	if other:
+		n = mini(n, fuel_slot.quantity / r.ingredients[other] if fuel_slot.item == other else 0)
 	return n
 
 
@@ -142,7 +180,7 @@ func update() -> void:
 		while can_work() and t >= started_at + recipe().craft_time:
 			var r := recipe()
 			for item in r.ingredients:
-				var slot := fuel_slot if item == fuel else material
+				var slot := material if item == material.item else fuel_slot
 				slot.quantity -= r.ingredients[item]
 				if slot.quantity == 0:
 					slot.item = null
