@@ -148,6 +148,9 @@ func _whole_chain() -> void:
 			stuck = step.id
 			break
 	_check(stuck == "" and _saga.current() == null, "la catena si chiude tutta coi fatti in ordine (%d passi)%s" % [closed[0], " fermo a " + stuck if stuck else ""])
+	_events.place_entered.emit(_catalog.place(&"place_barrow_nameless"))
+	_events.happened.emit(&"floor", &"place_barrow_nameless")
+	_check(_saga.deepest() == 15 and _saga.tally(&"floor") == 21, "il piano più profondo è di una discesa sola, non la somma")
 	_check(locked.is_empty(), "nessun passo chiede una cosa chiusa %s" % "\n        ".join(locked))
 	_check(openings == [1, 2, 3, 4], "gli atti si aprono in ordine: %s" % str(openings))
 	var unwritten := 0
@@ -201,8 +204,9 @@ func _do(step: Resource) -> void:
 		&"hearth":
 			_hearth.raise()
 		&"floor":
-			for i in missing:
-				_events.happened.emit(&"floor", StringName(str(_saga.deepest() + 1)))
+			_events.place_entered.emit(_catalog.place(&"place_barrow_nameless"))   # una discesa nuova riparte dal primo piano
+			for i in step.quantity:
+				_events.happened.emit(&"floor", &"place_barrow_nameless")
 		&"stone":
 			for stone in _saga.all_stones().slice(0, step.quantity):
 				_saga.read_stone(stone)

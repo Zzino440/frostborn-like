@@ -220,6 +220,12 @@ func _skip() -> void:
 	_skipped = true
 
 
+## Il tasto Indietro del telefono salta il cartello, come «Salta».
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _on and %Skip.visible:
+		_skip()
+
+
 # --- il nome --------------------------------------------------------------
 
 ## Chiede il nome (2–16 lettere) e lo restituisce. In alto, così la tastiera del telefono non lo copre.
