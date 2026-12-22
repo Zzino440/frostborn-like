@@ -13,6 +13,7 @@ const SIZE := 12
 var inventory := Inventory.new()
 var opened := false                    ## il PG ci ha già guardato dentro (minimappa: baule aperto); si salva
 var keep := false                      ## baule della base: si deposita anche, e vuoto non chiude il pannello
+var own := false                       ## roba già del giocatore (il suo sacco): riprenderla non è bottino
 
 
 ## Il PG si è chinato a guardare dentro.
@@ -86,7 +87,7 @@ func _taken(item: ItemData, quantity: int, player: Node) -> void:
 	player.gathered.emit(item, quantity)
 	if get_parent() is CraftingStation:
 		GameEvents.produced.emit(item, quantity)
-	elif not keep:
+	elif not keep and not own:
 		GameEvents.looted.emit(item, quantity)
 
 
@@ -126,16 +127,26 @@ func to_save() -> Array:
 ## solo ItemData sotto res://data/ (come SaveGame).
 func load_saved(saved: Array) -> void:
 	for i in mini(saved.size(), inventory.slots.size()):
-		var entry: Variant = saved[i]
-		if entry is Array and entry.size() >= 2:
-			var p := str(entry[0]).simplify_path()
-			var item := load(p) as ItemData if p.begins_with("res://data/") and ResourceLoader.exists(p) else null
-			if item:
-				inventory.slots[i].item = item
-				inventory.slots[i].quantity = mini(int(entry[1]), item.max_stack)
-				inventory.slots[i].wear = float(entry[2]) if entry.size() > 2 else 0.0
+		var slot := read_slot(saved[i])
+		if slot:
+			inventory.slots[i] = slot
 	inventory.changed.emit()
 	changed.emit()
+
+
+## Una voce del salvataggio ([path, quantità, usura]) come casella; null = vuota, o oggetto che il gioco non conosce più.
+static func read_slot(entry: Variant) -> Inventory.Slot:
+	if not entry is Array or entry.size() < 2:
+		return null
+	var p := str(entry[0]).simplify_path()
+	var item := load(p) as ItemData if p.begins_with("res://data/") and ResourceLoader.exists(p) else null
+	if not item:
+		return null
+	var slot := Inventory.Slot.new()
+	slot.item = item
+	slot.quantity = clampi(int(entry[1]), 1, item.max_stack)
+	slot.wear = float(entry[2]) if entry.size() > 2 else 0.0
+	return slot
 
 
 func _check_empty() -> void:

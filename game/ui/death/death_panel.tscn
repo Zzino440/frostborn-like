@@ -1,21 +1,29 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/ui/death/death_panel.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
 
 [sub_resource type="Gradient" id="veil_gradient"]
-colors = PackedColorArray(0.04, 0.055, 0.067, 0.3, 0.016, 0.024, 0.031, 0.55)
+colors = PackedColorArray(0.055, 0.07, 0.085, 0.965, 0.012, 0.016, 0.021, 0.99)
 
 [sub_resource type="GradientTexture2D" id="veil"]
 gradient = SubResource("veil_gradient")
 width = 128
 height = 72
 fill = 1
-fill_from = Vector2(0.5, 0.5)
+fill_from = Vector2(0.5, 0.45)
 fill_to = Vector2(1, 1)
+
+[sub_resource type="Gradient" id="line_gradient"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.788, 0.671, 0.455, 0, 0.788, 0.671, 0.455, 0.7, 0.788, 0.671, 0.455, 0)
+
+[sub_resource type="GradientTexture2D" id="line"]
+gradient = SubResource("line_gradient")
+width = 256
+height = 1
 
 [node name="DeathPanel" type="Control" groups=["screen_panel"]]
 visible = false
@@ -39,76 +47,99 @@ mouse_filter = 0
 texture = SubResource("veil")
 expand_mode = 1
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Content" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -104.0
+offset_left = 160.0
+offset_top = 24.0
+offset_right = -160.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"GlassPanel"
+theme_override_constants/separation = 14
+alignment = 1
 
-[node name="Content" type="VBoxContainer" parent="Panel"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="Header" type="HBoxContainer" parent="Panel/Content"]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="Panel/Content/Header"]
+[node name="Title" type="Label" parent="Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 0
 theme_type_variation = &"ScreenTitle"
+theme_override_font_sizes/font_size = 48
 text = "Sei caduto"
-vertical_alignment = 1
+horizontal_alignment = 1
 
-[node name="Body" type="HBoxContainer" parent="Panel/Content"]
+[node name="Verse" type="Label" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 24
+theme_type_variation = &"NameLabel"
+theme_override_colors/font_color = Color(0.925, 0.894, 0.824, 0.9)
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
 
-[node name="CloseStrip" type="PanelContainer" parent="."]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -104.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_type_variation = &"CloseStrip"
-
-[node name="CloseBox" type="MarginContainer" parent="CloseStrip"]
+[node name="Line" type="TextureRect" parent="Content"]
+custom_minimum_size = Vector2(520, 2)
 layout_mode = 2
-size_flags_vertical = 0
-theme_override_constants/margin_top = 18
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = SubResource("line")
+expand_mode = 1
 
-[node name="Close" type="Button" parent="CloseStrip/CloseBox"]
+[node name="Where" type="Label" parent="Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 84)
 layout_mode = 2
-tooltip_text = "Chiudi [Esc]"
+theme_type_variation = &"SectionLabel"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="Items" type="HBoxContainer" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="Sack" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Kept" type="Label" parent="Content"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Vestiti e arma sono rimasti con te."
+horizontal_alignment = 1
+
+[node name="Advice" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+theme_override_colors/font_color = Color(0.953, 0.851, 0.651, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Gap" type="Control" parent="Content"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Close" type="Button" parent="Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 68)
+layout_mode = 2
+size_flags_horizontal = 4
 focus_mode = 0
-theme_type_variation = &"CloseButton"
-icon = ExtResource("2")
-text = "Chiudi"
-icon_alignment = 1
-vertical_icon_alignment = 0
-expand_icon = true
+theme_type_variation = &"AccentButton"
+text = "Torna al focolare"
 
 [node name="OpenSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
-stream = ExtResource("open")
+stream = ExtResource("close")
 volume_db = -12.0
 bus = &"SFX"
 
 [node name="CloseSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
-stream = ExtResource("close")
+stream = ExtResource("open")
 volume_db = -12.0
 bus = &"SFX"

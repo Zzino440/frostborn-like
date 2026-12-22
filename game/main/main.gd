@@ -13,6 +13,10 @@ extends Node3D
 ## provare armi e attrezzi sta nel menu cheat (F1).
 @export var starter_items: Dictionary[ItemData, int] = {}
 
+const RESPAWN_HEALTH := 0.6             ## quota di vita con cui si rinasce
+const RESPAWN_SHIELD := 3.0             ## secondi senza danni dopo la schermata della morte
+const HEARTH_STEP := 1.8                ## metri dal focolare
+
 var map: GameMap
 var place: PlaceData
 var _world_map: WorldMap
@@ -106,14 +110,17 @@ func _unhandled_input(event: InputEvent) -> void:
 				health.defense, health.damage_reduction * 100.0, health.health, health.max_health])
 
 
-## Morte del PG: lo zaino si perde subito (salvato vuoto: chiudere il gioco non lo salva), vestiti e arma in mano
-## restano; dopo l'animazione rinasce alla partenza della base con la vita piena.
+## Morte del PG: lo zaino resta in un sacco dov'è caduto (DeathSacks, salvato subito: chiudere il gioco non cambia niente), vestiti
+## e arma in mano restano addosso; dopo l'animazione lo schermo si fa scuro, sotto si carica la base e si rinasce accanto al
+## focolare con RESPAWN_HEALTH della vita. Finché la schermata è aperta il PG non si tocca.
 func _on_player_died() -> void:
 	GameEvents.player_died.emit(place)
-	_player.inventory.clear()
+	var lost: Array = DeathSacks.drop(_player, place)
 	SaveGame.save()
 	await get_tree().create_timer(respawn_delay).timeout
 	_end_day(true)
+	_show_death(place, lost)
+	await get_tree().process_frame   # prima si vede lo schermo scuro, poi si carica
 	if place != start_place:
 		_player.target = null
 		_player.target_changed.emit(null)
@@ -124,10 +131,36 @@ func _on_player_died() -> void:
 		_load_place(start_place)
 	else:
 		map.enter(_player)
+	_stand_by_hearth()
 	_player.health.reset()
+	_player.health.health *= RESPAWN_HEALTH
+	_player.health.health_changed.emit(_player.health.health, _player.health.max_health)
 	$Camera.snap()
 	GameEvents.player_respawned.emit()
 	SaveGame.save_soon()
+
+
+## Schermata della morte: chiusa (pulsante, Esc o indietro) si riprende a giocare, con uno scudo breve.
+func _show_death(fell: PlaceData, lost: Array) -> void:
+	var panel: ScreenPanel = $Hud.open_panel(&"DeathPanel")
+	panel.tell(fell, lost, _player.power())
+	_player.frozen = true
+	_player.shield(INF)
+	panel.hidden.connect(func() -> void:
+		_player.frozen = false
+		_player.shield(RESPAWN_SHIELD), CONNECT_ONE_SHOT)
+
+
+## Si rinasce davanti al focolare (gruppo `hearth`, un nodo della base); finché non c'è, alla partenza.
+func _stand_by_hearth() -> void:
+	for fire: Node3D in get_tree().get_nodes_in_group(&"hearth"):
+		if map.is_ancestor_of(fire):
+			var away: Vector3 = _player.global_position - fire.global_position
+			away.y = 0.0
+			var p := fire.global_position + (away.normalized() if away.length() > 0.1 else Vector3.BACK) * HEARTH_STEP
+			_player.global_position = Vector3(p.x, Ground.height(map.terrain.data, p) + 0.1, p.z)
+			_player.visual.rotation.y = atan2(away.x, away.z)   # guarda il fuoco
+			return
 
 
 func _load_place(where: PlaceData) -> void:
@@ -140,6 +173,7 @@ func _load_place(where: PlaceData) -> void:
 	SnowSkin.apply(map)
 	Seasons.show_snow(Seasons.snow_at(where))
 	map.enter(_player)
+	DeathSacks.place(map, where)
 	if not map.persistent:   # zone: 5 s senza danni appena entrati (lo scudo parte quando il PG si muove, dopo il caricamento)
 		_player.shield()
 	map.exit_reached.connect(_on_exit_reached)
