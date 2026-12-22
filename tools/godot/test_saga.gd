@@ -7,7 +7,7 @@ extends SceneTree
 ## Scrive su un file di prova (user://test_saga/), mai sul salvataggio vero.
 
 const SAVE := "user://test_saga/character.json"
-const TITLE_MOST := 30                  ## lettere: oltre, nel segnalatore il titolo si taglia
+const TITLE_MOST := [206.0, 238.0]      ## px del titolo nel segnalatore, col contatore accanto e senza
 const TEXT_MOST := 78                   ## lettere: oltre, le righe sotto il titolo diventano tre
 
 var _errors := 0
@@ -55,12 +55,14 @@ func _run() -> void:
 func _data() -> void:
 	var seen := {}
 	var wrong: Array[String] = []
+	var font: Font = load("res://assets/fonts/barlow/BarlowCondensed-Medium.ttf")
 	for objective in _saga.objectives() + _saga.ravens.all():
 		if seen.has(objective.id):
 			wrong.append("%s doppio" % objective.id)
 		seen[objective.id] = true
-		if objective.title.length() > TITLE_MOST or objective.text.length() > TEXT_MOST or objective.text == "":
-			wrong.append("%s: testo lungo o vuoto" % objective.id)
+		var width: float = font.get_string_size(objective.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+		if width > TITLE_MOST[int(objective.quantity == 1)] or objective.text.length() > TEXT_MOST or objective.text == "":
+			wrong.append("%s: testo lungo o vuoto (titolo %d px)" % [objective.id, width])
 		if not _exists(objective):
 			wrong.append("%s: %s:%s non esiste" % [objective.id, objective.event, objective.target])
 		if objective.fame < 50 or objective.fame > 300 or objective.quantity < 1:
@@ -107,7 +109,7 @@ func _exists(objective: Resource) -> bool:
 func _coming(id: StringName) -> bool:
 	print("  --  %s non c'è ancora: la saga lo salta" % id)
 	return id in [&"weapon_spear_bone", &"wear_coat_hunter", &"wear_coat_studded", &"weapon_warden", &"weapon_runekeeper",
-			&"build_anvil", &"build_rune_altar"]
+			&"build_anvil", &"build_rune_altar", &"tool_pickaxe_hard"]
 
 
 # --- la catena intera -----------------------------------------------------
@@ -146,6 +148,9 @@ func _whole_chain() -> void:
 			stuck = step.id
 			break
 	_check(stuck == "" and _saga.current() == null, "la catena si chiude tutta coi fatti in ordine (%d passi)%s" % [closed[0], " fermo a " + stuck if stuck else ""])
+	_events.place_entered.emit(_catalog.place(&"place_barrow_nameless"))
+	_events.happened.emit(&"floor", &"place_barrow_nameless")
+	_check(_saga.deepest() == 15 and _saga.tally(&"floor") == 21, "il piano più profondo è di una discesa sola, non la somma")
 	_check(locked.is_empty(), "nessun passo chiede una cosa chiusa %s" % "\n        ".join(locked))
 	_check(openings == [1, 2, 3, 4], "gli atti si aprono in ordine: %s" % str(openings))
 	var unwritten := 0
@@ -199,8 +204,9 @@ func _do(step: Resource) -> void:
 		&"hearth":
 			_hearth.raise()
 		&"floor":
-			for i in missing:
-				_events.happened.emit(&"floor", StringName(str(_saga.deepest() + 1)))
+			_events.place_entered.emit(_catalog.place(&"place_barrow_nameless"))   # una discesa nuova riparte dal primo piano
+			for i in step.quantity:
+				_events.happened.emit(&"floor", &"place_barrow_nameless")
 		&"stone":
 			for stone in _saga.all_stones().slice(0, step.quantity):
 				_saga.read_stone(stone)
@@ -313,16 +319,23 @@ func _serve(ravens: Node, request: Resource) -> void:
 func _in_game() -> void:
 	_save.enabled = true
 	_reset()
+	_saga.plays_scenes = true                    # il primo avvio com'è davvero, col file che nasce mentre si carica
 	change_scene_to_file("res://game/main/main.tscn")
 	while current_scene == null:
 		await process_frame
 	_main = current_scene
 	while _main.get_node("LoadingScreen").visible:
 		await process_frame
+	await process_frame
+	_check(_saga.stage._on and _saga.started, "primo avvio: finito il caricamento parte il prologo")
+	_saga.stage._skip()
+	while _saga.stage._on:
+		await process_frame
+	_saga.plays_scenes = false
 	var hud: Node = _main.get_node("Hud")
 	var player: Node = _main.get_node("Player")
 	var tracker: Control = hud.get_node("Root/Play/SagaTracker")
-	_check(not _saga.stage._on, "le prove non fanno partire il prologo")
+	_check(not paused, "«Salta»: si gioca")
 	_check(tracker.visible and _title(tracker, "Step") == _saga.current().title, "segnalatore: «%s»" % _title(tracker, "Step"))
 	await process_frame
 	_check(tracker.get_node("Panel").size.x <= 340.0 and tracker.get_node("Panel").get_global_rect().end.y < 260.0, "segnalatore stretto e lontano dal joystick (%s)" % str(tracker.get_node("Panel").get_global_rect()))
@@ -379,6 +392,15 @@ func _in_game() -> void:
 	await process_frame
 	_check(panel.get_node("%Cards").get_child_count() == 3 and not _saga.ravens.unseen, "pannello: tre richieste, il corvo le sa lette")
 	hud.close_panels()
+
+	# A saga finita il segnalatore non resta vuoto: mostra una richiesta
+	var kept: Array = _saga.done.duplicate()
+	_saga.done.assign(_saga.objectives().map(func(o: Resource) -> StringName: return o.id))
+	_saga.changed.emit()
+	await create_timer(6.0).timeout
+	_check(_title(tracker, "Step") == _saga.ravens.requests()[0].title and tracker.visible, "saga finita: il segnalatore mostra «%s»" % _title(tracker, "Step"))
+	_saga.done.assign(kept)
+	_saga.changed.emit()
 
 	# La pietra di casa e quella del bosco
 	var home: Node = _main.map.find_child("Runestone", true, false)

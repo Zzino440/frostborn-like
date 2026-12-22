@@ -151,7 +151,7 @@ func _done_row(objective: ObjectiveData) -> Control:
 func _refresh_requests() -> void:
 	var ravens: Ravens = Saga.ravens
 	_clear(%Cards)
-	%RequestsNote.text = "Non scadono. Una nuova a ogni uscita; una a uscita si può cambiare."
+	%RequestsNote.text = "Non scadono. A ogni uscita ne arriva una nuova, e una la puoi cambiare."
 	if not ravens.is_open():
 		%RequestsNote.text = "I corvi si posano dove il fumo si vede da lontano: alza il focolare al gradino %d." % Ravens.FROM_HEARTH
 		return
@@ -210,7 +210,7 @@ func _empty_card() -> Control:
 	box.add_theme_constant_override(&"separation", 12)
 	panel.add_child(box)
 	box.add_child(_icon(Ravens.ICON, 64))
-	var words := _label("Il prossimo corvo arriva alla prossima uscita", 20, PARCHMENT)
+	var words := _label("Un altro corvo arriva dopo la prossima uscita", 20, PARCHMENT)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(words)
@@ -266,7 +266,7 @@ func _refresh_records() -> void:
 		["Luoghi visti", _places_seen()],
 		["Piano più profondo", Saga.deepest() if Saga.deepest() > 0 else "–"],
 		["Bauli aperti", Saga.tally(&"chest")],
-		["Cose fatte", Saga.tally(&"made")],
+		["Oggetti creati", Saga.tally(&"made")],
 		["Richieste dei corvi", Saga.ravens.served_count],
 		["Cadute", Saga.tally(&"death")],
 	]

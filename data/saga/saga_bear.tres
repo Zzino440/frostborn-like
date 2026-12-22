@@ -9,9 +9,9 @@
 script = ExtResource("1")
 id = &"saga_bear"
 chapter = 2
-order = 8
+order = 9
 title = "Più grosso di te"
-text = "Un orso. Quando si alza, non stargli davanti."
+text = "Un orso, nel Bosco cupo. Quando si alza, non stargli davanti."
 event = &"killed"
 target = &"enemy_bear"
 fame = 150

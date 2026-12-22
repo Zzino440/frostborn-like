@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"saga_king_smith"
 chapter = 2
-order = 15
+order = 16
 title = "Ketill il Fabbro"
 text = "Il martello segna la terra prima di cadere. Leggila."
 event = &"king"

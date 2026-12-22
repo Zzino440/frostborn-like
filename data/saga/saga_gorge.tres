@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_gorge"
 chapter = 2
-order = 6
+order = 7
 title = "La Gola delle rocce"
 text = "Pareti alte e vene di rame. I colpi che senti non sono tuoi."
 event = &"place"

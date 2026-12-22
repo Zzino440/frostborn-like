@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_barrow_smith"
 chapter = 2
-order = 14
+order = 15
 title = "Scendi dal Fabbro"
 text = "La pietra sopra il suo tumulo scotta. È normale."
 event = &"place"

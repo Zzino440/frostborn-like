@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"saga_raiders"
 chapter = 2
-order = 5
+order = 6
 title = "Gente viva, stavolta"
 text = "I predoni cacciano nelle terre arancioni. Prima l'arciere."
 event = &"killed"

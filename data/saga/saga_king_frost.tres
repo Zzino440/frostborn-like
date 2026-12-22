@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"saga_king_frost"
 chapter = 3
-order = 12
+order = 13
 title = "Skarde il Gelido"
 text = "Colpisce chi si ferma. Le strisce di ghiaccio durano."
 event = &"king"

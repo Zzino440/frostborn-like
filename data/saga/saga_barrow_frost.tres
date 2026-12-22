@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_barrow_frost"
 chapter = 3
-order = 11
+order = 12
 title = "Scendi dal Gelido"
 text = "Dentro il fiato resta fermo in aria. Tu no."
 event = &"place"

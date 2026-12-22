@@ -8,9 +8,9 @@
 script = ExtResource("1")
 id = &"saga_wood_hard"
 chapter = 2
-order = 2
+order = 3
 title = "Legno che non cede"
-text = "Serve l'accetta di ferro. Tronchi grossi, chioma rossa."
+text = "Le querce in mezzo al Bosco cupo, con l'accetta di ferro."
 event = &"gathered"
 target = &"res_wood_hard"
 quantity = 10

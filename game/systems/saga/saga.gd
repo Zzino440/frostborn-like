@@ -26,6 +26,7 @@ const ICONS := {
 	seal = preload("res://assets/third_party/game_icons/dungeon_gate.svg"),
 	stone = preload("res://assets/third_party/game_icons/rune_stone.svg"),
 	floor = preload("res://assets/third_party/game_icons/stairs_goal.svg"),
+	chest = preload("res://assets/ui/map/map_chest.svg"),
 	other = preload("res://assets/third_party/game_icons/scroll_unfurled.svg"),
 }
 
@@ -51,6 +52,7 @@ var _stones: Array[StoneData] = []
 var _stone_here: StoneData                      ## la pietra che la mappa in arrivo mette giù
 var _owed := {}                                 ## premi che non entravano nello zaino: path → quantità
 var _checking := false
+var _floors := 0                                ## piani finiti in questa discesa nel tumulo senza fondo
 
 
 func _ready() -> void:
@@ -74,7 +76,7 @@ func _ready() -> void:
 	GameEvents.place_entered.connect(_on_place_entered)
 	GameEvents.player_died.connect(func(_place: PlaceData) -> void: note(&"death", &""))
 	GameEvents.player_respawned.connect(_at_home)
-	GameEvents.happened.connect(func(what: StringName, target: StringName) -> void: note(what, target))
+	GameEvents.happened.connect(_on_happened)
 	Seasons.day_passed.connect(func(_day: int) -> void: note(&"day", &""))
 	Hearth.raised.connect(func(level: int) -> void:
 		if pinned is HearthLevelData and pinned.level <= level:
@@ -134,7 +136,7 @@ func count(objective: ObjectiveData) -> int:
 	return mini(maxi(counted, _standing(objective)), objective.quantity)
 
 
-## Il piano più profondo raggiunto nel tumulo senza fondo (il bersaglio del fatto `floor` è il numero del piano).
+## Il piano più profondo finito nel tumulo senza fondo (i conti `floor:N` di `_on_happened`).
 func deepest() -> int:
 	var most := 0
 	for key: String in tallies:
@@ -275,7 +277,16 @@ func _on_built(piece: Resource, how: StringName) -> void:
 		pin(null)
 
 
+## Un piano finito nel tumulo senza fondo conta per quanto si è scesi in questa discesa, che riparte sempre dal primo.
+func _on_happened(what: StringName, target: StringName) -> void:
+	if what == &"floor":
+		_floors += 1
+		target = StringName(str(_floors))
+	note(what, target)
+
+
 func _on_place_entered(place: PlaceData) -> void:
+	_floors = 0
 	note(&"place", place.id)
 	if place.id == HOME:
 		_at_home()

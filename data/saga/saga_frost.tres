@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"saga_frost"
 chapter = 3
-order = 6
-title = "Ghiaccio che non si scioglie"
-text = "Cristalli di gelo: serve il piccone rinforzato."
+order = 7
+title = "Cristalli di gelo"
+text = "Ghiaccio che non si scioglie, col piccone rinforzato."
 event = &"gathered"
 target = &"res_frost_base"
 quantity = 6

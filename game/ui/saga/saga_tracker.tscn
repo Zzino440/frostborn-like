@@ -98,17 +98,24 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
 autowrap_mode = 3
 max_lines_visible = 2
 
-[node name="Arrow" type="TextureRect" parent="Panel/Rows/Step"]
-unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.55)
+[node name="ArrowBox" type="Control" parent="Panel/Rows/Step"]
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
+
+[node name="Arrow" type="TextureRect" parent="Panel/Rows/Step/ArrowBox"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.55)
+layout_mode = 0
+offset_top = 4.0
+offset_right = 18.0
+offset_bottom = 22.0
+pivot_offset = Vector2(9, 9)
+mouse_filter = 2
 texture = ExtResource("arrow")
 expand_mode = 1
 stretch_mode = 5
-pivot_offset = Vector2(9, 9)
 
 [node name="Pinned" type="HBoxContainer" parent="Panel/Rows"]
 unique_name_in_owner = true

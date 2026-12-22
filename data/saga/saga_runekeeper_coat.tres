@@ -8,9 +8,9 @@
 script = ExtResource("1")
 id = &"saga_runekeeper_coat"
 chapter = 3
-order = 9
+order = 10
 title = "Il giaco del custode"
-text = "Alla pietra delle rune."
+text = "Alla pietra delle rune. Il giaco vecchio ci finisce dentro."
 event = &"made"
 target = &"wear_coat_runekeeper"
 fame = 250

@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"saga_anvil"
 chapter = 2
-order = 10
+order = 11
 title = "L'incudine"
 text = "Qui si battono le armi e gli abiti del guardiano."
 event = &"built"
