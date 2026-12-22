@@ -10,6 +10,9 @@
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_forest.tres" id="10"]
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_gravel.tres" id="steps_gravel"]
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_rock.tres" id="steps_rock"]
+[ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_snow.tres" id="steps_snow"]
+[ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_wood.tres" id="steps_wood"]
+[ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_stone.tres" id="steps_stone"]
 [ext_resource type="Script" path="res://game/player/equipment.gd" id="11"]
 [ext_resource type="Script" path="res://game/systems/combat/health.gd" id="12"]
 [ext_resource type="Script" path="res://game/systems/stats/player_stats.gd" id="stats"]
@@ -62,5 +65,8 @@ sounds = Dictionary[StringName, AudioStream]({
 &"grass": ExtResource("9"),
 &"forest": ExtResource("10"),
 &"gravel": ExtResource("steps_gravel"),
-&"rock": ExtResource("steps_rock")
+&"rock": ExtResource("steps_rock"),
+&"snow": ExtResource("steps_snow"),
+&"wood": ExtResource("steps_wood"),
+&"stone": ExtResource("steps_stone")
 })
