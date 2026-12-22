@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="c2"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/forge/build_forge_base_icon_v01.png" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/raven.svg" id="i1"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/herbs_bundle.svg" id="h0"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_garden_icon_v01.png" id="h0"]
 
 [resource]
 script = ExtResource("1")

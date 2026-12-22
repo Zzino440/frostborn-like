@@ -1,61 +1,32 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="mat0"]
-albedo_color = Color(0.42, 0.31, 0.21, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="mat1"]
-albedo_color = Color(0.33, 0.27, 0.2, 1)
-roughness = 0.95
-
-[sub_resource type="BoxMesh" id="box0"]
-material = SubResource("mat0")
-size = Vector3(0.1, 1.5, 0.8)
-
-[sub_resource type="BoxMesh" id="box1"]
-material = SubResource("mat0")
-size = Vector3(0.1, 1.5, 0.8)
-
-[sub_resource type="BoxMesh" id="box2"]
-material = SubResource("mat1")
-size = Vector3(1.7, 0.08, 1.0)
-
-[sub_resource type="BoxMesh" id="box3"]
-material = SubResource("mat0")
-size = Vector3(1.3, 0.8, 0.7)
-
-[sub_resource type="BoxShape3D" id="reach"]
-size = Vector3(1.65, 1.5, 1.0)
+[ext_resource type="Script" path="res://game/world/homestead/wood_pile.gd" id="pile"]
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/homestead/build_woodshed_model_v01.glb" id="shed"]
 
 [sub_resource type="BoxShape3D" id="shape0"]
-size = Vector3(1.25, 1.5, 0.75)
+size = Vector3(1.25, 1.2, 0.75)
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.65, 1.2, 1)
 
 [node name="Woodshed" type="StaticBody3D"]
 metadata/surface = &"wood"
 
 [node name="Look" type="Node3D" parent="."]
 
-[node name="PostW" type="MeshInstance3D" parent="Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.75, 0)
-mesh = SubResource("box0")
+[node name="Shed" parent="Look" instance=ExtResource("shed")]
 
-[node name="PostE" type="MeshInstance3D" parent="Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.75, 0)
-mesh = SubResource("box1")
-
-[node name="Roof" type="MeshInstance3D" parent="Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, 0)
-mesh = SubResource("box2")
-
-[node name="Stack" type="MeshInstance3D" parent="Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-mesh = SubResource("box3")
+[node name="Pile" type="MultiMeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -0.03)
+script = ExtResource("pile")
+first = 20
+rows = Array[int]([5, 4, 3])
 
 [node name="Shape0" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("shape0")
 
 [node name="Reach" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("reach")
 disabled = true

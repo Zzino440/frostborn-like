@@ -7,8 +7,8 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="c2"]
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/anvil_impact.svg" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i1"]
-[ext_resource type="Texture2D" path="res://assets/items/resources/wood/res_wood_base_icon_v01.png" id="h0"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/herbs_bundle.svg" id="h1"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_woodshed_icon_v01.png" id="h0"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_garden_icon_v01.png" id="h1"]
 
 [resource]
 script = ExtResource("1")

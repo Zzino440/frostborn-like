@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/loom/build_loom_base_icon_v01.png" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/knapsack.svg" id="i1"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i2"]
-[ext_resource type="Texture2D" path="res://assets/items/tools/axe/tool_axe_base_icon_v01.png" id="h0"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_chopping_block_icon_v01.png" id="h0"]
 
 [resource]
 script = ExtResource("1")

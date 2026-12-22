@@ -53,6 +53,7 @@ func _run() -> void:
 	await _crafting()
 	await _stations()
 	await _build()
+	await _home()
 	await _panels()
 	await _world_map()
 
@@ -140,6 +141,46 @@ func _build() -> void:
 		_hud._build._on_tab(tab)
 		await _look(_hud._build, "Costruzione %d" % tab)
 	_hud.close_panels()
+
+
+## Orto e taglialegna: con e senza capanno, vuoti e pieni.
+func _home() -> void:
+	var plot: Node = _main.map.get_node(^"BasePlot")
+	var bersi: Resource = load("res://data/folk/folk_bersi.tres")
+	_player.global_position = plot.global_position + Vector3(3.0, 0.2, 4.0)
+	_hud.open_panel(&"FolkPanel").tell(bersi)
+	await _look(_hud.get_node(^"%FolkPanel"), "Taglialegna senza capanno")
+	_hud.close_panels()
+	var placed: Array[Vector3i] = []
+	for id: String in ["build_garden", "build_woodcutter", "build_chopping_block"]:
+		var piece: BuildPieceData = load("res://data/build/%s.tres" % id)
+		var where := Vector3i(-1, 0, 0)
+		for i in 144:
+			if where.x < 0 and plot.check(piece, Vector3i(i % 12, i / 12, 3)) == "":
+				where = Vector3i(i % 12, i / 12, 3)
+		_check(where.x >= 0, "un posto nella base per %s" % piece.display_name)
+		plot.place(piece, where)
+		placed.append(where)
+	await _frames(3)
+	root.get_node(^"Folk").here.append(&"folk_bersi")
+	for full in [false, true]:
+		var garden: Node = plot.stations[placed[0]]
+		if full:
+			for i in 4:
+				garden.plants[i] = load("res://data/plants/plant_%s.tres" % ["berry", "fiber"][i % 2])
+			garden.since.assign([1.0, 1.0, 1.0, 1.0])
+			plot.stations[placed[1]].output.inventory.add_item(load("res://data/items/resources/res_wood_base.tres"), 20)
+		_hud._open_loot(garden.get_node(^"Loot"))
+		await _look(_hud.get_node(^"%GardenPanel"), "Orto %s" % ("pieno" if full else "vuoto"))
+		_hud._open_loot(plot.stations[placed[1]].get_node(^"Loot"))
+		await _look(_hud.get_node(^"%FolkPanel"), "Taglialegna, catasta %s" % ("piena" if full else "vuota"))
+		_hud.close_panels()
+	root.get_node(^"Folk").here.erase(&"folk_bersi")
+	for where in placed:
+		var node: Node = plot.stations[where]
+		plot.stations.erase(where)
+		node.queue_free()
+	await _frames(2)
 
 
 ## Gli altri a tutto schermo, con ogni linguetta che hanno.

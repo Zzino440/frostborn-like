@@ -1,44 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/systems/homestead/woodcutter.gd" id="1"]
-
-[sub_resource type="StandardMaterial3D" id="mat0"]
-albedo_color = Color(0.42, 0.31, 0.21, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="mat1"]
-albedo_color = Color(0.33, 0.27, 0.2, 1)
-roughness = 0.95
-
-[sub_resource type="BoxMesh" id="box0"]
-material = SubResource("mat0")
-size = Vector3(0.1, 1.8, 0.1)
-
-[sub_resource type="BoxMesh" id="box1"]
-material = SubResource("mat0")
-size = Vector3(0.1, 1.8, 0.1)
-
-[sub_resource type="BoxMesh" id="box2"]
-material = SubResource("mat0")
-size = Vector3(0.1, 1.5, 0.1)
-
-[sub_resource type="BoxMesh" id="box3"]
-material = SubResource("mat0")
-size = Vector3(0.1, 1.5, 0.1)
-
-[sub_resource type="BoxMesh" id="box4"]
-material = SubResource("mat1")
-size = Vector3(1.7, 0.08, 1.5)
-
-[sub_resource type="BoxMesh" id="box5"]
-material = SubResource("mat0")
-size = Vector3(1.2, 0.6, 0.6)
-
-[sub_resource type="BoxShape3D" id="reach"]
-size = Vector3(1.65, 1.8, 1.4)
+[ext_resource type="Script" path="res://game/world/homestead/wood_pile.gd" id="pile"]
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/homestead/build_woodcutter_model_v01.glb" id="hut"]
+[ext_resource type="PackedScene" path="res://assets/items/tools/axe/tool_axe_base_model_v01.glb" id="axe"]
 
 [sub_resource type="BoxShape3D" id="shape0"]
 size = Vector3(1.25, 1.8, 1.05)
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.65, 1.8, 1.4)
 
 [node name="Woodcutter" type="StaticBody3D"]
 script = ExtResource("1")
@@ -49,29 +20,14 @@ metadata/surface = &"wood"
 
 [node name="Look" type="Node3D" parent="."]
 
-[node name="PostNW" type="MeshInstance3D" parent="Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.9, -0.6)
-mesh = SubResource("box0")
+[node name="Hut" parent="Look" instance=ExtResource("hut")]
 
-[node name="PostNE" type="MeshInstance3D" parent="Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.9, -0.6)
-mesh = SubResource("box1")
+[node name="Pile" type="MultiMeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -0.34)
+script = ExtResource("pile")
 
-[node name="PostSW" type="MeshInstance3D" parent="Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.75, 0.6)
-mesh = SubResource("box2")
-
-[node name="PostSE" type="MeshInstance3D" parent="Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.75, 0.6)
-mesh = SubResource("box3")
-
-[node name="Roof" type="MeshInstance3D" parent="Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
-mesh = SubResource("box4")
-
-[node name="Stack" type="MeshInstance3D" parent="Look"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.25)
-mesh = SubResource("box5")
+[node name="OldAxe" parent="Look" instance=ExtResource("axe")]
+transform = Transform3D(-0.417, 0.8942, 0.3591, -0.9516, -0.4437, 0, 0.1518, -0.3255, 0.9867, -0.42, 0.62, 0.5)
 
 [node name="Shape0" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

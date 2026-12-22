@@ -331,6 +331,15 @@ func _open_loot(loot: LootContainer) -> void:
 	if loot is Interactable:                      # pietra runica, focolare, porta: ci pensa lui
 		loot.use(_player)
 		return
+	if loot.get_parent() is Garden:
+		open_panel(&"GardenPanel").open(loot.get_parent())
+		return
+	if loot.get_parent() is Woodcutter:           # la catasta sta nella scheda di chi la fa
+		if Homestead.has_woodcutter():
+			open_panel(&"FolkPanel").tell(Folk.person(Homestead.WOODCUTTER))
+		else:
+			GameEvents.notice.emit(Hearth.icon_of(loot.get_parent().get_meta(&"piece")), "Non c'è ancora nessuno", "Qualcuno vedrà il fuoco e verrà.")
+		return
 	if loot.get_parent() is CraftingStation:
 		_toggle(_station, true)
 		_station.open(loot.get_parent())

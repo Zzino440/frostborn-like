@@ -12,6 +12,7 @@ const ICE := Color("8fd6f2")
 const AMBER := Color("e3a24a")
 const GREEN := Color("9cc27a")
 const DIM := Color("8a949a")
+const ONE_COLUMN := 4                 ## righe di «Cosa apre» che stanno a 720 px sotto al costo; oltre, due colonne
 
 var _picked := 0                      ## gradino mostrato (0 = il prossimo, o l'ultimo se è al massimo)
 var _rethinking := false              ## «Ripensa le rune» toccato una volta: aspetta la conferma
@@ -124,12 +125,23 @@ func _step(step: HearthLevelData) -> Control:
 	panel.add_child(box)
 	box.add_child(_label(step.title, &"TitleLabel"))
 	box.add_child(_label("Cosa apre", &"SectionLabel"))
+	var two := step.opens.size() > ONE_COLUMN
+	var opens := GridContainer.new()
+	opens.name = "Opens"
+	opens.columns = 2 if two else 1
+	opens.add_theme_constant_override(&"h_separation", 18)
+	opens.add_theme_constant_override(&"v_separation", 6 if two else 10)
+	box.add_child(opens)
 	for i in step.opens.size():
 		var row := HBoxContainer.new()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_theme_constant_override(&"separation", 12)
-		row.add_child(_icon(step.icons[i] if i < step.icons.size() else REST_ICON, 40, Color.WHITE))
-		row.add_child(_label(step.opens[i], &"Label"))
-		box.add_child(row)
+		row.add_child(_icon(step.icons[i] if i < step.icons.size() else REST_ICON, 34 if two else 40, Color.WHITE))
+		var words := _wrapped(step.opens[i]) if two else _label(step.opens[i], &"Label")
+		if two:
+			words.custom_minimum_size.x = 120.0       # due da 180 allargherebbero il pannello
+		row.add_child(words)
+		opens.add_child(row)
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if step.level <= Hearth.level:
