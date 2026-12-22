@@ -36,6 +36,8 @@ func _ready() -> void:
 		SaveGame.apply(_player, data)
 	_player.stats.add_source(&"progress", Progress.stat)
 	Progress.changed.connect(_player.stats.refresh)
+	Progress.level_up.connect(func(_level: int) -> void: _player.update_max_health(true))
+	SaveGame.apply_health(_player, data)   # dopo livello e rune: solo ora la vita massima è quella vera
 	Seasons.changed.connect(func() -> void: Seasons.show_snow(Seasons.snow_at(place)))
 	$Hud.bind(_player)
 	_load_place(_saved_place(data))
@@ -55,6 +57,22 @@ func _ready() -> void:
 		_show_world_map(true)
 	else:
 		GameEvents.place_entered.emit(place)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_go_back.call_deferred()   # a notifica finita: chiudere la mappa del mondo sposta dei nodi
+
+
+## Indietro del telefono (da solo non chiude mai il gioco: `quit_on_go_back` è spento nel progetto): chiude la finestra più in
+## alto; se non ce n'è, durante il gioco apre le Impostazioni.
+func _go_back() -> void:
+	if $LoadingScreen.visible:
+		return
+	if _world_map:
+		_world_map.go_back()
+	elif not $Hud.close_top_panel():
+		$Hud.open_panel(&"SettingsPanel")
 
 
 func _process(delta: float) -> void:
@@ -118,6 +136,9 @@ func _on_player_died() -> void:
 	var lost: Array = DeathSacks.drop(_player, place)
 	SaveGame.save()
 	await get_tree().create_timer(respawn_delay).timeout
+	if _world_map:   # aperta prima della morte (tasto H): la base si caricherebbe sotto il plastico
+		_close_world_map()
+		_set_playing(true)
 	_end_day(true)
 	_show_death(place, lost)
 	await get_tree().process_frame   # prima si vede lo schermo scuro, poi si carica
@@ -191,9 +212,9 @@ func _on_exit_reached() -> void:
 func _open_world_map() -> void:
 	var p := _player.global_position
 	# Rientrando nella fisica (Torna, Entra) l'area d'uscita può segnalare il PG anche se ormai è dentro: conta dov'è.
-	# Un tumulo non ha nebbia ai bordi: se dice che si esce, si esce.
+	# Un tumulo non ha nebbia ai bordi: se dice che si esce, si esce. Morto non esce: sta per rinascere nella base.
 	var edge := map.get_node_or_null(^"MapEdge")
-	if _world_map or (edge and maxf(absf(p.x), absf(p.z)) < edge.exit_at - 2.0):
+	if _world_map or _player.dead or (edge and maxf(absf(p.x), absf(p.z)) < edge.exit_at - 2.0):
 		return
 	_show_world_map(false)
 
@@ -221,7 +242,6 @@ func _on_world_map_back() -> void:
 	if not map.persistent:
 		_player.shield()
 	_set_playing(true)
-	SaveGame.save_position = map.persistent
 
 
 ## «Entra»: la mappa lasciata si toglie (lo stato della base resta in SaveGame) e si carica quella scelta.
@@ -247,6 +267,7 @@ func _close_world_map() -> void:
 	music.fade_away()
 	_world_map.queue_free()
 	_world_map = null
+	SaveGame.save_position = map.persistent
 
 
 ## Fuori dal gioco (mappa del mondo): mappa, PG e HUD fermi e nascosti (il PG esce anche dalla fisica).

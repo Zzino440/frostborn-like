@@ -70,12 +70,12 @@ func _add_ring(body: CollisionObject3D, distance: float, thickness: float) -> Co
 	return body
 
 
-var _inside: CharacterBody3D   ## chi sta nella fascia d'uscita
+var _inside: CharacterBody3D   ## il PG, quando sta nella fascia d'uscita
 var _still := 0.0              ## da quanto ci sta fermo
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if body is CharacterBody3D:
+	if body.is_in_group(&"player"):   # un lupo che lo insegue fin qui prenderebbe il suo posto
 		_inside = body
 		_still = 0.0
 

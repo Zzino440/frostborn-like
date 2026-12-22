@@ -167,6 +167,16 @@ func _deselect() -> void:
 		_refresh_badges()
 
 
+## Indietro del telefono (main): chiude la modale, poi toglie la selezione, poi è come «Torna», se c'è ancora. In viaggio niente.
+func go_back() -> void:
+	if %Modal.visible:
+		%Modal.hide()
+	elif _selected:
+		_deselect()
+	elif %Back.visible:
+		back_requested.emit()
+
+
 func _on_travel_pressed() -> void:
 	if _selected and Progress.is_open(_selected.place) and not _traveling:
 		var to := _selected
