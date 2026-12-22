@@ -402,6 +402,11 @@ func _start_later(state: Dictionary) -> void:
 			_player.inventory.grow_to(item.bag_size)
 		else:
 			_stash[item] = 1
+	for name: String in ["con_salve_base", "con_bandage_base", "con_meat_roast"]:   # chi è arrivato fin qui ne ha da parte
+		if ResourceLoader.exists("res://data/items/consumables/%s.tres" % name):
+			_stash[load("res://data/items/consumables/%s.tres" % name)] = 8
+		else:
+			_note("manca %s" % name)
 	for piece: Resource in _pieces:
 		if piece.kind == SPOT_STATION and piece.unlock_tier <= _hearth.level:
 			_look_at_stations()

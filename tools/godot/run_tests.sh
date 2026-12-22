@@ -24,16 +24,21 @@ LOGS="$(mktemp -d)"
 export GODOT LOGS
 
 run_one() {
-	local start end code try
+	local start end code
 	start=$(date +%s)
-	# Uscita da 128 in su = il motore è caduto (segfault), non la prova: ogni tanto succede all'audio di Godot 4.7.2 coi
-	# fotogrammi velocissimi delle prove, anche in un progetto vuoto con soli suoni 3D. Si riprova una volta, e si dice.
-	for try in 1 2; do
-		timeout 170 "$GODOT" --headless --fixed-fps 60 --path . --script "tools/godot/$1.gd" >"$LOGS/$1.log" 2>&1
-		code=$?
-		if [ "$code" -lt 128 ]; then break; fi
-		cp "$LOGS/$1.log" "$LOGS/$1.caduta$try"
+	timeout 170 "$GODOT" --headless --fixed-fps 60 --path . --script "tools/godot/$1.gd" >"$LOGS/$1.log" 2>&1 &
+	local pid=$!
+	# Un errore dentro `_run` ferma la prova senza chiudere Godot: inutile aspettare il tempo massimo.
+	while kill -0 "$pid" 2>/dev/null; do
+		sleep 1
+		if grep -qE -A1 "^SCRIPT ERROR" "$LOGS/$1.log" && grep -A1 "^SCRIPT ERROR" "$LOGS/$1.log" | grep -q "at: _run (res://tools/"; then
+			sleep 2
+			kill "$pid" 2>/dev/null
+			break
+		fi
 	done
+	wait "$pid"
+	code=$?
 	end=$(date +%s)
 	# Uno script che non si compila esce con 0 senza aver provato niente: per noi è fallito.
 	if grep -qE "^SCRIPT ERROR: (Parse|Compile) Error|Failed to load script" "$LOGS/$1.log"; then code=99; fi
@@ -54,9 +59,6 @@ FAILED=$(awk '$1 != 0 {print $3}' "$LOGS/_results" | sort)
 for name in $FAILED; do
 	echo "== FALLITA $name (uscita $(awk -v n="$name" '$3 == n {print $1}' "$LOGS/_results"))"
 	grep -vE '^$|^Godot Engine|^ +at: |ObjectDB instances|resources still in use|^WARNING: Copia' "$LOGS/$name.log" | tail -12 | cut -c1-240
-done
-for log in "$LOGS"/*.caduta1; do
-	if [ -e "$log" ]; then echo "== RIPROVATA $(basename "$log" .caduta1): il motore è caduto (log $log)"; fi
 done
 TOTAL=$(wc -l <"$LOGS/_results")
 BAD=$(printf '%s' "$FAILED" | grep -c . || true)
