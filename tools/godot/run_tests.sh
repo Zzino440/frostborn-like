@@ -26,7 +26,9 @@ export GODOT LOGS
 run_one() {
 	local start end code
 	start=$(date +%s)
-	timeout 170 "$GODOT" --headless --fixed-fps 60 --path . --script "tools/godot/$1.gd" >"$LOGS/$1.log" 2>&1 &
+	local pace="--fixed-fps 60"
+	[ "$1" = test_sound_keeper ] && pace="--max-fps 60"   # l'audio conta i secondi veri: questa va a velocità vera
+	timeout 170 "$GODOT" --headless $pace --path . --script "tools/godot/$1.gd" >"$LOGS/$1.log" 2>&1 &
 	local pid=$!
 	# Un errore dentro `_run` ferma la prova senza chiudere Godot: inutile aspettare il tempo massimo.
 	while kill -0 "$pid" 2>/dev/null; do

@@ -87,7 +87,7 @@ func _fade_to(db: float, time: float) -> void:
 	if _fade:
 		_fade.kill()
 	_fade = create_tween()
-	_fade.tween_property(self, "volume_db", db, time)
+	_fade.tween_method(preload("res://game/systems/audio/sound_keeper.gd").slide.bind(self, db), volume_db, db, time)
 
 
 func _quiet_background(on: bool) -> void:

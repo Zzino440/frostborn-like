@@ -271,3 +271,15 @@ Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive n
 3. Scelta Vulkan / OpenGL e risoluzione 3D sul telefono.
 4. Verso i 60 FPS: rimisurare aghi dei pini (alpha), ombre, decal delle nuvole e nebbia col budget di 16 ms; carta di riserva: terreno cotto in mesh (`Terrain3D.bake_mesh`) con una texture di colore pre-mescolata.
 5. Prova lunga (10+ minuti) per il calore.
+
+## Crash del filo dell'audio
+
+(2026-12-22) Nelle prove accelerate Godot 4.7.2 ogni tanto si chiude (segnale 11, o «malloc(): corrupted»). Causa trovata e riprodotta anche in un progetto vuoto, senza codice nostro: è un difetto del motore, in `AudioServer::_mix_step`.
+
+- **Cosa succede**: quando cambia il volume di un suono che sta suonando, il motore ne butta la copia vecchia dopo uno o due fotogrammi, senza sapere se il filo dell'audio la sta ancora copiando. Serve che quel filo resti fermo **proprio in quel punto** per più di un fotogramma.
+- **Perché nelle prove**: accelerate, un fotogramma dura circa 1 ms, quindi basta una pausa qualunque del processore. In più l'audio va a tempo vero mentre il gioco corre: i suoni si accavallano (15 guaiti insieme) e le occasioni si moltiplicano.
+- **A velocità vera** serve una pausa di oltre 17–33 ms a 60 fotogrammi al secondo, 33–67 a 30. Provocandole apposta su 40 suoni: con pause di 10 ms mai, con 40 ms a 60 fotogrammi sì, con 40 ms a 30 fotogrammi no, con 80 sì.
+- **Cosa facciamo noi**: meno cambi di volume. `SoundKeeper` (autoload, `game/systems/audio/sound_keeper.gd`) fa aggiornare i suoni 3D 10 volte al secondo invece di 60, da solo, per ogni `AudioStreamPlayer3D`. Musica, vento, battito e musica del re scrivono il volume solo quando cambia di almeno 0,1 dB (`SoundKeeper.slide`): prima la musica lo riscriveva a ogni fotogramma, sempre, anche ferma.
+- **Regola**: niente `volume_db` / `volume_linear` scritto a ogni fotogramma né in un tween su un `AudioStreamPlayer` (in 2D ogni scrittura è uno scambio, anche dello stesso valore); si usa `SoundKeeper.slide`. Sui suoni 3D e sui bus si può.
+- **Quanto aiuta: non dimostrato.** I cambi di volume sono molti meno (misurato nella prova), ma nel gioco accelerato, con pause provocate di 8 ms, le cadute non sono calate: 2 su 40 prima, 4 su 40 dopo; numeri troppo piccoli per dire altro. A velocità vera col codice di prima: 0 su 12 partite da 12 s, con 2.197 pause provocate da 40 ms. Il difetto resta nel motore: da qui si riducono le occasioni, non si toglie.
+- Prova: `test_sound_keeper.gd` (il comportamento dei suoni, non il crash).

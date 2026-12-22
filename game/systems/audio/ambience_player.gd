@@ -6,6 +6,8 @@ extends Node
 ## Il volume generale si regola sul bus "Ambience" (default_bus_layout.tres).
 ## Le raffiche passano dal bus "Gust": il nodo Wind ne misura il volume e muove alberi e particelle.
 
+const Keeper := preload("res://game/systems/audio/sound_keeper.gd")
+
 @export_group("Letto")
 @export var bed: AudioStream
 @export var bed_volume_db := -4.0
@@ -72,7 +74,7 @@ func _timer(callback: Callable, first_wait: float) -> Timer:
 func _drift(time: float) -> void:
 	var target := bed_volume_db + randf_range(-bed_drift_db, bed_drift_db)
 	var t := create_tween()
-	t.tween_property(_bed, "volume_db", target, time).set_trans(Tween.TRANS_SINE)
+	t.tween_method(Keeper.slide.bind(_bed, target), _bed.volume_db, target, time).set_trans(Tween.TRANS_SINE)
 	t.tween_callback(_drift.bind(randf_range(8.0, 18.0)))
 
 
