@@ -30,6 +30,8 @@ func _ready() -> void:
 	%Credits.pressed.connect(%CreditsPanel.show)
 	%Confirm.confirmed.connect(_start_over)
 	%SettingsPanel.in_title = true
+	for window: Control in [%SettingsPanel, %CreditsPanel]:
+		window.visibility_changed.connect(_show_menu)
 	if OS.get_cmdline_user_args().has("--new-game") or (OS.is_debug_build() and FileAccess.file_exists("user://perf_probe")):
 		_open_game()
 		return
@@ -62,6 +64,11 @@ func _show_save() -> void:
 		power += item.power
 	var epithet: String = Progress.call(&"epithet") if Progress.has_method(&"epithet") else ""
 	%Summary.text = "Livello %d%s\nGiornata %d · Forza %d" % [Progress.level, " · " + epithet if epithet else "", Seasons.days + 1, power]
+
+
+## Sotto un pannello a tutto schermo resta solo l'immagine: le scritte del menu si leggerebbero in trasparenza dietro le sue.
+func _show_menu() -> void:
+	%Menu.visible = not (%SettingsPanel.visible or %CreditsPanel.visible)
 
 
 ## Con una partita già cominciata si chiede conferma; senza, si parte.
