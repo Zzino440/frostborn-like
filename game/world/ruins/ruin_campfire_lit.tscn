@@ -1,13 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_campfire.tscn" id="e1"]
-[ext_resource type="Shader" path="res://game/systems/crafting/forge_flame.gdshader" id="e2"]
+[ext_resource type="Shader" path="res://game/systems/hearth/hearth_flame.gdshader" id="e2"]
+[ext_resource type="Material" path="res://assets/environment/ruins/campfire/ruin_campfire_warm_material.tres" id="e3"]
 
 [sub_resource type="ShaderMaterial" id="s1"]
 render_priority = 1
 shader = ExtResource("e2")
-shader_parameter/core_color = Color(1, 0.72, 0.32, 1)
-shader_parameter/edge_color = Color(0.9, 0.2, 0.03, 1)
 
 [sub_resource type="QuadMesh" id="s2"]
 material = SubResource("s1")
@@ -21,6 +20,9 @@ size = Vector2(0.44, 0.66)
 metadata/radius = 0.75
 
 [node name="Fire" parent="." instance=ExtResource("e1")]
+
+[node name="fin" parent="Fire/Model" index="0"]
+material_override = ExtResource("e3")
 
 [node name="Flame1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0.52, 0)
@@ -48,3 +50,6 @@ omni_range = 6.0
 omni_attenuation = 1.4
 distance_fade_enabled = true
 distance_fade_begin = 28.0
+
+[editable path="Fire"]
+[editable path="Fire/Model"]

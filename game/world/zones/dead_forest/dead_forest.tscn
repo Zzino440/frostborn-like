@@ -48,7 +48,6 @@
 [ext_resource type="Resource" path="res://data/items/consumables/con_salve_base.tres" id="e46"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="e47"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e48"]
-[ext_resource type="Script" path="res://game/world/zones/cold/biting_cold.gd" id="cold"]
 
 [sub_resource type="Terrain3DMaterial" id="s1"]
 world_background = 1
@@ -70,9 +69,6 @@ fog_color = Color(0.6, 0.63, 0.67, 1)
 fog_begin = 9.5
 fog_end = 30.0
 fog_max = 0.8
-
-[node name="Cold" type="Node" parent="."]
-script = ExtResource("cold")
 
 [node name="Music" type="Node" parent="."]
 script = ExtResource("e4")

@@ -5,34 +5,39 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="e3"]
 [ext_resource type="PackedScene" path="res://assets/environment/props/sack/prop_sack_base_model_v01.glb" id="e4"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="e5"]
-[ext_resource type="PackedScene" path="res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb" id="e6"]
-[ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="e7"]
-[ext_resource type="Resource" path="res://data/map_icons/map_icon_container.tres" id="e8"]
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_campfire.tscn" id="e6"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb" id="e7"]
+[ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="e8"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_container.tres" id="e9"]
 
 [sub_resource type="CylinderShape3D" id="s1"]
 height = 0.6
-radius = 0.32
+radius = 0.38
 
 [node name="FindTraveller" type="StaticBody3D"]
 script = ExtResource("e1")
 items = Array[ItemData]([ExtResource("e2"), ExtResource("e3")])
 counts = Array[Vector2i]([Vector2i(1, 2), Vector2i(1, 2)])
 odds = PackedFloat32Array(0.7, 0.5)
-metadata/radius = 1.7
+metadata/radius = 2.1
+metadata/ground = true
 
 [node name="Sack" parent="." instance=ExtResource("e4")]
-transform = Transform3D(1.08065, 0, 0.39332, 0, 1.15, -0, -0.39332, 0, 1.08065, 0.05, 0, -0.1)
+transform = Transform3D(1.18761, -0, -0.52876, 0, 1.3, -0, 0.52876, 0, 1.18761, 0.55, 0, -0.55)
 
 [node name="Bones" parent="." instance=ExtResource("e5")]
-transform = Transform3D(0.44375, 0, 0.95162, 0, 1.05, -0, -0.95162, 0, 0.44375, -0.75, 0, 0.45)
+transform = Transform3D(0.57053, 0, 1.22352, 0, 1.35, -0, -1.22352, 0, 0.57053, -0.35, 0, 0.55)
 
-[node name="Spear" parent="." instance=ExtResource("e6")]
-transform = Transform3D(-0.83248, -0.23871, 0.5, 0.27564, -0.96126, -0, 0.48063, 0.13782, 0.86603, 0.85, 0.62, -0.35)
+[node name="Fire" parent="." instance=ExtResource("e6")]
+transform = Transform3D(0.69282, 0, 0.4, 0, 0.8, -0, -0.4, 0, 0.69282, -1.05, 0, -0.75)
+
+[node name="Spear" parent="." instance=ExtResource("e7")]
+transform = Transform3D(-0.85011, -0.16525, 0.5, 0.19081, -0.98163, -0, 0.49081, 0.0954, 0.86603, 1.25, 1.5, -0.2)
 
 [node name="Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0.3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0.55, 0.3, -0.55)
 shape = SubResource("s1")
 
 [node name="MapMarker" type="Node3D" parent="."]
-script = ExtResource("e7")
-icon = ExtResource("e8")
+script = ExtResource("e8")
+icon = ExtResource("e9")

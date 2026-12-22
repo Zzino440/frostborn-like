@@ -15,6 +15,7 @@ size = Vector3(0.8, 0.4, 1.6)
 script = ExtResource("e1")
 metadata/radius = 2.2
 metadata/ground = true
+metadata/stain = Color(0.2, 0.16, 0.13, 0.85)
 metadata/surface = &"rock"
 
 [node name="Head" type="Node3D" parent="."]

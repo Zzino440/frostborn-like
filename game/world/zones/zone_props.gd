@@ -87,6 +87,7 @@ const LEVEL_FADE := 4.0   ## m di pendio attorno al ripiano
 @export var fern_groups := Vector2i(0, 0)    ## gruppetti di felci sparsi nella zona, da–a (felce `ruin_fern_id`)
 @export var fern_per_group := Vector2i(2, 6)
 @export var fern_scale := Vector2(0.7, 1.2)   ## scala delle felci sparse, da–a
+@export var fern_tint := Color.WHITE     ## tinta delle felci in questa terra (bianco = quelle di sempre)
 @export var ground_tint := Color.WHITE   ## tinta del suolo di tutta la zona, moltiplicata nel color map
 @export_range(0.0, 1.0) var ground_patches := 0.0   ## quanto scuriscono le macchie larghe (0 = niente)
 @export_range(0.0, 1.0) var ground_pools := 0.0     ## quanto è scura l'ombra sotto pini, rocce e oggetti bassi (0 = niente)
@@ -315,8 +316,16 @@ func _dress_ruins(rng: RandomNumberGenerator, terrain: Terrain3D) -> void:
 		if campfire and rng.randf() < campfire_chance:
 			_add_campfire(ruin, r, rng, data)
 	data.update_maps()
-	if not ferns.is_empty():
-		terrain.instancer.add_transforms(ruin_fern_id, ferns, PackedColorArray(), true)
+	_add_ferns(terrain, ferns)
+
+
+func _add_ferns(terrain: Terrain3D, ferns: Array[Transform3D]) -> void:
+	if ferns.is_empty():
+		return
+	var tints := PackedColorArray()   # la tinta sta nell'istanza: la felce è la stessa di tutte le mappe
+	tints.resize(ferns.size())
+	tints.fill(fern_tint.srgb_to_linear())
+	terrain.instancer.add_transforms(ruin_fern_id, ferns, tints, true)
 
 
 ## Felci a gruppetti in tutta la zona (instancer di Terrain3D, come nella base): metà al bordo della chioma dei pini (sotto,
@@ -340,8 +349,7 @@ func _place_ferns(rng: RandomNumberGenerator, terrain: Terrain3D, spawn: Vector3
 				continue
 			p.y = Ground.height(data, p)
 			ferns.append(Transform3D(Ground.lie(data, p, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(fern_scale.x, fern_scale.y)), p))
-	if not ferns.is_empty():
-		terrain.instancer.add_transforms(ruin_fern_id, ferns, PackedColorArray(), true)
+	_add_ferns(terrain, ferns)
 
 
 ## Suolo più cupo nel color map (una volta al caricamento, costo zero in gioco): tinta di tutta la zona, macchie
@@ -722,9 +730,10 @@ func _place_enemies(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 	var group := _group(&"Enemies")
 	var placed: Array[Vector3] = []
 	for post in _posts:   # prima le sentinelle dei luoghi unici, prese tra i nemici di oggi
-		if post.get_parent().has_method(&"guest"):   # o chi un luogo si porta di suo (ZoneFinds), in più
+		if post.get_parent().has_method(&"guest"):   # o chi un luogo si porta di suo (ZoneFinds), al posto di uno di loro
 			_add_enemy(group, post.get_parent().guest(place), post.global_position, post.global_rotation.y, data)
 			placed.append(post.global_position)
+			scenes.pop_back()
 			continue
 		for i in scenes.size():
 			if scenes[i].resource_path.get_file().get_basename() in str(post.get_meta(&"enemy", "")).split(","):

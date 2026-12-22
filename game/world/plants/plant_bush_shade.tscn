@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/plants/bush/plant_bush_base_model_v02.glb" id="1"]
+[ext_resource type="Material" path="res://assets/environment/plants/bush/plant_bush_shade_material.tres" id="2"]
+
+[node name="PlantBushShade" type="Node3D"]
+metadata/radius = 1.05
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.75, 0, 0, 0, 1.75, 0, 0, 0, 1.75, 0, 0, 0)
+
+[node name="plant_bush_001" parent="Model" index="0"]
+material_override = ExtResource("2")
+
+[editable path="Model"]

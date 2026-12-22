@@ -7,7 +7,6 @@ extends Resource
 @export var rock_material: ShaderMaterial    ## deposit_rock.gdshader con l'alone del minerale
 @export var ore_model: PackedScene          ## gruppo di cristalli (.glb in assets/environment/ores/); null = roccia nuda, niente cristalli né alone
 @export var ore_small_model: PackedScene    ## gruppetto attorno ai grandi (stesso gruppo ridotto, ~250 tris); null = niente
-@export var ore_material: Material          ## al posto di quello dei modelli (cristalli di gelo: la forma del ferro, fatta di ghiaccio); null = il loro
 @export var ore_fx: PackedScene             ## schegge e luccichii quando un gruppo sparisce (ore_burst_fx.tscn); null = niente
 @export var ore_fx_colors: Gradient         ## colori delle schegge (a caso lungo il gradiente); i luccichii prendono l'ultimo
 @export var ore_min := 3                     ## punti Ore occupati (consecutivi)

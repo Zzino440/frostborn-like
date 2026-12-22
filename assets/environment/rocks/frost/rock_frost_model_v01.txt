@@ -1,0 +1,11 @@
+origine: fatto da script (nessun credito): tools/blender/make_frost.py, dal calcare rock_limestone_base_model_v03.glb alleggerito,
+  con la neve dipinta dove la pietra guarda in su e i cristalli di gelo sui punti Ore
+risultato: rock_frost_base 2.238 tris (roccia 990, cristalli 1.248), 1,66 x 1,59 x 1,54 m
+  rock_frost_small 1.014 tris (roccia 390, cristalli 624), 0,77 x 0,91 x 0,91 m
+texture: rock_frost_albedo_v01.png 512 (stessi UV del calcare); ruvidità e normali sono quelle del calcare
+materiali (assegnati nell'import): rock_frost_stone_material.tres e assets/environment/ores/frost/ore_frost_material.tres
+nodi: Rock, Crystals
+uso: decorazione, o roccia che si raccoglie in un colpo. Per il giacimento a colpi si usa rock.tscn con un DepositData:
+  rock_material = rock_frost_rock_material.tres, ore_model e ore_small_model da assets/environment/ores/frost/
+collisione consigliata: base cilindro raggio 0,66 altezza 1,06 (come rock.tscn); small raggio 0,34 altezza 0,5
+stato: candidato, DA APPROVARE dall'utente (2026-12-22)

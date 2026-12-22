@@ -66,10 +66,6 @@ func _ready() -> void:
 	if deposit.ore_small_model:
 		_small_clusters = _multimesh(boulder, _cluster_mesh(deposit.ore_small_model))
 		_small_clusters.material_override = _clusters.multimesh.mesh.surface_get_material(0)  # stessa texture del grande
-	if deposit.ore_material:
-		_clusters.material_override = deposit.ore_material
-		if _small_clusters:
-			_small_clusters.material_override = deposit.ore_material
 	_build()
 
 

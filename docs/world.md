@@ -95,7 +95,7 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
   | Si apre con | 1 re | 1 re | 2 re | 2 re |
   | Forza consigliata | 38 | 48 | 76 | 88 |
   | Materiale | **legno duro**: 5–7 querce, accetta di ferro | **rame**: 3–4 giacimenti (e 1–2 di ferro) | **schegge di runa** dai nemici e dai bauli, 2–3 querce secche | **cristalli di gelo**: 3–4 giacimenti, piccone di grado 3 (e 3–4 di ferro) |
-  | Suolo | sottobosco scuro, muschio e pozze di terra, felci alte | terra ocra e ghiaia tra pareti di roccia | terra grigia crepata, niente verde | roccia e ghiaia sotto la neve, tutto l'anno |
+  | Suolo | sottobosco scuro, muschio e pozze di terra, felci alte | terra ocra e ghiaia tra pareti di roccia | terra grigia crepata con un velo di brina, niente verde | roccia e ghiaia sotto la neve, tutto l'anno |
   | Alberi | pini vecchi, alti e fitti (≤ 42) | pochi (≤ 12) | pini bruciati e spezzati (≤ 34) | ≤ 9, secchi |
   | Nemici per visita | 3–4 orsi, 2 razziatori, 1 arciere, 2–3 lupi | 2 razziatori, 1 arciere, 2–3 orsi, 3–4 lupi | 2–3 guardie, 4–5 draugr di brina, 3–4 lupi del gelo | 2 guardie, 3–4 draugr di brina, 4–5 lupi del gelo |
   | Luogo unico, col baule buono | accampamento dei razziatori | posto di vedetta | cerchio di pietre | conca di ghiaccio |
@@ -112,20 +112,20 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
     | Picchi di ferro | lingotti di ferro 2–3; cristalli 1–2 (60%), lingotti di rame 1–2 (40%), argento (25%) | lingotti d'acciaio 1–2; cristalli 2–3 (80%), argento 2–3 (60%), schegge di runa 1–2 (50%) |
   - *Terreni*: cotti da `tools/godot/bake_zone_lands.gd` (`terrain_data` di ogni terra); piatti prima della nebbia come le altre. Musica: per ora quella della Pietraia e del Bosco di pini.
   - *Prova headless*: `tools/godot/test_zones.gd` → `ZONES ok` (5 visite per terra: materiale nella quantità giusta, luogo unico col baule pieno, nemici a ≥ 20 m dall'arrivo e quattro al massimo col corpo del personaggio, e da dove si arriva si raggiunge a piedi tutto).
-- **Il gelo** (2026-12-22, `game/world/zones/cold/biting_cold.gd`, nodo `Cold` ai Picchi e nella Foresta morta): coi minuti una parte della vita **gela** (`Health.frost`): non uccide e non passa mai metà della vita, ma quella parte non torna finché non ci si scalda. Il ghiaccio si vede in fondo alla barra della vita (`game/ui/hud/frost_bar.gd`).
-  - *Quanto morde* lo dice il luogo (`PlaceData.cold`): 10% della vita al minuto ai Picchi, 3% nella Foresta morta. Niente gelo nei primi 5 s, con lo scudo d'ingresso.
-  - *Come si tiene fuori*: vestiti caldi (`StatModifier.WARMTH`: 50 punti ai Picchi e 15 nella Foresta morta lo fermano del tutto, in proporzione sotto).
+- **Il gelo** (2026-12-22, `game/world/zones/cold/biting_cold.gd`, nodo `Cold` dei Picchi di ferro, l'unica terra dove il freddo morde): coi minuti una parte della vita **gela** (`Health.frost`): non uccide e non passa mai metà della vita, ma quella parte non torna finché non ci si scalda. Il ghiaccio si vede in fondo alla barra della vita (`game/ui/hud/frost_bar.gd`).
+  - *Quanto morde* lo dice il luogo (`PlaceData.cold`): ai Picchi 10% della vita al minuto. Niente nei primi 5 s, con lo scudo d'ingresso. La Foresta morta ha `cold` 0,3 solo per la brina a terra.
+  - *Come si tiene fuori*: vestiti caldi (`StatModifier.WARMTH`: 50 punti lo fermano del tutto, in proporzione sotto).
   - *Come si scioglie*: accanto a un fuoco acceso (gruppo `warm_fires`, entro 3,5 m: 5% al secondo) o coi cibi caldi (`ItemData.thaw`). Tornando a casa sparisce.
   - *Come si impara*: un avviso la prima volta, un altro a visita quando è gelato un quarto della vita.
 - **Imprevisti** (2026-12-22, `game/world/zones/finds/`): a ogni uscita una scena piccola a caso, due volte su cinque due, mai le stesse dell'uscita prima. Nessuno li annuncia: si trovano camminando. Li mette `ZoneRules.prepare` come luoghi unici, dopo tutti gli altri; nei primi due viaggi al Bosco di pini non ce ne sono.
 
   | Imprevisto | Cosa c'è |
   |---|---|
-  | Il viandante | ossa, una lancia piantata e il suo sacco: un baule di rovina più bende e fune |
+  | Il viandante | un fuoco spento, quel che resta della bestia da soma, una lancia piantata e il sacco: un baule di rovina più bende e fune |
   | La carcassa | due o tre lupi della terra attorno (presi tra i suoi), poi pelli, ossa e carne |
   | Il vecchio fuoco | si riaccende con 2 legni: scioglie il gelo e, fermandosi 3 s, dà «Riposato» per 4 minuti (solo la vita che torna, meno del focolare). Ai Picchi c'è sempre |
   | Il nascondiglio | un sacco sotto i sassi, col corvo che ci gira sopra e grida: lo si sente prima di vederlo |
-  | Il draugr avaro | uno in più, solo accanto alla sua tomba, con vita e Fama ×1,7 e 1–4 argento del tumulo secondo l'anello |
+  | Il draugr avaro | solo accanto alla sua tomba aperta, al posto di un lupo della zona: vita e Fama ×1,7, e addosso 1–4 argento del tumulo secondo l'anello |
 
   Prova headless `tools/godot/test_finds.gd` → `FINDS ok` (gelo, fuoco, e ogni imprevisto in tre terre).
 - **Tipo di zona = una definizione in `data/`** (`data/biomes/…` o simile): terreno, vegetazione, mostri, tabelle di loot, difficoltà, modellino per la mappa del mondo. Aggiungere una zona nuova = aggiungere dati, non codice.
