@@ -11,6 +11,7 @@ const DIR := "res://data/saga/"
 
 var tallies := {}                               ## «fatto:bersaglio» → quante volte; «fatto:» = con qualunque bersaglio
 var done: Array[StringName] = []                ## obiettivi chiusi
+var pinned: Resource                            ## «Segna»: RecipeData, BuildPieceData o HearthLevelData da tenere sullo schermo (null = niente)
 
 var _objectives: Array[ObjectiveData] = []      ## tutti, in ordine
 
@@ -68,6 +69,13 @@ func count(objective: ObjectiveData) -> int:
 	return mini(tally(objective.event, objective.target), objective.quantity)
 
 
+## «Segna» su una ricetta, un pezzo o un gradino del focolare: il segnalatore conta cosa manca e dove si trova. null = togli.
+func pin(thing: Resource) -> void:
+	pinned = thing
+	SaveGame.save_soon()
+	changed.emit()
+
+
 ## Chiude l'obiettivo di adesso se è già fatto, e i successivi se lo sono anche loro.
 func _check() -> void:
 	var objective := current()
@@ -85,7 +93,7 @@ func _check() -> void:
 
 
 func _save() -> Dictionary:
-	return {"tallies": tallies, "done": done}
+	return {"tallies": tallies, "done": done, "pinned": pinned.resource_path if pinned else ""}
 
 
 func _load(saved: Dictionary) -> void:
@@ -99,4 +107,6 @@ func _load(saved: Dictionary) -> void:
 	if saved_done is Array:
 		for id in saved_done:
 			done.append(StringName(str(id)))
+	var path := str(saved.get("pinned", "")).simplify_path()
+	pinned = load(path) if path.begins_with("res://data/") and ResourceLoader.exists(path) else null
 	changed.emit()

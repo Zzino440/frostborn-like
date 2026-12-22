@@ -157,7 +157,9 @@ func _on_exit_reached() -> void:
 func _open_world_map() -> void:
 	var p := _player.global_position
 	# Rientrando nella fisica (Torna, Entra) l'area d'uscita può segnalare il PG anche se ormai è dentro: conta dov'è.
-	if _world_map or maxf(absf(p.x), absf(p.z)) < map.get_node("MapEdge").exit_at - 2.0:
+	# Un tumulo non ha nebbia ai bordi: se dice che si esce, si esce.
+	var edge := map.get_node_or_null(^"MapEdge")
+	if _world_map or (edge and maxf(absf(p.x), absf(p.z)) < edge.exit_at - 2.0):
 		return
 	_show_world_map(false)
 
