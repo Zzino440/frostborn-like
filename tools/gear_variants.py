@@ -158,16 +158,6 @@ def paint_wear(glb, piece, look):
     return out, orm(out.shape[:2], rough, metal)
 
 
-def tuck(under, over, room=0.012):
-    """Spinge `under` (braghe) dentro `over` (casacca) finché resta `room` di aria, solo dove uno copre l'altro."""
-    skin, normals = over["POSITION"], over["NORMAL"]
-    for i, point in enumerate(under["POSITION"]):
-        near = np.argmin(((skin - point) ** 2).sum(1))
-        out = (point - skin[near]) @ normals[near]
-        if np.linalg.norm(skin[near] - point) < 0.035 and out > -room:
-            under["POSITION"][i] = point - normals[near] * (out + room)
-
-
 def studs(glb, piece, size):
     """Borchie di ferro a file sul corpo del capo: (borchia, ombra attorno, luce sopra)."""
     points, normals, covered = texel_map(glb.prim(0), size)
@@ -245,10 +235,8 @@ def wear(outfit, piece, work):
     materials = [material(folder, name, out, maps, normal_from=("res://assets/items/" + SOURCES[piece], 0))]
     source = "res://assets/items/" + SOURCES[piece]
     icon = glb
-    if piece == "trousers":                        # chiare sotto la casacca: dove sfioravano il tessuto si vedevano a macchie
-        source = "res://assets/items/%s/%s_male_v01.glb" % (folder, name)
-        tuck(glb.prim(0), Glb(os.path.join(ITEMS, SOURCES["coat"])).prim(0))
-        bare(glb, {(0, 0): glb.prim(0)}, os.path.join(ITEMS, folder, name + "_male_v01.glb"))
+    if piece == "trousers":                        # dove sfiorano la casacca si vedevano a macchie: 1,5 cm più strette
+        materials[0]["grow"] = -0.015
     if outfit == "hunter" and piece == "coat":     # il collo di pelliccia del custode, qui di lupo: cambia la sagoma
         icon = Glb(os.path.join(ITEMS, FUR_COAT))
         icon.prims[0, 0] = glb.prim(0)            # sotto le piastre il giaco del custode ha un buco: qui serve intero
