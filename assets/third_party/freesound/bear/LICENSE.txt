@@ -1,0 +1,79 @@
+Suoni montati da tools/audio/build_creature_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+bear_idle_01.ogg: respiro grosso e brontolio, verso di chi non ti ha visto
+  "Monster breathing snoring growling" di lori.mortimer - https://freesound.org/s/744788/
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+bear_idle_02.ogg: respiro grosso e brontolio, verso di chi non ti ha visto
+  "Monster breathing snoring growling" di lori.mortimer - https://freesound.org/s/744788/
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+bear_idle_03.ogg: respiro grosso e brontolio, verso di chi non ti ha visto
+  "Monster breathing snoring growling" di lori.mortimer - https://freesound.org/s/744788/
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+bear_alert_01.ogg: ruggito che si apre: ti ha visto
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Bear Angry Growl" di celldroid - https://freesound.org/s/763026/
+  "Growl" di Cromell - https://freesound.org/s/771873/
+bear_alert_02.ogg: ruggito che si apre: ti ha visto
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Bear Angry Growl" di celldroid - https://freesound.org/s/763026/
+  "Growl" di Cromell - https://freesound.org/s/771873/
+bear_alert_03.ogg: ruggito che si apre: ti ha visto
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Bear Angry Growl" di celldroid - https://freesound.org/s/763026/
+  "Growl" di Cromell - https://freesound.org/s/771873/
+bear_hurt_01.ogg: tonfo nella pelliccia e ringhio corto
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Growl" di Cromell - https://freesound.org/s/771873/
+  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
+bear_hurt_02.ogg: tonfo nella pelliccia e ringhio corto
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Growl" di Cromell - https://freesound.org/s/771873/
+  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
+bear_hurt_03.ogg: tonfo nella pelliccia e ringhio corto
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Growl" di Cromell - https://freesound.org/s/771873/
+  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
+bear_death_01.ogg: ruggito che si spezza, peso che cade a 0,62 s, ultimo soffio
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/
+  "Body falling on the ground 1" di ihitokage - https://freesound.org/s/395331/
+  "Monster breathing snoring growling" di lori.mortimer - https://freesound.org/s/744788/
+bear_death_02.ogg: ruggito che si spezza, peso che cade a 0,62 s, ultimo soffio
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/
+  "Body falling on the ground 1" di ihitokage - https://freesound.org/s/395331/
+  "Monster breathing snoring growling" di lori.mortimer - https://freesound.org/s/744788/
+bear_attack_01.ogg: ringhio che sale e zampata nell'aria, impatto a 0,50 s
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
+bear_attack_02.ogg: ringhio che sale e zampata nell'aria, impatto a 0,50 s
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
+bear_attack_slow_01.ogg: ringhio che sale e zampata nell'aria, impatto a 0,98 s
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
+bear_attack_slow_02.ogg: ringhio che sale e zampata nell'aria, impatto a 0,98 s
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+  "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
+bear_slam.ogg: zampe a terra con tutto il peso, terriccio che ricade
+  "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/
+  "Big falling debris (crash)" di xkeril - https://freesound.org/s/703247/
+  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+  "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
+bear_step_01.ogg: zampa pesante su terra
+  "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/
+  assets/third_party/freesound/footstep_grass_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bear_step_02.ogg: zampa pesante su terra
+  "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/
+  assets/third_party/freesound/footstep_grass_27.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bear_step_03.ogg: zampa pesante su terra
+  "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/
+  assets/third_party/freesound/footstep_grass_31.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+bear_step_04.ogg: zampa pesante su terra
+  "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/
+  assets/third_party/freesound/footstep_grass_33.ogg (già nel progetto, licenza nel suo LICENSE.txt)

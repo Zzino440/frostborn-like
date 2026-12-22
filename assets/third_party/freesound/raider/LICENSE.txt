@@ -1,0 +1,73 @@
+Suoni montati da tools/audio/build_creature_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+raider_alert_01.ogg: grido d'allarme senza parole
+  "MaleAttacks_Medium" di BaggoNotes - https://freesound.org/s/719511/
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_alert_02.ogg: grido d'allarme senza parole
+  "MaleAttacks_Medium" di BaggoNotes - https://freesound.org/s/719511/
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_alert_03.ogg: grido d'allarme senza parole
+  "MaleAttacks_Medium" di BaggoNotes - https://freesound.org/s/719511/
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_effort_01.ogg: sforzo e lama nell'aria, impatto a 0,43 s
+  "MaleAttacks_Medium" di BaggoNotes - https://freesound.org/s/719511/
+  "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
+raider_effort_slow_01.ogg: fiato preso, sforzo e arma pesante nell'aria, impatto a 0,76 s
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+raider_effort_02.ogg: sforzo e lama nell'aria, impatto a 0,43 s
+  "MaleAttacks_Medium" di BaggoNotes - https://freesound.org/s/719511/
+  "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
+raider_effort_slow_02.ogg: fiato preso, sforzo e arma pesante nell'aria, impatto a 0,76 s
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+raider_effort_03.ogg: sforzo e lama nell'aria, impatto a 0,43 s
+  "MaleAttacks_Medium" di BaggoNotes - https://freesound.org/s/719511/
+  "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
+raider_effort_slow_03.ogg: fiato preso, sforzo e arma pesante nell'aria, impatto a 0,76 s
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+raider_hurt_01.ogg: colpo su cuoio e maglia, gemito corto
+  "Grunts_Various Male.mp3" di SnowFightStudios - https://freesound.org/s/643670/
+  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_hurt_02.ogg: colpo su cuoio e maglia, gemito corto
+  "Grunts_Various Male.mp3" di SnowFightStudios - https://freesound.org/s/643670/
+  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_hurt_03.ogg: colpo su cuoio e maglia, gemito corto
+  "Grunts_Various Male.mp3" di SnowFightStudios - https://freesound.org/s/643670/
+  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_death_01.ogg: gemito, ginocchia a 0,16 s, corpo e ferro a terra a 0,46 s, ultimo fiato
+  "Grunts_Various Male.mp3" di SnowFightStudios - https://freesound.org/s/643670/
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
+  "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/
+  "Body falling on the ground 1" di ihitokage - https://freesound.org/s/395331/
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_death_02.ogg: gemito, ginocchia a 0,16 s, corpo e ferro a terra a 0,46 s, ultimo fiato
+  "Grunts_Various Male.mp3" di SnowFightStudios - https://freesound.org/s/643670/
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
+  "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/
+  "Body falling on the ground 1" di ihitokage - https://freesound.org/s/395331/
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_death_03.ogg: gemito, ginocchia a 0,16 s, corpo e ferro a terra a 0,46 s, ultimo fiato
+  "Grunts_Various Male.mp3" di SnowFightStudios - https://freesound.org/s/643670/
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
+  "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/
+  "Body falling on the ground 1" di ihitokage - https://freesound.org/s/395331/
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_step_01.ogg: stivale e cinghie
+  assets/third_party/freesound/footstep_grass_06.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_step_02.ogg: stivale e cinghie
+  assets/third_party/freesound/footstep_grass_27.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_step_03.ogg: stivale e cinghie
+  assets/third_party/freesound/footstep_grass_31.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
+raider_step_04.ogg: stivale e cinghie
+  assets/third_party/freesound/footstep_grass_51.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
