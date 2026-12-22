@@ -172,11 +172,11 @@ func active(id: StringName) -> float:
 			if r.resource_path.get_file().begins_with("recipe_wear_") and r.resource_path.get_basename().ends_with("_" + id):
 				t += _sum(r.ingredients, 1)
 		return t
-	if _pieces.has(id) and not _recipes.has(id):
-		return _sum(_pieces[id].cost, 1)
 	if _recipes.has(id):
 		var r: RecipeData = _recipes[id]
 		return _sum(r.ingredients, r.result_quantity)
+	if _pieces.has(id):   # un arredo costa sé stesso: senza ricetta è un premio (le pietre dei re) e non chiede lavoro
+		return _sum(_pieces[id].cost, 1) if _pieces[id].cost.keys()[0].id != id else 0.0
 	push_error("balance_report: prezzo mancante per %s" % id)
 	return 0.0
 
