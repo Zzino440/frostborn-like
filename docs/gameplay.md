@@ -119,12 +119,12 @@ Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al t
 | Draugr di brina | rosso | 340 | 3 | 12% a pugno · scoppio 20% | attorno a lui si va piano; dove cade scoppia dopo 1,2 s |
 | Guardiano caduto | rosso | 300 | 3 | 16% | lo scudo ferma il 70% da davanti: si colpisce di lato o dopo il suo colpo |
 | Capitano della guardia, forte | rosso | 1050 | 8 | 22 · fendente 24% | striscia lunga; sotto metà vita cerchio di gelo |
-| Vemund il Cacciatore | tumulo verde | 1700 | ~22 (ferro) | 18 · 27% | cariche (tre di fila nella fase 2), schianto, corno che chiama i lupi |
-| Ketill il Fabbro | tumulo arancione | 3400 | ~34 (guardiano) | 19 · 29% | fiammata, braci che restano a terra, doppio schianto |
-| Skarde il Gelido | tumulo rosso | 4100 | ~31 (runica) | 17 · 29% | lama di ghiaccio che resta, gelo sotto i piedi, anello; nella fase 2 chiama due draugr di brina |
-| Il Senza Nome | tumulo senza nome | 5500 | ~42 (runica) | 15 · 28% | ha in mano **la tua arma**, scarta i tuoi colpi e canta uno dei tuoi galdr; tre fasi |
+| Vemund il Cacciatore | tumulo verde | 1000 | ~13 (ferro) | 14 · 20% | cariche (tre di fila nella fase 2), schianto, da metà vita il corno che chiama due lupi |
+| Ketill il Fabbro | tumulo arancione | 2150 | ~22 (guardiano) | 17 · 26% | fiammata, braci che restano a terra, doppio schianto |
+| Skarde il Gelido | tumulo rosso | 2850 | ~22 (runica) | 14 · 24% | lama di ghiaccio che resta, gelo sotto i piedi, anello; nella fase 2 chiama due draugr di brina |
+| Il Senza Nome | tumulo senza nome | 4300 | ~33 (runica) | 14 · 25% | ha in mano **la tua arma**, scarta i tuoi colpi e canta uno dei tuoi galdr; tre fasi |
 
-I colpi sono con l'arma del gradino, la quota di vita con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, borchiato liv. 12, guardiano liv. 18, custode liv. 21–25). **Quanto dura un re** (misurato il 2026-12-22 con un giocatore finto che si toglie dagli avvisi dopo 0,3 s, aspetta fuori dalla forma e per il resto colpisce, senza cure né galdr): Vemund 62 s, Ketill 76 s, Skarde 85 s, il Senza Nome 105 s; l'obiettivo era 60/70/80/90 e chi scambia i colpi fa prima (misurato con le armi di prima: salite spada e ascia, `docs/balance.md` → «Armi», la vita dei re è salita della stessa parte, così la durata è quella). Il Senza Nome non l'ha mai preso: ogni suo colpo si evita. Contro Ketill e Skarde invece ha perso circa il doppio della sua vita: lì servono cure, galdr o schivata, da sentire giocando.
+I colpi sono con l'arma del gradino, la quota di vita con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, borchiato liv. 12, guardiano liv. 18, custode liv. 21–25). **Re ritarati il 2026-12-22**: col giocatore automatico intero (cure, galdr, schivate imperfette) alla Forza consigliata i numeri di prima davano 2 vittorie su 15; tolto un quarto abbondante della vita e un decimo dei colpi, e coi lupi di Vemund solo da metà vita, sono 10 su 16 (Vemund 3 su 4, Ketill 2 su 4, Skarde 2 su 4, il Senza Nome 3 su 4), in 35–115 s. È un re che si perde una volta e si batte alla seconda, non un muro; da confermare con F5.
 
 Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, arancione 69–80, rosso 145–162, i forti circa il triplo dei loro (130–140, 219, 490), i re 375, 550, 720 e 930 (`docs/balance.md`). I `.tres` stanno in `data/enemies/`, le scene in `game/world/enemies/`.
 

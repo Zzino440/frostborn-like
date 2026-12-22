@@ -402,6 +402,7 @@ func _lost_release() -> void:
 	_player.health.damage(100000.0)
 	_check(_player.dead and not _player._attack_pressed, "18. morto con un colpo in attesa: rinato non lo dà")
 	await _frames(200)
+	_leave_death()
 
 
 ## 19. Pannello chiuso col dito ancora sulla casella (Indietro, morte): la scheda sparisce con lui, e riaprendo il primo tocco conta.
@@ -424,6 +425,8 @@ func _sheet_left_open() -> void:
 		_check(not bag.visible and not sheet.visible, "19. %s: zaino e scheda chiusi" % how)
 		_touch(cell, false)
 		await _frames(200 if how == "morte" else 5)
+		if how == "morte":
+			_leave_death()
 	_hud.close_panels()
 	_bag([AXE], 5)
 	_hud._toggle(bag, true)

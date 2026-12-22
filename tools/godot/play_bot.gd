@@ -367,7 +367,7 @@ func _king(map: Node) -> void:
 	_note("il re è caduto in %.0f s, vita rimasta %d/%d" % [_clock - from, _player.health.health, _player.health.max_health])
 	await _wait(5.0)
 	for body: Node in hall.find_children("*", "Node3D", true, false):
-		if body.has_node(^"Loot") and not _bag_full():
+		if is_instance_valid(body) and body.has_node(^"Loot") and not _bag_full():
 			await _take(body)
 	if hall.song and not _progress.knows(hall.song.id):
 		_progress.learn(hall.song.id)
@@ -981,6 +981,8 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 		_sing()
 		await _dodge_blows()
 		for warning in _warnings():
+			if not is_instance_valid(warning):   # esploso mentre si schivava quello prima
+				continue
 			if not dodged.has(warning) and warning.covers(_player.global_position):
 				dodged[warning] = true
 				if _rng.randf() < _skill:
