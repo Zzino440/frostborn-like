@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/rocks/frost/rock_frost_albedo_v01.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/rocks/limestone/rock_limestone_base_model_v02_Image_1.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/rocks/limestone/rock_limestone_base_model_v02_Image_2.jpg" id="3"]
+
+[resource]
+resource_name = "stone"
+albedo_texture = ExtResource("1")
+roughness_texture = ExtResource("2")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3")

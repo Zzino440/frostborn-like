@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/environment/ores/frost/ore_frost_material.tres" id="e1"]
+[ext_resource type="Material" path="res://game/world/zones/iron_peaks/ice_hollow_material.tres" id="e1"]
 [ext_resource type="PackedScene" path="res://assets/environment/ores/iron/ore_iron_base_model_v01.glb" id="e2"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_cart.tscn" id="e3"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="e4"]
