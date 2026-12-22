@@ -35,6 +35,19 @@ Tutte in `game/systems/combat/battle_runes.gd` (figlio del PG): il colpo dato ch
 - Colpiti: camera spinta dalla parte opposta, vibrazione, freccia rossa sul bordo se chi ha colpito è fuori dallo schermo. Sotto un quarto di vita il bordo dello schermo pulsa di rosso (`fight_feedback.gd`: una cornice, niente disegni a tutto schermo).
 - Le scosse e la vibrazione tacciono se il giocatore le spegne (`Settings.camera_shake`, `Settings.vibration`).
 
+## I colpi dei nemici
+
+Rifatti il 2026-12-22 (l'utente: scontro «legnoso e macchinoso»), da provare con F5. Vita, danni e intervalli non cambiano. Codice `enemy.gd` (`wind_up`, `reaches`, `strike_prey`); non passano da `Melee.hit`.
+
+- **Prende chi si vede preso.** `reach` è fin dove arriva la punta (muso, pugno, lama) più 0,15 m, misurata sul modello con `tools/godot/measure_reach.gd`: dal centro del nemico al **bordo** del PG (0,3 m). Prima l'orso prendeva a 1 m dalla zampa e i lupi a 0,7 m dal muso.
+- **Passo avanti** (`lunge`): la portata tolta è diventata un passo visibile negli ultimi 0,35 s, solo quanto serve ad arrivarci. Portata + passo = la distanza di prima, quindi si scappa come prima. I colpi con l'avviso a terra non lo fanno: vale la forma disegnata.
+- **Gli ultimi 0,16 s non si gira più**: chi si sposta o schiva adesso è fuori. Prima segue il PG, mai oltre 8° a fotogramma, e coi passi se deve voltarsi da fermo.
+- **Niente tempi morti**: finito il colpo, se il PG se n'è andato riparte dopo 0,3 s; in attesa del prossimo gli gira attorno al passo e si volta 0,3 s prima (chi ha lo scudo resta di fronte). Entra addosso a una distanza ed esce 0,45 m più in là, così non trema sul bordo. Ogni gesto sfuma nel successivo.
+- **In gruppo**: due alla volta come prima (`CROWD`); correndo si scostano fra loro, e chi è spalla a spalla fa un passo di lato prima di colpire.
+- **Ostacoli bassi** (focolare spento, legna): li aggirano. Prima ne scambiavano i fianchi inclinati per terreno e restavano fermi.
+- Un nemico nuovo: misurare la punta, `reach` = punta + 0,15, `windup` sul fotogramma più lungo, poi una riga in `TIPS` di `test_blows.gd`.
+- Prova: `test_blows.gd` → `BLOWS ok` (fermo 100%, schivata e fuga in tempo 0%, nessun fotogramma perso, niente mucchi); con `--measure` stampa solo i numeri.
+
 ## Chi prende il colpo
 
 Tutto in `enemy.gd`, **solo aspetto**: non ferma, non ritarda e non annulla un attacco (quello lo fa solo il peso ≥ 0,8 su un comune, sopra). Costruito il 2026-12-22, da provare con F5.

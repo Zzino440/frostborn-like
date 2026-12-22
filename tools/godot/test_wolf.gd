@@ -63,7 +63,7 @@ func _run() -> void:
 	# Manichino accanto al PG, dal lato del lupo: il morso non deve toccarlo
 	var dummy: Node3D = load("res://game/world/dummy/training_dummy.tscn").instantiate()
 	wolf.get_parent().add_child(dummy)
-	dummy.global_position = _player.global_position + Vector3(-0.7, 0.0, 0.5)
+	dummy.global_position = _player.global_position + Vector3(-0.7, 0.0, 0.2)
 	var bites: Array[float] = []
 	health.damaged.connect(func(amount: float, _from: Vector3) -> void: bites.append(amount))
 	var ran := false

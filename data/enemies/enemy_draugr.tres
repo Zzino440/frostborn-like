@@ -18,9 +18,9 @@
 [sub_resource type="Resource" id="punch"]
 script = ExtResource("2")
 damage = 22.0
-reach = 1.6
+reach = 1.5
 arc_deg = 80.0
-lunge = 0.0
+lunge = 0.15
 hitstop = 0.0
 
 [resource]

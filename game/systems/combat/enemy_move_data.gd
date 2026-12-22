@@ -21,6 +21,7 @@ enum Shape { MELEE, CIRCLE, LINE, CONE, PROJECTILE, CHARGE, SUMMON, RALLY, STEP,
 @export_group("Colpo")
 @export var damage := 10.0
 @export var reach := 1.8               ## metri: ventaglio e cono, raggio del cerchio, lunghezza di striscia, carica e volo della freccia, scarto
+@export var lunge := 0.0               ## MELEE senza avviso: passo avanti massimo prima dell'impatto (m), quanto basta ad arrivarci con la punta
 @export var width := 1.4               ## metri: larghezza di striscia e carica
 @export var arc_deg := 90.0            ## gradi: ventaglio e cono
 @export var warning := 0.0             ## secondi di avviso a terra (0 = nessuno; almeno 0,7 se si evita solo muovendosi)

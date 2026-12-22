@@ -22,9 +22,9 @@
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
 damage = 55.0
-reach = 2.2
+reach = 1.9
 arc_deg = 90.0
-lunge = 0.0
+lunge = 0.3
 hitstop = 0.0
 
 [sub_resource type="Resource" id="m_cut"]
@@ -34,7 +34,8 @@ clip = ExtResource("r5")
 windup = 0.43
 recover = 1.5
 damage = 55.0
-reach = 2.2
+reach = 1.9
+lunge = 0.3
 arc_deg = 90.0
 distance = Vector2(0.0, 1.8)
 weight = 2.0

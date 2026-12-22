@@ -25,7 +25,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 - [ ] **Magazzino della base** (2026-12-22, `docs/gameplay.md` → «Il magazzino della base»): da provare con F5; riportare sul canvas la schermata Magazzino, i pulsanti nello Zaino, la fila «Nei bauli» delle stazioni, l'icona e il pulsante «Deposita» sull'HUD.
 - [ ] **Bauli delle terre** (rifatti il 2026-12-22 → `docs/balance.md` → «Bottino delle rovine», `docs/world.md` → «Bauli»): provarli con F5 (quanti, quanto valgono, si riconoscono i tre tipi?), ascoltare i suoni della prima apertura (monete e ciotola), misurare sul telefono.
 - [x] **Baule irraggiungibile, raro**: era un albero nel varco di una rovina. Dal 2026-12-22 davanti a ogni baule resta sgombro (`ZoneProps._ways`); 146 visite di fila tutte buone.
-- `test_enemy_detour.gd` fallisce circa una volta su dieci (ostacolo da 2,2–2,3 m: il nemico resta fermo dietro); era così già prima. Da guardare l'aggiramento degli ostacoli larghi (`Enemy._detour`).
+- Aggiramento degli ostacoli bassi e inclinati corretto il 2026-12-22 (`Enemy._start_detour`, `_stuck`): da 1 fallimento su ~60 a 1 su 476. Resta la capanna in rovina col baule davanti alla conca.
 
 ## Urgente
 

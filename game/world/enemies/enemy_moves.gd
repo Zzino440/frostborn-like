@@ -58,6 +58,7 @@ func _init(me: Enemy) -> void:
 		attack.damage = move.damage
 		attack.reach = move.reach
 		attack.arc_deg = move.arc_deg
+		attack.lunge = move.lunge
 		_attacks[move] = attack
 		if move.recharge > 0.0 and move.uses == 0 and move.phase == 1:
 			_ready_at[move] = randf_range(0.0, move.recharge * 0.35)   # la prima mossa pesante non parte sempre subito
@@ -166,8 +167,11 @@ func tick(delta: float) -> bool:
 		_run_dash(delta)
 	elif current.shape == EnemyMoveData.Shape.LEAP and not _strikes.is_empty():
 		_fly(delta)
-	elif not _strikes.is_empty() and current.warning <= 0.0 and _strikes[0].at - _time > 0.12:
-		_me.turn_to_prey(delta)            # senza avviso segue il PG fino a poco prima del colpo, come il morso
+	elif not _strikes.is_empty() and current.warning <= 0.0:
+		if current.shape == EnemyMoveData.Shape.MELEE:
+			_me.wind_up(_strikes[0].at - _time, _attacks[current], delta)
+		elif _strikes[0].at - _time > Enemy.LOCK:
+			_me.turn_to_prey(delta)
 	elif not _strikes.is_empty() and not current.at_player:
 		_me.turn_to(_strikes[0].dir, delta)   # annunciato: si gira verso la forma e non la lascia più
 	return _time < _open_until
@@ -225,6 +229,7 @@ func _announce(index: int) -> void:
 	if current.warning > 0.0:
 		strike.warning = _warn(strike)
 	_strikes.append(strike)
+	_me.ready_step(_attacks[current])
 	if index == 0 or not (current.one_gesture or current.at_player):
 		_me.gesture(current, current.lead())
 
@@ -277,7 +282,7 @@ func _land(strike: Strike) -> void:
 				if n is Enemy and n != _me and n.global_position.distance_to(_me.global_position) <= move.reach:
 					n.rally(move.haste, move.slow_time)
 		EnemyMoveData.Shape.MELEE when move.warning <= 0.0:
-			hit = Melee.hit(_me, _me.global_basis.z, _attacks[move], _me.prey(), _me.might) > 0
+			hit = _me.strike_prey(_attacks[move])
 			if hit:
 				_chill(move)
 		_:
