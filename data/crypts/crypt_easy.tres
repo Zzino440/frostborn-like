@@ -52,6 +52,15 @@ snow = 0
 roots = 0.3
 glitter = 0.0
 clutter = 0.55
+floors = Dictionary[StringName, float]({
+&"floor_broken_0": 0.1,
+&"floor_broken_1": 0.08
+})
+walls = Dictionary[StringName, float]({
+&"wall_boulder": 0.2,
+&"wall_buttress": 0.1,
+&"wall_fallen": 0.06
+})
 dressing = Dictionary[StringName, float]({
 &"roots_floor": 2.0,
 &"cobweb": 2.0,

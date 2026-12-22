@@ -6,6 +6,7 @@ extends Node3D
 @export var preset := 4   ## luce unica per tutte le mappe (D, dal 2026-12-21)
 ## Nebbia di profondità di questa terra: la luce resta quella unica, cambia solo l'aria. Trasparente = quella del preset.
 @export var fog_color := Color(0, 0, 0, 0)
+var amb_color := Color(0, 0, 0, 0)     ## tumuli: il freddo di questo, per chi ci cammina (alfa 0 = quello del preset)
 @export var fog_begin := FOG_DEPTH_BEGIN   ## metri dalla camera dove comincia (il personaggio sta a 12,5)
 @export var fog_end := FOG_DEPTH_END
 @export_range(0.0, 1.0) var fog_max := 0.7   ## quanto copre in fondo (conta solo con `fog_color`)
@@ -71,7 +72,7 @@ const PRESETS := [
 		"name": "E · tumulo",
 		"sun_elev": 62.0, "sun_yaw": -150.0, "sun_color": Color(0.62, 0.74, 0.95), "sun_energy": 0.16, "shadow_blur": 4.0,
 		"sky_top": Color(0.004, 0.004, 0.006), "sky_horizon": Color(0.004, 0.004, 0.006),
-		"amb_sky": 0.0, "amb_color": Color(0.46, 0.55, 0.70), "amb_energy": 0.62,
+		"amb_sky": 0.0, "amb_color": Color(0.46, 0.55, 0.70), "amb_energy": 0.9,
 		"tonemap": Environment.TONE_MAPPER_FILMIC, "exposure": 1.5, "white": 4.0, "still": true,
 		"saturation": 0.95, "contrast": 1.05, "glow": false,
 		"grade": [], "fog_color": Color(0.004, 0.004, 0.006), "fog_max": 0.0, "clouds": 0.0,
@@ -122,7 +123,7 @@ func apply(index: int) -> void:
 	_env.background_mode = Environment.BG_COLOR if p.amb_sky == 0.0 else Environment.BG_SKY   # al chiuso niente cielo: nero
 	_env.background_color = p.sky_top
 	_env.ambient_light_sky_contribution = p.amb_sky
-	_env.ambient_light_color = p.amb_color
+	_env.ambient_light_color = amb_color if amb_color.a > 0.0 else p.amb_color
 	_env.ambient_light_energy = p.amb_energy
 	var quality := Settings.get_quality()
 	var fast := quality < 2

@@ -2,7 +2,9 @@ class_name BarrowKit
 ## I pezzi dell'interno dei tumuli (docs/dungeon.md → «Il kit»): mesh per nome dal modello unico, i tre materiali che leggono
 ## le torce, fiamme, incisioni e suoni. Solo funzioni statiche: le usano stanze, porte e trappole.
 
-const MODEL := preload("res://assets/environment/barrow/barrow_kit_model_v01.glb")
+## Il modello del kit, il più nuovo che c'è.
+const MODELS: Array[String] = ["res://assets/environment/barrow/barrow_kit_model_v02.glb", "res://assets/environment/barrow/barrow_kit_model_v01.glb"]
+const PROP_PATH := "res://game/world/barrow/barrow_prop_material.tres"      ## arredi e porte: atlante di legno, ferro, osso…
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
 const IRON := preload("res://game/world/barrow/barrow_iron_material.tres")
 const CLAY := preload("res://game/world/barrow/barrow_clay_material.tres")
@@ -39,6 +41,7 @@ const BLAZE := preload("res://assets/third_party/freesound/barrow/trap_fire.ogg"
 static var fire := Color(1.0, 0.62, 0.25)      ## colore dei fuochi e dei segni accesi in questo tumulo (`dress`)
 static var look := BarrowData.new()            ## l'aspetto di questo tumulo: lo leggono le stanze mentre si montano
 static var _meshes: Dictionary[String, Mesh] = {}
+static var _lit: Array[ShaderMaterial] = []
 static var _sign_mats: Dictionary[Texture2D, ShaderMaterial] = {}
 static var _bones: Mesh
 
@@ -56,24 +59,39 @@ static func mesh(piece: String) -> Mesh:
 
 static func _load() -> void:
 	if _meshes.is_empty():
-		var root := MODEL.instantiate()
+		var path: String = MODELS.filter(func(file: String) -> bool: return ResourceLoader.exists(file))[0]
+		var root: Node = (load(path) as PackedScene).instantiate()
 		for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			_meshes[String(node.name)] = node.mesh
 		root.free()
 
 
 ## Un pezzo sciolto (cose che si muovono o si rompono): il resto lo cuce la stanza in una mesh sola.
-static func piece(name: String, material: Material = STONE) -> MeshInstance3D:
+static func piece(name: String, material: Material = null) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh(name)
-	node.material_override = material
+	node.material_override = material if material else material_for(name)
 	node.name = name.to_pascal_case()
 	return node
 
 
-## I tre materiali che leggono la luce del tumulo.
+## I materiali che leggono la luce del tumulo.
 static func lit() -> Array[ShaderMaterial]:
-	return [STONE, IRON, CLAY]
+	if _lit.is_empty():
+		_lit = [STONE, IRON, CLAY]
+		if ResourceLoader.exists(PROP_PATH):
+			_lit.append(load(PROP_PATH))
+	return _lit
+
+
+## Il pezzo pesca dall'atlante degli arredi? (la pietra non ha UV: la trama la proietta lo shader)
+static func is_prop(name: String) -> bool:
+	return lit().size() > 3 and mesh(name).surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV
+
+
+## Il materiale giusto per un pezzo di pietra o di arredo; ferro e coccio li dice chi lo chiede.
+static func material_for(name: String) -> ShaderMaterial:
+	return lit()[3] if is_prop(name) else STONE
 
 
 ## Pietra, fuoco e aria di questo tumulo (BarrowData → Aspetto): da chiamare prima di montare le stanze.
@@ -87,6 +105,7 @@ static func dress(data: BarrowData) -> void:
 		material.set_shader_parameter(&"torch_color", fire)
 		material.set_shader_parameter(&"ambient_color", data.ambient)
 		material.set_shader_parameter(&"shaft_color", data.shaft_color)
+		material.set_shader_parameter(&"glim_color", data.glim)
 		material.set_shader_parameter(&"mist_color", data.mist_color)
 		material.set_shader_parameter(&"mist", data.mist)
 		material.set_shader_parameter(&"damp", data.damp)

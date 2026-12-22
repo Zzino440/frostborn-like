@@ -288,8 +288,6 @@ class Bake:
 			if of.settled[k]:
 				var at := of.to_global(of.torches[k])
 				_fires.append(Vector4(at.x, at.y, at.z, of.powers[k]))
-		for glim in of.glims:
-			_fires.append(Vector4(glim.x + _base.x, glim.y + _base.y, glim.z + _base.z, glim.w))
 
 
 	func run() -> void:
@@ -315,6 +313,8 @@ class Bake:
 			_shade(post)
 		for shaft in room.shafts:
 			_shine(shaft)
+		for glim in room.glims:                # i lumini hanno un colore loro: stanno nello stesso canale della luna, col meno
+			_shine(Vector4(glim.x, glim.z, 1.0 + glim.w * 0.7, -glim.w))
 		for fire in _fires:
 			_add(Vector3(fire.x, fire.y, fire.z), fire.w)
 		draw()
@@ -383,7 +383,7 @@ class Bake:
 				var fade := 1.0 - flat / limit
 				fade *= fade * through * power
 				var d2 := flat + up * up
-				var floor_light := fade / (0.6 + d2 * 0.3)
+				var floor_light := fade * 1.8 / (0.5 + d2 * 0.42)
 				_low[i] += floor_light * (0.35 + 0.65 * up / sqrt(d2 + 0.01))
 				var rise := up - 1.6
 				_high[i] += fade / (0.6 + (flat + rise * rise) * 0.22) * 1.25

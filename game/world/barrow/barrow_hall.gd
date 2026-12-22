@@ -32,6 +32,7 @@ func build(seed_value: int, _mirrored := false) -> void:
 	add_child(air)
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_prop.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
 	body.name = "Body"
 	body.set_meta(&"surface", &"stone")
@@ -50,8 +51,10 @@ func build(seed_value: int, _mirrored := false) -> void:
 	_furnish_hall()
 	add_ascent(CENTER + Vector3(0.0, 0.0, -RADIUS))      # dietro il muro in fondo
 	_sew_black()
+	_sew_bands()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
+	_finish(_prop, BarrowKit.lit()[-1], "Props")
 	_block(CENTER + Vector3.DOWN, Vector3(RADIUS * 2.0 + 8.0, 1.0, RADIUS * 2.0 + 14.0))
 	_block(Vector3(-2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))
 	_block(Vector3(2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))
@@ -76,11 +79,11 @@ func _side(angle: float, door: bool) -> void:
 		add_piece(shape, where, turn)
 		if shape != "niche" and _rng.randf() < 0.3:
 			add_piece("frieze", where, turn)
-			_carve(BarrowKit.BAND, Vector2(1.8, 0.45), where - out * 0.115 + Vector3.UP * 1.5, turn)
+			_carve(Vector2(1.8, 0.45), where - out * 0.115 + Vector3.UP * 1.5, turn)
 	if not door:
 		_dark(angle, 0.2, 0.5)                 # il pavimento che sporge dal cerchio
 		if not low:
-			_dark(angle, 2.55, 1.0)            # la cima della roccia, che si abbassa col muro
+			_dark(angle, 2.3, 1.0)            # la cima della roccia, che si abbassa col muro
 	var wall := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(CELL + 0.3, 3.0, 1.4)

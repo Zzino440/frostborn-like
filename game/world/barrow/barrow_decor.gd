@@ -7,48 +7,55 @@ class_name BarrowDecor
 enum Where { WALL, CORNER, FLOOR, ON_WALL, HANGING }
 
 ## Pezzo → [posto, metri dal muro (a terra) o altezza (appeso), raggio del buio al piede, quanti al più per stanza, girato a caso]
+## (da muro: origine sul filo del muro; d'angolo «cucito»: origine nello spigolo)
 const PIECES: Dictionary[StringName, Array] = {
-	&"bone_heap": [Where.CORNER, 0.55, 0.5, 3, true],
-	&"skull_pile": [Where.CORNER, 0.45, 0.35, 2, true],
-	&"candles": [Where.WALL, 0.38, 0.0, 6, true],
-	&"shield_broken": [Where.WALL, 0.35, 0.3, 2, false],
-	&"weapon_rack": [Where.WALL, 0.3, 0.45, 1, false],
-	&"bench": [Where.WALL, 0.4, 0.5, 2, false],
-	&"offering_table": [Where.WALL, 0.45, 0.6, 1, false],
-	&"carved_post": [Where.CORNER, 0.35, 0.3, 4, false],
-	&"coffin_closed": [Where.WALL, 0.5, 0.6, 2, false],
-	&"coffin_open": [Where.WALL, 0.5, 0.6, 1, false],
+	&"bone_heap": [Where.CORNER, 0.75, 0.55, 2, true],
+	&"antler_heap": [Where.CORNER, 0.75, 0.5, 2, true],
+	&"skull_pile": [Where.CORNER, 0.55, 0.4, 2, true],
+	&"candles": [Where.WALL, 0.42, 0.0, 5, true],
+	&"shield_broken": [Where.WALL, 0.0, 0.3, 2, false],
+	&"weapon_rack": [Where.WALL, 0.0, 0.45, 1, false],
+	&"bench": [Where.WALL, 0.35, 0.5, 2, false],
+	&"offering_table": [Where.WALL, 0.55, 0.7, 1, false],
+	&"carved_post": [Where.CORNER, 0.4, 0.3, 3, false],
+	&"coffin_closed": [Where.WALL, 0.55, 0.7, 2, false],
+	&"coffin_open": [Where.WALL, 0.7, 0.7, 1, false],
 	&"chain_lamp": [Where.HANGING, 0.0, 0.0, 2, true],
-	&"banner": [Where.ON_WALL, 0.0, 0.0, 3, false],
-	&"pelt": [Where.ON_WALL, 0.0, 0.0, 2, false],
-	&"antlers": [Where.ON_WALL, 0.0, 0.0, 3, false],
-	&"cobweb": [Where.CORNER, 0.0, 0.0, 4, false],
-	&"roots_floor": [Where.WALL, 0.3, 0.0, 5, false],
-	&"rubble_slope": [Where.CORNER, 0.4, 0.6, 2, false],
-	&"rubble": [Where.CORNER, 0.55, 0.45, 2, true],
-	&"ice_spikes": [Where.CORNER, 0.5, 0.45, 4, true],
-	&"icicles": [Where.ON_WALL, 0.0, 0.0, 6, false],
-	&"anvil": [Where.WALL, 0.55, 0.4, 1, true],
-	&"slag_heap": [Where.CORNER, 0.55, 0.5, 3, true],
-	&"crucible": [Where.WALL, 0.45, 0.35, 2, true],
-	&"toadstools": [Where.CORNER, 0.4, 0.0, 4, true],
-	&"standing_stone": [Where.CORNER, 0.45, 0.4, 2, false],
+	&"banner": [Where.ON_WALL, 0.02, 0.0, 3, false],
+	&"antlers": [Where.ON_WALL, 0.02, 0.0, 3, false],
+	&"icicles": [Where.ON_WALL, 0.0, 0.0, 7, false],
+	&"pelt": [Where.FLOOR, 0.9, 0.0, 1, true],
+	&"cobweb": [Where.CORNER, 0.0, 0.0, 3, false],
+	&"roots_floor": [Where.WALL, 0.0, 0.0, 4, false],
+	&"rubble_slope": [Where.WALL, 0.0, 0.6, 2, false],
+	&"rubble": [Where.CORNER, 0.75, 0.5, 2, true],
+	&"ice_spikes": [Where.CORNER, 0.7, 0.55, 3, true],
+	&"ice_block": [Where.CORNER, 0.75, 0.55, 1, true],
+	&"ice_sheet": [Where.FLOOR, 0.0, 0.0, 3, true],
+	&"anvil": [Where.WALL, 0.7, 0.45, 1, true],
+	&"ingots": [Where.WALL, 0.45, 0.4, 2, false],
+	&"slag_heap": [Where.CORNER, 0.8, 0.6, 3, true],
+	&"crucible": [Where.WALL, 0.5, 0.35, 2, true],
+	&"toadstools": [Where.CORNER, 0.45, 0.0, 3, true],
+	&"standing_stone": [Where.CORNER, 0.6, 0.5, 2, false],
+	&"standing_stone_fallen": [Where.FLOOR, 0.0, 0.6, 1, true],
 	&"puddle": [Where.FLOOR, 0.0, 0.0, 3, true],
-	&"urn_heap": [Where.CORNER, 0.5, 0.45, 2, true],
-	&"rock_edge": [Where.WALL, 0.3, 0.5, 4, false],
-	&"statue": [Where.CORNER, 0.5, 0.45, 2, false],
+	&"urn_heap": [Where.CORNER, 0.75, 0.5, 2, true],
+	&"statue": [Where.CORNER, 0.6, 0.5, 2, false],
 }
-const IRON: Array[StringName] = [&"chain_lamp", &"weapon_rack"]    ## vanno nella mesh del ferro
+const DIAGONAL: Array[StringName] = [&"cobweb"]     ## nascono nello spigolo a nord-ovest: si girano con l'angolo
 const LIGHTS: Dictionary[StringName, Array] = {     ## pezzo → [altezza della fiammella, forza, grandezza]
-	&"candles": [0.3, 0.75, 0.2],
-	&"chain_lamp": [1.7, 1.3, 0.3],
-	&"crucible": [0.45, 0.8, 0.3],
-	&"offering_table": [0.95, 0.55, 0.18],
+	&"candles": [0.36, 0.8, 0.2],
+	&"chain_lamp": [2.02, 1.3, 0.34],
+	&"crucible": [0.62, 0.8, 0.26],
+	&"offering_table": [1.05, 0.55, 0.16],
+	&"slag_heap": [0.2, 0.45, 0.0],
 }
 const KEEP_CLEAR := "EXHvdAV123Ct*$bDR"      ## su queste caselle, e accanto, niente per terra
 const TRAPS := "vdAV"                        ## qui sopra niente nemmeno nell'aria
 const CEILING := 3.4
 
+var on_ground: Array[Vector2i] = []    ## caselle con qualcosa posato per terra (prove)
 var _room: BarrowRoom
 var _look: BarrowData
 var _rng := RandomNumberGenerator.new()
@@ -155,6 +162,8 @@ func _place(cell: Vector2i, where: Where, sides: Array) -> void:
 	var rule := PIECES[chosen]
 	_count[chosen] = _count.get(chosen, 0) + 1
 	_used[cell] = true
+	if not rule[0] in [Where.ON_WALL, Where.HANGING]:
+		on_ground.append(cell)
 	var spot := _room.at(cell)
 	var turn := 0.0
 	if not sides.is_empty():
@@ -163,11 +172,11 @@ func _place(cell: Vector2i, where: Where, sides: Array) -> void:
 		var away: float = rule[1]
 		match rule[0]:
 			Where.ON_WALL:
-				spot += Vector3(side.x, 0.0, side.y)
+				spot += Vector3(side.x, 0.0, side.y) * (1.0 - away)
 			Where.CORNER:
 				spot += Vector3(side.x + sides[1].x, 0.0, side.y + sides[1].y) * (1.0 - away)
 				# faccia all'angolo opposto: l'angolo a nord-ovest è quello di base
-				turn = rad_to_deg(atan2(-side.x - sides[1].x, -side.y - sides[1].y)) - 45.0 if chosen in [&"cobweb", &"rubble_slope"] else turn
+				turn = rad_to_deg(atan2(-side.x - sides[1].x, -side.y - sides[1].y)) - 45.0 if chosen in DIAGONAL else turn
 			_:
 				var along := Vector3(side.y, 0.0, side.x) * _rng.randf_range(-0.45, 0.45)
 				spot += Vector3(side.x, 0.0, side.y) * (1.0 - away) + along
@@ -175,7 +184,7 @@ func _place(cell: Vector2i, where: Where, sides: Array) -> void:
 		turn = _rng.randf_range(0.0, 360.0)
 	elif rule[0] == Where.WALL:
 		turn += _rng.randf_range(-7.0, 7.0)
-	_room.add_piece(chosen, spot, turn, chosen in IRON, _rng.randf_range(0.9, 1.08) if rule[0] != Where.ON_WALL else 1.0)
+	_room.add_piece(chosen, spot, turn, false, _rng.randf_range(0.9, 1.08) if rule[0] != Where.ON_WALL else 1.0)
 	if rule[2] > 0.0:
 		_room.shades.append(Vector4(spot.x, spot.z, rule[2], 0.0))
 	if LIGHTS.has(chosen):

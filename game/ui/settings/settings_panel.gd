@@ -33,6 +33,7 @@ var _quality: Array[Button] = []
 var _scale: HSlider
 var _scale_value: Label
 var _fps: Array[Button] = []
+var _smooth: Array[Button] = []
 var _aa: Array[Button] = []
 var _show_fps: Array[Button] = []
 var _vibration: Button
@@ -120,6 +121,9 @@ func _build_graphics() -> void:
 	_fps = _choice(box, ["30", "60"], func(i: int): Settings.set_fps_cap(30 if i == 0 else 60); _refresh())
 	_row("Limite FPS", box)
 	box = HBoxContainer.new()
+	_smooth = _choice(box, ["No", "Sì"], func(i: int): Settings.set_smooth_barrows(i == 1); _refresh())
+	_row("60 FPS nei tumuli", box)
+	box = HBoxContainer.new()
 	_aa = _choice(box, ["No", "Sì"], func(i: int): Settings.set_antialias(i == 1); _refresh())
 	_row("Antialiasing", box)
 	box = HBoxContainer.new()
@@ -205,6 +209,7 @@ func _refresh() -> void:
 	_scale.set_value_no_signal(Settings.get_render_scale())
 	_scale_value.text = "%d%%" % roundi(Settings.get_render_scale() * 100.0)
 	_pick(_fps, 0 if Settings.get_fps_cap() == 30 else 1)
+	_pick(_smooth, 1 if Settings.get_smooth_barrows() else 0)
 	_pick(_aa, 1 if Settings.get_antialias() else 0)
 	_pick(_show_fps, 1 if Settings.get_show_fps() else 0)
 	_vibration.set_pressed_no_signal(Settings.vibration)

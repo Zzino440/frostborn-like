@@ -43,9 +43,9 @@ func _physics_process(delta: float) -> void:
 		var left := QUIET + WARN + BURN - t
 		burn = minf(minf((t - QUIET - WARN) / 0.12, left / 0.25), 1.0)
 	for flame in _flames:
-		room.air.set_level(flame, burn * 1.3 if burn > 0.01 else 0.0)
+		room.air.set_level(flame, burn * 0.75 if burn > 0.01 else 0.0)
 	for hot in _hot:
-		room.air.set_level(hot, maxf(heat, burn) * 1.2)
+		room.air.set_level(hot, maxf(heat, burn * 0.7))
 	room.powers[_light] = burn * 3.2 + heat * 0.5
 	if burn > 0.4 and not _burnt:
 		_burnt = true

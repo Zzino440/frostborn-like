@@ -45,6 +45,7 @@ func _ready() -> void:
 	_rng.seed = seed_value
 	_prepare()
 	add_child(_light)
+	exit_reached.connect(Settings.set_underground.bind(false))       # la mappa del mondo si apre sopra: il tumulo resta caricato
 	_assemble()
 	_show_rooms()
 
@@ -119,11 +120,19 @@ func enter_from_edge(player: Node3D) -> void:
 			nearest = point
 	player.global_position = nearest + (Vector3(0.0, 0.1, -1.4) if nearest == _exits[0] else Vector3(0.0, 0.1, 1.4))
 	_left = false
+	Settings.set_underground(true)
 	if depths:
 		depths.came_back()
 
 
+func _enter_tree() -> void:
+	super()
+	Settings.set_underground(true)
+
+
 func _exit_tree() -> void:
+	super()
+	Settings.set_underground(false)
 	if is_instance_valid(_player):
 		_player.fasting = false
 
@@ -137,6 +146,8 @@ func _assemble() -> void:
 	if depths:
 		trials = depths.rules()
 	BarrowKit.dress(depths.look() if depths else data)
+	$Ambience.amb_color = BarrowKit.look.ambient.lerp(Color(0.5, 0.55, 0.62), 0.4)
+	$Ambience.apply($Ambience.preset)
 	var at := Vector3.ZERO
 	for scene in _pick_rooms():
 		var room: BarrowRoom = scene.instantiate()

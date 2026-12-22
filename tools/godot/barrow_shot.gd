@@ -1,7 +1,7 @@
 extends SceneTree
 ## Fotografa le stanze di un tumulo col PG e la camera del gioco, senza caricare la base (docs/dungeon.md → «Come è fatto»).
 ## Uso: godot --path . --resolution 1280x720 --script tools/godot/barrow_shot.gd -- --place=hunter --out=<cartella> [--seed=5]
-## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--bench] (tempo medio di un
+## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--dawn] (stanza che si sta accendendo) [--bench] (tempo medio di un
 ## fotogramma). Stampa draw call e primitive.
 
 const SET := ["helmet", "coat", "bracers", "trousers", "boots"]
@@ -60,6 +60,8 @@ func _run() -> void:
 				if is_instance_valid(enemy):
 					enemy.set_physics_process(false)
 		camera.call(&"snap")
+		if asked.has("dawn"):              # la stanza a metà del suo risveglio, come quando si apre la porta
+			room.light_up_from(room.global_position, 2.6)
 		for n in 70 if room == map.hall and asked.has("wake") else 14:
 			await process_frame
 		var file := "%s/%s_%d_%s.png" % [asked.out, asked.place, i, called]

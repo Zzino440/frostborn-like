@@ -16,7 +16,7 @@ uniform sampler2D stone_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D stone_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D mist_tex : filter_linear_mipmap, repeat_enable, hint_default_black;       // R, G: due nuvole diverse
 uniform sampler2D light_map : filter_linear, repeat_disable, hint_default_white;   // R luce a terra, G sul muro, B contatto, A quanto si vede
-uniform sampler2D way_map : filter_linear, repeat_disable, hint_default_black;     // RG verso del fuoco (XZ), B luna, A umido
+uniform sampler2D way_map : filter_linear, repeat_disable, hint_default_black;     // RG verso del fuoco (XZ), B luna (sotto zero: lumini), A umido
 uniform vec4 map_rect = vec4(0.0, 0.0, 1.0, 1.0);      // angolo e 1/misura (mondo XZ)
 uniform float tile = 0.42;
 uniform vec3 tint_a : source_color = vec3(0.40, 0.42, 0.44);
@@ -31,6 +31,7 @@ uniform vec3 hand_color : source_color = vec3(1.0, 0.72, 0.45);
 uniform float hand_light = 0.5;
 uniform vec3 ambient_color : source_color = vec3(0.16, 0.20, 0.28);
 uniform vec3 shaft_color : source_color = vec3(0.55, 0.70, 1.0);
+uniform vec3 glim_color : source_color = vec3(1.0, 0.68, 0.34);
 uniform vec3 mist_color : source_color = vec3(0.35, 0.42, 0.50);
 uniform float mist = 0.35;
 uniform float damp = 0.4;
@@ -60,7 +61,7 @@ void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float cuts = abs(COLOR.a - 0.5) > 0.25 ? 1.0 : 0.0;
-	float limit = COLOR.a < 0.25 ? -0.3 : cut_height;
+	float limit = COLOR.a < 0.25 ? -0.3 : UV.y > 0.5 && !atlas ? 0.05 : cut_height;
 	float depth = UV2 == vec2(0.0) ? world.z : (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).z;   // UV2: il centro del pilastro
 	float near = smoothstep(0.25, 0.95, depth - player_pos.z) * cuts;
 	float y = min(world.y, mix(max(world.y, limit), limit, near));
@@ -73,7 +74,7 @@ void vertex() {
 	v_view = INV_VIEW_MATRIX[3].xyz - world;
 	v_map = (world.xz + n.xz * 0.45 - map_rect.xy) * map_rect.zw;       // il muro legge la luce un passo dentro la stanza
 	float up = max(n.y, 0.0);
-	blend.w = clamp(world.y / 1.8, 0.0, 1.0) * (1.0 - up * 0.6);
+	blend.w = clamp(world.y / 1.8, 0.0, 1.0) * (1.0 - up * 0.6 * (1.0 - smoothstep(1.0, 2.0, world.y)));
 	v_top = vec2(1.0 - smoothstep(2.0, 2.75, world.y) * (1.0 - up) * 0.85, mix(mix(0.45, 1.0, smoothstep(0.0, 0.7, world.y)), 1.0, up));
 
 	float place = world.x * 0.55 + world.z * 0.4;                         // le torce non tremano tutte insieme
@@ -136,6 +137,7 @@ void fragment() {
 	float coat = cover * (atlas ? 0.35 : 1.0) * smoothstep(0.35, 0.8, (1.0 - way.a) * 0.75 + up * 0.25 + (1.0 - lamp.b) * 0.5 + grain * 0.6) * (1.0 - soil * 0.5);
 	color = mix(color, cover_color * (0.6 + stone.a * 0.8), coat);
 	color *= 1.0 - wet * 0.5;
+	color = mix(color, vec3(0.03, 0.026, 0.024) * (0.5 + stone.a), atlas ? 0.0 : UV.x);      // carbone, finché non brucia
 
 	// luce: le torce cotte, l'alone del PG, il freddo che scende dalle crepe
 	float power = mix(lamp.r, lamp.g, v_mix.w) * v_mix.y * v_top.x;
@@ -143,34 +145,36 @@ void fragment() {
 	vec3 static_way = vec3(way.x, 0.75 - 0.55 * v_mix.w, way.y);
 	vec3 dir = normalize(static_way * (power + 0.02) + v_dir);
 	float face = 0.42 + 0.78 * max(dot(n, dir), 0.0);
-	vec3 warm = mix(torch_color * torch_color, torch_color, clamp(power * 1.3, 0.0, 1.0)) * power;     // lontano dal fuoco il colore si fa più cupo
+	vec3 warm = torch_color * mix(mix(vec3(0.7), torch_color, 0.75), vec3(1.0), clamp(power * 1.4, 0.0, 1.0)) * power;     // lontano dal fuoco il colore si fa più cupo
 	vec3 light = (warm + v_light) * face;
-	light += shaft_color * way.b * (0.25 + 0.75 * max(n.y, 0.0));
+	vec3 other = shaft_color * max(way.b, 0.0) + glim_color * max(-way.b, 0.0) * v_mix.y;      // luna, o lumini (con il meno)
+	light += other * (0.35 + 0.65 * max(n.y, 0.0));
 	light += ambient_color * v_mix.z * (0.6 + 0.4 * n.y);
-	float dark = COLOR.r * lamp.b * v_top.y;
+	float dark = COLOR.r * mix(lamp.b, 1.0, max(smoothstep(0.6, 1.8, v_world.y) * 0.7, max(UV.y * (atlas ? 0.0 : 1.0), v_mix.x))) * v_top.y;
 	vec3 shown = color * light * dark;
 
 	// riflesso bagnato (e ferro): la torcia si specchia dove è umido
 	vec3 middle = normalize(dir + normalize(v_view));
 	float shine = max(dot(n, middle), 0.0);
 	shine *= shine; shine *= shine; shine *= shine; shine *= shine;       // ^16
-	shown += (warm + v_light * 0.6 + shaft_color * way.b * 0.5) * (shine * (wet * 0.9 + gloss + coat * glitter * 0.5) * dark);
+	shown += (warm + v_light * 0.6 + other * 0.6) * (shine * (wet * 0.9 + gloss + coat * glitter * 0.5) * dark);
 	if (glitter > 0.0) {                                                  // brina: puntini che si accendono camminando
 		vec2 cell = floor(uv * 90.0);
 		float spark = fract(sin(dot(cell, vec2(127.1, 311.7)) + dot(v_view.xz, vec2(0.9, 0.7)) * 0.35) * 437.585);
-		shown += (warm + v_light + shaft_color * (way.b + 0.12)) * smoothstep(0.985, 1.0, spark) * coat * glitter * 1.6;
+		shown += (warm + v_light + other + shaft_color * 0.12) * smoothstep(0.985, 1.0, spark) * coat * glitter * 1.6;
 	}
 
 	// foschia bassa: due nuvole che scorrono, più fitta negli angoli, mai sopra il ginocchio
 	float low = exp(-max(v_world.y, 0.0) * 3.0) * (1.0 - v_mix.x);
 	float puff = texture(mist_tex, v_world.xz * 0.085 + vec2(TIME * 0.012, TIME * 0.007)).r * texture(mist_tex, v_world.xz * 0.13 - vec2(TIME * 0.016, -TIME * 0.009)).g;
 	float haze = clamp(mist * low * (0.25 + 1.5 * (1.0 - lamp.b) + 0.4 * way.a) * puff * 3.2, 0.0, 0.8);
-	shown = mix(shown, mist_color * (ambient_color * 1.6 * v_mix.z + warm * 0.5 + v_light * 0.35 + shaft_color * way.b * 0.5), haze);
+	shown = mix(shown, mist_color * (ambient_color * 1.6 * v_mix.z + warm * 0.5 + v_light * 0.35 + other * 0.5), haze);
 
 	// bordo: verso la camera e fuori dai muri la pietra si perde nel buio, a chiazze
-	float seen = smoothstep(0.08, 0.75, lamp.a + (stone.a - 0.5) * 0.55 * (1.0 - lamp.a) * 2.0 * step(0.02, lamp.a));
+	float seen = smoothstep(0.04, 0.85, lamp.a * (1.0 + (1.0 - lamp.a) * (grain * 1.1 + (way.a - 0.5) * 0.9)));
 	shown *= seen;
 	float hot = atlas ? COLOR.b : UV.x * COLOR.g;
-	shown += torch_color * hot * (0.5 + 0.9 * stone.a) * v_mix.y * 1.5;                 // braci
+	hot *= atlas ? 1.0 : clamp(power * 0.8 + length(v_light) - 0.45, 0.0, 1.0);            // un braciere spento non brilla
+	shown += torch_color * hot * (0.4 + 0.9 * stone.a) * v_mix.y * 1.3;                 // braci
 	ALBEDO = shown;
 }

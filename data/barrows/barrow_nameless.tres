@@ -26,10 +26,10 @@ deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"),
 rooms = 4
 stone_dark = Color(0.29, 0.31, 0.32, 1)
 stone_light = Color(0.43, 0.45, 0.44, 1)
-fire = Color(0.62, 0.95, 0.6, 1)
-ambient = Color(0.3, 0.38, 0.36, 1)
-mist = 0.55
-mist_color = Color(0.46, 0.62, 0.48, 1)
+fire = Color(0.68, 0.95, 0.62, 1)
+ambient = Color(0.3, 0.35, 0.4, 1)
+mist = 0.42
+mist_color = Color(0.44, 0.58, 0.5, 1)
 damp = 0.8
 cover_color = Color(0.14, 0.19, 0.13, 1)
 cover = 0.5
@@ -41,6 +41,16 @@ snow = 0
 roots = 0.2
 glitter = 0.0
 clutter = 0.7
+floors = Dictionary[StringName, float]({
+&"floor_pool": 0.12,
+&"floor_broken_1": 0.08,
+&"floor_drain": 0.06
+})
+walls = Dictionary[StringName, float]({
+&"wall_buttress": 0.15,
+&"wall_boulder": 0.1,
+&"wall_fallen": 0.05
+})
 dressing = Dictionary[StringName, float]({
 &"candles": 5.0,
 &"skull_pile": 2.5,

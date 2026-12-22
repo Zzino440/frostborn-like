@@ -60,7 +60,9 @@ var _covered := false
 var _waking: Tween
 var _tool := SurfaceTool.new()
 var _iron := SurfaceTool.new()
+var _prop := SurfaceTool.new()         ## arredi dell'atlante
 var _black := SurfaceTool.new()        ## la cima della roccia piena
+var _bands: Array[Transform3D] = []    ## fasce scolpite
 var _rng := RandomNumberGenerator.new()
 
 
@@ -71,6 +73,7 @@ func build(seed_value: int, mirrored := false) -> void:
 	_read(mirrored)
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_prop.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for cell in cells:
 		if is_solid(cell):
@@ -84,6 +87,7 @@ func build(seed_value: int, mirrored := false) -> void:
 					_wall(cell, side)
 				elif cells.get(cell + side) == "H" and not cells[cell] in HIDDEN:
 					_hide(cell, side)
+			_corners(cell)
 			_furnish(cell)
 	if exit_cell != Vector2i.ZERO:
 		if not ring_door:
@@ -96,8 +100,10 @@ func build(seed_value: int, mirrored := false) -> void:
 		add_ascent(at(exit_cell) + Vector3(0.0, 0.0, -1.0))
 		add_daylight(way_out)
 	_sew_black()
+	_sew_bands()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
+	_finish(_prop, BarrowKit.lit()[-1], "Props")
 	_collide()
 
 
@@ -126,9 +132,9 @@ func add_piece(piece: String, where: Vector3, turn := 0.0, iron := false, size :
 	var mesh := BarrowKit.mesh(piece)
 	if piece.begins_with("pillar"):
 		mesh = _pinned(mesh, Vector2(where.x, where.z))
-	elif piece == "coals":
+	elif piece == "coals" and not BarrowKit.is_prop(piece):
 		mesh = _hot(mesh)
-	(_iron if iron else _tool).append_from(mesh, 0, Transform3D(basis_turned, where))
+	(_iron if iron else _prop if BarrowKit.is_prop(piece) else _tool).append_from(mesh, 0, Transform3D(basis_turned, where))
 
 
 ## Copia del pezzo col suo punto sul pavimento in UV2: davanti al PG si abbassa tutto insieme. Vertice per vertice (come i muri
@@ -169,7 +175,8 @@ func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.fi
 
 ## Un lumino (candele): fiammella e una luce piccola già cotta.
 func add_glim(where: Vector3, power := 0.5, size := 0.16) -> void:
-	air.put(BarrowAir.Kind.FLAME, where, Vector2(size * 0.6, size), BarrowKit.fire, 1.0, 1.5)
+	if size > 0.0:
+		air.put(BarrowAir.Kind.FLAME, where, Vector2(size * 0.6, size), BarrowKit.look.glim, 1.0, 1.5)
 	glims.append(Vector4(where.x, where.y + 0.1, where.z, power * night))
 
 
@@ -304,22 +311,51 @@ func _cap(cell: Vector2i) -> void:
 	_black.set_normal(Vector3.UP)
 	_black.set_color(Color(1, _rng.randf(), 1, 1))
 	_black.set_uv(Vector2(0, 1))
-	var a := c + Vector3(-1, 2.55, -1)
-	var b := c + Vector3(1, 2.55, -1)
-	var d := c + Vector3(1, 2.55, 1)
-	var e := c + Vector3(-1, 2.55, 1)
+	var a := c + Vector3(-1, 2.3, -1)
+	var b := c + Vector3(1, 2.3, -1)
+	var d := c + Vector3(1, 2.3, 1)
+	var e := c + Vector3(-1, 2.3, 1)
 	for v: Vector3 in [a, b, d, a, d, e]:
 		_black.add_vertex(v)
 
 
 func _floor(cell: Vector2i) -> void:
-	add_piece("floor_%d" % _rng.randi_range(0, 3), at(cell), 90.0 * _rng.randi_range(0, 3))
+	var name := "floor_%d" % _rng.randi_range(0, 3)
+	var other := _other(BarrowKit.look.floors)
+	if other and cells[cell] in ".SNog":
+		name = other
+	add_piece(name, at(cell), 90.0 * _rng.randi_range(0, 3))
+	if name == "floor_pool":
+		add_piece("ice_sheet" if BarrowKit.look.glitter > 0.5 else "puddle", at(cell) + Vector3.DOWN * 0.07)
+	elif name == "floor_ember":
+		add_piece("ember_cracks", at(cell))
+
+
+## La roccia che chiude gli angoli, dove due muri lasciano un buco dietro.
+func _corners(cell: Vector2i) -> void:
+	for turn: int in 4:
+		var side: Vector2i = [NORTH, WEST, SOUTH, EAST][turn]
+		var other: Vector2i = [WEST, SOUTH, EAST, NORTH][turn]
+		if is_solid(cell + side) and is_solid(cell + other) and is_solid(cell + side + other) and _shut(cell + side) and _shut(cell + other):
+			var piece := "rock_edge_corner" if SOUTH in [side, other] else "wall_corner"
+			if BarrowKit.has_piece(piece):
+				add_piece(piece, at(cell) + Vector3(side.x + other.x, 0.0, side.y + other.y), 90.0 * turn)
+
+
+## Un pezzo diverso dal solito, ogni tanto ("" = quello normale). Chi non è nel kit si salta.
+func _other(list: Dictionary[StringName, float]) -> String:
+	var draw := _rng.randf()
+	for name in list:
+		draw -= list[name]
+		if draw < 0.0:
+			return name if BarrowKit.has_piece(name) else ""
+	return ""
 
 
 func _wall(cell: Vector2i, side: Vector2i) -> void:
 	var where := at(cell) + Vector3(side.x, 0.0, side.y)
 	if side == SOUTH:
-		add_piece("ledge", where, 180.0)
+		add_piece("rock_edge" if BarrowKit.has_piece("rock_edge") and _rng.randf() < 0.6 else "ledge", where, 180.0)
 		return
 	var turn := 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
 	var mark := cells[cell + side]
@@ -333,7 +369,10 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 		"q":
 			return
 		_:
-			add_piece("wall_%d" % _rng.randi_range(0, 2), where, turn)
+			var other := _other(BarrowKit.look.walls) if mark == "#" else ""
+			add_piece(other if other else "wall_%d" % _rng.randi_range(0, 2), where, turn)
+			if other:
+				return
 	var out := Vector3(-side.x, 0.0, -side.y)
 	match mark:
 		"T":
@@ -342,7 +381,7 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 			add_torch(where + out * 0.27 + Vector3.UP * 1.86, 1.9, Vector2(0.42, 0.72))
 		"F":
 			add_piece("frieze", where, turn)
-			_carve(BarrowKit.BAND, Vector2(1.8, 0.45), where + out * 0.115 + Vector3.UP * 1.5, turn)
+			_carve(Vector2(1.8, 0.45), where + out * 0.115 + Vector3.UP * 1.5, turn)
 		"K":
 			add_piece("slab", where, turn)
 		"V":
@@ -483,7 +522,7 @@ func edges(p: Vector3) -> Vector2:
 		south = 1.0 - off.y
 	elif inside and _shut(cell + SOUTH + SOUTH):
 		south = 3.0 - off.y
-	return Vector2(best if inside else -best, south)
+	return Vector2(best if inside else -best * (0.3 if cells.get(cell, "#") == "N" else 1.0), south)      # chi dorme in una nicchia si vede anche col muro abbassato
 
 
 func _shut(cell: Vector2i) -> bool:
@@ -492,12 +531,27 @@ func _shut(cell: Vector2i) -> bool:
 	return is_solid(cell) or (_covered and cells[cell] in HIDDEN)
 
 
-func _carve(texture: Texture2D, size: Vector2, where: Vector3, turn: float) -> MeshInstance3D:
-	var sign_mesh := BarrowKit.carving(texture, size)
-	add_child(sign_mesh)
-	sign_mesh.position = where
-	sign_mesh.rotation_degrees.y = turn
-	return sign_mesh
+## Fascia a catena scolpita (larga `size`): tutte quelle della stanza in un MultiMesh solo.
+func _carve(size: Vector2, where: Vector3, turn: float) -> void:
+	_bands.append(Transform3D(Basis(Vector3.UP, deg_to_rad(turn)) * Basis.from_scale(Vector3(size.x, size.y, 1.0)), where))
+
+
+func _sew_bands() -> void:
+	if _bands.is_empty():
+		return
+	var one := BarrowKit.carving(BarrowKit.BAND, Vector2.ONE)
+	var all := MultiMesh.new()
+	all.transform_format = MultiMesh.TRANSFORM_3D
+	all.mesh = one.mesh
+	all.instance_count = _bands.size()
+	for i in _bands.size():
+		all.set_instance_transform(i, _bands[i])
+	var shown := MultiMeshInstance3D.new()
+	shown.multimesh = all
+	shown.material_override = one.material_override
+	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shown)
+	one.free()
 
 
 func _furnish(cell: Vector2i) -> void:
@@ -506,7 +560,7 @@ func _furnish(cell: Vector2i) -> void:
 		"P":
 			add_piece("pillar", c)
 			_block(c, Vector3(0.95, 3.0, 0.95))
-			_carve(BarrowKit.BAND, Vector2(0.62, 0.155), c + Vector3(0.0, 1.78, 0.37), 0.0)
+			_carve(Vector2(0.62, 0.155), c + Vector3(0.0, 1.78, 0.37), 0.0)
 		"p":
 			add_piece("pillar_broken", c, 90.0 * _rng.randi_range(0, 3))
 			_block(c, Vector3(0.95, 1.4, 0.95))
