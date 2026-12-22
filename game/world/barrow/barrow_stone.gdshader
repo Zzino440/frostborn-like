@@ -24,6 +24,7 @@ uniform vec3 tint_b : source_color = vec3(0.57, 0.55, 0.52);
 uniform vec3 earth_color : source_color = vec3(0.20, 0.165, 0.13);
 uniform vec3 rock_color : source_color = vec3(0.40, 0.36, 0.32);       // la roccia in cui è scavata la stanza
 uniform bool atlas = false;                            // arredi: UV sull'atlante (barrow_props_*), e B è brace invece che terra
+uniform bool charred = false;                          // torcia: la brace è legna annerita con le crepe accese
 uniform float gloss = 0.0;                             // ferro: riflette anche asciutto
 
 uniform vec3 torch_color : source_color = vec3(1.0, 0.56, 0.24);
@@ -201,7 +202,12 @@ void fragment() {
 	shown *= seen * mix(1.0, 0.6, v_mix.x) * exposure;
 	float hot = mix(atlas ? COLOR.b : 0.0, 0.3 + 0.7 * COLOR.g, v_top.z);
 	hot *= v_top.z < 0.5 ? 1.0 : clamp(power * 0.8 + length(v_light) - 0.45, 0.0, 1.0);            // un braciere spento non brilla
-	if (atlas) {      // brace che cova sotto la crosta: più rossa della fiamma, e respira piano
+	if (charred) {    // la testa della torcia: legna annerita, crepe più rosse della fiamma che si accendono e si spengono a chiazze
+		float crack = 1.0 - smoothstep(0.25, 0.62, stone.a);
+		float breath = 0.5 + 0.5 * sin(TIME * 1.3 + dot(v_world, vec3(11.0, 17.0, 13.0)) + stone.a * 5.0) * sin(TIME * 0.47 + dot(v_world, vec3(5.0, -9.0, 7.0)));
+		shown *= 1.0 - 0.9 * hot;
+		shown += v_fire.rgb * v_fire.rgb * hot * hot * (0.08 + crack * (0.35 + 1.1 * breath)) * v_mix.y;
+	} else if (atlas) {      // brace che cova sotto la crosta: più rossa della fiamma, e respira piano
 		shown *= 1.0 - 0.75 * hot;
 		shown += v_fire.rgb * v_fire.rgb * hot * (0.35 + 0.5 * stone.a) * v_mix.y * (0.85 + 0.2 * sin(TIME * 1.3 + v_world.x * 0.9 + v_world.z * 1.7));
 	} else {
