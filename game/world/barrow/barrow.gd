@@ -53,10 +53,8 @@ func _ready() -> void:
 		depths = BarrowDepths.new()
 		depths.setup(self)
 		add_child(depths)
-	_assemble()
 	for i in 2:
 		var lamp := OmniLight3D.new()
-		lamp.light_color = Color(1.0, 0.66, 0.36)
 		lamp.omni_range = LAMP_RANGE
 		lamp.omni_attenuation = 1.1
 		lamp.light_energy = 0.0
@@ -64,6 +62,7 @@ func _ready() -> void:
 		lamp.shadow_enabled = false
 		add_child(lamp)
 		_lamps.append(lamp)
+	_assemble()
 	_show_rooms()
 
 
@@ -137,6 +136,9 @@ func _assemble() -> void:
 	add_child(holder)
 	if depths:
 		trials = depths.rules()
+	BarrowKit.dress(depths.look() if depths else data)
+	for lamp in _lamps:
+		lamp.light_color = BarrowKit.fire.lerp(Color.WHITE, 0.2)
 	var deck := data.deck.duplicate()
 	var picked: Array[PackedScene] = [ENTRANCE]
 	for i in mini(_rng.randi_range(2, 3) if depths else data.rooms, deck.size()):
@@ -413,7 +415,10 @@ func _riddle(room: BarrowRoom, i: int) -> void:
 	var wanted: Array[int] = []
 	var marks: Array[MeshInstance3D] = []
 	for k in 3:
-		wanted.append(_rng.randi_range(0, 2))
+		var sign_wanted := _rng.randi_range(0, 2)
+		if k == 2 and wanted[0] == wanted[1] and sign_wanted == wanted[0]:
+			sign_wanted = (sign_wanted + 1) % 3        # mai tre segni uguali
+		wanted.append(sign_wanted)
 		var stone := BarrowTurnstone.new()
 		stone.shown = (wanted[k] + _rng.randi_range(1, 2)) % 3
 		room.add_child(stone)
@@ -442,7 +447,7 @@ func _slab_sign(room: BarrowRoom, cell: Vector2i, texture: Texture2D) -> MeshIns
 			room.add_child(mark)
 			mark.position = room.at(cell) + out * 1.16 + Vector3.UP * 1.36
 			mark.rotation.y = atan2(out.x, out.z)
-			mark.set_instance_shader_parameter(&"glow", Color(BarrowKit.FIRE, 0.35))
+			mark.set_instance_shader_parameter(&"glow", Color(BarrowKit.fire, 0.35))
 			mark.set_instance_shader_parameter(&"light", 0.9)
 			return mark
 	return null

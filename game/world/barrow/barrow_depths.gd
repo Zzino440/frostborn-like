@@ -54,6 +54,11 @@ func king() -> BarrowData:
 	return load("res://data/barrows/barrow_%s.tres" % KINGS[(depth / KING_EVERY - 1) % KINGS.size()])
 
 
+## Pietra e fuoco: cambiano dopo ogni re, un tumulo alla volta.
+func look() -> BarrowData:
+	return load("res://data/barrows/barrow_%s.tres" % KINGS[(depth - 1) / KING_EVERY % KINGS.size()])
+
+
 func strength() -> float:
 	return pow(HARDER, depth - 1)
 

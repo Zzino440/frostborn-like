@@ -5,7 +5,7 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
 
 ## In breve
 
-- Quattro tumuli, uno per re. Si vedono sulla mappa del mondo dal primo giorno; la porta chiede i **sigilli** presi ai nemici forti delle terre attorno.
+- Quattro tumuli, uno per re, ognuno con la sua pietra e il suo fuoco: arancione il Cacciatore, brace rossa il Fabbro, azzurro il Gelido, verde pallido il Senza Nome (le trappole restano arancioni, così si riconoscono). Si vedono sulla mappa del mondo dal primo giorno; la porta chiede i **sigilli** presi ai nemici forti delle terre attorno.
 - Dentro si scende: nicchie coi morti che si svegliano, trappole, un enigma, una stanza nascosta, la **porta ad anelli**, il re che si alza dal sarcofago. In fondo lo scrigno, la **pietra del canto** e una scorciatoia per uscire.
 - 6–8 minuti, 6–7 stanze, ogni volta in un ordine diverso. Un re la prima volta si combatte in 60–90 s.
 - Dopo la storia il quarto tumulo diventa **senza fondo**: piani sempre più duri, un aiuto a scelta fra tre a ogni piano, il record di profondità.
@@ -61,6 +61,8 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 - **Tutto viene da un numero** (`Barrow.seed_value`): lo stesso numero rifà la stessa discesa.
 - **Il kit** (`assets/environment/barrow/barrow_kit_model_v01.glb`, 48 pezzi, 22.678 tris) nasce da `tools/blender/make_barrow_kit.py`; segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`. Nei colori dei vertici: luce nella fessura, tinta del blocco, terra, e come si comporta davanti al PG.
 - **La luce** sta nello shader della pietra (`barrow_stone.gdshader`): otto torce passate dalla mappa, un alone attorno al PG, e i muri fra la camera e il PG che si abbassano da soli. Luci vere: due, senza ombre, solo per chi cammina. Preset «E · tumulo» in `ambience.gd`.
+- **Aspetto di un tumulo** (`BarrowData` → Aspetto): due tinte di pietra e il colore del fuoco; `BarrowKit.dress` le mette nei materiali prima di montare le stanze.
+- **Minimappa**: la pianta delle stanze viste (`Barrow.floor_plan`), niente ripresa dall'alto.
 - **Trappole**: `BarrowTrap` e figli; **porta ad anelli**: `RingDoor` + `game/ui/barrow/ring_door_view.tscn`; **senza fondo**: `BarrowDepths`; **sigilli e porte aperte**: `BarrowLog`; **prove**: `BarrowTrials`.
 - Si vedono e vivono solo la stanza in cui si è, quella prima e quella dopo se è aperta: 45–75 draw call, 100–250 mila primitive.
 

@@ -16,7 +16,6 @@ const SIGNS: Array[Texture2D] = [
 	preload("res://assets/environment/barrow/barrow_sign_raven_v01.png"),
 	preload("res://assets/environment/barrow/barrow_sign_serpent_v01.png"),
 ]
-const FIRE := Color(1.0, 0.62, 0.25)
 const MAX_TORCHES := 8
 
 const GRIND := preload("res://assets/audio/barrow/barrow_stone_grind.ogg")
@@ -30,9 +29,11 @@ const STONE_HIT := preload("res://assets/third_party/freesound/hit_pickaxe_stone
 const SETTLE := preload("res://assets/third_party/freesound/rock_break_stones_settle.ogg")
 const FIRE_LOOP := preload("res://assets/third_party/freesound/forge/forge_fire_loop.ogg")
 
+static var fire := Color(1.0, 0.62, 0.25)      ## colore dei fuochi e dei segni accesi in questo tumulo (`dress`)
 static var _meshes: Dictionary[String, Mesh] = {}
 static var _sign_mats: Dictionary[Texture2D, ShaderMaterial] = {}
-static var _flame_mat: ShaderMaterial
+static var _flame_mat: ShaderMaterial          ## torce e bracieri, del colore del tumulo
+static var _trap_flame_mat: ShaderMaterial     ## fiamme delle trappole: sempre arancioni, si riconoscono
 static var _day_mat: ShaderMaterial
 
 
@@ -54,6 +55,26 @@ static func piece(name: String, material: Material = STONE) -> MeshInstance3D:
 	return node
 
 
+## Pietra e fuoco di questo tumulo (BarrowData): da chiamare prima di montare le stanze.
+static func dress(look: BarrowData) -> void:
+	fire = look.fire
+	STONE.set_shader_parameter(&"tint_a", look.stone_dark)
+	STONE.set_shader_parameter(&"tint_b", look.stone_light)
+	for material: ShaderMaterial in [STONE, IRON, CLAY]:
+		material.set_shader_parameter(&"torch_color", fire)
+	if _flame_mat == null:
+		_flame_mat = _new_flame()
+	_flame_mat.set_shader_parameter(&"core_color", fire.lerp(Color.WHITE, 0.45))
+	_flame_mat.set_shader_parameter(&"edge_color", Color.from_hsv(fire.h, minf(fire.s * 1.25, 1.0), fire.v))
+
+
+static func _new_flame() -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = FLAME
+	material.render_priority = 1
+	return material
+
+
 ## Le torce che illuminano la pietra adesso (posizione e forza, al massimo otto).
 static func light_stone(torches: PackedVector4Array) -> void:
 	torches.resize(MAX_TORCHES)
@@ -61,17 +82,15 @@ static func light_stone(torches: PackedVector4Array) -> void:
 		material.set_shader_parameter(&"torches", torches)
 
 
-static func flame(size: Vector2) -> MeshInstance3D:
-	if _flame_mat == null:
-		_flame_mat = ShaderMaterial.new()
-		_flame_mat.shader = FLAME
-		_flame_mat.render_priority = 1
+static func flame(size: Vector2, trap := false) -> MeshInstance3D:
+	if trap and _trap_flame_mat == null:
+		_trap_flame_mat = _new_flame()
 	var node := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = size
 	quad.center_offset = Vector3(0.0, size.y * 0.5, 0.0)
 	node.mesh = quad
-	node.material_override = _flame_mat
+	node.material_override = _trap_flame_mat if trap else _flame_mat
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.set_instance_shader_parameter(&"seed", randf())
 	return node
@@ -111,7 +130,7 @@ static func carving(texture: Texture2D, size: Vector2) -> MeshInstance3D:
 
 
 ## Accende (o spegne) un'incisione in `seconds`.
-static func glow(node: MeshInstance3D, strength: float, seconds := 0.5, color := FIRE) -> void:
+static func glow(node: MeshInstance3D, strength: float, seconds := 0.5, color := fire) -> void:
 	var from: Variant = node.get_instance_shader_parameter(&"glow")
 	var start: float = (from as Color).a if from is Color else 0.0
 	node.create_tween().tween_method(func(a: float) -> void:

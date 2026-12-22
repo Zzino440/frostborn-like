@@ -59,6 +59,7 @@ func _ready() -> void:
 		_disc.add_child(ring)
 		var mesh := BarrowKit.piece(RINGS[i])
 		mesh.layers = 2
+		mesh.rotation.z = PI / 6.0         # i solchi cadono fra un segno e l'altro
 		ring.add_child(mesh)
 		var signs: Array[MeshInstance3D] = []
 		for k in 3:
@@ -67,7 +68,7 @@ func _ready() -> void:
 			carving.position = Vector3(sin(angle) * MID[i], cos(angle) * MID[i], FRONT[i])
 			carving.rotation.z = -angle
 			carving.set_instance_shader_parameter(&"light", 0.8)
-			carving.set_instance_shader_parameter(&"glow", Color(BarrowKit.FIRE, 0.22))
+			carving.set_instance_shader_parameter(&"glow", Color(BarrowKit.fire, 0.22))
 			ring.add_child(carving)
 			signs.append(carving)
 		ring.rotation.z = TAU * shown[i] / 3.0
