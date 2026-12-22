@@ -61,7 +61,13 @@ const RISE_DEPTH := 1.9                  ## metri sotto terra da cui si alza chi
 const AURA_SEEN := 18.0                  ## metri dal PG entro cui si disegna il cerchio di freddo
 const AURA_TICK := 0.5
 const RING_RIM := 0.86                   ## il filo di TargetRing sta a questa quota del raggio
+const CROWD := 2                         ## quanti colpiscono il PG insieme: chi arriva dopo aspetta il suo turno (`_waits_turn`)
+const WAIT_AT := 3.0                     ## metri dal PG a cui gli gira attorno chi aspetta
+const WAIT_FAR := 3.8                    ## più lontano di così si avvicina e basta
+const WAIT_PACE := 0.45                  ## a che passo (frazione di `speed`)
 const REAGGRO_MARGIN := 3.0              ## tornando riattacca solo se il PG è almeno così dentro il territorio (niente avanti e indietro sul bordo)
+
+static var _striking: Dictionary[int, bool] = {}   ## chi sta colpendo il PG (id dell'istanza)
 
 var state := State.IDLE
 var home := Vector3.ZERO               ## punto di partenza (dal salvataggio: la chiave del nemico)
@@ -219,12 +225,14 @@ func _physics_process(delta: float) -> void:
 		State.CHASE:
 			if not prey or from_home > data.leash_range:
 				_set_state(State.RETURN)
+			elif distance < WAIT_FAR and _waits_turn():
+				_circle(to_player, distance, delta)
 			elif _moves:
 				_hunt(to_player, distance, delta)
 			elif distance <= _bite_range():
 				_bite()
 			else:
-				_move(to_player, data.speed, delta)
+				_stride(to_player, data.speed, delta)
 		State.ATTACK when _moves:
 			velocity = Vector3.ZERO
 			if not _moves.tick(delta):
@@ -299,6 +307,7 @@ func be_worth(factor: float) -> void:
 ## Più impatti nella stessa clip (pugni destro e sinistro): `EnemyData.more_impacts`, ognuno col suo danno.
 func _bite() -> void:
 	state = State.ATTACK
+	_striking[get_instance_id()] = true
 	_cooldown = data.attack_interval
 	_anim.play(ATTACK_CLIP, 0.1)
 	_anim.queue(clip_idle)
@@ -313,6 +322,29 @@ func _bite() -> void:
 			ARROW.shoot(data.projectile, self, _player.global_position, data.attack, _player, might)
 		elif Melee.hit(self, global_basis.z, data.attack, _player, might) > 0:
 			_play(data.bite_hit_sound, _player)   # carne: solo se il colpo prende
+
+
+## In gruppo si colpisce a turno: al più CROWD addosso al PG insieme, gli altri gli girano attorno finché uno cade o si
+## stacca. Così tre nemici si leggono, su uno schermo piccolo, e non tolgono il triplo di uno. Forti, re e chi tira da
+## lontano non aspettano (ma contano).
+func _waits_turn() -> bool:
+	if data.rank != EnemyData.Rank.COMMON or data.ranged or data.keep.y > 0.0:
+		return false
+	var others := 0
+	for id: int in _striking.keys():
+		var other := instance_from_id(id) as Enemy
+		if other == null or other.state != State.ATTACK:
+			_striking.erase(id)
+		elif other != self:
+			others += 1
+	return others >= CROWD
+
+
+func _circle(to_player: Vector3, distance: float, delta: float) -> void:
+	var way := 1.0 if get_instance_id() % 2 == 0 else -1.0
+	var around := to_player.normalized().cross(Vector3.UP) * way
+	_pose(clip_walk)
+	_move(around + to_player.normalized() * clampf(distance - WAIT_AT, -0.8, 0.8), data.speed * WAIT_PACE, delta)
 
 
 # --- mosse (EnemyData.moves) ----------------------------------------------
@@ -338,6 +370,7 @@ func _hunt(to_player: Vector3, distance: float, delta: float) -> void:
 		var move := _moves.choose(distance, threatened) if _cooldown <= 0.0 or threatened else null
 		if move and (_cooldown <= 0.0 or move.on_threat):
 			state = State.ATTACK
+			_striking[get_instance_id()] = true
 			_detour = Vector3.ZERO
 			_moves.start(move)
 			return
@@ -570,7 +603,7 @@ func _move(to_goal: Vector3, speed: float, delta: float) -> void:
 		if _detour == Vector3.ZERO and _flat(get_real_velocity()).length() < speed * 0.3:
 			_start_detour(to_goal)
 		_face(dir, delta)
-		var clip_speed := run_clip_speed if state == State.CHASE else walk_clip_speed
+		var clip_speed := run_clip_speed if state == State.CHASE and _anim.current_animation != clip_walk else walk_clip_speed
 		var real_speed := _flat(get_real_velocity()).length()
 		_anim.speed_scale = clampf(real_speed / clip_speed, 0.3, 2.5)   # piedi attaccati a terra
 		if real_speed > 0.3:   # bloccato contro un muro: niente passi

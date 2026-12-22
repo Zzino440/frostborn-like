@@ -38,6 +38,7 @@ sleepers = Array[PackedScene]([ExtResource("11"), ExtResource("11")])
 guards = Array[PackedScene]([ExtResource("11"), ExtResource("12")])
 archer = ExtResource("13")
 champion = ExtResource("14")
+dwellers = 0.8
 strength = 1.25
 silver = Vector2i(12, 16)
 king_loot = Dictionary[ExtResource("2"), int]({

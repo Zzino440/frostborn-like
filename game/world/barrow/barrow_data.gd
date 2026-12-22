@@ -17,6 +17,8 @@ extends Resource
 @export var guards: Array[PackedScene] = []
 @export var archer: PackedScene
 @export var champion: PackedScene              ## chi porta l'ascia: uno per sala dei pilastri
+@export_range(0.2, 1.0, 0.05) var dwellers := 1.0   ## quota di nicchie e posti di guardia abitati (il primo tumulo è più vuoto)
+@export var awake := 3                         ## quanti morti delle nicchie si svegliano insieme al più
 @export var strength := 1.0                    ## moltiplica vita e colpi di tutti tranne il re, che ha già i numeri del suo anello
 @export_group("Bottino")
 @export var silver := Vector2i(8, 12)          ## argento nel baule del re (minimo, massimo)

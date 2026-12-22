@@ -145,7 +145,7 @@ func _listen() -> void:
 	_hearth.raised.connect(func(level: int) -> void: _mark("focolare %d" % level))
 	_progress.king_beaten.connect(func(king: StringName) -> void: _mark("RE ABBATTUTO %s" % king))
 	_progress.galdr_learned.connect(func(song: Resource) -> void:
-		_mark("galdr «%s»" % song.display_name)
+		_mark("galdr «%s»" % song.title)
 		for i in _progress.open_slots():
 			if _progress.slots[i] == &"":
 				_progress.set_song(i, song.id)
@@ -305,10 +305,15 @@ func _barrow() -> void:
 		if room == map.hall:
 			await _king(map)
 			break
+		if _player.health.health < _player.health.limit() * 0.75:
+			await _heal_up(0.9)              # fra uno scontro e l'altro si riprende fiato, come farebbe chiunque
 		var foe := _nearest_of(room.enemies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and _alive(e)))
 		if foe:
-			if not await _walk_room(room, foe.global_position, 2.2) and not _threat():
+			if await _walk_room(room, foe.global_position, 2.2):
+				await _fight(foe, 20.0)          # chi dorme nella nicchia: il primo colpo è suo
+			elif not _threat():
 				await _wait(0.5)
+			await physics_frame
 			continue
 		var chest := _nearest_of(room.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool:
 			return n.has_node(^"Loot") and n not in _avoid and n.is_visible_in_tree()))
@@ -372,7 +377,9 @@ func _king(map: Node) -> void:
 ## Cammina dentro una stanza seguendo la pianta (muri e pilastri li conosce); falso = non ci è arrivato.
 func _walk_room(room: Node3D, at: Vector3, stop: float) -> bool:
 	const WAYS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
-	const BLOCKS := "PplBDCt123H"
+	var blocks := "PplBDCt123"
+	if room.secret and not room.secret._broken:
+		blocks += "H"                    # il muro crepato, finché non si sfonda
 	var cell_of := func(where: Vector3) -> Vector2i:
 		var p: Vector3 = room.to_local(where) / float(room.CELL)
 		return Vector2i(roundi(p.x), roundi(p.z))
@@ -384,7 +391,7 @@ func _walk_room(room: Node3D, at: Vector3, stop: float) -> bool:
 		var cell: Vector2i = open.pop_front()
 		for way in WAYS:
 			var next := cell + way
-			if came.has(next) or (next != start and (room.is_solid(next) or room.cells[next] in BLOCKS)):
+			if came.has(next) or (next != start and (room.is_solid(next) or room.cells[next] in blocks)):
 				continue
 			came[next] = cell
 			open.append(next)

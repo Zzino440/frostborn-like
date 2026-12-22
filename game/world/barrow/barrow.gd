@@ -173,9 +173,9 @@ func _assemble() -> void:
 ## Riempie una stanza dai segnaposti della sua pianta.
 func _fill(i: int) -> void:
 	var room := rooms[i]
-	for cell: Vector2i in room.spot("N"):
+	for cell: Vector2i in _some(room.spot("N")):
 		_sleeper(room, cell)
-	for cell: Vector2i in room.spot("g"):
+	for cell: Vector2i in _some(room.spot("g")):
 		_enemy(room, data.guards[_rng.randi_range(0, data.guards.size() - 1)], room.at(cell))
 	for cell: Vector2i in room.spot("a"):
 		_enemy(room, data.archer, room.at(cell))
@@ -214,6 +214,16 @@ func _fill(i: int) -> void:
 			_riddle(room, i)
 		elif room.enemies.is_empty():
 			gate.open(true)
+
+
+## I posti abitati, scelti a caso: la quota è del tumulo (`BarrowData.dwellers`), nel tumulo senza fondo sono tutti.
+func _some(cells: Array) -> Array:
+	if depths or data.dwellers >= 1.0 or cells.is_empty():
+		return cells
+	var out := cells.duplicate()
+	while out.size() > maxi(roundi(cells.size() * data.dwellers), 1):
+		out.remove_at(_rng.randi_range(0, out.size() - 1))
+	return out
 
 
 func _fill_hall() -> void:
@@ -321,7 +331,7 @@ func _rouse(room: BarrowRoom) -> void:
 				next = sleeper
 		if next == null:
 			return
-		if room.alive() - _asleep(room) < 3:      # mai più di tre addosso insieme
+		if room.alive() - _asleep(room) < data.awake:
 			next.wake()
 
 
