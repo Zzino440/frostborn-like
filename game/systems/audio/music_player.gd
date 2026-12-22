@@ -28,6 +28,7 @@ var _players: Array[AudioStreamPlayer] = []
 var _gain: Array[float] = [0.0, 0.0]  # dissolvenza di ogni player (brano che entra o esce)
 var _level := 1.0  # livello di tutta la musica: 0 = zitta e in pausa (set_silenced)
 var _level_tween: Tween
+var _quiet_for := {}  # chi la vuole zitta (set_silenced): finché ne resta uno, tace
 var _current := 0  # indice in _players
 var _track := 0  # indice in tracks
 var _switching := false
@@ -74,8 +75,16 @@ func _process(_delta: float) -> void:
 		_next()
 
 
-## Sfuma la musica fino al silenzio e la mette in pausa (on), o la riprende da dove era (off).
-func set_silenced(on: bool, time := 2.0) -> void:
+## Sfuma la musica fino al silenzio e la mette in pausa (on), o la riprende da dove era (off). `who` = chi lo chiede: riprende solo
+## quando nessuno la vuole più zitta (finito uno scontro dentro una cripta, la musica della terra lì sopra deve restare ferma).
+func set_silenced(on: bool, time := 2.0, who := &"map") -> void:
+	var was := not _quiet_for.is_empty()
+	if on:
+		_quiet_for[who] = true
+	else:
+		_quiet_for.erase(who)
+		if not _quiet_for.is_empty() or not was:
+			return
 	if _level_tween:
 		_level_tween.kill()
 	if not on:

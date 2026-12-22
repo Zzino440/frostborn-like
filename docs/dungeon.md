@@ -96,7 +96,7 @@ Fatto con Blender senza finestra, tranne **torcia e statua**, che vengono da Mes
 
 **Materiali**: la pietra non ha UV e la trama la proietta lo shader; chi ha le UV pesca dall'atlante (`barrow_prop_material.tres`, stesso shader con `atlas = true`). Il materiale giusto lo dà `BarrowKit.material_for(nome)`; `BarrowRoom.add_piece` cuce ogni pezzo nella mesh del suo materiale: gli arredi di una stanza costano **una** draw call in più, quanti che siano.
 
-**Colori dei vertici**: R luce che arriva (ombra d'angolo cotta a raggi) · G tinta, uguale su tutta la superficie · B terra; negli arredi, **brace** che fa luce da sé · A davanti al PG: 1 si abbassa, 0,5 resta, 0 sparisce.
+**Colori dei vertici**: R luce che arriva (ombra d'angolo cotta a raggi) · G tinta, uguale su tutta la superficie · B terra; negli arredi, **brace** che fa luce da sé · A davanti al PG: 1 si dissolve, 0,5 resta, 0 sparisce.
 
 **Origine**: a terra. *Muro* = sul filo del muro, guarda +Z di Godot, stesso giro dei muri. *Angolo* = nell'angolo di fondo a sinistra della stanza (gradi 0); in quello a destra −90. *Centro* = in mezzo al pezzo.
 
@@ -116,9 +116,13 @@ Fatto con Blender senza finestra, tranne **torcia e statua**, che vengono da Mes
 
 **Peso**: le stanze vere stanno fra 18 e 40 mila triangoli di pietra; una di 9 × 8 caselle sta sui 42 mila. Gli arredi ne aggiungono 4–8 mila.
 
+**Musica**: sotto suona solo quella del tumulo o della cripta. Chi vuole zitta una musica lo dice col suo nome (`MusicPlayer.set_silenced(…, who)`) e lei riprende quando nessuno la vuole più zitta: prima, finito lo scontro con un morto col nome, ripartiva anche quella della terra di sopra.
+
 **Bordo della stanza**: la roccia scende e si perde nel nero su tutti i lati. Per questo il tetto nero (`BarrowRoom._cap`) verso la camera sta sotto il pavimento, e le cime dei muri davanti al PG spariscono invece di abbassarsi. La roccia dietro il muro a nord sta bassa per tutta la fila: a porta aperta non taglia il pavimento della stanza dopo.
 
-**Passando la porta**: muro a nord, portale e torce si abbassano **interi** quando il PG è sulla soglia (`BarrowRoom.pinned`, `SINK`: UV2 porta il punto del muro). Vertice per vertice le pietre si stiravano in punte e il PG spariva dietro. I muri di lato scendono a rampa. Ogni nicchia ha un lumino ai piedi: col muro abbassato chi dorme non sembra appeso nel vuoto. Le pozze hanno il giro di pietre diverso una dall'altra (`_uneven`).
+**Quello che copre il PG si dissolve** (2026-12-22, segnalato dall'utente: «sembra che si distrugga la grafica»): muri, portali e colonne fra la camera e il PG svaniscono a puntini, fermi al loro posto, e ne resta il piede; solo quando non si vedono più la mesh si abbassa. Prima si schiacciavano verso terra. Le colonne svaniscono solo se stanno proprio davanti al PG (`BarrowRoom.POST`).
+
+**Passando la porta**: muro a nord, portale e torce si abbassano **interi** quando il PG è sulla soglia (`BarrowRoom.pinned`, `SINK`: UV2 porta il punto del muro). Vertice per vertice le pietre si stiravano in punte e il PG spariva dietro. I muri di lato non coprono mai il PG e quindi **stanno fermi** (`BarrowRoom._side_pin`, 2026-12-22): interi quelli in fondo alla riga, bassi quelli del passaggio a sud, insieme alla porta quelli del passaggio a nord; la terra nera attorno sta sempre sotto il pavimento (alta, scendendo verso sud spuntava in blocchi neri alle spalle del PG). Ogni nicchia ha un lumino ai piedi: col muro abbassato chi dorme non sembra appeso nel vuoto. Le pozze hanno il giro di pietre diverso una dall'altra (`_uneven`).
 
 ## Come è fatta la luce (2026-12-22)
 - **Cotta in due mappe viste dall'alto** (`barrow_light.gd`, 0,5 m per punto, un compito per stanza sui fili di lavoro): nella prima quanta luce arriva in basso e sui muri, l'ombra d'angolo e quanto si vede; nella seconda da che parte viene, luna, candele e umido. Torce e candele quindi non costano niente per fotogramma, quante che siano. Montare un tumulo passa da circa 155 a 295 ms (PC, senza finestra).

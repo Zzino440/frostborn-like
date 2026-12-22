@@ -92,4 +92,4 @@ func _fade_to(db: float, time: float) -> void:
 
 func _quiet_background(on: bool) -> void:
 	for music: MusicPlayer in get_tree().root.find_children("*", "MusicPlayer", true, false):
-		music.set_silenced(on, 1.0 if on else 5.0)
+		music.set_silenced(on, 1.0 if on else 5.0, &"king")
