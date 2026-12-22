@@ -79,12 +79,35 @@ const PRESETS := [
 	},
 ]
 
+const DAY := 4                         ## indice della luce di tutte le terre: sopra ci scrive l'atmosfera
+const OVERCAST := preload("res://data/world/light/overcast.tres")
+const COLD_SUN := Color(0.72, 0.84, 1.0)       ## `chill` (assalto): verso dove si sposta il sole…
+const COLD_AIR := Color(0.36, 0.48, 0.68)      ## …e la luce ambiente
+const COLD := 0.55                             ## di quanto
+const DIMMER := 0.8                            ## forza del sole
+const NEAREST_FOG := 13.0                      ## la nebbia non comincia mai prima del PG, che sta a 12,5 m dalla camera
+const NEAREST_FOG_END := 24.0                 ## …e non si chiude prima di così: attorno al PG i nemici si devono vedere
+const GLOW_AT := Vector3(0.0, 2.2, 1.2)        ## chiarore del PG: sopra e verso la camera, rischiara il lato che si vede
 const INDOOR := 5                      ## indice della luce dei tumuli
 
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _env: Environment = $WorldEnvironment.environment
+@onready var _wind: Node = $Wind
+@onready var _glow: OmniLight3D = $PlayerGlow
 @onready var _clouds: CloudShadows = $CloudShadows
 var _label: Label
+## Quanto è fredda l'aria di adesso, 0–1: la muove l'assalto (RaidMood).
+var chill := 0.0:
+	set(value):
+		chill = value
+		_write_air()
+## Forza dei fuochi di questa atmosfera (BaseHearth, ForgeFire).
+var fire := 1.0
+var _air := AtmosphereData.new()   ## quella che si vede adesso, anche a metà di una dissolvenza
+var _from: AtmosphereData
+var _to: AtmosphereData = OVERCAST
+var _fade: Tween
+var _player: Node3D
 var _grade_on := false   # correzione colore spenta di default (da rivalutare, TODO.md); G in debug
 ## Effetti spenti a mano dalla scheda Grafica del menu Cheat (solo debug, non salvati): chiave → true = spento.
 ## Chiavi: shadows, clouds, tonemap (resa colore lineare), adjust (regolazioni colore), fog.
@@ -103,10 +126,77 @@ const FOG_DEPTH_END := 90.0
 func _ready() -> void:
 	add_to_group(&"ambience")
 	Settings.changed.connect(func(): apply(preset))
+	_air.blend(_to, _to, 0.0)
 	for arg in OS.get_cmdline_user_args():   # -- --light=N per gli screenshot da riga di comando
 		if arg.begins_with("--light="):
 			preset = int(arg.get_slice("=", 1))
 	apply(preset)
+
+
+## Passa a un'altra atmosfera in `seconds` (0 = subito).
+func set_atmosphere(data: AtmosphereData, seconds := 0.0) -> void:
+	if _fade:
+		_fade.kill()
+	_to = data
+	if seconds <= 0.0:
+		_air.blend(data, data, 0.0)
+		apply(preset)
+		return
+	_from = _air.duplicate()
+	_fade = create_tween()
+	_fade.tween_method(func(t: float) -> void:
+		_air.blend(_from, _to, t)
+		_write_air(), 0.0, 1.0, seconds)
+	_fade.tween_callback(func() -> void: apply(preset))   # il cielo dei riflessi cambia una volta sola, non a ogni fotogramma
+
+
+## Luce neutra per la ripresa della minimappa, poi di nuovo quella di adesso.
+func show_plain(on: bool) -> void:
+	if on:
+		_sun.rotation_degrees.x = -PRESETS[DAY].sun_elev
+		_sun.light_color = PRESETS[DAY].sun_color
+		_sun.light_energy = PRESETS[DAY].sun_energy
+		_glow.visible = false
+	else:
+		apply(preset)
+
+
+## L'atmosfera sopra la luce di base: stato di adesso → freddo dell'assalto → aria della terra.
+func _write_air() -> void:
+	if preset != DAY or not is_node_ready():
+		return
+	_sun.rotation_degrees.x = -_air.sun_elevation
+	_sun.light_color = _air.sun_color.lerp(COLD_SUN, COLD * chill)
+	_sun.light_energy = _air.sun_energy * lerpf(1.0, DIMMER, chill)
+	_sun.shadow_blur = _air.shadow_blur
+	_sun.shadow_opacity = _air.shadow_opacity
+	_sun.shadow_enabled = Settings.get_quality() > 0 and _air.shadow_opacity > 0.01 and not debug_off.get("shadows", false)
+	_env.ambient_light_sky_contribution = 0.0
+	_env.ambient_light_color = _air.ambient_color.lerp(COLD_AIR, COLD * chill)
+	_env.ambient_light_energy = _air.ambient_energy
+	_env.adjustment_saturation = _air.saturation
+	_env.adjustment_contrast = _air.contrast
+	var own := fog_color.a > 0.0
+	_env.fog_light_color = (fog_color if own else PRESETS[DAY].fog_color as Color) * _air.air_tint
+	_env.fog_depth_begin = maxf(fog_begin * _air.fog_reach, minf(fog_begin, NEAREST_FOG))
+	_env.fog_depth_end = maxf(fog_end * _air.fog_reach, minf(fog_end, NEAREST_FOG_END))
+	_env.fog_density = minf((fog_max if own else PRESETS[DAY].fog_max as float) * _air.fog_thickness, 0.85)
+	RenderingServer.global_shader_parameter_set(&"air_tint", Vector3(_air.air_tint.r, _air.air_tint.g, _air.air_tint.b))
+	_wind.air_boost = _air.wind
+	_wind.snowfall = _air.snowfall
+	_glow.light_energy = _air.player_glow
+	_glow.visible = _air.player_glow > 0.01
+	fire = _air.fire
+
+
+func _process(_delta: float) -> void:
+	if not _glow.visible:
+		return
+	if not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(&"player") as Node3D
+		if not _player:
+			return
+	_glow.global_position = _player.global_position + GLOW_AT
 
 
 func apply(index: int) -> void:
@@ -117,9 +207,10 @@ func apply(index: int) -> void:
 	_sun.light_energy = p.sun_energy
 	_sun.shadow_blur = p.shadow_blur
 	var sky: ProceduralSkyMaterial = _env.sky.sky_material
-	sky.sky_top_color = p.sky_top
-	sky.sky_horizon_color = p.sky_horizon
-	sky.ground_horizon_color = p.sky_horizon
+	var tint := _air.air_tint if preset == DAY else Color.WHITE   # i metalli riflettono l'aria di adesso
+	sky.sky_top_color = p.sky_top * tint
+	sky.sky_horizon_color = p.sky_horizon * tint
+	sky.ground_horizon_color = p.sky_horizon * tint
 	_env.background_mode = Environment.BG_COLOR if p.amb_sky == 0.0 else Environment.BG_SKY   # al chiuso niente cielo: nero
 	_env.background_color = p.sky_top
 	_env.ambient_light_sky_contribution = p.amb_sky
@@ -148,6 +239,10 @@ func apply(index: int) -> void:
 	_env.fog_density = fog_max if fog_color.a > 0.0 else p.fog_max
 	_env.fog_enabled = p.amb_sky > 0.0 and not debug_off.get("fog", false)   # al chiuso no: tingerebbe di bruno il nero attorno alle stanze
 	_clouds.strength = 0.0 if debug_off.get("clouds", false) else p.clouds   # ombre di nuvole (cloud_shadows.gd): niente col cielo coperto
+	_sun.shadow_opacity = 1.0
+	_glow.visible = false
+	fire = 1.0
+	_write_air()
 
 
 ## Correzione colore: curve per canale da tre toni (ombre, medi, luci); vuoto = nessuna.

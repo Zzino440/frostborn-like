@@ -21,6 +21,13 @@ const FIRST_VISITS := {
 	&"place_stone_field": [[0.6, 0.7], [0.8, 0.85]],
 }
 
+## Tempo e ora di una visita (docs/world.md → «Atmosfere»), scelti da giornata e luogo: tornandoci lo stesso giorno sono gli stessi.
+## Si ripete in fila nel tempo: più volte la stessa voce = più spesso.
+const LIGHT := "res://data/world/light/%s.tres"
+const CLEAR_SKIES: Array[StringName] = [&"overcast", &"overcast", &"sunset", &"overcast", &"night"]
+const SNOWY_SKIES: Array[StringName] = [&"snowfall", &"overcast", &"night", &"snowfall", &"blizzard"]
+const COLD_LAND := 0.5          ## da questo `PlaceData.cold` in su il tempo è sempre da neve
+
 var days := 0                   ## giornate passate in tutto
 var snow_shown := 0.0       ## neve che si vede adesso (`show_snow`): i passi la sentono (Footsteps)
 
@@ -45,6 +52,13 @@ func pass_day() -> void:
 ## Quanta neve c'è oggi in quel luogo (0–1).
 func snow_at(place: PlaceData) -> float:
 	return clampf(maxf(SNOW[place.difficulty] if is_winter() else 0.0, place.cold * 0.85), 0.0, 1.0)
+
+
+## Luce e aria di oggi in quel luogo. Il primo giorno è sempre coperto.
+func atmosphere_at(place: PlaceData) -> AtmosphereData:
+	var skies := SNOWY_SKIES if is_winter() or place.cold >= COLD_LAND else CLEAR_SKIES
+	var at := 0 if days == 0 and place.cold < COLD_LAND else posmod(hash("%s %d" % [place.id, days]), skies.size())   # mescolati: days da solo va a tempo col ciclo delle stagioni
+	return load(LIGHT % skies[at])
 
 
 ## Frazione della vita che si gela in un secondo in quel luogo, senza vestiti caldi (0 = non fa freddo).

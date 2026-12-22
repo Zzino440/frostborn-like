@@ -253,6 +253,9 @@ func _nobody_out_of_reach(world: Node3D) -> void:
 			enemy.health.reset()
 			axe.strike_foes(func(body) -> bool: return body == enemy, Vector3.ZERO)
 			_check(enemy.health.health < enemy.health.max_health, "  le trappole feriscono chi viene da un'altra stanza")
+			var by: Vector3 = axe.player.global_position
+			_check(axe.hush(by) == 0.0 and axe.hush(by + Vector3(6, 0, 0)) < -9.0 and axe.hush(by + Vector3(10, 0, 0)) == -INF,
+					"  le trappole si sentono piano da lontano e per niente oltre 9 m dal PG")
 		map.queue_free()
 		await process_frame
 	_check(barrows.dry_runs == dry, "entrare senza abbattere il re non tocca la garanzia dell'oggetto unico")

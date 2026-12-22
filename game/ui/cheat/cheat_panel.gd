@@ -2,12 +2,13 @@ extends Control
 ## Menu cheat, solo nelle build di debug (docs/ui.md → "Menu cheat"): F1 o il pulsante in alto dell'HUD.
 ## Serve per provare senza restare senza risorse, visto che la base non si rigenera (docs/gameplay.md).
 ## Schede: Oggetti (ogni ItemData di res://data/items/ con +1, +10, pila piena), Progressi (corredo di prova, Fama, re,
-## sigilli, focolare), Mappa (+50 risorse, lupo vicino, rigenera le risorse e i lupi della mappa, azzera le costruzioni, nuova partita, teletrasporto), Grafica (un interruttore per effetto, non salvato, e i
+## sigilli, focolare), Mappa (+50 risorse, lupo vicino, rigenera le risorse e i lupi della mappa, azzera le costruzioni, nuova partita, teletrasporto), Grafica (atmosfera e neve da provare, un interruttore per effetto, non salvati, e i
 ## tempi in diretta: docs/optimization.md → «Qualità grafica»). Costruito da codice: è uno strumento, non fa parte del
 ## design dell'interfaccia di gioco (canvas UI).
 
 const ITEMS_DIR := "res://data/items/"
 const RESOURCES_DIR := "res://data/items/resources/"
+const ATMOSPHERES := [["overcast", "Coperto"], ["sunset", "Tramonto"], ["night", "Notte"], ["snowfall", "Nevicata"], ["blizzard", "Bufera"]]
 const WOLF_SCENE := preload("res://game/world/enemies/wolf.tscn")
 ## «Corredo di prova»: attrezzi e armi per provare senza rifare la partita da capo.
 const KIT: Dictionary[ItemData, int] = {
@@ -90,6 +91,14 @@ func _graphics_tab() -> Control:
 	var note := Label.new()
 	note.text = "Accesi = come la qualità scelta. Spegnere vale fino all'uscita, non si salva."
 	box.add_child(note)
+	var skies := HBoxContainer.new()
+	skies.add_theme_constant_override(&"separation", 8)
+	box.add_child(skies)
+	for sky: Array in ATMOSPHERES:   # sfuma in 4 s, come faranno il ciclo del giorno e il tempo
+		skies.add_child(_button(sky[1], func() -> void:
+			get_tree().get_first_node_in_group(&"ambience").set_atmosphere(load("res://data/world/light/%s.tres" % sky[0]), 4.0)))
+	for snow: Array in [[0.0, "Senza neve"], [0.35, "Poca neve"], [0.7, "Tanta neve"]]:
+		skies.add_child(_button(snow[1], Seasons.show_snow.bind(snow[0])))
 	for t: Array in GRAPHICS_TOGGLES:
 		var check := CheckBox.new()
 		check.text = t[1]

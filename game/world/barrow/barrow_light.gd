@@ -9,7 +9,7 @@ const TEXEL := 0.5
 const REACH := 7.6                     ## fin dove arriva una torcia (m)
 const LIVE := 3
 const LAMP_RANGE := 7.5
-const HAND := Color(1.0, 0.79, 0.59)   ## quella che porta il PG
+const HAND := Color(1.0, 0.88, 0.76)   ## quella che porta il PG: quasi bianca, il colore lo mettono i suoi vestiti
 const NO_KING := -100000.0
 const SHADE := preload("res://game/world/barrow/barrow_shade.gdshader")
 const MAX_SHADES := 24
@@ -201,7 +201,7 @@ func _burn() -> void:
 ## Delle due luci vere una sta sul PG (la torcia che porta), l'altra sul fuoco più vicino: la pietra non le vede.
 func _light_walkers() -> void:
 	_lamps[0].global_position = _player.global_position + Vector3(0.0, 2.8, 2.0)
-	_lamps[0].light_energy = 1.5
+	_lamps[0].light_energy = 2.2
 	var best := INF
 	var at := Vector3.ZERO
 	var power := 0.0

@@ -20,7 +20,7 @@ names: dict[str, list[str]] = {}
 def out(who, group, i, x, lufs, note, **kw):
     f = FS / who / (f"{group}_{i:02d}.ogg" if i else f"{group}.ogg")
     save(x, f, lufs, note, squeeze=kw.pop("squeeze", True), **kw)
-    names.setdefault(group, []).append(str(f.relative_to(ROOT)))
+    names.setdefault(group, []).append(f.relative_to(ROOT).as_posix())
 
 
 def thud(i, st=0.0):

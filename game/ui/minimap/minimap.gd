@@ -129,8 +129,13 @@ func _bake(map: GameMap) -> void:
 	vp.add_child(cam)
 	map.add_child(vp)                             # stesso mondo 3D della mappa
 	cam.current = true
+	var ambience := map.get_node_or_null(^"Ambience")
+	if ambience:
+		ambience.show_plain(true)
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
+	if is_instance_valid(ambience):
+		ambience.show_plain(false)
 	for node in hidden:
 		if is_instance_valid(node):
 			node.visible = true

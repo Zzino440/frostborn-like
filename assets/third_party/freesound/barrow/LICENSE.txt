@@ -78,30 +78,30 @@ brazier_light.ogg: braciere che prende fuoco da solo
   "Fireball" di NearTheAtmoshphere - https://freesound.org/s/683179/
   "Fire Burst Flash" di Za-Games - https://freesound.org/s/539972/
   assets/third_party/freesound/forge/forge_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-trap_click.ogg: la lastra cede e qualcosa scatta
-  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+trap_click.ogg: la lastra di pietra cede sotto il piede
+  "Pressure Plate" di proolsen - https://freesound.org/s/466272/
+  "Pressure_Plate_Stone.wav" di IPaddeh - https://freesound.org/s/422870/
   "Lever Latch Close.wav" di Glitchedtones - https://freesound.org/s/322434/
-  "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
-trap_darts_01.ogg: tre dardi dal muro, uno dietro l'altro
-  "Arrow  Loose.wav" di saturdaysoundguy - https://freesound.org/s/394185/
-  "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
+trap_darts_01.ogg: tre soffi dal muro e le punte sulla pietra
+  "Blowpipe" di loudernoises - https://freesound.org/s/334168/
+  "Arrow Whoosh 1" di Ali_6868 - https://freesound.org/s/384908/
   "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
-trap_darts_02.ogg: tre dardi dal muro, uno dietro l'altro
-  "Arrow  Loose.wav" di saturdaysoundguy - https://freesound.org/s/394185/
-  "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
+trap_darts_02.ogg: tre soffi dal muro e le punte sulla pietra
+  "Blowpipe" di loudernoises - https://freesound.org/s/334168/
+  "Arrow Whoosh 1" di Ali_6868 - https://freesound.org/s/384908/
   "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
-trap_axe_01.ogg: la lama a pendolo che passa
-  "Woosh - Collection 01" di Vrymaa - https://freesound.org/s/767407/
-  "Metallic door - Open & close" di Vrymaa - https://freesound.org/s/734930/
-  "chain light solid rattle various rough and soft SM leash3.flac" di kyles - https://freesound.org/s/637356/
-trap_axe_02.ogg: la lama a pendolo che passa
-  "Woosh - Collection 01" di Vrymaa - https://freesound.org/s/767407/
-  "Metallic door - Open & close" di Vrymaa - https://freesound.org/s/734930/
-  "chain light solid rattle various rough and soft SM leash3.flac" di kyles - https://freesound.org/s/637356/
-trap_axe_03.ogg: la lama a pendolo che passa
-  "Woosh - Collection 01" di Vrymaa - https://freesound.org/s/767407/
-  "Metallic door - Open & close" di Vrymaa - https://freesound.org/s/734930/
-  "chain light solid rattle various rough and soft SM leash3.flac" di kyles - https://freesound.org/s/637356/
+trap_axe_01.ogg: la lama a pendolo che passa: aria smossa e il legno che geme
+  "Whoosh - Long Bamboo stick - Slow low - OS ST 2" di Sadiquecat - https://freesound.org/s/855719/
+  "Whoosh #1" di Kinoton - https://freesound.org/s/427823/
+  "Creaking Wood 1.wav" di Greg_Surr - https://freesound.org/s/590150/
+trap_axe_02.ogg: la lama a pendolo che passa: aria smossa e il legno che geme
+  "Whoosh - Long Bamboo stick - Slow low - OS ST 2" di Sadiquecat - https://freesound.org/s/855719/
+  "Whoosh #1" di Kinoton - https://freesound.org/s/427823/
+  "Creaking Wood 11.wav" di Greg_Surr - https://freesound.org/s/590148/
+trap_axe_03.ogg: la lama a pendolo che passa: aria smossa e il legno che geme
+  "Whoosh - Long Bamboo stick - Slow low - OS ST 2" di Sadiquecat - https://freesound.org/s/855719/
+  "Whoosh #1" di Kinoton - https://freesound.org/s/427823/
+  "Creaking Wood 8.wav" di Greg_Surr - https://freesound.org/s/590158/
 trap_fire.ogg: fuoco dal pavimento, 1,2 s pieni e si spegne
   "Foley_Object_Flame_Thrower_Loop_Stereo.wav" di Nox_Sound - https://freesound.org/s/563138/
   "Fire Burst Flash" di Za-Games - https://freesound.org/s/539972/
@@ -150,3 +150,21 @@ barrow_bed.ogg: aria di galleria a -4 semitoni, stanza della cripta di Magonza, 
   "AMBUndr_Subterranean Howling Wind Loop_KOLBYR_FREE SOUNDS" di KolbyRFX - https://freesound.org/s/852822/
   "02 Mainz Cathedral western crypt.wav" di blaukreuz - https://freesound.org/s/131107/
   "Deep rumbling drone" di xkeril - https://freesound.org/s/632682/
+trap_fire_01.ogg: vampata dal pavimento: si alza piano, 1,2 s, si spegne
+  "S31-09 Flare whoosh.wav" di craigsmith - https://freesound.org/s/675772/
+  "Combust.wav" di GrimGrum - https://freesound.org/s/412558/
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+trap_fire_02.ogg: vampata dal pavimento: si alza piano, 1,2 s, si spegne
+  "S31-09 Flare whoosh.wav" di craigsmith - https://freesound.org/s/675772/
+  "Combust.wav" di GrimGrum - https://freesound.org/s/412558/
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+trap_fire_03.ogg: vampata dal pavimento: si alza piano, 1,2 s, si spegne
+  "S31-09 Flare whoosh.wav" di craigsmith - https://freesound.org/s/675772/
+  "Combust.wav" di GrimGrum - https://freesound.org/s/412558/
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+brazier_light_01.ogg: un fuoco che prende: vampata corta, poi scoppietta
+  "Combust.wav" di GrimGrum - https://freesound.org/s/412558/
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+brazier_light_02.ogg: un fuoco che prende: vampata corta, poi scoppietta
+  "Combust.wav" di GrimGrum - https://freesound.org/s/412558/
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)

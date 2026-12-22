@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddp5yltba2r8p"
-path.s3tc="res://.godot/imported/ui_world_map_mask_v01.png-7cdd3742fa65c70b654f319c579949b7.s3tc.ctex"
-path.etc2="res://.godot/imported/ui_world_map_mask_v01.png-7cdd3742fa65c70b654f319c579949b7.etc2.ctex"
+uid="uid://b8frwyq864ifi"
+path.s3tc="res://.godot/imported/ground_grass_base_albedo_height_v02.png-ed9ae359b2be5de48b1655a9a124a5c7.s3tc.ctex"
+path.etc2="res://.godot/imported/ground_grass_base_albedo_height_v02.png-ed9ae359b2be5de48b1655a9a124a5c7.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/ui/world_map/ui_world_map_mask_v01.png"
-dest_files=["res://.godot/imported/ui_world_map_mask_v01.png-7cdd3742fa65c70b654f319c579949b7.s3tc.ctex", "res://.godot/imported/ui_world_map_mask_v01.png-7cdd3742fa65c70b654f319c579949b7.etc2.ctex"]
+source_file="res://assets/environment/ground/grass/ground_grass_base_albedo_height_v02.png"
+dest_files=["res://.godot/imported/ground_grass_base_albedo_height_v02.png-ed9ae359b2be5de48b1655a9a124a5c7.s3tc.ctex", "res://.godot/imported/ground_grass_base_albedo_height_v02.png-ed9ae359b2be5de48b1655a9a124a5c7.etc2.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

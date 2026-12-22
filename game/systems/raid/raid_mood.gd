@@ -10,17 +10,12 @@ const WAR_CRY := preload("res://game/world/enemies/sounds/war_horn.tres")
 const LAUGH := preload("res://game/world/enemies/sounds/raider_effort.tres")
 const STRUCK := preload("res://game/world/enemies/sounds/fire_burst.tres")
 const WON := preload("res://assets/third_party/freesound/progress/hearth_raise.ogg")   ## il fuoco che riprende forza
-const COLD_SUN := Color(0.72, 0.84, 1.0)       ## verso dove si sposta il sole…
-const COLD_AIR := Color(0.44, 0.55, 0.7)       ## …e la luce ambiente
-const COLD := 0.55                             ## di quanto
-const DIMMER := 0.8                            ## forza del sole durante l'assalto
 const DRUMS: PackedFloat32Array = [0.0, 0.15, 0.55, 1.0]   ## intensità dei tamburi: attesa e tre ondate
 
 @export var music: KingMusic
 
 var _torches: Array[Node3D] = []
 var _marks: Array[MapMarker] = []
-var _day := {}                                 ## luce della base com'era
 var _tween: Tween
 
 
@@ -102,19 +97,10 @@ func _cool(on: bool) -> void:
 	var ambience := get_tree().get_first_node_in_group(&"ambience")
 	if not ambience:
 		return
-	var sun: DirectionalLight3D = ambience.get_node(^"Sun")
-	var air: Environment = ambience.get_node(^"WorldEnvironment").environment
-	if on and _day.is_empty():
-		_day = {sun = sun.light_color, energy = sun.light_energy, air = air.ambient_light_color}
-	if _day.is_empty():
-		return
 	if _tween:
 		_tween.kill()
-	_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	var time := 4.0 if on else 3.0
-	_tween.tween_property(sun, ^"light_color", _day.sun.lerp(COLD_SUN, COLD) if on else _day.sun, time)
-	_tween.tween_property(sun, ^"light_energy", _day.energy * DIMMER if on else _day.energy, time)
-	_tween.tween_property(air, ^"ambient_light_color", _day.air.lerp(COLD_AIR, COLD) if on else _day.air, time)
+	_tween = create_tween().set_trans(Tween.TRANS_SINE)
+	_tween.tween_property(ambience, ^"chill", 1.0 if on else 0.0, 4.0 if on else 3.0)
 
 
 func _play(stream: AudioStream, at: Vector3, volume_db: float, pitch: float) -> void:

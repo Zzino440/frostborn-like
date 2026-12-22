@@ -9,6 +9,7 @@ uniform float outer = 54.0;      // qui è piena
 uniform float layer_alpha = 0.6;
 uniform sampler2D noise : repeat_enable, filter_linear;
 uniform float drift = 0.014;     // velocità con cui la nebbia scorre nella direzione del vento
+global uniform vec3 air_tint;    // l'aria di adesso (game/world/ambience/ambience.gd)
 global uniform vec2 wind_dir;    // game/world/ambience/wind.gd
 
 varying vec3 world_pos;
@@ -21,6 +22,6 @@ void fragment() {
 	float d = max(abs(world_pos.x), abs(world_pos.z));
 	float t = smoothstep(inner, outer, d);
 	float n = texture(noise, world_pos.xz * 0.025 + TIME * drift * wind_dir).r;
-	ALBEDO = fog_color.rgb;
+	ALBEDO = fog_color.rgb * pow(air_tint, vec3(2.2));   // lineare
 	ALPHA = clamp(t * (0.55 + 0.9 * n), 0.0, 1.0) * mix(layer_alpha, 1.0, smoothstep(outer, outer + 6.0, d));
 }

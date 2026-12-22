@@ -16,22 +16,21 @@ Riferimenti di **genere** (non da copiare): survival vichinghi per mobile in sti
 
 ### Direzione: il focolare contro il freddo
 
-Scelta dell'utente del 2026-12-22. **Solo decisa, non ancora nel gioco**: niente si applica senza il suo ok. Punto di partenza da migliorare: i 4 screenshot in `art/concept/style/focolare_contro_freddo/`, rifatti con `tools/godot/style_shot.gd` (`--style=1`, solo a runtime).
+Scelta dell'utente del 2026-12-22; costruita lo stesso giorno sulla branch `feature/direzione-artistica`, da confermare giocando. Come funziona nel gioco: `docs/world.md` → «Atmosfere» e «Neve». Foto di partenza in `art/concept/style/focolare_contro_freddo/`; foto di oggi con `tools/godot/style_shot.gd`.
 
 - **Idea**: la base è calda e sicura; più ci si allontana, più il mondo è freddo, spento e buio. Il caldo lo portano solo il fuoco, le torce e il PG: il colore ha un significato. Da Frostborn forme e leggibilità, da Diablo 4 luce e atmosfera.
 - **Fisso ovunque**: scala e dettaglio del terreno (texture più fitte e più morbide di oggi), forme, materiali, colori di base poco saturi, PG sempre leggibile e punto più caldo della scena, luce calda contro ombre fredde.
 - **Cambia con ora, meteo e zona**: solo luce e aria (sole, luce ambiente, nebbia, neve, pioggia). Le texture restano neutre: l'atmosfera non si dipinge nei colori.
 
-Proposte di Claude, da confermare provandole:
-- Poche atmosfere dalla stessa tavolozza: giorno coperto, tramonto, notte (blu e leggibile, mai nera), nevicata, bufera. Eventi: un solo colore fuori tavolozza (aurora verde, luna rossa).
-- Qualche momento di respiro (alba limpida, radura al sole), perché il freddo continuo non stanchi.
-
-Limiti noti della prova, da risolvere nella versione definitiva:
-- scurisce e raffredda direttamente terreno e piante: va spostato nella luce, o di notte diventa tutto nero;
-- l'alone caldo attorno al PG è fisso: deve seguire l'ora e calare sulla neve;
-- erba un po' slavata, felci troppo chiare che sembrano ritagliate, piante appoggiate sul terreno, PG da staccare di più dal suolo marrone del bosco;
-- mai provata con la neve, mai guardata nella base (il focolare deve essere il posto più bello), mai misurata sul telefono;
-- le macchie larghe del suolo vanno prese da una texture di rumore senza giunture: calcolate nello shader facevano vedere dei quadrati.
+Regole per tenerla coerente in ogni luogo (2026-12-22):
+- **Suolo calmo, figure leggibili**: il terreno ha poco contrasto (grana al 60%, saturazione 0,7) e macchie larghe e morbide prese da una texture senza giunture; mai rumore calcolato nello shader (si vedevano i quadrati).
+- **Verdi spenti, legno morto grigio**: una sola tavola di tinte per tutte le piante, `TINTS` in `tools/godot/import_vegetation.gd`; una pianta nuova si aggiunge lì, non si ritinge zona per zona.
+- **Misure delle piante rispetto al PG (1,85 m)**: felci al ginocchio, cespugli alla coscia-vita (0,75–1,5 m), cespuglio di bacche alla vita, ciuffo di fibre sotto la vita (~0,9 m), funghi alla caviglia (~0,2–0,3 m).
+- **Ogni cosa tocca terra**: felci e piante si scuriscono al piede (`foot` in `wind_sway.gdshaderinc`), gli oggetti bassi seguono la pendenza e affondano di quanto sporgono (`Ground.lie`, `Ground.overhang_box`).
+- **La neve ricopre, non colora**: si posa a strati sopra il suolo, dove ha un motivo per stare (contro le rocce, sottovento, poca sotto le chiome).
+- **Il caldo sta vicino al fuoco**: anche nei tumuli la luce delle torce si spegne verso il grigio della pietra; mai una stanza tutta arancione, il PG in cuoio ci si perde. Nessuno è una sagoma nera: i vestiti scuri si schiariscono con la tinta (`wear_tint` sopra 1).
+- **Tinte di zona leggere**: `ground_tint` corregge il suolo, non lo colora (la Gola era arancione acceso).
+- **Atmosfere dalla stessa tavolozza**: coperto, tramonto, notte (blu e leggibile, mai nera), nevicata, bufera. Eventi futuri: un solo colore fuori tavolozza (aurora verde, luna rossa) e qualche momento di respiro (alba limpida, radura al sole).
 
 ## Prompt — blocchi fissi
 
@@ -340,3 +339,5 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 - 2026-12-08 — prima icona (lancia): set fisso in `tools/blender/render_icon.py`; senza contorno scuro (provato con contorno 3 px, l'utente ha scelto senza).
 - 2026-12-17 — kit UI: pulsante rosso `DangerButton`, riquadro d'avviso `WarnPanel` e pallino della selezione multipla, per distruggere oggetti nello Zaino (`docs/ui.md` → «Distruggere oggetti nello Zaino»).
 - 2026-12-08 — kit UI: direzione D «Moderna, vetro scuro» (sezione "Interfaccia"). Scartate legno e ferro, cuoio e pergamena, pietra runica: l'utente le trovava "di vecchio", voleva un look moderno come quello dei survival mobile recenti. Accento ambra.
+- 2026-12-22 — «il focolare contro il freddo» costruita: atmosfere come dati, neve a strati, texture v02 di erba e sottobosco, tavola di tinte unica e misure delle piante (sezione «Direzione»). Motivo: l'utente trovava il gioco «amatoriale» e voleva un contesto coerente in ogni luogo.
+- 2026-12-22 — mappa del mondo non più pastello: fredda e spenta come le terre, con l'accampamento unico punto caldo (scelta dell'utente). Nello stesso giro: luce dei tumuli meno arancione, guardie, predoni e bauli schiariti, cristalli della conca di ghiaccio dimezzati.

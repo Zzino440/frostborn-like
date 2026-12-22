@@ -34,12 +34,12 @@ def lerp(a, b, t): return a + (b - a) * np.clip(t, 0, 1)[..., None]
 ring = np.sqrt((mx / 40) ** 2 + (mz / 32) ** 2) / 0.85 + (noise(220, 1) - 0.5) * 0.3
 
 MEADOW, MEADOW2, DRY, EARTH, GRAVEL, DARKROCK, FROST, SNOW, FOREST, DARKFOREST = map(c, [
-    "#94ad52", "#77a04c", "#bba966", "#ad8a5a", "#a3a7a6", "#868d99", "#c6d3dc", "#f0f5f8", "#5a8c44", "#4a7840"])
+    "#6a7355", "#58674c", "#7d7a64", "#716655", "#83888a", "#636b75", "#a9b6c1", "#ccd6df", "#46583c", "#35473a"])
 
 # campiture grandi, poche, morbide
 img = lerp(MEADOW, MEADOW2, sstep(0.35, 0.65, noise(260, 2)))
-img = lerp(img, c("#b4b860"), sstep(0.55, 0.75, noise(150, 6)) * 0.7)     # chiazze più chiare e calde
-img = lerp(img, c("#6a9a4c"), sstep(0.58, 0.8, noise(120, 7)) * 0.6)      # chiazze più fresche
+img = lerp(img, c("#77785a"), sstep(0.55, 0.75, noise(150, 6)) * 0.7)     # chiazze più chiare e calde
+img = lerp(img, c("#546547"), sstep(0.58, 0.8, noise(120, 7)) * 0.6)      # chiazze più fresche
 img = lerp(img, DRY, sstep(0.45, 0.7, ring) * 0.8 * sstep(0.3, 0.6, noise(200, 3)))
 img = lerp(img, EARTH, sstep(0.62, 0.8, ring) * sstep(0.35, 0.6, noise(240, 4)) * 0.5)
 img = lerp(img, FROST, sstep(0.82, 1.0, ring))
@@ -61,6 +61,7 @@ def blob(x, z, r, col, seed, mask=None, amount=1.0, edge=0.5):
 
 
 blob(0, 0, 7, MEADOW, 10)                                         # base: prato aperto
+m_dirt += blob(0.6, 0.6, 3.6, c("#80684a"), 20, amount=0.8) * 0.8      # terra battuta attorno alla casa e al fuoco
 blob(12, -7, 6.5, FOREST, 11, m_forest)                           # bosco di pini
 blob(-12, -6, 6, GRAVEL, 12, m_rock, amount=0.8)                  # pietraia
 blob(20, 12, 7, DARKFOREST, 13, m_forest)                         # bosco cupo
@@ -162,7 +163,7 @@ water = water.filter(ImageFilter.GaussianBlur(1.4))
 a = np.asarray(im, float)
 p = np.asarray(paths, float)[..., None] / 255
 wa = np.asarray(water, float) / 255
-a = a * (1 - p * 0.8) + c("#9b8459") * p * 0.8   # terra chiara e poco satura, il resto lo dà la grana della terra
+a = a * (1 - p * 0.8) + c("#77664b") * p * 0.8   # terra chiara e poco satura, il resto lo dà la grana della terra
 shore = np.asarray(water.filter(ImageFilter.GaussianBlur(5)), float)[..., None] / 255
 a = a * (1 - shore * 0.25) + c("#6f6a4a") * shore * 0.25          # riva più scura e umida
 a = lerp(a, c("#5f8fa0"), wa)

@@ -17,7 +17,7 @@ const EMBERS_SHADER := preload("res://game/systems/crafting/forge_embers.gdshade
 const FLAME: PackedFloat32Array = [0.0, 0.6, 0.88, 1.15, 1.35, 1.42, 1.5, 1.65]
 const LOGS: PackedFloat32Array = [1.0, 0.72, 0.88, 1.0, 1.18, 1.22, 1.25, 1.25]   ## la catasta cresce col fuoco
 const ENERGY: PackedFloat32Array = [0.0, 1.0, 1.4, 1.8, 2.1, 2.3, 2.5, 3.0]
-const RANGE: PackedFloat32Array = [1.0, 3.2, 3.8, 4.4, 5.0, 5.4, 5.8, 6.6]
+const RANGE: PackedFloat32Array = [1.0, 5.0, 5.8, 6.6, 7.5, 8.2, 9.0, 10.5]
 const HEAT: PackedFloat32Array = [0.0, 0.25, 0.35, 0.75, 0.8, 0.85, 0.9, 1.0]   ## legna che arde da dentro
 const VOLUME: PackedFloat32Array = [-60.0, -10.0, -8.0, -6.5, -5.5, -5.0, -4.5, -3.0]
 const LAST := 7
@@ -59,6 +59,7 @@ var _flinch := 0.0                         ## 1 appena colpito, cala a 0 in FLIN
 var _swell := 0.0                          ## 1 appena salito, cala a 0 in SWELL_TIME
 var _near := 0.0                           ## da quanto il PG è lì accanto (s)
 var _player: Node3D
+var _ambience: Node                        ## la sua `fire`: di notte e col brutto tempo il fuoco conta di più
 
 
 func _ready() -> void:
@@ -79,6 +80,7 @@ func _ready() -> void:
 	tick.autostart = true
 	tick.timeout.connect(_on_tick)
 	add_child(tick)
+	_ambience = get_tree().get_first_node_in_group(&"ambience")
 	_sync()
 
 
@@ -120,7 +122,7 @@ func _sync() -> void:
 	sparks.emitting = _stage >= 3
 	smoke.emitting = _stage >= 4
 	light.omni_range = RANGE[_stage]
-	light.light_color = Color(1.0, 0.72, 0.5) if _stage >= 7 else Color(1.0, 0.55, 0.22)
+	light.light_color = Color(1.0, 0.64, 0.36) if _stage >= 7 else Color(1.0, 0.62, 0.26)
 	fire_sound.volume_db = VOLUME[_stage]
 	if lit and not fire_sound.playing:
 		fire_sound.play(randf() * fire_sound.stream.get_length())
@@ -147,7 +149,7 @@ func _apply() -> void:
 	core.set_instance_shader_parameter(&"intensity", 1.15 * boost)
 	logs.set_instance_shader_parameter(&"heat", minf(HEAT[_stage] * flicker * boost, 1.3))
 	embers.set_instance_shader_parameter(&"intensity", (0.55 if _stage < 3 else 0.95) * flicker * boost)
-	light.light_energy = ENERGY[_stage] * flicker * boost * boost
+	light.light_energy = ENERGY[_stage] * flicker * boost * boost * (_ambience.fire if _ambience else 1.0)
 
 
 func _on_tick() -> void:

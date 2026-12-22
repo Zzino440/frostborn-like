@@ -49,7 +49,7 @@ def steps():
                 x = room(x, *where)
             f = out / f"footstep_{name}_{i + 1:02d}.ogg"
             save(x, f, lufs, note, tail=34, passes=4)
-            files.append(str(f.relative_to(ROOT)))
+            files.append(f.relative_to(ROOT).as_posix())
         bank(f"game/player/footstep_{name}.tres", files, 1.08, 2.0)
     licence(out, "tools/audio/build_places_sounds.py")
 

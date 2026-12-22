@@ -1,9 +1,10 @@
-// Resa pastello di pini e rocce sul plastico (solo mappa del mondo; nel gioco restano i loro materiali).
+// Resa di pini, rocce e casa sul plastico (solo mappa del mondo; nel gioco restano i loro materiali). Dal 2026-12-22 fredda e spenta
+// come le terre (style-guide → «Direzione»), non più pastello: il nome del file è rimasto.
 // Toni scuri schiariti (gamma) senza perdere la tinta, luce che «avvolge» (lato in ombra non nero), ombre schiarite e azzurrine.
-uniform float pastel_lift : hint_range(0.5, 1.0) = 0.8;   // gamma: sotto 1 schiarisce i toni scuri tenendo la tinta
-uniform float pastel_sat : hint_range(0.0, 1.5) = 0.95;
-uniform float wrap : hint_range(0.0, 1.0) = 0.35;           // luce che gira oltre il bordo in ombra
-uniform float shadow_floor : hint_range(0.0, 1.0) = 0.4;    // luce che resta nelle ombre portate
+uniform float pastel_lift : hint_range(0.5, 1.0) = 0.9;   // gamma: sotto 1 schiarisce i toni scuri tenendo la tinta
+uniform float pastel_sat : hint_range(0.0, 1.5) = 0.8;
+uniform float wrap : hint_range(0.0, 1.0) = 0.25;           // luce che gira oltre il bordo in ombra
+uniform float shadow_floor : hint_range(0.0, 1.0) = 0.25;   // luce che resta nelle ombre portate
 uniform vec3 shadow_tint : source_color = vec3(0.72, 0.8, 0.98);
 
 vec3 pastel(vec3 c) {

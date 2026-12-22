@@ -75,6 +75,7 @@ green_share = 0.45
 tree_chance = 0.7
 rocks = 19
 rock_tint = Color(1.0, 0.84, 0.7, 1)
+ground_tint = Color(0.8, 0.94, 1.15, 1)
 ore_rocks = Array[PackedScene]([ExtResource("e26"), ExtResource("e27")])
 ore_counts = Array[Vector2i]([Vector2i(3, 4), Vector2i(1, 2)])
 pickups = 14

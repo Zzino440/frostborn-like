@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="frostborn-like"
-config/version="0.2.0"
+config/version="0.3.0"
 run/main_scene="res://game/main/title/title_screen.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
@@ -103,4 +103,8 @@ player_pos={
 snow_amount={
 "type": "float",
 "value": 0.0
+}
+air_tint={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
 }

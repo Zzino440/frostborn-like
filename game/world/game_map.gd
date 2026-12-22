@@ -12,6 +12,8 @@ extends Node3D
 signal exit_reached
 
 const TERRAIN_SHADER := preload("res://game/world/terrain/terrain_light.gdshader")
+const GROUND_DRIFT := preload("res://assets/environment/ground/snow/ground_drift_v01.png")
+const SNOW_DETAIL := preload("res://assets/environment/ground/snow/ground_snow_base_detail_v01.png")
 
 @export var persistent := false
 @export var map_id := &"base"
@@ -42,6 +44,8 @@ func _ready() -> void:
 	if terrain:
 		terrain.material.shader_override = TERRAIN_SHADER
 		terrain.material.shader_override_enabled = true
+		terrain.material.set_shader_param(&"drift_map", GROUND_DRIFT)
+		terrain.material.set_shader_param(&"snow_detail", SNOW_DETAIL)
 	if has_node(^"MapEdge"):
 		$MapEdge.exit_reached.connect(func(_body: Node3D) -> void: exit_reached.emit())
 	if persistent:   # dopo i _ready dei figli: Deposit ha già scelto rotazione e tinta, BasePlot ha messo i pezzi
@@ -51,6 +55,12 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if persistent:
 		SaveGame.unregister_map(map_id)
+
+
+## La neve attorno agli oggetti, quando sono tutti al loro posto.
+func lay_snow() -> void:
+	if terrain:
+		SnowLay.paint(self, terrain.data, $MapEdge.fog_full)
 
 
 ## Mette il personaggio al punto di partenza e fa seguire a lui la collisione del terreno.

@@ -86,7 +86,7 @@ shape = SubResource("s6")
 transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0.35, 0, 0.15)
 
 [node name="Log1" parent="." instance=ExtResource("e5")]
-transform = Transform3D(0.29107, 0, 0.54743, 0, 0.62, -0, -0.54743, 0, 0.29107, 1.75, 0.12, 0.95)
+transform = Transform3D(0.29107, 0, 0.54743, 0, 0.62, -0, -0.54743, 0, 0.29107, 1.75, -0.02, 0.95)
 
 [node name="Banner1" parent="." instance=ExtResource("e6")]
 transform = Transform3D(0.95106, 0, 0.30902, 0, 1, -0, -0.30902, 0, 0.95106, -4, 0, 1.2)

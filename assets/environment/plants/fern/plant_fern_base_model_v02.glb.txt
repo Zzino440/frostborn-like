@@ -1,0 +1,7 @@
+origine: stessa texture della v01, art/concept/environment/plants/fern/plant_fern_frond_texture_v01.png
+tecnica: 14 fronde a cards in due giri (9 fuori che ricadono fino a terra, 5 dentro più dritte), già fogliate da terra, Blender headless:
+  tools/blender/make_plant_cards.py --kind fern --tex <percorso assoluto della texture> --seed 5 (height 0.45, sat 1.7, gain 0.85)
+risultato: 112 tris, 1 texture 512 con alpha a ritaglio, 1,04 x 0,98 x 0,46 m, 0,23 MB
+perché: la v01 cominciava a fogliare a 10-15 cm da terra su gambi che dalla camera sparivano: sembrava sospesa, con l'ombra staccata
+materiale nel gioco: plant_fern_material.tres (ritaglio 0,7: con 0,5 da lontano le foglioline si fondono in una foglia piena)
+import: import_script = tools/godot/import_vegetation.gd

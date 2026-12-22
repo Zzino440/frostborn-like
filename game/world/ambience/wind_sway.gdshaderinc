@@ -15,13 +15,16 @@ uniform float bend = 0.06;           // piegamento: spostamento della cima per m
 uniform float flutter = 0.0;         // fremito delle fronde in metri (0 = corteccia, legno)
 uniform float push = 0.0;            // piante basse: quanto si scostano al passaggio del PG (metri in cima, 0 = niente)
 uniform float push_radius = 0.8;
+uniform float foot = 0.35;           // altezza in metri dell'ombra al piede: la pianta esce dal suolo, non ci sta appoggiata (0 = niente)
 
 #include "res://game/world/ambience/snow.gdshaderinc"
 varying float snow_up;
+varying float foot_h;
 
 instance uniform float wind_weight = 1.0;   // 1 = normale, meno = più rigida, 0 = ferma (albero a terra, ceppo)
 
 void vertex() {
+	foot_h = (VERTEX.y - base_y) * length(MODEL_MATRIX[1].xyz);
 	// origine dell'istanza (nel MultiMesh di Terrain3D è il ciuffo, non la cella: NODE_POSITION_WORLD sarebbe la cella)
 	vec3 origin = MODEL_MATRIX[3].xyz;
 	float phase = dot(origin.xz, vec2(0.37, 0.21));

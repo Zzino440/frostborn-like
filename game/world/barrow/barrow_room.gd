@@ -27,7 +27,6 @@ const SIDE := "G+&"
 const VEIL := 0.45                     ## secondi dalla spinta a quando si vede oltre l'architrave
 const GROUPS: Array[StringName] = [Targeting.GROUP, LootContainer.GROUP, MapMarker.GROUP]     ## quello che il giocatore può trovare
 const CAP := -0.6                      ## altezza della terra nera attorno alla stanza
-const POST := 10000.0                  ## (UV2) colonna: si dissolve solo se copre il PG
 const ALWAYS := 5000.0                 ## (UV2) sempre basso; col meno, sempre intero
 const SINK := Vector2(0.0, 0.5)        ## un muro a nord si abbassa quando il PG è già sulla soglia, non quando l'ha passata
 const LANDING := 2.4                   ## altezza del pianerottolo della scala d'ingresso
@@ -203,7 +202,7 @@ func add_piece(piece: String, where: Vector3, turn := 0.0, iron := false, size :
 	elif absf(turn) == 90.0 and _faces_south(piece):
 		mesh = pinned(mesh, _side_pin(where))
 	elif piece.begins_with("pillar"):
-		mesh = pinned(mesh, Vector2(where.x, where.z + POST))
+		mesh = pinned(mesh, Vector2(where.x, -ALWAYS))      # resta intera: dietro si vede la sagoma del PG, come dietro gli alberi
 	elif piece in ["door_frame", "wall_corner"]:
 		mesh = pinned(mesh, Vector2(where.x, where.z))
 	elif piece == "coals":
@@ -654,7 +653,7 @@ func _reveal() -> void:
 
 ## Un fuoco spento prende: fiamma e luce salgono insieme.
 func light_flame(i: int, power: float) -> void:
-	BarrowKit.sound(self, BarrowKit.IGNITE, to_global(torches[i]), -1.0, randf_range(0.9, 1.1))
+	BarrowKit.sound(self, BarrowKit.IGNITE, to_global(torches[i]), -3.0, randf_range(0.9, 1.1))
 	var grow := create_tween()
 	grow.tween_method(func(v: float) -> void:
 			air.set_level(flames[i], v)
@@ -703,7 +702,7 @@ func light_up_from(point: Vector3, seconds: float) -> void:
 	for n in mini(order.size(), 3):            # si sentono i primi, gli altri si vedono e basta
 		get_tree().create_timer(seconds * (0.15 + 0.7 * order[n] / far), false).timeout.connect(func() -> void:
 				if is_inside_tree():
-					BarrowKit.sound(get_parent(), BarrowKit.IGNITE, point, -5.0 - 3.0 * n, 0.9 + 0.12 * n))
+					BarrowKit.sound(get_parent(), BarrowKit.IGNITE, point, -6.0 - 3.0 * n, 0.9 + 0.12 * n))
 
 
 ## Corpi, bauli e fili di luce sotto le porte non passano dallo shader della pietra: nel buio pieno galleggerebbero.

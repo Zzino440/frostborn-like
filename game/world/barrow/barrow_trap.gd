@@ -6,6 +6,8 @@ extends Node3D
 const SHARE := 0.17                    ## quota della vita massima tolta al PG
 const ENEMY_SHARE := 0.45              ## quota tolta a un nemico (i re la sentono appena)
 
+const HEARD := 9.0                     ## metri dal PG oltre i quali una trappola non si sente
+
 var room: BarrowRoom
 var player: Node3D
 
@@ -31,6 +33,13 @@ func strike_foes(test: Callable, from: Vector3) -> void:
 	for enemy: Node3D in get_tree().get_nodes_in_group(Targeting.GROUP):
 		if test.call(enemy):
 			hurt(enemy, from)
+
+
+## Quanti dB togliere al suono di una trappola in `at`; -INF = non farla suonare. La distanza è dal PG: Godot ascolta dalla camera,
+## a 12,5 m da lui, e da lì una trappola accanto e una in fondo al corridoio hanno quasi lo stesso volume.
+func hush(at: Vector3) -> float:
+	var away := flat(player.global_position, at) if player else INF
+	return -16.0 * away / HEARD if away < HEARD else -INF
 
 
 static func flat(a: Vector3, b: Vector3) -> float:

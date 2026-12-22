@@ -65,6 +65,8 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - **Stazione che lavora da sola** (fucina, 2026-12-18, `build_forge_sounds.py`): loop 3D che segue lo stato (volume col calore, `play()` da un punto a caso, `loop=true` nel `.ogg.import` e reimport), eventi a caso mentre lavora (mantice ogni 4–8 s, legato a un guizzo visivo) e un suono sul segnale del risultato (`produced`), zittito finché il pezzo non ha fatto il primo `_sync` (altrimenti suona per le fusioni finite a base scarica). Suono di lavoro diverso per stazione: `work_sound` / `work_beat` sulla stazione, il pannello li prende in `use_station`. Se l'utente dice «vedi tu», criteri scritti in testa allo script di build.
 
 ## Problemi noti
+- Suoni che si ripetono (trappole, macchine): l'ascoltatore è la camera, a 12,5 m dal PG, e con `unit_size` 6–7 il volume quasi non cala con la distanza. Misura la distanza dal PG e togli dB da lì, con un limite oltre cui non suona (`BarrowTrap.hush`).
+- Randomizer con le barre rovesciate (`res://assets\third_party…`, «non-existent resource») se lo script gira su Windows: i percorsi vanno presi con `as_posix()`, non `str()`.
 - Ricontrollo a freddo di 248 suoni montati di notte (2026-12-22), cosa era sfuggito alle misure del montaggio:
   - **coda tagliata viva** (porta di pietra, corno, risonanze): lo sfumo di `save()` è di 0,02 s; dove il suono si ferma ancora sopra -35 dB dal picco si allunga con `end=0.4…1.4`;
   - **fischio fisso** del cardine (1,5 kHz, 44% dell'energia della grata): nello spettro è una riga dritta; si toglie con `hush` sulla fondamentale e le armoniche;

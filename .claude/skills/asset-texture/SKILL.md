@@ -45,6 +45,8 @@ Mostra albedo ripetuta 3×3 + le 4 mappe affiancate e chiedi l'approvazione. **N
 5. Mostra lo screenshot e aggiorna "Stato del lavoro" in CLAUDE.md. Per giudicare scala e ripetizione all'altezza del personaggio, l'utente può camminarci sopra in `playground/sandbox/sandbox.tscn` (F6): usa lo stesso `game/world/terrain/terrain_assets.tres` e gli stessi dati, non serve aggiungere nulla.
 
 ## Problemi noti
+- **Neve** (2026-12-22): non è una texture della lista, è uno strato dello shader (`docs/world.md` → «Neve»). Da una texture di neve approvata, `comfy/tools/snow_maps.py` ricava cumuli (`ground_drift`) e grana (`ground_snow_base_detail`).
+- **Texture sostituita o aggiunta**: aggiornare anche `GROUND_MEAN` in `terrain_light.gdshader` (colore medio **lineare** di ogni texture, stesso ordine): lo shader ci attenua il contrasto, e un valore vecchio tinge il suolo.
 - **Texture nuova che nel gioco non si vede** (nell'editor sì): in gioco il terreno usa `game/world/terrain/terrain_light.gdshader`, che legge solo le texture 0–4 (`tw[5]`, i due `min(…, 4)` e `for (int id = 0; id < 5; id++)` nel fragment; da 3 a 5 il 2026-12-18 per ghiaia e roccia). Per una sesta alzare il limite e rimisurare sul telefono (skill `prestazioni-telefono`); regole in `docs/world.md` → «Shader del terreno nel gioco».
 - Klein Edit **non** toglie le giunture (la linea resta e i colori si spostano a bande): usare `tile.py`.
 - `tile.py` sfuma la croce centrale: va bene per superfici uniformi; con elementi grandi (pietre grosse, radici) può mostrare doppi contorni → scegliere un candidato più fine o rigenerare.

@@ -253,6 +253,21 @@ Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive n
 - **Vale per tutto il gioco**: ogni nemico portava sempre addosso il lampo del colpo, trasparente, e si disegnava due volte. Ora `enemy.gd` lo mette solo mentre si vede: sala dei pilastri del Senza Nome da 119 a 77 draw call.
 - **60 FPS nei tumuli** (Impostazioni, acceso di base): sottoterra il limite passa a 60 e torna quello scelto quando si esce (`Settings.set_underground`). Che il telefono li tenga è da misurare.
 
+## Atmosfere, neve e terreno nuovo (2026-12-22, su PC, **mai misurati sul telefono**)
+Confronto relativo a qualità Media, 1608×720, mediana GPU di 240 fotogrammi (su PC i numeri assoluti non dicono niente del telefono):
+
+| Prova | Base | Bosco di pini |
+|---|---|---|
+| Giorno, terreno nuovo / vecchio | 0,276 / 0,271 (+2%) | 0,256 / 0,252 (+2%) |
+| Giorno, chiarore del PG acceso / spento | 0,276 / 0,256 (+8%) | 0,256 / 0,240 (+7%) |
+| Nevicata, terreno nuovo / vecchio | 0,281 / 0,277 (+1%) | 0,265 / 0,258 (+3%) |
+| Bufera (ombre spente) | 0,175 (−36%) | 0,173 (−32%) |
+
+- Per questo il chiarore del PG è **spento di giorno e nella nevicata**: resta di notte.
+- Dove la neve copre, lo shader salta le texture del suolo.
+- `SnowLay` al caricamento: 41 ms nel bosco, 96 ms nella base.
+- Da misurare sul telefono prima di unire a `main`: il bosco è già a 52–56 FPS, il margine è quasi nullo.
+
 ## Da decidere
 
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.

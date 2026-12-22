@@ -17,7 +17,7 @@ L = lambda x, db=-20.0: level(x, db)
 def out(group, i, x, lufs, note, **kw):
     f = OUT / (f"{group}_{i:02d}.ogg" if i else f"{group}.ogg")
     save(x, f, lufs, note, **kw)
-    names.setdefault(group, []).append(str(f.relative_to(ROOT)))
+    names.setdefault(group, []).append(f.relative_to(ROOT).as_posix())
 
 
 voice = lambda a, d, st=-2.0, i=0.05, o=0.4: fade(rec(KARG, a, d, st, af="highpass=f=60"), i, o)

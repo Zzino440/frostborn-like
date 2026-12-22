@@ -3,7 +3,7 @@ shader_type spatial;
 // - la trama si proietta dal mondo, sulla faccia che guarda il pezzo;
 // - le torce ferme sono già cotte in due mappe viste dall'alto (BarrowLight): qui si leggono e basta, quante che siano;
 // - per vertice restano solo l'alone del PG e al massimo tre fuochi che cambiano (trappole, bracieri che prendono);
-// - tutto quello che sta fra la camera e il PG si dissolve da solo, e ne resta il piede: il PG non resta mai nascosto da un muro;
+// - i muri fra la camera e il PG si dissolvono da soli e ne resta il piede; le colonne restano intere (dietro c'è la sagoma del PG);
 // - foschia bassa, umido, gelo e fuliggine stanno qui dentro: nessuno strato trasparente sopra il pavimento.
 // Colori dei vertici dal kit (make_barrow_kit.py): R luce nella fessura, G tinta del blocco, B terra,
 // A quando sta davanti al PG: 1 si abbassa, 0,5 resta com'è, 0 sparisce sotto il pavimento.
@@ -33,7 +33,7 @@ uniform float gloss = 0.0;                             // ferro: riflette anche 
 uniform vec3 torch_color : source_color = vec3(1.0, 0.56, 0.24);
 uniform vec3 king_color : source_color = vec3(1.0, 0.56, 0.24);      // il fuoco della sala del re
 uniform float king_from = -100000.0;                   // z da cui comincia, verso nord
-uniform vec3 hand_color : source_color = vec3(1.0, 0.72, 0.45);
+uniform vec3 hand_color : source_color = vec3(0.92, 0.82, 0.7);
 uniform float hand_light = 0.4;
 uniform vec3 ambient_color : source_color = vec3(0.16, 0.20, 0.28);
 uniform vec3 shaft_color : source_color = vec3(0.55, 0.70, 1.0);
@@ -75,13 +75,9 @@ void vertex() {
 	vec3 n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float cuts = abs(COLOR.a - 0.5) > 0.25 ? 1.0 : 0.0;
 	float limit = COLOR.a < 0.25 ? -0.3 : UV.y > 0.5 && !atlas ? 0.05 : cut_height;
-	bool post = UV2.y > 8000.0;                                             // colonna: sparisce solo se sta proprio davanti al PG
-	vec2 pin = UV2 == vec2(0.0) ? world.xz : (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y - (post ? 10000.0 : 0.0), 1.0)).xz;
+	vec2 pin = UV2 == vec2(0.0) ? world.xz : (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).xz;
 	vec2 off = pin - player_pos.xz;
 	float near = smoothstep(0.25, 0.75, off.y) * cuts;
-	if (post) {
-		near *= (1.0 - smoothstep(3.2, 3.7, off.y)) * (1.0 - smoothstep(1.2, 1.7, abs(off.x)));
-	}
 	// si dissolve a puntini (fragment) senza muoversi; la cima si abbassa solo quando ormai non si vede più: mai pietre schiacciate
 	v_gone = vec2(near, limit);
 	float y = near > 0.995 ? min(world.y, limit + max(world.y - limit, 0.0) * 0.003) : world.y;    // non proprio in piano: le facce schiacciate si litigavano a righe
@@ -182,7 +178,9 @@ void fragment() {
 	vec3 static_way = vec3(way.x, mix(clamp(-drop, -0.8, 0.8), 0.75, up), way.y) + v_normal * (0.3 * (1.0 - up));    // radente sul muro
 	vec3 dir = normalize(static_way * (power + 0.02) + v_dir);
 	float face = 0.42 + 0.78 * max(dot(n, dir), 0.0);
-	vec3 warm = v_fire.rgb * mix(mix(vec3(0.7), v_fire.rgb, 0.75), vec3(1.0), clamp(power * 0.8, 0.0, 1.0)) * power;     // lontano dal fuoco il colore si fa più cupo
+	// il colore del fuoco sta vicino al fuoco: più in là la luce si spegne verso il grigio della pietra, e il PG in cuoio stacca dal pavimento
+	vec3 faded = mix(v_fire.rgb, vec3(dot(v_fire.rgb, vec3(0.3, 0.59, 0.11))), 0.75) * vec3(0.72, 0.78, 0.88);
+	vec3 warm = mix(faded, v_fire.rgb, smoothstep(0.5, 1.3, power)) * power;
 	vec3 light = (warm + v_light) * face;
 	vec3 other = shaft_color * max(way.b, 0.0) + glim_color * max(-way.b, 0.0) * v_mix.y;      // luna, o lumini (con il meno)
 	light += other * (0.35 + 0.65 * max(n.y, 0.0));

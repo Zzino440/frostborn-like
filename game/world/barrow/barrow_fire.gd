@@ -49,7 +49,12 @@ func _physics_process(delta: float) -> void:
 	room.powers[_light] = burn * 3.2 + heat * 0.5
 	if burn > 0.4 and not _burnt:
 		_burnt = true
-		_roar.play()
+		var nearest := -INF
+		for vent in vents:
+			nearest = maxf(nearest, hush(vent))
+		if nearest > -INF:
+			_roar.volume_db = nearest - 4.0
+			_roar.play()
 		strike(_inside, global_position)
 	elif burn > 0.4 and player and _inside(player) and fmod(t, 0.6) < delta:
 		hurt(player, global_position)   # chi ci resta dentro continua a bruciare

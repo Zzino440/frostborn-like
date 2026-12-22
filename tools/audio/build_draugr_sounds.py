@@ -28,7 +28,7 @@ names: dict[str, list[str]] = {}
 def out(group, i, x, lufs, note, **kw):
     f = OUT / f"{group}_{i:02d}.ogg"
     save(x, f, lufs, note, **kw)
-    names.setdefault(group, []).append(str(f.relative_to(ROOT)))
+    names.setdefault(group, []).append(f.relative_to(ROOT).as_posix())
 
 
 def rasp(a, d, st=-2.0):

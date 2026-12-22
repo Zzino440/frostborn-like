@@ -6,11 +6,15 @@ render_mode cull_disabled;
 
 void fragment() {
 	vec4 c = texture(albedo_tex, UV) * albedo * COLOR;   // COLOR = tinta dell'istanza (felci: ZoneProps.fern_tint), bianco per le altre piante
-	ALBEDO = snow_on(c.rgb, snow_up, c.g);
+	ALBEDO = mix(c.rgb, snow_on(c.rgb, snow_up, c.g * 1.6), height < 1.5 ? 0.45 : 0.72);   // le fronde si scrollano: il verde si vede sempre, di più nelle piante basse
 	// con cull_disabled Godot ribalta la normale sulle facce viste da dietro: le fronde hanno normali
 	// fatte apposta verso l'esterno della chioma, ribaltate uscivano scure o chiare a caso
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	ROUGHNESS = roughness_value;
+	if (foot > 0.0) {
+		AO = mix(0.35, 1.0, smoothstep(0.0, foot, foot_h));
+		AO_LIGHT_AFFECT = 0.4;
+	}
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
 }

@@ -2,6 +2,15 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.3.0 (2026-12-22, `develop`)
+
+Direzione artistica «il focolare contro il freddo», da confermare giocando; da misurare sul telefono prima di `main`.
+- Atmosfere: coperto, tramonto, notte, nevicata e bufera, provabili dal menu Cheat → Grafica.
+- Neve a strati che ricopre suolo, piante e oggetti.
+- Suolo: texture nuove di erba e sottobosco, bordi ondulati, niente più tagli dritti; felci nuove, piante con tinte e misure coerenti.
+- Dungeon: dietro le colonne si vede la sagoma del PG; trappole più basse, che si sentono solo da vicino, con suoni nuovi.
+- Audio: meno cambi di volume durante il gioco, contro un crash raro (`SoundKeeper`).
+
 ## v0.2.0 (2026-12-22, `develop`)
 
 Lavoro di Claude in autonomia, da giocare e confermare (`TODO.md` → «Dopo la notte del 2026-12-22»).
