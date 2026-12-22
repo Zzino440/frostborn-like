@@ -271,6 +271,7 @@ void vertex() {
 // Fragment: 5 texture fisse (erba 0, terra 1, sottobosco 2, ghiaia 3, roccia 4), una lettura per ognuna presente
 ////////////////////////
 
+#include "res://game/world/ambience/snow.gdshaderinc"
 group_uniforms mobile;
 uniform bool auto_shader = false; // come Terrain3DMaterial.auto_shader_enabled: spento, il bit "auto" del control map si ignora
 uniform bool normal_maps = false;   // −1,6 ms sul telefono, a vista uguale (docs/optimization.md)
@@ -357,6 +358,9 @@ void fragment() {
 	if (cloud_strength > 0.0) {
 		float cloud = texture(cloud_map, (v_vertex.xz - cloud_offset) / cloud_period).r;
 		ALBEDO = mix(ALBEDO, cloud_color, cloud * cloud_strength);
+	}
+	if (snow_amount > 0.0) {
+		ALBEDO = snow_on(ALBEDO, v_normal.y, albedo_height.a * inv_total);
 	}
 	if (normal_maps) {
 		normal_rough *= inv_total;

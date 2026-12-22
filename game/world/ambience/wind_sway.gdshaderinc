@@ -16,6 +16,9 @@ uniform float flutter = 0.0;         // fremito delle fronde in metri (0 = corte
 uniform float push = 0.0;            // piante basse: quanto si scostano al passaggio del PG (metri in cima, 0 = niente)
 uniform float push_radius = 0.8;
 
+#include "res://game/world/ambience/snow.gdshaderinc"
+varying float snow_up;
+
 instance uniform float wind_weight = 1.0;   // 1 = normale, meno = più rigida, 0 = ferma (albero a terra, ceppo)
 
 void vertex() {
@@ -42,5 +45,6 @@ void vertex() {
 		offset += (a - vec3(0.0, 0.6, 0.0)) * push * k * h * h;
 	}
 	VERTEX += offset * wind_weight;
+	snow_up = normalize(MODEL_NORMAL_MATRIX * NORMAL).y;
 }
 

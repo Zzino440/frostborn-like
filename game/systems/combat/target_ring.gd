@@ -84,7 +84,7 @@ static func diameter_around(body: Node3D) -> float:
 
 func _fit_terrain() -> void:
 	var map := get_tree().get_first_node_in_group(&"game_map")
-	var data: Terrain3DData = map.terrain.data if map else null
+	var data: Terrain3DData = map.terrain.data if map and map.terrain else null
 	var ground := Ground.height(data, global_position) if data else NAN   # superficie vera: get_height sbaglia fino a 0,6 m (ground.gd)
 	var flat := is_nan(ground) or global_position.y - LIFT - ground > OFF_GROUND
 	for gz in GRID:

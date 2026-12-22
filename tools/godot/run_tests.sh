@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Lancia le prove headless del gioco in parallelo e riassume (tutte: ~30–60 s su 4 core).
+#
+#   tools/godot/run_tests.sh                 tutte: test_*.gd, balance_report.gd, check_character.gd
+#   tools/godot/run_tests.sh wolf draugr     solo quelle il cui nome contiene una delle parole
+#   JOBS=2 tools/godot/run_tests.sh          quante insieme (predefinito: i core, al massimo 4)
+#   GODOT="/percorso/Godot_console.exe" …    eseguibile (predefinito: `godot` nel PATH, poi quello di Windows in CLAUDE.md)
+#
+# Ogni prova è uno script `extends SceneTree` che esce con 0 se passa. I log restano nella cartella stampata alla fine.
+# Dopo aver aggiunto modelli, texture o classi serve prima un import: "$GODOT" --headless --path . --import
+set -u
+cd "$(dirname "$0")/../.." || exit 2
+
+if [ -z "${GODOT:-}" ]; then
+	if command -v godot >/dev/null 2>&1; then
+		GODOT=godot
+	else
+		GODOT="/z/Zzino/Programs/Game Dev/Godot_v4.7.2-stable_win64.exe/Godot_Game_Engine_4.7.2_console.exe"
+	fi
+fi
+JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
+[ "$JOBS" -gt 4 ] && JOBS=4
+LOGS="$(mktemp -d)"
+export GODOT LOGS
+
+run_one() {
+	local start end code
+	start=$(date +%s)
+	timeout 170 "$GODOT" --headless --fixed-fps 60 --path . --script "tools/godot/$1.gd" >"$LOGS/$1.log" 2>&1
+	code=$?
+	end=$(date +%s)
+	# Uno script che non si compila esce con 0 senza aver provato niente: per noi è fallito.
+	if grep -qE "^SCRIPT ERROR: (Parse|Compile) Error|Failed to load script" "$LOGS/$1.log"; then code=99; fi
+	printf '%s %s %s\n' "$code" "$((end - start))" "$1" >>"$LOGS/_results"
+}
+export -f run_one
+
+LIST=$(ls tools/godot/test_*.gd tools/godot/balance_report.gd tools/godot/check_character.gd | xargs -n1 basename | sed 's/\.gd$//')
+if [ $# -gt 0 ]; then
+	PATTERN=$(IFS='|'; echo "$*")
+	LIST=$(printf '%s\n' "$LIST" | grep -E "$PATTERN")
+fi
+[ -z "$LIST" ] && { echo "Nessuna prova con quel nome"; exit 2; }
+
+printf '%s\n' "$LIST" | xargs -P "$JOBS" -I{} bash -c 'run_one {}'
+
+FAILED=$(awk '$1 != 0 {print $3}' "$LOGS/_results" | sort)
+for name in $FAILED; do
+	echo "== FALLITA $name (uscita $(awk -v n="$name" '$3 == n {print $1}' "$LOGS/_results"))"
+	grep -vE '^$|^Godot Engine|^ +at: |ObjectDB instances|resources still in use|^WARNING: Copia' "$LOGS/$name.log" | tail -12 | cut -c1-240
+done
+TOTAL=$(wc -l <"$LOGS/_results")
+BAD=$(printf '%s' "$FAILED" | grep -c . || true)
+echo "PROVE: $((TOTAL - BAD)) passate, $BAD fallite su $TOTAL   (più lenta: $(sort -k2 -n "$LOGS/_results" | tail -1 | awk '{print $3" "$2" s"}'); log in $LOGS)"
+[ "$BAD" -eq 0 ]

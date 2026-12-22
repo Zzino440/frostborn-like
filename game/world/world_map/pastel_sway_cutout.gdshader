@@ -7,7 +7,7 @@ render_mode cull_disabled;
 
 void fragment() {
 	vec4 c = texture(albedo_tex, UV) * albedo;
-	ALBEDO = pastel(c.rgb);
+	ALBEDO = snow_on(pastel(c.rgb), snow_up, c.g);
 	if (!FRONT_FACING) NORMAL = -NORMAL;   // come wind_sway_cutout: normali delle fronde verso l'esterno
 	ROUGHNESS = roughness_value;
 	ALPHA = c.a;

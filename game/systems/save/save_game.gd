@@ -6,8 +6,12 @@ extends Node
 ## solo da path sotto res://data/.
 ## Formato v1:
 ##   { version: 1, player: { inventory: [[path, quantità] | null, …], inventory_size: caselle (facoltativo), worn: {slot: path}, held: path | null,
-##     pos: [x, z], place: path del PlaceData }, base: {…}, world: { <id mappa>: { "x,z": "cut" | "gone", enemies: { "x,z": {…} | "gone" } } } }
-## `world` è facoltativa (file vecchi senza: mondo intatto), per questo il formato resta il v1.
+##     pos: [x, z], place: path del PlaceData }, base: {…}, world: { <id mappa>: { "x,z": "cut" | "gone", enemies: { "x,z": {…} | "gone" } } },
+##     parts: { <id>: {…} } }
+## Una casella di un attrezzo o un'arma usati ha un terzo valore, l'usura: [path, 1, usura] (Inventory.Slot.wear); `held_wear` è
+## quella dell'arma in mano. `world`, `parts` e usura sono facoltativi (file vecchi senza: mondo intatto, sistemi da zero, oggetti
+## nuovi), per questo il formato resta il v1.
+## Un sistema nuovo (livelli, stagioni, saga…) salva il suo stato con `register_part`, senza toccare questo file.
 ## Il salvataggio non si perde mai: `version` è quella del formato, non del gioco (cambia solo se cambia il formato,
 ## e i file vecchi si convertono in load_data); a ogni scrittura il file precedente resta in `.bak`; un file
 ## illeggibile, o con oggetti che il gioco non conosce più, viene copiato a parte prima di essere sovrascritto;
@@ -29,6 +33,7 @@ var _player: Node
 var _loaded := {}
 var _base_save: Callable   ## chi possiede la base: restituisce il dizionario da salvare
 var _map_saves: Dictionary[StringName, Callable] = {}   ## id mappa → funzione che dà il suo stato
+var _parts: Dictionary[StringName, Array] = {}   ## id della parte → [provide, receive] (register_part)
 var _skipped := false      ## apply ha saltato oggetti sconosciuti
 var _locked := false       ## file di una versione più nuova del gioco: non si scrive
 var _timer := Timer.new()
@@ -50,9 +55,15 @@ func has_save() -> bool:
 	return FileAccess.file_exists(path)
 
 
-## Legge il file ({} = non c'è o non si legge). Tiene i dati per register_base.
-## Illeggibile: ne tiene una copia e prova il `.bak` (la scrittura precedente).
+## Legge il file ({} = non c'è o non si legge), dà a ogni parte registrata il suo stato e tiene i dati per register_base.
 func load_data() -> Dictionary:
+	_load_file()
+	_deliver_parts()
+	return _loaded
+
+
+## Illeggibile: ne tiene una copia e prova il `.bak` (la scrittura precedente).
+func _load_file() -> Dictionary:
 	_loaded = {}
 	if not enabled or not has_save():
 		return _loaded
@@ -72,6 +83,30 @@ func load_data() -> Dictionary:
 	return _loaded
 
 
+## Un sistema salva il suo stato in `parts.<id>`: `provide()` → dizionario (solo tipi JSON), `receive(state)` lo riceve subito
+## e di nuovo a ogni lettura del file; {} = partita nuova, si riparte da zero. Gli autoload si registrano nel loro _ready.
+func register_part(id: StringName, provide: Callable, receive: Callable) -> void:
+	_parts[id] = [provide, receive]
+	receive.call(_part(id))
+
+
+## Un nodo di una scena che si toglie: il suo stato resta quello preso con remember().
+func unregister_part(id: StringName) -> void:
+	_parts.erase(id)
+
+
+func _part(id: StringName) -> Dictionary:
+	var all: Variant = _loaded.get("parts")
+	var state: Variant = all.get(String(id)) if all is Dictionary else null
+	return state if state is Dictionary else {}
+
+
+func _deliver_parts() -> void:
+	for id in _parts:
+		if _parts[id][1].is_valid():
+			_parts[id][1].call(_part(id))
+
+
 ## Mette nel personaggio zaino, vestiti e oggetto in mano letti da load_data. La posizione la applica main
 ## dopo aver caricato la mappa. Niente suoni né notifiche.
 func apply(player: Node, data: Dictionary) -> void:
@@ -83,9 +118,10 @@ func apply(player: Node, data: Dictionary) -> void:
 	for i in mini(cells.size(), inventory.slots.size()):
 		var slot: Inventory.Slot = inventory.slots[i]
 		var cell = cells[i]
-		var item: ItemData = _item(cell[0]) if cell is Array and cell.size() == 2 else null
+		var item: ItemData = _item(cell[0]) if cell is Array and cell.size() >= 2 else null
 		slot.item = item
 		slot.quantity = clampi(int(cell[1]), 1, item.max_stack) if item else 0
+		slot.wear = float(cell[2]) if item and cell.size() > 2 else 0.0
 	inventory.changed.emit()
 	var worn := {}
 	for key in saved.get("worn", {}):
@@ -93,7 +129,7 @@ func apply(player: Node, data: Dictionary) -> void:
 		if item and item.can_wear():
 			worn[item.slot] = item
 	var held := _item(saved.get("held"))
-	player.restore(worn, held if held and held.can_hold() else null)
+	player.restore(worn, held if held and held.can_hold() else null, float(saved.get("held_wear", 0.0)))
 	if _skipped:
 		_keep_copy()   # gli oggetti saltati sparirebbero alla prossima scrittura: il file com'era resta a parte
 
@@ -156,7 +192,7 @@ func save() -> void:
 func _data() -> Dictionary:
 	var cells := []
 	for slot: Inventory.Slot in _player.inventory.slots:
-		cells.append([slot.item.resource_path, slot.quantity] if slot.item else null)
+		cells.append(slot.to_save())
 	var worn := {}
 	for slot: int in _player.equipment.worn:
 		worn[ItemData.Slot.find_key(slot)] = _player.equipment.worn[slot].resource_path
@@ -168,12 +204,24 @@ func _data() -> Dictionary:
 			"inventory_size": _player.inventory.slots.size(),
 			"worn": worn,
 			"held": _player.held.resource_path if _player.held else null,
+			"held_wear": _player.held_wear,
 			"pos": [pos.x, pos.z] if save_position else [],
 			"place": place,
 		},
 		"base": _base_save.call() if _base_save.is_valid() else _loaded.get("base", {}),   # nessuno la possiede ancora: resta quella letta
 		"world": _world(),
+		"parts": _part_states(),
 	}
+
+
+## Stato delle parti: quelle registrate dicono il loro, le altre (di un sistema non caricato) restano come lette.
+func _part_states() -> Dictionary:
+	var read: Variant = _loaded.get("parts")
+	var out: Dictionary = read.duplicate() if read is Dictionary else {}
+	for id in _parts:
+		if _parts[id][0].is_valid():
+			out[String(id)] = _parts[id][0].call()
+	return out
 
 
 ## Stato delle mappe: quelle registrate dicono il loro, le altre restano come lette.
@@ -205,6 +253,7 @@ func new_game() -> void:
 	_map_saves.clear()
 	save_position = true
 	place = ""
+	_deliver_parts()   # livelli, stagione, saga: da zero
 	get_tree().reload_current_scene()
 
 

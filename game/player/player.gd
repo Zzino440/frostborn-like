@@ -34,6 +34,7 @@ const TARGET_SWITCH_GAP := 0.5         ## metri: di quanto un altro nemico (o no
 const TARGET_KEEP_MARGIN := 0.4        ## metri oltre `reach` entro cui il nodo risorsa attuale resta bersaglio
 const SHIELD_SHADER := preload("res://game/player/entry_shield.gdshader")
 const AIM_TIME := 0.12                 ## secondi per girarsi e fare il passo verso il bersaglio prima del colpo
+const WEAR_WARNING := 0.2              ## sotto questa quota attrezzi e armi avvisano che stanno per rompersi (docs/balance.md)
 
 signal held_changed(item: ItemData)
 signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
@@ -41,14 +42,19 @@ signal gathered(item: ItemData, quantity: int)  ## raccolta (attrezzo o a mano):
 signal enemy_target_changed(health: Health)     ## bersaglio agganciato (null = nessuno): barra sopra di lui e anello a terra
 signal tool_too_weak(tool: ItemData)  ## Raccogli toccato su un nodo troppo duro per l'attrezzo che si ha (il migliore della famiglia)
 signal container_opened(loot: LootContainer)    ## il PG si è chinato sul contenitore: si apre il pannello Bottino
+signal wear_changed(item: ItemData, left: float)  ## attrezzo o arma usati: quota di vita rimasta (0–1) quando passa un segno che si vede
+signal item_broken(item: ItemData)              ## consumato del tutto: è sparito
 
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
 @onready var model: CharacterModel = $Visual/CharacterModel
 @onready var inventory: Inventory = $Inventory
 @onready var equipment: Equipment = $Equipment
+@onready var stats: PlayerStats = $Stats
 @onready var health: Health = $Health
+@onready var base_health: float = health.max_health   ## senza livelli, rune e vestiti
 
 var held: ItemData                     ## oggetto in mano (null = mani vuote)
+var held_wear := 0.0                   ## usi già consumati dell'oggetto in mano (fuori dallo zaino non ha una casella)
 var target: ResourceNode               ## nodo risorsa più vicino a portata
 var container: LootContainer           ## contenitore più vicino a portata (cadavere), se non c'è un nodo risorsa
 var _chosen_container: LootContainer   ## toccato: vince sui nodi risorsa quando è a portata, finché non si apre o ci si allontana oltre `lose_range`
@@ -107,7 +113,9 @@ func _ready() -> void:
 	_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_shield.visible = false
 	add_child(_shield)
-	equipment.changed.connect(_on_equipment_changed)
+	stats.add_source(&"equipment", equipment.get_stat)
+	equipment.changed.connect(stats.refresh)
+	stats.changed.connect(_on_stats_changed)
 	health.damaged.connect(func(_amount: float, _from: Vector3) -> void:
 		_since_hit = 0.0
 		model.hit())
@@ -133,15 +141,69 @@ func _set_dead(value: bool) -> void:
 func hold_item(item: ItemData) -> void:
 	if model.is_striking() or (item and not item.can_hold()) or item == held:
 		return
-	if item:
-		inventory.remove_item(item)
-	if held and inventory.add_item(held) > 0:
+	var wear := maxf(inventory.take_worn(item), 0.0) if item else 0.0
+	if held and not inventory.add_worn(held, held_wear):
 		if item:
-			inventory.add_item(item)
+			inventory.add_worn(item, wear)
 		return
 	held = item
+	held_wear = wear
 	model.equip(held)
 	held_changed.emit(held)
+
+
+## Consuma `uses` colpi dell'attrezzo o dell'arma (docs/balance.md → «Durabilità»): in mano o, per gli attrezzi, il più
+## consumato dello zaino. Avvisa quando scende sotto WEAR_WARNING; a zero l'oggetto sparisce (item_broken).
+func use_up(item: ItemData, uses := 1.0) -> void:
+	if not item or not item.wears_out():
+		return
+	uses *= maxf(1.0 - stats.value(StatModifier.Stat.WEAR_SAVING), 0.1)
+	var slot := inventory.most_worn(item) if item != held else null
+	if item != held and not slot:
+		return
+	var before := 1.0 - (held_wear if item == held else slot.wear) / item.durability
+	var after := before - uses / item.durability
+	if after <= 0.0001:
+		if item == held:
+			held = null
+			held_wear = 0.0
+			held_changed.emit(null)
+		else:
+			slot.quantity -= 1
+			if slot.quantity == 0:
+				slot.clear()
+			inventory.changed.emit()
+		item_broken.emit(item)
+		GameEvents.broken.emit(item)
+		return
+	if item == held:
+		held_wear = (1.0 - after) * item.durability
+	else:
+		slot.wear = (1.0 - after) * item.durability
+	# La barra dello slot è lunga ~60 px: si ridisegna solo quando la quota cambia di un punto percentuale.
+	if ceili(before * 100.0) != ceili(after * 100.0):
+		wear_changed.emit(item, after)
+		if item != held:
+			inventory.changed.emit()
+
+
+## Quota di vita rimasta dell'oggetto in mano (1 = nuovo, o non si consuma).
+func held_condition() -> float:
+	return 1.0 - held_wear / held.durability if held and held.wears_out() else 1.0
+
+
+## Arma rotta a metà scontro: in mano ne va subito un'altra, uguale se c'è, altrimenti la prima dello zaino.
+func _replace_broken(broken: ItemData) -> void:
+	var next: ItemData = broken if inventory.has_item(broken) else null
+	for slot in inventory.slots:
+		if next:
+			break
+		if not slot.is_empty() and slot.item.can_equip():
+			next = slot.item
+	if next:
+		hold_item(next)
+	else:
+		model.equip(null)
 
 
 ## Indossa un vestito dello zaino nel suo slot. Esce dallo zaino; quello che era nello slot ci torna
@@ -165,11 +227,12 @@ func unwear(slot: ItemData.Slot) -> void:
 	_set_wear(slot, null)
 
 
-## Ripristino dal salvataggio (SaveGame): vestiti (slot → oggetto) e oggetto in mano, senza passare dallo zaino.
-func restore(worn: Dictionary, item: ItemData) -> void:
+## Ripristino dal salvataggio (SaveGame): vestiti (slot → oggetto) e oggetto in mano con la sua usura, senza passare dallo zaino.
+func restore(worn: Dictionary, item: ItemData, wear := 0.0) -> void:
 	for slot: ItemData.Slot in worn:
 		_set_wear(slot, worn[slot])
 	held = item
+	held_wear = wear if item else 0.0
 	model.equip(held)
 	held_changed.emit(held)
 
@@ -180,9 +243,11 @@ func _set_wear(slot: ItemData.Slot, item: ItemData) -> void:
 	model.set_wear(slot, item)
 
 
-func _on_equipment_changed() -> void:
-	health.defense = equipment.get_stat(StatModifier.Stat.DEFENSE)
-	health.damage_reduction = equipment.get_stat(StatModifier.Stat.DAMAGE_REDUCTION)
+## Vestiti, livello, rune o effetti a tempo cambiati (PlayerStats): quello che sta sulla vita si copia lì, il resto si legge quando serve.
+func _on_stats_changed() -> void:
+	health.defense = stats.value(StatModifier.Stat.DEFENSE)
+	health.damage_reduction = stats.value(StatModifier.Stat.DAMAGE_REDUCTION)
+	health.set_max(base_health + stats.value(StatModifier.Stat.MAX_HEALTH))
 
 
 ## Pulsante Attacco: colpisce solo con un'arma in mano. Gli attrezzi colpiscono dal pulsante contestuale.
@@ -207,6 +272,8 @@ func attack() -> void:
 			func() -> bool: return attacking and held == weapon and not _move_input() and _in_reach(weapon.attack),
 			_face_target.bind(weapon.attack))
 	_busy = false
+	if held == null:           # si è rotta sul colpo
+		_replace_broken(weapon)
 
 
 ## Chi si attacca: il bersaglio agganciato se è vivo; altrimenti il nemico vivo più vicino entro `target_range`,
@@ -247,8 +314,9 @@ func _face_target(data: AttackData) -> void:
 
 ## Impatto dell'arma: danno a chi sta nel ventaglio davanti, fermo immagine se ha preso qualcuno.
 func _melee_hit(weapon: ItemData) -> void:
-	if weapon.attack and Melee.hit(self, -visual.global_basis.z, weapon.attack) > 0:
+	if weapon.attack and Melee.hit(self, -visual.global_basis.z, weapon.attack, null, stats.factor(StatModifier.Stat.WEAPON_DAMAGE)) > 0:
 		Melee.hitstop(get_tree(), weapon.attack.hitstop)
+		use_up(weapon)
 
 
 func _move_input() -> bool:
@@ -325,12 +393,12 @@ func gather() -> void:
 	# Il primo colpo salta la carica come quelli di fila (chain_from); un tocco a colpo in corso vale come tenere
 	# premuto: aggancia il colpo dopo invece di aspettare la fine della clip e ripartire da capo.
 	var again := func() -> bool:
-		var go: bool = (gathering or _gather_pressed) and not _move_input() \
+		var go: bool = (gathering or _gather_pressed) and not _move_input() and tool in _owned_items() \
 				and alive.get_ref() != null and not alive.get_ref().is_queued_for_deletion()
 		if go:
 			_gather_pressed = false
 		return go
-	await _strike_loop(tool.action, _harvest.bind(node), again, Callable(), tool.action.chain_from)
+	await _strike_loop(tool.action, _harvest.bind(node, tool), again, Callable(), tool.action.chain_from)
 	model.equip(held)
 	_busy = false
 
@@ -430,17 +498,30 @@ func _step_to_station(station: Node3D) -> void:
 	tween.tween_callback(func(): _glide_speed = 0.0)
 
 
-## Usa dallo Zaino e toglie un pezzo: uno zaino allarga lo Zaino (solo se più grande di com'è), il resto cura.
+## Usarlo adesso serve a qualcosa: uno zaino più grande di com'è, una cura quando manca vita, un cibo caldo col gelo
+## addosso, un cibo con un effetto a tempo (sempre).
+func can_use_now(item: ItemData) -> bool:
+	if not item or not item.can_use() or dead or not inventory.has_item(item):
+		return false
+	if item.bag_size > 0:
+		return item.bag_size > inventory.slots.size()
+	return (item.heal > 0.0 and health.health < health.limit()) or (item.thaw > 0.0 and health.frost > 0.0) or not item.buffs.is_empty()
+
+
+## Usa dallo Zaino o dagli slot rapidi e toglie un pezzo. Il gelo si scioglie prima della cura, così la vita risale
+## anche nella parte liberata.
 func use_item(item: ItemData) -> void:
-	if item and item.bag_size > 0:
-		if not dead and inventory.has_item(item) and item.bag_size > inventory.slots.size():
-			inventory.remove_item(item)
-			inventory.grow_to(item.bag_size)
+	if not can_use_now(item):
 		return
-	if not item or not item.can_use() or dead or not inventory.has_item(item) or health.health >= health.max_health:
-		return
-	health.heal(item.heal)
 	inventory.remove_item(item)
+	if item.bag_size > 0:
+		inventory.grow_to(item.bag_size)
+	else:
+		health.frost -= item.thaw
+		health.heal(item.heal)
+		if not item.buffs.is_empty():
+			stats.add_buff(&"food", item.display_name, item.icon, item.buffs, item.buff_time)
+	GameEvents.used.emit(item)
 
 
 ## Suono usa e getta in un punto del mondo, bus SFX (come i colpi di ResourceNode).
@@ -528,14 +609,17 @@ func _wait_unless_moving(seconds: float) -> bool:
 	return false
 
 
-## Impatto dell'attrezzo: il materiale entra nello zaino; all'ultimo colpo il nodo non è più il bersaglio.
-func _harvest(node: ResourceNode) -> void:
+## Impatto dell'attrezzo (`tool` null = a mano): il materiale entra nello zaino, l'attrezzo si consuma; all'ultimo colpo
+## il nodo non è più il bersaglio. Un pezzo in più a caso con la statistica GATHER_BONUS (solo con l'attrezzo).
+func _harvest(node: ResourceNode, tool: ItemData = null) -> void:
 	if not is_instance_valid(node):
 		return
 	var drop := node.drop
 	var extra := node.extra_drop
 	var extra_count := node.extra_per_hit
-	_lost(drop, gather_item(drop, node.hit(global_position)))
+	var bonus := 1 if tool and randf() < stats.value(StatModifier.Stat.GATHER_BONUS) else 0
+	_lost(drop, gather_item(drop, node.hit(global_position) + bonus))
+	use_up(tool)
 	if extra and extra_count > 0:
 		_lost(extra, gather_item(extra, extra_count))
 	if node.is_queued_for_deletion():
@@ -551,6 +635,7 @@ func gather_item(item: ItemData, quantity: int) -> int:
 	var leftover := inventory.add_item(item, quantity)
 	if quantity > leftover:
 		gathered.emit(item, quantity - leftover)
+		GameEvents.gathered.emit(item, quantity - leftover)
 	return leftover
 
 
@@ -650,8 +735,8 @@ func _physics_process(delta: float) -> void:
 		if _shield_left <= 0.0:
 			shield(0.0)
 	_since_hit += delta
-	if not dead and _since_hit >= regen_delay and health.health < health.max_health:
-		health.heal(regen_rate * delta)
+	if not dead and _since_hit >= regen_delay and health.health < health.limit():
+		health.heal(regen_rate * stats.factor(StatModifier.Stat.REGEN) * delta)
 	var chase := Vector3.ZERO
 	if not _busy and not dead and not frozen:
 		_update_target()
@@ -672,7 +757,7 @@ func _physics_process(delta: float) -> void:
 	if chase != Vector3.ZERO and not model.is_striking():
 		dir = chase
 
-	var target := dir * speed
+	var target := dir * speed * stats.factor(StatModifier.Stat.MOVE_SPEED)
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
 	if not is_on_floor():

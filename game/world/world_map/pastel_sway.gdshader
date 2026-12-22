@@ -8,6 +8,6 @@ render_mode cull_disabled;
 
 void fragment() {
 	vec4 c = texture(albedo_tex, UV) * albedo;
-	ALBEDO = pastel(c.rgb);
+	ALBEDO = snow_on(pastel(c.rgb), snow_up, c.g);
 	ROUGHNESS = roughness_value;
 }

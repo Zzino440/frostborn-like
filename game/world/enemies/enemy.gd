@@ -45,8 +45,10 @@ const SINK_TIME := 1.5
 const DEAD_DROP := 0.1                  ## la clip di morte (Meshy) lascia il fianco 10–14 cm sopra il terreno: il modello scende di tanto
 const MAP_CLOSED := preload("res://data/map_icons/map_icon_corpse.tres")
 const MAP_OPENED := preload("res://data/map_icons/map_icon_corpse_opened.tres")
-const DETOUR_TIME := 0.7               ## secondi di aggiramento dopo un urto che lo ferma
-const DETOUR_KEEP := 1.5               ## per tanto dopo l'ultimo urto gira ancora dallo stesso lato (niente avanti e indietro)
+const EDGE_PROBE := 0.5                ## quanto avanti prova la strada seguendo un bordo (m)
+const EDGE_RADIUS := 0.5               ## raggio con cui piega verso il bordo quando lo perde: gira gli spigoli (m)
+const EDGE_MAX := 20.0                 ## metri lungo un bordo, poi riparte dritto e al prossimo urto prova dall'altro lato
+const FLOOR_Y := 0.6                   ## normale più verticale di così = suolo, non un ostacolo
 const WANDER_GIVE_UP := 8.0              ## secondi massimi per un tratto: se non arriva (ostacolo) si ferma lì
 const REAGGRO_MARGIN := 3.0              ## tornando riattacca solo se il PG è almeno così dentro il territorio (niente avanti e indietro sul bordo)
 
@@ -68,10 +70,10 @@ var _rest_basis: Basis                 ## rotazione del modello in piano (com'è
 var _tilt := Quaternion.IDENTITY       ## inclinazione del corpo sul pendio, seguita con morbidezza
 var _half_len := 0.5                   ## mezza lunghezza e mezza larghezza dell'appoggio delle zampe (dal modello)
 var _half_wid := 0.2
-var _detour := Vector3.ZERO            ## direzione lungo il bordo dell'ostacolo urtato
-var _detour_left := 0.0                ## secondi di aggiramento rimasti
+var _detour := Vector3.ZERO            ## direzione lungo il bordo dell'ostacolo urtato (ZERO = va dritto alla meta)
 var _detour_side := 0.0                ## lato da cui gira (+1/−1), 0 = da scegliere
-var _since_block := INF                ## secondi dall'ultimo urto che l'ha fermato
+var _detour_len := 0.0                 ## metri fatti lungo il bordo
+var _detour_from := INF                ## distanza dalla meta quando ha urtato: si stacca solo da più vicino
 var _wander_in := 0.0                  ## secondi di pausa rimasti prima del prossimo tratto
 var _wander_to := Vector3.ZERO         ## meta del tratto
 var _wander_left := 0.0                ## secondi rimasti al tratto prima di rinunciare
@@ -162,14 +164,14 @@ func _physics_process(delta: float) -> void:
 				_wander_in = randf_range(wander_pause.x, wander_pause.y)
 				_set_state(State.IDLE)
 			else:
-				_move(to_goal.normalized(), data.speed * wander_speed, delta)
+				_move(to_goal, data.speed * wander_speed, delta)
 		State.CHASE:
 			if not prey or from_home > data.leash_range:
 				_set_state(State.RETURN)
 			elif distance <= _bite_range():
 				_bite()
 			else:
-				_move(to_player.normalized(), data.speed, delta)
+				_move(to_player, data.speed, delta)
 		State.ATTACK:
 			_cooldown -= delta
 			_move(Vector3.ZERO, 0.0, delta)
@@ -189,13 +191,14 @@ func _physics_process(delta: float) -> void:
 				health.reset()
 				_set_state(State.IDLE)
 			else:
-				_move(to_home.normalized(), data.speed * return_speed, delta)
+				_move(to_home, data.speed * return_speed, delta)
 
 
 func _set_state(value: State) -> void:
 	if value == State.CHASE and state in [State.IDLE, State.RETURN, State.WANDER]:
 		_play(data.alert_sound, self)   # ti ha visto: ringhia e parte
 	state = value
+	_detour = Vector3.ZERO
 	match state:
 		State.IDLE:
 			_anim.play(clip_idle, 0.25)
@@ -260,19 +263,17 @@ func _prey_alive() -> bool:
 	return prey_health != null and prey_health.is_alive()
 
 
-## Passo sul piano verso `dir` (ZERO = fermo), poi posato sul terreno e girato verso dove va.
-func _move(dir: Vector3, speed: float, delta: float) -> void:
-	var goal := dir
-	_since_block += delta
-	if speed > 0.0 and _detour_left > 0.0:
-		_detour_left -= delta
-		dir = _detour
+## Passo sul piano verso la meta (`to_goal`, ZERO = fermo), poi posato sul terreno e girato verso dove va.
+func _move(to_goal: Vector3, speed: float, delta: float) -> void:
+	var dir := to_goal.normalized()
+	if speed > 0.0 and _detour != Vector3.ZERO:
+		dir = _follow_edge(to_goal, speed, delta)
 	velocity = dir * speed
 	_anim.speed_scale = 1.0
 	if speed > 0.0:
 		move_and_slide()
-		if _flat(get_real_velocity()).length() < speed * 0.3:
-			_start_detour(goal)
+		if _detour == Vector3.ZERO and _flat(get_real_velocity()).length() < speed * 0.3:
+			_start_detour(to_goal)
 		_face(dir, delta)
 		var clip_speed := run_clip_speed if state == State.CHASE else walk_clip_speed
 		var real_speed := _flat(get_real_velocity()).length()
@@ -282,26 +283,56 @@ func _move(dir: Vector3, speed: float, delta: float) -> void:
 	_snap()
 
 
-## Fermo contro qualcosa che non è il PG: gira lungo il suo bordo per DETOUR_TIME, dal lato verso cui punta già la meta
-## (testa a testa: a caso), e tiene quel lato finché continua a urtare.
-func _start_detour(goal: Vector3) -> void:
+## Fermo contro qualcosa che non è il PG: comincia a seguirne il bordo, dal lato verso cui punta già la meta (testa a
+## testa: a caso; dopo un giro a vuoto di EDGE_MAX metri: dall'altro).
+func _start_detour(to_goal: Vector3) -> void:
+	var goal := to_goal.normalized()
 	var normal := Vector3.ZERO
 	for i in get_slide_collision_count():
 		var hit := get_slide_collision(i)
 		if hit.get_collider() == _player:
 			return                             # è addosso al PG: niente giro
+		if hit.get_normal().y >= FLOOR_Y:
+			continue                           # terreno: non è un ostacolo
 		var n := _flat(hit.get_normal()).normalized()
 		if n.dot(goal) < normal.dot(goal):
 			normal = n                         # l'urto più contro la direzione in cui va
 	if normal == Vector3.ZERO:
 		return
 	var tangent := Vector3.UP.cross(normal)
-	if _detour_side == 0.0 or _since_block > DETOUR_KEEP:
+	if _detour_side == 0.0:
 		var along := tangent.dot(goal)
 		_detour_side = signf(along) if absf(along) > 0.1 else (1.0 if randf() < 0.5 else -1.0)
-	_detour = (tangent * _detour_side + normal * 0.25).normalized()   # un po' in fuori: non resta strisciando contro
-	_detour_left = DETOUR_TIME
-	_since_block = 0.0
+	_detour = tangent * _detour_side
+	_detour_from = to_goal.length()
+	_detour_len = 0.0
+
+
+## Lungo il bordo, tenendolo sempre dallo stesso lato, finché la strada verso la meta è libera ed è più vicino di quando
+## ha urtato: a tempo non bastava, rientrava nelle conche (capanna in rovina) o restava incastrato tra due corpi.
+func _follow_edge(to_goal: Vector3, speed: float, delta: float) -> Vector3:
+	var goal := to_goal.normalized()
+	_detour_len += speed * delta
+	if _detour_len > EDGE_MAX:
+		_detour = Vector3.ZERO
+		_detour_side = -_detour_side
+		return goal
+	if to_goal.length() < _detour_from - 0.3 and not _hits(goal * clampf(to_goal.length() - 1.0, 0.0, 1.5)):
+		_detour = Vector3.ZERO
+		_detour_side = 0.0
+		return goal
+	for i in 8:   # prima un po' verso il bordo, poi dritto, poi sempre più in fuori: la prima direzione libera
+		var turn := speed * delta / EDGE_RADIUS if i == 0 else -deg_to_rad(30.0 * (i - 1))
+		var d := _detour.rotated(Vector3.UP, turn * _detour_side)
+		if not _hits(d * EDGE_PROBE):
+			_detour = d
+			break
+	return _detour
+
+
+func _hits(motion: Vector3) -> bool:
+	var hit := KinematicCollision3D.new()
+	return test_move(global_transform, motion, hit) and hit.get_normal().y < FLOOR_Y   # i pendii non contano
 
 
 ## Un passo quando la clip di corsa o camminata supera uno dei suoi appoggi (anche a cavallo del giro).

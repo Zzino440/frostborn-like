@@ -90,3 +90,7 @@ player_pos={
 "type": "vec3",
 "value": Vector3(0, -1000, 0)
 }
+snow_amount={
+"type": "float",
+"value": 0.0
+}

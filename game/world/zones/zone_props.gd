@@ -431,7 +431,7 @@ func _place_crows(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 		else:
 			var c := Vector3(rng.randf_range(-half, half) * 0.7, 0, rng.randf_range(-half, half) * 0.7)
 			c.y = Ground.height(data, c)
-			bird.circle(c)
+			bird.circle(c, data)
 
 
 func _crow_perches(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3) -> Array[Vector3]:

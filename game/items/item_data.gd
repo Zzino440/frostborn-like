@@ -37,6 +37,8 @@ enum ToolFamily { NONE, PICKAXE, AXE }
 @export_group("Attrezzo")
 @export var tool_family := ToolFamily.NONE
 @export var tool_tier := 1             ## scava/taglia i nodi di livello uguale o più basso (pietra 1, ferro 2)
+## Usi prima di rompersi, per attrezzi e armi (docs/balance.md → «Regole», 4): un colpo a segno = un uso. 0 = non si consuma.
+@export var durability := 0
 
 @export_group("Indossabile")
 @export var slot := Slot.CHEST
@@ -49,8 +51,13 @@ enum ToolFamily { NONE, PICKAXE, AXE }
 @export var modifiers: Array[StatModifier] = []
 
 @export_group("Consumabile")
-@export var heal := 0.0                ## vita resa mangiandolo dallo Zaino (0 = non si mangia)
+@export var heal := 0.0                ## vita resa usandolo (0 = non cura)
 @export var bag_size := 0              ## zaino: usato porta lo Zaino a tante caselle, una volta (0 = non è uno zaino)
+@export var is_food := false           ## si mangia (pulsante «Mangia»); falso = si usa (bende, unguento)
+@export var thaw := 0.0                ## gelo tolto dalla barra della vita (0,3 = 30% della vita massima; cibi caldi)
+## Effetto a tempo dopo averlo usato: statistiche in più per `buff_time` secondi. Un cibo nuovo sostituisce quello di prima.
+@export var buffs: Array[StatModifier] = []
+@export var buff_time := 0.0
 
 
 func can_hold() -> bool:
@@ -70,7 +77,12 @@ func can_wear() -> bool:
 
 ## Si usa dallo Zaino (pulsante «Mangia» / «Usa»): il cibo e le cure, gli zaini.
 func can_use() -> bool:
-	return heal > 0.0 or bag_size > 0
+	return heal > 0.0 or bag_size > 0 or thaw > 0.0 or not buffs.is_empty()
+
+
+## Si consuma con l'uso (attrezzi e armi con `durability`).
+func wears_out() -> bool:
+	return durability > 0
 
 
 func sound_family() -> Sound:

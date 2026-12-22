@@ -14,6 +14,7 @@ const REST_V := 35.0                    ## gradi: il modello ha le ali alzate a 
 @export var circle_height := Vector2(4.0, 6.5)    ## sopra il terreno: la camera è a ~9,6 m, più in alto non si vede
 @export var circle_radius := Vector2(5.0, 10.0)
 @export var speed := 4.0                ## m/s in cerchio
+@export var climb := 0.6                ## m/s con cui, finito il decollo, sale fino alla quota del giro
 @export var caws: Array[AudioStream] = []
 
 var state := State.CIRCLE
@@ -21,6 +22,7 @@ var state := State.CIRCLE
 var _center := Vector3.ZERO
 var _radius := 7.0
 var _height := 5.0
+var _cruise := 5.0                      ## quota del giro: `_height` ci sale piano dopo il decollo
 var _angle := 0.0
 var _dir := 1.0                         ## verso del giro
 var _t := 0.0
@@ -50,11 +52,18 @@ func _ready() -> void:
 	_caw_in = randf_range(4.0, 15.0)
 
 
-## In cerchio attorno a `center` (a terra): altezza, raggio e verso a caso.
-func circle(center: Vector3) -> void:
+## In cerchio attorno a `center` (a terra): altezza, raggio e verso a caso. Con `data` la quota si conta dal punto più
+## alto del terreno sotto il giro: su un pendio non sfiora la collina.
+func circle(center: Vector3, data: Terrain3DData = null) -> void:
 	_center = center
 	_radius = randf_range(circle_radius.x, circle_radius.y)
+	if data:
+		for i in 12:
+			var y := Ground.height(data, center + Vector3(cos(TAU * i / 12.0), 0.0, sin(TAU * i / 12.0)) * _radius)
+			if is_finite(y):
+				_center.y = maxf(_center.y, y)
 	_height = randf_range(circle_height.x, circle_height.y)
+	_cruise = _height
 	_dir = 1.0 if randf() < 0.5 else -1.0
 	_angle = randf() * TAU
 	_set_state(State.CIRCLE)
@@ -99,6 +108,7 @@ func _process(delta: float) -> void:
 
 func _circle_step(delta: float) -> void:
 	_angle += _dir * speed / _radius * delta
+	_height = move_toward(_height, _cruise, climb * delta)
 	var radial := Vector3(cos(_angle), 0.0, sin(_angle))
 	var bob := sin(_t * 0.8) * 0.35 - (sin(_flap) * 0.04 if _flapping else 0.0)
 	global_position = _center + radial * _radius + Vector3.UP * (_height + bob)
@@ -175,6 +185,7 @@ func _takeoff_step(delta: float) -> void:
 		var to_center := forward.cross(Vector3.UP) * -_dir          # il centro sta dal lato della virata
 		_center = Vector3(global_position.x, ground, global_position.z) + to_center * _radius
 		_height = global_position.y - ground
+		_cruise = maxf(_height, randf_range(circle_height.x, circle_height.y))
 		var radial := _flat_dir(global_position - _center)
 		_angle = atan2(radial.z, radial.x)
 		_flapping = true

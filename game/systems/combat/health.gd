@@ -8,6 +8,7 @@ signal died
 signal health_changed(health: float, max_health: float)  ## dopo ogni colpo o reset (barra della vita)
 
 const MAX_REDUCTION := 0.75            ## la riduzione danni non supera il 75%, qualunque cosa si indossi
+const MAX_FROST := 0.6                 ## il gelo non prende più del 60% della vita massima: da solo non uccide mai
 
 @export var max_health := 100.0
 ## Protezione di chi lo possiede (per il PG: dall'equipaggiamento). 0 = colpo pieno.
@@ -20,7 +21,18 @@ const MAX_REDUCTION := 0.75            ## la riduzione danni non supera il 75%, 
 @export var bar_height := 2.2          ## metri sopra la base del corpo dove sta la barra della vita
 
 var health := max_health
-var invulnerable := false              ## nessun danno (scudo d'ingresso del PG nelle zone)
+var invulnerable := false              ## nessun danno (scudo d'ingresso del PG nelle zone, schivata)
+## Gelo (docs/progression.md → «Il gelo»): frazione della vita massima, dal fondo della barra, che non si può usare finché
+## non ci si scalda. Toglie la vita che ci sta sopra ma non uccide.
+var frost := 0.0:
+	set(value):
+		value = clampf(value, 0.0, MAX_FROST)
+		if is_equal_approx(value, frost):
+			return
+		frost = value
+		if is_alive():
+			health = clampf(health, 0.0, limit())
+		health_changed.emit(health, max_health)
 
 
 func _ready() -> void:
@@ -44,15 +56,33 @@ func damage(amount: float, from := Vector3.ZERO) -> void:
 		died.emit()
 
 
-## Cura (cibo, rigenerazione): non oltre il massimo, niente da morto.
+## Cura (cibo, rigenerazione): non oltre il massimo (meno il gelo), niente da morto.
 func heal(amount: float) -> void:
-	if not is_alive() or amount <= 0.0 or health >= max_health:
+	if not is_alive() or amount <= 0.0 or health >= limit():
 		return
-	health = minf(health + amount, max_health)
+	health = minf(health + amount, limit())
+	health_changed.emit(health, max_health)
+
+
+## Fin dove la vita può risalire adesso: il massimo meno la parte gelata.
+func limit() -> float:
+	return max_health * (1.0 - frost)
+
+
+## Cambia la vita massima (livello, rune, vestiti): i punti in più arrivano pieni, quelli tolti si perdono solo se servono.
+func set_max(value: float) -> void:
+	value = maxf(value, 1.0)
+	if is_equal_approx(value, max_health):
+		return
+	var gained := value - max_health
+	max_health = value
+	if is_alive():
+		health = clampf(health + maxf(gained, 0.0), 1.0, limit())
 	health_changed.emit(health, max_health)
 
 
 func reset() -> void:
+	frost = 0.0
 	health = max_health
 	health_changed.emit(health, max_health)
 

@@ -32,11 +32,21 @@ func _run() -> void:
 		player.health.reset()
 		var map: Node = main.map
 		var data = map.terrain.data
-		var wolf: Node3D = get_nodes_in_group(&"enemies").filter(func(e: Node) -> bool: return map.is_ancestor_of(e))[0]
+		# Un lupo solo: le zone hanno nemici misti (il primo del gruppo è un draugr, che vede a 9 m) e gli altri morderebbero al suo posto
+		var enemies: Node = null
+		for other in get_nodes_in_group(&"enemies").filter(func(e: Node) -> bool: return map.is_ancestor_of(e)):
+			enemies = other.get_parent()
+			other.free()
+		var wolf: Node3D = load("res://game/world/enemies/wolf.tscn").instantiate()
+		enemies.add_child(wolf)
+		player.shield(0.0)   # niente scudo d'ingresso: i morsi contano da subito
 		var props: Node = map.find_children("*", "", true, false).filter(func(n: Node) -> bool: return "_boulders" in n)[0]
-		var k := 0
+		var edge: float = map.get_node("MapEdge").exit_at - 3.0   # vicino all'uscita si aprirebbe la mappa del mondo
+		var k := -1
 		for j in props._boulder_r.size():
-			if props._boulder_r[j] > props._boulder_r[k]:
+			var c: Vector3 = props._boulders[j]
+			var far: float = maxf(absf(c.x) + props._boulder_r[j] + 3.0, absf(c.z))
+			if far < edge and (k < 0 or props._boulder_r[j] > props._boulder_r[k]):
 				k = j
 		var center: Vector3 = props._boulders[k]
 		var radius: float = props._boulder_r[k]
@@ -54,7 +64,7 @@ func _run() -> void:
 			if player.health.health < hp:
 				bitten = true
 				break
-		print("  %s  masso raggio %.2f m: %s" % ["ok" if bitten else "FAIL", radius, "aggirato, morso" if bitten else "fermo dietro il masso"])
+		print("  %s  ostacolo raggio %.2f m: %s" % ["ok" if bitten else "FAIL", radius, "aggirato, morso" if bitten else "fermo dietro"])
 		fails += 0 if bitten else 1
 	print("DETOUR ok" if fails == 0 else "DETOUR FAIL (%d)" % fails)
 	quit(0 if fails == 0 else 1)

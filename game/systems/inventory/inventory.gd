@@ -8,9 +8,21 @@ signal changed
 class Slot extends RefCounted:
 	var item: ItemData
 	var quantity := 0
+	var wear := 0.0                        ## usi già consumati di un attrezzo o un'arma (ItemData.durability); 0 = nuovo
 
 	func is_empty() -> bool:
 		return item == null
+
+	func clear() -> void:
+		item = null
+		quantity = 0
+		wear = 0.0
+
+	## Voce del salvataggio: null, [path, quantità] o, se usato, [path, quantità, usura] (SaveGame).
+	func to_save() -> Variant:
+		if item == null:
+			return null
+		return [item.resource_path, quantity] if wear <= 0.0 else [item.resource_path, quantity, snappedf(wear, 0.01)]
 
 
 @export var size := 15
@@ -68,9 +80,62 @@ func remove_item(item: ItemData, quantity := 1) -> void:
 			slot.quantity -= moved
 			left -= moved
 			if slot.quantity == 0:
-				slot.item = null
+				slot.clear()
 	if left != quantity:
 		changed.emit()
+
+
+## Mette qui il contenuto di una casella di un altro contenitore, con la sua usura: restituisce quanti pezzi sono entrati.
+## Un oggetto usato non si impila: gli serve una casella vuota.
+func add_from(source: Slot) -> int:
+	if source.is_empty():
+		return 0
+	if source.wear <= 0.0:
+		return source.quantity - add_item(source.item, source.quantity)
+	return source.quantity if add_worn(source.item, source.wear) else 0
+
+
+## Mette un pezzo già usato in una casella vuota (l'arma che torna dalla mano). false = zaino pieno.
+func add_worn(item: ItemData, wear: float) -> bool:
+	if wear <= 0.0:
+		return add_item(item) == 0
+	for slot in slots:
+		if slot.is_empty():
+			slot.item = item
+			slot.quantity = 1
+			slot.wear = wear
+			changed.emit()
+			return true
+	return false
+
+
+## Toglie un pezzo di `item`, il più consumato (si finisce quello prima di cominciarne uno nuovo): restituisce la sua usura,
+## -1 se non c'è.
+func take_worn(item: ItemData) -> float:
+	var slot := most_worn(item)
+	if slot == null:
+		return -1.0
+	var wear := slot.wear
+	slot.quantity -= 1
+	if slot.quantity == 0:
+		slot.clear()
+	changed.emit()
+	return wear
+
+
+## La casella con il pezzo più consumato di `item` (null = non c'è).
+func most_worn(item: ItemData) -> Slot:
+	var best: Slot
+	for slot in slots:
+		if slot.item == item and (best == null or slot.wear > best.wear):
+			best = slot
+	return best
+
+
+## Toglie `count` pezzi dalla casella `index`.
+func remove_from(index: int, count: int) -> void:
+	var amounts: Dictionary[int, int] = {index: count}
+	remove_at(amounts)
 
 
 ## Toglie pezzi da caselle precise: indice → quanti (distruggere dallo Zaino). Un solo `changed`.
@@ -79,7 +144,7 @@ func remove_at(amounts: Dictionary[int, int]) -> void:
 		var slot := slots[index]
 		slot.quantity -= mini(amounts[index], slot.quantity)
 		if slot.quantity == 0:
-			slot.item = null
+			slot.clear()
 	if not amounts.is_empty():
 		changed.emit()
 
@@ -99,12 +164,12 @@ func move_to(from: int, other: Inventory, to: int) -> int:
 	if a.is_empty():
 		return 0
 	var moved := a.quantity
-	if a.item == b.item:
+	if a.item == b.item and a.item.max_stack > 1:   # attrezzi e armi non si impilano: si scambiano, con la loro usura
 		moved = mini(a.quantity, a.item.max_stack - b.quantity)
 		b.quantity += moved
 		a.quantity -= moved
 		if a.quantity == 0:
-			a.item = null
+			a.clear()
 	else:
 		slots[from] = b
 		other.slots[to] = a
@@ -135,8 +200,7 @@ func can_add(item: ItemData, quantity: int, freed: Dictionary[ItemData, int] = {
 ## Svuota tutto (morte del PG: lo zaino si perde).
 func clear() -> void:
 	for slot in slots:
-		slot.item = null
-		slot.quantity = 0
+		slot.clear()
 	changed.emit()
 
 

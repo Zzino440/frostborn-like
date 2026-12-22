@@ -14,6 +14,7 @@ const MAP_OPENED := preload("res://data/map_icons/map_icon_container_opened.tres
 @export var close_sound: AudioStream
 
 var _lid_tween: Tween
+var _told := false                     ## la prima apertura è già stata annunciata (GameEvents.chest_opened)
 
 
 func _init() -> void:
@@ -49,4 +50,8 @@ func open_lid(on: bool) -> void:
 
 
 func _show_on_map() -> void:
-	($MapMarker as MapMarker).icon = MAP_OPENED if LootContainer.of(self).opened else MAP_CLOSED
+	var opened := LootContainer.of(self).opened
+	if opened and not _told:
+		_told = true
+		GameEvents.chest_opened.emit(self)
+	($MapMarker as MapMarker).icon = MAP_OPENED if opened else MAP_CLOSED

@@ -21,14 +21,14 @@ var _stumps: Dictionary[String, Node3D] = {}
 var _enemy_state := {}   ## chiave del nemico → Enemy.save_state() (solo i morti)
 var _in_plot: Array[ResourceNode] = []   ## nodi intatti dentro o vicino al recinto: i soli che possono bloccare un pezzo
 
-@onready var terrain: Terrain3D = $Terrain3D
+@onready var terrain: Terrain3D = get_node_or_null(^"Terrain3D")   ## null = mappa al chiuso
 @onready var spawn_point: Marker3D = $SpawnPoint
 
 
 ## Zone (non persistenti): si entra da un bordo a caso, appena dentro la nebbia. Qui e non in _ready perché
 ## ZoneProps, nel suo _ready, lascia libero il giro attorno a SpawnPoint.
 func _enter_tree() -> void:
-	if persistent:
+	if persistent or not has_node(^"MapEdge"):
 		return
 	var edge: float = $MapEdge.fog_start - 1.0
 	var along := randf_range(-edge, edge) * 0.75
@@ -39,9 +39,11 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	add_to_group(&"game_map")
 	# Shader leggero del terreno, su PC e telefono (nell'editor resta quello completo, per dipingere): docs/optimization.md
-	terrain.material.shader_override = TERRAIN_SHADER
-	terrain.material.shader_override_enabled = true
-	$MapEdge.exit_reached.connect(func(_body: Node3D) -> void: exit_reached.emit())
+	if terrain:
+		terrain.material.shader_override = TERRAIN_SHADER
+		terrain.material.shader_override_enabled = true
+	if has_node(^"MapEdge"):
+		$MapEdge.exit_reached.connect(func(_body: Node3D) -> void: exit_reached.emit())
 	if persistent:   # dopo i _ready dei figli: Deposit ha già scelto rotazione e tinta, BasePlot ha messo i pezzi
 		SaveGame.register_map(map_id, _save_state, _restore)
 
@@ -53,9 +55,10 @@ func _exit_tree() -> void:
 
 ## Mette il personaggio al punto di partenza e fa seguire a lui la collisione del terreno.
 func enter(player: Node3D) -> void:
-	terrain.collision_target = player
+	if terrain:
+		terrain.collision_target = player
 	var p := spawn_point.global_position
-	player.global_position = Vector3(p.x, Ground.height(terrain.data, p) + 0.1, p.z)
+	player.global_position = Vector3(p.x, (Ground.height(terrain.data, p) if terrain else p.y) + 0.1, p.z)
 	if not persistent:   # entrando dal bordo guarda verso il centro della zona (stesso verso di Player: -Z avanti)
 		(player.get(&"visual") as Node3D).rotation.y = atan2(p.x, p.z)
 

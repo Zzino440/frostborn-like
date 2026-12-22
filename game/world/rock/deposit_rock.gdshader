@@ -5,6 +5,7 @@
 // Un ShaderMaterial per minerale (assets/environment/rocks/…_rock_material.tres), condiviso da tutte le rocce di quel tipo:
 // quello che cambia da roccia a roccia sono gli instance uniform, impostati da deposit.gd.
 shader_type spatial;
+#include "res://game/world/ambience/snow.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable; // R occlusione, G ruvidità, B metallo
@@ -27,6 +28,7 @@ instance uniform int halo_mask = 0;                      // bit i = punto i occu
 instance uniform vec3 tint = vec3(1.0);
 
 varying vec3 local_pos;
+varying float snow_up;
 
 vec3 hash3(vec3 p) {
 	p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
@@ -85,6 +87,7 @@ float vein_dist(vec3 p, int mask, float r_point, float r_groove) {
 
 void vertex() {
 	local_pos = VERTEX;
+	snow_up = normalize(MODEL_NORMAL_MATRIX * NORMAL).y;
 }
 
 void fragment() {
@@ -132,7 +135,7 @@ void fragment() {
 			}
 		}
 	}
-	ALBEDO = albedo;
+	ALBEDO = snow_on(albedo, snow_up, albedo.g);
 	AO = orm.r;
 	ROUGHNESS = rough;
 	METALLIC = metal;

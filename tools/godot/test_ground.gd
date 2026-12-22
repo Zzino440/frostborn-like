@@ -9,6 +9,7 @@ const ZONES := ["res://game/world/zones/stone_field/stone_field.tscn", "res://ga
 		"res://game/world/base/base.tscn"]
 const LOW := ["pickup_stone.tscn", "pickup_branch.tscn", "ruin_bones.tscn", "ruin_planks.tscn", "tree_pine_log.tscn",
 		"plant_bush.tscn", "plant_mushroom.tscn", "plant_mushroom_red.tscn"]
+const ENEMY := "res://game/world/enemies/enemy.gd"   # per percorso: la classe usa gli autoload e qui non si compilerebbe
 const UPRIGHT := ["tree_pine.tscn", "tree_pine_dead.tscn", "tree_pine_broken.tscn", "tree_pine_stump.tscn", "rock.tscn",
 		"rock_iron.tscn", "rock_copper.tscn", "boulder.tscn", "ruin_campfire.tscn"]
 
@@ -16,7 +17,11 @@ var _space: PhysicsDirectSpaceState3D
 var _failed := false
 
 
-func _init() -> void:
+func _initialize() -> void:
+	_run.call_deferred()   # a quel punto gli autoload ci sono e le scene si compilano
+
+
+func _run() -> void:
 	for path in ZONES:
 		for round in 3:
 			var scene: Node3D = load(path).instantiate()
@@ -34,7 +39,7 @@ func _init() -> void:
 				elif node.scene_file_path.get_file() in UPRIGHT:
 					_check_upright(node, path.get_file())
 					count += 1
-				elif node is Enemy:
+				elif node.get_script() and node.get_script().resource_path == ENEMY:
 					_check_enemy(node, terrain, path.get_file())
 					count += 1
 			var ferns := 0
@@ -50,7 +55,7 @@ func _init() -> void:
 			print("%s giro %d: oggetti %d, felci %d" % [path.get_file(), round, count, ferns])
 			scene.free()
 	print("GROUND FALLITO" if _failed else "GROUND ok")
-	quit()
+	quit(1 if _failed else 0)
 
 
 func _check_base(node: Node3D, zone: String) -> void:
@@ -83,17 +88,21 @@ func _check_upright(node: Node3D, zone: String) -> void:
 
 
 ## Nemico (lupo) posato da `Enemy._snap`: le quattro zampe sul piano inclinato del corpo stanno entro 10 cm dal terreno.
-func _check_enemy(e: Enemy, terrain: Terrain3D, zone: String) -> void:
+func _check_enemy(e: Node3D, terrain: Terrain3D, zone: String) -> void:
 	e._terrain = terrain   # qui la mappa non ha il suo script (niente autoload): il terreno glielo si passa a mano
 	e._snap(true)
 	var up: Vector3 = e.global_basis * (Basis(e._tilt) * Vector3.UP)
 	var o := e.global_position
-	var f: Vector3 = Enemy._flat(e.global_basis.z).normalized() * e._half_len
-	var r: Vector3 = Enemy._flat(e.global_basis.x).normalized() * e._half_wid
+	var f: Vector3 = _flat(e.global_basis.z).normalized() * e._half_len
+	var r: Vector3 = _flat(e.global_basis.x).normalized() * e._half_wid
 	for d: Vector3 in [f, -f, r, -r]:
 		var y := Ground.height(terrain.data, o + d)
 		var foot := o.y - (up.x * d.x + up.z * d.z) / up.y
 		_check(absf(foot - y) <= 0.1, "%s: lupo a %s con una zampa a %.2f m dal terreno" % [zone, o, foot - y])
+
+
+func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)
 
 
 ## Altezza del terreno da un raycast sulla sua collisione, saltando gli oggetti della zona.

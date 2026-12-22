@@ -41,10 +41,10 @@ func take(index: int, player: Node) -> int:
 	if slot.is_empty():
 		return 0
 	var item := slot.item
-	var moved: int = slot.quantity - player.inventory.add_item(item, slot.quantity)
+	var moved: int = player.inventory.add_from(slot)
 	if moved > 0:
-		inventory.remove_item(item, moved)
-		player.gathered.emit(item, moved)
+		inventory.remove_from(index, moved)
+		_taken(item, moved, player)
 		changed.emit()
 		_check_empty()
 	return moved
@@ -62,10 +62,9 @@ func put(index: int, player: Node) -> int:
 	var slot: Inventory.Slot = player.inventory.slots[index]
 	if slot.is_empty():
 		return 0
-	var item := slot.item
-	var moved: int = slot.quantity - inventory.add_item(item, slot.quantity)
+	var moved := inventory.add_from(slot)
 	if moved > 0:
-		player.inventory.remove_item(item, moved)
+		player.inventory.remove_from(index, moved)
 		changed.emit()
 	return moved
 
@@ -75,10 +74,20 @@ func take_to(index: int, player: Node, to: int) -> int:
 	var item := inventory.slots[index].item
 	var moved := inventory.move_to(index, player.inventory, to)
 	if moved > 0:
-		player.gathered.emit(item, moved)
+		_taken(item, moved, player)
 		changed.emit()
 		_check_empty()
 	return moved
+
+
+## Pezzi passati al PG: notifica «Raccolto» e, secondo il contenitore, il fatto di gioco (bottino di cadaveri e bauli delle
+## zone, prodotto di una stazione; riprendere le proprie cose da un baule della base non conta).
+func _taken(item: ItemData, quantity: int, player: Node) -> void:
+	player.gathered.emit(item, quantity)
+	if get_parent() is CraftingStation:
+		GameEvents.produced.emit(item, quantity)
+	elif not keep:
+		GameEvents.looted.emit(item, quantity)
 
 
 ## Casella `index` dello zaino del PG trascinata sulla casella `to` qui dentro: restituisce quanti pezzi sono entrati.
@@ -105,11 +114,11 @@ func is_empty() -> bool:
 	return inventory.slots.all(func(s: Inventory.Slot) -> bool: return s.is_empty())
 
 
-## Contenuto per il salvataggio, casella per casella (l'ordine scelto dal giocatore resta): [[path, quantità] | null, …].
+## Contenuto per il salvataggio, casella per casella (l'ordine scelto dal giocatore resta): [[path, quantità, usura] | null, …].
 func to_save() -> Array:
 	var out := []
 	for slot in inventory.slots:
-		out.append(null if slot.is_empty() else [slot.item.resource_path, slot.quantity])
+		out.append(slot.to_save())
 	return out
 
 
@@ -118,12 +127,13 @@ func to_save() -> Array:
 func load_saved(saved: Array) -> void:
 	for i in mini(saved.size(), inventory.slots.size()):
 		var entry: Variant = saved[i]
-		if entry is Array and entry.size() == 2:
+		if entry is Array and entry.size() >= 2:
 			var p := str(entry[0]).simplify_path()
 			var item := load(p) as ItemData if p.begins_with("res://data/") and ResourceLoader.exists(p) else null
 			if item:
 				inventory.slots[i].item = item
 				inventory.slots[i].quantity = mini(int(entry[1]), item.max_stack)
+				inventory.slots[i].wear = float(entry[2]) if entry.size() > 2 else 0.0
 	inventory.changed.emit()
 	changed.emit()
 

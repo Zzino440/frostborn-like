@@ -28,10 +28,13 @@ uniform vec2 cloud_drift = vec2(0.5, 0.15);   // m/s, come le nuvole del bordo
 uniform float cloud_shadow : hint_range(0.0, 1.0) = 0.45;
 uniform vec3 cloud_tint : source_color = vec3(0.7, 0.78, 0.95);
 
+#include "res://game/world/ambience/snow.gdshaderinc"
 varying vec2 p;
+varying float snow_up;
 
 void vertex() {
 	p = VERTEX.xz;
+	snow_up = NORMAL.y;
 }
 
 // Pennellate attorno a 1: colore del punto diviso la media della texture (mip più piccolo), due scale ruotate.
@@ -83,6 +86,7 @@ void fragment() {
 	float sh = smoothstep(0.45, 0.62, texture(cloud_noise, (p - TIME * cloud_drift) * cloud_scale).r) * cloud_shadow;
 	float water = col.a;
 	ALBEDO = col.rgb * mix(vec3(1.0), s, grain * (1.0 - water)) * mix(1.0, b, macro) * mix(vec3(1.0), cloud_tint, sh);
+	ALBEDO = mix(snow_on(ALBEDO, snow_up, b * 0.4), ALBEDO, water);   // il mare resta
 	NORMAL_MAP = mix(nr.rgb, vec3(0.5, 0.5, 1.0), water);
 	NORMAL_MAP_DEPTH = normal_depth;
 	ROUGHNESS = mix(nr.a, 0.4, water);

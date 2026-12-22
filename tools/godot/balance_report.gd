@@ -65,7 +65,7 @@ func _initialize() -> void:
 		bad += 0 if ok else 1
 		print("  %-20s %5.1f  (%s–%s) %s" % [m[0], t / 60.0, m[2], m[3], "ok" if ok else "FUORI"])
 	print("BALANCE ok" if bad == 0 else "BALANCE %d fuori fascia" % bad)
-	quit()
+	quit(0 if bad == 0 else 1)
 
 
 ## Tempo attivo di un pezzo: prezzo se grezzo, altrimenti somma degli ingredienti (ricetta o costo del pezzo).

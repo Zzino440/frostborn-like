@@ -6,7 +6,7 @@ render_mode cull_disabled;
 
 void fragment() {
 	vec4 c = texture(albedo_tex, UV) * albedo;
-	ALBEDO = c.rgb;
+	ALBEDO = snow_on(c.rgb, snow_up, c.g);
 	// con cull_disabled Godot ribalta la normale sulle facce viste da dietro: le fronde hanno normali
 	// fatte apposta verso l'esterno della chioma, ribaltate uscivano scure o chiare a caso
 	if (!FRONT_FACING) NORMAL = -NORMAL;

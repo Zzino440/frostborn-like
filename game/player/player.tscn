@@ -12,6 +12,7 @@
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_rock.tres" id="steps_rock"]
 [ext_resource type="Script" path="res://game/player/equipment.gd" id="11"]
 [ext_resource type="Script" path="res://game/systems/combat/health.gd" id="12"]
+[ext_resource type="Script" path="res://game/systems/stats/player_stats.gd" id="stats"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="snd_body"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="snd_bag"]
 [ext_resource type="PackedScene" uid="uid://benmw6b8nlgw7" path="res://assets/characters/human/hair/char_hair_short_model_v02.glb" id="hair"]
@@ -47,6 +48,9 @@ script = ExtResource("7")
 
 [node name="Equipment" type="Node" parent="."]
 script = ExtResource("11")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("stats")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("12")
