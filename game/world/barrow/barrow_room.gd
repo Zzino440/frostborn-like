@@ -230,15 +230,16 @@ func _hide(cell: Vector2i, side: Vector2i) -> void:
 		if not cells[hidden] in HIDDEN:
 			continue
 		var c := at(hidden)
-		for v: Vector3 in [Vector3(-1, 3, -1.6), Vector3(1, 3, -1.6), Vector3(1, 3, 1), Vector3(-1, 3, -1.6), Vector3(1, 3, 1), Vector3(-1, 3, 1)]:
+		for v: Vector3 in [Vector3(-1, 3, -1.6), Vector3(1, 3, -1.6), Vector3(1, 3, 1.42), Vector3(-1, 3, -1.6), Vector3(1, 3, 1.42), Vector3(-1, 3, 1.42)]:
 			dark.add_vertex(c + v)
 		for way: Vector2i in [SOUTH, EAST, WEST]:       # e i fianchi, che da sud si vedrebbe dentro
-			if hidden + way == cell or cells.get(hidden + way, "") in HIDDEN:
+			if cells.get(hidden + way, "") in HIDDEN:
 				continue
 			var out := Vector3(way.x, 0.0, way.y)
 			var across := out.cross(Vector3.UP)
-			var a := c + out - across
-			var b := c + out + across
+			var face := c + out * (0.7 if hidden + way == cell else 1.42 if way == SOUTH else 1.0)     # dietro il muro crepato, davanti al bordo basso
+			var a := face - across
+			var b := face + across
 			for v: Vector3 in [a, b, b + Vector3.UP * 3, a, b + Vector3.UP * 3, a + Vector3.UP * 3, a, b + Vector3.UP * 3, b, a, a + Vector3.UP * 3, b + Vector3.UP * 3]:
 				dark.add_vertex(v)
 	_cover = MeshInstance3D.new()

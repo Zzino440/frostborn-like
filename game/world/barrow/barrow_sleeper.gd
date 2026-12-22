@@ -5,7 +5,9 @@ extends Node
 
 signal woke
 
-const NEAR := 2.7                      ## metri a cui si accorge di chi passa
+const NEAR := 2.9                      ## metri a cui sente chi corre
+const QUIET := 1.5                     ## metri a cui sente chi va piano (joystick a metà)
+const QUIET_SPEED := 2.0
 const STEP_OUT := 1.45                 ## metri dalla nicchia alla stanza
 const RISE := 1.0
 
@@ -40,7 +42,8 @@ func _physics_process(_delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group(&"player")
 		return
-	if _enemy.global_position.distance_squared_to(_player.global_position) < NEAR * NEAR:
+	var near := QUIET if _player.velocity.length_squared() < QUIET_SPEED * QUIET_SPEED else NEAR
+	if _enemy.global_position.distance_squared_to(_player.global_position) < near * near:
 		wake()
 
 

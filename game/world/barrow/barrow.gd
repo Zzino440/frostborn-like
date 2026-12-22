@@ -69,6 +69,9 @@ func enter(player: Node3D) -> void:
 	_player = player
 	if depths:
 		depths.bind(player)
+	elif not trials.is_empty():
+		var rules := trials.map(func(id: StringName) -> String: return BarrowTrials.ALL[id][1])
+		GameEvents.announced.emit(place.title, " · ".join(rules))
 	_ready_for(player)
 
 
@@ -329,7 +332,7 @@ func _chest(room: BarrowRoom, where: Vector3) -> void:
 	room.add_child(lamp)
 	lamp.position = where + Vector3(0.95, 0.0, 0.1)
 	lamp.scale = Vector3.ONE * 0.8
-	room.add_torch(where + Vector3(0.95, 0.36, 0.1), 0.9, Vector2(0.24, 0.4))
+	room.add_torch(where + Vector3(0.95, 0.42, 0.14), 1.3, Vector2(0.36, 0.62))
 
 
 func _urns(room: BarrowRoom, where: Vector3) -> void:

@@ -27,6 +27,7 @@ func _ready() -> void:
 		_model.add_child(carving)
 		carving.position = Vector3(sin(angle), 0.0, cos(angle)) * 0.385 + Vector3.UP * 0.86
 		carving.rotation.y = angle
+		carving.set_instance_shader_parameter(&"stays", 1.0)
 		_signs.append(carving)
 	_model.rotation.y = deg_to_rad(-120.0 * shown)
 	var shape := CollisionShape3D.new()

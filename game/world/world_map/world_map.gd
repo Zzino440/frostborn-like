@@ -302,6 +302,7 @@ func _open_modal() -> void:
 	var found := place.resources.duplicate()
 	if place.kind == PlaceData.Kind.BARROW:
 		%Difficulty.text = "%s · Forza consigliata %d · la tua %d" % [place.summary(), place.power, power]
+		%Difficulty.add_theme_color_override(&"font_color", PlaceData.power_color(power, place.power))
 		for item: ItemData in (load("res://data/barrows/%s.tres" % String(place.id).trim_prefix("place_")) as BarrowData).king_loot:
 			found.append(item)
 	for item in found:

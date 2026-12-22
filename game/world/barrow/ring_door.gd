@@ -67,6 +67,7 @@ func _ready() -> void:
 			carving.position = Vector3(sin(angle) * MID[i], cos(angle) * MID[i], FRONT[i])
 			carving.rotation.z = -angle
 			carving.set_instance_shader_parameter(&"light", 0.8)
+			carving.set_instance_shader_parameter(&"glow", Color(BarrowKit.FIRE, 0.22))
 			ring.add_child(carving)
 			signs.append(carving)
 		ring.rotation.z = TAU * shown[i] / 3.0
