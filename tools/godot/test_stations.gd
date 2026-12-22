@@ -33,6 +33,15 @@ var _main: Node
 var _player: CharacterBody3D
 
 
+## Una stazione nuova riletta dal salvataggio di quella.
+func _copy_of(station: Node) -> Node:
+	var copy: Node = load(station.scene_file_path).instantiate()
+	copy.collision_layer = 0
+	root.add_child(copy)
+	copy.load_saved(station.to_save())
+	return copy
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -103,9 +112,19 @@ func _run() -> void:
 	panel._tap(panel.BAG + stone_i)
 	_check(bench.material.is_empty() and _player.inventory.get_item_count(STONE) == 5, "la pietra non entra nel banco")
 	panel._tap(panel.BAG + wood_i)
+	root.get_node("Hearth").level = 3   # sotto il gradino 4 la casella tiene 20
 	panel._tap(panel.BAG + wood_i)   # doppio tocco: la pila va nella casella, fino a 20
 	_check(bench.material.item == WOOD and bench.material.quantity == 20 and _player.inventory.get_item_count(WOOD) == 10,
 			"doppio tocco: 20 legno nella casella, 10 restano nello zaino")
+	_check(bench.put(WOOD, 5) == 0 and bench.material.quantity == 20, "focolare 3: oltre 20 non entra")
+	root.get_node("Hearth").level = 4
+	_check(bench.put(WOOD, 30) == 20 and bench.material.quantity == 40, "focolare 4: il banco tiene 40")
+	var again: Node = _copy_of(bench)
+	_check(again.material.quantity == 40 and again.batches() == 20, "40 legno anche dopo la rilettura: 20 assi")
+	again.free()
+	_check(forge.cap() == 20, "la fucina resta a 20")
+	bench.material.quantity = 20   # si torna al conto di prima
+	bench.changed.emit()
 	_check(bench.is_working() and bench.recipe() == PLANK_RECIPE, "il banco lavora: assi")
 	_check(panel.get_node("%Status").text == "Assi · ancora 10", "riga: «%s»" % panel.get_node("%Status").text)
 	station_script.clock_offset += PLANK_RECIPE.craft_time * 3 + 0.5

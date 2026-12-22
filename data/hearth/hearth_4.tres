@@ -19,6 +19,6 @@ ExtResource("c1"): 4,
 ExtResource("c2"): 2
 })
 king = &"enemy_king_hunter"
-opens = PackedStringArray("Telaio: tessuto", "Un mercante si ferma da te", "Un baule in più")
+opens = PackedStringArray("Telaio: tessuto", "Un mercante si ferma da te", "Un baule in più, 40 posti a banco e telaio")
 icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1"), ExtResource("i2")])
 chests = 1

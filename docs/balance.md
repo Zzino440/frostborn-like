@@ -176,7 +176,7 @@ Confronto con Frostborn: prima la copia locale del suo wiki (`docs/research/fros
 |---|---|---|---|
 | Gioco chiuso | Le stazioni lavorano **col tempo vero**, anche a gioco chiuso (già così nel codice: ora d'inizio salvata, `CraftingStation.now()`, `docs/gameplay.md` → «Stazioni e metallo») | il grind più gentile per un gioco da telefono: carichi, chiudi, torni a lavoro fatto | — |
 | Tempi | **~3×** il prezzo attivo degli ingredienti (regola 3); il Crafting a mano resta di pochi secondi | aspettare diventa organizzarsi; il lingotto viene ~4 min come in Frostborn (confronto sotto) | prova F5 dei tempi nuovi |
-| Limite | **20 pezzi** nella casella del materiale (`slot_cap`), come oggi: un carico pieno finisce in qualche ora, tornare dopo un giorno non vale più che tornare la sera | niente accumulo senza fatica | arrivano i livelli della base (più caselle o stazioni doppie) |
+| Limite | **20 pezzi** nella casella del materiale (`slot_cap`); **banco e telaio 40 dal focolare 4** (`big_cap`, sì dell'utente del 2026-12-22: si ricaricano meno spesso, costi e tempi uguali): un carico pieno finisce in qualche ora, tornare dopo un giorno non vale più che tornare la sera | niente accumulo senza fatica | arrivano i livelli della base (più caselle o stazioni doppie) |
 | Avviso | **Nessuna notifica** sul telefono per ora; in gioco il suono «pronto» | le notifiche Android chiedono un permesso e un plugin | il ciclo carica-chiudi-torna è provato |
 | Orologio spostato | **Si lascia fare**: un giocatore solo, niente in vendita che accorci i tempi, chi bara toglie solo a sé. Solo: l'orologio che torna indietro non deve far perdere il lavoro già fatto | nessun danno ad altri, nessun controllo da costruire | arriva qualcosa di condiviso (classifiche, scambi) |
 
