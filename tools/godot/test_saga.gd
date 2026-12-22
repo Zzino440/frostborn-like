@@ -261,10 +261,10 @@ func _stones() -> void:
 
 func _ravens() -> void:
 	var ravens: Node = _saga.ravens
-	for kings in 4:
+	for kings in 5:                              # 4 = dopo il finale: i corvi continuano a venire
 		_reset()
 		_check(ravens.active.is_empty() and not ravens.is_open(), "focolare basso: niente corvi")
-		_progress.level = [5, 13, 19, 24][kings]
+		_progress.level = [5, 13, 19, 24, 25][kings]
 		for king in _progress.KINGS.slice(0, kings):
 			_progress.beat_king(king)
 		for station in [&"build_workbench", &"build_forge", &"build_tannery", &"build_loom"].slice(0, 2 + kings):
@@ -290,6 +290,13 @@ func _ravens() -> void:
 	_check(ravens.swap(request) and not request.id in ravens.active and not ravens.swap(other), "se ne cambia una a uscita, non due")
 	_seasons.day_passed.emit(99)
 	_check(ravens.can_swap, "uscita dopo: si può cambiare di nuovo")
+	var all: Array = ravens._all
+	var only: Array[ObjectiveData] = [ravens.requests()[0]]
+	ravens._all = only
+	_saga.note(only[0].event, only[0].target, 1)
+	var so_far: int = ravens.count(only[0])
+	_check(not ravens.swap(only[0]) and ravens.can_swap and ravens.count(only[0]) == so_far, "non c'è altro da chiedere: resta quella, col suo conto")
+	ravens._all = all
 
 	# Il conto parte da quando il corvo arriva, e torna dal salvataggio
 	var wolves: Resource = ravens.all().filter(func(o: Resource) -> bool: return o.id == &"req_wolves")[0]
@@ -368,6 +375,25 @@ func _in_game() -> void:
 	await process_frame
 	await process_frame
 	_check(player.inventory.get_item_count(rope) == 2 and _saga._owed.is_empty(), "liberata una casella: il premio arriva")
+
+	# Il gioco si chiude con un premio ancora fuori: arriva alla riapertura
+	_saga._owed = {rope.resource_path: 2}
+	var closed: Dictionary = JSON.parse_string(JSON.stringify(_saga._save()))
+	player.inventory.changed.disconnect(_saga._give_owed)
+	_saga._load(closed)
+	_events.place_entered.emit(_catalog.place(&"place_base"))
+	await process_frame
+	await process_frame
+	_check(player.inventory.get_item_count(rope) == 4 and _saga._owed.is_empty(), "premio rimasto fuori prima di chiudere il gioco: arriva alla riapertura")
+
+	# Due passi chiusi di fila: si salutano tutti e due
+	var two: Array = _saga.objectives().slice(0, 2)
+	while tracker._saluting:
+		await process_frame
+	for objective in two:
+		_saga.completed.emit(objective)
+	await create_timer(tracker.DONE_SECONDS + 0.22 + 0.4).timeout
+	_check(_title(tracker, "Step") == two[1].title and tracker.get_node("%Step").modulate.a > 0.9, "due passi chiusi di fila: si vede anche il secondo")
 
 	# Salva e ricarica a metà strada
 	_events.gathered.emit(wood, 6)
@@ -467,6 +493,38 @@ func _scenes() -> void:
 		await process_frame
 	_check(_saga.ending == 2 and not paused, "saga cantata, una volta sola")
 	_check(_saga.next_king().is_empty() == false, "restano gli altri re da contare")
+
+	# Tornando a casa c'è prima il caricamento: la saga aspetta che si veda il gioco
+	var loading: CanvasLayer = _main.get_node("LoadingScreen")
+	_saga.ending = 1
+	loading.show()
+	_events.place_entered.emit(home)
+	await create_timer(1.0).timeout
+	_check(not stage._on and not paused, "sotto il caricamento non si canta")
+	loading.hide()
+	await create_timer(0.5).timeout
+	_check(stage._on, "finito il caricamento sì")
+	while stage._on:
+		stage._tapped = true
+		await process_frame
+
+	# Il re e il PG cadono insieme: il nome lo chiedono in due, si sceglie una volta sola e il gioco riparte
+	_reset()
+	_saga.started = true
+	_progress.beat_king(&"enemy_king_nameless")
+	_events.player_respawned.emit()
+	var asked := 0
+	var left := 60.0
+	while left > 0.0 and (_saga.ending != 2 or stage._on):
+		if stage.get_node("%NameBox").visible and not stage.get_node("%NameEdit").text:
+			asked += 1
+			stage._take_name("Runa")
+			stage._confirm_name()
+		stage._tapped = true
+		await process_frame
+		left -= 1.0 / 60.0
+	await create_timer(3.5).timeout
+	_check(asked == 1 and _saga.ending == 2 and not paused and not stage._on, "caduti insieme: un nome solo, poi si gioca (chiesto %d volte, finale %d)" % [asked, _saga.ending])
 	_saga.plays_scenes = false
 
 

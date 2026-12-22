@@ -32,6 +32,7 @@ var _tapped := false
 var _skipped := false
 var _on := false                                ## un cartello copre lo schermo
 var _paused_here := false
+var _asking := false                            ## si sta già chiedendo il nome
 var _lines: Array[String] = []                  ## sussurri in coda
 var _whispering := false
 
@@ -84,8 +85,12 @@ func fall_of_the_nameless() -> void:
 	Saga.tell(&"home_named")
 
 
-## Le ultime parole di Ásta sopra il silenzio, poi il nome.
+## Le ultime parole di Ásta sopra il silenzio, poi il nome. Una volta sola, anche se lo chiedono insieme la caduta del re e il
+## risveglio a casa di chi è caduto con lui.
 func ask_who_you_are() -> void:
+	if _asking or Saga.ending != Saga.Ending.NONE:
+		return
+	_asking = true
 	var music := AudioServer.get_bus_index(&"Music")
 	var was_mute := AudioServer.is_bus_mute(music)
 	AudioServer.set_bus_mute(music, true)
@@ -96,10 +101,14 @@ func ask_who_you_are() -> void:
 	AudioServer.set_bus_mute(music, was_mute)
 	await _show({caption = "Inciso sulla pietra davanti a casa", text = Saga.hero_name, big = true})
 	await _close(1.0)
+	_asking = false
 
 
 ## Tornati a casa col nome: la saga intera, strofa per strofa, e l'invito a scendere ancora.
 func sing() -> void:
+	await calm()
+	if Saga.ending != Saga.Ending.NAMED:
+		return
 	_open(1.0, true)
 	for data in Saga.chapters():
 		if _skipped:
@@ -116,6 +125,17 @@ func sing() -> void:
 
 
 # --- cartelli -------------------------------------------------------------
+
+## Aspetta che si veda il gioco: niente caricamento, cartello o pannello (la schermata della morte) davanti.
+func calm() -> void:
+	while _hidden():
+		await get_tree().create_timer(0.3).timeout
+
+
+## Partita nuova o ricaricata: i sussurri in coda erano di quella di prima.
+func forget() -> void:
+	_lines.clear()
+
 
 ## Copre lo schermo e ferma il mondo. `skippable` = col pulsante «Salta».
 func _open(darkness: float, skippable: bool) -> void:
@@ -218,10 +238,14 @@ func _skip() -> void:
 	_skipped = true
 
 
-## Il tasto Indietro del telefono salta il cartello, come «Salta».
+## Il tasto Indietro del telefono salta il cartello, come «Salta»; dove non si salta va avanti, come un tocco.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _on and %Skip.visible:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not _on:
+		return
+	if %Skip.visible:
 		_skip()
+	elif not %NameBox.visible:
+		_tapped = true
 
 
 # --- il nome --------------------------------------------------------------

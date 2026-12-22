@@ -13,11 +13,11 @@ const NAME_HEIGHT := 0.98                        ## quanta fascia prende il nome
 const GLOW_NEW := 1.15
 const GLOW_READ := 0.22
 const GLOW_FLASH := 3.6
+const NAME_READ := &"name_on_stone"              ## in Saga.told: il nome inciso è già stato letto
 
 @export var stone: StoneData
 
 var _raven: Crow
-var _named_read := false                         ## il nome inciso è già stato letto da quando la mappa è caricata
 
 @onready var _use: Interactable = $Loot
 @onready var _carved: Label3D = $Scrape/Carved
@@ -42,7 +42,7 @@ func _is_home() -> bool:
 
 
 func _is_new() -> bool:
-	return stone != null and (not stone.id in Saga.stones or (_is_home() and Saga.hero_name != "" and not _named_read))
+	return stone != null and (not stone.id in Saga.stones or (_is_home() and Saga.hero_name != "" and not NAME_READ in Saga.told))
 
 
 func _refresh() -> void:
@@ -68,7 +68,9 @@ func _glow(value: float) -> void:
 
 func _on_used(_player: Node3D) -> void:
 	if _is_new():
-		_named_read = Saga.hero_name != ""
+		if _is_home() and Saga.hero_name != "":
+			Saga.told.append(NAME_READ)
+			SaveGame.save_soon()
 		create_tween().tween_method(_glow, GLOW_FLASH, GLOW_READ, 2.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		Saga.read_stone(stone)
 		Saga.stage.show_stone(stone)

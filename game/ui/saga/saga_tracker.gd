@@ -132,6 +132,8 @@ func _salute() -> void:
 			_finished.pop_front()
 		%Step.show()
 		show()
+		%Step.modulate.a = 1.0                    # quello di prima è uscito sfumando: anche questo si deve vedere
+		%Panel.position.x = 0.0
 		_fill(%Step, DONE_ICON, objective.title, "", "Fatto · +%d Fama" % objective.fame if Saga.tracker_open else "", &"done")
 		%Flash.color.a = 0.55
 		var tween := _tween(%Step)
