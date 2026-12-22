@@ -27,7 +27,7 @@ func _begin() -> void:
 	tube.rings = 1
 	tube.material = _wall
 	_curtain = add_mesh(tube, global_position)
-	flash(global_position + Vector3.UP * 1.4, Color(1.0, 0.55, 0.22), 5.0, song.reach * 2.2, LIFE)
+	flash(global_position + Vector3.UP * 1.4, Color(1.0, 0.45, 0.16), 3.4, song.reach * 2.2, LIFE)
 	Burst.spawn(get_parent(), global_position + Vector3.UP * 0.5, {count = 30, color = Color(1.0, 0.72, 0.3), end = Color(0.9, 0.2, 0.05, 0.01),
 			size = 0.13, speed = 7.5, seconds = 0.9, fall = 1.2, lift = 0.5, spread = 85.0, drag = 5.0, glow = true})
 	shake(Vector3.BACK, 0.5)

@@ -20,7 +20,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVE.get_base_dir())
-	DirAccess.remove_absolute(SAVE)
+	for f in [SAVE, SAVE + ".bak", SAVE + ".day.bak"]:   # senza il file si ripartirebbe da una copia
+		DirAccess.remove_absolute(f)
 	var save_game: Node = root.get_node("SaveGame")
 	save_game.path = SAVE
 	save_game.enabled = true
