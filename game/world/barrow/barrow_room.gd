@@ -215,12 +215,12 @@ func _faces_south(piece: String) -> bool:
 
 ## I muri di lato non coprono mai il PG (la camera guarda verso nord): si muovono il meno possibile. Quelli in fondo alla riga restano
 ## interi, sempre; quelli del passaggio a nord si abbassano con la porta, tutti insieme; quelli del passaggio a sud sono bassi e basta.
-## Il resto (blocchi in mezzo alla stanza, scala) si abbassa pezzo per pezzo, ognuno intero.
+## Il resto (blocchi in mezzo alla stanza) si abbassa pezzo per pezzo, ognuno intero.
 func _side_pin(where: Vector3) -> Vector2:
 	var row := roundi(where.z / CELL)
 	if exit_cell != Vector2i.ZERO and row <= exit_cell.y:
 		return Vector2(where.x, at(exit_cell).z + 1.0) + SINK
-	if row == 0 and not way_in:
+	if row >= 0:                       # il passaggio a sud e la scala d'ingresso
 		return Vector2(where.x, ALWAYS)
 	return Vector2(where.x, -ALWAYS if _stands(where) else where.z)
 
