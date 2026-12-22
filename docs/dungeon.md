@@ -62,6 +62,9 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 - **Il kit** (`assets/environment/barrow/barrow_kit_model_v01.glb`, 48 pezzi, 22.678 tris) nasce da `tools/blender/make_barrow_kit.py`; segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`. Nei colori dei vertici: luce nella fessura, tinta del blocco, terra, e come si comporta davanti al PG.
 - **La luce** sta nello shader della pietra (`barrow_stone.gdshader`): otto torce passate dalla mappa, un alone attorno al PG, e i muri fra la camera e il PG che si abbassano da soli. Luci vere: due, senza ombre, solo per chi cammina. Preset «E · tumulo» in `ambience.gd`.
 - **Aspetto di un tumulo** (`BarrowData` → Aspetto): due tinte di pietra e il colore del fuoco; `BarrowKit.dress` le mette nei materiali prima di montare le stanze.
+- **Ossa**: fino a tre mucchi per stanza lungo i muri (il modello delle rovine, un `MultiMesh`), mai accanto a trappole e porte (`KEEP_CLEAR`).
+- **Luci vere**: due che seguono il PG e il fuoco più vicino, più una nella sala quando sale il baule del re (`BarrowKit.lamp`, senza ombre).
+- **Tornare indietro**: si può fino alla scala; restano accese la stanza in cui si è, quella prima e quella dopo se è aperta (le altre non hanno nemmeno il pavimento).
 - **Minimappa**: la pianta delle stanze viste (`Barrow.floor_plan`), niente ripresa dall'alto.
 - **Trappole**: `BarrowTrap` e figli; **porta ad anelli**: `RingDoor` + `game/ui/barrow/ring_door_view.tscn`; **senza fondo**: `BarrowDepths`; **sigilli e porte aperte**: `BarrowLog`; **prove**: `BarrowTrials`.
 - Si vedono e vivono solo la stanza in cui si è, quella prima e quella dopo se è aperta: 70–105 draw call con l'HUD, 80–310 mila primitive.

@@ -16,6 +16,7 @@ signal cleared                         ## niente più nemici vivi: la grata si a
 
 const CELL := 2.0
 const SOLID := "#TSNnFKVq"
+const KEEP_CLEAR := "XEHvdAV123"       ## accanto a questi segni niente ossa
 const HIDDEN := "H*$b"
 const LANDING := 2.4                   ## altezza del pianerottolo della scala d'ingresso
 const NORTH := Vector2i(0, -1)
@@ -73,6 +74,8 @@ func build(seed_value: int, mirrored := false) -> void:
 		add_piece("sill", at(exit_cell) + Vector3(0.0, 0.012, 1.0))
 	if way_in:
 		_stairs()
+	else:
+		_bones()
 	_sew_black()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
@@ -310,6 +313,34 @@ func _furnish(cell: Vector2i) -> void:
 			flames[-1].set_instance_shader_parameter(&"intensity", 0.0)
 		"o":
 			add_piece("rubble", c + Vector3(_rng.randf_range(-0.3, 0.3), 0.0, _rng.randf_range(-0.3, 0.3)), _rng.randf_range(0.0, 360.0), false, 0.85)
+
+
+## Ossa e corna lungo i muri, sepolte col re: basse, si attraversano; mai dove coprirebbero una trappola o una porta.
+func _bones() -> void:
+	var places: Array[Transform3D] = []
+	for cell in cells:
+		if cells[cell] != "." or _rng.randf() > 0.22 or places.size() == 3:
+			continue
+		var sides: Array[Vector2i] = [EAST, WEST, NORTH]
+		if sides.any(func(side: Vector2i) -> bool: return cells.get(cell + side, "#") in KEEP_CLEAR) or cells.get(cell + SOUTH, "#") in KEEP_CLEAR:
+			continue
+		for side in sides:
+			if is_solid(cell + side):
+				var spot_on := at(cell) + Vector3(side.x, 0.0, side.y) * 0.3
+				places.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(0.0, TAU)) * _rng.randf_range(0.7, 0.9), spot_on))
+				break
+	if places.is_empty():
+		return
+	var heap := MultiMesh.new()
+	heap.transform_format = MultiMesh.TRANSFORM_3D
+	heap.mesh = BarrowKit.bones()
+	heap.instance_count = places.size()
+	for i in places.size():
+		heap.set_instance_transform(i, places[i])
+	var shown := MultiMeshInstance3D.new()
+	shown.multimesh = heap
+	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shown)
 
 
 ## Scala d'ingresso: dal pianerottolo (2,4 m più in alto, con la luce di fuori) giù fino alla prima casella.

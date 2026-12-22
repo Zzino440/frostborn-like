@@ -27,11 +27,13 @@ const HORN := preload("res://assets/audio/barrow/barrow_king_horn.ogg")
 const CHAIN := preload("res://assets/third_party/darkworld/door/door_close_01.ogg")
 const STONE_HIT := preload("res://assets/third_party/freesound/hit_pickaxe_stone_rec_01.ogg")
 const SETTLE := preload("res://assets/third_party/freesound/rock_break_stones_settle.ogg")
+const BONES := preload("res://assets/environment/ruins/bones/ruin_bones_base_model_v01.glb")
 const FIRE_LOOP := preload("res://assets/third_party/freesound/forge/forge_fire_loop.ogg")
 
 static var fire := Color(1.0, 0.62, 0.25)      ## colore dei fuochi e dei segni accesi in questo tumulo (`dress`)
 static var _meshes: Dictionary[String, Mesh] = {}
 static var _sign_mats: Dictionary[Texture2D, ShaderMaterial] = {}
+static var _bones: Mesh
 static var _flame_mat: ShaderMaterial          ## torce e bracieri, del colore del tumulo
 static var _trap_flame_mat: ShaderMaterial     ## fiamme delle trappole: sempre arancioni, si riconoscono
 static var _day_mat: ShaderMaterial
@@ -80,6 +82,25 @@ static func light_stone(torches: PackedVector4Array) -> void:
 	torches.resize(MAX_TORCHES)
 	for material: ShaderMaterial in [STONE, IRON, CLAY]:
 		material.set_shader_parameter(&"torches", torches)
+
+
+## Luce vera, spenta e senza ombre, per chi cammina e per i bauli: la pietra (livello 2) ha già la sua nello shader.
+static func lamp(reach: float) -> OmniLight3D:
+	var light := OmniLight3D.new()
+	light.omni_range = reach
+	light.omni_attenuation = 1.1
+	light.light_energy = 0.0
+	light.light_cull_mask = 1
+	light.light_color = fire.lerp(Color.WHITE, 0.4)
+	return light
+
+
+static func bones() -> Mesh:
+	if _bones == null:
+		var model := BONES.instantiate()
+		_bones = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		model.free()
+	return _bones
 
 
 static func flame(size: Vector2, trap := false) -> MeshInstance3D:

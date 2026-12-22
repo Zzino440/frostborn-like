@@ -54,12 +54,7 @@ func _ready() -> void:
 		depths.setup(self)
 		add_child(depths)
 	for i in 2:
-		var lamp := OmniLight3D.new()
-		lamp.omni_range = LAMP_RANGE
-		lamp.omni_attenuation = 1.1
-		lamp.light_energy = 0.0
-		lamp.light_cull_mask = 1           # la pietra (livello 2) ha già la sua luce nello shader
-		lamp.shadow_enabled = false
+		var lamp := BarrowKit.lamp(LAMP_RANGE)
 		add_child(lamp)
 		_lamps.append(lamp)
 	_assemble()

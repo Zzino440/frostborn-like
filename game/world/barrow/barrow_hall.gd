@@ -216,7 +216,12 @@ func _on_king_died() -> void:
 
 
 ## Il baule sale dal pavimento a sinistra del sarcofago, la pietra del canto a destra: fra i pilastri, dove si vedono subito.
+## Hanno una luce loro: quelle che seguono il PG non ci arrivano.
 func _reward() -> void:
+	var lamp := BarrowKit.lamp(6.5)
+	add_child(lamp)
+	lamp.position = COFFIN + Vector3(0.0, 2.6, 3.2)
+	create_tween().tween_property(lamp, ^"light_energy", 2.2, 1.5)
 	var chest := CHEST.instantiate()
 	_raise(chest, COFFIN + Vector3(-2.0, 0.0, 1.3), 18.0)
 	chest.fill(loot)
