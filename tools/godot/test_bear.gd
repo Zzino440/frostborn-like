@@ -2,6 +2,7 @@ extends SceneTree
 ## Prova headless dell'orso (assets/creatures/bear/), messo nella base al posto dei lupi: clip, vaga, ti vede e ti
 ## corre dietro più svelto del PG, si alza e cala le zampe (il danno arriva al `windup`), la zampata si schiva
 ## togliendosi, si abbatte a colpi di spada, cadavere col bottino. Danno, vita e bottino si leggono da enemy_bear.tres.
+## Carica e schianto, coi loro avvisi, sono in test_moves.gd.
 ## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_bear.gd
 ## Esce con 0 se tutto passa (riga finale `BEAR ok`), 1 altrimenti.
 
@@ -39,6 +40,7 @@ func _run() -> void:
 	var bear: Node3D = load(BEAR).instantiate()
 	bear.wander_pause = Vector2(0.5, 1.0)
 	enemies.add_child(bear)
+	bear._moves._moves = bear.data.moves.filter(func(m: Resource) -> bool: return m.id == &"swipe")   # qui solo la zampata
 	bear.global_position = home
 	bear.home = home
 	var inward := Vector3(-home.x, 0.0, -home.z).normalized()   # verso il centro della base: oltre il bordo si apre la mappa
@@ -64,7 +66,7 @@ func _run() -> void:
 	_check(states.has(WANDER) and not states.has(CHASE), "vaga e non ti vede (%s)" % [states.keys()])
 	_check(farthest <= bear.wander_radius + 1.0, "resta vicino al suo punto (%.1f m)" % farthest)
 
-	# 3. Ti vede, ti corre dietro più svelto del PG, si alza e cala: 34 all'istante giusto
+	# 3. Ti vede, ti corre dietro più svelto del PG, si alza e cala: il danno all'istante giusto
 	var health: Node = _player.health
 	var hits: Array[float] = []
 	health.damaged.connect(func(amount: float, _from: Vector3) -> void: hits.append(amount))

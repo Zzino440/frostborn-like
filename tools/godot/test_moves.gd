@@ -49,6 +49,7 @@ func _run() -> void:
 	await _check_friends()
 	await _check_cold()
 	await _check_phases()
+	await _check_nameless()
 
 	print("MOVES ok" if _fails == 0 else "MOVES %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
@@ -59,6 +60,7 @@ func _check_data() -> void:
 	var short: Array[String] = []
 	var silent: Array[String] = []
 	var heavy: Array[String] = []
+	var unseen: Array[String] = []
 	for file in ResourceLoader.list_directory(DATA):
 		var data: Resource = load(DATA + file)
 		var moves: Array = data.moves.duplicate()
@@ -73,6 +75,8 @@ func _check_data() -> void:
 				short.append(name)
 			if move.shape != STEP and not move.sound and not move.impact_sound:
 				silent.append(name)
+			if move.phase > 1 and move.distance.x > 0.0:   # chi gli sta addosso non vedrebbe mai la mossa nuova della fase
+				unseen.append(name)
 			if move.shape == MELEE and move.warning <= 0.0:
 				plain = minf(plain, move.damage)
 		for move in moves:
@@ -81,6 +85,7 @@ func _check_data() -> void:
 	_check(short.is_empty(), "ogni colpo da evitare muovendosi si annuncia almeno %.1f s prima %s" % [SHORTEST, short])
 	_check(silent.is_empty(), "ogni mossa si sente %s" % [silent])
 	_check(heavy.is_empty(), "nessun colpo pesante senza avviso %s" % [heavy])
+	_check(unseen.is_empty(), "le mosse di una fase nuova si vedono anche standogli addosso %s" % [unseen])
 
 
 ## Il cerchio del draugr con l'ascia: dentro prende tutto, uscendo in tempo niente.
@@ -140,6 +145,14 @@ func _check_charge() -> void:
 	_place(_player.global_position + _inward.rotated(Vector3.UP, PI * 0.5) * 2.6)
 	await _frames(int((charge.lead() + charge.reach / charge.speed) * 60.0))
 	_check(_taken == 0.0 and bear.global_position.distance_to(from) > 4.0, "spostandosi di lato passa via (%.1f m)" % bear.global_position.distance_to(from))
+	_clear()
+	bear = await _spawn("bear", 5.0)           # un passo appena fuori dal bordo basta: la striscia non mente
+	bear.state = ATTACK
+	bear._moves.start(charge)
+	await _frames(20)
+	_place(_player.global_position + _inward.rotated(Vector3.UP, PI * 0.5) * (charge.width * 0.5 + 0.2))
+	await _frames(int((charge.lead() + charge.reach / charge.speed) * 60.0))
+	_check(_taken == 0.0, "appena fuori dalla striscia non prende (%d danni)" % _taken)
 	_clear()
 
 
@@ -216,6 +229,34 @@ func _check_phases() -> void:
 	_place(_spot + _inward * 24.0)
 	await _frames(30)
 	_check(king._moves.phase == 1 and king.health.health == king.health.max_health, "tornato al suo posto: vita piena, fase 1")
+	_clear()
+
+
+## Il Senza Nome: scarta i colpi veri del PG e canta solo i galdr che il PG ha nelle caselle.
+func _check_nameless() -> void:
+	var king := await _spawn("king_nameless", 2.0)
+	var progress: Node = root.get_node("Progress")
+	var before: Array = progress.slots.duplicate()
+	progress.slots.assign([&"", &""])
+	king._moves.advance(60.0)                  # le prime volte sono sfalsate di qualche secondo: qui sono tutte pronte
+	var songs: Array = king.data.moves.filter(func(m: Resource) -> bool: return m.song != &"")
+	var fits := func(m: Resource) -> bool: return king._moves._fits(m, (m.distance.x + m.distance.y) * 0.5, false)
+	_check(songs.size() == 5 and not songs.any(fits), "senza galdr non canta (%d canti)" % songs.size())
+	var own := true
+	for song in songs:
+		progress.slots.assign([song.song, &""])
+		own = own and songs.filter(fits) == [song]
+	_check(own, "con un galdr nella casella canta quello e nessun altro")
+	progress.slots.assign(before)
+	_player.hold_item(load("res://data/items/weapons/weapon_sword_steel.tres"))
+	_player.attacking = true
+	var stepped := false
+	for i in 60 * 8:
+		await physics_frame
+		_player.health.reset()
+		stepped = stepped or (king._moves.current != null and king._moves.current.id == &"side_step")
+	_player.attacking = false
+	_check(stepped, "scarta di lato mentre il PG lo colpisce")
 	_clear()
 
 
