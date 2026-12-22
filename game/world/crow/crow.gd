@@ -11,12 +11,12 @@ enum State { CIRCLE, PERCHED, TAKEOFF }
 const REST_V := 35.0                    ## gradi: il modello ha le ali alzate a «V» come nel concept
 
 @export var flee_dist := 5.0
+@export var stays := false              ## posato su una cima stretta: niente saltelli, cadrebbe nel vuoto
 @export var circle_height := Vector2(4.0, 6.5)    ## sopra il terreno: la camera è a ~9,6 m, più in alto non si vede
 @export var circle_radius := Vector2(5.0, 10.0)
 @export var speed := 4.0                ## m/s in cerchio
 @export var climb := 0.6                ## m/s con cui, finito il decollo, sale fino alla quota del giro
 @export var caws: Array[AudioStream] = []
-@export var stays := false              ## posato su una cima stretta: niente saltelli, cadrebbe nel vuoto
 
 var state := State.CIRCLE
 
