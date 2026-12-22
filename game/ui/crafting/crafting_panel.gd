@@ -116,8 +116,9 @@ func bind(player: Node) -> void:
 	player.inventory.changed.connect(_refresh)
 	player.equipment.changed.connect(_refresh)
 	player.held_changed.connect(_refresh.unbind(1))
-	player.equipment.changed.connect(_count_news)   # un pezzo più forte addosso: quelli più deboli non sono più «Nuova»
+	player.equipment.changed.connect(_count_news)   # un pezzo più forte addosso o nello zaino: quelli più deboli non sono più «Nuova»
 	player.held_changed.connect(_count_news.unbind(1))
+	player.inventory.changed.connect(_count_news)
 	_build_grid()
 
 
@@ -199,6 +200,9 @@ func _on_tab(category: int) -> void:
 	if _crafting or category == _category:
 		return
 	_category = category
+	_amount = 1
+	_trail.clear()   # la ricetta scelta può cambiare: «Torna a: …» non vale più
+	_asked = null
 	%Scroll.scroll_vertical = 0
 	_build_grid()
 
@@ -417,14 +421,14 @@ func _finish() -> void:
 	var recipe := _crafting
 	if not Crafting.craft_for(recipe, _player):   # finiti i materiali o lo spazio: ci si ferma, niente va perso
 		_stop()
-		_refresh()
+		_after_row()
 		return
 	_done += 1
 	if _left > 0 and Crafting.check_for(recipe, _player) == Crafting.Check.OK:
 		_start_one(recipe)
 	else:
 		_stop()
-		_refresh()
+		_after_row()
 	%DoneSound.play()
 	if Saga.pinned == recipe:   # fatto: l'obiettivo segnato si toglie da solo
 		Saga.pin(null)
@@ -436,6 +440,12 @@ func _finish() -> void:
 	var tween := create_tween()
 	tween.tween_property(icon, ^"scale", Vector2(1.18, 1.18), 0.09).set_ease(Tween.EASE_OUT)
 	tween.tween_property(icon, ^"scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Finita la fila: un livello salito o una stazione nuova nel frattempo hanno aspettato qui (_on_progress).
+func _after_row() -> void:
+	if is_visible_in_tree():
+		_build_grid()
 
 
 func _stop() -> void:
@@ -609,10 +619,10 @@ func _add_ingredient(recipe: RecipeData, item: ItemData, in_chests: int) -> void
 
 ## Ingrediente toccato: si va alla sua ricetta se si fa a mano, altrimenti la riga in basso dice dove si trova.
 func _ask(item: ItemData) -> void:
-	if _crafting:
-		return
 	for recipe in RecipeBook.making(item):
 		if recipe in recipes:
+			if _crafting:
+				return
 			var trail := _trail.duplicate()
 			trail.append(_shown[_selected])
 			_follow(recipe, trail)

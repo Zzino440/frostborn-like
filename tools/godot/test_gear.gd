@@ -134,6 +134,12 @@ func _news_and_rows() -> void:
 	_wear("studded", "sword_steel")
 	_check(not _panel._is_new(hat) and not _panel._is_new(_recipe("weapon_spear_bone")), "con l'elmo borchiato e la spada, berretto e lancia d'osso no")
 	_wear("", "")
+	var told := [-1]
+	var hear := func(count: int) -> void: told[0] = count
+	_panel.news_changed.connect(hear)
+	_bag({load("res://data/items/wear/wear_helmet_studded.tres"): 1})
+	_check(not _panel._is_new(hat) and told[0] == _panel._news(), "elmo più forte nello zaino: il numero sul pulsante si aggiorna subito")
+	_panel.news_changed.disconnect(hear)
 
 	var rope := _recipe("res_rope_base")
 	var fiber: Resource = load("res://data/items/resources/res_fiber_base.tres")
@@ -167,6 +173,16 @@ func _news_and_rows() -> void:
 	await _frames(1)
 	_panel._change_amount(1)
 	_panel._on_craft()
+	_level(9)   # un livello salito a metà della fila
+	while _panel._crafting:
+		await process_frame
+	_check(_panel._drawn == str([_panel._category, _panel.recipes.map(_panel.why_closed)]), "livello salito a metà: a fila finita l'elenco è rifatto")
+	_level(5)
+
+	_bag({fiber: each * 4})
+	await _frames(1)
+	_panel._change_amount(1)
+	_panel._on_craft()
 	while _count(rope.result) < 1:
 		await process_frame
 	for slot in _player.inventory.slots.size():   # lo zaino si riempie mentre la seconda è in corso
@@ -187,6 +203,13 @@ func _news_and_rows() -> void:
 	_panel._ask(rope.result)
 	await _frames(2)
 	_check(_panel._shown[_panel._selected] == rope and _panel.get_node("%TrailBack").text == "Torna a: " + user.result.display_name, _panel.get_node("%TrailBack").text)
+	var tab: int = _panel._category
+	_panel._on_tab(0 if tab != 0 else 1)
+	_check(not _panel.get_node("%TrailBack").visible, "cambiata linguetta: «Torna a» sparisce")
+	_panel._on_tab(tab)
+	await _panel.open_recipe(user)
+	_panel._ask(rope.result)
+	await _frames(2)
 	_panel.get_node("%TrailBack").pressed.emit()
 	await _frames(2)
 	_check(_panel._shown[_panel._selected] == user and not _panel.get_node("%TrailBack").visible, "un passo indietro")

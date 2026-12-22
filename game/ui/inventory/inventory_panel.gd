@@ -408,12 +408,14 @@ func _show_power() -> void:
 	if now == _power_shown:
 		return
 	var from := _power.text.to_int()
+	var pill: Control = _power.get_parent().get_parent()
 	if _power_tween:
 		_power_tween.kill()
 	if _power_shown < 0:
 		_power.text = str(now)
+		_power.modulate = Color.WHITE   # richiuso a metà del conto: riparte pulita
+		pill.scale = Vector2.ONE
 	else:
-		var pill: Control = _power.get_parent().get_parent()
 		pill.pivot_offset = pill.size / 2
 		_power_tween = create_tween().set_parallel()
 		_power_tween.tween_method(func(value: float) -> void: _power.text = str(roundi(value)), float(from), float(now), POWER_TIME)
