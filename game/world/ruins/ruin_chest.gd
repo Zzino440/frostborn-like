@@ -7,8 +7,8 @@ extends StaticBody3D
 ## scuro il sorvegliato, legno rossiccio con qualche favilla il buono. La prima apertura fa luce e suono secondo la cosa
 ## più rara che c'è dentro.
 
-const TINTS := {ChestLoot.Kind.SIMPLE: Color(0.86, 0.9, 0.92), ChestLoot.Kind.GUARDED: Color(0.62, 0.56, 0.52),
-	ChestLoot.Kind.GOOD: Color(1.15, 0.78, 0.5)}
+const TINTS := {ChestLoot.Kind.SIMPLE: Color(1.7, 1.8, 1.85), ChestLoot.Kind.GUARDED: Color(0.62, 0.56, 0.52),
+	ChestLoot.Kind.GOOD: Color(1.9, 1.05, 0.55)}
 const GLOWS := {ItemData.Rarity.UNCOMMON: Color("8fd1a6"), ItemData.Rarity.RARE: Color("8cc4f2"), ItemData.Rarity.EPIC: Color("b892f2")}
 const COINS := preload("res://game/ui/sounds/coin_silver.tres")
 const BOWL := preload("res://assets/third_party/freesound/combat/song_learned.ogg")   ## CC0, licenza accanto; da ascoltare
@@ -70,7 +70,7 @@ func dress(as_kind: ChestLoot.Kind) -> void:
 func _add_motes() -> void:
 	var motes := CPUParticles3D.new()
 	motes.name = "Motes"
-	motes.amount = 7
+	motes.amount = 9
 	motes.lifetime = 2.6
 	motes.preprocess = 2.6
 	motes.mesh = Burst._quad(true)
@@ -81,9 +81,9 @@ func _add_motes() -> void:
 	motes.spread = 12.0
 	motes.gravity = Vector3.ZERO
 	motes.initial_velocity_min = 0.18
-	motes.initial_velocity_max = 0.35
-	motes.scale_amount_min = 0.05
-	motes.scale_amount_max = 0.1
+	motes.initial_velocity_max = 0.45
+	motes.scale_amount_min = 0.09
+	motes.scale_amount_max = 0.18
 	var ramp := Gradient.new()
 	ramp.colors = PackedColorArray([Color(1.0, 0.75, 0.35, 0.0), Color(1.0, 0.8, 0.45, 0.9), Color(1.0, 0.7, 0.3, 0.0)])
 	ramp.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
@@ -108,16 +108,16 @@ func _reveal() -> void:
 		return
 	var color: Color = GLOWS[top]
 	var at := global_position + Vector3.UP * 0.6
-	Burst.spawn(get_parent(), at, {count = 8 + 8 * top, color = color, size = 0.07, speed = 1.5 + 0.3 * top, seconds = 0.9 + 0.3 * top, fall = -0.6,
+	Burst.spawn(get_parent(), at, {count = 8 + 8 * top, color = color, size = 0.16 + 0.02 * top, speed = 1.5 + 0.3 * top, seconds = 0.9 + 0.3 * top, fall = -0.6,
 			lift = 1.0, spread = 32.0, glow = true})
 	var light := OmniLight3D.new()
 	light.light_color = color
-	light.omni_range = 2.5 + 0.5 * top
+	light.omni_range = 3.0 + 0.7 * top
 	light.light_energy = 0.0
 	add_child(light)
 	light.position = Vector3(0.0, 0.8, 0.1)
 	var glow := light.create_tween()
-	glow.tween_property(light, ^"light_energy", 1.5 + 0.7 * top, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	glow.tween_property(light, ^"light_energy", 2.5 + 1.5 * top, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	glow.tween_property(light, ^"light_energy", 0.0, GLOW_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	glow.tween_callback(light.queue_free)
 	if top == ItemData.Rarity.UNCOMMON:
