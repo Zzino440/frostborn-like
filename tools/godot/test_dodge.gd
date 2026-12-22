@@ -200,6 +200,9 @@ func _wall() -> void:
 ## Il morso vero di un lupo: schivato quando parte, non prende.
 func _against_a_bite() -> void:
 	_to_start()
+	_main.map.get_node("FirstWolves").free()   # le armi prese qui chiamano i lupi della base: la schivata si allontanerebbe da loro
+	for other in get_nodes_in_group(&"enemies"):
+		other.free()
 	var wolf: Node3D = load("res://game/world/enemies/wolf.tscn").instantiate()
 	_main.map.add_child(wolf)
 	wolf.global_position = _player.global_position + Vector3(0.0, 0.0, -4.0)

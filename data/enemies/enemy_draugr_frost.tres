@@ -22,9 +22,9 @@
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
 damage = 45.0
-reach = 1.8
+reach = 1.5
 arc_deg = 90.0
-lunge = 0.0
+lunge = 0.3
 hitstop = 0.0
 
 [sub_resource type="Resource" id="m_punches"]
@@ -34,7 +34,8 @@ windup = 0.39
 one_gesture = true
 recover = 0.9
 damage = 45.0
-reach = 1.8
+reach = 1.5
+lunge = 0.3
 arc_deg = 90.0
 count = 2
 every = 1.47

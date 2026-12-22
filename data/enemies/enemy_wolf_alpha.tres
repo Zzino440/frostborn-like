@@ -20,9 +20,9 @@
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
 damage = 29.0
-reach = 2.4
-arc_deg = 90.0
-lunge = 0.0
+reach = 1.88
+arc_deg = 60.0
+lunge = 0.52
 hitstop = 0.0
 
 [sub_resource type="Resource" id="m_bite"]
@@ -31,8 +31,9 @@ id = &"bite"
 windup = 0.38
 recover = 0.6
 damage = 29.0
-reach = 2.4
-arc_deg = 90.0
+reach = 1.88
+lunge = 0.52
+arc_deg = 60.0
 distance = Vector2(0.0, 2.0)
 weight = 2.0
 sound = ExtResource("r5")

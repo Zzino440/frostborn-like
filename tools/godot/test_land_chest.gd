@@ -110,6 +110,9 @@ func _seen(frames: int) -> int:
 func _stand_at(body: Node3D, away: float) -> void:
 	_player.global_position = body.global_position + body.global_basis.z.normalized() * away + Vector3.UP * 0.15
 	_player.velocity = Vector3.ZERO
+	for node: Node3D in _main.map.find_children("*", "ResourceNode", true, false):   # un ramo capitato lì accanto si prenderebbe il pulsante
+		if node.global_position.distance_to(body.global_position) < 3.0:
+			node.queue_free()
 	_main.get_node(^"Camera").snap()
 	await _frames(6)
 

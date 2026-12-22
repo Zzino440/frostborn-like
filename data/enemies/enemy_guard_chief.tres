@@ -26,7 +26,7 @@
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
 damage = 68.0
-reach = 2.5
+reach = 2.6
 arc_deg = 100.0
 lunge = 0.0
 hitstop = 0.0
@@ -38,7 +38,7 @@ clip = ExtResource("r5")
 windup = 0.76
 recover = 0.9
 damage = 68.0
-reach = 2.5
+reach = 2.6
 arc_deg = 100.0
 distance = Vector2(0.0, 2.1)
 weight = 2.0

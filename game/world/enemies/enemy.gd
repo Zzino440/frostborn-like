@@ -57,7 +57,8 @@ const EDGE_RADIUS := 0.5               ## raggio con cui piega verso il bordo qu
 const EDGE_MAX := 20.0                 ## metri lungo un bordo, poi riparte dritto e al prossimo urto prova dall'altro lato
 const FLOOR_Y := 0.6                   ## normale più verticale di così = suolo, non un ostacolo
 const WANDER_GIVE_UP := 8.0              ## secondi massimi per un tratto: se non arriva (ostacolo) si ferma lì
-const PUSH_STOP := 14.0                ## quanto in fretta si ferma chi è stato spinto (m/s ogni secondo)
+const PUSH_SNAP := 1.35                ## la spinta parte più svelta e si spegne prima, stessa strada: uno strattone, non una scivolata
+const PUSH_STOP := 26.0                ## quanto in fretta si ferma chi è stato spinto (m/s ogni secondo)
 const FLEE_FOR := 1.6                    ## secondi in cui indietreggia al massimo: poi si pianta e tira, anche col PG addosso…
 const STAND_FOR := 4.0                   ## …per tanto, prima di potersi allontanare ancora (senza, correva via per sempre)
 const FLEE_MARGIN := 1.5                 ## chi tiene la distanza smette di scappare solo quando è tanto oltre il suo minimo (m)
@@ -88,6 +89,21 @@ const HIT_FX := &"enemy_hit_fx"          ## gruppo degli effetti di colpo vivi: 
 const MAX_HIT_FX := 4
 const KILL_STOP := 0.03                  ## fermo immagine quando il PG abbatte un nemico comune (s)
 const FALL_DUST := {count = 10, color = Color(0.56, 0.52, 0.45, 0.5), size = 0.5, speed = 1.7, seconds = 0.6, fall = -0.4, radius = 0.4, lift = 0.3}
+## I colpi in mischia (docs/combat.md → «I colpi dei nemici»): portata = fin dove arriva davvero la punta (`AttackData.reach`),
+## più un passo avanti (`AttackData.lunge`) che chiude lo spazio prima dell'impatto.
+const PREY_BODY := 0.3                   ## raggio del PG: chi è colpito si misura dal bordo, chi colpisce dal centro
+const LOCK := 0.16                       ## negli ultimi secondi prima dell'impatto non si gira più: chi si sposta adesso è fuori
+const LUNGE_FROM := 0.35                 ## da quanto prima dell'impatto fa il passo avanti
+const LUNGE_SPEED := 4.5
+const GRAZE := 0.15                      ## il passo si ferma quando la punta entra di tanto nel PG
+const TURN_MAX := 8.5                    ## rad/s: più svelto di così il giro è uno scatto
+const FACING := 1.0                      ## rad: più storto di così prima si gira, poi colpisce
+const FOLLOW_AFTER := 0.3                ## secondi dopo l'ultimo impatto in cui, se il PG se n'è andato, riparte
+const BESIDE := 0.45                     ## metri oltre la distanza del colpo entro cui resta addosso: entra a una misura, esce a un'altra
+const SETTLE := 0.3                      ## secondi prima del colpo dopo in cui smette di girare attorno e si volta verso il PG
+const PERSONAL := 0.55                   ## metri di aria fra un nemico e l'altro (oltre i due corpi)
+const SLIP := 0.7                        ## secondi in cui, prima di colpire, si scosta dal compagno che ha addosso
+const SQUEEZED := 0.35                   ## da quanta poca aria (`_elbow_room`) si scosta
 const BODY_STAYS := 2.6                  ## secondi in cui resta a terra chi non lascia bottino
 
 static var _striking: Dictionary[int, bool] = {}   ## chi sta colpendo il PG (id dell'istanza)
@@ -102,6 +118,12 @@ var _player: Node3D
 var _terrain: Terrain3D
 var _anim: AnimationPlayer
 var _cooldown := 0.0
+var _bite_time := -1.0                 ## secondi dall'inizio del morso in corso (sotto zero = nessuno)
+var _impacts: Array[float] = []        ## impatti del morso che devono ancora arrivare
+var _step_left := 0.0                  ## metri di passo avanti rimasti a questo colpo
+var _beside := false                   ## è alla distanza del colpo
+var _slip_left := SLIP
+var _girth := 0.35                     ## raggio del corpo (collisione)
 var _call_in := 0.0                    ## secondi al prossimo verso da fermo
 var _overlay := StandardMaterial3D.new()
 var _flash: Tween
@@ -117,6 +139,10 @@ var _half_wid := 0.2
 var _detour := Vector3.ZERO            ## direzione lungo il bordo dell'ostacolo urtato (ZERO = va dritto alla meta)
 var _detour_side := 0.0                ## lato da cui gira (+1/−1), 0 = da scegliere
 var _detour_len := 0.0                 ## metri fatti lungo il bordo
+var _lump: Object                      ## cosa bassa e inclinata che lo ferma (focolare spento, legna): la sua normale sembra terreno, ma non lo è
+var _mark := Vector3.ZERO              ## dov'era all'ultimo controllo di `_stuck`
+var _mark_in := 0.0
+var _mark_far := 0.0                   ## quanto avrebbe dovuto fare da allora (m)
 var _detour_from := INF                ## distanza dalla meta quando ha urtato: si stacca solo da più vicino
 var _wander_in := 0.0                  ## secondi di pausa rimasti prima del prossimo tratto
 var _wander_to := Vector3.ZERO         ## meta del tratto
@@ -179,6 +205,8 @@ func _ready() -> void:
 		_aura = TargetRing.new()
 		_aura.set_color(Telegraph.FROST)
 		add_child(_aura)
+	_anim.playback_default_blend_time = 0.15   # anche per le clip in coda: dal colpo al fermo senza scatti
+	_girth = TargetRing.diameter_around(self) * 0.43 - TargetRing.MARGIN
 	_anim.play(clip_idle)
 	_anim.seek(randf() * _anim.current_animation_length, true)   # due lupi vicini non respirano insieme
 	_call_in = randf_range(data.idle_sound_every.x * 0.3, data.idle_sound_every.y)
@@ -262,10 +290,13 @@ func _physics_process(delta: float) -> void:
 				_circle(to_player, distance, delta)
 			elif _moves:
 				_hunt(to_player, distance, delta)
-			elif distance <= _bite_range():
-				_bite()
 			else:
-				_stride(to_player, data.speed, delta)
+				_cooldown -= delta
+				if _cooldown <= 0.0 and distance <= _bite_range() and _faces(to_player):
+					if not _slips(to_player, delta):
+						_bite()
+				elif not _stay_beside(to_player, distance, _bite_range(), delta):
+					_stride(to_player, data.speed, delta)
 		State.ATTACK when _moves:
 			velocity = Vector3.ZERO
 			if not _moves.tick(delta):
@@ -273,15 +304,10 @@ func _physics_process(delta: float) -> void:
 			_snap()
 		State.ATTACK:
 			_cooldown -= delta
-			_move(Vector3.ZERO, 0.0, delta)
-			_face(to_player, delta)
-			if _cooldown <= 0.0:
-				if not prey or from_home > data.leash_range:
-					_set_state(State.RETURN)
-				elif distance <= _bite_range() + 0.3:
-					_bite()
-				else:
-					_set_state(State.CHASE)
+			velocity = Vector3.ZERO
+			if not _biting(distance, delta):
+				state = State.CHASE        # corsa, attesa o altro morso: lo decide il passo dopo, senza tornare fermo
+			_snap()
 		State.RETURN:
 			var to_home := _flat(home - global_position)
 			if prey and distance <= data.detect_range and _in_territory(REAGGRO_MARGIN):
@@ -426,26 +452,128 @@ func be_worth(factor: float) -> void:
 	health.health = health.max_health
 
 
-## Il morso: clip cotta, danno all'impatto (`windup`) al PG se sta nel ventaglio davanti (Melee → Health.damage,
-## quindi con difesa e riduzione dei vestiti; manichini e altri mostri no). Poi aspetta `attack_interval` dall'inizio del morso.
+## Il morso: clip cotta, danno all'impatto (`windup`) al PG se la punta ci arriva (`strike_prey`). Il prossimo dopo
+## `attack_interval` dall'inizio di questo; lo porta avanti `_biting`, a passi di fisica.
 ## Più impatti nella stessa clip (pugni destro e sinistro): `EnemyData.more_impacts`, ognuno col suo danno.
 func _bite() -> void:
 	state = State.ATTACK
 	_striking[get_instance_id()] = true
 	_cooldown = data.attack_interval
-	_anim.play(ATTACK_CLIP, 0.1)
+	_detour = Vector3.ZERO
+	_slip_left = SLIP
+	_anim.speed_scale = 1.0
+	_restart(ATTACK_CLIP, 0.1)
 	_anim.queue(clip_idle)
 	_play(data.attack_sound, self)          # ringhio + schiocco, già a tempo con l'impatto
-	var at := 0.0
-	for impact: float in [data.windup] + Array(data.more_impacts):
-		await get_tree().create_timer(impact - at, false).timeout
-		at = impact
-		if state != State.ATTACK or _held > 0.0 or not is_inside_tree():
-			return
+	_bite_time = 0.0
+	_impacts.assign([data.windup] + Array(data.more_impacts))
+	_step_left = data.attack.lunge
+
+
+## Un passo del morso in corso; falso = finito (o il PG se n'è andato dopo l'ultimo impatto).
+func _biting(distance: float, delta: float) -> bool:
+	_bite_time += delta
+	if not _impacts.is_empty():
+		wind_up(_impacts[0] - _bite_time, data.attack, delta)
+		if _bite_time < _impacts[0]:
+			return true
+		_impacts.pop_front()
+		_step_left = data.attack.lunge
 		if data.ranged:
 			ARROW.shoot(data.projectile, self, _player.global_position, data.attack, _player, might)
-		elif Melee.hit(self, global_basis.z, data.attack, _player, might) > 0:
+		elif strike_prey(data.attack):
 			_play(data.bite_hit_sound, _player)   # carne: solo se il colpo prende
+		return true
+	var after := _bite_time - (data.windup if data.more_impacts.is_empty() else data.more_impacts[-1])
+	if after < FOLLOW_AFTER or (_anim.current_animation.ends_with("attack") and distance <= _bite_range() + BESIDE):
+		return true
+	_bite_time = -1.0
+	return false
+
+
+## Il caricamento di un colpo in mischia, `left` secondi all'impatto: segue il PG, fa il passo avanti che gli manca per
+## arrivarci con la punta, e negli ultimi LOCK secondi non cambia più direzione.
+func wind_up(left: float, attack: AttackData, delta: float) -> void:
+	var to := to_prey()
+	if left > LOCK:
+		_face(to, delta)
+	var gap := to.length() - PREY_BODY - (attack.reach - GRAZE)
+	if left > LUNGE_FROM or gap <= 0.0 or _step_left <= 0.0 or left <= 0.0:
+		return
+	var step := minf(minf(gap, _step_left), minf(gap / maxf(left, delta), LUNGE_SPEED) * delta)
+	_step_left -= step
+	slide(_flat(global_basis.z).normalized() * step / delta)
+
+
+## Nuovo colpo: di nuovo tutto il passo avanti.
+func ready_step(attack: AttackData) -> void:
+	_step_left = attack.lunge
+
+
+## La punta arriva al PG adesso? Dal centro di chi colpisce al bordo del PG; il ventaglio si allarga di quanto il suo corpo ne copre.
+func reaches(attack: AttackData) -> bool:
+	var to := to_prey()
+	var far := to.length()
+	if far - PREY_BODY > attack.reach:
+		return false
+	return far <= PREY_BODY or _flat(global_basis.z).angle_to(to) <= deg_to_rad(attack.arc_deg * 0.5) + asin(PREY_BODY / far)
+
+
+## Il colpo arriva: danno al PG se la punta lo prende. Vero = è passato (non in schivata né sotto lo scudo).
+func strike_prey(attack: AttackData) -> bool:
+	var target := Health.of(_player)
+	if not target or not target.is_alive() or not reaches(attack):
+		return false
+	var before := target.health
+	target.damage(attack.damage * might, global_position, self)
+	return target.health < before
+
+
+## Già alla distanza del colpo ma non è ancora il suo momento: gli gira attorno al passo, poi si ferma e si volta. Falso = è lontano.
+## Chi tiene lo scudo non gira: lo terrebbe di lato.
+func _stay_beside(to_player: Vector3, distance: float, at: float, delta: float) -> bool:
+	_beside = distance <= at + (BESIDE if _beside else 0.0) and (_cooldown > 0.0 or not _faces(to_player) or distance <= at)
+	if not _beside:
+		return false
+	if _cooldown > SETTLE and data.guard <= 0.0:
+		_circle(to_player, distance, delta, at)
+	else:
+		_pose(clip_idle if _faces(to_player, 0.45) else clip_walk)   # si volta coi passi, non sul posto come una statua
+		_move(Vector3.ZERO, 0.0, delta)
+		_face(to_player, delta)
+	return true
+
+
+func _faces(to: Vector3, within := FACING) -> bool:
+	return to.length_squared() < 0.0001 or _flat(global_basis.z).angle_to(to) <= within
+
+
+## Pronto a colpire ma spalla a spalla con un altro: prima un passo di lato attorno al PG. Falso = c'è posto, o l'ha già fatto.
+func _slips(to_player: Vector3, delta: float) -> bool:
+	if _slip_left <= 0.0:
+		return false
+	var room := _elbow_room()
+	var side := to_player.normalized().cross(Vector3.UP)
+	if room.length() < SQUEEZED:
+		return false
+	_slip_left -= delta
+	_pose(clip_walk)
+	_move(side * (signf(room.dot(side)) if room.dot(side) != 0.0 else 1.0), data.speed * 0.6, delta)
+	return true
+
+
+## Quanto e da che parte scostarsi dai compagni troppo vicini, per non finire tutti nello stesso punto.
+func _elbow_room() -> Vector3:
+	var out := Vector3.ZERO
+	for other: Node in get_tree().get_nodes_in_group(&"enemies"):
+		if other == self or not other is Enemy or other.state == State.DEAD:
+			continue
+		var away := _flat(global_position - other.global_position)
+		var near: float = _girth + other._girth + PERSONAL
+		var far := away.length()
+		if far < near and far > 0.01:
+			out += away / far * (1.0 - far / near)
+	return out * 1.6
 
 
 ## In gruppo si colpisce a turno: al più CROWD addosso al PG insieme, gli altri gli girano attorno finché uno cade o si
@@ -457,18 +585,18 @@ func _waits_turn() -> bool:
 	var others := 0
 	for id: int in _striking.keys():
 		var other := instance_from_id(id) as Enemy
-		if other == null or other.state != State.ATTACK:
+		if other == null or not (other.state == State.ATTACK or (other.state == State.CHASE and other._beside and other._moves == null)):
 			_striking.erase(id)
 		elif other != self:
 			others += 1
 	return others >= CROWD
 
 
-func _circle(to_player: Vector3, distance: float, delta: float) -> void:
+func _circle(to_player: Vector3, distance: float, delta: float, at := WAIT_AT) -> void:
 	var way := 1.0 if get_instance_id() % 2 == 0 else -1.0
 	var around := to_player.normalized().cross(Vector3.UP) * way
 	_pose(clip_walk)
-	_move(around + to_player.normalized() * clampf(distance - WAIT_AT, -0.8, 0.8), data.speed * WAIT_PACE, delta)
+	_move(around + to_player.normalized() * clampf(distance - at, -0.8, 0.8) + _elbow_room(), data.speed * WAIT_PACE, delta)
 
 
 # --- mosse (EnemyData.moves) ----------------------------------------------
@@ -492,7 +620,10 @@ func _hunt(to_player: Vector3, distance: float, delta: float) -> void:
 	if not _fleeing:
 		var threatened: bool = distance < 3.0 and _player.get(&"attacking") and _player.model.is_striking()
 		var move := _moves.choose(distance, threatened) if _cooldown <= 0.0 or threatened else null
-		if move and (_cooldown <= 0.0 or move.on_threat):
+		if move and (move.on_threat or (_cooldown <= 0.0 and (move.shape != EnemyMoveData.Shape.MELEE or _faces(to_player)))):
+			if move.shape == EnemyMoveData.Shape.MELEE and _slips(to_player, delta):
+				return
+			_slip_left = SLIP
 			state = State.ATTACK
 			_striking[get_instance_id()] = true
 			_detour = Vector3.ZERO
@@ -510,17 +641,19 @@ func _hunt(to_player: Vector3, distance: float, delta: float) -> void:
 	var far := data.keep.y if data.keep.y > 0.0 else _moves.closest() - 0.2
 	if _fleeing:
 		_stride(-to_player.normalized() * 4.0, data.speed, delta)
-	elif distance > far or (data.keep.y > 0.0 and not sees_prey()):
+	elif distance > far + (BESIDE if _beside and data.keep.y <= 0.0 and _cooldown > 0.0 else 0.0) or (data.keep.y > 0.0 and not sees_prey()):
+		_beside = false
 		_stride(to_player, data.speed, delta)
-	else:
-		_pose(clip_idle)
+	elif data.keep.y > 0.0 or not _stay_beside(to_player, distance, far, delta):
+		_pose(clip_idle if _faces(to_player, 0.45) else clip_walk)
 		_move(Vector3.ZERO, 0.0, delta)
 		turn_to_prey(delta)
 
 
 func _stride(to_goal: Vector3, speed: float, delta: float) -> void:
 	_pose(clip_run)
-	_move(to_goal, speed, delta)
+	var room := _elbow_room() if _detour == Vector3.ZERO else Vector3.ZERO
+	_move(to_goal + room * to_goal.length() if room != Vector3.ZERO else to_goal, speed, delta)
 
 
 func _pose(clip: StringName) -> void:
@@ -537,8 +670,7 @@ func _end_move() -> void:
 			state = State.CHASE
 		return
 	_cooldown = maxf(data.attack_interval * pow(data.phase_pace, _moves.phase - 1) - move.recover - move.lead(), 0.15)
-	state = State.CHASE
-	_pose(clip_idle)
+	state = State.CHASE                # cosa fa adesso lo dice il passo dopo: il fermo in mezzo era uno scatto
 
 
 ## Il re passa di fase: verso, un attimo fermo, poi la mossa nuova (EnemyMoves.choose).
@@ -574,9 +706,22 @@ func gesture(move: EnemyMoveData, lead: float) -> void:
 	var clip := StringName("moves/" + move.id) if move.clip else move.clip_name
 	if not _anim.has_animation(clip):
 		return
-	_anim.stop(true)                       # la stessa clip due volte di fila riparte da capo
-	_anim.play(clip, 0.12)
+	_restart(clip, 0.12)
 	_anim.speed_scale = (_model.impact_time() if clip == ATTACK_CLIP and _model is HumanoidModel else move.windup) / lead
+
+
+## Fa partire una clip da capo sfumando da quella di prima. La stessa due volte di fila non può sfumare in sé stessa: suona la
+## sua gemella (stesso contenuto, altro nome).
+func _restart(clip: StringName, blend: float) -> void:
+	if _anim.current_animation == clip:
+		var twin := StringName(String(clip).replace("/", "_"))
+		if not _anim.has_animation_library(&"twins"):
+			_anim.add_animation_library(&"twins", AnimationLibrary.new())
+		var twins := _anim.get_animation_library(&"twins")
+		if not twins.has_animation(twin):
+			twins.add_animation(twin, _anim.get_animation(clip))
+		clip = StringName("twins/" + twin)
+	_anim.play(clip, blend)
 
 
 ## Passato il colpo il gesto torna alla sua velocità.
@@ -729,7 +874,7 @@ func _idle_call(delta: float) -> void:
 
 ## Il morso parte da qui: la portata del colpo meno un margine, così il muso arriva davvero.
 func _bite_range() -> float:
-	return data.attack.reach - 0.4
+	return data.attack.reach + data.attack.lunge - 0.4
 
 
 ## Il PG è dentro il territorio (entro `leash_range` dal punto di partenza), con `margin` metri di scarto verso l'interno.
@@ -755,8 +900,12 @@ func _move(to_goal: Vector3, speed: float, delta: float) -> void:
 	_anim.speed_scale = 1.0
 	if speed > 0.0:
 		move_and_slide()
-		if _detour == Vector3.ZERO and _flat(get_real_velocity()).length() < speed * 0.3:
-			_start_detour(to_goal)
+		var stuck := _stuck(speed * delta, delta)
+		if _detour != Vector3.ZERO and stuck:      # trema in un angolo: si prova dall'altra parte
+			_detour_side = -_detour_side
+			_start_detour(to_goal, true)
+		elif _detour == Vector3.ZERO and (stuck or _flat(get_real_velocity()).length() < speed * 0.3):
+			_start_detour(to_goal, stuck)
 		else:
 			_barrier = null
 			_barred = 0.0
@@ -771,9 +920,11 @@ func _move(to_goal: Vector3, speed: float, delta: float) -> void:
 
 ## Fermo contro qualcosa che non è il PG: comincia a seguirne il bordo, dal lato verso cui punta già la meta (testa a
 ## testa: a caso; dopo un giro a vuoto di EDGE_MAX metri: dall'altro).
-func _start_detour(to_goal: Vector3) -> void:
+## `stuck` = non fa strada da un po', anche se la velocità dice il contrario: un urto ci dev'essere.
+func _start_detour(to_goal: Vector3, stuck := false) -> void:
 	var goal := to_goal.normalized()
 	var normal := Vector3.ZERO
+	_lump = null
 	for i in get_slide_collision_count():
 		var hit := get_slide_collision(i)
 		if hit.get_collider() == _player:
@@ -786,6 +937,15 @@ func _start_detour(to_goal: Vector3) -> void:
 		var n := _flat(hit.get_normal()).normalized()
 		if n.dot(goal) < normal.dot(goal):
 			normal = n                         # l'urto più contro la direzione in cui va
+	if normal == Vector3.ZERO:                 # solo «terreno», eppure è fermo: lo tiene un oggetto basso coi fianchi inclinati
+		for i in get_slide_collision_count():
+			var body := get_slide_collision(i).get_collider() as Node3D
+			if body and not (body is Terrain3D or _terrain and _terrain.is_ancestor_of(body)):
+				normal = _flat(global_position - body.global_position).normalized()
+				_lump = body
+				break
+	if normal == Vector3.ZERO and stuck and get_slide_collision_count() > 0:
+		normal = -goal
 	if normal == Vector3.ZERO:
 		return
 	var tangent := Vector3.UP.cross(normal)
@@ -795,6 +955,20 @@ func _start_detour(to_goal: Vector3) -> void:
 	_detour = tangent * _detour_side
 	_detour_from = to_goal.length()
 	_detour_len = 0.0
+
+
+## Ogni 0,4 s: ha fatto meno di un terzo della strada che doveva? La velocità da sola non basta, contro un fianco inclinato
+## sale e scende senza avanzare.
+func _stuck(due: float, delta: float) -> bool:
+	_mark_in += delta
+	_mark_far += due
+	if _mark_in < 0.4:
+		return false
+	var out := _mark_in < 0.5 and _flat(global_position - _mark).length() < _mark_far * 0.33
+	_mark = global_position
+	_mark_in = 0.0
+	_mark_far = 0.0
+	return out
 
 
 ## Lungo il bordo, tenendolo sempre dallo stesso lato, finché la strada verso la meta è libera ed è più vicino di quando
@@ -821,7 +995,7 @@ func _follow_edge(to_goal: Vector3, speed: float, delta: float) -> Vector3:
 
 func _hits(motion: Vector3) -> bool:
 	var hit := KinematicCollision3D.new()
-	return test_move(global_transform, motion, hit) and hit.get_normal().y < FLOOR_Y   # i pendii non contano
+	return test_move(global_transform, motion, hit) and (hit.get_normal().y < FLOOR_Y or (_lump and hit.get_collider() == _lump))   # i pendii non contano
 
 
 ## Un passo quando la clip di corsa o camminata supera uno dei suoi appoggi (anche a cavallo del giro).
@@ -844,7 +1018,8 @@ func _footsteps() -> void:
 
 func _face(dir: Vector3, delta: float) -> void:
 	if dir.length_squared() > 0.0001:
-		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-turn_speed * delta))   # il modello guarda +Z
+		var turn := angle_difference(rotation.y, atan2(dir.x, dir.z)) * (1.0 - exp(-turn_speed * delta))   # il modello guarda +Z
+		rotation.y += clampf(turn, -TURN_MAX * delta, TURN_MAX * delta)
 
 
 ## Posato sul terreno vero (Ground) sotto le quattro zampe: quota media degli appoggi e corpo inclinato come il pendio,
@@ -963,7 +1138,7 @@ func slow(factor: float, seconds: float) -> void:
 ## Spinto via: `speed` m/s lungo `direction`, si ferma in fretta (Vampa).
 func push(direction: Vector3, speed: float) -> void:
 	if state != State.DEAD:
-		_push = _flat(direction).normalized() * speed
+		_push = _flat(direction).normalized() * speed * PUSH_SNAP
 
 
 ## Pelo, schegge d'osso o faville verso chi colpisce, all'altezza del corpo. Nel genitore: resta anche se il nemico sparisce.
@@ -1125,7 +1300,7 @@ func restore_corpse(saved: Dictionary) -> void:
 		_terrain = map.terrain if map else null
 	_snap(true)
 	health.health = 0.0
-	_anim.play(clip_dead)
+	_anim.play(clip_dead, 0.0)
 	_anim.seek(_anim.current_animation_length, true)
 	_model.position.y = -DEAD_DROP
 	_become_corpse({})
