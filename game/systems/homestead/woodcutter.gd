@@ -79,6 +79,8 @@ func wood_time() -> float:
 
 ## Ceppo e tettoia messi o tolti: quello che è già fatto resta contato col passo di prima.
 func _read_helpers() -> void:
+	if is_queued_for_deletion():
+		return   # smantellato adesso: un legno finito qui sparirebbe con lui
 	update()
 	var plot := get_parent()
 	var new_every := EVERY * (QUICK if plot.has_piece(BLOCK_PIECE) else 1.0)

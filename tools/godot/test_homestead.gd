@@ -215,11 +215,220 @@ func _run() -> void:
 	_check(bench.is_idle() and bench.last != null and _supplies.to_restart(_player) == 1, "banco finito: si può rimettere al lavoro")
 	here = _all()
 	_check(_supplies.restart_all(_player) == 1 and bench.is_working() and _all() == here, "rimesso al lavoro coi bauli (%d legni)" % bench.material.quantity)
+	_pinned()
+	await _tight()
+	_rare_seeds()
+	await _pieces_away()
+	await _file()
 	events.notice.disconnect(hear)
 
 	print("HOMESTEAD ok" if _fails == 0 else "HOMESTEAD %d errori" % _fails)
 	_station.clock_offset = 0.0
 	quit(0 if _fails == 0 else 1)
+
+
+func _chest() -> Node:
+	return _plot.node_at(Vector3i(1, 1, SPOT_CHEST)).get_node("Loot")
+
+
+## «Rimetti al lavoro» e il pezzo segnato: quello che gli serve resta nei bauli, fibre delle funi comprese; il resto si divide.
+func _pinned() -> void:
+	var saga: Node = root.get_node("Saga")
+	var fiber: ItemData = load(ITEM % "resources/res_fiber_base")
+	var ore: ItemData = load(ITEM % "resources/res_ore_iron_base")
+	var bench: Node = _plot.node_at(Vector3i(8, 2, SPOT_STATION))
+	root.get_node("Progress").level = 25
+	for at in [["build_forge", 4], ["build_loom", 6]]:
+		_plot.place(load(PIECE % at[0]), Vector3i(8, at[1], SPOT_STATION))
+	var forge: Node = _node("build_forge")
+	var loom: Node = _node("build_loom")
+	bench.last = load("res://data/recipes/recipe_res_plank_base.tres")
+	forge.last = load("res://data/recipes/recipe_res_ingot_iron_base.tres")
+	loom.last = load("res://data/recipes/recipe_res_cloth_base.tres")
+	var stop := func() -> void:
+		for station: Node in [bench, forge, loom]:
+			station.material.item = null
+			station.material.quantity = 0
+			station.fuel_slot.item = null
+			station.fuel_slot.quantity = 0
+			station.output.inventory.clear()
+			station.update()
+	stop.call()
+	_player.inventory.clear()
+	_empty(_chest())
+	var fill := func() -> void:
+		_empty(_chest())
+		_chest().inventory.add_item(_wood, 12)
+		_chest().inventory.add_item(ore, 20)
+		_chest().inventory.add_item(fiber, 14)
+	fill.call()
+	saga.pin(null)
+	_check(_supplies.to_restart(_player) == 3 and _supplies.restart_all(_player) == 3 and [bench, forge, loom].all(func(n: Node) -> bool: return n.is_working())
+			and bench.material.quantity == 8 and forge.fuel_slot.quantity == 4 and loom.material.quantity == 14,
+			"poca legna: 8 al banco e 4 alla fucina, lavorano tutte (%d, %d, %d)" % [bench.material.quantity, forge.fuel_slot.quantity, loom.material.quantity])
+	stop.call()
+	fill.call()
+	saga.pin(load("res://data/recipes/recipe_build_chest_wood.tres"))   # 10 legna, 4 fibre, 1 fune (3 fibre)
+	_check(_supplies.restart_all(_player) == 2 and _chest().inventory.get_item_count(_wood) == 10 and _chest().inventory.get_item_count(fiber) == 8,
+			"baule segnato: restano 10 legna e almeno 7 fibre (%d, %d)" % [_chest().inventory.get_item_count(_wood), _chest().inventory.get_item_count(fiber)])
+	stop.call()
+	_empty(_chest())
+	_chest().inventory.add_item(_wood, 10)
+	_check(_supplies.to_restart(_player) == 0 and _supplies.restart_all(_player) == 0 and _chest().inventory.get_item_count(_wood) == 10, "c'è solo quello che serve: niente parte")
+	_player.inventory.add_item(_wood, 10)
+	_check(_supplies.to_restart(_player) == 1, "i 10 dello zaino coprono il pezzo segnato: i bauli sono liberi")
+	saga.pin(load("res://data/recipes/recipe_build_woodcutter.tres"))   # vuole assi, che mancano: farle è lavorare per lui
+	_player.inventory.clear()
+	_check(_supplies.restart_all(_player) == 1 and bench.is_working(), "le assi che mancano al pezzo segnato si fanno")
+	saga.pin(null)
+	stop.call()
+	for at in [4, 6]:
+		_plot.remove(Vector3i(8, at, SPOT_STATION))
+
+
+## Poco posto: «Ritira tutto» lascia dov'è quello che non entra, e lo dice; senza bauli va nello zaino.
+func _tight() -> void:
+	var stone: ItemData = load(ITEM % "resources/res_stone_base")
+	var garden: Node = _node("build_garden")
+	var hut: Node = _node("build_woodcutter")
+	_home.takes_meat = false
+	for slots: Array in [_chest().inventory.slots, _player.inventory.slots]:
+		for slot: Variant in slots:
+			slot.item = stone
+			slot.quantity = stone.max_stack
+			slot.wear = 0.0
+	_pass(100 * HOUR)
+	for station in [garden, hut]:
+		station.update()
+	_chest().inventory.slots[0].item = _wood
+	_chest().inventory.slots[0].quantity = 15
+	var ready: int = _supplies.waiting(_player)
+	var here := _all()
+	_notices.clear()
+	_check(_supplies.collect_all_and_tell(_player) == 5 and _supplies.waiting(_player) == ready - 5 and _all() == here,
+			"quasi pieni: ritirati 5, il resto aspetta (%d)" % _supplies.waiting(_player))
+	_check(_notices.size() == 2 and _notices[1] == "Magazzino pieno · %d pezzi aspettano dove sono" % (ready - 5), "e si dice: %s" % [_notices])
+	_notices.clear()
+	_check(_supplies.collect_all_and_tell(_player) == 0 and _notices.size() == 1 and _all() == here, "pieni del tutto: niente si muove")
+	_player.inventory.clear()
+	_empty(_chest())
+	_plot.remove(Vector3i(1, 1, SPOT_CHEST))
+	await process_frame
+	var left: int = _supplies.waiting(_player)
+	_check(left > 0 and _supplies.collect_all(_player).values().reduce(func(a: int, b: int) -> int: return a + b, 0) == left
+			and _supplies.waiting(_player) == 0, "senza bauli va nello zaino (%d)" % left)
+	_plot.place(load(PIECE % "build_chest_wood"), Vector3i(1, 1, SPOT_CHEST))
+	_player.inventory.clear()
+
+
+## Dopo l'ottavo un seme ogni venti; a zaino pieno esce alla presa dopo.
+func _rare_seeds() -> void:
+	var bush := (load("res://game/world/pickup/pickup_berry_bush.tscn") as PackedScene).instantiate()
+	_home.picks = {}
+	_home.found = {"res_seed_berry": 8}
+	for i in 19:
+		_home.on_plant_picked(bush, _player)
+	_check(_player.inventory.get_item_count(_seed) == 0, "nove semi: non prima di venti prese")
+	for slot: Variant in _player.inventory.slots:
+		slot.item = _wood
+		slot.quantity = _wood.max_stack
+	_home.on_plant_picked(bush, _player)
+	_check(_home.found.res_seed_berry == 8, "zaino pieno: il seme non si perde")
+	_player.inventory.clear()
+	_home.on_plant_picked(bush, _player)
+	_check(_player.inventory.get_item_count(_seed) == 1 and _home.found.res_seed_berry == 9 and _home.picks.res_seed_berry == 0, "esce alla presa dopo")
+	bush.free()
+	_player.inventory.clear()
+
+
+## Cambiare pianta, togliere la tettoia a catasta piena, smontare il capanno, un pezzo salvato che non ha più posto.
+func _pieces_away() -> void:
+	var garden: Node = _node("build_garden")
+	var hut: Node = _node("build_woodcutter")
+	var fiber: ItemData = load(ITEM % "resources/res_fiber_base")
+	var fiber_seed: ItemData = load(ITEM % "resources/res_seed_fiber")
+	_player.inventory.clear()
+	_player.inventory.add_item(fiber_seed, 1)
+	_pass(2 * HOUR)
+	garden.update()
+	var at: int = garden.plants.find_custom(func(plant: Variant) -> bool: return plant.gives == _berry)
+	var ripe: int = garden.output.inventory.slots[at].quantity
+	_check(garden.sow(at, load("res://data/plants/plant_fiber.tres"), _player) and _player.inventory.get_item_count(_berry) == ripe and ripe == 2
+			and _player.inventory.get_item_count(_seed) == 1 and _player.inventory.get_item_count(fiber_seed) == 0, "cambiata pianta: raccolto e seme tornano (%d)" % ripe)
+	_check(garden.grown(at) == 0.0 or garden.grown(at) < 0.01, "e la nuova riparte da zero")
+
+	_pass(100 * HOUR)
+	hut.update()
+	_check(hut.stock() == 32, "catasta alta")
+	_plot.remove(_spot("build_woodshed"))
+	await _frames(3)
+	_check(hut.stock() == 32 and hut.most() == 20 and _home.state() == &"full", "tolta la tettoia: i 32 legni restano")
+	_supplies.collect_all(_player)
+	_pass(200 * HOUR)
+	hut.update()
+	_check(hut.stock() == 20, "e poi si ferma a 20 (%d)" % hut.stock())
+	_supplies.collect_all(_player)
+	_home.fed = 30
+	_plot.remove(_spot("build_woodcutter"))
+	await _frames(3)
+	_check(_home.fed == 30 and _home.hut() == null and _home.state() == &"no_hut", "smontato il capanno la ciotola resta piena")
+
+	# un capanno costruito prima che arrivi lui: aspetta, niente tempo regalato
+	root.get_node("Folk").here.erase(&"folk_bersi")
+	_plot.place(load(PIECE % "build_woodcutter"), SPOTS[1])
+	hut = _node("build_woodcutter")
+	_pass(50 * HOUR)
+	hut.update()
+	root.get_node("Folk").here.append(&"folk_bersi")
+	hut.update()
+	_check(hut.stock() == 0, "costruito prima di Bersi: parte quando arriva (%d)" % hut.stock())
+
+	# il focolare al posto dell'orto e del banco: tutto torna
+	_player.inventory.clear()
+	garden.update()
+	var plants: Array = garden.to_save().plants
+	var spot: Vector2i = _plot.hearth_cell
+	_plot._load({"hearth": [spot.x, spot.y], "pieces": [
+		{"piece": "build_garden", "cell": [spot.x, spot.y], "data": garden.to_save()},
+		{"piece": "build_workbench", "cell": [spot.x, spot.y], "data": {"material": [_wood.resource_path, 30], "fuel": null, "items": [["res://data/items/resources/res_plank_base.tres", 3]]}}]})
+	await _frames(3)
+	var bag: Node = _player.inventory
+	_check(bag.get_item_count(_seed) == plants.count("berry") and bag.get_item_count(fiber_seed) == plants.count("fiber")
+			and bag.get_item_count(_berry) + bag.get_item_count(fiber) == garden.stock() and bag.get_item_count(load(ITEM % "build/build_garden")) == 1,
+			"orto senza posto: semi, raccolto e pezzo tornano")
+	_check(bag.get_item_count(_wood) == 30 and bag.get_item_count(load(ITEM % "resources/res_plank_base")) == 3, "e quello che il banco stava lavorando")
+
+
+## Il file vero: due orti, ciotola e capanno riletti dal disco dopo una notte, e tutto contato una volta sola.
+func _file() -> void:
+	var save_game: Node = root.get_node("SaveGame")
+	var seasons: Node = root.get_node("Seasons")
+	_player.inventory.clear()
+	_empty(_chest())
+	_chest().inventory.add_item(_meat, 7)
+	_plot.place(load(PIECE % "build_garden"), Vector3i(10, 2, SPOT_STATION))
+	var second: Node = _plot.node_at(Vector3i(10, 2, SPOT_STATION))
+	_player.inventory.add_item(_seed, 2)
+	second.sow_empty(_player)
+	_begin(_node("build_woodcutter"))
+	_check(_home.fed == 6 and _chest().inventory.get_item_count(_meat) == 6, "ha mangiato appena seduto")
+	_home.takes_meat = true
+	save_game.save()
+	_pass(4 * HOUR)
+	for i in 2:   # chiuso, riaperto; e subito di nuovo
+		_home.fed = 99
+		seasons.days = 0
+		var saved: Dictionary = save_game.load_data()
+		if not &"folk_bersi" in root.get_node("Folk").here:   # finché data/folk/ non ha lui, il file lo scarta
+			root.get_node("Folk").here.append(&"folk_bersi")
+		_reload(saved.base)
+		await _frames(3)
+		var hut: Node = _node("build_woodcutter")
+		second = _plot.node_at(Vector3i(10, 2, SPOT_STATION))
+		_check(hut.stock() == 12 and _home.fed == 0, "dal file: 12 legni in 4 ore (%d, ciotola %d)" % [hut.stock(), _home.fed])
+		_check(_chest().inventory.get_item_count(_meat) == 5 and second.stock() == 8 and _plot.stations.values().filter(
+				func(node: Node) -> bool: return node is Garden).size() == 2, "due orti riletti, 8 pezzi dal secondo; carne %d" % _chest().inventory.get_item_count(_meat))
+		save_game.save()
 
 
 func _start() -> void:

@@ -314,40 +314,86 @@ static func collect_all_and_tell(player: Node) -> int:
 
 ## Quante stazioni ferme possono riprendere l'ultima ricetta coi materiali dei bauli: «Rimetti al lavoro» si vede da due in su.
 static func to_restart(player: Node) -> int:
-	var here := stored(player)
-	return stations(player).filter(func(station: CraftingStation) -> bool: return _batches(station, here) > 0).size()
+	return _restart_plan(player).size()
 
 
 ## «Rimetti al lavoro»: ogni stazione ferma riprende l'ultima ricetta, riempita coi materiali dei bauli. Restituisce quante.
 static func restart_all(player: Node) -> int:
-	var done := 0
-	for station in stations(player):
-		var n := _batches(station, stored(player))
-		if n <= 0:
-			continue
+	var plan := _restart_plan(player)
+	for station in plan:
 		var recipe := station.last
 		for item in recipe.ingredients:
-			var slot := station.material if item == station.above(recipe) else station.fuel_slot
-			var want := n * recipe.ingredients[item] - slot.quantity
+			var want := plan[station] * recipe.ingredients[item] - _inside(station, recipe, item).quantity
 			if want > 0:
 				take_stored(item, station.put(item, want), player)
-		done += int(station.is_working())
-	return done
+	return plan.size()
 
 
-## Prodotti dell'ultima ricetta che una stazione ferma farebbe con quello che ha già dentro e quello che c'è nei bauli.
-static func _batches(station: CraftingStation, here: Dictionary[ItemData, int]) -> int:
+## Stazione → prodotti che farebbe ripartendo. Un prodotto a testa a giro: con poca legna lavorano tutte, non solo la prima.
+static func _restart_plan(player: Node) -> Dictionary[CraftingStation, int]:
+	var plan: Dictionary[CraftingStation, int] = {}
+	var here := stored(player)
+	var kept := {}
+	var open := stations(player).filter(_can_restart)
+	for station: CraftingStation in open:
+		kept[station] = _kept_for_pin(player, station.last.result, here)
+	while not open.is_empty():
+		for station: CraftingStation in open.duplicate():
+			var recipe := station.last
+			var n: int = plan.get(station, 0)
+			var from := {}   # quello che il prodotto in più toglie ai bauli
+			var fits := true
+			for item in recipe.ingredients:
+				var each := recipe.ingredients[item]
+				var had := _inside(station, recipe, item).quantity
+				from[item] = maxi((n + 1) * each - maxi(had, n * each), 0)
+				var free := mini(here.get(item, 0), here.get(item, 0) + player.inventory.get_item_count(item) - int(kept[station].get(item, 0)))
+				fits = fits and (n + 1) * each <= station.cap() and from[item] <= maxi(free, 0)
+			if not fits:
+				open.erase(station)
+				continue
+			for item: ItemData in from:
+				here[item] = here.get(item, 0) - from[item]
+			plan[station] = n + 1
+	return plan
+
+
+## Ferma, sa cosa rifare, ha posto per il prodotto e dentro non c'è altro.
+static func _can_restart(station: CraftingStation) -> bool:
 	var recipe := station.last
-	if recipe == null or station.is_working() or not station.is_open(recipe) \
-			or not station.output.inventory.can_add(recipe.result, recipe.result_quantity):
-		return 0
-	var n := station.cap()
-	for item in recipe.ingredients:
-		var slot := station.material if item == station.above(recipe) else station.fuel_slot
-		if slot.item != null and slot.item != item:
-			return 0   # dentro c'è altro: non si tocca
-		n = mini(n, mini(station.cap(), slot.quantity + int(here.get(item, 0))) / recipe.ingredients[item])
-	return n
+	return recipe != null and not station.is_working() and station.is_open(recipe) \
+			and station.output.inventory.can_add(recipe.result, recipe.result_quantity) \
+			and recipe.ingredients.keys().all(func(item: ItemData) -> bool: return _inside(station, recipe, item).item in [null, item]) \
+			and (station.below(recipe) != null or station.fuel_slot.is_empty())
+
+
+## La casella della stazione dove va quell'ingrediente.
+static func _inside(station: CraftingStation, recipe: RecipeData, item: ItemData) -> Inventory.Slot:
+	return station.material if item == station.above(recipe) else station.fuel_slot
+
+
+## Oggetto → quanti servono a quello che il giocatore ha segnato, contando anche ciò che serve a fare i pezzi che mancano (le
+## fibre delle funi). Tranne `making`: la stazione che lo fa sta già lavorando per il pezzo segnato.
+static func _kept_for_pin(player: Node, making: ItemData, here: Dictionary[ItemData, int]) -> Dictionary[ItemData, int]:
+	var out: Dictionary[ItemData, int] = {}
+	var pinned: Resource = player.get_node(^"/root/Saga").pinned
+	var todo := []
+	if pinned:
+		var cost: Dictionary = pinned.ingredients if pinned is RecipeData else pinned.cost
+		for item: ItemData in cost:
+			todo.append([item, cost[item]])
+	while not todo.is_empty():
+		var next: Array = todo.pop_back()
+		var item: ItemData = next[0]
+		var have: int = here.get(item, 0) + player.inventory.get_item_count(item)
+		var missing := mini(next[1], int(out.get(item, 0)) + int(next[1]) - have)
+		out[item] = out.get(item, 0) + next[1]
+		var ways := RecipeBook.making(item)
+		if missing > 0 and item != making and not ways.is_empty():
+			var runs := ceili(float(missing) / ways[0].result_quantity)
+			for part in ways[0].ingredients:
+				todo.append([part, runs * ways[0].ingredients[part]])
+	return out
 
 
 # --- per la schermata ------------------------------------------------------------------------------------------

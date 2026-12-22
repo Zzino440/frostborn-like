@@ -57,6 +57,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Attrezzi di pietra 100 colpi, di ferro 400, rinforzati 800. Armi, colpi a segno: lancia 200, lancia d'osso 260, ferro 400, guardiano 520–560, custode 800–850. I vestiti non si rompono: sono il punto fermo della crescita.
 5. **Zone**: un ingresso dà ~1/3 di zaino del materiale tipico della zona. Bosco di pini: pini fitti, 6 rocce, 15 raccoglibili. Pietraia: 1–2 giacimenti di ferro (decisione dell'altra sessione, `docs/world.md` → «Pietraia, cosa la distingue»).
 6. **Traguardi**: il lavoro attivo è circa metà del tempo di gioco (il resto è camminare, esplorare, combattere, aspettare); le fasce in `balance_report.gd` sono quindi la metà del ritmo.
+7. **Aiuti** (orto, taglialegna; 2026-12-22, → «Aiuti: quanto coprono»). Si automatizza solo il materiale dell'**anello prima**: mai minerali, argento, cristalli, schegge, pelli, ossa. Un aiuto copre **al massimo il 90%** del bisogno nell'atto in cui si completa, si riempie in **4–10 ore** e poi aspetta, si ripaga in **1–5 carichi**. Un tocco ritira tutto, il cibo non è mai obbligatorio (parole dell'utente: «non deve diventare un peso»), quello che fanno gli altri non dà Fama. Li controlla la sezione AIUTI di `balance_report.gd`.
 
 ## Numeri (2026-12-18, materiali stratificati dal 2026-12-19)
 
@@ -161,13 +162,37 @@ Baule nel 35% delle rovine (1–2 a visita, `docs/world.md` → «Mappe più viv
 
 Una visita rende diversi minuti di lavoro attivo nel materiale della zona: il baule ne è pochi punti percentuali, un premio per la deviazione e non una scorciatoia. Tabelle in `ZoneProps` delle scene delle zone.
 
+## Aiuti: quanto coprono (2026-12-22)
+
+Conti di `balance_report.gd`, non misure: uscite per atto, cure usate e carne trovata sono ipotesi (`ACTS`), e gli aiuti ci sono dal primo minuto dell'atto. A sessione di due uscite; il primo numero è senza cibo, il secondo con la ciotola mai vuota.
+
+| Pezzo | Costo attivo | Rende | Tetto | Pieno in (senza cibo) | Si ripaga in |
+|---|---|---|---|---|---|
+| Orto | 72 s | 4 l'ora | 16 | 4 h | 1,5 carichi |
+| Capanno | 313 s | 1 legno ogni 20 min (30) | 20 | 6,7 h (10) | 3,5 |
+| Ceppo grande | 110 s | ogni 16 min (24) | — | 5,3 h (8) | 4,9 |
+| Tettoia | 197 s | — | +12 | 8,5 h (12,8) | 3,6 |
+
+| Atto | Legna, 1 visita al giorno | 2 visite | 4 visite | Bacche e fibre | Carne cruda che mangerebbe / che avanza |
+|---|---|---|---|---|---|
+| I (capanno, un orto) | 58–63% | 58–63% | 39–53% | 82% | 4,5 / 2 |
+| II (tutto, due orti) | 81–87% | 73–87% | 44–64% | 76% | 6,8 / 6 |
+| III | oltre 100% | oltre 100% | 81–117% | 75% | 6,8 / 5 |
+| dopo la storia | oltre 100% | oltre 100% | oltre 100% | 77% | 6,8 / 5 |
+
+- **Il cibo conta poco per chi torna una o due volte al giorno** (la catasta si riempie lo stesso) e di più per chi entra spesso: un premio, non un compito.
+- La carne non basta sempre a tenerlo a passo pieno: il valore vero sta fra i due numeri. Ne restano comunque 5 nei bauli.
+- Senza cibo la catasta alta passa le 10 ore: la regola si guarda a passo pieno.
+- Dal terzo atto la legna avanza: è il materiale di due anelli prima. **Se in prova abbonda già nel secondo, si abbassa il tetto (32 → 26), non la velocità.**
+
 ## Come si tara un contenuto nuovo
 
 1. Risorsa grezza nuova → prezzo in `PRICES` (da colpi, scarsità della zona, rischio).
 2. Ricetta o pezzo → costo scelto con le regole 1–3, `craft_time` con la regola 3 se è di stazione.
 3. Attrezzo o arma → durabilità con la regola 4. Vestito o arma di un grado → `power` secondo la tabella dei gradi e livello dentro il suo anello (`TIERS` di `balance_report.gd`).
 4. Lanciare `Godot --headless --path . --script tools/godot/balance_report.gd`: se serve, un traguardo nuovo in `MILESTONES`.
-5. Dopo la prova F5 si ritocca prima il prezzo di base (o la fascia), non i costi uno per uno.
+5. Aiuto nuovo → regola 7 e una riga in `_aids()`; se cambia cosa si costruisce in un atto, si aggiorna `ACTS`.
+6. Dopo la prova F5 si ritocca prima il prezzo di base (o la fascia), non i costi uno per uno.
 
 Confronto con Frostborn: prima la copia locale del suo wiki (`docs/research/frostborn-wiki.md`), il sito solo se la pagina manca o è vecchia; è un termine di paragone, non una tabella da copiare. Il numero usato come confronto si annota qui con pagina e data.
 

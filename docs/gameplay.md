@@ -378,7 +378,10 @@ Orto e taglialegna: quello che si è fatto a mano finché è venuto a noia, a ca
 - **Taglialegna** (utente, 2026-12-22): un legno ogni 20 min **se ha mangiato**, a **due terzi del passo** se no, mai fermo. Ceppo: 16 min (24 senza cibo). Catasta 20, con la tettoia 32.
 - **Cibo, senza tocchi** (utente, 2026-12-22): a ciotola vuota prende da solo **carne cruda dai bauli e ne lascia sempre 5**; un interruttore glielo vieta. Una carne paga 6 legni; a mano, se si vuole, arrosto o brodo 12, stufato o carne affumicata 24, fino a 72. La ciotola è sua: smontare il capanno non la svuota.
 - **A gioco chiuso** il conto va un legno alla volta, con cibo e aiuti di quando si è usciti: la carne si paga una volta sola. Il capanno salva passo e tetto, perché ceppo e tettoia possono essere letti dopo di lui.
-- **«Ritira tutto»** (`Supplies.collect_all_and_tell`) e **«Rimetti al lavoro»** (`Supplies.restart_all`, dalle due stazioni in su): nei bauli e poi nello zaino; la stazione riprende l'ultima ricetta coi materiali dei bauli. Funzioni pronte, pulsanti da fare.
+- **«Ritira tutto»** (`Supplies.collect_all_and_tell`): orti, catasta e stazioni nei bauli, poi nello zaino; quello che non ci sta resta dov'è e un avviso lo dice. `Supplies.waiting` dà il numero per il pulsante.
+- **«Rimetti al lavoro»** (`Supplies.restart_all`; `to_restart` dice quante, il pulsante si vede da due in su): ogni stazione ferma riprende l'ultima ricetta coi soli materiali dei bauli, fino al suo tetto. Se un materiale è poco si divide un prodotto a testa, così lavorano tutte. **Quello che serve al pezzo segnato non si tocca**, comprese le fibre delle funi che gli mancano; la stazione che fa un pezzo che gli manca invece parte. Quello che hai nello zaino conta per primo.
+- **Smontare e spostare**: l'orto chiede prima di raccogliere e rende i semi; tolta la tettoia i legni in più restano, e ne fa altri solo sotto i 20. Un pezzo salvato che non ha più posto torna intero, col raccolto e con quello che stava lavorando.
+- Pulsanti di «Ritira tutto» e «Rimetti al lavoro» da fare (schermate).
 - Prova: `tools/godot/test_homestead.gd` → `HOMESTEAD ok`.
 
 ## Mai bloccati nella base (scelta dell'utente del 2026-12-18)

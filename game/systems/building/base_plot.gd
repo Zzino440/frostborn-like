@@ -450,6 +450,10 @@ func _load(base: Dictionary) -> void:
 		else:
 			var back := paid_for(piece)
 			back.merge(Garden.seeds_of(data.get("plants", [])))
+			for key in ["material", "fuel"]:   # quello che una stazione stava lavorando
+				var slot := CraftingStation._slot_load(data.get(key))
+				if slot.item:
+					back[slot.item] = back.get(slot.item, 0) + slot.quantity
 			_give_back.call_deferred(back, data.get("items"))   # a mappa pronta: serve sapere dov'è il PG
 
 

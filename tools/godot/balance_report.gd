@@ -1,7 +1,8 @@
 extends SceneTree
 ## Conto dell'economia (docs/balance.md): per ogni ricetta e pezzo della Costruzione il tempo di lavoro attivo
 ## (prezzi delle risorse grezze qui sotto) e il tempo passivo delle stazioni; poi i traguardi del ritmo deciso, la Forza di
-## ogni grado di equipaggiamento e cosa apre ogni livello di Fama (niente livelli vuoti, niente ricette fuori posto).
+## ogni grado di equipaggiamento, cosa apre ogni livello di Fama (niente livelli vuoti, niente ricette fuori posto) e quanto
+## coprono gli aiuti di casa, orto e taglialegna (regola 7).
 ## Solo lettura: un contenuto nuovo si controlla rilanciandolo.
 ##   Godot --headless --path . --script tools/godot/balance_report.gd
 
@@ -71,6 +72,39 @@ const FIRST_WEAPON := &"weapon_spear_base"
 const WEAPON_STEP := 1.3
 const WEAPON_SPREAD := 0.07  ## scarto ammesso dalla scala
 
+## Aiuti (docs/balance.md → regola 7). Quello che si va a prendere fuori resta fuori: mai in un orto o su una catasta.
+const NEVER := [&"res_ore_iron_base", &"res_ore_copper_base", &"res_scrap_iron_base", &"res_silver_barrow", &"res_frost_base", &"res_rune_shard",
+	&"res_hide_wolf", &"res_fur_bear", &"res_bone_base"]
+const AID_SHARE := 0.9                     ## quota massima del bisogno nell'atto in cui l'aiuto si completa
+const AID_FULL := [4.0, 10.0]              ## ore per riempirsi
+const AID_LOADS := [1.0, 5.0]              ## carichi pieni che ripagano il pezzo
+## Ipotesi, non misure: ore fra una sessione e l'altra (per sessioni al giorno), uscite a sessione, ore che un'uscita dà agli aiuti
+## (una, più i 10 minuti veri).
+const GAPS := {1: [24.0], 2: [10.0, 14.0], 4: [4.0, 5.0, 5.0, 10.0]}
+const TRIPS := 2
+const TRIP_HOURS := 7.0 / 6.0
+## Cosa si fa in ogni atto: uscite, pezzi nuovi, gradi di vestiti e pezzi migliorati [nuovo, vecchio già pagato], cure e piatti a
+## uscita, carne trovata a uscita, fibre a sessione che arrivano già come fune e tessuto dai nemici; ceppo e tettoia, orti; `last`
+## = atto in cui si completano, dove vale AID_SHARE.
+const ACTS := [
+	{name = "I", trips = 16, make = {&"hearth_1": 1, &"hearth_2": 1, &"hearth_3": 1, &"tool_pickaxe_base": 4, &"tool_axe_base": 3, &"weapon_spear_base": 1,
+		&"weapon_spear_bone": 2, &"build_floor_wood": 7, &"build_wall_wood": 11, &"build_chest_wood": 4, &"build_workbench": 1, &"build_forge": 1,
+		&"build_tannery": 1, &"build_cauldron": 1, &"build_stool_wood": 1, &"build_table_wood": 1, &"build_rug_fur": 1, &"build_trophy_wolf": 1,
+		&"bag_backpack_base": 1, &"bag_backpack_hide": 1, &"tool_pickaxe_iron": 1, &"tool_axe_iron": 1, &"weapon_sword_steel": 1},
+		wear = ["", "studded"], better = [], use = {&"con_salve_base": 4.0, &"con_meat_roast": 1.0}, meat = 2.0, from_foes = 15, helpers = false, gardens = 1, last = true},
+	{name = "II", trips = 16, make = {&"hearth_4": 1, &"hearth_5": 1, &"build_loom": 1, &"build_anvil": 1, &"build_chest_wood": 2, &"build_floor_plank": 12,
+		&"build_wall_log": 14, &"build_banner_wool": 1, &"build_trophy_bear": 1, &"bag_backpack_warden": 1, &"weapon_sword_steel": 1, &"tool_axe_iron": 1},
+		wear = ["studded", "warden"], better = [[&"weapon_sword_warden", &"weapon_sword_steel"], [&"tool_pickaxe_hard", &"tool_pickaxe_iron"], [&"tool_axe_hard", &"tool_axe_iron"]],
+		use = {&"con_bandage_base": 3.0, &"con_salve_base": 2.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 0.5}, meat = 5.0, from_foes = 4, helpers = true, gardens = 2, last = true},
+	{name = "III", trips = 22, make = {&"hearth_6": 1, &"hearth_7": 1, &"build_rune_altar": 1, &"build_chest_wood": 2, &"build_floor_plank": 8, &"build_wall_log": 10,
+		&"bag_backpack_runekeeper": 1, &"weapon_sword_warden": 1},
+		wear = ["warden", "runekeeper"], better = [[&"weapon_sword_runekeeper", &"weapon_sword_warden"]],
+		use = {&"con_bandage_base": 4.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 1.0, &"con_broth_bone": 0.5}, meat = 4.5, from_foes = 6, helpers = true, gardens = 2, last = false},
+	{name = "dopo", trips = 60, make = {&"build_floor_plank": 20, &"build_wall_log": 24, &"tool_pickaxe_hard": 1, &"tool_axe_hard": 1, &"weapon_sword_runekeeper": 1},
+		wear = [], better = [], use = {&"con_bandage_base": 4.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 1.0, &"con_broth_bone": 0.5}, meat = 4.5, from_foes = 6,
+		helpers = true, gardens = 2, last = false},
+]
+
 var _recipes := {}   ## id del risultato → RecipeData
 var _pieces := {}    ## id del pezzo → BuildPieceData
 var _all: Array[RecipeData] = []
@@ -106,6 +140,7 @@ func _initialize() -> void:
 	bad += _tiers()
 	bad += _weapons()
 	bad += _levels()
+	bad += _aids()
 	print("BALANCE ok" if bad == 0 else "BALANCE %d fuori fascia" % bad)
 	quit(0 if bad == 0 else 1)
 
@@ -165,6 +200,101 @@ func _levels() -> int:
 		bad += 1 if names.is_empty() else 0
 		print("  %2d  %s" % [level, ", ".join(names) if not names.is_empty() else "NIENTE"])
 	return bad
+
+
+## Orto e taglialegna: cosa danno, quanto ci mettono a riempirsi, quando si ripagano e quanta parte del bisogno coprono a ogni
+## atto. Ritorna quanti sono fuori dalla regola 7.
+func _aids() -> int:
+	print("AIUTI (docs/balance.md → regola 7)")
+	var bad := 0
+	var wood := Woodcutter.WOOD.id
+	var gives: Array = PlantData.all().map(func(plant: PlantData) -> StringName: return plant.gives.id)
+	for id: StringName in gives + [wood]:
+		bad += _line("dà %s" % id, "", not id in NEVER)
+	# [pezzo, pezzi l'ora, tetto, valore di un carico]: il ceppo rende i legni in più nel tempo di un carico
+	var a_plant := Garden.PLOTS * 3600.0 / Garden.EVERY
+	var plants := Garden.PLOTS * Garden.EACH
+	var a_wood := 3600.0 / Woodcutter.EVERY
+	var quick := a_wood / Woodcutter.QUICK
+	var stack := Woodcutter.STACK
+	var tall := stack + Woodcutter.SHED
+	for row: Array in [
+			[&"build_garden", a_plant, plants, plants * active(gives[0])],
+			[&"build_woodcutter", a_wood, stack, stack * active(wood)],
+			[&"build_chopping_block", quick, stack, stack * (quick / a_wood - 1.0) * active(wood)],
+			[&"build_woodshed", quick, tall, Woodcutter.SHED * active(wood)]]:
+		var hours: float = row[2] / row[1]
+		var loads: float = active(row[0]) / row[3]
+		var slow := "" if row[0] == &"build_garden" else ", senza cibo %.1f h" % (hours * Woodcutter.HUNGRY)
+		bad += _line(row[0], "pieno in %.1f h%s, ripagato in %.1f carichi" % [hours, slow, loads],
+				hours >= AID_FULL[0] and hours <= AID_FULL[1] and loads >= AID_LOADS[0] and loads <= AID_LOADS[1])
+	var meal: int = load("res://game/systems/homestead/homestead.gd").FOOD[&"res_meat_wolf"]
+	for act: Dictionary in ACTS:
+		var need := _need(act)
+		var sessions: float = act.trips / float(TRIPS)
+		var wood_need: float = need[wood] / sessions
+		var plant_need: float = gives.reduce(func(sum: float, id: StringName) -> float: return sum + need[id], 0.0) / sessions - act.from_foes
+		for visits: int in GAPS:
+			var rate := quick if act.helpers else a_wood
+			var cap := tall if act.helpers else stack
+			var fed := _per_session(rate, cap, visits)
+			var hungry := _per_session(rate / Woodcutter.HUNGRY, cap, visits)
+			var plants_got: float = act.gardens * _per_session(a_plant, plants, visits)
+			var ok: bool = not act.last or maxf(fed / wood_need, plants_got / plant_need) <= AID_SHARE
+			bad += _line("atto %s, %d al giorno" % [act.name, visits], "legna %.0f–%.0f su %.0f (%.0f–%.0f%%), piante %.0f su %.0f (%.0f%%), carne che mangia %.1f su %.1f" % [
+					hungry, fed, wood_need, hungry / wood_need * 100.0, fed / wood_need * 100.0, plants_got, plant_need, plants_got / plant_need * 100.0,
+					fed / meal, act.meat * TRIPS - need[&"res_meat_wolf"] / sessions], ok)
+	return bad
+
+
+func _line(what: String, how: String, ok: bool) -> int:
+	print("  %-24s %s %s" % [what, how, "ok" if ok else "FUORI"])
+	return 0 if ok else 1
+
+
+## Pezzi ritirati a sessione: quelli fatti da un'altra all'altra, più quelli di ogni uscita. Il tetto taglia tutti e due.
+func _per_session(an_hour: float, cap: float, visits: int) -> float:
+	var total := 0.0
+	for gap: float in GAPS[visits]:
+		total += minf(cap, gap * an_hour) + TRIPS * minf(cap, TRIP_HOURS * an_hour)
+	return total / GAPS[visits].size()
+
+
+## Materiali grezzi di un atto intero: id → quanti.
+func _need(act: Dictionary) -> Dictionary:
+	var out := {}
+	for id: StringName in PRICES:
+		out[id] = 0.0
+	for id: StringName in act.make:
+		_raw(id, act.make[id], out)
+	for id: StringName in act.use:
+		_raw(id, act.use[id] * act.trips, out)
+	for pair: Array in act.better:
+		_raw(pair[0], 1.0, out)
+		_raw(pair[1], -1.0, out)
+	if not act.wear.is_empty():
+		for piece: String in PIECES:
+			_raw(StringName("wear_%s_%s" % [piece, act.wear[1]]), 1.0, out)
+			if act.wear[0] != "":
+				_raw(StringName("wear_%s_%s" % [piece, act.wear[0]]), -1.0, out)
+	return out
+
+
+## Scompone fino alle risorse grezze (le strisce di pelle si fanno: contano come cuoio).
+func _raw(id: StringName, quantity: float, out: Dictionary) -> void:
+	var cost: Dictionary
+	if _recipes.has(id):
+		cost = _recipes[id].ingredients
+		quantity /= _recipes[id].result_quantity
+	elif PRICES.has(id):
+		out[id] += quantity
+		return
+	elif id.begins_with("hearth_"):
+		cost = load("res://data/hearth/%s.tres" % id).cost
+	else:
+		cost = _pieces[id].cost
+	for item: ItemData in cost:
+		_raw(item.id, cost[item] * quantity, out)
 
 
 ## Tempo attivo di un pezzo: prezzo se grezzo, altrimenti somma degli ingredienti (ricetta o costo del pezzo).
