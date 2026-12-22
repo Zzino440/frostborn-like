@@ -84,7 +84,7 @@ void vertex() {
 	}
 	// si dissolve a puntini (fragment) senza muoversi; la cima si abbassa solo quando ormai non si vede più: mai pietre schiacciate
 	v_gone = vec2(near, limit);
-	float y = near > 0.995 ? min(world.y, limit) : world.y;
+	float y = near > 0.995 ? min(world.y, limit + max(world.y - limit, 0.0) * 0.003) : world.y;    // non proprio in piano: le facce schiacciate si litigavano a righe
 	vec4 blend;
 	blend.x = clamp((world.y - y) * 3.0, 0.0, 1.0);
 	VERTEX.y += (y - world.y) / length(MODEL_MATRIX[1].xyz);

@@ -460,9 +460,11 @@ func _floor(cell: Vector2i) -> void:
 		_tool.append_from(_uneven(BarrowKit.mesh(name), cell.x * 1.7 + cell.y * 2.3), 0, Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), at(cell)))
 		add_piece("ice_sheet" if BarrowKit.look.glitter > 0.5 else "puddle", at(cell) + Vector3.DOWN * 0.07)
 		return
+	if name == "floor_ember":              # due crepe vicine non sono mai girate uguali
+		turn = 90.0 * posmod(cell.x + cell.y * 2, 4)
 	add_piece(name, at(cell), turn)
 	if name == "floor_ember":
-		add_piece("ember_cracks", at(cell))
+		add_piece("ember_cracks", at(cell), turn)
 	elif name == "floor_drain":
 		add_piece("floor_bars", at(cell), 0.0, true)
 

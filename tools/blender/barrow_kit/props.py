@@ -300,7 +300,7 @@ def hunter():
     for y, w in half:
         paw = 0.1 if w > 0.8 else 0.0
         rows.append([Vector((w * (i / 6 * 2 - 1) + 0.015 * math.sin(y * 9 + i), y + paw * abs(i / 6 * 2 - 1) ** 3 * (1 if y > 0 else -1), (0.05 if 0 < i < 6 else 0.004) + 0.022 * math.sin(y * 5 + i * 1.7) * (0 < i < 6))) for i in range(7)])
-    p.grid(rows, lambda c, n: (0.75 if c.z < 0.01 else 1.0, 0.9, 0.0), mat="fur")
+    p.grid(rows, lambda c, n: (0.75 if c.z < 0.01 else 1.0, 0.9, 0.0), mat="fur", plan=(2.1, 4.2))
     p.done(1.2, shade=0.4)
 
     p = Piece("roots_floor", 0.5, atlas=True)               # radici che entrano dal muro (y = 0) e corrono sul pavimento

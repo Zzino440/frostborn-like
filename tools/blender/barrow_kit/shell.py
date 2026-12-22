@@ -337,6 +337,17 @@ def bend(poly):
     return tidy(out, 0.07)
 
 
+def crooked(poly, closed=True, least=0.3):
+    """I lati spezzati in tratti e spostati da un'onda che dipende solo dal punto: due pezzi vicini restano combaciati, il bordo è fermo."""
+    out = []
+    for a, b in zip(poly, poly[1:] + poly[:1] if closed else poly[1:]):
+        n = 1 if any(abs(a[k] - b[k]) < 1e-5 and abs(abs(a[k]) - 1) < 1e-5 for k in (0, 1)) else max(1, round(math.dist(a, b) / least))
+        out += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n)]
+    out += [] if closed else [poly[-1]]
+    still = lambda x, y: min(1.0, 5 * (1 - x * x) * (1 - y * y)) * 0.085
+    return [(x + still(x, y) * math.sin(y * 7.3 + math.sin(x * 5.1) * 1.4), y + still(x, y) * math.sin(x * 6.7 + 1.0 + math.sin(y * 4.7) * 1.4)) for x, y in out]
+
+
 def shards(count, skew=0.24, even=0.32):
     """Il quadrato di 2 m in lastroni irregolari."""
     return split([(-1, -1), (1, -1), (1, 1), (-1, 1)], count, skew, even)
@@ -391,8 +402,8 @@ def blunt(poly, k=0.09):
         if u.length < 0.12 or v.length < 0.12 or u.angle(v) > 2.5:
             out.append(tuple(b))
             continue
-        out.append(tuple(b + u * min(k * rng.uniform(0.5, 1.6) / u.length, 0.42)))
-        out.append(tuple(b + v * min(k * rng.uniform(0.5, 1.6) / v.length, 0.42)))
+        out.append(tuple(b + u * min(k * rng.uniform(0.5, 1.6) / u.length, 0.27)))
+        out.append(tuple(b + v * min(k * rng.uniform(0.5, 1.6) / v.length, 0.27)))
     return out
 
 
@@ -465,31 +476,40 @@ def floors():
     soil(p, n=3)
     p.done(shade=0.5, reach=0.16)
 
-    # crepe di brace: la pietra e, a parte, il fuoco che ci corre dentro (stessa origine, stesso giro)
-    p = Piece("floor_ember", 0.5, ground=False)
+    # crepe di brace: la pietra cotta e, a parte, il fuoco che ci corre dentro (stessa origine, stesso giro). Le crepe serpeggiano e
+    # agli angoli manca la pietra: dritte e intere fanno una piastrella ritagliata nel pavimento
     rng.seed(23)
-    cells = shards(9, 0.55)
+    cells = shards(9, 0.5)
+    corner = lambda poly: max(abs(sum(x for x, _ in poly) / len(poly)), 0) + abs(sum(y for _, y in poly) / len(poly))
+    gone = sorted(cells, key=corner)[-2:]
+    p = Piece("floor_ember", 0.5, ground=False)
     for poly in cells:
-        p.flag(inset(curved(poly), 0.035), rng.uniform(-0.012, 0.008), tint=rng.uniform(0, 0.4), light=0.9, bevel=0.035, foot=-0.08, rim=0.0, side=0.4)
-    soil(p, -0.07, light=0.5, n=3)
+        if poly in gone:                     # al suo posto la terra, a filo
+            ground = [Vector((*q, -0.02)) for q in curved(crooked(poly))]
+            c = sum(ground, Vector()) / len(ground)
+            p.grid([ground + ground[:1], [c] * (len(ground) + 1)], plain(0.95, 0.3, 0.95), raw=True)
+            continue
+        p.flag(inset(curved(crooked(poly)), 0.03), rng.uniform(-0.01, 0.006), tint=rng.uniform(0, 0.5), light=0.95, bevel=0.03, foot=-0.05, rim=rng.uniform(0.25, 0.5), side=0.7,
+               tilt=(rng.uniform(-0.014, 0.014), rng.uniform(-0.014, 0.014)))
+    soil(p, -0.055, light=0.7, n=3)
     for k in range(4):                       # sul giro la terra è a filo: il quadrato non si legge
         m = Matrix.Rotation(math.radians(90 * k), 4, "Z")
-        p.grid([[Vector((*(s * q for q in warp(*(m @ Vector((-1 + i / 3, -1, 0)))[:2])), z)) for i in range(7)] for s, z in ((1.03, -0.018), (0.93, -0.03))],
+        p.grid([[Vector((*(s * q for q in warp(*(m @ Vector((-1 + i / 3, -1, 0)))[:2])), z)) for i in range(7)] for s, z in ((1.03, -0.016), (0.93, -0.024))],
                plain(0.95, 0.3, 0.95), raw=True)
-    p.done(shade=1.0, reach=0.16)
+    p.done(shade=0.6, reach=0.16)
     p = Piece("ember_cracks", 0.5, atlas=True, ground=False)
-    rng.seed(23)
-    cells = shards(9, 0.55)
     seen = set()
+    heat = lambda c, n: (1.0, 0.8, max(0.1, 1.0 - math.hypot(c.x, c.y) / 1.05) ** 0.7)
     for poly in cells:
+        if poly in gone:
+            continue
         for a, b in zip(poly, poly[1:] + poly[:1]):
             key = tuple(sorted(((round(a[0], 2), round(a[1], 2)), (round(b[0], 2), round(b[1], 2)))))
-            if key in seen or max(abs(a[0]), abs(b[0])) > 0.99 and abs(a[0] - b[0]) < 0.01 or max(abs(a[1]), abs(b[1])) > 0.99 and abs(a[1] - b[1]) < 0.01:
+            if key in seen or any(abs(a[k] - b[k]) < 0.01 and abs(a[k]) > 0.99 for k in (0, 1)):
                 continue
             seen.add(key)
-            heat = lambda c, n: (1.0, 0.8, max(0.0, 1.0 - (math.hypot(c.x, c.y) / 1.15) ** 2) * 0.95)
-            path = [(*warp(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), -0.045) for t in (0, 0.5, 1)]
-            p.ribbon(path, [0.06, 0.11, 0.06], 0.012, UP, heat, mat="slag")
+            path = [(*warp(*q), -0.036) for q in crooked([a, b], closed=False)]
+            p.ribbon(path, [0.1 * (0.65 + 0.5 * abs(math.sin(x * 7 + y * 5))) * max(0.22, 1.1 - 0.8 * math.hypot(x, y)) for x, y, _ in path], 0.008, UP, heat, mat="slag")       # si chiudono verso il bordo
     p.done(shade=0)
 
     # pozza: una conca tonda col giro di pietre; ci va sopra `puddle`, `ice_sheet` o niente (scala 0,78, y −0,06)

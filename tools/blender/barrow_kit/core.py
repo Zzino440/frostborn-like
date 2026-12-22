@@ -204,8 +204,9 @@ class Piece:
         self._add(tmp, lambda p, nn: (light * (side if inner.get(tuple(p), 0) > 0.9 else 1.0), shade, inner.get(tuple(p), earth)))
         tmp.free()
 
-    def grid(self, points, value, mat=None, fit=(1.0, 1.0), cut=None, both=False, flip=False, raw=False):
-        """Superficie da una griglia di punti (righe di uguale lunghezza). `fit` = quanta parte del riquadro copre."""
+    def grid(self, points, value, mat=None, fit=(1.0, 1.0), cut=None, both=False, flip=False, raw=False, plan=None):
+        """Superficie da una griglia di punti (righe di uguale lunghezza). `fit` = quanta parte del riquadro copre;
+        `plan` = (metri di traverso, metri lungo la vena): la trama si stende in pianta e non si tira dove la griglia si allarga."""
         for turned in ((False, True) if both else (flip,)):
             tmp = bmesh.new()
             rows = [[tmp.verts.new(p) for p in row] for row in points]
@@ -218,7 +219,7 @@ class Piece:
                         q.reverse()
                     tmp.faces.new([rows[y][x] for x, y in q])
                     if self.atlas:
-                        uvs.append([self.cell_uv(mat, x / w * fit[0], y / h * fit[1]) for x, y in q])
+                        uvs.append([self.cell_uv(mat, points[y][x].x / plan[0] + 0.5, points[y][x].y / plan[1] + 0.5) if plan else self.cell_uv(mat, x / w * fit[0], y / h * fit[1]) for x, y in q])
             tmp.normal_update()
             self._add(tmp, value, cut, uvs, raw=raw)
             tmp.free()
