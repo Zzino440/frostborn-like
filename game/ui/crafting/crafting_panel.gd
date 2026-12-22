@@ -189,8 +189,8 @@ func _of_category(category: int) -> Array[RecipeData]:
 		if recipe.category == category:
 			(open if why_closed(recipe) == "" else closed).append(recipe)
 	var place := {}
-	for i in closed.size():   # a pari livello resta l'ordine della categoria
-		place[closed[i]] = closed[i].level * 1000 + i
+	for i in closed.size():   # il numero di «Livello 8» o «Focolare 2»; a pari numero resta l'ordine della categoria
+		place[closed[i]] = why_closed(closed[i]).to_int() * 1000 + i
 	closed.sort_custom(func(a: RecipeData, b: RecipeData) -> bool: return place[a] < place[b])
 	return open + closed
 
