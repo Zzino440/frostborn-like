@@ -40,6 +40,7 @@ const WAY_WIDTH := 0.7    ## raggio sgombro davanti a un baule
 const LEARNING := 2       ## prime visite al Bosco di pini: niente baule sorvegliato, due semplici
 const RUBBLE := preload("res://assets/environment/rocks/limestone/rock_limestone_base_model_v03.glb")
 const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
+const LOW_SCENES := ["res://game/world/ruins/ruin_bones.tscn", "res://game/world/ruins/ruin_planks.tscn", "res://game/world/tree_pine/tree_pine_log.tscn"]   ## dentro un luogo si adagiano (_lay_low)
 const LEVEL_MAX := 1.3    ## dislivello che si spiana sotto un luogo unico (m); di più = parete o conca, altro posto
 const LEVEL_FADE := 4.0   ## m di pendio attorno al ripiano
 
@@ -319,10 +320,24 @@ func _place_chests(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vecto
 			_add_chest_site(group, CHEST_HIDDEN, ChestLoot.Kind.GOOD, rng, data, spawn)
 		for n in rng.randi_range(sacks.x, sacks.y):
 			_add_sack(group, rng, data, spawn)
+	for site: Node3D in find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.get_parent().name in [&"Chests", &"Landmarks"]):
+		_lay_low(site, data)
 	if _leveled:
 		var terrain: Terrain3D = get_parent().get_node(^"Terrain3D")
 		data.update_maps(Terrain3DRegion.TYPE_HEIGHT)
 		terrain.collision.build()   # la collisione può essere già fatta, con le quote vecchie
+
+
+## Ossa e tronchi che fanno già parte di un luogo: inclinati e affondati come il terreno sotto (la scena li ha in piano).
+func _lay_low(site: Node3D, data: Terrain3DData) -> void:
+	for node: Node3D in site.get_children().filter(func(n: Node) -> bool: return n.scene_file_path in LOW_SCENES):
+		var p := node.global_position
+		var over := p.y - site.global_position.y
+		if over > 0.1:                           # appoggiato su altro, non a terra
+			continue
+		var tilt := Ground.lie(data, p, node.global_rotation.y).scaled(node.global_basis.get_scale())
+		node.global_basis = tilt
+		node.global_position.y = Ground.height(data, p) - 0.03 - Ground.overhang_box(data, p, tilt, node)
 
 
 func _add_chest_site(group: Node3D, scene: PackedScene, kind: ChestLoot.Kind, rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3) -> void:

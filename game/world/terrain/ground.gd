@@ -76,8 +76,8 @@ static func overhang_box(data: Terrain3DData, p: Vector3, basis: Basis, node: No
 	var y0 := height(data, p)
 	var n := basis.y.normalized()
 	var out := 0.0
-	var nx := maxi(ceili(box.size.x / 0.5), 1)   # un punto ogni 0,5 m: il terreno ha un vertice ogni metro
-	var nz := maxi(ceili(box.size.z / 0.5), 1)
+	var nx := maxi(ceili(box.size.x / 0.2), 1)   # un punto ogni 0,2 m: ogni 0,5 m saltava gli avvallamenti (fino a 7 cm d'aria sotto)
+	var nz := maxi(ceili(box.size.z / 0.2), 1)
 	for i in nx + 1:
 		for j in nz + 1:
 			var d := basis * Vector3(lerpf(box.position.x, box.end.x, float(i) / nx), 0, lerpf(box.position.z, box.end.z, float(j) / nz))
