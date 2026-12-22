@@ -402,6 +402,8 @@ script = ExtResource("base_plot")
 pieces = Array[ExtResource("build_piece_data")]([ExtResource("build_floor_wood"), ExtResource("build_wall_wood"), ExtResource("build_wall_door_wood"), ExtResource("build_wall_window_wood"), ExtResource("build_chest_wood"), ExtResource("build_workbench"), ExtResource("build_forge"), ExtResource("build_tannery"), ExtResource("build_loom")])
 
 [node name="Raid" parent="." node_paths=PackedStringArray("plot") instance=ExtResource("raid")]
+plot = NodePath("../BasePlot")
+
 [node name="Folk" type="Node3D" parent="." node_paths=PackedStringArray("plot")]
 script = ExtResource("folk_camp")
 plot = NodePath("../BasePlot")
