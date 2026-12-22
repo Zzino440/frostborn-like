@@ -11,5 +11,5 @@ shader_parameter/stone_tex = ExtResource("2")
 shader_parameter/stone_normal = ExtResource("3")
 shader_parameter/atlas = true
 shader_parameter/bare = true
-shader_parameter/tint_a = Color(1, 1, 1, 1)
-shader_parameter/tint_b = Color(1, 1, 1, 1)
+shader_parameter/tint_a = Color(0.7, 0.68, 0.66, 1)
+shader_parameter/tint_b = Color(0.7, 0.68, 0.66, 1)

@@ -106,7 +106,7 @@ Fatto con Blender senza finestra, tranne **torcia e statua**, che vengono da Mes
 | Porta | `door_frame` 3.758 (vano 2,0 × 2,3 m) · `door_left`, `door_right` 1.312 (origine sul cardine, a x = −1 e +1; stanno bene 0,1 m davanti al centro del portale) · `door_bar` 300 (origine al centro, larga 1,9) |
 | Muri da 2 m | `wall_0`–`wall_2` ~710 · `wall_boulder` 837 (massi) · `wall_buttress` 1.133 (speroni) · `wall_fallen` 1.130 (crollo con la terra: niente torce né fregi sopra) · `wall_half` 359 · `niche` 626 · `shelves` 845 · `wall_corner` 116 (angolo: riempie la cima fra due muri) |
 | Bordo verso la camera | `ledge` 184 · `rock_edge` 152 (senza filo di pietre) · `rock_edge_corner` 72 (angolo di fondo a destra 180, a sinistra 90) |
-| Pavimento 2 × 2 m | `floor_0`–`floor_3` ~185 · `floor_path_0/1` ~175 (consumato, per il passaggio) · `floor_slab` 162 · `floor_broken_0/1` ~320 (terra e ghiaia) · `floor_ember` 165 con `ember_cracks` 252 (stesso posto e stesso giro) · `floor_pool` 428 con `puddle` o `ice_sheet` (scala 0,78, y −0,06) · `floor_drain` 214 con `floor_bars` 60 (ferro). I lati fanno tutti la stessa esse: si possono girare di 90° come si vuole |
+| Pavimento 2 × 2 m | `floor_0`–`floor_3` ~185 · `floor_path_0/1` ~175 (consumato, per il passaggio) · `floor_slab` 162 · `floor_broken_0/1` ~320 (terra e ghiaia) · `floor_ember` 288 con `ember_cracks` 234 (stesso posto e **stesso giro**; due vicine sono girate diverse) · `floor_pool` 428 con `puddle` o `ice_sheet` (scala 0,78, y −0,06) · `floor_drain` 214 con `floor_bars` 60 (ferro). I lati fanno tutti la stessa esse: si possono girare di 90° come si vuole |
 | Tutti | `offering_table`, `bench`, `carved_post` 284, `coffin_closed` 320, `coffin_open` 774, `urn_heap` 760, `standing_stone` 664, `standing_stone_fallen` 290, `rubble` 556 (centro) · `weapon_rack` 520, `shield_broken` 186, `banner` 104, `rubble_slope` 620 (muro) · `cobweb` 252 (angolo) |
 | Cacciatore | `bone_heap`, `antler_heap`, `pelt` 168, `toadstools` 504 (centro) · `antlers` 404, `roots_floor` 456, `roots_0/1` (muro) |
 | Fabbro | `anvil` 340, `slag_heap` 201, `crucible` 276, `ingots` 308, `chain_lamp` 688 (appeso: coppa a 1,9 m) (centro) · `chain` 380 (muro, ferro) |
@@ -131,22 +131,29 @@ Richiesta dell'utente: «la grafica dei dungeon coerente con la grafica di tutto
 - **Opaca**: l'umido riflette un quarto di prima; acqua ferma e ferro come prima.
 - **Muschio e fuliggine** nascono nelle crepe e nei giunti, a chiazze, non come un velo.
 - **Arredi**: stesso legno dei muri della base; coccio, stoffa, bronzo, ghiaccio e funghi smorzati. Alle torce si scaldano già da soli: **non inseguire la saturazione nelle foto**, viene dalla luce.
-- **Baule**: era una sagoma nera, perché non leggeva le torce cotte. Ora `BarrowKit.dress_chest` gli dà lo shader dei tumuli con le sue texture (`bare = true`: modello senza colori nei vertici).
+- **Crepe di brace**: serpeggiano, si stringono verso il bordo e agli angoli lasciano la terra; dritte e intere sembravano una piastrella ritagliata.
+- **Terra un filo fredda** (`earth`: meno rosso, più blu): sotto le torce la terra delle terre diventava arancione come il cappotto del PG, che ci si perdeva.
+- **Cose davanti al PG** (pilastri, muri abbassati): lo shader le schiaccia lasciando 2 cm per metro, o le facce una sull'altra si litigano a righe.
+- **Baule**: era una sagoma nera, perché non leggeva le torce cotte. Ora `BarrowKit.dress_chest` gli dà lo shader dei tumuli con le sue texture, legno scuro (`tint` 0,7: più chiaro si confonde col pavimento) (`bare = true`: modello senza colori nei vertici).
 - **Regola per i prossimi ritocchi**: la luminosità media di una stanza resta quella di prima (±5% circa); se una pietra cambia di valore si compensa con la sua tinta, mai con la luce.
 
-Misure (stesse stanze, stesso seme, `barrow_shot.gd`, renderer Compatibility su PC; 27 stanze dei tumuli e 13 delle cripte):
+Misure del giudizio finale (seme 8, `barrow_shot.gd`, renderer Compatibility su PC; 35 stanze: quattro tumuli e due cripte. Le terre: Pietraia, Gola, bosco di pini, Bosco cupo, Foresta morta):
 
 | | Prima | Dopo | Le terre |
 |---|---|---|---|
-| Contrasto fine | 0,095–0,181 (media 0,157) | 0,079–0,147 (media 0,115) | 0,113–0,139 |
-| Punti neri dentro la luce | 2,3–9,6 % (media 7,0) | 0,3–6,0 % (media 3,2) | 0,6 % |
-| Luminosità media | — | da −6 a +7 % (35 stanze su 40 entro 5) | — |
-| Saturazione | 0,28–0,74 | 0,25–0,75 (è la luce) | 0,19 |
-| Draw call | 28–83 | 28–83 | |
-| Primitive (massimo) | 167.147 | 166.150 | |
+| Contrasto fine (media) | 0,158 | 0,115 | 0,03–0,18 (Pietraia e Gola 0,10–0,13) |
+| Punti neri dentro la luce (media) | 6,9 % | 2,9 % | 0–2,7 % |
+| Luminosità media | — | da −4 a +5 % (la sala spenta del Senza Nome +13 %, cioè 0,005) | — |
+| Saturazione (media) | 0,49 | 0,48 (è la luce) | 0,06–0,42 |
+| Stacco dal fondo, ΔE: PG · nemici · bottino · trappole | 26,1 · 22,7 · 28,5 · 27,0 | 25,8 · 22,6 · 26,6 · 25,4 | |
+| Lo stesso diviso per il disordine del fondo | 1,7 · 3,2 · 2,2 · 2,2 | 2,0 · 3,3 · 2,7 · 2,7 | |
+| Draw call (massimo) | 83 | 83 | |
+| Primitive (massimo) | 164.941 | 164.941 | |
 | Texture del kit (ETC2) | 3,5 MB | 2,6 MB | |
 
-Con la porta aperta la sala dei pilastri del Fabbro fa 53 draw call e 173 mila primitive. Da misurare sul telefono: lo shader legge una texture in più per punto (la terra).
+**La luce è quella approvata**: le mappe cotte di quattro tumuli e quattro cripte, due semi l'una, sono uguali byte per byte a prima, come i parametri di torce, luna, foschia e buio. Cambia solo quanto la pietra la rimanda: nel Senza Nome il centro delle chiazze è meno bianco (fino a −15 %) perché la pietra bagnata non fa più specchio.
+
+Da misurare sul telefono: lo shader legge una texture in più per punto (la terra).
 
 Foto di una cripta: `barrow_shot.gd` con `--place=<terra>` (es. `stone_field`, `dark_wood`, `dead_forest`).
 

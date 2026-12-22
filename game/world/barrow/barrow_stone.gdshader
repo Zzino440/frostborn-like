@@ -75,7 +75,7 @@ void vertex() {
 	float limit = COLOR.a < 0.25 ? -0.3 : UV.y > 0.5 && !atlas ? 0.05 : cut_height;
 	float depth = UV2 == vec2(0.0) ? world.z : (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).z;   // UV2: il centro del pilastro
 	float near = smoothstep(0.25, 0.95, depth - player_pos.z) * cuts;
-	float y = min(world.y, mix(max(world.y, limit), limit, near));
+	float y = min(world.y, mix(max(world.y, limit), limit + max(world.y - limit, 0.0) * 0.02, near));    // non proprio in piano: le facce schiacciate si litigavano a righe
 	vec4 blend;
 	blend.x = clamp((world.y - y) * 3.0, 0.0, 1.0);
 	VERTEX.y += (y - world.y) / length(MODEL_MATRIX[1].xyz);
