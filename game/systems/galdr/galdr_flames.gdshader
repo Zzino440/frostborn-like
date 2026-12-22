@@ -25,5 +25,5 @@ void fragment() {
 	float n = noise(vec2(UV.x * turns, UV.y * 2.4 + TIME * 5.0)) * 0.7 + noise(vec2(UV.x * turns, UV.y * 5.0 + TIME * 8.0)) * 0.3;
 	float body = smoothstep(up * 1.05 - 0.12, up * 1.05 + 0.22, n * fade + 0.12);
 	float base = 1.0 - smoothstep(0.0, 0.9, up);
-	ALBEDO = mix(vec3(0.85, 0.16, 0.03), vec3(1.0, 0.78, 0.36), base * body) * body * (0.35 + 0.65 * base) * fade;
+	ALBEDO = mix(vec3(0.85, 0.12, 0.02), vec3(1.0, 0.5, 0.12), base * body) * body * (0.35 + 0.65 * base) * fade;
 }

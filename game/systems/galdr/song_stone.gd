@@ -11,6 +11,7 @@ const GUARDS := 2                      ## alla prima visita una sola: chi arriva
 const GUARD_AT := 2.4                  ## metri dalla pietra
 const WAITING := 1.6                   ## luce delle rune da leggere, 0–4
 const LIT := 4.0
+const BREATH := 1.6                    ## secondi di mezzo respiro mentre aspetta
 const VERSE_TIME := 5.2                ## secondi dei versi a mezz'aria
 const VERSE_FONT := preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf")
 const LEARNED_SOUND := preload("res://assets/third_party/freesound/combat/song_learned.ogg")
@@ -20,6 +21,8 @@ const LEARNED_SOUND := preload("res://assets/third_party/freesound/combat/song_l
 static var _registered := false
 
 var _guards := GUARDS
+var _look: ShaderMaterial              ## copia sua: comandato per istanza, nelle mappe piene il renderer Compatibility la lascerebbe spenta
+var _breath: Tween
 
 @onready var _use: Interactable = $Loot
 @onready var _stone: MeshInstance3D = $Model/Stone
@@ -55,6 +58,8 @@ func _ready() -> void:
 			_guards = 1
 		_post_guards.call_deferred()
 	_stone.layers = 2                  # la sua luce bagna il prato e non la pietra (light_cull_mask): le rune restano leggibili
+	_look = _stone.get_active_material(0).duplicate()
+	_stone.material_override = _look
 	_use.used.connect(_on_used)
 	_refresh()
 
@@ -68,10 +73,14 @@ func _refresh() -> void:
 	_use.active = waiting
 	_glow(WAITING if waiting else 0.0)
 	_light.visible = waiting
+	if waiting:
+		_breath = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		_breath.tween_method(_glow, WAITING, WAITING * 0.5, BREATH)
+		_breath.tween_method(_glow, WAITING * 0.5, WAITING, BREATH)
 
 
 func _glow(value: float) -> void:
-	_stone.set_instance_shader_parameter(&"glow", value)
+	_look.set_shader_parameter(&"glow_base", value)
 
 
 ## I nemici della zona ai lati della pietra, un passo avanti.
@@ -92,6 +101,7 @@ func _on_used(player: Node3D) -> void:
 	var progress := get_node(^"/root/Progress")
 	progress.learn(galdr.id)
 	_use.active = false
+	_breath.kill()
 	_play_sound(LEARNED_SOUND)
 	Haptics.tap(0.5)
 	var tween := create_tween()

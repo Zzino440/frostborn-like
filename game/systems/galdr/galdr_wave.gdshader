@@ -5,8 +5,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform float size = 8.0;              // metri: lato del disegno
-uniform vec4 color : source_color = vec4(1.0, 0.5, 0.15, 1.0);
-uniform vec4 hot : source_color = vec4(1.0, 0.92, 0.6, 1.0);   // sul fronte
+uniform vec4 color : source_color = vec4(0.94, 0.27, 0.04, 1.0);
+uniform vec4 hot : source_color = vec4(1.0, 0.7, 0.24, 1.0);   // sul fronte
 uniform float front = 0.0;             // metri dal centro a cui è arrivata
 uniform float width = 0.35;            // metri del fronte
 uniform float trail = 1.2;             // metri della scia dietro il fronte

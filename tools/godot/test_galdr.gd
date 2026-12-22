@@ -22,7 +22,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(SAVE.get_base_dir())
-	DirAccess.remove_absolute(SAVE)
+	for f in [SAVE, SAVE + ".bak", SAVE + ".day.bak"]:   # senza il file si ripartirebbe da una copia
+		DirAccess.remove_absolute(f)
 	var save_game: Node = root.get_node("SaveGame")
 	save_game.path = SAVE
 	save_game.enabled = true
@@ -198,7 +199,7 @@ func _in_the_lands() -> void:
 	_main._show_world_map(false)
 	await _frames(5)
 	_main._on_place_entered(pine)
-	await _frames(20)
+	await _loaded()
 	var stones := get_nodes_in_group(&"containers").filter(func(n: Node) -> bool: return n.scene_file_path.ends_with("song_stone.tscn"))
 	_check(stones.size() == 1 and stones[0].galdr.id == &"galdr_flame", "dalla seconda visita la pietra c'è, col canto della terra")
 	if stones.size() == 1:
@@ -209,11 +210,18 @@ func _in_the_lands() -> void:
 	_main._show_world_map(false)
 	await _frames(5)
 	_main._on_place_entered(pine)
-	await _frames(20)
+	await _loaded()
 	_check(not get_nodes_in_group(&"containers").any(func(n: Node) -> bool: return n.scene_file_path.ends_with("song_stone.tscn")), "imparato il canto, la pietra non c'è più")
 
 
 # --- attrezzi -------------------------------------------------------------
+
+## La mappa nuova è pronta e la schermata di caricamento si è tolta.
+func _loaded() -> void:
+	await _frames(20)
+	while _main.get_node("LoadingScreen").visible:
+		await process_frame
+
 
 func _on_announced(title: String, _text: String) -> void:
 	_told.append(title)
