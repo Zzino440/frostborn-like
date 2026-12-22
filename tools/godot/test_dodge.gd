@@ -147,28 +147,31 @@ func _swing_and_trail() -> void:
 		await _frames(80)
 		var action: Resource = _player.held.action
 		var heard: Array = []
+		var playing: Array = []
 		var listen := func(node: Node) -> void:
 			if node is AudioStreamPlayer3D and node.stream == action.swing_sound:
 				heard.append(Engine.get_physics_frames())
+				playing.append(node)
 		node_added.connect(listen)
 		_player.attacking = true
 		await _frames(2)
 		_player.attacking = false
 		var from := Engine.get_physics_frames() - 1
-		await _frames(roundi(action.impact_time * 60.0))
+		await _frames(roundi(action.seconds(action.chain_from, action.impact_time) * 60.0))
 		_check(trail.visible and trail.mesh.get_surface_count() == 1, "%s: scia all'impatto, un disegno solo" % id)
 		await _until_free()
 		await _frames(20)
 		var at: float = (heard[0] - from) / 60.0 if heard else -1.0
-		_check(heard.size() == 1 and absf(at - action.swing_at) < 0.06, "%s: un fruscio a %.2f s (impatto a %.2f)" % [id, at, action.impact_time])
+		_check(heard.size() == 1 and absf(at - action.seconds(action.chain_from, action.swing_at)) < 0.06,
+				"%s: un fruscio a %.2f s (impatto a %.2f)" % [id, at, action.seconds(action.chain_from, action.impact_time)])
 		_check(not trail.visible and not trail.is_processing(), "%s: la scia sparisce" % id)
-		heard.clear()
+		playing.clear()
 		_player.attacking = true
 		await _frames(4)
 		_player.attacking = false
 		_player.dodge()
 		await _frames(50)
-		_check(heard.is_empty() and not trail.visible, "%s: schivando prima niente fruscio né scia" % id)
+		_check(playing.all(func(one: Variant) -> bool: return not is_instance_valid(one)) and not trail.visible, "%s: schivando prima niente fruscio né scia" % id)
 		node_added.disconnect(listen)
 	_player.hold_item(null)
 	_player.target_range = sight
