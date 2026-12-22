@@ -3,14 +3,15 @@
 	"blender": "Z:/Zzino/Programs/Game Dev/Blender/blender.exe",
 	"pacchetti": "res://HUMAN PACK/",
 	"sorgenti": {
-		"res://playground/sandbox/anim_candidates/locomotion/humanpack_idle01.glb": {"a_mano": "azione Idle01 esportata dal .blend del corpo (art/blender/characters/), import PATH:Armature/Skeleton3D 30 fps"},
-		"res://playground/sandbox/anim_candidates/locomotion/humanpack_walk01.glb": {"a_mano": "azione Walk01_naturale (tools/blender/naturalize_locomotion.py, WALK) esportata dal .blend del corpo"},
-		"res://playground/sandbox/anim_candidates/locomotion/humanpack_run01.glb": {"a_mano": "azione Run01_naturale: blender.exe --background art/blender/characters/<corpo>.blend --python tools/blender/naturalize_locomotion.py -- run (rifà l'azione con i valori RUN e la esporta), poi Godot --import"},
+		"res://playground/sandbox/anim_candidates/locomotion/humanpack_idle01.glb": {"a_mano": "azione Idle01_naturale: blender.exe --background art/blender/characters/char_body_base_male_loco_v10.blend --python tools/blender/naturalize_locomotion.py -- idle (rifà coi valori IDLE anche le quattro clip delle variazioni in idle/ e idle01_guard), poi Godot --import"},
+		"res://playground/sandbox/anim_candidates/locomotion/humanpack_idle01_guard.glb": {"a_mano": "azione Idle01 originale, esportata insieme a idle01: fermo a ginocchia piegate di draugr e signori dei tumuli"},
+		"res://playground/sandbox/anim_candidates/locomotion/humanpack_walk01.glb": {"a_mano": "azione Walk01_naturale: come idle01, con -- walk (valori WALK)"},
+		"res://playground/sandbox/anim_candidates/locomotion/humanpack_run01.glb": {"a_mano": "azione Run01_naturale: come idle01, con -- run (valori RUN)"},
 
-		"res://playground/sandbox/anim_candidates/idle/humanpack_idle01_break01.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Idles/HumanM@Idle01_Break01.fbx"},
-		"res://playground/sandbox/anim_candidates/idle/humanpack_idle01_to_idle02.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Idles/HumanM@Idle01-Idle02.fbx"},
-		"res://playground/sandbox/anim_candidates/idle/humanpack_idle02.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Idles/HumanM@Idle02.fbx"},
-		"res://playground/sandbox/anim_candidates/idle/humanpack_idle02_to_idle01.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Idles/HumanM@Idle02-Idle01.fbx"},
+		"res://playground/sandbox/anim_candidates/idle/humanpack_idle01_break01.glb": {"a_mano": "vedi locomotion/humanpack_idle01.glb (-- idle)"},
+		"res://playground/sandbox/anim_candidates/idle/humanpack_idle01_to_idle02.glb": {"a_mano": "vedi locomotion/humanpack_idle01.glb (-- idle)"},
+		"res://playground/sandbox/anim_candidates/idle/humanpack_idle02.glb": {"a_mano": "vedi locomotion/humanpack_idle01.glb (-- idle)"},
+		"res://playground/sandbox/anim_candidates/idle/humanpack_idle02_to_idle01.glb": {"a_mano": "vedi locomotion/humanpack_idle01.glb (-- idle)"},
 
 		"res://playground/sandbox/anim_candidates/work/humanpack_object_grip_hands.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Masked Poses/Human@ObjectGripHands01.fbx", "tracce_ferme": true},
 
@@ -43,8 +44,8 @@
 			"nome": "locomozione",
 			"script": "bake_locomotion.gd",
 			"profilo": "res://assets/characters/human/body/char_body_base_male_profile.tres",
-			"uscite": ["res://assets/third_party/human_pack/locomotion_idle01.tres", "res://assets/third_party/human_pack/locomotion_walk01.tres", "res://assets/third_party/human_pack/locomotion_run01.tres"],
-			"sorgenti": ["locomotion/humanpack_idle01.glb", "locomotion/humanpack_walk01.glb", "locomotion/humanpack_run01.glb"],
+			"uscite": ["res://assets/third_party/human_pack/locomotion_idle01.tres", "res://assets/third_party/human_pack/locomotion_idle01_guard.tres", "res://assets/third_party/human_pack/locomotion_walk01.tres", "res://assets/third_party/human_pack/locomotion_run01.tres"],
+			"sorgenti": ["locomotion/humanpack_idle01.glb", "locomotion/humanpack_idle01_guard.glb", "locomotion/humanpack_walk01.glb", "locomotion/humanpack_run01.glb"],
 			"dipende_dal_corpo": "misure",
 			"note": "stampa la velocità del piede in appoggio: va in walk_speed / jog_speed del profilo"
 		},

@@ -1,0 +1,7 @@
+origine: calcolata in Blender sulla testa del corpo v10, senza scultura e senza immagini generate (tools/blender/hair_cards.py)
+finitura: blender.exe --background art/blender/characters/char_body_base_male_v10.blend --python tools/blender/hair_cards.py -- <cartella> --version v03
+fatto su: copia del corpo v10 del 2026-12-22 21:13 (collo corto, spalle larghe); se la testa cambia si rilancia il comando e si ricopia il .glb
+colore: texture grigia chiara, tinta da CharacterAppearance.hair_color; bordi e punte nell'alpha a soglia (MASK 0,5), senza trasparenza
+risultato: capelli, 1410 tris, guscio + ciocche a carte, colore con alpha e normali 512 PNG, tutto il peso su B-head
+pelle: nessuna modifica, la sfumatura sotto il bordo e' quella gia' dipinta (stubble v02)
+approvato: no, da mostrare all'utente

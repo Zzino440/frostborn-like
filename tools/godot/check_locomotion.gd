@@ -23,6 +23,7 @@ func _check() -> void:
 	var sk := model.skeleton
 	var tree := model._tree
 	model.set_move_speed(speed)
+	model._process(1.0)   # la posa raggiunge la velocità
 	tree.advance(1.0)   # la fusione va a regime
 
 	var samples := []

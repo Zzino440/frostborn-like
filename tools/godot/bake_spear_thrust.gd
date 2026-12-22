@@ -5,6 +5,10 @@ const SPEAR := preload("res://assets/items/weapons/spear/weapon_spear_base_model
 const UAL := preload("res://assets/third_party/quaternius/universal_animation_library/ual1_standard.glb")
 const OUTPUT := "res://game/player/spear_thrust.tres"
 const BONES := ["Spine", "Chest", "Neck", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm"]
+## La clip muove solo BONES: bacino e clavicole restano del fermo o della corsa. Con questi scarti la punta all'impatto resta entro
+## 2 cm da dov'era prima del fermo in contrapposto, sia da fermo sia di corsa (tools/godot/action_sheet.gd --against).
+const AIM := Vector3(0.034, 0.055, -1.0)
+const GRIP_SHIFT := Vector3(0.008, 0.013, -0.0075)
 
 func _init() -> void:
 	call_deferred("_bake")
@@ -47,7 +51,7 @@ func _bake() -> void:
 	var fore_frame := Basis.looking_at(sk.get_bone_pose_position(hand).normalized(), b.basis.inverse()*normal)
 	var upper := a.origin.distance_to(b.origin)
 	var lower := b.origin.distance_to(c.origin)
-	var aim := Basis(Quaternion(start.basis.y.normalized(), Vector3.FORWARD)) * start.basis
+	var aim := Basis(Quaternion(start.basis.y.normalized(), AIM.normalized())) * start.basis
 	for i in 85:
 		var t := i * 0.01
 		var ready := smoothstep(0, 0.25, t) * (1-smoothstep(0.57, 0.84, t))
@@ -64,7 +68,7 @@ func _bake() -> void:
 			var parent := (sk.global_basis * sk.get_bone_global_pose(sk.get_bone_parent(bone)).basis).get_rotation_quaternion()
 			sk.set_bone_pose_rotation(bone, parent.inverse()*q*parent*rest[bone])
 		var grip := Transform3D(start.basis.slerp(aim, ready), start.origin.lerp(Vector3(0.32, 1.16, 0.07), ready))
-		grip.origin = grip.origin.lerp(Vector3(0.23, 1.22, -0.58), thrust)
+		grip.origin = grip.origin.lerp(Vector3(0.23, 1.22, -0.58) + GRIP_SHIFT, thrust)
 		var target := sk.global_transform.affine_inverse() * grip * socket.affine_inverse()
 		var shoulder := sk.get_bone_global_pose(arm).origin
 		var axis := shoulder.direction_to(target.origin)

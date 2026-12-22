@@ -18,7 +18,7 @@ import bmesh
 import bpy
 from mathutils import Vector
 
-PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
+PROJECT = os.environ.get("FROSTBORN_ROOT", r"Z:\Zzino\Projects\My Projects\frostborn-like")   # un worktree si indica qui
 BODY = "char_body_base_male_v09_game"
 # Taratura sulle figure di Klein (corpo v09, 2026-12-16): con questa inquadratura Klein disegna il PG alla sua misura
 # (testa e spalle sotto i capi). Testa e gambe seguono lo scheletro (B-head, linea leg_cut di wear_rules.py).

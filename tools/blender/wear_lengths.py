@@ -13,7 +13,7 @@ import glob, os, re, sys
 
 import bpy
 
-P = r"Z:\Zzino\Projects\My Projects\frostborn-like"
+P = os.environ.get("FROSTBORN_ROOT", r"Z:\Zzino\Projects\My Projects\frostborn-like")
 # linee e numeri comuni: tools/blender/wear_rules.py
 exec(open(os.path.join(P, "tools", "blender", "wear_rules.py"), encoding="utf-8").read())
 

@@ -15,6 +15,21 @@ const HIT_BONES := ["Spine", "Chest", "UpperChest", "Neck", "Head", "LeftShoulde
 	"LeftHand", "RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand"]
 const HIT_FADE := 0.08
 const DEATH_FADE := 0.15
+## Quanto il braccio destro resta nella posa del fermo quando porta un oggetto a una mano (0 = dondola come a mani vuote):
+## con le braccia ampie della corsa la punta della lancia andava da terra al viso.
+const HELD_STILL := 0.6
+## Col giacco addosso maniche e falda tengono le braccia un po' più in fuori: a torso nudo le mani sfiorano il fianco e
+## nella falda entrerebbero. Mai durante i gesti.
+const COAT_ARMS_OUT := deg_to_rad(4.0)
+## Aspetto del movimento (_show_move): la posa raggiunge la velocità in ~3 volte questi secondi (il corpo si muove subito), poi
+## il corpo si piega nelle curve e in avanti o indietro quando parte e frena. Mai mentre un gesto è in corso.
+const BLEND_UP := 0.05
+const BLEND_DOWN := 0.035
+const SLOW_WALK := 1.2                     ## da qui alla camminata piena (m/s) è la camminata rallentata, non mischiata al fermo: il piede non scivola
+const LEAN_TURN := 0.04                    ## radianti di piega per ogni radiante al secondo di svolta
+const LEAN_MAX := deg_to_rad(9.0)
+const LEAN_PUSH := deg_to_rad(8.0)         ## da fermo alla corsa piena
+const LEAN_EASE := 0.08
 const RIGHT_ARM := ["RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand"]
 const LEFT_ARM := ["LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand"]
 ## Parti del corpo diviso: mesh `body_<regione>` (L e R nella stessa mesh) che i vestiti nascondono (ItemData.hides).
@@ -40,6 +55,12 @@ var _off_hand: Node3D
 var _fading := false                   ## colpo interrotto che sta sfumando: non conta più come colpo in corso
 var _chain_input := 0                  ## quale delle due copie della clip del colpo sta suonando
 var _speed := 0.0
+var _shown_speed := 0.0                ## quella della posa: insegue _speed
+var _late_speed := 0.0                 ## la insegue più piano: la differenza è quanto sta spingendo o frenando
+var _last_yaw := 0.0
+var _turning := 0.0                    ## radianti al secondo di svolta, smorzati
+var _lean := Vector2.ZERO              ## inclinazione del corpo: x avanti, y a sinistra
+var _upright: Basis                    ## orientamento di `model` senza inclinazione
 var _idle_wait := 0.0                  ## secondi da fermo che mancano alla prossima variazione
 var _last_fidget := -1
 var _pace := 1.0                       ## velocità del gesto scelto (ActionData.speed)
@@ -180,8 +201,12 @@ func _ready() -> void:
 	body = appearance.body
 	model = body.scene.instantiate() as Node3D
 	model.rotation.y = PI              # i modelli glTF guardano verso +Z, il gioco verso -Z
+	_upright = model.basis
 	add_child(model)
 	skeleton = model.get_node("%GeneralSkeleton")
+	var head := skeleton.find_bone("Head")
+	skeleton.set_bone_rest(head, skeleton.get_bone_rest(head).scaled_local(Vector3.ONE * body.head_scale))
+	skeleton.reset_bone_pose(head)
 
 	if appearance.hair:
 		hair_meshes = _attach(appearance.hair)
@@ -205,14 +230,36 @@ func _ready() -> void:
 		set_wear(body.underwear.slot, null)
 
 
-## Velocità orizzontale in m/s: sceglie e fonde fermo, camminata e corsa.
+## Velocità orizzontale in m/s: sceglie e fonde fermo, camminata e corsa (_show_move).
 func set_move_speed(speed: float) -> void:
 	_speed = speed
-	_tree["parameters/locomotion/blend_position"] = speed
+
+
+## Porta la posa verso la velocità vera e inclina il corpo attorno ai piedi. Solo aspetto: tocca `model`, non questo nodo.
+func _show_move(delta: float) -> void:
+	_shown_speed = lerpf(_shown_speed, _speed, 1.0 - exp(-delta / (BLEND_UP if _speed > _shown_speed else BLEND_DOWN)))
+	if absf(_speed - _shown_speed) < 0.01:
+		_shown_speed = _speed
+	var walking := _shown_speed < body.walk_speed
+	_tree["parameters/locomotion/blend_position"] = minf(_shown_speed / SLOW_WALK, 1.0) * body.walk_speed if walking else _shown_speed
+	_tree["parameters/pace/scale"] = lerpf(1.0, maxf(_shown_speed, SLOW_WALK) / body.walk_speed, minf(_shown_speed / SLOW_WALK, 1.0)) if walking else 1.0
+	var ease_in := 1.0 - exp(-delta / LEAN_EASE)
+	var yaw := global_rotation.y
+	if delta > 0.0:
+		_turning = lerpf(_turning, angle_difference(_last_yaw, yaw) / delta, ease_in)
+	_last_yaw = yaw
+	_late_speed = lerpf(_late_speed, _speed, 1.0 - exp(-delta / (LEAN_EASE * 2.0)))
+	var goal := Vector2.ZERO
+	if not _tree["parameters/strike/active"] and not is_striking():
+		goal.x = clampf((_speed - _late_speed) / body.jog_speed, -1.0, 1.0) * LEAN_PUSH
+		goal.y = clampf(_turning * LEAN_TURN, -LEAN_MAX, LEAN_MAX) * clampf(_shown_speed / body.walk_speed, 0.0, 1.0)
+	_lean = _lean.lerp(goal, ease_in)
+	model.basis = Basis.from_euler(Vector3(-_lean.x, 0.0, _lean.y)) * _upright
 
 
 ## Fermo vivo: dopo qualche secondo da fermo suona una variazione a caso; muovendosi o colpendo sfuma via.
 func _process(delta: float) -> void:
+	_show_move(delta)
 	var busy := _speed > IDLE_SPEED or is_striking()
 	if busy:
 		_idle_wait = randf_range(FIDGET_WAIT.x, FIDGET_WAIT.y)
@@ -258,6 +305,7 @@ func hold(item: Node3D) -> void:
 		fidget.set_filter_path(NodePath("%GeneralSkeleton:" + bone), item == null)
 	if body.carry_two_handed:
 		_tree["parameters/carry/blend_amount"] = 1.0 if item and item.has_node("Grip2") else 0.0
+	_tree["parameters/steady/blend_amount"] = HELD_STILL if item and not item.has_node("Grip2") else 0.0
 	if not item:
 		return
 	hand_r.add_child(item)
@@ -344,10 +392,14 @@ func set_wear(slot: int, item: ItemData) -> void:
 	if scene:
 		_wear[slot] = _attach(scene)
 		_wear_hides[slot] = item.hides
+	if slot == ItemData.Slot.CHEST:
+		_tree["parameters/coat/add_amount"] = 1.0 if scene else 0.0
 	var hidden := {}
 	for regions in _wear_hides.values():
 		for region in regions:
 			hidden[region] = true
+	if hidden.has("upperarm") and hidden.has("hands"):   # giacco e guanti si sovrappongono: fra i due l'avambraccio bucherebbe la stoffa
+		hidden["forearm"] = true
 	for mesh in hair_meshes:
 		mesh.visible = not hidden.has("hair")
 	for meshes: Array in _wear.values():
@@ -419,6 +471,8 @@ func _setup_animations(model: Node3D) -> void:
 
 	var root := AnimationNodeBlendTree.new()
 	root.add_node(&"locomotion", locomotion)
+	root.add_node(&"pace", AnimationNodeTimeScale.new())   # camminata lenta (_show_move)
+	root.connect_node(&"pace", 0, &"locomotion")
 	# Variazioni del fermo: OneShot sopra la locomozione con un Transition che sceglie la clip (_process).
 	# Filtro su tutte le osse delle clip; hold() toglie il braccio destro quando c'è un oggetto in mano.
 	var fidget_pick := AnimationNodeTransition.new()
@@ -437,9 +491,27 @@ func _setup_animations(model: Node3D) -> void:
 		for track in anim.get_track_count():
 			fidget.set_filter_path(anim.track_get_path(track), true)
 	root.add_node(&"fidget", fidget)
-	root.connect_node(&"fidget", 0, &"locomotion")
+	root.connect_node(&"fidget", 0, &"pace")
 	root.connect_node(&"fidget", 1, &"fidget_pick")
-	var previous := &"fidget"
+	# Oggetti a una mano: il braccio che li porta si muove meno (HELD_STILL).
+	var still := AnimationNodeAnimation.new()
+	still.animation = &"locomotion/idle"
+	var steady := AnimationNodeBlend2.new()
+	steady.filter_enabled = true
+	for bone in RIGHT_ARM:
+		steady.set_filter_path(NodePath("%GeneralSkeleton:" + bone), true)
+	root.add_node(&"still_pose", still)
+	root.add_node(&"steady", steady)
+	root.connect_node(&"steady", 0, &"fidget")
+	root.connect_node(&"steady", 1, &"still_pose")
+	# Braccia in fuori col giacco (COAT_ARMS_OUT, acceso da set_wear).
+	var out_pose := AnimationNodeAnimation.new()
+	out_pose.animation = &"body/coat_arms"
+	root.add_node(&"coat_pose", out_pose)
+	root.add_node(&"coat", AnimationNodeAdd2.new())
+	root.connect_node(&"coat", 0, &"steady")
+	root.connect_node(&"coat", 1, &"coat_pose")
+	var previous := &"coat"
 	# Oggetti a due mani: la posa di trasporto del corpo sopra la locomozione, solo sulle ossa che la posa muove
 	# (spalla e braccio destro); gambe, busto e braccio sinistro restano della locomozione.
 	if body.carry_two_handed:
@@ -526,6 +598,12 @@ func _setup_animations(model: Node3D) -> void:
 	_tree.add_animation_library(&"locomotion", locomotion_library)
 	var body_library := AnimationLibrary.new()
 	body_library.add_animation(&"grip_hands", body.grip_hands)
+	var coat_arms := Animation.new()
+	for bone in ["LeftUpperArm", "RightUpperArm"]:
+		var rest := skeleton.get_bone_rest(skeleton.find_bone(bone)).basis.get_rotation_quaternion()
+		coat_arms.track_set_path(coat_arms.add_track(Animation.TYPE_ROTATION_3D), NodePath("%GeneralSkeleton:" + bone))
+		coat_arms.rotation_track_insert_key(coat_arms.get_track_count() - 1, 0.0, rest * Quaternion(Vector3.LEFT, COAT_ARMS_OUT))
+	body_library.add_animation(&"coat_arms", coat_arms)
 	for i in body.idle_fidgets.size():
 		body_library.add_animation(StringName("idle_%d" % i), for_body(body.idle_fidgets[i]))
 	if body.carry_two_handed:

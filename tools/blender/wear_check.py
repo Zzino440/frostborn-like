@@ -24,12 +24,12 @@ import numpy as np
 from mathutils import Matrix
 from mathutils.bvhtree import BVHTree
 
-P = r"Z:\Zzino\Projects\My Projects\frostborn-like"
+P = os.environ.get("FROSTBORN_ROOT", r"Z:\Zzino\Projects\My Projects\frostborn-like")
 NS = {"__name__": "wear_lengths"}   # porta con sé wear_rules: linee, guida dei triangoli, soglie
 exec(open(os.path.join(P, "tools", "blender", "wear_lengths.py"), encoding="utf-8").read(), NS)
 SB = {"__name__": "split_body"}
 exec(open(os.path.join(P, "tools", "blender", "split_body.py"), encoding="utf-8").read(), SB)
-BODY = "char_body_base_male_v09_game"
+BODY = next(n for n in ("char_body_base_male_v10_game", "char_body_base_male_v09_game") if n in bpy.data.objects)   # del .blend aperto
 POSES = (("riposo", None, 0), ("corsa 5", "Run01_naturale", 5), ("corsa 14", "Run01_naturale", 14))
 REACH = 0.012  # quanto sotto la pelle si cerca il capo: più in là è un'altra parte del corpo (un dito chiuso sul palmo)
 COVER = 0.05   # a riposo il capo copre la pelle se le sta sopra entro questa distanza

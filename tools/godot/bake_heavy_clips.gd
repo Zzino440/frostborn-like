@@ -18,7 +18,7 @@ const FPS := 30.0
 ## bend: istante → gradi in avanti, divisi tra le ossa di `bent`. fade: s per lasciare la prima posa del fermo e per tornarci.
 const RECIPES := {
 	"lord_smash": {
-		"model": LORD + "model_v01.glb", "source": PACK + "strike_mining.tres", "idle": PACK + "locomotion_idle01.tres",
+		"model": LORD + "model_v01.glb", "source": PACK + "strike_mining.tres", "idle": PACK + "locomotion_idle01_guard.tres",
 		"out": LORD + "smash_v01.tres", "fade": Vector2(0.25, 0.35),
 		"warp": {0.0: 0.10, 0.55: 0.56, 1.05: 0.93, 1.24: 0.995, 1.35: 1.12, 1.80: 1.30, 2.50: 1.88},
 		"shift": {0.0: Vector3.ZERO, 0.6: Vector3(0, 0, -0.06), 1.22: Vector3(0, 0, -0.10), 1.35: Vector3(0, 0, 0.30),
@@ -27,7 +27,7 @@ const RECIPES := {
 		"planted": ["Left", "Right"], "marks": ["LeftHand", "RightHand"],
 	},
 	"lord_death": {
-		"model": LORD + "model_v01.glb", "source": PACK + "death_death01.tres", "idle": PACK + "locomotion_idle01.tres",
+		"model": LORD + "model_v01.glb", "source": PACK + "death_death01.tres", "idle": PACK + "locomotion_idle01_guard.tres",
 		"out": LORD + "death_v01.tres", "fade": Vector2(0.25, 0.0),
 		"warp": {0.0: 0.0, 0.70: 0.27, 1.15: 0.46, 1.45: 0.62, 1.70: 0.7666},
 		"shift": {0.85: Vector3.ZERO, 1.15: Vector3(0, 0.22, 0)},

@@ -4,8 +4,8 @@
 [ext_resource type="Script" uid="uid://d378y6b8ibce1" path="res://game/player/character_model.gd" id="2"]
 [ext_resource type="Script" uid="uid://dxtyiio6kdwr4" path="res://game/player/character_appearance.gd" id="3"]
 [ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_profile.tres" id="4"]
-[ext_resource type="PackedScene" uid="uid://benmw6b8nlgw7" path="res://assets/characters/human/hair/char_hair_short_model_v02.glb" id="hair"]
-[ext_resource type="PackedScene" uid="uid://cqhw83a4r7dbl" path="res://assets/characters/human/beard/char_beard_boxed_model_v02.glb" id="beard"]
+[ext_resource type="PackedScene" uid="uid://bpcchxk4fgl2t" path="res://assets/characters/human/hair/char_hair_short_model_v03.glb" id="hair"]
+[ext_resource type="PackedScene" uid="uid://b0gs141s7fwkw" path="res://assets/characters/human/beard/char_beard_boxed_model_v03.glb" id="beard"]
 [ext_resource type="PackedScene" path="res://game/world/ambience/ambience.tscn" id="ambience"]
 
 [sub_resource type="PlaneMesh" id="floor_mesh"]

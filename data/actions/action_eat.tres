@@ -8,4 +8,4 @@ script = ExtResource("1")
 clip = ExtResource("2")
 impact_time = 0.5
 fade_in = 0.15
-fade_out = 0.2
+fade_out = 0.3

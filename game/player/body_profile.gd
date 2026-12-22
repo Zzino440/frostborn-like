@@ -6,6 +6,8 @@ extends Resource
 @export var scene: PackedScene         ## modello importato col retarget sul profilo umanoide di Godot
 @export var female := false            ## quale mesh dei vestiti indossa (ItemData.wear_male / wear_female)
 @export var underwear: ItemData        ## cosa porta quando nel suo slot non c'è niente (brache di lino): il PG non è mai nudo
+## Testa più grande o più piccola del modello: scala dell'osso Head, così capelli, barba, elmi e barba dipinta la seguono.
+@export var head_scale := 1.0
 
 @export_group("Animazioni di base")
 ## Fermo, camminata e corsa (tools/godot/bake_locomotion.gd) e variazioni del fermo, suonate ogni tanto sopra `idle`

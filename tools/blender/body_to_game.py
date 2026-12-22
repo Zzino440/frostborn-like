@@ -18,7 +18,7 @@ import os
 import bpy
 from mathutils.bvhtree import BVHTree
 
-PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
+PROJECT = os.environ.get("FROSTBORN_ROOT", r"Z:\Zzino\Projects\My Projects\frostborn-like")   # un worktree si indica qui
 GAME_TRIS = 9800
 
 
@@ -35,7 +35,9 @@ def joint_detail_group(obj, armature):
 
 
 def build(src_version, out_version, targets, reference="char_body_base_male_game", height=None, knee_out=0.0,
-          joint_detail=False):
+          joint_detail=False, macros=None, sculpt=None):
+    """`macros`: valori MPFB del corpo intero, es. {"muscle": 1.0}. `sculpt(corpo)`: ritocco della forma adattata allo
+    scheletro, prima della copia da gioco (v10: i muscoli di body_muscles.py)."""
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
     folder = os.path.join(PROJECT, "art", "blender", "characters")
     with bpy.data.libraries.load(os.path.join(folder, "char_body_base_male_%s_mpfb_grezzo.blend" % src_version), link=False) as (_, dst):
@@ -50,6 +52,11 @@ def build(src_version, out_version, targets, reference="char_body_base_male_game
     from bl_ext.user_default.mpfb.services.locationservice import LocationService
     target_files = {f.split(".")[0]: os.path.join(d, f) for d, _, files in os.walk(LocationService.get_mpfb_data("targets"))
                     for f in files if ".target" in f}
+    if macros:
+        from bl_ext.user_default.mpfb.entities.objectproperties import HumanObjectProperties
+        for name, value in macros.items():
+            HumanObjectProperties.set_value(name, value, entity_reference=body)
+        TargetService.reapply_macro_details(body)
     for name, weight in targets.items():
         if TargetService.has_target(body, name):
             TargetService.set_target_value(body, name, weight)
@@ -68,6 +75,8 @@ def build(src_version, out_version, targets, reference="char_body_base_male_game
     if height:  # proporzioni umane: lo scheletro prende le lunghezze del corpo MPFB, vedi proportions_from_body()
         proportions_from_body(bpy.data.objects["Armature"], rig, height, knee_out)
     fitted = fit(body.name, "char_body_base_male_" + out_version)
+    if sculpt:
+        sculpt(fitted)
 
     game = fitted.copy()
     game.data = fitted.data.copy()

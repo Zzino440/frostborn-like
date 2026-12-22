@@ -14,8 +14,8 @@ extends Node3D
 ## Screenshot da riga di comando (per Claude), una striscia di viste in un PNG, poi esce:
 ##   Godot_console.exe --path <progetto> res://playground/character_viewer/character_viewer.tscn -- \
 ##     --shot=C:/percorso/out.png [--outfit=runekeeper] [--wear=wear_helmet_runekeeper,wear_coat_runekeeper] [--hold=tool_axe_base] \
-##     [--clip=strike_mining] [--time=0.8] [--views=front,right,back,head] [--body=game|visible|hidden] [--studio] [--ui]
-## Viste: full, front, back, left, right, threequarter, head, torso, hands, feet, game.
+##     [--clip=strike_mining] [--time=0.8] [--views=front,right,back,head] [--body=game|visible|hidden|bare] [--studio] [--ui]
+## Viste: full, front, back, left, right, threequarter, head, head_front, head_side, head_back, head_game, torso, hands, feet, game.
 
 const WEAR_DIR := "res://data/items/wear/"
 const HELD_DIRS := ["res://data/items/tools/", "res://data/items/weapons/"]
@@ -36,6 +36,10 @@ const VIEWS := {
 	"right": [PI / 2, 0.1, 3.4, 0.95],
 	"threequarter": [PI - 0.7, 0.2, 3.4, 0.95],
 	"head": [PI - 0.4, 0.1, 0.9, "Head"],
+	"head_front": [PI, 0.05, 0.75, "Head"],
+	"head_side": [PI / 2, 0.05, 0.75, "Head"],
+	"head_back": [0.0, 0.15, 0.75, "Head"],
+	"head_game": [PI - 0.6, deg_to_rad(50.0), 2.2, "Head"],
 	"torso": [PI - 0.4, 0.1, 1.6, "Chest"],
 	"hands": [PI - 0.6, 0.25, 1.2, "LeftHand,RightHand"],
 	"feet": [PI - 0.5, 0.35, 1.2, "LeftFoot,RightFoot"],
@@ -46,7 +50,7 @@ const VIEWS := {
 	"game": [0.0, deg_to_rad(55.0), 14.5, 1.0],
 }
 const VIEW_LABELS := {"full": "Intero", "front": "Fronte", "back": "Retro", "left": "Sinistra", "right": "Destra",
-	"threequarter": "3/4", "head": "Testa", "torso": "Busto", "hands": "Mani", "feet": "Piedi", "hand_back": "Mano dietro", "hand_low": "Mano sotto", "hand_side": "Mano di lato", "hand_front": "Mano davanti", "game": "Gioco 55°"}
+	"threequarter": "3/4", "head": "Testa", "head_front": "Testa davanti", "head_side": "Testa di lato", "head_back": "Testa dietro", "head_game": "Testa 50°", "torso": "Busto", "hands": "Mani", "feet": "Piedi", "hand_back": "Mano dietro", "hand_low": "Mano sotto", "hand_side": "Mano di lato", "hand_front": "Mano davanti", "game": "Gioco 55°"}
 const FRAME := 1.0 / 30.0
 
 @onready var _model: CharacterModel = $CharacterModel
@@ -63,7 +67,7 @@ var _held_items: Array[ItemData] = []
 var _worn: Dictionary[int, ItemData] = {}
 var _held: ItemData
 var _body_meshes: Array[MeshInstance3D] = []
-var _body_mode := 0                     ## 0 = come nel gioco (hides), 1 = sempre visibile, 2 = nascosto
+var _body_mode := 0                     ## 0 = come nel gioco (hides), 1 = sempre visibile, 2 = nascosto, 3 = senza vestiti (da riga di comando)
 
 var _player: AnimationPlayer
 var _clips: Array[StringName] = []      ## nomi nella libreria "clips"; indice 0 dell'elenco = modo Gioco
@@ -89,7 +93,8 @@ var _info: Label
 func _ready() -> void:
 	RenderingServer.set_debug_generate_wireframes(true)
 	for mesh: MeshInstance3D in _model.model.find_children("*", "MeshInstance3D", true, false):
-		_body_meshes.append(mesh)
+		if not _model._wear.values().any(func(worn: Array) -> bool: return mesh in worn):   # il panno alla vita è un capo: lo accende e spegne set_wear
+			_body_meshes.append(mesh)
 	_wear_items.assign(_load_items([WEAR_DIR]).filter(func(i: ItemData): return i.can_wear()))
 	_held_items.assign(_load_items(HELD_DIRS).filter(func(i: ItemData): return i.can_hold()))
 	_setup_player()
@@ -193,15 +198,25 @@ func _wear_sets() -> PackedStringArray:
 
 func _apply_body_mode() -> void:
 	var hidden := {}
-	for item: ItemData in _worn.values():
+	var items := _worn.values()
+	var underwear := _model.body.underwear   # sotto, quando lo slot è vuoto (CharacterModel.set_wear)
+	if underwear and not _worn.has(underwear.slot):
+		items.append(underwear)
+	for item: ItemData in items:
 		for region in item.hides:
 			hidden[region] = true
+	if hidden.has("upperarm") and hidden.has("hands"):   # come CharacterModel.set_wear
+		hidden["forearm"] = true
 	for mesh in _body_meshes:
 		match _body_mode:
 			0: mesh.visible = not ((mesh.name.begins_with("body_") and hidden.has(mesh.name.trim_prefix("body_")))
 					or (mesh in _model.hair_meshes and hidden.has("hair")))
-			1: mesh.visible = true
+			1, 3: mesh.visible = true
 			2: mesh.visible = false
+	if _body_mode == 3:
+		for meshes: Array in _model._wear.values():
+			for mesh: MeshInstance3D in meshes:
+				mesh.hide()
 	_update_info()
 
 
@@ -585,7 +600,7 @@ func _shot(args: Dictionary) -> void:
 			_wear(item.slot, item)
 	if args.has("hold"):
 		_hold(_find(_held_items, args["hold"]))
-	_body_mode = ["game", "visible", "hidden"].find(args.get("body", "game"))
+	_body_mode = ["game", "visible", "hidden", "bare"].find(args.get("body", "game"))
 	_apply_body_mode()
 	if args.has("clip"):
 		var clip := StringName(args["clip"])

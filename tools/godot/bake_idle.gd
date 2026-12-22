@@ -9,6 +9,7 @@ extends SceneTree
 const SRC := "res://playground/sandbox/anim_candidates/idle/humanpack_%s.glb"
 const OUT := "res://assets/third_party/human_pack/idle_%s.tres"
 const IDLE02_LOOPS := 2
+const PLAYBACK := {"idle01_break01": 0.85, "idle01_to_idle02": 0.6, "idle02": 0.68, "idle02_to_idle01": 0.6}   ## come bake_locomotion.gd: gesti calmi
 const BAKES := {
 	"break01": ["idle01_break01"],
 	"shift02": ["idle01_to_idle02", "idle02", "idle02", "idle02_to_idle01"],
@@ -22,17 +23,18 @@ func _init() -> void:
 		for part: String in BAKES[out_name]:
 			var source := load(SRC % part) as AnimationLibrary
 			var piece := source.get_animation(source.get_animation_list()[0])
-			_append(clip, piece, offset)
-			offset += piece.length
+			_append(clip, piece, offset, PLAYBACK[part])
+			offset += piece.length / PLAYBACK[part]
 		clip.length = offset
 		clip.loop_mode = Animation.LOOP_NONE
+		preload("res://tools/godot/bake_locomotion.gd").relax_hands(clip)
 		ResourceSaver.save(clip, OUT % out_name)
 		print("IDLE %s  %.2f s  %d tracce" % [OUT % out_name, clip.length, clip.get_track_count()])
 	quit()
 
 
-## Copia le tracce dello scheletro di `piece` in `clip`, spostate di `offset` secondi.
-func _append(clip: Animation, piece: Animation, offset: float) -> void:
+## Copia le tracce dello scheletro di `piece` in `clip`, spostate di `offset` secondi e suonate a `playback`.
+func _append(clip: Animation, piece: Animation, offset: float, playback: float) -> void:
 	for track in piece.get_track_count():
 		var path := piece.track_get_path(track)
 		if not str(path).begins_with("%GeneralSkeleton:"):
@@ -43,4 +45,4 @@ func _append(clip: Animation, piece: Animation, offset: float) -> void:
 			target = clip.add_track(type)
 			clip.track_set_path(target, path)
 		for key in piece.track_get_key_count(track):
-			clip.track_insert_key(target, offset + piece.track_get_key_time(track, key), piece.track_get_key_value(track, key))
+			clip.track_insert_key(target, offset + piece.track_get_key_time(track, key) / playback, piece.track_get_key_value(track, key))

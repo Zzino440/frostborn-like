@@ -28,7 +28,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
+PROJECT = os.environ.get("FROSTBORN_ROOT", r"Z:\Zzino\Projects\My Projects\frostborn-like")   # un worktree si indica qui
 BODY = "char_body_base_male_v09_skin_game"   # testa da gioco (UV e pesi non servono: i gusci sono pezzi rigidi)
 FULL = "char_body_base_male_v09"        # corpo pieno adattato: pelle densa per l'ICP
 

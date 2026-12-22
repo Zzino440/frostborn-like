@@ -19,7 +19,7 @@ import sys
 
 import bpy
 
-PROJECT = r"Z:\Zzino\Projects\My Projects\frostborn-like"
+PROJECT = os.environ.get("FROSTBORN_ROOT", r"Z:\Zzino\Projects\My Projects\frostborn-like")   # un worktree si indica qui
 
 # regione → ossa (senza .L/.R) i cui vertici le appartengono
 REGIONS = {

@@ -5,6 +5,8 @@ extends SceneTree
 ##   godot --headless --path . --script bow_clip.gd -- <out.tres>
 const UAL := "res://assets/third_party/quaternius/universal_animation_library/ual1_standard.glb"
 const IDLE := "res://assets/third_party/human_pack/locomotion_idle01.tres"
+## Il bacino di UAL1 non porta con sé la colonna: durante il tiro sta com'è nella guardia, non piegata dal contrapposto del fermo.
+const GUARD := "res://assets/third_party/human_pack/locomotion_idle01_guard.tres"
 const DRAW := 0.45
 const RELEASE := 0.85
 const LENGTH := 1.35
@@ -24,6 +26,8 @@ func _initialize() -> void:
 		_pose(keys, sword, 0.25, false, _right_arm, at)
 	_pose(keys, cross, 0.45, true, func(p): return not _right_arm(p), RELEASE + 0.12)
 	_pose(keys, sword, 0.15, false, _right_arm, RELEASE + 0.12)
+	for at in [DRAW, RELEASE, RELEASE + 0.12]:
+		_pose(keys, load(GUARD), 0.0, false, func(p): return p.ends_with(":Spine"), at)
 	for key: String in keys:
 		var type := int(key.get_slice("|", 1))
 		var track := clip.add_track(type)
