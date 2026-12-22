@@ -4,6 +4,8 @@ extends Node
 ## dall'uno all'altro sfumando (il nuovo entra mentre il vecchio esce).
 ## Il volume di sottofondo si regola sul bus "Music" (default_bus_layout.tres), non qui.
 
+const Keeper := preload("res://game/systems/audio/sound_keeper.gd")   ## non per nome: questa classe la compilano prima degli autoload
+
 @export var tracks: Array[AudioStream] = []
 ## Secondi di dissolvenza incrociata tra un brano e il successivo.
 @export var crossfade_time := 8.0
@@ -67,7 +69,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	for i in 2:
-		_players[i].volume_linear = _gain[i] * _level
+		Keeper.slide(linear_to_db(_gain[i] * _level), _players[i], linear_to_db(_level))   # a volume fermo non scrive niente
 	if _switching or tracks.is_empty():
 		return
 	var p := _players[_current]

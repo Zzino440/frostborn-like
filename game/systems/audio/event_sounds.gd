@@ -30,6 +30,7 @@ const GOAL_PITCH := 0.04               ## gli obiettivi tornano spesso: mai due 
 @export var find_epic: AudioStream
 @export var fame_bar: Node             ## dice quando la luce del livello nuovo si accende davvero (`celebrated`)
 
+const Keeper := preload("res://game/systems/audio/sound_keeper.gd")
 var _voice := AudioStreamPlayer.new()  ## il PG
 var _fanfare := AudioStreamPlayer.new()
 var _heart: AudioStreamPlayer          ## sta sotto la vita del PG: si ferma con lui (mappa del mondo)
@@ -98,9 +99,9 @@ func _on_health_changed(health: float, max_health: float) -> void:
 		if not _heart.playing:
 			_heart.volume_db = -30.0
 			_heart.play()
-		_heart_fade.tween_property(_heart, ^"volume_db", -4.0, 0.6)
+		_heart_fade.tween_method(Keeper.slide.bind(_heart, -4.0), _heart.volume_db, -4.0, 0.6)
 	else:
-		_heart_fade.tween_property(_heart, ^"volume_db", -50.0, 0.8)
+		_heart_fade.tween_method(Keeper.slide.bind(_heart, -50.0), _heart.volume_db, -50.0, 0.8)
 		_heart_fade.tween_callback(_heart.stop)
 	_heart_fade.tween_callback(func() -> void: _heart_fade = null)
 
