@@ -1,0 +1,379 @@
+"""Attrezzi del kit dei tumuli: una mesh con luce, tinta e ombra d'angolo già nei vertici (convenzione in make_barrow_kit.py).
+Due famiglie di pezzi: la pietra, senza UV (la trama la proietta lo shader), e gli arredi, che pescano dall'atlante dipinto da
+tools/barrow_props_atlas.py. Negli arredi B non è terra ma brace: quanto il punto fa luce da sé."""
+import math
+import random
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+rng = random.Random(11)
+TAU = math.tau
+WALL_H = 2.6
+FRONT = Vector((0, -1, 0))
+BACK = Vector((0, 1, 0))
+UP = Vector((0, 0, 1))
+SEEN = (FRONT, UP, Vector((1, 0, 0)), Vector((-1, 0, 0)))
+FACE = (FRONT, UP)      # i muri: i fianchi delle lastre stanno nei giunti, non si vedono
+
+# riquadro dell'atlante → (posto, metri di traverso, metri lungo la vena)
+CELLS = {"oak": (0, 0.6, 1.5), "old_oak": (1, 0.6, 1.5), "carved": (2, 0.3, 0.6), "iron": (3, 0.6, 0.6), "clay": (4, 0.6, 0.6),
+         "bone": (5, 0.4, 0.5), "fur": (6, 1.0, 1.0), "cloth": (7, 0.9, 1.0), "wax": (8, 0.3, 0.3), "ice": (9, 0.9, 0.9),
+         "slag": (10, 0.7, 0.7), "bark": (11, 0.4, 1.0), "linen": (12, 0.6, 0.8), "water": (13, 2.0, 2.0), "cap": (14, 0.4, 0.4),
+         "bronze": (15, 0.5, 0.5)}
+MARGIN = 0.05
+STATS = []
+
+
+def rand_dir():
+    return Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)))
+
+
+def place(at=(0, 0, 0), rz=0.0, rx=0.0, ry=0.0, s=1.0):
+    return (Matrix.Translation(at) @ Matrix.Rotation(rz, 4, "Z") @ Matrix.Rotation(ry, 4, "Y") @ Matrix.Rotation(rx, 4, "X")
+            @ Matrix.Diagonal((s, s, s, 1)) if not isinstance(s, tuple) else
+            Matrix.Translation(at) @ Matrix.Rotation(rz, 4, "Z") @ Matrix.Rotation(ry, 4, "Y") @ Matrix.Rotation(rx, 4, "X")
+            @ Matrix.Diagonal((*s, 1)))
+
+
+def lump(p, seed=0.0, size=1.0):
+    """Gobbe morbide, fra −1 e 1: lo stesso punto dà sempre lo stesso valore (i pezzi accanto combaciano)."""
+    x, y, z = p[0] * size + seed, p[1] * size + seed * 1.7, p[2] * size - seed * 0.6
+    return (math.sin(x * 2.1 + math.sin(y * 1.7) * 1.3) + math.sin(y * 2.9 + math.sin(z * 2.3 + 1.0) * 1.1)
+            + math.sin(z * 2.5 + math.sin(x * 1.9 + 2.0) * 1.2)) / 3
+
+
+class Piece:
+    """Una mesh del kit. `cut` = cosa fa davanti al PG; `atlas` = arredo (UV e atlante); `ground`, `wall` = piani che fanno
+    ombra: il pavimento e, per ciò che sta appeso o appoggiato, il muro dietro (y = 0)."""
+
+    def __init__(self, name, cut=1.0, atlas=False, ground=True, wall=False):
+        self.name, self.cut, self.atlas, self.ground, self.wall = name, cut, atlas, ground, wall
+        self.bm = bmesh.new()
+        self.color = self.bm.loops.layers.float_color.new("Color")
+        self.uv = self.bm.loops.layers.uv.new("UV") if atlas else None
+
+    # --- base: facce coi loro colori e il loro posto nell'atlante ---
+
+    def _add(self, tmp, value, cut=None, uvs=None, smooth=True, raw=False):
+        """Copia `tmp` nel pezzo. `value(punto, normale)` → luce, tinta, terra; `uvs[faccia][angolo]` già nell'atlante."""
+        cut = self.cut if cut is None else cut
+        tmp.verts.index_update()
+        verts = [self.bm.verts.new(v.co) for v in tmp.verts]
+        for k, f in enumerate(tmp.faces):
+            nf = self.bm.faces.new([verts[v.index] for v in f.verts])
+            nf.smooth = smooth
+            nf.tag = raw                 # niente ombra d'angolo
+            nf.normal_update()
+            for i, loop in enumerate(nf.loops):
+                r, g, b = value(loop.vert.co, nf.normal)
+                loop[self.color] = (min(max(r, 0), 1), min(max(g, 0), 1), min(max(b, 0), 1), cut)
+                if self.uv:
+                    loop[self.uv].uv = uvs[k][i]
+
+    @staticmethod
+    def cell_uv(mat, a, b):
+        """(a, b) fra 0 e 1 dentro il riquadro di `mat` → UV dell'atlante."""
+        k = CELLS[mat][0]
+        a, b = MARGIN + min(max(a, 0), 1) * (1 - 2 * MARGIN), MARGIN + min(max(b, 0), 1) * (1 - 2 * MARGIN)
+        return Vector(((k % 4 + a) / 4, 1 - (k // 4 + b) / 4))
+
+    def _box_uv(self, tmp, local, mat, grain, fit=None):
+        """Proiezione a scatola nello spazio del blocco: `grain` = asse della vena; `fit` = la faccia riempie il riquadro."""
+        place_, ulen, vlen = CELLS[mat]
+        out = []
+        shift = (rng.random(), rng.random())
+        for f in tmp.faces:
+            pts = [local[v.index] for v in f.verts]
+            n = Vector()
+            for p, q in zip(pts, pts[1:] + pts[:1]):
+                n += (p - pts[0]).cross(q - pts[0])
+            axis = max(range(3), key=lambda i: abs(n[i]))
+            axes = [i for i in range(3) if i != axis]
+            v_axis = grain if grain in axes else axes[1]
+            u_axis = axes[0] if axes[1] == v_axis else axes[1]
+            lo = [min(p[i] for p in local) for i in range(3)]
+            hi = [max(p[i] for p in local) for i in range(3)]
+            span_u, span_v = max(hi[u_axis] - lo[u_axis], 1e-4), max(hi[v_axis] - lo[v_axis], 1e-4)
+            su, sv = (1.0, 1.0) if fit else (min(span_u / ulen, 1.0), min(span_v / vlen, 1.0))
+            out.append([self.cell_uv(mat, shift[0] * (1 - su) + (p[u_axis] - lo[u_axis]) / span_u * su,
+                                     shift[1] * (1 - sv) + (hi[v_axis] - p[v_axis]) / span_v * sv) for p in pts])
+        return out
+
+    # --- forme ---
+
+    def block(self, center, size, rot=0.0, bevel=0.025, jitter=0.02, tint=None, front=None, earth=0.0, tilt=0.0,
+              matrix=None, keep=None, light=1.0, cut=None, mat=None, grain=None, fit=None, taper=None):
+        """Blocco smussato. `front` = direzione della faccia in luce (None = tutte); `keep` = solo le facce che guardano lì;
+        `taper` = quanto si stringe in cima (x, y)."""
+        tmp = bmesh.new()
+        bmesh.ops.create_cube(tmp, size=1.0)
+        for v in tmp.verts:
+            t = taper if taper and v.co.z > 0 else (1, 1)
+            v.co = Vector((v.co.x * size[0] * t[0], v.co.y * size[1] * t[1], v.co.z * size[2]))
+            v.co += rand_dir() * jitter
+        if bevel > 0:
+            bmesh.ops.bevel(tmp, geom=tmp.edges[:], offset=min(bevel, min(size) * 0.32), segments=1, affect="EDGES", profile=0.6)
+        tmp.verts.index_update()
+        local = [v.co.copy() for v in tmp.verts]
+        uvs = None
+        m = matrix or (Matrix.Translation(center) @ Matrix.Rotation(rot, 4, "Z") @ Matrix.Rotation(tilt, 4, "X"))
+        if self.atlas:
+            grain = max(range(3), key=lambda i: size[i]) if grain is None else grain
+            uvs = self._box_uv(tmp, local, mat, grain, fit)
+        tmp.transform(m)
+        tmp.normal_update()
+        if keep is not None:
+            gone = {f for f in tmp.faces if all(f.normal.dot(k) < 0.25 for k in keep)}
+            if uvs:
+                uvs = [u for f, u in zip(tmp.faces, uvs) if f not in gone]
+            bmesh.ops.delete(tmp, geom=list(gone), context="FACES")
+        shade = rng.random() if tint is None else tint
+        c = Vector(center)
+        half = Vector(size) * 0.5
+
+        def value(p, n):
+            deep = 1.0
+            if front is not None:
+                depth = (p - c).dot(front) / max(abs(half.dot(Vector((abs(front.x), abs(front.y), abs(front.z))))), 0.01)
+                deep = 1.0 if depth > 0.62 else 0.22
+            return deep * light, shade, earth
+
+        self._add(tmp, value, cut, uvs)
+        tmp.free()
+        return self
+
+    def rock(self, center, size, cuts=1, rough=0.12, square=0.55, rot=0.0, tint=None, earth=0.0, keep=None, light=1.0, cut=None,
+             mat=None, matrix=None, flat=False):
+        """Masso: un cubo suddiviso, arrotondato (`square` 1 = resta squadrato) e bozzato."""
+        tmp = bmesh.new()
+        bmesh.ops.create_cube(tmp, size=2.0)
+        if cuts:
+            bmesh.ops.subdivide_edges(tmp, edges=tmp.edges[:], cuts=cuts, use_grid_fill=True)
+        seed = rng.uniform(0, 50)
+        for v in tmp.verts:
+            ball = v.co.normalized() * 1.12
+            p = ball.lerp(v.co, square)
+            p *= 1 + rough * lump(p, seed, 1.6) + rough * rng.uniform(-0.5, 0.5)
+            if not cuts:                         # otto spigoli soli: storti, o sembra una scatola
+                p += Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * (0.12 + rough)
+                if v.co.z > 0:
+                    p.x, p.y = p.x * 0.74, p.y * 0.74
+            v.co = Vector((p.x * size[0] / 2, p.y * size[1] / 2, p.z * size[2] / 2))
+        tmp.verts.index_update()
+        local = [v.co.copy() for v in tmp.verts]
+        uvs = self._box_uv(tmp, local, mat, 2) if self.atlas else None
+        tmp.transform(matrix or (Matrix.Translation(center) @ Matrix.Rotation(rot, 4, "Z")))
+        tmp.normal_update()
+        if keep is not None:
+            gone = {f for f in tmp.faces if all(f.normal.dot(k) < 0.15 for k in keep)}
+            if uvs:
+                uvs = [u for f, u in zip(tmp.faces, uvs) if f not in gone]
+            bmesh.ops.delete(tmp, geom=list(gone), context="FACES")
+        shade = rng.random() if tint is None else tint
+        self._add(tmp, lambda p, n: (light, shade, earth), cut, uvs, not flat)
+        tmp.free()
+
+    def flag(self, outline, top, light=1.0, tint=None, earth=0.0, bevel=0.03, sag=0.0, tilt=(0.0, 0.0), foot=-0.07):
+        """Lastra di pavimento: contorno (antiorario) visto da sopra, dorso consumato, bordo smussato. Sotto non c'è niente."""
+        c = Vector((sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline)))
+        n = len(outline)
+        tmp = bmesh.new()
+
+        def ring(shrink, z, wobble=0.0):
+            out = []
+            for p in outline:
+                d = Vector((p[0], p[1])) - c
+                q = c + d * max(0.0, 1 - shrink / max(d.length, 0.05))
+                out.append(tmp.verts.new((q.x, q.y, z + (q.x - c.x) * tilt[0] + (q.y - c.y) * tilt[1] + rng.uniform(-wobble, wobble))))
+            return out
+
+        low, edge = ring(0.0, top - bevel * 0.9), ring(bevel * 1.25, top, 0.004)
+        base = ring(-0.012, foot)
+        mid = tmp.verts.new((c.x, c.y, top - sag))
+        for a, b in ((base, low), (low, edge)):
+            for i in range(n):
+                j = (i + 1) % n
+                tmp.faces.new([a[i], a[j], b[j], b[i]])
+        for i in range(n):
+            tmp.faces.new([edge[i], edge[(i + 1) % n], mid])
+        shade = rng.random() if tint is None else tint
+        self._add(tmp, lambda p, nn: (light * (0.12 if p.z < top - bevel * 1.6 - 0.02 else 0.6 if p.z < top - bevel * 0.5 - 0.02 else 1.0), shade, earth))
+        tmp.free()
+
+    def grid(self, points, value, mat=None, fit=(1.0, 1.0), cut=None, both=False, flip=False, raw=False):
+        """Superficie da una griglia di punti (righe di uguale lunghezza). `fit` = quanta parte del riquadro copre."""
+        for turned in ((False, True) if both else (flip,)):
+            tmp = bmesh.new()
+            rows = [[tmp.verts.new(p) for p in row] for row in points]
+            uvs = []
+            h, w = len(rows) - 1, len(rows[0]) - 1
+            for j in range(h):
+                for i in range(w):
+                    q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                    if turned:
+                        q.reverse()
+                    tmp.faces.new([rows[y][x] for x, y in q])
+                    if self.atlas:
+                        uvs.append([self.cell_uv(mat, x / w * fit[0], y / h * fit[1]) for x, y in q])
+            tmp.normal_update()
+            self._add(tmp, value, cut, uvs, raw=raw)
+            tmp.free()
+
+    def lathe(self, profile, segments, value, at=(0, 0, 0), mat=None, matrix=None, cut=None, wobble=0.0):
+        """Solido di rotazione: profilo (raggio, altezza) dal basso."""
+        ways = [1 + rng.uniform(-wobble, wobble) for _ in range(segments)]
+        rings = [[Vector((math.cos(i / segments * TAU) * r * ways[i], math.sin(i / segments * TAU) * r * ways[i], z)) for i in range(segments)]
+                 for r, z in profile]
+        long = [0.0]
+        for (r0, z0), (r1, z1) in zip(profile, profile[1:]):
+            long.append(long[-1] + math.hypot(r1 - r0, z1 - z0))
+        self.loft(rings, value, mat, matrix or Matrix.Translation(at), cut, long)
+
+    def disc(self, rings, sides, value, mat, wobble=0.12):
+        """Macchia piatta (acqua, ghiaccio, cera): anelli (raggio, altezza) da fuori a dentro, trama stesa in pianta."""
+        ways = [1 + rng.uniform(-wobble, wobble) for _ in range(sides)]
+        tmp = bmesh.new()
+        big = rings[0][0] * (1 + wobble)
+        rows = [[tmp.verts.new((math.cos(i / sides * TAU) * r * ways[i], math.sin(i / sides * TAU) * r * ways[i], z)) for i in range(sides)] for r, z in rings]
+        for a, b in zip(rows, rows[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                tmp.faces.new([a[i], a[j], b[j], b[i]])
+        tmp.faces.new(rows[-1])
+        tmp.normal_update()
+        self._add(tmp, value, None, [[self.cell_uv(mat, 0.5 + v.co.x / big / 2, 0.5 - v.co.y / big / 2) for v in f.verts] for f in tmp.faces])
+        tmp.free()
+
+    def loft(self, rings, value, mat=None, matrix=None, cut=None, long=None, closed=True):
+        """Pelle fra anelli di punti (antiorari visti dalla cima). `long` = metri lungo il pezzo per ogni anello."""
+        tmp = bmesh.new()
+        n = len(rings[0])
+        built = [[tmp.verts.new(ring[0])] * n if all((p - ring[0]).length < 1e-6 for p in ring) else [tmp.verts.new(p) for p in ring]
+                 for ring in rings]        # un anello chiuso su un punto è una punta
+        if long is None:
+            long = [0.0]
+            for a, b in zip(rings, rings[1:]):
+                long.append(long[-1] + (sum(a, Vector()) / n - sum(b, Vector()) / n).length + 1e-4)
+        uvs = []
+        if self.atlas:
+            _, ulen, vlen = CELLS[mat]
+            around = max(sum((a - b).length for a, b in zip(r, r[1:] + r[:1])) for r in rings)
+            su, sv = min(around / ulen, 1.0), min(long[-1] / vlen, 1.0)
+            ou, ov = rng.random() * (1 - su), rng.random() * (1 - sv)
+        for j in range(len(built) - 1):
+            for i in range(n if closed else n - 1):
+                k = (i + 1) % n
+                corners = [built[j][i], built[j][k], built[j + 1][k], built[j + 1][i]]
+                keep = [q for q in range(4) if corners[q] is not corners[q - 1]]
+                if len(keep) < 3:
+                    continue
+                tmp.faces.new([corners[q] for q in keep])
+                if self.atlas:
+                    # andata e ritorno: niente salto dove l'anello si chiude
+                    u = [ou + su * (1 - abs(2 * x / n - 1)) for x in (i, i + 1, i + 1, i)]
+                    v = [ov + sv * (1 - long[y] / long[-1]) for y in (j, j, j + 1, j + 1)]
+                    uvs.append([self.cell_uv(mat, u[q], v[q]) for q in keep])
+        if matrix:
+            tmp.transform(matrix)
+        tmp.normal_update()
+        self._add(tmp, value, cut, uvs)
+        tmp.free()
+
+    def tube(self, path, radii, segments, value, mat=None, matrix=None, cut=None, flat=1.0, cap=True):
+        """Tubo lungo una linea di punti; `flat` = schiacciato lungo il secondo asse."""
+        path = [Vector(p) for p in path]
+        rings, side = [], None
+        for i, p in enumerate(path):
+            t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+            if side is None:
+                side = t.cross(UP if abs(t.z) < 0.9 else FRONT).normalized()
+            side = (side - t * side.dot(t)).normalized()
+            other = t.cross(side)
+            r = radii[i] if isinstance(radii, (list, tuple)) else radii
+            rings.append([p + side * math.cos(k / segments * TAU) * r + other * math.sin(k / segments * TAU) * r * flat for k in range(segments)])
+        if cap:
+            rings = [[path[0]] * segments] + rings + [[path[-1]] * segments]
+        self.loft(rings, value, mat, matrix, cut)
+
+    def ribbon(self, path, width, thick, normal, value, mat=None, matrix=None, cut=None, tip=1.0):
+        """Fascia in rilievo su una faccia: dorso smussato e due fianchi. `normal` = da che parte sporge; `thick` anche per punto."""
+        path = [Vector(p) for p in path]
+        normal = Vector(normal)
+        last = len(path) - 1
+        rings = []
+        for i, p in enumerate(path):
+            t = (path[min(i + 1, last)] - path[max(i - 1, 0)]).normalized()
+            side = t.cross(normal).normalized()
+            w = (width[i] if isinstance(width, (list, tuple)) else width) / 2 * (tip if i in (0, last) else 1.0)
+            h = thick[i] if isinstance(thick, (list, tuple)) else thick
+            rings.append([p - side * w, p - side * w * 0.62 + normal * h, p + side * w * 0.62 + normal * h, p + side * w])
+        self.loft(rings, value, mat, matrix, cut, closed=False)
+
+    # --- finitura ---
+
+    def _shade(self, strength, reach, rays):
+        """Ombra d'angolo nei vertici: raggi dal punto, quanto è chiuso entro `reach` metri. Va a moltiplicare R."""
+        self.bm.verts.ensure_lookup_table()
+        world = self.bm.copy()
+        lo = [min(v.co[i] for v in world.verts) - 2 for i in range(3)]
+        hi = [max(v.co[i] for v in world.verts) + 2 for i in range(3)]
+        if self.ground:
+            world.faces.new([world.verts.new((x, y, -0.02)) for x, y in ((lo[0], lo[1]), (hi[0], lo[1]), (hi[0], hi[1]), (lo[0], hi[1]))])
+        if self.wall:
+            world.faces.new([world.verts.new((x, 0.02, z)) for x, z in ((lo[0], lo[2]), (hi[0], lo[2]), (hi[0], hi[2]), (lo[0], hi[2]))])
+        tree = BVHTree.FromBMesh(world)
+        world.free()
+        dirs = []
+        for i in range(rays):                      # emisfero pesato col coseno
+            r, a = math.sqrt((i + 0.5) / rays), i * 2.39996
+            dirs.append(Vector((math.cos(a) * r, math.sin(a) * r, math.sqrt(1 - r * r))))
+        done = {}
+        for v in self.bm.verts:
+            v.normal_update()
+        for f in self.bm.faces:
+            if f.tag:
+                continue
+            for loop in f.loops:
+                n = (f.normal + loop.vert.normal * 0.6).normalized()
+                key = (loop.vert.index, round(n.x, 1), round(n.y, 1), round(n.z, 1))
+                if key not in done:
+                    m = n.to_track_quat("Z", "Y").to_matrix()
+                    start = loop.vert.co + n * 0.015
+                    shut = 0.0
+                    for d in dirs:
+                        hit = tree.ray_cast(start, m @ d, reach)
+                        if hit[0] is not None:
+                            shut += 1 - hit[3] / reach
+                    done[key] = max(0.0, 1 - shut / rays * strength)
+                c = loop[self.color]
+                loop[self.color] = (c[0] * done[key], c[1], c[2], c[3])
+
+    def done(self, sharp=0.9, shade=1.25, reach=0.55, rays=28):
+        if shade:
+            self.bm.verts.index_update()
+            self._shade(shade, reach, rays)
+        mesh = bpy.data.meshes.new(self.name)
+        flat = [f for f in self.bm.faces if f.calc_area() < 1e-7]
+        bmesh.ops.delete(self.bm, geom=flat, context="FACES")
+        self.bm.to_mesh(mesh)
+        self.bm.free()
+        obj = bpy.data.objects.new(self.name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        mesh.set_sharp_from_angle(angle=sharp)
+        mod = obj.modifiers.new("n", "WEIGHTED_NORMAL")
+        mod.keep_sharp = True
+        mesh.calc_loop_triangles()
+        STATS.append((self.name, len(mesh.loop_triangles), self.atlas, tuple(round(d, 2) for d in obj.dimensions)))
+        return obj
+
+
+def plain(light=1.0, tint=0.5, earth=0.0):
+    return lambda p, n: (light, tint, earth)
+
+
+def grow(z0, z1, tint=0.5, low=0.55, earth=0.0):
+    """Più scuro in basso: da `low` a z0 fino a 1 a z1."""
+    return lambda p, n: (low + (1 - low) * min(max((p.z - z0) / (z1 - z0), 0), 1), tint, earth)

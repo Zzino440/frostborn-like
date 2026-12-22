@@ -2,10 +2,11 @@ class_name BarrowKit
 ## I pezzi dell'interno dei tumuli (docs/dungeon.md → «Il kit»): mesh per nome dal modello unico, i tre materiali che leggono
 ## le torce, fiamme, incisioni e suoni. Solo funzioni statiche: le usano stanze, porte e trappole.
 
-const MODEL := preload("res://assets/environment/barrow/barrow_kit_model_v01.glb")
+const MODEL := preload("res://assets/environment/barrow/barrow_kit_model_v02.glb")
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
 const IRON := preload("res://game/world/barrow/barrow_iron_material.tres")
 const CLAY := preload("res://game/world/barrow/barrow_clay_material.tres")
+const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")        ## arredi e porte: atlante di legno, ferro, osso…
 const FLAME := preload("res://game/systems/crafting/forge_flame.gdshader")
 const SIGN_SHADER := preload("res://game/world/barrow/barrow_sign.gdshader")
 const BAND := preload("res://assets/environment/barrow/barrow_band_v01.png")
@@ -17,6 +18,9 @@ const SIGNS: Array[Texture2D] = [
 	preload("res://assets/environment/barrow/barrow_sign_serpent_v01.png"),
 ]
 const MAX_TORCHES := 8
+## Di che cosa sono i pezzi: qui quelli di ferro e di coccio. Chi ha le UV pesca dall'atlante, il resto è pietra (`material_for`).
+const IRON_PIECES: Array[String] = ["floor_bars", "grate", "torch_iron", "chain", "axe_shaft", "axe_blade"]
+const CLAY_PIECES: Array[String] = ["urn_0", "urn_1", "urn_2", "shard"]
 
 const RING := preload("res://game/world/barrow/sounds/ring_turn.tres")          ## pietra che gira, incastro a 0,9 s
 const RING_DOOR := preload("res://assets/third_party/freesound/barrow/ring_door_open.ogg")                     ## macina 4 s, si ferma a 4,05
@@ -55,11 +59,24 @@ static func mesh(piece: String) -> Mesh:
 	return _meshes[piece]
 
 
+static func has_piece(name: String) -> bool:
+	if _meshes.is_empty():
+		mesh("wall_0")
+	return _meshes.has(name)
+
+
+## Il materiale giusto per un pezzo, dal nome.
+static func material_for(name: String) -> Material:
+	if mesh(name).surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV:
+		return PROP
+	return IRON if name in IRON_PIECES else CLAY if name in CLAY_PIECES else STONE
+
+
 ## Un pezzo sciolto (cose che si muovono o si rompono): il resto lo cuce la stanza in una mesh sola.
-static func piece(name: String, material: Material = STONE) -> MeshInstance3D:
+static func piece(name: String, material: Material = null) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh(name)
-	node.material_override = material
+	node.material_override = material if material else material_for(name)
 	node.name = name.to_pascal_case()
 	return node
 
@@ -69,7 +86,7 @@ static func dress(look: BarrowData) -> void:
 	fire = look.fire
 	STONE.set_shader_parameter(&"tint_a", look.stone_dark)
 	STONE.set_shader_parameter(&"tint_b", look.stone_light)
-	for material: ShaderMaterial in [STONE, IRON, CLAY]:
+	for material: ShaderMaterial in [STONE, IRON, CLAY, PROP]:
 		material.set_shader_parameter(&"torch_color", fire)
 	if _flame_mat == null:
 		_flame_mat = _new_flame()
@@ -87,7 +104,7 @@ static func _new_flame() -> ShaderMaterial:
 ## Le torce che illuminano la pietra adesso (posizione e forza, al massimo otto).
 static func light_stone(torches: PackedVector4Array) -> void:
 	torches.resize(MAX_TORCHES)
-	for material: ShaderMaterial in [STONE, IRON, CLAY]:
+	for material: ShaderMaterial in [STONE, IRON, CLAY, PROP]:
 		material.set_shader_parameter(&"torches", torches)
 
 
