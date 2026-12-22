@@ -62,6 +62,7 @@ func _ready() -> void:
 	GameEvents.chest_opened.connect(func(_body: Node3D) -> void: add(FAME.chest))
 	GameEvents.place_entered.connect(_on_place_entered)
 	Seasons.day_passed.connect(func(_day: int) -> void: add(FAME.day))
+	SealBearer.register()              # da qui ogni zona ha chi porta il sigillo
 
 
 # --- Fama e livello -------------------------------------------------------
