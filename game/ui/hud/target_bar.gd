@@ -4,7 +4,7 @@ extends VBoxContainer
 ## sotto la barra rossa del PG (variante `HealthBar`), più piccola. Una sola per tutto il gioco: segue
 ## il bersaglio del Player (`enemy_target_changed`) e si aggiorna con `Health.health_changed`.
 
-const WIDTH := 150.0
+const WIDTH := 150.0                   ## al minimo: con un nome lungo («Guardiano caduto») la barra si allarga
 const TWEEN_TIME := 0.25               ## la barra scende e si riempie (manichino che si rialza) senza scatti
 
 var _target: Health
@@ -24,8 +24,8 @@ func _ready() -> void:
 		label.add_theme_font_size_override(&"font_size", 18)
 		label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.8))
 		row.add_child(label)
+	row.add_theme_constant_override(&"separation", 10)
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_name.clip_text = true
 	_bar.theme_type_variation = &"HealthBar"
 	_bar.custom_minimum_size = Vector2(WIDTH, 9)
 	_bar.show_percentage = false

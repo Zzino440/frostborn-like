@@ -87,6 +87,10 @@ func _cold(main: Node, player: CharacterBody3D) -> void:
 	var use: Node = fire.get_node(^"Loot")
 	var wood: Resource = load("res://data/items/resources/res_wood_base.tres")
 	player.inventory.remove_item(wood, player.inventory.get_item_count(wood))
+	player.global_position = fire.global_position + fire.global_basis.z * 1.5 + Vector3(0, 0.2, 0)
+	player.choose_container(use)   # toccato: vince su una roccia vicina
+	await _seconds(0.5)
+	_check(player.container == use, "arrivati al fuoco il pulsante offre di riaccenderlo")
 	use.used.emit(player)
 	_check(use.active and not fire.get_node(^"Fire/Light").visible, "senza legna il fuoco resta spento")
 	player.inventory.add_item(wood, 3)
