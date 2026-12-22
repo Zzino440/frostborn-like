@@ -451,15 +451,19 @@ func _on_visibility_changed() -> void:
 	_fit_slots.call_deferred()
 
 
-## Caselle al lato più grande (SLOT_PX) con cui tutto il pannello sta nello schermo: uno zaino più grande aggiunge righe.
+## Caselle al lato più grande (SLOT_PX) con cui tutto il pannello sta nello schermo: uno zaino più grande aggiunge righe, e oltre
+## 25 caselle una colonna (con 7 righe sarebbero troppo piccole per il dito).
 func _fit_slots() -> void:
 	if _slots.is_empty():
 		return
+	var big := _slots.size() > 25
+	_grid.columns = 6 if big else 5
+	var side := 82 if big else SLOT_PX     # 6 colonne nella larghezza di 5
 	var rows := ceili(_slots.size() / float(_grid.columns))
-	_size_slots(SLOT_PX)
+	_size_slots(side)
 	var over: float = %Panel.get_combined_minimum_size().y - (size.y - %Panel.offset_top + %Panel.offset_bottom)
 	if over > 0.0:
-		_size_slots(maxi(56, SLOT_PX - ceili(over / rows)))
+		_size_slots(maxi(56, side - ceili(over / rows)))
 
 
 func _size_slots(side: int) -> void:
