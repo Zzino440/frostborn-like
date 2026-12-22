@@ -34,6 +34,8 @@ var _down := false                     ## il dito è sulla casella
 const TICK_ON := preload("res://assets/ui/icons/ui_tick_on_base_icon_v01.svg")
 const TICK_OFF := preload("res://assets/ui/icons/ui_tick_off_base_icon_v01.svg")
 const TICK_SIZE := 22.0
+const BETTER := preload("res://assets/ui/icons/ui_better_base_icon_v01.svg")
+const BETTER_SIZE := 24.0
 
 const ICON_SPILL := Vector4(2, 4, 2, 0)   ## icona un po' più grande dello slot: sporge di 2 px ai lati e 4 in alto (sinistra, alto, destra, basso)
 const ICON_STATES := [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color", &"icon_focus_color", &"icon_disabled_color"]
@@ -53,6 +55,8 @@ var condition := 1.0                   ## quota di vita rimasta (1 = nuovo, o og
 var _quantity: Label
 var _rarity: ColorRect
 var _tick: TextureRect                 ## pallino della selezione multipla dello Zaino (docs/ui.md → «Distruggere oggetti»)
+var _better: TextureRect               ## freccia in su: dà più Forza di quello che si porta adesso (show_better)
+var _is_better := false
 var _drop_hint: Panel                  ## acceso mentre si trascina un oggetto che questo slot accetta (variante SlotDropTarget)
 var _dragging := false                 ## il trascinamento in corso è partito da qui
 var _bump: Tween
@@ -90,6 +94,14 @@ func _init() -> void:
 	_tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tick.visible = false
 	add_child(_tick)
+	_better = TextureRect.new()
+	_better.texture = BETTER
+	_better.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_better.position = Vector2(5, 5)
+	_better.size = Vector2(BETTER_SIZE, BETTER_SIZE)
+	_better.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_better.visible = false
+	add_child(_better)
 	_quantity = Label.new()
 	_quantity.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
 	_quantity.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -195,6 +207,13 @@ func show_item(new_item: ItemData, quantity: int, selected: bool, left := 1.0) -
 func show_tick(state: int) -> void:
 	_tick.visible = state >= 0
 	_tick.texture = TICK_ON if state == 1 else TICK_OFF
+	_better.visible = _is_better and not _tick.visible
+
+
+## Freccia in alto a sinistra: il pezzo dà più Forza di quello che si porta (ItemTooltip.is_better). Sotto una spunta non si vede.
+func show_better(on: bool) -> void:
+	_is_better = on
+	_better.visible = on and not _tick.visible
 
 
 func _show_rarity(rarity: ItemData.Rarity, selected: bool) -> void:

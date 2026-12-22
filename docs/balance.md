@@ -97,11 +97,12 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 |---|---|---|---|---|---|---|---|---|
 | 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / 15% | 6,2 min | 2,1 min |
 | 2 borchiato | + lingotti, chiodi, cuoio | spada di ferro, ascia da guerra | fucina | 8–11 | 40 | 12 / 22% | 16,2 min | 9,7–11,2 min |
-| 3 guardiano | + rame, pelliccia d'orso, argento | lancia, spada, ascia | incudine | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
-| 4 custode delle rune | + acciaio, schegge runiche, argento | lancia, spada, ascia | pietra delle rune | 19–24 | 80 | 20 / 37% | 110 min | 43–74 min |
+| 3 guardiano | + rame, pelliccia d'orso, argento | lancia, spada, ascia | incudine; stivali e bracciali alla fucina | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
+| 4 custode delle rune | + acciaio, schegge runiche, argento | lancia, spada, ascia | pietra delle rune; stivali e bracciali all'incudine | 19–24 | 80 | 20 / 37% | 110 min | 43–74 min |
 
 - **Forza**: la somma di `ItemData.power` di vestiti e arma è la stessa con ogni arma del grado (elmo 2/4/6/8, giaco 5/9/13/17, bracciali 2/4/6/8, braghe 3/5/7/9, stivali 2/4/6/8; armi 6/14/22/30, lancia di legno 3); a questa si aggiunge il livello di Fama. È il numero da confrontare con la Forza consigliata di una zona.
 - **Costo**: ogni grado costa ~2,6 volte il precedente (regola 2) e chiede un materiale dell'anello nuovo. Il grado si finisce dentro il suo anello: nessun livello di Fama tiene chiuso un pezzo quando i materiali ci sono già tutti da un pezzo.
+- **Il grado comincia alla stazione di prima** (2026-12-22): stivali e bracciali del guardiano si fanno alla fucina, quelli del custode all'incudine. Col primo rame e la prima pelliccia d'orso ci si veste nella stessa sessione, prima della stazione nuova; costi, livelli e Forza sono quelli di prima. (Prima i cinque capi del guardiano aspettavano l'incudine e uscivano tutti insieme: nella partita del giocatore automatico, in mezzo minuto.)
 - **Un segno per grado**, oltre ai numeri: stivali da cacciatore +3% di passo, guanti borchiati −10% di consumo, giaco del guardiano +15 vita, giaco del custode +25 vita, elmo del custode galdr un po' più pronti.
 - Lingotto di rame 2 minerale + 1 legna (5 min 15); acciaio 1 lingotto di ferro + 2 cristalli di gelo, che nella fucina vanno al posto della legna (10 min); asse dura 2 legni duri (1 min 12).
 

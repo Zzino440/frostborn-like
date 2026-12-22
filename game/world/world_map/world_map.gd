@@ -7,6 +7,8 @@ extends Node3D
 ## frecce che si accendono, con sopra quanto manca); arrivati si apre da sola la modale con
 ## descrizione, risorse ed «Entra». «Torna» (solo finché non si è viaggiato) rimette nella
 ## mappa da cui si è usciti. Trascinare sposta la vista, pinch e rotella fanno lo zoom.
+## La scheda e la modale mostrano cosa si trova: un anello azzurro sulle cose che mancano a quello che si è segnato
+## (Saga.pin_wanted), e lo stesso azzurro sul segnalino dei luoghi dove andare (Saga.places_to_mark).
 ## I tumuli stanno fra una terra e l'altra, con la loro porta: il segnalino dice i sigilli, la modale (BarrowCard) li spende.
 ## Caduto un re, la terra che teneva si accende la prima volta che si rivede la mappa (`_show_new_lands`).
 ## main la mette in scena e ascolta i due segnali; il plastico sta lontano dalla mappa lasciata, che resta ferma e nascosta.
@@ -38,6 +40,7 @@ var _touches := {}              ## indice del dito → posizione (per il pinch)
 var _pinch := 0.0
 var _token := Node3D.new()       ## punto a terra dove sta il medaglione «Tu» (%Token, in UI)
 var _route := Node3D.new()
+var _wanted: Array[ItemData] = []   ## i materiali che mancano a quello che si è segnato
 var _badges := {}                ## WorldPlace → PlaceBadge (segnalini nella UI, sopra i luoghi)
 
 @onready var _camera: WorldMapCamera = $Camera
@@ -205,6 +208,8 @@ func _select(place: WorldPlace) -> void:
 	%SelInfo.text = "%s · ~%d s" % [info, roundi(_duration(_route_curve(_here, place)))] if open else Progress.why_closed(data)
 	if not open and data.kind == PlaceData.Kind.BARROW and data.kings_needed == Progress.KINGS.size() - 1:
 		%SelInfo.text = "Nessun segno sulla porta. Nessuno, qui attorno, ne parla."
+	_show_resources(%SelResources, data, 40)
+	%SelResources.visible = open or data.kind != PlaceData.Kind.BARROW   # un tumulo chiuso non dice cosa tiene
 	%SelPower.visible = open and data.power > 0
 	%SelPower.text = "Forza consigliata %d · la tua %d" % [data.power, power]
 	%SelPower.add_theme_color_override(&"font_color", PlaceData.power_color(power, data.power))
@@ -315,31 +320,62 @@ func _open_modal() -> void:
 	%Description.text = place.description
 	%Preview.texture = place.preview
 	%Preview.visible = place.preview != null
-	for c in %Resources.get_children():
-		c.queue_free()
 	%BarrowCard.show_place(place, %Enter)
-	var found := place.resources.duplicate()
 	if place.kind == PlaceData.Kind.BARROW:
 		%Difficulty.text = "%s · Forza consigliata %d · la tua %d" % [place.summary(), place.power, power]
 		%Difficulty.add_theme_color_override(&"font_color", PlaceData.power_color(power, place.power))
+	_show_resources(%Resources, place, 56)
+	%Modal.show()
+
+
+## Le icone di cosa si trova nel luogo (di un tumulo anche il bottino del re), con un anello azzurro su quelle che mancano a ciò
+## che si è segnato. Nella modale (le icone grandi) c'è anche il nome.
+func _show_resources(row: Container, place: PlaceData, side: int) -> void:
+	for c in row.get_children():
+		row.remove_child(c)
+		c.queue_free()
+	var found := place.resources.duplicate()
+	if place.kind == PlaceData.Kind.BARROW:
 		for item: ItemData in (load("res://data/barrows/%s.tres" % String(place.id).trim_prefix("place_")) as BarrowData).king_loot:
 			found.append(item)
 	for item in found:
-		var box := VBoxContainer.new()
-		box.alignment = BoxContainer.ALIGNMENT_CENTER
 		var icon := TextureRect.new()
 		icon.texture = item.icon
-		icon.custom_minimum_size = Vector2(56, 56)
+		icon.custom_minimum_size = Vector2(side, side)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		icon.set_meta(&"item", item)
+		if item in _wanted:
+			icon.add_child(_wanted_ring())
+		if side < 56:
+			row.add_child(icon)
+			continue
+		var box := VBoxContainer.new()
+		box.alignment = BoxContainer.ALIGNMENT_BEGIN
 		box.add_child(icon)
 		var label := Label.new()
 		label.theme_type_variation = &"DimLabel"
 		label.text = item.display_name
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(label)
-		%Resources.add_child(box)
-	%Modal.show()
+		row.add_child(box)
+
+
+func _wanted_ring() -> Panel:
+	var ring := Panel.new()
+	ring.name = "Wanted"
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(PlaceBadge.ICE, 0.12)
+	style.set_border_width_all(2)
+	style.border_color = PlaceBadge.ICE
+	style.set_corner_radius_all(8)
+	style.set_expand_margin_all(3)
+	ring.add_theme_stylebox_override(&"panel", style)
+	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ring.show_behind_parent = true
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return ring
 
 
 func _find(place: PlaceData) -> WorldPlace:
@@ -409,10 +445,16 @@ func _make_badges() -> void:
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	%Token.get_parent().add_child(layer)
 	%Token.get_parent().move_child(layer, 0)   # dietro titolo, «Torna», scheda e modale
+	var places: Array[PlaceData] = []
+	places.assign($Places.get_children().map(func(p: WorldPlace) -> PlaceData: return p.place))
+	_wanted = Saga.pin_wanted(places)
+	var marked := Saga.places_to_mark(places)
 	for p: WorldPlace in $Places.get_children():
 		var badge := PlaceBadge.new(p.place)
 		layer.add_child(badge)
 		_badges[p] = badge
+		if p.place in marked:
+			badge.mark_wanted()
 	_refresh_badges()
 
 

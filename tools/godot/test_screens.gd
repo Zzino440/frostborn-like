@@ -92,8 +92,10 @@ func _bag() -> void:
 		if item == null or "_archivio" in path:
 			continue
 		text.text = item.description
-		if text.get_line_count() > text.max_lines_visible:
-			_problems["descrizione di %d righe su %d: %s" % [text.get_line_count(), text.max_lines_visible, item.display_name]] = "Zaino"
+		if item.can_wear() or item.can_equip():   # dei pezzi qui si leggono i numeri: la descrizione intera sta nella scheda a pressione lunga
+			continue
+		if text.get_line_count() > 3:
+			_problems["descrizione di %d righe su 3: %s" % [text.get_line_count(), item.display_name]] = "Zaino"
 	_hud.close_panels()
 
 

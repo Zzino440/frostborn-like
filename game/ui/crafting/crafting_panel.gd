@@ -4,13 +4,16 @@ extends Control
 ## Le ricette vengono da data/recipes/ (RecipeBook), tranne quelle che si lavorano nelle caselle di una stazione (`queued`,
 ## game/ui/station/). In fondo a ogni sezione, sbiadite, quelle che si apriranno: a un livello di Fama (`RecipeData.level`) o con
 ## una stazione costruita (`RecipeData.STATIONS`), o un arredo a un gradino del focolare (Hearth.item_needs). Così si vede sempre il prossimo pezzo.
-## Segni sulle tessere: spunta = si può creare adesso, «Nuova» = appena aperta e mai guardata, lucchetto con «Liv. 8» o la
-## stazione = chiusa.
+## Segni sulle tessere: spunta = si può creare adesso, freccia in su = più Forza di quello che si porta, «Nuova» = appena aperta e
+## mai guardata (non per un pezzo che non è meglio di quello che si usa), lucchetto con «Liv. 8» o la stazione = chiusa.
 ## Gli ingredienti si contano nello zaino e, dentro il recinto, anche nei bauli (Supplies); chi migliora un pezzo lo può avere
-## addosso (Crafting.uses_worn). Toccando un ingrediente si va alla sua ricetta o si legge dove si trova.
+## addosso (Crafting.uses_worn). Toccando un ingrediente si va alla sua ricetta («Torna a: …» riporta
+## indietro di un passo) o si legge dove si trova.
 ## «Segna» tiene la ricetta fra gli obiettivi sullo schermo (Saga.pin).
 ## Crea: barra «Creazione…» lunga RecipeData.craft_time con passate di coltello e colpetti di martello a caso,
 ## poi Crafting.craft_for, suono di fine e l'icona che sobbalza. Chiudere non ferma niente: la barra finisce anche a menu chiuso (gli ingredienti si tolgono a barra piena).
+## Di quello che si impila se ne fanno fino a MOST di fila (− / +): una barra per pezzo, gli ingredienti se ne vanno pezzo per
+## pezzo; un tocco sulla barra ferma dopo quello in corso.
 ## Suoni: tools/audio/build_crafting_sounds.py, bus SFX.
 
 ## Creazione finita (anche a pannello chiuso): l'HUD mostra la notifica «Creato».
@@ -33,7 +36,8 @@ const PLAIN := Color("#c3cdd2")
 const DIM := Color("#8d999f")
 const CLOSED := Color(0.72, 0.76, 0.8, 0.5)   ## tessera di una ricetta ancora chiusa
 const MISSING := Color("#e0705a")
-const BETTER := Color("#8fd6f2")
+const MOST := 10                         ## pezzi di fila al massimo
+const STOP_AFTER := 0.4                  ## s: prima, il tocco sulla barra è il doppio tocco su Crea e non ferma niente
 const NOTES := 2                         ## righe «dove si trova» al massimo
 const WORK_BEAT := Vector2(0.30, 0.42)   ## pausa a caso tra due passate di coltello (s)
 const TAP_EVERY := 3                     ## un colpetto di martello ogni 3 passate…
@@ -54,6 +58,10 @@ var _drawn := ""                         ## linguetta e ricette chiuse quando si
 var _seen := {}                          ## ricette già guardate (nome del file): le altre aperte da un livello sono «Nuova»
 var _asked: ItemData                     ## ingrediente toccato: la riga in basso parla di lui
 var _selected := 0
+var _trail: Array[RecipeData] = []       ## ricette da cui si è arrivati toccando un ingrediente: «Torna a: …»
+var _amount := 1                         ## quanti farne di fila (− / +)
+var _left := 0                           ## quanti ne restano dopo quello in corso
+var _done := 0                           ## fatti in questa fila
 var _crafting: RecipeData                ## ricetta in corso; null = barra ferma
 var _elapsed := 0.0
 var _next_beat := 0.0
@@ -69,6 +77,10 @@ func _ready() -> void:
 	%Close.pressed.connect(hide)
 	_craft.pressed.connect(_on_craft)
 	%Pin.pressed.connect(_on_pin)
+	%Less.pressed.connect(_change_amount.bind(-1))
+	%More.pressed.connect(_change_amount.bind(1))
+	%TrailBack.pressed.connect(_on_trail_back)
+	_progress.gui_input.connect(_on_bar_input)
 	visibility_changed.connect(_on_visibility_changed, CONNECT_DEFERRED)
 	set_process(false)
 	for category in [-1] + RecipeData.Category.values():
@@ -104,6 +116,8 @@ func bind(player: Node) -> void:
 	player.inventory.changed.connect(_refresh)
 	player.equipment.changed.connect(_refresh)
 	player.held_changed.connect(_refresh.unbind(1))
+	player.equipment.changed.connect(_count_news)   # un pezzo più forte addosso: quelli più deboli non sono più «Nuova»
+	player.held_changed.connect(_count_news.unbind(1))
 	_build_grid()
 
 
@@ -144,16 +158,28 @@ func _key(recipe: RecipeData) -> String:
 
 
 func _is_new(recipe: RecipeData) -> bool:
-	return recipe.level > 1 and not _seen.has(_key(recipe)) and why_closed(recipe) == ""
+	return recipe.level > 1 and not _seen.has(_key(recipe)) and _worth_it(recipe.result) and why_closed(recipe) == ""
+
+
+## Armi e vestiti meritano «Nuova» solo se danno più Forza di quello che si usa, addosso o nello zaino.
+func _worth_it(item: ItemData) -> bool:
+	if not _player or not (item.can_wear() or item.can_equip()):
+		return true
+	return ItemTooltip.is_better(item) and not _player.inventory.slots.any(func(slot: Inventory.Slot) -> bool:
+		return slot.item and slot.item.power >= item.power and slot.item.kind == item.kind and (item.can_equip() or slot.item.slot == item.slot))
 
 
 func _news() -> int:
 	return recipes.filter(_is_new).size()
 
 
+func _count_news() -> void:
+	news_changed.emit(_news())
+
+
 ## Guardata: via il segno «Nuova».
 func _look(recipe: RecipeData) -> void:
-	if _is_new(recipe):
+	if recipe.level > 1 and not _seen.has(_key(recipe)) and why_closed(recipe) == "":
 		_seen[_key(recipe)] = true
 		SaveGame.save_soon()
 		news_changed.emit(_news())
@@ -291,6 +317,8 @@ func _select(index: int) -> void:
 	if _crafting:
 		return
 	_selected = index
+	_amount = 1
+	_trail.clear()
 	_asked = null
 	_look(_shown[index])
 	_refresh()
@@ -326,14 +354,45 @@ func _on_craft() -> void:
 	var recipe := _shown[_selected]
 	if why_closed(recipe) != "" or Crafting.check_for(recipe, _player) != Crafting.Check.OK:
 		return
+	_done = 0
+	_left = _amount
+	_craft.hide()
+	%Amount.hide()
+	_progress.show()
+	_start_one(recipe)
+
+
+func _start_one(recipe: RecipeData) -> void:
 	_crafting = recipe
+	_left -= 1
 	_elapsed = 0.0
 	_next_beat = 0.0
 	_beat = 0
 	_progress.value = 0.0
-	_craft.hide()
-	_progress.show()
+	_show_bar_text()
 	set_process(true)
+
+
+func _show_bar_text() -> void:
+	var text := "Creazione…"
+	if _left > 0:
+		text = "%d di %d · tocca per fermare" % [_done + 1, _done + 1 + _left]
+	elif _done > 0 or _amount > 1:
+		text = "L'ultimo…"
+	%ProgressLabel.text = text
+
+
+## Un tocco sulla barra: finisce il pezzo in corso e si ferma, il resto degli ingredienti non si tocca.
+func _on_bar_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _left > 0 \
+			and (_done > 0 or _elapsed > STOP_AFTER):
+		_left = 0
+		_show_bar_text()
+
+
+func _change_amount(by: int) -> void:
+	_amount = clampi(_amount + by, 1, MOST)
+	_refresh()
 
 
 func _process(delta: float) -> void:
@@ -356,10 +415,16 @@ func _work_beat() -> void:
 
 func _finish() -> void:
 	var recipe := _crafting
-	_stop()
-	if not Crafting.craft_for(recipe, _player):   # lo zaino cambia → _refresh
+	if not Crafting.craft_for(recipe, _player):   # finiti i materiali o lo spazio: ci si ferma, niente va perso
+		_stop()
 		_refresh()
 		return
+	_done += 1
+	if _left > 0 and Crafting.check_for(recipe, _player) == Crafting.Check.OK:
+		_start_one(recipe)
+	else:
+		_stop()
+		_refresh()
 	%DoneSound.play()
 	if Saga.pinned == recipe:   # fatto: l'obiettivo segnato si toglie da solo
 		Saga.pin(null)
@@ -375,6 +440,8 @@ func _finish() -> void:
 
 func _stop() -> void:
 	_crafting = null
+	_left = 0
+	_amount = 1
 	set_process(false)
 	_progress.hide()
 	_craft.show()
@@ -399,6 +466,7 @@ func _on_visibility_changed() -> void:
 	_was_visible = visible
 	(%OpenSound if visible else %CloseSound).play()
 	_asked = null
+	_trail.clear()
 	if visible and not _crafting:
 		_build_grid()   # stazioni costruite o smantellate, livelli saliti nel frattempo
 		_open_on_step()
@@ -426,7 +494,9 @@ func _refresh() -> void:
 	%Arrow.visible = upgrade != null
 	%RecipeName.text = recipe.result.display_name
 	%RecipeDescription.text = recipe.result.description
-	_show_facts(recipe.result, old)
+	ItemFacts.show(%Facts, recipe.result, old, _player.inventory.slots.size())
+	%TrailBack.visible = not _trail.is_empty() and not _crafting
+	%TrailBack.text = "" if _trail.is_empty() else "Torna a: %s" % _trail[-1].result.display_name
 	for child in %Ingredients.get_children():
 		child.queue_free()
 	for item in recipe.ingredients:
@@ -437,7 +507,20 @@ func _refresh() -> void:
 	var check := Crafting.check_for(recipe, _player)
 	_craft.disabled = closed != "" or check != Crafting.Check.OK
 	_craft.text = closed if closed != "" else ("Migliora" if upgrade and check == Crafting.Check.OK else CRAFT_TEXT[check])
+	_show_amount(recipe)
 	_show_pin()
+
+
+## − / + accanto a Crea: solo per quello che si impila, e se se ne può fare più di uno.
+func _show_amount(recipe: RecipeData) -> void:
+	if _crafting:
+		return
+	var most := 0 if _craft.disabled or recipe.result.max_stack <= 1 else Crafting.most_for(recipe, _player, MOST)
+	_amount = clampi(_amount, 1, maxi(most, 1))
+	%Amount.visible = most > 1
+	%AmountText.text = "×%d" % (_amount * recipe.result_quantity)
+	%Less.disabled = _amount <= 1
+	%More.disabled = _amount >= most
 
 
 func _show_tile(i: int, stored: Dictionary[ItemData, int]) -> void:
@@ -445,6 +528,7 @@ func _show_tile(i: int, stored: Dictionary[ItemData, int]) -> void:
 	var closed := why_closed(recipe)
 	_tiles[i].show_item(recipe.result, recipe.result_quantity, i == _selected)
 	_tiles[i].modulate = Color.WHITE if closed == "" or i == _selected else CLOSED
+	_tiles[i].show_better(closed == "" and ItemTooltip.is_better(recipe.result))
 	_tiles[i].show_tick(1 if closed == "" and _has_all(recipe, stored) else -1)
 	_names[i].add_theme_color_override(&"font_color", BRIGHT if i == _selected else (PLAIN if closed == "" else DIM))
 	_locks[i].visible = closed != ""
@@ -486,45 +570,6 @@ func _compared(recipe: RecipeData) -> ItemData:
 	return _player.held if recipe.result.can_equip() and _player.held != recipe.result else null
 
 
-## I numeri del pezzo in una fila di targhette: «Forza 5 » 9», più chiare quelle che migliorano.
-func _show_facts(item: ItemData, old: ItemData) -> void:
-	for child in %Facts.get_children():
-		%Facts.remove_child(child)
-		child.queue_free()
-	if item.power > 0:
-		_add_fact("Forza", item.power, old.power if old else 0)
-	if item.attack:
-		_add_fact("Danno", item.attack.damage, old.attack.damage if old and old.attack else 0.0)
-	for modifier in item.modifiers:
-		var before := 0.0
-		if old:
-			for other in old.modifiers:
-				before += other.value if other.stat == modifier.stat else 0.0
-		var label: Array = StatModifier.LABELS[modifier.stat]
-		_add_fact(label[0], modifier.value * (100.0 if label[1] else 1.0), before * (100.0 if label[1] else 1.0), "%" if label[1] else "")
-	if item.wears_out():
-		_add_fact("Colpi", item.durability, old.durability if old else 0)
-	if item.heal > 0.0:
-		_add_fact("Cura", item.heal, 0.0)
-	if item.bag_size > 0:
-		_add_fact("Caselle", item.bag_size, _player.inventory.slots.size())
-	%Facts.visible = %Facts.get_child_count() > 0
-
-
-func _add_fact(label: String, value: float, before: float, unit := "") -> void:
-	var chip := Label.new()
-	var changed := before > 0.0 and not is_equal_approx(before, value)
-	chip.text = "%s %s%s%s" % [label, "%s » " % _number(before) if changed else "", _number(value), unit]
-	chip.theme_type_variation = &"FactLabel"
-	if changed:
-		chip.add_theme_color_override(&"font_color", BETTER if value > before else MISSING)
-	%Facts.add_child(chip)
-
-
-func _number(value: float) -> String:
-	return str(roundi(value)) if is_equal_approx(value, roundf(value)) else ("%.1f" % value).replace(".", ",")
-
-
 ## Ingrediente: casella con l'icona e «posseduti/richiesti» in basso a destra, rosso se non bastano; sotto, quanti stanno nei
 ## bauli o se è il pezzo che ha addosso. Tenendola premuta si apre la scheda dell'oggetto (ItemSlot), come nello Zaino.
 func _add_ingredient(recipe: RecipeData, item: ItemData, in_chests: int) -> void:
@@ -564,12 +609,30 @@ func _add_ingredient(recipe: RecipeData, item: ItemData, in_chests: int) -> void
 
 ## Ingrediente toccato: si va alla sua ricetta se si fa a mano, altrimenti la riga in basso dice dove si trova.
 func _ask(item: ItemData) -> void:
+	if _crafting:
+		return
 	for recipe in RecipeBook.making(item):
 		if recipe in recipes:
-			open_recipe(recipe)
+			var trail := _trail.duplicate()
+			trail.append(_shown[_selected])
+			_follow(recipe, trail)
 			return
 	_asked = item
 	_refresh()
+
+
+## Alla ricetta, ricordando da dove si viene.
+func _follow(recipe: RecipeData, trail: Array[RecipeData]) -> void:
+	open_recipe(recipe)
+	_trail = trail
+	_refresh()
+
+
+## «Torna a: …»: un passo indietro.
+func _on_trail_back() -> void:
+	if not _crafting and not _trail.is_empty():
+		var trail := _trail.duplicate()
+		_follow(trail.pop_back(), trail)
 
 
 ## Righe sotto gli ingredienti: perché è chiusa, cosa succede al pezzo vecchio, cosa manca e dove si trova.

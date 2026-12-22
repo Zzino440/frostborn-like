@@ -17,6 +17,8 @@ const STONE_DIR := "res://data/stones/"
 const STONE_SCENE := "res://game/world/runestone/runestone.tscn"
 const STAGE_SCENE := "res://game/ui/saga/story_stage.tscn"
 const HOME := &"place_base"
+const MARKS := 2                                ## luoghi segnati sulla mappa del mondo al massimo
+const SEEK_STEPS := 3                           ## passi di ricetta all'indietro per arrivare al materiale grezzo
 const LAST_KING := &"enemy_king_nameless"
 const ICONS := {
 	hearth = preload("res://assets/third_party/game_icons/campfire.svg"),
@@ -415,6 +417,83 @@ func pin_state() -> Dictionary:
 			out.merge({item = item, have = have, need = cost[item], hint = where(item)}, true)
 			return out
 	out.hint = ready
+	return out
+
+
+## Il materiale grezzo da andare a prendere per quello che si è segnato: quello che manca se una terra lo dà, altrimenti ciò che
+## serve per farlo e non c'è ancora (assi → legno). Vuoto = niente di segnato, o c'è tutto. `places`: i luoghi veri, con le risorse.
+func pin_wanted(places: Array[PlaceData]) -> Array[ItemData]:
+	var out: Array[ItemData] = []
+	if pinned:
+		var cost: Dictionary = pinned.ingredients if pinned is RecipeData else pinned.cost
+		var stock := _stock()
+		for item: ItemData in cost:
+			_seek(item, cost[item] - int(stock.get(item.resource_path, 0)), stock, places, SEEK_STEPS, out)
+	return out
+
+
+## Dove andare per un oggetto: le terre aperte che lo danno, o che danno ciò che serve a farlo; al massimo due, prima la più
+## facile, poi quella dove è più tipico (`PlaceData.resources` è in quest'ordine). Casa non conta: lì le cose non tornano.
+func places_for(item: ItemData, places: Array[PlaceData]) -> Array[PlaceData]:
+	var raw: Array[ItemData] = []
+	_seek(item, 1, _stock(), places, SEEK_STEPS, raw)
+	return _giving(raw, places)
+
+
+## I luoghi da segnare sulla mappa: quello che il passo della saga chiede, poi quelli di ciò che si è segnato. Al massimo due.
+func places_to_mark(places: Array[PlaceData]) -> Array[PlaceData]:
+	var out: Array[PlaceData] = []
+	var step := current()
+	if step and step.event in [&"gathered", &"looted"] and Catalog.item(step.target):
+		out = places_for(Catalog.item(step.target), places)
+	elif step:
+		for place in places:
+			var asked := place.id == step.target if step.event == &"place" else step.event == &"king" and place.king == step.target
+			if asked and Progress.is_open(place):
+				out.append(place)
+	for place in _giving(pin_wanted(places), places):
+		if not place in out:
+			out.append(place)
+	return out.slice(0, MARKS)
+
+
+func _giving(items: Array[ItemData], places: Array[PlaceData]) -> Array[PlaceData]:
+	var ease := {}   # luogo → [difficoltà, quanto è tipico, posto nell'elenco]
+	for i in places.size():
+		if places[i].id == HOME or not Progress.is_open(places[i]):
+			continue
+		for item in items:
+			var typical := places[i].resources.find(item)
+			if typical >= 0:
+				ease[places[i]] = mini(ease.get(places[i], 1000000), places[i].difficulty * 10000 + typical * 100 + i)
+	var out: Array[PlaceData] = []
+	out.assign(ease.keys())
+	out.sort_custom(func(a: PlaceData, b: PlaceData) -> bool: return ease[a] < ease[b])
+	return out.slice(0, MARKS)
+
+
+## Aggiunge a `out` i grezzi per avere ancora `missing` pezzi di `item`, tolto quello che c'è in `stock`. `steps` ferma le
+## ricette che girano in tondo.
+func _seek(item: ItemData, missing: int, stock: Dictionary, places: Array[PlaceData], steps: int, out: Array[ItemData]) -> void:
+	if missing <= 0 or item in out:
+		return
+	if places.any(func(p: PlaceData) -> bool: return p.id != HOME and item in p.resources):
+		out.append(item)
+	elif steps > 0:
+		for recipe in RecipeBook.making(item):
+			for part in recipe.ingredients:
+				var need: int = recipe.ingredients[part] * ceili(missing / float(recipe.result_quantity))
+				_seek(part, need - int(stock.get(part.resource_path, 0)), stock, places, steps - 1, out)
+
+
+## Quello che si ha, fra zaino e bauli della base: path → quanti.
+func _stock() -> Dictionary:
+	var out := SaveGame.in_chests()
+	var player := get_tree().get_first_node_in_group(&"player")
+	if player:
+		for slot: Inventory.Slot in player.inventory.slots:
+			if slot.item:
+				out[slot.item.resource_path] = int(out.get(slot.item.resource_path, 0)) + slot.quantity
 	return out
 
 

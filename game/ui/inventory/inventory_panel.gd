@@ -2,7 +2,8 @@ extends Control
 ## Schermata Zaino (bozza kit D del canvas UI, docs/ui.md): griglia 6×5 a sinistra con scheda dell'oggetto scelto,
 ## slot d'equipaggiamento attorno al posto del personaggio 3D. Arma: uno slot unico, anche per armi in due parti
 ## come spada e scudo (docs/gameplay.md → "Slot arma unico"). Vestiti: Testa, Torso, Mani, Gambe, Piedi, uno per slot;
-## Schiena non è ancora attiva. Sotto il personaggio le statistiche dell'equipaggiamento (pillole).
+## Schiena non è ancora attiva. Sotto il personaggio la Forza e le statistiche dell'equipaggiamento (pillole). Di armi e vestiti la
+## scheda mostra i numeri col confronto (ItemFacts) e una riga sola di descrizione; la freccia sulla casella = più Forza di adesso.
 
 const EQUIP_LEFT := ["Testa", "Torso", "Mani", "Gambe"]
 const EQUIP_RIGHT := ["Piedi", "Schiena", "Arma"]
@@ -12,8 +13,10 @@ const WEAR_SLOTS := {
 }
 const DOUBLE_TAP_MS := 350
 const TURN_SPEED := 0.01                ## radianti per pixel di trascinamento sul personaggio
+const DETAIL_HEIGHT := 122.0            ## scheda di un pezzo: nome, targhette, pulsante
 const VIBRATE_MS := 20                  ## vibrazione breve del telefono quando si impugna o si indossa
 const SLOT_PX := 100                    ## lato massimo di una casella; si stringe se lo zaino non starebbe nello schermo
+const POWER_TIME := 0.35                ## s in cui la Forza conta fino al numero nuovo quando si cambia un pezzo
 const PREVIEW_HZ := 30.0                ## il riquadro del personaggio si ridisegna al massimo tante volte al secondo (telefono)
 
 ## Suoni dello Zaino per famiglia di oggetto (ItemData.Sound, docs/ui.md → "Suoni dello Zaino").
@@ -34,6 +37,9 @@ var _wear: Dictionary[int, ItemSlot] = {}   ## ItemData.Slot → slot del pannel
 var _last_tap := 0
 var _equip_taps: Dictionary[ItemSlot, int] = {}   ## ultimo tocco su ogni slot d'equipaggiamento
 var _take_off: Dictionary[ItemSlot, Callable] = {}   ## slot d'equipaggiamento → rimette il suo oggetto nello zaino
+var _power: Label
+var _power_shown := -1                  ## la Forza scritta nella pillola, o verso cui sta contando; -1 = mai scritta da quando è aperto
+var _power_tween: Tween
 var _defense: Label
 var _reduction: Label
 var _preview: CharacterModel            ## copia del PG nel riquadro: mondo 3D suo, aggiornata a ogni cambio d'equipaggiamento
@@ -85,15 +91,17 @@ func _ready() -> void:
 	for equip: ItemSlot in _take_off:
 		equip.drag_out = true
 		equip.drag_failed.connect(func(): _play(reject_sound))
+	_power = _pill("Forza")
+	_power.custom_minimum_size.x = 26
 	_defense = _pill("Difesa")
 	_reduction = _pill("Riduzione")
 	%Preview.gui_input.connect(_on_preview_input)
 	%Preview.texture = %Viewport.get_texture()
 	%Preview.resized.connect(_fit_preview)
 	resized.connect(_fit_slots)
-	# Sempre alta tre righe, quanto la descrizione più lunga: le caselle non cambiano misura scegliendo un oggetto, e cosa fa un
-	# cibo o uno zaino (scritto per ultimo) si legge senza la pressione lunga.
-	_description.custom_minimum_size.y = _description.get_line_height() * 3 + _description.get_theme_constant(&"line_spacing") * 2
+	# Scheda sempre alta uguale, quanto tre righe di descrizione o i numeri di un pezzo con una riga: le caselle non cambiano misura
+	# scegliendo un oggetto, e cosa fa un cibo o uno zaino (scritto per ultimo) si legge senza la pressione lunga.
+	%Row.custom_minimum_size.y = maxf(_name.get_minimum_size().y + _description.get_line_height() * 3 + _description.get_theme_constant(&"line_spacing") * 2, DETAIL_HEIGHT)
 	get_tree().root.size_changed.connect(_fit_preview)
 	_fit_preview.call_deferred()
 	visibility_changed.connect(_on_visibility_changed)
@@ -362,14 +370,21 @@ func _refresh() -> void:
 		var ticked := _selecting and _checked.has(i) and slots[i].item != null
 		_slots[i].show_item(slots[i].item, slots[i].quantity, ticked if _selecting else i == _selected and not _equip_selected, slots[i].condition())
 		_slots[i].show_tick((1 if ticked else 0) if _selecting and slots[i].item else -1)
+		_slots[i].show_better(ItemTooltip.is_better(slots[i].item))
 		_slots[i].modulate.a = 0.45 if _selecting and not slots[i].item else 1.0
 	_show_selection()
 	%Trash.disabled = _equip_selected != null or slots[_selected].item == null
+	_show_power()
 	_defense.text = "%d" % roundi(_player.stats.value(StatModifier.Stat.DEFENSE))
 	_reduction.text = "%d%%" % roundi(minf(_player.stats.value(StatModifier.Stat.DAMAGE_REDUCTION), Health.MAX_REDUCTION) * 100.0)
 	var item: ItemData = _equip_selected.item if _equip_selected else slots[_selected].item
 	_name.text = item.display_name if item else "Tocca un oggetto per vederlo"
 	_description.text = item.description if item else ""
+	var gear: bool = item != null and (item.can_wear() or item.can_equip())
+	%Facts.visible = gear
+	_description.max_lines_visible = 1 if gear else 3
+	if gear:
+		ItemFacts.show(%Facts, item, ItemTooltip.compared(item))
 	if _equip_selected:
 		_action.disabled = false
 		_action.text = "Togli"
@@ -383,6 +398,26 @@ func _refresh() -> void:
 			else "Dividi" if splits else "Mangia" if item and item.is_food else "Usa"
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	_sync_preview()
+
+
+## La Forza nella pillola: cambiato un pezzo conta fino al numero nuovo con un piccolo rimbalzo (azzurra se sale, rossa se scende).
+func _show_power() -> void:
+	var now: int = _player.power()
+	if now == _power_shown:
+		return
+	var from := _power.text.to_int()
+	if _power_tween:
+		_power_tween.kill()
+	if _power_shown < 0:
+		_power.text = str(now)
+	else:
+		var pill: Control = _power.get_parent().get_parent()
+		pill.pivot_offset = pill.size / 2
+		_power_tween = create_tween().set_parallel()
+		_power_tween.tween_method(func(value: float) -> void: _power.text = str(roundi(value)), float(from), float(now), POWER_TIME)
+		_power_tween.tween_property(_power, ^"modulate", Color.WHITE, POWER_TIME * 2.0).from(ItemFacts.BETTER if now > from else ItemFacts.WORSE).set_ease(Tween.EASE_IN)
+		_power_tween.tween_property(pill, ^"scale", Vector2.ONE, POWER_TIME).from(Vector2.ONE * 1.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_power_shown = now
 
 
 ## Al posto della scheda dell'oggetto, in selezione: quante caselle e Distruggi (N).
@@ -445,6 +480,7 @@ func _on_visibility_changed() -> void:
 		_set_selecting(false)
 	if not is_visible_in_tree():
 		%DestroyDialog.hide()
+		_power_shown = -1
 	set_process(is_visible_in_tree())
 	_preview_wait = 0.0
 	if _preview:

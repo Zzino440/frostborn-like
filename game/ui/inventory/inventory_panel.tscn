@@ -167,30 +167,38 @@ columns = 5
 layout_mode = 2
 theme_type_variation = &"DetailPanel"
 
-[node name="Row" type="HBoxContainer" parent="Panel/Content/Body/Left/Detail"]
+[node name="Row" type="VBoxContainer" parent="Panel/Content/Body/Left/Detail"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 4
 
-[node name="Text" type="VBoxContainer" parent="Panel/Content/Body/Left/Detail/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 2
-
-[node name="ItemName" type="Label" parent="Panel/Content/Body/Left/Detail/Row/Text"]
+[node name="ItemName" type="Label" parent="Panel/Content/Body/Left/Detail/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NameLabel"
 
-[node name="ItemDescription" type="Label" parent="Panel/Content/Body/Left/Detail/Row/Text"]
+[node name="Facts" type="HBoxContainer" parent="Panel/Content/Body/Left/Detail/Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Line" type="HBoxContainer" parent="Panel/Content/Body/Left/Detail/Row"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="ItemDescription" type="Label" parent="Panel/Content/Body/Left/Detail/Row/Line"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 text_overrun_behavior = 3
 max_lines_visible = 3
 
-[node name="Action" type="Button" parent="Panel/Content/Body/Left/Detail/Row"]
+[node name="Action" type="Button" parent="Panel/Content/Body/Left/Detail/Row/Line"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 48)
 layout_mode = 2
@@ -200,7 +208,7 @@ theme_type_variation = &"AccentButton"
 text = "Impugna"
 script = ExtResource("roomy")
 
-[node name="Trash" type="Button" parent="Panel/Content/Body/Left/Detail/Row"]
+[node name="Trash" type="Button" parent="Panel/Content/Body/Left/Detail/Row/Line"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
@@ -212,7 +220,7 @@ icon = ExtResource("icon_trash")
 icon_alignment = 1
 script = ExtResource("roomy")
 
-[node name="TrashHint" type="Panel" parent="Panel/Content/Body/Left/Detail/Row/Trash"]
+[node name="TrashHint" type="Panel" parent="Panel/Content/Body/Left/Detail/Row/Line/Trash"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
