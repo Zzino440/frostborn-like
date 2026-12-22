@@ -121,6 +121,7 @@ func bind(player: Node) -> void:
 	player.wear_changed.connect(_on_wear_changed)
 	player.item_broken.connect(func(item: ItemData): %ItemToasts.show_notice(item, "Rotto", item.display_name))
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
+	_crafting.count_on(%Crafting)
 	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
 	player.tool_too_weak.connect(func(tool: ItemData): %ItemToasts.show_notice(tool, "Troppo duro",
 			"Serve un'accetta migliore" if tool.tool_family == ItemData.ToolFamily.AXE else "Serve un piccone migliore"))

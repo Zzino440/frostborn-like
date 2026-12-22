@@ -8,5 +8,5 @@ script = ExtResource("1")
 id = &"res_ingot_iron_base"
 display_name = "Lingotto di ferro"
 icon = ExtResource("2")
-description = "Minerale di ferro fuso nella fucina."
+description = "Il primo metallo che non si scheggia."
 max_stack = 20

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/weapons/sword/weapon_sword_warden_icon_v01.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/sword/weapon_sword_warden.tscn" id="3"]
+[ext_resource type="Resource" path="res://data/actions/action_sword_slash.tres" id="4"]
+[ext_resource type="Script" uid="uid://e1lmt35suuaq" path="res://game/systems/combat/attack_data.gd" id="5"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("5")
+damage = 68.0
+arc_deg = 110.0
+
+[resource]
+script = ExtResource("1")
+id = &"weapon_sword_warden"
+kind = 2
+display_name = "Spada del guardiano"
+description = "Lama brunita con una treccia di bronzo lungo il filo. I guardiani la portavano fin dentro il tumulo."
+icon = ExtResource("2")
+rarity = 2
+power = 22
+held_scene = ExtResource("3")
+action = ExtResource("4")
+attack = SubResource("attack")
+durability = 560

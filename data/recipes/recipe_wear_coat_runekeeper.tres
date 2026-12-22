@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_coat_runekeeper.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_coat_warden.tres" id="wear_coat_warden"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="res_ingot_steel_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="res_rune_shard"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="res_silver_barrow"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="res_fur_bear"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("wear_coat_warden"): 1,
+ExtResource("res_ingot_steel_base"): 5,
+ExtResource("res_rune_shard"): 3,
+ExtResource("res_silver_barrow"): 2,
+ExtResource("res_fur_bear"): 2
+})
+craft_time = 4.0
+station = &"runes"
+level = 22
+category = 2
+order = 41

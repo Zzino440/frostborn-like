@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_hunter.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="res_hide_wolf"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="res_rope_base"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("res_hide_wolf"): 1,
+ExtResource("res_rope_base"): 1
+})
+craft_time = 4.0
+level = 3
+category = 2
+order = 14

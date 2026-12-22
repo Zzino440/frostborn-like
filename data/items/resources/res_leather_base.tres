@@ -8,5 +8,5 @@ script = ExtResource("1")
 id = &"res_leather_base"
 display_name = "Cuoio"
 icon = ExtResource("2")
-description = "Pelle di lupo conciata al banco: impugnature e lacci per gli oggetti di ferro."
+description = "Pelle conciata: il cuore di ogni abito che ferma una lama."
 max_stack = 20

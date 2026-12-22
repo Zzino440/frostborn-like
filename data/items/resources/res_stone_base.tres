@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"res_stone_base"
 display_name = "Pietra"
-description = "Materiale da costruzione e crafting."
+description = "Schegge di calcare: attrezzi, focolare, fucina."
 icon = ExtResource("2")
 max_stack = 20
-
+found = "Massi di calcare e sassi a terra"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/tools/axe/tool_axe_hard_icon_v01.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/tools/axe/tool_axe_hard.tscn" id="3"]
+[ext_resource type="Resource" path="res://data/actions/action_chop.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"tool_axe_hard"
+kind = 1
+display_name = "Accetta rinforzata"
+description = "Testa pesante cerchiata di rame, manico di legno duro. Un pino cade un colpo prima."
+icon = ExtResource("2")
+rarity = 2
+held_scene = ExtResource("3")
+action = ExtResource("4")
+tool_family = 2
+tool_tier = 3
+durability = 800

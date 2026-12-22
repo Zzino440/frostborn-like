@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"res_ingot_steel_base"
 display_name = "Lingotto d'acciaio"
-description = "Ferro temprato nel gelo."
+description = "Ferro temprato nei cristalli di gelo: la fucina lo fa senza legna."
 icon = ExtResource("2")
 rarity = 2
 max_stack = 20

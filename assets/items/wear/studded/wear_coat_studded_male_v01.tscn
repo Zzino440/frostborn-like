@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/items/wear/warden/wear_coat_warden_male_model_v01.glb" id="wear_coat_warden_male_model_v01_glb"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/studded/wear_coat_studded_color_v01.jpg" id="wear_coat_studded_color_v01_jpg"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/studded/wear_coat_studded_orm_v01.jpg" id="wear_coat_studded_orm_v01_jpg"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/warden/wear_coat_warden_male_model_v01_coat_normal.png" id="wear_coat_warden_male_model_v01_coat_normal_png"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+resource_name = "wear_coat_studded"
+cull_mode = 2
+albedo_texture = ExtResource("wear_coat_studded_color_v01_jpg")
+metallic = 1.0
+metallic_texture = ExtResource("wear_coat_studded_orm_v01_jpg")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("wear_coat_studded_orm_v01_jpg")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("wear_coat_warden_male_model_v01_coat_normal_png")
+
+[node name="wear_coat_studded" instance=ExtResource("wear_coat_warden_male_model_v01_glb")]
+
+[node name="wear_coat_warden_chk" parent="Armature/GeneralSkeleton" index="0"]
+surface_material_override/0 = SubResource("m0")
+
+[node name="wear_part_sleeve_end" parent="Armature/GeneralSkeleton" index="1"]
+surface_material_override/0 = SubResource("m0")

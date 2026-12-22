@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"res_bone_base"
 display_name = "Ossa"
-description = "Restano dai lupi: 2 a cadavere."
+description = "Dure come il legno duro: punte, bottoni, manici."
 max_stack = 20
 icon = ExtResource("2")
+found = "Lupi e draugr"

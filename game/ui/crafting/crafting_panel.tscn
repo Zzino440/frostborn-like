@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/ui/crafting/crafting_panel.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_arrow_base_icon_v01.svg" id="arrow"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="7"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="8"]
 [ext_resource type="AudioStream" path="res://game/ui/crafting/craft_work_whittle.tres" id="9"]
@@ -95,6 +96,17 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 6
 
+[node name="Gap" type="Control" parent="Panel/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Power" type="Label" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"FactLabel"
+
 [node name="Body" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -107,13 +119,11 @@ layout_mode = 2
 horizontal_scroll_mode = 0
 scroll_deadzone = 12
 
-[node name="Grid" type="GridContainer" parent="Panel/Content/Body/Scroll"]
+[node name="Sections" type="VBoxContainer" parent="Panel/Content/Body/Scroll"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 14
-columns = 4
+theme_override_constants/separation = 10
 
 [node name="Detail" type="PanelContainer" parent="Panel/Content/Body"]
 layout_mode = 2
@@ -122,15 +132,15 @@ theme_type_variation = &"DetailPanel"
 
 [node name="Box" type="VBoxContainer" parent="Panel/Content/Body/Detail"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="Stage" type="PanelContainer" parent="Panel/Content/Body/Detail/Box"]
-custom_minimum_size = Vector2(0, 190)
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 theme_type_variation = &"IconStage"
 
 [node name="Glow" type="TextureRect" parent="Panel/Content/Body/Detail/Box/Stage"]
-custom_minimum_size = Vector2(320, 190)
+custom_minimum_size = Vector2(300, 150)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
@@ -146,11 +156,38 @@ mouse_filter = 2
 texture = SubResource("shadow")
 expand_mode = 1
 
-[node name="BigIcon" type="TextureRect" parent="Panel/Content/Body/Detail/Box/Stage"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 160)
+[node name="Icons" type="HBoxContainer" parent="Panel/Content/Body/Detail/Box/Stage"]
 layout_mode = 2
 size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="OldIcon" type="TextureRect" parent="Panel/Content/Body/Detail/Box/Stage/Icons"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.75)
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Arrow" type="TextureRect" parent="Panel/Content/Body/Detail/Box/Stage/Icons"]
+unique_name_in_owner = true
+modulate = Color(0.561, 0.839, 0.949, 1)
+custom_minimum_size = Vector2(32, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BigIcon" type="TextureRect" parent="Panel/Content/Body/Detail/Box/Stage/Icons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(136, 136)
+layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 expand_mode = 1
@@ -161,6 +198,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 
+[node name="Facts" type="HFlowContainer" parent="Panel/Content/Body/Detail/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+
 [node name="RecipeDescription" type="Label" parent="Panel/Content/Body/Detail/Box"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -170,32 +213,55 @@ autowrap_mode = 3
 [node name="Ingredients" type="HBoxContainer" parent="Panel/Content/Body/Detail/Box"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
+
+[node name="Note" type="Label" parent="Panel/Content/Body/Detail/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 3
 
 [node name="Spacer" type="Control" parent="Panel/Content/Body/Detail/Box"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Craft" type="Button" parent="Panel/Content/Body/Detail/Box"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
+[node name="Buttons" type="HBoxContainer" parent="Panel/Content/Body/Detail/Box"]
 layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Pin" type="Button" parent="Panel/Content/Body/Detail/Box/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 64)
+layout_mode = 2
+tooltip_text = "Tienila fra gli obiettivi sullo schermo"
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Segna"
+
+[node name="Craft" type="Button" parent="Panel/Content/Body/Detail/Box/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"AccentButton"
 text = "Crea"
 
-[node name="Progress" type="ProgressBar" parent="Panel/Content/Body/Detail/Box"]
+[node name="Progress" type="ProgressBar" parent="Panel/Content/Body/Detail/Box/Buttons"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"CraftProgress"
 max_value = 1.0
 show_percentage = false
 
-[node name="Label" type="Label" parent="Panel/Content/Body/Detail/Box/Progress"]
+[node name="Label" type="Label" parent="Panel/Content/Body/Detail/Box/Buttons/Progress"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

@@ -7,6 +7,8 @@
 script = ExtResource("1")
 id = &"res_berry_base"
 display_name = "Bacche"
-description = "Si colgono a mano dai cespugli bassi (base, bosco di pini, Pietraia). Con le fibre fanno l'unguento."
+description = "Aspre. Pestate con le fibre fanno l'unguento."
 max_stack = 20
 icon = ExtResource("2")
+found = "Cespugli bassi: base, Bosco di pini, Pietraia"
+fame = 3

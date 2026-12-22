@@ -7,6 +7,6 @@
 script = ExtResource("1")
 id = &"res_nail_iron_base"
 display_name = "Chiodi"
-description = "Si forgiano alla fucina: 1 lingotto fa 4 chiodi. Servono per i muri di assi e gli oggetti di ferro."
+description = "Un lingotto ne fa quattro: muri di assi, oggetti di ferro, borchie."
 max_stack = 20
 icon = ExtResource("2")

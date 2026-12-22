@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"res_cloth_base"
 display_name = "Tessuto"
-description = "Si tesse al telaio con 2 fibre. Serve per le bende."
+description = "Braghe, bende, zaini. Al telaio bastano due fibre."
 max_stack = 20
 icon = ExtResource("2")
+found = "Telaio; addosso ai draugr, a volte"

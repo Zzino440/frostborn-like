@@ -15,6 +15,8 @@ const HIDE: ItemData = preload("res://data/items/resources/res_hide_wolf.tres")
 const ORE_IRON: ItemData = preload("res://data/items/resources/res_ore_iron_base.tres")
 const PLANK: ItemData = preload("res://data/items/resources/res_plank_base.tres")
 const INGOT: ItemData = preload("res://data/items/resources/res_ingot_iron_base.tres")
+const FROST: ItemData = preload("res://data/items/resources/res_frost_base.tres")
+const STEEL: ItemData = preload("res://data/items/resources/res_ingot_steel_base.tres")
 const PICK_STONE: ItemData = preload("res://data/items/tools/tool_pickaxe_base.tres")
 const PICK_IRON: ItemData = preload("res://data/items/tools/tool_pickaxe_iron.tres")
 const WORKBENCH: Resource = preload("res://data/build/build_workbench.tres")
@@ -48,6 +50,8 @@ func _run() -> void:
 	var plot: Node3D = _main.map.get_node("BasePlot")
 	var hud: Node = _main.get_node("Hud")
 	var crafting: Control = hud.get_node("%CraftingPanel")
+	root.get_node("Progress").level = 18   # tutto il ferro e l'acciaio aperti: i livelli delle ricette si provano in test_gear.gd
+	root.get_node("Progress").changed.emit()
 
 	# 1. Piazzamento: una per tipo, anche senza pavimento
 	_check(WORKBENCH in plot.pieces and FORGE in plot.pieces, "banco e fucina sono tra i pezzi del recinto")
@@ -135,8 +139,9 @@ func _run() -> void:
 	plot.remove(forge_spot)
 	hud._open_crafting()
 	await _frames(2)
-	ids = crafting._shown.map(func(r: Resource) -> StringName: return r.result.id)
-	_check(not ids.has(&"tool_pickaxe_iron") and not ids.has(&"weapon_sword_steel"), "senza fucina niente ferro (%s)" % [ids])
+	var iron_recipes: Array = crafting._shown.filter(func(r: Resource) -> bool: return r.result.id in [&"tool_pickaxe_iron", &"weapon_sword_steel"])
+	_check(iron_recipes.size() == 2 and iron_recipes.all(func(r: Resource) -> bool: return crafting.why_closed(r) == "Serve la fucina"),
+			"senza fucina il ferro si vede ma è chiuso")
 	crafting.hide()
 	plot.place(FORGE, forge_spot, 2)
 	forge = plot.node_at(forge_spot)
@@ -155,7 +160,7 @@ func _run() -> void:
 	await _frames(1)
 	panel._put(_bag_index(ORE_IRON))
 	_check(forge.material.quantity == 8 and forge.fuel_slot.is_empty() and not forge.is_working(), "solo minerale: ferma")
-	_check(panel.get_node("%Status").text == "Metti la legna nella casella sotto", "riga: «%s»" % panel.get_node("%Status").text)
+	_check(panel.get_node("%Status").text == "Sotto manca: Legno", "riga: «%s»" % panel.get_node("%Status").text)
 	panel._drop_on_station(Vector2.ZERO, panel.BAG + _bag_index(WOOD))   # trascinata sulla stazione
 	_check(forge.fuel_slot.item == WOOD and forge.fuel_slot.quantity == 2 and forge.is_working(), "legna trascinata sotto: lavora")
 	await create_timer(1.2).timeout
@@ -201,6 +206,22 @@ func _run() -> void:
 	_check(_player.inventory.get_item_count(INGOT) == 2 and _player.inventory.get_item_count(ORE_IRON) == 4 and forge.is_idle(),
 			"Ritira e minerale ripreso: fucina vuota")
 	_check(plot.removal_block(forge_spot) == "", "fucina vuota: si smantella")
+	# Lo stesso lingotto: con la legna fa chiodi, coi cristalli di gelo acciaio
+	_player.inventory.clear()
+	_player.inventory.add_item(INGOT, 3)
+	_player.inventory.add_item(FROST, 4)
+	panel._put(_bag_index(INGOT))
+	_check(panel.get_node("%Status").text == "Sotto manca: Legno o Cristallo di gelo", "riga: «%s»" % panel.get_node("%Status").text)
+	panel._put(_bag_index(FROST))
+	_check(forge.recipe().result == STEEL and forge.is_working() and panel.get_node("%FuelLabel").text == FROST.display_name,
+			"lingotto e cristalli: la fucina fa acciaio")
+	station_script.clock_offset += forge.recipe().craft_time * 2 + 1.0
+	forge.update()
+	_check(forge.output.inventory.get_item_count(STEEL) == 2 and forge.material.quantity == 1 and forge.fuel_slot.is_empty(),
+			"2 lingotti d'acciaio, 1 di ferro resta e i cristalli sono finiti")
+	panel._take_output()
+	panel._back(panel.MATERIAL)
+	_player.inventory.clear()
 	panel.hide()
 	# Salvataggio di prima (coda già pagata): gli ingredienti tornano nelle caselle
 	forge.load_saved({"queue": [INGOT_RECIPE.resource_path, INGOT_RECIPE.resource_path], "started_at": 1.0, "items": []})

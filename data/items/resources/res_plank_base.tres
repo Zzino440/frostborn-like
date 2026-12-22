@@ -8,5 +8,5 @@ script = ExtResource("1")
 id = &"res_plank_base"
 display_name = "Assi"
 icon = ExtResource("2")
-description = "Legno squadrato al banco da lavoro: serve per i muri e i pavimenti di livello 2."
+description = "Legno squadrato al banco: muri, pavimenti, manici."
 max_stack = 20

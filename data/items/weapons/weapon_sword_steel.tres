@@ -23,3 +23,4 @@ held_scene = ExtResource("3")
 action = ExtResource("4")
 attack = SubResource("attack")
 durability = 400
+power = 14

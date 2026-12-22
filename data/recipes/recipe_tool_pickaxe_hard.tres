@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/tools/tool_pickaxe_hard.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/tools/tool_pickaxe_iron.tres" id="tool_pickaxe_iron"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="res_ingot_copper_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="res_plank_hard"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="res_leather_strip_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="res_nail_iron_base"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("tool_pickaxe_iron"): 1,
+ExtResource("res_ingot_copper_base"): 5,
+ExtResource("res_plank_hard"): 4,
+ExtResource("res_leather_strip_base"): 4,
+ExtResource("res_nail_iron_base"): 4
+})
+craft_time = 4.0
+station = &"anvil"
+level = 14
+category = 0
+order = 50
