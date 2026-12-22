@@ -36,8 +36,11 @@ const AIM_TURN := 16.0                 ## rad/s con cui segue il bersaglio mentr
 const LUNGE_SPEED := 4.5               ## m/s al massimo del passo verso il bersaglio (AttackData.lunge = quanti metri)
 const START_SHARE := 0.6               ## il colpo parte da fuori portata di questa quota del passo: il resto è per chi si sposta
 const SECOND_THOUGHTS := 0.15          ## secondi dall'inizio in cui il joystick, mosso adesso, annulla ancora il colpo
-const PRESS_MEMORY := 0.5              ## secondi in cui un tocco su Attacco col bersaglio lontano resta valido
+const PRESS_MEMORY := 0.5              ## secondi fermo contro qualcosa, andando dal bersaglio, prima di dimenticare il tocco
+const PRESS_LASTS := 4.0               ## secondi al massimo di avvicinamento per un tocco solo (chi scappa più svelto non si insegue all'infinito)
 const TOWARDS := 0.35                  ## joystick e bersaglio nello stesso verso (coseno): il tocco lo porta fino a lui
+const SAME_WAY := 0.7                  ## joystick ancora com'era al tocco (coseno, ~45°): non è un ripensamento
+const SIGHT := 10.0                    ## toccando Attacco senza nessuno a tiro si cerca fin qui, solo chi si vede
 const PUSH_OFF := 0.6                  ## quota del passo con cui riparte chi lascia un gesto: niente avvio da fermo
 const DODGE: ActionData = preload("res://data/actions/action_dodge.tres")
 const DODGE_SPEED := 6.6               ## m/s mentre rotola
@@ -109,6 +112,7 @@ var attacking := false:
 		if value and not attacking:
 			_attack_pressed = true
 			_press_age = 0.0
+			_press_stick = _stick_dir().normalized() if is_inside_tree() else Vector3.ZERO
 		attacking = value
 var _gather_pressed := false
 ## Raccogli tenuto premuto dopo la prima raccolta: si va avanti da soli (docs/gameplay.md → «Tenere premuto Raccogli»).
@@ -137,6 +141,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var enemy_target: Health
 var _target_chosen := false
 var _press_age := 0.0                  ## secondi dall'ultimo tocco su Attacco (fermi mentre un gesto è in corso)
+var _press_stick := Vector3.ZERO       ## dov'era il joystick a quel tocco (ZERO = fermo, o lasciato dopo)
 var _blow_wait := 0.0                  ## secondi al prossimo colpo possibile: lasciarne uno col joystick non fa picchiare più in fretta
 var _aim: AttackData                   ## colpo che sta partendo: si gira verso il bersaglio e gli va incontro (null = no)
 var _aim_left := 0.0                   ## secondi che mancano all'impatto…
@@ -144,7 +149,7 @@ var _aim_time := 0.0                   ## …e passati dalla partenza
 var _step_left := 0.0                  ## metri di passo che può ancora fare
 var _aimed := false                    ## il bersaglio era a portata quando il colpo è partito
 var _turning_back := false             ## il joystick era fermo alla partenza: se si muove subito, il colpo si annulla
-var _chase_near := INF                 ## distanza più corta raggiunta andandogli incontro, e da quanti secondi non scende
+## Da quanti secondi, andandogli incontro, non avanza.
 var _chase_stall := 0.0
 var _was_busy := false                 ## al tick prima era in un gesto: se il joystick è mosso riparte già lanciato
 var _chasing := false                  ## sta camminando verso il bersaglio scelto per colpirlo (_chase_dir)
@@ -1302,7 +1307,7 @@ func _update_enemy_target() -> void:
 		set_enemy_target(near)         # il manichino lascia il posto a un nemico vero, e a mani nude non si aggancia
 		return
 	if enemy_target and enemy_target.is_alive() and (attacking or _busy or _chasing) \
-			and _distance_to(enemy_target) <= target_range:
+			and _distance_to(enemy_target) <= (SIGHT + 1.0 if _chasing else target_range):   # visto da lontano: ci sta andando
 		return
 	if enemy_target and near != enemy_target and _distance_to(enemy_target) <= target_range \
 			and (not near or _distance_to(near) > _distance_to(enemy_target) - TARGET_SWITCH_GAP):
@@ -1327,18 +1332,22 @@ func _nearest_enemy() -> Health:
 
 
 ## Avvicinamento: con il bersaglio (_attack_target) fuori tiro, Attacco (anche una pressione sola) fa camminare il PG verso di
-## lui; appena è a tiro il colpo parte, nello stesso tick. Col joystick mosso: verso il bersaglio il tocco lo porta fino a lui,
-## altrove comanda il joystick e il tocco resta valido PRESS_MEMORY secondi. Direzione sul piano (ZERO = niente avvicinamento).
+## lui; appena è a tiro il colpo parte, nello stesso tick. Il tocco vince sul joystick com'era in quel momento: correndogli incontro o
+## di lato ci va lo stesso. Lo annulla solo un movimento fatto dopo, che non va verso il bersaglio. Direzione sul piano (ZERO =
+## niente avvicinamento).
 func _chase_dir() -> Vector3:
 	var was_chasing := _chasing
 	_chasing = false
 	if not was_chasing:
-		_chase_near = INF
 		_chase_stall = 0.0
 	if not can_attack():
 		_attack_pressed = false            # un tocco a mani vuote non resta in attesa di un'arma
 		return Vector3.ZERO
-	if not (attacking or _attack_pressed) or held.attack == null or not _attack_target():
+	if not (attacking or _attack_pressed) or held.attack == null:
+		return Vector3.ZERO
+	if not _attack_target() and _attack_pressed:
+		set_enemy_target(_seen_enemy())
+	if not _attack_target():
 		return Vector3.ZERO
 	_pick_target(held.attack)
 	if _can_strike(held.attack):
@@ -1346,21 +1355,40 @@ func _chase_dir() -> Vector3:
 		return Vector3.ZERO
 	var to := (enemy_target.get_parent() as Node3D).global_position - global_position
 	to.y = 0.0
-	if to.length() < _chase_near - 0.05:
-		_chase_near = to.length()
-		_chase_stall = 0.0
-	else:
-		_chase_stall += get_physics_process_delta_time()
-		if _chase_stall > PRESS_MEMORY:    # un muro in mezzo: il tocco si dimentica, tenendo premuto insiste
-			_attack_pressed = false
 	to = to.normalized()
-	if _move_input():
-		if not _attack_pressed or _stick_dir().dot(to) < TOWARDS:
-			if _press_age > PRESS_MEMORY:
-				_attack_pressed = false
+	var stick := _stick_dir().normalized()
+	if stick == Vector3.ZERO:
+		_press_stick = Vector3.ZERO        # lasciato: se torna a muoversi altrove è un ripensamento
+	elif not _attack_pressed or (stick.dot(to) < TOWARDS and stick.dot(_press_stick) < SAME_WAY):
+		_attack_pressed = false
+		return Vector3.ZERO
+	if was_chasing and Vector2(_step.x, _step.z).length() < 0.3 * get_physics_process_delta_time():
+		_chase_stall += get_physics_process_delta_time()
+	else:
+		_chase_stall = 0.0
+	if _chase_stall > PRESS_MEMORY or _press_age > PRESS_LASTS:   # un muro in mezzo: il tocco si dimentica, tenendo premuto insiste
+		_attack_pressed = false
+		if not attacking or stick != Vector3.ZERO:
 			return Vector3.ZERO
 	_chasing = true
 	return to
+
+
+## Il nemico vivo più vicino fra `target_range` e SIGHT che il giocatore vede: dentro lo schermo, non dietro un muro, non uno che
+## dorme (sembra morto) né un manichino. null = nessuno.
+func _seen_enemy() -> Health:
+	var cam := get_viewport().get_camera_3d()
+	var best: Health
+	var best_distance := SIGHT
+	for body: Node3D in get_tree().get_nodes_in_group(Targeting.GROUP):
+		var foe := Health.of(body)
+		if not foe or not foe.is_alive() or foe.harmless or body.get(&"asleep") == true or _distance_to(foe) > best_distance:
+			continue
+		if (cam and not cam.is_position_in_frustum(body.global_position + Vector3.UP * 0.5)) or Melee.walled(self, body):
+			continue
+		best = foe
+		best_distance = _distance_to(foe)
+	return best
 
 
 ## Quale nemico prende questo colpo, se nessuno è stato scelto col tocco: quello verso cui punta il joystick, fra chi è a tiro; a
