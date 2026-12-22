@@ -39,10 +39,19 @@ func _run() -> void:
 	map._select(_spot(map, "nameless"))
 	_check(map.get_node("%TravelButton").disabled and "Nessun segno" in map.get_node("%SelInfo").text, "il quarto c'è da subito, senza nome e chiuso")
 	map._select(_spot(map, "smith"))
-	_check(map.get_node("%TravelButton").disabled and map.get_node("%SelInfo").text != "", "un tumulo ancora tenuto dice cosa lo apre")
+	_check(map.get_node("%TravelButton").disabled and "Vemund" in map.get_node("%SelInfo").text, "un tumulo ancora tenuto dice quale re lo apre")
 	map._select(hunter)
 	_check(not map.get_node("%TravelButton").disabled, "al primo tumulo si va da subito")
 	await _close(map)
+
+	for at: Array in [["place_barrow_hunter", false], ["place_pine_forest", true]]:
+		var again = load("res://game/world/world_map/world_map.tscn").instantiate()
+		again.current = load("res://data/places/%s.tres" % at[0])
+		again.resumed = true
+		root.add_child(again)
+		await process_frame
+		_check(again.get_node("%Modal").visible and again.get_node("%Back").visible == at[1], "ripartendo da %s: «Torna» %s" % [at[0], "c'è" if at[1] else "no, sarebbe una discesa senza sigilli"])
+		await _close(again)
 
 	map = await _open("place_barrow_hunter", 1)
 	map._open_modal()

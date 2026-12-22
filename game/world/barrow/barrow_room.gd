@@ -86,6 +86,12 @@ func is_solid(cell: Vector2i) -> bool:
 	return not cells.has(cell) or cells[cell] in SOLID
 
 
+## Il punto (mondo) sta sul pavimento di questa stanza.
+func holds(point: Vector3) -> bool:
+	var p := to_local(point) / CELL
+	return not is_solid(Vector2i(roundi(p.x), roundi(p.z)))
+
+
 ## Centro della casella nello spazio della stanza.
 func at(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x * CELL, 0.0, cell.y * CELL)
@@ -194,6 +200,8 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 		return
 	var turn := 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
 	var mark := cells[cell + side]
+	if cells[cell] == "X" and mark in "Nn":
+		mark = "#"                     # la nicchia accanto all'uscita si apre solo sulla stanza
 	match mark:
 		"N", "n":
 			add_piece("niche", where, turn)

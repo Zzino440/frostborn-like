@@ -42,5 +42,10 @@ func _pick(help: int) -> void:
 	tween.tween_callback(queue_free)
 
 
+func _exit_tree() -> void:
+	if is_instance_valid(_player):
+		_player.frozen = false
+
+
 func _unhandled_input(_event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()

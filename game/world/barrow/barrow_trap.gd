@@ -19,12 +19,17 @@ static func hurt(body: Node3D, from: Vector3, share := SHARE) -> void:
 	health.damage(health.defense + health.max_health * share / (1.0 - minf(health.damage_reduction, Health.MAX_REDUCTION)), from)
 
 
-## Chi può farsi male adesso: il PG e i nemici della stanza, vivi. `test.call(corpo) -> bool` dice chi è dentro.
+## Chi può farsi male adesso: il PG e i nemici svegli. `test.call(corpo) -> bool` dice chi è dentro.
 func strike(test: Callable, from: Vector3) -> void:
 	if player and test.call(player):
 		hurt(player, from)
-	for enemy in room.enemies:
-		if is_instance_valid(enemy) and Health.of(enemy).is_alive() and test.call(enemy):
+	strike_foes(test, from)
+
+
+## Solo i nemici: anche quelli venuti da un'altra stanza dietro al PG (i corridoi con le trappole non ne hanno di loro).
+func strike_foes(test: Callable, from: Vector3) -> void:
+	for enemy: Node3D in get_tree().get_nodes_in_group(Targeting.GROUP):
+		if test.call(enemy):
 			hurt(enemy, from)
 
 

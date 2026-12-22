@@ -154,6 +154,10 @@ func _exit_stairs() -> void:
 	way_out = from + Vector3(0.0, LANDING, -6.4)
 
 
+func holds(point: Vector3) -> bool:
+	return BarrowTrap.flat(to_local(point), CENTER) < RADIUS
+
+
 func floor_plan() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var middle := to_global(CENTER)
