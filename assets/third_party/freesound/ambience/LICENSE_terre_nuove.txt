@@ -33,10 +33,13 @@ amb_branch_01.ogg: ramo secco che cede
   "branch break snap crunch nice.wav" di kyles - https://freesound.org/s/452109/
 amb_branch_02.ogg: ramo secco che cede
   "BreakingTwigs.wav" di derjuli - https://freesound.org/s/824111/
+  "branch break snap crunch nice.wav" di kyles - https://freesound.org/s/452109/
 amb_branch_03.ogg: ramo secco che cede
   "BreakingTwigs.wav" di derjuli - https://freesound.org/s/824111/
+  "branch break snap crunch nice.wav" di kyles - https://freesound.org/s/452109/
 amb_branch_04.ogg: ramo secco che cede
   "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
+  "branch break snap crunch nice.wav" di kyles - https://freesound.org/s/452109/
 amb_branch_05.ogg: ramo secco che cede
   "Creaking Tree in Liwa Forest" di GirlWithSoundRecorder - https://freesound.org/s/441041/
 amb_raven_08.ogg: corvo, variazione
@@ -56,6 +59,7 @@ amb_gust_gorge_02.ogg: vento che ulula fra le rocce
   "wind_howl2_mono.wav" di swiftoid - https://freesound.org/s/117610/
 amb_gust_gorge_03.ogg: fischio basso del vento nella gola
   "ATM INT Wind Howl Cold Winter 09 (stereo).wav" di Takkyi - https://freesound.org/s/546871/
+  "wind_howl2_mono.wav" di swiftoid - https://freesound.org/s/117610/
 amb_gust_snow_01.ogg: raffica di neve sulle vette
   "Wind__Artic__Cold.wav" di cobratronik - https://freesound.org/s/117136/
 amb_gust_snow_02.ogg: raffica di neve sulle vette

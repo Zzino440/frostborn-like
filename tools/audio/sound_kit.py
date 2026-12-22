@@ -250,9 +250,10 @@ def trim_tail(x, below=46.0):
     return fade(x[:min(len(x), (last + 2) * hop)], 0.0, 0.06)
 
 
-def save(x, path: Path, lufs=-16.0, note="", q=6, lead=0.0, squeeze=False, top=0.84, tail=46.0, end=0.02):
+def save(x, path: Path, lufs=-16.0, note="", q=6, lead=0.0, squeeze=False, top=0.84, tail=46.0, end=0.02, passes=1):
     """OGG al livello chiesto. Toglie il silenzio in testa (tranne `lead` secondi) e in coda, registra le sorgenti per LICENSE.txt.
-    `end` = secondi di sfumo in fondo: allungarlo quando la coda è ancora viva lì dove il suono finisce (note, risonanze, polvere)."""
+    `end` = secondi di sfumo in fondo: allungarlo quando la coda è ancora viva lì dove il suono finisce (note, risonanze, polvere).
+    `passes` = giri del limitatore: di più per i colpi col picco altissimo, che se no restano sotto il livello dei loro vicini."""
     if squeeze:
         x = fx(level(x, -22), SQUEEZE)
     if lead is not None:
@@ -261,8 +262,13 @@ def save(x, path: Path, lufs=-16.0, note="", q=6, lead=0.0, squeeze=False, top=0
         x = trim_tail(x, tail)
     x = fade(x, 0.004, end)
     x = level(x, lufs)
-    x = level(limit(x, top), lufs)
-    x = limit(x, top)
+    best = None
+    for _ in range(passes):                   # un giro in più può anche peggiorare (il rilascio mangia il corpo): si tiene il più vicino al livello
+        x = level(limit(x, top), lufs)
+        y = limit(x, top)
+        if best is None or loudness(y) > loudness(best) + 0.1:
+            best = y
+    x = best
     for _ in range(4):                        # colpi secchi (corda dell'arco): il picco vero sta sopra quello dei campioni
         if len(x) > 12 * SR or (peak := true_peak(x)) <= 0.87:
             break

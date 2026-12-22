@@ -53,7 +53,7 @@ def events():
     far = lambda x: room(fx(x, "lowpass=f=2600"), "sala", -4)
     # lontani: stereo, li suona AmbiencePlayer come raffiche
     wide = lambda x: np.stack([x, np.roll(x, int(0.011 * SR)) * 0.92], 1)
-    out("barrow_far", 1, wide(far(place([(L(rumble(-2)), 0.0, 2), (L(stone(4.05, 0.5, -4)), 1.6, -6), (L(crumbs(2.6, -3)), 1.8, -10)], 7.0))), -23, "crollo lontano: rombo, sassi, polvere", tail=40)
+    out("barrow_far", 1, wide(far(place([(L(warm(rumble(-2), 1.2)), 0.0, 2), (L(stone(4.05, 0.5, -4)), 1.6, -6), (L(crumbs(2.6, -3)), 1.8, -10)], 7.0))), -23, "crollo lontano: rombo, sassi, polvere", tail=40)
     out("barrow_far", 2, wide(far(place([(L(fade(rec(643741, 0.0, 3.5, -7), 0.6, 1.6)), 0.2, 0), (L(fade(rec(445995, 0.0, 1.4, -9), 0.4, 0.8)), 2.6, -9)], 6.5))), -24, "lamento lontano di chi non dorme", tail=40)
     out("barrow_far", 3, wide(far(place([(L(drag(16.2, 1.2, -5, 0.3, 0.4)), 0.0, 0), (L(clunk(1, -8)), 1.5, -2)], 5.0))), -24, "una lastra che si sposta in un'altra stanza", tail=40)
     out("barrow_far", 4, wide(far(place([(L(fade(rec(732443, 2.0, 4.0, -5), 1.2, 1.8)), 0.0, 0), (L(rumble(-4)), 0.8, -2)], 7.0))), -25, "un canto di gola in fondo alla pietra", tail=40)
@@ -90,7 +90,7 @@ def props():
         (L(fade(rec(703247, 0.02, 2.4, -3), 0.01, 1.5)), 0.05, -4), (L(crumbs(2.6)), 0.7, -7)], 4.0), -13), -18, "il coperchio del sarcofago tocca terra a 0 s, rimbalza, polvere", tail=38, end=1.0)
     out("brazier_light", 0, crypt(place([(L(fade(rec(683179, 0.0, 1.6, -2), 0.02, 0.8)), 0.0, 0), (L(fade(rec(539972, 0.0, 0.7, 0, af="highpass=f=70"), 0.01, 0.4)), 0.0, -3),
         (L(fade(own("third_party/freesound/forge/forge_fire_loop.ogg", 2.0, 2.2), 0.4, 1.4)), 0.3, -8)], 2.6), -13), -18, "braciere che prende fuoco da solo", tail=40)
-    out("trap_click", 0, crypt(place([(L(stone(8.0, 0.25, -3)), 0.0, 0), (L(fade(rec(322434, 0.72, 0.4, -2), 0.002, 0.2)), 0.05, -1), (L(drag(26.5, 0.35, -1, 0.02, 0.1)), 0.0, -8)], 0.6), -14), -17, "la lastra cede e qualcosa scatta", tail=40)
+    out("trap_click", 0, crypt(place([(L(stone(8.0, 0.25, -3)), 0.0, 0), (L(fade(rec(322434, 0.72, 0.4, -2), 0.002, 0.2)), 0.05, -1), (L(drag(26.5, 0.35, -1, 0.02, 0.1)), 0.0, -8)], 0.6), -14), -17, "la lastra cede e qualcosa scatta", tail=40, passes=4)
     for i in range(2):
         w = [fade(rec(394185, 0.0, 0.42, 2 + k), 0.003, 0.2) for k in (0, 1, 2)]
         fly = [fade(rec(675821, a, 0.5, 5), 0.05, 0.2) for a in ((0.25, 1.3, 2.4) if i == 0 else (3.5, 4.8, 1.3))]
