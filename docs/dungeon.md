@@ -19,14 +19,28 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
    - *galleria*: stretta e a gomito, coi morti dietro l'angolo;
    - *sala dei pilastri*: guardie, un arciere in fondo (dal secondo tumulo), chi porta l'ascia, posto per ripararsi;
    - *corridoio delle trappole*: lastre che cedono, dardi dal muro, asce a pendolo; *corridoio del fuoco*: griglie che avvampano a turno. Tutto si vede prima di scattare, toglie il 17% della vita e colpisce anche i nemici, pure quelli che arrivano dalla stanza prima: attirarli lì conviene;
-   - *sala dell'enigma*: tre pilastri con lupo, corvo, serpente da girare; la risposta è incisa sui muri; la grata si apre;
+   - *sala dell'enigma*: tre pilastri con lupo, corvo, serpente da girare; la risposta è incisa sui muri, e la sbarra della porta si ritira;
    - *stanza dei vasi*: urne che si rompono passandoci contro, un baule;
    - *stanza nascosta* (nella catacomba e nella stanza dei vasi): un muro crepato da sfondare, dietro un braciere e un baule (sulla minimappa compare solo a muro caduto).
 4. **La porta ad anelli**: tre anelli con lupo, corvo, serpente; da vicino si tocca un anello e gira. La risposta sta su tre lastre viste lungo la strada, quelle lette restano segnate in basso; dopo tre giri a vuoto i segni si accendono da soli.
-5. **La sala del re**: rotonda, quattro pilastri. A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, il coperchio cade, il re si alza. La grata si chiude alle spalle.
+5. **La sala del re**: rotonda, quattro pilastri. A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, il coperchio cade, il re si alza. Una grata cade alle spalle.
 6. **Dopo**: dal pavimento sale lo scrigno del re e, la prima volta, la pietra del canto; il muro in fondo si abbassa e la scala riporta fuori. Si riapre anche la grata alle spalle: si può tornare a prendere quello che si è lasciato.
 
-Fra una stanza e l'altra c'è una **grata**: si apre quando non si muove più niente (o quando l'enigma è risolto); i corridoi non ce l'hanno.
+## Le porte
+
+Indicazione dell'utente del 2026-12-22: stanze e porte, e finché una porta è chiusa di là non si sa cosa c'è. All'uscita di **ogni** stanza (corridoi, cripte e piani del senza fondo compresi) c'è una porta di quercia ferrata; dall'anticamera al re resta la porta ad anelli. La grata c'è solo dove serve non scappare: cade alle spalle nella sala del re.
+
+- **Chiusa, oltre non c'è niente**: la stanza dopo non si vede, non si muove, non sta sulla minimappa, i suoi nemici non si agganciano, le sue trappole tacciono.
+- **Tre momenti**: *sbarrata* (la stanza non è finita: sbarra al suo posto, segno spento, la prima volta un avviso dice perché) → *pronta* (la sbarra si ritira da sola, il segno si accende) → *aperta*. **Aprire è un gesto del giocatore**: pulsante «Apri», 1,2 s, polvere e fiato freddo, poi i fuochi di là prendono dal più vicino al più lontano. Nei corridoi la porta è pronta da subito.
+- **Niente colpi a tradimento**: chi sta di là si muove solo a battenti fermi e dopo 0,8 s.
+- **Il segno** sulla porta dice una cosa vera di quello che c'è dietro, mai tutto: teschio (morti), ascia (chi la porta), lama appesa (dardi), fiamme, occhio (enigma), bracciale spezzato (un baule), corona (il re è vicino), mano aperta (niente si muove). Uno su otto è grattato via e non si legge, uno su quattro nelle camerette. In più un filo di luce sotto e, da vicino, un rumore smorzato.
+- Aperta resta aperta; tornando indietro le stanze si riaccendono.
+
+## Le camerette
+
+Su certi muri est e ovest (catacomba, pilastri, enigma, vasi) può esserci una **porta di lato**, sempre facoltativa: c'è 6 volte su 10 dove la pianta la prevede, al massimo due per discesa, una nelle cripte. Dietro, a caso: un baule (28%), un agguato (20%), tutti e due (27%), ossa con una frase graffiata che dice come combatte chi sta in fondo (17%), una lastra che ridà il 30% della vita una volta sola (8%, una per discesa: è l'unica vita che non viene da cibo e cure). L'agguato conta fra i nemici della stanza solo da quando si apre, quindi la strada avanti non dipende mai da lì. Il bottino non è in più: [balance.md](balance.md) → «Camerette».
+
+## Morire, uscire, tornare
 
 Morire dentro: si torna a casa, la porta resta aperta (niente sigillo nuovo). Chiudere il gioco dentro: la discesa non si salva, ci si ritrova davanti alla porta con lo zaino com'era; lo dice la modale prima di entrare. Lì davanti «Torna» non c'è: riporterebbe dentro una discesa nuova senza passare dalla porta.
 
@@ -59,23 +73,72 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 
 - **Una stanza è un testo**: `game/world/barrow/rooms/room_*.tscn` porta solo `plan`, un carattere = 2 m, nord in alto (legenda in testa a `barrow_room.gd`). `build` cuce i pezzi del kit in due mesh, mette collisioni, torce e segnaposti; `barrow.gd` li riempie. Stanza nuova: un file nuovo, poi nel mazzo di `data/barrows/barrow_*.tres`; `test_barrow.gd` controlla che si arrivi dappertutto.
 - **Tutto viene da un numero** (`Barrow.seed_value`): lo stesso numero rifà la stessa discesa.
-- **Il kit** (`assets/environment/barrow/barrow_kit_model_v01.glb`, 48 pezzi, 22.678 tris) nasce da `tools/blender/make_barrow_kit.py`; segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`. Nei colori dei vertici: luce nella fessura, tinta del blocco, terra, e come si comporta davanti al PG.
-- **La luce** sta nello shader della pietra (`barrow_stone.gdshader`): otto torce passate dalla mappa, un alone attorno al PG, e i muri fra la camera e il PG che si abbassano da soli. Preset «E · tumulo» in `ambience.gd`.
+- **Il kit** (`assets/environment/barrow/barrow_kit_model_v02.glb`, 102 pezzi, più torcia e statua con un modello loro): vedi «Il kit» qui sotto. Segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`.
+- **La luce** è cotta quando si monta il tumulo e letta dallo shader della pietra (`barrow_stone.gdshader`): vedi «Come è fatta la luce». I muri fra la camera e il PG si abbassano da soli. Preset «E · tumulo» in `ambience.gd`.
 - **Aspetto di un tumulo** (`BarrowData` → Aspetto): due tinte di pietra e il colore del fuoco; `BarrowKit.dress` le mette nei materiali prima di montare le stanze.
-- **Ossa**: fino a tre mucchi per stanza lungo i muri (il modello delle rovine, un `MultiMesh`), mai accanto a trappole e porte (`KEEP_CLEAR`).
-- **Luci vere**: due che seguono il PG e il fuoco più vicino, più una nella sala quando sale il baule del re (`BarrowKit.lamp`, senza ombre).
-- **Tornare indietro**: si può fino alla scala; restano accese la stanza in cui si è, quella prima e quella dopo se è aperta (le altre non hanno nemmeno il pavimento).
-- **Nessuno fuori portata**: la grata aspetta che cadano tutti, quindi chi dorme in una nicchia esce solo verso la stanza (mai verso la porta) e chi finisce oltre i muri torna al suo posto (`Barrow._call_back_strays`, `BarrowRoom.holds`).
+- **Arredo** (`barrow_decor.gd`): lungo i muri e negli angoli, da una lista pesata per tumulo (`BarrowData.dressing`, quantità `clutter`), con un caso suo che non sposta nemici e bottino. Mai su trappole, porte, bottino, steli, arrivo e corsia centrale; senza collisioni; cucito nelle mesh della stanza. Pavimenti e muri diversi ogni tanto: `floors` e `walls`. Un pezzo che manca nel kit si salta (`BarrowKit.has_piece`).
+- **Luci vere**: due, senza ombre, solo per chi cammina (PG e nemici), prese dalla luce cotta e dal fuoco più vicino; più una nella sala quando sale il baule del re (`BarrowKit.lamp`).
+- **Tornare indietro**: si può fino alla scala; le porte restano aperte. Pavimento e muri ci sono sempre, anche delle stanze spente (nessuno può cadere).
+- **Nessuno fuori portata**: la porta aspetta che cadano tutti, quindi chi dorme in una nicchia esce solo verso la stanza (mai verso la porta) e chi finisce oltre i muri torna al suo posto (`Barrow._call_back_strays`, `BarrowRoom.holds`).
 - **Minimappa**: la pianta delle stanze viste (`Barrow.floor_plan`), niente ripresa dall'alto.
 - **Trappole**: `BarrowTrap` e figli; **porta ad anelli**: `RingDoor` + `game/ui/barrow/ring_door_view.tscn`; **senza fondo**: `BarrowDepths`; **sigilli e porte aperte**: `BarrowLog`; **prove**: `BarrowTrials`.
-- Si vedono e vivono solo la stanza in cui si è, quella prima e quella dopo se è aperta: 70–105 draw call con l'HUD, 80–310 mila primitive.
+- **Porte** (`BarrowDoor`, `Barrow.doors`: una per stanza, `null` dove c'è la porta ad anelli): `unbar()`, `open()`, segnali `opening` (si comincia a vedere) e `opened` (si passa); il pulsante è un `Interactable` con `push` (mani sul legno). Segni: `tools/barrow_signs.py porte`. Se il kit ha `door_left`, `door_right`, `door_bar` li usa, altrimenti assi fatte dal codice. Il passaggio dietro la porta chiusa è coperto da un tetto nero (`BarrowRoom._veil`), alto quanto le cime dei muri del kit; va via 0,45 s dopo la spinta, quando i battenti sono già aperti di un po'.
+- **Camerette** (`BarrowSide`): nella pianta `G` = porta, `+` pavimento, `&` posto di quello che c'è dentro; `with_side` spento = muro pieno.
+- **Cosa si vede e vive** (`Barrow._show_rooms` → `BarrowRoom.set_awake`): la stanza in cui si è, più la vicina se la porta è aperta e il PG le è abbastanza vicino perché entri nell'inquadratura (12 m verso nord, 7 verso la camera). Una stanza spenta esce anche dai gruppi (bersagli, contenitori, minimappa). Misure in finestra senza HUD, prima del kit nuovo: 60–127 draw call, 155–275 mila primitive (i massimi con una porta aperta: sopra il tetto di 110 e 260 mila, da riportare sotto col kit e la luce nuovi). Sul telefono: da misurare.
+
+## Il kit (v02, 2026-12-22, da approvare)
+
+Fatto con Blender senza finestra, tranne **torcia e statua**, che vengono da Meshy (`barrow_torch_base_model_v01`, `barrow_statue_base_model_v01`, note nei `.txt` accanto; `tools/blender/barrow_meshy_piece.py` dà loro misure e colori dei vertici del kit). `BarrowKit.MODELS`: a pari nome vale l'ultimo, quindi `statue` del kit v02 non si usa più. Rifare il kit:
+
+1. `python3 -I tools/barrow_props_atlas.py assets/environment/barrow` — l'atlante degli arredi (16 materiali dipinti coi numeri, 1024 px, colore + altezza e normali).
+2. `blender --background --factory-startup --python tools/blender/make_barrow_kit.py -- assets/environment/barrow/barrow_kit_model_v02.glb` — i pezzi (codice in `tools/blender/barrow_kit/`: `doors`, `shell`, `works`, `props`; stampa i triangoli di ognuno).
+3. Guardarli con la camera e le torce del gioco, anche senza importarli: `tools/godot/barrow_kit_shot.gd` (uso in testa al file; la luce la cuoce `BarrowLight` come in gioco).
+
+**Materiali**: la pietra non ha UV e la trama la proietta lo shader; chi ha le UV pesca dall'atlante (`barrow_prop_material.tres`, stesso shader con `atlas = true`). Il materiale giusto lo dà `BarrowKit.material_for(nome)`; `BarrowRoom.add_piece` cuce ogni pezzo nella mesh del suo materiale: gli arredi di una stanza costano **una** draw call in più, quanti che siano.
+
+**Colori dei vertici**: R luce che arriva (ombra d'angolo cotta a raggi) · G tinta, uguale su tutta la superficie · B terra; negli arredi, **brace** che fa luce da sé · A davanti al PG: 1 si abbassa, 0,5 resta, 0 sparisce.
+
+**Origine**: a terra. *Muro* = sul filo del muro, guarda +Z di Godot, stesso giro dei muri. *Angolo* = nell'angolo di fondo a sinistra della stanza (gradi 0); in quello a destra −90. *Centro* = in mezzo al pezzo.
+
+| Dove | Pezzi (triangoli) |
+|---|---|
+| Porta | `door_frame` 3.758 (vano 2,0 × 2,3 m) · `door_left`, `door_right` 1.312 (origine sul cardine, a x = −1 e +1; stanno bene 0,1 m davanti al centro del portale) · `door_bar` 300 (origine al centro, larga 1,9) |
+| Muri da 2 m | `wall_0`–`wall_2` ~600 · `wall_boulder` 754 (massi) · `wall_buttress` 1.288 (speroni) · `wall_fallen` 970 (crollo con la terra: niente torce né fregi sopra) · `wall_half` 310 · `niche` 566 · `shelves` 830 · `wall_corner` 112 (angolo: riempie la cima fra due muri) |
+| Bordo verso la camera | `ledge` 214 · `rock_edge` 166 (senza filo di pietre) · `rock_edge_corner` 72 (angolo di fondo a destra 180, a sinistra 90) |
+| Pavimento 2 × 2 m | `floor_0`–`floor_3` ~240 · `floor_path_0/1` ~190 (consumato, per il passaggio) · `floor_slab` 178 · `floor_broken_0/1` ~390 (terra e ghiaia) · `floor_ember` 258 con `ember_cracks` 228 (stesso posto e stesso giro) · `floor_pool` 310 con `puddle` o `ice_sheet` (scala 0,78, y −0,06) · `floor_drain` 286 con `floor_bars` 60 (ferro). I lati fanno tutti la stessa esse: si possono girare di 90° come si vuole |
+| Tutti | `offering_table`, `bench`, `carved_post` 284, `coffin_closed` 320, `coffin_open` 774, `urn_heap` 760, `standing_stone` 664, `standing_stone_fallen` 290, `rubble` 252 (centro) · `weapon_rack` 520, `shield_broken` 186, `banner` 104, `rubble_slope` 474 (muro) · `cobweb` 252 (angolo) |
+| Cacciatore | `bone_heap`, `antler_heap`, `pelt` 168, `toadstools` 504 (centro) · `antlers` 404, `roots_floor` 456, `roots_0/1` (muro) |
+| Fabbro | `anvil` 340, `slag_heap` 201, `crucible` 276, `ingots` 308, `chain_lamp` 688 (appeso: coppa a 1,9 m) (centro) · `chain` 380 (muro, ferro) |
+| Gelido | `ice_spikes` 188, `ice_block` 174, `ice_sheet` 64 (centro) · `icicles` 264 (muro) |
+| Senza Nome | `skull_pile`, `candles` (fiamma a y 0,36), `puddle` 70 (centro) · `statue` 2.088 (alta 2,75 m, piede 1,2 × 1,06 m, guarda +Z: spalle al muro a 0,75 m) |
+| Sala del re | `sarcophagus` 1.824 e `lid` 464 (il re scolpito; stesse misure di prima) · `king_headwall` 1.976 (al posto di un muro da 2 m: scende con lui) · `king_tusk` 240 (zanna ai lati) |
+| Gioco | porta ad anelli, grata, braciere e `coals` (brace vera), `torch` 1.262 (muro; ferro e legna, materiale suo `barrow_torch_material.tres`, piastra a 1,15 m, legna che arde a 2,45 m), urne, trappole, stele, `turnstone`: nomi, origini e misure della v01 |
+
+**Peso**: le stanze vere stanno fra 18 e 40 mila triangoli di pietra; una di 9 × 8 caselle sta sui 42 mila. Gli arredi ne aggiungono 4–8 mila.
+
+**Bordo della stanza**: la roccia scende e si perde nel nero su tutti i lati. Per questo il tetto nero (`BarrowRoom._cap`) verso la camera sta sotto il pavimento, e le cime dei muri davanti al PG spariscono invece di abbassarsi. La roccia dietro il muro a nord sta bassa per tutta la fila: a porta aperta non taglia il pavimento della stanza dopo.
+
+**Passando la porta**: muro a nord, portale e torce si abbassano **interi** quando il PG è sulla soglia (`BarrowRoom.pinned`, `SINK`: UV2 porta il punto del muro). Vertice per vertice le pietre si stiravano in punte e il PG spariva dietro. I muri di lato scendono a rampa. Ogni nicchia ha un lumino ai piedi: col muro abbassato chi dorme non sembra appeso nel vuoto. Le pozze hanno il giro di pietre diverso una dall'altra (`_uneven`).
+
+## Come è fatta la luce (2026-12-22)
+- **Cotta in due mappe viste dall'alto** (`barrow_light.gd`, 0,5 m per punto, un compito per stanza sui fili di lavoro): nella prima quanta luce arriva in basso e sui muri, l'ombra d'angolo e quanto si vede; nella seconda da che parte viene, luna, candele e umido. Torce e candele quindi non costano niente per fotogramma, quante che siano. Montare un tumulo passa da circa 155 a 295 ms (PC, senza finestra).
+- **Le torce comandano**: chiazza larga ai loro piedi, alone tondo sul muro dietro (lo shader toglie luce salendo e scendendo dal fuoco) con la pietra presa di taglio, e buio fra una e l'altra: l'ambiente è basso apposta. Luce e fiamma tremano insieme, con lo stesso conto nei due shader, diverso per posto. Stanno **ai lati della porta** e poi a ritmo lungo i muri: una stanza nuova fa lo stesso (`TXT`).
+- **Due fuochi per tumulo**: `BarrowData.torch` dall'ingresso alla porta ad anelli, `fire` nella sala del re e nei segni accesi. Il cambio è una riga (`king_from`) nello shader, non costa niente. Cacciatore, Fabbro e Gelido hanno torce ambra; la sala del Gelido brucia azzurra; il Senza Nome è verde pallido ovunque (niente `torch`).
+- **Misure con le torce nuove** (stanza ferma, senza HUD): 31–83 draw call, 83–167 mila primitive.
+- **Fuochi vivi**: al massimo tre alla volta (trappole, bracieri mentre prendono); un braciere acceso entra poi nella mappa.
+- **Porte**: `room.light_up_from(punto, secondi)` accende la stanza a onda dal punto (la porta) in fuori. Si parte dal **nero**: finché l'onda non arriva non si vedono pietra, luna, segni, fiamme (`wake` negli shader di pietra, segni e aria: `BarrowKit.waking`), né corpi, bauli e fili di luce sotto le porte (`_unlit`, nascosti e poi mostrati). L'onda è del nodo che tiene le stanze, non della stanza: corre anche mentre di là è ancora tutto fermo, e muore con le stanze se si scende di un piano. `room.dim()` la rimette al buio.
+- **Cosa si cuoce**: solo i fuochi fermi (`steady`) e scoperti. Quelli che stanno prendendo aspettano di aver finito, quelli delle trappole restano vivi sempre, quelli dietro un muro crepato o la porta di una cameretta non illuminano niente finché sono chiusi (`covers`).
+- **Aria** (`barrow_air.gd` e `.gdshader`): fiamme, aloni, scintille, polvere, gocce, neve e raggi di luna in una sola draw call per stanza, mossi dallo shader; stanza nascosta = costo zero. Bruma bassa, umido, muschio, fuliggine, brina e luccichii stanno nello shader della pietra, senza strati trasparenti.
+- **Aspetto di ogni tumulo**: gruppo «Aspetto» di `BarrowData` (`data/barrows/`, `data/crypts/`): Cacciatore terra, radici e luna; Fabbro fuliggine, crepe di brace e scintille; Gelido ghiaccio e brina; Senza Nome acqua nera e candele.
+- **Ombre a terra**: macchie morbide sotto chi cammina, orientate dal fuoco (una draw call). Le ombre del sole nei tumuli sono spente.
+- Foto e misure: `tools/godot/barrow_shot.gd` (`--dawn` stanza che si accende, `--bench` tempo di un fotogramma). Prova: `test_barrow_light.gd`. Numeri: `docs/optimization.md` → «Tumuli».
 
 ## Cripte (2026-12-22)
 
 Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto che ha ancora il suo nome. Codice `game/world/crypt/`, dati `data/crypts/`.
 
 - **Dove**: la scala è un luogo unico della terra (`CryptEntrance`, scelta da `CryptLog`): mai alla prima visita, sempre alla seconda, poi circa 6 volte su 10. Sotto, la cripta si costruisce a 400 m nella stessa mappa: morire, uscire e salvare seguono le regole della terra, e risalendo fuori non è cambiato niente.
-- **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si apre la scala.
+- **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si toglie la sbarra alla porta in fondo, dietro cui c'è la scala.
 - **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza; ogni tanto una cosa per la casa.
 - Dentro la nebbia è spenta (`ambience`): attorno alle stanze è nero. Prova: `test_crypts.gd`.
 
@@ -83,11 +146,13 @@ Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto 
 
 | Decisione | Scelta | Perché | Scartato |
 |---|---|---|---|
+| Porte | una vera a ogni stanza, la apre il giocatore; oltre non esiste niente | mistero (indicazione dell'utente) e metà della scena spenta | grate da cui si vede di là, porte che si aprono da sole |
+| Camerette | facoltative, bottino spostato dal baule in fondo | una scelta vera senza gonfiare le rese | bauli in più |
 | Pianta | stanze fatte a mano, montate a caso | ogni stanza è curata, il giro cambia | tutto generato (stanze anonime), pianta fissa (la seconda volta annoia) |
 | Chiave | sigilli dai nemici forti, tre poi uno | ogni uscita ha un bersaglio, nessuna attesa | chiave a tempo, moneta |
 | Enigmi | uno a tumulo, 20–40 s, risposta sempre visibile | respiro fra due combattimenti, giocabile col pollice | enigmi lunghi o a tempo |
 | Uscita | scorciatoia dalla sala del re | non si rifà la strada a vuoto | tornare indietro a piedi |
-| Luce | torce e bracieri dentro gli shader, due luci vere che seguono il PG, una sul baule del re | il telefono | luci vere per ogni torcia |
+| Luce | torce e bracieri cotti in due mappe lette dallo shader, due luci vere per chi cammina, una sul baule del re | il telefono | luci vere per ogni torcia |
 
 ## Da decidere con l'utente
 

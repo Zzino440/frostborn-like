@@ -1,7 +1,9 @@
 extends SceneTree
 ## Fotografa le stanze di un tumulo col PG e la camera del gioco, senza caricare la base (docs/dungeon.md → «Come è fatto»).
 ## Uso: godot --path . --resolution 1280x720 --script tools/godot/barrow_shot.gd -- --place=hunter --out=<cartella> [--seed=5]
-## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi). Stampa draw call e primitive.
+## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--at=door|side] (davanti alla porta
+## d'uscita o a quella della cameretta) [--ready] (sbarra tolta) [--open=N] (porta aperta e fotografata dopo N fotogrammi).
+## [--z=-2] (nella sala del re, metri a sud del centro) [--dawn] (stanza che si sta accendendo) [--bench] (tempo medio di un fotogramma). Stampa draw call e primitive.
 
 const SET := ["helmet", "coat", "bracers", "trousers", "boots"]
 
@@ -44,25 +46,44 @@ func _run() -> void:
 	for i in map.rooms.size():
 		var room = map.rooms[i]
 		var called: String = "Hall" if room == map.hall else String(room.scene_file_path.get_file().get_basename()).trim_prefix("room_")
-		if asked.only and not Array(asked.only.to_lower().split(",")).any(func(part: String) -> bool: return called.to_lower().contains(part)):
+		if asked.only and not Array(asked.only.to_lower().split(",")).any(func(part: String) -> bool: return called == "Hall" if part == "hall" else called.to_lower().contains(part)):
 			continue
 		for k in i:
-			if map.gates[k]:
-				map.gates[k].open(true)
+			if map.doors[k]:
+				map.doors[k].open(true)
 		map.here = i
 		map._show_rooms()
 		if room == map.hall:
-			player.global_position = room.to_global(room.CENTER + Vector3(0.0, 0.1, 3.5 if asked.has("wake") else 7.0))
+			player.global_position = room.to_global(room.CENTER + Vector3(0.0, 0.1, float(asked.z) if asked.has("z") else 3.5 if asked.has("wake") else 7.0))
 		else:
 			player.global_position = room.to_global(_spot(room)) + Vector3.UP * 0.1
 			for enemy in room.enemies:
 				if is_instance_valid(enemy):
 					enemy.set_physics_process(false)
+			var door = room.side.door if asked.get("at") == "side" and room.side else map.doors[i] if asked.get("at") == "door" else null
+			if door:
+				player.global_position = door.global_position + door.global_basis.z * 1.9 + Vector3.UP * 0.1
+				player.visual.global_rotation.y = door.global_rotation.y
+				if asked.has("ready") or asked.has("open"):
+					door.unbar(true)
+				if asked.has("open"):
+					for n in 4:
+						await process_frame
+					door.open()
 		camera.call(&"snap")
-		for n in 70 if room == map.hall and asked.has("wake") else 14:
+		if asked.has("dawn"):              # la stanza a metà del suo risveglio, come quando si apre la porta
+			room.light_up_from(room.global_position, 2.6)
+		for n in 70 if room == map.hall and asked.has("wake") else int(asked.get("open", 30)):
 			await process_frame
 		var file := "%s/%s_%d_%s.png" % [asked.out, asked.place, i, called]
 		root.get_texture().get_image().save_png(file)
+		if asked.has("bench"):             # tempo medio di un fotogramma col renderer del momento (senza limite di FPS)
+			Engine.max_fps = 0
+			var begun := Time.get_ticks_usec()
+			var work := _cpu()
+			for n in 24:
+				await process_frame
+			print("TEMPO %s: %.0f ms a fotogramma, %.0f ms di CPU" % [called, (Time.get_ticks_usec() - begun) / 24000.0, (_cpu() - work) / 24.0])
 		print("FOTO %s: %d draw call, %d primitive" % [file.get_file(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()
@@ -81,3 +102,12 @@ func _spot(room) -> Vector3:
 		if room.cells[cell] == "." and (best == Vector2i.ZERO or Vector2(cell).distance_to(want) < Vector2(best).distance_to(want)):
 			best = cell
 	return room.at(best)
+
+
+## Millisecondi di CPU spesi finora da questo processo, tutti i fili (Linux): col renderer software è il costo del disegno, e non
+## cambia se la macchina sta facendo altro.
+func _cpu() -> float:
+	var out: Array = []
+	OS.execute("cat", ["/proc/%d/stat" % OS.get_process_id()], out)
+	var parts: PackedStringArray = String(out[0]).get_slice(") ", 1).split(" ")
+	return (int(parts[11]) + int(parts[12])) * 10.0

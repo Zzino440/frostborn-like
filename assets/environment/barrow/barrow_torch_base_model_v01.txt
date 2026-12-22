@@ -1,0 +1,9 @@
+origine: art/concept/environment/barrow/barrow_torch_base_concept_v01.png
+forma: Meshy image-to-3d, smart topology quad, target 420 facce (10 crediti), task 01a29dcc-ded2-7601-9ea2-069e91bbaa9c
+colore: Meshy retexture PBR 2k dall'immagine del concept (10 crediti), task 01a29dd5-7e20-75ed-abfe-1ebc9defee2e
+finitura: tools/blender/barrow_meshy_piece.py torch (misure, ombra d'angolo e brace nei colori dei vertici, texture a 512: colore +
+  altezza letta dal chiaroscuro, normali rinforzate x3)
+risultato: 1.262 tris (non decimata: la gabbia si rompe, e in una stanza ce ne sono 4-9), 0,57 x 0,86 x 1,30 m (largo x fondo x alto)
+posto: origine a terra sul filo del muro, guarda +Z; piastra a 1,15 m, cima della legna a 2,45 m, centro della gabbia a 0,58 m dal muro
+materiale: game/world/barrow/barrow_torch_material.tres (shader della pietra con atlas = true); la fiamma la mette la stanza
+stato: candidato, DA APPROVARE dall'utente (2026-12-22)

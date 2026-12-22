@@ -234,6 +234,23 @@ Misura con la sonda `scatti` (`FRESCO=1 bash tools/godot/probe_android.sh vk sca
 - Anche senza nebbia il bordo resta più caro del centro (15,9 contro 15,3): si vede più terreno e più roba.
 - Leve rimaste, tutte visibili → decide l'utente: nebbia del bordo diversa (dentro lo shader del terreno, senza strati trasparenti), risoluzione 3D della qualità Media un filo più bassa.
 
+## Tumuli (2026-12-22, su PC, **mai misurati sul telefono**)
+Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive nella stanza peggiore. Stesse stanze, stesso seme, kit v02:
+
+| Stanza | Prima (draw / primitive) | Dopo |
+|---|---|---|
+| Gelido, sala dei pilastri | 181 / 415.180 | 73 / 139.219 |
+| Gelido, galleria | 97 / 344.480 | 38 / 130.690 |
+| Gelido, corridoio di fuoco | 104 / 163.540 | 36 / 75.924 |
+| Gelido, sala del re | 51 / 190.284 | 31 / 111.978 |
+| Cacciatore, urne | 128 / 300.438 | 66 / 148.444 |
+| Senza Nome, sala dei pilastri (la peggiore di oggi) | non misurata | 77 / 149.320 |
+
+- **CPU per fotogramma col renderer software** (il disegno lo fa la CPU: dice se costa meno, non quanti FPS): Gelido, pilastri 1.798 → 1.294 ms, corridoio di fuoco 1.210 → 878, anticamera 1.609 → 1.131 (circa -28%).
+- **Cosa ha fatto guadagnare**: via le ombre del sole (nei tumuli non si vedevano, ridisegnavano tutto); luce cotta; aria e fasce in un MultiMesh.
+- **Vale per tutto il gioco**: ogni nemico portava sempre addosso il lampo del colpo, trasparente, e si disegnava due volte. Ora `enemy.gd` lo mette solo mentre si vede: sala dei pilastri del Senza Nome da 119 a 77 draw call.
+- **60 FPS nei tumuli** (Impostazioni, acceso di base): sottoterra il limite passa a 60 e torna quello scelto quando si esce (`Settings.set_underground`). Che il telefono li tenga è da misurare.
+
 ## Da decidere
 
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.

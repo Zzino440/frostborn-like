@@ -4,8 +4,8 @@
 
 [node name="RoomFireCorridor" type="Node3D"]
 script = ExtResource("1")
-plan = "###X##
-T.o..#
+plan = "##TXT#
+#.o..#
 #vvvvT
 #....#
 V.d..#

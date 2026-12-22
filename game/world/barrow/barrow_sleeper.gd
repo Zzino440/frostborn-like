@@ -25,7 +25,7 @@ func _ready() -> void:
 	_enemy.set_physics_process(false)
 	var health := Health.of(_enemy)
 	health.damaged.connect(func(_amount: float, _from: Vector3) -> void: wake())
-	_sleep.call_deferred()
+	_sleep()                               # subito: la stanza spenta si ricorda chi era bersaglio
 
 
 func _sleep() -> void:
@@ -37,7 +37,7 @@ func _sleep() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if awake:
+	if awake or not _enemy.get_parent().can_process():       # oltre una porta chiusa non sente niente
 		return
 	if _player == null:
 		_player = get_tree().get_first_node_in_group(&"player")

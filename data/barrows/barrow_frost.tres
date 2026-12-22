@@ -26,9 +26,49 @@ place = &"place_barrow_frost"
 king = ExtResource("3")
 deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 rooms = 4
-stone_dark = Color(0.33, 0.4, 0.47, 1)
-stone_light = Color(0.52, 0.6, 0.67, 1)
-fire = Color(0.4, 0.72, 1.0, 1)
+stone_dark = Color(0.33, 0.37, 0.41, 1)
+stone_light = Color(0.48, 0.52, 0.56, 1)
+fire = Color(0.38, 0.7, 1.0, 1)
+torch = Color(1, 0.56, 0.24, 1)
+ambient = Color(0.19, 0.25, 0.35, 1)
+mist = 0.35
+mist_color = Color(0.72, 0.84, 1, 1)
+damp = 0.3
+cover_color = Color(0.62, 0.7, 0.78, 1)
+cover = 0.4
+shafts = 1.6
+shaft_color = Color(0.66, 0.84, 1, 1)
+embers = 0.15
+drips = 1
+snow = 36
+roots = 0.0
+glitter = 1.0
+clutter = 0.55
+floors = Dictionary[StringName, float]({
+&"floor_broken_0": 0.07,
+&"floor_pool": 0.07,
+&"floor_slab": 0.1
+})
+walls = Dictionary[StringName, float]({
+&"wall_boulder": 0.25,
+&"wall_buttress": 0.1,
+&"wall_fallen": 0.05
+})
+dressing = Dictionary[StringName, float]({
+&"ice_sheet": 2.0,
+&"ice_block": 2.0,
+&"ice_spikes": 4.0,
+&"icicles": 3.0,
+&"bone_heap": 1.5,
+&"shield_broken": 1.0,
+&"coffin_closed": 1.0,
+&"standing_stone": 1.5,
+&"rubble_slope": 1.0,
+&"rubble": 1.0,
+&"banner": 1.0,
+&"skull_pile": 0.7,
+&"urn_heap": 0.7
+})
 sleepers = Array[PackedScene]([ExtResource("11"), ExtResource("12")])
 guards = Array[PackedScene]([ExtResource("13"), ExtResource("12")])
 archer = ExtResource("14")

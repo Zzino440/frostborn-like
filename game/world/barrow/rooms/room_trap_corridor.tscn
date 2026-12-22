@@ -4,7 +4,7 @@
 
 [node name="RoomTrapCorridor" type="Node3D"]
 script = ExtResource("1")
-plan = "##X##
+plan = "#TXT#
 #...#
 Tvvv#
 #...#

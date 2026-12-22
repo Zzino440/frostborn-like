@@ -29,8 +29,10 @@ var _started := false
 func build(seed_value: int, _mirrored := false) -> void:
 	_rng.seed = seed_value
 	corridor = true
+	add_child(air)
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_prop.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
 	body.name = "Body"
 	body.set_meta(&"surface", &"stone")
@@ -49,8 +51,10 @@ func build(seed_value: int, _mirrored := false) -> void:
 	_furnish_hall()
 	add_ascent(CENTER + Vector3(0.0, 0.0, -RADIUS))      # dietro il muro in fondo
 	_sew_black()
+	_sew_bands()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
+	_finish(_prop, BarrowKit.PROP, "Props")
 	_block(CENTER + Vector3.DOWN, Vector3(RADIUS * 2.0 + 8.0, 1.0, RADIUS * 2.0 + 14.0))
 	_block(Vector3(-2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))
 	_block(Vector3(2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))
@@ -63,7 +67,7 @@ func _side(angle: float, door: bool) -> void:
 	var turn := rad_to_deg(angle) + 180.0
 	var low := out.z > 0.42
 	if door:
-		_back_wall = BarrowKit.piece("wall_1")
+		_back_wall = BarrowKit.piece("king_headwall")
 		_back_wall.layers = 2
 		add_child(_back_wall)
 		_back_wall.position = where
@@ -75,11 +79,11 @@ func _side(angle: float, door: bool) -> void:
 		add_piece(shape, where, turn)
 		if shape != "niche" and _rng.randf() < 0.3:
 			add_piece("frieze", where, turn)
-			_carve(BarrowKit.BAND, Vector2(1.8, 0.45), where - out * 0.115 + Vector3.UP * 1.5, turn)
+			_carve(Vector2(1.8, 0.45), where - out * 0.115 + Vector3.UP * 1.5, turn)
 	if not door:
 		_dark(angle, 0.2, 0.5)                 # il pavimento che sporge dal cerchio
 		if not low:
-			_dark(angle, 2.55, 1.0)            # la cima della roccia, che si abbassa col muro
+			_dark(angle, 2.3, 1.0)            # la cima della roccia, che si abbassa col muro
 	var wall := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(CELL + 0.3, 3.0, 1.4)
@@ -90,19 +94,23 @@ func _side(angle: float, door: bool) -> void:
 		_back_shape = wall
 
 
-## Fuori dal cerchio è tutto nero: uno spicchio d'anello per lato, a questa altezza. `cut` = alfa dei vertici (barrow_stone.gdshader).
+## Fuori dal cerchio è terra che si perde nel buio: uno spicchio d'anello per lato, a questa altezza. `cut` = alfa dei vertici (barrow_stone.gdshader).
 func _dark(angle: float, height: float, cut: float) -> void:
 	var half := TAU / SIDES * 0.52
 	var from := Vector3(sin(angle - half), 0.0, cos(angle - half))
 	var to := Vector3(sin(angle + half), 0.0, cos(angle + half))
 	var near := RADIUS + 0.36
 	var far := RADIUS + 5.0
+	var most := RADIUS + 1.9               # verso sud si ferma alla porta: oltre c'è il pavimento dell'anticamera
+	var far_from := from * minf(far, most / maxf(from.z, 0.01))
+	var far_to := to * minf(far, most / maxf(to.z, 0.01))
 	var up := CENTER + Vector3.UP * height
 	_black.set_normal(Vector3.UP)
-	_black.set_color(Color(0, 0, 0, cut))
-	for v: Vector3 in [from * near, to * near, to * far, from * near, to * far, from * far]:
+	_black.set_color(Color(1, 0.4, 1, cut))
+	_black.set_uv(Vector2(0, 1))
+	for v: Vector3 in [from * near, to * near, far_to, from * near, far_to, far_from]:
 		_black.add_vertex(up + v)
-	for v: Vector3 in [from * near, to * far, to * near, from * near, from * far, to * far]:
+	for v: Vector3 in [from * near, far_to, to * near, from * near, far_from, far_to]:
 		_black.add_vertex(up + v)
 
 
@@ -116,11 +124,16 @@ func _furnish_hall() -> void:
 		add_piece("brazier", c)
 		add_piece("coals", c)
 		_block(c, Vector3(0.7, 1.2, 0.7))
-		add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(0.85, 1.25))
-		flames[-1].set_instance_shader_parameter(&"intensity", 0.0)
+		add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.15, 1.5), BarrowKit.fire)
 	add_piece("sarcophagus", COFFIN)
 	for side in [-1.0, 1.0]:       # il sarcofago aperto si aggira: due scatole basse lasciano uscire il re
 		_block(COFFIN + Vector3(0.66 * side, 0.0, 0.0), Vector3(0.24, 1.6, 2.6))
+	for side: float in [-1.0, 1.0]:       # due zanne attorno alla testa del re, due figure di pietra ai lati del muro scolpito
+		add_piece("king_tusk", COFFIN + Vector3(1.35 * side, 0.0, -1.1), 0.0 if side < 0.0 else 180.0)
+		var angle := PI + side * 0.3
+		var c := CENTER + Vector3(sin(angle), 0.0, cos(angle)) * (RADIUS - 0.8)
+		add_piece("statue", c, rad_to_deg(angle) + 180.0)
+		_block(c, Vector3(1.2, 2.8, 1.2))
 	_lid = BarrowKit.piece("lid")
 	_lid.layers = 2
 	add_child(_lid)
@@ -133,6 +146,19 @@ func _furnish_hall() -> void:
 
 func holds(point: Vector3) -> bool:
 	return BarrowTrap.flat(to_local(point), CENTER) < RADIUS
+
+
+func light_area() -> Rect2:
+	var wide := RADIUS + 5.0
+	return Rect2(-wide, CENTER.z - RADIUS - 11.0, wide * 2.0, RADIUS * 2.0 + 13.0)
+
+
+func edges(p: Vector3) -> Vector2:
+	var out := p - CENTER
+	var inside := RADIUS - Vector2(out.x, out.z).length()
+	if inside < 1.0 and absf(p.x) < 1.3 + maxf(-inside, 0.0):       # il passaggio da sud e la scala a nord
+		return Vector2(maxf(1.2 - absf(p.x), inside), 5.0)
+	return Vector2(inside, inside if inside > 0.0 and out.z > RADIUS * 0.42 else 5.0)
 
 
 func floor_plan() -> Array[Rect2]:
@@ -156,7 +182,7 @@ func _physics_process(_delta: float) -> void:
 ## Bracieri, coperchio, re.
 func _awaken() -> void:
 	for i in flames.size():
-		light_flame(i, 2.4)
+		light_flame(i, 1.5)
 		await _wait(0.34)
 	await _wait(0.5)
 	BarrowKit.glow(_circle, 0.5, 1.6)
@@ -195,7 +221,7 @@ func _open_back() -> void:
 	BarrowKit.sound(self, BarrowKit.WALL, _back_wall.global_position, 2.0, 1.13)
 	BarrowKit.dust(self, _back_wall.global_position + Vector3(0.0, 0.1, 0.3), Vector3(1.0, 0.05, 0.3), 24)
 	var tween := create_tween()
-	tween.tween_property(_back_wall, ^"position:y", -2.75, 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(_back_wall, ^"position:y", -3.2, 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:
 		_back_wall.visible = false
 		_back_shape.set_deferred(&"disabled", true))

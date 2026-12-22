@@ -4,11 +4,11 @@
 
 [node name="RoomRiddle" type="Node3D"]
 script = ExtResource("1")
-plan = "###K#X###
+plan = "###KTXT##
 #.......#
 K.1.2.3.K
 T.......T
 #.B...B.#
-#.......#
-#t......#
+#.......G++
+#t......#&+
 ####E####"

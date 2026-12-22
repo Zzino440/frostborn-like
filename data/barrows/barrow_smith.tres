@@ -32,7 +32,46 @@ deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"),
 rooms = 4
 stone_dark = Color(0.35, 0.32, 0.31, 1)
 stone_light = Color(0.55, 0.46, 0.4, 1)
-fire = Color(1.0, 0.4, 0.13, 1)
+fire = Color(1.0, 0.46, 0.17, 1)
+torch = Color(1, 0.55, 0.22, 1)
+ambient = Color(0.30, 0.30, 0.35, 1)
+mist = 0.22
+mist_color = Color(0.62, 0.5, 0.44, 1)
+damp = 0.15
+cover_color = Color(0.1, 0.09, 0.09, 1)
+cover = 0.55
+shafts = 0.4
+shaft_color = Color(1, 0.62, 0.42, 1)
+embers = 1.0
+drips = 0
+snow = 0
+roots = 0.04
+glitter = 0.0
+clutter = 0.6
+floors = Dictionary[StringName, float]({
+&"floor_ember": 0.12,
+&"floor_broken_0": 0.05,
+&"floor_drain": 0.04
+})
+walls = Dictionary[StringName, float]({
+&"wall_buttress": 0.2,
+&"wall_boulder": 0.1
+})
+dressing = Dictionary[StringName, float]({
+&"ingots": 1.5,
+&"slag_heap": 3.0,
+&"anvil": 2.0,
+&"crucible": 2.0,
+&"weapon_rack": 2.0,
+&"shield_broken": 1.5,
+&"chain_lamp": 1.5,
+&"rubble": 1.0,
+&"banner": 1.5,
+&"bench": 1.0,
+&"skull_pile": 0.7,
+&"urn_heap": 0.7,
+&"carved_post": 1.0
+})
 uniques = Array[ExtResource("2")]([ExtResource("unique")])
 sleepers = Array[PackedScene]([ExtResource("11"), ExtResource("11")])
 guards = Array[PackedScene]([ExtResource("11"), ExtResource("12")])

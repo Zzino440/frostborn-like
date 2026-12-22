@@ -1,0 +1,66 @@
+class_name BarrowAir
+extends MultiMeshInstance3D
+## Fuochi e aria di una stanza dei tumuli in una sola draw call (barrow_air.gdshader): fiamme con l'alone, braci, pulviscolo, gocce,
+## neve sottile, fasci di luce dalle crepe. Il moto è nello shader: qui si dice solo dove, quanto grande e quanto forte.
+
+enum Kind { FLAME, GLOW, EMBER, DUST, DRIP, SNOW, SHAFT }
+
+const SHADER := preload("res://game/world/barrow/barrow_air.gdshader")
+const TRAP := Color(1.0, 0.45, 0.12)   ## fiamme delle trappole: sempre arancioni, si riconoscono in ogni tumulo
+
+static var material: ShaderMaterial
+
+var _items: Array[Array] = []          ## [Transform3D, Color, Color(tipo, seme, forza, alone)]
+var _stale := false
+
+
+static func dress() -> ShaderMaterial:
+	if material == null:
+		material = ShaderMaterial.new()
+		material.shader = SHADER
+		material.render_priority = 1
+	return material
+
+
+func _init() -> void:
+	material_override = dress()
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	multimesh.use_custom_data = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	multimesh.mesh = quad
+
+
+## `extra` = quanto alone (fiamma) o su quanti metri si sparge (braci, pulviscolo). Ritorna il numero con cui cambiarne la forza.
+func put(kind: Kind, where: Vector3, size: Vector2, color: Color, level := 1.0, extra := 0.0, grain := randf()) -> int:
+	_items.append([Transform3D(Basis.from_scale(Vector3(size.x, size.y, 1.0)), where), color, Color(kind, grain, level, extra)])
+	if not _stale:
+		_stale = true
+		_fill.call_deferred()
+	return _items.size() - 1
+
+
+func set_level(i: int, level: float) -> void:
+	var data: Color = _items[i][2]
+	if is_equal_approx(data.b, level):
+		return
+	data.b = level
+	_items[i][2] = data
+	if not _stale:
+		multimesh.set_instance_custom_data(i, data)
+
+
+func _fill() -> void:
+	_stale = false
+	multimesh.instance_count = _items.size()
+	var box := AABB()
+	for i in _items.size():
+		var pose: Transform3D = _items[i][0]
+		multimesh.set_instance_transform(i, pose)
+		multimesh.set_instance_color(i, _items[i][1])
+		multimesh.set_instance_custom_data(i, _items[i][2])
+		box = AABB(pose.origin, Vector3.ZERO) if i == 0 else box.expand(pose.origin)
+	custom_aabb = box.grow(2.5)            # lo shader sposta i piani: la scatola la diamo noi

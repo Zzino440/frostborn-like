@@ -1,7 +1,8 @@
 """Segni dei tumuli (docs/dungeon.md → «I segni»): lupo, corvo, serpente, la fascia a catena d'anelli e il cerchio
 intrecciato della sala del re. Disegnati qui a tratti, bianchi su trasparente: lo stesso file serve da incisione nella
 pietra (lo shader legge l'alfa) e da icona nei pannelli.
-Uso: python3 -I tools/barrow_signs.py <cartella>
+In fondo i segni delle porte (`barrow_door_sign_*`): dicono, ma non tutto, cosa aspetta dall'altra parte.
+Uso: python3 -I tools/barrow_signs.py <cartella> [porte]      («porte» = solo quelli)
 """
 import math
 import sys
@@ -61,6 +62,114 @@ def save(mask, name, size=(SIZE, SIZE)):
 def new():
     mask = Image.new("L", (N, N), 0)
     return mask, ImageDraw.Draw(mask)
+
+
+# --- segni delle porte: ognuno dentro un cerchio inciso, tagliato in due dai battenti ----------------------------------------------
+def disc(draw, x, y, r, fill=255):
+    draw.ellipse([(x - r) * N, (y - r) * N, (x + r) * N, (y + r) * N], fill=fill)
+
+
+def door_sign(name, draw_it):
+    mask, d = new()
+    for r, w in ((0.48, 0.02), (0.435, 0.008)):
+        d.ellipse([(0.5 - r) * N, (0.5 - r) * N, (0.5 + r) * N, (0.5 + r) * N], outline=255, width=int(w * N))
+    draw_it(d)
+    save(mask, f"barrow_door_sign_{name}_v01")
+
+
+def sign_dead(d):            # un teschio senza mandibola: chi non riposa
+    shape(d, [(0.50, 0.20), (0.66, 0.24), (0.75, 0.38), (0.72, 0.53), (0.63, 0.60), (0.63, 0.71), (0.50, 0.73), (0.37, 0.71), (0.37, 0.60), (0.28, 0.53), (0.25, 0.38), (0.34, 0.24)])
+    for s in (-1, 1):
+        shape(d, [(0.5 + s * 0.055, 0.45), (0.5 + s * 0.12, 0.40), (0.5 + s * 0.185, 0.44), (0.5 + s * 0.16, 0.53), (0.5 + s * 0.08, 0.53)], 0)
+        stroke(d, [(0.5 + s * 0.065, 0.65, 0.014), (0.5 + s * 0.065, 0.74, 0.014)], fill=0)
+    corners(d, [(0.50, 0.52), (0.535, 0.60), (0.465, 0.60)], 0)
+    stroke(d, [(0.5, 0.65, 0.014), (0.5, 0.75, 0.014)], fill=0)
+    stroke(d, [(0.56, 0.20, 0.012), (0.545, 0.27, 0.014), (0.59, 0.31, 0.012), (0.57, 0.365, 0.007)], fill=0)
+
+
+def sign_blade(d):           # la lama che pende e tre gocce: il pavimento e i muri non sono fermi
+    stroke(d, [(0.50, 0.13, 0.035), (0.50, 0.40, 0.03)])
+    disc(d, 0.50, 0.145, 0.042)
+    disc(d, 0.50, 0.145, 0.018, 0)
+    shape(d, [(0.17, 0.44), (0.27, 0.45), (0.40, 0.40), (0.50, 0.385), (0.60, 0.40), (0.73, 0.45), (0.83, 0.44), (0.74, 0.58), (0.60, 0.665), (0.50, 0.68), (0.40, 0.665), (0.26, 0.58)])
+    stroke(d, [(0.29, 0.51, 0.012), (0.40, 0.58, 0.014), (0.50, 0.60, 0.014), (0.60, 0.58, 0.014), (0.71, 0.51, 0.012)], fill=0)
+    for x, y in ((0.36, 0.75), (0.50, 0.79), (0.64, 0.75)):
+        disc(d, x, y, 0.024)
+        corners(d, [(x - 0.021, y - 0.01), (x + 0.021, y - 0.01), (x, y - 0.065)])
+
+
+def sign_flame(d):           # tre lingue da una fessura
+    shape(d, [(0.50, 0.15), (0.57, 0.30), (0.67, 0.42), (0.66, 0.60), (0.57, 0.70), (0.43, 0.70), (0.34, 0.60), (0.35, 0.45), (0.45, 0.33)])
+    shape(d, [(0.51, 0.38), (0.565, 0.50), (0.56, 0.60), (0.50, 0.655), (0.44, 0.60), (0.445, 0.51)], 0)
+    for s in (-1, 1):
+        shape(d, [(0.5 + s * 0.255, 0.36), (0.5 + s * 0.29, 0.52), (0.5 + s * 0.245, 0.66), (0.5 + s * 0.18, 0.66), (0.5 + s * 0.205, 0.52)])
+    stroke(d, [(0.22, 0.76, 0.02), (0.50, 0.785, 0.035), (0.78, 0.76, 0.02)])
+
+
+def sign_eye(d):             # un occhio aperto: qui si guarda, prima di toccare
+    shape(d, [(0.13, 0.50), (0.28, 0.36), (0.50, 0.29), (0.72, 0.36), (0.87, 0.50), (0.72, 0.64), (0.50, 0.71), (0.28, 0.64)])
+    shape(d, [(0.20, 0.50), (0.32, 0.405), (0.50, 0.35), (0.68, 0.405), (0.80, 0.50), (0.68, 0.595), (0.50, 0.65), (0.32, 0.595)], 0)
+    spiral(d, 0.5, 0.5, 0.0, 0.115, 1.8, 0.3, 0.03, 0.032, 255)
+    for x, y, dx, dy in ((0.50, 0.24, 0.0, -0.09), (0.30, 0.29, -0.05, -0.075), (0.70, 0.29, 0.05, -0.075)):
+        stroke(d, [(x, y, 0.03), (x + dx, y + dy, 0.012)])
+    for x, y, dx in ((0.50, 0.77, 0.0), (0.37, 0.745, -0.02), (0.63, 0.745, 0.02)):
+        stroke(d, [(x, y, 0.026), (x + dx, y + 0.055, 0.012)])
+
+
+def sign_hoard(d):           # un bracciale ritorto aperto e tre pezzi d'argento
+    for i in range(70):
+        a = math.radians(115 + 310 * i / 69)
+        r = 0.225 + 0.012 * math.sin(i * 0.9)
+        disc(d, 0.5 + math.cos(a) * r, 0.43 + math.sin(a) * r, 0.036)
+    for i in range(3, 68, 5):
+        a = math.radians(115 + 310 * i / 69)
+        stroke(d, [(0.5 + math.cos(a) * 0.187, 0.43 + math.sin(a) * 0.187, 0.012), (0.5 + math.cos(a + 0.13) * 0.268, 0.43 + math.sin(a + 0.13) * 0.268, 0.012)], fill=0)
+    for a in (115, 65):
+        disc(d, 0.5 + math.cos(math.radians(a)) * 0.225, 0.43 + math.sin(math.radians(a)) * 0.225, 0.055)
+    for x, y in ((0.36, 0.79), (0.50, 0.83), (0.64, 0.79)):
+        disc(d, x, y, 0.045)
+        disc(d, x, y, 0.017, 0)
+
+
+def sign_axe(d):             # un'ascia barbuta: qualcuno la porta ancora
+    stroke(d, [(0.37, 0.86, 0.045), (0.42, 0.62, 0.04), (0.46, 0.38, 0.04), (0.48, 0.15, 0.042)])
+    shape(d, [(0.45, 0.235), (0.58, 0.245), (0.73, 0.17), (0.80, 0.30), (0.79, 0.46), (0.70, 0.60), (0.65, 0.50), (0.56, 0.41), (0.44, 0.39)])
+    corners(d, [(0.465, 0.24), (0.34, 0.255), (0.33, 0.365), (0.445, 0.385)])
+    stroke(d, [(0.70, 0.235, 0.012), (0.745, 0.32, 0.014), (0.735, 0.44, 0.014), (0.69, 0.535, 0.01)], fill=0)
+    spiral(d, 0.59, 0.325, 0.0, 0.045, 1.2, 0.5, 0.014, 0.014, 0)
+    for y in (0.66, 0.71, 0.76):
+        stroke(d, [(0.355, y, 0.012), (0.455, y + 0.02, 0.012)], fill=0)
+
+
+def sign_crown(d):           # una corona a tre punte sopra due occhi chiusi: chi comanda qui sotto
+    corners(d, [(0.22, 0.27), (0.36, 0.41), (0.50, 0.17), (0.64, 0.41), (0.78, 0.27), (0.74, 0.54), (0.26, 0.54)])
+    for x, y in ((0.22, 0.25), (0.50, 0.15), (0.78, 0.25)):
+        disc(d, x, y, 0.034)
+    stroke(d, [(0.29, 0.475, 0.016), (0.50, 0.49, 0.016), (0.71, 0.475, 0.016)], fill=0)
+    for s in (-1, 1):
+        stroke(d, [(0.5 + s * 0.06, 0.65, 0.018), (0.5 + s * 0.13, 0.70, 0.028), (0.5 + s * 0.21, 0.65, 0.016)])
+        for k in range(3):
+            stroke(d, [(0.5 + s * (0.085 + 0.045 * k), 0.70, 0.016), (0.5 + s * (0.08 + 0.055 * k), 0.755, 0.008)])
+
+
+def sign_hand(d):            # una mano aperta con la spirale nel palmo: qui non si combatte
+    shape(d, [(0.36, 0.50), (0.64, 0.50), (0.665, 0.66), (0.60, 0.80), (0.42, 0.81), (0.35, 0.68)])
+    for x, y, x1, y1 in ((0.395, 0.54, 0.345, 0.27), (0.475, 0.52, 0.455, 0.19), (0.555, 0.52, 0.565, 0.20), (0.625, 0.55, 0.665, 0.29)):
+        stroke(d, [(x, y, 0.066), ((x + x1) / 2, (y + y1) / 2, 0.066), (x1, y1, 0.05)])
+    stroke(d, [(0.39, 0.72, 0.07), (0.29, 0.60, 0.066), (0.23, 0.47, 0.05)])
+    spiral(d, 0.505, 0.655, 0.0, 0.082, 1.6, 0.2, 0.02, 0.022, 0)
+
+
+def sign_worn(d):            # quello che c'era è stato grattato via
+    for x0, y0, x1, y1, w in ((0.24, 0.30, 0.70, 0.78, 0.042), (0.33, 0.22, 0.79, 0.67, 0.036), (0.21, 0.47, 0.52, 0.80, 0.03), (0.50, 0.23, 0.80, 0.52, 0.028), (0.68, 0.25, 0.30, 0.70, 0.024)):
+        stroke(d, [(x0, y0, w * 0.3), (x0 * 0.6 + x1 * 0.4 + 0.012, y0 * 0.6 + y1 * 0.4 - 0.012, w), (x1, y1, w * 0.2)])
+
+
+for name, draw_it in (("dead", sign_dead), ("blade", sign_blade), ("flame", sign_flame), ("eye", sign_eye), ("hoard", sign_hoard), ("axe", sign_axe),
+                      ("crown", sign_crown), ("hand", sign_hand), ("worn", sign_worn)):
+    door_sign(name, draw_it)
+if len(sys.argv) > 2 and sys.argv[2] == "porte":
+    sys.exit()
 
 
 # --- serpente: un nodo che si morde quasi la coda -------------------------------------------------------------------
