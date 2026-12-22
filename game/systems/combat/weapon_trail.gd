@@ -64,7 +64,7 @@ func sweep(model: CharacterModel, item: ItemData, from := 0.0) -> void:
 	_thrust = item.action.thrust
 	_tint = STEEL.lerp(_rarity_color(item.rarity), TINT) if RARITY.has(item.rarity) else STEEL
 	strong = false
-	_time = from - item.action.impact_time + BEFORE
+	_time = BEFORE - item.action.seconds(from, item.action.impact_time)
 	_fade = 1.0
 	_grips.clear()
 	_tips.clear()

@@ -9,6 +9,7 @@
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("5")
 damage = 54.0
+stop_distance = 0.8
 
 [resource]
 script = ExtResource("1")

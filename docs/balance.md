@@ -54,7 +54,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 1. **Costo attivo** di un oggetto = somma dei prezzi dei materiali (anche attraverso i lavorati: un asse costa 2 legna = 9 s).
 2. **Livelli**: ogni livello costa ~2,5–3× il precedente e chiede un materiale di una zona nuova.
 3. **Stazioni**: un prodotto richiede **~3×** il prezzo attivo dei suoi ingredienti, arrotondato (assi 30 s, cuoio 2 min 15, lingotto 4 min 15; dal 2026-12-21, prima 1–1,5×): si carica la stazione e intanto si va in zona o si chiude il gioco. Il Crafting a mano (pannello C) resta di pochi secondi.
-4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Attrezzi di pietra 100 colpi, di ferro 400, rinforzati 800. Armi, colpi a segno: lancia 200, lancia d'osso 260, ferro 400, guardiano 520–560, custode 800–850. I vestiti non si rompono: sono il punto fermo della crescita.
+4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Attrezzi di pietra 100 colpi, di ferro 400, rinforzati 800. Armi, colpi a segno: lancia 200, lancia d'osso 260, guardiano 520, custode 800; spada e ascia di più perché colpiscono più spesso (sotto, «Armi»). I vestiti non si rompono: sono il punto fermo della crescita.
 5. **Zone**: un ingresso dà ~1/3 di zaino del materiale tipico della zona. Bosco di pini: pini fitti, 6 rocce, 15 raccoglibili. Pietraia: 1–2 giacimenti di ferro (decisione dell'altra sessione, `docs/world.md` → «Pietraia, cosa la distingue»).
 6. **Traguardi**: il lavoro attivo è circa metà del tempo di gioco (il resto è camminare, esplorare, combattere, aspettare); le fasce in `balance_report.gd` sono quindi la metà del ritmo.
 7. **Aiuti** (orto, taglialegna; 2026-12-22, → «Aiuti: quanto coprono»). Si automatizza solo il materiale dell'**anello prima**: mai minerali, argento, cristalli, schegge, pelli, ossa. Un aiuto copre **al massimo il 90%** del bisogno nell'atto in cui si completa, si riempie in **4–10 ore** e poi aspetta, si ripaga in **1–5 carichi**. Un tocco ritira tutto, il cibo non è mai obbligatorio (parole dell'utente: «non deve diventare un peso»), quello che fanno gli altri non dà Fama. Li controlla la sezione AIUTI di `balance_report.gd`.
@@ -112,13 +112,15 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 
 **Regola**: tenendo premuto, ogni arma dello stesso grado fa lo stesso danno al secondo (±7%), e ogni grado ne fa il 30% in più di quello prima. Così salire di grado si sente sempre, e scegliere un'arma è questione di gusto: la lancia è svelta ma stretta (70°), la spada spazza (110°), l'ascia è lenta, larga (120°, 2,1 m) e scuote chi colpisce. `balance_report.gd` stampa la scala («ARMI») e fallisce se un'arma ne esce.
 
-| Grado | Danno al secondo | Lancia (0,55 s) | Spada (1,04 s) | Ascia (1,35 s) |
+| Grado | Danno al secondo | Lancia (0,55 s) | Spada (0,63 s) | Ascia (0,91 s) |
 |---|---|---|---|---|
 | legno | 45 | 25 | — | — |
 | 1 cacciatore | 59 | 32 | — | — |
-| 2 borchiato | 77 | — | 78 | 105 |
-| 3 guardiano | 100 | 54 | 100 | 135 |
-| 4 custode delle rune | 130 | 70 | 132 | 175 |
+| 2 borchiato | 77 | — | 47 | 71 |
+| 3 guardiano | 100 | 54 | 60 | 91 |
+| 4 custode delle rune | 130 | 70 | 80 | 118 |
+
+(2026-12-22, combattimento più fluido: spada e ascia colpiscono più spesso e ogni colpo fa in proporzione meno danno, il danno al secondo è lo stesso. Gli usi salgono altrettanto, così un'arma dura gli stessi scontri: spada 660/930/1410, ascia 590/830/1250. [combat.md](combat.md) → «Colpire senza sprechi».)
 
 (2026-12-22: spada d'acciaio 45 e ascia da guerra 70 erano provvisorie, «da bilanciare coi mostri»: facevano 43 e 52 al secondo, meno della lancia d'osso di un grado sotto. Il giocatore automatico, che sceglie l'arma migliore, non le usava mai.)
 

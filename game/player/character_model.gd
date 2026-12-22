@@ -42,6 +42,8 @@ var _chain_input := 0                  ## quale delle due copie della clip del c
 var _speed := 0.0
 var _idle_wait := 0.0                  ## secondi da fermo che mancano alla prossima variazione
 var _last_fidget := -1
+var _pace := 1.0                       ## velocità del gesto scelto (ActionData.speed)
+var _paced_clips := {}                 ## [clip, velocità] → copia coi tempi accorciati
 var _body_clips: Dictionary[Animation, Animation] = {}  ## clip → copia con B-handProp scalato per la mano del corpo
 
 const CHAIN_XFADE := 0.2
@@ -53,6 +55,7 @@ func strike(from := 0.0) -> void:
 		var clip := _strike_clip(_chain_input)
 		clip.use_custom_timeline = from > 0.0
 		if from > 0.0:
+			from /= _pace
 			clip.start_offset = from
 			clip.timeline_length = _tree.get_animation(clip.animation).length - from
 			clip.stretch_time_scale = false
@@ -71,6 +74,7 @@ func stop_strike() -> void:
 ## La partenza a metà clip usa la timeline personalizzata del nodo: un TimeSeek farebbe chiudere il OneShot.
 func chain_strike(from: float) -> void:
 	_chain_input = 1 - _chain_input
+	from /= _pace
 	var clip := _strike_clip(_chain_input)
 	clip.use_custom_timeline = from > 0.0
 	clip.start_offset = from
@@ -123,7 +127,8 @@ func set_action(action: ActionData) -> void:
 	var old := _tree.get_animation((tree.get_node(&"strike_clip_0") as AnimationNodeAnimation).animation)
 	for track in old.get_track_count():
 		strike.set_filter_path(old.track_get_path(track), false)
-	var clip := for_body(action.clip)
+	var clip := _at_pace(for_body(action.clip), action.speed)
+	_pace = action.speed
 	var clip_name := &""
 	for name in library.get_animation_list():
 		if library.get_animation(name) == clip:
@@ -137,6 +142,23 @@ func set_action(action: ActionData) -> void:
 	for track in clip.get_track_count():
 		strike.set_filter_path(clip.track_get_path(track), true)
 	strike.filter_enabled = true
+
+
+## La clip suonata `speed` volte più in fretta (ActionData.speed): una copia coi tempi accorciati, sempre la stessa. Così fine,
+## dissolvenze e colpi di fila dell'AnimationTree restano in secondi veri.
+func _at_pace(clip: Animation, speed: float) -> Animation:
+	if is_equal_approx(speed, 1.0):
+		return clip
+	var key := [clip, speed]
+	if not _paced_clips.has(key):
+		var copy := clip.duplicate() as Animation
+		for track in copy.get_track_count():
+			for i in copy.track_get_key_count(track):
+				var at := i if speed > 1.0 else copy.track_get_key_count(track) - 1 - i   # le chiavi non si scavalcano mai
+				copy.track_set_key_time(track, at, copy.track_get_key_time(track, at) / speed)
+		copy.length = clip.length / speed
+		_paced_clips[key] = copy
+	return _paced_clips[key]
 
 
 ## La clip per la mano di questo corpo: con una mano rimpicciolita (BodyProfile.hand_scale) le posizioni di B-handProp,

@@ -203,7 +203,7 @@ func _weapons() -> int:
 
 
 func _hurt(weapon: ItemData) -> float:
-	return weapon.attack.damage / (weapon.action.chain_at - weapon.action.chain_from)
+	return weapon.attack.damage / weapon.action.cycle()
 
 
 ## Cosa apre ogni livello: ricette e, dal 3 in su uno sì e uno no, una runa. Ritorna quanti livelli non aprono niente.
