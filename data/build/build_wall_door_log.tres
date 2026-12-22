@@ -13,6 +13,7 @@ id = &"build_wall_door_log"
 display_name = "Muro di tronchi con porta"
 icon = ExtResource("3")
 kind = 1
+toughness = 180.0
 passable = true
 level = 2
 scene = ExtResource("2")

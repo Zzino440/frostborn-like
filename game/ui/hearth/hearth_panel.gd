@@ -218,9 +218,24 @@ func _rest() -> Control:
 		box.add_child(_wrapped("Ogni punto è un minuto in più. Potresti fare:"))
 		for piece in ideas:
 			box.add_child(_idea(piece))
+	var raid := get_tree().get_first_node_in_group(&"raid")
+	if raid and raid.is_known():
+		box.add_child(_raid_button())
 	if not Progress.carved.is_empty():
 		box.add_child(_rethink())
 	return panel
+
+
+## Il corno di guerra sta accanto al fuoco: da qui si apre la stessa scheda.
+func _raid_button() -> Control:
+	var button := Button.new()
+	button.theme_type_variation = &"SecondaryButton"
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size.y = 68
+	button.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	button.text = "Assalto"
+	button.pressed.connect(func() -> void: get_tree().current_scene.get_node(^"Hud").open_panel(&"RaidPanel"))
+	return button
 
 
 ## Le rune si rincidono al focolare, gratis: due tocchi, poi si apre la schermata Eroe per sceglierle di nuovo.

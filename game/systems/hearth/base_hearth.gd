@@ -21,6 +21,9 @@ const RANGE: PackedFloat32Array = [1.0, 3.2, 3.8, 4.4, 5.0, 5.4, 5.8, 6.6]
 const HEAT: PackedFloat32Array = [0.0, 0.25, 0.35, 0.75, 0.8, 0.85, 0.9, 1.0]   ## legna che arde da dentro
 const VOLUME: PackedFloat32Array = [-60.0, -10.0, -8.0, -6.5, -5.5, -5.0, -4.5, -3.0]
 const LAST := 7
+const FLINCH_TIME := 0.45
+const LOW_FLAME := 0.32                    ## quanto restano alte le fiamme quando il fuoco è quasi spento
+const REST_STRENGTH := 0.5
 
 @export var logs: MeshInstance3D
 @export var embers: GeometryInstance3D
@@ -47,8 +50,12 @@ var paved := false:
 		ground.visible = not paved
 		slab.visible = paved
 
+## Quanto ne resta durante un assalto, 0–1 (Raid): le fiamme si abbassano; sotto REST_STRENGTH non ci si riposa.
+var strength := 1.0
+
 var _stage := 0
 var _time := 0.0
+var _flinch := 0.0                         ## 1 appena colpito, cala a 0 in FLINCH_TIME
 var _swell := 0.0                          ## 1 appena salito, cala a 0 in SWELL_TIME
 var _near := 0.0                           ## da quanto il PG è lì accanto (s)
 var _player: Node3D
@@ -88,6 +95,13 @@ func _on_raised(_level: int) -> void:
 	ready_sound.play()
 
 
+## Un colpo durante l'assalto: ne resta `left`, le fiamme si piegano e volano scintille.
+func take_blow(left: float) -> void:
+	strength = left
+	_flinch = 1.0
+	burst.restart()
+
+
 ## Mostra il gradino di adesso.
 func _sync() -> void:
 	_stage = clampi(Hearth.level, 0, LAST)
@@ -119,13 +133,14 @@ func _sync() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_swell = maxf(0.0, _swell - delta / SWELL_TIME)
+	_flinch = maxf(0.0, _flinch - delta / FLINCH_TIME)
 	_apply()
 
 
 ## Tremolio e fiammata: la luce segue le fiamme.
 func _apply() -> void:
 	var flicker := 0.87 + 0.13 * sin(_time * 12.0) * sin(_time * 7.1 + 1.0)
-	var boost := 1.0 + 0.9 * _swell * _swell
+	var boost := (1.0 + 0.9 * _swell * _swell) * lerpf(LOW_FLAME, 1.0, strength) * (1.0 - 0.55 * _flinch * absf(sin(_time * 34.0)))
 	flame_root.scale = Vector3.ONE * FLAME[_stage] * boost
 	for flame in flames:
 		flame.set_instance_shader_parameter(&"intensity", boost)
@@ -139,7 +154,7 @@ func _on_tick() -> void:
 	if not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(&"player") as Node3D
 		return
-	var near := _stage > 0 and _player.global_position.distance_squared_to(global_position) < REST_RADIUS * REST_RADIUS
+	var near := _stage > 0 and strength >= REST_STRENGTH and _player.global_position.distance_squared_to(global_position) < REST_RADIUS * REST_RADIUS
 	_near = _near + TICK if near else 0.0
 	if _near >= REST_AFTER:
 		Hearth.rest(_player)

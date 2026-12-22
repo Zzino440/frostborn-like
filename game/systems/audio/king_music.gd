@@ -42,6 +42,16 @@ func _on_boss_started(enemy: Node3D) -> void:
 	if _health != null and _health == health:
 		return   # già in corso: l'inizio lo può annunciare sia il re sia la sala
 	_watch(health)
+	begin()
+
+
+func _on_boss_ended(_enemy: Node3D, _won: bool) -> void:
+	_watch(null)
+	finish()
+
+
+## Parte senza un re da guardare (assalto alla base): l'intensità la comanda chi la chiama, con `blend_to`.
+func begin() -> void:
 	if _blend:
 		_blend.kill()
 	intensity = 0.0
@@ -52,10 +62,9 @@ func _on_boss_started(enemy: Node3D) -> void:
 	_fade_to(level_db, enter_time)
 
 
-func _on_boss_ended(_enemy: Node3D, _won: bool) -> void:
+func finish() -> void:
 	if not playing:
 		return
-	_watch(null)
 	_fade_to(-50.0, leave_time)
 	_fade.tween_callback(stop)
 	_fade.tween_callback(_quiet_background.bind(false))

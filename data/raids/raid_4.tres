@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RaidData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/raid/raid_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/raider.tscn" id="raider"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/archer.tscn" id="archer"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="wolf"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/raider_chief.tscn" id="raider_chief"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="silver"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="copper"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_iron_base.tres" id="ore"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="hard"]
+[ext_resource type="Resource" path="res://data/items/build/build_war_banner_4.tres" id="banner"]
+
+[resource]
+script = ExtResource("1")
+level = 4
+title = "Uomini all'alba"
+text = "Questi respirano. Razziatori e arcieri: vogliono il fuoco e chi lo tiene."
+power = 42
+first_wave = Array[PackedScene]([ExtResource("raider"), ExtResource("raider")])
+second_wave = Array[PackedScene]([ExtResource("archer"), ExtResource("raider"), ExtResource("wolf"), ExtResource("wolf")])
+last_wave = Array[PackedScene]([ExtResource("raider"), ExtResource("archer"), ExtResource("raider"), ExtResource("archer")])
+leader = ExtResource("raider_chief")
+first_prize = Dictionary[ExtResource("2"), int]({
+ExtResource("banner"): 1,
+ExtResource("silver"): 3
+})
+spoils = Dictionary[ExtResource("2"), int]({
+ExtResource("copper"): 5,
+ExtResource("ore"): 4,
+ExtResource("hard"): 8,
+ExtResource("silver"): 2
+})

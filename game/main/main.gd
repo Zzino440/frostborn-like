@@ -220,7 +220,8 @@ func _load_place(where: PlaceData) -> void:
 
 ## Nella nebbia: la segnalazione arriva da un'area di fisica, il cambio si fa dopo.
 func _on_exit_reached() -> void:
-	if not _world_map:
+	var raid := map.get_node_or_null(^"Raid")
+	if not _world_map and (not raid or raid.lets_leave()):   # nel mezzo di un assalto prima si chiede
 		_open_world_map.call_deferred()
 
 

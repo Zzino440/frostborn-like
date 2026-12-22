@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="RaidData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/raid/raid_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="draugr"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="wolf"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_axe.tscn" id="draugr_axe"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="stone"]
+[ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="hide"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="bone"]
+[ext_resource type="Resource" path="res://data/items/resources/res_resin_base.tres" id="resin"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="strip"]
+[ext_resource type="Resource" path="res://data/items/build/build_war_banner_1.tres" id="banner"]
+
+[resource]
+script = ExtResource("1")
+level = 1
+title = "Passi nella nebbia"
+text = "Qualche morto del bosco ha visto il fumo. I lupi li seguono a distanza."
+power = 12
+first_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf")])
+second_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf"), ExtResource("draugr")])
+last_wave = Array[PackedScene]([ExtResource("wolf"), ExtResource("draugr"), ExtResource("wolf")])
+leader = ExtResource("draugr_axe")
+first_prize = Dictionary[ExtResource("2"), int]({
+ExtResource("banner"): 1
+})
+spoils = Dictionary[ExtResource("2"), int]({
+ExtResource("wood"): 20,
+ExtResource("stone"): 20,
+ExtResource("hide"): 4,
+ExtResource("bone"): 6,
+ExtResource("resin"): 4,
+ExtResource("strip"): 4
+})

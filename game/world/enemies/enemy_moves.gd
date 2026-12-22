@@ -110,6 +110,15 @@ func closest() -> float:
 	return out if out < INF else 2.0
 
 
+## La più semplice, con cui prende a colpi una cosa che non si muove (Enemy.march_to): da vicino, o la freccia di chi tira.
+func plain() -> EnemyMoveData:
+	for shape in [EnemyMoveData.Shape.MELEE, EnemyMoveData.Shape.PROJECTILE]:
+		for move in _moves:
+			if move.shape == shape and not move.on_threat and move.phase == 1:
+				return move
+	return null
+
+
 func _alive_called() -> int:
 	var alive := 0
 	for friend in _called:

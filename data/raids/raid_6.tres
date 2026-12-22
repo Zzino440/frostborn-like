@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="RaidData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/raid/raid_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_frost.tscn" id="draugr_frost"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf_frost.tscn" id="wolf_frost"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/guard_chief.tscn" id="guard_chief"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="silver"]
+[ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="frost"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="hard"]
+[ext_resource type="Resource" path="res://data/items/build/build_war_banner_6.tres" id="banner"]
+
+[resource]
+script = ExtResource("1")
+level = 6
+title = "Il gelo cammina"
+text = "Vengono da nord, bianchi. Dove passano l'erba si spezza."
+power = 82
+first_wave = Array[PackedScene]([ExtResource("draugr_frost"), ExtResource("draugr_frost")])
+second_wave = Array[PackedScene]([ExtResource("wolf_frost"), ExtResource("wolf_frost"), ExtResource("draugr_frost")])
+last_wave = Array[PackedScene]([ExtResource("draugr_frost"), ExtResource("wolf_frost"), ExtResource("draugr_frost"), ExtResource("wolf_frost")])
+leader = ExtResource("guard_chief")
+first_prize = Dictionary[ExtResource("2"), int]({
+ExtResource("banner"): 1,
+ExtResource("silver"): 5,
+ExtResource("frost"): 2
+})
+spoils = Dictionary[ExtResource("2"), int]({
+ExtResource("frost"): 5,
+ExtResource("silver"): 3,
+ExtResource("hard"): 8
+})

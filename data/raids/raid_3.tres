@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RaidData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/raid/raid_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="draugr"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="wolf"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_axe.tscn" id="draugr_axe"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="silver"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_iron_base.tres" id="ore"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="scrap"]
+[ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="hide"]
+[ext_resource type="Resource" path="res://data/items/build/build_war_banner_3.tres" id="banner"]
+
+[resource]
+script = ExtResource("1")
+level = 3
+title = "La fossa si svuota"
+text = "Quelli della Pietraia sono scesi a valle. Uno porta ancora la sua ascia."
+power = 28
+first_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("draugr"), ExtResource("draugr")])
+second_wave = Array[PackedScene]([ExtResource("wolf"), ExtResource("wolf"), ExtResource("draugr"), ExtResource("draugr"), ExtResource("draugr")])
+last_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf"), ExtResource("draugr"), ExtResource("wolf"), ExtResource("draugr")])
+leader = ExtResource("draugr_axe")
+first_prize = Dictionary[ExtResource("2"), int]({
+ExtResource("banner"): 1,
+ExtResource("silver"): 2
+})
+spoils = Dictionary[ExtResource("2"), int]({
+ExtResource("ore"): 8,
+ExtResource("scrap"): 5,
+ExtResource("hide"): 4,
+ExtResource("silver"): 1
+})

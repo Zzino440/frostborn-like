@@ -21,6 +21,11 @@ func _ready() -> void:
 	set_physics_process(_leaf != null and collision_layer != 0)
 
 
+## Aperta davanti al PG: da qui passa chiunque (assalto alla base, RaidWalls).
+func is_open() -> bool:
+	return _open
+
+
 func _physics_process(_delta: float) -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Node3D
 	if player == null:

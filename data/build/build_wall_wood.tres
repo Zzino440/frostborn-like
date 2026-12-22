@@ -13,6 +13,7 @@ id = &"build_wall_wood"
 display_name = "Muro"
 icon = ExtResource("3")
 kind = 1
+toughness = 120.0
 scene = ExtResource("2")
 upgrade = ExtResource("6")
 cost = Dictionary[ExtResource("5"), int]({

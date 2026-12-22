@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RaidData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/raid/raid_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="draugr"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="wolf"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf_alpha.tscn" id="wolf_alpha"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="wood"]
+[ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="hide"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="bone"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_iron_base.tres" id="ore"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="scrap"]
+[ext_resource type="Resource" path="res://data/items/build/build_war_banner_2.tres" id="banner"]
+
+[resource]
+script = ExtResource("1")
+level = 2
+title = "Il branco e i morti"
+text = "Un lupo grigio apre la strada, i morti gli vanno dietro."
+power = 18
+first_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("draugr"), ExtResource("wolf")])
+second_wave = Array[PackedScene]([ExtResource("wolf"), ExtResource("wolf"), ExtResource("draugr"), ExtResource("draugr")])
+last_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf"), ExtResource("draugr"), ExtResource("wolf")])
+leader = ExtResource("wolf_alpha")
+first_prize = Dictionary[ExtResource("2"), int]({
+ExtResource("banner"): 1
+})
+spoils = Dictionary[ExtResource("2"), int]({
+ExtResource("wood"): 20,
+ExtResource("hide"): 5,
+ExtResource("bone"): 6,
+ExtResource("ore"): 4,
+ExtResource("scrap"): 3
+})
