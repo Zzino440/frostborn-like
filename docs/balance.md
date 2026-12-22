@@ -280,3 +280,18 @@ Lettura d'insieme: **i costi in materiali sono quasi gli stessi** (attrezzi di p
 - ~~Prova F5 cronometrata con una partita nuova~~ (provata su PC e telefono, detto dall'utente il 2026-12-18).
 - ~~Decidere come rendere banco e fucina più impegnativi senza alzare le quantità~~ (2026-12-21: tempi ~3× a gioco chiuso, → «Stazioni a gioco chiuso»; si riapre dopo la prova F5 se non basta).
 - Prova F5 dei gradi 3 e 4: quante uscite servono davvero per rame, pelliccia, cristalli e schegge.
+
+## I re misurati (2026-12-22, solo misure: niente è stato cambiato)
+
+Con `tools/godot/king_arena.gd --whole`: tumulo intero col giocatore automatico (abilità 0,6), 12 cibi e cure all'ingresso, combattimento nuovo. Vittorie al primo tentativo:
+
+| Re | Forza consigliata | Vittorie alla Forza giusta | Vittorie sotto |
+|---|---|---|---|
+| Vemund | 30 | 4 su 4 (Forza 29), 3 su 3 (50) | — |
+| Ketill | 66 | 7 su 7 (67–68) | 4 su 4 (55) |
+| Skarde | 94 | 13 su 16 (94) | 3 su 7 (82) |
+| Senza Nome | 105 | 8 su 8 (104) | 6 su 7 (84; la settima si è bloccata) |
+
+- **Oggi Ketill e il Senza Nome sono troppo facili**, e la difficoltà non cresce fino all'ultimo. Skarde non è un muro, ma dipende dal cibo: partendo davanti alla sala con 3 cure, 4 su 10; in una partita dell'atto III a Forza 88–91 tre tentativi falliti, in un'altra vinto al primo (87).
+- **Livelli dell'atto III**: dal 17 al 24 in circa 30 minuti (2 partite), uno ogni 4–5 minuti contro gli 8–9 dell'atto II; i livelli 19–24 finiscono quasi tutti prima di Skarde.
+- Campioni piccoli. Ritaratura di re e Fama **rimandata**: prima si decide se il combattimento cambia ancora.

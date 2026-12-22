@@ -1,0 +1,138 @@
+extends "res://tools/godot/play_bot.gd"
+## Un re contro il giocatore automatico (play_bot.gd), partendo già davanti alla sua sala con livello, abito, arma, rune,
+## canti e provviste scelti: per tarare i re senza giocare tutto l'atto (docs/balance.md → «I re misurati»). Uno scontro per lancio:
+##   timeout 100 godot --headless --fixed-fps 30 --path . --script tools/godot/king_arena.gd -- --king=frost --gear=runekeeper --level=21
+##       --weapon=sword_runekeeper [--skill=0.6] [--seed=1] [--food=4] [--whole]
+##       [--life=1.2] [--hurt=1.1] [--hp=0.85]   (prova: vita e danni del re moltiplicati; vita con cui ci si arriva)
+## Riga finale: `RE frost gear … VINTO|PERSO in … s, vita …, al re resta …%`.
+## Il re è quello vero nella sua sala. Le stanze prima si saltano e si entra a vita piena; con `--whole` si fa tutto il tumulo e al
+## re si arriva con la vita e il cibo rimasti: è il «primo tentativo» vero.
+
+const ORDER := ["hunter", "smith", "frost", "nameless"]
+const SONGS := {hunter = ["flame"], smith = ["flame", "shout", "roots"], frost = ["flame", "shout", "roots", "stoneskin"], nameless = ["flame", "shout", "roots", "stoneskin", "lightning"]}
+
+var _king_name := "frost"
+var _gear := "runekeeper"
+var _weapon := ""
+var _level := 21
+var _food := 4
+var _whole := false
+var _life := 1.0
+var _hurt := 1.0
+var _hp := 1.0
+var _at_door := ""                     ## vita e pasti rimasti davanti al re
+
+
+func _run() -> void:
+	for arg in OS.get_cmdline_user_args():
+		var value := arg.get_slice("=", 1)
+		match arg.get_slice("=", 0):
+			"--king": _king_name = value
+			"--gear": _gear = value
+			"--weapon": _weapon = value
+			"--level": _level = value.to_int()
+			"--food": _food = value.to_int()
+			"--whole": _whole = true
+			"--life": _life = value.to_float()
+			"--hurt": _hurt = value.to_float()
+			"--hp": _hp = value.to_float()
+	_quiet = true
+	DirAccess.make_dir_recursive_absolute(DIR)
+	for f in DirAccess.get_files_at(DIR):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + f))
+	var save_game: Node = root.get_node("SaveGame")
+	save_game.path = SAVE
+	save_game.enabled = true
+	_progress = root.get_node("Progress")
+	_hearth = root.get_node("Hearth")
+	_station_script = load("res://game/systems/crafting/crafting_station.gd")
+	_unix_start = Time.get_unix_time_from_system()
+	_items = _load_all("res://data/items/")
+	_listen()
+	change_scene_to_file("res://game/main/main.tscn")
+	while current_scene == null:
+		await process_frame
+	_main = current_scene
+	_player = _main.get_node("Player")
+	while _player.process_mode == Node.PROCESS_MODE_DISABLED:
+		await process_frame
+	process_frame.connect(_tick)
+	_dress()
+	_main.map.queue_free()
+	_main._load_place(load("res://data/places/place_barrow_%s.tres" % _king_name))
+	await _frames(10)
+	while _player.process_mode == Node.PROCESS_MODE_DISABLED:
+		await process_frame
+	var map: Node = _main.map
+	if not _whole:
+		for i in map.rooms.size() - 1:
+			for foe: Variant in map.rooms[i].enemies.duplicate():
+				if is_instance_valid(foe):
+					foe.queue_free()
+			map.rooms[i].enemies.clear()
+			map.rooms[i].solved = true
+			if i >= map.doors.size() or map.doors[i] == null:   # davanti al re c'è una grata, non una porta
+				continue
+			map.doors[i].open(true)
+		for i in map.rooms.size():             # la mappa segue la stanza in cui si sta: ci si passa davvero
+			_player.global_position = map.rooms[i].global_position + Vector3(0.0, 0.1, -0.6)
+			await _frames(8)
+	_player.health.reset()
+	_player.health.health = _player.health.max_health * _hp
+	var hall: Node3D = map.hall
+	var power: int = _player.power()
+	var king: Node3D = hall.king
+	king.be_worth(_hurt)
+	king.health.max_health *= _life / _hurt
+	king.health.health = king.health.max_health
+	var from := _clock
+	var ends := [0.0, 0.0]                 # vita del re alla fine, durata dallo sveglio
+	king.health.health_changed.connect(func(now: float, whole: float) -> void: ends[0] = now / whole)
+	ends[0] = 1.0
+	_player.health.died.connect(func() -> void: ends[1] = _clock - from)
+	if _whole:
+		await _barrow()
+	else:
+		await _king(map)
+	var won: bool = _progress.has_beaten(StringName("enemy_king_" + _king_name))
+	var seconds: float = (_clock - from) if won or ends[1] == 0.0 else ends[1]
+	print("RE %s %s liv %d forza %d abilità %.2f seme %d: %s in %.0f s, colpi %d (%d), pasti %d, vita %d/%d, al re resta %d%% %s" % [_king_name, _gear, _level, power,
+			_skill, _rng.seed, "VINTO" if won else ("PERSO" if _player.dead or ends[1] > 0.0 else "FUGA"), seconds, _count.hits, _count.damage, _count.get("meals", 0),
+			_player.health.health, _player.health.max_health, 0 if won else roundi(ends[0] * 100.0), _at_door])
+	quit(0)
+
+
+func _king(map: Node) -> void:
+	var meals := 0
+	for slot in _player.inventory.slots:
+		meals += slot.quantity if not slot.is_empty() and slot.item.heal > 0.0 else 0
+	_at_door = "| alla porta vita %d%%, pasti %d, colpi presi %d" % [_player.health.health / _player.health.max_health * 100.0, meals, _count.hits]
+	await super(map)
+
+
+## Livello, re di prima, rune a caso fra quelle guadagnate, canti, abito, arma e provviste.
+func _dress() -> void:
+	while _progress.level < _level:
+		_progress.add(_progress.cost() - _progress.fame)
+	for before in ORDER.slice(0, ORDER.find(_king_name)):
+		_progress.beat_king(StringName("enemy_king_" + before))
+	_take_gifts()
+	_carve()
+	var songs: Array = SONGS[_king_name].duplicate()
+	while songs.size() > _progress.open_slots():
+		songs.remove_at(_rng.randi() % songs.size())
+	for i in songs.size():
+		_progress.learn(StringName("galdr_" + songs[i]))
+		_progress.set_song(i, StringName("galdr_" + songs[i]))
+	for part in ["helmet", "coat", "bracers", "trousers", "boots"]:
+		var piece := load("res://data/items/wear/wear_%s_%s.tres" % [part, _gear])
+		_player.inventory.add_item(piece)
+		_player.wear_item(piece)
+	var weapon: Resource = load("res://data/items/weapons/weapon_%s.tres" % _weapon)
+	_player.inventory.add_item(weapon)
+	_player.hold_item(weapon)
+	for name in ["con_salve_base", "con_bandage_base", "con_meat_roast"]:
+		_player.inventory.add_item(load("res://data/items/consumables/%s.tres" % name), _food)
+	_player.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
+		_count.hits += 1
+		_count.damage += amount)
