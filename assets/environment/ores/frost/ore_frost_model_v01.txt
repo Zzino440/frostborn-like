@@ -1,0 +1,11 @@
+origine: fatto da script (nessun credito): tools/blender/make_frost.py, dai gruppi di cristalli del ferro
+  (assets/environment/ores/iron/ore_iron_{base,small}_model_v01.glb) con le punte affilate, ridipinti di ghiaccio, più aghi sottili
+risultato: ore_frost_base 776 tris, 0,47 x 0,57 x 0,54 m; ore_frost_small 312 tris, stesse misure (gruppetti attorno ai grandi)
+texture: 512, una per tutti e due: colore, ORM, luce; le normali sono quelle del ferro. Blu alla base nei colori dei vertici
+materiale: ore_frost_material.tres (game/world/ambience/snow_glow.gdshader), assegnato nell'import dei .glb.
+  glow_base 0,14 = luce tenue sempre accesa; snow_share 0,12 = la neve li copre poco, così si trovano anche d'inverno
+nodo: Crystals
+uso: DepositData.ore_model / ore_small_model (data/deposits/), come gli altri minerali; pietra: assets/environment/rocks/frost/rock_frost_rock_material.tres
+  schegge al colpo (ore_fx_colors): (0,35 0,62 0,80) -> (0,66 0,87 0,95) -> (0,93 0,98 1)
+prova: in game/world/rock/rock.tscn con un DepositData di prova, su roccia, su neve e al buio
+stato: candidato, DA APPROVARE dall'utente (2026-12-22)

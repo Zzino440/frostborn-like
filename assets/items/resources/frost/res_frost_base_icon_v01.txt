@@ -1,0 +1,5 @@
+origine: scheggia di ghiaccio fatta da script (nessun credito, niente concept): un pezzo solo, come gli altri minerali
+modello per l'icona: blender --background --factory-startup --python tools/blender/make_frost.py -- --icon <icona.glb>
+render: blender --background --factory-startup --python tools/blender/render_icon.py -- <icona.glb> <png>   (set fisso, diagonale)
+risultato: 256x256 PNG RGBA, controllata a 256 e a 64 px su fondo scuro e chiaro
+stato: candidata, DA APPROVARE dall'utente (2026-12-22)
