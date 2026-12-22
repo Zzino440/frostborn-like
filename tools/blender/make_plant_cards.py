@@ -7,7 +7,8 @@ Uso (Blender headless):
 
 grass = ciuffo visto di lato (texture col piede in basso): cards in piedi ma inclinate verso l'esterno a ventaglio,
         piegate ad arco; dalla camera a 55° non si leggono come linee (le cards verticali incrociate sì).
-felce = fronda vista dall'alto (texture col gambo in basso): fronde a rosetta che salgono dal centro e ricadono ad arco.
+felce = fronda vista dall'alto (texture col gambo in basso): due giri di fronde già fogliate da terra (il gambo nudo della
+        texture si taglia: dalla camera spariva e la pianta sembrava sospesa), quelle fuori ricadono fino al suolo, quelle dentro stanno su.
 Il fondo bianco diventa trasparente e prende il colore medio (niente aloni). Un solo materiale, con "grass"/"fern"
 nel nome: import_vegetation.gd lo riconosce come fronda (fremito) e, sotto 1,5 m, come pianta bassa.
 Normali girate verso l'alto (niente facce scure da sotto). Origine al centro della base. Stampa una riga "STATS".
@@ -31,7 +32,7 @@ def arg(name, default=None):
 
 KIND = arg("--kind", "grass")
 H = float(arg("--height", "0.65" if KIND == "grass" else "0.45"))
-N = int(arg("--cards", "5" if KIND == "grass" else "8"))
+N = int(arg("--cards", "5" if KIND == "grass" else "14"))
 rng = np.random.default_rng(int(arg("--seed", "1")))
 TEX = 512
 SAT = float(arg("--sat", "1.7"))
@@ -85,8 +86,9 @@ uvl = bm.loops.layers.uv.new()
 normals = {}
 
 
-def card(yaw, tilt0, arch, L, W, seg=3, lift=0.0):
-    """Card che parte dal centro con inclinazione tilt0 dalla verticale e si piega di 'arch' (rad) verso l'esterno."""
+def card(yaw, tilt0, arch, L, W, seg=3, lift=0.0, cut=0.0):
+    """Card che parte dal centro con inclinazione tilt0 dalla verticale e si piega di 'arch' (rad) verso l'esterno.
+    `cut` = quanta texture saltare in basso (gambo nudo)."""
     out_d = Vector((math.cos(yaw), math.sin(yaw), 0))
     side = Vector((-math.sin(yaw), math.cos(yaw), 0))
     pts, p = [], Vector((0, 0, lift))
@@ -104,7 +106,7 @@ def card(yaw, tilt0, arch, L, W, seg=3, lift=0.0):
             row.append(v)
         rows.append(row)
     for i in range(seg):
-        v0, v1 = i / seg, (i + 1) / seg
+        v0, v1 = cut + (1 - cut) * i / seg, cut + (1 - cut) * (i + 1) / seg
         f = bm.faces.new([rows[i][0], rows[i][1], rows[i + 1][1], rows[i + 1][0]])
         for loop, uv in zip(f.loops, [(0.002, v0), (0.998, v0), (0.998, v1), (0.002, v1)]):
             loop[uvl].uv = uv
@@ -112,14 +114,20 @@ def card(yaw, tilt0, arch, L, W, seg=3, lift=0.0):
 
 
 ph = rng.uniform(0, 2 * math.pi)
+OUTER = round(N * 0.64)
 for k in range(N):
     yaw = ph + 2 * math.pi * k / N + rng.normal(0, 0.25)
+    if KIND == "fern":  # ogni giro è distribuito per conto suo
+        yaw = ph + 2 * math.pi * (k / OUTER if k < OUTER else (k + 0.4) / (N - OUTER)) + rng.normal(0, 0.15)
     if KIND == "grass":  # in piedi, aperte a ventaglio, la cima ricade un po'
         L = H * rng.uniform(0.85, 1.1)
         card(yaw, math.radians(rng.uniform(*TILT)), math.radians(rng.uniform(*ARCH)), L, L * aspect * 0.8)
-    else:  # fronde: salgono ripide dal centro e ricadono ad arco fin quasi a terra
-        L = H * 1.35 * rng.uniform(0.8, 1.1)
-        card(yaw, math.radians(rng.uniform(15, 30)), math.radians(rng.uniform(40, 55)), L, L * aspect, seg=4, lift=0.02)
+    elif k < OUTER:  # giro di fuori: si aprono e ricadono, la punta sfiora terra
+        L = H * 1.25 * rng.uniform(0.8, 1.1)
+        card(yaw, math.radians(rng.uniform(32, 44)), math.radians(rng.uniform(84, 100)), L, L * aspect * 0.85, seg=4, cut=0.2)
+    else:  # giro di dentro: più dritte, fanno l'altezza
+        L = H * 1.25 * rng.uniform(0.85, 1.05)
+        card(yaw, math.radians(rng.uniform(8, 20)), math.radians(rng.uniform(40, 58)), L, L * aspect * 0.85, seg=4, cut=0.2)
 
 mesh = bpy.data.meshes.new(f"plant_{KIND}")
 bm.verts.index_update()

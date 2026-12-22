@@ -15,7 +15,7 @@
 [ext_resource type="PackedScene" path="res://game/world/folk/people/basket.tscn" id="basket"]
 [ext_resource type="PackedScene" path="res://assets/environment/plants/mushroom/plant_mushroom_red_model_v01.glb" id="red"]
 [ext_resource type="PackedScene" path="res://assets/environment/plants/mushroom/plant_mushroom_base_model_v01.glb" id="brown"]
-[ext_resource type="PackedScene" path="res://assets/environment/plants/fern/plant_fern_base_model_v01.glb" id="fern"]
+[ext_resource type="PackedScene" path="res://assets/environment/plants/fern/plant_fern_base_model_v02.glb" id="fern"]
 [ext_resource type="PackedScene" path="res://assets/environment/plants/fiber_tuft/plant_fiber_tuft_base_model_v01.glb" id="tuft"]
 
 [sub_resource type="Resource" id="appearance"]

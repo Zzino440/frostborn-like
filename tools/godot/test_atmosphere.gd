@@ -37,6 +37,11 @@ func _snow() -> void:
 	_check(under < 0.4, "sotto i pini poca neve (%.2f)" % under)
 	_check(beside > 0.6, "contro le rocce un cumulo (%.2f)" % beside)
 	_check(data.get_roughness(stood) > 0.4, "un pino già tagliato non lascia il cerchio spoglio (%.2f)" % data.get_roughness(stood))
+	var cut := 0.0
+	for along in range(-34, 35):   # confini fra le regioni del terreno: due valori diversi fanno un taglio dritto
+		cut = maxf(cut, absf(data.get_color(Vector3(-1, 0, along)).g - data.get_color(Vector3(0, 0, along)).g))
+		cut = maxf(cut, absf(data.get_color(Vector3(along, 0, -1)).g - data.get_color(Vector3(along, 0, 0)).g))
+	_check(cut < 0.02, "nessun taglio fra le regioni del terreno (%.3f)" % cut)
 	map.free()
 
 

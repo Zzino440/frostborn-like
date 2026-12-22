@@ -31,7 +31,27 @@ static func paint(map: Node3D, data: Terrain3DData, half: float) -> void:
 			var p := Vector3(from + x, 0.0, from + z)
 			if not is_nan(data.get_roughness(p)):   # l'alfa del color map si scrive solo così: set_color lo scarta
 				data.set_roughness(p, clampf(0.5 + 0.5 * lay[z * side + x], 0.0, 1.0))
+	_weld_regions(data, from, side)
 	data.update_maps()
+
+
+## Il color map non sfuma fra una regione di Terrain3D e l'altra: due valori diversi ai lati del confine fanno un taglio dritto nel
+## suolo. Ai due lati si mette la media.
+static func _weld_regions(data: Terrain3DData, from: int, side: int) -> void:
+	for along in range(from, from + side):
+		_weld(data, Vector3(-1.0, 0.0, along), Vector3(0.0, 0.0, along))
+	for along in range(from, from + side):
+		_weld(data, Vector3(along, 0.0, -1.0), Vector3(along, 0.0, 0.0))
+
+
+static func _weld(data: Terrain3DData, a: Vector3, b: Vector3) -> void:
+	var col := data.get_color(a).lerp(data.get_color(b), 0.5)
+	if is_nan(col.r):
+		return
+	var lay := (data.get_roughness(a) + data.get_roughness(b)) * 0.5
+	for p: Vector3 in [a, b]:
+		data.set_color(p, col)
+		data.set_roughness(p, lay)
 
 
 static func _spot(lay: PackedFloat32Array, side: int, from: int, at: Vector3, r: float) -> void:

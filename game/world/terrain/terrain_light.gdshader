@@ -294,13 +294,19 @@ uniform float snow_tile = 6.5;                                  // metri per rip
 uniform float detail : hint_range(0., 1.) = 0.6;                // contrasto delle texture del suolo: 1 = com'è il file
 uniform float ground_sat : hint_range(0., 1.) = 0.7;
 uniform float patches : hint_range(0., 1.) = 0.3;               // quanto le macchie larghe schiariscono e scuriscono
+uniform float edge_wobble = 4.0;                                // metri di spostamento dei bordi fra le texture, a pendenza piena
 uniform float snow_relief : hint_range(0., 1.) = 0.3;           // pendenza delle dune nella luce
 group_uniforms;
 // Colore medio lineare delle 5 texture: ricalcolarlo se una cambia
 const vec3 GROUND_MEAN[5] = vec3[5](vec3(0.077, 0.079, 0.033), vec3(0.121, 0.085, 0.052), vec3(0.056, 0.043, 0.033), vec3(0.170, 0.180, 0.176), vec3(0.161, 0.160, 0.143));
 
 void fragment() {
-	vec2 uv = UV;
+	vec3 base_ddx = dFdxCoarse(v_vertex);
+	vec3 base_ddy = dFdyCoarse(v_vertex);
+	vec4 base_dd = vec4(base_ddx.xz, base_ddy.xz);
+	vec3 drift = textureGrad(drift_map, v_vertex.xz / drift_period, base_dd.xy / drift_period, base_dd.zw / drift_period).rgb;
+	// le chiazze sono dipinte a un punto per metro: spostandone la lettura con le dune i bordi ondeggiano invece di andare dritti
+	vec2 uv = UV + (drift.gb - 0.5) * edge_wobble * _vertex_density;
 	vec2 uv2 = UV2;   // UV2 non si può passare direttamente a una funzione con parametro const
 	vec3 region_uv = get_index_uv(uv2);
 	vec2 index_id = floor(uv);
@@ -314,9 +320,6 @@ void fragment() {
 	index[2] = get_index_coord(index_id + offsets.yx);
 	index[3] = get_index_coord(index_id + offsets.xx);
 
-	vec3 base_ddx = dFdxCoarse(v_vertex);
-	vec3 base_ddy = dFdyCoarse(v_vertex);
-	vec4 base_dd = vec4(base_ddx.xz, base_ddy.xz);
 	float region_mip = log2(max(length(base_ddx.xz), length(base_ddy.xz)) * _vertex_density);
 	vec4 color_map = region_uv.z > -1.0 ? textureLod(_color_maps, region_uv, region_mip) : COLOR_MAP;
 
@@ -344,7 +347,6 @@ void fragment() {
 	}
 
 	// Quanta neve qui: segue le dune e quello che c'è attorno (alfa del color map, SnowLay), manca sui pendii
-	vec3 drift = textureGrad(drift_map, v_vertex.xz / drift_period, base_dd.xy / drift_period, base_dd.zw / drift_period).rgb;
 	float snow_depth = -1.0;
 	if (snow_amount > 0.0) {
 		snow_depth = snow_amount * 1.4 - 0.9 + drift.r * 0.8 - (1.0 - v_normal.y) * 1.6 + (color_map.a - 0.5) * 2.0;
