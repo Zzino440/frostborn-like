@@ -48,6 +48,8 @@ func _ready() -> void:
 	%Cheat.visible = OS.is_debug_build()
 	%Cheat.pressed.connect(_toggle.bind(_cheat, true))
 	_build.visibility_changed.connect(_on_build_toggled)
+	$Joystick.process_mode = PROCESS_MODE_ALWAYS   # con l'HUD fermo deve sapere lo stesso che il dito si è alzato
+	visibility_changed.connect(func() -> void: if not visible: release_controls())
 	%Backpack.pressed.connect(_toggle.bind(_inventory, true))
 	%Crafting.pressed.connect(_open_crafting)
 	%Settings.pressed.connect(_toggle.bind(_settings, true))
@@ -65,6 +67,24 @@ func _ready() -> void:
 		slot.pressed.connect(_use_quick.bind(i))
 		%QuickSlots.add_child(slot)
 		_quick.append(slot)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		release_controls()
+
+
+## Lascia Attacco e Raccogli: a HUD fermo o nascosto (mappa del mondo, pausa) il dito che si alza non arriva più, e il PG
+## continuerebbe a colpire da solo. Un pulsante nascosto non emette `button_up` e non sente nemmeno la pressione dopo;
+## spegnerlo un attimo sì.
+func release_controls() -> void:
+	if not _player:
+		return
+	for button: Button in [_attack, _gather]:
+		button.disabled = true
+		button.disabled = false
+	_player.release_buttons()
+	_refresh()
 
 
 func _with_new_panels(known: Array[Control]) -> Array[Control]:
@@ -319,9 +339,7 @@ func _on_build_toggled() -> void:
 	%Cheat.visible = not on and OS.is_debug_build()
 	if _player:
 		_player.frozen = on
-		_player.attacking = false
-		_player.gathering = false
-		_refresh()
+		release_controls()
 
 
 ## Attrezzo o arma consumati sotto la soglia: un avviso solo, quando la passa (Player.WEAR_WARNING, docs/balance.md).
