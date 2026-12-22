@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CryptDeadData" format=3]
+
+[ext_resource type="Script" path="res://game/world/crypt/crypt_dead_data.gd" id="e1"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e2"]
+[ext_resource type="Resource" path="res://data/crypts/moves/crypt_leap.tres" id="e3"]
+
+[resource]
+script = ExtResource("e1")
+id = &"orm"
+title = "Orm il Grillo"
+line = "Era storpio, e tutti ridevano. Adesso salta: non restargli lontano."
+attitude = 2
+build = 1
+moves = Array[ExtResource("e2")]([ExtResource("e3")])

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/crypt/crypt_vault.gd" id="1"]
+
+[node name="CryptVault" type="Node3D"]
+script = ExtResource("1")
+plan_pair = "###T#X#T###
+#.........#
+#B..R.R..B#
+S.........S
+#.........#
+#.l.....l.#
+T..o......T
+#####E#####"
+plan = "###T#X#T###
+#.........#
+#B...R...B#
+S.........S
+#.........#
+#.l.....l.#
+T..o......T
+#####E#####"
+way_up = true

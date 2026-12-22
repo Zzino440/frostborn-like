@@ -23,12 +23,14 @@ const NORTH := Vector2i(0, -1)
 const EAST := Vector2i(1, 0)
 const SOUTH := Vector2i(0, 1)
 const WEST := Vector2i(-1, 0)
+const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 
 @export_multiline var plan := ""
 @export var corridor := false          ## ci si passa e basta: l'uscita non ha la grata
 @export var night := 1.0               ## forza delle torce (meno di 1 = stanza più buia)
 @export var way_in := false            ## prima stanza: l'ingresso è la scala che scende da fuori
 @export var ring_door := false         ## l'uscita è la porta ad anelli: niente portale
+@export var way_up := false            ## ultima stanza di una cripta: oltre l'uscita la scala risale alla luce
 
 var cells: Dictionary[Vector2i, String] = {}
 var exit_cell := Vector2i.ZERO         ## casella dell'uscita, con l'ingresso in (0, 0)
@@ -39,6 +41,7 @@ var spots: Dictionary[String, Array] = {}   ## carattere → caselle, per chi ri
 var enemies: Array[Node3D] = []        ## vivi o addormentati
 var returning := 0                     ## caduti che si stanno rialzando (prova «Ritorno»): la stanza non è ancora vuota
 var secret: BarrowSecret               ## muro crepato, se la stanza ne ha uno
+var way_out := Vector3.ZERO            ## in cima alla scala d'uscita, dove ce n'è una (`add_ascent`)
 var body := StaticBody3D.new()
 
 var _cover: MeshInstance3D             ## tetto nero sulla stanza nascosta
@@ -76,6 +79,9 @@ func build(seed_value: int, mirrored := false) -> void:
 		_stairs()
 	else:
 		_bones()
+	if way_up:
+		add_ascent(at(exit_cell) + Vector3(0.0, 0.0, -1.0))
+		add_daylight(way_out)
 	_sew_black()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
@@ -155,6 +161,73 @@ func add_descent() -> void:
 			wall.position = top + Vector3(1.1 * side, -1.6, -1.0 - 2.0 * i)
 			wall.rotation_degrees.y = -90.0 * side
 	_block(top + Vector3(0.0, 0.0, -0.9), Vector3(4.0, 3.0, 1.0))
+
+
+## La scala che risale alla luce: due metri di passaggio da `from` verso nord, poi i gradini. Da chiamare mentre si costruisce.
+func add_ascent(from: Vector3) -> void:
+	add_piece("floor_2", from + Vector3(0.0, 0.0, -1.0))
+	add_piece("stairs", from + Vector3(0.0, 0.0, -5.6), 180.0)
+	for side in [-1.0, 1.0]:
+		for i in 3:
+			for level in 2:
+				add_piece("wall_%d" % _rng.randi_range(0, 2), from + Vector3(1.2 * side, 2.4 * level, -1.35 - 2.0 * i), -90.0 * side)
+	var ramp := CollisionShape3D.new()
+	var slope := ConvexPolygonShape3D.new()
+	slope.points = PackedVector3Array([from + Vector3(-1.4, 0, -1.8), from + Vector3(1.4, 0, -1.8), from + Vector3(-1.4, LANDING, -5.5),
+			from + Vector3(1.4, LANDING, -5.5), from + Vector3(-1.4, LANDING, -9.0), from + Vector3(1.4, LANDING, -9.0),
+			from + Vector3(-1.4, 0, -9.0), from + Vector3(1.4, 0, -9.0)])
+	ramp.shape = slope
+	body.add_child(ramp)
+	_block(from + Vector3(-1.7, 0.0, -5.0), Vector3(1.0, 6.0, 7.4))
+	_block(from + Vector3(1.7, 0.0, -5.0), Vector3(1.0, 6.0, 7.4))
+	way_out = from + Vector3(0.0, LANDING, -6.4)
+
+
+# --- chi si alza da una bara (sala del re, cripte) --------------------------------------------------------------------------------
+
+## Il coperchio scorre di lato e cade.
+func open_coffin(lid: Node3D, coffin: Vector3) -> void:
+	BarrowKit.sound(self, BarrowKit.SLIDE, to_global(coffin), 1.0)
+	BarrowKit.dust(self, to_global(coffin) + Vector3.UP * 0.9, Vector3(0.6, 0.05, 1.2), 24)
+	var slide := create_tween()
+	slide.tween_property(lid, ^"position:x", coffin.x + 0.75, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	slide.tween_property(lid, ^"position", coffin + Vector3(1.55, 0.42, 0.0), 0.28).set_ease(Tween.EASE_IN)
+	slide.parallel().tween_property(lid, ^"rotation:z", deg_to_rad(-52.0), 0.28)
+	await slide.finished
+	BarrowKit.sound(self, BarrowKit.SLAB, to_global(coffin), 2.0)
+	BarrowKit.dust(self, to_global(coffin) + Vector3(1.5, 0.2, 0.0), Vector3(0.4, 0.1, 1.2), 26)
+
+
+## Il morto si alza, scavalca il bordo e scende: solo adesso si può colpire.
+func climb_out(who: Node3D, coffin: Vector3) -> void:
+	who.visible = true
+	who.global_position = to_global(coffin) + Vector3.DOWN * 1.3
+	who.rotation.y = 0.0
+	who.process_mode = Node.PROCESS_MODE_INHERIT
+	who.set_physics_process(false)
+	BarrowKit.sound(self, BarrowKit.KING_RISE, to_global(coffin) + Vector3.UP, 3.0)
+	var rise := create_tween()
+	rise.tween_property(who, ^"global_position:y", global_position.y + 0.3, 1.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	rise.tween_interval(0.5)
+	rise.tween_property(who, ^"global_position", to_global(coffin + Vector3(0.0, 0.0, 2.2)), 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await rise.finished
+	who.home = who.global_position
+	who.set_physics_process(true)
+	who.add_to_group(Targeting.GROUP)
+
+
+## Una cosa sale dal pavimento: il baule di chi è caduto, la pietra del canto.
+func _raise(node: Node3D, where: Vector3, turn: float) -> void:
+	add_child(node)
+	node.position = where + Vector3.DOWN * 1.8
+	node.rotation_degrees.y = turn
+	BarrowKit.dust(self, to_global(where) + Vector3.UP * 0.1, Vector3(0.6, 0.05, 0.5), 20)
+	BarrowKit.sound(self, BarrowKit.SLIDE, to_global(where), -2.0, 0.92)
+	create_tween().tween_property(node, ^"position:y", 0.0, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _wait(seconds: float) -> Signal:
+	return get_tree().create_timer(seconds, false).timeout
 
 
 func _read(mirrored: bool) -> void:

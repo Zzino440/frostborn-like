@@ -1,0 +1,25 @@
+class_name CryptDeadData
+extends Resource
+## Un morto che ha ancora il suo nome (data/crypts/dead/*.tres): chi è, com'è fatto e il suo modo di combattere, uno solo.
+## I numeri li mette l'anello in cui lo si incontra (CryptData). docs/dungeon.md → «Cripte».
+
+## In coda: i .tres salvano il numero.
+enum Attitude {
+	CALLS,       ## a metà vita chiama altri due morti
+	EMBERS,      ## lancia braci: la terra brucia
+	LEAPS,       ## salta addosso a chi si allontana
+	DRINKS,      ## ogni colpo che va a segno gli ridà vita
+	SHIELD,      ## di fronte non passa niente, finché un colpo di fianco non gli porta via lo scudo
+	TWINS,       ## sono in due: chi cade si rialza, se l'altro è ancora in piedi
+}
+
+enum Build { BARE, ARMED, SHIELDED }
+
+@export var id := &""
+@export var title := ""                ## sulla barra e nell'annuncio
+@export var line := ""                 ## quello che di lui si racconta: dice anche come affrontarlo
+@export var attitude := Attitude.CALLS
+@export var build := Build.BARE
+@export var names: Array[String] = []  ## gemelli: il nome di ognuno, sulla sua barra
+@export var moves: Array[EnemyMoveData] = []   ## in più delle mosse del corpo; il danno è una quota del suo colpo normale
+@export var phases := PackedFloat32Array()     ## quote di vita a cui cambia (le mosse con `phase` 2)

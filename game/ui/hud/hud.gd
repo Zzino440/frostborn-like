@@ -378,6 +378,7 @@ func _refresh() -> void:
 	if shown:
 		var item: ItemData = tool if tool else weak
 		var use := _player.container as Interactable
+		%GatherVerb.text = use.verb if use and by_hand else ""
 		_gather.icon = use.icon if use and use.icon and (_player.target == null or _player.target.tool == null) else HAND_ICON if by_hand else (item.icon if item.icon else _player.target.tool.icon)   # oggetto senza icona ancora: quella della famiglia
 	if not _gather.visible:
 		_player.gathering = false  # il bersaglio è sparito sotto il dito: button_up potrebbe non arrivare

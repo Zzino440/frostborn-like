@@ -86,6 +86,7 @@ func _ready() -> void:
 	Seasons.day_passed.connect(func(_day: int) -> void: add(FAME.day))
 	add_child(_effects)
 	SealBearer.register()              # da qui ogni zona ha chi porta il sigillo
+	CryptLog.register()                # e dalla seconda visita, ogni tanto, una scala che scende
 
 
 # --- Fama e livello -------------------------------------------------------

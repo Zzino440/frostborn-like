@@ -222,6 +222,7 @@ func _place_landmarks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Ve
 		var r: float = node.get_meta(&"radius", 1.5)
 		var posts := node.find_children("Post*", "Marker3D")
 		var clear := landmark_clear if posts.is_empty() else maxf(landmark_clear, enemy_clear)   # le sentinelle non vedono chi arriva
+		clear = maxf(clear, node.get_meta(&"clear", 0.0))   # un luogo può volersi più lontano (scala di una cripta)
 		var reach := half - r if posts.is_empty() else half - r - enemy_edge
 		for k in 900:
 			var p := Vector3(rng.randf_range(-reach, reach), 0, rng.randf_range(-reach, reach))

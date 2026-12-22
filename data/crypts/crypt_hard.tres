@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="CryptData" format=3]
+
+[ext_resource type="Script" path="res://game/world/crypt/crypt_data.gd" id="e1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="e2"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="e3"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_gallery.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_frost.tscn" id="e5"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_axe.tscn" id="e6"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/undead_guard.tscn" id="e7"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="e8"]
+[ext_resource type="Resource" path="res://data/items/build/build_rug_fur.tres" id="e9"]
+[ext_resource type="Resource" path="res://data/items/build/build_banner_wool.tres" id="e10"]
+[ext_resource type="Resource" path="res://data/items/build/build_stool_wood.tres" id="e11"]
+[ext_resource type="Resource" path="res://data/items/build/build_table_wood.tres" id="e12"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_urns.tscn" id="e13"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_trap_corridor.tscn" id="e14"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_fire_corridor.tscn" id="e15"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_riddle.tscn" id="e16"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/archer.tscn" id="e17"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/guard_chief.tscn" id="e18"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="e19"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="e20"]
+[ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="e21"]
+
+[resource]
+script = ExtResource("e1")
+fights = Array[PackedScene]([ExtResource("e3"), ExtResource("e4")])
+niches = 3
+bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("e7")])
+called = ExtResource("e8")
+dead_health = 840.0
+dead_damage = 50.0
+dead_fame = 380
+homely = Array[ExtResource("e2")]([ExtResource("e9"), ExtResource("e10"), ExtResource("e11"), ExtResource("e12")])
+place = &""
+deck = Array[PackedScene]([ExtResource("e13"), ExtResource("e14"), ExtResource("e15"), ExtResource("e16")])
+rooms = 3
+stone_dark = Color(0.31, 0.36, 0.42, 1)
+stone_light = Color(0.5, 0.56, 0.62, 1)
+fire = Color(0.55, 0.8, 1, 1)
+sleepers = Array[PackedScene]([ExtResource("e8"), ExtResource("e5")])
+guards = Array[PackedScene]([ExtResource("e7"), ExtResource("e5")])
+archer = ExtResource("e17")
+champion = ExtResource("e18")
+strength = 1.2
+silver = Vector2i(2, 3)
+king_loot = Dictionary[ExtResource("e2"), int]({
+ExtResource("e19"): 2,
+ExtResource("e20"): 1
+})
+side_loot = Dictionary[ExtResource("e2"), int]({
+ExtResource("e21"): 1,
+ExtResource("e19"): 1
+})
+side_silver = Vector2i(1, 1)
