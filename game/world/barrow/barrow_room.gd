@@ -255,7 +255,7 @@ func _hide(cell: Vector2i, side: Vector2i) -> void:
 
 ## Il muro è caduto: via il tetto, il braciere prende.
 func _reveal() -> void:
-	_cover.queue_free()
+	_cover.free()
 	for i in flames.size():
 		if cells.get(Vector2i((torches[i] / CELL).round().x, (torches[i] / CELL).round().z)) == "b":
 			await get_tree().create_timer(0.5, false).timeout
@@ -385,6 +385,25 @@ func _collide() -> void:
 	var size := Vector2(high - low + Vector2i.ONE) * CELL
 	var middle := (at(low) + at(high)) * 0.5
 	_block(middle + Vector3.DOWN, Vector3(size.x, 1.0, size.y))
+
+
+## Il pavimento in pianta, una striscia per ogni tratto di riga (minimappa; piano XZ del mondo, metri). La stanza nascosta c'è
+## solo dopo aver sfondato il muro.
+func floor_plan() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for cell in cells:
+		if not _on_plan(cell) or _on_plan(cell + WEST):
+			continue
+		var end := cell
+		while _on_plan(end + EAST):
+			end += EAST
+		var corner := to_global(at(cell)) - Vector3(CELL, 0.0, CELL) * 0.5
+		out.append(Rect2(corner.x, corner.z, (end.x - cell.x + 1) * CELL, CELL))
+	return out
+
+
+func _on_plan(cell: Vector2i) -> bool:
+	return not is_solid(cell) and not (is_instance_valid(_cover) and cells[cell] in HIDDEN)
 
 
 func alive() -> int:

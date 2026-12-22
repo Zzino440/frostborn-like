@@ -154,6 +154,7 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	_check(map.gates[map.rooms.size() - 2] != null and not map.gates[map.rooms.size() - 2].is_open, "  la porta si chiude alle spalle")
 	await _go(map.hall.to_global(map.hall.CENTER))
 	await _seconds(12.0)
+	_check(map.floor_plan().size() > 30, "  la minimappa ha la pianta di tutte le stanze viste")
 	var king = map.hall.king
 	_check(king.visible and king.is_physics_processing() and king.global_position.y > -0.5, "  il re si alza e combatte")
 	king.health.damage(1.0e6)
@@ -189,7 +190,7 @@ func _secret_and_trials(world: Node3D) -> void:
 		room.process_mode = Node.PROCESS_MODE_INHERIT
 		room.secret.smash()
 		await _seconds(6.0)
-		_check(room._cover == null or not is_instance_valid(room._cover), "  sfondato il muro si vede dentro")
+		_check(not is_instance_valid(room._cover), "  sfondato il muro si vede dentro")
 	var fighting: Array = map.rooms.filter(func(room) -> bool: return room != map.hall and not room.enemies.is_empty())
 	var fight = fighting[0]
 	fight.process_mode = Node.PROCESS_MODE_INHERIT
