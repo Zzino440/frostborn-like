@@ -88,6 +88,11 @@ func _run() -> void:
 	_player.use_item(broth)
 	await _frames(90)
 	_check(is_equal_approx(health.max_health, full) and _player.stats.value(3) > 0.5, "il brodo prende il posto dello stufato")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(_player.stats.state()))   # come passa dal file
+	_player.stats.restore({})
+	_check(not _player.stats.has_buff(&"food"), "partita nuova: nessun effetto")
+	_player.stats.restore(kept)
+	_check(_player.stats.has_buff(&"food") and _player.stats.value(3) > 0.5, "chiudendo il gioco il pasto non si perde")
 	_player.stats._process(broth.buff_time + 1.0)
 	_check(not _player.stats.has_buff(&"food"), "finito il tempo l'effetto passa")
 

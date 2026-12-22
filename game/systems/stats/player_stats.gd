@@ -16,6 +16,8 @@ class Buff extends RefCounted:
 	var time_left := 0.0
 	var duration := 0.0
 
+const LASTING := 60.0   ## secondi: gli effetti che durano almeno così restano nel salvataggio
+
 var _sources: Dictionary[StringName, Callable] = {}   ## id → func(stat: StatModifier.Stat) -> float
 var _buffs: Dictionary[StringName, Buff] = {}
 
@@ -82,6 +84,30 @@ func buffs() -> Array[Buff]:
 	var out: Array[Buff] = []
 	out.assign(_buffs.values())
 	return out
+
+
+## Gli effetti lunghi (cibo, «Riposato») per il salvataggio: su telefono il gioco si chiude spesso, il pasto non si perde.
+func state() -> Dictionary:
+	var out := []
+	for buff in buffs():
+		if buff.duration >= LASTING and buff.time_left > 1.0 and buff.icon:
+			out.append({"id": buff.id, "title": buff.title, "icon": buff.icon.resource_path, "left": snappedf(buff.time_left, 0.1), "of": buff.duration,
+					"gives": buff.modifiers.map(func(m: StatModifier) -> Array: return [m.stat, m.value])})
+	return {"buffs": out} if out else {}
+
+
+## Rimette gli effetti di state(); {} = nessuno. Le voci rovinate si saltano.
+func restore(saved: Dictionary) -> void:
+	clear_buffs()
+	for entry: Variant in saved.get("buffs", []):
+		if not entry is Dictionary or not ResourceLoader.exists(str(entry.get("icon", ""))):
+			continue
+		var gives: Array[StatModifier] = []
+		for pair: Variant in entry.get("gives", []):
+			if pair is Array and pair.size() == 2:
+				gives.append(StatModifier.make(int(pair[0]) as StatModifier.Stat, float(pair[1])))
+		add_buff(StringName(str(entry.get("id", ""))), str(entry.get("title", "")), load(str(entry.icon)), gives, float(entry.get("left", 0.0)))
+		_buffs[StringName(str(entry.get("id", "")))].duration = maxf(float(entry.get("of", 0.0)), 1.0)
 
 
 func clear_buffs() -> void:

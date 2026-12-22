@@ -147,6 +147,8 @@ func _ready() -> void:
 	stats.add_source(&"equipment", equipment.get_stat)
 	equipment.changed.connect(stats.refresh)
 	stats.changed.connect(_on_stats_changed)
+	SaveGame.register_part(&"effects", stats.state, stats.restore)
+	tree_exiting.connect(SaveGame.unregister_part.bind(&"effects"))
 	health.guard = runes.guard
 	health.last_stand = runes.last_stand
 	health.damaged.connect(_on_hurt)
