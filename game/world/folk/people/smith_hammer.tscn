@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.33, 0.22, 0.13, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="handle"]
+material = SubResource("wood")
+top_radius = 0.014
+bottom_radius = 0.017
+height = 0.36
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.3, 0.31, 0.33, 1)
+metallic = 0.7
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="head"]
+material = SubResource("iron")
+size = Vector3(0.15, 0.06, 0.06)
+
+[node name="SmithHammer" type="Node3D"]
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("handle")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.345, 0)
+mesh = SubResource("head")
+
+[node name="Grip" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)

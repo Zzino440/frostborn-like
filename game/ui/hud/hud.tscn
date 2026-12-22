@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/saga/saga_panel.tscn" id="saga_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/hearth/hearth_panel.tscn" id="hearth_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/trader/trader_panel.tscn" id="trader_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/folk/folk_panel.tscn" id="folk_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/gift/gift_panel.tscn" id="gift_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/death/death_panel.tscn" id="death_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/saga/saga_tracker.tscn" id="saga_tracker"]
@@ -409,6 +410,10 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="TraderPanel" parent="Root" instance=ExtResource("trader_panel")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="FolkPanel" parent="Root" instance=ExtResource("folk_panel")]
 unique_name_in_owner = true
 layout_mode = 1
 

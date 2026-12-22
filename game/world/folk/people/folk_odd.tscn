@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/folk/person.gd" id="person"]
+[ext_resource type="Script" path="res://game/world/folk/folk_model.gd" id="model"]
+[ext_resource type="Script" path="res://game/player/character_appearance.gd" id="look"]
+[ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_profile.tres" id="body"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_short_model_v02.glb" id="hair"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="item"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/station_use_gathering01.tres" id="rest"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/beard/char_beard_boxed_model_v02.glb" id="beard"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_coat_studded.tres" id="wear0"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_bracers_studded.tres" id="wear1"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_warden.tres" id="wear2"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_studded.tres" id="wear3"]
+[ext_resource type="PackedScene" path="res://game/world/folk/people/smith_hammer.tscn" id="tool"]
+[ext_resource type="PackedScene" path="res://assets/environment/trees/pine/tree_pine_stump_model_v01.glb" id="stump"]
+[ext_resource type="PackedScene" path="res://assets/items/tools/axe/tool_axe_iron_model_v02.glb" id="axe"]
+[ext_resource type="PackedScene" path="res://assets/items/tools/pickaxe/tool_pickaxe_iron_model_v02.glb" id="pick"]
+
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("look")
+body = ExtResource("body")
+hair = ExtResource("hair")
+beard = ExtResource("beard")
+hair_color = Color(0.42, 0.4, 0.38, 1)
+skin_color = Color(0.93, 0.82, 0.76, 1)
+
+[node name="Odd" type="Node3D" node_paths=PackedStringArray("model", "things")]
+script = ExtResource("person")
+model = NodePath("Model")
+things = NodePath("Things")
+head = 2.1
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("model")
+rest = ExtResource("rest")
+rest_speed = 0.75
+build = Vector3(1.04, 1, 1.05)
+tints = Dictionary[int, Color]({
+1: Color(0.72, 0.68, 0.6, 1)
+})
+tool = ExtResource("tool")
+wear = Array[ExtResource("item")]([ExtResource("wear0"), ExtResource("wear1"), ExtResource("wear2"), ExtResource("wear3")])
+appearance = SubResource("appearance")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Block" parent="Things" instance=ExtResource("stump")]
+transform = Transform3D(0.5284, 0, 0.6658, 0, 1.1, 0, -0.6658, 0, 0.5284, 0, 0, -0.62)
+
+[node name="Blade" parent="Things" instance=ExtResource("axe")]
+transform = Transform3D(0.5594, -0.705, 0, 0, 0, 0.9, -0.705, -0.5594, 0, 0.03, 0.79, -0.62)
+
+[node name="Pick" parent="Things" instance=ExtResource("pick")]
+transform = Transform3D(0.9211, -0.0963, 0.3773, 0, 0.9689, 0.2474, -0.3894, -0.2279, 0.8924, 0.42, 0, -0.75)

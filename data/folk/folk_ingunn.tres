@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PersonData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/folk/person_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/world/folk/people/folk_ingunn.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/herbs_bundle.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/folk_ingunn_portrait_v01.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"folk_ingunn"
+order = 4
+display_name = "Ingunn"
+role = "l'erborista"
+portrait = ExtResource("4")
+scene = ExtResource("2")
+king = &"enemy_king_frost"
+hearth = 1
+waits = "Quando cade Skarde"
+news = "Ingunn si è ricordata di sé"
+news_text = "Il suo nome ce l'aveva Skarde. Prepara rimedi, e con le rune si può sempre ricominciare."
+place = Vector2i(2, 1)
+does = Array[String](["Due rimedi pronti a ogni tuo ritorno", "Ripensa le rune insieme a te"])
+service_icon = ExtResource("3")
+lines = Array[String](["Ingunn. Ho avuto freddo per cent'anni. Fammi stare vicino al fuoco.", "Questa brucia. Vuol dire che funziona.", "Le rune sbagliate non esistono. Esistono quelle di ieri.", "Ho messo da parte qualcosa per i tagli. Tu falli piccoli.", "Il muschio ricorda tutto. Per questo lo metto sulle ferite.", "Skarde gelava le cose per tenerle. Io le faccio seccare.", "Non bere dalla tazza scura. Nemmeno io so cos'è.", "Dormi. Le radici lavorano anche per te."])
+named_lines = Array[String](["%s. L'ho detto alle erbe, così ti crescono intorno.", "Siediti, %s. Il nome si scalda per ultimo."])

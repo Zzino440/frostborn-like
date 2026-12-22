@@ -1,0 +1,29 @@
+class_name PersonData
+extends Resource
+## Una persona che viene a vivere accanto al fuoco (docs/folk.md): chi è, quando arriva, dove sta, cosa dice, cosa fa per te.
+## Ognuna è un .tres in data/folk/; il corpo, i vestiti e le sue cose stanno nella scena (`scene`, radice Person).
+
+@export var id := &""                        ## es. folk_yrsa
+@export var order := 0                       ## posto nella «Casa»
+@export var display_name := ""               ## finché non arriva non si legge: il nome non se lo ricorda
+@export var role := ""                       ## con l'articolo: «la girovaga»
+@export var portrait: Texture2D              ## ritratto (tools/godot/make_folk_portraits.gd); scurito è la sua sagoma
+@export var scene: PackedScene
+
+@export_group("Quando arriva")
+@export var king := &""                      ## il re che aveva il suo nome: arriva quando cade
+@export var hearth := 1                      ## e il focolare è almeno a questo gradino
+@export var waits := ""                      ## finché non c'è, nella «Casa»: «Quando cade Ketill»
+@export var news := ""                       ## annuncio del suo arrivo
+@export var news_text := ""
+
+@export_group("Dove sta")
+@export var beside := &""                    ## pezzo della base accanto a cui sta, se c'è (build_forge); vuoto = il focolare
+@export var place := Vector2i(2, 0)          ## la casella che preferisce, contata da lì (x = est, y = sud)
+
+@export_group("Cosa fa e cosa dice")
+@export var does: Array[String] = []         ## righe della «Casa»: cosa fa per te
+@export var service_icon: Texture2D          ## sopra la testa quando ha qualcosa per te
+@export_multiline var lines: Array[String] = []
+## Dopo la fine della saga, col nome scelto al posto di %s.
+@export_multiline var named_lines: Array[String] = []

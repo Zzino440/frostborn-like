@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PersonData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/folk/person_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/world/folk/people/folk_odd.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/sword_smithing.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/folk_odd_portrait_v01.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"folk_odd"
+order = 3
+display_name = "Odd"
+role = "il fabbro"
+portrait = ExtResource("4")
+scene = ExtResource("2")
+king = &"enemy_king_smith"
+hearth = 1
+waits = "Quando cade Ketill"
+news = "Odd si è ricordato di sé"
+news_text = "Il suo nome ce l'aveva Ketill. Affila le lame, e con lui la fucina lavora più in fretta."
+beside = &"build_forge"
+place = Vector2i(-1, 1)
+does = Array[String](["Affila l'arma: +15% di danno per un viaggio", "Con lui la fucina lavora il 25% più in fretta"])
+service_icon = ExtResource("3")
+lines = Array[String](["Odd. Tre lettere. Ketill le teneva in una cassa.", "Dammi quella lama. Così non taglia nemmeno il pane.", "Ho rifatto un chiodo sei volte. Che bella giornata.", "Non toccare il martello piccolo. Quello grande sì.", "Il ferro non mente. Al massimo si spezza.", "Ketill batteva per non sentire. Io batto per la cena.", "Se torna storta non l'hai usata, l'hai lanciata.", "La fucina tira meglio, adesso. Le ho parlato."])
+named_lines = Array[String](["%s. Ci sta giusto, sul manico di un martello.", "Mi chiedono per chi batto. Per %s, dico."])

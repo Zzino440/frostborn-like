@@ -112,3 +112,13 @@ https://creativecommons.org/licenses/by/3.0/
   Colore #f2f2ee, nessun'altra modifica. Pulsanti e pietre dei galdr.
 - lightning_storm.svg: "Lightning storm" di Lorc (https://game-icons.net/1x1/lorc/lightning-storm.html).
   Colore #f2f2ee, nessun'altra modifica. Pulsanti e pietre dei galdr.
+- discussion.svg: "Discussion" di Delapouite (https://game-icons.net/1x1/delapouite/discussion.html).
+  Colore #f2f2ee, nessun'altra modifica. Persone attorno al fuoco (docs/folk.md).
+- basket.svg: "Basket" di Delapouite (https://game-icons.net/1x1/delapouite/basket.html).
+  Colore #f2f2ee, nessun'altra modifica. Persone attorno al fuoco (docs/folk.md).
+- herbs_bundle.svg: "Herbs bundle" di Delapouite (https://game-icons.net/1x1/delapouite/herbs-bundle.html).
+  Colore #f2f2ee, nessun'altra modifica. Persone attorno al fuoco (docs/folk.md).
+- coins_pile.svg: "Coins pile" di Delapouite (https://game-icons.net/1x1/delapouite/coins-pile.html).
+  Colore #f2f2ee, nessun'altra modifica. Persone attorno al fuoco (docs/folk.md).
+- sword_smithing.svg: "Sword smithing" di Lorc (https://game-icons.net/1x1/lorc/sword-smithing.html).
+  Colore #f2f2ee, nessun'altra modifica. Persone attorno al fuoco (docs/folk.md).

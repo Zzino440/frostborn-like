@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/wall/build_wall_wattle_weave_albedo_v01.png" id="weave"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/wall/build_wall_wattle_weave_normal_v01.png" id="weave_n"]
+
+[sub_resource type="StandardMaterial3D" id="wicker"]
+albedo_color = Color(1.25, 1.0, 0.75, 1)
+albedo_texture = ExtResource("weave")
+normal_enabled = true
+normal_texture = ExtResource("weave_n")
+roughness = 0.95
+cull_mode = 2
+uv1_scale = Vector3(1.6, 0.42, 1)
+
+[sub_resource type="CylinderMesh" id="side"]
+material = SubResource("wicker")
+top_radius = 0.27
+bottom_radius = 0.19
+height = 0.27
+radial_segments = 14
+rings = 1
+cap_top = false
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.1, 0.075, 0.055, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="inside"]
+material = SubResource("dark")
+top_radius = 0.235
+bottom_radius = 0.235
+height = 0.01
+radial_segments = 14
+rings = 0
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="rim_mat"]
+albedo_color = Color(0.42, 0.3, 0.19, 1)
+roughness = 0.95
+
+[sub_resource type="TorusMesh" id="rim"]
+material = SubResource("rim_mat")
+inner_radius = 0.252
+outer_radius = 0.292
+rings = 18
+ring_segments = 6
+
+[node name="Basket" type="Node3D"]
+
+[node name="Side" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("side")
+
+[node name="Inside" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+cast_shadow = 0
+mesh = SubResource("inside")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("rim")

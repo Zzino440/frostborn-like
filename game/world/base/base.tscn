@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/world/game_map.gd" id="1"]
+[ext_resource type="Script" path="res://game/world/folk/folk_camp.gd" id="folk_camp"]
 [ext_resource type="Terrain3DAssets" path="res://game/world/terrain/terrain_assets.tres" id="2"]
 [ext_resource type="PackedScene" path="res://game/world/ambience/ambience.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="4"]
@@ -398,6 +399,10 @@ enemies = NodePath("../Enemies")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.15437895609756, -3.0)
 script = ExtResource("base_plot")
 pieces = Array[ExtResource("build_piece_data")]([ExtResource("build_floor_wood"), ExtResource("build_wall_wood"), ExtResource("build_wall_door_wood"), ExtResource("build_wall_window_wood"), ExtResource("build_chest_wood"), ExtResource("build_workbench"), ExtResource("build_forge"), ExtResource("build_tannery"), ExtResource("build_loom")])
+
+[node name="Folk" type="Node3D" parent="." node_paths=PackedStringArray("plot")]
+script = ExtResource("folk_camp")
+plot = NodePath("../BasePlot")
 
 [node name="PlotPine1" parent="Props/Trees" instance=ExtResource("4_y2bsb")]
 transform = Transform3D(0.446674, 0.0, -0.821186, 0.0, 0.934807, 0.0, 0.821186, 0.0, 0.446674, 3.4367, 0.154379, -9.414544)
