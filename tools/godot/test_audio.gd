@@ -161,6 +161,9 @@ func _check_event_sounds() -> void:
 	player.add_child(health)
 	root.add_child(player)
 	var sounds: EventSounds = load("res://game/systems/audio/event_sounds.tscn").instantiate()
+	var bar := Node.new()              # la barra della Fama: qui basta il suo segnale
+	bar.add_user_signal("celebrated")
+	sounds.fame_bar = bar
 	root.add_child(sounds)
 	var voice: AudioStreamPlayer = sounds.get_child(0)
 	var fanfare: AudioStreamPlayer = sounds.get_child(1)
@@ -176,16 +179,74 @@ func _check_event_sounds() -> void:
 	_expect(not heart.playing, "il cuore continua dopo la cura")
 	health.damage(500.0)
 	_expect(voice.stream == sounds.death, "il PG muore in silenzio")
-	var progress: Node = root.get_node(^"Progress")
-	progress.king_beaten.emit(&"king_hunter")
-	await create_timer(EventSounds.KING_WAIT + 0.2).timeout
-	_expect(fanfare.playing and fanfare.stream == sounds.king_fallen, "il re cade senza corno")
-	var level: int = progress.level
-	progress.level = level + 10
-	if progress.runes_earned() > 0:    # senza rune in data/runes/ non c'è niente da sentire
-		progress.level_up.emit(progress.level)
-		await create_timer(EventSounds.RUNE_WAIT + 0.2).timeout
-		_expect(fanfare.stream == sounds.rune_ready, "la runa da incidere non si sente")
-	progress.level = level
+	await _check_fanfares(sounds, fanfare, bar)
+	bar.free()
 	for node: Node in [sounds, player]:
 		node.free()
+
+
+## Le feste: una fila sola, prima la più grande, nessuna tagliata, due uguali fanno una.
+func _check_fanfares(sounds: EventSounds, fanfare: AudioStreamPlayer, bar: Node) -> void:
+	var progress: Node = root.get_node(^"Progress")
+	var events: Script = load("res://game/systems/events/game_events.gd")
+	var before := [progress.level, progress.seals.duplicate()]
+	progress.level = 13
+	_expect(progress.rune_points() > 0, "prova da rifare: nessuna runa al livello 13")
+	progress.level_up.emit(13)
+	bar.emit_signal("celebrated")
+	progress.seals[1] = 1
+	progress.seals_changed.emit()
+	progress.king_beaten.emit(&"king_hunter")
+	root.get_node(^"Saga").completed.emit(null)
+	var heard: Array[AudioStream] = []
+	var cut := false
+	var last := -1.0
+	var until := Time.get_ticks_msec() + 14000   # tempo vero: il motore audio non corre col resto della prova
+	while heard.size() < 3 and Time.get_ticks_msec() < until:
+		await process_frame
+		if fanfare.playing and (heard.is_empty() or heard[-1] != fanfare.stream):
+			cut = cut or (not heard.is_empty() and last < heard[-1].get_length() - 0.4)
+			heard.append(fanfare.stream)
+			last = 0.0
+		elif fanfare.playing:
+			last = maxf(last, fanfare.get_playback_position())
+	_expect(heard == ([sounds.king_fallen, sounds.level_up, sounds.seal_get] as Array[AudioStream]),
+			"re, livello e sigillo insieme suonano in un altro ordine: %s" % [heard.map(func(s: AudioStream) -> String: return s.resource_path.get_file())])
+	_expect(not cut, "una festa ne taglia un'altra (l'ultima era a %.1f s)" % last)
+	_expect(sounds._waiting.is_empty(), "restano in fila: %s" % [sounds._waiting])
+	await _silence(sounds, fanfare)
+	# Un «Prendi tutto» con due pezzi rari e uno epico: un suono solo, quello dell'epico. L'argento non conta.
+	var silver: ItemData = load("res://data/items/resources/res_silver_barrow.tres")
+	events.looted.emit(silver, 4)
+	await process_frame
+	await process_frame
+	_expect(not fanfare.playing, "l'argento fa festa")
+	for id: String in ["weapon_sword_warden", "weapon_sword_runekeeper", "weapon_axe_warden"]:
+		events.looted.emit(load("res://data/items/weapons/%s.tres" % id), 1)
+	await process_frame
+	await process_frame
+	_expect(fanfare.stream == sounds.find_epic and sounds._waiting.is_empty(), "tre pezzi insieme non fanno un suono solo, quello dell'epico")
+	# La runa arriva dopo la festa del livello, e una che ha aspettato troppo tace.
+	fanfare.stop()
+	await _silence(sounds, fanfare)
+	progress.level_up.emit(15)
+	sounds._runes = 0
+	progress.level_up.emit(15)
+	_expect(sounds._waiting.is_empty(), "la runa suona prima della luce del livello")
+	bar.emit_signal("celebrated")
+	_expect(sounds._waiting.map(func(w: Dictionary) -> int: return w.kind) == [EventSounds.Fanfare.LEVEL, EventSounds.Fanfare.RUNE], "livello e runa non sono in fila")
+	sounds._waiting[1].at -= EventSounds.STALE + 1
+	await create_timer(1.0).timeout
+	_expect(sounds._waiting.is_empty() and fanfare.stream == sounds.level_up, "la runa di sei secondi fa suona ancora")
+	progress.level = before[0]
+	progress.seals = before[1]
+
+
+## Finita la festa in corso e il respiro dopo (`finished` arriva qualche fotogramma dopo la fine).
+func _silence(sounds: EventSounds, fanfare: AudioStreamPlayer) -> void:
+	while fanfare.playing:
+		await process_frame
+	for i in 10:
+		await process_frame
+	while sounds._resting:
+		await process_frame

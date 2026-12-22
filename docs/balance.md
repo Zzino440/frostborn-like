@@ -97,11 +97,12 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 |---|---|---|---|---|---|---|---|---|
 | 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / 15% | 6,2 min | 2,1 min |
 | 2 borchiato | + lingotti, chiodi, cuoio | spada di ferro, ascia da guerra | fucina | 8–11 | 40 | 12 / 22% | 16,2 min | 9,7–11,2 min |
-| 3 guardiano | + rame, pelliccia d'orso, argento | lancia, spada, ascia | incudine | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
-| 4 custode delle rune | + acciaio, schegge runiche, argento | lancia, spada, ascia | pietra delle rune | 19–24 | 80 | 20 / 37% | 110 min | 43–74 min |
+| 3 guardiano | + rame, pelliccia d'orso, argento | lancia, spada, ascia | incudine; stivali e bracciali alla fucina | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
+| 4 custode delle rune | + acciaio, schegge runiche, argento | lancia, spada, ascia | pietra delle rune; stivali e bracciali all'incudine | 19–24 | 80 | 20 / 37% | 110 min | 43–74 min |
 
 - **Forza**: la somma di `ItemData.power` di vestiti e arma è la stessa con ogni arma del grado (elmo 2/4/6/8, giaco 5/9/13/17, bracciali 2/4/6/8, braghe 3/5/7/9, stivali 2/4/6/8; armi 6/14/22/30, lancia di legno 3); a questa si aggiunge il livello di Fama. È il numero da confrontare con la Forza consigliata di una zona.
 - **Costo**: ogni grado costa ~2,6 volte il precedente (regola 2) e chiede un materiale dell'anello nuovo. Il grado si finisce dentro il suo anello: nessun livello di Fama tiene chiuso un pezzo quando i materiali ci sono già tutti da un pezzo.
+- **Il grado comincia alla stazione di prima** (2026-12-22): stivali e bracciali del guardiano si fanno alla fucina, quelli del custode all'incudine. Col primo rame e la prima pelliccia d'orso ci si veste nella stessa sessione, prima della stazione nuova; costi, livelli e Forza sono quelli di prima. (Prima i cinque capi del guardiano aspettavano l'incudine e uscivano tutti insieme: nella partita del giocatore automatico, in mezzo minuto.)
 - **Un segno per grado**, oltre ai numeri: stivali da cacciatore +3% di passo, guanti borchiati −10% di consumo, giaco del guardiano +15 vita, giaco del custode +25 vita, elmo del custode galdr un po' più pronti.
 - Lingotto di rame 2 minerale + 1 legna (5 min 15); acciaio 1 lingotto di ferro + 2 cristalli di gelo, che nella fucina vanno al posto della legna (10 min); asse dura 2 legni duri (1 min 12).
 
@@ -149,16 +150,35 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 | 12 | telaio, tessuto, lingotto di rame | 25 | (runa) |
 | 13 | stivali e guanti del guardiano | | |
 
-## Bottino delle rovine (2026-12-18)
+## Bottino delle rovine (2026-12-18, rifatto il 2026-12-22)
 
-Baule nel 35% delle rovine (1–2 a visita, `docs/world.md` → «Mappe più vive»): ~0,5 bauli a visita. Risorse lavorate (il valore è il lavoro attivo più l'attesa alla stazione risparmiata) e, dal 2026-12-19, i materiali che si trovano **solo** qui (resina, rottami di ferro, strisce di pelle); sempre solo materiali della zona (regola 2: niente ferro né cuoio prima della Pietraia).
+Prima c'erano 0,3–0,5 bauli a visita nelle terre verdi (due visite su tre senza) e 1,2–1,7 nelle altre, quasi solo materiali comuni. Richiesta dell'utente del 2026-12-22: tararli sulla progressione, perché dia più soddisfazione. Ora **almeno un baule a ogni visita, anche la prima**, di tre tipi (dove stanno e come si riconoscono: `docs/world.md` → «Bauli»):
 
-| Zona | Dentro | Valore medio di un baule | A visita |
-|---|---|---|---|
-| Bosco di pini | 2–4 assi; resina 1–2 al 60% (dal 2026-12-19) | 45 s attivi (+45 s di banco) | ~23 s |
-| Pietraia | 2–4 assi; strisce di pelle 2–3 al 40% (al posto del cuoio, dal 2026-12-19); rottami di ferro 2–4 al 45%; lingotto 1 al 15% | 82 s attivi (+~90 s di stazioni), al massimo 246 s | ~41 s |
+| Tipo | Verdi | Arancioni | Rosse | Dentro |
+|---|---|---|---|---|
+| Semplice | 1 (2 nelle prime due visite al Bosco di pini) | 1–2 | 1–2 | materiale della terra (`chest_*`) |
+| Sorvegliato | 70% delle visite | 1, nel luogo unico | 1, nel luogo unico | già lavorato, cure, argento (`rich_*`); 35% un materiale che serve adesso; 3% un pezzo pronto |
+| Buono | 20–25% | 30% | 40% | `rich_*` + sempre un materiale che serve adesso + un pezzo pronto (35%) o argento (1 nelle verdi, 1–2, 2–3) |
+| Sacco dimenticato | 0–2 | 0–2 | 0–2 | fibre, bacche, a volte fune o unguento: ~10 s |
 
-Una visita rende diversi minuti di lavoro attivo nel materiale della zona: il baule ne è pochi punti percentuali, un premio per la deviazione e non una scorciatoia. Tabelle in `ZoneProps` delle scene delle zone.
+- **Il contenuto segue chi gioca** (`ChestLoot`, `game/world/zones/chests/chest_loot.gd`). *Materiale che serve adesso*: uno di quelli chiesti dalle ricette a mano già aperte e non ancora fatte, le più recenti di più; mai di un anello più duro della terra.
+- **Pezzo pronto**: un'arma, un attrezzo o un capo che il gioco ha già, di solito (80%) **un grado sotto** quello a portata. Armi e attrezzi hanno già il 55–80% dei colpi consumati. Mai la casacca (traguardo della saga), mai una ricetta non ancora aperta, mai un capo già fatto o peggiore di quello addosso. Uno ogni 6–11 visite: un colpo di fortuna, non un'altra strada.
+- **Il ritmo non si sposta**: per avere più bauli, quantità e probabilità dentro sono state abbassate. `balance_report.gd` simula 6.000 visite per terra e fallisce se i bauli passano il 28% della visita o se la visita intera rende oltre il 9% più di prima.
+
+| Terra | Bauli e sacchi, prima → ora | Visita intera | Quota | La visita rende | Un pezzo pronto ogni |
+|---|---|---|---|---|---|
+| Bosco di pini | 24 → 92 s | 868 s | 11% | +8% | 11 visite |
+| Pietraia | 43 → 139 s | 1.239 s | 11% | +8% | 9 visite |
+| Bosco cupo | 340 → 428 s | 1.581 s | 27% | +6% | 7 visite |
+| Gola delle rocce | 580 → 704 s | 3.109 s | 23% | +4% | 8 visite |
+| Foresta morta | 513 → 738 s | 2.744 s | 27% | +9% | 6 visite |
+| Picchi di ferro | 766 → 1001 s | 4.111 s | 24% | +6% | 6 visite |
+
+Secondi di lavoro attivo. La visita intera conta giacimenti, alberi pregiati, piante, bottino medio dei nemici e una pila di legna e una di pietra. Un pezzo trovato consumato conta intero, perché si può ancora migliorare: la stima è per eccesso.
+
+La **Fama** di un baule scende da 25 a 15 e le tre richieste dei corvi sui bauli ne chiedono 5, 6 e 6 (erano 2, 3 e 3): con più bauli in giro si chiudono comunque in due o tre visite, e i livelli vanno al passo di prima.
+
+Giocatore automatico, primo atto (4 partite prima, 6 dopo; minuti di gioco): fucina a 15,5 → 14,8, livello 8 a 16,7 → 15,2 (−9%); il livello 9 solo in 2 partite, 20,7 → 18,3 (−12%). Le partite variano molto tra loro: è un'indicazione, non una misura. Ferro, set e re non misurati così: da rivedere giocando.
 
 ## Camerette dei tumuli (2026-12-22)
 

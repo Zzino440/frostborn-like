@@ -45,7 +45,7 @@ func _run() -> void:
 			_check(_flat(w.position - spawn) >= 20.0, "giro %d: nemico a %.1f m dall'arrivo" % [i, _flat(w.position - spawn)])
 			_check(maxf(absf(w.position.x), absf(w.position.z)) <= 24.01, "giro %d: nemico a %s, vicino al bordo" % [i, w.position])
 			for v in wolves:
-				if v != w:
+				if v != w and not (v.has_meta(&"chest_guard") and w.has_meta(&"chest_guard")):   # le due guardie di un baule stanno insieme
 					_check(_flat(v.position - w.position) >= 7.0, "giro %d: due nemici a %.1f m" % [i, _flat(v.position - w.position)])
 		for b in boulders:
 			var r: float = b.get_node("Collision").shape.radius

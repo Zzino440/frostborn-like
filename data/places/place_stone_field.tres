@@ -9,6 +9,9 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_fiber_base.tres" id="fiber"]
 [ext_resource type="Resource" path="res://data/items/resources/res_berry_base.tres" id="berry"]
 [ext_resource type="Texture2D" path="res://assets/ui/world_map/previews/ui_preview_stone_field_v01.png" id="preview"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r_bone_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r_scrap_iron_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r_hide_wolf"]
 
 [resource]
 script = ExtResource("1")
@@ -17,7 +20,7 @@ title = "Pietraia"
 description = "Sassi e massi a perdita d'occhio, pochi alberi. Il posto dove si scava il ferro."
 map_scene = ExtResource("20")
 preview = ExtResource("preview")
-resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("13"), ExtResource("fiber"), ExtResource("berry")])
+resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("fiber"), ExtResource("berry"), ExtResource("r_bone_base"), ExtResource("r_scrap_iron_base"), ExtResource("r_hide_wolf"), ExtResource("13")])
 difficulty = 1
 kind = 2
 power = 10

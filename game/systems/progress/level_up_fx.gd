@@ -1,6 +1,6 @@
 extends Node3D
 ## Il momento del livello nuovo, addosso al PG: una colonna di luce calda, scintille che salgono, un anello che si allarga a
-## terra e il suono. Due secondi, non ferma niente; poi si toglie da sé. Lo mette FameBar.
+## terra. Due secondi, non ferma niente; poi si toglie da sé. Lo mette FameBar; il suono è in EventSounds, in fila con gli altri.
 
 const TIME := 2.0
 const GOLD := Color(1.0, 0.78, 0.48)
@@ -23,4 +23,4 @@ func _ready() -> void:
 	tween.tween_method(func(alpha: float) -> void: _ring.set_color(Color(GOLD, alpha)), 1.0, 0.0, 0.9)
 	tween.chain().tween_method(func(fade: float) -> void: column.set_instance_shader_parameter(&"fade", fade), 1.0, 0.0, TIME - 0.9)
 	tween.tween_property($Light, ^"light_energy", 0.0, TIME - 0.9)
-	get_tree().create_timer(maxf(TIME, $Sound.stream.get_length()), false).timeout.connect(queue_free)
+	get_tree().create_timer(TIME, false).timeout.connect(queue_free)

@@ -7,6 +7,7 @@ extends Control
 ## Baule della base (`LootContainer.keep`, artboard «Baule – kit D»): 20 caselle a 5 colonne, anche lo zaino si tocca
 ## (doppio tocco o trascinare sul baule = deposita), «Deposita uguali» (solo quello che nel baule c'è già) e «Deposita tutto»,
 ## «Ordina» per tutti e due; vuoto non chiude; il coperchio si apre e chiude col pannello (`open_lid` del corpo).
+## La freccia su una casella = più Forza di quello che si porta (ItemSlot.show_better).
 ## Il sacco di una morte (DeathSack) può avere più caselle: griglia più fitta.
 ## Trascinare su una casella precisa (docs/ui.md → «Caselle a posto libero»): l'oggetto va lì, nello stesso lato
 ## (riordina) o dall'altro; casella occupata da altro = scambio. Nel cadavere non si deposita: un oggetto preso
@@ -88,13 +89,14 @@ func _set_loot(loot: LootContainer) -> void:
 		if not chest:
 			loot.emptied.connect(hide)
 		var body := loot.get_parent()
-		%Title.text = "Baule" if body.has_method(&"open_lid") else "Bottino"
+		var chest_name: String = body.title if body is StaticBody3D and "title" in body else "Baule" if body.has_method(&"open_lid") else "Bottino"
+		%Title.text = chest_name
 		if body.has_meta(&"piece"):
 			%LootTitle.text = body.get_meta(&"piece").display_name
 		elif body is DeathSack:
 			%LootTitle.text = body.title
 		else:
-			%LootTitle.text = body.data.display_name if "data" in body and body.data else "Baule" if body.has_method(&"open_lid") else "Bottino"
+			%LootTitle.text = body.data.display_name if "data" in body and body.data else chest_name
 		if body.has_method(&"open_lid"):
 			body.open_lid(true)
 	# Baule: caselle come lo zaino (80 px, 5 colonne), zaino toccabile, Deposita. Sacco pieno: 7 colonne più piccole.
@@ -264,12 +266,14 @@ func _refresh() -> void:
 	_add_bag_slots()
 	for i in _bag.size():
 		_bag[i].show_item(slots[i].item, slots[i].quantity, BAG + i == _selected and slots[i].item != null, slots[i].condition())
+		_bag[i].show_better(ItemTooltip.is_better(slots[i].item))
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	var loot_slots: Array = _loot.inventory.slots if _valid() else []
 	for i in _slots.size():
 		var slot: Inventory.Slot = loot_slots[i] if i < loot_slots.size() else null
 		_slots[i].visible = i < (loot_slots.size() if _valid() else LootContainer.SIZE)
 		_slots[i].show_item(slot.item if slot else null, slot.quantity if slot else 0, i == _selected and slot != null and slot.item != null, slot.condition() if slot else 1.0)
+		_slots[i].show_better(ItemTooltip.is_better(slot.item if slot else null))
 	%TakeAll.disabled = not _valid() or _loot.is_empty()
 	if _valid() and _loot.keep:
 		var used: int = loot_slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0)
