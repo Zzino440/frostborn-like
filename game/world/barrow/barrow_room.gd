@@ -30,6 +30,7 @@ const NORTH := Vector2i(0, -1)
 const EAST := Vector2i(1, 0)
 const SOUTH := Vector2i(0, 1)
 const WEST := Vector2i(-1, 0)
+const TORCH_AT := Vector2(2.32, 0.58)    ## la fiamma di una torcia: altezza e metri dal muro
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 
 @export_multiline var plan := ""
@@ -74,6 +75,8 @@ var _waking: Tween
 var _tool := SurfaceTool.new()
 var _iron := SurfaceTool.new()
 var _prop := SurfaceTool.new()         ## arredi dell'atlante
+var _torch := SurfaceTool.new()        ## torce al muro
+var _has_torches := false
 var _black := SurfaceTool.new()        ## la cima della roccia piena
 var _bands: Array[Transform3D] = []    ## fasce scolpite
 var _rng := RandomNumberGenerator.new()
@@ -118,6 +121,8 @@ func build(seed_value: int, mirrored := false) -> void:
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
 	_finish(_prop, BarrowKit.PROP, "Props")
+	if _has_torches:
+		_finish(_torch, BarrowKit.TORCH, "Torches")
 	_collide()
 	if exit_cell != Vector2i.ZERO and not ring_door:
 		_veil = _dark_box(at(exit_cell) + Vector3(-1.4, 0.0, -1.35), at(exit_cell) + Vector3(1.4, 2.73, 1.0))
@@ -210,13 +215,13 @@ func _hot(mesh: Mesh) -> ArrayMesh:
 
 
 ## Un fuoco: fiamma, alone, braci e punto luce. Con `power` 0 è spento e aspetta `light_flame` (o chi gli cambia la forza a mano).
-func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.fire) -> void:
+func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.torch) -> void:
 	flames.append(air.put(BarrowAir.Kind.FLAME, where, size, tint, 1.0 if power > 0.0 else 0.0, 1.0))
 	torches.append(where + Vector3.UP * size.y * 0.35)
 	powers.append(power * night)
 	tints.append(tint)
 	settled.append(false)
-	for i in roundi(BarrowKit.look.embers * 9.0 * size.y):
+	for i in maxi(roundi(BarrowKit.look.embers * 8.0 * size.y), 3 if size.y > 0.7 else 0):
 		air.put(BarrowAir.Kind.EMBER, where + Vector3.UP * 0.1, Vector2.ONE * randf_range(0.022, 0.045), tint, 1.6 if power > 0.0 else 0.0, size.x * 0.5)
 
 
@@ -439,8 +444,8 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 		return
 	var turn := 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
 	var mark := cells[cell + side]
-	if ((cells[cell] == "X" or cells[cell] in HIDDEN) and mark in "Nn") or cells[cell] in SIDE:
-		mark = "#"                     # la nicchia accanto all'uscita, o alla stanza nascosta, si apre solo sulla stanza
+	if ((cells[cell] == "X" or cells[cell] in HIDDEN) and mark in "NnT") or cells[cell] in SIDE:
+		mark = "#"                     # nicchie e torce accanto all'uscita, o alla stanza nascosta, guardano solo la stanza
 	match mark:
 		"N", "n":
 			add_piece("niche", where, turn)
@@ -456,9 +461,12 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 	var out := Vector3(-side.x, 0.0, -side.y)
 	match mark:
 		"T":
-			add_piece("torch_iron", where, turn, true)
-			add_piece("torch_wood", where, turn)
-			add_torch(where + out * 0.27 + Vector3.UP * 1.86, 1.9, Vector2(0.42, 0.72))
+			if not _has_torches:
+				_has_torches = true
+				_torch.begin(Mesh.PRIMITIVE_TRIANGLES)
+			_torch.append_from(_pinned(BarrowKit.mesh("torch"), Vector2(where.x, where.z)), 0,
+					Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where))
+			add_torch(where + out * TORCH_AT.y + Vector3.UP * TORCH_AT.x, 1.9, Vector2(0.8, 1.25))
 		"F":
 			add_piece("frieze", where, turn)
 			_carve(Vector2(1.8, 0.45), where + out * 0.115 + Vector3.UP * 1.5, turn)
@@ -705,7 +713,7 @@ func _furnish(cell: Vector2i) -> void:
 			add_piece("brazier", c)
 			add_piece("coals", c)
 			_block(c, Vector3(0.7, 1.2, 0.7))
-			add_torch(c + Vector3.UP * 0.86, 2.5, Vector2(0.8, 1.1))
+			add_torch(c + Vector3.UP * 0.86, 2.5, Vector2(1.05, 1.3))
 		"D":
 			add_piece("sarcophagus", c)
 			add_piece("lid", c + Vector3(0.0, 0.85, 0.0), _rng.randf_range(-4.0, 4.0))
@@ -716,7 +724,7 @@ func _furnish(cell: Vector2i) -> void:
 			add_piece("brazier", c)
 			add_piece("coals", c)
 			_block(c, Vector3(0.7, 1.2, 0.7))
-			add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(0.8, 1.1))
+			add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.05, 1.3))
 		"o":
 			add_piece("rubble", c + Vector3(_rng.randf_range(-0.3, 0.3), 0.0, _rng.randf_range(-0.3, 0.3)), _rng.randf_range(0.0, 360.0), false, 0.85)
 

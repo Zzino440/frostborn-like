@@ -44,8 +44,11 @@ void vertex() {
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
 	if (kind == FLAME) {
 		force *= at.y > 1.3 && at.z > player_pos.z + 0.9 ? 0.0 : woken;     // sul muro abbassato davanti al PG la torcia non c'è più
+		float place = at.x * 0.31 + at.z * 0.23;                             // trema con la luce che fa (barrow_stone)
+		force *= 1.0 + 0.09 * sin(TIME * 1.9 + place * 2.0) + 0.07 * sin(TIME * 7.3 + place) + 0.05 * sin(TIME * 12.1 - place * 1.7);
 		size *= 0.55 + 0.45 * min(force, 1.2);
-		at.y += size.y * 0.3;
+		at += up * size.y * 0.48;                                            // il piede sta sulla brace anche visto dall'alto
+		at += normalize(INV_VIEW_MATRIX[3].xyz - at) * size.y * 0.6;         // un passo verso la camera: la punta non entra nel muro
 		size *= 1.0 + room * 2.0;                                            // il piano tiene anche l'alone
 	} else if (kind == GLOW) {
 		right = vec3(1.0, 0.0, 0.0);
@@ -94,16 +97,21 @@ void fragment() {
 		float y = 0.5 - q.y * 0.5 + 0.1;    // 0 in basso alla lingua
 		float shape = 0.0;
 		if (y > 0.0 && y < 1.1 && abs(q.x) < 1.0) {
-			float t = TIME * 1.7 + v_what.y * 17.0;
-			float n = noise(vec2(q.x * 2.0 + v_what.y * 5.0, y * 3.0 - t)) * 0.65 + noise(vec2(q.x * 4.5, y * 7.0 - t * 1.8)) * 0.35;
-			float width = mix(0.86, 0.06, y);
-			float dx = abs(q.x + (n - 0.5) * 0.7 * y);
-			shape = clamp((1.0 - smoothstep(width * 0.3, width, dx)) * (1.0 - smoothstep(0.25, 0.98, y + n * 0.35)) * smoothstep(0.0, 0.14, y), 0.0, 1.0);
+			float t = TIME * (1.7 + v_what.y * 0.5) + v_what.y * 37.0;
+			float slow = noise(vec2(q.x * 1.3 + v_what.y * 9.0, y * 1.8 - t));
+			float fine = noise(vec2(q.x * 3.6 - v_what.y * 5.0, y * 4.6 - t * 1.9));
+			float sway = (slow - 0.5) * 1.1 * y + (fine - 0.5) * 0.45 * y;           // si piega di più in punta
+			float x = q.x + sway;
+			float body = 0.62 * pow(max(1.0 - y, 0.0), 0.75) * smoothstep(-0.12, 0.2, y);
+			float tongue = 0.3 * max(1.0 - abs(y - 0.3) * 2.2, 0.0) * (fine * 1.4 - 0.2);      // lingue che si staccano di lato
+			float inside = 1.0 - abs(x) / max(body + tongue, 0.02);
+			shape = clamp(inside * 1.45 - (slow * 0.55 + fine * 0.5) * y * 1.25, 0.0, 1.0) * smoothstep(0.0, 0.1, y);
 		}
-		float breath = 0.9 + 0.1 * sin(TIME * 8.3 + v_what.y * 30.0);
 		vec3 deep = v_color * v_color;
-		light = mix(deep, mix(v_color, vec3(1.0), 0.5), shape * shape) * shape * 1.7;
-		light += mix(deep, v_color, far) * far * far * far * 0.3 * breath * min(v_what.w, 1.0);
+		float amber = clamp((v_color.r - v_color.b) * 1.5, 0.0, 1.0);           // il cuore sbianca solo nel fuoco vero: azzurro e verde restano tali
+		vec3 heart = mix(mix(deep, v_color, 0.4), mix(v_color, vec3(1.0, 0.95, 0.75), 0.4), amber);
+		light = mix(deep * 1.3, heart, smoothstep(0.35, 1.0, shape)) * smoothstep(0.0, 0.4, shape) * mix(0.62, 1.35, amber);
+		light += mix(deep, v_color, far) * far * far * far * 0.34 * min(v_what.w, 1.0);
 	} else if (kind == GLOW) {
 		float r = length(p);
 		light = v_color * (1.0 - smoothstep(0.15, 1.0, r)) * (0.65 + 0.35 * noise(p * 3.0 + TIME * 0.5));

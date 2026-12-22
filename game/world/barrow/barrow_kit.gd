@@ -2,10 +2,16 @@ class_name BarrowKit
 ## I pezzi dell'interno dei tumuli (docs/dungeon.md → «Il kit»): mesh per nome dal modello unico, i tre materiali che leggono
 ## le torce, fiamme, incisioni e suoni. Solo funzioni statiche: le usano stanze, porte e trappole.
 
-const MODEL := preload("res://assets/environment/barrow/barrow_kit_model_v02.glb")
+## Il kit, poi i pezzi che hanno un modello loro: a pari nome vale l'ultimo.
+const MODELS: Array[PackedScene] = [
+	preload("res://assets/environment/barrow/barrow_kit_model_v02.glb"),
+	preload("res://assets/environment/barrow/barrow_torch_base_model_v01.glb"),
+	preload("res://assets/environment/barrow/barrow_statue_base_model_v01.glb"),
+]
 const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")      ## arredi e porte: atlante di legno, ferro, osso…
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
 const IRON := preload("res://game/world/barrow/barrow_iron_material.tres")
+const TORCH := preload("res://game/world/barrow/barrow_torch_material.tres")    ## la torcia al muro: ferro e legna, texture sua
 const CLAY := preload("res://game/world/barrow/barrow_clay_material.tres")
 const SIGN_SHADER := preload("res://game/world/barrow/barrow_sign.gdshader")
 const BAND := preload("res://assets/environment/barrow/barrow_band_v01.png")
@@ -37,7 +43,8 @@ const BONES := preload("res://assets/environment/ruins/bones/ruin_bones_base_mod
 const STAIRS := preload("res://assets/third_party/freesound/barrow/stairs.ogg")                           ## quattro secondi di gradini
 const BLAZE := preload("res://assets/third_party/freesound/barrow/trap_fire.ogg")                              ## 1,2 s pieni e si spegne
 
-static var fire := Color(1.0, 0.62, 0.25)      ## colore dei fuochi e dei segni accesi in questo tumulo (`dress`)
+static var fire := Color(1.0, 0.62, 0.25)      ## il fuoco del re: la sua sala e i segni accesi in questo tumulo (`dress`)
+static var torch := Color(1.0, 0.62, 0.25)     ## il fuoco delle torce, dall'ingresso alla sua porta
 static var look := BarrowData.new()            ## l'aspetto di questo tumulo: lo leggono le stanze mentre si montano
 static var _meshes: Dictionary[String, Mesh] = {}
 static var _lit: Array[ShaderMaterial] = []
@@ -57,10 +64,11 @@ static func mesh(piece: String) -> Mesh:
 
 static func _load() -> void:
 	if _meshes.is_empty():
-		var root := MODEL.instantiate()
-		for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-			_meshes[String(node.name)] = node.mesh
-		root.free()
+		for model in MODELS:
+			var root := model.instantiate()
+			for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+				_meshes[String(node.name)] = node.mesh
+			root.free()
 
 
 ## Un pezzo sciolto (cose che si muovono o si rompono): il resto lo cuce la stanza in una mesh sola.
@@ -75,7 +83,7 @@ static func piece(name: String, material: Material = null) -> MeshInstance3D:
 ## I materiali che leggono la luce del tumulo.
 static func lit() -> Array[ShaderMaterial]:
 	if _lit.is_empty():
-		_lit = [STONE, IRON, CLAY, PROP]
+		_lit = [STONE, IRON, CLAY, PROP, TORCH]
 	return _lit
 
 
@@ -93,11 +101,13 @@ static func material_for(name: String) -> ShaderMaterial:
 static func dress(data: BarrowData) -> void:
 	look = data
 	fire = data.fire
+	torch = data.torch if data.torch.a > 0.0 else data.fire
 	STONE.set_shader_parameter(&"tint_a", data.stone_dark)
 	STONE.set_shader_parameter(&"tint_b", data.stone_light)
 	for material in lit():
 		material.set_shader_parameter(&"mist_tex", MIST)
-		material.set_shader_parameter(&"torch_color", fire)
+		material.set_shader_parameter(&"torch_color", torch)
+		material.set_shader_parameter(&"king_color", fire)
 		material.set_shader_parameter(&"ambient_color", data.ambient)
 		material.set_shader_parameter(&"shaft_color", data.shaft_color)
 		material.set_shader_parameter(&"glim_color", data.glim)

@@ -185,7 +185,7 @@ Flusso a due passi, 20 crediti totali, per un oggetto singolo a budget di facce 
 - Forma `meshy-t3-preview` quad 450 dal concept (10 crediti l'uno), anteprima senza colore, poi `texture_model` meshy-7 PBR 2k dal concept (10 l'uno); finitura come gli attrezzi base (`finish_model.py` con `--grip 0.21 --grip2 0.10`, `slim_model.py --tex 256 --tris 800`). Forme fedeli al primo colpo.
 - Per ricolorare (v02, bronzo e grip rosso) basta un nuovo `texture_model` sullo **stesso task della forma** con il concept ritoccato: la forma non si rifà (10 crediti l'uno).
 
-## Notte del 2026-12-22: 181 crediti (da 590 a 409), via REST
+## Notte del 2026-12-22: 219 crediti (181 per i primi asset, da 590 a 409, poi 38 per torcia e statua), via REST
 
 Flusso di «Via Meshy per armi e oggetti», col concept fatto da Meshy (`image-to-image`, 4–6 crediti) partendo da asset approvati, perché ComfyUI non c'era. Tutto **da approvare**.
 
@@ -196,4 +196,6 @@ Flusso di «Via Meshy per armi e oggetti», col concept fatto da Meshy (`image-t
 | Pietra incisa | 28 | due concept |
 | Ingresso del tumulo | 28 | due concept |
 | Re dei tumuli | 31 | con scheletro bipede e dita (5) |
+| Torcia dei tumuli | 24 | concept da testo, forma quad 420, texture; `tools/blender/barrow_meshy_piece.py` |
+| Statua dei tumuli | 14 | concept da testo e forma quad 900: niente texture, usa la pietra del kit |
 | Orso | 46 | due concept, scheletro quadrupede (5), tre clip (9) |

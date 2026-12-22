@@ -73,7 +73,7 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 
 - **Una stanza è un testo**: `game/world/barrow/rooms/room_*.tscn` porta solo `plan`, un carattere = 2 m, nord in alto (legenda in testa a `barrow_room.gd`). `build` cuce i pezzi del kit in due mesh, mette collisioni, torce e segnaposti; `barrow.gd` li riempie. Stanza nuova: un file nuovo, poi nel mazzo di `data/barrows/barrow_*.tres`; `test_barrow.gd` controlla che si arrivi dappertutto.
 - **Tutto viene da un numero** (`Barrow.seed_value`): lo stesso numero rifà la stessa discesa.
-- **Il kit** (`assets/environment/barrow/barrow_kit_model_v02.glb`, 102 pezzi): vedi «Il kit» qui sotto. Segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`.
+- **Il kit** (`assets/environment/barrow/barrow_kit_model_v02.glb`, 102 pezzi, più torcia e statua con un modello loro): vedi «Il kit» qui sotto. Segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`.
 - **La luce** è cotta quando si monta il tumulo e letta dallo shader della pietra (`barrow_stone.gdshader`): vedi «Come è fatta la luce». I muri fra la camera e il PG si abbassano da soli. Preset «E · tumulo» in `ambience.gd`.
 - **Aspetto di un tumulo** (`BarrowData` → Aspetto): due tinte di pietra e il colore del fuoco; `BarrowKit.dress` le mette nei materiali prima di montare le stanze.
 - **Arredo** (`barrow_decor.gd`): lungo i muri e negli angoli, da una lista pesata per tumulo (`BarrowData.dressing`, quantità `clutter`), con un caso suo che non sposta nemici e bottino. Mai su trappole, porte, bottino, steli, arrivo e corsia centrale; senza collisioni; cucito nelle mesh della stanza. Pavimenti e muri diversi ogni tanto: `floors` e `walls`. Un pezzo che manca nel kit si salta (`BarrowKit.has_piece`).
@@ -88,7 +88,7 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 
 ## Il kit (v02, 2026-12-22, da approvare)
 
-Tutto fatto con Blender senza finestra, niente modelli generati né texture di altri. Rifarlo:
+Fatto con Blender senza finestra, tranne **torcia e statua**, che vengono da Meshy (`barrow_torch_base_model_v01`, `barrow_statue_base_model_v01`, note nei `.txt` accanto; `tools/blender/barrow_meshy_piece.py` dà loro misure e colori dei vertici del kit). `BarrowKit.MODELS`: a pari nome vale l'ultimo, quindi `statue` del kit v02 non si usa più. Rifare il kit:
 
 1. `python3 -I tools/barrow_props_atlas.py assets/environment/barrow` — l'atlante degli arredi (16 materiali dipinti coi numeri, 1024 px, colore + altezza e normali).
 2. `blender --background --factory-startup --python tools/blender/make_barrow_kit.py -- assets/environment/barrow/barrow_kit_model_v02.glb` — i pezzi (codice in `tools/blender/barrow_kit/`: `doors`, `shell`, `works`, `props`; stampa i triangoli di ognuno).
@@ -110,9 +110,9 @@ Tutto fatto con Blender senza finestra, niente modelli generati né texture di a
 | Cacciatore | `bone_heap`, `antler_heap`, `pelt` 168, `toadstools` 504 (centro) · `antlers` 404, `roots_floor` 456, `roots_0/1` (muro) |
 | Fabbro | `anvil` 340, `slag_heap` 201, `crucible` 276, `ingots` 308, `chain_lamp` 688 (appeso: coppa a 1,9 m) (centro) · `chain` 380 (muro, ferro) |
 | Gelido | `ice_spikes` 188, `ice_block` 174, `ice_sheet` 64 (centro) · `icicles` 264 (muro) |
-| Senza Nome | `skull_pile`, `candles` (fiamma a y 0,36), `puddle` 70 (centro) · `statue` 1.104 (alta 2,75 m, base 1,3 m, guarda +Z: spalle al muro a 0,75 m) |
+| Senza Nome | `skull_pile`, `candles` (fiamma a y 0,36), `puddle` 70 (centro) · `statue` 2.088 (alta 2,75 m, piede 1,2 × 1,06 m, guarda +Z: spalle al muro a 0,75 m) |
 | Sala del re | `sarcophagus` 1.824 e `lid` 464 (il re scolpito; stesse misure di prima) · `king_headwall` 1.976 (al posto di un muro da 2 m: scende con lui) · `king_tusk` 240 (zanna ai lati) |
-| Gioco | porta ad anelli, grata, braciere e `coals` (brace vera), torce, urne, trappole, stele, `turnstone`: nomi, origini e misure della v01 |
+| Gioco | porta ad anelli, grata, braciere e `coals` (brace vera), `torch` 1.262 (muro; ferro e legna, materiale suo `barrow_torch_material.tres`, piastra a 1,15 m, legna che arde a 2,45 m), urne, trappole, stele, `turnstone`: nomi, origini e misure della v01 |
 
 **Peso**: le stanze vere stanno fra 18 e 40 mila triangoli di pietra; una di 9 × 8 caselle sta sui 42 mila. Gli arredi ne aggiungono 4–8 mila.
 
@@ -120,6 +120,9 @@ Tutto fatto con Blender senza finestra, niente modelli generati né texture di a
 
 ## Come è fatta la luce (2026-12-22)
 - **Cotta in due mappe viste dall'alto** (`barrow_light.gd`, 0,5 m per punto, un compito per stanza sui fili di lavoro): nella prima quanta luce arriva in basso e sui muri, l'ombra d'angolo e quanto si vede; nella seconda da che parte viene, luna, candele e umido. Torce e candele quindi non costano niente per fotogramma, quante che siano. Montare un tumulo passa da circa 155 a 295 ms (PC, senza finestra).
+- **Le torce comandano**: chiazza larga ai loro piedi, alone tondo sul muro dietro (lo shader toglie luce salendo e scendendo dal fuoco) con la pietra presa di taglio, e buio fra una e l'altra: l'ambiente è basso apposta. Luce e fiamma tremano insieme, con lo stesso conto nei due shader, diverso per posto. Stanno **ai lati della porta** e poi a ritmo lungo i muri: una stanza nuova fa lo stesso (`TXT`).
+- **Due fuochi per tumulo**: `BarrowData.torch` dall'ingresso alla porta ad anelli, `fire` nella sala del re e nei segni accesi. Il cambio è una riga (`king_from`) nello shader, non costa niente. Cacciatore, Fabbro e Gelido hanno torce ambra; la sala del Gelido brucia azzurra; il Senza Nome è verde pallido ovunque (niente `torch`).
+- **Misure con le torce nuove** (stanza ferma, senza HUD): 31–83 draw call, 83–167 mila primitive.
 - **Fuochi vivi**: al massimo tre alla volta (trappole, bracieri mentre prendono); un braciere acceso entra poi nella mappa.
 - **Porte**: `room.dim()` la lascia al buio, `room.light_up_from(punto, secondi)` accende la stanza a onda dal punto (la porta) in fuori, fiamme comprese. La stanza deve essere accesa (non `PROCESS_MODE_DISABLED`), se no l'onda aspetta.
 - **Aria** (`barrow_air.gd` e `.gdshader`): fiamme, aloni, scintille, polvere, gocce, neve e raggi di luna in una sola draw call per stanza, mossi dallo shader; stanza nascosta = costo zero. Bruma bassa, umido, muschio, fuliggine, brina e luccichii stanno nello shader della pietra, senza strati trasparenti.

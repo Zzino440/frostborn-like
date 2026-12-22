@@ -121,12 +121,12 @@ func _furnish_hall() -> void:
 		add_piece("brazier", c)
 		add_piece("coals", c)
 		_block(c, Vector3(0.7, 1.2, 0.7))
-		add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(0.85, 1.25))
+		add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.15, 1.5), BarrowKit.fire)
 	add_piece("sarcophagus", COFFIN)
 	for side in [-1.0, 1.0]:       # il sarcofago aperto si aggira: due scatole basse lasciano uscire il re
 		_block(COFFIN + Vector3(0.66 * side, 0.0, 0.0), Vector3(0.24, 1.6, 2.6))
 	for side: float in [-1.0, 1.0]:       # due zanne attorno alla testa del re, due figure di pietra ai lati del muro scolpito
-		add_piece("king_tusk", COFFIN + Vector3(1.35 * side, 0.0, -1.5), 0.0 if side < 0.0 else 180.0)
+		add_piece("king_tusk", COFFIN + Vector3(1.35 * side, 0.0, -1.1), 0.0 if side < 0.0 else 180.0)
 		var angle := PI + side * 0.3
 		var c := CENTER + Vector3(sin(angle), 0.0, cos(angle)) * (RADIUS - 0.8)
 		add_piece("statue", c, rad_to_deg(angle) + 180.0)
@@ -179,7 +179,7 @@ func _physics_process(_delta: float) -> void:
 ## Bracieri, coperchio, re.
 func _awaken() -> void:
 	for i in flames.size():
-		light_flame(i, 2.4)
+		light_flame(i, 1.5)
 		await _wait(0.34)
 	await _wait(0.5)
 	BarrowKit.glow(_circle, 0.5, 1.6)

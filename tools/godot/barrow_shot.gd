@@ -3,7 +3,7 @@ extends SceneTree
 ## Uso: godot --path . --resolution 1280x720 --script tools/godot/barrow_shot.gd -- --place=hunter --out=<cartella> [--seed=5]
 ## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--at=door|side] (davanti alla porta
 ## d'uscita o a quella della cameretta) [--ready] (sbarra tolta) [--open=N] (porta aperta e fotografata dopo N fotogrammi).
-## [--dawn] (stanza che si sta accendendo) [--bench] (tempo medio di un fotogramma). Stampa draw call e primitive.
+## [--z=-2] (nella sala del re, metri a sud del centro) [--dawn] (stanza che si sta accendendo) [--bench] (tempo medio di un fotogramma). Stampa draw call e primitive.
 
 const SET := ["helmet", "coat", "bracers", "trousers", "boots"]
 
@@ -54,7 +54,7 @@ func _run() -> void:
 		map.here = i
 		map._show_rooms()
 		if room == map.hall:
-			player.global_position = room.to_global(room.CENTER + Vector3(0.0, 0.1, 3.5 if asked.has("wake") else 7.0))
+			player.global_position = room.to_global(room.CENTER + Vector3(0.0, 0.1, float(asked.z) if asked.has("z") else 3.5 if asked.has("wake") else 7.0))
 		else:
 			player.global_position = room.to_global(_spot(room)) + Vector3.UP * 0.1
 			for enemy in room.enemies:

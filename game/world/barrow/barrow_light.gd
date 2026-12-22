@@ -8,7 +8,9 @@ extends Node3D
 const TEXEL := 0.5
 const REACH := 7.6                     ## fin dove arriva una torcia (m)
 const LIVE := 3
-const LAMP_RANGE := 6.5
+const LAMP_RANGE := 7.5
+const HAND := Color(1.0, 0.79, 0.59)   ## quella che porta il PG
+const NO_KING := -100000.0
 const SHADE := preload("res://game/world/barrow/barrow_shade.gdshader")
 const MAX_SHADES := 24
 
@@ -72,6 +74,10 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 	var group := WorkerThreadPool.add_group_task(func(i: int) -> void: all[i].run(), all.size(), -1, true)
 	WorkerThreadPool.wait_for_group_task_completion(group)
 	_origin = box.position
+	var king := NO_KING                    # da qui verso nord comincia la sala del re, col suo fuoco
+	for room in rooms:
+		if room is BarrowHall:
+			king = _bakes[room].area.end.y
 	_size = Vector2i((box.size / TEXEL).ceil()) + Vector2i.ONE
 	_light_image = Image.create_empty(_size.x, _size.y, false, Image.FORMAT_RGBAH)
 	_light_image.fill(Color(0, 0, 1, 0))
@@ -85,9 +91,10 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 		material.set_shader_parameter(&"way_map", _way_tex)
 		material.set_shader_parameter(&"map_rect", Vector4(_origin.x, _origin.y, 1.0 / (_size.x * TEXEL), 1.0 / (_size.y * TEXEL)))
 		material.set_shader_parameter(&"night", night)
+		material.set_shader_parameter(&"king_from", king)
 	BarrowAir.dress().set_shader_parameter(&"night", night)
 	for lamp in _lamps:
-		lamp.light_color = BarrowKit.fire.lerp(Color.WHITE, 0.25)
+		lamp.light_color = HAND
 		lamp.set_meta(&"night", night)
 	_show_wake()
 
@@ -194,11 +201,12 @@ func _burn() -> void:
 
 ## Delle due luci vere una sta sul PG (la torcia che porta), l'altra sul fuoco più vicino: la pietra non le vede.
 func _light_walkers() -> void:
-	_lamps[0].global_position = _player.global_position + Vector3(0.0, 2.3, 1.1)
-	_lamps[0].light_energy = 0.9
+	_lamps[0].global_position = _player.global_position + Vector3(0.0, 2.8, 2.0)
+	_lamps[0].light_energy = 1.5
 	var best := INF
 	var at := Vector3.ZERO
 	var power := 0.0
+	var tint := HAND
 	for room in _rooms:
 		if not is_instance_valid(room) or not room.is_visible_in_tree():
 			continue
@@ -211,14 +219,16 @@ func _light_walkers() -> void:
 					best = far
 					at = point
 					power = strength
+					tint = room.tints[k]
 	var lamp := _lamps[1]
 	if best == INF:
 		lamp.light_energy = 0.0
 		return
 	if lamp.global_position.distance_squared_to(at) > 0.5:
 		lamp.global_position = at + Vector3.UP * 0.4
+		lamp.light_color = tint.lerp(Color.WHITE, 0.25)
 		lamp.light_energy = 0.0
-	lamp.light_energy = lerpf(lamp.light_energy, power * 1.3 * float(lamp.get_meta(&"night", 1.0)), 0.35)
+	lamp.light_energy = lerpf(lamp.light_energy, power * 1.6 * float(lamp.get_meta(&"night", 1.0)), 0.35)
 
 
 ## Un'ombra morbida per chi sta in piedi, spinta dalla parte opposta al fuoco: al posto di quelle vere, che ridisegnavano ogni corpo.
@@ -383,10 +393,9 @@ class Bake:
 				var fade := 1.0 - flat / limit
 				fade *= fade * through * power
 				var d2 := flat + up * up
-				var floor_light := fade * 1.8 / (0.5 + d2 * 0.42)
-				_low[i] += floor_light * (0.35 + 0.65 * up / sqrt(d2 + 0.01))
-				var rise := up - 1.6
-				_high[i] += fade / (0.6 + (flat + rise * rise) * 0.22) * 1.25
+				var floor_light := fade * 1.35 / pow(1.0 + flat * 0.2, 1.5)      # chiazza larga e morbida, poi buio
+				_low[i] += floor_light
+				_high[i] += fade * 1.15 / (0.5 + flat * 0.3)              # all'altezza del fuoco: più su e più giù la toglie lo shader
 				_dir[i] += Vector2(dx, dy) * TEXEL / sqrt(d2 + 0.01) * floor_light
 
 
