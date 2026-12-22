@@ -3,11 +3,13 @@ extends Control
 ## Segnalino di un luogo sulla mappa del mondo (canvas «Mappa del mondo – segnalini, targhe e Torna»): medaglione con
 ## l'icona del tipo di luogo e l'anello nel colore della difficoltà, targa col nome sotto, «Chiuso» per i luoghi che un
 ## re tiene ancora (Progress.is_open) e «In arrivo» per quelli non ancora costruiti. Sta nella UI: world_map.gd lo mette ogni frame sopra il luogo, sempre della stessa misura.
+## Dove è rimasto un sacco del PG (DeathSacks) c'è il suo tondino azzurro appeso al medaglione.
 ## Stati: normale, spento (In arrivo), selezionato (alone crema), «sei qui» (medaglione più grande con l'elmo).
 
 const ICONS := [preload("res://assets/ui/map/map_house.svg"), preload("res://assets/ui/map/map_tree.svg"),
 		preload("res://assets/ui/map/map_rock.svg"), preload("res://assets/third_party/game_icons/dungeon_gate.svg")]   ## per PlaceData.Kind
 const HELMET := preload("res://assets/ui/icons/ui_helmet_base_icon_v01.svg")
+const SACK := preload("res://data/map_icons/map_icon_sack.tres")
 const BRONZE := Color("c9ab74")
 const CREAM := Color("e9dfc6")
 const SIZE := 52.0
@@ -46,6 +48,8 @@ func _init(data: PlaceData) -> void:
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_icon.mouse_filter = MOUSE_FILTER_IGNORE
 	_medal.add_child(_icon)
+	if DeathSacks.has(data):
+		_medal.add_child(_sack_mark())
 
 	_plaque.theme_type_variation = &"PlaqueLabel"
 	_plaque.text = data.title
@@ -100,6 +104,32 @@ func _ready() -> void:
 	_plaque.resized.connect(put)
 	_box.reset_size()
 	put.call()
+
+
+func _sack_mark() -> Control:
+	var mark := Panel.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.063, 0.082, 0.102, 0.95)
+	style.set_border_width_all(2)
+	style.border_color = SACK.color
+	style.set_corner_radius_all(15)
+	mark.add_theme_stylebox_override(&"panel", style)
+	mark.mouse_filter = MOUSE_FILTER_IGNORE
+	mark.set_anchors_preset(PRESET_TOP_RIGHT)
+	mark.offset_left = -16.0
+	mark.offset_top = -12.0
+	mark.offset_right = 14.0
+	mark.offset_bottom = 18.0
+	var icon := TextureRect.new()
+	icon.texture = SACK.icon
+	icon.modulate = SACK.color
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = MOUSE_FILTER_IGNORE
+	icon.position = Vector2(5, 5)
+	icon.size = Vector2(20, 20)
+	mark.add_child(icon)
+	return mark
 
 
 ## `here`: il PG è in questo luogo (elmo al posto dell'icona); `selected`: alone crema attorno al medaglione.
