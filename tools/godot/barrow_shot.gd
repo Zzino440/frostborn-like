@@ -3,7 +3,9 @@ extends SceneTree
 ## Uso: godot --path . --resolution 1280x720 --script tools/godot/barrow_shot.gd -- --place=hunter --out=<cartella> [--seed=5]
 ## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--at=door|side] (davanti alla porta
 ## d'uscita o a quella della cameretta) [--ready] (sbarra tolta) [--open=N] (porta aperta e fotografata dopo N fotogrammi).
-## [--z=-2] (nella sala del re, metri a sud del centro) [--dawn] (stanza che si sta accendendo) [--bench] (tempo medio di un fotogramma). Stampa draw call e primitive.
+## [--z=-2] (nella sala del re, metri a sud del centro) [--dawn] (stanza che si sta accendendo) [--torch=N] (da vicino il fuoco N della stanza,
+## a --near=2.4 metri e --pitch=30 gradi, per --frames=4 fotogrammi ogni --every=7: con --fixed-fps 15 sono 1/15 di secondo; --stay = camera
+## del gioco, ferma) [--bench] (tempo medio di un fotogramma). Stampa draw call e primitive.
 
 const SET := ["helmet", "coat", "bracers", "trousers", "boots"]
 
@@ -72,9 +74,25 @@ func _run() -> void:
 					door.open()
 		camera.call(&"snap")
 		if asked.has("dawn"):              # la stanza a metà del suo risveglio, come quando si apre la porta
-			room.light_up_from(room.global_position, 2.6)
-		for n in 70 if room == map.hall and asked.has("wake") else int(asked.get("open", 30)):
+			while map.rooms.any(func(other) -> bool: return other.awake < other.FULL):      # si accende una stanza alla volta: prima finiscono le altre
+				await process_frame
+			room.light_up_from(room.global_position + Vector3(0.0, 0.0, 1.0), 2.6)
+		for n in 70 if room == map.hall and asked.has("wake") else 1 if asked.has("torch") and asked.has("dawn") else int(asked.get("open", 30)):
 			await process_frame
+		if asked.has("torch"):
+			if not asked.has("stay"):
+				camera.set_process(false)
+				camera.set_physics_process(false)
+				var fire: Vector3 = room.to_global(room.torches[int(asked.torch)])
+				var tilt := deg_to_rad(float(asked.get("pitch", "30")))
+				camera.global_position = fire + Vector3(0.0, sin(tilt), cos(tilt)) * float(asked.get("near", "2.4"))
+				camera.look_at(fire + Vector3.UP * 0.12)
+			for n in int(asked.get("frames", "4")):
+				for wait in int(asked.get("every", "7")):
+					await process_frame
+				root.get_texture().get_image().save_png("%s/%s_%s_torcia_%03d.png" % [asked.out, asked.place, called, n])
+			print("FOTO torce di %s: %s" % [called, room.torches])
+			continue
 		var file := "%s/%s_%d_%s.png" % [asked.out, asked.place, i, called]
 		root.get_texture().get_image().save_png(file)
 		if asked.has("bench"):             # tempo medio di un fotogramma col renderer del momento (senza limite di FPS)

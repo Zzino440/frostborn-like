@@ -466,6 +466,7 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 				_torch.begin(Mesh.PRIMITIVE_TRIANGLES)
 			_torch.append_from(_pinned(BarrowKit.mesh("torch"), Vector2(where.x, where.z)), 0,
 					Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where))
+			air.stain(where + out * 0.27 + Vector3.UP * 2.35, out, Vector2(1.9, 1.5), 1.0)
 			add_torch(where + out * TORCH_AT.y + Vector3.UP * TORCH_AT.x, 1.9, Vector2(0.8, 1.25))
 		"F":
 			add_piece("frieze", where, turn)
@@ -713,7 +714,7 @@ func _furnish(cell: Vector2i) -> void:
 			add_piece("brazier", c)
 			add_piece("coals", c)
 			_block(c, Vector3(0.7, 1.2, 0.7))
-			add_torch(c + Vector3.UP * 0.86, 2.5, Vector2(1.05, 1.3))
+			add_torch(c + Vector3.UP * 0.86, 2.5, Vector2(1.5, 1.3))
 		"D":
 			add_piece("sarcophagus", c)
 			add_piece("lid", c + Vector3(0.0, 0.85, 0.0), _rng.randf_range(-4.0, 4.0))
@@ -724,7 +725,7 @@ func _furnish(cell: Vector2i) -> void:
 			add_piece("brazier", c)
 			add_piece("coals", c)
 			_block(c, Vector3(0.7, 1.2, 0.7))
-			add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.05, 1.3))
+			add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.5, 1.3))
 		"o":
 			add_piece("rubble", c + Vector3(_rng.randf_range(-0.3, 0.3), 0.0, _rng.randf_range(-0.3, 0.3)), _rng.randf_range(0.0, 360.0), false, 0.85)
 

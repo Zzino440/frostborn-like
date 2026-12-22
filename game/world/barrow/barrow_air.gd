@@ -3,9 +3,10 @@ extends MultiMeshInstance3D
 ## Fuochi e aria di una stanza dei tumuli in una sola draw call (barrow_air.gdshader): fiamme con l'alone, braci, pulviscolo, gocce,
 ## neve sottile, fasci di luce dalle crepe. Il moto è nello shader: qui si dice solo dove, quanto grande e quanto forte.
 
-enum Kind { FLAME, GLOW, EMBER, DUST, DRIP, SNOW, SHAFT }
+enum Kind { FLAME, GLOW, EMBER, DUST, DRIP, SNOW, SHAFT, SOOT }
 
 const SHADER := preload("res://game/world/barrow/barrow_air.gdshader")
+const FLAMES := preload("res://assets/environment/barrow/barrow_flame_sheet_v01.png")      ## fuoco simulato: tools/flame/sim_torch_flame.py
 const TRAP := Color(1.0, 0.45, 0.12)   ## fiamme delle trappole: sempre arancioni, si riconoscono in ogni tumulo
 
 static var material: ShaderMaterial
@@ -18,6 +19,7 @@ static func dress() -> ShaderMaterial:
 	if material == null:
 		material = ShaderMaterial.new()
 		material.shader = SHADER
+		material.set_shader_parameter(&"flame_tex", FLAMES)
 		material.render_priority = 1
 	return material
 
@@ -41,6 +43,12 @@ func put(kind: Kind, where: Vector3, size: Vector2, color: Color, level := 1.0, 
 		_stale = true
 		_fill.call_deferred()
 	return _items.size() - 1
+
+
+## Il nero che una torcia lascia sul muro: `out` = verso cui guarda il muro.
+func stain(where: Vector3, out: Vector3, size: Vector2, level: float) -> void:
+	put(Kind.SOOT, where, size, Color.BLACK, level)
+	_items[-1][0] = Transform3D(Basis(out.cross(Vector3.UP).normalized() * size.x, Vector3.UP * size.y, out), where)
 
 
 func set_level(i: int, level: float) -> void:
