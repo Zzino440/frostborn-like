@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cj6vivfd5g413"
-path.s3tc="res://.godot/imported/ui_world_map_color_v01.png-f829355c5dee5f476fb78e16c6ab6fca.s3tc.ctex"
-path.etc2="res://.godot/imported/ui_world_map_color_v01.png-f829355c5dee5f476fb78e16c6ab6fca.etc2.ctex"
+uid="uid://cdu0la83cx0ua"
+path.s3tc="res://.godot/imported/ui_world_map_mask_v02.png-51893fc75a124ec61e60f3d36b53d753.s3tc.ctex"
+path.etc2="res://.godot/imported/ui_world_map_mask_v02.png-51893fc75a124ec61e60f3d36b53d753.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/ui/world_map/ui_world_map_color_v01.png"
-dest_files=["res://.godot/imported/ui_world_map_color_v01.png-f829355c5dee5f476fb78e16c6ab6fca.s3tc.ctex", "res://.godot/imported/ui_world_map_color_v01.png-f829355c5dee5f476fb78e16c6ab6fca.etc2.ctex"]
+source_file="res://assets/ui/world_map/ui_world_map_mask_v02.png"
+dest_files=["res://.godot/imported/ui_world_map_mask_v02.png-51893fc75a124ec61e60f3d36b53d753.s3tc.ctex", "res://.godot/imported/ui_world_map_mask_v02.png-51893fc75a124ec61e60f3d36b53d753.etc2.ctex"]
 
 [params]
 

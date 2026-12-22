@@ -25,7 +25,7 @@ wear = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource(
 weapon = ExtResource("axe")
 off_hand = null
 left_arm_pose = null
-wear_tint = Color(0.5, 0.56, 0.62, 1)
+wear_tint = Color(1.5, 1.42, 1.1, 1)
 
 [node name="Shape" parent="." index="2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)

@@ -33,7 +33,7 @@ uniform float gloss = 0.0;                             // ferro: riflette anche 
 uniform vec3 torch_color : source_color = vec3(1.0, 0.56, 0.24);
 uniform vec3 king_color : source_color = vec3(1.0, 0.56, 0.24);      // il fuoco della sala del re
 uniform float king_from = -100000.0;                   // z da cui comincia, verso nord
-uniform vec3 hand_color : source_color = vec3(1.0, 0.72, 0.45);
+uniform vec3 hand_color : source_color = vec3(0.92, 0.82, 0.7);
 uniform float hand_light = 0.4;
 uniform vec3 ambient_color : source_color = vec3(0.16, 0.20, 0.28);
 uniform vec3 shaft_color : source_color = vec3(0.55, 0.70, 1.0);
@@ -178,7 +178,9 @@ void fragment() {
 	vec3 static_way = vec3(way.x, mix(clamp(-drop, -0.8, 0.8), 0.75, up), way.y) + v_normal * (0.3 * (1.0 - up));    // radente sul muro
 	vec3 dir = normalize(static_way * (power + 0.02) + v_dir);
 	float face = 0.42 + 0.78 * max(dot(n, dir), 0.0);
-	vec3 warm = v_fire.rgb * mix(mix(vec3(0.7), v_fire.rgb, 0.75), vec3(1.0), clamp(power * 0.8, 0.0, 1.0)) * power;     // lontano dal fuoco il colore si fa più cupo
+	// il colore del fuoco sta vicino al fuoco: più in là la luce si spegne verso il grigio della pietra, e il PG in cuoio stacca dal pavimento
+	vec3 faded = mix(v_fire.rgb, vec3(dot(v_fire.rgb, vec3(0.3, 0.59, 0.11))), 0.75) * vec3(0.72, 0.78, 0.88);
+	vec3 warm = mix(faded, v_fire.rgb, smoothstep(0.5, 1.3, power)) * power;
 	vec3 light = (warm + v_light) * face;
 	vec3 other = shaft_color * max(way.b, 0.0) + glim_color * max(-way.b, 0.0) * v_mix.y;      // luna, o lumini (con il meno)
 	light += other * (0.35 + 0.65 * max(n.y, 0.0));

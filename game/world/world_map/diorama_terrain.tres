@@ -1,8 +1,8 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://game/world/world_map/diorama_terrain.gdshader" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/world_map/ui_world_map_color_v01.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/ui/world_map/ui_world_map_mask_v01.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/world_map/ui_world_map_color_v02.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/world_map/ui_world_map_mask_v02.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/environment/ground/grass/ground_grass_painted_albedo_height_v01.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/environment/ground/grass/ground_grass_painted_normal_roughness_v01.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/environment/ground/dirt/ground_dirt_painted_albedo_height_v01.png" id="6"]

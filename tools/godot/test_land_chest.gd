@@ -98,8 +98,25 @@ func _run() -> void:
 	_hud.close_panels()
 	await _frames(3)
 	load("res://game/systems/events/game_events.gd").chest_opened.disconnect(fame)
+	_check_woods()
 	print("LAND CHEST ok" if _fails == 0 else "LAND CHEST %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
+
+
+## I tre tipi di baule hanno il loro legno anche dopo che SnowSkin ha cambiato i materiali della mesh (dalla seconda terra in poi).
+func _check_woods() -> void:
+	var woods := []
+	for kind in 3:
+		var chest: Node3D = load("res://game/world/ruins/ruin_chest.tscn").instantiate()
+		root.add_child(chest)
+		SnowSkin.apply(chest)
+		chest.dress(kind)
+		var part := chest.get_node(^"Model").find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var wood := part.get_active_material(0) as ShaderMaterial
+		_check(wood != null and not woods.has(wood.get_shader_parameter(&"albedo")), "baule di tipo %d con un legno suo sotto la neve" % kind)
+		if wood:
+			woods.append(wood.get_shader_parameter(&"albedo"))
+		chest.queue_free()
 
 
 ## Con le foto i fotogrammi sono pochi al secondo.

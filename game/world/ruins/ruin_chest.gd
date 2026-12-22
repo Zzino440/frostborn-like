@@ -7,7 +7,7 @@ extends StaticBody3D
 ## scuro il sorvegliato, legno rossiccio con qualche favilla il buono. La prima apertura fa luce e suono secondo la cosa
 ## più rara che c'è dentro.
 
-const TINTS := {ChestLoot.Kind.SIMPLE: Color(1.7, 1.8, 1.85), ChestLoot.Kind.GUARDED: Color(0.62, 0.56, 0.52),
+const TINTS := {ChestLoot.Kind.SIMPLE: Color(1.7, 1.8, 1.85), ChestLoot.Kind.GUARDED: Color(1.08, 0.86, 0.72),
 	ChestLoot.Kind.GOOD: Color(1.9, 1.05, 0.55)}
 const GLOWS := {ItemData.Rarity.UNCOMMON: Color("8fd1a6"), ItemData.Rarity.RARE: Color("8cc4f2"), ItemData.Rarity.EPIC: Color("b892f2")}
 const COINS := preload("res://game/ui/sounds/coin_silver.tres")
@@ -58,12 +58,15 @@ func dress(as_kind: ChestLoot.Kind) -> void:
 	kind = as_kind
 	for part: MeshInstance3D in $Model.find_children("*", "MeshInstance3D", true, false):
 		for i in part.mesh.get_surface_count():
-			var wood := part.mesh.surface_get_material(i) as StandardMaterial3D
-			if not wood or not wood.albedo_texture:   # l'interno resta scuro
+			var wood := part.mesh.surface_get_material(i)   # dopo la prima terra è già quello con la neve (SnowSkin)
+			if not wood or not SnowSkin.albedo_of(wood):   # l'interno resta scuro
 				continue
 			if not _woods.has([wood, kind]):
-				var tinted := wood.duplicate() as StandardMaterial3D
-				tinted.albedo_color = TINTS[kind]
+				var tinted := wood.duplicate() as Material
+				if tinted is ShaderMaterial:
+					tinted.set_shader_parameter(&"albedo", TINTS[kind])
+				else:
+					tinted.albedo_color = TINTS[kind]
 				_woods[[wood, kind]] = tinted
 			part.set_surface_override_material(i, _woods[[wood, kind]])
 	if kind == ChestLoot.Kind.GOOD:

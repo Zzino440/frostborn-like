@@ -28,6 +28,7 @@ Regole per tenerla coerente in ogni luogo (2026-12-22):
 - **Misure delle piante rispetto al PG (1,85 m)**: felci al ginocchio, cespugli alla coscia-vita (0,75–1,5 m), cespuglio di bacche alla vita, ciuffo di fibre sotto la vita (~0,9 m), funghi alla caviglia (~0,2–0,3 m).
 - **Ogni cosa tocca terra**: felci e piante si scuriscono al piede (`foot` in `wind_sway.gdshaderinc`), gli oggetti bassi seguono la pendenza e affondano di quanto sporgono (`Ground.lie`, `Ground.overhang_box`).
 - **La neve ricopre, non colora**: si posa a strati sopra il suolo, dove ha un motivo per stare (contro le rocce, sottovento, poca sotto le chiome).
+- **Il caldo sta vicino al fuoco**: anche nei tumuli la luce delle torce si spegne verso il grigio della pietra; mai una stanza tutta arancione, il PG in cuoio ci si perde. Nessuno è una sagoma nera: i vestiti scuri si schiariscono con la tinta (`wear_tint` sopra 1).
 - **Tinte di zona leggere**: `ground_tint` corregge il suolo, non lo colora (la Gola era arancione acceso).
 - **Atmosfere dalla stessa tavolozza**: coperto, tramonto, notte (blu e leggibile, mai nera), nevicata, bufera. Eventi futuri: un solo colore fuori tavolozza (aurora verde, luna rossa) e qualche momento di respiro (alba limpida, radura al sole).
 
@@ -338,3 +339,4 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 - 2026-12-17 — kit UI: pulsante rosso `DangerButton`, riquadro d'avviso `WarnPanel` e pallino della selezione multipla, per distruggere oggetti nello Zaino (`docs/ui.md` → «Distruggere oggetti nello Zaino»).
 - 2026-12-08 — kit UI: direzione D «Moderna, vetro scuro» (sezione "Interfaccia"). Scartate legno e ferro, cuoio e pergamena, pietra runica: l'utente le trovava "di vecchio", voleva un look moderno come quello dei survival mobile recenti. Accento ambra.
 - 2026-12-22 — «il focolare contro il freddo» costruita: atmosfere come dati, neve a strati, texture v02 di erba e sottobosco, tavola di tinte unica e misure delle piante (sezione «Direzione»). Motivo: l'utente trovava il gioco «amatoriale» e voleva un contesto coerente in ogni luogo.
+- 2026-12-22 — mappa del mondo non più pastello: fredda e spenta come le terre, con l'accampamento unico punto caldo (scelta dell'utente). Nello stesso giro: luce dei tumuli meno arancione, guardie, predoni e bauli schiariti, cristalli della conca di ghiaccio dimezzati.

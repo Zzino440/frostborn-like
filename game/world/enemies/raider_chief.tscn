@@ -33,7 +33,7 @@ walk_clip_speed = 2.53
 [node name="Model" parent="." index="1"]
 transform = Transform3D(-1.14, 0, 0, 0, 1.14, 0, 0, 0, -1.14, 0, 0, 0)
 wear = Array[ExtResource("6")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
-wear_tint = Color(0.95, 0.5, 0.42, 1)
+wear_tint = Color(1.9, 1.05, 0.65, 1)
 weapon = ExtResource("axe")
 appearance = SubResource("look")
 
