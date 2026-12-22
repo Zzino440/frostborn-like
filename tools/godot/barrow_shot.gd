@@ -1,7 +1,8 @@
 extends SceneTree
 ## Fotografa le stanze di un tumulo col PG e la camera del gioco, senza caricare la base (docs/dungeon.md → «Come è fatto»).
 ## Uso: godot --path . --resolution 1280x720 --script tools/godot/barrow_shot.gd -- --place=hunter --out=<cartella> [--seed=5]
-## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi). Stampa draw call e primitive.
+## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--bench] (tempo medio di un
+## fotogramma). Stampa draw call e primitive.
 
 const SET := ["helmet", "coat", "bracers", "trousers", "boots"]
 
@@ -63,6 +64,12 @@ func _run() -> void:
 			await process_frame
 		var file := "%s/%s_%d_%s.png" % [asked.out, asked.place, i, called]
 		root.get_texture().get_image().save_png(file)
+		if asked.has("bench"):             # tempo medio di un fotogramma col renderer del momento (senza limite di FPS)
+			Engine.max_fps = 0
+			var begun := Time.get_ticks_usec()
+			for n in 24:
+				await process_frame
+			print("TEMPO %s: %.1f ms a fotogramma" % [called, (Time.get_ticks_usec() - begun) / 24000.0])
 		print("FOTO %s: %d draw call, %d primitive" % [file.get_file(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()

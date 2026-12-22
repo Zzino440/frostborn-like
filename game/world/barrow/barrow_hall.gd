@@ -29,6 +29,7 @@ var _started := false
 func build(seed_value: int, _mirrored := false) -> void:
 	_rng.seed = seed_value
 	corridor = true
+	add_child(air)
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -90,7 +91,7 @@ func _side(angle: float, door: bool) -> void:
 		_back_shape = wall
 
 
-## Fuori dal cerchio è tutto nero: uno spicchio d'anello per lato, a questa altezza. `cut` = alfa dei vertici (barrow_stone.gdshader).
+## Fuori dal cerchio è terra che si perde nel buio: uno spicchio d'anello per lato, a questa altezza. `cut` = alfa dei vertici (barrow_stone.gdshader).
 func _dark(angle: float, height: float, cut: float) -> void:
 	var half := TAU / SIDES * 0.52
 	var from := Vector3(sin(angle - half), 0.0, cos(angle - half))
@@ -99,7 +100,8 @@ func _dark(angle: float, height: float, cut: float) -> void:
 	var far := RADIUS + 5.0
 	var up := CENTER + Vector3.UP * height
 	_black.set_normal(Vector3.UP)
-	_black.set_color(Color(0, 0, 0, cut))
+	_black.set_color(Color(1, 0.4, 1, cut))
+	_black.set_uv(Vector2(0, 1))
 	for v: Vector3 in [from * near, to * near, to * far, from * near, to * far, from * far]:
 		_black.add_vertex(up + v)
 	for v: Vector3 in [from * near, to * far, to * near, from * near, from * far, to * far]:
@@ -117,7 +119,6 @@ func _furnish_hall() -> void:
 		add_piece("coals", c)
 		_block(c, Vector3(0.7, 1.2, 0.7))
 		add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(0.85, 1.25))
-		flames[-1].set_instance_shader_parameter(&"intensity", 0.0)
 	add_piece("sarcophagus", COFFIN)
 	for side in [-1.0, 1.0]:       # il sarcofago aperto si aggira: due scatole basse lasciano uscire il re
 		_block(COFFIN + Vector3(0.66 * side, 0.0, 0.0), Vector3(0.24, 1.6, 2.6))
@@ -133,6 +134,19 @@ func _furnish_hall() -> void:
 
 func holds(point: Vector3) -> bool:
 	return BarrowTrap.flat(to_local(point), CENTER) < RADIUS
+
+
+func light_area() -> Rect2:
+	var wide := RADIUS + 5.0
+	return Rect2(-wide, CENTER.z - RADIUS - 11.0, wide * 2.0, RADIUS * 2.0 + 13.0)
+
+
+func edges(p: Vector3) -> Vector2:
+	var out := p - CENTER
+	var inside := RADIUS - Vector2(out.x, out.z).length()
+	if inside < 1.0 and absf(p.x) < 1.3 + maxf(-inside, 0.0):       # il passaggio da sud e la scala a nord
+		return Vector2(maxf(1.2 - absf(p.x), inside), 5.0)
+	return Vector2(inside, inside if inside > 0.0 and out.z > RADIUS * 0.42 else 5.0)
 
 
 func floor_plan() -> Array[Rect2]:

@@ -28,6 +28,36 @@ king = ExtResource("3")
 deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
 rooms = 3
 uniques = Array[ExtResource("2")]([ExtResource("unique")])
+ambient = Color(0.36, 0.42, 0.5, 1)
+mist = 0.3
+mist_color = Color(0.5, 0.58, 0.6, 1)
+damp = 0.35
+cover_color = Color(0.27, 0.33, 0.17, 1)
+cover = 0.55
+shafts = 2.0
+shaft_color = Color(0.6, 0.76, 1, 1)
+embers = 0.25
+drips = 2
+snow = 0
+roots = 0.45
+glitter = 0.0
+clutter = 0.55
+dressing = Dictionary[StringName, float]({
+&"roots_floor": 3.0,
+&"toadstools": 2.0,
+&"antlers": 2.0,
+&"pelt": 2.0,
+&"bone_heap": 2.0,
+&"rubble": 1.0,
+&"rubble_slope": 1.5,
+&"shield_broken": 1.0,
+&"standing_stone": 1.0,
+&"carved_post": 1.0,
+&"bench": 0.6,
+&"candles": 1.0,
+&"cobweb": 1.0,
+&"urn_heap": 1.0
+})
 sleepers = Array[PackedScene]([ExtResource("10")])
 guards = Array[PackedScene]([ExtResource("10")])
 champion = ExtResource("11")

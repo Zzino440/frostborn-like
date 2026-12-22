@@ -66,12 +66,13 @@ const PRESETS := [
 		"fog_color": Color(0.80, 0.83, 0.86), "fog_max": 0.7, "clouds": 0.0,
 	},
 	{
-		# al chiuso (tumuli): buio grigio-azzurro appena leggibile, il caldo lo mettono le torce (docs/dungeon.md)
+		# al chiuso (tumuli): buio grigio-azzurro appena leggibile, il caldo lo mettono le torce (docs/dungeon.md).
+		# `still`: stessa resa colore a ogni qualità e niente ombre del sole (ridisegnavano ogni corpo; le sostituisce BarrowLight)
 		"name": "E · tumulo",
 		"sun_elev": 62.0, "sun_yaw": -150.0, "sun_color": Color(0.62, 0.74, 0.95), "sun_energy": 0.16, "shadow_blur": 4.0,
 		"sky_top": Color(0.004, 0.004, 0.006), "sky_horizon": Color(0.004, 0.004, 0.006),
 		"amb_sky": 0.0, "amb_color": Color(0.46, 0.55, 0.70), "amb_energy": 0.62,
-		"tonemap": Environment.TONE_MAPPER_AGX, "exposure": 1.5, "white": 4.0,
+		"tonemap": Environment.TONE_MAPPER_FILMIC, "exposure": 1.5, "white": 4.0, "still": true,
 		"saturation": 0.95, "contrast": 1.05, "glow": false,
 		"grade": [], "fog_color": Color(0.004, 0.004, 0.006), "fog_max": 0.0, "clouds": 0.0,
 	},
@@ -125,10 +126,10 @@ func apply(index: int) -> void:
 	_env.ambient_light_energy = p.amb_energy
 	var quality := Settings.get_quality()
 	var fast := quality < 2
-	_sun.shadow_enabled = quality > 0 and not debug_off.get("shadows", false)
+	_sun.shadow_enabled = quality > 0 and not p.has("still") and not debug_off.get("shadows", false)
 	_env.tonemap_mode = Environment.TONE_MAPPER_LINEAR if debug_off.get("tonemap", false) \
 			else Environment.TONE_MAPPER_FILMIC if fast else p.tonemap
-	_env.tonemap_exposure = p.exposure * (FAST_EXPOSURE if fast else 1.0)
+	_env.tonemap_exposure = p.exposure * (FAST_EXPOSURE if fast and not p.has("still") else 1.0)
 	_env.tonemap_white = p.white
 	_env.adjustment_enabled = quality > 0 and not debug_off.get("adjust", false)   # anche a Media (scelta dell'utente del 2026-12-21)
 	_env.adjustment_saturation = p.saturation

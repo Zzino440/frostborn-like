@@ -40,6 +40,33 @@ rooms = 2
 stone_dark = Color(0.36, 0.34, 0.31, 1)
 stone_light = Color(0.56, 0.49, 0.41, 1)
 fire = Color(1, 0.5, 0.2, 1)
+ambient = Color(0.4, 0.38, 0.38, 1)
+mist = 0.3
+mist_color = Color(0.6, 0.54, 0.48, 1)
+damp = 0.25
+cover_color = Color(0.2, 0.17, 0.13, 1)
+cover = 0.5
+shafts = 0.8
+shaft_color = Color(0.8, 0.8, 0.95, 1)
+embers = 0.5
+drips = 2
+snow = 0
+roots = 0.12
+glitter = 0.0
+clutter = 0.6
+dressing = Dictionary[StringName, float]({
+&"candles": 3.0,
+&"skull_pile": 2.0,
+&"coffin_closed": 2.0,
+&"coffin_open": 1.0,
+&"urn_heap": 1.5,
+&"shield_broken": 1.5,
+&"banner": 1.5,
+&"cobweb": 1.5,
+&"bench": 1.0,
+&"rubble": 1.0,
+&"weapon_rack": 1.0
+})
 sleepers = Array[PackedScene]([ExtResource("e5"), ExtResource("e5")])
 guards = Array[PackedScene]([ExtResource("e5"), ExtResource("e16")])
 archer = ExtResource("e17")
