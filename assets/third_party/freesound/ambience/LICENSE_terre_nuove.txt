@@ -1,0 +1,63 @@
+Suoni montati da tools/audio/build_places_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+Solo i suoni delle terre nuove; per gli altri file di questa cartella vedi ../LICENSE.txt.
+
+amb_wind_dead_forest_loop.ogg: vento sottile fra alberi nudi, tagliato sotto i 150 Hz
+  "wind strong winter through big maple trees with no leaves in suburbs BIG Montreal, Canada.flac" di kyles - https://freesound.org/s/454373/
+amb_wind_iron_peaks_loop.ogg: tormenta forte con ululo del vento sotto
+  "Howling winter storm ambient sounds" di DBlover - https://freesound.org/s/505999/
+  "Wind howl" di Otterfox - https://freesound.org/s/797852/
+amb_owl_01.ogg: allocco nel bosco cupo
+  "Tawny owl hooting" di Patrick_Corra - https://freesound.org/s/745208/
+amb_owl_02.ogg: allocco nel bosco cupo
+  "Tawny owl hooting" di Patrick_Corra - https://freesound.org/s/745208/
+amb_owl_03.ogg: allocco nel bosco cupo
+  "Tawny owl.wav" di Elanor1995 - https://freesound.org/s/688869/
+amb_owl_04.ogg: allocco nel bosco cupo
+  "Tawny owl.wav" di Elanor1995 - https://freesound.org/s/688869/
+amb_owl_05.ogg: allocco nel bosco cupo
+  "Owl Hoot" di Breviceps - https://freesound.org/s/465697/
+amb_creak_01.ogg: tronco che scricchiola nel vento
+  "tree wind creaking.wav" di HMTSCCSound - https://freesound.org/s/554651/
+amb_creak_02.ogg: tronco che scricchiola nel vento
+  "tree wind creaking.wav" di HMTSCCSound - https://freesound.org/s/554651/
+amb_creak_03.ogg: tronco che scricchiola nel vento
+  "tree wind creaking.wav" di HMTSCCSound - https://freesound.org/s/554651/
+amb_creak_04.ogg: tronco che scricchiola nel vento
+  "Creaking Tree in Liwa Forest" di GirlWithSoundRecorder - https://freesound.org/s/441041/
+amb_creak_05.ogg: tronco che scricchiola nel vento
+  "creak of bold trees.wav" di Oleh.Ibrahimov - https://freesound.org/s/620759/
+amb_branch_01.ogg: ramo secco che cede
+  "branch break snap crunch nice.wav" di kyles - https://freesound.org/s/452109/
+amb_branch_02.ogg: ramo secco che cede
+  "BreakingTwigs.wav" di derjuli - https://freesound.org/s/824111/
+amb_branch_03.ogg: ramo secco che cede
+  "BreakingTwigs.wav" di derjuli - https://freesound.org/s/824111/
+amb_branch_04.ogg: ramo secco che cede
+  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
+amb_branch_05.ogg: ramo secco che cede
+  "Creaking Tree in Liwa Forest" di GirlWithSoundRecorder - https://freesound.org/s/441041/
+amb_raven_08.ogg: corvo, variazione
+  "Common Raven croaks overhead 77mel 9am B 181117.mp3" di TRP - https://freesound.org/s/572720/
+amb_raven_09.ogg: corvo, variazione
+  "Common Raven croaks overhead 77mel 9am B 181117.mp3" di TRP - https://freesound.org/s/572720/
+amb_raven_10.ogg: corvo, variazione
+  "Common Raven croaks overhead 77mel 9am B 181117.mp3" di TRP - https://freesound.org/s/572720/
+amb_raven_11.ogg: corvo, variazione
+  "Hooded Crow: Cawing" di Mish7913 - https://freesound.org/s/741366/
+amb_raven_12.ogg: corvo, variazione
+  "S28-17 Raven scolding.wav" di craigsmith - https://freesound.org/s/675958/
+amb_gust_gorge_01.ogg: vento che canta in una fessura della gola
+  "Wind singing in an old tube on the top of the mountain" di felix.blume - https://freesound.org/s/233191/
+amb_gust_gorge_02.ogg: vento che ulula fra le rocce
+  "wind_howl2_mono.wav" di swiftoid - https://freesound.org/s/117610/
+amb_gust_gorge_03.ogg: fischio basso del vento nella gola
+  "ATM INT Wind Howl Cold Winter 09 (stereo).wav" di Takkyi - https://freesound.org/s/546871/
+amb_gust_snow_01.ogg: raffica di neve sulle vette
+  "Wind__Artic__Cold.wav" di cobratronik - https://freesound.org/s/117136/
+amb_gust_snow_02.ogg: raffica di neve sulle vette
+  "Howling winter storm ambient sounds" di DBlover - https://freesound.org/s/505999/
+amb_gust_snow_03.ogg: il vento che fischia in quota
+  "ATM INT Wind Howl Cold Winter 09 (stereo).wav" di Takkyi - https://freesound.org/s/546871/

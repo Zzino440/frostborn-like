@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_stone_loop.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_gorge_01.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_gorge_02.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_gorge_03.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_01.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_03.ogg" id="7"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_pebbles_01.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_pebbles_03.ogg" id="9"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_pebbles_05.ogg" id="10"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_pebbles_06.ogg" id="11"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_08.ogg" id="12"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_10.ogg" id="13"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_rockslide_01.ogg" id="14"]
+
+[node name="AmbientSound" type="Node"]
+script = ExtResource("1")
+bed = ExtResource("2")
+bed_volume_db = -4.0
+gusts = Array[AudioStream]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])
+gust_pause = Vector2(10, 24)
+birds = Array[AudioStream]([ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
+bird_pause = Vector2(10, 28)
+bird_repeat_chance = 0.15

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_iron_peaks_loop.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_snow_01.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_snow_02.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_snow_03.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_10.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_creak_03.ogg" id="7"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_pebbles_02.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_pebbles_04.ogg" id="9"]
+
+[node name="AmbientSound" type="Node"]
+script = ExtResource("1")
+bed = ExtResource("2")
+bed_volume_db = -3.0
+gusts = Array[AudioStream]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+gust_pause = Vector2(7, 16)
+birds = Array[AudioStream]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
+bird_pause = Vector2(18, 45)
+bird_repeat_chance = 0.0
