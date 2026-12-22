@@ -160,6 +160,13 @@ Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, ara
 
 ## Raccolta a mano (fatta il 2026-12-09)
 
+**Tenere premuto Raccogli** (2026-12-22, di Claude: **da confermare**). Tenendo premuto, a joystick fermo e senza niente a portata, il PG cammina da solo al nodo più vicino dello stesso genere di quello da cui è partito (stesso materiale, a mano o con l'attrezzo) entro 6 m e continua a raccogliere; l'anello crema è già sul prossimo.
+- **Si ferma** con joystick, pulsante lasciato, zaino pieno, attrezzo troppo debole, un nemico che dà la caccia, colpisce o marcia entro 10 m, mezzo secondo senza avvicinarsi. Dopo serve una pressione nuova.
+- **Nella base** niente ricresce: collega solo quello che si prende a mano, e un secondo albero o una seconda roccia non si toccano mai senza un'altra pressione, nemmeno se sono già a portata.
+- **Anche nelle zone** la stessa pressione non passa da sola a un altro genere di albero o roccia (dal pino al masso accanto), né apre contenitori o stazioni. Rami e sassi già a portata si prendono comunque, senza cambiare quello che cerca.
+- Mai verso l'uscita: lascia stare i nodi a meno di 4 m dal punto in cui si esce dalla mappa.
+- Codice: `Player._gather_dir` (come `_chase_dir`), distanza in `GATHER_WALK` (0 = spento). Prova: `test_gather_walk.gd`.
+
 **Anello di raccolta** (2026-12-18, richiesta dell'utente): attorno al nodo a portata del pulsante contestuale (albero, giacimento, ramo, sasso) un anello crema `#ece4d2` come la mano del pulsante Raccogli, tenue senza l'attrezzo giusto; misura presa dalla collisione (`TargetRing.diameter_around`), piegato sul terreno come quello del bersaglio (`Player._gather_ring`).
 
 Rami e sassi di calcare sparsi per la mappa, raccolti senza attrezzo con lo stesso pulsante contestuale di accetta e piccone (tasto E su PC); finiscono nello zaino. Decisioni dell'utente: ramo = Legno (`res_wood_base`) e sasso = Pietra (`res_stone_base`), gli stessi oggetti di pini e giacimenti; 1 unità a oggetto; sparsi ovunque a caso; l'icona della Pietra è il sasso (stesso modello a terra e nell'icona); l'icona del Legno no: è un solo tronchetto tagliato con la sezione tonda in vista (`res_wood_base_icon_v01`, scelta dell'utente; il ramo resta solo l'oggetto a terra).
@@ -172,6 +179,7 @@ Rami e sassi di calcare sparsi per la mappa, raccolti senza attrezzo con lo stes
   - **corpo**: vestiti che si piegano quando parte il gesto (`Player.pickup_body_sound`, il fruscio di stoffa dello Zaino, -12 dB);
   - **borsa**: 0,25 s dopo la presa il colpo morbido dei materiali dello Zaino (`pickup_bag_sound`, -4 dB): l'oggetto «entra nello zaino» col suono che ha nell'inventario.
   Volumi e ritardo sono export di `Player` (gruppo «Suoni della raccolta a mano»). La raccolta con gli attrezzi resta con colpo e detriti, senza borsa: ogni secondo sarebbe troppo. Sorgenti: pacchetto Darkworld, `tools/audio/export_pickup_candidates.py` (candidati, scelti dall'utente: ramo 11–15, sasso 2, 4, 8) e `build_pickup_sounds.py` (strati e livelli), `assets/third_party/darkworld/LICENSE.txt`.
+- **Lasciare il gesto** (2026-12-22, da provare): con l'oggetto già in mano (0,42 s) il joystick o una schivata lasciano il gesto e si riparte subito; a joystick fermo la clip dura sempre 0,9 s, com'era stata scelta. Vale anche per cadaveri e bauli; porte e stazioni finiscono il gesto a due mani.
 - **Modelli**: `assets/items/resources/wood/res_wood_base_model_v01.glb` (ramo, 0,9 m, in piedi nel file come gli attrezzi e sdraiato dalla scena) e `…/stone/res_stone_base_model_v01.glb` (sasso, 0,35 m). Nelle scene sono ingranditi (ramo ×1,25, sasso ×1,4): a misura reale dalla camera di gioco a 12 m quasi sparivano. Il ramo è curvo: steso con la curva verso l'alto poggiava solo sulle punte e al centro restava sollevato di 6–7,5 cm (l'utente lo vedeva sospeso); dal 2026-12-12 è girato di 225° sul suo asse e inclinato di 3°, così la curva sta di lato e poggia quasi tutto, entro 1–3 cm da terra (misurato). Inclinare rami e sassi come il terreno nella base non serviva (+1 cm al massimo), non fatto.
 - **Nella base** (64 m, dal 2026-12-14): 60 oggetti, metà rami e metà sassi (8 nel recinto), in `Props/Pickups` di `base.tscn`, mai dentro un tronco o una roccia. Si rifanno con `tools/godot/bake_base_draft.gd -- --pickups` (non tocca terreno, alberi e rocce).
 

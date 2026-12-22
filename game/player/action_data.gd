@@ -18,3 +18,8 @@ extends Resource
 @export var fade_out := 0.23           ## dissolvenza dal gesto alla locomozione, secondi
 ## Peso del colpo, 0–1: quanto spinge chi lo prende e quanto scuote la camera (lancia leggera, ascia a due mani piena).
 @export_range(0.0, 1.0) var weight := 0.0
+## Fruscio dell'arma nell'aria (null = niente; gli attrezzi non ce l'hanno) e secondo della clip in cui parte: il suono ha il
+## suo massimo a metà, che deve cadere appena prima di `impact_time`. Il colpo a segno lo suona chi lo prende.
+@export var swing_sound: AudioStream
+@export var swing_at := 0.0
+@export var thrust := false            ## affondo: la scia è una striscia corta e dritta, non un ventaglio (WeaponTrail)

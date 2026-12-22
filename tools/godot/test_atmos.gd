@@ -52,7 +52,8 @@ func _run() -> void:
 			map.free()
 		print("%s: corvi %d in %d giri (posati %d), fuochi %d su %d rovine" % [path.get_file(), crows, RUNS, perched, fires, ruins])
 		if ruins >= 20:
-			_check(fires >= ruins * 0.1 and fires <= ruins * 0.45, "%s: fuochi %d su %d rovine, lontano dal 25%%" % [path.get_file(), fires, ruins])
+			# a sorte: margine di 3,5 scarti (con poche rovine «dal 10 al 45%» sbagliava una volta ogni tanto)
+			_check(absf(fires - ruins * 0.25) <= 3.5 * sqrt(ruins * 0.25 * 0.75), "%s: fuochi %d su %d rovine, lontano dal 25%%" % [path.get_file(), fires, ruins])
 	await _test_takeoff()
 	print("ATMOS ok" if _fails == 0 else "ATMOS %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)

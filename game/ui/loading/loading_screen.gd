@@ -164,7 +164,7 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D) -> Array[Enemy]:
 	holder.add_child(body)
 	body.global_position = at
 	SweepRing.spawn(body, 1.5)
-	# Scia dell'arma (WeaponTrail): la sua riga va qui, figlia di `holder`.
+	WeaponTrail.warm(holder, at)
 	for scene: PackedScene in _weapons(player):
 		var weapon := scene.instantiate() as Node3D
 		holder.add_child(weapon)

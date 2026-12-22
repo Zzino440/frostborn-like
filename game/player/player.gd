@@ -37,6 +37,8 @@ const DODGE_SPEED := 6.6               ## m/s mentre rotola
 const DODGE_TIME := 0.5                ## secondi di spostamento (3,3 m)
 const DODGE_SAFE := 0.35               ## secondi senza danni dall'inizio
 const DODGE_EVERY := 1.2               ## secondi da una schivata alla prossima
+const DODGE_MEMORY := 0.25             ## secondi in cui una schivata chiesta troppo presto resta in attesa e parte appena può
+const SWING_VOLUME := -10.0            ## dB del fruscio dell'arma (ActionData.swing_sound): sotto il colpo che va a segno
 const DODGE_SOUND := preload("res://game/systems/combat/sounds/dodge.tres")
 const EAT: ActionData = preload("res://data/actions/action_eat.tres")   ## mano alla bocca: anche unguento e bende
 const EAT_SOUND := preload("res://assets/third_party/freesound/combat/eat_bite.ogg")
@@ -45,6 +47,10 @@ const HEAVY_SOUND := preload("res://game/systems/combat/sounds/heavy_hit.tres")
 const WALKING_PACE := 0.6              ## frazione del passo mentre canta o mangia: il gesto muove solo busto e braccia
 const RECOVER := 0.12                  ## secondi dall'impatto di un gesto fatto camminando a quando si torna liberi
 const WEAR_WARNING := 0.2              ## sotto questa quota attrezzi e armi avvisano che stanno per rompersi (docs/balance.md)
+const GATHER_WALK := 6.0               ## tenendo premuto Raccogli va da solo al prossimo nodo uguale entro tanti metri (0 = mai)
+const GATHER_DANGER := 10.0            ## con un nemico che dà la caccia o colpisce entro tanti metri non ci va
+const GATHER_STUCK := 0.5              ## secondi senza avvicinarsi al nodo: rinuncia
+const EDGE_MARGIN := 4.0               ## metri dentro l'uscita della mappa oltre i quali non va da solo a raccogliere
 const FULL_NOTICE := 3.0               ## secondi tra un avviso «Zaino pieno» e l'altro, tenendo premuto Raccogli
 
 signal held_changed(item: ItemData)
@@ -85,6 +91,10 @@ var gathering := false:
 	set(value):
 		if value and not gathering:
 			_gather_pressed = true
+			_link_over = false
+		if value != gathering:
+			_linked = false
+			_set_next(null)
 		gathering = value
 var attacking := false:
 	set(value):
@@ -92,6 +102,17 @@ var attacking := false:
 			_attack_pressed = true
 		attacking = value
 var _gather_pressed := false
+## Raccogli tenuto premuto dopo la prima raccolta: si va avanti da soli (docs/gameplay.md → «Tenere premuto Raccogli»).
+var _linked := false                   ## in questa pressione ha già raccolto qualcosa
+var _link_over := false                ## si è fermato (joystick, pericolo, zaino pieno…): per camminare ancora serve una pressione nuova
+var _link_drop: ItemData               ## cosa dà il nodo da cui è partito, e se si prende a mano: cerca solo quelli uguali
+var _link_by_hand := false
+var _link_node := 0                    ## id dell'ultimo nodo raccolto: quello si finisce sempre
+var _next: ResourceNode:               ## nodo verso cui sta camminando da solo (null = nessuno)
+	get:
+		return _next if is_instance_valid(_next) else null
+var _next_near := INF                  ## la distanza più corta raggiunta finora, e da quanti secondi non scende
+var _next_stall := 0.0
 var _attack_pressed := false
 var _glide_speed := 0.0                ## m/s mentre si avvicina al bersaglio: le gambe camminano invece di scivolare
 var _broken: ItemData                  ## arma appena rotta in mano: _replace_broken ne cerca un'altra
@@ -118,10 +139,13 @@ var _swing := 0                        ## numero del gesto in corso: cambia quan
 var _looping := false                  ## dentro _strike_loop: la schivata lo può interrompere (le raccolte da terra no)
 var _dodge_left := 0.0
 var _dodge_wait := 0.0
+var _dodge_asked := 0.0                ## secondi in cui una schivata chiesta troppo presto è ancora valida
 var _dodge_dir := Vector3.ZERO
 var _slipped := false                  ## questa schivata ha già evitato un colpo
 var _striking := false                 ## dentro il colpo dell'arma in mano: chi cade adesso l'ha abbattuto lei
 var _walking := false                  ## il gesto in corso si fa camminando (canto, boccone)
+var _glide: Tween                      ## scivolata o passo in corso verso il punto del gesto
+var _trail := WeaponTrail.new()
 var _gesture: ActionData               ## gesto di `play_action` in corso (o l'ultimo)
 
 
@@ -131,6 +155,7 @@ func _ready() -> void:
 	add_child(_loot_ring)
 	_loot_ring.scale = Vector3(1.4, 1.0, 1.4)   # il cadavere è lungo: anello più largo di quello del bersaglio
 	_loot_ring.set_color(Color("9cc27a"))      # verde: si può aprire (l'ambra resta del nemico), art/style-guide.md
+	add_child(_trail)
 	add_child(_gather_ring)
 	_gather_ring.set_color(Color("ece4d2"))    # crema, come la mano del pulsante Raccogli; tenue senza l'attrezzo giusto
 	var bubble := SphereMesh.new()
@@ -209,6 +234,7 @@ func _set_dead(value: bool) -> void:
 	if dead:
 		release_buttons()
 		model.stop_strike()
+		_trail.stop()
 	model.set_dead(dead)
 
 
@@ -220,6 +246,7 @@ func release_buttons() -> void:
 	_gather_pressed = false
 	_attack_pressed = false
 	_strike_after_chase = false
+	_dodge_asked = 0.0
 
 
 ## Mette in mano un oggetto dello zaino (null = mani vuote). Non a metà colpo.
@@ -411,6 +438,7 @@ func break_off(gesture: ActionData) -> bool:
 		_walking = false
 		_busy = false
 		model.stop_strike()
+		_trail.stop()
 		_replace_broken()
 		model.equip(held)                     # se aveva un attrezzo in mano torna l'arma
 	return true
@@ -452,10 +480,23 @@ func attack() -> void:
 	model.set_action(weapon.action)        # un canto o un boccone appena finito ha lasciato il suo gesto
 	if not await _strike_loop(weapon.action, _melee_hit.bind(weapon),
 			func() -> bool: return attacking and held == weapon and not _move_input() and _in_reach(weapon.attack),
-			_face_target.bind(weapon.attack)):
+			_start_swing.bind(weapon)):
 		return                                    # interrotto da una schivata: _busy è suo
 	_busy = false
 	_replace_broken()
+
+
+## Parte un colpo dell'arma dal secondo `from` della clip: mira, scia e fruscio. Il fruscio culmina appena prima dell'impatto
+## (ActionData.swing_at); è il movimento, non il colpo: quello lo suona chi lo prende. Una schivata prima lo annulla.
+func _start_swing(from: float, weapon: ItemData) -> void:
+	_face_target(weapon.attack)
+	_trail.sweep(model, weapon, from)
+	if weapon.action.swing_sound == null:
+		return
+	var mine := _swing
+	await get_tree().create_timer(maxf(weapon.action.swing_at - from, 0.0)).timeout
+	if mine == _swing and not dead:
+		sound_at(weapon.action.swing_sound, global_position + Vector3.UP - visual.global_basis.z * 0.6, SWING_VOLUME)
 
 
 ## Chi si attacca: il bersaglio agganciato se è vivo; altrimenti il nemico vivo più vicino entro `target_range`,
@@ -488,7 +529,9 @@ func _face_target(data: AttackData) -> void:
 	if to.length_squared() < 0.0001:
 		return
 	var step := clampf(to.length() - data.stop_distance, 0.0, data.lunge)
+	_stop_glide()
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_glide = tween
 	tween.tween_property(visual, "rotation:y", visual.rotation.y + wrapf(atan2(-to.x, -to.z) - visual.rotation.y, -PI, PI), AIM_TIME)
 	if step > 0.01:
 		tween.tween_property(self, "global_position", global_position + to.normalized() * step, AIM_TIME)
@@ -505,6 +548,7 @@ func _melee_hit(weapon: ItemData) -> void:
 	_striking = true
 	var hits := Melee.hit(self, ahead, runes.sweep(weapon.attack), null, runes.weapon_factor(), runes.against, weight)
 	_striking = false
+	_trail.strong = runes.strong and hits > 0
 	runes.swung(hits)
 	if hits == 0:
 		return
@@ -536,11 +580,22 @@ func tool_for(node: ResourceNode) -> ItemData:
 
 ## Impatto dell'attrezzo sul nodo: un gesto vale uno o più colpi (ResourceNode.blows). Col secondo passo della via di Freyr il
 ## primo gesto su un nodo intatto ne vale uno in più, se il nodo ne chiede più di ResourceNode.FEWEST.
+## Si sente nel telefono; l'ultimo colpo (cade, si spacca) di più, con un fermo immagine e una spinta leggera della camera.
 func _use_tool(node, tool: ItemData) -> void:
-	if is_instance_valid(node):
-		var head_start := int(node.whole and node.hits > ResourceNode.FEWEST and Progress.has_step(&"freyr_notch"))
-		for i in node.blows(tool) + head_start:
-			_harvest(node, tool)
+	if not is_instance_valid(node):
+		return
+	var head_start := int(node.whole and node.hits > ResourceNode.FEWEST and Progress.has_step(&"freyr_notch"))
+	var landed := false
+	for i in node.blows(tool) + head_start:
+		landed = _harvest(node, tool) or landed
+	if not landed:
+		return
+	if not node.is_queued_for_deletion():
+		Haptics.tap(0.2)
+		return
+	Haptics.tap(0.6)
+	nudge_camera(node.global_position - global_position, 0.3)
+	Melee.hitstop(get_tree(), 0.03)
 
 
 ## Si ha un attrezzo della famiglia giusta ma di livello troppo basso (es. piccone di pietra sul rame): il migliore
@@ -581,6 +636,9 @@ func gather() -> void:
 		return
 	var pressed := _gather_pressed
 	_gather_pressed = false
+	if not _may_go_on(node) or (not node and _linked):   # tenendo premuto: mai da solo su un altro genere, né su un contenitore
+		return
+	_set_next(null)
 	if node and not node.tool:
 		if _has_room(node):
 			await _pick_up(node)
@@ -617,9 +675,10 @@ func gather() -> void:
 
 
 ## Raccolta a mano: si china mentre si gira (senza aspettare di essere in posizione, come gli attrezzi)
-## e l'oggetto entra nello zaino quando la mano tocca terra.
+## e l'oggetto entra nello zaino quando la mano tocca terra. Da lì il joystick o una schivata lasciano il gesto.
 func _pick_up(node: ResourceNode) -> void:
 	_busy = true
+	_swing += 1
 	var left := held != null
 	var shield := held != null and held.off_hand_scene != null   # la sinistra raccoglie: lo scudo sparisce il tempo del gesto
 	var pickup := PICKUP_LEFT if left else PICKUP_RIGHT
@@ -634,23 +693,48 @@ func _pick_up(node: ResourceNode) -> void:
 		var ground: Vector3 = node.global_position
 		_play_at($Footsteps.ground_sound(ground), ground, $Footsteps.volume_db + pickup_ground_volume_db)
 		_play_at(pickup_bag_sound, global_position + Vector3.UP, pickup_bag_volume_db, pickup_bag_delay)
-		_harvest(node)
-	while model.is_striking():
-		await get_tree().process_frame
+		if _harvest(node):
+			Haptics.tap(0.08)
+	var left_early := await _end_gesture()
 	if shield and held and held.off_hand_scene:
 		model.hold_off_hand(held.off_hand_scene.instantiate())
-	if held and held.action:
-		model.set_action(held.action)
+	_ready_weapon(left_early)
 	_busy = false
 
 
+## Aspetta la fine del gesto in corso, dopo il suo impatto. `leavable` = il joystick o una schivata in attesa lo lasciano prima:
+## la posa sfuma mentre si è già liberi (vero = è andata così).
+func _end_gesture(leavable := true) -> bool:
+	while model.is_striking():
+		if leavable and (_move_input() or (_dodge_asked > 0.0 and _dodge_asked >= _dodge_wait)):
+			model.stop_strike()
+			_stop_glide()
+			return true
+		await get_tree().process_frame
+	return false
+
+
+## Rimette il gesto dell'arma in mano. Dopo un gesto lasciato prima (`fading`) aspetta che la posa sia sfumata: cambiarlo
+## subito farebbe saltare la dissolvenza sulla clip dell'arma. Chi colpisce intanto non aspetta: attack lo rimette da sé.
+func _ready_weapon(fading: bool) -> void:
+	if fading:
+		var mine := _swing
+		await get_tree().create_timer(model.strike_fadeout()).timeout
+		if mine != _swing or _busy:
+			return
+	if held and held.action:
+		model.set_action(held.action)
+
+
 ## Contenitore: si gira verso di lui, si china (gesto di raccolta) e quando la mano arriva a terra si apre il pannello.
+## Da lì, su un cadavere o un baule, il joystick lascia il gesto; porta e stazione lo finiscono.
 func _open_container(loot: LootContainer) -> void:
 	if loot is Interactable and (loot as Interactable).direct:   # sgabello: ci si siede, niente gesto
 		_chosen_container = null
 		container_opened.emit(loot)
 		return
 	_busy = true
+	_swing += 1
 	gathering = false
 	_gather_pressed = false
 	var to: Vector3 = (loot.get_parent() as Node3D).global_position - global_position
@@ -673,15 +757,15 @@ func _open_container(loot: LootContainer) -> void:
 	await get_tree().create_timer(pickup.impact_time).timeout
 	# Fermo = intanto si è aperta la mappa del mondo: il pannello uscirebbe lì sopra e spegnerebbe il 3D del plastico.
 	if is_instance_valid(loot) and not dead and can_process():
+		_dodge_asked = 0.0         # chiesta prima che si aprisse il pannello: non parte lì sotto
 		loot.open()
 		container_opened.emit(loot)
 	_chosen_container = null   # scelta usata: poi tornano i nodi vicini (per riaprirlo, un altro tocco)
-	while model.is_striking():
-		await get_tree().process_frame
+	var left_early := await _end_gesture(not (station or push))   # cadavere o baule: il joystick lo lascia subito
 	if station or push:
 		model.equip(held)
-	elif held and held.action:
-		model.set_action(held.action)
+	else:
+		_ready_weapon(left_early)
 	_busy = false
 
 
@@ -712,8 +796,10 @@ func _step_to_station(station: Node3D) -> void:
 	to.y = 0.0
 	var stand := global_position + to.normalized() * far
 	var duration := clampf(far / 2.5, 0.15, 0.35)
+	_stop_glide()
 	_glide_speed = far / duration * 0.5
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_glide = tween
 	tween.tween_property(self, "global_position", stand, duration)
 	tween.tween_callback(func(): _glide_speed = 0.0)
 
@@ -822,16 +908,25 @@ func _stand_at(node: ResourceNode, target_offset: Vector2) -> void:
 	var turn := visual.rotation.y + wrapf(yaw - visual.rotation.y, -PI, PI)
 	var distance := global_position.distance_to(stand)
 	var duration := clampf(distance / 2.5, 0.2, 0.45)
+	_stop_glide()
 	_glide_speed = distance / duration * 0.5
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_glide = tween
 	tween.tween_property(self, "global_position", stand, duration)
 	tween.tween_property(visual, "rotation:y", turn, duration)
-	await tween.finished
+	tween.chain().tween_callback(func() -> void: _glide_speed = 0.0)
+
+
+## Il gesto è stato lasciato: la scivolata verso il suo punto non deve più tirare il PG indietro.
+func _stop_glide() -> void:
+	if _glide:
+		_glide.kill()
+		_glide = null
 	_glide_speed = 0.0
 
 
-## Colpi di fila: a ogni colpo chiama on_swing (se c'è) alla partenza e on_impact all'impatto; se again() è
-## ancora vero, a `chain_at` il colpo riparte da `chain_from` sfumando (ActionData), così il gesto è continuo e non
+## Colpi di fila: a ogni colpo chiama on_swing(secondo della clip da cui parte), se c'è, alla partenza e on_impact all'impatto;
+## se again() è ancora vero, a `chain_at` il colpo riparte da `chain_from` sfumando (ActionData), così il gesto è continuo e non
 ## torna in posa. Dopo l'impatto il joystick interrompe subito: il colpo sfuma e si cammina.
 ## `start` = secondo della clip da cui parte il primo colpo (0 = da capo).
 func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swing := Callable(), start := 0.0) -> bool:
@@ -842,7 +937,7 @@ func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swi
 	var restart_at := maxf(item.chain_at if chained else item.clip.length, item.impact_time)
 	var time := start
 	if on_swing.is_valid():
-		on_swing.call()
+		on_swing.call(start)
 	model.strike(start)
 	while true:
 		await get_tree().create_timer(maxf(item.impact_time - time, 0.0)).timeout
@@ -857,7 +952,7 @@ func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swi
 		if stop or dead or not again.call():
 			break
 		if on_swing.is_valid():
-			on_swing.call()
+			on_swing.call(item.chain_from if chained else 0.0)
 		if chained:
 			time = item.chain_from
 			model.chain_strike(time)
@@ -879,16 +974,27 @@ func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swi
 	return true
 
 
+func _can_dodge() -> bool:
+	return not dead and not frozen and _dodge_wait <= 0.0 and (not _busy or _looping)
+
+
 ## Secondi che mancano alla prossima schivata.
 func dodge_left() -> float:
 	return _dodge_wait
 
 
 ## Schivata: capriola verso il joystick (fermo = via dal bersaglio agganciato, o dove guarda), DODGE_SAFE secondi senza danni.
-## Interrompe un colpo d'arma o d'attrezzo (il suo impatto non arriva più), un canto o un boccone, non una raccolta da terra.
+## Interrompe un colpo d'arma o d'attrezzo (il suo impatto non arriva più), un canto o un boccone; una raccolta da terra solo
+## dopo la presa. Chiesta quando non si può resta in attesa DODGE_MEMORY secondi (_physics_process).
 func dodge() -> void:
-	if dead or frozen or _dodge_wait > 0.0 or (_busy and not _looping):
+	if dead or frozen:
 		return
+	if not _can_dodge():
+		_dodge_asked = DODGE_MEMORY
+		return
+	_dodge_asked = 0.0
+	_stop_glide()
+	_trail.stop()
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var cam := get_viewport().get_camera_3d()
 	_dodge_dir = Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, cam.global_rotation.y if cam else 0.0).normalized()
@@ -918,11 +1024,15 @@ func dodge() -> void:
 	model.equip(held)                 # se aveva un attrezzo in mano torna l'arma
 	model.set_action(DODGE)
 	model.strike()
-	while model.is_striking():
+	var left_early := false
+	while model.is_striking():         # finito lo spostamento la coda della clip si lascia, se il giocatore vuole già altro
+		if mine == _swing and _dodge_left <= 0.001 and (_move_input() or attacking or _attack_pressed):
+			model.stop_strike()
+			left_early = true
+			break
 		await get_tree().process_frame
 	if mine == _swing:
-		if held and held.action:
-			model.set_action(held.action)
+		_ready_weapon(left_early)
 		_busy = false
 
 
@@ -940,9 +1050,16 @@ func _wait_unless_moving(seconds: float) -> bool:
 ## il nodo non è più il bersaglio. Un pezzo in più a caso con la statistica GATHER_BONUS (solo con l'attrezzo, e se ci sta).
 ## Zaino riempito mentre il gesto partiva: il colpo non conta e il nodo resta com'è, così non si perde niente.
 ## `node` senza tipo: può essere sparito prima dell'impatto, e un parametro ResourceNode rifiuta un oggetto già tolto.
-func _harvest(node, tool: ItemData = null) -> void:
+## Vero = il colpo ha dato qualcosa.
+func _harvest(node, tool: ItemData = null) -> bool:
 	if not is_instance_valid(node) or node.is_queued_for_deletion() or not _has_room(node):
-		return
+		return false
+	if gathering:
+		if not _linked:
+			_linked = true
+			_link_drop = node.drop
+			_link_by_hand = node.tool == null
+		_link_node = node.get_instance_id()
 	var given: Dictionary[ItemData, int] = node.yield_per_hit()
 	if tool and randf() < stats.value(StatModifier.Stat.GATHER_BONUS):
 		var more := given.duplicate()
@@ -959,6 +1076,102 @@ func _harvest(node, tool: ItemData = null) -> void:
 			target_changed.emit(null)
 		else:
 			_update_target()  # a mano: passa subito al prossimo a portata, così il pulsante resta premuto e si continua
+	return true
+
+
+## Raccogli tenuto premuto: dopo la prima raccolta continua da solo su quello che si prende a mano e sui nodi uguali a quello
+## da cui è partito. Un albero o una roccia nuovi mai nella base, dove niente ricresce: lì serve un'altra pressione.
+func _may_go_on(node: ResourceNode) -> bool:
+	return not node or not _linked or not node.tool or node.get_instance_id() == _link_node or (_same_kind(node) and not _in_base())
+
+
+func _same_kind(node: ResourceNode) -> bool:
+	return node.drop == _link_drop and (node.tool == null) == _link_by_hand
+
+
+func _in_base() -> bool:
+	var map := get_tree().get_first_node_in_group(&"game_map") as GameMap
+	return map != null and map.persistent
+
+
+## Raccogli tenuto premuto, joystick fermo e niente a portata: direzione verso il prossimo nodo uguale (ZERO = sta fermo),
+## come _chase_dir verso un nemico. Quando arriva a portata lo raccoglie gather(). Appena qualcosa lo ferma serve
+## una pressione nuova.
+func _gather_dir(delta: float) -> Vector3:
+	if not gathering or not _linked or _link_over:
+		return Vector3.ZERO
+	if _move_input():
+		_end_link()
+		return Vector3.ZERO
+	if target and _may_go_on(target):
+		if not inventory.can_add_all(target.yield_per_hit()) or not can_gather(target):
+			_end_link()
+		return Vector3.ZERO
+	if not _next or _next.is_queued_for_deletion():
+		_set_next(_find_next())
+	if not _next or not can_gather(_next) or _hunted() or not _has_room(_next):
+		_end_link()
+		return Vector3.ZERO
+	var distance := _flat_distance(_next)
+	if distance < _next_near - 0.05:
+		_next_near = distance
+		_next_stall = 0.0
+	else:
+		_next_stall += delta
+		if _next_stall >= GATHER_STUCK:
+			_end_link()
+			return Vector3.ZERO
+	var to := _next.global_position - global_position
+	to.y = 0.0
+	return to.normalized()
+
+
+func _end_link() -> void:
+	_link_over = true
+	_set_next(null)
+
+
+## Il nodo uguale più vicino entro GATHER_WALK che si può raccogliere adesso (null = nessuno), mai verso l'uscita della mappa.
+func _find_next() -> ResourceNode:
+	var map := get_tree().get_first_node_in_group(&"game_map") as GameMap
+	if GATHER_WALK <= 0.0 or (not _link_by_hand and map and map.persistent):
+		return null
+	var edge := map.get_node_or_null(^"MapEdge") as MapEdge if map else null
+	var best: ResourceNode
+	var best_distance := GATHER_WALK
+	for node in _nodes_in(GATHER_WALK, 128):
+		var at := node.global_position
+		if not _same_kind(node) or not can_gather(node) or (edge and maxf(absf(at.x), absf(at.z)) > edge.exit_at - EDGE_MARGIN):
+			continue
+		var distance := _flat_distance(node)
+		if distance <= best_distance:
+			best = node
+			best_distance = distance
+	return best
+
+
+func _set_next(node: ResourceNode) -> void:
+	if node == null and _next == null:
+		return
+	_next = node
+	_next_near = INF
+	_next_stall = 0.0
+	_show_gather_ring()
+
+
+## L'anello crema: sul nodo verso cui cammina da solo, altrimenti su quello a portata.
+func _show_gather_ring() -> void:
+	var node := _next if _next else target
+	_gather_ring.follow_body(node, TargetRing.diameter_around(node) if node else 0.0)
+
+
+## Un nemico dà la caccia, colpisce o marcia entro GATHER_DANGER.
+func _hunted() -> bool:
+	for body in get_tree().get_nodes_in_group(Targeting.GROUP):
+		var enemy := body as Enemy
+		if enemy and enemy.state in [Enemy.State.CHASE, Enemy.State.ATTACK, Enemy.State.MARCH] and _flat_distance(enemy) <= GATHER_DANGER:
+			return true
+	return false
 
 
 ## Mette nello zaino e avvisa la notifica «Raccolto». Quello che non ci sta non si perde: finisce in un sacchetto ai piedi
@@ -1085,6 +1298,10 @@ func _physics_process(delta: float) -> void:
 	if _dodge_left > 0.0:
 		_dodge_left -= delta
 		health.invulnerable = _shield_left > 0.0 or _dodge_left > DODGE_TIME - DODGE_SAFE
+	if _dodge_asked > 0.0:
+		_dodge_asked = 0.0 if frozen or get_viewport().disable_3d else _dodge_asked - delta   # con un pannello davanti si dimentica
+		if _dodge_asked > 0.0 and _can_dodge():
+			dodge()
 	_since_full += delta
 	var chase := Vector3.ZERO
 	if not _busy and not dead and not frozen:
@@ -1094,6 +1311,8 @@ func _physics_process(delta: float) -> void:
 			gather()
 		elif chase == Vector3.ZERO and (attacking or _strike_after_chase) and (_attack_pressed or not _move_input()):
 			attack()
+		if not _busy and chase == Vector3.ZERO:
+			chase = _gather_dir(delta)
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dir := Vector3(input.x, 0.0, input.y)
 	if ((model.is_striking() or _busy) and not _walking) or dead or frozen:
@@ -1142,11 +1361,13 @@ func _update_target() -> void:
 		var distance := global_position.distance_squared_to(node.global_position)
 		if not can_gather(node):
 			distance += 10000.0      # troppo duro: bersaglio (per l'avviso) solo se non c'è niente da raccogliere
+		elif not _may_go_on(node):
+			distance += 5000.0       # tenendo premuto non lo tocca: prima quello che può continuare a raccogliere
 		if distance < best_distance:
 			best = node
 			best_distance = distance
 	if best != target and target != null and is_instance_valid(target) and not target.is_queued_for_deletion() \
-			and can_gather(target) and sqrt(best_distance) > global_position.distance_to(target.global_position) - TARGET_SWITCH_GAP \
+			and can_gather(target) and _may_go_on(target) and sqrt(best_distance) > global_position.distance_to(target.global_position) - TARGET_SWITCH_GAP \
 			and target in _nodes_in(reach + TARGET_KEEP_MARGIN):
 		best = target
 	var loot := _nearest_container()
@@ -1168,9 +1389,9 @@ func _update_target() -> void:
 		target = best
 		container = loot
 		_loot_ring.follow_body(loot.get_parent() as Node3D if loot else null)
-		_gather_ring.follow_body(target, TargetRing.diameter_around(target) if target else 0.0)
+		_show_gather_ring()
 		target_changed.emit(target)
-	_gather_ring.dimmed = target != null and not can_gather(target)
+	_gather_ring.dimmed = _next == null and target != null and not can_gather(target)
 
 
 ## Contenitore toccato o cliccato: da ora il pulsante contestuale apre lui, anche con oggetti più vicini.
@@ -1199,14 +1420,14 @@ func _nearest_container() -> LootContainer:
 
 ## Nodi risorsa raccoglibili entro `radius` dal personaggio. Interroga la fisica invece di usare un Area3D:
 ## con Jolt le aree non vedono i corpi statici (alberi, rocce).
-func _nodes_in(radius: float) -> Array[ResourceNode]:
+func _nodes_in(radius: float, most := 16) -> Array[ResourceNode]:
 	if not _reach_query.shape:
 		_reach_query.shape = SphereShape3D.new()
 		_reach_query.exclude = [get_rid()]
 	(_reach_query.shape as SphereShape3D).radius = radius
 	_reach_query.transform = Transform3D(Basis(), global_position + Vector3(0.0, 0.9, 0.0))
 	var nodes: Array[ResourceNode] = []
-	for hit in get_world_3d().direct_space_state.intersect_shape(_reach_query, 16):
+	for hit in get_world_3d().direct_space_state.intersect_shape(_reach_query, most):
 		var node := hit.collider as ResourceNode
 		if node and not node.is_queued_for_deletion() and (can_gather(node) or weak_tool_for(node)):
 			nodes.append(node)

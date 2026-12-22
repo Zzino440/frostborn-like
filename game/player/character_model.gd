@@ -79,6 +79,11 @@ func chain_strike(from: float) -> void:
 	_tree["parameters/chain/transition_request"] = str(_chain_input)
 
 
+## Il modello in mano (null = mani vuote): la scia dell'arma ne segue impugnatura e punta.
+func held_model() -> Node3D:
+	return _held if is_instance_valid(_held) and not _held.is_queued_for_deletion() else null
+
+
 func _strike_clip(index: int) -> AnimationNodeAnimation:
 	return (_tree.tree_root as AnimationNodeBlendTree).get_node(StringName("strike_clip_%d" % index))
 
