@@ -6,23 +6,26 @@ extends Node
 ## solo da path sotto res://data/.
 ## Formato v1:
 ##   { version: 1, player: { inventory: [[path, quantità] | null, …], inventory_size: caselle (facoltativo), worn: {slot: path}, held: path | null,
-##     pos: [x, z], place: path del PlaceData }, base: {…}, world: { <id mappa>: { "x,z": "cut" | "gone", enemies: { "x,z": {…} | "gone" } } },
-##     parts: { <id>: {…} } }
+##     health: vita, pos: [x, z], place: path del PlaceData }, base: {…},
+##     world: { <id mappa>: { "x,z": "cut" | "gone" | "<colpi rimasti>", enemies: { "x,z": {…} | "gone" } } }, parts: { <id>: {…} } }
 ## Una casella di un attrezzo o un'arma usati ha un terzo valore, l'usura: [path, 1, usura] (Inventory.Slot.wear); `held_wear` è
-## quella dell'arma in mano. `world`, `parts` e usura sono facoltativi (file vecchi senza: mondo intatto, sistemi da zero, oggetti
-## nuovi), per questo il formato resta il v1.
+## quella dell'arma in mano. `world`, `parts`, `health` e usura sono facoltativi (file vecchi senza: mondo intatto, sistemi da zero,
+## vita piena, oggetti nuovi), per questo il formato resta il v1.
 ## Un sistema nuovo (livelli, stagioni, saga…) salva il suo stato con `register_part`, senza toccare questo file.
 ## Il salvataggio non si perde mai: `version` è quella del formato, non del gioco (cambia solo se cambia il formato,
-## e i file vecchi si convertono in load_data); a ogni scrittura il file precedente resta in `.bak`; un file
-## illeggibile, o con oggetti che il gioco non conosce più, viene copiato a parte prima di essere sovrascritto;
-## un file di una versione più nuova del gioco non si sovrascrive.
+## e i file vecchi si convertono in load_data); a ogni scrittura il file precedente resta in `.bak` e una volta al giorno una
+## copia va in `.day.bak`: se il file manca o non si legge si prova il primo, poi il secondo; un file illeggibile, o con oggetti
+## che il gioco non conosce più, viene tenuto a parte prima di essere sovrascritto; un file di una versione più nuova del gioco
+## non si sovrascrive.
 
 const VERSION := 1
 const DELAY := 2.0   ## secondi dopo il primo cambiamento: una scrittura per raffica
+const MIN_HEALTH := 0.2   ## si riparte almeno con questa quota della vita massima: chiudere quasi morti non condanna
 
 var path := "user://save/character.json"
 ## In headless (prove, controlli) non si salva: uno script di prova lo riaccende cambiando anche `path`.
 var enabled := DisplayServer.get_name() != "headless"
+var day_copy_age := 24.0 * 60.0 * 60.0   ## secondi prima di rifare la copia del giorno (le prove lo accorciano)
 
 ## Falso fuori dalla base (zona, mappa del mondo): la posizione non si salva e al riavvio si riparte dallo spawn della mappa.
 var save_position := true
@@ -31,6 +34,7 @@ var place := ""
 
 var _player: Node
 var _loaded := {}
+var _source := ""         ## file da cui viene `_loaded`: di solito `path`, altrimenti una delle copie
 var _base_save: Callable   ## chi possiede la base: restituisce il dizionario da salvare
 var _map_saves: Dictionary[StringName, Callable] = {}   ## id mappa → funzione che dà il suo stato
 var _parts: Dictionary[StringName, Array] = {}   ## id della parte → [provide, receive] (register_part)
@@ -52,7 +56,7 @@ func _notification(what: int) -> void:
 
 
 func has_save() -> bool:
-	return FileAccess.file_exists(path)
+	return FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak")
 
 
 ## Legge il file ({} = non c'è o non si legge), dà a ogni parte registrata il suo stato e tiene i dati per register_base.
@@ -62,18 +66,23 @@ func load_data() -> Dictionary:
 	return _loaded
 
 
-## Illeggibile: ne tiene una copia e prova il `.bak` (la scrittura precedente).
+## Il file; se manca o non si legge, la scrittura precedente e poi la copia del giorno.
 func _load_file() -> Dictionary:
 	_loaded = {}
+	_locked = false
 	if not enabled or not has_save():
 		return _loaded
-	var data = _read(path)
+	var data = null
+	for copy: String in ["", ".bak", ".day.bak"]:
+		_source = path + copy
+		data = _read(_source)
+		if data != null:
+			break
+		push_warning("Salvataggio mancante o illeggibile: %s" % _source)
+	if (data == null or _source != path) and FileAccess.file_exists(path):
+		_keep_copy(path, true)   # illeggibile: via da lì, o alla prossima scrittura finirebbe sopra il `.bak` buono
 	if data == null:
-		push_warning("Salvataggio illeggibile, si prova la copia precedente: %s" % path)
-		_keep_copy()
-		data = _read(path + ".bak")
-		if data == null:
-			return _loaded
+		return _loaded
 	if data.version > VERSION:
 		push_error("Salvataggio di una versione più nuova del gioco: non si legge e non si sovrascrive")
 		_locked = true
@@ -112,8 +121,8 @@ func _deliver_parts() -> void:
 			_parts[id][1].call(_part(id))
 
 
-## Mette nel personaggio zaino, vestiti e oggetto in mano letti da load_data. La posizione la applica main
-## dopo aver caricato la mappa. Niente suoni né notifiche.
+## Mette nel personaggio zaino, vestiti e oggetto in mano letti da load_data. La vita la mette apply_health, la posizione
+## la applica main dopo aver caricato la mappa. Niente suoni né notifiche.
 func apply(player: Node, data: Dictionary) -> void:
 	_skipped = false
 	var saved: Dictionary = data.get("player", {})
@@ -136,7 +145,15 @@ func apply(player: Node, data: Dictionary) -> void:
 	var held := _item(saved.get("held"))
 	player.restore(worn, held if held and held.can_hold() else null, float(saved.get("held_wear", 0.0)))
 	if _skipped:
-		_keep_copy()   # gli oggetti saltati sparirebbero alla prossima scrittura: il file com'era resta a parte
+		_keep_copy(_source)   # gli oggetti saltati sparirebbero alla prossima scrittura: il file com'era resta a parte
+
+
+## La vita salvata, mai sotto MIN_HEALTH della massima (file vecchi senza: piena). A parte e non in `apply`: prima vestiti,
+## livello e rune devono aver detto quanto è la massima.
+func apply_health(player: Node, data: Dictionary) -> void:
+	var health: Health = player.health
+	health.health = clampf(float(data.get("player", {}).get("health", INF)), health.max_health * MIN_HEALTH, health.limit())
+	health.health_changed.emit(health.health, health.max_health)
 
 
 ## Da qui in poi salva da solo quando cambiano zaino, vestiti o oggetto in mano.
@@ -177,21 +194,37 @@ func save() -> void:
 		return
 	_timer.stop()
 	var data := _data()
-	# File temporaneo e poi rinomina: un'interruzione a metà non rovina il salvataggio precedente.
+	var text := JSON.stringify(data, "\t")
+	# File temporaneo intero e poi solo rinomine (una copia chiederebbe altro spazio): un'interruzione a metà o il disco pieno
+	# non rovinano i salvataggi precedenti, e in ogni momento il file o il suo `.bak` c'è.
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	if not _write_tmp(text):
+		return
+	if FileAccess.file_exists(path):
+		DirAccess.rename_absolute(path, path + ".bak")
+	var err := DirAccess.rename_absolute(path + ".tmp", path)
+	if err != OK:
+		push_error("Salvataggio non rinominato: %s" % error_string(err))
+	_loaded = data   # chi si registra di nuovo (mappa ricaricata) riceve lo stato attuale
+	var day_copy := path + ".day.bak"
+	if absf(Time.get_unix_time_from_system() - FileAccess.get_modified_time(day_copy)) >= day_copy_age and _write_tmp(text):
+		DirAccess.rename_absolute(path + ".tmp", day_copy)
+
+
+## Scrive `text` nel file temporaneo e lo rilegge: col disco pieno ne resta solo un pezzo, che si butta. false = non scritto.
+func _write_tmp(text: String) -> bool:
 	var tmp := path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if not file:
 		push_error("Salvataggio non scritto: %s" % error_string(FileAccess.get_open_error()))
-		return
-	file.store_string(JSON.stringify(data, "\t"))
+		return false
+	file.store_string(text)
 	file.close()
-	if has_save():
-		DirAccess.copy_absolute(path, path + ".bak")
-	var err := DirAccess.rename_absolute(tmp, path)
-	if err != OK:
-		push_error("Salvataggio non rinominato: %s" % error_string(err))
-	_loaded = data   # chi si registra di nuovo (mappa ricaricata) riceve lo stato attuale
+	if FileAccess.get_file_as_string(tmp) == text:
+		return true
+	push_error("Salvataggio non scritto per intero (disco pieno?): restano quelli di prima")
+	DirAccess.remove_absolute(tmp)
+	return false
 
 
 func _data() -> Dictionary:
@@ -202,6 +235,7 @@ func _data() -> Dictionary:
 	for slot: int in _player.equipment.worn:
 		worn[ItemData.Slot.find_key(slot)] = _player.equipment.worn[slot].resource_path
 	var pos: Vector3 = _player.global_position
+	var health: Health = _player.health
 	return {
 		"version": VERSION,
 		"player": {
@@ -210,6 +244,7 @@ func _data() -> Dictionary:
 			"worn": worn,
 			"held": _player.held.resource_path if _player.held else null,
 			"held_wear": _player.held_wear,
+			"health": snappedf(health.health if health.is_alive() else health.max_health, 0.01),   # da morto: rinasce con la vita piena
 			"pos": [pos.x, pos.z] if save_position else [],
 			"place": place,
 		},
@@ -245,13 +280,17 @@ func has_built(piece_id: String) -> bool:
 	return base.get("pieces", []).any(func(p: Variant) -> bool: return p is Dictionary and p.get("piece") == piece_id)
 
 
-## Debug (menu cheat): ricomincia da zero. Il file com'era resta in una copia con data e ora, poi si cancella e
-## la scena principale si ricarica: main, senza file, rifà lo zaino iniziale, la base intatta e la casetta.
+## Debug (menu cheat): ricomincia da zero. Il file com'era resta a parte con data e ora, le altre copie si tolgono (senza il
+## file si ricomincerebbe da quelle) e la scena principale si ricarica: main, senza file, rifà lo zaino iniziale, la base intatta
+## e la casetta.
 func new_game() -> void:
 	_timer.stop()
 	if has_save():
-		_keep_copy()
-		DirAccess.remove_absolute(path)
+		_keep_copy(path if FileAccess.file_exists(path) else path + ".bak", true)
+	for copy: String in [".bak", ".day.bak"]:
+		if FileAccess.file_exists(path + copy):
+			DirAccess.remove_absolute(path + copy)
+	_locked = false
 	_player = null   # fino alla ricarica nulla si scrive (save esce senza PG)
 	_loaded = {}
 	_base_save = Callable()
@@ -273,11 +312,14 @@ func _read(file_path: String):
 	return data if data is Dictionary and (data.get("version") is float or data.get("version") is int) else null
 
 
-## Copia del file com'è ora accanto all'originale, con data e ora (character.20261214-153000.json).
-func _keep_copy() -> void:
+## Copia di un file com'è ora accanto all'originale, con data e ora (character.20261214-153000.json); `move` = lo sposta lì.
+func _keep_copy(file_path: String, move := false) -> void:
 	var copy := path.get_basename() + Time.get_datetime_string_from_system().replace("-", "").replace(":", "").replace("T", "-") \
 			.insert(0, ".") + ".json"
-	DirAccess.copy_absolute(path, copy)
+	if move:
+		DirAccess.rename_absolute(file_path, copy)
+	else:
+		DirAccess.copy_absolute(file_path, copy)
 	push_warning("Copia del salvataggio tenuta in %s" % copy)
 
 
