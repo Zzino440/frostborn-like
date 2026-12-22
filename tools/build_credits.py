@@ -11,14 +11,16 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "game/main/title/credits_data.gd"
 
 
-def names(path, pattern):
-    text = (ROOT / path).read_text(encoding="utf-8")
+def names(pattern, *files):
+    text = "\n".join(f.read_text(encoding="utf-8") for f in files)
     found = {re.sub(r"\s+", " ", n).split(" - ")[0].strip(" .") for n in re.findall(pattern, text, re.M)}
     return ", ".join(sorted(found, key=str.lower))
 
 
-icons = names("assets/third_party/game_icons/LICENSE.txt", r'^- [^\n]*?" di ([^(\n]+?) \(https')
-sounds = names("assets/third_party/freesound/LICENSE.txt", r'" di ([\w.\- ]+?)(?=[,;:)\n]|$| \()')
+THIRD = ROOT / "assets/third_party"
+icons = names(r'^- [^\n]*?" di ([^(\n]+?) \(https', THIRD / "game_icons/LICENSE.txt")
+# I suoni stanno in una cartella per argomento, ognuna col suo LICENSE.txt.
+sounds = names(r'" di ([\w.\- ]+?)(?=[,;:)\n]|$| \()', *sorted((THIRD / "freesound").rglob("LICENSE*.txt")))
 
 SECTIONS = [
     ("Icone", ["Da game-icons.net, licenza CC BY 3.0 (creativecommons.org/licenses/by/3.0), ricolorate.", "Autori: %s." % icons]),

@@ -101,7 +101,7 @@ func _set_loot(loot: LootContainer) -> void:
 	var count := loot.inventory.slots.size() if loot else 0
 	var full := count > MAX_SLOTS
 	_add_loot_slots(count)
-	var side := 72 if full else 80 if chest else 96
+	var side := 68 if full else 80 if chest else 96
 	%LootGrid.columns = 7 if full else 5 if chest else 4
 	%LootGrid.add_theme_constant_override(&"h_separation", 8 if chest or full else 14)
 	%LootGrid.add_theme_constant_override(&"v_separation", 8 if chest or full else 14)
