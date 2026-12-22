@@ -7,11 +7,13 @@ extends Node
 const LOW := 0.25                      ## vita sotto cui batte il cuore: la stessa del bordo rosso sullo schermo
 const HURT_PAUSE := 400                ## millisecondi fra un lamento e l'altro: nel fuoco non grida a ogni scottata
 const KING_WAIT := 1.4                 ## secondi fra il colpo di grazia e il corno: prima si sente cadere il re
+const RUNE_WAIT := 2.4                 ## secondi fra il livello nuovo, che ha il suo suono, e la runa che aspetta
 
 @export var hurt: AudioStream
 @export var death: AudioStream
 @export var heartbeat: AudioStream     ## gira in cerchio finché la vita è bassa
 @export var goal_done: AudioStream     ## obiettivo della saga raggiunto
+@export var rune_ready: AudioStream    ## il livello ha portato una runa da incidere
 @export var seal_get: AudioStream
 @export var king_fallen: AudioStream
 
@@ -21,6 +23,7 @@ var _heart: AudioStreamPlayer          ## sta sotto la vita del PG: si ferma con
 var _heart_fade: Tween
 var _hurt_at := -HURT_PAUSE
 var _seals := 0
+var _runes := 0                        ## rune guadagnate finora, incise o no
 
 
 func _ready() -> void:
@@ -30,6 +33,13 @@ func _ready() -> void:
 	_fanfare.max_polyphony = 2
 	var progress := get_node(^"/root/Progress")   # per percorso: le prove si compilano prima degli autoload
 	_seals = _count(progress)
+	_runes = progress.runes_earned()
+	progress.changed.connect(func() -> void: _runes = progress.runes_earned())   # salvataggio riletto, re caduto
+	progress.level_up.connect(func(_level: int) -> void:
+		if progress.runes_earned() > _runes:
+			_runes = progress.runes_earned()
+			await get_tree().create_timer(RUNE_WAIT, false).timeout
+			_play(_fanfare, rune_ready, -5.0))
 	progress.seals_changed.connect(func() -> void:
 		var now := _count(progress)
 		if now > _seals:               # spenderli per una porta non è una festa

@@ -57,6 +57,9 @@ for enemy, bank in WHO.items():
     windup = float((re.search(r"^windup = ([\d.]+)", body, re.M) or [0, "0.4"])[1])
     picked = [bank[0], bank[1][min(bank[1], key=lambda t: abs(t - windup))], *bank[2:]]
     body = re.sub(r"^(%s|idle_sound_every) = .*\n" % "|".join(FIELDS), "", body, flags=re.M)
+    for old, new in SWAP.items():            # prima i segnaposto delle mosse: così un suono non resta citato due volte
+        new = {"attacco": picked[1], "passo": picked[5]}.get(new, new)
+        head = head.replace(f'path="{SOUNDS}{old}.tres"', f'path="{path_of(new)}"')
     lines = []
     for field, name in zip(FIELDS, picked):
         if name is None:
@@ -76,9 +79,6 @@ for enemy, bank in WHO.items():
     if kind:
         lines.append(f"idle_sound_every = {kind}")
     whole = head + "[resource]" + body.rstrip("\n") + "\n" + "\n".join(lines) + "\n"
-    for old, new in SWAP.items():
-        new = {"attacco": picked[1], "passo": picked[5]}.get(new, new)
-        whole = whole.replace(f'path="{SOUNDS}{old}.tres"', f'path="{path_of(new)}"')
     # via i riferimenti a suoni che non usa più nessuno
     for m in re.finditer(r'\[ext_resource type="AudioStream"[^\]]* id="([^"]+)"\]\n', whole):
         if whole.count(f'ExtResource("{m[1]}")') == 0:
