@@ -1,7 +1,7 @@
 extends SceneTree
 ## Prova headless dei suoni (docs/ → «Suoni»): ogni audio nuovo si carica e ha una durata, i cicli girano, i randomizer hanno
 ## tutte le varianti, nessun nemico è senza voce, il PG ha un passo per ogni materiale, gli ambienti pronti sono pieni e la
-## musica del re parte, si infuria e finisce da sola.
+## musica del re parte, si infuria e finisce da sola; il PG si lamenta, gli batte il cuore e muore a voce.
 ## timeout 120 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/test_audio.gd
 ## Esce con 0 se tutto passa (riga finale `AUDIO ok`), 1 altrimenti.
 
@@ -28,6 +28,7 @@ func _run() -> void:
 	_check_steps()
 	_check_lands()
 	await _check_king_music()
+	await _check_event_sounds()
 	print("AUDIO ok" if _fails == 0 else "AUDIO %d errori" % _fails)
 	quit(mini(_fails, 1))
 
@@ -143,4 +144,35 @@ func _check_king_music() -> void:
 	_expect(not music.playing, "la musica del re non finisce")
 	_expect(not under.stream_paused, "il sottofondo del tumulo non riprende dopo il re")
 	for node: Node in [music, king, background]:
+		node.free()
+
+
+func _check_event_sounds() -> void:
+	var player := Node3D.new()
+	player.add_to_group(&"player")
+	var health := Health.new()
+	health.name = "Health"
+	player.add_child(health)
+	root.add_child(player)
+	var sounds: EventSounds = load("res://game/systems/audio/event_sounds.tscn").instantiate()
+	root.add_child(sounds)
+	var voice: AudioStreamPlayer = sounds.get_child(0)
+	var fanfare: AudioStreamPlayer = sounds.get_child(1)
+	var heart: AudioStreamPlayer = health.get_child(0)
+	_expect(not voice.playing and not heart.playing, "il PG suona da sano")
+	health.damage(30.0)
+	_expect(voice.playing and voice.stream == sounds.hurt, "il PG ferito tace")
+	_expect(not heart.playing, "il cuore batte con la vita alta")
+	health.damage(50.0)
+	_expect(heart.playing, "il cuore non batte con la vita bassa")
+	health.heal(60.0)
+	await create_timer(1.2).timeout
+	_expect(not heart.playing, "il cuore continua dopo la cura")
+	health.damage(500.0)
+	_expect(voice.stream == sounds.death, "il PG muore in silenzio")
+	var progress: Node = root.get_node(^"Progress")
+	progress.king_beaten.emit(&"king_hunter")
+	await create_timer(EventSounds.KING_WAIT + 0.2).timeout
+	_expect(fanfare.playing and fanfare.stream == sounds.king_fallen, "il re cade senza corno")
+	for node: Node in [sounds, player]:
 		node.free()
