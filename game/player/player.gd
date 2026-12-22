@@ -967,10 +967,13 @@ func _update_enemy_target() -> void:
 		if _distance_to(enemy_target) <= lose_range:
 			return
 		set_enemy_target(null)
+	var near := _nearest_enemy()
+	if enemy_target and enemy_target.harmless and (not near or not near.harmless):
+		set_enemy_target(near)         # il manichino lascia il posto a un nemico vero, e a mani nude non si aggancia
+		return
 	if enemy_target and enemy_target.is_alive() and (attacking or _busy or _chasing) \
 			and _distance_to(enemy_target) <= target_range:
 		return
-	var near := _nearest_enemy()
 	if enemy_target and near != enemy_target and _distance_to(enemy_target) <= target_range \
 			and (not near or _distance_to(near) > _distance_to(enemy_target) - TARGET_SWITCH_GAP):
 		return
@@ -978,17 +981,18 @@ func _update_enemy_target() -> void:
 
 
 ## Il nemico vivo più vicino entro `target_range` (gruppo `targets`: niente query fisiche, che a 7 m
-## si riempirebbero di alberi e sassi).
+## si riempirebbero di alberi e sassi). Un manichino (`Health.harmless`) viene dopo qualunque nemico, e solo con un'arma in mano.
 func _nearest_enemy() -> Health:
 	var best: Health
 	var best_distance := target_range
 	for body in get_tree().get_nodes_in_group(Targeting.GROUP):
 		var health := Health.of(body)
-		if health and health.is_alive():
-			var distance := _distance_to(health)
-			if distance <= best_distance:
-				best = health
-				best_distance = distance
+		if not health or not health.is_alive() or (health.harmless and (not can_attack() or (best and not best.harmless))):
+			continue
+		var distance := _distance_to(health)
+		if distance <= best_distance or (distance <= target_range and best and best.harmless and not health.harmless):
+			best = health
+			best_distance = distance
 	return best
 
 

@@ -19,6 +19,8 @@ const MAX_FROST := 0.5                 ## il gelo non prende più di metà della
 ## `targets`, dove il tocco sullo schermo lo cerca (Targeting).
 @export var display_name := ""
 @export var bar_height := 2.2          ## metri sopra la base del corpo dove sta la barra della vita
+## Non fa male a nessuno (manichino): si aggancia da solo soltanto con un'arma in mano e senza nemici veri a tiro. Col tocco sempre.
+@export var harmless := false
 
 var health := max_health
 var invulnerable := false              ## nessun danno (scudo d'ingresso del PG nelle zone, schivata)

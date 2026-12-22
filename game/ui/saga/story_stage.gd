@@ -336,11 +336,18 @@ func whisper(line: String) -> void:
 	_next_whisper.call_deferred()
 
 
+## Una riga di storia è a schermo in questo momento.
+func is_whispering() -> bool:
+	return %Whisper.modulate.a > 0.0
+
+
 func _next_whisper() -> void:
 	if _whispering or _lines.is_empty():
 		return
 	_whispering = true
 	await calm()
+	while _announcing():
+		await get_tree().create_timer(0.3).timeout
 	_stale = false
 	var line: String = "" if _lines.is_empty() else _lines.pop_front()
 	%WhisperText.text = _balanced(line, %WhisperText, %WhisperText.get_theme_font_size(&"font_size"), %WhisperText.size.x)
@@ -363,6 +370,13 @@ func _fade_whisper(alpha: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(%Whisper, ^"modulate:a", alpha, WHISPER_FADE)
 	await tween.finished
+
+
+## Un annuncio grande in alto: il sussurro viene dopo (se arriva mentre si legge, restano tutti e due).
+func _announcing() -> bool:
+	var scene := get_tree().current_scene
+	var announcer := scene.get_node_or_null(^"Hud/Root/Announcer") if scene else null
+	return announcer != null and announcer.is_busy()
 
 
 ## Sotto un cartello, un pannello o il caricamento un sussurro non si leggerebbe; alla schermata del titolo non c'entra.

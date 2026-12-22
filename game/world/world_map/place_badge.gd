@@ -159,12 +159,15 @@ func light_up() -> void:
 	tween.tween_property(_medal, ^"scale", Vector2.ONE, 0.6)
 
 
-## Il punto in basso al centro del segnalino sta su `at` (pixel dello schermo), tenuto dentro lo schermo.
-func place_at(at: Vector2) -> void:
+## Il punto in basso al centro del segnalino sta su `at` (pixel dello schermo), tenuto dentro lo schermo e fuori dai riquadri
+## `taken` (il titolo in alto, «Torna» in basso), che lo coprirebbero.
+func place_at(at: Vector2, taken: Array[Rect2] = []) -> void:
 	var screen := get_viewport_rect().size
 	var half := _box.size.x * 0.5
-	var x := clampf(at.x, half + 8.0, screen.x - half - 8.0)
-	var top := TITLE.y if absf(x - screen.x * 0.5) < TITLE.x + half else 8.0      # in alto al centro c'è il titolo della mappa
-	position = Vector2(x, maxf(at.y, _box.size.y + top))
+	var tail := _soon.size.y if _soon.visible else 0.0   # la scritta appesa sotto la targa
+	position = Vector2(clampf(at.x, half + 8.0, screen.x - half - 8.0), maxf(at.y, _box.size.y + 8.0))
+	for rect in taken:
+		if rect.grow(4.0).intersects(Rect2(position - Vector2(half, _box.size.y), _box.size + Vector2(0.0, tail))):
+			position.y = rect.end.y + 4.0 + _box.size.y if rect.position.y < screen.y * 0.5 else rect.position.y - 4.0 - tail
 	_box.position = Vector2(-half, -_box.size.y)
 	_soon.position = Vector2((_plaque.size.x - _soon.size.x) * 0.5, _plaque.size.y)

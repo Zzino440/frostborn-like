@@ -33,6 +33,7 @@ func _run() -> void:
 	await _frames(10)
 	_start_at = _player.global_position
 	await _way_and_length()
+	await _training_dummy()
 	await _from_target()
 	await _breaks_a_blow()
 	await _wall()
@@ -65,6 +66,28 @@ func _way_and_length() -> void:
 	_check(there.distance_to(_player.global_position) < 0.1, "prima che torni non riparte")
 	await _frames(30)
 	_check(_player.dodge_left() == 0.0 and _player.is_free(), "dopo 1,2 s è pronta e il PG è libero")
+
+
+## Il manichino della base non ruba il posto a nessuno: a mani nude non si aggancia da solo, con l'arma sì, e appena c'è un
+## nemico vero, anche più lontano, si passa a lui.
+func _training_dummy() -> void:
+	_player.hold_item(null)
+	var dummy := await _dummy(Vector3(0.0, 0.0, -2.0))
+	await _frames(10)
+	_check(_player.enemy_target == null, "a mani nude il manichino non si aggancia")
+	_player.hold_item(load("res://data/items/weapons/weapon_spear_base.tres"))
+	await _frames(10)
+	_check(_player.enemy_target == dummy.get_node("Health"), "con la lancia sì")
+	var wolf: Node3D = load("res://game/world/enemies/wolf.tscn").instantiate()
+	wolf.process_mode = Node.PROCESS_MODE_DISABLED   # basta che ci sia
+	_main.map.add_child(wolf)
+	wolf.global_position = _player.global_position + Vector3(0.0, 0.0, 4.5)
+	await _frames(10)
+	_check(_player.enemy_target == wolf.get_node("Health"), "col lupo più lontano si passa al lupo")
+	wolf.free()
+	dummy.queue_free()
+	_player.hold_item(null)
+	await _frames(5)
 
 
 ## Senza joystick: via dal nemico agganciato.

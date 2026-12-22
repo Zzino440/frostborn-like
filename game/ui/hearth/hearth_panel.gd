@@ -88,7 +88,7 @@ func _pick(level: int) -> void:
 
 ## Riga sotto i gradini lontani: il re che chiedono, se non è ancora caduto.
 func _wants(entry: HearthLevelData) -> String:
-	return "Serve %s" % _king(entry).get_slice(" ", 0) if entry.king != &"" and not Progress.has_beaten(entry.king) else "Più avanti"
+	return "Dopo re %s" % _king(entry).get_slice(" ", 0) if entry.king != &"" and not Progress.has_beaten(entry.king) else "Più avanti"
 
 
 func _king(entry: HearthLevelData) -> String:
@@ -131,7 +131,7 @@ func _step(step: HearthLevelData) -> Control:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 12)
 		row.add_child(_icon(KING_ICON, 40, GREEN if fell else AMBER))
-		row.add_child(_label("%s è caduto" % _king(step) if fell else "Serve la forza di %s" % _king(step), &"Label", GREEN if fell else AMBER))
+		row.add_child(_label(("%s è caduto" if fell else "Prima deve cadere %s") % _king(step), &"Label", GREEN if fell else AMBER))
 		box.add_child(row)
 	box.add_child(gap)
 	box.add_child(_buttons(step))
@@ -176,7 +176,7 @@ func _buttons(step: HearthLevelData) -> Control:
 	if not is_next:
 		raise.text = "Prima il gradino %d" % (Hearth.level + 1)
 	elif not Hearth.can_raise():
-		raise.text = "Serve %s" % _king(step).get_slice(" ", 0)
+		raise.text = "Dopo re %s" % _king(step).get_slice(" ", 0)
 	elif raise.disabled:
 		raise.text = "Mancano materiali"
 	else:

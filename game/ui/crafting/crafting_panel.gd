@@ -59,6 +59,7 @@ var _elapsed := 0.0
 var _next_beat := 0.0
 var _beat := 0
 var _was_visible := false
+var _step := &""                         ## passo della saga per cui il pannello si è già aperto sulla sua ricetta
 
 @onready var _craft: Button = %Craft
 @onready var _progress: ProgressBar = %Progress
@@ -295,6 +296,17 @@ func _select(index: int) -> void:
 	_refresh()
 
 
+## Passo nuovo della saga che chiede di creare qualcosa: la prima volta ci si trova già davanti alla sua ricetta.
+func _open_on_step() -> void:
+	var step: ObjectiveData = Saga.current()
+	if not step or step.id == _step or not _player.can_process():   # sotto la schermata di caricamento (Hud.warm_up) non vale
+		return
+	_step = step.id
+	var recipe: RecipeData = Saga.recipe_now()
+	if recipe and why_closed(recipe) == "":
+		open_recipe(recipe)
+
+
 ## Porta alla ricetta, nella linguetta dov'è.
 func open_recipe(recipe: RecipeData) -> void:
 	if _crafting or not recipe in recipes:
@@ -389,6 +401,7 @@ func _on_visibility_changed() -> void:
 	_asked = null
 	if visible and not _crafting:
 		_build_grid()   # stazioni costruite o smantellate, livelli saliti nel frattempo
+		_open_on_step()
 	else:
 		_refresh()
 

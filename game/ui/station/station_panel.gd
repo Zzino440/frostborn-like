@@ -290,6 +290,16 @@ func _show_recipes() -> void:
 		time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		text.add_child(time)
 		row.add_child(text)
+	var more := {}   # quello che la stazione apre ma si crea dal Crafting: chi cerca qui il piccone di ferro lo legge
+	for r in RecipeBook.by_hand():
+		if r.station == station.station:
+			more[RecipeData.CATEGORY_NAMES[r.category].to_lower()] = true
+	if not more.is_empty():
+		var note := Label.new()
+		note.text = "Dal Crafting, con %s: %s" % [RecipeData.STATIONS[station.station].name, ", ".join(more.keys())]
+		note.theme_type_variation = &"DimLabel"
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		%Rows.add_child(note)
 	%RecipeList.show()
 
 

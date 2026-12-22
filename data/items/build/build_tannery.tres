@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 id = &"build_tannery"
-display_name = "Rastrelliera da concia"
+display_name = "Conceria"
 icon = ExtResource("2")
 description = "Da piazzare nella base (Costruzione → Arredi). Concia le pelli in cuoio e taglia il cuoio in strisce."
 max_stack = 1

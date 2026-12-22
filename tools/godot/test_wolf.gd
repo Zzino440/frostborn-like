@@ -240,7 +240,7 @@ func _run() -> void:
 			break
 	_check(wolf2.state == IDLE and is_equal_approx(wolf2.health.health, wolf2.health.max_health), "a casa: fermo e vita piena")
 
-	# 11. Morte del PG: zaino vuoto, vestiti restano, al focolare
+	# 11. Morte del PG: zaino vuoto, vestiti restano, si rinasce accanto al focolare
 	var worn: int = _player.equipment.worn.size()
 	panel = _main.get_node("Hud/Root/LootPanel")
 	_main.get_node("Hud")._toggle(panel, true)

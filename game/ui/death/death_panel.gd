@@ -17,6 +17,8 @@ const VERSES: Array[String] = [
 	"Una ferita è una riga nella saga.\nAdesso scrivi la prossima.",
 ]
 
+const FIRE_VERSE := 4                  ## parla del fuoco acceso: a focolare spento non si dice
+
 var _verse := -1
 
 
@@ -24,6 +26,8 @@ var _verse := -1
 func tell(fell: PlaceData, lost: Array, power: int) -> void:
 	var next := randi() % (VERSES.size() - 1)
 	_verse = next if next < _verse else next + 1
+	if _verse == FIRE_VERSE and not Hearth.is_lit():
+		_verse += 1
 	%Verse.text = VERSES[_verse]
 	%Where.text = fell.title
 	for child in %Items.get_children():

@@ -22,6 +22,7 @@ var _player: Node
 const WEAR_DIR := "res://data/items/wear/"
 var _warmed := false   ## warm_up già fatto in questa sessione
 var _worn_told := {}   ## oggetti per cui l'avviso «Quasi rotto» è già uscito
+var _can_build := false   ## questa mappa ha il recinto: altrove il pulsante Costruisci non c'è
 var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_update_freeze)
 
 @onready var _attack: Button = %Attack
@@ -122,6 +123,9 @@ func bind(player: Node) -> void:
 ## Nuova mappa caricata (main): la minimappa rifà il fondo e rilegge la base.
 func show_map(map: GameMap) -> void:
 	%Minimap.show_map(map)
+	var plot := get_tree().get_first_node_in_group(&"base_plot")
+	_can_build = plot != null and map.is_ancestor_of(plot)
+	%Build.visible = _can_build and not _build.visible
 
 
 func _show_health(health: float, max_health: float) -> void:
@@ -163,7 +167,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				_open_crafting()
 		KEY_B:
-			_toggle(_build, not _build.visible)
+			if _can_build:
+				_toggle(_build, not _build.visible)
 		KEY_F1:
 			if OS.is_debug_build():
 				_toggle(_cheat, not _cheat.visible)
@@ -318,6 +323,7 @@ func _on_build_toggled() -> void:
 	var on := _build.visible
 	for node: CanvasItem in [$Joystick, $Root/Vitals, %Backpack, %Build, %Crafting, %Settings, %Attack, %QuickSlots, %Minimap, $Root/Play]:
 		node.visible = not on
+	%Build.visible = not on and _can_build
 	%Cheat.visible = not on and OS.is_debug_build()
 	if _player:
 		_player.frozen = on
