@@ -17,7 +17,7 @@ size = Vector2(0.62, 0.95)
 material = SubResource("s1")
 size = Vector2(0.44, 0.66)
 
-[node name="RuinCampfireLit" type="Node3D"]
+[node name="RuinCampfireLit" type="Node3D" groups=["warm_fires"]]
 metadata/radius = 0.75
 
 [node name="Fire" parent="." instance=ExtResource("e1")]

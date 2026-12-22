@@ -46,6 +46,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="e44"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="e45"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e46"]
+[ext_resource type="Script" path="res://game/world/zones/cold/biting_cold.gd" id="cold"]
 
 [sub_resource type="Terrain3DMaterial" id="s1"]
 world_background = 1
@@ -72,6 +73,9 @@ fog_max = 0.62
 base_strength = 0.5
 
 [node name="Cliffs" parent="." instance=ExtResource("e4")]
+
+[node name="Cold" type="Node" parent="."]
+script = ExtResource("cold")
 
 [node name="Music" type="Node" parent="."]
 script = ExtResource("e5")

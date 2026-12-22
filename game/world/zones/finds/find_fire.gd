@@ -1,0 +1,60 @@
+extends StaticBody3D
+## Vecchio fuoco spento (docs/world.md → «Imprevisti»): si riaccende con un po' di legna. Acceso scioglie il gelo
+## (BitingCold) e a chi ci si ferma accanto dà «Riposato» per qualche minuto, meno del focolare di casa.
+
+const WOOD := preload("res://data/items/resources/res_wood_base.tres")
+const ICON := preload("res://assets/third_party/game_icons/campfire.svg")
+const COST := 2
+const NEAR := 3.0                      ## metri dal fuoco
+const SIT := 3.0                       ## secondi fermi accanto prima di sentirsi riposati
+const RESTED := &"rested"              ## lo stesso effetto del focolare: si rinnova, non si somma
+const MINUTES := 4
+const REGEN := 0.5
+
+var _player: Node3D
+var _still := 0.0
+
+@onready var _fire: Node3D = $Fire
+@onready var _use: Interactable = $Loot
+
+
+func _ready() -> void:
+	_fire.remove_from_group(BitingCold.FIRES)
+	_flames(false)
+	_use.used.connect(_on_used)
+	set_process(false)
+
+
+func _flames(on: bool) -> void:
+	for node: Node3D in _fire.find_children("Flame*", "MeshInstance3D", true, false) + [_fire.get_node(^"Light")]:
+		node.visible = on
+
+
+func _on_used(player: Node3D) -> void:
+	var missing: int = COST - player.inventory.get_item_count(WOOD)
+	if missing > 0:
+		GameEvents.notice.emit(WOOD.icon, "Serve della legna", "%d pezzi per riaccenderlo" % COST)
+		return
+	player.inventory.remove_item(WOOD, COST)
+	_use.active = false
+	_player = player
+	_flames(true)
+	_fire.add_to_group(BitingCold.FIRES)
+	for flame: Node3D in _fire.find_children("Flame*", "MeshInstance3D", true, false):
+		flame.scale = Vector3.ONE * 0.1
+		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(flame, ^"scale", Vector3.ONE, 0.7)
+	GameEvents.happened.emit(&"campfire", &"")
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	var near: bool = _player.global_position.distance_to(global_position) < NEAR and _player.velocity.length_squared() < 0.1
+	_still = _still + delta if near else 0.0
+	if _still < SIT:
+		return
+	set_process(false)   # una volta sola: è un fuoco di passaggio
+	for buff in _player.stats.buffs():
+		if buff.id == RESTED and buff.time_left > MINUTES * 60.0:
+			return
+	_player.stats.add_buff(RESTED, "Riposato", ICON, [StatModifier.make(StatModifier.Stat.REGEN, REGEN)] as Array[StatModifier], MINUTES * 60.0)
+	GameEvents.notice.emit(ICON, "Riposato", "%s per %d minuti" % [StatModifier.describe(StatModifier.Stat.REGEN, REGEN), MINUTES])

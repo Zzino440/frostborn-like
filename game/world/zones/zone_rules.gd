@@ -19,6 +19,7 @@ static func prepare(map: Node, place: PlaceData) -> void:
 	for rule in _rules:
 		if rule.is_valid():
 			rule.call(props, place)
+	ZoneFinds.lay(props, place)   # per ultimi: prendono il posto che resta
 
 
 ## Quanti nemici in più o in meno di quel tipo a visita (indice trovato dal nome del file della scena).
