@@ -19,3 +19,4 @@ extends Resource
 @export var king_loot: Dictionary[ItemData, int] = {}    ## materiali del gradino dopo, sempre nel baule del re
 @export var side_loot: Dictionary[ItemData, int] = {}    ## quello che si trova nei bauli delle stanze (uno per volta)
 @export var uniques: Array[ItemData] = []      ## oggetti unici di questo re: uno garantito entro cinque discese
+@export var trophy: ItemData                   ## la sua pietra da mettere in casa: solo la prima volta che cade

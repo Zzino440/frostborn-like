@@ -478,6 +478,8 @@ func _on_king_fell() -> void:
 func _king_loot() -> Dictionary:
 	var items := {SILVER: _silver(data.silver.x, data.silver.y)}
 	items.merge(data.king_loot)
+	if data.trophy and not Progress.has_beaten(place.king):
+		items[data.trophy] = 1
 	if not data.uniques.is_empty() and BarrowLog.unique_due(data.place, _rng.randf()):
 		items[data.uniques[_rng.randi_range(0, data.uniques.size() - 1)]] = 1
 	return items

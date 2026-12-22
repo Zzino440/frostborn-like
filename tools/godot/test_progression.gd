@@ -43,6 +43,7 @@ func _run() -> void:
 			var next: Resource = hearth[_hearth]
 			if next.cost.keys().all(func(item: Resource) -> bool: return _have.has(item.id)) and (next.king == &"" or _king_number(next.king) <= _kings):
 				_hearth += 1
+				_stations[&"hearth"] = true   # sul fuoco acceso si cuoce a mano
 				_new.append("FOCOLARE %d" % _hearth)
 		if _new.is_empty():
 			break
@@ -150,8 +151,10 @@ func _sources(place: Resource) -> Dictionary:
 			var pickup: Node = load("res://game/world/pickup/%s.tscn" % scene_path).instantiate()
 			_scan(pickup, out)
 			pickup.free()
-	for item: Resource in place.loot if &"loot" in place else []:   # tumuli: scrigno del re e bauli delle stanze
-		out[item.id] = [0, 0]
+	if place.kind == PlaceData.Kind.BARROW and map.data:   # baule del re e bauli delle stanze (BarrowData)
+		for item: Resource in map.data.king_loot.keys() + map.data.side_loot.keys() + map.data.uniques + [map.data.trophy]:
+			if item:
+				out[item.id] = [0, 0]
 	if place.king != &"":
 		var king: Resource = load("res://data/enemies/%s.tres" % place.king)
 		for item: Resource in king.drops.keys() + king.chance_drops.keys():

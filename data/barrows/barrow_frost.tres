@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="16"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="17"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="18"]
+[ext_resource type="Resource" path="res://data/items/build/build_trophy_frost.tres" id="trophy"]
 
 [resource]
 script = ExtResource("1")
@@ -41,3 +42,4 @@ ExtResource("17"): 1,
 ExtResource("16"): 2,
 ExtResource("18"): 1
 })
+trophy = ExtResource("trophy")
