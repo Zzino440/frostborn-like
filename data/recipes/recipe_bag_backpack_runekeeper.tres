@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/bags/bag_backpack_runekeeper.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="leather"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="steel"]
+[ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="frost"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="silver"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("leather"): 6,
+ExtResource("steel"): 2,
+ExtResource("frost"): 3,
+ExtResource("silver"): 2
+})
+craft_time = 4.0
+level = 20
+category = 0
+order = 93

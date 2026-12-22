@@ -342,7 +342,7 @@ func _walk_room(room: Node3D, at: Vector3, stop: float) -> bool:
 	const WAYS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 	const BLOCKS := "PplBDCt123H"
 	var cell_of := func(where: Vector3) -> Vector2i:
-		var p := room.to_local(where) / room.CELL
+		var p: Vector3 = room.to_local(where) / float(room.CELL)
 		return Vector2i(roundi(p.x), roundi(p.z))
 	var start: Vector2i = cell_of.call(_player.global_position)
 	var goal: Vector2i = cell_of.call(at)

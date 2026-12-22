@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/bags/bag_backpack_hide.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="leather"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="strip"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="nail"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("leather"): 4,
+ExtResource("strip"): 4,
+ExtResource("rope"): 2,
+ExtResource("nail"): 4
+})
+craft_time = 4.0
+level = 10
+category = 0
+order = 91

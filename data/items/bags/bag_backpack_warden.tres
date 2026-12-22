@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/bags/backpack/bag_backpack_warden_icon_v01.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"bag_backpack_warden"
+display_name = "Zaino del guardiano"
+description = "Pelo d'orso dentro, borchie di rame fuori: sta in piedi da solo anche pieno. Usato, lo Zaino arriva a 30 caselle, per sempre."
+rarity = 2
+sound = 3
+bag_size = 30
+icon = ExtResource("2")

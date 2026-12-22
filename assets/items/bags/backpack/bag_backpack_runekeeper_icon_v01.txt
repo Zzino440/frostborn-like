@@ -1,0 +1,4 @@
+origine: assets/items/bags/backpack/bag_backpack_base_icon_v01.png (stesso modello, tinta nuova)
+script: tools/recolor_bag.py
+risultato: 256x256 PNG RGBA
+stato: da approvare
