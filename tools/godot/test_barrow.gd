@@ -147,6 +147,8 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 			await _seconds(6.0)
 		await _seconds(3.0)
 		_check(map._way_open(i) and map.rooms[i + 1].visible, "  la strada si apre")
+		if i == 3:
+			await _walk_back(map, room)
 		await _go(room.to_global(room.at(room.exit_cell)))
 	await _go(map.hall.global_position + Vector3(0, 0, -0.4))
 	await _frames(6)
@@ -171,6 +173,16 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	root.get_node("Progress").king_beaten.disconnect(on_king)
 	map.queue_free()
 	await process_frame
+
+
+## Dalla quarta stanza fino alla scala e ritorno: ogni stanza ripassata si rivede e ha il pavimento.
+func _walk_back(map, from) -> void:
+	for i in [2, 1, 0]:
+		await _go(map.rooms[i].global_position)
+		await _frames(20)
+		_check(map.here == i and map.rooms[i].visible and _player.is_on_floor() and _player.global_position.y > -0.3, "  si torna indietro nella stanza %d" % i)
+	await _go(from.global_position)
+	await _frames(4)
 
 
 ## Il muro crepato si sfonda; con «Ritorno» chi cade si rialza una volta, con «Digiuno» il cibo non cura.

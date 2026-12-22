@@ -64,7 +64,7 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 - **Aspetto di un tumulo** (`BarrowData` → Aspetto): due tinte di pietra e il colore del fuoco; `BarrowKit.dress` le mette nei materiali prima di montare le stanze.
 - **Minimappa**: la pianta delle stanze viste (`Barrow.floor_plan`), niente ripresa dall'alto.
 - **Trappole**: `BarrowTrap` e figli; **porta ad anelli**: `RingDoor` + `game/ui/barrow/ring_door_view.tscn`; **senza fondo**: `BarrowDepths`; **sigilli e porte aperte**: `BarrowLog`; **prove**: `BarrowTrials`.
-- Si vedono e vivono solo la stanza in cui si è, quella prima e quella dopo se è aperta: 45–75 draw call, 100–250 mila primitive.
+- Si vedono e vivono solo la stanza in cui si è, quella prima e quella dopo se è aperta: 70–105 draw call con l'HUD, 80–310 mila primitive.
 
 ## Decisioni (di Claude, 2026-12-22, da confermare)
 

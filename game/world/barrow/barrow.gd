@@ -464,6 +464,7 @@ func _physics_process(_delta: float) -> void:
 		_enter_room()
 	while here > 0 and z > rooms[here].global_position.z + 1.4:
 		here -= 1
+		_show_rooms()                  # tornando indietro la stanza di prima ridà il suo pavimento
 	if depths and _player.global_position.distance_squared_to(_down) < 1.2:
 		depths.finish_floor()
 	if not _left:

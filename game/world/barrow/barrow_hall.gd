@@ -215,15 +215,15 @@ func _on_king_died() -> void:
 	_open_back()
 
 
-## Il baule sale dal pavimento a sinistra del sarcofago, la pietra del canto a destra.
+## Il baule sale dal pavimento a sinistra del sarcofago, la pietra del canto a destra: fra i pilastri, dove si vedono subito.
 func _reward() -> void:
 	var chest := CHEST.instantiate()
-	_raise(chest, COFFIN + Vector3(-3.4, 0.0, 0.6), 25.0)
+	_raise(chest, COFFIN + Vector3(-2.0, 0.0, 1.3), 18.0)
 	chest.fill(loot)
 	if song:
 		var stone := SONG_STONE.instantiate()
 		stone.galdr = song
-		_raise(stone, COFFIN + Vector3(3.6, 0.0, 0.6), -20.0)
+		_raise(stone, COFFIN + Vector3(2.2, 0.0, 1.75), -14.0)
 
 
 func _raise(node: Node3D, where: Vector3, turn: float) -> void:
