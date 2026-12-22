@@ -8,8 +8,8 @@ Il gioco sarà gratuito con acquisti solo estetici (`TODO.md` → «Aggancio del
 
 - **Mai un muro.** Nessun punto in cui si sta fermi senza poter fare niente di utile, nessuna energia, nessun timer che blocca il gioco. Non c'è niente in vendita che lo accorci, e nessun numero va tarato «perché qualcuno paghi».
 - **Sempre un obiettivo vicino e uno lontano.** A ogni momento: una cosa raggiungibile entro una sessione (15–20 min) e una grande a più sessioni di distanza. Se manca quella vicina, il grind diventa noia.
-- **Dove sta il grind:** contenuti nuovi in fila (ogni livello chiede una zona nuova, regola 2), stazioni lunghe, scarsità per zona, consumi (durabilità, sacco della morte, e poi la legna del focolare d'inverno). **Non** in più colpi per lo stesso nodo né in quantità gonfiate delle ricette che ci sono.
-- **Il grind ha uno scopo.** Si raccoglie per qualcosa che si vede (la base che cresce, un livello nuovo, prepararsi all'inverno), mai per far salire un numero e basta.
+- **Dove sta il grind:** contenuti nuovi in fila (ogni livello chiede una zona nuova, regola 2), stazioni lunghe, scarsità per zona, consumi (durabilità, sacco della morte, e poi cibo e rimedi per le uscite lunghe). **Non** in più colpi per lo stesso nodo né in quantità gonfiate delle ricette che ci sono.
+- **Il grind ha uno scopo.** Si raccoglie per qualcosa che si vede (la base che cresce, un livello nuovo, un re da affrontare), mai per far salire un numero e basta.
 - **Profondità, non difficoltà** (precisazione dell'utente del 2026-12-19): il gioco si fa più ricco con **più tipi di materiale, catene di prodotti intermedi, strade alternative e scelte** (da capire), mai togliendo risorse dal mondo o alzando le quantità. Un materiale nuovo entra al posto di una parte di quelli che ci sono, così il costo attivo resta quasi uguale. Proposta di partenza: `docs/research/materiali-stratificati.md`.
 - **Inizio veloce.** La prima mezz'ora resta rapida (attrezzi di pietra, casetta, primo baule): il giocatore deve agganciarsi.
 
@@ -23,7 +23,7 @@ Le stazioni lavorano **anche a gioco chiuso** (deciso il 2026-12-21, → «Stazi
 | Dove sta la lentezza | **Stazioni lunghe** (lavorano anche da lontano) e **scarsità per zona**; non più colpi per nodo | aspettare senza fare nulla non annoia, ripetere lo stesso colpo sì | — |
 | Durabilità | **Si rompe e si rifà**: barra che scende a ogni uso, avviso al 20%, a zero l'oggetto sparisce. Ogni attrezzo rende ~10 volte il suo costo prima di rompersi | consumo continuo di risorse, nessuna schermata in più | se rifarli diventa noioso: riparazione al banco |
 | Varietà | **Materiali stratificati** (2026-12-19): fibre, fune, ossa, materiali solo dai bauli, chiodi, tessuto sostituiscono parte di legna e pietra nelle ricette; la fucina chiede minerale grezzo | profondità, non difficoltà (`docs/gameplay.md` → «Materiali stratificati, fase A») | dopo la fase A in gioco |
-| Morte | **Sacco da recuperare**: lo zaino resta in un sacco dove sei morto; in una zona finché non esci, nella base finché non lo svuoti. Vestiti e arma in mano restano come oggi | sfidante ma non frustrante: torni a prenderlo rischiando | — |
+| Morte | **Sacco da recuperare**: lo zaino resta in un sacco dove sei morto; ~~in una zona finché non esci~~ dal 2026-12-22 aspetta anche le visite dopo (di Claude, da confermare), nella base finché non lo svuoti. Vestiti e arma in mano restano come oggi | sfidante ma non frustrante: torni a prenderlo rischiando | — |
 
 Durabilità costruita (`ItemData.durability`, barra sulle caselle, avviso al 20%, a zero l'oggetto sparisce; regola 4 e tabelle qui sotto).
 

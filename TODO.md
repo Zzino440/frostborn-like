@@ -13,6 +13,16 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 - [ ] **Da pensare: eventi sulle mappe** (appunto dell'utente del 2026-12-19): eventi che cambiano una mappa per un po' (bufere, nebbia fitta, gelo improvviso…). Primi eventi piccoli fatti nella notte del 2026-12-22 (`game/world/zones/finds/`); quelli che cambiano il tempo restano da decidere.
 - Nome: «frostborn-like» è solo il nome di lavoro, il gioco avrà un nome suo (detto dall'utente il 2026-12-18). Nella schermata iniziale c'è un titolo provvisorio.
 
+## Dopo la notte del 2026-12-22 (branch `claude/bold-albattani-rl7exd`)
+
+- [ ] **Giocarla con F5 e sul telefono**: nessuno l'ha ancora fatto. Prestazioni di terre nuove, tumuli e assalto mai misurate (skill `prestazioni-telefono`).
+- [ ] **Sentire i suoni** e **approvare gli asset** fatti in autonomia (`art/catalog.md`, voci «da approvare»).
+- [ ] **Confermare le scelte**: sezioni «Decisioni (di Claude…)» di `docs/progression.md`, `docs/dungeon.md`, `docs/folk.md`.
+- [ ] **Assalto da tarare** col giocatore automatico (non sa ancora suonare il corno); pali aguzzi e obiettivo della saga rimandati.
+- [ ] **Extra non cominciati**: cucciolo che accompagna, presagi sulla mappa del mondo, orto.
+- [ ] **Crash raro del motore** (segnale 11): due volte su circa 600 lanci headless, in `test_enemies` e `test_battle_runes`, in punti diversi, mai riprodotto rilanciando la stessa prova (12 su 12 buone). Se succede in gioco, salvare il log.
+- [ ] **Baule irraggiungibile, raro**: `test_zones` una volta ha trovato nella Foresta cupa un baule chiuso da ciò che ha attorno; quattro giri dopo tutti buoni.
+
 ## Urgente
 
 - [ ] **Ritarare i controlli dei capi sul corpo v09** (regola dell'utente, 2026-12-16: vanno ritarati, non si dà per buono che valgano). Fatto col cambio di corpo: script dei capi puntati a `char_body_base_male_v09.blend` / `char_body_base_male_v09_game`, linee delle giunture ricalcolate dallo scheletro (`wear_rules.py`: guanti 0,568, taglio manica 0,583, vita 1,13, orlo 0,674, taglio braghe 0,452), camera delle viste tarata su Klein (`body_views.py`, viste base in `art/blender/characters/body_views_v09/`). Da rifare col **primo capo nuovo**, perché serve un capo vero: soglie di `wear_check.py` (`SKIN_OUT` **verificata sul v09** il 2026-12-16 col runekeeper: il giaco originale di Tripo esce bocciato con 13 vertici fino a 11 mm in corsa, quello ritoccato passa con 1; le regole di lunghezza bocciano guanti da 0,604 e stivali a 0,500; numeri lasciati com'erano. Sotto un capo che nasconde la regione la pelle non si controlla, perché in gioco non si disegna. Restano gli strati `UNDER`/`ARMOR_CLEAR`, da verificare col primo pezzo rigido), frasi `WEAR_LIMITS` di `art/style-guide.md` con le quote nuove, tabelle «Regole dei capi» in `docs/character.md` (ancora in quote v07), scarti fissi di Klein (figura 1–2 cm più alta, stivali un filo in fuori), `tripo_outfit.py`/`meshy_outfit.py` provati sul v09. Solo gli script del flusso attuale (quelli che la skill `asset-outfit` nomina fuori da `references/archivio/`): i 29 non più usati sono in `tools/_archivio/` (README), non si ritarano; `warp_upper.py` non serve più sul v09 (prova Klein del 2026-12-16, `docs/character.md` → «Corpo v09»); `erase_forearm.py` serve solo se il capo lascia pelle scoperta. → `docs/character.md` → «Corpo v09».

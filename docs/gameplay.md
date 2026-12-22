@@ -139,14 +139,14 @@ Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, ara
 ## Da decidere
 
 - Statistiche di sopravvivenza: fame, sete, freddo, stamina? Quali e quanto pesano?
-- Combattimento, ancora da decidere: schivata e stamina (dopo il primo mostro), colpi di rimando e colpo subito del PG, combo di attacchi diversi.
+- Combattimento: schivata, galdr e rune di guerra fatti il 2026-12-22 → `docs/combat.md`; niente stamina, da confermare.
 - **Rarità degli oggetti** (per tutti gli oggetti: attrezzi, armi, vestiti, risorse; decisione dell'utente del 2026-12-11). Fatto il 2026-12-12: campo `rarity` in `ItemData` (`COMMON`, `UNCOMMON`, `RARE`, `EPIC`), negli slot fondo colorato con alone e bordo dalla non comune in su (style guide → "Interfaccia"), primo oggetto raro il torso `wear_mail_huscarl`. Da decidere: `legendary` e il suo colore, cosa cambia oltre alle statistiche dei vestiti (scala per rarità decisa, sopra) e ai materiali, ~~dove sta nei dati~~ (fatto: campo `rarity` in `ItemData`; per i vestiti la rarità è dell'outfit, `docs/character.md` → "Outfit: capi, nomi e rarità").
 - Scudo e danni: la riduzione dei danni dello scudo si decide più avanti, insieme alle armature (decisione dell'utente del 2026-12-11). Vestiti: difesa e riduzione fatte (sopra); valori da bilanciare coi mostri.
 - Altre statistiche dei vestiti (calore, peso…) con la sopravvivenza.
 - Torcia o lanterna (rimandata, 2026-12-11): non va nello slot arma. Idea dell'utente: attaccata da qualche parte sul PG (es. alla cintura) e accendibile/spegnibile. Dove e come si decide più avanti.
-- Dungeon: mappe separate dentro la zona o aree della zona stessa? Generati anche loro?
+- ~~Dungeon~~: tumuli e cripte fatti il 2026-12-22 → `docs/dungeon.md`.
 - Crafting e costruzioni nella base (prima versione delle costruzioni: "Base: costruzione e salvataggio" sotto): cosa si costruisce dopo pavimenti e muri, con quali risorse? Attrezzi che si consumano (senza, un secondo piccone non serve)? Tempo di creazione e stazioni (banco da lavoro)?
-- Progressione del PG: livelli, abilità, solo equipaggiamento?
+- ~~Progressione del PG~~: proposta costruita il 2026-12-22 → `docs/progression.md`.
 - **Negozio e salvataggio nel cloud** (idea dell'utente del 2026-12-14; il negozio ci sarà ma non al centro del gioco). Proposta: vendere solo **acquisti permanenti ed estetici** (outfit, pacchetto sostenitore, espansioni) con Google Play Billing (plugin ufficiale `godot-sdk-integrations`, da verificare con Godot 4.7): Google ricorda gli acquisti dell'account, a ogni avvio si chiede la lista e si sblocca; niente server nostro, niente vantaggi in vendita. Da evitare valuta premium e oggetti consumabili: il saldo andrebbe tenuto su un server (Firebase/PlayFab/Nakama) con verifica delle ricevute. Regola per il salvataggio: ciò che si paga **non** si salva nel JSON come prova d'acquisto (l'utente lo può modificare); nel JSON resta solo l'uso (es. quale outfit comprato è indossato). Cloud: il file unico va in Play Games Services → Saved Games (un salvataggio = il file JSON), con una regola per i conflitti tra dispositivi (servirà un campo `playtime` o `saved_at`, aggiunta senza cambiare `version`); gli oggetti sono salvati per path `res://data/…`, quindi non vanno rinominati senza una tabella di conversione.
 
 ## Passi (fatti il 2026-12-10, da sentire con F5)
@@ -185,7 +185,7 @@ Prima versione della base (roadmap 4 e 7 di `TODO.md`), decisa con l'utente il 2
 
 - **Un solo personaggio per giocatore** (come nel genere): niente slot di salvataggio, un file `user://save/character.json` = il tuo personaggio e la tua base. Più avanti il legame con l'account Google Play (salvataggio nel cloud): il file unico in JSON è già la forma giusta.
 - **Cosa si salva**: zaino (una voce per casella, vuote comprese: l'ordine resta), vestiti, oggetto in mano, posizione (x, z), pezzi della base e stato di alberi, rocce e raccoglibili della base (sotto).
-- **Base persistente** (2026-12-14, scelta dell'utente): nella base niente si rigenera. Albero o roccia finiti = resta il ceppo/moncone; raccoglibile preso = sparito. `GameMap` (`persistent = true` in `base.tscn`) salva per ogni `ResourceNode` di `Props` lo stato `cut` (ceppo) o `gone` (tolto) nella parte `world.base` del salvataggio, con chiave la posizione "x,z" (regge ai rinomini del bake; parte facoltativa, il formato resta v1). I colpi a metà non si salvano: un albero colpito e lasciato torna intero. Torna tutto solo col menu cheat ("Rigenera", [ui.md](ui.md) → "Menu cheat").
+- **Base persistente** (2026-12-14, scelta dell'utente): nella base niente si rigenera. (Dal 2026-12-22 si salvano anche i colpi già dati a un albero o a una roccia lasciati a metà: cambia la scelta del 2026-12-14, da confermare.) Albero o roccia finiti = resta il ceppo/moncone; raccoglibile preso = sparito. `GameMap` (`persistent = true` in `base.tscn`) salva per ogni `ResourceNode` di `Props` lo stato `cut` (ceppo) o `gone` (tolto) nella parte `world.base` del salvataggio, con chiave la posizione "x,z" (regge ai rinomini del bake; parte facoltativa, il formato resta v1). I colpi a metà non si salvano: un albero colpito e lasciato torna intero. Torna tutto solo col menu cheat ("Rigenera", [ui.md](ui.md) → "Menu cheat").
 - **Costruire sopra** (2026-12-14): nel recinto ci sono pini, rocce e raccoglibili (`bake_base_draft.gd -- --plot-props`, lontani dalla casetta). Albero o roccia in piedi bloccano la casella o il bordo («C'è un albero» / «C'è una roccia»); tagliato, ci si costruisce sopra e il ceppo (o un ramo/sasso) sotto il pezzo sparisce per sempre (`GameMap.clear`, senza materiale). Quello che sta sotto un pezzo già costruito non ricompare nemmeno con la rigenerazione.
 - **Salvataggio** (`game/systems/save/save_game.gd`, autoload `SaveGame`): JSON con `version` 1, scritto 2 s dopo un cambiamento (una scrittura per raffica) e subito alla chiusura della finestra o con l'app in pausa; file temporaneo e poi rinomina. Oggetti per `resource_path`, accettati solo sotto `res://data/`. JSON e non `.tres`: il file è dell'utente e caricare una risorsa può eseguire codice. Spento in headless; `-- --new-game` ignora e sovrascrive il salvataggio. Build di debug: gli oggetti di prova dello zaino iniziale che mancano del tutto vengono aggiunti anche a un salvataggio vecchio.
 - **Recinto** (`game/systems/building/base_plot.gd`, nodo `BasePlot` di `base.tscn`): 24×24 m = 12×12 caselle da 2 m nella radura spianata (`docs/world.md` → "Recinto della base"). Pavimenti sulle caselle, muri sui **bordi** con un pavimento accanto (N = lato a -Z, W = lato a -X). Griglia a dizionari (casella → pavimento, bordo → muro), un nodo per pezzo; casella e bordo si scelgono con la matematica di griglia sul piano del recinto, non con la fisica (scartati `GridMap`, perché i muri stanno sui bordi e i bauli vorranno nodi propri, e il piazzamento libero a fisica, storto su touch).
@@ -410,6 +410,22 @@ Il cibo aiuta, non serve mai per vivere. Vita subito e **un effetto alla volta**
 | Idromele di bacche | paiolo, 90 s | 8 bacche, 1 legno | 10 | +8% danni, 8 min |
 
 Il paiolo è una stazione a caselle come banco e fucina: sopra l'ingrediente, sotto la legna, cuoce anche da solo. La scritta della casella si sceglie con `CraftingStation.material_label`.
+
+## Assalto (2026-12-22)
+
+Dal focolare 2, accanto al fuoco c'è un corno. Il giocatore lo suona **quando è pronto**: i morti vengono a spegnere il fuoco in tre ondate. Codice `game/systems/raid/`, dati `data/raids/` (sette, uno per gradino), UI `game/ui/raid/`.
+
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| Titolo | Passi nella nebbia | Il branco e i morti | La fossa si svuota | Uomini all'alba | Il capo alla porta | Il gelo cammina | La guardia senza re |
+| Forza consigliata | 12 | 18 | 28 | 42 | 56 | 82 | 108 |
+
+- Il fuoco regge 25 colpi. Al massimo sei nemici insieme. Chi marcia va al focolare; due alla volta lasciano la strada per il giocatore.
+- **I muri servono davvero**: fermano finché reggono (`BuildPieceData.toughness`), i nemici cercano il varco o il punto più debole (`RaidWalls`). Finito l'assalto tornano su da soli, gratis, e nel salvataggio la base non cambia mai.
+- **Non si perde niente**: fuoco spento o giocatore caduto = se ne vanno, si riprova. Uscire dalla base lo chiude, e prima il gioco chiede.
+- Premio: la prima volta uno stendardo da appendere e Fama; poi Fama e un baule di materiali, più ricco con più fiamme accese. Una vittoria per ritorno.
+- Prova: `test_raid.gd`. Scartati: assalti a sorpresa o a orologio, muri da riparare, bauli rubati. Rimandati: pali aguzzi, obiettivo della saga dedicato.
+- Le ondate non sono ancora tarate col giocatore automatico.
 
 ## Zaino: caselle e primo zaino (scelte dell'utente del 2026-12-19)
 

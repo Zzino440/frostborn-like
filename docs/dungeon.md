@@ -70,6 +70,15 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 - **Trappole**: `BarrowTrap` e figli; **porta ad anelli**: `RingDoor` + `game/ui/barrow/ring_door_view.tscn`; **senza fondo**: `BarrowDepths`; **sigilli e porte aperte**: `BarrowLog`; **prove**: `BarrowTrials`.
 - Si vedono e vivono solo la stanza in cui si è, quella prima e quella dopo se è aperta: 70–105 draw call con l'HUD, 80–310 mila primitive.
 
+## Cripte (2026-12-22)
+
+Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto che ha ancora il suo nome. Codice `game/world/crypt/`, dati `data/crypts/`.
+
+- **Dove**: la scala è un luogo unico della terra (`CryptEntrance`, scelta da `CryptLog`): mai alla prima visita, sempre alla seconda, poi circa 6 volte su 10. Sotto, la cripta si costruisce a 400 m nella stessa mappa: morire, uscire e salvare seguono le regole della terra, e risalendo fuori non è cambiato niente.
+- **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si apre la scala.
+- **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza; ogni tanto una cosa per la casa.
+- Dentro la nebbia è spenta (`ambience`): attorno alle stanze è nero. Prova: `test_crypts.gd`.
+
 ## Decisioni (di Claude, 2026-12-22, da confermare)
 
 | Decisione | Scelta | Perché | Scartato |
@@ -84,4 +93,3 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 
 - Aspetto delle stanze (kit fatto in autonomia, da approvare) e musica del tumulo (manca: serve un brano; per ora letto cupo, gocce e braci).
 - Oggetti unici dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`). Per ora il Cacciatore dà la spada d'acciaio e il Fabbro l'ascia da guerra; il Gelido e il Senza Nome aspettano le loro armi.
-- Cripte piccole (3 stanze) dentro le terre, con un sigillo in fondo: prossimo passo naturale.

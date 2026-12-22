@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8uqc7fx4om7u"
-path="res://.godot/imported/build_hearth_base_model_v01_ash.jpg-39680723ad4084e01cf4dd2779cd544c.ctex"
+path.s3tc="res://.godot/imported/build_hearth_base_model_v01_ash.jpg-39680723ad4084e01cf4dd2779cd544c.s3tc.ctex"
+path.etc2="res://.godot/imported/build_hearth_base_model_v01_ash.jpg-39680723ad4084e01cf4dd2779cd544c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8aa43d30a1af83fb8e0fc10a654cff07"
@@ -14,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/buildings/hearth/build_hearth_base_model_v01_ash.jpg"
-dest_files=["res://.godot/imported/build_hearth_base_model_v01_ash.jpg-39680723ad4084e01cf4dd2779cd544c.ctex"]
+dest_files=["res://.godot/imported/build_hearth_base_model_v01_ash.jpg-39680723ad4084e01cf4dd2779cd544c.s3tc.ctex", "res://.godot/imported/build_hearth_base_model_v01_ash.jpg-39680723ad4084e01cf4dd2779cd544c.etc2.ctex"]
 
 [params]
 

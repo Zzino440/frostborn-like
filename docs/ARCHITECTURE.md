@@ -52,6 +52,13 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | Interfaccia (HUD, inventario, creazione PG) | [ui.md](ui.md) | `game/ui/` | wireframe di HUD, inventario e crafting; `Theme` kit D, HUD (Zaino, Attacco, slot rapidi, barra della vita) e schermata Zaino in Godot (arma e 5 slot dei vestiti, pillole Difesa/Riduzione, fondo degli slot per rarità, distruggere oggetti col cestino o in selezione multipla con conferma: `ui.md` → «Distruggere oggetti nello Zaino»); schermata Crafting (tasto C); pannello Bottino dei contenitori (`ui.md` → "Bottino") e del Baule (`ui.md` → "Baule", zaino toccabile, Deposita tutto); modalità Costruzione (tasto B, `ui.md` → "Costruzione"); minimappa con segnalini per categoria e base in pianta (`ui.md` → "Minimappa"); mappa grande e altri indicatori da fare |
 | Musica | [world.md](world.md) → Decisioni | `game/systems/audio/` | due brani nella base con dissolvenza incrociata, bus `Music` a volume di sottofondo; effetti sonori: colpo del piccone sulle rocce (bus `SFX`, `docs/gameplay.md` → "Suono del colpo"), schermata Crafting (apertura, lavoro, fine: `docs/ui.md` → "Crafting: barra e suoni"), Zaino (spostare, equipaggiare, rifiuto per famiglia di oggetto: `docs/ui.md` → "Suoni dello Zaino"), raccolta a mano a strati (materiale, terreno, corpo, borsa: `gameplay.md` → "Raccolta a mano"), il resto da fare; suoni d'ambiente a strati nella base (vento, raffiche, uccelli; bus `Ambience`, `world.md` → Decisioni); volumi per bus con muto nelle Impostazioni (`ui.md` → "Impostazioni in Godot"); passaggio tra mappe da fare |
 | Salvataggio | [gameplay.md](gameplay.md) → "Base: costruzione e salvataggio" | `game/systems/save/` | un solo personaggio: zaino, vestiti, arma in mano, posizione, base (compresi i bauli: contenuto e verso in `base.pieces[].data`) e stato di alberi/rocce/raccoglibili della base (`world`, base persistente) in `user://save/character.json` (JSON v1, autoload `SaveGame`); menu cheat di debug (F1); provato con F5 (2026-12-16); bauli prova F5 fatta dall'utente (2026-12-16) |
+| Progressione: Fama, livelli, rune, vie, imprese, Forza | [progression.md](progression.md) | `game/systems/progress/`, `game/systems/saga/` | fatta il 2026-12-22 in autonomia, da giocare e confermare |
+| Focolare, riposo, comodità | [gameplay.md](gameplay.md) → «Focolare nella base» | `game/systems/hearth/` | sette gradini, fatto |
+| Tumuli e cripte | [dungeon.md](dungeon.md) | `game/world/barrow/`, `game/world/crypt/` | quattro re, tumulo senza fondo, cripte con dodici morti: fatti |
+| Assalto alla casa | [gameplay.md](gameplay.md) → «Assalto» | `game/systems/raid/` | sette livelli fatti, da tarare |
+| Gente al focolare e scambi | [folk.md](folk.md) | `game/systems/folk/`, `game/world/folk/` | quattro persone fatte, orto no |
+| Combattimento: schivata, galdr, mosse | [combat.md](combat.md) | `game/systems/combat/` | fatto |
+| Schermata iniziale | [ui.md](ui.md) | `game/main/title/` | scena principale, titolo provvisorio |
 | Asset (concept, modelli, texture) | `art/README.md`, `art/style-guide.md`, `art/catalog.md` | `assets/` | pipeline attiva |
 
 ## Documenti
@@ -59,7 +66,9 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | Documento | Di cosa parla |
 |---|---|
 | [progression.md](progression.md) | **la spina**: aggancio, livelli, equipaggiamento e Forza, focolare, terre, rune, galdr, obiettivi, storia |
-| [dungeon.md](dungeon.md) | i tumuli dei re: giro, stanze, re, ricompense, tumulo senza fondo |
+| [dungeon.md](dungeon.md) | i tumuli dei re e le cripte: giro, stanze, re, ricompense, tumulo senza fondo |
+| [combat.md](combat.md) | schivata, galdr, mosse dei nemici, colpi |
+| [folk.md](folk.md) | le persone che vivono al focolare e gli scambi con Yrsa |
 | [world.md](world.md) | base, zone, generazione, reset, nebbia, mappa del mondo |
 | [gameplay.md](gameplay.md) | loot, dungeon, mostri, sopravvivenza, crafting, progressione |
 | [balance.md](balance.md) | economia: prezzi delle risorse, costi, tempi delle stazioni, durabilità, traguardi del ritmo |

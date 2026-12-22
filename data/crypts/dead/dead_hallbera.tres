@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("e1")
 id = &"hallbera"
-title = "Hallbera la Sanguisuga"
+title = "Gunnhild la Sanguisuga"
 line = "Curava i malati, e poi non guariva mai nessuno. Non farti toccare."
 attitude = 3
 build = 1

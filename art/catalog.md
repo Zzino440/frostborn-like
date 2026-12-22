@@ -98,6 +98,23 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | ui_loading_art | ui/loading | base (artwork di caricamento 16:9: PG di spalle con l'ascia, pini e montagne all'alba; splash di avvio e sfondo della schermata di caricamento) | v01 | n/a (immagine 1344×768 in `assets/ui/loading/`) | n/a | completo |
 | ui_world_map_terrain | ui/world_map | base (terreno dipinto del plastico della mappa del mondo, 1136×912 = 80×64 m; bozza da `tools/world_map_guide.py` ridipinta con Klein Edit; v02 = v01 senza i sentieri dipinti; v03 = v02 con la gradazione fredda, slavata nel gioco; v04 = fredda senza schiarita, più contrasto) | v04 | n/a (texture in `assets/ui/world_map/`) | n/a | concept ok |
 
+## Da approvare (fatti in autonomia il 2026-12-22)
+
+Nel gioco ma **senza l'ok dell'utente**. Quando uno è approvato (skill `asset-approve`) passa nella tabella sopra; se è scartato resta il suo posto da riempire. Origine e metodo stanno nel `.txt` o nel `NOTE.md` accanto ai file; crediti in `docs/meshy.md`.
+
+| Gruppo | Cartella | Cosa |
+|---|---|---|
+| Creature | `creatures/bear`, `creatures/lord` | orso, re dei tumuli |
+| Tumuli e cripte | `environment/barrow`, `environment/ruins/barrow` | kit delle stanze, ingresso |
+| Terre | `environment/trees/oak`, `environment/rocks/frost`, `environment/ores/frost`, `rocks/limestone/rock_limestone_cliff` | quercia, spoglia e ceppo; roccia e cristalli di gelo; rupe |
+| Luoghi | `environment/props/beacon`, `/runestone`, `/sack` | falò di segnale, pietra incisa, sacco della morte |
+| Base | `environment/buildings/hearth`, `/tannery`, `/furniture`, `/raid` | focolare, conceria, incudine, arredi e trofei, corno e sette stendardi |
+| Armi e attrezzi | `items/weapons`, `items/tools` | arco e freccia, scudo tondo; icone delle armi guardiano, custode e osso, piccone e accetta rinforzati |
+| Vestiti | `items/wear/hunter`, `items/wear/studded`, `wear_helmet_warden` | outfit cacciatore e borchiato, cuffia del guardiano |
+| Zaini | `items/bags/backpack` | di cuoio, del guardiano, del custode |
+| Risorse e cibo | `items/resources`, `items/consumables` | icone di gelo, pelliccia, rame, acciaio, legno e asse duri, scheggia, argento; cinque piatti |
+| Persone | `ui/portraits` | quattro ritratti (render dei corpi del gioco) |
+
 ## Outfit (vestiti)
 
 Indice degli outfit completi: un concept per outfit, un capo per slot, ogni capo con modello e icona suoi. Regole su nomi, capi e rarità: `docs/character.md` → "Outfit: capi, nomi e rarità". Rarità provvisoria (il sistema di rarità di tutti gli oggetti è da fare, `TODO.md`): `common`, `uncommon`, `rare`, `epic`, `legendary`.

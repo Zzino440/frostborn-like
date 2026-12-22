@@ -19,7 +19,7 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 | **Equipaggiamento** (4 gradini) | quanto reggi e quanto fai male, letto in un numero solo: la **Forza** | materiali di una terra nuova + le stazioni | `ItemData.power`, `Player.power()` |
 | **Focolare** (7 gradini) | stazioni, bauli, cucina, mercante | materiali, poi i re | `Hearth`, `data/hearth/` |
 | **Terre e re** (3 anelli + il tumulo senza nome) | posti, nemici, materiali nuovi | sigilli → tumulo → re | `Progress.kings`, `PlaceData.kings_needed` |
-| **Rune e galdr** | come giochi: 24 segni passivi, 6 canti attivi | livelli, pietre del canto | `data/runes/`, `data/galdr/` |
+| **Rune e galdr** | come giochi: 24 segni passivi, tre vie, 6 canti attivi | livelli, pietre del canto | `data/runes/`, `data/galdr/` |
 
 ## Il giro
 
@@ -121,6 +121,20 @@ Le 24 rune antiche sono divise per tradizione in tre *ættir* da otto. A ogni ru
 | 6 | Kenaz: le stazioni lavorano un quarto più in fretta | Perthro: una volta a uscita il colpo mortale ti lascia in piedi | Ingwaz: i galdr tornano un quarto più in fretta |
 | 7 | Gebo: ogni consumabile creato ne dà uno in più | Algiz: per 2 s dopo una schivata subisci il 40% in meno | Dagaz: il primo colpo a chi non ti ha visto fa il triplo |
 | 8 | Wunjo: l'albero che cade ne trascina un altro vicino | Sowilo: ogni nemico abbattuto ridà 6 di vita | Othala: +15% di danno con ogni arma |
+
+### Vie: chi insiste su una famiglia
+
+Tre passi per famiglia, a 3, 5 e 8 rune (`data/ways/`, `Progress.has_step`). Mescolare resta buono, insistere cambia come si gioca.
+
+| Rune | Via di Freyr, chi coltiva e cerca | Via di Hagall, chi resiste | Via di Týr, chi combatte |
+|---|---|---|---|
+| 3 | Mano larga: un pezzo in più da bauli e piante | Scorza: dopo 10 s senza danni il primo colpo fa la metà | Furia: ogni abbattuto +4% di danno per 10 s, fino a +20% |
+| 5 | Colpo giusto: alberi e giacimenti cedono un colpo prima | Fiato: ogni canto ridà 8 di vita | Marchio: schivando attraversi e segni, il colpo dopo +40% |
+| 8 | La terra parla: un cibo in più da riposati, sigillo e cripta già sulla mappa | Roccia: sotto un quarto di vita la pelle di pietra viene da sola, una volta a uscita | Falce: il terzo colpo di fila prende anche attorno |
+
+## Imprese
+
+Venti liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre gradini: bronzo, argento e oro danno 60, 150 e 400 di Fama; tre ori danno anche una runa. Contano dall'inizio della partita, non scadono, e quelle non cominciate non si vedono: si scoprono facendole. Niente liste giornaliere. Prova: `test_feats.gd`.
 
 ## Galdr: i canti che si imparano
 
