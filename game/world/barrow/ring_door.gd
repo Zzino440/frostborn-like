@@ -42,7 +42,7 @@ func setup(rng: RandomNumberGenerator) -> void:
 
 
 func _ready() -> void:
-	set_meta(&"surface", &"rock")
+	set_meta(&"surface", &"stone")
 	var frame := BarrowKit.piece("ringdoor_frame")
 	frame.layers = 2
 	add_child(frame)
@@ -112,12 +112,11 @@ func turn(ring: int) -> void:
 	_busy[ring] = true
 	turns += 1
 	shown[ring] = (shown[ring] + 1) % 3
-	BarrowKit.sound(self, BarrowKit.GRIND, global_position + Vector3.UP * R, -2.0, 1.5 + 0.2 * ring)
+	BarrowKit.sound(self, BarrowKit.RING, global_position + Vector3.UP * R, 0.0, 1.12 + 0.08 * ring)
 	var tween := create_tween()
 	tween.tween_property(_rings[ring], ^"rotation:z", _rings[ring].rotation.z + TAU / 3.0, TURN_TIME) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	await tween.finished
-	BarrowKit.sound(self, BarrowKit.CLICK, global_position + Vector3.UP * R, 0.0, 0.8)
 	_busy[ring] = false
 	if shown == answer and not _busy.has(true):
 		_solve()
@@ -139,12 +138,11 @@ func _solve() -> void:
 	for i in 3:
 		BarrowKit.glow(_signs[i][shown[i]], 1.6, 0.5)
 	await get_tree().create_timer(1.0, false).timeout
-	BarrowKit.sound(self, BarrowKit.GRIND, global_position + Vector3.UP, 3.0, 0.72)
+	BarrowKit.sound(self, BarrowKit.RING_DOOR, global_position + Vector3.UP, 2.0)
 	BarrowKit.dust(self, global_position + Vector3(0.0, 0.1, 0.3), Vector3(1.3, 0.05, 0.25), 26)
 	var tween := create_tween()
-	tween.tween_property(_disc, ^"position:y", -2.0 * R - 0.1, 2.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(_disc, ^"position:y", -2.0 * R - 0.1, 4.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:
-		BarrowKit.sound(self, BarrowKit.THUD, global_position, 0.0)
 		_disc.visible = false
 		_shape.set_deferred(&"disabled", true)
 		opened.emit())

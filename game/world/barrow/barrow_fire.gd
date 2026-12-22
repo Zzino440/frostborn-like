@@ -37,7 +37,7 @@ func _ready() -> void:
 		_hot.append(hot)
 	room.add_torch(room.to_local(vents[vents.size() / 2]) + Vector3.UP * 0.5, 0.0, Vector2(0.1, 0.1))
 	_light = room.powers.size() - 1
-	_roar.stream = BarrowKit.FIRE_LOOP
+	_roar.stream = BarrowKit.BLAZE
 	_roar.bus = &"SFX"
 	_roar.unit_size = 7.0
 	add_child(_roar)
@@ -60,14 +60,12 @@ func _physics_process(delta: float) -> void:
 	room.powers[_light] = burn * 3.2 + heat * 0.5
 	if burn > 0.4 and not _burnt:
 		_burnt = true
-		_roar.pitch_scale = 1.5
-		_roar.play(randf() * 3.0)
+		_roar.play()
 		strike(_inside, global_position)
 	elif burn > 0.4 and player and _inside(player) and fmod(t, 0.6) < delta:
 		hurt(player, global_position)   # chi ci resta dentro continua a bruciare
 	elif burn == 0.0 and _burnt:
 		_burnt = false
-		_roar.stop()
 
 
 func _inside(body: Node3D) -> bool:

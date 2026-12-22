@@ -17,7 +17,7 @@ var _sign: MeshInstance3D
 
 
 func _ready() -> void:
-	set_meta(&"surface", &"rock")
+	set_meta(&"surface", &"stone")
 	var model := BarrowKit.piece("stele")
 	model.layers = 2
 	add_child(model)

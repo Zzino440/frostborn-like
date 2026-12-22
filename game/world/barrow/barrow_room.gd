@@ -419,7 +419,7 @@ func _finish(tool_used: SurfaceTool, material: Material, called: String) -> void
 ## Roccia piena a file (una scatola per ogni tratto) e un pavimento solo.
 func _collide() -> void:
 	body.name = "Body"
-	body.set_meta(&"surface", &"rock")
+	body.set_meta(&"surface", &"stone")
 	add_child(body)
 	var low := Vector2i(1000, 1000)
 	var high := Vector2i(-1000, -1000)

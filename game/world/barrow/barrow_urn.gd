@@ -45,7 +45,7 @@ func break_open() -> void:
 	set_physics_process(false)
 	collision_layer = 0
 	_model.queue_free()
-	BarrowKit.sound(get_parent(), BarrowKit.SETTLE, global_position, -3.0, randf_range(1.9, 2.3))
+	BarrowKit.sound(get_parent(), BarrowKit.URN, global_position, -2.0)
 	BarrowKit.dust(get_parent(), global_position + Vector3.UP * 0.25, Vector3(0.15, 0.2, 0.15), 8)
 	for i in 6:
 		var shard := BarrowKit.piece("shard", BarrowKit.CLAY)

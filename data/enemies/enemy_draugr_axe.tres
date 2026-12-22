@@ -5,19 +5,17 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
 [ext_resource type="Animation" path="res://assets/creatures/draugr/creature_draugr_axe_smash_v01.tres" id="r5"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_swing.tres" id="r6"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/steel_hit.tres" id="r7"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_windup_slow.tres" id="r6"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r7"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r8"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_alert.tres" id="r9"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_ground.tres" id="r10"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/bear/bear_slam.ogg" id="r10"]
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r12"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r13"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="r14"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_hurt.tres" id="r16"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_death.tres" id="r17"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_windup.tres" id="snd_attack_a"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="snd_bite_hit_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_idle.tres" id="snd_idle_a"]
 
@@ -85,8 +83,8 @@ ExtResource("r13"): 0.6,
 ExtResource("r14"): 0.5
 })
 alert_sound = ExtResource("r9")
-attack_sound = ExtResource("snd_attack_a")
-bite_hit_sound = ExtResource("snd_bite_hit_a")
+attack_sound = ExtResource("r6")
+bite_hit_sound = ExtResource("r7")
 hit_sound = ExtResource("r16")
 death_sound = ExtResource("r17")
 step_sound = ExtResource("snd_step_a")

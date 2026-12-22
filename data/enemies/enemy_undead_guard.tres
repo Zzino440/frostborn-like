@@ -5,17 +5,15 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
 [ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_attack1h04.tres" id="r5"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_swing.tres" id="r6"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/steel_hit.tres" id="r7"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_windup.tres" id="r6"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r7"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_alert.tres" id="r8"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/shield_block.tres" id="r9"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/shield_block.tres" id="r9"]
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r10"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="r11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r12"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="r13"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_alert.tres" id="snd_alert_a"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_windup_slow.tres" id="snd_attack_a"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="snd_bite_hit_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_hurt.tres" id="snd_hit_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_death.tres" id="snd_death_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_step.tres" id="snd_step_a"]
@@ -85,12 +83,12 @@ chance_drops = Dictionary[ExtResource("r3"), float]({
 ExtResource("r12"): 0.4,
 ExtResource("r13"): 0.15
 })
+guard_sound = ExtResource("r9")
 alert_sound = ExtResource("snd_alert_a")
-attack_sound = ExtResource("snd_attack_a")
-bite_hit_sound = ExtResource("snd_bite_hit_a")
+attack_sound = ExtResource("r6")
+bite_hit_sound = ExtResource("r7")
 hit_sound = ExtResource("snd_hit_a")
 death_sound = ExtResource("snd_death_a")
-guard_sound = ExtResource("r9")
 step_sound = ExtResource("snd_step_a")
 idle_sound = ExtResource("snd_idle_a")
 idle_sound_every = Vector2(9, 24)

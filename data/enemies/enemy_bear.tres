@@ -7,16 +7,15 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_hurt.tres" id="r5"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite_flesh.tres" id="r6"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r7"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_roar.tres" id="r8"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_ground.tres" id="r9"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_alert.tres" id="r8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/bear/bear_slam.ogg" id="r9"]
 [ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="r10"]
 [ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="r11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r12"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_death.tres" id="r13"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_alert.tres" id="snd_alert_a"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_attack.tres" id="snd_attack_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_idle.tres" id="snd_idle_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_attack_slow.tres" id="snd_attack"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -95,8 +94,8 @@ ExtResource("r11"): 2
 chance_drops = Dictionary[ExtResource("r3"), float]({
 ExtResource("r12"): 0.5
 })
-alert_sound = ExtResource("snd_alert_a")
-attack_sound = ExtResource("snd_attack_a")
+alert_sound = ExtResource("r8")
+attack_sound = ExtResource("snd_attack")
 bite_hit_sound = ExtResource("r6")
 hit_sound = ExtResource("r5")
 death_sound = ExtResource("r13")

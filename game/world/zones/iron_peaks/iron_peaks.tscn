@@ -6,20 +6,6 @@
 [ext_resource type="PackedScene" path="res://game/world/zones/iron_peaks/iron_peaks_cliffs.tscn" id="e4"]
 [ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="e5"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/stone_field/music_stone_field_a_v01.ogg" id="e6"]
-[ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="e7"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_stone_loop.ogg" id="e8"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_01.ogg" id="e9"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_02.ogg" id="e10"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_03.ogg" id="e11"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_04.ogg" id="e12"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_05.ogg" id="e13"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_01.ogg" id="e14"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_04.ogg" id="e15"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_rockslide_01.ogg" id="e16"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_03.ogg" id="e17"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_06.ogg" id="e18"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_pebbles_03.ogg" id="e19"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_pebbles_06.ogg" id="e20"]
 [ext_resource type="Script" path="res://game/world/zones/zone_props.gd" id="e21"]
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_ash.tscn" id="e22"]
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_ash_broken.tscn" id="e23"]
@@ -47,6 +33,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="e45"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e46"]
 [ext_resource type="Script" path="res://game/world/zones/cold/biting_cold.gd" id="cold"]
+[ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_iron_peaks.tscn" id="amb_scene"]
 
 [sub_resource type="Terrain3DMaterial" id="s1"]
 world_background = 1
@@ -83,15 +70,7 @@ tracks = Array[AudioStream]([ExtResource("e6")])
 start_points = Array[PackedFloat32Array]([PackedFloat32Array(26, 53, 84)])
 from_top_chance = 0.3
 
-[node name="AmbientSound" type="Node" parent="."]
-script = ExtResource("e7")
-bed = ExtResource("e8")
-gusts = Array[AudioStream]([ExtResource("e9"), ExtResource("e10"), ExtResource("e11"), ExtResource("e12"), ExtResource("e13"), ExtResource("e14"), ExtResource("e15")])
-birds = Array[AudioStream]([ExtResource("e16"), ExtResource("e17"), ExtResource("e18"), ExtResource("e19"), ExtResource("e20")])
-bird_pause = Vector2(10, 24)
-bird_repeat_chance = 0.1
-bed_volume_db = 0.0
-gust_pause = Vector2(3, 8)
+[node name="AmbientSound" parent="." instance=ExtResource("amb_scene")]
 
 [node name="Props" type="Node3D" parent="."]
 script = ExtResource("e21")

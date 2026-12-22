@@ -359,7 +359,8 @@ func _king(map: Node) -> void:
 	await _until(func() -> bool: return hall.king.is_in_group(ENEMY_GROUP) or _player.dead, 20.0)
 	var from := _clock
 	while is_instance_valid(hall) and _alive(hall.king) and not _player.dead and _clock < from + 420.0 and _main.map == map:
-		if not await _fight(hall.king, 120.0):
+		var pack := _nearest_of(get_nodes_in_group(ENEMY_GROUP).filter(func(e: Node) -> bool: return e != hall.king and e.has_method(&"unaware") and _alive(e) and not e.unaware() and _flat(e.global_position) < 9.0))
+		if not await _fight(pack if pack else hall.king, 20.0 if pack else 3.0):   # prima i compagni che ha chiamato
 			break
 	if not is_instance_valid(hall) or _main.map != map or _alive(hall.king) or _player.dead:
 		return

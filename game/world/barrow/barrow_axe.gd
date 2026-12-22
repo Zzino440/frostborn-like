@@ -39,7 +39,7 @@ func _physics_process(delta: float) -> void:
 		strike_foes(func(body: Node3D) -> bool: return absf(body.global_position.z - global_position.z) < 0.45 \
 				and absf(body.global_position.x - global_position.x) < ARM, global_position + Vector3.UP)
 		if player and flat(player.global_position, global_position) < 9.0:
-			BarrowKit.sound(self, BarrowKit.WHOOSH, global_position + Vector3.UP, -6.0, 0.62)
+			BarrowKit.sound(self, BarrowKit.WHOOSH, global_position + Vector3.UP, -3.0)
 	if _wait > 0.0 or absf(angle) > deg_to_rad(48.0):
 		return
 	var blade := _arm.to_global(Vector3(0.0, -ARM, 0.0))

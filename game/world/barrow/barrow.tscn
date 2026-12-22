@@ -2,13 +2,10 @@
 
 [ext_resource type="Script" path="res://game/world/barrow/barrow.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/world/ambience/ambience.tscn" id="2"]
-[ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="3"]
-[ext_resource type="AudioStream" path="res://assets/audio/barrow/barrow_bed_loop.ogg" id="4"]
-[ext_resource type="AudioStream" path="res://assets/audio/barrow/barrow_drip_01.ogg" id="5"]
-[ext_resource type="AudioStream" path="res://assets/audio/barrow/barrow_drip_02.ogg" id="6"]
-[ext_resource type="AudioStream" path="res://assets/audio/barrow/barrow_drip_03.ogg" id="7"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_pebbles_01.ogg" id="8"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_pebbles_04.ogg" id="9"]
+[ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_barrow.tscn" id="amb_scene"]
+[ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="music_script"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/barrow/music_barrow_a_v01.ogg" id="music_a"]
+[ext_resource type="PackedScene" path="res://game/systems/audio/king_music.tscn" id="king_music"]
 
 [node name="Barrow" type="Node3D"]
 script = ExtResource("1")
@@ -19,10 +16,10 @@ map_id = &"barrow"
 [node name="Ambience" parent="." instance=ExtResource("2")]
 preset = 5
 
-[node name="AmbientSound" type="Node" parent="."]
-script = ExtResource("3")
-bed = ExtResource("4")
-bed_volume_db = 2.0
-birds = Array[AudioStream]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("5"), ExtResource("6"), ExtResource("8"), ExtResource("9")])
-bird_pause = Vector2(4, 11)
-bird_distance = Vector2(3, 10)
+[node name="AmbientSound" parent="." instance=ExtResource("amb_scene")]
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("music_script")
+tracks = Array[AudioStream]([ExtResource("music_a")])
+
+[node name="KingMusic" parent="." instance=ExtResource("king_music")]

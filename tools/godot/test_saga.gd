@@ -109,8 +109,7 @@ func _exists(objective: Resource) -> bool:
 ## Pezzi che un altro ramo di lavoro porta con sé: qui la catena li salta, la prova lo dice.
 func _coming(id: StringName) -> bool:
 	print("  --  %s non c'è ancora: la saga lo salta" % id)
-	return id in [&"weapon_spear_bone", &"wear_coat_hunter", &"wear_coat_studded", &"weapon_warden", &"weapon_runekeeper",
-			&"build_anvil", &"build_rune_altar", &"tool_pickaxe_hard"]
+	return false                         # nel gioco unito non manca più niente
 
 
 # --- la catena intera -----------------------------------------------------

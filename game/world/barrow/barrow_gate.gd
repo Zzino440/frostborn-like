@@ -12,7 +12,7 @@ var _shape := CollisionShape3D.new()
 
 
 func _init() -> void:
-	set_meta(&"surface", &"rock")
+	set_meta(&"surface", &"stone")
 	var box := BoxShape3D.new()
 	box.size = Vector3(2.2, 3.0, 0.3)
 	_shape.shape = box
@@ -34,12 +34,11 @@ func open(quiet := false) -> void:
 		_bars.position.y = -DEPTH
 		_shape.disabled = true
 		return
-	BarrowKit.sound(self, BarrowKit.GRIND, global_position + Vector3.UP, 0.0, 1.35)
+	BarrowKit.sound(self, BarrowKit.GATE_OPEN, global_position + Vector3.UP)
 	BarrowKit.dust(self, global_position + Vector3.UP * 0.1, Vector3(1.0, 0.05, 0.15), 14)
 	var tween := create_tween()
 	tween.tween_property(_bars, ^"position:y", -DEPTH, TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	tween.parallel().tween_callback(_shape.set_deferred.bind(&"disabled", true)).set_delay(TIME * 0.6)
-	tween.tween_callback(func() -> void: BarrowKit.sound(self, BarrowKit.CHAIN, global_position, -2.0, 0.7))
 
 
 ## Si richiude dietro chi entra (sala del re).
@@ -48,5 +47,5 @@ func close() -> void:
 		return
 	is_open = false
 	_shape.set_deferred(&"disabled", false)
-	BarrowKit.sound(self, BarrowKit.THUD, global_position + Vector3.UP, 0.0, 1.3)
+	BarrowKit.sound(self, BarrowKit.GATE_CLOSE, global_position + Vector3.UP)
 	create_tween().tween_property(_bars, ^"position:y", 0.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

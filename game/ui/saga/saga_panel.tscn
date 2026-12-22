@@ -4,8 +4,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_stone.svg" id="rune"]
-[ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="open"]
-[ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/page_turn.tres" id="open"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/page_turn.tres" id="close"]
 
 [sub_resource type="Gradient" id="veil_gradient"]
 colors = PackedColorArray(0.04, 0.055, 0.067, 0.3, 0.016, 0.024, 0.031, 0.55)

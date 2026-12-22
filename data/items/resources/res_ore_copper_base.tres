@@ -11,5 +11,5 @@ description = "Venato di verde. In fucina diventa la lega dei guardiani."
 max_stack = 20
 icon = ExtResource("2")
 rarity = 1
-found = "Gola rocciosa, col piccone di ferro"
+found = "Gola delle rocce, col piccone di ferro"
 fame = 13

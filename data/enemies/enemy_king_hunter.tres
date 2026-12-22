@@ -5,10 +5,10 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
 [ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_smash_v01.tres" id="r5"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/heavy_swing.tres" id="r6"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/steel_hit.tres" id="r7"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_roar.tres" id="r8"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_ground.tres" id="r9"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup_slow.tres" id="r6"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r7"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_shout.tres" id="r8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/bear/bear_slam.ogg" id="r9"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r10"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_hurt.tres" id="r11"]
 [ext_resource type="Animation" path="res://assets/characters/human/poses/clip_shout.tres" id="r12"]
@@ -16,9 +16,6 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/war_horn.tres" id="r14"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="r15"]
 [ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r16"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_shout.tres" id="snd_alert_a"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup.tres" id="snd_attack_a"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="snd_bite_hit_a"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/king/king_death.ogg" id="snd_death_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_idle.tres" id="snd_idle_a"]
@@ -111,7 +108,8 @@ recover = 0.9
 count = 2
 distance = Vector2(0.0, 16.0)
 recharge = 26.0
-uses = 3
+uses = 2
+phase = 2
 weight = 0.8
 summon = ExtResource("r13")
 summon_max = 2
@@ -139,12 +137,12 @@ drops = Dictionary[ExtResource("r3"), int]({
 ExtResource("r15"): 4,
 ExtResource("r16"): 3
 })
-alert_sound = ExtResource("snd_alert_a")
-attack_sound = ExtResource("snd_attack_a")
-bite_hit_sound = ExtResource("snd_bite_hit_a")
+phase_sound = ExtResource("r8")
+alert_sound = ExtResource("r8")
+attack_sound = ExtResource("r6")
+bite_hit_sound = ExtResource("r7")
 hit_sound = ExtResource("r11")
 death_sound = ExtResource("snd_death_a")
 step_sound = ExtResource("snd_step_a")
-phase_sound = ExtResource("r8")
 idle_sound = ExtResource("snd_idle_a")
 idle_sound_every = Vector2(9, 24)

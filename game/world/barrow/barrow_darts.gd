@@ -37,7 +37,7 @@ func _physics_process(delta: float) -> void:
 
 func _click() -> void:
 	_wait = WARN + REARM
-	BarrowKit.sound(self, BarrowKit.CLICK, global_position, 2.0)
+	BarrowKit.sound(self, BarrowKit.CLICK, global_position)
 	var tween := create_tween()
 	tween.tween_property(_plate, ^"position:y", -0.03, 0.08)
 	tween.tween_interval(WARN + REARM - 0.5)
@@ -47,7 +47,7 @@ func _click() -> void:
 	await warning.landed
 	if not is_inside_tree():
 		return
-	BarrowKit.sound(self, BarrowKit.STONE_HIT, mouth, -4.0, 2.2)
+	BarrowKit.sound(self, BarrowKit.DARTS, mouth, -1.0)
 	for i in 3:
 		_dart(Vector3(0.0, 0.12 * (i - 1), 0.0) + direction.cross(Vector3.UP) * 0.24 * (i - 1), 0.05 * i)
 	strike(func(body: Node3D) -> bool: return warning.covers(body.global_position), mouth)

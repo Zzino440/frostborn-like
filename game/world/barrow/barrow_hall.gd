@@ -35,7 +35,7 @@ func build(seed_value: int, _mirrored := false) -> void:
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
 	body.name = "Body"
-	body.set_meta(&"surface", &"rock")
+	body.set_meta(&"surface", &"stone")
 	add_child(body)
 	var cells_across := int(ceil(RADIUS / CELL)) + 1
 	for x in range(-cells_across, cells_across + 1):
@@ -183,14 +183,14 @@ func _awaken() -> void:
 		await _wait(0.34)
 	await _wait(0.5)
 	BarrowKit.glow(_circle, 0.5, 1.6)
-	BarrowKit.sound(self, BarrowKit.GRIND, to_global(COFFIN), 2.0, 0.9)
+	BarrowKit.sound(self, BarrowKit.SLIDE, to_global(COFFIN), 1.0)
 	BarrowKit.dust(self, to_global(COFFIN) + Vector3.UP * 0.9, Vector3(0.6, 0.05, 1.2), 24)
 	var slide := create_tween()
 	slide.tween_property(_lid, ^"position:x", COFFIN.x + 0.75, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	slide.tween_property(_lid, ^"position", COFFIN + Vector3(1.55, 0.42, 0.0), 0.28).set_ease(Tween.EASE_IN)
 	slide.parallel().tween_property(_lid, ^"rotation:z", deg_to_rad(-52.0), 0.28)
 	await slide.finished
-	BarrowKit.sound(self, BarrowKit.THUD, to_global(COFFIN), 3.0)
+	BarrowKit.sound(self, BarrowKit.SLAB, to_global(COFFIN), 2.0)
 	BarrowKit.dust(self, to_global(COFFIN) + Vector3(1.5, 0.2, 0.0), Vector3(0.4, 0.1, 1.2), 26)
 	await _wait(0.45)
 	king.visible = true
@@ -198,7 +198,7 @@ func _awaken() -> void:
 	king.rotation.y = 0.0
 	king.process_mode = Node.PROCESS_MODE_INHERIT
 	king.set_physics_process(false)
-	BarrowKit.sound(self, BarrowKit.HORN, to_global(COFFIN) + Vector3.UP, 4.0)
+	BarrowKit.sound(self, BarrowKit.KING_RISE, to_global(COFFIN) + Vector3.UP, 3.0)
 	var rise := create_tween()
 	rise.tween_property(king, ^"global_position:y", global_position.y + 0.3, 1.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	rise.tween_interval(0.5)
@@ -240,12 +240,12 @@ func _raise(node: Node3D, where: Vector3, turn: float) -> void:
 	node.position = where + Vector3.DOWN * 1.8
 	node.rotation_degrees.y = turn
 	BarrowKit.dust(self, to_global(where) + Vector3.UP * 0.1, Vector3(0.6, 0.05, 0.5), 20)
-	BarrowKit.sound(self, BarrowKit.GRIND, to_global(where), 0.0, 1.1)
+	BarrowKit.sound(self, BarrowKit.SLIDE, to_global(where), -2.0, 0.92)
 	create_tween().tween_property(node, ^"position:y", 0.0, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _open_back() -> void:
-	BarrowKit.sound(self, BarrowKit.GRIND, _back_wall.global_position, 3.0, 0.75)
+	BarrowKit.sound(self, BarrowKit.WALL, _back_wall.global_position, 2.0, 1.13)
 	BarrowKit.dust(self, _back_wall.global_position + Vector3(0.0, 0.1, 0.3), Vector3(1.0, 0.05, 0.3), 24)
 	var tween := create_tween()
 	tween.tween_property(_back_wall, ^"position:y", -2.75, 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

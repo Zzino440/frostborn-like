@@ -7,6 +7,7 @@ signal sung(song: GaldrData)           ## il canto è uscito: la ricarica parte 
 signal refilled                        ## tutti pronti in un colpo solo
 
 const CAST: ActionData = preload("res://data/actions/action_galdr_cast.tres")
+const CAST_SOUND := preload("res://game/systems/galdr/sounds/song_cast.tres")
 
 var _left: Dictionary[StringName, float] = {}    ## galdr → secondi che mancano
 var _total: Dictionary[StringName, float] = {}
@@ -76,6 +77,7 @@ func sing(slot: int) -> bool:
 		return false
 	if target:
 		_player.face(target.get_parent())
+	_player.sound_at(CAST_SOUND, _player.global_position + Vector3.UP * 1.4, -3.0)
 	_player.play_action(CAST, _release.bind(song, target), false, true)
 	return true
 

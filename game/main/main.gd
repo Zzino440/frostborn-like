@@ -212,7 +212,7 @@ func _load_place(where: PlaceData) -> void:
 	SnowSkin.apply(map)
 	Seasons.show_snow(Seasons.snow_at(where))
 	map.enter(_player)
-	DeathSacks.place(map, where)
+	DeathSacks.place(map, where, (map as Barrow).rooms[0].to_global(Vector3(0.0, 0.0, -2.0)) if map is Barrow else Vector3.INF)   # tumulo: in fondo alla scala
 	if not map.persistent:   # zone: 5 s senza danni appena entrati (lo scudo parte quando il PG si muove, dopo il caricamento)
 		_player.shield()
 	map.exit_reached.connect(_on_exit_reached)

@@ -18,17 +18,24 @@ const SIGNS: Array[Texture2D] = [
 ]
 const MAX_TORCHES := 8
 
-const GRIND := preload("res://assets/audio/barrow/barrow_stone_grind.ogg")
-const THUD := preload("res://assets/audio/barrow/barrow_slab_fall.ogg")
-const CLICK := preload("res://assets/audio/barrow/barrow_plate_click.ogg")
-const WHOOSH := preload("res://assets/audio/barrow/barrow_axe_whoosh.ogg")
-const IGNITE := preload("res://assets/audio/barrow/barrow_ignite.ogg")
-const HORN := preload("res://assets/audio/barrow/barrow_king_horn.ogg")
-const CHAIN := preload("res://assets/third_party/darkworld/door/door_close_01.ogg")
+const RING := preload("res://game/world/barrow/sounds/ring_turn.tres")          ## pietra che gira, incastro a 0,9 s
+const RING_DOOR := preload("res://assets/third_party/freesound/barrow/ring_door_open.ogg")                     ## macina 4 s, si ferma a 4,05
+const GATE_OPEN := preload("res://assets/third_party/freesound/barrow/grate_open.ogg")                         ## ferma a 1,5 s
+const GATE_CLOSE := preload("res://assets/third_party/freesound/barrow/grate_close.ogg")                       ## colpo a 0,4 s
+const SLIDE := preload("res://assets/third_party/freesound/barrow/lid_slide.ogg")                              ## lastra che scivola, 1,38 s
+const SLAB := preload("res://assets/third_party/freesound/barrow/lid_fall.ogg")                                ## lastra che cade: colpo subito
+const WALL := preload("res://assets/third_party/freesound/barrow/secret_wall.ogg")                             ## muro che rientra, 2,5 s
+const CLICK := preload("res://assets/third_party/freesound/barrow/trap_click.ogg")
+const DARTS := preload("res://game/world/barrow/sounds/trap_darts.tres")
+const WHOOSH := preload("res://game/world/barrow/sounds/trap_axe.tres")         ## culmina a 0,2 s
+const IGNITE := preload("res://assets/third_party/freesound/barrow/brazier_light.ogg")
+const URN := preload("res://game/world/barrow/sounds/urn_break.tres")
+const WAKE := preload("res://game/world/barrow/sounds/niche_wake.tres")         ## un morto che si alza
+const KING_RISE := preload("res://assets/third_party/freesound/king/king_rise.ogg")                            ## 3,9 s, tamburo a 2,45
 const STONE_HIT := preload("res://assets/third_party/freesound/hit_pickaxe_stone_rec_01.ogg")
-const SETTLE := preload("res://assets/third_party/freesound/rock_break_stones_settle.ogg")
 const BONES := preload("res://assets/environment/ruins/bones/ruin_bones_base_model_v01.glb")
-const FIRE_LOOP := preload("res://assets/third_party/freesound/forge/forge_fire_loop.ogg")
+const STAIRS := preload("res://assets/third_party/freesound/barrow/stairs.ogg")                           ## quattro secondi di gradini
+const BLAZE := preload("res://assets/third_party/freesound/barrow/trap_fire.ogg")                              ## 1,2 s pieni e si spegne
 
 static var fire := Color(1.0, 0.62, 0.25)      ## colore dei fuochi e dei segni accesi in questo tumulo (`dress`)
 static var _meshes: Dictionary[String, Mesh] = {}

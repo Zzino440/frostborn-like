@@ -92,7 +92,8 @@ func cover(map: GameMap, player: Node3D) -> void:
 			count = _pipelines()
 			quiet_since = Time.get_ticks_msec()
 		_progress(0.6 * maxf(_fraction(start, MAX_MS), _fraction(quiet_since, QUIET_MS)))
-	holder.queue_free()
+	if is_instance_valid(holder):          # mappa cambiata a metà caricamento: se n'è già andato con lei
+		holder.queue_free()
 	start = Time.get_ticks_msec()
 	var fast := 0
 	while fast < FAST_FRAMES and Time.get_ticks_msec() - start < MAX_FAST_MS:

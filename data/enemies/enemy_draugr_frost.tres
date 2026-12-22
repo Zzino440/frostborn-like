@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_swing.tres" id="r5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_windup.tres" id="r5"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_hurt.tres" id="r6"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_ice.tscn" id="r7"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_burst.tres" id="r8"]
@@ -13,7 +13,6 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="r11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r12"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_alert.tres" id="snd_alert_a"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_windup.tres" id="snd_attack_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="snd_bite_hit_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_hurt.tres" id="snd_hit_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_death.tres" id="snd_death_a"]
@@ -84,7 +83,7 @@ ExtResource("r11"): 0.4,
 ExtResource("r12"): 0.4
 })
 alert_sound = ExtResource("snd_alert_a")
-attack_sound = ExtResource("snd_attack_a")
+attack_sound = ExtResource("r5")
 bite_hit_sound = ExtResource("snd_bite_hit_a")
 hit_sound = ExtResource("snd_hit_a")
 death_sound = ExtResource("snd_death_a")

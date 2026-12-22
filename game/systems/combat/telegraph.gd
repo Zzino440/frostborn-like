@@ -11,12 +11,16 @@ extends MeshInstance3D
 
 signal landed                          ## l'istante del colpo
 
+static var _warned_at := -1000
+
 enum Shape { CIRCLE, LINE, CONE }
 
 const LIFT := 0.05
 const STEP := 0.75                     ## metri fra un vertice e l'altro della griglia piegata sul terreno
 const FADE := 0.18                     ## secondi per sparire dopo il colpo
 const DANGER := Color(0.95, 0.42, 0.28)
+const WARNING := preload("res://assets/third_party/freesound/fight/warning.ogg")
+const WARNING_PAUSE := 350             ## millisecondi: avvisi che partono insieme fanno un suono solo
 const FROST := Color(0.56, 0.84, 0.96)
 
 var _shape := Shape.CIRCLE
@@ -59,6 +63,15 @@ static func _make(parent: Node, shape: Shape, at: Vector3, direction: Vector3, s
 	direction.y = 0.0
 	me.global_transform = Transform3D(Basis(Vector3.UP, atan2(direction.x, direction.z)), at)
 	me._lay()
+	if Time.get_ticks_msec() - _warned_at >= WARNING_PAUSE:
+		_warned_at = Time.get_ticks_msec()
+		var sound := AudioStreamPlayer3D.new()
+		sound.stream = WARNING
+		sound.bus = &"SFX"
+		sound.volume_db = -4.0
+		sound.unit_size = 8.0
+		me.add_child(sound)
+		sound.play()
 	return me
 
 

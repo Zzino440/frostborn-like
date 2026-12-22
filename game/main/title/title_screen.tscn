@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/settings/settings_panel.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://game/main/title/credits_panel.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://game/main/title/new_game_dialog.tscn" id="8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/title_open.ogg" id="title_open"]
 
 [sub_resource type="Gradient" id="shade_gradient"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -230,3 +231,9 @@ layout_mode = 1
 script = ExtResource("4")
 tracks = Array[AudioStream]([ExtResource("5")])
 fade_in_time = 2.0
+
+[node name="OpenSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("title_open")
+volume_db = -10.0
+autoplay = true
+bus = &"SFX"

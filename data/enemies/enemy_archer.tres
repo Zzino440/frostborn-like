@@ -6,8 +6,8 @@
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
 [ext_resource type="Animation" path="res://game/player/bow_shot.tres" id="r5"]
 [ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_arrow_base_v01.tscn" id="r6"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bow_draw.tres" id="r7"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bow_shot.tres" id="r8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/fight/bow_draw.ogg" id="r7"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/arrow_shot.tres" id="r8"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="r9"]
 [ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r10"]
 [ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="r11"]
@@ -15,9 +15,9 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_hurt.tres" id="r15"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_death.tres" id="r16"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_alert.tres" id="snd_alert_a"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/archer_shot.tres" id="snd_attack_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/arrow_hit.tres" id="snd_bite_hit_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_step.tres" id="snd_step_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/archer_shot_slow.tres" id="snd_attack"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -68,9 +68,9 @@ chance_drops = Dictionary[ExtResource("r3"), float]({
 ExtResource("r11"): 0.6,
 ExtResource("r12"): 0.4
 })
-attack_sound = ExtResource("snd_attack_a")
+alert_sound = ExtResource("snd_alert_a")
+attack_sound = ExtResource("snd_attack")
 bite_hit_sound = ExtResource("snd_bite_hit_a")
 hit_sound = ExtResource("r15")
 death_sound = ExtResource("r16")
-alert_sound = ExtResource("snd_alert_a")
 step_sound = ExtResource("snd_step_a")

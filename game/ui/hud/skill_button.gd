@@ -20,10 +20,15 @@ var _total := 1.0
 var _picture := TextureRect.new()
 var _ring := Control.new()
 var _seconds := Label.new()
+var _chime := AudioStreamPlayer.new()
 
 
 func _init() -> void:
 	theme_type_variation = &"RoundAction"
+	_chime.stream = preload("res://assets/third_party/freesound/galdr/song_ready.ogg")
+	_chime.bus = &"SFX"
+	_chime.volume_db = -4.0
+	add_child(_chime)
 	focus_mode = Control.FOCUS_NONE
 	action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 
@@ -73,6 +78,8 @@ func _process(delta: float) -> void:
 	if _left <= 0.0:
 		set_process(false)
 		_tint()
+		if _total >= SECONDS_FROM:                 # i canti; la schivata torna troppo spesso per suonare
+			_chime.play()
 		scale = Vector2.ONE * 1.12                # torna pronto: si fa notare un attimo
 		create_tween().tween_property(self, ^"scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 

@@ -5,23 +5,6 @@
 [ext_resource type="PackedScene" path="res://game/world/ambience/ambience.tscn" id="e3"]
 [ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="e4"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/pine_forest/music_pine_forest_a_v01.ogg" id="e5"]
-[ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="e6"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_pine_loop.ogg" id="e7"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_01.ogg" id="e8"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_02.ogg" id="e9"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_03.ogg" id="e10"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_04.ogg" id="e11"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_03.ogg" id="e12"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_07.ogg" id="e13"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_11.ogg" id="e14"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_bird_13.ogg" id="e15"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_01.ogg" id="e16"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_02.ogg" id="e17"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_03.ogg" id="e18"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_04.ogg" id="e19"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_05.ogg" id="e20"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_06.ogg" id="e21"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_07.ogg" id="e22"]
 [ext_resource type="Script" path="res://game/world/zones/zone_props.gd" id="e23"]
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_old.tscn" id="e24"]
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_dead.tscn" id="e25"]
@@ -56,6 +39,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="e54"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="e55"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e56"]
+[ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_dark_wood.tscn" id="amb_scene"]
 
 [sub_resource type="Terrain3DMaterial" id="s1"]
 world_background = 1
@@ -84,13 +68,7 @@ tracks = Array[AudioStream]([ExtResource("e5")])
 start_points = Array[PackedFloat32Array]([PackedFloat32Array(72, 120)])
 from_top_chance = 0.3
 
-[node name="AmbientSound" type="Node" parent="."]
-script = ExtResource("e6")
-bed = ExtResource("e7")
-gusts = Array[AudioStream]([ExtResource("e8"), ExtResource("e9"), ExtResource("e10"), ExtResource("e11")])
-birds = Array[AudioStream]([ExtResource("e12"), ExtResource("e13"), ExtResource("e14"), ExtResource("e15"), ExtResource("e16"), ExtResource("e17"), ExtResource("e18"), ExtResource("e19"), ExtResource("e20"), ExtResource("e21"), ExtResource("e22")])
-bird_pause = Vector2(9, 22)
-bird_repeat_chance = 0.15
+[node name="AmbientSound" parent="." instance=ExtResource("amb_scene")]
 
 [node name="Props" type="Node3D" parent="."]
 script = ExtResource("e23")

@@ -14,7 +14,7 @@ const LIT := 4.0
 const BREATH := 1.6                    ## secondi di mezzo respiro mentre aspetta
 const VERSE_TIME := 5.2                ## secondi dei versi a mezz'aria
 const VERSE_FONT := preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf")
-const LEARNED_SOUND := preload("res://assets/third_party/freesound/combat/song_learned.ogg")
+const LEARNED_SOUND := preload("res://assets/third_party/freesound/galdr/song_learn.ogg")
 
 @export var galdr: GaldrData           ## vuoto = il canto della terra in cui sta (GaldrData.place)
 

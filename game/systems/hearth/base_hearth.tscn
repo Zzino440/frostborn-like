@@ -5,8 +5,8 @@
 [ext_resource type="PackedScene" path="res://assets/environment/props/runestone/prop_runestone_base_model_v01.glb" id="runestone"]
 [ext_resource type="Shader" path="res://game/systems/hearth/hearth_flame.gdshader" id="flame"]
 [ext_resource type="Shader" path="res://game/systems/crafting/forge_glow.gdshader" id="glow"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/forge/forge_fire_loop.ogg" id="fire_loop"]
-[ext_resource type="AudioStream" path="res://game/systems/crafting/forge_bellows.tres" id="bellows"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hearth/hearth_fire_loop.ogg" id="fire_loop"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/hearth_raise.ogg" id="bellows"]
 [ext_resource type="AudioStream" path="res://game/systems/crafting/forge_ready.tres" id="ready"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="marker"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_hearth.tres" id="map_icon"]
@@ -304,7 +304,6 @@ bus = &"SFX"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 stream = ExtResource("bellows")
 volume_db = 0.0
-pitch_scale = 0.75
 unit_size = 8.0
 max_distance = 30.0
 bus = &"SFX"

@@ -15,5 +15,5 @@ resources = Array[ExtResource("3")]([ExtResource("10")])
 difficulty = 3
 kind = 3
 kings_needed = 3
-power = 125
+power = 105
 king = &"enemy_king_nameless"

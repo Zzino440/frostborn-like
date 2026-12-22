@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/systems/progress/galdr_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wolf_howl.svg" id="2"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/combat/galdr_wolf.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/galdr/song_wolf.ogg" id="3"]
 [ext_resource type="Script" path="res://game/systems/galdr/galdr_wolf.gd" id="4"]
 
 [resource]

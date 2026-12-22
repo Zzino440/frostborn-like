@@ -104,6 +104,7 @@ func rebuild() -> void:
 	_ready_for(_player)
 	plan_changed.emit()
 	_player.global_position = spawn_point.global_position
+	BarrowKit.sound(self, BarrowKit.STAIRS, _player.global_position, -6.0)
 	var camera := get_viewport().get_camera_3d()
 	if camera and camera.has_method(&"snap"):
 		camera.call(&"snap")
@@ -573,7 +574,7 @@ func _come_back(room: BarrowRoom, scene: PackedScene, fallen: Node3D) -> void:
 	var enemy := _enemy(room, scene, where)
 	enemy.set_meta(&"again", true)
 	Health.of(enemy).health *= 0.5
-	BarrowKit.sound(room, BarrowKit.HORN, enemy.global_position, -8.0, 1.7)
+	BarrowKit.sound(room, BarrowKit.WAKE, enemy.global_position + Vector3.UP, -2.0)
 	BarrowKit.dust(room, enemy.global_position + Vector3.UP * 0.2, Vector3(0.4, 0.1, 0.4), 16)
 
 

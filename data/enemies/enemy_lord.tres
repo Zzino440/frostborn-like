@@ -7,11 +7,12 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="bone"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="cloth"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_shout.tres" id="snd_alert"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup.tres" id="snd_attack"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="snd_bite_hit"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_hurt.tres" id="snd_hit"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/king/king_death.ogg" id="snd_death"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_step.tres" id="snd_step"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup_slow.tres" id="snd_attack"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_fist.tres" id="snd_bite_hit"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_hurt.tres" id="snd_hit"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_idle.tres" id="snd_idle"]
 
 [sub_resource type="Resource" id="smash"]
 script = ExtResource("2")
@@ -47,3 +48,5 @@ bite_hit_sound = ExtResource("snd_bite_hit")
 hit_sound = ExtResource("snd_hit")
 death_sound = ExtResource("snd_death")
 step_sound = ExtResource("snd_step")
+idle_sound = ExtResource("snd_idle")
+idle_sound_every = Vector2(9, 24)
