@@ -86,6 +86,12 @@ func is_solid(cell: Vector2i) -> bool:
 	return not cells.has(cell) or cells[cell] in SOLID
 
 
+## Il punto (mondo) sta sul pavimento di questa stanza.
+func holds(point: Vector3) -> bool:
+	var p := to_local(point) / CELL
+	return not is_solid(Vector2i(roundi(p.x), roundi(p.z)))
+
+
 ## Centro della casella nello spazio della stanza.
 func at(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x * CELL, 0.0, cell.y * CELL)
@@ -98,7 +104,23 @@ func spot(mark: String) -> Array:
 ## Mesh del kit cucita nella stanza (`turn` in gradi attorno a Y).
 func add_piece(piece: String, where: Vector3, turn := 0.0, iron := false, size := 1.0) -> void:
 	var basis_turned := Basis(Vector3.UP, deg_to_rad(turn)).scaled(Vector3.ONE * size)
-	(_iron if iron else _tool).append_from(BarrowKit.mesh(piece), 0, Transform3D(basis_turned, where))
+	var mesh := BarrowKit.mesh(piece)
+	if piece.begins_with("pillar"):
+		mesh = _pinned(mesh, Vector2(where.x, where.z))
+	(_iron if iron else _tool).append_from(mesh, 0, Transform3D(basis_turned, where))
+
+
+## Copia del pezzo col suo punto sul pavimento in UV2: davanti al PG si abbassa tutto insieme. Vertice per vertice (come i muri
+## lunghi) un pilastro diventava una piramide nera.
+func _pinned(mesh: Mesh, where: Vector2) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var pins := PackedVector2Array()
+	pins.resize(arrays[Mesh.ARRAY_VERTEX].size())
+	pins.fill(where)
+	arrays[Mesh.ARRAY_TEX_UV2] = pins
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
 
 
 func add_torch(where: Vector3, power: float, size: Vector2) -> void:
@@ -194,6 +216,8 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 		return
 	var turn := 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
 	var mark := cells[cell + side]
+	if cells[cell] == "X" and mark in "Nn":
+		mark = "#"                     # la nicchia accanto all'uscita si apre solo sulla stanza
 	match mark:
 		"N", "n":
 			add_piece("niche", where, turn)

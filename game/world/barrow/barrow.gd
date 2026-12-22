@@ -31,6 +31,7 @@ var _rng := RandomNumberGenerator.new()
 var _player: Node3D
 var _lamps: Array[OmniLight3D] = []    ## due luci vere, solo per chi cammina: seguono i fuochi più vicini
 var _relight := 0.0
+var _stray := 1.5
 var _left := false
 var _seen := 0                         ## la stanza più avanti in cui si è stati
 var _warned: Dictionary[int, bool] = {}
@@ -181,8 +182,12 @@ func _fill(i: int) -> void:
 		_enemy(room, data.archer, room.at(cell))
 	for cell: Vector2i in room.spot("w"):
 		_enemy(room, data.champion, room.at(cell))
-	for cell: Vector2i in room.spot("C") + room.spot("$"):
+	for cell: Vector2i in room.spot("C"):
 		_chest(room, room.at(cell))
+	for cell: Vector2i in room.spot("$"):
+		var hidden := _chest(room, room.at(cell))
+		hidden.visible = false                 # nemmeno sulla minimappa, finché il muro è in piedi
+		room.secret.found.connect(hidden.show)
 	for cell: Vector2i in room.spot("u"):
 		_urns(room, room.at(cell))
 	for cell: Vector2i in room.spot("d"):
@@ -238,7 +243,6 @@ func _fill_hall() -> void:
 	king.process_mode = Node.PROCESS_MODE_DISABLED
 	hall.king = king
 	hall.enemies.append(king)
-	hall.loot = _king_loot()
 	for song in Progress.all_songs() if depths == null else []:
 		if song.place == data.place and not Progress.knows(song.id):
 			hall.song = song
@@ -302,8 +306,9 @@ func _sleeper(room: BarrowRoom, cell: Vector2i) -> void:
 		return
 	var side := Vector2i.ZERO
 	for way: Vector2i in [BarrowRoom.SOUTH, BarrowRoom.EAST, BarrowRoom.WEST]:
-		if not room.is_solid(cell + way):
+		if not room.is_solid(cell + way) and cell + way != room.exit_cell:   # mai verso l'uscita: si sveglierebbe oltre la grata
 			side = way
+			break
 	var out := Vector3(side.x, 0.0, side.y)
 	var enemy := _enemy(room, data.sleepers[_rng.randi_range(0, data.sleepers.size() - 1)], room.at(cell) + out * 0.62)
 	enemy.rotation.y = atan2(out.x, out.z)
@@ -321,7 +326,7 @@ func _rouse(room: BarrowRoom) -> void:
 	room.set_meta(&"roused", true)
 	while is_inside_tree():
 		await get_tree().create_timer(3.2, false).timeout
-		if not is_inside_tree():
+		if not is_inside_tree() or not is_instance_valid(room):      # usciti, o già al piano sotto
 			return
 		var next: BarrowSleeper = null
 		for enemy in room.enemies:
@@ -340,8 +345,8 @@ func _asleep(room: BarrowRoom) -> int:
 		return is_instance_valid(e) and e.has_node(^"Sleeper") and not e.get_node(^"Sleeper").awake).size()
 
 
-func _chest(room: BarrowRoom, where: Vector3) -> void:
-	var chest := CHEST.instantiate()
+func _chest(room: BarrowRoom, where: Vector3) -> Node3D:
+	var chest: Node3D = CHEST.instantiate()
 	room.add_child(chest)
 	chest.position = where
 	var items := {SILVER: _silver(1, 3)}
@@ -356,6 +361,7 @@ func _chest(room: BarrowRoom, where: Vector3) -> void:
 	lamp.position = where + Vector3(0.95, 0.0, 0.1)
 	lamp.scale = Vector3.ONE * 0.8
 	room.add_torch(where + Vector3(0.95, 0.42, 0.14), 1.3, Vector2(0.36, 0.62))
+	return chest
 
 
 func _urns(room: BarrowRoom, where: Vector3) -> void:
@@ -481,6 +487,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_stray -= delta
+	if _stray <= 0.0:
+		_stray = 1.5
+		_call_back_strays()
 	_relight -= delta
 	if _player == null or _relight > 0.0:
 		return
@@ -488,11 +498,21 @@ func _process(delta: float) -> void:
 	_light_up()
 
 
+## Chi finisce oltre i muri (spinto, o girando attorno a un ostacolo) non si può raggiungere, e la grata resterebbe chiusa per
+## sempre: torna al suo posto.
+func _call_back_strays() -> void:
+	for i in range(maxi(here - 1, 0), mini(here + 2, rooms.size())):
+		for enemy in rooms[i].enemies:
+			if is_instance_valid(enemy) and enemy.is_in_group(Targeting.GROUP) and enemy.is_physics_processing() \
+					and not rooms.any(func(room: BarrowRoom) -> bool: return room.visible and room.holds(enemy.global_position)):
+				enemy.global_position = enemy.home
+
+
 func _enter_room() -> void:
 	_show_rooms()
 	_seen = maxi(_seen, here)
 	plan_changed.emit()
-	if rooms[here] == hall and hall.king and Health.of(hall.king).is_alive():
+	if rooms[here] == hall and is_instance_valid(hall.king) and Health.of(hall.king).is_alive():   # caduto e sparito: si rientra liberi
 		if gates[here - 1]:
 			gates[here - 1].close()
 			return
@@ -543,7 +563,8 @@ func _come_back(room: BarrowRoom, scene: PackedScene, fallen: Node3D) -> void:
 	var where := fallen.position
 	await get_tree().create_timer(2.6, false).timeout
 	room.returning -= 1
-	fallen.queue_free()
+	if is_instance_valid(fallen):          # frugato e svuotato nel frattempo: è già sparito da solo
+		fallen.queue_free()
 	var enemy := _enemy(room, scene, where)
 	enemy.set_meta(&"again", true)
 	Health.of(enemy).health *= 0.5
@@ -574,6 +595,9 @@ func _on_king_rose(king: Node3D) -> void:
 
 
 func _on_king_fell() -> void:
+	hall.loot = _king_loot()               # adesso, non montando la sala: l'oggetto unico in arrivo non si perde morendo prima
+	if gates[rooms.size() - 2]:
+		_open_gate(rooms.size() - 2)       # si può tornare indietro a prendere quello che si è lasciato
 	if not hall.king.has_method(&"rise"):
 		GameEvents.boss_ended.emit(hall.king, true)
 	if depths:

@@ -13,6 +13,7 @@ const SACK := preload("res://data/map_icons/map_icon_sack.tres")
 const BRONZE := Color("c9ab74")
 const CREAM := Color("e9dfc6")
 const SIZE := 52.0
+const TITLE := Vector2(172.0, 64.0)    ## mezza larghezza e fondo della targa «Mappa del mondo» (px): i segnalini le stanno sotto
 const SIZE_HERE := 64.0
 
 var place: PlaceData
@@ -162,6 +163,8 @@ func light_up() -> void:
 func place_at(at: Vector2) -> void:
 	var screen := get_viewport_rect().size
 	var half := _box.size.x * 0.5
-	position = Vector2(clampf(at.x, half + 8.0, screen.x - half - 8.0), maxf(at.y, _box.size.y + 8.0))
+	var x := clampf(at.x, half + 8.0, screen.x - half - 8.0)
+	var top := TITLE.y if absf(x - screen.x * 0.5) < TITLE.x + half else 8.0      # in alto al centro c'è il titolo della mappa
+	position = Vector2(x, maxf(at.y, _box.size.y + top))
 	_box.position = Vector2(-half, -_box.size.y)
 	_soon.position = Vector2((_plaque.size.x - _soon.size.x) * 0.5, _plaque.size.y)

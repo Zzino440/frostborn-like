@@ -36,6 +36,7 @@ func _run() -> void:
 	await _whole_run(world, "hunter", 7)
 	await _whole_run(world, "frost", 21)
 	await _secret_and_trials(world)
+	await _nobody_out_of_reach(world)
 	await _depths(world)
 	Engine.time_scale = 1.0
 	print("BARROW ok" if _bad == 0 else "BARROW NO: %d" % _bad)
@@ -165,6 +166,14 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	_check(not load("res://game/world/barrow/barrow_log.gd").is_open(map.place), "  la porta fuori si richiude")
 	var chests: Array = map.hall.find_children("*", "StaticBody3D", true, false).filter(func(n) -> bool: return n.has_method(&"open_lid"))
 	_check(chests.size() == 1 and not map.hall.loot.is_empty(), "  il baule del re è uscito, con dentro qualcosa")
+	_check(map.gates[map.rooms.size() - 2].is_open, "  caduto il re la grata alle spalle si riapre")
+	var last: int = map.rooms.size() - 1
+	if is_instance_valid(king):
+		king.queue_free()                  # il corpo sparisce: si torna indietro e si rientra
+	await _go(map.rooms[last - 1].to_global(map.rooms[last - 1].at(map.rooms[last - 1].exit_cell)) + Vector3(0, 0, 3.0))
+	var went_back: bool = map.here == last - 1
+	await _go(map.hall.to_global(map.hall.CENTER))
+	_check(went_back and map.here == last and map.gates[last - 1].is_open, "  si torna nell'anticamera e si rientra, la grata resta aperta")
 	var out := [false]
 	map.exit_reached.connect(func() -> void: out[0] = true)
 	await _go(map.hall.to_global(map.hall.way_out))
@@ -185,6 +194,51 @@ func _walk_back(map, from) -> void:
 	await _frames(4)
 
 
+## Ogni morto esce dalla nicchia verso la sua stanza, mai verso la porta; chi finisce oltre i muri torna indietro: se resta vivo e
+## irraggiungibile la grata non si apre più. Le asce tagliano anche chi viene da un'altra stanza.
+func _nobody_out_of_reach(world: Node3D) -> void:
+	Engine.time_scale = 6.0
+	var barrow_data = load("res://data/barrows/barrow_hunter.tres")
+	var deck: Array = barrow_data.deck
+	barrow_data.deck = deck.filter(func(scene) -> bool: return scene.resource_path.get_file() in ["room_gallery.tscn", "room_catacomb.tscn", "room_trap_corridor.tscn"])
+	var barrows = load("res://game/world/barrow/barrow_log.gd")
+	var dry: Dictionary = barrows.dry_runs.duplicate()
+	for seed_value in [1, 2, 3, 4]:
+		var map = _make(world, "hunter", seed_value)
+		var out := 0
+		var asleep := 0
+		for room in map.rooms:
+			for enemy in room.enemies:
+				var sleeper = enemy.get_node_or_null(^"Sleeper")
+				if sleeper:
+					asleep += 1
+					var to: Vector3 = room.to_local(enemy.global_position + sleeper.out * sleeper.STEP_OUT) / 2.0
+					var cell := Vector2i(roundi(to.x), roundi(to.z))
+					if not room.holds(enemy.global_position + sleeper.out * sleeper.STEP_OUT) or cell == room.exit_cell:
+						out += 1
+		_check(asleep > 6 and out == 0, "discesa %d: i %d morti nelle nicchie escono dentro la stanza" % [seed_value, asleep])
+		if seed_value == 4:
+			var fight = map.rooms.filter(func(room) -> bool: return room != map.hall and not room.enemies.is_empty())[0]
+			var enemy = fight.enemies[0]
+			for k in range(map.rooms.find(fight)):
+				if map.gates[k]:
+					map.gates[k].open(true)
+				await _go(map.rooms[k + 1].global_position + Vector3(0, 0, -0.5))
+			enemy.get_node(^"Sleeper").wake()
+			await _seconds(1.5)
+			enemy.global_position += Vector3(60.0, 0.0, 0.0)
+			await _seconds(2.0)
+			_check(fight.holds(enemy.global_position), "  chi finisce oltre i muri torna nella stanza")
+			var axe = map.find_children("*", "BarrowAxe", true, false)[0]
+			enemy.health.reset()
+			axe.strike_foes(func(body) -> bool: return body == enemy, Vector3.ZERO)
+			_check(enemy.health.health < enemy.health.max_health, "  le trappole feriscono chi viene da un'altra stanza")
+		map.queue_free()
+		await process_frame
+	_check(barrows.dry_runs == dry, "entrare senza abbattere il re non tocca la garanzia dell'oggetto unico")
+	barrow_data.deck = deck
+
+
 ## Il muro crepato si sfonda; con «Ritorno» chi cade si rialza una volta, con «Digiuno» il cibo non cura.
 func _secret_and_trials(world: Node3D) -> void:
 	var trials = load("res://game/world/barrow/barrow_trials.gd")
@@ -200,8 +254,11 @@ func _secret_and_trials(world: Node3D) -> void:
 		var room = with_secret[0]
 		room.visible = true
 		room.process_mode = Node.PROCESS_MODE_INHERIT
+		var hidden: Array = room.find_children("*", "StaticBody3D", true, false).filter(func(n) -> bool: return n.has_method(&"open_lid") and not n.visible)
+		_check(hidden.size() == 1, "  il suo baule non si vede sulla minimappa")
 		room.secret.smash()
 		await _seconds(6.0)
+		_check(hidden[0].visible, "  sfondato il muro il baule c'è")
 		_check(not is_instance_valid(room._cover), "  sfondato il muro si vede dentro")
 	var fighting: Array = map.rooms.filter(func(room) -> bool: return room != map.hall and not room.enemies.is_empty())
 	var fight = fighting[0]
@@ -211,6 +268,7 @@ func _secret_and_trials(world: Node3D) -> void:
 		enemy.health.damage(1.0e6)
 	await _frames(3)
 	_check(fight.alive() == many, "  ritorno: chi cade conta ancora")
+	fight.enemies[0].queue_free()          # frugato e svuotato prima che si rialzi
 	await _seconds(4.0)
 	_check(fight.enemies.filter(func(e) -> bool: return is_instance_valid(e) and e.health.is_alive()).size() == many, "  ritorno: si rialzano")
 	map.queue_free()

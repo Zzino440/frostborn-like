@@ -68,10 +68,17 @@ func _ready() -> void:
 	%Modal.hide()
 	%TokenTime.hide()
 	%Selection.hide()
+	%Back.visible = _can_go_back()
 	if resumed:
 		_open_modal()
 	else:
 		_show_new_lands()
+
+
+## «Torna» rimette nella mappa lasciata. Dopo una chiusura dietro c'è una mappa rifatta da capo: per un tumulo sarebbe una discesa
+## nuova senza passare dalla porta (e dai sigilli), quindi lì resta solo «Entra».
+func _can_go_back() -> bool:
+	return not (resumed and _origin.kind == PlaceData.Kind.BARROW)
 
 
 ## «Entra»; davanti a un tumulo «Apri ed entra» spende prima i sigilli.
@@ -296,7 +303,7 @@ func _arrive(to: WorldPlace) -> void:
 	%TokenTime.hide()
 	%Token.hide()
 	_refresh_badges()
-	%Back.visible = to.place == _origin
+	%Back.visible = to.place == _origin and _can_go_back()
 	_open_modal()   # arrivati, la modale con «Entra» si apre da sola (richiesta dell'utente del 2026-12-18)
 
 

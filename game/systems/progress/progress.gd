@@ -299,12 +299,14 @@ func is_open(place: PlaceData) -> bool:
 	return place.is_open() and kings.size() >= place.kings_needed
 
 
-## Cosa manca per andarci, in una riga («Lo tiene il re di Bosco cupo»).
+## Cosa manca per andarci, in una riga col nome del re che viene adesso («Si apre quando cade Vemund il Cacciatore»).
 func why_closed(place: PlaceData) -> String:
 	if not place.is_open():
 		return "Nessuno sa ancora come arrivarci"
 	var missing := place.kings_needed - kings.size()
-	return "Si apre quando cade %s" % ("un altro re dei tumuli" if missing == 1 else "%d re dei tumuli" % missing)
+	var next := KINGS.filter(func(id: StringName) -> bool: return not has_beaten(id))
+	var who: String = load("res://data/enemies/%s.tres" % next[0]).display_name if not next.is_empty() else "un re dei tumuli"
+	return "Si apre quando cade %s" % who if missing == 1 else "Prima devono cadere %d re: il primo è %s" % [missing, who]
 
 
 func seals_of(ring: PlaceData.Difficulty) -> int:

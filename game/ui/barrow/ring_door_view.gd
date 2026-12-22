@@ -10,6 +10,7 @@ var _player: Node3D
 var _camera := Camera3D.new()
 var _back: Camera3D
 var _hud: CanvasLayer
+var _closed := false
 
 @onready var _slots: HBoxContainer = %Signs
 
@@ -40,7 +41,21 @@ func open(door: RingDoor, player: Node3D) -> void:
 		slot.get_node(^"Unknown").visible = not door.known[i]
 
 
+## La mappa se ne va mentre la si guarda (morte, ritorno a casa): il PG e l'HUD tornano comunque.
+func _exit_tree() -> void:
+	close()
+
+
+## Indietro del telefono: come il pulsante di chiusura.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		close()
+
+
 func close() -> void:
+	if _closed or _player == null:
+		return
+	_closed = true
 	if _back and is_instance_valid(_back):
 		_back.current = true
 	_camera.queue_free()
