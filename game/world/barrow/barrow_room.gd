@@ -26,6 +26,8 @@ const FULL := 100.0                    ## `awake` di una stanza tutta accesa
 const SIDE := "G+&"
 const VEIL := 0.45                     ## secondi dalla spinta a quando si vede oltre l'architrave
 const GROUPS: Array[StringName] = [Targeting.GROUP, LootContainer.GROUP, MapMarker.GROUP]     ## quello che il giocatore può trovare
+const CAP := -0.6                      ## altezza della terra nera attorno alla stanza
+const ALWAYS := 5000.0                 ## (UV2) sempre basso; col meno, sempre intero
 const SINK := Vector2(0.0, 0.5)        ## un muro a nord si abbassa quando il PG è già sulla soglia, non quando l'ha passata
 const LANDING := 2.4                   ## altezza del pianerottolo della scala d'ingresso
 const NORTH := Vector2i(0, -1)
@@ -196,6 +198,8 @@ func add_piece(piece: String, where: Vector3, turn := 0.0, iron := false, size :
 	var mesh := BarrowKit.mesh(piece)
 	if turn == 0.0 and _faces_south(piece):
 		mesh = pinned(mesh, Vector2(where.x, where.z) + SINK)
+	elif absf(turn) == 90.0 and _faces_south(piece):
+		mesh = pinned(mesh, _side_pin(where))
 	elif piece.begins_with("pillar") or piece in ["door_frame", "wall_corner"]:
 		mesh = pinned(mesh, Vector2(where.x, where.z))
 	elif piece == "coals":
@@ -204,9 +208,33 @@ func add_piece(piece: String, where: Vector3, turn := 0.0, iron := false, size :
 
 
 ## Le cose di un muro a nord (senza giro) si abbassano intere, col muro: mentre il PG passa la porta, vertice per vertice le pietre si
-## stiravano in punte. I muri di lato invece scendono a rampa, e va bene così.
+## stiravano in punte. Per i muri di lato: `_side_pin`.
 func _faces_south(piece: String) -> bool:
 	return piece.begins_with("wall_") or piece.begins_with("roots_") or piece in ["niche", "shelves", "frieze", "slab", "dart_face", "banner", "door_frame", "wall_corner"]
+
+
+## I muri di lato non coprono mai il PG (la camera guarda verso nord): si muovono il meno possibile. Quelli in fondo alla riga restano
+## interi, sempre; quelli del passaggio a nord si abbassano con la porta, tutti insieme; quelli del passaggio a sud sono bassi e basta.
+## Il resto (blocchi in mezzo alla stanza, scala) si abbassa pezzo per pezzo, ognuno intero.
+func _side_pin(where: Vector3) -> Vector2:
+	var row := roundi(where.z / CELL)
+	if exit_cell != Vector2i.ZERO and row <= exit_cell.y:
+		return Vector2(where.x, at(exit_cell).z + 1.0) + SINK
+	if row == 0 and not way_in:
+		return Vector2(where.x, ALWAYS)
+	return Vector2(where.x, -ALWAYS if _stands(where) else where.z)
+
+
+## Muro di lato oltre il quale la stanza è finita, in questa riga e nelle due più a nord.
+func _stands(where: Vector3) -> bool:
+	var row := roundi(where.z / CELL)
+	if row >= 0:
+		return false
+	var edge := where.x / CELL
+	for way: int in [-1, 1]:
+		if cells.keys().all(func(cell: Vector2i) -> bool: return (cell.x - edge) * way < 0.0 or cell.y > row or cell.y < row - 2 or is_solid(cell)):
+			return true
+	return false
 
 
 ## Copia del pezzo col suo punto sul pavimento in UV2: davanti al PG si abbassa tutto insieme. Vertice per vertice (come i muri
@@ -228,15 +256,15 @@ func _hot(mesh: Mesh) -> ArrayMesh:
 
 
 ## Un fuoco: fiamma, alone, braci e punto luce. Con `power` 0 è spento e aspetta `light_flame` (o chi gli cambia la forza a mano).
-func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.torch) -> void:
-	flames.append(air.put(BarrowAir.Kind.FLAME, where, size, tint, 1.0 if power > 0.0 else 0.0, 1.0))
+func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.torch, stands := false) -> void:
+	flames.append(air.put(BarrowAir.Kind.FLAME, where, size, tint, 1.0 if power > 0.0 else 0.0, 1.0, randf(), stands))
 	torches.append(where + Vector3.UP * size.y * 0.35)
 	powers.append(power * night)
 	tints.append(tint)
 	steady.append(power > 0.0)
 	settled.append(false)
 	for i in maxi(roundi(BarrowKit.look.embers * 8.0 * size.y), 3 if size.y > 0.7 else 0):
-		air.put(BarrowAir.Kind.EMBER, where + Vector3.UP * 0.1, Vector2.ONE * randf_range(0.022, 0.045), tint, 1.6 if power > 0.0 else 0.0, size.x * 0.5)
+		air.put(BarrowAir.Kind.EMBER, where + Vector3.UP * 0.1, Vector2.ONE * randf_range(0.022, 0.045), tint, 1.6 if power > 0.0 else 0.0, size.x * 0.5, randf(), stands)
 
 
 ## Un lumino (candele): fiammella e una luce piccola già cotta.
@@ -396,21 +424,17 @@ func _read(mirrored: bool) -> void:
 		spots[mark].append(cell)
 
 
-## Terra sopra la roccia piena: chiude i vuoti fra una stanza e l'altra e si perde nel buio (`edges`).
+## Terra nera al posto della roccia piena, sempre sotto il pavimento: alta, camminando verso sud spuntava alle spalle del PG in blocchi
+## neri che coprivano la stanza.
 func _cap(cell: Vector2i) -> void:
 	var c := at(cell)
-	var open := func(x: int, z: int) -> bool: return cells.has(cell + Vector2i(x, z)) and not is_solid(cell + Vector2i(x, z))
-	if open.call(0, -1) or open.call(0, -2) or (open.call(1, -1) and not open.call(1, 0)) or (open.call(-1, -1) and not open.call(-1, 0)) \
-			or [EAST, WEST, SOUTH + EAST, SOUTH + WEST].any(func(way: Vector2i) -> bool: return cells.get(cell + way) == "X") \
-			or (exit_cell != Vector2i.ZERO and cell.y <= exit_cell.y):       # lì dietro comincia la stanza dopo: la roccia alta ne tagliava il pavimento
-		c.y -= 2.9
 	_black.set_normal(Vector3.UP)
 	_black.set_color(Color(1, _rng.randf(), 1, 1))
 	_black.set_uv(Vector2(0, 1))
-	var a := c + Vector3(-1, 2.3, -1)
-	var b := c + Vector3(1, 2.3, -1)
-	var d := c + Vector3(1, 2.3, 1)
-	var e := c + Vector3(-1, 2.3, 1)
+	var a := c + Vector3(-1, CAP, -1)
+	var b := c + Vector3(1, CAP, -1)
+	var d := c + Vector3(1, CAP, 1)
+	var e := c + Vector3(-1, CAP, 1)
 	for v: Vector3 in [a, b, d, a, d, e]:
 		_black.add_vertex(v)
 
@@ -501,9 +525,9 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 			if not _has_torches:
 				_has_torches = true
 				_torch.begin(Mesh.PRIMITIVE_TRIANGLES)
-			_torch.append_from(pinned(BarrowKit.mesh("torch"), Vector2(where.x, where.z) + (SINK if side == NORTH else Vector2.ZERO)), 0,
+			_torch.append_from(pinned(BarrowKit.mesh("torch"), Vector2(where.x, where.z) + SINK if side == NORTH else _side_pin(where)), 0,
 					Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where))
-			add_torch(where + out * TORCH_AT.y + Vector3.UP * TORCH_AT.x, 1.9, Vector2(0.8, 1.25))
+			add_torch(where + out * TORCH_AT.y + Vector3.UP * TORCH_AT.x, 1.9, Vector2(0.8, 1.25), BarrowKit.torch, side != NORTH and _stands(where))
 		"F":
 			add_piece("frieze", where, turn)
 			_carve(Vector2(1.8, 0.45), where + out * 0.115 + Vector3.UP * 1.5, turn)

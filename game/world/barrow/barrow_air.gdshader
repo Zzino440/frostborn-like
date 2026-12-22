@@ -43,7 +43,7 @@ void vertex() {
 	float open = at.z > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(at.xz, wake.xy));
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
-	bool lowered = at.y > 1.3 && at.z > player_pos.z + 0.9;                  // sul muro abbassato davanti al PG la torcia non c'è più
+	bool lowered = length(MODEL_MATRIX[2].xyz) < 1.5 && at.y > 1.3 && at.z > player_pos.z + 0.9;                  // sul muro abbassato davanti al PG la torcia non c'è più; z doppia = su un muro che resta intero
 	if (kind == FLAME) {
 		force *= lowered ? 0.0 : woken;
 		float place = at.x * 0.31 + at.z * 0.23;                             // trema con la luce che fa (barrow_stone)
