@@ -59,6 +59,7 @@ varying vec3 v_dir;
 varying vec3 v_view;
 varying vec4 v_mix;                // x taglio, y tremolio e sveglia, z ambiente, w altezza 0–1
 varying vec2 v_map;
+varying float v_open;              // 0 = la stanza dietro la porta che si sta aprendo, dove la luce non è ancora arrivata
 varying vec4 v_fire;               // rgb colore del fuoco qui, w a che altezza brucia
 varying vec3 v_top;                // x buio in cima ai muri, y contatto in basso, z 1 = carbone di un braciere
 
@@ -88,6 +89,7 @@ void vertex() {
 	float flicker = 1.0 + 0.07 * sin(TIME * 1.9 + place * 2.0) + 0.05 * sin(TIME * 7.3 + place) + 0.04 * sin(TIME * 12.1 - place * 1.7);
 	float lit = world.z > wake.w ? 1.0 : mix(asleep, 1.0, smoothstep(0.0, 3.5, wake.z - distance(world.xz, wake.xy)));
 	blend.y = flicker * lit * night;
+	v_open = world.z > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(world.xz, wake.xy));     // nemmeno la luna: si comincia dal nero
 
 	vec3 to_hand = player_pos + vec3(0.0, 1.6, 0.0) - world;
 	float h2 = dot(to_hand, to_hand);
@@ -181,6 +183,8 @@ void fragment() {
 	float haze = clamp(mist * low * (0.25 + 1.5 * (1.0 - lamp.b) + 0.4 * way.a) * puff * 3.2, 0.0, 0.8);
 	shown = mix(shown, mist_color * (ambient_color * 1.6 * v_mix.z + warm * 0.5 + v_light * 0.35 + other * 0.5), haze);
 
+	shown += still * ambient_color * v_mix.z * (0.05 + 0.3 * puff);        // acqua ferma lontano dai fuochi: un velo, o sembra una buca
+
 	// bordo: verso la camera e fuori dai muri la pietra si perde nel buio, a chiazze
 	float seen = smoothstep(0.04, 0.85, lamp.a * (1.0 + (1.0 - lamp.a) * (grain * 1.1 + (way.a - 0.5) * 0.9)));
 	shown *= seen * mix(1.0, 0.6, v_mix.x) * exposure;
@@ -197,5 +201,5 @@ void fragment() {
 	} else {
 		shown += v_fire.rgb * hot * (0.4 + 0.9 * stone.a) * v_mix.y * 1.3;                 // braci
 	}
-	ALBEDO = shown;
+	ALBEDO = shown * v_open;
 }

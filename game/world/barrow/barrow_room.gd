@@ -24,7 +24,9 @@ const SOLID := "#TSNnFKVq"
 const HIDDEN := "H*$b"
 const FULL := 100.0                    ## `awake` di una stanza tutta accesa
 const SIDE := "G+&"
+const VEIL := 0.45                     ## secondi dalla spinta a quando si vede oltre l'architrave
 const GROUPS: Array[StringName] = [Targeting.GROUP, LootContainer.GROUP, MapMarker.GROUP]     ## quello che il giocatore può trovare
+const SINK := Vector2(0.0, 0.5)        ## un muro a nord si abbassa quando il PG è già sulla soglia, non quando l'ha passata
 const LANDING := 2.4                   ## altezza del pianerottolo della scala d'ingresso
 const NORTH := Vector2i(0, -1)
 const EAST := Vector2i(1, 0)
@@ -46,18 +48,19 @@ var torches: Array[Vector3] = []       ## punti luce nello spazio della stanza (
 var powers: Array[float] = []
 var flames: Array[int] = []            ## la fiamma di ogni punto luce in `air`, stesso ordine
 var tints: Array[Color] = []           ## e il suo colore (quello delle trappole è sempre arancione)
+var steady: Array[bool] = []           ## acceso e fermo: si può cuocere (chi sta prendendo e le trappole no)
 var settled: Array[bool] = []          ## già cotto nella mappa della luce (BarrowLight), o ancora vivo
 var glims: Array[Vector4] = []         ## lumini fissi (posizione, forza): solo cotti, non costano niente
 var shades: Array[Vector4] = []        ## cose in piedi: x, z, raggio, 1 = ferma la luce
 var shafts: Array[Vector4] = []        ## luce dalle crepe: x, z, raggio, forza
 var air := BarrowAir.new()             ## fiamme, braci, pulviscolo, gocce
-var awake := FULL                      ## fin dove si è accesa (m da `wake_point`): meno di FULL = in penombra
+var awake := FULL                      ## fin dove si è accesa (m da `wake_point`): più in là è buio
 var wake_point := Vector3.ZERO
 var spots: Dictionary[String, Array] = {}   ## carattere → caselle, per chi riempie la stanza
 var enemies: Array[Node3D] = []        ## vivi o addormentati
 var returning := 0                     ## caduti che si stanno rialzando (prova «Ritorno»): la stanza non è ancora vuota
 var secret: BarrowSecret               ## muro crepato, se la stanza ne ha uno
-var present := true                      ## la stanza c'è e si muove (`set_awake`)
+var present := true                    ## la stanza c'è e si muove (`set_awake`)
 var with_side := false                 ## la cameretta segnata nella pianta c'è davvero (da dire prima di `build`)
 var side: BarrowSide                   ## cameretta di lato, se c'è
 var solved := true                     ## falso finché l'enigma della stanza aspetta
@@ -72,6 +75,7 @@ var _covered := false
 var _sky := -1                         ## il fascio di luce in cima alla scala, spento finché la porta è chiusa
 var _drains := 0
 var _waking: Tween
+var _unlit: Array[Node3D] = []         ## chi non legge la luce della stanza: compare quando ci arriva
 var _tool := SurfaceTool.new()
 var _iron := SurfaceTool.new()
 var _prop := SurfaceTool.new()         ## arredi dell'atlante
@@ -125,7 +129,8 @@ func build(seed_value: int, mirrored := false) -> void:
 		_finish(_torch, BarrowKit.TORCH, "Torches")
 	_collide()
 	if exit_cell != Vector2i.ZERO and not ring_door:
-		_veil = _dark_box(at(exit_cell) + Vector3(-1.4, 0.0, -1.35), at(exit_cell) + Vector3(1.4, 2.73, 1.0))
+		# fin dietro l'architrave e sopra i muri del passaggio: più basso o più stretto le loro cime spuntano oltre la porta
+		_veil = _dark_box(at(exit_cell) + Vector3(-1.85, 0.0, -1.7), at(exit_cell) + Vector3(1.85, 3.1, 0.35))
 
 
 func is_solid(cell: Vector2i) -> bool:
@@ -189,16 +194,24 @@ func spot(mark: String) -> Array:
 func add_piece(piece: String, where: Vector3, turn := 0.0, iron := false, size := 1.0) -> void:
 	var basis_turned := Basis(Vector3.UP, deg_to_rad(turn)).scaled(Vector3.ONE * size)
 	var mesh := BarrowKit.mesh(piece)
-	if piece.begins_with("pillar"):
-		mesh = _pinned(mesh, Vector2(where.x, where.z))
+	if turn == 0.0 and _faces_south(piece):
+		mesh = pinned(mesh, Vector2(where.x, where.z) + SINK)
+	elif piece.begins_with("pillar") or piece in ["door_frame", "wall_corner"]:
+		mesh = pinned(mesh, Vector2(where.x, where.z))
 	elif piece == "coals":
 		mesh = _hot(mesh)
 	(_iron if iron else _prop if BarrowKit.is_prop(piece) else _tool).append_from(mesh, 0, Transform3D(basis_turned, where))
 
 
+## Le cose di un muro a nord (senza giro) si abbassano intere, col muro: mentre il PG passa la porta, vertice per vertice le pietre si
+## stiravano in punte. I muri di lato invece scendono a rampa, e va bene così.
+func _faces_south(piece: String) -> bool:
+	return piece.begins_with("wall_") or piece.begins_with("roots_") or piece in ["niche", "shelves", "frieze", "slab", "dart_face", "banner", "door_frame", "wall_corner"]
+
+
 ## Copia del pezzo col suo punto sul pavimento in UV2: davanti al PG si abbassa tutto insieme. Vertice per vertice (come i muri
 ## lunghi) un pilastro diventava una piramide nera.
-func _pinned(mesh: Mesh, where: Vector2) -> ArrayMesh:
+static func pinned(mesh: Mesh, where: Vector2) -> ArrayMesh:
 	var arrays := mesh.surface_get_arrays(0)
 	var pins := PackedVector2Array()
 	pins.resize(arrays[Mesh.ARRAY_VERTEX].size())
@@ -211,7 +224,7 @@ func _pinned(mesh: Mesh, where: Vector2) -> ArrayMesh:
 
 ## Il carbone dei bracieri: nero da spento, si arrossa con la luce del suo fuoco (UV2 nello shader della pietra).
 func _hot(mesh: Mesh) -> ArrayMesh:
-	return _pinned(mesh, Vector2(-1000.0, 0.0))
+	return pinned(mesh, Vector2(-1000.0, 0.0))
 
 
 ## Un fuoco: fiamma, alone, braci e punto luce. Con `power` 0 è spento e aspetta `light_flame` (o chi gli cambia la forza a mano).
@@ -220,6 +233,7 @@ func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.to
 	torches.append(where + Vector3.UP * size.y * 0.35)
 	powers.append(power * night)
 	tints.append(tint)
+	steady.append(power > 0.0)
 	settled.append(false)
 	for i in maxi(roundi(BarrowKit.look.embers * 8.0 * size.y), 3 if size.y > 0.7 else 0):
 		air.put(BarrowAir.Kind.EMBER, where + Vector3.UP * 0.1, Vector2.ONE * randf_range(0.022, 0.045), tint, 1.6 if power > 0.0 else 0.0, size.x * 0.5)
@@ -387,7 +401,8 @@ func _cap(cell: Vector2i) -> void:
 	var c := at(cell)
 	var open := func(x: int, z: int) -> bool: return cells.has(cell + Vector2i(x, z)) and not is_solid(cell + Vector2i(x, z))
 	if open.call(0, -1) or open.call(0, -2) or (open.call(1, -1) and not open.call(1, 0)) or (open.call(-1, -1) and not open.call(-1, 0)) \
-			or [EAST, WEST, SOUTH + EAST, SOUTH + WEST].any(func(way: Vector2i) -> bool: return cells.get(cell + way) == "X"):       # lì accanto comincia il bordo della stanza dopo
+			or [EAST, WEST, SOUTH + EAST, SOUTH + WEST].any(func(way: Vector2i) -> bool: return cells.get(cell + way) == "X") \
+			or (exit_cell != Vector2i.ZERO and cell.y <= exit_cell.y):       # lì dietro comincia la stanza dopo: la roccia alta ne tagliava il pavimento
 		c.y -= 2.9
 	_black.set_normal(Vector3.UP)
 	_black.set_color(Color(1, _rng.randf(), 1, 1))
@@ -406,13 +421,33 @@ func _floor(cell: Vector2i) -> void:
 	if other and cells[cell] in ".og" and (other != "floor_drain" or _drains < 1):
 		name = other
 		_drains += 1 if other == "floor_drain" else 0
-	add_piece(name, at(cell), 90.0 * _rng.randi_range(0, 3))
+	var turn := 90.0 * _rng.randi_range(0, 3)
 	if name == "floor_pool":
+		_tool.append_from(_uneven(BarrowKit.mesh(name), cell.x * 1.7 + cell.y * 2.3), 0, Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), at(cell)))
 		add_piece("ice_sheet" if BarrowKit.look.glitter > 0.5 else "puddle", at(cell) + Vector3.DOWN * 0.07)
-	elif name == "floor_ember":
+		return
+	add_piece(name, at(cell), turn)
+	if name == "floor_ember":
 		add_piece("ember_cracks", at(cell))
 	elif name == "floor_drain":
 		add_piece("floor_bars", at(cell), 0.0, true)
+
+
+## Una pozza diversa dall'altra: il giro di pietre entra ed esce a onde, i lati della casella restano dritti (combaciano coi vicini).
+func _uneven(mesh: Mesh, phase: float) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in points.size():
+		var p := Vector2(points[i].x, points[i].z)
+		var a := p.angle()
+		var hold := (1.0 - smoothstep(0.7, 0.97, maxf(absf(p.x), absf(p.y)))) * smoothstep(0.3, 0.6, p.length())
+		var pull := -0.1 + 0.14 * sin(a * 2.0 + phase) + 0.09 * sin(a * 3.0 - phase * 2.0) + 0.05 * sin(a * 7.0 + phase * 3.0)
+		p *= 1.0 + pull * hold
+		points[i] = Vector3(p.x, points[i].y, p.y)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
 
 
 ## La roccia che chiude gli angoli, dove due muri lasciano un buco dietro.
@@ -460,11 +495,13 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 				return
 	var out := Vector3(-side.x, 0.0, -side.y)
 	match mark:
+		"N":                           # un lumino ai piedi di chi dorme: senza, col muro abbassato, sembrava appeso nel vuoto
+			add_glim(where - out * 0.1 + out.cross(Vector3.UP) * 0.4 + Vector3.UP * 0.12, 0.55, 0.13)
 		"T":
 			if not _has_torches:
 				_has_torches = true
 				_torch.begin(Mesh.PRIMITIVE_TRIANGLES)
-			_torch.append_from(_pinned(BarrowKit.mesh("torch"), Vector2(where.x, where.z)), 0,
+			_torch.append_from(pinned(BarrowKit.mesh("torch"), Vector2(where.x, where.z) + (SINK if side == NORTH else Vector2.ZERO)), 0,
 					Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where))
 			air.stain(where + out * 0.27 + Vector3.UP * 2.35, out, Vector2(1.9, 1.5), 1.0)
 			add_torch(where + out * TORCH_AT.y + Vector3.UP * TORCH_AT.x, 1.9, Vector2(0.8, 1.25))
@@ -488,10 +525,13 @@ func _hide(cell: Vector2i, side: Vector2i) -> void:
 	secret.rotation_degrees.y = 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
 	secret.found.connect(_reveal)
 	_cover = _cover_cells(HIDDEN, cell)
+	_covered = true
 
 
-## La porta in fondo si apre: via il buio, e si vede la scala se dietro c'è quella.
+## La porta in fondo si apre: via il buio, e si vede la scala se dietro c'è quella. Non subito: a battenti ancora chiusi spunterebbe
+## sopra l'architrave.
 func unveil() -> void:
+	await _wait(VEIL)
 	if is_instance_valid(_veil):
 		_veil.queue_free()
 	if beyond:
@@ -582,10 +622,12 @@ func light_flame(i: int, power: float) -> void:
 	grow.tween_method(func(v: float) -> void:
 			air.set_level(flames[i], v)
 			powers[i] = v * power * night, 0.0, 1.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	grow.tween_callback(fire_settled.emit.bind(i))
+	grow.tween_callback(func() -> void:
+			steady[i] = true
+			fire_settled.emit(i))
 
 
-## In penombra finché qualcuno non la accende: i fuochi covano appena.
+## Al buio finché qualcuno non la accende (`light_up_from`).
 func dim() -> void:
 	awake = 0.0
 	wake_point = global_position
@@ -605,20 +647,45 @@ func light_up_from(point: Vector3, seconds: float) -> void:
 			far = maxf(far, away)
 			order.append(away)
 	order.sort()
-	far += 5.0
+	var floor_area := light_area()
+	for corner: Vector2 in [floor_area.position, floor_area.end, Vector2(floor_area.position.x, floor_area.end.y), Vector2(floor_area.end.x, floor_area.position.y)]:
+		far = maxf(far, BarrowTrap.flat(to_global(Vector3(corner.x, 0.0, corner.y)), point))
+	far = minf(far, 24.0) + 4.0                # fino in fondo: alla fine non deve saltare fuori niente di colpo
 	awake = 0.0
+	_hide_unlit()
 	fire_waking.emit()
 	_waking = get_parent().create_tween()      # non suo: mentre i battenti girano la stanza è ancora ferma, la luce no
 	_waking.tween_method(func(reach: float) -> void:
 			awake = reach
+			_show_unlit()
 			fire_waking.emit(), 0.0, far, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_waking.tween_callback(func() -> void:
 			awake = FULL
+			_show_unlit()
 			fire_waking.emit())
 	for n in mini(order.size(), 3):            # si sentono i primi, gli altri si vedono e basta
 		get_tree().create_timer(seconds * (0.15 + 0.7 * order[n] / far), false).timeout.connect(func() -> void:
 				if is_inside_tree():
-					BarrowKit.sound(self, BarrowKit.IGNITE, point, -5.0 - 3.0 * n, 0.9 + 0.12 * n))
+					BarrowKit.sound(get_parent(), BarrowKit.IGNITE, point, -5.0 - 3.0 * n, 0.9 + 0.12 * n))
+
+
+## Corpi, bauli e fili di luce sotto le porte non passano dallo shader della pietra: nel buio pieno galleggerebbero.
+func _hide_unlit() -> void:
+	for node in get_children():
+		var shown := (node.gleaming() if node is BarrowDoor else node) as Node3D
+		if is_instance_valid(shown) and shown.visible and (node is BarrowDoor or node is CharacterBody3D or node.has_method(&"open_lid")):
+			shown.visible = false
+			_unlit.append(shown)
+
+
+func _show_unlit() -> void:
+	for i in range(_unlit.size() - 1, -1, -1):
+		var node: Variant = _unlit[i]
+		if is_instance_valid(node):
+			if awake < FULL and awake < BarrowTrap.flat(node.global_position, wake_point) + 1.5:
+				continue
+			node.visible = true
+		_unlit.remove_at(i)
 
 
 ## Quanto è già accesa la stanza in quel punto (stesso conto degli shader).
@@ -665,7 +732,7 @@ func edges(p: Vector3) -> Vector2:
 		south = 1.0 - off.y
 	elif inside and _shut(cell + SOUTH + SOUTH):
 		south = 3.0 - off.y
-	return Vector2(best if inside else -best * (0.3 if cells.get(cell, "#") == "N" else 1.0), south)      # chi dorme in una nicchia si vede anche col muro abbassato
+	return Vector2(best if inside else -best * (0.12 if cells.get(cell, "#") == "N" else 1.0), south)      # chi dorme in una nicchia si vede anche col muro abbassato
 
 
 func _shut(cell: Vector2i) -> bool:

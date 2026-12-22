@@ -48,7 +48,7 @@ func _run() -> void:
 	for i in map.rooms.size():
 		var room = map.rooms[i]
 		var called: String = "Hall" if room == map.hall else String(room.scene_file_path.get_file().get_basename()).trim_prefix("room_")
-		if asked.only and not Array(asked.only.to_lower().split(",")).any(func(part: String) -> bool: return called.to_lower().contains(part)):
+		if asked.only and not Array(asked.only.to_lower().split(",")).any(func(part: String) -> bool: return called == "Hall" if part == "hall" else called.to_lower().contains(part)):
 			continue
 		for k in i:
 			if map.doors[k]:

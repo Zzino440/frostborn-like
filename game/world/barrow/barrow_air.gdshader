@@ -67,10 +67,12 @@ void vertex() {
 	vec3 at = MODEL_MATRIX[3].xyz;
 	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz));
 	float woken = at.z > wake.w ? 1.0 : mix(asleep, 1.0, smoothstep(0.0, 2.5, wake.z - distance(at.xz, wake.xy)));
+	float open = at.z > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(at.xz, wake.xy));
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
+	bool lowered = at.y > 1.3 && at.z > player_pos.z + 0.9;                  // sul muro abbassato davanti al PG la torcia non c'è più
 	if (kind == FLAME) {
-		force *= at.y > 1.3 && at.z > player_pos.z + 0.9 ? 0.0 : woken;     // sul muro abbassato davanti al PG la torcia non c'è più
+		force *= lowered ? 0.0 : woken;
 		force *= 1.0 + 1.3 * (woken - asleep) * (1.0 - woken);               // quando prende divampa, poi si calma
 		float place = at.x * 0.31 + at.z * 0.23;                             // trema con la luce che fa (barrow_stone)
 		float beat = 0.09 * sin(TIME * 1.9 + place * 2.0) + 0.07 * sin(TIME * 7.3 + place) + 0.05 * sin(TIME * 12.1 - place * 1.7);
@@ -108,7 +110,7 @@ void vertex() {
 		right = r0 * way.y - up * way.x;
 		up = r0 * way.x + up * way.y;
 		size = vec2(size.x * 0.7, size.x * 0.8 + length(along) * 2.4) * (1.0 - 0.5 * min(t, 1.0));
-		force *= t < 1.0 ? woken * night * smoothstep(0.0, 0.06, t) * (1.0 - t * t) * (0.75 + 0.25 * sin(TIME * 23.0 + seed * 60.0)) : 0.0;
+		force *= t < 1.0 && !lowered ? woken * night * smoothstep(0.0, 0.06, t) * (1.0 - t * t) * (0.75 + 0.25 * sin(TIME * 23.0 + seed * 60.0)) : 0.0;
 		v_beat = vec4(t);
 	} else if (kind == DUST) {
 		float t = TIME * (0.05 + seed * 0.05) + seed * 60.0;
@@ -127,12 +129,12 @@ void vertex() {
 		up = normalize(vec3(0.16, 1.0, -0.12));
 		right = normalize(cross(up, INV_VIEW_MATRIX[2].xyz));
 		at.y += size.y * 0.5;
-	}
-	else if (kind == SOOT) {               // piatta sul muro, sopra la torcia: guarda da dove dice la sua base
+	} else if (kind == SOOT) {               // piatta sul muro, sopra la torcia: guarda da dove dice la sua base
 		right = normalize(MODEL_MATRIX[0].xyz);
 		up = vec3(0.0, 1.0, 0.0);
 		force *= at.z > player_pos.z + 0.9 ? 0.0 : 1.0;
 	}
+	force *= open;
 	if (force <= 0.003) {
 		size = vec2(0.0);
 		at = kind == FLAME ? MODEL_MATRIX[3].xyz : at;

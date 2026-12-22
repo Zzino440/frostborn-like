@@ -45,6 +45,7 @@ func setup(rng: RandomNumberGenerator) -> void:
 func _ready() -> void:
 	set_meta(&"surface", &"stone")
 	var frame := BarrowKit.piece("ringdoor_frame")
+	frame.mesh = BarrowRoom.pinned(frame.mesh, BarrowRoom.SINK)
 	frame.layers = 2
 	add_child(frame)
 	add_child(_disc)

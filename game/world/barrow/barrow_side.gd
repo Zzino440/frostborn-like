@@ -89,9 +89,6 @@ func add_fire(where: Vector3, power: float, size: Vector2) -> void:
 	room.add_torch(where, 0.0, size)
 	_fires.append(room.powers.size() - 1)
 	_powers.append(power)
-	var flame: Variant = room.flames[-1]
-	if flame is MeshInstance3D:
-		flame.set_instance_shader_parameter(&"intensity", 0.0)
 
 
 func _on_opening() -> void:

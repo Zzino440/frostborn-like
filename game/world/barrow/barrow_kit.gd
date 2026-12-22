@@ -87,6 +87,11 @@ static func lit() -> Array[ShaderMaterial]:
 	return _lit
 
 
+## Tutti i materiali che aspettano la luce quando una stanza si apre (`wake` negli shader).
+static func waking() -> Array[ShaderMaterial]:
+	return lit() + _sign_mats.values() + ([BarrowAir.dress()] as Array[ShaderMaterial])
+
+
 ## Il pezzo pesca dall'atlante degli arredi? (la pietra non ha UV: la trama la proietta lo shader)
 static func is_prop(name: String) -> bool:
 	return mesh(name).surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV
