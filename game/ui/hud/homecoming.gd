@@ -2,8 +2,8 @@ extends PanelContainer
 ## Scheda del ritorno (docs/ui.md → «Scheda del ritorno»): rientrando nella base dopo un viaggio dice cosa si è portato a casa
 ## (i pezzi migliori, la Fama, i nemici, i sigilli) e, al massimo tre righe da toccare, cosa si può fare adesso: una stazione
 ## da svuotare, un pezzo migliore di quello che si ha addosso, il focolare da alzare. Resta HOLD s; un tocco o un colpo preso la chiudono.
-## Il viaggio comincia al primo luogo fuori dalla base e somma anche più terre di fila; «Torna» dalla mappa del mondo non lo
-## tocca. Viaggio vuoto = niente scheda; dopo una morte parla solo la schermata della morte. Aprendo il gioco nella base con
+## Il viaggio comincia al primo luogo fuori dalla base (`leave`, dall'HUD: anche riaprendo il gioco in una zona) e somma anche
+## più terre di fila; «Torna» dalla mappa del mondo non lo tocca. Viaggio vuoto = niente scheda; dopo una morte parla solo la schermata della morte. Aprendo il gioco nella base con
 ## qualcosa di pronto, la stessa scheda («Mentre eri via») con le sole stazioni.
 
 const HOLD := 8.0
@@ -26,7 +26,6 @@ var _player: Node
 var _away := false                     ## in viaggio: si conta
 var _opened := false                   ## la base si è già vista in questa sessione
 var _seals_had := 0
-var _just := Vector2i(-1, 0)           ## fotogramma e Fama presa lì: «Luogo nuovo» arriva insieme alla partenza
 var _asked := 0                        ## cambia a ogni luogo e a ogni morte: la scheda in attesa non serve più
 var _tween: Tween
 
@@ -68,22 +67,22 @@ func _on_found(item: ItemData, quantity: int) -> void:
 
 
 func _on_fame(amount: int, _reason: String) -> void:
-	if _away:
-		fame += amount
-		return
-	var now := Engine.get_process_frames()
-	_just = Vector2i(now, amount + (_just.y if _just.x == now else 0))
+	fame += amount if _away else 0
+
+
+## Via dalla base: da qui si conta. Già in viaggio, si continua.
+func leave() -> void:
+	if not _away:
+		_forget()
+		_away = true
+		_seals_had = _seal_count()
 
 
 func _on_place_entered(place: PlaceData) -> void:
 	_asked += 1
 	close()
 	if place.difficulty != PlaceData.Difficulty.NONE:
-		if not _away:
-			_forget()
-			_away = true
-			fame = _just.y if _just.x == Engine.get_process_frames() else 0
-			_seals_had = _seal_count()
+		leave()
 		return
 	var trip := _away and has_news()
 	var first := not _opened
@@ -121,6 +120,9 @@ func _show_when_calm(trip: bool) -> void:
 		if waited > PATIENCE:
 			_forget()
 			return
+	if not trip and _stations().is_empty():    # svuotate mentre si aspettava
+		_forget()
+		return
 	_fill(trip)
 	_forget()
 	modulate.a = 0.0
@@ -283,7 +285,7 @@ func better_recipe() -> RecipeData:
 
 
 func _gain(item: ItemData) -> int:
-	if _player.inventory.has_item(item):       # ce l'ha già, basta metterselo
+	if Hearth.owned(item, _player) > 0:        # ce l'ha già, addosso o in un baule: basta metterselo
 		return 0
 	if item.can_wear():
 		var worn: ItemData = _player.equipment.get_item(item.slot)

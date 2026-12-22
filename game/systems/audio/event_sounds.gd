@@ -15,7 +15,7 @@ enum Fanfare { KING, LEVEL, SEAL, FIND, RUNE, GOAL }
 const GAP := 0.25                      ## respiro fra una festa e la dopo (s)
 const MOST := 3                        ## in attesa al massimo: oltre, cade la più piccola
 const STALE := 6000                    ## obiettivo e runa: dopo tanti millisecondi non c'entrano più con quello che si vede
-const VOLUME := { Fanfare.KING: -3.0, Fanfare.LEVEL: -4.0, Fanfare.SEAL: -5.0, Fanfare.FIND: -5.0, Fanfare.RUNE: -5.0, Fanfare.GOAL: -7.0 }
+const VOLUME := { Fanfare.KING: -9.0, Fanfare.LEVEL: -11.0, Fanfare.SEAL: -12.0, Fanfare.FIND: -12.0, Fanfare.RUNE: -11.0, Fanfare.GOAL: -13.0 }
 const GOAL_PITCH := 0.04               ## gli obiettivi tornano spesso: mai due volte identici
 
 @export var hurt: AudioStream

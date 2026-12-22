@@ -7,7 +7,8 @@ extends VBoxContainer
 ## riparte il tempo: tenendo premuto Raccogli resta una notifica sola. Non prende i tocchi.
 ## Presi insieme quattro oggetti diversi o più (`collect`: un «Prendi tutto»), i comuni stanno in un avviso solo, una fila di
 ## caselle, così se ne vedono sempre tre avvisi e nessun oggetto si perde. Un pezzo raro da indossare, da impugnare o da
-## appendere (ItemData.is_treasure) ha il nome del suo colore, un riflesso che passa, resta PRIZE_HOLD s e non lo caccia nessuno.
+## appendere (ItemData.is_treasure) ha il nome del suo colore, un riflesso che passa, resta PRIZE_HOLD s e non lo caccia nessuno: trovato
+## o creato, non ripreso da un baule di casa o dal proprio sacco (`mark_found`).
 ## La chiama chi sa cosa è successo (Crafting a creazione finita, Player.gathered), non ogni aggiunta allo zaino:
 ## anche togliersi un vestito aggiunge allo zaino.
 
@@ -36,6 +37,7 @@ class Toast extends PanelContainer:
 static var _beam: GradientTexture2D        ## il riflesso, uno per tutti
 
 var _arriving: Dictionary[ItemData, int] = {}   ## presi in questo fotogramma
+var _found: Dictionary[ItemData, bool] = {}     ## di quelli, bottino e prodotti: non roba già sua
 
 
 func _init() -> void:
@@ -49,19 +51,28 @@ func collect(item: ItemData, quantity: int) -> void:
 	_arriving[item] = _arriving.get(item, 0) + quantity
 
 
+## È bottino o un prodotto (GameEvents.looted, produced): arriva subito dopo `collect`, nello stesso fotogramma.
+func mark_found(item: ItemData, _quantity: int) -> void:
+	_found[item] = true
+
+
 ## Pochi tipi: un avviso l'uno. Tanti: un avviso ai due più rari (mai ai comuni), gli altri tutti nella fila.
+## I pezzi rari ancora a schermo tengono il loro posto: meno avvisi a parte, o caccerebbero la fila.
 func _show_arrived() -> void:
 	var here := _arriving
 	_arriving = {}
+	var found := _found
+	_found = {}
 	var items := here.keys()
 	if items.size() >= MANY:
 		items.sort_custom(func(a: ItemData, b: ItemData) -> bool:
 			return [a.is_treasure(), a.rarity, here[a], a.id] > [b.is_treasure(), b.rarity, here[b], b.id])
-		var alone := items.slice(0, MAX - 1).filter(func(item: ItemData) -> bool: return item.rarity != ItemData.Rarity.COMMON)
+		var held := get_children().filter(func(child: Node) -> bool: return (child as Toast).prize and not (child as Toast).item in items).size()
+		var alone := items.slice(0, maxi(MAX - 1 - held, 0)).filter(func(item: ItemData) -> bool: return item.rarity != ItemData.Rarity.COMMON)
 		_show_row(items.slice(alone.size()), here)
 		items = alone
 	for item: ItemData in items:
-		show_item(item, here[item], "Raccolto", true)
+		show_item(item, here[item], "Raccolto", true, found.has(item))
 
 
 func _show_row(items: Array, quantities: Dictionary[ItemData, int]) -> void:
@@ -99,8 +110,9 @@ func show_ready(title: String, item: ItemData, quantity: int, fresh := true) -> 
 		show_item(item, quantity, caption)
 
 
-## plus: quantità come «+N» (raccolta, si somma a vista) invece di «×N» (creazione).
-func show_item(item: ItemData, quantity: int, caption: String, plus := false) -> void:
+## plus: quantità come «+N» (raccolta, si somma a vista) invece di «×N» (creazione). feast: è appena
+## diventato suo; se è raro, il suo avviso è una festa.
+func show_item(item: ItemData, quantity: int, caption: String, plus := false, feast := true) -> void:
 	for child in get_children():
 		var old := child as Toast
 		if old.item == item and old.caption == caption and not old.is_queued_for_deletion():
@@ -111,7 +123,7 @@ func show_item(item: ItemData, quantity: int, caption: String, plus := false) ->
 	var toast := _make(item, caption)
 	toast.quantity = quantity
 	toast.plus = plus
-	toast.prize = item.is_treasure()
+	toast.prize = feast and item.is_treasure()
 	add_child(toast)
 	if toast.prize:
 		_shine(toast)

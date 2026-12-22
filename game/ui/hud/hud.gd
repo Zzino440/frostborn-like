@@ -138,6 +138,8 @@ func bind(player: Node) -> void:
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	_crafting.count_on(%Crafting)
 	player.gathered.connect(%ItemToasts.collect)
+	GameEvents.looted.connect(%ItemToasts.mark_found)
+	GameEvents.produced.connect(%ItemToasts.mark_found)
 	player.tool_too_weak.connect(func(tool: ItemData): %ItemToasts.show_notice(tool, "Troppo duro",
 			"Serve un'accetta migliore" if tool.tool_family == ItemData.ToolFamily.AXE else "Serve un piccone migliore"))
 	_refresh()
@@ -149,6 +151,8 @@ func show_map(map: GameMap) -> void:
 	var plot := get_tree().get_first_node_in_group(&"base_plot")
 	_can_build = plot != null and map.is_ancestor_of(plot)
 	%Build.visible = _can_build and not _build.visible
+	if not map.persistent:
+		%Homecoming.leave()
 
 
 func _show_health(health: float, max_health: float) -> void:

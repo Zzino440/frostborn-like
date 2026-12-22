@@ -69,6 +69,18 @@ func _notices() -> void:
 	_check(_toast(_item("resources/res_hide_wolf")).quantity == 3, "la raccolta di un oggetto solo si somma sul posto")
 	await _wait(4.5)
 	_check(_toasts.get_child_count() == 0, "poi se ne vanno tutti")
+	# Due pezzi rari a schermo e un mucchio di roba: la fila non la caccia nessuno
+	await _take({_item("weapons/weapon_sword_warden"): 1, _item("weapons/weapon_spear_warden"): 1})
+	var pile := {_item("resources/res_wood_base"): 1, _item("resources/res_bone_base"): 2, _item("resources/res_rune_shard"): 3, _item("resources/res_silver_barrow"): 4}
+	await _take(pile)
+	seen = _seen()
+	_check(_toasts.get_child_count() == 3 and seen.size() == 6 and pile.keys().all(func(item: ItemData) -> bool: return seen.get(item) == pile[item]),
+			"con due pezzi rari a schermo si vede anche tutto il mucchio dopo: %s" % [_names(seen)])
+	await _wait(5.0)
+	# La propria spada ripresa da un baule di casa: un avviso come gli altri, nessuna festa
+	await _take({_item("weapons/weapon_sword_warden"): 1}, true)
+	_check(not _toast(_item("weapons/weapon_sword_warden")).prize, "la spada ripresa dal baule non è una festa")
+	await _wait(3.0)
 	var many := {}
 	for id: String in ["wood_base", "stone_base", "bone_base", "fiber_base", "hide_wolf", "berry_base", "resin_base", "rope_base"]:
 		many[_item("resources/res_" + id)] = 1
@@ -215,6 +227,22 @@ func _trip() -> void:
 	_player.health.damaged.emit(1.0, Vector3.ZERO)
 	await _wait(0.6)
 	_check(not _card.visible, "e anche un colpo preso")
+	# Riaperto in una zona con «Torna»: nessun place_entered, il viaggio si conta lo stesso
+	_card._away = false
+	_main.map.persistent = false            # una zona, per l'HUD
+	_hud.show_map(_main.map)
+	_main.map.persistent = true
+	_events.gathered.emit(wood, 3)
+	_check(_card.finds.get(wood) == 3, "riaprendo il gioco in una zona il viaggio si conta")
+	_hud.show_map(_main.map)
+	_card._forget()
+	# Stazioni svuotate mentre la scheda aspettava: niente scheda vuota
+	_card._opened = false
+	_events.place_entered.emit(base)
+	for station: CraftingStation in _card._stations():
+		station.output.take_all(_player)
+	await _wait(1.5)
+	_check(not _card.visible, "niente «Mentre eri via» senza niente da dire")
 	# Un pezzo migliore che si può fare: la riga porta alla ricetta
 	_progress._load({"level": 8})
 	root.get_node("Hearth").level = 3
@@ -243,9 +271,10 @@ func _item(path: String) -> ItemData:
 	return load(ITEMS + path + ".tres")
 
 
-func _take(items: Dictionary) -> void:
+func _take(items: Dictionary, from_home := false) -> void:
 	_player.inventory.clear()
 	var loot := LootContainer.new()
+	loot.keep = from_home
 	_main.map.add_child(loot)
 	loot.fill(items)
 	loot.take_all(_player)

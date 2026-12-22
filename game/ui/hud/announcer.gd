@@ -11,6 +11,7 @@ const POP_EVERY := 0.08                 ## fra una casella e la dopo
 const FADE := 0.35
 const TOP := 96.0                       ## con al massimo una notifica
 const GAP := 10.0
+const SIDE := 372.0                     ## a sinistra ci sono la vita e la saga: il testo non ci arriva
 
 var _queue: Array[Array] = []           ## [titolo, testo, caselle]
 var _showing := false
@@ -49,7 +50,7 @@ func _next() -> void:
 		await get_tree().create_timer(0.2).timeout
 	var words: Array = _queue.pop_front()
 	%Title.text = words[0]
-	%Text.text = words[1]
+	%Text.text = _in_lines(words[1])
 	%Text.visible = words[1] != ""
 	_show_icons(words[2])
 	_make_room()
@@ -86,6 +87,22 @@ func _show_icons(icons: Array) -> void:
 		pop.tween_interval(FADE * 0.6 + POP_EVERY * i)
 		pop.tween_property(slot, ^"scale", Vector2.ONE, 0.26).from(Vector2.ZERO).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	size.y = maxf(100.0, $Lines.get_combined_minimum_size().y + 20.0)
+
+
+## Schermo stretto: un testo che arriverebbe sopra la saga va a capo su un « · », quello più vicino a metà.
+func _in_lines(text: String) -> String:
+	var font: Font = %Text.get_theme_font(&"font")
+	var font_size: int = %Text.get_theme_font_size(&"font_size")
+	var width := func(line: String) -> float: return font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	if width.call(text) <= get_viewport_rect().size.x - SIDE * 2.0:
+		return text
+	var parts := text.split(" · ")
+	var best := text
+	for i in range(1, parts.size()):
+		var lines: Array[String] = [" · ".join(parts.slice(0, i)), " · ".join(parts.slice(i))]
+		if best == text or lines.map(width).max() < Array(best.split("\n")).map(width).max():
+			best = "\n".join(lines)
+	return best
 
 
 func _loading() -> bool:
