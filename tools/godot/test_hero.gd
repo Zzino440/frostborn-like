@@ -27,6 +27,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(SAVE)
 	root.size = Vector2i(1280, 720)
 	_epithets()
+	_lend_songs()
 	change_scene_to_file("res://game/main/main.tscn")
 	while current_scene == null:
 		await process_frame
@@ -49,9 +50,15 @@ func _epithets() -> void:
 	_progress._load({"level": 1})
 	_check(_progress.epithet() == "Senza nome", "si comincia Senza nome")
 	_check(_progress.epithet(7) == "Spaccalegna" and _progress.epithet(24) == "Flagello dei re", "il soprannome cambia coi livelli")
-	_progress._load({"level": 25, "name": "  Ásta Mano di Ferro la Lunga  "})
+	_progress._load({"level": 25})
+	_progress.chosen_name = "  Ásta Mano di Ferro la Lunga  "
 	_check(_progress.epithet() == "Ásta Mano di Ferro", "il nome scelto prende il suo posto, tagliato a %d lettere (%s)" % [_progress.NAME_MAX, _progress.epithet()])
 	_check(_progress._save().name == _progress.chosen_name, "il nome scelto sta nel salvataggio")
+	var timer: Timer = root.get_node("SaveGame")._timer
+	_check(not timer.is_stopped(), "scelto il nome si salva")
+	timer.stop()
+	_progress._load({"level": 25, "name": "Ásta"})
+	_check(_progress.epithet() == "Ásta" and timer.is_stopped(), "letto da un salvataggio resta, senza farne scrivere un altro")
 	_progress._load({})
 	_check(_progress.chosen_name == "", "partita nuova: di nuovo senza nome")
 
@@ -113,9 +120,6 @@ func _carving() -> void:
 
 func _songs() -> void:
 	var known: Array = _progress.all_songs()
-	if known.is_empty():
-		print("  --  nessun galdr in data/galdr/: caselle non provate")
-		return
 	_progress._load({"level": 5, "songs": [str(known[0].id), str(known[1].id)]})
 	_hud.open_panel(&"HeroPanel")
 	await process_frame
@@ -134,6 +138,18 @@ func _songs() -> void:
 	_check(_progress.slots[1] == known[0].id, "col primo re si riempie anche la seconda")
 	_hud.close_panels()
 	await process_frame
+
+
+## Senza galdr in data/galdr/ la linguetta sarebbe vuota: se ne prestano tre, solo in memoria.
+func _lend_songs() -> void:
+	if not _progress.all_songs().is_empty():
+		return
+	for place in [&"place_pine_forest", &"place_barrow_hunter", &"place_dark_wood"]:
+		var song: Resource = load("res://game/systems/progress/galdr_data.gd").new()
+		song.id = StringName("galdr_%s" % place)
+		song.title = "Canto di prova"
+		song.place = place
+		_progress._songs.append(song)
 
 
 func _card_of(tab: Node, id: StringName) -> Node:

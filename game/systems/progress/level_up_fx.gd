@@ -3,7 +3,7 @@ extends Node3D
 ## terra e il suono. Due secondi, non ferma niente; poi si toglie da sé. Lo mette FameBar.
 
 const TIME := 2.0
-const GOLD := Color(1.0, 0.82, 0.5)
+const GOLD := Color(1.0, 0.78, 0.48)
 const RING := Vector2(1.0, 4.2)        ## diametro dell'anello all'inizio e alla fine (m)
 
 var _ring := TargetRing.new()

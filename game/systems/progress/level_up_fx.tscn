@@ -21,20 +21,33 @@ cap_bottom = false
 _data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
+[sub_resource type="Gradient" id="dot_fade"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="dot"]
+gradient = SubResource("dot_fade")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
 [sub_resource type="StandardMaterial3D" id="spark_material"]
 transparency = 1
 blend_mode = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_color = Color(1, 0.82, 0.5, 1)
+albedo_color = Color(1, 0.78, 0.48, 1)
+albedo_texture = SubResource("dot")
 billboard_mode = 3
+billboard_keep_scale = true
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="spark"]
 material = SubResource("spark_material")
-size = Vector2(0.035, 0.09)
+size = Vector2(0.09, 0.2)
 
 [node name="LevelUpFx" type="Node3D"]
 script = ExtResource("1")
@@ -47,7 +60,7 @@ mesh = SubResource("column")
 
 [node name="Light" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-light_color = Color(1, 0.82, 0.5, 1)
+light_color = Color(1, 0.83, 0.62, 1)
 light_energy = 0.0
 omni_range = 5.0
 omni_attenuation = 1.4

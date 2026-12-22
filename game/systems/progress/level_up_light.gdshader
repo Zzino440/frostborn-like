@@ -3,7 +3,7 @@ shader_type spatial;
 // Additiva e senza ombre: un disegno trasparente solo, per due secondi.
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 
-uniform vec4 color : source_color = vec4(1.0, 0.82, 0.5, 1.0);
+uniform vec4 color : source_color = vec4(1.0, 0.72, 0.44, 1.0);
 instance uniform float fade = 1.0;
 
 void fragment() {
