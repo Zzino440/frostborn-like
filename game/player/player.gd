@@ -150,8 +150,11 @@ func _ready() -> void:
 ## Colpo subito: sussulto, camera spinta dalla parte opposta, vibrazione, rune che rispondono.
 func _on_hurt(amount: float, from: Vector3) -> void:
 	_since_hit = 0.0
-	model.hit()
 	var share := clampf(amount / health.max_health * 4.0, 0.25, 1.0)
+	if stats.has_buff(&"galdr_stoneskin"):
+		share *= 0.3
+	else:
+		model.hit()
 	nudge_camera(global_position - from, share)
 	Haptics.tap(share)
 	if health.is_alive():

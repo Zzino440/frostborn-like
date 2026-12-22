@@ -4,7 +4,7 @@ extends GaldrEffect
 
 const GROW := 0.28
 const SINK := 0.45
-const BARK := Color(0.29, 0.21, 0.14)
+const BARK := Color(0.37, 0.26, 0.17)
 const MOSS := Color(0.33, 0.42, 0.18)
 
 static var _claws: ArrayMesh           ## una stretta di sei radici, uguale per tutti: girata e scalata a caso
@@ -17,7 +17,7 @@ var _ring: ShaderMaterial
 func _begin() -> void:
 	var center := body_of(target).global_position if target else caster.global_position
 	_held = foes(center, song.reach)
-	_ring = wave(center, song.reach + 0.4, {color = Color(0.42, 0.55, 0.2, 0.85), hot = Color(0.8, 0.9, 0.5), rough = 1.3, width = 0.3, trail = 3.0})
+	_ring = wave(center, song.reach + 0.4, {color = Color(0.27, 0.35, 0.14, 0.85), hot = Color(0.6, 0.66, 0.36), rough = 1.3, width = 0.3, trail = 3.0})
 	glide(create_tween(), _ring, &"front", 0.2, song.reach, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	flash(center + Vector3.UP, Color(0.62, 0.8, 0.35), 1.6, song.reach * 1.6, 0.8)
 	shake(center - global_position, 0.45)
@@ -30,7 +30,7 @@ func _grab(foe: Health) -> void:
 	var body := body_of(foe)
 	if body.has_method(&"hold"):
 		body.hold(song.seconds)
-	HoldMark.put(body, song.seconds, Color(0.72, 0.85, 0.42))
+	HoldMark.put(body, song.seconds, Color(0.7, 0.76, 0.46))
 	var node := add_mesh(_mesh(), Vector3(body.global_position.x, ground(body.global_position) - 0.1, body.global_position.z))
 	node.rotation.y = randf() * TAU
 	var tall := clampf(foe.bar_height * 0.62, 0.8, 1.5)
@@ -74,7 +74,7 @@ static func _mesh() -> ArrayMesh:
 		var out := rng.randf_range(0.62, 0.95)
 		var tall := rng.randf_range(0.65, 1.1)
 		var twist := rng.randf_range(0.5, 1.2) * (1.0 if k % 2 else -1.0)
-		var thick := rng.randf_range(0.085, 0.13)
+		var thick := rng.randf_range(0.12, 0.17)
 		var rings: Array[PackedVector3Array] = []
 		for i in 8:
 			var t := i / 7.0

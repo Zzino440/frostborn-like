@@ -28,7 +28,7 @@ func _ready() -> void:
 	_time.size = Vector2(SIDE + 12.0, 20.0)
 	_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_time.add_theme_font_override(&"font", preload("res://assets/fonts/barlow/Barlow-SemiBold.ttf"))
-	_time.add_theme_font_size_override(&"font_size", 17)
+	_time.add_theme_font_size_override(&"font_size", 19)
 	_time.add_theme_color_override(&"font_outline_color", Color(0.04, 0.05, 0.07, 0.9))
 	_time.add_theme_constant_override(&"outline_size", 6)
 	_time.mouse_filter = Control.MOUSE_FILTER_IGNORE

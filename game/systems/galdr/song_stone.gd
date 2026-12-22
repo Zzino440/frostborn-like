@@ -7,9 +7,9 @@ extends StaticBody3D
 
 const SCENE := "res://game/systems/galdr/song_stone.tscn"
 const FIRST_VISIT := 0.5               ## alla prima visita della terra può non esserci; dalla seconda c'è sempre
-const GUARDS := 2
+const GUARDS := 2                      ## alla prima visita una sola: chi arriva ha ancora la lancia di legno
 const GUARD_AT := 2.4                  ## metri dalla pietra
-const WAITING := 1.0                   ## luce delle rune da leggere, 0–4
+const WAITING := 1.6                   ## luce delle rune da leggere, 0–4
 const LIT := 4.0
 const VERSE_TIME := 5.2                ## secondi dei versi a mezz'aria
 const VERSE_FONT := preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf")
@@ -18,6 +18,8 @@ const LEARNED_SOUND := preload("res://assets/third_party/freesound/combat/song_l
 @export var galdr: GaldrData           ## vuoto = il canto della terra in cui sta (GaldrData.place)
 
 static var _registered := false
+
+var _guards := GUARDS
 
 @onready var _use: Interactable = $Loot
 @onready var _stone: MeshInstance3D = $Model/Stone
@@ -49,7 +51,10 @@ func _ready() -> void:
 	if not galdr:
 		var place := get_tree().current_scene.get(&"place") as PlaceData
 		galdr = _song_of(place.id) if place else null
+		if place and not get_node(^"/root/Progress").firsts.has("place:" + place.id):
+			_guards = 1
 		_post_guards.call_deferred()
+	_stone.layers = 2                  # la sua luce bagna il prato e non la pietra (light_cull_mask): le rune restano leggibili
 	_use.used.connect(_on_used)
 	_refresh()
 
@@ -69,12 +74,12 @@ func _glow(value: float) -> void:
 	_stone.set_instance_shader_parameter(&"glow", value)
 
 
-## Due nemici della zona ai lati della pietra, un passo avanti.
+## I nemici della zona ai lati della pietra, un passo avanti.
 func _post_guards() -> void:
 	var props := get_parent().get_parent() as ZoneProps
 	if not props or props.enemies.is_empty() or _known():
 		return
-	for i in GUARDS:
+	for i in _guards:
 		var guard: Node3D = props.enemies[0].instantiate()
 		var side := -1.0 if i == 0 else 1.0
 		guard.position = global_transform * Vector3(side * GUARD_AT * 0.85, 0.0, GUARD_AT * 0.55)

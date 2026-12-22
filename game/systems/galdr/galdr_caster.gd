@@ -4,6 +4,7 @@ extends Node
 ## Cosa succede lo fa `GaldrData.effect`. Figlio del Player. L'HUD chiama `sing(casella)` e legge `left` / `total`.
 
 signal sung(song: GaldrData)           ## il canto è uscito: la ricarica parte adesso
+signal refilled                        ## tutti pronti in un colpo solo
 
 const CAST: ActionData = preload("res://data/actions/action_galdr_cast.tres")
 
@@ -95,6 +96,7 @@ func _release(song: GaldrData, aim: Variant) -> void:
 ## Tutti i galdr tornano subito: rialzandosi alla base (e per il menu cheat).
 func refill() -> void:
 	_left.clear()
+	refilled.emit()
 
 
 func _distance(health: Health) -> float:

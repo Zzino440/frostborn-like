@@ -24,6 +24,7 @@ shape = SubResource("box")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.7)
 light_color = Color(0.561, 0.839, 0.949, 1)
 light_energy = 1.1
+light_cull_mask = 4294967293
 omni_range = 3.6
 
 [node name="Loot" type="Node" parent="."]

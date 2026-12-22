@@ -1,5 +1,5 @@
 extends SceneTree
-## Prova headless della schivata (docs/gameplay.md → «Schivata»): verso dove e di quanto si sposta, i decimi senza danni, la
+## Prova headless della schivata (docs/combat.md → «Schivata»): verso dove e di quanto si sposta, i decimi senza danni, la
 ## ricarica, il colpo d'arma interrotto prima dell'impatto, il muro che la ferma, i comandi che tornano, pulsante e tasto.
 ## timeout 170 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_dodge.gd
 ## Deve dare `DODGE ok`.
