@@ -1,7 +1,9 @@
 extends SceneTree
 ## Fotografa le stanze di un tumulo col PG e la camera del gioco, senza caricare la base (docs/dungeon.md → «Come è fatto»).
 ## Uso: godot --path . --resolution 1280x720 --script tools/godot/barrow_shot.gd -- --place=hunter --out=<cartella> [--seed=5]
-## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi). Stampa draw call e primitive.
+## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--at=door|side] (davanti alla porta
+## d'uscita o a quella della cameretta) [--ready] (sbarra tolta) [--open=N] (porta aperta e fotografata dopo N fotogrammi).
+## Stampa draw call e primitive.
 
 const SET := ["helmet", "coat", "bracers", "trousers", "boots"]
 
@@ -47,8 +49,8 @@ func _run() -> void:
 		if asked.only and not Array(asked.only.to_lower().split(",")).any(func(part: String) -> bool: return called.to_lower().contains(part)):
 			continue
 		for k in i:
-			if map.gates[k]:
-				map.gates[k].open(true)
+			if map.doors[k]:
+				map.doors[k].open(true)
 		map.here = i
 		map._show_rooms()
 		if room == map.hall:
@@ -58,8 +60,18 @@ func _run() -> void:
 			for enemy in room.enemies:
 				if is_instance_valid(enemy):
 					enemy.set_physics_process(false)
+			var door = room.side.door if asked.get("at") == "side" and room.side else map.doors[i] if asked.get("at") == "door" else null
+			if door:
+				player.global_position = door.global_position + door.global_basis.z * 1.9 + Vector3.UP * 0.1
+				player.visual.global_rotation.y = door.global_rotation.y
+				if asked.has("ready") or asked.has("open"):
+					door.unbar(true)
+				if asked.has("open"):
+					for n in 4:
+						await process_frame
+					door.open()
 		camera.call(&"snap")
-		for n in 70 if room == map.hall and asked.has("wake") else 14:
+		for n in 70 if room == map.hall and asked.has("wake") else int(asked.get("open", 14)):
 			await process_frame
 		var file := "%s/%s_%d_%s.png" % [asked.out, asked.place, i, called]
 		root.get_texture().get_image().save_png(file)

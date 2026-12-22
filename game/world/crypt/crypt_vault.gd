@@ -1,7 +1,7 @@
 class_name CryptVault
 extends BarrowRoom
 ## L'ultima stanza di una cripta: la bara di un morto che ha ancora il suo nome (due bare, se sono gemelli). Chi si avvicina lo sveglia;
-## caduto lui, il suo corredo sale dal pavimento, la grata si alza e la scala riporta alla luce.
+## caduto lui, il suo corredo sale dal pavimento, la porta in fondo si può aprire e la scala riporta alla luce.
 ## Nella pianta `R` è una bara che si apre; il resto come in ogni stanza dei tumuli.
 
 signal fell
@@ -15,7 +15,7 @@ var loot := {}                         ## oggetto → quantità del suo baule
 
 var _lids: Array[MeshInstance3D] = []
 var _coffins: Array[Vector3] = []
-var _gate := BarrowGate.new()
+var door := BarrowDoor.new()           ## verso la luce: sbarrata finché chi ci sta non è caduto
 var _started := false
 
 
@@ -30,8 +30,10 @@ func prepare(who: CryptDeadData, data: CryptData, might: float) -> void:
 
 func build(seed_value: int, mirrored := false) -> void:
 	super(seed_value, mirrored)
-	add_child(_gate)
-	_gate.position = at(exit_cell) + Vector3(0.0, 0.0, 0.35)
+	add_child(door)
+	door.position = at(exit_cell) + Vector3(0.0, 0.0, 1.0)
+	door.tell(&"hand", 0.55)
+	door.opening.connect(unveil)
 	_coffins.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
 	_lids.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.x < b.position.x)
 
@@ -89,4 +91,4 @@ func _on_fell() -> void:
 	_raise(chest, where, 0.0)
 	chest.fill(loot)
 	await _wait(1.0)
-	_gate.open()
+	door.unbar()

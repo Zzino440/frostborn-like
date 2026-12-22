@@ -4,6 +4,7 @@ extends StaticBody3D
 ## ci sono i segni visti sulle tre lastre della discesa, la porta sprofonda. Mai un vicolo cieco: dopo `HINTS` mosse a vuoto i
 ## segni giusti si accendono sulla cornice. docs/dungeon.md → «Porta ad anelli».
 
+signal opening                         ## comincia a sprofondare: dietro si vede
 signal opened
 
 const R := 1.32
@@ -138,6 +139,7 @@ func _solve() -> void:
 	for i in 3:
 		BarrowKit.glow(_signs[i][shown[i]], 1.6, 0.5)
 	await get_tree().create_timer(1.0, false).timeout
+	opening.emit()
 	BarrowKit.sound(self, BarrowKit.RING_DOOR, global_position + Vector3.UP, 2.0)
 	BarrowKit.dust(self, global_position + Vector3(0.0, 0.1, 0.3), Vector3(1.3, 0.05, 0.25), 26)
 	var tween := create_tween()

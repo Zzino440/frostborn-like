@@ -47,12 +47,17 @@ static var _day_mat: ShaderMaterial
 
 
 static func mesh(piece: String) -> Mesh:
+	return _meshes[piece] if has_piece(piece) else null
+
+
+## Il modello del kit ha questo pezzo?
+static func has_piece(piece: String) -> bool:
 	if _meshes.is_empty():
 		var root := MODEL.instantiate()
 		for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			_meshes[String(node.name)] = node.mesh
 		root.free()
-	return _meshes[piece]
+	return _meshes.has(piece)
 
 
 ## Un pezzo sciolto (cose che si muovono o si rompono): il resto lo cuce la stanza in una mesh sola.
