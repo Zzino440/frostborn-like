@@ -13,7 +13,10 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="r11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r12"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_death.tres" id="r13"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/enemy_steps_heavy.tres" id="r14"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_alert.tres" id="snd_alert_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_attack.tres" id="snd_attack_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_step.tres" id="snd_step_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_idle.tres" id="snd_idle_a"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -92,9 +95,11 @@ ExtResource("r11"): 2
 chance_drops = Dictionary[ExtResource("r3"), float]({
 ExtResource("r12"): 0.5
 })
-alert_sound = ExtResource("r8")
-attack_sound = ExtResource("r8")
+alert_sound = ExtResource("snd_alert_a")
+attack_sound = ExtResource("snd_attack_a")
 bite_hit_sound = ExtResource("r6")
 hit_sound = ExtResource("r5")
 death_sound = ExtResource("r13")
-step_sound = ExtResource("r14")
+step_sound = ExtResource("snd_step_a")
+idle_sound = ExtResource("snd_idle_a")
+idle_sound_every = Vector2(12, 28)

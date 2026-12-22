@@ -239,6 +239,7 @@ func _exit_band() -> void:
 	_bag([AXE])
 	var edge: Node = _main.map.get_node("MapEdge")
 	var out: float = edge.exit_at + 1.0
+	_main.map.get_node("FirstWolves").bring_back()   # partita nuova: arrivano solo alla prima arma
 	var wolf: CharacterBody3D = _main.map.get_node("Enemies/Wolf1")
 	_place(_main.map.spawn_point.global_position)
 	wolf.global_position = _ground(Vector3(out, 0, 3))

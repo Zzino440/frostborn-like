@@ -132,7 +132,7 @@ func _run() -> void:
 	save.save()
 	_main.queue_free()
 	_main = null
-	save.apply({}, _player)
+	save.apply(_player, {})
 	_check(not _sacks.has(pine), "partita nuova: niente sacchi")
 	print("DEATH SACK ok" if _fails == 0 else "DEATH SACK %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)

@@ -1,0 +1,57 @@
+Suoni montati da tools/audio/build_galdr_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+song_cast_01.ogg: fiato e voce di gola che si accende, 0,6 s
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Tibetan Zombie Monk" di Breviceps - https://freesound.org/s/445981/
+song_cast_02.ogg: fiato e voce di gola che si accende, 0,6 s
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Tibetan Zombie Monk" di Breviceps - https://freesound.org/s/445981/
+song_flame.ogg: vampa: scoppio di fuoco e fiamma che corre
+  "Fireball" di NearTheAtmoshphere - https://freesound.org/s/683179/
+  "Fire Burst Flash" di Za-Games - https://freesound.org/s/539972/
+  "Foley_Object_Flame_Thrower_Loop_Stereo.wav" di Nox_Sound - https://freesound.org/s/563138/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  assets/third_party/freesound/forge/forge_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+song_shout.ogg: urlo che spinge: uomo, bestia e aria insieme
+  "Monster Roar" di NicknameLarry - https://freesound.org/s/487513/
+  "MaleAttacks_Medium" di BaggoNotes - https://freesound.org/s/719511/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+  "Woosh - Collection 01" di Vrymaa - https://freesound.org/s/767407/
+  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
+song_roots.ogg: radici: terra che si spacca, legno che si torce
+  "Cracking Earthquake (cracking soil, cracking stone)" di uagadugu - https://freesound.org/s/222521/
+  assets/third_party/freesound/tree_fall_timber.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/debris_wood_10.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/debris_wood_14.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+song_stoneskin.ogg: pelle di pietra: lastre che si chiudono addosso, risonanza bassa
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+  "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
+  "singingbowlstruck2.wav" di Coleco - https://freesound.org/s/59159/
+  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+song_wolf.ogg: fratello lupo: ululato che arriva dalla nebbia
+  assets/third_party/freesound/wolf/wolf_howl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "AMBUndr_Subterranean Howling Wind Loop_KOLBYR_FREE SOUNDS" di KolbyRFX - https://freesound.org/s/852822/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Woosh - Collection 01" di Vrymaa - https://freesound.org/s/767407/
+song_lightning.ogg: fulmine vicino, schianto e coda
+  "Closeup Thunder Strike 01" di loganzsound - https://freesound.org/s/840628/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+song_learn.ogg: la pietra che ronza e insegna: ciotole basse, voce, un colpo di tamburo a 1,9 s
+  "singingbowlstruck2.wav" di Coleco - https://freesound.org/s/59159/
+  "Singing Bowl - Soft Stick Meditative Hit" di Rimych - https://freesound.org/s/616335/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "AMBUndr_Subterranean Howling Wind Loop_KOLBYR_FREE SOUNDS" di KolbyRFX - https://freesound.org/s/852822/
+  "chisel in the quarry" di Artiom_Constantinov - https://freesound.org/s/841053/
+  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
+song_ready.ogg: il galdr è di nuovo pronto: un soffio e una nota
+  "Kalimba (C-note)" di foochie_foochie - https://freesound.org/s/331047/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/

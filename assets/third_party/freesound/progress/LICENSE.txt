@@ -1,0 +1,69 @@
+Suoni montati da tools/audio/build_progress_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+level_up.ogg: due colpi di legno e pelle, corno basso che si apre in quinta: ricompensa, 2,4 s
+  "cheap blade metal on wood clank.wav" di rsellick - https://freesound.org/s/545557/
+  "Frame drum_oneshot_RAW_13.wav" di cabled_mess - https://freesound.org/s/345636/
+  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
+  "F Horn - sustain - D3 (MOHorn_sus_D2_v4_1.wav)" di sgossner - https://freesound.org/s/373269/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Singing Bowl - Soft Stick Meditative Hit" di Rimych - https://freesound.org/s/616335/
+rune_carve.ogg: quattro colpi di scalpello, poi la runa si accende
+  "chisel in the quarry" di Artiom_Constantinov - https://freesound.org/s/841053/
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+  "Singing Bowl - Soft Stick Meditative Hit" di Rimych - https://freesound.org/s/616335/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Shine Chime" di Qvantor - https://freesound.org/s/879797/
+rune_ready.ogg: c'è una runa da incidere: un tocco di scalpello e una nota
+  "chisel in the quarry" di Artiom_Constantinov - https://freesound.org/s/841053/
+  "Singing Bowl - Soft Stick Meditative Hit" di Rimych - https://freesound.org/s/616335/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+goal_done.ogg: traguardo raggiunto: legno e una nota di corno corta
+  "cheap blade metal on wood clank.wav" di rsellick - https://freesound.org/s/545557/
+  "Frame drum_oneshot_RAW_13.wav" di cabled_mess - https://freesound.org/s/345636/
+  "F Horn - sustain - D3 (MOHorn_sus_D2_v4_1.wav)" di sgossner - https://freesound.org/s/373269/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
+recipe_new.ogg: pergamena che si apre, un tocco di legno e una nota
+  "Parchment - Unroll" di Vrymaa - https://freesound.org/s/753282/
+  "cheap blade metal on wood clank.wav" di rsellick - https://freesound.org/s/545557/
+  "Kalimba C1" di dvdfu - https://freesound.org/s/536551/
+seal_get.ogg: un sigillo in mano: metallo antico che pesa, corno grave
+  "The sound of silver coins falling" di AKkingStudio - https://freesound.org/s/684169/
+  "cheap blade metal on wood clank.wav" di rsellick - https://freesound.org/s/545557/
+  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
+  "Singing Bowl - Soft Stick Meditative Hit" di Rimych - https://freesound.org/s/616335/
+  "Tuba - sustain - E#3 (Tuba3_sus_F2_v3_rr1_Mid.wav)" di sgossner - https://freesound.org/s/374271/
+hearth_raise.ogg: il focolare che sale: vampa, tamburo, corno grave
+  "Fireball" di NearTheAtmoshphere - https://freesound.org/s/683179/
+  "Foley_Object_Flame_Thrower_Loop_Stereo.wav" di Nox_Sound - https://freesound.org/s/563138/
+  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
+  "Tuba - sustain - E#3 (Tuba3_sus_F2_v3_rr1_Mid.wav)" di sgossner - https://freesound.org/s/374271/
+  "F Horn - sustain - D3 (MOHorn_sus_D2_v4_1.wav)" di sgossner - https://freesound.org/s/373269/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
+  assets/third_party/freesound/forge/forge_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+king_fallen.ogg: un re è caduto: tamburi, corni gravi in quinta, voce di gola; 5 s
+  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
+  "Frame drum_oneshot_RAW_13.wav" di cabled_mess - https://freesound.org/s/345636/
+  "Tuba - sustain - E#3 (Tuba3_sus_F2_v3_rr1_Mid.wav)" di sgossner - https://freesound.org/s/374271/
+  "F Horn - sustain - D3 (MOHorn_sus_D2_v4_1.wav)" di sgossner - https://freesound.org/s/373269/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Big falling debris (crash)" di xkeril - https://freesound.org/s/703247/
+  "Singing Bowl - Soft Stick Meditative Hit" di Rimych - https://freesound.org/s/616335/
+title_open.ogg: il titolo appare: vento, un tamburo, un corno da lontano
+  "AMBUndr_Subterranean Howling Wind Loop_KOLBYR_FREE SOUNDS" di KolbyRFX - https://freesound.org/s/852822/
+  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+page_turn_01.ogg: pagina di pergamena
+  "Parchment - Unroll" di Vrymaa - https://freesound.org/s/753282/
+page_turn_02.ogg: pagina di pergamena
+  "Parchment - Unroll" di Vrymaa - https://freesound.org/s/753282/
+coin_silver_01.ogg: argento del tumulo che tintinna
+  "Coins" di yuliana_yurukova - https://freesound.org/s/776103/
+coin_silver_02.ogg: argento del tumulo che tintinna
+  "Counting Me Shillings.mp3" di husky70 - https://freesound.org/s/161315/
+coin_silver_03.ogg: argento del tumulo che tintinna
+  "Gold coins - Weighting the loot, balance" di Vrymaa - https://freesound.org/s/770106/

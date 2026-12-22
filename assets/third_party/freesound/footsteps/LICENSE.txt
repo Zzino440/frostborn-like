@@ -1,0 +1,40 @@
+Suoni montati da tools/audio/build_places_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+footstep_snow_01.ogg: stivale nella neve
+  "Footsteps_Mountain_Boots_Snow_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/613849/
+footstep_snow_02.ogg: stivale nella neve
+  "Footsteps_Mountain_Boots_Snow_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/613849/
+footstep_snow_03.ogg: stivale nella neve
+  "Footsteps_Mountain_Boots_Snow_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/613849/
+footstep_snow_04.ogg: stivale nella neve
+  "Footsteps_Mountain_Boots_Snow_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/613849/
+footstep_snow_05.ogg: stivale nella neve
+  "Footsteps_Mountain_Boots_Snow_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/613849/
+footstep_snow_06.ogg: stivale nella neve
+  "Footsteps_Mountain_Boots_Snow_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/613849/
+footstep_wood_01.ogg: stivale su assi di legno
+  "Footsteps_Wood_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/543685/
+footstep_wood_02.ogg: stivale su assi di legno
+  "Footsteps_Wood_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/543685/
+footstep_wood_03.ogg: stivale su assi di legno
+  "Footsteps_Wood_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/543685/
+footstep_wood_04.ogg: stivale su assi di legno
+  "Footsteps_Wood_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/543685/
+footstep_wood_05.ogg: stivale su assi di legno
+  "Footsteps_Wood_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/543685/
+footstep_wood_06.ogg: stivale su assi di legno
+  "Footsteps_Wood_Walk_Mono.wav" di Nox_Sound - https://freesound.org/s/543685/
+footstep_stone_01.ogg: stivale sulla pietra della cripta, coda corta
+  "Hiking Boot Footsteps on Stone" di Fission9 - https://freesound.org/s/521590/
+footstep_stone_02.ogg: stivale sulla pietra della cripta, coda corta
+  "Hiking Boot Footsteps on Stone" di Fission9 - https://freesound.org/s/521590/
+footstep_stone_03.ogg: stivale sulla pietra della cripta, coda corta
+  "Hiking Boot Footsteps on Stone" di Fission9 - https://freesound.org/s/521590/
+footstep_stone_04.ogg: stivale sulla pietra della cripta, coda corta
+  "Hiking Boot Footsteps on Stone" di Fission9 - https://freesound.org/s/521590/
+footstep_stone_05.ogg: stivale sulla pietra della cripta, coda corta
+  "Hiking Boot Footsteps on Stone" di Fission9 - https://freesound.org/s/521590/
+footstep_stone_06.ogg: stivale sulla pietra della cripta, coda corta
+  "Hiking Boot Footsteps on Stone" di Fission9 - https://freesound.org/s/521590/

@@ -34,6 +34,7 @@ func _run() -> void:
 	save_game.enabled = true
 	await _start()
 	var enemies: Node3D = _main.map.get_node("Enemies")
+	_main.map.get_node("FirstWolves").bring_back()   # partita nuova: arrivano solo alla prima arma
 	var home: Vector3 = enemies.get_node("Wolf1").global_position
 	for wolf in enemies.get_children():
 		wolf.free()

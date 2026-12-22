@@ -16,8 +16,12 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/war_horn.tres" id="r14"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="r15"]
 [ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r16"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_death.tres" id="r17"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/enemy_steps_heavy.tres" id="r18"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_shout.tres" id="snd_alert_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup.tres" id="snd_attack_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="snd_bite_hit_a"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/king/king_death.ogg" id="snd_death_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_step.tres" id="snd_step_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_idle.tres" id="snd_idle_a"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -135,10 +139,12 @@ drops = Dictionary[ExtResource("r3"), int]({
 ExtResource("r15"): 4,
 ExtResource("r16"): 3
 })
-alert_sound = ExtResource("r8")
-attack_sound = ExtResource("r6")
-bite_hit_sound = ExtResource("r7")
+alert_sound = ExtResource("snd_alert_a")
+attack_sound = ExtResource("snd_attack_a")
+bite_hit_sound = ExtResource("snd_bite_hit_a")
 hit_sound = ExtResource("r11")
-death_sound = ExtResource("r17")
-step_sound = ExtResource("r18")
+death_sound = ExtResource("snd_death_a")
+step_sound = ExtResource("snd_step_a")
 phase_sound = ExtResource("r8")
+idle_sound = ExtResource("snd_idle_a")
+idle_sound_every = Vector2(9, 24)

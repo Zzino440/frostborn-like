@@ -232,6 +232,7 @@ func _start() -> void:
 	await _frames(10)
 	Engine.max_fps = 0
 	_enemies = _main.map.get_node("Enemies")
+	_main.map.get_node("FirstWolves").bring_back()   # partita nuova: arrivano solo alla prima arma
 	_spot = _enemies.get_node("Wolf1").global_position
 	_inward = Vector3(-_spot.x, 0.0, -_spot.z).normalized()
 	for wolf in _enemies.get_children():

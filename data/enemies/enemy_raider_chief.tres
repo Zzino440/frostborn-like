@@ -17,6 +17,10 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="r15"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r16"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_death.tres" id="r17"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_alert.tres" id="snd_alert_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_effort.tres" id="snd_attack_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="snd_bite_hit_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_step.tres" id="snd_step_a"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -115,7 +119,9 @@ ExtResource("r15"): 2
 chance_drops = Dictionary[ExtResource("r3"), float]({
 ExtResource("r16"): 0.8
 })
-attack_sound = ExtResource("r6")
-bite_hit_sound = ExtResource("r7")
+attack_sound = ExtResource("snd_attack_a")
+bite_hit_sound = ExtResource("snd_bite_hit_a")
 hit_sound = ExtResource("r8")
 death_sound = ExtResource("r17")
+alert_sound = ExtResource("snd_alert_a")
+step_sound = ExtResource("snd_step_a")

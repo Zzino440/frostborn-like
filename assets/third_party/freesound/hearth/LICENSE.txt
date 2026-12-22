@@ -1,0 +1,7 @@
+Suoni montati da tools/audio/build_places_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+hearth_fire_loop.ogg: focolare che arde piano, brace e qualche schiocco
+  "Fire crackling in fireplace" di NomadApe - https://freesound.org/s/444920/
+  "Fireplace crackling wood little flame.wav" di BonnyOrbit - https://freesound.org/s/484338/

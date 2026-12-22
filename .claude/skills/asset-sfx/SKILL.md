@@ -36,6 +36,9 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - Evento finale: prendi solo i pezzi utili (es. burst + assestamento) e mettili ai tempi dell'animazione con `adelay` + `amix` + `afade`; accorcia e abbassa (rottura roccia: 1,1 s, -8 dB). Una sola variante basta.
 - Il clip parte già allineato: ritardo in Godot 0.
 
+- Suoni a strati (versi, magie, porte che macinano) e famiglie intere: `tools/audio/sound_kit.py`, usato dagli script `build_*_sounds.py` del 2026-12-22. Una registrazione si indica col numero di Freesound (`rec("732443", inizio, durata, semitoni)`), la scarica da solo se la pagina dice CC0, e scrive `LICENSE.txt` e i randomizer. `AUDIO_SRC=<cartella> python3 tools/audio/build_draugr_sounds.py idle` rifà solo un gruppo.
+- Montato senza ascolto (di notte, l'utente non c'è): si dichiara «da ascoltare» nello script e nella licenza, e si preparano due alternative dei suoni più caratteristici fuori dal progetto.
+
 ## 6. Esportare e collegare
 - OGG in `assets/third_party/freesound/` (nome `<cosa>_<materiale>_NN.ogg`), sorgente e autore in `LICENSE.txt` della cartella. Git LFS li prende da `.gitattributes`.
 - Livelli: colpi `loudnorm` -16 LUFS; detriti -20 LUFS e in gioco `debris_volume_db` -14 dB con 0,06 s di ritardo.
@@ -68,6 +71,9 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - Livelli a pari RMS con tetto del picco: sui pezzi con crest alto (stoffa, catena ~22 dB) il tetto scattava e gli «equipaggia» uscivano 3 dB più bassi invece che più alti. Tieni l'RMS basso (-26/-23 dB) e alza il volume nel player; controlla con volumedetect.
 - Colpi morbidi tutti sotto i 200 Hz (Kenney `impactSoft`): l'altoparlante del telefono quasi non li riproduce. Aggiungi un filo di fruscio chiaro (-12 dB) o scegli un materiale con medie.
 - Registrazione con fruscio di fondo (intaglio del crafting, ~-57 dBFS): passa-alto 110 Hz + `afftdn=nr=15:nf=-52` sulla **registrazione intera** (su un tratto corto il profilo del rumore non fa in tempo ad adattarsi), poi gate morbido sulle code di ogni pezzo (sotto picco -36 dB scende a zero, rilascio 30 ms): i pezzi suonati uno sopra l'altro non sommano il fruscio.
+- Quanto resta su un telefono: livello dopo un passa-alto a 300 Hz contro livello intero. I suoni approvati perdono 0–8 dB; un passo o un tamburo che ne perde di più lì sparisce: armoniche con `warm()` di `sound_kit.py`, non più volume.
+- Note tenute più lunghe del montaggio si spegnevano di colpo (corno, focolare che sale): `place(..., end=1.5)`, lo sfumo di 0,12 s va bene solo per i rumori.
+- Botto in fondo alla coda dell'eco: il filtro fatto con la FFT riporta l'attacco alla fine della risposta della stanza; l'ultimo sesto va sfumato (già in `sound_kit.py`).
 - Pixabay (utente «freesound_community»): ricarica suoni di Freesound con la Pixabay Content License, usabile ma non CC0. Annotarlo nel `LICENSE.txt` e preferire l'originale CC0 se c'è.
 - Versi di animali generati con Stable Audio 3.0 Medium Base (ComfyUI, 2026-12-16, morso del lupo): suonano metallici e sintetici («Transformers»), bocciati. Per versi e morsi usa registrazioni CC0.
 - Sottobosco da una registrazione di foglie senza passi separati: i «passi» tagliati erano pezzi di scricchiolio, corti, sottili e col picco in ritardo. Soluzione: strati sopra il passo d'erba.

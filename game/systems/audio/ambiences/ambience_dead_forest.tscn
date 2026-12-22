@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_dead_forest_loop.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_02.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_04.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_04.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_branch_01.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_branch_02.ogg" id="7"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_branch_03.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_branch_04.ogg" id="9"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_branch_05.ogg" id="10"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_creak_04.ogg" id="11"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_creak_05.ogg" id="12"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_09.ogg" id="13"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_11.ogg" id="14"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_12.ogg" id="15"]
+
+[node name="AmbientSound" type="Node"]
+script = ExtResource("1")
+bed = ExtResource("2")
+bed_volume_db = -4.0
+gusts = Array[AudioStream]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+gust_pause = Vector2(12, 28)
+birds = Array[AudioStream]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15")])
+bird_pause = Vector2(7, 20)
+bird_repeat_chance = 0.25

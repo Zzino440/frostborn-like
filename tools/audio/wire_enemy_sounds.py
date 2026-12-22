@@ -1,0 +1,72 @@
+"""Collega i suoni ai nemici: scrive SOLO i campi sonori di data/enemies/*.tres (EnemyData), il resto non si tocca.
+
+Uso: python tools/audio/wire_enemy_sounds.py [cartella del progetto]
+Il suono dell'attacco è montato a tempo con l'impatto: fra i due montaggi (svelto e lento) sceglie quello più vicino a
+`windup`. Si può rilanciare quando i dati dei nemici cambiano. I suoni del lupo restano quelli che ha.
+"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
+SOUNDS = "res://game/world/enemies/sounds/"
+FIELDS = ("alert_sound", "attack_sound", "bite_hit_sound", "hit_sound", "death_sound", "step_sound", "idle_sound")
+#          avvista    attacco: {impatto: suono}                                             sul PG        colpito       muore         passi         da fermo
+DEAD = ("draugr_alert", {0.39: "draugr_windup", 0.76: "draugr_windup_slow"}, "blow_blade", "draugr_hurt", "draugr_death", "draugr_step", "draugr_idle")
+FROST = ("draugr_frost_alert", DEAD[1], "blow_blade", "draugr_frost_hurt", "draugr_frost_death", "draugr_step", "draugr_frost_idle")
+GUARD = ("guard_alert", {0.43: "guard_windup", 0.76: "guard_windup_slow"}, "blow_blade", "guard_hurt", "guard_death", "guard_step", "guard_idle")
+MAN = ("raider_alert", {0.43: "raider_effort", 0.76: "raider_effort_slow"}, "blow_blade", "raider_hurt", "raider_death", "raider_step", None)
+KING = ("king_shout", {0.39: "king_windup", 0.76: "guard_windup_slow", 1.35: "king_windup_slow"}, "blow_blade", "king_hurt", "king_death", "guard_step", "guard_idle")
+WOLF = ("wolf_growl", {0.38: "wolf_bite"}, "wolf_bite_flesh", "wolf_hurt", "wolf_death", "wolf_steps", "wolf_howl")
+WHO = {
+    "enemy_draugr": ("draugr_alert", {0.39: "draugr_punches"}, "blow_fist") + DEAD[3:],
+    "enemy_draugr_axe": DEAD, "enemy_draugr_frost": FROST,
+    "enemy_undead_guard": GUARD, "enemy_guard_chief": GUARD,
+    "enemy_raider": MAN, "enemy_raider_chief": MAN,
+    "enemy_archer": ("raider_alert", {0.43: "archer_shot", 0.85: "archer_shot_slow"}, "arrow_hit") + MAN[3:],
+    "enemy_bear": ("bear_alert", {0.5: "bear_attack", 0.98: "bear_attack_slow"}, "wolf_bite_flesh", "bear_hurt", "bear_death", "bear_step", "bear_idle"),
+    "enemy_wolf_alpha": WOLF, "enemy_wolf_frost": WOLF,
+    "enemy_king_hunter": KING, "enemy_king_smith": KING, "enemy_king_frost": KING, "enemy_king_nameless": KING,
+}
+IDLE_EVERY = {"draugr": "Vector2(9, 24)", "guard": "Vector2(9, 24)", "bear": "Vector2(12, 28)"}   # il lupo ulula di rado: 25-50 s
+
+
+def path_of(name: str) -> str:
+    """Suoni singoli (re) sono .ogg, le varianti .tres."""
+    return SOUNDS + name + ".tres" if (ROOT / "game/world/enemies/sounds" / f"{name}.tres").exists() else f"res://assets/third_party/freesound/king/{name}.ogg"
+
+
+for enemy, bank in WHO.items():
+    f = ROOT / "data/enemies" / f"{enemy}.tres"
+    if not f.exists():
+        continue
+    text = f.read_text()
+    head, body = text.rsplit("[resource]", 1)
+    windup = float((re.search(r"^windup = ([\d.]+)", body, re.M) or [0, "0.4"])[1])
+    picked = [bank[0], bank[1][min(bank[1], key=lambda t: abs(t - windup))], *bank[2:]]
+    body = re.sub(r"^(%s|idle_sound_every) = .*\n" % "|".join(FIELDS), "", body, flags=re.M)
+    lines = []
+    for field, name in zip(FIELDS, picked):
+        if name is None:
+            continue
+        path = path_of(name)
+        have = re.search(r'\[ext_resource [^\]]*path="%s" id="([^"]+)"\]' % re.escape(path), head)
+        if have:
+            ref = have[1]
+        else:
+            ref = "snd_" + field.replace("_sound", "")
+            head = re.sub(r'\[ext_resource [^\]]*id="%s"\]\n' % ref, "", head)
+            at = head.rfind("[ext_resource")
+            at = head.index("\n", at) + 1
+            head = head[:at] + f'[ext_resource type="AudioStream" path="{path}" id="{ref}"]\n' + head[at:]
+        lines.append(f'{field} = ExtResource("{ref}")')
+    kind = next((v for k, v in IDLE_EVERY.items() if picked[-1] and picked[-1].startswith(k)), None)
+    if kind:
+        lines.append(f"idle_sound_every = {kind}")
+    # via i riferimenti a suoni che non usa più nessuno
+    whole = head + "[resource]" + body.rstrip("\n") + "\n" + "\n".join(lines) + "\n"
+    for m in re.finditer(r'\[ext_resource type="AudioStream"[^\]]* id="([^"]+)"\]\n', whole):
+        if whole.count(f'ExtResource("{m[1]}")') == 0:
+            whole = whole.replace(m[0], "")
+    f.write_text(whole)
+    print(f"{enemy:24} windup {windup:.2f}  " + " ".join(str(p) for p in picked))

@@ -26,6 +26,8 @@ clip_dead = &"death"
 clip_idle_call = &""
 run_clip_speed = 3.2
 walk_clip_speed = 2.22
+run_step_times = PackedFloat32Array(0.06, 0.42)
+walk_step_times = PackedFloat32Array(0.06, 0.43)
 wander_radius = 6.0
 
 [node name="Health" type="Node" parent="."]

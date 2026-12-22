@@ -2,7 +2,10 @@ class_name Footsteps
 extends Node3D
 ## Suono dei passi: parte quando un piede del modello tocca terra (funziona con qualunque animazione e con le fusioni
 ## camminata/corsa) e sceglie il suono dal materiale sotto il piede (docs/gameplay.md → "Passi").
-## Materiale: prima il meta "surface" del collider sotto il piede (rocce, pavimenti, ponti…), poi la texture di Terrain3D.
+## Materiale: prima il meta "surface" del collider sotto il piede (rocce, pavimenti, ponti…), poi la neve se copre il
+## terreno, poi la texture di Terrain3D.
+
+const SNOW_FROM := 0.45                  ## neve mostrata (`snow_shown` di Seasons) da cui il passo affonda: sotto è una spolverata
 
 @export var model: CharacterModel
 @export var sounds: Dictionary[StringName, AudioStream] = {}   ## materiale → suoni (AudioStreamRandomizer)
@@ -80,5 +83,7 @@ func _surface_at(foot: Vector3) -> StringName:
 	# fuori dalle regioni del terreno (sandbox: piano infinito) Terrain3D dà NaN, e int(NaN) è negativo
 	if is_nan(tex.x):
 		return default_surface
+	if sounds.has(&"snow") and get_node(^"/root/Seasons").snow_shown >= SNOW_FROM:
+		return &"snow"
 	var id := int(tex.y if tex.z > 0.5 else tex.x)
 	return terrain_surfaces[id] if id >= 0 and id < terrain_surfaces.size() else default_surface

@@ -17,6 +17,7 @@ const SNOW_PLANTS := 0.5        ## fibre e bacche sotto la neve
 const FIRST_VISITS := [0.45, 0.7]   ## nemici delle prime visite alla prima zona: si impara con pochi
 
 var days := 0                   ## giornate passate in tutto
+var snow_shown := 0.0       ## neve che si vede adesso (`show_snow`): i passi la sentono (Footsteps)
 
 
 func _ready() -> void:
@@ -48,6 +49,7 @@ func frost_at(place: PlaceData) -> float:
 
 ## Neve sullo schermo: terreno, alberi e rocce leggono il parametro globale (game/world/ambience/snow.gdshaderinc).
 func show_snow(amount: float) -> void:
+	snow_shown = amount
 	RenderingServer.global_shader_parameter_set(&"snow_amount", amount)
 
 

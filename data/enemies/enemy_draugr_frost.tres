@@ -12,9 +12,13 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="r10"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="r11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r12"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_alert.tres" id="r13"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_hurt.tres" id="r14"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_death.tres" id="r15"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_alert.tres" id="snd_alert_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_windup.tres" id="snd_attack_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="snd_bite_hit_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_hurt.tres" id="snd_hit_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_death.tres" id="snd_death_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_step.tres" id="snd_step_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_idle.tres" id="snd_idle_a"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -79,8 +83,11 @@ chance_drops = Dictionary[ExtResource("r3"), float]({
 ExtResource("r11"): 0.4,
 ExtResource("r12"): 0.4
 })
-alert_sound = ExtResource("r13")
-attack_sound = ExtResource("r5")
-bite_hit_sound = ExtResource("r6")
-hit_sound = ExtResource("r14")
-death_sound = ExtResource("r15")
+alert_sound = ExtResource("snd_alert_a")
+attack_sound = ExtResource("snd_attack_a")
+bite_hit_sound = ExtResource("snd_bite_hit_a")
+hit_sound = ExtResource("snd_hit_a")
+death_sound = ExtResource("snd_death_a")
+step_sound = ExtResource("snd_step_a")
+idle_sound = ExtResource("snd_idle_a")
+idle_sound_every = Vector2(9, 24)

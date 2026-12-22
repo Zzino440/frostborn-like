@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_bed.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_01.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_02.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_03.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_04.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_01.ogg" id="7"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_02.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_03.ogg" id="9"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_04.ogg" id="10"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_05.ogg" id="11"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_06.ogg" id="12"]
+
+[node name="AmbientSound" type="Node"]
+script = ExtResource("1")
+bed = ExtResource("2")
+bed_volume_db = -4.0
+gusts = Array[AudioStream]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])
+gust_pause = Vector2(14, 32)
+birds = Array[AudioStream]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12")])
+bird_pause = Vector2(5, 14)
+bird_repeat_chance = 0.3
