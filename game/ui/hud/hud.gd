@@ -135,6 +135,8 @@ func _show_health(health: float, max_health: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if get_tree().has_group(&"overlay"):       # porta ad anelli, scelta fra i piani: tocchi e tasti sono di quella vista
+		return
 	if _is_tap(event) and _player and not _build.visible:
 		_pick_target(event.position)
 		return

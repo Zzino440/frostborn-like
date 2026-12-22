@@ -16,6 +16,7 @@ var _closed := false
 
 
 func _ready() -> void:
+	add_to_group(&"overlay")
 	%Close.pressed.connect(close)
 
 
@@ -34,6 +35,7 @@ func open(door: RingDoor, player: Node3D) -> void:
 	if _hud:
 		_hud.hide()
 	door.opened.connect(close)
+	Health.of(player).died.connect(close)
 	for i in 3:
 		var slot := _slots.get_child(i)
 		slot.get_node(^"Name").text = RING_NAMES[i]
@@ -46,10 +48,9 @@ func _exit_tree() -> void:
 	close()
 
 
-## Indietro del telefono: come il pulsante di chiusura.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		close()
+## Tasto Indietro del telefono (main): come il pulsante di chiusura.
+func go_back() -> void:
+	close()
 
 
 func close() -> void:
