@@ -174,6 +174,8 @@ func _ready() -> void:
 
 	_setup_animations(model)
 	_add_xray(model)
+	if body.underwear:
+		set_wear(body.underwear.slot, null)
 
 
 ## Velocità orizzontale in m/s: sceglie e fonde fermo, camminata e corsa.
@@ -309,6 +311,8 @@ func set_wear(slot: int, item: ItemData) -> void:
 		mesh.queue_free()
 	_wear.erase(slot)
 	_wear_hides.erase(slot)
+	if not item and body.underwear and slot == body.underwear.slot:
+		item = body.underwear
 	var scene: PackedScene = (item.wear_female if body.female else item.wear_male) if item else null
 	if scene:
 		_wear[slot] = _attach(scene)

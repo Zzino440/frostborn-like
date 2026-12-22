@@ -1,0 +1,5 @@
+char_underwear_linen — brache di lino di base (2026-12-22)
+Cosa: quello che il PG porta sulle gambe quando non indossa niente (BodyProfile.underwear): non è mai nudo.
+Forma: mesh, normali e ORM delle braghe `wear_trousers_warden_male_model_v03` (scena ereditata, nessun modello nuovo).
+Colore: ricavato dal colore di quelle braghe con uno script (tinta lino, trama e macchie dal rumore), 512x512.
+Stato: fatto in autonomia, da approvare.

@@ -7,7 +7,7 @@ Visione d'insieme del gioco e indice dei documenti di dettaglio. Si aggiorna qua
 - Survival fantasy nordico (vichingo) per mobile, camera isometrica dall'alto, Godot 4.7 (renderer Mobile).
 - Si crea il personaggio, si parte da una **base** che si rende propria, si esce a esplorare **zone** generate ogni volta diverse per raccogliere risorse, loot e affrontare mostri, si torna alla base.
 - Single player (per ora).
-- **Aggancio scelto (2026-12-18): l'inverno che avanza**, accanto alla promessa «gratuito, niente grind, niente pay-to-win» (acquisti solo estetici) → `TODO.md` → «Aggancio del gioco».
+- **Aggancio: farsi un nome** (dal 2026-12-22: la spina è la progressione, non l'inverno) → [progression.md](progression.md), accanto alla promessa «gratuito, niente grind, niente pay-to-win» (acquisti solo estetici) → `TODO.md` → «Aggancio del gioco».
 - Ispirazione: la **struttura di gioco** di Frostborn (base persistente, zone che si azzerano, loot sparso e dungeon). Solo le meccaniche: nomi, personaggi, grafica e musica sono nostri.
 
 ## Flusso di gioco
@@ -20,6 +20,9 @@ Creazione PG ──► Base (prima mappa)
                   │  scegli un luogo
                   ▼
                Zona (generata) ──► nebbia ai bordi ──► Mappa del mondo ──► Base o altra zona
+                  │  chi porta il sigillo
+                  ▼
+               Tumulo (stanze a caso, il re in fondo) ──► una terra nuova sulla mappa
 ```
 
 ## Cosa resta e cosa si azzera
@@ -55,6 +58,8 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 
 | Documento | Di cosa parla |
 |---|---|
+| [progression.md](progression.md) | **la spina**: aggancio, livelli, equipaggiamento e Forza, focolare, terre, rune, galdr, obiettivi, storia |
+| [dungeon.md](dungeon.md) | i tumuli dei re: giro, stanze, re, ricompense, tumulo senza fondo |
 | [world.md](world.md) | base, zone, generazione, reset, nebbia, mappa del mondo |
 | [gameplay.md](gameplay.md) | loot, dungeon, mostri, sopravvivenza, crafting, progressione |
 | [balance.md](balance.md) | economia: prezzi delle risorse, costi, tempi delle stazioni, durabilità, traguardi del ritmo |

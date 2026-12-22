@@ -5,6 +5,7 @@ extends Resource
 
 @export var scene: PackedScene         ## modello importato col retarget sul profilo umanoide di Godot
 @export var female := false            ## quale mesh dei vestiti indossa (ItemData.wear_male / wear_female)
+@export var underwear: ItemData        ## cosa porta quando nel suo slot non c'è niente (brache di lino): il PG non è mai nudo
 
 @export_group("Animazioni di base")
 ## Fermo, camminata e corsa (tools/godot/bake_locomotion.gd) e variazioni del fermo, suonate ogni tanto sopra `idle`

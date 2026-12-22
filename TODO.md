@@ -2,18 +2,16 @@
 
 Idee e lavori rimandati. Lo stato del lavoro corrente sta in `CLAUDE.md` → "Stato del lavoro".
 
-## ❄ Aggancio del gioco: l'inverno che avanza (scelto il 2026-12-18) — leggere prima di parlare di direzione, mercato, pressione o progressione
+## Aggancio del gioco: farsi un nome (dal 2026-12-22) — leggere prima di parlare di direzione, mercato o progressione
 
-Dalla sessione sull'aggancio con l'utente (2026-12-18). Il gioco sarà **gratuito con acquisti solo estetici e permanenti**, alternativa ai survival mobile che spennano: promessa «niente grind, niente pay-to-win». È una promessa in negativo (dice cosa non fa e non si vede in un video), quindi serve un aggancio in positivo, visibile e raccontabile. Quello scelto:
+Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «niente grind, niente pay-to-win» (sessione con l'utente del 2026-12-18). Serviva anche un aggancio in positivo. Il 2026-12-18 era stato scelto «l'inverno che avanza»; il 2026-12-22 l'utente ha corretto: «è importante soprattutto **la progressione in sé**, non la cosa dell'inverno». Quindi:
 
-- [ ] **L'inverno che avanza.** Il mondo ha cicli di stagioni: l'inverno chiude o indurisce le zone (freddo, più lupi, bottino migliore) e la base va preparata prima che arrivi (legna, focolare, scorte).
-  - **Perché:** è la «pressione» che manca (roadmap passo 5); dà a ogni sessione da 15–20 min un obiettivo naturale; sostituisce il grind con un ciclo che genera varietà da solo (giusto per uno sviluppatore solo, senza contenuti a ritmo da studio); si vede: neve che sale sul plastico della mappa del mondo, base innevata; il tema sta col gioco.
-  - **Costo:** un sistema nuovo, ma riusa zone e asset (varianti innevate di terreno, pini, rocce).
-  - **Prossimo passo:** grill del sistema (`godot-prompter:godot-grill`): durata del ciclo (tempo di gioco o reale), cosa cambia in ogni zona d'inverno, freddo e calore del PG, cosa succede alla base, legame con `docs/balance.md` (ritmo medio, scarsità per zona).
-- Da decidere ancora (domande della stessa sessione, non risposte): **single player e offline** come punto di forza dichiarato («nessuno ti distrugge la base») o co-op tra amici più avanti; **pietre runiche** (progressione per scoperta) come seconda fase dopo l'inverno; villaggio che cresce (abitanti che lavorano le stazioni) scartato per ora: il più caro da fare da soli.
-- **Grind onesto** (2026-12-18): il grind resta, ma non gonfiando le quantità (costi di prima confermati dopo due prove: troppo); cresce con i contenuti nuovi; banco e fucina più impegnativi in un altro modo, da decidere; mai un muro e sempre con uno scopo; ogni contenuto si tara su questo → `docs/balance.md` → «Principio: grind onesto». L'inverno è lo scopo naturale del grind (prepararsi).
-- [ ] **Da pensare: eventi sulle mappe** (appunto dell'utente del 2026-12-19, niente di deciso). Eventi che cambiano una mappa per un po': la rendono più difficile, cambiano il terreno o portano condizioni atmosferiche strane (bufere, nebbia fitta, gelo improvviso…). Da valutare insieme all'inverno che avanza (eventi come parte del ciclo delle stagioni o come sistema a sé) e alle regole di `docs/balance.md`.
-- Nome: «frostborn-like» è solo il nome di lavoro, il gioco avrà un nome suo (detto dall'utente il 2026-12-18).
+- [ ] **La spina è la progressione**: «Ti sei svegliato senza nome. Fattene uno»: livelli e rune, equipaggiamento a gradini con la Forza, focolare che cresce, terre che si aprono abbattendo i re dei tumuli. Progettata e costruita da Claude in autonomia nella notte del 2026-12-22 (branch `claude/bold-albattani-rl7exd`) → `docs/progression.md`, `docs/dungeon.md`. **Da confermare con l'utente dopo averla giocata**: storia, nomi dei re, ritmo.
+- L'inverno resta contorno: una nevicata ogni tanto, niente si blocca → `docs/progression.md` → «Le stagioni, contorno».
+- Da decidere ancora (domande del 2026-12-18, non risposte): **single player e offline** come punto di forza dichiarato («nessuno ti distrugge la base») o co-op tra amici più avanti; villaggio che cresce (abitanti che lavorano le stazioni) scartato per ora: il più caro da fare da soli.
+- **Grind onesto** (2026-12-18): il grind resta, ma non gonfiando le quantità; cresce con i contenuti nuovi; mai un muro e sempre con uno scopo; ogni contenuto si tara su questo → `docs/balance.md` → «Principio: grind onesto».
+- [ ] **Da pensare: eventi sulle mappe** (appunto dell'utente del 2026-12-19): eventi che cambiano una mappa per un po' (bufere, nebbia fitta, gelo improvviso…). Primi eventi piccoli fatti nella notte del 2026-12-22 (`game/world/zones/finds/`); quelli che cambiano il tempo restano da decidere.
+- Nome: «frostborn-like» è solo il nome di lavoro, il gioco avrà un nome suo (detto dall'utente il 2026-12-18). Nella schermata iniziale c'è un titolo provvisorio.
 
 ## Urgente
 
