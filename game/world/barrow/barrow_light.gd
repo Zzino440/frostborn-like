@@ -314,7 +314,7 @@ class Bake:
 		for shaft in room.shafts:
 			_shine(shaft)
 		for glim in room.glims:                # i lumini hanno un colore loro: stanno nello stesso canale della luna, col meno
-			_shine(Vector4(glim.x, glim.z, 1.0 + glim.w * 0.7, -glim.w))
+			_shine(Vector4(glim.x, glim.z, 1.3 + glim.w * 0.9, -glim.w * 1.1))
 		for fire in _fires:
 			_add(Vector3(fire.x, fire.y, fire.z), fire.w)
 		draw()

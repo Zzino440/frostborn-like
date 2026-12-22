@@ -57,6 +57,7 @@ var body := StaticBody3D.new()
 
 var _cover: MeshInstance3D             ## tetto di roccia sulla stanza nascosta
 var _covered := false
+var _drains := 0
 var _waking: Tween
 var _tool := SurfaceTool.new()
 var _iron := SurfaceTool.new()
@@ -132,7 +133,7 @@ func add_piece(piece: String, where: Vector3, turn := 0.0, iron := false, size :
 	var mesh := BarrowKit.mesh(piece)
 	if piece.begins_with("pillar"):
 		mesh = _pinned(mesh, Vector2(where.x, where.z))
-	elif piece == "coals" and not BarrowKit.is_prop(piece):
+	elif piece == "coals":
 		mesh = _hot(mesh)
 	(_iron if iron else _prop if BarrowKit.is_prop(piece) else _tool).append_from(mesh, 0, Transform3D(basis_turned, where))
 
@@ -150,16 +151,9 @@ func _pinned(mesh: Mesh, where: Vector2) -> ArrayMesh:
 	return out
 
 
-## Le braci dei bracieri: accese da sé (UV.x nello shader della pietra).
+## Il carbone dei bracieri: nero da spento, si arrossa con la luce del suo fuoco (UV2 nello shader della pietra).
 func _hot(mesh: Mesh) -> ArrayMesh:
-	var arrays := mesh.surface_get_arrays(0)
-	var heat := PackedVector2Array()
-	heat.resize(arrays[Mesh.ARRAY_VERTEX].size())
-	heat.fill(Vector2(1.0, 0.0))
-	arrays[Mesh.ARRAY_TEX_UV] = heat
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return out
+	return _pinned(mesh, Vector2(-1000.0, 0.0))
 
 
 ## Un fuoco: fiamma, alone, braci e punto luce. Con `power` 0 è spento e aspetta `light_flame` (o chi gli cambia la forza a mano).
@@ -322,13 +316,16 @@ func _cap(cell: Vector2i) -> void:
 func _floor(cell: Vector2i) -> void:
 	var name := "floor_%d" % _rng.randi_range(0, 3)
 	var other := _other(BarrowKit.look.floors)
-	if other and cells[cell] in ".SNog":
+	if other and cells[cell] in ".og" and (other != "floor_drain" or _drains < 1):
 		name = other
+		_drains += 1 if other == "floor_drain" else 0
 	add_piece(name, at(cell), 90.0 * _rng.randi_range(0, 3))
 	if name == "floor_pool":
 		add_piece("ice_sheet" if BarrowKit.look.glitter > 0.5 else "puddle", at(cell) + Vector3.DOWN * 0.07)
 	elif name == "floor_ember":
 		add_piece("ember_cracks", at(cell))
+	elif name == "floor_drain":
+		add_piece("floor_bars", at(cell), 0.0, true)
 
 
 ## La roccia che chiude gli angoli, dove due muri lasciano un buco dietro.

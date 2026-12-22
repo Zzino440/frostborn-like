@@ -69,9 +69,10 @@ func _run() -> void:
 		if asked.has("bench"):             # tempo medio di un fotogramma col renderer del momento (senza limite di FPS)
 			Engine.max_fps = 0
 			var begun := Time.get_ticks_usec()
+			var work := _cpu()
 			for n in 24:
 				await process_frame
-			print("TEMPO %s: %.1f ms a fotogramma" % [called, (Time.get_ticks_usec() - begun) / 24000.0])
+			print("TEMPO %s: %.0f ms a fotogramma, %.0f ms di CPU" % [called, (Time.get_ticks_usec() - begun) / 24000.0, (_cpu() - work) / 24.0])
 		print("FOTO %s: %d draw call, %d primitive" % [file.get_file(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()
@@ -90,3 +91,12 @@ func _spot(room) -> Vector3:
 		if room.cells[cell] == "." and (best == Vector2i.ZERO or Vector2(cell).distance_to(want) < Vector2(best).distance_to(want)):
 			best = cell
 	return room.at(best)
+
+
+## Millisecondi di CPU spesi finora da questo processo, tutti i fili (Linux): col renderer software è il costo del disegno, e non
+## cambia se la macchina sta facendo altro.
+func _cpu() -> float:
+	var out: Array = []
+	OS.execute("cat", ["/proc/%d/stat" % OS.get_process_id()], out)
+	var parts: PackedStringArray = String(out[0]).get_slice(") ", 1).split(" ")
+	return (int(parts[11]) + int(parts[12])) * 10.0

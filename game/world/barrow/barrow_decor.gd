@@ -20,7 +20,7 @@ const PIECES: Dictionary[StringName, Array] = {
 	&"carved_post": [Where.CORNER, 0.4, 0.3, 3, false],
 	&"coffin_closed": [Where.WALL, 0.55, 0.7, 2, false],
 	&"coffin_open": [Where.WALL, 0.7, 0.7, 1, false],
-	&"chain_lamp": [Where.HANGING, 0.0, 0.0, 2, true],
+	&"chain_lamp": [Where.HANGING, 0.0, 0.0, 1, true],
 	&"banner": [Where.ON_WALL, 0.02, 0.0, 3, false],
 	&"antlers": [Where.ON_WALL, 0.02, 0.0, 3, false],
 	&"icicles": [Where.ON_WALL, 0.0, 0.0, 7, false],
@@ -46,7 +46,7 @@ const PIECES: Dictionary[StringName, Array] = {
 const DIAGONAL: Array[StringName] = [&"cobweb"]     ## nascono nello spigolo a nord-ovest: si girano con l'angolo
 const LIGHTS: Dictionary[StringName, Array] = {     ## pezzo → [altezza della fiammella, forza, grandezza]
 	&"candles": [0.36, 0.8, 0.2],
-	&"chain_lamp": [2.02, 1.3, 0.34],
+	&"chain_lamp": [2.02, 0.8, 0.34],
 	&"crucible": [0.62, 0.8, 0.26],
 	&"offering_table": [1.05, 0.55, 0.16],
 	&"slag_heap": [0.2, 0.45, 0.0],

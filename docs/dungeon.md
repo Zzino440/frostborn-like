@@ -60,15 +60,24 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 - **Una stanza è un testo**: `game/world/barrow/rooms/room_*.tscn` porta solo `plan`, un carattere = 2 m, nord in alto (legenda in testa a `barrow_room.gd`). `build` cuce i pezzi del kit in due mesh, mette collisioni, torce e segnaposti; `barrow.gd` li riempie. Stanza nuova: un file nuovo, poi nel mazzo di `data/barrows/barrow_*.tres`; `test_barrow.gd` controlla che si arrivi dappertutto.
 - **Tutto viene da un numero** (`Barrow.seed_value`): lo stesso numero rifà la stessa discesa.
 - **Il kit** (`assets/environment/barrow/barrow_kit_model_v01.glb`, 48 pezzi, 22.678 tris) nasce da `tools/blender/make_barrow_kit.py`; segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`. Nei colori dei vertici: luce nella fessura, tinta del blocco, terra, e come si comporta davanti al PG.
-- **La luce** sta nello shader della pietra (`barrow_stone.gdshader`): otto torce passate dalla mappa, un alone attorno al PG, e i muri fra la camera e il PG che si abbassano da soli. Preset «E · tumulo» in `ambience.gd`.
+- **La luce** è cotta quando si monta il tumulo e letta dallo shader della pietra (`barrow_stone.gdshader`): vedi «Come è fatta la luce». I muri fra la camera e il PG si abbassano da soli. Preset «E · tumulo» in `ambience.gd`.
 - **Aspetto di un tumulo** (`BarrowData` → Aspetto): due tinte di pietra e il colore del fuoco; `BarrowKit.dress` le mette nei materiali prima di montare le stanze.
-- **Ossa**: fino a tre mucchi per stanza lungo i muri (il modello delle rovine, un `MultiMesh`), mai accanto a trappole e porte (`KEEP_CLEAR`).
-- **Luci vere**: due che seguono il PG e il fuoco più vicino, più una nella sala quando sale il baule del re (`BarrowKit.lamp`, senza ombre).
+- **Arredo** (`barrow_decor.gd`): lungo i muri e negli angoli, da una lista pesata per tumulo (`BarrowData.dressing`, quantità `clutter`), con un caso suo che non sposta nemici e bottino. Mai su trappole, porte, bottino, steli, arrivo e corsia centrale; senza collisioni; cucito nelle mesh della stanza. Pavimenti e muri diversi ogni tanto: `floors` e `walls`. Un pezzo che manca nel kit si salta (`BarrowKit.has_piece`).
+- **Luci vere**: due, senza ombre, solo per chi cammina (PG e nemici), prese dalla luce cotta e dal fuoco più vicino; più una nella sala quando sale il baule del re (`BarrowKit.lamp`).
 - **Tornare indietro**: si può fino alla scala; restano accese la stanza in cui si è, quella prima e quella dopo se è aperta (le altre non hanno nemmeno il pavimento).
 - **Nessuno fuori portata**: la grata aspetta che cadano tutti, quindi chi dorme in una nicchia esce solo verso la stanza (mai verso la porta) e chi finisce oltre i muri torna al suo posto (`Barrow._call_back_strays`, `BarrowRoom.holds`).
 - **Minimappa**: la pianta delle stanze viste (`Barrow.floor_plan`), niente ripresa dall'alto.
 - **Trappole**: `BarrowTrap` e figli; **porta ad anelli**: `RingDoor` + `game/ui/barrow/ring_door_view.tscn`; **senza fondo**: `BarrowDepths`; **sigilli e porte aperte**: `BarrowLog`; **prove**: `BarrowTrials`.
 - Si vedono e vivono solo la stanza in cui si è, quella prima e quella dopo se è aperta: 70–105 draw call con l'HUD, 80–310 mila primitive.
+
+## Come è fatta la luce (2026-12-22)
+- **Cotta in due mappe viste dall'alto** (`barrow_light.gd`, 0,5 m per punto, un compito per stanza sui fili di lavoro): nella prima quanta luce arriva in basso e sui muri, l'ombra d'angolo e quanto si vede; nella seconda da che parte viene, luna, candele e umido. Torce e candele quindi non costano niente per fotogramma, quante che siano. Montare un tumulo passa da circa 155 a 295 ms (PC, senza finestra).
+- **Fuochi vivi**: al massimo tre alla volta (trappole, bracieri mentre prendono); un braciere acceso entra poi nella mappa.
+- **Porte**: `room.dim()` la lascia al buio, `room.light_up_from(punto, secondi)` accende la stanza a onda dal punto (la porta) in fuori, fiamme comprese. La stanza deve essere accesa (non `PROCESS_MODE_DISABLED`), se no l'onda aspetta.
+- **Aria** (`barrow_air.gd` e `.gdshader`): fiamme, aloni, scintille, polvere, gocce, neve e raggi di luna in una sola draw call per stanza, mossi dallo shader; stanza nascosta = costo zero. Bruma bassa, umido, muschio, fuliggine, brina e luccichii stanno nello shader della pietra, senza strati trasparenti.
+- **Aspetto di ogni tumulo**: gruppo «Aspetto» di `BarrowData` (`data/barrows/`, `data/crypts/`): Cacciatore terra, radici e luna; Fabbro fuliggine, crepe di brace e scintille; Gelido ghiaccio e brina; Senza Nome acqua nera e candele.
+- **Ombre a terra**: macchie morbide sotto chi cammina, orientate dal fuoco (una draw call). Le ombre del sole nei tumuli sono spente.
+- Foto e misure: `tools/godot/barrow_shot.gd` (`--dawn` stanza che si accende, `--bench` tempo di un fotogramma). Prova: `test_barrow_light.gd`. Numeri: `docs/optimization.md` → «Tumuli».
 
 ## Cripte (2026-12-22)
 
@@ -87,7 +96,7 @@ Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto 
 | Chiave | sigilli dai nemici forti, tre poi uno | ogni uscita ha un bersaglio, nessuna attesa | chiave a tempo, moneta |
 | Enigmi | uno a tumulo, 20–40 s, risposta sempre visibile | respiro fra due combattimenti, giocabile col pollice | enigmi lunghi o a tempo |
 | Uscita | scorciatoia dalla sala del re | non si rifà la strada a vuoto | tornare indietro a piedi |
-| Luce | torce e bracieri dentro gli shader, due luci vere che seguono il PG, una sul baule del re | il telefono | luci vere per ogni torcia |
+| Luce | torce e bracieri cotti in due mappe lette dallo shader, due luci vere per chi cammina, una sul baule del re | il telefono | luci vere per ogni torcia |
 
 ## Da decidere con l'utente
 
