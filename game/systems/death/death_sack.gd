@@ -5,8 +5,11 @@ extends Node3D
 
 signal content_changed(items: Array)     ## contenuto rimasto, come nel salvataggio; vuoto = sparisce
 
+const SHOWN := 42                        ## caselle che stanno nel pannello Bottino (6 righe da 7)
+
 var title := ""                          ## nome in testa al pannello Bottino
 var _loot := LootContainer.new()
+var _below: Array = []                   ## quello che nel pannello non ci sta: sale quando le caselle sono vuote
 
 
 func _init() -> void:
@@ -16,14 +19,25 @@ func _init() -> void:
 ## Da chiamare dopo l'ingresso nell'albero. Le caselle sono quante servono: più morti sommate non perdono niente.
 func fill(items: Array) -> void:
 	_loot.own = true
-	_loot.inventory.grow_to(items.size())
-	for entry: Variant in items:
-		var slot := LootContainer.read_slot(entry)
-		if slot:
-			_loot.inventory.add_from(slot)   # pile a metà di morti diverse: si uniscono
+	_below = items
+	_lift()
 	_loot.changed.connect(_on_changed)
 	_loot.emptied.connect(_vanish)
 	add_to_group(LootContainer.GROUP)
+
+
+## Mette nelle caselle quello che sta sotto, finché ce ne sono.
+func _lift() -> void:
+	_loot.inventory.grow_to(mini(_below.size(), SHOWN))
+	var left := []
+	for entry: Variant in _below:
+		var slot := LootContainer.read_slot(entry)
+		if not slot:
+			continue
+		slot.quantity -= _loot.inventory.add_from(slot)   # pile a metà di morti diverse: si uniscono
+		if slot.quantity > 0:
+			left.append(slot.to_save())
+	_below = left
 
 
 ## Si posa sul terreno in `at` (al chiuso: all'altezza data). `falling` = cade adesso, accanto al corpo.
@@ -42,7 +56,9 @@ func stand(map: Node3D, at: Vector3, falling := false) -> void:
 
 
 func _on_changed() -> void:
-	content_changed.emit(_loot.to_save().filter(func(entry: Variant) -> bool: return entry != null))
+	if _loot.is_empty() and not _below.is_empty():
+		_lift()
+	content_changed.emit(_loot.to_save().filter(func(entry: Variant) -> bool: return entry != null) + _below)
 
 
 func _vanish() -> void:

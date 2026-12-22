@@ -126,6 +126,20 @@ func _run() -> void:
 	_check(not _sacks.has(base), "il sacchetto a terra non è un sacco della morte")
 	_check(_saved(String(base.id) + ":terra") != null, "nella base resta: è nel salvataggio")
 
+	# Più roba di quante caselle mostri il pannello (42): il resto sale quando sono vuote
+	var big: DeathSack = load("res://game/systems/death/death_sack.tscn").instantiate()
+	_main.map.add_child(big)
+	var axe: ItemData = load("res://data/items/tools/tool_axe_base.tres")
+	big.fill(range(45).map(func(_i: int) -> Array: return [axe.resource_path, 1, 0.0]))
+	var big_loot: LootContainer = big.get_node(^"Loot")
+	var shown := big_loot.inventory.slots.size()
+	var got := 0
+	for i in 4:
+		_player.inventory.clear()
+		big_loot.take_all(_player)
+		got += _player.inventory.get_item_count(axe)
+	_check(shown == 42 and got == 45 and not big.is_in_group(LootContainer.GROUP), "un sacco enorme si svuota tutto (%d caselle, %d pezzi)" % [shown, got])
+
 	# 7. Partita nuova: nessun sacco
 	save.wipe()
 	_check(not _sacks.has(pine), "partita nuova: niente sacchi")
