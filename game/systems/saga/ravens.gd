@@ -82,13 +82,11 @@ func refill(most: int) -> void:
 func swap(request: ObjectiveData) -> bool:
 	if not can_swap or not request.id in active:
 		return false
+	var next := _pick()
+	if not next:                                 # non c'è altro da chiedere: resta quella, col suo conto
+		return false
 	var at := active.find(request.id)
 	_forget(request)
-	var next := _pick()
-	if not next:                                 # non c'è altro da chiedere: resta quella
-		active.insert(at, request.id)
-		_past.erase(request.id)
-		return false
 	can_swap = false
 	active.insert(at, next.id)
 	_base[next.id] = Saga.tally(next.event, next.target)
@@ -123,11 +121,13 @@ func is_possible(request: ObjectiveData) -> bool:
 
 
 ## La prossima da portare: a caso tra le possibili più nuove (dell'anello di adesso o di quello prima), le già viste per ultime.
+## Caduti tutti i re restano quelle dell'ultimo anello: dopo il finale i corvi continuano a venire.
 func _pick() -> ObjectiveData:
 	var fresh: Array[ObjectiveData] = []
 	var oldest: ObjectiveData = null
+	var newest_ring: int = _all.back().chapter
 	for request in _all:
-		if request.id in active or request.chapter < Progress.kings.size() - 1 or not is_possible(request) \
+		if request.id in active or request.chapter < mini(Progress.kings.size() - 1, newest_ring) or not is_possible(request) \
 				or active.any(func(id: StringName) -> bool: return _find(id).event == request.event and _find(id).target == request.target):
 			continue
 		if not request.id in _past:

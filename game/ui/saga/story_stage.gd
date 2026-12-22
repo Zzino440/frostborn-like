@@ -32,6 +32,7 @@ var _tapped := false
 var _skipped := false
 var _on := false                                ## un cartello copre lo schermo
 var _paused_here := false
+var _asking := false                            ## si sta già chiedendo il nome
 var _lines: Array[String] = []                  ## sussurri in coda
 var _whispering := false
 
@@ -84,8 +85,12 @@ func fall_of_the_nameless() -> void:
 	Saga.tell(&"home_named")
 
 
-## Le ultime parole di Ásta sopra il silenzio, poi il nome.
+## Le ultime parole di Ásta sopra il silenzio, poi il nome. Una volta sola, anche se lo chiedono insieme la caduta del re e il
+## risveglio a casa di chi è caduto con lui.
 func ask_who_you_are() -> void:
+	if _asking or Saga.ending != Saga.Ending.NONE:
+		return
+	_asking = true
 	var music := AudioServer.get_bus_index(&"Music")
 	var was_mute := AudioServer.is_bus_mute(music)
 	AudioServer.set_bus_mute(music, true)
@@ -96,10 +101,14 @@ func ask_who_you_are() -> void:
 	AudioServer.set_bus_mute(music, was_mute)
 	await _show({caption = "Inciso sulla pietra davanti a casa", text = Saga.hero_name, big = true})
 	await _close(1.0)
+	_asking = false
 
 
 ## Tornati a casa col nome: la saga intera, strofa per strofa, e l'invito a scendere ancora.
 func sing() -> void:
+	await calm()
+	if Saga.ending != Saga.Ending.NAMED:
+		return
 	_open(1.0, true)
 	for data in Saga.chapters():
 		if _skipped:
@@ -116,6 +125,17 @@ func sing() -> void:
 
 
 # --- cartelli -------------------------------------------------------------
+
+## Aspetta che si veda il gioco: niente caricamento, cartello o pannello (la schermata della morte) davanti.
+func calm() -> void:
+	while _hidden():
+		await get_tree().create_timer(0.3).timeout
+
+
+## Partita nuova o ricaricata: i sussurri in coda erano di quella di prima.
+func forget() -> void:
+	_lines.clear()
+
 
 ## Copre lo schermo e ferma il mondo. `skippable` = col pulsante «Salta».
 func _open(darkness: float, skippable: bool) -> void:
@@ -159,8 +179,9 @@ func _show(card: Dictionary) -> void:
 	%Caption.text = card.get("caption", "")
 	%Caption.visible = %Caption.text != ""
 	%Emblem.visible = card.get("emblem", false)
-	%Words.text = card.text
-	%Words.add_theme_font_size_override(&"font_size", 96 if card.get("big", false) else 34)
+	var letters := 96 if card.get("big", false) else 34
+	%Words.text = _balanced(card.text, %Words, letters, %Card.size.x)
+	%Words.add_theme_font_size_override(&"font_size", letters)
 	%Words.add_theme_color_override(&"font_color", Color("8fd6f2") if card.get("big", false) else Color("ece4d2"))
 	var waits: bool = not card.has("seconds")
 	%Hint.text = card.get("hint", "")
@@ -182,6 +203,22 @@ func _show(card: Dictionary) -> void:
 	var out := create_tween()
 	out.tween_property(%Card, ^"modulate:a", 0.0, FADE * 0.7)
 	await out.finished
+
+
+## Una riga più larga di `most` si spezza a metà, sullo spazio più vicino: mai una parola sola a capo.
+func _balanced(text: String, label: Label, letters: int, most: float) -> String:
+	var font := label.get_theme_font(&"font")
+	var out := PackedStringArray()
+	for line in text.split("\n"):
+		if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > most:
+			var middle := line.length() / 2
+			var before := line.rfind(" ", middle)
+			var after := line.find(" ", middle)
+			var cut := after if before < 0 or (after >= 0 and after - middle < middle - before) else before
+			if cut > 0:
+				line = line.left(cut) + "\n" + line.substr(cut + 1)
+		out.append(line)
+	return "\n".join(out)
 
 
 ## Fino al tocco, a «Salta» o a `seconds`.
@@ -218,10 +255,14 @@ func _skip() -> void:
 	_skipped = true
 
 
-## Il tasto Indietro del telefono salta il cartello, come «Salta».
+## Il tasto Indietro del telefono salta il cartello, come «Salta»; dove non si salta va avanti, come un tocco.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _on and %Skip.visible:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not _on:
+		return
+	if %Skip.visible:
 		_skip()
+	elif not %NameBox.visible:
+		_tapped = true
 
 
 # --- il nome --------------------------------------------------------------
@@ -295,17 +336,28 @@ func _next_whisper() -> void:
 	if _whispering or _lines.is_empty():
 		return
 	_whispering = true
-	while _hidden():
-		await get_tree().create_timer(0.3).timeout
-	var line: String = _lines.pop_front()
-	%WhisperText.text = line
-	var tween := create_tween()
-	tween.tween_property(%Whisper, ^"modulate:a", 1.0, WHISPER_FADE)
-	tween.tween_interval(maxf(3.6, line.length() * 0.062))
-	tween.tween_property(%Whisper, ^"modulate:a", 0.0, WHISPER_FADE)
-	await tween.finished
+	await calm()
+	var line: String = "" if _lines.is_empty() else _lines.pop_front()
+	%WhisperText.text = _balanced(line, %WhisperText, %WhisperText.get_theme_font_size(&"font_size"), %WhisperText.size.x)
+	var left := maxf(3.6, line.length() * 0.062) if line else 0.0
+	while left > 0.0:                             # un pannello sopra (il dono del re, il bottino): sparisce e torna dopo
+		await _fade_whisper(1.0)
+		while left > 0.0 and not _hidden():
+			await get_tree().create_timer(0.1).timeout
+			left -= 0.1
+		if left > 0.0:
+			%Whisper.modulate.a = 0.0
+			await calm()
+			left = maxf(left, 2.5)
+	await _fade_whisper(0.0)
 	_whispering = false
 	_next_whisper()
+
+
+func _fade_whisper(alpha: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(%Whisper, ^"modulate:a", alpha, WHISPER_FADE)
+	await tween.finished
 
 
 ## Sotto un cartello, un pannello o il caricamento un sussurro non si leggerebbe.

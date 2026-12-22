@@ -193,7 +193,8 @@ func _known(objective: ObjectiveData) -> bool:
 		&"built":
 			return Catalog.piece(objective.target) != null
 		&"place":
-			return Catalog.place(objective.target).is_open()
+			var place := Catalog.place(objective.target)
+			return place != null and place.is_open()
 		&"king":
 			return Catalog.places().any(func(place: PlaceData) -> bool: return place.king == objective.target and place.is_open())
 	return true
@@ -287,6 +288,7 @@ func _on_happened(what: StringName, target: StringName) -> void:
 
 func _on_place_entered(place: PlaceData) -> void:
 	_floors = 0
+	_watch_bag()                                 # premi in attesa da prima di aver chiuso il gioco
 	note(&"place", place.id)
 	if place.id == HOME:
 		_at_home()
@@ -300,6 +302,7 @@ func _at_home() -> void:
 		started = true
 		stage.prologue()
 	elif Progress.has_beaten(LAST_KING) and ending == Ending.NONE:
+		await stage.calm()
 		await stage.ask_who_you_are()
 		stage.sing()
 	elif ending == Ending.NAMED:
@@ -318,8 +321,16 @@ func give(rewards: Dictionary) -> void:
 		if left > 0:
 			_owed[item.resource_path] = int(_owed.get(item.resource_path, 0)) + left
 			GameEvents.notice.emit(item.icon, "Zaino pieno", "%s ×%d ti aspetta: libera una casella" % [item.display_name, left])
-	if player and not player.inventory.changed.is_connected(_give_owed):
-		player.inventory.changed.connect(_give_owed, CONNECT_DEFERRED)
+	_watch_bag()
+
+
+## I premi rimasti fuori si riprovano a ogni cambiamento dello zaino, e subito.
+func _watch_bag() -> void:
+	var player := get_tree().get_first_node_in_group(&"player")
+	if not player or _owed.is_empty() or player.inventory.changed.is_connected(_give_owed):
+		return
+	player.inventory.changed.connect(_give_owed, CONNECT_DEFERRED)
+	_give_owed.call_deferred()
 
 
 func _give_owed() -> void:
@@ -533,6 +544,8 @@ func _load(saved: Dictionary) -> void:
 	hero_name = str(saved.get("hero_name", ""))
 	ending = clampi(int(saved.get("ending", Ending.NONE)), Ending.NONE, Ending.SUNG) as Ending
 	started = bool(saved.get("started", false))
+	if stage:
+		stage.forget()
 	_owed = {}
 	var saved_owed: Variant = saved.get("owed")
 	if saved_owed is Dictionary:

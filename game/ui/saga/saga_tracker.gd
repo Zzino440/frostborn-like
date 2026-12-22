@@ -9,6 +9,7 @@ const KING_ICON := preload("res://assets/third_party/game_icons/dungeon_gate.svg
 const ICE := Color("8fd6f2")
 const DONE_SECONDS := 1.3
 const GAP_BELOW := 8.0                          ## tra il segnalatore e la striscia degli effetti
+const HINT_MOST := 74                           ## lettere che stanno in due righe: oltre si accorcia coi puntini
 
 var _player: Node
 var _finished: Array[ObjectiveData] = []        ## da salutare, uno alla volta
@@ -104,7 +105,7 @@ func _fill(row: Control, icon: Texture2D, title: String, count: String, hint: St
 	(row.get_node(^"Text/Line/Title") as Label).text = title
 	var counter := row.get_node(^"Text/Line/Count") as Label
 	var under := row.get_node(^"Text/Hint") as Label
-	under.text = hint
+	under.text = hint if hint.length() <= HINT_MOST else hint.left(hint.rfind(" ", HINT_MOST)).rstrip(" ,:·") + "…"
 	under.visible = hint != ""
 	counter.text = count
 	var before: Array = _counts.get(row, [null, ""])
@@ -132,6 +133,8 @@ func _salute() -> void:
 			_finished.pop_front()
 		%Step.show()
 		show()
+		%Step.modulate.a = 1.0                    # quello di prima è uscito sfumando: anche questo si deve vedere
+		%Panel.position.x = 0.0
 		_fill(%Step, DONE_ICON, objective.title, "", "Fatto · +%d Fama" % objective.fame if Saga.tracker_open else "", &"done")
 		%Flash.color.a = 0.55
 		var tween := _tween(%Step)
