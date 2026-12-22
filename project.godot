@@ -26,6 +26,7 @@ Seasons="*res://game/systems/seasons/seasons.gd"
 Progress="*res://game/systems/progress/progress.gd"
 Hearth="*res://game/systems/hearth/hearth.gd"
 Saga="*res://game/systems/saga/saga.gd"
+DeathSacks="*res://game/systems/death/death_sacks.gd"
 PerfProbe="*res://game/systems/debug/perf_probe.gd"
 
 [display]

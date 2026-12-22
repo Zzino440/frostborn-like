@@ -96,7 +96,9 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Head" type="HBoxContainer" parent="Panel/Content/Body/Bag"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="Name" type="Label" parent="Panel/Content/Body/Bag/Head"]
 layout_mode = 2
@@ -111,6 +113,14 @@ layout_mode = 2
 theme_type_variation = &"DimLabel"
 horizontal_alignment = 2
 
+[node name="SortBag" type="Button" parent="Panel/Content/Body/Bag/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 44)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ChoiceButton"
+text = "Ordina"
+
 [node name="BagGrid" type="GridContainer" parent="Panel/Content/Body/Bag"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -123,13 +133,29 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="PutAll" type="Button" parent="Panel/Content/Body/Bag"]
+[node name="PutRow" type="HBoxContainer" parent="Panel/Content/Body/Bag"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PutSame" type="Button" parent="Panel/Content/Body/Bag/PutRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Solo le cose che nel baule ci sono già"
 focus_mode = 0
 theme_type_variation = &"AccentButton"
+text = "Deposita uguali"
+
+[node name="PutAll" type="Button" parent="Panel/Content/Body/Bag/PutRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
 text = "Deposita tutto"
 
 [node name="Separator" type="VSeparator" parent="Panel/Content/Body"]
@@ -141,7 +167,9 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Head" type="HBoxContainer" parent="Panel/Content/Body/Loot"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="LootTitle" type="Label" parent="Panel/Content/Body/Loot/Head"]
 unique_name_in_owner = true
@@ -157,6 +185,15 @@ layout_mode = 2
 theme_type_variation = &"DimLabel"
 text = "Tocca due volte o trascina nello Zaino"
 horizontal_alignment = 2
+
+[node name="SortLoot" type="Button" parent="Panel/Content/Body/Loot/Head"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(110, 44)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ChoiceButton"
+text = "Ordina"
 
 [node name="LootGrid" type="GridContainer" parent="Panel/Content/Body/Loot"]
 unique_name_in_owner = true
@@ -180,7 +217,7 @@ mouse_filter = 2
 
 [node name="TakeAll" type="Button" parent="Panel/Content/Body/Loot"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"AccentButton"

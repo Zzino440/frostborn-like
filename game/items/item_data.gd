@@ -83,6 +83,11 @@ func can_use() -> bool:
 	return heal > 0.0 or bag_size > 0 or thaw > 0.0 or not buffs.is_empty()
 
 
+## Arredo da piazzare nella base (Costruzione → Arredi): l'oggetto ha lo stesso id del pezzo (BuildPieceData).
+func is_furniture() -> bool:
+	return id.begins_with("build_")
+
+
 ## Si consuma con l'uso (attrezzi e armi con `durability`).
 func wears_out() -> bool:
 	return durability > 0

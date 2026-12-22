@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## HUD di gioco (bozza "Esplorazione" kit D del canvas UI, docs/ui.md): vita in alto a sinistra, joystick dinamico sulla fascia sinistra,
 ## Attacco, Raccogli, Zaino, Crafting e 5 slot rapidi in basso a destra, Impostazioni e Costruisci in alto a destra. Si aggiorna coi segnali del giocatore, mai a ogni frame.
-## Slot rapidi provvisori: i primi 5 oggetti da impugnare dello zaino, in ordine (assegnarli a mano: da fare).
+## I 5 slot rapidi stanno in quick_slots.gd: armi, cibo e cure; pressione lunga = si sceglie cosa ci sta.
 ## Pulsante contestuale (Gather): compare vicino a un nodo risorsa se l'attrezzo giusto è nello zaino, ne mostra l'icona;
 ## vicino a un contenitore (cadavere) mostra la mano;
 ## tenuto premuto ripete i colpi.
@@ -15,12 +15,10 @@ extends CanvasLayer
 ## Solo nelle build di debug: pulsante Cheat in alto e F1 (game/ui/cheat/).
 ## Minimappa in alto a destra (game/ui/minimap/), Impostazioni alla sua sinistra, Costruisci sotto.
 
-const QUICK_COUNT := 5
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
 const PANEL_KEYS := {KEY_K: &"HeroPanel", KEY_J: &"SagaPanel"}
 
 var _player: Node
-var _quick: Array[ItemSlot] = []
 const WEAR_DIR := "res://data/items/wear/"
 var _warmed := false   ## warm_up già fatto in questa sessione
 var _worn_told := {}   ## oggetti per cui l'avviso «Quasi rotto» è già uscito
@@ -39,7 +37,8 @@ var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_
 @onready var _screens: Array[Control] = _with_new_panels([_inventory, _crafting, _settings, _loot, _station])
 @onready var _panels: Array[Control] = _screens + ([_build, _cheat] as Array[Control])
 ## Finestre dentro un pannello: conferma di distruzione, elenco delle ricette.
-@onready var _dialogs: Array[Control] = [_inventory.get_node(^"%DestroyDialog"), _station.get_node(^"%RecipeList")]
+@onready var _dialogs: Array[Control] = [_inventory.get_node(^"%DestroyDialog"), _station.get_node(^"%RecipeList"), %QuickSlots.picker]
+@onready var _quick: Array[ItemSlot] = %QuickSlots.slots
 
 
 func _ready() -> void:
@@ -57,14 +56,6 @@ func _ready() -> void:
 	GameEvents.notice.connect(%ItemToasts.show_message)
 	for panel in _screens:
 		panel.visibility_changed.connect(_update_freeze, CONNECT_DEFERRED)
-	for i in QUICK_COUNT:
-		var slot := ItemSlot.new()
-		slot.custom_minimum_size = Vector2(72, 72)
-		slot.on_hud = true
-		slot.tooltip = false   # qui la pressione lunga assegna lo slot rapido
-		slot.pressed.connect(_use_quick.bind(i))
-		%QuickSlots.add_child(slot)
-		_quick.append(slot)
 
 
 func _with_new_panels(known: Array[Control]) -> Array[Control]:
@@ -148,13 +139,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _build.visible and key.keycode not in [KEY_B, KEY_ESCAPE, KEY_I, KEY_TAB, KEY_C]:
 		return
+	var covered := _screens.any(func(p: Control) -> bool: return p.visible)   # sotto un pannello i tasti di gioco non contano
 	if key.keycode == KEY_E:
-		_player.gathering = key.pressed
+		_player.gathering = key.pressed and not covered
 		if not key.pressed:
 			_refresh()
 		return
 	if key.keycode == KEY_SPACE:
-		_player.attacking = key.pressed
+		_player.attacking = key.pressed and not covered
 		return
 	if not key.pressed:
 		return
@@ -179,9 +171,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not close_top_panel():
 				_toggle(_settings, true)
 		KEY_0:
-			_player.hold_item(null)
+			if not covered:
+				_player.hold_item(null)
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
-			_use_quick(key.keycode - KEY_1)
+			if not covered:
+				%QuickSlots.use(key.keycode - KEY_1)
 
 
 ## Tocco (qualunque dito, anche col joystick tenuto) o clic sinistro sul mondo: i pulsanti dell'HUD lo prendono prima.
@@ -289,7 +283,11 @@ func _toggle(panel: Control, open: bool) -> void:
 	for other in _panels:
 		if other != panel:
 			other.hide()
+	%QuickSlots.picker.hide()
 	panel.visible = open
+	if open and _player:   # un pulsante tenuto premuto sotto il pannello non si lascerebbe più
+		_player.attacking = false
+		_player.gathering = false
 
 
 ## Il PG si è chinato sul contenitore: si apre il Bottino (o, per una stazione, il suo pannello)
@@ -335,31 +333,7 @@ func _on_wear_changed(item: ItemData, left: float) -> void:
 		_worn_told.erase(item.id)
 
 
-## Quota di vita di un oggetto degli slot rapidi: quello in mano, o il più consumato dello zaino (è quello che si usa).
-func _condition(item: ItemData) -> float:
-	if item == _player.held:
-		return _player.held_condition()
-	var slot: Inventory.Slot = _player.inventory.most_worn(item) if item and item.wears_out() else null
-	return slot.condition() if slot else 1.0
-
-
-## Tocco su uno slot rapido: impugna l'oggetto, o lo ripone se è già in mano.
-func _use_quick(index: int) -> void:
-	var item := _quick[index].item
-	if item:
-		_player.hold_item(null if item == _player.held else item)
-
-
 func _refresh() -> void:
-	var items: Array[ItemData] = []
-	if _player.held:
-		items.append(_player.held)     # in mano non è più nello zaino: resta nel primo slot rapido
-	for slot in _player.inventory.slots:
-		if slot.item and slot.item.can_equip() and slot.item not in items:
-			items.append(slot.item)
-	for i in QUICK_COUNT:
-		var item: ItemData = items[i] if i < items.size() else null
-		_quick[i].show_item(item, 1, item != null and item == _player.held, _condition(item))
 	# Con un'arma in mano il pulsante mostra solo la sua icona, grande; senza arma è un cerchio vuoto.
 	var armed: bool = _player.can_attack()
 	_attack.disabled = not armed

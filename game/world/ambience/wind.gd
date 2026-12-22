@@ -3,7 +3,7 @@ extends Node
 ## wind_gust (project.godot → shader_globals) che muovono la vegetazione (wind_sway.gdshader),
 ## e guida le particelle di aghi e pulviscolo attorno alla camera.
 ## La raffica si misura dal suono: il volume del bus "Gust" (AmbiencePlayer) diventa wind_gust,
-## così quella che si vede coincide con quella che si sente. Tasto G (solo debug): raffica di prova.
+## così quella che si vede coincide con quella che si sente. Tasto V (solo debug): raffica di prova.
 
 ## Verso dove soffia, in gradi sul piano (0 = verso +X, 90 = verso +Z).
 @export_range(0.0, 360.0) var direction_deg := 20.0
@@ -20,7 +20,7 @@ extends Node
 @export var particle_speed := Vector2(0.6, 4.5)
 
 var gust := 0.0          # raffica lisciata, 0..1
-var _test_gust := 0.0    # raffica di prova del tasto G
+var _test_gust := 0.0    # raffica di prova del tasto V
 var _bus := -1
 var _time := 0.0
 
@@ -64,7 +64,7 @@ func _update_particles(dir: Vector3, force: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if OS.is_debug_build() and key and key.pressed and not key.echo and key.keycode == KEY_G:
+	if OS.is_debug_build() and key and key.pressed and not key.echo and key.keycode == KEY_V:
 		var t := create_tween()
 		t.tween_property(self, "_test_gust", 1.0, 3.0).set_trans(Tween.TRANS_SINE)
 		t.tween_interval(4.0)

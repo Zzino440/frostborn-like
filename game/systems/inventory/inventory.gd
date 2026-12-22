@@ -183,6 +183,60 @@ func move_to(from: int, other: Inventory, to: int) -> int:
 	return moved
 
 
+## Riordina: unisce le pile aperte e avvicina le cose dello stesso genere (armi, attrezzi, vestiti, cibo e cure, da piazzare,
+## materiali), le più rare davanti; le caselle vuote vanno in fondo.
+func sort() -> void:
+	var piles: Dictionary[ItemData, int] = {}
+	var sorted: Array[Slot] = []
+	for slot in slots:
+		if slot.item and slot.item.max_stack > 1:
+			piles[slot.item] = piles.get(slot.item, 0) + slot.quantity
+		elif slot.item:
+			sorted.append(slot)
+	for item in piles:
+		var left := piles[item]
+		while left > 0:
+			var pile := Slot.new()
+			pile.item = item
+			pile.quantity = mini(left, item.max_stack)
+			left -= pile.quantity
+			sorted.append(pile)
+	sorted.sort_custom(func(a: Slot, b: Slot) -> bool: return _sort_key(a) < _sort_key(b))
+	while sorted.size() < slots.size():
+		sorted.append(Slot.new())
+	slots = sorted
+	changed.emit()
+
+
+static func _sort_key(slot: Slot) -> Array:
+	var item := slot.item
+	var group := 5
+	if item.can_equip():
+		group = 0
+	elif item.kind == ItemData.Kind.TOOL:
+		group = 1
+	elif item.can_wear():
+		group = 2
+	elif item.can_use():
+		group = 3
+	elif item.is_furniture():
+		group = 4
+	return [group, -item.rarity, item.display_name, -slot.quantity, slot.wear]
+
+
+## Divide a metà la pila `index` nella prima casella vuota: restituisce quella casella, -1 se non si può (un pezzo solo, zaino pieno).
+func split(index: int) -> int:
+	var free := slots.find_custom(func(slot: Slot) -> bool: return slot.is_empty())
+	if free < 0 or slots[index].quantity < 2:
+		return -1
+	var half := floori(slots[index].quantity / 2.0)
+	slots[free].item = slots[index].item
+	slots[free].quantity = half
+	slots[index].quantity -= half
+	changed.emit()
+	return free
+
+
 ## true se `quantity` pezzi di `item` ci starebbero, senza cambiare nulla. `freed` = pezzi che verrebbero tolti
 ## prima (es. gli ingredienti di una ricetta), tolti nello stesso ordine di remove_item: le caselle che svuotano contano.
 func can_add(item: ItemData, quantity: int, freed: Dictionary[ItemData, int] = {}) -> bool:
