@@ -386,6 +386,20 @@ func _in_game() -> void:
 	await process_frame
 	_check(player.inventory.get_item_count(rope) == 4 and _saga._owed.is_empty(), "premio rimasto fuori prima di chiudere il gioco: arriva alla riapertura")
 
+	# Un sussurro sotto un pannello (il dono del re) sparisce e torna quando si chiude
+	while _saga.stage._whispering:
+		await process_frame
+	var band: Control = _saga.stage.get_node("%Whisper")
+	_saga.stage.whisper("Una riga di prova, lunga il giusto per restare un po' sullo schermo.")
+	await create_timer(1.0).timeout
+	var seen := band.modulate.a
+	hud.open_panel(&"SagaPanel")
+	await create_timer(0.5).timeout
+	var under := band.modulate.a
+	hud.close_panels()
+	await create_timer(1.2).timeout
+	_check(seen > 0.9 and under == 0.0 and band.modulate.a > 0.9, "il sussurro non copre i pannelli: sparisce e poi torna (%.1f, %.1f, %.1f)" % [seen, under, band.modulate.a])
+
 	# Due passi chiusi di fila: si salutano tutti e due
 	var two: Array = _saga.objectives().slice(0, 2)
 	while tracker._saluting:

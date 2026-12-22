@@ -23,7 +23,7 @@ const LINES := {
 	&"after_enemy_king_smith": "Senti? Sotto la gola non batte più nessuno.",
 	&"after_enemy_king_frost": "Skarde è acqua. Restano una porta e una domanda.",
 	&"fourth_door": "Guarda i segni sulla pietra. Questa porta l'hanno aperta da dentro.",
-	&"home_named": "Bentornato. La pietra davanti a casa ha qualcosa da farti leggere.",
+	&"home_named": "La pietra davanti a casa ha qualcosa da farti leggere. Nessuna fretta.",
 }
 
 

@@ -179,8 +179,9 @@ func _show(card: Dictionary) -> void:
 	%Caption.text = card.get("caption", "")
 	%Caption.visible = %Caption.text != ""
 	%Emblem.visible = card.get("emblem", false)
-	%Words.text = card.text
-	%Words.add_theme_font_size_override(&"font_size", 96 if card.get("big", false) else 34)
+	var letters := 96 if card.get("big", false) else 34
+	%Words.text = _balanced(card.text, %Words, letters, %Card.size.x)
+	%Words.add_theme_font_size_override(&"font_size", letters)
 	%Words.add_theme_color_override(&"font_color", Color("8fd6f2") if card.get("big", false) else Color("ece4d2"))
 	var waits: bool = not card.has("seconds")
 	%Hint.text = card.get("hint", "")
@@ -202,6 +203,22 @@ func _show(card: Dictionary) -> void:
 	var out := create_tween()
 	out.tween_property(%Card, ^"modulate:a", 0.0, FADE * 0.7)
 	await out.finished
+
+
+## Una riga più larga di `most` si spezza a metà, sullo spazio più vicino: mai una parola sola a capo.
+func _balanced(text: String, label: Label, letters: int, most: float) -> String:
+	var font := label.get_theme_font(&"font")
+	var out := PackedStringArray()
+	for line in text.split("\n"):
+		if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > most:
+			var middle := line.length() / 2
+			var before := line.rfind(" ", middle)
+			var after := line.find(" ", middle)
+			var cut := after if before < 0 or (after >= 0 and after - middle < middle - before) else before
+			if cut > 0:
+				line = line.left(cut) + "\n" + line.substr(cut + 1)
+		out.append(line)
+	return "\n".join(out)
 
 
 ## Fino al tocco, a «Salta» o a `seconds`.
@@ -319,17 +336,28 @@ func _next_whisper() -> void:
 	if _whispering or _lines.is_empty():
 		return
 	_whispering = true
-	while _hidden():
-		await get_tree().create_timer(0.3).timeout
-	var line: String = _lines.pop_front()
-	%WhisperText.text = line
-	var tween := create_tween()
-	tween.tween_property(%Whisper, ^"modulate:a", 1.0, WHISPER_FADE)
-	tween.tween_interval(maxf(3.6, line.length() * 0.062))
-	tween.tween_property(%Whisper, ^"modulate:a", 0.0, WHISPER_FADE)
-	await tween.finished
+	await calm()
+	var line: String = "" if _lines.is_empty() else _lines.pop_front()
+	%WhisperText.text = _balanced(line, %WhisperText, %WhisperText.get_theme_font_size(&"font_size"), %WhisperText.size.x)
+	var left := maxf(3.6, line.length() * 0.062) if line else 0.0
+	while left > 0.0:                             # un pannello sopra (il dono del re, il bottino): sparisce e torna dopo
+		await _fade_whisper(1.0)
+		while left > 0.0 and not _hidden():
+			await get_tree().create_timer(0.1).timeout
+			left -= 0.1
+		if left > 0.0:
+			%Whisper.modulate.a = 0.0
+			await calm()
+			left = maxf(left, 2.5)
+	await _fade_whisper(0.0)
 	_whispering = false
 	_next_whisper()
+
+
+func _fade_whisper(alpha: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(%Whisper, ^"modulate:a", alpha, WHISPER_FADE)
+	await tween.finished
 
 
 ## Sotto un cartello, un pannello o il caricamento un sussurro non si leggerebbe.
