@@ -127,6 +127,9 @@ func _check_king_music() -> void:
 	GameEvents.boss_started.emit(king)
 	await create_timer(0.2).timeout
 	_expect(music.playing and music.intensity == 0.0, "la musica del re non parte calma")
+	await create_timer(1.2).timeout
+	var under: AudioStreamPlayer = background.get_child(0)
+	_expect(under.stream_paused, "il sottofondo del tumulo suona sotto la musica del re")
 	health.damage(30.0)
 	await create_timer(0.2).timeout
 	_expect(music.intensity == 0.0, "furia troppo presto")
@@ -138,5 +141,6 @@ func _check_king_music() -> void:
 	GameEvents.boss_ended.emit(king, true)
 	await create_timer(0.4).timeout
 	_expect(not music.playing, "la musica del re non finisce")
+	_expect(not under.stream_paused, "il sottofondo del tumulo non riprende dopo il re")
 	for node: Node in [music, king, background]:
 		node.free()
