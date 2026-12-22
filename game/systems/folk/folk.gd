@@ -19,6 +19,7 @@ const HEALER := &"folk_ingunn"
 const SHARP := 0.15                           ## danno in più dell'arma affilata, fino alla fine del viaggio
 const SHARP_COST := 1                         ## lingotti di ferro
 const HELPED := &"forge"                      ## la stazione a cui Odd dà una mano
+const ASKED := -2                              ## in `_said`: ha chiesto il suo pezzo
 const HELP := 0.75                            ## quota del tempo che le resta
 ## Quello che Hallbera lascia nel cesto: quante cose diverse, e quante di ognuna.
 const BASKET_KINDS := 2
@@ -95,7 +96,13 @@ func first_words(data: PersonData) -> String:
 	if data.found_name != "" and knows_name(data):
 		_tell_name(data)
 		return data.found_name
-	return data.unnamed_lines[0] if data.unnamed_lines else data.lines[0]
+	var first := data.unnamed_lines[0] if data.unnamed_lines else data.lines[0]
+	return "%s %s" % [first, data.asks] if _lacks_place(data) else first
+
+
+## Gli serve un pezzo che nella base non c'è ancora.
+func _lacks_place(data: PersonData) -> bool:
+	return data.asks != "" and not SaveGame.has_built(data.beside)
 
 
 func _tell_name(data: PersonData) -> void:
@@ -147,7 +154,12 @@ func _settle_in(id: StringName) -> void:
 
 ## Una riga sua, mai quella dell'ultima volta. Finita la saga ti chiama per nome, una volta su due.
 func line(data: PersonData) -> String:
-	var lines := data.lines if knows_name(data) else data.unnamed_lines + data.lines
+	if _lacks_place(data) and int(_said.get(data.id, 0)) != ASKED:   # una volta sì e una no
+		_said[data.id] = ASKED
+		return data.asks
+	var lines := data.lines if knows_name(data) else data.unnamed_lines
+	if lines != data.lines and not _lacks_place(data):   # le altre parlano di lavoro già cominciato
+		lines = lines + data.lines
 	var from := 0
 	if Progress.chosen_name != "" and not data.named_lines.is_empty() and randf() < 0.5:
 		from = lines.size()

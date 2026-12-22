@@ -123,11 +123,17 @@ func on_plant_picked(node: ResourceNode, player: Node) -> void:
 			picks[key] = 0
 			found[key] = had + 1
 			if found.size() == 1 and had == 0:
-				GameEvents.notice.emit(plant.seed_item.icon, "Un seme", "Mettilo in un solco dell'orto." if Hearth.level >= GARDEN_FROM
-						else "Da solo qui non cresce. Serve un orto.")
+				GameEvents.notice.emit(plant.seed_item.icon, "Un seme", _seed_text())
 			else:
 				player.gathered.emit(plant.seed_item, 1)
 		SaveGame.save_soon()
+
+
+## Cosa farne, secondo a che punto è la casa.
+func _seed_text() -> String:
+	if SaveGame.has_built("build_garden"):
+		return "Mettilo in un solco dell'orto."
+	return "Cresce in un orto: si crea dal Crafting." if Hearth.level >= GARDEN_FROM else "Da solo qui non cresce. Serve un orto, col focolare %d." % GARDEN_FROM
 
 
 func _load(saved: Dictionary) -> void:

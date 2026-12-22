@@ -25,6 +25,7 @@ extends Resource
 
 @export_group("Dove sta")
 @export var beside := &""                    ## pezzo della base accanto a cui sta, se c'è (build_forge); vuoto = il focolare
+@export_multiline var asks := ""             ## quello che dice finché `beside` non c'è: chiede il capanno
 @export var place := Vector2i(2, 0)          ## la casella che preferisce, contata da lì (x = est, y = sud)
 
 @export_group("Cosa fa e cosa dice")

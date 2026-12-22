@@ -5,6 +5,9 @@ extends ScreenPanel
 
 const EMPTY_ICON := preload("res://assets/third_party/game_icons/herbs_bundle.svg")
 
+const CALM := "Si semina una volta e ricresce da sola. Un pezzo ogni ora, e uno in più a ogni tuo viaggio. Non marcisce."
+const FIND_SEEDS := "I semi si trovano raccogliendo cespugli di bacche e ciuffi di fibre."
+
 var _garden: Garden
 var _picked := 0
 var _bars: Array[ProgressBar] = []
@@ -56,8 +59,11 @@ func _refresh() -> void:
 	%Pick.text = "Raccogli %d" % ready if ready > 0 else "Niente da raccogliere"
 	var free := _garden.free_plots()
 	var seeds: int = PlantData.all().reduce(func(n: int, plant: PlantData) -> int: return n + Supplies.count(plant.seed_item, _player), 0)
+	var lacking := seeds == 0 and free > 0
+	%Note.text = "\n".join(PackedStringArray(([] if lacking and free == Garden.PLOTS else [CALM]) + ([FIND_SEEDS] if lacking else [])))
 	%Sow.visible = free > 0
 	%Sow.disabled = seeds == 0
+	%Sow.theme_type_variation = &"AccentButton" if ready == 0 else &"SecondaryButton"   # la cosa da fare adesso è una
 	%Sow.text = "Non hai semi" if seeds == 0 else ("Semina il solco vuoto" if free == 1 else "Semina i solchi vuoti")
 	_tell_time()
 

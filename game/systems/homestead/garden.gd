@@ -57,10 +57,10 @@ func sow(i: int, plant: PlantData, player: Node) -> bool:
 	var back: Dictionary[ItemData, int] = {}
 	if plants[i]:
 		back[plants[i].seed_item] = 1
-		if not slot.is_empty():
-			back[slot.item] = slot.quantity
-		if not Supplies.has_room(back, player):
-			return false
+	if not slot.is_empty():   # anche il raccolto di una pianta che il gioco non conosce più
+		back[slot.item] = slot.quantity
+	if not back.is_empty() and not Supplies.has_room(back, player):
+		return false
 	Supplies.take(plant.seed_item, 1, player)
 	for item in back:
 		Supplies.give(item, back[item], player)

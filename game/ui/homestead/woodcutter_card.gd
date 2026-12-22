@@ -67,7 +67,10 @@ func _pile(hut: Woodcutter) -> Control:
 	words.add_child(_next)
 	var take := HomeParts.button("Prendi la legna" if hut.stock() > 0 else "Niente da prendere", &"AccentButton", hut.stock() > 0)
 	take.pressed.connect(func() -> void:
-		if Supplies.collect(hut.output, 0, _player) > 0:
+		var got := 0
+		for i in hut.output.inventory.slots.size():   # con la tettoia i legni sono su due caselle
+			got += Supplies.collect(hut.output, i, _player)
+		if got > 0:
 			took.emit())
 	box.add_child(take)
 	return box.get_parent()
@@ -81,7 +84,7 @@ func _tell_time() -> void:
 	_count.text = "%d / %d" % [hut.stock(), hut.most()]
 	_bar.value = hut.stock() + (hut.done if hut.stock() < hut.most() else 0.0)
 	_next.text = "Riprende appena fai posto." if hut.stock() >= hut.most() else \
-			"Un legno ogni %s  ·  il prossimo fra %s" % [HomeParts.time(hut.wood_time()), HomeParts.time((1.0 - hut.done) * hut.wood_time())]
+			"Un legno ogni %s, il prossimo fra %s. Ogni tuo viaggio vale un'ora." % [HomeParts.time(hut.wood_time()), HomeParts.time((1.0 - hut.done) * hut.wood_time())]
 
 
 # --- il cibo --------------------------------------------------------------

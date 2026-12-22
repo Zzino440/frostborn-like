@@ -65,7 +65,8 @@ func _arrives() -> void:
 	await _frames(4)
 	var bersi: Node3D = _camp.folk.get(BERSI)
 	_check(bersi != null and _folk.name_of(bersi.data) == "Il taglialegna", "al focolare 3 arriva, e non sa come si chiama")
-	_check(_camp._waiting.is_empty() or "Non so come mi chiamo" in _camp._waiting[0][1], "la prima cosa che dice")
+	_check(not _camp._waiting.is_empty() and "Non so come mi chiamo" in _camp._waiting[0][1] and "Dammi un tetto" in _camp._waiting[0][1], "la prima cosa che dice: chi è e cosa gli serve")
+	_check("Dammi un tetto" in _folk.line(bersi.data), "finché il capanno non c'è lo chiede")
 	bersi._on_used(_player)
 	await _frames(4)
 	var panel := _panel(&"FolkPanel")
@@ -87,6 +88,7 @@ func _garden() -> void:
 	await _frames(3)
 	var panel := _panel(&"GardenPanel")
 	_check(panel.visible and _button(panel, "Non hai semi").disabled and _button(panel, "Niente da raccogliere").disabled, "orto vuoto senza semi: niente da premere")
+	_check(_reads(panel, "I semi si trovano"), "e dice dove si trovano")
 	_player.inventory.add_item(load(RES % "seed_berry"), 3)
 	_player.inventory.add_item(load(RES % "seed_fiber"), 3)
 	await _frames(2)
@@ -145,6 +147,13 @@ func _hut() -> void:
 	_check(hut.stock() == 0 and _player.inventory.get_item_count(load(RES % "wood_base")) == 20 and _reads(panel, "Sta spaccando"), "presa la legna, riprende")
 	await _frames(40)
 	_check(bersi.busy, "e si rialza")
+	hut.cap_wood = 32                              # con la tettoia i legni stanno su due caselle
+	hut.output.inventory.add_item(load(RES % "wood_base"), 32)
+	_home.touched()
+	await _frames(3)
+	await _tap(_button(panel, "Prendi la legna"))
+	_check(hut.stock() == 0 and _player.inventory.get_item_count(load(RES % "wood_base")) == 52, "32 legni, un tocco solo (%d restano)" % hut.stock())
+	hut.cap_wood = 20
 
 
 func _food() -> void:

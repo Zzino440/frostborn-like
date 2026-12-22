@@ -470,7 +470,8 @@ func _begin(hut: Node, takes_meat := true) -> void:
 	hut.done = 0.0
 	_home.fed = 0
 	_home.takes_meat = takes_meat
-	hut.update()
+	hut.update()   # comincia…
+	hut.update()   # …e, se può, mangia
 
 
 func _empty(chest: Node) -> void:

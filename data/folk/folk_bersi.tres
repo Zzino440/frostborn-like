@@ -23,6 +23,7 @@ news_text_named = "Si chiama Bersi. Il nome gli è tornato da poco, l'accetta no
 found_name = "Bersi. Corto. Si grida bene quando cade un tronco."
 unnamed_lines = Array[String](["Non so come mi chiamo. So da che parte cade un albero."])
 beside = &"build_woodcutter"
+asks = "Dammi un tetto, e la legna te la faccio io."
 place = Vector2i(1, 1)
 does = Array[String](["Fa legna anche mentre sei via", "Se mangia, va più svelto"])
 service_icon = ExtResource("3")

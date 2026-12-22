@@ -101,11 +101,12 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Note" type="Label" parent="Panel/Content/Body/Side/Lines"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 size_flags_vertical = 3
 theme_type_variation = &"DimLabel"
-text = "Ricresce da sola. Non va annaffiata e non marcisce."
+text = "Si semina una volta e ricresce da sola."
 vertical_alignment = 1
 autowrap_mode = 3
 

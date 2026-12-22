@@ -38,7 +38,10 @@ func update() -> void:
 	if _counting:
 		return
 	var t := home_now()
-	at = minf(at, t) if at > 0.0 else t
+	if at <= 0.0:   # appena messo, o la partita non è ancora stata riletta: niente da contare, e niente carne da prendere
+		at = t
+		return
+	at = minf(at, t)
 	var house := get_node(^"/root/Homestead")
 	if not house.has_woodcutter() or collision_layer == 0:
 		at = t

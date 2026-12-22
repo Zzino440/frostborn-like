@@ -369,7 +369,7 @@ I bauli della base valgono come un magazzino solo: non si passa più di baule in
 
 ## La casa che lavora (richiesta dell'utente del 2026-12-22)
 
-Orto e taglialegna: quello che si è fatto a mano finché è venuto a noia, a casa comincia a farlo qualcun altro. Non deve diventare un peso: niente scade, niente marcisce, un tocco ritira tutto. **Fatte le regole e i dati; aspetto, schermate e Bersi in persona mancano** (`TODO.md`).
+Orto e taglialegna: quello che si è fatto a mano finché è venuto a noia, a casa comincia a farlo qualcun altro. Non deve diventare un peso: niente scade, niente marcisce, un tocco ritira tutto. **Tappa 1 fatta** (regole, pezzi, Bersi, schermate), provata solo in headless: da giocare con F5 (`TODO.md`).
 
 - **Pezzi** (arredi dal Crafting, una casella): **orto** (focolare 2, il secondo al 5), **capanno del taglialegna** (3), **ceppo grande** (4), **tettoia della legna** (5). Codice in `game/systems/homestead/`, stato comune nell'autoload `Homestead`.
 - **Tempo** (`HomeWork.home_now`): l'orologio delle stazioni, più **un'ora per ogni uscita** (`Seasons.days`). Al tetto si aspetta, senza accumulare. Quello che fanno gli altri non dà Fama né «prima volta».
@@ -381,8 +381,10 @@ Orto e taglialegna: quello che si è fatto a mano finché è venuto a noia, a ca
 - **«Ritira tutto»** (`Supplies.collect_all_and_tell`): orti, catasta e stazioni nei bauli, poi nello zaino; quello che non ci sta resta dov'è e un avviso lo dice. `Supplies.waiting` dà il numero per il pulsante.
 - **«Rimetti al lavoro»** (`Supplies.restart_all`; `to_restart` dice quante, il pulsante si vede da due in su): ogni stazione ferma riprende l'ultima ricetta coi soli materiali dei bauli, fino al suo tetto. Se un materiale è poco si divide un prodotto a testa, così lavorano tutte. **Quello che serve al pezzo segnato non si tocca**, comprese le fibre delle funi che gli mancano; la stazione che fa un pezzo che gli manca invece parte. Quello che hai nello zaino conta per primo.
 - **Smontare e spostare**: l'orto chiede prima di raccogliere e rende i semi; tolta la tettoia i legni in più restano, e ne fa altri solo sotto i 20. Un pezzo salvato che non ha più posto torna intero, col raccolto e con quello che stava lavorando.
-- Pulsanti di «Ritira tutto» e «Rimetti al lavoro» da fare (schermate).
-- Prova: `tools/godot/test_homestead.gd` → `HOMESTEAD ok`.
+- **Le schermate** stanno in `docs/ui.md` (Orto, Taglialegna, Magazzino), Bersi in `docs/folk.md`. Senza semi la scheda dell'orto dice dove si trovano; finché il capanno manca, Bersi lo chiede (`PersonData.asks`).
+- **Cinque giorni coi pezzi veri** (`test_homestead_hard.gd`, 2026-12-22; due uscite a visita, 1, 2 e 4 visite al giorno; bisogni e carne trovata sono ipotesi di `balance_report.gd`): primo atto legna 61, 62 e 51%, senza cibo 56, 56 e 38%, piante 77%; secondo atto legna 85, 83 e 63%, senza cibo 79, 72 e 44%, piante 72%. Tetto 90%.
+- **Tocchi a rientro**: dal Magazzino tre (apri, «Ritira tutto», chiudi), quattro con «Rimetti al lavoro»; orto e cibo zero. Diventa uno con la scheda del ritorno.
+- Prove: `tools/godot/test_homestead.gd` → `HOMESTEAD ok`; `test_homestead_ui.gd` → `HOMEUI ok`; `test_homestead_hard.gd` → `HOMEHARD ok` (mosse a caso con partita chiusa e riaperta, orologio indietro, pezzi smontati, bauli pieni: niente perso, niente doppio).
 
 ## Mai bloccati nella base (scelta dell'utente del 2026-12-18)
 
