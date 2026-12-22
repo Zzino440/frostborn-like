@@ -182,7 +182,7 @@ void fragment() {
 	float haze = clamp(mist * low * (0.25 + 1.5 * (1.0 - lamp.b) + 0.4 * way.a) * puff * 3.2, 0.0, 0.8);
 	shown = mix(shown, mist_color * (ambient_color * 1.6 * v_mix.z + warm * 0.5 + v_light * 0.35 + other * 0.5), haze);
 
-	shown += still * ambient_color * v_mix.z * (0.05 + 0.5 * puff);        // acqua ferma lontano dai fuochi: un velo, o sembra una buca
+	shown += still * ambient_color * v_mix.z * (0.05 + 0.3 * puff);        // acqua ferma lontano dai fuochi: un velo, o sembra una buca
 
 	// bordo: verso la camera e fuori dai muri la pietra si perde nel buio, a chiazze
 	float seen = smoothstep(0.04, 0.85, lamp.a * (1.0 + (1.0 - lamp.a) * (grain * 1.1 + (way.a - 0.5) * 0.9)));
