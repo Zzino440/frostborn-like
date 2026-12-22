@@ -10,6 +10,7 @@ const SIT := 3.0                       ## secondi fermi accanto prima di sentirs
 const RESTED := &"rested"              ## lo stesso effetto del focolare: si rinnova, non si somma
 const MINUTES := 4
 const REGEN := 0.5
+const GLOW := 1.2                      ## luce del fuoco: sulla neve basta poca
 
 var _player: Node3D
 var _still := 0.0
@@ -40,10 +41,13 @@ func _on_used(player: Node3D) -> void:
 	_player = player
 	_flames(true)
 	_fire.add_to_group(BitingCold.FIRES)
+	var rise := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for flame: Node3D in _fire.find_children("Flame*", "MeshInstance3D", true, false):
 		flame.scale = Vector3.ONE * 0.1
-		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(flame, ^"scale", Vector3.ONE, 0.7)
-	GameEvents.happened.emit(&"campfire", &"")
+		rise.tween_property(flame, ^"scale", Vector3.ONE, 0.7)
+	var light: Light3D = _fire.get_node(^"Light")
+	light.light_energy = 0.0
+	rise.tween_property(light, ^"light_energy", GLOW, 0.7)
 	set_process(true)
 
 

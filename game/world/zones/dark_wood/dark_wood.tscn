@@ -37,7 +37,7 @@
 [ext_resource type="PackedScene" path="res://game/world/crow/crow.tscn" id="e35"]
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_fallen.tscn" id="e36"]
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_log.tscn" id="e37"]
-[ext_resource type="PackedScene" path="res://game/world/plants/plant_bush.tscn" id="e38"]
+[ext_resource type="PackedScene" path="res://game/world/plants/plant_bush_shade.tscn" id="e38"]
 [ext_resource type="PackedScene" path="res://game/world/plants/plant_mushroom.tscn" id="e39"]
 [ext_resource type="PackedScene" path="res://game/world/plants/plant_mushroom_red.tscn" id="e40"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_hut.tscn" id="e41"]
@@ -113,6 +113,7 @@ enemy_counts = Array[Vector2i]([Vector2i(3, 4), Vector2i(2, 2), Vector2i(1, 1), 
 fern_groups = Vector2i(120, 150)
 fern_per_group = Vector2i(3, 7)
 fern_scale = Vector2(1.1, 1.7)
+fern_tint = Color(0.6, 0.74, 0.6, 1)
 ground_tint = Color(0.8, 0.84, 0.8, 1)
 ground_pools = 0.42
 crow = ExtResource("e35")

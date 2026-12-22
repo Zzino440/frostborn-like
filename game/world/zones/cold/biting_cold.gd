@@ -1,6 +1,6 @@
 class_name BitingCold
 extends Node
-## Il freddo che morde (nodo `Cold` delle terre fredde: Picchi di ferro, un poco la Foresta morta; docs/world.md → «Il gelo»).
+## Il freddo che morde (nodo `Cold` dei Picchi di ferro; docs/world.md → «Il gelo»).
 ## Coi minuti una parte della vita gela (Health.frost): non uccide, ma non torna finché non ci si scalda. Lo tengono fuori i
 ## vestiti caldi (StatModifier.WARMTH), lo sciolgono un fuoco acceso (gruppo FIRES) e i cibi caldi (ItemData.thaw).
 ## Quanto morde lo dice il luogo (PlaceData.cold → Seasons.frost_at). Lasciando la terra il gelo se ne va.

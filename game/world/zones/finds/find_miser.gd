@@ -1,6 +1,6 @@
 extends StaticBody3D
 ## Un draugr solo accanto alla sua tomba aperta: più duro degli altri, si è portato via l'argento del re (docs/world.md →
-## «Imprevisti»). Il nemico lo mette ZoneProps, in più a quelli della zona (`guest`).
+## «Imprevisti»). Lo mette ZoneProps al posto di uno dei nemici di oggi (`guest`).
 
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
 const TOUGHER := 1.7                   ## vita e Fama rispetto agli altri
