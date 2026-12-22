@@ -10,6 +10,10 @@ extends Camera3D
 @export var follow_speed := 8.0        ## più alto = segue più stretto
 @export var look_height := 1.0         ## punto guardato sopra i piedi del bersaglio
 
+const NUDGE := 0.3                     ## metri della spinta più forte
+const NUDGE_SPEED := 32.0              ## quanto in fretta va e torna (radianti al secondo)
+const NUDGE_DAMP := 11.0               ## quanto in fretta si spegne: finita in ~0,3 s
+
 @export_group("Costruzione")
 @export var build_distance := 26.0     ## vista allargata sul recinto
 @export var build_pitch_deg := 65.0
@@ -21,6 +25,8 @@ var _build_focus := Vector3.ZERO       ## in costruzione segue questo punto (si 
 var _build_area := AABB()
 var _game_view := Vector2.ZERO         ## distanza e inclinazione di gioco, ripristinate all'uscita
 var _tween: Tween
+var _nudge := Vector3.ZERO             ## spinta in corso (metri nel mondo), si smorza oscillando
+var _nudge_time := 0.0
 
 
 func _ready() -> void:
@@ -62,6 +68,15 @@ func pan(screen_delta: Vector2) -> void:
 	_build_focus.z = clampf(_build_focus.z, _build_area.position.z, _build_area.end.z)
 
 
+## Spinta breve lungo `direction` (sul piano): un colpo pesante, uno subito. `strength` 1 = la più forte (NUDGE metri).
+func nudge(direction: Vector3, strength: float) -> void:
+	if strength <= 0.05 or not Haptics.wanted(&"camera_shake"):
+		return
+	direction.y = 0.0
+	_nudge = direction.normalized() * NUDGE * minf(strength, 1.0)
+	_nudge_time = 0.0
+
+
 func _process(delta: float) -> void:
 	var goal := _build_focus if _building else (target.global_position if target else _focus)
 	_focus = _focus.lerp(goal, 1.0 - exp(-follow_speed * delta))
@@ -69,6 +84,12 @@ func _process(delta: float) -> void:
 	var back := Vector3(0.0, sin(deg_to_rad(pitch_deg)), cos(deg_to_rad(pitch_deg)))
 	global_position = look + back * distance
 	look_at(look)
+	if _nudge != Vector3.ZERO:
+		_nudge_time += delta
+		var left := exp(-NUDGE_DAMP * _nudge_time)
+		global_position += _nudge * sin(_nudge_time * NUDGE_SPEED) * left
+		if left < 0.02:
+			_nudge = Vector3.ZERO
 
 
 func _unhandled_input(event: InputEvent) -> void:

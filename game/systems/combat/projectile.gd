@@ -33,7 +33,7 @@ func _physics_process(delta: float) -> void:
 	if hit:
 		var health := Health.of(hit.collider)
 		if health and (_only == null or hit.collider == _only):
-			health.damage(_damage, global_position - _velocity)
+			health.damage(_damage, global_position - _velocity, _shooter if is_instance_valid(_shooter) else null)
 		queue_free()
 	elif _left <= 0.0:
 		queue_free()

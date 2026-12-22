@@ -102,3 +102,13 @@ https://creativecommons.org/licenses/by/3.0/
   Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
 - wolf_howl.svg: "Wolf howl" di Lorc (https://game-icons.net/1x1/lorc/wolf-howl.html).
   Colore #f2f2ee, nessun'altra modifica. Interfaccia (Eroe, Saga, stagioni, combattimento).
+- fire_ring.svg: "Fire ring" di Lorc (https://game-icons.net/1x1/lorc/fire-ring.html).
+  Colore #f2f2ee, nessun'altra modifica. Pulsanti e pietre dei galdr.
+- sonic_shout.svg: "Sonic shout" di Lorc (https://game-icons.net/1x1/lorc/sonic-shout.html).
+  Colore #f2f2ee, nessun'altra modifica. Pulsanti e pietre dei galdr.
+- thorny_vine.svg: "Thorny vine" di Lorc (https://game-icons.net/1x1/lorc/thorny-vine.html).
+  Colore #f2f2ee, nessun'altra modifica. Pulsanti e pietre dei galdr.
+- rock_golem.svg: "Rock golem" di Delapouite (https://game-icons.net/1x1/delapouite/rock-golem.html).
+  Colore #f2f2ee, nessun'altra modifica. Pulsanti e pietre dei galdr.
+- lightning_storm.svg: "Lightning storm" di Lorc (https://game-icons.net/1x1/lorc/lightning-storm.html).
+  Colore #f2f2ee, nessun'altra modifica. Pulsanti e pietre dei galdr.

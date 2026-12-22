@@ -11,3 +11,4 @@ chain_from = 0.14
 chain_at = 0.69
 fade_in = 0.06
 fade_out = 0.1
+weight = 0.2

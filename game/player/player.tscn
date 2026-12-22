@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://game/player/equipment.gd" id="11"]
 [ext_resource type="Script" path="res://game/systems/combat/health.gd" id="12"]
 [ext_resource type="Script" path="res://game/systems/stats/player_stats.gd" id="stats"]
+[ext_resource type="Script" path="res://game/systems/combat/battle_runes.gd" id="runes"]
+[ext_resource type="Script" path="res://game/systems/galdr/galdr_caster.gd" id="galdr"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="snd_body"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="snd_bag"]
 [ext_resource type="PackedScene" uid="uid://benmw6b8nlgw7" path="res://assets/characters/human/hair/char_hair_short_model_v02.glb" id="hair"]
@@ -54,6 +56,12 @@ script = ExtResource("stats")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("12")
+
+[node name="Runes" type="Node" parent="."]
+script = ExtResource("runes")
+
+[node name="Galdr" type="Node" parent="."]
+script = ExtResource("galdr")
 
 [node name="Footsteps" type="Node3D" parent="." node_paths=PackedStringArray("model")]
 script = ExtResource("8")

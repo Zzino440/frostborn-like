@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GaldrData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/galdr_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/sonic_shout.svg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/combat/galdr_shout.ogg" id="3"]
+[ext_resource type="Script" path="res://game/systems/galdr/galdr_shout.gd" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"galdr_shout"
+title = "Urlo"
+text = "Chi è entro 7 metri resta fermo per 2,5 secondi, anche a metà di un colpo."
+verse = "Prima del ferro parla la gola:
+chi ode quel grido scorda le gambe."
+icon = ExtResource("2")
+recharge = 30.0
+power = 0.0
+reach = 7.0
+seconds = 2.5
+aim_range = 0.0
+place = &"place_barrow_hunter"
+sound = ExtResource("3")
+effect = ExtResource("4")

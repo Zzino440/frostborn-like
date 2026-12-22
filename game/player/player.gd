@@ -35,10 +35,17 @@ const TARGET_KEEP_MARGIN := 0.4        ## metri oltre `reach` entro cui il nodo 
 const SHIELD_SHADER := preload("res://game/player/entry_shield.gdshader")
 const AIM_TIME := 0.12                 ## secondi per girarsi e fare il passo verso il bersaglio prima del colpo
 const DODGE: ActionData = preload("res://data/actions/action_dodge.tres")
-const DODGE_SPEED := 6.0               ## m/s mentre rotola
-const DODGE_TIME := 0.5                ## secondi di spostamento (3 m)
-const DODGE_SAFE := 0.4                ## secondi senza danni dall'inizio
-const DODGE_WAIT := 0.8                ## secondi prima della prossima
+const DODGE_SPEED := 6.6               ## m/s mentre rotola
+const DODGE_TIME := 0.5                ## secondi di spostamento (3,3 m)
+const DODGE_SAFE := 0.35               ## secondi senza danni dall'inizio
+const DODGE_EVERY := 1.2               ## secondi da una schivata alla prossima
+const DODGE_SOUND := preload("res://game/player/dodge_sound.tres")
+const EAT: ActionData = preload("res://data/actions/action_eat.tres")   ## mano alla bocca: anche unguento e bende
+const EAT_SOUND := preload("res://assets/third_party/freesound/combat/eat_bite.ogg")
+const SALVE_SOUND := preload("res://game/ui/sounds/inv_cloth_place.tres")
+const HEAVY_SOUND := preload("res://assets/third_party/freesound/combat/hit_heavy.ogg")
+const WALKING_PACE := 0.6              ## frazione del passo mentre canta o mangia: il gesto muove solo busto e braccia
+const RECOVER := 0.12                  ## secondi dall'impatto di un gesto fatto camminando a quando si torna liberi
 const WEAR_WARNING := 0.2              ## sotto questa quota attrezzi e armi avvisano che stanno per rompersi (docs/balance.md)
 
 signal held_changed(item: ItemData)
@@ -49,6 +56,7 @@ signal tool_too_weak(tool: ItemData)  ## Raccogli toccato su un nodo troppo duro
 signal container_opened(loot: LootContainer)    ## il PG si è chinato sul contenitore: si apre il pannello Bottino
 signal wear_changed(item: ItemData, left: float)  ## attrezzo o arma usati: quota di vita rimasta (0–1) quando passa un segno che si vede
 signal item_broken(item: ItemData)              ## consumato del tutto: è sparito
+signal dodged(wait: float)                      ## è rotolato: la prossima fra `wait` secondi (DodgeButton)
 
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
 @onready var model: CharacterModel = $Visual/CharacterModel
@@ -56,6 +64,8 @@ signal item_broken(item: ItemData)              ## consumato del tutto: è spari
 @onready var equipment: Equipment = $Equipment
 @onready var stats: PlayerStats = $Stats
 @onready var health: Health = $Health
+@onready var runes: BattleRunes = $Runes
+@onready var galdr: GaldrCaster = $Galdr
 @onready var base_health: float = health.max_health   ## senza livelli, rune e vestiti
 
 var held: ItemData                     ## oggetto in mano (null = mani vuote)
@@ -101,6 +111,7 @@ var _looping := false                  ## dentro _strike_loop: la schivata lo pu
 var _dodge_left := 0.0
 var _dodge_wait := 0.0
 var _dodge_dir := Vector3.ZERO
+var _walking := false                  ## il gesto in corso si fa camminando (canto, boccone)
 
 
 func _ready() -> void:
@@ -126,13 +137,42 @@ func _ready() -> void:
 	stats.add_source(&"equipment", equipment.get_stat)
 	equipment.changed.connect(stats.refresh)
 	stats.changed.connect(_on_stats_changed)
-	health.damaged.connect(func(_amount: float, _from: Vector3) -> void:
-		_since_hit = 0.0
-		model.hit())
+	health.guard = runes.guard
+	health.last_stand = runes.last_stand
+	health.damaged.connect(_on_hurt)
+	GameEvents.enemy_killed.connect(_on_enemy_killed)
 	health.died.connect(_set_dead.bind(true))
 	health.health_changed.connect(func(_health: float, _max: float) -> void:
 		if dead and health.is_alive():
 			_set_dead(false))
+
+
+## Colpo subito: sussulto, camera spinta dalla parte opposta, vibrazione, rune che rispondono.
+func _on_hurt(amount: float, from: Vector3) -> void:
+	_since_hit = 0.0
+	model.hit()
+	var share := clampf(amount / health.max_health * 4.0, 0.25, 1.0)
+	nudge_camera(global_position - from, share)
+	Haptics.tap(share)
+	if health.is_alive():
+		runes.hurt(from)
+
+
+## Un nemico forte o un re che cade: un attimo di rallentatore, tonfo, scossa.
+func _on_enemy_killed(data: EnemyData, enemy: Node3D) -> void:
+	if data.rank == EnemyData.Rank.COMMON or dead:
+		return
+	Melee.hitstop(get_tree(), 0.45 if data.rank == EnemyData.Rank.BOSS else 0.28, 0.22)
+	sound_at(HEAVY_SOUND, enemy.global_position)
+	nudge_camera(enemy.global_position - global_position, 1.0)
+	Haptics.tap(1.0)
+
+
+## Spinta breve della camera lungo `direction` (Impostazioni → scosse della camera).
+func nudge_camera(direction: Vector3, strength: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam and cam.has_method(&"nudge"):
+		cam.nudge(direction, strength)
 
 
 ## Morte e ritorno: il corpo cade (o si rialza) e i comandi si spengono (o tornano). Dopo la morte main svuota
@@ -275,26 +315,63 @@ func can_attack() -> bool:
 
 
 ## Un gesto una volta sola, fuori dalla raccolta e dai colpi (galdr, corno, accendere un fuoco): a mani vuote se `bare`,
-## `on_impact` arriva a `action.impact_time`. Falso = adesso non può (morto, fermo, a metà di un altro gesto).
-func play_action(action: ActionData, on_impact: Callable, bare := false) -> bool:
+## `on_impact` arriva a `action.impact_time`. Falso = adesso non può (morto, fermo, a metà di un altro gesto), o una schivata
+## l'ha interrotto. `walking` = la clip muove solo busto e braccia: intanto si cammina piano, e dopo l'impatto si è subito liberi.
+func play_action(action: ActionData, on_impact: Callable, bare := false, walking := false) -> bool:
 	if _busy or dead or frozen or model.is_striking():
 		return false
 	_busy = true
+	_swing += 1
+	_walking = walking
+	_looping = walking
+	var mine := _swing
 	if bare:
 		model.equip(null)
 	model.set_action(action)
 	model.strike()
 	await get_tree().create_timer(action.impact_time).timeout
-	if not dead:
+	if mine != _swing:
+		return false
+	if not dead and on_impact.is_valid():
 		on_impact.call()
+	if walking:
+		await get_tree().create_timer(RECOVER).timeout
+		if mine != _swing:
+			return false
+		model.stop_strike()                   # la posa sfuma mentre si è già liberi: attack rimette il gesto dell'arma
 	while model.is_striking():
 		await get_tree().process_frame
 	if bare:
 		model.equip(held)
-	elif held and held.action:
+	elif held and held.action and not walking:
 		model.set_action(held.action)
+	_walking = false
+	_looping = false
 	_busy = false
 	return true
+
+
+## Lascia a metà il colpo in corso (d'arma o d'attrezzo) o il gesto fatto camminando, per qualcosa di più urgente: un canto, una
+## cura. Vero = adesso è libero di farlo.
+func break_off() -> bool:
+	if dead or frozen or (_busy and not _looping):
+		return false
+	if _busy:
+		_swing += 1
+		_looping = false
+		_walking = false
+		_busy = false
+		model.stop_strike()
+		model.equip(held)                     # se aveva un attrezzo in mano torna l'arma
+	return true
+
+
+## Si gira verso `body` in AIM_TIME.
+func face(body: Node3D) -> void:
+	var to := body.global_position - global_position
+	if Vector2(to.x, to.z).length_squared() > 0.0001:
+		create_tween().tween_property(visual, "rotation:y",
+				visual.rotation.y + wrapf(atan2(-to.x, -to.z) - visual.rotation.y, -PI, PI), AIM_TIME)
 
 
 ## Libero di cominciare un gesto (galdr, schivata, uso di un oggetto).
@@ -315,6 +392,7 @@ func attack() -> void:
 	_attack_pressed = false
 	_busy = true
 	var weapon := held
+	model.set_action(weapon.action)        # un canto o un boccone appena finito ha lasciato il suo gesto
 	if not await _strike_loop(weapon.action, _melee_hit.bind(weapon),
 			func() -> bool: return attacking and held == weapon and not _move_input() and _in_reach(weapon.attack),
 			_face_target.bind(weapon.attack)):
@@ -361,10 +439,23 @@ func _face_target(data: AttackData) -> void:
 
 
 ## Impatto dell'arma: danno a chi sta nel ventaglio davanti, fermo immagine se ha preso qualcuno.
+## Il peso (ActionData.weight) spinge chi lo prende e la camera; un colpo speciale delle rune suona e scuote di più.
 func _melee_hit(weapon: ItemData) -> void:
-	if weapon.attack and Melee.hit(self, -visual.global_basis.z, weapon.attack, null, stats.factor(StatModifier.Stat.WEAPON_DAMAGE)) > 0:
-		Melee.hitstop(get_tree(), weapon.attack.hitstop)
-		use_up(weapon)
+	if not weapon.attack:
+		return
+	var ahead := -visual.global_basis.z
+	var weight := weapon.action.weight
+	runes.strong = false
+	var hits := Melee.hit(self, ahead, weapon.attack, null, runes.weapon_factor(), runes.against, weight)
+	runes.swung(hits)
+	if hits == 0:
+		return
+	Melee.hitstop(get_tree(), weapon.attack.hitstop * (1.8 if runes.strong else 1.0))
+	if runes.strong or weight >= 0.8:
+		sound_at(HEAVY_SOUND, global_position + ahead, 0.0 if runes.strong else -7.0)
+	nudge_camera(ahead, maxf(weight * 0.7, 0.8 if runes.strong else 0.0))
+	Haptics.tap(maxf(weight * 0.6, 0.7 if runes.strong else 0.15))
+	use_up(weapon)
 
 
 func _move_input() -> bool:
@@ -557,20 +648,62 @@ func can_use_now(item: ItemData) -> bool:
 	return (item.heal > 0.0 and health.health < health.limit()) or (item.thaw > 0.0 and health.frost > 0.0) or not item.buffs.is_empty()
 
 
-## Usa dallo Zaino o dagli slot rapidi e toglie un pezzo. Il gelo si scioglie prima della cura, così la vita risale
-## anche nella parte liberata.
-func use_item(item: ItemData) -> void:
+## Perché adesso non si può usare, per chi ha toccato lo slot (vuota = si può).
+func why_not(item: ItemData) -> String:
+	if can_use_now(item):
+		return ""
+	if not inventory.has_item(item):
+		return "Non ne hai più"
+	if item.bag_size > 0:
+		return "Ne porti già uno più grande"
+	return "La vita è già piena"
+
+
+## Usa dallo Zaino o dagli slot rapidi. Uno zaino si apre subito; cibo, unguenti e bende vogliono un attimo (EAT, mezzo secondo
+## camminando piano): il pezzo si toglie e cura quando il gesto arriva, una schivata prima lo annulla. Falso = non si può, e un
+## avviso dice perché.
+func use_item(item: ItemData) -> bool:
+	var refusal := why_not(item)
+	if refusal != "":
+		if not dead:
+			GameEvents.notice.emit(item.icon, item.display_name, refusal)
+		return false
+	if item.bag_size > 0:
+		inventory.remove_item(item)
+		inventory.grow_to(item.bag_size)
+		GameEvents.used.emit(item)
+		return true
+	if not break_off():
+		return false
+	play_action(EAT, _consume.bind(item), false, true)
+	return true
+
+
+## Il gesto è arrivato: il gelo si scioglie prima della cura, così la vita risale anche nella parte liberata.
+func _consume(item: ItemData) -> void:
 	if not can_use_now(item):
 		return
 	inventory.remove_item(item)
-	if item.bag_size > 0:
-		inventory.grow_to(item.bag_size)
-	else:
-		health.frost -= item.thaw
-		health.heal(item.heal)
-		if not item.buffs.is_empty():
-			stats.add_buff(&"food", item.display_name, item.icon, item.buffs, item.buff_time)
+	health.frost -= item.thaw
+	sound_at(EAT_SOUND if item.is_food else SALVE_SOUND, global_position + Vector3.UP, -4.0)
+	if item.heal > 0.0:
+		cure(item.heal)
+	if not item.buffs.is_empty():
+		stats.add_buff(&"food", item.display_name, item.icon, item.buffs, item.buff_time)
 	GameEvents.used.emit(item)
+
+
+## Vita che torna da un oggetto o da un nemico abbattuto (non la rigenerazione): col numero verde sopra la testa.
+func cure(amount: float) -> void:
+	var before := health.health
+	health.heal(runes.healing(amount))
+	if health.health - before >= 1.0:
+		DamageNumber.heal(get_parent(), global_position + Vector3.UP * 2.3, health.health - before)
+
+
+## Suono usa e getta nel mondo, bus SFX (galdr, rune, colpi pesanti).
+func sound_at(stream: AudioStream, at: Vector3, volume_db := 0.0) -> void:
+	_play_at(stream, at, volume_db)
 
 
 ## Suono usa e getta in un punto del mondo, bus SFX (come i colpi di ResourceNode).
@@ -662,23 +795,38 @@ func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swi
 	return true
 
 
-## Schivata: capriola verso il joystick (fermo = dove guarda), DODGE_SAFE secondi senza danni. Interrompe un colpo
-## d'arma o d'attrezzo (il suo impatto non arriva più), non una raccolta da terra.
+## Secondi che mancano alla prossima schivata.
+func dodge_left() -> float:
+	return _dodge_wait
+
+
+## Schivata: capriola verso il joystick (fermo = via dal bersaglio agganciato, o dove guarda), DODGE_SAFE secondi senza danni.
+## Interrompe un colpo d'arma o d'attrezzo (il suo impatto non arriva più), un canto o un boccone, non una raccolta da terra.
 func dodge() -> void:
 	if dead or frozen or _dodge_wait > 0.0 or (_busy and not _looping):
 		return
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var cam := get_viewport().get_camera_3d()
 	_dodge_dir = Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, cam.global_rotation.y if cam else 0.0).normalized()
+	if _dodge_dir == Vector3.ZERO and is_instance_valid(enemy_target) and enemy_target.is_alive():
+		_dodge_dir = global_position - (enemy_target.get_parent() as Node3D).global_position
+		_dodge_dir.y = 0.0
+		_dodge_dir = _dodge_dir.normalized()
 	if _dodge_dir == Vector3.ZERO:
 		_dodge_dir = -visual.global_basis.z
 	_swing += 1
 	_looping = false
+	_walking = false
 	var mine := _swing
 	_busy = true
 	_dodge_left = DODGE_TIME
-	_dodge_wait = DODGE_TIME + DODGE_WAIT
+	_dodge_wait = runes.dodge_wait(DODGE_EVERY)
+	runes.dodged()
+	dodged.emit(_dodge_wait)
 	visual.rotation.y = atan2(-_dodge_dir.x, -_dodge_dir.z)
+	sound_at(DODGE_SOUND, global_position + Vector3.UP * 0.5, -3.0)
+	Burst.spawn(get_parent(), global_position + Vector3.UP * 0.12, {count = 10, color = Color(0.55, 0.52, 0.45, 0.4), size = 0.6,
+			speed = 1.3, seconds = 0.55, fall = 0.25, radius = 0.3, lift = 0.4})
 	if model.is_striking():
 		model.stop_strike()
 	model.equip(held)                 # se aveva un attrezzo in mano torna l'arma
@@ -844,7 +992,7 @@ func _physics_process(delta: float) -> void:
 			attack()
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dir := Vector3(input.x, 0.0, input.y)
-	if model.is_striking() or _busy or dead or frozen:
+	if ((model.is_striking() or _busy) and not _walking) or dead or frozen:
 		dir = Vector3.ZERO
 		velocity.x = 0
 		velocity.z = 0
@@ -854,7 +1002,7 @@ func _physics_process(delta: float) -> void:
 	if chase != Vector3.ZERO and not model.is_striking():
 		dir = chase
 
-	var target := dir * speed * stats.factor(StatModifier.Stat.MOVE_SPEED)
+	var target := dir * speed * stats.factor(StatModifier.Stat.MOVE_SPEED) * (WALKING_PACE if _walking else 1.0)
 	if _dodge_left > 0.0 and not dead:
 		target = _dodge_dir * DODGE_SPEED
 		velocity.x = target.x

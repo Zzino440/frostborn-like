@@ -22,6 +22,9 @@ const MAX_FROST := 0.5                 ## il gelo non prende più di metà della
 
 var health := max_health
 var invulnerable := false              ## nessun danno (scudo d'ingresso del PG nelle zone, schivata)
+var attacker: Node3D                   ## chi ha dato l'ultimo colpo, se si sa
+var guard := Callable()                ## func(amount: float) -> float: quanto del colpo passa dopo la protezione (rune, galdr)
+var last_stand := Callable()           ## func() -> bool: vero = il colpo mortale lascia in piedi con un punto di vita (Perthro)
 ## Gelo dei luoghi freddi (docs/progression.md → «Le terre»): frazione della vita massima, dal fondo della barra, che non si può usare finché
 ## non ci si scalda. Toglie la vita che ci sta sopra ma non uccide.
 var frost := 0.0:
@@ -45,10 +48,16 @@ func is_alive() -> bool:
 	return health > 0.0
 
 
-func damage(amount: float, from := Vector3.ZERO) -> void:
+## `from` = da dove arriva il colpo, `by` = chi l'ha dato (per rispondergli: runa Hagalaz).
+func damage(amount: float, from := Vector3.ZERO, by: Node3D = null) -> void:
 	if not is_alive() or amount <= 0.0 or invulnerable:
 		return
+	attacker = by
 	amount = maxf(1.0, (amount - defense) * (1.0 - minf(damage_reduction, MAX_REDUCTION)))
+	if guard.is_valid():
+		amount = maxf(1.0, guard.call(amount))
+	if amount >= health and last_stand.is_valid() and last_stand.call():
+		amount = health - 1.0
 	health = maxf(health - amount, 0.0)
 	damaged.emit(amount, from)
 	health_changed.emit(health, max_health)
