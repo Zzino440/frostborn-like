@@ -64,7 +64,8 @@ func _run() -> void:
 	# 2. Scelta a mano: pressione lunga, scambio, slot che resta suo anche finito
 	quick.slots[4].button_down.emit()
 	await create_timer(0.7).timeout
-	_check(quick.picker.visible, "pressione lunga: si sceglie")
+	var box: Rect2 = quick.picker._panel.get_global_rect()
+	_check(quick.picker.visible and Rect2(0, 0, 1280, 720).encloses(box) and box.end.y <= quick.slots[4].global_position.y, "pressione lunga: si sceglie, sopra lo slot")
 	quick.slots[4].button_up.emit()
 	quick.slots[4].pressed.emit()
 	_check(bag.get_item_count(salve) == 2, "il rilascio non usa niente")

@@ -282,10 +282,40 @@ func has_built(piece_id: String) -> bool:
 	return base.get("pieces", []).any(func(p: Variant) -> bool: return p is Dictionary and p.get("piece") == piece_id)
 
 
-## Debug (menu cheat): ricomincia da zero. Il file com'era resta a parte con data e ora, le altre copie si tolgono (senza il
-## file si ricomincerebbe da quelle) e la scena principale si ricarica: main, senza file, rifà lo zaino iniziale, la base intatta
-## e la casetta.
+## Il file c'è ma l'ha scritto una versione più nuova del gioco: non si può continuare da qui (schermata del titolo).
+func is_newer() -> bool:
+	return _locked
+
+
+## Vestiti e arma in mano scritti nel file, senza bisogno del PG (Forza nella schermata del titolo).
+func gear_of(data: Dictionary) -> Array[ItemData]:
+	var saved: Dictionary = data.get("player", {})
+	var out: Array[ItemData] = []
+	for item_path: Variant in saved.get("worn", {}).values() + [saved.get("held")]:
+		var item := _item(item_path)
+		if item:
+			out.append(item)
+	return out
+
+
+## Si torna al titolo: si scrive tutto e si lascia andare il PG, da qui nessuno salva più finché non si rientra in gioco.
+func leave() -> void:
+	save()
+	_timer.stop()
+	_player = null
+	_base_save = Callable()
+	_map_saves.clear()
+
+
+## Riparte da zero subito (menu cheat): `wipe` e la scena principale si ricarica.
 func new_game() -> void:
+	wipe()
+	get_tree().reload_current_scene()
+
+
+## Partita nuova: il file com'era resta a parte con data e ora, le altre copie si tolgono (senza il file si ricomincerebbe da
+## quelle) e ogni sistema torna da zero. Chi apre poi la scena principale non trova un file: zaino vuoto, base intatta, casetta.
+func wipe() -> void:
 	_timer.stop()
 	if has_save():
 		_keep_copy(path if FileAccess.file_exists(path) else path + ".bak", true)
@@ -300,7 +330,6 @@ func new_game() -> void:
 	save_position = true
 	place = ""
 	_deliver_parts()   # livelli, stagione, saga: da zero
-	get_tree().reload_current_scene()
 
 
 ## Salvataggio tra DELAY secondi (es. la base è cambiata): una scrittura per raffica.

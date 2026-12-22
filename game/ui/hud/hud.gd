@@ -203,6 +203,8 @@ func _pick_target(screen_pos: Vector2) -> void:
 ## resta la foto dell'ultimo fotogramma (stesso aspetto). Sul telefono il 3D sotto il pannello costava ~5 ms per niente
 ## (docs/optimization.md → «Pannelli aperti»). Il gioco intanto continua.
 func _update_freeze() -> void:
+	if not is_inside_tree():   # segnale rimandato arrivato a scena chiusa («Torna al titolo»)
+		return
 	var open := _screens.any(func(p: Control) -> bool: return p.visible)
 	var vp := get_viewport()
 	if open == vp.disable_3d:
@@ -245,6 +247,7 @@ func _snapshot(src: Texture2D) -> void:
 
 
 func _exit_tree() -> void:
+	get_viewport().disable_3d = false   # si torna al titolo con le Impostazioni aperte: il 3D non resta spento
 	var dst := _frozen.texture as Texture2DRD if _frozen else null
 	if dst:
 		_frozen.texture = null

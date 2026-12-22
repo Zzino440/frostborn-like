@@ -77,6 +77,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="Panel/Content/Header"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3

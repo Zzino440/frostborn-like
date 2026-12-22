@@ -60,8 +60,23 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		_go_back.call_deferred()   # a notifica finita: chiudere la mappa del mondo sposta dei nodi
+	match what:
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			_go_back.call_deferred()   # a notifica finita: chiudere la mappa del mondo sposta dei nodi
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT when OS.has_feature("mobile"):
+			_set_away(true)
+		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN when OS.has_feature("mobile"):
+			_set_away(false)
+
+
+## Telefono: una chiamata, un'altra app, la tendina delle notifiche. Il gioco sta fermo e zitto finché non si torna (a salvare
+## pensa SaveGame); col PC no, si guarda il gioco mentre si lavora nell'editor.
+func _set_away(on: bool) -> void:
+	get_tree().paused = on
+	Settings.set_silent(on)
+	if on:
+		_player.attacking = false   # il dito non è più sullo schermo: il rilascio non arriva
+		_player.gathering = false
 
 
 ## Indietro del telefono (da solo non chiude mai il gioco: `quit_on_go_back` è spento nel progetto): chiude la finestra più in

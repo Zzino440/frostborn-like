@@ -88,6 +88,7 @@ func _set_loot(loot: LootContainer) -> void:
 		if not chest:
 			loot.emptied.connect(hide)
 		var body := loot.get_parent()
+		%Title.text = "Baule" if body.has_method(&"open_lid") else "Bottino"
 		if body.has_meta(&"piece"):
 			%LootTitle.text = body.get_meta(&"piece").display_name
 		elif body is DeathSack:

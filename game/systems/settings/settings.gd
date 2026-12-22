@@ -4,6 +4,7 @@ extends Node
 ## (la musica al 100% resta di sottofondo). 0 o «muto» = bus spento; il muto tiene il volume per quando si riaccende.
 ## Grafica (docs/optimization.md): qualità Bassa/Media/Alta, risoluzione 3D (scelta a mano = «Personalizzata»),
 ## limite FPS, antialiasing (MSAA 2× sul 3D), mostra FPS. Quello che la qualità accende o spegne nella scena lo applica Ambience.
+## Gioco: vibrazione del telefono (la applica Haptics) e scossoni della camera (li legge chi muove la camera).
 
 signal changed
 
@@ -14,6 +15,19 @@ const QUALITY_NAMES: Array[String] = ["Bassa", "Media", "Alta"]
 ## il costo della GPU segue i pixel. Telefono 2412 → Alta 0,6; PC 1920 → 0,75.
 const QUALITY_WIDTH: Array[float] = [1200.0, 1440.0, 1440.0]
 const MIN_SCALE := 0.5
+
+var vibration: bool:
+	get:
+		return _config.get_value("game", "vibration", true)
+	set(on):
+		_config.set_value("game", "vibration", on)
+		_apply_game()
+var camera_shake: bool:
+	get:
+		return _config.get_value("game", "camera_shake", true)
+	set(on):
+		_config.set_value("game", "camera_shake", on)
+		_apply_game()
 
 var _config := ConfigFile.new()
 var _mix_db := {}   ## bus → volume del mix (dB) letto all'avvio
@@ -27,6 +41,7 @@ func _ready() -> void:
 		_apply(bus)
 	get_tree().root.size_changed.connect(_apply_graphics)
 	_apply_graphics()
+	_apply_game()
 
 
 func get_volume(bus: StringName) -> float:
@@ -112,6 +127,15 @@ func reset() -> void:
 	for bus in BUSES:
 		_apply(bus)
 	_apply_graphics()
+	_apply_game()
+
+
+## App dietro a un'altra: tutto zitto; al ritorno il volume generale com'era.
+func set_silent(on: bool) -> void:
+	if on:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
+	else:
+		_apply(&"Master")
 
 
 ## Lo chiama il pannello quando si chiude, non a ogni passo dello slider.
@@ -132,4 +156,9 @@ func _apply_graphics() -> void:
 	get_tree().root.scaling_3d_scale = get_render_scale()
 	get_tree().root.msaa_3d = Viewport.MSAA_2X if get_antialias() else Viewport.MSAA_DISABLED
 	Engine.max_fps = get_fps_cap()
+	changed.emit()
+
+
+func _apply_game() -> void:
+	Haptics.on = vibration
 	changed.emit()
