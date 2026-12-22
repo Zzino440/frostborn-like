@@ -1,6 +1,7 @@
 extends SceneTree
 ## Conto dell'economia (docs/balance.md): per ogni ricetta e pezzo della Costruzione il tempo di lavoro attivo
-## (prezzi delle risorse grezze qui sotto) e il tempo passivo delle stazioni; poi i traguardi del ritmo deciso.
+## (prezzi delle risorse grezze qui sotto) e il tempo passivo delle stazioni; poi i traguardi del ritmo deciso, la Forza di
+## ogni grado di equipaggiamento e cosa apre ogni livello di Fama (niente livelli vuoti, niente ricette fuori posto).
 ## Solo lettura: un contenuto nuovo si controlla rilanciandolo.
 ##   Godot --headless --path . --script tools/godot/balance_report.gd
 
@@ -9,7 +10,7 @@ const PRICES := {
 	&"res_wood_base": 4.5,
 	&"res_stone_base": 4.5,
 	&"res_ore_iron_base": 40.0,
-	&"res_ore_copper_base": 25.0,
+	&"res_ore_copper_base": 50.0,
 	&"res_hide_wolf": 45.0,
 	&"res_meat_wolf": 0.0,
 	&"res_fiber_base": 3.0,
@@ -18,6 +19,11 @@ const PRICES := {
 	&"res_resin_base": 20.0,
 	&"res_scrap_iron_base": 20.0,
 	&"res_leather_strip_base": 15.0,
+	&"res_wood_hard": 12.0,
+	&"res_fur_bear": 70.0,
+	&"res_silver_barrow": 60.0,
+	&"res_frost_base": 60.0,
+	&"res_rune_shard": 90.0,
 }
 
 ## Traguardi: nome, cosa serve (id ricetta o pezzo → quanti), fascia di lavoro attivo in minuti. Il lavoro attivo è
@@ -32,16 +38,39 @@ const MILESTONES := [
 	["Telaio e bende", {&"build_loom": 1, &"con_bandage_base": 2}, 8.0, 15.0],   # telaio da metà gioco, gradino 4 (2026-12-21)
 	["Primo zaino", {&"build_tannery": 1, &"bag_backpack_base": 1}, 4.0, 10.0],   # obiettivo vicino: conceria per il cuoio; il tessuto prima del telaio viene dai draugr
 	["Set di ferro", {&"tool_axe_iron": 1, &"weapon_sword_steel": 1}, 12.0, 30.0],
+	["Vestiti da cacciatore", {&"hunter": 1}, 5.0, 8.0],
+	["Vestiti borchiati", {&"studded": 1}, 13.0, 20.0],
+	["Vestiti del guardiano", {&"warden": 1}, 34.0, 52.0],
+	["Vestiti del custode", {&"runekeeper": 1}, 90.0, 130.0],
+	["Lancia d'osso", {&"weapon_spear_bone": 1}, 1.5, 4.0],
+	["Arma di ferro", {&"weapon_sword_steel": 1}, 5.0, 12.0],
+	["Arma del guardiano", {&"weapon_sword_warden": 1}, 15.0, 32.0],
+	["Arma del custode", {&"weapon_sword_runekeeper": 1}, 38.0, 75.0],
+	["Attrezzo rinforzato", {&"tool_pickaxe_hard": 1}, 15.0, 28.0],
 ]
+
+const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
+## Gradi di equipaggiamento: vestiti, armi, Forza dell'insieme (la stessa con ogni arma del grado) e livelli di Fama con cui
+## si gioca l'anello di terre che li dà (docs/progression.md): le ricette del grado stanno tutte lì dentro, così un pezzo si
+## apre quando i suoi materiali si trovano già, e il grado è finito prima dell'anello dopo.
+const TIERS := [
+	["hunter", [&"weapon_spear_bone"], 20, 1, 7],
+	["studded", [&"weapon_sword_steel", &"weapon_axe_war"], 40, 7, 12],
+	["warden", [&"weapon_spear_warden", &"weapon_sword_warden", &"weapon_axe_warden"], 60, 12, 18],
+	["runekeeper", [&"weapon_spear_runekeeper", &"weapon_sword_runekeeper", &"weapon_axe_runekeeper"], 80, 18, 25],
+]
+const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)
 
 var _recipes := {}   ## id del risultato → RecipeData
 var _pieces := {}    ## id del pezzo → BuildPieceData
+var _all: Array[RecipeData] = []
 
 
 func _initialize() -> void:
 	for f in DirAccess.get_files_at("res://data/recipes"):
 		if f.ends_with(".tres"):
 			var r: RecipeData = load("res://data/recipes/" + f)
+			_all.append(r)
 			if not _recipes.has(r.result.id):   # seconda strada per lo stesso prodotto (lingotto dai rottami): conta la prima
 				_recipes[r.result.id] = r
 	for f in DirAccess.get_files_at("res://data/build"):
@@ -64,14 +93,59 @@ func _initialize() -> void:
 		var ok: bool = t / 60.0 >= m[2] and t / 60.0 <= m[3]
 		bad += 0 if ok else 1
 		print("  %-20s %5.1f  (%s–%s) %s" % [m[0], t / 60.0, m[2], m[3], "ok" if ok else "FUORI"])
+	bad += _tiers()
+	bad += _levels()
 	print("BALANCE ok" if bad == 0 else "BALANCE %d fuori fascia" % bad)
 	quit(0 if bad == 0 else 1)
+
+
+## Forza di ogni insieme completo e livelli delle sue ricette. Ritorna quanti sono fuori posto.
+func _tiers() -> int:
+	print("GRADI (Forza con ogni arma, livelli delle ricette)")
+	var bad := 0
+	for tier in TIERS:
+		var parts: Array = PIECES.map(func(piece: String) -> ItemData: return load("res://data/items/wear/wear_%s_%s.tres" % [piece, tier[0]]))
+		var power: int = parts.reduce(func(n: int, item: ItemData) -> int: return n + item.power, 0)
+		var paths: Array = PIECES.map(func(piece: String) -> String: return "recipe_wear_%s_%s.tres" % [piece, tier[0]])
+		var ok := true
+		for id in tier[1]:
+			ok = ok and power + _recipes[id].result.power == tier[2]
+			paths.append("recipe_%s.tres" % id)
+		var levels: Array = _all.filter(func(r: RecipeData) -> bool: return r.resource_path.get_file() in paths).map(
+				func(r: RecipeData) -> int: return r.level)
+		ok = ok and levels.min() >= tier[3] and levels.max() <= tier[4]
+		bad += 0 if ok else 1
+		print("  %-12s Forza %d, livelli %d–%d (terre dal %d al %d) %s" % [tier[0], tier[2], levels.min(), levels.max(), tier[3], tier[4],
+				"ok" if ok else "FUORI"])
+	return bad
+
+
+## Cosa apre ogni livello: ricette e, dal 3 in su uno sì e uno no, una runa. Ritorna quanti livelli non aprono niente.
+func _levels() -> int:
+	print("LIVELLI DI FAMA (ricette che si aprono)")
+	var bad := 0
+	for level in range(1, GROWING + 1):
+		var names := PackedStringArray()
+		if level >= 3 and level % 2 == 1:
+			names.append("una runa")
+		for r in _all:
+			if r.level == level:
+				names.append(r.result.display_name)
+		bad += 1 if names.is_empty() else 0
+		print("  %2d  %s" % [level, ", ".join(names) if not names.is_empty() else "NIENTE"])
+	return bad
 
 
 ## Tempo attivo di un pezzo: prezzo se grezzo, altrimenti somma degli ingredienti (ricetta o costo del pezzo).
 func active(id: StringName) -> float:
 	if PRICES.has(id):
 		return PRICES[id]
+	if _is_outfit(id):
+		var t := 0.0
+		for r in _all:
+			if r.resource_path.get_file().begins_with("recipe_wear_") and r.resource_path.get_basename().ends_with("_" + id):
+				t += _sum(r.ingredients, 1)
+		return t
 	if _pieces.has(id) and not _recipes.has(id):
 		return _sum(_pieces[id].cost, 1)
 	if _recipes.has(id):
@@ -79,6 +153,10 @@ func active(id: StringName) -> float:
 		return _sum(r.ingredients, r.result_quantity)
 	push_error("balance_report: prezzo mancante per %s" % id)
 	return 0.0
+
+
+func _is_outfit(id: StringName) -> bool:
+	return TIERS.any(func(tier: Array) -> bool: return tier[0] == String(id))
 
 
 func _sum(items: Dictionary, per: int) -> float:
