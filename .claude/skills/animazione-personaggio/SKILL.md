@@ -45,6 +45,8 @@ Caso verificato: picconata (`Mining`) e taglio laterale (`TreeChopping02`) a due
 
 ## Problemi noti
 
+- **Prima e dopo ogni modifica al fermo, ai passi o allo scheletro**: `tools/godot/action_sheet.gd` con `--against` confronta tutti i gesti; se il fermo cambia, va rifatta la catena di `docs/character.md` → «Corpo v10».
+- `get_bone_global_pose` letto subito dopo `set_bone_pose_rotation` dentro `_initialize` dà ancora la posa vecchia: aspetta un fotogramma.
 - **Clip ricotta con un uid nuovo:** gli script di cottura salvano il `.tres` senza uid e Godot ne assegna un altro. Cuoci con `bake_all.gd`, che rimette quello di prima.
 - **Sorgente rigenerata non identica:** prima di sostituire un `.glb` approvato ricuoci e confronta la clip con quella in git; la raccolta (`Loot01`) rigenerata differisce di 0,36°, per questo si tengono i `.glb` originali.
 - **Mano sul manico, spalla che collassa:** nella picconata il polo del gomito si allineava alla linea spalla–polso; il braccio girava di ~60° in 5 ms. Ispeziona quel fotogramma, sposta il polo basso e laterale, controlla il piano del gomito durante *tutto* il gesto. Aumentare i campioni non corregge una posa singolare.

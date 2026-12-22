@@ -226,9 +226,9 @@ Una base che manca si costruisce prima del capo, in grigio, e si approva sulla f
 
 ## Fermo vivo
 
-(2026-12-22, da provare con F5) Fermo in **contrapposto** (`stand_relaxed` in `tools/blender/naturalize_locomotion.py`, valori `IDLE`): peso sulla destra quasi tesa, sinistra morbida, bacino che scende a sinistra e spalle che rispondono, piedi più vicini, braccia a piombo coi palmi verso le cosce, dita raccolte (`RELAXED` in `bake_locomotion.gd`, per questo `grip_open_diameter` è 0,062), un respiro ogni 4 s; la variazione `idle_shift02` passa il peso sull'altra gamba. Clavicole quasi come nei pacchetti (3° avanti invece di 10°, 0° giù invece di 3°).
+(2026-12-22, da confermare con F5) Fermo in **contrapposto** (`stand_relaxed` in `tools/blender/naturalize_locomotion.py`, valori `IDLE`): peso sulla destra quasi tesa, sinistra morbida, bacino che scende a sinistra e spalle che rispondono, piedi più vicini, braccia a piombo coi palmi verso le cosce, dita raccolte (`RELAXED` in `bake_locomotion.gd`, per questo `grip_open_diameter` è 0,062), un respiro ogni 4 s; la variazione `idle_shift02` passa il peso sull'altra gamba. Clavicole quasi come nei pacchetti (3° avanti invece di 10°, 0° giù invece di 3°).
 
-(2026-12-22, da provare con F5) **Braccia vicine al corpo**: gomiti stretti e mani appena davanti all'anca, a filo del panno (che ai fianchi è più aderente: `SIDE_GAP` in `make_waist_wrap.py`). Col giacco le braccia si aprono di 4° (`COAT_ARMS_OUT` in `character_model.gd`), mai durante i gesti. **Piedi nei colpi da fermi**: `bake_work_clip.gd` pianta i piedi di picconata e taglio dove li tiene il fermo (`_plant_like_idle`): scivolano 1–2 cm invece di 5–7. Se cambia il fermo si ricuociono anche `colpo_piccone` e `colpo_accetta` (`bake_all.gd`). **Viso**: forma nei `TARGETS` di `body_v10.py`, sopracciglia e sguardo dipinti in `skin_body.py` (`BROW_LIFT`, `paint_gaze`).
+(2026-12-22, da confermare con F5) **Braccia vicine al corpo**: gomiti stretti e mani appena davanti all'anca, a filo del panno (che ai fianchi è più aderente: `SIDE_GAP` in `make_waist_wrap.py`). Col giacco le braccia si aprono di 4° (`COAT_ARMS_OUT` in `character_model.gd`), mai durante i gesti. **Piedi nei colpi da fermi**: `bake_work_clip.gd` pianta i piedi di picconata e taglio dove li tiene il fermo (`_plant_like_idle`): scivolano 1–2 cm invece di 5–7. Se cambia il fermo si ricuociono anche `colpo_piccone` e `colpo_accetta` (`bake_all.gd`). **Viso**: forma nei `TARGETS` di `body_v10.py`, sopracciglia e sguardo dipinti in `skin_body.py` (`BROW_LIFT`, `paint_gaze`).
 
 (2026-12-11, provate nel sandbox il 2026-12-12) Da fermo, dopo 5–10 s a caso, il personaggio suona una variazione sopra `Idle01` (mai la stessa due volte di fila: l'utente vedeva sempre la stessa), poi torna al fermo; muovendosi o colpendo la variazione sfuma via (0,4 s).
 - Clip (pacchetto "Human Crafting Animations", maschili): `idle_break01` = `Idle01_Break01` (3,2 s); `idle_shift02` = `Idle01-Idle02` + 2 giri di `Idle02` + `Idle02-Idle01` in fila (7,0 s). Sorgenti `.glb` in `playground/sandbox/anim_candidates/idle/` (fuori da git), cotte in `assets/third_party/human_pack/idle_*.tres` da `tools/godot/bake_idle.gd`.
@@ -354,9 +354,24 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 | `walk_speed`, `jog_speed` | m/s a cui camminata e corsa non scivolano (`tools/godot/bake_locomotion.gd` li misura) | corpo v07/v08 2,14 / 3,2 (la corsa è fatta per la velocità del PG); v09 2,22 / 3,2 |
 | `hand_bone` | osso a cui si aggancia l'oggetto in mano | `RightHand`; corpo nuovo: `B-handProp.R` (allora `grip_center` zero, `grip_tilt_deg` 90) |
 | `grip_center`, `grip_tilt_deg` | centro del pugno e inclinazione della linea mignolo→indice, spazio dell'osso `RightHand` | (0; 0,095; 0,025), 13° |
-| `grip_closed_diameter`, `grip_open_diameter` | manico stretto dal pugno chiuso / per cui la mano resta aperta | 0,04 / 0,10 m; corpo v07: 0,03 / 0,076; v09: 0,031 / 0,079 |
+| `grip_closed_diameter`, `grip_open_diameter` | manico stretto dal pugno chiuso / per cui la mano resta aperta | 0,04 / 0,10 m; corpo v07: 0,03 / 0,076; v09: 0,031 / 0,079, dal fermo rilassato (2026-12-22) 0,062 |
 | `hand_scale` | mano diversa da quella delle clip (`proportions_from_body`): scala le posizioni di `B-handProp` nelle clip (mano / bacino, per via di `motion_scale`) | 1; corpo v07: 0,755; v09: 0,756 |
 | `carry_two_handed` | come porta gli oggetti a due mani mentre si muove (in spalla), cotta da `tools/godot/bake_carry_two_handed.gd` | `superhero_male_carry_two_handed.tres` |
+
+## Corpo v10
+
+(2026-12-22, unito a `develop` su richiesta dell'utente) Obiettivo dell'utente: un essere umano, non un manichino, e un bel personaggio; fisico **asciutto**, confermato dall'utente.
+- **Causa del «manichino»**: sullo scheletro v09 la testa era troppo alta e il torace troppo basso, e il collo diventava un tubo. `proportions()` in `tools/blender/body_v10.py` sposta solo le articolazioni: torace, collo e spalle +1,5 cm, testa −0,8 cm, spalle +1,2 cm per lato. Le clip ruotano le ossa (posizione solo al bacino), quindi non si rifanno; 55 ossa, stessi nomi, altezza 1,85 m, gambe e braccia lunghe come prima.
+- **Misure**: mento–sterno 9 cm (era 12), larghezza ai deltoidi 52–54 cm. La testa cresce del 5% **nel gioco** (`BodyProfile.head_scale`): in Blender resta quella di prima, capelli e barba si costruiscono lì.
+- **Forma e pelle**: spalle e collo scolpiti a braccia giù e riportati in posa a T (`relax_shoulders`), tratti in `body_muscles.py`; la forma la danno mesh e normal map, niente ombre dipinte (`PAINT` in `skin_body.py`). 9.972 triangoli, pelle e normal 1024, ORM 512.
+- **Capelli e barba v03**: da script (`tools/blender/hair_cards.py`), 1.410 e circa 800 triangoli; se cambia la testa si rilancia.
+- **Panno alla vita** (`BodyProfile.underwear`, `make_waist_wrap.py`) al posto dei pantaloni strappati; la metà alta è la zona `waist`, che i giacchi spengono.
+- **Giacche v02** (`refit_coats.py`): le v01 riadattate, stesse texture. Le v01 restano: le v02 si ricavano da lì.
+- **Hallbera, Ingunn e Yrsa** usano `char_body_base_male_v09_profile.tres`: sul v10 il viso diventava maschile.
+- **Movimento**: `CharacterModel._show_move` smorza il cambio di passo e piega il corpo nelle curve; chi guida l'AnimationTree a mano (strumenti) lo chiama dopo `set_move_speed`. Con un oggetto a una mano il braccio destro dondola meno (`HELD_STILL`).
+- **Dopo aver cambiato il fermo si ricuociono**: arco (`bow_clip.gd`), nemici (`bake_enemy_clips.gd`), gesti (`bake_gestures.gd`, poi si ripristina `galdr_cast.tres` se cambia solo il rumore numerico), lancia (`bake_spear_thrust.gd`), trasporto in spalla, piccone e accetta.
+- **Confronti prima/dopo**: `tools/godot/action_sheet.gd` (tutti i gesti, punti d'impatto entro 2 cm), `wear_sheet.gd` (outfit, abitanti, nemici), `locomotion_sheet.gd`.
+- **Difetti noti**: `TODO.md` → «Corpo v10, seguito».
 
 ## Da sistemare
 

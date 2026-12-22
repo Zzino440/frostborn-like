@@ -40,3 +40,5 @@ All'inizio si è soli vicino a un cerchio di pietre fredde. Poi arriva una perso
 ## Da fare
 
 - Ritratti e corpi da approvare.
+
+Corpo: Hallbera, Ingunn e Yrsa restano sul corpo v09 (`char_body_base_male_v09_profile.tres`), gli altri sul v10 → `docs/character.md` → «Corpo v10».

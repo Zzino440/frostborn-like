@@ -10,6 +10,10 @@ Da un concept a `assets/characters/human/hair/char_hair_<nome>_model_vNN.glb` e
 `hair_color`). Provato una volta end-to-end il 2026-12-11 (capelli `short` e barba `boxed` v01); v02 rifatti sul corpo
 v09 il 2026-12-16 (stessa scultura). Dettagli e numeri in `docs/character.md` → Piano, punto 6, e «Corpo v09».
 
+**Dal 2026-12-22 per tagli corti si parte da `tools/blender/hair_cards.py`** (v03: guscio + ciocche calcolati sulla testa, senza
+concept né TRELLIS, ~20 s; comando nella testata). Taglio e contorni: `HAIR_LINE`, `BEARD_LINE`, spessori e file di ciocche.
+Nell'import dei PNG estratti: `compress/mode=2`, e `compress/normal_map=1` per la normal. Il metodo qui sotto resta per trecce e capelli lunghi.
+
 ## Perché questo metodo (non cambiarlo senza motivo)
 
 - **Concept unico su testa-manichino grigia**, non capelli e barba da soli: i concept separati davano teste finte,
