@@ -78,8 +78,12 @@ def props():
          (L(clunk(2, -8)), 4.05, 13), (L(fade(rec(711657, 0.0, 1.2, -6), 0.002, 0.7)), 4.05, 6), (L(sub(1.6)), 4.05, 3), (L(fade(rec(703247, 0.02, 2.2, -2), 0.005, 1.4)), 4.07, -3), (L(crumbs(2.6)), 1.6, -9), (L(crumbs(2.8, -1)), 4.2, -5)]
     out("ring_door_open", 0, crypt(place(p, 7.0), -11), -16.5, "la porta ad anelli: sblocco, 4 s di macina, fermo a 4,05 s, polvere che ricade", tail=38)
     gate = lambda a, d, st=-1.0: fade(rec(336888, a, d, st, af="highpass=f=60"), 0.01, 0.35)
-    out("grate_open", 0, crypt(place([(L(chain(18.3, 1.1)), 0.0, -4), (L(gate(0.08, 1.5)), 0.0, 0), (L(plate_iron(6.05, 1.0, -2)), 1.08, 0)], 2.6)), -17, "grata che scende: catena, sbarre, fermo a 1,1 s", tail=40)
+    out("grate_open", 0, crypt(place([(L(chain(18.3, 1.1)), 0.0, -4), (L(gate(0.08, 1.5)), 0.0, 0), (L(plate_iron(6.05, 1.0, -2)), 1.08, 0)], 2.6)), -17, "grata che scende: catena, sbarre, fermo a 1,5 s", tail=40)
     out("grate_close", 0, crypt(place([(L(chain(17.3, 0.5)), 0.0, -7), (L(plate_iron(6.05, 1.0, -3)), 0.38, 2), (L(clunk(1, -4)), 0.38, 0), (L(sub(0.8)), 0.38, -8)], 1.8)), -16.5, "grata che ti chiude dentro: colpo a 0,4 s", tail=40)
+    slide = lambda x: fade(x[:int(1.38 * SR)], 0.12, 0.05)
+    p = [(L(clunk(1, -3)), 0.0, -3), (L(curve(slide(rec(833925, 1.0, 1.9, -1)), [(0, -8), (0.5, -3), (1.2, 2)])), 0.0, 0), (L(slide(drag(4.12, 1.6, -3))), 0.0, -2),
+         (L(slide(rumble())), 0.0, -7), (L(crumbs(1.5)), 0.7, -7)]
+    out("lid_slide", 0, crypt(place(p, 2.4)), -17, "il coperchio del sarcofago che scivola: 1,38 s, poi cade (lid_fall)", tail=38)
     out("lid_fall", 0, crypt(place([(curve(L(fade(rec(711657, 0.0, 1.6, -5), 0.002, 0.9)), [(0, 9), (0.14, 7), (0.32, -3), (2.0, -6)]), 0.0, 0), (L(clunk(0, -8)), 0.0, 8), (L(sub(1.6)), 0.0, 2), (L(clunk(1, -5)), 0.36, 2),
         (L(fade(rec(703247, 0.02, 2.4, -3), 0.01, 1.5)), 0.05, -4), (L(crumbs(2.6)), 0.7, -7)], 4.0), -13), -18, "il coperchio del sarcofago tocca terra a 0 s, rimbalza, polvere", tail=38)
     out("brazier_light", 0, crypt(place([(L(fade(rec(683179, 0.0, 1.6, -2), 0.02, 0.8)), 0.0, 0), (L(fade(rec(539972, 0.0, 0.7, 0, af="highpass=f=70"), 0.01, 0.4)), 0.0, -3),

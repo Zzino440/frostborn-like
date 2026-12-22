@@ -1,0 +1,13 @@
+Schermata del titolo (2 min)
+
+Vento basso, violoncello tenuto su RE, un tamburo ogni dieci secondi, la lira dell'età del ferro a note sole (re, fa, sol, la, do),
+due richiami di corno da lontano. -16 LUFS, picco -1,5 dB. Si può ripetere: comincia e finisce nel silenzio.
+
+Montaggio: tools/audio/build_drum_music.py (2026-12-22). Da ascoltare: misurato, non ancora sentito.
+Sorgenti (anteprime -hq.ogg di Freesound, tutte Creative Commons 0, licenza ricontrollata sulla pagina):
+  "BASS BENDIR" di hadescolossus - https://freesound.org/s/696751/
+  "Lyre.flac" di Hedmarking - https://freesound.org/s/191883/
+  "AMBUndr_Subterranean Howling Wind Loop_KOLBYR_FREE SOUNDS" di KolbyRFX - https://freesound.org/s/852822/
+  "G2.wav" di smoseson - https://freesound.org/s/48028/
+  "Viola C drone long .aif" di malupeeters - https://freesound.org/s/191344/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
