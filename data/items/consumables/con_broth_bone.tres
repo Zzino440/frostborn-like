@@ -9,15 +9,20 @@ script = ExtResource("stat")
 stat = 3
 value = 0.6
 
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("stat")
+stat = 6
+value = 5.0
+
 [resource]
 script = ExtResource("1")
 id = &"con_broth_bone"
 display_name = "Brodo d'ossa"
-description = "Scalda da dentro. 30 di vita subito, poi la vita torna molto più in fretta (+60%) per 10 minuti."
+description = "Scalda da dentro. 30 di vita subito, poi la vita torna molto più in fretta (+60%) e il freddo morde meno (+5 di calore) per 10 minuti."
 max_stack = 10
 icon = ExtResource("2")
 heal = 30.0
 is_food = true
 thaw = 0.5
-buffs = Array[ExtResource("stat")]([SubResource("b0")])
+buffs = Array[ExtResource("stat")]([SubResource("b0"), SubResource("b1")])
 buff_time = 600.0

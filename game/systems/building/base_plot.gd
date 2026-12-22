@@ -164,6 +164,9 @@ func check(piece: BuildPieceData, spot: Variant) -> String:
 	if not Hearth.allows(piece):
 		return Hearth.needs(piece)
 	var why := _check_grid(piece, spot)
+	var most := Hearth.max_chests()   # di più col focolare più alto; non in _check_grid: un baule salvato si rimette sempre
+	if why == "" and piece.kind == BuildPieceData.Kind.CHEST and chests.size() >= most:
+		why = "Massimo %d bauli" % most
 	if why == "" and piece.kind != BuildPieceData.Kind.FLOOR and not (piece.kind == BuildPieceData.Kind.DECOR and piece.passable):
 		why = _check_player(piece, spot)
 	if why != "" or not _map():
@@ -216,10 +219,7 @@ func _check_grid(piece: BuildPieceData, spot: Variant) -> String:
 	if object_on(cell) != null:
 		return "Occupato"
 	if piece.kind == BuildPieceData.Kind.CHEST:
-		if not floors.has(cell):
-			return "Serve un pavimento"
-		var most := Hearth.max_chests()   # di più col focolare più alto (docs/progression.md)
-		return "Massimo %d bauli" % most if chests.size() >= most else ""
+		return "" if floors.has(cell) else "Serve un pavimento"
 	if piece.kind == BuildPieceData.Kind.STATION and has_piece(piece.id):
 		return "Ne hai già uno"
 	return ""
@@ -438,11 +438,10 @@ func _load(base: Dictionary) -> void:
 				(stations[spot] as CraftingStation).load_saved(data)
 
 
-## Il focolare sulla casella salvata; altrimenti `hearth_cell`, o la più vicina senza pezzi, alberi o rocce (base fatta prima
-## che ci fosse).
+## Il focolare sulla casella salvata; altrimenti `hearth_cell`, o la migliore lì vicino (base fatta prima che ci fosse).
 func _place_hearth(base: Dictionary) -> void:
-	var saved: Array = base.get("hearth", [])
-	if saved.size() == 2 and in_plot(Vector2i(int(saved[0]), int(saved[1]))):
+	var saved: Variant = base.get("hearth")
+	if saved is Array and saved.size() == 2 and in_plot(Vector2i(int(saved[0]), int(saved[1]))):
 		hearth_cell = Vector2i(int(saved[0]), int(saved[1]))
 	elif base.has("pieces"):
 		hearth_cell = _free_hearth_cell(base["pieces"])
@@ -460,23 +459,35 @@ func _pave_hearth() -> void:
 				func(side: Vector2i) -> bool: return floors.has(hearth_cell + side))
 
 
+## La casella libera più vicina a `hearth_cell`, non davanti a una porta. Base tutta piena: quella che costa meno, cioè un
+## pavimento e mai un baule, una stazione, un albero o una roccia.
 func _free_hearth_cell(saved_pieces: Array) -> Vector2i:
-	var taken: Dictionary[Vector2i, bool] = {}
+	var cost: Dictionary[Vector2i, int] = {}   ## 1 = davanti a una porta, 2 = si perde un pavimento, 4 = c'è altro
 	for entry in saved_pieces:
 		var c: Array = entry.get("cell", [])
-		if c.size() == 2 and entry.get("edge", "") == "":
-			taken[Vector2i(int(c[0]), int(c[1]))] = true
+		if c.size() != 2:
+			continue
+		var cell := Vector2i(int(c[0]), int(c[1]))
+		var id := str(entry.get("piece"))
+		var edge: String = entry.get("edge", "")
+		if edge == "":
+			cost[cell] = cost.get(cell, 0) | (2 if id.begins_with("build_floor") else 4)
+		elif "_door_" in id:
+			for side: Vector2i in [cell, cell + (Vector2i.UP if edge == "N" else Vector2i.LEFT)]:
+				cost[side] = cost.get(side, 0) | 1
 	for node: Node3D in _map().find_children("*", "StaticBody3D", true, false) if _map() else []:
 		if node is ResourceNode and (node as ResourceNode).tool:
-			taken[cell_at(node.global_position)] = true
+			var cell := cell_at(node.global_position)
+			cost[cell] = cost.get(cell, 0) | 4
 	var best := hearth_cell
-	var best_d := INF
+	var best_score := [INF, INF]
 	for x in cells:
 		for z in cells:
-			var d := Vector2(Vector2i(x, z) - hearth_cell).length()
-			if d < best_d and not taken.has(Vector2i(x, z)):
-				best = Vector2i(x, z)
-				best_d = d
+			var cell := Vector2i(x, z)
+			var score := [float(cost.get(cell, 0)), Vector2(cell - hearth_cell).length()]
+			if score < best_score:
+				best = cell
+				best_score = score
 	return best
 
 

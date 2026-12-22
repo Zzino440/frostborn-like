@@ -2,7 +2,7 @@ extends SceneTree
 ## Prova headless del focolare (docs/progression.md → «Il focolare»): partita nuova spenta con rami e sassi vicini, si
 ## accende dal pannello, il costo esce da zaino e bauli, il re che manca blocca il gradino, pezzi chiusi con «Focolare N»
 ## in Costruzione e nel Crafting, niente si mette sulla sua casella, riposo e comodità, lupi solo alla prima arma,
-## salvataggio e rilettura, base vecchia con un pezzo al suo posto. File temporaneo (user://test_hearth/).
+## salvataggio e rilettura, base vecchia con un pezzo o una porta al suo posto. File temporaneo (user://test_hearth/).
 ## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_hearth.gd
 ## Esce con 0 se tutto passa (riga finale `HEARTH ok`), 1 altrimenti.
 
@@ -83,10 +83,13 @@ func _run() -> void:
 	var light := _button(panel, "Accendi il fuoco")
 	_check(light != null and not light.disabled, "coi materiali: «Accendi il fuoco»")
 	light.pressed.emit()
+	light.pressed.emit()   # doppio tocco
 	await _frames(3)
 	_check(_hearth.level == 1 and _count("wood_base") == 1 and _count("stone_base") == 0, "acceso: legno e pietra spesi")
 	_check(not panel.visible and body.get_node("Light").visible, "il pannello si chiude e il fuoco si vede")
-	_check(events == null or _announced.has("Brace"), "annuncio: %s" % [_announced])
+	_check(events == null or not _announced.has("Brace"), "prima la fiammata, senza scritte sopra")
+	await _frames(100)
+	_check(events == null or _announced.has("Brace"), "poi l'annuncio: %s" % [_announced])
 	_check(_plot.check(bench, Vector3i(3, 3, SPOT_STATION)) == "", "ora il banco si può mettere")
 
 	# 4. Riposo: 3 s accanto al fuoco
@@ -129,6 +132,14 @@ func _run() -> void:
 	_main.get_node("Hud").open_panel(&"HearthPanel")
 	await _frames(3)
 	_check(_button(panel, "Serve Vemund") != null, "pannello: «Serve Vemund»")
+	var silver: Resource = load(RES % "silver_barrow")
+	var where := "%s · %s" % [silver.display_name, silver.found]
+	chest.inventory.remove_item(silver, 2)
+	panel.refresh()
+	_check(_label(panel, where), "pannello: dove si trova quello che manca («%s»)" % where)
+	chest.inventory.add_item(silver, 2)
+	panel.refresh()
+	_check(not _label(panel, where), "trovato: la riga sparisce")
 	_button(panel, "Segna").pressed.emit()
 	await _frames(2)
 	_check(root.get_node("Saga").pinned == _hearth.data(4), "«Segna» tiene il gradino sott'occhio")
@@ -188,9 +199,21 @@ func _run() -> void:
 	_check(wolf != null and wolf.state != 0, "dopo un'arma il primo lupo arriva (stato %s)" % [wolf.state if wolf else null])
 
 	# 11. Salva, richiudi, rileggi
+	var stew: Resource = load("res://data/items/consumables/con_stew_hunter.tres")
+	_player.stats.add_buff(&"food", stew.display_name, stew.icon, stew.buffs, stew.buff_time)
+	_player.stats.add_buff(&"galdr", "Canto", null, stew.buffs, 6.0)
+	_player.stats._process(30.0)
+	_player.stats.add_buff(&"galdr", "Canto", null, stew.buffs, 6.0)
 	save_game.save()
 	await _restart()
 	_check(_hearth.level == 4 and _plot.hearth_cell == cell, "riletto: gradino 4, stessa casella")
+	if _player.stats.has_method(&"restore"):   # il salvataggio degli effetti sta in PlayerStats (parte «effects»)
+		var kept := {}
+		for buff in _player.stats.buffs():
+			kept[buff.id] = buff
+		_check(kept.has(&"rested") and kept.has(&"food") and not kept.has(&"galdr"), "riletto: ancora riposato e sazio, il canto è finito (%s)" % [kept.keys()])
+		_check(kept.has(&"food") and kept[&"food"].icon == stew.icon and kept[&"food"].time_left < stew.buff_time - 29.0
+				and _player.health.max_health >= 120.0, "lo stufato riparte da dov'era: %d s, vita massima %d" % [kept[&"food"].time_left if kept.has(&"food") else 0, _player.health.max_health])
 	_check(_plot.decor.size() == 4 and int(_plot.decor[Vector3i(2, 1, SPOT_DECOR)].get_meta(&"turn")) == 1, "arredi riletti col loro verso")
 	_check(_main.map.get_node_or_null("Enemies/Wolf1") != null or _main.map.get_node_or_null("Enemies/Wolf2") != null, "con un'arma i lupi ci sono da subito")
 
@@ -210,6 +233,24 @@ func _run() -> void:
 	_check(_hearth.level == 2, "salvataggio vecchio con la fucina: già acceso al 2 (%d)" % _hearth.level)
 	_check(_plot.floors.has(cell) and _plot.hearth_cell != cell and _plot.object_on(_plot.hearth_cell) == null,
 			"il suo pavimento resta, il focolare si sposta in %s" % _plot.hearth_cell)
+
+	# 13. Base vecchia coi bauli di troppo per il suo gradino, una porta che dà dove andrebbe il focolare, dati rovinati
+	saved.base.pieces = []
+	for x in 7:
+		saved.base.pieces.append({"piece": "build_floor_wood", "cell": [x + 1, 3], "data": {}})
+	saved.base.pieces.append({"piece": "build_floor_wood", "cell": [cell.x, cell.y - 1], "data": {}})
+	saved.base.pieces.append({"piece": "build_wall_door_wood", "cell": [cell.x, cell.y], "edge": "N", "data": {}})
+	for x in 7:
+		saved.base.pieces.append({"piece": "build_chest_wood", "cell": [x + 1, 3], "data": {"items": [["res://data/items/resources/res_stone_base.tres", 3]]}})
+	saved.base.hearth = "rovinato"
+	file = FileAccess.open(SAVE, FileAccess.WRITE)
+	file.store_string(JSON.stringify(saved))
+	file.close()
+	_main.queue_free()
+	await process_frame
+	await _start()
+	_check(_plot.chests.size() == 7 and _hearth.max_chests() < 7, "i bauli già costruiti restano tutti, anche oltre il massimo (%d su %d)" % [_plot.chests.size(), _hearth.max_chests()])
+	_check(_plot.walls.size() == 1 and _plot.hearth_cell not in [cell, cell + Vector2i.UP], "il focolare non sta davanti a una porta (%s)" % _plot.hearth_cell)
 
 	print("HEARTH ok" if _fails == 0 else "HEARTH %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
@@ -247,6 +288,10 @@ func _button(panel: Control, text: String) -> Button:
 		if button.text == text and button.is_visible_in_tree():
 			return button
 	return null
+
+
+func _label(panel: Control, text: String) -> bool:
+	return panel.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == text and l.is_visible_in_tree())
 
 
 ## Nessun testo né pulsante esce dallo schermo.

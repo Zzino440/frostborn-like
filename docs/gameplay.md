@@ -362,9 +362,9 @@ Un arredo largo quasi una casella (2 m) faceva da muro: in un corridoio di una c
 
 Gradini, costi e re stanno in `docs/progression.md` → «Il focolare»; qui come sta nella base. Prova `tools/godot/test_hearth.gd` (`HEARTH ok`).
 
-- **Dove**: una casella del recinto (`BasePlot.hearth_cell`, (7, 9): a 4 m dal risveglio), salvata con la base. Lì non si costruisce («Qui c'è il focolare»). Nelle partite di prima, se la casella è occupata va sulla libera più vicina: nessun pezzo si toglie. Nel prato sta su terra battuta, dentro un pavimento su una lastra di pietra (`BaseHearth.paved`).
-- **Aspetto per gradino** (`game/systems/hearth/base_hearth.gd`): 0 pietre fredde, 1 fuoco piccolo, 2 più alto, 3 brace e scintille, 4 colonna di fumo, 5 pali e traversa, 6 quattro pietre incise che si accendono, 7 cuore bianco e azzurro. Una luce sola senza ombre. Quando sale: fiammata di 2,4 s, sciame di 36 scintille, mantice e annuncio.
-- **Pagare**: prima lo zaino, poi i bauli della base (`Hearth.pay_and_raise`). Il re che manca si legge sul pulsante («Serve Vemund»).
+- **Dove**: una casella del recinto (`BasePlot.hearth_cell`, (7, 9): a 4 m dal risveglio), salvata con la base. Lì non si costruisce («Qui c'è il focolare»). Nelle partite di prima, se la casella è occupata o sta davanti a una porta va sulla libera più vicina: nessun pezzo si toglie (con la base tutta piena si perde un pavimento, mai altro). Nel prato sta su terra battuta, dentro un pavimento su una lastra di pietra (`BaseHearth.paved`).
+- **Aspetto per gradino** (`game/systems/hearth/base_hearth.gd`): 0 pietre fredde, 1 fuoco piccolo, 2 più alto, 3 brace e scintille, 4 colonna di fumo, 5 pali e traversa, 6 quattro pietre incise che si accendono, 7 cuore bianco e azzurro. Una luce sola senza ombre. Quando sale: fiammata di 2,4 s, sciame di 36 scintille e mantice; la scritta arriva dopo 1,5 s, perché la sua fascia copre il fuoco.
+- **Pagare**: prima lo zaino, poi i bauli della base (`Hearth.pay_and_raise`). Il re che manca si legge sul pulsante («Serve Vemund»), dove si trova quello che manca sotto il costo (`ItemData.found`).
 - **Quello che è chiuso si vede**: in Costruzione e nel Crafting resta in elenco, spento, con «Focolare N» (`Hearth.item_needs(item)`, `Hearth.needs(piece)`). I pezzi già costruiti restano.
 - **Primi minuti**: mani vuote, focolare spento, 11 rami e 9 sassi entro 12 m (8 e 7 messi apposta per questo). I due lupi della base arrivano solo dopo la prima arma, uno alla volta e annunciati dall'ululato (`game/world/base/first_wolves.gd`). Il giocatore finto di `test_first_minutes.gd` accende il fuoco a 29 s e ha accetta, piccone e lancia a 2 min 21 s.
 - **Rune**: si ripensano dal pannello del focolare, gratis, con due tocchi.
@@ -373,6 +373,7 @@ Gradini, costi e re stanno in `docs/progression.md` → «Il focolare»; qui com
 
 - Tre secondi entro 4 m dal focolare acceso, o seduti sul ceppo entro 8 m, danno **Riposato**: +10% Fama e +50% di vita che torna (che riparte comunque solo fuori dal combattimento).
 - Dura 8 minuti più uno per punto di comodità, fino a 20. La comodità è la somma di `BuildPieceData.comfort` dei pezzi **diversi** nel recinto: due tavoli contano uno. Il pannello propone i prossimi tre pezzi.
+- Riposato e l'effetto di un piatto **restano chiudendo il gioco** (parte `effects` del salvataggio, `PlayerStats.state/restore`): conta solo il tempo giocato. Gli effetti sotto il minuto, come i galdr, no.
 
 | Pezzo | Comodità | Focolare |
 |---|---|---|
@@ -405,7 +406,7 @@ Il cibo aiuta, non serve mai per vivere. Vita subito e **un effetto alla volta**
 | Carne arrosto | a mano, focolare acceso | 1 carne, 1 legno | 35 | +30% vita che torna, 5 min |
 | Carne affumicata | a mano, col paiolo | 2 carne, 3 legno, 1 resina | 40 | +5% velocità, 8 min |
 | Stufato del cacciatore | paiolo, 60 s | 2 carne, 1 legno | 60 | +20 vita massima, 10 min |
-| Brodo d'ossa | paiolo, 75 s | 3 ossa, 1 legno | 30 | +60% vita che torna, 10 min |
+| Brodo d'ossa | paiolo, 75 s | 3 ossa, 1 legno | 30 | +60% vita che torna e +5 calore (i vestiti pesanti ne danno 30–45), 10 min |
 | Idromele di bacche | paiolo, 90 s | 8 bacche, 1 legno | 10 | +8% danni, 8 min |
 
 Il paiolo è una stazione a caselle come banco e fucina: sopra l'ingrediente, sotto la legna, cuoce anche da solo. La scritta della casella si sceglie con `CraftingStation.material_label`.
