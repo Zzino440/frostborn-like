@@ -242,6 +242,15 @@ func _names() -> void:
 
 func _stones() -> void:
 	_reset()
+	# Il re: tre sigilli, poi la porta resta aperta finché è in piedi, anche per chi ci è morto dentro
+	for i in 2:
+		_progress.add_seal(1)
+	var door: Dictionary = _saga.next_king()
+	_check(door.have == 2 and door.need == 3 and not door.open, "due sigilli su tre")
+	_progress.add_seal(1)
+	_progress.open_barrow(_catalog.place(&"place_barrow_hunter"))
+	door = _saga.next_king()
+	_check(door.open and door.have >= door.need, "porta aperta e re in piedi: ti aspetta, niente altri sigilli")
 	var pine: Resource = _catalog.place(&"place_pine_forest")
 	var first: Resource = _saga.next_stone(pine.id)
 	var fame: int = _progress.fame

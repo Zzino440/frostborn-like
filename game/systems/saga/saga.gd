@@ -406,7 +406,8 @@ func where(item: ItemData) -> String:
 
 # --- re e versi -----------------------------------------------------------
 
-## Il prossimo re e la porta del suo tumulo: {place, have, need, open} ({} = sono caduti tutti).
+## Il prossimo re e la porta del suo tumulo: {place, have, need, open} ({} = sono caduti tutti). Una porta aperta coi primi tre
+## sigilli resta aperta finché il re è in piedi: chi ci è morto dentro non ne deve cercare altri.
 func next_king() -> Dictionary:
 	for king in Progress.KINGS:
 		if Progress.has_beaten(king):
@@ -414,8 +415,8 @@ func next_king() -> Dictionary:
 		for place in Catalog.places():
 			if place.king == king:
 				var need := Progress.seals_needed(place)
-				return {place = place, have = mini(Progress.seals_of(place.difficulty), need), need = need,
-						open = need == Progress.SEALS_AGAIN}
+				var open := need == Progress.SEALS_AGAIN
+				return {place = place, have = need if open else mini(Progress.seals_of(place.difficulty), need), need = need, open = open}
 	return {}
 
 
