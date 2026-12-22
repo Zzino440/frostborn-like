@@ -96,6 +96,9 @@ func _visit(place: Resource, found: Dictionary, sources: Dictionary, places: Arr
 		var needs: Array = found[id]   # [famiglia, gradino]
 		if needs[0] == 0 or _tools.get(needs[0], 0) >= needs[1]:
 			_obtain(id)
+	for plant in _load_all("res://data/plants/"):   # i semi escono dai cespugli e dai ciuffi
+		if _have.has(plant.gives.id):
+			_obtain(plant.seed_item.id)
 
 
 func _craft(recipe: Resource, pieces: Array) -> void:

@@ -8,7 +8,8 @@
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("5")
-damage = 135.0
+damage = 91.0
+stop_distance = 0.8
 reach = 2.1
 arc_deg = 120.0
 
@@ -24,4 +25,4 @@ power = 22
 held_scene = ExtResource("3")
 action = ExtResource("4")
 attack = SubResource("attack")
-durability = 560
+durability = 830

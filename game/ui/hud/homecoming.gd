@@ -1,7 +1,7 @@
 extends PanelContainer
 ## Scheda del ritorno (docs/ui.md → «Scheda del ritorno»): rientrando nella base dopo un viaggio dice cosa si è portato a casa
-## (i pezzi migliori, la Fama, i nemici, i sigilli) e, al massimo tre righe da toccare, cosa si può fare adesso: una stazione
-## da svuotare, un pezzo migliore di quello che si ha addosso, il focolare da alzare. Resta HOLD s; un tocco o un colpo preso la chiudono.
+## (i pezzi migliori, la Fama, i nemici, i sigilli) e, al massimo tre righe da toccare, cosa si può fare adesso: le stazioni,
+## l'orto e la catasta da svuotare (due o più: «Ritira tutto»), un pezzo migliore di quello che si ha addosso, il focolare da alzare. Resta HOLD s; un tocco o un colpo preso la chiudono.
 ## Il viaggio comincia al primo luogo fuori dalla base (`leave`, dall'HUD: anche riaprendo il gioco in una zona) e somma anche
 ## più terre di fila; «Torna» dalla mappa del mondo non lo tocca. Viaggio vuoto = niente scheda; dopo una morte parla solo la schermata della morte. Aprendo il gioco nella base con
 ## qualcosa di pronto, la stessa scheda («Mentre eri via») con le sole stazioni.
@@ -246,9 +246,14 @@ func _stations() -> Array[CraftingStation]:
 	return out
 
 
+## Con due o più da svuotare la prima riga le svuota tutte (Supplies.collect_all_and_tell); poi una riga per ognuna.
 func _station_lines() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for station in _stations().slice(0, LINES):
+	var ready := _stations()
+	if ready.size() > 1:
+		out.append({icon = Supplies.ICON, text = "Ritira tutto: %d pezzi pronti" % Supplies.waiting(_player),
+				action = func() -> void: Supplies.collect_all_and_tell(_player)})
+	for station in ready.slice(0, LINES - out.size()):
 		var slot: Inventory.Slot = station.ready_slot()
 		out.append({icon = slot.item.icon, text = "%s: %s ×%d" % [station.title, slot.item.display_name, slot.quantity],
 				action = station.get_node(^"Sign").hop})

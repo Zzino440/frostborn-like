@@ -37,6 +37,8 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | res_leather_strip | items/resources/leather_strip | base (strisce di pelle, banco o bauli della Pietraia, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | res_cloth | items/resources/cloth | base (tessuto dal telaio, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | res_nail_iron | items/resources/nail_iron | base (chiodi dalla fucina, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
+| res_seed_berry | items/resources/seed_berry | base (semi di bacche, solo inventario) | n/a | n/a (cestino di `basket.tscn` e semi da script) | v01 (`tools/godot/make_home_icons.gd`) | da approvare |
+| res_seed_fiber | items/resources/seed_fiber | base (semi di fibre, solo inventario) | n/a | n/a (come sopra) | v01 (`tools/godot/make_home_icons.gd`) | da approvare |
 | con_salve | items/consumables/salve | base (unguento, cura 15, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | con_bandage | items/consumables/bandage | base (bende, cura 50, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | build_loom | environment/buildings/loom | base (telaio, terza stazione, 2026-12-19, in `build_loom.tscn`) | v02 | v01 (Tripo Smart Mesh P2) | v01 | completo |
@@ -47,6 +49,10 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | build_workbench | environment/buildings/workbench | base (banco da lavoro, 2026-12-18) | v01 | v01 (Meshy t3-preview quad + meshy-7 PBR, 1966 tris, texture 512) | v01 (`render_icon.py --prop`; nella Costruzione resta l'icona UI a linee) | completo |
 | build_tannery | environment/buildings/tannery | base (rastrelliera da concia, gradino 3, 2026-12-21) | — | segnaposto a box nella scena | segnaposto (icona del banco) | da fare: concept, modello, icona |
 | build_forge | environment/buildings/forge | base (fucina: fornace vichinga a torre di argilla e pietra, mantice a goccia, incudine a blocco sul ceppo, 2026-12-18) | v01 | v01 (Meshy t3-preview quad + meshy-7 PBR, 3761 tris, texture 512; braci staccate `Embers` con `add_embers.py`, punto `FlameTop`) | v01 (`render_icon.py --prop`; nella Costruzione resta l'icona UI a linee) | completo |
+| build_garden | environment/buildings/homestead | base (orto: cornice di tronchetti e quattro cumuli di terra; le piante sono cespuglio e ciuffo del progetto, 2026-12-22) | n/a | v01 (geometria da script `tools/blender/make_homestead.py`, materiali del progetto, 1.224 tris) | v01 (`tools/godot/make_home_icons.gd`) | da approvare |
+| build_woodcutter | environment/buildings/homestead | base (capanno del taglialegna: tettoia, cavalletto con la vecchia accetta, catasta in MultiMesh, 2026-12-22) | n/a | v01 (geometria da script `tools/blender/make_homestead.py`, materiali del progetto, 844 tris; tronchetto 32, mezzo ciocco 20, schegge 52) | v01 (come sopra) | da approvare |
+| build_chopping_block | environment/buildings/homestead | base (ceppo grande: `tree_pine_stump` con accetta di ferro e ciocchi attorno, 2026-12-22) | n/a | v01 (geometria da script `tools/blender/make_homestead.py`, materiali del progetto, 168 tris più ceppo e accetta) | v01 (come sopra) | da approvare |
+| build_woodshed | environment/buildings/homestead | base (tettoia della legna, 2026-12-22) | n/a | v01 (geometria da script `tools/blender/make_homestead.py`, materiali del progetto, 668 tris) | v01 (come sopra) | da approvare |
 | creature_wolf | creatures/wolf | base (lupo grigio, primo nemico: 3/4 di profilo, 4 zampe separate; edit di cand3 senza tagli rossi) | v01 | v01 (Meshy low poly 8370 tris, rig quadrupede 37 ossa, 6 clip lupo + morso cotto in Godot `creature_wolf_base_bite_v01.tres`; texture 1024 JPEG con `tools/glb_textures.py`, 2,0 MB; scala ×1,5 all'import) | n/a | modello ok |
 | creature_draugr | creatures/draugr | base (non-morto nordico a mani nude, secondo nemico: A-pose di fronte per il rig umanoide Meshy; edit di cand2 senza borsa; modello Tripo dell'utente, 7.000 tris) | v01 | v01 (Tripo dell'utente, 21.778 → 7.000 tris con `slim_model.py`, texture 1024, scheletro Mixamo ricollegato al profilo umanoide, clip dei pacchetti Human + pugni cotti; approvato con F5 il 2026-12-21) | n/a | modello ok |
 | creature_crow | creatures/crow | base (corvo in volo, ali aperte simmetriche: atmosfera delle zone, ali staccate in Blender) | v01 | v01 (Tripo Smart Mesh P2, 1019 tris, 0,9 m di ali, ali staccate WingL/WingR) | n/a | modello ok |
@@ -113,7 +119,7 @@ Nel gioco ma **senza l'ok dell'utente**. Quando uno è approvato (skill `asset-a
 | Vestiti | `items/wear/hunter`, `items/wear/studded`, `wear_helmet_warden` | outfit cacciatore e borchiato, cuffia del guardiano |
 | Zaini | `items/bags/backpack` | di cuoio, del guardiano, del custode |
 | Risorse e cibo | `items/resources`, `items/consumables` | icone di gelo, pelliccia, rame, acciaio, legno e asse duri, scheggia, argento; cinque piatti |
-| Persone | `ui/portraits` | quattro ritratti (render dei corpi del gioco) |
+| Persone | `ui/portraits` | cinque ritratti (render dei corpi del gioco) |
 
 ## Outfit (vestiti)
 

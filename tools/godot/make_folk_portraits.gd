@@ -1,7 +1,7 @@
 extends SceneTree
 ## Ritratti delle persone del focolare (docs/folk.md): la scena di ognuna, inquadrata da vicino su fondo trasparente, in
 ## assets/ui/portraits/<id>_portrait_v01.png. Serve la grafica (non headless):
-##   Godot --path . --script tools/godot/make_folk_portraits.gd
+##   Godot --path . --script tools/godot/make_folk_portraits.gd [-- folk_bersi]   (senza nome: tutti)
 
 const SIZE := Vector2i(420, 480)
 const OUT := "res://assets/ui/portraits/%s_portrait_v01.png"
@@ -36,7 +36,10 @@ func _run() -> void:
 	var camera := Camera3D.new()
 	camera.fov = 26.0
 	view.add_child(camera)
+	var only := OS.get_cmdline_user_args()
 	for file in ResourceLoader.list_directory("res://data/folk/"):
+		if only and not file.get_basename() in only:
+			continue
 		var person: Resource = load("res://data/folk/" + file)
 		var body: Node3D = person.scene.instantiate()
 		var model: Node3D = body.get_node("Model")
@@ -44,7 +47,10 @@ func _run() -> void:
 		body.free()
 		view.add_child(model)
 		model.rotation.y = PI - 0.35
-		model.settle()
+		if model.weapon:                       # chi lavora a due mani si ritrae in piedi, con l'attrezzo
+			model.wait_for_blow()
+		else:
+			model.settle()
 		model.clips.seek(0.6, true)
 		model.look.yaw = 0.3
 		for i in 6:

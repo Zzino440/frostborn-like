@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PersonData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/folk/person_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/world/folk/people/folk_bersi.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/battle_axe.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/folk_bersi_portrait_v01.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"folk_bersi"
+order = 0
+display_name = "Bersi"
+role = "il taglialegna"
+portrait = ExtResource("4")
+scene = ExtResource("2")
+hearth = 3
+waits = "Col focolare 3"
+news = "Qualcuno ha visto il fuoco"
+news_text = "Non sa come si chiama. Le mani sì, sanno tenere un'accetta."
+named_by = &"enemy_king_hunter"
+unnamed = "Il taglialegna"
+news_text_named = "Si chiama Bersi. Il nome gli è tornato da poco, l'accetta non l'ha mai dimenticata."
+found_name = "Bersi. Corto. Si grida bene quando cade un tronco."
+unnamed_lines = Array[String](["Non so come mi chiamo. So da che parte cade un albero."])
+beside = &"build_woodcutter"
+asks = "Dammi un tetto, e la legna te la faccio io."
+place = Vector2i(1, 1)
+does = Array[String](["Fa legna anche mentre sei via", "Se mangia, va più svelto"])
+service_icon = ExtResource("3")
+lines = Array[String](["Ho spaccato finché c'era posto. Poi mi sono seduto.", "Con la pancia piena l'accetta pesa meno.", "Il pino parla prima di cadere. Basta stare zitti.", "Quella vecchia accetta tua? Bastava affilarla.", "Una catasta dritta si vede da lontano. Come una casa.", "Dormi pure. La legna la sento io."])
+named_lines = Array[String](["%s. L'ho inciso sul ceppo. Così so per chi spacco.", "Adesso siamo in due ad avere un nome, %s."])

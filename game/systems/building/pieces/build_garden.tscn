@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/homestead/garden.gd" id="1"]
+[ext_resource type="Script" path="res://game/world/homestead/garden_look.gd" id="look"]
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/homestead/build_garden_model_v01.glb" id="bed"]
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.7, 0.3, 1.7)
+
+[node name="Garden" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+station = &"garden"
+title = "Orto"
+output_size = 4
+kneel = true
+metadata/surface = &"wood"
+
+[node name="Look" type="Node3D" parent="."]
+script = ExtResource("look")
+
+[node name="Bed" parent="Look" instance=ExtResource("bed")]
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("reach")
+disabled = true

@@ -8,10 +8,11 @@
 script = ExtResource("1")
 clip = ExtResource("2")
 impact_time = 0.43
-chain_from = 0.01
-chain_at = 1.05
+chain_from = 0.16
+chain_at = 0.85
 fade_in = 0.12
 fade_out = 0.12
 weight = 0.4
 swing_sound = ExtResource("3")
-swing_at = 0.23
+swing_at = 0.21
+speed = 1.1

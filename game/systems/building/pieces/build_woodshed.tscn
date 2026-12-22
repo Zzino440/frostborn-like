@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/homestead/wood_pile.gd" id="pile"]
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/homestead/build_woodshed_model_v01.glb" id="shed"]
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(1.25, 1.2, 0.75)
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.65, 1.2, 1)
+
+[node name="Woodshed" type="StaticBody3D"]
+metadata/surface = &"wood"
+
+[node name="Look" type="Node3D" parent="."]
+
+[node name="Shed" parent="Look" instance=ExtResource("shed")]
+
+[node name="Pile" type="MultiMeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -0.03)
+script = ExtResource("pile")
+first = 20
+rows = Array[int]([5, 4, 3])
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("shape0")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("reach")
+disabled = true

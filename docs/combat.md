@@ -3,6 +3,31 @@
 Come si combatte, oltre alle basi di `gameplay.md` («Combattimento: basi», «Bersaglio agganciato»: valgono ancora, si attacca sempre il bersaglio agganciato). Numeri della crescita: [progression.md](progression.md) → «Galdr» e «Rune».
 **Stato: costruito da Claude in autonomia il 2026-12-22; prove headless passate (`test_dodge`, `test_galdr`, `test_battle_runes`), da provare con F5 e sul telefono.**
 
+## Colpire senza sprechi
+
+(2026-12-22, richiesta dell'utente: il combattimento era «legnoso e macchinoso». Da provare con F5 e sul telefono.)
+
+Il difetto più grosso: toccando Attacco col joystick mosso e il bersaglio fuori portata si colpiva l'aria. Con due pollici, contro un draugr che gira attorno, andavano a segno 43 colpi su 100 con la lancia, 19 con la spada, 9 con l'ascia.
+
+- **Si va dal bersaglio, non si colpisce l'aria.** Finché un nemico vivo è entro 7 m il colpo parte solo se ci arriva. Un tocco lo raggiunge e colpisce nel tick in cui arriva, comunque fosse il joystick in quel momento: fermo, verso di lui o di lato (segnalato dall'utente dal telefono: «se sono lontano e attacco, il primo colpo va a vuoto»). Lo annulla solo un movimento fatto **dopo** che non va verso il nemico: girarlo via, o lasciarlo e spingerlo altrove. Un tocco solo insegue al massimo 4 s.
+- **Più lontano di 7 m** il tocco cerca fino a 10 m, solo chi si vede: dentro lo schermo, non dietro un muro, non chi dorme. Senza nessuno, un colpo solo per tocco, dove guarda.
+- Primo colpo a segno correndo verso un lupo, da 3 a 8,5 m, fermo, che passa o che dà la caccia: **da 3 su 36 a 36 su 36** (`test_first_blow.gd`).
+- **Lo segue fino all'impatto**: mentre il colpo parte si gira (16 rad/s) e gli va incontro fino a 0,7 m (`AttackData.lunge`), fermandosi a `stop_distance` dal suo corpo. È velocità, non uno spostamento: corpi e muri lo fermano.
+- **Conta il bordo del corpo, non il centro** (`Melee.gap`), per portata, passo e ventaglio: un orso o un lupo sono lunghi. All'impatto il bersaglio agganciato ha 0,35 m di tolleranza (`Melee.SLACK`) se era a portata alla partenza; chi si è tolto davvero non viene preso. Passo e tolleranza non scavalcano un muro; entro la portata normale si colpisce anche attraverso, come fanno i nemici con lui (se un giorno i muri fermeranno i loro morsi, fermino anche la sua lama: `Melee.walled` c'è già).
+- **Quale nemico**: resta quello agganciato, sempre quello scelto col tocco. Altrimenti il joystick indica fra chi è a tiro; a joystick fermo si cambia solo se quello agganciato è lontano e un altro è già addosso. L'anello segue la scelta.
+- **Niente tempi morti**: il primo colpo salta la carica (`chain_from`), nel gesto si entra camminando e se ne esce già lanciati, se il bersaglio scappa dopo l'impatto lo si insegue subito. Un tocco a metà colpo aggancia il prossimo.
+- **Joystick prima dell'impatto** (da confermare): se era fermo e si muove nei primi 0,15 s il colpo si annulla; dopo, arriva. Dopo l'impatto si obbedisce subito, ma il colpo seguente aspetta il ritmo dell'arma: muoversi fra un colpo e l'altro è gratis, non fa picchiare di più.
+
+| Arma | Tocco → impatto | Un colpo ogni | A segno coi pollici, draugr che gira | Joystick → passo |
+|---|---|---|---|---|
+| Lancia | 0,40 → **0,27 s** | 0,55 (uguale) | 43 → **100%** | 0,10 → **0,07 s** |
+| Spada | 0,45 → **0,27 s** | 1,04 → **0,63 s** | 19 → **100%** | 0,10 → **0,07 s** |
+| Ascia da guerra | 0,78 → **0,43 s** | 1,35 → **0,91 s** | 9 → **100%** | 0,10 → **0,07 s** |
+
+Tempi misurati a 60 fotogrammi; «un colpo ogni» senza il fermo immagine. Il danno per colpo scende insieme al ritmo e gli usi salgono: danno al secondo uguale, stessa durata in scontri ([balance.md](balance.md) → «Armi»). Prova e misure: `tools/godot/test_combat_flow.gd` (`-- --measure` = solo i numeri).
+
+- **Velocità della clip**: `ActionData.speed` (spada 1,1, ascia 1,16). I tempi del `.tres` restano secondi della clip com'è cotta; in codice si usano `seconds(da, a)` e `cycle()`.
+
 ## Schivata
 
 - Pulsante tondo a sinistra di Attacco, **Maiusc** su PC. Rotola di 3,3 m in mezzo secondo verso il joystick; a joystick fermo si allontana dal bersaglio agganciato, senza bersaglio va dove guarda.

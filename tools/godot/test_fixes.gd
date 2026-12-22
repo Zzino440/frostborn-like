@@ -402,7 +402,7 @@ func _leave_the_pickup() -> void:
 		await _frames(60)
 		_check(not _player._busy and _player.held == shielded and _player.model.held_model() != null and _player.model._off_hand != null,
 				"20. %s: arma e scudo di nuovo in mano" % how)
-		_check(_player.model._tree.get_animation(_player.model._strike_clip(0).animation) == _player.model.for_body(SWORD.action.clip), "20. %s: pronto il gesto dell'arma" % how)
+		_check(_player.model._tree.get_animation(_player.model._strike_clip(0).animation) == _player.model._at_pace(_player.model.for_body(SWORD.action.clip), SWORD.action.speed), "20. %s: pronto il gesto dell'arma" % how)
 		if how == "morto":
 			_player.health.reset()
 			await _frames(30)

@@ -34,6 +34,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Risorsa | Prezzo | Da cosa |
 |---|---|---|
 | Legna, pietra | 4,5 s | nodi da 1 pezzo a colpo (pino base 4 colpi, secco 3, spezzato 2; calcare 4), vicini tra loro |
+| Semi di bacche e di fibra | 6 s | uno ogni quattro prese; uguale in `Worth.RAW` |
 | Ramo, sasso a terra | ~4 s | solo spostamento (stessi oggetti: legna e pietra) |
 | Minerale di ferro | 40 s | 1–2 giacimenti a visita in Pietraia (4 minerale l'uno: 4 colpi × 1, scelta dell'utente del 2026-12-18; erano 8 a 20 s), lupi |
 | Minerale di rame | 50 s (2026-12-22, era 25 provvisorio) | Gola rocciosa, col piccone di ferro: pochi giacimenti, orsi e predoni attorno |
@@ -53,9 +54,10 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 1. **Costo attivo** di un oggetto = somma dei prezzi dei materiali (anche attraverso i lavorati: un asse costa 2 legna = 9 s).
 2. **Livelli**: ogni livello costa ~2,5–3× il precedente e chiede un materiale di una zona nuova.
 3. **Stazioni**: un prodotto richiede **~3×** il prezzo attivo dei suoi ingredienti, arrotondato (assi 30 s, cuoio 2 min 15, lingotto 4 min 15; dal 2026-12-21, prima 1–1,5×): si carica la stazione e intanto si va in zona o si chiude il gioco. Il Crafting a mano (pannello C) resta di pochi secondi.
-4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Attrezzi di pietra 100 colpi, di ferro 400, rinforzati 800. Armi, colpi a segno: lancia 200, lancia d'osso 260, ferro 400, guardiano 520–560, custode 800–850. I vestiti non si rompono: sono il punto fermo della crescita.
+4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Attrezzi di pietra 100 colpi, di ferro 400, rinforzati 800. Armi, colpi a segno: lancia 200, lancia d'osso 260, guardiano 520, custode 800; spada e ascia di più perché colpiscono più spesso (sotto, «Armi»). I vestiti non si rompono: sono il punto fermo della crescita.
 5. **Zone**: un ingresso dà ~1/3 di zaino del materiale tipico della zona. Bosco di pini: pini fitti, 6 rocce, 15 raccoglibili. Pietraia: 1–2 giacimenti di ferro (decisione dell'altra sessione, `docs/world.md` → «Pietraia, cosa la distingue»).
 6. **Traguardi**: il lavoro attivo è circa metà del tempo di gioco (il resto è camminare, esplorare, combattere, aspettare); le fasce in `balance_report.gd` sono quindi la metà del ritmo.
+7. **Aiuti** (orto, taglialegna; 2026-12-22, → «Aiuti: quanto coprono»). Si automatizza solo il materiale dell'**anello prima**: mai minerali, argento, cristalli, schegge, pelli, ossa. Un aiuto copre **al massimo il 90%** del bisogno nell'atto in cui si completa, si riempie in **4–10 ore** e poi aspetta, si ripaga in **1–5 carichi**. Un tocco ritira tutto, il cibo non è mai obbligatorio (parole dell'utente: «non deve diventare un peso»), quello che fanno gli altri non dà Fama. Li controlla la sezione AIUTI di `balance_report.gd`.
 
 ## Numeri (2026-12-18, materiali stratificati dal 2026-12-19)
 
@@ -110,13 +112,15 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 
 **Regola**: tenendo premuto, ogni arma dello stesso grado fa lo stesso danno al secondo (±7%), e ogni grado ne fa il 30% in più di quello prima. Così salire di grado si sente sempre, e scegliere un'arma è questione di gusto: la lancia è svelta ma stretta (70°), la spada spazza (110°), l'ascia è lenta, larga (120°, 2,1 m) e scuote chi colpisce. `balance_report.gd` stampa la scala («ARMI») e fallisce se un'arma ne esce.
 
-| Grado | Danno al secondo | Lancia (0,55 s) | Spada (1,04 s) | Ascia (1,35 s) |
+| Grado | Danno al secondo | Lancia (0,55 s) | Spada (0,63 s) | Ascia (0,91 s) |
 |---|---|---|---|---|
 | legno | 45 | 25 | — | — |
 | 1 cacciatore | 59 | 32 | — | — |
-| 2 borchiato | 77 | — | 78 | 105 |
-| 3 guardiano | 100 | 54 | 100 | 135 |
-| 4 custode delle rune | 130 | 70 | 132 | 175 |
+| 2 borchiato | 77 | — | 47 | 71 |
+| 3 guardiano | 100 | 54 | 60 | 91 |
+| 4 custode delle rune | 130 | 70 | 80 | 118 |
+
+(2026-12-22, combattimento più fluido: spada e ascia colpiscono più spesso e ogni colpo fa in proporzione meno danno, il danno al secondo è lo stesso. Gli usi salgono altrettanto, così un'arma dura gli stessi scontri: spada 660/930/1410, ascia 590/830/1250. [combat.md](combat.md) → «Colpire senza sprechi».)
 
 (2026-12-22: spada d'acciaio 45 e ascia da guerra 70 erano provvisorie, «da bilanciare coi mostri»: facevano 43 e 52 al secondo, meno della lancia d'osso di un grado sotto. Il giocatore automatico, che sceglie l'arma migliore, non le usava mai.)
 
@@ -184,13 +188,37 @@ Giocatore automatico, primo atto (4 partite prima, 6 dopo; minuti di gioco): fuc
 
 Le porte di lato (`docs/dungeon.md` → «Le camerette») **spostano** bottino, non lo aggiungono: un baule di cameretta contiene il 34% di una pila di materiali e il 20% dell'argento minimo del baule in fondo (re o morto della cripta), e quel baule ne ha altrettanto in meno. Nei piani senza re del tumulo senza fondo prende il contenuto del baule della stanza, che resta con le bende. Chi non apre rinuncia a quella parte, chi apre rischia. I nemici di un agguato escono dalle nicchie della stanza quando ce ne sono almeno quattro; dove non ci sono sono in più (due al massimo) con il bottino solito del cadavere: è l'unica aggiunta. La lastra che cura ridà il 30% della vita: sta nell'8% delle camerette, mai più di una per discesa.
 
+## Aiuti: quanto coprono (2026-12-22)
+
+Conti di `balance_report.gd`, non misure: uscite per atto, cure usate e carne trovata sono ipotesi (`ACTS`), e gli aiuti ci sono dal primo minuto dell'atto. A sessione di due uscite; il primo numero è senza cibo, il secondo con la ciotola mai vuota.
+
+| Pezzo | Costo attivo | Rende | Tetto | Pieno in (senza cibo) | Si ripaga in |
+|---|---|---|---|---|---|
+| Orto | 72 s | 4 l'ora | 16 | 4 h | 1,5 carichi |
+| Capanno | 313 s | 1 legno ogni 20 min (30) | 20 | 6,7 h (10) | 3,5 |
+| Ceppo grande | 110 s | ogni 16 min (24) | — | 5,3 h (8) | 4,9 |
+| Tettoia | 197 s | — | +12 | 8,5 h (12,8) | 3,6 |
+
+| Atto | Legna, 1 visita al giorno | 2 visite | 4 visite | Bacche e fibre | Carne cruda che mangerebbe / che avanza |
+|---|---|---|---|---|---|
+| I (capanno, un orto) | 58–63% | 58–63% | 39–53% | 82% | 4,5 / 2 |
+| II (tutto, due orti) | 81–87% | 73–87% | 44–64% | 76% | 6,8 / 6 |
+| III | oltre 100% | oltre 100% | 81–117% | 75% | 6,8 / 5 |
+| dopo la storia | oltre 100% | oltre 100% | oltre 100% | 77% | 6,8 / 5 |
+
+- **Il cibo conta poco per chi torna una o due volte al giorno** (la catasta si riempie lo stesso) e di più per chi entra spesso: un premio, non un compito.
+- La carne non basta sempre a tenerlo a passo pieno: il valore vero sta fra i due numeri. Ne restano comunque 5 nei bauli.
+- Senza cibo la catasta alta passa le 10 ore: la regola si guarda a passo pieno.
+- Dal terzo atto la legna avanza: è il materiale di due anelli prima. **Se in prova abbonda già nel secondo, si abbassa il tetto (32 → 26), non la velocità.**
+
 ## Come si tara un contenuto nuovo
 
 1. Risorsa grezza nuova → prezzo in `PRICES` (da colpi, scarsità della zona, rischio).
 2. Ricetta o pezzo → costo scelto con le regole 1–3, `craft_time` con la regola 3 se è di stazione.
 3. Attrezzo o arma → durabilità con la regola 4. Vestito o arma di un grado → `power` secondo la tabella dei gradi e livello dentro il suo anello (`TIERS` di `balance_report.gd`).
 4. Lanciare `Godot --headless --path . --script tools/godot/balance_report.gd`: se serve, un traguardo nuovo in `MILESTONES`.
-5. Dopo la prova F5 si ritocca prima il prezzo di base (o la fascia), non i costi uno per uno.
+5. Aiuto nuovo → regola 7 e una riga in `_aids()`; se cambia cosa si costruisce in un atto, si aggiorna `ACTS`.
+6. Dopo la prova F5 si ritocca prima il prezzo di base (o la fascia), non i costi uno per uno.
 
 Confronto con Frostborn: prima la copia locale del suo wiki (`docs/research/frostborn-wiki.md`), il sito solo se la pagina manca o è vecchia; è un termine di paragone, non una tabella da copiare. Il numero usato come confronto si annota qui con pagina e data.
 
