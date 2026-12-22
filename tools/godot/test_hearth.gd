@@ -83,6 +83,7 @@ func _run() -> void:
 	var light := _button(panel, "Accendi il fuoco")
 	_check(light != null and not light.disabled, "coi materiali: «Accendi il fuoco»")
 	light.pressed.emit()
+	light.pressed.emit()   # doppio tocco
 	await _frames(3)
 	_check(_hearth.level == 1 and _count("wood_base") == 1 and _count("stone_base") == 0, "acceso: legno e pietra spesi")
 	_check(not panel.visible and body.get_node("Light").visible, "il pannello si chiude e il fuoco si vede")
@@ -129,6 +130,14 @@ func _run() -> void:
 	_main.get_node("Hud").open_panel(&"HearthPanel")
 	await _frames(3)
 	_check(_button(panel, "Serve Vemund") != null, "pannello: «Serve Vemund»")
+	var silver: Resource = load(RES % "silver_barrow")
+	var where := "%s · %s" % [silver.display_name, silver.found]
+	chest.inventory.remove_item(silver, 2)
+	panel.refresh()
+	_check(_label(panel, where), "pannello: dove si trova quello che manca («%s»)" % where)
+	chest.inventory.add_item(silver, 2)
+	panel.refresh()
+	_check(not _label(panel, where), "trovato: la riga sparisce")
 	_button(panel, "Segna").pressed.emit()
 	await _frames(2)
 	_check(root.get_node("Saga").pinned == _hearth.data(4), "«Segna» tiene il gradino sott'occhio")
@@ -188,9 +197,20 @@ func _run() -> void:
 	_check(wolf != null and wolf.state != 0, "dopo un'arma il primo lupo arriva (stato %s)" % [wolf.state if wolf else null])
 
 	# 11. Salva, richiudi, rileggi
+	var stew: Resource = load("res://data/items/consumables/con_stew_hunter.tres")
+	_player.stats.add_buff(&"food", stew.display_name, stew.icon, stew.buffs, stew.buff_time)
+	_player.stats.add_buff(&"galdr", "Canto", null, stew.buffs, 6.0)
+	_player.stats._process(30.0)
+	_player.stats.add_buff(&"galdr", "Canto", null, stew.buffs, 6.0)
 	save_game.save()
 	await _restart()
 	_check(_hearth.level == 4 and _plot.hearth_cell == cell, "riletto: gradino 4, stessa casella")
+	var kept := {}
+	for buff in _player.stats.buffs():
+		kept[buff.id] = buff
+	_check(kept.has(&"rested") and kept.has(&"food") and not kept.has(&"galdr"), "riletto: ancora riposato e sazio, il canto è finito (%s)" % [kept.keys()])
+	_check(kept.has(&"food") and kept[&"food"].icon == stew.icon and kept[&"food"].time_left < stew.buff_time - 29.0
+			and _player.health.max_health >= 120.0, "lo stufato riparte da dov'era: %d s, vita massima %d" % [kept[&"food"].time_left if kept.has(&"food") else 0, _player.health.max_health])
 	_check(_plot.decor.size() == 4 and int(_plot.decor[Vector3i(2, 1, SPOT_DECOR)].get_meta(&"turn")) == 1, "arredi riletti col loro verso")
 	_check(_main.map.get_node_or_null("Enemies/Wolf1") != null or _main.map.get_node_or_null("Enemies/Wolf2") != null, "con un'arma i lupi ci sono da subito")
 
@@ -247,6 +267,10 @@ func _button(panel: Control, text: String) -> Button:
 		if button.text == text and button.is_visible_in_tree():
 			return button
 	return null
+
+
+func _label(panel: Control, text: String) -> bool:
+	return panel.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == text and l.is_visible_in_tree())
 
 
 ## Nessun testo né pulsante esce dallo schermo.

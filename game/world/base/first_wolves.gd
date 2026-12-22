@@ -49,7 +49,7 @@ func _armed() -> bool:
 
 
 func _look() -> void:
-	if _coming or _away.is_empty() or not _armed():
+	if _coming or _away.is_empty() or not is_instance_valid(enemies) or not _armed():   # coi cheat i nemici si rifanno
 		return
 	_coming = true
 	_timer.start(HOWL_AFTER)

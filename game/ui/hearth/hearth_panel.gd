@@ -124,6 +124,8 @@ func _step(step: HearthLevelData) -> Control:
 	box.add_child(needs)
 	for item: ItemData in step.cost:
 		needs.add_child(_need(item, step.cost[item]))
+	for hint in _where(step):
+		box.add_child(hint)
 	if step.king != &"":
 		var fell := Progress.has_beaten(step.king)
 		var row := HBoxContainer.new()
@@ -134,6 +136,15 @@ func _step(step: HearthLevelData) -> Control:
 	box.add_child(gap)
 	box.add_child(_buttons(step))
 	return panel
+
+
+## Dove si trova quello che manca («Argento del tumulo · Tumuli dei re»): al massimo due righe, una se c'è anche il re.
+func _where(step: HearthLevelData) -> Array[Control]:
+	var out: Array[Control] = []
+	for item: ItemData in step.cost:
+		if item.found != "" and Hearth.owned(item, _player) < step.cost[item] and out.size() < (2 if step.king == &"" else 1):
+			out.append(_wrapped("%s · %s" % [item.display_name, item.found]))
+	return out
 
 
 func _need(item: ItemData, amount: int) -> Control:
@@ -185,6 +196,8 @@ func _buttons(step: HearthLevelData) -> Control:
 
 ## Prima si chiude il pannello, così la fiammata si vede; l'annuncio lo dà Hearth.
 func _on_raise() -> void:
+	if not visible:   # due tocchi insieme: un gradino solo
+		return
 	hide()
 	Hearth.pay_and_raise(_player)
 

@@ -7,6 +7,9 @@ extends Node
 signal changed
 signal buffs_changed   ## un effetto a tempo è partito, si è rinnovato o è finito (icone dell'HUD)
 
+const PART := &"buffs"          ## parte del salvataggio
+const KEPT_FROM := 60.0         ## da questa durata in su (cibo, «Riposato») un effetto resta anche chiudendo il gioco; un galdr no
+
 ## Un effetto a tempo (cibo, unguento, galdr, «Riposato»): lo stesso `id` si rinnova, non si somma.
 class Buff extends RefCounted:
 	var id: StringName
@@ -91,3 +94,41 @@ func _process(delta: float) -> void:
 		buff.time_left -= delta
 		if buff.time_left <= 0.0:
 			remove_buff(id)
+
+
+# --- Salvataggio: conta solo il tempo giocato ----------------------------------------------------------------
+
+func _enter_tree() -> void:
+	SaveGame.register_part(PART, _save, _load)
+
+
+func _exit_tree() -> void:
+	SaveGame.unregister_part(PART)
+
+
+func _save() -> Dictionary:
+	var out := []
+	for buff: Buff in _buffs.values():
+		if buff.duration >= KEPT_FROM:
+			out.append({"id": buff.id, "title": buff.title, "icon": buff.icon.resource_path if buff.icon else "",
+					"left": buff.time_left, "time": buff.duration,
+					"stats": buff.modifiers.map(func(m: StatModifier) -> Array: return [m.stat, m.value])})
+	return {"active": out}
+
+
+## {} = partita nuova: nessun effetto.
+func _load(saved: Dictionary) -> void:
+	clear_buffs()
+	var active: Variant = saved.get("active")
+	for entry: Variant in active if active is Array else []:
+		if not entry is Dictionary or not entry.get("stats") is Array or float(entry.get("left", 0.0)) <= 0.0:
+			continue
+		var modifiers: Array[StatModifier] = []
+		for pair: Variant in entry.stats:
+			if pair is Array and pair.size() == 2 and int(pair[0]) in StatModifier.Stat.values():
+				modifiers.append(StatModifier.make(int(pair[0]), float(pair[1])))
+		var icon := str(entry.get("icon", "")).simplify_path()
+		add_buff(StringName(str(entry.get("id", ""))), str(entry.get("title", "")),
+				load(icon) as Texture2D if icon.begins_with("res://assets/") and ResourceLoader.exists(icon) else null,
+				modifiers, float(entry.get("time", 0.0)))
+		_buffs[StringName(str(entry.get("id", "")))].time_left = float(entry.left)
