@@ -169,7 +169,7 @@ func runes_earned() -> int:
 
 
 func _runes_by(at: int) -> int:
-	return maxi((mini(at, GROWING) - FIRST_RUNE) / 2 + 1, 0) + maxi(at - GROWING, 0)
+	return maxi(mini(at, GROWING) - FIRST_RUNE + 2, 0) / 2 + maxi(at - GROWING, 0)   # il +2 prima di dividere: -1 / 2 fa 0, e ne darebbe una al 2
 
 
 ## Il livello che dà la prossima runa.

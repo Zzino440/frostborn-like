@@ -27,6 +27,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(SAVE)
 	root.size = Vector2i(1280, 720)
 	_epithets()
+	_schedule()
 	_lend_songs()
 	change_scene_to_file("res://game/main/main.tscn")
 	while current_scene == null:
@@ -63,9 +64,22 @@ func _epithets() -> void:
 	_check(_progress.chosen_name == "", "partita nuova: di nuovo senza nome")
 
 
+## Rune per livello: 3, 5, 7… fino al 25, poi una a livello.
+func _schedule() -> void:
+	var given := []
+	for level in range(1, 28):
+		_progress._load({"level": level})
+		if _progress.rune_points() > (given.size() if level > 1 else 0):
+			given.append(level)
+	_check(given == [3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 26, 27], "una runa ai livelli %s" % [given])
+	_progress._load({"level": 1})
+	_check(_progress.next_rune_level() == 3, "la prima arriva al 3")
+
+
 func _fame_and_level() -> void:
 	var bar: Node = _hud.get_node("%FameBar")
 	_progress._load({"level": 2})
+	_check(_hud.get_node("%Hero").get_children().all(func(dot: Node) -> bool: return dot.get("count") in [null, 0]), "al livello 2 niente da scegliere, niente pallino")
 	_progress.add(10)
 	_progress.add(14, "Prima volta: Piccone")
 	_check(bar.get_node("%Gain").text == "+24" and bar.get_node("%Reason").text == "Prima volta: Piccone", "la barra somma i punti e dice perché")
@@ -114,6 +128,14 @@ func _carving() -> void:
 	runes.refresh()
 	_check(runes._forget.disabled, "fuori dal recinto no")
 	_player.global_position = home
+	_progress._load({"level": 40})
+	for i in 16:
+		_progress.carve(_progress.choices()[0])   # sempre la prima famiglia non finita
+	_check(runes._status.text == "Hai 8 rune da incidere: è rimasta una famiglia sola" and runes._cards[0]._state.text == "Incisa",
+			"finite due famiglie si sceglie nella terza")
+	while _progress.rune_points() > 0:
+		_progress.carve(_progress.choices()[0])
+	_check(_progress.carved.size() == 24 and runes._status.text.begins_with("Le hai incise tutte"), "incise tutte e 24")
 	_hud.close_panels()
 	await process_frame
 
