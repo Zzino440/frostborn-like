@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CryptDeadData" format=3]
+
+[ext_resource type="Script" path="res://game/world/crypt/crypt_dead_data.gd" id="e1"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e2"]
+[ext_resource type="Resource" path="res://data/crypts/moves/crypt_embers.tres" id="e3"]
+
+[resource]
+script = ExtResource("e1")
+id = &"asgerd"
+title = "Asgerd della Cenere"
+line = "Le hanno bruciato la casa. Da allora brucia tutto il resto."
+attitude = 1
+build = 1
+moves = Array[ExtResource("e2")]([ExtResource("e3")])

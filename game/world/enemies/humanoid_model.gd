@@ -15,6 +15,8 @@ extends CharacterModel
 
 const HELD_CLIPS := [&"idle", &"walk", &"run"]   ## qui le mani seguono le pose, non la clip
 
+var _second: Node3D                          ## quello che ha nella sinistra
+
 
 func _ready() -> void:
 	super()                                  # corpo, capelli, mani, AnimationTree
@@ -28,9 +30,9 @@ func _ready() -> void:
 		weapon = player_body.held
 	equip(weapon)                            # serve _tree: prima di spegnerlo
 	if off_hand:
-		var second := off_hand.instantiate() as Node3D
-		hand_l.add_child(second)
-		second.transform = off_hand_at
+		_second = off_hand.instantiate() as Node3D
+		hand_l.add_child(_second)
+		_second.transform = off_hand_at
 	if eye_glow.a > 0.0:
 		_light_eyes()
 	_tree.active = false
@@ -46,6 +48,13 @@ func _ready() -> void:
 		var attack := AnimationLibrary.new()
 		attack.add_animation(&"attack", fit_clip(action.clip))
 		player.add_animation_library(&"enemy", attack)
+
+
+## Perde quello che ha nella sinistra (lo scudo): chi chiama lo fa cadere. Null se non aveva niente.
+func drop_off_hand() -> Node3D:
+	var lost := _second
+	_second = null
+	return lost
 
 
 func _blow() -> ActionData:

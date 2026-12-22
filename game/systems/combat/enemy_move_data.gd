@@ -7,8 +7,8 @@ extends Resource
 
 ## MELEE ventaglio davanti · CIRCLE cerchio attorno a sé o sotto il PG · LINE striscia · CONE ventaglio lungo · PROJECTILE
 ## freccia lungo la linea di mira · CHARGE si butta lungo la striscia · SUMMON chiama compagni · RALLY sprona i vicini ·
-## STEP scarto di lato. In coda: i .tres salvano il numero.
-enum Shape { MELEE, CIRCLE, LINE, CONE, PROJECTILE, CHARGE, SUMMON, RALLY, STEP }
+## STEP scarto di lato · LEAP salta e cade sul cerchio (con `at_player` sotto il PG). In coda: i .tres salvano il numero.
+enum Shape { MELEE, CIRCLE, LINE, CONE, PROJECTILE, CHARGE, SUMMON, RALLY, STEP, LEAP }
 
 @export var id := &""
 @export var shape := Shape.MELEE

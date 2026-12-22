@@ -14,6 +14,9 @@ const DASH_BODY := 0.45                ## quanto sporge il corpo di chi carica o
 const DASH_STUCK := 0.25               ## sotto questa quota della velocità la carica è finita contro qualcosa
 const TICK := 0.5                      ## secondi tra un danno e l'altro di una forma che resta a terra
 const SUMMON_FROM := Vector2(4.0, 6.5) ## metri dal capo a cui arrivano i compagni
+const FLIGHT := 0.5                    ## secondi in aria di un salto: tocca terra all'istante del colpo
+const HOP := 1.7                       ## metri a metà del salto
+const LAND_SHORT := 0.9                ## cade un passo prima del centro del cerchio: non addosso al PG
 
 
 ## Un colpo annunciato: quando arriva, da dove, verso dove, il suo avviso a terra.
@@ -44,6 +47,7 @@ var _hit_once := false                 ## il primo colpo è già arrivato: da qu
 var _dash := Vector3.ZERO              ## direzione della carica in corso
 var _dash_left := 0.0
 var _dash_done := false                ## ha già preso il PG
+var _takeoff := Vector3.INF            ## da dove è partito il salto in corso (INF = coi piedi a terra)
 
 
 func _init(me: Enemy) -> void:
@@ -149,6 +153,8 @@ func tick(delta: float) -> bool:
 			_land(strike)
 	if _dash_left > 0.0:
 		_run_dash(delta)
+	elif current.shape == EnemyMoveData.Shape.LEAP and not _strikes.is_empty():
+		_fly(delta)
 	elif not _strikes.is_empty() and current.warning <= 0.0 and _strikes[0].at - _time > 0.12:
 		_me.turn_to_prey(delta)            # senza avviso segue il PG fino a poco prima del colpo, come il morso
 	elif not _strikes.is_empty() and not current.at_player:
@@ -163,6 +169,9 @@ func cancel() -> void:
 			strike.warning.cancel()
 	_strikes.clear()
 	_dash_left = 0.0
+	if _takeoff.is_finite():
+		_takeoff = Vector3.INF
+		_me.touch_down()
 	current = null
 
 
@@ -228,6 +237,9 @@ func _warn(strike: Strike) -> Telegraph:
 func _land(strike: Strike) -> void:
 	_hit_once = true
 	var move := current
+	if move.shape == EnemyMoveData.Shape.LEAP:
+		_takeoff = Vector3.INF
+		_me.touch_down()
 	var warning: Telegraph = strike.warning if is_instance_valid(strike.warning) else null   # uno scatto lungo può averlo già sfumato
 	var hit := false
 	match move.shape:
@@ -304,7 +316,21 @@ func _on_arrow(on_prey: bool, move: EnemyMoveData) -> void:
 		_chill(move)
 
 
-# --- carica, compagni, terra che brucia -----------------------------------
+# --- carica, salto, compagni, terra che brucia ----------------------------
+
+## Salto: si gira verso il segno, e quando manca FLIGHT parte in aria. Le cose in mezzo le passa sopra.
+func _fly(delta: float) -> void:
+	var strike := _strikes[0]
+	var to := Enemy._flat(strike.origin - _me.global_position)
+	var left := strike.at - _time
+	if left > FLIGHT:
+		_me.turn_to(to, delta)
+		return
+	if not _takeoff.is_finite():
+		_takeoff = _me.global_position
+	var way := Enemy._flat(strike.origin - _takeoff)
+	var k := 1.0 - clampf(left / FLIGHT, 0.0, 1.0)
+	_me.fly(_takeoff + way.normalized() * maxf(way.length() - LAND_SHORT, 0.0) * k, sin(k * PI) * HOP)
 
 func _run_dash(delta: float) -> void:
 	var before := _me.global_position

@@ -468,6 +468,18 @@ func end_dash() -> void:
 	_anim.play(clip_idle, 0.2)
 
 
+## In aria (EnemyMoveData.Shape.LEAP): sul piano dove dice la mossa, alto `height`.
+func fly(at: Vector3, height: float) -> void:
+	global_position = on_ground(at)
+	_model.position.y = height
+
+
+## Di nuovo coi piedi a terra; anche se il salto è finito a metà.
+func touch_down() -> void:
+	if health.is_alive():
+		create_tween().tween_property(_model, ^"position:y", 0.0, 0.08)
+
+
 ## Posto libero per chi arriva: niente corpi in mezzo metro.
 func free_at(at: Vector3) -> bool:
 	var query := PhysicsShapeQueryParameters3D.new()

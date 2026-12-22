@@ -13,13 +13,11 @@ const CENTER := Vector3(0.0, 0.0, -1.0 - RADIUS)
 const COFFIN := CENTER + Vector3(0.0, 0.0, -4.7)
 const BRAZIERS: Array[float] = [28.0, -28.0, 66.0, -66.0, 104.0, -104.0, 146.0, -146.0]   ## gradi da sud, nell'ordine in cui si accendono
 const WAKE := 8.6                      ## metri dal sarcofago a cui comincia tutto
-const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const SONG_STONE := preload("res://game/systems/galdr/song_stone.tscn")
 
 var king: Node3D
 var loot := {}                         ## oggetto → quantità del baule del re
 var song: GaldrData
-var way_out := Vector3.ZERO            ## in cima alla scala d'uscita (spazio della sala)
 
 var _lid: MeshInstance3D
 var _back_wall: MeshInstance3D
@@ -49,7 +47,7 @@ func build(seed_value: int, _mirrored := false) -> void:
 	for k in range(1, SIDES):
 		_side(TAU * k / SIDES, k == SIDES / 2)
 	_furnish_hall()
-	_exit_stairs()
+	add_ascent(CENTER + Vector3(0.0, 0.0, -RADIUS))      # dietro il muro in fondo
 	_sew_black()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
@@ -133,27 +131,6 @@ func _furnish_hall() -> void:
 	_circle.rotation_degrees.x = -90.0
 
 
-## Dietro il muro in fondo: due metri di passaggio e la scala che sale alla luce.
-func _exit_stairs() -> void:
-	var from := CENTER + Vector3(0.0, 0.0, -RADIUS)
-	add_piece("floor_2", from + Vector3(0.0, 0.0, -1.0))
-	add_piece("stairs", from + Vector3(0.0, 0.0, -5.6), 180.0)
-	for side in [-1.0, 1.0]:
-		for i in 3:
-			for level in 2:
-				add_piece("wall_%d" % _rng.randi_range(0, 2), from + Vector3(1.2 * side, 2.4 * level, -1.35 - 2.0 * i), -90.0 * side)
-	var ramp := CollisionShape3D.new()
-	var slope := ConvexPolygonShape3D.new()
-	slope.points = PackedVector3Array([from + Vector3(-1.4, 0, -1.8), from + Vector3(1.4, 0, -1.8), from + Vector3(-1.4, LANDING, -5.5),
-			from + Vector3(1.4, LANDING, -5.5), from + Vector3(-1.4, LANDING, -9.0), from + Vector3(1.4, LANDING, -9.0),
-			from + Vector3(-1.4, 0, -9.0), from + Vector3(1.4, 0, -9.0)])
-	ramp.shape = slope
-	body.add_child(ramp)
-	_block(from + Vector3(-1.7, 0.0, -5.0), Vector3(1.0, 6.0, 7.4))
-	_block(from + Vector3(1.7, 0.0, -5.0), Vector3(1.0, 6.0, 7.4))
-	way_out = from + Vector3(0.0, LANDING, -6.4)
-
-
 func floor_plan() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var middle := to_global(CENTER)
@@ -179,30 +156,9 @@ func _awaken() -> void:
 		await _wait(0.34)
 	await _wait(0.5)
 	BarrowKit.glow(_circle, 0.5, 1.6)
-	BarrowKit.sound(self, BarrowKit.GRIND, to_global(COFFIN), 2.0, 0.9)
-	BarrowKit.dust(self, to_global(COFFIN) + Vector3.UP * 0.9, Vector3(0.6, 0.05, 1.2), 24)
-	var slide := create_tween()
-	slide.tween_property(_lid, ^"position:x", COFFIN.x + 0.75, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	slide.tween_property(_lid, ^"position", COFFIN + Vector3(1.55, 0.42, 0.0), 0.28).set_ease(Tween.EASE_IN)
-	slide.parallel().tween_property(_lid, ^"rotation:z", deg_to_rad(-52.0), 0.28)
-	await slide.finished
-	BarrowKit.sound(self, BarrowKit.THUD, to_global(COFFIN), 3.0)
-	BarrowKit.dust(self, to_global(COFFIN) + Vector3(1.5, 0.2, 0.0), Vector3(0.4, 0.1, 1.2), 26)
+	await open_coffin(_lid, COFFIN)
 	await _wait(0.45)
-	king.visible = true
-	king.global_position = to_global(COFFIN) + Vector3.DOWN * 1.3
-	king.rotation.y = 0.0
-	king.process_mode = Node.PROCESS_MODE_INHERIT
-	king.set_physics_process(false)
-	BarrowKit.sound(self, BarrowKit.HORN, to_global(COFFIN) + Vector3.UP, 4.0)
-	var rise := create_tween()
-	rise.tween_property(king, ^"global_position:y", global_position.y + 0.3, 1.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	rise.tween_interval(0.5)
-	rise.tween_property(king, ^"global_position", to_global(COFFIN + Vector3(0.0, 0.0, 2.2)), 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await rise.finished
-	king.home = king.global_position
-	king.set_physics_process(true)
-	king.add_to_group(Targeting.GROUP)
+	await climb_out(king, COFFIN)
 	Health.of(king).died.connect(_on_king_died, CONNECT_ONE_SHOT)
 	king_rose.emit(king)
 
@@ -231,15 +187,6 @@ func _reward() -> void:
 		_raise(stone, COFFIN + Vector3(2.2, 0.0, 1.75), -14.0)
 
 
-func _raise(node: Node3D, where: Vector3, turn: float) -> void:
-	add_child(node)
-	node.position = where + Vector3.DOWN * 1.8
-	node.rotation_degrees.y = turn
-	BarrowKit.dust(self, to_global(where) + Vector3.UP * 0.1, Vector3(0.6, 0.05, 0.5), 20)
-	BarrowKit.sound(self, BarrowKit.GRIND, to_global(where), 0.0, 1.1)
-	create_tween().tween_property(node, ^"position:y", 0.0, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-
-
 func _open_back() -> void:
 	BarrowKit.sound(self, BarrowKit.GRIND, _back_wall.global_position, 3.0, 0.75)
 	BarrowKit.dust(self, _back_wall.global_position + Vector3(0.0, 0.1, 0.3), Vector3(1.0, 0.05, 0.3), 24)
@@ -248,7 +195,3 @@ func _open_back() -> void:
 	tween.tween_callback(func() -> void:
 		_back_wall.visible = false
 		_back_shape.set_deferred(&"disabled", true))
-
-
-func _wait(seconds: float) -> Signal:
-	return get_tree().create_timer(seconds, false).timeout

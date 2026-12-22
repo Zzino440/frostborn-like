@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CryptDeadData" format=3]
+
+[ext_resource type="Script" path="res://game/world/crypt/crypt_dead_data.gd" id="e1"]
+
+[resource]
+script = ExtResource("e1")
+id = &"embla_ulfrun"
+title = "Embla e Ulfrun"
+line = "Sorelle, una bara per parte. Se ne lasci una in piedi, l'altra torna."
+attitude = 5
+build = 1
+names = Array[String](["Embla", "Ulfrun"])

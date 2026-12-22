@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CryptDeadData" format=3]
+
+[ext_resource type="Script" path="res://game/world/crypt/crypt_dead_data.gd" id="e1"]
+
+[resource]
+script = ExtResource("e1")
+id = &"hallbera"
+title = "Hallbera la Sanguisuga"
+line = "Curava i malati, e poi non guariva mai nessuno. Non farti toccare."
+attitude = 3
+build = 1

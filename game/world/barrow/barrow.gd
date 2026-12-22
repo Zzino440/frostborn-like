@@ -40,25 +40,30 @@ var _down := Vector3.INF               ## tumulo senza fondo: la scala per il pi
 
 func _ready() -> void:
 	super()
-	BarrowLog.ensure()
 	$Ambience.get_node(^"Wind/WindParticles").visible = false        # sotto terra niente aghi di pino
-	place = load("res://data/places/%s.tres" % data.place)
 	seed_value = next_seed if next_seed else randi()
 	next_seed = 0
-	trials = BarrowTrials.lit.duplicate()
-	BarrowTrials.lit.clear()
 	_rng.seed = seed_value
-	if BarrowLog.go_deeper:
-		BarrowLog.go_deeper = false
-		depths = BarrowDepths.new()
-		depths.setup(self)
-		add_child(depths)
+	_prepare()
 	for i in 2:
 		var lamp := BarrowKit.lamp(LAMP_RANGE)
 		add_child(lamp)
 		_lamps.append(lamp)
 	_assemble()
 	_show_rooms()
+
+
+## Che discesa è: quale luogo, le prove accese davanti alla porta, il tumulo senza fondo (Crypt: la terra che ci sta sopra).
+func _prepare() -> void:
+	BarrowLog.ensure()
+	place = load("res://data/places/%s.tres" % data.place)
+	trials = BarrowTrials.lit.duplicate()
+	BarrowTrials.lit.clear()
+	if BarrowLog.go_deeper:
+		BarrowLog.go_deeper = false
+		depths = BarrowDepths.new()
+		depths.setup(self)
+		add_child(depths)
 
 
 func enter(player: Node3D) -> void:
@@ -134,14 +139,8 @@ func _assemble() -> void:
 	BarrowKit.dress(depths.look() if depths else data)
 	for lamp in _lamps:
 		lamp.light_color = BarrowKit.fire.lerp(Color.WHITE, 0.2)
-	var deck := data.deck.duplicate()
-	var picked: Array[PackedScene] = [ENTRANCE]
-	for i in mini(_rng.randi_range(2, 3) if depths else data.rooms, deck.size()):
-		picked.append(deck.pop_at(_rng.randi_range(0, deck.size() - 1)))
-	if depths == null:
-		picked.append(ANTECHAMBER)
 	var at := Vector3.ZERO
-	for scene in picked:
+	for scene in _pick_rooms():
 		var room: BarrowRoom = scene.instantiate()
 		holder.add_child(room)
 		room.position = at
@@ -149,7 +148,23 @@ func _assemble() -> void:
 		rooms.append(room)
 		at += room.at(room.exit_cell) + Vector3(0.0, 0.0, -BarrowRoom.CELL)
 	spawn_point.position = Vector3(0.0, BarrowRoom.LANDING, 6.1)
-	_exits = [Vector3(0.0, BarrowRoom.LANDING, 7.5)]
+	_exits = [to_global(Vector3(0.0, BarrowRoom.LANDING, 7.5))]
+	_build_end(holder, at)
+
+
+## Le stanze di questa discesa, dall'ingresso all'anticamera, mai due uguali.
+func _pick_rooms() -> Array[PackedScene]:
+	var deck := data.deck.duplicate()
+	var picked: Array[PackedScene] = [ENTRANCE]
+	for i in mini(_rng.randi_range(2, 3) if depths else data.rooms, deck.size()):
+		picked.append(deck.pop_at(_rng.randi_range(0, deck.size() - 1)))
+	if depths == null:
+		picked.append(ANTECHAMBER)
+	return picked
+
+
+## In fondo, da `at` in poi: la sala del re, o la scala per il piano sotto. Poi le stanze si riempiono.
+func _build_end(holder: Node3D, at: Vector3) -> void:
 	if depths and not depths.is_king_floor():
 		for i in rooms.size():
 			_fill(i)
@@ -173,7 +188,7 @@ func _assemble() -> void:
 ## Riempie una stanza dai segnaposti della sua pianta.
 func _fill(i: int) -> void:
 	var room := rooms[i]
-	for cell: Vector2i in room.spot("N"):
+	for cell: Vector2i in _graves(room):
 		_sleeper(room, cell)
 	for cell: Vector2i in room.spot("g"):
 		_enemy(room, data.guards[_rng.randi_range(0, data.guards.size() - 1)], room.at(cell))
@@ -214,6 +229,11 @@ func _fill(i: int) -> void:
 			_riddle(room, i)
 		elif room.enemies.is_empty():
 			gate.open(true)
+
+
+## Le nicchie da cui può alzarsi qualcuno.
+func _graves(room: BarrowRoom) -> Array:
+	return room.spot("N")
 
 
 func _fill_hall() -> void:
@@ -334,7 +354,10 @@ func _chest(room: BarrowRoom, where: Vector3) -> void:
 	var chest := CHEST.instantiate()
 	room.add_child(chest)
 	chest.position = where
-	var items := {SILVER: _silver(1, 3)}
+	var items := {}
+	var silver := _silver(data.side_silver.x, data.side_silver.y)
+	if silver > 0:
+		items[SILVER] = silver
 	var side := data.side_loot.keys()
 	if not side.is_empty():
 		var item: ItemData = side[_rng.randi_range(0, side.size() - 1)]
@@ -483,15 +506,21 @@ func _enter_room() -> void:
 	_seen = maxi(_seen, here)
 	plan_changed.emit()
 	if rooms[here] == hall and hall.king and Health.of(hall.king).is_alive():
-		if gates[here - 1]:
-			gates[here - 1].close()
-			return
-		var gate := BarrowGate.new()
-		rooms[here - 1].add_child(gate)
-		gate.position = ring_door.position + Vector3(0.0, 0.0, -0.9)
-		gate.open(true)
-		gate.close()
-		gates[here - 1] = gate
+		_shut_behind()
+
+
+## La grata cade alle spalle di chi entra nell'ultima sala; dove non c'era (porta ad anelli, corridoio) ne scende una nuova.
+func _shut_behind() -> void:
+	if gates[here - 1]:
+		gates[here - 1].close()
+		return
+	var gate := BarrowGate.new()
+	var before := rooms[here - 1]
+	before.add_child(gate)
+	gate.position = ring_door.position + Vector3(0.0, 0.0, -0.9) if before.ring_door else before.at(before.exit_cell) + Vector3(0.0, 0.0, 0.35)
+	gate.open(true)
+	gate.close()
+	gates[here - 1] = gate
 
 
 ## Si vedono (e vivono) la stanza in cui si è, quella prima e quella dopo se la strada è aperta.

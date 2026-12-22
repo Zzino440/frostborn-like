@@ -135,14 +135,23 @@ func _process(_delta: float) -> void:
 
 func _on_died() -> void:
 	set_process(false)
-	Progress.add_seal(ring)
-	var have := Progress.seals_of(ring)
-	var opened := Progress.firsts.has("open:" + BARROWS[ring])
-	var need := Progress.SEALS_AGAIN if opened else Progress.SEALS_FIRST
-	var text := "Il tumulo si può riaprire" if opened else "Il tumulo si può aprire"
-	if have < need:
-		text = "Ancora %s e il tumulo si apre" % ("uno" if need - have == 1 else "due")
-	GameEvents.notice.emit(NOTICE_ICON, "Sigillo %d/%d" % [have, need] if have <= need else "Hai %d sigilli" % have, text)
+	hand_over(ring)
 	var tween := create_tween()
 	tween.tween_property(self, ^"scale", Vector3.ONE * 0.01, FADE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tween.tween_callback(queue_free)
+
+
+## Quanti ne chiede adesso il tumulo di quell'anello.
+static func needed(of: PlaceData.Difficulty) -> int:
+	return Progress.SEALS_AGAIN if Progress.firsts.has("open:" + BARROWS[of]) else Progress.SEALS_FIRST
+
+
+## Un pezzo di sigillo passa al PG, da chi lo portava o da una cripta: si conta e si dice quanti ne mancano.
+static func hand_over(of: PlaceData.Difficulty) -> void:
+	Progress.add_seal(of)
+	var have := Progress.seals_of(of)
+	var need := needed(of)
+	var text := "Il tumulo si può riaprire" if Progress.firsts.has("open:" + BARROWS[of]) else "Il tumulo si può aprire"
+	if have < need:
+		text = "Ancora %s e il tumulo si apre" % ("uno" if need - have == 1 else "due")
+	GameEvents.notice.emit(NOTICE_ICON, "Sigillo %d/%d" % [have, need] if have <= need else "Hai %d sigilli" % have, text)

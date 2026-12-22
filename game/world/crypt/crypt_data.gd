@@ -1,0 +1,15 @@
+class_name CryptData
+extends BarrowData
+## Le cripte di un anello (data/crypts/crypt_<anello>.tres, docs/dungeon.md → «Cripte»): stanze e pietra come un tumulo, più quanto
+## vale il morto col nome che sta in fondo. Il suo baule è `silver` e `king_loot`: materiali dell'anello dopo.
+
+@export_group("Stanze")
+@export var fights: Array[PackedScene] = []    ## una di queste c'è sempre: i morti nelle nicchie. Le altre vengono dal `deck`
+@export var niches := 3                        ## nicchie occupate per stanza, al massimo
+@export_group("Il morto col nome")
+@export var bodies: Array[PackedScene] = []    ## per CryptDeadData.build: a mani nude, con l'arma, con lo scudo
+@export var called: PackedScene                ## chi si alza quando chiama
+@export var dead_health := 380.0
+@export var dead_damage := 26.0                ## il suo colpo normale; le mosse pesanti ne sono una quota
+@export var dead_fame := 120
+@export var homely: Array[ItemData] = []       ## cose per la casa: una ogni tanto nel suo baule (HOMELY_ODDS)

@@ -73,7 +73,8 @@ func show_map(map: GameMap) -> void:
 	_read_plot()
 	_ground = null
 	if _barrow:
-		_barrow.plan_changed.connect(_read_barrow)
+		if not _barrow.plan_changed.is_connected(_read_barrow):   # una cripta si può riaprire: è sempre la stessa
+			_barrow.plan_changed.connect(_read_barrow)
 		_read_barrow()
 	else:
 		_bake(map)
