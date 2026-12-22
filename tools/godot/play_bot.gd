@@ -139,6 +139,9 @@ func _tick() -> void:
 
 func _listen() -> void:
 	node_added.connect(func(node: Node) -> void:
+		if node is AudioStreamPlayer3D and node.owner == null and not node.finished.get_connections().is_empty():
+			node.stream = null                # colpi e versi muti: a tempo accelerato il filo dell'audio di Godot ogni tanto cade
+			node.finished.emit.call_deferred()   # (TODO.md → «Crash raro del motore») e la partita va persa. Si tolgono da sé lo stesso
 		if node is MeshInstance3D and node.has_signal(&"landed"):
 			_signs.append(node))
 	var events: GDScript = load("res://game/systems/events/game_events.gd")
@@ -368,7 +371,8 @@ func _barrow() -> void:
 		if chest and not _bag_full():
 			if await _walk_room(room, chest.global_position, 1.7):
 				await _take(chest)
-			_avoid.append(chest)
+			if is_instance_valid(chest):         # un cadavere svuotato è già sparito
+				_avoid.append(chest)
 			continue
 		if room.side and room.side.door.is_shut and not opened.has(room.side):
 			opened[room.side] = true         # non si sa cosa c'è: una volta su due, e solo se sta bene

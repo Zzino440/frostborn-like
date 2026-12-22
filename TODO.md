@@ -13,6 +13,31 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 - [ ] **Da pensare: eventi sulle mappe** (appunto dell'utente del 2026-12-19): eventi che cambiano una mappa per un po' (bufere, nebbia fitta, gelo improvviso…). Primi eventi piccoli fatti nella notte del 2026-12-22 (`game/world/zones/finds/`); quelli che cambiano il tempo restano da decidere.
 - Nome: «frostborn-like» è solo il nome di lavoro, il gioco avrà un nome suo (detto dall'utente il 2026-12-18). Nella schermata iniziale c'è un titolo provvisorio.
 
+## Lista data all'utente la sera del 2026-12-22, in ordine di peso
+
+**Serve l'utente**
+1. Giocare sul telefono: dungeon fluidi (`docs/optimization.md`), combattimento, orto e taglialegna, primi 20 minuti da partita nuova.
+2. Dire quando mergiare in `main`: mai senza il suo ok.
+3. Ascoltare i suoni nuovi (fruscio delle armi, voci dei nemici, costruzione, ritrovamento epico).
+4. Approvare a vista gli asset «da approvare» di `art/catalog.md` (torcia, fiamme, statua, pietra dei tumuli, orto, Bersi).
+
+**Da fare insieme**
+1. Musica dei tumuli e delle cripte (oggi segnaposto).
+2. Cosa resta da fare dopo il finale: obiettivo sempre visibile, armi degli ultimi due re, casa di pietra col cavapietre.
+3. Nome vero del gioco.
+4. Nomi e storia: il taglialegna senza nome che lo ritrova dopo Vemund.
+5. Colori molto accesi del Fabbro e del Senza Nome (dipendono dalla luce approvata).
+
+**Claude da solo**
+1. Combo delle armi, sopra il combattimento fluido.
+2. Cerchio della sala del re (`barrow_ring_v01.png`): ridisegnarlo, somiglia troppo a un segno islandese tradizionale.
+3. Armi rare con un nome e un effetto loro.
+4. Raccolta e bottino più gustosi: pezzi che volano nello zaino, suoni al tocco dei pulsanti, «prendi tutto» tenendo premuto.
+5. Seconda tappa della casa: legno duro da Bersi, ordini di Odd.
+6. Canvas della UI da riallineare al gioco (qui era in sola lettura).
+
+**Meshy (371 crediti)**: prima i vestiti da rifare sul corpo v09, poi nemici con un modello loro; i tumuli non ne hanno bisogno.
+
 ## Dopo la notte del 2026-12-22 (branch `claude/bold-albattani-rl7exd`)
 
 - [ ] **Giocarla con F5 e sul telefono**: nessuno l'ha ancora fatto. Prestazioni di terre nuove, tumuli e assalto mai misurate (skill `prestazioni-telefono`).
