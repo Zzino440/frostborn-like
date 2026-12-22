@@ -65,7 +65,7 @@ var is_shut: bool:                     ## ancora chiusa del tutto: di là non c'
 var _leaves: Array[Node3D] = []
 var _marks: Array[MeshInstance3D] = []
 var _bar: MeshInstance3D
-var _crack: MeshInstance3D
+var _crack: MeshInstance3D             ## il filo di luce sotto
 var _shape := CollisionShape3D.new()
 var _use := Interactable.new()
 var _player: Node3D
@@ -133,6 +133,11 @@ func tell(what: StringName, light: float) -> void:
 		_crack.rotation_degrees.x = -90.0
 		_crack.set_instance_shader_parameter(&"intensity", gleam)
 		add_child(_crack)
+
+
+## Quello che di questa porta fa luce da sé: una stanza ancora al buio lo tiene nascosto (BarrowRoom.light_up_from).
+func gleaming() -> Node3D:
+	return _crack
 
 
 ## La sbarra si ritira nello stipite: da adesso si può aprire.

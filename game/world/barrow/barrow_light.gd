@@ -78,6 +78,7 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 	_way_image = Image.create_empty(_size.x, _size.y, false, Image.FORMAT_RGBAH)
 	for job in all:
 		_place(job)
+		job.settle()
 	_light_tex = ImageTexture.create_from_image(_light_image)
 	_way_tex = ImageTexture.create_from_image(_way_image)
 	for material in BarrowKit.lit():
@@ -124,9 +125,7 @@ func _finish_tasks() -> void:
 		var job: Bake = task[1]
 		if not _tasks.any(func(other: Array) -> bool: return other[1] == job):   # un altro fuoco della stanza sta ancora scrivendo
 			_place(job)
-			for i in job.pending:
-				job.room.settled[i] = true
-			job.pending.clear()
+			job.settle()
 			changed = true
 	if changed:
 		_light_tex.update(_light_image)
@@ -143,7 +142,7 @@ func _show_wake() -> void:
 			var from := room.wake_point
 			wake = Vector4(from.x, from.z, room.awake, _bakes[room].area.end.y)
 			break
-	for material: ShaderMaterial in BarrowKit.lit() + ([BarrowAir.dress()] as Array[ShaderMaterial]):
+	for material in BarrowKit.waking():
 		material.set_shader_parameter(&"wake", wake)
 
 
@@ -173,7 +172,7 @@ func _burn() -> void:
 		if not is_instance_valid(room) or not room.is_visible_in_tree():
 			continue
 		for k in room.torches.size():
-			if not room.settled[k] and room.powers[k] > 0.01:
+			if not room.settled[k] and room.powers[k] > 0.01 and not room.covers(room.torches[k]):
 				var at := room.to_global(room.torches[k])
 				near.append([at.distance_squared_to(_player.global_position), at, room.powers[k], room.tints[k]])
 	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
@@ -256,7 +255,7 @@ class Bake:
 	var area: Rect2                    ## nel mondo, XZ
 	var light: Image
 	var way: Image
-	var pending: Array[int] = []
+	var pending: Array[int] = []       ## fuochi che smettono di essere vivi quando questa cottura arriva nella mappa
 
 	var _w := 0
 	var _h := 0
@@ -284,13 +283,25 @@ class Bake:
 		_w = roundi(area.size.x / TEXEL)
 		_h = roundi(area.size.y / TEXEL)
 		for k in of.torches.size():
-			of.settled[k] = of.powers[k] > 0.01 and not of.covers(of.torches[k])
-			if of.settled[k]:
+			if of.steady[k] and of.powers[k] > 0.01 and not of.covers(of.torches[k]):
+				pending.append(k)
 				var at := of.to_global(of.torches[k])
 				_fires.append(Vector4(at.x, at.y, at.z, of.powers[k]))
 
 
+	func settle() -> void:
+		for i in pending:
+			room.settled[i] = true
+		pending.clear()
+
+
 	func run() -> void:
+		_lock.lock()                       # un fuoco che prende intanto aspetta che ci sia una mappa a cui aggiungersi
+		_cook()
+		_lock.unlock()
+
+
+	func _cook() -> void:
 		var n := _w * _h
 		for list: Variant in [_low, _high, _near, _seen, _moon, _wet]:
 			list.resize(n)
@@ -345,8 +356,11 @@ class Bake:
 	## Un fuoco in più (nel mondo), dopo la prima cottura.
 	func add(at: Vector3, power: float) -> void:
 		_lock.lock()                       # due bracieri della stessa stanza possono prendere insieme
-		_add(at, power)
-		draw()
+		if _low.is_empty():                # arrivato prima di `run`: lo cuoce lei
+			_fires.append(Vector4(at.x, at.y, at.z, power))
+		else:
+			_add(at, power)
+			draw()
 		_lock.unlock()
 
 

@@ -1,7 +1,8 @@
 extends SceneTree
 ## Prova headless di luce e arredo dei tumuli (docs/dungeon.md → «Come è fatta la luce», «Arredo»): la mappa della luce è cotta e calda
 ## accanto alle torce, un braciere acceso dopo ci entra, la stanza si sveglia da un punto, l'arredo sta fuori da passaggio e trappole e
-## non cambia nemici e bottino, 60 FPS solo là sotto.
+## non cambia nemici e bottino, 60 FPS solo là sotto. Porte e luce insieme: la stanza nuova parte dal nero e si accende a onda, stanza
+## nascosta e cameretta sono buie finché sono chiuse, le trappole non si cuociono, scendere di un piano a metà onda non lascia niente.
 ## Uso: timeout 60 godot --headless --path . --script tools/godot/test_barrow_light.gd
 
 var _bad := 0
@@ -65,6 +66,8 @@ func _run() -> void:
 		_check(Engine.max_fps == cap, "%s: fuori il limite scelto" % place)
 		map.queue_free()
 		await process_frame
+	await _doors_and_light(world, player)
+	await _down_mid_wave(world, player)
 	_dressing()
 	settings.set_smooth_barrows(false)
 	settings.set_underground(true)
@@ -74,6 +77,103 @@ func _run() -> void:
 	settings.set_underground(false)
 	print("BARROW LIGHT ok" if _bad == 0 else "BARROW LIGHT NO: %d" % _bad)
 	quit(1 if _bad else 0)
+
+
+## Tumulo del Cacciatore, seme 3: una stanza con cameretta e muro crepato, una con la sola cameretta.
+func _doors_and_light(world: Node3D, player) -> void:
+	var kit = load("res://game/world/barrow/barrow_kit.gd")
+	load("res://game/world/barrow/barrow.gd").next_seed = 3
+	var map = load("res://game/world/barrow/barrow_hunter.tscn").instantiate()
+	world.add_child(map)
+	map.enter(player)
+	_check(kit.STONE.get_shader_parameter(&"wake").w < -1000.0, "rientrando niente è rimasto al buio dalla volta prima")
+	var first = map.rooms[0]
+	var next = map.rooms[1]
+	_check(first._veil != null and not next.visible, "porta chiusa: di là niente, e un tetto nero sul passaggio")
+	player.global_position = map.doors[0].to_global(Vector3(0.0, 0.1, 1.6))
+	map.doors[0].unbar(true)
+	map.doors[0].open()
+	_check(next.visible and next.awake == 0.0 and kit.STONE.get_shader_parameter(&"wake").z == 0.0 and kit.STONE.get_shader_parameter(&"wake").w > -1000.0, \
+			"la stanza nuova compare già al buio, non un fotogramma dopo")
+	_check(kit.waking().all(func(m) -> bool: return m.get_shader_parameter(&"wake") == kit.STONE.get_shader_parameter(&"wake")), "  segni, fiamme e pietra aspettano la stessa onda")
+	var bodies: Array = next.enemies.filter(func(e) -> bool: return e.name != &"King")
+	_check(not bodies.is_empty() and bodies.all(func(e) -> bool: return not e.visible), "  chi c'è dentro non galleggia nel nero")
+	await create_timer(0.7).timeout
+	_check(next.awake > 0.0 and next.awake < next.FULL and not map.doors[0].is_open, "  la luce avanza mentre i battenti girano")
+	await create_timer(2.6).timeout
+	_check(next.awake >= next.FULL and next._unlit.is_empty() and bodies.all(func(e) -> bool: return e.visible), "  e alla fine si vede tutto")
+	player.global_position = next.to_global(Vector3(0.0, 0.1, -1.0))
+	await create_timer(0.3).timeout
+	_check(map.here == 1 and next.present, "  ci si entra")
+
+	var secret_fires := range(next.torches.size()).filter(func(k: int) -> bool: return next.covers(next.torches[k]))
+	var chest: Array = secret_fires.filter(func(k: int) -> bool: return next.powers[k] > 0.01)
+	_check(next.secret != null and not chest.is_empty() and secret_fires.all(func(k: int) -> bool: return not next.settled[k]), "stanza nascosta: i suoi fuochi non sono nella mappa")
+	map._light._burn()
+	_check(kit.STONE.get_shader_parameter(&"live")[0].w == 0.0, "  e non passano il muro")
+	_check(not _on_plan(map, next.to_global(next.at(next.spot("$")[0]))), "  la minimappa non la mostra")
+	next.secret.smash()
+	await create_timer(3.4).timeout
+	await _cooked(map._light)
+	_check(secret_fires.filter(func(k: int) -> bool: return next.powers[k] > 0.01).size() >= 2 and secret_fires.all(func(k: int) -> bool: return next.settled[k] or next.covers(next.torches[k])), \
+			"  sfondato il muro il lume del baule e il braciere si cuociono")
+	_check(_on_plan(map, next.to_global(next.at(next.spot("$")[0]))), "  e la minimappa la mostra")
+
+	var side = next.side
+	var fire: int = side._fires[0]
+	var at: Vector3 = next.to_global(next.torches[fire])
+	var before := _light_at(map._light, at)
+	_check(before < 0.05 and side.cover != null and not side.visible and next.powers[fire] == 0.0, "cameretta chiusa: nera, il suo fuoco spento")
+	side.door.open()
+	_check(side.visible and not next.covers(next.torches[fire]), "  aperta: si vede dentro")
+	await create_timer(1.6).timeout
+	await _cooked(map._light)
+	_check(next.settled[fire] and _light_at(map._light, at) > before + 0.3, "  e il suo fuoco finisce nella mappa")
+
+	next.add_torch(Vector3.ZERO, 0.0, Vector2.ONE)     # come lo sfiato di una trappola che sta bruciando mentre cade un muro
+	next.powers[-1] = 3.0
+	next.opened_up.emit()
+	await _cooked(map._light)
+	_check(not next.settled[-1], "un fuoco che va e viene non resta cotto nella pietra")
+	map.queue_free()
+	await process_frame
+
+
+## Tumulo senza fondo: si scende mentre l'ultima stanza si sta ancora accendendo.
+func _down_mid_wave(world: Node3D, player) -> void:
+	var kit = load("res://game/world/barrow/barrow_kit.gd")
+	load("res://game/world/barrow/barrow_log.gd").go_deeper = true
+	load("res://game/world/barrow/barrow.gd").next_seed = 3
+	var map = load("res://game/world/barrow/barrow_nameless.tscn").instantiate()
+	world.add_child(map)
+	map.enter(player)
+	var room = map.rooms[1]
+	room.light_up_from(room.global_position, 2.0)
+	await create_timer(0.3).timeout
+	var wave: Tween = room._waking
+	_check(wave.is_running(), "si scende a metà onda")
+	map.rebuild()
+	await process_frame
+	await process_frame
+	_check(not is_instance_valid(room) and not wave.is_valid(), "  l'onda muore con la sua stanza")
+	_check(kit.STONE.get_shader_parameter(&"wake").w < -1000.0 and map._light._bakes.size() == map.rooms.size(), "  la luce è solo delle stanze nuove")
+	await create_timer(0.3).timeout
+	_check(map._light._lamps[1].light_energy == 0.0 or map.rooms.any(func(r) -> bool: return range(r.torches.size()).any(func(k: int) -> bool: \
+			return map._light._lamps[1].global_position.distance_to(r.to_global(r.torches[k])) < 1.0)), "  la luce vera sta su un fuoco che c'è")
+	map.queue_free()
+	await process_frame
+
+
+func _cooked(light) -> void:
+	for n in 600:                          # sta su un altro filo: tempo vero
+		if light._tasks.is_empty():
+			return
+		OS.delay_msec(2)
+		await process_frame
+
+
+func _on_plan(map, at: Vector3) -> bool:
+	return map.floor_plan().any(func(tile: Rect2) -> bool: return tile.has_point(Vector2(at.x, at.z)))
 
 
 func _light_at(light, at: Vector3) -> float:

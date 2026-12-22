@@ -56,6 +56,7 @@ varying vec3 v_dir;
 varying vec3 v_view;
 varying vec4 v_mix;                // x taglio, y tremolio e sveglia, z ambiente, w altezza 0–1
 varying vec2 v_map;
+varying float v_open;              // 0 = la stanza dietro la porta che si sta aprendo, dove la luce non è ancora arrivata
 varying vec3 v_top;                // x buio in cima ai muri, y contatto in basso, z 1 = carbone di un braciere
 
 void vertex() {
@@ -82,6 +83,7 @@ void vertex() {
 	float flicker = 1.0 + 0.06 * sin(TIME * 8.3 + place) + 0.04 * sin(TIME * 13.7 + place * 2.3);
 	float lit = world.z > wake.w ? 1.0 : mix(asleep, 1.0, smoothstep(0.0, 3.5, wake.z - distance(world.xz, wake.xy)));
 	blend.y = flicker * lit * night;
+	v_open = world.z > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(world.xz, wake.xy));     // nemmeno la luna: si comincia dal nero
 
 	vec3 to_hand = player_pos + vec3(0.0, 1.6, 0.0) - world;
 	float h2 = dot(to_hand, to_hand);
@@ -184,5 +186,5 @@ void fragment() {
 	} else {
 		shown += torch_color * hot * (0.4 + 0.9 * stone.a) * v_mix.y * 1.3;                 // braci
 	}
-	ALBEDO = shown;
+	ALBEDO = shown * v_open;
 }

@@ -101,13 +101,16 @@ func _dark(angle: float, height: float, cut: float) -> void:
 	var to := Vector3(sin(angle + half), 0.0, cos(angle + half))
 	var near := RADIUS + 0.36
 	var far := RADIUS + 5.0
+	var most := RADIUS + 1.9               # verso sud si ferma alla porta: oltre c'è il pavimento dell'anticamera
+	var far_from := from * minf(far, most / maxf(from.z, 0.01))
+	var far_to := to * minf(far, most / maxf(to.z, 0.01))
 	var up := CENTER + Vector3.UP * height
 	_black.set_normal(Vector3.UP)
 	_black.set_color(Color(1, 0.4, 1, cut))
 	_black.set_uv(Vector2(0, 1))
-	for v: Vector3 in [from * near, to * near, to * far, from * near, to * far, from * far]:
+	for v: Vector3 in [from * near, to * near, far_to, from * near, far_to, far_from]:
 		_black.add_vertex(up + v)
-	for v: Vector3 in [from * near, to * far, to * near, from * near, from * far, to * far]:
+	for v: Vector3 in [from * near, far_to, to * near, from * near, far_from, far_to]:
 		_black.add_vertex(up + v)
 
 

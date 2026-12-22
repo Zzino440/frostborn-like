@@ -40,6 +40,7 @@ void vertex() {
 	vec3 at = MODEL_MATRIX[3].xyz;
 	vec2 size = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz));
 	float woken = at.z > wake.w ? 1.0 : mix(asleep, 1.0, smoothstep(0.0, 2.5, wake.z - distance(at.xz, wake.xy)));
+	float open = at.z > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(at.xz, wake.xy));
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
 	if (kind == FLAME) {
@@ -72,6 +73,7 @@ void vertex() {
 		right = normalize(cross(up, INV_VIEW_MATRIX[2].xyz));
 		at.y += size.y * 0.5;
 	}
+	force *= open;
 	if (force <= 0.003) {
 		size = vec2(0.0);
 	}
