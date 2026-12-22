@@ -47,6 +47,7 @@ var body := StaticBody3D.new()
 var _cover: MeshInstance3D             ## tetto nero sulla stanza nascosta
 var _tool := SurfaceTool.new()
 var _iron := SurfaceTool.new()
+var _prop := SurfaceTool.new()         ## arredi e legno (atlante)
 var _black := SurfaceTool.new()        ## la roccia piena, che è solo buio
 var _rng := RandomNumberGenerator.new()
 
@@ -57,6 +58,7 @@ func build(seed_value: int, mirrored := false) -> void:
 	_read(mirrored)
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_prop.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for cell in cells:
 		if is_solid(cell):
@@ -70,6 +72,7 @@ func build(seed_value: int, mirrored := false) -> void:
 					_wall(cell, side)
 				elif cells.get(cell + side) == "H" and not cells[cell] in HIDDEN:
 					_hide(cell, side)
+			_corners(cell)
 			_furnish(cell)
 	if exit_cell != Vector2i.ZERO:
 		if not ring_door:
@@ -85,6 +88,7 @@ func build(seed_value: int, mirrored := false) -> void:
 	_sew_black()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
+	_finish(_prop, BarrowKit.PROP, "Props")
 	_collide()
 
 
@@ -113,7 +117,7 @@ func add_piece(piece: String, where: Vector3, turn := 0.0, iron := false, size :
 	var mesh := BarrowKit.mesh(piece)
 	if piece.begins_with("pillar"):
 		mesh = _pinned(mesh, Vector2(where.x, where.z))
-	(_iron if iron else _tool).append_from(mesh, 0, Transform3D(basis_turned, where))
+	(_prop if BarrowKit.material_for(piece) == BarrowKit.PROP else _iron if iron else _tool).append_from(mesh, 0, Transform3D(basis_turned, where))
 
 
 ## Copia del pezzo col suo punto sul pavimento in UV2: davanti al PG si abbassa tutto insieme. Vertice per vertice (come i muri
@@ -265,9 +269,14 @@ func _read(mirrored: bool) -> void:
 		spots[mark].append(cell)
 
 
-## Tetto nero sulla roccia piena: chiude i vuoti fra una stanza e l'altra.
+## Tetto nero sulla roccia piena: chiude i vuoti fra una stanza e l'altra. Verso la camera sta sotto il pavimento, o coprirebbe il
+## bordo di roccia della stanza con un taglio dritto.
 func _cap(cell: Vector2i) -> void:
 	var c := at(cell)
+	var open := func(x: int, z: int) -> bool: return cells.has(cell + Vector2i(x, z)) and not is_solid(cell + Vector2i(x, z))
+	if open.call(0, -1) or open.call(0, -2) or (open.call(1, -1) and not open.call(1, 0)) or (open.call(-1, -1) and not open.call(-1, 0)) \
+			or [EAST, WEST, SOUTH + EAST, SOUTH + WEST].any(func(way: Vector2i) -> bool: return cells.get(cell + way) == "X"):       # lì accanto comincia il bordo della stanza dopo
+		c.y -= 2.9
 	_black.set_normal(Vector3.UP)
 	_black.set_color(Color(0, 0, 0, 1))
 	var a := c + Vector3(-1, 2.55, -1)
@@ -316,6 +325,14 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 		"#":
 			if _rng.randf() < 0.16:
 				add_piece("roots_%d" % _rng.randi_range(0, 1), where, turn)
+
+
+## Dove due lati si incontrano ad angolo la roccia riempie anche il quadrato fra le due cime (e fra i due bordi verso la camera).
+func _corners(cell: Vector2i) -> void:
+	var turns := {NORTH + WEST: 0.0, NORTH + EAST: -90.0, SOUTH + EAST: 180.0, SOUTH + WEST: 90.0}
+	for way: Vector2i in turns:
+		if [Vector2i(way.x, 0), Vector2i(0, way.y), way].all(func(side: Vector2i) -> bool: return cells.has(cell + side) and is_solid(cell + side) and cells[cell + side] != "q"):
+			add_piece("wall_corner" if way.y < 0 else "rock_edge_corner", at(cell) + Vector3(way.x, 0.0, way.y), turns[way])
 
 
 ## Muro crepato fra la stanza e quella nascosta, che resta sotto un tetto nero finché non lo si sfonda.

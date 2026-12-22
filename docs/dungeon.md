@@ -59,7 +59,7 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 
 - **Una stanza è un testo**: `game/world/barrow/rooms/room_*.tscn` porta solo `plan`, un carattere = 2 m, nord in alto (legenda in testa a `barrow_room.gd`). `build` cuce i pezzi del kit in due mesh, mette collisioni, torce e segnaposti; `barrow.gd` li riempie. Stanza nuova: un file nuovo, poi nel mazzo di `data/barrows/barrow_*.tres`; `test_barrow.gd` controlla che si arrivi dappertutto.
 - **Tutto viene da un numero** (`Barrow.seed_value`): lo stesso numero rifà la stessa discesa.
-- **Il kit** (`assets/environment/barrow/barrow_kit_model_v01.glb`, 48 pezzi, 22.678 tris) nasce da `tools/blender/make_barrow_kit.py`; segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`. Nei colori dei vertici: luce nella fessura, tinta del blocco, terra, e come si comporta davanti al PG.
+- **Il kit** (`assets/environment/barrow/barrow_kit_model_v02.glb`, 102 pezzi): vedi «Il kit» qui sotto. Segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`.
 - **La luce** sta nello shader della pietra (`barrow_stone.gdshader`): otto torce passate dalla mappa, un alone attorno al PG, e i muri fra la camera e il PG che si abbassano da soli. Preset «E · tumulo» in `ambience.gd`.
 - **Aspetto di un tumulo** (`BarrowData` → Aspetto): due tinte di pietra e il colore del fuoco; `BarrowKit.dress` le mette nei materiali prima di montare le stanze.
 - **Ossa**: fino a tre mucchi per stanza lungo i muri (il modello delle rovine, un `MultiMesh`), mai accanto a trappole e porte (`KEEP_CLEAR`).
@@ -69,6 +69,38 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 - **Minimappa**: la pianta delle stanze viste (`Barrow.floor_plan`), niente ripresa dall'alto.
 - **Trappole**: `BarrowTrap` e figli; **porta ad anelli**: `RingDoor` + `game/ui/barrow/ring_door_view.tscn`; **senza fondo**: `BarrowDepths`; **sigilli e porte aperte**: `BarrowLog`; **prove**: `BarrowTrials`.
 - Si vedono e vivono solo la stanza in cui si è, quella prima e quella dopo se è aperta: 70–105 draw call con l'HUD, 80–310 mila primitive.
+
+## Il kit (v02, 2026-12-22, da approvare)
+
+Tutto fatto con Blender senza finestra, niente modelli generati né texture di altri. Rifarlo:
+
+1. `python3 -I tools/barrow_props_atlas.py assets/environment/barrow` — l'atlante degli arredi (16 materiali dipinti coi numeri, 1024 px, colore + altezza e normali).
+2. `blender --background --factory-startup --python tools/blender/make_barrow_kit.py -- assets/environment/barrow/barrow_kit_model_v02.glb` — i pezzi (codice in `tools/blender/barrow_kit/`: `doors`, `shell`, `works`, `props`; stampa i triangoli di ognuno).
+3. Guardarli con la camera e le torce del gioco, anche senza importarli: `tools/godot/barrow_kit_shot.gd` (uso in testa al file).
+
+**Materiali**: la pietra non ha UV e la trama la proietta lo shader; chi ha le UV pesca dall'atlante (`barrow_prop_material.tres`, stesso shader con `atlas = true`). Il materiale giusto lo dà `BarrowKit.material_for(nome)`; `BarrowRoom.add_piece` cuce ogni pezzo nella mesh del suo materiale: gli arredi di una stanza costano **una** draw call in più, quanti che siano.
+
+**Colori dei vertici**: R luce che arriva (ombra d'angolo cotta a raggi) · G tinta, uguale su tutta la superficie · B terra; negli arredi, **brace** che fa luce da sé · A davanti al PG: 1 si abbassa, 0,5 resta, 0 sparisce.
+
+**Origine**: a terra. *Muro* = sul filo del muro, guarda +Z di Godot, stesso giro dei muri. *Angolo* = nell'angolo di fondo a sinistra della stanza (gradi 0); in quello a destra −90. *Centro* = in mezzo al pezzo.
+
+| Dove | Pezzi (triangoli) |
+|---|---|
+| Porta | `door_frame` 3.758 (vano 2,0 × 2,3 m) · `door_left`, `door_right` 1.312 (origine sul cardine, a x = −1 e +1; stanno bene 0,1 m davanti al centro del portale) · `door_bar` 300 (origine al centro, larga 1,9) |
+| Muri da 2 m | `wall_0`–`wall_2` ~600 · `wall_boulder` 754 (massi) · `wall_buttress` 1.288 (speroni) · `wall_fallen` 970 (crollo con la terra: niente torce né fregi sopra) · `wall_half` 310 · `niche` 566 · `shelves` 830 · `wall_corner` 112 (angolo: riempie la cima fra due muri) |
+| Bordo verso la camera | `ledge` 214 · `rock_edge` 166 (senza filo di pietre) · `rock_edge_corner` 72 (angolo di fondo a destra 180, a sinistra 90) |
+| Pavimento 2 × 2 m | `floor_0`–`floor_3` ~240 · `floor_path_0/1` ~190 (consumato, per il passaggio) · `floor_slab` 178 · `floor_broken_0/1` ~390 (terra e ghiaia) · `floor_ember` 258 con `ember_cracks` 228 (stesso posto e stesso giro) · `floor_pool` 310 con `puddle` o `ice_sheet` (scala 0,78, y −0,06) · `floor_drain` 286 con `floor_bars` 60 (ferro). I lati fanno tutti la stessa esse: si possono girare di 90° come si vuole |
+| Tutti | `offering_table`, `bench`, `carved_post` 284, `coffin_closed` 320, `coffin_open` 774, `urn_heap` 760, `standing_stone` 664, `standing_stone_fallen` 290, `rubble` 252 (centro) · `weapon_rack` 520, `shield_broken` 186, `banner` 104, `rubble_slope` 474 (muro) · `cobweb` 252 (angolo) |
+| Cacciatore | `bone_heap`, `antler_heap`, `pelt` 168, `toadstools` 504 (centro) · `antlers` 404, `roots_floor` 456, `roots_0/1` (muro) |
+| Fabbro | `anvil` 340, `slag_heap` 201, `crucible` 276, `ingots` 308, `chain_lamp` 688 (appeso: coppa a 1,9 m) (centro) · `chain` 380 (muro, ferro) |
+| Gelido | `ice_spikes` 188, `ice_block` 174, `ice_sheet` 64 (centro) · `icicles` 264 (muro) |
+| Senza Nome | `skull_pile`, `candles` (fiamma a y 0,36), `puddle` 70 (centro) · `statue` 1.104 (alta 2,75 m, base 1,3 m, guarda +Z: spalle al muro a 0,75 m) |
+| Sala del re | `sarcophagus` 1.824 e `lid` 464 (il re scolpito; stesse misure di prima) · `king_headwall` 1.976 (al posto di un muro da 2 m: scende con lui) · `king_tusk` 240 (zanna ai lati) |
+| Gioco | porta ad anelli, grata, braciere e `coals` (brace vera), torce, urne, trappole, stele, `turnstone`: nomi, origini e misure della v01 |
+
+**Peso**: le stanze vere stanno fra 18 e 40 mila triangoli di pietra; una di 9 × 8 caselle sta sui 42 mila. Gli arredi ne aggiungono 4–8 mila.
+
+**Bordo della stanza**: la roccia scende e si perde nel nero su tutti i lati. Per questo il tetto nero (`BarrowRoom._cap`) verso la camera sta sotto il pavimento, e le cime dei muri davanti al PG spariscono invece di abbassarsi.
 
 ## Cripte (2026-12-22)
 

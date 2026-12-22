@@ -31,6 +31,7 @@ func build(seed_value: int, _mirrored := false) -> void:
 	corridor = true
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_prop.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
 	body.name = "Body"
 	body.set_meta(&"surface", &"stone")
@@ -51,6 +52,7 @@ func build(seed_value: int, _mirrored := false) -> void:
 	_sew_black()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
+	_finish(_prop, BarrowKit.PROP, "Props")
 	_block(CENTER + Vector3.DOWN, Vector3(RADIUS * 2.0 + 8.0, 1.0, RADIUS * 2.0 + 14.0))
 	_block(Vector3(-2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))
 	_block(Vector3(2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))

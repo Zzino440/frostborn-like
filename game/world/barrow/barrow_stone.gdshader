@@ -22,6 +22,7 @@ uniform float hand_light = 0.55;
 uniform float light_scale = 1.35;
 uniform float cut_height = 0.42;
 uniform vec4 torches[8];          // xyz posizione, w forza (0 = spenta)
+uniform bool atlas = false;       // arredi: UV del pezzo sull'atlante (barrow_props_*), e B è brace invece che terra
 
 global uniform vec3 player_pos;
 
@@ -87,12 +88,12 @@ void fragment() {
 		tangent = vec3(1.0, 0.0, 0.0);
 		binormal = vec3(0.0, 1.0, 0.0);
 	}
-	uv = uv * tile + vec2(COLOR.g * 3.7, COLOR.g * 1.9);   // ogni blocco pesca un altro pezzo di trama
+	uv = atlas ? UV : uv * tile + vec2(COLOR.g * 3.7, COLOR.g * 1.9);   // ogni blocco pesca un altro pezzo di trama
 	vec4 stone = texture(stone_tex, uv);
 	vec3 bump = texture(stone_normal, uv).xyz * 2.0 - 1.0;
 	vec3 n = normalize(v_normal + (tangent * bump.x + binormal * bump.y) * 0.85);
 	vec3 color = stone.rgb * mix(tint_a, tint_b, COLOR.g) * 2.0;
-	float soil = smoothstep(0.35, 0.75, COLOR.b + (0.5 - stone.a) * 0.6);
+	float soil = atlas ? 0.0 : smoothstep(0.35, 0.75, COLOR.b + (0.5 - stone.a) * 0.6);
 	color = mix(color, earth_color * (0.55 + stone.a * 0.8), soil);
 	float gap = COLOR.r;
 	color = mix(color, vec3(0.026, 0.023, 0.021), v_cut * 0.94);     // il taglio si legge come pietra tagliata, non come un buco
@@ -100,5 +101,6 @@ void fragment() {
 	ALBEDO = color * gap;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	EMISSION = color * v_light * facing * gap * (1.0 - v_cut);
+	EMISSION += atlas ? (stone.rgb * 0.6 + stone.a) * torch_color * COLOR.b : vec3(0.0);
 	ROUGHNESS = 1.0;
 }
