@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_ore_iron_base.tres" id="11"]
 [ext_resource type="PackedScene" path="res://game/world/zones/stone_field/stone_field.tscn" id="20"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="13"]
+[ext_resource type="Texture2D" path="res://assets/ui/world_map/previews/ui_preview_stone_field_v01.png" id="preview"]
 
 [resource]
 script = ExtResource("1")
@@ -13,6 +14,7 @@ id = &"place_stone_field"
 title = "Pietraia"
 description = "Sassi e massi a perdita d'occhio, pochi alberi. Il posto dove si scava il ferro."
 map_scene = ExtResource("20")
+preview = ExtResource("preview")
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("13")])
 difficulty = 1
 kind = 2

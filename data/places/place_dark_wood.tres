@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="12"]
 [ext_resource type="Resource" path="res://data/items/resources/res_fiber_base.tres" id="13"]
+[ext_resource type="Texture2D" path="res://assets/ui/world_map/previews/ui_preview_dark_wood_v01.png" id="preview"]
 
 [resource]
 script = ExtResource("1")
@@ -14,6 +15,7 @@ id = &"place_dark_wood"
 title = "Bosco cupo"
 description = "Pini vecchi, così fitti che a terra fa sera. In mezzo crescono le querce: il loro legno è duro, ci vuole un'accetta di ferro. Dove vedi fumo ci sono i predoni."
 map_scene = ExtResource("2")
+preview = ExtResource("preview")
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
 difficulty = 2
 kind = 1
