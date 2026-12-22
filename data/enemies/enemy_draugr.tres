@@ -7,6 +7,11 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="bone"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="cloth"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_alert.tres" id="snd_alert"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_swing.tres" id="snd_attack"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_hurt.tres" id="snd_bite_hit"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_hurt.tres" id="snd_hit"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_death.tres" id="snd_death"]
 
 [sub_resource type="Resource" id="punch"]
 script = ExtResource("2")
@@ -39,3 +44,8 @@ ExtResource("rope"): 0.4,
 ExtResource("cloth"): 0.3,
 ExtResource("scrap"): 0.1
 })
+alert_sound = ExtResource("snd_alert")
+attack_sound = ExtResource("snd_attack")
+bite_hit_sound = ExtResource("snd_bite_hit")
+hit_sound = ExtResource("snd_hit")
+death_sound = ExtResource("snd_death")
