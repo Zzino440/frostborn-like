@@ -482,6 +482,10 @@ func _pick_up(node: ResourceNode) -> void:
 
 ## Contenitore: si gira verso di lui, si china (gesto di raccolta) e quando la mano arriva a terra si apre il pannello.
 func _open_container(loot: LootContainer) -> void:
+	if loot is Interactable and (loot as Interactable).direct:   # sgabello: ci si siede, niente gesto
+		_chosen_container = null
+		container_opened.emit(loot)
+		return
 	_busy = true
 	gathering = false
 	_gather_pressed = false

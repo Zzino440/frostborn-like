@@ -163,11 +163,17 @@ func comfort_ideas(most := 3) -> Array[BuildPieceData]:
 		return out
 	var here := plot.placed()
 	for piece in _all_pieces():
-		if piece.comfort > 0 and not here.has(piece.id):
+		if piece.comfort > 0 and not here.has(piece.id) and _can_be_made(piece):
 			out.append(piece)
 	out.sort_custom(func(a: BuildPieceData, b: BuildPieceData) -> bool:
 		return [a.unlock_tier, -a.comfort, String(a.id)] < [b.unlock_tier, -b.comfort, String(b.id)])
 	return out.slice(0, most)
+
+
+## Pavimenti e muri si posano, un arredo ha la sua ricetta. I trofei dei re no: si trovano, non sono un consiglio.
+func _can_be_made(piece: BuildPieceData) -> bool:
+	return piece.kind in [BuildPieceData.Kind.FLOOR, BuildPieceData.Kind.WALL] \
+			or RecipeBook.all().any(func(r: RecipeData) -> bool: return r.result == piece.cost.keys()[0])
 
 
 ## L'icona del pezzo come la si conosce: per un arredo quella del suo oggetto nello zaino.

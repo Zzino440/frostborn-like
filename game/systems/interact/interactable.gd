@@ -9,6 +9,7 @@ extends LootContainer
 signal used(player: Node3D)
 
 @export var icon: Texture2D                ## icona del pulsante contestuale (null = la mano)
+@export var direct := false                ## niente gesto di chi si china: il movimento lo fa chi risponde a `used` (sgabello)
 @export var active := true:
 	set(value):
 		active = value

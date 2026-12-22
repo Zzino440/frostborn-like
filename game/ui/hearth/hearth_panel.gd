@@ -198,7 +198,7 @@ func _rest() -> Control:
 	var gain := HBoxContainer.new()
 	gain.add_theme_constant_override(&"separation", 12)
 	gain.add_child(_icon(REST_ICON, 40, AMBER))
-	var words := _wrapped("%s\nper %d minuti" % [Hearth.rest_text(), Hearth.rest_minutes()], &"Label")
+	var words := _wrapped("%s\nper %d minuti" % [Hearth.rest_text().replace(", ", "\n"), Hearth.rest_minutes()], &"Label")
 	gain.add_child(words)
 	box.add_child(gain)
 	var most := Hearth.REST_MOST - Hearth.REST_MINUTES
