@@ -9,7 +9,7 @@ extends AudioStreamPlayer
 @export var blend_time := 1.6                   ## secondi per passare da un'intensità all'altra
 @export var enter_time := 0.5
 @export var leave_time := 4.0
-@export var level_db := 10.0                    ## sopra il sottofondo: il bus Music è tarato per una musica che non si nota
+@export var level_db := 8.0                     ## sopra il sottofondo; oltre, i colpi e l'avviso a terra non escono più dai tamburi
 
 var intensity := 0.0:                           ## 0 = calma, 1 = furia (si può anche comandare da fuori, per fase)
 	set(value):

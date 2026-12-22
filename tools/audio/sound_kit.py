@@ -228,6 +228,12 @@ def limit(x, top=0.84, look=0.004):
     return np.clip(y, -top, top).astype(np.float32)
 
 
+def true_peak(x) -> float:
+    """Picco vero (4 volte i campioni): fra un campione e l'altro l'onda può salire oltre, e il telefono gracchia."""
+    n = len(x)
+    return float(np.abs(np.fft.irfft(np.fft.rfft(x, axis=0), 4 * n, axis=0)).max() * 4)
+
+
 def level(x, lufs):
     return x * gain(lufs - loudness(x))
 
@@ -244,18 +250,23 @@ def trim_tail(x, below=46.0):
     return fade(x[:min(len(x), (last + 2) * hop)], 0.0, 0.06)
 
 
-def save(x, path: Path, lufs=-16.0, note="", q=6, lead=0.0, squeeze=False, top=0.84, tail=46.0):
-    """OGG al livello chiesto. Toglie il silenzio in testa (tranne `lead` secondi) e in coda, registra le sorgenti per LICENSE.txt."""
+def save(x, path: Path, lufs=-16.0, note="", q=6, lead=0.0, squeeze=False, top=0.84, tail=46.0, end=0.02):
+    """OGG al livello chiesto. Toglie il silenzio in testa (tranne `lead` secondi) e in coda, registra le sorgenti per LICENSE.txt.
+    `end` = secondi di sfumo in fondo: allungarlo quando la coda è ancora viva lì dove il suono finisce (note, risonanze, polvere)."""
     if squeeze:
         x = fx(level(x, -22), SQUEEZE)
     if lead is not None:
         x = x[max(0, onset(x, 42) - int((lead + 0.004) * SR)):]
     if tail:
         x = trim_tail(x, tail)
-    x = fade(x, 0.004, 0.02)
+    x = fade(x, 0.004, end)
     x = level(x, lufs)
     x = level(limit(x, top), lufs)
     x = limit(x, top)
+    for _ in range(4):                        # colpi secchi (corda dell'arco): il picco vero sta sopra quello dei campioni
+        if len(x) > 12 * SR or (peak := true_peak(x)) <= 0.87:
+            break
+        x = limit(x, float(np.abs(x).max()) * 0.85 / peak)
     path.parent.mkdir(parents=True, exist_ok=True)
     ch = 1 if x.ndim == 1 else x.shape[1]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", str(ch), "-i", "-", "-c:a", "libvorbis",
@@ -318,14 +329,23 @@ def licence(folder: Path, script: str, extra="", file="LICENSE.txt"):
              "con le misure (forma d'onda, spettro, livello), non ancora a orecchio.", ""]
     if extra:
         lines += [extra, ""]
+    blocks: dict[str, list[str]] = {}
+    if (folder / file).exists():                 # rifatto un gruppo solo: le righe degli altri file restano
+        name = ""
+        for line in (folder / file).read_text(encoding="utf-8").splitlines():
+            found = re.match(r"(\S+\.ogg): ", line)
+            name = found[1] if found else name if line.startswith("  ") else ""
+            if name and (folder / name).exists():
+                blocks.setdefault(name, []).append(line)
     for name, note, ids in _log:
-        lines.append(f"{name}: {note}")
+        block = blocks[name] = [f"{name}: {note}"]
         for sid in ids:
             if sid.isdigit():
                 d = json.loads((SRC / sid / "info.json").read_text())
-                lines.append(f'  "{d["title"]}" di {d["user"]} - https://freesound.org/s/{sid}/')
+                block.append(f'  "{d["title"]}" di {d["user"]} - https://freesound.org/s/{sid}/')
             else:
-                lines.append(f"  assets/{sid} (già nel progetto, licenza nel suo LICENSE.txt)")
+                block.append(f"  assets/{sid} (già nel progetto, licenza nel suo LICENSE.txt)")
+    lines += [line for block in blocks.values() for line in block]
     folder.mkdir(parents=True, exist_ok=True)
     (folder / file).write_text("\n".join(lines) + "\n", encoding="utf-8")
     _log.clear()

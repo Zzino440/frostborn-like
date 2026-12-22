@@ -20,7 +20,7 @@ dodge_03.ogg: scarto: vesti nell'aria, spalla a terra a 0,2 s, foglie
   "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
   assets/third_party/freesound/footstep_forest_33.ogg (già nel progetto, licenza nel suo LICENSE.txt)
   assets/third_party/freesound/footstep_forest_51.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-warning.ogg: avviso corto che sale: fra poco arriva il colpo pesante
+warning.ogg: avviso corto che sale: fra poco arriva il colpo pesante (forte: deve passare sopra i tamburi del re)
   "Riser sound effect short.wav" di syntheffects - https://freesound.org/s/685256/
   "Sword hitting a shield" di marchelonia - https://freesound.org/s/588277/
 bow_draw.ogg: corda e legno che si tendono

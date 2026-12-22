@@ -51,6 +51,7 @@ amb_raven_12.ogg: corvo, variazione
   "S28-17 Raven scolding.wav" di craigsmith - https://freesound.org/s/675958/
 amb_gust_gorge_01.ogg: vento che canta in una fessura della gola
   "Wind singing in an old tube on the top of the mountain" di felix.blume - https://freesound.org/s/233191/
+  "wind_howl2_mono.wav" di swiftoid - https://freesound.org/s/117610/
 amb_gust_gorge_02.ogg: vento che ulula fra le rocce
   "wind_howl2_mono.wav" di swiftoid - https://freesound.org/s/117610/
 amb_gust_gorge_03.ogg: fischio basso del vento nella gola
@@ -61,3 +62,4 @@ amb_gust_snow_02.ogg: raffica di neve sulle vette
   "Howling winter storm ambient sounds" di DBlover - https://freesound.org/s/505999/
 amb_gust_snow_03.ogg: il vento che fischia in quota
   "ATM INT Wind Howl Cold Winter 09 (stereo).wav" di Takkyi - https://freesound.org/s/546871/
+  "Howling winter storm ambient sounds" di DBlover - https://freesound.org/s/505999/

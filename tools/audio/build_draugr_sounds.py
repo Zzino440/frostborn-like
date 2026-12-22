@@ -201,7 +201,7 @@ def main():
             out("guard_windup", i + 1, glue(x), -18, "sforzo nell'elmo e ferro, impatto a 0,43 s", squeeze=True, lead=None)
         for i, a in enumerate((1.17, 4.11, 6.96, 10.55)):
             p = [(level(fade(head(rec(770072, a, 0.5, -2), 0.26), 0.003, 0.12), -20), 0.0, 0), (level(thud(i, -3), -20), 0.0, -6), (level(plate(i + 2, -1)[:int(0.35 * SR)], -20), 0.02, -9)]
-            out("guard_step", i + 1, fade(place(p, 0.5), 0.003, 0.15), -24, "passo in armatura")
+            out("guard_step", i + 1, curve(place(p, 0.5), [(0, 0), (0.2, 0), (0.36, -16)]), -24, "passo in armatura", end=0.12)
     if not ONLY:
         licence(OUT, "tools/audio/build_draugr_sounds.py")
         for g, files in names.items():
