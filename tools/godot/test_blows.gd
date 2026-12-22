@@ -88,6 +88,7 @@ func _measure_one(id: String) -> void:
 ## Un nemico solo contro il PG che si comporta in un modo. Solo i colpi in mischia contano come colpi; i pesanti (avviso a terra) pure.
 func _fight(id: String, way: StringName, seconds: float) -> Dictionary:
 	var e: Node3D = load(FOLDER + id + ".tscn").instantiate()
+	_mute(e)
 	_enemies.add_child(e)
 	_foe = e
 	_put(_spot)
@@ -216,6 +217,7 @@ func _group(id: String) -> void:
 	var all: Array[Node3D] = []
 	for i in 4:
 		var e: Node3D = load(FOLDER + id + ".tscn").instantiate()
+		_mute(e)
 		_enemies.add_child(e)
 		e.global_position = _spot + Vector3(6.0, 0.0, (i - 1.5) * 1.2)
 		e.home = _spot
@@ -267,6 +269,20 @@ func _start() -> void:
 	_player.health.reset()
 	_spot = Vector3(0.0, 0.0, 0.0)
 	await _frames(5)
+
+
+## Senza suoni: centinaia di colpi in pochi secondi, coi nemici liberati a metà, sono il caso in cui il filo dell'audio di Godot
+## ogni tanto cade (TODO.md → «Crash raro del motore»). I suoni li prova test_hits.gd.
+func _mute(e: Node3D) -> void:
+	e.data = e.data.duplicate()
+	var moves: Array = e.data.moves.duplicate()
+	for i in moves.size():
+		moves[i] = moves[i].duplicate()
+	e.data.moves.assign(moves)
+	for what: Resource in [e.data] + moves:
+		for property in what.get_property_list():
+			if property.type == TYPE_OBJECT and property.class_name == &"AudioStream":
+				what.set(property.name, null)
 
 
 func _put(at: Vector3) -> void:
