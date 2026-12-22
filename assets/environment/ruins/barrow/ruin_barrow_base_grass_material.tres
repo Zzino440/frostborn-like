@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" uid="uid://cun607hi0a4lb" path="res://assets/environment/ground/grass/ground_grass_base_albedo_height_v01.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://b1gcp0k750tyr" path="res://assets/environment/ground/grass/ground_grass_base_normal_roughness_v01.png" id="2"]
+
+[resource]
+resource_name = "grass"
+albedo_texture = ExtResource("1")
+roughness = 1.0
+normal_enabled = true
+normal_texture = ExtResource("2")

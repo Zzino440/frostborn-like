@@ -10,12 +10,15 @@ Uso (Blender headless), dopo finish_model.py e prima di slim_model.py:
     [--part <Nome>:x0,y0,z0,x1,y1,z1]...          i pezzi tutti dentro la scatola vanno nel nodo <Nome> (vince la prima)
     [--drop x0,y0,z0,x1,y1,z1]...                 i pezzi tutti dentro la scatola si tolgono
     [--shift x0,y0,z0,x1,y1,z1:dx,dy,dz]...       i pezzi tutti dentro la scatola si spostano (metri)
+    [--fit x0,y0,z0,x1,y1,z1:X0,Y0,Z0,X1,Y1,Z1]...  i pezzi tutti dentro la prima scatola si deformano fino a riempire la seconda
     [--turn x0,y0,z0,x1,y1,z1:rx,ry,rz]...        il pezzo che riempie la scatola si inclina attorno al centro della sua
                                                   base (gradi, prima degli spostamenti)
     [--tint x0,y0,z0,x1,y1,z1:r,g,b]...           colore del pezzo che riempie la scatola (non di quelli più piccoli che
                                                   ci stanno dentro) moltiplicato per (r, g, b)
     [--bed <Nome>:x,y,z,raggio,alto,u,v,raggio_uv]...  letto tondo e basso (cenere) aggiunto al nodo, con la texture presa
                                                   da un cerchio dell'atlante che c'è già (u, v da in basso a sinistra)
+    [--smooth <Nome>:gradi]...                    facce lisce nel nodo, spigolo vivo solo oltre quell'angolo (i modelli
+                                                  generati arrivano sfaccettati: utile su paioli e colline, non sulle pietre)
     [--pivot <Nome>:x,y,z]...                     origine del nodo (default 0,0,0 come il modello intero)
     [--empty <Nome>:x,y,z]...                     punto vuoto (es. FireTop)
 Misure in metri, assi di Blender (X destra, Y in fondo, Z su): il punto (x, y, z) in Godot è (x, z, -y).
@@ -53,6 +56,8 @@ rest = every("--rest")[0] if every("--rest") else "Body"
 boxes = [named(t) for t in every("--part")]
 drops = [numbers(t) for t in every("--drop")]
 shifts = [tuple(numbers(v) for v in t.split(":")) for t in every("--shift")]
+fits = [tuple(numbers(v) for v in t.split(":")) for t in every("--fit")]
+smooths = {n: v[0] for n, v in (named(t) for t in every("--smooth"))}
 turns = [tuple(numbers(v) for v in t.split(":")) for t in every("--turn")]
 tints = [tuple(numbers(v) for v in t.split(":")) for t in every("--tint")]
 beds = [named(t) for t in every("--bed")]
@@ -156,6 +161,13 @@ for box, factor in tints:
     image.update()
     image.pack()  # senza update + pack l'export riscrive i byte originali
 
+for old, new in fits:
+    moved = [p for p in pieces if inside(p, old)]
+    mask = np.isin(piece_of_vertex, moved)
+    a0, a1, b0, b1 = (np.array(v, dtype=np.float32) for v in (old[:3], old[3:], new[:3], new[3:]))
+    co[mask] = b0 + (co[mask] - a0) / (a1 - a0) * (b1 - b0)
+    print(f"FIT {len(moved)} pezzi in {new}")
+
 for box, degrees in turns:
     chosen = [p for p in pieces if fills(p, box)]
     mask = np.isin(piece_of_vertex, chosen)
@@ -170,7 +182,7 @@ for box, delta in shifts:
     mask = np.isin(piece_of_vertex, moved)
     co[mask] += np.array(delta, dtype=np.float32)
     print(f"SHIFT {len(moved)} pezzi di {delta}")
-if shifts or turns:
+if shifts or turns or fits:
     mesh.vertices.foreach_set("co", co.ravel())
     mesh.update()
 
@@ -221,8 +233,16 @@ for name in [rest] + list(dict.fromkeys(n for n, _ in boxes)):
     for bed_name, values in beds:
         if bed_name == name:
             add_bed(bm, *values)
+    if name in smooths:
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
+        for face in bm.faces:
+            face.smooth = True
     bm.to_mesh(part.data)
     bm.free()
+    if name in smooths:
+        if "custom_normal" in part.data.attributes:
+            part.data.attributes.remove(part.data.attributes["custom_normal"])
+        part.data.set_sharp_from_angle(angle=math.radians(smooths[name]))
     pivot = Vector(pivots.get(name, (0, 0, 0)))
     part.data.transform(Matrix.Translation(-pivot))
     part.location = pivot
