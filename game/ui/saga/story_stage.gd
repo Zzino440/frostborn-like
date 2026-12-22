@@ -17,6 +17,7 @@ const FALL: Array[Dictionary] = [
 	{text = "Poi camminò fino a un cerchio di pietre fredde\ne si addormentò.\nEri tu."},
 	{text = "Quel nome non lo rivuole nessuno. Nemmeno tu.\nHo lo scalpello in mano da un pezzo: dimmi il prossimo."},
 ]
+const FALL_PAUSE := 2.6                 ## secondi per vederlo cadere, prima del buio
 const LAST_WORDS := "Sotto il quarto tumulo la scala scende ancora.\nNessuno sa quanto. Adesso però sanno chi ci va."
 ## Nomi proposti a chi non ne ha uno pronto.
 const NAMES: Array[String] = ["Eirik", "Sigrid", "Halvard", "Runa", "Torsten", "Ingrid", "Leif", "Solveig", "Ivar", "Freydis",
@@ -78,10 +79,7 @@ func show_stone(stone: StoneData) -> void:
 
 ## Il Senza Nome è caduto: l'elmo, la risposta, il nome da scegliere. Il bottino resta lì: a casa si torna coi propri piedi.
 func fall_of_the_nameless() -> void:
-	Engine.time_scale = 0.35
-	await get_tree().create_timer(1.8, true, false, true).timeout
-	Engine.time_scale = 1.0
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(FALL_PAUSE).timeout
 	await ask_who_you_are()
 	Saga.tell(&"home_named")
 
