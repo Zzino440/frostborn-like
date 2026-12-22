@@ -286,11 +286,13 @@ process_material = SubResource("smoke_process")
 draw_pass_1 = SubResource("smoke_mesh")
 
 [node name="Light" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.45)
 visible = false
 light_color = Color(1, 0.55, 0.22, 1)
 light_energy = 0.0
-omni_range = 3.0
+light_specular = 0.2
+omni_range = 5.0
+omni_attenuation = 1.3
 
 [node name="FireSound" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)

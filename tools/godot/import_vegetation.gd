@@ -17,8 +17,24 @@ const LOW_BEND := 0.25
 const LOW_FLUTTER := 0.015
 const LOW_PUSH := 0.25
 
+## Tinta sopra la texture di ogni modello, perché piante fatte in momenti diversi stiano nella stessa terra (art/style-guide.md →
+## «Direzione»): verdi spenti e scuri, legno morto grigio e non bianco. Dopo un cambio va reimportato il .glb.
+const TINTS := {
+	"tree_pine_base": Color(0.72, 0.74, 0.7),
+	"tree_pine_dead": Color(0.66, 0.65, 0.66),
+	"tree_pine_broken": Color(0.7, 0.68, 0.68),
+	"tree_oak_base": Color(0.6, 0.55, 0.52),
+	"plant_bush": Color(0.6, 0.64, 0.56),
+	"plant_berry_bush": Color(0.72, 0.74, 0.68),
+	"plant_fiber_tuft": Color(0.68, 0.66, 0.54),
+}
+
 
 func _post_import(scene: Node) -> Object:
+	var tint := Color.WHITE
+	for start: String in TINTS:
+		if get_source_file().get_file().begins_with(start):
+			tint = TINTS[start]
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		var mesh := mi.mesh
 		var aabb := mesh.get_aabb()
@@ -31,7 +47,7 @@ func _post_import(scene: Node) -> Object:
 			var cutout := src.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 			mat.shader = SHADER_CUTOUT if cutout else SHADER
 			mat.set_shader_parameter("albedo_tex", src.albedo_texture)
-			mat.set_shader_parameter("albedo", src.albedo_color)
+			mat.set_shader_parameter("albedo", src.albedo_color * tint)
 			mat.set_shader_parameter("alpha_scissor", src.alpha_scissor_threshold)
 			mat.set_shader_parameter("roughness_value", src.roughness)
 			mat.set_shader_parameter("base_y", aabb.position.y)

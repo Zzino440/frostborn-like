@@ -492,6 +492,7 @@ func _pastel_of(m: Material) -> Material:
 		p.shader = PASTEL_CUTOUT if cutout else PASTEL
 		for u in (m as ShaderMaterial).shader.get_shader_uniform_list():
 			p.set_shader_parameter(u.name, m.get_shader_parameter(u.name))
+		p.set_shader_parameter(&"albedo", Color.WHITE)   # le tinte delle piante sono per la luce del gioco, il plastico ha la sua resa
 		out = p
 	elif m is StandardMaterial3D and (m as StandardMaterial3D).albedo_texture:
 		var p := ShaderMaterial.new()

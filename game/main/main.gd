@@ -38,7 +38,10 @@ func _ready() -> void:
 	Progress.changed.connect(_player.stats.refresh)
 	Progress.level_up.connect(func(_level: int) -> void: _player.update_max_health(true))
 	SaveGame.apply_health(_player, data)   # dopo livello e rune: solo ora la vita massima è quella vera
-	Seasons.changed.connect(func() -> void: Seasons.show_snow(Seasons.snow_at(place)))
+	Seasons.changed.connect(func() -> void:   # «Torna» dalla mappa del mondo non ricarica la mappa: neve e cielo cambiano qui
+		Seasons.show_snow(Seasons.snow_at(place))
+		if map and map.terrain:
+			map.get_node(^"Ambience").set_atmosphere(Seasons.atmosphere_at(place)))
 	$Hud.bind(_player)
 	_load_place(_saved_place(data))
 	var pos: Array = data.get("player", {}).get("pos", [])
@@ -210,7 +213,10 @@ func _load_place(where: PlaceData) -> void:
 	ZoneRules.prepare(map, where)   # stagione, visite, saga: prima che la zona si disponga a caso
 	$World.add_child(map)
 	SnowSkin.apply(map)
+	map.lay_snow()
 	Seasons.show_snow(Seasons.snow_at(where))
+	if map.terrain:   # all'aperto; resta quella finché non si carica un'altra mappa
+		map.get_node(^"Ambience").set_atmosphere(Seasons.atmosphere_at(where))
 	map.enter(_player)
 	DeathSacks.place(map, where, (map as Barrow).rooms[0].to_global(Vector3(0.0, 0.0, -2.0)) if map is Barrow else Vector3.INF)   # tumulo: in fondo alla scala
 	if not map.persistent:   # zone: 5 s senza danni appena entrati (lo scudo parte quando il PG si muove, dopo il caricamento)

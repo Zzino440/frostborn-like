@@ -68,7 +68,7 @@ uniform float ground_level : hint_range(-1000., 1000.) = 0.0;
 uniform float region_blend : hint_range(.001, 1., 0.001) = 0.25;
 uniform bool flat_terrain_normals = false;
 uniform bool textures_enabled = true;
-uniform float blend_sharpness : hint_range(0, 1) = 0.5;
+uniform float blend_sharpness : hint_range(0, 1) = 0.0;
 group_uniforms;
 
 group_uniforms auto_shader;
@@ -281,8 +281,23 @@ uniform vec2 cloud_offset = vec2(0.0);
 uniform float cloud_period = 64.0;
 uniform float cloud_strength = 0.0;
 uniform vec3 cloud_color : source_color = vec3(0.16, 0.19, 0.25); // spente: 3 letture invece di 6, luce solo dalle normali del terreno
-uniform float flat_roughness : hint_range(0., 1.) = 0.9; // ruvidità quando le normal map sono spente
+uniform float flat_roughness : hint_range(0., 1.) = 1.0; // ruvidità quando le normal map sono spente
 group_uniforms;
+
+// Macchie larghe e neve (docs/world.md → «Neve»): una mappa piccola ripetuta ogni drift_period metri, letta una volta sola.
+// R = altezza delle dune, G e B = pendenza lungo x e z (comfy/tools/snow_maps.py). La mette GameMap.
+group_uniforms ground;
+uniform sampler2D drift_map : filter_linear_mipmap, repeat_enable, hint_default_white;
+uniform sampler2D snow_detail : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;   // grana della neve, media 0,5
+uniform float drift_period = 27.0;
+uniform float snow_tile = 6.5;                                  // metri per ripetizione della grana
+uniform float detail : hint_range(0., 1.) = 0.6;                // contrasto delle texture del suolo: 1 = com'è il file
+uniform float ground_sat : hint_range(0., 1.) = 0.7;
+uniform float patches : hint_range(0., 1.) = 0.3;               // quanto le macchie larghe schiariscono e scuriscono
+uniform float snow_relief : hint_range(0., 1.) = 0.3;           // pendenza delle dune nella luce
+group_uniforms;
+// Colore medio lineare delle 5 texture: ricalcolarlo se una cambia
+const vec3 GROUND_MEAN[5] = vec3[5](vec3(0.077, 0.079, 0.033), vec3(0.121, 0.085, 0.052), vec3(0.056, 0.043, 0.033), vec3(0.170, 0.180, 0.176), vec3(0.161, 0.160, 0.143));
 
 void fragment() {
 	vec2 uv = UV;
@@ -328,20 +343,29 @@ void fragment() {
 		tw[min(int(control[i] >> 22u & 0x1Fu), 4)] += weights[i] * blend;
 	}
 
+	// Quanta neve qui: segue le dune e quello che c'è attorno (alfa del color map, SnowLay), manca sui pendii
+	vec3 drift = textureGrad(drift_map, v_vertex.xz / drift_period, base_dd.xy / drift_period, base_dd.zw / drift_period).rgb;
+	float snow_depth = -1.0;
+	if (snow_amount > 0.0) {
+		snow_depth = snow_amount * 1.4 - 0.9 + drift.r * 0.8 - (1.0 - v_normal.y) * 1.6 + (color_map.a - 0.5) * 2.0;
+	}
+
 	vec4 albedo_height = vec4(0.);
 	vec4 normal_rough = vec4(0.);
 	float normal_depth = 0.;
 	float total = 0.;
 	float sharpness = fma(56., blend_sharpness, 8.);
 	for (int id = 0; id < 5; id++) {
-		if (tw[id] <= 0.0) continue;   // texture assente sui 4 vertici: non leggerla (quasi ovunque se ne legge 1 sola)
+		if (tw[id] <= 0.0 || snow_depth > 0.45) continue;   // texture assente sui 4 vertici: non leggerla (quasi ovunque se ne legge 1 sola)
 		float s = _texture_uv_scale_array[id] * 0.5;
 		vec3 tuv = vec3(fma(v_vertex.xz, vec2(s), vec2(0.5)), float(id));
 		vec4 dd = base_dd * s;
 		vec4 alb = textureGrad(_texture_array_albedo, tuv, dd.xy, dd.zw);
+		alb.rgb = mix(GROUND_MEAN[id], alb.rgb, detail);
+		alb.rgb = mix(vec3(dot(alb.rgb, vec3(0.3, 0.59, 0.11))), alb.rgb, ground_sat);
 		alb.rgb *= _texture_color_array[id].rgb;
-		// stesso passaggio per altezza dello shader di Terrain3D: la texture più alta vince sul confine
-		float w = exp2(sharpness * log2(tw[id] + alb.a * v_normal.y));
+		// passaggio per altezza (vince la texture più alta), sfumato; il fattore tw[id] evita scalini dove una texture sparisce
+		float w = tw[id] * exp2(sharpness * log2(tw[id] + alb.a * v_normal.y));
 		albedo_height += alb * w;
 		if (normal_maps) {
 			vec4 nrm = textureGrad(_texture_array_normal, tuv, dd.xy, dd.zw);
@@ -354,21 +378,32 @@ void fragment() {
 	}
 	float inv_total = 1.0 / max(total, 1e-8);
 
-	ALBEDO = albedo_height.rgb * inv_total * color_map.rgb;
+	ALBEDO = albedo_height.rgb * inv_total * color_map.rgb * (1.0 + patches * (drift.r - 0.6));
 	if (cloud_strength > 0.0) {
 		float cloud = texture(cloud_map, (v_vertex.xz - cloud_offset) / cloud_period).r;
 		ALBEDO = mix(ALBEDO, cloud_color, cloud * cloud_strength);
 	}
 	if (snow_amount > 0.0) {
-		ALBEDO = snow_on(ALBEDO, v_normal.y, albedo_height.a * inv_total);
+		// Due strati: una spolverata che si ferma nelle parti basse (fra i fili d'erba e i sassi) e, dove si accumula,
+		// il manto che copre tutto. Il suolo sotto la spolverata è bagnato, più scuro.
+		float high = albedo_height.a * inv_total;
+		float dust = smoothstep(-0.7, 0.05, snow_depth);
+		float k = max(smoothstep(0.0, 0.34, snow_depth - high * 0.12), dust * (0.68 - 0.42 * smoothstep(0.1, 0.9, high)));
+		ALBEDO *= 1.0 - 0.3 * dust;
+		if (k > 0.0) {
+			vec3 grain = textureGrad(snow_detail, v_vertex.xz / snow_tile, base_dd.xy / snow_tile, base_dd.zw / snow_tile).rgb;
+			ALBEDO = mix(ALBEDO, SNOW_COLOR * mix(vec3(1.0), grain * 2.0, 0.8), k);
+			vec2 slope = (drift.gb * 2.0 - 1.0) * snow_relief * k;
+			NORMAL = normalize((VIEW_MATRIX * vec4(normalize(v_normal - vec3(slope.x, 0.0, slope.y)), 0.0)).xyz);
+		}
 	}
-	if (normal_maps) {
+	if (normal_maps && total > 0.0) {   // sotto la neve piena le texture non si leggono
 		normal_rough *= inv_total;
-		ROUGHNESS = clamp(fma(color_map.a - 0.5, 2.0, normal_rough.a), 0., 1.);
+		ROUGHNESS = clamp(normal_rough.a, 0., 1.);
 		NORMAL_MAP = fma(normalize(normal_rough.xzy), vec3(0.5), vec3(0.5));
 		NORMAL_MAP_DEPTH = normal_depth * inv_total;
 	} else {
-		ROUGHNESS = clamp(fma(color_map.a - 0.5, 2.0, flat_roughness), 0., 1.);
+		ROUGHNESS = flat_roughness;
 	}
 	SPECULAR = 1. - ROUGHNESS;
 }

@@ -104,3 +104,7 @@ snow_amount={
 "type": "float",
 "value": 0.0
 }
+air_tint={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}

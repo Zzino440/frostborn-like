@@ -11,4 +11,8 @@ void fragment() {
 	vec4 c = texture(albedo_tex, UV) * albedo;
 	ALBEDO = snow_on(c.rgb, snow_up, c.g);
 	ROUGHNESS = roughness_value;
+	if (foot > 0.0) {
+		AO = mix(0.35, 1.0, smoothstep(0.0, foot, foot_h));
+		AO_LIGHT_AFFECT = 0.4;
+	}
 }

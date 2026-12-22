@@ -1,0 +1,95 @@
+extends SceneTree
+## Prova headless delle atmosfere (docs/world.md → «Atmosfere»): la dissolvenza passa per valori intermedi e arriva, le impostazioni
+## toccate a metà non la fanno saltare, l'assalto raffredda e torna, il tumulo resta com'era, la scelta del giorno non cambia tornando.
+## Uso: timeout 60 godot --headless --path . --script tools/godot/test_atmosphere.gd
+
+var _bad := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	print("ok   " if ok else "NO   ", what)
+	if not ok:
+		_bad += 1
+
+
+## La neve si ammucchia contro le rocce e manca sotto le chiome, e un albero già tolto non lascia segni.
+func _snow() -> void:
+	var map = load("res://game/world/base/base.tscn").instantiate()
+	root.add_child(map)
+	await process_frame
+	var data: Terrain3DData = map.terrain.data
+	var pines: Array[Node] = map.find_children("*", "StaticBody3D", true, false).filter(func(b: Node) -> bool: return b.scene_file_path.ends_with("tree_pine.tscn"))
+	var rocks: Array[Node] = map.find_children("Rock*", "StaticBody3D", true, false)
+	var gone: Node3D = pines.pop_back()
+	var stood := gone.global_position
+	gone.queue_free()
+	map.lay_snow()
+	var under := 0.0
+	for pine: Node3D in pines:
+		under += data.get_roughness(pine.global_position) / pines.size()
+	var beside := 0.0
+	for rock: Node3D in rocks:
+		beside += data.get_roughness(rock.global_position + Vector3(1.2, 0.0, 0.4)) / rocks.size()
+	_check(under < 0.4, "sotto i pini poca neve (%.2f)" % under)
+	_check(beside > 0.6, "contro le rocce un cumulo (%.2f)" % beside)
+	_check(data.get_roughness(stood) > 0.4, "un pino già tagliato non lascia il cerchio spoglio (%.2f)" % data.get_roughness(stood))
+	map.free()
+
+
+func _run() -> void:
+	root.get_node("SaveGame").enabled = false
+	var day = load("res://data/world/light/overcast.tres")
+	var night = load("res://data/world/light/night.tres")
+	var ambience = load("res://game/world/ambience/ambience.tscn").instantiate()
+	root.add_child(ambience)
+	var sun: DirectionalLight3D = ambience.get_node("Sun")
+	var env: Environment = ambience.get_node("WorldEnvironment").environment
+	_check(is_equal_approx(sun.light_energy, day.sun_energy), "all'inizio è coperto")
+	var yaw := sun.rotation.y
+	ambience.set_atmosphere(night, 2.0)
+	for i in 60:
+		await process_frame
+	var mid := sun.light_energy
+	_check(mid < day.sun_energy - 0.05 and mid > night.sun_energy + 0.05, "a metà dissolvenza sta nel mezzo (%.2f)" % mid)
+	root.get_node("Settings").changed.emit()
+	_check(absf(sun.light_energy - mid) < 0.05, "un'impostazione cambiata a metà non la fa saltare")
+	for i in 90:
+		await process_frame
+	_check(is_equal_approx(sun.light_energy, night.sun_energy) and env.ambient_light_color.is_equal_approx(night.ambient_color), "arriva alla notte")
+	_check(is_equal_approx(sun.rotation.y, yaw), "le ombre non girano")
+	ambience.chill = 1.0
+	_check(sun.light_energy < night.sun_energy, "l'assalto abbassa il sole")
+	ambience.set_atmosphere(day)
+	ambience.chill = 0.0
+	_check(is_equal_approx(sun.light_energy, day.sun_energy), "finito l'assalto torna la luce di adesso, anche se è cambiata")
+	ambience.apply(5)
+	_check(is_equal_approx(sun.light_energy, 0.16) and not env.fog_enabled and not ambience.get_node("PlayerGlow").visible \
+			and is_equal_approx(env.ambient_light_energy, 0.9), "tumulo: la sua luce, senza chiarore del PG")
+	ambience.apply(4)
+	_check(is_equal_approx(sun.light_energy, day.sun_energy), "e si torna all'aperto")
+	var seasons = root.get_node("Seasons")
+	var pine = load("res://data/places/place_pine_forest.tres")
+	seasons.days = 0
+	_check(seasons.atmosphere_at(pine) == day, "il primo giorno è coperto")
+	var seen := {}
+	for d in 40:
+		seasons.days = d
+		var now = seasons.atmosphere_at(pine)
+		_check(now == seasons.atmosphere_at(pine) and (now.snowfall == 0.0 or seasons.is_winter()), "giorno %d: stessa a ogni ingresso, nevica solo d'inverno" % d)
+		seen[now] = true
+	_check(seen.size() == 5, "in 40 giornate si vedono tutte e cinque")
+	for id in ["base", "pine_forest", "dark_wood", "dead_forest", "stone_field", "iron_peaks", "rock_gorge"]:
+		var place = load("res://data/places/place_%s.tres" % id)
+		var winter := {}
+		for d in 400:
+			seasons.days = d
+			if seasons.is_winter():
+				winter[seasons.atmosphere_at(place)] = true
+		_check(winter.size() == 4, "%s: d'inverno escono tutti e quattro i cieli (%d)" % [id, winter.size()])
+	await _snow()
+	print("ATMOSPHERE ok" if _bad == 0 else "ATMOSPHERE %d errori" % _bad)
+	quit(_bad)

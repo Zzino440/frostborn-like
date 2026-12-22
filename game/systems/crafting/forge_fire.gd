@@ -30,6 +30,7 @@ var _next_bellows := 0.0
 var _listening := false   ## «pronto» suona solo dopo il primo _sync (non per le fusioni finite a base scarica)
 
 @onready var _station: CraftingStation = get_parent()
+@onready var _ambience: Node = get_tree().get_first_node_in_group(&"ambience")
 
 
 func _ready() -> void:
@@ -85,7 +86,7 @@ func _apply() -> void:
 		f.visible = heat > 0.01
 		f.set_instance_shader_parameter(&"intensity", heat * heat * boost)   # le fiamme calano prima delle braci
 	light.visible = heat > 0.01
-	light.light_energy = light_energy * heat * flicker * boost
+	light.light_energy = light_energy * heat * flicker * boost * (_ambience.fire if _ambience else 1.0)
 	if heat > 0.01 and not fire_sound.playing:
 		fire_sound.play(randf() * fire_sound.stream.get_length())   # punto a caso: più fucine non suonano uguali
 	fire_sound.volume_db = fire_volume_db + linear_to_db(maxf(heat, 0.001))

@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://assets/environment/plants/bush/plant_bush_base_model_v02.glb" id="1"]
 
 [node name="PlantBush" type="Node3D"]
-metadata/radius = 1.05
+metadata/radius = 0.85
 
 [node name="Model" parent="." instance=ExtResource("1")]
-transform = Transform3D(1.75, 0, 0, 0, 1.75, 0, 0, 0, 1.75, 0, 0, 0)
+transform = Transform3D(1.4, 0, 0, 0, 1.25, 0, 0, 0, 1.3, 0, 0, 0)

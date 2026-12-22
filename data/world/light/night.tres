@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AtmosphereData" format=3]
+
+[ext_resource type="Script" path="res://game/world/ambience/atmosphere_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sun_elevation = 38.0
+sun_color = Color(0.55, 0.68, 1, 1)
+shadow_blur = 2.5
+shadow_opacity = 0.8
+ambient_color = Color(0.3, 0.42, 0.68, 1)
+saturation = 0.82
+contrast = 1.05
+air_tint = Color(0.26, 0.34, 0.5, 1)
+fog_reach = 0.8
+player_glow = 1.0
+fire = 1.4
+ambient_energy = 1.5
+sun_energy = 0.6
