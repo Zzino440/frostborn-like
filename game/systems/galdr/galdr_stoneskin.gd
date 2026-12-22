@@ -59,6 +59,7 @@ static func _mesh() -> ArrayMesh:
 		return _shards
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)              # facce piatte: roccia, non vetro
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for k in 13:
@@ -84,6 +85,10 @@ static func _mesh() -> ArrayMesh:
 	material.vertex_color_is_srgb = true
 	material.roughness = 0.85
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM      # come i materiali del PG: passandogli davanti non accendono la sua sagoma
+	material.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
+	material.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
+	material.stencil_reference = 1
 	tool.set_material(material)
 	_shards = tool.commit()
 	return _shards

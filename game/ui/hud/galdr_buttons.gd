@@ -30,6 +30,7 @@ func _ready() -> void:
 func bind(player: Node) -> void:
 	_player = player
 	player.galdr.sung.connect(_refresh.unbind(1))
+	player.galdr.refilled.connect(_refresh)
 	Progress.changed.connect(_refresh)
 	_refresh()
 

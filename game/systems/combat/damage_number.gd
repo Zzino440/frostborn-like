@@ -38,6 +38,8 @@ func _show(parent: Node, at: Vector3) -> void:
 func _ready() -> void:
 	billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	no_depth_test = true
+	render_priority = 10               # sopra i lampi dei galdr
+	outline_render_priority = 9
 	fixed_size = true
 	pixel_size = 0.0012
 	font = preload("res://assets/fonts/barlow/Barlow-Bold.ttf")

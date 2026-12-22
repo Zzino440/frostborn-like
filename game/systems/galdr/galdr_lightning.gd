@@ -62,33 +62,43 @@ func _draw_bolt() -> void:
 	var camera := get_viewport().get_camera_3d()
 	var eye := camera.global_position - _at if camera else Vector3(8, 12, 8)
 	var top := Vector3(randf_range(-1.5, 1.5), TALL, randf_range(-1.5, 1.5))
-	var path := _jagged(top, Vector3(0, 0.1, 0), 11, 0.75)
-	_ribbon(mesh, path, eye, 0.15, 0.55)
+	var path := _jagged(top, Vector3(0, 0.1, 0), 5, 1.0)
+	_ribbon(mesh, path, eye, 0.075, 0.5)
 	for k in 2:
-		var from := path[randi_range(3, 7)]
-		_ribbon(mesh, _jagged(from, from + Vector3(randf_range(-2.4, 2.4), -randf_range(1.5, 3.0), randf_range(-2.4, 2.4)), 5, 0.4), eye, 0.05, 0.22)
+		var from := path[randi_range(9, 22)]
+		_ribbon(mesh, _jagged(from, from + Vector3(randf_range(-2.4, 2.4), -randf_range(1.5, 3.0), randf_range(-2.4, 2.4)), 3, 0.35), eye, 0.03, 0.2)
 	for to in _hits:
-		_ribbon(mesh, _jagged(Vector3(0, 0.9, 0), to, 6, 0.32), eye, 0.06, 0.26)
+		_ribbon(mesh, _jagged(Vector3(0, 0.9, 0), to, 4, 0.34), eye, 0.04, 0.24)
 	mesh.surface_end()
 
 
-static func _jagged(from: Vector3, to: Vector3, parts: int, swing: float) -> PackedVector3Array:
-	var out := PackedVector3Array([from])
-	for i in range(1, parts):
-		var calm := 1.0 - absf(i / float(parts) - 0.5)          # più mosso a metà
-		out.append(from.lerp(to, i / float(parts)) + Vector3(randf_range(-1, 1), randf_range(-0.4, 0.4), randf_range(-1, 1)) * swing * calm)
-	out.append(to)
-	return out
-
-
-## Un'anima bianca e stretta dentro un alone azzurro largo.
-static func _ribbon(mesh: ImmediateMesh, path: PackedVector3Array, eye: Vector3, core: float, halo: float) -> void:
-	for layer: Array in [[halo, Color(0.25, 0.5, 1.0, 0.5), Color(0.2, 0.4, 1.0, 0.0)], [core, Color(1.0, 1.0, 1.0, 1.0), Color(0.7, 0.88, 1.0, 0.75)]]:
+## Una strada che si spezza a metà più volte: prima le svolte larghe, poi il tremolio fine.
+static func _jagged(from: Vector3, to: Vector3, halvings: int, swing: float) -> PackedVector3Array:
+	var path := PackedVector3Array([from, to])
+	for k in halvings:
+		var finer := PackedVector3Array([from])
 		for i in path.size() - 1:
-			var a := path[i]
-			var b := path[i + 1]
-			var side := (b - a).cross(eye - a).normalized() * float(layer[0])
-			for edge: float in [-1.0, 1.0]:
-				for corner: Array in [[a, layer[1]], [b, layer[1]], [b + side * edge, layer[2]], [a, layer[1]], [b + side * edge, layer[2]], [a + side * edge, layer[2]]]:
+			finer.append(path[i].lerp(path[i + 1], randf_range(0.4, 0.6)) + Vector3(randf_range(-1, 1), randf_range(-0.3, 0.3), randf_range(-1, 1)) * swing)
+			finer.append(path[i + 1])
+		path = finer
+		swing *= 0.5
+	return path
+
+
+## Un'anima bianca e stretta dentro un alone azzurro largo, che si assottigliano verso la fine. Una direzione sola per punto:
+## i tratti si toccano senza scalini.
+static func _ribbon(mesh: ImmediateMesh, path: PackedVector3Array, eye: Vector3, core: float, halo: float) -> void:
+	var last := path.size() - 1
+	var sides := PackedVector3Array()
+	for i in path.size():
+		var along := path[mini(i + 1, last)] - path[maxi(i - 1, 0)]
+		sides.append(along.cross(eye - path[i]).normalized() * lerpf(1.0, 0.5, i / float(last)))
+	for layer: Array in [[halo, Color(0.25, 0.5, 1.0, 0.5), Color(0.2, 0.4, 1.0, 0.0)], [core, Color(1.0, 1.0, 1.0, 1.0), Color(0.7, 0.88, 1.0, 0.7)]]:
+		for i in last:
+			for edge: float in [-layer[0], layer[0]]:
+				var a := path[i]
+				var b := path[i + 1]
+				for corner: Array in [[a, layer[1]], [b, layer[1]], [b + sides[i + 1] * edge, layer[2]],
+						[a, layer[1]], [b + sides[i + 1] * edge, layer[2]], [a + sides[i] * edge, layer[2]]]:
 					mesh.surface_set_color(corner[1])
 					mesh.surface_add_vertex(corner[0])

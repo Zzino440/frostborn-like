@@ -15,9 +15,9 @@ void vertex() {
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
-	float ring = smoothstep(0.74, 0.79, r) * (1.0 - smoothstep(0.93, 0.98, r));
+	float ring = smoothstep(0.82, 0.86, r) * (1.0 - smoothstep(0.93, 0.97, r));
 	float turn = fract(atan(p.x, -p.y) / TAU + 1.0);
 	float here = 1.0 - smoothstep(left - 0.01, left, turn);
 	ALBEDO = color.rgb;
-	ALPHA = color.a * (ring * mix(0.18, 0.95, here) + 0.12 * (1.0 - smoothstep(0.0, 0.8, r)));
+	ALPHA = color.a * (ring * mix(0.15, 0.85, here) + 0.1 * (1.0 - smoothstep(0.0, 0.8, r)));
 }

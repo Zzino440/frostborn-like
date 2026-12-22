@@ -95,4 +95,4 @@ static func _overlap(body: CollisionObject3D, radius: float) -> Array[Dictionary
 	query.shape = sphere
 	query.exclude = [body.get_rid()]
 	query.transform = Transform3D(Basis(), body.global_position + Vector3(0.0, 0.9, 0.0))
-	return body.get_world_3d().direct_space_state.intersect_shape(query, 16)
+	return body.get_world_3d().direct_space_state.intersect_shape(query, 32)   # nel bosco fitto 16 corpi non bastavano
