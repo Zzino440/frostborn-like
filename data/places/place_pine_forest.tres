@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="3"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="4"]
 [ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="5"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fiber_base.tres" id="fiber"]
+[ext_resource type="Resource" path="res://data/items/resources/res_berry_base.tres" id="berry"]
 [ext_resource type="Texture2D" path="res://assets/ui/world_map/previews/ui_preview_pine_forest_v01.png" id="preview"]
 
 [resource]
@@ -16,5 +18,5 @@ map_scene = ExtResource("2")
 preview = ExtResource("preview")
 difficulty = 1
 kind = 1
-resources = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5")])
+resources = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("fiber"), ExtResource("berry")])
 power = 3

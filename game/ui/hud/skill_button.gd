@@ -27,7 +27,7 @@ func _init() -> void:
 	theme_type_variation = &"RoundAction"
 	_chime.stream = preload("res://assets/third_party/freesound/galdr/song_ready.ogg")
 	_chime.bus = &"SFX"
-	_chime.volume_db = -4.0
+	_chime.volume_db = -10.0
 	add_child(_chime)
 	focus_mode = Control.FOCUS_NONE
 	action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
