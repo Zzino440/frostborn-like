@@ -2,6 +2,41 @@
 
 [ext_resource type="PackedScene" path="res://game/world/enemies/raider.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_raider_chief.tres" id="2"]
+[ext_resource type="Script" path="res://game/player/character_appearance.gd" id="3"]
+[ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_profile.tres" id="4"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_short_model_v02.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/beard/char_beard_boxed_model_v02.glb" id="beard"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_warden.tres" id="7"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_warden.tres" id="8"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_coat_warden.tres" id="9"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_bracers_warden.tres" id="10"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_axe_war.tres" id="axe"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("3")
+body = ExtResource("4")
+hair = ExtResource("5")
+beard = ExtResource("beard")
+hair_color = Color(0.1, 0.08, 0.07, 1)
+skin_color = Color(0.86, 0.76, 0.7, 1)
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.4
+height = 1.7
 
 [node name="RaiderChief" instance=ExtResource("1")]
 data = ExtResource("2")
+run_clip_speed = 3.65
+walk_clip_speed = 2.53
+
+[node name="Model" parent="." index="1"]
+transform = Transform3D(-1.14, 0, 0, 0, 1.14, 0, 0, 0, -1.14, 0, 0, 0)
+wear = Array[ExtResource("6")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
+wear_tint = Color(0.95, 0.5, 0.42, 1)
+weapon = ExtResource("axe")
+appearance = SubResource("look")
+
+[node name="Shape" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("shape")

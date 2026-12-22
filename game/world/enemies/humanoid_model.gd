@@ -9,6 +9,7 @@ extends CharacterModel
 @export var off_hand: PackedScene            ## arco o scudo nella mano sinistra
 @export var off_hand_at := Transform3D.IDENTITY   ## come sta nella mano (spazio dell'osso LeftHand: +Y dita)
 @export var left_arm_pose: Animation         ## posa del braccio sinistro da fermo e in movimento (scudo tenuto davanti)
+@export var mirrors_player := false          ## in mano ha l'arma del PG (il Senza Nome); `weapon` = se il PG è a mani vuote
 @export var wear_tint := Color.WHITE         ## moltiplica la texture dei vestiti
 @export var eye_glow := Color(0, 0, 0, 0)    ## alfa > 0 = occhi accesi (non morti)
 
@@ -22,6 +23,9 @@ func _ready() -> void:
 		set_wear(item.slot, item)
 		if wear_tint != Color.WHITE:
 			_tint(_wear.get(item.slot, []), wear_tint, "wear")
+	var player_body := get_tree().get_first_node_in_group(&"player") if mirrors_player else null
+	if player_body and player_body.held and player_body.held.action:
+		weapon = player_body.held
 	equip(weapon)                            # serve _tree: prima di spegnerlo
 	if off_hand:
 		var second := off_hand.instantiate() as Node3D
@@ -37,11 +41,20 @@ func _ready() -> void:
 	for id: StringName in [&"idle", &"walk", &"run", &"hit", &"death"]:
 		library.add_animation(id, _held_clip(body.get(id), id in HELD_CLIPS))
 	player.add_animation_library(&"", library)
-	var action := attack_action if attack_action else (weapon.action if weapon else null)
+	var action := _blow()
 	if action:
 		var attack := AnimationLibrary.new()
 		attack.add_animation(&"attack", fit_clip(action.clip))
 		player.add_animation_library(&"enemy", attack)
+
+
+func _blow() -> ActionData:
+	return attack_action if attack_action else (weapon.action if weapon else null)
+
+
+## Secondi di `enemy/attack` all'impatto: li sa l'arma che ha in mano.
+func impact_time() -> float:
+	return _blow().impact_time
 
 
 ## Un gesto (EnemyMoveData.clip) per questo corpo: misure della mano e dita chiuse sull'arma.

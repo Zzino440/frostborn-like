@@ -1,0 +1,27 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/creatures/lord/creature_lord_wind_color_v01.png" id="color"]
+[ext_resource type="Texture2D" path="res://assets/creatures/lord/creature_lord_base_model_v01_orm.jpg" id="orm"]
+[ext_resource type="Texture2D" path="res://assets/creatures/lord/creature_lord_base_model_v01_normal.jpg" id="normal"]
+[ext_resource type="Texture2D" path="res://assets/creatures/lord/creature_lord_base_model_v01_glow.jpg" id="glow"]
+
+[resource]
+resource_name = "lord_ember"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_color = Color(0.72, 0.5, 0.38, 1)
+albedo_texture = ExtResource("color")
+metallic = 1.0
+metallic_texture = ExtResource("orm")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("orm")
+roughness_texture_channel = 1
+emission_enabled = true
+emission = Color(1, 0.38, 0.08, 1)
+emission_energy_multiplier = 3.5
+emission_operator = 1
+emission_texture = ExtResource("glow")
+normal_enabled = true
+normal_texture = ExtResource("normal")

@@ -2,6 +2,39 @@
 
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_draugr_axe.tres" id="2"]
+[ext_resource type="AnimationLibrary" path="res://assets/creatures/draugr/creature_draugr_axe_clips_v01.tres" id="clips"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb" id="axe"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.4
+height = 1.7
 
 [node name="DraugrAxe" instance=ExtResource("1")]
 data = ExtResource("2")
+clips = ExtResource("clips")
+run_clip_speed = 3.7
+walk_clip_speed = 2.55
+
+[node name="Model" parent="." index="1"]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0, 0)
+
+[node name="Hunch" parent="Model/Armature/GeneralSkeleton" index="1"]
+bend_deg = Dictionary[StringName, float]({
+&"Chest": 5.0,
+&"Head": -14.0,
+&"Neck": 8.0,
+&"Spine": 6.0,
+&"UpperChest": 4.0
+})
+
+[node name="HandR" type="BoneAttachment3D" parent="Model/Armature/GeneralSkeleton" index="2"]
+bone_name = "RightHand"
+
+[node name="Weapon" parent="Model/Armature/GeneralSkeleton/HandR" index="0" instance=ExtResource("axe")]
+transform = Transform3D(0.0195, 0.9998, 0, 0.9998, -0.0195, 0, 0, 0, -1, -0.32, 0.0975, 0.039)
+
+[node name="Shape" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("shape")
+
+[editable path="Model"]

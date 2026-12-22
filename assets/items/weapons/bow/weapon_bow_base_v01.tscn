@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_bow_base_model_v01.glb" id="1"]
+[ext_resource type="Material" path="res://assets/items/weapons/weapon_painted_v01.tres" id="2"]
+
+[node name="WeaponBow" instance=ExtResource("1")]
+
+[node name="weapon_bow_base" parent="." index="0"]
+surface_material_override/0 = ExtResource("2")

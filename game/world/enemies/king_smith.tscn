@@ -1,10 +1,20 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/lord.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_king_smith.tres" id="2"]
+[ext_resource type="Material" path="res://assets/creatures/lord/creature_lord_ember_v01.tres" id="3"]
 
 [node name="KingSmith" instance=ExtResource("1")]
 data = ExtResource("2")
+clip_dash = &"run"
+hit_fx = null
+run_step_times = PackedFloat32Array(0.06, 0.43)
+step_volume_db = -8.0
 
-[node name="Model" parent="." index="1"]
-transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0, 0, 0)
+[node name="Body" parent="Model/Armature/GeneralSkeleton" index="0"]
+surface_material_override/0 = ExtResource("3")
+
+[node name="Ice" parent="Model/Armature/GeneralSkeleton" index="1"]
+visible = false
+
+[editable path="Model"]

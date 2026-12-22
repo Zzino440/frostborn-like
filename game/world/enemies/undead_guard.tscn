@@ -13,7 +13,9 @@
 [ext_resource type="Resource" path="res://data/items/wear/wear_boots_warden.tres" id="11"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_coat_warden.tres" id="13"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_bracers_warden.tres" id="14"]
-[ext_resource type="Resource" path="res://data/items/weapons/weapon_axe_war.tres" id="12"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_sword_steel.tres" id="12"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/shield/weapon_shield_round_v01.tscn" id="shield"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/pose_left_shield.tres" id="guard"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_enemy.tres" id="mm_icon"]
 
@@ -53,6 +55,9 @@ wear = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11"), ExtResourc
 wear_tint = Color(0.55, 0.62, 0.55, 1)
 eye_glow = Color(0.35, 0.8, 1, 1)
 weapon = ExtResource("12")
+off_hand = ExtResource("shield")
+off_hand_at = Transform3D(0.8352, -0.26165, -0.48372, 0.51817, 0.6691, 0.53274, 0.18427, -0.69559, 0.69441, -0.019, 0.111, 0.063)
+left_arm_pose = ExtResource("guard")
 appearance = SubResource("look")
 
 [node name="Shape" type="CollisionShape3D" parent="."]

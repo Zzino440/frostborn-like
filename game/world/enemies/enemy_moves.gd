@@ -206,7 +206,7 @@ func _announce(index: int) -> void:
 		strike.warning = _warn(strike)
 	_strikes.append(strike)
 	if index == 0 or not (current.one_gesture or current.at_player):
-		_me.gesture(current, current.windup / current.lead())
+		_me.gesture(current, current.lead())
 
 
 func _warn(strike: Strike) -> Telegraph:
@@ -224,44 +224,47 @@ func _warn(strike: Strike) -> Telegraph:
 	return Telegraph.circle(parent, strike.origin, current.reach, current.warning, color)
 
 
+## Il colpo arriva. La mossa resta in mano (`move`): se il PG risponde e lo ammazza, `current` è già vuoto.
 func _land(strike: Strike) -> void:
 	_hit_once = true
+	var move := current
+	var warning: Telegraph = strike.warning if is_instance_valid(strike.warning) else null   # uno scatto lungo può averlo già sfumato
 	var hit := false
-	match current.shape:
+	match move.shape:
 		EnemyMoveData.Shape.PROJECTILE:
-			var at := strike.origin + strike.dir * clampf(_me.to_prey().length(), 1.0, current.reach)
+			var at := strike.origin + strike.dir * clampf(_me.to_prey().length(), 1.0, move.reach)
 			at.y = _me.prey_position().y
-			var arrow := ARROW.shoot(current.projectile, _me, at, _attacks[current], _me.prey(), _me.might, current.speed)
-			arrow.landed.connect(_on_arrow.bind(current))
+			var arrow := ARROW.shoot(move.projectile, _me, at, _attacks[move], _me.prey(), _me.might, move.speed)
+			arrow.landed.connect(_on_arrow.bind(move))
 		EnemyMoveData.Shape.CHARGE:
 			_dash = strike.dir
-			_dash_left = current.reach - DASH_BODY
+			_dash_left = move.reach - DASH_BODY
 			_dash_done = false
-			_me.dash_pose(current.speed)
+			_me.dash_pose(move.speed)
 		EnemyMoveData.Shape.STEP:
 			_dash = strike.dir.rotated(Vector3.UP, PI * 0.5 if randf() < 0.5 else -PI * 0.5)
-			if _me.blocked(_dash * current.reach):
+			if _me.blocked(_dash * move.reach):
 				_dash = -_dash
-			_dash_left = current.reach
+			_dash_left = move.reach
 			_dash_done = true
 		EnemyMoveData.Shape.SUMMON:
 			_call_friends()
 		EnemyMoveData.Shape.RALLY:
 			for n in _me.get_parent().get_children():
-				if n is Enemy and n != _me and n.global_position.distance_to(_me.global_position) <= current.reach:
-					n.rally(current.haste, current.slow_time)
-		EnemyMoveData.Shape.MELEE when strike.warning == null:
-			hit = Melee.hit(_me, _me.global_basis.z, _attacks[current], _me.prey(), _me.might) > 0
+				if n is Enemy and n != _me and n.global_position.distance_to(_me.global_position) <= move.reach:
+					n.rally(move.haste, move.slow_time)
+		EnemyMoveData.Shape.MELEE when move.warning <= 0.0:
+			hit = Melee.hit(_me, _me.global_basis.z, _attacks[move], _me.prey(), _me.might) > 0
 			if hit:
-				_chill(current)
+				_chill(move)
 		_:
-			hit = strike.warning.covers(_me.prey_position()) and _hurt(current)
-	if current.stays > 0.0 and strike.warning:
-		_leave_on_ground(strike.warning, current)
-	if current.fx:
-		_spawn_fx(strike)
-	if current.impact_sound and (hit or strike.warning):
-		_me.voice(current.impact_sound)
+			hit = warning != null and warning.covers(_me.prey_position()) and _hurt(move)
+	if move.stays > 0.0 and warning:
+		_leave_on_ground(warning, move)
+	if move.fx:
+		_spawn_fx(strike, move)
+	if move.impact_sound and (hit or warning):
+		_me.voice(move.impact_sound)
 	elif hit:
 		_me.voice(_me.data.bite_hit_sound)
 	_me.speed_up_gesture()
@@ -309,9 +312,10 @@ func _run_dash(delta: float) -> void:
 	var done := Enemy._flat(_me.global_position - before).length()
 	_dash_left -= current.speed * delta
 	if not _dash_done and _me.to_prey().length() < current.width * 0.5 + DASH_BODY:
+		var sound := current.impact_sound
 		_dash_done = _hurt(current)
-		if _dash_done and current.impact_sound:
-			_me.voice(current.impact_sound)
+		if _dash_done:
+			_me.voice(sound)
 	if _dash_left <= 0.0 or done < current.speed * delta * DASH_STUCK:
 		_dash_left = 0.0
 		_me.end_dash()
@@ -352,7 +356,7 @@ func _leave_on_ground(warning: Telegraph, move: EnemyMoveData) -> void:
 				_chill(move))
 
 
-func _spawn_fx(strike: Strike) -> void:
-	var fx := current.fx.instantiate() as Node3D
+func _spawn_fx(strike: Strike, move: EnemyMoveData) -> void:
+	var fx := move.fx.instantiate() as Node3D
 	_me.get_parent().add_child(fx)
-	fx.global_position = strike.origin if current.shape == EnemyMoveData.Shape.CIRCLE else strike.origin + strike.dir * minf(current.reach, 1.4)
+	fx.global_position = strike.origin if move.shape == EnemyMoveData.Shape.CIRCLE else strike.origin + strike.dir * minf(move.reach, 1.4)

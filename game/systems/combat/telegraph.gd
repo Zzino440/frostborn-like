@@ -53,6 +53,7 @@ static func _make(parent: Node, shape: Shape, at: Vector3, direction: Vector3, s
 	me._material.set_shader_parameter(&"size", size)
 	me._material.set_shader_parameter(&"half_arc", me._half_arc)
 	me._material.set_shader_parameter(&"color", color)
+	me._material.set_shader_parameter(&"fade", 1.0)   # dato qui: il tween di `_vanish` parte da un valore che c'è
 	me.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(me)
 	direction.y = 0.0

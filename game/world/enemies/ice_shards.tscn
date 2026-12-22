@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="ice"]
+albedo_color = Color(0.58, 0.8, 0.9, 1)
+metallic_specular = 0.8
+roughness = 0.18
+emission_enabled = true
+emission = Color(0.2, 0.42, 0.55, 1)
+emission_energy_multiplier = 0.45
+
+[sub_resource type="CylinderMesh" id="spike"]
+material = SubResource("ice")
+top_radius = 0.0
+bottom_radius = 0.06
+height = 0.42
+radial_segments = 5
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[node name="IceShards" type="Node3D"]
+
+[node name="Spike1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, -0.0000, -0.0000, 0.0000, 0.6691, 0.7431, 0.0000, -0.7431, 0.6691, 0.0000, 0.2405, -0.2561)
+mesh = SubResource("spike")
+
+[node name="Spike2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6632, 0.3437, 0.2754, -0.4474, 0.5096, 0.4083, 0.0000, -0.4802, 0.6304, 0.2022, 0.1870, -0.1708)
+mesh = SubResource("spike")
+
+[node name="Spike3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6877, -0.3757, -0.3343, 0.4996, 0.5170, 0.4601, 0.0000, -0.5755, 0.6317, -0.2089, 0.1786, -0.2008)
+mesh = SubResource("spike")
+
+[node name="Spike4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.3285, 0.5039, 0.0732, -0.5258, 0.3149, 0.0457, 0.0000, -0.0835, 0.6140, 0.3058, 0.1861, -0.0175)
+mesh = SubResource("spike")
+
+[node name="Spike5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.3000, -0.4776, -0.0902, 0.5196, 0.2757, 0.0521, 0.0000, -0.0972, 0.5909, -0.3103, 0.1779, -0.0204)
+mesh = SubResource("spike")
+
+[node name="Spike6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6106, 0.0368, 0.1012, -0.1077, 0.2088, 0.5738, 0.0000, -0.5826, 0.2121, 0.0477, -0.0161, -0.2423)
+mesh = SubResource("spike")

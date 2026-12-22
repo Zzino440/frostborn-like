@@ -20,6 +20,7 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER }   # WANDER in fondo: le
 @export var clip_run := &"wolf_run_fight_forward"
 @export var clip_walk := &"wolf_walk_fight_forward"
 @export var clip_dead := &"wolf_dead"
+@export var clip_dash := &""           ## carica (EnemyMoveData.Shape.CHARGE); vuoto = `clip_run`
 @export var clip_idle_call := &"wolf_idle1"   ## da fermo ogni tanto, col suono `EnemyData.idle_sound` (ululato)
 @export var hit_fx: PackedScene        ## particelle a ogni colpo (ciuffo di pelo), nel genitore verso chi colpisce
 @export var wake_range := 40.0         ## oltre questi metri dal PG, da fermo, non fa nulla
@@ -388,14 +389,14 @@ func _chill_around(distance: float, delta: float) -> void:
 		EnemyMoves.chill(_player, data.aura_slow, AURA_TICK + 0.3)
 
 
-## Per EnemyMoves: il gesto, i suoni, il PG, i passi della carica.
-func gesture(move: EnemyMoveData, pace: float) -> void:
+## Per EnemyMoves: il gesto (arriva all'impatto in `lead` secondi), i suoni, il PG, i passi della carica.
+func gesture(move: EnemyMoveData, lead: float) -> void:
 	var clip := StringName("moves/" + move.id) if move.clip else move.clip_name
 	if not _anim.has_animation(clip):
 		return
 	_anim.stop(true)                       # la stessa clip due volte di fila riparte da capo
 	_anim.play(clip, 0.12)
-	_anim.speed_scale = pace
+	_anim.speed_scale = (_model.impact_time() if clip == ATTACK_CLIP and _model is HumanoidModel else move.windup) / lead
 
 
 ## Passato il colpo il gesto torna alla sua velocità.
@@ -445,7 +446,7 @@ func blocked(motion: Vector3) -> bool:
 
 
 func dash_pose(at_speed: float) -> void:
-	_anim.play(clip_run, 0.08)
+	_anim.play(clip_dash if clip_dash else clip_run, 0.08)
 	_anim.speed_scale = clampf(at_speed / run_clip_speed, 1.0, 2.6)
 
 
