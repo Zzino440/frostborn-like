@@ -146,6 +146,8 @@ func apply(player: Node, data: Dictionary) -> void:
 			worn[item.slot] = item
 	var held := _item(saved.get("held"))
 	player.restore(worn, held if held and held.can_hold() else null, float(saved.get("held_wear", 0.0)))
+	for item_path in in_chests():
+		_item(item_path)   # i bauli li legge la base, saltando quello che non conosce: qui si guarda solo se serve la copia
 	if _skipped:
 		_keep_copy(_source)   # gli oggetti saltati sparirebbero alla prossima scrittura: il file com'era resta a parte
 
@@ -296,6 +298,13 @@ func in_chests() -> Dictionary:
 			if cell is Array and cell.size() >= 2 and cell[0] is String:
 				out[cell[0]] = int(out.get(cell[0], 0)) + int(cell[1])
 	return out
+
+
+## Nel file letto quell'oggetto c'è, nello zaino, in mano o nei bauli (Progress: da dove riparte chi giocava prima dei livelli).
+func had(item: ItemData) -> bool:
+	var saved: Dictionary = _loaded.get("player", {})
+	return saved.get("held") == item.resource_path or in_chests().has(item.resource_path) or saved.get("inventory", []).any(
+			func(cell: Variant) -> bool: return cell is Array and not cell.is_empty() and cell[0] == item.resource_path)
 
 
 ## Il file c'è ma l'ha scritto una versione più nuova del gioco: non si può continuare da qui (schermata del titolo).

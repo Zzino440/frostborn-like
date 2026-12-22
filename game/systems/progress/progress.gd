@@ -413,9 +413,23 @@ func _save() -> Dictionary:
 			"kings": kings, "seals": seals, "firsts": firsts.keys(), "name": chosen_name}
 
 
+## Chi giocava prima dei livelli riparte da quello della cosa più avanti che si era fatto da sé (stazioni, attrezzi): le ricette
+## che usava non gli si chiudono. Le armi non contano: allora stavano nello zaino iniziale.
+func _veteran_level() -> int:
+	var most := 1
+	for recipe in RecipeBook.all():
+		var made := SaveGame.has_built(recipe.result.id) if recipe.result.is_furniture() \
+				else recipe.result.kind == ItemData.Kind.TOOL and SaveGame.had(recipe.result)
+		if made:
+			most = maxi(most, recipe.level)
+	return most
+
+
 ## {} = si riparte da zero. Una runa, un galdr o un dono che il gioco non conosce più si salta: la runa torna da scegliere.
 func _load(saved: Dictionary) -> void:
 	level = maxi(int(saved.get("level", 1)), 1)
+	if saved.is_empty() and SaveGame.has_progress():
+		level = _veteran_level()
 	fame = maxi(int(saved.get("fame", 0)), 0)
 	carved = _known(saved.get("carved"), _runes)
 	songs = _known(saved.get("songs"), _songs)

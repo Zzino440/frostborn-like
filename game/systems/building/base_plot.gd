@@ -436,6 +436,29 @@ func _load(base: Dictionary) -> void:
 				LootContainer.of(chests[spot]).load_saved(data["items"])
 			elif is_station(spot) and stations[spot] is CraftingStation:
 				(stations[spot] as CraftingStation).load_saved(data)
+		else:
+			_give_back.call_deferred(paid_for(piece), data.get("items"))   # a mappa pronta: serve sapere dov'è il PG
+
+
+## Un pezzo salvato che qui non può più stare (regole cambiate, il focolare al suo posto) non si perde: materiali e contenuto
+## vanno nello zaino, e quello che non entra a terra accanto al PG.
+func _give_back(cost: Dictionary[ItemData, int], items: Variant) -> void:
+	var player := get_tree().get_first_node_in_group(&"player") if is_inside_tree() else null
+	if not player:
+		return
+	var slots: Array[Inventory.Slot] = []
+	for item in cost:
+		var slot := Inventory.Slot.new()
+		slot.item = item
+		slot.quantity = cost[item]
+		slots.append(slot)
+	for entry: Variant in items if items is Array else []:
+		var slot := LootContainer.read_slot(entry)
+		if slot:
+			slots.append(slot)
+	for slot in slots:
+		DeathSacks.spill(player, slot.item, slot.quantity - player.inventory.add_from(slot))
+	GameEvents.notice.emit(null, "Base sistemata", "Un pezzo non aveva più posto: ne hai di nuovo i materiali")
 
 
 ## Il focolare sulla casella salvata; altrimenti `hearth_cell`, o la più vicina senza pezzi, alberi o rocce (base fatta prima
@@ -460,12 +483,26 @@ func _pave_hearth() -> void:
 				func(side: Vector2i) -> bool: return floors.has(hearth_cell + side))
 
 
+## Mai al posto di qualcosa: prima le caselle libere, poi, se il recinto è tutto pavimentato, quelle col solo pavimento (che
+## torna in materiali); fra pari la più vicina. Non davanti a una porta: chiuderebbe la casa.
 func _free_hearth_cell(saved_pieces: Array) -> Vector2i:
 	var taken: Dictionary[Vector2i, bool] = {}
+	var floored: Dictionary[Vector2i, bool] = {}
+	var doors: Dictionary[Vector2i, bool] = {}
 	for entry in saved_pieces:
 		var c: Array = entry.get("cell", [])
-		if c.size() == 2 and entry.get("edge", "") == "":
-			taken[Vector2i(int(c[0]), int(c[1]))] = true
+		if c.size() != 2:
+			continue
+		var cell := Vector2i(int(c[0]), int(c[1]))
+		var edge: String = entry.get("edge", "")
+		if edge != "":
+			if "door" in str(entry.get("piece")):
+				doors[cell] = true
+				doors[cell + (Vector2i.UP if edge == "N" else Vector2i.LEFT)] = true
+		elif str(entry.get("piece")).begins_with("build_floor"):
+			floored[cell] = true
+		else:
+			taken[cell] = true
 	for node: Node3D in _map().find_children("*", "StaticBody3D", true, false) if _map() else []:
 		if node is ResourceNode and (node as ResourceNode).tool:
 			taken[cell_at(node.global_position)] = true
@@ -473,9 +510,12 @@ func _free_hearth_cell(saved_pieces: Array) -> Vector2i:
 	var best_d := INF
 	for x in cells:
 		for z in cells:
-			var d := Vector2(Vector2i(x, z) - hearth_cell).length()
-			if d < best_d and not taken.has(Vector2i(x, z)):
-				best = Vector2i(x, z)
+			var cell := Vector2i(x, z)
+			if taken.has(cell):
+				continue
+			var d := Vector2(cell - hearth_cell).length() + (100.0 if floored.has(cell) else 0.0) + (1000.0 if doors.has(cell) else 0.0)
+			if d < best_d:
+				best = cell
 				best_d = d
 	return best
 
