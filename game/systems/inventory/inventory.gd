@@ -201,6 +201,20 @@ func can_add(item: ItemData, quantity: int, freed: Dictionary[ItemData, int] = {
 	return room >= quantity
 
 
+## true se ci starebbero tutti insieme (oggetto → quantità): con un can_add a testa due oggetti conterebbero la stessa
+## casella vuota.
+func can_add_all(items: Dictionary) -> bool:
+	var empty := slots.filter(func(slot: Slot) -> bool: return slot.is_empty()).size()
+	for item: ItemData in items:
+		var left: int = items[item]
+		for slot in slots:
+			if slot.item == item:
+				left -= item.max_stack - slot.quantity
+		if left > 0:
+			empty -= ceili(float(left) / item.max_stack)
+	return empty >= 0
+
+
 ## Svuota tutto (morte del PG: lo zaino si perde).
 func clear() -> void:
 	for slot in slots:

@@ -35,7 +35,8 @@ func _run() -> void:
 	_hearth = root.get_node("Hearth")
 	_save.path = SAVE
 	DirAccess.make_dir_recursive_absolute(SAVE.get_base_dir())
-	DirAccess.remove_absolute(SAVE)
+	for f in [SAVE, SAVE + ".bak"]:   # senza il file si riparte dal .bak
+		DirAccess.remove_absolute(f)
 	_calendar()
 	_hearth_and_kings()
 	_levels()

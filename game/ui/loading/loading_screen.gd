@@ -66,8 +66,7 @@ func cover(map: GameMap, player: Node3D) -> void:
 			holder.add_child(copy)
 			copy.global_position = player.global_position + Vector3(1.5 * offset - 3.0, 0.0, 2.0)
 			offset += 1
-			if last:
-				copy.hits = 1
+			copy.hits = 1 if last else maxi(copy.hits, 2)   # nella base l'originale può essere già a metà
 			copy.hit(player.global_position)
 	var hud := get_tree().current_scene.get_node_or_null(^"Hud")
 	if hud:

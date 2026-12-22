@@ -70,7 +70,8 @@ func show_notice(item: ItemData, caption: String, text: String) -> void:
 
 
 ## Avviso senza oggetto (livello, obiettivo, stagione): icona facoltativa, scritta piccola e testo (GameEvents.notice). Lo
-## stesso avviso mentre è a schermo sobbalza; testi diversi con la stessa scritta sono avvisi diversi.
+## stesso avviso mentre è a schermo sobbalza; testi diversi con la stessa scritta sono avvisi diversi. Senza testo («Zaino
+## pieno») la scritta è l'unica riga, grande.
 func show_message(icon: Texture2D, caption: String, text: String) -> void:
 	for child in get_children():
 		var old := child as Toast
@@ -81,12 +82,15 @@ func show_message(icon: Texture2D, caption: String, text: String) -> void:
 		var oldest := get_child(0)
 		remove_child(oldest)
 		oldest.queue_free()
-	var toast := _make(null, caption, text if text else " ")
+	var toast := _make(null, caption, text) if text else _make(null, "", caption)
+	toast.caption = caption
 	toast.text = text
 	add_child(toast)
 	toast.slot.show_item(null, 1, false)
 	toast.slot.icon = icon                 # dopo show_item, che la azzera
 	toast.slot.visible = icon != null
+	if not icon:
+		(toast.get_child(0) as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 	toast.modulate.a = 0.0
 	_play(toast)
 
@@ -124,7 +128,8 @@ func _make(item: ItemData, caption: String, title := "") -> Toast:
 	var text := _box(VBoxContainer.new(), -2)
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(text)
-	text.add_child(_label(caption, &"DimLabel"))
+	if caption:
+		text.add_child(_label(caption, &"DimLabel"))
 	var line := _box(HBoxContainer.new(), 6)
 	text.add_child(line)
 	line.add_child(_label(title if title else item.display_name, &"NameLabel"))
