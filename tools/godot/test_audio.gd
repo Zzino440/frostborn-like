@@ -147,11 +147,17 @@ func _check_king_music() -> void:
 		node.free()
 
 
+## Al posto del PG: solo la vita, che è quello che guardano i suoni e gli effetti delle rune.
+class StandIn extends Node3D:
+	var health: Health
+
+
 func _check_event_sounds() -> void:
-	var player := Node3D.new()
+	var player := StandIn.new()
 	player.add_to_group(&"player")
 	var health := Health.new()
 	health.name = "Health"
+	player.health = health
 	player.add_child(health)
 	root.add_child(player)
 	var sounds: EventSounds = load("res://game/systems/audio/event_sounds.tscn").instantiate()
