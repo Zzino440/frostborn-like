@@ -18,7 +18,7 @@ func _begin() -> void:
 	var center := body_of(target).global_position if target else caster.global_position
 	_held = foes(center, song.reach)
 	_ring = wave(center, song.reach + 0.4, {color = Color(0.42, 0.55, 0.2, 0.85), hot = Color(0.8, 0.9, 0.5), rough = 1.3, width = 0.3, trail = 3.0})
-	create_tween().tween_property(_ring, ^"shader_parameter/front", song.reach, 0.45).from(0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	glide(create_tween(), _ring, &"front", 0.2, song.reach, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	flash(center + Vector3.UP, Color(0.62, 0.8, 0.35), 1.6, song.reach * 1.6, 0.8)
 	shake(center - global_position, 0.45)
 	for foe in _held:
@@ -46,17 +46,16 @@ func _squeeze() -> void:
 	for i in roundi(song.seconds):
 		await get_tree().create_timer(1.0, false).timeout
 		for k in _held.size():
-			var foe := _held[k]
-			if not is_instance_valid(foe) or not foe.is_alive():
+			if not is_instance_valid(_held[k]) or not _held[k].is_alive():
 				continue
-			strike(foe, song.power)
+			strike(_held[k], song.power)
 			var tight := _roots[k].create_tween()
 			tight.tween_property(_roots[k], ^"scale:x", 0.84, 0.08)
 			tight.parallel().tween_property(_roots[k], ^"scale:z", 0.84, 0.08)
 			tight.tween_property(_roots[k], ^"scale:x", 1.0, 0.25)
 			tight.parallel().tween_property(_roots[k], ^"scale:z", 1.0, 0.25)
 	var tween := create_tween().set_parallel()
-	tween.tween_property(_ring, ^"shader_parameter/fade", 0.0, SINK)
+	glide(tween, _ring, &"fade", 1.0, 0.0, SINK)
 	for node in _roots:
 		tween.tween_property(node, ^"position:y", node.position.y - 1.6, SINK).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	tween.chain().tween_callback(queue_free)

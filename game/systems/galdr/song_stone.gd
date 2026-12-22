@@ -26,14 +26,16 @@ static var _registered := false
 
 ## Una volta sola: da qui in poi ogni terra che ha un canto non ancora letto mette la sua pietra.
 static func register() -> void:
-	if _registered:
-		return
-	_registered = true
-	ZoneRules.add(func(props: ZoneProps, place: PlaceData) -> void:
-		var progress := (Engine.get_main_loop() as SceneTree).root.get_node(^"Progress")
-		var song := _song_of(place.id)
-		if song and not progress.knows(song.id) and (progress.firsts.has("place:" + place.id) or randf() < FIRST_VISIT):
-			props.landmarks = props.landmarks + ([load(SCENE)] as Array[PackedScene]))
+	if not _registered:
+		_registered = true
+		ZoneRules.add(_lay)            # una funzione col nome: una lambda statica corromperebbe la memoria chiudendo il gioco
+
+
+static func _lay(props: ZoneProps, place: PlaceData) -> void:
+	var progress := (Engine.get_main_loop() as SceneTree).root.get_node(^"Progress")
+	var song := _song_of(place.id)
+	if song and not progress.knows(song.id) and (progress.firsts.has("place:" + place.id) or randf() < FIRST_VISIT):
+		props.landmarks = props.landmarks + ([load(SCENE)] as Array[PackedScene])
 
 
 static func _song_of(place: StringName) -> GaldrData:

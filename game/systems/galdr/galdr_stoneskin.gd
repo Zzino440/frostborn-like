@@ -23,8 +23,8 @@ func _begin() -> void:
 	create_tween().tween_property(_stones, ^"scale", Vector3.ONE, RISE).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var ring := wave(global_position, 2.4, {color = Color(0.52, 0.54, 0.55, 0.8), hot = Color(0.86, 0.89, 0.9), rough = 0.5, width = 0.25, trail = 1.0})
 	var tween := create_tween()
-	tween.tween_property(ring, ^"shader_parameter/front", 2.0, 0.4).from(0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.parallel().tween_property(ring, ^"shader_parameter/fade", 0.0, 0.5)
+	glide(tween, ring, &"front", 0.2, 2.0, 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	glide(tween.parallel(), ring, &"fade", 1.0, 0.0, 0.5)
 	_dust()
 	shake(Vector3.BACK, 0.35)
 

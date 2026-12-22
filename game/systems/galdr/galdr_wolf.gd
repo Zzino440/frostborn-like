@@ -41,11 +41,11 @@ func _begin() -> void:
 	_anim.play(IDLE)
 	_place(_heel())
 	_wolf.rotation.y = caster.rotation.y
-	create_tween().tween_property(_mist, ^"shader_parameter/veil", 1.0, FADE).from(0.0)
+	glide(create_tween(), _mist, &"veil", 0.0, 1.0, FADE)
 	var ring := wave(global_position, 2.2, {color = Color(0.5, 0.75, 0.86, 0.8), hot = Color(0.9, 0.98, 1.0), rough = 0.9, width = 0.25, trail = 1.6})
 	var tween := create_tween()
-	tween.tween_property(ring, ^"shader_parameter/front", 1.8, 0.5).from(0.1)
-	tween.parallel().tween_property(ring, ^"shader_parameter/fade", 0.0, 0.8)
+	glide(tween, ring, &"front", 0.1, 1.8, 0.5)
+	glide(tween.parallel(), ring, &"fade", 1.0, 0.0, 0.8)
 	_puff()
 
 
@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 		set_process(false)
 		_puff()
 		var tween := create_tween()
-		tween.tween_property(_mist, ^"shader_parameter/veil", 0.0, FADE)
+		glide(tween, _mist, &"veil", 1.0, 0.0, FADE)
 		tween.tween_callback(queue_free)
 		return
 	if _bite_in >= 0.0:

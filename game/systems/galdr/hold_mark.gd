@@ -25,7 +25,7 @@ static func put(body: Node3D, seconds: float, color: Color) -> void:
 	body.add_child(me)
 	me.position.y = 0.12
 	var tween := me.create_tween()
-	tween.tween_property(material, ^"shader_parameter/left", 0.0, seconds).from(1.0)
+	GaldrEffect.glide(tween, material, &"left", 1.0, 0.0, seconds)
 	tween.tween_callback(me.queue_free)
 	if me._health:
 		me._health.died.connect(me.queue_free)

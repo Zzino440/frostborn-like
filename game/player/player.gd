@@ -900,6 +900,8 @@ func set_enemy_target(health: Health, chosen := false) -> void:
 ## resta anche a vita zero finché nessun altro è più vicino. Mentre si attacca un bersaglio vivo la vicinanza
 ## non lo cambia (il passo dell'auto-mira lo farebbe saltare tra due vicini).
 func _update_enemy_target() -> void:
+	if not is_instance_valid(enemy_target):
+		enemy_target = null            # sparito senza passare da cadavere: chi lo legge non deve trovare un nodo già tolto
 	if enemy_target and (not is_instance_valid(enemy_target) or enemy_target.is_queued_for_deletion() \
 			or not enemy_target.get_parent().is_in_group(Targeting.GROUP)):   # cadavere di un nemico: non è più un bersaglio
 		set_enemy_target(null)

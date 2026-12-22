@@ -44,7 +44,7 @@ func total(song: GaldrData) -> float:
 func target_for(song: GaldrData) -> Health:
 	if song.aim_range <= 0.0:
 		return null
-	var locked: Health = _player.enemy_target
+	var locked: Variant = _player.enemy_target      # Variant: può essere appena sparito dalla scena
 	if is_instance_valid(locked) and locked.is_alive() and _distance(locked) <= song.aim_range:
 		return locked
 	var best: Health
@@ -79,11 +79,11 @@ func sing(slot: int) -> bool:
 	return true
 
 
-func _release(song: GaldrData, target: Health) -> void:
-	if target and (not is_instance_valid(target) or not target.is_alive()):
-		target = target_for(song)
-		if not target:
-			return                             # caduto mentre si cantava: il fiato non è sprecato
+## Il canto esce. Se il bersaglio è caduto mentre si cantava va al più vicino a tiro; senza nessuno il fiato non è sprecato.
+func _release(song: GaldrData, aim: Variant) -> void:
+	var target: Health = aim if is_instance_valid(aim) and aim.is_alive() else target_for(song)
+	if song.aim_range > 0.0 and not target:
+		return
 	_total[song.id] = _player.runes.recharge(song.recharge)
 	_left[song.id] = _total[song.id]
 	GaldrEffect.release(song, _player, target)

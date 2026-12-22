@@ -3,7 +3,12 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgdcmrr4ngmp6"
-valid=false
+path.s3tc="res://.godot/imported/prop_runestone_base_model_v01_Image_1.jpg-082e8eaf2efa7c25baf276e6d08aebca.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_runestone_base_model_v01_Image_1.jpg-082e8eaf2efa7c25baf276e6d08aebca.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
 generator_parameters={
 "md5": "9d9d189b430131c36ba6f0b09ffef24a"
 }
@@ -11,6 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/props/runestone/prop_runestone_base_model_v01_Image_1.jpg"
+dest_files=["res://.godot/imported/prop_runestone_base_model_v01_Image_1.jpg-082e8eaf2efa7c25baf276e6d08aebca.s3tc.ctex", "res://.godot/imported/prop_runestone_base_model_v01_Image_1.jpg-082e8eaf2efa7c25baf276e6d08aebca.etc2.ctex"]
 
 [params]
 

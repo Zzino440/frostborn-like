@@ -3,11 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brenn63be0j7w"
-valid=false
+path.s3tc="res://.godot/imported/prop_runestone_base_glow_v01.png-7d80668105ef951ae6abc8691fa05e66.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_runestone_base_glow_v01.png-7d80668105ef951ae6abc8691fa05e66.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://assets/environment/props/runestone/prop_runestone_base_glow_v01.png"
+dest_files=["res://.godot/imported/prop_runestone_base_glow_v01.png-7d80668105ef951ae6abc8691fa05e66.s3tc.ctex", "res://.godot/imported/prop_runestone_base_glow_v01.png-7d80668105ef951ae6abc8691fa05e66.etc2.ctex"]
 
 [params]
 

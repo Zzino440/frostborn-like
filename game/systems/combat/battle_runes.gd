@@ -37,6 +37,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_since_swing += delta
+	if _since_swing > STREAK_MEMORY:
+		_streak = 0
 	_dodged -= delta
 	_shelter -= delta
 
@@ -71,7 +73,7 @@ func swung(hits: int) -> void:
 	if hits == 0:
 		_streak = 0
 		return
-	_streak = 1 if _since_swing > STREAK_MEMORY else (_streak + 1) % STREAK
+	_streak = (_streak + 1) % STREAK
 	_since_swing = 0.0
 	_dodged = 0.0
 

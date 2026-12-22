@@ -96,6 +96,11 @@ func add_mesh(mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	return node
 
 
+## Porta un parametro del disegno da `from` a `to` in `seconds`, dentro `tween`.
+static func glide(tween: Tween, look: ShaderMaterial, parameter: StringName, from: float, to: float, seconds: float) -> MethodTweener:
+	return tween.tween_method(func(value: float) -> void: look.set_shader_parameter(parameter, value), from, to, seconds)
+
+
 ## Quota del suolo sotto `at` (al chiuso, senza terreno: la quota di chi canta).
 func ground(at: Vector3) -> float:
 	if _terrain:

@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dhwfmgkrjrxx2"
-valid=false
+path="res://.godot/imported/prop_runestone_base_model_v01.glb-616e34c88c86c01316c29536cc5795e2.scn"
 
 [deps]
 
 source_file="res://assets/environment/props/runestone/prop_runestone_base_model_v01.glb"
+dest_files=["res://.godot/imported/prop_runestone_base_model_v01.glb-616e34c88c86c01316c29536cc5795e2.scn"]
 
 [params]
 
