@@ -371,8 +371,9 @@ func _move_input() -> bool:
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down").length_squared() > 0.01
 
 
-## Attrezzo dello zaino (o in mano) per il nodo: della famiglia di `node.tool` e di livello almeno `node.tier`;
-## tra più adatti il livello più alto (null = non c'è o manca l'attrezzo).
+## Attrezzo dello zaino (o in mano) per il nodo: della famiglia di `node.tool` e di livello almeno `node.tier`.
+## Regola unica: si usa sempre il migliore che si ha, perché sulla roba facile fa prima (ResourceNode.blows,
+## docs/balance.md → «Attrezzi»); la durata si paga a colpo del nodo, quindi non si spreca (null = non c'è o manca l'attrezzo).
 func tool_for(node: ResourceNode) -> ItemData:
 	if not node or not node.tool:
 		return null
@@ -382,6 +383,13 @@ func tool_for(node: ResourceNode) -> ItemData:
 				and (best == null or item.tool_tier > best.tool_tier):
 			best = item
 	return best
+
+
+## Impatto dell'attrezzo sul nodo: un gesto vale uno o più colpi (ResourceNode.blows).
+func _use_tool(node, tool: ItemData) -> void:
+	if is_instance_valid(node):
+		for i in node.blows(tool):
+			_harvest(node, tool)
 
 
 ## Si ha un attrezzo della famiglia giusta ma di livello troppo basso (es. piccone di pietra sul rame): il migliore
@@ -446,7 +454,7 @@ func gather() -> void:
 		if go:
 			_gather_pressed = false
 		return go
-	if not await _strike_loop(tool.action, _harvest.bind(node, tool), again, Callable(), tool.action.chain_from):
+	if not await _strike_loop(tool.action, _use_tool.bind(node, tool), again, Callable(), tool.action.chain_from):
 		return                                    # la schivata ha già rimesso in mano l'arma
 	model.equip(held)
 	_busy = false

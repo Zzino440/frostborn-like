@@ -25,7 +25,7 @@ Le stazioni lavorano **anche a gioco chiuso** (deciso il 2026-12-21, → «Stazi
 | Varietà | **Materiali stratificati** (2026-12-19): fibre, fune, ossa, materiali solo dai bauli, chiodi, tessuto sostituiscono parte di legna e pietra nelle ricette; la fucina chiede minerale grezzo | profondità, non difficoltà (`docs/gameplay.md` → «Materiali stratificati, fase A») | dopo la fase A in gioco |
 | Morte | **Sacco da recuperare**: lo zaino resta in un sacco dove sei morto; in una zona finché non esci, nella base finché non lo svuoti. Vestiti e arma in mano restano come oggi | sfidante ma non frustrante: torni a prenderlo rischiando | — |
 
-Durabilità e sacco sono **da costruire** (`TODO.md`): qui ci sono già le regole e i numeri.
+Durabilità costruita (`ItemData.durability`, barra sulle caselle, avviso al 20%, a zero l'oggetto sparisce; regola 4 e tabelle qui sotto).
 
 ## Prezzi delle risorse grezze
 
@@ -36,7 +36,12 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Legna, pietra | 4,5 s | nodi da 1 pezzo a colpo (pino base 4 colpi, secco 3, spezzato 2; calcare 4), vicini tra loro |
 | Ramo, sasso a terra | ~4 s | solo spostamento (stessi oggetti: legna e pietra) |
 | Minerale di ferro | 40 s | 1–2 giacimenti a visita in Pietraia (4 minerale l'uno: 4 colpi × 1, scelta dell'utente del 2026-12-18; erano 8 a 20 s), lupi |
-| Minerale di rame | 25 s (provvisorio) | zone arancioni |
+| Minerale di rame | 50 s (2026-12-22, era 25 provvisorio) | Gola rocciosa, col piccone di ferro: pochi giacimenti, orsi e predoni attorno |
+| Legno duro | 12 s (2026-12-22) | pini neri del Bosco cupo e della Foresta morta, solo con l'accetta di ferro |
+| Pelliccia d'orso | 70 s (2026-12-22) | un orso delle terre arancioni |
+| Argento dei tumuli | 60 s (2026-12-22) | re e urne dei tumuli: il motivo per tornarci |
+| Cristallo di gelo | 60 s (2026-12-22) | vene di gelo delle terre rosse |
+| Scheggia runica | 90 s (2026-12-22) | guardie dei tumuli nelle terre rosse |
 | Pelle di lupo | 45 s | un lupo (dal 2026-12-21 pelle al 40%, ma i lupi sono 3–4 nel bosco e 2–3 nella Pietraia a ogni ingresso: le pelli per visita restano ~quelle di prima, prezzo invariato) |
 | Fibre, bacche | 3 s | ciuffi e cespugli a mano, 2 pezzi a tocco (2026-12-19) |
 | Ossa | 20 s | 1 a lupo (dal 2026-12-21; erano 2), con carne, pelle al 40% e fune al 20%; 2 a draugr, con fune al 40%, tessuto al 30% e un rottame di ferro al 10% (~47 s di bottino, 2026-12-21) |
@@ -48,7 +53,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 1. **Costo attivo** di un oggetto = somma dei prezzi dei materiali (anche attraverso i lavorati: un asse costa 2 legna = 9 s).
 2. **Livelli**: ogni livello costa ~2,5–3× il precedente e chiede un materiale di una zona nuova.
 3. **Stazioni**: un prodotto richiede **~3×** il prezzo attivo dei suoi ingredienti, arrotondato (assi 30 s, cuoio 2 min 15, lingotto 4 min 15; dal 2026-12-21, prima 1–1,5×): si carica la stazione e intanto si va in zona o si chiude il gioco. Il Crafting a mano (pannello C) resta di pochi secondi.
-4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Piccone di pietra ~100 colpi, di ferro ~400; armi: colpi a segno, stesso conto (lancia ~100, spada ~400).
+4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Attrezzi di pietra 100 colpi, di ferro 400, rinforzati 800. Armi, colpi a segno: lancia 200, lancia d'osso 260, ferro 400, guardiano 520–560, custode 800–850. I vestiti non si rompono: sono il punto fermo della crescita.
 5. **Zone**: un ingresso dà ~1/3 di zaino del materiale tipico della zona. Bosco di pini: pini fitti, 6 rocce, 15 raccoglibili. Pietraia: 1–2 giacimenti di ferro (decisione dell'altra sessione, `docs/world.md` → «Pietraia, cosa la distingue»).
 6. **Traguardi**: il lavoro attivo è circa metà del tempo di gioco (il resto è camminare, esplorare, combattere, aspettare); le fasce in `balance_report.gd` sono quindi la metà del ritmo.
 
@@ -60,13 +65,12 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Accetta di pietra | 5 legna + 3 pietra | 2,5 s | 36 s |
 | Lancia | 6 legna + 2 pietra | 2,5 s | 36 s |
 | Pavimento / muro di legno (anche porta e finestra) | 4 / 6 legna | — | 18 / 27 s |
-| Pavimento / muro di assi (livello 2) | 4 / 6 assi | — | 36 / 54 s |
 | Pavimento di assi / muro di assi (livello 2; muro anche porta e finestra) | 4 assi / 4 assi + 1 chiodo (era 6 assi) | — | 36 / 58 s (era 54) |
 | Baule | 10 legna + 4 fibre + 1 fune (era 15 legna) | 3 s | 66 s (era 68) |
 | Banco del falegname (gradino 1) | 20 legna + 8 pietra + 4 fune (era 25 + 10) | 4 s | 162 s (era 158) |
 | Fucina (gradino 2) | 4 assi + 16 pietra + 2 minerale di ferro (era 8 legna, 2026-12-21): dopo la prima Pietraia | 4 s | 188 s |
 | Rastrelliera da concia (gradino 3, 2026-12-21) | 6 assi + 2 lingotti + 4 funi + 4 ossa | 4 s | 339 s |
-| Telaio (gradino 4) | 10 assi + 3 lingotti + 4 resina + 4 ossa + 4 rottami (era 10 assi + 6 pietra + 4 fune + 1 lingotto, 2026-12-21) | 4 s | 584 s (era 238) |
+| Telaio (gradino 4) | 10 assi + 3 lingotti + 2 resina + 4 ossa + 4 rottami (resina 4 fino al 2026-12-22: con ~0,45 a visita erano 9 uscite solo per lei, un muro) | 4 s | 544 s |
 | Fune (a mano) | 3 fibre → 1 | 2,5 s | 9 s |
 | Unguento / bende (a mano) | 2 fibre + 2 bacche / 2 tessuto + 1 fune | 2,5 s | 12 / 21 s |
 | Tessuto (telaio) | 2 fibre → 1 | 20 s | 6 s |
@@ -79,9 +83,55 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Piccone / accetta di ferro | 4 lingotti + 2 assi + 4 chiodi + 4 strisce di pelle (era 5 lingotti + 3 legna + 2 cuoio) | 4 s | 505 s (era 526) |
 | Spada di ferro | 5 lingotti + 1 asse + 4 chiodi + 4 strisce di pelle (era 6 lingotti + 2 cuoio) | 5 s | 581 s (era 597) |
 
-Traguardi dal 2026-12-21 (progressione delle stazioni): conceria e piccone di ferro 14,1 min (fascia 10–18), telaio e bende 10,4 min (fascia 8–15, telaio da metà gioco), primo zaino 7,7 min (conceria + zaino; il tessuto prima del telaio viene dai draugr); gli altri invariati, `BALANCE ok`.
+Traguardi dal 2026-12-21 (progressione delle stazioni): conceria e piccone di ferro 14,1 min (fascia 10–18), telaio e bende 9,8 min (fascia 8–15, telaio da metà gioco), primo zaino 7,7 min (conceria + zaino; il tessuto prima del telaio viene dai draugr); gli altri invariati, `BALANCE ok`.
 
-Traguardi (lavoro attivo, `balance_report.gd` → `BALANCE ok`): attrezzi di pietra 2 min, stanza 2×2 e baule 5,9 min, banco e fucina 5,8 min (la fucina dopo la prima Pietraia), piccone di ferro 8,4 min (+ fucina), telaio e 2 bende 4,7 min (traguardo nuovo, fascia 3–8), set di ferro 18,1 min (2026-12-19; costi attivi tutti entro ±10% di prima). Nel conto la seconda strada del lingotto (rottami) non sostituisce la prima: stesso costo, 85 s. (Il 2026-12-18 provati costi ×3–5 e +30%: troppo, tornati a questi.)
+Traguardi (lavoro attivo, `balance_report.gd` → `BALANCE ok`): attrezzi di pietra 2 min, stanza 2×2 e baule 5,9 min, banco e fucina 5,8 min (la fucina dopo la prima Pietraia), piccone di ferro 8,4 min (+ fucina), telaio e 2 bende 9,8 min (fascia 8–15), set di ferro 18,1 min (2026-12-19; costi attivi tutti entro ±10% di prima). Nel conto la seconda strada del lingotto (rottami) non sostituisce la prima: stesso costo, 85 s. (Il 2026-12-18 provati costi ×3–5 e +30%: troppo, tornati a questi.)
+
+## Quattro gradi di equipaggiamento (2026-12-22)
+
+La spina dorsale della progressione (`docs/progression.md`): ogni anello di terre dà i materiali del grado che serve per l'anello dopo. **Dal secondo grado il pezzo vecchio è un ingrediente**: un pezzo non si butta mai, diventa quello nuovo. Se è addosso o in mano lo si migliora lì (`Crafting.craft_for`), senza passare dallo zaino.
+
+| Grado | Vestiti | Armi | Stazione | Livelli | Forza | Difesa / riduzione | Vestiti, attivo | Arma, attivo |
+|---|---|---|---|---|---|---|---|---|
+| 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / 15% | 6,2 min | 2,1 min |
+| 2 borchiato | + lingotti, chiodi, cuoio | spada di ferro, ascia da guerra | fucina | 8–11 | 40 | 12 / 22% | 16,2 min | 9,7–11,2 min |
+| 3 guardiano | + rame, pelliccia d'orso, argento | lancia, spada, ascia | incudine | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
+| 4 custode delle rune | + acciaio, schegge runiche, argento | lancia, spada, ascia | pietra delle rune | 19–24 | 80 | 20 / 37% | 110 min | 43–74 min |
+
+- **Forza**: la somma di `ItemData.power` di vestiti e arma è la stessa con ogni arma del grado (elmo 2/4/6/8, giaco 5/9/13/17, bracciali 2/4/6/8, braghe 3/5/7/9, stivali 2/4/6/8; armi 6/14/22/30, lancia di legno 3); a questa si aggiunge il livello di Fama. È il numero da confrontare con la Forza consigliata di una zona.
+- **Costo**: ogni grado costa ~2,6 volte il precedente (regola 2) e chiede un materiale dell'anello nuovo. Il grado si finisce dentro il suo anello: nessun livello di Fama tiene chiuso un pezzo quando i materiali ci sono già tutti da un pezzo.
+- **Un segno per grado**, oltre ai numeri: stivali da cacciatore +3% di passo, guanti borchiati −10% di consumo, giaco del guardiano +15 vita, giaco del custode +25 vita, elmo del custode galdr un po' più pronti.
+- Lingotto di rame 2 minerale + 1 legna (5 min 15); acciaio 1 lingotto di ferro + 2 cristalli di gelo, che nella fucina vanno al posto della legna (10 min); asse dura 2 legni duri (1 min 12).
+
+### Attrezzi
+
+| Attrezzo | Costo | Attivo | Colpi | Apre | Un pino da 4 colpi |
+|---|---|---|---|---|---|
+| di pietra | legna e pietra | 36–45 s | 100 | calcare, ferro, pini | 4 gesti |
+| di ferro (livelli 7–8) | 4 lingotti + 2 assi + 4 chiodi + 4 strisce | 505 s | 400 | rame, legno duro | 3 gesti |
+| rinforzato (livelli 14–15) | attrezzo di ferro + 5 rame + 4 assi dure + 4 strisce + 4 chiodi | 1272 s | 800 | cristallo di gelo | 2 gesti |
+
+**Regola unica** (`Player.tool_for`): si usa sempre l'attrezzo migliore che si ha. Ogni livello in più di quello che il nodo chiede aggiunge mezzo colpo a ogni gesto (`ResourceNode.blows`): stesso materiale, meno fatica. La durata si paga a colpo del nodo, non a gesto, quindi il migliore non si spreca sulla roba facile. I prezzi delle risorse restano quelli con l'attrezzo giusto: il tempo guadagnato è il premio.
+
+### Cosa apre ogni livello di Fama
+
+Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o tutte e due (`balance_report.gd` stampa l'elenco e fallisce se un livello resta vuoto o se un grado esce dal suo anello). Una ricetta chiusa si vede già nel Crafting, col livello.
+
+| Livello | Ricette | Livello | Ricette |
+|---|---|---|---|
+| 1 | attrezzi di pietra, lancia, fune, unguento, baule, banco, assi | 14 | piccone rinforzato, lancia e braghe del guardiano |
+| 2 | bende, guanti da cacciatore | 15 | accetta rinforzata, elmo del guardiano |
+| 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada e giaco del guardiano |
+| 4 | fucina, lingotti, braghe da cacciatore | 17 | ascia del guardiano |
+| 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio |
+| 6 | zaino, conceria, cuoio, strisce | 19 | stivali e bracciali del custode |
+| 7 | piccone di ferro | 20 | lancia e braghe del custode |
+| 8 | accetta di ferro, stivali e guanti borchiati | 21 | elmo del custode |
+| 9 | spada di ferro, elmo borchiato | 22 | giaco del custode |
+| 10 | ascia da guerra, braghe borchiate | 23 | spada del custode |
+| 11 | asse dura, casacca borchiata | 24 | ascia del custode |
+| 12 | telaio, tessuto, lingotto di rame | 25 | (runa) |
+| 13 | stivali e guanti del guardiano | | |
 
 ## Bottino delle rovine (2026-12-18)
 
@@ -98,7 +148,7 @@ Una visita rende diversi minuti di lavoro attivo nel materiale della zona: il ba
 
 1. Risorsa grezza nuova → prezzo in `PRICES` (da colpi, scarsità della zona, rischio).
 2. Ricetta o pezzo → costo scelto con le regole 1–3, `craft_time` con la regola 3 se è di stazione.
-3. Attrezzo o arma → durabilità con la regola 4.
+3. Attrezzo o arma → durabilità con la regola 4. Vestito o arma di un grado → `power` secondo la tabella dei gradi e livello dentro il suo anello (`TIERS` di `balance_report.gd`).
 4. Lanciare `Godot --headless --path . --script tools/godot/balance_report.gd`: se serve, un traguardo nuovo in `MILESTONES`.
 5. Dopo la prova F5 si ritocca prima il prezzo di base (o la fascia), non i costi uno per uno.
 
@@ -141,24 +191,24 @@ Dal wiki (pagine omonime; date tra parentesi = ultima modifica). Rese di Frostbo
 | Durabilità attrezzi base | ~100 colpi | 50 colpi (~12 pini) (2026-09) | noi il doppio |
 | Baule | 10 legna + 4 fibre + 1 fune (3 fibre), 20 caselle | 5 tronchi + 5 fibre + 2 funi (4 fibre), 15 caselle (2021) | noi più legna, più caselle |
 | Banco | 20 legna + 8 pietra + 4 funi | 10 tronchi + 3 minerale di ferro (2026-09) | loro meno legna ma ferro subito |
-| Fucina | 8 legna + 16 pietra + 2 minerale | 6 assi + 10 calcare + 6 minerale, livello 7 (2024) | loro 3× il ferro |
-| Telaio | 10 assi + 6 pietra + 4 funi + 1 lingotto | 20 assi + 12 lingotti + 8 resina + 10 fermagli d'osso + 15 rottami, livello 28 (2021) | loro da fine gioco, noi da inizio |
-| Assi | 2 legna → 1, 15 s | 1 tronco → 1, 4 min (2021) | loro 16× il tempo |
-| Lingotto | 2 minerale + 1 legna, 90 s | 2 minerale, 4 min; 4 rottami, 2 min 40 (2021) | stesso costo, loro ~2,7× il tempo |
-| Cuoio | 1 pelle, 60 s | 1 pelle, 4 min (2021) | loro 4× il tempo |
+| Fucina | 4 assi + 16 pietra + 2 minerale | 6 assi + 10 calcare + 6 minerale, livello 7 (2024) | loro 3× il ferro |
+| Telaio | 10 assi + 3 lingotti + 2 resina + 4 ossa + 4 rottami, livello 12 | 20 assi + 12 lingotti + 8 resina + 10 fermagli d'osso + 15 rottami, livello 28 (2021) | loro da fine gioco, noi da metà |
+| Assi | 2 legna → 1, 30 s | 1 tronco → 1, 4 min (2021) | loro 8× il tempo |
+| Lingotto | 2 minerale + 1 legna, 4 min 15 | 2 minerale, 4 min; 4 rottami, 2 min 40 (2021) | uguale |
+| Cuoio | 1 pelle, 2 min 15 | 1 pelle, 4 min (2021) | loro ~2× il tempo |
 | Fune | 3 fibre a mano, 2,5 s | 2 fibre, rastrelliera da concia, 4 min (2021) | noi più fibre, nessuna attesa |
-| Tessuto | 2 fibre, 10 s | 2 fibre, 2 min (2021) | stesso costo |
-| Chiodi | 1 lingotto + 1 legna → 4, 90 s | 1 lingotto, 4 min (resa non scritta) (2021) | — |
-| Strisce di pelle | 1 cuoio → 3, 45 s | 2 pelli gelate, 2 h 24 (2021) | loro materiale raro e lunghissimo |
+| Tessuto | 2 fibre, 20 s | 2 fibre, 2 min (2021) | stesso costo |
+| Chiodi | 1 lingotto + 1 legna → 4, 4 min 30 | 1 lingotto, 4 min (resa non scritta) (2021) | uguale |
+| Strisce di pelle | 1 cuoio → 3, 2 min 15 | 2 pelli gelate, 2 h 24 (2021) | loro materiale raro e lunghissimo |
 | Piccone di ferro | 4 lingotti + 2 assi + 4 chiodi + 4 strisce | 4 lingotti + 6 assi + 2 chiodi + 5 strisce, livello 24 (2021) | quasi uguale |
 | Accetta di ferro | come il piccone | 5 lingotti + 6 assi + 3 chiodi + 5 strisce (2021) | loro un po' di più |
 | Bende / unguento | 2 tessuto + 1 fune / 2 fibre + 2 bacche | 4 tessuto + 2 funi / 2 fibre + 2 bacche (2021 / 2025) | bende metà; unguento uguale |
 | Pavimento / muro livello 1 | 4 / 6 legna | 1 tronco / 1 tronco (2026-02) | noi 4–6× |
 | Pavimento / muro livello 2 | 4 assi / 4 assi + 1 chiodo | 5 assi + 5 calcare / 20 assi + 10 calcare (2026-02) | loro 1,5× / 4× |
 
-Lettura d'insieme: **i costi in materiali sono quasi gli stessi** (attrezzi di pietra e di ferro, lingotto, tessuto, unguento); le differenze vere sono tre. 1) **Tempi delle stazioni**: loro 4 min come base (fino a ore), noi 15–90 s; il loro tempo si regge sulle stazioni che lavorano a gioco chiuso (da noi ancora «Da decidere» in alto). 2) **Muri**: il loro livello 1 costa quasi niente e il livello 2 molto, noi l'opposto. 3) **Ferro presto**: loro chiedono minerale di ferro già per il banco e 6 per la fornace, e spostano il telaio a fine gioco.
+Lettura d'insieme: **i costi in materiali sono quasi gli stessi** (attrezzi di pietra e di ferro, lingotto, tessuto, unguento); le differenze vere sono tre. 1) **Tempi delle stazioni**: loro 4 min come base (fino a ore), noi da 20 s a 10 min (dal 2026-12-21 lavorano anche a gioco chiuso). 2) **Muri**: il loro livello 1 costa quasi niente e il livello 2 molto, noi l'opposto. 3) **Ferro presto**: loro chiedono minerale di ferro già per il banco e 6 per la fornace.
 
 ## Da fare
 - ~~Prova F5 cronometrata con una partita nuova~~ (provata su PC e telefono, detto dall'utente il 2026-12-18).
 - ~~Decidere come rendere banco e fucina più impegnativi senza alzare le quantità~~ (2026-12-21: tempi ~3× a gioco chiuso, → «Stazioni a gioco chiuso»; si riapre dopo la prova F5 se non basta).
-- Durabilità e sacco della morte (`TODO.md`).
+- Prova F5 dei gradi 3 e 4: quante uscite servono davvero per rame, pelliccia, cristalli e schegge.
