@@ -14,7 +14,12 @@ const COLD_FROST := 0.10 / 60.0       ## frazione della vita che si gela in un s
 
 const SNOW_WOLVES := 2          ## lupi in più a zona quando nevica
 const SNOW_PLANTS := 0.5        ## fibre e bacche sotto la neve
-const FIRST_VISITS := [0.45, 0.7]   ## nemici delle prime visite alla prima zona: si impara con pochi
+## Le prime visite alle terre verdi, finché nessun re è caduto: [quanti nemici, quanto valgono in vita e danni]. Il PG ci arriva
+## senza vestiti: si impara con pochi, e giovani; quando ha l'abito da cacciatore li trova come sono (docs/balance.md → «Primi passi»).
+const FIRST_VISITS := {
+	&"place_pine_forest": [[0.45, 0.6], [0.7, 0.8]],
+	&"place_stone_field": [[0.6, 0.7], [0.8, 0.85]],
+}
 
 var days := 0                   ## giornate passate in tutto
 var snow_shown := 0.0       ## neve che si vede adesso (`show_snow`): i passi la sentono (Footsteps)
@@ -56,8 +61,10 @@ func show_snow(amount: float) -> void:
 ## Prima che una zona si disponga (ZoneRules): pochi nemici nelle prime uscite, e la neve.
 func _dress_zone(props: ZoneProps, place: PlaceData) -> void:
 	var visits := Saga.tally(&"place", place.id)
-	if place.id == &"place_pine_forest" and Progress.kings.is_empty() and visits < FIRST_VISITS.size():
-		ZoneRules.scale_enemies(props, FIRST_VISITS[visits])
+	var first: Array = FIRST_VISITS.get(place.id, [])
+	if visits < first.size() and Progress.kings.is_empty():
+		ZoneRules.scale_enemies(props, first[visits][0])
+		ZoneRules.weaken_enemies(props, first[visits][1])
 	if not is_winter():
 		return
 	ZoneRules.change_enemies(props, "wolf", SNOW_WOLVES)

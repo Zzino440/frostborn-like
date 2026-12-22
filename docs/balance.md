@@ -103,6 +103,20 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 - **Un segno per grado**, oltre ai numeri: stivali da cacciatore +3% di passo, guanti borchiati −10% di consumo, giaco del guardiano +15 vita, giaco del custode +25 vita, elmo del custode galdr un po' più pronti.
 - Lingotto di rame 2 minerale + 1 legna (5 min 15); acciaio 1 lingotto di ferro + 2 cristalli di gelo, che nella fucina vanno al posto della legna (10 min); asse dura 2 legni duri (1 min 12).
 
+### Armi
+
+**Regola**: tenendo premuto, ogni arma dello stesso grado fa lo stesso danno al secondo (±7%), e ogni grado ne fa il 30% in più di quello prima. Così salire di grado si sente sempre, e scegliere un'arma è questione di gusto: la lancia è svelta ma stretta (70°), la spada spazza (110°), l'ascia è lenta, larga (120°, 2,1 m) e scuote chi colpisce. `balance_report.gd` stampa la scala («ARMI») e fallisce se un'arma ne esce.
+
+| Grado | Danno al secondo | Lancia (0,55 s) | Spada (1,04 s) | Ascia (1,35 s) |
+|---|---|---|---|---|
+| legno | 45 | 25 | — | — |
+| 1 cacciatore | 59 | 32 | — | — |
+| 2 borchiato | 77 | — | 78 | 105 |
+| 3 guardiano | 100 | 54 | 100 | 135 |
+| 4 custode delle rune | 130 | 70 | 132 | 175 |
+
+(2026-12-22: spada d'acciaio 45 e ascia da guerra 70 erano provvisorie, «da bilanciare coi mostri»: facevano 43 e 52 al secondo, meno della lancia d'osso di un grado sotto. Il giocatore automatico, che sceglie l'arma migliore, non le usava mai.)
+
 ### Attrezzi
 
 | Attrezzo | Costo | Attivo | Colpi | Apre | Un pino da 4 colpi |

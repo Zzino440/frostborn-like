@@ -87,7 +87,7 @@ func _take() -> void:
 	Progress.take_gift(gift)
 	_picked = null
 	%TakeSound.play()
-	Input.vibrate_handheld(40)
+	Haptics.buzz(40)
 	GameEvents.announced.emit(gift.title, gift.text)
 	if Progress.king_waiting() == &"":
 		hide()

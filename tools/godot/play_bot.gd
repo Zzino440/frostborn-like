@@ -5,7 +5,7 @@ extends SceneTree
 ## quanto tempo. Gioca in modo semplice: cammina dritto, raccoglie quello che gli serve, combatte chi lo attacca, torna a casa,
 ## crea e costruisce. Non è una prova del gruppo run_tests.sh: dura minuti.
 ##   timeout 900 godot --headless --fixed-fps 30 --path . --script tools/godot/play_bot.gd -- --new-game [--minutes=90]
-##       [--seed=1] [--skill=0.6] [--quiet] [--from=1..4]
+##       [--seed=1] [--skill=0.6] [--quiet] [--trace] [--from=1..4]
 ## `--skill` 0–1: quante volte schiva i colpi annunciati. Il tempo contato è quello di gioco, più qualche secondo per ogni
 ## pannello aperto e ogni viaggio (UI_SECONDS). `--from` parte da un atto già avanti (STARTS), con quello che la tabella di
 ## marcia dice che si ha a quel punto: così gli atti si misurano in parallelo.
@@ -17,6 +17,8 @@ const UI_SECONDS := {craft = 3.0, build = 6.0, travel = 12.0, station = 5.0, loo
 const SPOT_CHEST := 2
 const SPOT_STATION := 3
 const ENEMY_GROUP := &"targets"
+const ENEMY_ATTACK := 2          ## Enemy.State.ATTACK
+const DODGE_SHARE := 0.6         ## quota dei colpi non annunciati che schiva, per `--skill`
 const BARROW := 3                ## PlaceData.Kind.BARROW
 const BARROWS := "res://game/world/barrow/barrow_log.gd"
 ## Come si arriva all'inizio di ogni atto (docs/progression.md → «Tabella di marcia»): livello, gradino del focolare, re caduti,
@@ -41,6 +43,7 @@ var _clock := 0.0                ## secondi giocati
 var _minutes := 90.0
 var _skill := 0.6
 var _quiet := false
+var _trace := false              ## ogni colpo preso e ogni nemico abbattuto
 var _from := 1
 var _nerve := 0.8                ## quota della Forza consigliata con cui prova un tumulo; dopo una sconfitta aspetta di più
 var _rng := RandomNumberGenerator.new()
@@ -58,6 +61,7 @@ var _started_ms := 0
 var _station_script: GDScript
 var _unix_start := 0.0
 var _goal_text := ""
+var _swinging := {}              ## nemici col colpo già visto partire
 var _signs: Array = []           ## avvisi a terra dei colpi annunciati (Telegraph)
 var _loading := false
 var _pending := {}               ## ItemData → quanti ne stanno facendo le stazioni di casa mentre si è fuori
@@ -76,6 +80,8 @@ func _initialize() -> void:
 			_from = arg.get_slice("=", 1).to_int()
 		elif arg == "--quiet":
 			_quiet = true
+		elif arg == "--trace":
+			_trace = true
 	_run.call_deferred()
 
 
@@ -106,7 +112,11 @@ func _run() -> void:
 	process_frame.connect(_tick)
 	_player.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
 		_count.hits += 1
-		_count.damage += amount)
+		_count.damage += amount
+		if _trace:
+			var by: Node3D = _player.health.attacker
+			_note("colpo %.0f da %s, vita %.0f, %s" % [amount, by.data.id if by and &"data" in by else "?", _player.health.health,
+					"combatte" if _player.attacking else ("raccoglie" if _player.gathering else "cammina o altro")]))
 	_player.item_broken.connect(func(item: Resource) -> void: _note("rotto: %s" % item.display_name))
 	if STARTS.has(_from):
 		_start_later(STARTS[_from])
@@ -143,7 +153,10 @@ func _listen() -> void:
 	events.crafted.connect(func(item: Resource, _n: int) -> void:
 		if item.kind != 0 and _first(item.id):
 			_mark("creato: %s" % item.display_name))
-	events.enemy_killed.connect(func(_data: Resource, _enemy: Node3D) -> void: _count.kills += 1)
+	events.enemy_killed.connect(func(data: Resource, _enemy: Node3D) -> void:
+		_count.kills += 1
+		if _trace:
+			_note("abbattuto %s con %s, vita %.0f" % [data.id, _player.held.display_name if _player.held else "le mani", _player.health.health]))
 	events.gathered.connect(func(item: Resource, n: int) -> void: _count.gathered[item.id] = _count.gathered.get(item.id, 0) + n)
 	events.player_died.connect(func(place: Resource) -> void:
 		_count.deaths += 1
@@ -232,6 +245,7 @@ func _home() -> void:
 func _zone() -> void:
 	var place: Resource = _main.place
 	_avoid.clear()
+	await _fetch_sack()
 	var need := _raw_needs()
 	var got: int = await _gather_here(need, 420.0, true)
 	if _player.dead:
@@ -239,6 +253,20 @@ func _zone() -> void:
 	_note("%s: %d cose prese, vita %d/%d, livello %d, Forza %d — %s" % [place.title, got, _player.health.health,
 			_player.health.max_health, _progress.level, _player.power(), _goal_text])
 	await _go_home()
+
+
+## Quello che aveva addosso quando è morto qui, prima di tutto il resto.
+func _fetch_sack() -> void:
+	var sacks: GDScript = load("res://game/systems/death/death_sack.gd")
+	for body: Node3D in get_nodes_in_group(&"containers"):
+		if body.get_script() == sacks and _main.map.is_ancestor_of(body):
+			for i in 3:
+				await _danger()
+				if _player.dead or not is_instance_valid(body) or await _take(body):
+					break
+			if not _player.dead:
+				_count.sacks = _count.get("sacks", 0) + 1
+			return
 
 
 # --- i tumuli ------------------------------------------------------------------------------------------------------------
@@ -796,7 +824,7 @@ func _gather_here(need: Dictionary, seconds: float, wander: bool) -> int:
 		if await _danger():
 			continue
 		if _player.health.health < _player.health.max_health * 0.35 and wander:
-			if not _heal():
+			if not await _heal():
 				if not await _heal_up(0.6):
 					break
 		var goal := _nearest_useful(need, wander)
@@ -938,10 +966,11 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 		_player.set_enemy_target(enemy.get_node(^"Health"), true)
 		_player.attacking = true
 		var share: float = _player.health.health / _player.health.max_health
-		if share < 0.4 and not _heal() and share < 0.25:
+		if share < 0.45 and not await _heal() and share < 0.3:
 			_player.attacking = false
 			return await _flee()
 		_sing()
+		await _dodge_blows()
 		for warning in _warnings():
 			if not dodged.has(warning) and warning.covers(_player.global_position):
 				dodged[warning] = true
@@ -955,6 +984,29 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 		await physics_frame
 	_player.attacking = false
 	return true
+
+
+## Un colpo normale (morso, pugno) in arrivo da vicino: lo schiva una parte delle volte, come chi ha imparato a leggerlo.
+func _dodge_blows() -> void:
+	for body: Node3D in get_nodes_in_group(ENEMY_GROUP):
+		if not body.has_method(&"unaware") or body.state != ENEMY_ATTACK or _flat(body.global_position) > 2.6:
+			_swinging.erase(body.get_instance_id())
+			continue
+		if _swinging.has(body.get_instance_id()):
+			continue
+		_swinging[body.get_instance_id()] = true
+		if _rng.randf() > _skill * DODGE_SHARE or _player.dodge_left() > 0.0:
+			continue
+		await _wait(maxf(body.data.windup - 0.2, 0.05))
+		if _player.dead or not is_instance_valid(body):
+			return
+		_player.attacking = false
+		_steer(_player.global_basis.x if _rng.randf() < 0.5 else -_player.global_basis.x)
+		_player.dodge()
+		_count.dodges = _count.get("dodges", 0) + 1
+		await _wait(0.45)
+		_release()
+		return
 
 
 ## Un canto pronto e a tiro: contro uno forte o contro più di uno.
@@ -979,10 +1031,20 @@ func _warnings() -> Array:
 
 func _heal() -> bool:
 	for slot in _player.inventory.slots:
-		if not slot.is_empty() and slot.item.heal > 0.0 and _player.can_use_now(slot.item):
-			_player.use_item(slot.item)
-			_clock += 1.0
-			return true
+		if slot.is_empty() or slot.item.heal <= 0.0 or not _player.can_use_now(slot.item):
+			continue
+		_player.attacking = false        # si mangia camminando: smette di colpire e si allontana un attimo
+		_player.gathering = false
+		await _until(func() -> bool: return _player.is_free() or _player.dead, 1.5)
+		if _player.dead or not _player.use_item(slot.item):
+			return false
+		var foe := _threat()
+		if foe:
+			_steer(((_player.global_position - foe.global_position) * Vector3(1, 0, 1)).normalized())
+		await _until(func() -> bool: return _player.is_free() or _player.dead, 1.5)
+		_release()
+		_count.meals = _count.get("meals", 0) + 1
+		return true
 	return false
 
 
@@ -1204,7 +1266,8 @@ func _report() -> void:
 	for line in _log:
 		print(line)
 	print("livello %d, focolare %d, Forza %d, re %d" % [_progress.level, _hearth.level, _player.power(), _progress.kings.size()])
-	print("morti %d, fughe %d, nemici uccisi %d, colpi presi %d, cose irraggiungibili %d" % [_count.deaths, _count.fled, _count.kills, _count.hits, _count.stuck])
+	print("morti %d, fughe %d, nemici uccisi %d, colpi presi %d (%d di vita), schivate %d, mangiato %d, sacchi ripresi %d, cose irraggiungibili %d" % [_count.deaths, _count.fled,
+			_count.kills, _count.hits, _count.damage, _count.get("dodges", 0), _count.get("meals", 0), _count.get("sacks", 0), _count.stuck])
 	print("visite: ", _count.visits)
 	print("raccolto: ", _count.gathered)
 	var goals := _goals()

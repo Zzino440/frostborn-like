@@ -60,6 +60,11 @@ const TIERS := [
 	["runekeeper", [&"weapon_spear_runekeeper", &"weapon_sword_runekeeper", &"weapon_axe_runekeeper"], 80, 18, 25],
 ]
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)
+## Danno al secondo di un'arma tenendo premuto, per grado (docs/balance.md → «Armi»): dalla lancia di legno, +30% a ogni grado,
+## con qualunque arma. Chi è lento colpisce più forte, chi è largo ne prende di più: a parità di grado nessuna arma è uno sbaglio.
+const FIRST_WEAPON := &"weapon_spear_base"
+const WEAPON_STEP := 1.3
+const WEAPON_SPREAD := 0.07  ## scarto ammesso dalla scala
 
 var _recipes := {}   ## id del risultato → RecipeData
 var _pieces := {}    ## id del pezzo → BuildPieceData
@@ -94,6 +99,7 @@ func _initialize() -> void:
 		bad += 0 if ok else 1
 		print("  %-20s %5.1f  (%s–%s) %s" % [m[0], t / 60.0, m[2], m[3], "ok" if ok else "FUORI"])
 	bad += _tiers()
+	bad += _weapons()
 	bad += _levels()
 	print("BALANCE ok" if bad == 0 else "BALANCE %d fuori fascia" % bad)
 	quit(0 if bad == 0 else 1)
@@ -118,6 +124,26 @@ func _tiers() -> int:
 		print("  %-12s Forza %d, livelli %d–%d (terre dal %d al %d) %s" % [tier[0], tier[2], levels.min(), levels.max(), tier[3], tier[4],
 				"ok" if ok else "FUORI"])
 	return bad
+
+
+## Danno al secondo di ogni arma: ogni grado deve picchiare più del precedente. Ritorna quante sono fuori scala.
+func _weapons() -> int:
+	print("ARMI (danno al secondo tenendo premuto)")
+	var bad := 0
+	var wanted := _hurt(_recipes[FIRST_WEAPON].result)
+	print("  %-24s %5.0f" % [FIRST_WEAPON, wanted])
+	for tier in TIERS:
+		wanted *= WEAPON_STEP
+		for id in tier[1]:
+			var hurt := _hurt(_recipes[id].result)
+			var ok := absf(hurt / wanted - 1.0) <= WEAPON_SPREAD
+			bad += 0 if ok else 1
+			print("  %-24s %5.0f  (scala %.0f) %s" % [id, hurt, wanted, "ok" if ok else "FUORI"])
+	return bad
+
+
+func _hurt(weapon: ItemData) -> float:
+	return weapon.attack.damage / (weapon.action.chain_at - weapon.action.chain_from)
 
 
 ## Cosa apre ogni livello: ricette e, dal 3 in su uno sì e uno no, una runa. Ritorna quanti livelli non aprono niente.

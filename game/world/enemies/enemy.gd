@@ -108,8 +108,7 @@ func _ready() -> void:
 	home = global_position
 	health.display_name = data.display_name
 	health.bar_height = data.bar_height
-	health.max_health = data.max_health * might
-	health.health = health.max_health
+	be_worth(might)
 	add_to_group(Targeting.GROUP)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
@@ -286,6 +285,13 @@ func _start_wander() -> void:
 	_wander_to = home + Vector3(cos(angle), 0.0, sin(angle)) * sqrt(randf()) * wander_radius
 	_wander_left = WANDER_GIVE_UP
 	_set_state(State.WANDER)
+
+
+## Cambia `might` anche a chi è già in scena (i primi lupi della partita): torna a vita piena.
+func be_worth(factor: float) -> void:
+	might = factor
+	health.max_health = data.max_health * might
+	health.health = health.max_health
 
 
 ## Il morso: clip cotta, danno all'impatto (`windup`) al PG se sta nel ventaglio davanti (Melee → Health.damage,

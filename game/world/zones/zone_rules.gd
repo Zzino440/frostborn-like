@@ -36,3 +36,8 @@ static func scale_enemies(props: ZoneProps, factor: float) -> void:
 	for i in props.enemy_counts.size():
 		var count := props.enemy_counts[i]
 		props.enemy_counts[i] = Vector2i(maxi(roundi(count.x * factor), mini(count.x, 1)), maxi(roundi(count.y * factor), mini(count.y, 1)))
+
+
+## Nemici più deboli o più forti in tutta la zona: vita e danni (le prime uscite di una partita nuova).
+static func weaken_enemies(props: ZoneProps, factor: float) -> void:
+	props.enemy_might *= factor

@@ -82,5 +82,5 @@ func _celebrate() -> void:
 		await get_tree().create_timer(0.2).timeout
 	if _player.health.is_alive():
 		_player.add_child(LEVEL_UP.instantiate())
-		Input.vibrate_handheld(40)
+		Haptics.buzz(40)
 	_party = false

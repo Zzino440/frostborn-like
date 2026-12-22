@@ -38,6 +38,9 @@ func _run() -> void:
 	for wolf in enemies.get_children():
 		wolf.free()
 	var bear: Node3D = load(BEAR).instantiate()
+	bear.data = bear.data.duplicate()   # qui solo la zampata di base; carica e schianto stanno in test_moves.gd
+	var none: Array[EnemyMoveData] = []
+	bear.data.moves = none
 	bear.wander_pause = Vector2(0.5, 1.0)
 	enemies.add_child(bear)
 	bear.global_position = home

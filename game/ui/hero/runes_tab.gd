@@ -103,7 +103,7 @@ func _carve(rune: RuneData) -> void:
 	if not Progress.carve(rune):
 		return
 	%CarveSound.play()
-	Input.vibrate_handheld(30)
+	Haptics.buzz(30)
 	for cell in _branches[rune.aett].cells:
 		if cell.rune == rune:
 			cell.flash()

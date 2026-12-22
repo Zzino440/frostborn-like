@@ -1,7 +1,7 @@
 extends SceneTree
 ## Prova headless del draugr (docs/gameplay.md → «Secondo nemico: draugr»), messo nella base al posto dei lupi: clip dei
 ## pacchetti su un modello senza clip, postura ingobbita, vaga, ti vede, insegue più piano del PG (si scappa), due pugni
-## per attacco, 4 colpi di spada, cadavere con le ossa.
+## per attacco, i colpi di spada giusti, cadavere con le ossa.
 ## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_draugr.gd
 ## Esce con 0 se tutto passa (riga finale `DRAUGR ok`), 1 altrimenti.
 
@@ -107,7 +107,7 @@ func _run() -> void:
 	var d1 := _flat(_player.global_position - draugr.global_position).length()
 	_check(d1 > d0 + 1.5, "scappando la distanza cresce (%.1f → %.1f m)" % [d0, d1])
 
-	# 6. Quattro colpi di spada (45) lo uccidono: cadavere con 2 rottami, a volte un osso
+	# 6. I colpi di spada giusti lo uccidono: cadavere con 2 rottami, a volte un osso
 	_player.hold_item(SWORD)
 	var swings := 0
 	while draugr.health.is_alive() and swings < 6:
@@ -115,7 +115,8 @@ func _run() -> void:
 		_player.global_position = draugr.global_position - _flat(to).normalized() * 1.2
 		Melee.hit(_player, _flat(to), SWORD.attack)
 		swings += 1
-	_check(swings == 4 and draugr.state == DEAD, "4 colpi di spada lo uccidono (%d)" % swings)
+	var needed := ceili(draugr.data.max_health / SWORD.attack.damage)
+	_check(swings == needed and draugr.state == DEAD, "%d colpi di spada lo uccidono (%d)" % [needed, swings])
 	await _frames(120)
 	_check(anim.assigned_animation == draugr.clip_dead, "clip di morte (%s)" % anim.assigned_animation)
 	var loot: Node = draugr.get_node("Loot")

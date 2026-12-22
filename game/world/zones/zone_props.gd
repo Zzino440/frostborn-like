@@ -99,6 +99,7 @@ const LEVEL_FADE := 4.0   ## m di pendio attorno al ripiano
 @export var crow_clear := 10.0       ## posati a più di tanti metri dal punto di partenza (non volano via subito)
 @export var enemies: Array[PackedScene] = []   ## nemici della zona (draugr.tscn, wolf.tscn); vuoto = nessuno
 @export var enemy_counts: Array[Vector2i] = []  ## quanti di ognuno a visita, da–a (stesso ordine di `enemies`)
+var enemy_might := 1.0                       ## quanto valgono, vita e danni (ZoneRules.weaken_enemies: le prime uscite)
 @export var enemy_clear := 20.0       ## nemici a più di tanti metri dal punto di partenza (più di vista + giro del draugr: entrando non ti vedono)
 @export var enemy_edge := 8.0         ## e a più di tanti metri dal bordo (`half`): vagando non entrano nella nebbia
 @export var enemy_gap := 7.0          ## e almeno a tanti metri tra loro (10–16 a visita: a volte due vicini)
@@ -753,6 +754,8 @@ func _place_enemies(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 
 
 func _add_enemy(group: Node3D, node: Node3D, p: Vector3, yaw: float, data: Terrain3DData) -> void:
+	if &"might" in node:
+		node.might *= enemy_might
 	node.position = Vector3(p.x, Ground.height(data, p), p.z)   # prima di entrare: lì prende il suo punto di partenza
 	node.rotation.y = yaw
 	group.add_child(node)

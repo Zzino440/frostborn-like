@@ -81,6 +81,7 @@ func _run() -> void:
 	var panel: Control = _main.get_node("Hud/Root/LootPanel")
 	_main.get_node("Hud")._open_loot(loot)
 	await _frames(2)
+	var creaked := _sounds(chest, chest.open_sound) == 1   # subito: a suono finito il suo player sparisce
 	var shown: int = panel._slots.filter(func(s: Control) -> bool: return s.visible).size()
 	_check(panel.visible and panel.get_node("%LootTitle").text == "Baule" and shown == 20
 			and panel.get_node("%PutAll").visible, "pannello del baule: titolo, 20 caselle, Deposita tutto")
@@ -99,7 +100,7 @@ func _run() -> void:
 	await _frames(40)
 	var lid: Node3D = chest.lid
 	_check(lid.rotation.x < -1.0, "coperchio aperto (%.2f)" % lid.rotation.x)
-	_check(_sounds(chest, chest.open_sound) == 1, "suono d'apertura sul bus SFX")
+	_check(creaked, "suono d'apertura sul bus SFX")
 	panel._take_all()
 	await _frames(2)
 	_check(loot.is_empty() and panel.visible, "baule svuotato con Prendi tutto: il pannello resta aperto")

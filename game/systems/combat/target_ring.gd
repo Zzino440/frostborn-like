@@ -54,7 +54,7 @@ func follow_body(body: Node3D, diameter := 0.0) -> void:
 
 
 func _process(_delta: float) -> void:
-	if not is_instance_valid(_body) or _body.is_queued_for_deletion():
+	if not is_instance_valid(_body) or _body.is_queued_for_deletion() or not _body.is_inside_tree():
 		if visible:
 			follow(null)
 		return

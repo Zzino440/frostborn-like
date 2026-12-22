@@ -69,14 +69,14 @@ Ogni gradino costa 2,5–3 volte il precedente e chiede un materiale della terra
 
 | Gradino | Vestiti (difesa / riduzione, set intero) | Armi: danno | Da dove |
 |---|---|---|---|
-| 1 comune | **da cacciatore** 8 / 15% | lancia 25, lancia d'osso 34 | ossa, fune, tessuto, pelli |
-| 2 non comune | **borchiato** 12 / 22,5% | spada di ferro 45, ascia da guerra 70 | ferro, cuoio, chiodi |
-| 3 raro | **del guardiano** (`warden`) 16 / 30% | spada 68, ascia 105, lancia 50 | rame, legno duro, pelliccia d'orso, argento del tumulo |
-| 4 epico | **del custode** (`runekeeper`) 20 / 37,5% | spada 100, ascia 155, lancia 76 | acciaio, cristalli di gelo, schegge runiche, argento |
+| 1 comune | **da cacciatore** 8 / 15% | lancia 25, lancia d'osso 32 | ossa, fune, tessuto, pelli |
+| 2 non comune | **borchiato** 12 / 22,5% | spada di ferro 78, ascia da guerra 105 | ferro, cuoio, chiodi |
+| 3 raro | **del guardiano** (`warden`) 16 / 30% | spada 100, ascia 135, lancia 54 | rame, legno duro, pelliccia d'orso, argento del tumulo |
+| 4 epico | **del custode** (`runekeeper`) 20 / 37,5% | spada 132, ascia 175, lancia 70 | acciaio, cristalli di gelo, schegge runiche, argento |
 
 - **Forza** = livello + quello che dà ogni pezzo (`ItemData.power`): circa 20 a gradino pieno. Verde, ambra o rossa accanto a quella consigliata dal luogo.
 - Attrezzi: il ferro apre rame e legno duro, quello rinforzato i cristalli. Durabilità come in `balance.md`.
-- Nemici: vita ×1,7 e un gesto nuovo a ogni anello. Con l'arma giusta un nemico comune cade in 3–5 colpi, uno forte in 8–12, un re in 60–90 s.
+- Nemici: vita ×1,7 e un gesto nuovo a ogni anello. Con l'arma del gradino un nemico comune cade in 2–4 secondi di colpi, uno forte in 4–8, un re in 60–90 s di scontro.
 
 ## Le terre
 

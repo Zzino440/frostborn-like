@@ -8,6 +8,7 @@ const ICON := preload("res://assets/third_party/game_icons/wolf_howl.svg")
 const HOWL_AFTER := 5.0                ## dall'arma in mano all'ululato (s)
 const RUN_AFTER := 3.0                 ## dall'ululato alla corsa del primo
 const SECOND_AFTER := 45.0             ## l'altro arriva quando il primo cade, o dopo questi secondi
+const YOUNG := 0.6                     ## i primi due sono giovani: vita e danni (il PG è ancora senza vestiti)
 const BREATH := 20.0                   ## caduto il primo, si riprende fiato: al massimo questi secondi…
 const BREATH_HEALTH := 0.7             ## …o finché la vita non torna a questa quota
 
@@ -62,6 +63,9 @@ func _look() -> void:
 	await _timer.timeout
 	var pack := _away.duplicate()
 	bring_back()
+	for wolf: Enemy in pack:
+		wolf.be_worth(YOUNG)
+		wolf.health.display_name = "Lupo giovane"
 	for i in pack.size():
 		var wolf: Enemy = pack[i]
 		wolf.hunt()
