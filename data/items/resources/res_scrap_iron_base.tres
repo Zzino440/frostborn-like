@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"res_scrap_iron_base"
 display_name = "Rottami di ferro"
-description = "Nei bauli delle rovine della Pietraia, di rado addosso ai draugr. Alla fucina 4 rottami fanno un lingotto."
+description = "Lame spezzate e anelli di maglia. In fucina quattro fanno un lingotto."
 max_stack = 20
 icon = ExtResource("2")
+found = "Bauli delle rovine della Pietraia, predoni, a volte draugr"

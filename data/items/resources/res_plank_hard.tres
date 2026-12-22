@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"res_plank_hard"
 display_name = "Asse dura"
-description = "Legno duro segato al banco del falegname."
+description = "Quercia segata al banco. Regge i colpi che il pino non regge."
 icon = ExtResource("2")
 rarity = 1
 max_stack = 20

@@ -10,3 +10,5 @@ display_name = "Minerale di ferro"
 description = "Si fonde per ricavare il ferro."
 max_stack = 20
 icon = ExtResource("2")
+found = "Giacimenti della Pietraia, col piccone"
+fame = 10

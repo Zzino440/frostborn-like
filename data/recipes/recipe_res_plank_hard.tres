@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="res_wood_hard"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("res_wood_hard"): 2
+})
+craft_time = 72.0
+station = &"workbench"
+queued = true
+level = 11
+category = 4
+order = 25

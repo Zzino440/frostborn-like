@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/items/wear/warden/wear_trousers_warden_male_model_v03.glb" id="wear_trousers_warden_male_model_v03_glb"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/studded/wear_trousers_studded_color_v01.jpg" id="wear_trousers_studded_color_v01_jpg"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/studded/wear_trousers_studded_orm_v01.jpg" id="wear_trousers_studded_orm_v01_jpg"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/warden/wear_trousers_warden_male_model_v03_trousers_v03_normal.png" id="wear_trousers_warden_male_model_v03_trousers_v03_normal_png"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+resource_name = "wear_trousers_studded"
+cull_mode = 2
+albedo_texture = ExtResource("wear_trousers_studded_color_v01_jpg")
+metallic = 1.0
+metallic_texture = ExtResource("wear_trousers_studded_orm_v01_jpg")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("wear_trousers_studded_orm_v01_jpg")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("wear_trousers_warden_male_model_v03_trousers_v03_normal_png")
+
+[node name="wear_trousers_studded" instance=ExtResource("wear_trousers_warden_male_model_v03_glb")]
+
+[node name="wear_part_leg_end" parent="Armature/GeneralSkeleton" index="0"]
+surface_material_override/0 = SubResource("m0")
+
+[node name="wear_trousers_warden_v03" parent="Armature/GeneralSkeleton" index="1"]
+surface_material_override/0 = SubResource("m0")

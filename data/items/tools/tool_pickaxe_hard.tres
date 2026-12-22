@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/tools/pickaxe/tool_pickaxe_hard_icon_v01.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/tools/pickaxe/tool_pickaxe_hard.tscn" id="3"]
+[ext_resource type="Resource" path="res://data/actions/action_mining.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"tool_pickaxe_hard"
+kind = 1
+display_name = "Piccone rinforzato"
+description = "Ferro e rame su un manico di legno duro. Scheggia anche i cristalli di gelo."
+icon = ExtResource("2")
+rarity = 2
+held_scene = ExtResource("3")
+action = ExtResource("4")
+tool_family = 1
+tool_tier = 3
+durability = 800

@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"res_ingot_copper_base"
 display_name = "Lingotto di rame"
-description = "Minerale di rame fuso nella fucina."
+description = "Rosso e tenace: con lui i guardiani bordavano elmi e lame."
 icon = ExtResource("2")
 rarity = 1
 max_stack = 20

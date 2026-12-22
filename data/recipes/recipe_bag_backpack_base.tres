@@ -16,5 +16,6 @@ ExtResource("rope"): 2,
 ExtResource("leather"): 2
 })
 craft_time = 4.0
+level = 6
 category = 0
 order = 90

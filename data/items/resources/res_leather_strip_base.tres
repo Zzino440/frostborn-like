@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"res_leather_strip_base"
 display_name = "Strisce di pelle"
-description = "Nei bauli delle rovine della Pietraia, oppure al banco: 1 cuoio fa 3 strisce. Servono per gli oggetti di ferro."
+description = "Impugnature e lacci. Alla conceria un cuoio ne fa tre."
 max_stack = 20
 icon = ExtResource("2")
+found = "Conceria, bauli delle rovine della Pietraia"

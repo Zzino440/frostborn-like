@@ -15,5 +15,6 @@ ExtResource("leather"): 1
 craft_time = 135.0
 station = &"tannery"
 queued = true
+level = 6
 category = 4
 order = 40

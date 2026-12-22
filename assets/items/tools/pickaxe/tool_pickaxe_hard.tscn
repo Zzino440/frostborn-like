@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/items/tools/pickaxe/tool_pickaxe_iron_model_v02.glb" id="tool_pickaxe_iron_model_v02_glb"]
+[ext_resource type="Texture2D" path="res://assets/items/tools/pickaxe/tool_pickaxe_hard_color_v01.jpg" id="tool_pickaxe_hard_color_v01_jpg"]
+[ext_resource type="Texture2D" path="res://assets/items/tools/pickaxe/tool_pickaxe_hard_orm_v01.jpg" id="tool_pickaxe_hard_orm_v01_jpg"]
+[ext_resource type="Texture2D" path="res://assets/items/tools/pickaxe/tool_pickaxe_iron_model_v02_Image_2.jpg" id="tool_pickaxe_iron_model_v02_Image_2_jpg"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+resource_name = "tool_pickaxe_hard"
+cull_mode = 2
+albedo_texture = ExtResource("tool_pickaxe_hard_color_v01_jpg")
+metallic = 1.0
+metallic_texture = ExtResource("tool_pickaxe_hard_orm_v01_jpg")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("tool_pickaxe_hard_orm_v01_jpg")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("tool_pickaxe_iron_model_v02_Image_2_jpg")
+
+[node name="tool_pickaxe_hard" instance=ExtResource("tool_pickaxe_iron_model_v02_glb")]
+
+[node name="hires_bronze" parent="." index="2"]
+surface_material_override/0 = SubResource("m0")

@@ -16,5 +16,6 @@ ExtResource("stone"): 16,
 ExtResource("ore"): 2
 })
 craft_time = 4.0
+level = 4
 category = 3
 order = 20

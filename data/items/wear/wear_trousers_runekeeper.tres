@@ -5,6 +5,15 @@
 [ext_resource type="PackedScene" path="res://assets/items/wear/runekeeper/wear_trousers_runekeeper_male_model_v01.glb" id="3"]
 [ext_resource type="Texture2D" path="res://assets/items/wear/runekeeper/wear_trousers_runekeeper_icon_v01.png" id="4"]
 
+[sub_resource type="Resource" id="defense"]
+script = ExtResource("2")
+value = 5.0
+
+[sub_resource type="Resource" id="reduction"]
+script = ExtResource("2")
+stat = 1
+value = 0.075
+
 [resource]
 script = ExtResource("1")
 id = &"wear_trousers_runekeeper"
@@ -16,3 +25,5 @@ rarity = 3
 slot = 3
 wear_male = ExtResource("3")
 hides = PackedStringArray("pelvis", "thigh", "shin")
+power = 9
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction")])

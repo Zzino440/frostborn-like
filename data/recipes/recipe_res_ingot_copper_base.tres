@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="res_ore_copper_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="res_wood_base"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("res_ore_copper_base"): 2,
+ExtResource("res_wood_base"): 1
+})
+craft_time = 315.0
+station = &"forge"
+queued = true
+level = 12
+category = 4
+order = 75

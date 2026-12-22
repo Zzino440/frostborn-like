@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"res_rope_base"
 display_name = "Fune"
-description = "Si intreccia a mano nel Crafting con 3 fibre; a volte la lascia un lupo. Serve per baule, banco, telaio e bende."
+description = "Tre fibre intrecciate a mano. Lega manici, casse e abiti."
 max_stack = 20
 icon = ExtResource("2")
+found = "Si fa a mano; a volte lupi e draugr"

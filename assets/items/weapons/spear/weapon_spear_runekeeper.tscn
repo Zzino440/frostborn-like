@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb" id="weapon_spear_base_model_v01_glb"]
+[ext_resource type="Texture2D" path="res://assets/items/weapons/spear/weapon_spear_runekeeper_color_v01.jpg" id="weapon_spear_runekeeper_color_v01_jpg"]
+[ext_resource type="Texture2D" path="res://assets/items/weapons/spear/weapon_spear_runekeeper_orm_v01.jpg" id="weapon_spear_runekeeper_orm_v01_jpg"]
+[ext_resource type="Texture2D" path="res://assets/items/weapons/spear/weapon_spear_base_model_v01_Image_2.png" id="weapon_spear_base_model_v01_Image_2_png"]
+[ext_resource type="Texture2D" path="res://assets/items/weapons/spear/weapon_spear_runekeeper_glow_v01.png" id="weapon_spear_runekeeper_glow_v01_png"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+resource_name = "weapon_spear_runekeeper"
+cull_mode = 2
+albedo_texture = ExtResource("weapon_spear_runekeeper_color_v01_jpg")
+metallic = 1.0
+metallic_texture = ExtResource("weapon_spear_runekeeper_orm_v01_jpg")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("weapon_spear_runekeeper_orm_v01_jpg")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("weapon_spear_base_model_v01_Image_2_png")
+emission_enabled = true
+emission = Color(0, 0, 0, 1)
+emission_energy_multiplier = 2.4
+emission_texture = ExtResource("weapon_spear_runekeeper_glow_v01_png")
+
+[node name="weapon_spear_runekeeper" instance=ExtResource("weapon_spear_base_model_v01_glb")]
+
+[node name="weapon_spear_base_model_cand1" parent="." index="1"]
+surface_material_override/0 = SubResource("m0")

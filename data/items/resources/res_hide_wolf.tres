@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"res_hide_wolf"
 display_name = "Pelle di lupo"
-description = "Pelliccia grezza: servirà per vestiti più caldi."
+description = "Grezza fa la prima casacca. Conciata diventa cuoio."
 max_stack = 20
 icon = ExtResource("2")
+found = "Lupi (non sempre) e capibranco"

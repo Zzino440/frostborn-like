@@ -5,14 +5,30 @@
 [ext_resource type="PackedScene" path="res://assets/items/wear/warden/wear_coat_warden_male_model_v01.glb" id="3"]
 [ext_resource type="Texture2D" path="res://assets/items/wear/warden/wear_coat_warden_icon_v01.png" id="4"]
 
+[sub_resource type="Resource" id="defense"]
+script = ExtResource("2")
+value = 6.0
+
+[sub_resource type="Resource" id="reduction"]
+script = ExtResource("2")
+stat = 1
+value = 0.1
+
+[sub_resource type="Resource" id="mark"]
+script = ExtResource("2")
+stat = 2
+value = 15.0
+
 [resource]
 script = ExtResource("1")
 id = &"wear_coat_warden"
 icon = ExtResource("4")
 kind = 3
 display_name = "Giaco del guardiano"
-description = "Giaco trapuntato blu notte fino a metà coscia."
+description = "Giaco trapuntato blu notte fino a metà coscia, foderato d'orso."
 rarity = 2
 slot = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("torso", "upperarm")
+power = 13
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("mark")])

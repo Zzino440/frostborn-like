@@ -7,7 +7,9 @@
 script = ExtResource("1")
 id = &"res_ore_copper_base"
 display_name = "Minerale di rame"
-description = "Si fonde per ricavare il rame."
+description = "Venato di verde. In fucina diventa la lega dei guardiani."
 max_stack = 20
 icon = ExtResource("2")
 rarity = 1
+found = "Gola rocciosa, col piccone di ferro"
+fame = 13
