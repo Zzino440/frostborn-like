@@ -102,9 +102,9 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
 Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al tumulo. Lupo e draugr restano com'erano (modello, clip, numeri, quantità); i draugr hanno in più la voce.
 
 **Mosse.** Un nemico con più di un attacco le ha in `EnemyData.moves` (`EnemyMoveData`, `game/systems/combat/enemy_move_data.gd`), portate avanti da `EnemyMoves`: vicino, cerchio, striscia, ventaglio, freccia, carica, chiamata dei compagni, urlo che li sprona, scarto di lato. Chi non ne ha (lupo, draugr) usa il morso di sempre.
-- **Ogni colpo che si evita solo muovendosi si annuncia a terra almeno 0,7 s prima** (`Telegraph`), e il danno arriva solo a chi sta dentro la forma quando scade: chi si vede fuori è fuori. Annunciato il colpo, la direzione non cambia più. Rosso = danno, ghiaccio = danno e rallenta.
+- **Ogni colpo che si evita solo muovendosi si annuncia a terra almeno 0,7 s prima** (`Telegraph`), e il danno arriva solo a chi sta dentro la forma quando scade: chi si vede fuori è fuori (le cariche comprese: prendono largo e lungo quanto la striscia). Annunciato il colpo, la direzione non cambia più. Rosso = danno, ghiaccio = danno e rallenta.
 - Fermato (`hold`: Urlo, Radici) o abbattuto, il colpo annunciato non arriva.
-- I re e i capi cambiano fase a una quota di vita (`phases`): ritmo più svelto (`phase_pace`) e una mossa in più, fatta vedere subito. **Mai più danno.** Se il PG scappa tornano a vita piena e alla prima fase.
+- I re e i capi cambiano fase a una quota di vita (`phases`): ritmo più svelto (`phase_pace`) e una mossa in più, fatta vedere subito anche a chi gli sta addosso (distanza minima 0). **Mai più danno.** Se il PG scappa tornano a vita piena e alla prima fase.
 - Dopo un colpo pesante resta scoperto (`recover`): è il momento per colpirlo.
 
 | Nemico | Dove | Vita | Colpi per abbatterlo (con) | Un colpo toglie | Cosa sa fare |
@@ -114,17 +114,19 @@ Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al t
 | Predone | arancione | 210 | 3 (spada del guardiano) | 13% | due fendenti di fila, scarto di lato quando lo stai colpendo |
 | Arciere | arancione | 160 | 2 | 13% | tiene 5–9 m, linea di mira 0,95 s prima della freccia, scappa se gli vai addosso |
 | Orso | arancione | 320 | 4 | 17 · carica 23% | carica dritta, schianto |
-| Capo dei predoni, forte | arancione | 560 | 6 | 21 · carica 25% | sprona gli altri, carica; sotto il 55% schianta |
+| Capo dei predoni, forte | arancione | 750 | 8 | 21 · carica 25% | sprona gli altri, carica; sotto il 55% schianta |
 | Lupo del gelo | rosso | 260 | 2 (spada runica) | 12% | il morso rallenta 1,5 s |
 | Draugr di brina | rosso | 340 | 3 | 12% a pugno · scoppio 20% | attorno a lui si va piano; dove cade scoppia dopo 1,2 s |
 | Guardiano caduto | rosso | 300 | 3 | 16% | lo scudo ferma il 70% da davanti: si colpisce di lato o dopo il suo colpo |
-| Capitano della guardia, forte | rosso | 800 | 7 | 22 · fendente 24% | striscia lunga; sotto metà vita cerchio di gelo |
-| Vemund il Cacciatore | tumulo verde | 1500 | ~20 (ferro) | 18 · 27% | cariche (tre di fila nella fase 2), schianto, corno che chiama i lupi |
-| Ketill il Fabbro | tumulo arancione | 2500 | ~25 (guardiano) | 19 · 29% | fiammata, braci che restano a terra, doppio schianto |
-| Skarde il Gelido | tumulo rosso | 3800 | ~29 (runica) | 17 · 29% | lama di ghiaccio che resta, gelo sotto i piedi, anello; nella fase 2 chiama due draugr di brina |
-| Il Senza Nome | tumulo senza nome | 5600 | ~43 (runica) | 15 · 28% | ha in mano **la tua arma**, scarta i tuoi colpi e canta uno dei tuoi galdr; tre fasi |
+| Capitano della guardia, forte | rosso | 1050 | 8 | 22 · fendente 24% | striscia lunga; sotto metà vita cerchio di gelo |
+| Vemund il Cacciatore | tumulo verde | 1700 | ~22 (ferro) | 18 · 27% | cariche (tre di fila nella fase 2), schianto, corno che chiama i lupi |
+| Ketill il Fabbro | tumulo arancione | 3400 | ~34 (guardiano) | 19 · 29% | fiammata, braci che restano a terra, doppio schianto |
+| Skarde il Gelido | tumulo rosso | 4100 | ~31 (runica) | 17 · 29% | lama di ghiaccio che resta, gelo sotto i piedi, anello; nella fase 2 chiama due draugr di brina |
+| Il Senza Nome | tumulo senza nome | 5500 | ~42 (runica) | 15 · 28% | ha in mano **la tua arma**, scarta i tuoi colpi e canta uno dei tuoi galdr; tre fasi |
 
-I colpi sono con l'arma del gradino, la quota di vita con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, borchiato liv. 12, guardiano liv. 18, custode liv. 21–25). Bottino a colpo d'occhio: verde 40–47 s di lavoro, arancione 70–80, rosso 145–160, forti il triplo (`docs/balance.md`). I `.tres` stanno in `data/enemies/`, le scene in `game/world/enemies/`.
+I colpi sono con l'arma del gradino, la quota di vita con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, borchiato liv. 12, guardiano liv. 18, custode liv. 21–25). **Quanto dura un re** (misurato il 2026-12-22 con un giocatore finto che si toglie dagli avvisi dopo 0,3 s, aspetta fuori dalla forma e per il resto colpisce, senza cure né galdr): Vemund 62 s, Ketill 76 s, Skarde 85 s, il Senza Nome 105 s; l'obiettivo era 60/70/80/90 e chi scambia i colpi fa prima (misurato con le armi di prima: salite spada e ascia, `docs/balance.md` → «Armi», la vita dei re è salita della stessa parte, così la durata è quella). Il Senza Nome non l'ha mai preso: ogni suo colpo si evita. Contro Ketill e Skarde invece ha perso circa il doppio della sua vita: lì servono cure, galdr o schivata, da sentire giocando.
+
+Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, arancione 69–80, rosso 145–162, i forti circa il triplo dei loro (130–140, 219, 490), i re 375, 550, 720 e 930 (`docs/balance.md`). I `.tres` stanno in `data/enemies/`, le scene in `game/world/enemies/`.
 
 **Il portasigillo** (`game/world/enemies/seal_bearer.gd`): dalla seconda uscita in un anello uno dei nemici lontani (≥ 28 m dall'arrivo) lascia il posto al più forte della sua gente, con una guardia accanto (due nelle terre rosse). Segno del sigillo sulla minimappa e chiarore ghiaccio ai piedi. Quanti nemici ci sono in tutto non cambia. Abbattuto: `Progress.add_seal(anello)` e avviso «Sigillo 2/3»; non passa dal bottino e non si perde morendo.
 

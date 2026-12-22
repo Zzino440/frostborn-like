@@ -311,7 +311,9 @@ func _run_dash(delta: float) -> void:
 	_me.slide(_dash * current.speed)
 	var done := Enemy._flat(_me.global_position - before).length()
 	_dash_left -= current.speed * delta
-	if not _dash_done and _me.to_prey().length() < current.width * 0.5 + DASH_BODY:
+	var to := _me.to_prey()                    # prende largo e lungo quanto la striscia disegnata: chi si vede fuori è fuori
+	var inside := absf(to.cross(_dash).y) <= current.width * 0.5 and to.dot(_dash) <= _dash_left + DASH_BODY
+	if not _dash_done and inside and to.length() < current.width * 0.5 + DASH_BODY:
 		var sound := current.impact_sound
 		_dash_done = _hurt(current)
 		if _dash_done:
