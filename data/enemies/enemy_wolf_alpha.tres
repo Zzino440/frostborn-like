@@ -62,12 +62,12 @@ shape = 6
 clip_name = &"wolf_idle1"
 windup = 1.7
 recover = 0.7
-count = 2
+count = 1
 distance = Vector2(0.0, 14.0)
 uses = 1
 phase = 2
 summon = ExtResource("r8")
-summon_max = 2
+summon_max = 1
 sound = ExtResource("r9")
 
 [resource]
@@ -83,7 +83,7 @@ speed = 4.2
 detect_range = 11.0
 leash_range = 30.0
 attack = SubResource("blow")
-attack_interval = 1.9
+attack_interval = 2.2
 windup = 0.38
 moves = Array[ExtResource("r4")]([SubResource("m_bite"), SubResource("m_leap"), SubResource("m_howl")])
 phases = PackedFloat32Array(0.7)

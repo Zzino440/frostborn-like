@@ -161,22 +161,22 @@ func _check_guard() -> void:
 	_clear()
 
 
-## Il capobranco ferito chiama due lupi, una volta sola.
+## Il capobranco ferito chiama un lupo, una volta sola.
 func _check_friends() -> void:
 	var alpha := await _spawn("wolf_alpha", 6.0)
 	alpha.health.damage(alpha.health.max_health * 0.4, _player.global_position)
 	for i in 60 * 8:
 		await physics_frame
 		_player.health.reset()
-		if _company(alpha).size() >= 2:
+		if not _company(alpha).is_empty():
 			break
-	_check(_company(alpha).size() == 2, "ferito, il capobranco chiama %d lupi" % _company(alpha).size())
-	_check(_company(alpha).all(func(n: Node) -> bool: return n.is_fighting()), "arrivano già in caccia")
+	_check(_company(alpha).size() == 1, "ferito, il capobranco chiama un lupo")
+	_check(_company(alpha).all(func(n: Node) -> bool: return n.is_fighting()), "arriva già in caccia")
 	for wolf in _company(alpha):
 		wolf.free()
 	for i in 60 * 6:
 		await physics_frame
-	_check(_company(alpha).is_empty(), "e non li richiama")
+	_check(_company(alpha).is_empty(), "e non chiama più")
 	_clear()
 
 

@@ -1,7 +1,7 @@
 class_name SealBearer
 extends MeshInstance3D
 ## Il portasigillo (docs/progression.md → «Le terre»): a ogni uscita, dalla seconda in un anello, un nemico forte della terra
-## ha con sé un pezzo del sigillo che apre il tumulo di quell'anello. Sta lontano dall'arrivo con una o due guardie; si
+## ha con sé un pezzo del sigillo che apre il tumulo di quell'anello. Sta lontano dall'arrivo con una guardia (due nelle terre rosse); si
 ## riconosce dal suo segno sulla minimappa e dal chiarore ghiaccio ai piedi (questo nodo, figlio suo). Abbattuto, il sigillo è
 ## del PG: non passa dal bottino e non si perde.
 ## Prende il posto di uno dei nemici già disposti nella zona: quanti sono in tutto non cambia.
@@ -13,6 +13,7 @@ const BARROWS := {                     ## il tumulo che i sigilli di quell'anell
 	PlaceData.Difficulty.EASY: &"place_barrow_hunter", PlaceData.Difficulty.MEDIUM: &"place_barrow_smith",
 	PlaceData.Difficulty.HARD: &"place_barrow_frost"}
 const FAR := 28.0                      ## metri dall'arrivo (se la zona è piccola, il più lontano)
+const GUARDS := {PlaceData.Difficulty.EASY: 1, PlaceData.Difficulty.MEDIUM: 1, PlaceData.Difficulty.HARD: 2}   ## due addosso insieme a lui sono già un muro, prima dell'abito del guardiano
 const GUARD_AT := Vector2(2.4, 3.8)    ## metri a cui gli stanno le guardie
 const CLOSE_ENOUGH := 6.0              ## una guardia già così vicina resta dov'è
 const SIZE := 2.8                      ## diametro del chiarore (m)
@@ -78,16 +79,16 @@ static func _appoint(props: ZoneProps, difficulty: PlaceData.Difficulty) -> void
 	var seal := SealBearer.new()
 	seal.ring = difficulty
 	strong.add_child(seal)
-	_gather_guards(props, group, strong)
+	_gather_guards(props, group, strong, GUARDS[difficulty])
 
 
-## Una o due guardie: i nemici comuni più vicini, spostati accanto a lui dove non c'è niente in mezzo.
-static func _gather_guards(props: ZoneProps, group: Node, strong: Enemy) -> void:
+## Le guardie: i nemici comuni più vicini, spostati accanto a lui dove non c'è niente in mezzo.
+static func _gather_guards(props: ZoneProps, group: Node, strong: Enemy, count: int) -> void:
 	var others: Array[Node] = group.get_children()
 	others.erase(strong)
 	others.sort_custom(func(a: Node3D, b: Node3D) -> bool:
 		return a.position.distance_squared_to(strong.position) < b.position.distance_squared_to(strong.position))
-	for guard: Enemy in others.slice(0, randi_range(1, 2)):
+	for guard: Enemy in others.slice(0, count):
 		if guard.position.distance_to(strong.position) <= CLOSE_ENOUGH:
 			continue
 		for k in 24:

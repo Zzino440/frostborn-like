@@ -349,7 +349,9 @@ func _leave_on_ground(warning: Telegraph, move: EnemyMoveData) -> void:
 	timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
 	warning.add_child(timer)
 	timer.timeout.connect(func() -> void:
-		if is_instance_valid(_me) and _me.prey() and warning.covers(_me.prey_position()):
+		if not is_instance_valid(_me) or not _me.health.is_alive():
+			warning.cancel()                   # caduto lui la terra si spegne: non si muore a scontro vinto
+		elif _me.prey() and warning.covers(_me.prey_position()):
 			if move.stay_damage > 0.0:
 				_hurt(move, move.stay_damage)
 			else:

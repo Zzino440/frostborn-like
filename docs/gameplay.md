@@ -97,6 +97,41 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
 
 - **Crafting** (2026-12-12, prima versione: piccone, accetta, lancia). Ricetta = dati: `RecipeData` (`game/systems/crafting/recipe_data.gd`: `result`, `result_quantity`, `ingredients` oggetto → quantità), un `.tres` per ricetta in `data/recipes/` (`recipe_<id dell'oggetto>.tres`). Logica in `Crafting` (funzioni statiche): `check()` = OK / mancano ingredienti / zaino pieno, `craft()` toglie gli ingredienti e mette il risultato. Lo spazio si controlla **prima** di togliere (`Inventory.can_add`, contando le caselle che gli ingredienti svuotano): con lo zaino pieno non si consuma nulla. Le ricette disponibili sono elencate nel pannello (`crafting_panel.tscn` → `recipes`), non cercate nelle cartelle. Costi provvisori: piccone Legno 3 + Pietra 4, accetta Legno 3 + Pietra 2, lancia Legno 4 + Pietra 1. Si crea all'istante, ovunque. Lo zaino iniziale tiene ancora piccone, accetta e lancia (scelta dell'utente).
 
+## Nemici: gradini (2026-12-22)
+
+Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al tumulo. Lupo e draugr restano com'erano (modello, clip, numeri, quantità); i draugr hanno in più la voce.
+
+**Mosse.** Un nemico con più di un attacco le ha in `EnemyData.moves` (`EnemyMoveData`, `game/systems/combat/enemy_move_data.gd`), portate avanti da `EnemyMoves`: vicino, cerchio, striscia, ventaglio, freccia, carica, chiamata dei compagni, urlo che li sprona, scarto di lato. Chi non ne ha (lupo, draugr) usa il morso di sempre.
+- **Ogni colpo che si evita solo muovendosi si annuncia a terra almeno 0,7 s prima** (`Telegraph`), e il danno arriva solo a chi sta dentro la forma quando scade: chi si vede fuori è fuori. Annunciato il colpo, la direzione non cambia più. Rosso = danno, ghiaccio = danno e rallenta.
+- Fermato (`hold`: Urlo, Radici) o abbattuto, il colpo annunciato non arriva.
+- I re e i capi cambiano fase a una quota di vita (`phases`): ritmo più svelto (`phase_pace`) e una mossa in più, fatta vedere subito. **Mai più danno.** Se il PG scappa tornano a vita piena e alla prima fase.
+- Dopo un colpo pesante resta scoperto (`recover`): è il momento per colpirlo.
+
+| Nemico | Dove | Vita | Colpi per abbatterlo (con) | Un colpo toglie | Cosa sa fare |
+|---|---|---|---|---|---|
+| Capobranco, forte | verde | 300 | 7 (spada d'acciaio) | 16 · balzo 24% | balzo annunciato; ferito chiama un lupo, una volta |
+| Draugr con l'ascia, forte | verde | 360 | 8 | 19 · schianto 25% | cerchio largo |
+| Predone | arancione | 210 | 4 (spada del guardiano) | 13% | due fendenti di fila, scarto di lato quando lo stai colpendo |
+| Arciere | arancione | 160 | 3 | 13% | tiene 5–9 m, linea di mira 0,95 s prima della freccia, scappa se gli vai addosso |
+| Orso | arancione | 320 | 5 | 17 · carica 23% | carica dritta, schianto |
+| Capo dei predoni, forte | arancione | 560 | 9 | 21 · carica 25% | sprona gli altri, carica; sotto il 55% schianta |
+| Lupo del gelo | rosso | 260 | 3 (spada runica) | 12% | il morso rallenta 1,5 s |
+| Draugr di brina | rosso | 340 | 4 | 12% a pugno · scoppio 20% | attorno a lui si va piano; dove cade scoppia dopo 1,2 s |
+| Guardiano caduto | rosso | 300 | 3 | 16% | lo scudo ferma il 70% da davanti: si colpisce di lato o dopo il suo colpo |
+| Capitano della guardia, forte | rosso | 800 | 8 | 22 · fendente 24% | striscia lunga; sotto metà vita cerchio di gelo |
+| Vemund il Cacciatore | tumulo verde | 1250 | ~28 (acciaio) | 18 · 27% | cariche (tre di fila nella fase 2), schianto, corno che chiama i lupi |
+| Ketill il Fabbro | tumulo arancione | 2500 | ~37 (guardiano) | 19 · 29% | fiammata, braci che restano a terra, doppio schianto |
+| Skarde il Gelido | tumulo rosso | 3800 | ~38 (runica) | 17 · 29% | lama di ghiaccio che resta, gelo sotto i piedi, anello; nella fase 2 chiama due draugr di brina |
+| Il Senza Nome | tumulo senza nome | 5600 | ~56 (runica) | 15 · 28% | ha in mano **la tua arma**, scarta i tuoi colpi e canta uno dei tuoi galdr; tre fasi |
+
+I colpi sono con l'arma del gradino, la quota di vita con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, borchiato liv. 12, guardiano liv. 18, custode liv. 21–25). Bottino a colpo d'occhio: verde 40–47 s di lavoro, arancione 70–80, rosso 145–160, forti il triplo (`docs/balance.md`). I `.tres` stanno in `data/enemies/`, le scene in `game/world/enemies/`.
+
+**Il portasigillo** (`game/world/enemies/seal_bearer.gd`): dalla seconda uscita in un anello uno dei nemici lontani (≥ 28 m dall'arrivo) lascia il posto al più forte della sua gente, con una guardia accanto (due nelle terre rosse). Segno del sigillo sulla minimappa e chiarore ghiaccio ai piedi. Quanti nemici ci sono in tutto non cambia. Abbattuto: `Progress.add_seal(anello)` e avviso «Sigillo 2/3»; non passa dal bottino e non si perde morendo.
+
+**Un corpo solo per gli umani** (`HumanoidModel`): predoni, guardie e il Senza Nome sono il corpo del PG con i suoi vestiti e le sue armi, tinti (`wear_tint`), in mano destra l'arma, nella sinistra arco o scudo (`off_hand`). Al massimo quattro insieme in una zona.
+
+**Per aggiungerne uno**: `.tres` con vita, mosse e bottino; scena che eredita da quella più vicina (`draugr.tscn`, `raider.tscn`, `wolf.tscn`, `lord.tscn`); il nome in `tools/godot/test_enemies.gd`. Le mosse si provano con `test_moves.gd`, il sigillo con `test_seal_bearer.gd`.
+
 ## Da decidere
 
 - Statistiche di sopravvivenza: fame, sete, freddo, stamina? Quali e quanto pesano?
