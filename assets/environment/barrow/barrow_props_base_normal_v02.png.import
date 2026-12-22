@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://db3sx41y54fq2"
-path.s3tc="res://.godot/imported/barrow_stone_base_normal_v01.png-6b8e0b8c326ecdb10617923fa178fa6a.s3tc.ctex"
-path.etc2="res://.godot/imported/barrow_stone_base_normal_v01.png-6b8e0b8c326ecdb10617923fa178fa6a.etc2.ctex"
+uid="uid://crcrb2eupdg7u"
+path.s3tc="res://.godot/imported/barrow_props_base_normal_v02.png-e812e43720659a7548230aebb2fe1ee2.s3tc.ctex"
+path.etc2="res://.godot/imported/barrow_props_base_normal_v02.png-e812e43720659a7548230aebb2fe1ee2.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/environment/barrow/barrow_stone_base_normal_v01.png"
-dest_files=["res://.godot/imported/barrow_stone_base_normal_v01.png-6b8e0b8c326ecdb10617923fa178fa6a.s3tc.ctex", "res://.godot/imported/barrow_stone_base_normal_v01.png-6b8e0b8c326ecdb10617923fa178fa6a.etc2.ctex"]
+source_file="res://assets/environment/barrow/barrow_props_base_normal_v02.png"
+dest_files=["res://.godot/imported/barrow_props_base_normal_v02.png-e812e43720659a7548230aebb2fe1ee2.s3tc.ctex", "res://.godot/imported/barrow_props_base_normal_v02.png-e812e43720659a7548230aebb2fe1ee2.etc2.ctex"]
 
 [params]
 

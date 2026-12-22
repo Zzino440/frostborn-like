@@ -14,7 +14,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var asked := {layout = "", out = "user://kit.png", glb = "assets/environment/barrow/barrow_kit_model_v02.glb", place = "hunter", at = "0,0", distance = "12.5", player = ""}
+	var asked := {layout = "", out = "user://kit.png", glb = "assets/environment/barrow/barrow_kit_model_v03.glb", place = "hunter", at = "0,0", distance = "12.5", player = ""}
 	for arg in OS.get_cmdline_user_args():
 		var pair := arg.trim_prefix("--").split("=")
 		asked[pair[0]] = pair[1]

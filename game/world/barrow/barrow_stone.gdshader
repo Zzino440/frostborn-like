@@ -17,12 +17,15 @@ uniform sampler2D stone_normal : hint_normal, filter_linear_mipmap, repeat_enabl
 uniform sampler2D mist_tex : filter_linear_mipmap, repeat_enable, hint_default_black;       // R, G: due nuvole diverse
 uniform sampler2D light_map : filter_linear, repeat_disable, hint_default_white;   // R luce a terra, G sul muro, B contatto, A quanto si vede
 uniform sampler2D way_map : filter_linear, repeat_disable, hint_default_black;     // RG verso del fuoco (XZ), B luna (sotto zero: lumini), A umido
+uniform sampler2D ground_tex : source_color, filter_linear_mipmap, repeat_enable;           // terra e ghiaia delle terre (tools/barrow_ground_tex.py)
 uniform vec4 map_rect = vec4(0.0, 0.0, 1.0, 1.0);      // angolo e 1/misura (mondo XZ)
 uniform float tile = 0.42;
-uniform vec3 tint_a : source_color = vec3(0.40, 0.42, 0.44);
-uniform vec3 tint_b : source_color = vec3(0.57, 0.55, 0.52);
-uniform vec3 earth_color : source_color = vec3(0.20, 0.165, 0.13);
+uniform float ground_tile = 0.3;
+uniform vec3 tint_a : source_color = vec3(0.47, 0.475, 0.475);        // stretti: fra un blocco e l'altro il valore cambia poco, come sui massi
+uniform vec3 tint_b : source_color = vec3(0.525, 0.52, 0.50);
+uniform vec3 earth_color = vec3(1.0);                  // tinta della terra: moltiplica la texture
 uniform vec3 rock_color : source_color = vec3(0.40, 0.36, 0.32);       // la roccia in cui è scavata la stanza
+uniform bool bare = false;                             // modello del gioco senza colori nei vertici (il baule): vale tutto in luce
 uniform bool atlas = false;                            // arredi: UV sull'atlante (barrow_props_*), e B è brace invece che terra
 uniform bool charred = false;                          // torcia: la brace è legna annerita con le crepe accese
 uniform float gloss = 0.0;                             // ferro: riflette anche asciutto
@@ -65,6 +68,9 @@ varying vec2 v_gone;                // x quanto si è dissolto, y sotto quale al
 varying vec3 v_top;                // x buio in cima ai muri, y contatto in basso, z 1 = carbone di un braciere
 
 void vertex() {
+	if (bare) {
+		COLOR = vec4(1.0, 0.5, 0.0, 0.5);
+	}
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float cuts = abs(COLOR.a - 0.5) > 0.25 ? 1.0 : 0.0;
@@ -147,19 +153,25 @@ void fragment() {
 	vec4 lamp = texture(light_map, v_map);
 	vec4 way = texture(way_map, v_map);
 	float up = max(v_normal.y, 0.0);
-	float grain = stone.a - 0.5;
+	float grain = bare ? 0.0 : stone.a - 0.5;
+	// terra e ghiaia: salgono sull'orlo delle lastre sfrangiate dalla trama, mai con un taglio netto
+	float soil = atlas ? v_mix.x : smoothstep(0.38, 0.62, max(COLOR.b, max(UV.y, v_mix.x)) - grain * 0.9);
 
 	// umido: macchie grandi, più scure e più lisce; il pavimento smette di essere la stessa lastra ripetuta
 	float still = atlas ? smoothstep(0.975, 0.995, v_normal.y) * (1.0 - smoothstep(0.02, 0.04, v_world.y)) : 0.0;      // acqua ferma
 	float wet = damp * smoothstep(0.62 - damp * 0.35, 0.78 - damp * 0.35, way.a - grain * 0.35) * (0.35 + 0.65 * up);
 	wet = max(wet, still);
-	vec3 n = normalize(v_normal + (tangent * bump.x + binormal * bump.y) * (0.9 - wet * 0.65));
-	vec3 color = stone.rgb * mix(tint_a, tint_b, COLOR.g) * (atlas ? 2.0 : mix(1.45, 2.1, way.a));
-	float soil = atlas ? v_mix.x : smoothstep(0.35, 0.75, max(COLOR.b, max(UV.y, v_mix.x)) - grain * 0.6);
-	color = mix(color, mix(earth_color, rock_color, max(UV.y, v_mix.x) * (atlas ? 0.0 : 1.0)) * (0.45 + stone.a * 1.0), soil);
-	float coat = cover * (atlas ? 0.35 : 1.0) * smoothstep(0.35, 0.8, (1.0 - way.a) * 0.75 + up * 0.25 + (1.0 - lamp.b) * 0.5 + grain * 0.6) * (1.0 - soil * 0.5);
+	vec3 n = normalize(v_normal + (tangent * bump.x + binormal * bump.y) * (0.9 - wet * 0.65) * (atlas ? 1.0 : 1.0 - soil * 0.7));
+	vec3 color = stone.rgb * mix(tint_a, tint_b, COLOR.g) * (atlas ? 2.0 : mix(1.65, 1.95, way.a));
+	if (atlas) {
+		color = mix(color, vec3(0.033, 0.023, 0.015) * (0.95 + grain), soil);
+	} else {
+		vec3 ground = texture(ground_tex, (an.y > 0.5 ? v_world.xz : uv) * ground_tile).rgb * earth_color;
+		color = mix(color, mix(ground, rock_color * (0.45 + stone.a), max(UV.y, v_mix.x)), soil);
+	}
+	float coat = cover * (atlas ? 0.35 : 1.0) * smoothstep(0.5, 0.74, (1.0 - way.a) * 0.75 + up * 0.2 + (1.0 - lamp.b) * 0.45 + COLOR.b * (atlas ? 0.0 : 0.12) - grain * 0.75) * (1.0 - soil * 0.5);       // nelle crepe e nei giunti prima che sulle facce
 	color = mix(color, cover_color * (0.6 + stone.a * 0.8), coat);
-	color *= 1.0 - wet * 0.5;
+	color *= 1.0 - wet * 0.3;
 	color = mix(color, vec3(0.03, 0.026, 0.024) * (0.5 + stone.a), v_top.z);      // carbone, finché non brucia
 
 	// luce: le torce cotte, l'alone del PG, il freddo che scende dalle crepe
@@ -182,7 +194,7 @@ void fragment() {
 	vec3 middle = normalize(dir + normalize(v_view));
 	float shine = max(dot(n, middle), 0.0);
 	shine *= shine; shine *= shine; shine *= shine; shine *= shine;       // ^16
-	shown += (warm + v_light * 0.6 + other * 0.6) * (shine * (wet * 0.9 * (1.0 - still * 0.75) + gloss + coat * glitter * 0.5) * dark);
+	shown += (warm + v_light * 0.6 + other * 0.6) * (shine * (wet * mix(0.12, 0.225, still) + gloss + coat * glitter * 0.5) * dark);
 	if (glitter > 0.0) {                                                  // brina: puntini che si accendono camminando
 		vec2 cell = floor(uv * 90.0);
 		float spark = fract(sin(dot(cell, vec2(127.1, 311.7)) + dot(v_view.xz, vec2(0.9, 0.7)) * 0.35) * 437.585);

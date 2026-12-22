@@ -27,7 +27,7 @@ def frame(name="door_frame", carved=True):
         p.rock((side * 1.35, 0.06, split / 2 + 0.15), (0.63, 0.86, split + 0.06), cuts=2, rough=0.045, square=0.9, tint=0.72)
         p.rock((side * 1.345, 0.07, (split + 2.34) / 2 + 0.08), (0.62, 0.82, 2.3 - split + 0.02), cuts=2, rough=0.045, square=0.9, tint=0.55)
         if carved:
-            p.block((side * 1.33, -0.365, 1.27), (0.4, 0.12, 1.62), tint=0.9, bevel=0.035, jitter=0.008, keep=SEEN, light=0.55)
+            p.block((side * 1.33, -0.365, 1.27), (0.4, 0.12, 1.62), tint=0.9, bevel=0.035, jitter=0.008, keep=SEEN, light=0.75)
             braid(p, (side * 1.33, -0.42, 0.52), (side * 1.33, -0.42, 2.02), FRONT, 0.095, 0.085, 0.05, 2.5, plain(1.0, 0.95))
             for x in (-0.17, 0.17):
                 p.ribbon([(side * 1.33 + x, -0.42, 0.47), (side * 1.33 + x, -0.42, 2.07)], 0.045, 0.035, FRONT, plain(1.0, 0.9))
@@ -40,7 +40,7 @@ def frame(name="door_frame", carved=True):
         if v.co.z > 2.6:
             v.co.z += 0.2 * max(0.0, 1 - abs(v.co.x) / 1.5)
         v.co.z = max(v.co.z, 2.315)
-    p.block((0, -0.37, 2.62), (3.1, 0.14, 0.46), tint=0.9, bevel=0.04, jitter=0.008, keep=SEEN, light=0.55, cut=over)
+    p.block((0, -0.37, 2.62), (3.1, 0.14, 0.46), tint=0.9, bevel=0.04, jitter=0.008, keep=SEEN, light=0.75, cut=over)
     if carved:
         for side in (-1, 1):
             braid(p, (side * 0.3, -0.435, 2.62), (side * 1.48, -0.435, 2.62), FRONT, 0.115, 0.095, 0.055, 2.0, plain(1.0, 0.98), cut=over)
@@ -60,7 +60,7 @@ def frame(name="door_frame", carved=True):
     # pietre che chiudono sopra e ai lati, contro il muro
     for x, y, z, s in ((-1.52, 0.18, 2.98, 0.52), (-0.98, 0.3, 3.06, 0.42), (1.02, 0.26, 3.04, 0.5), (1.55, 0.2, 2.96, 0.44), (0.42, 0.42, 3.1, 0.36), (-0.4, 0.44, 3.08, 0.4)):
         p.rock((x, y, z), (s, s * 0.85, s * 0.6), cuts=1, rough=0.1, rot=rng.uniform(0, 3), cut=over, light=0.9)
-    return p.done()
+    return p.done(shade=0.9, reach=0.45)
 
 
 def scroll(p, start, direction, curl, size, value, y, out):

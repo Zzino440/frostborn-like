@@ -4,7 +4,7 @@ class_name BarrowKit
 
 ## Il kit, poi i pezzi che hanno un modello loro: a pari nome vale l'ultimo.
 const MODELS: Array[PackedScene] = [
-	preload("res://assets/environment/barrow/barrow_kit_model_v02.glb"),
+	preload("res://assets/environment/barrow/barrow_kit_model_v03.glb"),
 	preload("res://assets/environment/barrow/barrow_torch_base_model_v01.glb"),
 	preload("res://assets/environment/barrow/barrow_statue_base_model_v01.glb"),
 ]
@@ -12,6 +12,7 @@ const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")      
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
 const IRON := preload("res://game/world/barrow/barrow_iron_material.tres")
 const TORCH := preload("res://game/world/barrow/barrow_torch_material.tres")    ## la torcia al muro: ferro e legna, texture sua
+const CHEST := preload("res://game/world/barrow/barrow_chest_material.tres")    ## il baule del gioco, letto dalle stesse torce
 const CLAY := preload("res://game/world/barrow/barrow_clay_material.tres")
 const SIGN_SHADER := preload("res://game/world/barrow/barrow_sign.gdshader")
 const BAND := preload("res://assets/environment/barrow/barrow_band_v01.png")
@@ -83,7 +84,7 @@ static func piece(name: String, material: Material = null) -> MeshInstance3D:
 ## I materiali che leggono la luce del tumulo.
 static func lit() -> Array[ShaderMaterial]:
 	if _lit.is_empty():
-		_lit = [STONE, IRON, CLAY, PROP, TORCH]
+		_lit = [STONE, IRON, CLAY, PROP, TORCH, CHEST]
 	return _lit
 
 
@@ -109,6 +110,7 @@ static func dress(data: BarrowData) -> void:
 	torch = data.torch if data.torch.a > 0.0 else data.fire
 	STONE.set_shader_parameter(&"tint_a", data.stone_dark)
 	STONE.set_shader_parameter(&"tint_b", data.stone_light)
+	STONE.set_shader_parameter(&"earth_color", Vector3(data.earth.r, data.earth.g, data.earth.b))
 	for material in lit():
 		material.set_shader_parameter(&"mist_tex", MIST)
 		material.set_shader_parameter(&"torch_color", torch)
@@ -122,6 +124,13 @@ static func dress(data: BarrowData) -> void:
 		material.set_shader_parameter(&"cover_color", data.cover_color)
 		material.set_shader_parameter(&"cover", data.cover)
 		material.set_shader_parameter(&"glitter", data.glitter)
+
+
+## Il baule del gioco dentro un tumulo: stesso modello e stesse texture, ma legge le torce cotte come la pietra attorno.
+static func dress_chest(chest: Node3D) -> void:
+	for node: MeshInstance3D in chest.get_node(^"Model").find_children("*", "MeshInstance3D", true, false):
+		node.set_surface_override_material(0, CHEST)       # l'altra superficie è il fondo buio, resta com'è
+		node.layers = 2
 
 
 ## Luce vera, spenta e senza ombre, per chi cammina e per i bauli: la pietra (livello 2) ha già la sua nello shader.

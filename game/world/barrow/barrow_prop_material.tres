@@ -1,8 +1,8 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://game/world/barrow/barrow_stone.gdshader" id="1"]
-[ext_resource type="Texture2D" path="res://assets/environment/barrow/barrow_props_base_albedo_height_v01.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/environment/barrow/barrow_props_base_normal_v01.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/environment/barrow/barrow_props_base_albedo_height_v02.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/barrow/barrow_props_base_normal_v02.png" id="3"]
 
 [resource]
 render_priority = 0

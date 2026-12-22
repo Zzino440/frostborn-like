@@ -97,7 +97,8 @@ def fire():
         p = Piece(f"urn_{k}", 0.5)
         top = prof[-2][1]
         belly = max(r for r, z in prof)
-        p.lathe(prof[1:], 12, lambda c, n, t=top: ((0.12 if math.hypot(c.x, c.y) < 0.13 and c.z > t * 0.75 else 1.0),
+        mouth, deep = prof[-1]                       # il fondo del collo è chiuso e buio: dentro non si vede il pavimento
+        p.lathe((*prof[1:], (0.001, deep - 0.02)), 12, lambda c, n, t=top, m=mouth: ((0.12 if math.hypot(c.x, c.y) < m + 0.01 and c.z > t * 0.6 else 1.0),
                                                             0.6, 0.0))
         for a in (0.4, 0.4 + math.pi) if k != 1 else ():
             h = [Vector((math.cos(a) * r, math.sin(a) * r, z)) for r, z in ((belly * 0.62, top * 0.86), (belly * 1.02, top * 0.84), (belly * 1.05, top * 0.62))]
@@ -111,7 +112,7 @@ def fire():
 
 def traps():
     p = Piece("plate", 0.5, ground=False)            # la lastra che cede: si riconosce, è l'unica squadrata e scolpita
-    p.block((0, 0, 0.0), (1.3, 1.3, 0.12), tint=1.0, bevel=0.05, jitter=0.012, front=UP)
+    p.block((0, 0, 0.0), (1.3, 1.3, 0.12), tint=1.0, bevel=0.05, jitter=0.012, front=UP, deep=0.22)
     for a in range(4):
         m = Matrix.Rotation(math.radians(90 * a), 4, "Z")
         p.ribbon([m @ Vector((-0.5, -0.5, 0.055)), m @ Vector((0, -0.5, 0.055)), m @ Vector((0.5, -0.5, 0.055))], 0.05, 0.022, UP, plain(1.0, 1.0))

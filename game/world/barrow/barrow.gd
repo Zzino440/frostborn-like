@@ -509,6 +509,7 @@ func _chest(room: BarrowRoom, where: Vector3, inside: BarrowSide = null) -> Node
 	var chest: Node3D = CHEST.instantiate()
 	var parent: Node3D = inside if inside else room
 	parent.add_child(chest)
+	BarrowKit.dress_chest(chest)
 	chest.position = where
 	chest.fill(inside.bounty if inside else _leftover if _leftover else _chest_loot())
 	if not inside:
