@@ -71,12 +71,27 @@ func _ready() -> void:
 func hit(from := Vector3.ZERO) -> int:
 	var got := super.hit(from)
 	if got > 0 and not _run.is_empty():  # anche all'ultimo colpo: la roccia sparisce, le schegge dei gruppi rimasti partono
-		var take := ceili(float(_run.size()) / float(hits + 1))  # sparisce una parte, l'ultimo colpo toglie il resto
-		for i in _run.slice(_run.size() - take):
+		for i in _lose_clusters():
 			_ore_fx(_points[i])
-		_run.resize(_run.size() - take)
 		_build()
 	return got
+
+
+## Già colpita: senza i gruppi che quei colpi avevano tolto.
+func restore_hits(left: int) -> void:
+	for i in hits - clampi(left, 1, hits):   # uno alla volta, come quando li ha presi
+		hits -= 1
+		_lose_clusters()
+	if _clusters:
+		_build()
+
+
+## Toglie i gruppi che se ne vanno col colpo appena contato (una parte; l'ultimo colpo il resto): restituisce i loro punti.
+func _lose_clusters() -> Array[int]:
+	var keep := _run.size() - ceili(float(_run.size()) / float(hits + 1))
+	var lost := _run.slice(keep)
+	_run.resize(keep)
+	return lost
 
 
 ## Schegge del minerale dal punto del gruppo che sparisce, verso fuori dalla roccia (-z della scena = asse del punto).

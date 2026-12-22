@@ -4,7 +4,7 @@ extends Node3D
 ## Non contiene il personaggio: lo porta main, che resta lo stesso da una mappa all'altra.
 ## Mappa persistente (la base): quello che si taglia o si raccoglie non torna. Lo stato di ogni ResourceNode sotto
 ## `Props` si salva in SaveGame (`world.<map_id>`), con chiave la posizione "x,z" (regge ai rinomini del bake):
-## niente = intatto, "cut" = resta il ceppo, "gone" = tolto. I colpi a metà non si salvano (torna intero).
+## niente = intatto, "3" = colpito, gli restano 3 colpi, "cut" = resta il ceppo, "gone" = tolto.
 ## Costruendo sopra un ceppo o un raccoglibile del recinto, quello sparisce per sempre (BasePlot.place → clear).
 ## Nemici sotto `Enemies` (Enemy): stato nella parte `enemies` (chiave "x,z" del punto di partenza): niente = vivo,
 ## {corpse: [x, z, yaw], loot: [[path, quantità], …]} = cadavere col bottino rimasto, "gone" = sparito.
@@ -144,6 +144,10 @@ func _restore(saved: Dictionary) -> void:
 			_state[key] = "gone"
 			node.queue_free()
 		else:
+			if was.is_valid_int():
+				_state[key] = was
+				node.restore_hits(int(was))
+			node.struck.connect(_on_struck.bind(key))
 			node.depleted.connect(_on_depleted.bind(key))
 	_restore_enemies(saved.get("enemies", {}))
 	_clear_under_pieces()
@@ -197,6 +201,11 @@ func _clear_under_pieces() -> void:
 			node.queue_free()
 		elif near.has_point(Vector2(node.global_position.x, node.global_position.z)):
 			_in_plot.append(node)
+
+
+func _on_struck(hits_left: int, key: String) -> void:
+	_state[key] = str(hits_left)
+	SaveGame.save_soon()
 
 
 func _on_depleted(stump: Node3D, key: String) -> void:

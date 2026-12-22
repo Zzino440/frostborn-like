@@ -38,6 +38,8 @@ var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_
 ## Pannelli che coprono lo schermo (il mondo 3D sotto si ferma) e tutti i pannelli, uno solo aperto alla volta.
 @onready var _screens: Array[Control] = _with_new_panels([_inventory, _crafting, _settings, _loot, _station])
 @onready var _panels: Array[Control] = _screens + ([_build, _cheat] as Array[Control])
+## Finestre dentro un pannello: conferma di distruzione, elenco delle ricette.
+@onready var _dialogs: Array[Control] = [_inventory.get_node(^"%DestroyDialog"), _station.get_node(^"%RecipeList")]
 
 
 func _ready() -> void:
@@ -85,6 +87,16 @@ func close_panels() -> bool:
 	for panel in _panels:
 		panel.hide()
 	return open
+
+
+## Indietro del telefono (main) ed Esc: chiude solo la finestra più in alto, prima quella dentro un pannello e poi il pannello;
+## vero se c'era qualcosa.
+func close_top_panel() -> bool:
+	for window: Control in _dialogs + _panels:
+		if window.is_visible_in_tree():
+			window.hide()
+			return true
+	return false
 
 
 func bind(player: Node) -> void:
@@ -163,7 +175,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if OS.is_debug_build():
 				_toggle(_cheat, not _cheat.visible)
 		KEY_ESCAPE:
-			if not close_panels():
+			if not close_top_panel():
 				_toggle(_settings, true)
 		KEY_0:
 			_player.hold_item(null)
