@@ -1,33 +1,248 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
-[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
-[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
-[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="d0"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="r1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/heavy_swing.tres" id="r5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/steel_hit.tres" id="r6"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blade_swing.tres" id="r7"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r8"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_alert.tres" id="r9"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_ground.tres" id="r10"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_ice.tscn" id="r11"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_roar.tres" id="r12"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_burst.tres" id="r13"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_shout.tres" id="r14"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_fire.tscn" id="r15"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/fire_burst.tres" id="r16"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_crack.tres" id="r17"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/war_horn.tres" id="r18"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf_frost.tscn" id="r19"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_howl.tres" id="r20"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="r21"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="r22"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_hurt.tres" id="r23"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_death.tres" id="r24"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/enemy_steps_heavy.tres" id="r25"]
 
 [sub_resource type="Resource" id="blow"]
-script = ExtResource("2")
-damage = 95.0
-reach = 2.4
-arc_deg = 90.0
+script = ExtResource("r2")
+damage = 68.0
+reach = 2.7
+arc_deg = 100.0
 lunge = 0.0
 hitstop = 0.0
 
+[sub_resource type="Resource" id="m_chain"]
+script = ExtResource("r4")
+id = &"chain"
+windup = 0.76
+recover = 0.9
+damage = 68.0
+reach = 2.7
+arc_deg = 100.0
+warning = 0.7
+count = 2
+every = 1.05
+icy = true
+distance = Vector2(0.0, 2.3)
+weight = 1.6
+sound = ExtResource("r5")
+impact_sound = ExtResource("r6")
+
+[sub_resource type="Resource" id="m_side_step"]
+script = ExtResource("r4")
+id = &"side_step"
+shape = 8
+clip_name = &"run"
+windup = 0.03
+recover = 0.05
+reach = 2.6
+speed = 9.0
+distance = Vector2(0.0, 3.2)
+recharge = 3.5
+on_threat = true
+sound = ExtResource("r7")
+
+[sub_resource type="Resource" id="m_cleave"]
+script = ExtResource("r4")
+id = &"cleave"
+shape = 2
+windup = 0.76
+recover = 1.0
+damage = 108.0
+reach = 7.5
+width = 1.9
+warning = 0.95
+icy = true
+fx = ExtResource("r8")
+distance = Vector2(1.0, 7.0)
+recharge = 5.0
+sound = ExtResource("r9")
+impact_sound = ExtResource("r10")
+
+[sub_resource type="Resource" id="m_dash"]
+script = ExtResource("r4")
+id = &"dash"
+shape = 5
+clip_name = &"idle"
+windup = 0.85
+recover = 1.1
+damage = 108.0
+reach = 9.0
+width = 1.8
+warning = 0.85
+count = 2
+every = 1.6
+icy = true
+speed = 15.0
+distance = Vector2(2.5, 9.0)
+recharge = 7.0
+phase = 2
+sound = ExtResource("r9")
+impact_sound = ExtResource("r6")
+
+[sub_resource type="Resource" id="m_ring"]
+script = ExtResource("r4")
+id = &"ring"
+shape = 1
+windup = 0.76
+recover = 1.1
+damage = 108.0
+reach = 4.2
+warning = 1.1
+slow = 0.35
+slow_time = 2.0
+icy = true
+fx = ExtResource("r11")
+distance = Vector2(0.0, 4.0)
+recharge = 7.0
+phase = 3
+sound = ExtResource("r12")
+impact_sound = ExtResource("r13")
+
+[sub_resource type="Resource" id="m_song_flame"]
+script = ExtResource("r4")
+id = &"song_flame"
+shape = 3
+clip = ExtResource("r14")
+windup = 0.8
+recover = 1.1
+damage = 90.0
+reach = 5.5
+arc_deg = 80.0
+warning = 1.05
+fx = ExtResource("r15")
+distance = Vector2(0.0, 5.0)
+recharge = 9.0
+song = &"galdr_flame"
+sound = ExtResource("r12")
+impact_sound = ExtResource("r16")
+
+[sub_resource type="Resource" id="m_song_lightning"]
+script = ExtResource("r4")
+id = &"song_lightning"
+shape = 1
+clip = ExtResource("r14")
+windup = 0.8
+recover = 1.0
+damage = 80.0
+reach = 1.5
+warning = 0.95
+at_player = true
+scatter = 0.5
+count = 3
+every = 0.6
+icy = true
+fx = ExtResource("r11")
+distance = Vector2(1.5, 16.0)
+recharge = 9.0
+song = &"galdr_lightning"
+sound = ExtResource("r12")
+impact_sound = ExtResource("r17")
+
+[sub_resource type="Resource" id="m_song_roots"]
+script = ExtResource("r4")
+id = &"song_roots"
+shape = 1
+clip = ExtResource("r14")
+windup = 0.8
+recover = 1.0
+damage = 60.0
+reach = 2.4
+warning = 1.1
+at_player = true
+slow = 0.6
+slow_time = 2.5
+fx = ExtResource("r8")
+distance = Vector2(1.5, 16.0)
+recharge = 9.0
+song = &"galdr_roots"
+sound = ExtResource("r12")
+impact_sound = ExtResource("r10")
+
+[sub_resource type="Resource" id="m_song_shout"]
+script = ExtResource("r4")
+id = &"song_shout"
+shape = 1
+clip = ExtResource("r14")
+windup = 0.8
+recover = 1.0
+damage = 70.0
+reach = 5.0
+warning = 1.0
+slow = 0.5
+slow_time = 2.0
+icy = true
+fx = ExtResource("r11")
+distance = Vector2(0.0, 5.0)
+recharge = 9.0
+song = &"galdr_shout"
+sound = ExtResource("r18")
+impact_sound = ExtResource("r12")
+
+[sub_resource type="Resource" id="m_song_wolf"]
+script = ExtResource("r4")
+id = &"song_wolf"
+shape = 6
+clip = ExtResource("r14")
+windup = 0.8
+recover = 0.9
+count = 1
+distance = Vector2(0.0, 16.0)
+recharge = 20.0
+song = &"galdr_wolf"
+summon = ExtResource("r19")
+summon_max = 1
+sound = ExtResource("r20")
+
 [resource]
-script = ExtResource("1")
+script = ExtResource("r1")
 id = &"enemy_king_nameless"
 display_name = "Il Senza Nome"
 rank = 3
 fame = 1500
 biped = true
-max_health = 3600.0
-bar_height = 2.4
-speed = 3.0
-detect_range = 12.0
-leash_range = 40.0
+max_health = 5600.0
+bar_height = 2.6
+speed = 3.2
+detect_range = 16.0
+leash_range = 60.0
 attack = SubResource("blow")
 attack_interval = 2.4
 windup = 0.76
-drops = Dictionary[ExtResource("6"), int]({
-ExtResource("d0"): 8
+moves = Array[ExtResource("r4")]([SubResource("m_chain"), SubResource("m_side_step"), SubResource("m_cleave"), SubResource("m_dash"), SubResource("m_ring"), SubResource("m_song_flame"), SubResource("m_song_lightning"), SubResource("m_song_roots"), SubResource("m_song_shout"), SubResource("m_song_wolf")])
+phases = PackedFloat32Array(0.66, 0.33)
+phase_pace = 0.8
+drops = Dictionary[ExtResource("r3"), int]({
+ExtResource("r21"): 8,
+ExtResource("r22"): 5
 })
+alert_sound = ExtResource("r12")
+attack_sound = ExtResource("r5")
+bite_hit_sound = ExtResource("r6")
+hit_sound = ExtResource("r23")
+death_sound = ExtResource("r24")
+step_sound = ExtResource("r25")
+phase_sound = ExtResource("r12")

@@ -7,6 +7,7 @@ extends MeshInstance3D
 ##   var warning := Telegraph.cone(map, from, direction, 5.0, 70.0, 0.9) # ventaglio: fiammata
 ##   await warning.landed ; if warning.covers(player.global_position): …
 ## Si piega sul terreno (Terrain3D) quando c'è; al chiuso è piatto. Se chi colpisce muore prima: `cancel()`.
+## Un colpo che lascia il segno (braci, ghiaccio): `keep(secondi)` all'istante del colpo, la forma resta e si vede che brucia.
 
 signal landed                          ## l'istante del colpo
 
@@ -23,6 +24,8 @@ var _size := Vector2.ONE               ## larghezza e lunghezza
 var _half_arc := PI
 var _seconds := 1.0
 var _time := 0.0
+var _keep := 0.0                       ## secondi in cui resta dopo il colpo
+var _fading: Tween
 var _material := ShaderMaterial.new()
 
 
@@ -68,6 +71,18 @@ func covers(point: Vector3) -> bool:
 	return _shape == Shape.CIRCLE or absf(atan2(p.x, p.z)) <= _half_arc
 
 
+## La forma resta a terra altri `seconds` dopo il colpo, poi sfuma: chi ci sta dentro lo dice sempre `covers`.
+func keep(seconds: float) -> void:
+	if _fading:
+		_fading.kill()                     # il colpo è già arrivato in questo passo: stava sfumando
+		_material.set_shader_parameter(&"fade", 1.0)
+	_keep = seconds
+	_time = 0.0
+	_material.set_shader_parameter(&"stays", 1.0)
+	_material.set_shader_parameter(&"progress", 1.0)
+	set_process(true)
+
+
 ## Chi stava per colpire è morto o fermo: l'avviso sparisce senza colpo.
 func cancel() -> void:
 	set_process(false)
@@ -76,6 +91,11 @@ func cancel() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _keep > 0.0:
+		if _time >= _keep:
+			set_process(false)
+			_vanish()
+		return
 	_material.set_shader_parameter(&"progress", minf(_time / _seconds, 1.0))
 	if _time >= _seconds:
 		set_process(false)
@@ -84,9 +104,9 @@ func _process(delta: float) -> void:
 
 
 func _vanish() -> void:
-	var tween := create_tween()
-	tween.tween_property(_material, ^"shader_parameter/fade", 0.0, FADE)
-	tween.tween_callback(queue_free)
+	_fading = create_tween()
+	_fading.tween_property(_material, ^"shader_parameter/fade", 0.0, FADE)
+	_fading.tween_callback(queue_free)
 
 
 ## Griglia piegata sul terreno: ogni vertice prende l'altezza che ha sotto.

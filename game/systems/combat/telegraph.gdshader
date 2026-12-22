@@ -7,6 +7,7 @@ uniform int shape = 0;                 // 0 cerchio, 1 linea, 2 cono
 uniform vec4 color : source_color = vec4(0.95, 0.42, 0.28, 1.0);
 uniform float progress = 0.0;          // 0 → 1 = arriva il colpo
 uniform float fade = 1.0;
+uniform float stays = 0.0;             // 1 = colpo già arrivato, la forma resta a terra e pulsa (braci, ghiaccio)
 uniform float half_arc = 0.6;          // cono: mezzo angolo in radianti
 uniform vec2 size = vec2(3.0, 3.0);    // metri: larghezza e lunghezza del disegno
 uniform float depth_bias = 0.35;       // come l'anello del bersaglio: i piccoli rilievi non lo tagliano
@@ -40,5 +41,12 @@ void fragment() {
 	float glow = inside * exp(-max(edge, 0.0) * 5.0) * 0.35;
 	float fill = inside * (1.0 - smoothstep(progress - 0.02, progress + 0.005, reach));
 	ALBEDO = color.rgb * (0.85 + 0.35 * rim);
-	ALPHA = color.a * fade * clamp(0.13 * inside + 0.24 * fill + 0.7 * rim + glow, 0.0, 0.92);
+	float body = 0.13 * inside + 0.24 * fill + 0.7 * rim + glow;
+	if (stays > 0.5) {   // macchie che si muovono piano, bordo più tenue: non sta per arrivare niente, è la terra che brucia
+		vec2 m = (UV - 0.5) * size;
+		float spots = sin(m.x * 5.1 + TIME * 1.7) * sin(m.y * 4.3 - TIME * 1.3) + 0.5 * sin((m.x + m.y) * 7.7 + TIME * 2.6);
+		body = inside * (0.3 + 0.16 * spots) + 0.3 * rim + glow;
+		ALBEDO *= 1.0 + 0.45 * max(spots, 0.0);
+	}
+	ALPHA = color.a * fade * clamp(body, 0.0, 0.92);
 }

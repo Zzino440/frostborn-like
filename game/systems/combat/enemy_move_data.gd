@@ -1,0 +1,60 @@
+class_name EnemyMoveData
+extends Resource
+## Una mossa di un nemico (EnemyData.moves, docs/gameplay.md → «Nemici: gradini»): il gesto, il colpo con la sua forma,
+## l'avviso a terra e quando la usa. La esegue EnemyMoves.
+## Una mossa pesante ha `warning` > 0: la forma si disegna a terra (Telegraph), chi colpisce non si gira più e all'istante
+## del colpo prende solo chi ci sta dentro. Senza avviso il colpo si legge dal gesto (il vecchio morso).
+
+## MELEE ventaglio davanti · CIRCLE cerchio attorno a sé o sotto il PG · LINE striscia · CONE ventaglio lungo · PROJECTILE
+## freccia lungo la linea di mira · CHARGE si butta lungo la striscia · SUMMON chiama compagni · RALLY sprona i vicini ·
+## STEP scarto di lato. In coda: i .tres salvano il numero.
+enum Shape { MELEE, CIRCLE, LINE, CONE, PROJECTILE, CHARGE, SUMMON, RALLY, STEP }
+
+@export var id := &""
+@export var shape := Shape.MELEE
+@export_group("Gesto")
+@export var clip: Animation            ## clip del gesto; null = quella col nome qui sotto
+@export var clip_name := &"enemy/attack"   ## clip che il modello ha già (`wolf_idle1`: l'ululato)
+@export var windup := 0.4              ## secondi della clip all'impatto: con un avviso la clip va più piano (o più svelta) e ci arriva insieme
+@export var one_gesture := false       ## i colpi di `count` stanno tutti nella stessa clip (pugno destro e sinistro): non riparte
+@export var recover := 0.7             ## secondi in cui resta scoperto dopo l'ultimo colpo: è il momento per colpirlo
+@export_group("Colpo")
+@export var damage := 10.0
+@export var reach := 1.8               ## metri: ventaglio e cono, raggio del cerchio, lunghezza di striscia, carica e volo della freccia, scarto
+@export var width := 1.4               ## metri: larghezza di striscia e carica
+@export var arc_deg := 90.0            ## gradi: ventaglio e cono
+@export var warning := 0.0             ## secondi di avviso a terra (0 = nessuno; almeno 0,7 se si evita solo muovendosi)
+@export var ahead := 0.0               ## CIRCLE: metri davanti a chi colpisce (schiacciata) invece che attorno
+@export var at_player := false         ## CIRCLE: sotto i piedi del PG invece che attorno a chi colpisce
+@export var scatter := 0.0             ## CIRCLE sotto il PG: metri di scarto a caso (braci lanciate attorno)
+@export var count := 1                 ## quanti di fila: fendenti, cariche, cerchi, compagni chiamati
+@export var every := 0.7               ## secondi tra l'inizio di uno e del successivo
+@export var stays := 0.0               ## secondi in cui la forma resta a terra dopo il colpo (braci, ghiaccio)
+@export var stay_damage := 0.0         ## danno ogni mezzo secondo a chi ci sta dentro
+@export_range(0.0, 0.8) var slow := 0.0   ## quanto toglie al passo di chi prende
+@export var slow_time := 1.5
+@export var icy := false               ## azzurro invece che rosso: ghiaccio e gelo
+@export var speed := 13.0              ## m/s della carica, dello scarto e della freccia
+@export var projectile: PackedScene    ## PROJECTILE: modello della freccia (punta verso −Z)
+@export var fx: PackedScene            ## particelle all'impatto, nel centro della forma
+@export_group("Quando")
+@export var distance := Vector2(0.0, 1.8)   ## la usa col PG fra questi metri
+@export var recharge := 0.0            ## secondi prima di rifarla
+@export var uses := 0                  ## volte a scontro (0 = senza limite)
+@export var phase := 1                 ## dalla fase in poi (EnemyData.phases)
+@export var last_phase := 9            ## e fino a questa
+@export var weight := 1.0              ## quanto spesso la sceglie fra quelle pronte
+@export var song := &""                ## solo se il PG ha questo galdr in una casella: il Senza Nome lo canta contro di lui
+@export var on_threat := false         ## solo quando il PG gli sta tirando un colpo (scarto, parata)
+@export_group("Compagni")
+@export var summon: PackedScene        ## SUMMON: chi arriva
+@export var summon_max := 2            ## vivi insieme al massimo
+@export var haste := 1.35              ## RALLY: passo dei vicini per `slow_time` secondi
+@export_group("Suoni")                 ## bus SFX
+@export var sound: AudioStream         ## all'inizio (avviso a orecchio del colpo pesante)
+@export var impact_sound: AudioStream  ## quando il colpo arriva a terra o prende
+
+
+## Quanto dura l'avvicinamento al colpo: l'avviso, o il gesto se non c'è avviso.
+func lead() -> float:
+	return warning if warning > 0.0 else windup

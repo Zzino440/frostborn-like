@@ -21,6 +21,17 @@ enum Rank { COMMON, ELITE, NAMED, BOSS }   ## comune, forte (anello suo), con un
 @export var more_impacts := PackedFloat32Array()   ## altri impatti nella stessa clip, in secondi dall'inizio (pugni alternati)
 @export var ranged := false            ## tira invece di colpire: `attack.reach` = distanza di tiro
 @export var projectile: PackedScene    ## modello della freccia (punta verso −Z)
+@export_group("Mosse")                 ## docs/gameplay.md → «Nemici: gradini»
+@export var moves: Array[EnemyMoveData] = []   ## vuoto = il solo attacco qui sopra (lupo e draugr)
+@export var keep := Vector2.ZERO       ## distanza che tiene dal PG, da–a in metri (arciere): più vicino scappa, più lontano si avvicina
+@export var phases := PackedFloat32Array()     ## quote di vita (0,5…) sotto cui cambia ritmo e aggiunge mosse (re)
+@export var phase_pace := 0.8          ## a ogni fase le pause tra una mossa e l'altra si accorciano così
+@export_range(0.0, 0.75) var guard := 0.0      ## quota dei colpi che ferma tenendo lo scudo verso il PG; scoperto dopo un suo colpo e di fianco
+@export var guard_arc := 150.0         ## gradi davanti a sé coperti dallo scudo
+@export var aura_radius := 0.0         ## cerchio di freddo che si porta addosso (m, 0 = niente): si vede a terra e dentro si va piano
+@export_range(0.0, 0.8) var aura_slow := 0.25
+@export var death_move: EnemyMoveData  ## cerchio che lascia morendo (draugr di brina: scoppio di gelo)
+@export_group("Bottino")
 @export var drops: Dictionary[ItemData, int] = {}   ## bottino nel cadavere
 @export var chance_drops: Dictionary[ItemData, float] = {}   ## in più nel cadavere, 1 pezzo con questa probabilità (0–1)
 @export_group("Suoni")                 ## bus SFX; docs/gameplay.md → «Suoni del lupo»
@@ -31,4 +42,6 @@ enum Rank { COMMON, ELITE, NAMED, BOSS }   ## comune, forte (anello suo), con un
 @export var death_sound: AudioStream    ## morte, già montata a tempo con la caduta della clip
 @export var step_sound: AudioStream     ## zampe a terra, ai tempi `Enemy.run_step_times` / `walk_step_times`
 @export var idle_sound: AudioStream     ## ogni tanto da fermo, con la clip `Enemy.clip_idle_call` (ululato)
+@export var guard_sound: AudioStream    ## colpo fermato dallo scudo
+@export var phase_sound: AudioStream    ## cambio di fase (re)
 @export var idle_sound_every := Vector2(25.0, 50.0)   ## secondi tra un verso da fermo e l'altro (a caso nell'intervallo)

@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/harvest/hit_fx.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="chip_mat"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="chip_mesh"]
+material = SubResource("chip_mat")
+size = Vector3(0.09, 0.06, 0.075)
+
+[sub_resource type="Gradient" id="chip_colors"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.3, 0.27, 0.22, 1, 0.45, 0.41, 0.35, 1, 0.6, 0.56, 0.5, 1)
+
+[sub_resource type="Curve" id="chip_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.65, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="puff_shape"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.35, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="puff_tex"]
+gradient = SubResource("puff_shape")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="puff_mat"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = SubResource("puff_tex")
+billboard_mode = 3
+billboard_keep_scale = true
+depth_draw_mode = 2
+
+[sub_resource type="QuadMesh" id="puff_mesh"]
+material = SubResource("puff_mat")
+size = Vector2(1, 1)
+
+[sub_resource type="Curve" id="puff_scale"]
+_data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(1, 1.15), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="puff_fade"]
+offsets = PackedFloat32Array(0, 0.333333, 0.666667, 1)
+colors = PackedColorArray(0.62, 0.58, 0.5, 0, 0.62, 0.58, 0.5, 0.5, 0.62, 0.58, 0.5, 0.28, 0.62, 0.58, 0.5, 0)
+
+[node name="BurstFxStone" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Chips" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+emitting = false
+amount = 16
+lifetime = 0.8
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+local_coords = false
+mesh = SubResource("chip_mesh")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 1.1
+emission_ring_inner_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 38
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 2.6
+initial_velocity_max = 4.6
+angular_velocity_min = -540.0
+angular_velocity_max = 540.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.6
+scale_amount_max = 1.7
+scale_amount_curve = SubResource("chip_scale")
+color_initial_ramp = SubResource("chip_colors")
+
+[node name="Puff" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+emitting = false
+amount = 12
+lifetime = 1
+one_shot = true
+explosiveness = 1
+local_coords = false
+mesh = SubResource("puff_mesh")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 1.4
+emission_ring_inner_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 60
+gravity = Vector3(0, 0.3, 0)
+radial_accel_min = 1.5
+radial_accel_max = 3
+initial_velocity_min = 0.4
+initial_velocity_max = 1
+damping_min = 0.6
+damping_max = 1.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("puff_scale")
+color_ramp = SubResource("puff_fade")

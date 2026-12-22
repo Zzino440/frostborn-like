@@ -1,0 +1,4 @@
+Voci e colpi dei nemici, montati da tools/audio/build_enemy_sounds.py (intonazione, strati, inviluppo) dalle registrazioni
+CC0 di questa cartella: wolf/, forge/, crafting/, ambience/, debris_*, hit_pickaxe_stone_rec_*, footstep_gravel_*,
+rock_break_stones_settle. Autori e pagine: LICENSE.txt qui sopra e in wolf/.
+Licenza: Creative Commons 0 (CC0 1.0) - attribuzione non obbligatoria.

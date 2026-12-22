@@ -1,33 +1,150 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
-[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
-[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
-[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="d0"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="r1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_smash_v01.tres" id="r5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/heavy_swing.tres" id="r6"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/steel_hit.tres" id="r7"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_shout.tres" id="r8"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_fire.tscn" id="r9"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_hurt.tres" id="r10"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/fire_burst.tres" id="r11"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_roar.tres" id="r12"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r13"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_ground.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="r16"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_death.tres" id="r17"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/enemy_steps_heavy.tres" id="r18"]
 
 [sub_resource type="Resource" id="blow"]
-script = ExtResource("2")
-damage = 60.0
-reach = 2.6
-arc_deg = 90.0
+script = ExtResource("r2")
+damage = 59.0
+reach = 3.2
+arc_deg = 110.0
 lunge = 0.0
 hitstop = 0.0
 
+[sub_resource type="Resource" id="m_swing"]
+script = ExtResource("r4")
+id = &"swing"
+clip = ExtResource("r5")
+windup = 1.35
+recover = 0.8
+damage = 59.0
+reach = 3.2
+arc_deg = 110.0
+warning = 0.85
+distance = Vector2(0.0, 2.7)
+weight = 1.4
+sound = ExtResource("r6")
+impact_sound = ExtResource("r7")
+
+[sub_resource type="Resource" id="m_flame"]
+script = ExtResource("r4")
+id = &"flame"
+shape = 3
+clip = ExtResource("r8")
+windup = 0.8
+recover = 1.2
+damage = 83.0
+reach = 6.5
+arc_deg = 64.0
+warning = 1.1
+fx = ExtResource("r9")
+distance = Vector2(0.0, 6.0)
+recharge = 6.0
+sound = ExtResource("r10")
+impact_sound = ExtResource("r11")
+
+[sub_resource type="Resource" id="m_embers"]
+script = ExtResource("r4")
+id = &"embers"
+shape = 1
+clip = ExtResource("r8")
+windup = 0.8
+recover = 0.9
+damage = 59.0
+reach = 1.7
+warning = 1.15
+at_player = true
+scatter = 2.4
+count = 3
+every = 0.55
+stays = 4.0
+stay_damage = 16.0
+fx = ExtResource("r9")
+distance = Vector2(2.0, 16.0)
+recharge = 8.0
+sound = ExtResource("r12")
+impact_sound = ExtResource("r11")
+
+[sub_resource type="Resource" id="m_slam"]
+script = ExtResource("r4")
+id = &"slam"
+shape = 1
+clip = ExtResource("r5")
+windup = 1.35
+recover = 1.2
+damage = 83.0
+reach = 3.6
+warning = 1.2
+ahead = 1.0
+fx = ExtResource("r13")
+distance = Vector2(0.0, 4.0)
+recharge = 7.0
+last_phase = 1
+sound = ExtResource("r10")
+impact_sound = ExtResource("r14")
+
+[sub_resource type="Resource" id="m_slams"]
+script = ExtResource("r4")
+id = &"slams"
+shape = 1
+clip = ExtResource("r5")
+windup = 1.35
+recover = 1.3
+damage = 83.0
+reach = 4.0
+warning = 1.1
+ahead = 1.0
+count = 2
+every = 1.35
+fx = ExtResource("r13")
+distance = Vector2(0.0, 4.2)
+recharge = 7.0
+phase = 2
+sound = ExtResource("r12")
+impact_sound = ExtResource("r14")
+
 [resource]
-script = ExtResource("1")
+script = ExtResource("r1")
 id = &"enemy_king_smith"
 display_name = "Ketill il Fabbro"
 rank = 3
 fame = 700
 biped = true
-max_health = 1700.0
-bar_height = 2.9
-speed = 2.6
-detect_range = 12.0
-leash_range = 40.0
+max_health = 2500.0
+bar_height = 3.0
+speed = 2.7
+detect_range = 16.0
+leash_range = 60.0
 attack = SubResource("blow")
-attack_interval = 3.0
-windup = 0.39
-drops = Dictionary[ExtResource("6"), int]({
-ExtResource("d0"): 5
+attack_interval = 2.9
+windup = 1.35
+moves = Array[ExtResource("r4")]([SubResource("m_swing"), SubResource("m_flame"), SubResource("m_embers"), SubResource("m_slam"), SubResource("m_slams")])
+phases = PackedFloat32Array(0.5)
+phase_pace = 0.75
+drops = Dictionary[ExtResource("r3"), int]({
+ExtResource("r15"): 5,
+ExtResource("r16"): 3
 })
+alert_sound = ExtResource("r12")
+attack_sound = ExtResource("r6")
+bite_hit_sound = ExtResource("r7")
+hit_sound = ExtResource("r10")
+death_sound = ExtResource("r17")
+step_sound = ExtResource("r18")
+phase_sound = ExtResource("r12")
