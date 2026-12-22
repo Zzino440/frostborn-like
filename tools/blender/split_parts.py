@@ -10,6 +10,8 @@ Uso (Blender headless), dopo finish_model.py e prima di slim_model.py:
     [--part <Nome>:x0,y0,z0,x1,y1,z1]...          i pezzi tutti dentro la scatola vanno nel nodo <Nome> (vince la prima)
     [--drop x0,y0,z0,x1,y1,z1]...                 i pezzi tutti dentro la scatola si tolgono
     [--shift x0,y0,z0,x1,y1,z1:dx,dy,dz]...       i pezzi tutti dentro la scatola si spostano (metri)
+    [--turn x0,y0,z0,x1,y1,z1:rx,ry,rz]...        il pezzo che riempie la scatola si inclina attorno al centro della sua
+                                                  base (gradi, prima degli spostamenti)
     [--tint x0,y0,z0,x1,y1,z1:r,g,b]...           colore del pezzo che riempie la scatola (non di quelli più piccoli che
                                                   ci stanno dentro) moltiplicato per (r, g, b)
     [--bed <Nome>:x,y,z,raggio,alto,u,v,raggio_uv]...  letto tondo e basso (cenere) aggiunto al nodo, con la texture presa
@@ -26,7 +28,7 @@ import sys
 import bpy
 import bmesh
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 TOLERANCE = 0.002
 
@@ -51,6 +53,7 @@ rest = every("--rest")[0] if every("--rest") else "Body"
 boxes = [named(t) for t in every("--part")]
 drops = [numbers(t) for t in every("--drop")]
 shifts = [tuple(numbers(v) for v in t.split(":")) for t in every("--shift")]
+turns = [tuple(numbers(v) for v in t.split(":")) for t in every("--turn")]
 tints = [tuple(numbers(v) for v in t.split(":")) for t in every("--tint")]
 beds = [named(t) for t in every("--bed")]
 pivots = dict(named(t) for t in every("--pivot"))
@@ -153,12 +156,21 @@ for box, factor in tints:
     image.update()
     image.pack()  # senza update + pack l'export riscrive i byte originali
 
+for box, degrees in turns:
+    chosen = [p for p in pieces if fills(p, box)]
+    mask = np.isin(piece_of_vertex, chosen)
+    lo, hi = co[mask].min(0), co[mask].max(0)
+    base = np.array(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]), dtype=np.float32)
+    matrix = np.array(Euler([math.radians(d) for d in degrees]).to_matrix(), dtype=np.float32)
+    co[mask] = (co[mask] - base) @ matrix.T + base
+    print(f"TURN {len(chosen)} pezzi di {degrees} gradi")
+
 for box, delta in shifts:
     moved = [p for p in pieces if inside(p, box)]
     mask = np.isin(piece_of_vertex, moved)
     co[mask] += np.array(delta, dtype=np.float32)
     print(f"SHIFT {len(moved)} pezzi di {delta}")
-if shifts:
+if shifts or turns:
     mesh.vertices.foreach_set("co", co.ravel())
     mesh.update()
 
