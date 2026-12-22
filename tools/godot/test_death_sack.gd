@@ -30,7 +30,8 @@ func _run() -> void:
 	var save := root.get_node(^"SaveGame")
 	save.path = SAVE
 	save.enabled = true
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for copy in ["", ".bak", ".day.bak"]:   # una prova interrotta lascia le copie, e da quelle si ripartirebbe
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + copy))
 	_sacks = root.get_node(^"DeathSacks")
 	await _start()
 	var base: PlaceData = load(BASE)

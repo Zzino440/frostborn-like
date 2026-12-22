@@ -78,10 +78,11 @@ func cover(map: GameMap, player: Node3D) -> void:
 	var hud := get_tree().current_scene.get_node_or_null(^"Hud")
 	if hud:
 		await hud.warm_up()   # pannelli e vestiti dello zaino: la loro grafica si prepara qui, non al primo tocco
+	var no_gpu := DisplayServer.get_name() == "headless"   # prove: niente shader da scaldare, bastano i fotogrammi per assestarsi
 	var start := Time.get_ticks_msec()
 	var quiet_since := start
 	var count := _pipelines()
-	while Time.get_ticks_msec() - quiet_since < QUIET_MS and Time.get_ticks_msec() - start < MAX_MS:
+	while not no_gpu and Time.get_ticks_msec() - quiet_since < QUIET_MS and Time.get_ticks_msec() - start < MAX_MS:
 		await get_tree().process_frame
 		if _pipelines() != count:
 			count = _pipelines()
@@ -92,7 +93,7 @@ func cover(map: GameMap, player: Node3D) -> void:
 	var fast := 0
 	while fast < FAST_FRAMES and Time.get_ticks_msec() - start < MAX_FAST_MS:
 		await get_tree().process_frame
-		fast = fast + 1 if get_process_delta_time() * 1000.0 < FAST_MS else 0
+		fast = fast + 1 if no_gpu or get_process_delta_time() * 1000.0 < FAST_MS else 0
 		_progress(0.6 + 0.4 * maxf(float(fast) / FAST_FRAMES, _fraction(start, MAX_FAST_MS)))
 	_progress(1.0)
 	await get_tree().process_frame
