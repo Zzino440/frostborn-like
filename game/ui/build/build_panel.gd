@@ -11,6 +11,8 @@ extends Control
 ## joystick e bersagli non li ricevono (l'HUD nasconde i suoi comandi e ferma il PG).
 ## Linguette Strutture | Arredi (canvas CostruzioneD): gli arredi (bauli e stazioni) si creano dal Crafting e qui si
 ## vedono solo quelli che si hanno nello zaino, con ×N al posto del costo; smantellati tornano nello zaino.
+## Materiali e arredi sono quelli dello zaino e, da casa, dei bauli (Supplies): in alto a destra il totale di quello che serve al
+## pezzo scelto (o il legno), con «N nei bauli». Smantellando, quello che non entra nello zaino va nei bauli.
 ## Un pezzo che il focolare non apre ancora resta nella colonna, spento, con «Focolare N» (Hearth.allows).
 
 const OK_COLOR := Color(0.45, 0.9, 0.45, 0.45)
@@ -57,7 +59,8 @@ var _sound := AudioStreamPlayer.new()
 var _grid_mesh: MeshInstance3D           ## griglia a terra, solo col pannello aperto
 
 var _grid: GridContainer
-var _wood: Label
+var _stock: HBoxContainer               ## in alto a destra: quanto si ha di quello che serve
+var _stored: Dictionary[ItemData, int] = {}   ## contenuto dei bauli, riletto a ogni _refresh
 var _hint: Label
 var _actions: HBoxContainer
 var _confirm: Button
@@ -149,14 +152,9 @@ func _build_ui() -> void:
 	pill.theme_type_variation = &"Pill"
 	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(pill)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 6)
-	pill.add_child(row)
-	row.add_child(_icon(WOOD.icon, 32))
-	_wood = Label.new()
-	_wood.theme_type_variation = &"NameLabel"
-	_wood.add_theme_font_size_override(&"font_size", 24)
-	row.add_child(_wood)
+	_stock = HBoxContainer.new()
+	_stock.add_theme_constant_override(&"separation", 6)
+	pill.add_child(_stock)
 	var close := _icon_button(CLOSE_ICON, "Chiudi [B]")
 	close.theme_type_variation = &"CloseButton"
 	close.expand_icon = true
@@ -303,7 +301,8 @@ func _icon_button(texture: Texture2D, tip: String) -> Button:
 func _refresh() -> void:
 	if not visible or not _plot:
 		return
-	_wood.text = str(_player.inventory.get_item_count(WOOD))
+	_stored = Supplies.stored(_player)
+	_show_stock()
 	_title.text = TAB_TITLES[_tab]
 	for t in _tabs.size():
 		_tabs[t].theme_type_variation = &"SlotSelected" if t == _tab else &"IconButton"
@@ -313,7 +312,7 @@ func _refresh() -> void:
 		var furniture := _is_furniture(piece)
 		for item: ItemData in _costs[i]:
 			var label: Label = _costs[i][item]
-			var owned: int = _player.inventory.get_item_count(item)
+			var owned := _count(item)
 			if furniture:
 				label.text = "×%d" % owned
 			else:
@@ -347,6 +346,35 @@ func _refresh() -> void:
 		_hint.text = "Scegli un pezzo a sinistra, oppure tocca un pezzo costruito per smantellarlo"
 
 
+## Quanti se ne hanno: zaino e bauli.
+func _count(item: ItemData) -> int:
+	return _player.inventory.get_item_count(item) + int(_stored.get(item, 0))
+
+
+## Il totale di ogni materiale del pezzo scelto, o del livello dopo di quello toccato; senza, il legno.
+func _show_stock() -> void:
+	for child in _stock.get_children():
+		_stock.remove_child(child)
+		child.queue_free()
+	var next := _plot.next_level(_target) if _target != null and not _piece else null
+	var piece := _piece if _piece and not _is_furniture(_piece) else next
+	var items: Array = piece.cost.keys() if piece else [WOOD]
+	var in_chests := false
+	for item: ItemData in items:
+		_stock.add_child(_icon(item.icon, 32))
+		var amount := Label.new()
+		amount.text = str(_count(item))
+		amount.theme_type_variation = &"NameLabel" if not piece or _count(item) >= piece.cost[item] else &"MissingLabel"
+		amount.add_theme_font_size_override(&"font_size", 24)
+		_stock.add_child(amount)
+		in_chests = in_chests or _stored.has(item)
+	if in_chests:
+		var note := Label.new()
+		note.text = "  bauli compresi"   # i pezzi di materiali diversi sommati non direbbero niente
+		note.theme_type_variation = &"DimLabel"
+		_stock.add_child(note)
+
+
 # --- Aperto / chiuso -----------------------------------------------------------------------------------------
 
 func _on_visibility_changed() -> void:
@@ -367,7 +395,7 @@ func _on_visibility_changed() -> void:
 			_tiles.clear()
 			_make_slots()
 		var asked: RecipeData = Saga.recipe_now()   # la saga aspetta proprio l'arredo che si ha nello zaino: ci si trova già lì
-		if asked and asked.result.is_furniture() and _player.inventory.get_item_count(asked.result) > 0:
+		if asked and asked.result.is_furniture() and Supplies.count(asked.result, _player) > 0:
 			_tab = 1
 		var corner := _plot.corner()
 		var side := _plot.cells * BasePlot.CELL
@@ -488,6 +516,8 @@ func _show_spot() -> void:
 	_reason = _plot.check(_piece, _spot)
 	if _reason == "" and not _affordable(_piece):
 		_reason = "Crealo dal Crafting" if _is_furniture(_piece) else "Mancano materiali"
+		if not Supplies.at_home(_player) and not _plot.chests.is_empty():
+			_reason = "Non l'hai addosso: entra nel recinto per usare i bauli"
 	_ghost_mat.albedo_color = OK_COLOR if _reason == "" else BAD_COLOR
 	_confirm.disabled = _reason != ""
 	_why.text = _reason
@@ -537,7 +567,7 @@ static func _is_furniture(piece: BuildPieceData) -> bool:
 
 func _affordable(piece: BuildPieceData) -> bool:
 	for item in piece.cost:
-		if _player.inventory.get_item_count(item) < piece.cost[item]:
+		if _count(item) < piece.cost[item]:
 			return false
 	return true
 
@@ -552,7 +582,8 @@ func _on_confirm() -> void:
 		_play(REJECT_SOUND)
 		return
 	for item in _piece.cost:
-		_player.inventory.remove_item(item, _piece.cost[item])
+		Supplies.take(item, _piece.cost[item], _player)
+	_stored = Supplies.stored(_player)
 	var placed := _plot.spot_transform(_spot).origin
 	_plot.place(_piece, _spot, _turn)
 	GameEvents.built.emit(_piece)
@@ -607,15 +638,15 @@ func _on_remove() -> void:
 		_play(REJECT_SOUND)
 		return
 	var refund := _plot.refund(_target)
-	if not _player.inventory.can_add_all(refund):
+	if not Supplies.has_room(refund, _player, _plot.node_at(_target)):
 		_play(REJECT_SOUND)
-		_hint.text = "Zaino pieno: libera spazio per riprenderlo"
+		_hint.text = "Zaino e bauli pieni: libera spazio per riprenderlo" if _plot.chests.size() > 0 else "Zaino pieno: libera spazio per riprenderlo"
 		return
 	_highlight(_target, null)
 	_plot.remove(_target)
 	_target = null
 	for item in refund:
-		_player.inventory.add_item(item, refund[item])
+		Supplies.give(item, refund[item], _player)
 	_play(PLACE_SOUND)
 	_refresh()
 
@@ -626,7 +657,7 @@ func _on_upgrade() -> void:
 		_play(REJECT_SOUND)
 		return
 	for item in next.cost:
-		_player.inventory.remove_item(item, next.cost[item])
+		Supplies.take(item, next.cost[item], _player)
 	var spot: Variant = _target
 	_set_target(null)
 	_plot.upgrade(spot)

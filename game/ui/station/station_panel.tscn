@@ -264,6 +264,23 @@ theme_type_variation = &"DimLabel"
 text = "Tocca due volte o trascina dall'altra parte"
 horizontal_alignment = 1
 
+[node name="Store" type="VBoxContainer" parent="Panel/Content/Body/Station"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Panel/Content/Body/Station/Store"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Nei bauli"
+
+[node name="StoreRow" type="HFlowContainer" parent="Panel/Content/Body/Station/Store"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+
 [node name="Spacer" type="Control" parent="Panel/Content/Body/Station"]
 layout_mode = 2
 size_flags_vertical = 3

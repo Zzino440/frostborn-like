@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/ui/inventory/inventory_panel.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_close_base_icon_v01.svg" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_trash_base_icon_v01.svg" id="icon_trash"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_chest_base_icon_v01.svg" id="icon_chest"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/ui_select_base_icon_v01.svg" id="icon_select"]
 [ext_resource type="PackedScene" path="res://game/ui/inventory/destroy_dialog.tscn" id="destroy_dialog"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="snd_open"]
@@ -99,6 +100,36 @@ size_flags_vertical = 0
 theme_type_variation = &"ScreenTitle"
 text = "Zaino"
 vertical_alignment = 1
+
+[node name="Home" type="HBoxContainer" parent="Panel/Content/Header"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Storehouse" type="Button" parent="Panel/Content/Header/Home"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(156, 56)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Tutto quello che c'è nei bauli"
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+theme_override_constants/icon_max_width = 28
+text = " Magazzino"
+icon = ExtResource("icon_chest")
+script = ExtResource("roomy")
+
+[node name="Stash" type="Button" parent="Panel/Content/Header/Home"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(206, 56)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Le risorse vanno nei bauli; attrezzi, armi, vestiti, cibo e cure restano addosso"
+focus_mode = 0
+theme_type_variation = &"AccentButton"
+text = "Deposita le risorse"
+script = ExtResource("roomy")
 
 [node name="Body" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2

@@ -248,7 +248,7 @@ func sell(want: Dictionary, player: Node) -> bool:
 		return false
 	want.left -= 1
 	Supplies.take(want.item, want.quantity, player)
-	var left: int = player.inventory.add_item(SILVER, Trader.pays(want))
+	var left := Supplies.give(SILVER, Trader.pays(want), player)   # zaino pieno: nei bauli
 	if left > 0:
 		DeathSacks.spill(player, SILVER, left)
 	_traded(SILVER, "Venduto", Trader.pays(want))

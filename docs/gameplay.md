@@ -346,11 +346,25 @@ Come nei survival mobile del genere: banco, fucina e baule non si pagano piazzan
 
 ## Creare coi materiali dei bauli e migliorare un pezzo (2026-12-22)
 
-- **Bauli della base**: dentro il recinto il Crafting conta anche i materiali dei bauli (`Supplies`, `game/systems/crafting/`); si prende prima dallo zaino, poi da lì. Fuori dal recinto no: in zona conta quello che si ha addosso. Le caselle delle stazioni e i bauli delle rovine non contano.
+- **Bauli della base**: a casa tutto conta anche i materiali dei bauli → «Il magazzino della base» qui sotto.
 - **Migliorare**: dal secondo grado un vestito o un'arma si fa col pezzo di prima. Si cerca nello zaino, poi nei bauli, infine **addosso o in mano**: in quel caso il pezzo nuovo prende il suo posto (`Crafting.craft_for`), non serve posto nello zaino, e la scheda lo dice prima («Migliora quello che hai addosso»). Di armi e attrezzi va via il più consumato; quello nuovo è intero.
 - **Primo pezzo**: se il posto è vuoto, un vestito appena fatto si indossa da solo e un'arma va in mano.
 - **Cosa apre una ricetta** (`CraftingPanel.why_closed`, in quest'ordine): il livello di Fama (`RecipeData.level`), la stazione (`station`; per le ricette del fuoco, il focolare acceso) e, per gli arredi, il gradino del focolare che li lascia mettere giù (`BuildPieceData.unlock_tier`): non si spendono materiali per un arredo che poi resta nello zaino.
 - Prova headless: `tools/godot/test_gear.gd`.
+
+## Il magazzino della base (richiesta dell'utente del 2026-12-22)
+
+I bauli della base valgono come un magazzino solo: non si passa più di baule in baule a cercare la roba. La gestione resta (posti contati, bauli da costruire e da ingrandire, scelta di cosa portarsi dietro), sparisce il giro a vuoto. Dettagli decisi da Claude, da provare con F5.
+- **Una sola porta**, `Supplies` (`game/systems/crafting/supplies.gd`): Crafting (anche paiolo, incudine, pietra delle rune), Costruzione, stazioni, focolare, gente e mercante contano e prendono da lì. **Prima lo zaino, poi i bauli.** Chi aggiunge un costo nuovo usa `Supplies.count` e `Supplies.take`, mai lo zaino da solo.
+- **Solo da casa**: dentro il recinto o a un passo fuori (2 m, per le stazioni sul bordo). In zona conta quello che si ha addosso. Le caselle delle stazioni e i bauli delle rovine non sono magazzino.
+- **Costruzione**: pezzi e potenziamenti si pagano coi bauli; un arredo che sta in un baule si piazza da lì. Smantellando, quello che non entra nello zaino va nei bauli; se non c'è posto da nessuna parte non si smantella.
+- **Stazioni**: la fila «Nei bauli» mostra quello che la stazione prende; si carica senza passare dallo zaino. A zaino pieno il ritiro e il materiale ripreso vanno nei bauli.
+- **Deposita**: un tocco (sull'HUD quando si è a casa carichi, nello Zaino aperto a casa e nel Magazzino) manda ai bauli **risorse e materiali**, prima sulle pile già iniziate, poi dove c'è posto, partendo dal baule che ha già quell'oggetto. Attrezzi, armi, vestiti, cibo, cure e arredi restano addosso. L'avviso dice quanti pezzi, e quanti non ci stavano. Mai in automatico: decide il giocatore.
+- **Magazzino**: schermata con tutto quello che c'è nei bauli, per tipo (`Supplies.type_of`: Risorse, Lavorati = quello che nasce da una ricetta, Cibo e cure, Attrezzi e armi, Vestiti e zaini, Arredi) → `docs/ui.md` → «Magazzino». Riprendendo, si svuotano prima le pile piccole; degli attrezzi si prende il più intero.
+- **Non cambia**: 20 posti a baule, numero massimo dal focolare, bauli veri da aprire, riempire a mano e svuotare prima di smantellarli. Formato del salvataggio uguale.
+- **Venduto a zaino pieno**: l'argento va nei bauli; a terra solo se non c'è posto nemmeno lì.
+- **Tocchi** per «torno carico, deposito, carico il banco, ritiro le assi, costruisco un muro»: 11, contati dalla prova (1 per il deposito).
+- Prove headless: `tools/godot/test_storehouse.gd` (`STOREHOUSE ok`) e `test_storehouse_hard.gd` (`STOREHOUSE HARD ok`: mosse a caso con poco posto, usura, due stazioni, morte, salvataggio, giro intero coi tocchi veri).
 
 ## Mai bloccati nella base (scelta dell'utente del 2026-12-18)
 
