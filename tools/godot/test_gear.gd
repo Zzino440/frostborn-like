@@ -120,14 +120,6 @@ func _locked(hud: Node) -> void:
 	_check(root.get_node("Saga").pinned == null, "fatta: non è più segnata")
 	_level(24)
 	_check(_panel.why_closed(_recipe("wear_coat_runekeeper")) == "Serve la pietra delle rune", "col livello ma senza stazione: «Serve la pietra delle rune»")
-	var hearth: Node = root.get_node("Hearth")
-	var forge := _recipe("build_forge")
-	hearth._load({"level": 1})
-	await _panel.open_recipe(forge)
-	_check(_panel.why_closed(forge) == "Focolare 2" and _panel._badges[_panel._shown.find(forge)].text == "Focolare 2",
-			"focolare al gradino 1: la fucina si vede chiusa («%s»)" % _panel.why_closed(forge))
-	hearth._load({"level": 2})
-	_check(_panel.why_closed(forge) == "", "focolare al gradino 2: la fucina si apre anche a pannello aperto")
 
 
 ## 3. Il pezzo vecchio diventa quello nuovo dov'è: addosso, in mano, nello zaino.
@@ -157,7 +149,7 @@ func _upgrades() -> void:
 	_check(crafting.check_for(spear, _player) == 1, "senza la lancia vecchia manca un ingrediente")
 
 
-## 4. Dentro il recinto contano i bauli: si prende prima dallo zaino, poi da lì. Fuori no.
+## 4. Dentro il recinto contano i bauli: si prende prima dallo zaino, poi da lì. Fuori no. La stazione nuova apre ricette.
 func _chests() -> void:
 	var crafting: GDScript = load("res://game/systems/crafting/crafting.gd")
 	var plot: Node3D = _main.map.get_node("BasePlot")
@@ -186,6 +178,14 @@ func _chests() -> void:
 	_place(plot.global_position + Vector3(26.0, 0.0, 0.0))
 	await _frames(5)
 	_check(crafting.check_for(pick, _player) == 1, "fuori dal recinto i bauli non contano")
+	var forge: Resource = load("res://data/build/build_forge.tres")
+	var news := [_panel._news()]
+	_panel.news_changed.connect(func(count: int) -> void: news.append(count))
+	plot.place(load("res://data/build/build_floor_wood.tres"), Vector2i(4, 2))
+	plot.place(forge, Vector3i(4, 2, SPOT_CHEST))
+	GameEvents.built.emit(forge)
+	await _frames(2)
+	_check(news[-1] > news[0], "costruita la fucina: le ricette nuove sul pulsante passano da %d a %d" % [news[0], news[-1]])
 
 
 ## 5. Un attrezzo migliore di quello che serve ci mette meno gesti e dà lo stesso materiale.
