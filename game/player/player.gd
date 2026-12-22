@@ -71,8 +71,8 @@ signal dodged(wait: float)                      ## è rotolato: la prossima fra 
 
 var held: ItemData                     ## oggetto in mano (null = mani vuote)
 var held_wear := 0.0                   ## usi già consumati dell'oggetto in mano (fuori dallo zaino non ha una casella)
-## Nodo risorsa più vicino a portata, e contenitore (cadavere, baule) se non c'è un nodo. Possono sparire da soli mentre sono il
-## bersaglio (stagioni, eventi, una mappa che cambia): da lì in poi sono null.
+## Nodo risorsa più vicino a portata, e contenitore (cadavere, baule) se non c'è un nodo che adesso dà qualcosa. Possono sparire
+## da soli mentre sono il bersaglio (stagioni, eventi, una mappa che cambia): da lì in poi sono null.
 var target: ResourceNode:
 	get:
 		return target if is_instance_valid(target) else null
@@ -197,10 +197,19 @@ func nudge_camera(direction: Vector3, strength: float) -> void:
 func _set_dead(value: bool) -> void:
 	dead = value
 	if dead:
-		gathering = false
-		attacking = false
+		release_buttons()
 		model.stop_strike()
 	model.set_dead(dead)
+
+
+## Come se Attacco e Raccogli fossero stati lasciati adesso, comprese le pressioni in attesa: a comandi fermi o coperti il
+## rilascio non arriva più (Hud.release_controls) e il PG continuerebbe da solo.
+func release_buttons() -> void:
+	gathering = false
+	attacking = false
+	_gather_pressed = false
+	_attack_pressed = false
+	_strike_after_chase = false
 
 
 ## Mette in mano un oggetto dello zaino (null = mani vuote). Non a metà colpo.
@@ -407,10 +416,7 @@ func face(body: Node3D) -> void:
 
 ## Il gioco si interrompe (mappa del mondo, un'altra app): via i pulsanti tenuti, che nessuno rilascerà, e lo slancio della schivata.
 func halt() -> void:
-	attacking = false
-	gathering = false
-	_attack_pressed = false
-	_gather_pressed = false
+	release_buttons()
 	_dodge_left = 0.0
 	velocity = Vector3.ZERO
 
@@ -649,7 +655,8 @@ func _open_container(loot: LootContainer) -> void:
 	model.strike()
 	_play_at(pickup_body_sound, global_position + Vector3.UP, pickup_body_volume_db)
 	await get_tree().create_timer(pickup.impact_time).timeout
-	if is_instance_valid(loot) and not dead:
+	# Fermo = intanto si è aperta la mappa del mondo: il pannello uscirebbe lì sopra e spegnerebbe il 3D del plastico.
+	if is_instance_valid(loot) and not dead and can_process():
 		loot.open()
 		container_opened.emit(loot)
 	_chosen_container = null   # scelta usata: poi tornano i nodi vicini (per riaprirlo, un altro tocco)
@@ -1128,7 +1135,12 @@ func _update_target() -> void:
 			and can_gather(target) and sqrt(best_distance) > global_position.distance_to(target.global_position) - TARGET_SWITCH_GAP \
 			and target in _nodes_in(reach + TARGET_KEEP_MARGIN):
 		best = target
-	var loot := _nearest_container() if best == null else null
+	var loot := _nearest_container()
+	if best and loot:   # tutti e due a portata: vince il nodo, ma solo se adesso dà qualcosa (zaino pieno, attrezzo debole)
+		if can_gather(best) and inventory.can_add_all(best.yield_per_hit()):
+			loot = null
+		else:
+			best = null
 	if _chosen_container and (not is_instance_valid(_chosen_container) \
 			or not _chosen_container.get_parent().is_in_group(LootContainer.GROUP) \
 			or _flat_distance(_chosen_container.get_parent()) > lose_range):

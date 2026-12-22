@@ -29,6 +29,7 @@ var long_press := false                ## senza scheda la pressione lunga avvisa
 static var _sheet: ItemTooltip         ## una scheda sola per tutto il gioco, in un suo CanvasLayer sopra i pannelli
 static var _sheet_owner: ItemSlot      ## la casella che ha aperto la scheda
 var _press_token := 0                  ## cambia a ogni rilascio o trascinamento: annulla la pressione lunga in corso
+var _down := false                     ## il dito è sulla casella
 
 const TICK_ON := preload("res://assets/ui/icons/ui_tick_on_base_icon_v01.svg")
 const TICK_OFF := preload("res://assets/ui/icons/ui_tick_off_base_icon_v01.svg")
@@ -125,6 +126,9 @@ func _notification(what: int) -> void:
 		_dragging = false
 	elif what == NOTIFICATION_EXIT_TREE and _sheet_owner == self:   # casella rifatta col dito ancora giù (es. Crafting a barra finita)
 		_sheet.hide()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and _down and not is_visible_in_tree():
+		disabled = true    # pannello chiuso col dito ancora giù (Indietro, morte): nascosta non emette più button_up,
+		disabled = false   # spenta un attimo sì, e chi la ascolta chiude la scheda
 
 
 ## Piccolo rimbalzo quando un oggetto arriva qui, insieme al suono (docs/ui.md → "Suoni dello Zaino").
@@ -224,6 +228,7 @@ func _show_rarity(rarity: ItemData.Rarity, selected: bool) -> void:
 ## Scheda dell'oggetto: tenendo premuto mezzo secondo uno slot con un oggetto, ovunque (Zaino, Crafting, Bottino,
 ## Baule, Stazioni); resta finché il dito è giù, si chiude al rilascio o se parte un trascinamento.
 func _on_down() -> void:
+	_down = true
 	_press_token += 1
 	if not (tooltip or long_press) or item == null:
 		return
@@ -239,6 +244,7 @@ func _on_down() -> void:
 
 
 func _on_up() -> void:
+	_down = false
 	_press_token += 1
 	if _sheet:
 		_sheet.hide()

@@ -3,7 +3,8 @@ extends SceneTree
 ## 1 morto a metà colpo · 2 vestito che cura · 2b attrezzo trascinato su uno uguale · 3 smantella con poco posto ·
 ## 4 uscita dalla mappa da morto · 5 nemico nella fascia d'uscita · 6 mappa del mondo nera con un pannello aperto ·
 ## 7 colpi a metà nella base · 8 e 15 orologio indietro · 9 disco pieno · 10 copie del salvataggio · 11 vita salvata ·
-## 12 tasto Indietro · 13 oggetto sparito a metà gesto · 14 zaino pieno.
+## 12 tasto Indietro · 13 oggetto sparito a metà gesto · 14 zaino pieno · 16 contenitore nella fascia d'uscita ·
+## 17 zaino pieno accanto a un contenitore · 18 dita alzate a comandi fermi · 19 scheda dell'oggetto rimasta aperta.
 ## timeout 90 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_fixes.gd
 ## Deve dare FIXES ok. Scrive su un file di prova (user://test_fixes/), mai sul salvataggio vero.
 
@@ -15,6 +16,8 @@ const WOOD: ItemData = preload("res://data/items/resources/res_wood_base.tres")
 const PLANK: ItemData = preload("res://data/items/resources/res_plank_base.tres")
 const HIDE: ItemData = preload("res://data/items/resources/res_hide_wolf.tres")
 const AXE: ItemData = preload("res://data/items/tools/tool_axe_base.tres")
+const PICKAXE: ItemData = preload("res://data/items/tools/tool_pickaxe_base.tres")
+const SWORD: ItemData = preload("res://data/items/weapons/weapon_sword_steel.tres")
 const PLANK_RECIPE: RecipeData = preload("res://data/recipes/recipe_res_plank_base.tres")
 const WALL := Vector3i(5, 7, 0)        ## un muro della casetta iniziale
 const BENCH := Vector3i(2, 2, 3)
@@ -51,12 +54,17 @@ func _run() -> void:
 	await _freed_target()
 	await _full_bag()
 	await _exit_band()
+	await _container_at_the_edge()
+	await _full_bag_by_a_container()
+	await _lost_release()
+	await _sheet_left_open()
 	await _back_button()
 	await _half_hits()
 	await _clock_back()
 	await _health_saved()
 	await _disk_full()
 	await _copies()
+	await _day_copy_only()
 	print("FIXES ok" if _fails == 0 else "FIXES: %d errori" % _fails)
 	quit(1 if _fails else 0)
 
@@ -111,15 +119,9 @@ func _max_health() -> void:
 ## 2b. Un attrezzo trascinato dal cadavere sullo stesso attrezzo nello zaino: si prende, non si scambia.
 func _drag_same_tool() -> void:
 	_bag([AXE])
-	var body := Node3D.new()
-	var loot: LootContainer = load("res://game/systems/inventory/loot_container.gd").new()
-	loot.name = "Loot"
-	body.add_child(loot)
-	_main.map.add_child(body)
-	body.global_position = _player.global_position
-	loot.fill({AXE: 1, WOOD: 1})
+	var body := _container(_player.global_position, {AXE: 1, WOOD: 1})
 	_hud._toggle(_hud._loot, true)
-	_hud._loot.open(loot)
+	_hud._loot.open(body.get_node("Loot"))
 	_looted = 0
 	for i in 5:
 		_hud._loot._drop_on_bag_slot(0, 0)
@@ -257,7 +259,17 @@ func _exit_band() -> void:
 	await _frames(2)
 	_check(root.disable_3d, "6. zaino aperto: 3D fermo")
 	await _frames(40)
-	_check(_main._world_map != null and not root.disable_3d and not _hud._inventory.visible, "6. mappa del mondo aperta con lo zaino aperto: 3D acceso")
+	_check(_main._world_map == null and _hud._inventory.visible, "6. con lo zaino aperto non si esce")
+	_hud.close_panels()
+	await _frames(40)
+	_check(_main._world_map != null and not root.disable_3d, "6. chiuso lo zaino si esce, 3D acceso")
+	_main._on_world_map_back()
+	await _frames(10)
+	_hud._toggle(_hud._inventory, true)
+	await _frames(2)
+	_main._show_world_map(false)
+	await _frames(3)
+	_check(not root.disable_3d and not _hud._inventory.visible, "6. mappa del mondo aperta con lo zaino aperto: lo chiude, 3D acceso")
 	_main._on_world_map_back()
 	await _frames(10)
 
@@ -277,6 +289,152 @@ func _exit_band() -> void:
 	_check(not _player.dead and _main._world_map == null and _hud.visible and _player.visible and _save.save_position,
 			"4. morto con la mappa del mondo aperta: si chiude e si rinasce nella base")
 	_leave_death()
+
+
+## 16. Un cadavere al bordo si riesce ad aprire: mentre ci si china, e col suo pannello davanti, non si esce. E un gesto finito
+## quando la mappa del mondo è già aperta non ci apre sopra il pannello (plastico senza 3D).
+func _container_at_the_edge() -> void:
+	_bag([AXE])
+	var edge: Node = _main.map.get_node("MapEdge")
+	var body := _container(Vector3(edge.exit_at - 0.4, 0, 0), {WOOD: 1})
+	for still in [8, 25]:   # fotogrammi da fermo prima di toccare il pulsante: si esce a 30
+		_place(Vector3(edge.exit_at - 6.0, 0, 0))
+		await _frames(4)
+		_place(Vector3(edge.exit_at + 0.7, 0, 0))
+		await _frames(still)
+		await _press(&"gathering")
+		await _frames(75)
+		_check(_hud._loot.visible and _main._world_map == null, "16. fermo %d ms al bordo, poi il pulsante: si apre il cadavere" % (still * 1000 / 60))
+		_hud.close_panels()
+		await _frames(40)
+		_check(_main._world_map != null and not root.disable_3d, "16. chiuso il cadavere si esce")
+		_main._on_world_map_back()
+		await _frames(3)
+	_place(Vector3(edge.exit_at - 1.5, 0, 0))
+	await _until_free()
+	await _frames(4)
+	_check(_player.container != null, "16. il cadavere è a portata")
+	await _press(&"gathering")
+	_check(_player._busy, "16. si china sul cadavere")
+	_main._show_world_map(false)
+	await _frames(60)
+	_check(not _hud._loot.visible and not root.disable_3d, "16. mappa del mondo aperta a metà del gesto: niente pannello, 3D acceso")
+	_main._on_world_map_back()
+	await _frames(90)
+	_check(_player.is_free() and not _hud._loot.visible, "16. «Torna»: il gesto finisce e il PG è libero")
+	body.free()
+
+
+## 17. Zaino pieno: un nodo che non può dare niente lascia il pulsante al contenitore accanto. Con del posto vince il nodo.
+func _full_bag_by_a_container() -> void:
+	_bag([AXE])
+	var stick: ResourceNode = await _stand_by("Pickups")
+	var body := _container(_player.global_position + Vector3(0.8, 0, 0), {WOOD: 1})
+	await _frames(3)
+	_check(_player.target == stick and _player.container == null, "17. con del posto vince il ramo o il sasso")
+	_fill_bag(0)
+	await _frames(3)
+	_check(_player.target == null and _player.container != null, "17. zaino pieno: il pulsante apre il contenitore")
+	await _press(&"gathering")
+	await _frames(60)
+	_check(_hud._loot.visible and is_instance_valid(stick), "17. e si apre, il ramo resta a terra")
+	_hud.close_panels()
+	body.free()
+	await _frames(3)
+	_check(_player.target == stick, "17. senza contenitore resta il ramo, con l'avviso «Zaino pieno»")
+
+	_bag([PICKAXE])
+	var rock: ResourceNode = await _stand_by("Rocks")
+	var tier := rock.tier
+	rock.tier = 9
+	await _frames(3)
+	_check(_player.target == rock and _player.container == null, "17. roccia troppo dura da sola: bersaglio per l'avviso")
+	body = _container(_player.global_position + Vector3(0.8, 0, 0), {WOOD: 1})
+	await _frames(3)
+	_check(_player.target == null and _player.container != null, "17. con un contenitore accanto lascia il pulsante a lui")
+	rock.tier = tier
+	body.free()
+	await _frames(3)
+
+
+## 18. Joystick e Attacco tenuti con due dita mentre i comandi si fermano; le dita si alzano lì. Tornando il PG non cammina e
+## non colpisce da solo, e la prima pressione conta. Tocchi veri: è il motore a non dire più che il dito si è alzato.
+func _lost_release() -> void:
+	_bag([AXE, SWORD])
+	_player.hold_item(SWORD)
+	_place(_main.map.spawn_point.global_position)
+	await _frames(20)
+	var stick: Vector2 = _hud.get_node("Joystick").get_global_rect().get_center()
+	var attack: Vector2 = _hud._attack.get_global_rect().get_center()
+	for how in ["mappa del mondo", "gioco in pausa", "Costruzione"]:
+		_touch(attack, true, 0)
+		_touch(stick, true, 1)
+		await _frames(2)
+		_drag(stick + Vector2(80, 0), Vector2(80, 0), 1)
+		await _frames(2)
+		_check(_player.attacking and _player._move_input(), "18. %s: due dita, Attacco e joystick" % how)
+		match how:
+			"mappa del mondo": _main._show_world_map(false)
+			"gioco in pausa": paused = true
+			"Costruzione": _hud._toggle(_hud._build, true)
+		for i in 3:
+			await process_frame
+		_touch(attack, false, 0)
+		_touch(stick + Vector2(80, 0), false, 1)
+		for i in 3:
+			await process_frame
+		match how:
+			"mappa del mondo": _main._on_world_map_back()
+			"gioco in pausa": paused = false
+			"Costruzione": _hud.close_panels()
+		await _frames(3)
+		_check(not _player.attacking and not _player._attack_pressed and not _player._move_input(), "18. %s: alzate le dita, tutto lasciato" % how)
+		_touch(attack, true, 0)
+		await _frames(2)
+		_check(_player.attacking, "18. %s: la prima pressione di Attacco conta" % how)
+		_touch(attack, false, 0)
+		await _until_free()
+
+	_player.attacking = true
+	await _frames(5)
+	_player.attacking = false
+	await _press(&"attacking")   # a metà colpo: resta in attesa
+	_player.health.damage(100000.0)
+	_check(_player.dead and not _player._attack_pressed, "18. morto con un colpo in attesa: rinato non lo dà")
+	await _frames(200)
+
+
+## 19. Pannello chiuso col dito ancora sulla casella (Indietro, morte): la scheda sparisce con lui, e riaprendo il primo tocco conta.
+func _sheet_left_open() -> void:
+	var bag: Control = _hud._inventory
+	for how in ["Indietro", "morte"]:
+		_bag([AXE], 5)
+		_hud._toggle(bag, true)
+		await _frames(5)
+		var cell: Vector2 = bag._slots[0].get_global_rect().get_center()
+		_touch(cell, true)
+		await _frames(40)
+		var sheet: Control = bag._slots[0].sheet()
+		_check(sheet.visible, "19. %s: scheda aperta tenendo premuto" % how)
+		if how == "Indietro":
+			await _back()
+		else:
+			_player.health.damage(100000.0)
+		await _frames(2)
+		_check(not bag.visible and not sheet.visible, "19. %s: zaino e scheda chiusi" % how)
+		_touch(cell, false)
+		await _frames(200 if how == "morte" else 5)
+	_hud.close_panels()
+	_bag([AXE], 5)
+	_hud._toggle(bag, true)
+	await _frames(5)
+	var other: Vector2 = bag._slots[1].get_global_rect().get_center()
+	_touch(other, true)
+	await _frames(2)
+	_touch(other, false)
+	await _frames(3)
+	_check(bag._selected == 1, "19. riaperto lo zaino, il primo tocco sceglie la casella")
+	_hud.close_panels()
 
 
 ## 12. Indietro del telefono: una finestra alla volta, poi le Impostazioni; mai chiudere il gioco.
@@ -488,6 +646,30 @@ func _copies() -> void:
 	_check(kept.size() == 1 and FileAccess.get_file_as_string(DIR + kept[0]) == newer, "10. il file di prima è tenuto da parte")
 
 
+## 10. Resta solo la copia del giorno: si riparte da lì, e «Nuova partita» la tiene da parte come farebbe col file.
+func _day_copy_only() -> void:
+	_bag([AXE], 14)
+	_save.save()
+	await _close()
+	var text := FileAccess.get_file_as_string(SAVE)
+	_only_day_copy(text)
+	_check(_save.has_save(), "10. solo la copia del giorno: una partita c'è")
+	await _start()
+	_check(_player.inventory.get_item_count(WOOD) == 14, "10. e si riparte da lì (%d legna)" % _player.inventory.get_item_count(WOOD))
+	_only_day_copy(text)
+	_save.new_game()
+	var kept := Array(DirAccess.get_files_at(DIR)).filter(func(f: String) -> bool: return f.begins_with("character.2"))
+	_check(kept.size() == 1 and FileAccess.get_file_as_string(DIR + kept[0]) == text, "10. partita nuova: la copia del giorno è tenuta da parte")
+	await process_frame
+	await _ready_again()
+
+
+func _only_day_copy(text: String) -> void:
+	for f in DirAccess.get_files_at(DIR):
+		DirAccess.remove_absolute(DIR + f)
+	_write(SAVE + ".day.bak", text)
+
+
 # --- aiuti ----------------------------------------------------------------
 
 func _start() -> void:
@@ -598,6 +780,54 @@ func _start_gesture() -> void:
 func _leave_death() -> void:
 	_hud.close_panels()
 	_player.shield(0.0)
+
+
+## Cadavere di prova: un corpo col suo Bottino, a portata del pulsante contestuale.
+func _container(at: Vector3, items: Dictionary) -> Node3D:
+	var body := Node3D.new()
+	var loot: LootContainer = load("res://game/systems/inventory/loot_container.gd").new()
+	loot.name = "Loot"
+	body.add_child(loot)
+	_main.map.add_child(body)
+	body.global_position = _ground(at)
+	body.add_to_group(LootContainer.GROUP)
+	loot.fill(items)
+	return body
+
+
+## Aspetta che il gesto in corso finisca.
+func _until_free() -> void:
+	for i in 300:
+		if _player.is_free():
+			return
+		await physics_frame
+	_check(false, "il PG non torna libero")
+
+
+## Un tocco breve su Raccogli o Attacco.
+func _press(button: StringName) -> void:
+	_player.set(button, true)
+	await _frames(2)
+	_player.set(button, false)
+
+
+func _touch(at: Vector2, down: bool, finger := 0) -> void:
+	var event := InputEventScreenTouch.new()
+	event.pressed = down
+	_send(event, at, finger)
+
+
+func _drag(at: Vector2, by: Vector2, finger := 0) -> void:
+	var event := InputEventScreenDrag.new()
+	event.relative = by
+	_send(event, at, finger)
+
+
+func _send(event: InputEvent, at: Vector2, finger: int) -> void:
+	event.index = finger
+	event.position = root.get_final_transform() * at
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func _place(at: Vector3) -> void:

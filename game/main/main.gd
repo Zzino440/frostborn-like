@@ -234,6 +234,10 @@ func _open_world_map() -> void:
 	var edge := map.get_node_or_null(^"MapEdge")
 	if _world_map or _player.dead or (edge and maxf(absf(p.x), absf(p.z)) < edge.exit_at - 2.0):
 		return
+	# Fermo al bordo ma a metà di un gesto (un cadavere da aprire, un colpo) o con un pannello davanti non sta uscendo: il
+	# bordo lo richiama ogni mezzo secondo finché resta lì.
+	if edge and (not _player.is_free() or get_viewport().disable_3d):
+		return
 	_show_world_map(false)
 
 

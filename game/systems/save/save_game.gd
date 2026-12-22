@@ -21,6 +21,7 @@ extends Node
 const VERSION := 1
 const DELAY := 2.0   ## secondi dopo il primo cambiamento: una scrittura per raffica
 const MIN_HEALTH := 0.2   ## si riparte almeno con questa quota della vita massima: chiudere quasi morti non condanna
+const COPIES: Array[String] = ["", ".bak", ".day.bak"]   ## il file e le sue copie, nell'ordine in cui si provano
 
 var path := "user://save/character.json"
 ## In headless (prove, controlli) non si salva: uno script di prova lo riaccende cambiando anche `path`.
@@ -58,7 +59,15 @@ func _notification(what: int) -> void:
 
 
 func has_save() -> bool:
-	return FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak")
+	return _first_copy() != ""
+
+
+## Il file, o la prima delle copie che c'è ("" = niente).
+func _first_copy() -> String:
+	for copy in COPIES:
+		if FileAccess.file_exists(path + copy):
+			return path + copy
+	return ""
 
 
 ## Legge il file ({} = non c'è o non si legge), dà a ogni parte registrata il suo stato e tiene i dati per register_base.
@@ -75,7 +84,7 @@ func _load_file() -> Dictionary:
 	if not enabled or not has_save():
 		return _loaded
 	var data = null
-	for copy: String in ["", ".bak", ".day.bak"]:
+	for copy in COPIES:
 		_source = path + copy
 		data = _read(_source)
 		if data != null:
@@ -343,7 +352,7 @@ func new_game() -> void:
 func wipe() -> void:
 	_timer.stop()
 	if has_save():
-		_keep_copy(path if FileAccess.file_exists(path) else path + ".bak", true)
+		_keep_copy(_first_copy(), true)
 	for copy: String in [".bak", ".day.bak"]:
 		if FileAccess.file_exists(path + copy):
 			DirAccess.remove_absolute(path + copy)
