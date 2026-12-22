@@ -160,14 +160,18 @@ func light_up() -> void:
 
 
 ## Il punto in basso al centro del segnalino sta su `at` (pixel dello schermo), tenuto dentro lo schermo con la riga sotto la
-## targa; un luogo ben fuori dallo schermo non si mostra.
-func place_at(at: Vector2) -> void:
+## targa e sotto `title` (la targa «Mappa del mondo», lo spinge giù man mano che le si avvicina di lato); un luogo ben fuori
+## dallo schermo non si mostra.
+func place_at(at: Vector2, title: Rect2) -> void:
 	var screen := get_viewport_rect().size
 	visible = Rect2(Vector2.ZERO, screen).grow(EDGE).has_point(at)
 	if not visible:
 		return
 	var half := _box.size.x * 0.5
 	var below := 8.0 + (_soon.size.y if _soon.visible else 0.0)
-	position = Vector2(clampf(at.x, half + 8.0, screen.x - half - 8.0), clampf(at.y, _box.size.y + 8.0, screen.y - below))
+	var x := clampf(at.x, half + 8.0, screen.x - half - 8.0)
+	var apart := maxf(title.position.x - (x + half), (x - half) - title.end.x)   # negativo: stanno uno sotto l'altra
+	var above := lerpf(title.end.y + 4.0, 8.0, clampf(apart / EDGE, 0.0, 1.0))
+	position = Vector2(x, clampf(at.y, _box.size.y + above, screen.y - below))
 	_box.position = Vector2(-half, -_box.size.y)
 	_soon.position = Vector2((_plaque.size.x - _soon.size.x) * 0.5, _plaque.size.y)

@@ -384,13 +384,14 @@ func _chevron_mesh() -> ArrayMesh:
 
 func _process(_delta: float) -> void:
 	%Token.position = _camera.unproject_position(_token.global_position)
+	var title: Rect2 = $UI/Root/Title.get_global_rect()
 	for p: WorldPlace in _badges:
 		var at := p.global_position + Vector3(0, p.label_height, 0)
 		var badge: PlaceBadge = _badges[p]
 		if _camera.is_position_behind(at):
 			badge.hide()
 		else:
-			badge.place_at(_camera.unproject_position(at))
+			badge.place_at(_camera.unproject_position(at), title)
 
 
 ## Un segnalino per luogo, sotto tutto il resto della UI della mappa.
