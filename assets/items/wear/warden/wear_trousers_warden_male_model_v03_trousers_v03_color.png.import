@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://551sx8w5vfbp"
-path="res://.godot/imported/wear_trousers_warden_male_model_v03_trousers_v03_color.png-925ad2e2dd9cf0e9a4d2c0e25c4b0f98.ctex"
+path.s3tc="res://.godot/imported/wear_trousers_warden_male_model_v03_trousers_v03_color.png-925ad2e2dd9cf0e9a4d2c0e25c4b0f98.s3tc.ctex"
+path.etc2="res://.godot/imported/wear_trousers_warden_male_model_v03_trousers_v03_color.png-925ad2e2dd9cf0e9a4d2c0e25c4b0f98.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "94c3e6a3a706fdbd98b6dcd7a51a08a0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/items/wear/warden/wear_trousers_warden_male_model_v03_trousers_v03_color.png"
-dest_files=["res://.godot/imported/wear_trousers_warden_male_model_v03_trousers_v03_color.png-925ad2e2dd9cf0e9a4d2c0e25c4b0f98.ctex"]
+dest_files=["res://.godot/imported/wear_trousers_warden_male_model_v03_trousers_v03_color.png-925ad2e2dd9cf0e9a4d2c0e25c4b0f98.s3tc.ctex", "res://.godot/imported/wear_trousers_warden_male_model_v03_trousers_v03_color.png-925ad2e2dd9cf0e9a4d2c0e25c4b0f98.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

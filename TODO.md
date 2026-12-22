@@ -6,7 +6,7 @@ Idee e lavori rimandati. Lo stato del lavoro corrente sta in `CLAUDE.md` → "St
 
 Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «niente grind, niente pay-to-win» (sessione con l'utente del 2026-12-18). Serviva anche un aggancio in positivo. Il 2026-12-18 era stato scelto «l'inverno che avanza»; il 2026-12-22 l'utente ha corretto: «è importante soprattutto **la progressione in sé**, non la cosa dell'inverno». Quindi:
 
-- [ ] **La spina è la progressione**: «Ti sei svegliato senza nome. Fattene uno»: livelli e rune, equipaggiamento a gradini con la Forza, focolare che cresce, terre che si aprono abbattendo i re dei tumuli. Progettata e costruita da Claude in autonomia nella notte del 2026-12-22 (branch `claude/bold-albattani-rl7exd`) → `docs/progression.md`, `docs/dungeon.md`. **Da confermare con l'utente dopo averla giocata**: storia, nomi dei re, ritmo.
+- [ ] **La spina è la progressione**: «Ti sei svegliato senza nome. Fattene uno»: livelli e rune, equipaggiamento a gradini con la Forza, focolare che cresce, terre che si aprono abbattendo i re dei tumuli. Progettata e costruita da Claude in autonomia nella notte del 2026-12-22 (v0.2.0, su `develop`) → `docs/progression.md`, `docs/dungeon.md`. **Da confermare con l'utente dopo averla giocata**: storia, nomi dei re, ritmo.
 - L'inverno resta contorno: una nevicata ogni tanto, niente si blocca → `docs/progression.md` → «Le stagioni, contorno».
 - Da decidere ancora (domande del 2026-12-18, non risposte): **single player e offline** come punto di forza dichiarato («nessuno ti distrugge la base») o co-op tra amici più avanti; villaggio che cresce (abitanti che lavorano le stazioni) scartato per ora: il più caro da fare da soli.
 - **Grind onesto** (2026-12-18): il grind resta, ma non gonfiando le quantità; cresce con i contenuti nuovi; mai un muro e sempre con uno scopo; ogni contenuto si tara su questo → `docs/balance.md` → «Principio: grind onesto».
@@ -38,7 +38,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 
 **Meshy (371 crediti)**: prima i vestiti da rifare sul corpo v09, poi nemici con un modello loro; i tumuli non ne hanno bisogno.
 
-## Dopo la notte del 2026-12-22 (branch `claude/bold-albattani-rl7exd`)
+## Dopo la notte del 2026-12-22 (v0.2.0, su `develop`)
 
 - [ ] **Giocarla con F5 e sul telefono**: nessuno l'ha ancora fatto. Prestazioni di terre nuove, tumuli e assalto mai misurate (skill `prestazioni-telefono`).
 - [ ] **Sentire i suoni** e **approvare gli asset** fatti in autonomia (`art/catalog.md`, voci «da approvare»).

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cu0t02yuku5is"
-path="res://.godot/imported/wear_coat_warden_male_model_v01_wear_coat_warden_chk_orm.jpg-9832778a16c87e9bb7ae36c4549d639d.ctex"
+path.s3tc="res://.godot/imported/wear_coat_warden_male_model_v01_wear_coat_warden_chk_orm.jpg-9832778a16c87e9bb7ae36c4549d639d.s3tc.ctex"
+path.etc2="res://.godot/imported/wear_coat_warden_male_model_v01_wear_coat_warden_chk_orm.jpg-9832778a16c87e9bb7ae36c4549d639d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c10b0081fa60cc53a7c6b76acdd62318"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/items/wear/warden/wear_coat_warden_male_model_v01_wear_coat_warden_chk_orm.jpg"
-dest_files=["res://.godot/imported/wear_coat_warden_male_model_v01_wear_coat_warden_chk_orm.jpg-9832778a16c87e9bb7ae36c4549d639d.ctex"]
+dest_files=["res://.godot/imported/wear_coat_warden_male_model_v01_wear_coat_warden_chk_orm.jpg-9832778a16c87e9bb7ae36c4549d639d.s3tc.ctex", "res://.godot/imported/wear_coat_warden_male_model_v01_wear_coat_warden_chk_orm.jpg-9832778a16c87e9bb7ae36c4549d639d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

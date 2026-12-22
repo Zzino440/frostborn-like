@@ -1,0 +1,7 @@
+origine: concept approvato art/concept/environment/plants/berry_bush/plant_berry_bush_base_concept_v01.png
+metodo: variante procedurale del modello v01; mantenute le fronde, rimosse le bacche precedenti e riposizionate con tools/blender/add_berries.py sulla cupola art/blender/environment/plants/bush/plant_bush_shell_v01.glb
+foglie: plant_berry_bush_base_model_cand2_foliage.glb (derivato dal modello v01, senza mesh berries)
+cand2: seed 19, --clusters 42 --per 3 --radius 0.023 --offset 0.05 --color 0.32,0.015,0.02; 126 bacche, 4230 tris, 1.30 x 1.24 x 0.66 m, texture 1024x512
+cand3: seed 31, --clusters 54 --per 3 --radius 0.021 --offset 0.05 --color 0.32,0.015,0.02; 162 bacche, 4950 tris, 1.30 x 1.24 x 0.66 m, texture 1024x512
+anteprime: plant_berry_bush_base_model_cand2_preview.png, plant_berry_bush_base_model_cand3_preview.png
+file: plant_berry_bush_base_model_cand2.glb, plant_berry_bush_base_model_cand3.glb
