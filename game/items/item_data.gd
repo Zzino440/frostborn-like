@@ -93,6 +93,12 @@ func wears_out() -> bool:
 	return durability > 0
 
 
+## Un pezzo raro o epico da portare addosso, in mano o in casa: trovarlo o crearlo è una festa (suono, avviso che resta di
+## più). I materiali rari no: argento e schegge arrivano a manciate.
+func is_treasure() -> bool:
+	return rarity >= Rarity.RARE and (kind != Kind.RESOURCE or bag_size > 0 or is_furniture())
+
+
 func sound_family() -> Sound:
 	if sound != Sound.AUTO:
 		return sound

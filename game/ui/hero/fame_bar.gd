@@ -2,6 +2,8 @@ extends Control
 ## Fama sull'HUD (docs/progression.md → «Fama»): in basso al centro il livello, un filo che si riempie e «+24» quando ne
 ## arriva, sommato finché ne arriva altra. Salendo di livello il filo si completa e riparte, e attorno al PG si accende la luce.
 
+signal celebrated                      ## la luce del livello nuovo si accende adesso (il suono lo mette EventSounds)
+
 const SUM_TIME := 1.6                  ## secondi in cui i punti che arrivano si sommano nello stesso «+N»
 const FADE := 0.4
 const LEVEL_UP: PackedScene = preload("res://game/systems/progress/level_up_fx.tscn")
@@ -83,4 +85,5 @@ func _celebrate() -> void:
 	if _player.health.is_alive():
 		_player.add_child(LEVEL_UP.instantiate())
 		Haptics.buzz(40)
+		celebrated.emit()
 	_party = false

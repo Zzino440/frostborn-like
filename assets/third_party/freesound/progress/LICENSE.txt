@@ -67,3 +67,8 @@ coin_silver_02.ogg: argento del tumulo che tintinna
   "Counting Me Shillings.mp3" di husky70 - https://freesound.org/s/161315/
 coin_silver_03.ogg: argento del tumulo che tintinna
   "Gold coins - Weighting the loot, balance" di Vrymaa - https://freesound.org/s/770106/
+find_epic.ogg: un pezzo epico trovato o creato: pergamena, metallo, una nota che si apre in quinta sopra un corno; 2 s
+  assets/third_party/freesound/progress/recipe_new.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/progress/coin_silver_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/progress/rune_ready.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/progress/goal_done.ogg (già nel progetto, licenza nel suo LICENSE.txt)
