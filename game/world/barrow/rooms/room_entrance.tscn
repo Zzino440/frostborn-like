@@ -4,7 +4,7 @@
 
 [node name="RoomEntrance" type="Node3D"]
 script = ExtResource("1")
-plan = "##T#X##
+plan = "###TXT#
 #.....#
 T..t..S
 #.o...#

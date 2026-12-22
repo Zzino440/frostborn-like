@@ -4,7 +4,7 @@
 
 [node name="RoomPillarHall" type="Node3D"]
 script = ExtResource("1")
-plan = "##T##X##T##
+plan = "#T##TXT##T#
 #....a....#
 S.P..P..P.S
 #..g...g..G++

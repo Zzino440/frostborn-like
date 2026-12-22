@@ -27,8 +27,10 @@ uniform bool atlas = false;                            // arredi: UV sull'atlant
 uniform float gloss = 0.0;                             // ferro: riflette anche asciutto
 
 uniform vec3 torch_color : source_color = vec3(1.0, 0.56, 0.24);
+uniform vec3 king_color : source_color = vec3(1.0, 0.56, 0.24);      // il fuoco della sala del re
+uniform float king_from = -100000.0;                   // z da cui comincia, verso nord
 uniform vec3 hand_color : source_color = vec3(1.0, 0.72, 0.45);
-uniform float hand_light = 0.5;
+uniform float hand_light = 0.4;
 uniform vec3 ambient_color : source_color = vec3(0.16, 0.20, 0.28);
 uniform vec3 shaft_color : source_color = vec3(0.55, 0.70, 1.0);
 uniform vec3 glim_color : source_color = vec3(1.0, 0.68, 0.34);
@@ -57,6 +59,7 @@ varying vec3 v_view;
 varying vec4 v_mix;                // x taglio, y tremolio e sveglia, z ambiente, w altezza 0–1
 varying vec2 v_map;
 varying float v_open;              // 0 = la stanza dietro la porta che si sta aprendo, dove la luce non è ancora arrivata
+varying vec4 v_fire;               // rgb colore del fuoco qui, w a che altezza brucia
 varying vec3 v_top;                // x buio in cima ai muri, y contatto in basso, z 1 = carbone di un braciere
 
 void vertex() {
@@ -77,10 +80,12 @@ void vertex() {
 	v_map = (world.xz + n.xz * 0.45 - map_rect.xy) * map_rect.zw;       // il muro legge la luce un passo dentro la stanza
 	float up = max(n.y, 0.0);
 	blend.w = clamp(world.y / 1.8, 0.0, 1.0) * (1.0 - up * 0.6 * (1.0 - smoothstep(1.0, 2.0, world.y)));
-	v_top = vec3(1.0 - smoothstep(2.0, 2.75, world.y) * (1.0 - up) * 0.85, mix(mix(0.45, 1.0, smoothstep(0.0, 0.7, world.y)), 1.0, up), UV2.x < -500.0 ? 1.0 : 0.0);
+	v_top = vec3(1.0 - smoothstep(2.3, 2.75, world.y) * (1.0 - up) * 0.8, mix(mix(0.45, 1.0, smoothstep(0.0, 0.7, world.y)), 1.0, up), UV2.x < -500.0 ? 1.0 : 0.0);
 
-	float place = world.x * 0.55 + world.z * 0.4;                         // le torce non tremano tutte insieme
-	float flicker = 1.0 + 0.06 * sin(TIME * 8.3 + place) + 0.04 * sin(TIME * 13.7 + place * 2.3);
+	float king = 1.0 - smoothstep(-3.0, 0.0, world.z - king_from);
+	v_fire = vec4(mix(torch_color, king_color, king), mix(2.6, 1.3, king));
+	float place = world.x * 0.31 + world.z * 0.23;                         // le torce non tremano tutte insieme (stesso conto in barrow_air)
+	float flicker = 1.0 + 0.07 * sin(TIME * 1.9 + place * 2.0) + 0.05 * sin(TIME * 7.3 + place) + 0.04 * sin(TIME * 12.1 - place * 1.7);
 	float lit = world.z > wake.w ? 1.0 : mix(asleep, 1.0, smoothstep(0.0, 3.5, wake.z - distance(world.xz, wake.xy)));
 	blend.y = flicker * lit * night;
 	v_open = world.z > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(world.xz, wake.xy));     // nemmeno la luna: si comincia dal nero
@@ -145,12 +150,14 @@ void fragment() {
 	color = mix(color, vec3(0.03, 0.026, 0.024) * (0.5 + stone.a), v_top.z);      // carbone, finché non brucia
 
 	// luce: le torce cotte, l'alone del PG, il freddo che scende dalle crepe
-	float power = mix(lamp.r, lamp.g, v_mix.w) * v_mix.y * v_top.x;
+	float drop = v_world.y - v_fire.w;
+	float halo = lamp.g / (1.0 + 0.15 * lamp.g * drop * drop);          // sul muro la luce è tonda attorno al fuoco
+	float power = mix(lamp.r, halo, max(v_mix.w, 1.0 - up)) * v_mix.y * v_top.x;
 	power = power / (1.0 + power * 0.62);                               // vicino al fuoco non sbianca
-	vec3 static_way = vec3(way.x, 0.75 - 0.55 * v_mix.w, way.y);
+	vec3 static_way = vec3(way.x, mix(clamp(-drop, -0.8, 0.8), 0.75, up), way.y) + v_normal * (0.3 * (1.0 - up));    // radente sul muro
 	vec3 dir = normalize(static_way * (power + 0.02) + v_dir);
 	float face = 0.42 + 0.78 * max(dot(n, dir), 0.0);
-	vec3 warm = torch_color * mix(mix(vec3(0.7), torch_color, 0.75), vec3(1.0), clamp(power * 1.4, 0.0, 1.0)) * power;     // lontano dal fuoco il colore si fa più cupo
+	vec3 warm = v_fire.rgb * mix(mix(vec3(0.7), v_fire.rgb, 0.75), vec3(1.0), clamp(power * 0.8, 0.0, 1.0)) * power;     // lontano dal fuoco il colore si fa più cupo
 	vec3 light = (warm + v_light) * face;
 	vec3 other = shaft_color * max(way.b, 0.0) + glim_color * max(-way.b, 0.0) * v_mix.y;      // luna, o lumini (con il meno)
 	light += other * (0.35 + 0.65 * max(n.y, 0.0));
@@ -162,7 +169,7 @@ void fragment() {
 	vec3 middle = normalize(dir + normalize(v_view));
 	float shine = max(dot(n, middle), 0.0);
 	shine *= shine; shine *= shine; shine *= shine; shine *= shine;       // ^16
-	shown += (warm + v_light * 0.6 + other * 0.6) * (shine * (wet * 0.9 + gloss + coat * glitter * 0.5) * dark);
+	shown += (warm + v_light * 0.6 + other * 0.6) * (shine * (wet * 0.9 * (1.0 - still * 0.75) + gloss + coat * glitter * 0.5) * dark);
 	if (glitter > 0.0) {                                                  // brina: puntini che si accendono camminando
 		vec2 cell = floor(uv * 90.0);
 		float spark = fract(sin(dot(cell, vec2(127.1, 311.7)) + dot(v_view.xz, vec2(0.9, 0.7)) * 0.35) * 437.585);
@@ -175,6 +182,8 @@ void fragment() {
 	float haze = clamp(mist * low * (0.25 + 1.5 * (1.0 - lamp.b) + 0.4 * way.a) * puff * 3.2, 0.0, 0.8);
 	shown = mix(shown, mist_color * (ambient_color * 1.6 * v_mix.z + warm * 0.5 + v_light * 0.35 + other * 0.5), haze);
 
+	shown += still * ambient_color * v_mix.z * (0.05 + 0.5 * puff);        // acqua ferma lontano dai fuochi: un velo, o sembra una buca
+
 	// bordo: verso la camera e fuori dai muri la pietra si perde nel buio, a chiazze
 	float seen = smoothstep(0.04, 0.85, lamp.a * (1.0 + (1.0 - lamp.a) * (grain * 1.1 + (way.a - 0.5) * 0.9)));
 	shown *= seen * mix(1.0, 0.6, v_mix.x) * exposure;
@@ -182,9 +191,9 @@ void fragment() {
 	hot *= v_top.z < 0.5 ? 1.0 : clamp(power * 0.8 + length(v_light) - 0.45, 0.0, 1.0);            // un braciere spento non brilla
 	if (atlas) {      // brace che cova sotto la crosta: più rossa della fiamma, e respira piano
 		shown *= 1.0 - 0.75 * hot;
-		shown += torch_color * torch_color * hot * (0.35 + 0.5 * stone.a) * v_mix.y * (0.85 + 0.2 * sin(TIME * 1.3 + v_world.x * 0.9 + v_world.z * 1.7));
+		shown += v_fire.rgb * v_fire.rgb * hot * (0.35 + 0.5 * stone.a) * v_mix.y * (0.85 + 0.2 * sin(TIME * 1.3 + v_world.x * 0.9 + v_world.z * 1.7));
 	} else {
-		shown += torch_color * hot * (0.4 + 0.9 * stone.a) * v_mix.y * 1.3;                 // braci
+		shown += v_fire.rgb * hot * (0.4 + 0.9 * stone.a) * v_mix.y * 1.3;                 // braci
 	}
 	ALBEDO = shown * v_open;
 }
