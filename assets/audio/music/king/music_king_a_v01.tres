@@ -1,0 +1,11 @@
+[gd_resource type="AudioStreamSynchronized" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/music/king/music_king_a_v01_calm.ogg" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/king/music_king_a_v01_rage.ogg" id="2"]
+
+[resource]
+stream_count = 2
+stream_0/stream = ExtResource("1")
+stream_0/volume = 0.0
+stream_1/stream = ExtResource("2")
+stream_1/volume = -60.0

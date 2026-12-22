@@ -1,6 +1,8 @@
 """Collega i suoni ai nemici: scrive SOLO i campi sonori di data/enemies/*.tres (EnemyData), il resto non si tocca.
 
 Uso: python tools/audio/wire_enemy_sounds.py [cartella del progetto]
+Nelle mosse (EnemyMoveData, dentro gli stessi file) cambia i suoni segnaposto coi definitivi (SWAP), e alla fine dice quali
+segnaposto non usa più nessuno.
 Il suono dell'attacco è montato a tempo con l'impatto: fra i due montaggi (svelto e lento) sceglie quello più vicino a
 `windup`. Si può rilanciare quando i dati dei nemici cambiano. I suoni del lupo restano quelli che ha.
 """
@@ -26,14 +28,24 @@ WHO = {
     "enemy_archer": ("raider_alert", {0.43: "archer_shot", 0.85: "archer_shot_slow"}, "arrow_hit") + MAN[3:],
     "enemy_bear": ("bear_alert", {0.5: "bear_attack", 0.98: "bear_attack_slow"}, "wolf_bite_flesh", "bear_hurt", "bear_death", "bear_step", "bear_idle"),
     "enemy_wolf_alpha": WOLF, "enemy_wolf_frost": WOLF,
+    "enemy_lord": ("king_shout", {1.35: "king_windup_slow"}, "blow_fist", "draugr_frost_hurt", "king_death", "guard_step", "draugr_frost_idle"),
     "enemy_king_hunter": KING, "enemy_king_smith": KING, "enemy_king_frost": KING, "enemy_king_nameless": KING,
 }
+SWAP = {"slam_ground": "bear_slam", "steel_hit": "blow_blade", "bear_roar": "bear_alert", "king_roar": "king_shout", "king_death": "king_death",
+    "bow_draw": "bow_draw", "bow_shot": "arrow_shot", "shield_block": "shield_block",
+    "heavy_swing": "attacco", "draugr_swing": "attacco", "blade_swing": "attacco", "enemy_steps_heavy": "passo"}   # attacco, passo: quelli del nemico
 IDLE_EVERY = {"draugr": "Vector2(9, 24)", "guard": "Vector2(9, 24)", "bear": "Vector2(12, 28)"}   # il lupo ulula di rado: 25-50 s
 
 
 def path_of(name: str) -> str:
-    """Suoni singoli (re) sono .ogg, le varianti .tres."""
-    return SOUNDS + name + ".tres" if (ROOT / "game/world/enemies/sounds" / f"{name}.tres").exists() else f"res://assets/third_party/freesound/king/{name}.ogg"
+    """Dove sta un suono: le varianti sono .tres (nemici, combattimento), i suoni singoli .ogg in assets."""
+    for folder in ("game/world/enemies/sounds", "game/systems/combat/sounds"):
+        if (ROOT / folder / f"{name}.tres").exists() and (name not in SWAP or folder != "game/world/enemies/sounds"):
+            return f"res://{folder}/{name}.tres"
+    found = sorted((ROOT / "assets/third_party/freesound").glob(f"*/{name}.ogg"))
+    if not found:
+        sys.exit(f"manca il suono {name}")
+    return "res://" + found[0].relative_to(ROOT).as_posix()
 
 
 for enemy, bank in WHO.items():
@@ -63,10 +75,17 @@ for enemy, bank in WHO.items():
     kind = next((v for k, v in IDLE_EVERY.items() if picked[-1] and picked[-1].startswith(k)), None)
     if kind:
         lines.append(f"idle_sound_every = {kind}")
-    # via i riferimenti a suoni che non usa più nessuno
     whole = head + "[resource]" + body.rstrip("\n") + "\n" + "\n".join(lines) + "\n"
+    for old, new in SWAP.items():
+        new = {"attacco": picked[1], "passo": picked[5]}.get(new, new)
+        whole = whole.replace(f'path="{SOUNDS}{old}.tres"', f'path="{path_of(new)}"')
+    # via i riferimenti a suoni che non usa più nessuno
     for m in re.finditer(r'\[ext_resource type="AudioStream"[^\]]* id="([^"]+)"\]\n', whole):
         if whole.count(f'ExtResource("{m[1]}")') == 0:
             whole = whole.replace(m[0], "")
     f.write_text(whole)
     print(f"{enemy:24} windup {windup:.2f}  " + " ".join(str(p) for p in picked))
+
+used = "".join(f.read_text() for top in ("data", "game") for ext in ("*.tres", "*.tscn", "*.gd") for f in (ROOT / top).rglob(ext))
+spare = [f.name for f in sorted((ROOT / "game/world/enemies/sounds").glob("*.tres")) if f"sounds/{f.name}" not in used]
+print("non usati da nessuno: " + (", ".join(spare) or "nessuno"))

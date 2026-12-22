@@ -1,0 +1,16 @@
+Sottofondo dei tumuli (3 min 24 s)
+
+Violoncello e viola tenuti su RE con la quinta, che salgono e muoiono; un tamburo a cornice lontano; canto di gola che risponde
+dalla pietra; un corno grave una volta sola. Silenzi lunghi: li riempie il letto barrow_bed. A 1:44 il tamburo si mette al passo
+(ogni 3,2 s) fino a un colpo di timpano a 2:19, poi quasi niente. -18,5 LUFS (più piano degli altri brani: è rado), picco -1,5 dB.
+
+Montaggio: tools/audio/build_drum_music.py (2026-12-22). Da ascoltare: misurato, non ancora sentito.
+Sorgenti (anteprime -hq.ogg di Freesound, tutte Creative Commons 0, licenza ricontrollata sulla pagina):
+  "BASS BENDIR" di hadescolossus - https://freesound.org/s/696751/
+  "G2.wav" di smoseson - https://freesound.org/s/48028/
+  "Viola C drone long .aif" di malupeeters - https://freesound.org/s/191344/
+  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
+  "Throat Singing in a Cave" di ItsThatRoboGuy - https://freesound.org/s/816640/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Singing Bowl - Soft Stick Meditative Hit" di Rimych - https://freesound.org/s/616335/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/

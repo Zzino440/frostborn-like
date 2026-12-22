@@ -1,0 +1,24 @@
+Lotta col re (100 s in cerchio, due intensità)
+
+music_king_a_v01_calm: tamburo a cornice e timpano, violoncello su RE, canto di gola, corni gravi ogni otto battute. -17,5 LUFS.
+music_king_a_v01_rage: stesso passo con tamburi fitti, scudi battuti (dalla battuta 17), colpi di tromboni e tuba (RE, RE, DO, RE),
+chiamata di corno ogni otto battute, uomini che gridano insieme. -14,5 LUFS.
+96 battiti al minuto, 40 battute di 2,5 s, stessa lunghezza al campione: music_king_a_v01.tres le tiene insieme
+(AudioStreamSynchronized: 0 = calm, 1 = rage) e si sfuma da una all'altra senza perdere il tempo. Picco -1,5 dB.
+
+Montaggio: tools/audio/build_drum_music.py (2026-12-22). Da ascoltare: misurato, non ancora sentito.
+Sorgenti (anteprime -hq.ogg di Freesound, tutte Creative Commons 0, licenza ricontrollata sulla pagina):
+  "BASS BENDIR" di hadescolossus - https://freesound.org/s/696751/
+  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
+  "G2.wav" di smoseson - https://freesound.org/s/48028/
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
+  "F Horn - sustain - D3 (MOHorn_sus_D2_v4_1.wav)" di sgossner - https://freesound.org/s/373269/
+  "cheap blade metal on wood clank.wav" di rsellick - https://freesound.org/s/545557/
+  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+  "OldTrombone - G2 (Trombone_Short_G2_v3_3.wav)" di sgossner - https://freesound.org/s/374943/
+  "Tuba - sustain - E#3 (Tuba3_sus_F2_v3_rr1_Mid.wav)" di sgossner - https://freesound.org/s/374271/
+  "Big Character Grunts" di IENBA - https://freesound.org/s/770124/
+  "Male Fight Grunts" di ale-batec - https://freesound.org/s/511023/
+  "MaleAttacks_Medium" di BaggoNotes - https://freesound.org/s/719511/
+  "Grunts_Various Male.mp3" di SnowFightStudios - https://freesound.org/s/643670/
