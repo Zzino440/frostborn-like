@@ -8,8 +8,9 @@ enum Category { TOOLS, WEAPONS, WEAR, HOME, MATERIALS, SUPPLIES }
 
 const CATEGORY_NAMES := ["Attrezzi", "Armi", "Vestiti", "Casa", "Materiali", "Cibo e cure"]
 ## Le stazioni che una ricetta può chiedere (`station`): il pezzo della Costruzione, il nome nelle frasi («Serve la fucina») e
-## quello corto sulle tessere.
+## quello corto sulle tessere. Il focolare c'è sempre: conta se è acceso.
 const STATIONS := {
+	&"hearth": {piece = "", name = "il focolare acceso", short = "Focolare"},
 	&"workbench": {piece = "build_workbench", name = "il banco del falegname", short = "Banco"},
 	&"forge": {piece = "build_forge", name = "la fucina", short = "Fucina"},
 	&"tannery": {piece = "build_tannery", name = "la conceria", short = "Conceria"},

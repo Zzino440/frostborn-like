@@ -50,7 +50,7 @@ var _names: Array[Label] = []
 var _badges: Array[Label] = []
 var _locks: Array[TextureRect] = []
 var _built := {}                         ## stazione → c'è nella base (riletto a ogni apertura)
-var _drawn := ""                         ## com'era quando si è fatta la griglia: uguale = non si rifà
+var _drawn := ""                         ## linguetta e ricette chiuse quando si è fatta la griglia: uguale = non si rifà
 var _seen := {}                          ## ricette già guardate (nome del file): le altre aperte da un livello sono «Nuova»
 var _asked: ItemData                     ## ingrediente toccato: la riga in basso parla di lui
 var _selected := 0
@@ -102,7 +102,6 @@ func bind(player: Node) -> void:
 	player.equipment.changed.connect(_refresh)
 	player.held_changed.connect(_refresh.unbind(1))
 	_build_grid()
-	news_changed.emit(_news())
 
 
 ## Numero delle ricette nuove sull'angolo del pulsante che apre il pannello (HUD).
@@ -133,7 +132,7 @@ func why_closed(recipe: RecipeData) -> String:
 
 func _has_station(station: StringName) -> bool:
 	if not _built.has(station):
-		_built[station] = SaveGame.has_built(RecipeData.STATIONS[station].piece)
+		_built[station] = Hearth.is_lit() if station == &"hearth" else SaveGame.has_built(RecipeData.STATIONS[station].piece)
 	return _built[station]
 
 
@@ -142,7 +141,7 @@ func _key(recipe: RecipeData) -> String:
 
 
 func _is_new(recipe: RecipeData) -> bool:
-	return recipe.level > 1 and Progress.level >= recipe.level and not _seen.has(_key(recipe))
+	return recipe.level > 1 and not _seen.has(_key(recipe)) and why_closed(recipe) == ""
 
 
 func _news() -> int:
@@ -159,6 +158,7 @@ func _look(recipe: RecipeData) -> void:
 
 ## Livello salito, anche a pannello aperto: si riaprono sezioni e segni.
 func _on_progress() -> void:
+	_built.clear()
 	news_changed.emit(_news())
 	if is_visible_in_tree() and not _crafting:
 		_build_grid()
@@ -172,6 +172,11 @@ func _on_tab(category: int) -> void:
 	_category = category
 	%Scroll.scroll_vertical = 0
 	_build_grid()
+
+
+## Aperto da una stazione dove si lavora a mano (incudine, pietra delle rune): si parte dalla sua linguetta.
+func open_tab(category: int) -> void:
+	_on_tab(category)
 
 
 ## Ricette di una categoria nell'ordine in cui si vedono: le aperte, poi le chiuse dalla più vicina.
@@ -190,9 +195,8 @@ func _of_category(category: int) -> Array[RecipeData]:
 
 func _build_grid() -> void:
 	_built.clear()
-	for station in RecipeData.STATIONS:
-		_has_station(station)
-	var state := str([_category, Progress.level, _built])
+	var state := str([_category, recipes.map(why_closed)])
+	news_changed.emit(_news())
 	if state == _drawn:
 		_refresh()
 		return
