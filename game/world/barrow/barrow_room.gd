@@ -415,7 +415,8 @@ func _corners(cell: Vector2i) -> void:
 	for turn: int in 4:
 		var side: Vector2i = [NORTH, WEST, SOUTH, EAST][turn]
 		var other: Vector2i = [WEST, SOUTH, EAST, NORTH][turn]
-		if is_solid(cell + side) and is_solid(cell + other) and is_solid(cell + side + other) and _shut(cell + side) and _shut(cell + other):
+		if is_solid(cell + side) and is_solid(cell + other) and is_solid(cell + side + other) and _shut(cell + side) and _shut(cell + other) \
+				and not "q" in [cells.get(cell + side), cells.get(cell + other), cells.get(cell + side + other)]:
 			var piece := "rock_edge_corner" if SOUTH in [side, other] else "wall_corner"
 			if BarrowKit.has_piece(piece):
 				add_piece(piece, at(cell) + Vector3(side.x + other.x, 0.0, side.y + other.y), 90.0 * turn)
@@ -468,14 +469,6 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 		"#":
 			if _rng.randf() < BarrowKit.look.roots:
 				add_piece("roots_%d" % _rng.randi_range(0, 1), where, turn)
-
-
-## Dove due lati si incontrano ad angolo la roccia riempie anche il quadrato fra le due cime (e fra i due bordi verso la camera).
-func _corners(cell: Vector2i) -> void:
-	var turns := {NORTH + WEST: 0.0, NORTH + EAST: -90.0, SOUTH + EAST: 180.0, SOUTH + WEST: 90.0}
-	for way: Vector2i in turns:
-		if [Vector2i(way.x, 0), Vector2i(0, way.y), way].all(func(side: Vector2i) -> bool: return cells.has(cell + side) and is_solid(cell + side) and cells[cell + side] != "q"):
-			add_piece("wall_corner" if way.y < 0 else "rock_edge_corner", at(cell) + Vector3(way.x, 0.0, way.y), turns[way])
 
 
 ## Muro crepato fra la stanza e quella nascosta, che resta sotto un tetto nero finché non lo si sfonda.
@@ -535,8 +528,7 @@ func _cover_cells(marks: String, cell: Vector2i) -> MeshInstance3D:
 	var dark := SurfaceTool.new()
 	dark.begin(Mesh.PRIMITIVE_TRIANGLES)
 	dark.set_normal(Vector3.UP)
-	dark.set_color(Color(1, 0.4, 1, 0.5))
-	dark.set_uv(Vector2(0, 1))
+	dark.set_color(Color(0, 0, 0, 0.5))       # nero e basta: con la trama si vedeva la scatola
 	for hidden in cells:
 		if not cells[hidden] in marks:
 			continue

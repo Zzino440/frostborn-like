@@ -3,11 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwypbunlf0o88"
-valid=false
+path="res://.godot/imported/barrow_door_sign_hand_v01.png-fb3879d1379eb4d76614901dc2f14ce7.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/environment/barrow/barrow_door_sign_hand_v01.png"
+dest_files=["res://.godot/imported/barrow_door_sign_hand_v01.png-fb3879d1379eb4d76614901dc2f14ce7.ctex"]
 
 [params]
 

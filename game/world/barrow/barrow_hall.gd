@@ -125,7 +125,7 @@ func _furnish_hall() -> void:
 	add_piece("sarcophagus", COFFIN)
 	for side in [-1.0, 1.0]:       # il sarcofago aperto si aggira: due scatole basse lasciano uscire il re
 		_block(COFFIN + Vector3(0.66 * side, 0.0, 0.0), Vector3(0.24, 1.6, 2.6))
-	for side in [-1.0, 1.0]:       # due zanne attorno alla testa del re, due figure di pietra ai lati del muro scolpito
+	for side: float in [-1.0, 1.0]:       # due zanne attorno alla testa del re, due figure di pietra ai lati del muro scolpito
 		add_piece("king_tusk", COFFIN + Vector3(1.35 * side, 0.0, -1.5), 0.0 if side < 0.0 else 180.0)
 		var angle := PI + side * 0.3
 		var c := CENTER + Vector3(sin(angle), 0.0, cos(angle)) * (RADIUS - 0.8)

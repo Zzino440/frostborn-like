@@ -36,6 +36,7 @@ var trials: Array[StringName] = []     ## prove accese davanti alla porta (Barro
 
 var _rng := RandomNumberGenerator.new()
 var _player: Node3D
+var _relight := 0.0
 var _light := BarrowLight.new()        ## torce cotte nella pietra, fuochi vivi, ombre sotto i piedi
 var _stray := 1.5
 var _left := false

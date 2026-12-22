@@ -3,11 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://caj017igj4ego"
-valid=false
+path="res://.godot/imported/barrow_mist_v01.png-6ea641d0b251b40ce1d1ffd66f3328ff.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/environment/barrow/barrow_mist_v01.png"
+dest_files=["res://.godot/imported/barrow_mist_v01.png-6ea641d0b251b40ce1d1ffd66f3328ff.ctex"]
 
 [params]
 

@@ -73,7 +73,7 @@ func _run() -> void:
 		camera.call(&"snap")
 		if asked.has("dawn"):              # la stanza a metà del suo risveglio, come quando si apre la porta
 			room.light_up_from(room.global_position, 2.6)
-		for n in 70 if room == map.hall and asked.has("wake") else int(asked.get("open", 14)):
+		for n in 70 if room == map.hall and asked.has("wake") else int(asked.get("open", 30)):
 			await process_frame
 		var file := "%s/%s_%d_%s.png" % [asked.out, asked.place, i, called]
 		root.get_texture().get_image().save_png(file)

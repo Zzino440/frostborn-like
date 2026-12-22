@@ -39,17 +39,17 @@ func _ready() -> void:
 		if progress.runes_earned() > _runes:
 			_runes = progress.runes_earned()
 			await get_tree().create_timer(RUNE_WAIT, false).timeout
-			_play(_fanfare, rune_ready, -5.0))
+			_play(_fanfare, rune_ready, -11.0))
 	progress.seals_changed.connect(func() -> void:
 		var now := _count(progress)
 		if now > _seals:               # spenderli per una porta non è una festa
-			_play(_fanfare, seal_get, -5.0)
+			_play(_fanfare, seal_get, -12.0)
 		_seals = now)
 	progress.king_beaten.connect(func(_king: StringName) -> void:
 		await get_tree().create_timer(KING_WAIT, false).timeout
-		_play(_fanfare, king_fallen, -3.0))
-	get_node(^"/root/Saga").completed.connect(func(_objective: Resource) -> void: _play(_fanfare, goal_done, -7.0))
-	get_node(^"/root/Saga").feats.step_reached.connect(func(_feat: Resource, _step: int) -> void: _play(_fanfare, goal_done, -7.0))
+		_play(_fanfare, king_fallen, -9.0))
+	get_node(^"/root/Saga").completed.connect(func(_objective: Resource) -> void: _play(_fanfare, goal_done, -13.0))
+	get_node(^"/root/Saga").feats.step_reached.connect(func(_feat: Resource, _step: int) -> void: _play(_fanfare, goal_done, -13.0))
 	var player: Node = get_tree().get_first_node_in_group(&"player")
 	if player:
 		bind(player.get_node(^"Health"))
