@@ -502,7 +502,7 @@ func _enter_room() -> void:
 	_show_rooms()
 	_seen = maxi(_seen, here)
 	plan_changed.emit()
-	if rooms[here] == hall and hall.king and Health.of(hall.king).is_alive():
+	if rooms[here] == hall and is_instance_valid(hall.king) and Health.of(hall.king).is_alive():   # caduto e sparito: si rientra liberi
 		if gates[here - 1]:
 			gates[here - 1].close()
 			return
@@ -586,7 +586,8 @@ func _on_king_rose(king: Node3D) -> void:
 
 func _on_king_fell() -> void:
 	hall.loot = _king_loot()               # adesso, non montando la sala: l'oggetto unico in arrivo non si perde morendo prima
-	_open_gate(rooms.size() - 2)           # si può tornare indietro a prendere quello che si è lasciato
+	if gates[rooms.size() - 2]:
+		_open_gate(rooms.size() - 2)       # si può tornare indietro a prendere quello che si è lasciato
 	if not hall.king.has_method(&"rise"):
 		GameEvents.boss_ended.emit(hall.king, true)
 	if depths:

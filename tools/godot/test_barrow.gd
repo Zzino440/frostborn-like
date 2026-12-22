@@ -167,6 +167,13 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	var chests: Array = map.hall.find_children("*", "StaticBody3D", true, false).filter(func(n) -> bool: return n.has_method(&"open_lid"))
 	_check(chests.size() == 1 and not map.hall.loot.is_empty(), "  il baule del re è uscito, con dentro qualcosa")
 	_check(map.gates[map.rooms.size() - 2].is_open, "  caduto il re la grata alle spalle si riapre")
+	var last: int = map.rooms.size() - 1
+	if is_instance_valid(king):
+		king.queue_free()                  # il corpo sparisce: si torna indietro e si rientra
+	await _go(map.rooms[last - 1].to_global(map.rooms[last - 1].at(map.rooms[last - 1].exit_cell)) + Vector3(0, 0, 3.0))
+	var went_back: bool = map.here == last - 1
+	await _go(map.hall.to_global(map.hall.CENTER))
+	_check(went_back and map.here == last and map.gates[last - 1].is_open, "  si torna nell'anticamera e si rientra, la grata resta aperta")
 	var out := [false]
 	map.exit_reached.connect(func() -> void: out[0] = true)
 	await _go(map.hall.to_global(map.hall.way_out))
