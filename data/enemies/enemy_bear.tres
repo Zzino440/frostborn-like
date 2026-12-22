@@ -1,35 +1,100 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
-[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
-[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
-[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="d0"]
-[ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="d1"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="r1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_hurt.tres" id="r5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite_flesh.tres" id="r6"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r7"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_roar.tres" id="r8"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_ground.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="r11"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r12"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_death.tres" id="r13"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/enemy_steps_heavy.tres" id="r14"]
 
 [sub_resource type="Resource" id="blow"]
-script = ExtResource("2")
-damage = 46.0
-reach = 2.0
-arc_deg = 90.0
+script = ExtResource("r2")
+damage = 42.0
+reach = 2.4
+arc_deg = 100.0
 lunge = 0.0
 hitstop = 0.0
 
+[sub_resource type="Resource" id="m_swipe"]
+script = ExtResource("r4")
+id = &"swipe"
+windup = 0.98
+recover = 0.7
+damage = 42.0
+reach = 2.4
+arc_deg = 100.0
+distance = Vector2(0.0, 2.0)
+weight = 1.6
+sound = ExtResource("r5")
+impact_sound = ExtResource("r6")
+
+[sub_resource type="Resource" id="m_slam"]
+script = ExtResource("r4")
+id = &"slam"
+shape = 1
+windup = 0.98
+recover = 1.2
+damage = 51.0
+reach = 2.8
+warning = 1.15
+ahead = 1.0
+fx = ExtResource("r7")
+distance = Vector2(0.0, 3.2)
+recharge = 7.0
+sound = ExtResource("r8")
+impact_sound = ExtResource("r9")
+
+[sub_resource type="Resource" id="m_charge"]
+script = ExtResource("r4")
+id = &"charge"
+shape = 5
+clip_name = &"bear_idle"
+windup = 1.0
+recover = 1.1
+damage = 51.0
+reach = 8.0
+width = 1.9
+warning = 1.0
+speed = 12.0
+distance = Vector2(3.4, 8.0)
+recharge = 7.0
+sound = ExtResource("r8")
+impact_sound = ExtResource("r9")
+
 [resource]
-script = ExtResource("1")
+script = ExtResource("r1")
 id = &"enemy_bear"
 display_name = "Orso"
 rank = 0
-fame = 70
+fame = 60
 biped = false
 max_health = 320.0
-bar_height = 1.75
-speed = 3.4
+bar_height = 1.9
+speed = 3.5
 detect_range = 10.0
-leash_range = 25.0
+leash_range = 28.0
 attack = SubResource("blow")
-attack_interval = 2.6
+attack_interval = 2.8
 windup = 0.98
-drops = Dictionary[ExtResource("6"), int]({
-ExtResource("d0"): 2,
-ExtResource("d1"): 2
+moves = Array[ExtResource("r4")]([SubResource("m_swipe"), SubResource("m_slam"), SubResource("m_charge")])
+drops = Dictionary[ExtResource("r3"), int]({
+ExtResource("r10"): 2,
+ExtResource("r11"): 2
 })
+chance_drops = Dictionary[ExtResource("r3"), float]({
+ExtResource("r12"): 0.5
+})
+alert_sound = ExtResource("r8")
+attack_sound = ExtResource("r8")
+bite_hit_sound = ExtResource("r6")
+hit_sound = ExtResource("r5")
+death_sound = ExtResource("r13")
+step_sound = ExtResource("r14")

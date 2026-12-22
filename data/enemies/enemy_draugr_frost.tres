@@ -1,27 +1,65 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
-[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
-[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
-[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="d0"]
-[ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="d1"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="r1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_swing.tres" id="r5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_hurt.tres" id="r6"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_ice.tscn" id="r7"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_burst.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="r11"]
+[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r12"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_alert.tres" id="r13"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_hurt.tres" id="r14"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_death.tres" id="r15"]
 
 [sub_resource type="Resource" id="blow"]
-script = ExtResource("2")
-damage = 52.0
-reach = 1.6
+script = ExtResource("r2")
+damage = 45.0
+reach = 1.8
 arc_deg = 90.0
 lunge = 0.0
 hitstop = 0.0
 
+[sub_resource type="Resource" id="m_punches"]
+script = ExtResource("r4")
+id = &"punches"
+windup = 0.39
+one_gesture = true
+recover = 0.9
+damage = 45.0
+reach = 1.8
+arc_deg = 90.0
+count = 2
+every = 1.47
+distance = Vector2(0.0, 1.5)
+sound = ExtResource("r5")
+impact_sound = ExtResource("r6")
+
+[sub_resource type="Resource" id="m_burst"]
+script = ExtResource("r4")
+id = &"burst"
+shape = 1
+damage = 63.0
+reach = 3.2
+warning = 1.2
+slow = 0.45
+slow_time = 2.5
+icy = true
+fx = ExtResource("r7")
+impact_sound = ExtResource("r8")
+
 [resource]
-script = ExtResource("1")
+script = ExtResource("r1")
 id = &"enemy_draugr_frost"
 display_name = "Draugr di brina"
 rank = 0
 fame = 100
 biped = true
-max_health = 300.0
+max_health = 340.0
 bar_height = 2.15
 speed = 2.7
 detect_range = 10.0
@@ -29,7 +67,20 @@ leash_range = 25.0
 attack = SubResource("blow")
 attack_interval = 3.2
 windup = 0.39
-drops = Dictionary[ExtResource("6"), int]({
-ExtResource("d0"): 2,
-ExtResource("d1"): 1
+moves = Array[ExtResource("r4")]([SubResource("m_punches")])
+aura_radius = 2.6
+aura_slow = 0.25
+death_move = SubResource("m_burst")
+drops = Dictionary[ExtResource("r3"), int]({
+ExtResource("r9"): 2,
+ExtResource("r10"): 2
 })
+chance_drops = Dictionary[ExtResource("r3"), float]({
+ExtResource("r11"): 0.4,
+ExtResource("r12"): 0.4
+})
+alert_sound = ExtResource("r13")
+attack_sound = ExtResource("r5")
+bite_hit_sound = ExtResource("r6")
+hit_sound = ExtResource("r14")
+death_sound = ExtResource("r15")

@@ -7,6 +7,7 @@ extends CharacterBody3D
 ## se urta qualcosa e resta fermo (masso, sperone, tronco) lo aggira lungo il bordo, sempre dallo stesso lato (`_detour`).
 ## Stato: enum nello script (6 stati; WANDER solo con `wander_radius` > 0). L'altezza viene dal terreno (Terrain3D), non dalla gravità:
 ## la collisione del terreno esiste solo attorno al PG. Animazioni: l'AnimationPlayer del modello, una clip per stato.
+## Più di un attacco (forti, umani, re): `EnemyData.moves`, portate avanti da EnemyMoves; senza mosse resta il morso di sempre.
 
 signal state_changed                   ## morto, bottino preso, sparito: GameMap aggiorna il salvataggio
 
@@ -19,6 +20,7 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER }   # WANDER in fondo: le
 @export var clip_run := &"wolf_run_fight_forward"
 @export var clip_walk := &"wolf_walk_fight_forward"
 @export var clip_dead := &"wolf_dead"
+@export var clip_dash := &""           ## carica (EnemyMoveData.Shape.CHARGE); vuoto = `clip_run`
 @export var clip_idle_call := &"wolf_idle1"   ## da fermo ogni tanto, col suono `EnemyData.idle_sound` (ululato)
 @export var hit_fx: PackedScene        ## particelle a ogni colpo (ciuffo di pelo), nel genitore verso chi colpisce
 @export var wake_range := 40.0         ## oltre questi metri dal PG, da fermo, non fa nulla
@@ -38,6 +40,8 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER }   # WANDER in fondo: le
 @export var wander_radius := 0.0
 @export var wander_pause := Vector2(3.0, 7.0)   ## secondi di pausa tra un tratto e l'altro (a caso nell'intervallo)
 @export var wander_speed := 0.25               ## frazione di `speed` vagando
+@export var asleep := false                    ## non vede niente finché non lo si sveglia (`wake`) o colpisce: morti nelle nicchie, re nel sarcofago
+@export var might := 1.0                       ## moltiplica vita e danni (piani del tumulo senza fondo, prove): da dare prima di metterlo nella scena
 
 const ATTACK_CLIP := &"enemy/attack"
 const SINK_DEPTH := 0.7
@@ -52,6 +56,11 @@ const EDGE_MAX := 20.0                 ## metri lungo un bordo, poi riparte drit
 const FLOOR_Y := 0.6                   ## normale più verticale di così = suolo, non un ostacolo
 const WANDER_GIVE_UP := 8.0              ## secondi massimi per un tratto: se non arriva (ostacolo) si ferma lì
 const PUSH_STOP := 14.0                ## quanto in fretta si ferma chi è stato spinto (m/s ogni secondo)
+const FLEE_MARGIN := 1.5                 ## chi tiene la distanza smette di scappare solo quando è tanto oltre il suo minimo (m)
+const RISE_DEPTH := 1.9                  ## metri sotto terra da cui si alza chi esce dal suolo (`rise`)
+const AURA_SEEN := 18.0                  ## metri dal PG entro cui si disegna il cerchio di freddo
+const AURA_TICK := 0.5
+const RING_RIM := 0.86                   ## il filo di TargetRing sta a questa quota del raggio
 const REAGGRO_MARGIN := 3.0              ## tornando riattacca solo se il PG è almeno così dentro il territorio (niente avanti e indietro sul bordo)
 
 var state := State.IDLE
@@ -83,6 +92,13 @@ var _held := 0.0                       ## secondi in cui non si muove e non colp
 var _slow_left := 0.0                  ## secondi in cui va piano (`slow`)
 var _slow_factor := 1.0
 var _push := Vector3.ZERO              ## spinta che si spegne (`push`)
+var _haste_left := 0.0                 ## secondi in cui va più svelto (`rally`)
+var _haste := 1.0
+var _moves: EnemyMoves                 ## null = solo il morso di EnemyData.attack
+var _fleeing := false                  ## chi tiene la distanza sta scappando dal PG troppo vicino
+var _aura: TargetRing                  ## cerchio di freddo (EnemyData.aura_radius)
+var _aura_in := 0.0
+var _fighting := false                 ## re o nemico col nome: lo scontro è cominciato (barra grande)
 
 @onready var health: Health = $Health
 @onready var _model: Node3D = $Model
@@ -92,8 +108,8 @@ func _ready() -> void:
 	home = global_position
 	health.display_name = data.display_name
 	health.bar_height = data.bar_height
-	health.max_health = data.max_health
-	health.health = data.max_health
+	health.max_health = data.max_health * might
+	health.health = health.max_health
 	add_to_group(Targeting.GROUP)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
@@ -121,6 +137,12 @@ func _ready() -> void:
 		var library := AnimationLibrary.new()
 		library.add_animation(&"attack", attack_clip)
 		_anim.add_animation_library(&"enemy", library)
+	if not data.moves.is_empty():
+		_prepare_moves()
+	if data.aura_radius > 0.0:
+		_aura = TargetRing.new()
+		_aura.set_color(Telegraph.FROST)
+		add_child(_aura)
 	_anim.play(clip_idle)
 	_anim.seek(randf() * _anim.current_animation_length, true)   # due lupi vicini non respirano insieme
 	_call_in = randf_range(data.idle_sound_every.x * 0.3, data.idle_sound_every.y)
@@ -145,6 +167,9 @@ func _physics_process(delta: float) -> void:
 		_push = _push.move_toward(Vector3.ZERO, PUSH_STOP * delta)
 		_snap()
 	_slow_left -= delta
+	_haste_left -= delta
+	if _moves:
+		_moves.advance(delta)
 	if _held > 0.0:
 		_held -= delta
 		_cooldown -= delta
@@ -164,6 +189,13 @@ func _physics_process(delta: float) -> void:
 	var distance := to_player.length()
 	if state in [State.IDLE, State.WANDER] and distance > wake_range:
 		return
+	if asleep:
+		_move(Vector3.ZERO, 0.0, delta)
+		return
+	if _aura:
+		_chill_around(distance, delta)
+	if data.guard > 0.0:
+		health.damage_reduction = data.guard if _guards_from(_player.global_position) else 0.0
 	var prey := _prey_alive()
 	var from_home := _flat(global_position - home).length()
 	match state:
@@ -188,10 +220,17 @@ func _physics_process(delta: float) -> void:
 		State.CHASE:
 			if not prey or from_home > data.leash_range:
 				_set_state(State.RETURN)
+			elif _moves:
+				_hunt(to_player, distance, delta)
 			elif distance <= _bite_range():
 				_bite()
 			else:
 				_move(to_player, data.speed, delta)
+		State.ATTACK when _moves:
+			velocity = Vector3.ZERO
+			if not _moves.tick(delta):
+				_end_move()
+			_snap()
 		State.ATTACK:
 			_cooldown -= delta
 			_move(Vector3.ZERO, 0.0, delta)
@@ -209,6 +248,8 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.CHASE)   # il PG è tornato nel territorio: lo riattacca
 			elif to_home.length() < 0.4:
 				health.reset()
+				if _moves:
+					_moves.reset()
 				_set_state(State.IDLE)
 			else:
 				_move(to_home, data.speed * return_speed, delta)
@@ -217,6 +258,11 @@ func _physics_process(delta: float) -> void:
 func _set_state(value: State) -> void:
 	if value == State.CHASE and state in [State.IDLE, State.RETURN, State.WANDER]:
 		_play(data.alert_sound, self)   # ti ha visto: ringhia e parte
+		_begin_fight()
+	elif value == State.RETURN:
+		if _moves:
+			_moves.cancel()
+		_end_fight(false)
 	state = value
 	_detour = Vector3.ZERO
 	match state:
@@ -252,10 +298,221 @@ func _bite() -> void:
 		if state != State.ATTACK or _held > 0.0 or not is_inside_tree():
 			return
 		if data.ranged:
-			ARROW.shoot(data.projectile, self, _player.global_position, data.attack, _player)
-		elif Melee.hit(self, global_basis.z, data.attack, _player) > 0:
+			ARROW.shoot(data.projectile, self, _player.global_position, data.attack, _player, might)
+		elif Melee.hit(self, global_basis.z, data.attack, _player, might) > 0:
 			_play(data.bite_hit_sound, _player)   # carne: solo se il colpo prende
 
+
+# --- mosse (EnemyData.moves) ----------------------------------------------
+
+## Le clip delle mosse entrano nell'AnimationPlayer col nome della mossa. Un modello che adatta le clip al suo corpo (dita chiuse
+## sull'arma, HumanoidModel) le prepara lui.
+func _prepare_moves() -> void:
+	_moves = EnemyMoves.new(self)
+	_moves.phase_changed.connect(_on_phase)
+	var library := AnimationLibrary.new()
+	for move in data.moves:
+		if move.clip and not library.has_animation(move.id):
+			library.add_animation(move.id, _model.fit_clip(move.clip) if _model.has_method(&"fit_clip") else move.clip)
+	_anim.add_animation_library(&"moves", library)
+
+
+## In caccia, tra una mossa e l'altra: sceglie quella buona a questa distanza; altrimenti si avvicina, o tiene la sua
+## distanza (`EnemyData.keep`), o aspetta fermo e girato verso il PG.
+func _hunt(to_player: Vector3, distance: float, delta: float) -> void:
+	_cooldown -= delta
+	if not _fleeing:
+		var threatened: bool = distance < 3.0 and _player.get(&"attacking") and _player.model.is_striking()
+		var move := _moves.choose(distance, threatened) if _cooldown <= 0.0 or threatened else null
+		if move and (_cooldown <= 0.0 or move.on_threat):
+			state = State.ATTACK
+			_detour = Vector3.ZERO
+			_moves.start(move)
+			return
+	var near := data.keep.x + (FLEE_MARGIN if _fleeing else 0.0)
+	_fleeing = distance < near
+	var far := data.keep.y if data.keep.y > 0.0 else _moves.closest() - 0.2
+	if _fleeing:
+		_stride(-to_player.normalized() * 4.0, data.speed, delta)
+	elif distance > far or (data.keep.y > 0.0 and not sees_prey()):
+		_stride(to_player, data.speed, delta)
+	else:
+		_pose(clip_idle)
+		_move(Vector3.ZERO, 0.0, delta)
+		turn_to_prey(delta)
+
+
+func _stride(to_goal: Vector3, speed: float, delta: float) -> void:
+	_pose(clip_run)
+	_move(to_goal, speed, delta)
+
+
+func _pose(clip: StringName) -> void:
+	if _anim.current_animation != clip:
+		_anim.play(clip, 0.2)
+
+
+func _end_move() -> void:
+	var move := _moves.current
+	_moves.cancel()
+	_cooldown = maxf(data.attack_interval * pow(data.phase_pace, _moves.phase - 1) - move.recover - move.lead(), 0.15)
+	_anim.speed_scale = 1.0
+	state = State.CHASE
+	_pose(clip_idle)
+
+
+## Il re passa di fase: verso, un attimo fermo, poi la mossa nuova (EnemyMoves.choose).
+func _on_phase(_phase: int) -> void:
+	_play(data.phase_sound, self)
+	if state == State.ATTACK and _moves.current:
+		return                             # finisce la mossa annunciata, poi cambia ritmo
+	_cooldown = minf(_cooldown, 0.4)
+
+
+## Lo scudo è alzato verso chi sta in `from`: non mentre colpisce o è scoperto dopo il colpo, né se è tenuto fermo.
+func _guards_from(from: Vector3) -> bool:
+	if _held > 0.0 or state == State.DEAD or (_moves and _moves.current):
+		return false
+	var to := _flat(from - global_position)
+	return to.length_squared() < 0.01 or global_basis.z.angle_to(to) <= deg_to_rad(data.guard_arc * 0.5)
+
+
+## Il freddo che si porta addosso: cerchio a terra quando il PG è vicino, e dentro si va piano.
+func _chill_around(distance: float, delta: float) -> void:
+	var seen := distance < AURA_SEEN
+	if seen != _aura.visible:
+		_aura.follow_body(self if seen else null, data.aura_radius * 2.0 / RING_RIM)
+		_aura.set_process(seen)
+	_aura_in -= delta
+	if _aura_in <= 0.0 and distance < data.aura_radius:
+		_aura_in = AURA_TICK
+		EnemyMoves.chill(_player, data.aura_slow, AURA_TICK + 0.3)
+
+
+## Per EnemyMoves: il gesto (arriva all'impatto in `lead` secondi), i suoni, il PG, i passi della carica.
+func gesture(move: EnemyMoveData, lead: float) -> void:
+	var clip := StringName("moves/" + move.id) if move.clip else move.clip_name
+	if not _anim.has_animation(clip):
+		return
+	_anim.stop(true)                       # la stessa clip due volte di fila riparte da capo
+	_anim.play(clip, 0.12)
+	_anim.speed_scale = (_model.impact_time() if clip == ATTACK_CLIP and _model is HumanoidModel else move.windup) / lead
+
+
+## Passato il colpo il gesto torna alla sua velocità.
+func speed_up_gesture() -> void:
+	_anim.speed_scale = 1.0
+
+
+func voice(stream: AudioStream) -> void:
+	_play(stream, self)
+
+
+func prey() -> Node3D:
+	return _player
+
+
+func prey_position() -> Vector3:
+	return _player.global_position if _player else global_position
+
+
+func to_prey() -> Vector3:
+	return _flat(prey_position() - global_position)
+
+
+func turn_to(dir: Vector3, delta: float) -> void:
+	_face(dir, delta)
+
+
+func turn_to_prey(delta: float) -> void:
+	_face(to_prey(), delta)
+
+
+## Niente alberi, massi o muri tra lui e il PG, all'altezza da cui tira.
+func sees_prey() -> bool:
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * ARROW.HEIGHT, prey_position() + Vector3.UP, 1)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or hit.collider == _player or hit.collider is Enemy
+
+
+func slide(at_speed: Vector3) -> void:
+	velocity = at_speed
+	move_and_slide()
+
+
+func blocked(motion: Vector3) -> bool:
+	return _hits(motion)
+
+
+func dash_pose(at_speed: float) -> void:
+	_anim.play(clip_dash if clip_dash else clip_run, 0.08)
+	_anim.speed_scale = clampf(at_speed / run_clip_speed, 1.0, 2.6)
+
+
+func end_dash() -> void:
+	velocity = Vector3.ZERO
+	_anim.speed_scale = 1.0
+	_anim.play(clip_idle, 0.2)
+
+
+## Posto libero per chi arriva: niente corpi in mezzo metro.
+func free_at(at: Vector3) -> bool:
+	var query := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.5
+	query.shape = ball
+	query.collision_mask = 1
+	query.transform = Transform3D(Basis(), on_ground(at) + Vector3.UP * 1.1)
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func on_ground(at: Vector3) -> Vector3:
+	var y := Ground.height(_terrain.data, at) if _terrain else global_position.y
+	return Vector3(at.x, y if is_finite(y) else global_position.y, at.z)
+
+
+func is_fighting() -> bool:
+	return state in [State.CHASE, State.ATTACK]
+
+
+## Si sveglia: da qui vede e vaga come gli altri. `hunting` = parte subito all'inseguimento (compagni chiamati, morti disturbati).
+func wake(hunting := false) -> void:
+	asleep = false
+	if hunting and state in [State.IDLE, State.WANDER]:
+		_player = get_tree().get_first_node_in_group(&"player")
+		_set_state(State.CHASE)
+
+
+## Esce dal suolo in `seconds`, fermo finché non è fuori (draugr evocati, morti nelle nicchie).
+func rise(seconds := 0.9) -> void:
+	hold(seconds)
+	_anim.speed_scale = 1.0
+	_model.position.y = -RISE_DEPTH
+	create_tween().tween_property(_model, ^"position:y", 0.0, seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## Un capo lo sprona: per `seconds` corre `factor` volte più svelto.
+func rally(factor: float, seconds: float) -> void:
+	if is_fighting():
+		_haste = factor
+		_haste_left = seconds
+
+
+## Re e nemici col nome: l'HUD mostra la barra grande finché dura lo scontro.
+func _begin_fight() -> void:
+	if data.rank >= EnemyData.Rank.NAMED and not _fighting:
+		_fighting = true
+		GameEvents.boss_started.emit(self)
+
+
+func _end_fight(won: bool) -> void:
+	if _fighting:
+		_fighting = false
+		GameEvents.boss_ended.emit(self, won)
+
+
+# --- vita da fermo e passi ------------------------------------------------
 
 ## Da fermo, ogni tanto, il verso con la sua clip (il lupo ulula). Solo se il PG è entro `wake_range` (IDLE si
 ## ferma prima, oltre): così non ulula nessuno lontano e fuori schermo.
@@ -290,6 +547,8 @@ func _move(to_goal: Vector3, speed: float, delta: float) -> void:
 	var dir := to_goal.normalized()
 	if _slow_left > 0.0:
 		speed *= _slow_factor
+	if _haste_left > 0.0:
+		speed *= _haste
 	if speed > 0.0 and _detour != Vector3.ZERO:
 		dir = _follow_edge(to_goal, speed, delta)
 	velocity = dir * speed
@@ -409,9 +668,13 @@ static func _flat(v: Vector3) -> Vector3:
 
 func _on_damaged(amount: float, from: Vector3) -> void:
 	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * (health.bar_height + 0.8), amount)
+	var stopped := data.guard > 0.0 and health.damage_reduction > 0.0
 	if health.is_alive():
-		_play(data.hit_sound, self)         # da morto suona `death_sound` (_on_died)
+		_play(data.guard_sound if stopped else data.hit_sound, self)   # da morto suona `death_sound` (_on_died)
 	_spawn_hit_fx(from)
+	asleep = false
+	if _moves:
+		_moves.wounded(health.health / health.max_health)
 	if _flash:
 		_flash.kill()
 	_overlay.albedo_color.a = flash_strength
@@ -435,6 +698,9 @@ func hold(seconds: float) -> void:
 	_held = maxf(_held, seconds)
 	velocity = Vector3.ZERO
 	_anim.speed_scale = 0.0
+	if _moves and _moves.current:
+		_moves.cancel()                    # il colpo annunciato non arriva più
+		_cooldown = 0.0
 
 
 ## Va piano per `seconds`: `factor` 0,5 = metà velocità. Vale il rallentamento più forte.
@@ -479,6 +745,14 @@ func _play(stream: AudioStream, at: Node3D) -> void:
 
 
 func _on_died() -> void:
+	if _moves:
+		_moves.cancel()
+	if data.death_move:
+		_burst(data.death_move)
+	if _aura:
+		_aura.queue_free()
+		_aura = null
+	_end_fight(true)
 	_anim.speed_scale = 1.0
 	_anim.play(clip_dead, 0.15)
 	_play(data.death_sound, self)           # guaito, caduta a 0,68 s, lamento
@@ -490,6 +764,24 @@ func _on_died() -> void:
 	_become_corpse(items)
 	state_changed.emit()
 	GameEvents.enemy_killed.emit(data, self)
+
+
+## Cerchio che resta dove cade (draugr di brina): annunciato, poi prende chi non si è spostato.
+func _burst(move: EnemyMoveData) -> void:
+	var warning := Telegraph.circle(get_parent(), global_position, move.reach, move.warning, Telegraph.FROST if move.icy else Telegraph.DANGER)
+	var near := _player
+	var damage := move.damage * might
+	var spot := global_position
+	var at := get_parent() as Node3D
+	warning.landed.connect(func() -> void:
+		var fx := move.fx.instantiate() as Node3D
+		at.add_child(fx)
+		fx.global_position = spot
+		if is_instance_valid(self) and is_inside_tree():
+			_play(move.impact_sound, self)
+		if is_instance_valid(near) and warning.covers(near.global_position):
+			Health.of(near).damage(damage, spot)
+			EnemyMoves.chill(near, move.slow, move.slow_time))
 
 
 ## Morto: fermo, fuori dai bersagli, attraversabile, contenitore col bottino.

@@ -1,0 +1,362 @@
+class_name EnemyMoves
+extends RefCounted
+## Le mosse di un nemico (EnemyData.moves): sceglie quella pronta adatta alla distanza, disegna gli avvisi a terra, fa
+## arrivare i colpi, porta avanti cariche e scarti, chiama i compagni, passa le fasi dei re. Quando usarle lo decide Enemy
+## (stato, bersaglio); la seguono `tick` e `cancel`. Tutto a passi di fisica, niente attese: fermo (`Enemy.hold`), morto o
+## tornato indietro, un colpo già annunciato non arriva. docs/gameplay.md → «Nemici: gradini».
+
+signal phase_changed(phase: int)
+
+const ARROW := preload("res://game/systems/combat/projectile.gd")
+const CHILL_ICON := preload("res://assets/third_party/game_icons/snowflake_1.svg")
+const AIM_WIDTH := 0.22                ## metri: linea di mira di chi tira
+const DASH_BODY := 0.45                ## quanto sporge il corpo di chi carica oltre la mezza striscia, davanti a sé (m)
+const DASH_STUCK := 0.25               ## sotto questa quota della velocità la carica è finita contro qualcosa
+const TICK := 0.5                      ## secondi tra un danno e l'altro di una forma che resta a terra
+const SUMMON_FROM := Vector2(4.0, 6.5) ## metri dal capo a cui arrivano i compagni
+
+
+## Un colpo annunciato: quando arriva, da dove, verso dove, il suo avviso a terra.
+class Strike extends RefCounted:
+	var at := 0.0
+	var origin := Vector3.ZERO
+	var dir := Vector3.BACK
+	var warning: Telegraph
+
+
+var phase := 1
+var current: EnemyMoveData             ## mossa in corso (null = nessuna)
+
+var _me: Enemy
+var _moves: Array[EnemyMoveData] = []
+var _attacks: Dictionary[EnemyMoveData, AttackData] = {}   ## per Melee.hit e le frecce
+var _clock := 0.0
+var _ready_at: Dictionary[EnemyMoveData, float] = {}
+var _used: Dictionary[EnemyMoveData, int] = {}
+var _called: Array[Node3D] = []        ## compagni chiamati
+
+var _time := 0.0
+var _begun := 0
+var _total := 0                        ## colpi di fila della mossa in corso
+var _strikes: Array[Strike] = []
+var _open_until := 0.0                 ## fine della mossa: l'ultimo colpo più `recover`
+var _hit_once := false                 ## il primo colpo è già arrivato: da qui è scoperto
+var _dash := Vector3.ZERO              ## direzione della carica in corso
+var _dash_left := 0.0
+var _dash_done := false                ## ha già preso il PG
+
+
+func _init(me: Enemy) -> void:
+	_me = me
+	_moves = me.data.moves
+	for move in _moves:
+		var attack := AttackData.new()
+		attack.damage = move.damage
+		attack.reach = move.reach
+		attack.arc_deg = move.arc_deg
+		_attacks[move] = attack
+		if move.recharge > 0.0 and move.uses == 0 and move.phase == 1:
+			_ready_at[move] = randf_range(0.0, move.recharge * 0.35)   # la prima mossa pesante non parte sempre subito
+
+
+# --- scelta ---------------------------------------------------------------
+
+func advance(delta: float) -> void:
+	_clock += delta
+
+
+## La mossa da fare adesso, o null. Prima gli scarti contro un colpo in arrivo, poi la mossa nuova della fase (si deve
+## vedere che il re è cambiato), poi a caso tra quelle pronte secondo il peso.
+func choose(distance: float, threatened: bool) -> EnemyMoveData:
+	var total := 0.0
+	for move in _moves:
+		if not _fits(move, distance, threatened):
+			continue
+		if move.on_threat or (phase > 1 and move.phase == phase and not _used.has(move)):
+			return move
+		total += move.weight
+	var pick := randf() * total
+	for move in _moves:
+		if total > 0.0 and _fits(move, distance, threatened):
+			pick -= move.weight
+			if pick <= 0.0:
+				return move
+	return null
+
+
+func _fits(move: EnemyMoveData, distance: float, threatened: bool) -> bool:
+	if distance < move.distance.x or distance > move.distance.y or phase < move.phase or phase > move.last_phase:
+		return false
+	if move.song and not move.song in Progress.slots:
+		return false
+	if (move.on_threat and not threatened) or _clock < _ready_at.get(move, 0.0) or (move.uses > 0 and _used.get(move, 0) >= move.uses):
+		return false
+	match move.shape:
+		EnemyMoveData.Shape.SUMMON:
+			return _alive_called() < move.summon_max
+		EnemyMoveData.Shape.PROJECTILE:
+			return _me.sees_prey()
+		EnemyMoveData.Shape.RALLY:
+			return _me.get_parent().get_children().any(func(n: Node) -> bool: return n is Enemy and n != _me and n.is_fighting())
+	return true
+
+
+## Fino a dove deve avvicinarsi per avere almeno una mossa normale a portata.
+func closest() -> float:
+	var out := INF
+	for move in _moves:
+		if not move.on_threat and move.shape == EnemyMoveData.Shape.MELEE and phase >= move.phase:
+			out = minf(out, move.distance.y)
+	return out if out < INF else 2.0
+
+
+func _alive_called() -> int:
+	var alive := 0
+	for friend in _called:
+		if is_instance_valid(friend) and Health.of(friend).is_alive():
+			alive += 1
+	return alive
+
+
+# --- esecuzione -----------------------------------------------------------
+
+func start(move: EnemyMoveData) -> void:
+	current = move
+	_time = 0.0
+	_begun = 0
+	_hit_once = false
+	_dash_left = 0.0
+	_strikes.clear()
+	_ready_at[move] = _clock + move.recharge
+	_used[move] = _used.get(move, 0) + 1
+	_total = 1 if move.shape == EnemyMoveData.Shape.SUMMON else move.count   # i compagni arrivano tutti insieme
+	_open_until = (_total - 1) * move.every + move.lead() + move.recover
+	if move.shape in [EnemyMoveData.Shape.CHARGE, EnemyMoveData.Shape.STEP]:
+		_open_until += move.reach / move.speed
+	if move.sound:
+		_me.voice(move.sound)
+
+
+## Un passo della mossa in corso; falso = finita.
+func tick(delta: float) -> bool:
+	_time += delta
+	while _begun < _total and _time >= _begun * current.every:
+		_announce(_begun)
+		_begun += 1
+	for strike: Strike in _strikes.duplicate() if not _strikes.is_empty() else _strikes:
+		if _time >= strike.at:
+			_strikes.erase(strike)
+			_land(strike)
+	if _dash_left > 0.0:
+		_run_dash(delta)
+	elif not _strikes.is_empty() and current.warning <= 0.0 and _strikes[0].at - _time > 0.12:
+		_me.turn_to_prey(delta)            # senza avviso segue il PG fino a poco prima del colpo, come il morso
+	elif not _strikes.is_empty() and not current.at_player:
+		_me.turn_to(_strikes[0].dir, delta)   # annunciato: si gira verso la forma e non la lascia più
+	return _time < _open_until
+
+
+## La mossa si ferma: gli avvisi spariscono senza colpo. Quello che è già a terra (braci, ghiaccio) resta.
+func cancel() -> void:
+	for strike in _strikes:
+		if is_instance_valid(strike.warning):
+			strike.warning.cancel()
+	_strikes.clear()
+	_dash_left = 0.0
+	current = null
+
+
+## Scoperto: ha già colpito e non è ancora tornato in guardia.
+func is_open() -> bool:
+	return current != null and _hit_once and _strikes.is_empty() and _begun >= _total
+
+
+## Di nuovo a vita piena (è tornato al suo posto): da capo.
+func reset() -> void:
+	cancel()
+	phase = 1
+	_used.clear()
+	_ready_at.clear()
+
+
+## Vita rimasta (0–1): sotto le soglie di EnemyData.phases passa alla fase dopo.
+func wounded(left: float) -> void:
+	var now := 1
+	for limit in _me.data.phases:
+		if left <= limit:
+			now += 1
+	if now > phase:
+		phase = now
+		phase_changed.emit(phase)
+
+
+func _announce(index: int) -> void:
+	var strike := Strike.new()
+	strike.at = _begun * current.every + current.lead()
+	strike.origin = _me.global_position
+	strike.dir = _me.to_prey().normalized()
+	if strike.dir == Vector3.ZERO:
+		strike.dir = _me.global_basis.z
+	if current.at_player:
+		var angle := randf() * TAU
+		strike.origin = _me.prey_position() + Vector3(cos(angle), 0.0, sin(angle)) * current.scatter * sqrt(randf())
+	elif current.ahead > 0.0:
+		strike.origin += strike.dir * current.ahead
+	if current.warning > 0.0:
+		strike.warning = _warn(strike)
+	_strikes.append(strike)
+	if index == 0 or not (current.one_gesture or current.at_player):
+		_me.gesture(current, current.lead())
+
+
+func _warn(strike: Strike) -> Telegraph:
+	var parent := _me.get_parent()
+	var color := Telegraph.FROST if current.icy else Telegraph.DANGER
+	match current.shape:
+		EnemyMoveData.Shape.LINE, EnemyMoveData.Shape.CHARGE:
+			return Telegraph.line(parent, strike.origin, strike.dir, current.reach, current.width, current.warning, color)
+		EnemyMoveData.Shape.PROJECTILE:
+			return Telegraph.line(parent, strike.origin, strike.dir, current.reach, AIM_WIDTH, current.warning, color)
+		EnemyMoveData.Shape.CONE, EnemyMoveData.Shape.MELEE:
+			return Telegraph.cone(parent, strike.origin, strike.dir, current.reach, current.arc_deg, current.warning, color)
+		EnemyMoveData.Shape.STEP, EnemyMoveData.Shape.SUMMON:
+			return null
+	return Telegraph.circle(parent, strike.origin, current.reach, current.warning, color)
+
+
+## Il colpo arriva. La mossa resta in mano (`move`): se il PG risponde e lo ammazza, `current` è già vuoto.
+func _land(strike: Strike) -> void:
+	_hit_once = true
+	var move := current
+	var warning: Telegraph = strike.warning if is_instance_valid(strike.warning) else null   # uno scatto lungo può averlo già sfumato
+	var hit := false
+	match move.shape:
+		EnemyMoveData.Shape.PROJECTILE:
+			var at := strike.origin + strike.dir * clampf(_me.to_prey().length(), 1.0, move.reach)
+			at.y = _me.prey_position().y
+			var arrow := ARROW.shoot(move.projectile, _me, at, _attacks[move], _me.prey(), _me.might, move.speed)
+			arrow.landed.connect(_on_arrow.bind(move))
+		EnemyMoveData.Shape.CHARGE:
+			_dash = strike.dir
+			_dash_left = move.reach - DASH_BODY
+			_dash_done = false
+			_me.dash_pose(move.speed)
+		EnemyMoveData.Shape.STEP:
+			_dash = strike.dir.rotated(Vector3.UP, PI * 0.5 if randf() < 0.5 else -PI * 0.5)
+			if _me.blocked(_dash * move.reach):
+				_dash = -_dash
+			_dash_left = move.reach
+			_dash_done = true
+		EnemyMoveData.Shape.SUMMON:
+			_call_friends()
+		EnemyMoveData.Shape.RALLY:
+			for n in _me.get_parent().get_children():
+				if n is Enemy and n != _me and n.global_position.distance_to(_me.global_position) <= move.reach:
+					n.rally(move.haste, move.slow_time)
+		EnemyMoveData.Shape.MELEE when move.warning <= 0.0:
+			hit = Melee.hit(_me, _me.global_basis.z, _attacks[move], _me.prey(), _me.might) > 0
+			if hit:
+				_chill(move)
+		_:
+			hit = warning != null and warning.covers(_me.prey_position()) and _hurt(move)
+	if move.stays > 0.0 and warning:
+		_leave_on_ground(warning, move)
+	if move.fx:
+		_spawn_fx(strike, move)
+	if move.impact_sound and (hit or warning):
+		_me.voice(move.impact_sound)
+	elif hit:
+		_me.voice(_me.data.bite_hit_sound)
+	_me.speed_up_gesture()
+
+
+## Il danno pieno della mossa al PG; vero se è passato (non era in schivata o sotto lo scudo).
+func _hurt(move: EnemyMoveData, damage := move.damage) -> bool:
+	var health := Health.of(_me.prey())
+	if not health:
+		return false
+	var before := health.health
+	health.damage(damage * _me.might, _me.global_position)
+	var passed := health.health < before
+	if passed:
+		_chill(move)
+	return passed
+
+
+func _chill(move: EnemyMoveData) -> void:
+	if move.slow > 0.0:
+		chill(_me.prey(), move.slow, move.slow_time)
+
+
+## Rallenta il PG: effetto a tempo con la sua icona, si rinnova e non si somma.
+static func chill(prey: Node3D, amount: float, seconds: float) -> void:
+	var stats := prey.get(&"stats") as PlayerStats
+	if not stats or Health.of(prey).invulnerable:
+		return
+	var slower := StatModifier.new()
+	slower.stat = StatModifier.Stat.MOVE_SPEED
+	slower.value = -amount
+	stats.add_buff(&"chilled", "Rallentato", CHILL_ICON, [slower], seconds)
+
+
+func _on_arrow(on_prey: bool, move: EnemyMoveData) -> void:
+	if on_prey and is_instance_valid(_me) and _me.is_inside_tree():
+		_chill(move)
+
+
+# --- carica, compagni, terra che brucia -----------------------------------
+
+func _run_dash(delta: float) -> void:
+	var before := _me.global_position
+	_me.slide(_dash * current.speed)
+	var done := Enemy._flat(_me.global_position - before).length()
+	_dash_left -= current.speed * delta
+	if not _dash_done and _me.to_prey().length() < current.width * 0.5 + DASH_BODY:
+		var sound := current.impact_sound
+		_dash_done = _hurt(current)
+		if _dash_done:
+			_me.voice(sound)
+	if _dash_left <= 0.0 or done < current.speed * delta * DASH_STUCK:
+		_dash_left = 0.0
+		_me.end_dash()
+
+
+## I compagni arrivano da qualche metro dietro o di fianco, già in caccia.
+func _call_friends() -> void:
+	var back := (-_me.to_prey()).normalized()
+	for i in mini(current.count, current.summon_max - _alive_called()):
+		var friend := current.summon.instantiate() as Enemy
+		friend.might = _me.might
+		var spot := _me.global_position + back * 1.5
+		for k in 12:
+			var turn := deg_to_rad(randf_range(-110.0, 110.0))
+			var at := _me.global_position + back.rotated(Vector3.UP, turn) * randf_range(SUMMON_FROM.x, SUMMON_FROM.y)
+			if _me.free_at(at):
+				spot = at
+				break
+		friend.position = (_me.get_parent() as Node3D).to_local(_me.on_ground(spot))
+		_me.get_parent().add_child(friend)
+		friend.wake(true)
+		_called.append(friend)
+
+
+## La forma del colpo resta a terra: brucia o gela chi ci passa.
+func _leave_on_ground(warning: Telegraph, move: EnemyMoveData) -> void:
+	warning.keep(move.stays)
+	var timer := Timer.new()
+	timer.wait_time = TICK
+	timer.autostart = true
+	timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	warning.add_child(timer)
+	timer.timeout.connect(func() -> void:
+		if is_instance_valid(_me) and _me.prey() and warning.covers(_me.prey_position()):
+			if move.stay_damage > 0.0:
+				_hurt(move, move.stay_damage)
+			else:
+				_chill(move))
+
+
+func _spawn_fx(strike: Strike, move: EnemyMoveData) -> void:
+	var fx := move.fx.instantiate() as Node3D
+	_me.get_parent().add_child(fx)
+	fx.global_position = strike.origin if move.shape == EnemyMoveData.Shape.CIRCLE else strike.origin + strike.dir * minf(move.reach, 1.4)

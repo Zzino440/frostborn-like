@@ -1,58 +1,108 @@
+class_name HumanoidModel
 extends CharacterModel
-## Player body as an enemy `Model`: wear + weapon + an AnimationPlayer (Enemy wants one) instead of the AnimationTree.
+## Il corpo del PG come `Model` di un nemico umano o non morto: vestiti, arma e seconda mano, più l'AnimationPlayer che
+## Enemy si aspetta al posto dell'AnimationTree. Pesa quanto il PG vestito: al massimo 4 per zona (docs/optimization.md).
+
 @export var wear: Array[ItemData] = []
-@export var weapon: ItemData                 ## held model + attack clip (ActionData.clip) -> "enemy/attack"
-@export var attack_action: ActionData        ## optional: another gesture than the weapon's
-@export var wear_tint := Color.WHITE         ## multiplies the clothes' texture
-@export var eye_glow := Color(0, 0, 0, 0)    ## alpha > 0 = glowing eyes (undead)
+@export var weapon: ItemData                 ## modello in mano e gesto del colpo (`enemy/attack`)
+@export var attack_action: ActionData        ## un altro gesto al posto di quello dell'arma
+@export var off_hand: PackedScene            ## arco o scudo nella mano sinistra
+@export var off_hand_at := Transform3D.IDENTITY   ## come sta nella mano (spazio dell'osso LeftHand: +Y dita)
+@export var left_arm_pose: Animation         ## posa del braccio sinistro da fermo e in movimento (scudo tenuto davanti)
+@export var mirrors_player := false          ## in mano ha l'arma del PG (il Senza Nome); `weapon` = se il PG è a mani vuote
+@export var wear_tint := Color.WHITE         ## moltiplica la texture dei vestiti
+@export var eye_glow := Color(0, 0, 0, 0)    ## alfa > 0 = occhi accesi (non morti)
+
+const HELD_CLIPS := [&"idle", &"walk", &"run"]   ## qui le mani seguono le pose, non la clip
+
 
 func _ready() -> void:
-	super()                                  # body, hair, HandR/HandL, AnimationTree
-	set_process(false)                       # no idle fidgets
+	super()                                  # corpo, capelli, mani, AnimationTree
+	set_process(false)                       # niente variazioni del fermo
 	for item in wear:
 		set_wear(item.slot, item)
 		if wear_tint != Color.WHITE:
 			_tint(_wear.get(item.slot, []), wear_tint, "wear")
-	equip(weapon)                            # needs _tree: before switching it off
+	var player_body := get_tree().get_first_node_in_group(&"player") if mirrors_player else null
+	if player_body and player_body.held and player_body.held.action:
+		weapon = player_body.held
+	equip(weapon)                            # serve _tree: prima di spegnerlo
+	if off_hand:
+		var second := off_hand.instantiate() as Node3D
+		hand_l.add_child(second)
+		second.transform = off_hand_at
+	if eye_glow.a > 0.0:
+		_light_eyes()
+	_tree.active = false
+	var player := AnimationPlayer.new()
+	add_child(player)
+	player.root_node = player.get_path_to(model)   # le tracce sono `%GeneralSkeleton:Osso`, unico dentro `model`
+	var library := AnimationLibrary.new()
+	for id: StringName in [&"idle", &"walk", &"run", &"hit", &"death"]:
+		library.add_animation(id, _held_clip(body.get(id), id in HELD_CLIPS))
+	player.add_animation_library(&"", library)
+	var action := _blow()
+	if action:
+		var attack := AnimationLibrary.new()
+		attack.add_animation(&"attack", fit_clip(action.clip))
+		player.add_animation_library(&"enemy", attack)
+
+
+func _blow() -> ActionData:
+	return attack_action if attack_action else (weapon.action if weapon else null)
+
+
+## Secondi di `enemy/attack` all'impatto: li sa l'arma che ha in mano.
+func impact_time() -> float:
+	return _blow().impact_time
+
+
+## Un gesto (EnemyMoveData.clip) per questo corpo: misure della mano e dita chiuse sull'arma.
+func fit_clip(clip: Animation) -> Animation:
+	return _held_clip(clip, false)
+
+
+## Copia della clip (Enemy ne cambia il loop) con sopra le pose delle mani: dita destre chiuse sull'arma, e nelle clip di
+## fermo e passo arma a due mani in spalla e braccio sinistro nella sua posa.
+func _held_clip(source: Animation, moving: bool) -> Animation:
+	var clip := for_body(source).duplicate() as Animation
+	if weapon:
+		_lay_pose(clip, body.grip_hands, "Right")
+		if moving and body.carry_two_handed and _held.has_node(^"Grip2"):
+			_lay_pose(clip, body.carry_two_handed, "Right")
+	if moving and left_arm_pose:
+		_lay_pose(clip, left_arm_pose, "Left")
+	return clip
+
+
+## Mette nella clip le rotazioni ferme della posa, solo per le ossa di braccio e mano di quel lato.
+static func _lay_pose(clip: Animation, pose: Animation, side: String) -> void:
+	for t in pose.get_track_count():
+		var bone := str(pose.track_get_path(t)).get_slice(":", 1)
+		if not bone.begins_with(side) or "Leg" in bone or "Foot" in bone or "Toe" in bone \
+				or pose.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+			continue
+		var path := pose.track_get_path(t)
+		var old := clip.find_track(path, Animation.TYPE_ROTATION_3D)
+		if old >= 0:
+			clip.remove_track(old)
+		var track := clip.add_track(Animation.TYPE_ROTATION_3D)
+		clip.track_set_path(track, path)
+		clip.rotation_track_insert_key(track, 0.0, pose.track_get_key_value(t, 0))
+
+
+func _light_eyes() -> void:
 	var head := model.find_child("body_head", true, false) as MeshInstance3D
-	for s in head.get_surface_override_material_count() if eye_glow.a > 0.0 else 0:
+	for s in head.get_surface_override_material_count():
 		var eyes := head.get_active_material(s).duplicate() as BaseMaterial3D
 		if eyes.resource_name.begins_with("char_eyes"):
 			eyes.albedo_color = Color.BLACK
 			eyes.emission_enabled = true
 			eyes.emission = eye_glow
+			eyes.emission_energy_multiplier = 1.6
 			head.set_surface_override_material(s, eyes)
-	_tree.active = false
-	var player := AnimationPlayer.new()
-	add_child(player)
-	player.root_node = player.get_path_to(model)   # tracks are `%GeneralSkeleton:Bone`, unique inside `model`
-	var two_handed := weapon != null and _held.has_node("Grip2")
-	var library := AnimationLibrary.new()
-	for id: StringName in [&"idle", &"walk", &"run", &"hit", &"death"]:
-		library.add_animation(id, _clip(body.get(id), two_handed and id in [&"idle", &"walk", &"run"]))
-	player.add_animation_library(&"", library)
-	var action := attack_action if attack_action else (weapon.action if weapon else null)
-	if action:
-		var attack := AnimationLibrary.new()
-		attack.add_animation(&"attack", _clip(action.clip, false))
-		player.add_animation_library(&"enemy", attack)   # Enemy skips its `attack_clip` when this library exists
 
-## No x-ray silhouette for enemies; the base version also keeps a copy of every new material forever (+11 per spawn).
+
+## Niente sagoma dietro gli ostacoli per i nemici (e niente copie dei materiali tenute vive per ognuno).
 func _add_xray(_root: Node) -> void:
 	pass
-
-## Private copy (Enemy changes loop_mode): right fingers closed on the weapon, two-handed weapons on the shoulder.
-func _clip(source: Animation, carry: bool) -> Animation:
-	var clip := for_body(source).duplicate() as Animation
-	for pose: Animation in ([body.grip_hands] if weapon else []) + ([body.carry_two_handed] if carry else []):
-		for t in pose.get_track_count():
-			var path := pose.track_get_path(t)
-			if not "Right" in str(path) or pose.track_get_type(t) != Animation.TYPE_ROTATION_3D:
-				continue
-			var old := clip.find_track(path, Animation.TYPE_ROTATION_3D)
-			if old >= 0:
-				clip.remove_track(old)
-			var track := clip.add_track(Animation.TYPE_ROTATION_3D)
-			clip.track_set_path(track, path)
-			clip.rotation_track_insert_key(track, 0.0, pose.track_get_key_value(t, 0))
-	return clip

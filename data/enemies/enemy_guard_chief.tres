@@ -1,33 +1,114 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
-[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
-[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
-[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="d0"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="r1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_attack2h02.tres" id="r5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/heavy_swing.tres" id="r6"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/steel_hit.tres" id="r7"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r8"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_alert.tres" id="r9"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_ground.tres" id="r10"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_ice.tscn" id="r11"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_burst.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="r13"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="r16"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_swing.tres" id="r17"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_hurt.tres" id="r18"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_death.tres" id="r19"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/shield_block.tres" id="r20"]
 
 [sub_resource type="Resource" id="blow"]
-script = ExtResource("2")
-damage = 78.0
-reach = 2.1
-arc_deg = 90.0
+script = ExtResource("r2")
+damage = 68.0
+reach = 2.5
+arc_deg = 100.0
 lunge = 0.0
 hitstop = 0.0
 
+[sub_resource type="Resource" id="m_swing"]
+script = ExtResource("r4")
+id = &"swing"
+clip = ExtResource("r5")
+windup = 0.76
+recover = 0.9
+damage = 68.0
+reach = 2.5
+arc_deg = 100.0
+distance = Vector2(0.0, 2.1)
+weight = 2.0
+sound = ExtResource("r6")
+impact_sound = ExtResource("r7")
+
+[sub_resource type="Resource" id="m_cleave"]
+script = ExtResource("r4")
+id = &"cleave"
+shape = 2
+clip = ExtResource("r5")
+windup = 0.76
+recover = 1.1
+damage = 75.0
+reach = 6.5
+width = 1.8
+warning = 1.0
+fx = ExtResource("r8")
+distance = Vector2(1.0, 6.2)
+recharge = 5.0
+sound = ExtResource("r9")
+impact_sound = ExtResource("r10")
+
+[sub_resource type="Resource" id="m_slam"]
+script = ExtResource("r4")
+id = &"slam"
+shape = 1
+clip = ExtResource("r5")
+windup = 0.76
+recover = 1.1
+damage = 75.0
+reach = 3.4
+warning = 1.05
+slow = 0.35
+slow_time = 2.0
+icy = true
+fx = ExtResource("r11")
+distance = Vector2(0.0, 3.2)
+recharge = 6.0
+phase = 2
+sound = ExtResource("r9")
+impact_sound = ExtResource("r12")
+
 [resource]
-script = ExtResource("1")
+script = ExtResource("r1")
 id = &"enemy_guard_chief"
 display_name = "Capitano della guardia"
 rank = 1
 fame = 260
 biped = true
-max_health = 760.0
-bar_height = 2.3
+max_health = 800.0
+bar_height = 2.45
 speed = 2.6
-detect_range = 10.0
-leash_range = 25.0
+detect_range = 11.0
+leash_range = 28.0
 attack = SubResource("blow")
-attack_interval = 2.8
+attack_interval = 2.7
 windup = 0.76
-drops = Dictionary[ExtResource("6"), int]({
-ExtResource("d0"): 3
+moves = Array[ExtResource("r4")]([SubResource("m_swing"), SubResource("m_cleave"), SubResource("m_slam")])
+phases = PackedFloat32Array(0.5)
+phase_pace = 0.8
+drops = Dictionary[ExtResource("r3"), int]({
+ExtResource("r13"): 3,
+ExtResource("r14"): 1,
+ExtResource("r15"): 3
 })
+chance_drops = Dictionary[ExtResource("r3"), float]({
+ExtResource("r16"): 0.4
+})
+alert_sound = ExtResource("r9")
+attack_sound = ExtResource("r17")
+bite_hit_sound = ExtResource("r7")
+hit_sound = ExtResource("r18")
+death_sound = ExtResource("r19")
+guard_sound = ExtResource("r20")

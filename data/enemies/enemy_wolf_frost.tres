@@ -1,46 +1,72 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="1"]
-[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="2"]
-[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
-[ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="hide"]
-[ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="meat"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_growl.tres" id="s_alert"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite.tres" id="s_bite"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite_flesh.tres" id="s_flesh"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_hurt.tres" id="s_hurt"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_death.tres" id="s_death"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_steps.tres" id="s_steps"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_howl.tres" id="s_howl"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="r1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite.tres" id="r5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite_flesh.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r10"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_growl.tres" id="r11"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_hurt.tres" id="r12"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_death.tres" id="r13"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_steps.tres" id="r14"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_howl.tres" id="r15"]
 
-[sub_resource type="Resource" id="bite"]
-script = ExtResource("2")
-damage = 30.0
-reach = 2.2
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("r2")
+damage = 45.0
+reach = 2.3
 arc_deg = 90.0
 lunge = 0.0
 hitstop = 0.0
 
+[sub_resource type="Resource" id="m_bite"]
+script = ExtResource("r4")
+id = &"bite"
+windup = 0.38
+recover = 0.7
+damage = 45.0
+reach = 2.3
+arc_deg = 90.0
+slow = 0.35
+slow_time = 1.5
+distance = Vector2(0.0, 1.9)
+sound = ExtResource("r5")
+impact_sound = ExtResource("r6")
+
 [resource]
-script = ExtResource("1")
+script = ExtResource("r1")
 id = &"enemy_wolf_frost"
 display_name = "Lupo del gelo"
-max_health = 180.0
+rank = 0
+fame = 80
+biped = false
+max_health = 260.0
 bar_height = 1.9
-speed = 4.0
+speed = 4.1
 detect_range = 11.0
 leash_range = 30.0
-attack = SubResource("bite")
-attack_interval = 1.6
+attack = SubResource("blow")
+attack_interval = 1.7
 windup = 0.38
-drops = Dictionary[ExtResource("6"), int]({
-ExtResource("meat"): 2,
-ExtResource("hide"): 1
+moves = Array[ExtResource("r4")]([SubResource("m_bite")])
+drops = Dictionary[ExtResource("r3"), int]({
+ExtResource("r7"): 2,
+ExtResource("r8"): 2,
+ExtResource("r9"): 1
 })
-alert_sound = ExtResource("s_alert")
-attack_sound = ExtResource("s_bite")
-bite_hit_sound = ExtResource("s_flesh")
-hit_sound = ExtResource("s_hurt")
-death_sound = ExtResource("s_death")
-step_sound = ExtResource("s_steps")
-idle_sound = ExtResource("s_howl")
+chance_drops = Dictionary[ExtResource("r3"), float]({
+ExtResource("r10"): 0.6
+})
+alert_sound = ExtResource("r11")
+attack_sound = ExtResource("r5")
+bite_hit_sound = ExtResource("r6")
+hit_sound = ExtResource("r12")
+death_sound = ExtResource("r13")
+step_sound = ExtResource("r14")
+idle_sound = ExtResource("r15")
+idle_sound_every = Vector2(14.0, 30.0)

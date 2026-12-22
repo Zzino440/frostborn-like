@@ -2,6 +2,35 @@
 
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_draugr_frost.tres" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/hit_fx_ice.tscn" id="fx"]
+[ext_resource type="Texture2D" path="res://assets/creatures/draugr/creature_draugr_base_model_v01_tripo_image_c6bb9edc-dee8-44fd-9aa4-ea76abec0f98_0_0.jpg" id="alb"]
+[ext_resource type="Texture2D" path="res://assets/creatures/draugr/creature_draugr_base_model_v01_tripo_image_c6bb9edc-dee8-44fd-9aa4-ea76abec0f98_0_3.jpg" id="nrm"]
+[ext_resource type="Texture2D" path="res://assets/creatures/draugr/creature_draugr_base_model_v01_undead_humanoid_3d_model_rigged_metallic-undead_humanoid_3d_model_rigged_roughness.jpg" id="orm"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/ice_shards.tscn" id="shards"]
+
+[sub_resource type="StandardMaterial3D" id="rime"]
+resource_name = "draugr_frost"
+cull_mode = 2
+albedo_color = Color(1.05, 1.5, 1.85, 1)
+albedo_texture = ExtResource("alb")
+metallic = 1.0
+metallic_texture = ExtResource("orm")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("orm")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("nrm")
 
 [node name="DraugrFrost" instance=ExtResource("1")]
 data = ExtResource("2")
+hit_fx = ExtResource("fx")
+
+[node name="tripo_node_c6bb9edc-dee8-44fd-9aa4-ea76abec0f98" parent="Model/Armature/GeneralSkeleton" index="0"]
+surface_material_override/0 = SubResource("rime")
+
+[node name="Back" type="BoneAttachment3D" parent="Model/Armature/GeneralSkeleton" index="2"]
+bone_name = "UpperChest"
+
+[node name="Shards" parent="Model/Armature/GeneralSkeleton/Back" index="0" instance=ExtResource("shards")]
+
+[editable path="Model"]

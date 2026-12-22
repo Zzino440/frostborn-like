@@ -2,6 +2,32 @@
 
 [ext_resource type="PackedScene" path="res://game/world/enemies/raider.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_archer.tres" id="2"]
+[ext_resource type="Script" path="res://game/player/character_appearance.gd" id="3"]
+[ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_profile.tres" id="4"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_short_model_v02.glb" id="5"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_trousers_warden.tres" id="7"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_warden.tres" id="8"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_coat_warden.tres" id="9"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_bow_base_v01.tscn" id="bow"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/pose_left_fist.tres" id="fist"]
+
+[sub_resource type="Resource" id="look"]
+script = ExtResource("3")
+body = ExtResource("4")
+hair = ExtResource("5")
+hair_color = Color(0.34, 0.24, 0.13, 1)
+skin_color = Color(0.95, 0.86, 0.79, 1)
 
 [node name="Archer" instance=ExtResource("1")]
 data = ExtResource("2")
+wander_radius = 4.0
+
+[node name="Model" parent="." index="1"]
+wear = Array[ExtResource("6")]([ExtResource("7"), ExtResource("8"), ExtResource("9")])
+wear_tint = Color(0.62, 0.72, 0.5, 1)
+weapon = null
+off_hand = ExtResource("bow")
+off_hand_at = Transform3D(-0.94827, -0.1015, 0.30081, -0.31646, 0.22665, -0.92113, 0.02531, -0.96867, -0.24705, 0, 0.09, 0.035)
+left_arm_pose = ExtResource("fist")
+appearance = SubResource("look")

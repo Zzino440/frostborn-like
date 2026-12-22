@@ -48,6 +48,7 @@ script = ExtResource("2")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("4")
 wear = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11")])
+wear_tint = Color(0.86, 0.62, 0.48, 1)
 weapon = ExtResource("12")
 appearance = SubResource("look")
 

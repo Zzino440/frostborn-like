@@ -1,13 +1,22 @@
-
 extends Node3D
-## Arrow / thrown weapon: one ray per physics tick from the last to the next position (no Area3D: with Jolt they do not
-## see static bodies), so it never tunnels. Damage goes through Health.damage like Melee. Pickups are on layer 2: skipped.
+## Freccia o arma lanciata: un raggio per passo di fisica dalla posizione di prima a quella dopo (niente Area3D: con Jolt
+## non vede i corpi statici), così non attraversa niente. Il danno passa da Health.damage come i colpi in mischia. Alberi e
+## massi la fermano (strato 1); i raccoglibili no. Ferma nel legno o nel sasso resta piantata un attimo, poi sparisce.
+
+signal landed(on_prey: bool)           ## arrivata: vero = ha preso chi doveva prendere
+
+const HEIGHT := 1.3                    ## metri da terra a cui parte
+const LIFE := 2.0                      ## secondi di volo al massimo
+const STUCK := 1.2                     ## secondi in cui resta piantata
+
 var _velocity := Vector3.ZERO
 var _damage := 0.0
 var _shooter: CollisionObject3D
-var _only: Node          ## only this body is hurt (enemy arrows: the player), the others just stop it
-var _left := 2.0
+var _only: Node                        ## solo lui si fa male (frecce dei nemici: il PG), gli altri la fermano e basta
+var _left := LIFE
 
+
+## Parte da chi tira verso `at` (un punto a terra). `scene` = modello con la punta verso −Z.
 static func shoot(scene: PackedScene, shooter: CollisionObject3D, at: Vector3, attack: AttackData, only: Node = null, scale := 1.0, speed := 16.0) -> Node3D:
 	var p := new()
 	if scene:
@@ -16,11 +25,12 @@ static func shoot(scene: PackedScene, shooter: CollisionObject3D, at: Vector3, a
 	p._only = only
 	p._damage = attack.damage * scale
 	shooter.get_parent().add_child(p)
-	var from := shooter.global_position + Vector3.UP * 1.3
-	p._velocity = (at + Vector3.UP * 1.0 - from).normalized() * speed
+	var from := shooter.global_position + Vector3.UP * HEIGHT
+	p._velocity = (at + Vector3.UP - from).normalized() * speed
 	p.global_position = from + p._velocity.normalized() * 0.5
-	p.look_at(p.global_position + p._velocity)      # the model's tip points to -Z
+	p.look_at(p.global_position + p._velocity)
 	return p
+
 
 func _physics_process(delta: float) -> void:
 	_left -= delta
@@ -29,11 +39,22 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(_shooter):
 		query.exclude = [_shooter.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	global_position = to
 	if hit:
 		var health := Health.of(hit.collider)
-		if health and (_only == null or hit.collider == _only):
+		var on_prey: bool = health != null and (_only == null or hit.collider == _only)
+		if on_prey:
+			var before := health.health
 			health.damage(_damage, global_position - _velocity, _shooter if is_instance_valid(_shooter) else null)
-		queue_free()
-	elif _left <= 0.0:
+			on_prey = health.health < before
+		landed.emit(on_prey)
+		if health:
+			queue_free()
+			return
+		global_position = hit.position
+		set_physics_process(false)
+		get_tree().create_timer(STUCK, false).timeout.connect(queue_free)
+		return
+	global_position = to
+	if _left <= 0.0:
+		landed.emit(false)
 		queue_free()

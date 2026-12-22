@@ -1,7 +1,40 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://game/world/enemies/wolf_frost.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_wolf_alpha.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/creatures/wolf/creature_wolf_base_model_v01_0.jpg" id="alb"]
+[ext_resource type="Texture2D" path="res://assets/creatures/wolf/creature_wolf_base_model_v01_1.jpg" id="orm"]
+[ext_resource type="Texture2D" path="res://assets/creatures/wolf/creature_wolf_base_model_v01_2.jpg" id="nrm"]
+
+[sub_resource type="StandardMaterial3D" id="fur"]
+resource_name = "wolf_alpha"
+albedo_color = Color(0.46, 0.43, 0.45, 1)
+albedo_texture = ExtResource("alb")
+metallic = 1.0
+metallic_texture = ExtResource("orm")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("orm")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("nrm")
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.42
+height = 1.7
 
 [node name="WolfAlpha" instance=ExtResource("1")]
 data = ExtResource("2")
+run_clip_speed = 6.4
+walk_clip_speed = 1.3
+
+[node name="Model" parent="." index="1"]
+transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, 0, 0, 0)
+
+[node name="Mesh" parent="Model/purebind_armature/Skeleton3D" index="0"]
+surface_material_override/0 = SubResource("fur")
+
+[node name="Shape" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.7, 0)
+shape = SubResource("shape")
+
+[editable path="Model"]
