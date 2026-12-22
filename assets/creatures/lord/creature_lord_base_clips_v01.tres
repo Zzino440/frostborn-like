@@ -1,0 +1,14 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/locomotion_idle01.tres" id="idle"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/locomotion_walk01.tres" id="walk"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/locomotion_run01.tres" id="run"]
+[ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_death_v01.tres" id="death"]
+
+[resource]
+_data = {
+&"idle": ExtResource("idle"),
+&"walk": ExtResource("walk"),
+&"run": ExtResource("run"),
+&"death": ExtResource("death")
+}
