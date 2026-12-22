@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="WayData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/way_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/progress/way_step_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/shield_reflect.svg" id="i1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/heart_inside.svg" id="i2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rock_golem.svg" id="i3"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+id = &"hagall_rind"
+title = "Scorza"
+text = "Dopo 10 secondi senza danni, il primo colpo che prendi fa la metà."
+icon = ExtResource("i1")
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+id = &"hagall_breath"
+runes = 5
+title = "Fiato"
+text = "Ogni canto ti ridà 8 di vita."
+icon = ExtResource("i2")
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+id = &"hagall_stone"
+runes = 8
+title = "Roccia"
+text = "Sotto un quarto di vita la pelle di pietra viene da sola. Una volta a uscita."
+icon = ExtResource("i3")
+
+[resource]
+script = ExtResource("1")
+id = &"way_hagall"
+aett = 1
+title = "Via di Hagall"
+line = "di chi resiste"
+steps = Array[ExtResource("2")]([SubResource("s1"), SubResource("s2"), SubResource("s3")])

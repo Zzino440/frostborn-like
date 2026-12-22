@@ -1,15 +1,18 @@
 class_name BuffChip
 extends Control
 ## Un effetto a tempo nella BuffStrip: icona nel tondo scuro, anello che si consuma, secondi (minuti sopra il minuto e mezzo).
+## Se cresce (Furia, Isa) porta sopra quanto dà adesso («+12%»), e a ogni aumento sobbalza.
 
 const SIDE := 42.0
 const BACK := Color(0.11, 0.141, 0.169, 0.82)
 const LAST := 5.0                      ## negli ultimi secondi l'anello diventa ambra
 const AMBER := Color(0.93, 0.7, 0.35)
+const GOLD := Color(1.0, 0.8, 0.45)
 
 var _buff: PlayerStats.Buff
 var _icon := TextureRect.new()
 var _time := Label.new()
+var _badge := Label.new()
 
 
 func _init() -> void:
@@ -24,23 +27,36 @@ func _ready() -> void:
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_icon)
-	_time.position = Vector2(-6.0, SIDE - 7.0)
-	_time.size = Vector2(SIDE + 12.0, 20.0)
-	_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_time.add_theme_font_override(&"font", preload("res://assets/fonts/barlow/Barlow-SemiBold.ttf"))
-	_time.add_theme_font_size_override(&"font_size", 19)
-	_time.add_theme_color_override(&"font_outline_color", Color(0.04, 0.05, 0.07, 0.9))
-	_time.add_theme_constant_override(&"outline_size", 6)
-	_time.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_time)
+	_write(_time, SIDE - 7.0)
+	_write(_badge, -13.0)
+	_badge.add_theme_color_override(&"font_color", GOLD)
+	pivot_offset = Vector2.ONE * SIDE * 0.5
+
+
+func _write(label: Label, top: float) -> void:
+	label.position = Vector2(-8.0, top)
+	label.size = Vector2(SIDE + 16.0, 20.0)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_override(&"font", preload("res://assets/fonts/barlow/Barlow-SemiBold.ttf"))
+	label.add_theme_font_size_override(&"font_size", 19)
+	label.add_theme_color_override(&"font_outline_color", Color(0.04, 0.05, 0.07, 0.9))
+	label.add_theme_constant_override(&"outline_size", 6)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
 
 
 func put(buff: PlayerStats.Buff) -> void:
 	_buff = buff
 	visible = buff != null
-	if buff:
-		_icon.texture = buff.icon
-		tick()
+	if not buff:
+		_badge.text = ""
+		return
+	_icon.texture = buff.icon
+	if buff.badge != _badge.text:
+		_badge.text = buff.badge
+		if buff.badge != "":
+			create_tween().tween_property(self, ^"scale", Vector2.ONE, 0.3).from(Vector2.ONE * 1.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tick()
 
 
 func tick() -> void:

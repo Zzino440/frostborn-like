@@ -5,7 +5,6 @@ Si applicano con `git apply --3way .wip/<nome>.patch` partendo dal commit indica
 
 | Patch | Cosa | Parte da |
 |---|---|---|
-| `ways` | Vie delle rune (passi a 3, 5 e 8 rune) e imprese | `dad1783bc2` |
 | `crypts` | Cripte piccole nelle terre | `dad1783bc2` |
 | `raid` | Assalto alla casa: corno, nemici in marcia, stendardi | `dad1783bc2` |
 | `folk` | Gente al focolare e mercante | `dad1783bc2` |

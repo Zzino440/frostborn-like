@@ -1,6 +1,7 @@
 class_name RuneCard
 extends PanelContainer
-## La scheda di una runa: segno, nome, cosa dice l'antico verso, cosa fa, e «Incidi» se tocca a lei.
+## La scheda di una runa: segno, nome, cosa dice l'antico verso, cosa fa, e «Incidi» se tocca a lei. Sotto il nome della prossima
+## c'è quanto manca al passo della via («Fra 2 rune: Furia»): scegliere una runa è anche scegliere dove si va.
 
 signal carve_pressed(rune: RuneData)
 
@@ -59,10 +60,20 @@ func show_rune(rune: RuneData, next: RuneData, can_carve: bool) -> void:
 	_glyph.texture = rune.glyph
 	_glyph.modulate = RuneCell.ICE if carved else Color.WHITE
 	_title.text = rune.title
-	_state.text = "Incisa" if carved else "Da scegliere" if rune == next and can_carve else "La prossima" if rune == next else "Dopo %s" % _before(rune).title
+	_state.theme_type_variation = &"DimLabel"
+	_state.text = "Incisa" if carved else _toward_step(rune) if rune == next else "Dopo %s" % _before(rune).title
 	_meaning.text = rune.meaning
 	_text.text = rune.text
 	_carve.visible = can_carve and rune == next
+
+
+func _toward_step(rune: RuneData) -> String:
+	var count: int = Progress.carved_in(rune.aett)
+	var step: WayStepData = Progress.way_of(rune.aett).next_step(count)
+	if step.runes - count > 1:
+		return "Fra %d rune: %s" % [step.runes - count, step.title]
+	_state.theme_type_variation = &"AccentLabel"
+	return "Apre: %s" % step.title
 
 
 func _before(rune: RuneData) -> RuneData:

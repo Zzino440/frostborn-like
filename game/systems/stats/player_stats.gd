@@ -15,6 +15,7 @@ class Buff extends RefCounted:
 	var modifiers: Array[StatModifier] = []
 	var time_left := 0.0
 	var duration := 0.0
+	var badge := ""                   ## numero sull'icona, se cresce («+12%»)
 
 const LASTING := 60.0   ## secondi: gli effetti che durano almeno così restano nel salvataggio
 
@@ -56,7 +57,7 @@ func factor(stat: StatModifier.Stat) -> float:
 	return maxf(1.0 + value(stat), 0.1)
 
 
-func add_buff(id: StringName, title: String, icon: Texture2D, modifiers: Array[StatModifier], seconds: float) -> void:
+func add_buff(id: StringName, title: String, icon: Texture2D, modifiers: Array[StatModifier], seconds: float, badge := "") -> void:
 	var buff := Buff.new()
 	buff.id = id
 	buff.title = title
@@ -64,6 +65,7 @@ func add_buff(id: StringName, title: String, icon: Texture2D, modifiers: Array[S
 	buff.modifiers = modifiers
 	buff.time_left = seconds
 	buff.duration = seconds
+	buff.badge = badge
 	_buffs[id] = buff
 	buffs_changed.emit()
 	changed.emit()

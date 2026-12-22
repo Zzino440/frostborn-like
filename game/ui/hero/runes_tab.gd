@@ -1,6 +1,8 @@
 extends VBoxContainer
 ## Linguetta «Rune» della schermata Eroe: tre famiglie da otto, e sotto una scheda per famiglia. La scheda mostra la prossima
-## da incidere, o quella toccata nella fila. «Rincidi» le fa tornare tutte da scegliere, gratis, ma solo nella base.
+## da incidere, o quella toccata nella fila. In fondo a ogni fila le tacche della sua via: toccandole, sotto ci sono i tre passi
+## al posto delle rune; quando una runa ne apre uno si va lì da soli. «Rincidi» le fa tornare tutte da scegliere, gratis, ma
+## solo nella base.
 
 const AETT_NAMES := ["Freyr", "Hagall", "Týr"]
 const AMONG := ["", "è rimasta una famiglia sola", "scegline una fra queste due", "scegline una fra queste tre"]   ## per famiglie non finite
@@ -9,6 +11,9 @@ var _player: Node
 var _branches: Array[RuneBranch] = []
 var _cards: Array[RuneCard] = []
 var _picked: Array[RuneData] = [null, null, null]   ## toccata nella fila (null = la prossima)
+var _notches: Array[WayNotches] = []
+var _steps: Array[StepCard] = []
+var _way: WayData                      ## via mostrata sotto (null = le rune)
 var _status := Label.new()
 var _forget := RoomyButton.new()
 
@@ -16,16 +21,21 @@ var _forget := RoomyButton.new()
 func _ready() -> void:
 	for aett: int in RuneData.Aett.values():
 		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 10)
 		var title := Label.new()
 		title.text = AETT_NAMES[aett]
 		title.theme_type_variation = &"SectionLabel"
-		title.custom_minimum_size.x = 84.0
+		title.custom_minimum_size.x = 76.0
 		row.add_child(title)
 		var branch := RuneBranch.new(aett)
 		for cell in branch.cells:
 			cell.pressed.connect(_pick.bind(aett, cell.rune))
 		row.add_child(branch)
 		_branches.append(branch)
+		var notches := WayNotches.new(Progress.way_of(aett))
+		notches.pressed.connect(_show_way.bind(notches.way))
+		row.add_child(notches)
+		_notches.append(notches)
 		add_child(row)
 	var line := HBoxContainer.new()
 	line.custom_minimum_size.y = 48.0
@@ -36,7 +46,11 @@ func _ready() -> void:
 	_forget.theme_type_variation = &"SecondaryButton"
 	_forget.custom_minimum_size = Vector2(120.0, 48.0)
 	_forget.focus_mode = Control.FOCUS_NONE
-	_forget.pressed.connect(_ask_forget)
+	_forget.pressed.connect(func() -> void:
+		if _way:
+			_show_way(null)
+		else:
+			_ask_forget())
 	line.add_child(_forget)
 	var cards := HBoxContainer.new()
 	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -47,6 +61,12 @@ func _ready() -> void:
 		card.carve_pressed.connect(_carve)
 		cards.add_child(card)
 		_cards.append(card)
+	for i in Progress.way_of(RuneData.Aett.FREYR).steps.size():
+		var card := StepCard.new()
+		card.hide()
+		cards.add_child(card)
+		_steps.append(card)
+	Progress.step_opened.connect(_on_step_opened)
 	%AskForget.confirmed.connect(func() -> void:
 		Progress.forget_runes()
 		%CarveSound.play())
@@ -59,6 +79,7 @@ func bind(player: Node) -> void:
 ## Alla riapertura le schede tornano alle prossime da incidere.
 func reset() -> void:
 	_picked.fill(null)
+	_way = null
 
 
 func refresh() -> void:
@@ -68,14 +89,20 @@ func refresh() -> void:
 		next[rune.aett] = rune
 	for aett: int in RuneData.Aett.values():
 		var shown := _picked[aett] if _picked[aett] else next[aett] if next[aett] else _branches[aett].cells[-1].rune
-		_branches[aett].show_runes(next[aett], can_carve, shown)
+		_branches[aett].show_runes(next[aett], can_carve, null if _way else shown)
 		_cards[aett].show_rune(shown, next[aett], can_carve)
-	_status.theme_type_variation = &"AccentLabel" if can_carve else &"DimLabel"
-	_status.text = _status_text()
+		_cards[aett].visible = _way == null
+		_notches[aett].show_way(Progress.carved_in(aett), _way == _notches[aett].way)
+	for i in _steps.size():
+		_steps[i].visible = _way != null
+		if _way:
+			_steps[i].show_step(_way.steps[i], _way, Progress.carved_in(_way.aett), can_carve)
+	_status.theme_type_variation = &"AccentLabel" if can_carve or _way else &"DimLabel"
+	_status.text = "%s, %s" % [_way.title, _way.line] if _way else _status_text()
 	var home := _at_home()
-	_forget.visible = not Progress.carved.is_empty()
-	_forget.disabled = not home
-	_forget.text = "  Rincidi  " if home else "  Si rincidono al focolare  "
+	_forget.visible = _way != null or not Progress.carved.is_empty()
+	_forget.disabled = not _way and not home
+	_forget.text = "  Torna alle rune  " if _way else "  Rincidi  " if home else "  Si rincidono al focolare  "
 
 
 func _status_text() -> String:
@@ -95,7 +122,27 @@ func _at_home() -> bool:
 
 func _pick(aett: int, rune: RuneData) -> void:
 	_picked[aett] = rune
+	_way = null
 	refresh()
+
+
+## I tre passi di quella via; toccando la stessa un'altra volta (o null) tornano le rune.
+func _show_way(way: WayData) -> void:
+	_way = way if way != _way else null
+	refresh()
+
+
+## La runa appena incisa ha aperto un passo: è quello che si vede.
+func _on_step_opened(step: WayStepData, way: WayData) -> void:
+	if not is_visible_in_tree():
+		return
+	_way = way
+	refresh()
+	_notches[way.aett].flash()
+	for card in _steps:
+		card.flash(step)
+	%WaySound.play()
+	Haptics.buzz(70)
 
 
 func _carve(rune: RuneData) -> void:

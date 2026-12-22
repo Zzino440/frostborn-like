@@ -1,8 +1,8 @@
 class_name SagaPanel
 extends ScreenPanel
-## La saga del giocatore (tasto J, docs/progression.md → «La storia»), in quattro linguette: gli atti con la loro strofa,
-## scritta man mano, e i passi fatti; le richieste dei corvi; le pietre di Ásta lette; i conti della partita. Solo il passo
-## di adesso è svelato: quelli dopo si contano e basta.
+## La saga del giocatore (tasto J, docs/progression.md → «La storia»), in cinque linguette: gli atti con la loro strofa,
+## scritta man mano, e i passi fatti; le richieste dei corvi; le imprese coi loro gradini (FeatsPage); le pietre di Ásta lette;
+## i conti della partita. Solo il passo di adesso è svelato: quelli dopo si contano e basta.
 ## Da fuori: `Hud.open_panel(&"SagaPanel").show_tab(&"requests")`.
 
 const CHECK := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
@@ -10,14 +10,15 @@ const FAME_ICON := preload("res://assets/third_party/game_icons/trophy.svg")
 const PARCHMENT := Color("ece4d2")
 const ICE := Color("8fd6f2")
 const BRONZE := Color("c9ab74")
-const TABS: Array[StringName] = [&"story", &"requests", &"stones", &"records"]
+const TABS: Array[StringName] = [&"story", &"requests", &"feats", &"stones", &"records"]
 
 var _tab := &"story"
 var _chapter := -1                              ## atto mostrato (-1 = quello di adesso)
 var _stone: StoneData
+var _feats_dot := AttentionDot.new(6.0)         ## gradini presi da quando si è guardata la lista
 
-@onready var _tab_buttons := {story = %StoryTab, requests = %RequestsTab, stones = %StonesTab, records = %RecordsTab}
-@onready var _pages := {story = %Story, requests = %Requests, stones = %Stones, records = %Records}
+@onready var _tab_buttons := {story = %StoryTab, requests = %RequestsTab, feats = %FeatsTab, stones = %StonesTab, records = %RecordsTab}
+@onready var _pages := {story = %Story, requests = %Requests, feats = %Feats, stones = %Stones, records = %Records}
 
 
 func _bound() -> void:
@@ -25,6 +26,8 @@ func _bound() -> void:
 		_tab_buttons[tab].pressed.connect(show_tab.bind(tab))
 	Saga.changed.connect(refresh)
 	Saga.ravens.changed.connect(_on_ravens_changed)
+	%FeatsTab.add_child(_feats_dot)
+	Saga.feats.changed.connect(refresh)
 	Progress.changed.connect(refresh)
 	visibility_changed.connect(func() -> void:
 		if not visible:
@@ -46,6 +49,7 @@ func _refresh() -> void:
 	for tab in TABS:
 		_tab_buttons[tab].theme_type_variation = &"SlotSelected" if tab == _tab else &"IconButton"
 		_pages[tab].visible = tab == _tab
+	_feats_dot.count = 0 if _tab == &"feats" else Saga.feats.unseen
 	%StonesTab.text = "Pietre %d/%d" % [Saga.stones.size(), Saga.all_stones().size()]
 	match _tab:
 		&"story":
@@ -53,6 +57,9 @@ func _refresh() -> void:
 		&"requests":
 			_refresh_requests()
 			Saga.ravens.mark_seen.call_deferred()
+		&"feats":
+			%Feats.refresh()
+			Saga.feats.mark_seen.call_deferred()
 		&"stones":
 			_refresh_stones()
 		&"records":

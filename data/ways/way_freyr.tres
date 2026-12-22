@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="WayData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/way_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/progress/way_step_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/knapsack.svg" id="i1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/crossed_axes.svg" id="i2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/treasure_map.svg" id="i3"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+id = &"freyr_hand"
+title = "Mano larga"
+text = "Ogni baule e ogni pianta ti danno un pezzo in più."
+icon = ExtResource("i1")
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+id = &"freyr_notch"
+runes = 5
+title = "Colpo giusto"
+text = "Alberi e giacimenti cedono un colpo prima."
+icon = ExtResource("i2")
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+id = &"freyr_land"
+runes = 8
+title = "La terra parla"
+text = "Se parti riposato hai un cibo in più nello zaino, e chi porta il sigillo e la cripta sono già segnati sulla mappa."
+icon = ExtResource("i3")
+
+[resource]
+script = ExtResource("1")
+id = &"way_freyr"
+title = "Via di Freyr"
+line = "di chi coltiva e cerca"
+steps = Array[ExtResource("2")]([SubResource("s1"), SubResource("s2"), SubResource("s3")])

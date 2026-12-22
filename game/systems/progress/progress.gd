@@ -9,6 +9,7 @@ signal changed                                    ## livello, rune, galdr o doni
 signal fame_gained(amount: int, reason: String)   ## `reason` vuota = roba di ogni momento (un colpo, un ramo)
 signal level_up(level: int)
 signal rune_carved(rune: RuneData)
+signal step_opened(step: WayStepData, way: WayData)   ## le rune incise bastano per un passo della via di quella famiglia
 signal galdr_learned(song: GaldrData)
 signal king_beaten(id: StringName)               ## prima volta che un re cade: si apre l'anello dopo
 signal seals_changed
@@ -17,6 +18,7 @@ const RuneEffects := preload("res://game/systems/progress/rune_effects.gd")
 const RUNE_DIR := "res://data/runes/"
 const GALDR_DIR := "res://data/galdr/"
 const GIFT_DIR := "res://data/gifts/"
+const WAY_DIR := "res://data/ways/"
 const GROWING := 25                     ## fino a questo livello si cresce (LEVEL_COST × n e vita in più); dopo solo rune
 const LEVEL_COST := 100
 const LATE_COST := 2500
@@ -53,10 +55,13 @@ var chosen_name: String:                ## il nome che il giocatore si dà a sag
 		changed.emit()
 var seals := {}                         ## anello (PlaceData.Difficulty) → sigilli che si hanno; non stanno nello zaino, non si perdono
 var firsts := {}                        ## prime volte già premiate: chiave → true
+var won_runes := 0                      ## rune guadagnate fuori da livelli e re (imprese: `win_rune`)
 
 var _runes: Array[RuneData] = []        ## tutte, per famiglia e ordine
 var _songs: Array[GaldrData] = []
 var _gifts: Array[GiftData] = []
+var _ways: Array[WayData] = []          ## una per famiglia, nell'ordine delle famiglie
+var _steps := {}                        ## passi aperti: id → true
 var _name := ""
 var _sums := {}                         ## StatModifier.Stat → somma di livello, rune e doni
 var _effects := RuneEffects.new()       ## quello che rune e doni fanno oltre alle statistiche
@@ -67,6 +72,8 @@ func _ready() -> void:
 	_runes.sort_custom(func(a: RuneData, b: RuneData) -> bool: return a.aett * 10 + a.order < b.aett * 10 + b.order)
 	_songs.assign(_load_dir(GALDR_DIR))
 	_gifts.assign(_load_dir(GIFT_DIR))
+	_ways.assign(_load_dir(WAY_DIR))
+	_ways.sort_custom(func(a: WayData, b: WayData) -> bool: return a.aett < b.aett)
 	SaveGame.register_part(&"progress", _save, _load)
 	GameEvents.gathered.connect(func(item: ItemData, _quantity: int) -> void: add(item.fame))
 	GameEvents.crafted.connect(_on_made)
@@ -176,9 +183,17 @@ func runes() -> Array[RuneData]:
 	return _runes
 
 
-## Rune guadagnate in tutto: una ogni due livelli dal terzo, una a livello dopo il 25, una a re abbattuto.
+## Rune guadagnate in tutto: una ogni due livelli dal terzo, una a livello dopo il 25, una a re abbattuto, più quelle delle
+## imprese.
 func runes_earned() -> int:
-	return mini(_runes_by(level) + kings.size(), _runes.size())
+	return mini(_runes_by(level) + kings.size() + won_runes, _runes.size())
+
+
+## Una runa da incidere in più, per sempre (l'ultimo gradino di certe imprese).
+func win_rune() -> void:
+	won_runes += 1
+	SaveGame.save_soon()
+	changed.emit()
 
 
 func _runes_by(at: int) -> int:
@@ -222,6 +237,13 @@ func carve(rune: RuneData) -> bool:
 	rune_carved.emit(rune)
 	GameEvents.happened.emit(&"rune", rune.id)
 	changed.emit()
+	var walked := way_of(rune.aett)
+	for step in walked.steps:
+		if step.runes == carved_in(rune.aett):
+			step_opened.emit(step, walked)
+			if first("way:" + step.id):          # rincidendo le rune il passo si riapre, ma l'annuncio è uno
+				GameEvents.announced.emit("%s · %s" % [walked.title, step.title], step.text)
+				GameEvents.happened.emit(&"way", step.id)
 	return true
 
 
@@ -231,6 +253,52 @@ func forget_runes() -> void:
 	_recount()
 	SaveGame.save_soon()
 	changed.emit()
+
+
+# --- vie ------------------------------------------------------------------
+
+func ways() -> Array[WayData]:
+	return _ways
+
+
+func way_of(aett: RuneData.Aett) -> WayData:
+	return _ways[aett]
+
+
+## Rune incise di quella famiglia.
+func carved_in(aett: RuneData.Aett) -> int:
+	var count := 0
+	for rune in _runes:
+		if rune.aett == aett and has(rune.id):
+			count += 1
+	return count
+
+
+## Il passo di una via è aperto: ne vale l'effetto (`data/ways/`).
+func has_step(id: StringName) -> bool:
+	return _steps.has(id)
+
+
+## La via che si sta percorrendo: quella con più passi aperti, a parità quella con più rune, poi quella dell'ultima incisa
+## (null = nessun passo ancora).
+func way() -> WayData:
+	var best: WayData
+	var most := 0
+	for candidate in _ways:
+		var count := carved_in(candidate.aett)
+		var open := candidate.steps.filter(func(step: WayStepData) -> bool: return step.runes <= count).size()
+		var last := 1 if not carved.is_empty() and _rune(carved[-1]).aett == candidate.aett else 0
+		if open > 0 and open * 100 + count * 2 + last > most:
+			best = candidate
+			most = open * 100 + count * 2 + last
+	return best
+
+
+func _rune(id: StringName) -> RuneData:
+	for rune in _runes:
+		if rune.id == id:
+			return rune
+	return null
 
 
 # --- galdr ----------------------------------------------------------------
@@ -399,6 +467,12 @@ func _recount() -> void:
 	for rune in _runes:
 		if has(rune.id):
 			sources.append_array(rune.modifiers)
+	_steps = {}
+	for walked in _ways:
+		for step in walked.steps:
+			if step.runes <= carved_in(walked.aett):
+				_steps[step.id] = true
+				sources.append_array(step.modifiers)
 	for gift in _gifts:
 		if gift.id in gifts:
 			sources.append_array(gift.modifiers)
@@ -418,7 +492,7 @@ func _load_dir(dir: String) -> Array:
 
 func _save() -> Dictionary:
 	return {"level": level, "fame": fame, "carved": carved, "songs": songs, "slots": slots, "gifts": gifts,
-			"kings": kings, "seals": seals, "firsts": firsts.keys(), "name": chosen_name}
+			"kings": kings, "seals": seals, "firsts": firsts.keys(), "name": chosen_name, "won_runes": won_runes}
 
 
 ## Chi giocava prima dei livelli riparte da quello della cosa più avanti che si era fatto da sé (stazioni, attrezzi): le ricette
@@ -463,6 +537,7 @@ func _load(saved: Dictionary) -> void:
 	if saved_firsts is Array:
 		for key in saved_firsts:
 			firsts[str(key)] = true
+	won_runes = maxi(int(saved.get("won_runes", 0)), 0)
 	_name = _trimmed(str(saved.get("name", "")))   # non dal setter: leggere un salvataggio non deve farne scrivere un altro
 	_recount()
 	changed.emit()
@@ -475,7 +550,8 @@ func _trimmed(text: String) -> String:
 func _known(ids: Variant, among: Array) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if ids is Array:
-		for data in among:
-			if String(data.id) in ids:
-				out.append(data.id)
+		for id in ids:                      # nell'ordine del salvataggio: l'ultima runa incisa resta l'ultima
+			for data in among:
+				if data.id == StringName(str(id)) and not data.id in out:
+					out.append(data.id)
 	return out

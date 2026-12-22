@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="WayData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/way_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/progress/way_step_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/muscle_up.svg" id="i1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/dodging.svg" id="i2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/spinning_sword.svg" id="i3"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+id = &"tyr_fury"
+title = "Furia"
+text = "Ogni nemico abbattuto: +4% di danno per 10 secondi, fino a +20%."
+icon = ExtResource("i1")
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+id = &"tyr_mark"
+runes = 5
+title = "Marchio"
+text = "Schivando attraversi i nemici e li segni: il prossimo colpo su di loro fa il 40% in più."
+icon = ExtResource("i2")
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+id = &"tyr_scythe"
+runes = 8
+title = "Falce"
+text = "Il terzo colpo di fila prende anche chi ti sta attorno."
+icon = ExtResource("i3")
+
+[resource]
+script = ExtResource("1")
+id = &"way_tyr"
+aett = 2
+title = "Via di Týr"
+line = "di chi combatte"
+steps = Array[ExtResource("2")]([SubResource("s1"), SubResource("s2"), SubResource("s3")])

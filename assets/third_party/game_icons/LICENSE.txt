@@ -112,3 +112,15 @@ https://creativecommons.org/licenses/by/3.0/
   Colore #f2f2ee, nessun'altra modifica. Pulsanti e pietre dei galdr.
 - lightning_storm.svg: "Lightning storm" di Lorc (https://game-icons.net/1x1/lorc/lightning-storm.html).
   Colore #f2f2ee, nessun'altra modifica. Pulsanti e pietre dei galdr.
+- crown.svg: "Crown" di Lorc (https://game-icons.net/1x1/lorc/crown.html).
+  Colore #f2f2ee, nessun'altra modifica. Imprese (Saga).
+- barbed_spear.svg: "Barbed spear" di Lorc (https://game-icons.net/1x1/lorc/barbed-spear.html).
+  Colore #f2f2ee, nessun'altra modifica. Imprese (Saga).
+- broadsword.svg: "Broadsword" di Lorc (https://game-icons.net/1x1/lorc/broadsword.html).
+  Colore #f2f2ee, nessun'altra modifica. Imprese (Saga).
+- battle_axe.svg: "Battle axe" di Lorc (https://game-icons.net/1x1/lorc/battle-axe.html).
+  Colore #f2f2ee, nessun'altra modifica. Imprese (Saga).
+- pine_tree.svg: "Pine tree" di Lorc (https://game-icons.net/1x1/lorc/pine-tree.html).
+  Colore #f2f2ee, nessun'altra modifica. Imprese (Saga).
+- mining.svg: "Mining" di Lorc (https://game-icons.net/1x1/lorc/mining.html).
+  Colore #f2f2ee, nessun'altra modifica. Imprese (Saga).

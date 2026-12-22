@@ -30,6 +30,14 @@ static func heal(parent: Node, at: Vector3, amount: float) -> void:
 	label._show(parent, at)
 
 
+## Una parola al posto del numero: quello che una via ha fatto da sola («Scorza −12»).
+static func word(parent: Node, at: Vector3, text_shown: String, color: Color) -> void:
+	var label := DamageNumber.new()
+	label.text = text_shown
+	label._color = color
+	label._show(parent, at)
+
+
 func _show(parent: Node, at: Vector3) -> void:
 	parent.add_child(self)
 	global_position = at + Vector3(randf_range(-0.15, 0.15), 0.0, randf_range(-0.15, 0.15))

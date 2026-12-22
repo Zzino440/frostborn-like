@@ -5,6 +5,7 @@ extends Node
 
 signal damaged(amount: float, from: Vector3)  ## from = posizione di chi colpisce
 signal died
+signal avoided                                ## un colpo è arrivato e non ha fatto niente (`invulnerable`)
 signal health_changed(health: float, max_health: float)  ## dopo ogni colpo o reset (barra della vita)
 
 const MAX_REDUCTION := 0.75            ## la riduzione danni non supera il 75%, qualunque cosa si indossi
@@ -52,7 +53,10 @@ func is_alive() -> bool:
 
 ## `from` = da dove arriva il colpo, `by` = chi l'ha dato (per rispondergli: runa Hagalaz).
 func damage(amount: float, from := Vector3.ZERO, by: Node3D = null) -> void:
-	if not is_alive() or amount <= 0.0 or invulnerable:
+	if not is_alive() or amount <= 0.0:
+		return
+	if invulnerable:
+		avoided.emit()
 		return
 	attacker = by
 	amount = maxf(1.0, (amount - defense) * (1.0 - minf(damage_reduction, MAX_REDUCTION)))

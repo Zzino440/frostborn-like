@@ -122,6 +122,8 @@ var _looping := false                  ## dentro _strike_loop: la schivata lo pu
 var _dodge_left := 0.0
 var _dodge_wait := 0.0
 var _dodge_dir := Vector3.ZERO
+var _slipped := false                  ## questa schivata ha già evitato un colpo
+var _striking := false                 ## dentro il colpo dell'arma in mano: chi cade adesso l'ha abbattuto lei
 var _walking := false                  ## il gesto in corso si fa camminando (canto, boccone)
 var _gesture: ActionData               ## gesto di `play_action` in corso (o l'ultimo)
 
@@ -154,6 +156,7 @@ func _ready() -> void:
 	health.guard = runes.guard
 	health.last_stand = runes.last_stand
 	health.damaged.connect(_on_hurt)
+	health.avoided.connect(_on_avoided)
 	GameEvents.enemy_killed.connect(_on_enemy_killed)
 	health.died.connect(_set_dead.bind(true))
 	health.health_changed.connect(func(_health: float, _max: float) -> void:
@@ -175,8 +178,19 @@ func _on_hurt(amount: float, from: Vector3) -> void:
 		runes.hurt(from)
 
 
-## Un nemico forte o un re che cade: un attimo di rallentatore, tonfo, scossa.
+## Un colpo arrivato mentre si rotola: schivato davvero (una volta a schivata, lo scudo d'ingresso non conta).
+func _on_avoided() -> void:
+	if _slipped or _dodge_left <= 0.0 or _shield_left > 0.0:
+		return
+	_slipped = true
+	DamageNumber.word(get_parent(), global_position + Vector3.UP * 2.3, "Schivato", RuneCell.ICE)
+	GameEvents.happened.emit(&"dodged", &"")
+
+
+## Un nemico forte o un re che cade: un attimo di rallentatore, tonfo, scossa. L'arma che l'ha abbattuto si conta (imprese).
 func _on_enemy_killed(data: EnemyData, enemy: Node3D) -> void:
+	if _striking:
+		GameEvents.happened.emit(&"felled", StringName(String(held.id).get_slice("_", 1)))   # weapon_axe_war → axe
 	if data.rank == EnemyData.Rank.COMMON or dead:
 		return
 	Melee.hitstop(get_tree(), 0.45 if data.rank == EnemyData.Rank.BOSS else 0.28, 0.22)
@@ -492,7 +506,9 @@ func _melee_hit(weapon: ItemData) -> void:
 	var ahead := -visual.global_basis.z
 	var weight := weapon.action.weight
 	runes.strong = false
-	var hits := Melee.hit(self, ahead, weapon.attack, null, runes.weapon_factor(), runes.against, weight)
+	_striking = true
+	var hits := Melee.hit(self, ahead, runes.sweep(weapon.attack), null, runes.weapon_factor(), runes.against, weight)
+	_striking = false
 	runes.swung(hits)
 	if hits == 0:
 		return
@@ -522,10 +538,12 @@ func tool_for(node: ResourceNode) -> ItemData:
 	return best
 
 
-## Impatto dell'attrezzo sul nodo: un gesto vale uno o più colpi (ResourceNode.blows).
+## Impatto dell'attrezzo sul nodo: un gesto vale uno o più colpi (ResourceNode.blows). Col secondo passo della via di Freyr il
+## primo gesto su un nodo intatto ne vale uno in più, se il nodo ne chiede più di ResourceNode.FEWEST.
 func _use_tool(node, tool: ItemData) -> void:
 	if is_instance_valid(node):
-		for i in node.blows(tool):
+		var head_start := int(node.whole and node.hits > ResourceNode.FEWEST and Progress.has_step(&"freyr_notch"))
+		for i in node.blows(tool) + head_start:
 			_harvest(node, tool)
 
 
@@ -888,6 +906,7 @@ func dodge() -> void:
 	var mine := _swing
 	_busy = true
 	_dodge_left = DODGE_TIME
+	_slipped = false
 	_dodge_wait = runes.dodge_wait(DODGE_EVERY)
 	runes.dodged()
 	dodged.emit(_dodge_wait)
