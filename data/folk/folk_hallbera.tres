@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PersonData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/folk/person_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/world/folk/people/folk_hallbera.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/basket.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/folk_hallbera_portrait_v01.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"folk_hallbera"
+order = 2
+display_name = "Hallbera"
+role = "la cacciatrice"
+portrait = ExtResource("4")
+scene = ExtResource("2")
+king = &"enemy_king_hunter"
+hearth = 1
+waits = "Quando cade Vemund"
+news = "Hallbera si è ricordata di sé"
+news_text = "Il suo nome ce l'aveva Vemund. A ogni tuo ritorno avrà lasciato qualcosa nel cesto."
+place = Vector2i(1, -2)
+does = Array[String](["A ogni tuo ritorno lascia carne, pelli o ossa nel cesto"])
+service_icon = ExtResource("3")
+lines = Array[String](["Hallbera. L'ho detto ad alta voce per tutta la strada.", "Ho lasciato qualcosa nel cesto. Non farci l'abitudine.", "I lupi girano larghi. Si ricordano di me anche loro.", "Ho tirato una freccia dopo anni. È andata dritta.", "Sei tornato intero. Bene.", "Vemund cacciava per contare. Io caccio per mangiare.", "Mangia qualcosa. Hai la faccia di chi ha corso.", "Di notte sento ancora il suo corno. Poi sento il fuoco."])
+named_lines = Array[String](["%s. Adesso so chi chiamare, se brucio la carne.", "Ho inciso il tuo nome sull'arco, %s. Storto, ma c'è."])

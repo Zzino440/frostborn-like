@@ -285,7 +285,7 @@ func _show_recipes() -> void:
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		text.add_child(name_label)
 		var time := Label.new()
-		time.text = _time(r.craft_time * CraftingStation.pace) if open else "Livello %d" % r.level
+		time.text = _time(r.craft_time * CraftingStation.pace_of(r.station)) if open else "Livello %d" % r.level
 		time.theme_type_variation = &"DimLabel"
 		time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		text.add_child(time)

@@ -3,6 +3,7 @@ extends ScreenPanel
 ## A sinistra i sette gradini come un sentiero, dal fuoco spento all'ultimo; toccandone uno si vede cosa apre e cosa chiede.
 ## In mezzo il gradino scelto: costo contato su zaino e bauli, il re da abbattere, «Alza il fuoco» (solo il prossimo) e
 ## «Segna» per seguirlo dall'HUD. A destra il riposo: quanto dura e i tre pezzi che renderebbero la casa più comoda.
+## Linguetta «La casa»: chi vive attorno al fuoco e chi può ancora arrivare (Folk, docs/folk.md).
 
 const KING_ICON := preload("res://assets/third_party/game_icons/viking_head.svg")
 const REST_ICON := preload("res://assets/third_party/game_icons/campfire.svg")
@@ -14,6 +15,7 @@ const DIM := Color("8a949a")
 
 var _picked := 0                      ## gradino mostrato (0 = il prossimo, o l'ultimo se è al massimo)
 var _rethinking := false              ## «Ripensa le rune» toccato una volta: aspetta la conferma
+var _home := false                    ## si guarda la linguetta «La casa»
 
 
 func _bound() -> void:
@@ -21,7 +23,10 @@ func _bound() -> void:
 	Saga.changed.connect(refresh)
 	_player.inventory.changed.connect(refresh)
 	Progress.changed.connect(refresh)
+	Folk.changed.connect(refresh)
 	visibility_changed.connect(_forget_choices)
+	%Fire.pressed.connect(_show_tab.bind(false))
+	%Home.pressed.connect(_show_tab.bind(true))
 
 
 func _refresh() -> void:
@@ -29,6 +34,13 @@ func _refresh() -> void:
 	for child in %Body.get_children():
 		%Body.remove_child(child)
 		child.queue_free()
+	%Fire.button_pressed = not _home
+	%Home.button_pressed = _home
+	if _home:
+		%Title.text = "La casa · per ora ci sei solo tu" if Folk.here.is_empty() else "La casa · in %d attorno al fuoco" % (Folk.here.size() + 1)
+		for person in Folk.people():
+			%Body.add_child(HomeCard.new(person))
+		return
 	var step := Hearth.data(_picked if _picked > 0 else mini(Hearth.level + 1, Hearth.levels().size()))
 	%Body.add_child(_path(step))
 	%Body.add_child(_step(step))
@@ -39,6 +51,12 @@ func _refresh() -> void:
 func _forget_choices() -> void:
 	_picked = 0
 	_rethinking = false
+	_home = false
+
+
+func _show_tab(home: bool) -> void:
+	_home = home
+	refresh()
 
 
 # --- Il sentiero dei gradini ---------------------------------------------------------------------------------

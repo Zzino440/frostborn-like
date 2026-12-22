@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PersonData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/folk/person_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/world/folk/people/folk_yrsa.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/coins_pile.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/folk_yrsa_portrait_v01.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"folk_yrsa"
+order = 1
+display_name = "Yrsa"
+role = "la girovaga"
+portrait = ExtResource("4")
+scene = ExtResource("2")
+hearth = 4
+waits = "Col focolare 4"
+news = "Yrsa si ferma da te"
+news_text = "Ha visto il fuoco. Vende, compra, e dice che domani riparte."
+place = Vector2i(2, -1)
+does = Array[String](["Vende e compra in argento", "Roba nuova a ogni tuo ritorno"])
+service_icon = ExtResource("3")
+lines = Array[String](["Ho visto il fumo. Dove c'è fumo c'è qualcuno che compra.", "Tre valli, nessuno in piedi. Poi questo fuoco.", "Domani riparto. Lo dico da una settimana.", "I morti non contrattano. Mi mancava.", "Se non ti serve, non comprarlo. Ma guardalo.", "L'argento dei re pesa meno, qui fuori.", "Bentornato. La roba buona è in fondo.", "Non chiedo da dove viene l'argento. Si vede dalla terra."])
+named_lines = Array[String](["%s. Suona bene. Sul prezzo non cambia niente.", "Ho passato tre villaggi. Sanno già come ti chiami, %s."])

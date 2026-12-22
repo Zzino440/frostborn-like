@@ -5,6 +5,8 @@
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/coin_silver.tres" id="coins"]
+[ext_resource type="Texture2D" path="res://assets/items/resources/silver_barrow/res_silver_barrow_icon_v01.png" id="silver"]
 
 [sub_resource type="Gradient" id="veil_gradient"]
 colors = PackedColorArray(0.04, 0.055, 0.067, 0.3, 0.016, 0.024, 0.031, 0.55)
@@ -63,14 +65,32 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
 theme_type_variation = &"ScreenTitle"
-text = "Mercante"
+text = "Yrsa, la girovaga"
 vertical_alignment = 1
+
+[node name="SilverIcon" type="TextureRect" parent="Panel/Content/Header"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("silver")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Silver" type="Label" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Argento nello zaino e nei bauli"
+theme_type_variation = &"TitleLabel"
+text = "0"
 
 [node name="Body" type="HBoxContainer" parent="Panel/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 24
+theme_override_constants/separation = 20
 
 [node name="CloseStrip" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -111,4 +131,10 @@ bus = &"SFX"
 unique_name_in_owner = true
 stream = ExtResource("close")
 volume_db = -12.0
+bus = &"SFX"
+
+[node name="Coins" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("coins")
+volume_db = -8.0
 bus = &"SFX"

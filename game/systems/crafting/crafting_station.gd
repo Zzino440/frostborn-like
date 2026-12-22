@@ -17,6 +17,8 @@ signal produced   ## uno o più prodotti sono passati nell'uscita (suono «pront
 static var clock_offset := 0.0
 ## Quota del tempo delle ricette (runa Kenaz, dono del Fabbro): la scrive Progress. 1 = tempo pieno.
 static var pace := 1.0
+## Chi dà una mano a una stazione (Odd alla fucina, docs/folk.md): id della stazione → quota del tempo.
+static var helped := {}
 
 @export var station := &""              ## id della stazione (RecipeData.station; sblocca le ricette del Crafting che la chiedono)
 @export var title := ""                 ## titolo del pannello
@@ -191,9 +193,14 @@ func has_room() -> bool:
 	return r != null and output.inventory.can_add(r.result, r.result_quantity)
 
 
+## Quota del tempo delle ricette in quella stazione: rune, doni e chi le dà una mano.
+static func pace_of(id: StringName) -> float:
+	return pace * float(helped.get(id, 1.0))
+
+
 ## Secondi per il prossimo prodotto, con rune e doni.
 func work_time() -> float:
-	return recipe().craft_time * pace if recipe() else 0.0
+	return recipe().craft_time * pace_of(station) if recipe() else 0.0
 
 
 func can_work() -> bool:

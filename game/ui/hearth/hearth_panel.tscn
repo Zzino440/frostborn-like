@@ -55,6 +55,7 @@ theme_override_constants/separation = 16
 
 [node name="Header" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Panel/Content/Header"]
 unique_name_in_owner = true
@@ -65,6 +66,25 @@ size_flags_vertical = 0
 theme_type_variation = &"ScreenTitle"
 text = "Focolare"
 vertical_alignment = 1
+
+[node name="Fire" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ChoiceButton"
+toggle_mode = true
+button_pressed = true
+text = "Il fuoco"
+
+[node name="Home" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ChoiceButton"
+toggle_mode = true
+text = "La casa"
 
 [node name="Body" type="HBoxContainer" parent="Panel/Content"]
 unique_name_in_owner = true
