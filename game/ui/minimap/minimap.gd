@@ -14,6 +14,7 @@ const BAKE_MARGIN := 4.0          ## metri ripresi oltre l'uscita della mappa (d
 const YOU := preload("res://assets/ui/map/map_you.svg")
 const MASK_SHADER := preload("res://game/ui/minimap/minimap_mask.gdshader")
 const YOU_PX := 18.0
+const UNDERGROUND_FAR := 45.0     ## tumuli: raggio a zoom lontano
 const BG := Color("1c242b")
 const EDGE := Color("07090b")
 const BRONZE := Color("c9ab74")
@@ -30,6 +31,7 @@ var _radius_m := NEAR_M
 var _far := false
 var _zoom: Tween
 var _plot: BasePlot
+var _barrow: Barrow               ## sotto terra: niente ripresa né nebbia, la pianta delle stanze viste
 var _floors: Array[Rect2] = []
 var _walls := PackedVector2Array()   ## coppie di punti (x, z)
 
@@ -58,7 +60,8 @@ func bind(player: Node3D) -> void:
 ## Nuova mappa: rifà il fondo e rilegge la base (se c'è).
 func show_map(map: GameMap) -> void:
 	var edge := map.get_node_or_null(^"MapEdge")
-	_map_half = edge.exit_at if edge else 32.0
+	_barrow = map as Barrow
+	_map_half = edge.exit_at if edge else UNDERGROUND_FAR if _barrow else 32.0
 	if _far:
 		_radius_m = _map_half
 	if _plot and is_instance_valid(_plot):
@@ -69,7 +72,15 @@ func show_map(map: GameMap) -> void:
 		_plot.changed.connect(_read_plot)
 	_read_plot()
 	_ground = null
-	_bake(map)
+	if _barrow:
+		_barrow.plan_changed.connect(_read_barrow)
+		_read_barrow()
+	else:
+		_bake(map)
+
+
+func _read_barrow() -> void:
+	_floors = _barrow.floor_plan()
 
 
 ## Tocco (o clic) = zoom vicino ↔ mappa intera.
@@ -177,7 +188,8 @@ func _draw_content() -> void:
 	_content.draw_set_transform_matrix(t)
 	if _ground:
 		_content.draw_texture_rect(_ground, Rect2(_ground_rect.position - p, _ground_rect.size), false)
-	_draw_fog(-p)
+	if not _barrow:
+		_draw_fog(-p)
 	for f in _floors:
 		_content.draw_rect(Rect2(f.position - p, f.size), FLOOR)
 	for i in range(0, _walls.size(), 2):

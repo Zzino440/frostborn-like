@@ -4,6 +4,8 @@ extends GameMap
 ## anelli, la sala del re e la luce in fondo. Le stanze stanno in fila verso nord; quella dopo si vede (e vive) solo quando la
 ## grata si apre. Tutto viene da `seed_value`: lo stesso numero rifà la stessa discesa. La discesa non si salva.
 
+signal plan_changed                    ## una stanza nuova vista: la minimappa la aggiunge
+
 const ENTRANCE := preload("res://game/world/barrow/rooms/room_entrance.tscn")
 const ANTECHAMBER := preload("res://game/world/barrow/rooms/room_antechamber.tscn")
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
@@ -30,6 +32,7 @@ var _player: Node3D
 var _lamps: Array[OmniLight3D] = []    ## due luci vere, solo per chi cammina: seguono i fuochi più vicini
 var _relight := 0.0
 var _left := false
+var _seen := 0                         ## la stanza più avanti in cui si è stati
 var _warned: Dictionary[int, bool] = {}
 var _exits: Array[Vector3] = []        ## punti da cui si esce (mondo)
 var _down := Vector3.INF               ## tumulo senza fondo: la scala per il piano sotto
@@ -98,11 +101,13 @@ func rebuild() -> void:
 	hall = null
 	ring_door = null
 	here = 0
+	_seen = 0
 	_left = false
 	_down = Vector3.INF
 	_assemble()
 	_show_rooms()
 	_ready_for(_player)
+	plan_changed.emit()
 	_player.global_position = spawn_point.global_position
 	var camera := get_viewport().get_camera_3d()
 	if camera and camera.has_method(&"snap"):
@@ -191,6 +196,8 @@ func _fill(i: int) -> void:
 		axe.phase = cell.y * 1.3
 		room.add_child(axe)
 		axe.position = room.at(cell)
+	if room.secret:
+		room.secret.found.connect(plan_changed.emit)
 	_fires(room)
 	if room.ring_door:
 		ring_door = RingDoor.new()
@@ -472,6 +479,8 @@ func _process(delta: float) -> void:
 
 func _enter_room() -> void:
 	_show_rooms()
+	_seen = maxi(_seen, here)
+	plan_changed.emit()
 	if rooms[here] == hall and hall.king and Health.of(hall.king).is_alive():
 		if gates[here - 1]:
 			gates[here - 1].close()
@@ -491,6 +500,14 @@ func _show_rooms() -> void:
 		var on := open and i >= here - 1
 		rooms[i].visible = on
 		rooms[i].process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+## Pavimento delle stanze viste finora (minimappa).
+func floor_plan() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in _seen + 1:
+		out.append_array(rooms[i].floor_plan())
+	return out
 
 
 func _way_open(i: int) -> bool:

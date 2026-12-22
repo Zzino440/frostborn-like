@@ -154,6 +154,15 @@ func _exit_stairs() -> void:
 	way_out = from + Vector3(0.0, LANDING, -6.4)
 
 
+func floor_plan() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var middle := to_global(CENTER)
+	for z in range(-8, 9):
+		var half := sqrt(RADIUS * RADIUS - z * z)
+		out.append(Rect2(middle.x - half, middle.z + z - 0.5, half * 2.0, 1.0))
+	return out
+
+
 func _physics_process(_delta: float) -> void:
 	if _started or king == null:
 		return

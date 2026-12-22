@@ -74,7 +74,7 @@ func _run() -> void:
 	await _close(map)
 
 	map = await _open("place_base", 40)
-	await create_timer(9.0, true, false, true).timeout
+	await create_timer(2.5).timeout
 	var shown := 0
 	for spot in map.get_node("Places").get_children():
 		if spot.place.kings_needed == 1 and _progress.firsts.has("shown:" + spot.place.id):
