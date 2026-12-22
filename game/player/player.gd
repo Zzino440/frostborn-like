@@ -40,6 +40,7 @@ const DODGE_TIME := 0.5                ## secondi di spostamento (3 m)
 const DODGE_SAFE := 0.4                ## secondi senza danni dall'inizio
 const DODGE_WAIT := 0.8                ## secondi prima della prossima
 const WEAR_WARNING := 0.2              ## sotto questa quota attrezzi e armi avvisano che stanno per rompersi (docs/balance.md)
+const FULL_NOTICE := 3.0               ## secondi tra un avviso «Zaino pieno» e l'altro, tenendo premuto Raccogli
 
 signal held_changed(item: ItemData)
 signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
@@ -60,8 +61,15 @@ signal item_broken(item: ItemData)              ## consumato del tutto: è spari
 
 var held: ItemData                     ## oggetto in mano (null = mani vuote)
 var held_wear := 0.0                   ## usi già consumati dell'oggetto in mano (fuori dallo zaino non ha una casella)
-var target: ResourceNode               ## nodo risorsa più vicino a portata
-var container: LootContainer           ## contenitore più vicino a portata (cadavere), se non c'è un nodo risorsa
+## Nodo risorsa più vicino a portata, e contenitore (cadavere, baule) se non c'è un nodo. Possono sparire da soli mentre sono il
+## bersaglio (stagioni, eventi, una mappa che cambia): da lì in poi sono null.
+var target: ResourceNode:
+	get:
+		return target if is_instance_valid(target) else null
+var container: LootContainer:
+	get:
+		return container if is_instance_valid(container) else null
+var _offered := false                  ## l'ultimo target_changed offriva qualcosa: se poi sparisce da solo si avvisa lo stesso
 var _chosen_container: LootContainer   ## toccato: vince sui nodi risorsa quando è a portata, finché non si apre o ci si allontana oltre `lose_range`
 ## Pulsanti tenuti premuti: colpi di fila. Col joystick mosso i colpi non ripartono da soli (si cammina),
 ## ma una pressione nuova colpisce lo stesso, anche se arriva a metà colpo (resta in attesa: `_pressed`).
@@ -78,7 +86,7 @@ var attacking := false:
 var _gather_pressed := false
 var _attack_pressed := false
 var _glide_speed := 0.0                ## m/s mentre si avvicina al bersaglio: le gambe camminano invece di scivolare
-var _busy := false                     ## a metà raccolta: niente movimento né cambio di bersaglio
+var _busy := false                     ## a metà raccolta: niente movimento né cambio di bersaglio (gather e attack lo tolgono sempre)
 var dead := false                      ## vita a zero: niente comandi finché la vita non torna (Health.reset)
 var frozen := false                    ## modalità costruzione aperta: fermo, niente colpi né raccolta
 var _step := Vector3.ZERO              ## spostamento dell'ultimo tick di fisica (per il movimento fluido del modello)
@@ -94,6 +102,7 @@ var _ring := TargetRing.new()
 var _loot_ring := TargetRing.new()    ## sotto il contenitore a portata (cadavere): si può aprire
 var _gather_ring := TargetRing.new()  ## attorno al nodo da raccogliere a portata (albero, giacimento, ramo, sasso)
 var _since_hit := INF                  ## secondi dall'ultimo colpo subito (rigenerazione)
+var _since_full := INF                 ## secondi dall'ultimo avviso «Zaino pieno»
 var _shield_left := 0.0                ## secondi di scudo rimasti (Health.invulnerable)
 var _shield := MeshInstance3D.new()
 var _swing := 0                        ## numero del gesto in corso: cambia quando una schivata lo interrompe
@@ -257,7 +266,12 @@ func _set_wear(slot: ItemData.Slot, item: ItemData) -> void:
 func _on_stats_changed() -> void:
 	health.defense = stats.value(StatModifier.Stat.DEFENSE)
 	health.damage_reduction = stats.value(StatModifier.Stat.DAMAGE_REDUCTION)
-	health.set_max(base_health + stats.value(StatModifier.Stat.MAX_HEALTH))
+	update_max_health()
+
+
+## `grown` = un livello nuovo (main): i suoi punti arrivano pieni. Con un vestito no, o toglierlo e rimetterlo curerebbe.
+func update_max_health(grown := false) -> void:
+	health.set_max(base_health + stats.value(StatModifier.Stat.MAX_HEALTH), grown)
 
 
 ## La Forza: livello più quello che danno vestiti e arma in mano (`ItemData.power`). Un numero solo da confrontare con quella
@@ -285,7 +299,7 @@ func play_action(action: ActionData, on_impact: Callable, bare := false) -> bool
 	model.set_action(action)
 	model.strike()
 	await get_tree().create_timer(action.impact_time).timeout
-	if not dead:
+	if not dead and on_impact.is_valid():   # chi l'ha chiesto può essere sparito: l'errore lascerebbe il PG bloccato
 		on_impact.call()
 	while model.is_striking():
 		await get_tree().process_frame
@@ -423,15 +437,20 @@ func gather() -> void:
 	var pressed := _gather_pressed
 	_gather_pressed = false
 	if node and not node.tool:
-		await _pick_up(node)
+		if _has_room(node):
+			await _pick_up(node)
+			_busy = false   # anche se il gesto si è interrotto per un errore: mai bloccati
 		return
 	if not node and container:
 		await _open_container(container)
+		_busy = false
 		return
 	if not tool:
 		var weak := weak_tool_for(node)
 		if weak and pressed:     # solo al tocco: tenendo premuto non si ripete
 			tool_too_weak.emit(weak)
+		return
+	if not _has_room(node):
 		return
 	_busy = true
 	_stand_at(node, tool.action.target_offset)    # senza attendere: il gesto parte mentre si gira, senza fermarsi prima
@@ -442,7 +461,7 @@ func gather() -> void:
 	# premuto: aggancia il colpo dopo invece di aspettare la fine della clip e ripartire da capo.
 	var again := func() -> bool:
 		var go: bool = (gathering or _gather_pressed) and not _move_input() and tool in _owned_items() \
-				and alive.get_ref() != null and not alive.get_ref().is_queued_for_deletion()
+				and alive.get_ref() != null and not alive.get_ref().is_queued_for_deletion() and _has_room(alive.get_ref())
 		if go:
 			_gather_pressed = false
 		return go
@@ -466,14 +485,14 @@ func _pick_up(node: ResourceNode) -> void:
 	model.strike()
 	_play_at(pickup_body_sound, global_position + Vector3.UP, pickup_body_volume_db)
 	await get_tree().create_timer(pickup.impact_time).timeout
-	if is_instance_valid(node):
+	if is_instance_valid(node) and not dead:
 		var ground: Vector3 = node.global_position
 		_play_at($Footsteps.ground_sound(ground), ground, $Footsteps.volume_db + pickup_ground_volume_db)
 		_play_at(pickup_bag_sound, global_position + Vector3.UP, pickup_bag_volume_db, pickup_bag_delay)
-	_harvest(node)
+		_harvest(node)
 	while model.is_striking():
 		await get_tree().process_frame
-	if shield and held:
+	if shield and held and held.off_hand_scene:
 		model.hold_off_hand(held.off_hand_scene.instantiate())
 	if held and held.action:
 		model.set_action(held.action)
@@ -633,11 +652,13 @@ func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swi
 		await get_tree().create_timer(maxf(item.impact_time - time, 0.0)).timeout
 		if mine != _swing:
 			return false
+		if dead:                     # caduto prima dell'impatto: il colpo non arriva
+			break
 		on_impact.call()
 		var stop := await _wait_unless_moving(restart_at - maxf(item.impact_time, time))
 		if mine != _swing:
 			return false
-		if stop or not again.call():
+		if stop or dead or not again.call():
 			break
 		if on_swing.is_valid():
 			on_swing.call()
@@ -703,18 +724,22 @@ func _wait_unless_moving(seconds: float) -> bool:
 
 
 ## Impatto dell'attrezzo (`tool` null = a mano): il materiale entra nello zaino, l'attrezzo si consuma; all'ultimo colpo
-## il nodo non è più il bersaglio. Un pezzo in più a caso con la statistica GATHER_BONUS (solo con l'attrezzo).
-func _harvest(node: ResourceNode, tool: ItemData = null) -> void:
-	if not is_instance_valid(node):
+## il nodo non è più il bersaglio. Un pezzo in più a caso con la statistica GATHER_BONUS (solo con l'attrezzo, e se ci sta).
+## Zaino riempito mentre il gesto partiva: il colpo non conta e il nodo resta com'è, così non si perde niente.
+## `node` senza tipo: può essere sparito prima dell'impatto, e un parametro ResourceNode rifiuta un oggetto già tolto.
+func _harvest(node, tool: ItemData = null) -> void:
+	if not is_instance_valid(node) or node.is_queued_for_deletion() or not _has_room(node):
 		return
-	var drop := node.drop
-	var extra := node.extra_drop
-	var extra_count := node.extra_per_hit
-	var bonus := 1 if tool and randf() < stats.value(StatModifier.Stat.GATHER_BONUS) else 0
-	_lost(drop, gather_item(drop, node.hit(global_position) + bonus))
+	var given: Dictionary[ItemData, int] = node.yield_per_hit()
+	if tool and randf() < stats.value(StatModifier.Stat.GATHER_BONUS):
+		var more := given.duplicate()
+		more[node.drop] += 1
+		if inventory.can_add_all(more):
+			given = more
+	node.hit(global_position)
+	for item in given:
+		gather_item(item, given[item])
 	use_up(tool)
-	if extra and extra_count > 0:
-		_lost(extra, gather_item(extra, extra_count))
 	if node.is_queued_for_deletion():
 		if node.tool:
 			target = null
@@ -732,9 +757,15 @@ func gather_item(item: ItemData, quantity: int) -> int:
 	return leftover
 
 
-func _lost(item: ItemData, leftover: int) -> void:
-	if leftover > 0:
-		print("Zaino pieno: persi %d %s" % [leftover, item.display_name])  # a terra quando ci saranno gli oggetti a terra
+## Quello che dà un colpo entra tutto nello zaino. No = avviso «Zaino pieno» (uno ogni FULL_NOTICE secondi) e niente colpo:
+## dato a metà, il resto andrebbe perso.
+func _has_room(node: ResourceNode) -> bool:
+	if inventory.can_add_all(node.yield_per_hit()):
+		return true
+	if _since_full >= FULL_NOTICE:
+		_since_full = 0.0
+		GameEvents.notice.emit(null, "Zaino pieno", "")
+	return false
 
 
 ## Aggancia un bersaglio: `chosen` = scelto col tocco (non lo cambia la vicinanza). null = torna alla vicinanza.
@@ -832,6 +863,7 @@ func _physics_process(delta: float) -> void:
 		_dodge_left -= delta
 		health.invulnerable = _shield_left > 0.0 or _dodge_left > DODGE_TIME - DODGE_SAFE
 	_since_hit += delta
+	_since_full += delta
 	if not dead and _since_hit >= regen_delay and health.health < health.limit():
 		health.heal(regen_rate * stats.factor(StatModifier.Stat.REGEN) * delta)
 	var chase := Vector3.ZERO
@@ -905,7 +937,9 @@ func _update_target() -> void:
 	if _chosen_container and _flat_distance(_chosen_container.get_parent()) <= container_reach:
 		best = null
 		loot = _chosen_container
-	if best != target or loot != container:
+	var offered := best != null or loot != null
+	if best != target or loot != container or offered != _offered:
+		_offered = offered
 		target = best
 		container = loot
 		_loot_ring.follow_body(loot.get_parent() as Node3D if loot else null)

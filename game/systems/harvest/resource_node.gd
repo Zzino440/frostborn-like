@@ -63,6 +63,16 @@ func hit(from := Vector3.ZERO) -> int:
 	return drop_per_hit
 
 
+## Cosa dà un colpo: oggetto → quantità.
+func yield_per_hit() -> Dictionary[ItemData, int]:
+	var out: Dictionary[ItemData, int] = {}
+	if drop:
+		out[drop] = drop_per_hit
+	if extra_drop and extra_per_hit > 0:
+		out[extra_drop] = out.get(extra_drop, 0) + extra_per_hit
+	return out
+
+
 ## Ripristino da salvataggio (GameMap): già tagliato, resta solo il ceppo; niente effetti, suoni né materiale.
 ## Restituisce il ceppo (null = niente).
 func restore_cut() -> Node3D:

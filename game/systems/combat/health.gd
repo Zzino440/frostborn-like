@@ -69,15 +69,16 @@ func limit() -> float:
 	return max_health * (1.0 - frost)
 
 
-## Cambia la vita massima (livello, rune, vestiti): i punti in più arrivano pieni, quelli tolti si perdono solo se servono.
-func set_max(value: float) -> void:
+## Cambia la vita massima. La vita resta com'è, tagliata al limite nuovo: togliere e rimettere un vestito non cura.
+## `add_gained` = i punti in più arrivano pieni: solo per ciò che cresce per sempre (un livello).
+func set_max(value: float, add_gained := false) -> void:
 	value = maxf(value, 1.0)
 	if is_equal_approx(value, max_health):
 		return
-	var gained := value - max_health
+	var gained := maxf(value - max_health, 0.0) if add_gained else 0.0
 	max_health = value
 	if is_alive():
-		health = clampf(health + maxf(gained, 0.0), 1.0, limit())
+		health = clampf(health + gained, 1.0, limit())
 	health_changed.emit(health, max_health)
 
 

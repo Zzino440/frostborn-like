@@ -32,6 +32,7 @@ func _ready() -> void:
 		SaveGame.apply(_player, data)
 	_player.stats.add_source(&"progress", Progress.stat)
 	Progress.changed.connect(_player.stats.refresh)
+	Progress.level_up.connect(func(_level: int) -> void: _player.update_max_health(true))
 	SaveGame.apply_health(_player, data)   # dopo livello e rune: solo ora la vita massima è quella vera
 	Seasons.changed.connect(func() -> void: Seasons.show_snow(Seasons.snow_at(place)))
 	$Hud.bind(_player)
