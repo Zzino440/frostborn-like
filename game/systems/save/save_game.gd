@@ -94,6 +94,31 @@ func _load_file() -> Dictionary:
 	return _loaded
 
 
+## Il file c'è ma l'ha scritto una versione più nuova del gioco: non si può continuare da qui (schermata del titolo).
+func is_newer() -> bool:
+	return _locked
+
+
+## Vestiti e arma in mano scritti nel file, senza bisogno del PG (Forza nella schermata del titolo).
+func gear_of(data: Dictionary) -> Array[ItemData]:
+	var saved: Dictionary = data.get("player", {})
+	var out: Array[ItemData] = []
+	for item_path: Variant in saved.get("worn", {}).values() + [saved.get("held")]:
+		var item := _item(item_path)
+		if item:
+			out.append(item)
+	return out
+
+
+## Si torna al titolo: si scrive tutto e si lascia andare il PG, da qui nessuno salva più finché non si rientra in gioco.
+func leave() -> void:
+	save()
+	_timer.stop()
+	_player = null
+	_base_save = Callable()
+	_map_saves.clear()
+
+
 ## C'è una partita già cominciata, magari di prima che un sistema esistesse: chi si registra da zero può partire «da veterano».
 func has_progress() -> bool:
 	return not _loaded.is_empty()
@@ -280,31 +305,6 @@ func _world() -> Dictionary:
 func has_built(piece_id: String) -> bool:
 	var base: Dictionary = _base_save.call() if _base_save.is_valid() else _loaded.get("base", {})
 	return base.get("pieces", []).any(func(p: Variant) -> bool: return p is Dictionary and p.get("piece") == piece_id)
-
-
-## Il file c'è ma l'ha scritto una versione più nuova del gioco: non si può continuare da qui (schermata del titolo).
-func is_newer() -> bool:
-	return _locked
-
-
-## Vestiti e arma in mano scritti nel file, senza bisogno del PG (Forza nella schermata del titolo).
-func gear_of(data: Dictionary) -> Array[ItemData]:
-	var saved: Dictionary = data.get("player", {})
-	var out: Array[ItemData] = []
-	for item_path: Variant in saved.get("worn", {}).values() + [saved.get("held")]:
-		var item := _item(item_path)
-		if item:
-			out.append(item)
-	return out
-
-
-## Si torna al titolo: si scrive tutto e si lascia andare il PG, da qui nessuno salva più finché non si rientra in gioco.
-func leave() -> void:
-	save()
-	_timer.stop()
-	_player = null
-	_base_save = Callable()
-	_map_saves.clear()
 
 
 ## Riparte da zero subito (menu cheat): `wipe` e la scena principale si ricarica.
