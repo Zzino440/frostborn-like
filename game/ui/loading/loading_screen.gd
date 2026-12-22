@@ -7,6 +7,7 @@ extends CanvasLayer
 ## rottura) davanti alla camera, a volume zero, finché Godot non smette di preparare pipeline.
 ## La barra segue le due attese vere (pipeline fino al 60 %, gioco fluido fino al 100 %); sopra girano i consigli.
 
+const LEVEL_UP: PackedScene = preload("res://game/systems/progress/level_up_fx.tscn")
 const QUIET_MS := 1000   ## nessuna pipeline nuova per tanto = finito (la preparazione vera continua in sottofondo)
 const MAX_MS := 4000
 ## Poi si aspetta che il gioco giri fluido: Godot finisce di preparare le pipeline in sottofondo e intanto la GPU va
@@ -79,6 +80,9 @@ func cover(map: GameMap, player: Node3D) -> void:
 	if hud:
 		await hud.warm_up()   # pannelli e vestiti dello zaino: la loro grafica si prepara qui, non al primo tocco
 	var start := Time.get_ticks_msec()
+	var party := LEVEL_UP.instantiate() as Node3D   # la luce del livello nuovo: deve accendersi senza scatti già la prima volta
+	holder.add_child(party)
+	party.global_position = player.global_position
 	var quiet_since := start
 	var count := _pipelines()
 	while Time.get_ticks_msec() - quiet_since < QUIET_MS and Time.get_ticks_msec() - start < MAX_MS:
