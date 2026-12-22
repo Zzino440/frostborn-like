@@ -26,7 +26,7 @@ script = ExtResource("2")
 id = &"freyr_land"
 runes = 8
 title = "La terra parla"
-text = "Se parti riposato hai un cibo in più nello zaino, e chi porta il sigillo è già segnato sulla mappa."
+text = "Se parti riposato hai un cibo in più nello zaino, e chi porta il sigillo e la cripta sono già segnati sulla mappa."
 icon = ExtResource("i3")
 
 [resource]

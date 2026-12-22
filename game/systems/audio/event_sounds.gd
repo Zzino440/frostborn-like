@@ -12,7 +12,7 @@ const RUNE_WAIT := 2.4                 ## secondi fra il livello nuovo, che ha i
 @export var hurt: AudioStream
 @export var death: AudioStream
 @export var heartbeat: AudioStream     ## gira in cerchio finché la vita è bassa
-@export var goal_done: AudioStream     ## obiettivo della saga raggiunto
+@export var goal_done: AudioStream     ## obiettivo della saga raggiunto, gradino di un'impresa
 @export var rune_ready: AudioStream    ## il livello ha portato una runa da incidere
 @export var seal_get: AudioStream
 @export var king_fallen: AudioStream
@@ -49,6 +49,7 @@ func _ready() -> void:
 		await get_tree().create_timer(KING_WAIT, false).timeout
 		_play(_fanfare, king_fallen, -3.0))
 	get_node(^"/root/Saga").completed.connect(func(_objective: Resource) -> void: _play(_fanfare, goal_done, -7.0))
+	get_node(^"/root/Saga").feats.step_reached.connect(func(_feat: Resource, _step: int) -> void: _play(_fanfare, goal_done, -7.0))
 	var player: Node = get_tree().get_first_node_in_group(&"player")
 	if player:
 		bind(player.get_node(^"Health"))

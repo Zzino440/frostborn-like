@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FeatData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/feat_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/cave_entrance.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"feat_crypts"
+title = "Dove finiscono i gradini"
+text = "Cripte ripulite"
+icon = ExtResource("2")
+event = &"crypt"
+goals = Array[int]([2, 8, 20])

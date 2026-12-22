@@ -136,8 +136,8 @@ func guard(amount: float) -> float:
 	if _player.health.health < _player.health.max_health * WEAK_LIFE and Progress.has(&"rune_naudiz"):
 		amount *= 0.7
 	if rind >= 1.0:
+		_crack(amount * (1.0 - RIND))
 		amount *= RIND
-		_crack(amount)
 	rind = 0.0
 	return amount
 

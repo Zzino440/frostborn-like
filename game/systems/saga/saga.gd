@@ -2,7 +2,7 @@ extends Node
 ## La saga (autoload Saga, docs/progression.md → «La storia»): la catena di obiettivi della storia, uno alla volta, e i conti
 ## di tutto quello che il giocatore ha fatto. I conti partono dall'inizio della partita: un obiettivo già fatto si chiude da
 ## solo. Qui stanno anche le pietre di Ásta (una non letta a uscita), i versi, i sussurri e il nome scelto; le richieste dei
-## corvi in `ravens` (Ravens), i cartelli a schermo pieno in `stage` (StoryStage).
+## corvi in `ravens` (Ravens), le imprese in `feats` (Feats), i cartelli a schermo pieno in `stage` (StoryStage).
 ## Chi aggiunge un fatto nuovo lo annuncia con GameEvents (o `GameEvents.happened`): qui si conta da solo.
 ##   Saga.tally(&"killed", &"enemy_wolf")   Saga.pin(recipe)   Saga.tell(&"first_fire")
 
@@ -44,6 +44,7 @@ var ending := Ending.NONE
 var started := false                            ## il prologo è passato
 var plays_scenes := true                       ## prologo, finale e sussurri partono da soli; spento se il gioco lo guida uno script
 var ravens := Ravens.new()
+var feats := Feats.new()
 var stage: StoryStage
 
 var _objectives: Array[ObjectiveData] = []      ## tutti, in ordine
@@ -85,6 +86,8 @@ func _ready() -> void:
 	ZoneRules.add(_place_stone)
 	ravens.name = "Ravens"
 	add_child(ravens)
+	feats.name = "Feats"
+	add_child(feats)
 	stage = (load(STAGE_SCENE) as PackedScene).instantiate()
 	add_child(stage)
 	add_child(Whispers.new())
@@ -116,6 +119,16 @@ func note(event: StringName, target: StringName, quantity := 1) -> void:
 
 func tally(event: StringName, target := &"") -> int:
 	return int(tallies.get("%s:%s" % [event, target], 0))
+
+
+## Quanti bersagli diversi ha avuto un fatto (luoghi visti, pietre lette); fra i luoghi casa non conta.
+func kinds(event: StringName) -> int:
+	var prefix := "%s:" % event
+	var count_all := 0
+	for key: String in tallies:
+		if key.begins_with(prefix) and key != prefix and key != "place:" + HOME:
+			count_all += 1
+	return count_all
 
 
 func objectives() -> Array[ObjectiveData]:

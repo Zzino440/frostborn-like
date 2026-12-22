@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FeatData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/feat_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/tombstone.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"feat_dead"
+title = "Di nuovo sottoterra"
+text = "Morti rimessi a dormire"
+icon = ExtResource("2")
+event = &"killed"
+targets = Array[StringName]([&"enemy_draugr", &"enemy_draugr_axe", &"enemy_draugr_frost", &"enemy_undead_guard", &"enemy_guard_chief"])
+goals = Array[int]([15, 60, 180])
+rune = true
