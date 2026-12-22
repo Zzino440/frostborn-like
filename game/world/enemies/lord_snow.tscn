@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/enemies/lord.tscn" id="1"]
+[ext_resource type="Material" path="res://assets/creatures/lord/creature_lord_snow_v01.tres" id="2"]
+
+[node name="LordSnow" instance=ExtResource("1")]
+
+[node name="Body" parent="Model/Armature/GeneralSkeleton" index="0"]
+surface_material_override/0 = ExtResource("2")
+
+[node name="Ice" parent="Model/Armature/GeneralSkeleton" index="1"]
+surface_material_override/0 = ExtResource("2")
+
+[editable path="Model"]
