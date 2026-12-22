@@ -1,7 +1,7 @@
 """Simula in 3D il fuoco di una torcia e lo cuoce nell'atlante a fotogrammi dei tumuli (docs/dungeon.md → «Fiamme simulate»).
 
 Solo numpy e pillow. Uso:
-  python3 tools/flame/sim_torch_flame.py --out assets/environment/barrow/barrow_flame_sheet_v01.png [--n 96] [--seed 3] [--keep sim.npz]
+  python3 tools/flame/sim_torch_flame.py --out assets/environment/barrow/barrow_flame_sheet_v01.png [--n 56] [--seed 7] [--keep sim.npz]
   python3 tools/flame/sim_torch_flame.py --from sim.npz --out ...        (rifà solo l'atlante, senza simulare)
 
 Cosa simula: gas con velocità, combustibile, temperatura e fuliggine su una griglia n × n × 2,25n attorno alla testa della torcia (un
@@ -10,6 +10,9 @@ solido). Il combustibile esce dalla legna a chiazze, brucia prima ai bordi dove 
 
 Gira senza salto: tutto quello che alimenta il fuoco (chiazze, soffi) si ripete ogni LOOP secondi. Il gas resta nel riquadro meno di un
 secondo, quindi dopo due giri di rodaggio il fuoco ripete sé stesso; quel poco che resta si chiude sfumando gli ultimi fotogrammi.
+
+Poi ogni riga dell'immagine si stringe salendo (`taper`) e le punte si consumano: la torcia è lingue, non una colonna. Griglia 56: più fitta il
+fuoco si arriccia e da lontano le lingue si perdono.
 
 Atlante 1024 × 1024, 8 × 4 fotogrammi da 128 × 256, 15 al secondo, visti con l'inclinazione PITCH:
   A = calore (quanta fuliggine calda attraversa lo sguardo: lo shader ne fa il colore), B = fumo freddo,
@@ -27,6 +30,7 @@ LOOP = FRAMES / FPS
 PITCH = np.radians(32.0)          # meno dei 50° della camera: la fiamma resta slanciata ma si vede che avvolge la testa
 MOVE = 0.32
 SUB = 4                           # passi di simulazione per fotogramma
+TOP, WIDE, SLIM = .83, .66, 1.35     # la riga del piede nel fotogramma (0–1) e quanto si stringe da lì alla cima
 FOOT = 0.20                       # altezza del centro della testa nella griglia (1 = larghezza)
 F32 = np.float32
 
@@ -165,6 +169,18 @@ class Fire:
         return out.reshape(FH, FW, 4)
 
 
+def taper(s):
+    """La colonna diventa lingua: ogni riga si stringe salendo e si allarga sulla testa (il moto di lato con lei)."""
+    rise = np.clip((FH * TOP - np.arange(FH)) / (FH * TOP - 40), 0, 1)       # 0 al piede, 1 in cima
+    k = WIDE + (SLIM - WIDE) * rise ** .8 + .45 * np.exp(-(rise / .07) ** 2)      # il piede rientra: il fuoco nasce dalla legna, non dal bordo
+    x = (np.arange(FW) + .5 - FW / 2)[None] * k[:, None] + FW / 2 - .5
+    lo = np.clip(np.floor(x).astype(int), 0, FW - 2); f = np.clip(x - lo, 0, 1)[..., None]
+    rows = np.arange(FH)[:, None]
+    out = s[rows, lo] * (1 - f) + s[rows, lo + 1] * f
+    out[..., 2] /= k[:, None]
+    return out, rise[:, None]
+
+
 def soften(a, times):
     for _ in range(times):
         p = np.pad(a, ((1, 1), (1, 1)) + ((0, 0),) * (a.ndim - 2), mode="edge")
@@ -196,8 +212,9 @@ def sheet(shots, o):
     v = np.linspace(1, 0, FH)[:, None]
     edge = np.clip(np.minimum(np.arange(FW) + .5, FW - .5 - np.arange(FW)) / 8, 0, 1)[None] * np.clip(np.minimum(np.arange(FH) + .5, FH - .5 - np.arange(FH)) / 10, 0, 1)[:, None]
     for i, s in enumerate(a):
+        s, rise = taper(s)
         row, col = np.arange(FH)[:, None], np.abs(np.linspace(-1, 1, FW))[None]
-        heat = np.clip(1 - np.exp(-soften(s[..., 0], 1) * o.gain) - .8 * np.clip(1 - row / 45, 0, 1), 0, 1)     # le punte più alte si consumano, non si tagliano
+        heat = np.clip((1 - np.exp(-soften(s[..., 0], 1) * o.gain * (1 + .5 * rise)) - o.eat * rise ** 1.5) / (1 - o.eat * rise ** 1.5) - .8 * np.clip(1 - row / 45, 0, 1), 0, 1)     # le punte più alte si consumano, non si tagliano
         dusk = np.clip(row / 80, 0, 1) * np.clip((FH * .84 - row) / 30, 0, 1) * np.clip(1.25 * (1 - col ** 3), 0, 1)
         smoke = (1 - np.exp(-np.clip(soften(s[..., 1], 3) - .006, 0, 1) * o.haze)) * dusk         # il velo sottile che resta nel riquadro non conta
         w = soften(np.concatenate([s[..., 2:4], s[..., 0:1]], -1), 14) + np.array([0, 1.6, 1]) * 1e-3     # dove non c'è fuoco il moto è quello di chi sta vicino
@@ -211,8 +228,8 @@ def sheet(shots, o):
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--out", required=True); a.add_argument("--keep"); a.add_argument("--from", dest="src")
-    for name, v in dict(n=80, seed=7, tail=8).items(): a.add_argument("--" + name, type=int, default=v)
-    for name, v in dict(warm=1.0, head=.21, patch=.16, burn=8., heat=1.5, cool=9., lift=18., puff=1.8, sway=2.5, curl=2.2, swell=.05, gain=3.4, haze=110.).items():
+    for name, v in dict(n=56, seed=7, tail=8).items(): a.add_argument("--" + name, type=int, default=v)
+    for name, v in dict(warm=1.0, head=.19, patch=.16, burn=8., heat=1.5, cool=9., lift=26., puff=1., sway=3., curl=.7, swell=.02, gain=2.6, eat=.3, haze=110.).items():
         a.add_argument("--" + name, type=float, default=v)
     o = a.parse_args()
     if o.src:

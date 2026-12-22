@@ -15,11 +15,12 @@ const float DRIP = 4.0;
 const float SNOW = 5.0;
 const float SHAFT = 6.0;
 const float SOOT = 7.0;
+const float SMOKE = 8.0;
 
 const vec2 CELLS = vec2(8.0, 4.0);     // fotogrammi della fiamma nella texture, FPS al secondo; ognuno è alto due volte la larghezza
 const float FPS = 15.0;
 const float MOVE = 0.32;               // moto massimo fra due fotogrammi, in larghezze di fotogramma
-const float FOOT = 0.15;               // dove sta il centro della legna nel fotogramma, dal basso
+const float FOOT = 0.17;               // dove sta il centro della legna nel fotogramma, dal basso
 const float CANDLE = 1.4;
 
 uniform sampler2D flame_tex : filter_linear_mipmap, repeat_disable, hint_default_black;     // A calore, B fumo, RG moto
@@ -32,6 +33,7 @@ global uniform vec3 player_pos;
 varying flat vec4 v_what;          // tipo, seme, forza, alone
 varying vec3 v_color;
 varying flat vec3 v_warmth;        // logaritmo del colore: la scala di temperatura è una sua potenza
+varying flat float v_dusk;         // quanto scendono le punte: il fuoco vero fino al rosso scuro, quello freddo meno, o sul pavimento azzurro sparisce
 varying flat float v_glare;        // un fuoco pallido abbaglia di più: meno forza, che il cuore non diventi bianco
 varying flat vec4 v_beat;          // fiamma: fotogramma, specchio, piega, accensione
 varying vec2 v_halo;               // fiamma: punto nell'alone (1 = bordo)
@@ -56,7 +58,7 @@ vec3 spark(float t, float seed) {
 
 // Colore di un fuoco a questo calore (0–1): le punte cupe e trasparenti, il corpo pieno, il cuore chiaro ma mai bianco.
 vec3 blaze(float heat) {
-	return exp2(v_warmth * mix(3.4, 0.62, smoothstep(0.1, 1.0, heat)));
+	return exp2(v_warmth * mix(v_dusk, 0.62, smoothstep(0.1, 1.0, heat)));
 }
 
 void vertex() {
@@ -92,7 +94,7 @@ void vertex() {
 		v_halo = (spot - heart) / max(halo, 0.001);
 		// il piede sta nella gabbia, fra le sbarre davanti e quelle dietro; salendo viene verso la camera, che la punta non entri nel muro
 		at += normalize(INV_VIEW_MATRIX[3].xyz - at) * (size.y * 0.13 + max(spot.y, 0.0) * 0.95 + max(-spot.y, 0.0) * 0.5);
-		at += right * spot.x + up * (spot.y - (room < CANDLE ? size.y * 0.09 : 0.0));
+		at += right * spot.x + up * (spot.y - (room < CANDLE ? size.y * 0.13 : 0.0));
 		size = vec2(0.0);
 	} else if (kind == GLOW) {
 		right = vec3(1.0, 0.0, 0.0);
@@ -133,6 +135,9 @@ void vertex() {
 		right = normalize(MODEL_MATRIX[0].xyz);
 		up = vec3(0.0, 1.0, 0.0);
 		force *= at.z > player_pos.z + 0.9 ? 0.0 : 1.0;
+	} else if (kind == SMOKE) {
+		force *= lowered ? 0.0 : woken;
+		at += normalize(INV_VIEW_MATRIX[3].xyz - at) * 0.45 + up * size.y * 0.5;
 	}
 	force *= open;
 	if (force <= 0.003) {
@@ -145,8 +150,9 @@ void vertex() {
 	vec3 pure = COLOR.rgb / max(max(COLOR.r, COLOR.g), max(COLOR.b, 0.001));
 	float pale = min(pure.r, min(pure.g, pure.b));                           // un fuoco quasi bianco prende più tinta, che si legga la scala
 	pure.b = pure.g > max(pure.r, pure.b) ? mix(pure.b, 1.0, 0.4) : pure.b;   // verde: verso l'acqua, non verso il limone
-	v_glare = 1.0 - 0.32 * smoothstep(0.35, 0.75, pale);
-	v_warmth = log2(max(pure, vec3(0.02))) * sqrt(clamp(-1.43 / log(clamp(pale, 0.02, 0.98)), 0.4, 3.0));
+	v_glare = 1.0 + 0.2 * step(pure.r, 0.6) - 0.5 * smoothstep(0.35, 0.75, pale);
+	v_warmth = log2(max(pure, vec3(0.02))) * sqrt(clamp(-1.43 / log(clamp(pale, 0.02, 0.98)), 0.4, 2.6));
+	v_dusk = mix(2.5, 3.4, step(pure.g, pure.r) * step(pure.b, pure.r));
 	MODELVIEW_MATRIX = VIEW_MATRIX;
 	VERTEX = world;
 }
@@ -186,11 +192,12 @@ void fragment() {
 				vec4 gas = mix(from, to, part);
 				float weak = max(1.0 - v_beat.w, 0.0);                             // un fuoco che cova: si accorcia dalle punte e si fa più cupo
 				heat = clamp(gas.a * (1.14 - weak * 0.35) - weak * (0.15 + rise * 0.5), 0.0, 1.0);
-				smoke = gas.b * min(v_beat.w, 1.0);
+				smoke = gas.b * min(v_beat.w, 1.0) * smoothstep(FOOT + 0.02, FOOT + 0.25, rise);      // non sotto la legna
 			}
 		}
 		light = blaze(heat) * smoothstep(0.0, 0.55, heat) * (0.85 + 0.65 * heat) * v_glare;
 		cover = clamp(max(heat * 1.5, smoke * 0.55), 0.0, 0.93);
+		light += (exp2(v_warmth * 2.0) * 0.1 + 0.012) * smoke * (1.0 - cover) * (1.0 - rise);      // il fumo prende luce da sotto e si perde in alto
 		float far = max(1.0 - length(v_halo), 0.0);
 		light += exp2(v_warmth * 1.6) * far * far * far * 0.3 * min(v_what.w, 1.0) * v_what.z * (1.0 - cover);
 		force = 1.0;
@@ -200,6 +207,15 @@ void fragment() {
 		vec2 q = vec2(p.x * (1.15 + 0.45 * p.y), p.y);                         // stretta in basso, si allarga salendo
 		float patches = 0.7 + 0.75 * noise(q * vec2(2.5, 1.6) + v_what.y * 30.0) * noise(q * 6.0 + v_what.y * 11.0 + 5.0) * 1.6;
 		cover = clamp((1.0 - smoothstep(0.15, 1.0, abs(q.x))) * smoothstep(1.0, 0.3, p.y) * smoothstep(-1.0, 0.2, p.y) * patches, 0.0, 1.0) * force;
+	} else if (kind == SMOKE) {
+		// un filo scuro che ondeggia, si allarga e si perde; da sotto prende un po' della luce del fuoco
+		float y = 1.0 - UV.y;
+		float seed = v_what.y * 40.0;
+		float x = p.x + (0.34 * sin(y * 4.6 - TIME * 1.1 + seed) + 0.13 * sin(y * 10.0 - TIME * 2.1 + seed * 1.7)) * y;
+		float thick = (1.0 - smoothstep(0.0, 0.14 + 0.5 * y, abs(x))) * smoothstep(0.0, 0.25, y) * (1.0 - y);
+		thick *= 0.35 + 0.9 * noise(vec2(x * 3.5 + seed, y * 5.0 - TIME * 1.7));
+		cover = thick * 0.6 * min(force, 1.0);
+		light = (exp2(v_warmth * 1.7) * 0.1 * (1.0 - y) + 0.018) * thick;
 	} else if (kind == GLOW) {
 		float r = length(p);
 		light = v_color * (1.0 - smoothstep(0.15, 1.0, r)) * (0.65 + 0.35 * noise(p * 3.0 + TIME * 0.5));

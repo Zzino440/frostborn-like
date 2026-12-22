@@ -3,7 +3,7 @@ extends MultiMeshInstance3D
 ## Fuochi e aria di una stanza dei tumuli in una sola draw call (barrow_air.gdshader): fiamme con l'alone, braci, pulviscolo, gocce,
 ## neve sottile, fasci di luce dalle crepe. Il moto è nello shader: qui si dice solo dove, quanto grande e quanto forte.
 
-enum Kind { FLAME, GLOW, EMBER, DUST, DRIP, SNOW, SHAFT, SOOT }
+enum Kind { FLAME, GLOW, EMBER, DUST, DRIP, SNOW, SHAFT, SOOT, SMOKE }
 
 const SHADER := preload("res://game/world/barrow/barrow_air.gdshader")
 const FLAMES := preload("res://assets/environment/barrow/barrow_flame_sheet_v01.png")      ## fuoco simulato: tools/flame/sim_torch_flame.py
@@ -12,6 +12,7 @@ const TRAP := Color(1.0, 0.45, 0.12)   ## fiamme delle trappole: sempre arancion
 static var material: ShaderMaterial
 
 var _items: Array[Array] = []          ## [Transform3D, Color, Color(tipo, seme, forza, alone)]
+var _train: Dictionary[int, Array] = {}                ## fiamma → quello che le va dietro (scintille, fumo), [numero, quota della forza]
 var _stale := false
 
 
@@ -51,7 +52,14 @@ func stain(where: Vector3, out: Vector3, size: Vector2, level: float) -> void:
 	_items[-1][0] = Transform3D(Basis(out.cross(Vector3.UP).normalized() * size.x, Vector3.UP * size.y, out), where)
 
 
+## Scintille e fumo di una fiamma: si accendono e si spengono con lei.
+func follow(flame: int, item: int, share: float) -> void:
+	_train.get_or_add(flame, []).append([item, share])
+
+
 func set_level(i: int, level: float) -> void:
+	for pair: Array in _train.get(i, []):
+		set_level(pair[0], level * pair[1])
 	var data: Color = _items[i][2]
 	if is_equal_approx(data.b, level):
 		return

@@ -85,8 +85,8 @@ func close_up(rng: RandomNumberGenerator, place: StringName) -> void:
 
 
 ## Fuoco della cameretta: spento finché è chiusa, che la sua luce non passi i muri.
-func add_fire(where: Vector3, power: float, size: Vector2) -> void:
-	room.add_torch(where, 0.0, size)
+func add_fire(where: Vector3, power: float, size: Vector2, lift := 0.0) -> void:
+	room.add_torch(where, 0.0, size, BarrowKit.torch, lift)
 	_fires.append(room.powers.size() - 1)
 	_powers.append(power)
 
