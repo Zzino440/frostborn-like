@@ -104,6 +104,11 @@ func clear(area: Rect2) -> void:
 		SaveGame.save_soon()
 
 
+## Nemici che arriveranno dopo (stanze ancora chiuse): la schermata di caricamento prepara i loro effetti di colpo.
+func foes_to_come() -> Array[PackedScene]:
+	return []
+
+
 ## Cheat: rimette alberi, rocce, raccoglibili e nemici come nella scena, tranne quelli sotto i pezzi costruiti.
 func reset_resources() -> void:
 	var fresh: Node = (load(scene_file_path) as PackedScene).instantiate()

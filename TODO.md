@@ -17,6 +17,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 
 - [ ] **Giocarla con F5 e sul telefono**: nessuno l'ha ancora fatto. Prestazioni di terre nuove, tumuli e assalto mai misurate (skill `prestazioni-telefono`).
 - [ ] **Sentire i suoni** e **approvare gli asset** fatti in autonomia (`art/catalog.md`, voci «da approvare»).
+- [ ] **Chi prende il colpo e costruzione con peso** (2026-12-22): provare con F5 contraccolpo, lampo e particelle; ascoltare voci, botte a terra, suoni della costruzione e dell'assalto vinto; sul telefono la durata del caricamento e il primo scontro (`docs/combat.md` → «Chi prende il colpo», `docs/optimization.md`).
 - [ ] **Confermare le scelte**: sezioni «Decisioni (di Claude…)» di `docs/progression.md`, `docs/dungeon.md`, `docs/folk.md`.
 - [ ] **Assalto, seguito** (tarato col giocatore automatico il 2026-12-22): pali aguzzi e obiettivo della saga rimandati.
 - [ ] **Extra non cominciati**: cucciolo che accompagna, presagi sulla mappa del mondo, orto.

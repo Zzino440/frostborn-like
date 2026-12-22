@@ -13,7 +13,7 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/fire_burst.tres" id="r11"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_shout.tres" id="r12"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r13"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/bear/bear_slam.ogg" id="r14"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_heavy.tres" id="r14"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="r15"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="r16"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/king/king_death.ogg" id="snd_death_a"]
@@ -143,6 +143,7 @@ ExtResource("r15"): 5,
 ExtResource("r16"): 3
 })
 phase_sound = ExtResource("r12")
+voice_pitch = 0.85
 alert_sound = ExtResource("r12")
 attack_sound = ExtResource("r6")
 bite_hit_sound = ExtResource("r7")

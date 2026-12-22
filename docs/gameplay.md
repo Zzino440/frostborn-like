@@ -198,6 +198,10 @@ Prima versione della base (roadmap 4 e 7 di `TODO.md`), decisa con l'utente il 2
 - **Schermata**: `docs/ui.md` → "Costruzione".
 - **Prove headless**: `BasePlot` (casetta, regole, rimborso, ricarica) e giro completo in `main.tscn` (apri, piazza, smantella, chiudi, salvataggio su file di prova). Prova F5 fatta dall'utente (2026-12-16).
 
+### Suoni della costruzione (2026-12-22, da ascoltare)
+
+Posare, smantellare e potenziare hanno ognuno il suo suono (`game/ui/sounds/build_*.tres`, montati da `tools/audio/build_building_sounds.py` con ritagli CC0 già nel progetto): legno che si appoggia con uno o due colpetti (di pietra per i pezzi con `BuildPieceData.stone`: fucina, incudine, pietra delle rune), tonfo sordo con legni che cadono, colpetti che stringono e chiudono sul «fatto». Picco a −14 dB. Vibrazione breve quando si posa (20 ms), più lunga quando si potenzia (40).
+
 ### Livelli di pavimenti e muri (deciso con l'utente il 2026-12-18)
 
 Riferimento: nel genere la base parte con muri deboli (graticcio su paglia) e si potenzia pezzo per pezzo.
@@ -438,6 +442,7 @@ Dal focolare 2, accanto al fuoco c'è un corno. Il giocatore lo suona **quando �
 
 - Il fuoco regge 40 colpi. Vita dei nemici: 40% di quella delle terre, più 7% a livello (`Raid.LIFE`, `LIFE_STEP`). Tarato col giocatore automatico: alla Forza consigliata e con dieci fra cibi e cure 24 vittorie su 28, spesso tirate; con sei soltanto 8 su 21: le scorte contano, perché la vita non torna da sola. Al massimo sei nemici insieme. Chi marcia va al focolare; due alla volta lasciano la strada per il giocatore.
 - **I muri servono davvero**: fermano finché reggono (`BuildPieceData.toughness`), i nemici cercano il varco o il punto più debole (`RaidWalls`). Finito l'assalto tornano su da soli, gratis, e nel salvataggio la base non cambia mai.
+- **Vinto**: il fuoco riprende forza col suono del focolare che cresce, piano (`RaidMood.won`, da ascoltare).
 - **Non si perde niente**: fuoco spento o giocatore caduto = se ne vanno, si riprova. Uscire dalla base lo chiude, e prima il gioco chiede.
 - Premio: la prima volta uno stendardo da appendere e Fama; poi Fama e un baule di materiali, più ricco con più fiamme accese. Una vittoria per ritorno.
 - Prova: `test_raid.gd`. Scartati: assalti a sorpresa o a orologio, muri da riparare, bauli rubati. Rimandati: pali aguzzi, obiettivo della saga dedicato.

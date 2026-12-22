@@ -44,4 +44,6 @@ enum Rank { COMMON, ELITE, NAMED, BOSS }   ## comune, forte (anello suo), con un
 @export var idle_sound: AudioStream     ## ogni tanto da fermo, con la clip `Enemy.clip_idle_call` (ululato)
 @export var guard_sound: AudioStream    ## colpo fermato dallo scudo
 @export var phase_sound: AudioStream    ## cambio di fase (re)
+## Altezza della voce (avviso, lamento, morte, verso da fermo): sotto 1 più grosso, sopra più piccolo. I suoni dei colpi restano com'erano.
+@export_range(0.5, 1.5) var voice_pitch := 1.0
 @export var idle_sound_every := Vector2(25.0, 50.0)   ## secondi tra un verso da fermo e l'altro (a caso nell'intervallo)
