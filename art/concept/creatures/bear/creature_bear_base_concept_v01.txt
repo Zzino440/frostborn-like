@@ -1,0 +1,19 @@
+# Concept v01 dell'orso bruno - DA APPROVARE (candidato del 2026-12-22, fatto in autonomia)
+# = ritocco della prima prova (testa girata verso chi guarda, corpo troppo grasso)
+## prima prova
+Meshy, da immagine a immagine (6 crediti); riferimento di stile e inquadratura: creature_wolf_base_concept_v01.png
+task 01a29b28-953d-7751-86fb-bf48fa424e88
+Use the attached image only as a reference for the art style, the way the chunky fur is painted, the three-quarter camera, the light and the plain background. Draw a different animal instead of the wolf:
+a big wild brown bear, full body, standing calmly on all four legs in a neutral pose, legs straight and slightly apart, all four paws flat on the ground, clearly visible and separated from each other, head held level looking forward, mouth closed, small round ears, a high muscular shoulder hump, lean and rangy after a long hunger but still heavy and powerful, thick forelegs with long dark claws, very short tail, thick shaggy fur in muted dark brown with a lighter tawny muzzle and darker legs, simplified chunky fur clumps, a few old healed pale scars across the muzzle and the shoulder, one ear with an old notch, small dark amber eyes.
+stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single creature, whole body visible from nose to tail and centered with empty space around it, side view in three-quarter profile, soft even studio lighting, isolated on plain light grey background, no cast shadow on the ground, no text, no snow, no ice, no blood, clean silhouette
+
+## ritocco (questo concept)
+Meshy, da immagini a immagine (6 crediti); prima immagine: la prima prova; seconda: creature_wolf_base_concept_v01.png
+task 01a29b29-861e-740f-ab48-cd8707a6d32b
+Edit the first image. Keep the same brown bear, the same art style, the same chunky painted fur, colours, scars, notched ear, light, camera distance and plain background. Use the second image only as a reference for the pose and for the direction of the head.
+Change only these things:
+1) turn the head and neck so that the muzzle points straight ahead along the body, exactly in the same direction as the front paws and the chest, towards the right side of the image: the head is seen in the same three-quarter profile as the body, like the wolf in the second image, and it does not look at the viewer;
+2) make the body leaner and rangier, a powerful bear after a long hunger: belly tucked up, narrower waist, slightly longer and well separated legs, high muscular shoulder hump, neck a little longer;
+3) all four paws flat on the ground, a clear gap between the front legs and between the back legs, mouth closed;
+4) plain even light grey background with no shadow on the ground.
+stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, painterly textures, muted natural colors, single creature, whole body visible from nose to tail and centered with empty space around it, no text, no snow, no ice, no blood, clean silhouette
