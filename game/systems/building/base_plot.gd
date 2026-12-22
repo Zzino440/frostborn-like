@@ -167,7 +167,9 @@ func check(piece: BuildPieceData, spot: Variant) -> String:
 	var most := Hearth.max_chests()   # di più col focolare più alto; non in _check_grid: un baule salvato si rimette sempre
 	if why == "" and piece.kind == BuildPieceData.Kind.CHEST and chests.size() >= most:
 		why = "Massimo %d bauli" % most
-	if why == "" and piece.kind != BuildPieceData.Kind.FLOOR and not (piece.kind == BuildPieceData.Kind.DECOR and piece.passable):
+	if why == "" and not piece.more_at.is_empty():   # come i bauli: quelli salvati si rimettono sempre
+		why = _check_more(piece)
+	if why == "" and piece.kind != BuildPieceData.Kind.FLOOR and not (piece.kind != BuildPieceData.Kind.WALL and piece.passable):
 		why = _check_player(piece, spot)
 	if why != "" or not _map():
 		return why
@@ -220,9 +222,17 @@ func _check_grid(piece: BuildPieceData, spot: Variant) -> String:
 		return "Occupato"
 	if piece.kind == BuildPieceData.Kind.CHEST:
 		return "" if floors.has(cell) else "Serve un pavimento"
-	if piece.kind == BuildPieceData.Kind.STATION and has_piece(piece.id):
+	if piece.kind == BuildPieceData.Kind.STATION and piece.more_at.is_empty() and has_piece(piece.id):
 		return "Ne hai già uno"
 	return ""
+
+
+## Stazioni che crescono di numero col focolare (`more_at`).
+func _check_more(piece: BuildPieceData) -> String:
+	var here := stations.values().filter(func(node: Node3D) -> bool: return node.get_meta(&"piece") == piece).size()
+	if here >= piece.more_at.size():
+		return "Ne bastano %d" % piece.more_at.size()
+	return "" if Hearth.level >= piece.more_at[here] else "Un altro al focolare %d" % piece.more_at[here]
 
 
 func _check_edge(spot: Vector3i) -> String:
@@ -294,7 +304,7 @@ func removal_block(spot: Variant) -> String:
 		return "" if LootContainer.of(chests[spot]).is_empty() else "Svuota il baule"
 	if is_station(spot):
 		var station := stations[spot] as CraftingStation
-		return "" if not station or station.is_idle() else "Svuota la stazione"
+		return "" if not station or station.is_idle() else station.removal_text()
 	var on: Variant = object_on(spot) if spot is Vector2i else null
 	if on != null:
 		return "C'è un baule" if is_chest(on) else ("C'è una stazione" if is_station(on) else "C'è un arredo")
@@ -314,13 +324,14 @@ func removal(spot: Variant) -> Array:
 	return out
 
 
-## Materiali che tornano smantellando `spot` (tutto il pagato dei pezzi tolti, livelli compresi).
+## Materiali che tornano smantellando `spot` (tutto il pagato dei pezzi tolti, livelli compresi, e i semi di un orto).
 func refund(spot: Variant) -> Dictionary[ItemData, int]:
 	var total: Dictionary[ItemData, int] = {}
 	for s in removal(spot):
-		var paid := paid_for(node_at(s).get_meta(&"piece"))
-		for item in paid:
-			total[item] = total.get(item, 0) + paid[item]
+		var node := node_at(s)
+		for part: Dictionary in [paid_for(node.get_meta(&"piece")), (node as CraftingStation).leftovers() if node is CraftingStation else {}]:
+			for item: ItemData in part:
+				total[item] = total.get(item, 0) + part[item]
 	return total
 
 
@@ -437,7 +448,13 @@ func _load(base: Dictionary) -> void:
 			elif is_station(spot) and stations[spot] is CraftingStation:
 				(stations[spot] as CraftingStation).load_saved(data)
 		else:
-			_give_back.call_deferred(paid_for(piece), data.get("items"))   # a mappa pronta: serve sapere dov'è il PG
+			var back := paid_for(piece)
+			back.merge(Garden.seeds_of(data.get("plants", [])))
+			for key in ["material", "fuel"]:   # quello che una stazione stava lavorando
+				var slot := CraftingStation._slot_load(data.get(key))
+				if slot.item:
+					back[slot.item] = back.get(slot.item, 0) + slot.quantity
+			_give_back.call_deferred(back, data.get("items"))   # a mappa pronta: serve sapere dov'è il PG
 
 
 ## Un pezzo salvato che qui non può più stare (regole cambiate, il focolare al suo posto) non si perde: materiali e contenuto

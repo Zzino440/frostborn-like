@@ -19,6 +19,7 @@ const HEALER := &"folk_ingunn"
 const SHARP := 0.15                           ## danno in più dell'arma affilata, fino alla fine del viaggio
 const SHARP_COST := 1                         ## lingotti di ferro
 const HELPED := &"forge"                      ## la stazione a cui Odd dà una mano
+const ASKED := -2                              ## in `_said`: ha chiesto il suo pezzo
 const HELP := 0.75                            ## quota del tempo che le resta
 ## Quello che Hallbera lascia nel cesto: quante cose diverse, e quante di ognuna.
 const BASKET_KINDS := 2
@@ -35,6 +36,7 @@ var fresh := false                            ## Yrsa ha roba nuova che non hai 
 var _people: Array[PersonData] = []
 var _said := {}                               ## id → ultima riga detta: mai la stessa due volte di fila
 var _last_speaker := &""
+var _told: Array[StringName] = []             ## chi ha già detto il nome che gli è tornato (PersonData.found_name)
 
 
 func _ready() -> void:
@@ -74,10 +76,51 @@ func can_come(data: PersonData) -> bool:
 	return Hearth.level >= data.hearth and (data.king == &"" or Progress.has_beaten(data.king))
 
 
+## Si ricorda il suo nome: chi è arrivato senza lo ritrova quando cade il re che ce l'aveva.
+func knows_name(data: PersonData) -> bool:
+	return data.named_by == &"" or Progress.has_beaten(data.named_by)
+
+
+## Come si chiama adesso: «Il taglialegna», poi «Bersi».
+func name_of(data: PersonData) -> String:
+	return data.display_name if knows_name(data) else data.unnamed
+
+
+## Per i titoli: «Bersi, il taglialegna».
+func full_name(data: PersonData) -> String:
+	return "%s, %s" % [data.display_name, data.role] if knows_name(data) else data.unnamed
+
+
+## Cosa dice appena arrivato. Se il nome gli è già tornato lo dice subito, e non lo ripete più.
+func first_words(data: PersonData) -> String:
+	if data.found_name != "" and knows_name(data):
+		_tell_name(data)
+		return data.found_name
+	var first := data.unnamed_lines[0] if data.unnamed_lines else data.lines[0]
+	return "%s %s" % [first, data.asks] if _lacks_place(data) else first
+
+
+## Gli serve un pezzo che nella base non c'è ancora.
+func _lacks_place(data: PersonData) -> bool:
+	return data.asks != "" and not SaveGame.has_built(data.beside)
+
+
+func _tell_name(data: PersonData) -> void:
+	if not data.id in _told:
+		_told.append(data.id)
+		SaveGame.save_soon()
+
+
 ## Sei tornato: arriva qualcuno di nuovo, o chi c'è ti dice una cosa.
 func _come_home() -> void:
 	if _welcome() or here.is_empty():
 		return
+	for id in here:                    # il nome ritrovato viene prima di tutto il resto
+		var back := person(id)
+		if back.found_name != "" and knows_name(back) and not id in _told:
+			_tell_name(back)
+			spoke.emit(back, back.found_name)
+			return
 	var speakers := here.filter(func(id: StringName) -> bool: return id != _last_speaker or here.size() == 1)
 	_last_speaker = speakers.pick_random()
 	var data := person(_last_speaker)
@@ -92,7 +135,7 @@ func _welcome() -> bool:
 			_settle_in(data.id)
 			SaveGame.save_soon()
 			arrived.emit(data)
-			GameEvents.announced.emit(data.news, data.news_text)
+			GameEvents.announced.emit(data.news, data.news_text_named if data.news_text_named != "" and knows_name(data) else data.news_text)
 			GameEvents.happened.emit(&"folk", data.id)
 			changed.emit()
 			return true
@@ -111,7 +154,12 @@ func _settle_in(id: StringName) -> void:
 
 ## Una riga sua, mai quella dell'ultima volta. Finita la saga ti chiama per nome, una volta su due.
 func line(data: PersonData) -> String:
-	var lines := data.lines
+	if _lacks_place(data) and int(_said.get(data.id, 0)) != ASKED:   # una volta sì e una no
+		_said[data.id] = ASKED
+		return data.asks
+	var lines := data.lines if knows_name(data) else data.unnamed_lines
+	if lines != data.lines and not _lacks_place(data):   # le altre parlano di lavoro già cominciato
+		lines = lines + data.lines
 	var from := 0
 	if Progress.chosen_name != "" and not data.named_lines.is_empty() and randf() < 0.5:
 		from = lines.size()
@@ -173,7 +221,7 @@ func take_gift(id: StringName, player: Node) -> void:
 	for item: ItemData in gift.keys():
 		var left: int = player.inventory.add_item(item, gift[item])
 		if left < gift[item]:
-			GameEvents.notice.emit(item.icon, "Da %s" % person(id).display_name, "%s ×%d" % [item.display_name, gift[item] - left])
+			GameEvents.notice.emit(item.icon, "Da %s" % name_of(person(id)), "%s ×%d" % [item.display_name, gift[item] - left])
 			GameEvents.happened.emit(&"gift", id)
 		if left > 0:
 			gift[item] = left
@@ -328,7 +376,8 @@ func _save() -> Dictionary:
 		for item: ItemData in gifts[id]:
 			kept[String(id)][String(item.id)] = gifts[id][item]
 	return {"here": here.map(func(id: StringName) -> String: return String(id)), "gifts": kept, "sharp": String(sharp),
-			"fresh": fresh, "trader": trader.to_save(), "said": _said.duplicate()}
+			"fresh": fresh, "trader": trader.to_save(), "said": _said.duplicate(),
+			"told": _told.map(func(id: StringName) -> String: return String(id))}
 
 
 func _load(saved: Dictionary) -> void:
@@ -347,6 +396,9 @@ func _load(saved: Dictionary) -> void:
 		gifts[StringName(id)] = gift
 	sharp = StringName(str(saved.get("sharp", "")))
 	fresh = bool(saved.get("fresh", false))
+	_told.clear()
+	for id: Variant in saved.get("told", []):
+		_told.append(StringName(str(id)))
 	_said = {}
 	for id: String in saved.get("said", {}):
 		_said[StringName(id)] = int(saved["said"][id])

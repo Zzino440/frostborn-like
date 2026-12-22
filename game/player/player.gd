@@ -743,8 +743,8 @@ func _open_container(loot: LootContainer) -> void:
 		create_tween().tween_property(visual, "rotation:y",
 				visual.rotation.y + wrapf(atan2(-to.x, -to.z) - visual.rotation.y, -PI, PI), 0.2)
 	# Stazione (banco, fucina): mani avanti all'altezza del piano, a mani vuote (l'oggetto in mano torna dopo);
-	# cadaveri e bauli: si china come per raccogliere.
-	var station := loot.get_parent() is CraftingStation
+	# cadaveri, bauli e orto: si china come per raccogliere.
+	var station := loot.get_parent() is CraftingStation and not (loot.get_parent() as CraftingStation).kneel
 	var push := loot is Interactable and (loot as Interactable).push   # porta: la spinge con tutte e due le mani
 	var pickup := STATION_USE if station or push else (PICKUP_LEFT if held else PICKUP_RIGHT)
 	if station or push:
@@ -1069,6 +1069,7 @@ func _harvest(node, tool: ItemData = null) -> bool:
 	node.hit(global_position)
 	for item in given:
 		gather_item(item, given[item])
+	Homestead.on_plant_picked(node, self)
 	use_up(tool)
 	if node.is_queued_for_deletion():
 		if node.tool:

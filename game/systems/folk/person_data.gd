@@ -16,9 +16,16 @@ extends Resource
 @export var waits := ""                      ## finché non c'è, nella «Casa»: «Quando cade Ketill»
 @export var news := ""                       ## annuncio del suo arrivo
 @export var news_text := ""
+## Chi arriva prima di ricordarsi il nome (Bersi): finché `named_by` è in piedi si legge `unnamed`, poi il nome (Folk.name_of).
+@export var named_by := &""                  ## il re che ha il suo nome; vuoto = ce l'ha già
+@export var unnamed := ""                    ## «Il taglialegna»
+@export var news_text_named := ""            ## annuncio se arriva quando il re è già caduto
+@export_multiline var found_name := ""       ## quello che dice una volta sola, quando il nome gli torna
+@export_multiline var unnamed_lines: Array[String] = []   ## righe che valgono solo prima
 
 @export_group("Dove sta")
 @export var beside := &""                    ## pezzo della base accanto a cui sta, se c'è (build_forge); vuoto = il focolare
+@export_multiline var asks := ""             ## quello che dice finché `beside` non c'è: chiede il capanno
 @export var place := Vector2i(2, 0)          ## la casella che preferisce, contata da lì (x = est, y = sud)
 
 @export_group("Cosa fa e cosa dice")

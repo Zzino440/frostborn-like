@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/build/build_chopping_block.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="i0"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="i1"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="i2"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("i0"): 8,
+ExtResource("i1"): 2,
+ExtResource("i2"): 2
+})
+craft_time = 4.0
+category = 3
+order = 48

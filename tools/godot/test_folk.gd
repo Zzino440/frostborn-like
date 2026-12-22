@@ -51,12 +51,15 @@ func _who_comes() -> void:
 	var hearth: Node = root.get_node("Hearth")
 	var progress: Node = root.get_node("Progress")
 	progress.kings.clear()
+	hearth.level = 2
+	_folk._come_home()
+	_check(_folk.here.is_empty() and _said.is_empty(), "focolare 2, nessun re: solo lui")
 	hearth.level = 3
 	_folk._come_home()
-	_check(_folk.here.is_empty() and _said.is_empty(), "focolare 3, nessun re: solo lui")
+	_check(_folk.here == ([&"folk_bersi"] as Array[StringName]), "gradino 3: arriva il taglialegna")
 	hearth.level = 4
 	_folk._come_home()
-	_check(_folk.here == ([&"folk_yrsa"] as Array[StringName]), "gradino 4: arriva Yrsa")
+	_check(_folk.here == ([&"folk_bersi", &"folk_yrsa"] as Array[StringName]), "gradino 4: arriva Yrsa")
 	progress.kings.assign(KINGS)
 	for id: StringName in [&"folk_hallbera", &"folk_odd", &"folk_ingunn"]:
 		var before: int = _folk.here.size()
@@ -65,16 +68,16 @@ func _who_comes() -> void:
 	_said.clear()
 	for i in 60:
 		_folk._come_home()
-	_check(_folk.here.size() == 4 and _said.size() == 60, "ci sono tutti: a ogni ritorno uno parla")
+	_check(_folk.here.size() == 5 and _said.size() == 60, "ci sono tutti: a ogni ritorno uno parla")
 	var last := {}
 	var twice := false
 	for line in _said:
 		var id := line.get_slice("|", 0)
 		twice = twice or last.get(id, "") == line
 		last[id] = line
-	_check(not twice and last.size() == 4, "mai due volte di fila la stessa riga")
+	_check(not twice and last.size() == 5, "mai due volte di fila la stessa riga")
 	await _frames(120)
-	_check(_camp.folk.size() == 4, "quattro corpi nella base")
+	_check(_camp.folk.size() == 5, "cinque corpi nella base")
 
 
 func _panels() -> void:
@@ -90,7 +93,7 @@ func _panels() -> void:
 	var panel: Control = hud.open_panel(&"HearthPanel")
 	panel._show_tab(true)
 	await _frames(3)
-	_check(panel.get_node("%Body").get_child_count() == 4, "«La casa»: quattro ritratti")
+	_check(panel.get_node("%Body").get_child_count() == 5, "«La casa»: cinque ritratti")
 	hud.close_panels()
 
 

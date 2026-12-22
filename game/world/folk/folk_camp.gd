@@ -15,6 +15,7 @@ const PATIENCE := 1.2                        ## secondi di calma prima di parlar
 var folk: Dictionary[StringName, Person] = {}
 var _waiting: Array[Array] = []              ## [persona, riga] da dire appena si vede la base
 var _calm := 0.0
+var _beside: Dictionary[StringName, Vector2i] = {}   ## accanto a cosa sta ognuno: se cambia (il capanno appena costruito) ci va
 
 
 func _ready() -> void:
@@ -44,6 +45,7 @@ func _bring(data: PersonData) -> Person:
 	one.ground = _ground
 	folk[data.id] = one
 	one.cell = find_cell(data, one)
+	_beside[data.id] = _anchor(data)
 	return one
 
 
@@ -55,7 +57,7 @@ func _on_arrived(data: PersonData) -> void:
 	one.global_position = _way_in(goal)
 	one.rotation.y = atan2(-(goal - one.global_position).x, -(goal - one.global_position).z)
 	one.hide()                                 # finché la base non si vede
-	_waiting.push_front([data, data.lines[0]])
+	_waiting.push_front([data, Folk.first_words(data)])
 
 
 ## Entra dal lato più sgombro; chiusa da ogni parte compare al suo posto.
@@ -83,12 +85,14 @@ func is_open(from: Vector3, to: Vector3) -> bool:
 	return true
 
 
-## Il giocatore ha costruito (o tolto) qualcosa: chi non ha più il suo posto se ne cerca un altro. Chi sta al suo resta lì.
+## Il giocatore ha costruito (o tolto) qualcosa: chi non ha più il suo posto, o adesso ha la sua stazione, se ne cerca un altro.
 func _make_room() -> void:
 	for id in folk:
 		var one := folk[id]
-		if _is_free(one.cell, one):
+		var anchor := _anchor(one.data)
+		if _is_free(one.cell, one) and anchor == _beside[id]:
 			continue
+		_beside[id] = anchor
 		one.cell = find_cell(one.data, one)
 		var goal := _spot(one.cell)
 		if is_open(one.global_position, goal):
@@ -99,11 +103,7 @@ func _make_room() -> void:
 
 ## La casella libera più vicina a quella che preferisce.
 func find_cell(data: PersonData, who: Person = null) -> Vector2i:
-	var from := plot.hearth_cell
-	for spot: Vector3i in plot.stations:
-		if plot.stations[spot].get_meta(&"piece").id == data.beside:
-			from = Vector2i(spot.x, spot.y)
-	var wanted := from + data.place
+	var wanted := _anchor(data) + data.place
 	var best := wanted
 	var best_far := INF
 	for x in plot.cells:
@@ -114,6 +114,14 @@ func find_cell(data: PersonData, who: Person = null) -> Vector2i:
 				best = at
 				best_far = far
 	return best
+
+
+## Quello accanto a cui vuole stare: il suo pezzo se c'è, altrimenti il focolare.
+func _anchor(data: PersonData) -> Vector2i:
+	for spot: Vector3i in plot.stations:
+		if plot.stations[spot].get_meta(&"piece").id == data.beside:
+			return Vector2i(spot.x, spot.y)
+	return plot.hearth_cell
 
 
 ## Una casella vuota, senza alberi né rocce, che non sia accanto (a croce) a una stazione, a un baule o al fuoco: lì davanti ci
@@ -156,6 +164,8 @@ func _ground(at: Vector3) -> float:
 
 ## Quando la base si vede davvero (niente caricamento né pannelli) parla chi ha qualcosa da dire, uno alla volta.
 func _on_tick() -> void:
+	for one: Person in folk.values():
+		one.look_around()
 	var player := get_tree().get_first_node_in_group(&"player") as Node3D
 	var screen := get_tree().current_scene.get_node_or_null(^"LoadingScreen") as CanvasLayer if get_tree().current_scene else null
 	if _waiting.is_empty() or not player or get_viewport().disable_3d or (screen and screen.visible):

@@ -76,7 +76,7 @@ func stand_at(at: Vector3, facing: float) -> void:
 	_facing = facing
 	rotation.y = facing
 	things.show()
-	model.settle()
+	_settle()
 
 
 ## Ci va a piedi; le sue cose le tira fuori quando è arrivata.
@@ -104,6 +104,16 @@ func say(text: String) -> void:
 	_words.tween_callback(func() -> void:
 		_line.hide()
 		_show_mark())
+
+
+## È al suo posto: cosa fa da fermo.
+func _settle() -> void:
+	model.settle()
+
+
+## Ogni mezzo secondo (FolkCamp): chi cambia mestiere secondo come va la casa lo scopre qui (WoodcutterPerson).
+func look_around() -> void:
+	pass
 
 
 func is_walking() -> bool:
@@ -140,7 +150,7 @@ func _step(delta: float) -> void:
 	var left := way.length()
 	if left < 0.04:
 		_goal = Vector3.INF
-		model.settle()
+		_settle()
 		var turn := create_tween()
 		turn.tween_property(self, ^"rotation:y", rotation.y + wrapf(_facing - rotation.y, -PI, PI), 0.4)
 		turn.tween_callback(func() -> void:

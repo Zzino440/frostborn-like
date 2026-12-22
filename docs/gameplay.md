@@ -378,6 +378,26 @@ I bauli della base valgono come un magazzino solo: non si passa più di baule in
 - **Tocchi** per «torno carico, deposito, carico il banco, ritiro le assi, costruisco un muro»: 11, contati dalla prova (1 per il deposito).
 - Prove headless: `tools/godot/test_storehouse.gd` (`STOREHOUSE ok`) e `test_storehouse_hard.gd` (`STOREHOUSE HARD ok`: mosse a caso con poco posto, usura, due stazioni, morte, salvataggio, giro intero coi tocchi veri).
 
+
+## La casa che lavora (richiesta dell'utente del 2026-12-22)
+
+Orto e taglialegna: quello che si è fatto a mano finché è venuto a noia, a casa comincia a farlo qualcun altro. Non deve diventare un peso: niente scade, niente marcisce, un tocco ritira tutto. **Tappa 1 fatta** (regole, pezzi, Bersi, schermate), provata solo in headless: da giocare con F5 (`TODO.md`).
+
+- **Pezzi** (arredi dal Crafting, una casella): **orto** (focolare 2, il secondo al 5), **capanno del taglialegna** (3), **ceppo grande** (4), **tettoia della legna** (5). Codice in `game/systems/homestead/`, stato comune nell'autoload `Homestead`.
+- **Tempo** (`HomeWork.home_now`): l'orologio delle stazioni, più **un'ora per ogni uscita** (`Seasons.days`). Al tetto si aspetta, senza accumulare. Quello che fanno gli altri non dà Fama né «prima volta».
+- **Orto**: 4 solchi, un pezzo l'ora fino a 4 per solco. Si semina una volta e ricresce; smontandolo tornano i semi. Piante in `data/plants/`.
+- **Semi**: il primo cespuglio e il primo ciuffo ne danno uno, poi uno ogni 4 prese, dopo 8 trovati uno ogni 20 (contatore, non dado). A zaino pieno esce alla presa dopo.
+- **Taglialegna** (utente, 2026-12-22): un legno ogni 20 min **se ha mangiato**, a **due terzi del passo** se no, mai fermo. Ceppo: 16 min (24 senza cibo). Catasta 20, con la tettoia 32.
+- **Cibo, senza tocchi** (utente, 2026-12-22): a ciotola vuota prende da solo **carne cruda dai bauli e ne lascia sempre 5**; un interruttore glielo vieta. Una carne paga 6 legni; a mano, se si vuole, arrosto o brodo 12, stufato o carne affumicata 24, fino a 72. La ciotola è sua: smontare il capanno non la svuota.
+- **A gioco chiuso** il conto va un legno alla volta, con cibo e aiuti di quando si è usciti: la carne si paga una volta sola. Il capanno salva passo e tetto, perché ceppo e tettoia possono essere letti dopo di lui.
+- **«Ritira tutto»** (`Supplies.collect_all_and_tell`): orti, catasta e stazioni nei bauli, poi nello zaino; quello che non ci sta resta dov'è e un avviso lo dice. `Supplies.waiting` dà il numero per il pulsante.
+- **«Rimetti al lavoro»** (`Supplies.restart_all`; `to_restart` dice quante, il pulsante si vede da due in su): ogni stazione ferma riprende l'ultima ricetta coi soli materiali dei bauli, fino al suo tetto. Se un materiale è poco si divide un prodotto a testa, così lavorano tutte. **Quello che serve al pezzo segnato non si tocca**, comprese le fibre delle funi che gli mancano; la stazione che fa un pezzo che gli manca invece parte. Quello che hai nello zaino conta per primo.
+- **Smontare e spostare**: l'orto chiede prima di raccogliere e rende i semi; tolta la tettoia i legni in più restano, e ne fa altri solo sotto i 20. Un pezzo salvato che non ha più posto torna intero, col raccolto e con quello che stava lavorando.
+- **Le schermate** stanno in `docs/ui.md` (Orto, Taglialegna, Magazzino), Bersi in `docs/folk.md`. Senza semi la scheda dell'orto dice dove si trovano; finché il capanno manca, Bersi lo chiede (`PersonData.asks`).
+- **Cinque giorni coi pezzi veri** (`test_homestead_hard.gd`, 2026-12-22; due uscite a visita, 1, 2 e 4 visite al giorno; bisogni e carne trovata sono ipotesi di `balance_report.gd`): primo atto legna 61, 62 e 51%, senza cibo 56, 56 e 38%, piante 77%; secondo atto legna 85, 83 e 63%, senza cibo 79, 72 e 44%, piante 72%. Tetto 90%.
+- **Tocchi a rientro**: dal Magazzino tre (apri, «Ritira tutto», chiudi), quattro con «Rimetti al lavoro»; orto e cibo zero. Dalla scheda del ritorno **uno**: con due o più pezzi pronti la prima riga è «Ritira tutto: N pezzi pronti».
+- Prove: `tools/godot/test_homestead.gd` → `HOMESTEAD ok`; `test_homestead_ui.gd` → `HOMEUI ok`; `test_homestead_hard.gd` → `HOMEHARD ok` (mosse a caso con partita chiusa e riaperta, orologio indietro, pezzi smontati, bauli pieni: niente perso, niente doppio).
+
 ## Mai bloccati nella base (scelta dell'utente del 2026-12-18)
 
 Un arredo largo quasi una casella (2 m) faceva da muro: in un corridoio di una casella il PG (0,6 m) non passava più e poteva restare chiuso dentro. Con le collisioni non si risolve da sole (per garantire il varco servirebbero noccioli di ~0,38 m, il PG entrerebbe fino a metà fucina), quindi due cose insieme (strada B, scelta dell'utente; scartati noccioli piccoli e arredi senza collisione):

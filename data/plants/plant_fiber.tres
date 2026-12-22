@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PlantData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/homestead/plant_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/resources/res_seed_fiber.tres" id="2"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fiber_base.tres" id="3"]
+[ext_resource type="PackedScene" path="res://assets/environment/plants/fiber_tuft/plant_fiber_tuft_base_model_v01.glb" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"fiber"
+display_name = "Fibre"
+seed_item = ExtResource("2")
+gives = ExtResource("3")
+model = ExtResource("4")
+full_scale = 0.6

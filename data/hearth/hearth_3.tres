@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/tannery/build_tannery_base_icon_v01.png" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/cooking_pot.svg" id="i1"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i2"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_woodcutter_icon_v01.png" id="h0"]
 
 [resource]
 script = ExtResource("1")
@@ -18,6 +19,6 @@ ExtResource("c0"): 8,
 ExtResource("c1"): 12,
 ExtResource("c2"): 2
 })
-opens = PackedStringArray("Conceria: cuoio e strisce", "Paiolo: si cucina", "Un baule in più")
-icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1"), ExtResource("i2")])
+opens = PackedStringArray("Conceria: cuoio e strisce", "Paiolo: si cucina", "Un baule in più", "Taglialegna: legna anche mentre sei via")
+icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1"), ExtResource("i2"), ExtResource("h0")])
 chests = 1

@@ -21,12 +21,13 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 - [ ] **Confermare le scelte**: sezioni «Decisioni (di Claude…)» di `docs/progression.md`, `docs/dungeon.md`, `docs/folk.md`.
 - [ ] **Mano del giocatore** (2026-12-22): da provare con F5 e sul telefono scia e fruscio delle armi (`docs/combat.md` → «Fruscio e scia dell'arma»), vibrazione, schivata in anticipo, raccolta lasciata col joystick; **da confermare** il cammino da solo tenendo premuto Raccogli (`docs/gameplay.md` → «Tenere premuto Raccogli»).
 - [ ] **Assalto, seguito** (tarato col giocatore automatico il 2026-12-22): pali aguzzi e obiettivo della saga rimandati.
-- [ ] **Extra non cominciati**: cucciolo che accompagna, presagi sulla mappa del mondo, orto.
+- [ ] **Extra non cominciati**: cucciolo che accompagna, presagi sulla mappa del mondo.
 - [ ] **Crash raro del motore** (segnale 11), solo nelle prove accelerate: 4 volte su circa 800 lanci. Due tracce complete sono identiche: è il filo dell'audio di Godot, che legge i volumi di un suono mentre il gioco li cambia; il motore butta i dati vecchi un fotogramma dopo, e nelle prove un fotogramma dura circa un millisecondo. A velocità normale è molto meno probabile, ma non escluso: se succede in gioco, salvare il log.
 - [ ] **Magazzino della base** (2026-12-22, `docs/gameplay.md` → «Il magazzino della base»): da provare con F5; riportare sul canvas la schermata Magazzino, i pulsanti nello Zaino, la fila «Nei bauli» delle stazioni, l'icona e il pulsante «Deposita» sull'HUD.
 - [ ] **Bauli delle terre** (rifatti il 2026-12-22 → `docs/balance.md` → «Bottino delle rovine», `docs/world.md` → «Bauli»): provarli con F5 (quanti, quanto valgono, si riconoscono i tre tipi?), ascoltare i suoni della prima apertura (monete e ciotola), misurare sul telefono.
 - [x] **Baule irraggiungibile, raro**: era un albero nel varco di una rovina. Dal 2026-12-22 davanti a ogni baule resta sgombro (`ZoneProps._ways`); 146 visite di fila tutte buone.
 - Aggiramento degli ostacoli bassi e inclinati corretto il 2026-12-22 (`Enemy._start_detour`, `_stuck`): da 1 fallimento su ~60 a 1 su 476. Resta la capanna in rovina col baule davanti alla conca.
+- [ ] **La casa che lavora** (2026-12-22, `docs/gameplay.md`): tappa 1 fatta, prove headless passate. Mancano: prova con F5, ok a vista su modelli, icone, ritratto e colpi di Bersi, misura sul telefono, canvas della UI (schede Orto e Taglialegna, due pulsanti del Magazzino, cinque posti nella Casa). Da guardare giocando: se la legna abbonda nel secondo atto (`Woodcutter.SHED`, tetto 32 → 26) e se «Rimetti al lavoro» svuota troppo i bauli di chi non ha segnato niente (i materiali si riprendono dalla stazione). Dopo: legno duro da Bersi, ordini di Odd, casa di pietra col cavapietre, sblocchi dopo il finale.
 
 ## Urgente
 

@@ -58,6 +58,33 @@ func settle() -> void:
 	clips.seek(randf() * rest.length)
 
 
+## Chi lavora con un attrezzo a due mani (Bersi): `weapon` in mano e `attack_action` come colpo. Fra un colpo e l'altro lo tiene
+## in spalla; da seduto non ce l'ha.
+func wait_for_blow() -> void:
+	clips.play(&"idle", BLEND)
+
+
+func strike_blow() -> void:
+	clips.play(&"enemy/attack", _blow().fade_in)
+
+
+func blow_length() -> float:
+	return clips.get_animation(&"enemy/attack").length
+
+
+func blow_landed() -> bool:
+	return clips.current_animation == &"enemy/attack" and clips.current_animation_position >= impact_time()
+
+
+func blow_over() -> bool:
+	return clips.assigned_animation == &"enemy/attack" and not clips.is_playing()
+
+
+func show_held(on: bool) -> void:
+	if _held:
+		_held.visible = on
+
+
 func walk(pace: float) -> void:
 	clips.play(&"walk", BLEND, pace / body.walk_speed)
 

@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/raid/raid_bar.tscn" id="raid_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/theme/ask_dialog.tscn" id="ask_dialog"]
 [ext_resource type="PackedScene" path="res://game/ui/folk/folk_panel.tscn" id="folk_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/homestead/garden_panel.tscn" id="garden_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/gift/gift_panel.tscn" id="gift_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/death/death_panel.tscn" id="death_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/saga/saga_tracker.tscn" id="saga_tracker"]
@@ -510,6 +511,10 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="FolkPanel" parent="Root" instance=ExtResource("folk_panel")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="GardenPanel" parent="Root" instance=ExtResource("garden_panel")]
 unique_name_in_owner = true
 layout_mode = 1
 
