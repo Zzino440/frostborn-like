@@ -181,6 +181,10 @@ func _interrupted() -> void:
 	_player.dodge()
 	await _frames(60)
 	_check(_left(&"galdr_flame") == 0.0 and _player.is_free(), "schivando il canto si annulla e la ricarica resta piena")
+	for i in CAST + 4:                     # chi picchietta sul pulsante non lo fa ricominciare da capo (Player.break_off)
+		_player.galdr.sing(0)
+		await _frames(1)
+	_check(_left(&"galdr_flame") > 0.0, "toccando ancora il pulsante a metà del gesto il canto esce lo stesso")
 
 
 func _saved(save_game: Node) -> void:

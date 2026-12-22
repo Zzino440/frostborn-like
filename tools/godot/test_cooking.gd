@@ -80,8 +80,10 @@ func _run() -> void:
 	var health: Node = _player.health
 	var full: float = health.max_health
 	health.health = 20.0
-	_player.use_item(stew)
-	await _frames(90)                    # il gesto: mezzo secondo camminando piano
+	for i in 40:                         # il gesto: mezzo secondo camminando piano; chi picchietta non lo fa ricominciare
+		_player.use_item(stew)
+		await _frames(1)
+	await _frames(50)
 	_check(health.health >= 20.0 + stew.heal, "stufato: +%d di vita (%.1f)" % [stew.heal, health.health])
 	_check(is_equal_approx(health.max_health, full + 20.0) and _player.stats.has_buff(&"food"), "stufato: vita massima %d" % health.max_health)
 	await _frames(60)

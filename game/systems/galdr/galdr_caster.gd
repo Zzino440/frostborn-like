@@ -72,7 +72,7 @@ func sing(slot: int) -> bool:
 	if song.aim_range > 0.0 and not target:
 		GameEvents.notice.emit(song.icon, song.title, "Nessun nemico a tiro")
 		return false
-	if not _player.break_off():
+	if not _player.break_off(CAST):
 		return false
 	if target:
 		_player.face(target.get_parent())

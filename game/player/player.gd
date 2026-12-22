@@ -122,6 +122,7 @@ var _dodge_left := 0.0
 var _dodge_wait := 0.0
 var _dodge_dir := Vector3.ZERO
 var _walking := false                  ## il gesto in corso si fa camminando (canto, boccone)
+var _gesture: ActionData               ## gesto di `play_action` in corso (o l'ultimo)
 
 
 func _ready() -> void:
@@ -344,6 +345,7 @@ func play_action(action: ActionData, on_impact: Callable, bare := false, walking
 	_swing += 1
 	_walking = walking
 	_looping = walking
+	_gesture = action
 	var mine := _swing
 	if bare:
 		model.equip(null)
@@ -371,10 +373,11 @@ func play_action(action: ActionData, on_impact: Callable, bare := false, walking
 	return true
 
 
-## Lascia a metà il colpo in corso (d'arma o d'attrezzo) o il gesto fatto camminando, per qualcosa di più urgente: un canto, una
-## cura. Vero = adesso è libero di farlo.
-func break_off() -> bool:
-	if dead or frozen or (_busy and not _looping):
+## Lascia a metà il colpo in corso (d'arma o d'attrezzo) o un canto, per fare `gesture` (un canto, una cura). Vero = adesso è
+## libero di farlo. Lo stesso gesto non si interrompe da sé e una cura si finisce sempre: chi picchietta sul pulsante, magari
+## con poca vita, altrimenti la farebbe ricominciare da capo ogni volta.
+func break_off(gesture: ActionData) -> bool:
+	if dead or frozen or (_busy and not _looping) or (_busy and _walking and _gesture in [gesture, EAT]):
 		return false
 	if _busy:
 		_swing += 1
@@ -712,7 +715,7 @@ func use_item(item: ItemData) -> bool:
 		inventory.grow_to(item.bag_size)
 		GameEvents.used.emit(item)
 		return true
-	if not break_off():
+	if not break_off(EAT):
 		return false
 	play_action(EAT, _consume.bind(item), false, true)
 	return true
