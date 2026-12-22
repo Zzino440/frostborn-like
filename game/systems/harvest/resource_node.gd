@@ -30,7 +30,17 @@ signal depleted(stump: Node3D)   ## all'ultimo colpo, col ceppo appena messo (nu
 @export_range(0.0, 5.0) var sway_deg := 0.0  ## a ogni colpo (non l'ultimo) il modello si inclina di tanto lontano da chi colpisce e torna oscillando
 
 var _sway: Tween
+var _spare := 0.0                      ## mezzi colpi avanzati da un attrezzo migliore del necessario
 var _model_basis: Basis
+
+
+## Quanti colpi vale il gesto che sta arrivando con quell'attrezzo: uno, più mezzo per ogni livello oltre `tier`. Un pino da 4
+## cade in 3 gesti col ferro e in 2 col rinforzato: stesso materiale, meno fatica (docs/balance.md → «Attrezzi»).
+func blows(with: ItemData) -> int:
+	_spare += 0.5 * maxi(0, with.tool_tier - tier)
+	var n := 1 + int(_spare)
+	_spare -= int(_spare)
+	return mini(n, hits)
 
 
 ## Un colpo da `from` (posizione di chi colpisce): restituisce quante unità di `drop` dà.

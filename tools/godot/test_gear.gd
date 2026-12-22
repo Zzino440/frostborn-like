@@ -1,0 +1,273 @@
+extends SceneTree
+## Prova headless dell'equipaggiamento (docs/balance.md → «Quattro gradi di equipaggiamento», docs/ui.md → «Crafting»): Forza e
+## statistiche dei quattro gradi, ricette chiuse dal livello o dalla stazione, miglioramento che prende il pezzo vecchio da
+## addosso, dalla mano o dallo zaino, materiali dei bauli della base, «Nuova» e «Segna», materiali tutti con descrizione,
+## posto e icona loro, attrezzi migliori più veloci.
+## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_gear.gd
+## Esce con 0 se tutto passa (riga finale `GEAR ok`), 1 altrimenti.
+
+## Niente nomi di classe che usano gli autoload: con --script si compilano prima.
+const SAVE := "user://test_gear/character.json"
+const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
+const TIERS := {
+	"hunter": [20, ["spear_bone"]],
+	"studded": [40, ["sword_steel", "axe_war"]],
+	"warden": [60, ["spear_warden", "sword_warden", "axe_warden"]],
+	"runekeeper": [80, ["spear_runekeeper", "sword_runekeeper", "axe_runekeeper"]],
+}
+const SPOT_CHEST := 2
+
+var _fails := 0
+var _main: Node
+var _player: CharacterBody3D
+var _panel: Control
+var _progress: Node
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	for f in [SAVE, SAVE + ".bak"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	var save_game: Node = root.get_node("SaveGame")
+	save_game.path = SAVE
+	save_game.enabled = true
+	_progress = root.get_node("Progress")
+	change_scene_to_file("res://game/main/main.tscn")
+	while current_scene == null:
+		await process_frame
+	_main = current_scene
+	_player = _main.get_node("Player")
+	while _player.process_mode == Node.PROCESS_MODE_DISABLED:
+		await process_frame
+	await _frames(10)
+	var hud: Node = _main.get_node("Hud")
+	_panel = hud.get_node("%CraftingPanel")
+
+	_data()
+	await _locked(hud)
+	await _upgrades()
+	await _chests()
+	await _tools()
+
+	_panel.hide()
+	save_game.save()
+	var file := FileAccess.get_file_as_string(SAVE)
+	_check(file.contains("recipe_wear_coat_hunter"), "le ricette già guardate stanno nel salvataggio")
+	print("GEAR ok" if _fails == 0 else "GEAR %d errori" % _fails)
+	quit(0 if _fails == 0 else 1)
+
+
+## 1. Forza 20/40/60/80 con ogni arma del grado, difesa che cresce, modelli e icone tutti diversi, materiali completi.
+func _data() -> void:
+	var before := 0.0
+	var pictures := {}
+	for outfit in TIERS:
+		for weapon in TIERS[outfit][1]:
+			_wear(outfit, weapon)
+			var power: int = _player.power() - _progress.level   # la Forza conta anche il livello di Fama
+			_check(power == TIERS[outfit][0], "%s e %s: Forza %d" % [outfit, weapon, power])
+		var defense: float = _player.stats.value(0)
+		_check(defense > before, "%s: difesa %.1f (prima %.1f)" % [outfit, defense, before])
+		before = defense
+	var same := PackedStringArray()
+	var bare := PackedStringArray()
+	for dir in ["resources", "wear", "weapons", "tools"]:
+		for file in ResourceLoader.list_directory("res://data/items/%s/" % dir):
+			var item: Resource = load("res://data/items/%s/%s" % [dir, file])
+			if pictures.has(item.icon):
+				same.append("%s = %s" % [item.id, pictures[item.icon]])
+			pictures[item.icon] = item.id
+			if item.description == "" or (dir == "resources" and item.found == "" and _recipes_of(item).is_empty()):
+				bare.append(item.id)
+	_check(same.is_empty(), "ogni oggetto ha la sua icona (%s)" % [same])
+	_check(bare.is_empty(), "ogni oggetto ha descrizione e un posto dove trovarlo (%s)" % [bare])
+	var unused := PackedStringArray()
+	for file in ResourceLoader.list_directory("res://data/items/resources/"):
+		var item: Resource = load("res://data/items/resources/" + file)
+		if _uses(item) < 1 and item.id != &"res_meat_wolf":   # la carne va al paiolo: ricette della cucina
+			unused.append(item.id)
+	_check(unused.is_empty(), "ogni materiale serve a qualcosa (%s)" % [unused])
+
+
+## 2. Una ricetta sopra il livello si vede ma non si crea; al livello giusto è «Nuova», si crea e si indossa da sola.
+func _locked(hud: Node) -> void:
+	var coat := _recipe("wear_coat_hunter")
+	_wear("", "")
+	_bag(coat.ingredients)
+	_level(1)
+	hud._open_crafting()
+	await _frames(2)
+	await _panel.open_recipe(coat)
+	_check(coat in _panel._shown and _panel.why_closed(coat) == "Livello 5", "casacca al livello 1: si vede, chiusa («%s»)" % _panel.why_closed(coat))
+	_check(_panel.get_node("%Craft").disabled, "pulsante spento")
+	_panel._on_craft()
+	_check(_panel._crafting == null and _player.inventory.get_item_count(coat.result) == 0, "chiusa: non si crea nemmeno coi materiali")
+	_check(_panel._of_category(coat.category).find(coat) > 0 and _panel.why_closed(_recipe("wear_coat_runekeeper")) == "Livello 22",
+			"le chiuse stanno in fondo alla loro sezione, dalla più vicina")
+	_level(5)
+	await _frames(2)
+	_check(_panel.why_closed(coat) == "" and _panel._is_new(coat), "livello 5: aperta e nuova")
+	await _panel.open_recipe(coat)
+	_check(not _panel._is_new(coat), "guardata: non è più nuova")
+	_panel._on_pin()
+	_check(root.get_node("Saga").pinned == coat, "Segna: la ricetta è fra gli obiettivi")
+	await _craft(coat)
+	_check(_player.equipment.get_item(coat.result.slot) == coat.result, "casacca fatta: addosso, il posto era vuoto")
+	_check(root.get_node("Saga").pinned == null, "fatta: non è più segnata")
+	_level(24)
+	_check(_panel.why_closed(_recipe("wear_coat_runekeeper")) == "Serve la pietra delle rune", "col livello ma senza stazione: «Serve la pietra delle rune»")
+
+
+## 3. Il pezzo vecchio diventa quello nuovo dov'è: addosso, in mano, nello zaino.
+func _upgrades() -> void:
+	var crafting: GDScript = load("res://game/systems/crafting/crafting.gd")
+	_wear("hunter", "spear_base")
+	var bracers := _recipe("wear_bracers_studded")
+	var old: Resource = load("res://data/items/wear/wear_bracers_hunter.tres")
+	var rest: Dictionary = bracers.ingredients.duplicate()
+	rest.erase(old)
+	_bag(rest)
+	_check(crafting.craft_for(bracers, _player), "guanti borchiati: si fanno col paio che si ha addosso")
+	_check(_player.equipment.get_item(old.slot) == bracers.result and _player.inventory.get_item_count(old) == 0 and _used() == 0,
+			"il paio vecchio è diventato quello nuovo, materiali finiti")
+	var spear := _recipe("weapon_spear_bone")
+	rest = spear.ingredients.duplicate()
+	rest.erase(load("res://data/items/weapons/weapon_spear_base.tres"))
+	_bag(rest)
+	_check(crafting.craft_for(spear, _player) and _player.held == spear.result and _used() == 0, "lancia d'osso: quella in mano diventa quella nuova")
+	_bag(bracers.ingredients)
+	_wear("hunter", "spear_bone")
+	_check(crafting.craft_for(bracers, _player) and _player.equipment.get_item(old.slot) == old
+			and _player.inventory.get_item_count(bracers.result) == 1, "con un altro paio nello zaino si usa quello, addosso resta il suo")
+	_check(not crafting.craft_for(bracers, _player), "senza materiali non si fa")
+	_wear("", "")
+	_bag(rest)
+	_check(crafting.check_for(spear, _player) == 1, "senza la lancia vecchia manca un ingrediente")
+
+
+## 4. Dentro il recinto contano i bauli: si prende prima dallo zaino, poi da lì. Fuori no.
+func _chests() -> void:
+	var crafting: GDScript = load("res://game/systems/crafting/crafting.gd")
+	var plot: Node3D = _main.map.get_node("BasePlot")
+	var chest_piece: Resource = load("res://data/build/build_chest_wood.tres")
+	var spot := Vector3i(2, 2, SPOT_CHEST)
+	plot.place(load("res://data/build/build_floor_wood.tres"), Vector2i(2, 2))
+	plot.place(chest_piece, spot)
+	var chest: Node3D = plot.node_at(spot)
+	var loot: Node = chest.get_node("Loot")
+	for slot in loot.inventory.slots.size():
+		loot.inventory.slots[slot].item = null
+		loot.inventory.slots[slot].quantity = 0
+	var pick := _recipe("tool_pickaxe_base")
+	var wood: Resource = load("res://data/items/resources/res_wood_base.tres")
+	var stone: Resource = load("res://data/items/resources/res_stone_base.tres")
+	loot.inventory.add_item(wood, 10)
+	loot.inventory.add_item(stone, 10)
+	_bag({wood: 1})
+	_place(chest.global_position + Vector3(0.0, 0.0, 1.2))
+	await _frames(5)
+	_check(crafting.check_for(pick, _player) == 0, "nella base: i materiali del baule bastano")
+	_check(crafting.craft_for(pick, _player) and _player.inventory.get_item_count(pick.result) == 1 and _player.inventory.get_item_count(wood) == 0
+			and loot.inventory.get_item_count(wood) == 10 - (pick.ingredients[wood] - 1)
+			and loot.inventory.get_item_count(stone) == 10 - pick.ingredients[stone], "piccone: prima lo zaino, poi il baule")
+	_bag({})
+	_place(plot.global_position + Vector3(26.0, 0.0, 0.0))
+	await _frames(5)
+	_check(crafting.check_for(pick, _player) == 1, "fuori dal recinto i bauli non contano")
+
+
+## 5. Un attrezzo migliore di quello che serve ci mette meno gesti e dà lo stesso materiale.
+func _tools() -> void:
+	var gestures := {}
+	for tool in ["base", "iron", "hard"]:
+		var item: Resource = load("res://data/items/tools/tool_axe_%s.tres" % tool)
+		var pine: Node3D = load("res://game/world/tree_pine/tree_pine.tscn").instantiate()
+		_main.map.add_child(pine)
+		pine.global_position = _player.global_position + Vector3(3.0, 0.0, 0.0)
+		var wood: Resource = pine.drop
+		_bag({item: 1})
+		var full: int = pine.hits * pine.drop_per_hit
+		var count := 0
+		while is_instance_valid(pine) and not pine.is_queued_for_deletion() and count < 10:
+			_player._use_tool(pine, item)
+			count += 1
+		gestures[tool] = count
+		_check(_player.inventory.get_item_count(wood) >= full, "accetta %s: %d gesti, %d legni" % [tool, count, _player.inventory.get_item_count(wood)])
+		await _frames(1)
+	_check(gestures.base == 4 and gestures.iron == 3 and gestures.hard == 2, "pino da 4: pietra 4 gesti, ferro 3, rinforzata 2")
+
+
+# --- aiuti ----------------------------------------------------------------
+
+func _recipe(name: String) -> Resource:
+	return load("res://data/recipes/recipe_%s.tres" % name)
+
+
+func _recipes_of(item: Resource) -> Array:
+	return load("res://game/systems/crafting/recipe_book.gd").making(item)
+
+
+## Ricette e pezzi della Costruzione che lo chiedono.
+func _uses(item: Resource) -> int:
+	var count := 0
+	for file in ResourceLoader.list_directory("res://data/recipes/"):
+		count += int(load("res://data/recipes/" + file).ingredients.has(item))
+	for file in ResourceLoader.list_directory("res://data/build/"):
+		count += int(load("res://data/build/" + file).cost.has(item))
+	return count
+
+
+func _wear(outfit: String, weapon: String) -> void:
+	var worn := {}
+	if outfit != "":
+		for piece in PIECES:
+			var item: Resource = load("res://data/items/wear/wear_%s_%s.tres" % [piece, outfit])
+			worn[item.slot] = item
+	for slot in 5:   # spogliato: restore cambia solo i posti che riceve
+		if not worn.has(slot):
+			worn[slot] = null
+	_player.restore(worn, load("res://data/items/weapons/weapon_%s.tres" % weapon) if weapon != "" else null, 0.0)
+
+
+func _bag(items: Dictionary) -> void:
+	_player.inventory.clear()
+	for item in items:
+		_player.inventory.add_item(item, items[item])
+
+
+func _used() -> int:
+	return _player.inventory.slots.reduce(func(n: int, slot: Object) -> int: return n + int(slot.item != null), 0)
+
+
+func _level(level: int) -> void:
+	_progress.level = level
+	_progress.changed.emit()
+
+
+func _craft(recipe: Resource) -> void:
+	_panel._on_craft()
+	var left := 600
+	while _panel._crafting and left > 0:
+		left -= 1
+		await process_frame
+	_check(left > 0, "%s: barra finita" % recipe.result.display_name)
+
+
+func _place(at: Vector3) -> void:
+	_player.global_position = at
+	_player.velocity = Vector3.ZERO
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _check(ok: bool, what: String) -> void:
+	print("  %s  %s" % ["ok" if ok else "NO", what])
+	if not ok:
+		_fails += 1

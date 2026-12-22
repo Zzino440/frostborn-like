@@ -250,6 +250,11 @@ Il passo che dà progressione al giro: ferro e pelle servono a qualcosa, la base
 
 Costi e tempi: tarati col metodo di `docs/balance.md` (2026-12-18; prima erano assunti e bassi per le prove); al massimo 20 pezzi per casella; livello 2 di muri e pavimenti in assi.
 
+### Secondo ingrediente e livelli (2026-12-22)
+
+- La casella di sotto prende la **legna o il secondo ingrediente** della ricetta: nella fucina lo stesso lingotto con la legna fa chiodi, coi cristalli di gelo acciaio. Vale per ogni stazione (`CraftingStation.below`): una ricetta con due ingredienti funziona senza altro codice, il primo dell'elenco va sopra.
+- Le ricette sopra il livello di Fama (`RecipeData.level`) non prendono materiale; nell'elenco «Ricette» della stazione si vedono sbiadite col livello che le apre.
+
 ### Progressione delle stazioni sul modello di Frostborn (grill con l'utente del 2026-12-21, fatta il 2026-12-21)
 
 Richiesta dell'utente: progressione delle stazioni simile a Frostborn («fatta molto bene»), tarata già per i livelli che arriveranno. Riferimento dalla copia locale del wiki (`docs/research/frostborn-wiki.md`, `New_Heim.wiki`): banco del falegname liv. 4 (assi), fornace 7 (lingotti), rastrelliera da concia 17 (cuoio, fune), attrezzi di ferro 24, telaio 28 (tessuto), banco da lavoro 40 (chiodi), banco del fabbro 53 (strisce, piastre); chiodi e strisce si trovano nel bottino molto prima di poterli fare.
@@ -269,7 +274,7 @@ Fila e costi proposti (regole di `docs/balance.md`; da confermare con `balance_r
 | 1 | Banco del falegname (oggi «banco») | assi | 20 legna + 8 pietra + 4 funi (come oggi) | 162 s |
 | 2 | Fucina | lingotti, chiodi | 4 assi + 16 pietra + 2 minerale di ferro (era 8 legna + 16 pietra + 2 minerale) | 188 s |
 | 3 | Rastrelliera da concia (nuova) | cuoio, strisce di pelle | 6 assi + 2 lingotti + 4 funi + 4 ossa | 340 s |
-| 4 | Telaio | tessuto | 10 assi + 3 lingotti + 4 resina + 4 ossa + 4 rottami (era 10 assi + 6 pietra + 4 funi + 1 lingotto) | 585 s |
+| 4 | Telaio | tessuto | 10 assi + 3 lingotti + 2 resina + 4 ossa + 4 rottami (resina 4 fino al 2026-12-22) | 544 s |
 
 Effetto: il primo attrezzo di ferro chiede anche la conceria (~+6 min di lavoro attivo sul traguardo «piccone di ferro»); il telaio esce dall'inizio.
 
@@ -297,6 +302,13 @@ Come nei survival mobile del genere: banco, fucina e baule non si pagano piazzan
 - Scartati: magazzino separato degli arredi (scelta dell'utente: nello zaino), rimborso in materiali smantellando (torna l'oggetto), crearli solo alla base.
 - Come è fatto: il `cost` del pezzo è il suo oggetto ×1, così costo, rimborso e Smantella restano la stessa logica dei muri; arredi = `Kind.CHEST`/`STATION`. Prova `tools/godot/test_furniture.gd` (`FURNITURE ok`).
 - Icone degli oggetti: render v01 dei modelli (`render_icon.py --prop`, approvate il 2026-12-18); nella Costruzione restano le icone a linee.
+
+## Creare coi materiali dei bauli e migliorare un pezzo (2026-12-22)
+
+- **Bauli della base**: dentro il recinto il Crafting conta anche i materiali dei bauli (`Supplies`, `game/systems/crafting/`); si prende prima dallo zaino, poi da lì. Fuori dal recinto no: in zona conta quello che si ha addosso. Le caselle delle stazioni e i bauli delle rovine non contano.
+- **Migliorare**: dal secondo grado un vestito o un'arma si fa col pezzo di prima. Si cerca nello zaino, poi nei bauli, infine **addosso o in mano**: in quel caso il pezzo nuovo prende il suo posto (`Crafting.craft_for`), non serve posto nello zaino, e la scheda lo dice prima («Migliora quello che hai addosso»). Di armi e attrezzi va via il più consumato; quello nuovo è intero.
+- **Primo pezzo**: se il posto è vuoto, un vestito appena fatto si indossa da solo e un'arma va in mano.
+- Prova headless: `tools/godot/test_gear.gd`.
 
 ## Mai bloccati nella base (scelta dell'utente del 2026-12-18)
 
