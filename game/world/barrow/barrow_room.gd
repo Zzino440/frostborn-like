@@ -35,6 +35,7 @@ const NORTH := Vector2i(0, -1)
 const EAST := Vector2i(1, 0)
 const SOUTH := Vector2i(0, 1)
 const WEST := Vector2i(-1, 0)
+const FLAME := Vector2(1.08, 1.15)      ## la fiamma rispetto alla misura del fuoco: cresce solo il disegno, non la luce
 const TORCH_AT := Vector2(2.32, 0.58)    ## la fiamma di una torcia: altezza e metri dal muro
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 
@@ -258,16 +259,22 @@ func _hot(mesh: Mesh) -> ArrayMesh:
 	return pinned(mesh, Vector2(-1000.0, 0.0))
 
 
-## Un fuoco: fiamma, alone, braci e punto luce. Con `power` 0 è spento e aspetta `light_flame` (o chi gli cambia la forza a mano).
-func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.torch, stands := false) -> void:
-	flames.append(air.put(BarrowAir.Kind.FLAME, where, size, tint, 1.0 if power > 0.0 else 0.0, 1.0, randf(), stands))
+## Un fuoco: fiamma, alone, scintille, filo di fumo e punto luce. Con `power` 0 è spento e aspetta `light_flame` (o chi gli cambia la forza a mano).
+## `lift` = quanto la fiamma sta sopra il punto, senza spostare la luce; `stands` = su un muro che resta intero davanti al PG.
+func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.torch, lift := 0.0, stands := false) -> void:
+	var on := 1.0 if power > 0.0 else 0.0
+	var smoke := air.put(BarrowAir.Kind.SMOKE, where + Vector3.UP * size.y * 0.5, Vector2(0.8, 1.6), tint, on, 0.0, randf(), stands) if size.y > 0.7 else -1       # prima della fiamma: le sta dietro
+	var flame := air.put(BarrowAir.Kind.FLAME, where + Vector3.UP * lift, size * FLAME, tint, on, 1.0, randf(), stands)
+	flames.append(flame)
+	if smoke >= 0:
+		air.follow(flame, smoke, 1.0)
 	torches.append(where + Vector3.UP * size.y * 0.35)
 	powers.append(power * night)
 	tints.append(tint)
 	steady.append(power > 0.0)
 	settled.append(false)
 	for i in maxi(roundi(BarrowKit.look.embers * 8.0 * size.y), 3 if size.y > 0.7 else 0):
-		air.put(BarrowAir.Kind.EMBER, where + Vector3.UP * 0.1, Vector2.ONE * randf_range(0.022, 0.045), tint, 1.6 if power > 0.0 else 0.0, size.x * 0.5, randf(), stands)
+		air.follow(flame, air.put(BarrowAir.Kind.EMBER, where + Vector3.UP * 0.1, Vector2.ONE * randf_range(0.022, 0.045), tint, on * 1.6, size.x * 0.5, randf(), stands), 1.6)
 
 
 ## Un lumino (candele): fiammella e una luce piccola già cotta.
@@ -530,7 +537,9 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 				_torch.begin(Mesh.PRIMITIVE_TRIANGLES)
 			_torch.append_from(pinned(BarrowKit.mesh("torch"), Vector2(where.x, where.z) + SINK if side == NORTH else _side_pin(where)), 0,
 					Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where))
-			add_torch(where + out * TORCH_AT.y + Vector3.UP * TORCH_AT.x, 1.9, Vector2(0.8, 1.25), BarrowKit.torch, side != NORTH and _stands(where))
+			var stands := side != NORTH and _stands(where)
+			air.stain(where + out * 0.27 + Vector3.UP * 2.7, out, Vector2(1.7, 1.5), 0.85, stands)
+			add_torch(where + out * TORCH_AT.y + Vector3.UP * TORCH_AT.x, 1.9, Vector2(0.82, 1.25), BarrowKit.torch, 0.0, stands)
 		"F":
 			add_piece("frieze", where, turn)
 			_carve(Vector2(1.8, 0.45), where + out * 0.115 + Vector3.UP * 1.5, turn)
@@ -807,7 +816,7 @@ func _furnish(cell: Vector2i) -> void:
 			add_piece("brazier", c)
 			add_piece("coals", c)
 			_block(c, Vector3(0.7, 1.2, 0.7))
-			add_torch(c + Vector3.UP * 0.86, 2.5, Vector2(1.05, 1.3))
+			add_torch(c + Vector3.UP * 0.86, 2.5, Vector2(1.2, 1.3))
 		"D":
 			add_piece("sarcophagus", c)
 			add_piece("lid", c + Vector3(0.0, 0.85, 0.0), _rng.randf_range(-4.0, 4.0))
@@ -818,7 +827,7 @@ func _furnish(cell: Vector2i) -> void:
 			add_piece("brazier", c)
 			add_piece("coals", c)
 			_block(c, Vector3(0.7, 1.2, 0.7))
-			add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.05, 1.3))
+			add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.2, 1.3))
 		"o":
 			add_piece("rubble", c + Vector3(_rng.randf_range(-0.3, 0.3), 0.0, _rng.randf_range(-0.3, 0.3)), _rng.randf_range(0.0, 360.0), false, 0.85)
 

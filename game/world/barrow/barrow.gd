@@ -520,9 +520,9 @@ func _chest(room: BarrowRoom, where: Vector3, inside: BarrowSide = null) -> Node
 	lamp.scale = Vector3.ONE * 0.8
 	var flame := where + Vector3(0.95, 0.42, 0.14)
 	if inside:
-		inside.add_fire(flame, 1.3, Vector2(0.36, 0.62))
+		inside.add_fire(flame, 1.3, Vector2(0.34, 0.62), 0.26)
 	else:
-		room.add_torch(flame, 1.3, Vector2(0.36, 0.62))
+		room.add_torch(flame, 1.3, Vector2(0.34, 0.62), BarrowKit.torch, 0.26)
 	return chest
 
 

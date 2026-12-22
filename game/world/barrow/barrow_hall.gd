@@ -124,7 +124,7 @@ func _furnish_hall() -> void:
 		add_piece("brazier", c)
 		add_piece("coals", c)
 		_block(c, Vector3(0.7, 1.2, 0.7))
-		add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.15, 1.5), BarrowKit.fire)
+		add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.35, 1.5), BarrowKit.fire)
 	add_piece("sarcophagus", COFFIN)
 	for side in [-1.0, 1.0]:       # il sarcofago aperto si aggira: due scatole basse lasciano uscire il re
 		_block(COFFIN + Vector3(0.66 * side, 0.0, 0.0), Vector3(0.24, 1.6, 2.6))
