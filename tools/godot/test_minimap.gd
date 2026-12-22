@@ -7,6 +7,7 @@ extends SceneTree
 
 const SAVE := "user://test_minimap/character.json"
 const GROUP := &"map_markers"   ## MapMarker.GROUP: niente nomi di classe del gioco con --script (si compilano prima degli autoload)
+const ICON_RUNESTONE := preload("res://data/map_icons/map_icon_runestone.tres")
 const ICON_TREE := preload("res://data/map_icons/map_icon_tree.tres")
 const ICON_ROCK := preload("res://data/map_icons/map_icon_rock.tres")
 const ICON_IRON := preload("res://data/map_icons/map_icon_iron.tres")
@@ -51,6 +52,8 @@ func _run() -> void:
 	var counts := {}
 	for m: Node in get_nodes_in_group(GROUP):
 		counts[m.icon] = counts.get(m.icon, 0) + 1
+	_check(counts.get(ICON_RUNESTONE, 0) == 1, "pietra di casa segnata")
+	counts.erase(ICON_RUNESTONE)
 	var trees := 0
 	var rocks := {"rock": 0, "iron": 0, "copper": 0}
 	for n: Node in map.find_children("*", "ResourceNode", true, false):
