@@ -43,6 +43,7 @@ var body := StaticBody3D.new()
 var _cover: MeshInstance3D             ## tetto nero sulla stanza nascosta
 var _tool := SurfaceTool.new()
 var _iron := SurfaceTool.new()
+var _black := SurfaceTool.new()        ## la roccia piena, che è solo buio
 var _rng := RandomNumberGenerator.new()
 
 
@@ -52,6 +53,7 @@ func build(seed_value: int, mirrored := false) -> void:
 	_read(mirrored)
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for cell in cells:
 		if is_solid(cell):
 			_cap(cell)
@@ -71,6 +73,7 @@ func build(seed_value: int, mirrored := false) -> void:
 		add_piece("sill", at(exit_cell) + Vector3(0.0, 0.012, 1.0))
 	if way_in:
 		_stairs()
+	_sew_black()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
 	_collide()
@@ -167,14 +170,14 @@ func _read(mirrored: bool) -> void:
 ## Tetto nero sulla roccia piena: chiude i vuoti fra una stanza e l'altra.
 func _cap(cell: Vector2i) -> void:
 	var c := at(cell)
-	_tool.set_normal(Vector3.UP)
-	_tool.set_color(Color(0, 0, 0, 1))
+	_black.set_normal(Vector3.UP)
+	_black.set_color(Color(0, 0, 0, 1))
 	var a := c + Vector3(-1, 2.55, -1)
 	var b := c + Vector3(1, 2.55, -1)
 	var d := c + Vector3(1, 2.55, 1)
 	var e := c + Vector3(-1, 2.55, 1)
 	for v: Vector3 in [a, b, d, a, d, e]:
-		_tool.add_vertex(v)
+		_black.add_vertex(v)
 
 
 func _floor(cell: Vector2i) -> void:
@@ -337,6 +340,12 @@ func _block(where: Vector3, size: Vector3) -> void:
 	shape.shape = box
 	shape.position = where + Vector3.UP * size.y * 0.5
 	body.add_child(shape)
+
+
+## I neri scritti a mano entrano nella mesh della stanza: `append_from` cuce solo quello che ha gli indici.
+func _sew_black() -> void:
+	_black.index()
+	_tool.append_from(_black.commit(), 0, Transform3D())
 
 
 func _finish(tool_used: SurfaceTool, material: Material, called: String) -> void:

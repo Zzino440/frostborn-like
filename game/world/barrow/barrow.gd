@@ -270,8 +270,17 @@ func _toughen(enemy: Node) -> void:
 		return
 	enemy.data = enemy.data.duplicate()
 	enemy.data.max_health *= strength
-	enemy.data.attack = enemy.data.attack.duplicate()
-	enemy.data.attack.damage *= strength
+	if enemy.data.attack:
+		enemy.data.attack = enemy.data.attack.duplicate()
+		enemy.data.attack.damage *= strength
+	var moves: Variant = enemy.data.get(&"moves")       # le mosse di chi ne ha più d'una (re, guardie)
+	if moves is Array:
+		var harder: Array = moves.duplicate()
+		for i in harder.size():
+			harder[i] = harder[i].duplicate()
+			harder[i].damage *= strength
+			harder[i].stay_damage *= strength
+		enemy.data.set(&"moves", harder)
 
 
 func _sleeper(room: BarrowRoom, cell: Vector2i) -> void:

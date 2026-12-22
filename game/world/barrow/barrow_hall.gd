@@ -33,6 +33,7 @@ func build(seed_value: int, _mirrored := false) -> void:
 	corridor = true
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
 	body.name = "Body"
 	body.set_meta(&"surface", &"rock")
 	add_child(body)
@@ -44,11 +45,12 @@ func build(seed_value: int, _mirrored := false) -> void:
 				add_piece("floor_%d" % _rng.randi_range(0, 3), c, 90.0 * _rng.randi_range(0, 3))
 	add_piece("floor_1", Vector3.ZERO)
 	for side in [-1.0, 1.0]:
-		add_piece("ledge", Vector3(1.35 * side, 0.0, -0.6), 90.0)
+		add_piece("ledge", Vector3(1.05 * side, 0.0, 0.1), -90.0 * side)
 	for k in range(1, SIDES):
 		_side(TAU * k / SIDES, k == SIDES / 2)
 	_furnish_hall()
 	_exit_stairs()
+	_sew_black()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
 	_block(CENTER + Vector3.DOWN, Vector3(RADIUS * 2.0 + 8.0, 1.0, RADIUS * 2.0 + 14.0))
@@ -98,12 +100,12 @@ func _dark(angle: float, height: float, cut: float) -> void:
 	var near := RADIUS + 0.36
 	var far := RADIUS + 5.0
 	var up := CENTER + Vector3.UP * height
-	_tool.set_normal(Vector3.UP)
-	_tool.set_color(Color(0, 0, 0, cut))
+	_black.set_normal(Vector3.UP)
+	_black.set_color(Color(0, 0, 0, cut))
 	for v: Vector3 in [from * near, to * near, to * far, from * near, to * far, from * far]:
-		_tool.add_vertex(up + v)
+		_black.add_vertex(up + v)
 	for v: Vector3 in [from * near, to * far, to * near, from * near, from * far, to * far]:
-		_tool.add_vertex(up + v)
+		_black.add_vertex(up + v)
 
 
 func _furnish_hall() -> void:
