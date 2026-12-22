@@ -14,6 +14,25 @@ Riferimenti di **genere** (non da copiare): survival vichinghi per mobile in sti
 - **Palette**: ardesia medio `#42525e` → `#2a353e` per i pannelli grandi (α 0,97), più scura `#1c242b` per i pannelli piccoli e le schede; incassi (caselle, pillole, riquadri dentro i pannelli) ancora più scuri; testo `#eef2f3`, secondario `#b4c0c6`; **un solo accento: azzurro ghiaccio** `#8fd6f2` (selezione, pulsante principale, avanzamento, «×N»), freddo contro le icone calde; bronzo `#c9ab74` solo per staffe, divisori e livello.
 - **Niente**: testo, loghi, cartoon/chibi, cel-shading marcato, look plasticoso, sci-fi.
 
+### Direzione: il focolare contro il freddo
+
+Scelta dell'utente del 2026-12-22. **Solo decisa, non ancora nel gioco**: niente si applica senza il suo ok. Punto di partenza da migliorare: i 4 screenshot in `art/concept/style/focolare_contro_freddo/`, rifatti con `tools/godot/style_shot.gd` (`--style=1`, solo a runtime).
+
+- **Idea**: la base è calda e sicura; più ci si allontana, più il mondo è freddo, spento e buio. Il caldo lo portano solo il fuoco, le torce e il PG: il colore ha un significato. Da Frostborn forme e leggibilità, da Diablo 4 luce e atmosfera.
+- **Fisso ovunque**: scala e dettaglio del terreno (texture più fitte e più morbide di oggi), forme, materiali, colori di base poco saturi, PG sempre leggibile e punto più caldo della scena, luce calda contro ombre fredde.
+- **Cambia con ora, meteo e zona**: solo luce e aria (sole, luce ambiente, nebbia, neve, pioggia). Le texture restano neutre: l'atmosfera non si dipinge nei colori.
+
+Proposte di Claude, da confermare provandole:
+- Poche atmosfere dalla stessa tavolozza: giorno coperto, tramonto, notte (blu e leggibile, mai nera), nevicata, bufera. Eventi: un solo colore fuori tavolozza (aurora verde, luna rossa).
+- Qualche momento di respiro (alba limpida, radura al sole), perché il freddo continuo non stanchi.
+
+Limiti noti della prova, da risolvere nella versione definitiva:
+- scurisce e raffredda direttamente terreno e piante: va spostato nella luce, o di notte diventa tutto nero;
+- l'alone caldo attorno al PG è fisso: deve seguire l'ora e calare sulla neve;
+- erba un po' slavata, felci troppo chiare che sembrano ritagliate, piante appoggiate sul terreno, PG da staccare di più dal suolo marrone del bosco;
+- mai provata con la neve, mai guardata nella base (il focolare deve essere il posto più bello), mai misurata sul telefono;
+- le macchie larghe del suolo vanno prese da una texture di rumore senza giunture: calcolate nello shader facevano vedere dei quadrati.
+
 ## Prompt — blocchi fissi
 
 Ogni prompt di concept = `[oggetto]` + `STYLE_OBJECT` + `FRAMING`.
@@ -231,6 +250,7 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 **Via esterna: Google Lyria (app Gemini)** — la genera l'utente, noi scriviamo il prompt e misuriamo il file. Prompt descrittivo in inglese (frasi, non tag), senza nomi di giochi (descrivere le qualità), con una riga finale *Avoid: …* (qui i "no" funzionano). Parole come *tense, swells, heartbeat, epic, cinematic* portano culmini e percussioni: per un sottofondo atmosferico chiedere suoni tenuti, frammenti rari, *no story arc, no build-up, no climax*, *dynamics stay soft and even*, *no percussion*. Controllo sul file: LRA intorno a 4–6 LU come la base, nessun picco a metà nello spettrogramma. Esempio approvato: prompt in `assets/audio/music/pine_forest/music_pine_forest_a_v01.txt`. **Stile del gioco con Lyria = piccolo gruppo acustico ripreso da vicino** (2–3 strumenti: bordone d'arco, nyckelharpa/hardanger fiddle, kantele/lira, flauto di legno; stanza piccola o sala di legno), come mappa del mondo e Pietraia: *orchestral*, *solemn*, *horn* e *huge open space / echo across the valley* portano una colonna sonora da film con ottoni (Pietraia, primo giro scartato); per un posto aperto e austero si scrive *Nordic folk ambient*, *small ensemble of two or three players*, *intimate and close*, e in *Avoid* si nominano *orchestra, brass, horns, trombone, French horn, big hall reverb*.
 
 ## Storico decisioni
+- 2026-12-22 — **direzione «il focolare contro il freddo»** (scelta dell'utente dopo le prove di stile nel bosco e nella Pietraia: il gioco gli sembrava ancora amatoriale e poco coerente): sezione «Direzione artistica». Non ancora applicata.
 - 2026-12-22 — **tumuli e cripte con la pietra e la terra delle terre** (richiesta dell'utente: coerenti col resto del gioco): roccia, terra e ghiaia del terreno, muri di pietre spaccate, niente fughe nere, pietra opaca, colori smorzati; la luce delle torce resta quella approvata (`docs/dungeon.md` → «Come i tumuli stanno col resto del gioco»).
 - 2026-12-21 — pannelli **a schermo intero «F»** (Zaino, Crafting, Stazioni, Bottino/Baule, Impostazioni): fondo blu-acciaio più chiaro, Barlow Condensed più grande, nome dentro le tessere, striscia «Chiudi» a destra; via finestra, targa e staffe bronzo. Scelta dell'utente dopo il confronto con i survival mobile di riferimento (il kit E restava troppo scuro, piccolo e vuoto). L'HUD resta nel kit E, da rivedere a parte.
 - 2026-12-21 — **HUD «F»**: Barlow Condensed anche nell'HUD e nel tema base, icone del menu più grandi e bianche (ai loro posti: sistema in alto, Zaino e Crafting accanto agli slot, Costruisci sotto la minimappa), slot rapidi a vetro con filo (rarità solo sul filo), joystick ad anello, barra della vita col filo; Costruzione, scheda dell'oggetto e Cheat nel blu dei pannelli F. Scelta dell'utente dopo il confronto con i riferimenti.
