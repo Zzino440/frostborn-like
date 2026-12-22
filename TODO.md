@@ -19,9 +19,10 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 - [ ] **Sentire i suoni** e **approvare gli asset** fatti in autonomia (`art/catalog.md`, voci «da approvare»).
 - [ ] **Confermare le scelte**: sezioni «Decisioni (di Claude…)» di `docs/progression.md`, `docs/dungeon.md`, `docs/folk.md`.
 - [ ] **Assalto, seguito** (tarato col giocatore automatico il 2026-12-22): pali aguzzi e obiettivo della saga rimandati.
-- [ ] **Extra non cominciati**: cucciolo che accompagna, presagi sulla mappa del mondo, orto.
+- [ ] **Extra non cominciati**: cucciolo che accompagna, presagi sulla mappa del mondo.
 - [ ] **Crash raro del motore** (segnale 11), solo nelle prove accelerate: 4 volte su circa 800 lanci. Due tracce complete sono identiche: è il filo dell'audio di Godot, che legge i volumi di un suono mentre il gioco li cambia; il motore butta i dati vecchi un fotogramma dopo, e nelle prove un fotogramma dura circa un millisecondo. A velocità normale è molto meno probabile, ma non escluso: se succede in gioco, salvare il log.
 - [ ] **Magazzino della base** (2026-12-22, `docs/gameplay.md` → «Il magazzino della base»): da provare con F5; riportare sul canvas la schermata Magazzino, i pulsanti nello Zaino, la fila «Nei bauli» delle stazioni, l'icona e il pulsante «Deposita» sull'HUD.
+- [ ] **La casa che lavora** (2026-12-22, `docs/gameplay.md`): regole e dati fatti. Mancano: Bersi (`folk_bersi`, senza di lui il capanno sta fermo), pannelli di orto e taglialegna (adesso si apre quello delle stazioni, vuoto), aspetto dei quattro pezzi e icone, pulsanti «Ritira tutto» e «Rimetti al lavoro», sezione AIUTI in `balance_report.gd` e regola in `docs/balance.md`.
 - [ ] **Baule irraggiungibile, raro**: `test_zones` una volta ha trovato nella Foresta cupa un baule chiuso da ciò che ha attorno; quattro giri dopo tutti buoni.
 - `test_enemy_detour.gd` fallisce circa una volta su dieci (ostacolo da 2,2–2,3 m: il nemico resta fermo dietro); era così già prima. Da guardare l'aggiramento degli ostacoli larghi (`Enemy._detour`).
 

@@ -24,6 +24,8 @@ const PRICES := {
 	&"res_silver_barrow": 60.0,
 	&"res_frost_base": 60.0,
 	&"res_rune_shard": 90.0,
+	&"res_seed_berry": 6.0,
+	&"res_seed_fiber": 6.0,
 }
 
 ## Traguardi: nome, cosa serve (id ricetta o pezzo → quanti), fascia di lavoro attivo in minuti. Il lavoro attivo è

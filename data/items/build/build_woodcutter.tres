@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wood_cabin.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"build_woodcutter"
+display_name = "Capanno del taglialegna"
+description = "Da piazzare nella base (Costruzione → Arredi). Un tetto, una catasta e la tua vecchia accetta."
+max_stack = 1
+sound = 2
+icon = ExtResource("2")

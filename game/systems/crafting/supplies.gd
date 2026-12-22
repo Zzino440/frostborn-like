@@ -30,12 +30,27 @@ static func at_home(player: Node) -> bool:
 ## I bauli della base a portata: tutti, ma solo da casa. Le stazioni e i bauli delle zone non contano; nemmeno quello che si sta
 ## smantellando, che c'è fino alla fine del fotogramma.
 static func chests(player: Node) -> Array[LootContainer]:
+	var none: Array[LootContainer] = []
+	return house_chests(player.get_tree()) if at_home(player) else none
+
+
+## Gli stessi bauli anche col giocatore lontano dal recinto: per chi in casa ci vive (il taglialegna che si serve di carne).
+static func house_chests(tree: SceneTree) -> Array[LootContainer]:
 	var out: Array[LootContainer] = []
+	for body in tree.get_nodes_in_group(LootContainer.GROUP):
+		var loot := LootContainer.of(body)
+		if loot and loot.keep and not body is CraftingStation and not body.is_queued_for_deletion():
+			out.append(loot)
+	return out
+
+
+## Le stazioni della base a portata, orto e capanno compresi.
+static func stations(player: Node) -> Array[CraftingStation]:
+	var out: Array[CraftingStation] = []
 	if at_home(player):
 		for body in player.get_tree().get_nodes_in_group(LootContainer.GROUP):
-			var loot := LootContainer.of(body)
-			if loot and loot.keep and not body is CraftingStation and not body.is_queued_for_deletion():
-				out.append(loot)
+			if body is CraftingStation and not body.is_queued_for_deletion():
+				out.append(body)
 	return out
 
 
@@ -96,6 +111,16 @@ static func take_stored(item: ItemData, quantity: int, player: Node) -> void:
 		loot.inventory.remove_item(item, here)
 		loot.changed.emit()   # la base si salva
 		left -= here
+
+
+## Toglie un pezzo dai bauli di casa solo se dopo ne restano almeno `leave`. Vero se l'ha preso.
+static func take_spare(item: ItemData, leave: int, tree: SceneTree) -> bool:
+	var from := house_chests(tree).filter(func(loot: LootContainer) -> bool: return loot.inventory.has_item(item))
+	if from.reduce(func(n: int, loot: LootContainer) -> int: return n + loot.inventory.get_item_count(item), 0) <= leave:
+		return false
+	from[0].inventory.remove_item(item, 1)
+	from[0].changed.emit()
+	return true
 
 
 # --- depositare ------------------------------------------------------------------------------------------------
@@ -230,6 +255,99 @@ static func collect(output: LootContainer, index: int, player: Node) -> int:
 		output._taken(item, kept, player)
 		output.changed.emit()
 	return moved + kept
+
+
+# --- in casa, un tocco per tutto --------------------------------------------------------------------------------
+
+## Pezzi pronti in tutte le stazioni, nell'orto e sulla catasta: il numero su «Ritira tutto».
+static func waiting(player: Node) -> int:
+	var total := 0
+	for station in stations(player):
+		for slot in station.output.inventory.slots:
+			total += slot.quantity
+	return total
+
+
+## «Ritira tutto»: i pezzi pronti nei bauli, poi nello zaino; quello che non ci sta resta dov'è. Restituisce oggetto → quanti.
+## Niente avviso per ogni casella: ne fa uno solo `collect_all_and_tell`.
+static func collect_all(player: Node) -> Dictionary[ItemData, int]:
+	var out: Dictionary[ItemData, int] = {}
+	for station in stations(player):
+		station.update()
+		var moved := false
+		for i in station.output.inventory.slots.size():
+			var slot := station.output.inventory.slots[i]
+			if slot.is_empty():
+				continue
+			var item := slot.item
+			var gone: int = slot.quantity - player.inventory.add_item(item, store(item, slot.quantity, player))
+			if gone <= 0:
+				continue
+			station.output.inventory.remove_from(i, gone)
+			out[item] = out.get(item, 0) + gone
+			moved = true
+			if station.counts_as_made:
+				GameEvents.produced.emit(item, gone)
+		if moved:
+			station.output.changed.emit()
+	return out
+
+
+## «Ritira tutto» col suo avviso: «32 Legno, 16 Bacche, 6 Assi», e quanti aspettano ancora. Restituisce i pezzi ritirati.
+static func collect_all_and_tell(player: Node) -> int:
+	var got := collect_all(player)
+	var items := got.keys()
+	items.sort_custom(func(a: ItemData, b: ItemData) -> bool: return got[a] > got[b])
+	var total := 0
+	var words := PackedStringArray()
+	for item: ItemData in items:
+		total += got[item]
+		if words.size() < 3:
+			words.append("%d %s" % [got[item], item.display_name])
+	if total > 0:
+		GameEvents.notice.emit(ICON, "Ritirato", ", ".join(words) + (" e altri %d" % (items.size() - 3) if items.size() > 3 else ""))
+	var left := waiting(player)
+	if left > 0:
+		GameEvents.notice.emit(ICON, "Magazzino pieno", "%d %s" % [left, "pezzo aspetta dov'è" if left == 1 else "pezzi aspettano dove sono"])
+	return total
+
+
+## Quante stazioni ferme possono riprendere l'ultima ricetta coi materiali dei bauli: «Rimetti al lavoro» si vede da due in su.
+static func to_restart(player: Node) -> int:
+	var here := stored(player)
+	return stations(player).filter(func(station: CraftingStation) -> bool: return _batches(station, here) > 0).size()
+
+
+## «Rimetti al lavoro»: ogni stazione ferma riprende l'ultima ricetta, riempita coi materiali dei bauli. Restituisce quante.
+static func restart_all(player: Node) -> int:
+	var done := 0
+	for station in stations(player):
+		var n := _batches(station, stored(player))
+		if n <= 0:
+			continue
+		var recipe := station.last
+		for item in recipe.ingredients:
+			var slot := station.material if item == station.above(recipe) else station.fuel_slot
+			var want := n * recipe.ingredients[item] - slot.quantity
+			if want > 0:
+				take_stored(item, station.put(item, want), player)
+		done += int(station.is_working())
+	return done
+
+
+## Prodotti dell'ultima ricetta che una stazione ferma farebbe con quello che ha già dentro e quello che c'è nei bauli.
+static func _batches(station: CraftingStation, here: Dictionary[ItemData, int]) -> int:
+	var recipe := station.last
+	if recipe == null or station.is_working() or not station.is_open(recipe) \
+			or not station.output.inventory.can_add(recipe.result, recipe.result_quantity):
+		return 0
+	var n := station.cap()
+	for item in recipe.ingredients:
+		var slot := station.material if item == station.above(recipe) else station.fuel_slot
+		if slot.item != null and slot.item != item:
+			return 0   # dentro c'è altro: non si tocca
+		n = mini(n, mini(station.cap(), slot.quantity + int(here.get(item, 0))) / recipe.ingredients[item])
+	return n
 
 
 # --- per la schermata ------------------------------------------------------------------------------------------

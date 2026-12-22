@@ -90,6 +90,8 @@ func _data() -> void:
 		var item: Resource = load("res://data/items/resources/" + file)
 		if _uses(item) < 1 and item.id != &"res_meat_wolf":   # la carne va al paiolo: ricette della cucina
 			unused.append(item.id)
+	for file in ResourceLoader.list_directory("res://data/plants/"):   # i semi vanno nell'orto
+		unused.erase(load("res://data/plants/" + file).seed_item.id)
 	_check(unused.is_empty(), "ogni materiale serve a qualcosa (%s)" % [unused])
 
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/build/build_woodcutter.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="i0"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="i1"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="i2"]
+[ext_resource type="Resource" path="res://data/items/tools/tool_axe_base.tres" id="i3"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("i0"): 8,
+ExtResource("i1"): 2,
+ExtResource("i2"): 4,
+ExtResource("i3"): 1
+})
+craft_time = 4.0
+category = 3
+order = 47

@@ -23,5 +23,7 @@ enum Kind { FLOOR, WALL, CHEST, STATION, DECOR }
 ## Stazioni: gradino della progressione (1 falegname, 2 fucina, 3 conceria, 4 telaio; docs/gameplay.md →
 ## «Progressione delle stazioni»): il livello del focolare che serve per costruirlo (Hearth.allows). 0 = nessuno.
 @export var unlock_tier := 0
+## Stazioni di cui se ne può avere più d'una: i gradini del focolare che ne danno una ([2, 5] = la seconda al 5). Vuoto = una sola.
+@export var more_at: Array[int] = []
 @export var toughness := 0.0            ## vita di un muro o di una porta, solo durante un assalto (RaidWalls): poi torna su da solo
 @export var comfort := 0                ## punti di comodità della casa: più ce n'è, più dura «Riposato» (docs/progression.md → «Il focolare»)

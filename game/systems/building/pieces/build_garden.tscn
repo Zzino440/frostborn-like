@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/homestead/garden.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.24, 0.17, 0.12, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.33, 0.27, 0.2, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.42, 0.31, 0.21, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="box0"]
+material = SubResource("mat0")
+size = Vector3(1.6, 0.1, 1.6)
+
+[sub_resource type="BoxMesh" id="box1"]
+material = SubResource("mat1")
+size = Vector3(0.62, 0.08, 0.62)
+
+[sub_resource type="BoxMesh" id="box2"]
+material = SubResource("mat1")
+size = Vector3(0.62, 0.08, 0.62)
+
+[sub_resource type="BoxMesh" id="box3"]
+material = SubResource("mat1")
+size = Vector3(0.62, 0.08, 0.62)
+
+[sub_resource type="BoxMesh" id="box4"]
+material = SubResource("mat1")
+size = Vector3(0.62, 0.08, 0.62)
+
+[sub_resource type="BoxMesh" id="box5"]
+material = SubResource("mat2")
+size = Vector3(1.7, 0.16, 0.1)
+
+[sub_resource type="BoxMesh" id="box6"]
+material = SubResource("mat2")
+size = Vector3(1.7, 0.16, 0.1)
+
+[sub_resource type="BoxMesh" id="box7"]
+material = SubResource("mat2")
+size = Vector3(0.1, 0.16, 1.5)
+
+[sub_resource type="BoxMesh" id="box8"]
+material = SubResource("mat2")
+size = Vector3(0.1, 0.16, 1.5)
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.7, 0.3, 1.7)
+
+[node name="Garden" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+station = &"garden"
+title = "Orto"
+output_size = 4
+kneel = true
+metadata/surface = &"wood"
+
+[node name="Look" type="Node3D" parent="."]
+
+[node name="Soil" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("box0")
+
+[node name="Furrow0" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.12, -0.38)
+mesh = SubResource("box1")
+
+[node name="Furrow1" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.12, -0.38)
+mesh = SubResource("box2")
+
+[node name="Furrow2" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.12, 0.38)
+mesh = SubResource("box3")
+
+[node name="Furrow3" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.12, 0.38)
+mesh = SubResource("box4")
+
+[node name="RailN" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.8)
+mesh = SubResource("box5")
+
+[node name="RailS" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.8)
+mesh = SubResource("box6")
+
+[node name="RailW" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.08, 0)
+mesh = SubResource("box7")
+
+[node name="RailE" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.08, 0)
+mesh = SubResource("box8")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("reach")
+disabled = true

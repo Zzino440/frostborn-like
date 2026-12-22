@@ -86,7 +86,8 @@ func take_to(index: int, player: Node, to: int) -> int:
 func _taken(item: ItemData, quantity: int, player: Node) -> void:
 	player.gathered.emit(item, quantity)
 	if get_parent() is CraftingStation:
-		GameEvents.produced.emit(item, quantity)
+		if (get_parent() as CraftingStation).counts_as_made:
+			GameEvents.produced.emit(item, quantity)
 	elif not keep and not own:
 		GameEvents.looted.emit(item, quantity)
 

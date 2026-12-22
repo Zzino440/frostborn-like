@@ -28,6 +28,7 @@ static var helped := {}
 @export var slot_cap := 20              ## pezzi al massimo nella casella del materiale e in quella della legna
 @export var big_cap := 0                ## come `slot_cap`, dal focolare 4 (banco e telaio: docs/balance.md → «Stazioni a gioco chiuso»); 0 = non cresce
 @export var output_size := 1            ## caselle d'uscita
+@export var kneel := false               ## roba bassa (orto): il PG si china ad aprirla invece di stare in piedi al piano
 @export var work_sound: AudioStream     ## lavoro mentre la stazione produce, a pannello aperto (null = niente)
 @export var work_beat := Vector2.ZERO   ## pausa a caso tra due colpi di `work_sound` (s)
 
@@ -35,6 +36,8 @@ var material := Inventory.Slot.new()    ## casella di sopra
 var fuel_slot := Inventory.Slot.new()   ## casella di sotto: legna o secondo ingrediente
 var started_at := 0.0                   ## ora (unix, s) d'inizio del prodotto in corso; 0 = ferma
 var output: LootContainer
+var last: RecipeData                    ## ultima ricetta fatta: «Rimetti al lavoro» la riprende (Supplies.restart_all); si salva
+var counts_as_made := true             ## ritirare vale come averlo fatto (Fama, prime volte, saga); no per quello che fanno gli altri (HomeWork)
 var _timer := Timer.new()
 
 const BIG_FROM := 4          ## gradino del focolare da cui vale `big_cap`
@@ -229,6 +232,8 @@ func is_working() -> bool:
 func update() -> void:
 	var was := started_at
 	var made := false
+	if can_work():
+		last = recipe()
 	var t := now()
 	if started_at > 0.0:
 		started_at = minf(started_at, t)   # salvato da una versione che non si accorgeva dell'orologio spostato indietro
@@ -270,15 +275,27 @@ func is_idle() -> bool:
 	return material.is_empty() and fuel_slot.is_empty() and output.is_empty()
 
 
+## Perché non si smantella finché non è vuota (`is_idle`).
+func removal_text() -> String:
+	return "Svuota la stazione"
+
+
+## Cosa torna smantellandola, oltre al suo costo (i semi dell'orto).
+func leftovers() -> Dictionary[ItemData, int]:
+	return {}
+
+
 ## Stato per il salvataggio (in `base.pieces[].data`): caselle [percorso, quantità], ora d'inizio, uscita.
 func to_save() -> Dictionary:
 	return {"material": _slot_save(material), "fuel": _slot_save(fuel_slot), "started_at": started_at,
-			"items": output.to_save()}
+			"items": output.to_save(), "last": last.resource_path if last else ""}
 
 
 func load_saved(data: Dictionary) -> void:
 	material = _slot_load(data.get("material"))
 	fuel_slot = _slot_load(data.get("fuel"))
+	var last_path := str(data.get("last", "")).simplify_path()
+	last = load(last_path) as RecipeData if last_path.begins_with("res://data/") and ResourceLoader.exists(last_path) else null
 	# Salvataggi con la coda di prima (fusioni pagate subito): gli ingredienti tornano nelle caselle.
 	for p in data.get("queue", []):
 		var path := str(p).simplify_path()

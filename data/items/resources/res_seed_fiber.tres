@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/resources/seed_fiber/res_seed_fiber_icon_v01.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"res_seed_fiber"
+display_name = "Semi di fibra"
+description = "Leggeri, volano via se apri la mano. Nell'orto crescono steli buoni per le funi."
+max_stack = 20
+icon = ExtResource("2")
+fame = 0
+found = "Ogni tanto, raccogliendo i ciuffi di fibre"

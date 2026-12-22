@@ -34,6 +34,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Risorsa | Prezzo | Da cosa |
 |---|---|---|
 | Legna, pietra | 4,5 s | nodi da 1 pezzo a colpo (pino base 4 colpi, secco 3, spezzato 2; calcare 4), vicini tra loro |
+| Semi di bacche e di fibra | 6 s | uno ogni quattro prese; uguale in `Worth.RAW` |
 | Ramo, sasso a terra | ~4 s | solo spostamento (stessi oggetti: legna e pietra) |
 | Minerale di ferro | 40 s | 1–2 giacimenti a visita in Pietraia (4 minerale l'uno: 4 colpi × 1, scelta dell'utente del 2026-12-18; erano 8 a 20 s), lupi |
 | Minerale di rame | 50 s (2026-12-22, era 25 provvisorio) | Gola rocciosa, col piccone di ferro: pochi giacimenti, orsi e predoni attorno |
