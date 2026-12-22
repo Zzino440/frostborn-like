@@ -15,6 +15,7 @@ const MATERIAL := 2000
 const FUEL := 2001
 const OUTPUT := 2002
 const STORE := 3000                    ## indici di «Nei bauli»: STORE + i
+const STORE_WIDTH := 432.0              ## larghezza della fila: con più di sei cose le caselle si stringono, mai a capo
 const STORE_PX := 68
 const FADED := 0.4                     ## zaino: oggetti che la stazione non prende
 const GHOST := 0.22                    ## casella vuota: icona di quello che ci va
@@ -269,6 +270,7 @@ func _show_stored() -> void:
 		_store[i].visible = i < _stored.size()
 		if i < _stored.size():
 			_store[i].show_item(_stored[i], here[_stored[i]], STORE + i == _selected)
+		_store[i].custom_minimum_size = Vector2.ONE * minf(STORE_PX, floorf((STORE_WIDTH + 4.0) / maxi(_stored.size(), 1)) - 4.0)
 	%Store.visible = not _stored.is_empty()
 
 

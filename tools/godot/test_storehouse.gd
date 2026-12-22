@@ -111,11 +111,13 @@ func _run() -> void:
 	_check(panel.visible and panel._stored.has(_wood) and not panel._stored.has(_stone) and panel.get_node("%Store").visible,
 			"«Nei bauli»: il legno sì, la pietra no")
 	var wood := _total(_wood)
+	var cap: int = bench.cap() if bench.has_method(&"cap") else bench.slot_cap   # 40 dal focolare 4 (docs/balance.md)
+	var load_in := mini(wood, cap)
 	var at: int = panel.STORE + panel._stored.find(_wood)
 	panel._tap(at)
 	panel._tap(at)
-	_check(bench.material.item == _wood and bench.material.quantity == 20 and _total(_wood) == wood - 20 and _player.inventory.get_item_count(_wood) == 0,
-			"doppio tocco: 20 legno dai bauli alla stazione, senza passare dallo zaino")
+	_check(bench.material.item == _wood and bench.material.quantity == load_in and _total(_wood) == wood - load_in and _player.inventory.get_item_count(_wood) == 0,
+			"doppio tocco: %d legno dai bauli alla stazione, senza passare dallo zaino" % load_in)
 	_fill_bag()
 	station_script.clock_offset += 100000.0
 	bench.update()
@@ -189,7 +191,7 @@ func _run() -> void:
 	_check(_total(axe) == 1, "zaino pieno: resta nel baule")
 	_player.inventory.clear()
 	_player.inventory.add_item(_wood, 48)
-	store._stash()
+	store.stash()
 	_check(_total(_wood) == 48 and _player.inventory.get_item_count(_wood) == 0, "Deposita dalla schermata")
 
 	# 6. Fuori dal recinto: niente

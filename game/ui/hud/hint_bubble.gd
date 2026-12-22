@@ -130,7 +130,7 @@ func _wanted(id: StringName) -> bool:
 
 func _can_make(recipe: RecipeData) -> bool:
 	return recipe.category == RecipeData.Category.TOOLS and recipe.station == &"" and recipe.level <= Progress.level \
-			and recipe.ingredients.keys().all(func(item: ItemData) -> bool: return _player.inventory.has_item(item, recipe.ingredients[item]))
+			and recipe.ingredients.keys().all(func(item: ItemData) -> bool: return Supplies.count(item, _player) >= recipe.ingredients[item])
 
 
 ## Fatto: non si mostra più. Vale anche se la riga non era ancora uscita (chi ha capito da solo non viene interrotto).

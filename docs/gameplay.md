@@ -359,10 +359,12 @@ I bauli della base valgono come un magazzino solo: non si passa più di baule in
 - **Solo da casa**: dentro il recinto o a un passo fuori (2 m, per le stazioni sul bordo). In zona conta quello che si ha addosso. Le caselle delle stazioni e i bauli delle rovine non sono magazzino.
 - **Costruzione**: pezzi e potenziamenti si pagano coi bauli; un arredo che sta in un baule si piazza da lì. Smantellando, quello che non entra nello zaino va nei bauli; se non c'è posto da nessuna parte non si smantella.
 - **Stazioni**: la fila «Nei bauli» mostra quello che la stazione prende; si carica senza passare dallo zaino. A zaino pieno il ritiro e il materiale ripreso vanno nei bauli.
-- **Deposita**: un tocco (nello Zaino aperto a casa e nel Magazzino) manda ai bauli **risorse e materiali**, prima sulle pile già iniziate, poi dove c'è posto, partendo dal baule che ha già quell'oggetto. Attrezzi, armi, vestiti, cibo, cure e arredi restano addosso. L'avviso dice quanti pezzi, e quanti non ci stavano. Mai in automatico: decide il giocatore.
+- **Deposita**: un tocco (sull'HUD quando si è a casa carichi, nello Zaino aperto a casa e nel Magazzino) manda ai bauli **risorse e materiali**, prima sulle pile già iniziate, poi dove c'è posto, partendo dal baule che ha già quell'oggetto. Attrezzi, armi, vestiti, cibo, cure e arredi restano addosso. L'avviso dice quanti pezzi, e quanti non ci stavano. Mai in automatico: decide il giocatore.
 - **Magazzino**: schermata con tutto quello che c'è nei bauli, per tipo (`Supplies.type_of`: Risorse, Lavorati = quello che nasce da una ricetta, Cibo e cure, Attrezzi e armi, Vestiti e zaini, Arredi) → `docs/ui.md` → «Magazzino». Riprendendo, si svuotano prima le pile piccole; degli attrezzi si prende il più intero.
 - **Non cambia**: 20 posti a baule, numero massimo dal focolare, bauli veri da aprire, riempire a mano e svuotare prima di smantellarli. Formato del salvataggio uguale.
-- Prova headless: `tools/godot/test_storehouse.gd` (`STOREHOUSE ok`).
+- **Venduto a zaino pieno**: l'argento va nei bauli; a terra solo se non c'è posto nemmeno lì.
+- **Tocchi** per «torno carico, deposito, carico il banco, ritiro le assi, costruisco un muro»: 11, contati dalla prova (1 per il deposito).
+- Prove headless: `tools/godot/test_storehouse.gd` (`STOREHOUSE ok`) e `test_storehouse_hard.gd` (`STOREHOUSE HARD ok`: mosse a caso con poco posto, usura, due stazioni, morte, salvataggio, giro intero coi tocchi veri).
 
 ## Mai bloccati nella base (scelta dell'utente del 2026-12-18)
 

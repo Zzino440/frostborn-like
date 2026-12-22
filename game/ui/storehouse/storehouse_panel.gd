@@ -24,7 +24,7 @@ func _ready() -> void:
 	super()
 	%Pile.pressed.connect(func() -> void: _take(_selected.max_stack))
 	%All.pressed.connect(func() -> void: _take(int(Supplies.stored(_player).get(_selected, 0))))
-	%Stash.pressed.connect(_stash)
+	%Stash.pressed.connect(stash)
 
 
 func _bound() -> void:
@@ -132,15 +132,15 @@ func _take(quantity: int) -> void:
 	var item := _selected
 	if not item:
 		return
-	if Supplies.fetch(item, quantity, _player) > 0:
-		_play(place_sounds.get(item.sound_family()))
-	else:
-		_play(reject_sound)
-		GameEvents.notice.emit(null, "Zaino pieno", "")
+	var asked := mini(quantity, int(Supplies.stored(_player).get(item, 0)))
+	var taken := Supplies.fetch(item, quantity, _player)
+	_play(place_sounds.get(item.sound_family()) if taken > 0 else reject_sound)
+	if taken < asked:
+		GameEvents.notice.emit(item.icon, "Zaino pieno", "%d %s nei bauli" % [asked - taken, "resta" if asked - taken == 1 else "restano"])
 	refresh()
 
 
-func _stash() -> void:
+func stash() -> void:
 	_play(place_sounds.get(ItemData.Sound.MATERIAL) if Supplies.stash_and_tell(_player) > 0 else reject_sound)
 	refresh()
 

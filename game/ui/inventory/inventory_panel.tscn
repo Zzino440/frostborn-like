@@ -108,7 +108,7 @@ theme_override_constants/separation = 12
 [node name="Storehouse" type="Button" parent="Panel/Content/Header/Home"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(170, 56)
+custom_minimum_size = Vector2(156, 56)
 layout_mode = 2
 size_flags_vertical = 4
 tooltip_text = "Tutto quello che c'è nei bauli"
@@ -122,7 +122,7 @@ script = ExtResource("roomy")
 [node name="Stash" type="Button" parent="Panel/Content/Header/Home"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(230, 56)
+custom_minimum_size = Vector2(206, 56)
 layout_mode = 2
 size_flags_vertical = 4
 tooltip_text = "Le risorse vanno nei bauli; attrezzi, armi, vestiti, cibo e cure restano addosso"

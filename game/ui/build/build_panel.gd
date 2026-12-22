@@ -359,7 +359,7 @@ func _show_stock() -> void:
 	var next := _plot.next_level(_target) if _target != null and not _piece else null
 	var piece := _piece if _piece and not _is_furniture(_piece) else next
 	var items: Array = piece.cost.keys() if piece else [WOOD]
-	var in_chests := 0
+	var in_chests := false
 	for item: ItemData in items:
 		_stock.add_child(_icon(item.icon, 32))
 		var amount := Label.new()
@@ -367,10 +367,10 @@ func _show_stock() -> void:
 		amount.theme_type_variation = &"NameLabel" if not piece or _count(item) >= piece.cost[item] else &"MissingLabel"
 		amount.add_theme_font_size_override(&"font_size", 24)
 		_stock.add_child(amount)
-		in_chests += int(_stored.get(item, 0))
-	if in_chests > 0:
+		in_chests = in_chests or _stored.has(item)
+	if in_chests:
 		var note := Label.new()
-		note.text = "  %d nei bauli" % in_chests
+		note.text = "  bauli compresi"   # i pezzi di materiali diversi sommati non direbbero niente
 		note.theme_type_variation = &"DimLabel"
 		_stock.add_child(note)
 

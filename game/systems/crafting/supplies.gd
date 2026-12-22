@@ -78,15 +78,22 @@ static func take(item: ItemData, quantity: int, player: Node) -> void:
 ## Toglie fino a `quantity` pezzi dai soli bauli (la stazione caricata dal magazzino).
 static func take_stored(item: ItemData, quantity: int, player: Node) -> void:
 	var left := quantity
-	for loot in chests(player):
+	var from := chests(player).filter(func(loot: LootContainer) -> bool: return loot.inventory.has_item(item))
+	if item.wears_out():   # il più consumato di tutti i bauli, non del primo che capita
+		for i in mini(left, from.reduce(func(n: int, loot: LootContainer) -> int: return n + loot.inventory.get_item_count(item), 0)):
+			var worst: LootContainer
+			for loot: LootContainer in from:
+				var slot := loot.inventory.most_worn(item)
+				if slot and (worst == null or slot.wear > worst.inventory.most_worn(item).wear):
+					worst = loot
+			worst.inventory.take_worn(item)
+			worst.changed.emit()
+		return
+	for loot: LootContainer in from:
 		var here := mini(left, loot.inventory.get_item_count(item))
 		if here <= 0:
-			continue
-		if item.wears_out():
-			for i in here:
-				loot.inventory.take_worn(item)
-		else:
-			loot.inventory.remove_item(item, here)
+			break
+		loot.inventory.remove_item(item, here)
 		loot.changed.emit()   # la base si salva
 		left -= here
 
@@ -117,8 +124,10 @@ static func store(item: ItemData, quantity: int, player: Node) -> int:
 
 
 ## Risorse e materiali: quello che «Deposita» manda ai bauli. Attrezzi, armi, vestiti, cibo, cure e arredi restano addosso.
+## Senza guardare le ricette (type_of): l'HUD lo chiede a ogni cambio dello zaino.
 static func is_supply(item: ItemData) -> bool:
-	return item != null and type_of(item) in [Type.RAW, Type.WORKED]
+	return item != null and item.kind == ItemData.Kind.RESOURCE and not item.can_wear() and item.bag_size == 0 \
+			and not item.can_use() and not item.is_furniture()
 
 
 ## «Deposita»: tutte le risorse dello zaino nei bauli. Restituisce x pezzi messi via, y pezzi che non ci stavano.

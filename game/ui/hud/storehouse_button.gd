@@ -1,18 +1,20 @@
 extends Button
-## Icona del Magazzino accanto a Crafting e Zaino: c'è solo a casa e con almeno un baule (docs/ui.md → «Magazzino»). Con lo zaino
-## quasi pieno il pallino dice quante caselle si libererebbero depositando. Tasto M.
+## Icona del Magazzino accanto a Crafting e Zaino: c'è solo a casa e con almeno un baule (docs/ui.md → «Magazzino»). Tasto M.
+## A chi rientra carico, sopra l'icona compare «Deposita»: un tocco e le risorse sono nei bauli, senza aprire niente.
 
 const EVERY := 0.4                      ## s fra uno sguardo e l'altro: il PG entra ed esce dal recinto camminando
-const FEW := 3                          ## caselle libere da cui si accende il pallino
+const FEW := 3                          ## caselle libere (o meno) da cui compare «Deposita»…
+const MANY := 5                         ## …o caselle di risorse addosso
 
 var _player: Node
-var _dot := AttentionDot.new(4.0)
 var _timer := Timer.new()
 
 
 func _ready() -> void:
-	add_child(_dot)
+	%StashNow.pressed.connect(func() -> void: owner.get_node(^"%StorehousePanel").stash())
 	pressed.connect(func() -> void:
+		if get_tree().has_group(&"overlay"):   # porta ad anelli, scelta fra i piani: i tasti sono di quella vista (Hud)
+			return
 		var panel: Control = owner.get_node(^"%StorehousePanel")
 		if panel.visible:                   # il tasto chiude anche
 			panel.hide()
@@ -42,4 +44,4 @@ func _look() -> void:
 	for slot: Inventory.Slot in _player.inventory.slots if visible else []:
 		free += int(slot.is_empty())
 		goes += int(Supplies.is_supply(slot.item))
-	_dot.count = goes if free <= FEW else 0
+	%StashNow.visible = goes > 0 and (free <= FEW or goes >= MANY)
