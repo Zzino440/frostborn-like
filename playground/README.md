@@ -7,6 +7,7 @@ Qui si provano asset e idee (texture, modelli, luci, prestazioni) **senza toccar
 - Il codice che il gioco userà (personaggio, camera, sistemi) va in `game/` anche se nasce per una prova: qui restano solo le scene di prova e i loro script di supporto.
 - Ogni prova in una sua cartella: `playground/<prova>/<prova>.tscn` (+ eventuali file suoi). Da buttare quando non serve più.
 - Il playground **non va nell'export**: nel preset "Android" (`export_presets.cfg`) `playground/*` è in *Resources → Filters to exclude*.
+- Da riga di comando (screenshot di Claude) si lancia con `tools/godot/godot_bg.sh` al posto dell'eseguibile di Godot: finestra sul secondo schermo, dietro alle altre, senza focus.
 - Si avvia senza cambiare la scena principale: apri la scena e premi **F6** (Esegui scena corrente).
 
 - Luce: `sandbox`, `model_review` e `character_viewer` usano la scena `game/world/ambience/ambience.tscn` del gioco; **L** cambia versione di luce, `--light=N` da riga di comando; **G** fa una raffica di vento di prova.

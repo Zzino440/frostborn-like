@@ -1,0 +1,9 @@
+; Creato da tools/godot/godot_bg.sh per la durata di un lancio, poi tolto. Secondo schermo: a destra del principale (2560×1440).
+[display]
+window/size/initial_position_type=0
+window/size/initial_position=Vector2i(2640, 80)
+window/size/no_focus=true
+window/size/mode=1
+
+[autoload]
+BackgroundWindow="*res://tools/godot/background/background_window.gd"

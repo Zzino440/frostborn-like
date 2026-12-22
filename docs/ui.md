@@ -4,7 +4,7 @@
 
 - Landscape 1280×720 (stretch `canvas_items`/`expand`), solo touch sul telefono.
 - Canvas di lavoro (nell'account attuale): https://claude.ai/artifact/VDis2HfnVbG8ZcedQuNrYr — riga 1 wireframe in grigio (HUD, inventario, crafting, cliccabili), riga 2 i quattro kit, riga 3 le bozze a colori nel kit D (HUD di esplorazione, inventario, crafting, impostazioni) (dal 2026-12-12 con la cornice nordica, come il gioco). Originale dei wireframe (altro account): https://claude.ai/artifact/XzJ7kDGRks8oqULpgkrkLW.
-- Screenshot di un pannello dal gioco vero (per confrontarlo col canvas): `Godot_Game_Engine_4.7.2_console.exe --path . --resolution 1608x720 --script tools/godot/ui_shot.gd -- <NomeNodoPannello> <out.png>` (carica `main.tscn`, mostra il nodo e salva dopo ~5 s).
+- Screenshot di un pannello dal gioco vero (per confrontarlo col canvas): `tools/godot/godot_bg.sh --path . --resolution 1608x720 --script tools/godot/ui_shot.gd -- <NomeNodoPannello> <out.png>` (carica `main.tscn`, mostra il nodo e salva dopo ~5 s).
 - Dagli esempi di riferimento prendiamo le **convenzioni del genere** (dove stanno i comandi); cornici, icone, palette e font sono nostri e verranno dal kit UI in `art/style-guide.md`.
 
 ## Decisioni
