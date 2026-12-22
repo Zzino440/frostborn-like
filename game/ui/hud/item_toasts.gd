@@ -72,6 +72,7 @@ func _show_row(items: Array, quantities: Dictionary[ItemData, int]) -> void:
 	var row := toast.amount.get_parent()
 	row.get_child(0).hide()
 	(row as BoxContainer).add_theme_constant_override(&"separation", 6)
+	(row.get_parent() as BoxContainer).add_theme_constant_override(&"separation", 3)
 	add_child(toast)
 	for item: ItemData in items.slice(0, ROW):
 		var slot := _slot()

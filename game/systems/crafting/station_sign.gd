@@ -3,7 +3,7 @@ extends Node3D
 ## CraftingStation. Si aggiorna quando lei cambia, mai a ogni fotogramma. Le stazioni senza un fuoco loro (banco, conceria,
 ## telaio) hanno qui anche il suono di quando finiscono: fucina e paiolo tintinnano già (forge_fire.gd).
 
-const ABOVE := 0.62                    ## sopra la cima della stazione (m)
+const ABOVE := 0.7                    ## sopra la cima della stazione (m)
 const HOPS := 4
 
 var _shown: ItemData
@@ -41,7 +41,7 @@ func _show() -> void:
 	visible = item != null
 	if item:
 		$Icon.texture = item.icon
-		$Icon.pixel_size = 0.46 / item.icon.get_width() if item.icon else 0.002
+		$Icon.pixel_size = 0.6 / item.icon.get_width() if item.icon else 0.002
 		$Count.text = "×%d" % quantity
 		if more:
 			_pop()

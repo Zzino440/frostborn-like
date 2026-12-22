@@ -71,6 +71,7 @@ func _show_icons(icons: Array) -> void:
 		%Icons.remove_child(old)
 		old.queue_free()
 	%Icons.visible = not icons.is_empty()
+	$Lines.add_theme_constant_override(&"separation", 8 if icons else 0)
 	for i in mini(icons.size(), ICONS):
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = Vector2(ICON_PX, ICON_PX)

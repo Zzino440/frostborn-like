@@ -1,7 +1,7 @@
 extends PanelContainer
 ## Scheda del ritorno (docs/ui.md → «Scheda del ritorno»): rientrando nella base dopo un viaggio dice cosa si è portato a casa
 ## (i pezzi migliori, la Fama, i nemici, i sigilli) e, al massimo tre righe da toccare, cosa si può fare adesso: una stazione
-## da svuotare, un pezzo migliore di quello che si ha addosso, il focolare da alzare. Resta HOLD s, un tocco la chiude.
+## da svuotare, un pezzo migliore di quello che si ha addosso, il focolare da alzare. Resta HOLD s; un tocco o un colpo preso la chiudono.
 ## Il viaggio comincia al primo luogo fuori dalla base e somma anche più terre di fila; «Torna» dalla mappa del mondo non lo
 ## tocca. Viaggio vuoto = niente scheda; dopo una morte parla solo la schermata della morte. Aprendo il gioco nella base con
 ## qualcosa di pronto, la stessa scheda («Mentre eri via») con le sole stazioni.
@@ -47,6 +47,7 @@ func _ready() -> void:
 func bind(player: Node) -> void:
 	_player = player
 	_seals_had = _seal_count()
+	player.health.damaged.connect(func(_amount: float, _from: Vector3) -> void: close())   # c'è altro da guardare
 	GameEvents.gathered.connect(_on_found)
 	GameEvents.looted.connect(_on_found)
 	GameEvents.enemy_killed.connect(func(_data: Resource, _enemy: Node3D) -> void: kills += int(_away))
@@ -219,7 +220,7 @@ func _add_deed(text: String) -> void:
 func _line(line: Dictionary) -> Button:
 	var button := RoomyButton.new()
 	button.theme_type_variation = &"SecondaryButton"
-	button.custom_minimum_size.y = 50.0
+	button.custom_minimum_size.y = 44.0
 	button.focus_mode = Control.FOCUS_NONE
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

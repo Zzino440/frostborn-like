@@ -21,7 +21,7 @@ script = ExtResource("1")
 
 [node name="Disc" type="Sprite3D" parent="."]
 visibility_range_end = 20.0
-pixel_size = 0.0048
+pixel_size = 0.0064
 billboard = 1
 no_depth_test = true
 render_priority = 3
@@ -35,8 +35,8 @@ render_priority = 4
 
 [node name="Count" type="Label3D" parent="."]
 visibility_range_end = 20.0
-pixel_size = 0.0036
-offset = Vector2(56, -52)
+pixel_size = 0.0062
+offset = Vector2(52, -46)
 billboard = 1
 no_depth_test = true
 render_priority = 6

@@ -209,6 +209,12 @@ func _trip() -> void:
 	_card.get_node("%Lines").get_child(0).pressed.emit()
 	await _wait(0.6)
 	_check(not _card.visible, "un tocco la chiude")
+	_card._opened = false
+	_events.place_entered.emit(base)
+	await _until(func() -> bool: return _card.visible)
+	_player.health.damaged.emit(1.0, Vector3.ZERO)
+	await _wait(0.6)
+	_check(not _card.visible, "e anche un colpo preso")
 	# Un pezzo migliore che si può fare: la riga porta alla ricetta
 	_progress._load({"level": 8})
 	root.get_node("Hearth").level = 3
