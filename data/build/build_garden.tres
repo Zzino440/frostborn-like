@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/systems/building/build_piece_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/systems/building/pieces/build_garden.tscn" id="2"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/herbs_bundle.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_garden_icon_v01.png" id="3"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="5"]
 [ext_resource type="Resource" path="res://data/items/build/build_garden.tres" id="7"]
 

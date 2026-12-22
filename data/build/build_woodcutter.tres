@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/systems/building/build_piece_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/systems/building/pieces/build_woodcutter.tscn" id="2"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wood_cabin.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_woodcutter_icon_v01.png" id="3"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="5"]
 [ext_resource type="Resource" path="res://data/items/build/build_woodcutter.tres" id="7"]
 

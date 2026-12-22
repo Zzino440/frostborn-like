@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/tannery/build_tannery_base_icon_v01.png" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/cooking_pot.svg" id="i1"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i2"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wood_cabin.svg" id="h0"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_woodcutter_icon_v01.png" id="h0"]
 
 [resource]
 script = ExtResource("1")

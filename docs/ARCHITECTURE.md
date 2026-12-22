@@ -56,8 +56,8 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | Focolare, riposo, comodità | [gameplay.md](gameplay.md) → «Focolare nella base» | `game/systems/hearth/` | sette gradini, fatto |
 | Tumuli e cripte | [dungeon.md](dungeon.md) | `game/world/barrow/`, `game/world/crypt/` | quattro re, tumulo senza fondo, cripte con dodici morti: fatti |
 | Assalto alla casa | [gameplay.md](gameplay.md) → «Assalto» | `game/systems/raid/` | sette livelli fatti, da tarare |
-| Gente al focolare e scambi | [folk.md](folk.md) | `game/systems/folk/`, `game/world/folk/` | quattro persone fatte |
-| La casa che lavora (orto, taglialegna) | [gameplay.md](gameplay.md) | `game/systems/homestead/` | regole, dati e quattro pezzi con segnaposto; mancano aspetto, schermate e Bersi |
+| Gente al focolare e scambi | [folk.md](folk.md) | `game/systems/folk/`, `game/world/folk/` | cinque persone fatte |
+| La casa che lavora (orto, taglialegna) | [gameplay.md](gameplay.md) | `game/systems/homestead/`, `game/world/homestead/`, `game/ui/homestead/` | tappa 1 fatta: regole, quattro pezzi, Bersi e schermate; prove headless passate, da provare con F5 |
 | Combattimento: schivata, galdr, mosse | [combat.md](combat.md) | `game/systems/combat/` | fatto |
 | Schermata iniziale | [ui.md](ui.md) | `game/main/title/` | scena principale, titolo provvisorio |
 | Asset (concept, modelli, texture) | `art/README.md`, `art/style-guide.md`, `art/catalog.md` | `assets/` | pipeline attiva |
