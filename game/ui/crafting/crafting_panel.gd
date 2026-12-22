@@ -71,7 +71,7 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed, CONNECT_DEFERRED)
 	set_process(false)
 	for category in [-1] + RecipeData.Category.values():
-		var tab := Button.new()
+		var tab := RoomyButton.new()
 		tab.text = "Tutto" if category < 0 else RecipeData.CATEGORY_NAMES[category]
 		tab.custom_minimum_size = Vector2(76, 52)
 		tab.focus_mode = Control.FOCUS_NONE

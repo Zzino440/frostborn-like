@@ -10,6 +10,7 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_place.tres" id="snd_metal_place"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
+[ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
 
 [sub_resource type="StyleBoxLine" id="bronze_line"]
 color = Color(0.788, 0.671, 0.455, 0.35)
@@ -121,6 +122,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"ChoiceButton"
 text = "Ordina"
+script = ExtResource("roomy")
 
 [node name="BagGrid" type="GridContainer" parent="Panel/Content/Body/Bag"]
 unique_name_in_owner = true
@@ -149,6 +151,7 @@ tooltip_text = "Solo le cose che nel baule ci sono già"
 focus_mode = 0
 theme_type_variation = &"AccentButton"
 text = "Deposita uguali"
+script = ExtResource("roomy")
 
 [node name="PutAll" type="Button" parent="Panel/Content/Body/Bag/PutRow"]
 unique_name_in_owner = true
@@ -158,6 +161,7 @@ size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 text = "Deposita tutto"
+script = ExtResource("roomy")
 
 [node name="Separator" type="VSeparator" parent="Panel/Content/Body"]
 layout_mode = 2
@@ -195,6 +199,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"ChoiceButton"
 text = "Ordina"
+script = ExtResource("roomy")
 
 [node name="LootGrid" type="GridContainer" parent="Panel/Content/Body/Loot"]
 unique_name_in_owner = true
@@ -223,6 +228,7 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"AccentButton"
 text = "Prendi tutto"
+script = ExtResource("roomy")
 
 [node name="CloseStrip" type="PanelContainer" parent="."]
 layout_mode = 1

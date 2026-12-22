@@ -10,7 +10,7 @@ var _branches: Array[RuneBranch] = []
 var _cards: Array[RuneCard] = []
 var _picked: Array[RuneData] = [null, null, null]   ## toccata nella fila (null = la prossima)
 var _status := Label.new()
-var _forget := Button.new()
+var _forget := RoomyButton.new()
 
 
 func _ready() -> void:

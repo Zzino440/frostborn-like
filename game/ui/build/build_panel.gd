@@ -102,7 +102,7 @@ func _build_ui() -> void:
 	rail_pad.custom_minimum_size.y = 12
 	rail.add_child(rail_pad)
 	for i in TAB_TITLES.size():
-		var tab := Button.new()
+		var tab := RoomyButton.new()
 		tab.custom_minimum_size = Vector2(52, 52)
 		tab.focus_mode = Control.FOCUS_NONE
 		tab.icon = [STRUCTURES_ICON, FURNITURE_ICON][i]
@@ -132,7 +132,6 @@ func _build_ui() -> void:
 	_empty = Label.new()
 	_empty.text = "Crea banco, fucina, bauli e arredi dal Crafting: li trovi qui"
 	_empty.theme_type_variation = &"DimLabel"
-	_empty.add_theme_font_size_override(&"font_size", 17)
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_empty.custom_minimum_size.x = 110
@@ -201,7 +200,7 @@ func _build_ui() -> void:
 	keep.custom_minimum_size = Vector2(48, 48)
 	keep.pressed.connect(_set_target.bind(null))
 	_remove.add_child(keep)
-	_remove_button = Button.new()
+	_remove_button = RoomyButton.new()
 	_remove_button.theme_type_variation = &"AccentButton"
 	_remove_button.focus_mode = Control.FOCUS_NONE
 	_remove_button.custom_minimum_size = Vector2(0, 48)
@@ -210,7 +209,7 @@ func _build_ui() -> void:
 	_remove_button.add_theme_constant_override(&"icon_max_width", 24)
 	_remove_button.pressed.connect(_on_remove)
 	_remove.add_child(_remove_button)
-	_upgrade_button = Button.new()
+	_upgrade_button = RoomyButton.new()
 	_upgrade_button.theme_type_variation = &"AccentButton"
 	_upgrade_button.focus_mode = Control.FOCUS_NONE
 	_upgrade_button.custom_minimum_size = Vector2(0, 48)
@@ -256,7 +255,6 @@ func _make_slots() -> void:
 		var label := Label.new()
 		label.text = piece.display_name
 		label.theme_type_variation = &"DimLabel"
-		label.add_theme_font_size_override(&"font_size", 18)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.custom_minimum_size.x = 88
@@ -279,7 +277,7 @@ func _icon(texture: Texture2D, side: int) -> TextureRect:
 
 
 func _icon_button(texture: Texture2D, tip: String) -> Button:
-	var button := Button.new()
+	var button := RoomyButton.new()
 	button.theme_type_variation = &"IconButton"
 	button.icon = texture
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -326,11 +326,15 @@ func _play_open_close() -> void:
 
 ## Una casella per ogni casella dello zaino; chiamata anche quando uno zaino lo allarga.
 func _add_bag_slots() -> void:
-	for i in range(_bag.size(), _player.inventory.slots.size()):
+	var count: int = _player.inventory.slots.size()
+	for i in range(_bag.size(), count):
 		var slot := ItemSlot.new()
-		slot.custom_minimum_size = Vector2(80, 80)
 		slot.pressed.connect(_tap.bind(BAG + i))
 		slot.drag_index = BAG + i
 		slot.item_dropped.connect(func(from: int): _drop_on_bag(Vector2.ZERO, from))
 		%BagGrid.add_child(slot)
 		_bag.append(slot)
+	# Come nel pannello Bottino: sei righe da 80 px stanno nello schermo, con uno zaino più grande una colonna in più.
+	%BagGrid.columns = 5 if count <= 30 else 6
+	for slot in _bag:
+		slot.custom_minimum_size = Vector2.ONE * (80 if count <= 30 else 72)
