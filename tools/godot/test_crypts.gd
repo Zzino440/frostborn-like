@@ -207,17 +207,19 @@ func _whole_run() -> void:
 		var room = crypt.rooms[i]
 		await _go(room.global_position)
 		await _frames(4)
+		_check(not crypt.rooms[i + 1].visible and not crypt.rooms[i + 1].present, "oltre la porta chiusa non c'è niente")
 		for enemy in room.enemies:
 			enemy.health.damage(100000.0)
 		if not room.spot("1").is_empty():
 			await _solve(crypt, room, i)
 		await _seconds(3.0)
-		_check(crypt.here == i and crypt._way_open(i), "stanza %d (%s): passata" % [i, room.name])
+		await _open(crypt.doors[i])
+		_check(crypt.here == i and crypt._way_open(i) and crypt.rooms[i + 1].visible, "stanza %d (%s): passata" % [i, room.name])
 		await _go(room.to_global(room.at(room.exit_cell)))
 	var vault = crypt.vault
 	await _go(vault.global_position + Vector3(0, 0, -0.4))
 	await _frames(6)
-	_check(not crypt.gates[-1].is_open and crypt.gates.size() == crypt.rooms.size() - 1, "la grata si chiude alle spalle")
+	_check(not crypt._grate.is_open and crypt.doors.size() == crypt.rooms.size() - 1, "la grata si chiude alle spalle")
 	await _go(vault.global_position + Vector3(0, 0, -5.0))
 	await _seconds(7.0)
 	_check(vault.dead.is_up() and vault.dead.bodies[0].visible, "il morto si alza: %s" % vault.dead.who.title)
@@ -232,7 +234,9 @@ func _whole_run() -> void:
 	_check(_log.seen_at(_main.place) == 2, "la mappa del mondo sa che è vuota")
 	var chests: Array = vault.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n.has_method(&"open_lid"))
 	_check(chests.size() == 1 and vault.loot.size() >= 3, "il suo baule sale dal pavimento: %s" % ", ".join(vault.loot.keys().map(func(item: Resource) -> String: return "%s ×%d" % [item.display_name, vault.loot[item]])))
-	_check(crypt.gates[-1].is_open, "la grata dietro si riapre")
+	_check(crypt._grate.is_open, "la grata dietro si riapre")
+	await _open(vault.door)
+	_check(vault.door.is_open, "la porta in fondo si apre")
 	await _go(vault.to_global(vault.at(vault.exit_cell)))
 	await _go(vault.to_global(vault.way_out))
 	await _seconds(2.5)
@@ -247,7 +251,7 @@ func _solve(crypt: Node, room: Node, i: int) -> void:
 	for a in 3:
 		for b in 3:
 			for c in 3:
-				if crypt.gates[i].is_open:
+				if crypt.doors[i].state != 0:
 					return
 				for k in 3:
 					stones[k].shown = [a, b, c][k]
@@ -363,6 +367,14 @@ func _dying_inside() -> void:
 
 
 # --- robot --------------------------------------------------------------------------------------------------------------------------
+
+## Davanti alla porta, col pulsante.
+func _open(door: Node3D) -> void:
+	await _go(door.to_global(Vector3(0.0, 0.0, 1.2)))
+	_player.choose_container(door.get_node(^"Loot"))
+	_player.gather()
+	await _seconds(3.0)
+
 
 func _go(at: Vector3) -> void:
 	_player.global_position = at + Vector3.UP * 0.15

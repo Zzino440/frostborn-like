@@ -58,6 +58,7 @@ var _count := {deaths = 0, kills = 0, visits = {}, stuck = 0, hits = 0, damage =
 var _place_sources := {}         ## id del luogo → { id oggetto: [famiglia, gradino] }
 var _places: Array = []
 var _last_visit := {}
+var _tries := 0                        ## attese davanti a una porta che non si sblocca
 var _avoid: Array[Node] = []     ## cose a cui non è riuscito ad arrivare in questa visita
 var _started_ms := 0
 var _station_script: GDScript
@@ -362,25 +363,58 @@ func _barrow() -> void:
 			await physics_frame
 			continue
 		var chest := _nearest_of(room.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool:
-			return n.has_node(^"Loot") and n not in _avoid and n.is_visible_in_tree()))
+			return n.has_node(^"Loot") and not &"verb" in n.get_node(^"Loot") and n not in _avoid and n.is_visible_in_tree()))
 		if chest and not _bag_full():
 			if await _walk_room(room, chest.global_position, 1.7):
 				await _take(chest)
 			_avoid.append(chest)
 			continue
-		if not map._way_open(i) and not opened.has(i):
-			opened[i] = true
-			if room.ring_door:           # tre segni da ricordare: mezzo minuto
-				await _walk_room(room, map.ring_door.global_position, 2.4)
-				await _wait(25.0)
-				map.ring_door._solve()
-				await _wait(4.5)
-			else:                        # i pilastri da girare
-				await _wait(25.0)
-				if not map.gates[i].is_open:
-					map._open_gate(i)
-				await _wait(3.0)
+		if room.side and room.side.door.is_shut and not opened.has(room.side):
+			opened[room.side] = true         # non si sa cosa c'è: una volta su due, e solo se sta bene
+			if _player.health.health > _player.health.limit() * 0.6 and _rng.randf() < 0.5 and await _open_door(room, room.side.door):
+				_note("apre una cameretta in %s: %s" % [room.name, room.side.Kind.keys()[room.side.kind]])
+				await _wait(1.6)
 			continue
+		if room.side and room.side.door.is_open and _player.health.health < _player.health.limit() * 0.8:
+			var stone := _nearest_of(room.side.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool:
+				return n.has_node(^"Loot") and n != room.side.door and &"verb" in n.get_node(^"Loot") and n.get_node(^"Loot").active and n not in _avoid))
+			if stone:                        # la lastra che cura
+				_avoid.append(stone)
+				if await _walk_room(room, stone.global_position, 1.3):
+					_player.choose_container(stone.get_node(^"Loot"))
+					_player.gather()
+					await _wait(1.5)
+				continue
+		if not map._way_open(i):
+			if room.ring_door:               # tre segni da ricordare: mezzo minuto
+				if not opened.has(i):
+					opened[i] = true
+					await _walk_room(room, map.ring_door.global_position, 2.4)
+					await _wait(25.0)
+					map.ring_door._solve()
+					await _wait(4.5)
+					continue
+			elif not room.solved:            # i pilastri da girare
+				await _wait(25.0)
+				room.solved = true
+				map._try_unbar(i)
+				continue
+			elif map.doors[i].state == 0 and _tries < 12:
+				_tries += 1                  # la sbarra si sta ritirando, o c'è ancora qualcuno che non si vede
+				await _wait(1.0)
+				continue
+			elif await _open_door(room, map.doors[i]):
+				_tries = 0
+				await _wait(0.4)
+				continue
+			elif _threat() or _player.dead:
+				continue
+			else:
+				_count.stuck += 1
+				_note("la porta di %s non si apre (%s, vivi %d)" % [room.name, map.doors[i].State.keys()[map.doors[i].state], room.alive()])
+				map.doors[i].open(true)
+				_tries = 0
+				continue
 		if not await _walk_room(room, map.rooms[i + 1].global_position + Vector3(0.0, 0.0, -1.4), 0.7) and map.here == i and not _threat():
 			_count.stuck += 1
 			_player.global_position = map.rooms[i + 1].global_position + Vector3(0.0, 0.1, -1.2)   # incastrato: lo dice il riassunto
@@ -397,6 +431,16 @@ func _barrow() -> void:
 		_clock += UI_SECONDS.travel
 		_main.go_home()
 		await _loaded()
+
+
+## Apre una porta come chiunque: ci va davanti e tocca il pulsante.
+func _open_door(room: Node3D, door: Node3D) -> bool:
+	if not await _walk_room(room, door.to_global(Vector3(0.0, 0.0, 1.2)), 0.6):
+		return false
+	_player.choose_container(door.get_node(^"Loot"))
+	_player.gather()
+	await _until(func() -> bool: return not is_instance_valid(door) or door.is_open or _player.dead, 5.0)
+	return is_instance_valid(door) and door.is_open
 
 
 func _king(map: Node) -> void:
@@ -427,6 +471,8 @@ func _walk_room(room: Node3D, at: Vector3, stop: float) -> bool:
 	var blocks := "PplBDCt123"
 	if room.secret and not room.secret._broken:
 		blocks += "H"                    # il muro crepato, finché non si sfonda
+	if room.side and not room.side.door.is_open:
+		blocks += "G"                    # la cameretta, finché è chiusa
 	var cell_of := func(where: Vector3) -> Vector2i:
 		var p: Vector3 = room.to_local(where) / float(room.CELL)
 		return Vector2i(roundi(p.x), roundi(p.z))
