@@ -37,7 +37,7 @@ func _run() -> void:
 	await _start()
 	var events: GDScript = load("res://game/systems/events/game_events.gd") if ResourceLoader.exists("res://game/systems/events/game_events.gd") else null
 	if events:
-		events.announced.connect(func(title: String, _text: String) -> void: _announced.append(title))
+		events.announced_with.connect(func(title: String, _text: String, _icons: Array) -> void: _announced.append(title))
 
 	# 1. Partita nuova: spento, mani vuote, il necessario a pochi passi
 	var body: Node3D = get_first_node_in_group(&"hearth")

@@ -40,6 +40,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/hud/boss_bar.tscn" id="boss_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/announcer.tscn" id="announcer"]
 [ext_resource type="Script" path="res://game/ui/hud/hint_bubble.gd" id="hint_bubble"]
+[ext_resource type="PackedScene" path="res://game/ui/hud/homecoming.tscn" id="homecoming"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -385,6 +386,10 @@ script = ExtResource("hint_bubble")
 layout_mode = 2
 theme_type_variation = &"NameLabel"
 theme_override_font_sizes/font_size = 20
+
+[node name="Homecoming" parent="Root/Play" instance=ExtResource("homecoming")]
+unique_name_in_owner = true
+layout_mode = 1
 
 [node name="TargetBar" type="VBoxContainer" parent="Root"]
 unique_name_in_owner = true

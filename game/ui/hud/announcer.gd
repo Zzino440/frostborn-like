@@ -1,24 +1,31 @@
 extends Control
-## Annuncio grande in alto al centro (GameEvents.announced): nuovo livello, stagione, capitolo della saga, luogo scoperto.
+## Annuncio grande in alto al centro (GameEvents.announced; con le caselle di quello che si apre, `announced_with`): nuovo livello, stagione, capitolo della saga, luogo scoperto.
 ## Uno alla volta, gli altri in coda; aspetta che finisca il caricamento e che i pannelli siano chiusi. Non prende tocchi.
 ## Sta in alto, sopra la testa del PG (che è al centro), subito sotto le notifiche e la barra del re o del fuoco se ci sono.
 
 const HOLD := 2.2
+const HOLD_ICONS := 3.4                 ## con le caselle c'è di più da guardare
+const ICONS := 5                        ## caselle al massimo
+const ICON_PX := 56.0
+const POP_EVERY := 0.08                 ## fra una casella e la dopo
 const FADE := 0.35
 const TOP := 96.0                       ## con al massimo una notifica
 const GAP := 10.0
 
-var _queue: Array[Array] = []           ## [titolo, testo]
+var _queue: Array[Array] = []           ## [titolo, testo, caselle]
 var _showing := false
 
 
 @onready var _above: Array[Control] = [get_node_or_null(^"../ItemToasts"), get_node_or_null(^"../Play/BossBar"),
-		get_node_or_null(^"../Play/RaidBar")]
+		get_node_or_null(^"../Play/RaidBar"), get_node_or_null(^"../Play/Homecoming")]
 
 
 func _ready() -> void:
 	GameEvents.announced.connect(func(title: String, text: String) -> void:
-		_queue.append([title, text])
+		_queue.append([title, text, []])
+		_next.call_deferred())
+	GameEvents.announced_with.connect(func(title: String, text: String, icons: Array) -> void:
+		_queue.append([title, text, icons])
 		_next.call_deferred())
 	if _above[0]:
 		_above[0].resized.connect(_make_room)
@@ -44,17 +51,40 @@ func _next() -> void:
 	%Title.text = words[0]
 	%Text.text = words[1]
 	%Text.visible = words[1] != ""
+	_show_icons(words[2])
 	_make_room()
 	pivot_offset = size * 0.5
 	scale = Vector2(0.94, 0.94)
 	var tween := create_tween()
 	tween.set_parallel().tween_property(self, ^"modulate:a", 1.0, FADE)
 	tween.tween_property(self, ^"scale", Vector2.ONE, FADE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.chain().tween_interval(HOLD)
+	tween.chain().tween_interval(HOLD_ICONS if words[2] else HOLD)
 	tween.chain().tween_property(self, ^"modulate:a", 0.0, FADE)
 	await tween.finished
 	_showing = false
 	_next()
+
+
+## La fila di caselle: saltano fuori una dopo l'altra. La fascia si allunga quanto serve.
+func _show_icons(icons: Array) -> void:
+	for old in %Icons.get_children():
+		%Icons.remove_child(old)
+		old.queue_free()
+	%Icons.visible = not icons.is_empty()
+	for i in mini(icons.size(), ICONS):
+		var slot := ItemSlot.new()
+		slot.custom_minimum_size = Vector2(ICON_PX, ICON_PX)
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.pivot_offset = Vector2(ICON_PX, ICON_PX) * 0.5
+		%Icons.add_child(slot)
+		slot.show_item(icons[i] as ItemData, 1, false)
+		if icons[i] is Texture2D:
+			slot.icon = icons[i]
+		slot.scale = Vector2.ZERO
+		var pop := slot.create_tween()
+		pop.tween_interval(FADE * 0.6 + POP_EVERY * i)
+		pop.tween_property(slot, ^"scale", Vector2.ONE, 0.26).from(Vector2.ZERO).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	size.y = maxf(100.0, $Lines.get_combined_minimum_size().y + 20.0)
 
 
 func _loading() -> bool:

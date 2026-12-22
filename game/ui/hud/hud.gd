@@ -16,12 +16,14 @@ extends CanvasLayer
 ## Minimappa in alto a destra (game/ui/minimap/), Impostazioni alla sua sinistra, Costruisci sotto.
 
 const HAND_ICON := preload("res://assets/third_party/game_icons/hand_pinch.svg")  ## raccolta a mano (rami, sassi)
+const READY_PAUSE := 10000                ## ms: una stazione che finisce di nuovo entro questi non dà un altro avviso
 const PANEL_KEYS := {KEY_K: &"HeroPanel", KEY_J: &"SagaPanel"}
 
 var _player: Node
 const WEAR_DIR := "res://data/items/wear/"
 var _warmed := false   ## warm_up già fatto in questa sessione
 var _worn_told := {}   ## oggetti per cui l'avviso «Quasi rotto» è già uscito
+var _ready_told := {}  ## stazione → quando (ms) si è detto che ha finito
 var _can_build := false   ## questa mappa ha il recinto: altrove il pulsante Costruisci non c'è
 var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_update_freeze)
 
@@ -57,6 +59,7 @@ func _ready() -> void:
 	%Hero.pressed.connect(open_panel.bind(&"HeroPanel"))
 	%Saga.pressed.connect(open_panel.bind(&"SagaPanel"))
 	GameEvents.notice.connect(%ItemToasts.show_message)
+	GameEvents.station_ready.connect(_on_station_ready)
 	for panel in _screens:
 		panel.visibility_changed.connect(_update_freeze, CONNECT_DEFERRED)
 
@@ -134,7 +137,7 @@ func bind(player: Node) -> void:
 	player.item_broken.connect(func(item: ItemData): %ItemToasts.show_notice(item, "Rotto", item.display_name))
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	_crafting.count_on(%Crafting)
-	player.gathered.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Raccolto", true))
+	player.gathered.connect(%ItemToasts.collect)
 	player.tool_too_weak.connect(func(tool: ItemData): %ItemToasts.show_notice(tool, "Troppo duro",
 			"Serve un'accetta migliore" if tool.tool_family == ItemData.ToolFamily.AXE else "Serve un piccone migliore"))
 	_refresh()
@@ -353,6 +356,18 @@ func _on_build_toggled() -> void:
 	if _player:
 		_player.frozen = on
 		release_controls()
+
+
+## Una stazione della base ha finito: un avviso solo, e se riprende e finisce di nuovo entro READY_PAUSE si aggiorna quello.
+## Davanti al suo pannello niente: lì si vede già.
+func _on_station_ready(station: CraftingStation, item: ItemData, quantity: int) -> void:
+	if _station.visible and _station.station == station:
+		return
+	var now := Time.get_ticks_msec()
+	var again: bool = now - _ready_told.get(station.station, -READY_PAUSE) < READY_PAUSE
+	if not again:
+		_ready_told[station.station] = now
+	%ItemToasts.show_ready(station.title, item, quantity, not again)
 
 
 ## Attrezzo o arma consumati sotto la soglia: un avviso solo, quando la passa (Player.WEAR_WARNING, docs/balance.md).

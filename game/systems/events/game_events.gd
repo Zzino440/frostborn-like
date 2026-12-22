@@ -14,6 +14,8 @@ static var used := _signal(&"used", ["item"])                           ## ItemD
 static var broken := _signal(&"broken", ["item"])                       ## ItemData: attrezzo o arma consumati del tutto
 static var built := _signal(&"built", ["piece"])                        ## BuildPieceData: costruito dal giocatore (non i ripristini)
 static var upgraded := _signal(&"upgraded", ["piece"])                  ## BuildPieceData: portato al livello `piece`
+## CraftingStation, ItemData, int: nella base, la stazione ha finito e si è fermata; quanto c'è da ritirare
+static var station_ready := _signal(&"station_ready", ["station", "item", "quantity"])
 static var enemy_killed := _signal(&"enemy_killed", ["data", "enemy"])  ## EnemyData, Node3D: ucciso dal PG
 static var chest_opened := _signal(&"chest_opened", ["body"])           ## Node3D: baule delle zone aperto la prima volta
 static var place_entered := _signal(&"place_entered", ["place"])        ## PlaceData: mappa caricata col PG dentro (anche la base)
@@ -29,6 +31,9 @@ static var happened := _signal(&"happened", ["what", "target"])
 static var notice := _signal(&"notice", ["icon", "title", "text"])
 ## Annuncio grande in alto al centro, uno alla volta (nuovo livello, arriva l'inverno, zona scoperta): titolo, testo.
 static var announced := _signal(&"announced", ["title", "text"])
+## Lo stesso, con una fila di caselle sotto: `icons` = Array di ItemData (coi colori della rarità) o Texture2D. Chi lo usa non
+## emette anche `announced`.
+static var announced_with := _signal(&"announced_with", ["title", "text", "icons"])
 
 
 ## Un segnale che sta sulla classe stessa (uno script è un Object).

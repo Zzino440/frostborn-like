@@ -57,3 +57,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Testo"
 horizontal_alignment = 1
+
+[node name="Icons" type="HBoxContainer" parent="Lines"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 10
