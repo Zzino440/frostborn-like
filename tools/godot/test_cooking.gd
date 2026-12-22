@@ -51,6 +51,7 @@ func _run() -> void:
 	_check(ids.has(&"con_meat_roast") and not closed.has(&"con_meat_roast") and not ids.has(&"con_stew_hunter"), "«Cibo e cure» col fuoco acceso: %s, chiuse %s" % [ids, closed])
 	_main.get_node("Hud").close_panels()
 
+	root.get_node("Saga").feats._all.clear()   # un'impresa darebbe Fama e un livello, cioè vita massima, a metà dei conti
 	# 2. Paiolo: carne sopra, legna sotto, uno stufato al minuto anche da soli
 	var piece: Resource = load("res://data/build/build_cauldron.tres")
 	_check(plot.check(piece, Vector3i(3, 3, SPOT_STATION)) == "", "paiolo al terzo gradino")
