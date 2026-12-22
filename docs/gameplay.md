@@ -289,7 +289,7 @@ Il passo che dà progressione al giro: ferro e pelle servono a qualcosa, la base
 | Usura | Decisa il 2026-12-18, da costruire: si rompe e si rifà, ~10 volte il suo costo (→ `docs/balance.md`) | consumo continuo di risorse | se rifare annoia |
 | Asset | Fatti il 2026-12-18: modelli di banco e fucina (Meshy), fuoco e suoni; icone di assi, cuoio e lingotto dal concept; piccone e accetta di ferro (Meshy) con l'accento del livello ferro (bronzo + grip rosso scuro) | prima il giro che funziona | — |
 
-Costi e tempi: tarati col metodo di `docs/balance.md` (2026-12-18; prima erano assunti e bassi per le prove); al massimo 20 pezzi per casella; livello 2 di muri e pavimenti in assi.
+Costi e tempi: tarati col metodo di `docs/balance.md` (2026-12-18; prima erano assunti e bassi per le prove); al massimo 20 pezzi per casella (banco e telaio 40 dal focolare 4, 2026-12-22); livello 2 di muri e pavimenti in assi.
 
 ### Secondo ingrediente e livelli (2026-12-22)
 
@@ -324,7 +324,7 @@ Fatto (2026-12-21): `BuildPieceData.unlock_tier` (gradino; banco 1, fucina 2, co
 Come è fatto (scelte tecniche):
 - **Livello come numero nei dati**: `ItemData.tool_tier` sull'attrezzo e `ResourceNode.tier` sul nodo, più la famiglia dell'attrezzo; scartato un elenco di attrezzi ammessi per nodo, che crescerebbe a ogni variante.
 - **Stazioni a tempo assoluto**: si salva l'ora d'inizio del prodotto in corso e i prodotti fatti si calcolano quando si apre o si carica la base; scartato un timer che scorre a ogni frame, che si fermerebbe con la base non caricata. Materiale e legna si consumano a prodotto finito; ferma (manca qualcosa, pronti pieni o con un altro prodotto) non accumula tempo. Salvataggi con la coda di prima: gli ingredienti già pagati tornano nelle caselle.
-- **Stazione a caselle** (2026-12-18): `CraftingStation` ha `recipes` (una per materiale), `fuel` (fucina: legno; banco: niente), caselle `material`/`fuel_slot` (massimo `slot_cap` 20) e l'uscita (`LootContainer` da una casella); `RecipeData.queued` = si lavora nelle caselle. Sblocco del ferro: `SaveGame.has_built("build_<station>")`, che guarda la base viva o quella ricordata (vale anche in zona). Banco: sega e pialla suonano a pannello aperto mentre lavora (non c'è più la barra). Pannello `game/ui/station/`, prova `test_stations.gd`.
+- **Stazione a caselle** (2026-12-18): `CraftingStation` ha `recipes` (una per materiale), `fuel` (fucina: legno; banco: niente), caselle `material`/`fuel_slot` (massimo `cap()`: `slot_cap` 20, `big_cap` 40 a banco e telaio dal focolare 4) e l'uscita (`LootContainer` da una casella); `RecipeData.queued` = si lavora nelle caselle. Sblocco del ferro: `SaveGame.has_built("build_<station>")`, che guarda la base viva o quella ricordata (vale anche in zona). Banco: sega e pialla suonano a pannello aperto mentre lavora (non c'è più la barra). Pannello `game/ui/station/`, prova `test_stations.gd`.
 - **Stazione = campo della ricetta** (`RecipeData.station`): una ricetta nuova è solo un `.tres`.
 
 **Fatto (2026-12-18, prova headless `tools/godot/test_stations.gd` → `STATIONS ok`; provato su PC e telefono, detto dall'utente il 2026-12-18)**:

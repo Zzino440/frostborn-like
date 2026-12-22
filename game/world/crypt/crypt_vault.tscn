@@ -4,7 +4,7 @@
 
 [node name="CryptVault" type="Node3D"]
 script = ExtResource("1")
-plan_pair = "###T#X#T###
+plan_pair = "##T#TXT#T##
 #.........#
 #B..R.R..B#
 S.........S
@@ -12,7 +12,7 @@ S.........S
 #.l.....l.#
 T..o......T
 #####E#####"
-plan = "###T#X#T###
+plan = "##T#TXT#T##
 #.........#
 #B...R...B#
 S.........S

@@ -1,0 +1,446 @@
+class_name BarrowLight
+extends Node3D
+## La luce di un tumulo (docs/dungeon.md → «Come è fatta la luce»). Le torce ferme si cuociono in due mappe viste dall'alto, un punto
+## ogni mezzo metro, con l'ombra dei pilastri e dei muri e il buio negli angoli: la pietra le legge e basta, quindi le torce e le candele
+## non hanno un numero massimo e non costano. Restano vivi solo i fuochi che cambiano (tre al più), l'alone del PG, due luci vere per
+## chi cammina e un'ombra morbida sotto ogni piede. Sta dentro `Barrow`: `bake` dopo aver riempito le stanze, `follow` ogni tanto.
+
+const TEXEL := 0.5
+const REACH := 7.6                     ## fin dove arriva una torcia (m)
+const LIVE := 3
+const LAMP_RANGE := 7.5
+const HAND := Color(1.0, 0.79, 0.59)   ## quella che porta il PG
+const NO_KING := -100000.0
+const SHADE := preload("res://game/world/barrow/barrow_shade.gdshader")
+const MAX_SHADES := 24
+
+var _bakes: Dictionary[BarrowRoom, Bake] = {}
+var _origin := Vector2.ZERO            ## angolo della mappa (mondo XZ)
+var _size := Vector2i.ONE              ## in punti
+var _light_image: Image
+var _way_image: Image
+var _light_tex: ImageTexture
+var _way_tex: ImageTexture
+var _lamps: Array[OmniLight3D] = []
+var _shades := MultiMeshInstance3D.new()
+var _wait := 0.0
+var _player: Node3D
+var _rooms: Array[BarrowRoom] = []
+var _tasks: Array[Array] = []          ## [lavoro, stanza]: fuochi appena presi da aggiungere alla mappa
+
+
+func _ready() -> void:
+	for i in 2:
+		var lamp := BarrowKit.lamp(LAMP_RANGE)
+		add_child(lamp)
+		_lamps.append(lamp)
+	var quad := PlaneMesh.new()
+	quad.size = Vector2.ONE
+	var material := ShaderMaterial.new()
+	material.shader = SHADE
+	_shades.multimesh = MultiMesh.new()
+	_shades.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_shades.multimesh.mesh = quad
+	_shades.multimesh.instance_count = MAX_SHADES
+	_shades.multimesh.visible_instance_count = 0
+	_shades.material_override = material
+	_shades.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shades.custom_aabb = AABB(Vector3(-500, -20, -500), Vector3(1000, 40, 1000))
+	add_child(_shades)
+
+
+func _exit_tree() -> void:
+	for task in _tasks:
+		WorkerThreadPool.wait_for_task_completion(task[0])
+	_tasks.clear()
+
+
+## Cuoce le torce accese di tutte le stanze, una stanza per filo. `night` = quanto fanno luce i fuochi (prova «Buio»).
+func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
+	_exit_tree()
+	_rooms = rooms
+	_bakes.clear()
+	var all: Array[Bake] = []
+	var box := Rect2()
+	for room in rooms:
+		var job := Bake.new(room)
+		_bakes[room] = job
+		all.append(job)
+		box = job.area if all.size() == 1 else box.merge(job.area)
+		if not room.fire_settled.is_connected(_settle):
+			room.fire_settled.connect(_settle.bind(room))
+			room.fire_waking.connect(_show_wake)
+			room.opened_up.connect(_bake_again.bind(room))
+	var group := WorkerThreadPool.add_group_task(func(i: int) -> void: all[i].run(), all.size(), -1, true)
+	WorkerThreadPool.wait_for_group_task_completion(group)
+	_origin = box.position
+	var king := NO_KING                    # da qui verso nord comincia la sala del re, col suo fuoco
+	for room in rooms:
+		if room is BarrowHall:
+			king = _bakes[room].area.end.y
+	_size = Vector2i((box.size / TEXEL).ceil()) + Vector2i.ONE
+	_light_image = Image.create_empty(_size.x, _size.y, false, Image.FORMAT_RGBAH)
+	_light_image.fill(Color(0, 0, 1, 0))
+	_way_image = Image.create_empty(_size.x, _size.y, false, Image.FORMAT_RGBAH)
+	for job in all:
+		_place(job)
+		job.settle()
+	_light_tex = ImageTexture.create_from_image(_light_image)
+	_way_tex = ImageTexture.create_from_image(_way_image)
+	for material in BarrowKit.lit():
+		material.set_shader_parameter(&"light_map", _light_tex)
+		material.set_shader_parameter(&"way_map", _way_tex)
+		material.set_shader_parameter(&"map_rect", Vector4(_origin.x, _origin.y, 1.0 / (_size.x * TEXEL), 1.0 / (_size.y * TEXEL)))
+		material.set_shader_parameter(&"night", night)
+		material.set_shader_parameter(&"king_from", king)
+	BarrowAir.dress().set_shader_parameter(&"night", night)
+	for lamp in _lamps:
+		lamp.light_color = HAND
+		lamp.set_meta(&"night", night)
+	_show_wake()
+
+
+func _place(job: Bake) -> void:
+	var at := Vector2i(((job.area.position - _origin) / TEXEL).round())
+	_light_image.blit_rect(job.light, Rect2i(Vector2i.ZERO, job.light.get_size()), at)
+	_way_image.blit_rect(job.way, Rect2i(Vector2i.ZERO, job.way.get_size()), at)
+
+
+## Un braciere ha preso: d'ora in poi è una torcia ferma come le altre. Il conto si fa su un altro filo, la mappa si aggiorna dopo.
+func _settle(i: int, room: BarrowRoom) -> void:
+	var job: Bake = _bakes.get(room)
+	if job == null:
+		return
+	var at := room.to_global(room.torches[i])
+	var power := room.powers[i]
+	job.pending.append(i)
+	_tasks.append([WorkerThreadPool.add_task(func() -> void: job.add(at, power)), job])
+
+
+## Una stanza cambiata (il muro crepato è caduto): si ricuoce da capo, su un altro filo.
+func _bake_again(room: BarrowRoom) -> void:
+	var job := Bake.new(room)
+	_bakes[room] = job
+	_tasks.append([WorkerThreadPool.add_task(job.run), job])
+
+
+func _finish_tasks() -> void:
+	var changed := false
+	while not _tasks.is_empty() and WorkerThreadPool.is_task_completed(_tasks[0][0]):
+		var task: Array = _tasks.pop_front()
+		WorkerThreadPool.wait_for_task_completion(task[0])
+		var job: Bake = task[1]
+		if not _tasks.any(func(other: Array) -> bool: return other[1] == job):   # un altro fuoco della stanza sta ancora scrivendo
+			_place(job)
+			job.settle()
+			changed = true
+	if changed:
+		_light_tex.update(_light_image)
+		_way_tex.update(_way_image)
+
+
+# --- la stanza che si accende ------------------------------------------------------------------------------------------------------------
+
+## Le stanze sono in fila verso nord: la prima ancora al buio decide la riga oltre cui è tutto spento.
+func _show_wake() -> void:
+	var wake := Vector4(0.0, 0.0, 100.0, -100000.0)
+	for room in _rooms:
+		if is_instance_valid(room) and room.awake < BarrowRoom.FULL:
+			var from := room.wake_point
+			wake = Vector4(from.x, from.z, room.awake, _bakes[room].area.end.y)
+			break
+	for material in BarrowKit.waking():
+		material.set_shader_parameter(&"wake", wake)
+
+
+# --- ogni fotogramma -----------------------------------------------------------------------------------------------------------------------
+
+func follow(player: Node3D) -> void:
+	_player = player
+
+
+func _process(delta: float) -> void:
+	if not _tasks.is_empty():
+		_finish_tasks()
+	if not is_instance_valid(_player):
+		return
+	_cast_shades()
+	_burn()
+	_wait -= delta
+	if _wait <= 0.0:
+		_wait = 0.12
+		_light_walkers()
+
+
+## I fuochi che cambiano adesso, i tre più vicini al PG.
+func _burn() -> void:
+	var near: Array = []
+	for room in _rooms:
+		if not is_instance_valid(room) or not room.is_visible_in_tree():
+			continue
+		for k in room.torches.size():
+			if not room.settled[k] and room.powers[k] > 0.01 and not room.covers(room.torches[k]):
+				var at := room.to_global(room.torches[k])
+				near.append([at.distance_squared_to(_player.global_position), at, room.powers[k], room.tints[k]])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var live := PackedVector4Array()
+	var colors := PackedVector4Array()
+	for k in LIVE:
+		if k < near.size():
+			live.append(Vector4(near[k][1].x, near[k][1].y, near[k][1].z, near[k][2]))
+			var tint: Color = (near[k][3] as Color).srgb_to_linear()
+			colors.append(Vector4(tint.r, tint.g, tint.b, 1.0))
+		else:
+			live.append(Vector4.ZERO)
+			colors.append(Vector4.ZERO)
+	for material in BarrowKit.lit():
+		material.set_shader_parameter(&"live", live)
+		material.set_shader_parameter(&"live_color", colors)
+
+
+## Delle due luci vere una sta sul PG (la torcia che porta), l'altra sul fuoco più vicino: la pietra non le vede.
+func _light_walkers() -> void:
+	_lamps[0].global_position = _player.global_position + Vector3(0.0, 2.8, 2.0)
+	_lamps[0].light_energy = 1.5
+	var best := INF
+	var at := Vector3.ZERO
+	var power := 0.0
+	var tint := HAND
+	for room in _rooms:
+		if not is_instance_valid(room) or not room.is_visible_in_tree():
+			continue
+		for k in room.torches.size():
+			var strength := room.powers[k] * room.lit_at(room.torches[k])
+			if strength > 0.05:
+				var point := room.to_global(room.torches[k])
+				var far := point.distance_squared_to(_player.global_position + Vector3(0.0, 0.0, -1.5))
+				if far < best:
+					best = far
+					at = point
+					power = strength
+					tint = room.tints[k]
+	var lamp := _lamps[1]
+	if best == INF:
+		lamp.light_energy = 0.0
+		return
+	if lamp.global_position.distance_squared_to(at) > 0.5:
+		lamp.global_position = at + Vector3.UP * 0.4
+		lamp.light_color = tint.lerp(Color.WHITE, 0.25)
+		lamp.light_energy = 0.0
+	lamp.light_energy = lerpf(lamp.light_energy, power * 1.6 * float(lamp.get_meta(&"night", 1.0)), 0.35)
+
+
+## Un'ombra morbida per chi sta in piedi, spinta dalla parte opposta al fuoco: al posto di quelle vere, che ridisegnavano ogni corpo.
+func _cast_shades() -> void:
+	var mesh := _shades.multimesh
+	var n := 0
+	n = _shade_of(_player, null, n)
+	for room in _rooms:
+		if is_instance_valid(room) and room.is_visible_in_tree():
+			for enemy in room.enemies:
+				if is_instance_valid(enemy) and enemy.is_visible_in_tree() and n < MAX_SHADES:
+					n = _shade_of(enemy, room, n)
+	mesh.visible_instance_count = n
+
+
+func _shade_of(who: Node3D, room: BarrowRoom, n: int) -> int:
+	if room == null:
+		for other in _rooms:
+			if is_instance_valid(other) and _bakes.has(other) and _bakes[other].area.has_point(Vector2(who.global_position.x, who.global_position.z)):
+				room = other
+	var away := _bakes[room].away(who.global_position) if room and _bakes.has(room) else Vector2.ZERO
+	var long := 1.15 + away.length() * 0.9
+	var ahead := Vector3(away.x, 0.0, away.y) * 0.5
+	var turn := atan2(away.x, away.y) if away.length() > 0.02 else 0.0
+	_shades.multimesh.set_instance_transform(n, _shades.global_transform.affine_inverse()
+			* Transform3D(Basis(Vector3.UP, turn).scaled_local(Vector3(1.0, 1.0, long)), who.global_position + ahead + Vector3.UP * 0.035))
+	return n + 1
+
+
+# --- cottura --------------------------------------------------------------------------------------------------------------------------------
+
+## Una stanza cotta: lavora solo su numeri suoi, così può stare su un altro filo.
+class Bake:
+	var room: BarrowRoom
+	var area: Rect2                    ## nel mondo, XZ
+	var light: Image
+	var way: Image
+	var pending: Array[int] = []       ## fuochi che smettono di essere vivi quando questa cottura arriva nella mappa
+
+	var _w := 0
+	var _h := 0
+	var _low := PackedFloat32Array()   ## luce a terra
+	var _high := PackedFloat32Array()  ## luce ad altezza d'uomo, sui muri
+	var _dir := PackedVector2Array()
+	var _near := PackedFloat32Array()  ## buio negli angoli e contro le cose
+	var _seen := PackedFloat32Array()  ## quanto si vede: si perde verso la camera e dentro la roccia
+	var _solid := PackedByteArray()
+	var _moon := PackedFloat32Array()
+	var _wet := PackedFloat32Array()
+	var _base := Vector3.ZERO          ## la stanza nel mondo
+	var _fires: Array[Vector4] = []
+	var _lock := Mutex.new()
+
+
+	func _init(of: BarrowRoom) -> void:
+		room = of
+		_base = of.global_position
+		var local := of.light_area()
+		# sulla griglia comune, che parte da zero: le stanze si incastrano senza mezzi punti
+		var from := (Vector2(_base.x, _base.z) + local.position).snapped(Vector2.ONE * TEXEL)
+		var to := (Vector2(_base.x, _base.z) + local.end).snapped(Vector2.ONE * TEXEL)
+		area = Rect2(from, to - from)
+		_w = roundi(area.size.x / TEXEL)
+		_h = roundi(area.size.y / TEXEL)
+		for k in of.torches.size():
+			if of.steady[k] and of.powers[k] > 0.01 and not of.covers(of.torches[k]):
+				pending.append(k)
+				var at := of.to_global(of.torches[k])
+				_fires.append(Vector4(at.x, at.y, at.z, of.powers[k]))
+
+
+	func settle() -> void:
+		for i in pending:
+			room.settled[i] = true
+		pending.clear()
+
+
+	func run() -> void:
+		_lock.lock()                       # un fuoco che prende intanto aspetta che ci sia una mappa a cui aggiungersi
+		_cook()
+		_lock.unlock()
+
+
+	func _cook() -> void:
+		var n := _w * _h
+		for list: Variant in [_low, _high, _near, _seen, _moon, _wet]:
+			list.resize(n)
+		_dir.resize(n)
+		_solid.resize(n)
+		var clouds := FastNoiseLite.new()
+		clouds.seed = 7
+		clouds.frequency = 0.16
+		clouds.fractal_octaves = 3
+		for y in _h:
+			for x in _w:
+				var i := y * _w + x
+				var p := Vector3(area.position.x + (x + 0.5) * TEXEL, 0.0, area.position.y + (y + 0.5) * TEXEL)
+				var edge := room.edges(p - _base)
+				_solid[i] = 1 if edge.x < 0.0 else 0
+				_near[i] = 0.4 + 0.6 * smoothstep(-0.1, 1.15, edge.x) if edge.x >= 0.0 else 0.4
+				_seen[i] = 1.0 - 0.55 * (1.0 - smoothstep(0.0, 1.3, edge.y)) if edge.x >= 0.0 else 0.5 * exp(edge.x * 1.5)
+				_wet[i] = clampf(clouds.get_noise_2d(p.x, p.z) * 0.9 + 0.5, 0.0, 1.0)
+		for post in room.shades:
+			_shade(post)
+		for shaft in room.shafts:
+			_shine(shaft)
+		for glim in room.glims:                # i lumini hanno un colore loro: stanno nello stesso canale della luna, col meno
+			_shine(Vector4(glim.x, glim.z, 1.3 + glim.w * 0.9, -glim.w * 1.1))
+		for fire in _fires:
+			_add(Vector3(fire.x, fire.y, fire.z), fire.w)
+		draw()
+
+
+	## Cose in piedi (x, z, raggio, 1 = ferma la luce): buio al piede, e dietro ai pilastri la torcia non arriva.
+	func _shade(post: Vector4) -> void:
+		var at := (Vector2(post.x + _base.x, post.y + _base.z) - area.position) / TEXEL
+		var reach := ceili((post.z + 0.8) / TEXEL)
+		for y in range(maxi(int(at.y) - reach, 0), mini(int(at.y) + reach + 1, _h)):
+			for x in range(maxi(int(at.x) - reach, 0), mini(int(at.x) + reach + 1, _w)):
+				var far := Vector2(x + 0.5, y + 0.5).distance_to(at) * TEXEL
+				_near[y * _w + x] *= 0.45 + 0.55 * smoothstep(post.z * 0.6, post.z + 0.7, far)
+				if post.w > 0.5 and far < post.z:
+					_solid[y * _w + x] = 2
+
+
+	## Chiazza di luna sotto una crepa del soffitto (x, z, raggio, forza).
+	func _shine(shaft: Vector4) -> void:
+		var at := (Vector2(shaft.x + _base.x, shaft.y + _base.z) - area.position) / TEXEL
+		var reach := ceili(shaft.z * 2.2 / TEXEL)
+		for y in range(maxi(int(at.y) - reach, 0), mini(int(at.y) + reach + 1, _h)):
+			for x in range(maxi(int(at.x) - reach, 0), mini(int(at.x) + reach + 1, _w)):
+				var far := Vector2(x + 0.5, y + 0.5).distance_to(at) * TEXEL / shaft.z
+				_moon[y * _w + x] += shaft.w * exp(-far * far * 1.4)
+
+
+	## Un fuoco in più (nel mondo), dopo la prima cottura.
+	func add(at: Vector3, power: float) -> void:
+		_lock.lock()                       # due bracieri della stessa stanza possono prendere insieme
+		if _low.is_empty():                # arrivato prima di `run`: lo cuoce lei
+			_fires.append(Vector4(at.x, at.y, at.z, power))
+		else:
+			_add(at, power)
+			draw()
+		_lock.unlock()
+
+
+	func _add(at: Vector3, power: float) -> void:
+		var fx := (at.x - area.position.x) / TEXEL
+		var fy := (at.z - area.position.y) / TEXEL
+		var reach := ceili(REACH / TEXEL)
+		var y0 := maxi(int(fy) - reach, 0)
+		var y1 := mini(int(fy) + reach + 1, _h)
+		var x0 := maxi(int(fx) - reach, 0)
+		var x1 := mini(int(fx) + reach + 1, _w)
+		var up := at.y - _base.y
+		var limit := REACH * REACH
+		for y in range(y0, y1):
+			for x in range(x0, x1):
+				var i := y * _w + x
+				var dx := fx - x - 0.5
+				var dy := fy - y - 0.5
+				var flat := (dx * dx + dy * dy) * TEXEL * TEXEL
+				if flat >= limit:
+					continue
+				var through := 1.0
+				var steps := int(sqrt(dx * dx + dy * dy))
+				if steps > 1:
+					var blocked := 0
+					for s in range(1, steps):
+						var t := float(s) / steps
+						var what := _solid[int(y + 0.5 + dy * t) * _w + int(x + 0.5 + dx * t)]
+						if what == 2 or (what == 1 and s > 1 and s < steps - 1):
+							blocked += 1
+					through = maxf(0.0, 1.0 - blocked * 0.5)
+					if through == 0.0:
+						continue
+				var fade := 1.0 - flat / limit
+				fade *= fade * through * power
+				var d2 := flat + up * up
+				var floor_light := fade * 1.35 / pow(1.0 + flat * 0.2, 1.5)      # chiazza larga e morbida, poi buio
+				_low[i] += floor_light
+				_high[i] += fade * 1.15 / (0.5 + flat * 0.3)              # all'altezza del fuoco: più su e più giù la toglie lo shader
+				_dir[i] += Vector2(dx, dy) * TEXEL / sqrt(d2 + 0.01) * floor_light
+
+
+	func draw() -> void:
+		var n := _w * _h
+		var a := PackedFloat32Array()
+		var b := PackedFloat32Array()
+		a.resize(n * 4)
+		b.resize(n * 4)
+		for i in n:
+			var k := i * 4
+			a[k] = _low[i]
+			a[k + 1] = _high[i]
+			a[k + 2] = _near[i]
+			a[k + 3] = _seen[i]
+			var dir := _dir[i] / (_low[i] + 0.02)
+			b[k] = dir.x
+			b[k + 1] = dir.y
+			b[k + 2] = _moon[i]
+			b[k + 3] = _wet[i]
+		light = Image.create_from_data(_w, _h, false, Image.FORMAT_RGBAF, a.to_byte_array())
+		light.convert(Image.FORMAT_RGBAH)
+		way = Image.create_from_data(_w, _h, false, Image.FORMAT_RGBAF, b.to_byte_array())
+		way.convert(Image.FORMAT_RGBAH)
+
+
+	## Da che parte va l'ombra di chi sta lì (lunga quanto è forte il fuoco).
+	func away(point: Vector3) -> Vector2:
+		var x := int((point.x - area.position.x) / TEXEL)
+		var y := int((point.z - area.position.y) / TEXEL)
+		if x < 0 or y < 0 or x >= _w or y >= _h or _low.is_empty():
+			return Vector2.ZERO
+		var i := y * _w + x
+		return -_dir[i] / (_low[i] + 0.25)

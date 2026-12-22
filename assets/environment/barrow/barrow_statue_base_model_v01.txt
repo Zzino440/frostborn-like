@@ -1,0 +1,7 @@
+origine: art/concept/environment/barrow/barrow_statue_base_concept_v01.png
+forma: Meshy image-to-3d, smart topology quad, target 900 facce (10 crediti), task 01a29dcc-eca3-7005-8fbd-59a21074e553
+finitura: tools/blender/barrow_meshy_piece.py statue (misure, ombra d'angolo e tinta nei colori dei vertici); niente texture: la trama la
+  proietta lo shader della pietra, quindi prende le tinte di ogni tumulo
+risultato: 2.088 tris, 1,19 x 1,06 x 2,75 m (largo x fondo x alto)
+posto: origine a terra al centro del piede, guarda +Z; al posto del pezzo «statue» del kit
+stato: candidato, DA APPROVARE dall'utente (2026-12-22)

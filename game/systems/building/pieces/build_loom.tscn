@@ -15,6 +15,7 @@ size = Vector3(0.78, 1.2, 0.9)
 [node name="Loom" type="StaticBody3D"]
 script = ExtResource("1")
 station = &"loom"
+big_cap = 40
 work_sound = ExtResource("3")
 work_beat = Vector2(0.75, 1.05)
 title = "Telaio"

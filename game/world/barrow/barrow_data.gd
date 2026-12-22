@@ -12,6 +12,25 @@ extends Resource
 @export var stone_dark := Color(0.4, 0.42, 0.44)      ## i due estremi fra cui sta la tinta di ogni blocco
 @export var stone_light := Color(0.57, 0.55, 0.52)
 @export var fire := Color(1.0, 0.56, 0.24)     ## torce, bracieri, segni accesi: ogni re ha il suo fuoco (le trappole restano arancioni)
+@export var torch := Color(0, 0, 0, 0)          ## le torce fino alla sala del re, se bruciano diverse dal suo fuoco (alfa 0 = uguali)
+@export var glim := Color(1.0, 0.68, 0.34)     ## candele e lumini: di solito caldi, staccano dal fuoco del re
+@export var ambient := Color(0.30, 0.36, 0.46)        ## il freddo che resta lontano dai fuochi: basso, ma ci si vede
+@export_range(0.0, 1.0, 0.05) var mist := 0.35        ## foschia a terra, più fitta negli angoli
+@export var mist_color := Color(0.5, 0.56, 0.64)
+@export_range(0.0, 1.0, 0.05) var damp := 0.4         ## macchie d'umido: più scure, riflettono le torce
+@export var cover_color := Color(0.28, 0.31, 0.2)     ## quello che ricopre la pietra: muschio, fuliggine, brina, melma
+@export_range(0.0, 1.0, 0.05) var cover := 0.35
+@export_range(0.0, 1.0, 0.05) var glitter := 0.0      ## brina che luccica
+@export var shaft_color := Color(0.6, 0.74, 1.0)      ## luce che scende dalle crepe del soffitto
+@export_range(0.0, 3.0, 0.1) var shafts := 1.0        ## fasci per stanza (in media)
+@export_range(0.0, 1.0, 0.05) var embers := 0.35      ## braci che salgono dai fuochi
+@export_range(0, 12) var drips := 3                   ## gocce che cadono, per stanza
+@export_range(0, 60) var snow := 0                    ## fiocchi nell'aria, per stanza
+@export_range(0.0, 1.0, 0.05) var roots := 0.16       ## muri nudi con le radici
+@export_range(0.0, 1.0, 0.05) var clutter := 0.5      ## quanto è arredata una stanza (BarrowDecor)
+@export var dressing: Dictionary[StringName, float] = {}   ## pezzo del kit → peso: chi non c'è ancora si salta
+@export var floors: Dictionary[StringName, float] = {}     ## pavimenti in mezzo a quelli normali: pezzo → quota di caselle
+@export var walls: Dictionary[StringName, float] = {}      ## e muri diversi in mezzo a quelli nudi
 @export_group("Chi ci abita")
 @export var sleepers: Array[PackedScene] = []  ## nelle nicchie
 @export var guards: Array[PackedScene] = []

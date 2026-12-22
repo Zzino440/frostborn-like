@@ -2,11 +2,17 @@ class_name BarrowKit
 ## I pezzi dell'interno dei tumuli (docs/dungeon.md → «Il kit»): mesh per nome dal modello unico, i tre materiali che leggono
 ## le torce, fiamme, incisioni e suoni. Solo funzioni statiche: le usano stanze, porte e trappole.
 
-const MODEL := preload("res://assets/environment/barrow/barrow_kit_model_v01.glb")
+## Il kit, poi i pezzi che hanno un modello loro: a pari nome vale l'ultimo.
+const MODELS: Array[PackedScene] = [
+	preload("res://assets/environment/barrow/barrow_kit_model_v02.glb"),
+	preload("res://assets/environment/barrow/barrow_torch_base_model_v01.glb"),
+	preload("res://assets/environment/barrow/barrow_statue_base_model_v01.glb"),
+]
+const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")      ## arredi e porte: atlante di legno, ferro, osso…
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
 const IRON := preload("res://game/world/barrow/barrow_iron_material.tres")
+const TORCH := preload("res://game/world/barrow/barrow_torch_material.tres")    ## la torcia al muro: ferro e legna, texture sua
 const CLAY := preload("res://game/world/barrow/barrow_clay_material.tres")
-const FLAME := preload("res://game/systems/crafting/forge_flame.gdshader")
 const SIGN_SHADER := preload("res://game/world/barrow/barrow_sign.gdshader")
 const BAND := preload("res://assets/environment/barrow/barrow_band_v01.png")
 const CIRCLE := preload("res://assets/environment/barrow/barrow_ring_v01.png")
@@ -16,7 +22,7 @@ const SIGNS: Array[Texture2D] = [
 	preload("res://assets/environment/barrow/barrow_sign_raven_v01.png"),
 	preload("res://assets/environment/barrow/barrow_sign_serpent_v01.png"),
 ]
-const MAX_TORCHES := 8
+const MIST := preload("res://assets/environment/barrow/barrow_mist_v01.png")
 
 const RING := preload("res://game/world/barrow/sounds/ring_turn.tres")          ## pietra che gira, incastro a 0,9 s
 const RING_DOOR := preload("res://assets/third_party/freesound/barrow/ring_door_open.ogg")                     ## macina 4 s, si ferma a 4,05
@@ -37,58 +43,85 @@ const BONES := preload("res://assets/environment/ruins/bones/ruin_bones_base_mod
 const STAIRS := preload("res://assets/third_party/freesound/barrow/stairs.ogg")                           ## quattro secondi di gradini
 const BLAZE := preload("res://assets/third_party/freesound/barrow/trap_fire.ogg")                              ## 1,2 s pieni e si spegne
 
-static var fire := Color(1.0, 0.62, 0.25)      ## colore dei fuochi e dei segni accesi in questo tumulo (`dress`)
+static var fire := Color(1.0, 0.62, 0.25)      ## il fuoco del re: la sua sala e i segni accesi in questo tumulo (`dress`)
+static var torch := Color(1.0, 0.62, 0.25)     ## il fuoco delle torce, dall'ingresso alla sua porta
+static var look := BarrowData.new()            ## l'aspetto di questo tumulo: lo leggono le stanze mentre si montano
 static var _meshes: Dictionary[String, Mesh] = {}
+static var _lit: Array[ShaderMaterial] = []
 static var _sign_mats: Dictionary[Texture2D, ShaderMaterial] = {}
 static var _bones: Mesh
-static var _flame_mat: ShaderMaterial          ## torce e bracieri, del colore del tumulo
-static var _trap_flame_mat: ShaderMaterial     ## fiamme delle trappole: sempre arancioni, si riconoscono
-static var _day_mat: ShaderMaterial
+
+
+## Il kit ha questo pezzo? (un pezzo che manca si salta: il modello cresce senza toccare chi lo usa)
+static func has_piece(name: String) -> bool:
+	_load()
+	return _meshes.has(name)
 
 
 static func mesh(piece: String) -> Mesh:
+	return _meshes[piece] if has_piece(piece) else null
+
+
+static func _load() -> void:
 	if _meshes.is_empty():
-		var root := MODEL.instantiate()
-		for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-			_meshes[String(node.name)] = node.mesh
-		root.free()
-	return _meshes[piece]
+		for model in MODELS:
+			var root := model.instantiate()
+			for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+				_meshes[String(node.name)] = node.mesh
+			root.free()
 
 
 ## Un pezzo sciolto (cose che si muovono o si rompono): il resto lo cuce la stanza in una mesh sola.
-static func piece(name: String, material: Material = STONE) -> MeshInstance3D:
+static func piece(name: String, material: Material = null) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh(name)
-	node.material_override = material
+	node.material_override = material if material else material_for(name)
 	node.name = name.to_pascal_case()
 	return node
 
 
-## Pietra e fuoco di questo tumulo (BarrowData): da chiamare prima di montare le stanze.
-static func dress(look: BarrowData) -> void:
-	fire = look.fire
-	STONE.set_shader_parameter(&"tint_a", look.stone_dark)
-	STONE.set_shader_parameter(&"tint_b", look.stone_light)
-	for material: ShaderMaterial in [STONE, IRON, CLAY]:
-		material.set_shader_parameter(&"torch_color", fire)
-	if _flame_mat == null:
-		_flame_mat = _new_flame()
-	_flame_mat.set_shader_parameter(&"core_color", fire.lerp(Color.WHITE, 0.45))
-	_flame_mat.set_shader_parameter(&"edge_color", Color.from_hsv(fire.h, minf(fire.s * 1.25, 1.0), fire.v))
+## I materiali che leggono la luce del tumulo.
+static func lit() -> Array[ShaderMaterial]:
+	if _lit.is_empty():
+		_lit = [STONE, IRON, CLAY, PROP, TORCH]
+	return _lit
 
 
-static func _new_flame() -> ShaderMaterial:
-	var material := ShaderMaterial.new()
-	material.shader = FLAME
-	material.render_priority = 1
-	return material
+## Tutti i materiali che aspettano la luce quando una stanza si apre (`wake` negli shader).
+static func waking() -> Array[ShaderMaterial]:
+	return lit() + _sign_mats.values() + ([BarrowAir.dress()] as Array[ShaderMaterial])
 
 
-## Le torce che illuminano la pietra adesso (posizione e forza, al massimo otto).
-static func light_stone(torches: PackedVector4Array) -> void:
-	torches.resize(MAX_TORCHES)
-	for material: ShaderMaterial in [STONE, IRON, CLAY]:
-		material.set_shader_parameter(&"torches", torches)
+## Il pezzo pesca dall'atlante degli arredi? (la pietra non ha UV: la trama la proietta lo shader)
+static func is_prop(name: String) -> bool:
+	return mesh(name).surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV
+
+
+## Il materiale giusto per un pezzo di pietra o di arredo; ferro e coccio li dice chi lo chiede.
+static func material_for(name: String) -> ShaderMaterial:
+	return PROP if is_prop(name) else STONE
+
+
+## Pietra, fuoco e aria di questo tumulo (BarrowData → Aspetto): da chiamare prima di montare le stanze.
+static func dress(data: BarrowData) -> void:
+	look = data
+	fire = data.fire
+	torch = data.torch if data.torch.a > 0.0 else data.fire
+	STONE.set_shader_parameter(&"tint_a", data.stone_dark)
+	STONE.set_shader_parameter(&"tint_b", data.stone_light)
+	for material in lit():
+		material.set_shader_parameter(&"mist_tex", MIST)
+		material.set_shader_parameter(&"torch_color", torch)
+		material.set_shader_parameter(&"king_color", fire)
+		material.set_shader_parameter(&"ambient_color", data.ambient)
+		material.set_shader_parameter(&"shaft_color", data.shaft_color)
+		material.set_shader_parameter(&"glim_color", data.glim)
+		material.set_shader_parameter(&"mist_color", data.mist_color)
+		material.set_shader_parameter(&"mist", data.mist)
+		material.set_shader_parameter(&"damp", data.damp)
+		material.set_shader_parameter(&"cover_color", data.cover_color)
+		material.set_shader_parameter(&"cover", data.cover)
+		material.set_shader_parameter(&"glitter", data.glitter)
 
 
 ## Luce vera, spenta e senza ombre, per chi cammina e per i bauli: la pietra (livello 2) ha già la sua nello shader.
@@ -108,37 +141,6 @@ static func bones() -> Mesh:
 		_bones = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 		model.free()
 	return _bones
-
-
-static func flame(size: Vector2, trap := false) -> MeshInstance3D:
-	if trap and _trap_flame_mat == null:
-		_trap_flame_mat = _new_flame()
-	var node := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = size
-	quad.center_offset = Vector3(0.0, size.y * 0.5, 0.0)
-	node.mesh = quad
-	node.material_override = _trap_flame_mat if trap else _flame_mat
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.set_instance_shader_parameter(&"seed", randf())
-	return node
-
-
-## Chiazza di luce del giorno (somma di colore, sfumata ai bordi).
-static func daylight(size: Vector2) -> MeshInstance3D:
-	if _day_mat == null:
-		_day_mat = ShaderMaterial.new()
-		_day_mat.shader = preload("res://game/systems/crafting/forge_glow.gdshader")
-		_day_mat.set_shader_parameter(&"center_color", Color(0.62, 0.78, 1.0))
-		_day_mat.set_shader_parameter(&"edge_color", Color(0.2, 0.32, 0.5))
-	var node := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = size
-	node.mesh = quad
-	node.material_override = _day_mat
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.set_instance_shader_parameter(&"intensity", 0.34)
-	return node
 
 
 ## Incisione larga `size` metri; guarda +Z.

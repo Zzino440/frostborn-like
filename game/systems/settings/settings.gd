@@ -3,7 +3,7 @@ extends Node
 ## Volume per bus da 0 a 1: 1 = il livello del mix scritto in default_bus_layout.tres, non 0 dB
 ## (la musica al 100% resta di sottofondo). 0 o «muto» = bus spento; il muto tiene il volume per quando si riaccende.
 ## Grafica (docs/optimization.md): qualità Bassa/Media/Alta, risoluzione 3D (scelta a mano = «Personalizzata»),
-## limite FPS, antialiasing (MSAA 2× sul 3D), mostra FPS. Quello che la qualità accende o spegne nella scena lo applica Ambience.
+## limite FPS (nei tumuli 60, se non lo si spegne), antialiasing (MSAA 2× sul 3D), mostra FPS. Quello che la qualità accende o spegne nella scena lo applica Ambience.
 ## Gioco: vibrazione del telefono (la applica Haptics) e scossoni della camera (li legge chi muove la camera).
 
 signal changed
@@ -30,6 +30,7 @@ var camera_shake: bool:
 		_apply_game()
 
 var _config := ConfigFile.new()
+var _underground := false   ## la mappa aperta è un tumulo o una cripta (`set_underground`)
 var _mix_db := {}   ## bus → volume del mix (dB) letto all'avvio
 
 
@@ -86,6 +87,11 @@ func get_fps_cap() -> int:
 	return _config.get_value("graphics", "fps_cap", 30)
 
 
+## 60 FPS dentro tumuli e cripte, qualunque sia il limite fuori: là sotto c'è poco da disegnare e si combatte da vicino.
+func get_smooth_barrows() -> bool:
+	return _config.get_value("graphics", "smooth_barrows", true)
+
+
 func get_antialias() -> bool:
 	return _config.get_value("graphics", "antialias", true)
 
@@ -110,6 +116,19 @@ func set_render_scale(scale: float) -> void:
 func set_fps_cap(fps: int) -> void:
 	_config.set_value("graphics", "fps_cap", fps)
 	_apply_graphics()
+
+
+func set_smooth_barrows(on: bool) -> void:
+	_config.set_value("graphics", "smooth_barrows", on)
+	_apply_graphics()
+
+
+## Lo dicono tumuli e cripte quando ci si entra e quando si esce.
+func set_underground(on: bool) -> void:
+	if on == _underground:
+		return
+	_underground = on
+	_apply_cap()
 
 
 func set_antialias(on: bool) -> void:
@@ -155,8 +174,12 @@ func _apply(bus: StringName) -> void:
 func _apply_graphics() -> void:
 	get_tree().root.scaling_3d_scale = get_render_scale()
 	get_tree().root.msaa_3d = Viewport.MSAA_2X if get_antialias() else Viewport.MSAA_DISABLED
-	Engine.max_fps = get_fps_cap()
+	_apply_cap()
 	changed.emit()
+
+
+func _apply_cap() -> void:
+	Engine.max_fps = maxi(get_fps_cap(), 60) if _underground and get_smooth_barrows() else get_fps_cap()
 
 
 func _apply_game() -> void:

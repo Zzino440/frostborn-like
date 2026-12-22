@@ -161,6 +161,10 @@ Baule nel 35% delle rovine (1–2 a visita, `docs/world.md` → «Mappe più viv
 
 Una visita rende diversi minuti di lavoro attivo nel materiale della zona: il baule ne è pochi punti percentuali, un premio per la deviazione e non una scorciatoia. Tabelle in `ZoneProps` delle scene delle zone.
 
+## Camerette dei tumuli (2026-12-22)
+
+Le porte di lato (`docs/dungeon.md` → «Le camerette») **spostano** bottino, non lo aggiungono: un baule di cameretta contiene il 34% di una pila di materiali e il 20% dell'argento minimo del baule in fondo (re o morto della cripta), e quel baule ne ha altrettanto in meno. Nei piani senza re del tumulo senza fondo prende il contenuto del baule della stanza, che resta con le bende. Chi non apre rinuncia a quella parte, chi apre rischia. I nemici di un agguato escono dalle nicchie della stanza quando ce ne sono almeno quattro; dove non ci sono sono in più (due al massimo) con il bottino solito del cadavere: è l'unica aggiunta. La lastra che cura ridà il 30% della vita: sta nell'8% delle camerette, mai più di una per discesa.
+
 ## Come si tara un contenuto nuovo
 
 1. Risorsa grezza nuova → prezzo in `PRICES` (da colpi, scarsità della zona, rischio).
@@ -177,7 +181,7 @@ Confronto con Frostborn: prima la copia locale del suo wiki (`docs/research/fros
 |---|---|---|---|
 | Gioco chiuso | Le stazioni lavorano **col tempo vero**, anche a gioco chiuso (già così nel codice: ora d'inizio salvata, `CraftingStation.now()`, `docs/gameplay.md` → «Stazioni e metallo») | il grind più gentile per un gioco da telefono: carichi, chiudi, torni a lavoro fatto | — |
 | Tempi | **~3×** il prezzo attivo degli ingredienti (regola 3); il Crafting a mano resta di pochi secondi | aspettare diventa organizzarsi; il lingotto viene ~4 min come in Frostborn (confronto sotto) | prova F5 dei tempi nuovi |
-| Limite | **20 pezzi** nella casella del materiale (`slot_cap`), come oggi: un carico pieno finisce in qualche ora, tornare dopo un giorno non vale più che tornare la sera | niente accumulo senza fatica | arrivano i livelli della base (più caselle o stazioni doppie) |
+| Limite | **20 pezzi** nella casella del materiale (`slot_cap`); **banco e telaio 40 dal focolare 4** (`big_cap`, sì dell'utente del 2026-12-22: si ricaricano meno spesso, costi e tempi uguali): un carico pieno finisce in qualche ora, tornare dopo un giorno non vale più che tornare la sera | niente accumulo senza fatica | arrivano i livelli della base (più caselle o stazioni doppie) |
 | Avviso | **Nessuna notifica** sul telefono per ora; in gioco il suono «pronto» | le notifiche Android chiedono un permesso e un plugin | il ciclo carica-chiudi-torna è provato |
 | Orologio spostato | **Si lascia fare**: un giocatore solo, niente in vendita che accorci i tempi, chi bara toglie solo a sé. Solo: l'orologio che torna indietro non deve far perdere il lavoro già fatto | nessun danno ad altri, nessun controllo da costruire | arriva qualcosa di condiviso (classifiche, scambi) |
 

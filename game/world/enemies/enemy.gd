@@ -141,8 +141,6 @@ func _ready() -> void:
 	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_overlay.albedo_color = Color(1.0, 0.95, 0.85, 0.0)
-	for mesh in _model.find_children("*", "MeshInstance3D", true, false):
-		(mesh as MeshInstance3D).material_overlay = _overlay
 	var players := _model.find_children("*", "AnimationPlayer", true, false)
 	if players.is_empty():   # modello senza clip (draugr): le tracce `%GeneralSkeleton:` partono dalla radice del modello
 		_anim = AnimationPlayer.new()
@@ -861,6 +859,12 @@ static func _flat(v: Vector3) -> Vector3:
 	return Vector3(v.x, 0.0, v.z)
 
 
+## Il lampo del colpo sta addosso solo mentre si vede: anche trasparente, ridisegnerebbe tutto il nemico a ogni fotogramma.
+func _wear_overlay(material: Material) -> void:
+	for mesh in _model.find_children("*", "MeshInstance3D", true, false):
+		(mesh as MeshInstance3D).material_overlay = material
+
+
 func _on_damaged(amount: float, from: Vector3) -> void:
 	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * (health.bar_height + 0.8), amount)
 	var stopped := data.guard > 0.0 and health.damage_reduction > 0.0
@@ -875,8 +879,10 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 	if _flash:
 		_flash.kill()
 	_overlay.albedo_color.a = flash_strength
+	_wear_overlay(_overlay)
 	_flash = create_tween()
 	_flash.tween_property(_overlay, "albedo_color:a", 0.0, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_flash.tween_callback(_wear_overlay.bind(null))
 	# Colpito da fermo, o tornando mentre il PG è ancora nel territorio: insegue. Tornando con il PG fuori no,
 	# se no non si scappa.
 	if health.is_alive() and _player and (state in [State.IDLE, State.WANDER] or (state == State.RETURN and _in_territory(REAGGRO_MARGIN))):

@@ -661,9 +661,11 @@ func _open_container(loot: LootContainer) -> void:
 	# Stazione (banco, fucina): mani avanti all'altezza del piano, a mani vuote (l'oggetto in mano torna dopo);
 	# cadaveri e bauli: si china come per raccogliere.
 	var station := loot.get_parent() is CraftingStation
-	var pickup := STATION_USE if station else (PICKUP_LEFT if held else PICKUP_RIGHT)
-	if station:
+	var push := loot is Interactable and (loot as Interactable).push   # porta: la spinge con tutte e due le mani
+	var pickup := STATION_USE if station or push else (PICKUP_LEFT if held else PICKUP_RIGHT)
+	if station or push:
 		model.equip(null)
+	if station:
 		_step_to_station(loot.get_parent())
 	model.set_action(pickup)
 	model.strike()
@@ -676,7 +678,7 @@ func _open_container(loot: LootContainer) -> void:
 	_chosen_container = null   # scelta usata: poi tornano i nodi vicini (per riaprirlo, un altro tocco)
 	while model.is_striking():
 		await get_tree().process_frame
-	if station:
+	if station or push:
 		model.equip(held)
 	elif held and held.action:
 		model.set_action(held.action)

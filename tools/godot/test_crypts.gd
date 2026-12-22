@@ -109,6 +109,8 @@ func _in_every_land() -> void:
 			var open: Dictionary = props._open
 			var square := Vector2i(roundi(step.x), roundi(step.z))
 			var reachable := open.is_empty() or [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(func(d: Vector2i) -> bool: return open.has(square + d))
+			if not reachable:
+				print("       il gradino %s non è fra le caselle raggiungibili" % step)
 			_check(away >= CLEAR and reachable and _free(step), "%s: la scala c'è, a %.0f m dall'arrivo, e ci si arriva" % [id, away])
 	_log.always = false
 
@@ -125,6 +127,7 @@ func _free(at: Vector3) -> bool:
 	query.transform = Transform3D(Basis(), at + Vector3.UP * 1.2)
 	for hit in _main.get_world_3d().direct_space_state.intersect_shape(query, 4):
 		if hit.collider and not hit.collider.get_class().contains("Terrain"):
+			print("       sul gradino c'è %s" % hit.collider.get_path())
 			return false
 	return true
 
@@ -153,9 +156,11 @@ func _doors() -> Array:
 func _portrait(map: Node) -> Dictionary:
 	var out := {}
 	for node in map.get_children():
-		if node.name != &"Below":
+		if node.name != &"Below" and not (node is AudioStreamPlayer3D or node is SubViewport):   # suoni a perdere, ripresa della minimappa
 			out[node.name] = [node.process_mode, node.visible if node is Node3D else true]
 	for enemy in map.get_node("Props/Enemies").get_children():
+		if enemy is AudioStreamPlayer3D:       # il ringhio di uno di loro, che finisce da sé
+			continue
 		out[enemy.get_path()] = [enemy.global_position, enemy.state, enemy.health.health]
 	return out
 
@@ -175,18 +180,21 @@ func _whole_run() -> void:
 	var progress: Node = root.get_node("Progress")
 	_log.always = true
 	await _load("pine_forest")
-	await _frames(20)
 	var map: Node = _main.map
+	for enemy in map.get_node("Props/Enemies").get_children():
+		if enemy is CharacterBody3D:           # fermi da subito: uno che si accorge del robot cambia stato e gli ruba il pulsante
+			enemy.set_physics_process(false)
+	await _frames(20)
 	var door: Node3D = _doors()[0]
 	var way: Vector3 = door.get_node("Way").global_position
 	_player.global_position = door.get_node("Doorstep").global_position + Vector3.UP * 0.2
 	await _frames(12)
 	_check(_log.seen_at(_main.place) == 1, "avvicinandosi la si scopre")
 	_check(_player.container == door.get_node("Way/Loot"), "davanti alla porta il pulsante la offre")
+	if _player.container != door.get_node("Way/Loot"):
+		print("       offre %s, bersaglio %s, a %.2f m, zaino %s" % [_player.container, _player.target, _flat(_player.global_position - way), _player.is_free()])
 	var hud: Node = _main.get_node("Hud")
 	_check(hud.get_node("%GatherVerb").text == "Scendi", "e dice «Scendi»")
-	for enemy in map.get_node("Props/Enemies").get_children():
-		enemy.set_physics_process(false)            # fermi per confrontarli
 	var before := _portrait(map)
 	await door.go_down(_player)
 	var crypt: Node = door.crypt
@@ -207,17 +215,19 @@ func _whole_run() -> void:
 		var room = crypt.rooms[i]
 		await _go(room.global_position)
 		await _frames(4)
+		_check(not crypt.rooms[i + 1].visible and not crypt.rooms[i + 1].present, "oltre la porta chiusa non c'è niente")
 		for enemy in room.enemies:
 			enemy.health.damage(100000.0)
 		if not room.spot("1").is_empty():
 			await _solve(crypt, room, i)
 		await _seconds(3.0)
-		_check(crypt.here == i and crypt._way_open(i), "stanza %d (%s): passata" % [i, room.name])
+		await _open(crypt.doors[i])
+		_check(crypt.here == i and crypt._way_open(i) and crypt.rooms[i + 1].visible, "stanza %d (%s): passata" % [i, room.name])
 		await _go(room.to_global(room.at(room.exit_cell)))
 	var vault = crypt.vault
 	await _go(vault.global_position + Vector3(0, 0, -0.4))
 	await _frames(6)
-	_check(not crypt.gates[-1].is_open and crypt.gates.size() == crypt.rooms.size() - 1, "la grata si chiude alle spalle")
+	_check(not crypt._grate.is_open and crypt.doors.size() == crypt.rooms.size() - 1, "la grata si chiude alle spalle")
 	await _go(vault.global_position + Vector3(0, 0, -5.0))
 	await _seconds(7.0)
 	_check(vault.dead.is_up() and vault.dead.bodies[0].visible, "il morto si alza: %s" % vault.dead.who.title)
@@ -232,7 +242,9 @@ func _whole_run() -> void:
 	_check(_log.seen_at(_main.place) == 2, "la mappa del mondo sa che è vuota")
 	var chests: Array = vault.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n.has_method(&"open_lid"))
 	_check(chests.size() == 1 and vault.loot.size() >= 3, "il suo baule sale dal pavimento: %s" % ", ".join(vault.loot.keys().map(func(item: Resource) -> String: return "%s ×%d" % [item.display_name, vault.loot[item]])))
-	_check(crypt.gates[-1].is_open, "la grata dietro si riapre")
+	_check(crypt._grate.is_open, "la grata dietro si riapre")
+	await _open(vault.door)
+	_check(vault.door.is_open, "la porta in fondo si apre")
 	await _go(vault.to_global(vault.at(vault.exit_cell)))
 	await _go(vault.to_global(vault.way_out))
 	await _seconds(2.5)
@@ -247,7 +259,7 @@ func _solve(crypt: Node, room: Node, i: int) -> void:
 	for a in 3:
 		for b in 3:
 			for c in 3:
-				if crypt.gates[i].is_open:
+				if crypt.doors[i].state != 0:
 					return
 				for k in 3:
 					stones[k].shown = [a, b, c][k]
@@ -333,7 +345,11 @@ func _every_dead() -> void:
 	_log._load({})
 
 
+## La mossa la sceglie il caso, e in 25 secondi può non uscire mai: le altre si mettono a riposo, così tocca a lei.
 func _uses(body: Node, id: StringName) -> bool:
+	for move in body._moves._moves:
+		if move.id != id:
+			body._moves._ready_at[move] = INF
 	for i in 1500:
 		if body._moves.current and body._moves.current.id == id:
 			return true
@@ -363,6 +379,14 @@ func _dying_inside() -> void:
 
 
 # --- robot --------------------------------------------------------------------------------------------------------------------------
+
+## Davanti alla porta, col pulsante.
+func _open(door: Node3D) -> void:
+	await _go(door.to_global(Vector3(0.0, 0.0, 1.2)))
+	_player.choose_container(door.get_node(^"Loot"))
+	_player.gather()
+	await _seconds(3.0)
+
 
 func _go(at: Vector3) -> void:
 	_player.global_position = at + Vector3.UP * 0.15

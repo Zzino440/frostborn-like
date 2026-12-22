@@ -29,6 +29,7 @@ static var helped := {}
 @export var recipes: Array[RecipeData] = []   ## cosa fa; quelle di data/recipes/ con questa `station` si aggiungono da sole
 @export var fuel: ItemData              ## combustibile della casella di sotto (fucina: legno); null = niente
 @export var slot_cap := 20              ## pezzi al massimo nella casella del materiale e in quella della legna
+@export var big_cap := 0                ## come `slot_cap`, dal focolare 4 (banco e telaio: docs/balance.md → «Stazioni a gioco chiuso»); 0 = non cresce
 @export var output_size := 1            ## caselle d'uscita
 @export var work_sound: AudioStream     ## lavoro mentre la stazione produce, a pannello aperto (null = niente)
 @export var work_beat := Vector2.ZERO   ## pausa a caso tra due colpi di `work_sound` (s)
@@ -39,6 +40,8 @@ var started_at := 0.0                   ## ora (unix, s) d'inizio del prodotto i
 var output: LootContainer
 var _timer := Timer.new()
 var _watched := false                   ## dal fotogramma dopo il caricamento: quello che finisce, finisce davanti al giocatore
+
+const BIG_FROM := 4          ## gradino del focolare da cui vale `big_cap`
 
 static var _seen := 0.0      ## ultima ora data da now()
 static var _seen_at := 0     ## quando (ms dall'avvio)
@@ -152,12 +155,19 @@ func slot_for(item: ItemData) -> Inventory.Slot:
 	return fuel_slot if item != null and recipes.any(func(r: RecipeData) -> bool: return below(r) == item and is_open(r)) else null
 
 
+## Pezzi che stanno in una casella, col focolare di adesso.
+func cap() -> int:
+	if big_cap > slot_cap and is_inside_tree() and get_node(^"/root/Hearth").level >= BIG_FROM:
+		return big_cap
+	return slot_cap
+
+
 ## Mette fino a `quantity` pezzi nella casella giusta: restituisce quanti ne sono entrati.
 func put(item: ItemData, quantity: int) -> int:
 	var slot := slot_for(item)
 	if slot == null or (slot.item != null and slot.item != item):
 		return 0
-	var moved := mini(quantity, slot_cap - slot.quantity)
+	var moved := mini(quantity, cap() - slot.quantity)
 	if moved <= 0:
 		return 0
 	slot.item = item

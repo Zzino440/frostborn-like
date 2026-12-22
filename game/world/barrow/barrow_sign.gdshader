@@ -13,12 +13,15 @@ instance uniform float light = 0.5;                                       // qua
 
 instance uniform float stays = 0.0;                                       // 1 = sta su un pezzo che non si abbassa davanti al PG (lastre)
 
+uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);                     // come barrow_stone.gdshader: i segni di là aspettano la luce
+
 global uniform vec3 player_pos;
 varying float v_hide;
 
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_hide = smoothstep(0.25, 0.7, world.z - player_pos.z) * smoothstep(0.3, 0.6, world.y) * (1.0 - stays);
+	v_hide = max(v_hide, world.z > wake.w ? 0.0 : 1.0 - smoothstep(0.0, 4.0, wake.z - distance(world.xz, wake.xy)));
 }
 
 void fragment() {

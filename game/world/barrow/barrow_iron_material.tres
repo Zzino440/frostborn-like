@@ -12,4 +12,3 @@ shader_parameter/stone_normal = ExtResource("3")
 shader_parameter/tile = 1.1
 shader_parameter/tint_a = Color(0.13, 0.125, 0.13, 1)
 shader_parameter/tint_b = Color(0.33, 0.27, 0.22, 1)
-shader_parameter/light_scale = 1.25
