@@ -12,6 +12,7 @@ signal exit_reached(body: Node3D)
 @export var stop_time := 0.5         ## quanto stare fermi nella fascia d'uscita prima di uscire (passarci correndo non basta)
 @export var reach := 90.0            ## fin dove arrivano gli strati di nebbia
 @export var layer_heights: Array[float] = [0.4, 4.8]   ## 2 strati: da 5 a 2 quasi uguale a vista, −1,8 ms sul telefono al bordo (docs/optimization.md)
+@export var fog_color := Color(0.8, 0.83, 0.86)   ## di ogni terra il suo: la luce resta quella unica
 @export var shader: Shader = preload("res://game/world/map_edge/fog_edge.gdshader")
 
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 		mat.set_shader_parameter("inner", fog_start)
 		mat.set_shader_parameter("outer", fog_full)
 		mat.set_shader_parameter("noise", noise)
+		mat.set_shader_parameter("fog_color", fog_color)
 		mat.set_shader_parameter("layer_alpha", 0.65)
 		mat.set_shader_parameter("drift", 0.014 * (1.0 + h * 0.2))
 		_add_strips(h, mat)

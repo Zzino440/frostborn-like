@@ -15,6 +15,7 @@ static func prepare(map: Node, place: PlaceData) -> void:
 	var props := map.get_node_or_null(^"Props") as ZoneProps
 	if not props:
 		return
+	props.place = place
 	for rule in _rules:
 		if rule.is_valid():
 			rule.call(props, place)

@@ -1,0 +1,1 @@
+stendardo dei predoni: stoffa rossa con ascia doppia, dipinto da script (256x384, alpha a ritaglio); lo monta game/world/ruins/ruin_banner.tscn

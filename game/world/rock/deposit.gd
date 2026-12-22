@@ -13,6 +13,7 @@ const SMALL_SCALE := Vector2(0.3, 0.45)     ## gruppetti attorno ai grandi (punt
 
 @export var deposit: DepositData
 
+var land_tint := Color.WHITE                ## roccia della terra in cui sta (ZoneProps.rock_tint)
 var _points: Array[Node3D] = []             ## Ore_01…04
 var _smalls := {}                           ## punto grande → i suoi Ore_NN_a/b/c
 var _run: Array[int] = []                   ## indici dei punti con il gruppo, consecutivi
@@ -49,7 +50,7 @@ func _ready() -> void:
 	boulder.material_override = mat
 	var shade := _rng.randf_range(0.88, 1.08)
 	var warm := _rng.randf_range(-0.03, 0.03)
-	_tint = Vector3(shade * (1.0 + warm), shade, shade * (1.0 - warm))
+	_tint = Vector3(shade * (1.0 + warm) * land_tint.r, shade * land_tint.g, shade * (1.0 - warm) * land_tint.b)
 	boulder.set_instance_shader_parameter("tint", _tint)
 
 	if deposit.ore_model == null or _points.is_empty():
@@ -65,6 +66,10 @@ func _ready() -> void:
 	if deposit.ore_small_model:
 		_small_clusters = _multimesh(boulder, _cluster_mesh(deposit.ore_small_model))
 		_small_clusters.material_override = _clusters.multimesh.mesh.surface_get_material(0)  # stessa texture del grande
+	if deposit.ore_material:
+		_clusters.material_override = deposit.ore_material
+		if _small_clusters:
+			_small_clusters.material_override = deposit.ore_material
 	_build()
 
 

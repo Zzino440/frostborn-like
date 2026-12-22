@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/game_map.gd" id="e1"]
+[ext_resource type="Terrain3DAssets" path="res://game/world/terrain/terrain_assets.tres" id="e2"]
+[ext_resource type="PackedScene" path="res://game/world/ambience/ambience.tscn" id="e3"]
+[ext_resource type="Script" path="res://game/systems/audio/music_player.gd" id="e4"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/pine_forest/music_pine_forest_a_v01.ogg" id="e5"]
+[ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="e6"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_stone_loop.ogg" id="e7"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_01.ogg" id="e8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_02.ogg" id="e9"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_03.ogg" id="e10"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_04.ogg" id="e11"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_stone_05.ogg" id="e12"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_02.ogg" id="e13"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_01.ogg" id="e14"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_02.ogg" id="e15"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_03.ogg" id="e16"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_04.ogg" id="e17"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_05.ogg" id="e18"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_06.ogg" id="e19"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_raven_07.ogg" id="e20"]
+[ext_resource type="Script" path="res://game/world/zones/zone_props.gd" id="e21"]
+[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_ash.tscn" id="e22"]
+[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_ash_broken.tscn" id="e23"]
+[ext_resource type="PackedScene" path="res://game/world/tree_oak/tree_oak_bare.tscn" id="e24"]
+[ext_resource type="PackedScene" path="res://game/world/rock/boulder.tscn" id="e25"]
+[ext_resource type="Material" path="res://assets/environment/rocks/limestone/rock_limestone_grave_material.tres" id="e26"]
+[ext_resource type="PackedScene" path="res://game/world/rock/rock_frost.tscn" id="e27"]
+[ext_resource type="PackedScene" path="res://game/world/zones/dead_forest/stone_circle.tscn" id="e28"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/undead_guard.tscn" id="e29"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_frost.tscn" id="e30"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf_frost.tscn" id="e31"]
+[ext_resource type="PackedScene" path="res://game/world/crow/crow.tscn" id="e32"]
+[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_fallen_ash.tscn" id="e33"]
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="e34"]
+[ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_log.tscn" id="e35"]
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_hut.tscn" id="e36"]
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_palisade.tscn" id="e37"]
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_cart.tscn" id="e38"]
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_planks.tscn" id="e39"]
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_campfire.tscn" id="e40"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="e41"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="e42"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="e43"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="e44"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="e45"]
+[ext_resource type="Resource" path="res://data/items/consumables/con_salve_base.tres" id="e46"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="e47"]
+[ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e48"]
+
+[sub_resource type="Terrain3DMaterial" id="s1"]
+world_background = 1
+
+[node name="DeadForest" type="Node3D"]
+script = ExtResource("e1")
+map_id = &"place_dead_forest"
+
+[node name="Terrain3D" type="Terrain3D" parent="."]
+data_directory = "res://game/world/zones/dead_forest/terrain_data"
+material = SubResource("s1")
+assets = ExtResource("e2")
+displacement_sharpness = 0.5
+top_level = true
+metadata/_edit_lock_ = true
+
+[node name="Ambience" parent="." instance=ExtResource("e3")]
+fog_color = Color(0.6, 0.63, 0.67, 1)
+fog_begin = 9.5
+fog_end = 30.0
+fog_max = 0.8
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("e4")
+tracks = Array[AudioStream]([ExtResource("e5")])
+start_points = Array[PackedFloat32Array]([PackedFloat32Array(32)])
+from_top_chance = 0
+
+[node name="AmbientSound" type="Node" parent="."]
+script = ExtResource("e6")
+bed = ExtResource("e7")
+gusts = Array[AudioStream]([ExtResource("e8"), ExtResource("e9"), ExtResource("e10"), ExtResource("e11"), ExtResource("e12"), ExtResource("e13")])
+birds = Array[AudioStream]([ExtResource("e14"), ExtResource("e15"), ExtResource("e16"), ExtResource("e17"), ExtResource("e18"), ExtResource("e19"), ExtResource("e20")])
+bird_pause = Vector2(12, 30)
+bird_repeat_chance = 0.1
+
+[node name="Props" type="Node3D" parent="."]
+script = ExtResource("e21")
+half = 32.0
+tree_kinds = Array[PackedScene]([ExtResource("e22"), ExtResource("e23")])
+tree_odds = PackedFloat32Array(0.62, 0.38)
+rare_trees = Array[PackedScene]([ExtResource("e24")])
+rare_tree_counts = Array[Vector2i]([Vector2i(2, 3)])
+tree_max = 34
+tree_chance = 0.9
+rocks = 10
+rock_tint = Color(0.74, 0.77, 0.84, 1)
+boulder = ExtResource("e25")
+boulder_count = 4
+boulder_material = ExtResource("e26")
+ore_rocks = Array[PackedScene]([ExtResource("e27")])
+ore_counts = Array[Vector2i]([Vector2i(0, 1)])
+pickups = 10
+stone_share = 0.4
+landmarks = Array[PackedScene]([ExtResource("e28")])
+enemies = Array[PackedScene]([ExtResource("e29"), ExtResource("e30"), ExtResource("e31")])
+enemy_counts = Array[Vector2i]([Vector2i(2, 3), Vector2i(4, 5), Vector2i(3, 4)])
+ground_pools = 0.3
+ground_patches = 0.22
+ruin_ferns = Vector2i(0, 0)
+ruin_trees = Vector2i(1, 2)
+ruin_stumps = Vector2i(1, 2)
+ruin_rubble = Vector2i(6, 10)
+crow = ExtResource("e32")
+crows = Vector2i(3, 5)
+decor = Array[PackedScene]([ExtResource("e33"), ExtResource("e34"), ExtResource("e35")])
+decor_counts = Array[Vector2i]([Vector2i(4, 6), Vector2i(9, 13), Vector2i(3, 5)])
+ruins = Array[PackedScene]([ExtResource("e36"), ExtResource("e37"), ExtResource("e38")])
+ruins_min = 1
+ruins_max = 2
+ruin_decor = Array[PackedScene]([ExtResource("e39"), ExtResource("e34")])
+ruin_decor_count = Vector2i(1, 2)
+ruin_pickup_share = 0.25
+campfire = ExtResource("e40")
+chest_items = Array[ItemData]([ExtResource("e41"), ExtResource("e42"), ExtResource("e43"), ExtResource("e44"), ExtResource("e45")])
+chest_counts = Array[Vector2i]([Vector2i(3, 5), Vector2i(2, 4), Vector2i(1, 1), Vector2i(1, 2), Vector2i(1, 1)])
+chest_odds = PackedFloat32Array(1, 0.6, 0.4, 0.35, 0.3)
+rich_items = Array[ItemData]([ExtResource("e43"), ExtResource("e45"), ExtResource("e46"), ExtResource("e47")])
+rich_counts = Array[Vector2i]([Vector2i(2, 3), Vector2i(2, 3), Vector2i(2, 2), Vector2i(1, 1)])
+rich_odds = PackedFloat32Array(1, 0.6, 0.6, 0.4)
+
+[node name="MapEdge" parent="." instance=ExtResource("e48")]
+fog_start = 32.0
+fog_full = 38.0
+exit_at = 35.0
+reach = 72.0
+fog_color = Color(0.68, 0.71, 0.75, 1)
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0, 26)

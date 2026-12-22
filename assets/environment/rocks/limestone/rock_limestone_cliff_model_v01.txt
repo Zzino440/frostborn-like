@@ -1,0 +1,3 @@
+origine: rock_limestone_base_model_v03.glb (masso approvato), solo forma
+tecnica: tools/blender/make_cliff_rock.py --tris 360 (decimato e squadrato, senza materiale); lo usa game/world/cliffs/cliffs.gd
+risultato: circa 360 tris, stesse UV del masso: i materiali rock_limestone_<terra>_material.tres usano le sue texture

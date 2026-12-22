@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/trees/pine/tree_pine_dead_model_v01.glb" id="1"]
+[ext_resource type="Material" path="res://assets/environment/trees/pine/tree_pine_ash_dead_bark_material.tres" id="m0"]
+[ext_resource type="Material" path="res://assets/environment/trees/pine/tree_pine_ash_dead_twigs_material.tres" id="m1"]
+[ext_resource type="Material" path="res://assets/environment/trees/pine/tree_pine_ash_dead_wood_material.tres" id="m2"]
+
+[sub_resource type="BoxShape3D" id="trunk"]
+size = Vector3(4.6, 0.55, 0.42)
+
+[node name="TreePineFallenAsh" type="StaticBody3D"]
+metadata/radius = 2.4
+metadata/surface = &"wood"
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(0, 0.9, 0, -1, 0, 0, 0, 0, 1, -2.5, 0.17, 0)
+
+[node name="tree_pine" parent="Model" index="0"]
+instance_shader_parameters/wind_weight = 0.0
+surface_material_override/0 = ExtResource("m0")
+surface_material_override/1 = ExtResource("m1")
+surface_material_override/2 = ExtResource("m2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.27, 0)
+shape = SubResource("trunk")

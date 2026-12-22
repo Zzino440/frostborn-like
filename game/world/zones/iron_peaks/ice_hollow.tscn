@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/environment/ores/frost/ore_frost_material.tres" id="e1"]
+[ext_resource type="PackedScene" path="res://assets/environment/ores/iron/ore_iron_base_model_v01.glb" id="e2"]
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_cart.tscn" id="e3"]
+[ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="e4"]
+
+[sub_resource type="CylinderShape3D" id="s1"]
+height = 2.0
+radius = 0.676
+
+[sub_resource type="CylinderShape3D" id="s2"]
+height = 2.0
+radius = 0.832
+
+[sub_resource type="CylinderShape3D" id="s3"]
+height = 2.0
+radius = 0.65
+
+[sub_resource type="CylinderShape3D" id="s4"]
+height = 2.0
+radius = 0.494
+
+[sub_resource type="CylinderShape3D" id="s5"]
+height = 2.0
+radius = 0.468
+
+[sub_resource type="CylinderShape3D" id="s6"]
+height = 2.0
+radius = 0.312
+
+[node name="IceHollow" type="StaticBody3D"]
+metadata/radius = 3.9
+metadata/surface = &"rock"
+metadata/ground = true
+
+[node name="Ice1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -2.3, -0.12, -1.9)
+
+[node name="Model" parent="Ice1" instance=ExtResource("e2")]
+transform = Transform3D(5.2, 0, 0, 0, 7.5, -0, 0, 0, 5.2, 0, 0, 0)
+
+[node name="ore_iron_fin" parent="Ice1/Model" index="0"]
+material_override = ExtResource("e1")
+
+[node name="IceShape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -2.3, 1, -1.9)
+shape = SubResource("s1")
+
+[node name="Ice2" type="Node3D" parent="."]
+transform = Transform3D(0.39073, 0, 0.9205, 0, 1, -0, -0.9205, 0, 0.39073, -0.6, -0.12, -2.8)
+
+[node name="Model" parent="Ice2" instance=ExtResource("e2")]
+transform = Transform3D(6.4, 0, 0, 0, 9.5, -0, 0, 0, 6.4, 0, 0, 0)
+
+[node name="ore_iron_fin" parent="Ice2/Model" index="0"]
+material_override = ExtResource("e1")
+
+[node name="IceShape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -0.6, 1, -2.8)
+shape = SubResource("s2")
+
+[node name="Ice3" type="Node3D" parent="."]
+transform = Transform3D(-0.69466, 0, 0.71934, 0, 1, -0, -0.71934, 0, -0.69466, 1.6, -0.12, -2.4)
+
+[node name="Model" parent="Ice3" instance=ExtResource("e2")]
+transform = Transform3D(5, 0, 0, 0, 7, -0, 0, 0, 5, 0, 0, 0)
+
+[node name="ore_iron_fin" parent="Ice3/Model" index="0"]
+material_override = ExtResource("e1")
+
+[node name="IceShape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.6, 1, -2.4)
+shape = SubResource("s3")
+
+[node name="Ice4" type="Node3D" parent="."]
+transform = Transform3D(-0.93358, 0, -0.35837, 0, 1, -0, 0.35837, -0, -0.93358, 2.9, -0.12, -0.7)
+
+[node name="Model" parent="Ice4" instance=ExtResource("e2")]
+transform = Transform3D(3.8, 0, 0, 0, 5.2, -0, 0, 0, 3.8, 0, 0, 0)
+
+[node name="ore_iron_fin" parent="Ice4/Model" index="0"]
+material_override = ExtResource("e1")
+
+[node name="IceShape4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 2.9, 1, -0.7)
+shape = SubResource("s4")
+
+[node name="Ice5" type="Node3D" parent="."]
+transform = Transform3D(-0.0349, 0, -0.99939, 0, 1, -0, 0.99939, -0, -0.0349, -3.2, -0.12, 0.1)
+
+[node name="Model" parent="Ice5" instance=ExtResource("e2")]
+transform = Transform3D(3.6, 0, 0, 0, 4.6, -0, 0, 0, 3.6, 0, 0, 0)
+
+[node name="ore_iron_fin" parent="Ice5/Model" index="0"]
+material_override = ExtResource("e1")
+
+[node name="IceShape5" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -3.2, 1, 0.1)
+shape = SubResource("s5")
+
+[node name="Ice6" type="Node3D" parent="."]
+transform = Transform3D(0.90631, -0, -0.42262, 0, 1, -0, 0.42262, 0, 0.90631, 2.7, -0.12, 1.5)
+
+[node name="Model" parent="Ice6" instance=ExtResource("e2")]
+transform = Transform3D(2.4, 0, 0, 0, 2.8, -0, 0, 0, 2.4, 0, 0, 0)
+
+[node name="ore_iron_fin" parent="Ice6/Model" index="0"]
+material_override = ExtResource("e1")
+
+[node name="IceShape6" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 2.7, 1, 1.5)
+shape = SubResource("s6")
+
+[node name="Cart" parent="." instance=ExtResource("e3")]
+transform = Transform3D(0.72505, 0, 0.33809, 0, 0.8, -0, -0.33809, 0, 0.72505, -0.1, 0, -0.6)
+
+[node name="Bones1" parent="." instance=ExtResource("e4")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, -0, -0.34202, 0, 0.93969, 1.6, 0, 0.9)
+
+[node name="Bones2" parent="." instance=ExtResource("e4")]
+transform = Transform3D(-0.34202, 0, 0.93969, 0, 1, -0, -0.93969, 0, -0.34202, -2, 0, 1.9)
+
+[node name="ChestSpot" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0.35, 0, 1.5)
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 1.6, -1.6)
+light_color = Color(0.45, 0.8, 1, 1)
+light_energy = 1.6
+omni_range = 5.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 28.0
+
+[node name="Post1" type="Marker3D" parent="."]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, -0, -0.17365, 0, 0.98481, -1.4, 0, 2.9)
+metadata/enemy = "draugr_frost"
+
+[node name="Post2" type="Marker3D" parent="."]
+transform = Transform3D(0.96593, -0, -0.25882, 0, 1, -0, 0.25882, 0, 0.96593, 2, 0, 2.6)
+metadata/enemy = "undead_guard"

@@ -13,6 +13,10 @@ extends Node3D
 ## raccoglibili (docs/world.md → «Mappe più vive», contenuto per zona in docs/balance.md → «Bottino delle rovine»).
 ## Oggetti bassi (scenario, gruppo `Decor`, dopo alberi e rocce): tronchi, cespugli, funghi… sparsi, metà ai piedi di un
 ## pino; assi e ossa (`ruin_decor`) attorno alle rovine. Il loro cerchio (`metadata/radius`) lo evitano raccoglibili e nemici.
+## Terre arancioni e rosse (docs/world.md → «Le quattro terre nuove»): alberi propri (`tree_kinds`) e contati (`rare_trees`),
+## giacimenti contati per minerale (`ore_counts`), rupi su cui non si mette niente (`top`), roccia tinta (`rock_tint`).
+## Un luogo unico può portarsi le sentinelle (Marker3D `Post…` con `metadata/enemy`: ci va un nemico della zona, non uno in
+## più) e il baule buono della visita (Marker3D `ChestSpot`, tabella `rich_*`).
 
 const TREES := [
 	preload("res://game/world/tree_pine/tree_pine.tscn"),
@@ -32,10 +36,17 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 @export var tree_max := 0             ## pini al massimo (0 = senza limite): zone allargate a 72 m con gli stessi pini di prima
 @export_range(0.0, 1.0) var green_share := 0.6   ## quota di pini verdi (il resto metà secchi, metà spezzati; Pietraia: pochi verdi)
 @export_range(0.0, 1.0) var tree_chance := 1.0   ## quanti dei posti buoni diventano davvero un albero (Pietraia: pochi pini)
+@export var tree_kinds: Array[PackedScene] = []   ## alberi di questa terra al posto dei pini; vuoto = pini verdi, secchi e spezzati con `green_share`
+@export var tree_odds := PackedFloat32Array()     ## peso di ognuno, stesso ordine
+@export var rare_trees: Array[PackedScene] = []   ## alberi contati (legno duro): messi per primi, così a ogni visita ci sono
+@export var rare_tree_counts: Array[Vector2i] = []   ## quanti di ognuno a visita, da–a
+@export var top := 0.0                ## niente sopra questa quota (m): i tetti delle rupi, dove non si arriva; 0 = ovunque
+@export var rock_tint := Color.WHITE  ## tinta delle rocce da scavare (moltiplica la pietra; massi e rupi hanno il loro materiale)
 @export var rocks := 10
 @export var ore_rocks: Array[PackedScene] = []   ## giacimenti di minerale della zona (rock_iron.tscn…); vuoto = solo calcare
 @export var ore_min := 0              ## giacimenti di minerale a visita, tra le `rocks` (scelti a caso)
 @export var ore_max := 0
+@export var ore_counts: Array[Vector2i] = []   ## giacimenti di ogni voce di `ore_rocks`, da–a, al posto di `ore_min`–`ore_max` presi a caso
 @export var pickups := 24
 @export_range(0.0, 1.0) var stone_share := 0.5   ## quota di sassi tra i raccoglibili (il resto rami)
 @export var extra_pickups: Array[PackedScene] = []   ## altri raccoglibili a mano (ciuffi di fibre, cespugli di bacche), oltre ai `pickups`
@@ -43,6 +54,7 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 @export var spawn_clear := 4.0        ## raggio libero attorno al punto di partenza
 @export var boulder: PackedScene      ## masso non scavabile (boulder.tscn); null = niente massi
 @export var boulder_count := 0
+@export var boulder_material: Material   ## roccia dei massi (null = il calcare del modello)
 @export_range(0.0, 1.0) var spur_share := 0.4    ## quota di speroni (alti e stretti) tra i massi
 @export var boulder_clear := 8.0      ## massi a più di tanti metri dal punto di partenza
 @export var ruins: Array[PackedScene] = []   ## rovine della zona (game/world/ruins/), diverse tra loro; vuoto = nessuna
@@ -55,6 +67,9 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 @export var chest_items: Array[ItemData] = []      ## cosa può esserci nel baule (docs/balance.md → «Bottino delle rovine»)
 @export var chest_counts: Array[Vector2i] = []     ## quanti, da–a, per voce
 @export var chest_odds := PackedFloat32Array()     ## probabilità di ogni voce
+@export var rich_items: Array[ItemData] = []       ## come `chest_*`, per il baule buono: uno a visita, nel luogo unico che ha un `ChestSpot`
+@export var rich_counts: Array[Vector2i] = []
+@export var rich_odds := PackedFloat32Array()
 @export var ruin_ground_id := 1       ## texture di Terrain3D dipinta sotto le rovine (1 = terra)
 @export_range(0.0, 1.0) var ruin_shade := 0.45   ## ombra di contatto ai piedi dei muri (color map)
 @export var ruin_fern_id := 1         ## felce nell'instancer di Terrain3D (game/world/terrain/terrain_assets.tres)
@@ -85,10 +100,14 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 @export var enemy_edge := 8.0         ## e a più di tanti metri dal bordo (`half`): vagando non entrano nella nebbia
 @export var enemy_gap := 7.0          ## e almeno a tanti metri tra loro (10–16 a visita: a volte due vicini)
 
+var place: PlaceData                  ## il luogo di questa visita (lo scrive ZoneRules.prepare; null nelle prove)
+
+var _data: Terrain3DData
 var _groves := FastNoiseLite.new()
 var _boulders: Array[Vector3] = []    ## punto di ogni masso
 var _boulder_r := PackedFloat32Array()   ## e il suo raggio a terra
 var _ruins: Array[Node3D] = []
+var _posts: Array[Marker3D] = []      ## posti di guardia dei luoghi unici
 
 
 func _ready() -> void:
@@ -101,6 +120,7 @@ func _ready() -> void:
 			rng.seed = int(arg.get_slice("=", 1))
 	_groves.seed = rng.randi()
 	_groves.frequency = 0.05
+	_data = terrain.data
 	_place_boulders(rng, terrain.data, spawn)
 	_place_ruins(rng, terrain.data, spawn)
 	_place_landmarks(rng, terrain.data, spawn)
@@ -131,7 +151,7 @@ func _place_boulders(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vec
 		if _flat(p - spawn) < boulder_clear + r or _blocked(p, r + 3.0):
 			continue
 		var node: Boulder = boulder.instantiate()
-		node.setup(wide, tall, rng.randf_range(0.25, 0.35), deg_to_rad(rng.randf_range(0.0, 10.0 if spur else 4.0)), rng)
+		node.setup(wide, tall, rng.randf_range(0.25, 0.35), deg_to_rad(rng.randf_range(0.0, 10.0 if spur else 4.0)), rng, boulder_material)
 		node.position = Vector3(p.x, Ground.height(data, p) - Ground.overhang(data, p, Vector3.UP, r * 0.9), p.z)   # raggio della sua collisione, oltre a quanto affonda già il suo setup
 		node.rotation.y = rng.randf() * TAU
 		group.add_child(node)
@@ -176,7 +196,7 @@ func _place_ruins(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 			_boulders.append(p)
 			_boulder_r.append(r)
 			if rng.randf() < chest_chance:
-				_add_chest(node, rng, data)
+				_add_chest(node, rng, data, chest_items, chest_counts, chest_odds)
 			break
 		if not node.is_inside_tree():
 			node.free()
@@ -193,16 +213,24 @@ func _place_landmarks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Ve
 	for scene in landmarks:
 		var node: Node3D = scene.instantiate()
 		var r: float = node.get_meta(&"radius", 1.5)
+		var posts := node.find_children("Post*", "Marker3D")
+		var clear := landmark_clear if posts.is_empty() else maxf(landmark_clear, enemy_clear)   # le sentinelle non vedono chi arriva
 		for k in 600:
 			var p := Vector3(rng.randf_range(-half + r, half - r), 0, rng.randf_range(-half + r, half - r))
 			var low := _low_ground(p, r, data)
-			if _flat(p - spawn) < landmark_clear + r or _blocked(p, r + (2.0 if k < 300 else 0.8)) or low == INF:
+			if _flat(p - spawn) < clear + r or _blocked(p, r + (2.0 if k < 300 else 0.8)) or low == INF:
 				continue
 			node.position = Vector3(p.x, low, p.z)
 			node.rotation.y = atan2(spawn.x - p.x, spawn.z - p.z) + rng.randf_range(-0.5, 0.5)
 			group.add_child(node)
 			_boulders.append(p)
 			_boulder_r.append(r)
+			for post: Marker3D in posts:
+				_posts.append(post)
+			if node.has_meta(&"ground"):   # terra battuta sotto, come alle rovine
+				_paint_ground(node, r, [], data)
+			if node.has_node(^"ChestSpot"):
+				_add_chest(node, rng, data, rich_items, rich_counts, rich_odds)
 			break
 		if not node.is_inside_tree():
 			push_warning("Zona: nessun posto per %s" % scene.resource_path)
@@ -408,13 +436,13 @@ func _low_ground(p: Vector3, r: float, data: Terrain3DData) -> float:
 	return low if high - low <= 0.3 else INF
 
 
-func _add_chest(ruin: Node3D, rng: RandomNumberGenerator, data: Terrain3DData) -> void:
+func _add_chest(ruin: Node3D, rng: RandomNumberGenerator, data: Terrain3DData, what: Array[ItemData], counts: Array[Vector2i], odds: PackedFloat32Array) -> void:
 	var items := {}
-	for i in chest_items.size():
-		if rng.randf() < chest_odds[i]:
-			var n := rng.randi_range(chest_counts[i].x, chest_counts[i].y)
+	for i in what.size():
+		if rng.randf() < odds[i]:
+			var n := rng.randi_range(counts[i].x, counts[i].y)
 			if n > 0:
-				items[chest_items[i]] = n
+				items[what[i]] = n
 	if items.is_empty():
 		return
 	var spot: Marker3D = ruin.get_node("ChestSpot")
@@ -482,9 +510,38 @@ func _crow_perches(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vecto
 	return far
 
 
+## L'albero che capita: uno di `tree_kinds` secondo i pesi, o i pini di sempre con `green_share`.
+func _pick_tree(rng: RandomNumberGenerator) -> PackedScene:
+	var r := rng.randf()
+	if tree_kinds.is_empty():
+		return TREES[0 if r < green_share else (1 if r < (1.0 + green_share) * 0.5 else 2)]
+	var total := 0.0
+	for w in tree_odds:
+		total += w
+	for i in tree_kinds.size():
+		r -= tree_odds[i] / total
+		if r < 0.0:
+			return tree_kinds[i]
+	return tree_kinds[-1]
+
+
+## Alberi contati (legno duro): ovunque nella zona, lontani tra loro (si cercano) e dall'arrivo.
+func _place_rare_trees(group: Node3D, placed: Array[Vector3], rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3) -> void:
+	for i in rare_trees.size():
+		for n in rng.randi_range(rare_tree_counts[i].x, rare_tree_counts[i].y):
+			for k in 200:
+				var p := Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
+				if _flat(p - spawn) < spawn_clear + 4.0 or _blocked(p, 1.2) or _near(p, placed, 9.0 if k < 100 else tree_min_dist):
+					continue
+				if _add(group, rare_trees[i], p, data, rng):
+					placed.append(p)
+					break
+
+
 func _place_trees(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3) -> Array[Vector3]:
 	var group := _group(&"Trees")
 	var placed: Array[Vector3] = []
+	_place_rare_trees(group, placed, rng, data, spawn)
 	for ruin in _ruins:   # a ridosso delle rovine: l'insediamento sta nel bosco, non in uno spiazzo
 		var r: float = ruin.get_meta(&"radius")
 		for n in rng.randi_range(ruin_trees.x, ruin_trees.y):
@@ -494,8 +551,7 @@ func _place_trees(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 				if _flat(p - spawn) < spawn_clear + 2.0 or _blocked(p, 1.0) or _near(p, placed, tree_min_dist * 0.7) \
 						or absf(p.x) > half or absf(p.z) > half:
 					continue
-				var t := rng.randf()
-				if _add(group, TREES[0 if t < green_share else (1 if t < (1.0 + green_share) * 0.5 else 2)], p, data, rng):
+				if _add(group, _pick_tree(rng), p, data, rng):
 					placed.append(p)
 					break
 	for k in tree_tries:
@@ -513,8 +569,7 @@ func _place_trees(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 				break
 		if not ok:
 			continue
-		var r := rng.randf()
-		if _add(group, TREES[0 if r < green_share else (1 if r < (1.0 + green_share) * 0.5 else 2)], p, data, rng):
+		if _add(group, _pick_tree(rng), p, data, rng):
 			placed.append(p)
 	return placed
 
@@ -522,7 +577,14 @@ func _place_trees(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 func _place_rocks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3, trees: Array[Vector3]) -> Array[Vector3]:
 	var group := _group(&"Rocks")
 	var at: Array[Vector3] = []
-	var ores := 0 if ore_rocks.is_empty() else mini(rng.randi_range(ore_min, ore_max), rocks)
+	var kinds: Array[PackedScene] = []   # un giacimento per voce
+	for i in ore_counts.size():
+		for n in rng.randi_range(ore_counts[i].x, ore_counts[i].y):
+			kinds.append(ore_rocks[i])
+	if ore_counts.is_empty() and not ore_rocks.is_empty():
+		for n in rng.randi_range(ore_min, ore_max):
+			kinds.append(ore_rocks[rng.randi() % ore_rocks.size()])
+	var ores := mini(kinds.size(), rocks)
 	var placed := 0
 	while placed < rocks:
 		var p := Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
@@ -533,7 +595,7 @@ func _place_rocks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 			continue
 		# ogni roccia è un giacimento con probabilità giacimenti rimasti / rocce rimaste: esattamente `ores`, a caso
 		var ore := rng.randi_range(1, rocks - placed) <= ores
-		if not _add(group, ore_rocks[rng.randi() % ore_rocks.size()] if ore else ROCK, p, data, rng):
+		if not _add(group, kinds[ores - 1] if ore else ROCK, p, data, rng):
 			continue
 		if ore:
 			ores -= 1
@@ -605,17 +667,29 @@ func _place_enemies(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 		return
 	var group := _group(&"Enemies")
 	var placed: Array[Vector3] = []
+	for post in _posts:   # prima le sentinelle dei luoghi unici, prese tra i nemici di oggi
+		for i in scenes.size():
+			if scenes[i].resource_path.get_file().get_basename() == str(post.get_meta(&"enemy", "")):
+				_add_enemy(group, scenes[i], post.global_position, post.global_rotation.y, data)
+				placed.append(post.global_position)
+				scenes.remove_at(i)
+				break
+	var guards := placed.size()
 	for k in 4000:
-		if placed.size() >= scenes.size():
+		if placed.size() - guards >= scenes.size():
 			break
 		var p := Vector3(rng.randf_range(-half + enemy_edge, half - enemy_edge), 0, rng.randf_range(-half + enemy_edge, half - enemy_edge))
 		if _flat(p - spawn) < enemy_clear or _near(p, placed, enemy_gap) or _near(p, trees, 1.2) or _blocked(p, 1.5):
 			continue
-		var node: Node3D = scenes[placed.size()].instantiate()   # posti a caso: l'ordine non conta
-		node.position = Vector3(p.x, Ground.height(data, p), p.z)
-		node.rotation.y = rng.randf() * TAU
-		group.add_child(node)
+		_add_enemy(group, scenes[placed.size() - guards], p, rng.randf() * TAU, data)   # posti a caso: l'ordine non conta
 		placed.append(p)
+
+
+func _add_enemy(group: Node3D, scene: PackedScene, p: Vector3, yaw: float, data: Terrain3DData) -> void:
+	var node: Node3D = scene.instantiate()
+	node.position = Vector3(p.x, Ground.height(data, p), p.z)   # prima di entrare: lì prende il suo punto di partenza
+	node.rotation.y = yaw
+	group.add_child(node)
 
 
 func _group(group_name: StringName) -> Node3D:
@@ -632,6 +706,8 @@ func _add(parent: Node3D, scene: PackedScene, p: Vector3, data: Terrain3DData, r
 	if not Ground.settle(node, data, p, rng.randf() * TAU, rng.randf_range(0.9, 1.1), flat):   # misure omogenee: i colpi sono cotti sull'altezza
 		node.free()
 		return false
+	if node is Deposit:
+		node.land_tint = rock_tint
 	parent.add_child(node)
 	return true
 
@@ -643,11 +719,15 @@ func _near(p: Vector3, spots: Array[Vector3], radius: float) -> bool:
 	return false
 
 
-## Il punto cade su un masso (o a meno di `margin` m dal suo bordo).
+## Il punto cade su un masso (o a meno di `margin` m dal suo bordo) o su una rupe (`top`).
 func _blocked(p: Vector3, margin: float) -> bool:
 	for i in _boulders.size():
 		if _flat(_boulders[i] - p) < _boulder_r[i] + margin:
 			return true
+	if top > 0.0:
+		for d: Vector3 in [Vector3.ZERO, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			if Ground.height(_data, p + d * (margin + 0.8)) > top:
+				return true
 	return false
 
 
