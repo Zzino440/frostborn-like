@@ -2,11 +2,12 @@ class_name BarrowLog
 ## Quello che resta fra una discesa e l'altra (parte di salvataggio `barrows`): porte già aperte coi sigilli, discese senza un
 ## oggetto unico, record delle profondità. La discesa in corso non si salva: chi esce dal gioco si ritrova davanti alla porta.
 
-const PITY := 5                        ## discese al massimo prima di un oggetto unico
+const PITY := 5                        ## discese al massimo prima di un oggetto unico: 20% la prima, 40% la seconda…
 
 static var open_doors: Array[StringName] = []      ## tumuli aperti: si rientra senza sigilli finché il loro re non cade
 static var dry_runs: Dictionary[StringName, int] = {}   ## re abbattuti di fila senza un oggetto unico, per tumulo
 static var depth_record := 0
+static var go_deeper := false          ## la prossima discesa è nel tumulo senza fondo (lo dice la modale della mappa)
 static var _ready := false
 
 
@@ -43,11 +44,11 @@ static func close_door(id: StringName) -> void:
 	SaveGame.save_soon()
 
 
-## Tocca un oggetto unico? `chance` di suo, sicuro alla quinta discesa di fila senza.
-static func unique_due(id: StringName, roll: float, chance := 0.3) -> bool:
+## Tocca un oggetto unico? La probabilità sale a ogni discesa a vuoto (`roll` fra 0 e 1), sicuro alla quinta.
+static func unique_due(id: StringName, roll: float) -> bool:
 	ensure()
 	var dry: int = dry_runs.get(id, 0) + 1
-	var due := roll < chance or dry >= PITY
+	var due := roll * PITY < dry or dry >= PITY
 	dry_runs[id] = 0 if due else dry
 	return due
 

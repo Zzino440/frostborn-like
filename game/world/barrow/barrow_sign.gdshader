@@ -11,12 +11,14 @@ uniform vec2 repeat = vec2(1.0);
 instance uniform vec4 glow : source_color = vec4(1.0, 0.62, 0.25, 0.0);   // colore e forza
 instance uniform float light = 0.5;                                       // quanta luce arriva lì (0–1)
 
+instance uniform float stays = 0.0;                                       // 1 = sta su un pezzo che non si abbassa davanti al PG (lastre)
+
 global uniform vec3 player_pos;
 varying float v_hide;
 
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	v_hide = smoothstep(-0.15, 0.6, world.z - player_pos.z) * smoothstep(0.3, 0.6, world.y);
+	v_hide = smoothstep(0.25, 0.7, world.z - player_pos.z) * smoothstep(0.3, 0.6, world.y) * (1.0 - stays);
 }
 
 void fragment() {

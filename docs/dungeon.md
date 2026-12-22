@@ -12,20 +12,23 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
 
 ## Il giro di un tumulo
 
-1. **La porta** (mappa del mondo): «Sigilli 2/3». Con quelli giusti si apre, una volta per tutte; le volte dopo ne basta uno.
-2. **La discesa**: una scala, l'aria che si spegne, i primi sarcofagi. Due draugr dormono nelle nicchie e si alzano quando si passa.
-3. **Tre o quattro stanze** pescate dal mazzo del tumulo, mai due uguali di fila:
-   - *catacomba*: nicchie lungo i muri, si svegliano a gruppi; chi cammina piano ne sveglia meno;
-   - *sala dei pilastri*: guardie, un arciere in fondo, posto per schivare;
-   - *corridoio delle trappole*: lastre che cedono, dardi dal muro, asce a pendolo, fuoco dal pavimento; tutte si vedono prima di scattare;
-   - *sala dell'enigma*: tre pilastri coi simboli da girare; la risposta è incisa sui muri; la grata si apre;
-   - *stanza dei vasi*: urne da rompere, monete, un baule;
-   - *stanza nascosta*: dietro un muro crepato o una catena, il baule migliore.
-4. **La porta ad anelli**: tre anelli con lupo, corvo, serpente. L'ordine giusto sta su tre lapidi viste lungo la strada. Aprirla è il momento in cui si tira il fiato.
-5. **La sala del re**: il sarcofago al centro, le torce che si accendono una a una, il coperchio che cade. Barra grande col nome, due o tre fasi.
-6. **Dopo**: lo scrigno del re, la pietra del canto (un galdr la prima volta), la scelta della sua forza. Un passaggio che si apre solo da dentro riporta all'uscita.
+1. **La porta** (mappa del mondo): «Sigilli 2/3». Con quelli giusti il pulsante dice «Apri ed entra»; la porta resta aperta finché il re è in piedi (si può morire, uscire, tornare), poi ne chiede uno solo.
+2. **La discesa**: una scala, la luce di fuori alle spalle, i primi loculi.
+3. **Tre o quattro stanze** pescate dal mazzo del tumulo, mai due uguali nella stessa discesa e spesso specchiate:
+   - *catacomba*: nicchie lungo i muri; chi corre li sveglia da 3 m, chi va piano da 1,5; svegliato uno, gli altri lo seguono uno alla volta, mai più di tre insieme;
+   - *galleria*: stretta e a gomito, coi morti dietro l'angolo;
+   - *sala dei pilastri*: guardie, un arciere in fondo (dal secondo tumulo), chi porta l'ascia, posto per ripararsi;
+   - *corridoio delle trappole*: lastre che cedono, dardi dal muro, asce a pendolo; *corridoio del fuoco*: griglie che avvampano a turno. Tutto si vede prima di scattare, toglie il 17% della vita e colpisce anche i nemici: attirarli lì conviene;
+   - *sala dell'enigma*: tre pilastri con lupo, corvo, serpente da girare; la risposta è incisa sui muri; la grata si apre;
+   - *stanza dei vasi*: urne che si rompono passandoci contro, un baule;
+   - *stanza nascosta* (nella catacomba e nella stanza dei vasi): un muro crepato da sfondare, dietro un braciere e un baule.
+4. **La porta ad anelli**: tre anelli con lupo, corvo, serpente; da vicino si tocca un anello e gira. La risposta sta su tre lastre viste lungo la strada, quelle lette restano segnate in basso; dopo tre giri a vuoto i segni si accendono da soli.
+5. **La sala del re**: rotonda, quattro pilastri. A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, il coperchio cade, il re si alza. La grata si chiude alle spalle.
+6. **Dopo**: dal pavimento sale lo scrigno del re e, la prima volta, la pietra del canto; il muro in fondo si abbassa e la scala riporta fuori.
 
-Morire dentro: si torna a casa, il sacco resta nel tumulo fino alla visita dopo; la porta resta aperta (niente sigillo nuovo).
+Fra una stanza e l'altra c'è una **grata**: si apre quando non si muove più niente (o quando l'enigma è risolto); i corridoi non ce l'hanno.
+
+Morire dentro: si torna a casa, la porta resta aperta (niente sigillo nuovo). Chiudere il gioco dentro: la discesa non si salva, ci si ritrova davanti alla porta con lo zaino com'era; lo dice la modale prima di entrare.
 
 ## I re
 
@@ -42,11 +45,24 @@ Regola: ogni attacco pericoloso si annuncia a terra (cerchio, linea, cono) almen
 
 - Ogni stanza ha al massimo un contenitore; lo scrigno del re dà sempre **argento del tumulo** e materiali dell'anello dopo.
 - Pezzo raro del re (arma o vestito col suo nome): garantito entro la quinta volta, la probabilità sale a ogni giro a vuoto.
-- **Prove**: battuto il re, il tumulo si può rifare più duro (una, due, tre braci): nemici più forti, una regola in più (buio, morti che rialzano, niente cure…), più argento. Mai un obbligo.
+- **Prove**: battuto il re, davanti alla porta si accendono da zero a tre bracieri fra quattro: *Sangue* (nemici +40%), *Ritorno* (chi cade si rialza una volta con metà vita), *Digiuno* (cibo, bende e unguenti non curano), *Buio* (torce a meno di metà). Ognuno dà +35% di argento. Valgono per una discesa sola, mai un obbligo.
 
 ## Il tumulo senza fondo
 
-Dopo il finale. A ogni piano 2–3 stanze e una scala; ogni cinque un re già visto, con una regola nuova. Tra un piano e l'altro **un aiuto fra tre** (vale fino all'uscita). Si esce quando si vuole col bottino; chi muore lo lascia nel sacco. Il record sta sulla pietra davanti a casa.
+Dopo il finale, dalla modale del tumulo del Senza Nome: «Scendi oltre la sala del re», senza sigilli. A ogni piano 2–3 stanze e una scala; i nemici crescono del 12% a piano, l'argento del 10%; ogni cinque piani un re già visto e da lì in poi una regola delle prove in più. Tra un piano e l'altro **un aiuto fra tre** (dodici in tutto, si sommano, valgono fino all'uscita) o l'uscita col bottino. Si esce anche risalendo la scala. Il record sta nella modale (parte di salvataggio `depths`); ogni piano finito manda `GameEvents.happened(&"floor")`.
+
+## Sulla mappa
+
+I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «Sigilli 1/3» (verde quando bastano), «Porta aperta», «Chiuso». Un tumulo tenuto da un altro re dice chi deve cadere; il quarto dice solo «Nessun segno sulla porta». Caduto un re, la prima volta che si rivede la mappa la camera va sulle terre nuove, l'anello si accende e un avviso lo dice.
+
+## Come è fatto (per chi ci lavora)
+
+- **Una stanza è un testo**: `game/world/barrow/rooms/room_*.tscn` porta solo `plan`, un carattere = 2 m, nord in alto (legenda in testa a `barrow_room.gd`). `build` cuce i pezzi del kit in due mesh, mette collisioni, torce e segnaposti; `barrow.gd` li riempie. Stanza nuova: un file nuovo, poi nel mazzo di `data/barrows/barrow_*.tres`; `test_barrow.gd` controlla che si arrivi dappertutto.
+- **Tutto viene da un numero** (`Barrow.seed_value`): lo stesso numero rifà la stessa discesa.
+- **Il kit** (`assets/environment/barrow/barrow_kit_model_v01.glb`, 48 pezzi, 22.678 tris) nasce da `tools/blender/make_barrow_kit.py`; segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`. Nei colori dei vertici: luce nella fessura, tinta del blocco, terra, e come si comporta davanti al PG.
+- **La luce** sta nello shader della pietra (`barrow_stone.gdshader`): otto torce passate dalla mappa, un alone attorno al PG, e i muri fra la camera e il PG che si abbassano da soli. Luci vere: due, senza ombre, solo per chi cammina. Preset «E · tumulo» in `ambience.gd`.
+- **Trappole**: `BarrowTrap` e figli; **porta ad anelli**: `RingDoor` + `game/ui/barrow/ring_door_view.tscn`; **senza fondo**: `BarrowDepths`; **sigilli e porte aperte**: `BarrowLog`; **prove**: `BarrowTrials`.
+- Si vedono e vivono solo la stanza in cui si è, quella prima e quella dopo se è aperta: 45–75 draw call, 100–250 mila primitive.
 
 ## Decisioni (di Claude, 2026-12-22, da confermare)
 
@@ -60,5 +76,6 @@ Dopo il finale. A ogni piano 2–3 stanze e una scala; ogni cinque un re già vi
 
 ## Da decidere con l'utente
 
-- Aspetto delle stanze (kit fatto in autonomia, da approvare) e musica del tumulo (manca: serve un brano).
+- Aspetto delle stanze (kit fatto in autonomia, da approvare) e musica del tumulo (manca: serve un brano; per ora letto cupo, gocce e braci).
+- Oggetti unici dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`), gli oggetti no.
 - Cripte piccole (3 stanze) dentro le terre, con un sigillo in fondo: prossimo passo naturale.

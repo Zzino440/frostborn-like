@@ -755,6 +755,15 @@ layout_mode = 2
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 
+[node name="Deeper" type="Button" parent="UI/Root/Modal/Panel/Content/Body/Info/BarrowCard"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Scendi oltre la sala del re"
+
 [node name="Footer" type="HBoxContainer" parent="UI/Root/Modal/Panel/Content"]
 layout_mode = 2
 alignment = 2

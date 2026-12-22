@@ -9,6 +9,7 @@ var _door: RingDoor
 var _player: Node3D
 var _camera := Camera3D.new()
 var _back: Camera3D
+var _hud: CanvasLayer
 
 @onready var _slots: HBoxContainer = %Signs
 
@@ -28,7 +29,9 @@ func open(door: RingDoor, player: Node3D) -> void:
 	_camera.look_at(door.to_global(Vector3(0.0, RingDoor.R + 0.2, 0.0)))
 	_camera.current = true
 	(_player.get(&"visual") as Node3D).visible = false
-	get_tree().call_group(&"hud", &"hide")
+	_hud = get_tree().current_scene.get_node_or_null(^"Hud") if get_tree().current_scene else null
+	if _hud:
+		_hud.hide()
 	door.opened.connect(close)
 	for i in 3:
 		var slot := _slots.get_child(i)
@@ -43,7 +46,8 @@ func close() -> void:
 	_camera.queue_free()
 	(_player.get(&"visual") as Node3D).visible = true
 	_player.frozen = false
-	get_tree().call_group(&"hud", &"show")
+	if _hud:
+		_hud.show()
 	queue_free()
 
 

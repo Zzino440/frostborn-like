@@ -33,6 +33,7 @@ func build(seed_value: int, _mirrored := false) -> void:
 	corridor = true
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
 	body.name = "Body"
 	body.set_meta(&"surface", &"rock")
 	add_child(body)
@@ -44,11 +45,12 @@ func build(seed_value: int, _mirrored := false) -> void:
 				add_piece("floor_%d" % _rng.randi_range(0, 3), c, 90.0 * _rng.randi_range(0, 3))
 	add_piece("floor_1", Vector3.ZERO)
 	for side in [-1.0, 1.0]:
-		add_piece("ledge", Vector3(1.35 * side, 0.0, -0.6), 90.0)
+		add_piece("ledge", Vector3(1.05 * side, 0.0, 0.1), -90.0 * side)
 	for k in range(1, SIDES):
 		_side(TAU * k / SIDES, k == SIDES / 2)
 	_furnish_hall()
 	_exit_stairs()
+	_sew_black()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
 	_block(CENTER + Vector3.DOWN, Vector3(RADIUS * 2.0 + 8.0, 1.0, RADIUS * 2.0 + 14.0))
@@ -77,7 +79,9 @@ func _side(angle: float, door: bool) -> void:
 			add_piece("frieze", where, turn)
 			_carve(BarrowKit.BAND, Vector2(1.8, 0.45), where - out * 0.115 + Vector3.UP * 1.5, turn)
 	if not door:
-		_dark(where + out * 0.36, out, 0.26 if low else 2.55, low)
+		_dark(angle, 0.2, 0.5)                 # il pavimento che sporge dal cerchio
+		if not low:
+			_dark(angle, 2.55, 1.0)            # la cima della roccia, che si abbassa col muro
 	var wall := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(CELL + 0.3, 3.0, 1.4)
@@ -88,20 +92,20 @@ func _side(angle: float, door: bool) -> void:
 		_back_shape = wall
 
 
-## Fuori dal cerchio è tutto nero.
-func _dark(where: Vector3, out: Vector3, height: float, low: bool) -> void:
-	var across := out.cross(Vector3.UP) * (CELL * 0.75)
-	_tool.set_normal(Vector3.UP)
-	_tool.set_color(Color(0, 0, 0, 0.5 if low else 1.0))
-	var up := Vector3.UP * height
-	var a := where - across + up
-	var b := where + across + up
-	var c := where + across * 1.6 + out * 4.0 + up
-	var d := where - across * 1.6 + out * 4.0 + up
-	for v: Vector3 in [a, b, c, a, c, d]:
-		_tool.add_vertex(v)
-	for v: Vector3 in [a, c, b, a, d, c]:
-		_tool.add_vertex(v)
+## Fuori dal cerchio è tutto nero: uno spicchio d'anello per lato, a questa altezza. `cut` = alfa dei vertici (barrow_stone.gdshader).
+func _dark(angle: float, height: float, cut: float) -> void:
+	var half := TAU / SIDES * 0.52
+	var from := Vector3(sin(angle - half), 0.0, cos(angle - half))
+	var to := Vector3(sin(angle + half), 0.0, cos(angle + half))
+	var near := RADIUS + 0.36
+	var far := RADIUS + 5.0
+	var up := CENTER + Vector3.UP * height
+	_black.set_normal(Vector3.UP)
+	_black.set_color(Color(0, 0, 0, cut))
+	for v: Vector3 in [from * near, to * near, to * far, from * near, to * far, from * far]:
+		_black.add_vertex(up + v)
+	for v: Vector3 in [from * near, to * far, to * near, from * near, from * far, to * far]:
+		_black.add_vertex(up + v)
 
 
 func _furnish_hall() -> void:

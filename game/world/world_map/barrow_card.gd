@@ -3,16 +3,18 @@ extends VBoxContainer
 ## Parte della modale di un luogo che riguarda i tumuli (docs/dungeon.md → «Sulla mappa»): sigilli, cosa succede chiudendo il
 ## gioco dentro e, a re caduto, i bracieri delle prove. Dice anche cosa scrivere sul pulsante.
 
-const SEALS := ["Nessun sigillo", "1 sigillo", "%d sigilli"]
+signal deeper_requested
 
 @onready var _seals: Label = %SealsText
 @onready var _note: Label = %SealsNote
 @onready var _trials: VBoxContainer = %Trials
 @onready var _braziers: GridContainer = %Braziers
 @onready var _rules: Label = %TrialRules
+@onready var _deeper: Button = %Deeper
 
 
 func _ready() -> void:
+	_deeper.pressed.connect(deeper_requested.emit)
 	for id in BarrowTrials.ALL:
 		var button := Button.new()
 		button.theme_type_variation = &"ChoiceButton"
@@ -61,6 +63,8 @@ func show_place(place: PlaceData, enter: Button) -> void:
 	for button: Button in _braziers.get_children():
 		button.set_pressed_no_signal(false)
 	_show_rules()
+	_deeper.visible = place.king == Progress.KINGS[-1] and beaten
+	_deeper.text = "Scendi oltre la sala del re" + (" · piano %d" % BarrowLog.depth_record if BarrowLog.depth_record else "")
 
 
 func _show_rules() -> void:

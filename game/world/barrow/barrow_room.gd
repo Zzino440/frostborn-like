@@ -43,6 +43,7 @@ var body := StaticBody3D.new()
 var _cover: MeshInstance3D             ## tetto nero sulla stanza nascosta
 var _tool := SurfaceTool.new()
 var _iron := SurfaceTool.new()
+var _black := SurfaceTool.new()        ## la roccia piena, che è solo buio
 var _rng := RandomNumberGenerator.new()
 
 
@@ -52,6 +53,7 @@ func build(seed_value: int, mirrored := false) -> void:
 	_read(mirrored)
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for cell in cells:
 		if is_solid(cell):
 			_cap(cell)
@@ -71,6 +73,7 @@ func build(seed_value: int, mirrored := false) -> void:
 		add_piece("sill", at(exit_cell) + Vector3(0.0, 0.012, 1.0))
 	if way_in:
 		_stairs()
+	_sew_black()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
 	_collide()
@@ -112,6 +115,23 @@ func add_daylight(where: Vector3) -> void:
 	pool.rotation_degrees.x = -90.0
 
 
+## Oltre l'uscita la scala continua a scendere, nel buio (tumulo senza fondo).
+func add_descent() -> void:
+	var top := at(exit_cell) + Vector3(0.0, 0.0, -1.0)
+	var steps := BarrowKit.piece("stairs")
+	steps.layers = 2
+	add_child(steps)
+	steps.position = top + Vector3.DOWN * LANDING
+	for side in [-1.0, 1.0]:
+		for i in 2:
+			var wall := BarrowKit.piece("wall_%d" % i)
+			wall.layers = 2
+			add_child(wall)
+			wall.position = top + Vector3(1.1 * side, -1.6, -1.0 - 2.0 * i)
+			wall.rotation_degrees.y = -90.0 * side
+	_block(top + Vector3(0.0, 0.0, -0.9), Vector3(4.0, 3.0, 1.0))
+
+
 func _read(mirrored: bool) -> void:
 	var rows := plan.split("\n", false)
 	var origin := Vector2i.ZERO
@@ -150,14 +170,14 @@ func _read(mirrored: bool) -> void:
 ## Tetto nero sulla roccia piena: chiude i vuoti fra una stanza e l'altra.
 func _cap(cell: Vector2i) -> void:
 	var c := at(cell)
-	_tool.set_normal(Vector3.UP)
-	_tool.set_color(Color(0, 0, 0, 1))
+	_black.set_normal(Vector3.UP)
+	_black.set_color(Color(0, 0, 0, 1))
 	var a := c + Vector3(-1, 2.55, -1)
 	var b := c + Vector3(1, 2.55, -1)
 	var d := c + Vector3(1, 2.55, 1)
 	var e := c + Vector3(-1, 2.55, 1)
 	for v: Vector3 in [a, b, d, a, d, e]:
-		_tool.add_vertex(v)
+		_black.add_vertex(v)
 
 
 func _floor(cell: Vector2i) -> void:
@@ -210,10 +230,21 @@ func _hide(cell: Vector2i, side: Vector2i) -> void:
 	dark.set_normal(Vector3.UP)
 	dark.set_color(Color(0, 0, 0, 0.5))
 	for hidden in cells:
-		if cells[hidden] in HIDDEN:
-			var c := at(hidden) + Vector3.UP * 2.95
-			for v: Vector3 in [Vector3(-1, 0, -1.6), Vector3(1, 0, -1.6), Vector3(1, 0, 1), Vector3(-1, 0, -1.6), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
-				dark.add_vertex(c + v)
+		if not cells[hidden] in HIDDEN:
+			continue
+		var c := at(hidden)
+		for v: Vector3 in [Vector3(-1, 3, -1.6), Vector3(1, 3, -1.6), Vector3(1, 3, 1.42), Vector3(-1, 3, -1.6), Vector3(1, 3, 1.42), Vector3(-1, 3, 1.42)]:
+			dark.add_vertex(c + v)
+		for way: Vector2i in [SOUTH, EAST, WEST]:       # e i fianchi, che da sud si vedrebbe dentro
+			if cells.get(hidden + way, "") in HIDDEN:
+				continue
+			var out := Vector3(way.x, 0.0, way.y)
+			var across := out.cross(Vector3.UP)
+			var face := c + out * (0.7 if hidden + way == cell else 1.42 if way == SOUTH else 1.0)     # dietro il muro crepato, davanti al bordo basso
+			var a := face - across
+			var b := face + across
+			for v: Vector3 in [a, b, b + Vector3.UP * 3, a, b + Vector3.UP * 3, a + Vector3.UP * 3, a, b + Vector3.UP * 3, b, a, a + Vector3.UP * 3, b + Vector3.UP * 3]:
+				dark.add_vertex(v)
 	_cover = MeshInstance3D.new()
 	_cover.mesh = dark.commit()
 	_cover.material_override = BarrowKit.STONE
@@ -309,6 +340,12 @@ func _block(where: Vector3, size: Vector3) -> void:
 	shape.shape = box
 	shape.position = where + Vector3.UP * size.y * 0.5
 	body.add_child(shape)
+
+
+## I neri scritti a mano entrano nella mesh della stanza: `append_from` cuce solo quello che ha gli indici.
+func _sew_black() -> void:
+	_black.index()
+	_tool.append_from(_black.commit(), 0, Transform3D())
 
 
 func _finish(tool_used: SurfaceTool, material: Material, called: String) -> void:

@@ -22,6 +22,7 @@ var hall: BarrowHall
 var ring_door: RingDoor
 var here := 0                          ## stanza in cui sta il PG
 var place: PlaceData
+var depths: BarrowDepths               ## tumulo senza fondo: chi tiene il conto dei piani (null = discesa normale)
 var trials: Array[StringName] = []     ## prove accese davanti alla porta (BarrowTrials): valgono per questa discesa
 
 var _rng := RandomNumberGenerator.new()
@@ -31,17 +32,24 @@ var _relight := 0.0
 var _left := false
 var _warned: Dictionary[int, bool] = {}
 var _exits: Array[Vector3] = []        ## punti da cui si esce (mondo)
+var _down := Vector3.INF               ## tumulo senza fondo: la scala per il piano sotto
 
 
 func _ready() -> void:
 	super()
 	BarrowLog.ensure()
+	$Ambience.get_node(^"Wind/WindParticles").visible = false        # sotto terra niente aghi di pino
 	place = load("res://data/places/%s.tres" % data.place)
 	seed_value = next_seed if next_seed else randi()
 	next_seed = 0
 	trials = BarrowTrials.lit.duplicate()
 	BarrowTrials.lit.clear()
 	_rng.seed = seed_value
+	if BarrowLog.go_deeper:
+		BarrowLog.go_deeper = false
+		depths = BarrowDepths.new()
+		depths.setup(self)
+		add_child(depths)
 	_assemble()
 	for i in 2:
 		var lamp := OmniLight3D.new()
@@ -59,11 +67,46 @@ func _ready() -> void:
 func enter(player: Node3D) -> void:
 	super(player)
 	_player = player
-	if &"fast" in trials:
-		player.fasting = true
+	if depths:
+		depths.bind(player)
+	elif not trials.is_empty():
+		var rules := trials.map(func(id: StringName) -> String: return BarrowTrials.ALL[id][1])
+		GameEvents.announced.emit(place.title, " · ".join(rules))
+	_ready_for(player)
+
+
+## Chi sta scendendo (BarrowDepths).
+func visitor() -> Node3D:
+	return _player
+
+
+func _ready_for(player: Node3D) -> void:
+	player.fasting = &"fast" in trials
 	for room in rooms:
 		for trap in room.find_children("*", "BarrowTrap", true, false):
 			trap.player = player
+
+
+## Tumulo senza fondo: via il piano appena fatto, sotto ce n'è un altro.
+func rebuild() -> void:
+	var old := get_node(^"Rooms")
+	remove_child(old)
+	old.queue_free()
+	rooms.clear()
+	gates.clear()
+	_warned.clear()
+	hall = null
+	ring_door = null
+	here = 0
+	_left = false
+	_down = Vector3.INF
+	_assemble()
+	_show_rooms()
+	_ready_for(_player)
+	_player.global_position = spawn_point.global_position
+	var camera := get_viewport().get_camera_3d()
+	if camera and camera.has_method(&"snap"):
+		camera.call(&"snap")
 
 
 ## «Torna» dalla mappa del mondo: di nuovo in cima alla scala da cui era uscito, a un passo dall'uscita.
@@ -77,7 +120,7 @@ func enter_from_edge(player: Node3D) -> void:
 
 
 func _exit_tree() -> void:
-	if &"fast" in trials and is_instance_valid(_player):
+	if is_instance_valid(_player):
 		_player.fasting = false
 
 
@@ -87,11 +130,14 @@ func _assemble() -> void:
 	var holder := Node3D.new()
 	holder.name = "Rooms"
 	add_child(holder)
+	if depths:
+		trials = depths.rules()
 	var deck := data.deck.duplicate()
 	var picked: Array[PackedScene] = [ENTRANCE]
-	for i in mini(data.rooms, deck.size()):
+	for i in mini(_rng.randi_range(2, 3) if depths else data.rooms, deck.size()):
 		picked.append(deck.pop_at(_rng.randi_range(0, deck.size() - 1)))
-	picked.append(ANTECHAMBER)
+	if depths == null:
+		picked.append(ANTECHAMBER)
 	var at := Vector3.ZERO
 	for scene in picked:
 		var room: BarrowRoom = scene.instantiate()
@@ -100,6 +146,14 @@ func _assemble() -> void:
 		room.build(_rng.randi(), _rng.randf() < 0.5)
 		rooms.append(room)
 		at += room.at(room.exit_cell) + Vector3(0.0, 0.0, -BarrowRoom.CELL)
+	spawn_point.position = Vector3(0.0, BarrowRoom.LANDING, 6.1)
+	_exits = [Vector3(0.0, BarrowRoom.LANDING, 7.5)]
+	if depths and not depths.is_king_floor():
+		for i in rooms.size():
+			_fill(i)
+		rooms[-1].add_descent()
+		_down = rooms[-1].to_global(rooms[-1].at(rooms[-1].exit_cell))
+		return
 	hall = BarrowHall.new()
 	holder.add_child(hall)
 	hall.position = at
@@ -108,8 +162,10 @@ func _assemble() -> void:
 	for i in rooms.size() - 1:
 		_fill(i)
 	_fill_hall()
-	spawn_point.position = Vector3(0.0, BarrowRoom.LANDING, 6.1)
-	_exits = [Vector3(0.0, BarrowRoom.LANDING, 7.5), hall.to_global(hall.way_out)]
+	if depths:
+		_down = hall.to_global(hall.way_out)
+	else:
+		_exits.append(hall.to_global(hall.way_out))
 
 
 ## Riempie una stanza dai segnaposti della sua pianta.
@@ -157,8 +213,9 @@ func _fill(i: int) -> void:
 
 
 func _fill_hall() -> void:
-	_place_slabs()
-	var king := data.king.instantiate()
+	if ring_door:
+		_place_slabs()
+	var king := (depths.king() if depths else data).king.instantiate()
 	_toughen(king)
 	hall.add_child(king)
 	king.position = BarrowHall.COFFIN
@@ -168,7 +225,7 @@ func _fill_hall() -> void:
 	hall.king = king
 	hall.enemies.append(king)
 	hall.loot = _king_loot()
-	for song in Progress.all_songs():
+	for song in Progress.all_songs() if depths == null else []:
 		if song.place == data.place and not Progress.knows(song.id):
 			hall.song = song
 	hall.king_rose.connect(_on_king_rose)
@@ -208,13 +265,22 @@ func _enemy(room: BarrowRoom, scene: PackedScene, where: Vector3) -> Node3D:
 
 ## Vita e colpi del tumulo: la risorsa è condivisa con le terre, qui se ne usa una copia.
 func _toughen(enemy: Node) -> void:
-	var strength := data.strength * (BarrowTrials.STRONGER if &"blood" in trials else 1.0)
+	var strength := data.strength * (BarrowTrials.STRONGER if &"blood" in trials else 1.0) * (depths.strength() if depths else 1.0)
 	if strength == 1.0:
 		return
 	enemy.data = enemy.data.duplicate()
 	enemy.data.max_health *= strength
-	enemy.data.attack = enemy.data.attack.duplicate()
-	enemy.data.attack.damage *= strength
+	if enemy.data.attack:
+		enemy.data.attack = enemy.data.attack.duplicate()
+		enemy.data.attack.damage *= strength
+	var moves: Variant = enemy.data.get(&"moves")       # le mosse di chi ne ha più d'una (re, guardie)
+	if moves is Array:
+		var harder: Array = moves.duplicate()
+		for i in harder.size():
+			harder[i] = harder[i].duplicate()
+			harder[i].damage *= strength
+			harder[i].stay_damage *= strength
+		enemy.data.set(&"moves", harder)
 
 
 func _sleeper(room: BarrowRoom, cell: Vector2i) -> void:
@@ -270,6 +336,12 @@ func _chest(room: BarrowRoom, where: Vector3) -> void:
 		var item: ItemData = side[_rng.randi_range(0, side.size() - 1)]
 		items[item] = data.side_loot[item]
 	chest.fill(items)
+	var lamp := BarrowKit.piece("urn_2", BarrowKit.CLAY)      # un lume accanto: il bottino si vede da lontano
+	lamp.layers = 2
+	room.add_child(lamp)
+	lamp.position = where + Vector3(0.95, 0.0, 0.1)
+	lamp.scale = Vector3.ONE * 0.8
+	room.add_torch(where + Vector3(0.95, 0.42, 0.14), 1.3, Vector2(0.36, 0.62))
 
 
 func _urns(room: BarrowRoom, where: Vector3) -> void:
@@ -380,6 +452,8 @@ func _physics_process(_delta: float) -> void:
 		_enter_room()
 	while here > 0 and z > rooms[here].global_position.z + 1.4:
 		here -= 1
+	if depths and _player.global_position.distance_squared_to(_down) < 1.2:
+		depths.finish_floor()
 	if not _left:
 		for point in _exits:
 			if _player.global_position.distance_squared_to(point) < 0.8:
@@ -399,6 +473,9 @@ func _process(delta: float) -> void:
 func _enter_room() -> void:
 	_show_rooms()
 	if rooms[here] == hall and hall.king and Health.of(hall.king).is_alive():
+		if gates[here - 1]:
+			gates[here - 1].close()
+			return
 		var gate := BarrowGate.new()
 		rooms[here - 1].add_child(gate)
 		gate.position = ring_door.position + Vector3(0.0, 0.0, -0.9)
@@ -471,6 +548,8 @@ func _on_king_rose(king: Node3D) -> void:
 func _on_king_fell() -> void:
 	if not hall.king.has_method(&"rise"):
 		GameEvents.boss_ended.emit(hall.king, true)
+	if depths:
+		return
 	BarrowLog.close_door(data.place)
 	Progress.beat_king(place.king)
 
@@ -487,6 +566,8 @@ func _king_loot() -> Dictionary:
 
 ## Argento fra `low` e `high`, di più per ogni braciere di prova acceso.
 func _silver(low: int, high: int) -> int:
+	if depths:
+		return roundi(_rng.randi_range(low, high) * depths.silver_factor())
 	return roundi(_rng.randi_range(low, high) * (1.0 + BarrowTrials.SILVER * trials.size()))
 
 
