@@ -1,0 +1,146 @@
+Suoni montati da tools/audio/build_barrow_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+barrow_far_01.ogg: crollo lontano: rombo, sassi, polvere
+  "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+barrow_far_02.ogg: lamento lontano di chi non dorme
+  "Ghostly Moan.mp3" di SnowFightStudios - https://freesound.org/s/643741/
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+barrow_far_03.ogg: una lastra che si sposta in un'altra stanza
+  "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
+  "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
+barrow_far_04.ogg: un canto di gola in fondo alla pietra
+  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
+barrow_near_01.ogg: goccia nella grotta
+  "Water Dripping in Cave.wav" di Sclolex - https://freesound.org/s/177958/
+barrow_near_02.ogg: gocce nella grotta
+  "Water Dripping in Cave.wav" di Sclolex - https://freesound.org/s/177958/
+barrow_near_03.ogg: sassolino che rotola giù
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+barrow_near_04.ogg: catena che si muove appena
+  "chain light solid rattle various rough and soft SM leash3.flac" di kyles - https://freesound.org/s/637356/
+barrow_near_05.ogg: terra che scende da una fessura
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+barrow_near_06.ogg: osso che si assesta
+  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
+ring_turn_01.ogg: un anello che gira: pietra su pietra, incastro a 0,9 s
+  "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
+  "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
+  "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+ring_turn_02.ogg: un anello che gira: pietra su pietra, incastro a 0,9 s
+  "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
+  "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
+  "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+ring_turn_03.ogg: un anello che gira: pietra su pietra, incastro a 0,9 s
+  "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
+  "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
+  "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+ring_door_open.ogg: la porta ad anelli: sblocco, 4 s di macina, fermo a 4,05 s, polvere che ricade
+  "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
+  "Metallic door - Open & close" di Vrymaa - https://freesound.org/s/734930/
+  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+  "DOORSton_Stone Door Opening, Secret Passage Entry" di harrisonlace - https://freesound.org/s/833925/
+  "Stone Slab Door Grinding - Heavy Rock Scrape (Mono)" di NahuelMartinez - https://freesound.org/s/844329/
+  "Hidden Wall Opening" di ertfelda - https://freesound.org/s/243699/
+  "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
+  "Stone crash" di discofield - https://freesound.org/s/711657/
+  "Big falling debris (crash)" di xkeril - https://freesound.org/s/703247/
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+grate_open.ogg: grata che scende: catena, sbarre, fermo a 1,1 s
+  "chain light solid rattle various rough and soft SM leash3.flac" di kyles - https://freesound.org/s/637356/
+  "Gate-Heavy-OpenClose-WAV.wav" di Omnisis - https://freesound.org/s/336888/
+  "Metallic door - Open & close" di Vrymaa - https://freesound.org/s/734930/
+grate_close.ogg: grata che ti chiude dentro: colpo a 0,4 s
+  "chain light solid rattle various rough and soft SM leash3.flac" di kyles - https://freesound.org/s/637356/
+  "Metallic door - Open & close" di Vrymaa - https://freesound.org/s/734930/
+  "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
+  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+lid_fall.ogg: il coperchio del sarcofago tocca terra a 0 s, rimbalza, polvere
+  "Stone crash" di discofield - https://freesound.org/s/711657/
+  "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
+  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+  "Big falling debris (crash)" di xkeril - https://freesound.org/s/703247/
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+brazier_light.ogg: braciere che prende fuoco da solo
+  "Fireball" di NearTheAtmoshphere - https://freesound.org/s/683179/
+  "Fire Burst Flash" di Za-Games - https://freesound.org/s/539972/
+  assets/third_party/freesound/forge/forge_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+trap_click.ogg: la lastra cede e qualcosa scatta
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+  "Lever Latch Close.wav" di Glitchedtones - https://freesound.org/s/322434/
+  "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
+trap_darts_01.ogg: tre dardi dal muro, uno dietro l'altro
+  "Arrow  Loose.wav" di saturdaysoundguy - https://freesound.org/s/394185/
+  "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+trap_darts_02.ogg: tre dardi dal muro, uno dietro l'altro
+  "Arrow  Loose.wav" di saturdaysoundguy - https://freesound.org/s/394185/
+  "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+trap_axe_01.ogg: la lama a pendolo che passa
+  "Woosh - Collection 01" di Vrymaa - https://freesound.org/s/767407/
+  "Metallic door - Open & close" di Vrymaa - https://freesound.org/s/734930/
+  "chain light solid rattle various rough and soft SM leash3.flac" di kyles - https://freesound.org/s/637356/
+trap_axe_02.ogg: la lama a pendolo che passa
+  "Woosh - Collection 01" di Vrymaa - https://freesound.org/s/767407/
+  "Metallic door - Open & close" di Vrymaa - https://freesound.org/s/734930/
+  "chain light solid rattle various rough and soft SM leash3.flac" di kyles - https://freesound.org/s/637356/
+trap_axe_03.ogg: la lama a pendolo che passa
+  "Woosh - Collection 01" di Vrymaa - https://freesound.org/s/767407/
+  "Metallic door - Open & close" di Vrymaa - https://freesound.org/s/734930/
+  "chain light solid rattle various rough and soft SM leash3.flac" di kyles - https://freesound.org/s/637356/
+trap_fire.ogg: fuoco dal pavimento, 1,2 s pieni e si spegne
+  "Foley_Object_Flame_Thrower_Loop_Stereo.wav" di Nox_Sound - https://freesound.org/s/563138/
+  "Fire Burst Flash" di Za-Games - https://freesound.org/s/539972/
+  "Fireball" di NearTheAtmoshphere - https://freesound.org/s/683179/
+urn_break_01.ogg: urna di coccio che va in pezzi
+  "Clay Pottery Drop ’n’ Break" di Kinoton - https://freesound.org/s/399080/
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+urn_break_02.ogg: urna di coccio che va in pezzi
+  "Clay Pottery Drop ’n’ Break" di Kinoton - https://freesound.org/s/399080/
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+urn_break_03.ogg: urna di coccio che va in pezzi
+  "Clay Pottery Drop ’n’ Break" di Kinoton - https://freesound.org/s/399080/
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+urn_break_04.ogg: urna di coccio che va in pezzi
+  "Clay Pottery Drop ’n’ Break" di Kinoton - https://freesound.org/s/399080/
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+lever.ogg: leva di ferro: corsa e scatto a 0,5 s
+  "Steel Levers and Cranks Steampunk/Dieselpunk" di SoundsofTheMachine - https://freesound.org/s/843093/
+  "Lever Latch Close.wav" di Glitchedtones - https://freesound.org/s/322434/
+  "chain light solid rattle various rough and soft SM leash3.flac" di kyles - https://freesound.org/s/637356/
+  "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
+secret_wall.ogg: il muro segreto che rientra: 2,5 s e fermo
+  "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
+  "DOORSton_Stone Door Opening, Secret Passage Entry" di harrisonlace - https://freesound.org/s/833925/
+  "Scraping Stone " di dslrguide - https://freesound.org/s/321488/
+  "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+stairs.ogg: cinque passi che scendono e l'aria che cambia
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_07.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_11.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "AMBUndr_Subterranean Howling Wind Loop_KOLBYR_FREE SOUNDS" di KolbyRFX - https://freesound.org/s/852822/
+niche_wake_01.ogg: un morto si alza dalla nicchia: pietra, ossa, terra che cade, fiato
+  "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
+  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+niche_wake_02.ogg: un morto si alza dalla nicchia: pietra, ossa, terra che cade, fiato
+  "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
+  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
+barrow_bed.ogg: aria di galleria a -4 semitoni, stanza della cripta di Magonza, fondo grave: cerchio senza giunta
+  "AMBUndr_Subterranean Howling Wind Loop_KOLBYR_FREE SOUNDS" di KolbyRFX - https://freesound.org/s/852822/
+  "02 Mainz Cathedral western crypt.wav" di blaukreuz - https://freesound.org/s/131107/
+  "Deep rumbling drone" di xkeril - https://freesound.org/s/632682/
