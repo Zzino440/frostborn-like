@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/consumables/broth_bone/con_broth_bone_icon_v01.png" id="2"]
+[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="b0"]
+script = ExtResource("stat")
+stat = 3
+value = 0.6
+
+[resource]
+script = ExtResource("1")
+id = &"con_broth_bone"
+display_name = "Brodo d'ossa"
+description = "Scalda da dentro. I vecchi ci tirano avanti tutto l'inverno."
+max_stack = 10
+icon = ExtResource("2")
+heal = 30.0
+is_food = true
+thaw = 0.5
+buffs = Array[ExtResource("stat")]([SubResource("b0")])
+buff_time = 600.0

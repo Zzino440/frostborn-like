@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/build/build_cauldron.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="i0"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="i1"]
+[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="i2"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("i0"): 3,
+ExtResource("i1"): 4,
+ExtResource("i2"): 6
+})
+craft_time = 4.0
+category = 3
+order = 45

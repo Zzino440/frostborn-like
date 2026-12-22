@@ -33,6 +33,10 @@ func _run() -> void:
 	save_game.enabled = true
 	await _start()
 	var plot: Node3D = _main.map.get_node("BasePlot")
+	# La casa parte in rovina (BasePlot.starter_layout): qui serve intera
+	plot.place(load("res://data/build/build_floor_wood.tres"), Vector2i(6, 8))
+	for edge: Vector3i in [Vector3i(6, 9, 0), Vector3i(7, 7, 1), Vector3i(7, 8, 1)]:
+		plot.place(load("res://data/build/build_wall_wood.tres"), edge)
 	_check(CHEST in plot.pieces, "il baule è tra i pezzi del recinto")
 
 	# 1. Piazzamento: serve un pavimento, uno per casella, al massimo 4

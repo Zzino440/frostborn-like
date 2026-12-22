@@ -274,6 +274,12 @@ func _set_state(value: State) -> void:
 			_anim.play(clip_walk, 0.25)
 
 
+## Va dritto dal PG anche se non l'ha visto (i primi lupi della base, che arrivano alla prima arma).
+func hunt() -> void:
+	if state != State.DEAD:
+		_set_state(State.CHASE)
+
+
 ## Tratto di vagare: una meta a caso entro `wander_radius` dal suo punto, camminando.
 func _start_wander() -> void:
 	var angle := randf() * TAU

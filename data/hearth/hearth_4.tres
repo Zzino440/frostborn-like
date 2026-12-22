@@ -5,6 +5,9 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="c0"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="c1"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="c2"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/loom/build_loom_base_icon_v01.png" id="i0"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/knapsack.svg" id="i1"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i2"]
 
 [resource]
 script = ExtResource("1")
@@ -17,4 +20,5 @@ ExtResource("c2"): 2
 })
 king = &"enemy_king_hunter"
 opens = PackedStringArray("Telaio: tessuto", "Un mercante si ferma da te", "Un baule in più")
+icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1"), ExtResource("i2")])
 chests = 1

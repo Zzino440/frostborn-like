@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/trees/pine/tree_pine_stump_model_v01.glb" id="stump"]
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(0.6, 0.42, 0.6)
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(0.46, 0.42, 0.46)
+
+[node name="Stool" type="StaticBody3D"]
+metadata/surface = &"wood"
+
+[node name="Stump" parent="." instance=ExtResource("stump")]
+transform = Transform3D(0.72, 0, 0, 0, 0.62, 0, 0, 0, 0.72, 0, 0, 0)
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+shape = SubResource("shape0")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+shape = SubResource("reach")
+disabled = true

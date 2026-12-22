@@ -84,11 +84,11 @@ func cost(from := level) -> int:
 	return LEVEL_COST * from if from < GROWING else LATE_COST
 
 
-## Dà Fama (con la statistica FAME del PG già dentro `_sums`); può far salire più livelli insieme.
+## Dà Fama, con quella in più di `_fame_bonus`; può far salire più livelli insieme.
 func add(amount: int, reason := "") -> void:
 	if amount <= 0:
 		return
-	amount = roundi(amount * (1.0 + stat(StatModifier.Stat.FAME)))
+	amount = roundi(amount * (1.0 + _fame_bonus()))
 	fame += amount
 	fame_gained.emit(amount, reason)
 	var before := level
@@ -114,6 +114,12 @@ func epithet(at := level) -> String:
 		if at >= from:
 			title = EPITHETS[from]
 	return title
+
+
+## Fama in più: livello, rune e doni, e gli effetti a tempo del PG (il riposo al focolare, un piatto).
+func _fame_bonus() -> float:
+	var player := get_tree().get_first_node_in_group(&"player")
+	return player.stats.value(StatModifier.Stat.FAME) if player else stat(StatModifier.Stat.FAME)
 
 
 func _level_text(before: int) -> String:

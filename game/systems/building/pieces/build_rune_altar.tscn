@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/crafting_place.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/environment/props/runestone/prop_runestone_base_model_v01.glb" id="runestone"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_sword.svg" id="icon"]
+[ext_resource type="Script" path="res://game/systems/building/pieces/build_glow_stone.gd" id="glow"]
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.35, 1.6, 0.8)
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(1.0, 1.6, 0.55)
+
+[node name="RuneAltar" type="StaticBody3D"]
+script = ExtResource("script")
+station = &"runes"
+title = "Pietra delle rune"
+icon = ExtResource("icon")
+metadata/surface = &"stone"
+
+[node name="Glow" type="Node3D" parent="."]
+script = ExtResource("glow")
+glow = 1.6
+
+[node name="Model" parent="Glow" instance=ExtResource("runestone")]
+transform = Transform3D(0.88, 0, 0, 0, 0.86, 0, 0, 0, 0.88, 0, 0, 0)
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("shape0")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("reach")
+disabled = true

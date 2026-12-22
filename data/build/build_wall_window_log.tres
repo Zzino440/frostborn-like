@@ -19,3 +19,4 @@ cost = Dictionary[ExtResource("5"), int]({
 ExtResource("4"): 4,
 ExtResource("nail"): 1
 })
+comfort = 1

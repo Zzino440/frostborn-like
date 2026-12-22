@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/resources/hide_wolf/res_hide_wolf_base_icon_v01.png" id="hide"]
+
+[sub_resource type="StandardMaterial3D" id="hide_mat"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("hide")
+roughness = 0.95
+cull_mode = 2
+
+[sub_resource type="QuadMesh" id="hide_mesh"]
+material = SubResource("hide_mat")
+size = Vector2(1, 1)
+
+[node name="Rug" type="Node3D"]
+
+[node name="Hide" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.9, 0, 0, 0, 1.439e-16, 1, 0, -2.35, 6.1232e-17, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("hide_mesh")

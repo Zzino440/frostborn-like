@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/wall/build_floor_wood_model_v01.glb" id="planks"]
+[ext_resource type="PackedScene" path="res://assets/items/resources/wood/res_wood_base_model_v01.glb" id="log"]
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.45, 0.78, 0.86)
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(1.25, 0.78, 0.7)
+
+[node name="Table" type="StaticBody3D"]
+metadata/surface = &"wood"
+
+[node name="Top" parent="." instance=ExtResource("planks")]
+transform = Transform3D(0.72, 0, 0, 0, 0.9, 0, 0, 0, 0.42, 0, 0.74, 0)
+
+[node name="Leg1" parent="." instance=ExtResource("log")]
+transform = Transform3D(0.95, 0, 0, 0, 0.82, 0, 0, 0, 0.95, -0.56, 0, -0.28)
+
+[node name="Leg2" parent="." instance=ExtResource("log")]
+transform = Transform3D(0.72774, 0, 0.61065, 0, 0.82, 0, -0.61065, 0, 0.72774, 0.56, 0, -0.28)
+
+[node name="Leg3" parent="." instance=ExtResource("log")]
+transform = Transform3D(0.16497, 0, 0.93557, 0, 0.82, 0, -0.93557, 0, 0.16497, -0.56, 0, 0.28)
+
+[node name="Leg4" parent="." instance=ExtResource("log")]
+transform = Transform3D(-0.475, 0, 0.82272, 0, 0.82, 0, -0.82272, 0, -0.475, 0.56, 0, 0.28)
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
+shape = SubResource("shape0")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
+shape = SubResource("reach")
+disabled = true

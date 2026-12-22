@@ -35,3 +35,8 @@ static func _skin(m: StandardMaterial3D) -> ShaderMaterial:
 			p.set_shader_parameter(&"normal_tex", m.normal_texture)
 		_mats[m] = p
 	return _mats[m]
+
+
+## La texture del colore di un materiale, che sia già passato alla neve o no (braci di fucina, paiolo e focolare).
+static func albedo_of(m: Material) -> Texture2D:
+	return (m as BaseMaterial3D).albedo_texture if m is BaseMaterial3D else (m as ShaderMaterial).get_shader_parameter(&"albedo_tex")

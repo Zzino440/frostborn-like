@@ -5,6 +5,8 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="c0"]
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="c1"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="c2"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wood_cabin.svg" id="i0"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i1"]
 
 [resource]
 script = ExtResource("1")
@@ -17,4 +19,5 @@ ExtResource("c2"): 8
 })
 king = &"enemy_king_frost"
 opens = PackedStringArray("La casa di chi ha un nome", "Due bauli in più")
+icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1")])
 chests = 2

@@ -11,6 +11,7 @@ extends Control
 ## joystick e bersagli non li ricevono (l'HUD nasconde i suoi comandi e ferma il PG).
 ## Linguette Strutture | Arredi (canvas CostruzioneD): gli arredi (bauli e stazioni) si creano dal Crafting e qui si
 ## vedono solo quelli che si hanno nello zaino, con ×N al posto del costo; smantellati tornano nello zaino.
+## Un pezzo che il focolare non apre ancora resta nella colonna, spento, con «Focolare N» (Hearth.allows).
 
 const OK_COLOR := Color(0.45, 0.9, 0.45, 0.45)
 const BAD_COLOR := Color(0.95, 0.32, 0.28, 0.45)
@@ -129,7 +130,7 @@ func _build_ui() -> void:
 	_grid.add_theme_constant_override(&"v_separation", 6)
 	list.add_child(_grid)
 	_empty = Label.new()
-	_empty.text = "Crea banco, fucina e bauli dal Crafting: li trovi qui"
+	_empty.text = "Crea banco, fucina, bauli e arredi dal Crafting: li trovi qui"
 	_empty.theme_type_variation = &"DimLabel"
 	_empty.add_theme_font_size_override(&"font_size", 17)
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -308,6 +309,10 @@ func _refresh() -> void:
 				label.text = str(piece.cost[item]) if item.icon else "%d %s" % [piece.cost[item], item.display_name]
 			label.theme_type_variation = &"NameLabel" if owned >= piece.cost[item] else &"MissingLabel"
 		_tiles[i].visible = furniture == (_tab == 1) and (not furniture or _affordable(piece) or piece == _piece)
+		var open := Hearth.allows(piece)
+		_slots[i].disabled = not open
+		_slots[i].modulate.a = 1.0 if open else 0.5
+		_names[i].text = piece.display_name if open else Hearth.needs(piece)
 		shown += int(_tiles[i].visible)
 		var on := piece == _piece
 		_slots[i].theme_type_variation = &"SlotSelected" if on else &""
@@ -450,7 +455,7 @@ func _pick(index: int) -> void:
 			mesh.material_override = _ghost_mat
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_plot.add_child(_ghost)
-		_rotate.visible = piece.kind in [BuildPieceData.Kind.CHEST, BuildPieceData.Kind.STATION]
+		_rotate.visible = _is_furniture(piece)
 		_spot = _free_spot_near(_ground(get_viewport_rect().size * 0.5))
 	_refresh()
 
@@ -489,6 +494,8 @@ func _free_spot_near(at: Vector3) -> Variant:
 					spots = [Vector3i(x, z, BasePlot.SPOT_CHEST)]
 				BuildPieceData.Kind.STATION:
 					spots = [Vector3i(x, z, BasePlot.SPOT_STATION)]
+				BuildPieceData.Kind.DECOR:
+					spots = [Vector3i(x, z, BasePlot.SPOT_DECOR)]
 				_:
 					spots = [Vector3i(x, z, BasePlot.EDGE_N), Vector3i(x, z, BasePlot.EDGE_W)]
 			for spot in spots:
@@ -509,7 +516,7 @@ func _on_tab(index: int) -> void:
 
 
 static func _is_furniture(piece: BuildPieceData) -> bool:
-	return piece.kind in [BuildPieceData.Kind.CHEST, BuildPieceData.Kind.STATION]
+	return piece.kind in [BuildPieceData.Kind.CHEST, BuildPieceData.Kind.STATION, BuildPieceData.Kind.DECOR]
 
 
 func _affordable(piece: BuildPieceData) -> bool:
@@ -634,9 +641,9 @@ func _process(_delta: float) -> void:
 		_place(_remove, top - Vector2(_remove.size.x * 0.5, _remove.size.y + 10))
 
 
-## Altezza sopra cui stanno i pulsanti. Stazioni: la cima del box di collisione (banco 0,9 m, fucina 1,15 m).
+## Altezza sopra cui stanno i pulsanti. Stazioni e arredi: la cima del box di collisione (banco 0,9 m, fucina 1,15 m).
 func _top_of(piece: BuildPieceData, node: Node3D) -> float:
-	if piece.kind == BuildPieceData.Kind.STATION:
+	if piece.kind in [BuildPieceData.Kind.STATION, BuildPieceData.Kind.DECOR]:
 		for child in node.get_children():
 			if child is CollisionShape3D and child.shape is BoxShape3D:
 				return child.position.y + (child.shape as BoxShape3D).size.y * 0.5

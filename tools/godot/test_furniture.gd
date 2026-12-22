@@ -30,6 +30,7 @@ func _run() -> void:
 	save_game.path = SAVE
 	save_game.enabled = true
 	await _start()
+	root.get_node("Hearth").level = 4   # focolare abbastanza alto per tutte le stazioni (Hearth.allows)
 	var plot: Node3D = _main.map.get_node("BasePlot")
 	var panel: Control = _main.find_child("BuildPanel", true, false)
 	var crafting: Control = _main.find_child("CraftingPanel", true, false)

@@ -1,0 +1,133 @@
+class_name BaseHearth
+extends StaticBody3D
+## Il focolare nel recinto (docs/progression.md → «Il focolare»): lo mette BasePlot sulla sua casella, si usa col pulsante
+## contestuale e apre il pannello Focolare. L'aspetto segue il gradino (Hearth.level): 0 pietre fredde, 1 fuoco piccolo,
+## 2 più alto, 3 letto di brace e scintille, 4 colonna di fumo, 5 pali col paiolo, 6 pietre incise che si accendono, 7 cuore
+## bianco e azzurro. Chi sta entro REST_RADIUS per REST_AFTER secondi si riposa (Hearth.rest).
+## Una luce sola e senza ombre; da spento non gira niente.
+
+const GROUP := &"hearth"
+const REST_RADIUS := 4.0
+const REST_AFTER := 3.0
+const TICK := 0.5                          ## ogni quanto guarda se il PG è lì accanto (s)
+const SWELL_TIME := 2.4                    ## quanto dura la fiammata quando sale di gradino
+const FIRE := preload("res://assets/third_party/game_icons/campfire.svg")
+const EMBERS_SHADER := preload("res://game/systems/crafting/forge_embers.gdshader")
+## Per gradino, da spento all'ultimo: grandezza delle fiamme, forza e raggio della luce, volume del crepitio.
+const FLAME: PackedFloat32Array = [0.0, 0.62, 0.88, 1.0, 1.12, 1.2, 1.3, 1.45]
+const ENERGY: PackedFloat32Array = [0.0, 1.0, 1.4, 1.8, 2.1, 2.3, 2.5, 3.0]
+const RANGE: PackedFloat32Array = [1.0, 3.2, 3.8, 4.4, 5.0, 5.4, 5.8, 6.6]
+const HEAT: PackedFloat32Array = [0.0, 0.25, 0.35, 0.75, 0.8, 0.85, 0.9, 1.0]   ## legna che arde da dentro
+const VOLUME: PackedFloat32Array = [-60.0, -10.0, -8.0, -6.5, -5.5, -5.0, -4.5, -3.0]
+const LAST := 7
+
+@export var logs: MeshInstance3D
+@export var embers: GeometryInstance3D
+@export var flames: Array[MeshInstance3D] = []
+@export var core: MeshInstance3D           ## lingua bianca e azzurra dell'ultimo gradino
+@export var flame_root: Node3D             ## le lingue ci stanno sotto: si scala questo
+@export var posts: Array[Node3D] = []      ## pali e paiolo
+@export var stones: Array[Node3D] = []     ## pietre incise attorno alla brace
+@export var smoke: GPUParticles3D
+@export var sparks: GPUParticles3D
+@export var burst: GPUParticles3D          ## sciame di scintille, solo quando sale di gradino
+@export var light: OmniLight3D
+@export var fire_sound: AudioStreamPlayer3D
+@export var swell_sound: AudioStreamPlayer3D
+@export var ready_sound: AudioStreamPlayer3D
+
+var _stage := 0
+var _time := 0.0
+var _swell := 0.0                          ## 1 appena salito, cala a 0 in SWELL_TIME
+var _near := 0.0                           ## da quanto il PG è lì accanto (s)
+var _player: Node3D
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	var use := Interactable.new()
+	use.icon = FIRE
+	add_child(use)
+	use.used.connect(_on_used)
+	var burning := ShaderMaterial.new()   # la legna arde da dentro, e la neve non ci si posa
+	burning.shader = EMBERS_SHADER
+	burning.set_shader_parameter(&"albedo_tex", SnowSkin.albedo_of(logs.get_active_material(0)))
+	logs.material_override = burning
+	Hearth.changed.connect(_sync)
+	Hearth.raised.connect(_on_raised)
+	var tick := Timer.new()
+	tick.wait_time = TICK
+	tick.autostart = true
+	tick.timeout.connect(_on_tick)
+	add_child(tick)
+	_sync()
+
+
+func _on_used(_by: Node3D) -> void:
+	var hud := get_tree().current_scene.get_node_or_null(^"Hud")
+	if hud:
+		hud.open_panel(&"HearthPanel")
+
+
+func _on_raised(_level: int) -> void:
+	_swell = 1.0
+	burst.restart()
+	swell_sound.play()
+	ready_sound.play()
+
+
+## Mostra il gradino di adesso.
+func _sync() -> void:
+	_stage = clampi(Hearth.level, 0, LAST)
+	var lit := _stage > 0
+	logs.visible = lit
+	embers.visible = lit
+	flame_root.visible = lit
+	light.visible = lit
+	core.visible = _stage >= 7
+	for post in posts:
+		post.visible = _stage >= 5
+	for stone in stones:
+		stone.visible = _stage >= 6
+		for mesh in stone.find_children("*", "MeshInstance3D", true, false):
+			(mesh as MeshInstance3D).set_instance_shader_parameter(&"glow", 1.0 if _stage < 7 else 1.8)
+	sparks.emitting = _stage >= 3
+	smoke.emitting = _stage >= 4
+	light.omni_range = RANGE[_stage]
+	light.light_color = Color(1.0, 0.72, 0.5) if _stage >= 7 else Color(1.0, 0.55, 0.22)
+	fire_sound.volume_db = VOLUME[_stage]
+	if lit and not fire_sound.playing:
+		fire_sound.play(randf() * fire_sound.stream.get_length())
+	elif not lit:
+		fire_sound.stop()
+	set_process(lit)
+	_apply()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_swell = maxf(0.0, _swell - delta / SWELL_TIME)
+	_apply()
+
+
+## Tremolio e fiammata: la luce segue le fiamme.
+func _apply() -> void:
+	var flicker := 0.87 + 0.13 * sin(_time * 12.0) * sin(_time * 7.1 + 1.0)
+	var boost := 1.0 + 0.9 * _swell * _swell
+	flame_root.scale = Vector3.ONE * FLAME[_stage] * boost
+	for flame in flames:
+		flame.set_instance_shader_parameter(&"intensity", boost)
+	core.set_instance_shader_parameter(&"intensity", 1.15 * boost)
+	logs.set_instance_shader_parameter(&"heat", minf(HEAT[_stage] * flicker * boost, 1.3))
+	embers.set_instance_shader_parameter(&"intensity", (0.55 if _stage < 3 else 0.95) * flicker * boost)
+	light.light_energy = ENERGY[_stage] * flicker * boost * boost
+
+
+func _on_tick() -> void:
+	if not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(&"player") as Node3D
+		return
+	var near := _stage > 0 and _player.global_position.distance_squared_to(global_position) < REST_RADIUS * REST_RADIUS
+	_near = _near + TICK if near else 0.0
+	if _near >= REST_AFTER:
+		Hearth.rest(_player)

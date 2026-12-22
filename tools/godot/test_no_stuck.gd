@@ -30,7 +30,12 @@ func _run() -> void:
 	save_game.path = SAVE
 	save_game.enabled = true
 	await _start()
+	root.get_node("Hearth").level = 4   # focolare abbastanza alto per tutte le stazioni (Hearth.allows)
 	var plot: Node3D = _main.map.get_node("BasePlot")
+	# La casa parte in rovina (BasePlot.starter_layout): qui serve intera
+	plot.place(load("res://data/build/build_floor_wood.tres"), Vector2i(6, 8))
+	for edge: Vector3i in [Vector3i(6, 9, 0), Vector3i(7, 7, 1), Vector3i(7, 8, 1)]:
+		plot.place(load("res://data/build/build_wall_wood.tres"), edge)
 
 	# PG nella casetta, casella (6,7)
 	_place(plot.cell_transform(Vector2i(6, 7)).origin)

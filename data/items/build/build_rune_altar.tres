@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/furniture/build_rune_altar_icon_v01.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"build_rune_altar"
+display_name = "Pietra delle rune"
+description = "Da piazzare nella base (Costruzione → Arredi). Le rune scaldano il metallo: qui nascono le armi e gli abiti del custode."
+max_stack = 1
+sound = 2
+icon = ExtResource("2")

@@ -47,6 +47,7 @@ func _run() -> void:
 	var station_script: GDScript = load(STATION_SCRIPT)
 	station_script.clock_offset = 0.0
 	await _start()
+	root.get_node("Hearth").level = 4   # focolare abbastanza alto per tutte le stazioni (Hearth.allows)
 	var plot: Node3D = _main.map.get_node("BasePlot")
 	var hud: Node = _main.get_node("Hud")
 	var crafting: Control = hud.get_node("%CraftingPanel")

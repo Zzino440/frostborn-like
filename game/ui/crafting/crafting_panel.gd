@@ -3,7 +3,7 @@ extends Control
 ## categoria (`RecipeData.category`) e una linguetta per vederne una sola; a destra la scheda con icona, numeri, ingredienti e Crea.
 ## Le ricette vengono da data/recipes/ (RecipeBook), tranne quelle che si lavorano nelle caselle di una stazione (`queued`,
 ## game/ui/station/). In fondo a ogni sezione, sbiadite, quelle che si apriranno: a un livello di Fama (`RecipeData.level`) o con
-## una stazione costruita (`RecipeData.STATIONS`). Così si vede sempre il prossimo pezzo.
+## una stazione costruita (`RecipeData.STATIONS`), o un arredo a un gradino del focolare (Hearth.item_needs). Così si vede sempre il prossimo pezzo.
 ## Segni sulle tessere: spunta = si può creare adesso, «Nuova» = appena aperta e mai guardata, lucchetto con «Liv. 8» o la
 ## stazione = chiusa.
 ## Gli ingredienti si contano nello zaino e, dentro il recinto, anche nei bauli (Supplies); chi migliora un pezzo lo può avere
@@ -128,12 +128,12 @@ func why_closed(recipe: RecipeData) -> String:
 		return "Livello %d" % recipe.level
 	if recipe.station != &"" and not _has_station(recipe.station):
 		return "Serve %s" % RecipeData.STATIONS[recipe.station].name
-	return ""
+	return Hearth.item_needs(recipe.result)   # un arredo che il focolare non apre ancora: «Focolare 3»
 
 
 func _has_station(station: StringName) -> bool:
 	if not _built.has(station):
-		_built[station] = SaveGame.has_built(RecipeData.STATIONS[station].piece)
+		_built[station] = Hearth.has_station(station)
 	return _built[station]
 
 
@@ -174,6 +174,11 @@ func _on_tab(category: int) -> void:
 	_build_grid()
 
 
+## Aperto da una stazione dove si lavora a mano (CraftingPlace): si parte dalla sua linguetta.
+func open_tab(category: int) -> void:
+	_on_tab(category)
+
+
 ## Ricette di una categoria nell'ordine in cui si vedono: le aperte, poi le chiuse dalla più vicina.
 func _of_category(category: int) -> Array[RecipeData]:
 	var open: Array[RecipeData] = []
@@ -192,7 +197,7 @@ func _build_grid() -> void:
 	_built.clear()
 	for station in RecipeData.STATIONS:
 		_has_station(station)
-	var state := str([_category, Progress.level, _built])
+	var state := str([_category, Progress.level, Hearth.level, _built])
 	if state == _drawn:
 		_refresh()
 		return
@@ -431,12 +436,21 @@ func _show_tile(i: int, stored: Dictionary[ItemData, int]) -> void:
 	_locks[i].visible = closed != ""
 	var badge := _badges[i]
 	if closed != "":
-		badge.text = "Liv. %d" % recipe.level if Progress.level < recipe.level else RecipeData.STATIONS[recipe.station].short
+		badge.text = _short_need(recipe)
 		badge.theme_type_variation = &"LockBadge"
 	else:
 		badge.text = "Nuova"
 		badge.theme_type_variation = &"NewBadge"
 	badge.visible = closed != "" or _is_new(recipe)
+
+
+## Quello che manca, in due parole per la tessera: «Liv. 8», «Fucina», «Focolare 3».
+func _short_need(recipe: RecipeData) -> String:
+	if Progress.level < recipe.level:
+		return "Liv. %d" % recipe.level
+	if recipe.station != &"" and not _has_station(recipe.station):
+		return RecipeData.STATIONS[recipe.station].short
+	return Hearth.item_needs(recipe.result)
 
 
 ## Ingredienti tutti sotto mano. Lo spazio nello zaino si guarda solo per la ricetta scelta.
@@ -551,8 +565,10 @@ func _notes(recipe: RecipeData, stored: Dictionary[ItemData, int]) -> PackedStri
 		return [_asked.display_name + " · " + _source(_asked)]
 	if Progress.level < recipe.level:
 		out.append("Si apre al livello %d di Fama: adesso sei al %d." % [recipe.level, Progress.level])
-	elif why_closed(recipe) != "":
+	elif recipe.station != &"" and not _has_station(recipe.station):
 		out.append("Si crea solo con %s nella base." % RecipeData.STATIONS[recipe.station].name)
+	elif why_closed(recipe) != "":
+		out.append("Si apre portando il fuoco di casa più in alto: %s." % why_closed(recipe))
 	for item in recipe.ingredients:
 		var missing: int = recipe.ingredients[item] - _player.inventory.get_item_count(item) - int(stored.get(item, 0))
 		if missing > 0 and out.size() < NOTES and not (item.kind != ItemData.Kind.RESOURCE and Crafting.uses_worn(recipe, _player)):

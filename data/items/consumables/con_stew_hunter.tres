@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/consumables/stew_hunter/con_stew_hunter_icon_v01.png" id="2"]
+[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="b0"]
+script = ExtResource("stat")
+stat = 2
+value = 20.0
+
+[resource]
+script = ExtResource("1")
+id = &"con_stew_hunter"
+display_name = "Stufato del cacciatore"
+description = "Carne, radici e pazienza. Si parte con la pancia piena."
+max_stack = 10
+icon = ExtResource("2")
+heal = 60.0
+is_food = true
+thaw = 0.3
+buffs = Array[ExtResource("stat")]([SubResource("b0")])
+buff_time = 600.0
