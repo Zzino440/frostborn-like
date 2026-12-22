@@ -83,7 +83,7 @@ Rifatti il 2026-12-22 (l'utente: scontro «legnoso e macchinoso»), da provare c
 - **In gruppo**: due alla volta come prima (`CROWD`); correndo si scostano fra loro, e chi è spalla a spalla fa un passo di lato prima di colpire.
 - **Ostacoli bassi** (focolare spento, legna): li aggirano. Prima ne scambiavano i fianchi inclinati per terreno e restavano fermi.
 - Un nemico nuovo: misurare la punta, `reach` = punta + 0,15, `windup` sul fotogramma più lungo, poi una riga in `TIPS` di `test_blows.gd`.
-- **Difficoltà uguale**: danno al secondo a chi sta fermo come prima; giocatore automatico (atto 3, 12 partite da 14 minuti contro 11) 17,7 di vita persa per nemico abbattuto, prima 17,5. Chi gira attorno a un'ascia adesso viene preso.
+- **Difficoltà uguale**: danno al secondo a chi sta fermo come prima; giocatore automatico (atto 3, 12 partite da 14 minuti contro 11) 17,7 di vita persa per nemico abbattuto, prima 17,5. Chi gira attorno a un'ascia adesso viene preso, e quattro lupi insieme fanno 24–27,5 danni al secondo a chi sta fermo (prima 23,3).
 - Prova: `test_blows.gd` → `BLOWS ok` (fermo 100%, schivata e fuga in tempo 0%, nessun fotogramma perso, niente mucchi); con `--measure` stampa solo i numeri.
 
 ## Chi prende il colpo
