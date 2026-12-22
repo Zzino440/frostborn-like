@@ -347,6 +347,7 @@ func _barrow() -> void:
 	while _clock < end and not _player.dead and is_instance_valid(map) and _main.map == map:
 		if await _danger():
 			continue
+		_avoid.assign(_avoid.filter(func(n: Variant) -> bool: return is_instance_valid(n)))
 		var i: int = map.here
 		var room: Node3D = map.rooms[i]
 		if room == map.hall:
@@ -392,7 +393,7 @@ func _barrow() -> void:
 					await _walk_room(room, map.ring_door.global_position, 2.4)
 					await _wait(25.0)
 					map.ring_door._solve()
-					await _wait(4.5)
+					await _wait(5.6)             # finisce di sprofondare a 5,1 s
 					continue
 			elif not room.solved:            # i pilastri da girare
 				await _wait(25.0)
