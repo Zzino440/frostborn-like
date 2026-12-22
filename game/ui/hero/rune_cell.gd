@@ -1,0 +1,48 @@
+class_name RuneCell
+extends Button
+## Una runa nel ramo della sua famiglia: incisa = accesa, la prossima = leggibile (e con la cornice se c'è una runa da
+## incidere), le altre appena visibili.
+
+enum State { LATER, NEXT, READY, CARVED }
+
+const ICE := Color(0.561, 0.839, 0.949)
+const SIDE := 72.0
+
+var rune: RuneData
+var _state := State.LATER
+
+
+func _init(data: RuneData) -> void:
+	rune = data
+	custom_minimum_size = Vector2(SIDE, SIDE)
+	size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+	focus_mode = Control.FOCUS_NONE
+	icon = data.glyph
+	expand_icon = true
+	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tooltip_text = data.title
+
+
+func show_state(state: State, picked: bool) -> void:
+	_state = state
+	theme_type_variation = &"SlotSelected" if picked else &"Slot"
+	var tint: Color = {State.LATER: Color(1.0, 1.0, 1.0, 0.24), State.NEXT: Color(1.0, 1.0, 1.0, 0.8),
+			State.READY: Color.WHITE, State.CARVED: ICE}[state]
+	for part: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color"]:
+		add_theme_color_override(part, tint)
+	queue_redraw()
+
+
+## Lampo quando si incide: la cella si accende e si posa.
+func flash() -> void:
+	pivot_offset = size * 0.5
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, ^"scale", Vector2.ONE, 0.45).from(Vector2.ONE * 1.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, ^"modulate", Color.WHITE, 0.6).from(Color(2.4, 2.6, 2.8))
+
+
+func _draw() -> void:
+	if _state == State.CARVED:
+		draw_rect(Rect2(Vector2.ONE * 5.0, size - Vector2.ONE * 10.0), Color(ICE, 0.13))
+	elif _state == State.READY:
+		draw_rect(Rect2(Vector2.ONE * 4.0, size - Vector2.ONE * 8.0), Color(ICE, 0.85), false, 2.0)

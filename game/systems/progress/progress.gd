@@ -162,8 +162,19 @@ func runes() -> Array[RuneData]:
 
 ## Rune guadagnate in tutto: una ogni due livelli dal terzo, una a livello dopo il 25, una a re abbattuto.
 func runes_earned() -> int:
-	var by_level := maxi((mini(level, GROWING) - FIRST_RUNE) / 2 + 1, 0) + maxi(level - GROWING, 0)
-	return mini(by_level + kings.size(), _runes.size())
+	return mini(_runes_by(level) + kings.size(), _runes.size())
+
+
+func _runes_by(at: int) -> int:
+	return maxi((mini(at, GROWING) - FIRST_RUNE) / 2 + 1, 0) + maxi(at - GROWING, 0)
+
+
+## Il livello che dà la prossima runa.
+func next_rune_level() -> int:
+	var at := level + 1
+	while _runes_by(at) == _runes_by(level):
+		at += 1
+	return at
 
 
 ## Rune guadagnate e non ancora incise.
