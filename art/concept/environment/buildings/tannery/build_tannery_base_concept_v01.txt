@@ -1,0 +1,9 @@
+The two reference images are a loom and a carpenter's workbench of the same furniture family: keep exactly their art style, the same dark brown squared oak timber, the same dark iron brackets and nails, the same plain light grey background and the same soft studio lighting. Do not draw the loom or the workbench again. Draw one new piece of furniture of that family:
+a sturdy nordic hide-tanning rack for a viking base, one single compact object: a wide rectangular frame of thick squared dark brown timber beams, leaning slightly backwards like an easel, standing on two long heavy wooden feet, with two short diagonal struts behind it; a whole animal hide stretched tight and flat inside the frame, pale tan leather with a darker brown border and the irregular natural outline of the animal, laced all around to the beams with thick light rope in big simple stitches; in front of the frame, fixed to its feet, a low narrow wooden bench, and on the bench one large curved iron scraping knife with two wooden handles; wooden pegs and dark iron brackets at the joints; a little taller than a man's chest, wider than deep, solid blocky readable shape, no person, no loose objects around it, no cast shadow on the floor,
+stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette
+
+
+generazione: Meshy image-to-image (4 crediti), task 01a29b28-7919-7392-ad2e-45ca4d0ea9f5
+riferimenti: build_loom_base_concept_v02.png e build_workbench_base_concept (solo per stile, legno e ferro)
+ritocco: sfondo reso uniforme (205,206,208) e ombre a terra tolte da script prima del 3D
+stato: candidato, DA APPROVARE dall'utente (2026-12-22)
