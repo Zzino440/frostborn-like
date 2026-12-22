@@ -87,10 +87,10 @@ func _run() -> void:
 	_player.stats._process(broth.buff_time + 1.0)
 	_check(not _player.stats.has_buff(&"food"), "finito il tempo l'effetto passa")
 
-	# 4. Ogni piatto: icona, effetto, 5–10 minuti, sotto i tetti
+	# 4. Ogni piatto: icona, un effetto solo (il brodo due: è l'unico che scalda), 5–10 minuti, sotto i tetti
 	for id in ["con_meat_roast", "con_smoked_meat", "con_stew_hunter", "con_broth_bone", "con_mead_berry"]:
 		var dish: ItemData = load(DISH % id)
-		var fine: bool = dish.icon != null and dish.is_food and dish.buffs.size() == 1 and dish.buff_time >= 300.0 and dish.buff_time <= 600.0
+		var fine: bool = dish.icon != null and dish.is_food and dish.buffs.size() == (2 if id == "con_broth_bone" else 1) and dish.buff_time >= 300.0 and dish.buff_time <= 600.0
 		for buff: Resource in dish.buffs:
 			fine = fine and buff.value > 0.0 and buff.value <= CAPS.get(buff.stat, 0.0)
 		_check(fine, "%s: %d di vita, %d minuti" % [dish.display_name, dish.heal, dish.buff_time / 60.0])
