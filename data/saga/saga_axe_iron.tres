@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObjectiveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"saga_axe_iron"
+chapter = 2
+order = 2
+title = "Un'accetta di ferro"
+text = "Alla fucina. Il legno del Bosco cupo non cede alla pietra."
+event = &"made"
+target = &"tool_axe_iron"
+fame = 120

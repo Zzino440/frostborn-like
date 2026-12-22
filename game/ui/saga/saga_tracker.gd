@@ -30,6 +30,7 @@ func bind(player: Node) -> void:
 	Progress.changed.connect(_later)
 	Progress.seals_changed.connect(_later)
 	Hearth.changed.connect(_later)
+	Saga.ravens.changed.connect(_later)
 	player.inventory.changed.connect(func() -> void:
 		if Saga.pinned:
 			_later())
@@ -59,13 +60,17 @@ func _refresh() -> void:
 	%Panel.reset_size.call_deferred()
 
 
+## Il passo della saga; a storia finita, la prima richiesta dei corvi: c'è sempre qualcosa da fare.
 func _show_step(objective: ObjectiveData) -> void:
-	%Step.visible = objective != null
-	if not objective:
+	var shown := objective
+	if not objective and not Saga.ravens.active.is_empty():
+		shown = Saga.ravens.requests()[0]
+	%Step.visible = shown != null
+	if not shown:
 		return
-	var count: int = Saga.count(objective)
-	_fill(%Step, Saga.icon_of(objective), objective.title, "%d/%d" % [count, objective.quantity] if objective.quantity > 1 else "",
-			Saga.hint(objective) if Saga.tracker_open else "", objective.id)
+	var count: int = Saga.count(shown) if objective else Saga.ravens.count(shown)
+	_fill(%Step, Saga.icon_of(shown), shown.title, "%d/%d" % [count, shown.quantity] if shown.quantity > 1 else "",
+			(Saga.hint(shown) if objective else shown.text) if Saga.tracker_open else "", shown.id)
 
 
 func _show_pinned() -> void:

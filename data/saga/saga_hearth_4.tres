@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_hearth_4"
 chapter = 2
-order = 3
+order = 4
 title = "Gran fuoco"
 text = "Assi, ferro e argento del tumulo, al focolare."
 event = &"hearth"

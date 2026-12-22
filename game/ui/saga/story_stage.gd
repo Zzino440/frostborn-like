@@ -121,10 +121,7 @@ func sing() -> void:
 
 ## Copre lo schermo e ferma il mondo. `skippable` = col pulsante «Salta».
 func _open(darkness: float, skippable: bool) -> void:
-	var scene := get_tree().current_scene
-	var hud := scene.get_node_or_null(^"Hud") if scene else null
-	if hud and hud.has_method(&"close_panels"):
-		hud.close_panels()
+	_close_panels()
 	_on = true
 	_skipped = false
 	%Dark.color.a = darkness
@@ -140,6 +137,7 @@ func _open(darkness: float, skippable: bool) -> void:
 
 func _close(seconds: float) -> void:
 	%Skip.hide()
+	_close_panels()                              # il tasto Indietro del telefono può averne aperto uno qui sotto
 	if _paused_here:
 		get_tree().paused = false
 		_paused_here = false
@@ -149,6 +147,13 @@ func _close(seconds: float) -> void:
 	_veil.hide()
 	_on = false
 	closed.emit()
+
+
+func _close_panels() -> void:
+	var scene := get_tree().current_scene
+	var hud := scene.get_node_or_null(^"Hud") if scene else null
+	if hud and hud.has_method(&"close_panels"):
+		hud.close_panels()
 
 
 ## Un cartello: {text, caption, seconds (senza = aspetta un tocco), hint, emblem, big}.
@@ -187,6 +192,8 @@ func _wait(seconds: float) -> void:
 	while not _tapped and not _skipped and left > 0.0:
 		await get_tree().process_frame
 		left -= get_process_delta_time()
+		if _paused_here and not get_tree().paused:   # tornando da un'altra app il gioco riparte da solo: qui no
+			get_tree().paused = true
 
 
 func _on_veil_input(event: InputEvent) -> void:

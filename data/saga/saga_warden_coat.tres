@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"saga_warden_coat"
 chapter = 2
-order = 12
+order = 13
 title = "Il giaco del guardiano"
 text = "All'incudine. Pelliccia d'orso contro il gelo che verrà."
 event = &"made"

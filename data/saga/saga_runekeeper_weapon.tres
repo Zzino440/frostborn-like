@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"saga_runekeeper_weapon"
 chapter = 3
-order = 8
+order = 9
 title = "Un'arma che si ricorda"
 text = "Alla pietra delle rune: lancia, spada o ascia, coi segni dentro."
 event = &"made_set"
