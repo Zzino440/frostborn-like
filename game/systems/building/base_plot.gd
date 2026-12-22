@@ -450,6 +450,14 @@ func _place_hearth(base: Dictionary) -> void:
 		hearth = HEARTH.instantiate()
 		add_child(hearth)
 	hearth.global_transform = cell_transform(hearth_cell).translated(Vector3.DOWN * FLOOR_TOP)
+	_pave_hearth()
+
+
+## Il focolare dentro un pavimento sta su una lastra di pietra, sul prato sulla terra battuta.
+func _pave_hearth() -> void:
+	if hearth:
+		hearth.paved = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(
+				func(side: Vector2i) -> bool: return floors.has(hearth_cell + side))
 
 
 func _free_hearth_cell(saved_pieces: Array) -> Vector2i:
@@ -522,5 +530,6 @@ func _has_floor_beside(edge: Vector3i, with: Dictionary) -> bool:
 
 
 func _changed() -> void:
+	_pave_hearth()
 	changed.emit()
 	SaveGame.save_soon()

@@ -2,7 +2,7 @@ class_name BaseHearth
 extends StaticBody3D
 ## Il focolare nel recinto (docs/progression.md → «Il focolare»): lo mette BasePlot sulla sua casella, si usa col pulsante
 ## contestuale e apre il pannello Focolare. L'aspetto segue il gradino (Hearth.level): 0 pietre fredde, 1 fuoco piccolo,
-## 2 più alto, 3 letto di brace e scintille, 4 colonna di fumo, 5 pali col paiolo, 6 pietre incise che si accendono, 7 cuore
+## 2 più alto, 3 letto di brace e scintille, 4 colonna di fumo, 5 pali e traversa, 6 pietre incise che si accendono, 7 cuore
 ## bianco e azzurro. Chi sta entro REST_RADIUS per REST_AFTER secondi si riposa (Hearth.rest).
 ## Una luce sola e senza ombre; da spento non gira niente.
 
@@ -26,7 +26,10 @@ const LAST := 7
 @export var flames: Array[MeshInstance3D] = []
 @export var core: MeshInstance3D           ## lingua bianca e azzurra dell'ultimo gradino
 @export var flame_root: Node3D             ## le lingue ci stanno sotto: si scala questo
-@export var posts: Array[Node3D] = []      ## pali e paiolo
+@export var posts: Node3D                  ## due pali e la traversa
+@export var pot: Node3D                    ## il paiolo del modello: qui non si vede, è una stazione a parte (build_cauldron)
+@export var ground: Node3D                 ## terra battuta attorno al fuoco, sul prato
+@export var slab: Node3D                   ## lastra di pietra che riempie la casella dentro un pavimento
 @export var stones: Array[Node3D] = []     ## pietre incise attorno alla brace
 @export var smoke: GPUParticles3D
 @export var sparks: GPUParticles3D
@@ -35,6 +38,13 @@ const LAST := 7
 @export var fire_sound: AudioStreamPlayer3D
 @export var swell_sound: AudioStreamPlayer3D
 @export var ready_sound: AudioStreamPlayer3D
+
+## C'è il pavimento attorno (lo dice BasePlot): lastra di pietra al posto della terra battuta.
+var paved := false:
+	set(value):
+		paved = value
+		ground.visible = not paved
+		slab.visible = paved
 
 var _stage := 0
 var _time := 0.0
@@ -49,6 +59,7 @@ func _ready() -> void:
 	use.icon = FIRE
 	add_child(use)
 	use.used.connect(_on_used)
+	pot.hide()
 	var burning := ShaderMaterial.new()   # la legna arde da dentro, e la neve non ci si posa
 	burning.shader = EMBERS_SHADER
 	burning.set_shader_parameter(&"albedo_tex", SnowSkin.albedo_of(logs.get_active_material(0)))
@@ -85,8 +96,7 @@ func _sync() -> void:
 	flame_root.visible = lit
 	light.visible = lit
 	core.visible = _stage >= 7
-	for post in posts:
-		post.visible = _stage >= 5
+	posts.visible = _stage >= 5
 	for stone in stones:
 		stone.visible = _stage >= 6
 		for mesh in stone.find_children("*", "MeshInstance3D", true, false):

@@ -144,10 +144,30 @@ func _run() -> void:
 	_plot.place(load(PIECE % "build_rug_fur"), Vector3i(3, 1, SPOT_DECOR))
 	_check(_hearth.comfort() == 4, "con la pelliccia 4 (%d)" % _hearth.comfort())
 	var ideas: Array = _hearth.comfort_ideas()
-	_check(ideas.size() == 3 and ideas.all(func(p: Resource) -> bool: return not _plot.has_piece(p.id)), "tre idee: %s" % [ideas.map(func(p: Resource) -> StringName: return p.id)])
+	_check(ideas.size() == 3 and ideas.all(func(p: Resource) -> bool: return not _plot.has_piece(p.id) and not String(p.id).ends_with("_hunter")), "tre idee: %s" % [ideas.map(func(p: Resource) -> StringName: return p.id)])
 	_check(_plot.check(load(PIECE % "build_stool_wood"), Vector3i(1, 1, SPOT_DECOR)) == "Occupato", "una casella, un oggetto")
 
-	# 9. Arriva la prima arma: i lupi vengono
+	# 9. Ceppo da sedere: ci si siede col pulsante, ci si alza col joystick e il ceppo torna solido
+	var seat_cell := Vector2i(9, 8)
+	_check(_plot.check(load(PIECE % "build_stool_wood"), Vector3i(seat_cell.x, seat_cell.y, SPOT_DECOR)) == "", "il ceppo si può mettere")
+	_plot.place(load(PIECE % "build_stool_wood"), Vector3i(seat_cell.x, seat_cell.y, SPOT_DECOR))
+	var stool: Node3D = _plot.node_at(Vector3i(seat_cell.x, seat_cell.y, SPOT_DECOR))
+	_place(stool.global_position + Vector3(0.0, 0.0, 0.8))
+	await _frames(5)
+	_check(_player.container != null and _player.container.get_parent() == stool, "il pulsante propone di sedersi")
+	_player.stats._process(5000.0)   # finisce il riposo di prima
+	_player.gather()
+	await _frames(60 * 4)
+	_check(_flat(_player.global_position - stool.global_position) < 0.1 and _player.model.is_striking(), "seduto sul ceppo")
+	_check(_player.stats.has_buff(&"rested"), "seduto accanto al fuoco: Riposato")
+	Input.action_press("move_right")
+	await _frames(45)
+	Input.action_release("move_right")
+	await _frames(30)
+	_check(_flat(_player.global_position - stool.global_position) > 0.7 and not _player.model.is_striking(), "si alza e cammina")
+	_check(not stool.get_node("Shape0").disabled and stool.get_node("Loot").active, "il ceppo torna solido e di nuovo libero")
+
+	# 10. Arriva la prima arma: i lupi vengono
 	_place(_plot.cell_transform(Vector2i(8, 6)).origin)
 	_player.health.max_health = 5000.0
 	_player.health.health = 5000.0
@@ -157,14 +177,14 @@ func _run() -> void:
 	var wolf: Node = _main.map.get_node_or_null("Enemies/Wolf1")
 	_check(wolf != null and wolf.state != 0, "dopo un'arma il primo lupo arriva (stato %s)" % [wolf.state if wolf else null])
 
-	# 10. Salva, richiudi, rileggi
+	# 11. Salva, richiudi, rileggi
 	save_game.save()
 	await _restart()
 	_check(_hearth.level == 4 and _plot.hearth_cell == cell, "riletto: gradino 4, stessa casella")
-	_check(_plot.decor.size() == 3 and int(_plot.decor[Vector3i(2, 1, SPOT_DECOR)].get_meta(&"turn")) == 1, "arredi riletti col loro verso")
+	_check(_plot.decor.size() == 4 and int(_plot.decor[Vector3i(2, 1, SPOT_DECOR)].get_meta(&"turn")) == 1, "arredi riletti col loro verso")
 	_check(_main.map.get_node_or_null("Enemies/Wolf1") != null or _main.map.get_node_or_null("Enemies/Wolf2") != null, "con un'arma i lupi ci sono da subito")
 
-	# 11. Partita di prima del focolare: acceso, su una casella libera, senza togliere pezzi
+	# 12. Partita di prima del focolare: acceso, su una casella libera, senza togliere pezzi
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 	saved.get("parts", saved).erase("hearth")
 	saved.erase("hearth")

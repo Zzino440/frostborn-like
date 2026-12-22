@@ -36,13 +36,13 @@ void fragment() {
 	float y = 1.0 - UV.y;   // 0 in basso
 	float t = TIME * speed + seed * 17.0;
 	float n = noise(vec2(UV.x * 4.0 + seed * 5.0, y * 3.0 - t)) * 0.65 + noise(vec2(UV.x * 9.0, y * 7.0 - t * 1.8)) * 0.35;
-	float width = mix(0.44, 0.05, pow(y, 0.8));
+	float width = mix(0.46, 0.05, pow(y, 0.75)) * smoothstep(-0.16, 0.24, y);   // pancia sopra la legna, stretta in basso
 	float dx = abs(UV.x - 0.5 + (n - 0.5) * 0.34 * y);
 	float body = 1.0 - smoothstep(width * 0.45, width, dx);
 	float top = 1.0 - smoothstep(0.45, 1.0, y + (n - 0.35) * 0.55);
-	float base = smoothstep(0.0, 0.1, y);
+	float base = smoothstep(0.0, 0.2, y + (n - 0.5) * 0.12);
 	float shape = clamp(body * top * base, 0.0, 1.0);
-	float heat = shape * (1.15 - y * 0.75);
+	float heat = shape * (1.15 - y * 0.75) * (0.7 + 0.6 * n);   // lingue più calde e più fredde anche dentro
 	vec3 color = mix(edge_color, mid_color, smoothstep(0.08, 0.45, heat));
 	ALBEDO = mix(color, core_color, smoothstep(0.45, 0.95, heat)) * (0.9 + 0.35 * intensity);
 	ALPHA = smoothstep(0.04, 0.5, shape) * 0.92 * min(intensity, 1.0);

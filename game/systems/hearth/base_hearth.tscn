@@ -10,9 +10,33 @@
 [ext_resource type="AudioStream" path="res://game/systems/crafting/forge_ready.tres" id="ready"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="marker"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_hearth.tres" id="map_icon"]
+[ext_resource type="Shader" path="res://game/systems/hearth/hearth_ground.gdshader" id="ground"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/dirt/ground_dirt_base_albedo_height_v01.png" id="dirt"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/rock/ground_rock_base_albedo_height_v01.png" id="rock"]
 
 [sub_resource type="BoxShape3D" id="shape0"]
 size = Vector3(1.25, 0.6, 1.15)
+
+[sub_resource type="ShaderMaterial" id="ground_mat"]
+render_priority = -1
+shader = ExtResource("ground")
+shader_parameter/earth = ExtResource("dirt")
+
+[sub_resource type="QuadMesh" id="ground_mesh"]
+material = SubResource("ground_mat")
+size = Vector2(3, 3)
+orientation = 1
+
+[sub_resource type="StandardMaterial3D" id="slab_mat"]
+albedo_color = Color(0.8, 0.78, 0.75, 1)
+albedo_texture = ExtResource("rock")
+roughness = 0.9
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="slab_mesh"]
+material = SubResource("slab_mat")
+size = Vector3(1.98, 0.14, 1.98)
 
 [sub_resource type="ShaderMaterial" id="flame_mat"]
 render_priority = 1
@@ -36,7 +60,7 @@ size = Vector2(0.5, 0.7)
 
 [sub_resource type="QuadMesh" id="core_mesh"]
 material = SubResource("core_mat")
-size = Vector2(0.62, 1.15)
+size = Vector2(0.54, 1.1)
 
 [sub_resource type="ShaderMaterial" id="glow_mat"]
 shader = ExtResource("glow")
@@ -150,14 +174,17 @@ scale_min = 0.8
 scale_max = 1.7
 color_ramp = SubResource("spark_ramp")
 
-[node name="BaseHearth" type="StaticBody3D" node_paths=PackedStringArray("logs", "embers", "flames", "core", "flame_root", "posts", "stones", "smoke", "sparks", "burst", "light", "fire_sound", "swell_sound", "ready_sound")]
+[node name="BaseHearth" type="StaticBody3D" node_paths=PackedStringArray("logs", "embers", "flames", "core", "flame_root", "posts", "pot", "ground", "slab", "stones", "smoke", "sparks", "burst", "light", "fire_sound", "swell_sound", "ready_sound")]
 script = ExtResource("script")
 logs = NodePath("Model/Logs")
 embers = NodePath("Embers")
 flames = [NodePath("Flames/Flame"), NodePath("Flames/Flame2"), NodePath("Flames/Flame3")]
 core = NodePath("Flames/Core")
 flame_root = NodePath("Flames")
-posts = [NodePath("Model/Posts"), NodePath("Model/Cauldron")]
+posts = NodePath("Model/Posts")
+pot = NodePath("Model/Cauldron")
+ground = NodePath("Ground")
+slab = NodePath("Slab")
 stones = [NodePath("Stone1"), NodePath("Stone2"), NodePath("Stone3"), NodePath("Stone4")]
 smoke = NodePath("Smoke")
 sparks = NodePath("Sparks")
@@ -169,6 +196,17 @@ ready_sound = NodePath("ReadySound")
 metadata/surface = &"stone"
 
 [node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+cast_shadow = 0
+mesh = SubResource("ground_mesh")
+
+[node name="Slab" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("slab_mesh")
 
 [node name="Stone1" parent="." instance=ExtResource("runestone")]
 transform = Transform3D(0.40752, 0, 0.10161, 0, 0.42, 0, -0.10161, 0, 0.40752, -0.6, -0.02, -0.78)
