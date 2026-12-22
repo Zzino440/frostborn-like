@@ -63,10 +63,13 @@ func _look() -> void:
 	await _timer.timeout
 	var pack := _away.duplicate()
 	bring_back()
+	pack = pack.filter(func(wolf: Variant) -> bool: return is_instance_valid(wolf))
 	for wolf: Enemy in pack:
 		wolf.be_worth(YOUNG)
 		wolf.health.display_name = "Lupo giovane"
 	for i in pack.size():
+		if not is_instance_valid(pack[i]):     # abbattuto e sparito mentre si aspettava l'altro
+			continue
 		var wolf: Enemy = pack[i]
 		wolf.hunt()
 		if i == pack.size() - 1:

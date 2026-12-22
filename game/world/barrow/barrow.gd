@@ -329,7 +329,8 @@ func _sleeper(room: BarrowRoom, cell: Vector2i) -> void:
 		return
 	var side := Vector2i.ZERO
 	for way: Vector2i in [BarrowRoom.SOUTH, BarrowRoom.EAST, BarrowRoom.WEST]:
-		if not room.is_solid(cell + way) and cell + way != room.exit_cell:   # mai verso l'uscita: si sveglierebbe oltre la grata
+		# Mai verso l'uscita (si sveglierebbe oltre la grata) né nella stanza nascosta: lì nessuno lo trova e la grata resta chiusa.
+		if not room.is_solid(cell + way) and cell + way != room.exit_cell and not room.cells[cell + way] in BarrowRoom.HIDDEN:
 			side = way
 			break
 	var out := Vector3(side.x, 0.0, side.y)

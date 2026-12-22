@@ -84,7 +84,7 @@ func _fire_goes_out() -> void:
 	_raid._left = 0.1
 	await _until(func() -> bool: return not _raid.alive().is_empty(), 5.0)
 	var first: Node3D = _raid.alive()[0]
-	_check(first.state == MARCH and is_equal_approx(first.health.max_health, roundf(first.data.max_health * 0.9)), "il primo marcia, con la vita del livello")
+	_check(first.state == MARCH and is_equal_approx(first.health.max_health, roundf(first.data.max_health * (_raid.LIFE + _raid.LIFE_STEP * _raid.data.level))), "il primo marcia, con la vita del livello")
 	var from := _flat(first.global_position - _plot.hearth.global_position)
 	_check(from > 20.0, "sbuca lontano dal fuoco (%.0f m)" % from)
 	await _until(func() -> bool: return _raid.fire < 1.0, 40.0)

@@ -46,6 +46,8 @@ var _quiet := false
 var _trace := false              ## ogni colpo preso e ogni nemico abbattuto
 var _from := 1
 var _nerve := 0.8                ## quota della Forza consigliata con cui prova un tumulo; dopo una sconfitta aspetta di più
+var _holding := false            ## sta difendendo il fuoco
+var _raid_nerve := 0.9           ## lo stesso per gli assalti
 var _rng := RandomNumberGenerator.new()
 var _stash := {}                 ## ItemData → quantità lasciata a casa (al posto dei bauli)
 var _items: Array = []
@@ -223,6 +225,8 @@ func _home() -> void:
 	# Quello che c'è nella base stessa (rami, sassi, i primi alberi) si prende senza partire.
 	if await _gather_here(need, 90.0, false) > 0:
 		return
+	if await _raid():
+		return
 	var place := _ready_barrow()
 	if not place:
 		place = _choose_place(need)
@@ -239,6 +243,48 @@ func _home() -> void:
 		if _in_stations(item) > 0:
 			_pending[item] = _in_stations(item)
 	await _travel(place)
+
+
+## Suona il corno, se c'è un assalto mai vinto alla sua Forza (o quello dopo una sconfitta, più forte). Vero se ha combattuto.
+func _raid() -> bool:
+	var raid: Node = get_first_node_in_group(&"raid")
+	if not raid or not raid.is_known() or not _player.held or not _player.held.attack:
+		return false
+	var next: Resource = raid.suggested()
+	if next.level in raid.won or raid.why_not(next) != "" or _player.power() < next.power * _raid_nerve:
+		return false
+	await _heal_up(0.95)
+	return await _hold_fire(raid, next)
+
+
+## Tiene il fuoco acceso: sta accanto al focolare e va incontro a chi arriva, prima chi è più vicino al fuoco.
+func _hold_fire(raid: Node, level: Resource) -> bool:
+	var from := _clock
+	var hits: int = _count.hits
+	raid.start(level)
+	_holding = true
+	var fire: Vector3 = raid.plot.hearth.global_position
+	while raid.is_running() and not _player.dead:
+		var foes: Array = raid.alive().filter(func(e: Variant) -> bool: return is_instance_valid(e) and _alive(e))
+		foes.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_to(fire) < b.global_position.distance_to(fire))
+		if foes.is_empty() or foes[0].global_position.distance_to(fire) > 18.0:
+			if _flat(fire) > 3.5:
+				await _step_towards(fire)
+			else:
+				_release()
+				await _heal()
+				await _wait(0.2)
+			continue
+		await _fight(foes[0], 12.0)
+	_release()
+	_holding = false
+	var good: bool = level.level in raid.won
+	if not good:
+		_raid_nerve += 0.1
+	_mark("assalto %d %s: Forza %d su %d, fuoco %d%%, %d colpi presi, %.1f min" % [level.level, "VINTO" if good else "PERSO", _player.power(), level.power,
+			roundi(raid.fire * 100.0), _count.hits - hits, (_clock - from) / 60.0])
+	await _wait(6.0)
+	return true
 
 
 ## In una terra: raccoglie quello che serve finché lo zaino è pieno o non c'è più niente, combatte, torna.
@@ -467,6 +513,9 @@ func _goals() -> Array:
 		if tool:
 			out.append({what = "attrezzo", item = tool})
 	var weapon: Resource = _best_makeable(func(item: Resource) -> bool: return item.kind == 2 and item.attack != null, _weapon_value)
+	var spare: Resource = _spare_weapon()
+	if spare:                        # rotta l'ultima: prima di tutto se ne rifà una qualsiasi
+		out.push_front({what = "arma", item = spare})
 	if weapon:
 		out.append({what = "arma", item = weapon})
 	if _hearth.can_raise():
@@ -485,6 +534,25 @@ func _goals() -> Array:
 	if cure and _stock(cure) < 4:
 		out.append({what = "cura", item = cure})
 	return out
+
+
+## Senza più armi: la più semplice da rifare, quella che chiede meno roba grezza ancora da trovare.
+func _spare_weapon() -> Resource:
+	var is_weapon := func(item: Resource) -> bool: return item.kind == 2 and item.attack != null
+	if _player.held and is_weapon.call(_player.held) or _best_owned(is_weapon, _weapon_value):
+		return null
+	var best: Resource
+	var least := INF
+	for recipe: Resource in _recipes:
+		if is_weapon.call(recipe.result) and _can_use(recipe) and _obtainable(recipe):
+			var lacks := 0.0
+			var raw: Dictionary = _plan({recipe.result: 1}).raw
+			for item: Resource in raw:
+				lacks += raw[item]
+			if lacks < least:
+				best = recipe.result
+				least = lacks
+	return best
 
 
 ## Il migliore che si potrebbe creare adesso (livello e stazione ci sono) e che è meglio di quello che si ha già.
@@ -975,7 +1043,7 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 		_player.set_enemy_target(enemy.get_node(^"Health"), true)
 		_player.attacking = true
 		var share: float = _player.health.health / _player.health.max_health
-		if share < 0.45 and not await _heal() and share < 0.3:
+		if share < 0.45 and not await _heal() and share < 0.3 and not _holding:   # davanti al suo fuoco non scappa
 			_player.attacking = false
 			return await _flee()
 		_sing()

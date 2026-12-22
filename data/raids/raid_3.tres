@@ -18,8 +18,8 @@ title = "La fossa si svuota"
 text = "Quelli della Pietraia sono scesi a valle. Uno porta ancora la sua ascia."
 power = 28
 first_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("draugr"), ExtResource("draugr")])
-second_wave = Array[PackedScene]([ExtResource("wolf"), ExtResource("wolf"), ExtResource("draugr"), ExtResource("draugr"), ExtResource("draugr")])
-last_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf"), ExtResource("draugr"), ExtResource("wolf"), ExtResource("draugr")])
+second_wave = Array[PackedScene]([ExtResource("wolf"), ExtResource("wolf"), ExtResource("draugr"), ExtResource("draugr")])
+last_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf"), ExtResource("draugr"), ExtResource("wolf")])
 leader = ExtResource("draugr_axe")
 first_prize = Dictionary[ExtResource("2"), int]({
 ExtResource("banner"): 1,

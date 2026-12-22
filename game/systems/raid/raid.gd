@@ -16,15 +16,16 @@ const DIR := "res://data/raids/"
 const FROM_HEARTH := 2                         ## gradino del focolare da cui il corno sta in piedi
 const READY_TIME := 15.0
 const PAUSE_TIME := 12.0
+const BREATH := 0.3                            ## quota di vita che il fuoco ridà quando un'ondata è respinta
 const WAVES := 3
 const MOST := 6                                ## vivi insieme
 const MOST_HUMANOIDS := 4                      ## di cui con lo scheletro del PG
-const BLOWS := 25.0                            ## colpi che spengono il fuoco
+const BLOWS := 40.0                            ## colpi che spengono il fuoco
 const LEADER_BLOW := 2.0                       ## quelli del capo valgono di più
 const HUNTERS := 2                             ## quanti alla volta lasciano la strada per il PG appena lo vedono: gli altri pensano al fuoco
 const SHY := 2.2                               ## metri a cui si girano gli altri: solo se è fra i piedi
-const LIFE := 0.85                             ## vita dei nemici: questa quota…
-const LIFE_STEP := 0.05                        ## …più questa a livello
+const LIFE := 0.4                              ## vita dei nemici: questa quota…
+const LIFE_STEP := 0.07                        ## …più questa a livello
 const BORDER := 29.0                           ## metri dal centro della base a cui sbucano, dentro la nebbia
 const SPREAD := 9.0                            ## e quanto si allargano sul lato
 const SPAWN_EVERY := 1.4
@@ -222,6 +223,9 @@ func _end_wave() -> void:
 		return
 	phase = Phase.PAUSE
 	_left = PAUSE_TIME
+	var player := get_tree().get_first_node_in_group(&"player")
+	if player and Health.of(player).is_alive():
+		Health.of(player).heal(Health.of(player).max_health * BREATH)
 	mood.show_sides(sides_of_next())
 	GameEvents.announced.emit("Ondata respinta", ("L'ultima arriva %s" if wave == WAVES - 1 else "La prossima arriva %s") % _words())
 	changed.emit()

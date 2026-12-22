@@ -134,6 +134,8 @@ Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, ara
 
 **Primi passi** (2026-12-22): i numeri di lupo e draugr sono tarati su un PG vestito, ma una partita nuova comincia senza abiti. I due lupi della base sono «giovani» (60% di vita e danni, `FirstWolves.YOUNG`), e le prime due visite al Bosco di pini e alla Pietraia hanno meno nemici e più deboli (`Seasons.FIRST_VISITS`, `Enemy.might`), finché nessun re è caduto. Dalla terza sono quelli di sempre.
 
+**Chi tiene la distanza** (arciere) indietreggia al massimo 1,6 s, poi si pianta e tira per 4 s anche col giocatore addosso (`Enemy.FLEE_FOR`, `STAND_FOR`): prima correva via per sempre e non lo si prendeva mai.
+
 **Per aggiungerne uno**: `.tres` con vita, mosse e bottino; scena che eredita da quella più vicina (`draugr.tscn`, `raider.tscn`, `wolf.tscn`, `lord.tscn`); il nome in `tools/godot/test_enemies.gd`. Le mosse si provano con `test_moves.gd`, il sigillo con `test_seal_bearer.gd`.
 
 ## Da decidere
@@ -420,7 +422,7 @@ Dal focolare 2, accanto al fuoco c'è un corno. Il giocatore lo suona **quando �
 | Titolo | Passi nella nebbia | Il branco e i morti | La fossa si svuota | Uomini all'alba | Il capo alla porta | Il gelo cammina | La guardia senza re |
 | Forza consigliata | 12 | 18 | 28 | 42 | 56 | 82 | 108 |
 
-- Il fuoco regge 25 colpi. Al massimo sei nemici insieme. Chi marcia va al focolare; due alla volta lasciano la strada per il giocatore.
+- Il fuoco regge 40 colpi. Vita dei nemici: 40% di quella delle terre, più 7% a livello (`Raid.LIFE`, `LIFE_STEP`). A ondata respinta il fuoco ridà il 30% della vita. Tarato col giocatore automatico: alla Forza consigliata 11 vittorie su 14, quasi tutte tirate (prima 0 su 14). Al massimo sei nemici insieme. Chi marcia va al focolare; due alla volta lasciano la strada per il giocatore.
 - **I muri servono davvero**: fermano finché reggono (`BuildPieceData.toughness`), i nemici cercano il varco o il punto più debole (`RaidWalls`). Finito l'assalto tornano su da soli, gratis, e nel salvataggio la base non cambia mai.
 - **Non si perde niente**: fuoco spento o giocatore caduto = se ne vanno, si riprova. Uscire dalla base lo chiude, e prima il gioco chiede.
 - Premio: la prima volta uno stendardo da appendere e Fama; poi Fama e un baule di materiali, più ricco con più fiamme accese. Una vittoria per ritorno.

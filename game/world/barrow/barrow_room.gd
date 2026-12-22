@@ -289,8 +289,8 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 		return
 	var turn := 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
 	var mark := cells[cell + side]
-	if cells[cell] == "X" and mark in "Nn":
-		mark = "#"                     # la nicchia accanto all'uscita si apre solo sulla stanza
+	if (cells[cell] == "X" or cells[cell] in HIDDEN) and mark in "Nn":
+		mark = "#"                     # la nicchia accanto all'uscita, o alla stanza nascosta, si apre solo sulla stanza
 	match mark:
 		"N", "n":
 			add_piece("niche", where, turn)

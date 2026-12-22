@@ -214,7 +214,7 @@ func _nobody_out_of_reach(world: Node3D) -> void:
 					asleep += 1
 					var to: Vector3 = room.to_local(enemy.global_position + sleeper.out * sleeper.STEP_OUT) / 2.0
 					var cell := Vector2i(roundi(to.x), roundi(to.z))
-					if not room.holds(enemy.global_position + sleeper.out * sleeper.STEP_OUT) or cell == room.exit_cell:
+					if not room.holds(enemy.global_position + sleeper.out * sleeper.STEP_OUT) or cell == room.exit_cell or room.cells[cell] in room.HIDDEN:
 						out += 1
 		_check(asleep > 6 and out == 0, "discesa %d: i %d morti nelle nicchie escono dentro la stanza" % [seed_value, asleep])
 		if seed_value == 4:

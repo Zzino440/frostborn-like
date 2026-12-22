@@ -20,8 +20,8 @@ title = "Passi nella nebbia"
 text = "Qualche morto del bosco ha visto il fumo. I lupi li seguono a distanza."
 power = 12
 first_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf")])
-second_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf"), ExtResource("draugr")])
-last_wave = Array[PackedScene]([ExtResource("wolf"), ExtResource("draugr"), ExtResource("wolf")])
+second_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf")])
+last_wave = Array[PackedScene]([ExtResource("wolf"), ExtResource("draugr")])
 leader = ExtResource("draugr_axe")
 first_prize = Dictionary[ExtResource("2"), int]({
 ExtResource("banner"): 1

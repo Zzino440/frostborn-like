@@ -58,6 +58,8 @@ const EDGE_MAX := 20.0                 ## metri lungo un bordo, poi riparte drit
 const FLOOR_Y := 0.6                   ## normale più verticale di così = suolo, non un ostacolo
 const WANDER_GIVE_UP := 8.0              ## secondi massimi per un tratto: se non arriva (ostacolo) si ferma lì
 const PUSH_STOP := 14.0                ## quanto in fretta si ferma chi è stato spinto (m/s ogni secondo)
+const FLEE_FOR := 1.6                    ## secondi in cui indietreggia al massimo: poi si pianta e tira, anche col PG addosso…
+const STAND_FOR := 4.0                   ## …per tanto, prima di potersi allontanare ancora (senza, correva via per sempre)
 const FLEE_MARGIN := 1.5                 ## chi tiene la distanza smette di scappare solo quando è tanto oltre il suo minimo (m)
 const RISE_DEPTH := 1.9                  ## metri sotto terra da cui si alza chi esce dal suolo (`rise`)
 const AURA_SEEN := 18.0                  ## metri dal PG entro cui si disegna il cerchio di freddo
@@ -113,6 +115,7 @@ var _push := Vector3.ZERO              ## spinta che si spegne (`push`)
 var _haste_left := 0.0                 ## secondi in cui va più svelto (`rally`)
 var _haste := 1.0
 var _moves: EnemyMoves                 ## null = solo il morso di EnemyData.attack
+var _fled := 0.0                       ## da quanto indietreggia (s); sotto zero = piantato, finché non torna a zero
 var _fleeing := false                  ## chi tiene la distanza sta scappando dal PG troppo vicino
 var _aura: TargetRing                  ## cerchio di freddo (EnemyData.aura_radius)
 var _aura_in := 0.0
@@ -485,7 +488,14 @@ func _hunt(to_player: Vector3, distance: float, delta: float) -> void:
 			_moves.start(move)
 			return
 	var near := data.keep.x + (FLEE_MARGIN if _fleeing else 0.0)
-	_fleeing = distance < near
+	_fleeing = distance < near and _fled >= 0.0
+	if _fleeing:
+		_fled += delta
+		if _fled > FLEE_FOR:
+			_fleeing = false
+			_fled = -STAND_FOR
+	else:
+		_fled = minf(_fled + delta, 0.0)
 	var far := data.keep.y if data.keep.y > 0.0 else _moves.closest() - 0.2
 	if _fleeing:
 		_stride(-to_player.normalized() * 4.0, data.speed, delta)
@@ -510,8 +520,12 @@ func _pose(clip: StringName) -> void:
 func _end_move() -> void:
 	var move := _moves.current
 	_moves.cancel()
-	_cooldown = maxf(data.attack_interval * pow(data.phase_pace, _moves.phase - 1) - move.recover - move.lead(), 0.15)
 	_anim.speed_scale = 1.0
+	if move == null:                   # annullata a metà del colpo: chi l'ha annullata di solito ha già deciso cosa fa adesso
+		if state == State.ATTACK:
+			state = State.CHASE
+		return
+	_cooldown = maxf(data.attack_interval * pow(data.phase_pace, _moves.phase - 1) - move.recover - move.lead(), 0.15)
 	state = State.CHASE
 	_pose(clip_idle)
 

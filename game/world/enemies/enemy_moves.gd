@@ -160,6 +160,8 @@ func tick(delta: float) -> bool:
 		if _time >= strike.at:
 			_strikes.erase(strike)
 			_land(strike)
+			if current == null:            # il colpo ha chiuso tutto (fuoco spento, PG a terra): la mossa è già annullata
+				return false
 	if _dash_left > 0.0:
 		_run_dash(delta)
 	elif current.shape == EnemyMoveData.Shape.LEAP and not _strikes.is_empty():

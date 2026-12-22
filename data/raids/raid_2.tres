@@ -18,9 +18,9 @@ level = 2
 title = "Il branco e i morti"
 text = "Un lupo grigio apre la strada, i morti gli vanno dietro."
 power = 18
-first_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("draugr"), ExtResource("wolf")])
-second_wave = Array[PackedScene]([ExtResource("wolf"), ExtResource("wolf"), ExtResource("draugr"), ExtResource("draugr")])
-last_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf"), ExtResource("draugr"), ExtResource("wolf")])
+first_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf")])
+second_wave = Array[PackedScene]([ExtResource("wolf"), ExtResource("wolf"), ExtResource("draugr")])
+last_wave = Array[PackedScene]([ExtResource("draugr"), ExtResource("wolf"), ExtResource("draugr")])
 leader = ExtResource("wolf_alpha")
 first_prize = Dictionary[ExtResource("2"), int]({
 ExtResource("banner"): 1
