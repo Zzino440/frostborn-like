@@ -11,6 +11,7 @@ enum State { CIRCLE, PERCHED, TAKEOFF }
 const REST_V := 35.0                    ## gradi: il modello ha le ali alzate a «V» come nel concept
 
 @export var flee_dist := 5.0
+@export var stays := false              ## posato su una cima stretta: niente saltelli, cadrebbe nel vuoto
 @export var circle_height := Vector2(4.0, 6.5)    ## sopra il terreno: la camera è a ~9,6 m, più in alto non si vede
 @export var circle_radius := Vector2(5.0, 10.0)
 @export var speed := 4.0                ## m/s in cerchio
@@ -153,7 +154,7 @@ func _perched_step(delta: float) -> void:
 	var roll := randf()
 	if roll < 0.5 and _head:                                   # testa che gira a scatti
 		tw.tween_property(_head, ^"rotation:y", randf_range(-1.0, 1.0), 0.08)
-	elif roll < 0.8:                                           # becchettata
+	elif roll < 0.8 or stays:                                  # becchettata
 		tw.tween_property(_perch, ^"rotation:x", -0.6, 0.12)
 		tw.tween_property(_perch, ^"rotation:x", 0.0, 0.18)
 	else:                                                      # saltello di lato o in avanti

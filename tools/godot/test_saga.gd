@@ -384,6 +384,9 @@ func _in_game() -> void:
 	# Pannello: le quattro linguette, dai corvi al re
 	_hearth.level = 2
 	_hearth.raised.emit(2)
+	await create_timer(0.5).timeout
+	var raven: Node3D = _main.map.find_child("Runestone", true, false)._raven
+	_check(raven != null and raven.state == Crow.State.PERCHED, "tre richieste insieme: il corvo si posa sulla pietra e ci resta")
 	for tab in [&"story", &"requests", &"stones", &"records"]:
 		hud.open_panel(&"SagaPanel").show_tab(tab)
 		await process_frame
@@ -392,6 +395,8 @@ func _in_game() -> void:
 	await process_frame
 	_check(panel.get_node("%Cards").get_child_count() == 3 and not _saga.ravens.unseen, "pannello: tre richieste, il corvo le sa lette")
 	hud.close_panels()
+	await create_timer(0.5).timeout
+	_check(raven.state != Crow.State.PERCHED, "richieste lette: il corvo vola via")
 
 	# A saga finita il segnalatore non resta vuoto: mostra una richiesta
 	var kept: Array = _saga.done.duplicate()
