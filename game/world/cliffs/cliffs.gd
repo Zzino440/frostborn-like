@@ -39,11 +39,15 @@ func _ready() -> void:
 
 ## Cilindro dritto, un po' più stretto della roccia e più alto di quanto un corpo possa scavalcare.
 func _add_shape(t: Transform3D) -> void:
-	var size := t.basis.get_scale()
 	var shape := CylinderShape3D.new()
-	shape.radius = Boulder.RADIUS * minf(size.x, size.z) * 0.92
-	shape.height = maxf(Boulder.HEIGHT * size.y, 3.0)
+	shape.radius = radius(t)
+	shape.height = maxf(Boulder.HEIGHT * t.basis.get_scale().y, 3.0)
 	var node := CollisionShape3D.new()
 	node.shape = shape
 	node.position = t.origin + Vector3.UP * shape.height * 0.5
 	add_child(node)
+
+
+static func radius(rock: Transform3D) -> float:
+	var size := rock.basis.get_scale()
+	return Boulder.RADIUS * minf(size.x, size.z) * 0.92

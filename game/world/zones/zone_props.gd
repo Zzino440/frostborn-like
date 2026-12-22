@@ -29,6 +29,8 @@ const PICKUP_STONE := preload("res://game/world/pickup/pickup_stone.tscn")
 const RUIN_CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const RUBBLE := preload("res://assets/environment/rocks/limestone/rock_limestone_base_model_v03.glb")
 const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
+const LEVEL_MAX := 1.3    ## dislivello che si spiana sotto un luogo unico (m); di più = parete o conca, altro posto
+const LEVEL_FADE := 4.0   ## m di pendio attorno al ripiano
 
 @export var half := 20.0              ## fin dove si mettono le cose (m dal centro): l'inizio della nebbia
 @export var tree_min_dist := 5.5
@@ -40,7 +42,7 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 @export var tree_odds := PackedFloat32Array()     ## peso di ognuno, stesso ordine
 @export var rare_trees: Array[PackedScene] = []   ## alberi contati (legno duro): messi per primi, così a ogni visita ci sono
 @export var rare_tree_counts: Array[Vector2i] = []   ## quanti di ognuno a visita, da–a
-@export var top := 0.0                ## niente sopra questa quota (m): i tetti delle rupi, dove non si arriva; 0 = ovunque
+@export var top := 0.0                ## con le rupi (nodo `Cliffs`): oltre questa quota (m) è parete o tetto, non ci si mette niente
 @export var rock_tint := Color.WHITE  ## tinta delle rocce da scavare (moltiplica la pietra; massi e rupi hanno il loro materiale)
 @export var rocks := 10
 @export var ore_rocks: Array[PackedScene] = []   ## giacimenti di minerale della zona (rock_iron.tscn…); vuoto = solo calcare
@@ -103,11 +105,13 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 var place: PlaceData                  ## il luogo di questa visita (lo scrive ZoneRules.prepare; null nelle prove)
 
 var _data: Terrain3DData
+var _open := {}                       ## con le rupi: quadrati da 1 m dove si arriva a piedi dall'arrivo (vuoto = ovunque)
 var _groves := FastNoiseLite.new()
 var _boulders: Array[Vector3] = []    ## punto di ogni masso
 var _boulder_r := PackedFloat32Array()   ## e il suo raggio a terra
 var _ruins: Array[Node3D] = []
 var _posts: Array[Marker3D] = []      ## posti di guardia dei luoghi unici
+var _leveled := false                 ## qualche luogo unico ha spianato il terreno
 
 
 func _ready() -> void:
@@ -121,6 +125,7 @@ func _ready() -> void:
 	_groves.seed = rng.randi()
 	_groves.frequency = 0.05
 	_data = terrain.data
+	_find_paths(spawn)
 	_place_boulders(rng, terrain.data, spawn)
 	_place_ruins(rng, terrain.data, spawn)
 	_place_landmarks(rng, terrain.data, spawn)
@@ -215,10 +220,15 @@ func _place_landmarks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Ve
 		var r: float = node.get_meta(&"radius", 1.5)
 		var posts := node.find_children("Post*", "Marker3D")
 		var clear := landmark_clear if posts.is_empty() else maxf(landmark_clear, enemy_clear)   # le sentinelle non vedono chi arriva
-		for k in 600:
-			var p := Vector3(rng.randf_range(-half + r, half - r), 0, rng.randf_range(-half + r, half - r))
+		var reach := half - r if posts.is_empty() else half - r - enemy_edge
+		for k in 900:
+			var p := Vector3(rng.randf_range(-reach, reach), 0, rng.randf_range(-reach, reach))
+			if _flat(p - spawn) < clear + r or _blocked(p, r + (2.0 if k < 300 else 0.8)):
+				continue
 			var low := _low_ground(p, r, data)
-			if _flat(p - spawn) < clear + r or _blocked(p, r + (2.0 if k < 300 else 0.8)) or low == INF:
+			if low == INF and k >= 300 and _low_ground(p, r, data, LEVEL_MAX) != INF:   # nessun piano libero: si spiana
+				low = _level_ground(p, r, data)
+			if low == INF:
 				continue
 			node.position = Vector3(p.x, low, p.z)
 			node.rotation.y = atan2(spawn.x - p.x, spawn.z - p.z) + rng.randf_range(-0.5, 0.5)
@@ -229,12 +239,18 @@ func _place_landmarks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Ve
 				_posts.append(post)
 			if node.has_meta(&"ground"):   # terra battuta sotto, come alle rovine
 				_paint_ground(node, r, [], data)
+			if node.has_meta(&"stain"):
+				_stain(p, r, node.get_meta(&"stain"), data)
 			if node.has_node(^"ChestSpot"):
 				_add_chest(node, rng, data, rich_items, rich_counts, rich_odds)
 			break
 		if not node.is_inside_tree():
 			push_warning("Zona: nessun posto per %s" % scene.resource_path)
 			node.free()
+	if _leveled:
+		var terrain: Terrain3D = get_parent().get_node(^"Terrain3D")
+		data.update_maps(Terrain3DRegion.TYPE_HEIGHT)
+		terrain.collision.build()   # la collisione può essere già fatta, con le quote vecchie
 
 
 ## Attorno a ogni rovina: terra e ombra di contatto dipinte sul terreno (una volta al caricamento, costo zero in gioco),
@@ -393,6 +409,16 @@ func _paint_ground(ruin: Node3D, r: float, walls: Array, data: Terrain3DData) ->
 			data.set_color(p, Color(col.r * shade, col.g * shade, col.b * shade, col.a))
 
 
+## Macchia di colore sul terreno (sangue di una carcassa), sfumata e mossa verso il bordo.
+func _stain(c: Vector3, r: float, tint: Color, data: Terrain3DData) -> void:
+	for x in range(floori(c.x - r), ceili(c.x + r) + 1):
+		for z in range(floori(c.z - r), ceili(c.z + r) + 1):
+			var p := Vector3(x, 0, z)
+			var k := 1.0 - smoothstep(r * 0.25, r, _flat(p - c) + _groves.get_noise_2d(x * 9.0, z * 9.0) * r * 0.5)
+			var col := data.get_color(p)
+			data.set_color(p, col.lerp(Color(tint.r, tint.g, tint.b, col.a), k * tint.a))
+
+
 ## Un punto a terra fuori dai muri, a `near`–`far` m da uno di loro, lontano dal baule; INF se non lo trova.
 func _by_wall(ruin: Node3D, walls: Array, rng: RandomNumberGenerator, near: float, far: float) -> Vector3:
 	for t in 12:
@@ -424,8 +450,30 @@ func _clear_of_chest(ruin: Node3D, p: Vector3) -> bool:
 	return true
 
 
-## Il punto più basso del terreno sotto la rovina, o INF se il terreno pende troppo (la rovina galleggerebbe).
-func _low_ground(p: Vector3, r: float, data: Terrain3DData) -> float:
+## Spiana il terreno sotto un luogo unico (raggio `r`), sfumando nel pendio attorno: un ripiano, non un gradino.
+func _level_ground(c: Vector3, r: float, data: Terrain3DData) -> float:
+	var sum := 0.0
+	var count := 0
+	for x in range(floori(c.x - r), ceili(c.x + r) + 1):
+		for z in range(floori(c.z - r), ceili(c.z + r) + 1):
+			if _flat(Vector3(x, 0, z) - c) <= r:
+				sum += data.get_height(Vector3(x, 0, z))
+				count += 1
+	var level := sum / count
+	var reach := r + LEVEL_FADE
+	for x in range(floori(c.x - reach), ceili(c.x + reach) + 1):
+		for z in range(floori(c.z - reach), ceili(c.z + reach) + 1):
+			var p := Vector3(x, 0, z)
+			var k := 1.0 - smoothstep(r + 0.3, reach, _flat(p - c))
+			if k > 0.0:
+				data.set_height(p, lerpf(data.get_height(p), level, k))
+	_leveled = true
+	return level
+
+
+## Il punto più basso del terreno sotto la rovina, o INF se il terreno pende troppo (la rovina galleggerebbe): dislivello
+## oltre `most` m.
+func _low_ground(p: Vector3, r: float, data: Terrain3DData, most := 0.3) -> float:
 	var low := Ground.height(data, p)
 	var high := low
 	for i in 8:
@@ -433,16 +481,22 @@ func _low_ground(p: Vector3, r: float, data: Terrain3DData) -> float:
 		var h := Ground.height(data, p + Vector3(cos(a), 0, sin(a)) * r * 0.8)
 		low = minf(low, h)
 		high = maxf(high, h)
-	return low if high - low <= 0.3 else INF
+	return low if high - low <= most else INF
 
 
-func _add_chest(ruin: Node3D, rng: RandomNumberGenerator, data: Terrain3DData, what: Array[ItemData], counts: Array[Vector2i], odds: PackedFloat32Array) -> void:
-	var items := {}
+## Un giro della tabella di un baule: oggetto → quanti (vuoto = niente uscito).
+static func roll(rng: RandomNumberGenerator, what: Array[ItemData], counts: Array[Vector2i], odds: PackedFloat32Array) -> Dictionary:
+	var out := {}
 	for i in what.size():
 		if rng.randf() < odds[i]:
 			var n := rng.randi_range(counts[i].x, counts[i].y)
 			if n > 0:
-				items[what[i]] = n
+				out[what[i]] = n
+	return out
+
+
+func _add_chest(ruin: Node3D, rng: RandomNumberGenerator, data: Terrain3DData, what: Array[ItemData], counts: Array[Vector2i], odds: PackedFloat32Array) -> void:
+	var items := roll(rng, what, counts, odds)
 	if items.is_empty():
 		return
 	var spot: Marker3D = ruin.get_node("ChestSpot")
@@ -668,9 +722,13 @@ func _place_enemies(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 	var group := _group(&"Enemies")
 	var placed: Array[Vector3] = []
 	for post in _posts:   # prima le sentinelle dei luoghi unici, prese tra i nemici di oggi
+		if post.get_parent().has_method(&"guest"):   # o chi un luogo si porta di suo (ZoneFinds), in più
+			_add_enemy(group, post.get_parent().guest(place), post.global_position, post.global_rotation.y, data)
+			placed.append(post.global_position)
+			continue
 		for i in scenes.size():
-			if scenes[i].resource_path.get_file().get_basename() == str(post.get_meta(&"enemy", "")):
-				_add_enemy(group, scenes[i], post.global_position, post.global_rotation.y, data)
+			if scenes[i].resource_path.get_file().get_basename() in str(post.get_meta(&"enemy", "")).split(","):
+				_add_enemy(group, scenes[i].instantiate(), post.global_position, post.global_rotation.y, data)
 				placed.append(post.global_position)
 				scenes.remove_at(i)
 				break
@@ -681,12 +739,11 @@ func _place_enemies(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 		var p := Vector3(rng.randf_range(-half + enemy_edge, half - enemy_edge), 0, rng.randf_range(-half + enemy_edge, half - enemy_edge))
 		if _flat(p - spawn) < enemy_clear or _near(p, placed, enemy_gap) or _near(p, trees, 1.2) or _blocked(p, 1.5):
 			continue
-		_add_enemy(group, scenes[placed.size() - guards], p, rng.randf() * TAU, data)   # posti a caso: l'ordine non conta
+		_add_enemy(group, scenes[placed.size() - guards].instantiate(), p, rng.randf() * TAU, data)   # posti a caso: l'ordine non conta
 		placed.append(p)
 
 
-func _add_enemy(group: Node3D, scene: PackedScene, p: Vector3, yaw: float, data: Terrain3DData) -> void:
-	var node: Node3D = scene.instantiate()
+func _add_enemy(group: Node3D, node: Node3D, p: Vector3, yaw: float, data: Terrain3DData) -> void:
 	node.position = Vector3(p.x, Ground.height(data, p), p.z)   # prima di entrare: lì prende il suo punto di partenza
 	node.rotation.y = yaw
 	group.add_child(node)
@@ -719,16 +776,48 @@ func _near(p: Vector3, spots: Array[Vector3], radius: float) -> bool:
 	return false
 
 
-## Il punto cade su un masso (o a meno di `margin` m dal suo bordo) o su una rupe (`top`).
+## Il punto cade su un masso (o a meno di `margin` m dal suo bordo), o tra le rupi dove non si arriva.
 func _blocked(p: Vector3, margin: float) -> bool:
 	for i in _boulders.size():
 		if _flat(_boulders[i] - p) < _boulder_r[i] + margin:
 			return true
-	if top > 0.0:
-		for d: Vector3 in [Vector3.ZERO, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
-			if Ground.height(_data, p + d * (margin + 0.8)) > top:
-				return true
-	return false
+	if _open.is_empty():
+		return false
+	for i in 8:
+		if not _open.has(_square(p + Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 8.0) * margin)):
+			return true
+	return not _open.has(_square(p))
+
+
+## Dove si arriva a piedi dal punto di partenza, tra le rupi: niente finisce in una tasca chiusa o su un tetto.
+func _find_paths(spawn: Vector3) -> void:
+	var cliffs := get_parent().get_node_or_null(^"Cliffs") as Cliffs
+	if not cliffs:
+		return
+	var walls := {}
+	for rock in cliffs.rocks:
+		var r := Cliffs.radius(rock) + 0.6   # il corpo di chi ci passa accanto
+		for x in range(floori(rock.origin.x - r), ceili(rock.origin.x + r) + 1):
+			for z in range(floori(rock.origin.z - r), ceili(rock.origin.z + r) + 1):
+				if _flat(Vector3(x, 0, z) - rock.origin) < r:
+					walls[Vector2i(x, z)] = true
+	var reach := ceili(half) + 1
+	var todo: Array[Vector2i] = [_square(spawn)]
+	_open[todo[0]] = _data.get_height(spawn)
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back()
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n := c + d
+			if _open.has(n) or walls.has(n) or maxi(absi(n.x), absi(n.y)) > reach:
+				continue
+			var h := _data.get_height(Vector3(n.x, 0, n.y))
+			if h < top and absf(h - _open[c]) < 0.7:
+				_open[n] = h
+				todo.append(n)
+
+
+func _square(p: Vector3) -> Vector2i:
+	return Vector2i(roundi(p.x), roundi(p.z))
 
 
 func _flat(v: Vector3) -> float:
