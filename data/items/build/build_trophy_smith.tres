@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"build_trophy_smith"
 display_name = "Pietra di Ketill"
-description = "Da piazzare nella base (Costruzione → Arredi). È sempre tiepida, come una fucina appena spenta."
+description = "Da piazzare nella base (Costruzione → Arredi), comodità +2. È sempre tiepida, come una fucina appena spenta."
 rarity = 2
 max_stack = 1
 sound = 2

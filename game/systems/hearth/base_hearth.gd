@@ -14,7 +14,8 @@ const SWELL_TIME := 2.4                    ## quanto dura la fiammata quando sal
 const FIRE := preload("res://assets/third_party/game_icons/campfire.svg")
 const EMBERS_SHADER := preload("res://game/systems/crafting/forge_embers.gdshader")
 ## Per gradino, da spento all'ultimo: grandezza delle fiamme, forza e raggio della luce, volume del crepitio.
-const FLAME: PackedFloat32Array = [0.0, 0.62, 0.88, 1.0, 1.12, 1.2, 1.3, 1.45]
+const FLAME: PackedFloat32Array = [0.0, 0.6, 0.88, 1.15, 1.35, 1.42, 1.5, 1.65]
+const LOGS: PackedFloat32Array = [1.0, 0.72, 0.88, 1.0, 1.18, 1.22, 1.25, 1.25]   ## la catasta cresce col fuoco
 const ENERGY: PackedFloat32Array = [0.0, 1.0, 1.4, 1.8, 2.1, 2.3, 2.5, 3.0]
 const RANGE: PackedFloat32Array = [1.0, 3.2, 3.8, 4.4, 5.0, 5.4, 5.8, 6.6]
 const HEAT: PackedFloat32Array = [0.0, 0.25, 0.35, 0.75, 0.8, 0.85, 0.9, 1.0]   ## legna che arde da dentro
@@ -92,6 +93,7 @@ func _sync() -> void:
 	_stage = clampi(Hearth.level, 0, LAST)
 	var lit := _stage > 0
 	logs.visible = lit
+	logs.scale = Vector3.ONE * LOGS[_stage]
 	embers.visible = lit
 	flame_root.visible = lit
 	light.visible = lit

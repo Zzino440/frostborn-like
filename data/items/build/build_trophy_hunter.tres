@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"build_trophy_hunter"
 display_name = "Pietra di Vemund"
-description = "Da piazzare nella base (Costruzione → Arredi). La sua pietra, portata via dal tumulo. L'ambra dentro corre ancora."
+description = "Da piazzare nella base (Costruzione → Arredi), comodità +2. La sua pietra, portata via dal tumulo. L'ambra dentro corre ancora."
 rarity = 2
 max_stack = 1
 sound = 2
