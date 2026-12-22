@@ -1,0 +1,116 @@
+class_name Telegraph
+extends MeshInstance3D
+## Avviso a terra di un colpo pericoloso: cerchio, linea o cono che si riempie fino all'istante del colpo, poi sparisce.
+## Regola (docs/dungeon.md → «I re»): ogni colpo che si può evitare solo muovendosi si annuncia almeno 0,7 s prima.
+##   var warning := Telegraph.circle(map, at, 3.0, 0.9)                 # attorno a un punto
+##   var warning := Telegraph.line(map, from, direction, 9.0, 1.6, 0.8)  # striscia: carica, ghiaccio
+##   var warning := Telegraph.cone(map, from, direction, 5.0, 70.0, 0.9) # ventaglio: fiammata
+##   await warning.landed ; if warning.covers(player.global_position): …
+## Si piega sul terreno (Terrain3D) quando c'è; al chiuso è piatto. Se chi colpisce muore prima: `cancel()`.
+
+signal landed                          ## l'istante del colpo
+
+enum Shape { CIRCLE, LINE, CONE }
+
+const LIFT := 0.05
+const STEP := 0.75                     ## metri fra un vertice e l'altro della griglia piegata sul terreno
+const FADE := 0.18                     ## secondi per sparire dopo il colpo
+const DANGER := Color(0.95, 0.42, 0.28)
+const FROST := Color(0.56, 0.84, 0.96)
+
+var _shape := Shape.CIRCLE
+var _size := Vector2.ONE               ## larghezza e lunghezza
+var _half_arc := PI
+var _seconds := 1.0
+var _time := 0.0
+var _material := ShaderMaterial.new()
+
+
+static func circle(parent: Node, at: Vector3, radius: float, seconds: float, color := DANGER) -> Telegraph:
+	return _make(parent, Shape.CIRCLE, at, Vector3.BACK, Vector2.ONE * radius * 2.0, TAU, seconds, color)
+
+
+## Striscia larga `width` che parte da `from` e arriva a `length` metri lungo `direction`.
+static func line(parent: Node, from: Vector3, direction: Vector3, length: float, width: float, seconds: float, color := DANGER) -> Telegraph:
+	return _make(parent, Shape.LINE, from, direction, Vector2(width, length), 0.0, seconds, color)
+
+
+static func cone(parent: Node, from: Vector3, direction: Vector3, reach: float, arc_deg: float, seconds: float, color := DANGER) -> Telegraph:
+	return _make(parent, Shape.CONE, from, direction, Vector2.ONE * reach * 2.0, deg_to_rad(arc_deg), seconds, color)
+
+
+static func _make(parent: Node, shape: Shape, at: Vector3, direction: Vector3, size: Vector2, arc: float, seconds: float, color: Color) -> Telegraph:
+	var me := Telegraph.new()
+	me._shape = shape
+	me._size = size
+	me._half_arc = arc * 0.5
+	me._seconds = maxf(seconds, 0.05)
+	me._material.shader = preload("res://game/systems/combat/telegraph.gdshader")
+	me._material.set_shader_parameter(&"shape", shape)
+	me._material.set_shader_parameter(&"size", size)
+	me._material.set_shader_parameter(&"half_arc", me._half_arc)
+	me._material.set_shader_parameter(&"color", color)
+	me.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(me)
+	direction.y = 0.0
+	me.global_transform = Transform3D(Basis(Vector3.UP, atan2(direction.x, direction.z)), at)
+	me._lay()
+	return me
+
+
+## Il corpo in `point` sta dentro la forma? (Stessa forma del disegno: chi si vede fuori è fuori.)
+func covers(point: Vector3) -> bool:
+	var p := global_transform.affine_inverse() * point
+	if _shape == Shape.LINE:
+		return absf(p.x) <= _size.x * 0.5 and p.z >= 0.0 and p.z <= _size.y
+	if Vector2(p.x, p.z).length() > _size.x * 0.5:
+		return false
+	return _shape == Shape.CIRCLE or absf(atan2(p.x, p.z)) <= _half_arc
+
+
+## Chi stava per colpire è morto o fermo: l'avviso sparisce senza colpo.
+func cancel() -> void:
+	set_process(false)
+	_vanish()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_material.set_shader_parameter(&"progress", minf(_time / _seconds, 1.0))
+	if _time >= _seconds:
+		set_process(false)
+		landed.emit()
+		_vanish()
+
+
+func _vanish() -> void:
+	var tween := create_tween()
+	tween.tween_property(_material, ^"shader_parameter/fade", 0.0, FADE)
+	tween.tween_callback(queue_free)
+
+
+## Griglia piegata sul terreno: ogni vertice prende l'altezza che ha sotto.
+func _lay() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = _size
+	plane.subdivide_width = ceili(_size.x / STEP) - 1
+	plane.subdivide_depth = ceili(_size.y / STEP) - 1
+	if _shape == Shape.LINE:
+		plane.center_offset = Vector3(0.0, 0.0, _size.y * 0.5)
+	var arrays := plane.get_mesh_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var map := get_tree().get_first_node_in_group(&"game_map")
+	var terrain: Terrain3D = map.terrain if map else null
+	for i in points.size():
+		var y := LIFT
+		if terrain:
+			var world := global_transform * points[i]
+			var ground := Ground.height(terrain.data, world)
+			if not is_nan(ground):
+				y += ground - global_position.y
+		points[i].y = y
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var laid := ArrayMesh.new()
+	laid.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	laid.surface_set_material(0, _material)
+	mesh = laid

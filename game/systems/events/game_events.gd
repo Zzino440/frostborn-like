@@ -19,6 +19,8 @@ static var chest_opened := _signal(&"chest_opened", ["body"])           ## Node3
 static var place_entered := _signal(&"place_entered", ["place"])        ## PlaceData: mappa caricata col PG dentro (anche la base)
 static var player_died := _signal(&"player_died", ["place"])            ## PlaceData dov'è successo
 static var player_respawned := _signal(&"player_respawned", [])
+static var boss_started := _signal(&"boss_started", ["enemy"])          ## Node3D (Enemy): comincia lo scontro con un re o un nemico col nome
+static var boss_ended := _signal(&"boss_ended", ["enemy", "won"])       ## Node3D, bool: abbattuto, o il PG è morto o se n'è andato
 ## Un fatto senza un segnale suo: cosa (&"rune", &"galdr", &"hearth", &"stone", &"campfire"…) e quale (StringName, può essere
 ## vuoto). La saga lo conta da sola (`Saga.tally(cosa, quale)`).
 static var happened := _signal(&"happened", ["what", "target"])
