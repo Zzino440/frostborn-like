@@ -24,6 +24,9 @@
 [ext_resource type="PackedScene" path="res://game/ui/saga/saga_panel.tscn" id="saga_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/hearth/hearth_panel.tscn" id="hearth_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/trader/trader_panel.tscn" id="trader_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/raid/raid_panel.tscn" id="raid_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/raid/raid_bar.tscn" id="raid_bar"]
+[ext_resource type="PackedScene" path="res://game/ui/theme/ask_dialog.tscn" id="ask_dialog"]
 [ext_resource type="PackedScene" path="res://game/ui/gift/gift_panel.tscn" id="gift_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/death/death_panel.tscn" id="death_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/saga/saga_tracker.tscn" id="saga_tracker"]
@@ -362,6 +365,10 @@ layout_mode = 1
 unique_name_in_owner = true
 layout_mode = 1
 
+[node name="RaidBar" parent="Root/Play" node_paths=PackedStringArray("ask") instance=ExtResource("raid_bar")]
+layout_mode = 1
+ask = NodePath("../../AskLeaveFire")
+
 [node name="FameBar" parent="Root/Play" instance=ExtResource("fame_bar")]
 unique_name_in_owner = true
 layout_mode = 1
@@ -439,6 +446,9 @@ layout_mode = 1
 unique_name_in_owner = true
 layout_mode = 1
 
+[node name="RaidPanel" parent="Root" instance=ExtResource("raid_panel")]
+layout_mode = 1
+
 [node name="TraderPanel" parent="Root" instance=ExtResource("trader_panel")]
 unique_name_in_owner = true
 layout_mode = 1
@@ -449,6 +459,9 @@ layout_mode = 1
 
 [node name="DeathPanel" parent="Root" instance=ExtResource("death_panel")]
 unique_name_in_owner = true
+layout_mode = 1
+
+[node name="AskLeaveFire" parent="Root" instance=ExtResource("ask_dialog")]
 layout_mode = 1
 
 [node name="Announcer" parent="Root" instance=ExtResource("announcer")]

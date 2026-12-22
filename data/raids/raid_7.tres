@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RaidData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/raid/raid_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/undead_guard.tscn" id="undead_guard"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/draugr_frost.tscn" id="draugr_frost"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf_frost.tscn" id="wolf_frost"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/guard_chief.tscn" id="guard_chief"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="silver"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="shard"]
+[ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="frost"]
+[ext_resource type="Resource" path="res://data/items/build/build_war_banner_7.tres" id="banner"]
+
+[resource]
+script = ExtResource("1")
+level = 7
+title = "La guardia senza re"
+text = "Non dormono da quando il re è caduto. Resta un fuoco solo da spegnere: il tuo."
+power = 108
+first_wave = Array[PackedScene]([ExtResource("undead_guard"), ExtResource("undead_guard")])
+second_wave = Array[PackedScene]([ExtResource("draugr_frost"), ExtResource("wolf_frost"), ExtResource("undead_guard"), ExtResource("wolf_frost")])
+last_wave = Array[PackedScene]([ExtResource("undead_guard"), ExtResource("draugr_frost"), ExtResource("undead_guard"), ExtResource("draugr_frost")])
+leader = ExtResource("guard_chief")
+first_prize = Dictionary[ExtResource("2"), int]({
+ExtResource("banner"): 1,
+ExtResource("silver"): 6,
+ExtResource("shard"): 2
+})
+spoils = Dictionary[ExtResource("2"), int]({
+ExtResource("shard"): 3,
+ExtResource("frost"): 3,
+ExtResource("silver"): 3
+})

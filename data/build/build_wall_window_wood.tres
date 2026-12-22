@@ -13,6 +13,7 @@ id = &"build_wall_window_wood"
 display_name = "Muro con finestra"
 icon = ExtResource("3")
 kind = 1
+toughness = 110.0
 scene = ExtResource("2")
 upgrade = ExtResource("6")
 cost = Dictionary[ExtResource("5"), int]({

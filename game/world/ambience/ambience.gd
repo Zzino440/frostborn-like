@@ -144,7 +144,7 @@ func apply(index: int) -> void:
 	_env.fog_depth_end = fog_end
 	_env.fog_light_color = fog_color if fog_color.a > 0.0 else p.fog_color
 	_env.fog_density = fog_max if fog_color.a > 0.0 else p.fog_max
-	_env.fog_enabled = not debug_off.get("fog", false)
+	_env.fog_enabled = p.amb_sky > 0.0 and not debug_off.get("fog", false)   # al chiuso no: tingerebbe di bruno il nero attorno alle stanze
 	_clouds.strength = 0.0 if debug_off.get("clouds", false) else p.clouds   # ombre di nuvole (cloud_shadows.gd): niente col cielo coperto
 
 

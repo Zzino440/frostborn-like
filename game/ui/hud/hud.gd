@@ -38,7 +38,7 @@ var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_
 @onready var _screens: Array[Control] = _with_new_panels([_inventory, _crafting, _settings, _loot, _station])
 @onready var _panels: Array[Control] = _screens + ([_build, _cheat] as Array[Control])
 ## Finestre dentro un pannello: conferma di distruzione, elenco delle ricette.
-@onready var _dialogs: Array[Control] = [_inventory.get_node(^"%DestroyDialog"), _station.get_node(^"%RecipeList"), %QuickSlots.picker, %HeroPanel.get_node(^"%AskForget")]
+@onready var _dialogs: Array[Control] = [_inventory.get_node(^"%DestroyDialog"), _station.get_node(^"%RecipeList"), %QuickSlots.picker, %HeroPanel.get_node(^"%AskForget"), $Root/AskLeaveFire]
 @onready var _quick: Array[ItemSlot] = %QuickSlots.slots
 
 
@@ -310,6 +310,9 @@ func warm_up() -> void:
 
 ## Apre (o chiude) un pannello a schermo intero; aperto uno, l'altro si chiude.
 func _toggle(panel: Control, open: bool) -> void:
+	if open and panel == _build and Raid.running(get_tree()):   # i muri di un assalto non si toccano: si costruisce dopo
+		GameEvents.notice.emit(Raid.ICON, "Costruzione", "Non adesso: prima il fuoco")
+		return
 	for other in _panels:
 		if other != panel:
 			other.hide()

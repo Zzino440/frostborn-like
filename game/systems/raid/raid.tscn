@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/raid/raid.gd" id="raid"]
+[ext_resource type="Script" path="res://game/systems/raid/raid_walls.gd" id="walls"]
+[ext_resource type="Script" path="res://game/systems/raid/raid_mood.gd" id="mood"]
+[ext_resource type="PackedScene" path="res://game/systems/raid/war_horn.tscn" id="horn"]
+[ext_resource type="PackedScene" path="res://game/systems/audio/king_music.tscn" id="music"]
+
+[node name="Raid" type="Node3D" node_paths=PackedStringArray("horn", "walls", "mood", "enemies")]
+script = ExtResource("raid")
+horn = NodePath("Horn")
+walls = NodePath("Walls")
+mood = NodePath("Mood")
+enemies = NodePath("Enemies")
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Walls" type="Node" parent="."]
+script = ExtResource("walls")
+
+[node name="Mood" type="Node3D" parent="." node_paths=PackedStringArray("music")]
+script = ExtResource("mood")
+music = NodePath("Drums")
+
+[node name="Drums" parent="Mood" instance=ExtResource("music")]
+level_db = 7.0
+
+[node name="Horn" parent="." instance=ExtResource("horn")]

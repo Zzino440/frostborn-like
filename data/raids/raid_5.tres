@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RaidData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/raid/raid_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/raider.tscn" id="raider"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/archer.tscn" id="archer"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/wolf_alpha.tscn" id="wolf_alpha"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/raider_chief.tscn" id="raider_chief"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="silver"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="copper"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="hard"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="fur"]
+[ext_resource type="Resource" path="res://data/items/build/build_war_banner_5.tres" id="banner"]
+
+[resource]
+script = ExtResource("1")
+level = 5
+title = "Il capo alla porta"
+text = "È tornato con tutti i suoi. Il corno, stavolta, lo suona lui."
+power = 56
+first_wave = Array[PackedScene]([ExtResource("raider"), ExtResource("archer"), ExtResource("raider")])
+second_wave = Array[PackedScene]([ExtResource("raider"), ExtResource("raider"), ExtResource("archer"), ExtResource("archer")])
+last_wave = Array[PackedScene]([ExtResource("raider"), ExtResource("archer"), ExtResource("raider"), ExtResource("wolf_alpha"), ExtResource("archer")])
+leader = ExtResource("raider_chief")
+first_prize = Dictionary[ExtResource("2"), int]({
+ExtResource("banner"): 1,
+ExtResource("silver"): 4
+})
+spoils = Dictionary[ExtResource("2"), int]({
+ExtResource("copper"): 5,
+ExtResource("hard"): 8,
+ExtResource("fur"): 2,
+ExtResource("silver"): 2
+})

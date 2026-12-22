@@ -5,13 +5,14 @@ extends CharacterBody3D
 ## «Primo mostro: lupo e pressione».
 ## Movimento: inseguimento diretto con move_and_slide (niente navmesh: bosco aperto, muri costruiti a runtime);
 ## se urta qualcosa e resta fermo (masso, sperone, tronco) lo aggira lungo il bordo, sempre dallo stesso lato (`_detour`).
-## Stato: enum nello script (6 stati; WANDER solo con `wander_radius` > 0). L'altezza viene dal terreno (Terrain3D), non dalla gravità:
+## Stato: enum nello script (7 stati; WANDER solo con `wander_radius` > 0, MARCH solo dopo `march_to`). L'altezza viene dal terreno (Terrain3D), non dalla gravità:
 ## la collisione del terreno esiste solo attorno al PG. Animazioni: l'AnimationPlayer del modello, una clip per stato.
 ## Più di un attacco (forti, umani, re): `EnemyData.moves`, portate avanti da EnemyMoves; senza mosse resta il morso di sempre.
 
 signal state_changed                   ## morto, bottino preso, sparito: GameMap aggiorna il salvataggio
+signal struck(what: Node3D, damage: float)   ## in marcia (`march_to`): un suo colpo è arrivato sulla meta o su chi gli sbarra la strada
 
-enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER }   # WANDER in fondo: le prove usano gli int
+enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER, MARCH }   # i nuovi in fondo: le prove usano gli int
 
 @export var data: EnemyData
 @export var attack_clip: Animation     ## clip del morso cotta a parte (bake_wolf_bite.gd)
@@ -42,6 +43,7 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER }   # WANDER in fondo: le
 @export var wander_speed := 0.25               ## frazione di `speed` vagando
 @export var asleep := false                    ## non vede niente finché non lo si sveglia (`wake`) o colpisce: morti nelle nicchie, re nel sarcofago
 @export var might := 1.0                       ## moltiplica vita e danni (piani del tumulo senza fondo, prove): da dare prima di metterlo nella scena
+@export var spoils := true                     ## morto lascia il bottino; falso = cade e affonda da sé (assalto: paga il baule)
 
 const ATTACK_CLIP := &"enemy/attack"
 const SINK_DEPTH := 0.7
@@ -66,12 +68,22 @@ const WAIT_AT := 3.0                     ## metri dal PG a cui gli gira attorno 
 const WAIT_FAR := 3.8                    ## più lontano di così si avvicina e basta
 const WAIT_PACE := 0.45                  ## a che passo (frazione di `speed`)
 const REAGGRO_MARGIN := 3.0              ## tornando riattacca solo se il PG è almeno così dentro il territorio (niente avanti e indietro sul bordo)
+const SIEGE := &"siege"                  ## corpi che chi marcia può abbattere: muri e porte della base durante un assalto
+const MARCH_SIGHT := 6.0                 ## in marcia si gira contro il PG se gli arriva così vicino (m)…
+const MARCH_LOSE := 1.5                  ## …e riprende la strada quando è tante volte più lontano
+const MARCH_GRUDGE := 4.0                ## secondi in cui cerca chi l'ha colpito, anche da più lontano
+const MARCH_REACH := 1.9                 ## metri dalla meta a cui si ferma e la prende a colpi
+const MARCH_SHOT := 8.0                  ## idem chi tira, se la vede
+const MARCH_BARRED := 0.4                ## secondi fermo contro un pezzo prima di colpirlo
+const BODY_STAYS := 2.6                  ## secondi in cui resta a terra chi non lascia bottino
 
 static var _striking: Dictionary[int, bool] = {}   ## chi sta colpendo il PG (id dell'istanza)
 
 var state := State.IDLE
 var home := Vector3.ZERO               ## punto di partenza (dal salvataggio: la chiave del nemico)
 var gone := false                      ## cadavere svuotato: sta sparendo
+var truce := false                     ## non se la prende più col PG (assalto finito: se ne va)
+var march_sight := MARCH_SIGHT         ## in marcia: quanto vicino deve arrivargli il PG perché lasci la strada (m)
 
 var _player: Node3D
 var _terrain: Terrain3D
@@ -105,6 +117,11 @@ var _fleeing := false                  ## chi tiene la distanza sta scappando da
 var _aura: TargetRing                  ## cerchio di freddo (EnemyData.aura_radius)
 var _aura_in := 0.0
 var _fighting := false                 ## re o nemico col nome: lo scontro è cominciato (barra grande)
+var _goal: Node3D                      ## meta della marcia (null = nemico di sempre)
+var _road := Callable()                ## func(chi: Enemy) -> Vector3: il prossimo punto verso la meta
+var _barrier: Node3D                   ## pezzo del gruppo SIEGE che lo ferma
+var _barred := 0.0                     ## da quanto (s)
+var _grudge := 0.0                     ## secondi in cui cerca chi l'ha colpito
 
 @onready var health: Health = $Health
 @onready var _model: Node3D = $Model
@@ -202,6 +219,8 @@ func _physics_process(delta: float) -> void:
 	if data.guard > 0.0:
 		health.damage_reduction = data.guard if _guards_from(_player.global_position) else 0.0
 	var prey := _prey_alive()
+	if _goal and _march(prey, distance, delta):
+		return
 	var from_home := _flat(global_position - home).length()
 	match state:
 		State.IDLE:
@@ -268,6 +287,8 @@ func _exit_tree() -> void:
 
 
 func _set_state(value: State) -> void:
+	if _goal and value in [State.RETURN, State.IDLE]:
+		value = State.MARCH                # chi marcia non ha una casa a cui tornare
 	if value == State.CHASE and state in [State.IDLE, State.RETURN, State.WANDER]:
 		_play(data.alert_sound, self)   # ti ha visto: ringhia e parte
 		_begin_fight()
@@ -277,10 +298,12 @@ func _set_state(value: State) -> void:
 		_end_fight(false)
 	state = value
 	_detour = Vector3.ZERO
+	_barrier = null
+	_barred = 0.0
 	match state:
 		State.IDLE:
 			_anim.play(clip_idle, 0.25)
-		State.CHASE:
+		State.CHASE, State.MARCH:
 			_anim.play(clip_run, 0.2)
 		State.RETURN, State.WANDER:
 			_anim.play(clip_walk, 0.25)
@@ -290,6 +313,88 @@ func _set_state(value: State) -> void:
 func hunt() -> void:
 	if state != State.DEAD:
 		_set_state(State.CHASE)
+
+
+## Assalto alla base (docs/gameplay.md → «Assalto»): da qui va verso `goal` seguendo `road` (func(chi) -> Vector3, il prossimo
+## punto; senza, va dritto) e quando ci arriva lo prende a colpi. Si gira contro il PG solo se gli viene vicino o lo colpisce, poi
+## riprende la strada; un corpo del gruppo SIEGE che lo ferma lo abbatte. Quanto vale ogni colpo lo decide chi ascolta `struck`.
+func march_to(goal: Node3D, road := Callable()) -> void:
+	if state == State.DEAD:
+		return
+	_goal = goal
+	_road = road
+	asleep = false
+	if _moves:
+		_moves.cancel()
+	_set_state(State.MARCH)
+
+
+## Un passo di chi marcia; falso = sta dando la caccia al PG o finendo un colpo, fanno gli stati di sempre.
+func _march(prey: bool, distance: float, delta: float) -> bool:
+	home = global_position                 # niente territorio: ovunque arrivi può andare avanti
+	_grudge -= delta
+	if state == State.ATTACK:
+		return false
+	var hunting := prey and (_grudge > 0.0 or distance < march_sight * (MARCH_LOSE if state == State.CHASE else 1.0))
+	if hunting != (state == State.CHASE):
+		_set_state(State.CHASE if hunting else State.MARCH)
+	if _barrier and (not is_instance_valid(_barrier) or not _barrier.is_in_group(SIEGE)):
+		_barrier = null
+		_barred = 0.0
+	if _barrier:
+		_barred += delta
+		if _barred >= MARCH_BARRED and not (hunting and distance < _reach_of_prey()):
+			_batter(_barrier, delta)
+			return true
+	if hunting:
+		return false
+	var to_goal := _flat(_goal.global_position - global_position)
+	if to_goal.length() < MARCH_REACH or (data.keep.y > 0.0 and to_goal.length() < MARCH_SHOT and _sees(_goal)):
+		_batter(_goal, delta)
+	else:
+		_stride(_flat(_road.call(self) - global_position) if _road.is_valid() else to_goal, data.speed, delta)
+	return true
+
+
+func _reach_of_prey() -> float:
+	return _moves.closest() if _moves else _bite_range()
+
+
+## Fermo davanti a una cosa, un colpo ogni `attack_interval`.
+func _batter(what: Node3D, delta: float) -> void:
+	_cooldown -= delta
+	if _anim.current_animation == clip_run:
+		_pose(clip_idle)
+	_move(Vector3.ZERO, 0.0, delta)
+	_face(_flat(what.global_position - global_position), delta)
+	if _cooldown <= 0.0:
+		_cooldown = data.attack_interval
+		_blow(what)
+
+
+## Il gesto è quello che fa contro il PG, coi suoi tempi; vale tutti insieme i colpi che ci stanno dentro.
+func _blow(what: Node3D) -> void:
+	var damage := data.attack.damage * (1 + data.more_impacts.size())
+	var lead := data.windup
+	var move := _moves.plain() if _moves else null
+	if move:
+		damage = move.damage * move.count
+		lead = move.windup
+		gesture(move, lead)
+	else:
+		_anim.play(ATTACK_CLIP, 0.1)
+	_anim.queue(clip_idle)
+	_play(move.sound if move else data.attack_sound, self)
+	await get_tree().create_timer(lead, false).timeout
+	if not state in [State.MARCH, State.CHASE] or _held > 0.0 or not is_inside_tree() or not is_instance_valid(what):
+		return
+	if not move or not move.projectile or what != _goal:
+		struck.emit(what, damage * might)
+		return
+	var arrow := ARROW.shoot(move.projectile, self, what.global_position + Vector3.DOWN * 0.7, data.attack, _player, might, move.speed)
+	arrow.landed.connect(func(_on_prey: bool) -> void:
+		if is_instance_valid(self) and is_instance_valid(what) and arrow.global_position.distance_to(what.global_position) < MARCH_REACH:
+			struck.emit(what, damage * might))
 
 
 ## Tratto di vagare: una meta a caso entro `wander_radius` dal suo punto, camminando.
@@ -478,6 +583,14 @@ func turn_to_prey(delta: float) -> void:
 	_face(to_prey(), delta)
 
 
+## Niente alberi, massi o muri tra lui e quella cosa.
+func _sees(what: Node3D) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * ARROW.HEIGHT, what.global_position + Vector3.UP * 0.3, 1)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or hit.collider == what or hit.collider is Enemy
+
+
 ## Niente alberi, massi o muri tra lui e il PG, all'altezza da cui tira.
 func sees_prey() -> bool:
 	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * ARROW.HEIGHT, prey_position() + Vector3.UP, 1)
@@ -601,7 +714,7 @@ func _in_territory(margin: float) -> bool:
 
 func _prey_alive() -> bool:
 	var prey_health := Health.of(_player)
-	return prey_health != null and prey_health.is_alive()
+	return prey_health != null and prey_health.is_alive() and not truce
 
 
 ## Passo sul piano verso la meta (`to_goal`, ZERO = fermo), poi posato sul terreno e girato verso dove va.
@@ -619,8 +732,11 @@ func _move(to_goal: Vector3, speed: float, delta: float) -> void:
 		move_and_slide()
 		if _detour == Vector3.ZERO and _flat(get_real_velocity()).length() < speed * 0.3:
 			_start_detour(to_goal)
+		else:
+			_barrier = null
+			_barred = 0.0
 		_face(dir, delta)
-		var clip_speed := run_clip_speed if state == State.CHASE and _anim.current_animation != clip_walk else walk_clip_speed
+		var clip_speed := run_clip_speed if state in [State.CHASE, State.MARCH] and _anim.current_animation != clip_walk else walk_clip_speed
 		var real_speed := _flat(get_real_velocity()).length()
 		_anim.speed_scale = clampf(real_speed / clip_speed, 0.3, 2.5)   # piedi attaccati a terra
 		if real_speed > 0.3:   # bloccato contro un muro: niente passi
@@ -637,6 +753,9 @@ func _start_detour(to_goal: Vector3) -> void:
 		var hit := get_slide_collision(i)
 		if hit.get_collider() == _player:
 			return                             # è addosso al PG: niente giro
+		if _goal and (hit.get_collider() as Node).is_in_group(SIEGE):
+			_barrier = hit.get_collider()      # in marcia un muro non si aggira, si abbatte: la strada libera l'ha già scelta `_road`
+			return
 		if hit.get_normal().y >= FLOOR_Y:
 			continue                           # terreno: non è un ostacolo
 		var n := _flat(hit.get_normal()).normalized()
@@ -735,6 +854,8 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 		_play(data.guard_sound if stopped else data.hit_sound, self)   # da morto suona `death_sound` (_on_died)
 	_spawn_hit_fx(from)
 	asleep = false
+	if _goal and _flat(from - global_position).length() > 0.5:   # più vicino: non è un colpo, sono i pali che ha sotto i piedi
+		_grudge = MARCH_GRUDGE
 	if _moves:
 		_moves.wounded(health.health / health.max_health)
 	if _flash:
@@ -819,11 +940,15 @@ func _on_died() -> void:
 	_anim.play(clip_dead, 0.15)
 	_play(data.death_sound, self)           # guaito, caduta a 0,68 s, lamento
 	create_tween().tween_property(_model, "position:y", -DEAD_DROP, 0.4).set_delay(0.5)   # mentre tocca terra
-	var items := data.drops.duplicate()   # la risorsa è condivisa: il tiro va su una copia
-	for item in data.chance_drops:
-		if randf() < data.chance_drops[item]:
-			items[item] = items.get(item, 0) + 1
-	_become_corpse(items)
+	if spoils:
+		var items := data.drops.duplicate()   # la risorsa è condivisa: il tiro va su una copia
+		for item in data.chance_drops:
+			if randf() < data.chance_drops[item]:
+				items[item] = items.get(item, 0) + 1
+		_become_corpse(items)
+	else:
+		_lie_down()
+		get_tree().create_timer(BODY_STAYS, false).timeout.connect(_vanish)
 	state_changed.emit()
 	GameEvents.enemy_killed.emit(data, self)
 
@@ -846,13 +971,18 @@ func _burst(move: EnemyMoveData) -> void:
 			EnemyMoves.chill(near, move.slow, move.slow_time))
 
 
-## Morto: fermo, fuori dai bersagli, attraversabile, contenitore col bottino.
-func _become_corpse(items: Dictionary) -> void:
+## Morto: fermo, fuori dai bersagli, attraversabile.
+func _lie_down() -> void:
 	state = State.DEAD
 	velocity = Vector3.ZERO
 	remove_from_group(Targeting.GROUP)
-	add_to_group(LootContainer.GROUP)
 	$Shape.set_deferred(&"disabled", true)
+
+
+## Il cadavere è un contenitore col bottino.
+func _become_corpse(items: Dictionary) -> void:
+	_lie_down()
+	add_to_group(LootContainer.GROUP)
 	var loot := LootContainer.new()
 	add_child(loot)
 	loot.fill(items)
@@ -869,10 +999,17 @@ func _show_on_map() -> void:
 		marker.icon = MAP_OPENED if LootContainer.of(self).opened else MAP_CLOSED
 
 
-## Cadavere svuotato: affonda nel terreno e sparisce.
+## Se ne va senza morire (assalto finito): non è più un bersaglio e affonda nella nebbia.
+func fade_away() -> void:
+	_lie_down()
+	_vanish()
+
+
+## Cadavere svuotato, o senza bottino: affonda nel terreno e sparisce.
 func _vanish() -> void:
 	gone = true
-	remove_from_group(LootContainer.GROUP)
+	if is_in_group(LootContainer.GROUP):
+		remove_from_group(LootContainer.GROUP)
 	if has_node(^"MapMarker"):
 		$MapMarker.remove_from_group(MapMarker.GROUP)   # mentre affonda non è più sulla minimappa
 	state_changed.emit()

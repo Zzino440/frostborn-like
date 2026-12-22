@@ -52,6 +52,7 @@
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_berry_bush.tscn" id="pickup_berry"]
 [ext_resource type="PackedScene" path="res://game/world/runestone/runestone.tscn" id="runestone"]
 [ext_resource type="Resource" path="res://data/stones/stone_home.tres" id="stone_home"]
+[ext_resource type="PackedScene" path="res://game/systems/raid/raid.tscn" id="raid"]
 
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1
@@ -398,6 +399,9 @@ enemies = NodePath("../Enemies")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.15437895609756, -3.0)
 script = ExtResource("base_plot")
 pieces = Array[ExtResource("build_piece_data")]([ExtResource("build_floor_wood"), ExtResource("build_wall_wood"), ExtResource("build_wall_door_wood"), ExtResource("build_wall_window_wood"), ExtResource("build_chest_wood"), ExtResource("build_workbench"), ExtResource("build_forge"), ExtResource("build_tannery"), ExtResource("build_loom")])
+
+[node name="Raid" parent="." node_paths=PackedStringArray("plot") instance=ExtResource("raid")]
+plot = NodePath("../BasePlot")
 
 [node name="PlotPine1" parent="Props/Trees" instance=ExtResource("4_y2bsb")]
 transform = Transform3D(0.446674, 0.0, -0.821186, 0.0, 0.934807, 0.0, 0.821186, 0.0, 0.446674, 3.4367, 0.154379, -9.414544)

@@ -13,6 +13,7 @@ id = &"build_wall_window_log"
 display_name = "Muro di tronchi con finestra"
 icon = ExtResource("3")
 kind = 1
+toughness = 220.0
 level = 2
 scene = ExtResource("2")
 cost = Dictionary[ExtResource("5"), int]({

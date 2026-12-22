@@ -5,6 +5,5 @@ Si applicano con `git apply --3way .wip/<nome>.patch` partendo dal commit indica
 
 | Patch | Cosa | Parte da |
 |---|---|---|
-| `raid` | Assalto alla casa: corno, nemici in marcia, stendardi | `dad1783bc2` |
 | `folk` | Gente al focolare e mercante | `dad1783bc2` |
 | `props` | Ritocco di cenere del focolare e cristalli di gelo | `bc1f39ce5d` |

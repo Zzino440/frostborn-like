@@ -13,6 +13,7 @@ id = &"build_wall_door_wood"
 display_name = "Muro con porta"
 icon = ExtResource("3")
 kind = 1
+toughness = 90.0
 passable = true
 scene = ExtResource("2")
 upgrade = ExtResource("6")
