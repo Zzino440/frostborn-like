@@ -11,7 +11,10 @@ extends StaticBody3D
 ## Nessun _process: i pezzi pronti si contano quando si guarda (`update`) e con un Timer da 1 s mentre lavora.
 
 signal changed
+signal finished   ## si è fermata con qualcosa di nuovo nell'uscita (mai per quello che ha finito a base scarica)
 signal produced   ## uno o più prodotti sono passati nell'uscita (suono «pronto» della fucina)
+
+const SIGN := "res://game/systems/crafting/station_sign.tscn"   ## il segno sopra: quanto c'è da ritirare
 
 ## Solo per le prove: secondi aggiunti all'orologio (avanzare il tempo senza aspettare).
 static var clock_offset := 0.0
@@ -35,6 +38,7 @@ var fuel_slot := Inventory.Slot.new()   ## casella di sotto: legna o secondo ing
 var started_at := 0.0                   ## ora (unix, s) d'inizio del prodotto in corso; 0 = ferma
 var output: LootContainer
 var _timer := Timer.new()
+var _watched := false                   ## dal fotogramma dopo il caricamento: quello che finisce, finisce davanti al giocatore
 
 static var _seen := 0.0      ## ultima ora data da now()
 static var _seen_at := 0     ## quando (ms dall'avvio)
@@ -85,6 +89,8 @@ func _ready() -> void:
 	output.changed.connect(_on_output_changed)
 	if collision_layer != 0:           # il fantasma della Costruzione ha layer 0: non si apre
 		add_to_group(LootContainer.GROUP)
+		add_child(load(SIGN).instantiate())
+		set.call_deferred(&"_watched", true)   # dopo load_saved, che conta il lavoro fatto a base scarica
 	update()
 
 
@@ -247,6 +253,18 @@ func update() -> void:
 		produced.emit()
 	if made or (was > 0.0) != is_working():
 		_changed()
+	if made and _watched and not is_working():
+		var slot := ready_slot()
+		finished.emit()
+		GameEvents.station_ready.emit(self, slot.item, slot.quantity)
+
+
+## La prima casella dell'uscita con qualcosa da ritirare; null = niente di pronto.
+func ready_slot() -> Inventory.Slot:
+	for slot in output.inventory.slots:
+		if not slot.is_empty():
+			return slot
+	return null
 
 
 ## Avanzamento del prodotto in corso (0–1); 0 da ferma.

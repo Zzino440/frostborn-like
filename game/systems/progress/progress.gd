@@ -29,6 +29,8 @@ const KINGS: Array[StringName] = [&"enemy_king_hunter", &"enemy_king_smith", &"e
 const SONG_SLOTS := 2                   ## caselle dei galdr; la seconda si apre col primo re abbattuto
 const SEALS_FIRST := 3                  ## sigilli per aprire un tumulo la prima volta
 const SEALS_AGAIN := 1                  ## e ogni volta dopo
+const LEVEL_ICONS := 5                  ## caselle nell'annuncio del livello
+const RUNE_ICON := preload("res://assets/third_party/game_icons/rune_stone.svg")
 const NAME_MAX := 18                    ## lettere del nome scelto (deve stare nella schermata Eroe e nel salvataggio)
 
 ## Fama per i fatti che non hanno un dato loro (colpi: ItemData.fame; nemici: EnemyData.fame; obiettivi: ObjectiveData).
@@ -117,7 +119,7 @@ func add(amount: int, reason := "") -> void:
 		for reached in range(before + 1, level + 1):
 			level_up.emit(reached)
 		var called := " · " + epithet() if epithet() != epithet(before) else ""   # solo quando cambia
-		GameEvents.announced.emit("Livello %d%s" % [level, called], _level_text(before))
+		GameEvents.announced_with.emit("Livello %d%s" % [level, called], _level_text(before), _level_icons(before))
 		GameEvents.happened.emit(&"level", &"")
 		changed.emit()
 	SaveGame.save_soon()
@@ -146,12 +148,31 @@ func _level_text(before: int) -> String:
 		lines.append("+%d di vita" % roundi(LEVEL_HEALTH * (mini(level, GROWING) - before)))
 	if rune_points() > 0:
 		lines.append("una runa da incidere" if rune_points() == 1 else "%d rune da incidere" % rune_points())
-	var recipes := 0
-	for reached in range(before + 1, level + 1):
-		recipes += RecipeBook.opened_at(reached).size()
-	if recipes > 0:
-		lines.append("una ricetta nuova" if recipes == 1 else "%d ricette nuove" % recipes)
+	var names := _opened(before).map(func(item: ItemData) -> String: return item.display_name)
+	var more := names.size() - 2
+	if more > 0:
+		lines.append("%s e %s" % [", ".join(names.slice(0, 2)), "un'altra ricetta" if more == 1 else "altre %d ricette" % more])
+	elif names:
+		lines.append("si può creare: " + " e ".join(names))
 	return " · ".join(lines)
+
+
+## Quello che i livelli appena saliti fanno creare, una volta l'uno (due ricette possono dare lo stesso lingotto).
+func _opened(before: int) -> Array[ItemData]:
+	var out: Array[ItemData] = []
+	for reached in range(before + 1, level + 1):
+		for recipe in RecipeBook.opened_at(reached):
+			if not recipe.result in out:
+				out.append(recipe.result)
+	return out
+
+
+## Le caselle dell'annuncio: le ricette aperte e, se c'è da incidere, la runa in fondo (al massimo LEVEL_ICONS in tutto).
+func _level_icons(before: int) -> Array:
+	var icons: Array = _opened(before)
+	if rune_points() > 0:
+		return icons.slice(0, LEVEL_ICONS - 1) + [RUNE_ICON]
+	return icons.slice(0, LEVEL_ICONS)
 
 
 ## Vero solo la prima volta che si chiede quella chiave («place:…», «made:…», «stone:…»).
