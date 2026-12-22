@@ -198,6 +198,7 @@ func _run() -> void:
 	health.health = 50.0
 	_player._since_hit = 0.0
 	_player.use_item(MEAT)
+	await _frames(45)                       # il gesto di mangiare: cura dopo mezzo secondo
 	_check(is_equal_approx(health.health, 75.0) and not _player.inventory.has_item(MEAT), "la carne cura 25 (%.1f)" % health.health)
 
 	# 9. Rigenerazione: ferma per 5 s dall'ultimo colpo, poi sale

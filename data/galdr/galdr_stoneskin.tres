@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GaldrData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/galdr_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rock_golem.svg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/combat/galdr_stoneskin.ogg" id="3"]
+[ext_resource type="Script" path="res://game/systems/galdr/galdr_stoneskin.gd" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"galdr_stoneskin"
+title = "Pelle di pietra"
+text = "Per 6 secondi subisci il 60% di danni in meno e niente ti sposta."
+verse = "Fui monte prima d'essere carne:
+colpisca il ferro, si spezzi il ferro."
+icon = ExtResource("2")
+recharge = 40.0
+power = 0.6
+reach = 0.0
+seconds = 6.0
+aim_range = 0.0
+place = &"place_barrow_smith"
+sound = ExtResource("3")
+effect = ExtResource("4")

@@ -1,0 +1,94 @@
+extends GaldrEffect
+## Folgore: il fulmine cade sul bersaglio nell'istante del canto e salta a chi gli sta vicino (SPLASH del danno).
+
+const SPLASH := 0.375                  ## 60 su 160
+const TALL := 13.0
+const LIFE := 0.42
+const REDRAW := 0.07                   ## ogni quanto cambia strada: è quello che lo fa sembrare vivo
+
+var _time := 0.0
+var _next := 0.0
+var _at := Vector3.ZERO
+var _hits := PackedVector3Array()
+var _bolt: MeshInstance3D
+var _look := StandardMaterial3D.new()
+var _ring: ShaderMaterial
+
+
+func _begin() -> void:
+	var body := body_of(target)
+	_at = Vector3(body.global_position.x, ground(body.global_position), body.global_position.z)
+	_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_look.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_look.vertex_color_use_as_albedo = true
+	_look.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_look.disable_receive_shadows = true
+	_bolt = add_mesh(ImmediateMesh.new(), _at)
+	for foe in foes(_at, song.reach):
+		if foe != target:
+			_hits.append(body_of(foe).global_position + Vector3.UP * 0.8 - _at)
+			strike(foe, song.power * SPLASH)
+	strike(target, song.power)
+	_ring = wave(_at, song.reach + 0.4, {color = Color(0.45, 0.7, 1.0), hot = Color(0.95, 0.99, 1.0), rough = 0.8, width = 0.35, trail = 2.4})
+	flash(_at + Vector3.UP * 1.8, Color(0.7, 0.86, 1.0), 14.0, 13.0, LIFE + 0.1)
+	Burst.spawn(get_parent(), _at + Vector3.UP * 0.4, {count = 26, color = Color(0.8, 0.93, 1.0), size = 0.11, speed = 8.0, seconds = 0.55,
+			fall = -9.0, lift = 0.8, spread = 75.0, glow = true})
+	Burst.spawn(get_parent(), _at + Vector3.UP * 0.2, {count = 10, color = Color(0.3, 0.3, 0.32, 0.55), size = 0.9, speed = 1.6, seconds = 1.1,
+			fall = 0.8, radius = 0.5})
+	shake(_at - global_position, 1.0)
+	Haptics.tap(1.0)
+	_process(0.0)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _time >= _next:
+		_next = _time + REDRAW
+		_draw_bolt()
+	var left := 1.0 - _time / LIFE
+	_look.albedo_color = Color(1, 1, 1, clampf(left * 1.6, 0.0, 1.0))
+	_ring.set_shader_parameter(&"front", song.reach * minf(_time / 0.18, 1.0))
+	_ring.set_shader_parameter(&"fade", clampf(left * 1.4, 0.0, 1.0))
+	if _time >= LIFE:
+		queue_free()
+
+
+## La strada del fulmine dal cielo al bersaglio, due rami e i salti verso gli altri: nastri rivolti alla camera.
+func _draw_bolt() -> void:
+	var mesh := _bolt.mesh as ImmediateMesh
+	mesh.clear_surfaces()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _look)
+	var camera := get_viewport().get_camera_3d()
+	var eye := camera.global_position - _at if camera else Vector3(8, 12, 8)
+	var top := Vector3(randf_range(-1.5, 1.5), TALL, randf_range(-1.5, 1.5))
+	var path := _jagged(top, Vector3(0, 0.1, 0), 11, 0.75)
+	_ribbon(mesh, path, eye, 0.15, 0.55)
+	for k in 2:
+		var from := path[randi_range(3, 7)]
+		_ribbon(mesh, _jagged(from, from + Vector3(randf_range(-2.4, 2.4), -randf_range(1.5, 3.0), randf_range(-2.4, 2.4)), 5, 0.4), eye, 0.05, 0.22)
+	for to in _hits:
+		_ribbon(mesh, _jagged(Vector3(0, 0.9, 0), to, 6, 0.32), eye, 0.06, 0.26)
+	mesh.surface_end()
+
+
+static func _jagged(from: Vector3, to: Vector3, parts: int, swing: float) -> PackedVector3Array:
+	var out := PackedVector3Array([from])
+	for i in range(1, parts):
+		var calm := 1.0 - absf(i / float(parts) - 0.5)          # più mosso a metà
+		out.append(from.lerp(to, i / float(parts)) + Vector3(randf_range(-1, 1), randf_range(-0.4, 0.4), randf_range(-1, 1)) * swing * calm)
+	out.append(to)
+	return out
+
+
+## Un'anima bianca e stretta dentro un alone azzurro largo.
+static func _ribbon(mesh: ImmediateMesh, path: PackedVector3Array, eye: Vector3, core: float, halo: float) -> void:
+	for layer: Array in [[halo, Color(0.25, 0.5, 1.0, 0.5), Color(0.2, 0.4, 1.0, 0.0)], [core, Color(1.0, 1.0, 1.0, 1.0), Color(0.7, 0.88, 1.0, 0.75)]]:
+		for i in path.size() - 1:
+			var a := path[i]
+			var b := path[i + 1]
+			var side := (b - a).cross(eye - a).normalized() * float(layer[0])
+			for edge: float in [-1.0, 1.0]:
+				for corner: Array in [[a, layer[1]], [b, layer[1]], [b + side * edge, layer[2]], [a, layer[1]], [b + side * edge, layer[2]], [a + side * edge, layer[2]]]:
+					mesh.surface_set_color(corner[1])
+					mesh.surface_add_vertex(corner[0])

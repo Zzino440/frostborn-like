@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GaldrData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/galdr_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/thorny_vine.svg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/combat/galdr_roots.ogg" id="3"]
+[ext_resource type="Script" path="res://game/systems/galdr/galdr_roots.gd" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"galdr_roots"
+title = "Radici"
+text = "Le radici tengono fermo per 4 secondi il bersaglio e chi gli sta entro 4 metri: 8 danni al secondo."
+verse = "Sotto il muschio la terra ha dita:
+chi calpesta i morti, lei lo tiene."
+icon = ExtResource("2")
+recharge = 30.0
+power = 8.0
+reach = 4.0
+seconds = 4.0
+aim_range = 11.0
+place = &"place_dark_wood"
+sound = ExtResource("3")
+effect = ExtResource("4")

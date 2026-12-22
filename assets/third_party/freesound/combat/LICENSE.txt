@@ -1,0 +1,35 @@
+Suoni dello scontro e dei galdr. Tutto da registrazioni di Freesound con licenza Creative Commons 0 (CC0 1.0): attribuzione non
+obbligatoria. Dalle anteprime hq, mono 44,1 kHz, tagliati e montati con ffmpeg (toni abbassati dove scritto).
+
+galdr_flame.ogg
+"Fire Burst Flash" di Za-Games (https://freesound.org/s/539972/) + "Magic - Blast or Whoosh" di Vrymaa
+(https://freesound.org/s/802725/, da 0,12 a 1,9 s, tono 0,85).
+
+galdr_shout.ogg
+"a host of vikings 20240915" di todorrobot (https://freesound.org/s/754576/, tono 0,88, eco breve) + lo stesso soffio di Vrymaa a tono 0,55.
+
+galdr_roots.ogg
+tree_fall_timber e debris_wood_10 di questa raccolta (matt_beer 515312, Throndronis 799519) + "BODY FALL - V HVY - DIRT" di leonelmail
+(https://freesound.org/s/504626/, tono 0,7).
+
+galdr_stoneskin.ogg
+rock_break_stones_settle di questa raccolta (21100495, 655368, tono 0,78) + "Falling body hits the floor" di courtneyeck
+(https://freesound.org/s/673424/, tono 0,7).
+
+galdr_wolf.ogg
+wolf_howl_01 di questa raccolta (wolf/LICENSE.txt) con eco + il soffio di Vrymaa a tono 0,7.
+
+galdr_lightning.ogg
+"Closeup Thunder Strike 01" di loganzsound (https://freesound.org/s/840628/), da 0,56 a 3,4 s.
+
+dodge_01/02.ogg
+"Fast whoosh, bamboo swoosh through air, version 1 / 2" di zapsplat.com (https://freesound.org/s/719636/ e /719637/), tono 0,6.
+
+hit_heavy.ogg
+Il tonfo di leonelmail (504626) + quello di courtneyeck (673424).
+
+song_learned.ogg
+"Tibetan bowl 1.wav" di trigramaton (https://freesound.org/s/626946/), tono 0,75, eco.
+
+eat_bite.ogg
+"Crispy bite" di JoMungus (https://freesound.org/s/718593/).

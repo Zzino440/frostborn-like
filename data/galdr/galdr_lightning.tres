@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GaldrData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/galdr_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/lightning_storm.svg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/combat/galdr_lightning.ogg" id="3"]
+[ext_resource type="Script" path="res://game/systems/galdr/galdr_lightning.gd" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"galdr_lightning"
+title = "Folgore"
+text = "Il fulmine cade sul bersaglio: 160 danni a lui, 60 a chi gli sta entro 3 metri."
+verse = "Martello che batti sopra le nubi,
+ti mostro la fronte: colpisci là."
+icon = ExtResource("2")
+recharge = 35.0
+power = 160.0
+reach = 3.0
+seconds = 0.0
+aim_range = 11.0
+place = &"place_barrow_frost"
+sound = ExtResource("3")
+effect = ExtResource("4")

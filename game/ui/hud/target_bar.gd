@@ -74,7 +74,7 @@ func _process(_delta: float) -> void:
 		return
 	var camera := get_viewport().get_camera_3d()
 	var head := (_target.get_parent() as Node3D).global_position + Vector3.UP * _target.bar_height
-	visible = camera != null and not camera.is_position_behind(head)
+	visible = camera != null and not camera.is_position_behind(head) and not _target.has_meta(&"boss_bar")   # un re ha la sua barra in alto
 	if visible:
 		size = get_combined_minimum_size()
 		position = (camera.unproject_position(head) - Vector2(size.x * 0.5, size.y)).round()

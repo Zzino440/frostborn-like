@@ -2,24 +2,34 @@
 
 [ext_resource type="Script" path="res://game/systems/galdr/song_stone.gd" id="1"]
 [ext_resource type="Script" path="res://game/systems/interact/interactable.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/environment/props/runestone/prop_runestone_base_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_stone.svg" id="4"]
+[ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="5"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_song_stone.tres" id="6"]
 
 [sub_resource type="BoxShape3D" id="box"]
-size = Vector3(0.7, 1.6, 0.35)
-
-[sub_resource type="BoxMesh" id="mesh"]
-size = Vector3(0.7, 1.6, 0.35)
+size = Vector3(1, 1.9, 0.5)
 
 [node name="SongStone" type="StaticBody3D"]
 script = ExtResource("1")
-metadata/radius = 1.0
+metadata/radius = 3.0
 
-[node name="Model" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
-mesh = SubResource("mesh")
+[node name="Model" parent="." instance=ExtResource("3")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("box")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.7)
+light_color = Color(0.561, 0.839, 0.949, 1)
+light_energy = 1.1
+omni_range = 3.6
 
 [node name="Loot" type="Node" parent="."]
 script = ExtResource("2")
+icon = ExtResource("4")
+
+[node name="MapMarker" type="Node3D" parent="."]
+script = ExtResource("5")
+icon = ExtResource("6")

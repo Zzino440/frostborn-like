@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GaldrData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/progress/galdr_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/fire_ring.svg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/combat/galdr_flame.ogg" id="3"]
+[ext_resource type="Script" path="res://game/systems/galdr/galdr_flame.gd" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"galdr_flame"
+title = "Vampa"
+text = "Una fiammata tutt'attorno: 45 danni entro 3,5 metri, e chi ti sta addosso viene spinto via."
+verse = "Brace che dormi, ricorda il sole:
+alzati in cerchio, divora chi viene."
+icon = ExtResource("2")
+recharge = 25.0
+power = 45.0
+reach = 3.5
+seconds = 0.0
+aim_range = 0.0
+place = &"place_pine_forest"
+sound = ExtResource("3")
+effect = ExtResource("4")
