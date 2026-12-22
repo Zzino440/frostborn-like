@@ -5,6 +5,7 @@
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/rune_carve_01.ogg" id="take"]
 
 [sub_resource type="Gradient" id="veil_gradient"]
 colors = PackedColorArray(0.04, 0.055, 0.067, 0.3, 0.016, 0.024, 0.031, 0.55)
@@ -66,11 +67,30 @@ theme_type_variation = &"ScreenTitle"
 text = "La forza del re"
 vertical_alignment = 1
 
-[node name="Body" type="HBoxContainer" parent="Panel/Content"]
+[node name="Body" type="VBoxContainer" parent="Panel/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 24
+theme_override_constants/separation = 18
+
+[node name="Note" type="Label" parent="Panel/Content/Body"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "È caduto, e quello che lo teneva in piedi adesso cerca te. Una sola di queste forze resta, per sempre."
+
+[node name="Cards" type="HBoxContainer" parent="Panel/Content/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="Take" type="Button" parent="Panel/Content/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 68)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_type_variation = &"AccentButton"
 
 [node name="CloseStrip" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -100,6 +120,12 @@ text = "Chiudi"
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
+
+[node name="TakeSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("take")
+volume_db = -6.0
+bus = &"SFX"
 
 [node name="OpenSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

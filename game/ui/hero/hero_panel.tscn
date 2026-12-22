@@ -5,6 +5,13 @@
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/rune_carve_01.ogg" id="carve"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="pick"]
+[ext_resource type="PackedScene" path="res://game/ui/hero/hero_preview.tscn" id="preview"]
+[ext_resource type="Script" path="res://game/ui/hero/runes_tab.gd" id="runes"]
+[ext_resource type="Script" path="res://game/ui/hero/songs_tab.gd" id="songs"]
+[ext_resource type="Script" path="res://game/ui/hero/gifts_tab.gd" id="gifts"]
+[ext_resource type="PackedScene" path="res://game/ui/theme/ask_dialog.tscn" id="ask"]
 
 [sub_resource type="Gradient" id="veil_gradient"]
 colors = PackedColorArray(0.04, 0.055, 0.067, 0.3, 0.016, 0.024, 0.031, 0.55)
@@ -16,6 +23,20 @@ height = 72
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="fame_track"]
+bg_color = Color(0.043, 0.055, 0.067, 0.6)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="fame_fill"]
+bg_color = Color(0.561, 0.839, 0.949, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="HeroPanel" type="Control" groups=["screen_panel"]]
 visible = false
@@ -66,11 +87,137 @@ theme_type_variation = &"ScreenTitle"
 text = "Eroe"
 vertical_alignment = 1
 
+[node name="RunesButton" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "Rune"
+
+[node name="SongsButton" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "Canti"
+
+[node name="GiftsButton" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "Forze dei re"
+
 [node name="Body" type="HBoxContainer" parent="Panel/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 24
+
+[node name="Left" type="VBoxContainer" parent="Panel/Content/Body"]
+custom_minimum_size = Vector2(286, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Character" type="PanelContainer" parent="Panel/Content/Body/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"DetailPanel"
+
+[node name="Preview" parent="Panel/Content/Body/Left/Character" instance=ExtResource("preview")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PowerBox" type="VBoxContainer" parent="Panel/Content/Body/Left/Character"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = -8
+
+[node name="PowerTitle" type="Label" parent="Panel/Content/Body/Left/Character/PowerBox"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Forza"
+
+[node name="Power" type="Label" parent="Panel/Content/Body/Left/Character/PowerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 42
+
+[node name="Epithet" type="Label" parent="Panel/Content/Body/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text_overrun_behavior = 3
+
+[node name="LevelRow" type="HBoxContainer" parent="Panel/Content/Body/Left"]
+layout_mode = 2
+
+[node name="Level" type="Label" parent="Panel/Content/Body/Left/LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"NameLabel"
+
+[node name="Points" type="Label" parent="Panel/Content/Body/Left/LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="Fame" type="ProgressBar" parent="Panel/Content/Body/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/background = SubResource("fame_track")
+theme_override_styles/fill = SubResource("fame_fill")
+show_percentage = false
+
+[node name="Next" type="Label" parent="Panel/Content/Body/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 48)
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+theme_override_constants/line_spacing = -2
+autowrap_mode = 3
+max_lines_visible = 3
+
+[node name="Stats" type="GridContainer" parent="Panel/Content/Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="Runes" type="VBoxContainer" parent="Panel/Content/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("runes")
+
+[node name="Songs" type="VBoxContainer" parent="Panel/Content/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+script = ExtResource("songs")
+
+[node name="Gifts" type="GridContainer" parent="Panel/Content/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 2
+script = ExtResource("gifts")
 
 [node name="CloseStrip" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -100,6 +247,22 @@ text = "Chiudi"
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
+
+[node name="AskForget" parent="." instance=ExtResource("ask")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="CarveSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("carve")
+volume_db = -6.0
+bus = &"SFX"
+
+[node name="PickSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("pick")
+volume_db = -6.0
+bus = &"SFX"
 
 [node name="OpenSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

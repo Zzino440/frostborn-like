@@ -122,3 +122,9 @@ senza attribuzione), -8 semitoni e passa-basso
 crafting/craft_work_saw_NN.ogg: colpi da "Hand Saw Sawing Wood" (deleted_user_7146007) - https://freesound.org/s/383725/ - CC0
 crafting/craft_work_plane_01-03.ogg: da "Jointer plane.wav" di Svanne78 - https://freesound.org/s/204403/ - CC0
 crafting/craft_work_plane_04-06.ogg: da "Victor No. 5, Face Planing, Doug Fir" di DeqstersLab - https://freesound.org/s/847374/ - CC0
+
+progress/ (2026-12-22, montati con ffmpeg da registrazioni CC0)
+progress/level_up_01.ogg: due colpi d'accetta di questa raccolta (hit_axe_wood_rec_05 e _02, tono 0,42 e 0,5, passa-basso)
+come tamburo, poi "Tibetan bowl 1.wav" di trigramaton (https://freesound.org/s/626946/, tono 0,75 e una quinta sopra)
+progress/rune_carve_01.ogg: tre colpi di piccone di questa raccolta (hit_pickaxe_stone_rec_14, _17, _11, tono 1,2-1,35) come
+scalpello, briciole di debris_stone_10 e la stessa campana, più alta

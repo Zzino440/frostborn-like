@@ -1,0 +1,104 @@
+class_name KingCard
+extends PanelContainer
+## Un re dei tumuli nella linguetta «Forze dei re».
+
+signal choose_pressed
+
+const PLACES := "res://data/places/"
+const ENEMY := "res://data/enemies/%s.tres"
+const FACE: Texture2D = preload("res://assets/third_party/game_icons/viking_head.svg")
+const SHADOW := Color(0.05, 0.07, 0.09, 0.8)
+const DIM := Color(1.0, 1.0, 1.0, 0.6)
+
+var _king: StringName
+var _name := ""
+var _barrow: PlaceData
+var _face := TextureRect.new()
+var _title := Label.new()
+var _text := Label.new()
+var _offers := VBoxContainer.new()     ## le forze fra cui si sceglie, col loro nome
+var _choose := Button.new()
+
+
+func _init(king: StringName) -> void:
+	_king = king
+	_name = (load(ENEMY % king) as EnemyData).display_name
+	for file in ResourceLoader.list_directory(PLACES):
+		var place := load(PLACES + file) as PlaceData if file.ends_with(".tres") else null
+		if place and place.king == king:
+			_barrow = place
+	theme_type_variation = &"DetailPanel"
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 16)
+	add_child(row)
+	var stage := PanelContainer.new()
+	stage.theme_type_variation = &"IconStage"
+	stage.custom_minimum_size = Vector2(104.0, 104.0)
+	stage.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(stage)
+	_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	stage.add_child(_face)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override(&"separation", 6)
+	row.add_child(column)
+	for label: Label in [_title, _text]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = 1.0
+		column.add_child(label)
+	_title.theme_type_variation = &"NameLabel"
+	_text.theme_type_variation = &"DimLabel"
+	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(_offers)
+	for gift: GiftData in Progress.gifts_of(king):
+		var offer := HBoxContainer.new()
+		offer.add_theme_constant_override(&"separation", 10)
+		_offers.add_child(offer)
+		var icon := TextureRect.new()
+		icon.texture = gift.icon
+		icon.custom_minimum_size = Vector2(34.0, 34.0)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		offer.add_child(icon)
+		var title := Label.new()
+		title.text = gift.title
+		offer.add_child(title)
+	_choose.text = "Scegli la sua forza"
+	_choose.theme_type_variation = &"AccentButton"
+	_choose.custom_minimum_size.y = 64.0
+	_choose.focus_mode = Control.FOCUS_NONE
+	_choose.pressed.connect(choose_pressed.emit)
+	column.add_child(_choose)
+
+
+func refresh() -> void:
+	var beaten: bool = Progress.has_beaten(_king)
+	var gift: GiftData = Progress.gift_from(_king)
+	var near: bool = Progress.kings.size() >= _barrow.kings_needed
+	_face.texture = gift.icon if gift else FACE
+	_face.self_modulate = RuneCell.ICE if gift else Color.WHITE if beaten else SHADOW
+	_offers.visible = near and not gift and _offers.get_child_count() > 0
+	_offers.modulate = Color.WHITE if beaten else DIM
+	_choose.visible = beaten and not gift and _offers.get_child_count() > 0
+	if gift:
+		_title.text = gift.title
+		_text.text = gift.text
+	elif beaten:
+		_title.text = _name
+		_text.text = "È caduto. Una di queste è tua:" if _choose.visible else "Il nome che teneva adesso è tuo."
+	elif near:
+		_title.text = _name
+		_text.text = _where()
+	else:
+		_title.text = "Un re più lontano"
+		_text.text = "%s: si apre quando ne saranno caduti %d." % [_barrow.title, _barrow.kings_needed]
+
+
+## Dove aspetta, quanti sigilli servono ancora per la sua porta e cosa lascia.
+func _where() -> String:
+	var needed: int = Progress.seals_needed(_barrow)
+	var text := "Aspetta nel %s. Sigilli %d/%d." % [_barrow.title, mini(Progress.seals_of(_barrow.difficulty), needed), needed]
+	return text + " Una di queste sarà tua:" if _offers.get_child_count() > 0 else text

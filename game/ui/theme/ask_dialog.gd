@@ -10,6 +10,9 @@ func _ready() -> void:
 	%Confirm.pressed.connect(func() -> void:
 		hide()
 		confirmed.emit())
+	visibility_changed.connect(func() -> void:
+		if visible and not is_visible_in_tree():
+			hide())   # chiuso il pannello sotto: riaprendolo la domanda vecchia non deve tornare
 
 
 func ask(title: String, text: String, yes: String) -> void:
