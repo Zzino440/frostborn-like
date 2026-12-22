@@ -77,7 +77,7 @@ func open(s: CraftingStation) -> void:
 		%Title.text = station.title
 		%StationTitle.text = station.title
 		%FuelBox.visible = station.fuel != null
-		%MaterialLabel.text = "Minerale" if station.fuel else "Materiale"
+		%MaterialLabel.text = station.material_label if station.material_label else ("Minerale" if station.fuel else "Materiale")
 	_refresh()
 
 
