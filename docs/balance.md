@@ -160,6 +160,10 @@ Baule nel 35% delle rovine (1–2 a visita, `docs/world.md` → «Mappe più viv
 
 Una visita rende diversi minuti di lavoro attivo nel materiale della zona: il baule ne è pochi punti percentuali, un premio per la deviazione e non una scorciatoia. Tabelle in `ZoneProps` delle scene delle zone.
 
+## Camerette dei tumuli (2026-12-22)
+
+Le porte di lato (`docs/dungeon.md` → «Le camerette») **spostano** bottino, non lo aggiungono: un baule di cameretta contiene il 34% di una pila di materiali e il 20% dell'argento minimo del baule in fondo (re o morto della cripta), e quel baule ne ha altrettanto in meno. Nei piani senza re del tumulo senza fondo prende il contenuto del baule della stanza, che resta con le bende. Chi non apre rinuncia a quella parte, chi apre rischia. I nemici di un agguato escono dalle nicchie della stanza quando ce ne sono almeno quattro; dove non ci sono sono in più (due al massimo) con il bottino solito del cadavere: è l'unica aggiunta. La lastra che cura ridà il 30% della vita: sta nell'8% delle camerette, mai più di una per discesa.
+
 ## Come si tara un contenuto nuovo
 
 1. Risorsa grezza nuova → prezzo in `PRICES` (da colpi, scarsità della zona, rischio).

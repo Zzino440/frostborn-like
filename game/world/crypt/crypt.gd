@@ -51,6 +51,10 @@ func _prepare() -> void:
 		who = CryptLog.pick(_rng)
 
 
+func most_sides() -> int:
+	return 1
+
+
 ## Una stanza coi morti nelle nicchie c'è sempre; le altre a caso, prima o dopo.
 func _pick_rooms() -> Array[PackedScene]:
 	var ring := data as CryptData
@@ -69,11 +73,11 @@ func _build_end(holder: Node3D, at: Vector3) -> void:
 	vault.position = at
 	vault.prepare(who, data, might)
 	vault.build(_rng.randi(), _rng.randf() < 0.5)
-	vault.loot = _dead_loot()
 	vault.fell.connect(_on_dead_fell)
 	rooms.append(vault)
 	for i in rooms.size() - 1:
 		_fill(i)
+	vault.loot = _without_aside(_dead_loot())
 	_exits.append(vault.to_global(vault.way_out))
 
 
@@ -106,5 +110,6 @@ func _dead_loot() -> Dictionary:
 
 
 func _on_dead_fell() -> void:
-	gates[rooms.size() - 2].open()         # si può tornare a prendere quello che si è lasciato
+	if _grate:
+		_grate.open()                      # si può tornare a prendere quello che si è lasciato
 	CryptLog.beaten(land, who)

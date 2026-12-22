@@ -4,10 +4,10 @@
 
 [node name="RoomUrns" type="Node3D"]
 script = ExtResource("1")
-plan = "##T#X##
-#uu..u#
-S..C..S
-#u...u#*$
-T.t...H*b
-#uu.ou#
-###E###"
+plan = "   ##T#X##
+   #uu..u#
+   S..C..S
+ ++G.u...#*$
+ &+T.t...H*b
+   #uu.ou#
+   ###E###"

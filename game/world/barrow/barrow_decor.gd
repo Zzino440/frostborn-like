@@ -51,7 +51,7 @@ const LIGHTS: Dictionary[StringName, Array] = {     ## pezzo → [altezza della 
 	&"offering_table": [1.05, 0.55, 0.16],
 	&"slag_heap": [0.2, 0.45, 0.0],
 }
-const KEEP_CLEAR := "EXHvdAV123Ct*$bDR"      ## su queste caselle, e accanto, niente per terra
+const KEEP_CLEAR := "EXHvdAV123Ct*$bDRG+&"      ## su queste caselle, e accanto, niente per terra
 const TRAPS := "vdAV"                        ## qui sopra niente nemmeno nell'aria
 const CEILING := 3.4
 

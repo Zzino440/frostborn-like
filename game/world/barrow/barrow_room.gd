@@ -9,10 +9,12 @@ extends Node3D
 ##   B  braciere              D  sarcofago chiuso     C  contenitore            u  urne      o  macerie        t  stele
 ##   g  guardiano  a  arciere  w  chi porta l'ascia   v  sfiato del fuoco       d  lastra a scatto  A  ascia a pendolo
 ##   1 2 3  pilastri da girare  *  stanza nascosta dietro H, col baule in $ e un braciere in b (coperta finché non si sfonda)
+##   G  porta di una cameretta (muro est o ovest), + il suo pavimento, & il suo centro: coperta finché non la si apre, e non c'è a ogni
+##      discesa (`with_side`)
 ##   q  roccia senza muro: lì c'è già la cornice della porta ad anelli
 ## Una riga vuota di roccia attorno la mette `build` da sé.
 
-signal cleared                         ## niente più nemici vivi: la grata si alza
+signal cleared                         ## niente più nemici vivi: la sbarra della porta si ritira
 signal fire_settled(i: int)            ## un fuoco acceso dopo ha preso del tutto (BarrowLight lo cuoce con gli altri)
 signal fire_waking                     ## la stanza si sta accendendo (`light_up_from`) o si è spenta (`dim`)
 signal opened_up                       ## la stanza nascosta è entrata nella pianta
@@ -21,6 +23,8 @@ const CELL := 2.0
 const SOLID := "#TSNnFKVq"
 const HIDDEN := "H*$b"
 const FULL := 100.0                    ## `awake` di una stanza tutta accesa
+const SIDE := "G+&"
+const GROUPS: Array[StringName] = [Targeting.GROUP, LootContainer.GROUP, MapMarker.GROUP]     ## quello che il giocatore può trovare
 const LANDING := 2.4                   ## altezza del pianerottolo della scala d'ingresso
 const NORTH := Vector2i(0, -1)
 const EAST := Vector2i(1, 0)
@@ -29,7 +33,7 @@ const WEST := Vector2i(-1, 0)
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 
 @export_multiline var plan := ""
-@export var corridor := false          ## ci si passa e basta: l'uscita non ha la grata
+@export var corridor := false          ## ci si passa e basta: la porta in fondo è già pronta
 @export var night := 1.0               ## forza delle torce (meno di 1 = stanza più buia)
 @export var way_in := false            ## prima stanza: l'ingresso è la scala che scende da fuori
 @export var ring_door := false         ## l'uscita è la porta ad anelli: niente portale
@@ -52,11 +56,19 @@ var spots: Dictionary[String, Array] = {}   ## carattere → caselle, per chi ri
 var enemies: Array[Node3D] = []        ## vivi o addormentati
 var returning := 0                     ## caduti che si stanno rialzando (prova «Ritorno»): la stanza non è ancora vuota
 var secret: BarrowSecret               ## muro crepato, se la stanza ne ha uno
+var present := true                      ## la stanza c'è e si muove (`set_awake`)
+var with_side := false                 ## la cameretta segnata nella pianta c'è davvero (da dire prima di `build`)
+var side: BarrowSide                   ## cameretta di lato, se c'è
+var solved := true                     ## falso finché l'enigma della stanza aspetta
+var beyond: Node3D                     ## la scala oltre l'uscita, dove ce n'è una: si vede solo a porta aperta
 var way_out := Vector3.ZERO            ## in cima alla scala d'uscita, dove ce n'è una (`add_ascent`)
 var body := StaticBody3D.new()
 
+var _away: Array = []                  ## (nodo, gruppo) tolti dal gioco mentre è spenta
+var _veil: MeshInstance3D              ## buio sul passaggio oltre la porta chiusa
 var _cover: MeshInstance3D             ## tetto di roccia sulla stanza nascosta
 var _covered := false
+var _sky := -1                         ## il fascio di luce in cima alla scala, spento finché la porta è chiusa
 var _drains := 0
 var _waking: Tween
 var _tool := SurfaceTool.new()
@@ -88,28 +100,69 @@ func build(seed_value: int, mirrored := false) -> void:
 					_wall(cell, side)
 				elif cells.get(cell + side) == "H" and not cells[cell] in HIDDEN:
 					_hide(cell, side)
+				elif cells.get(cell + side) == "G" and not cells[cell] in SIDE:
+					_close_side(cell, side)
 			_corners(cell)
 			_furnish(cell)
 	if exit_cell != Vector2i.ZERO:
 		if not ring_door:
-			add_piece("arch", at(exit_cell) + Vector3(0.0, 0.0, 1.0))
+			add_piece("door_frame", at(exit_cell) + Vector3(0.0, 0.0, 1.0))
 		add_piece("sill", at(exit_cell) + Vector3(0.0, 0.012, 1.0))
 	if way_in:
 		_stairs()
 	BarrowDecor.dress(self, seed_value)
 	if way_up:
-		add_ascent(at(exit_cell) + Vector3(0.0, 0.0, -1.0))
-		add_daylight(way_out)
+		_way_to_light()
 	_sew_black()
 	_sew_bands()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
-	_finish(_prop, BarrowKit.lit()[-1], "Props")
+	_finish(_prop, BarrowKit.PROP, "Props")
 	_collide()
+	if exit_cell != Vector2i.ZERO and not ring_door:
+		_veil = _dark_box(at(exit_cell) + Vector3(-1.4, 0.0, -1.35), at(exit_cell) + Vector3(1.4, 2.73, 1.0))
 
 
 func is_solid(cell: Vector2i) -> bool:
 	return not cells.has(cell) or cells[cell] in SOLID
+
+
+# --- accesa e spenta --------------------------------------------------------------------------------------------------------------
+
+## Spenta, per il giocatore non c'è: non si vede, non si muove, non sta sulla minimappa, niente da agganciare o da toccare. Restano
+## solo pavimento e muri, che nessuno possa cadere.
+func set_awake(on: bool) -> void:
+	if on == present:
+		return
+	process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	present = on
+	if on:
+		bring_back(_away)
+	else:
+		_away = put_away(self)
+
+
+## Toglie dai gruppi del gioco tutto quello che sta sotto `root`: restituisce cosa, per `bring_back`.
+static func put_away(root: Node) -> Array:
+	var out := []
+	for group in GROUPS:
+		for node in root.get_tree().get_nodes_in_group(group):
+			if root.is_ancestor_of(node):
+				node.remove_from_group(group)
+				out.append([node, group])
+	return out
+
+
+static func bring_back(away: Array) -> void:
+	for pair in away:
+		if is_instance_valid(pair[0]):
+			pair[0].add_to_group(pair[1])
+	away.clear()
+
+
+## Casella coperta finché qualcuno non sfonda il muro o apre la porta.
+func is_hidden(cell: Vector2i) -> bool:
+	return cells[cell] in HIDDEN or cells[cell] in SIDE
 
 
 ## Il punto (mondo) sta sul pavimento di questa stanza.
@@ -175,26 +228,47 @@ func add_glim(where: Vector3, power := 0.5, size := 0.16) -> void:
 
 
 ## Luce di fuori: una chiazza azzurra sul pavimento, cotta nella mappa della luce, e il fascio che scende.
-func add_daylight(where: Vector3) -> void:
+## `level` 0 = il fascio aspetta (`unveil`).
+func add_daylight(where: Vector3, level := 0.32) -> int:
 	shafts.append(Vector4(where.x, where.z, 1.9, 1.5))
-	air.put(BarrowAir.Kind.SHAFT, where, Vector2(3.0, 4.2), BarrowKit.look.shaft_color, 0.32)
+	return air.put(BarrowAir.Kind.SHAFT, where, Vector2(3.0, 4.2), BarrowKit.look.shaft_color, level)
 
 
 ## Oltre l'uscita la scala continua a scendere, nel buio (tumulo senza fondo).
 func add_descent() -> void:
+	_new_beyond()
 	var top := at(exit_cell) + Vector3(0.0, 0.0, -1.0)
 	var steps := BarrowKit.piece("stairs")
 	steps.layers = 2
-	add_child(steps)
+	beyond.add_child(steps)
 	steps.position = top + Vector3.DOWN * LANDING
 	for side in [-1.0, 1.0]:
 		for i in 2:
 			var wall := BarrowKit.piece("wall_%d" % i)
 			wall.layers = 2
-			add_child(wall)
+			beyond.add_child(wall)
 			wall.position = top + Vector3(1.1 * side, -1.6, -1.0 - 2.0 * i)
 			wall.rotation_degrees.y = -90.0 * side
 	_block(top + Vector3(0.0, 0.0, -0.9), Vector3(4.0, 3.0, 1.0))
+
+
+func _new_beyond() -> void:
+	beyond = Node3D.new()
+	beyond.name = "Beyond"
+	beyond.visible = false
+	add_child(beyond)
+
+
+## Ultima stanza di una cripta: la scala verso la luce, in una mesh sua che si scopre con la porta.
+func _way_to_light() -> void:
+	_new_beyond()
+	var room_tool := _tool
+	_tool = SurfaceTool.new()
+	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	add_ascent(at(exit_cell) + Vector3(0.0, 0.0, -1.0))
+	_finish(_tool, BarrowKit.STONE, "Stairs", beyond)
+	_tool = room_tool
+	_sky = add_daylight(way_out, 0.0)
 
 
 ## La scala che risale alla luce: due metri di passaggio da `from` verso nord, poi i gradini. Da chiamare mentre si costruisce.
@@ -278,6 +352,10 @@ func _read(mirrored: bool) -> void:
 		for c in row.length():
 			if row[c] == " ":
 				continue
+			if row[c] in SIDE and not with_side:
+				if row[c] == "G":
+					read[Vector2i(c, r)] = "#"
+				continue
 			read[Vector2i(c, r)] = row[c]
 			if row[c] == "E":
 				origin = Vector2i(c, r)
@@ -360,7 +438,7 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 		return
 	var turn := 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
 	var mark := cells[cell + side]
-	if (cells[cell] == "X" or cells[cell] in HIDDEN) and mark in "Nn":
+	if ((cells[cell] == "X" or cells[cell] in HIDDEN) and mark in "Nn") or cells[cell] in SIDE:
 		mark = "#"                     # la nicchia accanto all'uscita, o alla stanza nascosta, si apre solo sulla stanza
 	match mark:
 		"N", "n":
@@ -407,34 +485,82 @@ func _hide(cell: Vector2i, side: Vector2i) -> void:
 	secret.position = at(cell) + Vector3(side.x, 0.0, side.y)
 	secret.rotation_degrees.y = 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
 	secret.found.connect(_reveal)
+	_cover = _cover_cells(HIDDEN, cell)
+
+
+## La porta in fondo si apre: via il buio, e si vede la scala se dietro c'è quella.
+func unveil() -> void:
+	if is_instance_valid(_veil):
+		_veil.queue_free()
+	if beyond:
+		beyond.show()
+	if _sky >= 0:
+		air.set_level(_sky, 0.32)
+
+
+## Scatola nera senza fondo: dalla camera non si vede cosa c'è dentro.
+func _dark_box(low: Vector3, high: Vector3) -> MeshInstance3D:
+	var dark := SurfaceTool.new()
+	dark.begin(Mesh.PRIMITIVE_TRIANGLES)
+	dark.set_normal(Vector3.UP)
+	dark.set_color(Color(0, 0, 0, 0.5))
+	var a := Vector3(low.x, high.y, low.z)
+	var b := Vector3(high.x, high.y, low.z)
+	var c := high
+	var d := Vector3(low.x, high.y, high.z)
+	for v: Vector3 in [a, b, c, a, c, d]:
+		dark.add_vertex(v)
+	return _finish(dark, BarrowKit.STONE, "Veil")
+
+
+## Porta chiusa e, dietro, la cameretta al buio.
+func _close_side(cell: Vector2i, way: Vector2i) -> void:
+	side = BarrowSide.new()
+	side.name = "Side"
+	side.room = self
+	side.heart = at(spot("&")[0])
+	add_child(side)
+	var where := at(cell) + Vector3(way.x, 0.0, way.y)
+	var turn := 90.0 if way == WEST else -90.0
+	add_piece("door_frame", where, turn)
+	add_child(side.door)
+	side.door.position = where
+	side.door.rotation_degrees.y = turn
+	side.cover = _cover_cells(SIDE, cell)
+	side.found.connect(opened_up.emit)        # la luce si ricuoce con dentro anche lei
+
+
+## Tetto e fianchi neri sulle caselle di questi segni; `cell` = la casella della stanza da cui ci si entra.
+func _cover_cells(marks: String, cell: Vector2i) -> MeshInstance3D:
 	var dark := SurfaceTool.new()
 	dark.begin(Mesh.PRIMITIVE_TRIANGLES)
 	dark.set_normal(Vector3.UP)
 	dark.set_color(Color(1, 0.4, 1, 0.5))
 	dark.set_uv(Vector2(0, 1))
 	for hidden in cells:
-		if not cells[hidden] in HIDDEN:
+		if not cells[hidden] in marks:
 			continue
 		var c := at(hidden)
 		for v: Vector3 in [Vector3(-1, 3, -1.6), Vector3(1, 3, -1.6), Vector3(1, 3, 1.42), Vector3(-1, 3, -1.6), Vector3(1, 3, 1.42), Vector3(-1, 3, 1.42)]:
 			dark.add_vertex(c + v)
 		for way: Vector2i in [SOUTH, EAST, WEST]:       # e i fianchi, che da sud si vedrebbe dentro
-			if cells.get(hidden + way, "") in HIDDEN:
+			if cells.get(hidden + way, "?") in marks:
 				continue
 			var out := Vector3(way.x, 0.0, way.y)
 			var across := out.cross(Vector3.UP)
 			var face := c + out * (0.7 if hidden + way == cell else 1.42 if way == SOUTH else 1.0)     # dietro il muro crepato, davanti al bordo basso
-			var a := face - across
-			var b := face + across
+			var south := maxf(across.z, 0.0) - maxf(-across.z, 0.0)      # i fianchi arrivano fin dove arriva il tetto
+			var a := face - across * (1.42 if south < 0.0 else 1.0)
+			var b := face + across * (1.42 if south > 0.0 else 1.0)
 			for v: Vector3 in [a, b, b + Vector3.UP * 3, a, b + Vector3.UP * 3, a + Vector3.UP * 3, a, b + Vector3.UP * 3, b, a, a + Vector3.UP * 3, b + Vector3.UP * 3]:
 				dark.add_vertex(v)
-	_cover = MeshInstance3D.new()
-	_cover.mesh = dark.commit()
-	_cover.material_override = BarrowKit.STONE
-	_cover.layers = 2
-	_cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_cover)
-	_covered = true
+	var cover := MeshInstance3D.new()
+	cover.mesh = dark.commit()
+	cover.material_override = BarrowKit.STONE
+	cover.layers = 2
+	cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(cover)
+	return cover
 
 
 ## Il muro è caduto: via il tetto, il braciere prende.
@@ -479,7 +605,9 @@ func light_up_from(point: Vector3, seconds: float) -> void:
 			order.append(away)
 	order.sort()
 	far += 5.0
-	_waking = create_tween()
+	awake = 0.0
+	fire_waking.emit()
+	_waking = get_parent().create_tween()      # non suo: mentre i battenti girano la stanza è ancora ferma, la luce no
 	_waking.tween_method(func(reach: float) -> void:
 			awake = reach
 			fire_waking.emit(), 0.0, far, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -499,7 +627,12 @@ func lit_at(where: Vector3) -> float:
 
 ## Sta sotto il tetto della stanza nascosta, che nessuno ha ancora trovato.
 func covers(where: Vector3) -> bool:
-	return _covered and cells.get(Vector2i(roundi(where.x / CELL), roundi(where.z / CELL)), "") in HIDDEN
+	return _unseen(cells.get(Vector2i(roundi(where.x / CELL), roundi(where.z / CELL)), "#"))
+
+
+## Segno di una parte ancora chiusa: la stanza nascosta non trovata, la cameretta con la porta chiusa.
+func _unseen(mark: String) -> bool:
+	return (_covered and mark in HIDDEN) or (side != null and side.door.is_shut and mark in SIDE)
 
 
 ## Il rettangolo di stanza che la mappa della luce copre (XZ locale). Non passa le porte: là comincia quella dopo.
@@ -537,7 +670,7 @@ func edges(p: Vector3) -> Vector2:
 func _shut(cell: Vector2i) -> bool:
 	if cell == SOUTH or cell == exit_cell + NORTH:       # le porte
 		return false
-	return is_solid(cell) or (_covered and cells[cell] in HIDDEN)
+	return is_solid(cell) or _unseen(cells[cell])
 
 
 ## Fascia a catena scolpita (larga `size`): tutte quelle della stanza in un MultiMesh solo.
@@ -634,23 +767,25 @@ func _sew_black() -> void:
 	_tool.append_from(_black.commit(), 0, Transform3D())
 
 
-func _finish(tool_used: SurfaceTool, material: Material, called: String) -> void:
+func _finish(tool_used: SurfaceTool, material: Material, called: String, parent: Node3D = self) -> MeshInstance3D:
 	var mesh := tool_used.commit()
 	if mesh == null or mesh.get_surface_count() == 0:
-		return
+		return null
 	var node := MeshInstance3D.new()
 	node.name = called
 	node.mesh = mesh
 	node.material_override = material
 	node.layers = 2                        # la pietra ha le torce nello shader: le luci vere sono per chi ci cammina
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+	parent.add_child(node)
+	return node
 
 
 ## Roccia piena a file (una scatola per ogni tratto) e un pavimento solo.
 func _collide() -> void:
 	body.name = "Body"
 	body.set_meta(&"surface", &"stone")
+	body.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE     # anche spenta tiene su chi ci passa
 	add_child(body)
 	var low := Vector2i(1000, 1000)
 	var high := Vector2i(-1000, -1000)
@@ -674,7 +809,7 @@ func _collide() -> void:
 
 
 ## Il pavimento in pianta, una striscia per ogni tratto di riga (minimappa; piano XZ del mondo, metri). La stanza nascosta c'è
-## solo dopo aver sfondato il muro.
+## solo dopo aver sfondato il muro, la cameretta a porta aperta.
 func floor_plan() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for cell in cells:
@@ -689,7 +824,7 @@ func floor_plan() -> Array[Rect2]:
 
 
 func _on_plan(cell: Vector2i) -> bool:
-	return not is_solid(cell) and not (is_instance_valid(_cover) and cells[cell] in HIDDEN)
+	return not is_solid(cell) and not _unseen(cells[cell])
 
 
 func alive() -> int:

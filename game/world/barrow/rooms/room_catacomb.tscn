@@ -4,12 +4,12 @@
 
 [node name="RoomCatacomb" type="Node3D"]
 script = ExtResource("1")
-plan = "#N#TX#N##
-#.......#
-N.P...P.N*$
-#.......H*b
-T...D..tT
-S.......S
-N.P...P.N
-#o......#
-###E#####"
+plan = "   #N#TX#N##
+   #.......#
+   N.P...P.N*$
+ ++G.......H*b
+ &+T...D..tT
+   S.......S
+   N.P...P.N
+   #o......#
+   ###E#####"

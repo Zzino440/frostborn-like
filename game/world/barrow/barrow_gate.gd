@@ -1,6 +1,6 @@
 class_name BarrowGate
 extends StaticBody3D
-## Grata di ferro fra due stanze: chiusa finché la stanza non è vuota (o risolta), poi scende nel pavimento.
+## Grata di ferro che cade alle spalle di chi entra nell'ultima sala e si rialza a cose finite. Fra le altre stanze c'è BarrowDoor.
 
 const DEPTH := 2.35
 const TIME := 1.5

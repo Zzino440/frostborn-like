@@ -50,6 +50,7 @@ func _rooms_have_a_way() -> void:
 			continue
 		var room = load("res://game/world/barrow/rooms/" + file).instantiate()
 		root.add_child(room)
+		room.with_side = true
 		room.build(3)
 		var seen := {Vector2i.ZERO: true}
 		var open: Array[Vector2i] = [Vector2i.ZERO]
@@ -66,7 +67,23 @@ func _rooms_have_a_way() -> void:
 			if not room.is_solid(cell) and not seen.has(cell):
 				all = false
 		_check(seen.has(room.exit_cell) and room.exit_cell != Vector2i.ZERO and all, "%s: si arriva dappertutto" % file)
+		if room.side:                      # la cameretta non sta mai sulla strada
+			_check(_way_without_side(room), "  si passa anche senza aprire la cameretta")
 		room.queue_free()
+
+
+func _way_without_side(room) -> bool:
+	var seen := {Vector2i.ZERO: true}
+	var open: Array[Vector2i] = [Vector2i.ZERO]
+	while not open.is_empty():
+		var cell: Vector2i = open.pop_back()
+		for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next := cell + way
+			if not seen.has(next) and room.cells.has(next) and not room.is_solid(next) and not room.cells[next] in room.SIDE:
+				seen[next] = true
+				if not room.cells[next] in BLOCKS:
+					open.append(next)
+	return seen.has(room.exit_cell)
 
 
 func _make(world: Node3D, place: String, seed_value: int):
@@ -134,9 +151,9 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 		await _go(room.global_position)
 		await _frames(4)
 		_check(map.here == i and room.visible, "%s, stanza %d (%s): ci si entra" % [place, i, room.name])
-		var gate = map.gates[i]
-		if gate and not gate.is_open:
-			_check(not map.rooms[i + 1].visible, "  la stanza dopo non si vede finché la grata è chiusa")
+		_check(_nothing_beyond(map, i), "  oltre la porta chiusa non c'è niente: né vista, né mossa, né mappa, né bersagli")
+		if room.side and room.side.kind in [1, 2]:
+			_check(room.side.foes.all(func(foe) -> bool: return not foe.is_in_group(&"targets") and not foe in room.enemies), "  chi sta nella cameretta non conta e non si può agganciare")
 		for enemy in room.enemies:
 			enemy.health.damage(100000.0)
 		if not room.spot("1").is_empty():
@@ -147,14 +164,17 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 					await map.ring_door.turn(ring)
 			await _seconds(6.0)
 		await _seconds(3.0)
-		_check(map._way_open(i) and map.rooms[i + 1].visible, "  la strada si apre")
+		if not room.ring_door:
+			_check(not map._way_open(i) and not map.rooms[i + 1].visible, "  finita la stanza la porta aspetta il PG")
+			_check(await _open(map.doors[i]), "  la sbarra è tolta e la porta si apre")
+		_check(map._way_open(i) and map.rooms[i + 1].visible and map.rooms[i + 1].present, "  la strada si apre")
 		if i == 3:
 			await _walk_back(map, room)
 		await _go(room.to_global(room.at(room.exit_cell)))
 	await _go(map.hall.global_position + Vector3(0, 0, -0.4))
 	await _frames(6)
 	_check(map.here == map.rooms.size() - 1, "%s: nella sala del re" % place)
-	_check(map.gates[map.rooms.size() - 2] != null and not map.gates[map.rooms.size() - 2].is_open, "  la porta si chiude alle spalle")
+	_check(map._grate != null and not map._grate.is_open, "  la grata cade alle spalle")
 	await _go(map.hall.to_global(map.hall.CENTER))
 	await _seconds(12.0)
 	_check(map.floor_plan().size() > 30, "  la minimappa ha la pianta di tutte le stanze viste")
@@ -166,14 +186,14 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	_check(not load("res://game/world/barrow/barrow_log.gd").is_open(map.place), "  la porta fuori si richiude")
 	var chests: Array = map.hall.find_children("*", "StaticBody3D", true, false).filter(func(n) -> bool: return n.has_method(&"open_lid"))
 	_check(chests.size() == 1 and not map.hall.loot.is_empty(), "  il baule del re è uscito, con dentro qualcosa")
-	_check(map.gates[map.rooms.size() - 2].is_open, "  caduto il re la grata alle spalle si riapre")
+	_check(map._grate.is_open, "  caduto il re la grata alle spalle si riapre")
 	var last: int = map.rooms.size() - 1
 	if is_instance_valid(king):
 		king.queue_free()                  # il corpo sparisce: si torna indietro e si rientra
 	await _go(map.rooms[last - 1].to_global(map.rooms[last - 1].at(map.rooms[last - 1].exit_cell)) + Vector3(0, 0, 3.0))
 	var went_back: bool = map.here == last - 1
 	await _go(map.hall.to_global(map.hall.CENTER))
-	_check(went_back and map.here == last and map.gates[last - 1].is_open, "  si torna nell'anticamera e si rientra, la grata resta aperta")
+	_check(went_back and map.here == last and map._grate.is_open, "  si torna nell'anticamera e si rientra, la grata resta aperta")
 	var out := [false]
 	map.exit_reached.connect(func() -> void: out[0] = true)
 	await _go(map.hall.to_global(map.hall.way_out))
@@ -221,8 +241,8 @@ func _nobody_out_of_reach(world: Node3D) -> void:
 			var fight = map.rooms.filter(func(room) -> bool: return room != map.hall and not room.enemies.is_empty())[0]
 			var enemy = fight.enemies[0]
 			for k in range(map.rooms.find(fight)):
-				if map.gates[k]:
-					map.gates[k].open(true)
+				if map.doors[k]:
+					map.doors[k].open(true)
 				await _go(map.rooms[k + 1].global_position + Vector3(0, 0, -0.5))
 			enemy.get_node(^"Sleeper").wake()
 			await _seconds(1.5)
@@ -252,8 +272,7 @@ func _secret_and_trials(world: Node3D) -> void:
 	_check(not with_secret.is_empty(), "  c'è una stanza nascosta")
 	if not with_secret.is_empty():
 		var room = with_secret[0]
-		room.visible = true
-		room.process_mode = Node.PROCESS_MODE_INHERIT
+		_wake_room(map, room)
 		var hidden: Array = room.find_children("*", "StaticBody3D", true, false).filter(func(n) -> bool: return n.has_method(&"open_lid") and not n.visible)
 		_check(hidden.size() == 1, "  il suo baule non si vede sulla minimappa")
 		room.secret.smash()
@@ -262,7 +281,7 @@ func _secret_and_trials(world: Node3D) -> void:
 		_check(not is_instance_valid(room._cover), "  sfondato il muro si vede dentro")
 	var fighting: Array = map.rooms.filter(func(room) -> bool: return room != map.hall and not room.enemies.is_empty())
 	var fight = fighting[0]
-	fight.process_mode = Node.PROCESS_MODE_INHERIT
+	_wake_room(map, fight)
 	var many: int = fight.alive()
 	for enemy in fight.enemies.duplicate():
 		enemy.health.damage(1.0e6)
@@ -286,6 +305,10 @@ func _depths(world: Node3D) -> void:
 	var health: float = _player.health.max_health
 	for floor_number in [1, 4]:
 		depths.depth = floor_number
+		_check(map.doors[-1] != null and not map.doors[-1].is_open, "  anche la scala per il piano sotto ha la sua porta")
+		for door in map.doors:
+			if door:
+				door.open(true)
 		await _go(map._down)
 		await _seconds(1.0)
 		var view = depths.get_children()[-1] if depths.get_child_count() else null
@@ -316,6 +339,46 @@ func _solve(room) -> void:
 				await stones[2].turn()
 			await stones[1].turn()
 		await stones[0].turn()
+
+
+## Dalla porta `i` in poi: niente si vede, si muove, sta sulla minimappa o si può agganciare.
+func _nothing_beyond(map, i: int) -> bool:
+	var plan: Array = map.floor_plan()
+	for k in range(i + 1, map.rooms.size()):
+		var room = map.rooms[k]
+		if room.visible or room.present:
+			return false
+		var middle: Vector3 = room.to_global(room.at(room.exit_cell if room.exit_cell != Vector2i.ZERO else Vector2i(0, -3)))
+		if plan.any(func(tile: Rect2) -> bool: return tile.has_point(Vector2(middle.x, middle.z))):
+			print("       sulla mappa la stanza %d" % k)
+			return false
+		for group: StringName in [&"targets", &"containers", &"map_markers"]:
+			for node: Node in get_nodes_in_group(group):
+				if room.is_ancestor_of(node):
+					print("       %s nel gruppo %s dalla stanza %d" % [node.name, group, k])
+					return false
+	return true
+
+
+## Come il giocatore: davanti alla porta, pulsante, e si aspetta che i battenti siano fermi.
+func _open(door) -> bool:
+	await _go(door.to_global(Vector3(0.0, 0.0, 1.2)))
+	_player.choose_container(door.get_node(^"Loot"))
+	var use = door.get_node(^"Loot")
+	if _player.container != use:
+		print("       il pulsante offre %s" % _player.container)
+		return false
+	use.use(_player)
+	await _seconds(1.8)
+	return door.is_open
+
+
+## Accesa senza passarci: le prove guardano una stanza sola.
+func _wake_room(map, room) -> void:
+	map.set_process(false)
+	map.set_physics_process(false)
+	room.visible = true
+	room.set_awake(true)
 
 
 func _go(where: Vector3) -> void:

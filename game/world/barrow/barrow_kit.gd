@@ -2,9 +2,8 @@ class_name BarrowKit
 ## I pezzi dell'interno dei tumuli (docs/dungeon.md → «Il kit»): mesh per nome dal modello unico, i tre materiali che leggono
 ## le torce, fiamme, incisioni e suoni. Solo funzioni statiche: le usano stanze, porte e trappole.
 
-## Il modello del kit, il più nuovo che c'è.
-const MODELS: Array[String] = ["res://assets/environment/barrow/barrow_kit_model_v02.glb", "res://assets/environment/barrow/barrow_kit_model_v01.glb"]
-const PROP_PATH := "res://game/world/barrow/barrow_prop_material.tres"      ## arredi e porte: atlante di legno, ferro, osso…
+const MODEL := preload("res://assets/environment/barrow/barrow_kit_model_v02.glb")
+const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")      ## arredi e porte: atlante di legno, ferro, osso…
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
 const IRON := preload("res://game/world/barrow/barrow_iron_material.tres")
 const CLAY := preload("res://game/world/barrow/barrow_clay_material.tres")
@@ -53,14 +52,12 @@ static func has_piece(name: String) -> bool:
 
 
 static func mesh(piece: String) -> Mesh:
-	_load()
-	return _meshes[piece]
+	return _meshes[piece] if has_piece(piece) else null
 
 
 static func _load() -> void:
 	if _meshes.is_empty():
-		var path: String = MODELS.filter(func(file: String) -> bool: return ResourceLoader.exists(file))[0]
-		var root: Node = (load(path) as PackedScene).instantiate()
+		var root := MODEL.instantiate()
 		for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			_meshes[String(node.name)] = node.mesh
 		root.free()
@@ -78,20 +75,18 @@ static func piece(name: String, material: Material = null) -> MeshInstance3D:
 ## I materiali che leggono la luce del tumulo.
 static func lit() -> Array[ShaderMaterial]:
 	if _lit.is_empty():
-		_lit = [STONE, IRON, CLAY]
-		if ResourceLoader.exists(PROP_PATH):
-			_lit.append(load(PROP_PATH))
+		_lit = [STONE, IRON, CLAY, PROP]
 	return _lit
 
 
 ## Il pezzo pesca dall'atlante degli arredi? (la pietra non ha UV: la trama la proietta lo shader)
 static func is_prop(name: String) -> bool:
-	return lit().size() > 3 and mesh(name).surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV
+	return mesh(name).surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV
 
 
 ## Il materiale giusto per un pezzo di pietra o di arredo; ferro e coccio li dice chi lo chiede.
 static func material_for(name: String) -> ShaderMaterial:
-	return lit()[3] if is_prop(name) else STONE
+	return PROP if is_prop(name) else STONE
 
 
 ## Pietra, fuoco e aria di questo tumulo (BarrowData → Aspetto): da chiamare prima di montare le stanze.

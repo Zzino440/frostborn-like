@@ -54,7 +54,7 @@ func build(seed_value: int, _mirrored := false) -> void:
 	_sew_bands()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
-	_finish(_prop, BarrowKit.lit()[-1], "Props")
+	_finish(_prop, BarrowKit.PROP, "Props")
 	_block(CENTER + Vector3.DOWN, Vector3(RADIUS * 2.0 + 8.0, 1.0, RADIUS * 2.0 + 14.0))
 	_block(Vector3(-2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))
 	_block(Vector3(2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))
@@ -67,7 +67,7 @@ func _side(angle: float, door: bool) -> void:
 	var turn := rad_to_deg(angle) + 180.0
 	var low := out.z > 0.42
 	if door:
-		_back_wall = BarrowKit.piece("wall_1")
+		_back_wall = BarrowKit.piece("king_headwall")
 		_back_wall.layers = 2
 		add_child(_back_wall)
 		_back_wall.position = where
@@ -125,6 +125,12 @@ func _furnish_hall() -> void:
 	add_piece("sarcophagus", COFFIN)
 	for side in [-1.0, 1.0]:       # il sarcofago aperto si aggira: due scatole basse lasciano uscire il re
 		_block(COFFIN + Vector3(0.66 * side, 0.0, 0.0), Vector3(0.24, 1.6, 2.6))
+	for side in [-1.0, 1.0]:       # due zanne attorno alla testa del re, due figure di pietra ai lati del muro scolpito
+		add_piece("king_tusk", COFFIN + Vector3(1.35 * side, 0.0, -1.5), 0.0 if side < 0.0 else 180.0)
+		var angle := PI + side * 0.3
+		var c := CENTER + Vector3(sin(angle), 0.0, cos(angle)) * (RADIUS - 0.8)
+		add_piece("statue", c, rad_to_deg(angle) + 180.0)
+		_block(c, Vector3(1.2, 2.8, 1.2))
 	_lid = BarrowKit.piece("lid")
 	_lid.layers = 2
 	add_child(_lid)
@@ -212,7 +218,7 @@ func _open_back() -> void:
 	BarrowKit.sound(self, BarrowKit.WALL, _back_wall.global_position, 2.0, 1.13)
 	BarrowKit.dust(self, _back_wall.global_position + Vector3(0.0, 0.1, 0.3), Vector3(1.0, 0.05, 0.3), 24)
 	var tween := create_tween()
-	tween.tween_property(_back_wall, ^"position:y", -2.75, 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(_back_wall, ^"position:y", -3.2, 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:
 		_back_wall.visible = false
 		_back_shape.set_deferred(&"disabled", true))
