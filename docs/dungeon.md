@@ -19,14 +19,28 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
    - *galleria*: stretta e a gomito, coi morti dietro l'angolo;
    - *sala dei pilastri*: guardie, un arciere in fondo (dal secondo tumulo), chi porta l'ascia, posto per ripararsi;
    - *corridoio delle trappole*: lastre che cedono, dardi dal muro, asce a pendolo; *corridoio del fuoco*: griglie che avvampano a turno. Tutto si vede prima di scattare, toglie il 17% della vita e colpisce anche i nemici, pure quelli che arrivano dalla stanza prima: attirarli lì conviene;
-   - *sala dell'enigma*: tre pilastri con lupo, corvo, serpente da girare; la risposta è incisa sui muri; la grata si apre;
+   - *sala dell'enigma*: tre pilastri con lupo, corvo, serpente da girare; la risposta è incisa sui muri, e la sbarra della porta si ritira;
    - *stanza dei vasi*: urne che si rompono passandoci contro, un baule;
    - *stanza nascosta* (nella catacomba e nella stanza dei vasi): un muro crepato da sfondare, dietro un braciere e un baule (sulla minimappa compare solo a muro caduto).
 4. **La porta ad anelli**: tre anelli con lupo, corvo, serpente; da vicino si tocca un anello e gira. La risposta sta su tre lastre viste lungo la strada, quelle lette restano segnate in basso; dopo tre giri a vuoto i segni si accendono da soli.
-5. **La sala del re**: rotonda, quattro pilastri. A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, il coperchio cade, il re si alza. La grata si chiude alle spalle.
+5. **La sala del re**: rotonda, quattro pilastri. A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, il coperchio cade, il re si alza. Una grata cade alle spalle.
 6. **Dopo**: dal pavimento sale lo scrigno del re e, la prima volta, la pietra del canto; il muro in fondo si abbassa e la scala riporta fuori. Si riapre anche la grata alle spalle: si può tornare a prendere quello che si è lasciato.
 
-Fra una stanza e l'altra c'è una **grata**: si apre quando non si muove più niente (o quando l'enigma è risolto); i corridoi non ce l'hanno.
+## Le porte
+
+Indicazione dell'utente del 2026-12-22: stanze e porte, e finché una porta è chiusa di là non si sa cosa c'è. All'uscita di **ogni** stanza (corridoi, cripte e piani del senza fondo compresi) c'è una porta di quercia ferrata; dall'anticamera al re resta la porta ad anelli. La grata c'è solo dove serve non scappare: cade alle spalle nella sala del re.
+
+- **Chiusa, oltre non c'è niente**: la stanza dopo non si vede, non si muove, non sta sulla minimappa, i suoi nemici non si agganciano, le sue trappole tacciono.
+- **Tre momenti**: *sbarrata* (la stanza non è finita: sbarra al suo posto, segno spento, la prima volta un avviso dice perché) → *pronta* (la sbarra si ritira da sola, il segno si accende) → *aperta*. **Aprire è un gesto del giocatore**: pulsante «Apri», 1,2 s, polvere e fiato freddo, poi i fuochi di là prendono dal più vicino al più lontano. Nei corridoi la porta è pronta da subito.
+- **Niente colpi a tradimento**: chi sta di là si muove solo a battenti fermi e dopo 0,8 s.
+- **Il segno** sulla porta dice una cosa vera di quello che c'è dietro, mai tutto: teschio (morti), ascia (chi la porta), lama appesa (dardi), fiamme, occhio (enigma), bracciale spezzato (un baule), corona (il re è vicino), mano aperta (niente si muove). Uno su otto è grattato via e non si legge, uno su quattro nelle camerette. In più un filo di luce sotto e, da vicino, un rumore smorzato.
+- Aperta resta aperta; tornando indietro le stanze si riaccendono.
+
+## Le camerette
+
+Su certi muri est e ovest (catacomba, pilastri, enigma, vasi) può esserci una **porta di lato**, sempre facoltativa: c'è 6 volte su 10 dove la pianta la prevede, al massimo due per discesa, una nelle cripte. Dietro, a caso: un baule (28%), un agguato (20%), tutti e due (27%), ossa con una frase graffiata che dice come combatte chi sta in fondo (17%), una lastra che ridà il 30% della vita una volta sola (8%, una per discesa: è l'unica vita che non viene da cibo e cure). L'agguato conta fra i nemici della stanza solo da quando si apre, quindi la strada avanti non dipende mai da lì. Il bottino non è in più: [balance.md](balance.md) → «Camerette».
+
+## Morire, uscire, tornare
 
 Morire dentro: si torna a casa, la porta resta aperta (niente sigillo nuovo). Chiudere il gioco dentro: la discesa non si salva, ci si ritrova davanti alla porta con lo zaino com'era; lo dice la modale prima di entrare. Lì davanti «Torna» non c'è: riporterebbe dentro una discesa nuova senza passare dalla porta.
 
@@ -64,18 +78,20 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 - **Aspetto di un tumulo** (`BarrowData` → Aspetto): due tinte di pietra e il colore del fuoco; `BarrowKit.dress` le mette nei materiali prima di montare le stanze.
 - **Ossa**: fino a tre mucchi per stanza lungo i muri (il modello delle rovine, un `MultiMesh`), mai accanto a trappole e porte (`KEEP_CLEAR`).
 - **Luci vere**: due che seguono il PG e il fuoco più vicino, più una nella sala quando sale il baule del re (`BarrowKit.lamp`, senza ombre).
-- **Tornare indietro**: si può fino alla scala; restano accese la stanza in cui si è, quella prima e quella dopo se è aperta (le altre non hanno nemmeno il pavimento).
-- **Nessuno fuori portata**: la grata aspetta che cadano tutti, quindi chi dorme in una nicchia esce solo verso la stanza (mai verso la porta) e chi finisce oltre i muri torna al suo posto (`Barrow._call_back_strays`, `BarrowRoom.holds`).
+- **Tornare indietro**: si può fino alla scala; le porte restano aperte. Pavimento e muri ci sono sempre, anche delle stanze spente (nessuno può cadere).
+- **Nessuno fuori portata**: la porta aspetta che cadano tutti, quindi chi dorme in una nicchia esce solo verso la stanza (mai verso la porta) e chi finisce oltre i muri torna al suo posto (`Barrow._call_back_strays`, `BarrowRoom.holds`).
 - **Minimappa**: la pianta delle stanze viste (`Barrow.floor_plan`), niente ripresa dall'alto.
 - **Trappole**: `BarrowTrap` e figli; **porta ad anelli**: `RingDoor` + `game/ui/barrow/ring_door_view.tscn`; **senza fondo**: `BarrowDepths`; **sigilli e porte aperte**: `BarrowLog`; **prove**: `BarrowTrials`.
-- Si vedono e vivono solo la stanza in cui si è, quella prima e quella dopo se è aperta: 70–105 draw call con l'HUD, 80–310 mila primitive.
+- **Porte** (`BarrowDoor`, `Barrow.doors`: una per stanza, `null` dove c'è la porta ad anelli): `unbar()`, `open()`, segnali `opening` (si comincia a vedere) e `opened` (si passa); il pulsante è un `Interactable` con `push` (mani sul legno). Segni: `tools/barrow_signs.py porte`. Se il kit ha `door_frame`, `door_left`, `door_right`, `door_bar` li usa, altrimenti assi fatte dal codice. Il muro dietro la porta chiusa è coperto da un tetto nero (`BarrowRoom._veil`).
+- **Camerette** (`BarrowSide`): nella pianta `G` = porta, `+` pavimento, `&` posto di quello che c'è dentro; `with_side` spento = muro pieno.
+- **Cosa si vede e vive** (`Barrow._show_rooms` → `BarrowRoom.set_awake`): la stanza in cui si è, più la vicina se la porta è aperta e il PG le è abbastanza vicino perché entri nell'inquadratura (12 m verso nord, 7 verso la camera). Una stanza spenta esce anche dai gruppi (bersagli, contenitori, minimappa). Misure in finestra senza HUD, prima del kit nuovo: 60–115 draw call, 155–275 mila primitive (il massimo è il mezzo secondo con una porta che si apre). Sul telefono: da misurare.
 
 ## Cripte (2026-12-22)
 
 Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto che ha ancora il suo nome. Codice `game/world/crypt/`, dati `data/crypts/`.
 
 - **Dove**: la scala è un luogo unico della terra (`CryptEntrance`, scelta da `CryptLog`): mai alla prima visita, sempre alla seconda, poi circa 6 volte su 10. Sotto, la cripta si costruisce a 400 m nella stessa mappa: morire, uscire e salvare seguono le regole della terra, e risalendo fuori non è cambiato niente.
-- **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si apre la scala.
+- **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si toglie la sbarra alla porta in fondo, dietro cui c'è la scala.
 - **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza; ogni tanto una cosa per la casa.
 - Dentro la nebbia è spenta (`ambience`): attorno alle stanze è nero. Prova: `test_crypts.gd`.
 
@@ -83,6 +99,8 @@ Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto 
 
 | Decisione | Scelta | Perché | Scartato |
 |---|---|---|---|
+| Porte | una vera a ogni stanza, la apre il giocatore; oltre non esiste niente | mistero (indicazione dell'utente) e metà della scena spenta | grate da cui si vede di là, porte che si aprono da sole |
+| Camerette | facoltative, bottino spostato dal baule in fondo | una scelta vera senza gonfiare le rese | bauli in più |
 | Pianta | stanze fatte a mano, montate a caso | ogni stanza è curata, il giro cambia | tutto generato (stanze anonime), pianta fissa (la seconda volta annoia) |
 | Chiave | sigilli dai nemici forti, tre poi uno | ogni uscita ha un bersaglio, nessuna attesa | chiave a tempo, moneta |
 | Enigmi | uno a tumulo, 20–40 s, risposta sempre visibile | respiro fra due combattimenti, giocabile col pollice | enigmi lunghi o a tempo |

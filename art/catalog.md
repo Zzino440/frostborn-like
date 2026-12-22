@@ -105,7 +105,7 @@ Nel gioco ma **senza l'ok dell'utente**. Quando uno è approvato (skill `asset-a
 | Gruppo | Cartella | Cosa |
 |---|---|---|
 | Creature | `creatures/bear`, `creatures/lord` | orso, re dei tumuli |
-| Tumuli e cripte | `environment/barrow`, `environment/ruins/barrow` | kit delle stanze, ingresso |
+| Tumuli e cripte | `environment/barrow`, `environment/ruins/barrow` | kit delle stanze, ingresso, segni delle porte (`barrow_door_sign_*_v01`, `tools/barrow_signs.py`; da approvare) |
 | Terre | `environment/trees/oak`, `environment/rocks/frost`, `environment/ores/frost`, `rocks/limestone/rock_limestone_cliff` | quercia, spoglia e ceppo; roccia e cristalli di gelo; rupe |
 | Luoghi | `environment/props/beacon`, `/runestone`, `/sack` | falò di segnale, pietra incisa, sacco della morte |
 | Base | `environment/buildings/hearth`, `/tannery`, `/furniture`, `/raid` | focolare, conceria, incudine, arredi e trofei, corno e sette stendardi |

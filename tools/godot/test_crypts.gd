@@ -109,6 +109,8 @@ func _in_every_land() -> void:
 			var open: Dictionary = props._open
 			var square := Vector2i(roundi(step.x), roundi(step.z))
 			var reachable := open.is_empty() or [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(func(d: Vector2i) -> bool: return open.has(square + d))
+			if not reachable:
+				print("       il gradino %s non è fra le caselle raggiungibili" % step)
 			_check(away >= CLEAR and reachable and _free(step), "%s: la scala c'è, a %.0f m dall'arrivo, e ci si arriva" % [id, away])
 	_log.always = false
 
@@ -125,6 +127,7 @@ func _free(at: Vector3) -> bool:
 	query.transform = Transform3D(Basis(), at + Vector3.UP * 1.2)
 	for hit in _main.get_world_3d().direct_space_state.intersect_shape(query, 4):
 		if hit.collider and not hit.collider.get_class().contains("Terrain"):
+			print("       sul gradino c'è %s" % hit.collider.get_path())
 			return false
 	return true
 
@@ -153,9 +156,11 @@ func _doors() -> Array:
 func _portrait(map: Node) -> Dictionary:
 	var out := {}
 	for node in map.get_children():
-		if node.name != &"Below":
+		if node.name != &"Below" and not (node is AudioStreamPlayer3D or node is SubViewport):   # suoni a perdere, ripresa della minimappa
 			out[node.name] = [node.process_mode, node.visible if node is Node3D else true]
 	for enemy in map.get_node("Props/Enemies").get_children():
+		if enemy is AudioStreamPlayer3D:       # il ringhio di uno di loro, che finisce da sé
+			continue
 		out[enemy.get_path()] = [enemy.global_position, enemy.state, enemy.health.health]
 	return out
 
@@ -175,18 +180,21 @@ func _whole_run() -> void:
 	var progress: Node = root.get_node("Progress")
 	_log.always = true
 	await _load("pine_forest")
-	await _frames(20)
 	var map: Node = _main.map
+	for enemy in map.get_node("Props/Enemies").get_children():
+		if enemy is CharacterBody3D:           # fermi da subito: uno che si accorge del robot cambia stato e gli ruba il pulsante
+			enemy.set_physics_process(false)
+	await _frames(20)
 	var door: Node3D = _doors()[0]
 	var way: Vector3 = door.get_node("Way").global_position
 	_player.global_position = door.get_node("Doorstep").global_position + Vector3.UP * 0.2
 	await _frames(12)
 	_check(_log.seen_at(_main.place) == 1, "avvicinandosi la si scopre")
 	_check(_player.container == door.get_node("Way/Loot"), "davanti alla porta il pulsante la offre")
+	if _player.container != door.get_node("Way/Loot"):
+		print("       offre %s, bersaglio %s, a %.2f m, zaino %s" % [_player.container, _player.target, _flat(_player.global_position - way), _player.is_free()])
 	var hud: Node = _main.get_node("Hud")
 	_check(hud.get_node("%GatherVerb").text == "Scendi", "e dice «Scendi»")
-	for enemy in map.get_node("Props/Enemies").get_children():
-		enemy.set_physics_process(false)            # fermi per confrontarli
 	var before := _portrait(map)
 	await door.go_down(_player)
 	var crypt: Node = door.crypt
@@ -337,7 +345,11 @@ func _every_dead() -> void:
 	_log._load({})
 
 
+## La mossa la sceglie il caso, e in 25 secondi può non uscire mai: le altre si mettono a riposo, così tocca a lei.
 func _uses(body: Node, id: StringName) -> bool:
+	for move in body._moves._moves:
+		if move.id != id:
+			body._moves._ready_at[move] = INF
 	for i in 1500:
 		if body._moves.current and body._moves.current.id == id:
 			return true
