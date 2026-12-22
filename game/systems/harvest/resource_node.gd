@@ -4,6 +4,7 @@ extends StaticBody3D
 ## Lo script sta sulla radice della scena (tree_pine*.tscn, rock.tscn): tutte le istanze nelle mappe lo ereditano.
 ## Il PG lo trova con la sua area Reach e lo colpisce dal pulsante contestuale (player.gd → gather).
 
+signal struck(hits_left: int)    ## a ogni colpo tranne l'ultimo
 signal depleted(stump: Node3D)   ## all'ultimo colpo, col ceppo appena messo (null = niente ceppo)
 
 @export var tool: ItemData             ## attrezzo che serve: conta la sua famiglia (`ItemData.tool_family`), con livello almeno `tier`;
@@ -43,6 +44,7 @@ func hit(from := Vector3.ZERO) -> int:
 	_play(hit_sound)
 	if hits > 0:
 		_play(debris_sound, debris_volume_db, 0.06)
+		struck.emit(hits)
 	if hits > 0 and sway_deg > 0.0:
 		_sway_from(from)
 	if hits == 0:
@@ -61,6 +63,21 @@ func hit(from := Vector3.ZERO) -> int:
 		queue_free()
 		depleted.emit(s)
 	return drop_per_hit
+
+
+## Cosa dà un colpo: oggetto → quantità.
+func yield_per_hit() -> Dictionary[ItemData, int]:
+	var out: Dictionary[ItemData, int] = {}
+	if drop:
+		out[drop] = drop_per_hit
+	if extra_drop and extra_per_hit > 0:
+		out[extra_drop] = out.get(extra_drop, 0) + extra_per_hit
+	return out
+
+
+## Ripristino da salvataggio (GameMap): già colpito, restano `left` colpi (mai più di quanti ne ha adesso).
+func restore_hits(left: int) -> void:
+	hits = clampi(left, 1, hits)
 
 
 ## Ripristino da salvataggio (GameMap): già tagliato, resta solo il ceppo; niente effetti, suoni né materiale.
