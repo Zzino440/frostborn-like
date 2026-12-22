@@ -56,7 +56,7 @@
   - *Come si segna una cosa*: nodo `MapMarker` nella sua scena (radice, mai sotto `Model`) con un `MapIconData` di `data/map_icons/`; i giacimenti prendono l'icona da `DepositData.map_icon`. Abbattuto, rotto o svuotato = esce dalla minimappa col suo nodo. Si ridisegna 15 volte al secondo, niente frecce al bordo per ciò che è fuori dal cerchio.
   - Prova: `tools/godot/test_minimap.gd` (`MINIMAP ok`).
 - **Focolare** (2026-12-22, `game/ui/hearth/hearth_panel.gd`): schermata intera come le altre, si apre toccando il focolare. Tre colonne: a sinistra i sette gradini come un sentiero (acceso, prossimo, lontano), in mezzo il gradino scelto (cosa apre con le icone, costo «ho / serve» contato su zaino e bauli, il re da abbattere, «Alza il fuoco» e «Segna»), a destra il riposo (effetto, minuti, comodità n / 12, tre idee per la casa) e «Ripensa le rune» con due tocchi. Alzando il fuoco il pannello si chiude, così la fiammata si vede. Sulla minimappa il focolare ha la sua icona (`map_icon_hearth.tres`). Da riportare nel canvas.
-- **Pezzi chiusi** (2026-12-22): in Costruzione e nel Crafting quello che chiede un gradino del focolare più alto resta visibile, a metà opacità, con «Focolare N» al posto del nome.
+- **Pezzi chiusi** (2026-12-22): in Costruzione e nel Crafting quello che chiede un gradino del focolare più alto resta visibile e spento, con «Focolare N»; in Costruzione la scritta sta sull'icona, in ambra, e il nome resta sotto.
 - Pulsanti touch di almeno 56–64 px a 720p; i comandi restano dentro la safe area (notch).
 
 ## Da decidere

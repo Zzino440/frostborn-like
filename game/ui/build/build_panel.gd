@@ -15,6 +15,7 @@ extends Control
 
 const OK_COLOR := Color(0.45, 0.9, 0.45, 0.45)
 const BAD_COLOR := Color(0.95, 0.32, 0.28, 0.45)
+const LOCK_COLOR := Color("e3a24a")   ## «Focolare 4» su un pezzo ancora chiuso
 const PICK_COLOR := Color(1.0, 0.72, 0.3, 0.5)
 const TAP_SLOP := 12.0        ## px: oltre, il tocco diventa un trascinamento
 const GRAB_RADIUS := 80.0     ## px dal fantasma: si trascina lui invece della vista
@@ -44,6 +45,7 @@ var _press := Vector2.ZERO
 var _slots: Array[Button] = []
 var _costs: Array[Dictionary] = []    ## per pulsante: materiale → etichetta della quantità
 var _names: Array[Label] = []
+var _locks: Array[Label] = []          ## «Focolare N» sui pezzi ancora chiusi
 var _tiles: Array[Control] = []
 var _tab := 0                         ## 0 = Strutture, 1 = Arredi
 var _tabs: Array[Button] = []
@@ -253,6 +255,17 @@ func _make_slots() -> void:
 			cost.add_child(amount)
 			amounts[item] = amount
 		slot.add_child(cost)
+		var lock := Label.new()   # «Focolare 4» sopra l'icona spenta: il nome resta sotto, si sa cosa si aspetta
+		lock.theme_type_variation = &"NameLabel"
+		lock.add_theme_font_size_override(&"font_size", 19)
+		lock.add_theme_color_override(&"font_color", LOCK_COLOR)
+		lock.add_theme_constant_override(&"outline_size", 6)
+		lock.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
+		lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lock.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 4)
+		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(lock)
+		_locks.append(lock)
 		var label := Label.new()
 		label.text = piece.display_name
 		label.theme_type_variation = &"DimLabel"
@@ -311,8 +324,8 @@ func _refresh() -> void:
 		_tiles[i].visible = furniture == (_tab == 1) and (not furniture or _affordable(piece) or piece == _piece)
 		var open := Hearth.allows(piece)
 		_slots[i].disabled = not open
-		_slots[i].modulate.a = 1.0 if open else 0.5
-		_names[i].text = piece.display_name if open else Hearth.needs(piece)
+		_slots[i].self_modulate.a = 1.0 if open else 0.45   # solo l'icona: la scritta resta piena
+		_locks[i].text = "" if open else Hearth.needs(piece)
 		shown += int(_tiles[i].visible)
 		var on := piece == _piece
 		_slots[i].theme_type_variation = &"SlotSelected" if on else &""
@@ -352,6 +365,7 @@ func _on_visibility_changed() -> void:
 			_slots.clear()
 			_costs.clear()
 			_names.clear()
+			_locks.clear()
 			_tiles.clear()
 			_make_slots()
 		var corner := _plot.corner()
