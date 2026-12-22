@@ -133,6 +133,21 @@ func _run() -> void:
 	_check(lord.is_in_group(&"containers") and not lord.data.drops.is_empty() and short.is_empty(),
 			"cadavere col bottino: %s" % [lord.data.drops.keys().map(func(item: ItemData) -> String: return "%s %d" % [item.display_name, bag.get_item_count(item)])])
 
+	# La mappa se ne va a metà scontro (il PG è morto mentre lui colpiva): la barra grande non resta appesa a casa
+	await create_timer(1.6).timeout
+	var bar: Control = _main.get_node("Hud").find_child("BossBar", true, false)
+	_check(not bar.visible, "caduto lui, la barra grande se ne va")
+	var other: Node3D = load(LORD).instantiate()
+	enemies.add_child(other)
+	other.global_position = _player.global_position + Vector3(6.0, 0.0, 0.0)
+	other.hunt()
+	await _frames(2)
+	_check(bar.visible, "un altro comincia: c'è la sua")
+	enemies.remove_child(other)
+	other.free()
+	await create_timer(1.6).timeout
+	_check(not bar.visible, "tolto dalla scena a metà scontro: sparisce anche lei")
+
 	print("LORD ok" if _fails == 0 else "LORD %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
 
