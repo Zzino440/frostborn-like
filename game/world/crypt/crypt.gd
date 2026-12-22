@@ -33,6 +33,7 @@ func _exit_tree() -> void:
 
 ## La camera vede il buio della cripta al posto della luce della terra.
 func wear_dark(on: bool) -> void:
+	Settings.set_underground(on)
 	var camera := get_viewport().get_camera_3d() if get_viewport() else null
 	if camera:
 		camera.environment = ($Ambience/WorldEnvironment as WorldEnvironment).environment if on else null

@@ -11,7 +11,6 @@ const ANTECHAMBER := preload("res://game/world/barrow/rooms/room_antechamber.tsc
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const GATE_ICON := preload("res://assets/third_party/game_icons/dungeon_gate.svg")
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
-const LAMP_RANGE := 6.5
 
 static var next_seed := 0              ## prove e ricostruzioni: 0 = a caso
 
@@ -29,8 +28,7 @@ var trials: Array[StringName] = []     ## prove accese davanti alla porta (Barro
 
 var _rng := RandomNumberGenerator.new()
 var _player: Node3D
-var _lamps: Array[OmniLight3D] = []    ## due luci vere, solo per chi cammina: seguono i fuochi più vicini
-var _relight := 0.0
+var _light := BarrowLight.new()        ## torce cotte nella pietra, fuochi vivi, ombre sotto i piedi
 var _stray := 1.5
 var _left := false
 var _seen := 0                         ## la stanza più avanti in cui si è stati
@@ -46,10 +44,8 @@ func _ready() -> void:
 	next_seed = 0
 	_rng.seed = seed_value
 	_prepare()
-	for i in 2:
-		var lamp := BarrowKit.lamp(LAMP_RANGE)
-		add_child(lamp)
-		_lamps.append(lamp)
+	add_child(_light)
+	exit_reached.connect(Settings.set_underground.bind(false))       # la mappa del mondo si apre sopra: il tumulo resta caricato
 	_assemble()
 	_show_rooms()
 
@@ -85,6 +81,7 @@ func visitor() -> Node3D:
 
 func _ready_for(player: Node3D) -> void:
 	player.fasting = &"fast" in trials
+	_light.follow(player)
 	for room in rooms:
 		for trap in room.find_children("*", "BarrowTrap", true, false):
 			trap.player = player
@@ -123,11 +120,19 @@ func enter_from_edge(player: Node3D) -> void:
 			nearest = point
 	player.global_position = nearest + (Vector3(0.0, 0.1, -1.4) if nearest == _exits[0] else Vector3(0.0, 0.1, 1.4))
 	_left = false
+	Settings.set_underground(true)
 	if depths:
 		depths.came_back()
 
 
+func _enter_tree() -> void:
+	super()
+	Settings.set_underground(true)
+
+
 func _exit_tree() -> void:
+	super()
+	Settings.set_underground(false)
 	if is_instance_valid(_player):
 		_player.fasting = false
 
@@ -141,8 +146,8 @@ func _assemble() -> void:
 	if depths:
 		trials = depths.rules()
 	BarrowKit.dress(depths.look() if depths else data)
-	for lamp in _lamps:
-		lamp.light_color = BarrowKit.fire.lerp(Color.WHITE, 0.2)
+	$Ambience.amb_color = BarrowKit.look.ambient.lerp(Color(0.5, 0.55, 0.62), 0.4)
+	$Ambience.apply($Ambience.preset)
 	var at := Vector3.ZERO
 	for scene in _pick_rooms():
 		var room: BarrowRoom = scene.instantiate()
@@ -154,6 +159,7 @@ func _assemble() -> void:
 	spawn_point.position = Vector3(0.0, BarrowRoom.LANDING, 6.1)
 	_exits = [to_global(Vector3(0.0, BarrowRoom.LANDING, 7.5))]
 	_build_end(holder, at)
+	_light.bake(rooms, BarrowTrials.HALF_LIGHT if &"dark" in trials else 1.0)
 
 
 ## Le stanze di questa discesa, dall'ingresso all'anticamera, mai due uguali.
@@ -521,11 +527,6 @@ func _process(delta: float) -> void:
 	if _stray <= 0.0:
 		_stray = 1.5
 		_call_back_strays()
-	_relight -= delta
-	if _player == null or _relight > 0.0:
-		return
-	_relight = 0.12
-	_light_up()
 
 
 ## Chi finisce oltre i muri (spinto, o girando attorno a un ostacolo) non si può raggiungere, e la grata resterebbe chiusa per
@@ -661,36 +662,3 @@ func _silver(low: int, high: int) -> int:
 	if depths:
 		return roundi(_rng.randi_range(low, high) * depths.silver_factor())
 	return roundi(_rng.randi_range(low, high) * (1.0 + BarrowTrials.SILVER * trials.size()))
-
-
-# --- luce -----------------------------------------------------------------------------------------------------------------------------
-
-## Gli otto fuochi più vicini vanno alla pietra. Delle due luci vere una sta sul PG (la torcia che porta), l'altra sul fuoco più vicino.
-func _light_up() -> void:
-	var near: Array = []
-	var from := _player.global_position + Vector3(0.0, 0.0, -1.5)
-	var dim := BarrowTrials.HALF_LIGHT if &"dark" in trials else 1.0
-	for i in range(maxi(here - 1, 0), mini(here + 2, rooms.size())):
-		var room := rooms[i]
-		if not room.visible:
-			continue
-		for k in room.torches.size():
-			if room.powers[k] > 0.01:
-				var at := room.to_global(room.torches[k])
-				near.append([at.distance_squared_to(from), at, room.powers[k] * dim])
-				room.flames[k].visible = at.z < _player.global_position.z + 0.9 or at.y < 1.3
-	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	var torches := PackedVector4Array()
-	for k in mini(near.size(), BarrowKit.MAX_TORCHES):
-		torches.append(Vector4(near[k][1].x, near[k][1].y, near[k][1].z, near[k][2]))
-	BarrowKit.light_stone(torches)
-	_lamps[0].global_position = _player.global_position + Vector3(0.0, 2.3, 1.1)
-	_lamps[0].light_energy = 0.9
-	var lamp := _lamps[1]
-	if near.is_empty():
-		lamp.light_energy = 0.0
-		return
-	if lamp.global_position.distance_squared_to(near[0][1]) > 0.5:
-		lamp.global_position = near[0][1] + Vector3.UP * 0.4
-		lamp.light_energy = 0.0
-	lamp.light_energy = lerpf(lamp.light_energy, near[0][2] * 1.3, 0.35)

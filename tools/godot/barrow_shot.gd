@@ -1,7 +1,8 @@
 extends SceneTree
 ## Fotografa le stanze di un tumulo col PG e la camera del gioco, senza caricare la base (docs/dungeon.md → «Come è fatto»).
 ## Uso: godot --path . --resolution 1280x720 --script tools/godot/barrow_shot.gd -- --place=hunter --out=<cartella> [--seed=5]
-## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi). Stampa draw call e primitive.
+## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--dawn] (stanza che si sta accendendo) [--bench] (tempo medio di un
+## fotogramma). Stampa draw call e primitive.
 
 const SET := ["helmet", "coat", "bracers", "trousers", "boots"]
 
@@ -59,10 +60,19 @@ func _run() -> void:
 				if is_instance_valid(enemy):
 					enemy.set_physics_process(false)
 		camera.call(&"snap")
+		if asked.has("dawn"):              # la stanza a metà del suo risveglio, come quando si apre la porta
+			room.light_up_from(room.global_position, 2.6)
 		for n in 70 if room == map.hall and asked.has("wake") else 14:
 			await process_frame
 		var file := "%s/%s_%d_%s.png" % [asked.out, asked.place, i, called]
 		root.get_texture().get_image().save_png(file)
+		if asked.has("bench"):             # tempo medio di un fotogramma col renderer del momento (senza limite di FPS)
+			Engine.max_fps = 0
+			var begun := Time.get_ticks_usec()
+			var work := _cpu()
+			for n in 24:
+				await process_frame
+			print("TEMPO %s: %.0f ms a fotogramma, %.0f ms di CPU" % [called, (Time.get_ticks_usec() - begun) / 24000.0, (_cpu() - work) / 24.0])
 		print("FOTO %s: %d draw call, %d primitive" % [file.get_file(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()
@@ -81,3 +91,12 @@ func _spot(room) -> Vector3:
 		if room.cells[cell] == "." and (best == Vector2i.ZERO or Vector2(cell).distance_to(want) < Vector2(best).distance_to(want)):
 			best = cell
 	return room.at(best)
+
+
+## Millisecondi di CPU spesi finora da questo processo, tutti i fili (Linux): col renderer software è il costo del disegno, e non
+## cambia se la macchina sta facendo altro.
+func _cpu() -> float:
+	var out: Array = []
+	OS.execute("cat", ["/proc/%d/stat" % OS.get_process_id()], out)
+	var parts: PackedStringArray = String(out[0]).get_slice(") ", 1).split(" ")
+	return (int(parts[11]) + int(parts[12])) * 10.0

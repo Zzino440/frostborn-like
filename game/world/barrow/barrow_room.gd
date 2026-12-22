@@ -13,11 +13,14 @@ extends Node3D
 ## Una riga vuota di roccia attorno la mette `build` da sé.
 
 signal cleared                         ## niente più nemici vivi: la grata si alza
+signal fire_settled(i: int)            ## un fuoco acceso dopo ha preso del tutto (BarrowLight lo cuoce con gli altri)
+signal fire_waking                     ## la stanza si sta accendendo (`light_up_from`) o si è spenta (`dim`)
+signal opened_up                       ## la stanza nascosta è entrata nella pianta
 
 const CELL := 2.0
 const SOLID := "#TSNnFKVq"
-const KEEP_CLEAR := "XEHvdAV123"       ## accanto a questi segni niente ossa
 const HIDDEN := "H*$b"
+const FULL := 100.0                    ## `awake` di una stanza tutta accesa
 const LANDING := 2.4                   ## altezza del pianerottolo della scala d'ingresso
 const NORTH := Vector2i(0, -1)
 const EAST := Vector2i(1, 0)
@@ -36,7 +39,15 @@ var cells: Dictionary[Vector2i, String] = {}
 var exit_cell := Vector2i.ZERO         ## casella dell'uscita, con l'ingresso in (0, 0)
 var torches: Array[Vector3] = []       ## punti luce nello spazio della stanza (torce e bracieri accesi)
 var powers: Array[float] = []
-var flames: Array[MeshInstance3D] = [] ## una per punto luce, stesso ordine
+var flames: Array[int] = []            ## la fiamma di ogni punto luce in `air`, stesso ordine
+var tints: Array[Color] = []           ## e il suo colore (quello delle trappole è sempre arancione)
+var settled: Array[bool] = []          ## già cotto nella mappa della luce (BarrowLight), o ancora vivo
+var glims: Array[Vector4] = []         ## lumini fissi (posizione, forza): solo cotti, non costano niente
+var shades: Array[Vector4] = []        ## cose in piedi: x, z, raggio, 1 = ferma la luce
+var shafts: Array[Vector4] = []        ## luce dalle crepe: x, z, raggio, forza
+var air := BarrowAir.new()             ## fiamme, braci, pulviscolo, gocce
+var awake := FULL                      ## fin dove si è accesa (m da `wake_point`): meno di FULL = in penombra
+var wake_point := Vector3.ZERO
 var spots: Dictionary[String, Array] = {}   ## carattere → caselle, per chi riempie la stanza
 var enemies: Array[Node3D] = []        ## vivi o addormentati
 var returning := 0                     ## caduti che si stanno rialzando (prova «Ritorno»): la stanza non è ancora vuota
@@ -44,17 +55,22 @@ var secret: BarrowSecret               ## muro crepato, se la stanza ne ha uno
 var way_out := Vector3.ZERO            ## in cima alla scala d'uscita, dove ce n'è una (`add_ascent`)
 var body := StaticBody3D.new()
 
-var _cover: MeshInstance3D             ## tetto nero sulla stanza nascosta
+var _cover: MeshInstance3D             ## tetto di roccia sulla stanza nascosta
+var _covered := false
+var _drains := 0
+var _waking: Tween
 var _tool := SurfaceTool.new()
 var _iron := SurfaceTool.new()
-var _prop := SurfaceTool.new()         ## arredi e legno (atlante)
-var _black := SurfaceTool.new()        ## la roccia piena, che è solo buio
+var _prop := SurfaceTool.new()         ## arredi dell'atlante
+var _black := SurfaceTool.new()        ## la cima della roccia piena
+var _bands: Array[Transform3D] = []    ## fasce scolpite
 var _rng := RandomNumberGenerator.new()
 
 
 ## Costruisce la stanza. `mirrored` = specchiata sull'asse nord–sud: la stessa pianta non si riconosce.
 func build(seed_value: int, mirrored := false) -> void:
 	_rng.seed = seed_value
+	add_child(air)
 	_read(mirrored)
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -80,15 +96,15 @@ func build(seed_value: int, mirrored := false) -> void:
 		add_piece("sill", at(exit_cell) + Vector3(0.0, 0.012, 1.0))
 	if way_in:
 		_stairs()
-	else:
-		_bones()
+	BarrowDecor.dress(self, seed_value)
 	if way_up:
 		add_ascent(at(exit_cell) + Vector3(0.0, 0.0, -1.0))
 		add_daylight(way_out)
 	_sew_black()
+	_sew_bands()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
-	_finish(_prop, BarrowKit.PROP, "Props")
+	_finish(_prop, BarrowKit.lit()[-1], "Props")
 	_collide()
 
 
@@ -117,7 +133,9 @@ func add_piece(piece: String, where: Vector3, turn := 0.0, iron := false, size :
 	var mesh := BarrowKit.mesh(piece)
 	if piece.begins_with("pillar"):
 		mesh = _pinned(mesh, Vector2(where.x, where.z))
-	(_prop if BarrowKit.material_for(piece) == BarrowKit.PROP else _iron if iron else _tool).append_from(mesh, 0, Transform3D(basis_turned, where))
+	elif piece == "coals":
+		mesh = _hot(mesh)
+	(_iron if iron else _prop if BarrowKit.is_prop(piece) else _tool).append_from(mesh, 0, Transform3D(basis_turned, where))
 
 
 ## Copia del pezzo col suo punto sul pavimento in UV2: davanti al PG si abbassa tutto insieme. Vertice per vertice (come i muri
@@ -133,21 +151,33 @@ func _pinned(mesh: Mesh, where: Vector2) -> ArrayMesh:
 	return out
 
 
-func add_torch(where: Vector3, power: float, size: Vector2) -> void:
-	var flame := BarrowKit.flame(size)
-	add_child(flame)
-	flame.position = where
+## Il carbone dei bracieri: nero da spento, si arrossa con la luce del suo fuoco (UV2 nello shader della pietra).
+func _hot(mesh: Mesh) -> ArrayMesh:
+	return _pinned(mesh, Vector2(-1000.0, 0.0))
+
+
+## Un fuoco: fiamma, alone, braci e punto luce. Con `power` 0 è spento e aspetta `light_flame` (o chi gli cambia la forza a mano).
+func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.fire) -> void:
+	flames.append(air.put(BarrowAir.Kind.FLAME, where, size, tint, 1.0 if power > 0.0 else 0.0, 1.0))
 	torches.append(where + Vector3.UP * size.y * 0.35)
 	powers.append(power * night)
-	flames.append(flame)
+	tints.append(tint)
+	settled.append(false)
+	for i in roundi(BarrowKit.look.embers * 9.0 * size.y):
+		air.put(BarrowAir.Kind.EMBER, where + Vector3.UP * 0.1, Vector2.ONE * randf_range(0.022, 0.045), tint, 1.6 if power > 0.0 else 0.0, size.x * 0.5)
 
 
-## Luce di fuori: una chiazza azzurra sul pavimento e il fascio che scende.
+## Un lumino (candele): fiammella e una luce piccola già cotta.
+func add_glim(where: Vector3, power := 0.5, size := 0.16) -> void:
+	if size > 0.0:
+		air.put(BarrowAir.Kind.FLAME, where, Vector2(size * 0.6, size), BarrowKit.look.glim, 1.0, 1.5)
+	glims.append(Vector4(where.x, where.y + 0.1, where.z, power * night))
+
+
+## Luce di fuori: una chiazza azzurra sul pavimento, cotta nella mappa della luce, e il fascio che scende.
 func add_daylight(where: Vector3) -> void:
-	var pool := BarrowKit.daylight(Vector2(3.6, 4.6))
-	add_child(pool)
-	pool.position = where + Vector3.UP * 0.06
-	pool.rotation_degrees.x = -90.0
+	shafts.append(Vector4(where.x, where.z, 1.9, 1.5))
+	air.put(BarrowAir.Kind.SHAFT, where, Vector2(3.0, 4.2), BarrowKit.look.shaft_color, 0.32)
 
 
 ## Oltre l'uscita la scala continua a scendere, nel buio (tumulo senza fondo).
@@ -269,8 +299,7 @@ func _read(mirrored: bool) -> void:
 		spots[mark].append(cell)
 
 
-## Tetto nero sulla roccia piena: chiude i vuoti fra una stanza e l'altra. Verso la camera sta sotto il pavimento, o coprirebbe il
-## bordo di roccia della stanza con un taglio dritto.
+## Terra sopra la roccia piena: chiude i vuoti fra una stanza e l'altra e si perde nel buio (`edges`).
 func _cap(cell: Vector2i) -> void:
 	var c := at(cell)
 	var open := func(x: int, z: int) -> bool: return cells.has(cell + Vector2i(x, z)) and not is_solid(cell + Vector2i(x, z))
@@ -278,23 +307,56 @@ func _cap(cell: Vector2i) -> void:
 			or [EAST, WEST, SOUTH + EAST, SOUTH + WEST].any(func(way: Vector2i) -> bool: return cells.get(cell + way) == "X"):       # lì accanto comincia il bordo della stanza dopo
 		c.y -= 2.9
 	_black.set_normal(Vector3.UP)
-	_black.set_color(Color(0, 0, 0, 1))
-	var a := c + Vector3(-1, 2.55, -1)
-	var b := c + Vector3(1, 2.55, -1)
-	var d := c + Vector3(1, 2.55, 1)
-	var e := c + Vector3(-1, 2.55, 1)
+	_black.set_color(Color(1, _rng.randf(), 1, 1))
+	_black.set_uv(Vector2(0, 1))
+	var a := c + Vector3(-1, 2.3, -1)
+	var b := c + Vector3(1, 2.3, -1)
+	var d := c + Vector3(1, 2.3, 1)
+	var e := c + Vector3(-1, 2.3, 1)
 	for v: Vector3 in [a, b, d, a, d, e]:
 		_black.add_vertex(v)
 
 
 func _floor(cell: Vector2i) -> void:
-	add_piece("floor_%d" % _rng.randi_range(0, 3), at(cell), 90.0 * _rng.randi_range(0, 3))
+	var name := "floor_%d" % _rng.randi_range(0, 3)
+	var other := _other(BarrowKit.look.floors)
+	if other and cells[cell] in ".og" and (other != "floor_drain" or _drains < 1):
+		name = other
+		_drains += 1 if other == "floor_drain" else 0
+	add_piece(name, at(cell), 90.0 * _rng.randi_range(0, 3))
+	if name == "floor_pool":
+		add_piece("ice_sheet" if BarrowKit.look.glitter > 0.5 else "puddle", at(cell) + Vector3.DOWN * 0.07)
+	elif name == "floor_ember":
+		add_piece("ember_cracks", at(cell))
+	elif name == "floor_drain":
+		add_piece("floor_bars", at(cell), 0.0, true)
+
+
+## La roccia che chiude gli angoli, dove due muri lasciano un buco dietro.
+func _corners(cell: Vector2i) -> void:
+	for turn: int in 4:
+		var side: Vector2i = [NORTH, WEST, SOUTH, EAST][turn]
+		var other: Vector2i = [WEST, SOUTH, EAST, NORTH][turn]
+		if is_solid(cell + side) and is_solid(cell + other) and is_solid(cell + side + other) and _shut(cell + side) and _shut(cell + other):
+			var piece := "rock_edge_corner" if SOUTH in [side, other] else "wall_corner"
+			if BarrowKit.has_piece(piece):
+				add_piece(piece, at(cell) + Vector3(side.x + other.x, 0.0, side.y + other.y), 90.0 * turn)
+
+
+## Un pezzo diverso dal solito, ogni tanto ("" = quello normale). Chi non è nel kit si salta.
+func _other(list: Dictionary[StringName, float]) -> String:
+	var draw := _rng.randf()
+	for name in list:
+		draw -= list[name]
+		if draw < 0.0:
+			return name if BarrowKit.has_piece(name) else ""
+	return ""
 
 
 func _wall(cell: Vector2i, side: Vector2i) -> void:
 	var where := at(cell) + Vector3(side.x, 0.0, side.y)
 	if side == SOUTH:
-		add_piece("ledge", where, 180.0)
+		add_piece("rock_edge" if BarrowKit.has_piece("rock_edge") and _rng.randf() < 0.6 else "ledge", where, 180.0)
 		return
 	var turn := 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
 	var mark := cells[cell + side]
@@ -308,7 +370,10 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 		"q":
 			return
 		_:
-			add_piece("wall_%d" % _rng.randi_range(0, 2), where, turn)
+			var other := _other(BarrowKit.look.walls) if mark == "#" else ""
+			add_piece(other if other else "wall_%d" % _rng.randi_range(0, 2), where, turn)
+			if other:
+				return
 	var out := Vector3(-side.x, 0.0, -side.y)
 	match mark:
 		"T":
@@ -317,13 +382,13 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 			add_torch(where + out * 0.27 + Vector3.UP * 1.86, 1.9, Vector2(0.42, 0.72))
 		"F":
 			add_piece("frieze", where, turn)
-			_carve(BarrowKit.BAND, Vector2(1.8, 0.45), where + out * 0.115 + Vector3.UP * 1.5, turn)
+			_carve(Vector2(1.8, 0.45), where + out * 0.115 + Vector3.UP * 1.5, turn)
 		"K":
 			add_piece("slab", where, turn)
 		"V":
 			add_piece("dart_face", where, turn)
 		"#":
-			if _rng.randf() < 0.16:
+			if _rng.randf() < BarrowKit.look.roots:
 				add_piece("roots_%d" % _rng.randi_range(0, 1), where, turn)
 
 
@@ -345,7 +410,8 @@ func _hide(cell: Vector2i, side: Vector2i) -> void:
 	var dark := SurfaceTool.new()
 	dark.begin(Mesh.PRIMITIVE_TRIANGLES)
 	dark.set_normal(Vector3.UP)
-	dark.set_color(Color(0, 0, 0, 0.5))
+	dark.set_color(Color(1, 0.4, 1, 0.5))
+	dark.set_uv(Vector2(0, 1))
 	for hidden in cells:
 		if not cells[hidden] in HIDDEN:
 			continue
@@ -368,11 +434,14 @@ func _hide(cell: Vector2i, side: Vector2i) -> void:
 	_cover.layers = 2
 	_cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_cover)
+	_covered = true
 
 
 ## Il muro è caduto: via il tetto, il braciere prende.
 func _reveal() -> void:
 	_cover.free()
+	_covered = false
+	opened_up.emit()
 	for i in flames.size():
 		if cells.get(Vector2i((torches[i] / CELL).round().x, (torches[i] / CELL).round().z)) == "b":
 			await get_tree().create_timer(0.5, false).timeout
@@ -381,18 +450,117 @@ func _reveal() -> void:
 
 ## Un fuoco spento prende: fiamma e luce salgono insieme.
 func light_flame(i: int, power: float) -> void:
-	BarrowKit.sound(self, BarrowKit.IGNITE, flames[i].global_position, -1.0, randf_range(0.9, 1.1))
-	create_tween().tween_method(func(v: float) -> void:
-			flames[i].set_instance_shader_parameter(&"intensity", v)
+	BarrowKit.sound(self, BarrowKit.IGNITE, to_global(torches[i]), -1.0, randf_range(0.9, 1.1))
+	var grow := create_tween()
+	grow.tween_method(func(v: float) -> void:
+			air.set_level(flames[i], v)
 			powers[i] = v * power * night, 0.0, 1.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	grow.tween_callback(fire_settled.emit.bind(i))
 
 
-func _carve(texture: Texture2D, size: Vector2, where: Vector3, turn: float) -> MeshInstance3D:
-	var sign_mesh := BarrowKit.carving(texture, size)
-	add_child(sign_mesh)
-	sign_mesh.position = where
-	sign_mesh.rotation_degrees.y = turn
-	return sign_mesh
+## In penombra finché qualcuno non la accende: i fuochi covano appena.
+func dim() -> void:
+	awake = 0.0
+	wake_point = global_position
+	fire_waking.emit()
+
+
+## La stanza si sveglia: la luce corre da `point` (mondo) verso il fondo e i fuochi prendono uno dopo l'altro al suo passaggio.
+func light_up_from(point: Vector3, seconds: float) -> void:
+	if _waking:
+		_waking.kill()
+	wake_point = point
+	var far := 0.0
+	var order: Array = []
+	for k in torches.size():
+		if powers[k] > 0.01 and not covers(torches[k]):
+			var away := BarrowTrap.flat(to_global(torches[k]), point)
+			far = maxf(far, away)
+			order.append(away)
+	order.sort()
+	far += 5.0
+	_waking = create_tween()
+	_waking.tween_method(func(reach: float) -> void:
+			awake = reach
+			fire_waking.emit(), 0.0, far, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_waking.tween_callback(func() -> void:
+			awake = FULL
+			fire_waking.emit())
+	for n in mini(order.size(), 3):            # si sentono i primi, gli altri si vedono e basta
+		get_tree().create_timer(seconds * (0.15 + 0.7 * order[n] / far), false).timeout.connect(func() -> void:
+				if is_inside_tree():
+					BarrowKit.sound(self, BarrowKit.IGNITE, point, -5.0 - 3.0 * n, 0.9 + 0.12 * n))
+
+
+## Quanto è già accesa la stanza in quel punto (stesso conto degli shader).
+func lit_at(where: Vector3) -> float:
+	return 0.0 if covers(where) else 1.0 if awake >= FULL else lerpf(0.1, 1.0, smoothstep(0.0, 3.5, awake - BarrowTrap.flat(to_global(where), wake_point)))
+
+
+## Sta sotto il tetto della stanza nascosta, che nessuno ha ancora trovato.
+func covers(where: Vector3) -> bool:
+	return _covered and cells.get(Vector2i(roundi(where.x / CELL), roundi(where.z / CELL)), "") in HIDDEN
+
+
+## Il rettangolo di stanza che la mappa della luce copre (XZ locale). Non passa le porte: là comincia quella dopo.
+func light_area() -> Rect2:
+	var low := 1000
+	var high := -1000
+	for cell in cells:
+		low = mini(low, cell.x)
+		high = maxi(high, cell.x)
+	var from := Vector2(low * CELL - 1.0, exit_cell.y * CELL - 1.0 - (11.0 if way_up else 0.0))
+	return Rect2(from, Vector2(high * CELL + 1.0, 10.0 if way_in else 1.0) - from)
+
+
+## Metri dal muro più vicino (meno di zero = dentro la roccia) e dal bordo verso la camera, per chi cuoce la luce.
+func edges(p: Vector3) -> Vector2:
+	if (way_in and p.z > 1.0) or (way_up and p.z < exit_cell.y * CELL - 1.0):
+		return Vector2(1.2 - absf(p.x - (exit_cell.x * CELL if p.z < 0.0 else 0.0)), 5.0)
+	var cell := Vector2i(roundi(p.x / CELL), roundi(p.z / CELL))
+	var inside := not _shut(cell)
+	var off := Vector2(p.x - cell.x * CELL, p.z - cell.y * CELL)
+	var best := 2.0
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			if (x or y) and _shut(cell + Vector2i(x, y)) == inside:
+				var gap := Vector2(1.0 - off.x * x if x else 0.0, 1.0 - off.y * y if y else 0.0)
+				best = minf(best, gap.length())
+	var south := 5.0
+	if inside and _shut(cell + SOUTH):
+		south = 1.0 - off.y
+	elif inside and _shut(cell + SOUTH + SOUTH):
+		south = 3.0 - off.y
+	return Vector2(best if inside else -best * (0.3 if cells.get(cell, "#") == "N" else 1.0), south)      # chi dorme in una nicchia si vede anche col muro abbassato
+
+
+func _shut(cell: Vector2i) -> bool:
+	if cell == SOUTH or cell == exit_cell + NORTH:       # le porte
+		return false
+	return is_solid(cell) or (_covered and cells[cell] in HIDDEN)
+
+
+## Fascia a catena scolpita (larga `size`): tutte quelle della stanza in un MultiMesh solo.
+func _carve(size: Vector2, where: Vector3, turn: float) -> void:
+	_bands.append(Transform3D(Basis(Vector3.UP, deg_to_rad(turn)) * Basis.from_scale(Vector3(size.x, size.y, 1.0)), where))
+
+
+func _sew_bands() -> void:
+	if _bands.is_empty():
+		return
+	var one := BarrowKit.carving(BarrowKit.BAND, Vector2.ONE)
+	var all := MultiMesh.new()
+	all.transform_format = MultiMesh.TRANSFORM_3D
+	all.mesh = one.mesh
+	all.instance_count = _bands.size()
+	for i in _bands.size():
+		all.set_instance_transform(i, _bands[i])
+	var shown := MultiMeshInstance3D.new()
+	shown.multimesh = all
+	shown.material_override = one.material_override
+	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shown)
+	one.free()
 
 
 func _furnish(cell: Vector2i) -> void:
@@ -401,7 +569,7 @@ func _furnish(cell: Vector2i) -> void:
 		"P":
 			add_piece("pillar", c)
 			_block(c, Vector3(0.95, 3.0, 0.95))
-			_carve(BarrowKit.BAND, Vector2(0.62, 0.155), c + Vector3(0.0, 1.78, 0.37), 0.0)
+			_carve(Vector2(0.62, 0.155), c + Vector3(0.0, 1.78, 0.37), 0.0)
 		"p":
 			add_piece("pillar_broken", c, 90.0 * _rng.randi_range(0, 3))
 			_block(c, Vector3(0.95, 1.4, 0.95))
@@ -424,37 +592,8 @@ func _furnish(cell: Vector2i) -> void:
 			add_piece("coals", c)
 			_block(c, Vector3(0.7, 1.2, 0.7))
 			add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(0.8, 1.1))
-			flames[-1].set_instance_shader_parameter(&"intensity", 0.0)
 		"o":
 			add_piece("rubble", c + Vector3(_rng.randf_range(-0.3, 0.3), 0.0, _rng.randf_range(-0.3, 0.3)), _rng.randf_range(0.0, 360.0), false, 0.85)
-
-
-## Ossa e corna lungo i muri, sepolte col re: basse, si attraversano; mai dove coprirebbero una trappola o una porta.
-func _bones() -> void:
-	var places: Array[Transform3D] = []
-	for cell in cells:
-		if cells[cell] != "." or _rng.randf() > 0.22 or places.size() == 3:
-			continue
-		var sides: Array[Vector2i] = [EAST, WEST, NORTH]
-		if sides.any(func(side: Vector2i) -> bool: return cells.get(cell + side, "#") in KEEP_CLEAR) or cells.get(cell + SOUTH, "#") in KEEP_CLEAR:
-			continue
-		for side in sides:
-			if is_solid(cell + side):
-				var spot_on := at(cell) + Vector3(side.x, 0.0, side.y) * 0.3
-				places.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(0.0, TAU)) * _rng.randf_range(0.7, 0.9), spot_on))
-				break
-	if places.is_empty():
-		return
-	var heap := MultiMesh.new()
-	heap.transform_format = MultiMesh.TRANSFORM_3D
-	heap.mesh = BarrowKit.bones()
-	heap.instance_count = places.size()
-	for i in places.size():
-		heap.set_instance_transform(i, places[i])
-	var shown := MultiMeshInstance3D.new()
-	shown.multimesh = heap
-	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(shown)
 
 
 ## Scala d'ingresso: dal pianerottolo (2,4 m più in alto, con la luce di fuori) giù fino alla prima casella.
@@ -485,6 +624,8 @@ func _block(where: Vector3, size: Vector3) -> void:
 	shape.shape = box
 	shape.position = where + Vector3.UP * size.y * 0.5
 	body.add_child(shape)
+	if size.x < 1.5 and size.z < 2.7:      # pilastri, bracieri, sarcofagi: buio al piede, e quelli alti fermano la luce
+		shades.append(Vector4(where.x, where.z, size.x * 0.55, 1.0 if size.y > 2.0 else 0.0))
 
 
 ## I neri scritti a mano entrano nella mesh della stanza: `append_from` cuce solo quello che ha gli indici.
