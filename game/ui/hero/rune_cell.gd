@@ -6,10 +6,12 @@ extends Button
 enum State { LATER, NEXT, READY, CARVED }
 
 const ICE := Color(0.561, 0.839, 0.949)
-const SIDE := 72.0
+const SIDE := 68.0
+const NOTCH := Vector2(14.0, 9.0)      ## il segno sotto le rune che aprono un passo della via
 
 var rune: RuneData
 var _state := State.LATER
+var _opens := false                    ## incidendola si apre un passo della via
 
 
 func _init(data: RuneData) -> void:
@@ -21,6 +23,7 @@ func _init(data: RuneData) -> void:
 	expand_icon = true
 	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tooltip_text = data.title
+	_opens = Progress.way_of(data.aett).steps.any(func(step: WayStepData) -> bool: return step.runes == data.order)
 
 
 func show_state(state: State, picked: bool) -> void:
@@ -46,3 +49,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ONE * 5.0, size - Vector2.ONE * 10.0), Color(ICE, 0.13))
 	elif _state == State.READY:
 		draw_rect(Rect2(Vector2.ONE * 4.0, size - Vector2.ONE * 8.0), Color(ICE, 0.85), false, 2.0)
+	if _opens:
+		var tip := Vector2(size.x * 0.5, size.y - 4.0)
+		draw_colored_polygon(PackedVector2Array([tip, tip - NOTCH, tip + Vector2(NOTCH.x, -NOTCH.y)]),
+				ICE if _state == State.CARVED else Color(1.0, 1.0, 1.0, 0.3))

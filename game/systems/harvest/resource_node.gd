@@ -7,6 +7,8 @@ extends StaticBody3D
 signal struck(hits_left: int)    ## a ogni colpo tranne l'ultimo
 signal depleted(stump: Node3D)   ## all'ultimo colpo, col ceppo appena messo (null = niente ceppo)
 
+const FEWEST := 3                      ## sotto questi colpi la via di Freyr non toglie niente
+
 @export var tool: ItemData             ## attrezzo che serve: conta la sua famiglia (`ItemData.tool_family`), con livello almeno `tier`;
 									   ## null = si raccoglie a mano (rami e sassi a terra, game/world/pickup/: livello di collisione 2,
 									   ## il PG ci cammina sopra ma la sua ricerca dei bersagli li vede)
@@ -29,6 +31,8 @@ signal depleted(stump: Node3D)   ## all'ultimo colpo, col ceppo appena messo (nu
 @export var fall_volume_db := 0.0
 @export_range(0.0, 5.0) var sway_deg := 0.0  ## a ogni colpo (non l'ultimo) il modello si inclina di tanto lontano da chi colpisce e torna oscillando
 
+var whole := true                      ## nessuno l'ha ancora colpito (via di Freyr: il primo gesto vale un colpo in più)
+
 var _sway: Tween
 var _spare := 0.0                      ## mezzi colpi avanzati da un attrezzo migliore del necessario
 var _model_basis: Basis
@@ -50,6 +54,7 @@ func hit(from := Vector3.ZERO) -> int:
 	if hits <= 0:
 		return 0
 	hits -= 1
+	whole = false
 	_hit_fx(from)
 	_play(hit_sound)
 	if hits > 0:
@@ -87,6 +92,7 @@ func yield_per_hit() -> Dictionary[ItemData, int]:
 
 ## Ripristino da salvataggio (GameMap): già colpito, restano `left` colpi (mai più di quanti ne ha adesso).
 func restore_hits(left: int) -> void:
+	whole = left >= hits
 	hits = clampi(left, 1, hits)
 
 

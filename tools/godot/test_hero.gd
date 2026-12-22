@@ -131,10 +131,12 @@ func _carving() -> void:
 	_progress._load({"level": 40})
 	for i in 16:
 		_progress.carve(_progress.choices()[0])   # sempre la prima famiglia non finita
+	runes._forget.pressed.emit()                  # «Torna alle rune»: l'ultima ha aperto un passo della via e si vedono quelli
 	_check(runes._status.text == "Hai 8 rune da incidere: è rimasta una famiglia sola" and runes._cards[0]._state.text == "Incisa",
 			"finite due famiglie si sceglie nella terza")
 	while _progress.rune_points() > 0:
 		_progress.carve(_progress.choices()[0])
+	runes._forget.pressed.emit()
 	_check(_progress.carved.size() == 24 and runes._status.text.begins_with("Le hai incise tutte"), "incise tutte e 24")
 	_hud.close_panels()
 	await process_frame

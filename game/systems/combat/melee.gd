@@ -3,7 +3,7 @@ class_name Melee
 ## e una hitbox sull'arma salterebbe i colpi a pochi fps). Funzioni statiche, nessuno stato.
 
 const _HITSTOP_SCALE := 0.05
-const STRONG := 1.5                    ## da questo moltiplicatore il numero del danno è quello dei colpi speciali
+const STRONG := 1.4                    ## da questo moltiplicatore il numero del danno è quello dei colpi speciali
 const PUSH_SPEED := 4.5                ## m/s a chi prende un colpo di peso 1 (si ferma in ~0,7 m)
 const STAGGER := 0.22                  ## secondi in cui un nemico comune resta fermo dopo un colpo pesante
 

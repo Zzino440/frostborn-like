@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/rune_carve_01.ogg" id="carve"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="pick"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/rune_ready.ogg" id="way"]
 [ext_resource type="PackedScene" path="res://game/ui/hero/hero_preview.tscn" id="preview"]
 [ext_resource type="Script" path="res://game/ui/hero/runes_tab.gd" id="runes"]
 [ext_resource type="Script" path="res://game/ui/hero/songs_tab.gd" id="songs"]
@@ -156,6 +157,11 @@ layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text_overrun_behavior = 3
 
+[node name="Way" type="Label" parent="Panel/Content/Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+
 [node name="LevelRow" type="HBoxContainer" parent="Panel/Content/Body/Left"]
 layout_mode = 2
 
@@ -256,6 +262,12 @@ layout_mode = 1
 unique_name_in_owner = true
 stream = ExtResource("carve")
 volume_db = -6.0
+bus = &"SFX"
+
+[node name="WaySound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("way")
+volume_db = -4.0
 bus = &"SFX"
 
 [node name="PickSound" type="AudioStreamPlayer" parent="."]

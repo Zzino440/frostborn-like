@@ -69,6 +69,9 @@ func _update_dots() -> void:
 func _refresh() -> void:
 	%Preview.sync()
 	%Epithet.text = Progress.epithet()
+	var way: WayData = Progress.way()
+	%Way.visible = way != null
+	%Way.text = way.title if way else ""
 	%Level.text = "Livello %d" % Progress.level
 	%Points.text = "%d / %d" % [Progress.fame, Progress.cost()]
 	%Fame.max_value = Progress.cost()
