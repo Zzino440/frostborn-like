@@ -1,0 +1,11 @@
+origine: 3D Builds (Claude, senza crediti), forma approvata dall'utente il 2026-12-23
+  https://claude.ai/artifact/AmuFrreV5YuKxBv1kS9QqX, STL da 1.634.204 tris
+finitura: Blender headless, script e sorgenti solo in locale in art/blender/environment/props/training_dummy/
+  1) split.py (manichino.stl -> split.blend)
+  2) split.blend con make_dummy.py -- <build_wall_wood_log_albedo_v01.png> <cartella di uscita> -> cand1.glb e hires.glb
+  sacco, palo, elmo e sassi decimati con rilievi e colore cotti dal modello alto; corde e paglia rifatte leggere
+risultato: 2.647 tris, 1,20 x 0,49 x 1,93 m, fronte +Z, 0,5 MB
+texture: 512 (colore, normali, ORM) + paglia 512x256 con ritaglio
+nodi: Body (palo, sacco, elmo, corde) con figlia Straw (paglia); Stones (sassi) a parte, restano a terra quando Body si piega
+collisione: cilindro raggio 0,3 m, alto 1,8 m; le braccia sporgono di circa 30 cm per lato, apposta
+versione alta: art/blender/environment/props/training_dummy/prop_training_dummy_base_model_v01_hires.glb (solo in locale)

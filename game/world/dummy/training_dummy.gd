@@ -1,7 +1,7 @@
 extends StaticBody3D
 ## Manichino di prova per il combattimento: si colpisce con le armi (Health + Melee), mostra il danno,
 ## si illumina appena e oscilla; a vita zero si piega e dopo un attimo torna su con la vita piena.
-## Segnaposto fatto di primitive: quando ci sarà un modello vero basta cambiare $Model.
+## Nel modello si muove solo `Body` (con la paglia, `Straw`, come figlia): i sassi di rincalzo (`Stones`) restano a terra.
 
 @export var sway_deg := 4.0            ## inclinazione a ogni colpo, lontano da chi colpisce
 @export var flash_strength := 0.22     ## quanto si schiarisce al colpo (0–1)
@@ -12,7 +12,7 @@ extends StaticBody3D
 @export var hit_height := 1.15         ## altezza del suono (centro del sacco)
 
 @onready var _health: Health = $Health
-@onready var _model: Node3D = $Model
+@onready var _model: MeshInstance3D = $Model/Body
 
 var _overlay := StandardMaterial3D.new()
 var _motion: Tween
@@ -24,8 +24,7 @@ func _ready() -> void:
 	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_overlay.albedo_color = Color(1.0, 0.95, 0.85, 0.0)
-	for mesh in _model.find_children("*", "MeshInstance3D"):
-		(mesh as MeshInstance3D).material_overlay = _overlay
+	_model.material_overlay = _overlay     # non sulla paglia: l'overlay ignora il ritaglio e mostrerebbe i rettangoli
 	_health.damaged.connect(_on_damaged)
 	_health.died.connect(_on_died)
 
