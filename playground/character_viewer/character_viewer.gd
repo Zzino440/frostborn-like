@@ -1,7 +1,7 @@
 extends Node3D
 ## Viewer del personaggio: si guarda il PG da vicino, lo si veste e lo si anima a richiesta, per controllare
 ## outfit, oggetti in mano e animazioni. Usa il CharacterModel del gioco: quello che si vede qui è quello del gioco.
-## Vestiti, oggetti e clip si trovano da soli (cartelle in WEAR_DIR, HELD_DIRS, CLIP_DIRS): niente da aggiungere a mano.
+## Vestiti, oggetti e clip si trovano da soli (cartelle in WEAR_DIRS, HELD_DIRS, CLIP_DIRS): niente da aggiungere a mano.
 ##
 ## Camera: trascina = ruota · tasto destro/centrale = sposta · rotella = zoom · pulsanti Vista = inquadrature pronte.
 ## Tasti: Spazio = play/pausa · ←/→ = un fotogramma · F = wireframe · B = scheletro · H = nasconde il pannello.
@@ -17,7 +17,7 @@ extends Node3D
 ##     [--clip=strike_mining] [--time=0.8] [--views=front,right,back,head] [--body=game|visible|hidden|bare] [--studio] [--ui]
 ## Viste: full, front, back, left, right, threequarter, head, head_front, head_side, head_back, head_game, torso, hands, feet, game.
 
-const WEAR_DIR := "res://data/items/wear/"
+const WEAR_DIRS := ["res://data/items/wear/", "res://playground/model_review/candidate_wear/"]   ## in gioco, poi in prova (fuori da git)
 const HELD_DIRS := ["res://data/items/tools/", "res://data/items/weapons/"]
 ## Clip approvate, poi candidate (fuori da git). I .glb devono essere importati come AnimationLibrary.
 const CLIP_DIRS := ["res://assets/third_party/human_pack/", "res://assets/characters/human/body/",
@@ -95,7 +95,7 @@ func _ready() -> void:
 	for mesh: MeshInstance3D in _model.model.find_children("*", "MeshInstance3D", true, false):
 		if not _model._wear.values().any(func(worn: Array) -> bool: return mesh in worn):   # il panno alla vita è un capo: lo accende e spegne set_wear
 			_body_meshes.append(mesh)
-	_wear_items.assign(_load_items([WEAR_DIR]).filter(func(i: ItemData): return i.can_wear()))
+	_wear_items.assign(_load_items(WEAR_DIRS).filter(func(i: ItemData): return i.can_wear()))
 	_held_items.assign(_load_items(HELD_DIRS).filter(func(i: ItemData): return i.can_hold()))
 	_setup_player()
 	_setup_skeleton_lines()

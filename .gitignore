@@ -14,10 +14,14 @@ addons/*/bin/~*
 /demo/
 
 # Sorgenti Blender: solo in locale (pesanti, salvati spesso → riempirebbero Git LFS)
-art/blender/
+art/blender/*
 *.blend
 *.blend1
 *.blend2
+# … tranne il corpo in uso, che serve a ogni vestito nuovo (art/README.md → "Cosa va su git")
+!art/blender/characters/
+art/blender/characters/*
+!art/blender/characters/char_body_base_male_v10.blend
 
 # Claude Code: impostazioni locali
 .claude/settings.local.json

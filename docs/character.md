@@ -379,6 +379,21 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 - **Confronti prima/dopo**: `tools/godot/action_sheet.gd` (tutti i gesti, punti d'impatto entro 2 cm), `wear_sheet.gd` (outfit, abitanti, nemici), `locomotion_sheet.gd`.
 - **Difetti noti**: `TODO.md` → «Corpo v10, seguito».
 
+## Outfit cacciatore: base da 3D Builds
+
+(2026-12-23, prova chiesta dall'utente: forma nell'artefatto 3D Builds di Claude invece di Tripo, Meshy o Blender; **forma approvata il 2026-12-23**, poi ridotta, pesata e provata nei gesti; in gioco resta l'`hunter` ridipinto) https://claude.ai/artifact/Dqp9JV3oA6cdheXx7vcqgJ
+- **Capi**: casacca di cuoio a metà coscia (chiusura diagonale, colletto alto, sprone, spacchi davanti e dietro), maniche di lana, braghe con toppe alle ginocchia, stivali alti col risvolto, guanti lunghi. Solo la base liscia: cintura, cappuccio, tracolla e borse dopo («Outfit in due tempi»). Idee da immagini di Skyrim e The Witcher, taglio nostro.
+- **Forma**: `gen_hunter.py` scrive i capi dalle misure del corpo v10 (`export_body.py` → `body.json`, `body.stl`), 3D Builds li costruisce; `ray.py` conta i punti del corpo scoperti (0 su circa 54.000 in T-pose). Dove il capo era più stretto del corpo (attacco della manica, base delle dita, punta degli stivali) si allarga il capo, non si tappa il buco. Capi e scultura in `art/wear_bases/hunter/`; script e passi, da rifare per altri outfit, in `tools/wear_3dbuilds/README.md`.
+- **Da scultura a capo da gioco**: `tools/wear_3dbuilds/run.sh`, un comando dagli STL ai candidati (i file di lavoro in `art/blender/items/wear/hunter/`, solo in locale, si rifanno così).
+  - Si tiene la superficie esterna più un piccolo risvolto; casacca + maniche 5.140 triangoli, braghe 3.206, stivali 2.498, guanti 2.500 (da circa 396.000), scarto medio 0,3–0,4 mm dalla scultura; `WEAR ok` su tutti e quattro.
+  - Ritocchi: maniche, braghe, stivali e guanti sono una metà specchiata (sparisce il dubbio sulle dita del guanto destro); 7 mm per stare nelle linee del gioco (fondo delle braghe più giù, polsino dei guanti più in là).
+  - La scultura ha **puntini affondati** di pochi mm: si chiudono prima di ridurre, o la riduzione ci ripiega sopra un triangolo. In Blender il gruppo di vertici della riduzione pesa troppo col fattore 1 (tutti i triangoli ai bordi): qui 2e-4.
+  - Pesi dalla pelle. Il **risvolto** prende quelli della superficie che ha davanti, la **gonna** quelli delle braghe che ha sotto (coi pesi del bacino la coscia la bucava); destra e sinistra si passano dopo il lembo dello spacco, non in mezzo.
+- **Provato** su 593 pose di 32 gesti (`poses.gd` + `posetest.py`): stivali e guanti mai bucati; da fermo e in camminata niente. La coscia esce dalla gonna davanti (punti delle braghe scoperti sui 1.444 coperti, posa peggiore): corsa 2%, colpi e raccolta da terra fino al 7%, da seduto 4%, schivata 20%. Le maniche bucano la casacca al massimo col piccone (46 punti, 22 mm).
+- **Attenzione**: `finish_wear.py` controlla ancora sul corpo v09, qui `WEAR` si lancia sul v10 (lo fa `run.sh`). Il `.blend` del corpo v10 è in `art/blender/characters/`, su git; gli altri suoi sorgenti (grezzo MPFB, locomozione, mappe della pelle) nella stessa cartella, solo in locale.
+- **Dove si vede**: viewer del personaggio, outfit `hunterbase` (candidati fuori da git, colori di prova).
+- **Manca**: ok a vista, UV, normal map dalla scultura, texture, accessori.
+
 ## Da sistemare
 
 - Da fermo l'attrezzo sta in orizzontale in avanti: la posa `Idle` di Quaternius tiene i pugni girati (da ricontrollare col nuovo `Idle01` del pacchetto Human). Serve una posa/animazione "fermo con attrezzo" (almeno per il braccio destro).

@@ -27,6 +27,9 @@ passo: `references/outfit-intero.md`.
 **Capo singolo** (aggiungere o rifare un capo di un outfit già fatto): `references/capo-singolo.md` (Tripo, forma messa
 sul corpo con `tripo_fit.py`), poi passi 5–8 qui sotto.
 
+**Forma disegnata in 3D Builds** (l'artefatto di Claude, senza crediti; fatta il 2026-12-23 sul cacciatore, corpo v10): al
+posto dei passi 1–4 si segue `tools/wear_3dbuilds/README.md`, che arriva fino ai candidati nel viewer; poi colore (passo 6).
+
 **Metodi vecchi** (archivio, solo se l'utente li chiede o la strada principale non va): Meshy capo per capo
 (`references/archivio/meshy.md`), TRELLIS e strato dal corpo (`archivio/strato-morbido.md`), basi da script per i
 pezzi rigidi (`archivio/pezzi-rigidi.md`), colore UltraTex (`archivio/colore-ultratex.md`), passata finale

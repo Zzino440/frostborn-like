@@ -17,7 +17,8 @@ La rarità si legge soprattutto dagli accessori: la stessa base può servire a p
 
 **Prima di partire: c'è già una base con lo stesso taglio?** In `art/wear_bases/` stanno forme di capi già sul corpo,
 ritoccate e approvate, senza colore (`warden`: giaco trapuntato lungo, guanti a polsino lungo, braghe aderenti, stivali
-alti). Se l'outfit nuovo ha quel taglio, si saltano i passi 1–4 e si parte dal colore (README della base). Proponilo
+alti; `hunter`, corpo v10: casacca a metà coscia, maniche, braghe, stivali col risvolto, guanti lunghi). Se l'outfit nuovo
+ha quel taglio, si saltano i passi 1–4 e si parte dal colore (README della base). Proponilo
 all'utente col risparmio: niente viste, forma Tripo né ritocchi.
 
 ## 1. Viste dell'outfit (Klein, gratis)

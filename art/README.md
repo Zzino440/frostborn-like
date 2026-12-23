@@ -7,7 +7,7 @@ frostborn-like/            ← è la radice del progetto Godot (res://)
 ├─ art/                    sorgenti di lavoro, NON importate da Godot (.gdignore)
 │  ├─ _inbox/              candidati da revisionare (si svuota dopo la scelta)
 │  ├─ concept/             immagini di riferimento approvate (input per il 3D)
-│  └─ blender/             file .blend sorgente (SOLO in locale, fuori da git: fare backup)
+│  └─ blender/             file .blend sorgente (solo in locale, fuori da git: fare backup; su git solo il corpo in uso)
 ├─ assets/                 file finali usati dal gioco (importati da Godot)
 └─ comfy/                  workflow ComfyUI e output grezzi (.gdignore)
 ```
@@ -42,8 +42,9 @@ Esempi: `tool_pickaxe_base_concept_v01.png`, `tool_pickaxe_iron_model_v01.glb`, 
 ## Cosa va su git
 
 - **Su git (binari in LFS)**: concept approvati in `art/concept/` e tutto `assets/` (`.glb`, texture, icone) — solo versioni approvate.
-- **Basi dei capi** in `art/wear_bases/<base>/` (su git, LFS): forma approvata dei capi di un outfit, senza colore, sul corpo attuale, da ricolorare per outfit nuovi con lo stesso taglio (README nella cartella). Solo i `.glb`, il `.blend` resta in locale.
+- **Basi dei capi** in `art/wear_bases/<base>/` (su git, LFS): forma approvata dei capi di un outfit, senza colore, sul corpo attuale, da ricolorare per outfit nuovi con lo stesso taglio (README nella cartella). I `.glb` e, se la forma viene da 3D Builds, la scultura in `sculpt/`; il `.blend` resta in locale.
 - **Solo in locale**: `art/blender/` e ogni `.blend`, `comfy/output/` (output grezzi ComfyUI e TRELLIS.2). Pesanti e salvati spesso: in LFS consumerebbero lo spazio gratuito a ogni salvataggio. Vanno coperti con un backup esterno (cartella sincronizzata o disco).
+- **Eccezione: il `.blend` del corpo in uso** (`art/blender/characters/char_body_base_male_v10.blend`, 22 MB), su git per scelta dell'utente del 2026-12-23: serve a ogni vestito nuovo. Si aggiorna solo quando cambia il corpo, col nome nuovo anche in `.gitignore`. Dentro ci sono il manichino e tre clip del pacchetto Human comprato: va bene finché la repo è privata, prima di aprirla va tolto.
 - Spazio LFS usato: GitHub → Settings → Billing and licensing → Usage.
 
 ## Ambiente installato
