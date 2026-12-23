@@ -2,6 +2,8 @@
 
 Le prove su `huscarl` e `seidr` riguardano outfit archiviati il 2026-12-16 (corpo v07, `data/_archivio/wear/`); i percorsi in `art/_inbox/` citati qui non esistono più (inbox vuota).
 
+> Script e riferimenti dei metodi vecchi (`tools/_archivio/`, `references/archivio/`, `tools/blender/meshy_outfit.py`, UltraTex) eliminati il 2026-12-23: dove sono citati qui sotto è storia, i file si ritrovano in git al commit `ac24ba46`.
+
 Iniziato il 2026-12-13. Abbonamento Pro dell'utente, server MCP remoto `meshy` in `.mcp.json` (login con `/mcp`). Voci aperte in `TODO.md` → «Urgente»; standard attuale dei capi in `docs/character.md` → «Standard dei capi».
 
 **Obiettivo**: usare tutto quello che Meshy dà di più, senza che i passi del flusso attuale lo peggiorino.

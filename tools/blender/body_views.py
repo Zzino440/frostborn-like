@@ -5,7 +5,7 @@ allunga la figura. Grigio Workbench, fondo chiaro, ortografica: 1 px = misura no
   blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/body_views.py -- <cartella> [--no-arms]
 
 --legs: inquadratura ravvicinata delle gambe (stivali: 0,7 m invece di 2,2), solo stinchi e piedi (taglio poco sopra la cima degli stivali: con la coscia Klein allunga gli stivali o aggiunge ginocchiere); scrive body_*_legs.png e
-        body_views.txt con la sua scala (polsi px 0 1024: niente mani da togliere in clean_views.py).
+        body_views.txt con la sua scala (polsi px 0 1024: niente mani da togliere).
 --head: solo la testa (copricapi: 0,42 m, centro a 1,6225 m come l'elmo huscarl), scrive head_*.png e head_views.txt.
 --no-arms: senza braccia e mani (vista di lato: con la posa a T Klein gira il braccio verso la camera in un braccio
            teso in avanti). Esce come body_side_noarms.png (e _front/_back, che non servono).

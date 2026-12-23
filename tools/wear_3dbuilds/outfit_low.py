@@ -205,7 +205,7 @@ if __name__=="__main__":
         co,f=arrays(me); e,k=edges_of(f); t=co[f]; l=np.stack([np.linalg.norm(t[:,i]-t[:,(i+1)%3],axis=1) for i in range(3)],1); ar=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)/2
         print("LOW %s: %d triangoli, bordi %d, >2 facce %d, a lama %d, %.0f s"%(n,len(f),(k==1).sum(),(k>2).sum(),(ar/(l.max(1)**2)<.05).sum(),time.time()-t0))
     for o in SC.values(): bpy.data.objects.remove(o)
-    for n in PZ:                                                            # spigoli vivi: pochi sui pezzi grandi, che si muovono; tutti quelli veri su quelli piccoli
-        o=bpy.data.objects[n+"_low"]; bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.shade_smooth_by_angle(angle=math.radians(50 if "kind" in PZ[n] else 75))
+    for n in PZ:                                                            # spigoli vivi solo sui pezzi piccoli: i grandi sono morbidi, il rilievo glielo dà la normal map
+        o=bpy.data.objects[n+"_low"]; bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.shade_smooth_by_angle(angle=math.radians(50)) if "kind" in PZ[n] else o.data.shade_smooth()
     for i,(it,x) in enumerate(O.ITEMS.items()): print("ITEM %s: %d triangoli (guida %d)"%(it,sum(len(arrays(bpy.data.objects[n+"_low"].data)[1]) for n in x["pieces"] if n+"_low" in bpy.data.objects),x["guide"]))
     bpy.ops.wm.save_as_mainfile(filepath=path); print("OUTFIT %.0f s"%(time.time()-t0))

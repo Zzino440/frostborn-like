@@ -1,4 +1,4 @@
-# Alternativa con crediti: outfit intero da Tripo o Meshy, i comandi passo per passo
+# Alternativa con crediti: outfit intero da Tripo, i comandi passo per passo
 
 Dal 2026-12-23 la strada principale è un'altra: base e outfit da 3D Builds, senza crediti (`3dbuilds.md`, scelta
 dell'utente). Questa si usa per pezzi più decorati o se l'utente la chiede. Una sola generazione 3D dà tutti i capi, coerenti
@@ -7,7 +7,7 @@ tra loro e già in pezzi; dal 2026-12-16 genera la sola base, gli accessori si a
 | Passo | Cosa | Scelta da chiedere all'utente |
 |---|---|---|
 | 1 | viste dell'outfit e dei capi da soli (Klein, gratis), controllo delle misure (`view_check.py`) | correggere le viste o annotare per il passo 4 |
-| 2 | forma 3D dell'outfit intero, già in pezzi | **Tripo** (consigliato) o Meshy; crediti |
+| 2 | forma 3D dell'outfit intero, già in pezzi | **Tripo**; crediti |
 | 3 | sul corpo e diviso nei 5 capi (`tripo_outfit.py`, gratis) | — |
 | 4 | ritocchi di forma capo per capo (Blender dell'utente, MCP) | ogni modifica di forma |
 | 5 | nel gioco senza colore (`export_wear` → `finish_wear.py`) | — |
@@ -26,14 +26,14 @@ per Blender.
 
 > **Corpo v09.** Questi script lavorano ancora sul v09 (`char_body_base_male_v09.blend`, mesh `char_body_base_male_v09_game`),
 > mentre in gioco c'è il v10 e `finish_wear.py` controlla su quello: prima del prossimo outfit vanno portati sul v10. Viste base
-> tarate su Klein in `art/blender/characters/body_views_v09/` (copiate in ComfyUI come `v09_*.png`): `warp_upper.py` non
-> serve più. Linee delle giunture ricalcolate sul v09 (`wear_rules.py`) e `SKIN_OUT` verificata col `runekeeper`; il resto dei
+> tarate su Klein in `art/blender/characters/body_views_v09/` (copiate in ComfyUI come `v09_*.png`).
+> Linee delle giunture ricalcolate sul v09 (`wear_rules.py`) e `SKIN_OUT` verificata col `runekeeper`; il resto dei
 > controlli da ritarare è in `TODO.md` → «Urgente». Le quote nei diari dei capi (`seidr`, `raider`, tabella del passo 4) sono
 > del v07: in dubbio valgono le linee stampate da `wear_check.py` (`LINES`).
 
 **Regola: outfit in due tempi** (decisa dall'utente il 2026-12-16, dopo il `raider`: generati tutti insieme, cintura, cinghie, polsini e spallaccio si fondevano nella stoffa, storti e di spessore irregolare, e sembravano «andare per i fatti loro»). Dal prossimo outfit:
 1. **Concept intero** con tutti i pezzi (l'aspetto si decide subito), poi con Klein Edit due viste: **base** (capi semplici e continui, senza accessori) e **accessori**.
-2. **Forma 3D della sola base** (Tripo/Meshy), sul corpo, nei 5 capi, `finish_wear.py`.
+2. **Forma 3D della sola base** (Tripo), sul corpo, nei 5 capi, `finish_wear.py`.
 3. **Accessori come pezzi separati sopra la base** (cosa rende unico l'outfit): rigidi su un osso (spallaccio, fibbia, bande dell'elmo, come bracciale, schiniere e ginocchiera del `runekeeper`, fatti da script in Blender attorno a un osso: «Pezzo rigido semplice senza generazione» nei Problemi noti), morbidi appoggiati sulla superficie del capo coi pesi presi dal capo (cinghie, cintura: provarli in corsa). Ogni accessorio **appartiene a un capo** (es. la cintura al corpetto): slot e `.tres` restano quelli.
 4. **Texture alla fine, una per capo** con gli accessori dentro (un materiale per capo: niente chiamate di disegno in più sul telefono).
 La rarità si legge soprattutto dagli accessori: la stessa base può servire a più outfit. Il `raider` resta fatto tutto insieme.
@@ -50,6 +50,16 @@ Sul render del corpo (`tools/blender/body_views.py`, scrive anche `body_views.tx
 - **davanti** = concept approvato col corpo tolto;
 - **dietro** = vestito col prompt di `edit_dress_back`;
 - poi `edit_ghost` su tutte e due: corpo, viso e mani tolti, cappuccio vuoto (se no Tripo genera una testa).
+- **Prompt** (Klein Edit, una vista per volta). Vestire: «Put on this grey mannequin, as if it were a clothing layer painted
+  directly onto the existing figure, <capi>. The mannequin must not move or change at all: the head stays exactly where it is
+  with the same size, the arms stay exactly at the same height and length, the hands, legs and feet stay exactly in the same
+  place, the whole figure keeps the same height and fills the frame exactly as now. Same orthographic view, same lighting, same
+  plain light grey background.» Togliere il corpo (`edit_ghost`): «Remove the grey mannequin completely: erase the bald grey
+  head, the neck, both grey hands and both grey legs and feet, and fill those areas with the same plain light grey as the rest of
+  the background. Keep only the armor, worn by an invisible mannequin so it keeps its full 3D volume. Keep everything else
+  exactly the same: same armor pieces, same shape, size and position, same sleeves, same colors, same lighting, same
+  orthographic view and same plain light grey background.» Corti e in positivo: ogni divieto («no belt») fa comparire proprio
+  quella cosa. Se la figura si sposta, prima un altro seed, poi un altro prompt.
 - **Dietro, posa e pezzi da un lato** (`raider`): senza la posa scritta in testa al prompt Klein abbassa le braccia
   (2 seed su 2) e copia lo spallaccio su tutte e due le spalle. Apri con «seen from behind in a T pose, with both arms
   stretched straight out horizontally… never lowered» e di' quale lato dell'immagine **non** ha il pezzo. Controlla che i
@@ -72,7 +82,7 @@ Sul render del corpo (`tools/blender/body_views.py`, scrive anche `body_views.tx
 - **Controlla il contorno del corpo sulle viste** (`python tools/views/outline.py body_front.png <vista> <out>`).
   Sul corpo v09 testa e spalle restano a misura (prova Klein del 2026-12-16, 4 viste del runekeeper sulle viste base v09 (`art/blender/characters/body_views_v09/prova_klein/`)): testa dentro l'elmo, spalle sotto gli spallacci, maniche +1..3 cm sopra e
   −3 cm sotto il braccio, suola −3..4 cm; i gambali degli stivali sono larghi 2–4 cm per lato e a volte spostati in fuori
-  di ~2 cm (si corregge nel fit). Sul v07 Klein alzava testa e spalle e serviva `warp_upper.py` (ora in `tools/_archivio/views/`).
+  di ~2 cm (si corregge nel fit).
 - **Viste senza corpo, passi fissi** (`raider`, approvate dall'utente il 2026-12-15; comandi esatti in
   `art/blender/items/wear/raider/.../dress_back.txt` una volta archiviate):
   1. `tools/views/erase_forearm.py` (avambracci, collo, monconi) sul ghost di Klein davanti e sulla vista col corpo dietro,
@@ -130,18 +140,6 @@ le parti di Meshy), 28.734 triangoli, niente quad; `tripo_outfit.py` lo legge co
 - L'export di Tripo può restare in coda da 15 minuti a oltre un'ora e poi scadere (`expire` dopo 30 min): oltre 20
   minuti annulla e rilancia, o esporta dalla web app. I modelli fatti via MCP possono non comparire nella web app.
 
-**Meshy** (alternativa, provata sul `raider` il 2026-12-15 dalla web app: Meshy 7.5, multi-vista davanti + dietro,
-Ultra 2K, low-poly «meno facce», Dividi, senza texture né posa, ~45 crediti). Escono 3 modelli (via MCP `list_tasks`,
-stesso nome): intero alto (~1,8 M tris), **diviso** in 4 parti (testa; torso con spallaccio, cintura, corda e fazzoletto;
-braccia = maniche + guanti; gambe = braghe + stivali; più un bottoncino) e **low-poly** (10.082 tris, un solido unico,
-UV e normal map 2048 cotta dall'alto: con la normal map regge quasi tutto il dettaglio delle lamelle e dei rivetti; la
-sua anteprima su Meshy è quella dell'alto, non fidarti). Download gratis col piano Pro. Diversamente da Tripo **ogni
-parte è un solido chiuso** (nessuno strato sotto, niente isole separate): la divisione per isole di `tripo_outfit.py`
-non serve, va fatta per parte del corpo (etichette prese dal diviso). Dove la vista senza corpo ha un vuoto (nuca tra
-calotta e fazzoletto, mento dentro la calotta) Meshy lo riempie con una specie di cuffia: va tagliata. Se si prova, il
-passo 3 va adattato (`tripo_outfit.py` legge l'FBX di Tripo girato di -90° su Z) e l'esito si scrive qui. Esperienza Meshy sui capi
-singoli: `archivio/meshy.md`.
-
 ## 3. Sul corpo e diviso nei 5 capi (headless, ~1 min, gratis)
 
 ```
@@ -168,17 +166,6 @@ capo sbagliato si sposta a mano via MCP. Dal `raider` (2026-12-15): braghe solo 
 ginocchio (camicia sotto il corpetto, cintura e corda finivano nelle braghe), pezzi sopra il collo lontani dal centro
 (rivetti dello spallaccio) nel torso, e stivali con la suola sulla pianta del piede (`SNAP feet in altezza`: sul
 `raider` Tripo aveva le gambe 8 cm più lunghe e gli stivali sotto il pavimento; dopo, cima a 0,449–0,452).
-
-**Da Meshy** (`raider`, 2026-12-15): `tools/blender/meshy_outfit.py -- <low.glb> <split.glb> <ghost_front> <ghost_side>
-<body_views.txt> <out_dir>` (stesso blend del corpo) → `meshy_outfit_groups.blend` con gli stessi nomi `tripo_<capo>`
-più `tripo_fill`. Ogni faccia della low-poly prende la parte del diviso più vicina; braccia tagliate all'inizio del
-polsino e gambe alla cima degli stivali **misurati sulla versione alta** (salto del raggio, righe `PROFILE`: sul
-`raider` polsini a 0,527/0,537, cioè 1–2 cm prima della regola, stivali a 0,436); tra fine della manica corta e polsino
-Meshy riempie l'avambraccio scoperto (`tripo_fill`, da togliere). Il corpo esce dal capo di 1–2 cm su circa un quinto
-della pelle (alta e low-poly uguali: Meshy non conosce lo spessore del corpo), ma busto, braccio, cosce e stinchi li
-nascondono i capi (`hides`): giudica il render con il solo corpo visibile nel gioco (testa, avambracci). Il fazzoletto
-il diviso lo mette metà nella testa (dietro) e metà nel torso (davanti): essendo fuso sulla superficie, staccarlo
-lascia un buco sotto.
 
 ## 4. Ritocchi di forma, capo per capo (Blender dell'utente, via MCP)
 
@@ -263,8 +250,6 @@ grant + PUT, `skip_normalization`, gratis), `tripo_texture_model` con le viste d
 `original_image`; `tripo_generate_pbr`; `tripo_export_model` GLB 2048. Le immagini devono essere nette e del capo solo:
 sul set intero (tunica ~250 px su 1024) le texture uscivano sfocate.
 
-Vecchia strada, in locale: `archivio/colore-ultratex.md` (capi `base` e `huscarl`, script in `tools/_archivio/`).
-
 **Tripo dà un atlante solo per tutto il set** (`raider`, 2026-12-15: 1 materiale, texture 2048 condivisa dai 5 capi, nomi dei capi persi in `Mesh_0..4`): `tripo_uv_transfer.py` (TN di `seidr`, `raider` e `runekeeper`) sul glb di `export_wear` di ogni capo, poi **`tools/blender/tripo_atlas_split.py <capo_col.glb> <out.glb> --size 1024 --maps <cartella>`** (UV del capo reimpacchettate, albedo cotta dall'atlante, un materiale per capo, solo colore; con `--maps` anche normal, ruvidità/metallo di Tripo e occlusione sulle stesse UV, per la rifinitura sotto); la qualità: a 512 lamelle, corda e lacci si impastano, 1024 sì (scelta dell'utente: texture 1024 anche per i non comuni, `wear_rules.py`). Poi `tripo_set_fix_covered.py` (TN di `seidr`, `raider` e `runekeeper`; LAYER e GROW_FROM con `coat`, `cap`, `gloves`) su un set unito dei capi già divisi (identità al posto del json); **la manica del corpetto sotto il polsino va tenuta com'è** (la tinta dominante era il cuoio: sbagliata per la lana), si usa solo l'albedo delle braghe. Poi la **rifinitura** (sotto) al posto del PBR nostro (la v01 del raider, con `wear_zone_pbr.py --dark` e `--normal-from-color`, era slavata e piatta).
 
 **Parte coperta col colore giusto** (dopo A, **sempre, prima del PBR**): Tripo colora il set come lo vede indossato,
@@ -313,7 +298,7 @@ metà dei guanti sì, bande del casco no; il ferro vero va indicato a mano, da f
   e allarga il colore fuori dall'isola. Tripo aveva anche dipinto dei tratti neri dentro le isole del giaco: tolti a parte
   (pixel sotto metà della luminosità mediana del capo, colore dal blu normale vicino, senza argento né nero).
 
-**PBR nostro** (vecchia strada, se non ci sono le mappe di Tripo; gratis, dopo A, o dopo B se il PBR di Tripo non convince), capo per capo:
+**PBR nostro** (se non ci sono le mappe di Tripo; gratis, dopo A, o dopo B se il PBR di Tripo non convince), capo per capo:
 ```
 python -I tools/wear_zone_pbr.py <albedo del capo> <prefisso> [--base-leather]   # stivali e bracciali: --base-leather
 <B> --background --factory-startup --python tools/blender/ultratex_apply_color.py -- <set.glb> <oggetto> \

@@ -2,6 +2,8 @@
 
 Decisioni prese il 2026-12-08. Valgono per il PG e, più avanti, per gli NPC umani.
 
+> Script e riferimenti dei metodi vecchi (`tools/_archivio/`, `references/archivio/`, `tools/blender/meshy_outfit.py`, UltraTex) eliminati il 2026-12-23: dove sono citati qui sotto è storia, i file si ritrovano in git al commit `ac24ba46`.
+
 ## Decisioni
 
 - **Due corpi**: uomo subito, donna in futuro. Tutto (slot, dati, nomi) prevede già i due corpi, anche finché ne esiste uno solo.

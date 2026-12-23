@@ -1,6 +1,6 @@
-"""Atlante di ciuffi di pelo per le carte dei capi di pelliccia (collo di pelliccia: tools/blender/make_collar.py --tufts).
+"""Atlante di ciuffi di pelo per le carte dei capi di pelliccia (skill asset-outfit → references/3dbuilds.md → «Pelliccia»).
 
-    blender.exe --background --factory-startup --python tools/blender/make_fur_tufts.py -- <out.png>
+    blender.exe --background --factory-startup --python tools/wear_3dbuilds/make_fur_tufts.py -- <out.png>
 
 4 ciuffi affiancati (1024×512 RGBA, radice in alto) fatti con veri peli: curve sottili raccolte in 2-4 sotto-ciocche
 che si assottigliano verso la punta, qualche pelo sparso più lungo, radici sottili e a quote diverse (il bordo in alto

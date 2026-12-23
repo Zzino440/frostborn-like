@@ -87,6 +87,8 @@ armi sono oggetti a parte.
 | `paint` | colore, ORM e normal | le immagini in `tex/`, in piano (passo 5) | 1024, circa 7 MB in tutto |
 | `export` | `.glb`, taglio alle giunture, `WEAR` sul v10, candidati nel viewer | `WEAR ok` su ogni capo; avvisi `!` col numero | `WEAR ok` su 5, torso 6.572 dopo il taglio (+31%) |
 
+- **Rifatto da zero il 2026-12-23**: 6 min 40 s, capi uguali agli approvati (4 su 5 identici anche nelle texture). I pezzi grandi sono
+  tutti morbidi: spigoli vivi solo sui piccoli (`outfit_low.py`), sennò corpetto e stivali cambiano aspetto.
 - I triangoli oltre la guida si dicono all'utente col numero: la scelta è sua. Per scendere: `tris` del pezzo, o meno scaglie.
 - La prova dei gesti resta leggera (richiesta dell'utente): si guarda la tavola, non si inseguono i millimetri.
 - Cambiato qualcosa si riparte dal suo passo, non dall'inizio. I passi lunghi in background, e cose indipendenti insieme (il colore di
@@ -140,6 +142,10 @@ Dalla base: casacca, maniche, braghe con toppe, stivali e guanti sono in `art/we
 `paint_hunter.py`. In coda a `gen_hunter.py` ci sono anche una cintura con coda annodata e un cappuccio più semplice, disegnati e
 mai approvati.
 
+**Togliere pezzi** (provato il 2026-12-23 fino alla prova nei gesti: outfit senza cappuccio, tracolla, borse e ginocchiere): via la voce da
+`PIECES`, da `ITEMS` e da ogni `on`/`under`; le righe di `TEST` rimaste senza pezzi si saltano da sole. Le fibbie sono tutte in
+`buckles`: tolta la tracolla, si toglie anche la sua (blocco METALLO, o `where` della ricetta), sennò resta a mezz'aria sul petto.
+
 **Portarne uno in un altro outfit:**
 1. **Forma**: si tiene (o si copia) il suo blocco nel generatore nuovo. Se il capo sotto è più spesso o più stretto si cambia ciò
    a cui il pezzo si appoggia (sezione, `WAIST`, `STRAP`), non il pezzo. Senza rigenerarlo, solo se quello che ha sotto è
@@ -157,6 +163,17 @@ wr("low.json",[q for q in rd(DST,"low.json") if q["piece"] not in PIECES]+[q for
 wr("lines.json",{**rd(DST,"lines.json"),**{k:v for k,v in rd(SRC,"lines.json").items() if k in LINES}})
 E
 ```
+
+### Pelliccia: guscio e carte di ciuffi (fatta su un collo, 2026-12-11; mai su un capo da 3D Builds)
+
+1. Atlante di 4 ciuffi da veri peli, 1024×512 con trasparenza, radice in alto: `blender.exe --background --factory-startup --python
+   tools/wear_3dbuilds/make_fur_tufts.py -- <atlante.png>` (toni in `RAMP` e `TONES`). Resta PNG: il JPEG perde la trasparenza.
+2. Guscio liscio sotto, del tono medio del pelo; sopra file di carte strette coi ciuffi, ruotate a caso di ±18°, l'ultima fila che
+   ricade sul capo. Carte con pesi e normali del guscio, alpha a ritaglio, due lati.
+3. Punte poco più scure del pelo: punte e guscio scuri in Godot sembrano scaglie con buchi neri. Si giudica solo nel viewer.
+4. Una texture di pelo tileabile sul guscio è stata scartata dall'utente («per niente naturale»); TRELLIS non regge i ciuffi.
+
+Le carte del collo le faceva `make_collar.py`: in git, commit `ac24ba46`, `tools/_archivio/blender/`.
 
 ## Problemi noti
 

@@ -1,6 +1,6 @@
 ---
 name: asset-outfit
-description: Crea i vestiti e le armature del PG fino al gioco. Strada principale, senza crediti - una base liscia (già fatta in art/wear_bases/ o nuova), poi l'outfit disegnato sopra la base in 3D Builds riusando i pezzi già fatti (cinture, borse, fibbie, scaglie, bracciali, ginocchiere, cappucci), forma approvata sull'artefatto, un comando per riduzione, UV, colore PBR dipinto, pesi e prova nei gesti (outfit.sh, WEAR ok), ok nel viewer, nel gioco con finish_wear.py (CHECK ok), icone. Alternative a crediti, per pezzi più decorati o se le chiede l'utente - outfit intero o capo singolo con Tripo o Meshy. Usala ogni volta che si parla di modellare un vestito o un outfit, "nuovo outfit", "facciamo una base", "outfit sopra la base", "riusa la cintura di", "3D Builds", "facciamo il 3D dell'outfit", "passiamo al 3D dei capi", "fai il 3D della tunica", "rifai il capo", "il capo è brutto/bucato/storto", "la pelle esce dal capo", "il vestito si buca nella corsa", "colora l'outfit", "texture dei capi", "PBR", "fallo con Tripo", "fallo con Meshy", "elmo", "cappuccio", "stivali", anche senza nominare la skill. Vale anche per le viste di un capo singolo. Per il concept (outfit intero o capo singolo) usa asset-concept; per armi, attrezzi e oggetti rigidi asset-3d; per l'icona asset-icon.
+description: Crea i vestiti e le armature del PG fino al gioco. Strada principale, senza crediti - una base liscia (già fatta in art/wear_bases/ o nuova), poi l'outfit disegnato sopra la base in 3D Builds riusando i pezzi già fatti (cinture, borse, fibbie, scaglie, bracciali, ginocchiere, cappucci), forma approvata sull'artefatto, un comando per riduzione, UV, colore PBR dipinto, pesi e prova nei gesti (outfit.sh, WEAR ok), ok nel viewer, nel gioco con finish_wear.py (CHECK ok), icone. Alternative a crediti, per pezzi più decorati o se le chiede l'utente - outfit intero o capo singolo con Tripo. Usala ogni volta che si parla di modellare un vestito o un outfit, "nuovo outfit", "facciamo una base", "outfit sopra la base", "riusa la cintura di", "3D Builds", "facciamo il 3D dell'outfit", "passiamo al 3D dei capi", "fai il 3D della tunica", "rifai il capo", "il capo è brutto/bucato/storto", "la pelle esce dal capo", "il vestito si buca nella corsa", "colora l'outfit", "texture dei capi", "PBR", "fallo con Tripo", "elmo", "cappuccio", "stivali", anche senza nominare la skill. Vale anche per le viste di un capo singolo. Per il concept (outfit intero o capo singolo) usa asset-concept; per armi, attrezzi e oggetti rigidi asset-3d; per l'icona asset-icon.
 ---
 
 # asset-outfit
@@ -27,15 +27,12 @@ script: `tools/wear_3dbuilds/README.md`.
 
 **Alternative con crediti**, per pezzi più decorati o se le chiede l'utente; hanno i loro passi per viste, forma e colore, poi
 «Finitura» e passi 7–8 qui sotto:
-- outfit intero in un colpo, dalle viste di Klein a Tripo o Meshy: `references/outfit-intero.md`;
+- outfit intero in un colpo, dalle viste di Klein a Tripo: `references/outfit-intero.md`;
 - un capo solo con Tripo: `references/capo-singolo.md`.
 
-**Metodi vecchi** (archivio, solo se l'utente li chiede o le altre strade non vanno): Meshy capo per capo
-(`references/archivio/meshy.md`), TRELLIS e strato dal corpo (`archivio/strato-morbido.md`), basi da script per i
-pezzi rigidi (`archivio/pezzi-rigidi.md`), colore UltraTex (`archivio/colore-ultratex.md`), passata finale
-(`archivio/passata-finale.md`), problemi di quei metodi (`archivio/problemi-noti.md`). Ci sono fatti i capi `base`,
-`huscarl` e il cappuccio `berserker`: per ritoccare quei capi si guarda lì. I loro script sono in `tools/_archivio/` (i percorsi
-in `references/archivio/` puntano lì): non usarli senza riportarli e ritararli.
+I metodi vecchi (Meshy per i vestiti, TRELLIS, basi da script, UltraTex, passata finale) sono stati eliminati il 2026-12-23
+(scelta dell'utente): non si riprendono. In caso di bisogno stanno in git, commit `ac24ba46`, `tools/_archivio/` e
+`references/archivio/`.
 
 Comandi: Blender `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe"` (`<B>`); Godot
 `"Z:\Zzino\Programs\Game Dev\Godot_v4.7.2-stable_win64.exe\Godot_Game_Engine_4.7.2_console.exe"` (`<G>`), con la finestra
@@ -51,8 +48,8 @@ sempre `tools/godot/godot_bg.sh` al suo posto. Percorsi assoluti `Z:/...` per i 
 Con `AskUserQuestion`, consiglio in prima posizione col motivo, decide l'utente:
 - **Forma e aspetto**: gli ok della tabella sopra, uno alla volta e su qualcosa da guardare. Ogni altra modifica di forma si dice
   (cosa, dove, quanti cm) e si fa solo col suo ok.
-- **Crediti** (Tripo, Meshy): prima di ogni operazione a pagamento, con saldo (Meshy `get_balance`; Tripo: costi in
-  `credit-rules.md` di `github.com/Tripo-Developer/Tripo-Studio-MCP`) e costo. Mai rigenerare senza aver capito cosa
+- **Crediti** (Tripo): prima di ogni operazione a pagamento, con saldo e costo (costi in
+  `credit-rules.md` di `github.com/Tripo-Developer/Tripo-Studio-MCP`). Mai rigenerare senza aver capito cosa
   non andava: input controllati prima.
 
 ## Regole che valgono per ogni capo
@@ -77,7 +74,7 @@ Con `AskUserQuestion`, consiglio in prima posizione col motivo, decide l'utente:
   l'aspetto lo chiede (torso `huscarl` v07 9.797, tenuto dall'utente): dillo col numero, non ridurre senza ok.
 - **Texture**: comuni 512, non comuni e oltre 1024 (non comuni: scelta dell'utente 2026-12-15) (colore, ORM, normal). Un materiale per capo.
 - **Correzioni di forma**: con 3D Builds nel generatore, poi di nuovo sull'artefatto (un ritocco sul capo ridotto si perde al
-  giro dopo). Con Tripo e Meshy dal vivo, non script alla cieca: polsini, orli, colli, punte, buchi e pesi si correggono nel
+  giro dopo). Con Tripo dal vivo, non script alla cieca: polsini, orli, colli, punte, buchi e pesi si correggono nel
   Blender dell'utente via MCP (`execute_blender_code`, `look` a riposo e in pose piegate); solo quello che regge si
   porta in uno script. Serve Blender aperto con l'addon (`get_addon_status`; se non risponde chiedilo). Prima di aprire
   un file guarda che quello aperto sia salvato (`bpy.data.is_dirty`).
@@ -86,6 +83,12 @@ Con `AskUserQuestion`, consiglio in prima posizione col motivo, decide l'utente:
   azioni del file (`Run01_naturale`, `Walk01_naturale`, `Idle01`: ossa in quaternioni, non cambiare `rotation_mode`).
 - **Ritocco a mano dell'utente** (facoltativo): pesi (Weight Paint in posa), piccole pulizie della mesh, macchie del
   colore (Texture Paint). È l'ultimo giro su quel candidato: rilanciare il passo che l'ha prodotto lo perde.
+- **Pezzo rigido ad anello attorno a un arto** (polsino, gambale): ogni punto ad almeno 1 cm (`ARMOR_CLEAR`) dalla pelle nella sua
+  direzione; un'ellisse grande come la sezione lascia uscire la pelle sulle diagonali. Profilo levigato lungo l'osso, tutti i
+  vertici su un osso solo.
+- **Stivali**: gambale rigido sullo stinco; caviglia sfumata dal piede allo stinco da 1,2 cm sotto la caviglia per 15 cm davanti e
+  6 dietro; metà del peso di `B-toe` a `B-foot`. Coi pesi della pelle la caviglia si accartoccia in corsa.
+- **Colori dei vertici**: nel `.glb` moltiplicano il colore anche in gioco. Si tolgono prima dell'export.
 - **I capi approvati restano approvati**: regole nuove valgono per i capi nuovi.
 - Se un passo non funziona, non aggirarlo in silenzio: correggi script e skill nella stessa chat (`CLAUDE.md`).
 
@@ -120,6 +123,10 @@ art/blender/characters/char_body_base_male_v10.blend --python tools/blender/wear
 
 Poi l'utente ricarica il progetto in Godot.
 
+Trappole di Godot: un `.import` copiato senza `path`/`dest_files` dà «Failed loading resource» (si cancella con i suoi file in
+`.godot/imported/` e lo rifà `--import`); «material is null» cambiando un capo già addosso è del cambio capo, non del modello;
+un `.tres` nuovo senza la riga `wear_male` non mostra il capo.
+
 ## 7. Prova in Godot
 
 ```
@@ -136,7 +143,7 @@ Mostra gli screenshot accanto al riferimento, poi prova l'utente: viewer (F6), s
 ## 8. Approvazione, icone, documenti (solo con ok esplicito)
 
 Ok solo con `WEAR ok` e `CHECK ok` sul file finale. Poi `asset-approve` (parte «Modelli 3D»), con queste differenze:
-- il file è già al suo posto. `.txt` accanto: origine (generatore e artefatto 3D Builds, o task Tripo/Meshy e crediti), comandi
+- il file è già al suo posto. `.txt` accanto: origine (generatore e artefatto 3D Builds, o task Tripo e crediti), comandi
   coi parametri, ritocchi di forma fatti, colore e PBR usati, risultato (tris, texture, KB, hides), riga `WEAR`, differenze dal
   riferimento rimaste;
 - capi, sculture e pezzi nuovi in `art/wear_bases/<base>/<outfit>/` (3D Builds); con Tripo, in `art/blender/items/wear/<outfit>/`

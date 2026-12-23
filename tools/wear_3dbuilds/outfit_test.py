@@ -9,7 +9,7 @@ def merged(parts,names):
     names=[n for n in names if n in parts]; k=np.cumsum([0]+[len(parts[n].co) for n in names]); return Part("+".join(names),np.concatenate([parts[n].co for n in names]),np.concatenate([parts[n].f+k[i] for i,n in enumerate(names)]),np.concatenate([parts[n].W for n in names]))
 bpy.ops.wm.open_mainfile(filepath=os.path.join(OUT,"work.blend"))
 P={n:wear_part(bpy.data.objects[n+"_low"]) for n in O.PIECES}; col={n:tuple(bpy.data.objects[n+"_low"].color) for n in O.PIECES}; body=body_parts(); P.update(body)
-worst={g:(-1,None) for g in SHOW}; pairs=[(merged(P,i),merged(P,o),far,reach,name) for name,i,o,far,reach in O.TEST]; cov=[covered(i,o,far) for i,o,far,_,_ in pairs]
+worst={g:(-1,None) for g in SHOW}; pairs=[(merged(P,i),merged(P,o),far,reach,name) for name,i,o,far,reach in O.TEST if any(n in P for n in i) and any(n in P for n in o)]; cov=[covered(i,o,far) for i,o,far,_,_ in pairs]
 for g in SHOW:
     ks=[k for k,(n,_) in enumerate(POSES) if n==g]; ks=ks[::max(1,len(ks)//8)]; tot={}
     for k in ks:

@@ -1,7 +1,6 @@
 """Numeri comuni dei capi, in un posto solo (docs/character.md → «Standard dei capi»).
 Li leggono split_wear.py, i controlli (wear_lengths.py, wear_check.py) e la skill asset-outfit.
 Per cambiare uno standard si cambia il numero qui: niente numeri uguali copiati negli script.
-(Le basi «base + ricetta» che li leggevano, gauntlet_base.py e wear_recipes/, sono in tools/_archivio/blender/.)
 
     NS = {"__name__": "wear_rules"}; exec(open(".../tools/blender/wear_rules.py", encoding="utf-8").read(), NS)
 """
@@ -23,7 +22,7 @@ GLOVE_START = 0.002   # i guanti delle basi partono 2 mm oltre la linea dei guan
 UNDER = 0.004         # strato sotto dei capi a pezzi rigidi (sottoguanto, calza sotto le piastre)
 ARMOR_CLEAR = 0.010   # pezzi rigidi attorno a un arto (polsino, gambale): minimo dalla pelle in ogni direzione.
                       # Armature più larghe o più aderenti: si cambia qui. Oggi lo seguono gli anelli (polsino e i pezzi
-                      # sopra); campana e piastre delle dita no (skill asset-outfit → references/archivio/pezzi-rigidi.md)
+                      # sopra); campana e piastre delle dita no (skill asset-outfit → «Regole»)
 
 # --- Guida dei triangoli per slot (non un tetto: fino a ~20% in più se l'aspetto lo chiede, dicendolo) ---
 TRIS = {"chest": 5000, "legs": 3000, "feet": 2500, "hands": 2500, "head": 2500}
