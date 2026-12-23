@@ -1,6 +1,6 @@
 # Capo singolo con Tripo: un capo nuovo o rifatto, forma da Tripo messa sul corpo senza deformarla
 
-Per un capo solo (aggiungere un pezzo a un outfit, rifarne uno). Per un outfit nuovo si usa `outfit-intero.md`.
+Per un capo solo (aggiungere un pezzo a un outfit, rifarne uno). Per un outfit nuovo si usa `3dbuilds.md`.
 
 Provato end-to-end sul torso `huscarl` (v06, poi v07 con spallacci e manica corretti, 2026-12-15), sul corpo v07.
 **Sul v09 `tripo_fit.py` non è ancora provato**: l'elmo `runekeeper` è stato messo sulla testa via MCP

@@ -1,31 +1,14 @@
 # Scrive i capi del cacciatore nel linguaggio di 3D Builds: <cartella project> <body.json>, dettaglio nella variabile D (2.8). Outfit nuovo: copia questo file
 import math,os,sys,json
 R=sys.argv[1]
-f=lambda v:("%.1f"%v).rstrip("0").rstrip(".") if isinstance(v,(int,float)) else "["+", ".join(f(a) for a in v)+"]"
+from pieces import *
 # --- sezioni: (posizione lungo l'asse, centro a, centro b, misura a, misura b)
 COAT=[(738,0,-51,552,338),(860,0,-50,492,320),(960,0,-39,446,304),(1040,0,-49,404,280),(1120,0,-57,360,254),(1200,0,-53,358,254),(1280,0,-47,392,262),(1360,0,-41,454,280),(1420,0,-32,450,258),(1476,0,-20,430,226),(1520,0,-19,350,184),(1556,0,-26,236,156)]
 SLEEVE=[(190,-6,1455,184,202),(210,-5,1454,182,206),(230,2,1463,167,182),(250,13,1470,154,154),(280,26,1481,142,127),(300,25,1483,142,122),(380,10,1479,144,112),(430,3,1480,122,108),(470,4,1478,108,112),(540,14,1473,106,108),(580,17,1471,96,94),(620,20,1471,82,80),(700,17,1470,68,58),(716,15,1468,66,56)]
 LEG=[(965,86,-38,150,196),(900,98,-44,200,212),(800,113,-53,206,206),(700,127,-51,186,206),(600,140,-41,158,166),(545,150,-34,160,170),(505,162,-16,158,168),(470,168,2,146,162),(400,170,15,142,164),(350,170,17,138,150),(250,173,14,106,116),(160,173,20,76,96),(98,171,24,74,92)]
 PEL=[(1106,0,-57,310,209),(1040,0,-49,362,246),(1000,0,-42,386,252),(960,0,-37,398,252),(900,0,-42,392,220)]
-def sec(S,t):
-    for a,b in zip(S,S[1:]):
-        lo,hi=sorted((a[0],b[0]))
-        if lo<=t<=hi:
-            u=(t-a[0])/(b[0]-a[0]); return [a[i]+u*(b[i]-a[i]) for i in range(1,5)]
-    return list((S[0] if abs(t-S[0][0])<abs(t-S[-1][0]) else S[-1])[1:])
-def onZ(S,z,deg,k=1): # 0 = davanti (-Y), 90 = +X
-    cx,cy,w,d=sec(S,z); a=math.radians(deg); return (cx+k*w/2*math.sin(a),cy-k*d/2*math.cos(a),z)
-def onX(S,x,deg,k=1): # 0 = davanti, 90 = sopra
-    cy,cz,w,h=sec(S,x); a=math.radians(deg); return (x,cy-k*w/2*math.cos(a),cz+k*h/2*math.sin(a))
-def limbZ(S,g=0,h=24): return "limb(%s, d: %s"%(f([(c,e,z) for z,c,e,_,_ in S]),f([(w+g,d+g,h) for *_,w,d in S]))
-def limbX(S,g=0,h=20): return "limb(%s, d: %s"%(f([(x,c,e) for x,c,e,_,_ in S]),f([(h,w+g,d+g) for *_,w,d in S]))
-def ridge(pts,w,by,blend=None,pair=False,ends=.35):
-    n=len(pts); w*=1.15; d=[3]+[w*(.6 if i in(1,n-2) and n>3 else 1) for i in range(1,n-1)]+[3]
-    return "raise(limb(%s, d: %s%s), by: %s, blend: %s)"%(f(pts),f(d),", pair: true" if pair else "",f(by),f((blend or w*.75)*1.6))
-def band(pts,w,by=3.5,blend=2,pair=False):
-    return "raise(limb(%s, d: %s%s), by: %s, blend: %s)"%(f(pts),f(w),", pair: true" if pair else "",f(by),f(blend))
 def part(fn,title,mat,dens,color,made,items,blend,detail,extra="",note=""):
-    s='partdown 2\npart "%s" {\n  material "%s" (density: %d kg/m3)\n  color "%s"\n  made by %s\n  or made by sew\n\n%s  // Forma del capo, modellata sulle sezioni del corpo\n  form = sculpt([\n    %s\n  ], blend: %s, detail: %s)\n%s}\n'%(title,mat,dens,color,made,note,",\n    ".join(items),f(blend),f(detail),extra)
+    s='partdown 2\npart "%s" {\n  material "%s" (density: %d kg/m3)\n  color "%s"\n  %s\n\n%s  // Forma del capo, modellata sulle sezioni del corpo\n  form = sculpt([\n    %s\n  ], blend: %s, detail: %s)\n%s}\n'%(title,mat,dens,color,made if made=="bought" else "made by %s\n  or made by sew"%made,note,",\n    ".join(items),f(blend),f(detail),extra)
     open(os.path.join(R,fn+".part.txt"),"w",encoding="utf-8",newline="\n").write(s)
 BODY='  // Il vuoto per il corpo del gioco (v10)\n  worn = cut(import: "body.stl")\n'
 D=float(os.environ.get("D","3"))
@@ -114,6 +97,74 @@ g+=["cut("+limbX([(540,17,1471,109,111)]+[(x,a,c_,w+3,h+3) for x,a,c_,w,h in SLE
     "cut(slab(rect(60, 300, center: [538, 1450]) + rect(60, 300, center: [-538, 1450]), 900, on: xz, round: 0.5))"]
 part("gloves","Guanti","Leather",950,"#7a5437","cut then sew",g,8,D*.7,BODY)
 
+# ---- ACCESSORI: pezzi separati sopra la base. Al torso cintura, borse, tracolla e fibbie; alla testa cappuccio e fermaglio
+# I tagli con la casacca vogliono blend 0: con la sfumatura spariscono gli spessori sotto i 6 mm
+under=[i for i in c if not i.startswith("cut(")]    # casacca piena: toglie quello che resterebbe sotto
+UNDER='  // La casacca che ci sta sotto\n  let coat = formula(is: group([\n    %s\n  ], blend: 14))\n\n'%",\n    ".join(under)
+CUT="cut(coat(), blend: 0)"
+
+# ---- CINTURA: tesa sulle pieghe, un filo più bassa davanti, coda annodata che pende
+WAIST=[134,135,138,146,158,170,182,188,182,171,157,145,134,128,127,128,134,145,157,171,182,188,182,170,158,149,143,136]  # giro vita della casacca costruita, 28 direzioni dal davanti verso +X
+BZ,TILT=1117,2.5
+def wr(deg,k): u=deg/360*28%28; i=int(u); r=WAIST[i]+(u-i)*(WAIST[(i+1)%28]-WAIST[i])+k; a=math.radians(deg); return r*math.sin(a),-r*math.cos(a)
+def bp(deg,k=6,dz=0): # punto a k mm dalla casacca, sull'altezza della cintura, e giro attorno a z della sua normale
+    (x,y),(x0,y0),(x1,y1)=(wr(deg+e,k) for e in(0,-6,6)); r=math.radians(TILT)
+    return (x,-55+y*math.cos(r)-dz*math.sin(r),BZ+y*math.sin(r)+dz*math.cos(r)),math.degrees(math.atan2(y1-y0,x1-x0))
+RING="slab(spline(%s), 44, on: xy, round: 5, at: [0, -55, %s], turn: [%s deg, 0, 0]%%s)"%(f([wr(i*360/28,6) for i in range(28)]),f(BZ),f(TILT))
+p0,a0=bp(30,7)
+l=[RING%"",
+   "raise(%s, by: 3.5, blend: 1.5)"%xz("rect(74, 70, center: [67, 1112])",200,(0,-160,0)),
+   "raise(%s, by: 3.5, blend: 1.5)"%xz("rect(12, 70, center: [46, 1112])",200,(0,-160,0)),
+   "slab(polygon([[-17, 27], [17, 27], [18, -118], [4, -146], [-15, -122]], corner: 4), 16, on: xz, round: 3, at: %s, %s, blend: 1.5)"%(f(p0),turn(-1.5,0,a0))]
+r=math.radians(a0); l+=["cut(ball(%s, d: 7))"%f((p0[0]+x_+8*math.sin(r),p0[1]-8*math.cos(r)-(1117-z)*.026,z)) for x_,z in((3,1064),(4,1040),(5,1016))]
+part("belt","Cintura","Leather",950,"#5f4130","cut then sew",l+[CUT],2,1.8,"",UNDER)
+
+# ---- BORSE: scarsella sul fianco destro (più avanti la gonna la copre in corsa, più indietro la toccano le braccia), sacca della tracolla dietro il sinistro. Patta = la superficie della borsa alzata
+(px,py,pz),pa=bp(-67); (sx,sy,sz),sa=bp(131,12)
+part("bags","Borse","Leather",950,"#7a5236","cut then sew",
+     [pouch(78,92,34,(px,py,1141),(-4,0,pa)),pouch(136,120,44,(sx,sy,1114),(-10,0,sa)),CUT,"cut(%s)"%RING%", blend: 0"],2,1.8,"",UNDER)
+
+# ---- TRACOLLA: dalla spalla destra al fianco sinistro, sopra la cintura e dietro la sacca. Punti presi sulla casacca costruita
+STRAP=[(-100,-130,1476),(-77,-145,1450),(-53,-161,1424),(-24,-170,1397),(0,-179,1370),(26,-181,1343),(53,-176,1315),(82,-166,1287),(110,-155,1259),(137,-137,1231),(158,-112,1204),(178,-82,1178),(185,-48,1155),(181,-14,1134),(164,20,1116),(134,47,1104),(97,64,1100),(62,72,1106),(37,73,1128),(18,72,1168),(0,76,1222),(-23,84,1287),(-51,94,1350),(-81,92,1412),(-118,98,1476),(-129,82,1518),(-137,50,1553),(-141,-5,1573),(-140,-52,1566),(-137,-90,1541),(-124,-114,1510),(-100,-130,1476)]
+ALL=xz("rect(900, 900, center: [0, 1300])",900)
+yoke=next(i for i in c if "[-262, 1452]" in i)
+part("strap","Tracolla","Leather",950,"#5f4130","cut then sew",[
+    c[0],c[1],c[2],yoke.replace("blend: 3)","blend: 24)"),band(E1,60,5.5,16),
+    "raise(%s, by: 11, blend: 30)"%xz("rect(900, 50, center: [0, 1116])",900),"raise(%s, by: 6, blend: 1)"%ALL,
+    "raise(limb(%s, d: 40), by: 3.5, blend: 1.5)"%f(STRAP[7:9]),                # capo libero dopo la fibbia
+    "keep(limb(%s, d: 38))"%f(STRAP),CUT,"cut(%s)"%RING%", blend: 0"],2,1.8,"",UNDER)
+
+# ---- CAPPUCCIO: cuoio, punta morbida dietro, orlo appoggiato attorno al colletto, cucito in mezzo dalla fronte alla nuca
+HOOD=[(1500,0,-19,190,250),(1540,0,-30,214,234),(1575,0,-39,222,216),(1610,0,-39,202,206),(1650,0,-34,200,224),(1700,0,-32,210,234),(1740,0,-31,212,240),(1780,0,-28,200,238),(1815,0,-20,172,220),(1840,0,-6,132,180),(1855,0,6,92,124)]
+h=["group([\n      %s\n    ], blend: 14)"%",\n      ".join([c[0],c[1],c[2],"raise(%s, by: 11, blend: 1)"%ALL,"keep(%s)"%xz("rect(260, 400, center: [0, 1650])",900)]),
+   limbZ(HOOD)+", blend: 40)",
+   "limb([[0, -124, 1803], [0, -94, 1825], [0, -44, 1845], [0, 14, 1854], [0, 56, 1848], [0, 82, 1820], [0, 86, 1770]], d: [8, 16, 26, 34, 36, 26, 8], blend: 60)"]
+hz=lambda *q:[onZ(HOOD,z,a) for z,a in q]
+for q,w,by in[([(1690,62),(1652,92),(1626,130),(1616,176),(1624,226),(1650,266),(1690,298)],28,7),
+              ([(1650,66),(1612,98),(1586,140),(1578,184),(1586,226),(1612,262),(1652,294)],24,6.5),
+              ([(1748,84),(1708,112),(1678,148),(1668,190),(1690,226)],26,4.5),
+              ([(1612,48),(1588,74),(1562,104)],22,5.5),([(1606,-50),(1578,-78),(1556,-108)],22,5.5),
+              ([(1762,-88),(1726,-116),(1704,-146)],24,4),([(1790,60),(1766,96),(1752,128)],24,3)]: h.append(ridge(hz(*q),w,by,w*.8))
+FACE=[(0,1800),(42,1785),(69,1747),(78,1695),(71,1638),(49,1588),(0,1562),(-49,1588),(-71,1638),(-78,1695),(-69,1747),(-42,1785),(0,1800)]
+h.append(band([front(x,z,HOOD) for x,z in FACE],26,3.5,2))                                                  # orlo doppio attorno al viso
+h.append("raise(%s, by: 3, blend: 1.5)"%xz("polygon([[-15, 1562], [-13, 1470], [17, 1470], [15, 1562]])",120,(0,-130,0)))   # abbottonatura sotto il mento
+h.append("raise(slab(polygon([[-160, 1960], [160, 1960], [160, 1440], [40, 1440], [40, 1700], [-80, 1780], [-160, 1797]]), 13, on: yz, round: 0.5), by: 2.4, blend: 1.5)")   # cucitura in mezzo
+hem=lambda b:[(-119,1562)]+[(-x,z) for x,z in b[::-1]]+b[1:]+[(119,1562)]                                    # orlo in basso, davanti e dietro
+HF,HB=hem([(0,1488),(44,1496),(84,1516),(108,1540)]),hem([(0,1480),(44,1488),(84,1508),(108,1534)])
+side=lambda b: "spline(%s)"%f(b+[(150,1590),(300,1600),(330,1450),(300,1300),(0,1290),(-300,1300),(-330,1450),(-300,1600),(-150,1590)])
+h+=["cut("+limbZ([(z,x,y,w-17,d-17) for z,x,y,w,d in HOOD if z>=1575])+"))","cut(%s)"%xz("spline(%s)"%f(FACE[:-1]),160,(0,-150,0)),
+    "cut(%s)"%xz(side(HF),260,(0,-135,0)),"cut(%s)"%xz(side(HB),220,(0,104,0)),"cut(%s)"%xz("rect(200, 200, center: [219, 1540]) + rect(200, 200, center: [-219, 1540])",900),CUT]
+# punti di laccio a cavallo della cucitura (profilo preso sul cappuccio costruito)
+SEAM=[(-130,1834),(-104,1854),(-82,1865),(-58,1874),(-34,1881),(-8,1885),(19,1888),(47,1886),(74,1876),(96,1858),(110,1833),(112,1803),(111,1776),(105,1751),(96,1730),(89,1712),(90,1695),(91,1675),(89,1654),(84,1633)]; q=[SEAM[0]]
+for a,b in zip(SEAM,SEAM[1:]): n=max(1,round(math.dist(a,b)/6)); q+=[(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n) for k in range(1,n+1)]
+q=q[2::3]; h.append("group([\n      %s\n    ], on_surface: 0, blend: 0.8)"%",\n      ".join("limb(%s, d: [3, 5, 3])"%f([(-10,*a),(0,(a[0]+b[0])/2,(a[1]+b[1])/2),(10,*b)]) for a,b in zip(q[:-1],q[1:])))
+part("hood","Cappuccio","Leather",950,"#6d4d36","cut then sew",h,10,2.2,"",UNDER)
+
+# ---- METALLO: fibbia della cintura e della tracolla; fermaglio ad anello del cappuccio
+part("buckles","Fibbie","Iron",7870,"#8b8e91","bought",buckle(58,60,9,7,bp(0,9.6)[0],(TILT,0,0))+buckle(46,52,7,6,(53+.172*9.5,-176-.985*9.5,1315),(0,44,9.9)),1,1.2)
+q=[(17*math.sin(math.radians(a)),-155,1526+17*math.cos(math.radians(a))) for a in range(-160,161,32)]
+part("brooch","Fermaglio","Iron",7870,"#8b8e91","bought",["limb(%s, d: %s)"%(f(q),f([8]+[5]*(len(q)-2)+[8])),"limb([[-21, -157, 1536], [0, -159, 1527], [22, -156, 1517]], d: [6, 4, 3], blend: 0.5)"],1,1)
+
 open(os.path.join(R,"mannequin.part.txt"),"w",newline="\n").write('''partdown 2
 part "Testa del manichino" {
   material "Clay" (density: 1700 kg/m3)
@@ -125,7 +176,7 @@ part "Testa del manichino" {
   bust = cut(below: xy(1540))
 }
 ''')
-P=["mannequin","trousers","sleeves","coat","boots","gloves"]
+P=["mannequin","trousers","sleeves","coat","boots","gloves","belt","bags","strap","buckles","hood","brooch"]
 a='partdown 2\nassembly "Outfit cacciatore, base" {\n  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])\n'
 for p in P: a+='  use %s = part("%s.part")\n  joint %s_on = fixed(origin, %s.body_zero, same_way: true)\n'%(p,p,p,p)
 open(os.path.join(R,"main.asm.txt"),"w",newline="\n").write(a+"}\n")

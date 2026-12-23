@@ -5,9 +5,9 @@ from mathutils.kdtree import KDTree
 V10=os.path.abspath("art/blender/characters/char_body_base_male_v10.blend")
 SB={"__name__":"split_body"}; exec(open("tools/blender/split_body.py",encoding="utf-8").read(),SB)
 def ramp(x,a,b): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
-def load():
+def load(src=os.path.join(WORK,"low.blend"),names=PIECES):
     bpy.ops.wm.open_mainfile(filepath=V10)
-    with bpy.data.libraries.load(os.path.join(WORK,"low.blend")) as (a,b): b.objects=[n+"_low" for n in PIECES]
+    with bpy.data.libraries.load(src) as (a,b): b.objects=[n+"_low" for n in names]
     for o in b.objects: bpy.context.scene.collection.objects.link(o)
     for o in bpy.data.objects:
         if o.type=="MESH" and not o.name.endswith("_low"): o.hide_render=True; o.hide_set(True)
@@ -63,7 +63,7 @@ def on(co,f,W,tree,p):
     """pesi nel punto di una superficie più vicino a p"""
     h=tree.find_nearest(Vector(p)); a,b,c=(co[f[h[2],k]] for k in range(3)); q=np.array(h[0]); m=np.cross(b-a,c-a); ar=(m*m).sum().clip(1e-18)
     u=np.dot(np.cross(c-b,q-b),m)/ar; v=np.dot(np.cross(a-c,q-c),m)/ar; w=np.clip([u,v,1-u-v],0,1); return (w/w.sum())@W[f[h[2]]]
-def skirt(co,W,e,bones,trousers):
+def skirt(co,W,e,bones,trousers,share=share):
     """gonna: pesa come le braghe che ha sotto, così la coscia non la buca; lo stinco conta come coscia, destra e sinistra si passano al centro"""
     ix=bones.index; tc,tf,tw=trousers; T=BVHTree.FromPolygons(tc.tolist(),tf.tolist()); N=np.array([on(tc,tf,tw,T,p) for p in co])
     N=smooth(N,e,2); N/=N.sum(1,keepdims=True); leg=N[:,[ix("B-thigh.L"),ix("B-thigh.R"),ix("B-shin.L"),ix("B-shin.R")]].sum(1); s=share(co)

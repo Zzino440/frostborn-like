@@ -21,7 +21,7 @@ sys.stderr.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
 BLENDER = r"Z:\Zzino\Programs\Game Dev\Blender\blender.exe"
 GODOT = r"Z:\Zzino\Programs\Game Dev\Godot_v4.7.2-stable_win64.exe\Godot_Game_Engine_4.7.2_console.exe"
-BODY = ROOT / "art/blender/characters/char_body_base_male_v09.blend"
+BODY = ROOT / "art/blender/characters/char_body_base_male_v10.blend"
 SLOTS = ["head", "chest", "hands", "legs", "feet", "back"]  # ItemData.Slot, stesso ordine
 SUBRES = """_subresources={
 "nodes": {

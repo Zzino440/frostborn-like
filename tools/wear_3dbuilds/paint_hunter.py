@@ -1,14 +1,13 @@
 """5) materiali del cacciatore dipinti sulle mappe della scultura (maps_<capo>.npz di bake.py): cuoio, lana, toppe, orli e cuciture.
 Escono in WORK/tex/ colore, ORM e normal map di ogni capo. Outfit nuovo: copia questo file e cambia TINT e le zone.
 Le misure delle zone sono in mm sulla scultura in T-pose: x di lato, y in avanti verso il meno, z altezza da terra.
-Uso, dalla radice del progetto: python tools/wear_3dbuilds/paint_hunter.py [capo …]"""
+Uso, dalla radice del progetto: python tools/wear_3dbuilds/paint_hunter.py [--bozza] [capo …]   (--bozza: un quarto dei pixel, per provare i colori in un minuto)"""
 import os, sys
 from multiprocessing import Process
 import numpy as np
 from PIL import Image
 
 WORK = "art/blender/items/wear/hunter"
-OUT = WORK + "/tex"
 SIZE = {"coat": 1024, "trousers": 512, "boots": 512, "bracers": 512}
 TINT = dict(coat="#8a6845", yoke="#74543c", trim="#4f3a2a", sleeve="#686044", trousers="#766148", patch="#5a4331", boots="#614733",
             fold="#7f6448", sole="#2f2620", gloves="#694a34", palm="#533b2a", thread="#b89c74", tan="#b8946a", dirt="#4d4236", oil="#4a3324")
@@ -69,19 +68,38 @@ def mix(a, b, m):
     return a + (b - a) * m[:, None]
 
 
+DRAFT = "--bozza" in sys.argv
+
+
+def maps(path):
+    """mappe di un capo; in bozza un pixel ogni quattro"""
+    m = np.load(path)
+    if not DRAFT:
+        return m
+    n, idx = int(m["n"]), m["idx"]
+    y, x = idx // n, idx % n
+    keep = (y % 2 == 0) & (x % 2 == 0)
+    d = {k: m[k][keep] if m[k].shape[:1] == idx.shape else m[k] for k in m.files}
+    return d | dict(idx=(y[keep] // 2) * (n // 2) + x[keep] // 2, n=n // 2, mm=m["mm"] * 2)
+
+
 class Piece:
-    """un capo: mappe della scultura, colore (sRGB), rugosità e altezza in mm che i materiali riempiono"""
+    """un capo: mappe della scultura, colore (sRGB), rugosità, metallo e altezza in mm che i materiali riempiono"""
+    work, size, shade = WORK, SIZE, (.45, .55, 1.3)   # shade: quanto l'ombra di contatto scurisce anche il colore
 
     def __init__(self, name):
-        m = np.load(f"{WORK}/maps_{name}.npz")
-        self.name, self.n, self.mm, self.idx, self.part = name, int(m["n"]), float(m["mm"]), m["idx"], m["part"]
+        m = maps(f"{self.work}/maps_{name}.npz")
+        self.name, self.n, self.idx, self.part = name, int(m["n"]), m["idx"], m["part"]
+        self.mm = m["mm"][self.part].astype(np.float32) if m["mm"].ndim else float(m["mm"])   # in un outfit ogni pezzo ha la sua densità
         self.p, self.nor, self.ts, self.ao = m["pos"], m["nor"], m["ts"], m["ao"]
         self.fine, self.wide = m["cur"].T
-        self.rim, self.arc = m["rim"].T
+        if "rim" in m:
+            self.rim, self.arc = m["rim"].T
         self.x, self.y, self.z = self.p.T
         self.col = np.zeros((len(self.p), 3), np.float32)
         self.rough = np.full(len(self.p), .9, np.float32)
         self.h = np.zeros(len(self.p), np.float32)
+        self.metal = np.zeros(len(self.p), np.float32)
         wide = self.wide - np.median(self.wide)
         self.edge = np.clip(self.fine - .30, 0, .6) / .6 * .7 + np.clip(wide - 1.2, 0, 4) / 4 * .5
         self.deep = np.clip(-self.fine - .08, 0, .5) / .5 * .7 + np.clip(-wide - .8, 0, 3) / 3 * .5
@@ -148,8 +166,8 @@ class Piece:
 
     def finish(self):
         self.col *= (1 - .38 * np.clip(self.deep, 0, 1))[:, None]
-        self.col *= (.45 + .55 * np.clip(self.ao, 0, 1) ** 1.3)[:, None]
-        n, k = self.n, SIZE[self.name]
+        self.col *= (self.shade[0] + self.shade[1] * np.clip(self.ao, 0, 1) ** self.shade[2])[:, None]
+        n, k, out = self.n, self.size[self.name], self.work + "/tex"
 
         def full(a):   # dai pixel del capo all'immagine intera
             f = np.zeros((n * n,) + a.shape[1:], np.float32)
@@ -160,20 +178,21 @@ class Piece:
         h = full(self.h)
         gx, gy = np.zeros_like(h), np.zeros_like(h)
         mx, my = ok[:, 2:] * ok[:, :-2], ok[2:] * ok[:-2]
-        gx[:, 1:-1] = (h[:, 2:] - h[:, :-2]) * mx / (2 * self.mm)
-        gy[1:-1] = (h[2:] - h[:-2]) * my / (2 * self.mm)
+        mm = full(self.mm).clip(.1) if np.ndim(self.mm) else np.full_like(h, self.mm)
+        gx[:, 1:-1] = (h[:, 2:] - h[:, :-2]) * mx / (2 * mm[:, 1:-1])
+        gy[1:-1] = (h[2:] - h[:-2]) * my / (2 * mm[1:-1])
         t = full(self.ts)
         nz = np.maximum(t[..., 2], .2)
         nrm = np.stack([t[..., 0] / nz - gx, t[..., 1] / nz - gy, np.ones_like(h)], 2)
         nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
-        orm = np.stack([full(np.clip(self.ao, 0, 1)), full(np.clip(self.rough, .5, 1)), np.zeros_like(h)], 2)
-        os.makedirs(OUT, exist_ok=True)
+        orm = np.stack([full(np.clip(self.ao, 0, 1)), full(np.clip(self.rough, .35, 1)), full(np.clip(self.metal, 0, 1))], 2)
+        os.makedirs(out, exist_ok=True)
         for what, a in ("color", full(self.col)), ("orm", orm), ("normal", nrm):
             a = shrink(a * ok[..., None], ok, n // k * (2 if what == "orm" else 1))   # la ORM basta alla metà
             if what == "normal":
                 a = a / np.linalg.norm(a, axis=2, keepdims=True).clip(1e-6) * .5 + .5
             im = Image.fromarray((np.clip(a, 0, 1)[::-1] * 255 + .5).astype(np.uint8))
-            im.save(f"{OUT}/{self.name}_{what}.{'png' if what == 'normal' else 'jpg'}", quality=93)
+            im.save(f"{out}/{self.name}_{what}.{'png' if what == 'normal' else 'jpg'}", quality=93)
         fg = self.col[self.ao > .6]
         print("PAINT %s: %d px, colore medio #%02x%02x%02x, rugosità %.2f" % (self.name, k, *(fg.mean(0) * 255).astype(int), self.rough.mean()))
 
@@ -293,7 +312,7 @@ def bracers():
 
 
 if __name__ == "__main__":
-    jobs = [Process(target=globals()[name]) for name in sys.argv[1:] or SIZE]
+    jobs = [Process(target=globals()[name]) for name in [a for a in sys.argv[1:] if a != "--bozza"] or SIZE]
     for job in jobs:
         job.start()
     for job in jobs:

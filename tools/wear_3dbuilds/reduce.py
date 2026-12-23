@@ -2,7 +2,6 @@
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from pits import pits,heal,rings
-bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK,"shell.blend"))
 SMOOTH={"coat":12,"sleeves":6,"trousers":8,"boots":6,"gloves":4}
 TARGET={"coat":3500,"sleeves":1500,"trousers":3000,"boots":2500,"gloves":2500}
 def ramp(x,a,b): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
@@ -93,18 +92,20 @@ def reduce(o,n,target,half):
     if half and not whole:
         bm=bmesh.new(); bm.from_mesh(d.data); mirror(bm); bm.to_mesh(d.data); bm.free()
     ends(d.data,n); d.data.shade_smooth(); return d
-for n in PIECES:
-    s=bpy.data.objects[n+"_shell"]; d=reduce(s,n,TARGET[n],n!="coat")
-    hc,hf=arrays(s.data); lc,lf=arrays(d.data); A=BVHTree.FromPolygons(hc.tolist(),hf.tolist()); B=BVHTree.FromPolygons(lc.tolist(),lf.tolist())
-    h2l=np.array([B.find_nearest(Vector(p))[3] for p in hc[::3]])*1000; l2h=np.array([A.find_nearest(Vector(p))[3] for p in lc])*1000
-    e,k=edges_of(lf); ang=[]
-    t=lc[lf]; q=np.stack([np.linalg.norm(t[:,i]-t[:,(i+1)%3],axis=1) for i in range(3)],1); area=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)/2
-    print("LOW %s: %d triangoli (da %d), scarto medio %.2f mm, 99%% %.1f, max %.1f; bordi %d, >2 facce %d, triangoli a lama %d"%(n,len(lf),len(hf),h2l.mean(),np.percentile(h2l,99),max(h2l.max(),l2h.max()),(k==1).sum(),(k>2).sum(),(area/(q.max(1)**2)<.05).sum()))
-    s.hide_render=True
-    j=int(np.argmax([B.find_nearest(Vector(p))[3] for p in hc])); print("   scarto massimo a",(hc[j]*1000).round())
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK,"low.blend"))
-A=[((0,-1,.05),(0,0,.92),2.0),((.9,-1,.5),(0,0,.95),2.0),((0,1,.05),(0,0,.92),2.0),((.3,-.6,-1),(0,0,.95),2.0)]
-views(os.path.join(WORK,"low.png"),A,size=(900,900),cols=2)
-for n in PIECES:
-    o=bpy.data.objects[n+"_low"]; w=o.copy(); w.data=o.data; w.name=n+"_w"; bpy.context.scene.collection.objects.link(w); w.color=(0,0,0,1); m=w.modifiers.new("w","WIREFRAME"); m.thickness=.0012; m.use_boundary=True; m.use_even_offset=False
-views(os.path.join(WORK,"low_wire.png"),A,size=(900,900),cols=2)
+if __name__=="__main__":
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK,"shell.blend"))
+    for n in PIECES:
+        s=bpy.data.objects[n+"_shell"]; d=reduce(s,n,TARGET[n],n!="coat")
+        hc,hf=arrays(s.data); lc,lf=arrays(d.data); A=BVHTree.FromPolygons(hc.tolist(),hf.tolist()); B=BVHTree.FromPolygons(lc.tolist(),lf.tolist())
+        h2l=np.array([B.find_nearest(Vector(p))[3] for p in hc[::3]])*1000; l2h=np.array([A.find_nearest(Vector(p))[3] for p in lc])*1000
+        e,k=edges_of(lf); ang=[]
+        t=lc[lf]; q=np.stack([np.linalg.norm(t[:,i]-t[:,(i+1)%3],axis=1) for i in range(3)],1); area=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)/2
+        print("LOW %s: %d triangoli (da %d), scarto medio %.2f mm, 99%% %.1f, max %.1f; bordi %d, >2 facce %d, triangoli a lama %d"%(n,len(lf),len(hf),h2l.mean(),np.percentile(h2l,99),max(h2l.max(),l2h.max()),(k==1).sum(),(k>2).sum(),(area/(q.max(1)**2)<.05).sum()))
+        s.hide_render=True
+        j=int(np.argmax([B.find_nearest(Vector(p))[3] for p in hc])); print("   scarto massimo a",(hc[j]*1000).round())
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK,"low.blend"))
+    A=[((0,-1,.05),(0,0,.92),2.0),((.9,-1,.5),(0,0,.95),2.0),((0,1,.05),(0,0,.92),2.0),((.3,-.6,-1),(0,0,.95),2.0)]
+    views(os.path.join(WORK,"low.png"),A,size=(900,900),cols=2)
+    for n in PIECES:
+        o=bpy.data.objects[n+"_low"]; w=o.copy(); w.data=o.data; w.name=n+"_w"; bpy.context.scene.collection.objects.link(w); w.color=(0,0,0,1); m=w.modifiers.new("w","WIREFRAME"); m.thickness=.0012; m.use_boundary=True; m.use_even_offset=False
+    views(os.path.join(WORK,"low_wire.png"),A,size=(900,900),cols=2)

@@ -54,9 +54,10 @@ func _run() -> void:
 		model.transform = Transform3D(Basis(Vector3.UP, TURNS[i]), Vector3((1 - i) * 1.6, 0, 0))
 		view.add_child(model)
 		model.set_process(false)
-		for n in ["coat", "bracers", "trousers", "boots"]:
-			var item := load("%s/wear_%s_%s.tres" % [dir, n, outfit]) as ItemData
-			model.set_wear(item.slot, item)
+		for file in DirAccess.get_files_at(dir):
+			if file.begins_with("wear_") and file.ends_with("_%s.tres" % outfit):
+				var item := load(dir.path_join(file)) as ItemData
+				model.set_wear(item.slot, item)
 		model._tree.active = false
 		if i == 0:
 			for s: Array in SHOW:

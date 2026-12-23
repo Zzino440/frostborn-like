@@ -2,7 +2,6 @@
 #    i capi simmetrici usano la stessa metà di texture per destra e sinistra, quindi il doppio del dettaglio
 import sys,os,heapq; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
-bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK,"low.blend"))
 at=lambda x,t: np.interp(x,[a for a,_ in t],[b for _,b in t])
 SIDE=[(.738,-.051),(.96,-.039),(1.20,-.053),(1.36,-.041),(1.46,-.008)]          # y del fianco della casacca
 YOKE=[(0,1.424),(.12,1.436),(.262,1.452)]; CLOSE=[(1.40,-.064),(1.50,-.022),(1.572,.024)]; COLLAR=1.553; BOOT_TOP=.447   # sprone: z per |x|; chiusura: x per z; base del colletto; bordo degli stivali
@@ -81,7 +80,7 @@ def seams(n,co,f):
         a=min({i for e in inn for i in e},key=lambda i:abs(co[i,2]-BOOT_TOP)); b=near(co,f,(.243,.0,BOOT_TOP)); return inn+sum([path(co,f,[a],b,lambda p:abs(p[2]-BOOT_TOP)/.006+50*max(0,s*(p[1]-.0))/.05) for s in (1,-1)],[])
     nn=np.cross(co[f[:,1]]-co[f[:,0]],co[f[:,2]]-co[f[:,0]]); nn/=np.linalg.norm(nn,axis=1,keepdims=True).clip(1e-12); c=co[f].mean(1)
     if n=="boots":
-        e,lab=border(f,(nn[:,2]<-.5)&(c[:,2]<.02)); sole=np.unique(f[lab]); return e+path(co,f,L[big[0]],sole,lambda p:around(p,2,BOOT,(0,1)))
+        e,lab=border(f,(nn[:,2]<-.5)&(c[:,2]<.02)); sole=np.unique(f[lab]); return e+path(co,f,L[max(big,key=lambda i:mid[i][2])],sole,lambda p:around(p,2,BOOT,(0,1)))
     if n=="gloves": return border(f,np.where(c[:,0]<.72,c[:,2]>at(c[:,0],GLOVE),nn[:,2]>0))[0]
 def unwrap(parts):
     """un oggetto solo con le facce che servono, aperto e impacchettato; ridà le UV per faccia"""
@@ -90,7 +89,10 @@ def unwrap(parts):
         co,f=arrays(bpy.data.objects[n+"_low"].data)
         if n!="coat": f=f[(co[f][:,:,0]>-1e-6).all(1)]
         s=seams(n,co,f); print("CUCITURE %s: %d spigoli, %.2f m"%(n,len(s),sum(np.linalg.norm(co[a]-co[b]) for a,b in s))); V.append(co); F.append(f+k); S+=[(a+k,b+k) for a,b in s]; k+=len(co)
-    co=np.concatenate(V); f=np.concatenate(F); use,g=np.unique(f,return_inverse=True); g=g.reshape(-1,3); ix={v:i for i,v in enumerate(use)}
+    lo,q,uv,ids=flatten(np.concatenate(V),np.concatenate(F),S); return lo,q,pack(uv,ids)
+def flatten(co,f,S):
+    """apre le facce lungo le cuciture S: facce, punti, UV (non ancora impacchettate) e isola di ogni faccia"""
+    use,g=np.unique(f,return_inverse=True); g=g.reshape(-1,3); ix={v:i for i,v in enumerate(use)}
     me=bpy.data.meshes.new("uv"); me.from_pydata(co[use].tolist(),[],g.tolist()); me.update(); o=bpy.data.objects.new("uv",me); bpy.context.scene.collection.objects.link(o)
     S={(min(ix[a],ix[b]),max(ix[a],ix[b])) for a,b in S}
     for e in me.edges: e.use_seam=tuple(sorted(e.vertices)) in S
@@ -99,7 +101,7 @@ def unwrap(parts):
     bpy.ops.uv.unwrap(method="ANGLE_BASED",margin=0); bpy.ops.uv.unwrap(method="MINIMUM_STRETCH",margin=0,no_flip=True,iterations=60)
     bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.average_islands_scale()
     bpy.ops.object.mode_set(mode="OBJECT"); uv=np.empty(len(me.loops)*2,np.float32); me.uv_layers[0].data.foreach_get("uv",uv); uv=uv.reshape(-1,3,2).astype(np.float64)
-    lo=np.array([p.vertices[:] for p in me.polygons]); q=co[use][lo]; bpy.data.objects.remove(o); return lo,q,pack(uv,islands(lo,S))
+    lo=np.array([p.vertices[:] for p in me.polygons]); q=co[use][lo]; bpy.data.objects.remove(o); return lo,q,uv,islands(lo,S)
 def islands(f,S):
     adj={}; out=np.full(len(f),-1); k=0
     for i,t in enumerate(f):
@@ -116,9 +118,9 @@ def islands(f,S):
                         if out[j]<0: out[j]=k; st.append(j)
         k+=1
     return out
-def pack(uv,ids,n=128,tries=900):
+def pack(uv,ids,n=128,tries=900,area=None):
     """incastra le isole meglio di Blender: ordini e rotazioni a caso su una griglia, resta la scala più grande che entra tutta"""
-    rng=np.random.default_rng(3); m=12; w=np.array([(i,j,m-i-j) for i in range(m+1) for j in range(m+1-i)])/m; k=ids.max()+1; d=uv[:,1:]-uv[:,:1]; area=abs(d[:,0,0]*d[:,1,1]-d[:,0,1]*d[:,1,0]).sum()/2
+    rng=np.random.default_rng(3); m=12; w=np.array([(i,j,m-i-j) for i in range(m+1) for j in range(m+1-i)])/m; k=ids.max()+1; d=uv[:,1:]-uv[:,:1]; area=area or abs(d[:,0,0]*d[:,1,1]-d[:,0,1]*d[:,1,0]).sum()/2
     s=np.sqrt(.40*n*n/area); P=[]
     for i in range(k): x=(w@uv[ids==i]).reshape(-1,2); P.append(np.unique((x*s*4).round(),axis=0)/(s*4))
     big=np.argsort([-len(x) for x in P]); best=None; F=2*n
@@ -156,19 +158,24 @@ def report(name,q,uv,size):
     print("UV %s: riempita %.0f%%, sovrapposte %.1f%%, rovesciate %d, stiramento %.2f..%.2f, %.2f mm per pixel a %d"%(name,(c>0).mean()*100,(c>1).sum()/(c>0).sum()*100,(a2<0).sum(),lo,hi,1000/(k*size),size))
     return c
 key=lambda p:(round(abs(p[0]),5),round(p[1],5),round(p[2],5))
-sheets=[]
-for name,(parts,size) in ATLAS.items():
-    lo,q,uv=unwrap(parts); sheets.append(report(name,q,uv,size)); T={}
-    for tri,w in zip(q,uv): T[frozenset(key(p) for p in tri)]={key(p):x for p,x in zip(tri,w)}
-    for n in parts:
-        me=bpy.data.objects[n+"_low"].data
-        while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
-        lay=me.uv_layers.new(name="UVMap"); out=np.zeros((len(me.loops),2)); miss=0
-        for p in me.polygons:
-            ks=[key(me.vertices[v].co) for v in p.vertices]; t=T.get(frozenset(ks))
-            if t is None: miss+=1; continue
-            for l,k in zip(p.loop_indices,ks): out[l]=t[k]
-        lay.data.foreach_set("uv",out.astype(np.float32).ravel()); print("   %s: %d facce senza UV"%(n,miss))
-im=np.concatenate(sheets,1)[::-1]; im=np.stack([np.where(im>1,1,np.where(im>0,.35,.08)),np.where(im==1,.6,.08),np.where(im==1,.8,.08),np.ones_like(im,float)],2)[::-1]
-I=bpy.data.images.new("uvsheet",im.shape[1],im.shape[0]); I.pixels.foreach_set(im.astype(np.float32).ravel()); I.filepath_raw=os.path.join(WORK,"uv.png"); I.file_format="PNG"; I.save()
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK,"low.blend"))
+def spread(me,q,uv):
+    """UV di ogni angolo del pezzo, anche nella metà specchiata, da quelle delle facce aperte (q: i loro punti); e quante facce restano senza"""
+    T={frozenset(key(p) for p in tri):{key(p):x for p,x in zip(tri,w)} for tri,w in zip(q,uv)}; out=np.zeros((len(me.loops),2)); miss=0
+    for p in me.polygons:
+        ks=[key(me.vertices[v].co) for v in p.vertices]; t=T.get(frozenset(ks))
+        if t is None: miss+=1; continue
+        for l,k in zip(p.loop_indices,ks): out[l]=t[k]
+    return out,miss
+def write(me,uv):
+    while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
+    me.uv_layers.new(name="UVMap").data.foreach_set("uv",uv.astype(np.float32).ravel())
+def picture(sheets,path):
+    im=np.concatenate(sheets,1)[::-1]; im=np.stack([np.where(im>1,1,np.where(im>0,.35,.08)),np.where(im==1,.6,.08),np.where(im==1,.8,.08),np.ones_like(im,float)],2)[::-1]
+    I=bpy.data.images.new("uvsheet",im.shape[1],im.shape[0]); I.pixels.foreach_set(im.astype(np.float32).ravel()); I.filepath_raw=path; I.file_format="PNG"; I.save()
+if __name__=="__main__":
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK,"low.blend"))
+    sheets=[]
+    for name,(parts,size) in ATLAS.items():
+        lo,q,uv=unwrap(parts); sheets.append(report(name,q,uv,size))
+        for n in parts: me=bpy.data.objects[n+"_low"].data; out,miss=spread(me,q,uv); write(me,out); print("   %s: %d facce senza UV"%(n,miss))
+    picture(sheets,os.path.join(WORK,"uv.png")); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK,"low.blend"))

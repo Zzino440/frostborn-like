@@ -1,12 +1,35 @@
-# Outfit intero in un colpo: i comandi passo per passo
+# Alternativa con crediti: outfit intero da Tripo o Meshy, i comandi passo per passo
 
-Riferimento del flusso principale di `SKILL.md`. Provato end-to-end su `seidr` (2026-12-15: 5 capi colorati, nel gioco,
+Dal 2026-12-23 la strada principale è un'altra: base e outfit da 3D Builds, senza crediti (`3dbuilds.md`, scelta
+dell'utente). Questa si usa per pezzi più decorati o se l'utente la chiede. Una sola generazione 3D dà tutti i capi, coerenti
+tra loro e già in pezzi; dal 2026-12-16 genera la sola base, gli accessori si aggiungono dopo (regola qui sotto).
+
+| Passo | Cosa | Scelta da chiedere all'utente |
+|---|---|---|
+| 1 | viste dell'outfit e dei capi da soli (Klein, gratis), controllo delle misure (`view_check.py`) | correggere le viste o annotare per il passo 4 |
+| 2 | forma 3D dell'outfit intero, già in pezzi | **Tripo** (consigliato) o Meshy; crediti |
+| 3 | sul corpo e diviso nei 5 capi (`tripo_outfit.py`, gratis) | — |
+| 4 | ritocchi di forma capo per capo (Blender dell'utente, MCP) | ogni modifica di forma |
+| 5 | nel gioco senza colore (`export_wear` → `finish_wear.py`) | — |
+| 6 | colore + PBR | **Tripo da testo** (consigliato) o Tripo da immagini; poi **rifinitura** `wear_tex_finish.py` (occlusione, spigoli, normal e ruvidità di Tripo), o PBR nostro senza mappe |
+
+Poi «Finitura» e passi 7–8 di `SKILL.md`. Dopo ogni passo mostra il risultato all'utente (viste, immagine dei gruppi, capo nel
+viewer) prima di andare avanti.
+
+Provato end-to-end su `seidr` (2026-12-15: 5 capi colorati, nel gioco,
 icone; storia e numeri in `docs/meshy.md` → «Prova Tripo: outfit `seidr` intero in un colpo»). Cartella di lavoro
 `art/_inbox/wear_outfit_<outfit>_tripo/` (sotto: `views/`, `check/`, `per_tripo/`). Prompt Klein usati:
 `art/blender/items/wear/seidr/wear_outfit_seidr_tripo_views/edit_*.txt`.
 
 Comandi: `<B>` = `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe"`, `<G>` = Godot console, percorsi assoluti `Z:/...`
 per Blender.
+
+> **Corpo v09.** Questi script lavorano ancora sul v09 (`char_body_base_male_v09.blend`, mesh `char_body_base_male_v09_game`),
+> mentre in gioco c'è il v10 e `finish_wear.py` controlla su quello: prima del prossimo outfit vanno portati sul v10. Viste base
+> tarate su Klein in `art/blender/characters/body_views_v09/` (copiate in ComfyUI come `v09_*.png`): `warp_upper.py` non
+> serve più. Linee delle giunture ricalcolate sul v09 (`wear_rules.py`) e `SKIN_OUT` verificata col `runekeeper`; il resto dei
+> controlli da ritarare è in `TODO.md` → «Urgente». Le quote nei diari dei capi (`seidr`, `raider`, tabella del passo 4) sono
+> del v07: in dubbio valgono le linee stampate da `wear_check.py` (`LINES`).
 
 **Regola: outfit in due tempi** (decisa dall'utente il 2026-12-16, dopo il `raider`: generati tutti insieme, cintura, cinghie, polsini e spallaccio si fondevano nella stoffa, storti e di spessore irregolare, e sembravano «andare per i fatti loro»). Dal prossimo outfit:
 1. **Concept intero** con tutti i pezzi (l'aspetto si decide subito), poi con Klein Edit due viste: **base** (capi semplici e continui, senza accessori) e **accessori**.
@@ -15,11 +38,11 @@ per Blender.
 4. **Texture alla fine, una per capo** con gli accessori dentro (un materiale per capo: niente chiamate di disegno in più sul telefono).
 La rarità si legge soprattutto dagli accessori: la stessa base può servire a più outfit. Il `raider` resta fatto tutto insieme.
 
-**Prima di partire: c'è già una base con lo stesso taglio?** In `art/wear_bases/` stanno forme di capi già sul corpo,
-ritoccate e approvate, senza colore (`warden`: giaco trapuntato lungo, guanti a polsino lungo, braghe aderenti, stivali
-alti; `hunter`, corpo v10: casacca a metà coscia, maniche, braghe, stivali col risvolto, guanti lunghi). Se l'outfit nuovo
-ha quel taglio, si saltano i passi 1–4 e si parte dal colore (README della base). Proponilo
-all'utente col risparmio: niente viste, forma Tripo né ritocchi.
+**Prima di partire: c'è già una base?** (tabella in `3dbuilds.md`, passo 0)
+- **Stesso taglio di `warden`** (giaco trapuntato lungo, guanti a polsino lungo, braghe aderenti, stivali alti; corpo v09, senza
+  colore): si saltano i passi 1–4 e si parte dal colore (README della base). Proponilo all'utente col risparmio: niente
+  viste, forma Tripo né ritocchi.
+- **Ogni altro taglio**: prima si propone la strada principale, un outfit disegnato sopra la base `hunter` (corpo v10), senza crediti.
 
 ## 1. Viste dell'outfit (Klein, gratis)
 
@@ -223,7 +246,7 @@ toccarne forma e pesi.
 
 ## 6. Colore + PBR
 
-Il colore viene da Tripo (A o B, da scegliere con l'utente: `SKILL.md`, passo 6); poi, sempre, parte coperta col colore
+Il colore viene da Tripo (A o B, da scegliere con l'utente: tabella in testa); poi, sempre, parte coperta col colore
 giusto (dopo A) e **rifinitura** con `tools/wear_tex_finish.py` (sotto). Su `warden` e `runekeeper` la rifinitura è stata
 `--clean`: quella piena del `raider` (v02) l'utente l'ha scartata per il warden (sporcava il capo).
 

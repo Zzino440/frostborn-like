@@ -4,7 +4,7 @@ Forma e colore approvati dall'utente il 2026-12-23. Disegnata in 3D Builds (http
 corpo **v10**, con scheletro e pesi. Taglio: casacca di cuoio a metà coscia (chiusura diagonale, colletto alto, sprone,
 spacchi davanti e dietro), maniche di lana, braghe con toppe alle ginocchia, stivali alti col risvolto, guanti lunghi.
 Colore dipinto da `tools/wear_3dbuilds/paint_hunter.py` sul rilievo della scultura: un materiale per capo con colore, normal e
-ORM. Niente accessori: arrivano dopo, come pezzi separati.
+ORM. Niente accessori: li portano gli outfit disegnati sopra (sotto).
 
 | File | Cosa | Triangoli | Texture | `hides` |
 |---|---|---|---|---|
@@ -15,5 +15,22 @@ ORM. Niente accessori: arrivano dopo, come pezzi separati.
 | `sculpt/*.stl` | la scultura, un file per pezzo, in millimetri: da qui si rifanno i capi e si copia il rilievo | circa 396.000 | | |
 | `sculpt/body.stl`, `body.json` | il corpo v10 su cui è disegnata, con giunture e linee dei capi | | | |
 
-Per rifarli o partire da qui per un altro outfit: `tools/wear_3dbuilds/README.md`. In gioco c'è ancora l'`hunter`
-ridipinto; prove e limiti in `docs/character.md` → «Outfit cacciatore: base da 3D Builds».
+In gioco c'è ancora l'`hunter` ridipinto; prove e limiti in `docs/character.md` → «Outfit cacciatore: base da 3D Builds».
+
+## Outfit sopra questa base
+
+| Cartella | Outfit | Stato | Cosa c'è |
+|---|---|---|---|
+| `leather/` | cacciatore di pelle (`hunterleather` nel viewer): corpetto incrociato con falde e scaglie, cinturone con borse, tracolla, ginocchiere, bracciali a strati, stivali col puntale, cappuccio | approvato il 2026-12-23 (forma, colore, movimento), non ancora nel gioco | `sculpt/`: 23 STL (uno per pezzo), `low.json` (scaglie, cinghie, lacci, fibbie e borse, una voce l'uno), `lines.json` (linee del taglio, in mm). Accanto, i 5 `.glb` interi e colorati |
+
+## Per un altro outfit
+
+Flusso, scelte e tabella dei pezzi riusabili (dove sta ogni pezzo e come si porta altrove): skill `asset-outfit` →
+`references/3dbuilds.md`. Comandi: `tools/wear_3dbuilds/README.md`.
+
+- **Da questa base**: le sezioni di ogni capo (tabelle in testa a `gen_hunter.py`), o un capo intero così com'è
+  (`sculpt/<pezzo>.stl`, colore in `paint_hunter.py`).
+- **Dall'outfit di pelle**: ogni pezzo, dal cinturone al cappuccio (generatore, ricetta e colore: `gen_`, `outfit_` e
+  `paint_hunter_leather.py`).
+- In coda a `gen_hunter.py` ci sono altri accessori (cintura con coda annodata, borse, tracolla, cappuccio semplice): solo disegnati,
+  mai approvati, senza STL.
