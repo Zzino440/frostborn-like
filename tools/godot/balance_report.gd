@@ -44,7 +44,7 @@ const MILESTONES := [
 	["Set di ferro", {&"tool_axe_iron": 1, &"weapon_sword_steel": 1}, 12.0, 30.0],
 	["Vestiti da cacciatore", {&"hunter": 1}, 5.0, 8.0],
 	["Vestiti del battitore", {&"studded": 1}, 13.0, 20.0],
-	["Vestiti del guardiano", {&"warden": 1}, 34.0, 52.0],
+	["Vestiti dell'esploratore", {&"explorer": 1}, 34.0, 52.0],
 	["Vestiti del custode", {&"runekeeper": 1}, 90.0, 130.0],
 	["Lancia d'osso", {&"weapon_spear_bone": 1}, 1.5, 4.0],
 	["Arma di ferro", {&"weapon_sword_steel": 1}, 5.0, 12.0],
@@ -63,7 +63,7 @@ const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
 const TIERS := [
 	["hunter", [&"weapon_spear_bone"], 20, 1, 7],
 	["studded", [&"weapon_sword_steel", &"weapon_axe_war"], 40, 7, 12],
-	["warden", [&"weapon_spear_warden", &"weapon_sword_warden", &"weapon_axe_warden"], 60, 12, 18],
+	["explorer", [&"weapon_spear_warden", &"weapon_sword_warden", &"weapon_axe_warden"], 60, 12, 18],
 	["runekeeper", [&"weapon_spear_runekeeper", &"weapon_sword_runekeeper", &"weapon_axe_runekeeper"], 80, 18, 25],
 ]
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)
@@ -109,11 +109,11 @@ const ACTS := [
 		wear = ["", "studded"], better = [], use = {&"con_salve_base": 4.0, &"con_meat_roast": 1.0}, meat = 2.0, from_foes = 15, helpers = false, gardens = 1, last = true},
 	{name = "II", trips = 16, make = {&"hearth_4": 1, &"hearth_5": 1, &"build_loom": 1, &"build_anvil": 1, &"build_chest_wood": 2, &"build_floor_plank": 12,
 		&"build_wall_log": 14, &"build_banner_wool": 1, &"build_trophy_bear": 1, &"bag_backpack_warden": 1, &"weapon_sword_steel": 1, &"tool_axe_iron": 1},
-		wear = ["studded", "warden"], better = [[&"weapon_sword_warden", &"weapon_sword_steel"], [&"tool_pickaxe_hard", &"tool_pickaxe_iron"], [&"tool_axe_hard", &"tool_axe_iron"]],
+		wear = ["studded", "explorer"], better = [[&"weapon_sword_warden", &"weapon_sword_steel"], [&"tool_pickaxe_hard", &"tool_pickaxe_iron"], [&"tool_axe_hard", &"tool_axe_iron"]],
 		use = {&"con_bandage_base": 3.0, &"con_salve_base": 2.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 0.5}, meat = 5.0, from_foes = 4, helpers = true, gardens = 2, last = true},
 	{name = "III", trips = 22, make = {&"hearth_6": 1, &"hearth_7": 1, &"build_rune_altar": 1, &"build_chest_wood": 2, &"build_floor_plank": 8, &"build_wall_log": 10,
 		&"bag_backpack_runekeeper": 1, &"weapon_sword_warden": 1},
-		wear = ["warden", "runekeeper"], better = [[&"weapon_sword_runekeeper", &"weapon_sword_warden"]],
+		wear = ["explorer", "runekeeper"], better = [[&"weapon_sword_runekeeper", &"weapon_sword_warden"]],
 		use = {&"con_bandage_base": 4.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 1.0, &"con_broth_bone": 0.5}, meat = 4.5, from_foes = 6, helpers = true, gardens = 2, last = false},
 	{name = "dopo", trips = 60, make = {&"build_floor_plank": 20, &"build_wall_log": 24, &"tool_pickaxe_hard": 1, &"tool_axe_hard": 1, &"weapon_sword_runekeeper": 1},
 		wear = [], better = [], use = {&"con_bandage_base": 4.0, &"con_stew_hunter": 1.0, &"con_mead_berry": 1.0, &"con_broth_bone": 0.5}, meat = 4.5, from_foes = 6,

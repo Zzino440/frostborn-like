@@ -23,7 +23,9 @@ Usa la versione alta del modello (art/blender/.../*_hires.glb).
 --check = immagine di controllo: l'icona su sfondo scuro e chiaro, a 256 e a 64 px.
 """
 import math
+import re
 import sys
+from pathlib import Path
 
 import bpy
 import numpy as np
@@ -54,6 +56,27 @@ PAIR_TILT_DEG = 8.0    # --pair: cima indietro
 PAIR_SPLAY_DEG = 0.0   # --pair: cime aperte verso l'esterno
 PAIR_GAP = 0.095       # --pair: distanza di ogni pezzo dal centro (m)
 
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def fur(mat):
+    """pelo dei capi: nel glb c'è solo il nome del materiale, qui atlante, ritaglio e tinta come nel gioco (wear_3dbuilds/fur_godot.py)"""
+    text = (ROOT / f"assets/items/wear/{mat.name[:-4]}/{mat.name}.tres").read_text(encoding="utf-8")
+    num = lambda k: [float(v) for v in re.search(k + r" = (?:Color\()?([\d., ]+)", text).group(1).split(",")]
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    tex, mix, clip = (nt.nodes.new("ShaderNode" + n) for n in ("TexImage", "Mix", "Math"))
+    tex.image = bpy.data.images.load(str(ROOT / "art/wear_bases/fur/fur_color.png"))
+    mix.data_type, mix.blend_type, mix.inputs["Factor"].default_value = "RGBA", "MULTIPLY", 1.0
+    mix.inputs[7].default_value = [((c + 0.055) / 1.055) ** 2.4 for c in num("albedo_color")[:3]] + [1.0]
+    clip.operation, clip.inputs[1].default_value = "GREATER_THAN", num("alpha_scissor_threshold")[0]
+    bsdf.inputs["Roughness"].default_value = num("roughness")[0]
+    nt.links.new(tex.outputs["Color"], mix.inputs[6])
+    nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    nt.links.new(tex.outputs["Alpha"], clip.inputs[0])
+    nt.links.new(clip.outputs[0], bsdf.inputs["Alpha"])
+
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 if "--kit" in args:
@@ -74,6 +97,9 @@ if wear:
         # facce dietro visibili: coi capi che escono da meshy_fit_simple (culling acceso) l'apertura degli stivali
         # `seidr` era bianca, si vedeva lo sfondo attraverso
         mat.use_backface_culling = False
+        if mat.name.endswith("_fur"):
+            fur(mat)
+            continue
         bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
         links = bsdf.inputs["Base Color"].links
         if not links:

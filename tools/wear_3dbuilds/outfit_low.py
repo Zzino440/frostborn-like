@@ -1,16 +1,26 @@
 # Outfit sopra una base, 1) dalle sculture ai pezzi da gioco: di ogni pezzo grande resta la superficie che si vede, ridotta; scaglie, cinghie, lacci
-# e fibbie si rifanno puliti da low.json. blender --background --factory-startup --python outfit_low.py -- <outfit> [pezzo,pezzo…]
+# e fibbie si rifanno puliti da low.json. blender --background --factory-startup --python outfit_low.py -- <outfit> [pezzo,pezzo… | <capo> +capo | unisci]
+# con un capo solo esce low_<capo>.blend; «unisci» li mette insieme in low.blend, così outfit.sh fa tutti i capi nello stesso momento
 import sys,os,json,time,importlib; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 import reduce as Rd
 from pits import rings,pits,heal
-A=sys.argv[sys.argv.index("--")+1:]; O=importlib.import_module("outfit_"+A[0]); ONLY=A[1].split(",") if len(A)>1 else None
+from mathutils.kdtree import KDTree
+A=sys.argv[sys.argv.index("--")+1:]; O=importlib.import_module("outfit_"+A[0]); CAPO=A[1] if "+capo" in A else None; ONLY=O.ITEMS[CAPO]["pieces"] if CAPO else A[1].split(",") if len(A)>1 else None
 SRC,OUT=os.path.abspath(O.SCULPT),os.path.abspath(O.WORK); os.makedirs(OUT,exist_ok=True)
 
 def dirs(n=72):
     """direzioni sparse sulla sfera, senza quelle dal basso: lì la camera non va, e il dietro dei capi non serve"""
     i=np.arange(n)+.5; z=1-2*i/n; r=np.sqrt(1-z*z); a=np.pi*(1+5**.5)*i; d=np.stack([r*np.cos(a),r*np.sin(a),z],1); return d[d[:,2]>-.35]
 DIRS=dirs()
+one=lambda f:f if isinstance(f,str) else "+".join(f)                        # nome di una scultura, o di più sculture da prendere insieme
+def source(name,fine):
+    """la scultura; se sono più d'una, fuse in una superficie sola (fine = passo in m)"""
+    N=name.split("+"); o=import_stl(os.path.join(os.path.abspath(O.BODY) if name=="body" else SRC,N[0]+".stl"),"sculpt_"+name)
+    if len(N)>1:
+        P=[arrays(x.data) for x in [o]+[import_stl(os.path.join(SRC,n+".stl"),"x") for n in N[1:]]]; k=np.cumsum([0]+[len(c) for c,_ in P]); me=bpy.data.meshes.new(name); me.from_pydata(np.concatenate([c for c,_ in P]).tolist(),[],np.concatenate([f+k[i] for i,(_,f) in enumerate(P)]).tolist()); o.data=me
+        m=o.modifiers.new("r","REMESH"); m.mode="VOXEL"; m.voxel_size=fine; o.data=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear()
+    return o
 def soup(names):
     V,F,k=[],[],0
     for n in names:
@@ -39,18 +49,21 @@ def inside(co,f):
     t=co[f]; n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); c=t.mean(1); b,g=arrays(SC["body"].data); T=BVHTree.FromPolygons(b.tolist(),g.tolist()); return np.array([(T.find_nearest(Vector(p))[0]-Vector(p)).dot(Vector(m))>0 for p,m in zip(c,n)])
 def shell(name,q):
     """la parte del pezzo che si vede col corpo dentro e gli altri addosso, più un margine oltre il bordo"""
-    co,f=arrays(SC[q["from"]].data); lab=pieces_of(f,len(co),np.ones(len(f),bool)); keep=np.ones(len(f),bool)
+    co,f=arrays(SC[one(q["from"])].data); lab=pieces_of(f,len(co),np.ones(len(f),bool)); keep=np.ones(len(f),bool)
     if "only" in q:                                                         # solo alcuni pezzi staccati della scultura
         for l in np.unique(lab): m=lab==l; p=co[f[m]].reshape(-1,3); keep[m]=q["only"](p.min(0),p.max(0))
         f=f[keep]
-    e,_=edges_of(f); s=seen(co,f,soup([q["from"],"body",*q["under"]]),q.get("every",4)); vis=(s[f].mean(1)>np.where(inside(co,f),.25,.05)); size=np.linalg.norm(co[e[:,0]]-co[e[:,1]],axis=1).mean()
+    e,_=edges_of(f); s=seen(co,f,soup([one(q["from"]),"body",*q["under"]]),q.get("every",4))
+    if q.get("both"):                                                       # metà specchiata sotto un capo storto: conta il lato dove si vede di più
+        K=KDTree(len(co)); [K.insert(p,i) for i,p in enumerate(co)]; K.balance(); s=np.maximum(s,s[[K.find((-x,y,z))[1] for x,y,z in co]])
+    vis=(s[f].mean(1)>np.where(inside(co,f),getattr(O,"LINING",.25),.05)); size=np.linalg.norm(co[e[:,0]]-co[e[:,1]],axis=1).mean()
     t=co[f]; ar=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)/2
     for want in (True,False):                                               # via le isolette, tappati i buchini
         l=pieces_of(f,len(co),vis==want); w=np.bincount(l[l>=0],ar[l>=0],minlength=len(f)); vis[(l>=0)&(w[l.clip(0)]<(2e-4 if want else 4e-4))]=not want
     if "keep" in q: vis|=q["keep"](t.mean(1))                               # parti coperte che si vedono solo in movimento
     v=np.zeros(len(co),bool); v[f[vis].ravel()]=True; v=rings(e,len(co),v,round(q.get("margin",.008)/size)); kf=v[f].all(1)
     if "clip" in q: kf&=~q["clip"](t.mean(1))                               # parti da togliere comunque
-    l=pieces_of(f,len(co),kf); w=np.bincount(l[l>=0],ar[l>=0],minlength=len(f)); kf&=~((l>=0)&(w[l.clip(0)]<2e-4)); f=f[kf]; u,g=np.unique(f,return_inverse=True)
+    l=pieces_of(f,len(co),kf); w=np.bincount(l[l>=0],ar[l>=0],minlength=len(f)); kf&=~((l>=0)&(w[l.clip(0)]<(w.max()*.6 if q.get("one") else 2e-4))); f=f[kf]; u,g=np.unique(f,return_inverse=True)
     me=bpy.data.meshes.new(name); me.from_pydata(co[u].tolist(),[],g.reshape(-1,3).tolist()); me.update(); bm=bmesh.new(); bm.from_mesh(me)
     for x in [x for x in bm.verts if not x.is_manifold and len([y for y in x.link_edges if y.is_boundary])>2]: bmesh.utils.vert_separate(x,[y for y in x.link_edges if y.is_boundary][:2])
     left={x for x in bm.edges if x.is_boundary}
@@ -75,8 +88,9 @@ def plate(q):
     n=len(s); V=put(at3(s,h)); a=s[:,0]*np.roll(s[:,1],-1)-np.roll(s[:,0],-1)*s[:,1]; o=list(range(n)); o=o if (a.sum()>0) else o[::-1]
     j=int(np.argmax([V[i][2] for i in o])); o=o[j:]+o[:j]; F=[(o[0],o[i],o[i+1]) for i in range(1,n-1)]
     if q.get("rim"): V=np.concatenate([V,put(at3(s*1.02,-h*.6))]); F+=[t for i in range(n) for a_,b_ in [(o[i],o[(i+1)%n])] for t in ((a_,a_+n,b_+n),(a_,b_+n,b_))]
+    if q.get("button"): m=len(V); V=np.concatenate([V,put(np.array([[0,-h*1.7,0]]))]); F=[(m,o[i],o[(i+1)%n]) for i in range(n)]+F[n-2:]      # bombato: un punto in mezzo, più in fuori
     r=np.array(q.get("like",q["shape"]),float); u=r if xz else np.stack([r[:,1],-r[:,0]],1); k=u[:,1]>u[:,1].max()-1; anchor=V[:n][k].mean(0) if not q.get("rim") else V[:n].mean(0); w=u-u.mean(0); w=u+w/np.linalg.norm(w,axis=1,keepdims=True)*h*1.6; F=np.array(F)      # u: larghezza e altezza, punta in basso
-    return V,F,np.zeros(len(V),int),[anchor],np.concatenate([np.c_[u,np.zeros(n)],np.c_[u,np.ones(n)]])[F],np.concatenate([u,w])[F],np.zeros(len(F),int)
+    return V,F,np.zeros(len(V),int),[anchor],np.concatenate([np.c_[u,np.zeros(n)],np.c_[u,np.ones(n)],[[0,0,0]]])[F],np.concatenate([u,w,[[0,0]]])[F],np.zeros(len(F),int)
 def cuts(q,co):
     """percorso libero (la tracolla): si ricampiona dove curva e in ogni punto si taglia la scultura di traverso; larghezza e faccia esterna vengono dal taglio"""
     R=np.array(q["rays"],float); D=R[:,1]/np.linalg.norm(R[:,1],axis=1,keepdims=True); P=R[:,0]+D*60; n=len(P); T=np.arange(n*40)/40; i=T.astype(int); u=(T-i)[:,None]
@@ -109,13 +123,19 @@ def band(q,tree,co):
             for t in ([(0,x),(0,y),(1,y)],[(0,x),(1,y),(1,x)]): t=t[::-1] if flip else t; F.append([(a,b)[e]+k for e,k in t]); L.append([(go[i+e],Y[k,0],Y[k,2]) for e,k in t]); P.append([(go[i+e],Y[k,1]) for e,k in t]); G.append(int(go[i]/go[-1]*seg))
     return np.array(V),F,np.array(U),C,np.array(L),np.array(P),np.array(G)
 def cord(q):
-    P,d,up=np.array(q["pts"],float),np.array(q["d"],float)/2,np.array(q["up"],float); V=[];F=[]
-    for i in range(len(P)):
-        t=P[min(i+1,len(P)-1)]-P[max(i-1,0)]; t/=np.linalg.norm(t); s=np.cross(t,up); s/=np.linalg.norm(s); n=np.cross(s,t); V+=[P[i]-s*d[i]*1.05-n*d[i]*.5,P[i]+n*d[i],P[i]+s*d[i]*1.05-n*d[i]*.5]
-    for i in range(len(P)-1):
+    """cordone: tre facce tonde lungo il percorso; `up` da che parte sta il fuori, o `ups` punto per punto. Un giro chiuso attorno al corpo si piega con quello che ha sotto, il resto è tutto d'un pezzo"""
+    P,d=np.array(q["pts"],float),np.array(q["d"],float)/2; N=np.array(q.get("ups") or [q["up"]]*len(P),float); ring=bool(q.get("closed")); n_=len(P); V=[];F=[]
+    if "at" in q: P,N=turn(P,q["turn"])+q["at"],turn(N,q["turn"])
+    for i in range(n_):
+        t=P[1]-P[-2] if ring and i in (0,n_-1) else P[min(i+1,n_-1)]-P[max(i-1,0)]; t/=np.linalg.norm(t); s=np.cross(t,N[i]); s/=np.linalg.norm(s); n=np.cross(s,t); V+=[P[i]-s*d[i]*1.05-n*d[i]*.5,P[i]+n*d[i],P[i]+s*d[i]*1.05-n*d[i]*.5]
+    for i in range(n_-1):
         a,b=i*3,i*3+3; F+=[(a,a+1,b+1),(a,b+1,b),(a+1,a+2,b+2),(a+1,b+2,b+1)]
-    m=q.get("anchor",P.mean(0)); V=np.array(V); c=V[list(F[0])]; F=np.array(F if np.dot(np.cross(c[1]-c[0],c[2]-c[0]),up)>0 else [t[::-1] for t in F]); go=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; w=np.array([(go[i],k*d[i]*1.4,0) for i in range(len(P)) for k in (-1,0,1)])
-    return V,F,np.zeros(len(V),int),[m],w[F],w[F][:,:,:2],np.zeros(len(F),int)
+    V=np.array(V); c=V[list(F[0])]; F=np.array(F if np.dot(np.cross(c[1]-c[0],c[2]-c[0]),N[0])>0 else [t[::-1] for t in F]); go=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; w=np.array([(go[i],k*d[i]*1.4,0) for i in range(n_) for k in (-1,0,1)])
+    soft=ring and "at" not in q; seg=math.ceil(go[-1]/420); g=(np.repeat(go[:-1],4)/go[-1]*seg).astype(int)      # come le cinghie: ogni 42 cm si taglia
+    return V,F,np.repeat(np.arange(n_),3) if soft else np.zeros(len(V),int),P if soft else [q.get("anchor",P.mean(0))],w[F],w[F][:,:,:2],g
+def teeth(q,kinds=6):
+    """frangia: un dentino per ciuffo di fili, in sei disegni che si alternano; ognuno si muove col bordo che ha sopra"""
+    T=np.array(q["teeth"],float); n=len(T); V=T.reshape(-1,3); F=np.arange(n*3).reshape(-1,3); c=T[0]; F=F if np.dot(np.cross(c[1]-c[0],c[2]-c[0]),q["out"])>0 else F[:,::-1]; w=np.tile(np.array([(-6,0),(6,0),(0,-20)],float),(n,1)); return V,F,np.repeat(np.arange(n),3),T[:,:2].mean(1),np.pad(w,((0,0),(0,1)))[F],w[F],np.arange(n)%kinds
 def frame(q):
     w,h,b,t=q["w"]/2,q["h"]/2,q["bar"],q["th"]/2+(2 if q["pair"] else 4.5); k=b*.45; put=lambda p:turn(p,q["turn"])+q["at"]      # più in fuori: il nastro sotto è alzato
     out=[(-w+k,-h),(w-k,-h),(w,-h+k),(w,h-k),(w-k,h),(-w+k,h),(-w,h-k),(-w,-h+k)]; sm=q["pair"]; out=[(-w,-h),(w,-h),(w,h),(-w,h)] if sm else out; m=len(out); inn=[(-w+b,-h+b),(w-b,-h+b),(w-b,h-b),(-w+b,h-b)]
@@ -145,19 +165,31 @@ def pouch(q):
     for i in range(len(rim)-1): F.extend([(rim[i],under[i+1],under[i]),(rim[i],rim[i+1],under[i+1])])
     back=[*b[0],*(x for x in f[0][1:5])]; e=len(F); F.extend((back[0],back[i],back[i+1]) for i in range(1,len(back)-1)); G=np.r_[np.zeros(body,int),np.ones(e-body,int),np.full(len(F)-e,2)]; L=np.array(V)*(1,-1,1)      # sacca, patta, dietro
     return turn(np.array(V),q["turn"])+q["at"],F,np.zeros(len(V),int),[q["anchor"]],L[:,[0,2,1]][F],None,G
-KIND=dict(pouch=pouch,plate=plate,band=band,cord=cord,frame=frame)
+def mask(q,tree,co,step=11.5,edge=4.5,wall=9):
+    """lastra curva (occhiali): la sagoma, in mm sul piano della lastra, appoggiata da davanti sulla scultura; bordo smussato e fianco fino al cappello. Le feritoie restano nella texture"""
+    from mathutils.geometry import delaunay_2d_cdt
+    P=np.array(q["shape"],float); n=len(P); i=np.repeat(np.arange(n),24); u=np.tile(np.arange(24)/24,n)[:,None]; C=.5*(2*P[i]+(P[(i+1)%n]-P[i-1])*u+(2*P[i-1]-5*P[i]+4*P[(i+1)%n]-P[(i+2)%n])*u**2+(3*P[i]-P[i-1]-3*P[(i+1)%n]+P[(i+2)%n])*u**3)
+    l=np.r_[0,np.cumsum(np.linalg.norm(np.roll(C,-1,0)-C,axis=1))]; m=2*round(l[-1]/step/2); R=np.stack([np.interp(np.arange(m)*l[-1]/m,l,np.r_[C[:,k],C[0,k]]) for k in (0,1)],1)
+    N=np.roll(R,-1,0)-np.roll(R,1,0); N=np.stack([N[:,1],-N[:,0]],1); N/=np.linalg.norm(N,axis=1,keepdims=True); N*=np.sign((N*(R-R.mean(0))).sum()); d=turn([[0,1,0]],q["turn"])[0]
+    def lay(p):
+        o=(turn(np.c_[p[:,0],p[:,0]*0,p[:,1]],q["turn"])+q["at"]-d*90)/1000; return np.array([np.array(tree.ray_cast(Vector(a),Vector(d),.2)[0])*1000 for a in o])
+    I=np.array([(x,z) for x in range(-85,86,17) for z in (1,) if np.linalg.norm(R-(x,z),axis=1).min()>edge+3],float); A,B=R-N*.8,R-N*edge; a=lay(A); V=np.concatenate([a+d*wall,a,lay(B),lay(I)]); r=np.arange(m); s=(r+1)%m
+    T=delaunay_2d_cdt([Vector(x) for x in np.r_[B,I]],[],[r.tolist()],1,1e-6)[2]; F=[(k*m+x,k*m+y,k*m+m+y) for k in (0,1) for x,y in zip(r,s)]+[(k*m+x,k*m+m+y,k*m+m+x) for k in (0,1) for x,y in zip(r,s)]+[tuple(2*m+x for x in t) for t in T]; F=np.array(F)
+    c=V[F]; g=np.cross(c[:,1]-c[:,0],c[:,2]-c[:,0]); out=np.concatenate([turn(np.c_[N[:,0],N[:,0]*0,N[:,1]],q["turn"])]*2+[np.tile(-d,(m+len(I),1))])[F].mean(1); flip=(g*out).sum(1)<0; F[flip]=F[flip][:,::-1]
+    p=np.concatenate([A,A,B,I]); w=np.c_[np.arctan2(V[:,0],-40-V[:,1])*122,p[:,1]]; w[:m]=w[m:2*m]+N*wall; return V,F,np.zeros(len(V),int),[V[2*m:].mean(0)],np.c_[p,np.repeat([1,0],[m,len(p)-m])][F],w[F],np.zeros(len(F),int)
+KIND=dict(pouch=pouch,plate=plate,band=band,cord=cord,frame=frame,teeth=teeth,mask=mask)
 def small(name,q,LOW):
-    V,F,U,C,A,P,I=[],[],[],[],[],[],[]; L=[x for x in LOW if x["piece"]==q["from"] and x["kind"]==q["kind"] and q.get("where",lambda x:True)(x)]; nv=nu=ni=0
-    if q["kind"]=="band":
+    V,F,U,C,A,P,I=[],[],[],[],[],[],[]; L=[x for x in LOW if x["piece"]==one(q["from"]).split("+")[0] and x["kind"]==q["kind"] and q.get("where",lambda x:True)(x)]; nv=nu=ni=0
+    if q["kind"] in ("band","mask"):
         co,f=arrays(SC[q["from"]].data); T={p:(BVHTree.FromPolygons(co.tolist(),(f[co[f][:,:,0].min(1)>0] if p else f).tolist()),co) for p in {x["pair"] for x in L}}
     for e,x in enumerate(L):
-        if "stack" in q and "shape" in x: x=dict(x,like=L[0]["shape"])       # taglie diverse, stesso disegno
-        v,g,u,c,a,p,s=KIND[x["kind"]](x,*T[x["pair"]]) if x["kind"]=="band" else KIND[x["kind"]](x); v=np.asarray(v,float); g=np.asarray(g); c=np.asarray(c,float).reshape(-1,3); p=np.full((len(g),3,2),np.nan) if p is None else p
+        if "stack" in q and "shape" in x: x=dict(x,like=next(y["shape"] for y in L if len(y["shape"])==len(x["shape"])))      # taglie diverse, stesso disegno
+        v,g,u,c,a,p,s=KIND[x["kind"]](x,*T[x["pair"]]) if x["kind"] in ("band","mask") else KIND[x["kind"]](x); v=np.asarray(v,float); g=np.asarray(g); c=np.asarray(c,float).reshape(-1,3); p=np.full((len(g),3,2),np.nan) if p is None else p
         for m in ((1,-1) if x["pair"] else (1,)):                          # la copia a specchio usa la stessa texture; dove gli elementi sono tanti e uguali (stack) se ne dipingono pochi e si alternano
-            k=np.full(len(g),(e*7+(m<0)*3)%q["stack"]) if "stack" in q else ni+s
+            k=(e*7+(m<0)*3)%q["stack"]*100+s+1000*len(x.get("shape",())) if "stack" in q else ni+s
             F.append((g if m>0 else g[:,::-1])+nv); A.append(a if m>0 else a[:,::-1]); P.append(p if m>0 else p[:,::-1]); I.append(k); U.append(u+nu); V.append(v*(m,1,1)); C.append(c*(m,1,1)); nv+=len(v); nu+=len(c)
         ni+=s.max()+1
-    V,U,C=np.concatenate(V)/1000,np.concatenate(U),np.concatenate(C)/1000; F,A,P,I=(np.concatenate(x) for x in (F,A,P,I))
+    V,U,C=np.concatenate(V)/1000,np.concatenate(U),np.concatenate(C)/1000; F,A,P,I=(np.concatenate(x) for x in (F,A,P,I)); I=np.unique(I,return_inverse=True)[1]
     if "under" in q:                                                        # elementi in parte coperti da un altro pezzo: la parte coperta si accorcia fin sotto il suo bordo, così muovendosi non buca; via quelli che restano briciole
         T=soup(q["under"]); m=np.zeros((len(C),3)); np.add.at(m,U[F[:,0]],np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])); m/=np.linalg.norm(m,axis=1,keepdims=True)
         size=lambda:np.bincount(U[F[:,0]],np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1),len(C)); hid=lambda p,u:T.ray_cast(Vector(p-m[u]*.004),Vector(m[u]),.05)[0] is not None; h=np.array([hid(v,u) for v,u in zip(V,U)]); a=size()
@@ -173,15 +205,23 @@ def small(name,q,LOW):
     o=bpy.data.objects.new(name+"_low",me); bpy.context.scene.collection.objects.link(o); print("LOW %s: %d triangoli, %d elementi"%(name,len(F),len(C))); return o
 
 if __name__=="__main__":
-    t0=time.time(); path=os.path.join(OUT,"low.blend"); LOW=json.load(open(os.path.join(SRC,"low.json"))); PZ={n:q for n,q in O.PIECES.items() if not ONLY or n in ONLY}
-    if ONLY and os.path.exists(path):                                       # solo alcuni pezzi: gli altri restano come sono
+    t0=time.time(); path=os.path.join(OUT,"low%s.blend"%("_"+CAPO if CAPO else ""))
+    guide=lambda items:[print("ITEM %s: %d triangoli (guida %d)"%(it,sum(len(arrays(bpy.data.objects[n+"_low"].data)[1]) for n in O.ITEMS[it]["pieces"]),O.ITEMS[it]["guide"])) for it in items if all(n+"_low" in bpy.data.objects for n in O.ITEMS[it]["pieces"])]
+    if A[1:]==["unisci"]:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        for it in O.ITEMS:
+            with bpy.data.libraries.load(os.path.join(OUT,"low_%s.blend"%it)) as (a,b): b.objects=a.objects
+            for o in b.objects: bpy.context.scene.collection.objects.link(o)
+        guide(O.ITEMS); bpy.ops.wm.save_as_mainfile(filepath=path); sys.exit()
+    LOW=json.load(open(os.path.join(SRC,"low.json"))); PZ={n:q for n,q in O.PIECES.items() if not ONLY or n in ONLY}
+    if ONLY and not CAPO and os.path.exists(path):                                       # solo alcuni pezzi: gli altri restano come sono
         bpy.ops.wm.open_mainfile(filepath=path)
         for n in PZ:
             for s in ("_low","_shell","_dense"):
                 if n+s in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[n+s])
     else: bpy.ops.wm.read_factory_settings(use_empty=True)
     SC={}
-    for n in {"body"}|{x for q in PZ.values() for x in (q["from"],*q.get("under",()))}: SC[n]=import_stl(os.path.join(os.path.abspath(O.BODY) if n=="body" else SRC,n+".stl"),"sculpt_"+n)
+    for n in {"body"}|{x for q in PZ.values() if q.get("kind") in (None,"band","plate","mask") for x in (*((one(q["from"]),) if q.get("kind")!="plate" else ()),*q.get("under",()))}: SC[n]=source(n,next((q["voxel"] for q in PZ.values() if "voxel" in q and one(q["from"])==n),.0012))
     def ends(me,n):
         fn=O.PIECES[n].get("ends")
         if fn: co,_=arrays(me); me.vertices.foreach_set("co",fn(co).astype(np.float32).ravel()); me.update()
@@ -207,5 +247,5 @@ if __name__=="__main__":
     for o in SC.values(): bpy.data.objects.remove(o)
     for n in PZ:                                                            # spigoli vivi solo sui pezzi piccoli: i grandi sono morbidi, il rilievo glielo dà la normal map
         o=bpy.data.objects[n+"_low"]; bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.shade_smooth_by_angle(angle=math.radians(50)) if "kind" in PZ[n] else o.data.shade_smooth()
-    for i,(it,x) in enumerate(O.ITEMS.items()): print("ITEM %s: %d triangoli (guida %d)"%(it,sum(len(arrays(bpy.data.objects[n+"_low"].data)[1]) for n in x["pieces"] if n+"_low" in bpy.data.objects),x["guide"]))
+    guide(O.ITEMS)
     bpy.ops.wm.save_as_mainfile(filepath=path); print("OUTFIT %.0f s"%(time.time()-t0))

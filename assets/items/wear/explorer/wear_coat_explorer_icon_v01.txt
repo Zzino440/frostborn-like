@@ -1,0 +1,4 @@
+origine: art/wear_bases/hunter/explorer/wear_coat_explorer.glb (capo intero), pelo da explorer_fur.tres
+script: tools/blender/render_icon.py --wear --no-rim --arms-down 50 (set fisso)
+risultato: 256x256 PNG RGBA
+approvata dall'utente il 2026-12-23

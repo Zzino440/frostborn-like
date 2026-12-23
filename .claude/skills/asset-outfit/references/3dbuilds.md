@@ -5,9 +5,10 @@ la forma la scrive uno script nell'artefatto «3D Builds» di Claude, il resto (
 Niente crediti, e i pezzi fatti passano da un outfit all'altro. Qui flusso, scelte e pezzi; comandi, file e tempi in
 `tools/wear_3dbuilds/README.md`; storia in `docs/character.md` → «Outfit cacciatore: base da 3D Builds».
 
-**Fin dove è provata** (2026-12-23): base `hunter` fino al viewer, forma e colore approvati; outfit di pelle sopra la base fino
-al viewer, forma, colore e movimento approvati. Nel gioco come `studded`
-«del battitore». Un pezzo riusato in un altro outfit non l'ha ancora fatto nessuno: il primo che ci passa corregge questa pagina.
+**Fin dove è provata** (2026-12-23): base `hunter` fino al viewer, e due outfit sopra la base fino al gioco, con forma, colore e
+movimento approvati: quello di pelle (non comune, `studded` «del battitore») e quello dell'esploratore (raro, `explorer`). Dal primo
+al secondo sono passati metodo, script e sezioni della base. Un pezzo riusato così com'è non l'ha ancora fatto nessuno: il primo
+che ci passa corregge questa pagina.
 
 ## 0. C'è già una base adatta?
 
@@ -51,7 +52,12 @@ Regole dell'utente:
 - **Deve sembrare un altro outfit**, non la base con più roba sopra: si ridisegnano davanti, spalle, orli e materiali di tutti i
   capi, stivali e guanti compresi.
 - **Braccia sempre coperte.**
-- Dal riferimento si prende l'idea, il taglio è nostro.
+- **Riferimento**: di solito se ne prende l'idea e il taglio è nostro. Se l'utente chiede di seguirlo (esploratore: «basarti molto
+  sulle foto») si seguono taglio, strati e proporzioni, si cambiano dettagli e colori, e a ogni giro lo si mette accanto alla
+  forma. I capi che nelle immagini non ci sono si disegnano noi, dello stesso insieme.
+- **Più è raro, più è bello da vedere** dell'ultimo fatto: ricami, metallo, osso, pelliccia, più strati.
+- **Guanti con cinque dita**, sempre: è la mano della base.
+- **Un artefatto nuovo per ogni outfit**: quelli vecchi non si toccano.
 - In forma quello che fa ombra o si vede da lontano (strati, falde, orli, pieghe, fibbie, scaglie); cuciture, grana, trama e
   graffi in texture: i dettagli persi riducendo i triangoli tornano da lì.
 
@@ -60,35 +66,45 @@ armi sono oggetti a parte.
 
 ## 3. Forma dell'outfit
 
-1. `gen_<outfit>.py`, copia di `gen_hunter_leather.py`. Prende da solo sezioni e capi della base e i pezzi di `pieces.py`; poi ha un
-   blocco `# ---- NOME` per capo: si tengono quelli che servono, si riscrivono gli altri. Tolto un blocco, si tolgono anche i
-   suoi nomi da `P` e le sue linee dall'ultima riga; i blocchi dopo possono usare le sue misure (`VEST`, `WAIST`, `RING`).
+1. `gen_<outfit>.py`, copia del più vicino: `gen_hunter_leather.py` (cuoio, scaglie, cinghie) o `gen_explorer.py` (lana, ricami,
+   pelliccia, mantella). Prende da solo sezioni e capi della base e i pezzi di `pieces.py`; poi ha un blocco `# ---- NOME` per capo:
+   si tengono quelli che servono, si riscrivono gli altri. In quello di pelle, tolto un blocco si tolgono anche i suoi nomi da `P`
+   e le sue linee dall'ultima riga; nell'altro fanno da soli. I blocchi dopo possono usare le misure di quelli prima.
 2. Un pezzo sopra un altro si disegna un po' dentro e gli si toglie quello che ha sotto: `cut(vest(), blend: 0)`. Le superfici
    da togliere sono già pronte: `SHIRT` (maglia), `TORSO` e `VEST` (corpetto liscio o coi rilievi), `twin(…)` (braccio, gamba, stivale).
 3. Pezzi piccoli e ripetuti (scaglie, cinghie, lacci, fibbie, borse): ognuno lascia una voce in `LOW`, da cui il capo da gioco li
    rifà puliti; ridotti dalla scultura si impastano. `plates`, `lowring`, `frame` e `small` la scrivono da soli; per borse,
    lacci, tracolla e mezze maniche si copia dal blocco. Le voci vanno prima del `part(…)` del loro pezzo, che dà loro il nome.
 4. Bordi, falde e toppe che il colore dovrà seguire si aggiungono a `lines.json` (ultima riga).
-5. `build.sh <cartella di lavoro> gen_<outfit>.py` finché è tutto a 0, poi i file di `project/` nell'artefatto.
-6. **Ok dell'utente sulla forma**, nell'artefatto, anche accanto alla base.
-7. STL, `low.json` e `lines.json` in `art/wear_bases/<base>/<outfit>/sculpt/` (il cacciatore di pelle: `hunter/leather/sculpt/`).
+5. `build.sh <cartella di lavoro> gen_<outfit>.py` finché è tutto a 0. Costruisce solo i pezzi cambiati, tre insieme; `look.png` è la
+   foto intera, da vicino si guarda con `shot.py`. I ricami si appoggiano sul capo già costruito: cambiato il capo, si lancia due
+   volte (la seconda rifà solo i ricami).
+6. I file di `project/` nell'artefatto. Un outfit ricco supera il tetto dei passi del disegno intero: pelo, ricami e trecce si
+   pubblicano già costruiti (`lite.py`, README). All'utente si dice di guardarlo nello stile **Realistic**: in quello normale
+   ricami e pelo si coprono di linee nere.
+7. **Ok dell'utente sulla forma**, nell'artefatto, anche accanto alla base e al riferimento.
+8. STL (senza il pelo, che si rifà a frange), `low.json` e `lines.json` in `art/wear_bases/<base>/<outfit>/sculpt/` (il cacciatore di pelle: `hunter/leather/sculpt/`).
 
 ## 4. Capi da gioco
 
-`outfit_<outfit>.py`, copia di `outfit_hunter_leather.py` (capi, pezzi, triangoli, chi sta sopra a chi), poi `outfit.sh <outfit>`.
+`outfit_<outfit>.py`, copia di `outfit_hunter_leather.py` o di `outfit_explorer.py` (capi, pezzi, triangoli, chi sta sopra a chi; ogni
+chiave è spiegata in testa ai due file), poi `outfit.sh <outfit>`.
 
 | Passo | Cosa fa | Cosa controllare | Outfit di pelle |
 |---|---|---|---|
 | `low` | tiene la superficie che si vede e la riduce; rifà i pezzi piccoli da `low.json` | righe `ITEM` sulla guida; `>2 facce 0`; nessun `RAGGIO A VUOTO` | 15.431 triangoli, torso 6.368 |
 | `uv` | una texture per capo, aperta dove passerebbero le cuciture | `uv.png`; riempita oltre il 40%; sovrapposte solo destra/sinistra e scaglie uguali | 43–69%, 0,5–1,5 mm per pixel a 1024 |
 | `weights` | pesi dalla pelle; i pezzi sopra da quello che hanno sotto, i piccoli tutti d'un pezzo | ossa sensate nelle righe `WEIGHTS` | 28 pezzi |
-| `test` | 10 gesti, momento peggiore di ognuno | `prova.png` **appena esce**, prima del colore: buchi sotto le ascelle, all'inguine, dietro la gonna; i numeri servono a confrontare due giri | cosce fuori dalla gonna fino a 53 mm (schivata) |
+| `test` | 10 gesti, momento peggiore di ognuno | `prova.png` **appena esce**, prima del colore: buchi sotto le ascelle, all'inguine, dietro la gonna; i numeri servono a confrontare due giri. Righe `SKIN`: ogni capo **da solo**, dove la pelle accesa lo buca (chi gioca può mettersi un pezzo per volta): pochi punti in una o due pose vanno bene, la stessa zona in tante no | cosce fuori dalla gonna fino a 53 mm (schivata) |
 | `bake` | rilievo, ombre e spigoli dalla scultura | `senza scultura` solo su cinghie e alamari | luce 0,74–0,91 |
 | `paint` | colore, ORM e normal | le immagini in `tex/`, in piano (passo 5) | 1024, circa 7 MB in tutto |
 | `export` | `.glb`, taglio alle giunture, `WEAR` sul v10, candidati nel viewer | `WEAR ok` su ogni capo; avvisi `!` col numero | `WEAR ok` su 5, torso 6.572 dopo il taglio (+31%) |
 
-- **Rifatto da zero il 2026-12-23**: 6 min 40 s, capi uguali agli approvati (4 su 5 identici anche nelle texture). I pezzi grandi sono
+- **Rifatti da zero il 2026-12-23**, sei minuti e mezzo l'uno: capi uguali agli approvati (4 su 5 identici anche nelle texture). I pezzi grandi sono
   tutti morbidi: spigoli vivi solo sui piccoli (`outfit_low.py`), sennò corpetto e stivali cambiano aspetto.
+- **Dettagli sottili** (ricami, righe, fasce, bordi) non diventano triangoli: `over` li copia nella texture del pezzo che li porta.
+- **Due pezzi che muovendosi si bucano**: prima i pesi (`like`: sotto un pezzo largo si muove come lui), poi la forma. `ends` la cambia
+  prima della texture, `worn` dopo, quando la texture è già giusta (braghe 15 mm più strette sotto la giacca).
 - I triangoli oltre la guida si dicono all'utente col numero: la scelta è sua. Per scendere: `tris` del pezzo, o meno scaglie.
 - La prova dei gesti resta leggera (richiesta dell'utente): si guarda la tavola, non si inseguono i millimetri.
 - Cambiato qualcosa si riparte dal suo passo, non dall'inizio. I passi lunghi in background, e cose indipendenti insieme (il colore di
@@ -99,7 +115,8 @@ armi sono oggetti a parte.
 1. `paint_<outfit>.py`, copia di `paint_hunter_leather.py`: tinte in `TINT` e una funzione per capo; cuoio, lana, ferro, scaglie,
    cinghie, borse, borchie e cuciture ci sono già.
 2. Tinte dal riferimento, un po' diverse tra pezzo e pezzo (orli più scuri, spalle e toppe di un altro cuoio). Nella luce del
-   gioco una tinta neutra in ombra vira al celeste: si dipinge più calda di come la si vuole vedere.
+   gioco una tinta neutra in ombra vira al celeste: si dipinge più calda di come la si vuole vedere (l'ardesia dell'esploratore è
+   dipinta grigia). Rosso vivo con pelo bianco fa Babbo Natale: vinaccia scura e pelo grigio-bruno.
 3. Per provare le tinte `--bozza` (README): un quarto dei pixel, circa un minuto. Colore e rilievo si guardano prima in piano, poi
    addosso: dentini, chiazze e gradini si vedono subito lì.
 4. Viewer, outfit `<ID>` (comando in `SKILL.md`, passo 7): davanti, tre quarti, dietro, vista di gioco, corsa e un gesto; accanto
@@ -110,9 +127,17 @@ armi sono oggetti a parte.
 ## 6. Nel gioco
 
 Da qui vale `SKILL.md`: `.tres`, «Finitura», passi 7 e 8. In più:
-- a `finish_wear.py` si dà il `.glb` intero di `glb/` (torso e braghe li taglia lui); `hides` nel `.tres` come in `ITEMS`;
+- **nomi**: nel gioco la testa è sempre `wear_helmet_<outfit>` e le mani `wear_bracers_<outfit>`, qualunque capo siano (i bauli
+  compongono il nome così): `cap` e `gloves` della ricetta si rinominano solo lì;
+- a `finish_wear.py` si danno i `.glb` interi di `glb/`, tutti in un comando (45 s; torso e braghe li taglia lui); `hides` nel `.tres`
+  come in `ITEMS`;
 - `finish_wear.py` controlla sul corpo v10 come `outfit.sh`; `CHECK` vuole il `.tres` vero;
-- non c'è una versione alta colorata: l'icona si fa dal `.glb` intero (`--wear --no-rim`; torso anche `--arms-down 50`, bracciali `--pair`);
+- non c'è una versione alta colorata: l'icona si fa dal `.glb` intero (`--wear --no-rim`; torso anche `--arms-down 50`, bracciali `--pair`), dopo `finish_wear.py` se il capo ha il pelo;
+- **se prende il posto di un altro outfit**: ricette, `chest_loot.gd` (`TIER_WEAR`), imprese (`data/saga/`), testi di focolare e
+  stazioni, `balance_report.gd`, `test_gear.gd`, `play_bot.gd`, `test_zones.gd`. I `.tres` vecchi restano se li portano nemici o
+  abitanti (cercare l'id in `game/world/`), e un salvataggio che li contiene continua a funzionare;
+- foto dei capi veri, anche mescolati con quelli degli altri outfit, poi via i candidati di prova da
+  `playground/model_review/candidate_wear/`, sennò il viewer li mostra doppi;
 - si parte da una copia del `.glb` nello scratchpad: `finish_wear.py` scrive il capo tagliato accanto all'originale.
 
 ## Pezzi riutilizzabili
@@ -138,6 +163,27 @@ in `low.json`; ricetta = in `PIECES` di `outfit_hunter_leather.py`; colore = in 
 | bracciale a tre strati | GUANTI E BRACCIALI | `bracers` | `bracers` | `bracers()`: `panel` su `LA`, `LB`, `LC` |
 | cappuccio con mantellina, lacci | CAPPUCCIO | `hood`, `laces` (cord) | uguale (`fix`: segue la testa) | `helmet()` |
 | placchette e fermaglio del cappuccio | CAPPUCCIO, METALLO | `hood_iron` (plate), `brooch` (cord) | uguale | `helmet()`: `iron` |
+
+Dell'esploratore (`art/wear_bases/hunter/explorer/sculpt/`). Blocco = `# ---- …` in `gen_explorer.py`; ricetta con lo stesso nome in
+`outfit_explorer.py`; colore = in `paint_explorer.py`.
+
+| Pezzo | Blocco | STL | Colore |
+|---|---|---|---|
+| ricami a spirale e a onda, da posare su qualunque capo | ricami (`thread`, `spiral`, `scroll`), RICAMI | `emb_*` | `thread_(…)` in ogni capo |
+| bordo di pelo | PELO (`fur`) | nessuno: voce `fur` | «Pelliccia», qui sotto |
+| cordone intrecciato | cordone intrecciato | `cords`, `glove_cords` | `coat()`, `gloves()` |
+| giacca di cuoio con spacco e cuciture | GIACCA | `coat`, `trim`, `seams` | `coat()` |
+| maniche a rombi, avambraccio di cuoio | MANICHE | `sleeves`, `forearm` | `coat()` |
+| mezze maniche con fasce tessute | MEZZE MANICHE | `half`, `bands_wine`, `bands_slate` | `coat()` |
+| mantella appuntata, frangia, spilla | MANTELLA, RICAMI, SPILLA | `mantle`, `fringe`, `brooch`, `gem` | `coat()` |
+| cinturone alto con placche, matassa di corda | CINTURONE, MATASSA | `belt`, `plaques`, `buttons`, `rope` | `coat()` |
+| cappello con paraorecchie | CAPPELLO | `hat`, `hat_band`, `hat_gold` | `cap()` |
+| occhiali da neve d'osso, cinturino | CAPPELLO | `goggles`, `hat_strap` | `cap()` |
+| guanti a cinque dita, polsino svasato, disco | GUANTI | `gloves`, `gauntlets`, `wrist_band`, `glove_*` | `gloves()` |
+| braghe a sbuffo con righe e banda laterale | PANTALONI | `trousers`, `stripes`, `pinstripes`, `sideband`, `waist` | `trousers()` |
+| ginocchiera cucita, fasce sotto il ginocchio | PANTALONI | `knees`, `knee_rims`, `wraps` | `trousers()` |
+| stivale a fasce, suola col filo d'oro | STIVALI | `boots`, `shaft`, `soles`, `welts` | `boots()` |
+| risvolto col disco d'avorio, cinghie e fibbie | STIVALI | `cuffs`, `boot_discs`, `boot_straps`, `boot_gold` | `boots()` |
 
 Dalla base: casacca, maniche, braghe con toppe, stivali e guanti sono in `art/wear_bases/hunter/sculpt/`, colore in
 `paint_hunter.py`. In coda a `gen_hunter.py` ci sono anche una cintura con coda annodata e un cappuccio più semplice, disegnati e
@@ -165,22 +211,31 @@ wr("lines.json",{**rd(DST,"lines.json"),**{k:v for k,v in rd(SRC,"lines.json").i
 E
 ```
 
-### Pelliccia: guscio e carte di ciuffi (fatta su un collo, 2026-12-11; mai su un capo da 3D Builds)
+### Pelliccia (outfit dell'esploratore, 2026-12-23)
 
-1. Atlante di 4 ciuffi da veri peli, 1024×512 con trasparenza, radice in alto: `blender.exe --background --factory-startup --python
-   tools/wear_3dbuilds/make_fur_tufts.py -- <atlante.png>` (toni in `RAMP` e `TONES`). Resta PNG: il JPEG perde la trasparenza.
-2. Guscio liscio sotto, del tono medio del pelo; sopra file di carte strette coi ciuffi, ruotate a caso di ±18°, l'ultima fila che
-   ricade sul capo. Carte con pesi e normali del guscio, alpha a ritaglio, due lati.
-3. Punte poco più scure del pelo: punte e guscio scuri in Godot sembrano scaglie con buchi neri. Si giudica solo nel viewer.
-4. Una texture di pelo tileabile sul guscio è stata scartata dall'utente («per niente naturale»); TRELLIS non regge i ciuffi.
+Nella forma il pelo è scolpito a ciocche; nel gioco quelle ciocche costerebbero migliaia di triangoli e si impasterebbero, quindi
+ogni bordo di pelo si rifà con frange e ciuffi ritagliati (`fur_cards.py`), circa 270 triangoli al metro, 390 col rotolo.
 
-Le carte del collo le faceva `make_collar.py`: in git, commit `ac24ba46`, `tools/_archivio/blender/`.
+1. **Forma**: il generatore lascia in `low.json` una voce `fur` per ogni bordo: la linea (punto, verso il fuori, verso del pelo),
+   `L` lunghezza, `roll` spessore, `lift` alzata.
+2. **Ricetta**: `FUR` in `outfit_<outfit>.py` dice da quale pezzo nasce ogni bordo (ne prende i pesi); `roll=True` dove il bordo si
+   vede da dietro (cappello attorno al viso): sotto le frange anche un rotolo pieno che fa da fodera. In `ITEMS` la chiave `fur`.
+3. **Texture**: un atlante solo per tutti gli outfit, `art/wear_bases/fur/fur_color.png`, da `make_fur_atlas.py`. Le punte di una
+   fascia toccano le punte dell'altra: se toccano una radice, da lontano attorno al pelo compaiono puntini scuri. Stesso difetto se
+   la carta continua oltre le punte: finisce dove finiscono loro (`BANDS` in `fur_cards.py`).
+4. **Materiale**: uno per outfit (`<ID>_fur.tres`, ritagliato, due lati), condiviso dai capi. Nel `.glb` c'è solo il nome; lo
+   collegano `to_godot.py` nel viewer e `finish_wear.py` nel gioco (`fur_godot.py`). La tinta si cambia lì, con `albedo_color`.
+5. Si giudica solo nel viewer: in ombra il pelo neutro vira al grigio freddo, quindi si tiene chiaro e caldo.
+6. `wear_check.py` salta il pelo (materiali che finiscono in `_fur`): le punte sporgono dal bordo e falserebbero le lunghezze.
+
+Scartate: texture di pelo tileabile su un guscio («per niente naturale»), ciuffi da TRELLIS.
 
 ## Problemi noti
 
 **Forma (3D Builds)**
 - **`too many steps`**: il programma ha un tetto ai punti di tutto il disegno. Pesano gli angoli tondi (`corner:`) delle sagome
-  ripetute, non il numero dei pezzi: per le scaglie sagome a punti, senza `corner:`.
+  ripetute, non il numero dei pezzi: per le scaglie sagome a punti, senza `corner:`. Con ricami e pelo si supera comunque: i pezzi si
+  costruiscono uno per uno (`build.sh`) e nell'artefatto quelli pesanti vanno già fatti (`lite.py`).
 - **Il bordo di un rilievo fa i denti**: `blend` più largo del `detail`. Se il bordo rialzato finisce sul taglio, si fa uscire di
   6 mm (`rim_`).
 - **Pezzi vicini che si fondono**: il `blend` del gruppo li unisce. Il ferro va in un gruppo suo; le scaglie si posano una per una
@@ -200,6 +255,10 @@ Le carte del collo le faceva `make_collar.py`: in git, commit `ac24ba46`, `tools
   sotto il bordo.
 - **Scaglie di taglie diverse nello stesso `stack`**: prendono tutte il disegno della prima, sennò la texture si stira.
 - **Texture riempita poco** (cappuccio al 36%): un'isola sola a L; un secondo taglio, sotto il mento, l'ha portata al 43%.
+- **Orlo a denti dopo la riduzione** (fasce alla caviglia, a quote diverse di 2 cm): lo si riporta su un arco con `worn`.
+- **La pelle buca un capo portato da solo** (caviglia senza stivali): il capo si allarga lì, dentro lo stivale non si vede.
+- **Una testa che entra nel collo del capo sotto** (cappello e mantella): il collo segue la testa in parte (`fix`, qui 20%); di più
+  esce dal cappello, di meno lo buca la nuca.
 - **Capo fuori dalle linee del gioco di qualche mm** (inizio dei guanti, fondo delle braghe): `ends` nella ricetta, 7 mm bastano.
 
 **Colore**
@@ -214,4 +273,6 @@ Le carte del collo le faceva `make_collar.py`: in git, commit `ac24ba46`, `tools
 - **`python -` con heredoc vuoto** apre l'interprete interattivo e resta appeso (10 minuti persi). `python -c` con parentesi o
   virgolette si rompe: heredoc pieno, o un file nello scratchpad.
 - **`grep -r` dalla radice** resta appeso: ripgrep (Grep) su cartelle precise.
-- Ogni comando con un limite di tempo; quelli oltre il minuto in background, e intanto si fa altro.
+- Ogni comando con un limite di tempo; quelli oltre il minuto in background, e intanto si fa altro. Mai più di tre Blender o
+  costruzioni insieme: la memoria (32 GB) non li regge.
+- **Accenti rovinati** in un file scritto da Python: `PYTHONUTF8=1`, o `encoding="utf-8"` in ogni `open`.

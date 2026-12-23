@@ -98,10 +98,19 @@ def flatten(co,f,S):
     for e in me.edges: e.use_seam=tuple(sorted(e.vertices)) in S
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active=o; me.uv_layers.new(name="UVMap")
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.unwrap(method="ANGLE_BASED",margin=0); bpy.ops.uv.unwrap(method="MINIMUM_STRETCH",margin=0,no_flip=True,iterations=60)
-    bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.average_islands_scale()
-    bpy.ops.object.mode_set(mode="OBJECT"); uv=np.empty(len(me.loops)*2,np.float32); me.uv_layers[0].data.foreach_get("uv",uv); uv=uv.reshape(-1,3,2).astype(np.float64)
-    lo=np.array([p.vertices[:] for p in me.polygons]); q=co[use][lo]; bpy.data.objects.remove(o); return lo,q,uv,islands(lo,S)
+    lo=np.array([p.vertices[:] for p in me.polygons]); q=co[use][lo]; ids=islands(lo,S); best=np.zeros((len(lo),3,2)); cost=np.full(ids.max()+1,1e9)
+    for i in range(3):                                                      # ad angoli, poi col minimo stiramento da lì e da capo: per ogni isola resta l'apertura che stira meno
+        if i==2: bpy.ops.uv.reset()
+        bpy.ops.uv.unwrap(method="ANGLE_BASED",margin=0) if i==0 else bpy.ops.uv.unwrap(method="MINIMUM_STRETCH",margin=0,no_flip=True,iterations=300)
+        bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode="OBJECT"); uv=np.empty(len(me.loops)*2,np.float32); me.uv_layers[0].data.foreach_get("uv",uv); uv=uv.reshape(-1,3,2).astype(np.float64); bpy.ops.object.mode_set(mode="EDIT")
+        for k in range(len(cost)):
+            m=ids==k; c=strain(q[m],uv[m])
+            if c<cost[k]: cost[k]=c; best[m]=uv[m]
+    bpy.ops.object.mode_set(mode="OBJECT"); bpy.data.objects.remove(o); return lo,q,best,ids
+def strain(q,uv):
+    """quanto un'isola è stirata in media (1 = niente); le facce rovesciate costano molto"""
+    a3=np.linalg.norm(np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]),axis=1)/2; d1=uv[:,1]-uv[:,0]; d2=uv[:,2]-uv[:,0]; a2=(d1[:,0]*d2[:,1]-d1[:,1]*d2[:,0])/2; a2*=np.sign(a2.sum()) or 1; e1=q[:,1]-q[:,0]; l=np.linalg.norm(e1,axis=1).clip(1e-9); x=e1/l[:,None]; e2=q[:,2]-q[:,0]; u=(e2*x).sum(1); v=np.linalg.norm(e2-u[:,None]*x,axis=1).clip(1e-9)
+    s=np.linalg.svd(np.stack([np.stack([d1[:,0]/l,(d2[:,0]-d1[:,0]*u/l)/v],1),np.stack([d1[:,1]/l,(d2[:,1]-d1[:,1]*u/l)/v],1)],1),compute_uv=False)/np.sqrt(abs(a2).sum()/a3.sum()); return ((s[:,0]+1/s[:,1].clip(.02))/2*(1+9*(a2<=0))*a3).sum()/a3.sum()
 def islands(f,S):
     adj={}; out=np.full(len(f),-1); k=0
     for i,t in enumerate(f):

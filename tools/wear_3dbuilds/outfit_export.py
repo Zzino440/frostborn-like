@@ -7,7 +7,8 @@ O=importlib.import_module("outfit_"+sys.argv[sys.argv.index("--")+1]); WORK=os.p
 bpy.ops.wm.open_mainfile(filepath=os.path.join(WORK,"work.blend")); arm=bpy.data.objects["Armature"]; arm.hide_set(False); arm.data.pose_position="REST"
 def flat(n):
     m=bpy.data.materials.new(n); m.use_nodes=True; m.use_backface_culling=False; b=next(x for x in m.node_tree.nodes if x.type=="BSDF_PRINCIPLED"); b.inputs["Base Color"].default_value=bpy.data.objects[n+"_low"].color; b.inputs["Roughness"].default_value=.8; return m
+fur=bpy.data.materials.new(O.ID+"_fur") if hasattr(O,"FUR") else None      # solo il nome: in Godot il materiale vero è <ID>_fur.tres, uno per tutti i capi (to_godot.py)
 for item,x in O.ITEMS.items():
     painted=os.path.exists(os.path.join(WORK,"tex",item+"_color.jpg")); one=Ex.mat(WORK,item,O.ID) if painted else None
-    Ex.write(arm,[bpy.data.objects[n+"_low"] for n in x["pieces"]],[one or flat(n) for n in x["pieces"]],"wear_%s_%s"%(item,O.ID),OUT)
-json.dump({k:dict(slot=x["slot"],hides=x["hides"],name=x["name"]) for k,x in O.ITEMS.items()},open(os.path.join(OUT,"cut","items.json"),"w"))
+    Ex.write(arm,[bpy.data.objects[n+"_low"] for n in (*x["pieces"],*x.get("fur",()))],[one or flat(n) for n in x["pieces"]]+[fur]*len(x.get("fur",())),"wear_%s_%s"%(item,O.ID),OUT)
+json.dump({k:dict(slot=x["slot"],hides=x["hides"],name=x["name"],fur=bool(x.get("fur"))) for k,x in O.ITEMS.items()},open(os.path.join(OUT,"cut","items.json"),"w"))

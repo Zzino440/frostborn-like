@@ -3,23 +3,27 @@
 # La prova nei gesti (prova.png) viene prima del colore, che è il passo lungo: se un capo si buca ci si ferma lì.
 # Dalla radice del progetto: bash tools/wear_3dbuilds/outfit.sh <outfit> [da quale passo: low|uv|weights|test|bake|paint|export]
 # <outfit> = nome di outfit_<outfit>.py (pezzi, capi, colori). Escono in WORK di quel file (solo in locale): low.blend, work.blend, prova.png, tex/, glb/, glb/cut/.
+# I passi divisi per capo vanno tre capi insieme: di più la memoria (32 GB) non li regge.
 set -u
-HERE="$(cd "$(dirname "$0")" && pwd -W)"; B="/z/Zzino/Programs/Game Dev/Blender/blender.exe"; O="$1"; FROM="${2:-low}"; V10=art/blender/characters/char_body_base_male_v10.blend; export PYTHONIOENCODING=utf-8
+HERE="$(cd "$(dirname "$0")" && pwd -W)"; B="/z/Zzino/Programs/Game Dev/Blender/blender.exe"; O="$1"; FROM="${2:-low}"; V10=art/blender/characters/char_body_base_male_v10.blend; export PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1
 cfg() { sed -nE "s/.*\\b$1=\"([^\"]+)\".*/\\1/p" "$HERE/outfit_$O.py" | head -1; }
-ID="$(cfg ID)"; WORK="$(cfg WORK)"; STEPS="low uv weights test bake paint export"; on=0
-go() { "$B" --background --factory-startup --python "$HERE/outfit_$1.py" -- "$O" ${2:-} 2>&1 | grep -E "^(LOW|ITEM|UV|BAKE|WEIGHTS|TEST|EXPORT)|VUOTO|Error|Traceback|File \""; }
+ID="$(cfg ID)"; WORK="$(cfg WORK)"; G="$WORK/glb"; CAPI=$(grep -oE '^"[a-z_]+":dict\(slot' "$HERE/outfit_$O.py" | cut -d'"' -f2); STEPS="low uv weights test bake paint export"; on=0
+go() { timeout 300 "$B" --background --factory-startup --python "$HERE/outfit_$1.py" -- "$O" "${@:2}" < /dev/null 2>&1 | grep -E "^(LOW|ITEM|UV|BAKE|WEIGHTS|TEST|SKIN|EXPORT)|VUOTO|Error|Traceback|File \""; }
+taglia() { timeout 100 "$B" --background --factory-startup --python tools/blender/split_wear.py -- "$G/wear_$1_$ID.glb" "$G/cut/wear_$1_$ID.glb" --slot $2 < /dev/null 2>&1 | grep -E "SPLIT|Error|Traceback"; }
+controlla() { timeout 100 "$B" --background "$V10" --python tools/blender/wear_check.py -- "$G/cut/wear_$1_$ID.glb" --slot $2 --hides $3 < /dev/null 2>&1 | grep -E "^WEAR|^  !|^  ✗|Error|Traceback"; }
+export -f go taglia controlla; export HERE B O V10 G ID
+three() { xargs -P 3 -I{} bash -c "$1"; }                                    # una riga = un lavoro, tre insieme
 for s in $STEPS; do
-  [ "$s" = "$FROM" ] && on=1; [ $on = 1 ] || continue
+  [ "$s" = "$FROM" ] && on=1; [ $on = 1 ] || continue; t=$SECONDS
   case $s in
-    bake) for i in $(grep -oE '^"[a-z_]+":dict\(slot' "$HERE/outfit_$O.py" | cut -d'"' -f2); do go bake $i & done; wait;;      # un processo per capo
+    low) printf '%s\n' $CAPI | three "go low {} +capo"; go low unisci;;
+    test) go test & go skin & wait;;
+    bake) printf '%s\n' $CAPI | three "go bake {}";;
     paint) python "$HERE/paint_$O.py" || exit 1;;
     *) go $s;;
   esac
+  echo "== $s $((SECONDS-t)) s"
 done
-G="$WORK/glb"; cp "$G"/*_"$ID".glb "$G/cut/"
-for x in "coat chest" "trousers legs"; do set -- $x; "$B" --background --factory-startup --python tools/blender/split_wear.py -- "$G/wear_$1_$ID.glb" "$G/cut/wear_$1_$ID.glb" --slot $2 2>&1 | grep -E "SPLIT|Error|Traceback"; done
-python - "$G/cut/items.json" <<'PY' | tr -d '\r' | while read -r k slot hides; do "$B" --background "$V10" --python tools/blender/wear_check.py -- "$G/cut/wear_${k}_$ID.glb" --slot $slot --hides $hides 2>&1 < /dev/null | grep -E "^WEAR|^  !|^  ✗|Error|Traceback"; done
-import json, sys
-for k, x in json.load(open(sys.argv[1])).items(): print(k, x["slot"], x["hides"])
-PY
-python "$HERE/to_godot.py" "$G/cut" "$ID" "$ID"
+t=$SECONDS; cp "$G"/*_"$ID".glb "$G/cut/"; printf '%s\n' "coat chest" "trousers legs" | three "taglia {}"
+python -c "import json,sys; [print(k,x['slot'],x['hides']) for k,x in json.load(open(sys.argv[1],encoding='utf-8')).items()]" "$G/cut/items.json" | tr -d '\r' | three "controlla {}"
+python "$HERE/to_godot.py" "$G/cut" "$ID" "$ID"; echo "== taglio, WEAR e viewer $((SECONDS-t)) s"

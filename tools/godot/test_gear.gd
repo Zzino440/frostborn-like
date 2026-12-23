@@ -12,7 +12,7 @@ const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
 const TIERS := {
 	"hunter": [20, ["spear_bone"]],
 	"studded": [40, ["sword_steel", "axe_war"]],
-	"warden": [60, ["spear_warden", "sword_warden", "axe_warden"]],
+	"explorer": [60, ["spear_warden", "sword_warden", "axe_warden"]],
 	"runekeeper": [80, ["spear_runekeeper", "sword_runekeeper", "axe_runekeeper"]],
 }
 const SPOT_CHEST := 2

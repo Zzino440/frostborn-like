@@ -1,0 +1,8 @@
+outfit raro «dell'esploratore» (explorer), capo: stivali a fasce con cinghie e fibbie, risvolto col disco d'avorio, due giri di pelo, filo d'oro sulla suola
+origine: quattro immagini dell'utente (solo in locale, art/blender/items/wear/explorer/riferimento/), seguite da vicino con dettagli e colori cambiati; forma in 3D Builds (https://claude.ai/artifact/J6eBxSHTqn4aUMMwbmd4vW) sulle sezioni della base hunter, nessun credito
+forma: tools/wear_3dbuilds/gen_explorer.py (build.sh <cartella> gen_explorer.py); sculture in art/wear_bases/hunter/explorer/sculpt/
+capo: bash tools/wear_3dbuilds/outfit.sh explorer (ricetta outfit_explorer.py, colore, ORM e normal da paint_explorer.py, nessuna texture generata)
+finitura: python tools/finish_wear.py <capo intero> wear_boots_explorer
+risultato: 2.468 triangoli, guida 2500, texture 1024 (ORM 512), 1543 KB, pelo a frange col materiale explorer_fur.tres, hides feet, leg_end; WEAR ok, CHECK ok
+capo intero, prima del taglio: art/wear_bases/hunter/explorer/wear_boots_explorer.glb
+approvato dall'utente il 2026-12-23

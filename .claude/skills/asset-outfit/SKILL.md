@@ -107,13 +107,15 @@ Con `AskUserQuestion`, consiglio in prima posizione col motivo, decide l'utente:
 ## Finitura (passo 6; con Tripo anche prima del colore)
 
 ```
-python tools/finish_wear.py <capo.glb> wear_<capo>_<outfit> [--v NN]
+python tools/finish_wear.py <capo.glb> wear_<capo>_<outfit> [<capo.glb> wear_<capo>_<outfit> …] [--v NN]
 ```
-Fa, in ordine (righe `FINISH`):
+Tutti i capi di un outfit in un comando solo: tagli e controlli insieme, import una volta (cinque capi in 45 s). Fa, in ordine
+(righe `FINISH`):
 1. taglio della parte coperta (`split_wear.py`, solo torso e braghe; slot e `hides` letti dal `.tres`);
 2. copia in `assets/items/wear/<outfit>/wear_<capo>_<outfit>_male_model_vNN.glb`, `vNN` = versione dopo l'ultima
    (mai sopra una esistente). I giri successivi dello **stesso candidato non approvato** riscrivono con `--v NN`;
-3. import di Godot, `.import` col `bone_map` e `texture_map_mode=1` (senza, il capo esplode in gioco), secondo import;
+3. import di Godot, `.import` col `bone_map` e `texture_map_mode=1` (senza, il capo esplode in gioco), secondo import; se il
+   capo ha il pelo, anche il suo materiale (`<outfit>_fur.tres` nella cartella dell'outfit);
 4. `wear_male` del `.tres` sul file nuovo; stampa la versione di prima: se il candidato è scartato si rimette quella e
    si cancellano i file `vNN` (glb, `.import`, texture estratte);
 5. `WEAR` (`wear_check.py` sul corpo v10) e `CHECK` (`check_character.gd`).

@@ -85,8 +85,8 @@ def _bsdf(m):
 
 
 def cards(obj):
-    """Indici dei materiali a ritaglio (carte di pelo): stanno a due lati vicino alla pelle, non sono una parete."""
-    return {i for i, m in enumerate(obj.data.materials) if _bsdf(m) and _bsdf(m).inputs["Alpha"].links}
+    """Indici dei materiali a ritaglio (carte di pelo, `<outfit>_fur`): stanno a due lati vicino alla pelle, non sono una parete."""
+    return {i for i, m in enumerate(obj.data.materials) if m and (m.name.split(".")[0].endswith("_fur") or _bsdf(m) and _bsdf(m).inputs["Alpha"].links)}
 
 
 def metal(wear):
@@ -113,7 +113,9 @@ def check(path, slot, hides, L, rarity=None):
     set_pose(None, 0)
     rest = {o: posed(o)[0] for o in wear}
     parts = {o.name[len("wear_part_"):].split(".")[0]: rest[o] for o in wear if o.name.startswith("wear_part_")}
-    errs = NS["rules"](slot, [p for o in wear for p in rest[o]], parts, hides, L)
+    fur = {o: cards(o) for o in wear}
+    solid = {o: {i for p in o.data.polygons if p.material_index not in fur[o] for i in p.vertices} for o in wear}
+    errs = NS["rules"](slot, [rest[o][i] for o in wear for i in solid[o]], parts, hides, L)      # le lunghezze senza il pelo, che sporge dal bordo
     notes = []
     depth, n_out = NS["SKIN_OUT"]
     worst = (0, 0.0, "")
@@ -122,7 +124,7 @@ def check(path, slot, hides, L, rarity=None):
         verts, polys = [], []
         for o in wear:
             v, _, f = posed(o)
-            polys += [tuple(i + len(verts) for i in face) for face, mat in f if mat not in cards(o)]
+            polys += [tuple(i + len(verts) for i in face) for face, mat in f if mat not in fur[o]]
             verts += v
         bvh = BVHTree.FromPolygons(verts, polys)
         skin, normals, _ = posed(body)

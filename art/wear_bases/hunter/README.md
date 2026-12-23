@@ -22,6 +22,7 @@ In gioco c'è ancora l'`hunter` ridipinto; prove e limiti in `docs/character.md`
 | Cartella | Outfit | Stato | Cosa c'è |
 |---|---|---|---|
 | `leather/` | cacciatore di pelle (`hunterleather` nel viewer): corpetto incrociato con falde e scaglie, cinturone con borse, tracolla, ginocchiere, bracciali a strati, stivali col puntale, cappuccio | approvato il 2026-12-23 (forma, colore, movimento), nel gioco come `studded` «del battitore» | `sculpt/`: 23 STL (uno per pezzo), `low.json` (scaglie, cinghie, lacci, fibbie e borse, una voce l'uno), `lines.json` (linee del taglio, in mm). Accanto, i 5 `.glb` interi e colorati |
+| `explorer/` | esploratore: cappello con paraorecchie e occhiali da neve, mantella, giacca orlata di pelo, cinturone con placche e corda, braghe a righe, stivali col risvolto, guanti a polsino alto | approvato il 2026-12-23 (forma, colore, movimento), nel gioco come `explorer` «dell'esploratore» | `sculpt/`: 51 STL, `low.json` (anche le linee dei bordi di pelo), `lines.json`. Le sculture del pelo non ci sono: si rifà a frange. Accanto, i 5 `.glb` interi; il materiale del pelo è in `../fur/` e in `assets/items/wear/explorer/explorer_fur.tres` |
 
 ## Per un altro outfit
 
@@ -32,5 +33,6 @@ Flusso, scelte e tabella dei pezzi riusabili (dove sta ogni pezzo e come si port
   (`sculpt/<pezzo>.stl`, colore in `paint_hunter.py`).
 - **Dall'outfit di pelle**: ogni pezzo, dal cinturone al cappuccio (generatore, ricetta e colore: `gen_`, `outfit_` e
   `paint_hunter_leather.py`).
+- **Dall'esploratore**: ricami, bordi di pelo, mantella, cappello, risvolti e il resto (`gen_`, `outfit_` e `paint_explorer.py`).
 - In coda a `gen_hunter.py` ci sono altri accessori (cintura con coda annodata, borse, tracolla, cappuccio semplice): solo disegnati,
   mai approvati, senza STL.

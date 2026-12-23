@@ -29,7 +29,7 @@ const STARTS := {
 		gear = ["wear/wear_helmet_studded", "wear/wear_coat_studded", "wear/wear_bracers_studded", "wear/wear_trousers_studded", "wear/wear_boots_studded",
 			"weapons/weapon_sword_steel", "tools/tool_pickaxe_iron", "tools/tool_axe_iron", "bags/bag_backpack_base"]},
 	3: {level = 17, hearth = 5, kings = ["enemy_king_hunter", "enemy_king_smith"], minutes = 300.0,
-		gear = ["wear/wear_helmet_warden", "wear/wear_coat_warden", "wear/wear_bracers_warden", "wear/wear_trousers_warden", "wear/wear_boots_warden",
+		gear = ["wear/wear_helmet_explorer", "wear/wear_coat_explorer", "wear/wear_bracers_explorer", "wear/wear_trousers_explorer", "wear/wear_boots_explorer",
 			"weapons/weapon_sword_warden", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
 	4: {level = 23, hearth = 6, kings = ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"], minutes = 480.0,
 		gear = ["wear/wear_helmet_runekeeper", "wear/wear_coat_runekeeper", "wear/wear_bracers_runekeeper", "wear/wear_trousers_runekeeper", "wear/wear_boots_runekeeper",

@@ -58,8 +58,9 @@ class Worn(Piece):
 
     def __init__(self, name):
         super().__init__(name)
-        m = maps(f"{WORK}/maps_{name}.npz")
+        m = maps(f"{self.work}/maps_{name}.npz")
         self.names, self.isl = list(m["names"]), m["isl"].astype(int)
+        self.srcs, self.src = list(m["srcs"]), m["src"]                          # sculture del capo, e di quale è ogni pixel
         self.u, self.v, self.w = m["loc"].T
         self.low = m["low"]                                                     # normale del modello da gioco, senza rilievi
         self.lip = np.zeros(len(self.p), np.float32)                            # bordi delle pezze: guardano anche verso il corpo, ma non sono fodera

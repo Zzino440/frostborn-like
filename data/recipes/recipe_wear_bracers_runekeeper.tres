@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_bracers_runekeeper.tres" id="r"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_bracers_warden.tres" id="wear_bracers_warden"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_bracers_explorer.tres" id="wear_bracers_explorer"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="res_ingot_steel_base"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="res_rune_shard"]
 
@@ -11,7 +11,7 @@
 script = ExtResource("s")
 result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
-ExtResource("wear_bracers_warden"): 1,
+ExtResource("wear_bracers_explorer"): 1,
 ExtResource("res_ingot_steel_base"): 2,
 ExtResource("res_rune_shard"): 1
 })

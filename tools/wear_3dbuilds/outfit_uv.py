@@ -6,7 +6,7 @@ import uv as Uv
 O=importlib.import_module("outfit_"+sys.argv[sys.argv.index("--")+1]); OUT=os.path.abspath(O.WORK); SIZE=getattr(O,"SIZE",1024)
 def cut(kind,co,f):
     """spigoli da aprire di un pezzo tutto attaccato"""
-    L=[l for l in Uv.loops(f,len(co)) if len(l)>8]; mid=[co[l].mean(0) for l in L]
+    L=[l for l in Uv.loops(f,len(co)) if len(l)>(3 if kind in ("tube","arm") else 8)]; mid=[co[l].mean(0) for l in L]
     if not L or kind=="sleeves" and len(L)!=2: return []                      # ritaglio già aperto
     if kind=="vest":                                                        # fianchi e spalle
         hem,neck=(k(range(len(L)),key=lambda i:mid[i][2]) for k in (min,max)); out=[]
@@ -16,6 +16,19 @@ def cut(kind,co,f):
         return out
     if kind=="hood":                                                        # in mezzo: sopra la testa e dietro, poi sotto il mento
         lo,hi=sorted(range(len(L)),key=lambda i:mid[i][2]); return sum([Uv.path(co,f,L[hi],L[lo],lambda p:abs(p[0])/.006+(50 if w(p) else 0)) for w in (lambda p:p[1]<0 and p[2]<1.75,lambda p:p[1]>-.05 or p[2]>1.60)],[])
+    if kind=="side":                                                        # metà giacca: sul fianco, da sotto l'ascella all'orlo, e in cima alla spalla
+        B=np.concatenate(L); p=B[(co[B,2]>1.22)&(co[B,2]<1.42)&(co[B,0]>.10)]; arm=[v for v in min(L,key=lambda l:-co[l][:,0].mean()) if co[v,2]>1.45]; neck=[v for v in max(L,key=len) if co[v,2]>1.45]
+        return Uv.path(co,f,[p[np.linalg.norm(co[p]-(.19,-.05,1.36),axis=1).argmin()]],B[co[B,2]<.78],lambda p:abs(p[1]-Uv.at(p[2],Uv.SIDE))/.012)+Uv.path(co,f,arm,neck,lambda p:abs(p[1]+.008)/.012)
+    if kind=="mantle":                                                      # mantella: davanti e dietro, divisi in cima alle spalle
+        lo,hi=min(range(len(L)),key=lambda i:-len(L[i])),max(range(len(L)),key=lambda i:mid[i][2]); return sum([Uv.path(co,f,L[hi],L[lo],lambda p:abs(p[1]+.005)/.012+(0 if s*p[0]>0 else 50)) for s in (1,-1)],[])
+    if kind=="hat":                                                         # metà cappello: la calotta staccata sotto il cinturino
+        B=np.concatenate(L); m=B[(co[B,0]<1e-5)&(co[B,2]>1.70)]; z=lambda p:abs(p[2]-1.814-.009*(-(p[1]+.04)/.13))/.004; return Uv.path(co,f,[min(m[co[m,1]<-.05],key=lambda i:z(co[i]))],[min(m[co[m,1]>.0],key=lambda i:z(co[i]))],z)
+    if kind=="leg":                                                         # una gamba larga: solo l'interno
+        leg=min(range(len(L)),key=lambda i:mid[i][2]); m=[v for v in np.unique(f) if co[v,0]<1e-5]; return Uv.path(co,f,[min(m,key=lambda i:co[i,2])],L[leg],lambda p:Uv.around(p,2,Uv.LEG,(-1,0)))
+    if kind in ("tube","arm") and len(L)<2: return []
+    if kind=="arm": a,*_,b=sorted(range(len(L)),key=lambda i:mid[i][0]); return Uv.path(co,f,L[a],L[b],lambda p:Uv.around(p,0,Uv.ARM,(.35,-.94)))      # maniche e polsini: sotto il braccio
+    if kind=="tube":                                                        # fasce e risvolti: dietro
+        a,*_,b=sorted(range(len(L)),key=lambda i:mid[i][2]); return Uv.path(co,f,L[a],L[b],lambda p:Uv.around(p,2,Uv.BOOT,(0,1)))
     return Uv.seams(kind,co,f)
 def split(f):
     """pezzi staccati"""
@@ -48,7 +61,8 @@ for item,x in O.ITEMS.items():
             half=np.ones(len(f),bool)
             if q.get("half"): half=(co[f][:,:,0]>-1e-6).all(1); k=[frozenset(map(Uv.key,t)) for t in co[f]]; own={a for a,h in zip(k,half) if h}; half|=np.array([a not in own for a in k])      # una metà, più le facce a cavallo del mezzo
             S=[s for y in split(f[half]) for s in cut(q["cut"],co,y)] if "cut" in q else []
-            _,w,uv,ids=Uv.flatten(co,f[half],S); uv=uv*1000*np.sqrt(np.linalg.norm(np.cross(w[:,1]-w[:,0],w[:,2]-w[:,0]),axis=1).sum()/2/area(uv).sum())
+            _,w,uv,ids=Uv.flatten(co,f[half],S)
+            uv=uv*1000*np.sqrt(np.linalg.norm(np.cross(w[:,1]-w[:,0],w[:,2]-w[:,0]),axis=1).sum()/2/area(uv).sum())
         uv=uv*q.get("dens",1); P.append((name,me,co[f[half]],uv,ids+n)); n+=ids.max()+1
     T=pack(np.concatenate([p[3] for p in P]),np.concatenate([p[4] for p in P]),2.5/SIZE); Q,W=[],[]
     for name,me,w,uv,ids in P:
