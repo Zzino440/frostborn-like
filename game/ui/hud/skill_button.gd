@@ -9,6 +9,7 @@ const RING_WIDTH := 5.0
 const SECONDS_FROM := 3.0              ## ricariche più corte di così non mostrano il numero
 const DIM := 0.38                      ## icona mentre ricarica, o quando manca il bersaglio
 
+var chimes := true                     ## suona quando torna pronto (dopo una ricarica lunga)
 var dimmed := false:                   ## adesso non servirebbe (nessun bersaglio a tiro)
 	set(value):
 		if dimmed != value:
@@ -78,7 +79,7 @@ func _process(delta: float) -> void:
 	if _left <= 0.0:
 		set_process(false)
 		_tint()
-		if _total >= SECONDS_FROM:                 # i canti; la schivata torna troppo spesso per suonare
+		if chimes and _total >= SECONDS_FROM:      # gli urli; la schivata torna troppo spesso per suonare
 			_chime.play()
 		scale = Vector2.ONE * 1.12                # torna pronto: si fa notare un attimo
 		create_tween().tween_property(self, ^"scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -290,6 +290,7 @@ func _ready_player(id: String) -> void:
 	_player.velocity = Vector3.ZERO
 	_player.visual.rotation.y = 0.0
 	_player.restore({}, load("res://data/items/weapons/%s.tres" % id))
+	_player.runes.streak = 0                 # si misura dal primo colpo della catena
 	await _frames(20)
 
 
@@ -303,7 +304,8 @@ func _dummy(offset: Vector3) -> Node3D:
 
 ## Secondi dalla partenza del primo colpo all'impatto.
 func _lead() -> float:
-	var action: Resource = _player.held.action
+	var links: Array = _player.held.action.links()
+	var action: Resource = links[_player.runes.streak % links.size()]   # il colpo della catena che sta per partire
 	return action.seconds(action.chain_from, action.impact_time)
 
 

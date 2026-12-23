@@ -1,8 +1,8 @@
 extends "res://tools/godot/play_bot.gd"
 ## Un re contro il giocatore automatico (play_bot.gd), partendo già davanti alla sua sala con livello, abito, arma, rune,
-## canti e provviste scelti: per tarare i re senza giocare tutto l'atto (docs/balance.md → «I re misurati»). Uno scontro per lancio:
+## urlo e provviste scelti: per tarare i re senza giocare tutto l'atto (docs/balance.md → «I re misurati»). Uno scontro per lancio:
 ##   timeout 100 godot --headless --fixed-fps 30 --path . --script tools/godot/king_arena.gd -- --king=frost --gear=runekeeper --level=21
-##       --weapon=sword_runekeeper [--skill=0.6] [--seed=1] [--food=4] [--whole]
+##       --weapon=sword_runekeeper [--skill=0.6] [--seed=1] [--food=4] [--whole] [--moves=0: senza Giro e Balzo]
 ##       [--life=1.2] [--hurt=1.1] [--hp=0.85]   (prova: vita e danni del re moltiplicati; vita con cui ci si arriva)
 ## Riga finale: `RE frost gear … VINTO|PERSO in … s, vita …, al re resta …%`.
 ## Il re è quello vero nella sua sala. Le stanze prima si saltano e si entra a vita piena; con `--whole` si fa tutto il tumulo e al
@@ -33,6 +33,7 @@ func _run() -> void:
 			"--level": _level = value.to_int()
 			"--food": _food = value.to_int()
 			"--whole": _whole = true
+			"--moves": _moves = value != "0"
 			"--life": _life = value.to_float()
 			"--hurt": _hurt = value.to_float()
 			"--hp": _hp = value.to_float()
@@ -89,6 +90,9 @@ func _run() -> void:
 	var ends := [0.0, 0.0]                 # vita del re alla fine, durata dallo sveglio
 	king.health.health_changed.connect(func(now: float, whole: float) -> void: ends[0] = now / whole)
 	ends[0] = 1.0
+	var by := {arma = 0.0, mosse = 0.0, altro = 0.0}   # chi gli ha tolto la vita: catena, Giro e Balzo, urlo e rune
+	king.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
+		by["altro" if not _player._striking else ("mosse" if _player._move else "arma")] += amount)
 	_player.health.died.connect(func() -> void: ends[1] = _clock - from)
 	if _whole:
 		await _barrow()
@@ -96,9 +100,9 @@ func _run() -> void:
 		await _king(map)
 	var won: bool = _progress.has_beaten(StringName("enemy_king_" + _king_name))
 	var seconds: float = (_clock - from) if won or ends[1] == 0.0 else ends[1]
-	print("RE %s %s liv %d forza %d abilità %.2f seme %d: %s in %.0f s, colpi %d (%d), pasti %d, vita %d/%d, al re resta %d%% %s" % [_king_name, _gear, _level, power,
+	print("RE %s %s liv %d forza %d abilità %.2f seme %d: %s in %.0f s, colpi %d (%d), pasti %d, vita %d/%d, al re resta %d%%, mosse %d%% del danno %s" % [_king_name, _gear, _level, power,
 			_skill, _rng.seed, "VINTO" if won else ("PERSO" if _player.dead or ends[1] > 0.0 else "FUGA"), seconds, _count.hits, _count.damage, _count.get("meals", 0),
-			_player.health.health, _player.health.max_health, 0 if won else roundi(ends[0] * 100.0), _at_door])
+			_player.health.health, _player.health.max_health, 0 if won else roundi(ends[0] * 100.0), roundi(by.mosse / maxf(by.arma + by.mosse + by.altro, 1.0) * 100.0), _at_door])
 	quit(0)
 
 
@@ -110,7 +114,7 @@ func _king(map: Node) -> void:
 	await super(map)
 
 
-## Livello, re di prima, rune a caso fra quelle guadagnate, canti, abito, arma e provviste.
+## Livello, re di prima, rune a caso fra quelle guadagnate, le mosse, un urlo a caso fra quelli già imparati, abito, arma e provviste.
 func _dress() -> void:
 	while _progress.level < _level:
 		_progress.add(_progress.cost() - _progress.fame)
@@ -118,12 +122,8 @@ func _dress() -> void:
 		_progress.beat_king(StringName("enemy_king_" + before))
 	_take_gifts()
 	_carve()
-	var songs: Array = SONGS[_king_name].duplicate()
-	while songs.size() > _progress.open_slots():
-		songs.remove_at(_rng.randi() % songs.size())
-	for i in songs.size():
-		_progress.learn(StringName("galdr_" + songs[i]))
-		_progress.set_song(i, StringName("galdr_" + songs[i]))
+	root.get_node("Seasons").days = 2 if _moves else 0   # dalla seconda uscita Giro e Balzo si sanno (e non nevica)
+	_progress.learn(StringName("galdr_" + SONGS[_king_name][_rng.randi() % SONGS[_king_name].size()]))   # va sul pulsante da sé
 	for part in ["helmet", "coat", "bracers", "trousers", "boots"]:
 		var piece := load("res://data/items/wear/wear_%s_%s.tres" % [part, _gear])
 		_player.inventory.add_item(piece)

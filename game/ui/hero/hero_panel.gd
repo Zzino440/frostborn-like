@@ -1,6 +1,6 @@
 extends ScreenPanel
 ## Eroe (docs/progression.md): a sinistra il PG dal vivo, com'è chiamato, il livello, la Fama, cosa porta il livello dopo e
-## quanto è forte; a destra le linguette Rune, Canti e Forze dei re. Tasto K, o il pulsante con l'elmo.
+## quanto è forte; a destra le linguette Rune, Urli e Forze dei re. Tasto K, o il pulsante con l'elmo.
 ## Il pallino sul pulsante dell'HUD conta le scelte che aspettano (rune da incidere, forza di un re).
 
 const NAMES_SHOWN := 2                 ## ricette del livello dopo scritte per nome; di più si contano

@@ -16,10 +16,11 @@ uniform float gap = 1.0;               // metri fra un anello e il precedente
 uniform float fade = 1.0;
 uniform float depth_bias = 0.35;       // come l'anello del bersaglio: i piccoli rilievi non la tagliano
 
+// Coi numeri interi: coi decimali due caselle vicine non davano lo stesso valore, e più passavano i minuti più il fuoco si
+// spezzava in quadretti.
 float hash(vec2 p) {
-	p = fract(p * vec2(123.34, 345.45));
-	p += dot(p, p + 34.345);
-	return fract(p.x * p.y);
+	uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
+	return float((q.x ^ q.y) * 1597334673u) / 4294967295.0;
 }
 
 float noise(vec2 p) {

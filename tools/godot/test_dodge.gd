@@ -145,6 +145,7 @@ func _swing_and_trail() -> void:
 		_to_start()
 		_player.hold_item(load("res://data/items/weapons/%s.tres" % id))
 		await _frames(80)
+		_player.runes.streak = 0           # dal primo colpo della sua catena
 		var action: Resource = _player.held.action
 		var heard: Array = []
 		var playing: Array = []

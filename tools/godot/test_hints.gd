@@ -67,10 +67,56 @@ func _run() -> void:
 	_check(_bubble._done.has(&"move") and _bubble._done.has(&"craft") and not _bubble._done.has(&"bag"), "dopo il riavvio non ripete quello che si sa")
 
 	_bubble._restore({})
-	_check(_bubble._done.size() == 7 and not _bubble._done.has(&"dodge"), "chi giocava già vede solo la schivata")
+	_check(_bubble._done.size() == 7 and [&"dodge", &"leap", &"spin", &"shout"].all(func(id: StringName) -> bool: return not _bubble._done.has(id)),
+			"chi giocava già vede solo la schivata, le mosse e le parole dell'urlo")
+
+	await _moves()
+
+	progress.learn(&"galdr_stoneskin")
+	await create_timer(0.6).timeout
+	_check(_bubble._now == &"", "con una parola sola non c'è niente da tenere premuto (%s)" % _bubble._now)
+	progress.kings.append(&"enemy_king_hunter")
+	await create_timer(0.6).timeout
+	var shout: Control = _main.get_node("Hud/%GaldrButtons").button
+	_check(_bubble._now == &"shout" and _bubble.get_global_rect().end.y <= shout.global_position.y, "con la seconda parola si indica l'urlo (%s)" % _bubble._now)
+	_player.galdr.sing(true)
+	await create_timer(1.0).timeout
+	_check(_bubble._done.has(&"shout") and _bubble._now != &"shout", "detta: non serve più")
 
 	print("HINTS ok" if _fails == 0 else "HINTS %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
+
+
+## Le mosse: una riga accanto al pulsante appena servono, il Giro solo con più di un nemico vicino.
+func _moves() -> void:
+	_player.restore({}, load("res://data/items/weapons/weapon_sword_steel.tres"))
+	var wolves: Array[Node3D] = [_wolf(Vector3(1.6, 0, 0))]
+	root.get_node(^"Seasons").days = 2
+	_player.moves.changed.emit()
+	await create_timer(0.6).timeout
+	var leap: Control = _main.get_node("Hud/%LeapButton")
+	_check(_bubble._now == &"leap" and _bubble.get_global_rect().end.y <= leap.global_position.y, "con un nemico si indica il Balzo, sopra il pulsante (%s)" % _bubble._now)
+	_player.use_move(leap.move)
+	await create_timer(1.6).timeout
+	_check(_bubble._done.has(&"leap") and _bubble._now == &"", "fatto: non serve più, e il Giro aspetta un gruppo (%s)" % _bubble._now)
+	wolves.append(_wolf(Vector3(-1.6, 0, 0)))
+	await create_timer(0.6).timeout
+	_check(_bubble._now == &"spin", "con due nemici vicini si indica il Giro (%s)" % _bubble._now)
+	_player.use_move(_main.get_node("Hud/%SpinButton").move)
+	await create_timer(1.6).timeout
+	_check(_bubble._done.has(&"spin") and _bubble._now == &"", "fatto anche quello (%s)" % _bubble._now)
+	for wolf in wolves:
+		wolf.free()
+
+
+func _wolf(offset: Vector3) -> Node3D:
+	var wolf: Node3D = load("res://game/world/enemies/wolf.tscn").instantiate()
+	_main.map.add_child(wolf)
+	wolf.set_physics_process(false)
+	wolf.global_position = _player.global_position + offset
+	wolf.health.max_health = 1.0e6
+	wolf.health.health = 1.0e6
+	return wolf
 
 
 func _start() -> void:

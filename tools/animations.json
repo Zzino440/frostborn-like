@@ -34,6 +34,10 @@
 		"res://playground/sandbox/anim_candidates/combat/humanpack_attack2h02.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/2H/HumanM@Attack2H02.fbx"},
 		"res://playground/sandbox/anim_candidates/combat/humanpack_attack2h03.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/2H/HumanM@Attack2H03.fbx"},
 		"res://playground/sandbox/anim_candidates/combat/humanpack_attack2h04.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/2H/HumanM@Attack2H04.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attackpolearm01.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/Polearm/HumanM@AttackPolearm01.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attackpolearm02.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/Polearm/HumanM@AttackPolearm02.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attackpolearm03.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/Polearm/HumanM@AttackPolearm03.fbx"},
+		"res://playground/sandbox/anim_candidates/combat/humanpack_attackpolearm04.glb": {"zip": "Human Melee Animations.zip", "fbx": "Animations/Male/Combat/Polearm/HumanM@AttackPolearm04.fbx"},
 
 		"res://playground/sandbox/anim_candidates/humanpack_loot_begin.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Begin.fbx", "nota": "rigenerati dal .fbx, i due loot danno una raccolta diversa da quella approvata di 0,36° al massimo (spalla, fine clip): i .glb approvati sono di una versione precedente del convertitore"},
 		"res://playground/sandbox/anim_candidates/humanpack_loot_stop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Stop.fbx", "nota": "vedi loot_begin"},
@@ -156,6 +160,78 @@
 			"sorgenti": ["combat/humanpack_attack2h02.glb"],
 			"dipende_dal_corpo": "misure",
 			"note": "attacco a due mani dell'ascia da guerra rara: molinello sopra la testa e schiacciata in avanti con affondo (Attack2H02); le altre sorgenti attack2h01-04 restano per le combo. Le misure stampate vanno in data/actions/action_axe_war.tres (impact_time, chain_from, chain_at)"
+		},
+		{
+			"nome": "catena_attack1h03",
+			"script": "bake_attack_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_attack1h03.tres",
+			"arma": "res://assets/items/weapons/sword/weapon_sword_steel_model_v01.glb",
+			"sorgenti": ["combat/humanpack_attack1h03.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "catena di tre colpi (docs/combat.md): affondo largo che chiude la catena. Tempi in data/actions/action_sword_slash.tres"
+		},
+		{
+			"nome": "catena_attack1h05",
+			"script": "bake_attack_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_attack1h05.tres",
+			"arma": "res://assets/items/weapons/sword/weapon_sword_steel_model_v01.glb",
+			"sorgenti": ["combat/humanpack_attack1h05.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "catena di tre colpi (docs/combat.md): dal basso verso l'alto. Tempi in data/actions/action_sword_slash.tres"
+		},
+		{
+			"nome": "catena_attack2h01",
+			"script": "bake_attack_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_attack2h01.tres",
+			"arma": "res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb",
+			"sorgenti": ["combat/humanpack_attack2h01.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "catena di tre colpi (docs/combat.md): larga, da destra a sinistra. Tempi in data/actions/action_axe_war.tres"
+		},
+		{
+			"nome": "catena_polearm01",
+			"script": "bake_attack_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_polearm01.tres",
+			"arma": "res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb",
+			"sorgenti": ["combat/humanpack_attackpolearm01.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "catena di tre colpi (docs/combat.md): affondo a due mani. Tempi in data/actions/action_spear_thrust.tres"
+		},
+		{
+			"nome": "catena_polearm02",
+			"script": "bake_attack_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_polearm02.tres",
+			"arma": "res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb",
+			"sorgenti": ["combat/humanpack_attackpolearm02.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "catena di tre colpi (docs/combat.md): spazzata larga; la stessa clip e' il secondo colpo dell'ascia. Tempi in data/actions/action_spear_thrust.tres"
+		},
+		{
+			"nome": "catena_polearm03",
+			"script": "bake_attack_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_polearm03.tres",
+			"arma": "res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb",
+			"sorgenti": ["combat/humanpack_attackpolearm03.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "catena di tre colpi (docs/combat.md): colpo dall'alto a due mani. Tempi in data/actions/action_spear_thrust.tres"
+		},
+		{
+			"nome": "mossa_giro",
+			"script": "bake_attack_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_polearm04.tres",
+			"arma": "res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb",
+			"sorgenti": ["combat/humanpack_attackpolearm04.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "Giro: un giro completo su sé stesso con l'arma tesa (AttackPolearm04), la stessa clip per spada, ascia e lancia. In data/actions/action_move_spin.tres impact_time è dove comincia a prendere e whirl quanto dura il giro della lama"
+		},
+		{
+			"nome": "mossa_balzo",
+			"script": "bake_attack_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_attack2h04.tres",
+			"arma": "res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb",
+			"sorgenti": ["combat/humanpack_attack2h04.glb"],
+			"dipende_dal_corpo": "misure",
+			"note": "Balzo: salto e colpo dall'alto a due mani (Attack2H04), la stessa clip per spada, ascia e lancia. Lo spostamento lo dà data/actions/action_move_leap.tres (leap), non la clip; impact_time è l'atterraggio"
 		},
 		{
 			"nome": "posa_in_spalla",

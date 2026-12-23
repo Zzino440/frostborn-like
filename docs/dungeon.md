@@ -51,7 +51,7 @@ Morire dentro: si torna a casa, la porta resta aperta (niente sigillo nuovo). Ch
 | **Vemund il Cacciatore** | verde | schivare una carica in linea; chiama due cani | più danno al primo colpo · passo più svelto · un pezzo in più da ogni bestia |
 | **Ketill il Fabbro** | arancione | uscire dai cerchi: martello che scoppia, braci che restano a terra | armi che durano di più · più danno con ogni arma · stazioni più svelte |
 | **Skarde il Gelido** | rosso | muoversi sempre: strisce di ghiaccio, scudo da rompere | più vita · meno danni subiti · vita a ogni nemico abbattuto |
-| **Il Senza Nome** | senza segni | te stesso: usa le tue armi, la tua schivata, i tuoi canti | il nome |
+| **Il Senza Nome** | senza segni | te stesso: usa le tue armi, la tua schivata, il tuo urlo | il nome |
 
 Regola: ogni attacco pericoloso si annuncia a terra (cerchio, linea, cono) almeno 0,7 s prima. A fasi, non a spugna: a metà vita cambia il ritmo, non i numeri.
 

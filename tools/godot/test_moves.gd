@@ -171,6 +171,12 @@ func _check_guard() -> void:
 	guard._moves.start(_move(guard, &"cut"))
 	await _frames(40)                          # il colpo è arrivato: finché non torna in guardia è scoperto
 	_check(guard._moves.is_open() and is_equal_approx(_hurt(guard, 40.0), 40.0), "dopo il colpo è scoperto")
+	guard._end_move()
+	guard._cooldown = 60.0
+	await _frames(3)
+	var again := _hurt(guard, 40.0)
+	guard.hold(1.0)
+	_check(again < 40.0 and is_equal_approx(_hurt(guard, 40.0), 40.0), "tenuto fermo lo scudo gli cade (prima %.0f)" % again)
 	_clear()
 
 
@@ -232,21 +238,21 @@ func _check_phases() -> void:
 	_clear()
 
 
-## Il Senza Nome: scarta i colpi veri del PG e canta solo i galdr che il PG ha nelle caselle.
+## Il Senza Nome: scarta i colpi veri del PG e grida solo l'urlo che il PG ha sul pulsante.
 func _check_nameless() -> void:
 	var king := await _spawn("king_nameless", 2.0)
 	var progress: Node = root.get_node("Progress")
 	var before: Array = progress.slots.duplicate()
-	progress.slots.assign([&"", &""])
+	progress.slots.assign([&""])
 	king._moves.advance(60.0)                  # le prime volte sono sfalsate di qualche secondo: qui sono tutte pronte
 	var songs: Array = king.data.moves.filter(func(m: Resource) -> bool: return m.song != &"")
 	var fits := func(m: Resource) -> bool: return king._moves._fits(m, (m.distance.x + m.distance.y) * 0.5, false)
-	_check(songs.size() == 5 and not songs.any(fits), "senza galdr non canta (%d canti)" % songs.size())
+	_check(songs.size() == 5 and not songs.any(fits), "col pulsante vuoto non grida (%d urli)" % songs.size())
 	var own := true
 	for song in songs:
-		progress.slots.assign([song.song, &""])
+		progress.slots.assign([song.song])
 		own = own and songs.filter(fits) == [song]
-	_check(own, "con un galdr nella casella canta quello e nessun altro")
+	_check(own, "con un urlo sul pulsante grida quello e nessun altro")
 	progress.slots.assign(before)
 	_player.hold_item(load("res://data/items/weapons/weapon_sword_steel.tres"))
 	_player.attacking = true

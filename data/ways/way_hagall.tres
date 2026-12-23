@@ -18,7 +18,7 @@ script = ExtResource("2")
 id = &"hagall_breath"
 runes = 5
 title = "Fiato"
-text = "Ogni canto ti ridà 8 di vita."
+text = "Ogni urlo ti ridà 8 di vita."
 icon = ExtResource("i2")
 
 [sub_resource type="Resource" id="s3"]

@@ -102,7 +102,7 @@ custom_minimum_size = Vector2(150, 64)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"IconButton"
-text = "Canti"
+text = "Urli"
 
 [node name="GiftsButton" type="Button" parent="Panel/Content/Header"]
 unique_name_in_owner = true

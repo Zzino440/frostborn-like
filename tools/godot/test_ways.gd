@@ -94,7 +94,7 @@ func _steps() -> void:
 
 ## Furia, Marchio, Falce.
 func _tyr() -> void:
-	var base: float = _sword.attack.damage
+	var base: float = _sword.attack.damage * _sword.action.power   # il primo colpo della sua catena
 	_walk(2, 2)
 	var foe := await _foe("draugr")
 	_fell()
@@ -106,7 +106,7 @@ func _tyr() -> void:
 		gains.append(snappedf(_player.stats.value(StatModifier.Stat.WEAPON_DAMAGE), 0.01))
 	_check(gains == [0.04, 0.08, 0.12, 0.16, 0.2, 0.2], "Furia: +4%% a nemico, fino a +20%% (%s)" % [gains])
 	_check(_badge(&"tyr_fury") == "+20%", "Furia: il numero sta sull'icona")
-	_player.runes._streak = 0
+	_player.runes.streak = 0
 	_check(_near(await _blow(foe), base * 1.2 * _runes_only()), "Furia: e il colpo fa il 20%% in più")
 	await _frames(620)
 	_check(not _player.stats.has_buff(&"tyr_fury"), "Furia: dopo 10 s senza abbattere nessuno finisce")
@@ -123,9 +123,9 @@ func _tyr() -> void:
 	_check(foe.get_node_or_null("WayMark") != null, "Marchio: attraversarlo lo segna")
 	_check(before != _side(foe), "Marchio: e si passa davvero dall'altra parte")
 	_player.runes._dodged = 0.0                  # senza il colpo di Laguz, che qui non è incisa
-	_player.runes._streak = 0
+	_player.runes.streak = 0
 	_check(_near(await _blow(foe), base * 1.4 * _runes_only()), "Marchio: il colpo dopo fa il 40% in più")
-	_player.runes._streak = 0
+	_player.runes.streak = 0
 	_check(_near(await _blow(foe), base * _runes_only()), "Marchio: poi si spegne")
 	await _frames(90)
 	_check(_player.runes._crossed.is_empty() and _player.get_collision_exceptions().is_empty(), "Marchio: finita la schivata il nemico torna un ostacolo")
@@ -141,12 +141,13 @@ func _tyr() -> void:
 			one.state = 1
 			one.health.max_health = 100000.0
 			one.health.reset()
-		_player.runes._streak = 0
+		_player.runes.streak = 0
 		var behind: Array[bool] = []
 		for i in 3:
 			var life: float = back.health.health
 			_player.runes._since_swing = 0.0
 			await _frames(2)
+			_player._blow = _sword.action
 			_player._melee_hit(_sword)
 			behind.append(back.health.health < life)
 			Engine.time_scale = 1.0
@@ -179,10 +180,10 @@ func _hagall() -> void:
 	_walk(1, 4)
 	health.health = 50.0
 	_player.galdr.sung.emit(song)
-	_check(_near(health.health, 50.0), "Fiato: con quattro rune il canto non cura")
+	_check(_near(health.health, 50.0), "Fiato: con quattro rune l'urlo non cura")
 	_walk(1, 5)
 	_player.galdr.sung.emit(song)
-	_check(_near(health.health, 58.0), "Fiato: ogni canto ridà 8 di vita")
+	_check(_near(health.health, 58.0), "Fiato: ogni urlo ridà 8 di vita")
 
 	_walk(1, 7)
 	_leave()
@@ -350,6 +351,7 @@ func _blow(foe: Node3D) -> float:
 	foe.health.max_health = 100000.0
 	foe.health.reset()
 	await _frames(1)
+	_player._blow = _sword.action
 	_player._melee_hit(_sword)
 	var dealt: float = foe.health.max_health - foe.health.health
 	Engine.time_scale = 1.0

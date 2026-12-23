@@ -17,5 +17,5 @@ aett = 2
 order = 6
 glyph = ExtResource("2")
 meaning = "Ing, che attraversò l'onda e il suo carro lo seguì."
-text = "I galdr tornano pronti in tre quarti del tempo."
+text = "Urli, Giro e Balzo tornano pronti in tre quarti del tempo."
 modifiers = Array[ExtResource("stat")]([SubResource("m1")])

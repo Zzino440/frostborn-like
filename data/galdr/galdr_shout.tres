@@ -8,8 +8,9 @@
 [resource]
 script = ExtResource("1")
 id = &"galdr_shout"
-title = "Urlo"
+title = "Boato"
 text = "Chi è entro 7 metri resta fermo per 2,5 secondi, anche a metà di un colpo."
+words = PackedStringArray("Rödd", "Gnýr", "Thruma")
 verse = "Prima del ferro parla la gola:
 chi ode quel grido scorda le gambe."
 icon = ExtResource("2")

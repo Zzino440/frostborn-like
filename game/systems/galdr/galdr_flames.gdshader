@@ -5,10 +5,9 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_a
 uniform float fade = 1.0;
 uniform float turns = 14.0;            // lingue lungo il giro
 
-float hash(vec2 p) {
-	p = fract(p * vec2(123.34, 345.45));
-	p += dot(p, p + 34.345);
-	return fract(p.x * p.y);
+float hash(vec2 p) {                   // coi numeri interi, come in galdr_wave
+	uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
+	return float((q.x ^ q.y) * 1597334673u) / 4294967295.0;
 }
 
 float noise(vec2 p) {

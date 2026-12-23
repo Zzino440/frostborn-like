@@ -26,7 +26,7 @@ const LEVEL_HEALTH := 3.0               ## vita in più a ogni livello
 const FIRST_RUNE := 3                   ## prima runa a questo livello, poi una ogni due
 ## I re dei tumuli, nell'ordine in cui si affrontano (docs/progression.md → «I re»): id dell'EnemyData.
 const KINGS: Array[StringName] = [&"enemy_king_hunter", &"enemy_king_smith", &"enemy_king_frost", &"enemy_king_nameless"]
-const SONG_SLOTS := 2                   ## caselle dei galdr; la seconda si apre col primo re abbattuto
+const WORDS := 3                        ## parole di un urlo: la prima dalla pietra, una in più per ognuno dei primi due re
 const SEALS_FIRST := 3                  ## sigilli per aprire un tumulo la prima volta
 const SEALS_AGAIN := 1                  ## e ogni volta dopo
 const LEVEL_ICONS := 5                  ## caselle nell'annuncio del livello
@@ -44,8 +44,8 @@ const EPITHETS := {1: "Senza nome", 3: "Mano nuda", 5: "Spaccalegna", 8: "Caccia
 var level := 1
 var fame := 0                           ## punti dentro il livello
 var carved: Array[StringName] = []      ## rune incise, nell'ordine scelto
-var songs: Array[StringName] = []       ## galdr imparati
-var slots: Array[StringName] = [&"", &""]   ## galdr sui pulsanti
+var songs: Array[StringName] = []       ## galdr (gli urli) imparati
+var slots: Array[StringName] = [&""]    ## quello sul pulsante: uno solo, in una lista perché i salvataggi vecchi ne avevano due
 var gifts: Array[StringName] = []       ## doni presi ai re
 var kings: Array[StringName] = []       ## re dei tumuli abbattuti, nell'ordine
 var chosen_name: String:                ## il nome che il giocatore si dà a saga finita ("" = non ancora); si salva da sé
@@ -340,35 +340,30 @@ func knows(id: StringName) -> bool:
 	return id in songs
 
 
-## Quante caselle sono aperte: la prima subito, la seconda col primo re abbattuto.
-func open_slots() -> int:
-	return SONG_SLOTS if not kings.is_empty() else 1
+## Quante parole di ogni urlo si sanno dire: una dalla pietra, una in più per ognuno dei primi due re abbattuti.
+func words_known() -> int:
+	return mini(1 + kings.size(), WORDS)
 
 
-## Impara il galdr e lo mette nella prima casella libera.
+## Impara il galdr; se il pulsante è vuoto ci va da solo.
 func learn(id: StringName) -> void:
 	var data := song(id)
 	if not data or knows(id):
 		return
 	songs.append(id)
-	for i in open_slots():
-		if slots[i] == &"":
-			slots[i] = id
-			break
+	if slots[0] == &"":
+		slots[0] = id
 	SaveGame.save_soon()
 	galdr_learned.emit(data)
 	GameEvents.happened.emit(&"galdr", id)
 	changed.emit()
 
 
-## Mette un galdr conosciuto nella casella (&"" = la svuota); se era nell'altra, le due si scambiano.
-func set_song(index: int, id: StringName) -> void:
-	if index >= open_slots() or (id != &"" and not knows(id)):
+## Mette un galdr conosciuto sul pulsante (&"" = lo svuota).
+func set_song(id: StringName) -> void:
+	if id != &"" and not knows(id):
 		return
-	var other := slots.find(id) if id != &"" else -1
-	if other >= 0:
-		slots[other] = slots[index]
-	slots[index] = id
+	slots[0] = id
 	SaveGame.save_soon()
 	changed.emit()
 
@@ -379,7 +374,8 @@ func has_beaten(king: StringName) -> bool:
 	return king in kings
 
 
-## Un re è caduto. La prima volta apre l'anello dopo e dà una runa; il dono lo sceglie il giocatore (GiftPanel).
+## Un re è caduto. La prima volta apre l'anello dopo e dà una runa; il dono lo sceglie il giocatore (GiftPanel). I primi due
+## ridanno anche una parola agli urli.
 func beat_king(king: StringName) -> void:
 	GameEvents.happened.emit(&"king", king)
 	if has_beaten(king):
@@ -388,6 +384,8 @@ func beat_king(king: StringName) -> void:
 	SaveGame.save_soon()
 	king_beaten.emit(king)
 	changed.emit()
+	if not songs.is_empty() and kings.size() < WORDS:
+		GameEvents.announced.emit("Una parola torna alla tua voce", "Tieni premuto l'urlo per dirne %s" % ["due", "tre"][kings.size() - 1])
 
 
 ## Il luogo si può raggiungere: la sua mappa esiste e i re che chiede sono caduti.
@@ -548,12 +546,12 @@ func _load(saved: Dictionary) -> void:
 	if saved_seals is Dictionary:
 		for ring in saved_seals:
 			seals[int(str(ring))] = maxi(int(saved_seals[ring]), 0)
-	slots = [&"", &""]
+	slots = [&""]
 	var saved_slots: Variant = saved.get("slots")
-	if saved_slots is Array:
-		for i in mini(saved_slots.size(), SONG_SLOTS):
-			if StringName(str(saved_slots[i])) in songs:
-				slots[i] = StringName(str(saved_slots[i]))
+	if saved_slots is Array:                   # prima le caselle erano due: sul pulsante resta la prima piena
+		for id in saved_slots:
+			if slots[0] == &"" and StringName(str(id)) in songs:
+				slots[0] = StringName(str(id))
 	firsts = {}
 	var saved_firsts: Variant = saved.get("firsts")
 	if saved_firsts is Array:

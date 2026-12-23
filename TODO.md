@@ -10,6 +10,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 - L'inverno resta contorno: una nevicata ogni tanto, niente si blocca → `docs/progression.md` → «Le stagioni, contorno».
 - Da decidere ancora (domande del 2026-12-18, non risposte): **single player e offline** come punto di forza dichiarato («nessuno ti distrugge la base») o co-op tra amici più avanti; villaggio che cresce (abitanti che lavorano le stazioni) scartato per ora: il più caro da fare da soli.
 - **Grind onesto** (2026-12-18): il grind resta, ma non gonfiando le quantità; cresce con i contenuti nuovi; mai un muro e sempre con uno scopo; ogni contenuto si tara su questo → `docs/balance.md` → «Principio: grind onesto».
+- [ ] **Da pensare: la Nebbia** (idea emersa nel grill del 2026-12-22; nel gioco non c'è): una zona o una stagione coperta di nebbia da cui escono i nemici, per dare un motivo in più agli urli. Solo un'idea.
 - [ ] **Da pensare: eventi sulle mappe** (appunto dell'utente del 2026-12-19): eventi che cambiano una mappa per un po' (bufere, nebbia fitta, gelo improvviso…). Primi eventi piccoli fatti nella notte del 2026-12-22 (`game/world/zones/finds/`); quelli che cambiano il tempo restano da decidere.
 - Nome: «frostborn-like» è solo il nome di lavoro, il gioco avrà un nome suo (detto dall'utente il 2026-12-18). Nella schermata iniziale c'è un titolo provvisorio.
 
@@ -29,7 +30,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 5. Colori molto accesi del Fabbro e del Senza Nome (dipendono dalla luce approvata).
 
 **Claude da solo**
-1. Combo delle armi, sopra il combattimento fluido.
+1. Combo delle armi: in corso dal 2026-12-22, dentro il Guerriero (voce qui sotto).
 2. Cerchio della sala del re (`barrow_ring_v01.png`): ridisegnarlo, somiglia troppo a un segno islandese tradizionale.
 3. Armi rare con un nome e un effetto loro.
 4. Raccolta e bottino più gustosi: pezzi che volano nello zaino, suoni al tocco dei pulsanti, «prendi tutto» tenendo premuto.
@@ -57,6 +58,13 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 
 ## Urgente
 
+- [ ] **Il Guerriero** (grill con l'utente del 2026-12-22, unito in `develop` il 2026-12-23; decisioni in `docs/combat.md` → «Il Guerriero: cosa si costruisce», classi in `docs/progression.md` → «Le due classi»). A pezzi, provando spesso: il giudizio è «è divertente?», non «la prova passa».
+  1. [x] Catene di spada, ascia e lancia scelte dall'utente (2026-12-23; `test_chain.gd` → `CHAIN ok`).
+  2. [x] Catena scelta nelle dieci armi (da provare: `tools/godot/chain_try.gd`): clip in `assets/third_party/human_pack/` con le ricette in `tools/animations.json`, danno, scia, suono, peso e fermo immagine diversi per colpo, terzo colpo con la runa d'oro, `stop_distance` nuova. I capi con l'ascia tengono il loro gesto.
+  3. [x] Giro e Balzo e nemici in gruppetti (2026-12-23, `docs/combat.md` → «Giro e Balzo», `docs/gameplay.md` → «Nemici in gruppetti»; `MOVES ok`, `PACKS ok`): da provare con F5 e sul telefono.
+  4. [x] Urli al posto dei canti (2026-12-23, `docs/combat.md` → «Urli»; `GALDR ok`): da provare con F5 e sul telefono; da ascoltare il fiato e il suono dell'urlo a due e tre parole.
+  5. [ ] Fermarsi e farlo provare con F5 e sul telefono (misurare anche la Foresta morta con la pietra dell'urlo: i corpi umani arrivano a cinque, uno oltre il limite; era già così). Poi il Cacciatore; il Veggente si decide giocando.
+  - Alla fine, non prima: vita dei re (già troppo facili Ketill e il Senza Nome) e livelli 17–24 (`king_arena.gd`, `balance_report.gd`).
 - [ ] **Corpo v10, seguito** (2026-12-22, `docs/character.md` → «Corpo v10»): cosce che attraversano il panno alla vita da seduto e nella schivata; collo di pelliccia del runekeeper che taglia nel collo nei colpi (`wear_check.py` non passa, fino a 11 mm); elmo warden che affonda nel colletto dietro; icone dei quattro giacchi con la forma vecchia; ritratti degli abitanti coi capelli v03; giacche v02 sul corpo v09 delle tre donne da guardare da vicino; misura sul telefono.
 - [ ] **Ritarare i controlli dei capi sul corpo v09** (regola dell'utente, 2026-12-16: vanno ritarati, non si dà per buono che valgano). Fatto col cambio di corpo: script dei capi puntati a `char_body_base_male_v09.blend` / `char_body_base_male_v09_game`, linee delle giunture ricalcolate dallo scheletro (`wear_rules.py`: guanti 0,568, taglio manica 0,583, vita 1,13, orlo 0,674, taglio braghe 0,452), camera delle viste tarata su Klein (`body_views.py`, viste base in `art/blender/characters/body_views_v09/`). Da rifare col **primo capo nuovo**, perché serve un capo vero: soglie di `wear_check.py` (`SKIN_OUT` **verificata sul v09** il 2026-12-16 col runekeeper: il giaco originale di Tripo esce bocciato con 13 vertici fino a 11 mm in corsa, quello ritoccato passa con 1; le regole di lunghezza bocciano guanti da 0,604 e stivali a 0,500; numeri lasciati com'erano. Sotto un capo che nasconde la regione la pelle non si controlla, perché in gioco non si disegna. Restano gli strati `UNDER`/`ARMOR_CLEAR`, da verificare col primo pezzo rigido), frasi `WEAR_LIMITS` di `art/style-guide.md` con le quote nuove, tabelle «Regole dei capi» in `docs/character.md` (ancora in quote v07), scarti fissi di Klein (figura 1–2 cm più alta, stivali un filo in fuori), `tripo_outfit.py`/`meshy_outfit.py` provati sul v09. Solo gli script del flusso attuale (quelli che la skill `asset-outfit` nomina fuori da `references/archivio/`): i 29 non più usati sono in `tools/_archivio/` (README), non si ritarano; `warp_upper.py` non serve più sul v09 (prova Klein del 2026-12-16, `docs/character.md` → «Corpo v09»); `erase_forearm.py` serve solo se il capo lascia pelle scoperta. → `docs/character.md` → «Corpo v09».
 - [ ] **Outfit da rifare sul corpo v09**: tutti i 21 capi vecchi sono fuori dal gioco (`data/_archivio/wear/`, modelli in `assets/items/wear/`). Si rifanno uno per uno; il runekeeper riparte dalle viste Klein non corrette.
@@ -130,7 +138,7 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
     - Scartato per i colpi: riscrivere l'`AnimationTree` come macchina a stati per tipo d'arma (sposta la complessità nel grafo senza togliere le copie a mano). Per colpo subito/morte/schivata la macchina a stati del PG (gameplay, non animazione) resta invece la candidata: è già prevista col primo mostro (voce Combattimento qui sotto).
     - Per ogni gesto dire: priorità (chi interrompe chi), se blocca il movimento, se è a corpo intero o solo busto, se sposta il PG (root motion o spinta da codice), se è uno stato che resta.
     - Limiti noti: corpo con proporzioni diverse = ricottura (un comando); tipo di gesto davvero nuovo (arco, scudo) = una ricetta di cottura nuova, una volta.
-    - Combo e più attacchi per arma: oggi impossibili (`AttackData` non ha clip né tempi); con `ActionData` diventano un elenco di gesti per arma. Decidere se servono.
+    - [x] Combo e più attacchi per arma: fatti il 2026-12-23 come elenco di gesti (`ActionData.then`) → `docs/combat.md` → «Catena di tre colpi».
   - **Uscita attesa**: elenco dei gesti scelti con le risposte sopra in `docs/character.md` (o `docs/gameplay.md` per il combattimento) → Decisioni, e la forma dello strato (skill `godot-prompter:state-machine` / `animation-system` prima di costruirlo).
 
 - [x] (fatto, oggi corpo v09 → `docs/character.md` → «Corpo v09») **Personaggio nostro sullo scheletro dei pacchetti Human** (corpo in Blender dal vivo, agganci, clip di lavoro e combattimento dai pacchetti) → `docs/character.md` → "Piano" e "Cosa prendere dai pacchetti Human".

@@ -192,7 +192,17 @@ func cancel() -> void:
 
 ## Scoperto: ha già colpito e non è ancora tornato in guardia.
 func is_open() -> bool:
-	return current != null and _hit_once and _strikes.is_empty() and _begun >= _total
+	return has_hit() and _strikes.is_empty() and _begun >= _total and _dash_left <= 0.0
+
+
+## Almeno un colpo di questa mossa è già arrivato.
+func has_hit() -> bool:
+	return current != null and _hit_once
+
+
+## Scoperto più a lungo.
+func stay_open(seconds: float) -> void:
+	_open_until += seconds
 
 
 ## Di nuovo a vita piena (è tornato al suo posto): da capo.

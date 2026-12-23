@@ -42,6 +42,9 @@
 [ext_resource type="Script" path="res://game/ui/hud/rind_bar.gd" id="rind_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/galdr_buttons.tscn" id="galdr_buttons"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/dodge_button.tscn" id="dodge_button"]
+[ext_resource type="PackedScene" path="res://game/ui/hud/move_button.tscn" id="move_button"]
+[ext_resource type="Resource" path="res://data/moves/move_spin.tres" id="move_spin"]
+[ext_resource type="Resource" path="res://data/moves/move_leap.tres" id="move_leap"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/boss_bar.tscn" id="boss_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/announcer.tscn" id="announcer"]
 [ext_resource type="Script" path="res://game/ui/hud/hint_bubble.gd" id="hint_bubble"]
@@ -158,10 +161,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -268.0
-offset_top = -212.0
-offset_right = -184.0
-offset_bottom = -128.0
+offset_left = -386.0
+offset_top = -202.0
+offset_right = -302.0
+offset_bottom = -118.0
 grow_horizontal = 0
 grow_vertical = 0
 tooltip_text = "Raccogli [E]"
@@ -195,10 +198,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -164.0
-offset_top = -230.0
-offset_right = -56.0
-offset_bottom = -122.0
+offset_left = -186.0
+offset_top = -276.0
+offset_right = -78.0
+offset_bottom = -168.0
 grow_horizontal = 0
 grow_vertical = 0
 tooltip_text = "Attacco [Spazio]"
@@ -416,6 +419,25 @@ layout_mode = 1
 unique_name_in_owner = true
 layout_mode = 1
 
+[node name="SpinButton" parent="Root/Play" instance=ExtResource("move_button")]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = -218.0
+offset_top = -372.0
+offset_right = -130.0
+offset_bottom = -284.0
+move = ExtResource("move_spin")
+
+[node name="LeapButton" parent="Root/Play" instance=ExtResource("move_button")]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = -120.0
+offset_top = -372.0
+offset_right = -32.0
+offset_bottom = -284.0
+move = ExtResource("move_leap")
+key = 70
+
 [node name="BossBar" parent="Root/Play" instance=ExtResource("boss_bar")]
 unique_name_in_owner = true
 layout_mode = 1
@@ -450,10 +472,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -150.0
-offset_top = 280.0
-offset_right = -70.0
-offset_bottom = 324.0
+offset_left = -238.0
+offset_top = 206.0
+offset_right = -158.0
+offset_bottom = 250.0
 grow_horizontal = 0
 tooltip_text = "Cheat di debug [F1]"
 focus_mode = 0

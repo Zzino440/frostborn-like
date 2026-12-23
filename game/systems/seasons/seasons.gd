@@ -21,6 +21,10 @@ const FIRST_VISITS := {
 	&"place_stone_field": [[0.6, 0.7], [0.8, 0.85]],
 }
 
+## In quanti stanno insieme i nemici di una zona, da–a (`ZoneProps.enemy_pack`, docs/gameplay.md → «Nemici in gruppetti»): nelle
+## terre verdi dalla terza visita, quando si sa anche il Giro (`WeaponMoveData.outings`).
+const PACKS := {PlaceData.Difficulty.EASY: Vector2i(2, 3), PlaceData.Difficulty.MEDIUM: Vector2i(3, 4), PlaceData.Difficulty.HARD: Vector2i(3, 4)}
+
 ## Tempo e ora di una visita (docs/world.md → «Atmosfere»), scelti da giornata e luogo: tornandoci lo stesso giorno sono gli stessi.
 ## Si ripete in fila nel tempo: più volte la stessa voce = più spesso.
 const LIGHT := "res://data/world/light/%s.tres"
@@ -72,13 +76,15 @@ func show_snow(amount: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"snow_amount", amount)
 
 
-## Prima che una zona si disponga (ZoneRules): pochi nemici nelle prime uscite, e la neve.
+## Prima che una zona si disponga (ZoneRules): pochi nemici e sparsi nelle prime uscite, poi in branchi, e la neve.
 func _dress_zone(props: ZoneProps, place: PlaceData) -> void:
 	var visits := Saga.tally(&"place", place.id)
 	var first: Array = FIRST_VISITS.get(place.id, [])
 	if visits < first.size() and Progress.kings.is_empty():
 		ZoneRules.scale_enemies(props, first[visits][0])
 		ZoneRules.weaken_enemies(props, first[visits][1])
+	if visits >= first.size():
+		props.enemy_pack = PACKS.get(place.difficulty, Vector2i.ONE)
 	if not is_winter():
 		return
 	ZoneRules.change_enemies(props, "wolf", SNOW_WOLVES)

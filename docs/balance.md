@@ -105,20 +105,22 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 - **Forza**: la somma di `ItemData.power` di vestiti e arma è la stessa con ogni arma del grado (elmo 2/4/6/8, giaco 5/9/13/17, bracciali 2/4/6/8, braghe 3/5/7/9, stivali 2/4/6/8; armi 6/14/22/30, lancia di legno 3); a questa si aggiunge il livello di Fama. È il numero da confrontare con la Forza consigliata di una zona.
 - **Costo**: ogni grado costa ~2,6 volte il precedente (regola 2) e chiede un materiale dell'anello nuovo. Il grado si finisce dentro il suo anello: nessun livello di Fama tiene chiuso un pezzo quando i materiali ci sono già tutti da un pezzo.
 - **Il grado comincia alla stazione di prima** (2026-12-22): stivali e bracciali del guardiano si fanno alla fucina, quelli del custode all'incudine. Col primo rame e la prima pelliccia d'orso ci si veste nella stessa sessione, prima della stazione nuova; costi, livelli e Forza sono quelli di prima. (Prima i cinque capi del guardiano aspettavano l'incudine e uscivano tutti insieme: nella partita del giocatore automatico, in mezzo minuto.)
-- **Un segno per grado**, oltre ai numeri: stivali da cacciatore +3% di passo, guanti borchiati −10% di consumo, giaco del guardiano +15 vita, giaco del custode +25 vita, elmo del custode galdr un po' più pronti.
+- **Un segno per grado**, oltre ai numeri: stivali da cacciatore +3% di passo, guanti borchiati −10% di consumo, giaco del guardiano +15 vita, giaco del custode +25 vita, elmo del custode urli e mosse un po' più pronti.
 - Lingotto di rame 2 minerale + 1 legna (5 min 15); acciaio 1 lingotto di ferro + 2 cristalli di gelo, che nella fucina vanno al posto della legna (10 min); asse dura 2 legni duri (1 min 12).
 
 ### Armi
 
 **Regola**: tenendo premuto, ogni arma dello stesso grado fa lo stesso danno al secondo (±7%), e ogni grado ne fa il 30% in più di quello prima. Così salire di grado si sente sempre, e scegliere un'arma è questione di gusto: la lancia è svelta ma stretta (70°), la spada spazza (110°), l'ascia è lenta, larga (120°, 2,1 m) e scuote chi colpisce. `balance_report.gd` stampa la scala («ARMI») e fallisce se un'arma ne esce.
 
-| Grado | Danno al secondo | Lancia (0,55 s) | Spada (0,63 s) | Ascia (0,91 s) |
+| Grado | Danno al secondo | Lancia (0,56 s) | Spada (0,63 s) | Ascia (0,85 s) |
 |---|---|---|---|---|
 | legno | 45 | 25 | — | — |
 | 1 cacciatore | 59 | 32 | — | — |
 | 2 borchiato | 77 | — | 47 | 71 |
 | 3 guardiano | 100 | 54 | 60 | 91 |
 | 4 custode delle rune | 130 | 70 | 80 | 118 |
+
+(2026-12-23, catene: la tabella dà il danno dell'arma; i primi due colpi ne fanno 0,8–0,87, il terzo 1,2–1,31 (`ActionData.power`), il danno al secondo resta questo.)
 
 (2026-12-22, combattimento più fluido: spada e ascia colpiscono più spesso e ogni colpo fa in proporzione meno danno, il danno al secondo è lo stesso. Gli usi salgono altrettanto, così un'arma dura gli stessi scontri: spada 660/930/1410, ascia 590/830/1250. [combat.md](combat.md) → «Colpire senza sprechi».)
 
@@ -295,3 +297,28 @@ Con `tools/godot/king_arena.gd --whole`: tumulo intero col giocatore automatico 
 - **Oggi Ketill e il Senza Nome sono troppo facili**, e la difficoltà non cresce fino all'ultimo. Skarde non è un muro, ma dipende dal cibo: partendo davanti alla sala con 3 cure, 4 su 10; in una partita dell'atto III a Forza 88–91 tre tentativi falliti, in un'altra vinto al primo (87).
 - **Livelli dell'atto III**: dal 17 al 24 in circa 30 minuti (2 partite), uno ogni 4–5 minuti contro gli 8–9 dell'atto II; i livelli 19–24 finiscono quasi tutti prima di Skarde.
 - Campioni piccoli. Ritaratura di re e Fama **rimandata**: prima si decide se il combattimento cambia ancora.
+
+### Con Giro e Balzo (2026-12-23)
+
+Stessa arena, davanti al re, abilità 0,6, 12 cibi, tre semi con le mosse e tre senza (`--moves=0`). Vinti tutti e 24.
+
+| Re (Forza) | Durata con · senza | Danni presi con · senza | Danno dato dalle mosse |
+|---|---|---|---|
+| Vemund (34) | 48 · 73 s | 146 · 231 | 25% |
+| Ketill (52) | 75 · 83 s | 248 · 348 | 26% |
+| Skarde (78) | 117 · 122 s | 428 · 385 | 19% |
+| Senza Nome (104) | 66 · 81 s | 142 · 237 | 22% |
+
+- Tetto delle mosse: **30% del danno**. I primi numeri (Balzo ×2 ogni 12 s, Giro ×1,5 ogni 8 s) ne facevano il 36–39%: abbassati a ×1,5 ogni 14 s e ×1,4 ogni 10 s.
+- I re restano facili come prima, un po' più corti: la ritaratura è ancora da fare, alla fine.
+- **Con dentro anche la catena** (quella scelta) e gli urli la difficoltà cambia poco. Vemund e Ketill con dodici semi, con e senza mosse: 41 vinti su 48, contro 40 su 48 coi colpi di prima, e durate simili (57 e 79 s con le mosse, prima 51 e 81). Contro il gioco di develop, con sessanta semi per re: 108 vinti su 120 contro 98, e circa un quinto di danni presi in meno. Circa un duello su sei va perso per caso: per giudicare un re tre semi non bastano, dodici sì.
+
+Partite intere col giocatore automatico (70 minuti ciascuna, catena compresa, medie per partita):
+
+| | Partite | Morti | Fughe | Uccisi | Vita persa per nemico |
+|---|---|---|---|---|---|
+| Mosse e gruppetti | 5 | 1,6 | 20 | 136 | 21,3 |
+| Mosse, nemici sparsi | 5 | 0,0 | 7 | 153 | 20,7 |
+| Né mosse né gruppetti (com'era) | 4 | 1,2 | 24 | 126 | 22,0 |
+
+- Lettura: i gruppetti si riprendono il vantaggio che danno le mosse, e la difficoltà resta più o meno quella di prima. Niente ritocchi. Campioni piccoli: una partita sola può avere tre morti, un'altra nessuna.

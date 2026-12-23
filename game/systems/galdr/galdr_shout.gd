@@ -1,5 +1,5 @@
 extends GaldrEffect
-## Urlo: tre onde corrono fino a `reach` metri; chi le prende resta fermo per `seconds`, con un anello ai piedi che si consuma.
+## Boato: tre onde corrono fino a `reach` metri; chi le prende resta fermo per `seconds`, con un anello ai piedi che si consuma.
 
 const OPEN_TIME := 0.5
 const TAIL := 0.45

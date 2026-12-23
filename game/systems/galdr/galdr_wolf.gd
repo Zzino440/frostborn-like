@@ -28,6 +28,7 @@ var _mist := ShaderMaterial.new()
 func _begin() -> void:
 	_mist.shader = MIST
 	_wolf = MODEL.instantiate()
+	_wolf.scale *= BULK[words - 1]
 	add_child(_wolf)
 	for mesh: MeshInstance3D in _wolf.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = _mist
@@ -42,9 +43,9 @@ func _begin() -> void:
 	_place(_heel())
 	_wolf.rotation.y = caster.rotation.y
 	glide(create_tween(), _mist, &"veil", 0.0, 1.0, FADE)
-	var ring := wave(global_position, 2.2, {color = Color(0.5, 0.75, 0.86, 0.8), hot = Color(0.9, 0.98, 1.0), rough = 0.9, width = 0.25, trail = 1.6})
+	var ring := wave(global_position, 2.2 * REACH[words - 1], {color = Color(0.5, 0.75, 0.86, 0.8), hot = Color(0.9, 0.98, 1.0), rough = 0.9, width = 0.25, trail = 1.6})
 	var tween := create_tween()
-	glide(tween, ring, &"front", 0.1, 1.8, 0.5)
+	glide(tween, ring, &"front", 0.1, 1.8 * REACH[words - 1], 0.5)
 	glide(tween.parallel(), ring, &"fade", 1.0, 0.0, 0.8)
 	_puff()
 
@@ -126,7 +127,7 @@ func _run(to: Vector3, speed: float, most: float, delta: float) -> void:
 	_place(global_position + to.normalized() * minf(speed * delta, most))
 	if _anim.current_animation != RUN:
 		_anim.play(RUN, 0.15)
-	_anim.speed_scale = speed / RUN_CLIP_SPEED
+	_anim.speed_scale = speed / (RUN_CLIP_SPEED * BULK[words - 1])
 
 
 func _turn(to: Vector3, delta: float) -> void:

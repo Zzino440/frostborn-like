@@ -1,11 +1,13 @@
 class_name GaldrData
 extends Resource
-## Un galdr: canto breve che si impara da una pietra runica e si lancia con un pulsante (docs/progression.md → «Galdr»).
-## Cosa succede quando lo si canta sta in `effect` (uno script che estende GaldrEffect), i numeri qui.
+## Un galdr, per il giocatore un urlo: tre parole antiche che si imparano da una pietra runica e si gridano con un pulsante
+## (docs/progression.md → «Urli»). Cosa succede quando esce sta in `effect` (uno script che estende GaldrEffect), i numeri di una
+## parola sola qui; cosa cambia con due e tre lo dice GaldrEffect.
 
 @export var id: StringName
 @export var title := ""
 @export_multiline var text := ""
+@export var words: PackedStringArray       ## le tre parole, nell'ordine in cui si dicono (Progress.words_known: quante se ne sanno)
 @export_multiline var verse := ""          ## i due versi incisi sulla pietra, uno per riga
 @export var icon: Texture2D
 @export var recharge := 30.0               ## secondi

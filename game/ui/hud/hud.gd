@@ -69,16 +69,17 @@ func _notification(what: int) -> void:
 		release_controls()
 
 
-## Lascia Attacco e Raccogli: a HUD fermo o nascosto (mappa del mondo, pausa) il dito che si alza non arriva più, e il PG
-## continuerebbe a colpire da solo. Un pulsante nascosto non emette `button_up` e non sente nemmeno la pressione dopo;
+## Lascia Attacco, Raccogli e l'urlo: a HUD fermo o nascosto (mappa del mondo, pausa) il dito che si alza non arriva più, e il
+## PG continuerebbe a colpire da solo. Un pulsante nascosto non emette `button_up` e non sente nemmeno la pressione dopo;
 ## spegnerlo un attimo sì.
 func release_controls() -> void:
 	if not _player:
 		return
-	for button: Button in [_attack, _gather]:
+	for button: Button in [_attack, _gather, %GaldrButtons.button]:
 		button.disabled = true
 		button.disabled = false
 	_player.release_buttons()
+	_player.galdr.let_go()
 	_refresh()
 
 
@@ -258,6 +259,8 @@ func _update_freeze() -> void:
 	if _frozen:   # chiusura senza un'apertura prima (3D spento da altri, es. le prove): non c'è foto da nascondere
 		_frozen.visible = open
 	vp.disable_3d = open
+	%Announcer.visible = not open   # un annuncio già fuori si leggerebbe sopra il pannello: aspetta e riprende da dov'era
+	%Announcer.process_mode = PROCESS_MODE_DISABLED if open else PROCESS_MODE_INHERIT
 
 
 ## Copia l'ultimo fotogramma in `_frozen` restando nella GPU. Con get_image() la GPU si fermava ad aspettare la CPU:
@@ -329,6 +332,7 @@ func _toggle(panel: Control, open: bool) -> void:
 	if open and _player:   # un pulsante tenuto premuto sotto il pannello non si lascerebbe più
 		_player.attacking = false
 		_player.gathering = false
+		_player.galdr.let_go()
 
 
 ## Il PG si è chinato sul contenitore: si apre il Bottino (o, per una stazione, il suo pannello)

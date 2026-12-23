@@ -1,16 +1,26 @@
 class_name GaldrCaster
 extends Node
-## Chi canta i galdr (docs/progression.md → «Galdr»): le due caselle di Progress, la ricarica di ognuno, il bersaglio, il gesto.
-## Cosa succede lo fa `GaldrData.effect`. Figlio del Player. L'HUD chiama `sing(casella)` e legge `left` / `total`.
+## Chi grida gli urli (docs/progression.md → «Urli», docs/combat.md → «Urli»): quello sul pulsante, le parole una dopo l'altra,
+## la ricarica di ognuno, il bersaglio, il gesto. Cosa succede lo fa `GaldrData.effect`. Figlio del Player. L'HUD chiama
+## `press` quando il dito scende e `let_go` quando si alza, e legge `left` / `total` / `spoken`.
 
-signal sung(song: GaldrData)           ## il canto è uscito: la ricarica parte adesso
-signal refilled                        ## tutti pronti in un colpo solo
+signal sung(song: GaldrData)           ## l'urlo è uscito: la ricarica parte adesso
+signal refilled                        ## tutti pronti in un colpo solo, o finito un caricamento: il pulsante si rilegge
 
-const CAST: ActionData = preload("res://data/actions/action_galdr_cast.tres")
+const CAST: ActionData = preload("res://data/actions/action_galdr_cast.tres")   ## ogni parola dura il suo `impact_time`
 const CAST_SOUND := preload("res://game/systems/galdr/sounds/song_cast.tres")
+const LINE_AT := 2.35                  ## metri da terra della riga delle parole, sopra la testa
+const LINE_IN := 24.0                  ## punti di cui la riga, messa di lato, torna sopra la testa
+const FLY_TIME := 0.45                 ## secondi in cui le parole volano via
+
+var said := 0                          ## parole dette fino in fondo nell'urlo in corso (o nell'ultimo)
+var waiting := false                   ## il pulsante è giù e questa pressione non ha ancora gridato: parte appena può
 
 var _left: Dictionary[StringName, float] = {}    ## galdr → secondi che mancano
 var _total: Dictionary[StringName, float] = {}
+var _held := false                     ## il pulsante è ancora premuto: finita una parola se ne dice un'altra
+var _breath := 0.0                     ## secondi dall'inizio della parola di adesso
+var _line: Label3D                     ## le parole sopra la testa, finché l'urlo non esce
 
 @onready var _player: CharacterBody3D = get_parent()
 
@@ -18,18 +28,33 @@ var _total: Dictionary[StringName, float] = {}
 func _ready() -> void:
 	SongStone.register()               # prima che main carichi la prima terra
 	GameEvents.player_respawned.connect(refill)
+	_player.dodged.connect(_hush.unbind(1))
 
 
 func _process(delta: float) -> void:
+	_breath += delta
 	for id in _left.keys():
 		_left[id] -= delta
 		if _left[id] <= 0.0:
 			_left.erase(id)
+	if waiting and chosen() and ready_to_sing(chosen()):
+		waiting = not sing(true)
 
 
-## Il galdr della casella (null = vuota o ancora chiusa).
-func song_in(slot: int) -> GaldrData:
-	return Progress.song(Progress.slots[slot]) if slot < Progress.open_slots() and Progress.slots[slot] != &"" else null
+## Durante un caricamento la ricarica sta ferma, il pulsante no.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_ENABLED:
+		refilled.emit()
+
+
+## L'urlo sul pulsante (null = vuoto).
+func chosen() -> GaldrData:
+	return Progress.song(Progress.slots[0])
+
+
+## Le parole dette fin qui, con la frazione di quella che si sta dicendo (-1 = non sta gridando).
+func spoken() -> float:
+	return said + minf(_breath / CAST.impact_time, 1.0) if _line else -1.0
 
 
 ## Secondi che mancano perché torni (0 = pronto).
@@ -42,7 +67,7 @@ func total(song: GaldrData) -> float:
 
 
 ## Contro chi va: il bersaglio agganciato se è vivo e a tiro, altrimenti il nemico vivo più vicino a tiro (null = nessuno, o
-## il canto non ne vuole).
+## l'urlo non ne vuole).
 func target_for(song: GaldrData) -> Health:
 	if song.aim_range <= 0.0:
 		return null
@@ -63,10 +88,11 @@ func ready_to_sing(song: GaldrData) -> bool:
 	return left(song) <= 0.0 and (song.aim_range <= 0.0 or target_for(song) != null)
 
 
-## Canta il galdr della casella: si gira verso il bersaglio e continua a camminare piano; il canto esce a metà del gesto.
+## Grida l'urlo del pulsante: si gira verso il bersaglio e continua a camminare piano; con una parola esce a metà del gesto.
+## `hold` = finché non arriva `let_go` dice anche le altre che si sanno; lasciato prima, esce subito con quelle dette.
 ## Interrompe un colpo a metà; una schivata prima che esca lo annulla, senza consumare la ricarica.
-func sing(slot: int) -> bool:
-	var song := song_in(slot)
+func sing(hold := false) -> bool:
+	var song := chosen()
 	if not song or left(song) > 0.0:
 		return false
 	var target := target_for(song)
@@ -77,25 +103,123 @@ func sing(slot: int) -> bool:
 		return false
 	if target:
 		_player.face(target.get_parent())
-	_player.sound_at(CAST_SOUND, _player.global_position + Vector3.UP * 1.4, -3.0)
-	_player.play_action(CAST, _release.bind(song, target), false, true)
+	_held = hold
+	_shout(song, target)
 	return true
 
 
-## Il canto esce. Se il bersaglio è caduto mentre si cantava va al più vicino a tiro; senza nessuno il fiato non è sprecato.
+## Il pulsante va giù. Se adesso non può (rotola, mangia, raccoglie, manca poco alla ricarica) parte appena può, finché resta giù:
+## una volta sola per pressione. Premuto di nuovo mentre dice la prima parola, è come se non fosse mai stato lasciato.
+func press() -> void:
+	waiting = not _line and not sing(true)
+	_held = true
+
+
+func let_go() -> void:
+	_held = false
+	waiting = false
+
+
+func _shout(song: GaldrData, target: Health) -> void:
+	said = 0
+	_say(song)
+	await _player.play_action(CAST, _release.bind(song, target), false, true, _goes_on.bind(song))
+	_hush()
+
+
+## Finita la prima parola, a ogni fotogramma (Player.play_action): vero = l'urlo non esce ancora, se ne sta dicendo un'altra.
+func _goes_on(song: GaldrData) -> bool:
+	if said == 0 or _breath >= CAST.impact_time:
+		said += 1
+		if said == Progress.words_known():
+			return false
+		if _held:
+			_say(song)
+	return _held
+
+
+## Comincia la prossima parola: compare sopra la testa dopo le altre, il petto spinge, il fiato è più basso e più forte.
+func _say(song: GaldrData) -> void:
+	_breath = 0.0
+	if said == 0:
+		_line = SongStone.glowing("")
+		_line.modulate.a = 1.0
+		_line.outline_modulate.a = 0.9
+		_line.position.y = LINE_AT
+		_make_room()
+		_player.add_child(_line)
+	else:
+		_player.model.chain_strike(CAST.chain_from)
+		# Il braccio è già in alto: a far vedere la parola nuova è il corpo, che prende fiato e si butta avanti.
+		var push: Tween = _player.model.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		push.tween_property(_player.model, ^"rotation:x", deg_to_rad(5.0), 0.1)
+		push.tween_property(_player.model, ^"rotation:x", deg_to_rad(-9.0), 0.12)
+		push.tween_property(_player.model, ^"rotation:x", 0.0, 0.14)
+	_line.text = _words(song, said + 1)
+	_line.create_tween().tween_property(_line, ^"pixel_size", SongStone.VERSE_PIXEL, 0.16).from(SongStone.VERSE_PIXEL * 1.35) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var voice := AudioStreamPlayer3D.new()
+	voice.stream = CAST_SOUND
+	voice.bus = &"SFX"
+	voice.unit_size = 6.0
+	voice.volume_db = -3.0 + 1.5 * said
+	voice.pitch_scale = 1.0 - 0.1 * said
+	voice.finished.connect(voice.queue_free)
+	_player.get_parent().add_child(voice)
+	voice.global_position = _player.global_position + Vector3.UP * 1.4
+	voice.play()
+	Haptics.tap(0.15 * (said + 1))
+	_player.nudge_camera(-_player.visual.global_basis.z, 0.1 * (said + 1))
+
+
+## Con un bersaglio la riga parte dalla testa e va dall'altra parte: in mezzo gli coprirebbe il nome e la vita (TargetBar).
+func _make_room() -> void:
+	var foe: Variant = _player.enemy_target         # Variant: può essere appena sparito dalla scena
+	if not is_instance_valid(foe):
+		return
+	var to: Vector3 = foe.get_parent().global_position - _player.global_position
+	var on_the_right := to.dot(get_viewport().get_camera_3d().global_basis.x) > 0.0
+	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if on_the_right else HORIZONTAL_ALIGNMENT_LEFT
+	_line.offset.x = LINE_IN if on_the_right else -LINE_IN
+
+
+func _words(song: GaldrData, count: int) -> String:
+	return " ".join(song.words.slice(0, count)).to_upper()
+
+
+## L'urlo esce. Se il bersaglio è caduto mentre si gridava va al più vicino a tiro; senza nessuno il fiato non è sprecato.
 func _release(song: GaldrData, aim: Variant) -> void:
 	var target: Health = aim if is_instance_valid(aim) and aim.is_alive() else target_for(song)
 	if song.aim_range > 0.0 and not target:
 		return
-	_total[song.id] = _player.runes.recharge(song.recharge)
+	_total[song.id] = _player.runes.recharge(song.recharge * GaldrEffect.RECHARGE[said - 1])
 	_left[song.id] = _total[song.id]
-	GaldrEffect.release(song, _player, target)
+	GaldrEffect.release(song, _player, target, said)
 	Haptics.tap(0.6)
+	_fly(song)
 	sung.emit(song)
 	GameEvents.happened.emit(&"sung", song.id)
 
 
-## Tutti i galdr tornano subito: rialzandosi alla base (e per il menu cheat).
+## Le parole dette fino in fondo volano via in avanti; quella lasciata a metà non c'è più.
+func _fly(song: GaldrData) -> void:
+	_line.text = _words(song, said)
+	var tween := _line.create_tween().set_parallel()
+	tween.tween_property(_line, ^"position", _line.position + Vector3.UP * 0.5 - _player.visual.global_basis.z * 1.2, FLY_TIME)
+	tween.tween_property(_line, ^"modulate:a", 0.0, FLY_TIME)
+	tween.tween_property(_line, ^"outline_modulate:a", 0.0, FLY_TIME)
+	tween.chain().tween_callback(_line.queue_free)
+	_line = null
+
+
+## Le parole di un urlo che non è uscito spariscono.
+func _hush() -> void:
+	if _line:
+		_line.queue_free()
+		_line = null
+
+
+## Tutti gli urli tornano subito: rialzandosi alla base (e per il menu cheat).
 func refill() -> void:
 	_left.clear()
 	refilled.emit()

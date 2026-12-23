@@ -1,9 +1,9 @@
 class_name SongStone
 extends StaticBody3D
-## Pietra del canto: si legge una volta e insegna il suo galdr (docs/progression.md → «Galdr»). Una per terra, in una piccola
+## Pietra del canto: si legge una volta e insegna il suo urlo (docs/progression.md → «Urli»). Una per terra, in una piccola
 ## radura con due guardie, finché non l'hai letta (`register`); una in fondo a ogni tumulo, messa da chi lo costruisce con
 ## `galdr` già scelto. Da leggere: rune accese che respirano. Leggendola si accendono di colpo, i due versi salgono dalla
-## pietra e arriva il nome del canto; intanto ci si muove. Già letta: resta lì, spenta.
+## pietra e arriva il nome dell'urlo; intanto ci si muove. Già letta: resta lì, spenta.
 
 const SCENE := "res://game/systems/galdr/song_stone.tscn"
 const FIRST_VISIT := 0.5               ## alla prima visita della terra può non esserci; dalla seconda c'è sempre
@@ -14,9 +14,10 @@ const LIT := 4.0
 const BREATH := 1.6                    ## secondi di mezzo respiro mentre aspetta
 const VERSE_TIME := 5.2                ## secondi dei versi a mezz'aria
 const VERSE_FONT := preload("res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf")
+const VERSE_PIXEL := 0.0011
 const LEARNED_SOUND := preload("res://assets/third_party/freesound/galdr/song_learn.ogg")
 
-@export var galdr: GaldrData           ## vuoto = il canto della terra in cui sta (GaldrData.place)
+@export var galdr: GaldrData           ## vuoto = l'urlo della terra in cui sta (GaldrData.place)
 
 static var _registered := false
 
@@ -29,7 +30,7 @@ var _breath: Tween
 @onready var _light: OmniLight3D = $Light
 
 
-## Una volta sola: da qui in poi ogni terra che ha un canto non ancora letto mette la sua pietra.
+## Una volta sola: da qui in poi ogni terra che ha un urlo non ancora letto mette la sua pietra.
 static func register() -> void:
 	if not _registered:
 		_registered = true
@@ -95,6 +96,8 @@ func _post_guards() -> void:
 		guard.rotation.y = global_rotation.y + side * 0.5
 		var group := props.get_node_or_null(^"Enemies")
 		(group if group else props).add_child(guard)
+		if guard.data.id == ZoneProps.LONER:   # gli orsi stanno soli: di guardia ce n'è uno
+			return
 
 
 func _on_used(player: Node3D) -> void:
@@ -115,27 +118,34 @@ func _on_used(player: Node3D) -> void:
 	Burst.spawn(get_parent(), global_position + Vector3.UP, {count = 26, color = Color(0.56, 0.84, 0.95, 0.9), size = 0.13, speed = 1.6,
 			seconds = 1.6, fall = 0.9, radius = 0.6, lift = 1.0, drag = 0.6, glow = true})
 	var lines := galdr.verse.split("\n", false)
+	var verse: Tween
 	for i in lines.size():
-		_verse(lines[i], i, lines.size())
-	await get_tree().create_timer(VERSE_TIME * 0.62, false).timeout
+		verse = _verse(lines[i], i, lines.size())
+	await verse.finished                   # svaniscono insieme: l'annuncio compare dove stavano loro
 	var ready_now: bool = galdr.id in progress.slots
-	GameEvents.announced.emit("Galdr: " + galdr.title,
-			"Pronto accanto all'Attacco" if ready_now else "Scegli quali cantare dal pannello Eroe")
+	GameEvents.announced.emit("Urlo: " + galdr.title,
+			"Pronto accanto all'Attacco" if ready_now else "Mettilo sul pulsante al focolare, dal pannello Eroe")
 
 
-## Un verso: compare sopra la pietra, sale piano e svanisce; il secondo arriva dopo il primo.
-func _verse(text: String, index: int, count: int) -> void:
+## La scritta a mezz'aria dei versi e delle parole gridate (GaldrCaster), sempre leggibile; nasce trasparente.
+static func glowing(text: String) -> Label3D:
 	var label := Label3D.new()
 	label.text = text
 	label.font = VERSE_FONT
 	label.font_size = 40
 	label.outline_size = 14
-	label.pixel_size = 0.0011
+	label.pixel_size = VERSE_PIXEL
 	label.fixed_size = true
 	label.no_depth_test = true
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.modulate = Color(0.86, 0.96, 1.0, 0.0)
 	label.outline_modulate = Color(0.04, 0.09, 0.13, 0.0)
+	return label
+
+
+## Un verso: compare sopra la pietra, sale piano e svanisce; il secondo arriva dopo il primo.
+func _verse(text: String, index: int, count: int) -> Tween:
+	var label := glowing(text)
 	add_child(label)
 	label.position.y = 2.75 + (count - 1 - index) * 0.62
 	var tween := create_tween()
@@ -146,6 +156,7 @@ func _verse(text: String, index: int, count: int) -> void:
 	tween.tween_property(label, ^"modulate:a", 0.0, 0.8)
 	tween.parallel().tween_property(label, ^"outline_modulate:a", 0.0, 0.8)
 	tween.tween_callback(label.queue_free)
+	return tween
 
 
 func _play_sound(stream: AudioStream) -> void:

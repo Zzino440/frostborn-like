@@ -19,7 +19,7 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 | **Equipaggiamento** (4 gradini) | quanto reggi e quanto fai male, letto in un numero solo: la **Forza** | materiali di una terra nuova + le stazioni | `ItemData.power`, `Player.power()` |
 | **Focolare** (7 gradini) | stazioni, bauli, cucina, mercante | materiali, poi i re | `Hearth`, `data/hearth/` |
 | **Terre e re** (3 anelli + il tumulo senza nome) | posti, nemici, materiali nuovi | sigilli → tumulo → re | `Progress.kings`, `PlaceData.kings_needed` |
-| **Rune e galdr** | come giochi: 24 segni passivi, tre vie, 6 canti attivi | livelli, pietre del canto | `data/runes/`, `data/galdr/` |
+| **Rune e urli** | come giochi: 24 segni passivi, tre vie, 6 urli attivi da una a tre parole | livelli, pietre del canto, i primi due re (le parole) | `data/runes/`, `data/galdr/` |
 
 ## Il giro
 
@@ -36,10 +36,10 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 |---|---|---|---|---|
 | 0–0:10 | rami e sassi, focolare acceso, attrezzi di pietra, due lupi | la base, la domanda | 1–3 | «Quattro tumuli sulla mappa» |
 | 0:10–0:30 | prima uscita nel bosco, banco, baule | prima runa, richieste dei corvi | 3–5 | la fucina |
-| 0:30–1:00 | Pietraia, fucina, abiti da cacciatore, primo galdr | conceria, primo sigillo | 5–8 | primo attrezzo di ferro |
+| 0:30–1:00 | Pietraia, fucina, abiti da cacciatore, primo urlo | conceria, primo sigillo | 5–8 | primo attrezzo di ferro |
 | 1:00–2:30 | ferro: attrezzi, spada, abito borchiato; tre sigilli | **Tumulo del Cacciatore** | 8–12 | Vemund, il primo re |
-| 2:30–5:00 | Bosco cupo, Gola delle rocce: legno duro, rame, orsi, predoni | telaio, mercante, incudine | 12–18 | abito e armi del guardiano, Ketill |
-| 5:00–8:00 | Foresta morta, Picchi di ferro: acciaio, cristalli di gelo | pietra delle rune | 18–23 | abito e armi del custode, Skarde |
+| 2:30–5:00 | Bosco cupo, Gola delle rocce: legno duro, rame, orsi, predoni | telaio, mercante, incudine, seconda parola degli urli | 12–18 | abito e armi del guardiano, Ketill |
+| 5:00–8:00 | Foresta morta, Picchi di ferro: acciaio, cristalli di gelo | pietra delle rune, terza parola degli urli | 18–23 | abito e armi del custode, Skarde |
 | 8:00–9:00 | il tumulo senza nome | il finale, il nome | 23–25 | — |
 | dopo | tumulo senza fondo, prove più dure, trofei | rune mancanti, record | 25+ | quanto in fondo arrivi |
 
@@ -118,7 +118,7 @@ Le 24 rune antiche sono divise per tradizione in tre *ættir* da otto. A ogni ru
 | 3 | Thurisaz: ogni quarto colpo del piccone stacca un pezzo in più | Isa: ogni colpo subito indurisce la pelle, fino a −32% per 6 s | Ehwaz: la schivata torna in due terzi del tempo |
 | 4 | Ansuz: bauli, giacimenti e pietre si vedono sulla minimappa | Jera: fibre, bacche e funghi doppi | Mannaz: +20% contro chi cammina su due piedi |
 | 5 | Raidho: +10% di passo quando non combatti | Eihwaz: attrezzi e armi durano la metà in più | Laguz: il colpo dopo una schivata fa +60% |
-| 6 | Kenaz: le stazioni lavorano un quarto più in fretta | Perthro: una volta a uscita il colpo mortale ti lascia in piedi | Ingwaz: i galdr tornano un quarto più in fretta |
+| 6 | Kenaz: le stazioni lavorano un quarto più in fretta | Perthro: una volta a uscita il colpo mortale ti lascia in piedi | Ingwaz: urli, Giro e Balzo tornano un quarto più in fretta |
 | 7 | Gebo: ogni consumabile creato ne dà uno in più | Algiz: per 2 s dopo una schivata subisci il 40% in meno | Dagaz: il primo colpo a chi non ti ha visto fa il triplo |
 | 8 | Wunjo: l'albero che cade ne trascina un altro vicino | Sowilo: ogni nemico abbattuto ridà 6 di vita | Othala: +15% di danno con ogni arma |
 
@@ -129,25 +129,39 @@ Tre passi per famiglia, a 3, 5 e 8 rune (`data/ways/`, `Progress.has_step`). Mes
 | Rune | Via di Freyr, chi coltiva e cerca | Via di Hagall, chi resiste | Via di Týr, chi combatte |
 |---|---|---|---|
 | 3 | Mano larga: un pezzo in più da bauli e piante | Scorza: dopo 10 s senza danni il primo colpo fa la metà | Furia: ogni abbattuto +4% di danno per 10 s, fino a +20% |
-| 5 | Colpo giusto: alberi e giacimenti cedono un colpo prima | Fiato: ogni canto ridà 8 di vita | Marchio: schivando attraversi e segni, il colpo dopo +40% |
-| 8 | La terra parla: un cibo in più da riposati, sigillo e cripta già sulla mappa | Roccia: sotto un quarto di vita la pelle di pietra viene da sola, una volta a uscita | Falce: il terzo colpo di fila prende anche attorno |
+| 5 | Colpo giusto: alberi e giacimenti cedono un colpo prima | Fiato: ogni urlo ridà 8 di vita | Marchio: schivando attraversi e segni, il colpo dopo +40% |
+| 8 | La terra parla: un cibo in più da riposati, sigillo e cripta già sulla mappa | Roccia: sotto un quarto di vita la pelle di pietra viene da sola, una volta a uscita | Falce: il terzo colpo di fila prende anche attorno e, se va a segno, Giro e Balzo tornano 1 s prima |
+
+## Le due classi: Guerriero e Cacciatore
+
+(Grill con l'utente del 2026-12-22. Fatte le mosse del Guerriero; la scelta con la prima arma arriva con l'arco. Prima il Guerriero, completo; il Cacciatore dopo il suo ok; il Veggente si decide giocando. Come si combatte: [combat.md](combat.md) → «Il Guerriero: cosa si costruisce».)
+
+- **La classe è l'arma che hai in mano.** Nessuna schermata di scelta: la prima arma che ti fabbrichi dice da dove cominci (lancia = Guerriero, arco = Cacciatore). L'altra si apre abbattendo il primo re. Finché l'arco non c'è, tutti sono Guerrieri, e chi ha già una partita lo diventa senza perdere niente.
+- **Si cambia cambiando arma**, anche fuori casa. Le ricariche delle mosse sono in comune: cambiare arma non dà mosse in più.
+- **Ogni classe ha due mosse**, attive solo con le sue armi. Guerriero (lancia, spada, ascia): Giro e Balzo.
+- **Una mossa alla volta**, ognuna con una riga che la spiega: la schivata c'è subito, il Balzo dopo la prima uscita, il Giro dopo la seconda, in tempo per i primi nemici in gruppo (dalla terza visita alla stessa terra). Vale anche se l'uscita finisce male.
+- La classe non dà numeri suoi (niente «+10% di danno del Guerriero»). Come cresce si decide dopo aver giocato il Guerriero.
 
 ## Imprese
 
 Venti liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre gradini: bronzo, argento e oro danno 60, 150 e 400 di Fama; tre ori danno anche una runa. Contano dall'inizio della partita, non scadono, e quelle non cominciate non si vedono: si scoprono facendole. Niente liste giornaliere. Prova: `test_feats.gd`.
 
-## Galdr: i canti che si imparano
+## Urli: la voce che si impara
 
-Canti brevi incisi sulle **pietre del canto**: una per terra (sempre trovabile entro la seconda visita, custodita) e una in fondo a ogni tumulo. Due caselle: la prima subito, la seconda col primo re.
+(Dal 2026-12-22 i canti sono urli. Scelte dell'utente: urli che vengono dal potere della voce, fino a tre parole tenendo premuto, tutti e sei, un pulsante solo che si cambia al fuoco. Le parole, i numeri e i re che le ridanno sono di Claude, 2026-12-22, da confermare. In codice, dati e salvataggi il nome resta `galdr`.)
 
-| Galdr | Dove | Cosa fa | Torna in |
-|---|---|---|---|
-| **Vampa** | Bosco di pini | fiammata attorno: 45 danni entro 3,5 m, spinge | 25 s |
-| **Urlo** | Tumulo del Cacciatore | chi è entro 7 m resta fermo 2,5 s | 30 s |
-| **Radici** | Bosco cupo | blocca per 4 s il bersaglio e chi gli sta entro 4 m, 8 danni al secondo | 30 s |
-| **Pelle di pietra** | Tumulo del Fabbro | per 6 s subisci il 60% in meno e non vieni spinto | 40 s |
-| **Fratello lupo** | Foresta morta | un lupo di nebbia combatte con te per 20 s | 60 s |
-| **Folgore** | Tumulo del Gelo | 160 danni al bersaglio, 60 a chi gli sta entro 3 m | 35 s |
+Ogni urlo è fatto di tre parole antiche e si impara da una **pietra del canto**: una per terra (sempre trovabile entro la seconda visita, custodita) e una in fondo a ogni tumulo. Sul pulsante ne sta uno solo: il primo imparato ci va da sé, poi si cambia al focolare (Eroe → «Urli»).
+
+**Le parole tornano coi re.** La pietra ne insegna una; i primi due re abbattuti ne ridanno una ciascuno, a tutti gli urli insieme (`Progress.words_known`). Avevano preso i nomi e le parole degli altri. È il dono che prende il posto della seconda casella. Come si dicono e quanto valgono due e tre parole: [combat.md](combat.md) → «Urli».
+
+| Urlo | Parole | Dove | Cosa fa con una parola | Torna in |
+|---|---|---|---|---|
+| **Vampa** | Eld, Brenn, Bál (fuoco, brucia, rogo) | Bosco di pini | fiammata attorno: 45 danni entro 3,5 m, spinge | 25 s |
+| **Boato** (prima «Urlo») | Rödd, Gnýr, Thruma (voce, fragore, tuono) | Tumulo del Cacciatore | chi è entro 7 m resta fermo 2,5 s | 30 s |
+| **Radici** | Rót, Band, Hald (radice, legame, tieni) | Bosco cupo | blocca per 4 s il bersaglio e chi gli sta entro 4 m, 8 danni al secondo | 30 s |
+| **Pelle di pietra** | Stein, Húd, Bjarg (pietra, pelle, rupe) | Tumulo del Fabbro | per 6 s subisci il 60% in meno e non vieni spinto | 40 s |
+| **Fratello lupo** | Úlf, Bródir, Kom (lupo, fratello, vieni) | Foresta morta | un lupo di nebbia combatte con te per 20 s | 60 s |
+| **Folgore** | Hamar, Slá, Elding (martello, colpisci, lampo) | Tumulo del Gelo | 160 danni al bersaglio, 60 a chi gli sta entro 3 m | 35 s |
 
 I danni crescono del 25% per ogni re abbattuto, così non invecchiano.
 
@@ -180,9 +194,10 @@ Ogni tanto nevica per tre uscite (`Seasons`): cambia l'aspetto delle terre, due 
 | Cosa apre le terre | i re dei tumuli | un traguardo grande, con un posto e una faccia, per ogni anello | livello, monete, tempo |
 | Livello | apre ricette, mai luoghi | ogni livello promette qualcosa, come nei giochi del genere, senza muri | livello minimo per zona |
 | Stazioni | le apre il gradino del focolare | era il piano dell'utente (`unlock_tier`) | livello del personaggio |
-| Rami di crescita | 24 rune, una fra tre | si legge sul telefono, cambia un gesto | albero con gradi «+1%», classi |
+| Rami di crescita | 24 rune, una fra tre | si legge sul telefono, cambia un gesto | albero con gradi «+1%». Le classi, scartate qui, le ha volute l'utente lo stesso giorno → «Le due classi» |
 | Prime due uscite | nemici al 45% e 70% del pieno nel Bosco di pini | chi inizia muore il doppio nelle prime ore; dalla terza vale la scelta dell'utente del 2026-12-21 | abbassare il pieno |
 | Partita nuova | mani vuote | il corredo di prova saltava l'ora più bella; ora sta nel menu cheat | corredo iniziale |
+| Parole degli urli | una dalla pietra, una in più per ognuno dei primi due re | la voce cresce con la storia, e dopo un re si combatte subito in un modo nuovo | la seconda casella col primo re: l'utente vuole un pulsante solo |
 
 ## Da decidere con l'utente
 

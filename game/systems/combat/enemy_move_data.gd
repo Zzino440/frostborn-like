@@ -45,7 +45,7 @@ enum Shape { MELEE, CIRCLE, LINE, CONE, PROJECTILE, CHARGE, SUMMON, RALLY, STEP,
 @export var phase := 1                 ## dalla fase in poi (EnemyData.phases)
 @export var last_phase := 9            ## e fino a questa
 @export var weight := 1.0              ## quanto spesso la sceglie fra quelle pronte
-@export var song := &""                ## solo se il PG ha questo galdr in una casella: il Senza Nome lo canta contro di lui
+@export var song := &""                ## solo se il PG ha questo galdr sul pulsante: il Senza Nome lo grida contro di lui
 @export var on_threat := false         ## solo quando il PG gli sta tirando un colpo (scarto, parata)
 @export_group("Compagni")
 @export var summon: PackedScene        ## SUMMON: chi arriva

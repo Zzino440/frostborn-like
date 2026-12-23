@@ -16,7 +16,7 @@ enum Stat {
 	WEAR_SAVING,        ## frazione in meno del consumo di attrezzi e armi
 	KILL_HEAL,          ## punti vita resi a ogni nemico ucciso
 	FAME,               ## frazione in più di Fama guadagnata
-	GALDR_HASTE,        ## frazione in meno del recupero dei galdr (abilità attive)
+	GALDR_HASTE,        ## frazione in meno del recupero degli urli (abilità attive)
 }
 
 ## Nome e forma per l'interfaccia: [nome, true = percentuale].
@@ -32,7 +32,7 @@ const LABELS := {
 	Stat.WEAR_SAVING: ["Consumo in meno", true],
 	Stat.KILL_HEAL: ["Vita a uccisione", false],
 	Stat.FAME: ["Fama", true],
-	Stat.GALDR_HASTE: ["Recupero dei galdr", true],
+	Stat.GALDR_HASTE: ["Recupero urli e mosse", true],
 }
 
 @export var stat := Stat.DEFENSE

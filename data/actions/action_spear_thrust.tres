@@ -1,18 +1,58 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://game/player/action_data.gd" id="1"]
-[ext_resource type="Animation" path="res://game/player/spear_thrust.tres" id="2"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blade_swing.tres" id="3"]
+[ext_resource type="Script" path="res://game/systems/combat/weapon_move_data.gd" id="move"]
+[ext_resource type="Resource" path="res://data/moves/move_leap.tres" id="leap"]
+[ext_resource type="Resource" path="res://data/moves/move_spin.tres" id="spin"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blade_swing.tres" id="blade_swing"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/heavy_swing.tres" id="heavy_swing"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_polearm01.tres" id="spear_p01"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_polearm02.tres" id="spear_p02"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_polearm03.tres" id="spear_p03"]
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("1")
+clip = ExtResource("spear_p03")
+speed = 1.15
+impact_time = 0.56
+chain_from = 0.22
+chain_at = 0.77
+fade_in = 0.12
+fade_out = 0.12
+weight = 0.25
+swing_sound = ExtResource("blade_swing")
+swing_at = 0.33
+power = 0.87
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("1")
+clip = ExtResource("spear_p02")
+speed = 1.15
+impact_time = 0.46
+chain_from = 0.0
+chain_at = 0.86
+fade_in = 0.12
+fade_out = 0.12
+weight = 0.6
+swing_sound = ExtResource("heavy_swing")
+swing_at = 0.23
+power = 1.31
+arc_deg = 160.0
+golden = true
 
 [resource]
 script = ExtResource("1")
-clip = ExtResource("2")
-impact_time = 0.38
-chain_from = 0.14
-chain_at = 0.69
-fade_in = 0.06
-fade_out = 0.1
-weight = 0.2
-swing_sound = ExtResource("3")
-swing_at = 0.18
+clip = ExtResource("spear_p01")
+speed = 1.15
+impact_time = 0.43
+chain_from = 0.12
+chain_at = 0.64
+fade_in = 0.12
+fade_out = 0.12
+weight = 0.25
+swing_sound = ExtResource("blade_swing")
+swing_at = 0.2
+power = 0.87
 thrust = true
+then = Array[ExtResource("1")]([SubResource("s2"), SubResource("s3")])
+moves = Array[ExtResource("move")]([ExtResource("leap"), ExtResource("spin")])

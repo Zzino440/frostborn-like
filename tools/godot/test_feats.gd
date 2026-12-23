@@ -142,6 +142,7 @@ func _new_facts() -> void:
 		foe.health.health = 1.0
 		var weapon: Resource = load("res://data/items/weapons/%s.tres" % id)
 		_player.held = weapon
+		_player._blow = weapon.action
 		_player._melee_hit(weapon)
 		Engine.time_scale = 1.0
 		var family := id.get_slice("_", 1)

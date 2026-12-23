@@ -40,7 +40,7 @@ func _run() -> void:
 		if &"drop_per_hit" in node:
 			node.free()
 	node_added.connect(func(node: Node) -> void:
-		if node is AudioStreamPlayer3D and _player.held and node.stream == _player.held.action.swing_sound:
+		if node is AudioStreamPlayer3D and _player.held and _player.held.action.links().any(func(step: Resource) -> bool: return step.swing_sound == node.stream):
 			_swings += 1)
 	var measure := "--measure" in OS.get_cmdline_user_args()
 	for stick: String in ["fermo", "verso", "di lato"]:

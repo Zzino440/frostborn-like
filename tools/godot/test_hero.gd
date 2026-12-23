@@ -1,7 +1,7 @@
 extends SceneTree
 ## Prova headless della schermata Eroe e del livello nuovo (docs/progression.md): il filo della Fama somma i punti e riparte,
 ## salendo di livello la vita torna piena e si accende la luce, il pallino conta le scelte, dal pannello si incide, si mette un
-## canto nella casella, si rincide solo nella base; caduto un re il pannello della sua forza si apre da solo quando c'è calma e
+## urlo sul pulsante, si rincide solo nella base; caduto un re il pannello della sua forza si apre da solo quando c'è calma e
 ## la scelta resta. Il nome scelto prende il posto del soprannome e torna col salvataggio.
 ## timeout 90 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_hero.gd
 ## Scrive su un file di prova (user://test_hero/), mai sul salvataggio vero.
@@ -149,17 +149,19 @@ func _songs() -> void:
 	await process_frame
 	_panel.get_node("%SongsButton").pressed.emit()
 	var tab: Node = _panel.get_node("%Songs")
-	_check(tab._slots[1].disabled, "la seconda casella è chiusa prima del primo re")
+	_check(tab._name.text == "Nessun urlo" and tab._note.text == "Tocca un urlo per metterlo qui", "pulsante vuoto: si sceglie")
 	var first: Node = _card_of(tab, known[0].id)
 	first.pressed.emit()
-	_check(_progress.slots[0] == known[0].id, "toccato, il canto va nella casella")
+	_check(_progress.slots[0] == known[0].id and first.theme_type_variation == &"SlotSelected", "toccato, l'urlo va sul pulsante e la sua scheda si accende")
+	_check(tab._words[0].text == known[0].words[0].to_upper() and tab._back[0].text == "" and tab._words[1].modulate.a < 1.0
+			and tab._back[1].text == "torna quando cade il primo re", "si sa una parola su tre; la seconda torna col primo re")
 	first.pressed.emit()
-	_check(_progress.slots[0] == &"", "toccato di nuovo la libera")
-	_check(_card_of(tab, known[2].id).disabled, "un canto da trovare non si tocca")
-	_progress._load({"level": 5, "kings": ["enemy_king_hunter"], "songs": [str(known[0].id), str(known[1].id)]})
-	tab._slots[1].pressed.emit()
-	first.pressed.emit()
-	_check(_progress.slots[1] == known[0].id, "col primo re si riempie anche la seconda")
+	_check(_progress.slots[0] == known[0].id, "toccato di nuovo resta lì")
+	_check(_card_of(tab, known[2].id).disabled, "un urlo da trovare non si tocca")
+	_progress._load({"level": 5, "kings": ["enemy_king_hunter"], "songs": [str(known[0].id)], "slots": [str(known[0].id)]})
+	_check(tab._words[1].modulate.a == 1.0 and tab._back[1].text.replace("\u00a0", " ") == "più forte, torna in 34 s" and tab._back[2].text == "torna quando cade il secondo re",
+			"caduto il primo se ne sanno due, e si legge cosa dà la seconda (%s)" % tab._back[1].text)
+	_check(tab._note.text == "È sul pulsante accanto all'Attacco", "l'unico che si sa è già sul pulsante: non c'è niente da toccare")
 	_hud.close_panels()
 	await process_frame
 
@@ -171,7 +173,7 @@ func _lend_songs() -> void:
 	for place in [&"place_pine_forest", &"place_barrow_hunter", &"place_dark_wood"]:
 		var song: Resource = load("res://game/systems/progress/galdr_data.gd").new()
 		song.id = StringName("galdr_%s" % place)
-		song.title = "Canto di prova"
+		song.title = "Urlo di prova"
 		song.place = place
 		_progress._songs.append(song)
 
@@ -195,12 +197,20 @@ func _king() -> void:
 	_progress.beat_king(&"enemy_king_hunter")
 	await _wait(4.5)
 	_check(not panel.visible, "finché c'è lui il pannello aspetta")
+	var announcer: Control = _hud.get_node("%Announcer")
+	while announcer.is_busy():
+		await process_frame
+	load("res://game/systems/events/game_events.gd").announced.emit("Una parola torna alla tua voce", "")
 	wolf.queue_free()
 	await _wait(1.2)
 	_check(panel.visible and panel._cards.size() == 3, "tornata la calma si apre: tre forze")
+	_check(not announcer.visible, "l'annuncio che era fuori non resta disegnato sopra la scelta")
 	_check(panel.get_node("%Take").disabled, "senza scegliere non si prende niente")
+	await _wait(3.0)
 	_hud.close_panels()
 	await process_frame
+	await process_frame
+	_check(announcer.visible and announcer.modulate.a > 0.0, "chiuso il pannello riprende da dov'era")
 	_check(_progress.king_waiting() == &"enemy_king_hunter", "chiuso senza scegliere: la scelta aspetta")
 	_hud.open_panel(&"HeroPanel")
 	await process_frame

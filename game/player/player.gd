@@ -31,7 +31,7 @@ const STATION_GAP := 0.3     ## dal bordo della stazione al PG quando la apre: l
 const TARGET_SWITCH_GAP := 0.5         ## metri: di quanto un altro nemico (o nodo risorsa) dev'essere più vicino per prendere il bersaglio
 const TARGET_KEEP_MARGIN := 0.4        ## metri oltre `reach` entro cui il nodo risorsa attuale resta bersaglio
 const SHIELD_SHADER := preload("res://game/player/entry_shield.gdshader")
-const AIM_TIME := 0.12                 ## secondi per girarsi verso chi riceve un canto (`face`)
+const AIM_TIME := 0.12                 ## secondi per girarsi verso chi riceve un urlo (`face`)
 const AIM_TURN := 16.0                 ## rad/s con cui segue il bersaglio mentre il colpo parte (mezzo giro in 0,2 s)
 const LUNGE_SPEED := 4.5               ## m/s al massimo del passo verso il bersaglio (AttackData.lunge = quanti metri)
 const START_SHARE := 0.6               ## il colpo parte da fuori portata di questa quota del passo: il resto è per chi si sposta
@@ -41,6 +41,10 @@ const PRESS_LASTS := 4.0               ## secondi al massimo di avvicinamento pe
 const TOWARDS := 0.35                  ## joystick e bersaglio nello stesso verso (coseno): il tocco lo porta fino a lui
 const SAME_WAY := 0.7                  ## joystick ancora com'era al tocco (coseno, ~45°): non è un ripensamento
 const SIGHT := 10.0                    ## toccando Attacco senza nessuno a tiro si cerca fin qui, solo chi si vede
+const LANDS_SOON := 0.12              ## secondi all'impatto sotto i quali una mossa lascia arrivare il colpo in corso invece di tagliarlo
+const SETTLE := 0.08                   ## secondi dopo l'impatto prima che una mossa prenda il posto della posa
+const WHIRL_LEAD := 0.7                ## radianti: quanto prima di dove guarda comincia il giro della lama (_whirl)
+const WHIRL_STOP := 0.03               ## secondi di fermo immagine per ognuno che il Giro prende
 const PUSH_OFF := 0.6                  ## quota del passo con cui riparte chi lascia un gesto: niente avvio da fermo
 const DODGE: ActionData = preload("res://data/actions/action_dodge.tres")
 const DODGE_SPEED := 6.6               ## m/s mentre rotola
@@ -54,7 +58,9 @@ const EAT: ActionData = preload("res://data/actions/action_eat.tres")   ## mano 
 const EAT_SOUND := preload("res://assets/third_party/freesound/combat/eat_bite.ogg")
 const SALVE_SOUND := preload("res://game/ui/sounds/inv_cloth_place.tres")
 const HEAVY_SOUND := preload("res://game/systems/combat/sounds/heavy_hit.tres")
-const WALKING_PACE := 0.6              ## frazione del passo mentre canta o mangia: il gesto muove solo busto e braccia
+const FINISHER_RUNE := preload("res://assets/ui/runes/rune_tiwaz.svg")   ## sotto il terzo colpo della catena
+const GOLD := Color(1.0, 0.76, 0.34)   ## le mosse: runa, polvere, anello di chi è stordito
+const WALKING_PACE := 0.6              ## frazione del passo mentre grida o mangia: il gesto muove solo busto e braccia
 const RECOVER := 0.12                  ## secondi dall'impatto di un gesto fatto camminando a quando si torna liberi
 const WEAR_WARNING := 0.2              ## sotto questa quota attrezzi e armi avvisano che stanno per rompersi (docs/balance.md)
 const GATHER_WALK := 6.0               ## tenendo premuto Raccogli va da solo al prossimo nodo uguale entro tanti metri (0 = mai)
@@ -82,6 +88,7 @@ signal dodged(wait: float)                      ## è rotolato: la prossima fra 
 @onready var health: Health = $Health
 @onready var runes: BattleRunes = $Runes
 @onready var galdr: GaldrCaster = $Galdr
+@onready var moves: WeaponMoves = $Moves
 @onready var base_health: float = health.max_health   ## senza livelli, rune e vestiti
 
 var held: ItemData                     ## oggetto in mano (null = mani vuote)
@@ -110,9 +117,7 @@ var gathering := false:
 var attacking := false:
 	set(value):
 		if value and not attacking:
-			_attack_pressed = true
-			_press_age = 0.0
-			_press_stick = _stick_dir().normalized() if is_inside_tree() else Vector3.ZERO
+			_press()
 		attacking = value
 var _gather_pressed := false
 ## Raccogli tenuto premuto dopo la prima raccolta: si va avanti da soli (docs/gameplay.md → «Tenere premuto Raccogli»).
@@ -126,7 +131,14 @@ var _next: ResourceNode:               ## nodo verso cui sta camminando da solo 
 		return _next if is_instance_valid(_next) else null
 var _next_near := INF                  ## la distanza più corta raggiunta finora, e da quanti secondi non scende
 var _next_stall := 0.0
-var _attack_pressed := false
+var _attack_pressed := false:
+	set(value):
+		_attack_pressed = value
+		if not value:
+			_asked = null                  # la mossa chiesta vive quanto il tocco
+var _asked: WeaponMoveData             ## mossa toccata: parte al posto del prossimo colpo, appena può
+var _move: WeaponMoveData              ## mossa in corso (null = un colpo della catena)
+var _fight := 0                        ## `_swing` della serie di colpi in corso (attack)
 var _glide_speed := 0.0                ## m/s mentre si avvicina al bersaglio: le gambe camminano invece di scivolare
 var _broken: ItemData                  ## arma appena rotta in mano: _replace_broken ne cerca un'altra
 var _busy := false                     ## a metà raccolta: niente movimento né cambio di bersaglio (gather e attack lo tolgono sempre)
@@ -167,12 +179,14 @@ var _dodge_wait := 0.0
 var _dodge_asked := 0.0                ## secondi in cui una schivata chiesta troppo presto è ancora valida
 var _dodge_dir := Vector3.ZERO
 var _slipped := false                  ## questa schivata ha già evitato un colpo
-var _striking := false                 ## dentro il colpo dell'arma in mano: chi cade adesso l'ha abbattuto lei
-var _walking := false                  ## il gesto in corso si fa camminando (canto, boccone)
+var _striking: ItemData                ## l'arma del colpo che sta arrivando: chi cade adesso l'ha abbattuto lei, anche se si è appena rotta
+var _walking := false                  ## il gesto in corso si fa camminando (urlo, boccone)
 var _glide: Tween                      ## scivolata o passo in corso verso il punto del gesto
 var _trail := WeaponTrail.new()
 var _whoosh: AudioStreamPlayer3D       ## fruscio del colpo in corso: tace se il colpo si annulla
 var _gesture: ActionData               ## gesto di `play_action` in corso (o l'ultimo)
+var _blow: ActionData                  ## colpo della catena in corso (o l'ultimo)
+var _leapt_at: Health                  ## su chi si è saltati (Balzo): fino a terra resta lui, anche se intanto se ne aggancia un altro
 
 
 func _ready() -> void:
@@ -237,7 +251,7 @@ func _on_avoided() -> void:
 ## Un nemico forte o un re che cade: un attimo di rallentatore, tonfo, scossa. L'arma che l'ha abbattuto si conta (imprese).
 func _on_enemy_killed(data: EnemyData, enemy: Node3D) -> void:
 	if _striking:
-		GameEvents.happened.emit(&"felled", StringName(String(held.id).get_slice("_", 1)))   # weapon_axe_war → axe
+		GameEvents.happened.emit(&"felled", StringName(String(_striking.id).get_slice("_", 1)))   # weapon_axe_war → axe
 	if data.rank == EnemyData.Rank.COMMON or dead:
 		return
 	Melee.hitstop(get_tree(), 0.45 if data.rank == EnemyData.Rank.BOSS else 0.28, 0.22)
@@ -333,7 +347,7 @@ func held_condition() -> float:
 	return 1.0 - held_wear / held.durability if held and held.wears_out() else 1.0
 
 
-## Arma rotta a metà scontro: appena il colpo finisce o si interrompe (schivata, canto, boccone) in mano ne va un'altra, uguale se
+## Arma rotta a metà scontro: appena il colpo finisce o si interrompe (schivata, urlo, boccone) in mano ne va un'altra, uguale se
 ## c'è, altrimenti la prima dello zaino.
 func _replace_broken() -> void:
 	if _broken == null or held != null:
@@ -418,7 +432,8 @@ func can_attack() -> bool:
 ## Un gesto una volta sola, fuori dalla raccolta e dai colpi (galdr, corno, accendere un fuoco): a mani vuote se `bare`,
 ## `on_impact` arriva a `action.impact_time`. Falso = adesso non può (morto, fermo, a metà di un altro gesto), o una schivata
 ## l'ha interrotto. `walking` = la clip muove solo busto e braccia: intanto si cammina piano, e dopo l'impatto si è subito liberi.
-func play_action(action: ActionData, on_impact: Callable, bare := false, walking := false) -> bool:
+## `more` (le parole di un urlo) = da `impact_time` in poi, finché risponde vero, l'impatto aspetta.
+func play_action(action: ActionData, on_impact: Callable, bare := false, walking := false, more := Callable()) -> bool:
 	if _busy or dead or frozen or model.is_striking():
 		return false
 	_busy = true
@@ -432,6 +447,8 @@ func play_action(action: ActionData, on_impact: Callable, bare := false, walking
 	model.set_action(action)
 	model.strike()
 	await get_tree().create_timer(action.impact_time).timeout
+	while mine == _swing and not dead and more.is_valid() and more.call():
+		await get_tree().process_frame
 	if mine != _swing:
 		return false
 	if not dead and on_impact.is_valid():   # chi l'ha chiesto può essere sparito: l'errore lascerebbe il PG bloccato
@@ -453,11 +470,11 @@ func play_action(action: ActionData, on_impact: Callable, bare := false, walking
 	return true
 
 
-## Lascia a metà il colpo in corso (d'arma o d'attrezzo) o un canto, per fare `gesture` (un canto, una cura). Vero = adesso è
+## Lascia a metà il colpo in corso (d'arma o d'attrezzo) o un urlo, per fare `gesture` (un urlo, una cura). Vero = adesso è
 ## libero di farlo. Lo stesso gesto non si interrompe da sé e una cura si finisce sempre: chi picchietta sul pulsante, magari
 ## con poca vita, altrimenti la farebbe ricominciare da capo ogni volta.
 func break_off(gesture: ActionData) -> bool:
-	if dead or frozen or (_busy and not _looping) or (_busy and _walking and _gesture in [gesture, EAT]):
+	if dead or frozen or _leaping() or (_busy and not _looping) or (_busy and _walking and _gesture in [gesture, EAT]):
 		return false
 	if _busy:
 		_swing += 1
@@ -505,23 +522,27 @@ func is_free() -> bool:
 ## unica (docs/gameplay.md → "Bersaglio agganciato"): si attacca sempre il bersaglio agganciato (_attack_target). Dalla partenza
 ## all'impatto lo segue girandosi e andandogli incontro (_follow_target); se esce di portata la serie si ferma subito e il PG lo
 ## raggiunge (_chase_dir). All'impatto colpisce tutto il ventaglio davanti (Melee). docs/combat.md → «Colpire senza sprechi».
+## Una mossa chiesta (use_move) è il colpo dopo, senza aspettare il ritmo dell'arma; poi la catena riprende da dov'era.
 func attack() -> void:
 	_strike_after_chase = false
 	if not can_attack():
 		_attack_pressed = false
-	if not can_attack() or _busy or model.is_striking() or _blow_wait > 0.0:
+	if not can_attack() or _busy or (not _asked and (model.is_striking() or _blow_wait > 0.0)):
 		return
-	_attack_pressed = false
 	_busy = true
 	var weapon := held
-	var action := weapon.action
-	model.set_action(action)               # un canto o un boccone appena finito ha lasciato il suo gesto
+	model.set_action(weapon.action)        # un urlo o un boccone appena finito ha lasciato il suo gesto
+	var next := func() -> ActionData:      # la catena riprende da dov'era, anche se intanto si è schivato o cambiato nemico
+		var links := weapon.action.links()
+		_move = _asked
+		_blow = _move.action if _move else links[runes.streak % links.size()]
+		_attack_pressed = false
+		return _blow
 	var again := func() -> bool:
-		var go: bool = (attacking or _attack_pressed) and held == weapon and not _move_input() and _worth_a_blow(weapon.attack)
-		if go:
-			_attack_pressed = false
-		return go
-	if not await _strike_loop(action, _melee_hit.bind(weapon), again, _start_swing.bind(weapon), action.chain_from, _out_of_reach.bind(weapon.attack)):
+		return (attacking or _attack_pressed) and held == weapon and (_asked or not _move_input()) and _worth_a_blow(_wanted(weapon))
+	var first: ActionData = next.call()
+	_fight = _swing + 1
+	if not await _strike_loop(first, _melee_hit.bind(weapon), again, _start_swing.bind(weapon), first.chain_from, _out_of_reach.bind(weapon.attack), next):
 		return                                    # interrotto da una schivata: _busy è suo
 	_aim = null
 	_busy = false
@@ -530,19 +551,71 @@ func attack() -> void:
 	_replace_broken()
 
 
-## Parte un colpo dell'arma dal secondo `from` della clip: mira, scia e fruscio. Il fruscio culmina appena prima dell'impatto
-## (ActionData.swing_at); è il movimento, non il colpo: quello lo suona chi lo prende. Una schivata prima lo annulla.
+## Una mossa dell'arma in mano (Giro, Balzo): un colpo come gli altri, al posto del prossimo della catena e con la stessa regola
+## (si va dal bersaglio, poi si colpisce). A colpo in corso gli prende il posto: subito, o appena arrivato se manca poco
+## all'impatto. Un attrezzo si lascia; una schivata, un urlo, un boccone e l'altra mossa si finiscono.
+func use_move(move: WeaponMoveData) -> void:
+	var fighting := _busy and _swing == _fight
+	if dead or frozen or moves.left(move) > 0.0 or (fighting and _move == move):
+		return
+	if not moves.fits(move):
+		GameEvents.notice.emit(move.icon, move.title, "Serve una spada, un'ascia o una lancia")
+		return
+	_press()
+	_asked = move
+	if _attack_target():
+		_pick_target(_wanted(held))
+	if not fighting:
+		if _looping and not _walking:
+			break_off(move.action)
+		return
+	if _move or not _aim or _aim_left < LANDS_SOON:
+		return                             # ci arriva _strike_loop
+	_swing += 1
+	_looping = false
+	_busy = false
+	_trail.stop()
+	_drop_blow()
+	if _can_strike(_wanted(held)):
+		attack()
+	else:
+		model.stop_strike()
+
+
+## Il colpo che sta per partire con `weapon`: la mossa chiesta, o quello dell'arma.
+func _wanted(weapon: ItemData) -> AttackData:
+	return weapon.attack.shaped(_asked.action) if _asked and weapon.attack else weapon.attack
+
+
+## Un tocco su Attacco o su una mossa: aspetta il momento in cui il colpo può partire.
+func _press() -> void:
+	_attack_pressed = true
+	_press_age = 0.0
+	_press_stick = _stick_dir().normalized() if is_inside_tree() else Vector3.ZERO
+
+
+## A mezz'aria nel Balzo: niente lo interrompe finché non atterra.
+func _leaping() -> bool:
+	return _aim != null and _blow.leap > 0.0
+
+
+## Parte un colpo dell'arma (`_blow`) dal secondo `from` della clip: mira, scia e fruscio. Il fruscio culmina appena prima
+## dell'impatto (ActionData.swing_at); è il movimento, non il colpo: quello lo suona chi lo prende. Una schivata prima lo annulla.
 func _start_swing(from: float, weapon: ItemData) -> void:
-	var action := weapon.action
+	var action := _blow
 	var foe := _attack_target()
-	_aim = weapon.attack
+	_aim = weapon.attack.shaped(action) if weapon.attack else null
 	_aim_left = action.seconds(from, action.impact_time)
 	_aim_time = 0.0
-	_step_left = weapon.attack.lunge if weapon.attack else 0.0
-	_aimed = foe != null and _can_strike(weapon.attack)
-	_turning_back = not _move_input()
+	_step_left = _aim.lunge if _aim else 0.0
+	_aimed = foe != null and _can_strike(_aim)
+	_leapt_at = foe
+	_turning_back = not _move_input() and not _move
 	_blow_wait = action.cycle()
-	_trail.sweep(model, weapon, from)
+	runes.keep_streak()
+	if action.leap > 0.0:
+		runes.pass_through(_aim_left)
+	_trail.sweep(model, weapon, action, from)
 	if action.swing_sound == null:
 		return
 	var mine := _swing
@@ -553,15 +626,17 @@ func _start_swing(from: float, weapon: ItemData) -> void:
 
 ## Mentre il colpo parte: si gira verso il bersaglio e gli va incontro fino a `stop_distance` dal suo bordo, al massimo `lunge`
 ## metri, arrivando all'impatto. Restituisce la velocità sul piano: la muove move_and_slide, quindi corpi e muri lo fermano.
+## Nel Balzo è lo stesso passo, lungo e senza limite di velocità; se chi doveva prendere cade prima, scende dov'è.
 func _follow_target(delta: float) -> Vector3:
 	_aim_left -= delta
 	_aim_time += delta
-	if _aim_left <= -delta:
-		_aim = null                        # l'impatto è passato
+	if _aim_left <= -delta and not _leaping():   # a pochi fps l'impatto arriva dopo: in volo si aspetta
+		_aim = null
 		return Vector3.ZERO
-	if not _aimed or not is_instance_valid(enemy_target) or not enemy_target.is_alive():
+	var prey := _prey()
+	if not prey:
 		return Vector3.ZERO
-	var foe := enemy_target.get_parent() as Node3D
+	var foe := prey.get_parent() as Node3D
 	var to := foe.global_position - global_position
 	to.y = 0.0
 	if to.length_squared() < 0.0001:
@@ -570,9 +645,15 @@ func _follow_target(delta: float) -> Vector3:
 	var missing := minf(Melee.gap(foe, global_position) - _aim.stop_distance, _step_left)
 	if missing <= 0.01:
 		return Vector3.ZERO
-	var pace := minf(missing / maxf(_aim_left, delta), LUNGE_SPEED)
+	var pace := minf(missing / maxf(_aim_left, delta), INF if _leaping() else LUNGE_SPEED)
 	_step_left -= pace * delta
 	return to.normalized() * pace
+
+
+## Contro chi va il colpo in corso (null = nessuno, o è caduto): il bersaglio agganciato; nel Balzo quello su cui è saltato.
+func _prey() -> Health:
+	var foe: Variant = _leapt_at if _leaping() else enemy_target   # Variant: può essere appena sparito
+	return foe if _aimed and is_instance_valid(foe) and foe.is_alive() else null
 
 
 ## Chi si attacca: il bersaglio agganciato se è vivo; altrimenti il nemico vivo più vicino entro `target_range`,
@@ -610,29 +691,111 @@ func _worth_a_blow(data: AttackData) -> bool:
 	return data == null or (_can_strike(data) if _attack_target() else Melee.anything(self, data.reach))
 
 
-## Impatto dell'arma: danno a chi sta nel ventaglio davanti, fermo immagine se ha preso qualcuno.
-## Il peso (ActionData.weight) spinge chi lo prende e la camera; un colpo speciale delle rune suona e scuote di più.
+## Impatto dell'arma: danno a chi sta nel ventaglio davanti, poi _landed. Nel Giro ognuno è preso a suo tempo (_whirl).
 func _melee_hit(weapon: ItemData) -> void:
 	if not weapon.attack:
 		return
 	var ahead := -visual.global_basis.z
-	var weight := weapon.action.weight
+	var locked := _prey()
+	if _leaping():
+		velocity = Vector3(0.0, velocity.y, 0.0)   # a terra è fermo
+	_aim = null                            # il passo finisce qui: se il bersaglio cade non si va verso un altro
 	runes.strong = false
-	_striking = true
-	var hits := Melee.hit(self, ahead, runes.sweep(weapon.attack), null, runes.weapon_factor(), runes.against, weight,
-			enemy_target if _aimed and is_instance_valid(enemy_target) else null)
-	_striking = false
-	_trail.strong = runes.strong and hits > 0
-	runes.swung(hits)
+	runes.in_move = _move != null
+	if _blow.whirl > 0.0:
+		_whirl(weapon, ahead, locked)
+		return
+	var hits := _strike(weapon, ahead, locked)
+	if locked and Melee.gap(locked.get_parent() as Node3D, global_position) > weapon.attack.shaped(_blow).reach + Melee.SLACK:
+		locked = null                      # si è tolto: se ne ha presi, sono altri
+	_landed(weapon, hits, ahead, locked)
+
+
+## Il danno di `_blow` a chi prende, `only` = a quello solo. Restituisce quanti.
+func _strike(weapon: ItemData, ahead: Vector3, locked: Health, only: Node = null) -> int:
+	_striking = weapon
+	var hits := Melee.hit(self, ahead, runes.sweep(weapon.attack.shaped(_blow)), only, runes.weapon_factor() * (1.0 if _move else _blow.power),
+			_share.bind(locked.get_instance_id() if locked else 0), _blow.weight, locked)
+	_striking = null
+	return hits
+
+
+## Quanto fa in più `_blow` a `foe`: le rune; una mossa anche il suo danno (così il numero è quello dei colpi speciali), e meno a
+## chi non è il bersaglio.
+func _share(foe: Health, locked: int) -> float:
+	var out := runes.against(foe)
+	return out * _blow.power * (1.0 if foe.get_instance_id() == locked else _blow.crowd) if _move else out
+
+
+## Il Giro: da adesso la lama gira in senso orario per `whirl` e prende ognuno quando gli arriva addosso, con un fermo immagine
+## breve a testa. Conta da WHIRL_LEAD prima di dove guarda: il bersaglio, davanti, è fra i primi. Una schivata lo lascia lì.
+func _whirl(weapon: ItemData, ahead: Vector3, locked: Health) -> void:
+	var mine := _swing
+	var lasts := _blow.seconds(0.0, _blow.whirl)
+	var passed := 0.0
+	var caught: Array[Health] = []
+	while passed < lasts:
+		passed += get_process_delta_time()
+		for foe in Melee.around(self, weapon.attack.shaped(_blow).reach):
+			var body := foe.get_parent() as Node3D
+			var to := body.global_position - global_position
+			to.y = 0.0
+			if foe in caught or fposmod(WHIRL_LEAD - ahead.signed_angle_to(to, Vector3.UP), TAU) > TAU * passed / lasts:
+				continue
+			caught.append(foe)
+			_strike(weapon, ahead, locked if is_instance_valid(locked) else null, body)
+			if caught.size() == 1:
+				_landed(weapon, 1, ahead, foe)
+			else:
+				Melee.hitstop(get_tree(), WHIRL_STOP)
+				Haptics.tap(0.4)
+		await get_tree().process_frame
+		if mine != _swing or dead:
+			return
+	runes.swung(caught.size())             # a giro finito: il colpo dopo la schivata (Laguz) vale per tutti
+	if caught.is_empty():
+		_landed(weapon, 0, ahead, null)
+
+
+## Il colpo è arrivato e ne ha presi `hits`: fermo immagine, suono, spinta della camera, usura. Il peso (ActionData.weight) spinge
+## chi lo prende e la camera; il terzo colpo della catena suona e si ferma di più, una mossa e un colpo speciale delle rune ancora
+## di più. Una mossa a vuoto non si ricarica.
+func _landed(weapon: ItemData, hits: int, ahead: Vector3, foe: Health) -> void:
+	var strong := runes.strong or _move != null
+	_trail.strong = _blow.golden or (strong and hits > 0)
+	if _blow.whirl == 0.0:
+		runes.swung(hits)
 	blow_done.emit(hits)
 	if hits == 0:
 		return
-	Melee.hitstop(get_tree(), weapon.attack.hitstop * (1.8 if runes.strong else 1.0))
-	if runes.strong or weight >= 0.8:
-		sound_at(HEAVY_SOUND, global_position + ahead, 0.0 if runes.strong else -7.0)
-	nudge_camera(ahead, maxf(weight * 0.7, 0.8 if runes.strong else 0.0))
-	Haptics.tap(maxf(weight * 0.6, 0.7 if runes.strong else 0.15))
+	var weight := _blow.weight
+	if _blow.whirl > 0.0:
+		Melee.hitstop(get_tree(), WHIRL_STOP)
+	else:
+		Melee.hitstop(get_tree(), weapon.attack.hitstop * (1.8 if strong else (1.4 if _blow.golden else 1.0)))
+	if strong or _blow.golden or weight >= 0.8:
+		sound_at(HEAVY_SOUND, global_position + ahead, 0.0 if strong else -7.0)
+	nudge_camera(ahead, maxf(weight * 0.7, 0.8 if strong else 0.0))
+	Haptics.tap(maxf(weight * 0.6, 0.7 if strong else 0.15))
+	if _blow.golden:
+		_show_gold(weapon, foe.get_parent() as Node3D if foe else null, ahead)
+	if _move:
+		moves.spend(_move)
 	use_up(weapon)
+
+
+## Quello che si vede di un colpo forte: la runa a terra sotto chi lo prende; nel Giro sotto il PG, con l'anello che si apre; nel
+## Balzo anche la polvere, e il bersaglio stordito.
+func _show_gold(weapon: ItemData, body: Node3D, ahead: Vector3) -> void:
+	var at := body.global_position if body and _blow.whirl == 0.0 else global_position + (ahead if _blow.whirl == 0.0 else Vector3.ZERO)
+	RuneFlash.spawn(get_parent(), at, _move.rune if _move else FINISHER_RUNE, 1.4 if _move else 0.95)
+	if _blow.whirl > 0.0:
+		SweepRing.spawn(self, weapon.attack.shaped(_blow).reach)
+	if _blow.leap > 0.0:
+		Burst.spawn(get_parent(), at + Vector3.UP * 0.15, {count = 18, color = Color(0.62, 0.58, 0.5, 0.5), size = 0.75, speed = 5.0,
+				seconds = 0.6, fall = 0.2, lift = 0.12, spread = 180.0, drag = 6.0})
+	if _blow.stun > 0.0 and body and body.has_method(&"daze"):
+		body.daze(_blow.stun, GOLD)
 
 
 func _move_input() -> bool:
@@ -1007,40 +1170,61 @@ func _stop_glide() -> void:
 ## torna in posa. Dopo l'impatto il joystick interrompe subito: il colpo sfuma e si cammina.
 ## `start` = secondo della clip da cui parte il primo colpo (0 = da capo). `leave` (armi) = dopo l'impatto lascia subito il gesto,
 ## es. il bersaglio è uscito di portata; con un'arma lo lascia anche chi preme ancora Attacco a serie finita.
-func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swing := Callable(), start := 0.0, leave := Callable()) -> bool:
+## `next` (armi) = che colpo della catena viene dopo; senza, si ripete `item`.
+func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swing := Callable(), start := 0.0, leave := Callable(), next := Callable()) -> bool:
 	_swing += 1
 	_looping = true
 	var mine := _swing
-	var chained := item.chain_at > 0.0   # senza punto di ripresa il colpo finisce e riparte da capo
-	var restart_at := maxf(item.chain_at if chained else item.clip.length, item.impact_time)
 	var time := start
 	if on_swing.is_valid():
 		on_swing.call(start)
-	model.strike(start)
+	if model.is_striking():          # una mossa al posto del colpo in corso: riparte dalla sua posa
+		model.chain_strike(start, item)
+	else:
+		model.strike(start, item)
 	while true:
+		var chained := item.chain_at > 0.0   # senza punto di ripresa il colpo finisce e riparte da capo
+		var restart_at := maxf(item.chain_at if chained else item.clip.length, item.impact_time)
 		await get_tree().create_timer(item.seconds(time, item.impact_time)).timeout
 		if mine != _swing:
 			return false
 		if dead:                     # caduto prima dell'impatto: il colpo non arriva
 			break
 		on_impact.call()
-		var stop := await _wait_unless_moving(item.seconds(maxf(item.impact_time, time), restart_at), leave)
+		if item.whirl > 0.0:         # il giro si finisce
+			await get_tree().create_timer(item.seconds(0.0, item.whirl)).timeout
+			if mine != _swing:
+				return false
+		var stop := await _wait_unless_moving(item.seconds(maxf(item.impact_time + item.whirl, time), restart_at), leave)
 		if mine != _swing:
 			return false
-		if stop or dead or not again.call():
+		var go: bool = not stop and not dead and again.call()
+		# Arma: un tocco nella coda del gesto continua la catena da lì, invece di scattare alla posa di partenza e rientrare.
+		var tail := item.seconds(restart_at, item.clip.length) - item.fade_out if next.is_valid() and not stop else 0.0
+		while tail > 0.0 and not go:
+			await get_tree().process_frame
+			if mine != _swing:
+				return false
+			go = not dead and again.call()
+			if not go and (dead or _asked or _move_input() or leave.call()):
+				break
+			tail -= get_process_delta_time()
+		if not go:
 			break
+		if next.is_valid():
+			item = next.call()
 		if on_swing.is_valid():
 			on_swing.call(item.chain_from if chained else 0.0)
 		if chained:
 			time = item.chain_from
-			model.chain_strike(time)
+			model.chain_strike(time, item)
 		else:
 			while model.is_striking():
 				await get_tree().process_frame
 				if mine != _swing:
 					return false
 			time = 0.0
-			model.strike()
+			model.strike(0.0, item)
 	while model.is_striking():
 		if _move_input() or (leave.is_valid() and (leave.call() or attacking or _attack_pressed)):
 			model.stop_strike()      # si muove mentre ripone l'attrezzo: la posa sfuma e riparte subito
@@ -1053,7 +1237,7 @@ func _strike_loop(item: ActionData, on_impact: Callable, again: Callable, on_swi
 
 
 func _can_dodge() -> bool:
-	return not dead and not frozen and _dodge_wait <= 0.0 and (not _busy or _looping)
+	return not dead and not frozen and _dodge_wait <= 0.0 and (not _busy or _looping) and not _leaping()
 
 
 ## Secondi che mancano alla prossima schivata.
@@ -1062,7 +1246,7 @@ func dodge_left() -> float:
 
 
 ## Schivata: capriola verso il joystick (fermo = via dal bersaglio agganciato, o dove guarda), DODGE_SAFE secondi senza danni.
-## Interrompe un colpo d'arma o d'attrezzo (il suo impatto non arriva più), un canto o un boccone; una raccolta da terra solo
+## Interrompe un colpo d'arma o d'attrezzo (il suo impatto non arriva più), un urlo o un boccone; una raccolta da terra solo
 ## dopo la presa. Chiesta quando non si può resta in attesa DODGE_MEMORY secondi (_physics_process).
 func dodge() -> void:
 	if dead or frozen:
@@ -1115,13 +1299,15 @@ func dodge() -> void:
 		_busy = false
 
 
-## Attende `seconds` (tempo di gioco); true se nel frattempo il joystick si è mosso o `leave` dice di lasciar perdere.
+## Attende `seconds` (tempo di gioco); true se nel frattempo il joystick si è mosso o `leave` dice di lasciar perdere. Una mossa
+## chiesta non aspetta la fine: dopo SETTLE tocca a lei.
 func _wait_unless_moving(seconds: float, leave := Callable()) -> bool:
-	while seconds > 0.0:
-		if _move_input() or (leave.is_valid() and leave.call()):
+	var passed := 0.0
+	while passed < seconds and not (_asked and passed >= SETTLE):
+		if not _asked and (_move_input() or (leave.is_valid() and leave.call())):
 			return true
 		await get_tree().process_frame
-		seconds -= get_process_delta_time()
+		passed += get_process_delta_time()
 	return false
 
 
@@ -1347,10 +1533,14 @@ func _chase_dir() -> Vector3:
 		return Vector3.ZERO
 	if not _attack_target() and _attack_pressed:
 		set_enemy_target(_seen_enemy())
+	var blow := _wanted(held)
 	if not _attack_target():
+		if _asked and not Melee.anything(self, blow.reach):
+			GameEvents.notice.emit(_asked.icon, _asked.title, "Nessun nemico a tiro")
+			_attack_pressed = false
 		return Vector3.ZERO
-	_pick_target(held.attack)
-	if _can_strike(held.attack):
+	_pick_target(blow)
+	if _can_strike(blow):
 		_strike_after_chase = _strike_after_chase or (was_chasing and _attack_pressed)
 		return Vector3.ZERO
 	var to := (enemy_target.get_parent() as Node3D).global_position - global_position
@@ -1394,7 +1584,7 @@ func _seen_enemy() -> Health:
 ## Quale nemico prende questo colpo, se nessuno è stato scelto col tocco: quello verso cui punta il joystick, fra chi è a tiro; a
 ## joystick fermo resta quello agganciato, tranne se è lontano e un altro è già addosso. L'anello lo segue sempre.
 func _pick_target(data: AttackData) -> void:
-	if _target_chosen or _busy:
+	if _target_chosen:
 		return
 	var stick := _stick_dir().normalized()
 	if stick == Vector3.ZERO and _can_strike(data):
@@ -1437,11 +1627,12 @@ func _stick_dir() -> Vector3:
 
 ## Il colpo può partire adesso: bersaglio a tiro, oppure nessuno vicino e un tocco (uno solo, dove guarda) o qualcosa da rompere.
 func _may_strike() -> bool:
-	if not can_attack() or _blow_wait > 0.0:
+	if not can_attack() or (_blow_wait > 0.0 and not _asked):
 		return false
+	var blow := _wanted(held)
 	if _attack_target():
-		return held.attack == null or _can_strike(held.attack)
-	return _attack_pressed or _worth_a_blow(held.attack)
+		return blow == null or _can_strike(blow)
+	return (_attack_pressed and not _asked) or _worth_a_blow(blow)
 
 
 func _distance_to(health: Health) -> float:
@@ -1470,7 +1661,7 @@ func _physics_process(delta: float) -> void:
 		_dodge_left -= delta
 		health.invulnerable = _shield_left > 0.0 or _dodge_left > DODGE_TIME - DODGE_SAFE
 	if _dodge_asked > 0.0:
-		_dodge_asked = 0.0 if frozen or get_viewport().disable_3d else _dodge_asked - delta   # con un pannello davanti si dimentica
+		_dodge_asked = 0.0 if frozen or get_viewport().disable_3d else _dodge_asked - (0.0 if _leaping() else delta)   # con un pannello davanti si dimentica, in volo aspetta
 		if _dodge_asked > 0.0 and _can_dodge():
 			dodge()
 	_since_full += delta
@@ -1481,7 +1672,7 @@ func _physics_process(delta: float) -> void:
 	if not _busy and not dead and not frozen:
 		_update_target()
 		chase = _chase_dir()
-		if gathering and (_gather_pressed or not _move_input()):
+		if gathering and not _asked and (_gather_pressed or not _move_input()):
 			gather()
 		elif chase == Vector3.ZERO and (attacking or _attack_pressed or _strike_after_chase) and (_attack_pressed or not _move_input()) \
 				and _may_strike():
@@ -1510,7 +1701,7 @@ func _physics_process(delta: float) -> void:
 		target = _dodge_dir * DODGE_SPEED
 		velocity.x = target.x
 		velocity.z = target.z
-	elif follow != Vector3.ZERO:
+	elif follow != Vector3.ZERO or _leaping():
 		target = follow
 		velocity.x = target.x
 		velocity.z = target.z

@@ -15,6 +15,9 @@ const ZOOM := 1.06                             ## l'immagine respira: si avvicin
 const ZOOM_TIME := 24.0
 
 var _leaving := false
+## Carica il gioco. Un filo nostro e non `load_threaded_request`: con quello Godot 4.7 divide il lavoro fra più fili e ogni tanto due
+## si aspettano a vicenda, con la barra ferma per sempre (docs/optimization.md → «Avvio fermo sulla barra»).
+var _loader := Thread.new()
 
 
 func _enter_tree() -> void:
@@ -23,7 +26,6 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	ResourceLoader.load_threaded_request(GAME)
 	%GameTitle.text = GAME_TITLE
 	%Motto.text = MOTTO
 	%Continue.pressed.connect(_open_game)
@@ -43,6 +45,13 @@ func _ready() -> void:
 	var tween := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 	tween.tween_property(%Art, ^"scale", Vector2.ONE * ZOOM, ZOOM_TIME)
 	tween.tween_property(%Art, ^"scale", Vector2.ONE, ZOOM_TIME)
+
+
+## Il filo parte dal primo fotogramma e non da `_ready`: prima i sistemi finiscono con la partita appena letta, chiamate differite
+## comprese (es. un'impresa da premiare). Lì possono caricare un pezzo della base: col filo già al lavoro si aspetterebbero a vicenda.
+func _process(_delta: float) -> void:
+	set_process(false)
+	_loader.start(ResourceLoader.load.bind(GAME))
 
 
 ## Zoom dal centro e fiocchi su tutta la larghezza, qualunque sia lo schermo.
@@ -99,14 +108,14 @@ func _open_game() -> void:
 	screen.layer = 1
 	add_child(screen)
 	$Music.set_silenced(true)
-	var done := []
-	while tween.is_running() or ResourceLoader.load_threaded_get_status(GAME, done) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		screen.follow(SHARE * done[0] if done else 0.0)
+	var parts := Array(ResourceLoader.get_dependencies(GAME)).map(func(part: String) -> String: return part.get_slice("::", 2))
+	while tween.is_running() or not _loader.is_started() or _loader.is_alive():
+		screen.follow(SHARE * parts.filter(ResourceLoader.has_cached).size() / parts.size())   # quanti pezzi della scena sono pronti
 		await get_tree().process_frame
 	LoadingScreen.carried = SHARE
 	screen.follow(SHARE)
 	await get_tree().process_frame
-	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(GAME))
+	get_tree().change_scene_to_packed(_loader.wait_to_finish())
 
 
 func _notification(what: int) -> void:

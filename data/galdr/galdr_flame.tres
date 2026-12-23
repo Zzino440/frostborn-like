@@ -10,6 +10,7 @@ script = ExtResource("1")
 id = &"galdr_flame"
 title = "Vampa"
 text = "Una fiammata tutt'attorno: 45 danni entro 3,5 metri, e chi ti sta addosso viene spinto via."
+words = PackedStringArray("Eld", "Brenn", "Bál")
 verse = "Brace che dormi, ricorda il sole:
 alzati in cerchio, divora chi viene."
 icon = ExtResource("2")

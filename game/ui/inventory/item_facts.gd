@@ -39,7 +39,7 @@ static func _fit(box: Control, width: float) -> void:
 	var gap := box.get_theme_constant(&"separation")
 	var used := float(-gap)
 	for chip: Label in box.get_children():
-		chip.text = chip.text.replace("Riduzione danni", "Riduzione")
+		chip.text = chip.text.replace("Riduzione danni", "Riduzione").replace("Recupero urli e mosse", "Recupero")
 		var needed := chip.get_minimum_size().x + gap
 		chip.visible = used + needed <= width
 		used += needed if chip.visible else 0.0

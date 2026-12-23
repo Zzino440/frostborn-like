@@ -1,23 +1,41 @@
 extends VBoxContainer
-## Linguetta «Canti» della schermata Eroe: sopra le due caselle dei pulsanti, sotto tutti i galdr. Si tocca una casella, poi un
-## canto: va lì (toccato di nuovo, la libera). Quelli da trovare sono sagome col luogo della loro pietra.
+## Linguetta «Urli» della schermata Eroe: sopra quello sul pulsante con le sue tre parole, sbiadite quelle che tornano coi re;
+## sotto tutti gli urli. Nella base se ne tocca uno e va sul pulsante al posto di quello che c'è. Quelli da trovare sono
+## sagome col luogo della loro pietra.
 
 const PLACE := "res://data/places/%s.tres"
 const COLUMNS := 3
+const BACK := ["", "torna quando cade il primo re", "torna quando cade il secondo re"]   ## una parola che non si sa ancora
 
-var _slots: Array[Button] = []
-var _slot_names: Array[Label] = []
-var _slot_notes: Array[Label] = []
+var _icon := Button.new()              ## l'urlo sul pulsante, come in gioco
+var _name := Label.new()
+var _note := Label.new()
+var _words: Array[Label] = []
+var _back: Array[Label] = []           ## sotto ogni parola dopo la prima: cosa dà, o quando torna
 var _cards: Array[SongCard] = []
-var _picked := 0                       ## casella in cui finisce il prossimo canto toccato
 
 
 func _ready() -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 24)
+	row.add_theme_constant_override(&"separation", 14)
 	add_child(row)
-	for i in Progress.SONG_SLOTS:
-		row.add_child(_slot(i))
+	_icon.custom_minimum_size = Vector2(92.0, 92.0)
+	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_icon.focus_mode = Control.FOCUS_NONE
+	_icon.theme_type_variation = &"SlotSelected"
+	_icon.expand_icon = true
+	_icon.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(_icon)
+	var texts := HBoxContainer.new()    # nome e parole partono dalla stessa riga, a metà del tondo
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	texts.add_theme_constant_override(&"separation", 14)
+	row.add_child(texts)
+	texts.add_child(_texts(_name, &"NameLabel", _note))
+	for i in Progress.WORDS:
+		_words.append(Label.new())
+		_back.append(Label.new())
+		texts.add_child(_texts(_words[i], &"TitleLabel", _back[i]))
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -33,62 +51,47 @@ func _ready() -> void:
 		_cards.append(card)
 
 
-## Una casella: il tondo col canto che c'è dentro e, accanto, come si chiama o come si apre.
-func _slot(index: int) -> Control:
-	var box := HBoxContainer.new()
+## Una scritta e, sotto, la sua nota.
+func _texts(title: Label, style: StringName, note: Label) -> Control:
+	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override(&"separation", 14)
-	var button := Button.new()
-	button.custom_minimum_size = Vector2(92.0, 92.0)
-	button.focus_mode = Control.FOCUS_NONE
-	button.expand_icon = true
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.pressed.connect(func() -> void:
-		_picked = index
-		refresh())
-	box.add_child(button)
-	_slots.append(button)
-	var texts := VBoxContainer.new()
-	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	texts.alignment = BoxContainer.ALIGNMENT_CENTER
-	texts.add_theme_constant_override(&"separation", -2)
-	box.add_child(texts)
-	for list: Array[Label] in [_slot_names, _slot_notes]:
-		var label := Label.new()
-		label.theme_type_variation = &"NameLabel" if list == _slot_names else &"DimLabel"
+	box.add_theme_constant_override(&"separation", -2)
+	title.theme_type_variation = style
+	note.theme_type_variation = &"DimLabel"
+	for label: Label in [title, note]:
 		label.custom_minimum_size.x = 1.0
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		texts.add_child(label)
-		list.append(label)
+		box.add_child(label)
 	return box
 
 
 func refresh() -> void:
-	_picked = mini(_picked, Progress.open_slots() - 1)
-	for i in _slots.size():
-		var open: bool = i < Progress.open_slots()
-		var song: GaldrData = Progress.song(Progress.slots[i])
-		_slots[i].disabled = not open
-		_slots[i].theme_type_variation = &"SlotSelected" if open and i == _picked else &"Slot"
-		_slots[i].icon = song.icon if song else null
-		_slot_names[i].text = song.title if song else "Libera" if open else "Chiusa"
-		_slot_notes[i].text = _note(i, open)
-		_slot_notes[i].visible = _slot_notes[i].text != ""
+	var song: GaldrData = Progress.song(Progress.slots[0])
+	var home: bool = %Runes.at_home()
+	_icon.icon = song.icon if song else null
+	_name.text = song.title if song else "Nessun urlo"
+	_note.text = "Gli urli si imparano davanti alle loro pietre" if Progress.songs.is_empty() \
+			else "Si cambiano al focolare" if not home \
+			else "È sul pulsante accanto all'Attacco" if song and Progress.songs.size() == 1 \
+			else "Tocca un urlo per metterlo qui"
+	for i in _words.size():
+		var known: bool = i < Progress.words_known()
+		_words[i].get_parent().visible = song != null
+		_words[i].text = song.words[i].to_upper() if song else ""
+		_words[i].modulate.a = 1.0 if known else 0.4
+		_back[i].text = BACK[i] if not known else _gives(song, i) if song and i > 0 else ""
 	for card in _cards:
-		card.refresh()
+		card.refresh(home)
 
 
-func _note(index: int, open: bool) -> String:
-	if not open:
-		return "Si apre quando cade il primo re dei tumuli"
-	if index != _picked:
-		return ""
-	return "I canti si imparano davanti alle loro pietre" if Progress.songs.is_empty() else "Tocca un canto per metterlo qui"
+## Cosa dà dire anche la parola `i` (GaldrEffect.release) e in quanto torna, senza contare le rune. Va a capo solo dopo la virgola.
+func _gives(song: GaldrData, i: int) -> String:
+	return ("dura di più" if song.seconds > 0.0 else "più forte") + ", torna\u00a0in\u00a0%d\u00a0s" % roundi(song.recharge * GaldrEffect.RECHARGE[i])
 
 
 func _choose(song: GaldrData) -> void:
-	if Progress.knows(song.id):
-		Progress.set_song(_picked, &"" if Progress.slots[_picked] == song.id else song.id)
+	if Progress.knows(song.id) and %Runes.at_home() and song.id != Progress.slots[0]:
+		Progress.set_song(song.id)
 		%PickSound.play()
 
 

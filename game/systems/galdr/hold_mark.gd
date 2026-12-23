@@ -1,6 +1,6 @@
 class_name HoldMark
 extends MeshInstance3D
-## Anello ai piedi di chi è tenuto fermo (Urlo, Radici): si consuma in senso orario coi secondi che restano. Sta sul corpo e
+## Anello ai piedi di chi è tenuto fermo (Boato, Radici): si consuma in senso orario coi secondi che restano. Sta sul corpo e
 ## muore con lui.
 
 const SHADER := preload("res://game/systems/galdr/hold_mark.gdshader")

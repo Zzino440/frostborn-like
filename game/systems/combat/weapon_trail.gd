@@ -2,15 +2,15 @@ class_name WeaponTrail
 extends MeshInstance3D
 ## Scia dell'arma: un nastro fra impugnatura e punta del modello in mano, da poco prima a poco dopo l'impatto. Un disegno solo,
 ## senza luci né ombra. Un affondo (`ActionData.thrust`) lascia una striscia corta e dritta. Gli attrezzi non ce l'hanno.
-##   trail.sweep(model, item, from)    # parte un colpo dal secondo `from` della clip (Player._start_swing)
-##   trail.strong = true               # colpo speciale delle rune: d'oro
+##   trail.sweep(model, item, action, from)    # parte quel colpo della catena dal secondo `from` della clip (Player._start_swing)
+##   trail.strong = true               # colpo speciale delle rune, terzo colpo, mossa: d'oro
 ##   trail.stop()                      # colpo interrotto: quello che c'è sfuma
 ## Il tempo è quello di gioco: col fermo immagine si ferma anche lei. A 30 fotogrammi al secondo i punti presi sono 5–7 e fra
 ## due la lama gira anche di 90°: il nastro li unisce con una curva (Catmull-Rom) di SEGMENTS pezzi, girando attorno alla mano.
 ## Lo shader non deve prepararsi al primo colpo di uno scontro: `WeaponTrail.warm(parent, at)` ne disegna uno nel caricamento.
 
 const BEFORE := 0.15                   ## secondi prima dell'impatto da cui si vede
-const AFTER := 0.08                    ## …e dopo
+const AFTER := 0.08                    ## …e dopo (in un giro, da quando la lama l'ha finito)
 const FADE := 0.12                     ## secondi per sparire
 const SEGMENTS := 20
 const STEP := 0.02                     ## metri: un punto più vicino di così all'ultimo lo sostituisce (fermo immagine, molti fps)
@@ -35,6 +35,7 @@ var _thrust := false
 var _grip := Vector3.ZERO
 var _tip := Vector3.ZERO
 var _time := 0.0                       ## secondi da quando si comincia a prendere punti (negativo = aspetta)
+var _until := 0.0                      ## …e fino a quando
 var _fade := 1.0
 var _grips := PackedVector3Array()
 var _tips := PackedVector3Array()
@@ -51,7 +52,7 @@ func _init() -> void:
 	set_process(false)
 
 
-func sweep(model: CharacterModel, item: ItemData, from := 0.0) -> void:
+func sweep(model: CharacterModel, item: ItemData, action: ActionData, from := 0.0) -> void:
 	var held := model.held_model()
 	if not held:
 		return
@@ -61,10 +62,11 @@ func sweep(model: CharacterModel, item: ItemData, from := 0.0) -> void:
 	var ends := _ends_of(item.held_scene, held)
 	_grip = ends[0]
 	_tip = ends[1]
-	_thrust = item.action.thrust
+	_thrust = action.thrust
 	_tint = STEEL.lerp(_rarity_color(item.rarity), TINT) if RARITY.has(item.rarity) else STEEL
-	strong = false
-	_time = BEFORE - item.action.seconds(from, item.action.impact_time)
+	strong = action.golden
+	_time = BEFORE - action.seconds(from, action.impact_time)
+	_until = BEFORE + action.seconds(0.0, action.whirl) + AFTER
 	_fade = 1.0
 	_grips.clear()
 	_tips.clear()
@@ -75,12 +77,12 @@ func sweep(model: CharacterModel, item: ItemData, from := 0.0) -> void:
 
 ## Il colpo non c'è più: niente punti nuovi, quello che si vede sfuma.
 func stop() -> void:
-	_time = maxf(_time, BEFORE + AFTER)
+	_time = maxf(_time, _until)
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	if _time <= BEFORE + AFTER:
+	if _time <= _until:
 		return
 	_fade -= delta / FADE
 	if _fade <= 0.0 or _tips.size() < 2:
@@ -92,7 +94,7 @@ func _process(delta: float) -> void:
 
 
 func _sample() -> void:
-	if not is_processing() or _time < 0.0 or _time > BEFORE + AFTER:
+	if not is_processing() or _time < 0.0 or _time > _until:
 		return
 	var held := _model.held_model()
 	if not held:

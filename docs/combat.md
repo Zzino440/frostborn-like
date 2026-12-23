@@ -1,7 +1,29 @@
-# Scontro: schivata, galdr, rune, peso dei colpi
+# Scontro: schivata, urli, rune, peso dei colpi
 
-Come si combatte, oltre alle basi di `gameplay.md` («Combattimento: basi», «Bersaglio agganciato»: valgono ancora, si attacca sempre il bersaglio agganciato). Numeri della crescita: [progression.md](progression.md) → «Galdr» e «Rune».
+Come si combatte, oltre alle basi di `gameplay.md` («Combattimento: basi», «Bersaglio agganciato»: valgono ancora, si attacca sempre il bersaglio agganciato). Numeri della crescita: [progression.md](progression.md) → «Urli» e «Rune».
 **Stato: costruito da Claude in autonomia il 2026-12-22; prove headless passate (`test_dodge`, `test_galdr`, `test_battle_runes`), da provare con F5 e sul telefono.**
+
+## Il Guerriero: cosa si costruisce
+
+(Grill con l'utente del 2026-12-22. Le sue parole: il combattimento è «il lato un po' più debole», «mi fa veramente molto brutto il colpo base, per esempio della lancia»; lo vuole semplice ma soddisfacente, col colpo base bello da vedere più due abilità. Si fa solo il Guerriero, lo si prova con F5 e sul telefono, il Cacciatore viene dopo il suo ok. Classi e quando arrivano le mosse: [progression.md](progression.md) → «Le due classi».)
+
+| Cosa | Scelta dell'utente | Stato |
+|---|---|---|
+| Colpo base | tre colpi diversi in fila, da soli tenendo premuto → «Catena di tre colpi» | fatto, da provare |
+| Lancia | a due mani **solo mentre colpisce**: affondo, colpo dall'alto, spazzata larga. Camminando si tiene come prima | fatta, da provare |
+| **Giro** | gira su sé stesso e prende tutti quelli attorno → «Giro e Balzo» | fatto, da provare |
+| **Balzo** | salta addosso al bersaglio: lo stordisce e gli interrompe il colpo (i re no) | fatto, da provare |
+| Pulsanti | disposizione classica del genere, con Giro e Balzo in più → [ui.md](ui.md) → «Pulsanti dello scontro» | fatti, da provare |
+| Effetti | i primi due colpi realistici; il terzo, il Giro e il Balzo con la **runa d'oro**. L'azzurro e il rosso a terra restano gli avvisi dei nemici | fatti, da provare |
+| Nemici | stesso numero, ma **in gruppetti** → [gameplay.md](gameplay.md) → «Nemici in gruppetti» | fatto, da provare |
+
+Scelte di Claude, da dire se non piacciono:
+
+- Il danno al secondo di una catena resta quello di prima (spada da 60: 50, 50, 74). Giro e Balzo insieme circa un quarto del danno di uno scontro, mai oltre il 30%: danno in percentuale dell'arma, niente mana, solo ricariche.
+- La mira resta sul bersaglio agganciato. Dopo una mossa o una schivata l'attacco riparte da solo se Attacco è premuto.
+- Il terzo colpo spinge al massimo di 0,7 m; solo l'ascia interrompe i nemici comuni, come adesso.
+- Coi re il Giro e il Balzo contano: il Balzo li ferma per metà tempo, senza interromperli.
+- Rune e vie si sommano senza regole nuove: Tiwaz sul terzo colpo; la Falce accorcia anche di 1 s le ricariche; Ingwaz vale pure per le mosse.
 
 ## Colpire senza sprechi
 
@@ -20,35 +42,93 @@ Il difetto più grosso: toccando Attacco col joystick mosso e il bersaglio fuori
 
 | Arma | Tocco → impatto | Un colpo ogni | A segno coi pollici, draugr che gira | Joystick → passo |
 |---|---|---|---|---|
-| Lancia | 0,40 → **0,27 s** | 0,55 (uguale) | 43 → **100%** | 0,10 → **0,07 s** |
-| Spada | 0,45 → **0,27 s** | 1,04 → **0,63 s** | 19 → **100%** | 0,10 → **0,07 s** |
-| Ascia da guerra | 0,78 → **0,43 s** | 1,35 → **0,91 s** | 9 → **100%** | 0,10 → **0,07 s** |
+| Lancia | 0,40 → **0,30 s** | 0,55 → **0,56 s** | 43 → **100%** | 0,10 → **0,07 s** |
+| Spada | 0,45 → **0,30 s** | 1,04 → **0,63 s** | 19 → **100%** | 0,10 → **0,07 s** |
+| Ascia da guerra | 0,78 → **0,47 s** | 1,35 → **0,85 s** | 9 → **100%** | 0,10 → **0,07 s** |
 
-Tempi misurati a 60 fotogrammi; «un colpo ogni» senza il fermo immagine. Il danno per colpo scende insieme al ritmo e gli usi salgono: danno al secondo uguale, stessa durata in scontri ([balance.md](balance.md) → «Armi»). Prova e misure: `tools/godot/test_combat_flow.gd` (`-- --measure` = solo i numeri).
+Tempi misurati a 60 fotogrammi; «un colpo ogni» è la media della catena, senza il fermo immagine. Il danno per colpo scende insieme al ritmo e gli usi salgono: danno al secondo uguale, stessa durata in scontri ([balance.md](balance.md) → «Armi»). Prova e misure: `tools/godot/test_combat_flow.gd` (`-- --measure` = solo i numeri).
 
-- **Velocità della clip**: `ActionData.speed` (spada 1,1, ascia 1,16). I tempi del `.tres` restano secondi della clip com'è cotta; in codice si usano `seconds(da, a)` e `cycle()`.
+- **Velocità della clip**: `ActionData.speed` (spada 1,1, ascia 1,2, lancia 1,15). I tempi del `.tres` restano secondi della clip com'è cotta; in codice si usano `seconds(da, a)` e `cycle()`.
+
+## Catena di tre colpi
+
+(2026-12-23. Catene scelte dall'utente fra due per arma, riprese dalla camera di gioco; da provare con F5 e sul telefono.)
+
+| Arma (gesto) | 1 | 2 | 3, d'oro |
+|---|---|---|---|
+| Spada (`action_sword_slash`) | fendente, `Attack1H04` | dal basso, `Attack1H05` | affondo largo, `Attack1H03`, 140° |
+| Ascia (`action_axe_war`) | larga, `Attack2H01`, 150° | diagonale, `AttackPolearm02` | schianto, `Attack2H02` |
+| Lancia (`action_spear_thrust`) | affondo, `AttackPolearm01` | dall'alto, `AttackPolearm03` | spazzata, `AttackPolearm02`, 160° |
+
+- **Tre gesti per arma, come dati.** `ItemData.action` è il primo colpo, `ActionData.then` quelli dopo. Ognuno ha clip, tempi, peso, fruscio e i numeri suoi: `power` (quanto fa rispetto al danno dell'arma), `arc_deg` e `more_reach` (ventaglio e portata, 0 = quelli dell'arma). `then` vuoto = si ripete il primo: attrezzi e armi senza catena vanno come prima. Dei nemici lo usa solo il Senza Nome, che copia l'arma del PG (il primo colpo); i capi con l'ascia hanno la clip nelle loro mosse, Bersi `action_axe_smash`.
+- **Va da sola**, tenendo premuto o toccando. A che colpo si è lo dice `BattleRunes.streak`, lo stesso contatore di Tiwaz e della Falce: il terzo colpo delle rune è sempre il terzo gesto. Va avanti anche a vuoto, camminando, schivando, cambiando nemico; dopo 3 s senza colpire si ricomincia. Un colpo annullato prima dell'impatto non conta.
+- **Un tocco in ritardo continua la catena.** Arrivato quando il gesto sta già finendo, passa al colpo dopo da dov'è il braccio (`Player._strike_loop`). Prima tornava di scatto alla posa di partenza (15–85 cm in un fotogramma) e rientrava nel gesto.
+- **Passare da un colpo all'altro**: si lascia il gesto a `chain_at`, si entra nel prossimo da `chain_from`, dissolvenza di 0,2 s. La regola, misurata: **uscire presto (0,17–0,2 s dopo l'impatto) ed entrare presto**, con la carica del colpo dopo che si vede. A parità di ritmo, nel passaggio la punta fa 28–52 cm a fotogramma invece di 96–203. Aspettare la fine del gesto e saltare la carica fa scattare il braccio.
+- **`impact_time`** è il fotogramma in cui la punta passa davanti al PG, non quello in cui parte: 0,02 s prima la lama è ancora di lato di 25–30° e il danno arriva prima del colpo.
+- **Distanza dal bersaglio** (`AttackData.stop_distance`): col passo finiva a 0,55–0,8 m dal suo corpo, cioè addosso, e il gesto non si vedeva. Ora spada 0,95, ascia 1,35, lancia 1,2.
+- **Il terzo colpo è d'oro** (`golden`): fa una volta e mezzo gli altri, scia d'oro, fruscio e colpo più gravi, fermo immagine più lungo (×1,4), una runa a terra quando va a segno.
+- **Danno al secondo**: `ActionData.blows_per_second()`, la media dei tre colpi; lo usa `balance_report.gd`.
+- **Vedere una catena**: `tools/godot/godot_bg.sh --path . --resolution 1920x1080 --script tools/godot/chain_preview.gd -- --out=<cartella> --weapon=<id> --action=<gesto.tres>` salva un'immagine a fotogramma dalla camera di gioco; `chain_try.gd` apre una partita di prova con tre manichini (F5 spada, F6 ascia, F7 lancia; F8 un draugr, F9 tre; R Giro, F Balzo, Q urlo).
+- Prova: `test_chain.gd` → `CHAIN ok`.
+
+## Giro e Balzo
+
+(Costruiti il 2026-12-23, da provare con F5 e sul telefono. I numeri sono di Claude.)
+
+| | Balzo | Giro |
+|---|---|---|
+| Si impara | dopo la prima uscita | dopo la seconda uscita |
+| Tasto su PC | F | R |
+| Cosa fa | salta fino a 6 m addosso al bersaglio, anche sopra chi sta in mezzo | la lama fa un giro intero e prende ognuno quando gli arriva addosso |
+| Danno dell'arma | ×1,5 al bersaglio, quasi metà ai vicini | ×1,4 al bersaglio, metà agli altri |
+| In più | stordisce 1,4 s e interrompe | 0,7 m di portata oltre quella dell'arma |
+| Torna in | 14 s | 10 s |
+
+- **Una mossa è un colpo dell'arma con i suoi dati** (`WeaponMoveData` in `data/moves/`: nome, icona, runa, ricarica, dopo quante uscite; il gesto è un `ActionData` come quelli della catena). Passa dalla stessa strada di un attacco: portata, passo, scia, rune, usura, e nella catena entra ed esce senza scatti. Scartato: un sistema di abilità a parte, con stati suoi; avrebbe voluto dire rifare quello che un colpo fa già e avere due modi di interrompersi.
+- **Quali armi**: `ActionData.moves` sul gesto dell'arma. Con le altre il pulsante è spento e, toccato, dice quale serve.
+- **Quando parte**: chiesta a metà di un colpo, subito se il colpo è lontano dall'impatto, se no appena ha colpito. Senza nemici a tiro non parte e non si spende. A vuoto non si ricarica. Il terzo colpo della catena resta il terzo: le mosse non contano.
+- **Il Balzo**: se il bersaglio è più lontano gli va prima incontro. In volo non si schiva; una schivata chiesta in volo parte appena a terra. Il salto finisce sul nemico verso cui è partito, anche toccandone un altro; se quello cade prima si scende lì dove si è, e la mossa non si consuma. **I re** restano fermi metà tempo e mai mentre annunciano un colpo: non si interrompe il loro cerchio a terra. Preso appena ha colpito, un re resta scoperto 0,7 s in più. Gli altri, fermati in quel momento (Balzo, ascia pesante, Boato), tengono la pausa che avevano: fermarli non li fa riattaccare prima.
+- **Il Giro** prende quasi tutto un branco che attacca: 2,9 su 3 draugr, 3,7 su 4 predoni, uguale con le tre armi (`_whirl`: un fermo immagine breve a testa).
+- **Ricariche per mossa, non per arma**: cambiare arma non dà mosse in più. La Falce le accorcia di 1 s se il terzo colpo va a segno, Ingwaz di un quarto. Rinascendo sono pronte.
+- **Effetti**: scia d'oro, runa a terra (`RuneFlash`: Thurisaz per il Balzo, Raidho per il Giro), polvere all'atterraggio, anello d'oro ai piedi di chi è stordito, vibrazione più forte. Tutto riscaldato in `LoadingScreen._warm_fight`, nessuna luce vera.
+- **Quanto pesano**: 19–26% del danno ai quattro re col giocatore automatico (12 scontri con, 12 senza); lo scontro dura dal 5 al 35% in meno. Con i primi numeri (×2 e ×1,5, 12 e 8 s) erano il 36–39%.
+- Prova: `test_weapon_moves.gd` → `MOVES ok`. Per guardarle: `chain_try.gd` (R e F).
 
 ## Schivata
 
 - Pulsante tondo a sinistra di Attacco, **Maiusc** su PC. Rotola di 3,3 m in mezzo secondo verso il joystick; a joystick fermo si allontana dal bersaglio agganciato, senza bersaglio va dove guarda.
 - **0,35 s senza danni** dall'inizio, torna in 1,2 s (Ehwaz: 0,8). Muri e massi la fermano.
-- Interrompe un colpo d'arma o d'attrezzo prima dell'impatto, un canto, un boccone. La raccolta da terra solo dopo la presa.
+- Interrompe un colpo d'arma o d'attrezzo prima dell'impatto, un urlo, un boccone. La raccolta da terra solo dopo la presa.
 - **Comandi che tornano subito** (2026-12-22, da provare): finito lo spostamento (0,5 s), se il joystick è mosso o Attacco è premuto la coda della capriola si lascia; altrimenti la clip finisce (~0,65 s).
 - **Tocco in anticipo**: chiesta quando non si può (ricarica, raccolta in corso) resta valida 0,25 s (`DODGE_MEMORY`) e parte appena può. Si dimentica con la morte, i comandi fermi, un pannello aperto o i comandi lasciati.
 - Numeri: costanti `DODGE_*` in `player.gd`. Clip: `tools/godot/bake_roll.gd`.
 
-## Galdr
+## Urli
 
-- Due pulsanti sopra Attacco (**Q** e **R**), nascosti finché non si conosce un canto; anello che si riempie e secondi che mancano. Spenti se il canto vuole un bersaglio e a tiro non c'è nessuno.
-- Si canta **camminando piano**: la voce esce dopo 0,38 s, una schivata prima lo annulla senza consumare la ricarica.
-- Il bersaglio è quello agganciato se è a tiro, altrimenti il più vicino. +25% di danno per ogni re abbattuto.
+(Dal 2026-12-22 al posto dei canti. Dell'utente: fino a tre parole tenendo premuto, un pulsante solo, si cambia al fuoco. Numeri e aspetto di Claude, 2026-12-22, da confermare con F5 e sul telefono.)
 
-| Canto | Dati | Effetto in `game/systems/galdr/` |
-|---|---|---|
-| Vampa, Urlo, Radici, Pelle di pietra, Fratello lupo, Folgore | `data/galdr/galdr_<id>.tres` (danno, raggio, durata, ricarica, versi, suono) | `galdr_<id>.gd`, estende `GaldrEffect` |
+- **Un pulsante** a sinistra di Attacco (**Q**), nascosto finché non si conosce un urlo; anello che si riempie e secondi che mancano. Spento se l'urlo vuole un bersaglio e a tiro non c'è nessuno.
+- **Toccare = una parola**: esce dopo 0,38 s, come prima. **Tenere premuto** ne dice un'altra ogni ~0,38 s, finché se ne sanno (`Progress.words_known`: una, più una per ognuno dei primi due re). All'ultima parte da solo; lasciando prima parte subito, con le parole dette fino in fondo.
+- Si grida **camminando piano**. Una schivata prima che esca lo annulla senza consumare la ricarica, anche a due parole già dette. Premuto troppo presto (si rotola, si mangia, si raccoglie, manca poco alla ricarica, il nemico non è ancora a tiro) parte appena può, finché il dito resta giù: un urlo solo per pressione.
+- Il bersaglio è quello agganciato se è a tiro, altrimenti il più vicino; se cade mentre si grida si va sul più vicino. +25% di danno per ogni re abbattuto.
+- **Cosa fanno le parole**: più portata; chi dura (Boato, Radici, Pelle di pietra, Fratello lupo) dura di più e non fa più male, Vampa e Folgore fanno più danno; la ricarica si allunga. Così una parola sola resta utile: esce prima e torna prima. Non cambiano mai la distanza a cui si aggancia e il 60% di Pelle di pietra.
 
-- **Un canto nuovo** = un `.tres` più uno script che estende `GaldrEffect` e riscrive `_begin` (e `_process` se dura). `GaldrEffect` offre chi colpire (`foes`, `strike`), l'onda dipinta a terra (`wave`, `glide`), luce, suono, scossa. Vale anche per un nemico che canta: i suoi bersagli sono il PG.
-- **Pietra del canto** (`song_stone.tscn`): si legge col pulsante contestuale, i due versi salgono dalla pietra, il canto va da solo nella prima casella libera. Una per terra (`GaldrData.place`): alla prima visita metà delle volte e con una guardia sola, dalla seconda sempre e con due; imparato il canto, mai più. Nei tumuli la mette il tumulo, con `galdr` già scelto.
+| | 1 parola | 2 parole | 3 parole |
+|---|---|---|---|
+| Portata · durata · danno · ricarica | ×1 | ×1,2 · ×1,35 · ×1,4 · ×1,35 | ×1,4 · ×1,75 · ×1,9 · ×1,7 |
+| Vampa | 45 danni, 3,5 m · 25 s | 63, 4,2 m · 34 s | 86, 4,9 m · 43 s |
+| Boato | ferma 2,5 s, 7 m · 30 s | 3,4 s, 8,4 m · 41 s | 4,4 s, 9,8 m · 51 s |
+| Radici (8 danni al secondo) | 4 s, 4 m · 30 s | 5,4 s, 4,8 m · 41 s | 7 s, 5,6 m · 51 s |
+| Pelle di pietra | 6 s · 40 s | 8,1 s · 54 s | 10,5 s · 68 s |
+| Fratello lupo | 20 s · 60 s | 27 s · 81 s | 35 s · 102 s |
+| Folgore | 160 danni, 3 m · 35 s | 224, 3,6 m · 47 s | 304, 4,2 m · 60 s |
+
+L'ultimo numero di ogni casella è la ricarica. I moltiplicatori stanno in cima a `galdr_effect.gd`; l'effetto lavora su una copia del `.tres`.
+
+- **Come si vede e si sente**: le parole compaiono una dopo l'altra sopra la testa e volano via quando l'urlo esce; con un bersaglio la riga va dalla parte opposta, per non coprirgli il nome e la vita. A ogni parola il fiato è più basso e più forte, vibrazione e camera spingono un po' di più; dalla seconda tutto il corpo prende fiato e si butta avanti, perché il braccio è già in alto. Con due e tre parole crescono anche il suono e la scossa dell'urlo, le schegge di Pelle di pietra e il lupo. Attorno all'anello un segno per ogni parola che si sa, che si riempie mentre la si dice; con una sola, niente segni.
+- **Codice**: `GaldrCaster` (`press` quando il dito scende, `let_go` quando si alza; `sing()` = una parola, senza pulsante). Il gesto è `Player.play_action`: finché il suo ultimo parametro risponde vero, l'impatto aspetta.
+- **Un urlo nuovo** = un `.tres` in `data/galdr/` (danno, raggio, durata, ricarica, tre parole, versi, suono) più uno script in `game/systems/galdr/` che estende `GaldrEffect` e riscrive `_begin` (e `_process` se dura). `GaldrEffect` offre chi colpire (`foes`, `strike`), l'onda dipinta a terra (`wave`, `glide`), luce, suono, scossa. Vale anche per un nemico che grida: i suoi bersagli sono il PG. Il Senza Nome usa l'urlo che hai sul pulsante, con una parola (Pelle di pietra no: non ne ha la mossa).
+- **Pietra del canto** (`song_stone.tscn`): si legge col pulsante contestuale, i due versi salgono dalla pietra e, svaniti, arriva il nome dell'urlo; va da solo sul pulsante se è vuoto. Una per terra (`GaldrData.place`): alla prima visita metà delle volte e con una guardia sola, dalla seconda sempre e con due (nel Bosco cupo un orso solo); imparato l'urlo, mai più. Nei tumuli la mette il tumulo, con `galdr` già scelto.
 
 ## Rune nello scontro
 
@@ -56,7 +136,7 @@ Tutte in `game/systems/combat/battle_runes.gd` (figlio del PG): il colpo dato ch
 
 ## Peso dei colpi
 
-- `ActionData.weight` (0–1: lancia 0,2, spada 0,4, ascia da guerra 1) decide quanto si sposta chi prende il colpo e quanto si muove la camera. Con un'arma pesante un nemico comune resta fermo 0,22 s (il suo colpo va a vuoto); uno forte si sposta la metà, un re mai.
+- `ActionData.weight` (0–1: lancia 0,2, spada 0,4, ascia da guerra 1) decide quanto si sposta chi prende il colpo e quanto si muove la camera. Con un'arma pesante un nemico comune resta fermo 0,22 s (il suo colpo va a vuoto; a chi è tenuto fermo cade anche lo scudo); uno forte si sposta la metà, un re mai.
 - Colpi speciali delle rune (da ×1,5): numero grande e dorato, tonfo, fermo immagine più lungo. Un nemico forte o un re che cade: un attimo di rallentatore.
 - **Un fermo più corto non tronca quello in corso** (`Melee.hitstop`, 2026-12-22): prima il fermo dell'arma arrivava subito dopo il rallentatore del nemico forte e lo spegneva dopo 0,05 s.
 - Colpiti: camera spinta dalla parte opposta, vibrazione, freccia rossa sul bordo se chi ha colpito è fuori dallo schermo. Sotto un quarto di vita il bordo dello schermo pulsa di rosso (`fight_feedback.gd`: una cornice, niente disegni a tutto schermo).
@@ -93,7 +173,7 @@ Tutto in `enemy.gd`, **solo aspetto**: non ferma, non ritarda e non annulla un a
 - **Contraccolpo**: il modello si piega via da chi colpisce di 12° (comune), 6° (forte), 2° (re), va in 0,04 s e torna in 0,16. Si somma alla pendenza del terreno (`_pose_model`): chi tocca la rotazione del modello passa di lì.
 - **Lampo** a 0,45 per 0,05 s, poi sfuma in 0,16. Il materiale sopra c'è solo mentre si vede.
 - **Effetto di colpo** (`hit_fx`, al massimo 17 particelle e quattro effetti vivi insieme; niente sangue): pelo per lupi e orso, schegge d'osso e polvere `hit_fx_bone` per draugr, guardie e il Senza Nome, faville e fili `hit_fx_cloth` per i predoni, ghiaccio per chi è di brina. Cacciatore e Fabbro senza, di proposito.
-- **Comune abbattuto**: polvere quando il corpo tocca terra (0,5 s) e, se l'ha ucciso il PG, fermo immagine di 0,03 s se non ne corre già uno più lungo. In pratica si nota coi galdr: con un'arma vale il suo, più lungo.
+- **Comune abbattuto**: polvere quando il corpo tocca terra (0,5 s) e, se l'ha ucciso il PG, fermo immagine di 0,03 s se non ne corre già uno più lungo. In pratica si nota con gli urli: con un'arma vale il suo, più lungo.
 - **Voce** `EnemyData.voice_pitch`: avviso, lamento, morte e verso da fermo più grossi o più acuti (capobranco 0,85, lupo di brina 1,08, capo dei predoni 0,9, arciere 1,06; Cacciatore 0,92, Fabbro 0,85, Gelido 1,0, Senza Nome 1,1). Mai i suoni dei colpi, montati a tempo col gesto.
 - **Botte a terra**: `slam_heavy.tres` (quattro varianti) per forti e re; il tonfo semplice resta all'orso.
 - Il primo scontro non scatta: la schermata di caricamento prepara prima questi effetti (`docs/optimization.md` → «Riscaldamento degli shader»).
@@ -111,7 +191,8 @@ Cibo, unguento e bende si usano anche nello scontro, camminando piano: il pezzo 
 
 | Scelta | Perché | Scartato |
 |---|---|---|
-| Si canta e si mangia camminando | fermarsi davanti a un nemico col pollice su un altro pulsante vuol dire prenderle sempre | canto da fermi |
-| Il canto annullato non costa | punire chi legge bene il colpo del nemico è il contrario di quello che si vuole | ricarica consumata |
+| Si grida e si mangia camminando | fermarsi davanti a un nemico col pollice su un altro pulsante vuol dire prenderle sempre | urlo da fermi |
+| L'urlo annullato non costa, nemmeno a due parole dette | punire chi legge bene il colpo del nemico è il contrario di quello che si vuole | ricarica consumata |
+| Una parola conta quando è detta fino in fondo | lasciando a metà si esce subito con quelle già dette, senza regalarne una | contarla appena comincia |
 | Fratello lupo attraversa corpi e muri | è nebbia, e un alleato incastrato dietro un masso è peggio di uno che passa attraverso | alleato con collisione |
 | Il lupo non sveglia chi non ti ha visto | un aiuto non deve portarti addosso mezza zona | attacca il più vicino comunque |

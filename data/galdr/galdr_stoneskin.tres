@@ -10,6 +10,7 @@ script = ExtResource("1")
 id = &"galdr_stoneskin"
 title = "Pelle di pietra"
 text = "Per 6 secondi subisci il 60% di danni in meno e i colpi non ti scuotono."
+words = PackedStringArray("Stein", "Húd", "Bjarg")
 verse = "Fui monte prima d'essere carne:
 colpisca il ferro, si spezzi il ferro."
 icon = ExtResource("2")

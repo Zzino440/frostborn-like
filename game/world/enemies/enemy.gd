@@ -669,8 +669,13 @@ func _end_move() -> void:
 		if state == State.ATTACK:
 			state = State.CHASE
 		return
-	_cooldown = maxf(data.attack_interval * pow(data.phase_pace, _moves.phase - 1) - move.recover - move.lead(), 0.15)
+	_cooldown = _pause_after(move)
 	state = State.CHASE                # cosa fa adesso lo dice il passo dopo: il fermo in mezzo era uno scatto
+
+
+## Secondi dalla fine di una mossa alla prossima.
+func _pause_after(move: EnemyMoveData) -> float:
+	return maxf(data.attack_interval * pow(data.phase_pace, _moves.phase - 1) - move.recover - move.lead(), 0.15)
 
 
 ## Il re passa di fase: verso, un attimo fermo, poi la mossa nuova (EnemyMoves.choose).
@@ -1117,16 +1122,36 @@ func unaware() -> bool:
 	return state in [State.IDLE, State.WANDER]
 
 
-## Fermo dov'è per `seconds`: non cammina, non colpisce, un colpo già partito va a vuoto (Urlo, Radici).
+## Fermo dov'è per `seconds`: non cammina, non colpisce, un colpo già partito va a vuoto (Boato, Radici).
 func hold(seconds: float) -> void:
 	if state == State.DEAD:
 		return
 	_held = maxf(_held, seconds)
 	velocity = Vector3.ZERO
 	_anim.speed_scale = 0.0
+	if data.guard > 0.0:
+		health.damage_reduction = 0.0      # lo scudo gli cade
 	if _moves and _moves.current:
-		_moves.cancel()                    # il colpo annunciato non arriva più
-		_cooldown = 0.0
+		# il colpo annunciato non arriva più; se ha già colpito la pausa gli resta, se no fermarlo lo farebbe riattaccare prima
+		_cooldown = _moves.current.recover + _pause_after(_moves.current) if _moves.has_hit() else 0.0
+		_moves.cancel()
+
+
+## Stordito (Balzo): fermo per `seconds`, con l'anello ai piedi, e il colpo che dava va a vuoto. Un re la metà, e mai mentre ne
+## annuncia uno: quello si schiva. Se ha appena colpito resta scoperto di più.
+func daze(seconds: float, color: Color) -> void:
+	if state == State.DEAD:
+		return
+	var busy := data.rank == EnemyData.Rank.BOSS and _moves != null and _moves.current != null
+	if data.rank == EnemyData.Rank.BOSS:
+		seconds *= 0.5
+	if busy and not _moves.is_open():
+		return
+	if busy:
+		_moves.stay_open(seconds)
+	else:
+		hold(seconds)
+	HoldMark.put(self, seconds, color)
 
 
 ## Va piano per `seconds`: `factor` 0,5 = metà velocità. Vale il rallentamento più forte.

@@ -63,23 +63,18 @@ var _lean := Vector2.ZERO              ## inclinazione del corpo: x avanti, y a 
 var _upright: Basis                    ## orientamento di `model` senza inclinazione
 var _idle_wait := 0.0                  ## secondi da fermo che mancano alla prossima variazione
 var _last_fidget := -1
-var _pace := 1.0                       ## velocità del gesto scelto (ActionData.speed)
+var _action: ActionData                ## il gesto scelto (set_action)
 var _paced_clips := {}                 ## [clip, velocità] → copia coi tempi accorciati
 var _body_clips: Dictionary[Animation, Animation] = {}  ## clip → copia con B-handProp scalato per la mano del corpo
 
 const CHAIN_XFADE := 0.2
 
 ## `from` > 0 = il colpo parte già a metà clip (salta la carica: primo colpo degli attrezzi, player.gd → gather).
-func strike(from := 0.0) -> void:
+## `link` = un altro colpo della catena del gesto scelto (ActionData.then; null = il primo).
+func strike(from := 0.0, link: ActionData = null) -> void:
 	if not is_striking():
 		_fading = false
-		var clip := _strike_clip(_chain_input)
-		clip.use_custom_timeline = from > 0.0
-		if from > 0.0:
-			from /= _pace
-			clip.start_offset = from
-			clip.timeline_length = _tree.get_animation(clip.animation).length - from
-			clip.stretch_time_scale = false
+		_load_strike(link if link else _action, from)
 		_tree["parameters/strike/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
 
 
@@ -89,19 +84,28 @@ func stop_strike() -> void:
 	_tree["parameters/strike/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT
 
 
-## Colpi di fila (player.gd → _strike_loop): a colpo in corso fa ripartire la clip dal secondo `from`
-## con una dissolvenza incrociata (CHAIN_XFADE) dalla posa attuale, senza ripassare dalla posa di partenza.
-## Due copie della clip in un AnimationNodeTransition: una sfuma via mentre l'altra riparte.
-## La partenza a metà clip usa la timeline personalizzata del nodo: un TimeSeek farebbe chiudere il OneShot.
-func chain_strike(from: float) -> void:
+## Colpi di fila (player.gd → _strike_loop): a colpo in corso fa ripartire la clip, o quella del prossimo colpo della catena
+## (`link`), dal secondo `from` con una dissolvenza incrociata (CHAIN_XFADE) dalla posa attuale, senza ripassare dalla posa di
+## partenza. Due copie in un AnimationNodeTransition: una sfuma via mentre l'altra riparte.
+func chain_strike(from: float, link: ActionData = null) -> void:
 	_chain_input = 1 - _chain_input
-	from /= _pace
+	_load_strike(link if link else _action, from)
+	_tree["parameters/chain/transition_request"] = str(_chain_input)
+
+
+## Mette nella copia di turno la clip di `step`, dal secondo `from`. La partenza a metà clip usa la timeline personalizzata del
+## nodo: un TimeSeek farebbe chiudere il OneShot.
+func _load_strike(step: ActionData, from: float) -> void:
+	var strike_node := _strike_node()
+	strike_node.fadein_time = step.fade_in
+	strike_node.fadeout_time = step.fade_out
+	from /= step.speed
 	var clip := _strike_clip(_chain_input)
+	clip.animation = _strike_name(step)
 	clip.use_custom_timeline = from > 0.0
 	clip.start_offset = from
 	clip.timeline_length = _tree.get_animation(clip.animation).length - from
 	clip.stretch_time_scale = false
-	_tree["parameters/chain/transition_request"] = str(_chain_input)
 
 
 ## Il modello in mano (null = mani vuote): la scia dell'arma ne segue impugnatura e punta.
@@ -113,9 +117,13 @@ func _strike_clip(index: int) -> AnimationNodeAnimation:
 	return (_tree.tree_root as AnimationNodeBlendTree).get_node(StringName("strike_clip_%d" % index))
 
 
+func _strike_node() -> AnimationNodeOneShot:
+	return (_tree.tree_root as AnimationNodeBlendTree).get_node(&"strike")
+
+
 ## Dissolvenza d'uscita del colpo attuale: per ripartire prima che il corpo torni in posa.
 func strike_fadeout() -> float:
-	return ((_tree.tree_root as AnimationNodeBlendTree).get_node(&"strike") as AnimationNodeOneShot).fadeout_time
+	return _strike_node().fadeout_time
 
 ## Colpo subito: un sussulto di busto, testa e braccia sopra quello che il corpo sta facendo. Solo aspetto:
 ## non interrompe il gesto in corso né il movimento.
@@ -136,33 +144,38 @@ func is_striking() -> bool:
 	return _tree["parameters/strike/active"] or _tree["parameters/strike/request"] == AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
 
 
-## Sceglie il gesto che strike() suonerà (colpo dell'oggetto in mano, raccolta da terra…). Agisce solo sulle ossa
-## che la clip contiene: quelle che mancano (es. le dita nelle animazioni di HY-Motion) restano della presa.
-## Ogni clip ha un nome suo nella libreria: sostituendola sotto lo stesso nome l'AnimationTree ne terrebbe la durata vecchia.
+## Sceglie il gesto che strike() suonerà (colpo dell'oggetto in mano, raccolta da terra…), con la sua catena e le mosse. Agisce solo sulle
+## ossa che le clip contengono: quelle che mancano (es. le dita nelle animazioni di HY-Motion) restano della presa.
 func set_action(action: ActionData) -> void:
+	if action == _action:
+		return
+	for step in _action.strikes() if _action else [] as Array[ActionData]:
+		_filter_strike(step, false)
+	_action = action
+	for step in action.strikes():
+		_filter_strike(step, true)
+	_strike_node().filter_enabled = true
+	for i in 2:
+		_strike_clip(i).animation = _strike_name(action)
+
+
+func _filter_strike(step: ActionData, on: bool) -> void:
+	var clip := _tree.get_animation(_strike_name(step))
+	for track in clip.get_track_count():
+		_strike_node().set_filter_path(clip.track_get_path(track), on)
+
+
+## Nome nella libreria della clip di quel colpo, che ci entra la prima volta. Ogni clip ha un nome suo: sostituendola sotto lo
+## stesso nome l'AnimationTree ne terrebbe la durata vecchia.
+func _strike_name(step: ActionData) -> StringName:
 	var library := _tree.get_animation_library(&"body")
-	var tree := _tree.tree_root as AnimationNodeBlendTree
-	var strike := tree.get_node(&"strike")
-	strike.fadein_time = action.fade_in
-	strike.fadeout_time = action.fade_out
-	var old := _tree.get_animation((tree.get_node(&"strike_clip_0") as AnimationNodeAnimation).animation)
-	for track in old.get_track_count():
-		strike.set_filter_path(old.track_get_path(track), false)
-	var clip := _at_pace(for_body(action.clip), action.speed)
-	_pace = action.speed
-	var clip_name := &""
+	var clip := _at_pace(for_body(step.clip), step.speed)
 	for name in library.get_animation_list():
 		if library.get_animation(name) == clip:
-			clip_name = name
-			break
-	if clip_name.is_empty():
-		clip_name = StringName("strike_%d" % library.get_animation_list().size())
-		library.add_animation(clip_name, clip)
-	for i in 2:
-		(tree.get_node(StringName("strike_clip_%d" % i)) as AnimationNodeAnimation).animation = StringName("body/" + clip_name)
-	for track in clip.get_track_count():
-		strike.set_filter_path(clip.track_get_path(track), true)
-	strike.filter_enabled = true
+			return StringName("body/" + name)
+	var clip_name := StringName("strike_%d" % library.get_animation_list().size())
+	library.add_animation(clip_name, clip)
+	return StringName("body/" + clip_name)
 
 
 ## La clip suonata `speed` volte più in fretta (ActionData.speed): una copia coi tempi accorciati, sempre la stessa. Così fine,

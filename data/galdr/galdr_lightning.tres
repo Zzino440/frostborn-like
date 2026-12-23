@@ -10,6 +10,7 @@ script = ExtResource("1")
 id = &"galdr_lightning"
 title = "Folgore"
 text = "Il fulmine cade sul bersaglio: 160 danni a lui, 60 a chi gli sta entro 3 metri."
+words = PackedStringArray("Hamar", "Slá", "Elding")
 verse = "Martello che batti sopra le nubi,
 ti mostro la fronte: colpisci là."
 icon = ExtResource("2")

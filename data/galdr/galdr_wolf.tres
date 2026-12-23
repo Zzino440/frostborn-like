@@ -10,6 +10,7 @@ script = ExtResource("1")
 id = &"galdr_wolf"
 title = "Fratello lupo"
 text = "Un lupo di nebbia combatte con te per 20 secondi."
+words = PackedStringArray("Úlf", "Bródir", "Kom")
 verse = "Nebbia nel passo, nebbia nel dente:
 fratello di bosco, corri al mio fianco."
 icon = ExtResource("2")

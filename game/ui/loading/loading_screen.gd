@@ -74,6 +74,10 @@ func cover(map: GameMap, player: Node3D) -> void:
 	AudioServer.set_bus_mute(_sfx, true)
 	var holder := Node3D.new()
 	map.add_child(holder)
+	var foes := map.find_children("*", "Enemy", true, false)   # da subito: in una partita nuova i lupi se ne vanno fra un attimo (FirstWolves)
+	var hud := get_tree().current_scene.get_node_or_null(^"Hud")
+	if hud:
+		await hud.warm_up()   # pannelli e vestiti dello zaino: la loro grafica si prepara qui, non al primo tocco. Prima di tutto: aperti spengono il 3D
 	var seen := {}
 	var offset := 0
 	for node: ResourceNode in map.find_children("*", "ResourceNode", true, false):
@@ -88,15 +92,13 @@ func cover(map: GameMap, player: Node3D) -> void:
 			offset += 1
 			copy.hits = 1 if last else maxi(copy.hits, 2)   # nella base l'originale può essere già a metà
 			copy.hit(player.global_position)
-	var flashing := _warm_fight(map, player, holder)
-	var hud := get_tree().current_scene.get_node_or_null(^"Hud")
-	if hud:
-		await hud.warm_up()   # pannelli e vestiti dello zaino: la loro grafica si prepara qui, non al primo tocco
+	var flashing := _warm_fight(map, player, holder, foes)
 	var no_gpu := DisplayServer.get_name() == "headless"   # prove: niente shader da scaldare, bastano i fotogrammi per assestarsi
 	var start := Time.get_ticks_msec()
 	var party := LEVEL_UP.instantiate() as Node3D   # la luce del livello nuovo: deve accendersi senza scatti già la prima volta
 	holder.add_child(party)
 	party.global_position = player.global_position
+	await get_tree().process_frame         # almeno un fotogramma anche nelle prove senza GPU
 	var quiet_since := start
 	var count := _pipelines()
 	while not no_gpu and Time.get_ticks_msec() - quiet_since < QUIET_MS and Time.get_ticks_msec() - start < MAX_MS:
@@ -127,11 +129,13 @@ func cover(map: GameMap, player: Node3D) -> void:
 ## Il primo scontro: quello che di solito compare la prima volta a metà di un colpo si disegna qui, davanti alla camera e sotto la
 ## copertura. Tutto figlio di `holder` (se ne va con lui), senza segnali né danni. Una volta per sessione, tranne gli effetti di
 ## colpo dei nemici di questa mappa. Restituisce i nemici col lampo addosso, uno per tipo: chi chiama glielo toglie.
-func _warm_fight(map: GameMap, player: Node3D, holder: Node3D) -> Array[Enemy]:
+func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]) -> Array[Enemy]:
 	var at := player.global_position + Vector3(0.0, 0.0, 2.0)
 	var effects := {}
 	var kinds := {}
-	for enemy: Enemy in map.find_children("*", "Enemy", true, false):
+	for enemy: Variant in foes:
+		if not is_instance_valid(enemy):
+			continue
 		if enemy.hit_fx:
 			effects[enemy.hit_fx] = true
 		if enemy.health.is_alive() and not kinds.has(enemy.scene_file_path):
@@ -164,6 +168,9 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D) -> Array[Enemy]:
 	holder.add_child(body)
 	body.global_position = at
 	SweepRing.spawn(body, 1.5)
+	HoldMark.put(body, 1.0, Color.WHITE)
+	for move in WeaponMoves.ALL:
+		RuneFlash.spawn(holder, at, move.rune, 1.0)
 	WeaponTrail.warm(holder, at)
 	for scene: PackedScene in _weapons(player):
 		var weapon := scene.instantiate() as Node3D

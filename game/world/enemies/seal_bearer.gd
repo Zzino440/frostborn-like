@@ -82,9 +82,11 @@ static func _appoint(props: ZoneProps, difficulty: PlaceData.Difficulty) -> void
 	_gather_guards(props, group, strong, GUARDS[difficulty])
 
 
-## Le guardie: i nemici comuni più vicini, spostati accanto a lui dove non c'è niente in mezzo.
+## Le guardie: i nemici comuni più vicini, spostati accanto a lui dove non c'è niente in mezzo. Se era in un branco, chi è di
+## troppo va per conto suo.
 static func _gather_guards(props: ZoneProps, group: Node, strong: Enemy, count: int) -> void:
-	var others: Array[Node] = group.get_children().filter(func(n: Node) -> bool: return n != strong and not n.has_meta(ZoneProps.GUARD))   # chi guarda un baule resta lì
+	var others: Array[Node] = group.get_children().filter(func(n: Node) -> bool:   # chi guarda un baule resta lì, gli orsi stanno soli
+		return n != strong and n.data.rank == EnemyData.Rank.COMMON and n.data.id != ZoneProps.LONER and not n.has_meta(ZoneProps.GUARD))
 	others.sort_custom(func(a: Node3D, b: Node3D) -> bool:
 		return a.position.distance_squared_to(strong.position) < b.position.distance_squared_to(strong.position))
 	for guard: Enemy in others.slice(0, count):
@@ -96,6 +98,24 @@ static func _gather_guards(props: ZoneProps, group: Node, strong: Enemy, count: 
 				guard.position = Vector3(at.x, strong.position.y, at.z)   # la quota giusta la prende al primo passo
 				guard.home = guard.global_position
 				break
+	for extra: Enemy in others.slice(count):
+		if extra.position.distance_to(strong.position) <= CLOSE_ENOUGH:
+			_send_away(props, group, extra)
+
+
+## Un altro posto della zona, lontano da tutti quanto lo è un branco (ZoneProps); se proprio non c'è, quanto chi sta da solo.
+static func _send_away(props: ZoneProps, group: Node, enemy: Enemy) -> void:
+	var spawn: Vector3 = props.get_parent().get_node(^"SpawnPoint").position
+	var reach := props.half - props.enemy_edge
+	for k in 600:
+		var gap := ZoneProps.PACK_GAP if k < 500 else props.enemy_gap
+		var at := Vector3(randf_range(-reach, reach), 0.0, randf_range(-reach, reach))
+		if Enemy._flat(at - spawn).length() < props.enemy_clear or group.get_children().any(func(other: Node3D) -> bool:
+				return other != enemy and Enemy._flat(other.position - at).length() < gap) or not _free(props, at, enemy):
+			continue
+		enemy.position = Vector3(at.x, Ground.height(props._data, at), at.z)
+		enemy.home = enemy.global_position
+		return
 
 
 static func _free(props: ZoneProps, at: Vector3, guard: Node3D) -> bool:

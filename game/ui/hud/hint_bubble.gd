@@ -1,5 +1,5 @@
 extends PanelContainer
-## Primi passi: una riga accanto al comando che serve in quel momento (joystick, Raccogli, Crafting, Attacco, Schivata, Eroe, Zaino). Una sola
+## Primi passi: una riga accanto al comando che serve in quel momento (joystick, Raccogli, Crafting, Attacco, Schivata, le mosse, Eroe, Zaino, urlo). Una sola
 ## alla volta, sparisce appena la cosa è fatta e non torna più (parte `hints` del salvataggio). Dice *come* si fa: *cosa* fare
 ## lo dice la saga, e un aiuto non la scavalca mai: il Crafting si indica solo a fuoco acceso, lo Zaino dopo il Crafting.
 ## Sta in Root/Play dell'HUD: sotto i pannelli e in costruzione non si vede.
@@ -7,8 +7,10 @@ extends PanelContainer
 const LOOK_EVERY := 0.25               ## secondi tra un controllo e l'altro
 const STEPS := 2.5                     ## metri camminati: il joystick è imparato
 const FULL_BAG := 3                    ## caselle occupate nello zaino perché valga la pena di aprirlo
+const CROWD := 3.0                     ## metri entro cui due nemici fanno vedere il Giro
 const GAP := 14.0                      ## dal comando
 const MARGIN := 16.0                   ## dal bordo dello schermo
+const POINT := 10.0                    ## la punta verso il comando
 
 ## id → testo; l'ordine è la precedenza.
 const HINTS := {
@@ -16,10 +18,13 @@ const HINTS := {
 	&"weapon": "A mani nude non si combatte: serve un'arma",
 	&"attack": "Tieni premuto per colpire",
 	&"dodge": "Schiva quando sta per colpirti",
+	&"leap": "Salta addosso al bersaglio e lo stordisce",
+	&"spin": "Gira la lama: prende tutti quelli attorno",
 	&"gather": "Tieni premuto per raccogliere",
 	&"craft": "Qui puoi creare un attrezzo",
 	&"rune": "Qui si incide la runa nuova",
 	&"bag": "Qui si indossa e si mangia",
+	&"shout": "Tieni premuto per un'altra parola",
 }
 
 var _player: Node
@@ -36,6 +41,7 @@ var _fade: Tween
 @onready var _controls := {
 	&"move": owner.get_node(^"Joystick"), &"gather": owner.get_node(^"%Gather"), &"craft": owner.get_node(^"%Crafting"),
 	&"rune": owner.get_node(^"%Hero"), &"bag": owner.get_node(^"%Backpack"), &"weapon": owner.get_node(^"%Attack"), &"attack": owner.get_node(^"%Attack"), &"dodge": owner.get_node(^"%DodgeButton"),
+	&"shout": owner.get_node(^"%GaldrButtons").button, &"leap": owner.get_node(^"%LeapButton"), &"spin": owner.get_node(^"%SpinButton"),
 }
 
 
@@ -55,6 +61,13 @@ func bind(player: Node) -> void:
 		player.connect(&"dodged", func(_wait: float) -> void: _finish(&"dodge"))
 	else:
 		_done[&"dodge"] = true
+	player.galdr.sung.connect(func(_song: GaldrData) -> void:
+		if player.galdr.said > 1:
+			_finish(&"shout"))
+	player.moves.changed.connect(func() -> void:
+		for id: StringName in [&"leap", &"spin"]:
+			if player.moves.left(_controls[id].move) > 0.0:
+				_finish(id))
 	var panels := {&"craft": owner.get_node(^"%CraftingPanel"), &"rune": owner.get_node(^"%HeroPanel"), &"bag": owner.get_node(^"%InventoryPanel")}
 	for id: StringName in panels:
 		panels[id].visibility_changed.connect(func() -> void:
@@ -63,15 +76,16 @@ func bind(player: Node) -> void:
 	set_process(_done.size() < HINTS.size())
 
 
-## Chi aveva già una partita prima che esistessero sa già muoversi: gli resta solo la schivata, che è nuova.
+## Chi aveva già una partita prima che esistessero sa già muoversi: gli restano la schivata, le mosse e le parole degli urli, che
+## sono nuove.
 func _restore(state: Dictionary) -> void:
 	_done.clear()
 	for id: String in state.get("done", []):
 		_done[StringName(id)] = true
 	if state.is_empty() and SaveGame.has_progress():
 		for id: StringName in HINTS:
-			_done[id] = id != &"dodge"
-		_done.erase(&"dodge")
+			if id not in [&"dodge", &"leap", &"spin", &"shout"]:
+				_done[id] = true
 
 
 func _process(delta: float) -> void:
@@ -119,12 +133,16 @@ func _wanted(id: StringName) -> bool:
 			return _enemy != null and _player.can_attack()
 		&"dodge":
 			return _hurt and _enemy != null
+		&"leap", &"spin":                 # il Giro quando ce n'è più d'uno
+			return _enemy != null and _player.moves.fits(_controls[id].move) and (id == &"leap" or Melee.around(_player, CROWD).size() > 1)
 		&"craft":
 			return Hearth.is_lit() and RecipeBook.by_hand().any(_can_make)
 		&"rune":
 			return Progress.rune_points() > 0 and _enemy == null
 		&"bag":
 			return _done.has(&"craft") and _player.inventory.slots.filter(func(s: Inventory.Slot) -> bool: return s.item != null).size() >= FULL_BAG
+		&"shout":
+			return Progress.words_known() > 1 and _player.galdr.ready_to_sing(_player.galdr.chosen())
 	return true
 
 
@@ -157,11 +175,30 @@ func _show_hint(id: StringName) -> void:
 	show()
 	reset_size()
 	var target := _rect_of(id)
+	var area := get_parent_area_size()
 	var above := target.position.y - GAP - size.y
 	var place := Vector2(target.get_center().x - size.x / 2.0, above if above >= MARGIN else target.end.y + GAP)   # in alto: sotto il pulsante
-	position = place.clamp(Vector2.ONE * MARGIN, get_parent_area_size() - size - Vector2.ONE * MARGIN)
+	if target.get_center().x > area.x * 0.75:   # fra i pulsanti di destra si allarga verso il centro: non copre quelli accanto
+		place.x = minf(place.x, target.end.x - size.x)
+		if id == &"dodge" and _controls[&"shout"].is_visible_in_tree():   # sopra la schivata c'è l'urlo: la riga gli sta accanto
+			place.x = _rect_of(&"shout").position.x - GAP - size.x
+	position = place.clamp(Vector2.ONE * MARGIN, area - size - Vector2.ONE * MARGIN)
+	queue_redraw()
 	modulate.a = 0.0
 	_fade.tween_property(self, ^"modulate:a", 1.0, 0.25)
+
+
+## Una punta verso il comando: fra i pulsanti di destra la riga ne ha sotto più d'uno.
+func _draw() -> void:
+	if _now == &"":
+		return
+	var target := _rect_of(_now)
+	var to := target.get_center().x - position.x
+	var at := clampf(to, POINT * 2.0, size.x - POINT * 2.0)   # la riga può stare di lato: la punta si piega verso il comando
+	var below := target.position.y > position.y
+	var edge := size.y if below else 0.0
+	draw_colored_polygon([Vector2(at - POINT, edge), Vector2(at + POINT, edge), Vector2(clampf(to, at - POINT * 3.0, at + POINT * 3.0), edge + (POINT if below else -POINT))],
+			(get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color)
 
 
 ## Il joystick è una fascia larga: conta il cerchio che si vede.

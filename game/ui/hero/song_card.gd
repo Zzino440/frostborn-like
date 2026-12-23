@@ -1,7 +1,7 @@
 class_name SongCard
 extends Button
-## Un galdr nella linguetta «Canti»: segno, nome, cosa fa e in quanto torna; se non lo si conosce, la sagoma e dov'è la pietra.
-## Il pallino dice in quale casella sta.
+## Un galdr nella linguetta «Urli»: segno, nome, cosa fa e in quanto torna; se non lo si conosce, la sagoma e dov'è la pietra.
+## Il bordo acceso dice qual è sul pulsante; fuori dalla base non si tocca.
 
 const UNKNOWN := Color(0.05, 0.07, 0.09, 0.75)
 
@@ -11,7 +11,6 @@ var _icon := TextureRect.new()
 var _title := Label.new()
 var _text := Label.new()
 var _recharge := Label.new()
-var _dot := AttentionDot.new(6.0)
 
 
 func _init(song: GaldrData, place: PlaceData) -> void:
@@ -20,7 +19,6 @@ func _init(song: GaldrData, place: PlaceData) -> void:
 	focus_mode = Control.FOCUS_NONE
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	theme_type_variation = &"Slot"
 	var pad := MarginContainer.new()
 	pad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
@@ -51,15 +49,14 @@ func _init(song: GaldrData, place: PlaceData) -> void:
 	column.add_child(_recharge)
 	for part: Control in [pad, column, head, _icon, _title, _text, _recharge]:
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_dot)
 
 
-func refresh() -> void:
+func refresh(home: bool) -> void:
 	var known: bool = Progress.knows(_song.id)
-	disabled = not known
+	disabled = not known or not home
+	theme_type_variation = &"SlotSelected" if _song.id == Progress.slots[0] else &"Slot"
 	_icon.self_modulate = Color.WHITE if known else UNKNOWN
 	_title.text = _song.title if known else "Da trovare"
 	_text.text = _song.text if known else "La sua pietra è qui: %s." % _place.title
 	_recharge.text = "Torna in %d s" % roundi(_song.recharge)
 	_recharge.visible = known
-	_dot.count = Progress.slots.find(_song.id) + 1

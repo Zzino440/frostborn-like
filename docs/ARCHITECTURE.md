@@ -43,7 +43,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 
 | Sistema | Documento | Codice | Stato |
 |---|---|---|---|
-| Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | corpo nostro v09 sullo scheletro dei pacchetti Human, picconata a due mani, affondo con lancia a una mano, fendente con spada a una mano (`Attack1H04` del pacchetto) e taglio laterale con accetta a due mani nel sandbox; slot arma unico con seconda mano (scudo) pronta nel codice, senza scudo; vestiti nel codice (`Equipment`, `CharacterModel.set_wear` che nasconde le parti `body_<regione>`); corpo v09 dal 2026-12-16, capi vecchi tolti dal gioco (`data/_archivio/wear/`) e da rifare |
+| Personaggio (corpo, aspetto, vestiti) | [character.md](character.md) | `game/player/` | corpo nostro v09 sullo scheletro dei pacchetti Human, picconata a due mani, colpi d'arma in catena ([combat.md](combat.md)) e taglio laterale con accetta a due mani nel sandbox; slot arma unico con seconda mano (scudo) pronta nel codice, senza scudo; vestiti nel codice (`Equipment`, `CharacterModel.set_wear` che nasconde le parti `body_<regione>`); corpo v09 dal 2026-12-16, capi vecchi tolti dal gioco (`data/_archivio/wear/`) e da rifare |
 | Movimento e camera | — | `game/player/` | funzionante nella base e nel sandbox |
 | Mappe: base, zone, nebbia, viaggio | [world.md](world.md) | `game/world/` | base 64×64 m disegnata a mano (bozza da ritoccare), zone «bosco di pini» e «Pietraia» (calcare e ferro, dal 2026-12-18) 48×48 m col contenuto a caso a ogni ingresso, mappa del mondo con plastico segnaposto e viaggio animato (prova headless passata, prova F5 fatta dall'utente (2026-12-16)) |
 | Terreno | [world.md](world.md) | Terrain3D | texture erba, terra, sottobosco approvate |
@@ -58,7 +58,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | Assalto alla casa | [gameplay.md](gameplay.md) → «Assalto» | `game/systems/raid/` | sette livelli fatti, da tarare |
 | Gente al focolare e scambi | [folk.md](folk.md) | `game/systems/folk/`, `game/world/folk/` | cinque persone fatte |
 | La casa che lavora (orto, taglialegna) | [gameplay.md](gameplay.md) | `game/systems/homestead/`, `game/world/homestead/`, `game/ui/homestead/` | tappa 1 fatta: regole, quattro pezzi, Bersi e schermate; prove headless passate, da provare con F5 |
-| Combattimento: schivata, galdr, mosse | [combat.md](combat.md) | `game/systems/combat/` | fatto |
+| Combattimento: catena di colpi, Giro e Balzo, schivata, urli | [combat.md](combat.md) | `game/systems/combat/`, `data/moves/`, `data/actions/` | fatto, da provare con F5 e sul telefono |
 | Schermata iniziale | [ui.md](ui.md) | `game/main/title/` | scena principale, titolo provvisorio |
 | Asset (concept, modelli, texture) | `art/README.md`, `art/style-guide.md`, `art/catalog.md` | `assets/` | pipeline attiva |
 
@@ -66,9 +66,9 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 
 | Documento | Di cosa parla |
 |---|---|
-| [progression.md](progression.md) | **la spina**: aggancio, livelli, equipaggiamento e Forza, focolare, terre, rune, galdr, obiettivi, storia |
+| [progression.md](progression.md) | **la spina**: aggancio, livelli, equipaggiamento e Forza, focolare, terre, rune, urli, obiettivi, storia |
 | [dungeon.md](dungeon.md) | i tumuli dei re e le cripte: giro, stanze, re, ricompense, tumulo senza fondo |
-| [combat.md](combat.md) | schivata, galdr, mosse dei nemici, colpi |
+| [combat.md](combat.md) | catena di colpi, Giro e Balzo, schivata, urli, mosse dei nemici |
 | [folk.md](folk.md) | le persone che vivono al focolare e gli scambi con Yrsa |
 | [world.md](world.md) | base, zone, generazione, reset, nebbia, mappa del mondo |
 | [gameplay.md](gameplay.md) | loot, dungeon, mostri, sopravvivenza, crafting, progressione |

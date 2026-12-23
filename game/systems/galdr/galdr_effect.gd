@@ -1,10 +1,19 @@
 class_name GaldrEffect
 extends Node3D
-## Quello che un galdr fa nel mondo, dal momento in cui il canto esce a quando svanisce: sta nella mappa (uscendo sparisce con
+## Quello che un galdr fa nel mondo, dal momento in cui l'urlo esce a quando svanisce: sta nella mappa (uscendo sparisce con
 ## lei) e si toglie da sé. Un galdr nuovo = uno script che estende questo e riscrive `_begin` (e `_process` se dura).
-## Vale per chiunque canti: per il PG i nemici sono i bersagli della mappa, per un nemico è il PG.
+## Vale per chiunque gridi: per il PG i nemici sono i bersagli della mappa, per un nemico è il PG.
 
 const KING_BONUS := 0.25               ## danno in più per ogni re abbattuto
+## Quanto vale un urlo detto con una, due e tre parole (docs/combat.md → «Urli»): una = i numeri del suo .tres. Chi ha una durata
+## dura di più e non fa più male; gli altri fanno più danno. `aim_range` e la riduzione di Pelle di pietra non cambiano mai.
+const REACH: Array[float] = [1.0, 1.2, 1.4]
+const LASTS: Array[float] = [1.0, 1.35, 1.75]
+const HARM: Array[float] = [1.0, 1.4, 1.9]
+const RECHARGE: Array[float] = [1.0, 1.35, 1.7]
+const LOUDER: Array[float] = [0.0, 2.0, 4.0]      ## dB in più del suo suono
+const SHAKE: Array[float] = [1.0, 1.3, 1.6]       ## la scossa della camera
+const BULK: Array[float] = [1.0, 1.15, 1.3]       ## la stazza di quello che resta in piedi (schegge, lupo): si vede quante parole erano
 const WAVE := preload("res://game/systems/galdr/galdr_wave.gdshader")
 const STEP := 0.7                      ## metri fra i vertici del disegno piegato sul terreno
 
@@ -12,13 +21,22 @@ var song: GaldrData
 var caster: CollisionObject3D
 var target: Health                     ## null = parte da chi canta
 var force := 1.0                       ## moltiplicatore del danno
+var words := 1                         ## parole dette
 
 var _terrain: Terrain3D
 
 
-static func release(data: GaldrData, by: CollisionObject3D, aim: Health = null) -> GaldrEffect:
+static func release(data: GaldrData, by: CollisionObject3D, aim: Health = null, said := 1) -> GaldrEffect:
 	var me: GaldrEffect = data.effect.new()
+	me.words = said
 	me.song = data
+	if said > 1:                       # su una copia: il .tres è di tutti
+		me.song = data.duplicate() as GaldrData
+		me.song.reach *= REACH[said - 1]
+		if data.seconds > 0.0:
+			me.song.seconds *= LASTS[said - 1]
+		else:
+			me.song.power *= HARM[said - 1]
 	me.caster = by
 	me.target = aim
 	var map := by.get_tree().get_first_node_in_group(&"game_map")
@@ -27,7 +45,7 @@ static func release(data: GaldrData, by: CollisionObject3D, aim: Health = null) 
 	(map if map else by.get_parent()).add_child(me)
 	me.global_position = by.global_position
 	me._terrain = map.terrain if map else null
-	me.sound(data.sound, by.global_position)
+	me.sound(data.sound, by.global_position, LOUDER[said - 1])
 	me._begin()
 	return me
 
@@ -139,4 +157,4 @@ func sound(stream: AudioStream, at: Vector3, volume_db := 0.0) -> void:
 
 func shake(direction: Vector3, strength: float) -> void:
 	if caster.has_method(&"nudge_camera"):
-		caster.nudge_camera(direction, strength)
+		caster.nudge_camera(direction, strength * SHAKE[words - 1])

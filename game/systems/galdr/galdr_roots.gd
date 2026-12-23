@@ -41,9 +41,9 @@ func _grab(foe: Health) -> void:
 			speed = 3.0, seconds = 0.6, fall = -7.0, lift = 1.0, spread = 60.0})
 
 
-## Una stretta ogni secondo, poi rientrano.
+## Una stretta ogni secondo intero, poi rientrano quando lasciano la presa (con due parole non è un secondo tondo).
 func _squeeze() -> void:
-	for i in roundi(song.seconds):
+	for i in floori(song.seconds):
 		await get_tree().create_timer(1.0, false).timeout
 		for k in _held.size():
 			if not is_instance_valid(_held[k]) or not _held[k].is_alive():
@@ -54,6 +54,8 @@ func _squeeze() -> void:
 			tight.parallel().tween_property(_roots[k], ^"scale:z", 0.84, 0.08)
 			tight.tween_property(_roots[k], ^"scale:x", 1.0, 0.25)
 			tight.parallel().tween_property(_roots[k], ^"scale:z", 1.0, 0.25)
+	if fmod(song.seconds, 1.0) > 0.0:
+		await get_tree().create_timer(fmod(song.seconds, 1.0), false).timeout
 	var tween := create_tween().set_parallel()
 	glide(tween, _ring, &"fade", 1.0, 0.0, SINK)
 	for node in _roots:

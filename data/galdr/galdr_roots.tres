@@ -10,6 +10,7 @@ script = ExtResource("1")
 id = &"galdr_roots"
 title = "Radici"
 text = "Le radici tengono fermo per 4 secondi il bersaglio e chi gli sta entro 4 metri: 8 danni al secondo."
+words = PackedStringArray("Rót", "Band", "Hald")
 verse = "Sotto il muschio la terra ha dita:
 chi calpesta i morti, lei lo tiene."
 icon = ExtResource("2")

@@ -5,10 +5,10 @@ extends SceneTree
 ## quanto tempo. Gioca in modo semplice: cammina dritto, raccoglie quello che gli serve, combatte chi lo attacca, torna a casa,
 ## crea e costruisce. Non è una prova del gruppo run_tests.sh: dura minuti.
 ##   timeout 900 godot --headless --fixed-fps 30 --path . --script tools/godot/play_bot.gd -- --new-game [--minutes=90]
-##       [--seed=1] [--skill=0.6] [--quiet] [--trace] [--from=1..4]
+##       [--seed=1] [--skill=0.6] [--quiet] [--trace] [--from=1..4] [--moves=0] [--packs=0]
 ## `--skill` 0–1: quante volte schiva i colpi annunciati. Il tempo contato è quello di gioco, più qualche secondo per ogni
 ## pannello aperto e ogni viaggio (UI_SECONDS). `--from` parte da un atto già avanti (STARTS), con quello che la tabella di
-## marcia dice che si ha a quel punto: così gli atti si misurano in parallelo.
+## marcia dice che si ha a quel punto: così gli atti si misurano in parallelo. Per confronto: senza Giro e Balzo, senza branchi.
 ## Niente nomi di classe del gioco che usano gli autoload: con --script si compilano prima.
 
 const DIR := "user://play_bot/"
@@ -19,6 +19,7 @@ const SPOT_STATION := 3
 const ENEMY_GROUP := &"targets"
 const ENEMY_ATTACK := 2          ## Enemy.State.ATTACK
 const DODGE_SHARE := 0.6         ## quota dei colpi non annunciati che schiva, per `--skill`
+const ON_HIM := 2.6              ## metri: un nemico più vicino di così gli è addosso
 const BARROW := 3                ## PlaceData.Kind.BARROW
 const BARROWS := "res://game/world/barrow/barrow_log.gd"
 ## Come si arriva all'inizio di ogni atto (docs/progression.md → «Tabella di marcia»): livello, gradino del focolare, re caduti,
@@ -44,6 +45,8 @@ var _minutes := 90.0
 var _skill := 0.6
 var _quiet := false
 var _trace := false              ## ogni colpo preso e ogni nemico abbattuto
+var _moves := true
+var _packs := true
 var _from := 1
 var _nerve := 0.8                ## quota della Forza consigliata con cui prova un tumulo; dopo una sconfitta aspetta di più
 var _holding := false            ## sta difendendo il fuoco
@@ -65,6 +68,7 @@ var _station_script: GDScript
 var _unix_start := 0.0
 var _goal_text := ""
 var _swinging := {}              ## nemici col colpo già visto partire
+var _thumb := {}                 ## mossa pronta → da che secondo la tocca: chi gioca non la usa nell'istante in cui torna
 var _signs: Array = []           ## avvisi a terra dei colpi annunciati (Telegraph)
 var _loading := false
 var _pending := {}               ## ItemData → quanti ne stanno facendo le stazioni di casa mentre si è fuori
@@ -81,6 +85,10 @@ func _initialize() -> void:
 			_skill = arg.get_slice("=", 1).to_float()
 		elif arg.begins_with("--from="):
 			_from = arg.get_slice("=", 1).to_int()
+		elif arg == "--moves=0":
+			_moves = false
+		elif arg == "--packs=0":
+			_packs = false
 		elif arg == "--quiet":
 			_quiet = true
 		elif arg == "--trace":
@@ -112,6 +120,8 @@ func _run() -> void:
 	_player = _main.get_node("Player")
 	while _player.process_mode == Node.PROCESS_MODE_DISABLED:
 		await process_frame
+	if not _packs:
+		load("res://game/world/zones/zone_rules.gd").add(_scatter)
 	process_frame.connect(_tick)
 	_player.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
 		_count.hits += 1
@@ -150,12 +160,7 @@ func _listen() -> void:
 		_carve.call_deferred())
 	_hearth.raised.connect(func(level: int) -> void: _mark("focolare %d" % level))
 	_progress.king_beaten.connect(func(king: StringName) -> void: _mark("RE ABBATTUTO %s" % king))
-	_progress.galdr_learned.connect(func(song: Resource) -> void:
-		_mark("galdr «%s»" % song.title)
-		for i in _progress.open_slots():
-			if _progress.slots[i] == &"":
-				_progress.set_song(i, song.id)
-				break)
+	_progress.galdr_learned.connect(func(song: Resource) -> void: _mark("urlo «%s»" % song.title))
 	events.crafted.connect(func(item: Resource, _n: int) -> void:
 		if item.kind != 0 and _first(item.id):
 			_mark("creato: %s" % item.display_name))
@@ -200,9 +205,11 @@ func _carve() -> void:
 # --- il giro: casa → zona → casa ---------------------------------------------------------------------------------------
 
 func _turn() -> void:
-	if _player.dead:
+	if _player.dead or _player.frozen:         # fermo = morto e già rinato (in un assalto, a casa): la schermata della morte è ancora lì
 		await _until(func() -> bool: return not _player.dead, 10.0)
 		_release()
+		await _wait(UI_SECONDS.loot)
+		_main.get_node("Hud").close_panels()   # finché è aperta il PG non si muove
 		return
 	_take_gifts()
 	if _main.place.difficulty == 0 and _main.map.persistent:
@@ -624,8 +631,7 @@ func _best_makeable(fits: Callable, value: Callable, repeat := false) -> Resourc
 
 
 func _weapon_value(item: Resource) -> float:
-	var swing: float = item.action.chain_at - item.action.chain_from if item.action and item.action.chain_at > 0.0 else (item.action.clip.length if item.action else 1.0)
-	return item.attack.damage / maxf(swing, 0.3)
+	return item.attack.damage * item.action.blows_per_second() if item.action else 0.0
 
 
 func _wear_value(item: Resource) -> float:
@@ -949,11 +955,12 @@ func _gather_here(need: Dictionary, seconds: float, wander: bool) -> int:
 	var until := _clock + seconds
 	var got := 0
 	while _clock < until and not _player.dead:
+		await physics_frame              # mai un giro senza un fotogramma
 		if await _danger():
 			continue
 		if _player.health.health < _player.health.max_health * 0.35 and wander:
 			if not await _heal():
-				if not await _heal_up(0.6):
+				if not await _heal_up(0.6) and got > 0:   # senza niente da mangiare e senza bottino da salvare raccoglie lo stesso
 					break
 		var goal := _nearest_useful(need, wander)
 		if not goal:
@@ -999,7 +1006,8 @@ func _nearest_useful(need: Dictionary, wander: bool) -> Node3D:
 				best = body
 				best_distance = distance
 		for body: Node3D in get_nodes_in_group(ENEMY_GROUP):
-			if body in _avoid or not body.has_method(&"unaware") or not _alive(body) or not _player.held:
+			if body in _avoid or not body.has_method(&"unaware") or not _alive(body) or not _player.held \
+					or _player.health.health < _player.health.max_health * 0.35:   # malconcio non va a cercarli
 				continue
 			var distance := _flat(body.global_position) + 6.0
 			if distance < best_distance:
@@ -1099,6 +1107,8 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 			_player.attacking = false
 			return await _flee()
 		_sing()
+		if _moves:
+			_use_moves(enemy)
 		await _dodge_blows()
 		for warning in _warnings():
 			if not is_instance_valid(warning):   # esploso mentre si schivava quello prima
@@ -1120,7 +1130,7 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 ## Un colpo normale (morso, pugno) in arrivo da vicino: lo schiva una parte delle volte, come chi ha imparato a leggerlo.
 func _dodge_blows() -> void:
 	for body: Node3D in get_nodes_in_group(ENEMY_GROUP):
-		if not body.has_method(&"unaware") or body.state != ENEMY_ATTACK or _flat(body.global_position) > 2.6:
+		if not body.has_method(&"unaware") or body.state != ENEMY_ATTACK or _flat(body.global_position) > ON_HIM:
 			_swinging.erase(body.get_instance_id())
 			continue
 		if _swinging.has(body.get_instance_id()):
@@ -1140,13 +1150,38 @@ func _dodge_blows() -> void:
 		return
 
 
-## Un canto pronto e a tiro: contro uno forte o contro più di uno.
+## L'urlo pronto e a tiro. Finché nessuno gli è addosso tiene premuto, per dire tutte le parole che sa, e comincia un po' prima;
+## appena qualcuno gli arriva addosso lascia, ed esce con quelle dette.
 func _sing() -> void:
-	for slot in 2:
-		var song: Resource = _player.galdr.song_in(slot)
-		if song and _player.galdr.ready_to_sing(song) and _flat_threat() < 4.0 and _player.galdr.sing(slot):
-			_count.songs = _count.get("songs", 0) + 1
+	var song: Resource = _player.galdr.chosen()
+	var near := _flat_threat()
+	if near < ON_HIM:
+		_player.galdr.let_go()
+	if song and near < (4.0 if _progress.words_known() == 1 else 6.0) and _player.galdr.ready_to_sing(song) and _player.galdr.sing(near >= ON_HIM):
+		_count.songs = _count.get("songs", 0) + 1
+
+
+## Giro e Balzo, fino a un paio di secondi dopo che sono tornati: il Balzo per arrivare addosso a qualcuno o per fermargli il
+## colpo, il Giro col bersaglio a portata.
+func _use_moves(enemy: Node3D) -> void:
+	if not is_instance_valid(enemy):
+		return
+	var far := _flat(enemy.global_position)
+	for move: Resource in _player.moves.ALL:
+		if not _player.moves.known(move) or not _player.moves.fits(move) or _player.moves.left(move) > 0.0:
+			if _thumb.erase(move.id) and _player.moves.left(move) > 0.0:
+				_count.moves = _count.get("moves", 0) + 1
+			continue
+		if not _thumb.has(move.id):
+			_thumb[move.id] = _clock + _rng.randf_range(0.2, 2.5)
+		var useful: bool = far > 2.5 or enemy.get("state") == ENEMY_ATTACK if move.action.leap > 0.0 else far < 2.3
+		if _clock >= _thumb[move.id] and useful:
+			_player.use_move(move)
 			return
+
+
+func _scatter(props: Node3D, _place: Resource) -> void:
+	props.enemy_pack = Vector2i.ONE
 
 
 func _flat_threat() -> float:
@@ -1403,8 +1438,8 @@ func _report() -> void:
 	for line in _log:
 		print(line)
 	print("livello %d, focolare %d, Forza %d, re %d" % [_progress.level, _hearth.level, _player.power(), _progress.kings.size()])
-	print("morti %d, fughe %d, nemici uccisi %d, colpi presi %d (%d di vita), schivate %d, mangiato %d, sacchi ripresi %d, cose irraggiungibili %d" % [_count.deaths, _count.fled,
-			_count.kills, _count.hits, _count.damage, _count.get("dodges", 0), _count.get("meals", 0), _count.get("sacks", 0), _count.stuck])
+	print("morti %d, fughe %d, nemici uccisi %d, colpi presi %d (%d di vita), schivate %d, mosse %d, mangiato %d, sacchi ripresi %d, cose irraggiungibili %d" % [_count.deaths, _count.fled,
+			_count.kills, _count.hits, _count.damage, _count.get("dodges", 0), _count.get("moves", 0), _count.get("meals", 0), _count.get("sacks", 0), _count.stuck])
 	print("visite: ", _count.visits)
 	print("raccolto: ", _count.gathered)
 	var goals := _goals()

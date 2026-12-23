@@ -84,7 +84,7 @@ func _hearth_and_kings() -> void:
 	_progress.beat_king(_progress.KINGS[0])
 	_progress.beat_king(_progress.KINGS[0])
 	_check(_progress.kings.size() == 1 and _progress.runes_earned() == mini(runes + 1, _progress.runes().size()), "un re conta una volta sola e dà una runa")
-	_check(_progress.open_slots() == 2, "col primo re la seconda casella dei galdr")
+	_check(_progress.words_known() == 2 and _progress.slots.size() == 1, "col primo re una parola in più per gli urli, il pulsante resta uno")
 
 	var barrow: Resource = load("res://game/world/world_map/place_data.gd").new()
 	barrow.id = &"place_barrow_test"

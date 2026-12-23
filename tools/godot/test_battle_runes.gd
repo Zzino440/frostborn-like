@@ -50,7 +50,7 @@ func _run() -> void:
 
 ## Colpi dati: Tiwaz, Laguz, Mannaz, Dagaz, Othala.
 func _given() -> void:
-	var base: float = _sword.attack.damage
+	var base: float = _sword.attack.damage * _sword.action.power   # il primo colpo della sua catena
 	var wolf := await _foe("wolf")
 	_carve([])
 	_check(is_equal_approx(await _blow(wolf), base), "senza rune il colpo fa %.0f" % base)
@@ -219,6 +219,7 @@ func _blow(foe: Node3D, awake := true) -> float:
 	foe.health.reset()
 	await _frames(1)
 	_player.held = _sword
+	_player._blow = _sword.action
 	_player._melee_hit(_sword)
 	var dealt: float = foe.health.max_health - foe.health.health
 	await _frames(4)

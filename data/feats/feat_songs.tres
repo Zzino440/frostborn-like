@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1")
 id = &"feat_songs"
-title = "La voce dei galdr"
-text = "Canti intonati"
+title = "La voce"
+text = "Urli lanciati"
 icon = ExtResource("2")
 event = &"sung"
 goals = Array[int]([15, 80, 250])

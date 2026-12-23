@@ -26,7 +26,7 @@ script = ExtResource("2")
 id = &"tyr_scythe"
 runes = 8
 title = "Falce"
-text = "Il terzo colpo di fila prende anche chi ti sta attorno."
+text = "Il terzo colpo di fila prende anche chi ti sta attorno. Se va a segno, Giro e Balzo tornano un secondo prima."
 icon = ExtResource("i3")
 
 [resource]

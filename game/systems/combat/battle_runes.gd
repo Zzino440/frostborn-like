@@ -6,8 +6,8 @@ extends Node
 
 signal rind_broken                     ## la scorza ha parato: la barra si rompe (RindBar)
 
-const STREAK := 3                      ## Tiwaz: ogni quanti colpi andati a segno
-const STREAK_MEMORY := 3.0             ## secondi senza colpire e la serie riparte
+const STREAK := 3                      ## colpi della catena (ActionData.then): il terzo è quello di Tiwaz e della Falce
+const STREAK_MEMORY := 3.0             ## secondi senza colpire e la catena riparte dal primo
 const SPECIAL := 1.6                   ## Tiwaz e Laguz: +60%
 const AFTER_DODGE := 3.0               ## Laguz: secondi per usare il colpo dopo la schivata
 const SHELTER := 2.0                   ## Algiz: secondi di riparo dopo la schivata
@@ -24,7 +24,8 @@ const FURY_TIME := 10.0
 const MARKED := 1.4                    ## Marchio: il prossimo colpo su chi si è attraversato schivando, entro MARK_TIME
 const MARK_TIME := 6.0
 const ROLL := 0.6                      ## secondi in cui una schivata può attraversare qualcuno
-const SCYTHE := 2.6                    ## Falce: metri tutt'attorno presi dal terzo colpo di fila
+const SCYTHE := 2.6                    ## Falce: metri tutt'attorno presi dal terzo colpo di fila…
+const SCYTHE_HASTE := 1.0              ## …e secondi in meno alle ricariche delle mosse, se prende qualcuno
 const RIND := 0.5                      ## via di Hagall, Scorza: quanto passa del primo colpo dopo RIND_TIME secondi senza danni
 const RIND_TIME := 10.0
 const SONG_LIFE := 8.0                 ## Fiato
@@ -37,8 +38,9 @@ const DEATH_SOUND := preload("res://assets/third_party/freesound/galdr/song_ston
 
 var strong := false                    ## l'ultimo colpo dato era speciale (suono, scossa): lo legge il Player
 var rind := 0.0                        ## quanto è tornata la scorza (1 = para il prossimo colpo)
+var streak := 0                        ## a che colpo della catena si è (0, 1, 2): lo legge il Player per scegliere il gesto
+var in_move := false                   ## il colpo di adesso è una mossa: non è della catena, né la fa avanzare (lo dice il Player)
 
-var _streak := 0
 var _since_swing := INF
 var _dodged := 0.0                     ## secondi rimasti per il colpo di Laguz
 var _shelter := 0.0                    ## secondi rimasti del riparo di Algiz
@@ -48,7 +50,8 @@ var _fury := 0
 var _wide: AttackData                  ## il colpo dell'arma in mano, tutt'attorno (Falce)
 var _wide_of: AttackData
 var _rolling := 0.0
-var _crossed := {}                     ## corpi che la schivata in corso attraversa → distanza a cui si è dentro
+var _marking := false                  ## chi si attraversa adesso resta segnato (Marchio)
+var _crossed := {}                     ## corpi che la schivata o il Balzo attraversa → distanza a cui si è dentro
 
 @onready var _player: CharacterBody3D = get_parent()
 
@@ -71,7 +74,7 @@ func _process(delta: float) -> void:
 		rind = 0.0
 	_since_swing += delta
 	if _since_swing > STREAK_MEMORY:
-		_streak = 0
+		streak = 0
 	_dodged -= delta
 	_shelter -= delta
 
@@ -82,7 +85,7 @@ func _process(delta: float) -> void:
 ## adesso, prima che il colpo lo svegli.
 func against(foe: Health) -> float:
 	var out := 1.0
-	if _streak == STREAK - 1 and Progress.has(&"rune_tiwaz"):
+	if streak == STREAK - 1 and not in_move and Progress.has(&"rune_tiwaz"):
 		out *= SPECIAL
 	if _dodged > 0.0 and Progress.has(&"rune_laguz"):
 		out *= SPECIAL
@@ -106,7 +109,7 @@ func weapon_factor() -> float:
 
 ## Falce: il terzo colpo di fila prende chiunque stia attorno. Restituisce il colpo da dare al posto di `attack`.
 func sweep(attack: AttackData) -> AttackData:
-	if _streak != STREAK - 1 or not Progress.has_step(&"tyr_scythe"):
+	if in_move or streak != STREAK - 1 or not Progress.has_step(&"tyr_scythe"):
 		return attack
 	if _wide_of != attack:
 		_wide_of = attack
@@ -117,14 +120,21 @@ func sweep(attack: AttackData) -> AttackData:
 	return _wide
 
 
-## Dopo ogni colpo d'arma: `hits` = quanti ne ha presi. Un colpo a vuoto o una pausa lunga interrompono la serie.
-func swung(hits: int) -> void:
-	if hits == 0:
-		_streak = 0
-		return
-	_streak = (_streak + 1) % STREAK
+## Un colpo è partito: la catena non scade mentre arriva.
+func keep_streak() -> void:
 	_since_swing = 0.0
-	_dodged = 0.0
+
+
+## Dopo ogni colpo d'arma: `hits` = quanti ne ha presi. La catena va avanti anche a vuoto: la interrompe solo una pausa lunga.
+func swung(hits: int) -> void:
+	_since_swing = 0.0
+	if hits > 0:
+		_dodged = 0.0
+	if in_move:
+		return
+	if hits > 0 and streak == STREAK - 1 and Progress.has_step(&"tyr_scythe"):
+		_player.moves.hasten(SCYTHE_HASTE)
+	streak = (streak + 1) % STREAK
 
 
 # --- colpi subiti ---------------------------------------------------------
@@ -209,7 +219,7 @@ func _striker(from: Vector3) -> Node3D:
 	return best
 
 
-# --- schivata, cure, canti ------------------------------------------------
+# --- schivata, cure, urli -------------------------------------------------
 
 func dodged() -> void:
 	_dodged = AFTER_DODGE
@@ -217,13 +227,14 @@ func dodged() -> void:
 		_shelter = SHELTER
 		_player.stats.add_buff(&"rune_algiz", "Algiz", _glyph(&"rune_algiz"), [] as Array[StatModifier], SHELTER)
 	if Progress.has_step(&"tyr_mark"):
-		_roll_through()
+		pass_through(ROLL, true)
 
 
-## Marchio: rotolando si passa attraverso i nemici vicini, e chi si attraversa resta segnato. Finita la schivata tornano a fare
-## da ostacolo appena non ci si è più dentro.
-func _roll_through() -> void:
-	_rolling = ROLL
+## Per `seconds` i nemici vicini non fanno da ostacolo: la schivata del Marchio (`marking`: chi si attraversa resta segnato) e il
+## Balzo. Poi tornano solidi appena non ci si è più dentro.
+func pass_through(seconds: float, marking := false) -> void:
+	_rolling = seconds
+	_marking = marking
 	for body: Node3D in get_tree().get_nodes_in_group(Targeting.GROUP):
 		if body is PhysicsBody3D and body.global_position.distance_to(_player.global_position) < 6.0 and not _crossed.has(body):
 			_crossed[body] = TargetRing.diameter_around(body) * 0.5 + 0.2
@@ -240,7 +251,7 @@ func _physics_process(delta: float) -> void:
 		var to: Vector3 = body.global_position - _player.global_position
 		var inside: bool = Vector2(to.x, to.z).length() < _crossed[body]
 		if _rolling > 0.0:
-			if inside and Health.of(body).is_alive():
+			if inside and _marking and Health.of(body).is_alive():
 				WayMark.put(body, MARK_TIME)
 		elif not inside or _rolling < -1.0:
 			_player.remove_collision_exception_with(body)

@@ -57,6 +57,11 @@ func drop_off_hand() -> Node3D:
 	return lost
 
 
+## L'albero dei gesti qui è spento: il colpo è la clip `enemy/attack`. Niente copie delle clip della catena.
+func set_action(_gesture: ActionData) -> void:
+	pass
+
+
 func _blow() -> ActionData:
 	return attack_action if attack_action else (weapon.action if weapon else null)
 

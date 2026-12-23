@@ -99,7 +99,7 @@ func refresh() -> void:
 			_steps[i].show_step(_way.steps[i], _way, Progress.carved_in(_way.aett), can_carve)
 	_status.theme_type_variation = &"AccentLabel" if can_carve or _way else &"DimLabel"
 	_status.text = "%s, %s" % [_way.title, _way.line] if _way else _status_text()
-	var home := _at_home()
+	var home := at_home()
 	_forget.visible = _way != null or not Progress.carved.is_empty()
 	_forget.disabled = not _way and not home
 	_forget.text = "  Torna alle rune  " if _way else "  Rincidi  " if home else "  Si rincidono al focolare  "
@@ -114,8 +114,8 @@ func _status_text() -> String:
 	return "La prossima runa arriva al livello %d, o quando cade un re dei tumuli" % Progress.next_rune_level()
 
 
-## Dentro il recinto della base, dove sta il focolare.
-func _at_home() -> bool:
+## Dentro il recinto della base, dove sta il focolare: solo lì si rincide e si cambia l'urlo sul pulsante.
+func at_home() -> bool:
 	var plot := get_tree().get_first_node_in_group(&"base_plot") as BasePlot
 	return plot != null and plot.in_plot(plot.cell_at(_player.global_position))
 

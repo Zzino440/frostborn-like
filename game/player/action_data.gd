@@ -26,6 +26,22 @@ extends Resource
 @export var swing_sound: AudioStream
 @export var swing_at := 0.0
 @export var thrust := false            ## affondo: la scia è una striscia corta e dritta, non un ventaglio (WeaponTrail)
+@export_group("Catena")
+## Tenendo premuto Attacco dopo questo colpo vengono questi, in ordine, poi si ricomincia (docs/combat.md → «Catena di tre colpi»).
+## Vuoto = si ripete questo. Di ognuno valgono clip, tempi, peso, fruscio e i numeri qui sotto: `chain_from` = da dove entra,
+## `chain_at` = da dove passa al prossimo. `ItemData.action` resta il primo: è anche il gesto dei nemici con la stessa arma.
+@export var then: Array[ActionData] = []
+@export var power := 1.0               ## quanto fa questo colpo rispetto al danno dell'arma
+@export var arc_deg := 0.0             ## ventaglio di questo colpo (0 = quello dell'arma, AttackData; tutt'attorno = 400: chi sta dietro è a 180° esatti)
+@export var more_reach := 0.0          ## metri di portata in più di quelli dell'arma
+@export var golden := false            ## colpo forte: scia d'oro e runa a terra quando va a segno
+@export_group("Mosse")
+## Le mosse che si fanno con l'arma di questo gesto (docs/combat.md → «Giro e Balzo»): possono entrare a colpo in corso.
+@export var moves: Array[WeaponMoveData] = []
+@export var whirl := 0.0               ## giro: secondi della clip, da `impact_time`, in cui la lama fa il giro in senso orario; prende ognuno quando gli passa davanti
+@export var leap := 0.0                ## salto: metri che può fare verso il bersaglio, al posto del passo dell'arma
+@export var stun := 0.0                ## secondi in cui il bersaglio resta stordito
+@export var crowd := 1.0               ## quanto fa a chi non è il bersaglio
 
 
 ## Secondi veri fra due punti della clip.
@@ -36,3 +52,28 @@ func seconds(from: float, to: float) -> float:
 ## Secondi veri fra un colpo e il successivo, tenendo premuto.
 func cycle() -> float:
 	return seconds(chain_from, chain_at) if chain_at > 0.0 else seconds(0.0, clip.length)
+
+
+## Tutti i colpi della catena, da questo in poi.
+func links() -> Array[ActionData]:
+	var out: Array[ActionData] = [self]
+	out.append_array(then)
+	return out
+
+
+## Tutti i gesti che possono partire con quest'arma in mano: la catena e le mosse.
+func strikes() -> Array[ActionData]:
+	var out := links()
+	for move in moves:
+		out.append(move.action)
+	return out
+
+
+## Quante volte al secondo chi tiene premuto fa il danno dell'arma: con la catena, la media dei suoi colpi.
+func blows_per_second() -> float:
+	var dealt := 0.0
+	var spent := 0.0
+	for step in links():
+		dealt += step.power
+		spent += step.cycle()
+	return dealt / spent

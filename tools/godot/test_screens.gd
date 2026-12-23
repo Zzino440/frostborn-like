@@ -67,7 +67,7 @@ func _run() -> void:
 ## Livello 24, tre re caduti, focolare 6, zaino da 35 caselle con pile grandi e addosso l'outfit più alto.
 func _late_game() -> void:
 	root.get_node(^"Progress")._load({"level": 24, "fame": 1210, "kings": ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"],
-			"songs": ["galdr_flame", "galdr_stoneskin"], "slots": ["galdr_flame", "galdr_stoneskin"], "carved": ["rune_fehu", "rune_tiwaz"],
+			"songs": ["galdr_flame", "galdr_stoneskin"], "slots": ["galdr_flame"], "carved": ["rune_fehu", "rune_tiwaz"],
 			"gifts": ["gift_hunter_1", "gift_smith_2", "gift_frost_1"], "seals": {"1": 4, "2": 1, "3": 3}, "firsts": ["place:place_dark_wood", "open:place_barrow_frost"]})
 	root.get_node(^"Hearth")._load({"level": 6})
 	_player.inventory.clear()
@@ -204,6 +204,13 @@ func _panels() -> void:
 		for tab: Button in tabs:
 			tab.pressed.emit()
 			await _look(panel, "%s, %s" % [panel.name, tab.text])
+		if panel.name == &"HeroPanel":             # le parole che tornano coi re
+			var kings: Array = root.get_node(^"Progress").kings
+			var fallen := kings.duplicate()
+			kings.clear()
+			panel.get_node(^"%SongsButton").pressed.emit()
+			await _look(panel, "HeroPanel, Urli prima dei re")
+			kings.assign(fallen)
 		_hud.close_panels()
 		gifts.assign(taken)
 

@@ -20,6 +20,8 @@ extends Node3D
 ## fondo alla zona. Mai a meno di `chest_clear` m dall'arrivo. In più i sacchi dimenticati (`sacks`).
 ## Un luogo unico può portarsi le sentinelle (Marker3D `Post…` con `metadata/enemy`: ci va un nemico della zona, non uno in
 ## più) e il baule sorvegliato della visita (Marker3D `ChestSpot`, tabella `rich_*`).
+## Nemici in branchi (`enemy_pack`, lo decide Seasons): quanti sono non cambia, cambia dove stanno. Uno su tre da solo, gli orsi
+## sempre; gli altri insieme fra simili, bestie con bestie e gente con gente (docs/gameplay.md → «Nemici in gruppetti»).
 
 const TREES := [
 	preload("res://game/world/tree_pine/tree_pine.tscn"),
@@ -43,6 +45,10 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 const LOW_SCENES := ["res://game/world/ruins/ruin_bones.tscn", "res://game/world/ruins/ruin_planks.tscn", "res://game/world/tree_pine/tree_pine_log.tscn"]   ## dentro un luogo si adagiano (_lay_low)
 const LEVEL_MAX := 1.3    ## dislivello che si spiana sotto un luogo unico (m); di più = parete o conca, altro posto
 const LEVEL_FADE := 4.0   ## m di pendio attorno al ripiano
+const LONER := &"enemy_bear"            ## chi sta sempre da solo
+const PACK_AT := Vector2(1.2, 2.2)     ## metri dal centro del branco a cui stanno i suoi
+const PACK_ROAM := 2.0                 ## e quanto vagano dal loro punto, per restare insieme
+const PACK_GAP := 12.0                 ## metri da tutti gli altri nemici: più di quanto vedono, non se ne tirano addosso due
 
 @export var half := 20.0              ## fin dove si mettono le cose (m dal centro): l'inizio della nebbia
 @export var tree_min_dist := 5.5
@@ -120,6 +126,7 @@ var enemy_might := 1.0                       ## quanto valgono, vita e danni (Zo
 @export var enemy_clear := 20.0       ## nemici a più di tanti metri dal punto di partenza (più di vista + giro del draugr: entrando non ti vedono)
 @export var enemy_edge := 8.0         ## e a più di tanti metri dal bordo (`half`): vagando non entrano nella nebbia
 @export var enemy_gap := 7.0          ## e almeno a tanti metri tra loro (10–16 a visita: a volte due vicini)
+var enemy_pack := Vector2i.ONE        ## in quanti stanno insieme, da–a (Seasons)
 
 var place: PlaceData                  ## il luogo di questa visita (lo scrive ZoneRules.prepare; null nelle prove)
 
@@ -857,6 +864,9 @@ func _place_enemies(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 		return
 	var group := _group(&"Enemies")
 	var placed: Array[Vector3] = []
+	var camps: Array[Vector3] = []       # chi sta in un branco: da loro stanno lontani tutti, anche chi è solo
+	for site in find_children("*", "SongStone", true, false):
+		camps.append(site.position)      # le sue guardie si mettono dopo, accanto a lei
 	_posts.sort_custom(func(a: Marker3D, b: Marker3D) -> bool: return _duty(a) < _duty(b))
 	for post in _posts:   # prima le sentinelle dei luoghi unici, prese tra i nemici di oggi
 		if post.get_parent().has_method(&"guest"):   # o chi un luogo si porta di suo (ZoneFinds), al posto di uno di loro
@@ -873,15 +883,68 @@ func _place_enemies(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 				placed.append(post.global_position)
 				scenes.remove_at(i)
 				break
-	var guards := placed.size()
-	for k in 4000:
-		if placed.size() - guards >= scenes.size():
-			break
-		var p := Vector3(rng.randf_range(-half + enemy_edge, half - enemy_edge), 0, rng.randf_range(-half + enemy_edge, half - enemy_edge))
-		if _flat(p - spawn) < enemy_clear or _near(p, placed, enemy_gap) or _near(p, trees, 1.2) or _blocked(p, 1.5):
-			continue
-		_add_enemy(group, scenes[placed.size() - guards].instantiate(), p, rng.randf() * TAU, data)   # posti a caso: l'ordine non conta
-		placed.append(p)
+	var packs := _packs(rng, scenes)
+	while not packs.is_empty():
+		var pack: Array = packs.pop_back()
+		var spots := _camp(rng, pack.size(), spawn, trees, placed, camps)
+		for i in pack.size():
+			if not spots.is_empty():
+				if pack.size() > 1:
+					pack[i].wander_radius = minf(pack[i].wander_radius, PACK_ROAM)
+				_add_enemy(group, pack[i], spots[i], rng.randf() * TAU, data)
+			elif pack.size() > 1:
+				packs.append([pack[i]])   # insieme non ci stanno: ognuno per sé
+			else:
+				pack[i].free()
+		placed.append_array(spots)
+		if spots.size() > 1:
+			camps.append_array(spots)
+
+
+## Un posto per ognuno di un branco di `count`, vicini tra loro e lontani da tutto il resto; vuoto = non si trova.
+func _camp(rng: RandomNumberGenerator, count: int, spawn: Vector3, trees: Array[Vector3], placed: Array[Vector3], camps: Array[Vector3]) -> Array[Vector3]:
+	var reach := half - enemy_edge
+	var spots: Array[Vector3] = []
+	for k in 2000:
+		var center := Vector3(rng.randf_range(-reach, reach), 0, rng.randf_range(-reach, reach))
+		var turn := rng.randf() * TAU
+		spots.clear()
+		for i in count:
+			var p := center if count == 1 else center + Vector3.BACK.rotated(Vector3.UP, turn + TAU * i / count) * rng.randf_range(PACK_AT.x, PACK_AT.y)
+			if maxf(absf(p.x), absf(p.z)) > reach or _flat(p - spawn) < enemy_clear or _near(p, placed, enemy_gap if count == 1 else PACK_GAP) \
+					or _near(p, camps, PACK_GAP) or _near(p, trees, 1.2) or _blocked(p, 1.5):
+				break
+			spots.append(p)
+		if spots.size() == count:
+			return spots
+	return []
+
+
+## Chi sta con chi. L'ultimo della lista si mette per primo: i branchi, che vogliono più posto.
+func _packs(rng: RandomNumberGenerator, scenes: Array[PackedScene]) -> Array[Array]:
+	var packs: Array[Array] = []
+	var kin := {true: [], false: []}   # EnemyData.biped → chi
+	var foes: Array = scenes.map(func(scene: PackedScene) -> Node: return scene.instantiate())
+	for i in range(foes.size() - 1, 0, -1):   # mescolati col seed della visita
+		var j := rng.randi_range(0, i)
+		var other: Node = foes[i]
+		foes[i] = foes[j]
+		foes[j] = other
+	var alone := foes.size() if enemy_pack.y < 2 else roundi(foes.size() / 3.0)
+	foes.sort_custom(func(a: Node, b: Node) -> bool: return a.data.id == LONER and b.data.id != LONER)
+	for foe: Node in foes:
+		if packs.size() < alone or foe.data.id == LONER:
+			packs.append([foe])
+		else:
+			kin[foe.data.biped].append(foe)
+	for herd: Array in kin.values():
+		while not herd.is_empty():
+			var count := rng.randi_range(enemy_pack.x, enemy_pack.y)
+			if herd.size() - count == 1:   # nessuno resta fuori da solo
+				count += 1 if count < enemy_pack.y else -1
+			packs.append(herd.slice(0, count))
+			herd = herd.slice(count)
+	return packs
 
 
 ## Chi si serve prima dei nemici di oggi: chi un luogo si porta di suo, poi le guardie di un baule, poi gli altri.
