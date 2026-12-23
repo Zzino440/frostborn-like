@@ -1,0 +1,4 @@
+Origine: script tools/blender/make_landmarks.py -- ship, 0 crediti; scafo, prua, albero, vela e scudi costruiti dallo script.
+Risultato: 4.987 tris (422 la vela), 8,1 x 11,0 x 3,8 m, legno già nel gioco; la vela si muove col vento (landmark_sail.tres).
+Scena: game/world/zones/iron_peaks/ice_ship.tscn (4 scatole di collisione, `bare`: nello scafo non cresce niente); una per visita sui Picchi di ferro (docs/world.md → «Luoghi memorabili»).
+Stato: approvato dall'utente il 2026-12-23.

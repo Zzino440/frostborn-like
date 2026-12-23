@@ -1,0 +1,5 @@
+Origine: script tools/blender/make_landmarks.py -- bones, 0 crediti; il teschio è quello di assets/environment/ruins/bones/ruin_bones_base_model_v01.glb
+  (approvato), costole e vertebre sono costruite dallo script.
+Risultato: 3.557 tris, 5,8 x 9,6 x 3,5 m, texture delle ossa già nel gioco (landmark_bones.tres).
+Scena: game/world/zones/rock_gorge/giant_bones.tscn (in mezzo alle costole si cammina); uno per visita nella Gola delle rocce (docs/world.md → «Luoghi memorabili»).
+Stato: approvato dall'utente il 2026-12-23.

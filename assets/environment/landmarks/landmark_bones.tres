@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/ruins/bones/ruin_bones_base_model_v01_Image_0.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/ruins/bones/ruin_bones_base_model_v01_Image_1.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/ruins/bones/ruin_bones_base_model_v01_Image_2.jpg" id="3"]
+
+[resource]
+resource_name = "landmark_bones"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1")
+roughness_texture = ExtResource("2")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3")

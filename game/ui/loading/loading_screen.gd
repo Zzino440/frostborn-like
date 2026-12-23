@@ -72,6 +72,7 @@ func cover(map: GameMap, player: Node3D) -> void:
 	Settings.set_hurry(true)
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	AudioServer.set_bus_mute(_sfx, true)
+	GroundMarks.muted = true
 	var holder := Node3D.new()
 	map.add_child(holder)
 	var foes := map.find_children("*", "Enemy", true, false)   # da subito: in una partita nuova i lupi se ne vanno fra un attimo (FirstWolves)
@@ -121,6 +122,7 @@ func cover(map: GameMap, player: Node3D) -> void:
 	_progress(1.0)
 	await get_tree().process_frame
 	AudioServer.set_bus_mute(_sfx, false)
+	GroundMarks.muted = false
 	Settings.set_hurry(false)
 	player.process_mode = Node.PROCESS_MODE_INHERIT
 	hide()
@@ -160,6 +162,7 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 	Telegraph.cone(holder, at, Vector3.LEFT, 2.0, 70.0, 1.0)
 	for glow in [false, true]:
 		Burst.spawn(holder, at, {count = 2, glow = glow})
+	Flurry.puff(at, 2)
 	for strong in [false, true]:
 		DamageNumber.strong = strong
 		DamageNumber.spawn(holder, at, 10.0)

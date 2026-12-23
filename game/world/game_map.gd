@@ -17,6 +17,13 @@ const SNOW_DETAIL := preload("res://assets/environment/ground/snow/ground_snow_b
 
 @export var persistent := false
 @export var map_id := &"base"
+@export_group("Manto a terra")   ## quello che cresce in volume sul suolo (GroundCover)
+@export var lush := 1.0          ## quanta erba
+@export_range(0.0, 1.0) var dry := 0.0   ## quanta è secca: 0 verde, 1 tutta paglia
+@export var heath := 1.0         ## quanta erica
+@export var bloom := 1.0         ## quanti fiori
+@export_group("")
+@export var shafts := 0          ## lame di luce fra gli alberi (SunShafts)
 
 var _state: Dictionary[String, String] = {}
 var _stumps: Dictionary[String, Node3D] = {}
@@ -46,6 +53,8 @@ func _ready() -> void:
 		terrain.material.shader_override_enabled = true
 		terrain.material.set_shader_param(&"drift_map", GROUND_DRIFT)
 		terrain.material.set_shader_param(&"snow_detail", SNOW_DETAIL)
+		add_child(GroundMarks.new(terrain))
+	add_child(Flurry.new(terrain == null))
 	if has_node(^"MapEdge"):
 		$MapEdge.exit_reached.connect(func(_body: Node3D) -> void: exit_reached.emit())
 	if persistent:   # dopo i _ready dei figli: Deposit ha già scelto rotazione e tinta, BasePlot ha messo i pezzi
@@ -57,10 +66,14 @@ func _exit_tree() -> void:
 		SaveGame.unregister_map(map_id)
 
 
-## La neve attorno agli oggetti, quando sono tutti al loro posto.
+## La neve attorno agli oggetti e quello che cresce a terra, quando sono tutti al loro posto.
 func lay_snow() -> void:
 	if terrain:
 		SnowLay.paint(self, terrain.data, $MapEdge.fog_full)
+		add_child(GroundCover.new(self))
+		$Ambience/Wind.read_ground(terrain.data)
+		if shafts > 0:
+			add_child(SunShafts.new(self, shafts))
 
 
 ## Mette il personaggio al punto di partenza e fa seguire a lui la collisione del terreno.

@@ -178,8 +178,9 @@ func _check_kill() -> void:
 		_check(draugr.state == DEAD and (Engine.time_scale < 1.0) == mine, "ucciso dal PG %s: fermo immagine %s" % [mine, Engine.time_scale < 1.0])
 		await create_timer(0.1, true, false, true).timeout
 		_check(is_equal_approx(Engine.time_scale, 1.0), "tempo di nuovo normale")
+		var still := Flurry.dice.state     # ogni sbuffo di polvere o neve tira i suoi numeri a caso da qui
 		await _frames(34)
-		_check(_enemies.get_children().any(func(n: Node) -> bool: return n is CPUParticles3D and n.amount == 10), "polvere quando tocca terra")
+		_check(Flurry.dice.state != still, "polvere quando tocca terra")
 		_clear()
 		await _frames(1)
 

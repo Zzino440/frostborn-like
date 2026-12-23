@@ -10,6 +10,8 @@ var amb_color := Color(0, 0, 0, 0)     ## tumuli: il freddo di questo, per chi c
 @export var fog_begin := FOG_DEPTH_BEGIN   ## metri dalla camera dove comincia (il personaggio sta a 12,5)
 @export var fog_end := FOG_DEPTH_END
 @export_range(0.0, 1.0) var fog_max := 0.7   ## quanto copre in fondo (conta solo con `fog_color`)
+@export_range(0.0, 1.5) var mist := 0.0      ## nebbia bassa che riempie le conche: quanto si infittisce ogni metro sotto `mist_level`
+@export var mist_level := 0.0                ## quota (m) del suo pelo
 
 # sun_elev / sun_yaw in gradi; yaw -135 = luce da dietro a sinistra rispetto alla camera,
 # ombre verso il basso a destra dello schermo.
@@ -103,6 +105,8 @@ var chill := 0.0:
 		_write_air()
 ## Forza dei fuochi di questa atmosfera (BaseHearth, ForgeFire).
 var fire := 1.0
+var snowfall: float:   ## fiocchi che cadono adesso, 0–1
+	get: return _air.snowfall
 var _air := AtmosphereData.new()   ## quella che si vede adesso, anche a metà di una dissolvenza
 var _from: AtmosphereData
 var _to: AtmosphereData = OVERCAST
@@ -184,6 +188,11 @@ func _write_air() -> void:
 	RenderingServer.global_shader_parameter_set(&"air_tint", Vector3(_air.air_tint.r, _air.air_tint.g, _air.air_tint.b))
 	_wind.air_boost = _air.wind
 	_wind.snowfall = _air.snowfall
+	var still := mist * clampf(1.6 - 0.6 * _air.wind, 0.2, 1.0)   # il vento forte la porta via
+	_env.fog_height = mist_level
+	_env.fog_height_density = still
+	_wind.mist = minf(still, 1.0) if Settings.get_quality() > 0 else 0.0   # i banchi; quella che riempie le conche resta
+	_wind.mist_level = mist_level + 0.42
 	_glow.light_energy = _air.player_glow
 	_glow.visible = _air.player_glow > 0.01
 	fire = _air.fire

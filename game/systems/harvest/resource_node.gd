@@ -57,6 +57,7 @@ func hit(from := Vector3.ZERO) -> int:
 	whole = false
 	_hit_fx(from)
 	_play(hit_sound)
+	SnowShed.shake(self, 0.3 if hits > 0 else 1.0)   # prima di `_fall`, che porta via il modello
 	if hits > 0:
 		_play(debris_sound, debris_volume_db, 0.06)
 		struck.emit(hits)
@@ -194,6 +195,7 @@ func _fall(from: Vector3) -> void:
 	$Model.reparent(pivot)  # tiene posa e scala dell'istanza
 	var tween := log.create_tween()
 	tween.tween_property(pivot, "rotation:x", -1.48, 2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(SnowShed.felled.bind(global_position, away))
 	tween.tween_property(pivot, "rotation:x", -1.36, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(pivot, "rotation:x", -1.48, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tween.tween_interval(0.6)

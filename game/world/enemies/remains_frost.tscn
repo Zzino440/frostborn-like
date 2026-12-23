@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/enemies/remains_bones.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/ice_shards.tscn" id="ice"]
+
+[sub_resource type="StandardMaterial3D" id="rime"]
+resource_name = "remains_rime"
+cull_mode = 2
+albedo_color = Color(0.92, 1.18, 1.42, 1)
+vertex_color_use_as_albedo = true
+metallic_specular = 0.5
+roughness = 0.6
+
+[node name="Remains" instance=ExtResource("1")]
+
+[node name="Remains" parent="." index="0"]
+surface_material_override/0 = SubResource("rime")
+
+[node name="Ice" parent="." instance=ExtResource("ice")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.1)

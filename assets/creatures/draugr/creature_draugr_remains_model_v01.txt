@@ -1,0 +1,4 @@
+Origine: script tools/blender/make_draugr_remains.py, 0 crediti: gabbia toracica, teschio, ossa lunghe, stracci e cenere.
+Risultato: 2.058 tris, 1,2 x 1,3 x 0,34 m, nessuna texture (colori nei vertici), 50 KB.
+Scene: game/world/enemies/remains_{bones,guard,axe,frost}.tscn, quello che lascia un non morto sgretolato (docs/world.md → «Come finiscono i nemici»).
+Stato: approvato dall'utente il 2026-12-23.

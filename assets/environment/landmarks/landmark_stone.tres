@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/cliffs/cliff.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/rock/ground_rock_base_albedo_height_v01.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/snow/ground_drift_v01.png" id="3"]
+
+[resource]
+resource_name = "landmark_stone"
+shader = ExtResource("1")
+shader_parameter/rock_tex = ExtResource("2")
+shader_parameter/drift_map = ExtResource("3")
+shader_parameter/tint = Color(1.25, 1.24, 1.2, 1)
+shader_parameter/span = 2.4
+shader_parameter/chips = 0.15

@@ -43,11 +43,13 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER, MARCH }   # i nuovi in f
 @export var wander_speed := 0.25               ## frazione di `speed` vagando
 @export var asleep := false                    ## non vede niente finché non lo si sveglia (`wake`) o colpisce: morti nelle nicchie, re nel sarcofago
 @export var might := 1.0                       ## moltiplica vita e danni (piani del tumulo senza fondo, prove): da dare prima di metterlo nella scena
-@export var spoils := true                     ## morto lascia il bottino; falso = cade e affonda da sé (assalto: paga il baule)
+@export var spoils := true                     ## morto lascia il bottino; falso = cade e sparisce da sé (assalto: paga il baule)
+## Come finisce (Passing). `remains` = si sgretola e lascia questo mucchietto (non morti); vuoto = resta il corpo.
+@export var remains: PackedScene
+@export var ash := Color(0.21, 0.19, 0.165)     ## colore della polvere in cui si disfa (lineare)
+@export var spark := Color(0.25, 0.6, 1.0, 0.0)  ## la luce che lo teneva in piedi, sul filo che si consuma (alfa = quanta)
 
 const ATTACK_CLIP := &"enemy/attack"
-const SINK_DEPTH := 0.7
-const SINK_TIME := 1.5
 const DEAD_DROP := 0.1                  ## la clip di morte (Meshy) lascia il fianco 10–14 cm sopra il terreno: il modello scende di tanto
 const MAP_CLOSED := preload("res://data/map_icons/map_icon_corpse.tres")
 const MAP_OPENED := preload("res://data/map_icons/map_icon_corpse_opened.tres")
@@ -88,7 +90,6 @@ const FLASH_FADE := 0.16                 ## …e in cui si spegne
 const HIT_FX := &"enemy_hit_fx"          ## gruppo degli effetti di colpo vivi: al massimo MAX_HIT_FX insieme
 const MAX_HIT_FX := 4
 const KILL_STOP := 0.03                  ## fermo immagine quando il PG abbatte un nemico comune (s)
-const FALL_DUST := {count = 10, color = Color(0.56, 0.52, 0.45, 0.5), size = 0.5, speed = 1.7, seconds = 0.6, fall = -0.4, radius = 0.4, lift = 0.3}
 ## I colpi in mischia (docs/combat.md → «I colpi dei nemici»): portata = fin dove arriva davvero la punta (`AttackData.reach`),
 ## più un passo avanti (`AttackData.lunge`) che chiude lo spazio prima dell'impatto.
 const PREY_BODY := 0.3                   ## raggio del PG: chi è colpito si misura dal bordo, chi colpisce dal centro
@@ -105,6 +106,12 @@ const PERSONAL := 0.55                   ## metri di aria fra un nemico e l'altr
 const SLIP := 0.7                        ## secondi in cui, prima di colpire, si scosta dal compagno che ha addosso
 const SQUEEZED := 0.35                   ## da quanta poca aria (`_elbow_room`) si scosta
 const BODY_STAYS := 2.6                  ## secondi in cui resta a terra chi non lascia bottino
+const LYING := 0.8                       ## mezza lunghezza di un corpo disteso (m)
+const LANDS := 0.53                      ## parte della clip di morte a cui il fianco tocca terra
+const SLIDE := 1.25                      ## metri di cui il colpo mortale lo fa scivolare sulla neve (la metà sul resto, meno se è grosso)…
+const SLIDE_ON := 0.55                   ## …e secondi in cui scivola ancora dopo aver toccato terra
+const FURROW_EVERY := 0.28               ## metri fra un pezzo e l'altro del solco che lascia
+const BIG_GIRTH := 0.6                   ## corpo più largo di così (m): orme da orso
 
 static var _striking: Dictionary[int, bool] = {}   ## chi sta colpendo il PG (id dell'istanza)
 
@@ -132,6 +139,10 @@ var _recoiling: Tween
 var _steps: AudioStreamPlayer3D
 var _step_clip := &""                  ## clip e posizione al tick prima, per vedere quando passa un appoggio
 var _step_pos := 0.0
+var _skeleton: Skeleton3D
+var _soles := PackedInt32Array()       ## ossa delle dita: dove lascia le orme
+var _ending: Tween                     ## si sta sgretolando
+var _lies := Vector3.ZERO              ## da morto: quanto più in là del nodo sta il corpo (è lì che si posa sul terreno)
 var _rest_basis: Basis                 ## rotazione del modello in piano (com'è nella scena)
 var _tilt := Quaternion.IDENTITY       ## inclinazione del corpo sul pendio, seguita con morbidezza
 var _half_len := 0.5                   ## mezza lunghezza e mezza larghezza dell'appoggio delle zampe (dal modello)
@@ -1017,8 +1028,20 @@ func _footsteps() -> void:
 	for t in times:
 		if (_step_pos < t and t <= pos) or (pos < _step_pos and (t > _step_pos or t <= pos)):
 			_steps.play()
+			_leave_prints()
 			break
 	_step_pos = pos
+
+
+## Le orme delle zampe (o dei piedi) che in questo istante toccano terra.
+func _leave_prints() -> void:
+	if _skeleton == null:
+		_skeleton = _model.find_children("*", "Skeleton3D", true, false)[0]
+		for bone: StringName in [&"LeftToes", &"RightToes", &"frontToe.L", &"frontToe.R", &"rearToe.L", &"rearToe.R"]:
+			if _skeleton.find_bone(bone) >= 0:
+				_soles.append(_skeleton.find_bone(bone))
+	var kind := GroundMarks.Kind.BOOT if _soles.size() == 2 else GroundMarks.Kind.PAW if _girth < BIG_GIRTH else GroundMarks.Kind.BIG_PAW
+	GroundMarks.tread(_skeleton, _soles, kind, rotation.y)
 
 
 func _face(dir: Vector3, delta: float) -> void:
@@ -1033,7 +1056,7 @@ func _snap(instant := false) -> void:
 	if not _terrain:
 		return
 	var data := _terrain.data
-	var p := global_position
+	var p := global_position + _lies
 	var f := _flat(global_basis.z).normalized() * _half_len
 	var r := _flat(global_basis.x).normalized() * _half_wid
 	var front := Ground.height(data, p + f)
@@ -1042,8 +1065,8 @@ func _snap(instant := false) -> void:
 	var left := Ground.height(data, p - r)
 	if not (is_finite(front) and is_finite(back) and is_finite(right) and is_finite(left)):
 		return
-	global_position.y = (front + back + right + left) * 0.25
 	var up := Vector3(-(right - left) / (2.0 * _half_wid), 1.0, -(front - back) / (2.0 * _half_len)).normalized()
+	global_position.y = (front + back + right + left) * 0.25 + (global_basis * up).dot(_lies) / up.y
 	_tilt = Quaternion(Vector3.UP, up) if instant else _tilt.slerp(Quaternion(Vector3.UP, up), 1.0 - exp(-12.0 * get_physics_process_delta_time()))
 	_pose_model()
 
@@ -1080,6 +1103,7 @@ static func _flat(v: Vector3) -> Vector3:
 ## Sotto la schermata di caricamento (LoadingScreen): il lampo addosso, spento, così la GPU ne prepara la grafica prima del primo colpo.
 func warm_flash(on: bool) -> void:
 	_wear_overlay(_overlay if on else null)
+	Passing.warm(self, _model, on)
 
 
 ## Il lampo del colpo sta addosso solo mentre si vede: anche trasparente, ridisegnerebbe tutto il nemico a ogni fotogramma.
@@ -1220,10 +1244,13 @@ func _on_died() -> void:
 	_anim.speed_scale = 1.0
 	_anim.play(clip_dead, 0.15)
 	_say(data.death_sound)                  # guaito, caduta a 0,68 s, lamento
-	if data.rank == EnemyData.Rank.COMMON:   # forti e re hanno già il loro rallentatore (Player)
-		create_tween().tween_callback(func() -> void: Burst.spawn(get_parent(), global_position + Vector3.UP * 0.1, FALL_DUST)).set_delay(0.5)
-		if is_instance_valid(health.attacker) and health.attacker.is_in_group(&"player"):
-			Melee.hitstop(get_tree(), KILL_STOP)
+	if data.rank == EnemyData.Rank.COMMON and is_instance_valid(health.attacker) and health.attacker.is_in_group(&"player"):
+		Melee.hitstop(get_tree(), KILL_STOP)   # forti e re hanno già il loro rallentatore (Player)
+	var away := _flat(global_position - health.attacker.global_position) if is_instance_valid(health.attacker) else -_flat(global_basis.z)
+	if remains:
+		_ending = Passing.crumble(self, _model, away.normalized(), _anim.get_animation(clip_dead).length)
+	else:
+		_slide(away.normalized(), _anim.get_animation(clip_dead).length * LANDS)
 	create_tween().tween_property(_model, "position:y", -DEAD_DROP, 0.4).set_delay(0.5)   # mentre tocca terra
 	if spoils:
 		var items := data.drops.duplicate()   # la risorsa è condivisa: il tiro va su una copia
@@ -1256,6 +1283,39 @@ func _burst(move: EnemyMoveData) -> void:
 			EnemyMoves.chill(near, move.slow, move.slow_time))
 
 
+## Il colpo mortale lo fa scivolare via, finché non trova qualcosa: sulla neve di più, e resta il solco. `lands` = secondi in cui cade.
+func _slide(away: Vector3, lands: float) -> void:
+	var snowy := Passing.on_snow(self)
+	var far := SLIDE * (1.0 if snowy else 0.5) * clampf(0.38 / _girth, 0.35, 1.0)
+	var hit := KinematicCollision3D.new()
+	if test_move(global_transform.translated(Vector3.UP * 0.3), away * far, hit):
+		far = maxf(hit.get_travel().length() - 0.1, 0.0)
+	var from := global_position
+	var mark := {last = Vector3.INF, began = false}   # da quando tocca terra: prima è ancora in piedi
+	var move := func(t: float) -> void:
+		global_position = Vector3(from.x + away.x * far * t, global_position.y, from.z + away.z * far * t)
+		_snap()
+		if mark.last.is_finite() and (_flat(global_position - mark.last).length() >= FURROW_EVERY or t == 1.0):
+			GroundMarks.drag(GroundMarks.Kind.FURROW, mark.last, global_position, not mark.began, t == 1.0)
+			mark.last = global_position
+			mark.began = true
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_method(move, 0.0, 1.0, lands * 0.65 + SLIDE_ON).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).set_delay(lands * 0.35)
+	tween.tween_callback(func() -> void:
+		Passing.imprint(self, _model)
+		state_changed.emit())              # il salvataggio sa dove si è fermato
+	create_tween().tween_callback(func() -> void:
+		mark.last = global_position
+		_lie_flat()
+		Passing.land(self, _model, away, snowy)).set_delay(lands)
+
+
+## Il corpo disteso segue il terreno che ha sotto davvero: cadendo finisce anche un metro più in là di dov'era in piedi.
+func _lie_flat() -> void:
+	_lies = _flat(Passing.middle(_model) - global_position)
+	_half_len = maxf(_half_len, LYING)
+
+
 ## Morto: fermo, fuori dai bersagli, attraversabile.
 func _lie_down() -> void:
 	state = State.DEAD
@@ -1284,24 +1344,23 @@ func _show_on_map() -> void:
 		marker.icon = MAP_OPENED if LootContainer.of(self).opened else MAP_CLOSED
 
 
-## Se ne va senza morire (assalto finito): non è più un bersaglio e affonda nella nebbia.
+## Se ne va senza morire (assalto finito): non è più un bersaglio e si perde nella nebbia.
 func fade_away() -> void:
 	_lie_down()
 	_vanish()
 
 
-## Cadavere svuotato, o senza bottino: affonda nel terreno e sparisce.
+## Cadavere svuotato, o senza bottino: si disfa e sparisce.
 func _vanish() -> void:
 	gone = true
 	if is_in_group(LootContainer.GROUP):
 		remove_from_group(LootContainer.GROUP)
 	if has_node(^"MapMarker"):
-		$MapMarker.remove_from_group(MapMarker.GROUP)   # mentre affonda non è più sulla minimappa
+		$MapMarker.remove_from_group(MapMarker.GROUP)   # mentre si disfa non è più sulla minimappa
 	state_changed.emit()
-	var tween := create_tween()
-	tween.tween_property(self, "global_position:y", global_position.y - SINK_DEPTH, SINK_TIME) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tween.tween_callback(queue_free)
+	if _ending and _ending.is_running():
+		await _ending.finished             # svuotato mentre si sta ancora sgretolando
+	Passing.fade(self).chain().tween_callback(queue_free)
 
 
 ## Stato da salvare: null = vivo; "gone" = sparito; altrimenti il cadavere col bottino rimasto.
@@ -1328,6 +1387,9 @@ func restore_corpse(saved: Dictionary) -> void:
 	_anim.play(clip_dead, 0.0)
 	_anim.seek(_anim.current_animation_length, true)
 	_model.position.y = -DEAD_DROP
+	_lie_flat()
+	_snap(true)
+	Passing.rest(self, _model)
 	_become_corpse({})
 	LootContainer.of(self).opened = saved.get("opened", false) == true
 	LootContainer.of(self).load_saved(saved.get("loot", []))

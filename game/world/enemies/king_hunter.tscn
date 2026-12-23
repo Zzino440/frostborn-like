@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://game/world/enemies/lord_wind.tscn" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/enemy_king_hunter.tres" id="2"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/remains_bones.tscn" id="remains"]
 
 [node name="KingHunter" instance=ExtResource("1")]
 data = ExtResource("2")
@@ -9,3 +10,4 @@ clip_dash = &"run"
 hit_fx = null
 run_step_times = PackedFloat32Array(0.06, 0.43)
 step_volume_db = -8.0
+remains = ExtResource("remains")

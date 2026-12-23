@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_enemy.tres" id="mm_icon"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/hit_fx_bone.tscn" id="fx"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/remains_guard.tscn" id="remains"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -46,6 +47,8 @@ run_step_times = PackedFloat32Array(0.06, 0.42)
 walk_step_times = PackedFloat32Array(0.06, 0.43)
 hit_fx = ExtResource("fx")
 wander_radius = 5.0
+remains = ExtResource("remains")
+spark = Color(0.25, 0.6, 1, 0.5)
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2")

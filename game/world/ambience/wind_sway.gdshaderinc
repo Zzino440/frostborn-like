@@ -4,6 +4,8 @@ global uniform vec2 wind_dir;        // direzione nel mondo (x, z), lunghezza 1
 global uniform float wind_strength;  // vento di fondo, 0..1 circa
 global uniform float wind_gust;      // raffica in corso, 0..1 circa
 global uniform vec3 player_pos;      // piedi del PG (lo scrive player.gd); lontano se non c'è un PG
+global uniform sampler2D trod_map : filter_linear, repeat_disable;   // calpestato della mappa, 1 = intatto (GroundMarks)
+const float TROD_SPAN = 96.0;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo : source_color = vec4(1.0);
@@ -15,13 +17,16 @@ uniform float bend = 0.06;           // piegamento: spostamento della cima per m
 uniform float flutter = 0.0;         // fremito delle fronde in metri (0 = corteccia, legno)
 uniform float push = 0.0;            // piante basse: quanto si scostano al passaggio del PG (metri in cima, 0 = niente)
 uniform float push_radius = 0.8;
+uniform float crown = 0.36;          // raggio della chioma in altezze della pianta: dentro e in basso è più scura (0 = non è un albero)
 uniform float foot = 0.35;           // altezza in metri dell'ombra al piede: la pianta esce dal suolo, non ci sta appoggiata (0 = niente)
 
 #include "res://game/world/ambience/snow.gdshaderinc"
 varying float snow_up;
 varying float foot_h;
+varying float depth_in;              // luce che arriva a questo punto della chioma: poca vicino al tronco e in basso, piena in punta
 
 instance uniform float wind_weight = 1.0;   // 1 = normale, meno = più rigida, 0 = ferma (albero a terra, ceppo)
+instance uniform float snow_shed = 0.0;     // neve già caduta dai rami, 0..1 (SnowShed)
 
 void vertex() {
 	foot_h = (VERTEX.y - base_y) * length(MODEL_MATRIX[1].xyz);
@@ -46,6 +51,15 @@ void vertex() {
 		float k = (1.0 - smoothstep(0.0, push_radius, length(away))) * step(abs(player_pos.y - origin.y), 2.0);
 		vec3 a = to_model * vec3(normalize(away + vec2(1e-4)).x, 0.0, normalize(away + vec2(1e-4)).y);
 		offset += (a - vec3(0.0, 0.6, 0.0)) * push * k * h * h;
+		// calpestata: si sdraia tutto attorno al piede e ci resta
+		float trod = 1.0 - textureLod(trod_map, origin.xz / TROD_SPAN + 0.5, 0.0).r;
+		VERTEX = vec3(VERTEX.x * (1.0 + 0.25 * trod * h), mix(VERTEX.y, base_y + (VERTEX.y - base_y) * 0.22, trod), VERTEX.z * (1.0 + 0.25 * trod * h));
+		offset *= 1.0 - 0.8 * trod;
+	}
+	depth_in = 1.0;
+	if (height > 1.5 && crown > 0.0) {   // solo alberi; la chioma si stringe salendo
+		float edge = length(VERTEX.xz) / (height * crown * mix(1.0, 0.4, min(h, 1.0)));
+		depth_in = mix(0.42, 1.08, smoothstep(0.1, 0.95, edge)) * mix(0.72, 1.08, min(h, 1.0));
 	}
 	VERTEX += offset * wind_weight;
 	snow_up = normalize(MODEL_NORMAL_MATRIX * NORMAL).y;

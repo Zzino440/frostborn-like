@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_profile.tres" id="4"]
 [ext_resource type="Script" path="res://game/systems/inventory/inventory.gd" id="7"]
 [ext_resource type="Script" path="res://game/player/footsteps.gd" id="8"]
+[ext_resource type="Script" path="res://game/player/weathering.gd" id="weathering"]
+[ext_resource type="Script" path="res://game/world/marks/breath.gd" id="breath"]
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_grass.tres" id="9"]
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_forest.tres" id="10"]
 [ext_resource type="AudioStreamRandomizer" path="res://game/player/footstep_gravel.tres" id="steps_gravel"]
@@ -82,3 +84,9 @@ sounds = Dictionary[StringName, AudioStream]({
 &"wood": ExtResource("steps_wood"),
 &"stone": ExtResource("steps_stone")
 })
+
+[node name="Weathering" type="Node" parent="."]
+script = ExtResource("weathering")
+
+[node name="Breath" type="Node" parent="."]
+script = ExtResource("breath")

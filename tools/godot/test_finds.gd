@@ -58,7 +58,7 @@ func _cold(main: Node, player: CharacterBody3D) -> void:
 	var marks: Array = main.map.get_node(^"Props/Landmarks").get_children()
 	var fires := marks.filter(func(n: Node) -> bool: return n.scene_file_path == DIR + "find_fire.tscn")
 	_check(fires.size() == 1, "ai Picchi c'è sempre un vecchio fuoco")
-	_check(marks.size() >= 3 and marks.size() <= 4, "il luogo unico, il fuoco e uno o due imprevisti: %d" % marks.size())
+	_check(marks.size() >= 4 and marks.size() <= 5, "la conca di ghiaccio, la nave, il fuoco e uno o due imprevisti: %d" % marks.size())
 	if fires.is_empty():
 		return
 	await _seconds(4.0)

@@ -4,8 +4,13 @@ extends Node3D
 ## camminata/corsa) e sceglie il suono dal materiale sotto il piede (docs/gameplay.md → "Passi").
 ## Materiale: prima il meta "surface" del collider sotto il piede (rocce, pavimenti, ponti…), poi la neve se copre il
 ## terreno, poi la texture di Terrain3D.
+## Lo stesso istante lascia l'orma e alza un po' di neve (GroundMarks, Flurry); nella neve alta i piedi affondano.
 
 const SNOW_FROM := 0.45                  ## neve mostrata (`snow_shown` di Seasons) da cui il passo affonda: sotto è una spolverata
+const SINK := 0.075                      ## metri di stivale che spariscono nella neve alta
+const SINK_SPEED := 0.3
+const LOOK_EVERY := 0.35                 ## ogni quanto guarda che suolo ha sotto, per affondare
+const ROLL_MARK := 0.3                   ## metri fra un pezzo di solco e l'altro mentre rotola
 
 @export var model: CharacterModel
 @export var sounds: Dictionary[StringName, AudioStream] = {}   ## materiale → suoni (AudioStreamRandomizer)
@@ -19,6 +24,13 @@ const SNOW_FROM := 0.45                  ## neve mostrata (`snow_shown` di Seaso
 @export var min_speed := 0.3             ## m/s: da fermo (o mentre colpisce sul posto) niente passi
 
 var _feet: Array[int] = []
+var _toes: Array[int] = []
+var _sink := 0.0
+var _look_in := 0.0
+var in_snow := false                      ## sotto i piedi c'è neve (guardato ogni LOOK_EVERY secondi)
+var _roll_left := 0.0
+var _roll_from := Vector3.ZERO
+var _rolling_on := 0
 var _armed: Array[bool] = [false, false]
 var _last_pos: Vector3
 var _terrain: Terrain3D
@@ -33,24 +45,41 @@ func _ready() -> void:
 	_player.max_polyphony = 2
 	add_child(_player)
 	_last_pos = global_position
+	if owner and owner.has_signal(&"dodged"):
+		owner.dodged.connect(func(_wait: float) -> void:
+			_roll_left = owner.DODGE_TIME
+			_roll_from = global_position
+			_rolling_on = 0)
 
 
 func _physics_process(delta: float) -> void:
 	var skeleton := model.skeleton
 	if _feet.is_empty():
 		_feet = [skeleton.find_bone(&"LeftFoot"), skeleton.find_bone(&"RightFoot")]
+		_toes = [skeleton.find_bone(&"LeftToes"), skeleton.find_bone(&"RightToes")]
 	var pos := global_position
+	_sink_in(pos, delta)
 	var speed := Vector2(pos.x - _last_pos.x, pos.z - _last_pos.z).length() / delta
 	_last_pos = pos
 	for i in 2:
 		var foot := skeleton.global_transform * skeleton.get_bone_global_pose(_feet[i]).origin
-		var height := foot.y - pos.y
+		var height := foot.y - pos.y + _sink
 		if height > lift_height:
 			_armed[i] = true
 		elif height < contact_height and _armed[i]:
 			_armed[i] = false
 			if speed > min_speed:
 				_step(foot)
+				if _roll_left <= 0.0:
+					_leave_print(foot, skeleton.global_transform * skeleton.get_bone_global_pose(_toes[i]).origin)
+	if _roll_left > 0.0:
+		_roll_left -= delta
+		if _roll_from.distance_to(pos) > ROLL_MARK or (_roll_left <= 0.0 and _roll_from != pos):
+			GroundMarks.drag(GroundMarks.Kind.FURROW, _roll_from, pos, _rolling_on == 0, _roll_left <= 0.0)
+			if in_snow:
+				Flurry.kick(pos, atan2(_roll_from.x - pos.x, _roll_from.z - pos.z), 2.5)
+			_roll_from = pos
+			_rolling_on += 1
 
 
 func _step(foot: Vector3) -> void:
@@ -60,6 +89,27 @@ func _step(foot: Vector3) -> void:
 	_player.global_position = foot
 	_player.stream = stream
 	_player.play()
+
+
+## L'orma sta sotto la pianta, girata come il piede.
+func _leave_print(ankle: Vector3, toes: Vector3) -> void:
+	var way := Vector2(toes.x - ankle.x, toes.z - ankle.z)
+	var yaw := atan2(way.x, way.y)
+	var sole := Vector3((ankle.x + toes.x) * 0.5, global_position.y, (ankle.z + toes.z) * 0.5)
+	GroundMarks.leave(GroundMarks.Kind.BOOT, sole, yaw)
+	if in_snow:
+		Flurry.kick(sole, yaw)
+
+
+## Nella neve alta gli stivali spariscono sotto il manto: si abbassa il modello, il terreno copre il resto.
+func _sink_in(pos: Vector3, delta: float) -> void:
+	_look_in -= delta
+	if _look_in <= 0.0:
+		_look_in = LOOK_EVERY
+		in_snow = _surface_at(pos) == &"snow"
+	var deep: float = SINK * smoothstep(SNOW_FROM, 0.8, get_node(^"/root/Seasons").snow_shown) if in_snow else 0.0
+	_sink = move_toward(_sink, deep, SINK_SPEED * delta)
+	model.position.y = -_sink
 
 
 ## Suoni del materiale sotto un punto: i passi, ma anche la mano che raccoglie da terra (Player._pick_up).

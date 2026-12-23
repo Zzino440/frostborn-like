@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/landmarks/colossus/landmark_colossus_model_v01.glb" id="e1"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(2.5, 1.7, 3.1)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(2.1, 1.4, 2.3)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(2.8, 1.6, 2.4)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(1.8, 1.4, 1.7)
+
+[node name="BrokenColossus" type="StaticBody3D"]
+metadata/radius = 5.2
+metadata/surface = &"stone"
+
+[node name="Model" parent="." instance=ExtResource("e1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -0.6)
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.62932, 0, 0.77715, 0, 1, 0, -0.77715, 0, 0.62932, -2.43, 0.45, 1.58)
+shape = SubResource("s1")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.74314, 0, 0.66913, 0, 1, 0, -0.66913, 0, 0.74314, -0.48, 0.3, -0.21)
+shape = SubResource("s2")
+
+[node name="Shape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.83867, 0, 0.54464, 0, 1, 0, -0.54464, 0, 0.83867, 1.25, 0.4, -1.7)
+shape = SubResource("s3")
+
+[node name="Shape4" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.83867, 0, 0.54464, 0, 1, 0, -0.54464, 0, 0.83867, 3.28, 0.3, -2.49)
+shape = SubResource("s4")

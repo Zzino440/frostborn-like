@@ -373,6 +373,7 @@ func _add_xray(root: Node) -> void:
 					material.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
 					material.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
 					material.stencil_reference = 1
+					material.next_pass = Weathering.layer(source)
 					_stencil_copies[source] = material
 				mesh.set_surface_override_material(surface, material)
 
