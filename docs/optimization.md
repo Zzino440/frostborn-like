@@ -268,6 +268,26 @@ Confronto relativo a qualità Media, 1608×720, mediana GPU di 240 fotogrammi (s
 - `SnowLay` al caricamento: 41 ms nel bosco, 96 ms nella base.
 - Da misurare sul telefono prima di unire a `main`: il bosco è già a 52–56 FPS, il margine è quasi nullo.
 
+## Mondo che reagisce e ambientazione (2026-12-23, su PC, **mai misurati sul telefono**)
+Tutto il nuovo acceso / tutto spento, stessa scena, qualità Media, 1608×720, mediana GPU di 160 fotogrammi per 8 giri alternati (`docs/world.md` → «Il mondo che reagisce e l'ambientazione»):
+
+| Terra | Nuovo / prima (ms) | |
+|---|---|---|
+| Base, coperto | 0,286 / 0,264 | +8% |
+| Bosco di pini, coperto | 0,282 / 0,256 | +10% |
+| Pietraia, tramonto | 0,296 / 0,268 | +10% |
+| Bosco cupo, notte | 0,292 / 0,270 | +8% |
+| Gola, tramonto | 0,313 / 0,303 | +3% |
+| Foresta morta, nevicata | 0,266 / 0,236 | +13% |
+| Picchi, nevicata | 0,255 / 0,238 | +7% |
+| Picchi, bufera (ombre spente) | 0,206 / 0,177 | +16% |
+
+- **Dove va**: manto a terra 6–7% (quasi tutto l'erba comune; erica, fiori, sassi e rametti niente), lame di luce 2%, banchi di nebbia 2–3% (la quota del suolo si legge nei vertici, mai la profondità; la mappa delle altezze costa 5,5 ms di letture al caricamento), terreno 0–3% (una lettura in più per le impronte, solo con la neve). Rupi nuove appena meno care delle vecchie, luoghi 0–4% quando sono inquadrati. Circa 45 draw call in più.
+- **Che cosa ha fatto guadagnare**: metà dei fili d'erba, più larghi (a vista uguale). Provati e inutili: luce per vertice sull'erba, erba senza ombre ricevute.
+- **Qualità Bassa**: metà erba, niente lame di luce né banchi di nebbia. Il totale è meno della metà di Media (Bosco di pini 0,131 ms).
+- **Se il telefono non regge**, in quest'ordine: `GroundCover` a metà anche a Media (`_thin`), `shafts = 0` nelle zone boscose, `mist = 0`.
+- Da misurare sul telefono prima di unire a `main`: il bosco era già a 52–56 FPS.
+
 ## Da decidere
 
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.

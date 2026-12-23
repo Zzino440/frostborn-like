@@ -1,7 +1,7 @@
 ## Foto di una zona dal gioco vero, per confrontare luce, neve e terreno (docs/world.md → «Atmosfere», «Neve»). Non tocca il salvataggio.
 ##   timeout 90 tools/godot/godot_bg.sh --path . --resolution 1608x720 --script tools/godot/style_shot.gd -- --place=pine_forest --out=C:/cartella --n=2 --seed=7
 ## In più: --atmosphere=overcast|sunset|night|snowfall|blizzard, --snow=0–1 (senza: quella della stagione), --quality=0|1|2, --hearth=1–7,
-## --off=shadow|tcast|sun50|shader|plants (una cosa spenta). Le foto si chiamano <luogo>_<atmosfera>_<n>.png. Serve la finestra (non --headless).
+## --at=BrokenColossus (davanti a un luogo della zona), --off=shadow|tcast|sun50|shader|plants (una cosa spenta). Le foto si chiamano <luogo>_<atmosfera>_<n>.png. Serve la finestra (non --headless).
 extends SceneTree
 func _initialize() -> void:
 	_run.call_deferred()
@@ -67,6 +67,11 @@ func _run() -> void:
 		spots.append(e.global_position + Vector3(1.5, 0, 2.5))
 	var hearth := get_first_node_in_group(&"hearth")
 	if hearth: spots = [hearth.global_position + Vector3(1.5, 0, 2.5)]
+	if a.has("at"):
+		var mark = map.find_child(a.at, true, false)
+		print("LUOGO ", mark)
+		var near: Vector3 = (camera.global_position - player.global_position) * Vector3(1, 0, 1)   # dal lato della camera: il luogo si vede intero
+		spots = [mark.global_position + near.normalized() * (mark.get_meta(&"radius", 3.0) * 0.9)] if mark else []
 	if spots.is_empty(): spots = [Vector3(0, 0, 0)]
 	print("SPOTS ", spots.size())
 	for k in mini(int(a.get("n", "2")), spots.size()):

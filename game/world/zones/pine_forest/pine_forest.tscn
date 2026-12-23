@@ -47,12 +47,16 @@
 [ext_resource type="PackedScene" path="res://game/world/plants/plant_mushroom_red.tscn" id="decor_mushroom_red"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_planks.tscn" id="decor_planks"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="decor_bones"]
+[ext_resource type="PackedScene" path="res://game/world/zones/pine_forest/fallen_giant.tscn" id="landmark"]
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1
 
 [node name="PineForest" type="Node3D"]
 script = ExtResource("1")
 map_id = &"place_pine_forest"
+lush = 1.15
+bloom = 1.3
+shafts = 16
 
 [node name="Terrain3D" type="Terrain3D" parent="."]
 data_directory = "res://game/world/zones/pine_forest/terrain_data"
@@ -88,6 +92,7 @@ extra_near = 2
 ruins = Array[PackedScene]([ExtResource("ruin_hut"), ExtResource("ruin_palisade"), ExtResource("ruin_cart")])
 ruins_min = 1
 ruins_max = 2
+landmarks = Array[PackedScene]([ExtResource("landmark")])
 chest_items = Array[ItemData]([ExtResource("plank"), ExtResource("resin")])
 chest_counts = Array[Vector2i]([Vector2i(1, 3), Vector2i(1, 1)])
 chest_odds = PackedFloat32Array(1, 0.3)

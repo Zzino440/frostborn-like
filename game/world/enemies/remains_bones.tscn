@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/creatures/draugr/creature_draugr_remains_model_v01.glb" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="bones"]
+resource_name = "remains_bones"
+cull_mode = 2
+vertex_color_use_as_albedo = true
+metallic_specular = 0.3
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="ash"]
+resource_name = "remains_ash"
+transparency = 1
+vertex_color_use_as_albedo = true
+metallic_specular = 0.0
+roughness = 1.0
+
+[node name="Remains" instance=ExtResource("1")]
+
+[node name="Remains" parent="." index="0"]
+surface_material_override/0 = SubResource("bones")
+
+[node name="Ash" parent="." index="1"]
+cast_shadow = 0
+surface_material_override/0 = SubResource("ash")

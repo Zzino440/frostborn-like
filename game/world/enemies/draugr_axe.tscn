@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/enemies/enemy_draugr_axe.tres" id="2"]
 [ext_resource type="AnimationLibrary" path="res://assets/creatures/draugr/creature_draugr_axe_clips_v01.tres" id="clips"]
 [ext_resource type="PackedScene" path="res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb" id="axe"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/remains_axe.tscn" id="remains"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -14,6 +15,7 @@ data = ExtResource("2")
 clips = ExtResource("clips")
 run_clip_speed = 3.7
 walk_clip_speed = 2.55
+remains = ExtResource("remains")
 
 [node name="Model" parent="." index="1"]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0, 0)

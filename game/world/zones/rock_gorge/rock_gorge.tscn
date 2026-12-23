@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="e49"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e50"]
 [ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_rock_gorge.tscn" id="amb_scene"]
+[ext_resource type="PackedScene" path="res://game/world/zones/rock_gorge/giant_bones.tscn" id="landmark"]
 
 [sub_resource type="Terrain3DMaterial" id="s1"]
 world_background = 1
@@ -40,6 +41,10 @@ world_background = 1
 [node name="RockGorge" type="Node3D"]
 script = ExtResource("e1")
 map_id = &"place_rock_gorge"
+lush = 1.6
+dry = 0.7
+heath = 2.5
+bloom = 0.6
 
 [node name="Terrain3D" type="Terrain3D" parent="."]
 data_directory = "res://game/world/zones/rock_gorge/terrain_data"
@@ -82,7 +87,7 @@ pickups = 14
 stone_share = 0.85
 extra_pickups = Array[PackedScene]([ExtResource("e28")])
 extra_pickup_counts = Array[Vector2i]([Vector2i(3, 5)])
-landmarks = Array[PackedScene]([ExtResource("e29")])
+landmarks = Array[PackedScene]([ExtResource("landmark"), ExtResource("e29")])
 enemies = Array[PackedScene]([ExtResource("e30"), ExtResource("e31"), ExtResource("e32"), ExtResource("e33")])
 enemy_counts = Array[Vector2i]([Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 3), Vector2i(3, 4)])
 ruin_ferns = Vector2i(0, 2)

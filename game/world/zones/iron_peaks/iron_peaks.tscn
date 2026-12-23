@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e46"]
 [ext_resource type="Script" path="res://game/world/zones/cold/biting_cold.gd" id="cold"]
 [ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_iron_peaks.tscn" id="amb_scene"]
+[ext_resource type="PackedScene" path="res://game/world/zones/iron_peaks/ice_ship.tscn" id="landmark"]
 
 [sub_resource type="Terrain3DMaterial" id="s1"]
 world_background = 1
@@ -41,6 +42,9 @@ world_background = 1
 [node name="IronPeaks" type="Node3D"]
 script = ExtResource("e1")
 map_id = &"place_iron_peaks"
+dry = 1.0
+heath = 0.5
+bloom = 0.0
 
 [node name="Terrain3D" type="Terrain3D" parent="."]
 data_directory = "res://game/world/zones/iron_peaks/terrain_data"
@@ -90,7 +94,7 @@ ore_rocks = Array[PackedScene]([ExtResource("e26"), ExtResource("e27")])
 ore_counts = Array[Vector2i]([Vector2i(3, 4), Vector2i(3, 4)])
 pickups = 10
 stone_share = 0.95
-landmarks = Array[PackedScene]([ExtResource("e28")])
+landmarks = Array[PackedScene]([ExtResource("landmark"), ExtResource("e28")])
 enemies = Array[PackedScene]([ExtResource("e29"), ExtResource("e30"), ExtResource("e31")])
 enemy_counts = Array[Vector2i]([Vector2i(2, 2), Vector2i(3, 4), Vector2i(4, 5)])
 ruin_ferns = Vector2i(0, 0)

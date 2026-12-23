@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/landmarks/giant_bones/landmark_giant_bones_model_v01.glb" id="e1"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(1.4, 1.6, 2.1)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(2.1, 2.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(2.2, 2.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(1.7, 2.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(2.5, 2.2, 0.3)
+
+[node name="GiantBones" type="StaticBody3D"]
+metadata/radius = 4.9
+metadata/surface = &"stone"
+
+[node name="Model" parent="." instance=ExtResource("e1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.7)
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, 0.1, 0.4, 3.75)
+shape = SubResource("s1")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(-0.31767, 0, 0.9482, 0, 1, 0, -0.9482, 0, -0.31767, 1.43, 0.7, 0.68)
+shape = SubResource("s2")
+
+[node name="Shape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.19518, 0, 0.98077, 0, 1, 0, -0.98077, 0, 0.19518, 1.56, 0.7, -1.3)
+shape = SubResource("s3")
+
+[node name="Shape4" type="CollisionShape3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.18, 0.7, 0.9)
+shape = SubResource("s4")
+
+[node name="Shape5" type="CollisionShape3D" parent="."]
+transform = Transform3D(-0.25666, 0, 0.9665, 0, 1, 0, -0.9665, 0, -0.25666, -0.88, 0.7, -1.1)
+shape = SubResource("s5")

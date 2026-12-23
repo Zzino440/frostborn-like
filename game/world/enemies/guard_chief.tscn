@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/items/wear/wear_bracers_warden.tres" id="7"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_helmet_runekeeper.tres" id="8"]
 [ext_resource type="Resource" path="res://data/items/weapons/weapon_axe_war.tres" id="axe"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/remains_axe.tscn" id="remains"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.42
@@ -18,6 +19,7 @@ height = 1.8
 data = ExtResource("2")
 run_clip_speed = 3.8
 walk_clip_speed = 2.65
+remains = ExtResource("remains")
 
 [node name="Model" parent="." index="1"]
 transform = Transform3D(-1.2, 0, 0, 0, 1.2, 0, 0, 0, -1.2, 0, 0, 0)

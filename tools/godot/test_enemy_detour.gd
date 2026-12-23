@@ -56,6 +56,8 @@ func _run() -> void:
 		player.velocity = Vector3.ZERO
 		wolf.global_position = Vector3(start.x, data.get_height(start), start.z)
 		wolf.home = wolf.global_position
+		await physics_frame
+		wolf.hunt()   # il più grande è un luogo largo più di 10 m: da dietro il lupo non vedrebbe il PG e resterebbe fermo lo stesso
 		var hp: float = player.health.health
 		var bitten := false
 		for i in SECONDS * 60:

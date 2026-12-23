@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dxjls3eyttd1" path="res://assets/environment/ground/dirt/ground_dirt_base_normal_roughness_v01.png" id="4"]
 [ext_resource type="Texture2D" uid="uid://3qt8kc2s5lel" path="res://assets/environment/ground/forest_floor/ground_forest_floor_base_albedo_height_v02.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://dh8dttodmhuel" path="res://assets/environment/ground/forest_floor/ground_forest_floor_base_normal_roughness_v02.png" id="6"]
-[ext_resource type="Texture2D" uid="uid://caa0o1oniiy6w" path="res://assets/environment/ground/gravel/ground_gravel_base_albedo_height_v01.png" id="8"]
+[ext_resource type="Texture2D" uid="uid://bgnwl33o2yc0e" path="res://assets/environment/ground/gravel/ground_gravel_base_albedo_height_v02.png" id="8"]
 [ext_resource type="Texture2D" uid="uid://c4gebxnbmy6hm" path="res://assets/environment/ground/gravel/ground_gravel_base_normal_roughness_v01.png" id="9"]
 [ext_resource type="Texture2D" uid="uid://bqotngqmgiwim" path="res://assets/environment/ground/rock/ground_rock_base_albedo_height_v01.png" id="10"]
 [ext_resource type="Texture2D" uid="uid://bsnceo0jypn00" path="res://assets/environment/ground/rock/ground_rock_base_normal_roughness_v01.png" id="11"]
@@ -67,7 +67,7 @@ uv_scale = 0.42
 [sub_resource type="Terrain3DTextureAsset" id="tex_gravel"]
 name = "ground_gravel_base"
 id = 3
-albedo_color = Color(0.7, 0.66, 0.6, 1)
+albedo_color = Color(0.92, 0.93, 0.93, 1)
 albedo_texture = ExtResource("8")
 normal_texture = ExtResource("9")
 uv_scale = 0.45

@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://game/world/enemies/hunch_modifier.gd" id="hunch"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_enemy.tres" id="mm_icon"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/remains_frost.tscn" id="remains"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.55
@@ -29,6 +30,9 @@ hit_fx = ExtResource("fx")
 run_clip_speed = 2.6
 walk_clip_speed = 2.6
 turn_speed = 3.0
+remains = ExtResource("remains")
+ash = Color(0.5, 0.66, 0.78, 1)
+spark = Color(0.3, 0.7, 1, 0.9)
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2")

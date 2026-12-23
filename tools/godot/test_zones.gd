@@ -11,11 +11,11 @@ extends SceneTree
 
 const LANDS := {
 	"dark_wood": {tree = "tree_oak", trees = Vector2i(5, 7), ore = {}, foes = ["bear", "raider", "archer", "wolf"]},
-	"rock_gorge": {tree = "", trees = Vector2i.ZERO, ore = {&"deposit_copper": Vector2i(3, 4), &"deposit_iron": Vector2i(1, 2)},
+	"rock_gorge": {tree = "", trees = Vector2i.ZERO, ore = {&"deposit_copper": Vector2i(3, 4), &"deposit_iron": Vector2i(1, 2)}, places = 2,
 			foes = ["raider", "archer", "bear", "wolf"]},
 	"dead_forest": {tree = "tree_oak_bare", trees = Vector2i(2, 3), ore = {&"deposit_frost": Vector2i(0, 1)},
 			foes = ["undead_guard", "draugr_frost", "wolf_frost"]},
-	"iron_peaks": {tree = "", trees = Vector2i.ZERO, ore = {&"deposit_frost": Vector2i(3, 4), &"deposit_iron": Vector2i(3, 4)},
+	"iron_peaks": {tree = "", trees = Vector2i.ZERO, ore = {&"deposit_frost": Vector2i(3, 4), &"deposit_iron": Vector2i(3, 4)}, places = 2,
 			foes = ["undead_guard", "draugr_frost", "wolf_frost"]},
 }
 const GREEN := ["pine_forest", "stone_field"]
@@ -75,8 +75,10 @@ func _check_visit(id: String, map: Node3D, where: String) -> void:
 			ores[rock.deposit.id] = ores.get(rock.deposit.id, 0) + 1
 	for deposit: StringName in land.ore:
 		_in_range(ores.get(deposit, 0), land.ore[deposit], "%s: %s" % [where, deposit])
-	# il luogo unico
+	# il luogo unico col baule; nella Gola e ai Picchi anche quello da guardare e basta (ossa del gigante, nave)
 	var marks := props.get_node(^"Landmarks").get_children()
+	_check(marks.size() == land.get("places", 1), where + ": i suoi luoghi ci sono: %d" % marks.size())
+	marks = marks.filter(func(mark: Node3D) -> bool: return not _scenes(mark, "ruin_chest").is_empty())
 	_check(marks.size() == 1, where + ": il luogo unico c'è")
 	for mark: Node3D in marks:
 		var chests := _scenes(mark, "ruin_chest")

@@ -86,6 +86,9 @@ varying float v_vertex_xz_dist;
 varying vec3 v_normal;
 varying vec3 v_camera_pos;
 varying mat3 TBN;
+varying float v_trod;   // quanto è calpestato, 0..1 (GroundMarks): letto qui e non per pixel
+global uniform sampler2D trod_map : filter_linear, repeat_disable;
+const float TROD_SPAN = 96.0;
 
 ////////////////////////
 // Vertex
@@ -253,6 +256,7 @@ void vertex() {
 		v_vertex.y = h;
 		v_normal = normalize(vec3(h - u, _vertex_spacing, h - v));
 	}
+	v_trod = 1.0 - textureLod(trod_map, v_vertex.xz / TROD_SPAN + 0.5, 0.0).r;
 
 	// Convert model space to view space w/ skip_vertex_transform render mode
 	VERTEX = (VIEW_MATRIX * vec4(v_vertex, 1.0)).xyz;
@@ -297,8 +301,24 @@ uniform float patches : hint_range(0., 1.) = 0.3;               // quanto le mac
 uniform float edge_wobble = 4.0;                                // metri di spostamento dei bordi fra le texture, a pendenza piena
 uniform float snow_relief : hint_range(0., 1.) = 0.3;           // pendenza delle dune nella luce
 group_uniforms;
+
+// Segni nella neve (game/world/marks/ground_marks.gd): riquadri di 4 m attorno al PG, uno strato ciascuno. R altezza (0,5 = intatta,
+// 0 = schiacciata al suolo, 1 = sollevata), G e B pendenza lungo x e z, A neve caduta fino ad allora (la nuova li riempie).
+group_uniforms marks;
+global uniform vec3 player_pos;
+global uniform vec2 wind_dir;                                   // il vento (game/world/ambience/wind.gd)
+global uniform float wind_strength;
+global uniform float wind_gust;
+uniform sampler2DArray marks_map : filter_linear, repeat_disable;
+uniform float marks_clock = 0.0;
+uniform float marks_deep : hint_range(0., 2.) = 0.75;           // quanta neve toglie un'orma piena
+uniform float marks_relief : hint_range(0., 4.) = 1.6;          // pendenza dei bordi nella luce
+const float MARK_TILE = 4.0;
+const float MARK_GRID = 9.0;
+const float MARK_FILL = 32.0;
+group_uniforms;
 // Colore medio lineare delle 5 texture: ricalcolarlo se una cambia
-const vec3 GROUND_MEAN[5] = vec3[5](vec3(0.077, 0.079, 0.033), vec3(0.121, 0.085, 0.052), vec3(0.056, 0.043, 0.033), vec3(0.170, 0.180, 0.176), vec3(0.161, 0.160, 0.143));
+const vec3 GROUND_MEAN[5] = vec3[5](vec3(0.077, 0.079, 0.033), vec3(0.121, 0.085, 0.052), vec3(0.056, 0.043, 0.033), vec3(0.132, 0.127, 0.109), vec3(0.161, 0.160, 0.143));
 
 void fragment() {
 	vec3 base_ddx = dFdxCoarse(v_vertex);
@@ -348,8 +368,20 @@ void fragment() {
 
 	// Quanta neve qui: segue le dune e quello che c'è attorno (alfa del color map, SnowLay), manca sui pendii
 	float snow_depth = -1.0;
+	vec3 mark = vec3(0.0);
 	if (snow_amount > 0.0) {
 		snow_depth = snow_amount * 1.4 - 0.9 + drift.r * 0.8 - (1.0 - v_normal.y) * 1.6 + (color_map.a - 0.5) * 2.0;
+		vec2 far = abs(v_vertex.xz - player_pos.xz);
+		float near = 1.0 - smoothstep(14.5, 16.0, max(far.x, far.y));
+		if (near > 0.0) {
+			vec2 at = v_vertex.xz / MARK_TILE;
+			vec2 cell = floor(at);
+			vec2 wrap = cell - MARK_GRID * floor(cell / MARK_GRID);
+			vec4 m = textureLod(marks_map, vec3(at - cell, wrap.x + wrap.y * MARK_GRID), 0.0);
+			float filled = clamp((marks_clock - m.a * 255.0) / MARK_FILL, 0.0, 1.0);
+			mark = (m.rgb * 255.0 - 128.0) / 127.0 * (1.0 - filled) * near;
+			snow_depth += mark.x * marks_deep;
+		}
 	}
 
 	vec4 albedo_height = vec4(0.);
@@ -381,6 +413,10 @@ void fragment() {
 	float inv_total = 1.0 / max(total, 1e-8);
 
 	ALBEDO = albedo_height.rgb * inv_total * color_map.rgb * (1.0 + patches * (drift.r - 0.6));
+	if (v_trod > 0.01) {   // calpestato: erba piegata e terra smossa, più scura; dove il suolo sporge resiste
+		float worn = smoothstep(0.15, 0.9, v_trod + (0.5 - albedo_height.a * inv_total) * 0.4);
+		ALBEDO = mix(ALBEDO, mix(ALBEDO, GROUND_MEAN[1], 0.4) * 0.7, worn);
+	}
 	if (cloud_strength > 0.0) {
 		float cloud = texture(cloud_map, (v_vertex.xz - cloud_offset) / cloud_period).r;
 		ALBEDO = mix(ALBEDO, cloud_color, cloud * cloud_strength);
@@ -388,15 +424,24 @@ void fragment() {
 	if (snow_amount > 0.0) {
 		// Due strati: una spolverata che si ferma nelle parti basse (fra i fili d'erba e i sassi) e, dove si accumula,
 		// il manto che copre tutto. Il suolo sotto la spolverata è bagnato, più scuro.
-		float high = albedo_height.a * inv_total;
-		float dust = smoothstep(-0.7, 0.05, snow_depth);
-		float k = max(smoothstep(0.0, 0.34, snow_depth - high * 0.12), dust * (0.68 - 0.42 * smoothstep(0.1, 0.9, high)));
+		float high = max(albedo_height.a * inv_total, 0.38);   // le crepe sottili non contano di più: la poca neve ne farebbe una ragnatela
+		float dust = smoothstep(-0.62 + 0.3 * high, -0.2 + 0.25 * high, snow_depth);   // il bordo segue la grana: nudi prima i sassi
+		float k = max(smoothstep(0.0, 0.26, snow_depth - high * 0.2), dust * (0.68 - 0.42 * smoothstep(0.1, 0.9, high)));
 		ALBEDO *= 1.0 - 0.3 * dust;
 		if (k > 0.0) {
 			vec3 grain = textureGrad(snow_detail, v_vertex.xz / snow_tile, base_dd.xy / snow_tile, base_dd.zw / snow_tile).rgb;
-			ALBEDO = mix(ALBEDO, SNOW_COLOR * mix(vec3(1.0), grain * 2.0, 0.8), k);
-			vec2 slope = (drift.gb * 2.0 - 1.0) * snow_relief * k;
+			// nel fondo di un'orma arriva meno cielo: più scura e più blu; il bordo sollevato ne prende di più
+			vec3 shade = mix(vec3(1.0), vec3(0.42, 0.51, 0.66), clamp(-mark.x, 0.0, 1.0)) * (1.0 + 0.2 * max(mark.x, 0.0));
+			ALBEDO = mix(ALBEDO, SNOW_COLOR * mix(vec3(1.0), grain * 2.0, 0.8) * shade, k);
+			vec2 slope = ((drift.gb * 2.0 - 1.0) * snow_relief + mark.yz * marks_relief) * k;
 			NORMAL = normalize((VIEW_MATRIX * vec4(normalize(v_normal - vec3(slope.x, 0.0, slope.y)), 0.0)).xyz);
+		}
+		// vento forte: la neve sciolta striscia sul suolo in lingue lunghe, che girano attorno alle dune
+		float blow = smoothstep(0.38, 0.65, wind_strength + wind_gust * 0.35) * smoothstep(0.3, 0.6, snow_amount);
+		if (blow > 0.01) {
+			vec2 way = vec2(dot(v_vertex.xz, wind_dir), dot(v_vertex.xz, vec2(-wind_dir.y, wind_dir.x)));
+			float run = textureLod(drift_map, vec2(way.x * 0.022 - TIME * 0.2, way.y * 0.21 + drift.b * 0.4), 0.0).g;
+			ALBEDO = mix(ALBEDO, vec3(0.56, 0.63, 0.73), smoothstep(0.52, 0.85, run) * blow * 0.65);
 		}
 	}
 	if (normal_maps && total > 0.0) {   // sotto la neve piena le texture non si leggono

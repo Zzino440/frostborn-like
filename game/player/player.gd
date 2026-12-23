@@ -1095,8 +1095,9 @@ func dodge() -> void:
 	dodged.emit(_dodge_wait)
 	visual.rotation.y = atan2(-_dodge_dir.x, -_dodge_dir.z)
 	sound_at(DODGE_SOUND, global_position + Vector3.UP * 0.5, -3.0)
-	Burst.spawn(get_parent(), global_position + Vector3.UP * 0.12, {count = 10, color = Color(0.55, 0.52, 0.45, 0.4), size = 0.6,
-			speed = 1.3, seconds = 0.55, fall = 0.25, radius = 0.3, lift = 0.4})
+	if not $Footsteps.in_snow:         # nella neve la alza il solco (Footsteps)
+		Burst.spawn(get_parent(), global_position + Vector3.UP * 0.12, {count = 10, color = Color(0.55, 0.52, 0.45, 0.4), size = 0.6,
+				speed = 1.3, seconds = 0.55, fall = 0.25, radius = 0.3, lift = 0.4})
 	if model.is_striking():
 		model.stop_strike()
 	_replace_broken()

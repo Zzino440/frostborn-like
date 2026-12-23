@@ -18,7 +18,7 @@ Riferimenti di **genere** (non da copiare): survival vichinghi per mobile in sti
 
 Scelta dell'utente del 2026-12-22; costruita lo stesso giorno sulla branch `feature/direzione-artistica`, da confermare giocando. Come funziona nel gioco: `docs/world.md` → «Atmosfere» e «Neve». Foto di partenza in `art/concept/style/focolare_contro_freddo/`; foto di oggi con `tools/godot/style_shot.gd`.
 
-- **Idea**: la base è calda e sicura; più ci si allontana, più il mondo è freddo, spento e buio. Il caldo lo portano solo il fuoco, le torce e il PG: il colore ha un significato. Da Frostborn forme e leggibilità, da Diablo 4 luce e atmosfera.
+- **Idea**: la base è calda e sicura; più ci si allontana, più il mondo è freddo, spento e buio. Il caldo lo portano solo il fuoco, le torce e il PG: il colore ha un significato. Da Frostborn forme e leggibilità, da Diablo 4 luce e atmosfera. Riferimenti confermati dall'utente il 2026-12-23: Enshrouded, Diablo, Frostborn, sempre attenti alle prestazioni.
 - **Fisso ovunque**: scala e dettaglio del terreno (texture più fitte e più morbide di oggi), forme, materiali, colori di base poco saturi, PG sempre leggibile e punto più caldo della scena, luce calda contro ombre fredde.
 - **Cambia con ora, meteo e zona**: solo luce e aria (sole, luce ambiente, nebbia, neve, pioggia). Le texture restano neutre: l'atmosfera non si dipinge nei colori.
 
@@ -30,6 +30,9 @@ Regole per tenerla coerente in ogni luogo (2026-12-22):
 - **La neve ricopre, non colora**: si posa a strati sopra il suolo, dove ha un motivo per stare (contro le rocce, sottovento, poca sotto le chiome).
 - **Il caldo sta vicino al fuoco**: anche nei tumuli la luce delle torce si spegne verso il grigio della pietra; mai una stanza tutta arancione, il PG in cuoio ci si perde. Nessuno è una sagoma nera: i vestiti scuri si schiariscono con la tinta (`wear_tint` sopra 1).
 - **Tinte di zona leggere**: `ground_tint` corregge il suolo, non lo colora (la Gola era arancione acceso).
+- **Quello che cresce prende il colore del suolo** (2026-12-23): erba, erica, sassi e rametti in volume nascono dalla texture che hanno sotto, a macchie e più fitti contro rocce e tronchi; mai sopra ciò che si raccoglie (`GroundCover`).
+- **Una sagoma da ricordare per ogni terra** (2026-12-23): un luogo solo, grande, che si riconosce dall'alto e in controluce (colosso, ossa, vecchio pino, nave, campo, cerchio di pietre).
+- **Niente sangue**: i non morti si sgretolano in polvere e lasciano ossa, bestie e uomini restano dove cadono.
 - **Atmosfere dalla stessa tavolozza**: coperto, tramonto, notte (blu e leggibile, mai nera), nevicata, bufera. Eventi futuri: un solo colore fuori tavolozza (aurora verde, luna rossa) e qualche momento di respiro (alba limpida, radura al sole).
 
 ## Prompt — blocchi fissi
@@ -341,3 +344,4 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 - 2026-12-08 — kit UI: direzione D «Moderna, vetro scuro» (sezione "Interfaccia"). Scartate legno e ferro, cuoio e pergamena, pietra runica: l'utente le trovava "di vecchio", voleva un look moderno come quello dei survival mobile recenti. Accento ambra.
 - 2026-12-22 — «il focolare contro il freddo» costruita: atmosfere come dati, neve a strati, texture v02 di erba e sottobosco, tavola di tinte unica e misure delle piante (sezione «Direzione»). Motivo: l'utente trovava il gioco «amatoriale» e voleva un contesto coerente in ogni luogo.
 - 2026-12-22 — mappa del mondo non più pastello: fredda e spenta come le terre, con l'accampamento unico punto caldo (scelta dell'utente). Nello stesso giro: luce dei tumuli meno arancione, guardie, predoni e bauli schiariti, cristalli della conca di ghiaccio dimezzati.
+- 2026-12-23 — il mondo che reagisce e l'ambientazione (richiesta dell'utente, solo grafica): orme, manto a terra, neve e fango addosso, nemici che si sgretolano, un luogo memorabile per terra, lame di luce, nebbia nelle conche. Approvati dall'utente lo stesso giorno sui fogli prima/dopo → `docs/world.md`.

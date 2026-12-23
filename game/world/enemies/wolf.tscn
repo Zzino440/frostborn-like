@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_enemy.tres" id="mm_icon"]
 
+[ext_resource type="Script" path="res://game/world/marks/breath.gd" id="breath"]
+
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.3
 height = 1.2
@@ -31,3 +33,9 @@ shape = SubResource("shape")
 [node name="MapMarker" type="Node3D" parent="."]
 script = ExtResource("mm_script")
 icon = ExtResource("mm_icon")
+
+[node name="Breath" type="Node" parent="."]
+script = ExtResource("breath")
+bone = &"head"
+mouth = Vector2(0.3, 0.02)
+every = Vector2(2.4, 0.9)

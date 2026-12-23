@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/creatures/draugr/creature_draugr_base_model_v01_tripo_image_c6bb9edc-dee8-44fd-9aa4-ea76abec0f98_0_3.jpg" id="nrm"]
 [ext_resource type="Texture2D" path="res://assets/creatures/draugr/creature_draugr_base_model_v01_undead_humanoid_3d_model_rigged_metallic-undead_humanoid_3d_model_rigged_roughness.jpg" id="orm"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/ice_shards.tscn" id="shards"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/remains_frost.tscn" id="remains"]
 
 [sub_resource type="StandardMaterial3D" id="rime"]
 resource_name = "draugr_frost"
@@ -24,6 +25,9 @@ normal_texture = ExtResource("nrm")
 [node name="DraugrFrost" instance=ExtResource("1")]
 data = ExtResource("2")
 hit_fx = ExtResource("fx")
+remains = ExtResource("remains")
+ash = Color(0.5, 0.66, 0.78, 1)
+spark = Color(0.3, 0.7, 1, 0.9)
 
 [node name="tripo_node_c6bb9edc-dee8-44fd-9aa4-ea76abec0f98" parent="Model/Armature/GeneralSkeleton" index="0"]
 surface_material_override/0 = SubResource("rime")

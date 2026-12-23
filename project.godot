@@ -108,3 +108,11 @@ air_tint={
 "type": "vec3",
 "value": Vector3(1, 1, 1)
 }
+trod_map={
+"type": "sampler2D",
+"value": ""
+}
+worn={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

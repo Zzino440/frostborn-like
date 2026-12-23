@@ -1,0 +1,4 @@
+Origine: script tools/blender/make_landmarks.py -- pine, 0 crediti; tronco, radici e zolla costruiti dallo script.
+Risultato: 2.518 tris, 10,6 x 6,8 x 4,6 m, legno dei tronchi già nel gioco (build_wood_log.tres) e colori dei vertici (muschio, terra).
+Scena: game/world/zones/pine_forest/fallen_giant.tscn (3 scatole di collisione, 4 funghi); uno per visita nel Bosco di pini (docs/world.md → «Luoghi memorabili»).
+Stato: approvato dall'utente il 2026-12-23.

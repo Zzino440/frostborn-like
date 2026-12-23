@@ -1,0 +1,5 @@
+Origine: script tools/blender/make_landmarks.py -- colossus, 0 crediti; la figura è la statua assets/environment/barrow/barrow_statue_base_model_v01.glb
+  (anche lei ancora da approvare), ingrandita, spezzata in vita e distesa sulla schiena, con testa staccata e macerie attorno.
+Risultato: 3.382 tris, 9,3 x 7,6 x 2,0 m, nessuna texture sua: pietra dello shader delle rupi (landmark_stone.tres), pieghe scure nei colori dei vertici.
+Scena: game/world/zones/stone_field/broken_colossus.tscn (4 scatole di collisione); uno per visita nella Pietraia (docs/world.md → «Luoghi memorabili»).
+Stato: approvato dall'utente il 2026-12-23.

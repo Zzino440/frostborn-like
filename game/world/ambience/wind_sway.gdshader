@@ -9,7 +9,7 @@ render_mode cull_disabled;
 
 void fragment() {
 	vec4 c = texture(albedo_tex, UV) * albedo;
-	ALBEDO = snow_on(c.rgb, snow_up, c.g);
+	ALBEDO = mix(snow_on(c.rgb, snow_up, c.g), c.rgb, snow_shed);
 	ROUGHNESS = roughness_value;
 	if (foot > 0.0) {
 		AO = mix(0.35, 1.0, smoothstep(0.0, foot, foot_h));

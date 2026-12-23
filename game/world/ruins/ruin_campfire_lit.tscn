@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_campfire.tscn" id="e1"]
 [ext_resource type="Shader" path="res://game/systems/hearth/hearth_flame.gdshader" id="e2"]
 [ext_resource type="Material" path="res://assets/environment/ruins/campfire/ruin_campfire_warm_material.tres" id="e3"]
+[ext_resource type="Script" path="res://game/world/ruins/campfire.gd" id="e4"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/puff_v01.png" id="e5"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hearth/hearth_fire_loop.ogg" id="e6"]
 
 [sub_resource type="ShaderMaterial" id="s1"]
 render_priority = 1
@@ -16,7 +19,101 @@ size = Vector2(0.62, 0.95)
 material = SubResource("s1")
 size = Vector2(0.44, 0.66)
 
+[sub_resource type="StandardMaterial3D" id="smoke_mat"]
+transparency = 1
+shading_mode = 2
+specular_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("e5")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="smoke_mesh"]
+material = SubResource("smoke_mat")
+size = Vector2(1.15, 1.15)
+
+[sub_resource type="Gradient" id="smoke_colors"]
+offsets = PackedFloat32Array(0, 0.18, 0.5, 1)
+colors = PackedColorArray(0.3, 0.27, 0.25, 0, 0.34, 0.32, 0.31, 0.32, 0.4, 0.39, 0.39, 0.22, 0.46, 0.46, 0.47, 0)
+
+[sub_resource type="GradientTexture1D" id="smoke_ramp"]
+gradient = SubResource("smoke_colors")
+
+[sub_resource type="Curve" id="smoke_grow"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 2.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="smoke_scale"]
+curve = SubResource("smoke_grow")
+
+[sub_resource type="ParticleProcessMaterial" id="smoke_process"]
+emission_shape = 1
+emission_sphere_radius = 0.12
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 1, 0)
+spread = 8.0
+initial_velocity_min = 0.7
+initial_velocity_max = 1.0
+gravity = Vector3(0.12, 0.05, 0.05)
+scale_curve = SubResource("smoke_scale")
+color_ramp = SubResource("smoke_ramp")
+
+[sub_resource type="Gradient" id="dot_shape"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="dot_tex"]
+gradient = SubResource("dot_shape")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="spark_mat"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("dot_tex")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="spark_mesh"]
+material = SubResource("spark_mat")
+size = Vector2(0.075, 0.075)
+
+[sub_resource type="Gradient" id="spark_colors"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.85, 0.45, 1, 1, 0.45, 0.08, 1, 0.6, 0.1, 0.02, 0)
+
+[sub_resource type="GradientTexture1D" id="spark_ramp"]
+gradient = SubResource("spark_colors")
+
+[sub_resource type="ParticleProcessMaterial" id="spark_process"]
+emission_shape = 3
+emission_box_extents = Vector3(0.2, 0.03, 0.2)
+direction = Vector3(0, 1, 0)
+spread = 24.0
+initial_velocity_min = 0.8
+initial_velocity_max = 1.7
+gravity = Vector3(0.15, 0.3, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.7
+turbulence_noise_scale = 2.0
+scale_min = 0.6
+scale_max = 1.3
+color_ramp = SubResource("spark_ramp")
+
 [node name="RuinCampfireLit" type="Node3D" groups=["warm_fires"]]
+script = ExtResource("e4")
 metadata/radius = 0.75
 
 [node name="Fire" parent="." instance=ExtResource("e1")]
@@ -50,6 +147,35 @@ omni_range = 6.0
 omni_attenuation = 1.4
 distance_fade_enabled = true
 distance_fade_begin = 28.0
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+cast_shadow = 0
+amount = 14
+lifetime = 1.9
+randomness = 0.6
+visibility_aabb = AABB(-1.5, -0.5, -1.5, 3, 4, 3)
+process_material = SubResource("spark_process")
+draw_pass_1 = SubResource("spark_mesh")
+
+[node name="Smoke" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+cast_shadow = 0
+amount = 14
+lifetime = 4.5
+preprocess = 4.0
+visibility_aabb = AABB(-2, -0.5, -2, 5, 6.5, 5)
+process_material = SubResource("smoke_process")
+draw_pass_1 = SubResource("smoke_mesh")
+
+[node name="FireSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+stream = ExtResource("e6")
+volume_db = -8.0
+unit_size = 6.0
+max_distance = 20.0
+autoplay = true
+bus = &"SFX"
 
 [editable path="Fire"]
 [editable path="Fire/Model"]
