@@ -34,6 +34,6 @@ description = "Giaco trapuntato blu notte fino a metà coscia, foderato d'orso."
 rarity = 2
 slot = 1
 wear_male = ExtResource("3")
-hides = PackedStringArray("torso", "upperarm", "waist")
+hides = PackedStringArray("torso", "upperarm", "waist", "hips")
 power = 13
 modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("mark"), SubResource("warmth")])

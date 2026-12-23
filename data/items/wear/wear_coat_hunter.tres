@@ -29,5 +29,5 @@ icon = ExtResource("4")
 power = 5
 slot = 1
 wear_male = ExtResource("3")
-hides = PackedStringArray("torso", "upperarm", "waist")
+hides = PackedStringArray("torso", "upperarm", "waist", "hips")
 modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("warmth")])

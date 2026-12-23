@@ -6,7 +6,8 @@
 <corpo.blend> ha `Armature` e le parti `body_<regione>` (split_body.py). Rilanciato su un corpo cambiato, il panno si rifà
 sulle sue misure. Pezzi: telo a tubo con l'orlo spesso, lembo davanti a punta (secondo strato), fascia di stoffa arrotolata,
 due cinghie con fibbia. Pieghe grandi nella geometria, piccole nella normal map; colore, ORM e normal si dipingono qui.
-La metà alta è la mesh `wear_part_waist`: i giacchi la spengono (hides "waist"), sotto un giacco resta solo il fondo.
+La parte alta è in due mesh che i giacchi spengono: `wear_part_waist` (fascia e cinghie, fino a 0,935: hides "waist", tutti) e
+`wear_part_hips` (fianchi, fino a 0,80: hides "hips", solo i giacchi lunghi). Sotto un corpetto corto i fianchi restano coperti.
 
 Pesi: bacino sotto la fascia, poi le due cosce con passaggio morbido fra destra e sinistra. --poses (tools/godot/dump_skin_poses.gd)
 sono le pose vere delle clip: dove una coscia buca il telo, il telo si allarga lì finché non la contiene (`clear_legs`).
@@ -32,7 +33,8 @@ HEM = 0.575                    # orlo: appena sopra il ginocchio (0,53)
 TIP = 0.475                    # punta del lembo
 COLUMNS = 54
 ROWS = [1.0, 0.935, 0.87, 0.80, 0.725, 0.65, HEM]
-SPLIT_ROW = 3                  # riga (0,80) dove finisce `wear_part_waist`: i giacchi arrivano a 0,72
+WAIST_ROW = 1                  # riga (0,935) dove finisce `wear_part_waist`: il corpetto più corto arriva a 0,875
+SPLIT_ROW = 3                  # riga (0,80) dove finisce `wear_part_hips`: i giacchi lunghi arrivano a 0,72
 GAP = 0.012                    # telo – pelle
 SIDE_GAP = 0.007               # sui fianchi, più aderente: lì pendono le mani
 LIP = 0.007                    # spessore dell'orlo
@@ -49,6 +51,11 @@ RNG = np.random.default_rng(11)
 def smooth(a, b, x):
     t = np.clip((np.asarray(x, float) - a) / (b - a), 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)
+
+
+def zone_of(row):
+    """Zona della stoffa che finisce alla riga `row` di ROWS: vita, fianchi, o fondo ("")."""
+    return "waist" if row <= WAIST_ROW else "hips" if row <= SPLIT_ROW else ""
 
 
 # ---- corpo ---------------------------------------------------------------------------------------------------------
@@ -206,8 +213,8 @@ class Piece:
         self.co, self.uv, self.faces, self.zone, self.weights = [], [], [], [], []
         self.hard = set()      # vertici a spigolo vivo (fibbie): normale della loro faccia
 
-    def grid(self, points, uvs, upper=None):
-        """points[riga][colonna] dall'alto; upper[r] = True se la fascia fra r e r+1 sta in `wear_part_waist`."""
+    def grid(self, points, uvs, zones=None):
+        """points[riga][colonna] dall'alto; zones[r] = zona della fascia fra r e r+1 (`zone_of`)."""
         rows, cols = points.shape[:2]
         base = len(self.co)
         self.co += [tuple(p) for p in points.reshape(-1, 3)]
@@ -216,7 +223,7 @@ class Piece:
             for c in range(cols - 1):
                 a, b = base + r * cols + c, base + r * cols + c + 1
                 self.faces.append([a, a + cols, b + cols, b])
-                self.zone.append(bool(upper[r]) if upper is not None else True)
+                self.zone.append(zones[r] if zones else "waist")
 
     def normals(self):
         co = np.array(self.co)
@@ -317,10 +324,10 @@ class Wrap:
         low = HEM - INSIDE
         u = np.linspace(0, 1, COLUMNS + 1)[None, :]
         v = (points[..., 2] - low) / (ROWS[0] - low)
-        skirt.grid(points, span(SKIRT_UV, u, v), [r < SPLIT_ROW for r in range(len(ROWS) - 1)])
+        skirt.grid(points, span(SKIRT_UV, u, v), [zone_of(r + 1) for r in range(len(ROWS) - 1)])
         last, away = points[-1], outward(points[-1])
         lip = np.stack([last, last - away * LIP + [0, 0, -0.001], last - away * LIP * 0.8 + [0, 0, 0.03]])
-        skirt.grid(lip, span(SKIRT_UV, u, np.stack([v[-1], np.full(COLUMNS + 1, 0.045), np.full(COLUMNS + 1, 0.005)])), [False, False])
+        skirt.grid(lip, span(SKIRT_UV, u, np.stack([v[-1], np.full(COLUMNS + 1, 0.045), np.full(COLUMNS + 1, 0.005)])), ["", ""])
         return skirt
 
     def panel(self):
@@ -338,7 +345,7 @@ class Wrap:
         radius = self.shape.radius(ang, z) + self.big(s, ROWS[0] - z) + wide + PANEL_OFF
         points = place(ang, radius, z)
         uv = span(PANEL_UV, (ROWS[0] - z) / PANEL_LONG, (s - s[0, 0]) / (s[0, -1] - s[0, 0]) * 0.9 + 0.05)
-        panel.grid(points, uv, [r < SPLIT_ROW for r in range(len(rows) - 1)])
+        panel.grid(points, uv, [zone_of(r + 1) for r in range(len(rows) - 1)])
         end, side = len(rows) - 1, len(cols) - 1
         rim = [(r, 0) for r in range(end)] + [(end, c) for c in range(side + 1)] + [(r, side) for r in range(end - 1, -1, -1)]
         outer = np.array([points[i] for i in rim])
@@ -347,7 +354,7 @@ class Wrap:
         panel.uv += [tuple(uv[i]) for i in rim] * 2
         for i in range(len(rim) - 1):
             panel.faces.append([base + i, base + len(rim) + i, base + len(rim) + i + 1, base + i + 1])
-            panel.zone.append(max(rim[i][0], rim[i + 1][0]) <= SPLIT_ROW)
+            panel.zone.append(zone_of(max(rim[i][0], rim[i + 1][0])))
         return panel
 
     def belt(self):
@@ -387,7 +394,7 @@ class Wrap:
             piece.uv += [tuple(p) for p in span(rect, uv[:, 0], uv[:, 1])]
             piece.hard.update(range(base, base + 4))
             piece.faces.append([base, base + 1, base + 2, base + 3])
-            piece.zone.append(True)
+            piece.zone.append("waist")
 
     def buckle(self, piece, angle, t):
         o, axes = self.frame(angle, t, 0.0245)
@@ -677,14 +684,14 @@ def belt_weights(body):
     return at
 
 
-def make_object(name, pieces, upper, mat, armature):
-    """Una mesh coi triangoli di una zona (upper = `wear_part_waist`); normali calcolate sul pezzo intero, prima del taglio."""
+def make_object(name, pieces, zone, mat, armature):
+    """Una mesh coi triangoli di una zona; normali calcolate sul pezzo intero, prima del taglio."""
     co, uv, faces, normals, weights = [], [], [], [], []
     for piece in pieces.values():
         smooth_normals = piece.normals()
         used = {}
-        for f, zone in zip(piece.faces, piece.zone):
-            if zone != upper:
+        for f, own in zip(piece.faces, piece.zone):
+            if own != zone:
                 continue
             for i in f:
                 if i not in used:
@@ -739,10 +746,11 @@ def main():
     for name, piece in pieces.items():
         piece.weights = [leg_weights(p) if name in ("skirt", "panel") else near_belt(p) for p in piece.co]
     mat = material(paint(wrap, 1024), size)      # l'atlante si dipinge sempre a 1024
-    waist, a = make_object("wear_part_waist", pieces, True, mat, armature)
-    lower, b = make_object(NAME, pieces, False, mat, armature)
+    waist, a = make_object("wear_part_waist", pieces, "waist", mat, armature)
+    hips, h = make_object("wear_part_hips", pieces, "hips", mat, armature)
+    lower, b = make_object(NAME, pieces, "", mat, armature)
     bpy.ops.object.select_all(action="DESELECT")
-    for obj in (armature, waist, lower):
+    for obj in (armature, waist, hips, lower):
         obj.hide_set(False)
         obj.select_set(True)
     bpy.context.view_layer.objects.active = armature
@@ -750,7 +758,7 @@ def main():
                               export_yup=True)
     if option("--blend"):
         bpy.ops.wm.save_as_mainfile(filepath=option("--blend"), copy=True)
-    print("WRAP ok: %d triangoli, giro %.2f m, pelle fuori (mm) %s → %s" % (a + b, wrap.loop, report, out))
+    print("WRAP ok: %d triangoli, giro %.2f m, pelle fuori (mm) %s → %s" % (a + h + b, wrap.loop, report, out))
 
 
 main()

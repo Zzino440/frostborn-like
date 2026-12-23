@@ -66,6 +66,8 @@ Con `AskUserQuestion`, consiglio in prima posizione col motivo, decide l'utente:
 - **Il corpo sotto il capo è spento** (`hides`): la pelle che esce dove un capo la nasconde non conta. **Problema
   aperto**: le parti di un capo che sforano dal capo sopra (piede che esce dallo stivale, gamba dalle braghe in corsa).
   Oggi si correggono capo per capo; una soluzione generale è da trovare (`TODO.md`).
+- **Torso corto e braghe tolte**: sotto c'è il panno alla vita, che il torso spegne con `hides` "waist" e, solo se l'orlo scende sotto
+  0,80 m, anche "hips". Un capo si prova sempre anche senza le braghe.
 - **Outfit in due tempi** (dal 2026-12-16): prima la base semplice, poi gli accessori come pezzi separati attaccati al capo
   (rigidi su un osso o appoggiati sulla superficie), texture unica per capo alla fine. Vale per ogni strada.
 - **Ogni pezzo sta nello slot che copre quella parte**: schinieri negli stivali, bracciali nelle mani, scarselle nel

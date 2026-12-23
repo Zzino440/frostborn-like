@@ -12,7 +12,7 @@ const BODIES := "res://assets/characters"
 const WEAR := "res://data/items/wear"
 const REGIONS := ["head", "torso", "upperarm", "forearm", "hands", "pelvis", "thigh", "shin", "feet"]
 ## Zone dei vestiti (mesh `wear_part_<zona>`, tools/blender/split_wear.py) che un capo sopra spegne.
-const ZONES := ["sleeve_end", "leg_end", "waist"]
+const ZONES := ["sleeve_end", "leg_end", "waist", "hips"]
 ## Parti che un capo con modello deve nascondere per forza, per slot (ItemData.Slot). Testa: i capelli ("hair",
 ## deciso con l'utente il 2026-12-11: sotto la cuffia uscivano); mani e schiena: nessuna (viso e dita restano fuori).
 ## Un capo che ne copre di più le aggiunge nel suo .tres.

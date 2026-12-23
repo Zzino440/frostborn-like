@@ -373,7 +373,7 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 - **Misure**: mento–sterno 9 cm (era 12), larghezza ai deltoidi 52–54 cm. La testa cresce del 5% **nel gioco** (`BodyProfile.head_scale`): in Blender resta quella di prima, capelli e barba si costruiscono lì.
 - **Forma e pelle**: spalle e collo scolpiti a braccia giù e riportati in posa a T (`relax_shoulders`), tratti in `body_muscles.py`; la forma la danno mesh e normal map, niente ombre dipinte (`PAINT` in `skin_body.py`). 9.972 triangoli, pelle e normal 1024, ORM 512.
 - **Capelli e barba v03**: da script (`tools/blender/hair_cards.py`), 1.410 e circa 800 triangoli; se cambia la testa si rilancia.
-- **Panno alla vita** (`BodyProfile.underwear`, `make_waist_wrap.py`) al posto dei pantaloni strappati; la metà alta è la zona `waist`, che i giacchi spengono.
+- **Panno alla vita** (`BodyProfile.underwear`, `make_waist_wrap.py`) al posto dei pantaloni strappati; in alto due zone che i giacchi spengono: `waist` (fascia, fino a 0,935 m: tutti) e `hips` (fianchi, fino a 0,80 m: solo i giacchi lunghi, orlo sotto 0,80). Un corpetto corto non mette `hips`, sennò senza braghe resta un vuoto (corpetto del battitore, 2026-12-23).
 - **Giacche v02** (`refit_coats.py`): le v01 riadattate, stesse texture. Le v01 restano: le v02 si ricavano da lì.
 - **Hallbera, Ingunn e Yrsa** usano `char_body_base_male_v09_profile.tres`: sul v10 il viso diventava maschile.
 - **Movimento**: `CharacterModel._show_move` smorza il cambio di passo e piega il corpo nelle curve; chi guida l'AnimationTree a mano (strumenti) lo chiama dopo `set_move_speed`. Con un oggetto a una mano il braccio destro dondola meno (`HELD_STILL`).

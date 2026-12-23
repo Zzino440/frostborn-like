@@ -4,6 +4,6 @@ rifarlo su un corpo cambiato:
   Godot --headless --path . --script tools/godot/dump_skin_poses.gd -- --out=<pose.json>
   blender.exe --background --factory-startup --python tools/blender/make_waist_wrap.py -- <char_body_base_male_vNN.blend> --poses <pose.json>
   poi Godot --headless --import
-risultato: 1.634 triangoli (wear_part_waist 988: fascia, cinghie, fibbie e telo fino a 0,80 m; char_underwear_wrap 646: il fondo), un materiale a due facce, colore e normal 1024, ORM 512
-hides: pelvis; i giacchi spengono wear_part_waist (hides "waist")
+risultato: 1.634 triangoli (wear_part_waist 988: fascia, cinghie, fibbie e telo fino a 0,935 m, più wear_part_hips fino a 0,80 m, separata il 2026-12-23; char_underwear_wrap 646: il fondo), un materiale a due facce, colore e normal 1024, ORM 512
+hides: pelvis; i giacchi spengono wear_part_waist (hides "waist"), quelli lunghi anche wear_part_hips (hides "hips")
 stato: da approvare
