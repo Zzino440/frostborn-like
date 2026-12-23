@@ -381,7 +381,7 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 
 ## Outfit cacciatore: base da 3D Builds
 
-(2026-12-23, prova chiesta dall'utente: forma nell'artefatto 3D Builds di Claude invece di Tripo, Meshy o Blender; **forma approvata il 2026-12-23**, poi ridotta, pesata e provata nei gesti; in gioco resta l'`hunter` ridipinto) https://claude.ai/artifact/Dqp9JV3oA6cdheXx7vcqgJ
+(2026-12-23, prova chiesta dall'utente: forma nell'artefatto 3D Builds di Claude invece di Tripo, Meshy o Blender; **forma approvata il 2026-12-23**, poi ridotta, pesata e provata nei gesti, e colorata, **colore approvato il 2026-12-23**; in gioco resta l'`hunter` ridipinto) https://claude.ai/artifact/Dqp9JV3oA6cdheXx7vcqgJ
 - **Capi**: casacca di cuoio a metà coscia (chiusura diagonale, colletto alto, sprone, spacchi davanti e dietro), maniche di lana, braghe con toppe alle ginocchia, stivali alti col risvolto, guanti lunghi. Solo la base liscia: cintura, cappuccio, tracolla e borse dopo («Outfit in due tempi»). Idee da immagini di Skyrim e The Witcher, taglio nostro.
 - **Forma**: `gen_hunter.py` scrive i capi dalle misure del corpo v10 (`export_body.py` → `body.json`, `body.stl`), 3D Builds li costruisce; `ray.py` conta i punti del corpo scoperti (0 su circa 54.000 in T-pose). Dove il capo era più stretto del corpo (attacco della manica, base delle dita, punta degli stivali) si allarga il capo, non si tappa il buco. Capi e scultura in `art/wear_bases/hunter/`; script e passi, da rifare per altri outfit, in `tools/wear_3dbuilds/README.md`.
 - **Da scultura a capo da gioco**: `tools/wear_3dbuilds/run.sh`, un comando dagli STL ai candidati (i file di lavoro in `art/blender/items/wear/hunter/`, solo in locale, si rifanno così).
@@ -389,10 +389,13 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
   - Ritocchi: maniche, braghe, stivali e guanti sono una metà specchiata (sparisce il dubbio sulle dita del guanto destro); 7 mm per stare nelle linee del gioco (fondo delle braghe più giù, polsino dei guanti più in là).
   - La scultura ha **puntini affondati** di pochi mm: si chiudono prima di ridurre, o la riduzione ci ripiega sopra un triangolo. In Blender il gruppo di vertici della riduzione pesa troppo col fattore 1 (tutti i triangoli ai bordi): qui 2e-4.
   - Pesi dalla pelle. Il **risvolto** prende quelli della superficie che ha davanti, la **gonna** quelli delle braghe che ha sotto (coi pesi del bacino la coscia la bucava); destra e sinistra si passano dopo il lembo dello spacco, non in mezzo.
+- **Colore** (approvato il 2026-12-23, gratis; Tripo e Meshy restano per pezzi più decorati): UV nostre, rilievo e ombre copiati dalla scultura, materiali dipinti da `paint_hunter.py` sulle posizioni in mm, così grana, trama e punti di cucitura hanno la misura vera e seguono i pezzi. Un materiale per capo: casacca 1024, gli altri 512 (come l'`hunter` di oggi), ORM alla metà; 2,8 MB in tutto.
+  - Nella luce del gioco le tinte neutre in ombra virano al celeste: la lana va dipinta più calda di come la si vuole vedere.
+  - Il cuoio è a una faccia sola: da vicinissimo, sotto il bordo della spalla, se ne intravede l'interno chiaro. A distanza di gioco non si vede.
 - **Provato** su 593 pose di 32 gesti (`poses.gd` + `posetest.py`): stivali e guanti mai bucati; da fermo e in camminata niente. La coscia esce dalla gonna davanti (punti delle braghe scoperti sui 1.444 coperti, posa peggiore): corsa 2%, colpi e raccolta da terra fino al 7%, da seduto 4%, schivata 20%. Le maniche bucano la casacca al massimo col piccone (46 punti, 22 mm).
 - **Attenzione**: `finish_wear.py` controlla ancora sul corpo v09, qui `WEAR` si lancia sul v10 (lo fa `run.sh`). Il `.blend` del corpo v10 è in `art/blender/characters/`, su git; gli altri suoi sorgenti (grezzo MPFB, locomozione, mappe della pelle) nella stessa cartella, solo in locale.
-- **Dove si vede**: viewer del personaggio, outfit `hunterbase` (candidati fuori da git, colori di prova).
-- **Manca**: ok a vista, UV, normal map dalla scultura, texture, accessori.
+- **Dove si vede**: viewer del personaggio, outfit `hunterbase` (candidati fuori da git).
+- **Manca**: accessori (cintura, cappuccio, tracolla, borse), poi nel gioco al posto dell'`hunter` ridipinto quando lo decide l'utente.
 
 ## Da sistemare
 

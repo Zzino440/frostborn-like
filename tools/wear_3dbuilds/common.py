@@ -6,6 +6,7 @@ from mathutils.bvhtree import BVHTree
 SCULPT=os.path.abspath("art/wear_bases/hunter/sculpt")          # scultura di 3D Builds e corpo su cui è disegnata; si lancia dalla radice del progetto
 WORK=os.path.abspath("art/blender/items/wear/hunter")           # .blend, .glb e pose di lavoro: solo in locale, si rifanno con run.sh
 PIECES=("coat","sleeves","trousers","boots","gloves")
+ATLAS={"coat":(("coat","sleeves"),1024),"trousers":(("trousers",),512),"boots":(("boots",),512),"bracers":(("gloves",),512)}   # capo: pezzi nella stessa texture, lato in pixel
 COL={"coat":(.36,.21,.10,1),"sleeves":(.24,.29,.19,1),"trousers":(.20,.18,.13,1),"boots":(.20,.10,.055,1),"gloves":(.26,.14,.07,1),"body":(.62,.42,.33,1)}
 
 def import_stl(path,name,scale=0.001):

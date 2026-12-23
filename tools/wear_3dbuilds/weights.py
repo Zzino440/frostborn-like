@@ -1,4 +1,4 @@
-# 3) pesi dalla pelle del corpo v10, gonna divisa tra le cosce; 4) pose e compenetrazioni
+# 6) pesi dalla pelle del corpo v10, gonna divisa tra le cosce; pose e compenetrazioni
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from mathutils.kdtree import KDTree

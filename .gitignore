@@ -23,6 +23,9 @@ art/blender/*
 art/blender/characters/*
 !art/blender/characters/char_body_base_male_v10.blend
 
+# Python
+__pycache__/
+
 # Claude Code: impostazioni locali
 .claude/settings.local.json
 

@@ -65,6 +65,7 @@ def ends(me,n):
 def reduce(o,n,target,half):
     me=o.data.copy(); co,f=arrays(me); e,c=pits(co,f); h=heal(co,e,c); me.vertices.foreach_set("co",h.astype(np.float32).ravel()); me.update()
     print("HEAL %s: %d puntini chiusi, spostamento massimo %.1f mm"%(n,len(c),np.linalg.norm(h-co,axis=1).max()*1000)); taubin(me,SMOOTH[n]); d=bpy.data.objects.new(n+"_low",me); bpy.context.scene.collection.objects.link(d); d.color=COL[n]
+    h=bpy.data.objects.new(n+"_dense",me.copy()); bpy.context.scene.collection.objects.link(h); h.hide_render=True; ends(h.data,n)      # da qui bake.py copia il rilievo
     whole=False
     if half:
         bm=bmesh.new(); bm.from_mesh(me)

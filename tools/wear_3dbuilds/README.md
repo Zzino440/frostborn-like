@@ -1,8 +1,8 @@
 # Vestiti da 3D Builds al gioco
 
-Forma disegnata nell'artefatto «3D Builds» di Claude (niente crediti Tripo o Meshy), poi ridotta, pesata e provata in
-locale. Fatto la prima volta il 2026-12-23 sul cacciatore (`art/wear_bases/hunter/`); cosa abbiamo imparato in
-`docs/character.md` → «Outfit cacciatore: base da 3D Builds». Le texture non sono ancora state fatte.
+Forma disegnata nell'artefatto «3D Builds» di Claude (niente crediti Tripo o Meshy), poi ridotta, dipinta, pesata e provata
+in locale. Fatto la prima volta il 2026-12-23 sul cacciatore (`art/wear_bases/hunter/`); cosa abbiamo imparato in
+`docs/character.md` → «Outfit cacciatore: base da 3D Builds».
 
 Comandi da Bash, dalla radice del progetto; `<B>` = Blender, `<G>` = Godot console (percorsi in `CLAUDE.md`).
 
@@ -23,10 +23,17 @@ Comandi da Bash, dalla radice del progetto; `<B>` = Blender, `<G>` = Godot conso
 
 ## 2. Capo da gioco
 
-`bash tools/wear_3dbuilds/run.sh [shell|reduce|weights|export]`, dal passo indicato in poi (~2 min in tutto):
+`bash tools/wear_3dbuilds/run.sh [shell|reduce|uv|bake|paint|weights|export]`, dal passo indicato in poi (~6 min in tutto;
+cambiato solo un colore, `run.sh paint` ~2 min):
 
 - `shell`: tiene la superficie esterna più un piccolo risvolto;
-- `reduce`: chiude i puntini affondati, riduce, raddrizza i triangoli ripiegati;
+- `reduce`: chiude i puntini affondati, riduce, raddrizza i triangoli ripiegati; tiene da parte la scultura pulita per `bake`;
+- `uv`: cuciture dei pezzi dove le avrebbe il capo vero (fianchi, sprone, chiusura, sotto manica, interno gamba, palmo e
+  dorso), apertura e disposizione. Dove il capo è una metà specchiata, destra e sinistra usano la stessa texture;
+- `bake`: dalla scultura al capo, a lato doppio: rilievo, ombre, spigoli e cavità, distanza dai bordi, posizione in mm
+  (`maps_<capo>.npz`);
+- `paint`: `paint_hunter.py` (Python di sistema, niente Blender) dipinge cuoio, lana, toppe, orli e cuciture su quelle mappe
+  → colore, ORM (alla metà del lato) e normal in `tex/`;
 - `weights`: pesi dalla pelle del corpo v10, gonna dalle braghe che ha sotto;
 - `export`: i 4 `.glb`, il taglio alle giunture, `WEAR` sul corpo v10 e i candidati nel viewer (outfit `hunterbase`).
 
@@ -44,7 +51,9 @@ Sugli stessi STL ridà gli stessi file, byte per byte. I capi interi (`glb/`) so
 
 | File | Cosa |
 |---|---|
-| `common.py` | cartelle, elenco dei pezzi, colori di prova |
+| `common.py` | cartelle, elenco dei pezzi, `ATLAS` (pezzi nella stessa texture e lato) |
 | `reduce.py` | triangoli per pezzo (`TARGET`), zone da tenere fitte (`need`), ritocchi per le linee del gioco (`ends`) |
+| `uv.py` | dove passano le cuciture |
+| `paint_hunter.py` | copia con altro nome: tinte (`TINT`) e zone, una funzione per capo. Stesso taglio e altri colori: basta questo |
 | `weights.py` | gonna: `share` (dove destra e sinistra si passano) e `skirt`; senza gonna non servono |
 | `build.sh`, `run.sh`, `export.py`, `to_godot.py` | nome dell'outfit, corpo, `hides` |
