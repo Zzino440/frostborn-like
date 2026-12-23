@@ -21,7 +21,7 @@ In gioco c'è ancora l'`hunter` ridipinto; prove e limiti in `docs/character.md`
 
 | Cartella | Outfit | Stato | Cosa c'è |
 |---|---|---|---|
-| `leather/` | cacciatore di pelle (`hunterleather` nel viewer): corpetto incrociato con falde e scaglie, cinturone con borse, tracolla, ginocchiere, bracciali a strati, stivali col puntale, cappuccio | approvato il 2026-12-23 (forma, colore, movimento), non ancora nel gioco | `sculpt/`: 23 STL (uno per pezzo), `low.json` (scaglie, cinghie, lacci, fibbie e borse, una voce l'uno), `lines.json` (linee del taglio, in mm). Accanto, i 5 `.glb` interi e colorati |
+| `leather/` | cacciatore di pelle (`hunterleather` nel viewer): corpetto incrociato con falde e scaglie, cinturone con borse, tracolla, ginocchiere, bracciali a strati, stivali col puntale, cappuccio | approvato il 2026-12-23 (forma, colore, movimento), nel gioco come `studded` «del battitore» | `sculpt/`: 23 STL (uno per pezzo), `low.json` (scaglie, cinghie, lacci, fibbie e borse, una voce l'uno), `lines.json` (linee del taglio, in mm). Accanto, i 5 `.glb` interi e colorati |
 
 ## Per un altro outfit
 

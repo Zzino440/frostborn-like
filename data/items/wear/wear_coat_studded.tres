@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
-[ext_resource type="PackedScene" path="res://assets/items/wear/studded/wear_coat_studded_male_v02.tscn" id="3"]
-[ext_resource type="Texture2D" path="res://assets/items/wear/studded/wear_coat_studded_icon_v01.png" id="4"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/studded/wear_coat_studded_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/studded/wear_coat_studded_icon_v02.png" id="4"]
 
 [sub_resource type="Resource" id="defense"]
 script = ExtResource("2")
@@ -23,8 +23,8 @@ value = 8.0
 script = ExtResource("1")
 id = &"wear_coat_studded"
 kind = 3
-display_name = "Casacca borchiata"
-description = "Cuoio scuro e una borchia di ferro ogni palmo. Le lame scivolano."
+display_name = "Corpetto del battitore"
+description = "Cuoio incrociato sul petto, scaglie di ferro sui fianchi. Le lame scivolano."
 icon = ExtResource("4")
 rarity = 1
 power = 9

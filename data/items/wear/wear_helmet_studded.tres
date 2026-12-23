@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
-[ext_resource type="PackedScene" path="res://assets/items/wear/studded/wear_helmet_studded_male_v01.tscn" id="3"]
-[ext_resource type="Texture2D" path="res://assets/items/wear/studded/wear_helmet_studded_icon_v01.png" id="4"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/studded/wear_helmet_studded_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/studded/wear_helmet_studded_icon_v02.png" id="4"]
 
 [sub_resource type="Resource" id="defense"]
 script = ExtResource("2")
@@ -23,8 +23,8 @@ value = 3.0
 script = ExtResource("1")
 id = &"wear_helmet_studded"
 kind = 3
-display_name = "Elmo borchiato"
-description = "Cuoio duro chiuso da fasce di ferro, col nasale."
+display_name = "Cappuccio del battitore"
+description = "Il bordo tiene il viso in ombra. La preda ti vede tardi."
 icon = ExtResource("4")
 rarity = 1
 power = 4

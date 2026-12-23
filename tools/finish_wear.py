@@ -87,7 +87,7 @@ if "retarget/bone_map" not in imp.read_text(encoding="utf-8"):
     sys.exit("FINISH errore: bone_map tolto da Godot nel .import")
 
 # 4. .tres
-m = re.search(r'path="(res://assets/items/wear/[^"]+\.glb)"', text)
+m = re.search(r'path="(res://assets/items/wear/[^"]+\.(?:glb|tscn))"', text)
 new = "res://" + dest.relative_to(ROOT).as_posix()
 if m:
     print(f"FINISH .tres: prima {m.group(1)}")

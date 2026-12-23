@@ -6,8 +6,8 @@ Niente crediti, e i pezzi fatti passano da un outfit all'altro. Qui flusso, scel
 `tools/wear_3dbuilds/README.md`; storia in `docs/character.md` → «Outfit cacciatore: base da 3D Builds».
 
 **Fin dove è provata** (2026-12-23): base `hunter` fino al viewer, forma e colore approvati; outfit di pelle sopra la base fino
-al viewer, forma, colore e movimento approvati. Il passaggio nel gioco (passo 6) e un pezzo riusato in un altro outfit
-non li ha ancora fatti nessuno: il primo che ci passa corregge questa pagina.
+al viewer, forma, colore e movimento approvati. Nel gioco come `studded`
+«del battitore». Un pezzo riusato in un altro outfit non l'ha ancora fatto nessuno: il primo che ci passa corregge questa pagina.
 
 ## 0. C'è già una base adatta?
 
@@ -107,12 +107,13 @@ armi sono oggetti a parte.
 5. **Ok dell'utente su colore e movimento.** Poi i `.glb` interi (`glb/`, non `glb/cut/`) vanno in `art/wear_bases/<base>/<outfit>/`,
    e i pezzi nuovi nella tabella qui sotto.
 
-## 6. Nel gioco (non ancora provato)
+## 6. Nel gioco
 
 Da qui vale `SKILL.md`: `.tres`, «Finitura», passi 7 e 8. In più:
 - a `finish_wear.py` si dà il `.glb` intero di `glb/` (torso e braghe li taglia lui); `hides` nel `.tres` come in `ITEMS`;
-- `finish_wear.py` controlla sul corpo v10 come `outfit.sh`, ma su questi capi non è mai stato lanciato; `CHECK` vuole il `.tres` vero;
-- non c'è una versione alta colorata: l'icona si prova dal `.glb` intero.
+- `finish_wear.py` controlla sul corpo v10 come `outfit.sh`; `CHECK` vuole il `.tres` vero;
+- non c'è una versione alta colorata: l'icona si fa dal `.glb` intero (`--wear --no-rim`; torso anche `--arms-down 50`, bracciali `--pair`);
+- si parte da una copia del `.glb` nello scratchpad: `finish_wear.py` scrive il capo tagliato accanto all'originale.
 
 ## Pezzi riutilizzabili
 

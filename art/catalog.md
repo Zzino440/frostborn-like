@@ -125,7 +125,7 @@ Nel gioco ma **senza l'ok dell'utente**. Quando uno è approvato (skill `asset-a
 | Luoghi | `environment/props/beacon`, `/runestone`, `/sack` | falò di segnale, pietra incisa, sacco della morte |
 | Base | `environment/buildings/hearth`, `/tannery`, `/furniture`, `/raid` | focolare, conceria, incudine, arredi e trofei, corno e sette stendardi |
 | Armi e attrezzi | `items/weapons`, `items/tools` | arco e freccia, scudo tondo; icone delle armi guardiano, custode e osso, piccone e accetta rinforzati |
-| Vestiti | `items/wear/hunter`, `items/wear/studded`, `wear_helmet_warden` | outfit cacciatore e borchiato, cuffia del guardiano |
+| Vestiti | `items/wear/hunter`, `items/wear/studded`, `wear_helmet_warden` | outfit cacciatore, battitore (`studded`: modelli v01 da 3D Builds, icone v02, 2026-12-23) e cuffia del guardiano |
 | Zaini | `items/bags/backpack` | di cuoio, del guardiano, del custode |
 | Risorse e cibo | `items/resources`, `items/consumables` | icone di gelo, pelliccia, rame, acciaio, legno e asse duri, scheggia, argento; cinque piatti |
 | Persone | `ui/portraits` | cinque ritratti (render dei corpi del gioco) |

@@ -43,7 +43,7 @@ const MILESTONES := [
 	["Primo zaino", {&"build_tannery": 1, &"bag_backpack_base": 1}, 4.0, 10.0],   # obiettivo vicino: conceria per il cuoio; il tessuto prima del telaio viene dai draugr
 	["Set di ferro", {&"tool_axe_iron": 1, &"weapon_sword_steel": 1}, 12.0, 30.0],
 	["Vestiti da cacciatore", {&"hunter": 1}, 5.0, 8.0],
-	["Vestiti borchiati", {&"studded": 1}, 13.0, 20.0],
+	["Vestiti del battitore", {&"studded": 1}, 13.0, 20.0],
 	["Vestiti del guardiano", {&"warden": 1}, 34.0, 52.0],
 	["Vestiti del custode", {&"runekeeper": 1}, 90.0, 130.0],
 	["Lancia d'osso", {&"weapon_spear_bone": 1}, 1.5, 4.0],

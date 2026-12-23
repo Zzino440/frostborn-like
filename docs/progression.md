@@ -37,7 +37,7 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 | 0–0:10 | rami e sassi, focolare acceso, attrezzi di pietra, due lupi | la base, la domanda | 1–3 | «Quattro tumuli sulla mappa» |
 | 0:10–0:30 | prima uscita nel bosco, banco, baule | prima runa, richieste dei corvi | 3–5 | la fucina |
 | 0:30–1:00 | Pietraia, fucina, abiti da cacciatore, primo urlo | conceria, primo sigillo | 5–8 | primo attrezzo di ferro |
-| 1:00–2:30 | ferro: attrezzi, spada, abito borchiato; tre sigilli | **Tumulo del Cacciatore** | 8–12 | Vemund, il primo re |
+| 1:00–2:30 | ferro: attrezzi, spada, abito del battitore; tre sigilli | **Tumulo del Cacciatore** | 8–12 | Vemund, il primo re |
 | 2:30–5:00 | Bosco cupo, Gola delle rocce: legno duro, rame, orsi, predoni | telaio, mercante, incudine, seconda parola degli urli | 12–18 | abito e armi del guardiano, Ketill |
 | 5:00–8:00 | Foresta morta, Picchi di ferro: acciaio, cristalli di gelo | pietra delle rune, terza parola degli urli | 18–23 | abito e armi del custode, Skarde |
 | 8:00–9:00 | il tumulo senza nome | il finale, il nome | 23–25 | — |
@@ -70,7 +70,7 @@ Ogni gradino costa 2,5–3 volte il precedente e chiede un materiale della terra
 | Gradino | Vestiti (difesa / riduzione, set intero) | Armi: danno | Da dove |
 |---|---|---|---|
 | 1 comune | **da cacciatore** 8 / 15% | lancia 25, lancia d'osso 32 | ossa, fune, tessuto, pelli |
-| 2 non comune | **borchiato** 12 / 22,5% | spada di ferro 78, ascia da guerra 105 | ferro, cuoio, chiodi |
+| 2 non comune | **battitore** 12 / 22,5% | spada di ferro 78, ascia da guerra 105 | ferro, cuoio, chiodi |
 | 3 raro | **del guardiano** (`warden`) 16 / 30% | spada 100, ascia 135, lancia 54 | rame, legno duro, pelliccia d'orso, argento del tumulo |
 | 4 epico | **del custode** (`runekeeper`) 20 / 37,5% | spada 132, ascia 175, lancia 70 | acciaio, cristalli di gelo, schegge runiche, argento |
 
