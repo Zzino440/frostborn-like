@@ -2,6 +2,16 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.6.0 (2026-12-23, `develop`)
+
+Due outfit nuovi disegnati da noi in 3D Builds, senza crediti; da provare con F5 e sul telefono.
+- Non comune «del battitore»: outfit di pelle al posto del borchiato.
+- Raro «dell'esploratore»: lana, cuoio e bordi di pelliccia al posto del guardiano, che resta addosso a predoni e guardie.
+- Livelli, costi e difesa uguali a prima; icone nuove per tutti e dieci i capi.
+- Panno alla vita: niente più buco sotto un corpetto corto senza braghe.
+- Manichino d'allenamento: modello vero al posto delle forme semplici.
+- Vestiti: 3D Builds è la strada preferita, con base del cacciatore, pezzi riusabili, script e guida; metodi vecchi eliminati.
+
 ## v0.5.0 (2026-12-23, `develop`)
 
 Combattimento del Guerriero, da provare con F5 e sul telefono.
