@@ -2,6 +2,17 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.4.0 (2026-12-23, `develop`)
+
+Personaggio consolidato e mondo che reagisce; da misurare sul telefono prima di `main`.
+- Personaggio: corpo v10 con proporzioni umane, fermo, camminata e corsa nuovi, viso, capelli e barba v03, panno alla vita, giacche v02.
+- Mondo che reagisce: orme e solchi nella neve, erba che si schiaccia, pini che perdono la neve ai colpi.
+- PG che si copre di neve e di fango, fiato al freddo.
+- Nemici: i non morti si sgretolano e lasciano ossa, bestie e uomini restano dove cadono; bottino come prima.
+- Ambientazione: erba e sassi in volume, lame di luce, nebbia nelle conche, bufera con folate, rupi e ghiaia nuove.
+- Un luogo memorabile per terra: nuovi il colosso spezzato, il vecchio pino caduto, le ossa del gigante e la nave nella neve.
+- Mappa del mondo fredda; tumuli, guardie e bauli più leggibili; cristalli dei Picchi ridotti.
+
 ## v0.3.0 (2026-12-22, `develop`)
 
 Direzione artistica «il focolare contro il freddo», da confermare giocando; da misurare sul telefono prima di `main`.
