@@ -189,9 +189,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var panel: Control = $Root.get_node(NodePath(PANEL_KEYS[key.keycode]))
 		_toggle(panel, not panel.visible)
 		return
-	if key.keycode == KEY_TAB and (_loot.visible or _station.visible):   # mentre si rovista o si usa una stazione Tab chiude, non passa allo Zaino (I sì)
-		_loot.hide()
-		_station.hide()
+	if key.keycode == KEY_TAB and [_loot, _station, %GardenPanel].any(func(p: Control) -> bool: return p.visible):
+		close_panels()   # mentre si rovista o si usa una stazione o l'orto Tab chiude, non passa allo Zaino (I sì)
 		return
 	match key.keycode:
 		KEY_I, KEY_TAB:

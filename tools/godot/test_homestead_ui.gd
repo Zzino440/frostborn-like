@@ -89,6 +89,14 @@ func _garden() -> void:
 	var panel := _panel(&"GardenPanel")
 	_check(panel.visible and _button(panel, "Non hai semi").disabled and _button(panel, "Niente da raccogliere").disabled, "orto vuoto senza semi: niente da premere")
 	_check(_reads(panel, "I semi si trovano"), "e dice dove si trovano")
+	var bag := _hud.get_node(^"%InventoryPanel") as Control
+	await _tab()
+	_check(not panel.visible and not bag.visible, "Tab davanti all'orto: chiude, lo Zaino non si apre")
+	await _tab()
+	_check(bag.visible, "Tab senza orto: apre lo Zaino")
+	await _tab()
+	_hud._open_loot(garden.get_node(^"Loot"))
+	await _frames(3)
 	_player.inventory.add_item(load(RES % "seed_berry"), 3)
 	_player.inventory.add_item(load(RES % "seed_fiber"), 3)
 	await _frames(2)
@@ -288,6 +296,15 @@ func _inside(panel: Control) -> bool:
 	var screen := Rect2(Vector2.ZERO, root.get_visible_rect().size).grow(1.0)
 	return panel.find_children("*", "Control", true, false).all(func(c: Control) -> bool:
 		return not c.is_visible_in_tree() or not (c is Button or c is Label) or screen.encloses(c.get_global_rect()))
+
+
+func _tab() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_TAB
+	key.physical_keycode = KEY_TAB
+	key.pressed = true
+	Input.parse_input_event(key)
+	await _frames(3)
 
 
 func _frames(n: int) -> void:
