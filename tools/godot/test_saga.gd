@@ -486,7 +486,40 @@ func _in_game() -> void:
 	_check(long.is_empty(), "titoli e righe delle richieste ci stanno %s" % [long.map(func(o: ObjectiveData) -> String: return tracker._raven_hint(o))])
 	_saga.pin(load("res://data/recipes/recipe_tool_pickaxe_iron.tres"))
 	await create_timer(0.3).timeout
-	_check(tracker.get_node("Panel").get_global_rect().end.y < 420.0, "con tutte le righe resta sopra il joystick (%s)" % str(tracker.get_node("Panel").get_global_rect().end.y))
+	_progress.add_seal(1)
+	await create_timer(0.3).timeout
+	_check(tracker.get_node("%King").visible and _hint(tracker, "King").contains("nemico più forte"), "un sigillo: la riga del re dice dove sono gli altri («%s»)" % _hint(tracker, "King"))
+	_check(tracker.get_node("Panel").get_global_rect().end.y < 440.0, "con tutte le righe resta sopra il joystick (%s)" % str(tracker.get_node("Panel").get_global_rect().end.y))
+	for i in 2:
+		_progress.add_seal(1)
+	await create_timer(0.3).timeout
+	_check(_hint(tracker, "King").contains("mappa del mondo"), "tre sigilli: dice di andare ad aprire («%s»)" % _hint(tracker, "King"))
+	_progress.open_barrow(_catalog.place(&"place_barrow_hunter"))
+	await create_timer(0.3).timeout
+	_check(_hint(tracker, "King").contains("Vemund"), "porta aperta: dice chi aspetta («%s»)" % _hint(tracker, "King"))
+
+	# Un passo da creare, imparato il Crafting: dice cosa manca e dove; i passi di andare e di trovare si segnano sulla mappa del mondo
+	var before: Array = _saga.done.duplicate()
+	_saga.pin(null)
+	var hearth: int = _hearth.level
+	_hearth.level = 7
+	_progress.level = 30
+	_go_to(&"saga_tannery")
+	_check(_saga.hint(_saga.current()).begins_with("Ti manca: "), "la conceria: «%s»" % _saga.hint(_saga.current()))
+	for item: Resource in _saga.thing_now().ingredients:
+		player.inventory.add_item(item, _saga.thing_now().ingredients[item])
+	_check(_saga.hint(_saga.current()).begins_with("C'è tutto"), "coi materiali nello zaino: «%s»" % _saga.hint(_saga.current()))
+	player.inventory.add_item(load("res://data/items/build/build_tannery.tres"), 1)
+	_check(_saga.hint(_saga.current()).begins_with("Ce l'hai"), "creata e non ancora posata: «%s»" % _saga.hint(_saga.current()))
+	_go_to(&"saga_seals_green")
+	_check(_ids(_saga.places_to_mark(_real_places())) == [&"place_pine_forest", &"place_stone_field"], "tre sigilli: segnate le due terre verdi")
+	_go_to(&"saga_draugr")
+	_check(_ids(_saga.places_to_mark(_real_places())) == [&"place_pine_forest"], "tre draugr: segnato il bosco")
+	var wordy: Array = _saga.objectives().filter(func(o: ObjectiveData) -> bool: return o.text.length() > tracker.HINT_MOST)
+	_check(wordy.is_empty(), "i passi della saga ci stanno in due righe %s" % [wordy.map(func(o: ObjectiveData) -> String: return o.text)])
+	_hearth.level = hearth
+	_saga.done.assign(before)
+	_saga.changed.emit()
 
 	# A saga finita il segnalatore non resta vuoto: mostra una richiesta
 	var kept: Array = _saga.done.duplicate()
@@ -598,6 +631,28 @@ func home_script() -> Script:
 
 func _title(tracker: Control, row: String) -> String:
 	return tracker.get_node("Panel/Rows/%s/Text/Line/Title" % row).text
+
+
+func _hint(tracker: Control, row: String) -> String:
+	return tracker.get_node("Panel/Rows/%s/Text/Hint" % row).text
+
+
+## La saga ferma a quel passo: fatti tutti quelli di prima.
+func _go_to(id: StringName) -> void:
+	var ids: Array = _ids(_saga.objectives())
+	_saga.done.assign(ids.slice(0, ids.find(id)))
+	_saga.changed.emit()
+
+
+func _ids(things: Array) -> Array:
+	return things.map(func(thing: Resource) -> StringName: return thing.id)
+
+
+func _real_places() -> Array[PlaceData]:
+	var out: Array[PlaceData] = []
+	for id: StringName in _catalog.PLACES:
+		out.append(load("res://data/places/%s.tres" % id))
+	return out
 
 
 func _check(ok: bool, what: String) -> void:

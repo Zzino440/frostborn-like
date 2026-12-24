@@ -87,13 +87,21 @@ func _run() -> void:
 	_check(trials.lit.is_empty(), "riaprendo la modale i bracieri sono spenti")
 	await _close(map)
 
+	for i in 3:
+		_progress.add_seal(2)
 	map = await _open("place_base", 40)
-	await create_timer(2.5).timeout
-	var shown := 0
-	for spot in map.get_node("Places").get_children():
-		if spot.place.kings_needed == 1 and _progress.firsts.has("shown:" + spot.place.id):
-			shown += 1
-	_check(shown >= 1, "le terre appena aperte si mostrano (%d)" % shown)
+	var said: Array[String] = []                 # le righe sotto il titolo, man mano che passano
+	for i in 100:
+		await create_timer(0.1).timeout
+		for line in map.get_node("UI/Root").get_children():
+			if line is Label and line.text.contains(" · ") and not line.text in said:
+				said.append(line.text)
+	_check(said.size() == 3 and said.has("Bosco cupo · La strada è aperta") and said.has("Tumulo del Fabbro · Hai i sigilli: la porta si apre"),
+			"le terre appena aperte si mostrano, e il tumulo di cui si hanno i sigilli: %s" % " / ".join(said))
+	await _close(map)
+	map = await _open("place_base", 40)
+	await create_timer(1.5).timeout
+	_check(not map.get_node("UI/Root").get_children().any(func(line: Node) -> bool: return line is Label and line.text.contains(" · ")), "la volta dopo no")
 	await _close(map)
 	print("WORLD MAP ok" if _bad == 0 else "WORLD MAP NO: %d" % _bad)
 	quit(1 if _bad else 0)

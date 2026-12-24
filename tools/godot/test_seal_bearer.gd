@@ -82,7 +82,7 @@ func _run() -> void:
 		elite.health.damage(1.0e6, _player.global_position)
 		await _frames(3)
 		_check(progress.seals_of(1) == n + 1, "abbattuto: %d sigilli" % progress.seals_of(1))
-		var told := _notices.filter(func(one: Array) -> bool: return one[1].contains("tumulo"))
+		var told := _notices.filter(func(one: Array) -> bool: return one[1].contains("Tumulo del Cacciatore"))
 		_check(told.size() == 1 and told[0][0].contains(str(n + 1)), "avviso «%s · %s»" % (told[0] if told else ["-", "-"]))
 		_check(elite.get_node("MapMarker").icon.resource_path.contains("corpse"), "sulla minimappa resta il teschio")
 		await _frames(100)

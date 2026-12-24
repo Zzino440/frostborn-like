@@ -61,7 +61,7 @@ func show_place(place: PlaceData, enter: Button) -> void:
 	_seals.text = ("Il re è caduto · " if beaten else "") + state(place)
 	_seals.add_theme_color_override(&"font_color", PlaceData.power_color(1, 1) if can else Color("f1ede4"))
 	_note.text = "La porta resta aperta finché il re è in piedi. Chi chiude il gioco là sotto si ritrova qui davanti, con lo zaino com'era." if can \
-			else "Li portano i nemici più forti delle terre %s: uno per uscita." % ["verdi", "verdi", "arancioni", "rosse"][place.difficulty]
+			else SealBearer.where(place.difficulty)
 	_trials.visible = beaten and can
 	for button: Button in _braziers.get_children():
 		button.set_pressed_no_signal(false)

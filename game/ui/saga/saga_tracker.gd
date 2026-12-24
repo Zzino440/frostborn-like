@@ -32,9 +32,8 @@ func bind(player: Node) -> void:
 	Progress.seals_changed.connect(_later)
 	Hearth.changed.connect(_later)
 	Saga.ravens.changed.connect(_later)
-	player.inventory.changed.connect(func() -> void:
-		if Saga.pinned:
-			_later())
+	GameEvents.place_entered.connect(_later.unbind(1))
+	player.inventory.changed.connect(_later)
 	%Tap.pressed.connect(func() -> void:
 		Saga.tracker_open = not Saga.tracker_open
 		SaveGame.save_soon()
@@ -103,16 +102,27 @@ func _raven_hint(request: ObjectiveData) -> String:
 	return "%s · %s" % [request.text.trim_suffix("."), place.title]
 
 
-## Il re compare quando la sua porta comincia a contare: dal secondo atto, o al primo sigillo.
+## Il re compare quando la sua porta comincia a contare: dal secondo atto, o al primo sigillo. Se il passo della saga è già
+## andare da lui, basta quello.
 func _show_king() -> void:
 	var state: Dictionary = Saga.next_king() if Saga.tracker_open else {}
 	var step := Saga.current()
-	%King.visible = not state.is_empty() and (state.have > 0 or (step != null and step.chapter > 0))
-	if not %King.visible:
-		return
-	var ready: bool = state.have >= state.need
-	_fill(%King, KING_ICON, state.place.title, "" if ready else "%d/%d" % [state.have, state.need],
-			"Ti aspetta" if ready else "", state.place.id)
+	%King.visible = not state.is_empty() and (state.have > 0 or (step != null and step.chapter > 0)) 			and not (step and step.target in [state.place.id, state.place.king])
+	if %King.visible:
+		_fill(%King, KING_ICON, state.place.title, "" if state.have >= state.need else "%d/%d" % [state.have, state.need],
+				_king_hint(state, step), state.place.id)
+
+
+## Cosa fare per il re: entrare, aprire la porta, abbattere chi porta un sigillo se è in questa terra, o andarlo a cercare.
+func _king_hint(state: Dictionary, step: ObjectiveData) -> String:
+	if state.open:
+		return "La porta è aperta: %s ti aspetta in fondo." % Saga.king_name(state.place.king)
+	if state.have >= state.need:
+		return "Hai i sigilli: toccalo sulla mappa del mondo e apri la porta."
+	var bearer := get_tree().get_first_node_in_group(SealBearer.GROUP)
+	if bearer:
+		return "Un sigillo è qui: %s, col chiarore azzurro ai piedi." % bearer.get_parent().data.display_name
+	return "" if step and step.event == &"seal" else SealBearer.where(state.place.difficulty)
 
 
 ## Scrive una riga; se il conto di quella stessa cosa è cambiato, sobbalza e per un attimo si schiarisce.

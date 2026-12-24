@@ -14,6 +14,7 @@ text = "I predoni cacciano nelle terre arancioni. Prima l'arciere."
 event = &"killed"
 target = &"enemy_raider"
 quantity = 4
+place = &"place_dark_wood"
 fame = 140
 rewards = Dictionary[ExtResource("2"), int]({
 ExtResource("r0"): 1

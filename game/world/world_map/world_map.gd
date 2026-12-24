@@ -19,6 +19,7 @@ signal place_entered(place: PlaceData)
 
 const TAP_SLOP := 12.0          ## pixel: oltre, la pressione è un trascinamento e non un tocco
 const PICK_RADIUS := 80.0       ## pixel attorno al luogo (o al suo nome) che contano come tocco sul luogo
+const LAND_SECONDS := 2.0       ## quanto resta la riga di una terra nuova: la dopo entra quando lei è andata via
 const DASH_EVERY := 1.6         ## m tra una freccia e l'altra del sentiero
 const SECONDS_PER_METER := 0.3  ## durata del viaggio, tra 3 e 8 s
 const ROUTE_COLOR := Color(0.95, 0.93, 0.89)
@@ -93,17 +94,27 @@ func _on_enter_pressed() -> void:
 		place_entered.emit(place)
 
 
-## Le terre che la caduta di un re ha aperto: la prima volta la camera ci va sopra, l'anello si accende e un avviso lo dice.
+## Un tumulo mai aperto di cui si hanno tutti i sigilli.
+func _can_open_first(place: PlaceData) -> bool:
+	return place.kind == PlaceData.Kind.BARROW and Progress.is_open(place) and not Progress.firsts.has("open:" + place.id) and BarrowCard.ready_to_open(place)
+
+
+## Le terre che la caduta di un re ha aperto e il tumulo di cui si sono trovati i sigilli: la prima volta la camera ci va sopra,
+## l'anello si accende e un avviso lo dice.
 func _show_new_lands() -> void:
 	var fresh: Array[WorldPlace] = []
 	for p: WorldPlace in $Places.get_children():
-		if p.place.kings_needed > 0 and Progress.is_open(p.place) and not Progress.firsts.has("shown:" + p.place.id):
+		if (p.place.kings_needed > 0 and Progress.is_open(p.place) and not Progress.firsts.has("shown:" + p.place.id)) \
+				or (_can_open_first(p.place) and not Progress.firsts.has("ready:" + p.place.id)):
 			fresh.append(p)
 	for p in fresh:
 		await get_tree().create_timer(0.9).timeout
 		if not is_inside_tree() or _traveling or %Modal.visible or _selected:
 			return
+		var ready_now := _can_open_first(p.place)
 		Progress.first("shown:" + p.place.id)
+		if ready_now:
+			Progress.first("ready:" + p.place.id)
 		_camera.focus = p.position
 		_ring.position = _ground(p.position) + Vector3(0, 0.08, 0)
 		var glow := _ring.material_override as StandardMaterial3D
@@ -111,7 +122,7 @@ func _show_new_lands() -> void:
 		glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_ring.show()
 		(_badges[p] as PlaceBadge).light_up()
-		GameEvents.notice.emit(PlaceBadge.ICONS[p.place.kind], p.place.title, "La strada è aperta")
+		_tell(p.place, "Hai i sigilli: la porta si apre" if ready_now else "La strada è aperta")
 		var tween := create_tween()
 		tween.tween_property(_ring, ^"scale", Vector3.ONE, 1.1).from(Vector3(3.4, 1.0, 3.4)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tween.parallel().tween_property(glow, ^"albedo_color:a", 1.0, 0.9).from(0.0)
@@ -186,6 +197,26 @@ func _tap(screen: Vector2) -> void:
 		_select(best)
 
 
+## Una riga sotto il titolo: qui l'HUD è spento e i suoi avvisi non si vedono. Nel Diario ci va come gli altri.
+func _tell(place: PlaceData, text: String) -> void:
+	MessageLog.add(PlaceBadge.ICONS[place.kind], place.title, text)
+	var line := Label.new()
+	line.theme_type_variation = &"PlaqueLabel"
+	line.text = "%s · %s" % [place.title, text]
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_theme_color_override(&"font_color", PlaceBadge.ICE)
+	$UI/Root.add_child(line)
+	line.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	line.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	line.position.y = $UI/Root/Title.position.y + $UI/Root/Title.size.y + 8.0
+	line.modulate.a = 0.0
+	var tween := line.create_tween()
+	tween.tween_property(line, ^"modulate:a", 1.0, 0.3)
+	tween.tween_interval(LAND_SECONDS)
+	tween.tween_property(line, ^"modulate:a", 0.0, 0.3)
+	tween.tween_callback(line.queue_free)
+
+
 ## Zona scelta ma non ancora partiti: anello che pulsa, camera sopra, scheda con «Viaggia».
 func _select(place: WorldPlace) -> void:
 	_selected = place
@@ -208,6 +239,8 @@ func _select(place: WorldPlace) -> void:
 	if open and SealBearer.expected(data):
 		info += " · qualcuno porta un sigillo"
 	%SelInfo.text = "%s · ~%d s" % [info, roundi(_duration(_route_curve(_here, place)))] if open else Progress.why_closed(data)
+	if open and data.kind == PlaceData.Kind.BARROW and not BarrowCard.ready_to_open(data):
+		%SelInfo.text += "\n" + SealBearer.where(data.difficulty).replace(": ", ":\n")
 	if not open and data.kind == PlaceData.Kind.BARROW and data.kings_needed == Progress.KINGS.size() - 1:
 		%SelInfo.text = "Nessun segno sulla porta. Nessuno, qui attorno, ne parla."
 	_show_resources(%SelResources, data, 40)

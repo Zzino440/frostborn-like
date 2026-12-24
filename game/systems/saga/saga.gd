@@ -210,6 +210,15 @@ func recipe_now() -> RecipeData:
 	return null if recipes.is_empty() else recipes[0]
 
 
+## Quello di cui il passo di adesso chiede i materiali: la ricetta, se è una sola a chiuderlo, o il gradino del focolare. null = non
+## si fa niente, o tocca al giocatore scegliere fra più cose.
+func thing_now() -> Resource:
+	var step := current()
+	if not step or step.event == &"made_set" or step.or_target != &"":
+		return null
+	return Hearth.next() if step.event == &"hearth" else recipe_now()
+
+
 ## Il gioco sa ancora cosa chiede l'obiettivo: uno che nomina un oggetto, un pezzo o un
 ## luogo che non c'è si salta, la storia non si ferma.
 func _known(objective: ObjectiveData) -> bool:
@@ -234,14 +243,14 @@ func blocked(objective: ObjectiveData) -> String:
 			if recipes.is_empty():
 				return ""
 			if recipes[0].level > Progress.level:
-				return "La ricetta si apre al livello %d" % recipes[0].level
+				return "Si apre al livello %d, sei al %d: richieste e imprese danno Fama" % [recipes[0].level, Progress.level]
 			var piece := Catalog.station(recipes[0].station)
 			if piece and not SaveGame.has_built(piece.id):
 				return "Prima costruisci: %s" % piece.display_name
 		&"built":
 			var wanted := Catalog.piece(objective.target)
 			if wanted and not Hearth.allows(wanted):
-				return "Serve il focolare %d · %s" % [wanted.unlock_tier, Hearth.data(wanted.unlock_tier).title]
+				return "Prima alza il focolare al gradino %d · %s" % [wanted.unlock_tier, Hearth.data(wanted.unlock_tier).title]
 		&"place":
 			var place := Catalog.place(objective.target)
 			if place and not Progress.is_open(place):
@@ -253,10 +262,21 @@ func blocked(objective: ObjectiveData) -> String:
 	return ""
 
 
-## Cosa dire sotto il titolo: come si fa, o che cosa manca prima.
+## Cosa dire sotto il titolo: che cosa viene prima; imparato a creare (dal primo atto), il materiale che manca e dove si trova, contando
+## zaino e bauli; altrimenti come si fa. Se è quello che si è segnato, i materiali li conta già la riga sotto.
 func hint(objective: ObjectiveData) -> String:
 	var wall := blocked(objective)
-	return wall if wall else objective.text
+	if wall:
+		return wall
+	var thing := thing_now() if objective == current() and objective.chapter > 0 else null
+	if not thing or thing == pinned:
+		return objective.text
+	if objective.event == &"built" and _stock().has(Catalog.item(objective.target).resource_path):
+		return "Ce l'hai già: posalo in casa, dalla casetta a destra."
+	var state := state_of(thing)
+	if not state.item:
+		return state.hint
+	return "Ti manca: %s %d/%d%s" % [state.item.display_name, state.have, state.need, " · " + state.hint if state.hint else ""]
 
 
 func icon_of(objective: ObjectiveData) -> Texture2D:
@@ -439,12 +459,13 @@ func nearest(things: Array[Resource]) -> Resource:
 	return best
 
 
-## Il materiale grezzo da andare a prendere per quello che si è segnato: quello che manca se una terra lo dà, altrimenti ciò che
-## serve per farlo e non c'è ancora (assi → legno). Vuoto = niente di segnato, o c'è tutto. `places`: i luoghi veri, con le risorse.
+## Il materiale grezzo da andare a prendere per quello che si è segnato, o se no per il passo di adesso: quello che manca se una terra lo dà, altrimenti ciò che
+## serve per farlo e non c'è ancora (assi → legno). Vuoto = niente da fare, o c'è tutto. `places`: i luoghi veri, con le risorse.
 func pin_wanted(places: Array[PlaceData]) -> Array[ItemData]:
 	var out: Array[ItemData] = []
-	if pinned:
-		var cost: Dictionary = pinned.ingredients if pinned is RecipeData else pinned.cost
+	var thing := pinned if pinned else thing_now()
+	if thing:
+		var cost: Dictionary = thing.ingredients if thing is RecipeData else thing.cost
 		var stock := _stock()
 		for item: ItemData in cost:
 			_seek(item, cost[item] - int(stock.get(item.resource_path, 0)), stock, places, SEEK_STEPS, out)
@@ -459,7 +480,8 @@ func places_for(item: ItemData, places: Array[PlaceData]) -> Array[PlaceData]:
 	return _giving(raw, places)
 
 
-## I luoghi da segnare sulla mappa: quello che il passo della saga chiede, poi quelli di ciò che si è segnato. Al massimo due.
+## I luoghi da segnare sulla mappa: quello che il passo della saga chiede (per un sigillo, le terre dove qualcuno lo porta), poi
+## quelli dei materiali che mancano. Al massimo due.
 func places_to_mark(places: Array[PlaceData]) -> Array[PlaceData]:
 	var out: Array[PlaceData] = []
 	var step := current()
@@ -467,7 +489,14 @@ func places_to_mark(places: Array[PlaceData]) -> Array[PlaceData]:
 		out = places_for(Catalog.item(step.target), places)
 	elif step:
 		for place in places:
-			var asked := place.id == step.target if step.event == &"place" else step.event == &"king" and place.king == step.target
+			var asked := place.id == step.target
+			match step.event:
+				&"king":
+					asked = place.king == step.target
+				&"seal":
+					asked = str(place.difficulty) == step.target and place.kind != PlaceData.Kind.BARROW
+				&"killed":
+					asked = place.id == step.place
 			if asked and Progress.is_open(place):
 				out.append(place)
 	for place in _giving(pin_wanted(places), places):

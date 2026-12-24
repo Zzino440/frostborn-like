@@ -14,6 +14,7 @@ title = "Più grosso di te"
 text = "Un orso, nel Bosco cupo. Quando si alza, non stargli davanti."
 event = &"killed"
 target = &"enemy_bear"
+place = &"place_dark_wood"
 fame = 150
 rewards = Dictionary[ExtResource("2"), int]({
 ExtResource("r0"): 2

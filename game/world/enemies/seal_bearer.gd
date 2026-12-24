@@ -6,6 +6,7 @@ extends MeshInstance3D
 ## del PG: non passa dal bottino e non si perde.
 ## Prende il posto di uno dei nemici già disposti nella zona: quanti sono in tutto non cambia.
 
+const GROUP := &"seal_bearer"          ## chi ce l'ha ancora addosso, in questa mappa
 const SCENE := "res://game/world/enemies/%s.tscn"
 const STRONG := {                      ## chi prende il posto di chi: il più forte della sua gente
 	"wolf": "wolf_alpha", "draugr": "draugr_axe", "raider": "raider_chief", "undead_guard": "guard_chief"}
@@ -41,6 +42,13 @@ static func register() -> void:
 ## In quel luogo, alla prossima uscita, qualcuno porterà il sigillo?
 static func expected(place: PlaceData) -> bool:
 	return BARROWS.has(place.difficulty) and place.kind != PlaceData.Kind.BARROW and Progress.firsts.has("ring:%d" % place.difficulty)
+
+
+## Da chi e dove si prendono i sigilli di un anello: «Un sigillo a uscita dal nemico più forte: Bosco di pini o Pietraia.»
+static func where(of: PlaceData.Difficulty) -> String:
+	var lands := Catalog.places().filter(func(place: PlaceData) -> bool:
+		return place.difficulty == of and place.kind != PlaceData.Kind.BARROW and Progress.is_open(place))
+	return "Un sigillo a uscita dal nemico più forte: %s." % " o ".join(lands.map(func(place: PlaceData) -> String: return place.title))
 
 
 static func _dress(props: ZoneProps, place: PlaceData) -> void:
@@ -131,6 +139,7 @@ static func _free(props: ZoneProps, at: Vector3, guard: Node3D) -> bool:
 
 func _ready() -> void:
 	name = &"SealBearer"
+	add_to_group(GROUP)
 	_bearer = get_parent()
 	top_level = true                       # a terra, non inclinato né girato con lui
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -154,6 +163,7 @@ func _process(_delta: float) -> void:
 
 func _on_died() -> void:
 	set_process(false)
+	remove_from_group(GROUP)
 	hand_over(ring)
 	var tween := create_tween()
 	tween.tween_property(self, ^"scale", Vector3.ONE * 0.01, FADE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
@@ -165,12 +175,18 @@ static func needed(of: PlaceData.Difficulty) -> int:
 	return Progress.SEALS_AGAIN if Progress.firsts.has("open:" + BARROWS[of]) else Progress.SEALS_FIRST
 
 
-## Un pezzo di sigillo passa al PG, da chi lo portava o da una cripta: si conta e si dice quanti ne mancano.
+## Un pezzo di sigillo passa al PG, da chi lo portava o da una cripta: si conta e si dice quanti ne mancano. Quello che apre un
+## tumulo per la prima volta si annuncia in grande.
 static func hand_over(of: PlaceData.Difficulty) -> void:
 	Progress.add_seal(of)
 	var have := Progress.seals_of(of)
 	var need := needed(of)
-	var text := "Il tumulo si può riaprire" if Progress.firsts.has("open:" + BARROWS[of]) else "Il tumulo si può aprire"
+	var barrow := Catalog.place(BARROWS[of])
+	var again := Progress.firsts.has("open:" + barrow.id)
+	var text := "Il %s si può %s" % [barrow.title, "riaprire" if again else "aprire"]
 	if have < need:
-		text = "Ancora %s e il tumulo si apre" % ("uno" if need - have == 1 else "due")
+		text = "Ancora %s e si apre il %s" % ["uno" if need - have == 1 else "due", barrow.title]
 	GameEvents.notice.emit(NOTICE_ICON, "Sigillo %d/%d" % [have, need] if have <= need else "Hai %d sigilli" % have, text)
+	if have == need and not again:
+		GameEvents.announced.emit("Si apre il %s" % barrow.title,
+				"Toccalo sulla mappa del mondo: in fondo ti aspetta %s" % Saga.king_name(barrow.king))

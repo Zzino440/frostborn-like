@@ -107,8 +107,10 @@ func refresh() -> void:
 				"cade il primo re" if _barrow.kings_needed == 1 else "ne saranno caduti %d" % _barrow.kings_needed]
 
 
-## Dove aspetta, quanti sigilli servono ancora per la sua porta e cosa lascia.
+## Dove aspetta, quanti sigilli servono ancora per la sua porta, chi li ha e cosa lascia.
 func _where() -> String:
 	var needed: int = Progress.seals_needed(_barrow)
-	var text := "Aspetta nel %s. Sigilli %d/%d." % [_barrow.title, mini(Progress.seals_of(_barrow.difficulty), needed), needed]
+	var have := mini(Progress.seals_of(_barrow.difficulty), needed)
+	var text := "Aspetta nel %s. Sigilli %d/%d. %s" % [_barrow.title, have, needed,
+			SealBearer.where(_barrow.difficulty) if have < needed else "La porta si apre dalla mappa del mondo."]
 	return text + " Una di queste sarà tua:" if _offers.get_child_count() > 0 else text

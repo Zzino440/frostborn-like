@@ -90,6 +90,7 @@ Tre anelli sul plastico, ognuno con una terra boscosa, una rocciosa e un tumulo.
 | — (3 re) | Tumulo senza nome | tutto | te stesso |
 
 **Il portasigillo**: a ogni uscita (dalla seconda) un nemico forte tiene un pezzo di sigillo del tumulo di quell'anello, segnato sulla minimappa. Tre sigilli aprono il tumulo la prima volta, uno le volte dopo. Così ogni uscita ha un bersaglio, e lo si affronta quando si vuole.
+Dal 2026-12-24 il gioco lo spiega ovunque compaiano i sigilli, con le stesse parole (`SealBearer.where`: «Un sigillo a uscita dal nemico più forte: Bosco di pini o Pietraia.»): segnatore, scheda e finestra del tumulo, scheda del re. Il sigillo che apre un tumulo per la prima volta si annuncia in grande («Si apre il Tumulo del Cacciatore») e la mappa del mondo, alla prima apertura, ci porta sopra la camera come per le terre nuove.
 
 ## Il focolare
 
@@ -190,10 +191,10 @@ I danni crescono del 25% per ogni re abbattuto, così non invecchiano.
 ## Sempre un obiettivo vicino, uno medio, uno lontano
 
 Quattro righe a sinistra, riducibili:
-1. **Saga** — il passo adesso, col contatore («Assi 3/6»). Un obiettivo già fatto si chiude da solo.
+1. **Saga** — il passo adesso, col contatore («Assi 3/6»). Un obiettivo già fatto si chiude da solo. Sotto il titolo dice sempre **cosa fare e dove**; dal primo atto, se è una cosa da creare o un gradino, il materiale che manca e dove si prende («Ti manca: Assi 0/6 · Banco del falegname»), poi «C'è tutto», poi «posalo in casa» (`Saga.hint`). Le terre del passo e dei materiali che mancano sono segnate sulla mappa del mondo (`Saga.places_to_mark`).
 2. **Segnato da te** — «Segna» su una ricetta, un pezzo o un gradino: il gioco conta zaino e bauli e dice cosa manca e **dove si trova** («Minerale 4/10 · Pietraia»).
 3. **La richiesta dei corvi** (dal 2026-12-24) — una sola delle tre, col conto e la terra dove si fa: l'ultima che ha fatto un passo avanti, poi una che si fa dove si è, poi la più vicina a finire (`Ravens.now`). A saga finita prende la prima riga.
-4. **Il re** — «Tumulo del Cacciatore: sigilli 2/3», poi «ti aspetta».
+4. **Il re** — «Tumulo del Cacciatore 2/3» e sotto cosa fare: chi ha i sigilli e in quali terre; in una terra dove qualcuno lo porta, chi è («Un sigillo è qui: Capobranco, col chiarore azzurro ai piedi»); coi tre sigilli «toccalo sulla mappa del mondo e apri la porta»; a porta aperta chi aspetta in fondo. Quando il passo della saga è già andare da lui, la riga non c'è.
 
 **Richieste dei corvi** (dal gradino 2): tre alla volta (raccogli, abbatti, crea, scopri) da 5–15 min; se ne cambia una a uscita, non scadono, nessun tetto. Pagano fama e materiali utili al passo dopo. Dal 2026-12-24 si vedono anche mentre si sceglie dove andare: sulla mappa del mondo il corvo col numero sta sul segnalino delle terre dove se ne fanno, e scheda e modale le elencano (`Ravens.by_place`).
 
