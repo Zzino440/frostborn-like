@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e50"]
 [ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_rock_gorge.tscn" id="amb_scene"]
 [ext_resource type="PackedScene" path="res://game/world/zones/rock_gorge/giant_bones.tscn" id="landmark"]
+[ext_resource type="PackedScene" path="res://game/world/ambience/airs/air_grass.tscn" id="air"]
 
 [sub_resource type="Terrain3DMaterial" id="s1"]
 world_background = 1
@@ -59,6 +60,13 @@ fog_color = Color(0.72, 0.62, 0.5, 1)
 fog_begin = 14.0
 fog_end = 48.0
 fog_max = 0.5
+
+[node name="Wind" parent="Ambience" index="2"]
+airborne = ExtResource("air")
+direction_deg = 95.0
+base_strength = 0.35
+drift = 0.18
+dust = Color(0.6, 0.5, 0.4, 0.3)
 
 [node name="Cliffs" parent="." instance=ExtResource("e4")]
 
@@ -123,3 +131,5 @@ fog_color = Color(0.84, 0.77, 0.68, 1)
 
 [node name="SpawnPoint" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0, 26)
+
+[editable path="Ambience"]

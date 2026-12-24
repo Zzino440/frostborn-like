@@ -56,6 +56,7 @@
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_planks.tscn" id="decor_planks"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="decor_bones"]
 [ext_resource type="PackedScene" path="res://game/world/zones/stone_field/broken_colossus.tscn" id="landmark"]
+[ext_resource type="PackedScene" path="res://game/world/ambience/airs/air_grass.tscn" id="air"]
 [sub_resource type="Terrain3DMaterial" id="material"]
 world_background = 1
 
@@ -77,6 +78,13 @@ metadata/_edit_lock_ = true
 
 [node name="Ambience" parent="." instance=ExtResource("3")]
 
+[node name="Wind" parent="Ambience" index="2"]
+airborne = ExtResource("air")
+direction_deg = 345.0
+base_strength = 0.4
+drift = 0.15
+dust = Color(0.74, 0.69, 0.6, 0.4)
+
 [node name="Music" type="Node" parent="."]
 script = ExtResource("music_player")
 tracks = Array[AudioStream]([ExtResource("music_a"), ExtResource("music_b")])
@@ -86,7 +94,9 @@ from_top_chance = 0.5
 [node name="AmbientSound" type="Node" parent="."]
 script = ExtResource("ambience_player")
 bed = ExtResource("amb_bed")
+bed_volume_db = -3.0
 gusts = Array[AudioStream]([ExtResource("amb_gust_stone_01"), ExtResource("amb_gust_stone_02"), ExtResource("amb_gust_stone_03"), ExtResource("amb_gust_stone_04"), ExtResource("amb_gust_stone_05")])
+gust_pause = Vector2(10, 26)
 birds = Array[AudioStream]([ExtResource("amb_raven_01"), ExtResource("amb_raven_02"), ExtResource("amb_raven_03"), ExtResource("amb_raven_04"), ExtResource("amb_raven_05"), ExtResource("amb_raven_06"), ExtResource("amb_raven_07"), ExtResource("amb_pebbles_01"), ExtResource("amb_pebbles_02"), ExtResource("amb_pebbles_03"), ExtResource("amb_pebbles_04"), ExtResource("amb_pebbles_05"), ExtResource("amb_pebbles_06"), ExtResource("amb_pebbles_07"), ExtResource("amb_rockslide_01"), ExtResource("amb_bird_03"), ExtResource("amb_bird_11")])
 bird_pause = Vector2(12, 32)
 bird_repeat_chance = 0.1
@@ -145,3 +155,5 @@ reach = 72.0
 
 [node name="SpawnPoint" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26)
+
+[editable path="Ambience"]

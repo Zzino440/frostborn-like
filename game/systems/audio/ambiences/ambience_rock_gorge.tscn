@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/systems/audio/ambience_player.gd" id="1"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_stone_loop.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_wind_gorge_loop.ogg" id="2"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_gorge_01.ogg" id="3"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_gorge_02.ogg" id="4"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/ambience/amb_gust_gorge_03.ogg" id="5"]

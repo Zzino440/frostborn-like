@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/world/ambience/airborne.gdshader" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/environment/air/air_needles_model_v01.res" id="m0"]
+[ext_resource type="ArrayMesh" path="res://assets/environment/air/air_sprig_model_v01.res" id="m1"]
+
+[sub_resource type="StandardMaterial3D" id="look"]
+cull_mode = 2
+vertex_color_use_as_albedo = true
+roughness = 0.9
+metallic_specular = 0.2
+backlight_enabled = true
+backlight = Color(0.22, 0.2, 0.12, 1)
+
+[sub_resource type="Gradient" id="tints"]
+interpolation_mode = 0
+offsets = PackedFloat32Array(0.0, 0.25, 0.5, 0.75, 1.0)
+colors = PackedColorArray(0.5, 0.55, 0.26, 1, 0.68, 0.6, 0.33, 1, 0.8, 0.62, 0.36, 1, 0.62, 0.45, 0.25, 1, 0.42, 0.5, 0.22, 1)
+
+[sub_resource type="GradientTexture1D" id="tints_tex"]
+gradient = SubResource("tints")
+width = 64
+
+[sub_resource type="ShaderMaterial" id="way0"]
+shader = ExtResource("1")
+shader_parameter/drift = Vector2(0.35, 6)
+shader_parameter/fall = 0.45
+shader_parameter/flutter = 0.15
+shader_parameter/tumble = 3.0
+shader_parameter/lift = 2.2
+shader_parameter/grip = 0.35
+shader_parameter/few = 0.3
+shader_parameter/size = Vector2(0.2, 0.32)
+shader_parameter/tints = SubResource("tints_tex")
+
+[sub_resource type="Gradient" id="green"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.3, 0.4, 0.2, 1, 0.5, 0.5, 0.26, 1)
+
+[sub_resource type="GradientTexture1D" id="green_tex"]
+gradient = SubResource("green")
+width = 32
+
+[sub_resource type="ShaderMaterial" id="way1"]
+shader = ExtResource("1")
+shader_parameter/drift = Vector2(0.2, 5)
+shader_parameter/fall = 0.8
+shader_parameter/flutter = 0.3
+shader_parameter/tumble = 1.8
+shader_parameter/lift = 2.4
+shader_parameter/grip = 0.45
+shader_parameter/few = 0.3
+shader_parameter/size = Vector2(0.3, 0.46)
+shader_parameter/tints = SubResource("green_tex")
+
+[node name="AirPine" type="Node3D"]
+
+[node name="Needles" type="GPUParticles3D" parent="."]
+material_override = SubResource("look")
+cast_shadow = 0
+amount = 72
+lifetime = 3600.0
+explosiveness = 1.0
+local_coords = false
+visibility_aabb = AABB(-20, -8, -16, 40, 22, 32)
+process_material = SubResource("way0")
+draw_pass_1 = ExtResource("m0")
+
+[node name="Sprigs" type="GPUParticles3D" parent="."]
+material_override = SubResource("look")
+cast_shadow = 0
+amount = 14
+lifetime = 3600.0
+explosiveness = 1.0
+local_coords = false
+visibility_aabb = AABB(-20, -8, -16, 40, 22, 32)
+process_material = SubResource("way1")
+draw_pass_1 = ExtResource("m1")

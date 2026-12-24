@@ -3,110 +3,12 @@
 [ext_resource type="Shader" path="res://game/world/ambience/veil.gdshader" id="veil"]
 [ext_resource type="Texture2D" path="res://assets/environment/ground/puff_v01.png" id="puff"]
 
-[sub_resource type="Gradient" id="needle_colors"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.5, 0.55, 0.28, 1, 0.68, 0.6, 0.35, 1, 0.78, 0.62, 0.38, 1)
-
-[sub_resource type="GradientTexture1D" id="needle_colors_tex"]
-gradient = SubResource("needle_colors")
-
-[sub_resource type="Curve" id="needle_scale"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.1, 1), 0.0, 0.0, 0, 0, Vector2(0.85, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 4
-
-[sub_resource type="CurveTexture" id="needle_scale_tex"]
-curve = SubResource("needle_scale")
-
-[sub_resource type="ParticleProcessMaterial" id="needle_process"]
-emission_shape = 3
-emission_box_extents = Vector3(10, 2.5, 7)
-direction = Vector3(1, 0, 0)
-spread = 15.0
-initial_velocity_min = 0.6
-initial_velocity_max = 1.0
-gravity = Vector3(0, -0.35, 0)
-turbulence_enabled = true
-turbulence_noise_strength = 0.6
-turbulence_noise_scale = 6.0
-use_rotation_3d = true
-rotation_3d_min = Vector3(-180, -180, -180)
-rotation_3d_max = Vector3(180, 180, 180)
-use_rotation_velocity_3d = true
-rotation_velocity_3d_min = Vector3(-200, -120, -200)
-rotation_velocity_3d_max = Vector3(200, 120, 200)
-scale_min = 0.8
-scale_max = 1.3
-scale_curve = SubResource("needle_scale_tex")
-color_initial_ramp = SubResource("needle_colors_tex")
-
-[sub_resource type="StandardMaterial3D" id="needle_mat"]
-cull_mode = 2
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-roughness = 0.9
-
-[sub_resource type="SphereMesh" id="needle_mesh"]
-material = SubResource("needle_mat")
-radius = 0.024
-height = 0.28
-radial_segments = 4
-rings = 1
-
-[sub_resource type="Gradient" id="mote_alpha"]
+[sub_resource type="Gradient" id="flake_alpha"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.7, 1, 1, 1, 0.7, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture1D" id="mote_alpha_tex"]
-gradient = SubResource("mote_alpha")
-
-[sub_resource type="Gradient" id="mote_tints"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(1, 0.97, 0.9, 1, 0.98, 0.88, 0.66, 1, 0.86, 0.9, 0.95, 1)
-
-[sub_resource type="GradientTexture1D" id="mote_tints_tex"]
-gradient = SubResource("mote_tints")
-
-[sub_resource type="ParticleProcessMaterial" id="mote_process"]
-emission_shape = 3
-emission_box_extents = Vector3(10, 2.0, 7)
-direction = Vector3(1, 0, 0)
-spread = 20.0
-initial_velocity_min = 0.6
-initial_velocity_max = 1.0
-gravity = Vector3(0, 0, 0)
-turbulence_enabled = true
-turbulence_noise_strength = 0.8
-turbulence_noise_scale = 4.0
-scale_min = 0.4
-scale_max = 1.6
-color_ramp = SubResource("mote_alpha_tex")
-color_initial_ramp = SubResource("mote_tints_tex")
-
-[sub_resource type="Gradient" id="mote_falloff"]
-offsets = PackedFloat32Array(0, 0.25, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.55, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="mote_dot"]
-gradient = SubResource("mote_falloff")
-width = 32
-height = 32
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="StandardMaterial3D" id="mote_mat"]
-transparency = 1
-albedo_texture = SubResource("mote_dot")
-shading_mode = 0
-vertex_color_use_as_albedo = true
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
-
-[sub_resource type="QuadMesh" id="mote_mesh"]
-material = SubResource("mote_mat")
-size = Vector2(0.2, 0.2)
+[sub_resource type="GradientTexture1D" id="flake_alpha_tex"]
+gradient = SubResource("flake_alpha")
 
 [sub_resource type="ParticleProcessMaterial" id="snow_process"]
 emission_shape = 3
@@ -118,7 +20,7 @@ initial_velocity_max = 1.6
 gravity = Vector3(0, 0, 0)
 scale_min = 0.5
 scale_max = 1.3
-color_ramp = SubResource("mote_alpha_tex")
+color_ramp = SubResource("flake_alpha_tex")
 
 [sub_resource type="Shader" id="snow_shader"]
 code = "shader_type spatial;
@@ -196,7 +98,6 @@ color_ramp = SubResource("veil_alpha_tex")
 
 [sub_resource type="ShaderMaterial" id="veil_mat"]
 shader = ExtResource("veil")
-shader_parameter/tint = Color(0.88, 0.92, 0.97, 0.75)
 shader_parameter/stretch = Vector2(2.2, 0.8)
 shader_parameter/follow = 1.0
 shader_parameter/puff = ExtResource("puff")
@@ -208,28 +109,6 @@ subdivide_width = 7
 subdivide_depth = 3
 
 [node name="WindParticles" type="Node3D"]
-
-[node name="Needles" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
-amount = 22
-lifetime = 7.0
-preprocess = 7.0
-local_coords = false
-visibility_aabb = AABB(-24, -6, -18, 48, 12, 36)
-cast_shadow = 0
-process_material = SubResource("needle_process")
-draw_pass_1 = SubResource("needle_mesh")
-
-[node name="Motes" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
-amount = 40
-lifetime = 6.0
-preprocess = 6.0
-local_coords = false
-visibility_aabb = AABB(-24, -6, -18, 48, 12, 36)
-cast_shadow = 0
-process_material = SubResource("mote_process")
-draw_pass_1 = SubResource("mote_mesh")
 
 [node name="Snow" type="GPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 0)

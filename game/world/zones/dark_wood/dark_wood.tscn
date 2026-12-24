@@ -40,6 +40,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="e55"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e56"]
 [ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_dark_wood.tscn" id="amb_scene"]
+[ext_resource type="PackedScene" path="res://game/world/ambience/airs/air_oak.tscn" id="air"]
 
 [sub_resource type="Terrain3DMaterial" id="s1"]
 world_background = 1
@@ -67,6 +68,12 @@ fog_end = 34.0
 fog_max = 0.62
 mist = 0.75
 mist_level = 0.15
+
+[node name="Wind" parent="Ambience" index="2"]
+airborne = ExtResource("air")
+direction_deg = 70.0
+base_strength = 0.12
+drift = 0.06
 
 [node name="Music" type="Node" parent="."]
 script = ExtResource("e4")
@@ -129,3 +136,5 @@ fog_color = Color(0.46, 0.54, 0.51, 1)
 
 [node name="SpawnPoint" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0, 26)
+
+[editable path="Ambience"]

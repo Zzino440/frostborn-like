@@ -68,6 +68,9 @@ metadata/_edit_lock_ = true
 
 [node name="Ambience" parent="." instance=ExtResource("3")]
 
+[node name="Wind" parent="Ambience" index="2"]
+base_strength = 0.28
+
 [node name="Music" type="Node" parent="."]
 script = ExtResource("music_player")
 tracks = Array[AudioStream]([ExtResource("music_a")])
@@ -78,6 +81,7 @@ from_top_chance = 0.5
 script = ExtResource("ambience_player")
 bed = ExtResource("amb_bed")
 gusts = Array[AudioStream]([ExtResource("amb_gust_01"), ExtResource("amb_gust_02"), ExtResource("amb_gust_03"), ExtResource("amb_gust_04")])
+gust_pause = Vector2(12, 32)
 birds = Array[AudioStream]([ExtResource("amb_bird_01"), ExtResource("amb_bird_02"), ExtResource("amb_bird_03"), ExtResource("amb_bird_04"), ExtResource("amb_bird_05"), ExtResource("amb_bird_06"), ExtResource("amb_bird_07"), ExtResource("amb_bird_08"), ExtResource("amb_bird_09"), ExtResource("amb_bird_10"), ExtResource("amb_bird_11"), ExtResource("amb_bird_12"), ExtResource("amb_bird_13"), ExtResource("amb_bird_14")])
 
 [node name="Props" type="Node3D" parent="."]
@@ -130,3 +134,5 @@ reach = 72.0
 
 [node name="SpawnPoint" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26)
+
+[editable path="Ambience"]

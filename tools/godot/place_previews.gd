@@ -46,7 +46,7 @@ func _run() -> void:
 				break
 		for enemy in map.get_node(^"Props/Enemies").get_children():
 			enemy.process_mode = Node.PROCESS_MODE_DISABLED
-		map.get_node(^"Ambience/Wind/WindParticles/Motes").hide()   # da così vicino sono palline bianche
+		map.get_node(^"Ambience/Wind/WindParticles").hide()
 		for i in 90:                 # il manto a terra nasce a pezzi
 			await process_frame
 		var image := root.get_texture().get_image()

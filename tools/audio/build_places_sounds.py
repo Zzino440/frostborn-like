@@ -1,9 +1,10 @@
 """Suoni dei luoghi: passi del PG su neve, legno e pietra della cripta, ambienti delle quattro terre nuove, focolare.
 
-Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_places_sounds.py [steps|lands|hearth]
+Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_places_sounds.py [steps|lands|hearth|beds]
 Uscita: assets/third_party/freesound/{footsteps,ambience,hearth}/, randomizer dei passi in game/player/ e le scene pronte
 game/systems/audio/ambiences/ambience_<terra>.tscn (nodo `AmbientSound`, AmbiencePlayer): una mappa la istanzia e basta.
-Letti nuovi solo dove servono (foresta morta, vette): bosco cupo e gola riusano quelli del pino e della pietra. Livelli
+Letti da registrazioni nuove per foresta morta e vette; quelli di bosco cupo e gola, e le raffiche del bosco cupo, si ricavano da
+pino e pietra (`beds`, dal 2026-12-24, senza sorgenti da scaricare). Le scene sono state ritoccate a mano dopo: `lands` le riscrive. Livelli
 della skill asset-ambience: letto a -26 dB medi, raffiche col picco a -6, versi col picco a -3.
 """
 import sys
@@ -109,8 +110,8 @@ def lands():
     gust("amb_gust_snow_03", 546871, 6.0, 10.0, -4, "highpass=f=150", "il vento che fischia in quota", air=(505999, 20.0, 1))
     licence(AMB, "tools/audio/build_places_sounds.py", "Solo i suoni delle terre nuove; per gli altri file di questa cartella vedi ../LICENSE.txt.", file="LICENSE_terre_nuove.txt")
     g = lambda n, k: [f"{n}_{i:02d}" for i in k]
-    scene("dark_wood", "amb_wind_pine_loop", -5.0, g("amb_gust", (1, 2, 3)), (14, 30), g("amb_owl", range(1, 6)) + g("amb_creak", range(1, 6)), (9, 24), 0.2)
-    scene("rock_gorge", "amb_wind_stone_loop", -4.0, g("amb_gust_gorge", (1, 2, 3)) + g("amb_gust_stone", (1, 3)), (10, 24), g("amb_pebbles", (1, 3, 5, 6)) + g("amb_raven", (8, 10)) + ["amb_rockslide_01"], (10, 28), 0.15)
+    scene("dark_wood", "amb_wind_dark_wood_loop", -5.0, g("amb_gust_wood", (1, 2, 3)), (16, 34), g("amb_owl", range(1, 6)) + g("amb_creak", range(1, 6)), (9, 24), 0.2)
+    scene("rock_gorge", "amb_wind_gorge_loop", -4.0, g("amb_gust_gorge", (1, 2, 3)) + g("amb_gust_stone", (1, 3)), (10, 24), g("amb_pebbles", (1, 3, 5, 6)) + g("amb_raven", (8, 10)) + ["amb_rockslide_01"], (10, 28), 0.15)
     scene("dead_forest", "amb_wind_dead_forest_loop", -4.0, g("amb_gust_stone", (2, 4)) + g("amb_gust", (4,)), (12, 28), g("amb_branch", range(1, 6)) + g("amb_creak", (4, 5)) + g("amb_raven", (9, 11, 12)), (7, 20), 0.25)
     scene("iron_peaks", "amb_wind_iron_peaks_loop", -3.0, g("amb_gust_snow", (1, 2, 3)), (7, 16), g("amb_raven", (10,)) + g("amb_creak", (3,)) + g("amb_pebbles", (2, 4)), (18, 45), 0.0)
     scene("barrow", "../barrow/barrow_bed", -4.0, [f"../barrow/barrow_far_{i:02d}" for i in range(1, 5)], (14, 32), [f"../barrow/barrow_near_{i:02d}" for i in range(1, 7)], (5, 14), 0.3)
@@ -154,6 +155,24 @@ def hearth():
     licence(FS / "hearth", "tools/audio/build_places_sounds.py")
 
 
-for part in (steps, lands, hearth):
+def beds():
+    """Letti di bosco cupo e gola ricavati da quelli di pino e pietra, così ogni terra ha il suo vento."""
+    amb = "third_party/freesound/ambience/"
+    under = "highpass=f=110,lowpass=f=2100:p=1,lowpass=f=3400"      # sotto le chiome fitte: il fruscio in alto resta fuori
+    wood = own(amb + "amb_wind_pine_loop.ogg", 0.0, None, -3, ch=2, af=under)[:int(70 * SR)]
+    save_loop(loop(wood, 8.0), AMB / "amb_wind_dark_wood_loop.ogg", -25.0, "vento dei pini più grave e ovattato, sotto chiome fitte", 3)
+    for i in (1, 2, 3):
+        x = level(fade(own(amb + f"amb_gust_{i:02d}.ogg", 0.0, None, -3, ch=2, af=under), 1.5, 3.0), -20.5)
+        raw(peak(x, -6) if np.abs(x).max() > gain(-6) else x, AMB / f"amb_gust_wood_{i:02d}.ogg", "raffica che passa alta sulle chiome", 4)
+    rms = lambda x: x / np.sqrt(np.mean(x ** 2))
+    walls = rms(own(amb + "amb_wind_stone_loop.ogg", 0.0, 70.0, 0, ch=2))
+    hum = sum(rms(fx(walls, f"bandpass=f={f}:width_type=q:w=9")) * g for f, g in ((196, 0.5), (294, 0.6), (466, 0.35)))    # la gola risuona
+    far = place([(level(own(amb + f"amb_gust_gorge_{i:02d}.ogg", 0.0, None, st, ch=2, af="lowpass=f=1400"), -20), at, db)
+                 for i, st, at, db in ((2, -2, 5.0, 0), (1, -4, 26.0, -3), (3, -1, 47.0, -1))], 70.0, 3.0)
+    x = walls + hum * 0.8 + far / np.sqrt(np.mean(walls ** 2)) * 11.0
+    save_loop(loop(room(x, "cripta", -9.0, False), 8.0), AMB / "amb_wind_gorge_loop.ogg", -25.2, "vento di pietra che risuona fra le pareti, ululi lontani", 3)
+
+
+for part in (steps, lands, hearth, beds):
     if not ONLY or part.__name__ in ONLY:
         part()

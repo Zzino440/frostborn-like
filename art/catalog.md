@@ -129,6 +129,7 @@ Nel gioco ma **senza l'ok dell'utente**. Quando uno è approvato (skill `asset-a
 | Zaini | `items/bags/backpack` | di cuoio, del guardiano, del custode |
 | Risorse e cibo | `items/resources`, `items/consumables` | icone di gelo, pelliccia, rame, acciaio, legno e asse duri, scheggia, argento; cinque piatti |
 | Persone | `ui/portraits` | cinque ritratti (render dei corpi del gioco) |
+| Aria delle terre | `environment/air` | aghi a coppie, punta di ramo, foglia di quercia, filo d'erba secca, cenere (v01, 2026-12-24, da `tools/godot/make_air_meshes.gd`; colori nelle scene `game/world/ambience/airs/`) |
 
 ## Outfit (vestiti)
 

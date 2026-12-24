@@ -71,6 +71,9 @@ metadata/_edit_lock_ = true
 
 [node name="Ambience" type="Node3D" parent="." unique_id=553681330 instance=ExtResource("3")]
 
+[node name="Wind" parent="Ambience" index="2"]
+base_strength = 0.18
+
 [node name="Music" type="Node" parent="." unique_id=1730492215]
 script = ExtResource("music_player")
 tracks = Array[AudioStream]([ExtResource("music_a"), ExtResource("music_b")])
@@ -80,7 +83,9 @@ from_top_chance = 0.5
 [node name="AmbientSound" type="Node" parent="." unique_id=2099607159]
 script = ExtResource("ambience_player")
 bed = ExtResource("amb_bed")
+bed_volume_db = -6.5
 gusts = Array[AudioStream]([ExtResource("amb_gust_01"), ExtResource("amb_gust_02"), ExtResource("amb_gust_03"), ExtResource("amb_gust_04")])
+gust_pause = Vector2(20, 45)
 birds = Array[AudioStream]([ExtResource("amb_bird_01"), ExtResource("amb_bird_02"), ExtResource("amb_bird_03"), ExtResource("amb_bird_04"), ExtResource("amb_bird_05"), ExtResource("amb_bird_06"), ExtResource("amb_bird_07"), ExtResource("amb_bird_08"), ExtResource("amb_bird_09"), ExtResource("amb_bird_10"), ExtResource("amb_bird_11"), ExtResource("amb_bird_12"), ExtResource("amb_bird_13"), ExtResource("amb_bird_14")])
 
 [node name="Props" type="Node3D" parent="." unique_id=1285528390]
@@ -539,3 +544,5 @@ transform = Transform3D(-0.314777, 0.0, -0.859722, 0.0, 0.915536, 0.0, 0.859722,
 
 [node name="PlotBerry1" parent="Props/Pickups" instance=ExtResource("pickup_berry")]
 transform = Transform3D(0.236938, 0.0, 0.870821, 0.0, 0.90248, 0.0, -0.870821, 0.0, 0.236938, 8.882454, 0.154379, -4.509054)
+
+[editable path="Ambience"]

@@ -35,6 +35,7 @@
 [ext_resource type="Script" path="res://game/world/zones/cold/biting_cold.gd" id="cold"]
 [ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_iron_peaks.tscn" id="amb_scene"]
 [ext_resource type="PackedScene" path="res://game/world/zones/iron_peaks/ice_ship.tscn" id="landmark"]
+[ext_resource type="PackedScene" path="res://game/world/ambience/airs/air_frost.tscn" id="air"]
 
 [sub_resource type="Terrain3DMaterial" id="s1"]
 world_background = 1
@@ -61,7 +62,10 @@ fog_end = 44.0
 fog_max = 0.62
 
 [node name="Wind" parent="Ambience" index="2"]
+airborne = ExtResource("air")
+direction_deg = 30.0
 base_strength = 0.5
+dust = Color(1.1, 1.14, 1.18, 0.7)
 
 [node name="Cliffs" parent="." instance=ExtResource("e4")]
 
@@ -130,3 +134,5 @@ fog_color = Color(0.86, 0.91, 0.96, 1)
 
 [node name="SpawnPoint" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 0, 0, 26)
+
+[editable path="Ambience"]

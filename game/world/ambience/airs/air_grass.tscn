@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/world/ambience/airborne.gdshader" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/environment/air/air_grass_model_v01.res" id="m0"]
+
+[sub_resource type="StandardMaterial3D" id="look"]
+cull_mode = 2
+vertex_color_use_as_albedo = true
+roughness = 0.9
+metallic_specular = 0.2
+backlight_enabled = true
+backlight = Color(0.22, 0.2, 0.12, 1)
+
+[sub_resource type="Gradient" id="tints"]
+interpolation_mode = 0
+offsets = PackedFloat32Array(0.0, 0.333, 0.667, 1.0)
+colors = PackedColorArray(0.76, 0.67, 0.42, 1, 0.62, 0.53, 0.32, 1, 0.84, 0.76, 0.52, 1, 0.5, 0.44, 0.28, 1)
+
+[sub_resource type="GradientTexture1D" id="tints_tex"]
+gradient = SubResource("tints")
+width = 64
+
+[sub_resource type="ShaderMaterial" id="way0"]
+shader = ExtResource("1")
+shader_parameter/drift = Vector2(0.5, 8)
+shader_parameter/fall = 0.7
+shader_parameter/flutter = 0.2
+shader_parameter/tumble = 3.5
+shader_parameter/lift = 2.4
+shader_parameter/grip = 0.3
+shader_parameter/few = 0.15
+shader_parameter/size = Vector2(0.24, 0.42)
+shader_parameter/tints = SubResource("tints_tex")
+
+[node name="AirGrass" type="Node3D"]
+
+[node name="Blades" type="GPUParticles3D" parent="."]
+material_override = SubResource("look")
+cast_shadow = 0
+amount = 60
+lifetime = 3600.0
+explosiveness = 1.0
+local_coords = false
+visibility_aabb = AABB(-20, -8, -16, 40, 22, 32)
+process_material = SubResource("way0")
+draw_pass_1 = ExtResource("m0")

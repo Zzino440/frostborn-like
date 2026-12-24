@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://game/world/ambience/wind.gd" id="2"]
 [ext_resource type="PackedScene" path="res://game/world/ambience/wind_particles.tscn" id="3"]
 [ext_resource type="Script" path="res://game/world/ambience/cloud_shadows.gd" id="4"]
+[ext_resource type="PackedScene" path="res://game/world/ambience/airs/air_pine.tscn" id="5"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.42, 0.53, 0.66, 1)
@@ -47,6 +48,7 @@ omni_attenuation = 1.3
 
 [node name="Wind" type="Node" parent="."]
 script = ExtResource("2")
+airborne = ExtResource("5")
 
 [node name="WindParticles" parent="Wind" instance=ExtResource("3")]
 
