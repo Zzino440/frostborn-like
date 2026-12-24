@@ -6,6 +6,6 @@ finitura: finish_model.py 1.7 --no-upright; split_parts.py --rest Body
   --tint -0.45,-0.13,0.39,0.45,0.13,1.66:0.84,0.72,0.58 (pelle da crema a cuoio: con la luce di gioco diventava bianca)
   poi slim_model.py --tex 512
 risultato: 3.068 tris, 1,32 x 1,19 x 1,70 m (largo x fondo x alto), fronte +Z, nodo Body, 3 texture 512 JPEG
-versione alta: art/blender/environment/buildings/tannery/build_tannery_base_model_v01_hires.glb (2k, solo in locale)
+versione alta: art/blender/environment/buildings/tannery/build_tannery_base_model_v01_meshy_retexture.glb (2k, com'esce da Meshy; accanto forma e mappe *_meshy_*; solo in locale)
 scena: game/systems/building/pieces/build_tannery.tscn, Shape0 1,0 x 1,7 x 0,9 m (~75%), Reach 1,32 x 1,7 x 1,2 m
 stato: candidato, DA APPROVARE dall'utente (2026-12-22)

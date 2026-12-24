@@ -2,7 +2,7 @@ DA APPROVARE: candidato del 2026-12-22, fatto in autonomia.
 Origine: concept art/concept/creatures/lord/creature_lord_base_concept_v01.png
 Modello: Meshy via API, 31 crediti col concept: forma low poly a quad 10 (task 01a29b2a-7b09-71d0-872e-f204ad6a6cfe),
   texture PBR 2048 10 (01a29b2b-d32d-7265-9e6d-67b511643c3a), rig bipede con dita 5 (01a29b2e-eca4-73d1-9c23-48052ced3121).
-  I task scadono il 2026-12-25: rig e mappe a 2048 (servono solo per rifare i colori) vanno scaricati prima, in art/blender/.
+  Sorgenti scaricati il 2026-12-24 in art/blender/creatures/lord/ (*_meshy_*: forma, mappe a 2048, rig; solo in locale).
 Finitura, tutta senza crediti:
   1. tools/blender/prep_creature.py --height 2.7 (la texture torna con le normali a facce piatte: qui si lisciano)
   2. tools/glb_textures.py --tex 1024, poi il rig su Meshy
