@@ -32,8 +32,8 @@ static var helped := {}
 @export var big_cap := 0                ## come `slot_cap`, dal focolare 4 (banco e telaio: docs/balance.md → «Stazioni a gioco chiuso»); 0 = non cresce
 @export var output_size := 1            ## caselle d'uscita
 @export var kneel := false               ## roba bassa (orto): il PG si china ad aprirla invece di stare in piedi al piano
-@export var work_sound: AudioStream     ## lavoro mentre la stazione produce, a pannello aperto (null = niente)
-@export var work_beat := Vector2.ZERO   ## pausa a caso tra due colpi di `work_sound` (s)
+@export var work_sounds: Array[AudioStream] = []   ## lavoro mentre la stazione produce, a pannello aperto: uno per attrezzo, a giro (vuoto = niente)
+@export var work_beat := Vector2(1.0, 1.3)   ## secondi a caso fra due colpi dello stesso attrezzo
 
 var material := Inventory.Slot.new()    ## casella di sopra
 var fuel_slot := Inventory.Slot.new()   ## casella di sotto: legna o secondo ingrediente

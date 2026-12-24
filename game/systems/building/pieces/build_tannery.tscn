@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" path="res://game/systems/crafting/crafting_station.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/environment/buildings/tannery/build_tannery_base_model_v01.glb" id="2"]
-[ext_resource type="AudioStream" path="res://game/systems/crafting/craft_work_bench.tres" id="3"]
+[ext_resource type="AudioStream" path="res://game/ui/crafting/craft_work_whittle.tres" id="3"]
+[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="3b"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_res_leather_base.tres" id="r_leather"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_res_leather_strip_base.tres" id="r_strip"]
 [ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="r_script"]
@@ -16,8 +17,8 @@ size = Vector3(1, 1.7, 0.9)
 [node name="Tannery" type="StaticBody3D"]
 script = ExtResource("1")
 station = &"tannery"
-work_sound = ExtResource("3")
-work_beat = Vector2(0.75, 1.05)
+work_sounds = Array[AudioStream]([ExtResource("3"), ExtResource("3b")])
+work_beat = Vector2(0.85, 1.2)
 title = "Conceria"
 recipes = Array[ExtResource("r_script")]([ExtResource("r_leather"), ExtResource("r_strip")])
 metadata/surface = &"wood"

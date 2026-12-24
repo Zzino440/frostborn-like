@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" path="res://game/systems/crafting/crafting_station.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/environment/buildings/workbench/build_workbench_base_model_v01.glb" id="2"]
-[ext_resource type="AudioStream" path="res://game/systems/crafting/craft_work_bench.tres" id="3"]
+[ext_resource type="AudioStream" path="res://game/systems/crafting/craft_work_saw.tres" id="3"]
+[ext_resource type="AudioStream" path="res://game/systems/crafting/craft_work_plane.tres" id="3b"]
 [ext_resource type="Resource" path="res://data/recipes/recipe_res_plank_base.tres" id="r_plank"]
 [ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="r_script"]
 
@@ -16,8 +17,8 @@ size = Vector3(1.3, 0.9, 0.6)
 script = ExtResource("1")
 station = &"workbench"
 big_cap = 40
-work_sound = ExtResource("3")
-work_beat = Vector2(0.75, 1.05)
+work_sounds = Array[AudioStream]([ExtResource("3"), ExtResource("3b")])
+work_beat = Vector2(1.15, 1.45)
 title = "Banco del falegname"
 recipes = Array[ExtResource("r_script")]([ExtResource("r_plank")])
 metadata/surface = &"wood"

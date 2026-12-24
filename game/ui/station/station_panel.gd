@@ -6,7 +6,7 @@ extends Control
 ## stazione torna nello zaino, e nei bauli se lo zaino è pieno (anche Ritira). «Nei bauli», sotto la stazione: quello che c'è nel
 ## magazzino della base e che la stazione prende, da mettere dentro senza passare dallo zaino (Supplies). Le caselle dello zaino che la stazione non accetta sono sbiadite. «Ricette» apre l'elenco da
 ## consultare; quelle che si apriranno a un livello di Fama hanno il lucchetto.
-## Mentre la stazione lavora suona il suo `work_sound` (banco: sega e pialla). Si chiude allontanandosi come il Bottino.
+## Mentre la stazione lavora si sentono i suoi attrezzi (`work_sounds`; banco: sega, poi pialla). Si chiude allontanandosi come il Bottino.
 
 const CLOSE_MARGIN := 0.6              ## metri oltre container_reach prima di chiudersi da solo
 const DOUBLE_TAP := 0.4
@@ -20,6 +20,9 @@ const STORE_PX := 68
 const FADED := 0.4                     ## zaino: oggetti che la stazione non prende
 const GHOST := 0.22                    ## casella vuota: icona di quello che ci va
 const CLOSED := 0.5                    ## elenco: ricetta ancora chiusa
+const STROKES := Vector2i(3, 4)        ## colpi di fila con lo stesso attrezzo…
+const REST := Vector2(6.0, 10.0)       ## …poi secondi di silenzio, di più a ogni giro fino a REST_MOST volte tanto
+const REST_MOST := 3.0
 
 @export var place_sounds: Dictionary[ItemData.Sound, AudioStream] = {}
 @export var reject_sound: AudioStream
@@ -36,6 +39,8 @@ var _ghosts := {}                      ## ItemSlot → TextureRect con l'icona s
 var _selected := -1
 var _selected_at := 0.0
 var _next_beat := 0.0
+var _strokes := 0                      ## colpi che mancano all'attrezzo di adesso
+var _turns := 0                        ## giri fatti da quando il pannello è aperto
 var _was_visible := false
 
 
@@ -218,13 +223,24 @@ func _process(delta: float) -> void:
 	var working := station.is_working()
 	%Progress.value = station.progress()
 	%TimeLeft.text = _time((1.0 - station.progress()) * station.work_time()) if working else "–"
-	if working and station.work_sound:
+	if working and not station.work_sounds.is_empty():
 		_next_beat -= delta
 		if _next_beat <= 0.0:
-			%WorkSound.stream = station.work_sound
-			%WorkSound.play()
-			var beat := station.work_beat if station.work_beat != Vector2.ZERO else Vector2(0.8, 1.1)
-			_next_beat = randf_range(beat.x, beat.y)
+			_work_beat()
+
+
+## Il lavoro che si sente: pochi colpi calmi di un attrezzo, silenzio, poi l'altro. Un colpo ogni 0,9 s a caso fra sega e pialla, senza
+## mai smettere, stancava subito: le assi durano minuti.
+func _work_beat() -> void:
+	if _strokes == 0:
+		_strokes = randi_range(STROKES.x, STROKES.y)
+		%WorkSound.stream = station.work_sounds[_turns % station.work_sounds.size()]
+		_turns += 1
+	%WorkSound.play()
+	_strokes -= 1
+	_next_beat = randf_range(station.work_beat.x, station.work_beat.y)
+	if _strokes == 0:
+		_next_beat += randf_range(REST.x, REST.y) * minf(1.0 + 0.4 * (_turns - 1), REST_MOST)
 
 
 func _refresh() -> void:
@@ -370,6 +386,9 @@ func _add_icon(row: Container, item: ItemData, quantity: int) -> void:
 
 func _on_visibility_changed() -> void:
 	set_process(visible)
+	_next_beat = 0.8                       # dopo il suono d'apertura
+	_strokes = 0
+	_turns = 0
 	if not visible:
 		%RecipeList.hide()
 		if station and is_instance_valid(station) and station.changed.is_connected(_refresh):
