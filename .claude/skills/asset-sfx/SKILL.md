@@ -37,6 +37,7 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 - Il clip parte già allineato: ritardo in Godot 0.
 
 - Suoni a strati (versi, magie, porte che macinano) e famiglie intere: `tools/audio/sound_kit.py`, usato dagli script `build_*_sounds.py` del 2026-12-22. Una registrazione si indica col numero di Freesound (`rec("732443", inizio, durata, semitoni)`), la scarica da solo se la pagina dice CC0, e scrive `LICENSE.txt` e i randomizer. `AUDIO_SRC=<cartella> python3 tools/audio/build_draugr_sounds.py idle` rifà solo un gruppo.
+- **Feste e premi** (2026-12-24, `build_feast_sounds.py`): uno strumento diverso per evento, non gli stessi ingredienti mescolati; per vedere se si somigliano troppo, confronta lo spettro medio di ogni coppia (0,69 di media quelli bocciati, ~0,4 i nuovi). Una sorgente CC0 che non è più sul disco si può riprendere da una musica del progetto dove suona da sola: la nota ripetuta si allinea (correlazione sull'attacco) e si fa la media delle copie, così il sottofondo sparisce; poi si allungano le sue armoniche. Accordi senza la terza (re la re) non stonano sopra nessuna delle nostre musiche.
 - Montato senza ascolto (di notte, l'utente non c'è): si dichiara «da ascoltare» nello script e nella licenza, e si preparano due alternative dei suoni più caratteristici fuori dal progetto.
 
 ## 6. Esportare e collegare

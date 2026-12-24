@@ -349,6 +349,8 @@ def licence(folder: Path, script: str, extra="", file="LICENSE.txt"):
             if sid.isdigit():
                 d = json.loads((SRC / sid / "info.json").read_text())
                 block.append(f'  "{d["title"]}" di {d["user"]} - https://freesound.org/s/{sid}/')
+            elif sid.startswith("«"):               # già detto per intero da chi lo usa (pacchetti, note riprese da una musica)
+                block.append(f"  {sid}")
             else:
                 block.append(f"  assets/{sid} (già nel progetto, licenza nel suo LICENSE.txt)")
     lines += [line for block in blocks.values() for line in block]

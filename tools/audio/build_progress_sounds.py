@@ -1,9 +1,10 @@
-"""Suoni del progresso e dell'interfaccia: livello, rune, ricette, sigilli, focolare, re caduto, monete, pagine.
+"""Suoni del progresso e dell'interfaccia: focolare, re caduto, titolo, monete, pagine.
+Livello, rune, scoperte, obiettivi e sigilli dal 2026-12-24 stanno in build_feast_sounds.py, ognuno col suo strumento.
 
 Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_progress_sounds.py
 Uscita: assets/third_party/freesound/progress/ e randomizer in game/ui/sounds/.
 Tutto in RE, come la musica dei tumuli e del titolo: corno vichingo (704440, RE4), corno di bosco (373269, RE3), voce di gola
-e ciotole accordati lì. Più è grande il momento, più è basso e lungo; i suoni che tornano spesso sono corti e piano.
+e ciotole accordati lì. Più è grande il momento, più è basso e lungo.
 """
 from sound_kit import *
 
@@ -25,29 +26,11 @@ mellow = lambda d, st=0.0, i=0.08, o=0.6: fade(rec(373269, 0.05, d, st, af="lowp
 low = lambda d, st=-3.0, i=0.08, o=0.6: fade(rec(374271, 0.05, d, st, af="lowpass=f=1500"), i, o)                 # tuba: RE3 a -3, LA2 a -8, RE2 a -15
 drum = lambda st=-2.0, d=1.6: fade(rec(373935, 0.0, d, st), 0.001, d * 0.6)
 skin = lambda st=0.0, d=1.4: fade(rec(345636, 0.0, d, st), 0.001, d * 0.6)                                       # tamburo a cornice
-wood = lambda i=0, st=-3.0: fade(rec(545557, (3.06, 5.53, 0.63)[i % 3], 0.3, st), 0.001, 0.15)
 bowl = lambda d=2.0, st=-1.0: fade(rec(616335, 0.0, d, st), 0.004, d * 0.7)                                       # RE3 a -1
-tick = lambda i, st=-2.0: fade(rec(841053, (0.22, 0.70, 1.17, 1.64, 2.10, 3.04)[i % 6], 0.22, st), 0.001, 0.12)
-shine = lambda d=1.2, st=-12.0: fade(rec(879797, 0.0, d, st), 0.15, d * 0.6)
 glow = lambda d, st=1.07, i=0.3, o=0.8, a=2.0: fade(rec(732443, a, d, st, af="highpass=f=60"), i, o)              # voce di gola, RE2
 paper = lambda a, d, st=-1.0: fade(rec(753282, a, d, st), 0.01, 0.1)
 
-p = [(L(wood(0)), 0.0, -2), (L(skin(2)), 0.0, 0), (L(wood(1)), 0.18, -3), (L(skin(2)), 0.18, -2), (L(drum(-2)), 0.38, 2), (L(wood(2)), 0.38, -4),
-     (L(mellow(1.75)), 0.38, 0), (L(horn(1.5, -5, 0.1)), 0.38, -4), (L(horn(1.15, 0, 0.12)), 0.72, -5), (L(glow(1.6, 1.07, 0.2, 0.8)), 0.38, -9), (L(bowl(1.5, 11)), 0.74, -14)]
-out("level_up", 0, fade(room(place(p, 2.2), "sala", -11)[:int(2.44 * SR)], 0.0, 0.4), -17.5, "due colpi di legno e pelle, corno basso che si apre in quinta: ricompensa, 2,4 s", tail=38, end=0.8)
-
-p = [(L(tick(i)), t, g) for i, t, g in ((0, 0.0, 0), (1, 0.24, -1), (2, 0.50, 0), (5, 0.80, 2))] + [(L(fade(rec(668606, 9.8, 0.5, 0), 0.01, 0.2)), 0.82, -8), (L(bowl(1.8, 11)), 0.92, -5),
-     (L(glow(1.3, 1.07, 0.2, 0.7)), 0.86, -7), (L(shine(1.3, -11)), 0.92, -9)]
-out("rune_carve", 0, room(place(p, 2.2, 0.8), "pietra", -12), -19.5, "quattro colpi di scalpello, poi la runa si accende", tail=38)
-p = [(L(tick(3, -1)), 0.0, -4), (L(bowl(1.0, 11)), 0.03, 0), (L(glow(0.8, 1.07, 0.1, 0.5)), 0.03, -9)]
-out("rune_ready", 0, room(place(p, 1.1), "pietra", -13), -22, "c'è una runa da incidere: un tocco di scalpello e una nota", tail=38)
-p = [(L(wood(1)), 0.0, 0), (L(skin(3, 0.9)), 0.0, 0), (L(mellow(0.9, 0, 0.05, 0.5)), 0.10, -2), (L(horn(0.7, -5, 0.06, 0.4)), 0.22, -7)]
-out("goal_done", 0, room(place(p, 1.2), "pietra", -12), -20, "traguardo raggiunto: legno e una nota di corno corta", tail=38, end=0.4)
-p = [(L(paper(0.95, 0.5)), 0.0, 0), (L(wood(2, -1)), 0.36, -2), (L(fade(rec(536551, 0.0, 0.8, -10), 0.002, 0.5)), 0.40, -2)]
-out("recipe_new", 0, room(place(p, 1.0), "pietra", -15), -21, "pergamena che si apre, un tocco di legno e una nota", tail=38, end=0.42)
 coin = lambda s, a, d, st: fade(rec(s, a, d, st, af="lowpass=f=11000"), 0.002, 0.15)
-p = [(L(coin(684169, 0.02, 0.33, -7)), 0.0, 0), (L(wood(0, -5)), 0.0, -3), (L(drum(-5, 1.4)), 0.02, 0), (L(bowl(1.5, 4)), 0.05, -8), (L(low(1.2, -3, 0.05, 0.7)), 0.08, -5)]
-out("seal_get", 0, room(place(p, 1.6, 0.8), "pietra", -11), -18.5, "un sigillo in mano: metallo antico che pesa, corno grave", tail=36, end=0.5)
 p = [(L(fade(rec(683179, 0.0, 1.6, -3), 0.05, 0.8)), 0.0, 0), (L(fade(rec(563138, 1.0, 2.2, -3), 0.3, 1.2)), 0.05, -3), (L(drum(-4, 1.8)), 0.12, 2), (L(low(2.2, -15, 0.12, 1.0)), 0.12, 1),
      (L(mellow(2.2, 0, 0.15, 1.0)), 0.14, -2), (L(horn(1.9, -5, 0.2, 0.9)), 0.45, -6), (L(fade(own("third_party/freesound/forge/forge_fire_loop.ogg", 9.0, 2.0), 0.6, 1.0)), 0.8, -11)]
 out("hearth_raise", 0, room(place(p, 3.3, 1.7), "sala", -12), -17, "il focolare che sale: vampa, tamburo, corno grave", tail=32)
