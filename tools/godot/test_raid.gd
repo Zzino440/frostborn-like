@@ -145,9 +145,26 @@ func _leaving() -> void:
 	_check(_raid.lets_leave(), "fuori dall'assalto si esce e basta")
 	_raid.start(_raid.levels()[0])
 	_check(not _raid.lets_leave(), "in mezzo all'assalto prima si chiede")
-	_raid.call_off()
+	var edge: Node = _main.map.get_node("MapEdge")
+	var bar: Control = get_first_node_in_group(&"raid_bar")
+	var back := _player.global_position
+	_player.global_position = Vector3(edge.exit_at - 3.0, back.y, 0)
+	await _frames(5)
+	_player.global_position.x = edge.exit_at + 0.5
+	Input.action_press("move_right")
+	await _frames(20)
+	Input.action_release("move_right")
+	await _frames(60)
+	_check(bar.ask.visible and _main._world_map == null and not edge.veil.visible, "camminando nella nebbia: la domanda, e non si esce")
+	bar.ask.confirmed.emit()
 	await _frames(3)
 	_check(not _raid.is_running() and _raid.won.is_empty() and _raid.horn.use.active, "andarsene lo chiude senza premio")
+	bar.ask.hide()
+	await _frames(60)
+	_check(_main._world_map != null, "«Vado via»: si esce, senza doverci riprovare")
+	_main._on_world_map_back()
+	_player.global_position = back
+	await _frames(5)
 
 
 func _winning() -> void:

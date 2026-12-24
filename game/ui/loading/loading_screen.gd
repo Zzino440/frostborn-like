@@ -24,7 +24,7 @@ const TIPS := {
 	"Tieni premuto Attacco per colpire di continuo il bersaglio agganciato.": 1,
 	"Quando a terra si accende un segno sta arrivando un colpo: togliti di lì.": 1,
 	"Rami e sassi a terra si raccolgono a mano: danno Legno e Pietra.": 1,
-	"Entra nella nebbia ai bordi e fermati: si apre la mappa del mondo.": 1,
+	"Cammina nella nebbia ai bordi: si apre la mappa del mondo.": 1,
 	"Se cadi, il sacco con le tue cose resta dov'eri: torna a riprenderlo.": 1,
 	"Vestiti e arma in mano restano con te anche quando cadi.": 1,
 	"La vita non torna da sola: mangia o medicati, e parti con qualche scorta.": 1,

@@ -120,7 +120,7 @@ rich_odds = PackedFloat32Array(1, 0.6, 0.6, 0.2)
 [node name="MapEdge" parent="." instance=ExtResource("e48")]
 fog_start = 32.0
 fog_full = 38.0
-exit_at = 35.0
+exit_at = 33.0
 reach = 72.0
 fog_color = Color(0.68, 0.71, 0.75, 1)
 

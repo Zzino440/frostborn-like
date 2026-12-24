@@ -86,10 +86,11 @@ func enter(player: Node3D) -> void:
 		(player.get(&"visual") as Node3D).rotation.y = atan2(p.x, p.z)
 
 
-## Rientro dalla mappa del mondo con «Torna»: dove era uscito, riportato 5 m dentro l'uscita (fuori dall'area che fa uscire).
+## Rientro dalla mappa del mondo con «Torna»: dove era uscito, riportato 3 m dentro l'uscita e girato verso la mappa.
 func enter_from_edge(player: Node3D) -> void:
 	var p := player.global_position
-	var inside: float = $MapEdge.exit_at - 5.0
+	(player.get(&"visual") as Node3D).rotation.y = atan2(p.x, p.z)
+	var inside: float = $MapEdge.exit_at - 3.0
 	var far := maxf(absf(p.x), absf(p.z))
 	if far > inside:
 		p.x *= inside / far

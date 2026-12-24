@@ -239,31 +239,43 @@ func _full_bag() -> void:
 	rock.free()
 
 
-## 4, 5, 6. Fascia d'uscita: da morto non si esce, un nemico non prende il posto del PG, i pannelli si chiudono.
+## 4, 6. Nella nebbia: camminandoci dentro si esce, lungo il bordo no; da morto non si esce, i pannelli si chiudono.
 func _exit_band() -> void:
 	_bag([AXE])
 	var edge: Node = _main.map.get_node("MapEdge")
-	var out: float = edge.exit_at + 1.0
-	_main.map.get_node("FirstWolves").bring_back()   # partita nuova: arrivano solo alla prima arma
-	var wolf: CharacterBody3D = _main.map.get_node("Enemies/Wolf1")
-	_place(_main.map.spawn_point.global_position)
-	wolf.global_position = _ground(Vector3(out, 0, 3))
-	await _frames(5)
-	_check(edge._inside == null, "5. un lupo nella fascia d'uscita non conta")
-	wolf.global_position = _ground(Vector3(20, 0, 20))
+	var out: float = edge.fog_full - 1.0
+	_place(Vector3(edge.exit_at + 0.5, 0, 0))
+	await _frames(60)
+	_check(_main._world_map == null, "4. fermo appena dentro la nebbia non si esce")
+	await _run_to("move_down", 60)
+	_check(_player.global_position.z > 2.0 and _main._world_map == null and edge._gone == 0.0, "4. di corsa lungo il bordo non si esce")
+	Input.action_press("move_right")
+	await _frames(20)
+	_check(edge._gone > 0.2 and edge.veil.visible and _main._world_map == null, "4. andando in fuori la foschia si chiude (%.2f)" % edge._gone)
+	Input.action_release("move_right")
+	await _run_to("move_left", 30)
+	_check(edge._gone == 0.0 and not edge.veil.visible, "4. voltandosi si riapre")
+	_place(Vector3(edge.exit_at - 1.0, 0, 0))
+	await _run_to("move_right", 75)
+	_check(_main._world_map != null and _player.global_position.x < edge.fog_full - 0.5, "4. camminando nella nebbia si esce, senza arrivare in fondo (%.1f m)" % _player.global_position.x)
+	await _frames(90)
+	_check(not edge.veil.visible, "4. la nebbia è passata: la mappa del mondo si vede")
+	_main._world_map.go_back()
+	_main._world_map.go_back()
+	await _frames(30)
+	var facing: Vector3 = _player.visual.global_basis * Vector3.FORWARD
+	_check(_main._world_map == null and _player.global_position.x < edge.exit_at - 2.0 and facing.x < -0.9, "4. «Torna»: dentro dal bordo, girato verso la mappa")
+	await _frames(90)
+	_check(not edge.veil.visible and _main._world_map == null, "4. e ci resta")
+
 	_place(Vector3(out, 0, 0))
-	await _frames(5)
-	wolf.global_position = _ground(Vector3(out, 0, 3))
-	await _frames(5)
-	_check(edge._inside == _player, "5. entrato dopo il PG non prende il suo posto")
-	wolf.global_position = _ground(Vector3(20, 0, 20))
 	_hud._toggle(_hud._inventory, true)
 	await _frames(2)
 	_check(root.disable_3d, "6. zaino aperto: 3D fermo")
-	await _frames(40)
+	await _frames(50)
 	_check(_main._world_map == null and _hud._inventory.visible, "6. con lo zaino aperto non si esce")
 	_hud.close_panels()
-	await _frames(40)
+	await _frames(50)
 	_check(_main._world_map != null and not root.disable_3d, "6. chiuso lo zaino si esce, 3D acceso")
 	_main._on_world_map_back()
 	await _frames(10)
@@ -276,10 +288,10 @@ func _exit_band() -> void:
 	await _frames(10)
 
 	_place(Vector3(out, 0, 0))
-	await _frames(3)
+	await _frames(20)
 	_player.health.damage(100000.0)
 	await _frames(100)
-	_check(_main._world_map == null, "4. morto nella fascia d'uscita: la mappa del mondo non si apre")
+	_check(_main._world_map == null and not edge.veil.visible, "4. morto nella nebbia: la mappa del mondo non si apre, la foschia se ne va")
 	await _frames(100)
 	_check(not _player.dead and _main._world_map == null and _hud.visible, "4. rinato nella base")
 	_leave_death()
@@ -298,21 +310,22 @@ func _exit_band() -> void:
 func _container_at_the_edge() -> void:
 	_bag([AXE])
 	var edge: Node = _main.map.get_node("MapEdge")
-	var body := _container(Vector3(edge.exit_at - 0.4, 0, 0), {WOOD: 1})
-	for still in [8, 25]:   # fotogrammi da fermo prima di toccare il pulsante: si esce a 30
-		_place(Vector3(edge.exit_at - 6.0, 0, 0))
+	var deep: float = edge.fog_full - 1.5   # dove si esce anche da fermi
+	var body := _container(Vector3(deep - 1.1, 0, 0), {WOOD: 1})
+	for still in [8, 25]:   # fotogrammi da fermo prima di toccare il pulsante: si esce a 42
+		_place(Vector3(deep - 8.0, 0, 0))
 		await _frames(4)
-		_place(Vector3(edge.exit_at + 0.7, 0, 0))
+		_place(Vector3(deep, 0, 0))
 		await _frames(still)
 		await _press(&"gathering")
 		await _frames(75)
 		_check(_hud._loot.visible and _main._world_map == null, "16. fermo %d ms al bordo, poi il pulsante: si apre il cadavere" % (still * 1000 / 60))
 		_hud.close_panels()
-		await _frames(40)
+		await _frames(50)
 		_check(_main._world_map != null and not root.disable_3d, "16. chiuso il cadavere si esce")
 		_main._on_world_map_back()
 		await _frames(3)
-	_place(Vector3(edge.exit_at - 1.5, 0, 0))
+	_place(Vector3(deep - 2.2, 0, 0))
 	await _until_free()
 	await _frames(4)
 	_check(_player.container != null, "16. il cadavere è a portata")
@@ -546,6 +559,7 @@ func _back_button() -> void:
 	_check(_main._world_map == world, "12. in viaggio: niente")
 	world.get_node("%Back").show()
 	await _back()
+	await _frames(30)   # la nebbia si chiude prima di tornare
 	_check(_main._world_map == null and _hud.visible, "12. poi «Torna»")
 	await _frames(10)
 
@@ -884,6 +898,13 @@ func _press(button: StringName) -> void:
 	_player.set(button, true)
 	await _frames(2)
 	_player.set(button, false)
+
+
+## Il joystick tenuto da una parte per qualche fotogramma.
+func _run_to(way: StringName, frames: int) -> void:
+	Input.action_press(way)
+	await _frames(frames)
+	Input.action_release(way)
 
 
 func _touch(at: Vector2, down: bool, finger := 0) -> void:

@@ -221,30 +221,22 @@ func _load_place(where: PlaceData) -> void:
 	if not map.persistent:   # zone: 5 s senza danni appena entrati (lo scudo parte quando il PG si muove, dopo il caricamento)
 		_player.shield()
 	map.exit_reached.connect(_on_exit_reached)
+	var raid := map.get_node_or_null(^"Raid")
+	if raid:
+		map.get_node(^"MapEdge").may_leave = raid.lets_leave   # nel mezzo di un assalto prima si chiede
 	$Hud.show_map(map)
 	SaveGame.save_position = map.persistent   # posizione salvata solo nella base
 	SaveGame.place = where.resource_path
 
 
-## Nella nebbia: la segnalazione arriva da un'area di fisica, il cambio si fa dopo.
+## La segnalazione arriva a metà di un passo di fisica (la nebbia, la scala di un tumulo): il cambio si fa dopo.
 func _on_exit_reached() -> void:
-	var raid := map.get_node_or_null(^"Raid")
-	if not _world_map and (not raid or raid.lets_leave()):   # nel mezzo di un assalto prima si chiede
-		_open_world_map.call_deferred()
+	_open_world_map.call_deferred()
 
 
 func _open_world_map() -> void:
-	var p := _player.global_position
-	# Rientrando nella fisica (Torna, Entra) l'area d'uscita può segnalare il PG anche se ormai è dentro: conta dov'è.
-	# Un tumulo non ha nebbia ai bordi: se dice che si esce, si esce. Morto non esce: sta per rinascere nella base.
-	var edge := map.get_node_or_null(^"MapEdge")
-	if _world_map or _player.dead or (edge and maxf(absf(p.x), absf(p.z)) < edge.exit_at - 2.0):
-		return
-	# Fermo al bordo ma a metà di un gesto (un cadavere da aprire, un colpo) o con un pannello davanti non sta uscendo: il
-	# bordo lo richiama ogni mezzo secondo finché resta lì.
-	if edge and (not _player.is_free() or get_viewport().disable_3d):
-		return
-	_show_world_map(false)
+	if not _world_map and not _player.dead:   # morto non esce: sta per rinascere nella base
+		_show_world_map(false)
 
 
 ## `resumed`: al riavvio dopo una chiusura in zona, con la modale del luogo già aperta.
@@ -258,17 +250,25 @@ func _show_world_map(resumed: bool) -> void:
 	_world_map.current = place
 	_world_map.power = _player.power()
 	_world_map.resumed = resumed
-	_world_map.back_requested.connect(_on_world_map_back)
+	var edge := map.get_node_or_null(^"MapEdge") as MapEdge   # sotto terra non c'è
+	_world_map.back_requested.connect(func() -> void:
+		if edge:
+			await edge.veil.cover()
+		_on_world_map_back(), CONNECT_ONE_SHOT)
 	_world_map.place_entered.connect(func(where: PlaceData) -> void:
 		await $LoadingScreen.raise(where)
 		_on_place_entered(where), CONNECT_ONE_SHOT)           # un secondo «Entra» mentre si carica non conta
 	$World.add_child(_world_map)
+	if edge:
+		edge.veil.pass_over()
 
 
-## «Torna»: di nuovo nella mappa lasciata, un passo dentro dal bordo.
+## «Torna»: di nuovo nella mappa lasciata, un passo dentro dal bordo, e la nebbia si ritira.
 func _on_world_map_back() -> void:
 	_close_world_map()
-	map.enter_from_edge(_player)   # prima di riaccendere: dove era uscito l'area d'uscita scatterebbe di nuovo
+	map.enter_from_edge(_player)
+	if map.has_node(^"MapEdge"):
+		map.get_node(^"MapEdge").veil.draw_back()
 	if not map.persistent:
 		_player.shield()
 	_set_playing(true)

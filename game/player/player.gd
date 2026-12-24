@@ -69,7 +69,7 @@ const WEAR_WARNING := 0.2              ## sotto questa quota attrezzi e armi avv
 const GATHER_WALK := 6.0               ## tenendo premuto Raccogli va da solo al prossimo nodo uguale entro tanti metri (0 = mai)
 const GATHER_DANGER := 10.0            ## con un nemico che dà la caccia o colpisce entro tanti metri non ci va
 const GATHER_STUCK := 0.5              ## secondi senza avvicinarsi al nodo: rinuncia
-const EDGE_MARGIN := 4.0               ## metri dentro l'uscita della mappa oltre i quali non va da solo a raccogliere
+const EDGE_MARGIN := 2.0               ## metri dentro l'uscita della mappa oltre i quali non va da solo a raccogliere
 const FULL_NOTICE := 3.0               ## secondi tra un avviso «Zaino pieno» e l'altro, tenendo premuto Raccogli
 const FULL_BLOW := Vector2i(14, 26)    ## colpo pieno: uno ogni tanti alberi (o giacimenti) ancora intatti…
 const FULL_BLOW_GOLD := Vector2i(4, 8) ## …e con l'oro dell'impresa di quell'attrezzo

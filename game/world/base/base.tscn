@@ -317,7 +317,7 @@ transform = Transform3D(-0.989926, -0.045659, -0.218689, -0.049748, 1.01351, 0.0
 script = ExtResource("7_picri")
 fog_start = 28.0
 fog_full = 34.0
-exit_at = 31.0
+exit_at = 29.0
 reach = 70.0
 
 [node name="SpawnPoint" type="Marker3D" parent="." unique_id=1183971291]

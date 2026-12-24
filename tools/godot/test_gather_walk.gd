@@ -185,7 +185,7 @@ func _by_a_container() -> void:
 func _edge() -> void:
 	var edge: Node3D = _main.map.get_node("MapEdge")
 	var x: float = edge.exit_at - 9.0
-	var branches := await _lay(BRANCH, [Vector3(0.9, 0, 0), Vector3(4.5, 0, 0), Vector3(6.5, 0, 0)], true, Vector3(x, 0, 0))
+	var branches := await _lay(BRANCH, [Vector3(0.9, 0, 0), Vector3(4.5, 0, 0), Vector3(8.0, 0, 0)], true, Vector3(x, 0, 0))
 	_player.gathering = true
 	var farthest := 0.0
 	for i in 400:

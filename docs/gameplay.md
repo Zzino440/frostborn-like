@@ -172,7 +172,7 @@ I versi da fermo hanno già il loro turno in tutta la mappa ([world.md](world.md
 - **Si ferma** con joystick, pulsante lasciato, zaino pieno, attrezzo troppo debole, un nemico che dà la caccia, colpisce o marcia entro 10 m, mezzo secondo senza avvicinarsi. Dopo serve una pressione nuova.
 - **Nella base** niente ricresce: collega solo quello che si prende a mano, e un secondo albero o una seconda roccia non si toccano mai senza un'altra pressione, nemmeno se sono già a portata.
 - **Anche nelle zone** la stessa pressione non passa da sola a un altro genere di albero o roccia (dal pino al masso accanto), né apre contenitori o stazioni. Rami e sassi già a portata si prendono comunque, senza cambiare quello che cerca.
-- Mai verso l'uscita: lascia stare i nodi a meno di 4 m dal punto in cui si esce dalla mappa.
+- Mai verso l'uscita: lascia stare i nodi a meno di 2 m dal punto in cui si esce dalla mappa.
 - Codice: `Player._gather_dir` (come `_chase_dir`), distanza in `GATHER_WALK` (0 = spento). Prova: `test_gather_walk.gd`.
 
 **Anello di raccolta** (2026-12-18, richiesta dell'utente): attorno al nodo a portata del pulsante contestuale (albero, giacimento, ramo, sasso) un anello crema `#ece4d2` come la mano del pulsante Raccogli, tenue senza l'attrezzo giusto; misura presa dalla collisione (`TargetRing.diameter_around`), piegato sul terreno come quello del bersaglio (`Player._gather_ring`).

@@ -89,6 +89,12 @@ func _drift(time: float) -> void:
 	t.tween_callback(_drift.bind(randf_range(8.0, 18.0)))
 
 
+## Una raffica adesso (entrando nella nebbia ai bordi), se non ne sta già passando una.
+func blow() -> void:
+	if _gust and not _gust.playing:
+		_play_gust()
+
+
 func _play_gust() -> void:
 	_last_gust = _pick(gusts.size(), _last_gust, _gust_bag)
 	_gust.stream = gusts[_last_gust]

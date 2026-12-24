@@ -1,19 +1,28 @@
 class_name MapEdge
 extends Node3D
-## Bordo quadrato di una mappa, centrato sull'origine: nebbia che si infittisce verso l'esterno,
-## un'area che segnala l'uscita e un muro invisibile oltre, finché non c'è la mappa del mondo.
-## Tutto si costruisce all'avvio dai valori qui sotto (distanze dal centro, in metri).
+## Bordo quadrato di una mappa, centrato sull'origine: nebbia che si infittisce verso l'esterno e un muro invisibile in fondo.
+## Camminandoci dentro verso fuori la foschia si chiude sullo schermo (`veil`) e si esce; voltandosi si riapre
+## (docs/world.md → «Uscita dalla nebbia»). Tutto si costruisce all'avvio dai valori qui sotto (distanze dal centro, in metri).
 
 signal exit_reached(body: Node3D)
 
+const LEAVE_TIME := 0.7            ## s andando in fuori (o fermi dove è fitta) prima di uscire
+const BACK_TIME := 0.35            ## s perché la foschia si riapra
+const OUTWARD := 0.35              ## quota della corsa verso fuori sotto la quale si sta andando lungo il bordo
+
 @export var fog_start := 44.0
 @export var fog_full := 54.0
-@export var exit_at := 50.0          ## oltre questa distanza, fermandosi, si esce dalla mappa
-@export var stop_time := 0.5         ## quanto stare fermi nella fascia d'uscita prima di uscire (passarci correndo non basta)
+@export var exit_at := 45.0          ## oltre questa distanza andando in fuori si esce: un metro dentro la nebbia
 @export var reach := 90.0            ## fin dove arrivano gli strati di nebbia
 @export var layer_heights: Array[float] = [0.4, 4.8]   ## 2 strati: da 5 a 2 quasi uguale a vista, −1,8 ms sul telefono al bordo (docs/optimization.md)
 @export var fog_color := Color(0.8, 0.83, 0.86)   ## di ogni terra il suo: la luce resta quella unica
 @export var shader: Shader = preload("res://game/world/map_edge/fog_edge.gdshader")
+
+var veil: FogVeil
+var may_leave := func() -> bool: return true   ## chi carica la mappa può trattenere il PG (un assalto: prima si chiede)
+var _gone := 0.0                    ## 0 = è qui, 1 = la foschia si è chiusa, si esce
+var _held := false                  ## stava uscendo e lo si è trattenuto: appena può, esce anche da fermo
+var _from := Vector2.UP             ## da che lato dello schermo arriva la foschia
 
 
 func _ready() -> void:
@@ -31,10 +40,9 @@ func _ready() -> void:
 		mat.set_shader_parameter("layer_alpha", 0.65)
 		mat.set_shader_parameter("drift", 0.014 * (1.0 + h * 0.2))
 		_add_strips(h, mat)
-	var area: Area3D = _add_ring(Area3D.new(), exit_at, 6.0)
-	area.body_entered.connect(_on_body_entered)
-	area.body_exited.connect(_on_body_exited)
 	_add_ring(StaticBody3D.new(), fog_full, 2.0)
+	veil = FogVeil.new(fog_color, noise)
+	add_child(veil)
 
 
 ## Quattro strisce piane che coprono la fascia [fog_start, reach] senza sovrapporsi agli angoli.
@@ -72,29 +80,45 @@ func _add_ring(body: CollisionObject3D, distance: float, thickness: float) -> Co
 	return body
 
 
-var _inside: CharacterBody3D   ## il PG, quando sta nella fascia d'uscita
-var _still := 0.0              ## da quanto ci sta fermo
+## Il PG sta uscendo: oltre `exit_at`, va in fuori o sta fermo dove la nebbia è fitta. Correre lungo il bordo, un gesto (un
+## cadavere da aprire, un colpo), un pulsante tenuto o un pannello davanti no.
+func _is_leaving(player: CharacterBody3D) -> bool:
+	var p := player.global_position
+	var far := maxf(absf(p.x), absf(p.z))
+	if far < exit_at:
+		_held = false
+		return false
+	if not player.is_free() or player.attacking or player.gathering or get_viewport().disable_3d:
+		return false
+	var run := Vector3(player.velocity.x, 0.0, player.velocity.z)
+	if run.length() > 0.3 and run.normalized().dot(_outward(p)) < OUTWARD:
+		_held = false
+		return false
+	if run.length() <= 0.3 and not _held and far < (exit_at + fog_full) * 0.5:
+		return false
+	if not may_leave.call():
+		_held = true
+		return false
+	return true
 
 
-func _on_body_entered(body: Node3D) -> void:
-	if body.is_in_group(&"player"):   # un lupo che lo insegue fin qui prenderebbe il suo posto
-		_inside = body
-		_still = 0.0
+static func _outward(p: Vector3) -> Vector3:
+	return Vector3(signf(p.x), 0.0, 0.0) if absf(p.x) > absf(p.z) else Vector3(0.0, 0.0, signf(p.z))
 
 
-func _on_body_exited(body: Node3D) -> void:
-	if body == _inside:
-		_inside = null
-
-
-## Si esce solo fermandosi nella fascia d'uscita (anche contro il muro in fondo), non passandoci.
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(_inside):
+	var player := get_tree().get_first_node_in_group(&"player") as CharacterBody3D
+	var leaving := player != null and _is_leaving(player)
+	if not leaving and _gone <= 0.0:
 		return
-	if Vector2(_inside.velocity.x, _inside.velocity.z).length() > 0.3:
-		_still = 0.0
-		return
-	_still += delta
-	if _still >= stop_time:
-		_still = 0.0
-		exit_reached.emit(_inside)
+	if _gone <= 0.0 and get_parent().has_node(^"AmbientSound"):
+		(get_parent().get_node(^"AmbientSound") as AmbiencePlayer).blow()
+	_gone = move_toward(_gone, 1.0 if leaving else 0.0, delta / (LEAVE_TIME if leaving else BACK_TIME))
+	if leaving:
+		var camera := get_viewport().get_camera_3d()
+		_from = (camera.unproject_position(player.global_position + _outward(player.global_position))
+				- camera.unproject_position(player.global_position)).normalized()
+	veil.close(_gone, _from)
+	if _gone >= 1.0:
+		_gone = 0.0
+		exit_reached.emit(player)
