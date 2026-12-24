@@ -135,6 +135,51 @@ func _run() -> void:
 	_check(not dialog.visible and not panel._selecting, "riaperto pulito")
 	_check(inv.get_item_count(WOOD) == 13, "nulla distrutto chiudendo")
 
+	# 7. Rovistando: le stesse cose dal pannello del Bottino, solo per lo zaino
+	hud._toggle(panel, false)
+	inv.clear()
+	inv.add_item(WOOD, 13)
+	inv.add_item(STONE, 5)
+	inv.add_item(AXE, 1)
+	var chest: Node3D = load("res://data/build/build_chest_wood.tres").scene.instantiate()
+	_main.map.add_child(chest)
+	chest.global_position = _player.global_position
+	var loot: Node = chest.get_node("Loot")
+	loot.keep = false                                 # come un cadavere: niente Deposita
+	loot.inventory.add_item(WOOD, 4)
+	var bin: Control = _main.get_node("Hud/Root/LootPanel")
+	var ask: Control = bin.get_node("%DestroyDialog")
+	hud._open_loot(loot)
+	await _frames(2)
+	_check(bin.get_node("%Trash").disabled, "Bottino: niente scelto, cestino spento")
+	bin._tap(0)
+	_check(bin.get_node("%Trash").disabled, "Bottino: scelta una cosa del cadavere, cestino spento")
+	bin._tap(bin.BAG)
+	bin.get_node("%Trash").pressed.emit()
+	_check(ask.visible and ask.get_node("%Amount").max_value == 13, "Bottino: cestino, conferma della pila dello zaino")
+	ask.get_node("%Amount").value = 3
+	ask.get_node("%Confirm").pressed.emit()
+	_check(inv.get_item_count(WOOD) == 10 and loot.inventory.get_item_count(WOOD) == 4, "Bottino: distrutti 3 dello zaino, il cadavere resta com'era")
+	_check(bin._trash_can_drop(Vector2.ZERO, bin.BAG) and not bin._trash_can_drop(Vector2.ZERO, 0), "Bottino: sul cestino solo le cose dello zaino")
+	bin.get_node("%Select").button_pressed = true
+	bin._tap(0)                                       # del cadavere: non si spunta
+	bin._tap(bin.BAG + 1)
+	bin._tap(bin.BAG + 2)
+	_check(bin.get_node("%SelectDestroy").text == "Distruggi (2)" and not bin.get_node("%Trash").visible and bin._bag[0].drag_index == -1, "Bottino: selezione, due scelti")
+	bin.get_node("%SelectDestroy").pressed.emit()
+	_check(ask.visible and hud.close_top_panel() and not ask.visible and bin.visible, "Bottino: Esc chiude prima la conferma")
+	bin.get_node("%SelectDestroy").pressed.emit()
+	ask.get_node("%Confirm").pressed.emit()
+	_check(inv.get_item_count(STONE) == 0 and inv.get_item_count(AXE) == 0 and inv.get_item_count(WOOD) == 10 and not bin._selecting, "Bottino: distrutti insieme, selezione spenta")
+	bin.get_node("%Select").button_pressed = true
+	bin._tap(bin.BAG)
+	bin.get_node("%SelectDestroy").pressed.emit()
+	bin.hide()
+	hud._open_loot(loot)
+	await _frames(2)
+	_check(not ask.visible and not bin._selecting and inv.get_item_count(WOOD) == 10, "Bottino: riaperto pulito, nulla distrutto")
+	bin.hide()
+
 	print("DESTROY ok" if _fails == 0 else "DESTROY: %d errori" % _fails)
 	quit(1 if _fails else 0)
 

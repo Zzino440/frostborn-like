@@ -11,6 +11,9 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_select_base_icon_v01.svg" id="icon_select"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_trash_base_icon_v01.svg" id="icon_trash"]
+[ext_resource type="PackedScene" path="res://game/ui/inventory/destroy_dialog.tscn" id="destroy_dialog"]
 
 [sub_resource type="StyleBoxLine" id="bronze_line"]
 color = Color(0.788, 0.671, 0.455, 0.35)
@@ -115,6 +118,20 @@ layout_mode = 2
 theme_type_variation = &"DimLabel"
 horizontal_alignment = 2
 
+[node name="Select" type="Button" parent="Panel/Content/Body/Bag/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+tooltip_text = "Scegli più oggetti da distruggere"
+focus_mode = 0
+theme_type_variation = &"ChoiceButton"
+theme_override_constants/h_separation = 8
+theme_override_constants/icon_max_width = 20
+toggle_mode = true
+text = "Seleziona"
+icon = ExtResource("icon_select")
+script = ExtResource("roomy")
+
 [node name="SortBag" type="Button" parent="Panel/Content/Body/Bag/Head"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 44)
@@ -137,8 +154,6 @@ size_flags_vertical = 3
 mouse_filter = 2
 
 [node name="PutRow" type="HBoxContainer" parent="Panel/Content/Body/Bag"]
-unique_name_in_owner = true
-visible = false
 layout_mode = 2
 theme_override_constants/separation = 10
 
@@ -161,6 +176,51 @@ size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 text = "Deposita tutto"
+script = ExtResource("roomy")
+
+[node name="Trash" type="Button" parent="Panel/Content/Body/Bag/PutRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+tooltip_text = "Distruggi (o trascina qui un oggetto dello Zaino)"
+focus_mode = 0
+theme_override_constants/icon_max_width = 24
+icon = ExtResource("icon_trash")
+icon_alignment = 1
+script = ExtResource("roomy")
+
+[node name="TrashHint" type="Panel" parent="Panel/Content/Body/Bag/PutRow/Trash"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"SlotDropTarget"
+
+[node name="SelectCancel" type="Button" parent="Panel/Content/Body/Bag/PutRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Annulla"
+script = ExtResource("roomy")
+
+[node name="SelectDestroy" type="Button" parent="Panel/Content/Body/Bag/PutRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"DangerButton"
+text = "Distruggi"
 script = ExtResource("roomy")
 
 [node name="Separator" type="VSeparator" parent="Panel/Content/Body"]
@@ -258,6 +318,11 @@ text = "Chiudi"
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
+
+[node name="DestroyDialog" parent="." instance=ExtResource("destroy_dialog")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 
 [node name="OpenSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

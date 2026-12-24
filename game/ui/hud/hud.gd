@@ -40,7 +40,7 @@ var _frozen: TextureRect   ## foto del mondo sotto i pannelli a tutto schermo (_
 @onready var _screens: Array[Control] = _with_new_panels([_inventory, _crafting, _settings, _loot, _station])
 @onready var _panels: Array[Control] = _screens + ([_build, _cheat] as Array[Control])
 ## Finestre dentro un pannello: conferma di distruzione, elenco delle ricette.
-@onready var _dialogs: Array[Control] = [_inventory.get_node(^"%DestroyDialog"), _station.get_node(^"%RecipeList"), %QuickSlots.picker, %HeroPanel.get_node(^"%AskForget"), $Root/AskLeaveFire]
+@onready var _dialogs: Array[Control] = [_inventory.get_node(^"%DestroyDialog"), _loot.get_node(^"%DestroyDialog"), _station.get_node(^"%RecipeList"), %QuickSlots.picker, %HeroPanel.get_node(^"%AskForget"), $Root/AskLeaveFire]
 @onready var _quick: Array[ItemSlot] = %QuickSlots.slots
 
 

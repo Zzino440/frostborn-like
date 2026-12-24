@@ -7,6 +7,8 @@ extends Control
 ## Baule della base (`LootContainer.keep`, artboard «Baule – kit D»): 20 caselle a 5 colonne, anche lo zaino si tocca
 ## (doppio tocco o trascinare sul baule = deposita), «Deposita uguali» (solo quello che nel baule c'è già) e «Deposita tutto»,
 ## «Ordina» per tutti e due; vuoto non chiude; il coperchio si apre e chiude col pannello (`open_lid` del corpo).
+## Le cose dello zaino si distruggono anche da qui, come nello Zaino (docs/ui.md → «Distruggere oggetti nello Zaino»): cestino
+## (tocco o trascinamento) e «Seleziona», con la stessa conferma. Quelle del contenitore no.
 ## La freccia su una casella = più Forza di quello che si porta (ItemSlot.show_better).
 ## Il sacco di una morte (DeathSack) può avere più caselle: griglia più fitta.
 ## Trascinare su una casella precisa (docs/ui.md → «Caselle a posto libero»): l'oggetto va lì, nello stesso lato
@@ -16,6 +18,7 @@ extends Control
 const CLOSE_MARGIN := 0.6              ## metri oltre container_reach prima di chiudersi da solo
 const DOUBLE_TAP := 0.4                ## secondi entro cui il secondo tocco sulla stessa casella la prende
 const BAG := 1000                      ## indici delle caselle dello zaino (tocco e trascinamento): BAG + i
+const VIBRATE_MS := 20                 ## vibrazione breve quando si distrugge (come lo Zaino)
 const MAX_SLOTS := 20                  ## caselle del contenitore più grande (baule); un sacco più pieno aggiunge le sue
 
 ## Suono di posa per famiglia di oggetto (come lo Zaino); zaino pieno = rifiuto.
@@ -29,6 +32,10 @@ var _selected_at := 0.0
 var _bag: Array[ItemSlot] = []
 var _slots: Array[ItemSlot] = []
 var _was_visible := false
+var _selecting := false                ## selezione multipla: i tocchi sullo zaino spuntano, il contenitore si spegne
+var _checked: Dictionary[int, bool] = {}   ## caselle dello zaino spuntate
+var _destroying: Array[int] = []       ## quelle in conferma
+var _swallow_tap := false              ## la pressione lunga ha aperto la scheda: il rilascio non è un tocco
 
 
 func _ready() -> void:
@@ -43,6 +50,12 @@ func _ready() -> void:
 		if _valid():
 			_loot.sort()
 			_play(place_sounds.get(ItemData.Sound.CLOTH)))
+	%Select.toggled.connect(_set_selecting)
+	%SelectCancel.pressed.connect(_set_selecting.bind(false))
+	%SelectDestroy.pressed.connect(func() -> void: _ask_destroy(_checked.keys()))
+	%Trash.pressed.connect(func() -> void: _ask_destroy([_selected - BAG]))
+	%Trash.set_drag_forwarding(Callable(), _trash_can_drop, _trash_drop)
+	%DestroyDialog.confirmed.connect(_on_destroy_confirmed)
 	visibility_changed.connect(_on_visibility_changed)
 	visibility_changed.connect(_play_open_close, CONNECT_DEFERRED)
 	_add_loot_slots(MAX_SLOTS)
@@ -83,6 +96,8 @@ func _set_loot(loot: LootContainer) -> void:
 			_loot.get_parent().open_lid(false)
 	_loot = loot
 	_selected = -1
+	_set_selecting(false)
+	%DestroyDialog.hide()
 	var chest := loot != null and loot.keep
 	if loot:
 		loot.changed.connect(_refresh)
@@ -109,7 +124,7 @@ func _set_loot(loot: LootContainer) -> void:
 	%LootGrid.add_theme_constant_override(&"v_separation", 8 if chest or full else 14)
 	for slot in _slots:
 		slot.custom_minimum_size = Vector2(side, side)
-	%PutRow.visible = chest
+	%Trash.size_flags_horizontal = SIZE_SHRINK_END | (0 if chest else SIZE_EXPAND)   # senza Deposita sta in fondo a destra
 	%SortLoot.visible = chest
 	%ChestHint.visible = chest
 	%Hint.text = "" if chest else "Tocca due volte o trascina nello Zaino"
@@ -137,6 +152,15 @@ func _put(index: int) -> void:
 
 ## Primo tocco: seleziona; secondo tocco sulla stessa casella entro DOUBLE_TAP: la sposta dall'altra parte.
 func _tap(index: int) -> void:
+	if _swallow_tap:
+		_swallow_tap = false
+		return
+	if _selecting:
+		if index >= BAG and _bag_item(index - BAG):
+			if not _checked.erase(index - BAG):
+				_checked[index - BAG] = true
+			_refresh()
+		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if index == _selected and now - _selected_at <= DOUBLE_TAP:
 		_selected = -1
@@ -148,6 +172,62 @@ func _tap(index: int) -> void:
 		_selected = index
 		_selected_at = now
 	_refresh()
+
+
+func _bag_item(index: int) -> ItemData:
+	return _player.inventory.slots[index].item if index >= 0 and index < _player.inventory.slots.size() else null
+
+
+## Selezione multipla accesa o spenta («Seleziona», Annulla): accesa non si trascina e non si prende.
+func _set_selecting(on: bool) -> void:
+	_selecting = on
+	_checked.clear()
+	%Select.set_pressed_no_signal(on)
+	for i in _bag.size():
+		_bag[i].drag_index = -1 if on else BAG + i
+	for i in _slots.size():
+		_slots[i].drag_index = -1 if on else i
+	%LootGrid.modulate = Color(0.45, 0.45, 0.45) if on else Color.WHITE
+	_refresh()
+
+
+## Apre la conferma per le caselle dello zaino date (quelle vuote si saltano).
+func _ask_destroy(indices: Array) -> void:
+	_destroying.assign(indices.filter(func(i: int) -> bool: return _bag_item(i) != null))
+	_destroying.sort()
+	if not _destroying.is_empty():
+		%DestroyDialog.ask(_destroying.map(func(i: int) -> Inventory.Slot: return _player.inventory.slots[i]))
+
+
+func _on_destroy_confirmed(quantity: int) -> void:
+	var amounts: Dictionary[int, int] = {}
+	for i in _destroying:
+		amounts[i] = quantity if _destroying.size() == 1 else _player.inventory.slots[i].quantity
+	_destroying.clear()
+	_set_selecting(false)
+	_player.inventory.remove_at(amounts)
+	_play(reject_sound)
+	Haptics.buzz(VIBRATE_MS)
+
+
+func _trash_can_drop(_at: Vector2, data: Variant) -> bool:
+	return data is int and data >= BAG and not _selecting
+
+
+func _trash_drop(_at: Vector2, data: Variant) -> void:
+	_selected = data
+	_refresh()
+	_ask_destroy([data - BAG])
+
+
+## Mentre si trascina una casella dello zaino il cestino si accende.
+func _notification(what: int) -> void:
+	if not is_node_ready():
+		return
+	if what == NOTIFICATION_DRAG_BEGIN:
+		%TrashHint.visible = _trash_can_drop(Vector2.ZERO, get_viewport().gui_get_drag_data())
+	elif what == NOTIFICATION_DRAG_END:
+		%TrashHint.visible = false
 
 
 func _can_drop_on_bag(_at: Vector2, data: Variant) -> bool:
@@ -265,7 +345,10 @@ func _refresh() -> void:
 	var slots: Array = _player.inventory.slots
 	_add_bag_slots()
 	for i in _bag.size():
-		_bag[i].show_item(slots[i].item, slots[i].quantity, BAG + i == _selected and slots[i].item != null, slots[i].condition())
+		var ticked: bool = _checked.has(i) and slots[i].item != null
+		_bag[i].show_item(slots[i].item, slots[i].quantity, ticked if _selecting else BAG + i == _selected and slots[i].item != null, slots[i].condition())
+		_bag[i].show_tick(int(ticked) if _selecting and slots[i].item else -1)
+		_bag[i].modulate.a = 0.45 if _selecting and not slots[i].item else 1.0
 		_bag[i].show_better(ItemTooltip.is_better(slots[i].item))
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	var loot_slots: Array = _loot.inventory.slots if _valid() else []
@@ -274,12 +357,29 @@ func _refresh() -> void:
 		_slots[i].visible = i < (loot_slots.size() if _valid() else LootContainer.SIZE)
 		_slots[i].show_item(slot.item if slot else null, slot.quantity if slot else 0, i == _selected and slot != null and slot.item != null, slot.condition() if slot else 1.0)
 		_slots[i].show_better(ItemTooltip.is_better(slot.item if slot else null))
-	%TakeAll.disabled = not _valid() or _loot.is_empty()
+	%TakeAll.disabled = not _valid() or _loot.is_empty() or _selecting
+	_show_actions()
 	if _valid() and _loot.keep:
 		var used: int = loot_slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0)
 		%Hint.text = "%d / %d slot" % [used, loot_slots.size()]
 		%PutAll.disabled = slots.all(func(s: Inventory.Slot) -> bool: return s.is_empty())
 		%PutSame.disabled = not slots.any(func(s: Inventory.Slot) -> bool: return s.item and s.item.max_stack > 1 and _loot.inventory.has_item(s.item))
+
+
+## Sotto lo zaino: Deposita (baule) e cestino, o in selezione Annulla e Distruggi (N).
+func _show_actions() -> void:
+	var chest: bool = _valid() and _loot.keep
+	var count := _checked.keys().filter(func(i: int) -> bool: return _bag_item(i) != null).size()
+	%PutSame.visible = chest and not _selecting
+	%PutAll.visible = chest and not _selecting
+	%Trash.visible = not _selecting
+	%Trash.disabled = _bag_item(_selected - BAG) == null
+	%SelectCancel.visible = _selecting
+	%SelectDestroy.visible = _selecting
+	%SelectDestroy.disabled = count == 0
+	%SelectDestroy.text = "Distruggi (%d)" % count if count else "Distruggi"
+	%SortBag.visible = not _selecting
+	%SortLoot.disabled = _selecting
 
 
 func _on_visibility_changed() -> void:
@@ -311,6 +411,8 @@ func _add_bag_slots() -> void:
 	for i in range(_bag.size(), count):
 		var slot := ItemSlot.new()
 		slot.pressed.connect(_tap.bind(BAG + i))
+		slot.long_pressed.connect(func() -> void: _swallow_tap = true)
+		slot.button_up.connect(func() -> void: if _swallow_tap: set_deferred(&"_swallow_tap", false))
 		slot.drag_index = BAG + i
 		slot.item_dropped.connect(_drop_on_bag_slot.bind(i))
 		%BagGrid.add_child(slot)
