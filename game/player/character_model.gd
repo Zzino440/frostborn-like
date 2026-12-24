@@ -53,6 +53,8 @@ var _tree: AnimationTree
 var _held: Node3D
 var _off_hand: Node3D
 var _fading := false                   ## colpo interrotto che sta sfumando: non conta più come colpo in corso
+var _step: ActionData                  ## il gesto che sta suonando: uno della catena di _action
+var _blend: PoseBlend                  ## raccorda i gesti che si interrompono a vicenda
 var _chain_input := 0                  ## quale delle due copie della clip del colpo sta suonando
 var _speed := 0.0
 var _shown_speed := 0.0                ## quella della posa: insegue _speed
@@ -73,6 +75,7 @@ const CHAIN_XFADE := 0.2
 ## `link` = un altro colpo della catena del gesto scelto (ActionData.then; null = il primo).
 func strike(from := 0.0, link: ActionData = null) -> void:
 	if not is_striking():
+		_join()
 		_fading = false
 		_load_strike(link if link else _action, from)
 		_tree["parameters/strike/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
@@ -82,6 +85,25 @@ func strike(from := 0.0, link: ActionData = null) -> void:
 func stop_strike() -> void:
 	_fading = true
 	_tree["parameters/strike/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT
+
+
+## Il gesto è finito e chi l'ha fatto è già libero, ma da fermo la posa resta ancora un attimo prima di sfumare (ActionData.linger).
+func ease_off() -> void:
+	_fading = true
+	var mine := _step
+	var left := mine.linger
+	while left > 0.0 and _speed < SLOW_WALK:
+		await get_tree().process_frame
+		left -= get_process_delta_time()
+		if not _fading or _step != mine:
+			return                     # nel frattempo è partito altro
+	stop_strike()
+
+
+## Un gesto sta ancora sfumando e ne parte un altro: niente scatto.
+func _join() -> void:
+	if _tree["parameters/strike/active"]:
+		_blend.catch_pose()
 
 
 ## Colpi di fila (player.gd → _strike_loop): a colpo in corso fa ripartire la clip, o quella del prossimo colpo della catena
@@ -96,6 +118,7 @@ func chain_strike(from: float, link: ActionData = null) -> void:
 ## Mette nella copia di turno la clip di `step`, dal secondo `from`. La partenza a metà clip usa la timeline personalizzata del
 ## nodo: un TimeSeek farebbe chiudere il OneShot.
 func _load_strike(step: ActionData, from: float) -> void:
+	_step = step
 	var strike_node := _strike_node()
 	strike_node.fadein_time = step.fade_in
 	strike_node.fadeout_time = step.fade_out
@@ -149,6 +172,7 @@ func is_striking() -> bool:
 func set_action(action: ActionData) -> void:
 	if action == _action:
 		return
+	_join()
 	for step in _action.strikes() if _action else [] as Array[ActionData]:
 		_filter_strike(step, false)
 	_action = action
@@ -228,6 +252,8 @@ func _ready() -> void:
 		_tint(_attach(appearance.beard), appearance.hair_color)
 	_tint(model.find_children("*", "MeshInstance3D", true, false), appearance.skin_color, "char_skin")
 
+	_blend = PoseBlend.new()
+	skeleton.add_child(_blend)
 	hand_r = BoneAttachment3D.new()
 	hand_r.name = "HandR"
 	hand_r.bone_name = body.hand_bone

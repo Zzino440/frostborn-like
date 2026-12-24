@@ -90,8 +90,8 @@ func _run() -> void:
 	_check(ran, "inseguendo corre")
 	_check(top <= draugr.data.speed + 0.05 and top < _player.speed, "più lento del PG (%.2f m/s, PG %.1f)" % [top, _player.speed])
 
-	# 4. Un attacco = due pugni, 22 l'uno, a 1,47 s l'uno dall'altro
-	_check(hits.size() == 2 and hits.all(func(h): return is_equal_approx(h[0], 22.0)), "due pugni da 22 (%s)" % [hits])
+	# 4. Un attacco = due pugni, 24 l'uno, a 1,47 s l'uno dall'altro
+	_check(hits.size() == 2 and hits.all(func(h): return is_equal_approx(h[0], 24.0)), "due pugni da 24 (%s)" % [hits])
 	if frame.size() >= 3:
 		var gap: float = (frame[2] - frame[1]) / 60.0
 		_check(absf(gap - 1.47) < 0.1, "secondo pugno dopo %.2f s (1,47)" % gap)

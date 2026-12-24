@@ -377,7 +377,7 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 - **Giacche v02** (`refit_coats.py`): le v01 riadattate, stesse texture. Le v01 restano: le v02 si ricavano da lì.
 - **Hallbera, Ingunn e Yrsa** usano `char_body_base_male_v09_profile.tres`: sul v10 il viso diventava maschile.
 - **Movimento**: `CharacterModel._show_move` smorza il cambio di passo e piega il corpo nelle curve; chi guida l'AnimationTree a mano (strumenti) lo chiama dopo `set_move_speed`. Con un oggetto a una mano il braccio destro dondola meno (`HELD_STILL`).
-- **Dopo aver cambiato il fermo si ricuociono**: arco (`bow_clip.gd`), nemici (`bake_enemy_clips.gd`), gesti (`bake_gestures.gd`, poi si ripristina `galdr_cast.tres` se cambia solo il rumore numerico), trasporto in spalla, piccone e accetta.
+- **Dopo aver cambiato il fermo si ricuociono**: arco (`bow_clip.gd`), nemici (`bake_enemy_clips.gd`), boccone (`bake_gestures.gd`), urli (`bake_all.gd -- urli`), trasporto in spalla, piccone e accetta.
 - **Confronti prima/dopo**: `tools/godot/action_sheet.gd` (tutti i gesti, punti d'impatto entro 2 cm), `wear_sheet.gd` (outfit, abitanti, nemici), `locomotion_sheet.gd`.
 - **Difetti noti**: `TODO.md` → «Corpo v10, seguito».
 

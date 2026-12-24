@@ -39,6 +39,7 @@ func _run() -> void:
 		await process_frame
 	await _frames(10)
 	_start_at = _player.global_position
+	get_first_node_in_group(&"base_plot").decor.clear()      # i manichini sono arredi della base
 	for foe in get_nodes_in_group(&"targets"):
 		foe.queue_free()
 	await _frames(3)

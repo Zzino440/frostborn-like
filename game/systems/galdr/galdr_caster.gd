@@ -7,7 +7,8 @@ extends Node
 signal sung(song: GaldrData)           ## l'urlo è uscito: la ricarica parte adesso
 signal refilled                        ## tutti pronti in un colpo solo, o finito un caricamento: il pulsante si rilegge
 
-const CAST: ActionData = preload("res://data/actions/action_galdr_cast.tres")   ## ogni parola dura il suo `impact_time`
+const CAST: ActionData = preload("res://data/actions/action_galdr_cast.tres")   ## il gesto, uno per parola (`then`), sempre più grande; ogni parola dura il suo `impact_time`
+const OPENS := 0.24                    ## secondo dei gesti in cui le braccia si aprono: un urlo lasciato a metà parola esce da lì
 const CAST_SOUND := preload("res://game/systems/galdr/sounds/song_cast.tres")
 const LINE_AT := 2.35                  ## metri da terra della riga delle parole, sopra la testa
 const LINE_IN := 24.0                  ## punti di cui la riga, messa di lato, torna sopra la testa
@@ -140,7 +141,7 @@ func _goes_on(song: GaldrData) -> bool:
 	return _held
 
 
-## Comincia la prossima parola: compare sopra la testa dopo le altre, il petto spinge, il fiato è più basso e più forte.
+## Comincia la prossima parola: compare sopra la testa dopo le altre, il gesto si fa più grande, il fiato più basso e più forte.
 func _say(song: GaldrData) -> void:
 	_breath = 0.0
 	if said == 0:
@@ -151,12 +152,7 @@ func _say(song: GaldrData) -> void:
 		_make_room()
 		_player.add_child(_line)
 	else:
-		_player.model.chain_strike(CAST.chain_from)
-		# Il braccio è già in alto: a far vedere la parola nuova è il corpo, che prende fiato e si butta avanti.
-		var push: Tween = _player.model.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		push.tween_property(_player.model, ^"rotation:x", deg_to_rad(5.0), 0.1)
-		push.tween_property(_player.model, ^"rotation:x", deg_to_rad(-9.0), 0.12)
-		push.tween_property(_player.model, ^"rotation:x", 0.0, 0.14)
+		_player.model.chain_strike(0.0, CAST.links()[said])
 	_line.text = _words(song, said + 1)
 	_line.create_tween().tween_property(_line, ^"pixel_size", SongStone.VERSE_PIXEL, 0.16).from(SongStone.VERSE_PIXEL * 1.35) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -194,6 +190,8 @@ func _release(song: GaldrData, aim: Variant) -> void:
 	var target: Health = aim if is_instance_valid(aim) and aim.is_alive() else target_for(song)
 	if song.aim_range > 0.0 and not target:
 		return
+	if _breath < OPENS:                # lasciato mentre raccoglieva il fiato per un'altra parola
+		_player.model.chain_strike(OPENS, CAST.links()[said - 1])
 	_total[song.id] = _player.runes.recharge(song.recharge * GaldrEffect.RECHARGE[said - 1])
 	_left[song.id] = _total[song.id]
 	_shouts += 1

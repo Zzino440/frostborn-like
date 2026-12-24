@@ -1,7 +1,7 @@
 extends SceneTree
 ## Scrive le pose vere del PG (matrici osso × bind del corpo) per ogni gesto del gioco: le legge posetest.py.
 const CLIPS := "res://assets/third_party/human_pack"
-const OWN := ["dodge_roll", "sit_idle", "eat_bite", "galdr_cast", "bow_shot", "axe_chop", "pickaxe_strike", "spear_thrust"]
+const OWN := ["dodge_roll", "sit_idle", "eat_bite", "bow_shot", "axe_chop", "pickaxe_strike", "spear_thrust"]
 
 func _init() -> void:
 	_run.call_deferred()

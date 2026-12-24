@@ -89,6 +89,8 @@ func _script_args(bake: Dictionary) -> Array:
 			return [bake.uscita] + bake.sorgenti
 		"bake_attack_clip.gd":
 			return [bake.uscita, bake.arma] + bake.sorgenti
+		"bake_shouts.gd":
+			return [bake.profilo] + bake.sorgenti + bake.uscite
 		"bake_pickup.gd":
 			return [bake.uscita, str(bake.durata_s)] + (["sinistra"] if bake.get("sinistra", false) else [])
 	push_error("Script senza argomenti noti: " + bake.script)

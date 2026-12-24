@@ -515,7 +515,7 @@ func play_action(action: ActionData, on_impact: Callable, bare := false, walking
 		await get_tree().create_timer(RECOVER).timeout
 		if mine != _swing:
 			return false
-		model.stop_strike()                   # la posa sfuma mentre si è già liberi: attack rimette il gesto dell'arma
+		model.ease_off()                      # la posa sfuma mentre si è già liberi: attack rimette il gesto dell'arma
 	while model.is_striking():
 		await get_tree().process_frame
 	if bare:

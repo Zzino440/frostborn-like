@@ -19,6 +19,7 @@ extends Resource
 @export var chain_at := 0.0
 @export var fade_in := 0.25            ## dissolvenza dalla locomozione al gesto, secondi
 @export var fade_out := 0.23           ## dissolvenza dal gesto alla locomozione, secondi
+@export var linger := 0.0             ## gesti fatti camminando: da fermi, secondi in cui la posa resta prima di sfumare (si è già liberi)
 ## Peso del colpo, 0–1: quanto spinge chi lo prende e quanto scuote la camera (lancia leggera, ascia a due mani piena).
 @export_range(0.0, 1.0) var weight := 0.0
 ## Fruscio dell'arma nell'aria (null = niente; gli attrezzi non ce l'hanno) e secondo della clip in cui parte: il suono ha il

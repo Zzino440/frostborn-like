@@ -377,7 +377,7 @@ func _early() -> void:
 	await _clear([foe])
 
 
-## Le parole stanno dalla parte opposta al bersaglio, mai sul suo nome e la sua vita; dalla seconda in poi il corpo si butta avanti.
+## Le parole stanno dalla parte opposta al bersaglio, mai sul suo nome e la sua vita; ogni parola ha il suo gesto, sempre più grande.
 func _beside() -> void:
 	_progress.kings.assign(TWO_KINGS)
 	var bar: Control = _main.get_node("Hud/Root/TargetBar")
@@ -386,11 +386,11 @@ func _beside() -> void:
 		var foe := await _foe("draugr", camera.global_basis.x * 1.5 * side, false)
 		_player.set_enemy_target(foe.health, true)
 		_hold(&"galdr_shout", 65)
-		var lean := [0.0, 0.0, 0.0]
+		var steps := [null, null, null]
 		for i in 62:
 			await _frames(1)
 			if _player.galdr.spoken() >= 0.0:
-				lean[_player.galdr.said] = minf(lean[_player.galdr.said], _player.model.rotation.x)
+				steps[_player.galdr.said] = _player.model._step
 		var line: Label3D = _player.galdr._line
 		line.billboard = BaseMaterial3D.BILLBOARD_DISABLED   # girata verso la camera la sua misura è un cubo
 		await process_frame
@@ -399,7 +399,7 @@ func _beside() -> void:
 		var words := Rect2(camera.unproject_position(line.global_position) + Vector2(box.position.x, -box.end.y) * points, Vector2(box.size.x, box.size.y) * points)
 		_check(words.size.x > 200.0 and bar.visible and not words.intersects(bar.get_global_rect()),
 				"bersaglio a %s: le tre parole non gli coprono la vita (%s, %s)" % ["destra" if side > 0.0 else "sinistra", words, bar.get_global_rect()])
-		_check(lean[0] == 0.0 and lean[1] < -0.1 and lean[2] < -0.1, "  il corpo spinge alla seconda e alla terza (%s)" % [lean])
+		_check(steps == load("res://data/actions/action_galdr_cast.tres").links(), "  ogni parola ha il suo gesto (%s)" % [steps.map(func(step: Resource) -> String: return step.clip.resource_path.get_file() if step else "nessuno")])
 		_player.dodge()
 		await _frames(30)
 		_check(_player.model.rotation.x == 0.0, "  schivando torna dritto")
@@ -605,6 +605,7 @@ func _start() -> void:
 		await process_frame
 	await _frames(10)
 	_start_at = _player.global_position
+	get_first_node_in_group(&"base_plot").decor.clear()      # i manichini sono arredi della base
 	for foe in get_nodes_in_group(&"targets"):      # manichini e lupi della base: qui contano solo i nemici messi dalla prova
 		foe.queue_free()
 	await _frames(3)

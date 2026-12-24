@@ -42,6 +42,7 @@ func _run() -> void:
 	var player: CharacterBody3D = main.get_node("Player")
 	while player.process_mode == Node.PROCESS_MODE_DISABLED:
 		await process_frame
+	get_first_node_in_group(&"base_plot").decor.clear()      # i manichini sono arredi della base
 	for body in get_nodes_in_group(&"targets"):
 		body.free()
 	for node in main.map.find_children("*", "StaticBody3D", true, false):

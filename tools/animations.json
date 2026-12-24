@@ -45,6 +45,7 @@
 		"res://playground/sandbox/anim_candidates/work/humanpack_opening_begin.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Open/HumanM@Opening01 - Begin.fbx"},
 		"res://playground/sandbox/anim_candidates/work/humanpack_opening_loop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Open/HumanM@Opening01 - Loop.fbx"},
 		"res://playground/sandbox/anim_candidates/work/humanpack_opening_stop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Open/HumanM@Opening01 - Stop.fbx"},
+		"res://playground/sandbox/anim_candidates/shout/humanpack_angry01.glb": {"zip": "Human Basic Motions.zip", "fbx": "Animations/Male/Social/Emotions/HumanM@Angry01.fbx", "scheletro": "Rig", "fps": 25},
 		"res://playground/sandbox/anim_candidates/work/humanpack_gathering01.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Work/Gathering/HumanM@Gathering01.fbx", "nota": "in piedi, mani avanti a 1,1-1,35 m, destra poi sinistra; Gathering02 (accovacciato) e 03 (in ginocchio) scartati per le stazioni il 2026-12-18"}
 	},
 	"cotture": [
@@ -162,6 +163,15 @@
 			"sorgenti": ["combat/humanpack_death01.glb"],
 			"dipende_dal_corpo": "no",
 			"note": "BodyProfile.death: resta sull'ultimo fotogramma finché CharacterModel.set_dead(false)"
+		},
+		{
+			"nome": "urli",
+			"script": "bake_shouts.gd",
+			"profilo": "res://assets/characters/human/body/char_body_base_male_profile.tres",
+			"uscite": ["res://assets/third_party/human_pack/shout_word1.tres", "res://assets/third_party/human_pack/shout_word2.tres", "res://assets/third_party/human_pack/shout_word3.tres"],
+			"sorgenti": ["shout/humanpack_angry01.glb"],
+			"dipende_dal_corpo": "clip",
+			"note": "un gesto per parola, dal ruggito Angry01: ampiezze e tempi in cima allo script, si parte dal fermo del corpo; data/actions/action_galdr_cast.tres e _2, _3 (impact_time 0,38 = le braccia aperte)"
 		},
 		{
 			"nome": "colpo_spada",
