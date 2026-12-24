@@ -4,7 +4,7 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/enemies/bow_draw_02.ogg" id="2"]
 
 [resource]
-playback_mode = 1
+playback_mode = 0
 random_pitch = 1.06
 random_volume_offset_db = 1.0
 streams_count = 2
