@@ -48,7 +48,7 @@ func turn() -> void:
 	_turning = true
 	shown = (shown + 1) % 3
 	BarrowKit.sound(self, BarrowKit.RING, global_position)
-	BarrowKit.dust(self, global_position + Vector3.UP * 0.1, Vector3(0.5, 0.05, 0.5), 10)
+	BarrowKit.dust(global_position + Vector3.UP * 0.1, Vector3(0.5, 0.05, 0.5), 10)
 	var tween := create_tween()
 	tween.tween_property(_model, ^"rotation:y", _model.rotation.y - deg_to_rad(120.0), TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tween.finished

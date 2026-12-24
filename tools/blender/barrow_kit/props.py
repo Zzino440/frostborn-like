@@ -294,13 +294,18 @@ def hunter():
     skull(p, (0, 0, 0.12), 0.2, 1.0)
     p.done()
 
-    p = Piece("pelt", 0.5, atlas=True)                      # pelle stesa a terra, le zampe aperte
-    half = [(-1.2, 0.05), (-1.12, 0.13), (-0.98, 0.2), (-0.86, 0.3), (-0.74, 0.86), (-0.6, 0.94), (-0.46, 0.52), (0.0, 0.5), (0.4, 0.56), (0.56, 1.0), (0.74, 0.94), (0.78, 0.42), (0.94, 0.24), (1.1, 0.26), (1.24, 0.1)]
+    p = Piece("pelt", 0.5, atlas=True)                      # pelle stesa a terra: corpo largo, zampe corte e tozze (se sporgono pare una stella), i due lati mai uguali, sopra le lastre
+    half = [(-1.16, 0.12), (-1.08, 0.22), (-0.96, 0.27), (-0.88, 0.44), (-0.82, 0.7), (-0.7, 0.82), (-0.54, 0.84), (-0.4, 0.74), (-0.3, 0.64), (-0.1, 0.59), (0.12, 0.6), (0.34, 0.63), (0.5, 0.71), (0.62, 0.84), (0.78, 0.87), (0.9, 0.78), (0.98, 0.5), (1.04, 0.2), (1.16, 0.09), (1.3, 0.05)]
     rows = []
     for y, w in half:
-        paw = 0.1 if w > 0.8 else 0.0
-        rows.append([Vector((w * (i / 6 * 2 - 1) + 0.015 * math.sin(y * 9 + i), y + paw * abs(i / 6 * 2 - 1) ** 3 * (1 if y > 0 else -1), (0.05 if 0 < i < 6 else 0.004) + 0.022 * math.sin(y * 5 + i * 1.7) * (0 < i < 6))) for i in range(7)])
-    p.grid(rows, lambda c, n: (0.75 if c.z < 0.01 else 1.0, 0.9, 0.0), mat="fur", plan=(2.1, 4.2))
+        paw = 0.05 * max(w - 0.6, 0.0) / 0.25 * (1 if y > 0 else -1)
+        row = []
+        for i in range(7):
+            t = i / 6 * 2 - 1
+            reach = w * (1.0 + 0.06 * math.sin(y * 6.5 + (2.4 if t > 0 else 0.0)) + 0.03 * math.sin(y * 15 + (4 if t > 0 else -4)))
+            row.append(Vector((reach * t, y + paw * abs(t) ** 3, 0.036 if i in (0, 6) else 0.06 + 0.02 * math.sin(y * 5 + i * 1.7))))
+        rows.append(row)
+    p.grid(rows, lambda c, n: (0.8 if c.z < 0.045 else 1.0, 0.9, 0.0), mat="fur", plan=(2.1, 4.2))
     p.done(1.2, shade=0.4)
 
     p = Piece("roots_floor", 0.5, atlas=True)               # radici che entrano dal muro (y = 0) e corrono sul pavimento
@@ -419,12 +424,12 @@ def frost():
         spike(p, (x, -0.13 + rng.uniform(-0.04, 0.04), 2.56), (x, -0.13, 2.5 - l), rng.uniform(0.05, 0.085), rng.uniform(0.4, 1.0), sides=4)
     p.done(0.6, shade=0.5)
 
-    p = Piece("ice_sheet", 0.5, atlas=True)                  # acqua gelata: disco basso e irregolare
-    p.disc([(0.95, -0.02), (0.9, 0.016)], 22, plain(1.0, 0.6), "ice", 0.3)
-    p.done(1.2, shade=0)
-    p = Piece("ice_block", 0.5, atlas=True)                 # blocco di ghiaccio con una spada dentro
-    p.rock((0, 0, 0.5), (1.0, 0.8, 1.1), cuts=1, rough=0.12, square=0.7, mat="ice", tint=0.8, flat=True, keep=SEEN + (BACK,))
-    p.rock((0.5, -0.32, 0.18), (0.5, 0.44, 0.42), cuts=0, rough=0.2, rot=0.5, mat="ice", tint=0.4, flat=True, keep=SEEN + (BACK,))
+    p = Piece("ice_block", 0.5, atlas=True)                 # ghiaccio spaccato con una spada dentro
+    p.rock((0, 0, 0.42), (1.1, 0.9, 1.2), cuts=2, rough=0.2, square=0.2, rot=0.4, mat="ice", tint=0.8, flat=True, keep=SEEN + (BACK,))
+    spike(p, (-0.36, 0.12, -0.04), (-0.66, 0.16, 1.08), 0.27, 0.9)
+    spike(p, (0.42, 0.12, -0.04), (0.7, 0.06, 0.84), 0.23, 0.6)
+    p.rock((0.48, -0.34, 0.15), (0.5, 0.44, 0.4), cuts=0, rough=0.2, rot=0.5, mat="ice", tint=0.4, flat=True, keep=SEEN + (BACK,))
+    p.rock((-0.44, -0.32, 0.1), (0.4, 0.36, 0.3), cuts=0, rough=0.2, rot=1.4, mat="ice", tint=0.6, flat=True, keep=SEEN + (BACK,))
     sword(p, place((-0.05, 0.02, 1.52), ry=0.2), 1.0)
     p.done(0.5)
 
@@ -446,10 +451,6 @@ def nameless():
     for x, y, h, r in ((0, 0.02, 0.34, 0.05), (0.13, -0.05, 0.22, 0.045), (-0.12, -0.06, 0.26, 0.042), (0.05, -0.17, 0.12, 0.05), (-0.17, 0.09, 0.15, 0.04), (0.18, 0.1, 0.3, 0.036)):
         candle(p, x, y, 0.01, h, r)
     p.done(1.2, shade=0.7, reach=0.2)
-
-    p = Piece("puddle", 0.5, atlas=True)                   # acqua nera, piatta
-    p.disc([(1.0, 0.0), (0.96, 0.014)], 24, plain(1.0, 0.8), "water", 0.32)
-    p.done(1.3, shade=0)
 
     # guardiano: guerriero incappucciato, le mani sul pomo della spada
     p = Piece("statue", 1.0)

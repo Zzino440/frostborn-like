@@ -167,10 +167,12 @@ func _assemble() -> void:
 	$Ambience.amb_color = BarrowKit.look.ambient.lerp(Color(0.5, 0.55, 0.62), 0.4)
 	$Ambience.apply($Ambience.preset)
 	var at := Vector3.ZERO
-	for scene in _pick_rooms():
+	var scenes := _pick_rooms()
+	for scene in scenes:
 		var room: BarrowRoom = scene.instantiate()
 		holder.add_child(room)
 		room.position = at
+		room.deep = float(rooms.size()) / maxi(scenes.size() - 1, 1)
 		room.with_side = room.plan.contains("G") and _sides < most_sides() and _rng.randf() < SIDE_ODDS
 		_sides += int(room.with_side)
 		room.build(_rng.randi(), _rng.randf() < 0.5)
@@ -194,6 +196,8 @@ func _pick_rooms() -> Array[PackedScene]:
 	var picked: Array[PackedScene] = [ENTRANCE]
 	for i in mini(_rng.randi_range(2, 3) if depths else data.rooms, deck.size()):
 		picked.append(deck.pop_at(_rng.randi_range(0, deck.size() - 1)))
+	if depths == null and data.signature:
+		picked[-1] = data.signature
 	if depths == null:
 		picked.append(ANTECHAMBER)
 	return picked
@@ -207,7 +211,7 @@ func _build_end(holder: Node3D, at: Vector3) -> void:
 		rooms[-1].add_descent()
 		_down = rooms[-1].to_global(rooms[-1].at(rooms[-1].exit_cell))
 		return
-	hall = BarrowHall.new()
+	hall = BarrowKit.look.hall.new() if BarrowKit.look.hall else BarrowHall.new()
 	holder.add_child(hall)
 	hall.position = at
 	hall.build(_rng.randi())
@@ -237,6 +241,10 @@ func _fill(i: int) -> void:
 		_enemy(room, data.champion, room.at(cell))
 	for cell: Vector2i in room.spot("C"):
 		_chest(room, room.at(cell))
+	for cell: Vector2i in room.spot("c"):
+		_leftover = _set_aside(room)
+		if not _leftover.is_empty():
+			_chest(room, room.at(cell))
 	for cell: Vector2i in room.spot("$"):
 		var hidden := _chest(room, room.at(cell))
 		hidden.visible = false                 # nemmeno sulla minimappa, né da toccare attraverso il muro
@@ -313,7 +321,7 @@ func _set_aside(room: BarrowRoom) -> Dictionary:
 		_leftover = {BANDAGE: out[BANDAGE]}
 		out.erase(BANDAGE)
 		return out
-	var kinds := data.king_loot.keys()
+	var kinds := data.king_loot.keys().filter(func(item: ItemData) -> bool: return _aside.get(item, 0) < data.king_loot[item])
 	if not kinds.is_empty():
 		var item: ItemData = kinds[_rng.randi_range(0, kinds.size() - 1)]
 		out[item] = maxi(roundi(data.king_loot[item] * SIDE_SHARE), 1)
@@ -350,7 +358,7 @@ func _sign_for(next: BarrowRoom) -> StringName:
 	if next == rooms[-1] and (next is BarrowHall or next.way_up):
 		return &"crown"
 	var truths: Array[StringName] = []
-	for pair: Array in [["v", &"flame"], ["d", &"blade"], ["1", &"eye"], ["C", &"hoard"]]:
+	for pair: Array in [["v", &"flame"], ["=", &"flame"], ["d", &"blade"], ["1", &"eye"], ["C", &"hoard"]]:
 		if not next.spot(pair[0]).is_empty():
 			truths.append(pair[1])
 	if not next.spot("w").is_empty() and data.champion:
@@ -459,6 +467,8 @@ func _enemy(room: BarrowRoom, scene: PackedScene, where: Vector3, side: BarrowSi
 	enemy.rotation.y = _rng.randf() * TAU
 	if side == null:
 		room.enemies.append(enemy)
+	if not room.spot("~").is_empty():
+		enemy.ford = room.way
 	Health.of(enemy).died.connect(_on_enemy_died.bind(room, scene, enemy), CONNECT_DEFERRED)
 	return enemy
 
@@ -492,12 +502,12 @@ func _sleeper(room: BarrowRoom, cell: Vector2i) -> void:
 		if not room.is_solid(cell + way) and cell + way != room.exit_cell and not room.is_hidden(cell + way):
 			side = way
 			break
-	var out := Vector3(side.x, 0.0, side.y)
-	var enemy := _enemy(room, data.sleepers[_rng.randi_range(0, data.sleepers.size() - 1)], room.at(cell) + out * 0.62)
-	enemy.rotation.y = atan2(out.x, out.z)
+	var wall := room.wall_at(cell + side, -side)
+	var enemy := _enemy(room, data.sleepers[_rng.randi_range(0, data.sleepers.size() - 1)], wall * Vector3(0.0, 0.0, -0.38))
+	enemy.rotation.y = wall.basis.get_euler().y
 	var sleeper := BarrowSleeper.new()
 	sleeper.name = "Sleeper"
-	sleeper.out = out
+	sleeper.out = wall.basis.z
 	enemy.add_child(sleeper)
 	sleeper.woke.connect(_rouse.bind(room))
 
@@ -591,13 +601,11 @@ func _darts(room: BarrowRoom, cell: Vector2i) -> void:
 	var trap := BarrowDarts.new()
 	trap.room = room
 	trap.direction = Vector3(way, 0.0, 0.0)
-	var wall := room.at(from) + Vector3(way, 0.0, 0.0)
-	var length := 0.0
-	var probe := from + Vector2i(way, 0)
-	while not room.is_solid(probe):
-		length += BarrowRoom.CELL
-		probe.x += way
-	trap.length = length
+	var last := from + Vector2i(way, 0)
+	var wall := room.wall_at(last, Vector2i(-way, 0)).origin
+	while not room.is_solid(last + Vector2i(way, 0)):
+		last.x += way
+	trap.length = absf(room.wall_at(last, Vector2i(way, 0)).origin.x - wall.x)
 	room.add_child(trap)
 	trap.position = room.at(cell)
 	trap.mouth = room.to_global(wall + Vector3(way * 0.3, 0.87, 0.0))
@@ -656,11 +664,9 @@ func _riddle(room: BarrowRoom, i: int) -> void:
 func _slab_sign(room: BarrowRoom, cell: Vector2i, texture: Texture2D) -> MeshInstance3D:
 	for way: Vector2i in [BarrowRoom.SOUTH, BarrowRoom.EAST, BarrowRoom.WEST]:
 		if not room.is_solid(cell + way):
-			var out := Vector3(way.x, 0.0, way.y)
 			var mark := BarrowKit.carving(texture, Vector2(0.95, 0.95))
 			room.add_child(mark)
-			mark.position = room.at(cell) + out * 1.16 + Vector3.UP * 1.36
-			mark.rotation.y = atan2(out.x, out.z)
+			mark.transform = room.wall_at(cell + way, -way) * Transform3D(Basis(), Vector3(0.0, 1.36, 0.16))
 			mark.set_instance_shader_parameter(&"glow", Color(BarrowKit.fire, 0.35))
 			mark.set_instance_shader_parameter(&"light", 0.9)
 			return mark
@@ -818,7 +824,7 @@ func _come_back(room: BarrowRoom, scene: PackedScene, fallen: Node3D) -> void:
 	enemy.set_meta(&"again", true)
 	Health.of(enemy).health *= 0.5
 	BarrowKit.sound(room, BarrowKit.WAKE, enemy.global_position + Vector3.UP, -2.0)
-	BarrowKit.dust(room, enemy.global_position + Vector3.UP * 0.2, Vector3(0.4, 0.1, 0.4), 16)
+	BarrowKit.dust(enemy.global_position + Vector3.UP * 0.2, Vector3(0.4, 0.1, 0.4), 16)
 
 
 ## La sbarra si ritira quando non si muove più niente e l'enigma, se c'è, è risolto. Aprire tocca al PG.

@@ -37,14 +37,14 @@ homely = Array[ExtResource("e2")]([ExtResource("e8"), ExtResource("e9"), ExtReso
 place = &""
 deck = Array[PackedScene]([ExtResource("e12"), ExtResource("e13"), ExtResource("e14"), ExtResource("e15")])
 rooms = 2
-stone_dark = Color(0.393, 0.361, 0.322, 1)
-stone_light = Color(0.436, 0.401, 0.359, 1)
+stone_dark = Color(0.332, 0.305, 0.272, 1)
+stone_light = Color(0.369, 0.339, 0.303, 1)
 fire = Color(1, 0.5, 0.2, 1)
 ambient = Color(0.29, 0.27, 0.27, 1)
 mist = 0.3
 mist_color = Color(0.6, 0.54, 0.48, 1)
 damp = 0.25
-earth = Color(0.734, 0.785, 0.849, 1)
+earth = Color(0.62, 0.663, 0.717, 1)
 cover_color = Color(0.2, 0.17, 0.13, 1)
 cover = 0.5
 shafts = 0.8
@@ -55,16 +55,17 @@ snow = 0
 roots = 0.12
 glitter = 0.0
 clutter = 0.6
+paved = 0.5
 floors = Dictionary[StringName, float]({
-&"floor_broken_0": 0.06,
-&"floor_slab": 0.1,
 &"floor_drain": 0.05
 })
+rough = 0.55
 walls = Dictionary[StringName, float]({
 &"wall_boulder": 0.2,
 &"wall_buttress": 0.1,
 &"wall_fallen": 0.06
 })
+pillars = Array[StringName]([&"pillar_stone", &"pillar_stack_0"])
 dressing = Dictionary[StringName, float]({
 &"candles": 3.0,
 &"skull_pile": 2.0,

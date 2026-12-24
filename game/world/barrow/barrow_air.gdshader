@@ -151,9 +151,11 @@ void vertex() {
 		at += vec3(sin(t * 9.0 + seed * 30.0) * 0.35, -t * 2.6, cos(t * 8.0 + seed * 20.0) * 0.35);
 		force *= smoothstep(0.0, 0.1, t) * smoothstep(1.0, 0.85, t) * (0.5 + 0.5 * sin(TIME * 3.0 + seed * 90.0));
 	} else if (kind == SHAFT) {
-		up = normalize(vec3(0.16, 1.0, -0.12));
+		// il fascio è luce fra la camera e quello che ha dietro: chi ci entra lo dirada, o sembrerebbe un fantasma
+		force *= 1.0 - 0.8 * (1.0 - smoothstep(1.2, 3.0, distance(at.xz - vec2(0.0, 1.0), player_pos.xz)));
+		up = normalize(vec3(0.2, 1.0, -0.16));
 		right = normalize(cross(up, INV_VIEW_MATRIX[2].xyz));
-		at.y += size.y * 0.5;
+		at += up * size.y * 0.5;
 	} else if (kind == SOOT) {               // piatta sul muro, sopra la torcia: guarda da dove dice la sua base
 		right = normalize(MODEL_MATRIX[0].xyz);
 		up = vec3(0.0, 1.0, 0.0);
@@ -251,9 +253,12 @@ void fragment() {
 		float r = length(p);
 		light = v_color * (1.0 - smoothstep(0.15, 1.0, r)) * (0.65 + 0.35 * noise(p * 3.0 + TIME * 0.5));
 	} else if (kind == SHAFT) {
-		float side = 1.0 - smoothstep(0.1, 1.0, abs(p.x) * (1.25 - 0.25 * p.y));
-		float along = smoothstep(1.0, 0.45, p.y) * smoothstep(-1.0, -0.2, p.y);
-		light = v_color * side * side * along * (0.7 + 0.3 * noise(vec2(p.x * 3.0 + TIME * 0.05, p.y * 0.6 + TIME * 0.03)));
+		// lame parallele che si allargano scendendo e si perdono prima di terra: laggiù resta la chiazza cotta nella pietra
+		float x = p.x * (1.25 - 0.25 * p.y);
+		float side = 1.0 - smoothstep(0.0, 1.0, abs(x));
+		float along = smoothstep(1.0, 0.35, p.y) * smoothstep(-1.0, 0.6, p.y);       // più fitto in basso: in cima si scioglie nel buio
+		float rays = 0.3 + 1.0 * noise(vec2(x * 6.0 + v_what.y * 40.0, TIME * 0.05)) + 0.5 * noise(vec2(x * 17.0 - v_what.y * 23.0, TIME * 0.09));
+		light = v_color * side * along * rays;
 	} else {
 		float r = length(p);
 		light = v_color * (1.0 - smoothstep(0.1, 1.0, r));

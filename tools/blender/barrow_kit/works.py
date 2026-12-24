@@ -43,6 +43,9 @@ def ring_door():
         x0, x1 = sorted((side * 3, side * (R + 0.42)))
         masonry(p, x0, x1, 0, WALL_H + 0.45, y=0.1)
         foot(p, x0, x1, 0.1, n=3)
+        for a, wide in ((22, 0.55), (45, 0.7), (67, 0.6)):         # fra l'arco tondo e il muro dritto
+            a = math.radians(a)
+            p.rock((side * math.cos(a) * (R + 0.58), 0.26, R + math.sin(a) * (R + 0.58)), (wide, 0.5, wide * 0.95), cuts=2, rough=0.05, square=0.8, rot=side * 0.2, tint=0.5, light=0.75)
     p.rock((0, 0.12, 2 * R + 0.74), (3.5, 0.62, 0.46), cuts=3, rough=0.04, square=0.9, tint=0.9)
     crest(p, -3, 3, WALL_H + 0.45, 1.7, 0.1, cols=10)
     p.done()

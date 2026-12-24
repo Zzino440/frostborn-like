@@ -178,6 +178,32 @@ class Piece:
         self._add(tmp, lambda p, n: (light, shade, earth), cut, uvs, not flat)
         tmp.free()
 
+    def crag(self, center, size, rot=0.0, lean=(0.0, 0.0), cuts=2, planes=9, bite=0.24, square=0.55, tint=None, earth=0.0, light=1.0, keep=SEEN, cut=None, rough=0.03):
+        """Pietra spaccata: un masso a cui piani a caso hanno portato via un pezzo. Facce larghe e spigoli vivi, mai una scatola né un
+        sasso di fiume. `light` può dipendere dal punto."""
+        tmp = bmesh.new()
+        bmesh.ops.create_cube(tmp, size=2.0)
+        bmesh.ops.subdivide_edges(tmp, edges=tmp.edges[:], cuts=cuts, use_grid_fill=True)
+        chops = []
+        for _ in range(planes):
+            n = rand_dir().normalized()
+            chops.append((n, 1.0 - rng.uniform(0.15, 1.0) * bite + 0.18 * max(abs(n.x), abs(n.y), abs(n.z)) ** 4))
+        seed = rng.uniform(0, 50)
+        for v in tmp.verts:
+            q = (v.co.normalized() * 1.18).lerp(v.co, square)
+            for n, d in chops:
+                over = q.dot(n) - d
+                if over > 0:
+                    q -= n * over
+            q *= 1 + rough * lump(q, seed, 2.2)
+            v.co = Vector((q.x * size[0] / 2, q.y * size[1] / 2, q.z * size[2] / 2))
+        tmp.transform(Matrix.Translation(center) @ Matrix.Rotation(rot, 4, "Z") @ Matrix.Rotation(lean[0], 4, "X") @ Matrix.Rotation(lean[1], 4, "Y"))
+        tmp.normal_update()
+        bmesh.ops.delete(tmp, geom=[f for f in tmp.faces if all(f.normal.dot(k) < 0.12 for k in keep)], context="FACES")
+        shade = rng.random() if tint is None else tint
+        self._add(tmp, lambda p, n: (light(p) if callable(light) else light, shade, earth), cut)
+        tmp.free()
+
     def flag(self, outline, top, light=1.0, tint=None, earth=0.0, bevel=0.03, sag=0.0, tilt=(0.0, 0.0), foot=-0.045, rim=0.42, side=0.8):
         """Lastra di pavimento: contorno (antiorario) visto da sopra, dorso consumato, orlo che scende nella terra. Sotto non c'è niente.
         `rim` = quanta terra c'è sull'orlo (lo shader la sfrangia con la trama), `side` = luce del fianco."""

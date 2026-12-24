@@ -25,7 +25,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 4. Approvare a vista gli asset «da approvare» di `art/catalog.md` (torcia, fiamme, statua, pietra dei tumuli, orto, Bersi).
 
 **Da fare insieme**
-1. Musica dei tumuli e delle cripte (oggi segnaposto).
+1. Musica dei tumuli e delle cripte (oggi segnaposto): dopo il lavoro sull'aspetto dei tumuli (utente, 2026-12-24).
 2. Cosa resta da fare dopo il finale: obiettivo sempre visibile, armi degli ultimi due re, casa di pietra col cavapietre.
 3. Nome vero del gioco.
 4. Nomi e storia: il taglialegna senza nome che lo ritrova dopo Vemund.
@@ -101,6 +101,8 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
 ## Prossimi lavori
 
 - [ ] **Schermata di caricamento dei passaggi, fatta meglio** (utente, 2026-12-24): per ora ogni passaggio (terra, tumulo, prima discesa in una cripta, piani del tumulo senza fondo) mostra la stessa dell'avvio → `docs/world.md` → «Caricamenti ai passaggi».
+- [ ] **Dungeon, seguito** (2026-12-24, `docs/dungeon.md`): aspetto di tumuli e cripte rifatto, fonderia e sala del Fabbro come pilota, **approvati** dall'utente sui fogli prima/dopo; da provare con F5 (tumulo del Fabbro coi suoni della fonderia, una cripta, i passaggi). In corso (ok dell'utente del 2026-12-24): una scena per stanza, poi il re che si avvicina. Dopo: misura sul telefono (stanze, caricamenti, grana al buio); un luogo e una sala per re, uno alla volta, e le idee ordinate in `docs/research/dungeon-riferimenti.md`.
+- [ ] **`test_ground` fallisce una volta su venti circa** (Pietraia, «boulder.tscn … sollevato», 2026-12-24): `ZoneProps._level_ground` spiana il terreno per un luogo memorabile dopo che i massi sono già posati, e il ripiano sfuma fin sotto a quelli vicini. In gioco non si vede (il modello è interrato 0,5 m in più); basta riposare i massi vicini dopo lo spianamento.
 - [ ] **Secondo nemico: draugr** (grill del 2026-12-18, branch `feat/draugr`): base a mani nude (concept v01; modello Tripo dell'utente ridotto a 7.000 tris, BoneMap Mixamo e clip dei pacchetti, postura ingobbita, `WANDER`, pugni, dati, scena, rottami di ferro, 3–4 nella Pietraia, `test_draugr.gd` → `DRAUGR ok`, tutto il 2026-12-21; provato e modello approvato con F5 il 2026-12-21; suoni dopo; nemici delle zone a 10–16 per ingresso, misti, fatto il 2026-12-21 con bottino del lupo abbassato), poi varianti una alla volta (arma a due mani, solo pugni, arco…) → `docs/gameplay.md` → «Secondo nemico: draugr».
 - [ ] **Misura sul telefono dopo la Pietraia** (2026-12-18, skill `prestazioni-telefono`): shader leggero del terreno da 3 a 5 texture (FPS di base e bosco prima/dopo: non devono calare) e Pietraia (massi, ghiaia e roccia; dal 2026-12-21 10–13 draugr e 2–3 lupi, bosco 7–9 draugr e 3–4 lupi: fino a 16 modelli animati) → `docs/world.md` → «Pietraia, cosa la distingue», «Shader del terreno nel gioco».
 - [ ] **Ombre delle nuvole anche su alberi e PG** (rinuncia del 2026-12-14 per le prestazioni: oggi scuriscono solo il terreno): da riprovare quando il gioco ha margine sul telefono (dopo alpha-to-coverage, aghi e il resto della strada verso i 60 FPS). Strade e versione Decal (commit `7ba017f`) in `docs/optimization.md` → «Da decidere».

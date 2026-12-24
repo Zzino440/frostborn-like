@@ -24,14 +24,14 @@ place = &"place_barrow_nameless"
 king = ExtResource("3")
 deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 rooms = 4
-stone_dark = Color(0.352, 0.367, 0.365, 1)
-stone_light = Color(0.393, 0.408, 0.406, 1)
+stone_dark = Color(0.338, 0.352, 0.35, 1)
+stone_light = Color(0.377, 0.392, 0.39, 1)
 fire = Color(0.8, 0.95, 0.72, 1)
 ambient = Color(0.22, 0.25, 0.29, 1)
 mist = 0.42
 mist_color = Color(0.44, 0.58, 0.5, 1)
 damp = 0.8
-earth = Color(0.605, 0.71, 0.735, 1)
+earth = Color(0.581, 0.682, 0.706, 1)
 cover_color = Color(0.14, 0.19, 0.13, 1)
 cover = 0.5
 shafts = 0.5
@@ -42,16 +42,18 @@ snow = 0
 roots = 0.2
 glitter = 0.0
 clutter = 0.7
+paved = 0.7
 floors = Dictionary[StringName, float]({
-&"floor_pool": 0.12,
-&"floor_broken_1": 0.08,
+&"puddle": 0.12,
 &"floor_drain": 0.06
 })
+rough = 0.4
 walls = Dictionary[StringName, float]({
 &"wall_buttress": 0.15,
 &"wall_boulder": 0.1,
 &"wall_fallen": 0.05
 })
+pillars = Array[StringName]([&"pillar_stone", &"pillar_stone", &"pillar_stack_1"])
 dressing = Dictionary[StringName, float]({
 &"candles": 5.0,
 &"skull_pile": 2.5,

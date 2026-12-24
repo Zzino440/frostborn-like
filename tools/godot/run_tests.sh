@@ -6,6 +6,7 @@
 #   JOBS=2 tools/godot/run_tests.sh          quante insieme (predefinito: i core, al massimo 4)
 #   GODOT="/percorso/Godot_console.exe" …    eseguibile (predefinito: `godot` nel PATH, poi quello di Windows in CLAUDE.md)
 #
+# Si regola da sola sul carico del PC (pc_room.sh): prima di ogni prova aspetta che ci sia posto, e gira a priorità bassa.
 # Ogni prova è uno script `extends SceneTree` che esce con 0 se passa. I log restano nella cartella stampata alla fine.
 # Due copie del progetto (worktree) che le lanciano insieme scrivono nelle stesse cartelle user://test_*: una prova che legge un
 # salvataggio può fallire solo per questo. Rilanciala da sola prima di cercare un difetto.
@@ -27,11 +28,16 @@ export GODOT LOGS
 
 run_one() {
 	local start end code
+	# Una alla volta si guarda se c'è posto e si parte: la prossima vede già il peso di questa. Dopo tre minuti si parte comunque.
+	until mkdir "$LOGS/_gate" 2>/dev/null; do sleep 1; done
+	bash tools/godot/pc_room.sh --wait 180 >/dev/null
 	start=$(date +%s)
 	local pace="--fixed-fps 60"
 	[ "$1" = test_sound_keeper ] && pace="--max-fps 60"   # l'audio conta i secondi veri: questa va a velocità vera
-	timeout 170 "$GODOT" --headless $pace --path . --script "tools/godot/$1.gd" >"$LOGS/$1.log" 2>&1 &
+	timeout 170 nice -n 10 "$GODOT" --headless $pace --path . --script "tools/godot/$1.gd" >"$LOGS/$1.log" 2>&1 &
 	local pid=$!
+	sleep 4
+	rmdir "$LOGS/_gate"
 	# Un errore dentro `_run` ferma la prova senza chiudere Godot: inutile aspettare il tempo massimo.
 	while kill -0 "$pid" 2>/dev/null; do
 		sleep 1

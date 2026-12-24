@@ -4,7 +4,8 @@ extends SceneTree
 ## [--only=Urns,Hall,…] (pezzi di nome, Hall = la sala del re) [--wake] (sala accesa col re in piedi) [--at=door|side] (davanti alla porta
 ## d'uscita o a quella della cameretta) [--ready] (sbarra tolta) [--open=N] (porta aperta e fotografata dopo N fotogrammi).
 ## `--place` è un tumulo, o una terra (dead_forest, stone_field, iron_peaks…): allora si vede la sua cripta.
-## [--z=-2] (nella sala del re, metri a sud del centro) [--dawn] (stanza che si sta accendendo) [--torch=N] (da vicino il fuoco N della stanza,
+## [--z=-2] (nella sala del re, metri a sud del centro) [--spot=x,z] (nelle stanze, dove sta il PG, in metri) [--after=N] (altri fotogrammi prima
+## dello scatto) [--flood=4.5] (la fonderia tanti secondi dopo che si è entrati, col metallo che arriva) [--dawn] (stanza che si sta accendendo) [--torch=N] (da vicino il fuoco N della stanza,
 ## a --near=2.4 metri e --pitch=30 gradi, per --frames=4 fotogrammi ogni --every=7: con --fixed-fps 15 sono 1/15 di secondo; --stay = camera
 ## del gioco, ferma) [--bench] (tempo medio di un fotogramma). Stampa draw call e primitive.
 
@@ -62,7 +63,8 @@ func _run() -> void:
 		if room == map.hall:
 			player.global_position = room.to_global(room.CENTER + Vector3(0.0, 0.1, float(asked.z) if asked.has("z") else 3.5 if asked.has("wake") else 7.0))
 		else:
-			player.global_position = room.to_global(_spot(room)) + Vector3.UP * 0.1
+			var spot: PackedStringArray = String(asked.get("spot", "")).split(",")
+			player.global_position = room.to_global(_spot(room) if spot.size() < 2 else Vector3(float(spot[0]), 0.0, float(spot[1]))) + Vector3.UP * 0.1
 			for enemy in room.enemies:
 				if is_instance_valid(enemy):
 					enemy.set_physics_process(false)
@@ -81,6 +83,18 @@ func _run() -> void:
 			while map.rooms.any(func(other) -> bool: return other.awake < other.FULL):      # si accende una stanza alla volta: prima finiscono le altre
 				await process_frame
 			room.light_up_from(room.global_position + Vector3(0.0, 0.0, 1.0), 2.6)
+		if not asked.has("dawn") and not asked.has("open"):
+			var late := Time.get_ticks_msec() + 9000
+			while Time.get_ticks_msec() < late and map.rooms.any(func(other) -> bool: return other.awake < other.FULL):
+				await process_frame
+		var forge = room.get_node_or_null(^"Forge")
+		if forge and not asked.has("dawn"):       # la fonderia col canale già pieno
+			Engine.time_scale = 4.0
+			while forge._calm == 0.0 and forge._time < float(asked.get("flood", "100")):
+				await process_frame
+			Engine.time_scale = 1.0
+		for n in int(asked.get("after", "0")):
+			await process_frame
 		for n in 70 if room == map.hall and asked.has("wake") else 1 if asked.has("torch") and asked.has("dawn") else int(asked.get("open", 30)):
 			await process_frame
 		if asked.has("torch"):

@@ -1,10 +1,11 @@
 """Segni dei tumuli (docs/dungeon.md → «I segni»): lupo, corvo, serpente, la fascia a catena d'anelli e il cerchio
-intrecciato della sala del re. Disegnati qui a tratti, bianchi su trasparente: lo stesso file serve da incisione nella
+intrecciato della sala del re (il Fabbro ha il suo: lo stampo di una spada). Disegnati qui a tratti, bianchi su trasparente: lo stesso file serve da incisione nella
 pietra (lo shader legge l'alfa) e da icona nei pannelli.
 In fondo i segni delle porte (`barrow_door_sign_*`): dicono, ma non tutto, cosa aspetta dall'altra parte.
 Uso: python3 -I tools/barrow_signs.py <cartella> [porte]      («porte» = solo quelli)
 """
 import math
+import os
 import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -263,11 +264,7 @@ save(band, "barrow_band_v01", (256, 64))
 
 # --- cerchio della sala del re: due nastri intrecciati fra due cerchi ------------------------------------------------------------------------------
 BIG = 512 * 3
-ring = Image.new("L", (BIG, BIG), 0)
-d = ImageDraw.Draw(ring)
 c = BIG / 2
-for r, w in ((0.485, 0.012), (0.33, 0.012), (0.30, 0.006)):
-    d.ellipse([c - r * BIG, c - r * BIG, c + r * BIG, c + r * BIG], outline=255, width=int(w * BIG))
 WAVES = 12
 
 
@@ -281,13 +278,23 @@ def ribbon(phase, a0, a1, grow, fill, target):
         target.ellipse((x - w, y - w, x + w, y + w), fill=fill)
 
 
-ribbon(0, 0, math.tau, 0, 255, d)
-ribbon(math.pi, 0, math.tau, 0.008, 0, d)
-ribbon(math.pi, 0, math.tau, 0, 255, d)
-for k in range(WAVES):    # incroci pari: di nuovo sopra il primo nastro
-    a = k * math.tau / WAVES
-    ribbon(0, a - 0.085, a + 0.085, 0.008, 0, d)
-    ribbon(0, a - 0.12, a + 0.12, 0, 255, d)
+def braided():
+    """La fascia intrecciata, uguale per tutti i re: in mezzo ognuno ha il suo disegno."""
+    ring = Image.new("L", (BIG, BIG), 0)
+    d = ImageDraw.Draw(ring)
+    for r, w in ((0.485, 0.012), (0.33, 0.012), (0.30, 0.006)):
+        d.ellipse([c - r * BIG, c - r * BIG, c + r * BIG, c + r * BIG], outline=255, width=int(w * BIG))
+    ribbon(0, 0, math.tau, 0, 255, d)
+    ribbon(math.pi, 0, math.tau, 0.008, 0, d)
+    ribbon(math.pi, 0, math.tau, 0, 255, d)
+    for k in range(WAVES):    # incroci pari: di nuovo sopra il primo nastro
+        a = k * math.tau / WAVES
+        ribbon(0, a - 0.085, a + 0.085, 0.008, 0, d)
+        ribbon(0, a - 0.12, a + 0.12, 0, 255, d)
+    return ring, d
+
+
+ring, d = braided()
 for k in range(8):        # raggi dal centro
     a = k * math.tau / 8
     for r0, r1, w in ((0.06, 0.27, 0.0045),):
@@ -298,3 +305,35 @@ for k in range(8):        # raggi dal centro
         d.line([x, y, x + math.cos(a + s * 0.7) * 0.055 * BIG, y + math.sin(a + s * 0.7) * 0.055 * BIG], fill=255, width=int(0.009 * BIG))
 d.ellipse([c - 0.05 * BIG, c - 0.05 * BIG, c + 0.05 * BIG, c + 0.05 * BIG], outline=255, width=int(0.01 * BIG))
 save(ring, "barrow_ring_v01", (512, 512))
+
+# --- il cerchio del Fabbro: lo stampo di una spada enorme, l'elsa verso il sarcofago e la punta verso chi entra; il metallo ci arriva da due
+# canali ai lati dell'elsa ----------------------------------------------------------------------------------------------------------------------
+ring, d = braided()
+
+
+def groove(points, w=0.011):
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        d.line([c + x0 * BIG, c + y0 * BIG, c + x1 * BIG, c + y1 * BIG], fill=255, width=int(w * BIG))
+        for x, y in ((x0, y0), (x1, y1)):
+            r = w / 2 * BIG
+            d.ellipse([c + x * BIG - r, c + y * BIG - r, c + x * BIG + r, c + y * BIG + r], fill=255)
+
+
+for s in (-1, 1):
+    groove([(0, 0.27), (s * 0.034, 0.21), (s * 0.05, 0.1), (s * 0.058, -0.128)])                                           # filo della lama
+    groove([(0, 0.2), (s * 0.017, 0.175), (s * 0.025, -0.118)], 0.005)                                                     # sgusciatura
+    groove([(0, -0.128), (s * 0.1, -0.128), (s * 0.112, -0.146), (s * 0.1, -0.166), (0, -0.166)])                          # guardia
+    groove([(s * 0.02, -0.166), (s * 0.018, -0.222)])                                                                      # impugnatura
+    groove([(0, -0.222), (s * 0.05, -0.222), (s * 0.052, -0.24), (s * 0.03, -0.262), (0, -0.27)])                          # pomo
+    groove([(s * 0.193, -0.23), (s * 0.15, -0.18), (s * 0.112, -0.146)], 0.009)                                            # canale di colata
+    groove([(s * 0.011 * math.sin(i * 0.42), -0.112 + i * 0.0068) for i in range(40)], 0.0055)                             # i ferri ritorti nella lama
+for y in (-0.18, -0.194, -0.208):
+    groove([(-0.018, y - 0.004), (0.018, y + 0.004)], 0.005)
+# il metallo nello stampo ha la crosta della colata, scritta nel colore (negli altri segni è bianco pieno): 4 m per ripetizione su un cerchio di 7,4
+skin = Image.open(os.path.join(os.path.dirname(__file__), "../assets/environment/barrow/barrow_melt_v02.png")).split()[0].resize((277, 277), Image.LANCZOS)
+crust = Image.new("L", (512, 512))
+for x in range(0, 512, 277):
+    for y in range(0, 512, 277):
+        crust.paste(skin, (x, y))
+crust = crust.point(lambda v: int(255 * min(max(1.5 - v / 255 * 1.9, 0.1), 1.0)))
+Image.merge("RGBA", (crust, crust, crust, ring.resize((512, 512), Image.LANCZOS))).save(f"{out}/barrow_ring_smith_v01.png")

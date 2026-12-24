@@ -6,9 +6,12 @@ const QUIET := 1.9
 const WARN := 0.9
 const BURN := 1.2
 const HALF := 0.85                     ## mezza larghezza dello sfiato (m)
+const BED := -0.02                     ## quota della brace: fra il fondo e le sbarre, che ci si devono vedere contro
+const COALS := Color(1.0, 0.19, 0.025) ## la brace: più cupa della fiamma, o fra le sbarre sembra una lampada
 
 var vents: Array[Vector3] = []         ## centri nel mondo
 var offset := 0.0                      ## secondi di anticipo: due file non bruciano insieme
+var halo := 1.0                        ## forza del bagliore a terra: sopra il metallo fuso ne basta meno
 
 var _flames: Array[int] = []           ## fiamme e bagliori nell'aria della stanza (BarrowAir)
 var _hot: Array[int] = []
@@ -23,8 +26,9 @@ func _ready() -> void:
 	for vent in vents:
 		var at := room.to_local(vent)
 		for i in 4:
-			_flames.append(room.air.put(BarrowAir.Kind.FLAME, at + Vector3(randf_range(-0.5, 0.5), 0.0, -0.45 + 0.3 * i), Vector2(0.95, 1.7), BarrowAir.TRAP, 0.0, 0.3))
-		_hot.append(room.air.put(BarrowAir.Kind.GLOW, at + Vector3.UP * 0.05, Vector2(1.9, 1.9), BarrowAir.TRAP, 0.0))
+			var across: float = [-0.15, 0.45, -0.45, 0.15][i] + randf_range(-0.1, 0.1)          # sparse: brucia tutta la grata, e si vede
+			_flames.append(room.air.put(BarrowAir.Kind.FLAME, at + Vector3(across, 0.0, -0.45 + 0.3 * i), Vector2(0.95, 1.7), BarrowAir.TRAP, 0.0, 0.3))
+		_hot.append(room.air.put(BarrowAir.Kind.GLOW, at + Vector3.UP * BED, Vector2(1.9, 1.9), COALS, 0.0))
 	room.add_torch(room.to_local(vents[vents.size() / 2]) + Vector3.UP * 0.5, 0.0, Vector2(0.01, 0.01), BarrowAir.TRAP)
 	_light = room.powers.size() - 1
 	_roar.stream = BarrowKit.BLAZE
@@ -45,7 +49,7 @@ func _physics_process(delta: float) -> void:
 	for flame in _flames:
 		room.air.set_level(flame, burn * 0.75 if burn > 0.01 else 0.0)
 	for hot in _hot:
-		room.air.set_level(hot, maxf(heat, burn * 0.7))
+		room.air.set_level(hot, maxf(heat, burn * 0.7) * halo)
 	room.powers[_light] = burn * 3.2 + heat * 0.5
 	if burn > 0.4 and not _burnt:
 		_burnt = true

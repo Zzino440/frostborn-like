@@ -130,7 +130,7 @@ func _on_someone_came(node: Node) -> void:
 	friend.might = might * CALLED_MIGHT
 	friend.ready.connect(func() -> void:
 		friend.rise(1.1)
-		BarrowKit.dust(get_parent(), friend.global_position + Vector3.UP * 0.1, Vector3(0.5, 0.05, 0.5), 18), CONNECT_ONE_SHOT)
+		BarrowKit.dust(friend.global_position + Vector3.UP * 0.1, Vector3(0.5, 0.05, 0.5), 18), CONNECT_ONE_SHOT)
 
 
 # --- chi beve ---------------------------------------------------------------------------------------------------------------------
@@ -165,7 +165,7 @@ func _on_struck(_amount: float, from: Vector3, body: Enemy) -> void:
 		fall.tween_property(shield, ^"global_position", Vector3(at.x, get_parent().global_position.y + 0.06, at.z) + to.normalized() * 0.7, 0.5) \
 				.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		fall.tween_property(shield, ^"global_rotation", Vector3(-PI * 0.5, randf() * TAU, 0.0), 0.35)
-	BarrowKit.dust(get_parent(), body.global_position + Vector3.UP, Vector3(0.3, 0.3, 0.3), 14)
+	BarrowKit.dust(body.global_position + Vector3.UP, Vector3(0.3, 0.3, 0.3), 14)
 
 
 # --- i gemelli --------------------------------------------------------------------------------------------------------------------
@@ -202,4 +202,4 @@ func _rise_again(i: int) -> void:
 	body.rise(1.0)
 	body.wake(true)
 	BarrowKit.sound(get_parent(), BarrowKit.WAKE, body.global_position + Vector3.UP, -2.0)
-	BarrowKit.dust(get_parent(), body.global_position + Vector3.UP * 0.2, Vector3(0.4, 0.1, 0.4), 18)
+	BarrowKit.dust(body.global_position + Vector3.UP * 0.2, Vector3(0.4, 0.1, 0.4), 18)

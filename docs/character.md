@@ -48,6 +48,7 @@ Player (CharacterBody3D)
 - Un solo script monta i pezzi a partire da **aspetto** + **equipaggiamento**. Il gameplay non tocca le mesh: dice solo "equipaggia questo oggetto in questo slot".
 - Un vestito **nasconde le parti del corpo** che copre (la tunica nasconde torso e braccia): niente compenetrazioni, meno triangoli. **Un copricapo nasconde i capelli** (deciso con l'utente il 2026-12-11: `"hair"` in `ItemData.hides`, obbligatorio per lo slot testa in `check_character.gd`); la barba resta.
 - Pelle e capelli cambiano colore con un parametro del materiale, non con texture diverse.
+- **Contro un ostacolo** (2026-12-24, `player.gd` → `_along`, vale dappertutto: rocce, tronchi, case, tumuli): il joystick piegato verso una parete tiene il passo lungo la parete; attorno a un ingombro piccolo si gira dal lato più corto; dritto contro un muro, o in un angolo, ci si ferma. Prova: `test_walk.gd`; perché e numeri in `docs/dungeon.md` → «Muoversi».
 
 ## Dati
 

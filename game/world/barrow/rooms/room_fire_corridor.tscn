@@ -7,13 +7,13 @@ script = ExtResource("1")
 plan = "##TXT#
 #.o..#
 #vvvvT
-#....#
+#...##
 V.d..#
-#....#
+##...#
 Tvvvv#
 #....T
 #..A.#
-#t...#
+#t..##
 T....#
 ##E###"
 corridor = true

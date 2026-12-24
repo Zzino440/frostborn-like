@@ -23,6 +23,8 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="20"]
 [ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="21"]
 [ext_resource type="Resource" path="res://data/items/build/build_trophy_smith.tres" id="trophy"]
+[ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_foundry.tscn" id="foundry"]
+[ext_resource type="Script" path="res://game/world/barrow/barrow_forge_hall.gd" id="hall"]
 
 [resource]
 script = ExtResource("1")
@@ -30,15 +32,17 @@ place = &"place_barrow_smith"
 king = ExtResource("3")
 deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 rooms = 4
-stone_dark = Color(0.355, 0.315, 0.292, 1)
-stone_light = Color(0.395, 0.35, 0.325, 1)
+signature = ExtResource("foundry")
+hall = ExtResource("hall")
+stone_dark = Color(0.330, 0.293, 0.272, 1)
+stone_light = Color(0.367, 0.326, 0.302, 1)
 fire = Color(1.0, 0.46, 0.17, 1)
 torch = Color(1, 0.55, 0.22, 1)
 ambient = Color(0.30, 0.30, 0.35, 1)
 mist = 0.22
 mist_color = Color(0.62, 0.5, 0.44, 1)
 damp = 0.15
-earth = Color(0.624, 0.658, 0.715, 1)
+earth = Color(0.580, 0.612, 0.665, 1)
 cover_color = Color(0.13, 0.118, 0.115, 1)
 cover = 0.55
 shafts = 0.4
@@ -47,17 +51,19 @@ embers = 1.0
 drips = 0
 snow = 0
 roots = 0.04
+fissures = 2.2
 glitter = 0.0
 clutter = 0.6
+paved = 0.6
 floors = Dictionary[StringName, float]({
-&"floor_ember": 0.12,
-&"floor_broken_0": 0.05,
 &"floor_drain": 0.04
 })
+rough = 0.5
 walls = Dictionary[StringName, float]({
 &"wall_buttress": 0.2,
 &"wall_boulder": 0.1
 })
+pillars = Array[StringName]([&"pillar_rock_0", &"pillar_rock_1"])
 dressing = Dictionary[StringName, float]({
 &"ingots": 1.5,
 &"slag_heap": 3.0,

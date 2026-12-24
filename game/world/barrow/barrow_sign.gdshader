@@ -1,6 +1,7 @@
 shader_type spatial;
 // Incisione sulla pietra dei tumuli (segni, fasce a catena, cerchio della sala): un piano appena sopra la pietra che ne disegna
-// solo il solco, scuro dentro e chiaro sul bordo in basso. `glow` per istanza: il segno si accende (soluzione, porta aperta).
+// solo il solco, scuro dentro e chiaro sul bordo in basso. `glow` per istanza: il segno si accende (soluzione, porta aperta), tanto quanto
+// dice il rosso della texture (bianca, tranne lo stampo del Fabbro che ha la crosta).
 render_mode depth_draw_never, specular_disabled, shadows_disabled;
 
 uniform sampler2D sign_tex : filter_linear_mipmap, repeat_enable;
@@ -12,6 +13,7 @@ instance uniform vec4 glow : source_color = vec4(1.0, 0.62, 0.25, 0.0);   // col
 instance uniform float light = 0.5;                                       // quanta luce arriva lì (0–1)
 
 instance uniform float stays = 0.0;                                       // 1 = sta su un pezzo che non si abbassa davanti al PG (lastre)
+instance uniform float fill = 2.0;                                        // fin dove si è acceso, dall'alto del disegno (0–1): lo stampo che si riempie
 
 uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);                     // come barrow_stone.gdshader: i segni di là aspettano la luce
 
@@ -26,12 +28,14 @@ void vertex() {
 
 void fragment() {
 	vec2 uv = UV * repeat;
-	float cut = texture(sign_tex, uv).a;
+	vec4 sign = texture(sign_tex, uv);
+	float cut = sign.a;
 	float lip = clamp(texture(sign_tex, uv - vec2(0.0, 0.012)).a - cut, 0.0, 1.0);
 	float halo = textureLod(sign_tex, uv, 3.5).a;
-	vec3 lit = glow.rgb * glow.a;
+	float come = smoothstep(0.0, 0.08, fill - UV.y);
+	vec3 lit = glow.rgb * glow.a * come * (1.0 + 2.0 * exp(-pow((fill - UV.y) * 9.0, 2.0)));
 	ALBEDO = mix(groove, edge, lip) * light;
-	EMISSION = edge * lip * light * 0.5 + lit * (cut * 1.5 + halo * 0.35);
-	ALPHA = clamp(max(max(cut * depth, lip * 0.55), halo * glow.a * 0.5), 0.0, 1.0) * (1.0 - v_hide);
+	EMISSION = edge * lip * light * 0.5 + lit * (cut * 1.5 * sign.r + halo * 0.35);
+	ALPHA = clamp(max(max(cut * depth, lip * 0.55), halo * glow.a * come * 0.5), 0.0, 1.0) * (1.0 - v_hide);
 	ROUGHNESS = 1.0;
 }
