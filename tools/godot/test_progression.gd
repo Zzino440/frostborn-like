@@ -6,6 +6,8 @@ extends SceneTree
 ##   timeout 90 godot --headless --path . --script tools/godot/test_progression.gd      → PROGRESSION ok
 ## Con `-- --quiet` stampa solo il risultato.
 
+const NOT_YOURS := "wear_*_warden"   ## il completo del guardiano: dal 2026-12-23 sta solo addosso a predoni, guardie e gente
+
 var _have := {}          ## id degli oggetti ottenibili → giro in cui sono arrivati
 var _stations := {}      ## id delle stazioni che si possono costruire
 var _tools := {}         ## famiglia dell'attrezzo → gradino migliore
@@ -57,7 +59,7 @@ func _run() -> void:
 	_check(_hearth == hearth.size(), "il focolare si ferma al gradino %d" % _hearth)
 	_check(_kings == 4, "si abbattono solo %d re" % _kings)
 	for item: Resource in items:
-		_check(_have.has(item.id), "nessuno dà mai «%s» (%s)" % [item.display_name, item.id])
+		_check(_have.has(item.id) or String(item.id).match(NOT_YOURS), "nessuno dà mai «%s» (%s)" % [item.display_name, item.id])
 	for recipe: Resource in recipes:
 		var lacks: Array = recipe.ingredients.keys().filter(func(item: Resource) -> bool: return not _have.has(item.id))
 		_check(lacks.is_empty(), "ricetta impossibile: %s" % recipe.result.display_name)

@@ -8,6 +8,13 @@ def under(done,names):
     """superfici su cui sta appoggiato un pezzo, coi loro pesi"""
     k=np.cumsum([0]+[len(done[n][0]) for n in names]); co=np.concatenate([done[n][0] for n in names]); f=np.concatenate([done[n][1]+k[i] for i,n in enumerate(names)]); W=np.concatenate([done[n][2] for n in names])
     return co,f,W,BVHTree.FromPolygons(co.tolist(),f.tolist())
+def above(e,s,hs=(-.001,.011,.017)):
+    """i ciuffi (voce "cards") sono stesi sulla scultura: qui salgono sopra il guscio ridotto, che a tratti sta più in fuori e li coprirebbe; hs = quanto almeno, alla radice, a metà e in punta (meno dove la superficie è tonda, come in pelt.cards: in cima alla testa le punte alte da dietro mostrerebbero la pancia)"""
+    for c in e["cards"]:
+        P=[Vector(p)*.001 for p in c[0]]; k=1-.8*min(1,max(0,(P[2]-P[0]).normalized().dot(Vector(c[1][2])-Vector(c[1][0]))))
+        for i,(p,h) in enumerate(zip(P,hs)):
+            h=h*k if h>0 else h; q,n,_,_=s[3].find_nearest(p); v=p-q; d=v.dot(n)
+            if d<h and (v-n*d).length<.004: c[0][i]=list((p+n*(h-d))*1000)
 def weigh(n,q,o,sk,bones,done):
     co,f=arrays(o.data); e,_=edges_of(f); nn=vnormals(co,f)
     if "kind" in q:                                                         # ogni elemento prende un peso solo: scaglie dal loro centro, il resto dal punto d'attacco
@@ -20,7 +27,7 @@ def weigh(n,q,o,sk,bones,done):
         if "fix" in q: W=q["fix"](co,W,bones)
     else:
         W,_=lining(co,f,nn,sk.take(co,nn),sk); W=smooth(W,e,q["soft"])
-        if q.get("skirt"): W=skirt(co,W,e,bones,done["trousers"],O.share)
+        if q.get("skirt"): W=skirt(co,W,e,bones,done["trousers"],q.get("share",O.share))
         if "fix" in q: W=q["fix"](co,W,bones)
         W,_=lining(co,f,nn,W,sk)
     if "like" in q:                                                         # dove passa sotto un pezzo largo ne prende i pesi: così piegandosi non lo buca
@@ -33,7 +40,11 @@ if __name__=="__main__":
         n=next(n for n in todo if all(x in done for x in (*O.PIECES[n].get("on",()),*filter(None,(O.PIECES[n].get("like"),))))); todo.remove(n); o=bpy.data.objects[n+"_low"]; done[n]=weigh(n,O.PIECES[n],o,sk,bones,done); give(o,done[n][2],bones)
         o.modifiers.clear(); o.modifiers.new("Armature","ARMATURE").object=arm; w=done[n][2]; print("WEIGHTS %s: %d vertici, ossa %s"%(n,len(w),", ".join("%s %.0f%%"%(bones[i][2:],100*w[:,i].mean()) for i in np.argsort(-w.mean(0))[:5] if w[:,i].mean()>.01)))
     for n,q in getattr(O,"FUR",{}).items():
-        E=[e for e in json.load(open(os.path.join(os.path.abspath(O.SCULPT),"low.json"))) if e["kind"]=="fur" and e["piece"]==n]; m=Fc.fur_mesh(E[0],q.get("roll",False),seed=len(n)*7+3)
+        E=[e for e in json.load(open(os.path.join(os.path.abspath(O.SCULPT),"low.json"))) if e["kind"]=="fur" and e["piece"]==n]; s=under(done,q["on"])
+        for e in E:
+            if "cards" in e: above(e,s)
+        m=Fc.fur_mesh(E[0],q.get("roll",False),seed=len(n)*7+3)
         for e in E[1:]: x=Fc.fur_mesh(e,q.get("roll",False),seed=len(n)*7+3); x["f"]=x["f"]+len(m["v"]); m={k:np.concatenate([m[k],x[k]]) for k in m}
-        o=Fc.fur_object(n+"_low",m,None); s=under(done,q["on"]); u,i=np.unique(m["a"].round(5),axis=0,return_inverse=True); W=np.array([on(*s,p) for p in u])[i.ravel()]; give(o,W,bones); o.modifiers.new("Armature","ARMATURE").object=arm; o.color=(.36,.30,.25,1); print("WEIGHTS %s: %d triangoli di pelo"%(n,2*len(m["f"])))
+        if "worn" in q: m["v"]=q["worn"](m["v"],m["n"])
+        o=Fc.fur_object(n+"_low",m,None); u,i=np.unique(m["a"].round(5),axis=0,return_inverse=True); W=np.array([on(*s,p) for p in u])[i.ravel()]; give(o,W,bones); o.modifiers.new("Armature","ARMATURE").object=arm; o.color=(.36,.30,.25,1); print("WEIGHTS %s: %d triangoli di pelo"%(n,2*len(m["f"])))
     body.hide_render=False; body.hide_set(False); body.color=COL["body"]; bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,"work.blend"),copy=True)

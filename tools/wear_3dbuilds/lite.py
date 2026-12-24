@@ -2,11 +2,21 @@
 # blender --background --factory-startup --python lite.py -- <cartella con gli STL> <cartella project da pubblicare> nome:triangoli[,nome:triangoli…]
 import bpy,bmesh,sys,os,re,base64,struct,numpy as np
 A=sys.argv[sys.argv.index("--")+1:]; W,P=A[0],A[1]
+def tufts(T):                                                              # pelo di pelt.py, 22 triangoli a ciuffo: ciuffi che si incrociano -> una mesh sola con gli stessi spigoli. Gruppi di ciuffi lontani tra loro, uniti uno dopo l'altro
+    T=T.reshape(-1,22,3,3); lo,hi=T.min((1,2)),T.max((1,2)); sets=[]; col=bpy.data.collections.new("c"); ob=[]
+    for i in range(len(T)):
+        for s in sets:
+            if not ((lo[s]<=hi[i]+.05)&(hi[s]>=lo[i]-.05)).all(1).any(): s.append(i); break
+        else: sets.append([i])
+    for s in sets: V,i=np.unique(np.round(T[s].reshape(-1,3),4),axis=0,return_inverse=True); me=bpy.data.meshes.new("g"); me.from_pydata(V.tolist(),[],i.reshape(-1,3).tolist()); ob.append(bpy.data.objects.new("g",me))
+    bpy.context.scene.collection.objects.link(ob[0]); bpy.context.view_layer.objects.active=ob[0]; [col.objects.link(o) for o in ob[1:]]; m=ob[0].modifiers.new("b","BOOLEAN"); m.operation="UNION"; m.operand_type="COLLECTION"; m.collection=col; m.solver="MANIFOLD"; bpy.ops.object.modifier_apply(modifier="b"); ob[0].modifiers.new("t","TRIANGULATE"); bpy.ops.object.modifier_apply(modifier="t"); return ob[0]
 for q in A[2].split(","):
     n,k=q.split(":"); k=int(k); bpy.ops.wm.read_factory_settings(use_empty=True)
-    d=open(os.path.join(W,n+".stl"),"rb").read(); c=int.from_bytes(d[80:84],"little"); T=np.frombuffer(d[84:],dtype=np.dtype([("n","<f4",3),("v","<f4",(3,3)),("a","<u2")]),count=c)["v"].reshape(-1,3).astype(float); V,i=np.unique(np.round(T,3),axis=0,return_inverse=True)
-    F=i.reshape(-1,3); F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]; me=bpy.data.meshes.new(n); me.from_pydata(V.tolist(),[],F.tolist()); print('LITE pulite',c-len(F),'valida',me.validate(verbose=False),flush=True); o=bpy.data.objects.new(n,me); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.objects.active=o
-    m=o.modifiers.new("d","DECIMATE"); m.ratio=min(1,k/len(me.polygons)); bpy.ops.object.modifier_apply(modifier="d")
+    d=open(os.path.join(W,n+".stl"),"rb").read(); c=int.from_bytes(d[80:84],"little"); T=np.frombuffer(d[84:],dtype=np.dtype([("n","<f4",3),("v","<f4",(3,3)),("a","<u2")]),count=c)["v"].reshape(-1,3).astype(float)
+    if n.startswith("fur_") and c%22==0: o=tufts(T)
+    else:
+        V,i=np.unique(np.round(T,3),axis=0,return_inverse=True); F=i.reshape(-1,3); F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]; me=bpy.data.meshes.new(n); me.from_pydata(V.tolist(),[],F.tolist()); print('LITE pulite',c-len(F),'valida',me.validate(verbose=False),flush=True); o=bpy.data.objects.new(n,me); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.objects.active=o
+    m=o.modifiers.new("d","DECIMATE"); m.ratio=min(1,k/len(o.data.polygons)); bpy.ops.object.modifier_apply(modifier="d")
     print('LITE decimata',len(o.data.polygons),flush=True); b=bmesh.new(); b.from_mesh(o.data); bmesh.ops.triangulate(b,faces=b.faces); bad=[e for e in b.edges if len(e.link_faces)!=2]
     for _ in range(4):                                                      # dove la decimazione lascia un orlo aperto o doppio si toglie e si richiude
         if not bad: break

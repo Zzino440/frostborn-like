@@ -46,6 +46,7 @@ const MILESTONES := [
 	["Vestiti del battitore", {&"studded": 1}, 13.0, 20.0],
 	["Vestiti dell'esploratore", {&"explorer": 1}, 34.0, 52.0],
 	["Vestiti del custode", {&"runekeeper": 1}, 90.0, 130.0],
+	["Vestiti del signore dei lupi", {&"wolf": 1}, 90.0, 130.0],
 	["Lancia d'osso", {&"weapon_spear_bone": 1}, 1.5, 4.0],
 	["Arma di ferro", {&"weapon_sword_steel": 1}, 5.0, 12.0],
 	["Arma del guardiano", {&"weapon_sword_warden": 1}, 15.0, 32.0],
@@ -57,14 +58,14 @@ const MILESTONES := [
 ]
 
 const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
-## Gradi di equipaggiamento: vestiti, armi, Forza dell'insieme (la stessa con ogni arma del grado) e livelli di Fama con cui
+## Gradi di equipaggiamento: vestiti (due = si sceglie), armi, Forza dell'insieme (la stessa con ogni arma del grado) e livelli di Fama con cui
 ## si gioca l'anello di terre che li dà (docs/progression.md): le ricette del grado stanno tutte lì dentro, così un pezzo si
 ## apre quando i suoi materiali si trovano già, e il grado è finito prima dell'anello dopo.
 const TIERS := [
-	["hunter", [&"weapon_spear_bone"], 20, 1, 7],
-	["studded", [&"weapon_sword_steel", &"weapon_axe_war"], 40, 7, 12],
-	["explorer", [&"weapon_spear_warden", &"weapon_sword_warden", &"weapon_axe_warden"], 60, 12, 18],
-	["runekeeper", [&"weapon_spear_runekeeper", &"weapon_sword_runekeeper", &"weapon_axe_runekeeper"], 80, 18, 25],
+	[["hunter"], [&"weapon_spear_bone"], 20, 1, 7],
+	[["studded"], [&"weapon_sword_steel", &"weapon_axe_war"], 40, 7, 12],
+	[["explorer"], [&"weapon_spear_warden", &"weapon_sword_warden", &"weapon_axe_warden"], 60, 12, 18],
+	[["runekeeper", "wolf"], [&"weapon_spear_runekeeper", &"weapon_sword_runekeeper", &"weapon_axe_runekeeper"], 80, 18, 25],
 ]
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)
 ## Danno al secondo di un'arma tenendo premuto, per grado (docs/balance.md → «Armi»): dalla lancia di legno, +30% a ogni grado,
@@ -170,19 +171,20 @@ func _tiers() -> int:
 	print("GRADI (Forza con ogni arma, livelli delle ricette)")
 	var bad := 0
 	for tier in TIERS:
-		var parts: Array = PIECES.map(func(piece: String) -> ItemData: return load("res://data/items/wear/wear_%s_%s.tres" % [piece, tier[0]]))
-		var power: int = parts.reduce(func(n: int, item: ItemData) -> int: return n + item.power, 0)
-		var paths: Array = PIECES.map(func(piece: String) -> String: return "recipe_wear_%s_%s.tres" % [piece, tier[0]])
-		var ok := true
-		for id in tier[1]:
-			ok = ok and power + _recipes[id].result.power == tier[2]
-			paths.append("recipe_%s.tres" % id)
-		var levels: Array = _all.filter(func(r: RecipeData) -> bool: return r.resource_path.get_file() in paths).map(
-				func(r: RecipeData) -> int: return r.level)
-		ok = ok and levels.min() >= tier[3] and levels.max() <= tier[4]
-		bad += 0 if ok else 1
-		print("  %-12s Forza %d, livelli %d–%d (terre dal %d al %d) %s" % [tier[0], tier[2], levels.min(), levels.max(), tier[3], tier[4],
-				"ok" if ok else "FUORI"])
+		for outfit: String in tier[0]:
+			var parts: Array = PIECES.map(func(piece: String) -> ItemData: return load("res://data/items/wear/wear_%s_%s.tres" % [piece, outfit]))
+			var power: int = parts.reduce(func(n: int, item: ItemData) -> int: return n + item.power, 0)
+			var paths: Array = PIECES.map(func(piece: String) -> String: return "recipe_wear_%s_%s.tres" % [piece, outfit])
+			var ok := true
+			for id in tier[1]:
+				ok = ok and power + _recipes[id].result.power == tier[2]
+				paths.append("recipe_%s.tres" % id)
+			var levels: Array = _all.filter(func(r: RecipeData) -> bool: return r.resource_path.get_file() in paths).map(
+					func(r: RecipeData) -> int: return r.level)
+			ok = ok and levels.min() >= tier[3] and levels.max() <= tier[4]
+			bad += 0 if ok else 1
+			print("  %-12s Forza %d, livelli %d–%d (terre dal %d al %d) %s" % [outfit, tier[2], levels.min(), levels.max(), tier[3], tier[4],
+					"ok" if ok else "FUORI"])
 	return bad
 
 
@@ -243,7 +245,7 @@ func _chests() -> int:
 			var tier: int = loot.tier_of(place.difficulty, reach)
 			if tier > 1:                     # veste già il grado prima, tranne due pezzi: quelli può trovarli
 				for piece: String in ["helmet", "trousers"]:
-					var item: ItemData = load("res://data/items/wear/wear_%s_%s.tres" % [piece, loot.TIER_WEAR[tier - 1]])
+					var item: ItemData = load("res://data/items/wear/wear_%s_%s.tres" % [piece, loot.TIER_WEAR[tier - 1][0]])
 					reach.best[item.slot] = item.power
 			for n in CHEST_VISITS:
 				for kind in 4:
@@ -438,7 +440,7 @@ func active(id: StringName) -> float:
 
 
 func _is_outfit(id: StringName) -> bool:
-	return TIERS.any(func(tier: Array) -> bool: return tier[0] == String(id))
+	return TIERS.any(func(tier: Array) -> bool: return String(id) in tier[0])
 
 
 func _sum(items: Dictionary, per: int) -> float:

@@ -28,12 +28,12 @@ for item in A[1:] or O.ITEMS:
         if over:                                                            # in ogni punto vince la faccia più in fuori tra quelle appoggiate sopra
             To=BVHTree.FromPolygons(co.tolist(),f[nb:].tolist()); far=q.get("reach",.009)
             for a in range(len(j)):
-                m=Vector(nor[j[a]]); u=.0015 if hit[a]>=0 else .006; at=Vector(loc[a])-m*u; go=far+u
+                m=Vector(nor[j[a]]); u=.0015 if hit[a]>=0 else .006; at=Vector(loc[a])+m*far; go=far+u
                 while go>0:
-                    h=To.ray_cast(at,m,go)
+                    h=To.ray_cast(at,-m,go)
                     if h[0] is None: break
-                    if h[1].dot(m)>0: hit[a]=nb+h[2]; loc[a]=h[0]
-                    at=h[0]+m*1e-5; go-=h[3]+1e-5
+                    if h[1].dot(m)>0: hit[a]=nb+h[2]; loc[a]=h[0]; break
+                    at=h[0]-m*1e-5; go-=h[3]+1e-5
         ok=hit>=0; h=f[hit]; z=Bk.inside(co,h,loc); take=lambda x:(x[h]*z.reshape(z.shape+(1,)*(x.ndim-1))).sum(1); near=np.zeros(len(co),bool); near[h[ok].ravel()]=True
         a=take(smooth(Bk.occlusion(co,nn,ALL,rings(e,len(co),near,3)),e,2)); a[~ok]=np.median(a[ok]) if ok.any() else 1; ao[j]=a; note.append("%s %.2f%%"%(p,100-ok.mean()*100) if ok.mean()<.99 else "")
         src[j]=np.where(ok,own[hit],SRCS.index(base[0]))

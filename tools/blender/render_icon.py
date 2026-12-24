@@ -20,6 +20,8 @@ Usa la versione alta del modello (art/blender/.../*_hires.glb).
          -35) e camera più dall'alto (PROP_PITCH_DEG), così si vede il piano.
 --kit = pezzi del kit dei muri (assets/environment/buildings/wall/): materiali rifatti dai .tres di Godot
          (build_kit_textured.py), sennò escono bianchi.
+--grey-fur = vestiti: pelo senza la tinta calda del suo .tres, che nel gioco serve solo a compensare il celeste delle ombre
+         (outfit del lupo: grigio in gioco, marrone nell'icona).
 --check = immagine di controllo: l'icona su sfondo scuro e chiaro, a 256 e a 64 px.
 """
 import math
@@ -66,13 +68,22 @@ def fur(mat):
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     tex, mix, clip = (nt.nodes.new("ShaderNode" + n) for n in ("TexImage", "Mix", "Math"))
-    tex.image = bpy.data.images.load(str(ROOT / "art/wear_bases/fur/fur_color.png"))
+    tex.image = bpy.data.images.load(str(ROOT / re.search(r'path="res://([^"]+)"', text).group(1)))
     mix.data_type, mix.blend_type, mix.inputs["Factor"].default_value = "RGBA", "MULTIPLY", 1.0
-    mix.inputs[7].default_value = [((c + 0.055) / 1.055) ** 2.4 for c in num("albedo_color")[:3]] + [1.0]
+    tint = [((c + 0.055) / 1.055) ** 2.4 for c in num("albedo_color")[:3]]
+    if "--grey-fur" in args:
+        tint = [sum(tint) / 3] * 3
+    mix.inputs[7].default_value = tint + [1.0]
     clip.operation, clip.inputs[1].default_value = "GREATER_THAN", num("alpha_scissor_threshold")[0]
     bsdf.inputs["Roughness"].default_value = num("roughness")[0]
     nt.links.new(tex.outputs["Color"], mix.inputs[6])
     nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    if "vertex_color_use_as_albedo = true" in text:   # ogni ciuffo ha la sua tinta (outfit del lupo)
+        tone, both = nt.nodes.new("ShaderNodeVertexColor"), nt.nodes.new("ShaderNodeMix")
+        both.data_type, both.blend_type, both.inputs["Factor"].default_value = "RGBA", "MULTIPLY", 1.0
+        nt.links.new(mix.outputs[2], both.inputs[6])
+        nt.links.new(tone.outputs["Color"], both.inputs[7])
+        nt.links.new(both.outputs[2], bsdf.inputs["Base Color"])
     nt.links.new(tex.outputs["Alpha"], clip.inputs[0])
     nt.links.new(clip.outputs[0], bsdf.inputs["Alpha"])
 
