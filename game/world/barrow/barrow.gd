@@ -38,6 +38,7 @@ var _rng := RandomNumberGenerator.new()
 var _player: Node3D
 var _relight := 0.0
 var _light := BarrowLight.new()        ## torce cotte nella pietra, fuochi vivi, ombre sotto i piedi
+var _omen := BarrowOmen.new()          ## i segni del re che si avvicina
 var _stray := 1.5
 var _left := false
 var _seen := 0                         ## la stanza più avanti in cui si è stati
@@ -48,6 +49,7 @@ var _aside := {}                       ## oggetto → quantità spostati dal bau
 var _leftover := {}                    ## quello che resta nel prossimo baule della stanza (piani senza re)
 var _shrines := 0
 var _sides := 0
+var _told := {}                        ## scene già viste nelle stanze di questa discesa (BarrowTale)
 var _down := Vector3.INF               ## tumulo senza fondo: la scala per il piano sotto
 
 
@@ -59,6 +61,8 @@ func _ready() -> void:
 	_rng.seed = seed_value
 	_prepare()
 	add_child(_light)
+	_omen.setup(self, _light)
+	add_child(_omen)
 	exit_reached.connect(Settings.set_underground.bind(false))       # la mappa del mondo si apre sopra: il tumulo resta caricato
 	_assemble()
 	_show_rooms()
@@ -166,6 +170,7 @@ func _assemble() -> void:
 	BarrowKit.dress(depths.look() if depths else data)
 	$Ambience.amb_color = BarrowKit.look.ambient.lerp(Color(0.5, 0.55, 0.62), 0.4)
 	$Ambience.apply($Ambience.preset)
+	_told = {}
 	var at := Vector3.ZERO
 	var scenes := _pick_rooms()
 	for scene in scenes:
@@ -173,8 +178,11 @@ func _assemble() -> void:
 		holder.add_child(room)
 		room.position = at
 		room.deep = float(rooms.size()) / maxi(scenes.size() - 1, 1)
+		if depths:                         # al re di questa pietra si arriva in cinque piani
+			room.deep = ((depths.depth - 1) % BarrowDepths.KING_EVERY + room.deep) / BarrowDepths.KING_EVERY
 		room.with_side = room.plan.contains("G") and _sides < most_sides() and _rng.randf() < SIDE_ODDS
 		_sides += int(room.with_side)
+		room.told = _told
 		room.build(_rng.randi(), _rng.randf() < 0.5)
 		rooms.append(room)
 		at += room.at(room.exit_cell) + Vector3(0.0, 0.0, -BarrowRoom.CELL)
@@ -183,6 +191,7 @@ func _assemble() -> void:
 	_build_end(holder, at)
 	_mark_doors()
 	_light.bake(rooms, BarrowTrials.HALF_LIGHT if &"dark" in trials else 1.0)
+	_omen.begin()
 
 
 ## Camerette per discesa, al più.
@@ -754,8 +763,7 @@ func _in_sight(i: int) -> bool:
 	var far := absf(_player.global_position.z - edge)
 	if far < (FAR_NORTH if i > here else FAR_SOUTH) + (0.0 if not rooms[i].visible else FAR_BACK):
 		return true
-	return rooms[i].returning > 0 or i < here and rooms[i].enemies.any(func(e: Variant) -> bool:      # chi insegue non sparisce con la sua stanza
-		return is_instance_valid(e) and e.is_in_group(Targeting.GROUP) and Health.of(e).is_alive() and not e.unaware())
+	return rooms[i].returning > 0 or i < here and rooms[i].roused()      # chi insegue non sparisce con la sua stanza
 
 
 ## La porta della stanza `i` si sta aprendo: di là compare la stanza, buia, e i fuochi prendono dal più vicino al più lontano.

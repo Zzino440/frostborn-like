@@ -15,6 +15,8 @@ const SHADE := preload("res://game/world/barrow/barrow_shade.gdshader")
 const MAX_SHADES := 32
 const FEET := 0.85                     ## diametro dell'ombra stretta fra i piedi: senza, chi cammina sembra sospeso
 
+var stirred := Vector2(1.0, 0.0)       ## i fuochi adesso: forza (1 = la loro) e quanto li piega un colpo di vento (`stir`)
+
 var _bakes: Dictionary[BarrowRoom, Bake] = {}
 var _origin := Vector2.ZERO            ## angolo della mappa (mondo XZ)
 var _size := Vector2i.ONE              ## in punti
@@ -78,9 +80,13 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 	WorkerThreadPool.wait_for_group_task_completion(group)
 	_origin = box.position
 	var king := NO_KING                    # da qui verso nord comincia la sala del re, col suo fuoco
+	var road := rooms.duplicate()
 	for room in rooms:
 		if room is BarrowHall:
 			king = _bakes[room].area.end.y
+			road.erase(room)
+	var from := _bakes[road[0]].area.end.y
+	var grow := Vector4(from, 1.0 / (from - _bakes[road[-1]].area.position.y), road[0].grown(1.0), road[-1].grown(1.0))
 	_size = Vector2i((box.size / TEXEL).ceil()) + Vector2i.ONE
 	_light_image = Image.create_empty(_size.x, _size.y, false, Image.FORMAT_RGBAH)
 	_light_image.fill(Color(0, 0, 1, 0))
@@ -96,11 +102,21 @@ func bake(rooms: Array[BarrowRoom], night := 1.0) -> void:
 		material.set_shader_parameter(&"map_rect", Vector4(_origin.x, _origin.y, 1.0 / (_size.x * TEXEL), 1.0 / (_size.y * TEXEL)))
 		material.set_shader_parameter(&"night", night)
 		material.set_shader_parameter(&"king_from", king)
+		material.set_shader_parameter(&"grow", grow)
+	stir(Vector2(1.0, 0.0))
 	BarrowAir.dress().set_shader_parameter(&"night", night)
 	for lamp in _lamps:
 		lamp.light_color = HAND
 		lamp.set_meta(&"night", night)
 	_show_wake()
+
+
+## Tutti i fuochi insieme: `how.x` la loro forza, `how.y` quanto si piegano (i segni del re, BarrowOmen).
+func stir(how: Vector2) -> void:
+	stirred = how
+	for material in BarrowKit.lit():
+		material.set_shader_parameter(&"stir", how.x)
+	BarrowAir.dress().set_shader_parameter(&"stir", how)
 
 
 func _place(job: Bake) -> void:
@@ -242,7 +258,7 @@ func _light_walkers() -> void:
 		lamp.global_position = at + Vector3.UP * 0.4
 		lamp.light_color = tint.lerp(Color.WHITE, 0.25)
 		lamp.light_energy = 0.0
-	lamp.light_energy = lerpf(lamp.light_energy, power * 1.6 * float(lamp.get_meta(&"night", 1.0)), 0.35)
+	lamp.light_energy = lerpf(lamp.light_energy, power * 1.6 * stirred.x * float(lamp.get_meta(&"night", 1.0)), 0.35)
 
 
 ## Un'ombra morbida per chi sta in piedi, spinta dalla parte opposta al fuoco: al posto di quelle vere, che ridisegnavano ogni corpo.

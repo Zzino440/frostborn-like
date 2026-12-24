@@ -4,6 +4,8 @@
 #
 #   tools/godot/pc_room.sh               una riga con CPU e RAM libera; esce con 0 se c'è posto, con 1 se no
 #   tools/godot/pc_room.sh --wait 600    aspetta che ci sia posto, al massimo tanti secondi
+#
+# Mai in una pipe (`pc_room.sh | tail -1 && prova`): l'esito diventa quello di tail e la prova parte lo stesso.
 set -u
 MAX_CPU=75        # % già occupata
 MIN_GB=5          # GB di RAM liberi: una prova di Godot ne prende quasi uno

@@ -8,6 +8,9 @@ extends SceneTree
 ## dello scatto) [--flood=4.5] (la fonderia tanti secondi dopo che si è entrati, col metallo che arriva) [--dawn] (stanza che si sta accendendo) [--torch=N] (da vicino il fuoco N della stanza,
 ## a --near=2.4 metri e --pitch=30 gradi, per --frames=4 fotogrammi ogni --every=7: con --fixed-fps 15 sono 1/15 di secondo; --stay = camera
 ## del gioco, ferma) [--bench] (tempo medio di un fotogramma). Stampa draw call e primitive.
+## [--rooms=catacomb,gallery] (queste stanze al posto di quelle pescate) [--tale=boat,feast] (queste scene dove ci stanno, col PG lì accanto: solo le stanze che
+## ne hanno una). [--sign=10,40,80] (un segno del re: uno scatto tanti fotogrammi dopo che è cominciato; col suono, in un filmato: aggiungere
+## prima dei due trattini --write-movie <file.avi> --fixed-fps 30, e tagliare dai fotogrammi che stampa).
 
 const SET := ["helmet", "coat", "bracers", "trousers", "boots"]
 
@@ -43,17 +46,28 @@ func _run() -> void:
 		else:
 			player.hold_item(item)
 	load("res://game/world/barrow/barrow.gd").next_seed = int(asked.seed)
+	var tales := Array(String(asked.get("tale", "")).split(",", false)).map(func(tale: String) -> StringName: return StringName(tale))
+	load("res://game/world/barrow/barrow_tale.gd").asked.assign(tales)
 	var land := "res://data/places/place_%s.tres" % asked.place
 	var map = load("res://game/world/crypt/crypt.tscn" if ResourceLoader.exists(land) else "res://game/world/barrow/barrow_%s.tscn" % asked.place).instantiate()
 	if ResourceLoader.exists(land):    # --place=dead_forest: la cripta di quella terra
 		map.land = load(land)
+	elif asked.has("rooms"):
+		map.data = map.data.duplicate()
+		map.data.deck.assign(Array(asked.rooms.split(",")).map(func(room: String) -> PackedScene: return load("res://game/world/barrow/rooms/room_%s.tscn" % room)))
+		map.data.rooms = map.data.deck.size()
+		map.data.signature = null
 	world.add_child(map)
 	map.enter(player)
+	map._omen.set_process(false)       # i segni del re arrivano quando vogliono: le foto no
 	player.health.invulnerable = true
 	for i in map.rooms.size():
 		var room = map.rooms[i]
 		var called: String = "Hall" if room == map.hall else String(room.scene_file_path.get_file().get_basename()).trim_prefix("room_")
 		if asked.only and not Array(asked.only.to_lower().split(",")).any(func(part: String) -> bool: return called == "Hall" if part == "hall" else called.to_lower().contains(part)):
+			continue
+		var tale = room.shown.keys().filter(func(one: StringName) -> bool: return one in tales)
+		if not tales.is_empty() and tale.is_empty():
 			continue
 		for k in i:
 			if map.doors[k]:
@@ -64,7 +78,8 @@ func _run() -> void:
 			player.global_position = room.to_global(room.CENTER + Vector3(0.0, 0.1, float(asked.z) if asked.has("z") else 3.5 if asked.has("wake") else 7.0))
 		else:
 			var spot: PackedStringArray = String(asked.get("spot", "")).split(",")
-			player.global_position = room.to_global(_spot(room) if spot.size() < 2 else Vector3(float(spot[0]), 0.0, float(spot[1]))) + Vector3.UP * 0.1
+			var here: Vector3 = _beside(room, room.shown[tale[0]].origin) if tale else _spot(room)
+			player.global_position = room.to_global(here if spot.size() < 2 else Vector3(float(spot[0]), 0.0, float(spot[1]))) + Vector3.UP * 0.1
 			for enemy in room.enemies:
 				if is_instance_valid(enemy):
 					enemy.set_physics_process(false)
@@ -97,6 +112,17 @@ func _run() -> void:
 			await process_frame
 		for n in 70 if room == map.hall and asked.has("wake") else 1 if asked.has("torch") and asked.has("dawn") else int(asked.get("open", 30)):
 			await process_frame
+		if asked.has("sign"):
+			map._omen._still = 1.0
+			print("SEGNO %s: dal fotogramma %d" % [called, Engine.get_frames_drawn()])
+			map._omen.give(player)
+			var gone := 0
+			for wait: String in asked.sign.split(","):
+				while gone < int(wait):
+					await process_frame
+					gone += 1
+				root.get_texture().get_image().save_png("%s/%s_%s_segno_%03d.png" % [asked.out, asked.place, called, gone])
+			continue
 		if asked.has("torch"):
 			if not asked.has("stay"):
 				camera.set_process(false)
@@ -123,6 +149,17 @@ func _run() -> void:
 		print("FOTO %s: %d draw call, %d primitive" % [file.get_file(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()
+
+
+## A tre passi da una scena, verso sud e verso il centro della stanza.
+func _beside(room, scene: Vector3) -> Vector3:
+	var best := Vector3.ZERO
+	var want := scene + Vector3(-signf(scene.x) * 2.0, 0.0, 1.6)
+	for cell: Vector2i in room.cells:
+		var at: Vector3 = room.at(cell)
+		if room.cells[cell] == "." and at.distance_to(scene) > 1.9 and at.distance_to(want) < best.distance_to(want):
+			best = at
+	return best
 
 
 ## Una casella libera un po' a sud del centro: si vede la stanza davanti.

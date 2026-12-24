@@ -53,6 +53,7 @@ const LIGHTS: Dictionary[StringName, Array] = {     ## pezzo → [altezza della 
 }
 const KEEP_CLEAR := "EXHvdAV123Ct*$bDRG+&~-=mic"      ## su queste caselle, e accanto, niente per terra
 const TRAPS := "vdAV~="                        ## qui sopra niente nemmeno nell'aria
+const TO_SEE := "P123tCD4567"                  ## un raggio di luna non ci passa davanti: pilastri, cose da leggere o da usare, scene
 const CEILING := 3.4
 
 var on_ground: Array[Vector2i] = []    ## caselle con qualcosa posato per terra (prove)
@@ -60,6 +61,7 @@ var _room: BarrowRoom
 var _look: BarrowData
 var _rng := RandomNumberGenerator.new()
 var _lane: Dictionary[Vector2i, bool] = {}
+var _road: Array[Vector2i] = [Vector2i.ZERO]       ## la strada più corta dall'ingresso all'uscita
 var _used: Dictionary[Vector2i, bool] = {}
 var _count: Dictionary[StringName, int] = {}
 
@@ -70,6 +72,8 @@ static func dress(room: BarrowRoom, seed_value: int) -> void:
 	decor._look = BarrowKit.look
 	decor._rng.seed = hash([seed_value, "arredo"])
 	decor._dress()
+	if decor._look.vein == BarrowData.Vein.STEPS:
+		decor._leave_prints(hash([seed_value, "orme"]))
 
 
 func _dress() -> void:
@@ -92,7 +96,7 @@ func _dress() -> void:
 		elif _rng.randf() < _look.clutter * (1.5 if corner else 0.75):        # gli angoli si riempiono prima
 			_place(cell, Where.CORNER if corner else Where.WALL, sides)
 	for cell in _room.cells:                     # appeso ai muri: anche lungo il passaggio, che sta in alto
-		if _room.is_solid(cell) or _room.cells[cell] in BarrowRoom.HIDDEN:
+		if _room.is_solid(cell) or _room.cells[cell] in BarrowRoom.HIDDEN + BarrowTale.MARKS:
 			continue
 		for side: Vector2i in [BarrowRoom.NORTH, BarrowRoom.EAST, BarrowRoom.WEST]:
 			if _room.cells.get(cell + side, "") == "#" and _rng.randf() < _look.clutter * 0.3:
@@ -131,17 +135,41 @@ func _find_lane() -> void:
 		var cell: Vector2i = line.pop_front()
 		for side: Vector2i in [BarrowRoom.NORTH, BarrowRoom.EAST, BarrowRoom.WEST, BarrowRoom.SOUTH]:
 			var next := cell + side
-			if not from.has(next) and not _room.is_solid(next) and not _room.cells[next] in "PplBDCt123HR~mic":
+			if not from.has(next) and not _room.is_solid(next) and not _room.cells[next] in "PplBDCt123HR~mic" + BarrowTale.MARKS:
 				from[next] = cell
 				line.append(next)
 	var at := _room.exit_cell
 	while from.has(at) and at != Vector2i.ZERO:
+		_road.insert(1, at)
 		_lane[at] = true
 		var step := from[at] - at
 		var beside := Vector2i(absi(step.y), absi(step.x))
-		_lane[at + beside if not _room.is_solid(at + beside) else at - beside] = true
+		_lane[at + beside if not _room.is_solid(at + beside) and not _room.cells[at + beside] in BarrowTale.MARKS else at - beside] = true
 		at = from[at]
 	_lane[Vector2i.ZERO] = true
+
+
+## Orme come quelle del PG, di chi è sceso prima: vanno tutte dal re, nessuna torna, e di stanza in stanza sono di meno. Mai sulle
+## trappole: direbbero che lì si può passare.
+func _leave_prints(seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for i in roundi(_look.veins * lerpf(1.6, 0.4, _room.deep)):
+		var way := Curve3D.new()
+		var aside := Vector3(1.0, 0.0, 1.0) * rng.randf_range(-0.6, 0.6)
+		for cell in _road:
+			way.add_point(_room.at(cell) + aside + Vector3(rng.randf_range(-0.25, 0.25), 0.0, rng.randf_range(-0.25, 0.25)))
+		var foot := 1.0
+		var gone := rng.randf_range(0.3, 0.8)
+		while gone < way.get_baked_length() - 0.3:
+			var ahead := way.sample_baked(gone + 0.3) - way.sample_baked(gone - 0.3)
+			var yaw := atan2(ahead.x, -ahead.z)
+			var spot := way.sample_baked(gone) + Vector3(cos(yaw), 0.0, sin(yaw)) * 0.1 * foot
+			var cell := _room.cell_at(spot)
+			if rng.randf() > 0.1 and not cell in _room.pools and not _room.cells.get(cell, "#") in TRAPS:
+				_room.add_print(spot, yaw + 0.13 * foot)
+			foot = -foot
+			gone += rng.randf_range(0.58, 0.68)
 
 
 ## Pesca fra i pezzi che stanno lì e lo cuce.
@@ -150,17 +178,17 @@ func _place(cell: Vector2i, where: Where, sides: Array) -> void:
 	var fit: Array[StringName] = []
 	for piece in _look.dressing:
 		var rule: Array = PIECES.get(piece, [])
-		if rule.is_empty() or not BarrowKit.has_piece(piece) or _count.get(piece, 0) >= rule[3]:
+		if rule.is_empty() or not BarrowKit.has_piece(piece) or _count.get(piece, 0) >= (roundi(_room.grown(rule[3])) if piece in _look.grows else rule[3]):
 			continue
 		if rule[0] == where or (where == Where.CORNER and rule[0] == Where.WALL) or (where == Where.FLOOR and rule[0] == Where.HANGING):
 			fit.append(piece)
-			total += _look.dressing[piece]
+			total += _weight(piece)
 	if fit.is_empty():
 		return
 	var draw := _rng.randf() * total
 	var chosen := fit[-1]
 	for piece in fit:
-		draw -= _look.dressing[piece]
+		draw -= _weight(piece)
 		if draw <= 0.0:
 			chosen = piece
 			break
@@ -199,6 +227,10 @@ func _place(cell: Vector2i, where: Where, sides: Array) -> void:
 		_room.add_glim(spot + Vector3.UP * fire[0], fire[1], fire[2])
 
 
+func _weight(piece: StringName) -> float:
+	return _room.grown(_look.dressing[piece]) if piece in _look.grows else _look.dressing[piece]
+
+
 ## Un masso venuto giù in un angolo: è l'unica cosa che ferma chi cammina, tonda e contro i muri.
 func _boulder(cell: Vector2i, sides: Array[Vector2i]) -> void:
 	var size := _rng.randf_range(0.85, 1.25)
@@ -231,12 +263,11 @@ func _nook(cell: Vector2i, side: Vector2i, other: Vector2i) -> Transform3D:
 func _air() -> void:
 	var open: Array[Vector2i] = []
 	for cell in _room.cells:
-		if not _room.is_solid(cell) and not _room.cells[cell] in BarrowRoom.HIDDEN and not _room.cells[cell] in "PEX":
+		if not _room.is_solid(cell) and not _room.cells[cell] in BarrowRoom.HIDDEN + BarrowRoom.SIDE + "PEX":        # sotto un tetto ancora chiuso si vedrebbe nel nero
 			var near_trap := false
 			for side: Vector2i in [Vector2i.ZERO, BarrowRoom.NORTH, BarrowRoom.EAST, BarrowRoom.WEST, BarrowRoom.SOUTH]:
 				near_trap = near_trap or _room.cells.get(cell + side, "#") in TRAPS
-			var pillar: bool = _room.cells.get(cell + BarrowRoom.NORTH, "#") == "P" or _room.cells.get(cell + BarrowRoom.NORTH * 2, "#") == "P"      # il fascio gli passerebbe davanti
-			if not near_trap and not pillar:
+			if not near_trap:
 				open.append(cell)
 	if open.is_empty():
 		return
@@ -247,15 +278,23 @@ func _air() -> void:
 		if lit.size() >= beams:
 			break
 		var place := _room.at(cell)
+		if [Vector2i.ZERO, BarrowRoom.NORTH, BarrowRoom.NORTH * 2].any(func(up: Vector2i) -> bool: return _room.cells.get(cell + up, "#") in TO_SEE) \
+				or _room.shafts.any(func(other: Vector4) -> bool: return Vector2(other.x - place.x, other.y - place.z).length() < 5.0):
+			continue                       # il fascio sale verso nord: passerebbe davanti a pilastri, scene e cose da leggere, o accanto a quello di una scena
 		if _room.torches.any(func(at: Vector3) -> bool: return BarrowTrap.flat(at, place) < 3.2) \
-				or lit.any(func(other: Vector2i) -> bool: return (other - cell).length() < 3.0) or (cell - _room.exit_cell).length() < 2.5:
-			continue                       # la luna si vede lontano dai fuochi, e non sta davanti alla porta
+				or lit.any(func(other: Vector2i) -> bool: return (other - cell).length() < 3.0) or (cell - _room.exit_cell).length() < 2.5 or _room.is_solid(cell + BarrowRoom.EAST):
+			continue                       # la luna si vede lontano dai fuochi, non sta davanti alla porta, e pende: accanto al muro a est ne uscirebbe
 		lit.append(cell)
 		moonlight(_room, place, _rng)
-	for i in _look.drips:
-		_room.air.put(BarrowAir.Kind.DRIP, _over(open), Vector2(0.018, 0.16), _look.shaft_color, 0.55, 0.0, _rng.randf())
-	for i in _look.snow:
-		_room.air.put(BarrowAir.Kind.SNOW, _over(open), Vector2.ONE * _rng.randf_range(0.022, 0.045), _look.shaft_color.lerp(Color.WHITE, 0.4), 0.8, 0.0, _rng.randf())
+	var inside: Array[Vector2i] = []       # in alto accanto ai muri di lato, o a sud, starebbero nel nero
+	inside.assign(open.filter(func(cell: Vector2i) -> bool:
+		return not (_room.is_solid(cell + BarrowRoom.EAST) or _room.is_solid(cell + BarrowRoom.WEST) or _room.is_solid(cell + BarrowRoom.SOUTH))))
+	if inside.is_empty():
+		inside = open
+	for i in roundi(_room.grown(_look.drips)):
+		_room.air.put(BarrowAir.Kind.DRIP, _over(inside), Vector2(0.018, 0.16), _look.shaft_color, 0.55, 0.0, _rng.randf())
+	for i in roundi(_room.grown(_look.snow)):
+		_room.air.put(BarrowAir.Kind.SNOW, _over(inside), Vector2.ONE * _rng.randf_range(0.022, 0.045), _look.shaft_color.lerp(Color.WHITE, 0.4), 0.8, 0.0, _rng.randf())
 
 
 func _over(open: Array[Vector2i]) -> Vector3:

@@ -36,6 +36,7 @@ uniform bool open_air = false;
 uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);
 uniform float asleep = 0.1;
 uniform float night = 1.0;
+uniform vec2 stir = vec2(1.0, 0.0);                    // un segno del re: forza dei fuochi, e quanto li piega la folata (BarrowOmen)
 global uniform vec3 player_pos;
 global uniform vec2 wind_dir;
 global uniform float wind_strength;
@@ -101,10 +102,10 @@ void vertex() {
 		force *= 1.0 + 1.3 * (woken - asleep) * (1.0 - woken);               // quando prende divampa, poi si calma
 		float place = at.x * 0.31 + at.z * 0.23;                             // trema con la luce che fa (barrow_stone)
 		float beat = 0.09 * sin(TIME * 1.9 + place * 2.0) + 0.07 * sin(TIME * 7.3 + place) + 0.05 * sin(TIME * 12.1 - place * 1.7);
-		force *= 1.0 + beat;
+		force *= (1.0 + beat) * stir.x;
 		float swift = clamp(sqrt(1.2 / size.y), 0.8, 1.6) * (0.92 + 0.16 * fract(seed * 13.7));      // un fuoco piccolo è più svelto
 		v_beat = vec4(TIME * FPS * swift + seed * 320.0, fract(seed * 57.3) < 0.5 ? -1.0 : 1.0,
-				0.16 * (fract(seed * 91.1) - 0.5) + 0.07 * sin(TIME * 0.8 + seed * 40.0) + 0.04 * sin(TIME * 2.3 + seed * 17.0), min(force, 1.3));
+				0.16 * (fract(seed * 91.1) - 0.5) + 0.07 * sin(TIME * 0.8 + seed * 40.0) + 0.04 * sin(TIME * 2.3 + seed * 17.0) + stir.y * (1.0 + 0.3 * sin(TIME * 9.0 + place * 3.0)), min(force, 1.3));
 		size *= (0.5 + 0.5 * min(force, 1.25)) * vec2(1.0 + 0.2 * (fract(seed * 23.9) - 0.5), 1.0 + 0.24 * (fract(seed * 71.3) - 0.5));
 		vec2 frame = kind == PYRE ? size * vec2(1.25, 1.2) : room < CANDLE ? size * vec2(1.3, 1.36) : size;         // il fotogramma, col fumo sopra le punte
 		float foot = kind == PYRE ? PYRE_FOOT : room < CANDLE ? FOOT : 0.1;
@@ -149,7 +150,7 @@ void vertex() {
 	} else if (kind == SNOW) {
 		float t = fract(TIME * (0.05 + seed * 0.04) + seed * 13.0);
 		at += vec3(sin(t * 9.0 + seed * 30.0) * 0.35, -t * 2.6, cos(t * 8.0 + seed * 20.0) * 0.35);
-		force *= smoothstep(0.0, 0.1, t) * smoothstep(1.0, 0.85, t) * (0.5 + 0.5 * sin(TIME * 3.0 + seed * 90.0));
+		force *= smoothstep(0.1, 0.4, t) * smoothstep(1.0, 0.85, t) * (0.5 + 0.5 * sin(TIME * 3.0 + seed * 90.0));      // più in alto, accanto ai muri, starebbe nel nero
 	} else if (kind == SHAFT) {
 		// il fascio è luce fra la camera e quello che ha dietro: chi ci entra lo dirada, o sembrerebbe un fantasma
 		force *= 1.0 - 0.8 * (1.0 - smoothstep(1.2, 3.0, distance(at.xz - vec2(0.0, 1.0), player_pos.xz)));

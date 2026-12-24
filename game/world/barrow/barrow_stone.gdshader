@@ -52,6 +52,8 @@ uniform float exposure = 1.35;
 uniform float night = 1.0;                             // prova «Buio»: meno di 1
 uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);  // da dove si accende (XZ), fin dove è arrivata, z oltre cui è ancora buio
 uniform float asleep = 0.1;
+uniform vec4 grow = vec4(0.0, 0.0, 1.0, 1.0);          // quello che ricopre la pietra cresce verso il re: z da cui comincia, 1/metri, quanto lì e quanto alla sua porta (BarrowRoom.grown)
+uniform float stir = 1.0;                              // un segno del re: i fuochi si alzano o calano tutti insieme (BarrowOmen)
 
 uniform vec4 live[3];              // xyz posizione, w forza (0 = spento)
 uniform vec4 live_color[3];
@@ -102,7 +104,7 @@ void vertex() {
 	float up = max(n.y, 0.0);
 	blend.w = clamp(world.y / 1.8, 0.0, 1.0) * (1.0 - up * 0.6 * (1.0 - smoothstep(1.0, 2.0, world.y)));
 	v_top = vec4(1.0 - smoothstep(2.3, 2.75, world.y) * (1.0 - up) * 0.8,
-			UV2.y < -7000.0 ? 2.4 : UV2.y < -5500.0 ? -0.6 : mix(mix(0.45, 1.0, smoothstep(0.0, 0.7, world.y)), 1.0, up),          // sperone: dà alla camera solo facce in ombra · masso (BarrowRoom.SQUAT)
+			UV2.y < -7000.0 ? 2.4 : UV2.y < -5500.0 || abs(UV2.y + 2000.0) < 300.0 ? -0.6 : mix(mix(0.45, 1.0, smoothstep(0.0, 0.7, world.y)), 1.0, up),          // sperone: dà alla camera solo facce in ombra · masso, o cosa stesa a terra (BarrowRoom.SQUAT, LOW)
 			UV2.x < -500.0 ? 1.0 : 0.0,
 			atlas || bare ? 0.0 : UV.x);
 
@@ -111,7 +113,7 @@ void vertex() {
 	float place = world.x * 0.31 + world.z * 0.23;                         // le torce non tremano tutte insieme (stesso conto in barrow_air)
 	float flicker = 1.0 + 0.07 * sin(TIME * 1.9 + place * 2.0) + 0.05 * sin(TIME * 7.3 + place) + 0.04 * sin(TIME * 12.1 - place * 1.7);
 	float lit = world.z > wake.w ? 1.0 : mix(asleep, 1.0, smoothstep(0.0, 3.5, wake.z - distance(world.xz, wake.xy)));
-	blend.y = flicker * lit * night;
+	blend.y = flicker * lit * night * stir;
 	v_open = world.z > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(world.xz, wake.xy));     // nemmeno la luna: si comincia dal nero
 
 	vec3 to_hand = player_pos + vec3(0.0, 1.6, 0.0) - world;
@@ -171,9 +173,15 @@ void fragment() {
 	// umido: macchie grandi, più scure e più lisce; il pavimento smette di essere la stessa lastra ripetuta
 	float brim = max(-v_top.w, 0.0) * (1.0 - grain * 1.3);               // una pozza riempie prima le conche della terra: il bordo è suo, non della mesh
 	float still = smoothstep(0.4, 0.47, brim);                          // acqua ferma, o ghiaccio
-	float wet = damp * smoothstep(0.62 - damp * 0.35, 0.78 - damp * 0.35, way.a - grain * 0.35) * (0.35 + 0.65 * up);
+	float his = mix(1.0, mix(grow.z, grow.w, clamp((grow.x - v_world.z) * grow.y, 0.0, 1.0)), smoothstep(0.0, 3.0, v_world.z - king_from));       // la sua sala è com'è
+	float wet = min(damp * his, 1.0) * smoothstep(0.62 - damp * 0.35, 0.78 - damp * 0.35, way.a - grain * 0.35) * (0.35 + 0.65 * up);
 	wet = max(wet, max(still, smoothstep(0.06, 0.4, brim)));
 	vec3 n = normalize(v_normal + (tangent * bump.x + binormal * bump.y) * (0.9 - wet * 0.65 - still * 0.2) * (atlas ? 1.0 : 1.0 - soil * 0.7));
+	float water = glitter > 0.0 ? 0.0 : still;
+	if (water > 0.0) {                                                  // acqua nera: increspata appena, il riflesso si spezza e si muove; liscia era una macchia piatta
+		vec2 wave = textureLod(mist_tex, v_world.xz * vec2(0.3, 0.55) + TIME * vec2(0.012, -0.009), 2.5).rg + textureLod(mist_tex, v_world.zx * 0.8 - TIME * vec2(0.014, 0.017), 2.5).gr - 0.95;
+		n = normalize(mix(n, v_normal, water * 0.8) + (tangent * wave.x + binormal * wave.y) * 0.3 * water);
+	}
 	vec3 color = stone.rgb * mix(tint_a, tint_b, COLOR.g) * (atlas ? 2.0 : mix(1.65, 1.95, way.a));
 	if (atlas) {
 		color = mix(color, vec3(0.033, 0.023, 0.015) * (0.95 + grain), soil);
@@ -181,7 +189,7 @@ void fragment() {
 		vec3 ground = texture(ground_tex, (an.y > 0.5 ? v_world.xz : uv) * ground_tile).rgb * earth_color;
 		color = mix(color, mix(ground, rock_color * (0.45 + stone.a), max(UV.y, v_mix.x)), soil);
 	}
-	float coat = cover * (atlas ? 0.35 : 1.0) * smoothstep(0.5, 0.74, (1.0 - way.a) * 0.75 + up * 0.2 + (1.0 - foot) * 0.45 + COLOR.b * (atlas ? 0.0 : 0.12) - grain * 0.75) * (1.0 - soil * 0.5);       // nelle crepe e nei giunti prima che sulle facce
+	float coat = min(cover * his, 1.0) * (atlas ? 0.35 : 1.0) * smoothstep(0.5, 0.74, (1.0 - way.a) * 0.75 + up * 0.2 + (1.0 - foot) * 0.45 + COLOR.b * (atlas ? 0.0 : 0.12) - grain * 0.75 + (his - 1.0) * 0.14) * (1.0 - soil * 0.5);       // nelle crepe e nei giunti prima che sulle facce: ci arriva vicino al re
 	color = mix(color, cover_color * (0.6 + stone.a * 0.8), coat);
 	color *= 1.0 - wet * 0.3 - still * 0.6;
 	if (glitter > 0.0 && brim > 0.0) {                                  // gelata: scura e profonda, coi veli, l'orlo di brina e le crepe della terra in bianco
@@ -215,7 +223,8 @@ void fragment() {
 	vec3 middle = normalize(dir + normalize(v_view));
 	float shine = max(dot(n, middle), 0.0);
 	shine *= shine; shine *= shine; shine *= shine; shine *= shine;       // ^16
-	shown += (warm + v_light * 0.6 + other * 0.6) * (shine * (wet * mix(0.12, 0.225, still) + gloss + coat * glitter * 0.5) * dark);
+	shine = mix(shine, shine * shine * shine, water);
+	shown += (warm + v_light * 0.6 + other * 0.6) * (shine * (wet * mix(0.12, 0.225 - 0.08 * water, still) + gloss + coat * glitter * 0.5) * dark);
 	if (glitter > 0.0) {                                                  // brina: puntini che si accendono camminando
 		vec2 cell = floor((atlas ? v_world.xz * tile + v_world.y : uv) * 90.0);
 		float spark = fract(sin(dot(cell, vec2(127.1, 311.7)) + dot(v_view.xz, vec2(0.9, 0.7)) * 0.35) * 437.585);
@@ -228,7 +237,7 @@ void fragment() {
 	float haze = clamp(mist * low * (0.25 + 1.5 * (1.0 - lamp.b) + 0.4 * way.a) * puff * 3.2, 0.0, 0.8);
 	shown = mix(shown, mist_color * (ambient_color * 1.6 * v_mix.z + warm * 0.5 + v_light * 0.35 + other * 0.5), haze);
 
-	shown += still * ambient_color * v_mix.z * (0.05 + (glitter > 0.0 ? 0.1 : 0.3) * puff);        // acqua ferma lontano dai fuochi: un velo, o sembra una buca
+	shown += still * ambient_color * v_mix.z * (0.05 + 0.1 * puff);        // acqua ferma lontano dai fuochi: un velo, o sembra una buca
 
 	shown += v_fire.rgb * v_fire.rgb * (max(v_top.w, 0.0) * v_top.w * lamp.r * smoothstep(0.7, 1.6, lamp.r) * (0.25 + 1.3 * stone.a) * v_mix.y);        // la parete di un canale: non basta una torcia, ci vuole il metallo
 

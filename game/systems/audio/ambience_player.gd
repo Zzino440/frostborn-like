@@ -44,6 +44,8 @@ var _last_bird := -1
 var _gust_bag: Array[int] = []
 var _bird_bag: Array[int] = []
 var _calls_from := 0                   ## tick di fisica da cui un nemico può di nuovo farsi sentire
+var _quiet := false
+var _bed_tween: Tween
 
 
 func _ready() -> void:
@@ -83,10 +85,22 @@ func _timer(callback: Callable, first_wait: float) -> Timer:
 
 
 func _drift(time: float) -> void:
-	var target := bed_volume_db + randf_range(-bed_drift_db, bed_drift_db)
-	var t := create_tween()
-	t.tween_method(Keeper.slide.bind(_bed, target), _bed.volume_db, target, time).set_trans(Tween.TRANS_SINE)
-	t.tween_callback(_drift.bind(randf_range(8.0, 18.0)))
+	var target := -60.0 if _quiet else bed_volume_db + randf_range(-bed_drift_db, bed_drift_db)
+	_bed_tween = create_tween()
+	_bed_tween.tween_method(Keeper.slide.bind(_bed, target), _bed.volume_db, target, time).set_trans(Tween.TRANS_SINE)
+	if not _quiet:
+		_bed_tween.tween_callback(_drift.bind(randf_range(8.0, 18.0)))
+
+
+## Tace (davanti alla porta di un re), o riprende: il letto sfuma, raffiche e versi aspettano; quello che sta già suonando finisce da sé.
+func set_silenced(on: bool, time := 2.0) -> void:
+	_quiet = on
+	for timer: Timer in [_gust_timer, _bird_timer]:
+		if timer:
+			timer.paused = on
+	if _bed:
+		_bed_tween.kill()
+		_drift(time)
 
 
 ## Una raffica adesso (entrando nella nebbia ai bordi), se non ne sta già passando una.

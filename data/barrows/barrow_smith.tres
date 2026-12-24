@@ -30,6 +30,7 @@
 script = ExtResource("1")
 place = &"place_barrow_smith"
 king = ExtResource("3")
+tale = &"smith"
 deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 rooms = 4
 signature = ExtResource("foundry")
@@ -51,7 +52,8 @@ embers = 1.0
 drips = 0
 snow = 0
 roots = 0.04
-fissures = 2.2
+veins = 2.2
+grows = Array[StringName]([&"slag_heap", &"crucible", &"ingots", &"anvil"])
 glitter = 0.0
 clutter = 0.6
 paved = 0.6

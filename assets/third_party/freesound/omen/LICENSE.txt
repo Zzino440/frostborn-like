@@ -1,0 +1,49 @@
+Suoni montati da tools/audio/build_omen_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+omen_hammer_01.ogg: un maglio sull'incudine, lontano nella pietra
+  assets/third_party/freesound/barrow/lid_fall.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/enemies/steel_hit_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/debris_stone_07.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_hammer_02.ogg: un maglio sull'incudine, lontano nella pietra
+  assets/third_party/freesound/barrow/lid_fall.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/enemies/steel_hit_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/debris_stone_10.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_hammer_03.ogg: un maglio sull'incudine, lontano nella pietra
+  assets/third_party/freesound/barrow/lid_fall.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/enemies/steel_hit_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/debris_stone_17.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_howl_01.ogg: due lupi che si rispondono, in fondo al tumulo
+  assets/third_party/freesound/wolf/wolf_howl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/wolf/wolf_howl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_horn_01.ogg: il corno del re, in fondo al tumulo
+  assets/third_party/freesound/enemies/war_horn_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_gust_01.ogg: la folata che passa per le stanze
+  assets/third_party/freesound/ambience/amb_gust_gorge_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_howl_02.ogg: due lupi che si rispondono, in fondo al tumulo
+  assets/third_party/freesound/wolf/wolf_howl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/wolf/wolf_howl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_horn_02.ogg: il corno del re, in fondo al tumulo
+  assets/third_party/freesound/enemies/war_horn_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_gust_02.ogg: la folata che passa per le stanze
+  assets/third_party/freesound/ambience/amb_gust_gorge_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_ice_01.ogg: ghiaccio che si spacca e geme
+  assets/third_party/freesound/enemies/ice_crack_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/enemies/ice_crack_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/enemies/ice_burst_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/enemies/ice_crack_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_ice_02.ogg: ghiaccio che si spacca e geme
+omen_ice_03.ogg: ghiaccio che si spacca e geme
+omen_step_01.ogg: un passo dietro l'angolo
+  assets/third_party/freesound/footsteps/footstep_stone_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_step_02.ogg: un passo dietro l'angolo
+  assets/third_party/freesound/footsteps/footstep_stone_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_step_03.ogg: un passo dietro l'angolo
+  assets/third_party/freesound/footsteps/footstep_stone_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_step_04.ogg: un passo dietro l'angolo
+  assets/third_party/freesound/footsteps/footstep_stone_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_step_05.ogg: un passo dietro l'angolo
+  assets/third_party/freesound/footsteps/footstep_stone_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_step_06.ogg: un passo dietro l'angolo
+  assets/third_party/freesound/footsteps/footstep_stone_06.ogg (già nel progetto, licenza nel suo LICENSE.txt)

@@ -25,6 +25,7 @@
 script = ExtResource("1")
 place = &"place_barrow_hunter"
 king = ExtResource("3")
+tale = &"hunter"
 deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
 rooms = 3
 uniques = Array[ExtResource("2")]([ExtResource("unique")])
@@ -41,6 +42,9 @@ embers = 0.25
 drips = 2
 snow = 0
 roots = 0.45
+veins = 2.6
+vein = 2
+grows = Array[StringName]([&"roots_floor", &"antler_heap", &"antlers", &"pelt", &"toadstools"])
 glitter = 0.0
 clutter = 0.55
 paved = 0.45

@@ -8,6 +8,7 @@ const MODELS: Array[PackedScene] = [
 	preload("res://assets/environment/barrow/barrow_torch_base_model_v01.glb"),
 	preload("res://assets/environment/barrow/barrow_statue_base_model_v01.glb"),
 	preload("res://assets/environment/barrow/barrow_smith_kit_model_v01.glb"),       ## la fonderia, e le scorie rifatte
+	preload("res://assets/environment/barrow/barrow_tale_kit_model_v01.glb"),        ## i morti e la roba delle scene (BarrowTale)
 ]
 const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")      ## arredi e porte: atlante di legno, ferro, osso…
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
@@ -45,7 +46,7 @@ const BONES := preload("res://assets/environment/ruins/bones/ruin_bones_base_mod
 const STAIRS := preload("res://assets/third_party/freesound/barrow/stairs.ogg")                           ## quattro secondi di gradini
 const POOLS: Array[String] = ["puddle", "ice_sheet"]     ## non stanno nel modello: li disegna la stanza (BarrowRoom.add_puddle)
 const DUST := Color(0.62, 0.55, 0.47, 0.6)          ## polvere di pietra: Flurry la scurisce, nei tumuli non c'è il cielo
-const HAMMER := preload("res://game/world/enemies/sounds/steel_hit.tres")
+const HAMMER := preload("res://game/world/barrow/sounds/omen_hammer.tres")       ## il maglio del Fabbro, con la coda della sala
 const BELLOWS := preload("res://game/systems/crafting/forge_bellows.tres")
 const EMBERS := preload("res://assets/third_party/freesound/forge/forge_fire_loop.ogg")                         ## fuoco basso, in giro continuo
 const BLAZE := preload("res://game/world/barrow/sounds/trap_fire.tres")          ## vampata di 1,2 s
@@ -208,10 +209,15 @@ static func dust(at: Vector3, extents: Vector3, amount := 18) -> void:
 	Flurry.puff(at, amount, {color = DUST, spread = extents, speed = 0.7, lift = 0.5, size = 0.34, life = 1.1, fall = 1.2, bits = 0.35})
 
 
-## Un colpo di maglio da qualche parte oltre i muri: la stanza trema e dal soffitto cade polvere attorno a `at`.
+## Un colpo di maglio da qualche parte oltre i muri.
 static func blow(from: Node3D, at: Vector3, strength: float) -> void:
-	sound(from, HAMMER, at + Vector3(0.0, 1.0, -6.0), 3.0 * strength, 0.6)
+	sound(from, HAMMER, at + Vector3(0.0, 1.0, -6.0), 3.0 * strength)
+	rattle(from, at, strength)
+
+
+## La stanza trema, e dal soffitto attorno a `at` cadono `many` sbuffi di polvere.
+static func rattle(from: Node3D, at: Vector3, strength: float, many := 5, color := DUST) -> void:
 	shake(from, strength)
-	for i in 5:
-		Flurry.puff(at + Vector3(randf_range(-6.0, 6.0), 2.9, randf_range(-6.0, 2.0)), 12, {color = DUST, spread = Vector3(0.4, 0.1, 0.4), speed = 0.12, lift = 0.0, size = 0.2,
+	for i in many:
+		Flurry.puff(at + Vector3(randf_range(-6.0, 6.0), 2.9, randf_range(-6.0, 2.0)), 12, {color = color, spread = Vector3(0.4, 0.1, 0.4), speed = 0.12, lift = 0.0, size = 0.2,
 				life = 1.4, fall = 2.2, drag = 0.5, bits = 0.7})

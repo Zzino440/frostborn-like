@@ -9,11 +9,12 @@ plan = "#TXT#
 Tvvv#
 #...#
 #.A.T
-#...#
+#5..#
 #.A.#
 #...#
 Vd..#
-#..dV
+#4.dV
 T..t#
 ##E##"
 corridor = true
+tales = Array[String](["pierced", "halved"])

@@ -8,8 +8,9 @@ plan = "   ##NTXTN##
    ##.....##
    N.P...P.N*$
  ++G.......H*b
- &+T...D..tT
-   S.......S
+ &+T4..D55tT
+   S....55.S
    N.P...P.N
    ##o....##
    ###E#####"
+tales = Array[String](["buried", "king_*|fallen"])

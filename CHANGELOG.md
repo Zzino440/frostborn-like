@@ -2,6 +2,20 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.8.0 (2026-12-25, `develop`)
+
+Tumuli e cripte rifatti, un fuoco solo per tutto il gioco e caricamenti ai passaggi; da provare con F5 e sul telefono.
+- Tumuli e cripte: forme naturali al posto di quelle squadrate, roccia grezza, massi, pilastri diversi per tumulo.
+- Fabbro, il pilota: fonderia col canale di metallo fuso e sala del re sua.
+- Una scena per stanza: morti in posa e la loro roba dicono cosa è successo lì, mai due uguali nella stessa discesa.
+- Il re che si avvicina: crepe, radici, ghiaccio e orme cambiano di stanza in stanza; fra uno scontro e l'altro lo si sente, e i fuochi rispondono.
+- Fuoco: lo stesso, simulato, dal focolare alle fiaccole.
+- Caricamenti quando si passa da una mappa all'altra; il primo è più leggero.
+- Movimento: il PG scorre lungo i muri invece di piantarsi; da tastiera si cammina e con Maiusc si corre, schivata su Alt.
+- Suoni d'ambiente: versi più radi e meno ripetitivi, con pause diverse per zona.
+- Cespuglio di bacche e ginepro nuovi.
+- Zaino: le cose si distruggono anche mentre si rovista; Tab chiude Bottino, stazioni e orto.
+
 ## v0.7.0 (2026-12-24, `develop`)
 
 Progressione più chiara e premi che restano, più il secondo epico; da provare con F5 e sul telefono.

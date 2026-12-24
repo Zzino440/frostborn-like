@@ -56,7 +56,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | Progressione: Fama, livelli, rune, vie, imprese, Forza | [progression.md](progression.md) | `game/systems/progress/`, `game/systems/saga/` | fatta il 2026-12-22 in autonomia, da giocare e confermare |
 | Focolare, riposo, comodità | [gameplay.md](gameplay.md) → «Focolare nella base» | `game/systems/hearth/` | sette gradini, fatto |
 | Giuramenti (una regola più dura per un viaggio, più Fama) | [progression.md](progression.md) → «I giuramenti» | `game/systems/hearth/oaths.gd`, `data/oaths/`, `game/ui/hearth/oaths_tab.gd` | fatti il 2026-12-24, da provare con F5 |
-| Tumuli e cripte | [dungeon.md](dungeon.md) | `game/world/barrow/`, `game/world/crypt/` | quattro re, tumulo senza fondo, cripte con dodici morti, porte fra le stanze e camerette: fatti; aspetto rifatto, fonderia e sala del Fabbro come pilota (approvati il 2026-12-24) |
+| Tumuli e cripte | [dungeon.md](dungeon.md) | `game/world/barrow/`, `game/world/crypt/` | quattro re, tumulo senza fondo, cripte con dodici morti, porte fra le stanze e camerette: fatti; aspetto rifatto, fonderia e sala del Fabbro come pilota (approvati il 2026-12-24), una scena per stanza e il re che si avvicina (approvati il 2026-12-25) |
 | La caccia del branco (fretta nelle terre) | [gameplay.md](gameplay.md) → «La caccia del branco» | `game/systems/hunt/`, `game/ui/hud/hunt_clock.gd` | fatta il 2026-12-24, da provare con F5 |
 | Assalto alla casa | [gameplay.md](gameplay.md) → «Assalto» | `game/systems/raid/` | sette livelli fatti, da tarare |
 | Gente al focolare e scambi | [folk.md](folk.md) | `game/systems/folk/`, `game/world/folk/` | cinque persone fatte |

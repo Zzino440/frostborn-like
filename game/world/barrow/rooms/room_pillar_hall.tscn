@@ -7,9 +7,10 @@ script = ExtResource("1")
 plan = "##T#TXT#T##
 ##...a...##
 S.P..P..P.S
-#..g...g..G++
-F.........F&+
+#44g...g..G++
+F44...555.F&+
 T.P..w..P.T
 #..t...o..#
 ##.......##
 #####E#####"
+tales = Array[String](["king_*|feast", "boat|feast"])

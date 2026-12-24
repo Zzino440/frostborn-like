@@ -18,14 +18,14 @@ def bone(p, at, length, turn, lean=0.0, r=0.03, lit=1.0):
            plain(lit, rng.uniform(0.35, 1.0)), mat="bone")
 
 
-def skull(p, at, turn=0.0, s=1.0, nod=0.0, jaw=True, tint=0.8):
+def skull(p, at, turn=0.0, s=1.0, nod=0.0, jaw=True, tint=0.8, matrix=None, light=1.0):
     """Teschio che guarda −Y: calotta, zigomi, orbite nere."""
-    m = place(at, rz=turn, rx=nod, s=s)
+    m = matrix or place(at, rz=turn, rx=nod, s=s)
     rings = []
     for y, rx, rz, z in ((0.13, 0.03, 0.03, 0.15), (0.10, 0.085, 0.08, 0.15), (0.02, 0.112, 0.105, 0.155), (-0.06, 0.1, 0.095, 0.15), (-0.105, 0.078, 0.075, 0.135), (-0.12, 0.03, 0.03, 0.13)):
         rings.append([Vector((math.cos(k / 7 * TAU) * rx, y, z + math.sin(k / 7 * TAU) * rz)) for k in range(7)])
-    p.loft(rings, plain(1.0, tint), mat="bone", matrix=m)
-    p.block((0, 0, 0), (0.115, 0.1, 0.09), matrix=m @ place((0, -0.085, 0.055)), bevel=0, jitter=0.004, mat="bone", tint=tint * 0.8, taper=(1.25, 1.0))
+    p.loft(rings, plain(light, tint), mat="bone", matrix=m)
+    p.block((0, 0, 0), (0.115, 0.1, 0.09), matrix=m @ place((0, -0.085, 0.055)), bevel=0, jitter=0.004, mat="bone", tint=tint * 0.8, taper=(1.25, 1.0), light=light)
     for side in (-1, 1):
         p.lathe([(0.032, 0.0), (0.001, 0.004)], 5, plain(0.0, 0.0), mat="slag", matrix=m @ place((side * 0.042, -0.123, 0.135), rx=QUARTER + 0.12))
     p.block((0, 0, 0), (0.022, 0.012, 0.03), matrix=m @ place((0, -0.13, 0.092)), bevel=0, jitter=0, mat="slag", tint=0, light=0.0)
@@ -134,29 +134,9 @@ def common():
         p.lathe([(0.03, 0.0), (0.001, 0.02)], 5, plain(1.0, 1.0), mat="bronze", matrix=place((side * 0.105, -0.17, 2.34), ry=side * QUARTER))
     p.done(shade=0.7, reach=0.15)
 
-    for name, open_ in (("coffin_closed", False), ("coffin_open", True)):      # bara di tavole, più stretta ai piedi
+    for name, open_ in (("coffin_closed", False), ("coffin_open", True)):
         p = Piece(name, 0.5, atlas=True)
-        head, feet, long, h = 0.36, 0.25, 1.0, 0.46
-        ring = [(-feet, -long), (feet, -long), (head + 0.03, long * 0.45), (head - 0.06, long), (-head + 0.06, long), (-head - 0.03, long * 0.45)]
-        wall = [[Vector((x * w, y * (1 + (w - 1) * 0.4), z)) for x, y in ring] for w, z in ((0.92, 0.04), (1.04, h))]
-        p.loft(wall, plain(1.0, 0.4), mat="oak")
-        for x, y in ((0, -0.7), (0, 0.6)):
-            plank_box(p, (x, y, 0.03), (0.8, 0.12, 0.08), 0.2)
-        if open_:
-            p.loft([[Vector((x * w, y * w, z)) for x, y in ring][::-1] for w, z in ((0.88, 0.1), (0.97, h))], plain(0.55, 0.3), mat="oak")
-            p.loft([[Vector((x * w, y * w * 0.98, h)) for x, y in ring] for w in (1.04, 0.97)], plain(1.0, 0.8), mat="oak")
-            p.grid([[Vector((-0.24 + 0.48 * i / 2, -0.85 + 1.7 * j / 3, 0.17 + 0.03 * math.sin(i * 2 + j * 3))) for i in range(3)] for j in range(4)], plain(0.8, 0.5), mat="linen")
-            skull(p, (0.02, 0.62, 0.14), 0.4, 1.0, -0.5)
-            ribs(p, (0, 0.18, 0.16), 0.0, 0.85, 4)
-            for x, y, l, a in ((-0.09, -0.35, 0.42, 1.5), (0.1, -0.32, 0.44, 1.7), (0.17, 0.1, 0.36, 1.4)):
-                bone(p, (x, y, 0.2), l, a, 0.0, 0.024)
-            lid = place((0.62, 0.05, 0.27), rz=0.12, ry=math.radians(56))       # il coperchio scivolato di fianco
-        else:
-            lid = place((0, 0, h + 0.03))
-        for i, x in enumerate((-0.25, 0, 0.25)):
-            p.block((0, 0, 0), (0.24, 2.0 if i == 1 else 1.72, 0.06), matrix=lid @ place((x, -0.0 if i == 1 else 0.06, 0.03 if i == 1 else 0.0)), bevel=0.014, jitter=0.01, mat="old_oak", tint=(0.4, 0.9, 0.6)[i])
-        for y in (-0.55, 0.5):
-            p.block((0, 0, 0), (0.78, 0.09, 0.035), matrix=lid @ place((0, y, 0.065)), bevel=0.008, jitter=0.0, mat="iron", tint=0.9)
+        coffin(p, open_)
         p.done()
 
     p = Piece("shield_broken", 0.5, atlas=True, wall=True)      # appoggiato al muro, col bordo sfondato
@@ -544,6 +524,32 @@ def king():
     for z, r in ((0.95, 0.33), (1.75, 0.3)):
         p.lathe([(r, z - 0.07), (r + 0.045, z - 0.03), (r + 0.045, z + 0.03), (r, z + 0.07)], 9, plain(1.0, 1.0), at=(0, 0.01, 0))
     p.done(0.7)
+
+
+def coffin(p, open_=True, bones=True):
+    """Bara di tavole, più stretta ai piedi (a −Y): lunga 2 m, alta 0,46; aperta ha il coperchio scivolato di fianco."""
+    head, feet, long, h = 0.36, 0.25, 1.0, 0.46
+    ring = [(-feet, -long), (feet, -long), (head + 0.03, long * 0.45), (head - 0.06, long), (-head + 0.06, long), (-head - 0.03, long * 0.45)]
+    wall = [[Vector((x * w, y * (1 + (w - 1) * 0.4), z)) for x, y in ring] for w, z in ((0.92, 0.04), (1.04, h))]
+    p.loft(wall, plain(1.0, 0.4), mat="oak")
+    for x, y in ((0, -0.7), (0, 0.6)):
+        plank_box(p, (x, y, 0.03), (0.8, 0.12, 0.08), 0.2)
+    if open_:
+        p.loft([[Vector((x * w, y * w, z)) for x, y in ring][::-1] for w, z in ((0.88, 0.1), (0.97, h))], plain(0.55, 0.3), mat="oak")
+        p.loft([[Vector((x * w, y * w * 0.98, h)) for x, y in ring] for w in (1.04, 0.97)], plain(1.0, 0.8), mat="oak")
+        p.grid([[Vector((-0.24 + 0.48 * i / 2, -0.85 + 1.7 * j / 3, 0.17 + 0.03 * math.sin(i * 2 + j * 3))) for i in range(3)] for j in range(4)], plain(0.8, 0.5), mat="linen")
+        if bones:
+            skull(p, (0.02, 0.62, 0.14), 0.4, 1.0, -0.5)
+            ribs(p, (0, 0.18, 0.16), 0.0, 0.85, 4)
+            for x, y, l, a in ((-0.09, -0.35, 0.42, 1.5), (0.1, -0.32, 0.44, 1.7), (0.17, 0.1, 0.36, 1.4)):
+                bone(p, (x, y, 0.2), l, a, 0.0, 0.024)
+        lid = place((0.62, 0.05, 0.27), rz=0.12, ry=math.radians(56))       # il coperchio scivolato di fianco
+    else:
+        lid = place((0, 0, h + 0.03))
+    for i, x in enumerate((-0.25, 0, 0.25)):
+        p.block((0, 0, 0), (0.24, 2.0 if i == 1 else 1.72, 0.06), matrix=lid @ place((x, -0.0 if i == 1 else 0.06, 0.03 if i == 1 else 0.0)), bevel=0.014, jitter=0.01, mat="old_oak", tint=(0.4, 0.9, 0.6)[i])
+    for y in (-0.55, 0.5):
+        p.block((0, 0, 0), (0.78, 0.09, 0.035), matrix=lid @ place((0, y, 0.065)), bevel=0.008, jitter=0.0, mat="iron", tint=0.9)
 
 
 def build():

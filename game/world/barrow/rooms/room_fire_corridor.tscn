@@ -5,11 +5,11 @@
 [node name="RoomFireCorridor" type="Node3D"]
 script = ExtResource("1")
 plan = "##TXT#
-#.o..#
+#.o.4#
 #vvvvT
 #...##
 V.d..#
-##...#
+##..5#
 Tvvvv#
 #....T
 #..A.#
@@ -17,3 +17,4 @@ Tvvvv#
 T....#
 ##E###"
 corridor = true
+tales = Array[String](["burnt", "singed"])

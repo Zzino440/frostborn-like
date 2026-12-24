@@ -24,6 +24,7 @@
 script = ExtResource("1")
 place = &"place_barrow_frost"
 king = ExtResource("3")
+tale = &"frost"
 deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 rooms = 4
 stone_dark = Color(0.401, 0.429, 0.458, 1)
@@ -43,6 +44,9 @@ embers = 0.15
 drips = 1
 snow = 36
 roots = 0.0
+veins = 2.0
+vein = 1
+grows = Array[StringName]([&"ice_spikes", &"icicles", &"ice_block", &"ice_sheet"])
 glitter = 1.0
 clutter = 0.55
 paved = 0.35
