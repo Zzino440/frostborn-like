@@ -18,19 +18,25 @@ extends MeshInstance3D
 
 const SKIRT := 1.2   ## spessore della tavola sotto lo zero
 
+static var _built: Mesh   ## il suolo già fatto: è sempre lo stesso, e montarlo a ogni apertura fermava il gioco
+
 var _hills := FastNoiseLite.new()
 var _image: Image
 
 
 func _ready() -> void:
-	_build()
+	_hills.seed = noise_seed
+	_hills.frequency = 0.07
+	_hills.fractal_octaves = 4
+	if _built:
+		mesh = _built
+	else:
+		_build()
+		_built = mesh
 	_decorate()
 
 
 func _build() -> void:
-	_hills.seed = noise_seed
-	_hills.frequency = 0.07
-	_hills.fractal_octaves = 4
 	var nx := int((size.x + margin * 2) / step)
 	var nz := int((size.y + margin * 2) / step)
 	var st := SurfaceTool.new()

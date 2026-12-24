@@ -216,6 +216,16 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
     - *Regole per farne altri*: grandi ma bassi (un oggetto alto nasconde il PG fino a quasi la sua altezza dietro di sé) e leggibili da ogni lato e dall'alto, perché il giro dipende da dove si arriva; attorno si gira senza tasche chiuse (PG di raggio 0,3 m).
     - *Com'è fatto*: modello da `tools/blender/make_landmarks.py` (0 crediti), scena `StaticBody3D` nella cartella della terra con `radius`, `ground`, `surface` (ed eventuale `bare`), aggiunta a `ZoneProps.landmarks`.
 
+- **Il fuoco** (2026-12-24, richiesta dell'utente: «effetti fatti per bene e poi riutilizzarli»; aspetto da approvare): un fuoco solo per tutto il gioco, quello simulato dei tumuli (`docs/dungeon.md` → «Fiamme simulate»). Prima fuori ognuno aveva il suo: tre shader di lingue disegnate e una decina di particelle diverse.
+  - **`Fire`** (`game/world/fire/fire.gd`) sta nella scena di chi brucia: fiamma, scintille e fumo a sbuffi in **una draw call**, mossi dallo shader (`barrow_air.gdshader`). Due forme: `wide` = lingue larghe da falò (`assets/environment/fire/fire_pyre_sheet_v01.png`), spento = fiamma stretta di torcia. Chi lo usa ne cambia solo la forza con `burn(quanto, scintille, fumo)`; la luce resta sua.
+  - **Chi lo usa**: focolare, fucina, paiolo, bivacchi accesi, fiaccole dei predoni, plastico della mappa del mondo, tumuli e cripte.
+  - **`Blaze`** (`blaze.gd`) è il fuoco che corre a terra e si spegne: i colpi di fuoco dei re e dei morti col nome, la Vampa. Fuoco nuovo (un nemico, una trappola, un urlo) = uno di questi due, mai particelle nuove.
+  - Guardarli: `tools/godot/fire_shot.gd` (tutti in fila sul prato, con ogni atmosfera). L'atlante si rifà con `tools/flame/sim_torch_flame.py --shape pyre`.
+- **Caricamenti ai passaggi** (2026-12-24, scelta dell'utente: «mettiamo dei caricamenti se servono, non appesantiamo troppo il primo caricamento»): il primo caricamento porta in memoria solo il gioco e il luogo da cui si riparte; ogni altra mappa si carica quando ci si entra, sotto la stessa schermata dell'avvio (una fatta meglio: `TODO.md`). Una mappa vista resta in memoria.
+  - **Quando si vede**: entrando in una terra o in un tumulo, alla prima discesa in una cripta, a ogni piano del tumulo senza fondo (`LoadingScreen.raise` prima di montare, `cover` dopo). Risalire da una cripta o tornarci no.
+  - **`PlaceData.map_path`** è un percorso, non una scena: una scena nei dati trascina in memoria tutta la mappa appena si legge l'elenco dei luoghi. Per lo stesso motivo chi è caricato all'avvio (`main.gd`, HUD, minimappa) **non nomina la classe `Barrow`**: basta il nome a caricare tumulo, kit e re.
+  - Tempi e perché si carica sul filo principale: `docs/optimization.md` → «Caricare le mappe ai passaggi».
+
 ## Da decidere
 
 - Si può uscire con mostri vicini? (per ora sì, senza conferma)

@@ -3,13 +3,17 @@ extends MultiMeshInstance3D
 ## Fuochi e aria di una stanza dei tumuli in una sola draw call (barrow_air.gdshader): fiamme con l'alone, braci, pulviscolo, gocce,
 ## neve sottile, fasci di luce dalle crepe. Il moto è nello shader: qui si dice solo dove, quanto grande e quanto forte.
 
-enum Kind { FLAME, GLOW, EMBER, DUST, DRIP, SNOW, SHAFT, SOOT, SMOKE }
+enum Kind { FLAME, GLOW, EMBER, DUST, DRIP, SNOW, SHAFT, SOOT, SMOKE, PUFF, PYRE }
 
 const SHADER := preload("res://game/world/barrow/barrow_air.gdshader")
 const FLAMES := preload("res://assets/environment/barrow/barrow_flame_sheet_v01.png")      ## fuoco simulato: tools/flame/sim_torch_flame.py
+const PYRES := preload("res://assets/environment/fire/fire_pyre_sheet_v01.png")            ## quello largo: --shape pyre
+const PUFFS := preload("res://assets/environment/ground/puff_v01.png")
 const TRAP := Color(1.0, 0.45, 0.12)   ## fiamme delle trappole: sempre arancioni, si riconoscono in ogni tumulo
 
 static var material: ShaderMaterial
+
+var margin := 2.5                      ## metri attorno ai piani che lo shader può muovere
 
 var _items: Array[Array] = []          ## [Transform3D, Color, Color(tipo, seme, forza, alone)]
 var _train: Dictionary[int, Array] = {}                ## fiamma → quello che le va dietro (scintille, fumo), [numero, quota della forza]
@@ -18,11 +22,18 @@ var _stale := false
 
 static func dress() -> ShaderMaterial:
 	if material == null:
-		material = ShaderMaterial.new()
-		material.shader = SHADER
-		material.set_shader_parameter(&"flame_tex", FLAMES)
-		material.render_priority = 1
+		material = _made()
 	return material
+
+
+static func _made() -> ShaderMaterial:
+	var made := ShaderMaterial.new()
+	made.shader = SHADER
+	made.set_shader_parameter(&"flame_tex", FLAMES)
+	made.set_shader_parameter(&"pyre_tex", PYRES)
+	made.set_shader_parameter(&"puff_tex", PUFFS)
+	made.render_priority = 1
+	return made
 
 
 func _init() -> void:
@@ -79,4 +90,4 @@ func _fill() -> void:
 		multimesh.set_instance_color(i, _items[i][1])
 		multimesh.set_instance_custom_data(i, _items[i][2])
 		box = AABB(pose.origin, Vector3.ZERO) if i == 0 else box.expand(pose.origin)
-	custom_aabb = box.grow(2.5)            # lo shader sposta i piani: la scatola la diamo noi
+	custom_aabb = box.grow(margin)         # lo shader sposta i piani: la scatola la diamo noi

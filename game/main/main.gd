@@ -110,10 +110,9 @@ func _end_day(died: bool) -> void:
 	Seasons.pass_day()
 
 
-## Mappa del salvataggio: solo PlaceData sotto res://data/places/ con una mappa da caricare, altrimenti la base.
+## Mappa del salvataggio, se ci si può andare; altrimenti la base.
 func _saved_place(data: Dictionary) -> PlaceData:
-	var p := str(data.get("player", {}).get("place", "")).simplify_path()
-	var saved := load(p) as PlaceData if p.begins_with("res://data/places/") and ResourceLoader.exists(p) else null
+	var saved := PlaceData.of_save(data)
 	return saved if saved and Progress.is_open(saved) else start_place
 
 
@@ -218,7 +217,7 @@ func _load_place(where: PlaceData) -> void:
 	if map.terrain:   # all'aperto; resta quella finché non si carica un'altra mappa
 		map.get_node(^"Ambience").set_atmosphere(Seasons.atmosphere_at(where))
 	map.enter(_player)
-	DeathSacks.place(map, where, (map as Barrow).rooms[0].to_global(Vector3(0.0, 0.0, -2.0)) if map is Barrow else Vector3.INF)   # tumulo: in fondo alla scala
+	DeathSacks.place(map, where, map.sack_spot())
 	if not map.persistent:   # zone: 5 s senza danni appena entrati (lo scudo parte quando il PG si muove, dopo il caricamento)
 		_player.shield()
 	map.exit_reached.connect(_on_exit_reached)
@@ -260,7 +259,9 @@ func _show_world_map(resumed: bool) -> void:
 	_world_map.power = _player.power()
 	_world_map.resumed = resumed
 	_world_map.back_requested.connect(_on_world_map_back)
-	_world_map.place_entered.connect(_on_place_entered)
+	_world_map.place_entered.connect(func(where: PlaceData) -> void:
+		await $LoadingScreen.raise(where)
+		_on_place_entered(where), CONNECT_ONE_SHOT)           # un secondo «Entra» mentre si carica non conta
 	$World.add_child(_world_map)
 
 

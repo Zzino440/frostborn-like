@@ -38,7 +38,7 @@
 [ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
 [ext_resource type="Script" path="res://game/world/world_map/map_hut.gd" id="map_hut"]
 [ext_resource type="PackedScene" path="res://assets/environment/buildings/hearth/build_hearth_base_model_v01.glb" id="hearth"]
-[ext_resource type="Shader" path="res://game/systems/hearth/hearth_flame.gdshader" id="flame"]
+[ext_resource type="Script" path="res://game/world/fire/fire.gd" id="fire"]
 [ext_resource type="Material" path="res://assets/environment/buildings/wall/build_wood_log.tres" id="log_mat"]
 
 [sub_resource type="CylinderMesh" id="pale"]
@@ -48,13 +48,6 @@ bottom_radius = 0.06
 height = 0.7
 radial_segments = 6
 rings = 1
-
-[sub_resource type="ShaderMaterial" id="flame_mat"]
-render_priority = 1
-shader = ExtResource("flame")
-
-[sub_resource type="QuadMesh" id="flame_mesh"]
-size = Vector2(0.72, 1.05)
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.42, 0.51, 0.62, 1)
@@ -173,11 +166,12 @@ visible = false
 [node name="Cauldron" parent="Places/Base/Hearth" index="0"]
 visible = false
 
-[node name="Flame" type="MeshInstance3D" parent="Places/Base"]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 1.1, 0.72, 1.2)
-material_override = SubResource("flame_mat")
-cast_shadow = 0
-mesh = SubResource("flame_mesh")
+[node name="Flame" type="MultiMeshInstance3D" parent="Places/Base"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.2, 1.2)
+script = ExtResource("fire")
+size = Vector2(1.1, 1.25)
+smoke = 7
+smoke_height = 3.0
 
 [node name="FireLight" type="OmniLight3D" parent="Places/Base"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.6, 1.5)

@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" path="res://game/systems/raid/raid_torch.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/items/resources/wood/res_wood_base_model_v01.glb" id="2"]
-[ext_resource type="Shader" path="res://game/systems/hearth/hearth_flame.gdshader" id="3"]
-
+[ext_resource type="Script" path="res://game/world/fire/fire.gd" id="fire"]
 [sub_resource type="StandardMaterial3D" id="ember_mat"]
 albedo_color = Color(0.12, 0.05, 0.02, 1)
 emission_enabled = true
@@ -16,16 +15,6 @@ radius = 0.055
 height = 0.15
 radial_segments = 8
 rings = 4
-
-[sub_resource type="ShaderMaterial" id="flame_mat"]
-render_priority = 0
-shader = ExtResource("3")
-shader_parameter/speed = 2.1
-
-[sub_resource type="QuadMesh" id="flame"]
-material = SubResource("flame_mat")
-size = Vector2(0.4, 0.62)
-center_offset = Vector3(0, 0.22, 0)
 
 [node name="Torch" type="Node3D" node_paths=PackedStringArray("flame", "light")]
 script = ExtResource("1")
@@ -40,10 +29,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
 cast_shadow = 0
 mesh = SubResource("ember")
 
-[node name="Flame" type="MeshInstance3D" parent="."]
+[node name="Flame" type="MultiMeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
-cast_shadow = 0
-mesh = SubResource("flame")
+script = ExtResource("fire")
+wide = false
+size = Vector2(0.36, 0.54)
+sparks = 3
 
 [node name="Light" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)

@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="PlaceData" format=3]
 
 [ext_resource type="Script" path="res://game/world/world_map/place_data.gd" id="1"]
-[ext_resource type="PackedScene" path="res://game/world/zones/pine_forest/pine_forest.tscn" id="2"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="3"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="4"]
 [ext_resource type="Texture2D" path="res://assets/ui/world_map/previews/ui_preview_pine_forest_v01.png" id="preview"]
@@ -16,7 +15,7 @@ script = ExtResource("1")
 id = &"place_pine_forest"
 title = "Bosco di pini"
 description = "Pini, rocce e rami sparsi. Ogni volta che ci torni è diverso, e anche quello che c'è da raccogliere."
-map_scene = ExtResource("2")
+map_path = "res://game/world/zones/pine_forest/pine_forest.tscn"
 preview = ExtResource("preview")
 difficulty = 1
 kind = 1

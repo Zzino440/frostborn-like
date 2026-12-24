@@ -1,7 +1,7 @@
 extends Node3D
 ## Fiaccola in mano a chi viene per il fuoco (RaidMood): una fiamma che trema e una luce sola, senza ombre. Morto lui, si spegne.
 
-@export var flame: MeshInstance3D
+@export var flame: Fire
 @export var light: OmniLight3D
 
 var _time := randf() * 10.0
@@ -10,7 +10,7 @@ var _power := 1.0
 
 func _process(delta: float) -> void:
 	_time += delta
-	flame.global_basis = Basis.from_scale(Vector3.ONE * (0.94 + 0.08 * sin(_time * 11.0)) * _power)   # sempre dritta, comunque si muova la mano
+	flame.burn(_power)
 	light.light_energy = (1.5 + 0.35 * sin(_time * 13.0) * sin(_time * 6.3)) * _power
 
 

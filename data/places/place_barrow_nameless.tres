@@ -3,14 +3,13 @@
 [ext_resource type="Script" path="res://game/world/world_map/place_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="3"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="10"]
-[ext_resource type="PackedScene" path="res://game/world/barrow/barrow_nameless.tscn" id="20"]
 
 [resource]
 script = ExtResource("1")
 id = &"place_barrow_nameless"
 title = "Tumulo senza nome"
 description = "Sulla porta non c'è nessun segno. Nessuno ricorda chi ci sia dentro."
-map_scene = ExtResource("20")
+map_path = "res://game/world/barrow/barrow_nameless.tscn"
 resources = Array[ExtResource("3")]([ExtResource("10")])
 difficulty = 3
 kind = 3

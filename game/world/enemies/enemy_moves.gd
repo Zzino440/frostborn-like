@@ -415,4 +415,9 @@ func _leave_on_ground(warning: Telegraph, move: EnemyMoveData) -> void:
 func _spawn_fx(strike: Strike, move: EnemyMoveData) -> void:
 	var fx := move.fx.instantiate() as Node3D
 	_me.get_parent().add_child(fx)
+	if fx is Blaze:                        # il fuoco prende su tutta la forma, e se lascia il segno resta acceso con lui
+		fx.global_position = strike.origin
+		fx.spread(strike.dir, move.reach, move.arc_deg if move.shape == EnemyMoveData.Shape.CONE else 360.0, 0.2,
+				strike.warning if move.stays > 0.0 and is_instance_valid(strike.warning) else null)
+		return
 	fx.global_position = strike.origin if move.shape == EnemyMoveData.Shape.CIRCLE else strike.origin + strike.dir * minf(move.reach, 1.4)

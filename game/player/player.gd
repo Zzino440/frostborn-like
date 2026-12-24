@@ -45,6 +45,9 @@ const LANDS_SOON := 0.12              ## secondi all'impatto sotto i quali una m
 const SETTLE := 0.08                   ## secondi dopo l'impatto prima che una mossa prenda il posto della posa
 const WHIRL_LEAD := 0.7                ## radianti: quanto prima di dove guarda comincia il giro della lama (_whirl)
 const WHIRL_STOP := 0.03               ## secondi di fermo immagine per ognuno che il Giro prende
+const GLANCE := Vector2(0.1, 0.55)     ## quota di joystick lungo il muro: sotto la prima è dritto contro e si ferma, sopra la seconda tiene il passo pieno (_along)
+const ROUND: Array[float] = [0.45, 0.9, 1.3]   ## metri di lato in cui cerca da dove passare attorno a un ingombro…
+const ROUND_EVERY := 0.12              ## …ogni tanti secondi: nel mezzo tiene la parte scelta
 const PUSH_OFF := 0.6                  ## quota del passo con cui riparte chi lascia un gesto: niente avvio da fermo
 const DODGE: ActionData = preload("res://data/actions/action_dodge.tres")
 const DODGE_SPEED := 6.6               ## m/s mentre rotola
@@ -153,6 +156,9 @@ var fasting := false                   ## prova «Digiuno» dei tumuli: quello c
 var frozen := false                    ## modalità costruzione aperta: fermo, niente colpi né raccolta
 var _step := Vector3.ZERO              ## spostamento dell'ultimo tick di fisica (per il movimento fluido del modello)
 var _reach_query :=PhysicsShapeQueryParameters3D.new()
+var _pace := 0.0                       ## m/s con cui è arrivato contro il muro (_along)
+var _round := 0.0                      ## da che parte gira attorno a quello che ha davanti (±1 lungo il muro, 0 = di lì non si passa)…
+var _round_left := 0.0                 ## …e per quanti secondi vale ancora la scelta
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 ## Bersaglio agganciato (docs/gameplay.md → "Bersaglio agganciato"): il nemico più vicino, oppure quello toccato
 ## (`_target_chosen`: resta finché è entro `lose_range`). Resta anche a vita zero, così la barra si vede vuota.
@@ -1006,7 +1012,7 @@ func _ready_weapon(fading: bool) -> void:
 
 
 ## Contenitore: si gira verso di lui, si china (gesto di raccolta) e quando la mano arriva a terra si apre il pannello.
-## Da lì, su un cadavere o un baule, il joystick lascia il gesto; porta e stazione lo finiscono.
+## Da lì, su un cadavere, un baule o una porta, il joystick lascia il gesto; una stazione lo finisce.
 func _open_container(loot: LootContainer) -> void:
 	if loot is Interactable and (loot as Interactable).direct:   # sgabello: ci si siede, niente gesto
 		_chosen_container = null
@@ -1041,10 +1047,12 @@ func _open_container(loot: LootContainer) -> void:
 		loot.open()
 		container_opened.emit(loot)
 	_chosen_container = null   # scelta usata: poi tornano i nodi vicini (per riaprirlo, un altro tocco)
-	var left_early := await _end_gesture(not (station or push))   # cadavere o baule: il joystick lo lascia subito
-	if station or push:
+	var left_early := await _end_gesture(not station)
+	if station:
 		model.equip(held)
 	else:
+		if push:
+			model.take(held)
 		_ready_weapon(left_early)
 	_busy = false
 
@@ -1739,6 +1747,7 @@ func _physics_process(delta: float) -> void:
 		dir = dir.rotated(Vector3.UP, cam.global_rotation.y)
 	if chase != Vector3.ZERO and not model.is_striking():
 		dir = chase
+	dir = _along(dir, delta)
 
 	var target := dir * speed * stats.factor(StatModifier.Stat.MOVE_SPEED) * (WALKING_PACE if _walking else 1.0)
 	if _dodge_left > 0.0 and not dead:
@@ -1758,6 +1767,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	var before := global_position
+	_pace = Vector2(velocity.x, velocity.z).length()
 	move_and_slide()
 	_step = global_position - before
 	model.set_move_speed(maxf(Vector2(velocity.x, velocity.z).length(), _glide_speed))
@@ -1765,6 +1775,55 @@ func _physics_process(delta: float) -> void:
 	if dir.length_squared() > 0.01:
 		var yaw := atan2(-dir.x, -dir.z)
 		visual.rotation.y = lerp_angle(visual.rotation.y, yaw, 1.0 - exp(-turn_speed * delta))
+
+
+## Joystick contro la roccia: si va lungo il muro tenendo il passo, invece di strisciare piano dove piega, e attorno a un ingombro piccolo
+## (pilastro, masso, stipite, tronco) dal lato più corto. Dritto contro un muro, o in un angolo, ci si ferma.
+func _along(dir: Vector3, delta: float) -> Vector3:
+	_round_left -= delta
+	if dir == Vector3.ZERO or not is_on_wall():
+		return dir
+	var faces: Array[Vector3] = []
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		for k in hit.get_collision_count():
+			var face := hit.get_normal(k) * Vector3(1.0, 0.0, 1.0)
+			if face.length() > 0.7 and face.dot(dir) < 0.0 and not faces.any(face.normalized().is_equal_approx):
+				faces.append(face.normalized())
+	if faces.is_empty():
+		return dir
+	var push := dir.length()
+	var way := dir
+	var out := Vector3.ZERO
+	for face in faces:
+		way -= face * minf(way.dot(face), 0.0)
+		out += face
+	out = out.normalized()
+	if faces.any(func(face: Vector3) -> bool: return way.dot(face) < -0.01):
+		way = Vector3.ZERO                 # un angolo: da nessuna delle due parti
+	var share := way.length() / push
+	var hold := out * push * (0.1 if faces.size() == 1 else -0.05)     # resta appoggiato (se no un tick sì e uno no ripartirebbe contro il muro); fra due pareti si stacca
+	if share > GLANCE.y:
+		velocity.x = way.x / (share * push) * _pace        # il muro lo gira, non lo frena: dove due pareti si toccano Godot azzera la velocità
+		velocity.z = way.z / (share * push) * _pace
+		return way / share - hold
+	var side := Vector3(-out.z, 0.0, out.x)
+	if _round_left <= 0.0:
+		_round_left = ROUND_EVERY
+		_round = _way_round(dir / push, side, _round if _round else (1.0 if side.dot(way) > 0.0 else -1.0))
+	if _round:
+		return side * _round * push - hold
+	return way / share * smoothstep(GLANCE.x, GLANCE.y, share) - hold if share > GLANCE.x else dir
+
+
+## Da che parte, lungo il muro `side`, si torna ad andare verso `ahead`: la più vicina, a pari distanza `first`. 0 = da nessuna.
+func _way_round(ahead: Vector3, side: Vector3, first: float) -> float:
+	for far in ROUND:
+		for hand: float in [first, -first]:
+			var aside := side * hand * far
+			if not test_move(global_transform, aside) and not test_move(global_transform.translated(aside), ahead * 0.7):
+				return hand
+	return 0.0
 
 
 ## La fisica muove il corpo 60 volte al secondo: sopra i 60 fps il modello resterebbe fermo un fotogramma su due

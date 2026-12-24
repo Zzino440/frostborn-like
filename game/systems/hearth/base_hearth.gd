@@ -27,16 +27,14 @@ const REST_STRENGTH := 0.5
 
 @export var logs: MeshInstance3D
 @export var embers: GeometryInstance3D
-@export var flames: Array[MeshInstance3D] = []
-@export var core: MeshInstance3D           ## lingua bianca e azzurra dell'ultimo gradino
-@export var flame_root: Node3D             ## le lingue ci stanno sotto: si scala questo
+@export var fire: Fire
+@export var core: Fire                     ## lingua bianca e azzurra dell'ultimo gradino
+@export var flame_root: Node3D             ## le fiamme ci stanno sotto: si scala questo
 @export var posts: Node3D                  ## due pali e la traversa
 @export var pot: Node3D                    ## il paiolo del modello: qui non si vede, è una stazione a parte (build_cauldron)
 @export var ground: Node3D                 ## terra battuta attorno al fuoco, sul prato
 @export var slab: Node3D                   ## lastra di pietra che riempie la casella dentro un pavimento
 @export var stones: Array[Node3D] = []     ## pietre incise attorno alla brace
-@export var smoke: GPUParticles3D
-@export var sparks: GPUParticles3D
 @export var burst: GPUParticles3D          ## sciame di scintille, solo quando sale di gradino
 @export var light: OmniLight3D
 @export var fire_sound: AudioStreamPlayer3D
@@ -73,6 +71,8 @@ func _ready() -> void:
 	burning.shader = EMBERS_SHADER
 	burning.set_shader_parameter(&"albedo_tex", SnowSkin.albedo_of(logs.get_active_material(0)))
 	logs.material_override = burning
+	core.material_override = core.material_override.duplicate()
+	core.material_override.render_priority = 2          # davanti all'arancio che ha attorno
 	Hearth.changed.connect(_sync)
 	Hearth.raised.connect(_on_raised)
 	var tick := Timer.new()
@@ -113,14 +113,11 @@ func _sync() -> void:
 	embers.visible = lit
 	flame_root.visible = lit
 	light.visible = lit
-	core.visible = _stage >= 7
 	posts.visible = _stage >= 5
 	for stone in stones:
 		stone.visible = _stage >= 6
 		for mesh in stone.find_children("*", "MeshInstance3D", true, false):
 			(mesh as MeshInstance3D).set_instance_shader_parameter(&"glow", 1.0 if _stage < 7 else 1.8)
-	sparks.emitting = _stage >= 3
-	smoke.emitting = _stage >= 4
 	light.omni_range = RANGE[_stage]
 	light.light_color = Color(1.0, 0.64, 0.36) if _stage >= 7 else Color(1.0, 0.62, 0.26)
 	fire_sound.volume_db = VOLUME[_stage]
@@ -144,9 +141,8 @@ func _apply() -> void:
 	var flicker := 0.87 + 0.13 * sin(_time * 12.0) * sin(_time * 7.1 + 1.0)
 	var boost := (1.0 + 0.9 * _swell * _swell) * lerpf(LOW_FLAME, 1.0, strength) * (1.0 - 0.55 * _flinch * absf(sin(_time * 34.0)))
 	flame_root.scale = Vector3.ONE * FLAME[_stage] * boost
-	for flame in flames:
-		flame.set_instance_shader_parameter(&"intensity", boost)
-	core.set_instance_shader_parameter(&"intensity", 1.15 * boost)
+	fire.burn(0.4 + 0.6 * boost, float(_stage >= 3), float(_stage >= 4))
+	core.burn(0.4 + 0.6 * boost if _stage >= 7 else 0.0)
 	logs.set_instance_shader_parameter(&"heat", minf(HEAT[_stage] * flicker * boost, 1.3))
 	embers.set_instance_shader_parameter(&"intensity", (0.55 if _stage < 3 else 0.95) * flicker * boost)
 	light.light_energy = ENERGY[_stage] * flicker * boost * boost * (_ambience.fire if _ambience else 1.0)

@@ -114,9 +114,14 @@ func came_back() -> void:
 func _go_down(help: int) -> void:
 	taken.append(help)
 	depth += 1
+	var screen := LoadingScreen.of(self)
+	if screen:
+		await screen.raise()
 	_barrow.rebuild()
 	_barrow.visitor().stats.refresh()
 	_choosing = false
+	if screen:
+		await screen.cover(_barrow, _barrow.visitor())
 	_announce()
 
 

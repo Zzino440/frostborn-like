@@ -153,6 +153,8 @@ Deciso con l'utente (skill `miglioramento-ux-ui`, prototipo di confronto): pochi
 - **Avvio più corto e una barra sola** (2026-12-22, segnalato dall'utente dal telefono): i vestiti si provano addosso a giri, uno per parte del corpo alla volta (`CharacterModel.warm_wear`: 20 capi in quattro giri invece che uno per uno; **tutti, sempre**: serve a non far scattare il primo cambio di vestito, e ogni giro resta visibile finché il riquadro dello Zaino si è ridisegnato due volte); durante il caricamento non c'è il limite di FPS (`Settings.set_hurry`: si contano fotogrammi, e a 30 al secondo si aspettava per niente); dal tocco sul titolo si vede subito la schermata di caricamento, e la sua barra continua nel gioco (`LoadingScreen.carried`) invece di ripartire da zero. Senza grafica, dalla scena pronta al gioco: da 4,1 a 0,4 s. Da misurare sul telefono.
 - **Verifica**: nelle build di debug ogni fotogramma oltre 50 ms finisce nel log (`PICCO … ms: pipeline preparate al volo +N, script, fisica, GPU`, da `debug_overlay.gd`; sul telefono `adb logcat -d | grep PICCO`). Sul PC, dopo il riscaldamento, raccolta di albero e roccia senza pipeline nuove; copertura ~2 s all'avvio su PC.
 - **Primo scontro** (2026-12-22, `LoadingScreen._warm_fight`): insieme ad alberi e rocce si disegnano avvisi a terra (cerchio, linea, cono), sbuffi normali e luminosi, numeri del danno, giro di lama, runa d'oro dei colpi forti e anello di chi è stordito (dal 2026-12-23), armi che il PG ha con sé, gli effetti di colpo e il lampo dei nemici della mappa (nei tumuli anche di quelli che arrivano dopo: `GameMap.foes_to_come`). Una volta per sessione, tranne effetti e lampo dei nemici. I pannelli (`HUD.warm_up`) si scaldano prima: aperti spengono il 3D, e gli effetti sotto non si disegnerebbero. Costa 3–5 ms di CPU, poi 1–2; quanto aggiungano le pipeline sulla GPU **è da misurare sul telefono**: partono con le altre, quindi l'attesa fissa (1 s senza pipeline nuove, massimo 4 s) non cambia.
+- **Quello che c'è più avanti** (2026-12-24, `GameMap.show_ahead`): nei tumuli e nelle cripte, sotto la schermata, una camera dall'alto prende per tre fotogrammi tutta la discesa: stanze, sala del re, metallo. Coi colpi dei nemici che arrivano dopo ci pensa il primo scontro, come prima. Pipeline preparate mentre si gioca (contate sul disegno, girando tutto il tumulo): Fabbro da 15 a 1, Cacciatore da 9 a 1.
+- **Dove si è già stati l'attesa è più corta** (2026-12-24): 250 ms senza pipeline nuove invece di 1 s (`QUIET_AGAIN_MS`), perché di solito sono già tutte pronte.
 - Una cosa nuova che compare in gioco (nemico, effetto, oggetto in mano con materiale nuovo) va aggiunta al riscaldamento se il log mostra pipeline al primo uso.
 
 ## Scatto al cambio arma (2026-12-16)
@@ -252,6 +254,7 @@ Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive n
 - **Cosa ha fatto guadagnare**: via le ombre del sole (nei tumuli non si vedevano, ridisegnavano tutto); luce cotta; aria e fasce in un MultiMesh.
 - **Vale per tutto il gioco**: ogni nemico portava sempre addosso il lampo del colpo, trasparente, e si disegnava due volte. Ora `enemy.gd` lo mette solo mentre si vede: sala dei pilastri del Senza Nome da 119 a 77 draw call.
 - **60 FPS nei tumuli** (Impostazioni, acceso di base): sottoterra il limite passa a 60 e torna quello scelto quando si esce (`Settings.set_underground`). Che il telefono li tenga è da misurare.
+- **Camminare lungo i muri** (`player.gd`, `_along`): al massimo sei prove di spostamento ogni 0,12 s, e solo mentre si è contro qualcosa.
 
 ## Atmosfere, neve e terreno nuovo (2026-12-22, su PC, **mai misurati sul telefono**)
 Confronto relativo a qualità Media, 1608×720, mediana GPU di 240 fotogrammi (su PC i numeri assoluti non dicono niente del telefono):
@@ -318,6 +321,23 @@ Tutto il nuovo acceso / tutto spento, stessa scena, qualità Media, 1608×720, m
 - **Regola**: niente `volume_db` / `volume_linear` scritto a ogni fotogramma né in un tween su un `AudioStreamPlayer` (in 2D ogni scrittura è uno scambio, anche dello stesso valore); si usa `SoundKeeper.slide`. Sui suoni 3D e sui bus si può.
 - **Quanto aiuta: non dimostrato.** I cambi di volume sono molti meno (misurato nella prova), ma nel gioco accelerato, con pause provocate di 8 ms, le cadute non sono calate: 2 su 40 prima, 4 su 40 dopo; numeri troppo piccoli per dire altro. A velocità vera col codice di prima: 0 su 12 partite da 12 s, con 2.197 pause provocate da 40 ms. Il difetto resta nel motore: da qui si riducono le occasioni, non si toglie.
 - Prova: `test_sound_keeper.gd` (il comportamento dei suoni, non il crash).
+
+## Caricare le mappe ai passaggi
+
+(2026-12-24, scelta dell'utente: caricamenti fra una zona e l'altra, primo caricamento leggero; PC, in finestra. Cosa si vede: `docs/world.md` → «Caricamenti ai passaggi»)
+
+| | Prima | Dopo |
+|---|---|---|
+| Primo caricamento, dal tocco sul titolo | 8,3 s | 5,5–6,0 s, 80 MB in meno |
+| Un luogo nuovo, la prima volta | 1,9–2,0 s | 2,3–3,5 s |
+| Un luogo già visto | 1,9–2,0 s | 1,2 s |
+| Cripta, prima discesa | 1,4 s, di cui 0,56 fermi sul nero | 2,7 s con la schermata |
+| Cripta, dopo | — | 0,9 s |
+| Tumulo senza fondo, ogni piano | 1,9 s | 1,0–1,1 s |
+
+- **Come**: la schermata sale (`LoadingScreen.raise`), si aspettano due fotogrammi perché si veda, poi si carica **una dipendenza della mappa a fotogramma** sul filo principale, con la barra che cammina; poi `cover` come prima. Il primo tumulo della sessione ha un pezzo solo da circa 1 s (il codice dei tumuli col suo kit): la barra lì sta ferma.
+- **Niente fili**: è il difetto qui sotto. A caricare una mappa sul filo principale non ci si ferma mai, e sotto una schermata ferma non si nota.
+- **Il titolo** carica sul suo filo `main.tscn` **e** la mappa del luogo salvato (`PlaceData.of_save`).
 
 ## Avvio fermo sulla barra
 

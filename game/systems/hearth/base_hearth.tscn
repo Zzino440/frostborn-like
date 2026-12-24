@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/systems/hearth/base_hearth.gd" id="script"]
 [ext_resource type="PackedScene" path="res://assets/environment/buildings/hearth/build_hearth_base_model_v01.glb" id="model"]
 [ext_resource type="PackedScene" path="res://assets/environment/props/runestone/prop_runestone_base_model_v01.glb" id="runestone"]
-[ext_resource type="Shader" path="res://game/systems/hearth/hearth_flame.gdshader" id="flame"]
+[ext_resource type="Script" path="res://game/world/fire/fire.gd" id="fire"]
 [ext_resource type="Shader" path="res://game/systems/crafting/forge_glow.gdshader" id="glow"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/hearth/hearth_fire_loop.ogg" id="fire_loop"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/hearth_raise.ogg" id="bellows"]
@@ -38,30 +38,6 @@ uv1_triplanar = true
 material = SubResource("slab_mat")
 size = Vector3(1.98, 0.14, 1.98)
 
-[sub_resource type="ShaderMaterial" id="flame_mat"]
-render_priority = 1
-shader = ExtResource("flame")
-
-[sub_resource type="ShaderMaterial" id="core_mat"]
-render_priority = 2
-shader = ExtResource("flame")
-shader_parameter/core_color = Color(0.95, 0.99, 1, 1)
-shader_parameter/mid_color = Color(0.45, 0.78, 1, 1)
-shader_parameter/edge_color = Color(0.12, 0.36, 0.9, 1)
-shader_parameter/speed = 1.3
-
-[sub_resource type="QuadMesh" id="flame_mesh"]
-material = SubResource("flame_mat")
-size = Vector2(0.72, 1.05)
-
-[sub_resource type="QuadMesh" id="flame_small_mesh"]
-material = SubResource("flame_mat")
-size = Vector2(0.5, 0.7)
-
-[sub_resource type="QuadMesh" id="core_mesh"]
-material = SubResource("core_mat")
-size = Vector2(0.54, 1.1)
-
 [sub_resource type="ShaderMaterial" id="glow_mat"]
 shader = ExtResource("glow")
 
@@ -80,46 +56,6 @@ height = 64
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
-
-[sub_resource type="StandardMaterial3D" id="smoke_mat"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_texture = SubResource("puff_tex")
-billboard_mode = 3
-billboard_keep_scale = true
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
-
-[sub_resource type="QuadMesh" id="smoke_mesh"]
-material = SubResource("smoke_mat")
-size = Vector2(0.6, 0.6)
-
-[sub_resource type="Gradient" id="smoke_colors"]
-offsets = PackedFloat32Array(0, 0.2, 1)
-colors = PackedColorArray(0.3, 0.29, 0.28, 0, 0.32, 0.31, 0.3, 0.26, 0.42, 0.42, 0.42, 0)
-
-[sub_resource type="GradientTexture1D" id="smoke_ramp"]
-gradient = SubResource("smoke_colors")
-
-[sub_resource type="Curve" id="smoke_grow"]
-_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 1.6), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="smoke_scale"]
-curve = SubResource("smoke_grow")
-
-[sub_resource type="ParticleProcessMaterial" id="smoke_process"]
-emission_shape = 1
-emission_sphere_radius = 0.14
-direction = Vector3(0, 1, 0)
-spread = 10.0
-initial_velocity_min = 0.4
-initial_velocity_max = 0.6
-gravity = Vector3(0.1, 0.05, 0)
-scale_curve = SubResource("smoke_scale")
-color_ramp = SubResource("smoke_ramp")
 
 [sub_resource type="StandardMaterial3D" id="spark_mat"]
 transparency = 1
@@ -144,21 +80,6 @@ colors = PackedColorArray(1, 0.85, 0.45, 1, 1, 0.45, 0.08, 1, 0.6, 0.1, 0.02, 0)
 [sub_resource type="GradientTexture1D" id="spark_ramp"]
 gradient = SubResource("spark_colors")
 
-[sub_resource type="ParticleProcessMaterial" id="spark_process"]
-emission_shape = 3
-emission_box_extents = Vector3(0.2, 0.03, 0.2)
-direction = Vector3(0, 1, 0)
-spread = 22.0
-initial_velocity_min = 0.7
-initial_velocity_max = 1.3
-gravity = Vector3(0, 0.25, 0)
-turbulence_enabled = true
-turbulence_noise_strength = 0.6
-turbulence_noise_scale = 2.0
-scale_min = 0.6
-scale_max = 1.2
-color_ramp = SubResource("spark_ramp")
-
 [sub_resource type="ParticleProcessMaterial" id="burst_process"]
 emission_shape = 3
 emission_box_extents = Vector3(0.25, 0.05, 0.25)
@@ -174,11 +95,11 @@ scale_min = 0.8
 scale_max = 1.7
 color_ramp = SubResource("spark_ramp")
 
-[node name="BaseHearth" type="StaticBody3D" node_paths=PackedStringArray("logs", "embers", "flames", "core", "flame_root", "posts", "pot", "ground", "slab", "stones", "smoke", "sparks", "burst", "light", "fire_sound", "swell_sound", "ready_sound")]
+[node name="BaseHearth" type="StaticBody3D" node_paths=PackedStringArray("logs", "embers", "fire", "core", "flame_root", "posts", "pot", "ground", "slab", "stones", "burst", "light", "fire_sound", "swell_sound", "ready_sound")]
 script = ExtResource("script")
 logs = NodePath("Model/Logs")
 embers = NodePath("Embers")
-flames = [NodePath("Flames/Flame"), NodePath("Flames/Flame2"), NodePath("Flames/Flame3")]
+fire = NodePath("Flames/Fire")
 core = NodePath("Flames/Core")
 flame_root = NodePath("Flames")
 posts = NodePath("Model/Posts")
@@ -186,8 +107,6 @@ pot = NodePath("Model/Cauldron")
 ground = NodePath("Ground")
 slab = NodePath("Slab")
 stones = [NodePath("Stone1"), NodePath("Stone2"), NodePath("Stone3"), NodePath("Stone4")]
-smoke = NodePath("Smoke")
-sparks = NodePath("Sparks")
 burst = NodePath("Burst")
 light = NodePath("Light")
 fire_sound = NodePath("FireSound")
@@ -228,39 +147,22 @@ mesh = SubResource("glow_mesh")
 [node name="Flames" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 
-[node name="Flame" type="MeshInstance3D" parent="Flames"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-cast_shadow = 0
-mesh = SubResource("flame_mesh")
+[node name="Fire" type="MultiMeshInstance3D" parent="Flames"]
+script = ExtResource("fire")
+size = Vector2(0.74, 0.78)
+sparks = 8
+smoke = 10
+smoke_height = 3.6
+smoke_size = 0.8
 
-[node name="Flame2" type="MeshInstance3D" parent="Flames"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.32, 0.06)
-cast_shadow = 0
-instance_shader_parameters/seed = 0.37
-mesh = SubResource("flame_small_mesh")
-
-[node name="Flame3" type="MeshInstance3D" parent="Flames"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.32, 0.08)
-cast_shadow = 0
-instance_shader_parameters/seed = 0.71
-mesh = SubResource("flame_small_mesh")
-
-[node name="Core" type="MeshInstance3D" parent="Flames"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.1)
-cast_shadow = 0
-instance_shader_parameters/seed = 0.13
-mesh = SubResource("core_mesh")
-
-[node name="Sparks" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
-cast_shadow = 0
-emitting = false
-amount = 8
-lifetime = 1.6
-randomness = 0.6
-visibility_aabb = AABB(-1, -0.5, -1, 2, 3, 2)
-process_material = SubResource("spark_process")
-draw_pass_1 = SubResource("spark_mesh")
+[node name="Core" type="MultiMeshInstance3D" parent="Flames"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.1)
+script = ExtResource("fire")
+wide = false
+size = Vector2(0.5, 0.74)
+color = Color(0.42, 0.76, 1, 1)
+halo = 0.8
+sparks = 0
 
 [node name="Burst" type="GPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -274,16 +176,6 @@ randomness = 0.5
 visibility_aabb = AABB(-2, -0.5, -2, 4, 5, 4)
 process_material = SubResource("burst_process")
 draw_pass_1 = SubResource("spark_mesh")
-
-[node name="Smoke" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
-cast_shadow = 0
-emitting = false
-amount = 7
-lifetime = 4.0
-visibility_aabb = AABB(-1.5, -0.5, -1.5, 3, 4.5, 3)
-process_material = SubResource("smoke_process")
-draw_pass_1 = SubResource("smoke_mesh")
 
 [node name="Light" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.45)

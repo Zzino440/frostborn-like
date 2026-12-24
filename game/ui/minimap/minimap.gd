@@ -31,7 +31,7 @@ var _radius_m := NEAR_M
 var _far := false
 var _zoom: Tween
 var _plot: BasePlot
-var _barrow: Barrow               ## sotto terra: niente ripresa né nebbia, la pianta delle stanze viste
+var _barrow: Node3D               ## sotto terra: niente ripresa né nebbia, la pianta delle stanze viste (Barrow: a nominarlo la base se ne caricherebbe i modelli)
 var _floors: Array[Rect2] = []
 var _walls := PackedVector2Array()   ## coppie di punti (x, z)
 
@@ -60,7 +60,7 @@ func bind(player: Node3D) -> void:
 ## Nuova mappa: rifà il fondo e rilegge la base (se c'è).
 func show_map(map: GameMap) -> void:
 	var edge := map.get_node_or_null(^"MapEdge")
-	_barrow = map as Barrow
+	_barrow = null if map.terrain else map
 	_map_half = edge.exit_at if edge else UNDERGROUND_FAR if _barrow else 32.0
 	if _far:
 		_radius_m = _map_half

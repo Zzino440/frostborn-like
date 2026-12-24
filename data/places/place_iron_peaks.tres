@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="PlaceData" format=3]
 
 [ext_resource type="Script" path="res://game/world/world_map/place_data.gd" id="1"]
-[ext_resource type="PackedScene" path="res://game/world/zones/iron_peaks/iron_peaks.tscn" id="2"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="3"]
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="10"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ore_iron_base.tres" id="11"]
@@ -16,7 +15,7 @@ script = ExtResource("1")
 id = &"place_iron_peaks"
 title = "Picchi di ferro"
 description = "Creste nere sotto la neve, dove cresce il cristallo di gelo: si stacca solo con un piccone rinforzato. Il freddo morde: servono vestiti pesanti o un fuoco."
-map_scene = ExtResource("2")
+map_path = "res://game/world/zones/iron_peaks/iron_peaks.tscn"
 preview = ExtResource("preview")
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("r_bone_base"), ExtResource("r_hide_wolf")])
 difficulty = 3

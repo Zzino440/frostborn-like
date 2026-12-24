@@ -4,7 +4,8 @@ shader_type spatial;
 // e una stanza nascosta non costa. Colore già moltiplicato: chi fa luce si somma (ALPHA 0), fumo e fuliggine coprono e basta.
 // INSTANCE_CUSTOM: x tipo, y seme, z forza, w quanto alone (fiamma; da 1,4 in su è una candela) o quanto spazio (braci, pulviscolo).
 // COLOR = colore. Le fiamme sono un fuoco simulato e cotto a fotogrammi (tools/flame/sim_torch_flame.py): la texture dice quanto è
-// caldo, qui si mescolano due fotogrammi seguendo il moto del gas e il calore diventa colore.
+// caldo, qui si mescolano due fotogrammi seguendo il moto del gas e il calore diventa colore. PYRE è il fuoco largo di focolari e bivacchi.
+// Fuori dai tumuli lo usa Fire (`open_air`): niente onda della stanza, e il fumo sale a sbuffi piegati dal vento.
 render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 const float FLAME = 0.0;
@@ -16,19 +17,29 @@ const float SNOW = 5.0;
 const float SHAFT = 6.0;
 const float SOOT = 7.0;
 const float SMOKE = 8.0;
+const float PUFF = 9.0;
+const float PYRE = 10.0;
 
 const vec2 CELLS = vec2(8.0, 4.0);     // fotogrammi della fiamma nella texture, FPS al secondo; ognuno è alto due volte la larghezza
+const vec2 PYRE_CELLS = vec2(6.0, 5.0);
 const float FPS = 15.0;
 const float MOVE = 0.32;               // moto massimo fra due fotogrammi, in larghezze di fotogramma
 const float FOOT = 0.17;               // dove sta il centro della legna nel fotogramma, dal basso
+const float PYRE_FOOT = 0.13;
 const float CANDLE = 1.4;
 
 uniform sampler2D flame_tex : filter_linear_mipmap, repeat_disable, hint_default_black;     // A calore, B fumo, RG moto
+uniform sampler2D pyre_tex : filter_linear_mipmap, repeat_disable, hint_default_black;      // lo stesso, per il fuoco largo
+uniform sampler2D puff_tex : filter_linear_mipmap, repeat_disable, hint_default_black;      // quattro nuvolette (R)
 
+uniform bool open_air = false;
 uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);
 uniform float asleep = 0.1;
 uniform float night = 1.0;
 global uniform vec3 player_pos;
+global uniform vec2 wind_dir;
+global uniform float wind_strength;
+global uniform vec3 air_tint;
 
 varying flat vec4 v_what;          // tipo, seme, forza, alone
 varying vec3 v_color;
@@ -56,6 +67,18 @@ vec3 spark(float t, float seed) {
 	return vec3(sin(turn) * 0.2 * t + (fract(seed * 77.0) - 0.5) * t * 0.7, (1.5 + seed * 0.9) * t * (1.35 - 0.35 * t), cos(turn * 0.8) * 0.16 * t);
 }
 
+// Il gas (calore in A, fumo in B) in un punto del fuoco, al fotogramma `beat`: il moto si legge sfocato, la compressione lo fa a quadretti.
+vec4 gas_at(sampler2D sheet, vec2 cells, vec2 l, float beat, vec2 dx, vec2 dy) {
+	float part = fract(beat);
+	float now = mod(floor(beat), cells.x * cells.y);
+	float next = mod(now + 1.0, cells.x * cells.y);
+	vec2 a = vec2(mod(now, cells.x), floor(now / cells.x + 0.001));
+	vec2 b = vec2(mod(next, cells.x), floor(next / cells.x + 0.001));
+	vec2 to_a = (textureGrad(sheet, (a + l) / cells, dx * 8.0, dy * 8.0).rg - 0.5) * vec2(2.0, -1.0) * MOVE;
+	vec2 to_b = (textureGrad(sheet, (b + l) / cells, dx * 8.0, dy * 8.0).rg - 0.5) * vec2(2.0, -1.0) * MOVE;
+	return mix(textureGrad(sheet, (a + clamp(l - to_a * part, 0.01, 0.99)) / cells, dx, dy), textureGrad(sheet, (b + clamp(l + to_b * (1.0 - part), 0.01, 0.99)) / cells, dx, dy), part);
+}
+
 // Colore di un fuoco a questo calore (0–1): le punte cupe e trasparenti, il corpo pieno, il cuore chiaro ma mai bianco.
 vec3 blaze(float heat) {
 	return exp2(v_warmth * mix(v_dusk, 0.62, smoothstep(0.08, 0.98, heat)));
@@ -72,8 +95,8 @@ void vertex() {
 	float open = at.z > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(at.xz, wake.xy));
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
-	bool lowered = length(MODEL_MATRIX[2].xyz) < 1.5 && at.y > 1.3 && at.z > player_pos.z + 0.9;                  // sul muro abbassato davanti al PG la torcia non c'è più; z doppia = su un muro che resta intero
-	if (kind == FLAME) {
+	bool lowered = !open_air && length(MODEL_MATRIX[2].xyz) < 1.5 && at.y > 1.3 && at.z > player_pos.z + 0.9;                  // sul muro abbassato davanti al PG la torcia non c'è più; z doppia = su un muro che resta intero
+	if (kind == FLAME || kind == PYRE) {
 		force *= lowered ? 0.0 : woken;
 		force *= 1.0 + 1.3 * (woken - asleep) * (1.0 - woken);               // quando prende divampa, poi si calma
 		float place = at.x * 0.31 + at.z * 0.23;                             // trema con la luce che fa (barrow_stone)
@@ -83,8 +106,8 @@ void vertex() {
 		v_beat = vec4(TIME * FPS * swift + seed * 320.0, fract(seed * 57.3) < 0.5 ? -1.0 : 1.0,
 				0.16 * (fract(seed * 91.1) - 0.5) + 0.07 * sin(TIME * 0.8 + seed * 40.0) + 0.04 * sin(TIME * 2.3 + seed * 17.0), min(force, 1.3));
 		size *= (0.5 + 0.5 * min(force, 1.25)) * vec2(1.0 + 0.2 * (fract(seed * 23.9) - 0.5), 1.0 + 0.24 * (fract(seed * 71.3) - 0.5));
-		vec2 frame = room < CANDLE ? size * vec2(1.3, 1.36) : size;         // il fotogramma, col fumo sopra le punte
-		float foot = room < CANDLE ? FOOT : 0.1;
+		vec2 frame = kind == PYRE ? size * vec2(1.25, 1.2) : room < CANDLE ? size * vec2(1.3, 1.36) : size;         // il fotogramma, col fumo sopra le punte
+		float foot = kind == PYRE ? PYRE_FOOT : room < CANDLE ? FOOT : 0.1;
 		vec2 low = vec2(-0.5, -foot) * frame;
 		vec2 high = vec2(0.5, 1.0 - foot) * frame;
 		float halo = room * size.y * (room < CANDLE ? 0.62 : 1.5);
@@ -135,6 +158,18 @@ void vertex() {
 		right = normalize(MODEL_MATRIX[0].xyz);
 		up = vec3(0.0, 1.0, 0.0);
 		force *= lowered ? 0.0 : 1.0;
+	} else if (kind == PUFF) {
+		// uno sbuffo: sale rallentando per `room` metri, si allarga, gira su sé stesso e lo piega il vento
+		float t = fract(TIME * 0.24 * sqrt(2.6 / room) + seed);
+		float turn = seed * 40.0 + (fract(seed * 19.0) - 0.5) * 2.4 * t;
+		vec2 lean = wind_dir * (0.12 + 0.55 * wind_strength) * t * t * room;
+		at += vec3(lean.x + sin(seed * 71.0) * 0.12 * t, room * (1.0 - (1.0 - t) * (1.0 - t)) * 0.75 + room * 0.25 * t, lean.y);
+		vec3 r0 = right;
+		right = r0 * cos(turn) + up * sin(turn);
+		up = up * cos(turn) - r0 * sin(turn);
+		size *= mix(0.4, 1.9, sqrt(t));
+		force *= smoothstep(0.0, 0.22, t) * (1.0 - t) * (1.0 - t * t);
+		v_beat = vec4(t, step(0.5, fract(seed * 11.0)), step(0.5, fract(seed * 23.0)), 0.0);
 	} else if (kind == SMOKE) {
 		force *= lowered ? 0.0 : woken;
 		at += normalize(INV_VIEW_MATRIX[3].xyz - at) * 0.45 + up * size.y * 0.5;
@@ -142,7 +177,7 @@ void vertex() {
 	force *= open;
 	if (force <= 0.003) {
 		size = vec2(0.0);
-		at = kind == FLAME ? MODEL_MATRIX[3].xyz : at;
+		at = kind == FLAME || kind == PYRE ? MODEL_MATRIX[3].xyz : at;
 	}
 	vec3 world = at + right * VERTEX.x * size.x + up * VERTEX.y * size.y;
 	v_what = vec4(kind, seed, force, room);
@@ -163,7 +198,7 @@ void fragment() {
 	vec2 p = UV * 2.0 - 1.0;                // −1…1, y in basso
 	vec3 light = vec3(0.0);
 	float cover = 0.0;
-	if (kind == FLAME) {
+	if (kind == FLAME || kind == PYRE) {
 		float heat = 0.0;
 		float smoke = 0.0;
 		vec2 l = v_at;
@@ -174,25 +209,16 @@ void fragment() {
 			float wide = 0.52 * sqrt(max(y, 0.0)) * (1.0 - y) * 1.9;
 			heat = y > 0.0 && y < 1.0 ? smoothstep(0.0, 0.7, 1.0 - abs(x) / max(wide, 0.02)) * mix(0.45, 1.0, smoothstep(0.05, 0.4, y)) : 0.0;
 		} else {
-			l.x = (l.x - 0.5) * v_beat.y - v_beat.z * v_beat.y * max(rise - FOOT, 0.0) * 1.6 + 0.5;
-			vec2 dx = dFdx(l) / CELLS * 0.7;                                   // un po' più nitida: da lontano il cuore non si perde nella media
-			vec2 dy = dFdy(l) / CELLS * 0.7;
+			float foot = kind == PYRE ? PYRE_FOOT : FOOT;
+			vec2 cells = kind == PYRE ? PYRE_CELLS : CELLS;
+			l.x = (l.x - 0.5) * v_beat.y - v_beat.z * v_beat.y * max(rise - foot, 0.0) * (kind == PYRE ? 0.7 : 1.6) + 0.5;
+			vec2 dx = dFdx(l) / cells * 0.7;                                   // un po' più nitida: da lontano il cuore non si perde nella media
+			vec2 dy = dFdy(l) / cells * 0.7;
 			if (l.x > 0.0 && l.x < 1.0 && l.y > 0.0 && l.y < 1.0) {
-				float beat = mod(v_beat.x, CELLS.x * CELLS.y);
-				float part = fract(beat);
-				float now = floor(beat);
-				float next = mod(now + 1.0, CELLS.x * CELLS.y);
-				vec2 a = vec2(mod(now, CELLS.x), floor(now / CELLS.x + 0.001));
-				vec2 b = vec2(mod(next, CELLS.x), floor(next / CELLS.x + 0.001));
-				// il moto si legge sfocato: la compressione lo fa a quadretti
-				vec2 to_a = (textureGrad(flame_tex, (a + l) / CELLS, dx * 8.0, dy * 8.0).rg - 0.5) * vec2(2.0, -1.0) * MOVE;
-				vec2 to_b = (textureGrad(flame_tex, (b + l) / CELLS, dx * 8.0, dy * 8.0).rg - 0.5) * vec2(2.0, -1.0) * MOVE;
-				vec4 from = textureGrad(flame_tex, (a + clamp(l - to_a * part, 0.01, 0.99)) / CELLS, dx, dy);
-				vec4 to = textureGrad(flame_tex, (b + clamp(l + to_b * (1.0 - part), 0.01, 0.99)) / CELLS, dx, dy);
-				vec4 gas = mix(from, to, part);
+				vec4 gas = kind == PYRE ? gas_at(pyre_tex, cells, l, v_beat.x, dx, dy) : gas_at(flame_tex, cells, l, v_beat.x, dx, dy);
 				float weak = max(1.0 - v_beat.w, 0.0);                             // un fuoco che cova: si accorcia dalle punte e si fa più cupo
 				heat = clamp(gas.a * (1.14 - weak * 0.35) - weak * (0.15 + rise * 0.5), 0.0, 1.0);
-				smoke = gas.b * min(v_beat.w, 1.0) * smoothstep(FOOT + 0.02, FOOT + 0.25, rise);      // non sotto la legna
+				smoke = gas.b * min(v_beat.w, 1.0) * smoothstep(foot + 0.02, foot + 0.25, rise);      // non sotto la legna
 			}
 		}
 		light = blaze(heat) * smoothstep(0.0, 0.55, heat) * (0.85 + 0.65 * heat) * v_glare;
@@ -207,6 +233,11 @@ void fragment() {
 		vec2 q = vec2(p.x * (1.15 + 0.45 * p.y), p.y);                         // stretta in basso, si allarga salendo
 		float patches = 0.7 + 0.75 * noise(q * vec2(2.5, 1.6) + v_what.y * 30.0) * noise(q * 6.0 + v_what.y * 11.0 + 5.0) * 1.6;
 		cover = clamp((1.0 - smoothstep(0.15, 1.0, abs(q.x))) * smoothstep(1.0, 0.3, p.y) * smoothstep(-1.0, 0.2, p.y) * patches, 0.0, 1.0) * force;
+	} else if (kind == PUFF) {
+		cover = texture(puff_tex, (clamp(UV, 0.0, 1.0) + v_beat.yz) * 0.5).r * min(force, 1.0);
+		float low = 1.0 - v_beat.x;
+		light = (v_color * air_tint + vec3(0.9, 0.34, 0.08) * low * low * low * low * 0.8) * cover;        // appena sopra il fuoco prende la sua luce
+		force = 1.0;
 	} else if (kind == SMOKE) {
 		// un filo scuro che ondeggia, si allarga e si perde; da sotto prende un po' della luce del fuoco
 		float y = 1.0 - UV.y;
