@@ -328,6 +328,8 @@ func _open_modal() -> void:
 		%Difficulty.text = "%s · Forza consigliata %d · la tua %d" % [place.summary(), place.power, power]
 		%Difficulty.add_theme_color_override(&"font_color", PlaceData.power_color(power, place.power))
 	_show_resources(%Resources, place, 56)
+	%Chests.visible = not place.chests.is_empty()
+	%Chests.text = "Nei bauli: " + ", ".join(PackedStringArray(place.chests.map(func(item: ItemData) -> String: return item.display_name.to_lower())))
 	_show_ravens(%Ravens, place)
 	%Modal.show()
 
@@ -356,7 +358,7 @@ func _show_resources(row: Container, place: PlaceData, side: int) -> void:
 			row.add_child(icon)
 			continue
 		var box := VBoxContainer.new()
-		box.custom_minimum_size.x = 104.0   # in colonna, tre per riga
+		box.custom_minimum_size.x = 104.0   # in colonna, quattro per riga
 		box.add_child(icon)
 		var label := Label.new()
 		label.theme_type_variation = &"DimLabel"

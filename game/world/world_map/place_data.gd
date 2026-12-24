@@ -16,6 +16,7 @@ const KIND_NAMES := ["Base", "Bosco", "Roccioso", "Tumulo"]
 @export_file("*.tscn") var map_path := ""   ## quale mappa si carica entrando. Un percorso e non la scena: la mappa del mondo tiene tutti i luoghi, e al primo avvio si caricherebbero tutte le mappe
 @export var preview: Texture2D            ## anteprima nella modale (null = niente immagine)
 @export var resources: Array[ItemData] = []   ## cosa ci si trova, come icone nella modale
+@export var chests: Array[ItemData] = []   ## cosa c'è nei suoi bauli, a parole nella modale: le stesse cose di `ZoneProps` (lo controlla test_zones)
 @export var difficulty := Difficulty.NONE
 @export var kind := Kind.BASE
 @export var unlock := ""                  ## cosa serve per arrivarci, scritto nella scheda del plastico (vuota = niente)

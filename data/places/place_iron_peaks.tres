@@ -9,6 +9,10 @@
 [ext_resource type="Texture2D" path="res://assets/ui/world_map/previews/ui_preview_iron_peaks_v01.png" id="preview"]
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r_bone_base"]
 [ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r_hide_wolf"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="ingot_iron"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="silver_barrow"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="ingot_steel"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="nail_iron"]
 
 [resource]
 script = ExtResource("1")
@@ -18,6 +22,7 @@ description = "Creste nere sotto la neve, dove cresce il cristallo di gelo: si s
 map_path = "res://game/world/zones/iron_peaks/iron_peaks.tscn"
 preview = ExtResource("preview")
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("r_bone_base"), ExtResource("r_hide_wolf")])
+chests = Array[ExtResource("3")]([ExtResource("ingot_iron"), ExtResource("10"), ExtResource("silver_barrow"), ExtResource("ingot_steel"), ExtResource("nail_iron")])
 difficulty = 3
 kind = 2
 kings_needed = 2

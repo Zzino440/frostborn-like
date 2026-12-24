@@ -28,10 +28,9 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="e41"]
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="e42"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="e43"]
-[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="e44"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="e45"]
 [ext_resource type="Resource" path="res://data/items/consumables/con_salve_base.tres" id="e46"]
-[ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="e47"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="plank_hard"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e48"]
 [ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_dead_forest.tscn" id="amb_scene"]
 [ext_resource type="PackedScene" path="res://game/world/ambience/airs/air_ash.tscn" id="air"]
@@ -115,14 +114,15 @@ ruin_decor = Array[PackedScene]([ExtResource("e39"), ExtResource("e34")])
 ruin_decor_count = Vector2i(1, 2)
 ruin_pickup_share = 0.25
 campfire = ExtResource("e40")
-chest_items = Array[ItemData]([ExtResource("e41"), ExtResource("e42"), ExtResource("e43"), ExtResource("e44"), ExtResource("e45")])
-chest_counts = Array[Vector2i]([Vector2i(2, 3), Vector2i(1, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(1, 1)])
-chest_odds = PackedFloat32Array(1, 0.5, 0.2, 0.15, 0.2)
+chest_items = Array[ItemData]([ExtResource("e41"), ExtResource("e42"), ExtResource("e43"), ExtResource("e45")])
+chest_counts = Array[Vector2i]([Vector2i(2, 3), Vector2i(1, 3), Vector2i(1, 1), Vector2i(1, 1)])
+chest_odds = PackedFloat32Array(1, 0.8, 0.2, 0.2)
 simple_chests = Vector2i(1, 2)
 good_chance = 0.4
-rich_items = Array[ItemData]([ExtResource("e43"), ExtResource("e45"), ExtResource("e46"), ExtResource("e47")])
-rich_counts = Array[Vector2i]([Vector2i(1, 2), Vector2i(1, 1), Vector2i(1, 2), Vector2i(1, 1)])
-rich_odds = PackedFloat32Array(1, 0.6, 0.6, 0.2)
+rich_items = Array[ItemData]([ExtResource("e43"), ExtResource("e45"), ExtResource("e46")])
+rich_counts = Array[Vector2i]([Vector2i(1, 2), Vector2i(1, 2), Vector2i(1, 2)])
+rich_odds = PackedFloat32Array(1, 0.85, 0.6)
+needed_items = Array[ItemData]([ExtResource("e43"), ExtResource("plank_hard")])
 
 [node name="MapEdge" parent="." instance=ExtResource("e48")]
 fog_start = 32.0

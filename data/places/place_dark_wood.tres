@@ -9,6 +9,13 @@
 [ext_resource type="Texture2D" path="res://assets/ui/world_map/previews/ui_preview_dark_wood_v01.png" id="preview"]
 [ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="r_meat_wolf"]
 [ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r_scrap_iron_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="leather"]
+[ext_resource type="Resource" path="res://data/items/resources/res_resin_base.tres" id="resin"]
+[ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="cloth"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="plank_hard"]
+[ext_resource type="Resource" path="res://data/items/consumables/con_salve_base.tres" id="salve"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="silver_barrow"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="leather_strip"]
 
 [resource]
 script = ExtResource("1")
@@ -18,6 +25,7 @@ description = "Pini vecchi, così fitti che a terra fa sera. In mezzo crescono l
 map_path = "res://game/world/zones/dark_wood/dark_wood.tscn"
 preview = ExtResource("preview")
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("r_meat_wolf"), ExtResource("r_scrap_iron_base")])
+chests = Array[ExtResource("3")]([ExtResource("10"), ExtResource("leather"), ExtResource("resin"), ExtResource("cloth"), ExtResource("plank_hard"), ExtResource("salve"), ExtResource("silver_barrow"), ExtResource("leather_strip")])
 difficulty = 2
 kind = 1
 kings_needed = 1

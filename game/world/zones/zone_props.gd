@@ -95,6 +95,7 @@ const PACK_GAP := 12.0                 ## metri da tutti gli altri nemici: più 
 @export var rich_items: Array[ItemData] = []       ## come `chest_*`, per il baule sorvegliato e quello buono
 @export var rich_counts: Array[Vector2i] = []
 @export var rich_odds := PackedFloat32Array()
+@export var needed_items: Array[ItemData] = []     ## i materiali che questa terra dà a chi ne ha bisogno adesso (`ChestLoot.wanted`): ognuna i suoi
 @export var ruin_ground_id := 1       ## texture di Terrain3D dipinta sotto le rovine (1 = terra)
 @export_range(0.0, 1.0) var ruin_shade := 0.45   ## ombra di contatto ai piedi dei muri (color map)
 @export var ruin_fern_id := 1         ## felce nell'instancer di Terrain3D (game/world/terrain/terrain_assets.tres)

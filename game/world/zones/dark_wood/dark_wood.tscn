@@ -31,13 +31,12 @@
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_campfire.tscn" id="e46"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="e47"]
 [ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="e48"]
-[ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="e49"]
-[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="e50"]
 [ext_resource type="Resource" path="res://data/items/resources/res_resin_base.tres" id="e51"]
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="e52"]
 [ext_resource type="Resource" path="res://data/items/consumables/con_salve_base.tres" id="e53"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="e54"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="e55"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="leather_strip"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e56"]
 [ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_dark_wood.tscn" id="amb_scene"]
 [ext_resource type="PackedScene" path="res://game/world/ambience/airs/air_oak.tscn" id="air"]
@@ -118,14 +117,15 @@ ruin_decor = Array[PackedScene]([ExtResource("e44"), ExtResource("e45")])
 ruin_decor_count = Vector2i(1, 2)
 ruin_pickup_share = 0.25
 campfire = ExtResource("e46")
-chest_items = Array[ItemData]([ExtResource("e47"), ExtResource("e48"), ExtResource("e49"), ExtResource("e50"), ExtResource("e51")])
-chest_counts = Array[Vector2i]([Vector2i(2, 4), Vector2i(1, 1), Vector2i(1, 2), Vector2i(1, 1), Vector2i(1, 1)])
-chest_odds = PackedFloat32Array(1, 0.2, 0.4, 0.1, 0.4)
+chest_items = Array[ItemData]([ExtResource("e47"), ExtResource("e48"), ExtResource("e51"), ExtResource("e54")])
+chest_counts = Array[Vector2i]([Vector2i(2, 4), Vector2i(1, 1), Vector2i(1, 1), Vector2i(1, 2)])
+chest_odds = PackedFloat32Array(1, 0.4, 0.4, 0.3)
 simple_chests = Vector2i(1, 2)
 good_chance = 0.3
-rich_items = Array[ItemData]([ExtResource("e52"), ExtResource("e50"), ExtResource("e53"), ExtResource("e54"), ExtResource("e55")])
+rich_items = Array[ItemData]([ExtResource("e52"), ExtResource("e48"), ExtResource("e53"), ExtResource("e54"), ExtResource("e55")])
 rich_counts = Array[Vector2i]([Vector2i(2, 3), Vector2i(1, 2), Vector2i(1, 2), Vector2i(2, 3), Vector2i(1, 1)])
-rich_odds = PackedFloat32Array(1, 0.5, 0.6, 0.5, 0.35)
+rich_odds = PackedFloat32Array(1, 0.8, 0.6, 0.6, 0.35)
+needed_items = Array[ItemData]([ExtResource("e52"), ExtResource("leather_strip"), ExtResource("e54")])
 
 [node name="MapEdge" parent="." instance=ExtResource("e56")]
 fog_start = 32.0

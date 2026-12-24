@@ -9,6 +9,10 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r_hide_wolf"]
 [ext_resource type="Resource" path="res://data/items/resources/res_berry_base.tres" id="r_berry_base"]
 [ext_resource type="Resource" path="res://data/items/resources/res_resin_base.tres" id="r_resin_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
+[ext_resource type="Resource" path="res://data/items/consumables/con_salve_base.tres" id="salve"]
+[ext_resource type="Resource" path="res://data/items/consumables/con_meat_roast.tres" id="meat_roast"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="plank"]
 
 [resource]
 script = ExtResource("1")
@@ -20,4 +24,5 @@ preview = ExtResource("preview")
 difficulty = 1
 kind = 1
 resources = Array[ExtResource("3")]([ExtResource("4"), ExtResource("r_fiber_base"), ExtResource("r_bone_base"), ExtResource("r_hide_wolf"), ExtResource("r_berry_base"), ExtResource("r_resin_base")])
+chests = Array[ExtResource("3")]([ExtResource("r_fiber_base"), ExtResource("rope"), ExtResource("salve"), ExtResource("meat_roast"), ExtResource("r_resin_base"), ExtResource("plank")])
 power = 3

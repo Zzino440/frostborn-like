@@ -10,4 +10,4 @@ display_name = "Resina"
 description = "Ambra appiccicosa: tiene insieme il telaio."
 max_stack = 20
 icon = ExtResource("2")
-found = "Bauli delle rovine nel Bosco di pini"
+found = "Bauli del Bosco di pini, più spesso quelli sorvegliati"

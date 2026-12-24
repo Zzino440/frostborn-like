@@ -1,7 +1,8 @@
 class_name ChestLoot
 ## Cosa c'è nei bauli delle terre (docs/balance.md → «Bottino delle rovine»). Tre tipi: SIMPLE (semplice), GUARDED (sorvegliato),
 ## GOOD (buono); più SACK, i sacchi dimenticati. Le tabelle della terra stanno in ZoneProps (`chest_*`, `rich_*`); qui c'è
-## quello che segue il giocatore: un materiale per la prossima cosa che può fare, e ogni tanto un pezzo d'equipaggiamento
+## quello che segue il giocatore: un materiale per la prossima cosa che può fare, fra quelli che la terra dà (`needed_items`:
+## le assi nel bosco, l'acciaio sui Picchi, mai tutto ovunque), e ogni tanto un pezzo d'equipaggiamento
 ## già pronto, di solito un grado indietro. Un'arma o un attrezzo trovati sono consumati; la casacca non si trova mai (è
 ## il traguardo della saga), e nessun pezzo che si ha già, o migliore di così, si ripete.
 ## `reach` = dov'è arrivato chi gioca: `now()`, o una scritta a mano nelle prove.
@@ -26,12 +27,10 @@ const SAME_TIER := 0.2                 ## probabilità che il pezzo sia del grad
 const WORN := Vector2(0.55, 0.8)       ## quanto è già consumato quello che si trova
 const FIND_GEAR := {Kind.SIMPLE: 0.0, Kind.GUARDED: 0.03, Kind.GOOD: 0.35, Kind.SACK: 0.0}
 const FIND_WANTED := {Kind.SIMPLE: 0.0, Kind.GUARDED: 0.35, Kind.GOOD: 1.0, Kind.SACK: 0.0}
-const WANTED := {                      ## materiali lavorati che possono seguire chi gioca → quanti, da–a
+const WANTED := {                      ## i materiali di `needed_items` → quanti, da–a
 	"rope_base": Vector2i(1, 2), "plank_base": Vector2i(2, 3), "nail_iron_base": Vector2i(1, 2), "leather_strip_base": Vector2i(1, 2),
 	"cloth_base": Vector2i(2, 3), "ingot_iron_base": Vector2i(1, 1), "plank_hard": Vector2i(1, 2), "ingot_copper_base": Vector2i(1, 1),
-	"ingot_steel_base": Vector2i(1, 1)}
-const HARD_ONLY := ["ingot_steel_base"]                            ## niente materiali di un anello più duro di quello in cui si è
-const FROM_MEDIUM := ["plank_hard", "ingot_copper_base"]
+	"ingot_steel_base": Vector2i(1, 1), "rune_shard": Vector2i(1, 1)}
 const SILVER_COUNT := [Vector2i(1, 1), Vector2i(1, 1), Vector2i(1, 2), Vector2i(2, 3)]   ## per PlaceData.Difficulty
 const SACK_ITEMS := {                  ## roba da poco: oggetto → [quanti, probabilità]
 	"resources/res_fiber_base": [Vector2i(1, 2), 0.6], "resources/res_berry_base": [Vector2i(1, 2), 0.5], "resources/res_rope_base": [Vector2i(1, 1), 0.25],
@@ -74,7 +73,7 @@ static func contents(kind: Kind, props: ZoneProps, ring: int, reach: Dictionary,
 	out.items = ZoneProps.roll(rng, props.rich_items, props.rich_counts, props.rich_odds) if rich \
 			else ZoneProps.roll(rng, props.chest_items, props.chest_counts, props.chest_odds)
 	if rng.randf() < FIND_WANTED[kind]:
-		var item := wanted(ring, reach, rng)
+		var item := wanted(props.needed_items, reach, rng)
 		if item:
 			_put(out.items, item, WANTED[item.id.trim_prefix("res_")], rng)
 	var gear: ItemData = find_gear(ring, reach, rng) if rng.randf() < FIND_GEAR[kind] else null
@@ -125,22 +124,21 @@ static func gear_of(tier: int, reach: Dictionary) -> Array[ItemData]:
 	return out
 
 
-## Saprebbe già farselo: un baule non anticipa mai una ricetta.
+## Saprebbe già farselo, o non si fa (una scheggia): un baule non anticipa mai una ricetta.
 static func _open(item: ItemData, reach: Dictionary) -> bool:
-	return RecipeBook.making(item).any(func(r: RecipeData) -> bool: return r.level <= reach.level)
+	var ways := RecipeBook.making(item)
+	return ways.is_empty() or ways.any(func(r: RecipeData) -> bool: return r.level <= reach.level)
 
 
-## Un materiale lavorato che serve a qualcosa che il giocatore può fare e non ha ancora fatto: più cose lo chiedono, più è
-## facile che esca. Le ricette più recenti contano di più. null = non gli manca niente.
-static func wanted(ring: int, reach: Dictionary, rng: RandomNumberGenerator) -> ItemData:
+## Un materiale, tra quelli che la terra dà (`from`), che serve a qualcosa che il giocatore può fare e non ha ancora fatto: più
+## cose lo chiedono, più è facile che esca. Le ricette più recenti contano di più. null = qui non c'è niente che gli manca.
+static func wanted(from: Array[ItemData], reach: Dictionary, rng: RandomNumberGenerator) -> ItemData:
 	var weights := {}
 	for recipe in RecipeBook.by_hand():
 		if recipe.level > reach.level or recipe.level < reach.level - 8 or reach.made.has(recipe.result.id):
 			continue
 		for item: ItemData in recipe.ingredients:
-			var id := item.id.trim_prefix("res_")
-			if WANTED.has(id) and _open(item, reach) and not (id in HARD_ONLY and ring < PlaceData.Difficulty.HARD) \
-					and not (id in FROM_MEDIUM and ring < PlaceData.Difficulty.MEDIUM):
+			if item in from and _open(item, reach):
 				weights[item] = weights.get(item, 0) + 1 + maxi(recipe.level - reach.level + 4, 0)
 	var total := 0
 	for item: ItemData in weights:

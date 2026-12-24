@@ -171,20 +171,31 @@ Prima c'erano 0,3–0,5 bauli a visita nelle terre verdi (due visite su tre senz
 | Buono | 20–25% | 30% | 40% | `rich_*` + sempre un materiale che serve adesso + un pezzo pronto (35%) o argento (1 nelle verdi, 1–2, 2–3) |
 | Sacco dimenticato | 0–2 | 0–2 | 0–2 | fibre, bacche, a volte fune o unguento: ~10 s |
 
-- **Il contenuto segue chi gioca** (`ChestLoot`, `game/world/zones/chests/chest_loot.gd`). *Materiale che serve adesso*: uno di quelli chiesti dalle ricette a mano già aperte e non ancora fatte, le più recenti di più; mai di un anello più duro della terra.
+- **Il contenuto segue chi gioca** (`ChestLoot`, `game/world/zones/chests/chest_loot.gd`). *Materiale che serve adesso*: uno di quelli chiesti dalle ricette a mano già aperte e non ancora fatte, le più recenti di più; solo tra quelli che quella terra dà (sotto).
 - **Pezzo pronto**: un'arma, un attrezzo o un capo che il gioco ha già, di solito (80%) **un grado sotto** quello a portata. Armi e attrezzi hanno già il 55–80% dei colpi consumati. Mai la casacca (traguardo della saga), mai una ricetta non ancora aperta, mai un capo già fatto o peggiore di quello addosso. Uno ogni 6–11 visite: un colpo di fortuna, non un'altra strada.
 - **Il ritmo non si sposta**: per avere più bauli, quantità e probabilità dentro sono state abbassate. `balance_report.gd` simula 6.000 visite per terra e fallisce se i bauli passano il 28% della visita o se la visita intera rende oltre il 9% più di prima.
 
 | Terra | Bauli e sacchi, prima → ora | Visita intera | Quota | La visita rende | Un pezzo pronto ogni |
 |---|---|---|---|---|---|
-| Bosco di pini | 24 → 92 s | 868 s | 11% | +8% | 11 visite |
-| Pietraia | 43 → 139 s | 1.239 s | 11% | +8% | 9 visite |
-| Bosco cupo | 340 → 428 s | 1.581 s | 27% | +6% | 7 visite |
-| Gola delle rocce | 580 → 704 s | 3.109 s | 23% | +4% | 8 visite |
-| Foresta morta | 513 → 738 s | 2.744 s | 27% | +9% | 6 visite |
-| Picchi di ferro | 766 → 1001 s | 4.111 s | 24% | +6% | 6 visite |
+| Bosco di pini | 24 → 89 s | 910 s | 10% | +8% | 10 visite |
+| Pietraia | 43 → 135 s | 1.298 s | 10% | +8% | 9 visite |
+| Bosco cupo | 340 → 397 s | 1.551 s | 26% | +4% | 7 visite |
+| Gola delle rocce | 580 → 711 s | 3.116 s | 23% | +4% | 8 visite |
+| Foresta morta | 513 → 696 s | 2.703 s | 26% | +7% | 6 visite |
+| Picchi di ferro | 766 → 1.038 s | 4.148 s | 25% | +7% | 6 visite |
 
 Secondi di lavoro attivo. La visita intera conta giacimenti, alberi pregiati, piante, bottino medio dei nemici e una pila di legna e una di pietra. Un pezzo trovato consumato conta intero, perché si può ancora migliorare: la stima è per eccesso.
+
+**Ogni terra le sue cose** (2026-12-24, richiesta dell'utente: «meno materiali rari nella prima zona (assi ecc.)», «ogni zona deve avere senso da esplorare, senza trovare tutto ovunque»). Le assi piovevano nel Bosco di pini prima ancora di avere il banco, e il materiale «che serve adesso» poteva essere qualunque cosa ovunque. Ora ogni terra ha la sua lista (`ZoneProps.needed_items`) e le tabelle non si ripetono; il valore in secondi è rimasto quello, quindi il ritmo non cambia: cambia dove si va a prendere cosa.
+
+| Terra | I bauli di una visita, in media: prima | Ora | Che posto è |
+|---|---|---|---|
+| Bosco di pini | **4 assi**, 0,8 fune, 0,7 resina, 0,5 unguenti | 3 fibre, 1,7 fune, 1,7 unguenti, **0,6 assi**, 0,5 resina, 0,3 carne arrosto (nelle prime due visite niente assi) | provviste di viandante |
+| Pietraia | 2,3 assi, 1,8 rottami, 1 striscia, 0,5 chiodi | 2,9 rottami, 1,3 strisce, 0,8 chiodi, 0,5 bende | ferro vecchio |
+| Bosco cupo | legno duro, assi dure, 1,7 tessuto, 1,3 lingotti di ferro, 0,9 rottami, 0,3 cuoio | legno duro, assi dure, 2,8 tessuto, 2,2 cuoio, 0,9 strisce | legno duro e pelli |
+| Gola delle rocce | rame, lingotti di rame e di ferro, bende, rottami | uguale | rame e metallo |
+| Foresta morta | legno duro, 2,4 schegge, 1,8 argento, 1,1 ossa, 0,5 acciaio, 0,4 rame | legno duro, 2,8 schegge, 2,7 argento, 2,4 ossa | rune e argento |
+| Picchi di ferro | 2,4 cristalli, 2,3 lingotti di ferro, 1,6 acciaio, 0,6 schegge, 0,5 rame | 3,8 cristalli, 2,3 lingotti di ferro, 1,8 acciaio | gelo e acciaio |
 
 La **Fama** di un baule scende da 25 a 15 e le tre richieste dei corvi sui bauli ne chiedono 5, 6 e 6 (erano 2, 3 e 3): con più bauli in giro si chiudono comunque in due o tre visite, e i livelli vanno al passo di prima.
 

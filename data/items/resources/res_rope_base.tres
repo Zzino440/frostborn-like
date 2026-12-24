@@ -10,4 +10,4 @@ display_name = "Fune"
 description = "Tre fibre intrecciate a mano. Lega manici, casse e abiti."
 max_stack = 20
 icon = ExtResource("2")
-found = "Si fa a mano; a volte lupi e draugr"
+found = "Si fa a mano; a volte lupi, draugr, bauli del Bosco di pini"

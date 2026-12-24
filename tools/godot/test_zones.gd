@@ -25,6 +25,7 @@ const REACHES := [[1, 0], [4, 0], [8, 0], [11, 0], [12, 1], [16, 1], [18, 2], [2
 const SIMPLE := 0
 const GUARDED := 1
 const GOOD := 2
+const SACK := 3
 const ENEMIES_MAX := 14          ## col portasigillo e la sua scorta si resta entro i 16 del telefono
 const HUMAN := ["raider", "archer", "undead_guard"]   ## nemici col corpo del personaggio: al massimo quattro
 const CELL := 0.5                ## passo della griglia su cui si cammina (m)
@@ -172,6 +173,13 @@ func _check_contents(id: String) -> void:
 	var place: Resource = load("res://data/places/place_%s.tres" % id)
 	var map: Node = place.map_scene.instantiate()
 	var props: Node = map.get_node(^"Props")
+	var here: Array = props.chest_items + props.rich_items + props.needed_items   # le cose di questa terra
+	_check(here.all(func(item: ItemData) -> bool: return item in place.chests) and place.chests.all(func(item: ItemData) -> bool: return item in here),
+			id + ": la scheda del luogo dice quello che c'è nei bauli")
+	_check(props.needed_items.all(func(item: ItemData) -> bool: return loot.WANTED.has(item.id.trim_prefix("res_"))), id + ": dei materiali che servono si sa quanti")
+	if id == "pine_forest":
+		_check(not props.chest_items.any(func(item: ItemData) -> bool: return "plank" in item.id or "ingot" in item.id or "nail" in item.id),
+				"Bosco di pini: niente roba da banco o da fucina nei bauli semplici")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	for at: Array in REACHES:
@@ -188,6 +196,7 @@ func _check_contents(id: String) -> void:
 				_check(gear.size() <= 1, where + ": un pezzo pronto al massimo")
 				for item: ItemData in found.items:
 					_check(found.items[item] >= 1 and found.items[item] <= item.max_stack, "%s: %s × %d" % [where, item.id, found.items[item]])
+					_check(kind == SACK or item in here or item in gear or item == loot.SILVER, "%s: %s non è di questa terra" % [where, item.id])
 				for item: ItemData in gear:
 					_check(book.making(item).any(func(r: Resource) -> bool: return r.level <= at[0]), "%s: %s prima della sua ricetta" % [where, item.id])
 					_check(not String(item.id).begins_with("wear_coat") and not made.has(item.id), "%s: %s non si trova" % [where, item.id])

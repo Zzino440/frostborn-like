@@ -11,6 +11,10 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r_bone_base"]
 [ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="r_scrap_iron_base"]
 [ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r_hide_wolf"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="leather_strip"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="ingot_iron"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="nail_iron"]
+[ext_resource type="Resource" path="res://data/items/consumables/con_bandage_base.tres" id="bandage"]
 
 [resource]
 script = ExtResource("1")
@@ -20,6 +24,7 @@ description = "Sassi e massi a perdita d'occhio, pochi alberi. Il posto dove si 
 map_path = "res://game/world/zones/stone_field/stone_field.tscn"
 preview = ExtResource("preview")
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("fiber"), ExtResource("berry"), ExtResource("r_bone_base"), ExtResource("r_scrap_iron_base"), ExtResource("r_hide_wolf"), ExtResource("13")])
+chests = Array[ExtResource("3")]([ExtResource("r_scrap_iron_base"), ExtResource("leather_strip"), ExtResource("ingot_iron"), ExtResource("nail_iron"), ExtResource("bandage")])
 difficulty = 1
 kind = 2
 power = 10

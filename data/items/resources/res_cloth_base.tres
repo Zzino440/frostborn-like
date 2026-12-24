@@ -10,4 +10,4 @@ display_name = "Tessuto"
 description = "Braghe, bende, zaini. Al telaio bastano due fibre."
 max_stack = 20
 icon = ExtResource("2")
-found = "Telaio; addosso ai draugr, a volte"
+found = "Telaio; a volte draugr, bauli del Bosco cupo"
