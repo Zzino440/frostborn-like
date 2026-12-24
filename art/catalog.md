@@ -112,6 +112,8 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | ore_copper | environment/ores/copper | small (gruppetto attorno ai gruppi grandi: il base ridotto) | — (dal modello base) | v01 (252 tris, vertici uniti + Decimate 0.25, texture del base) | n/a | modello ok |
 | ui_loading_art | ui/loading | base (artwork di caricamento 16:9: PG di spalle con l'ascia, pini e montagne all'alba; splash di avvio e sfondo della schermata di caricamento) | v01 | n/a (immagine 1344×768 in `assets/ui/loading/`) | n/a | completo |
 | ui_world_map_terrain | ui/world_map | base (terreno dipinto del plastico della mappa del mondo, 1136×912 = 80×64 m; bozza da `tools/world_map_guide.py` ridipinta con Klein Edit; v02 = v01 senza i sentieri dipinti; v03 = v02 con la gradazione fredda, slavata nel gioco; v04 = fredda senza schiarita, più contrasto) | v04 | n/a (texture in `assets/ui/world_map/`) | n/a | concept ok |
+| barrow_kit | environment/barrow | base (kit delle stanze di tumuli e cripte, forme naturali; pezzi e uso in `docs/dungeon.md` → «Il kit») | n/a (da script) | v04 (2026-12-24, `tools/blender/make_barrow_kit.py`, 255 pezzi; arredi `barrow_props` v03, pietra `barrow_stone` v02, terra `barrow_ground` v02) | n/a | modello ok |
+| barrow_smith_kit | environment/barrow | base (fonderia e sala del re, solo del Fabbro) | v01 (crosta del metallo fuso, `barrow_melt_base_concept_v01`) | v01 (2026-12-24, `tools/blender/make_smith_kit.py`; metallo `barrow_melt` v02, cerchio `barrow_ring_smith` v01) | n/a | modello ok |
 
 ## Da approvare (fatti in autonomia il 2026-12-22)
 
@@ -120,8 +122,9 @@ Nel gioco ma **senza l'ok dell'utente**. Quando uno è approvato (skill `asset-a
 | Gruppo | Cartella | Cosa |
 |---|---|---|
 | Creature | `creatures/bear`, `creatures/lord` | orso, re dei tumuli |
-| Tumuli e cripte | `environment/barrow`, `environment/ruins/barrow` | kit delle stanze v03 (porta, muri, pavimenti, arredi dei quattro tumuli, sala del re; elenco in `docs/dungeon.md` → «Il kit»), segni delle porte (`barrow_door_sign_*_v01`, `tools/barrow_signs.py`), atlante degli arredi `barrow_props` v02, pietra `barrow_stone` v02 e terra `barrow_ground` v01 (dalle texture delle terre, `tools/barrow_ground_tex.py`), torcia al muro `barrow_torch` v01 (Meshy, 1.262 tris, texture 512, da approvare), fiamma simulata `barrow_flame_sheet` v01 (atlante 1024, materiale nostro, `tools/flame/sim_torch_flame.py`, da approvare) e statua del re guerriero `barrow_statue` v01 (Meshy, 2.088 tris, pietra del kit), ingresso |
+| Tumuli e cripte | `environment/barrow`, `environment/ruins/barrow` | segni delle porte (`barrow_door_sign_*_v01`, `tools/barrow_signs.py`), torcia al muro `barrow_torch` v01 (Meshy, 1.262 tris, texture 512), fiamma simulata `barrow_flame_sheet` v01 (atlante 1024, materiale nostro, `tools/flame/sim_torch_flame.py`), statua del re guerriero `barrow_statue` v01 (Meshy, 2.088 tris, pietra del kit), ingresso. Il kit delle stanze è approvato (`barrow_kit`, `barrow_smith_kit` qui sopra) |
 | Terre | `environment/trees/oak`, `environment/rocks/frost`, `environment/ores/frost`, `rocks/limestone/rock_limestone_cliff` | quercia, spoglia e ceppo; roccia e cristalli di gelo; rupe |
+| Fuoco | `environment/fire` | fiamma dei fuochi grandi `fire_pyre_sheet` v01 (2026-12-24, simulata, `tools/flame/sim_torch_flame.py --shape pyre`); quella piccola è `barrow_flame_sheet` v01 dei tumuli. Chi le usa: `docs/world.md` → «Il fuoco» |
 | Luoghi | `environment/props/beacon`, `/runestone`, `/sack` | falò di segnale, pietra incisa, sacco della morte |
 | Base | `environment/buildings/hearth`, `/tannery`, `/furniture`, `/raid` | focolare, conceria, incudine, arredi e trofei, corno e sette stendardi |
 | Armi e attrezzi | `items/weapons`, `items/tools` | arco e freccia, scudo tondo; icone delle armi guardiano, custode e osso, piccone e accetta rinforzati |

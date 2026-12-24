@@ -189,13 +189,37 @@ def wax():
     return ramp(n * 0.6 + V * 0.4, (192, 176, 142), (166, 146, 112), (130, 106, 76)), 0.5 + 0.3 * n
 
 
+def fractures(count, seed):
+    """Crepe del ghiaccio di lago: lunghe, quasi dritte, con qualche ramo che si assottiglia. La linea, e il velo che ha da un lato."""
+    own = np.random.default_rng(seed)
+    line, veil = np.zeros((N, N)), np.zeros((N, N))
+    todo = [(own.random(), own.random(), own.random() * math.tau, own.uniform(0.7, 1.2), 1.0) for _ in range(count)]
+    while todo:
+        x, y, way, long, strong = todo.pop()
+        left = long
+        while left > 0:
+            dx, dy = (U - x + 0.5) % 1 - 0.5, (V - y + 0.5) % 1 - 0.5
+            far = np.hypot(dx, dy) * N
+            aside = (dy * math.cos(way) - dx * math.sin(way)) * N
+            thin = strong * (0.3 + 0.7 * left / long)
+            line = np.maximum(line, thin * step(0.5 + 1.1 * thin, 0.2, far))
+            veil = np.maximum(veil, thin * np.exp(-far / (16.0 * thin + 1)) * step(-1.0, 1.5, aside))
+            if strong == 1.0 and own.random() < 0.016:
+                todo.append((x, y, way + own.choice((-1, 1)) * own.uniform(0.35, 0.9), long * own.uniform(0.2, 0.45), 0.55))
+            way += own.normal(0, 0.035) + (own.choice((-1, 1)) * own.uniform(0.2, 0.5) if own.random() < 0.03 else 0)
+            x, y, left = x + math.cos(way) * 0.004, y + math.sin(way) * 0.004, left - 0.004
+    return line, veil
+
+
 def ice():
-    d, e, tint = cells(14)
-    vein = np.maximum(step(0.09, 0.0, e), step(0.03, 0.0, np.abs(noise(5, 5, 3) - 0.5)) * 0.7)
+    cells(14)                                # i numeri a caso di prima: così gli altri riquadri restano uguali
+    noise(5, 5, 3)
     n = noise(5, 5, 5)
-    color = ramp(0.55 * n + 0.45 * tint, (50, 74, 94), (86, 116, 138), (132, 160, 176))
-    color = color * (1 - vein)[..., None] + np.array((176, 198, 208.0)) * vein[..., None]
-    return color, 0.4 + 0.3 * n + 0.3 * vein
+    line, veil = fractures(5, 12)
+    color = ramp(0.75 * n + 0.3 * veil, (59, 85, 106), (107, 139, 162), (162, 192, 209))
+    white = 0.75 * line + 0.22 * veil
+    color = color * (1 - white)[..., None] + np.array((196, 216, 224.0)) * white[..., None]
+    return color, 0.4 + 0.3 * n + 0.2 * line
 
 
 def slag():
@@ -261,6 +285,6 @@ for i, (rgb, h) in enumerate(ORDER):
     color[y:y + N, x:x + N, :3] = np.clip(rgb, 0, 255)
     color[y:y + N, x:x + N, 3] = np.clip(h * 255, 1, 255)
     normal[y:y + N, x:x + N] = np.stack([(dx / length + 1) * 127.5, (dy / length + 1) * 127.5, (1 / length + 1) * 127.5], -1)
-Image.fromarray(color, "RGBA").save(f"{out}/barrow_props_base_albedo_height_v02.png")
+Image.fromarray(color, "RGBA").save(f"{out}/barrow_props_base_albedo_height_v03.png")
 # le normali a metà misura: i fusi sono piani come quelli delle terre, e la memoria va alla terra del pavimento
-Image.fromarray(normal, "RGB").resize((N * 2, N * 2), Image.BOX).save(f"{out}/barrow_props_base_normal_v02.png")
+Image.fromarray(normal, "RGB").resize((N * 2, N * 2), Image.BOX).save(f"{out}/barrow_props_base_normal_v03.png")

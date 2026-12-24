@@ -1,7 +1,7 @@
-"""Kit dell'interno dei tumuli (docs/dungeon.md → «Il kit»): porta a due battenti, muri di massi, pavimenti di lastre irregolari,
-bordi di roccia, arredi dei quattro tumuli, sala del re, trappole. Tutto fatto qui, senza modelli generati; i pezzi stanno in
-tools/blender/barrow_kit/: `core` gli attrezzi, `doors` la porta, `shell` muri e pavimenti, `works` ciò che serve al gioco,
-`props` gli arredi.
+"""Kit dell'interno dei tumuli (docs/dungeon.md → «Il kit»): porta a due battenti, muri di massi e di roccia, terra e lastre vecchie,
+colonne, arredi dei quattro tumuli, sala del re, trappole. Tutto fatto qui, senza modelli generati; i pezzi stanno in
+tools/blender/barrow_kit/: `core` gli attrezzi, `doors` la porta, `shell` i muri a secco, `bedrock` la roccia, le lastre e i pilastri,
+`works` ciò che serve al gioco, `props` gli arredi.
 La pietra non ha UV: la trama la proietta lo shader (game/world/barrow/barrow_stone.gdshader). Gli arredi hanno le UV
 sull'atlante dipinto da tools/barrow_props_atlas.py: è da quello che il gioco capisce che materiale dare (BarrowKit.material_for).
 Colori dei vertici:
@@ -20,11 +20,11 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
-from barrow_kit import core, doors, props, shell, works
+from barrow_kit import bedrock, core, doors, props, shell, works
 
 out = sys.argv[sys.argv.index("--") + 1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
-for part in (doors, shell, works, props):
+for part in (doors, shell, bedrock, works, props):
     part.build()
 for name, tris, atlas, size in core.STATS:
     print("STATS", name, tris, "arredo" if atlas else "pietra", *size)

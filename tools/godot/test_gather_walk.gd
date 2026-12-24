@@ -245,6 +245,8 @@ func _ready_map() -> void:
 	await _frames(10)
 	for body in get_nodes_in_group(&"containers"):
 		body.remove_from_group(&"containers")
+	if _main.map.persistent:
+		get_first_node_in_group(&"base_plot").decor.clear()      # i manichini, tolti da `_lay`, sono arredi della base
 
 
 ## Toglie i nodi che ci sono (se `clean`), mette il PG in `at` e i nodi nuovi a quelle distanze da lui.

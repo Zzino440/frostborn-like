@@ -35,7 +35,7 @@ func open(quiet := false) -> void:
 		_shape.disabled = true
 		return
 	BarrowKit.sound(self, BarrowKit.GATE_OPEN, global_position + Vector3.UP)
-	BarrowKit.dust(self, global_position + Vector3.UP * 0.1, Vector3(1.0, 0.05, 0.15), 14)
+	BarrowKit.dust(global_position + Vector3.UP * 0.1, Vector3(1.0, 0.05, 0.15), 14)
 	var tween := create_tween()
 	tween.tween_property(_bars, ^"position:y", -DEPTH, TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	tween.parallel().tween_callback(_shape.set_deferred.bind(&"disabled", true)).set_delay(TIME * 0.6)

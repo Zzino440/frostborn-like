@@ -46,7 +46,7 @@ func break_open() -> void:
 	collision_layer = 0
 	_model.queue_free()
 	BarrowKit.sound(get_parent(), BarrowKit.URN, global_position, -2.0)
-	BarrowKit.dust(get_parent(), global_position + Vector3.UP * 0.25, Vector3(0.15, 0.2, 0.15), 8)
+	BarrowKit.dust(global_position + Vector3.UP * 0.25, Vector3(0.15, 0.2, 0.15), 8)
 	for i in 6:
 		var shard := BarrowKit.piece("shard", BarrowKit.CLAY)
 		shard.layers = 2

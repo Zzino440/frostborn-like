@@ -57,7 +57,7 @@ func wake() -> void:
 	var marker := _enemy.get_node_or_null(^"MapMarker")
 	if marker:
 		marker.add_to_group(MapMarker.GROUP)
-	BarrowKit.dust(_enemy.get_parent(), _enemy.global_position + Vector3.UP * 1.1 + out * 0.4, Vector3(0.4, 0.7, 0.3), 16)
+	BarrowKit.dust(_enemy.global_position + Vector3.UP * 1.1 + out * 0.4, Vector3(0.4, 0.7, 0.3), 16)
 	BarrowKit.sound(_enemy.get_parent(), BarrowKit.WAKE, _enemy.global_position + Vector3.UP, -2.0)
 	for player: AnimationPlayer in _enemy.find_children("*", "AnimationPlayer", true, false):
 		if player.has_animation(_enemy.clip_walk):

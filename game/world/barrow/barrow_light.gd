@@ -12,7 +12,8 @@ const LAMP_RANGE := 7.5
 const HAND := Color(1.0, 0.88, 0.76)   ## quella che porta il PG: quasi bianca, il colore lo mettono i suoi vestiti
 const NO_KING := -100000.0
 const SHADE := preload("res://game/world/barrow/barrow_shade.gdshader")
-const MAX_SHADES := 24
+const MAX_SHADES := 32
+const FEET := 0.85                     ## diametro dell'ombra stretta fra i piedi: senza, chi cammina sembra sospeso
 
 var _bakes: Dictionary[BarrowRoom, Bake] = {}
 var _origin := Vector2.ZERO            ## angolo della mappa (mondo XZ)
@@ -25,6 +26,8 @@ var _lamps: Array[OmniLight3D] = []
 var _shades := MultiMeshInstance3D.new()
 var _wait := 0.0
 var _player: Node3D
+var _cut := 0.0                        # z da cui i pezzi davanti al PG sono dissolti
+var _cut_goal := INF                   # il filo più vicino al PG, dove va a fermarsi
 var _rooms: Array[BarrowRoom] = []
 var _tasks: Array[Array] = []          ## [lavoro, stanza]: fuochi appena presi da aggiungere alla mappa
 
@@ -157,6 +160,16 @@ func _show_wake() -> void:
 
 func follow(player: Node3D) -> void:
 	_player = player
+	_follow_cut(INF)
+
+
+## I pezzi davanti al PG si dissolvono in mezzo metro, dal loro perno, e i perni stanno ogni mezzo metro (barrow_stone): andando a
+## scatti da un filo all'altro la dissolvenza finisce sempre. Seguendo il PG passo passo, da fermo restavano muri a puntini.
+func _follow_cut(delta: float) -> void:
+	var z := _player.global_position.z
+	if absf(z - _cut_goal) > 0.3:          # un filo dura un po' più di metà strada: sul confine esatto andava avanti e indietro
+		_cut_goal = snappedf(z - 0.25, 0.5) + 0.25
+	_cut = lerpf(_cut, _cut_goal, 1.0 - exp(-20.0 * delta))
 
 
 func _process(delta: float) -> void:
@@ -165,6 +178,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(_player):
 		return
 	_cast_shades()
+	_follow_cut(delta)
 	_burn()
 	_wait -= delta
 	if _wait <= 0.0:
@@ -196,6 +210,7 @@ func _burn() -> void:
 	for material in BarrowKit.lit():
 		material.set_shader_parameter(&"live", live)
 		material.set_shader_parameter(&"live_color", colors)
+		material.set_shader_parameter(&"cut_z", _cut)
 
 
 ## Delle due luci vere una sta sul PG (la torcia che porta), l'altra sul fuoco più vicino: la pietra non le vede.
@@ -211,7 +226,7 @@ func _light_walkers() -> void:
 			continue
 		for k in room.torches.size():
 			var strength := room.powers[k] * room.lit_at(room.torches[k])
-			if strength > 0.05:
+			if strength > 0.05 and k != room.runner:
 				var point := room.to_global(room.torches[k])
 				var far := point.distance_squared_to(_player.global_position + Vector3(0.0, 0.0, -1.5))
 				if far < best:
@@ -238,7 +253,7 @@ func _cast_shades() -> void:
 	for room in _rooms:
 		if is_instance_valid(room) and room.is_visible_in_tree():
 			for enemy in room.enemies:
-				if is_instance_valid(enemy) and enemy.is_visible_in_tree() and n < MAX_SHADES:
+				if is_instance_valid(enemy) and enemy.is_visible_in_tree() and n < MAX_SHADES - 1:
 					n = _shade_of(enemy, room, n)
 	mesh.visible_instance_count = n
 
@@ -252,9 +267,11 @@ func _shade_of(who: Node3D, room: BarrowRoom, n: int) -> int:
 	var long := 1.15 + away.length() * 0.9
 	var ahead := Vector3(away.x, 0.0, away.y) * 0.5
 	var turn := atan2(away.x, away.y) if away.length() > 0.02 else 0.0
-	_shades.multimesh.set_instance_transform(n, _shades.global_transform.affine_inverse()
+	var here := _shades.global_transform.affine_inverse()
+	_shades.multimesh.set_instance_transform(n, here
 			* Transform3D(Basis(Vector3.UP, turn).scaled_local(Vector3(1.0, 1.0, long)), who.global_position + ahead + Vector3.UP * 0.035))
-	return n + 1
+	_shades.multimesh.set_instance_transform(n + 1, here * Transform3D(Basis.from_scale(Vector3.ONE * FEET), who.global_position + Vector3.UP * 0.04))
+	return n + 2
 
 
 # --- cottura --------------------------------------------------------------------------------------------------------------------------------

@@ -125,6 +125,7 @@ var state := State.IDLE
 var home := Vector3.ZERO               ## punto di partenza (dal salvataggio: la chiave del nemico)
 var gone := false                      ## cadavere svuotato: sta sparendo
 var truce := false                     ## non se la prende più col PG (assalto finito: se ne va)
+var ford := Callable()                 ## (da, a) → fin dove si va dritti senza finire in un canale, INF = fino alla meta (BarrowRoom.way)
 var march_sight := MARCH_SIGHT         ## in marcia: quanto vicino deve arrivargli il PG perché lasci la strada (m)
 
 var _player: Node3D
@@ -165,6 +166,8 @@ var _mark := Vector3.ZERO              ## dov'era all'ultimo controllo di `_stuc
 var _mark_in := 0.0
 var _mark_far := 0.0                   ## quanto avrebbe dovuto fare da allora (m)
 var _detour_from := INF                ## distanza dalla meta quando ha urtato: si stacca solo da più vicino
+var _ford_in := 0.0
+var _ford_by := Vector3.INF
 var _wander_in := 0.0                  ## secondi di pausa rimasti prima del prossimo tratto
 var _wander_to := Vector3.ZERO         ## meta del tratto
 var _wander_left := 0.0                ## secondi rimasti al tratto prima di rinunciare
@@ -1025,6 +1028,13 @@ func _prey_alive() -> bool:
 
 ## Passo sul piano verso la meta (`to_goal`, ZERO = fermo), poi posato sul terreno e girato verso dove va.
 func _move(to_goal: Vector3, speed: float, delta: float) -> void:
+	if ford.is_valid() and speed > 0.0:
+		_ford_in -= delta
+		if _ford_in <= 0.0:                # la strada per i ponti si rifà cinque volte al secondo
+			_ford_in = 0.2
+			_ford_by = ford.call(global_position, global_position + to_goal)
+		if _ford_by != Vector3.INF:
+			to_goal = _flat(_ford_by - global_position)
 	var dir := to_goal.normalized()
 	if _slow_left > 0.0:
 		speed *= _slow_factor

@@ -5,12 +5,12 @@
 [node name="RoomGallery" type="Node3D"]
 script = ExtResource("1")
 plan = "##TXTN###
-#.....###
+##....###
 N.....###
 N..P..T##
 S.......#
 T....P..N
 ###.....S
-##N.t...#
-###T....N
+##N.t...T
+####....N
 #####E###"

@@ -4,7 +4,7 @@ extends SceneTree
 ## Uso: timeout 60 godot --headless --path . --script tools/godot/test_barrow.gd
 
 const PLACES := ["hunter", "smith", "frost", "nameless"]
-const BLOCKS := "PplBDCt123$b"           ## caselle occupate da qualcosa di solido
+const BLOCKS := "PplBDCt123$b~mic"       ## caselle occupate da qualcosa di solido, o dal metallo fuso
 
 var _bad := 0
 var _player
@@ -35,6 +35,8 @@ func _run() -> void:
 	_doors_and_seals()
 	await _whole_run(world, "hunter", 7)
 	await _whole_run(world, "frost", 21)
+	await _whole_run(world, "smith", 8)
+	await _foundry(world)
 	await _secret_and_trials(world)
 	await _nobody_out_of_reach(world)
 	await _depths(world)
@@ -64,12 +66,28 @@ func _rooms_have_a_way() -> void:
 						open.append(next)
 		var all := true
 		for cell in room.cells:
-			if not room.is_solid(cell) and not seen.has(cell):
+			if not room.is_solid(cell) and not seen.has(cell) and room.cells[cell] != "~":
 				all = false
 		_check(seen.has(room.exit_cell) and room.exit_cell != Vector2i.ZERO and all, "%s: si arriva dappertutto" % file)
 		if room.side:                      # la cameretta non sta mai sulla strada
 			_check(_way_without_side(room), "  si passa anche senza aprire la cameretta")
+		if not room.spot("~").is_empty():
+			_check(_crosses(room, "=") and _crosses(room, "-"), "  il canale si passa sia dalle grate sia dal ponte di pietra")
 		room.queue_free()
+
+
+## Dall'ingresso all'uscita chiudendo le caselle `shut`.
+func _crosses(room, shut: String) -> bool:
+	var seen := {Vector2i.ZERO: true}
+	var open: Array[Vector2i] = [Vector2i.ZERO]
+	while not open.is_empty():
+		var cell: Vector2i = open.pop_back()
+		for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next := cell + way
+			if not seen.has(next) and room.cells.has(next) and not room.is_solid(next) and not room.cells[next] in BLOCKS + shut:
+				seen[next] = true
+				open.append(next)
+	return seen.has(room.exit_cell)
 
 
 func _way_without_side(room) -> bool:
@@ -200,6 +218,74 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	await _seconds(1.0)
 	_check(out[0], "  in cima alla scala si esce")
 	root.get_node("Progress").king_beaten.disconnect(on_king)
+	map.queue_free()
+	await process_frame
+
+
+## La fonderia e la sala coi forni: ci sono sempre e solo dal Fabbro. Il metallo parte quando si entra, nel canale non si cade e i nemici lo passano dai ponti.
+func _foundry(world: Node3D) -> void:
+	for place: String in PLACES:
+		for seed_value in [1, 2, 3]:
+			var there = _make(world, place, seed_value)
+			var many: int = there.rooms.filter(func(room) -> bool: return room.has_node(^"Forge")).size()
+			if many != int(place == "smith"):
+				_check(false, "%s, discesa %d: %d fonderie" % [place, seed_value, many])
+			if there.hall.get_script().resource_path.ends_with("barrow_forge_hall.gd") != (place == "smith"):
+				_check(false, "%s: la sala del re è quella di un altro" % place)
+			there.queue_free()
+			await process_frame
+	Engine.time_scale = 6.0
+	var map = _make(world, "smith", 8)
+	var room = map.rooms.filter(func(r) -> bool: return r.has_node(^"Forge"))[0]
+	var i: int = map.rooms.find(room)
+	for k in i:
+		if map.doors[k]:
+			map.doors[k].open(true)
+	await _go(room.global_position)
+	var forge = room.get_node(^"Forge")
+	await _seconds(1.0)
+	_check(map.here == i and forge._time < 0.0 and forge._fire.process_mode == Node.PROCESS_MODE_DISABLED, "fonderia: sulla soglia è ancora spenta, e le grate non bruciano")
+	_check(not room.spot("c").is_empty() and room.find_children("*", "StaticBody3D", true, false).any(func(n) -> bool: return n.has_method(&"open_lid")), "  c'è il baule del giro lungo")
+	await _go(room.to_global(Vector3(0.0, 0.0, -5.0)))
+	await _seconds(9.0)
+	_check(forge._calm > 0.0 and forge._lights.is_empty() and forge._fire.process_mode != Node.PROCESS_MODE_DISABLED, "  dentro, il metallo arriva in fondo e parte la trappola")
+	await _go(room.to_global(Vector3(0.0, 0.0, -2.0)))
+	var channel: Array = room.spot("~")
+	var bridges: Array = room.spot("=") + room.spot("-")
+	var wet := 0
+	for enemy in room.enemies:             # ognuno dalla parte opposta al PG, tutti insieme
+		enemy.global_position = room.to_global(room.at(room.exit_cell) + Vector3(randf_range(-0.5, 0.5), 0.0, 2.5))
+		enemy.data = enemy.data.duplicate()
+		enemy.data.keep = Vector2.ZERO
+		enemy.hunt()
+	var over := {}
+	var arrived := {}
+	for n in 60 * 14:
+		await physics_frame
+		for enemy in room.enemies:
+			if not is_instance_valid(enemy) or not enemy.health.is_alive():
+				arrived[enemy] = true          # una vampata mentre passava
+				continue
+			var at: Vector3 = room.to_local(enemy.global_position)
+			var cell := Vector2i(roundi(at.x / 2.0), roundi(at.z / 2.0))
+			if cell in channel:
+				wet += 1
+			if cell in bridges:
+				over[enemy] = true
+			if at.z > -7.0:
+				arrived[enemy] = true
+	_check(wet == 0, "  nessun nemico finisce nel metallo (%d)" % wet)
+	_check(arrived.size() == room.enemies.size() and over.size() > 0, "  dall'altra riva arrivano tutti dal PG, passando sui ponti (%d di %d)" % [arrived.size(), room.enemies.size()])
+	for from: Vector2i in channel.filter(func(cell: Vector2i) -> bool: return room.cells.get(cell + Vector2i.DOWN, "#") == "."):
+		_player.global_position = room.to_global(room.at(from) + Vector3(0.0, 0.1, 2.0))
+		_player.velocity = Vector3.ZERO
+		for n in 40:
+			_player.velocity = Vector3(0.0, -1.0, -6.0)
+			_player.move_and_slide()
+			await physics_frame
+		if room.to_local(_player.global_position).z < room.at(from).z + 1.0:
+			wet += 1
+	_check(wet == 0, "  il PG dalla riva non ci cade")
 	map.queue_free()
 	await process_frame
 

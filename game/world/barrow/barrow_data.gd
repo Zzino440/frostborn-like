@@ -8,6 +8,8 @@ extends Resource
 @export_group("Stanze")
 @export var deck: Array[PackedScene] = []      ## da qui se ne pescano `rooms`, mai due uguali
 @export var rooms := 4
+@export var signature: PackedScene             ## la stanza che c'è solo qui, sempre: prende il posto dell'ultima pescata, davanti all'anticamera
+@export var hall: Script                       ## la sala del re, se ne ha una sua (estende BarrowHall)
 @export_group("Aspetto")
 @export var stone_dark := Color(0.438, 0.435, 0.429)      ## i due estremi fra cui sta la tinta di ogni blocco
 @export var stone_light := Color(0.485, 0.482, 0.476)
@@ -28,10 +30,14 @@ extends Resource
 @export_range(0, 12) var drips := 3                   ## gocce che cadono, per stanza
 @export_range(0, 60) var snow := 0                    ## fiocchi nell'aria, per stanza
 @export_range(0.0, 1.0, 0.05) var roots := 0.16       ## muri nudi con le radici
+@export_range(0.0, 8.0, 0.1) var fissures := 0.0      ## crepe col metallo fuso, per stanza (in media): poche all'ingresso, di più verso il re
 @export_range(0.0, 1.0, 0.05) var clutter := 0.5      ## quanto è arredata una stanza (BarrowDecor)
 @export var dressing: Dictionary[StringName, float] = {}   ## pezzo del kit → peso: chi non c'è ancora si salta
-@export var floors: Dictionary[StringName, float] = {}     ## pavimenti in mezzo a quelli normali: pezzo → quota di caselle
-@export var walls: Dictionary[StringName, float] = {}      ## e muri diversi in mezzo a quelli nudi
+@export_range(0.0, 1.0, 0.05) var paved := 0.55       ## quante lastre restano per terra: il resto è terra battuta
+@export var floors: Dictionary[StringName, float] = {}     ## caselle con una pozza, del ghiaccio, una griglia: pezzo → quota
+@export_range(0.0, 1.0, 0.05) var rough := 0.5        ## quanti muri nudi sono pietra grezza, a tratti: lastroni in piedi, roccia che affiora
+@export var walls: Dictionary[StringName, float] = {}      ## muri diversi in mezzo a quelli nudi: pezzo → quota
+@export var pillars: Array[StringName] = [&"pillar_stack_0", &"pillar_stack_1"]     ## i suoi pilastri
 @export_group("Chi ci abita")
 @export var sleepers: Array[PackedScene] = []  ## nelle nicchie
 @export var guards: Array[PackedScene] = []

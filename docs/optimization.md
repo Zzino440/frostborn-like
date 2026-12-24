@@ -254,6 +254,9 @@ Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive n
 - **Cosa ha fatto guadagnare**: via le ombre del sole (nei tumuli non si vedevano, ridisegnavano tutto); luce cotta; aria e fasce in un MultiMesh.
 - **Vale per tutto il gioco**: ogni nemico portava sempre addosso il lampo del colpo, trasparente, e si disegnava due volte. Ora `enemy.gd` lo mette solo mentre si vede: sala dei pilastri del Senza Nome da 119 a 77 draw call.
 - **60 FPS nei tumuli** (Impostazioni, acceso di base): sottoterra il limite passa a 60 e torna quello scelto quando si esce (`Settings.set_underground`). Che il telefono li tenga è da misurare.
+- **Forme naturali, fonderia e sala del Fabbro** (2026-12-24, kit v04; 39 stanze di quattro tumuli e tre cripte, senza HUD): 13–63 draw call, 82–168 mila primitive. Più pietre non costano draw call (i pezzi si cuciono in una mesh), solo primitive.
+- **Il metallo fuso è opaco** (una draw call per stanza, una texture letta tre volte): niente strati trasparenti sovrapposti, la cosa che al telefono costa di più.
+- **Grana negli scuri**: due righe in fondo a `barrow_stone` e `barrow_melt`, col rumore che la dissolvenza calcolava già.
 - **Camminare lungo i muri** (`player.gd`, `_along`): al massimo sei prove di spostamento ogni 0,12 s, e solo mentre si è contro qualcosa.
 
 ## Atmosfere, neve e terreno nuovo (2026-12-22, su PC, **mai misurati sul telefono**)

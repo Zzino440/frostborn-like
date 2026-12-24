@@ -14,6 +14,7 @@ signal opened                          ## i battenti sono fermi: da adesso si pa
 enum State { BARRED, READY, OPENING, OPEN }
 
 const TIME := 1.2
+const WIDE := 0.7                      ## quota di TIME da cui i battenti non sono più fra i piedi: chi spinge camminando non aspetta la fine
 const SWING := 86.0                    ## gradi per battente
 const LEAF_Z := -0.2                   ## centro dei battenti dietro il filo del muro
 const LEAF := Vector3(1.0, 2.3, 0.14)
@@ -92,7 +93,9 @@ func _ready() -> void:
 		var leaf := Node3D.new()
 		leaf.position = Vector3(side, 0.0, LEAF_Z)
 		add_child(leaf)
-		leaf.add_child(_part("door_left" if side < 0.0 else "door_right"))
+		var panel := _part("door_left" if side < 0.0 else "door_right")
+		panel.mesh = BarrowRoom.pinned(panel.mesh, Vector2(0.001, 0.0))          # dal cardine: sparisce col telaio, tutto insieme
+		leaf.add_child(panel)
 		_leaves.append(leaf)
 	if state == State.BARRED:
 		_bar = _part("door_bar")
@@ -184,11 +187,12 @@ func open(quiet := false) -> void:
 	BarrowKit.sound(self, CREAK, global_position + Vector3.UP, 1.0, 0.72)
 	BarrowKit.sound(self, GROAN, global_position + Vector3.UP, 2.0, 0.8)
 	BarrowKit.sound(self, BarrowKit.SLAB, global_position, -9.0, 0.7)
-	BarrowKit.dust(self, to_global(Vector3(0.0, 2.2, 0.0)), Vector3(1.0, 0.05, 0.15), 12)
+	BarrowKit.dust(to_global(Vector3(0.0, 2.2, 0.0)), Vector3(1.0, 0.05, 0.15), 12)
 	_breath()
 	var swing := create_tween().set_parallel()
 	for i in 2:
 		swing.tween_property(_leaves[i], ^"rotation:y", _open_angle(i), TIME - 0.08 * i).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	swing.tween_callback(_shape.set_disabled.bind(true)).set_delay(TIME * WIDE)
 	for mark in _marks:
 		BarrowKit.glow(mark, 0.0, TIME * 0.8)
 	swing.chain().tween_callback(_finish)
@@ -228,44 +232,8 @@ func _physics_process(delta: float) -> void:
 
 ## Aria ferma da secoli che esce rasoterra.
 func _breath() -> void:
-	var p := CPUParticles3D.new()
-	p.one_shot = true
-	p.emitting = true
-	p.amount = 16
-	p.lifetime = 2.4
-	p.explosiveness = 1.0                  # chi deve ancora partire si vedrebbe nero sulla soglia (renderer di compatibilità)
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(0.8, 0.12, 0.15)
-	p.direction = Vector3.BACK
-	p.spread = 24.0
-	p.gravity = Vector3(0.0, -0.04, 0.0)
-	p.initial_velocity_min = 0.3
-	p.initial_velocity_max = 2.2
-	p.damping_min = 0.5
-	p.damping_max = 0.9
-	p.color_ramp = _cold_ramp()
-	p.mesh = _cold_quad()
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(p)
-	p.position = Vector3(0.0, 0.25, LEAF_Z)
-	p.finished.connect(p.queue_free)
-
-
-static var _cold: Gradient
-
-
-static func _cold_ramp() -> Gradient:
-	if _cold == null:
-		_cold = Gradient.new()
-		_cold.offsets = PackedFloat32Array([0.0, 0.2, 1.0])
-		_cold.colors = PackedColorArray([Color(0.5, 0.58, 0.66, 0.0), Color(0.5, 0.58, 0.66, 0.15), Color(0.42, 0.5, 0.6, 0.0)])
-	return _cold
-
-
-static func _cold_quad() -> QuadMesh:
-	var quad := BarrowKit._dust_quad().duplicate() as QuadMesh
-	quad.size = Vector2(1.5, 0.9)
-	return quad
+	Flurry.puff(to_global(Vector3(0.0, 0.25, LEAF_Z)), 16, {color = Color(0.5, 0.58, 0.66, 0.27), spread = (global_basis * Vector3(0.8, 0.12, 0.15)).abs(),
+			ahead = global_basis.z * 1.25, speed = 0.4, lift = 0.0, size = 0.8, life = 1.8, fall = 0.04, drag = 0.5, bits = 0.0})
 
 
 # --- pezzi -------------------------------------------------------------------------------------------------------------------------

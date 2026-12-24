@@ -182,13 +182,15 @@ func _light_at(light, at: Vector3) -> float:
 	return light._light_image.get_pixel(x, y).g
 
 
-## Ogni pianta, cento semi: niente per terra nel passaggio, su trappole, porte, bauli, lastre.
+## Ogni pianta, sei semi: niente per terra nel passaggio, su trappole, porte, bauli, lastre. Fermano chi cammina solo i massi, tondi e
+## in un angolo.
 func _dressing() -> void:
 	var decor_script = load("res://game/world/barrow/barrow_decor.gd")
 	for place: String in ["hunter", "nameless"]:
 		load("res://game/world/barrow/barrow_kit.gd").dress(load("res://data/barrows/barrow_%s.tres" % place))
 		var clean := true
 		var placed := 0
+		var boulders := 0
 		for file in DirAccess.get_files_at("res://game/world/barrow/rooms"):
 			if not file.ends_with(".tscn"):
 				continue
@@ -203,8 +205,12 @@ func _dressing() -> void:
 				decor._rng.seed = n
 				decor._dress()
 				placed += decor._used.size()
-				clean = clean and room.body.get_child_count() == shapes
+				for i in range(shapes, room.body.get_child_count()):
+					var stone: CollisionShape3D = room.body.get_child(i)
+					var cell: Vector2i = room.cell_at(stone.position)
+					boulders += 1
+					clean = clean and stone.shape is CylinderShape3D and decor.on_ground.has(cell) and decor._walls(cell).size() > 1
 				for cell: Vector2i in decor.on_ground:
 					clean = clean and room.cells[cell] == "." and not decor._lane.has(cell)
 				room.free()
-		_check(clean, "%s: %d pezzi, tutti fuori dal passaggio e senza collisioni" % [place, placed])
+		_check(clean and boulders > 0, "%s: %d pezzi, tutti fuori dal passaggio; fermano solo i %d massi negli angoli" % [place, placed, boulders])

@@ -5,9 +5,9 @@
 [node name="RoomUrns" type="Node3D"]
 script = ExtResource("1")
 plan = "   ###TXT#
-   #uu..u#
-   S..C..S
- ++G.u...#*$
+   ##u..u#
+   Su.C..S
+ ++G.u..u#*$
  &+T.t...H*b
-   #uu.ou#
+   #uu.o##
    ###E###"

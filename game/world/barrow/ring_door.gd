@@ -142,7 +142,7 @@ func _solve() -> void:
 	await get_tree().create_timer(1.0, false).timeout
 	opening.emit()
 	BarrowKit.sound(self, BarrowKit.RING_DOOR, global_position + Vector3.UP, 2.0)
-	BarrowKit.dust(self, global_position + Vector3(0.0, 0.1, 0.3), Vector3(1.3, 0.05, 0.25), 26)
+	BarrowKit.dust(global_position + Vector3(0.0, 0.1, 0.3), Vector3(1.3, 0.05, 0.25), 26)
 	var tween := create_tween()
 	tween.tween_property(_disc, ^"position:y", -2.0 * R - 0.1, 4.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:

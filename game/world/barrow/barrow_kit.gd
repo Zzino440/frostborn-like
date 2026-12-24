@@ -4,9 +4,10 @@ class_name BarrowKit
 
 ## Il kit, poi i pezzi che hanno un modello loro: a pari nome vale l'ultimo.
 const MODELS: Array[PackedScene] = [
-	preload("res://assets/environment/barrow/barrow_kit_model_v03.glb"),
+	preload("res://assets/environment/barrow/barrow_kit_model_v04.glb"),
 	preload("res://assets/environment/barrow/barrow_torch_base_model_v01.glb"),
 	preload("res://assets/environment/barrow/barrow_statue_base_model_v01.glb"),
+	preload("res://assets/environment/barrow/barrow_smith_kit_model_v01.glb"),       ## la fonderia, e le scorie rifatte
 ]
 const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")      ## arredi e porte: atlante di legno, ferro, osso…
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
@@ -42,6 +43,11 @@ const KING_RISE := preload("res://assets/third_party/freesound/king/king_rise.og
 const STONE_HIT := preload("res://assets/third_party/freesound/hit_pickaxe_stone_rec_01.ogg")
 const BONES := preload("res://assets/environment/ruins/bones/ruin_bones_base_model_v01.glb")
 const STAIRS := preload("res://assets/third_party/freesound/barrow/stairs.ogg")                           ## quattro secondi di gradini
+const POOLS: Array[String] = ["puddle", "ice_sheet"]     ## non stanno nel modello: li disegna la stanza (BarrowRoom.add_puddle)
+const DUST := Color(0.62, 0.55, 0.47, 0.6)          ## polvere di pietra: Flurry la scurisce, nei tumuli non c'è il cielo
+const HAMMER := preload("res://game/world/enemies/sounds/steel_hit.tres")
+const BELLOWS := preload("res://game/systems/crafting/forge_bellows.tres")
+const EMBERS := preload("res://assets/third_party/freesound/forge/forge_fire_loop.ogg")                         ## fuoco basso, in giro continuo
 const BLAZE := preload("res://game/world/barrow/sounds/trap_fire.tres")          ## vampata di 1,2 s
 
 static var fire := Color(1.0, 0.62, 0.25)      ## il fuoco del re: la sua sala e i segni accesi in questo tumulo (`dress`)
@@ -56,7 +62,7 @@ static var _bones: Mesh
 ## Il kit ha questo pezzo? (un pezzo che manca si salta: il modello cresce senza toccare chi lo usa)
 static func has_piece(name: String) -> bool:
 	_load()
-	return _meshes.has(name)
+	return _meshes.has(name) or name in POOLS
 
 
 static func mesh(piece: String) -> Mesh:
@@ -84,7 +90,7 @@ static func piece(name: String, material: Material = null) -> MeshInstance3D:
 ## I materiali che leggono la luce del tumulo.
 static func lit() -> Array[ShaderMaterial]:
 	if _lit.is_empty():
-		_lit = [STONE, IRON, CLAY, PROP, TORCH, CHEST]
+		_lit = [STONE, IRON, CLAY, PROP, TORCH, CHEST, BarrowMelt.dress()]
 	return _lit
 
 
@@ -190,64 +196,22 @@ static func sound(parent: Node3D, stream: AudioStream, at: Vector3, volume_db :=
 	return p
 
 
-## Sbuffo di polvere: qualche granello che scende e svanisce.
-static func dust(parent: Node3D, at: Vector3, extents: Vector3, amount := 18) -> void:
-	var p := CPUParticles3D.new()
-	p.one_shot = true
-	p.emitting = true
-	p.amount = amount
-	p.lifetime = 1.6
-	p.explosiveness = 0.75
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = extents
-	p.direction = Vector3.UP
-	p.spread = 70.0
-	p.initial_velocity_min = 0.2
-	p.initial_velocity_max = 0.9
-	p.gravity = Vector3(0.0, -0.5, 0.0)
-	p.damping_min = 0.6
-	p.damping_max = 1.2
-	p.scale_amount_min = 0.5
-	p.scale_amount_max = 1.4
-	p.color_ramp = _dust_ramp()
-	p.mesh = _dust_quad()
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(p)
-	p.global_position = at
-	p.finished.connect(p.queue_free)
+## Un colpo che si sente sotto i piedi.
+static func shake(from: Node3D, strength: float) -> void:
+	var camera := from.get_viewport().get_camera_3d()
+	if camera and camera.has_method(&"nudge"):
+		camera.call(&"nudge", Vector3(0.3, 0.0, 1.0), strength)
 
 
-static var _ramp: Gradient
-static var _quad: QuadMesh
+## Sbuffo di polvere dalla pietra (Flurry).
+static func dust(at: Vector3, extents: Vector3, amount := 18) -> void:
+	Flurry.puff(at, amount, {color = DUST, spread = extents, speed = 0.7, lift = 0.5, size = 0.34, life = 1.1, fall = 1.2, bits = 0.35})
 
 
-static func _dust_ramp() -> Gradient:
-	if _ramp == null:
-		_ramp = Gradient.new()
-		_ramp.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
-		_ramp.colors = PackedColorArray([Color(0.42, 0.37, 0.31, 0.0), Color(0.42, 0.37, 0.31, 0.42), Color(0.4, 0.36, 0.32, 0.0)])
-	return _ramp
-
-
-static func _dust_quad() -> QuadMesh:
-	if _quad == null:
-		var shape := Gradient.new()
-		shape.offsets = PackedFloat32Array([0.0, 1.0])
-		shape.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
-		var puff := GradientTexture2D.new()
-		puff.gradient = shape
-		puff.width = 32
-		puff.height = 32
-		puff.fill = GradientTexture2D.FILL_RADIAL
-		puff.fill_from = Vector2(0.5, 0.5)
-		puff.fill_to = Vector2(1.0, 0.5)
-		var material := StandardMaterial3D.new()
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.vertex_color_use_as_albedo = true
-		material.albedo_texture = puff
-		material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		_quad = QuadMesh.new()
-		_quad.size = Vector2(0.55, 0.55)
-		_quad.material = material
-	return _quad
+## Un colpo di maglio da qualche parte oltre i muri: la stanza trema e dal soffitto cade polvere attorno a `at`.
+static func blow(from: Node3D, at: Vector3, strength: float) -> void:
+	sound(from, HAMMER, at + Vector3(0.0, 1.0, -6.0), 3.0 * strength, 0.6)
+	shake(from, strength)
+	for i in 5:
+		Flurry.puff(at + Vector3(randf_range(-6.0, 6.0), 2.9, randf_range(-6.0, 2.0)), 12, {color = DUST, spread = Vector3(0.4, 0.1, 0.4), speed = 0.12, lift = 0.0, size = 0.2,
+				life = 1.4, fall = 2.2, drag = 0.5, bits = 0.7})

@@ -5,7 +5,7 @@ extends SceneTree
 ## Il json è un elenco di [pezzo, x, z, gradi, scala, y] e di ["*torch", x, z, forza, 0, y].
 
 const HALF := 8                        ## mezza larghezza della stanza vuota in cui si cuoce la luce (caselle)
-const IRON := ["floor_bars", "grate", "torch_iron", "chain", "axe_shaft", "axe_blade"]
+const IRON := ["floor_bars", "grate", "torch_iron", "chain", "axe_shaft", "axe_blade", "bridge_grate", "forge_straps", "pillar_hoops"]
 const CLAY := ["urn_0", "urn_1", "urn_2", "shard"]
 
 
@@ -14,7 +14,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var asked := {layout = "", out = "user://kit.png", glb = "assets/environment/barrow/barrow_kit_model_v03.glb", place = "hunter", at = "0,0", distance = "12.5", player = ""}
+	var asked := {layout = "", out = "user://kit.png", glb = "assets/environment/barrow/barrow_kit_model_v04.glb", place = "hunter", at = "0,0", distance = "12.5", player = ""}
 	for arg in OS.get_cmdline_user_args():
 		var pair := arg.trim_prefix("--").split("=")
 		asked[pair[0]] = pair[1]
@@ -27,7 +27,7 @@ func _run() -> void:
 	kit.dress(load("res://data/barrows/barrow_%s.tres" % asked.place))
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	doc.append_from_file(asked.glb if asked.glb.begins_with("/") else ProjectSettings.globalize_path("res://" + asked.glb), state)
+	doc.append_from_file(asked.glb if asked.glb.is_absolute_path() else ProjectSettings.globalize_path("res://" + asked.glb), state)
 	var meshes := {}
 	var model := doc.generate_scene(state)
 	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -40,11 +40,11 @@ func _run() -> void:
 		if item[0] == "*torch":
 			room.add_torch(room.to_local(where), item[3], Vector2(0.42, 0.72))
 			continue
-		if not meshes.has(item[0]):
+		if not meshes.has(item[0]) and not kit.has_piece(item[0]):
 			print("MANCA ", item[0])
 			continue
 		var node := MeshInstance3D.new()
-		node.mesh = meshes[item[0]]
+		node.mesh = meshes[item[0]] if meshes.has(item[0]) else kit.mesh(item[0])      # quello che il modello non ha viene dal kit in uso
 		var skin: Material = kit.STONE
 		if node.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV:
 			skin = kit.PROP

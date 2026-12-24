@@ -92,6 +92,12 @@ Superfici della prima mappa (frase `[superficie]`):
 | `gravel` | rocky ground of loose pale grey limestone gravel, many small angular stones of mixed small sizes packed among a little grey-brown earth, a few tiny dry grass blades, cool light grey and grey-brown tones, no moss |
 | `rock` | bare weathered grey limestone bedrock surface, flat rough stone with fine cracks and shallow pits, subtle tonal variation in cool light and mid grey with faint ochre stains, a few tiny pale lichen spots, no plants |
 
+**Superfici dei tumuli** (negli shader dei tumuli, non in Terrain3D): in testa «seamless tileable texture, top-down orthographic view looking straight down, flat surface filling the whole image,», in coda `STYLE_TEXTURE` senza la luce («even flat diffuse overcast lighting…») per ciò che arde da sé.
+
+| id | frase |
+|---|---|
+| `melt` (metallo fuso) | the surface of slowly flowing molten iron in a foundry channel, irregular rafts of black cooled slag crust of very different sizes drifting on bright glowing orange-yellow molten metal, thin glowing cracks branching through the rafts, crumbly matte charcoal crust with fine ropey wrinkles, deep red only where the crust is thin → `tools/barrow_melt_tex.py` |
+
 Flusso (provato sull'erba, 2026-12-08):
 1. t2i Klein batch 4 → scegliere il candidato più **uniforme** (niente chiazze chiare o ciuffi grandi: ripetuti diventano motivi). Si giudica sull'anteprima ripetuta.
 2. `python comfy/tools/tile.py make <cand> <..._albedo_v01.png>` → senza giunture; controllo con `tile.py preview` (3×3).
@@ -255,6 +261,9 @@ ACE-Step turbo non ha prompt negativo: per togliere qualcosa non si scrive "no �
 
 ## Storico decisioni
 - 2026-12-24 — **minimappa** (richieste dell'utente): si vede tutto ciò che si può toccare, con sagome diverse per albero, minerale e gente nemica; alone attorno a chi ti ha visto; il tocco apre la mappa grande. Aspetto di Claude, da confermare giocando.
+- 2026-12-24 — **dungeon: forme naturali** (richiesta dell'utente: «forme molto squadrate, tutto molto artificiale»): niente che si veda sulla griglia, stanze dal contorno mosso, terra a gobbe con lastre affondate, roccia grezza fra i muri a secco, niente cubi; nessun motivo che si ripete uguale. Fatto in tutti i tumuli e le cripte, approvato dall'utente sui fogli prima/dopo → `docs/dungeon.md` → «Forme naturali».
+- 2026-12-24 — **un fuoco solo per tutto il gioco** (richiesta dell'utente: fatto bene e riusato): stessa fiamma simulata dentro e fuori, componente `Fire` → `docs/world.md` → «Il fuoco». Da approvare.
+- 2026-12-24 — **caricamenti ai passaggi da zona a zona**, non tutti all'avvio (scelta dell'utente); per ora la stessa schermata dell'inizio → `docs/world.md` → «Caricamenti ai passaggi».
 - 2026-12-24 — **outfit del signore dei lupi, il primo epico da 3D Builds** (scelte dell'utente): sta **accanto** al custode con gli stessi numeri, quindi si sceglie per l'aspetto. **Il pelo dev'essere il più naturale possibile** senza pesare troppo: ciuffi a strati su un guscio scuro, una tinta per ciuffo, mai superfici lisce. **Un animale su un dettaglio si deve riconoscere** (la prima fibbia sembrava un felino). Tinte: pelo grigio freddo, cuoio nero, rosso scuro spento (vivo accanto al pelo chiaro fa Babbo Natale), argento e osso solo sui dettagli → skill `asset-outfit` → `references/3dbuilds.md`.
 - 2026-12-23 — **outfit dell'esploratore, il primo raro da 3D Builds** (scelte dell'utente): si seguono da vicino le sue immagini cambiando dettagli e colori; **più è raro, più è bello da vedere** dell'ultimo fatto; **guanti sempre a cinque dita**; pelliccia curata, a frange ritagliate; un artefatto nuovo per ogni outfit. Tinte: vinaccia scura, ardesia, cuoio bruno, pelo grigio-bruno, ottone e osso solo sui dettagli → skill `asset-outfit` → `references/3dbuilds.md`.
 - 2026-12-23 — **vestiti: eliminati i metodi vecchi** (scelta dell'utente): Meshy, TRELLIS, basi da script, UltraTex e passata finale; di riserva resta solo Tripo. Le righe qui sotto che li citano sono storia (file in git, commit `ac24ba46`).

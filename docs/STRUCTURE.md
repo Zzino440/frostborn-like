@@ -57,6 +57,7 @@ frostborn-like/              radice del progetto Godot (res://)
 | Una schermata o il HUD | `game/ui/` |
 | La scena che parte all'avvio | `game/main/title/title_screen.tscn` (titolo), che apre `game/main/main.tscn` (PG, camera, HUD; carica la mappa) |
 | Lanciare Godot per uno screenshot senza coprire lo schermo | `tools/godot/godot_bg.sh` (secondo schermo, in fondo, senza focus; pezzi in `tools/godot/background/`) |
+| Sapere se il PC ha posto per un altro lavoro pesante | `tools/godot/pc_room.sh` (CPU e RAM libera; `--wait` aspetta); `run_tests.sh` lo usa prima di ogni prova |
 | La base | `game/world/base/` (terreno in `terrain_data/`, bozza da `tools/godot/bake_base_draft.gd`) |
 | Stato di un asset (concept, modello, icona) | `art/catalog.md` |
 | Stile visivo e frasi di prompt | `art/style-guide.md` |

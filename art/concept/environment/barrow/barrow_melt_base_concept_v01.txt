@@ -1,0 +1,7 @@
+seamless tileable texture, top-down orthographic view looking straight down, flat surface filling the whole image, the surface of slowly flowing molten iron in a foundry channel, irregular rafts of black cooled slag crust of very different sizes drifting on bright glowing orange-yellow molten metal, thin glowing cracks branching through the rafts, crumbly matte charcoal crust with fine ropey wrinkles, deep red only where the crust is thin, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, uniform density across the whole image, no perspective, no horizon, no sky, no objects, no text
+
+candidato scelto: cand1 (seed 41201, batch 4, comfy/workflows/klein4b_t2i.json, prompt_id 19858e20-f219-455b-964f-92d8f7f72605)
+file: comfy/output/19858e20_000.png
+nel gioco: assets/environment/barrow/barrow_melt_v02.png (maschere a 512 px: R crosta, G nuvole, B scorie), da
+  python -I tools/barrow_melt_tex.py art/concept/environment/barrow/barrow_melt_base_concept_v01.png assets/environment/barrow/barrow_melt_v02.png
+stato: approvato dall'utente il 2026-12-24, con l'aspetto dei tumuli
