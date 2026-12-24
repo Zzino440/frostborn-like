@@ -40,6 +40,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/hud/buff_strip.tscn" id="buff_strip"]
 [ext_resource type="Script" path="res://game/ui/hud/frost_bar.gd" id="frost_bar"]
 [ext_resource type="Script" path="res://game/ui/hud/mend_bar.gd" id="mend_bar"]
+[ext_resource type="Script" path="res://game/ui/hud/wear_arc.gd" id="wear_arc"]
 [ext_resource type="Script" path="res://game/ui/hud/rind_bar.gd" id="rind_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/galdr_buttons.tscn" id="galdr_buttons"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/dodge_button.tscn" id="dodge_button"]
@@ -174,6 +175,16 @@ theme_type_variation = &"RoundAction"
 expand_icon = true
 icon_alignment = 1
 
+[node name="Wear" type="Control" parent="Root/Gather"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("wear_arc")
+
 [node name="GatherVerb" type="Label" parent="Root/Gather"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -211,6 +222,16 @@ theme_type_variation = &"RoundActionMain"
 expand_icon = true
 icon_alignment = 1
 vertical_icon_alignment = 0
+
+[node name="Wear" type="Control" parent="Root/Attack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("wear_arc")
 
 [node name="QuickSlots" type="HBoxContainer" parent="Root"]
 unique_name_in_owner = true

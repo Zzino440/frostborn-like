@@ -410,11 +410,17 @@ func _on_wear_changed(item: ItemData, left: float) -> void:
 		_worn_told.erase(item.id)
 
 
+## Quello che resta all'arma o all'attrezzo del pulsante, per il suo arco (WearArc); -1 = niente che si consumi.
+func _wear_of(item: ItemData) -> float:
+	return _player.condition_of(item) if item and item.wears_out() else -1.0
+
+
 func _refresh() -> void:
 	# Con un'arma in mano il pulsante mostra solo la sua icona, grande; senza arma è un cerchio vuoto.
 	var armed: bool = _player.can_attack()
 	_attack.disabled = not armed
 	_attack.icon = _player.held.icon if armed else null
+	$Root/Attack/Wear.show_left(_wear_of(_player.held if armed else null))
 	var tool: ItemData = _player.tool_for(_player.target)
 	var by_hand: bool = (_player.target != null and _player.target.tool == null) or _player.container != null
 	# Tenuto premuto non si nasconde (sotto il dito il tocco si perderebbe): si nasconde quando si lascia.
@@ -423,6 +429,7 @@ func _refresh() -> void:
 	var shown := tool != null or by_hand or weak != null
 	_gather.visible = (shown or (_gather.visible and _player.gathering)) and not _build.visible
 	_gather.modulate.a = 0.45 if weak else 1.0
+	$Root/Gather/Wear.show_left(_wear_of(tool))
 	if shown:
 		var item: ItemData = tool if tool else weak
 		var use := _player.container as Interactable

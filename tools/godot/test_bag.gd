@@ -55,6 +55,11 @@ func _run() -> void:
 	quick.use(1)
 	await _frames(2)
 	_check(_player.held == sword and quick.slots[1].item == sword and quick.slots[0].item == spear, "impugnata la spada: nessuno cambia posto")
+	var arc: Node = _hud.get_node(^"Root/Attack/Wear")
+	var fresh: float = arc._left
+	_player.use_up(sword, sword.durability * 0.8)
+	await _frames(2)
+	_check(is_equal_approx(fresh, 1.0) and arc._left > 0.0 and arc._left < 0.25, "l'usura della spada si vede nel cerchio di Attacco (%.2f, era %.2f)" % [arc._left, fresh])
 	_player.health.damage(50.0)
 	var hurt: float = _player.health.health
 	quick.use(4)

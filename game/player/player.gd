@@ -369,6 +369,14 @@ func held_condition() -> float:
 	return 1.0 - held_wear / held.durability if held and held.wears_out() else 1.0
 
 
+## Quota di vita rimasta di un'arma o di un attrezzo: quella in mano, o del pezzo più consumato dello zaino (è quello che si usa).
+func condition_of(item: ItemData) -> float:
+	if item and item == held:
+		return held_condition()
+	var slot := inventory.most_worn(item) if item and item.wears_out() else null
+	return slot.condition() if slot else 1.0
+
+
 ## Arma rotta a metà scontro: appena il colpo finisce o si interrompe (schivata, urlo, boccone) in mano ne va un'altra, uguale se
 ## c'è, altrimenti la prima dello zaino.
 func _replace_broken() -> void:

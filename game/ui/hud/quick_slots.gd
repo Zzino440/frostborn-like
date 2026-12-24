@@ -98,7 +98,7 @@ func refresh() -> void:
 		var item := _shown[i]
 		var count: int = _player.inventory.get_item_count(item) if item else 0
 		var here := item != null and item in owned
-		slots[i].show_item(item, count if here and not item.can_equip() else 1, here and item == _player.held, _condition(item))
+		slots[i].show_item(item, count if here and not item.can_equip() else 1, here and item == _player.held, _player.condition_of(item))
 		slots[i].disabled = false      # anche vuoto si tocca, per scegliere
 		slots[i].modulate.a = 1.0 if here or not item else EMPTY_ALPHA
 
@@ -131,11 +131,3 @@ func _choose(index: int, item: ItemData) -> void:
 	refresh()
 	slots[index].bump()
 	SaveGame.save_soon()
-
-
-## Quota di vita: quella dell'arma in mano, o del pezzo più consumato dello zaino (è quello che si usa).
-func _condition(item: ItemData) -> float:
-	if item and item == _player.held:
-		return _player.held_condition()
-	var slot: Inventory.Slot = _player.inventory.most_worn(item) if item and item.wears_out() else null
-	return slot.condition() if slot else 1.0
