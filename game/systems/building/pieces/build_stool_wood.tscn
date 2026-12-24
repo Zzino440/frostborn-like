@@ -33,3 +33,4 @@ disabled = true
 script = ExtResource("interact")
 icon = ExtResource("sit")
 direct = true
+on_map = false

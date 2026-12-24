@@ -53,6 +53,7 @@ const ATTACK_CLIP := &"enemy/attack"
 const DEAD_DROP := 0.1                  ## la clip di morte (Meshy) lascia il fianco 10–14 cm sopra il terreno: il modello scende di tanto
 const MAP_CLOSED := preload("res://data/map_icons/map_icon_corpse.tres")
 const MAP_OPENED := preload("res://data/map_icons/map_icon_corpse_opened.tres")
+const STRONG_ON_MAP := 1.25            ## la sagoma dei forti sulla minimappa, più grande
 const ARROW := preload("res://game/systems/combat/projectile.gd")
 const BLOW := preload("res://game/systems/combat/sounds/heavy_hit.tres")   ## colpito senza lamento: solo il colpo
 const EDGE_PROBE := 0.5                ## quanto avanti prova la strada seguendo un bordo (m)
@@ -188,6 +189,8 @@ func _ready() -> void:
 	health.display_name = data.display_name
 	health.bar_height = data.bar_height
 	be_worth(might)
+	if data.rank == EnemyData.Rank.ELITE and has_node(^"MapMarker"):
+		$MapMarker.grow = STRONG_ON_MAP
 	add_to_group(Targeting.GROUP)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
@@ -351,6 +354,8 @@ func _set_state(value: State) -> void:
 			_moves.cancel()
 		_end_fight(false)
 	state = value
+	if has_node(^"MapMarker"):
+		$MapMarker.alert = value not in [State.IDLE, State.RETURN, State.WANDER]
 	_detour = Vector3.ZERO
 	_barrier = null
 	_barred = 0.0
@@ -1356,6 +1361,8 @@ func _show_on_map() -> void:
 	var marker := get_node_or_null(^"MapMarker") as MapMarker
 	if marker:
 		marker.icon = MAP_OPENED if LootContainer.of(self).opened else MAP_CLOSED
+		marker.grow = 1.0
+		marker.alert = false
 
 
 ## Se ne va senza morire (assalto finito): non è più un bersaglio e si perde nella nebbia.

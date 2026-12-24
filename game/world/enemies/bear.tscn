@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://assets/creatures/bear/creature_bear_base_model_v01.glb" id="5"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/hit_fx_fur_bear.tscn" id="fx"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
-[ext_resource type="Resource" path="res://data/map_icons/map_icon_enemy.tres" id="mm_icon"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_bear.tres" id="mm_icon"]
 
 [ext_resource type="Script" path="res://game/world/marks/breath.gd" id="breath"]
 

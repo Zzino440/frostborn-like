@@ -15,6 +15,7 @@ func _ready() -> void:
 		return
 	var use := Interactable.new()
 	use.icon = icon
+	use.map_icon = CraftingStation.ON_MAP
 	add_child(use)
 	use.used.connect(func(_by: Node3D) -> void:
 		get_tree().current_scene.get_node(^"Hud").open_panel(&"CraftingPanel").open_tab(category))

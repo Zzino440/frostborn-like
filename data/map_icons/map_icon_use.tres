@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MapIconData" format=3]
+
+[ext_resource type="Script" path="res://game/ui/minimap/map_icon_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/map/map_use.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("2")
+color = Color(0.561, 0.839, 0.949, 1)
+size_px = 11.0
+layer = 2

@@ -4,6 +4,7 @@ extends StaticBody3D
 ## `open_lid` all'apertura e alla chiusura; senza `lid` (segnaposto) non si muove niente.
 
 const SIZE := 20
+const ON_MAP := preload("res://data/map_icons/map_icon_container_opened.tres")   ## oro spento: è roba già sua
 
 @export var lid: Node3D                ## perno del coperchio, sul bordo posteriore
 @export var lid_open_deg := 100.0      ## rotazione attorno a X del perno, coperchio aperto
@@ -19,6 +20,7 @@ func _init() -> void:
 	var loot := LootContainer.new()
 	loot.inventory.size = SIZE
 	loot.keep = true
+	loot.map_icon = ON_MAP
 	add_child(loot)
 
 

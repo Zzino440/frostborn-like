@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://assets/creatures/draugr/creature_draugr_base_model_v01.glb" id="5"]
 [ext_resource type="Script" path="res://game/world/enemies/hunch_modifier.gd" id="hunch"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
-[ext_resource type="Resource" path="res://data/map_icons/map_icon_enemy.tres" id="mm_icon"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_draugr.tres" id="mm_icon"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/hit_fx_bone.tscn" id="fx"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/remains_bones.tscn" id="remains"]
 

@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="MapIconData" format=3]
 
 [ext_resource type="Script" path="res://game/ui/minimap/map_icon_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/map/map_rock.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/map/map_ore_iron.svg" id="2"]
 
 [resource]
 script = ExtResource("1")
 icon = ExtResource("2")
 color = Color(0.557, 0.651, 0.839, 1)
-size_px = 13.0
-layer = 0
+size_px = 15.0
+layer = 1
+sought = true

@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/items/wear/wear_helmet_runekeeper.tres" id="8"]
 [ext_resource type="Resource" path="res://data/items/weapons/weapon_axe_war.tres" id="axe"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/remains_axe.tscn" id="remains"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_king.tres" id="mm_icon"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -34,3 +35,6 @@ wear_tint = Color(1, 1, 1, 1)
 [node name="Shape" parent="." index="2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
 shape = SubResource("shape")
+
+[node name="MapMarker" parent="." index="3"]
+icon = ExtResource("mm_icon")

@@ -8,6 +8,9 @@ const GROUP := &"map_markers"
 
 @export var icon: MapIconData
 
+var grow := 1.0                    ## più grande delle altre con la stessa icona (nemici forti)
+var alert := false                 ## nemico che ha visto il PG: un alone attorno
+
 
 func _enter_tree() -> void:
 	add_to_group(GROUP)

@@ -56,6 +56,7 @@ func _ready() -> void:
 	%Crafting.pressed.connect(_open_crafting)
 	%Settings.pressed.connect(_toggle.bind(_settings, true))
 	%Build.pressed.connect(_toggle.bind(_build, true))
+	%Minimap.enlarged.connect(_on_map_enlarged)
 	%Hero.pressed.connect(open_panel.bind(&"HeroPanel"))
 	%Saga.pressed.connect(open_panel.bind(&"SagaPanel"))
 	GameEvents.notice.connect(%ItemToasts.show_message)
@@ -155,6 +156,13 @@ func show_map(map: GameMap) -> void:
 	%Build.visible = _can_build and not _build.visible
 	if not map.persistent:
 		%Homecoming.leave()
+
+
+## La mappa grande copre i pulsanti lì attorno: finché è aperta si fanno da parte.
+func _on_map_enlarged(on: bool) -> void:
+	for button: Button in [%Settings, %Build, %Cheat]:
+		button.modulate.a = 0.0 if on else 1.0
+		button.mouse_filter = Control.MOUSE_FILTER_IGNORE if on else Control.MOUSE_FILTER_STOP
 
 
 func _show_health(health: float, max_health: float) -> void:

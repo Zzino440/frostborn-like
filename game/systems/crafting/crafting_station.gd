@@ -14,6 +14,7 @@ signal changed
 signal finished   ## si è fermata con qualcosa di nuovo nell'uscita (mai per quello che ha finito a base scarica)
 signal produced   ## uno o più prodotti sono passati nell'uscita (suono «pronto» della fucina)
 
+const ON_MAP := preload("res://data/map_icons/map_icon_station.tres")
 const SIGN := "res://game/systems/crafting/station_sign.tscn"   ## il segno sopra: quanto c'è da ritirare
 
 ## Solo per le prove: secondi aggiunti all'orologio (avanzare il tempo senza aspettare).
@@ -31,6 +32,7 @@ static var helped := {}
 @export var slot_cap := 20              ## pezzi al massimo nella casella del materiale e in quella della legna
 @export var big_cap := 0                ## come `slot_cap`, dal focolare 4 (banco e telaio: docs/balance.md → «Stazioni a gioco chiuso»); 0 = non cresce
 @export var output_size := 1            ## caselle d'uscita
+@export var map_icon: MapIconData       ## sulla minimappa; null = il martello di tutte
 @export var kneel := false               ## roba bassa (orto): il PG si china ad aprirla invece di stare in piedi al piano
 @export var work_sounds: Array[AudioStream] = []   ## lavoro mentre la stazione produce, a pannello aperto: uno per attrezzo, a giro (vuoto = niente)
 @export var work_beat := Vector2(1.0, 1.3)   ## secondi a caso fra due colpi dello stesso attrezzo
@@ -78,6 +80,7 @@ static func load_clock(state: Dictionary) -> void:
 
 func _init() -> void:
 	output = LootContainer.new()
+	output.map_icon = map_icon if map_icon else ON_MAP
 	output.keep = true
 	add_child(output)
 	_timer.wait_time = 1.0

@@ -14,9 +14,6 @@ const STATION_GIFT := 0.85             ## dono del Fabbro
 const FIRST_BLOW := 0.4                ## dono del Cacciatore: danno in più a chi è ancora illeso
 const NOT_PLANTS: Array[StringName] = [&"res_wood_base", &"res_wood_hard", &"res_stone_base"]   ## a mano, ma Jera non le raddoppia
 const MAP_ICONS := "res://data/map_icons/"
-## Ansuz fa restare sul bordo della minimappa tutto quello che si cerca; queste sono le cose che non si cercano.
-const COMMON_ICONS: Array[String] = ["map_icon_tree", "map_icon_rock", "map_icon_building", "map_icon_enemy", "map_icon_corpse",
-	"map_icon_corpse_opened", "map_icon_container_opened"]
 const LAND_ICONS: Array[String] = ["map_icon_seal", "map_icon_crypt"]   ## queste le segna il terzo passo della via di Freyr, non Ansuz
 const FOOD_DIR := "res://data/items/consumables/"
 
@@ -24,7 +21,7 @@ var _hero: Node3D
 var _hurt_at := -INF                   ## ora (s) dell'ultimo colpo subito
 var _picks := 0
 var _giving := false                   ## il pezzo in più passa dagli stessi segnali: non deve darne un altro
-var _sought: Array[MapIconData] = []
+var _sought: Array[MapIconData] = []   ## Ansuz le fa restare sul bordo della minimappa (`MapIconData.sought`)
 var _told: Array[MapIconData] = []     ## LAND_ICONS
 var _home := true                      ## l'ultimo luogo era la base: il prossimo ingresso comincia un'uscita
 var _guided := false                   ## uscita cominciata da riposati col terzo passo di Freyr
@@ -33,10 +30,9 @@ var _rng := RandomNumberGenerator.new()   ## suo: le prove dei nemici contano su
 
 func _ready() -> void:
 	for file in ResourceLoader.list_directory(MAP_ICONS):
-		if file.ends_with(".tres") and not file.get_basename() in COMMON_ICONS:
-			var icon := load(MAP_ICONS + file) as MapIconData
-			if icon and not icon.always:      # chi ci sta già sempre non dipende dalla runa
-				(_told if file.get_basename() in LAND_ICONS else _sought).append(icon)
+		var icon := load(MAP_ICONS + file) as MapIconData if file.ends_with(".tres") else null
+		if icon and (icon.sought or file.get_basename() in LAND_ICONS):
+			(_sought if icon.sought else _told).append(icon)
 	Progress.changed.connect(_apply)
 	Saga.feats.changed.connect(_apply)
 	Progress.level_up.connect(func(_level: int) -> void: _heal_full.call_deferred())   # dopo che la vita massima è salita

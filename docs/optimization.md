@@ -202,7 +202,7 @@ Sonda: `bash tools/godot/probe_android.sh vk` (base) o `… vk place_pine_forest
 
 ## Pannelli aperti e interfaccia (2026-12-17)
 - **Pannelli a tutto schermo** (Zaino, Crafting, Impostazioni, Bottino; `hud.gd` → `_update_freeze`): all'apertura una foto dell'ultimo fotogramma va dietro il pannello e il 3D del viewport principale si spegne (`disable_3d`) finché uno resta aperto; il gioco continua. Telefono, qualità Media: Zaino GPU 22,6 → 9,6 ms, Crafting 23,2 → 14,0, Impostazioni 21,7 → 13,7; tutti a 60 FPS (prima 34–36). A vista uguale.
-- **Minimappa**: il ritaglio tondo era `clip_children` (passata in più fuori schermo); ora `minimap_mask.gdshader` sul contenuto (centro e raggio in pixel dello schermo). UI nascosta: −2,5 → −1,5 ms.
+- **Minimappa**: il ritaglio tondo era `clip_children` (passata in più fuori schermo); ora `minimap_mask.gdshader` sul contenuto (centro e raggio in pixel dello schermo). UI nascosta: −2,5 → −1,5 ms. Il disegno coi segni di tutto ciò che si usa (2026-12-24, ~90 segni) costa 0,05–0,13 ms su PC, 15 volte al secondo; le icone uguali si disegnano di fila. Da rimisurare sul telefono.
 - **Anteprima del PG nello Zaino**: il SubViewport si ridisegna al massimo 30 volte al secondo (`PREVIEW_HZ`), non a ogni fotogramma.
 - Dopo questi passi, base a qualità Media: **54 FPS, GPU 16,8 ms** (Alta 50, Bassa 60). Per i 60 fissi serve GPU ≲ 15 ms: voci rimaste terreno 2,4 ms, ombre del sole 2,2, PG 1,7, interfaccia 1,5.
 

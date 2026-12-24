@@ -7,5 +7,5 @@
 script = ExtResource("1")
 icon = ExtResource("2")
 color = Color(0.56, 0.84, 0.96, 1)
-size_px = 21.0
+size_px = 17.0
 layer = 4

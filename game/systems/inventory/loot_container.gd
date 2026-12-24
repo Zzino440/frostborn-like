@@ -10,6 +10,9 @@ signal emptied
 const GROUP := &"containers"           ## i corpi con un LootContainer chiamato "Loot"
 const SIZE := 12
 
+@export var map_icon: MapIconData      ## sulla minimappa, se il corpo non ha un MapMarker suo; null = il rombo di ciò che si usa
+@export var on_map := true             ## no: sedili, muri che nascondono qualcosa
+
 var inventory := Inventory.new()
 var opened := false                    ## il PG ci ha già guardato dentro (minimappa: baule aperto); si salva
 var keep := false                      ## baule della base: si deposita anche, e vuoto non chiude il pannello

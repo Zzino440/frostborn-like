@@ -14,6 +14,7 @@ var use := Interactable.new()
 
 func _ready() -> void:
 	use.icon = ICON
+	use.on_map = false                     # sta attaccato al focolare, che ha già il suo segno
 	add_child(use)
 	use.used.connect(func(_by: Node3D) -> void:
 		var hud := get_tree().current_scene.get_node_or_null(^"Hud")

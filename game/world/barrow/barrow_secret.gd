@@ -25,6 +25,7 @@ func _ready() -> void:
 	shape.position = Vector3(0.0, 1.5, -0.25)
 	add_child(shape)
 	_use.icon = ICON
+	_use.on_map = false                    # da trovare guardando il muro
 	add_child(_use)
 	_use.used.connect(func(_player: Node3D) -> void: smash())
 

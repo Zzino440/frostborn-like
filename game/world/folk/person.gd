@@ -15,6 +15,7 @@ const FAR := 24.0                            ## e da qui sta ferma: è fuori dal
 const SLOW := 0.12
 const SAY_TIME := 5.5
 const TALK_ICON := preload("res://assets/third_party/game_icons/discussion.svg")
+const ON_MAP := preload("res://data/map_icons/map_icon_person.tres")
 
 @export var model: FolkModel
 @export var things: Node3D                   ## le sue cose: compaiono quando si ferma
@@ -37,6 +38,7 @@ func _ready() -> void:
 	model.clips.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var use := Interactable.new()
 	use.icon = TALK_ICON
+	use.map_icon = ON_MAP
 	use.direct = true
 	add_child(use)
 	use.used.connect(_on_used)

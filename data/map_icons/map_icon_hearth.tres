@@ -9,3 +9,4 @@ icon = ExtResource("2")
 color = Color(0.89, 0.635, 0.29, 1)
 size_px = 18.0
 layer = 1
+sought = true
