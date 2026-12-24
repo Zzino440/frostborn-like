@@ -22,6 +22,7 @@ const HERE := &"hearth"        ## `RecipeData.station` di quello che si fa a man
 const STATION_PIECE := {&"runes": "build_rune_altar"}   ## stazioni il cui pezzo non si chiama build_<stazione>
 
 var level := 0                 ## 0 = spento: la partita comincia qui
+var oaths := Oaths.new()       ## i giuramenti fatti davanti al fuoco
 
 var _levels: Array[HearthLevelData] = []
 var _pieces: Dictionary[ItemData, BuildPieceData] = {}   ## oggetto da arredo → il suo pezzo (baule, stazioni, arredi)
@@ -33,6 +34,7 @@ func _ready() -> void:
 			_levels.append(load(DIR + file))
 	_levels.sort_custom(func(a: HearthLevelData, b: HearthLevelData) -> bool: return a.level < b.level)
 	SaveGame.register_part(&"hearth", func() -> Dictionary: return {"level": level}, _load)
+	add_child(oaths)
 
 
 func is_lit() -> bool:

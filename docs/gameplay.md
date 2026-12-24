@@ -517,6 +517,7 @@ Richiesta dell'utente: «il giocatore deve sentire che la roba va raccolta anche
 - **Ondate**: due, due, poi tre lupi ogni minuto, mai più di quattro vivi; dalla terza il 10% più forti ogni volta. Sbucano dalla nebbia dal lato più vicino ma ad almeno 20 m, con gli occhi accesi, e seguono ovunque: non hanno territorio.
 - **Non rendono niente**: né bottino, né Fama, né imprese. Restare è una scelta (finire un giacimento, un baule), non un modo di guadagnare. Uscire dalla nebbia li semina; da qualunque punto l'uscita è a una decina di secondi.
 - **Quando non c'è**: a casa, sotto terra, la prima volta in una terra, e nelle prime due visite alle terre verdi finché nessun re è caduto. Sulla mappa del mondo e nelle cripte il tempo si ferma e poi riprende da lì.
+- **Chi giura «Preda»** ([progression.md](progression.md) → «I giuramenti») li ha addosso in metà tempo, anche la prima volta.
 - **Il vecchio fuoco** riacceso li tiene lontani altri due minuti: due legni comprano tempo.
 - **Orologio**: un arco attorno alla minimappa, ghiaccio, poi ambra, poi rosso che pulsa; dal primo ululato anche una targhetta col tempo ([ui.md](ui.md) → «Minimappa»).
 - **Perché non un conto alla rovescia che chiude la zona**: sarebbe un muro. Qui chi è forte può restare, e lo decide lui.

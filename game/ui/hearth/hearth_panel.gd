@@ -4,7 +4,8 @@ extends ScreenPanel
 ## toccandone uno si vede cosa apre, cosa chiede e com'è il fuoco a quel gradino (HearthModel).
 ## In mezzo il gradino scelto: costo contato su zaino e bauli, il re da abbattere, «Alza il fuoco» (solo il prossimo) e
 ## «Segna» per seguirlo dall'HUD. A destra il riposo: cosa dà, quanto dura e i pezzi che renderebbero la casa più comoda.
-## Linguetta «La casa»: chi vive attorno al fuoco e chi può ancora arrivare (Folk, docs/folk.md).
+## Linguetta «La casa»: chi vive attorno al fuoco e chi può ancora arrivare (Folk, docs/folk.md). Linguetta «Giuramenti», dal
+## gradino che li apre: OathsTab.
 
 const KING_ICON := preload("res://assets/third_party/game_icons/viking_head.svg")
 const REST_ICON := preload("res://assets/third_party/game_icons/campfire.svg")
@@ -19,7 +20,8 @@ const FAR := Color(1.0, 1.0, 1.0, 0.4)      ## icone di quello che aprono i grad
 var _picked := 0                      ## gradino mostrato (0 = il prossimo, o l'ultimo se è al massimo)
 var _model: HearthModel               ## uno solo, spostato da un disegno all'altro del pannello
 var _rethinking := false              ## «Ripensa le rune» toccato una volta: aspetta la conferma
-var _home := false                    ## si guarda la linguetta «La casa»
+var _tab := &"fire"                    ## linguetta: &"fire", &"home", &"oaths"
+var _promise: Array[OathData] = []     ## giuramenti toccati e non ancora giurati
 
 
 func _bound() -> void:
@@ -29,8 +31,9 @@ func _bound() -> void:
 	Progress.changed.connect(refresh)
 	Folk.changed.connect(refresh)
 	visibility_changed.connect(_forget_choices)
-	%Fire.pressed.connect(_show_tab.bind(false))
-	%Home.pressed.connect(_show_tab.bind(true))
+	%Fire.pressed.connect(_show_tab.bind(&"fire"))
+	%Home.pressed.connect(_show_tab.bind(&"home"))
+	%Oaths.pressed.connect(_show_tab.bind(&"oaths"))
 
 
 func _refresh() -> void:
@@ -40,9 +43,17 @@ func _refresh() -> void:
 	for child in %Body.get_children():
 		%Body.remove_child(child)
 		child.queue_free()
-	%Fire.button_pressed = not _home
-	%Home.button_pressed = _home
-	if _home:
+	%Fire.button_pressed = _tab == &"fire"
+	%Home.button_pressed = _tab == &"home"
+	%Oaths.button_pressed = _tab == &"oaths"
+	%Oaths.visible = Hearth.oaths.most() > 0
+	if _tab == &"oaths":
+		%Title.text = "Giuramenti · una regola più dura, più Fama"
+		var oaths := OathsTab.new(_promise)
+		oaths.swore.connect(_on_swore)
+		%Body.add_child(oaths)
+		return
+	if _tab == &"home":
 		%Title.text = "La casa · per ora ci sei solo tu" if Folk.here.is_empty() else "La casa · in %d attorno al fuoco" % (Folk.here.size() + 1)
 		for person in Folk.people():
 			%Body.add_child(HomeCard.new(person))
@@ -62,12 +73,24 @@ func _notification(what: int) -> void:
 func _forget_choices() -> void:
 	_picked = 0
 	_rethinking = false
-	_home = false
+	_tab = &"fire"
+	_promise.clear()
 
 
-func _show_tab(home: bool) -> void:
-	_home = home
+func _show_tab(tab: StringName) -> void:
+	_tab = tab
 	refresh()
+
+
+## Come per un gradino nuovo: prima si vede la fiammata, poi la promessa.
+func _on_swore() -> void:
+	hide()
+	for fire: BaseHearth in get_tree().get_nodes_in_group(BaseHearth.GROUP):
+		fire.flare()
+		fire.swell_sound.play()
+	var oaths := Hearth.oaths.sworn
+	GameEvents.announced_with.emit("Hai giurato", oaths[0].words if oaths.size() == 1 else Hearth.oaths.names(),
+			oaths.map(func(oath: OathData) -> Texture2D: return oath.icon))
 
 
 # --- Il sentiero dei gradini ---------------------------------------------------------------------------------

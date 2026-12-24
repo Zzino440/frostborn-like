@@ -81,6 +81,7 @@ static func _appoint(props: ZoneProps, difficulty: PlaceData.Difficulty) -> void
 		return
 	var strong := (load(SCENE % STRONG[chosen.scene_file_path.get_file().get_basename()]) as PackedScene).instantiate() as Enemy
 	strong.transform = chosen.transform
+	strong.might *= props.enemy_might      # come tutti gli altri della terra
 	group.remove_child(chosen)
 	chosen.queue_free()
 	group.add_child(strong)

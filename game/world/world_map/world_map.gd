@@ -364,6 +364,7 @@ func _open_modal() -> void:
 	%Chests.visible = not place.chests.is_empty()
 	%Chests.text = "Nei bauli: " + ", ".join(PackedStringArray(place.chests.map(func(item: ItemData) -> String: return item.display_name.to_lower())))
 	_show_ravens(%Ravens, place)
+	_show_oaths(%Ravens, place)
 	%Modal.show()
 
 
@@ -417,21 +418,36 @@ func _show_ravens(box: Container, place: PlaceData) -> void:
 	for c in box.get_children():
 		box.remove_child(c)
 		c.queue_free()
+	box.hide()
 	for request: ObjectiveData in _asked.get(place.id, []):
-		var row := HBoxContainer.new()
-		var icon := TextureRect.new()
-		icon.texture = Ravens.ICON
-		icon.custom_minimum_size = Vector2(22, 22)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		row.add_child(icon)
-		var label := Label.new()
-		label.theme_type_variation = &"AccentLabel"
-		label.add_theme_font_size_override(&"font_size", 19)
-		label.text = request.title + (" %d/%d" % [Saga.ravens.count(request), request.quantity] if request.quantity > 1 else "")
-		row.add_child(label)
-		box.add_child(row)
-	box.visible = box.get_child_count() > 0
+		_add_line(box, Ravens.ICON, request.title + (" %d/%d" % [Saga.ravens.count(request), request.quantity] if request.quantity > 1 else ""), &"AccentLabel")
+
+
+func _add_line(box: Container, texture: Texture2D, text: String, variation: StringName) -> void:
+	var row := HBoxContainer.new()
+	var icon := TextureRect.new()
+	icon.texture = texture
+	icon.custom_minimum_size = Vector2(22, 22)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(icon)
+	var label := Label.new()
+	label.theme_type_variation = variation
+	label.add_theme_font_size_override(&"font_size", 19)
+	label.text = text
+	row.add_child(label)
+	box.add_child(row)
+	box.show()
+
+
+## Cosa si è giurato di fare là, e quanti giuramenti insieme ci si sono già mantenuti.
+func _show_oaths(box: Container, place: PlaceData) -> void:
+	var oaths: Oaths = Hearth.oaths
+	if oaths.sworn.is_empty() or not Oaths.holds_in(place):
+		return
+	var had := int(oaths.best.get(place.id, 0))
+	_add_line(box, Oaths.ICON, "Hai giurato: %s · Fama +%d%%%s" % [oaths.names(), roundi(Oaths.worth(oaths.sworn) * 100.0),
+			"" if had == 0 else " · il tuo massimo qui: %d" % had], &"NameLabel")
 
 
 func _wanted_ring() -> Panel:

@@ -1182,7 +1182,7 @@ func can_use_now(item: ItemData) -> bool:
 		return false
 	if item.bag_size > 0:
 		return item.bag_size > inventory.slots.size()
-	if fasting and item.heal > 0.0:
+	if item.heal > 0.0 and (fasting or Hearth.oaths.forbids(&"heal")):
 		return false
 	return (item.heal > 0.0 and health.health + health.mending() < health.limit()) or (item.thaw > 0.0 and health.frost > 0.0) or not item.buffs.is_empty()
 
@@ -1195,6 +1195,10 @@ func why_not(item: ItemData) -> String:
 		return "Non ne hai più"
 	if item.bag_size > 0:
 		return "Ne porti già uno più grande"
+	if item.heal > 0.0 and Hearth.oaths.forbids(&"heal"):
+		return "Hai giurato di non curarti finché non torni"
+	if item.heal > 0.0 and fasting:
+		return "Col braciere del digiuno acceso non cura"
 	return "La vita è già piena" if health.health >= health.limit() else "Ti stai già curando: la vita sta tornando"
 
 

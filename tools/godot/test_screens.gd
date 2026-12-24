@@ -55,6 +55,7 @@ func _run() -> void:
 	await _build()
 	await _home()
 	await _panels()
+	await _oaths()
 	await _world_map()
 
 	for problem: String in _problems:
@@ -186,6 +187,24 @@ func _home() -> void:
 
 
 ## Gli altri a tutto schermo, con ogni linguetta che hanno.
+## I giuramenti all'ultimo gradino: tutte le terre aperte, tre scelti; e la finestra di chi ha giurato la vede `_world_map`.
+func _oaths() -> void:
+	var hearth: Node = root.get_node(^"Hearth")
+	hearth.level = 7
+	for ring in 4:
+		root.get_node(^"Progress").firsts["ring:%d" % ring] = true
+	var panel: Control = _hud.open_panel(&"HearthPanel")
+	panel._show_tab(&"oaths")
+	for i in 3:
+		panel.get_node(^"%Body").get_child(0)._toggle(hearth.oaths.all()[i + 3])
+	await _look(panel, "Giuramenti")
+	_check(panel._promise.size() == 3, "ridisegnato il pannello, le scelte restano")
+	hearth.oaths.swear(panel._promise)
+	panel.refresh()
+	await _look(panel, "Giuramenti, già giurato")
+	_hud.close_panels()
+
+
 func _panels() -> void:
 	for panel: Control in _hud._screens:
 		if panel in [_hud._inventory, _hud._crafting, _hud._station, _hud._loot]:

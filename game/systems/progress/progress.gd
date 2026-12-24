@@ -106,11 +106,12 @@ func worth(amount: int) -> int:
 	return roundi(amount * (1.0 + _fame_bonus()))
 
 
-## Dà Fama; può far salire più livelli insieme.
-func add(amount: int, reason := "") -> void:
+## Dà Fama; può far salire più livelli insieme. `exact` = già contata coi bonus (i giuramenti).
+func add(amount: int, reason := "", exact := false) -> void:
 	if amount <= 0:
 		return
-	amount = worth(amount)
+	if not exact:
+		amount = worth(amount)
 	fame += amount
 	fame_gained.emit(amount, reason)
 	var before := level

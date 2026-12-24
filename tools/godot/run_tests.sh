@@ -52,6 +52,8 @@ run_one() {
 	end=$(date +%s)
 	# Uno script che non si compila esce con 0 senza aver provato niente: per noi è fallito.
 	if grep -qE "^SCRIPT ERROR: (Parse|Compile) Error|Failed to load script" "$LOGS/$1.log"; then code=99; fi
+	# Un errore a metà di una funzione ne salta il resto, e la prova può passare lo stesso: per noi è fallita.
+	if [ "$code" = 0 ] && grep -q "^SCRIPT ERROR" "$LOGS/$1.log"; then code=98; fi
 	printf '%s %s %s\n' "$code" "$((end - start))" "$1" >>"$LOGS/_results"
 }
 export -f run_one

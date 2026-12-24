@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="OathData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/hearth/oath_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wolf_howl.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"oath_prey"
+order = 2
+title = "Preda"
+rule = "Il branco arriva in metà tempo."
+words = "Che il branco mi trovi presto."
+icon = ExtResource("2")
+fame = 0.25
+hunt_time = 0.5

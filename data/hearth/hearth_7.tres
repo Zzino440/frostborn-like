@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="c2"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i1"]
 [ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_oath_base_icon_v01.svg" id="oath"]
 
 [sub_resource type="Resource" id="rest0"]
 script = ExtResource("stat")
@@ -23,7 +24,8 @@ ExtResource("c1"): 6,
 ExtResource("c2"): 8
 })
 king = &"enemy_king_frost"
-opens = PackedStringArray("Due bauli in più")
-icons = Array[Texture2D]([ExtResource("i1")])
+opens = PackedStringArray("Due bauli in più", "Fino a tre giuramenti insieme")
+icons = Array[Texture2D]([ExtResource("i1"), ExtResource("oath")])
 chests = 2
 rest = Array[ExtResource("stat")]([SubResource("rest0")])
+oaths = 2

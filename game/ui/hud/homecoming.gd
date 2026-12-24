@@ -22,6 +22,7 @@ var finds: Dictionary[ItemData, int] = {}
 var fame := 0
 var kills := 0
 var seals := 0
+var promised := -1                     ## Fama di un giuramento mantenuto, già dentro `fame` (-1 = nessuno)
 
 var _player: Node
 var _away := false                     ## in viaggio: si conta
@@ -56,6 +57,7 @@ func bind(player: Node) -> void:
 		var now := _seal_count()
 		seals += maxi(now - _seals_had, 0) if _away else 0
 		_seals_had = now)
+	Hearth.oaths.kept.connect(func(more: int) -> void: promised = more)
 	GameEvents.place_entered.connect(_on_place_entered)
 	GameEvents.player_died.connect(func(_place: Resource) -> void:
 		_forget()
@@ -107,6 +109,7 @@ func _forget() -> void:
 	fame = 0
 	kills = 0
 	seals = 0
+	promised = -1
 
 
 ## Prima finiscono caricamento, annunci e cartelli: la scheda è l'ultima a parlare.
@@ -191,6 +194,8 @@ func _fill(trip: bool) -> void:
 			_add_deed("1 nemico" if kills == 1 else "%d nemici" % kills)
 		if seals > 0:
 			_add_deed("1 sigillo" if seals == 1 else "%d sigilli" % seals)
+		if promised >= 0:
+			_add_deed("Giuramento +%d" % promised)
 		%Trip.visible = %Finds.get_child_count() + %Deeds.get_child_count() > 0
 	var lines := _station_lines()
 	if trip:

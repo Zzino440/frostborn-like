@@ -52,5 +52,7 @@ func tell(fell: PlaceData, lost: Array, power: int) -> void:
 		%Sack.text = "Il tuo sacco è rimasto dove sei caduto. Lo trovi segnato sulla minimappa."
 	else:
 		%Sack.text = "Il tuo sacco è rimasto qui e ti aspetta. Tornaci: lo trovi segnato sulla minimappa."
+	if Hearth.oaths.broken >= 0:
+		%Sack.text += "\nIl giuramento è spezzato" + (": hai perso i %d di Fama in più." % Hearth.oaths.broken if Hearth.oaths.broken > 0 else ".")
 	%Advice.visible = fell.power > power
 	%Advice.text = "Forza consigliata %d, la tua è %d: un pezzo d'equipaggiamento in più farebbe la differenza." % [fell.power, power]

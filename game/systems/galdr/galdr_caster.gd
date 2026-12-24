@@ -92,7 +92,7 @@ func target_for(song: GaldrData) -> Health:
 
 
 func ready_to_sing(song: GaldrData) -> bool:
-	return left(song) <= 0.0 and (song.aim_range <= 0.0 or target_for(song) != null)
+	return left(song) <= 0.0 and not Hearth.oaths.forbids(&"shout") and (song.aim_range <= 0.0 or target_for(song) != null)
 
 
 ## Grida l'urlo del pulsante: si gira verso il bersaglio e continua a camminare piano; con una parola esce a metà del gesto.
@@ -101,6 +101,9 @@ func ready_to_sing(song: GaldrData) -> bool:
 func sing(hold := false) -> bool:
 	var song := chosen()
 	if not song or left(song) > 0.0:
+		return false
+	if Hearth.oaths.forbids(&"shout"):
+		GameEvents.notice.emit(song.icon, song.title, "Hai giurato di non alzare la voce")
 		return false
 	var target := target_for(song)
 	if song.aim_range > 0.0 and not target:

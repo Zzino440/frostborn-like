@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="OathData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/hearth/oath_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/sonic_shout.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"oath_silence"
+order = 1
+title = "Silenzio"
+rule = "Niente urli."
+words = "Non alzerò la voce finché non torno."
+icon = ExtResource("2")
+fame = 0.2
+forbids = &"shout"

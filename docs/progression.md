@@ -41,7 +41,7 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 | 2:30–5:00 | Bosco cupo, Gola delle rocce: legno duro, rame, orsi, predoni | telaio, mercante, incudine, seconda parola degli urli | 12–18 | abito dell'esploratore, armi del guardiano, Ketill |
 | 5:00–8:00 | Foresta morta, Picchi di ferro: acciaio, cristalli di gelo | pietra delle rune, terza parola degli urli | 18–23 | abito del custode o del signore dei lupi, armi del custode, Skarde |
 | 8:00–9:00 | il tumulo senza nome | il finale, il nome | 23–25 | — |
-| dopo | tumulo senza fondo, prove più dure, trofei | rune mancanti, record | 25+ | quanto in fondo arrivi |
+| dopo | tumulo senza fondo, prove più dure, **giuramenti** nelle terre (dal gradino 6 del focolare, ~5 h), trofei | rune mancanti, record | 25+ | quanto in fondo arrivi, tre anelli per ogni terra |
 
 ## Fama: i livelli
 
@@ -103,10 +103,29 @@ Il livello della base (`BuildPieceData.unlock_tier` = gradino che serve). Si acc
 | 3 Fuoco vivo | conceria, paiolo, capanno del taglialegna, +1 baule; da riposati +10 di vita | assi, pietra, lingotti |
 | 4 Gran fuoco | telaio, mercante, ceppo grande, +1 baule | **re Cacciatore** + argento |
 | 5 Fuoco del fabbro | incudine (gradino 3; stivali e bracciali si fanno già alla fucina), tettoia della legna, secondo orto, +1 baule; da riposati armi e attrezzi si consumano il 20% in meno | legno duro, rame, argento |
-| 6 Fuoco delle rune | pietra delle rune (gradino 4; stivali e bracciali già all'incudine), +1 baule; da riposati urli e mosse tornano il 15% prima | **re Fabbro** + argento |
-| 7 Fuoco che non si spegne | +2 bauli; da riposati altro +10% di Fama | **re del Gelo** + acciaio, cristalli |
+| 6 Fuoco delle rune | pietra delle rune (gradino 4; stivali e bracciali già all'incudine), +1 baule; da riposati urli e mosse tornano il 15% prima; **un giuramento** | **re Fabbro** + argento |
+| 7 Fuoco che non si spegne | +2 bauli; da riposati altro +10% di Fama; **tre giuramenti insieme** | **re del Gelo** + acciaio, cristalli |
 
 **Riposato**: stare accanto al fuoco dà un bonus a tempo per l'uscita dopo; più la casa è comoda (`BuildPieceData.comfort`), più dura. La base serve a qualcosa oltre che a contenere. Dal 2026-12-24 **un fuoco più grande riposa di più** (`HearthLevelData.rest`, scelte di Claude da confermare): prima ogni gradino dava lo stesso riposo, e i due più cari erano quelli che davano meno («la casa di chi ha un nome» del settimo non apriva niente).
+
+## I giuramenti (2026-12-24, scelte di Claude da confermare giocando)
+
+Per le fasi avanzate: le terre già note tornano a contare, più dure e meglio pagate, e la difficoltà la sceglie chi gioca. Prima di partire si giura al fuoco una regola per il prossimo viaggio; tornando **vivi e con un sigillo** la parola è mantenuta e arriva la Fama messa da parte. Si apre un giuramento alla volta col gradino 6 del focolare, tre insieme col 7, un quarto con l'oro dell'impresa «La parola data».
+
+| Giuramento | Regola | Fama |
+|---|---|---|
+| Silenzio | niente urli | +20% |
+| Preda | il branco arriva in metà tempo | +25% |
+| Notte fonda | si parte col buio, nemici un terzo di più | +25% |
+| Digiuno | cibo, bende e unguenti non curano | +35% |
+| Sangue | nemici più forti del 30% (vita e danni) | +35% |
+| Petto nudo | difesa e riduzione dei vestiti non contano | +40% |
+
+- **Dove**: nelle sei terre e nelle loro cripte. Non nella base e non nei tumuli, che hanno i loro bracieri ([dungeon.md](dungeon.md) → «Ricompense»). Il viaggio può toccare più terre: basta un sigillo, e il segno resta su quella dove lo si è preso (se lì non lo porta nessuno, basta tornare vivi).
+- **Cosa rende**: la parte in più conta su tutta la Fama presa nelle terre e si vede crescere nel segnatore («Digiuno, Preda +240»); arriva a casa, una volta sola. Con **tre insieme il sigillo vale due**. Chi cade o torna senza sigillo perde solo il di più: quello che aveva preso resta.
+- **Obiettivo lontano**: per ogni terra resta segnato quanti se ne sono mantenuti insieme (tre anelli per terra, nella linguetta e nella finestra del viaggio).
+- **Sempre una scelta**: si sciolgono finché si è a casa, valgono un viaggio solo, niente nel gioco li chiede. Un giuramento non dà mai oggetti che non si trovano senza.
+- **Taratura**: [balance.md](balance.md) → «Quanto pesa un giuramento». Codice: `Hearth.oaths` (`game/systems/hearth/oaths.gd`), dati in `data/oaths/`; prova `test_oaths.gd` → `OATHS ok`.
 
 ## Rune: 24 segni, tre famiglie
 
@@ -145,7 +164,7 @@ Tre passi per famiglia, a 3, 5 e 8 rune (`data/ways/`, `Progress.has_step`). Mes
 
 ## Imprese
 
-Venti liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre gradini: bronzo, argento e oro danno 60, 150 e 400 di Fama. Contano dall'inizio della partita, non scadono, e quelle non cominciate non si vedono: si scoprono facendole. Niente liste giornaliere. Prova: `test_feats.gd`.
+Ventuno liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre gradini: bronzo, argento e oro danno 60, 150 e 400 di Fama. Contano dall'inizio della partita, non scadono, e quelle non cominciate non si vedono: si scoprono facendole. Niente liste giornaliere. Prova: `test_feats.gd`.
 
 **Manca poco** (2026-12-24): quando al gradino dopo manca un decimo, un avviso piccolo lo dice, una volta per gradino («Manca poco all'argento», «Spaccalegna · 271/300»). Aprendo una partita, di quello che era già vicino non si dice niente.
 
@@ -168,6 +187,7 @@ Venti liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre gra
 | Dove finiscono i gradini | 20 cripte | dalla seconda visita ogni terra ha la sua cripta |
 | A chi li porta | 25 sigilli | chi porta il sigillo è sempre sulla minimappa |
 | Più giù | piano 15 | nel tumulo senza fondo si parte con un aiuto |
+| La parola data | 30 giuramenti mantenuti (3 · 12 · 30) | un giuramento in più insieme |
 
 ## Urli: la voce che si impara
 
@@ -223,6 +243,7 @@ Ogni tanto nevica per tre uscite (`Seasons`): cambia l'aspetto delle terre, due 
 | Rami di crescita | 24 rune, una fra tre | si legge sul telefono, cambia un gesto | albero con gradi «+1%». Le classi, scartate qui, le ha volute l'utente lo stesso giorno → «Le due classi» |
 | Prime due uscite | nemici al 45% e 70% del pieno nel Bosco di pini | chi inizia muore il doppio nelle prime ore; dalla terza vale la scelta dell'utente del 2026-12-21 | abbassare il pieno |
 | Partita nuova | mani vuote | il corredo di prova saltava l'ora più bella; ora sta nel menu cheat | corredo iniziale |
+| Fasi avanzate (2026-12-24) | giuramenti: la stessa terra con una regola in più, scelta da chi gioca | riusa terre, nemici, caccia e sigilli che ci sono già; più difficile e meglio pagato, non più lungo | materiali più cari e livelli in più (grind), offerte di materiali per Fama, un quinto gradino di equipaggiamento (toglierebbe valore al quarto) |
 | Parole degli urli | una dalla pietra, una in più per ognuno dei primi due re | la voce cresce con la storia, e dopo un re si combatte subito in un modo nuovo | la seconda casella col primo re: l'utente vuole un pulsante solo |
 
 ## Da decidere con l'utente

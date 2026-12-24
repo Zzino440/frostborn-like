@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="OathData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/hearth/oath_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/crossed_axes.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"oath_blood"
+order = 5
+title = "Sangue"
+rule = "I nemici sono più forti del 30%."
+words = "Che venga il più forte che hanno."
+icon = ExtResource("2")
+fame = 0.35
+enemy_might = 1.3

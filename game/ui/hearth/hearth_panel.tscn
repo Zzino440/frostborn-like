@@ -86,6 +86,15 @@ theme_type_variation = &"ChoiceButton"
 toggle_mode = true
 text = "La casa"
 
+[node name="Oaths" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ChoiceButton"
+toggle_mode = true
+text = "Giuramenti"
+
 [node name="Body" type="HBoxContainer" parent="Panel/Content"]
 unique_name_in_owner = true
 layout_mode = 2

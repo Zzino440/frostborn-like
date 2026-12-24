@@ -1,7 +1,7 @@
 extends Control
 ## Cosa fare adesso, a sinistra sotto la vita (docs/progression.md → «Sempre un obiettivo vicino, uno medio, uno lontano»):
 ## il passo della saga col suo contatore e come si fa, quello che il giocatore ha segnato con cosa manca e dove si trova, la
-## richiesta dei corvi che conta adesso (`Ravens.now`), il prossimo re. Un tocco sulla prima riga lo riduce a quella sola (`Saga.tracker_open`, salvato). Il resto lascia passare i
+## richiesta dei corvi che conta adesso (`Ravens.now`), il prossimo re (o, giurando, il giuramento con la Fama messa da parte). Un tocco sulla prima riga lo riduce a quella sola (`Saga.tracker_open`, salvato). Il resto lascia passare i
 ## tocchi: sotto c'è il joystick. Un contatore che sale sobbalza; un passo finito lampeggia col segno di fatto ed esce.
 
 const DONE_ICON := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
@@ -32,6 +32,7 @@ func bind(player: Node) -> void:
 	Progress.seals_changed.connect(_later)
 	Hearth.changed.connect(_later)
 	Saga.ravens.changed.connect(_later)
+	Hearth.oaths.changed.connect(_later)
 	GameEvents.place_entered.connect(_later.unbind(1))
 	player.inventory.changed.connect(_later)
 	%Tap.pressed.connect(func() -> void:
@@ -105,6 +106,11 @@ func _raven_hint(request: ObjectiveData) -> String:
 ## Il re compare quando la sua porta comincia a contare: dal secondo atto, o al primo sigillo. Se il passo della saga è già
 ## andare da lui, basta quello.
 func _show_king() -> void:
+	var oaths: Oaths = Hearth.oaths
+	if not oaths.sworn.is_empty():         # chi ha giurato cerca un sigillo: le due righe direbbero la stessa cosa
+		%King.visible = Saga.tracker_open
+		_fill(%King, Oaths.ICON, oaths.names(), "+%d" % roundi(oaths.earned) if oaths.out else "", oaths.hint(), &"oath")
+		return
 	var state: Dictionary = Saga.next_king() if Saga.tracker_open else {}
 	var step := Saga.current()
 	%King.visible = not state.is_empty() and (state.have > 0 or (step != null and step.chapter > 0)) 			and not (step and step.target in [state.place.id, state.place.king])

@@ -60,8 +60,11 @@ func snow_at(place: PlaceData) -> float:
 	return clampf(maxf(SNOW[place.difficulty] if is_winter() else 0.0, place.cold * 0.85), 0.0, 1.0)
 
 
-## Luce e aria di oggi in quel luogo. Il primo giorno è sempre coperto.
+## Luce e aria di oggi in quel luogo. Il primo giorno è sempre coperto. Chi ha giurato di partire col buio trova la notte.
 func atmosphere_at(place: PlaceData) -> AtmosphereData:
+	var promised := Hearth.oaths.sky(place)
+	if promised != &"":
+		return load(LIGHT % promised)
 	var skies := SNOWY_SKIES if is_winter() or place.cold >= COLD_LAND else CLEAR_SKIES
 	var at := 0 if days == 0 and place.cold < COLD_LAND else posmod(hash("%s %d" % [place.id, days]), skies.size())   # mescolati: days da solo va a tempo col ciclo delle stagioni
 	return load(LIGHT % skies[at])

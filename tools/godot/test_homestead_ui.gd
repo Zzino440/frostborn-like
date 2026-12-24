@@ -238,7 +238,7 @@ func _hearth() -> void:
 		panel._pick(level)
 		await _frames(3)
 		_check(_inside(panel) and panel.get_node(^"%Body").get_global_rect().end.x <= 1280.0 - 104.0 - 24.0, "gradino %d: tutto nello schermo" % level)
-	panel._show_tab(true)
+	panel._show_tab(&"home")
 	await _frames(3)
 	_check(panel.get_node(^"%Body").get_child_count() == 5 and _inside(panel), "«La casa»: cinque posti")
 	_hud.close_panels()

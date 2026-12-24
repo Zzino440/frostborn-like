@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_stone.svg" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i1"]
 [ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_oath_base_icon_v01.svg" id="oath"]
 
 [sub_resource type="Resource" id="rest0"]
 script = ExtResource("stat")
@@ -24,7 +25,8 @@ ExtResource("c1"): 6,
 ExtResource("c2"): 5
 })
 king = &"enemy_king_smith"
-opens = PackedStringArray("Pietra delle rune: armi e abiti epici", "Un baule in più")
-icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1")])
+opens = PackedStringArray("Pietra delle rune: armi e abiti epici", "Un baule in più", "Giuramenti: una regola più dura, più Fama")
+icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1"), ExtResource("oath")])
 chests = 1
 rest = Array[ExtResource("stat")]([SubResource("rest0")])
+oaths = 1

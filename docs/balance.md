@@ -265,6 +265,22 @@ Chi porta il sigillo costa di più: 75%, 125% e 160% a chi preme solo Attacco, c
 - **La vita si riprende solo mangiando o con le cure** (scelta dell'utente del 2026-12-22): coi nemici più forti la scorta conta di più. La rete di sicurezza è l'unguento, due fibre e due bacche, che si fa ovunque: una visita al Bosco di pini ne dà 3–5.
 - **La differenza la fa la mano**: chi schiva perde da un terzo a un quinto di chi non schiva. È quello che si voleva col lampo e col contrattacco ([combat.md](combat.md) → «Quando schivare, e cosa si guadagna»).
 
+## Quanto pesa un giuramento (2026-12-24)
+
+Vita persa in media nei cinque gruppetti delle terre rosse da chi ci arriva col gradino giusto (6 semi, `fight_cost.gd` con la forza dei nemici cambiata o i vestiti tolti). I giuramenti stanno in [progression.md](progression.md) → «I giuramenti».
+
+| | Solo Attacco | Mano normale | Mano brava | Fama |
+|---|---|---|---|---|
+| Senza | 91% | 36% | 16% | — |
+| Sangue, nemici ×1,3 | 162% | 68% (×1,9) | 34% | +35% |
+| Sangue, nemici ×1,4 (scartato) | 195% | 89% (×2,5) | 44% | — |
+| Petto nudo | 184% | 83% (×2,3) | 35% | +40% |
+| Petto nudo e ×1,4 | 340% | 141% (×3,9) | 63% | — |
+
+- **La terra è il cursore**: con l'equipaggiamento delle rosse, due predoni e un arciere costano a una mano normale 18% a petto nudo, 9% col Sangue, 24% con tutti e due. Tre giuramenti insieme si provano prima nelle terre di prima, dove la Fama è la metà; nelle rosse sono la prova più dura fuori dai tumuli.
+- **Gli altri sono stime** da confermare giocando: Digiuno = due o tre gruppetti in tutto prima di dover uscire; Preda = 150–180 s prima del branco, quindi si va dritti al sigillo; Notte fonda dà già più Fama da sola (un terzo di nemici in più), quindi +25% e non +30%.
+- Il di più è solo Fama e, con tre insieme, un sigillo: nessun materiale, così l'economia delle risorse non cambia.
+
 ## Come si tara un contenuto nuovo
 
 1. Risorsa grezza nuova → prezzo in `PRICES` (da colpi, scarsità della zona, rischio).

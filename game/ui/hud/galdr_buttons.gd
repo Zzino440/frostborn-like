@@ -55,7 +55,7 @@ func _refresh() -> void:
 func _look() -> void:
 	var song: GaldrData = _player.galdr.chosen()
 	if song and is_visible_in_tree():
-		button.dimmed = song.aim_range > 0.0 and _player.galdr.target_for(song) == null
+		button.dimmed = Hearth.oaths.forbids(&"shout") or (song.aim_range > 0.0 and _player.galdr.target_for(song) == null)
 
 
 func _press() -> void:
