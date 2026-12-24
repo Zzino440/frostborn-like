@@ -11,11 +11,13 @@ const CAST: ActionData = preload("res://data/actions/action_galdr_cast.tres")   
 const CAST_SOUND := preload("res://game/systems/galdr/sounds/song_cast.tres")
 const LINE_AT := 2.35                  ## metri da terra della riga delle parole, sopra la testa
 const LINE_IN := 24.0                  ## punti di cui la riga, messa di lato, torna sopra la testa
+const FREE_EVERY := 5                  ## con l'oro degli urli, uno ogni tanti torna subito
 const FLY_TIME := 0.45                 ## secondi in cui le parole volano via
 
 var said := 0                          ## parole dette fino in fondo nell'urlo in corso (o nell'ultimo)
 var waiting := false                   ## il pulsante è giù e questa pressione non ha ancora gridato: parte appena può
 
+var _shouts := 0                                 ## usciti finora
 var _left: Dictionary[StringName, float] = {}    ## galdr → secondi che mancano
 var _total: Dictionary[StringName, float] = {}
 var _held := false                     ## il pulsante è ancora premuto: finita una parola se ne dice un'altra
@@ -194,6 +196,10 @@ func _release(song: GaldrData, aim: Variant) -> void:
 		return
 	_total[song.id] = _player.runes.recharge(song.recharge * GaldrEffect.RECHARGE[said - 1])
 	_left[song.id] = _total[song.id]
+	_shouts += 1
+	if _shouts % FREE_EVERY == 0 and Saga.feats.golden(&"feat_songs"):
+		_left.erase(song.id)
+		GameEvents.notice.emit(song.icon, "La voce", "%s è già pronto" % song.title)
 	GaldrEffect.release(song, _player, target, said)
 	Haptics.tap(0.6)
 	_fly(song)

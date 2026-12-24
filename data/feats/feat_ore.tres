@@ -12,3 +12,4 @@ icon = ExtResource("2")
 event = &"gathered"
 targets = Array[StringName]([&"res_ore_iron_base", &"res_ore_copper_base", &"res_frost_base"])
 goals = Array[int]([20, 120, 400])
+gives = "Molto più spesso un giacimento cede al primo colpo"

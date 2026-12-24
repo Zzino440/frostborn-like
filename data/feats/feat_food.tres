@@ -12,3 +12,4 @@ icon = ExtResource("2")
 event = &"made"
 targets = Array[StringName]([&"con_meat_roast", &"con_broth_bone", &"con_mead_berry", &"con_smoked_meat", &"con_stew_hunter"])
 goals = Array[int]([5, 25, 80])
+gives = "I piatti durano il doppio"

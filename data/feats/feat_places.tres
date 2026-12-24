@@ -12,3 +12,4 @@ icon = ExtResource("2")
 event = &"place"
 different = true
 goals = Array[int]([3, 6, 10])
+gives = "Sulla mappa del mondo viaggi in metà tempo"

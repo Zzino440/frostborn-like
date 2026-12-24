@@ -12,3 +12,4 @@ icon = ExtResource("2")
 event = &"gathered"
 targets = Array[StringName]([&"res_wood_base", &"res_wood_hard"])
 goals = Array[int]([60, 300, 1000])
+gives = "Molto più spesso un albero cade al primo colpo"

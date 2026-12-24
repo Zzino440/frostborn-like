@@ -34,6 +34,7 @@ const FEWEST := 3                      ## sotto questi colpi la via di Freyr non
 var whole := true                      ## nessuno l'ha ancora colpito (via di Freyr: il primo gesto vale un colpo in più)
 
 var _sway: Tween
+var _heard_at := -1                    ## fotogramma dell'ultimo colpo sentito: più colpi in un gesto solo fanno un suono
 var _spare := 0.0                      ## mezzi colpi avanzati da un attrezzo migliore del necessario
 var _model_basis: Basis
 
@@ -56,10 +57,14 @@ func hit(from := Vector3.ZERO) -> int:
 	hits -= 1
 	whole = false
 	_hit_fx(from)
-	_play(hit_sound)
+	var heard := _heard_at == Engine.get_process_frames()
+	_heard_at = Engine.get_process_frames()
+	if not heard:
+		_play(hit_sound)
 	SnowShed.shake(self, 0.3 if hits > 0 else 1.0)   # prima di `_fall`, che porta via il modello
 	if hits > 0:
-		_play(debris_sound, debris_volume_db, 0.06)
+		if not heard:
+			_play(debris_sound, debris_volume_db, 0.06)
 		struck.emit(hits)
 	if hits > 0 and sway_deg > 0.0:
 		_sway_from(from)

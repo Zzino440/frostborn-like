@@ -170,6 +170,59 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
 autowrap_mode = 3
 max_lines_visible = 2
 
+[node name="Raven" type="HBoxContainer" parent="Panel/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Panel/Rows/Raven"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Panel/Rows/Raven"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -3
+
+[node name="Line" type="HBoxContainer" parent="Panel/Rows/Raven/Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Panel/Rows/Raven/Text/Line"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="Count" type="Label" parent="Panel/Rows/Raven/Text/Line"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+
+[node name="Hint" type="Label" parent="Panel/Rows/Raven/Text"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DimLabel"
+theme_override_constants/line_spacing = -3
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+autowrap_mode = 3
+max_lines_visible = 2
+
 [node name="King" type="HBoxContainer" parent="Panel/Rows"]
 unique_name_in_owner = true
 visible = false

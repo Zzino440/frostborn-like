@@ -11,3 +11,4 @@ text = "Cripte ripulite"
 icon = ExtResource("2")
 event = &"crypt"
 goals = Array[int]([2, 8, 20])
+gives = "Dalla seconda visita ogni terra ha la sua cripta"

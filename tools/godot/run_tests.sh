@@ -7,6 +7,8 @@
 #   GODOT="/percorso/Godot_console.exe" …    eseguibile (predefinito: `godot` nel PATH, poi quello di Windows in CLAUDE.md)
 #
 # Ogni prova è uno script `extends SceneTree` che esce con 0 se passa. I log restano nella cartella stampata alla fine.
+# Due copie del progetto (worktree) che le lanciano insieme scrivono nelle stesse cartelle user://test_*: una prova che legge un
+# salvataggio può fallire solo per questo. Rilanciala da sola prima di cercare un difetto.
 # Dopo aver aggiunto modelli, texture o classi serve prima un import: "$GODOT" --headless --path . --import
 set -u
 cd "$(dirname "$0")/../.." || exit 2

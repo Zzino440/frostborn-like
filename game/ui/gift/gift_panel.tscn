@@ -74,9 +74,11 @@ size_flags_vertical = 3
 theme_override_constants/separation = 18
 
 [node name="Note" type="Label" parent="Panel/Content/Body"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-text = "È caduto, e quello che lo teneva in piedi adesso cerca te. Una sola di queste forze resta, per sempre."
+text = "È caduto, e quello che lo teneva in piedi adesso cerca te."
+autowrap_mode = 3
 
 [node name="Cards" type="HBoxContainer" parent="Panel/Content/Body"]
 unique_name_in_owner = true

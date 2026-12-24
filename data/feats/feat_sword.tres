@@ -12,3 +12,4 @@ icon = ExtResource("2")
 event = &"felled"
 targets = Array[StringName]([&"sword"])
 goals = Array[int]([15, 60, 180])
+gives = "Le spade si consumano la metà"

@@ -828,7 +828,7 @@ func _on_king_fell() -> void:
 	if depths:
 		return
 	BarrowLog.close_door(data.place)
-	Progress.beat_king(place.king)
+	Progress.beat_king(place.king, trials.size())
 
 
 func _king_loot() -> Dictionary:

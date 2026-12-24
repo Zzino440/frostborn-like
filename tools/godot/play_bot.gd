@@ -523,7 +523,7 @@ func _nearest_of(nodes: Array) -> Node3D:
 ## Una forza per ogni re caduto.
 func _take_gifts() -> void:
 	while _progress.king_waiting() != &"":
-		var gifts: Array = _progress.gifts_of(_progress.king_waiting())
+		var gifts: Array = _progress.gifts_of(_progress.king_waiting()).filter(func(g: Resource) -> bool: return not _progress.has_gift(g.id))
 		var gift: Resource = gifts[_rng.randi() % gifts.size()]
 		_progress.take_gift(gift)
 		_mark("dono: %s" % gift.title)

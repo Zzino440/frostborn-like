@@ -1,6 +1,6 @@
 class_name KingCard
 extends PanelContainer
-## Un re dei tumuli nella linguetta «Forze dei re».
+## Un re dei tumuli nella linguetta «Forze dei re»: le sue tre forze, quelle prese accese, e cosa serve per la prossima.
 
 signal choose_pressed
 
@@ -16,7 +16,8 @@ var _barrow: PlaceData
 var _face := TextureRect.new()
 var _title := Label.new()
 var _text := Label.new()
-var _offers := VBoxContainer.new()     ## le forze fra cui si sceglie, col loro nome
+var _offers := VBoxContainer.new()     ## le sue forze: segno e nome; caduto lui, cosa fanno
+var _rows := {}                        ## GiftData → [segno, scritta]
 var _choose := Button.new()
 
 
@@ -64,8 +65,11 @@ func _init(king: StringName) -> void:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		offer.add_child(icon)
 		var title := Label.new()
-		title.text = gift.title
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		title.custom_minimum_size.x = 1.0
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		offer.add_child(title)
+		_rows[gift] = [icon, title]
 	_choose.text = "Scegli la sua forza"
 	_choose.theme_type_variation = &"AccentButton"
 	_choose.custom_minimum_size.y = 64.0
@@ -76,19 +80,24 @@ func _init(king: StringName) -> void:
 
 func refresh() -> void:
 	var beaten: bool = Progress.has_beaten(_king)
-	var gift: GiftData = Progress.gift_from(_king)
+	var taken: Array[GiftData] = Progress.gifts_from(_king)
 	var near: bool = Progress.kings.size() >= _barrow.kings_needed
-	_face.texture = gift.icon if gift else FACE
-	_face.self_modulate = RuneCell.ICE if gift else Color.WHITE if beaten else SHADOW
-	_offers.visible = near and not gift and _offers.get_child_count() > 0
-	_offers.modulate = Color.WHITE if beaten else DIM
-	_choose.visible = beaten and not gift and _offers.get_child_count() > 0
-	if gift:
-		_title.text = gift.title
-		_text.text = gift.text
-	elif beaten:
+	_face.texture = FACE
+	_face.self_modulate = Color.WHITE if beaten else SHADOW
+	_offers.visible = near and not _rows.is_empty()
+	_choose.visible = taken.size() < Progress.gifts_earned(_king)
+	for gift: GiftData in _rows:
+		var mine := gift in taken
+		_rows[gift][0].self_modulate = RuneCell.ICE if mine else Color.WHITE
+		_rows[gift][1].text = gift.text if beaten else gift.title
+		_rows[gift][0].get_parent().modulate = Color.WHITE if mine or _choose.visible else DIM
+	if beaten:
+		var needed: int = Progress.trials_for_next(_king)
 		_title.text = _name
-		_text.text = "È caduto. Una di queste è tua:" if _choose.visible else "Il nome che teneva adesso è tuo."
+		_text.text = "Il nome che teneva adesso è tuo." if _rows.is_empty() \
+				else "Una delle sue forze ti aspetta:" if _choose.visible \
+				else "Per un'altra delle sue forze deve cadere con %s bracieri accesi." % ["due", "tre"][needed - 2] if needed > 0 \
+				else "Tutte le sue forze sono tue."
 	elif near:
 		_title.text = _name
 		_text.text = _where()

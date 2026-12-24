@@ -72,7 +72,10 @@ func rules() -> Array[StringName]:
 	return RULES.slice(0, mini(depth / KING_EVERY, RULES.size()))
 
 
+## L'oro dell'impresa dei piani: si parte già con un aiuto.
 func bind(player: Node3D) -> void:
+	if Saga.feats.golden(&"feat_floors"):
+		taken.append(randi_range(0, HELPS.size() - 1))
 	player.stats.add_source(&"depths", _give)
 	_announce()
 
@@ -119,6 +122,8 @@ func _go_down(help: int) -> void:
 
 func _announce() -> void:
 	var lines: Array[String] = []
+	if depth == 1 and not taken.is_empty():
+		lines.append("Con te: %s" % HELPS[taken[0]][0])
 	if is_king_floor():
 		lines.append("Qualcuno ti aspetta in fondo")
 	for rule in rules():

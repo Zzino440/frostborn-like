@@ -328,6 +328,15 @@ func _depths(world: Node3D) -> void:
 	await process_frame
 	await process_frame
 	_check(is_equal_approx(_player.health.max_health, health), "  usciti, l'aiuto finisce")
+	var feats: Node = root.get_node("Saga").feats
+	feats._reached[&"feat_floors"] = 3
+	barrows.go_deeper = true
+	map = _make(world, "nameless", 3)
+	_check(map.depths.taken.size() == 1, "  con l'oro dei piani si parte già con un aiuto")
+	feats._reached.clear()
+	map.queue_free()
+	await process_frame
+	await process_frame
 	barrows._load({})
 
 

@@ -462,12 +462,37 @@ func _in_game() -> void:
 	await create_timer(0.5).timeout
 	_check(raven.state != Crow.State.PERCHED, "richieste lette: il corvo vola via")
 
+	# La richiesta che conta adesso sta nel segnalatore: quella del luogo, poi l'ultima che ha fatto un passo
+	var ravens: Node = _saga.ravens
+	ravens._load({"active": ["req_iron_ore", "req_wolves", "req_berries"]})
+	for key: StringName in [&"req_iron_ore", &"req_wolves", &"req_berries"]:
+		var asked: ObjectiveData = ravens._find(key)
+		ravens._base[key] = _saga.tally(asked.event, asked.target)
+	_saga.changed.emit()
+	await create_timer(0.3).timeout
+	_check(tracker.get_node("%Raven").visible and _title(tracker, "Raven") == "Ferro da beccare", "nel segnalatore una richiesta: «%s»" % _title(tracker, "Raven"))
+	_save.place = "res://data/places/place_pine_forest.tres"
+	_check(ravens.now().id == &"req_wolves", "nel bosco quella che si fa nel bosco")
+	_events.gathered.emit(load("res://data/items/resources/res_berry_base.tres"), 3)
+	await create_timer(0.3).timeout
+	_check(_title(tracker, "Raven") == "Bacche mature" and tracker.get_node("Panel/Rows/Raven/Text/Line/Count").text == "3/10", "raccolte tre bacche: mostra le bacche, 3/10")
+	_events.place_entered.emit(_catalog.place(&"place_pine_forest"))
+	_check(ravens.now().id == &"req_wolves", "in un luogo nuovo si riparte da quella del luogo")
+	_save.place = "res://data/places/place_base.tres"
+	var font: Font = tracker.get_node("Panel/Rows/Raven/Text/Line/Title").get_theme_font(&"font")
+	var long: Array = ravens.all().filter(func(o: ObjectiveData) -> bool:
+		return tracker._raven_hint(o).length() > tracker.HINT_MOST or font.get_string_size(o.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x > TITLE_MOST[int(o.quantity == 1)])
+	_check(long.is_empty(), "titoli e righe delle richieste ci stanno %s" % [long.map(func(o: ObjectiveData) -> String: return tracker._raven_hint(o))])
+	_saga.pin(load("res://data/recipes/recipe_tool_pickaxe_iron.tres"))
+	await create_timer(0.3).timeout
+	_check(tracker.get_node("Panel").get_global_rect().end.y < 420.0, "con tutte le righe resta sopra il joystick (%s)" % str(tracker.get_node("Panel").get_global_rect().end.y))
+
 	# A saga finita il segnalatore non resta vuoto: mostra una richiesta
 	var kept: Array = _saga.done.duplicate()
 	_saga.done.assign(_saga.objectives().map(func(o: Resource) -> StringName: return o.id))
 	_saga.changed.emit()
 	await create_timer(6.0).timeout
-	_check(_title(tracker, "Step") == _saga.ravens.requests()[0].title and tracker.visible, "saga finita: il segnalatore mostra «%s»" % _title(tracker, "Step"))
+	_check(_title(tracker, "Step") == _saga.ravens.now().title and not tracker.get_node("%Raven").visible, "saga finita: il segnalatore mostra «%s»" % _title(tracker, "Step"))
 	_saga.done.assign(kept)
 	_saga.changed.emit()
 

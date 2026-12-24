@@ -38,6 +38,7 @@ func _ready() -> void:
 			if icon and not icon.always:      # chi ci sta già sempre non dipende dalla runa
 				(_told if file.get_basename() in LAND_ICONS else _sought).append(icon)
 	Progress.changed.connect(_apply)
+	Saga.feats.changed.connect(_apply)
 	Progress.level_up.connect(func(_level: int) -> void: _heal_full.call_deferred())   # dopo che la vita massima è salita
 	GameEvents.gathered.connect(_on_gathered)
 	GameEvents.enemy_killed.connect(_on_enemy_killed)
@@ -55,7 +56,8 @@ func _apply() -> void:
 	for icon in _sought:
 		icon.always = Progress.has(&"rune_ansuz")
 	for icon in _told:
-		icon.always = _guided and Progress.has_step(&"freyr_land")
+		icon.always = (_guided and Progress.has_step(&"freyr_land")) \
+				or (icon == SealBearer.MAP_ICON and Saga.feats.golden(&"feat_seals"))
 
 
 ## Statistiche che valgono solo in certi momenti: le somma Progress.stat a ogni lettura.

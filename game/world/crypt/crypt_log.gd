@@ -32,12 +32,12 @@ static func _dress(props: ZoneProps, place: PlaceData) -> void:
 		props.landmarks = props.landmarks + ([load(ENTRANCE)] as Array[PackedScene])
 
 
-## La prima visita serve a imparare la terra; alla seconda c'è di sicuro, poi quasi due volte su tre.
+## La prima visita serve a imparare la terra; alla seconda c'è di sicuro, poi quasi due volte su tre (sempre, con l'oro delle cripte).
 static func hides_one(place: PlaceData) -> bool:
 	if place.kind == PlaceData.Kind.BARROW or place.difficulty == PlaceData.Difficulty.NONE:
 		return false
 	var visits := Saga.tally(&"place", place.id)
-	return always or visits == 1 or (visits > 1 and randf() < ODDS)
+	return always or visits == 1 or (visits > 1 and (Saga.feats.golden(&"feat_crypts") or randf() < ODDS))
 
 
 ## Chi c'è in fondo stavolta: uno mai visto; visti tutti, si ricomincia (ma non dall'ultimo).

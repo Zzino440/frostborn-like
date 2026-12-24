@@ -1,7 +1,7 @@
 extends Control
 ## Cosa fare adesso, a sinistra sotto la vita (docs/progression.md → «Sempre un obiettivo vicino, uno medio, uno lontano»):
-## il passo della saga col suo contatore e come si fa, quello che il giocatore ha segnato con cosa manca e dove si trova, il
-## prossimo re. Un tocco sulla prima riga lo riduce a quella sola (`Saga.tracker_open`, salvato). Il resto lascia passare i
+## il passo della saga col suo contatore e come si fa, quello che il giocatore ha segnato con cosa manca e dove si trova, la
+## richiesta dei corvi che conta adesso (`Ravens.now`), il prossimo re. Un tocco sulla prima riga lo riduce a quella sola (`Saga.tracker_open`, salvato). Il resto lascia passare i
 ## tocchi: sotto c'è il joystick. Un contatore che sale sobbalza; un passo finito lampeggia col segno di fatto ed esce.
 
 const DONE_ICON := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
@@ -18,7 +18,7 @@ var _dirty := false
 var _counts := {}                               ## riga → ultimo conto mostrato, per far sobbalzare solo quello che cambia
 var _tweens := {}
 
-@onready var _rows: Array[Control] = [%Step, %Pinned, %King]
+@onready var _rows: Array[Control] = [%Step, %Pinned, %Raven, %King]
 
 
 ## Lo chiama l'HUD una volta, col PG.
@@ -55,23 +55,22 @@ func _refresh() -> void:
 	if not _saluting:
 		_show_step(Saga.current())
 	_show_pinned()
+	_show_raven()
 	_show_king()
 	%Arrow.rotation = PI / 2.0 if Saga.tracker_open else 0.0
 	visible = _rows.any(func(row: Control) -> bool: return row.visible)
 	%Panel.reset_size.call_deferred()
 
 
-## Il passo della saga; a storia finita, la prima richiesta dei corvi: c'è sempre qualcosa da fare.
+## Il passo della saga; a storia finita, la richiesta dei corvi: c'è sempre qualcosa da fare.
 func _show_step(objective: ObjectiveData) -> void:
-	var shown := objective
-	if not objective and not Saga.ravens.active.is_empty():
-		shown = Saga.ravens.requests()[0]
+	var shown := objective if objective else Saga.ravens.now()
 	%Step.visible = shown != null
 	if not shown:
 		return
 	var count: int = Saga.count(shown) if objective else Saga.ravens.count(shown)
 	_fill(%Step, Saga.icon_of(shown), shown.title, "%d/%d" % [count, shown.quantity] if shown.quantity > 1 else "",
-			(Saga.hint(shown) if objective else shown.text) if Saga.tracker_open else "", shown.id)
+			(Saga.hint(shown) if objective else _raven_hint(shown)) if Saga.tracker_open else "", shown.id)
 
 
 func _show_pinned() -> void:
@@ -85,6 +84,23 @@ func _show_pinned() -> void:
 				"%s · %s" % [missing.display_name, state.hint] if state.hint else missing.display_name, Saga.pinned.resource_path)
 	else:
 		_fill(%Pinned, state.icon, state.title, "", state.hint, Saga.pinned.resource_path)
+
+
+## La richiesta dei corvi, finché la prima riga è della saga.
+func _show_raven() -> void:
+	var request: ObjectiveData = Saga.ravens.now() if Saga.tracker_open and Saga.current() else null
+	%Raven.visible = request != null
+	if request:
+		_fill(%Raven, Ravens.ICON, request.title, "%d/%d" % [Saga.ravens.count(request), request.quantity] if request.quantity > 1 else "",
+				_raven_hint(request), request.id)
+
+
+## Cosa chiede e, se si fa altrove e non lo dice già lei, in quale terra: «Due orsi. Le pellicce tienile · Bosco cupo».
+func _raven_hint(request: ObjectiveData) -> String:
+	var place := Catalog.place(request.place)
+	if not place or place.title in request.text or SaveGame.place.get_file().get_basename() == request.place:
+		return request.text
+	return "%s · %s" % [request.text.trim_suffix("."), place.title]
 
 
 ## Il re compare quando la sua porta comincia a contare: dal secondo atto, o al primo sigillo.

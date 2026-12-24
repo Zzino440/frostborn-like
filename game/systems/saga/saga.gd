@@ -381,34 +381,37 @@ func pin(thing: Resource) -> void:
 	changed.emit()
 
 
-## Cosa manca a quello che si è segnato, contando zaino e bauli della base:
-## {title, icon, item (il primo che manca, null = c'è tutto), have, need, hint}; {} = niente di segnato.
+## Cosa manca a quello che si è segnato (`state_of`); {} = niente di segnato.
 func pin_state() -> Dictionary:
-	if not pinned:
-		return {}
+	return state_of(pinned) if pinned else {}
+
+
+## Cosa manca a una ricetta, un pezzo o un gradino del focolare, contando zaino e bauli della base:
+## {title, icon, item (il primo che manca, null = c'è tutto), have, need, hint}.
+func state_of(thing: Resource) -> Dictionary:
 	var out := {title = "", icon = null, item = null, have = 0, need = 0, hint = ""}
 	var cost: Dictionary[ItemData, int]
 	var ready := "C'è tutto"
-	if pinned is RecipeData:
-		cost = pinned.ingredients
-		out.title = pinned.result.display_name
-		out.icon = pinned.result.icon
-		var station := Catalog.station(pinned.station)
-		ready = "C'è tutto: %s" % (station.display_name if pinned.queued and station else "aprila nel Crafting")
-		if pinned.level > Progress.level:
-			ready = "C'è tutto: si apre al livello %d" % pinned.level
-	elif pinned is BuildPieceData:
-		cost = pinned.cost
-		out.title = pinned.display_name
-		out.icon = pinned.icon
+	if thing is RecipeData:
+		cost = thing.ingredients
+		out.title = thing.result.display_name
+		out.icon = thing.result.icon
+		var station := Catalog.station(thing.station)
+		ready = "C'è tutto: %s" % (station.display_name if thing.queued and station else "aprila nel Crafting")
+		if thing.level > Progress.level:
+			ready = "C'è tutto: si apre al livello %d" % thing.level
+	elif thing is BuildPieceData:
+		cost = thing.cost
+		out.title = thing.display_name
+		out.icon = thing.icon
 		ready = "C'è tutto: apri Costruisci"
-	elif pinned is HearthLevelData:
-		cost = pinned.cost
-		out.title = pinned.title
+	elif thing is HearthLevelData:
+		cost = thing.cost
+		out.title = thing.title
 		out.icon = ICONS.hearth
 		ready = "C'è tutto: torna al focolare"
-		if pinned.king != &"" and not Progress.has_beaten(pinned.king):
-			ready = "Prima deve cadere %s" % king_name(pinned.king)
+		if thing.king != &"" and not Progress.has_beaten(thing.king):
+			ready = "Prima deve cadere %s" % king_name(thing.king)
 	var stock := _stock()
 	for item in cost:
 		var have := int(stock.get(item.resource_path, 0))
@@ -417,6 +420,23 @@ func pin_state() -> Dictionary:
 			return out
 	out.hint = ready
 	return out
+
+
+## Fra `things` (come per `pin`) quella a cui manca meno: la media di quanta parte c'è di ogni materiale. Quelle a cui non manca
+## niente e quelle di cui non c'è ancora niente non contano (null = nessuna).
+func nearest(things: Array[Resource]) -> Resource:
+	var stock := _stock()
+	var best: Resource = null
+	var most := 0.0
+	for thing in things:
+		var cost: Dictionary = thing.ingredients if thing is RecipeData else thing.cost
+		var there := 0.0                         # materiali che ci sono, contando le parti
+		for item: ItemData in cost:
+			there += minf(float(stock.get(item.resource_path, 0)) / cost[item], 1.0)
+		if there < cost.size() and there / cost.size() > most:
+			best = thing
+			most = there / cost.size()
+	return best
 
 
 ## Il materiale grezzo da andare a prendere per quello che si è segnato: quello che manca se una terra lo dà, altrimenti ciò che
@@ -581,9 +601,16 @@ func next_stone(place: StringName) -> StoneData:
 
 ## C'è una pietra non letta in una terra dove si può andare (richieste dei corvi).
 func has_stones_left() -> bool:
-	return _stones.any(func(stone: StoneData) -> bool:
+	return place_with_stone() != null
+
+
+## La prima terra dove si può andare che ha ancora una pietra non letta (null = nessuna).
+func place_with_stone() -> PlaceData:
+	for stone in _stones:
 		var place := Catalog.place(stone.place)
-		return not stone.id in stones and stone.place != HOME and place != null and Progress.is_open(place))
+		if not stone.id in stones and stone.place != HOME and place != null and Progress.is_open(place):
+			return place
+	return null
 
 
 ## Il giocatore l'ha letta: la prima volta vale Fama e resta nel pannello Saga.

@@ -1,11 +1,11 @@
 class_name FeatCard
 extends PanelContainer
-## Un'impresa nella lista: segno del metallo già preso, cosa si conta, a che punto è, i tre gradini e il premio del prossimo.
+## Un'impresa nella lista: segno del metallo già preso, cosa si conta, a che punto è, i tre gradini, il premio del prossimo e quello
+## che lascia l'oro (preso l'oro, resta scritto quello che vale).
 
 const METALS: Array[Color] = [Color("c98a55"), Color("d3dde3"), Color("f2c75e")]   ## bronzo, argento, oro
 const NONE := Color(1.0, 1.0, 1.0, 0.45)
 const ICON_SIDE := 56.0
-const PRIZE_SIDE := 26.0
 
 
 ## I tre gradini, come tre borchie: piene quelle prese.
@@ -58,7 +58,8 @@ func _init(feat: FeatData) -> void:
 	middle.add_child(_label(str(feats.count(feat)) if over else "%d / %d" % [mini(feats.count(feat), feats.goal(feat)), feats.goal(feat)],
 			&"DimLabel" if over else &"AccentLabel", false))
 	if over:
-		words.modulate.a = 0.85
+		if feat.gives:
+			words.add_child(_prize(feat.gives))
 		return
 	var last := HBoxContainer.new()
 	last.add_theme_constant_override(&"separation", 10)
@@ -72,12 +73,14 @@ func _init(feat: FeatData) -> void:
 	bar.max_value = feats.goal(feat)
 	bar.value = feats.count(feat)
 	last.add_child(bar)
-	var gold := taken == feat.goals.size() - 1
-	if gold and feat.rune:
-		last.add_child(_label("una runa", &"SectionLabel", false))
-	elif gold and feat.trophy:
-		last.add_child(_picture(feat.trophy.icon, PRIZE_SIDE))
 	last.add_child(_label("+%d Fama" % Feats.FAME[taken], &"SectionLabel", false))
+	words.add_child(_prize("Oro · %s" % feat.prize()))
+
+
+func _prize(text: String) -> Label:
+	var label := _label(text, &"DimLabel", true)
+	label.add_theme_color_override(&"font_color", METALS[-1])
+	return label
 
 
 func _label(text: String, variation: StringName, wide: bool) -> Label:

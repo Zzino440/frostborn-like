@@ -11,3 +11,4 @@ text = "Assalti respinti"
 icon = ExtResource("2")
 event = &"raid"
 goals = Array[int]([1, 4, 10])
+gives = "In un assalto le armi non si consumano"

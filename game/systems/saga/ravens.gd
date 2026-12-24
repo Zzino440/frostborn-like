@@ -22,6 +22,8 @@ var served_count := 0
 var _base := {}                                 ## id → conto della Saga quando è arrivata
 var _past: Array[StringName] = []               ## già fatte o cambiate, dalla più vecchia: si ripropongono per ultime
 var _all: Array[ObjectiveData] = []
+var _counted := {}                              ## id → conto all'ultima occhiata
+var _moved: StringName                          ## l'ultima che ha fatto un passo avanti, in questo luogo
 
 
 func _ready() -> void:
@@ -37,6 +39,7 @@ func _ready() -> void:
 		changed.emit())
 	Saga.changed.connect(_check, CONNECT_DEFERRED)
 	GameEvents.place_entered.connect(func(place: PlaceData) -> void:
+		_moved = &""
 		if place.id != Saga.HOME or not is_open():
 			return
 		if active.is_empty() and _past.is_empty():   # partita di prima dei corvi: il focolare era già alto
@@ -62,6 +65,45 @@ func requests() -> Array[ObjectiveData]:
 
 func count(request: ObjectiveData) -> int:
 	return clampi(Saga.tally(request.event, request.target) - int(_base.get(request.id, 0)), 0, request.quantity)
+
+
+## Quella da tenere sott'occhio adesso (segnalatore dell'HUD): l'ultima che ha fatto un passo avanti, altrimenti una che si fa in
+## questo luogo, altrimenti la più vicina a finire. null = nessuna.
+func now() -> ObjectiveData:
+	var here := StringName(SaveGame.place.get_file().get_basename())
+	var best: ObjectiveData = null
+	var most := -1.0
+	for request in requests():
+		var rank := float(count(request)) / request.quantity + (4.0 if request.id == _moved else 2.0 if request.place == here else 0.0)
+		if rank > most:
+			best = request
+			most = rank
+	return best
+
+
+## Le richieste per cui vale la pena andare in un luogo (mappa del mondo): id del luogo → richieste. `places`: i luoghi veri, con
+## le risorse. Quello che si crea si fa a casa e non è in nessuna terra.
+func by_place(places: Array[PlaceData]) -> Dictionary:
+	var out := {}
+	for request in requests():
+		for id in _lands_of(request, places):
+			out.get_or_add(id, []).append(request)
+	return out
+
+
+## La terra scritta nella richiesta; altrimenti dove si trova la cosa chiesta, o la terra più facile con una pietra non letta.
+func _lands_of(request: ObjectiveData, places: Array[PlaceData]) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if request.place != &"":
+		out.append(request.place)
+	elif request.event in [&"gathered", &"looted"]:
+		for place in Saga.places_for(Catalog.item(request.target), places):
+			out.append(place.id)
+	elif request.event == &"stone":
+		var land := Saga.place_with_stone()
+		if land:
+			out.append(land.id)
+	return out
 
 
 ## Porta fino a `most` richieste nuove, finché ce ne sono tre.
@@ -143,7 +185,11 @@ func _pick() -> ObjectiveData:
 
 func _check() -> void:
 	for request in requests():
-		if count(request) < request.quantity:
+		var counted := count(request)
+		if counted > int(_counted.get(request.id, 0)):
+			_moved = request.id
+		_counted[request.id] = counted
+		if counted < request.quantity:
 			continue
 		_forget(request)
 		served_count += 1
@@ -159,6 +205,7 @@ func _check() -> void:
 func _forget(request: ObjectiveData) -> void:
 	active.erase(request.id)
 	_base.erase(request.id)
+	_counted.erase(request.id)
 	_past.erase(request.id)
 	_past.append(request.id)
 
@@ -177,6 +224,7 @@ func _save() -> Dictionary:
 func _load(saved: Dictionary) -> void:
 	active.clear()
 	_base = {}
+	_counted = {}
 	_past.clear()
 	var saved_active: Variant = saved.get("active")
 	var saved_base: Variant = saved.get("base")

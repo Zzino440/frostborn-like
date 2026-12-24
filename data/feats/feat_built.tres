@@ -11,3 +11,4 @@ text = "Pezzi della casa posati"
 icon = ExtResource("2")
 event = &"built"
 goals = Array[int]([12, 50, 140])
+gives = "Un baule in più nella base"

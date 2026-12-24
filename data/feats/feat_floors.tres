@@ -11,3 +11,4 @@ text = "Piano più profondo del tumulo senza fondo"
 icon = ExtResource("2")
 event = &"floor"
 goals = Array[int]([3, 7, 15])
+gives = "Nel tumulo senza fondo parti con un aiuto"

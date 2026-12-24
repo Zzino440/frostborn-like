@@ -11,3 +11,4 @@ text = "Urli lanciati"
 icon = ExtResource("2")
 event = &"sung"
 goals = Array[int]([15, 80, 250])
+gives = "Ogni quinto urlo torna subito"

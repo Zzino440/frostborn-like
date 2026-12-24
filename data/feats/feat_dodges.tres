@@ -11,3 +11,4 @@ text = "Colpi schivati all'ultimo"
 icon = ExtResource("2")
 event = &"dodged"
 goals = Array[int]([10, 60, 200])
+gives = "Ogni colpo schivato ridà 4 di vita"

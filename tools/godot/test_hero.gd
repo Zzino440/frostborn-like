@@ -225,8 +225,43 @@ func _king() -> void:
 	_check(_progress.gifts == ([&"gift_hunter_2"] as Array[StringName]) and not panel.visible, "presa la seconda, il pannello si chiude")
 	_check(is_equal_approx(_player.stats.value(5), 0.05), "e vale: +5% di passo")
 	_progress.take_gift(_progress.gifts_of(&"enemy_king_hunter")[0])
-	_check(_progress.gifts.size() == 1, "una forza sola per re")
+	_check(_progress.gifts.size() == 1, "una forza sola finché non cade di nuovo")
+	await _king_again(panel)
 	_player.health.invulnerable = false
+
+
+## Le altre due forze: due bracieri, poi tre; meno non basta, e il conto resta nel salvataggio.
+func _king_again(panel: Node) -> void:
+	var king := &"enemy_king_hunter"
+	var card: Node = _panel.get_node("%Gifts")._cards[0]
+	_check(_progress.trials_for_next(king) == 2, "per la seconda servono due bracieri")
+	_progress.beat_king(king, 1)
+	_check(_progress.king_waiting() == &"", "con uno solo niente")
+	_progress.beat_king(king, 2)
+	_check(_progress.king_waiting() == king and _progress.kings.size() == 1, "con due un'altra forza, e il re conta una volta sola")
+	await _wait(4.0)
+	_check(panel.visible and panel._cards.size() == 2, "il pannello si riapre con le due che restano (%d)" % panel._cards.size())
+	panel._cards[0].pressed.emit()
+	panel.get_node("%Take").pressed.emit()
+	await process_frame
+	_check(_progress.gifts.size() == 2 and not panel.visible, "presa anche quella")
+	_progress.beat_king(king, 2)
+	_check(_progress.king_waiting() == &"" and _progress.trials_for_next(king) == 3, "due bracieri ancora non bastano più: ne servono tre")
+	card.refresh()
+	_check(card._text.text.contains("tre bracieri") and not card._choose.visible, "lo dice il riquadro del re: %s" % card._text.text)
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(_progress._save()))
+	_progress._load(kept)
+	_check(_progress.gifts_earned(king) == 2, "riletto dal salvataggio resta così")
+	_progress.beat_king(king, 3)
+	_hud.open_panel(&"GiftPanel")
+	await process_frame
+	_check(panel._cards.size() == 1 and not panel.get_node("%Take").disabled, "l'ultima è già scelta")
+	panel.get_node("%Take").pressed.emit()
+	await process_frame
+	_check(_progress.gifts.size() == 3 and _progress.trials_for_next(king) == 0, "con tre bracieri le ha cedute tutte")
+	_progress._load({"level": 8, "kings": ["enemy_king_smith"]})
+	_progress.beat_king(&"enemy_king_smith", 3)
+	_check(_progress.gifts_earned(&"enemy_king_smith") == 3, "tre bracieri subito valgono anche per i due")
 
 
 func _wait(seconds: float) -> void:

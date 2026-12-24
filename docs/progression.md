@@ -144,7 +144,29 @@ Tre passi per famiglia, a 3, 5 e 8 rune (`data/ways/`, `Progress.has_step`). Mes
 
 ## Imprese
 
-Venti liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre gradini: bronzo, argento e oro danno 60, 150 e 400 di Fama; tre ori danno anche una runa. Contano dall'inizio della partita, non scadono, e quelle non cominciate non si vedono: si scoprono facendole. Niente liste giornaliere. Prova: `test_feats.gd`.
+Venti liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre gradini: bronzo, argento e oro danno 60, 150 e 400 di Fama. Contano dall'inizio della partita, non scadono, e quelle non cominciate non si vedono: si scoprono facendole. Niente liste giornaliere. Prova: `test_feats.gd`.
+
+**Manca poco** (2026-12-24): quando al gradino dopo manca un decimo, un avviso piccolo lo dice, una volta per gradino («Manca poco all'argento», «Spaccalegna · 271/300»). Aprendo una partita, di quello che era già vicino non si dice niente.
+
+**L'oro lascia sempre qualcosa** (2026-12-24, scelte di Claude da confermare giocando): una runa, un trofeo o una regola che cambia, mai un «+1%». Si legge sulla scheda dell'impresa dal primo gradino («Oro · …») e resta scritto quando è preso. Dati: `FeatData.gives` (solo il testo); chi lo fa valere chiede `Saga.feats.golden(id)`.
+
+| Impresa | Oro a | Lascia |
+|---|---|---|
+| Di nuovo sottoterra · Corone per terra · Quello che scriveva Ásta | 180 morti · 10 re · 14 pietre | una runa ciascuna |
+| Branco dopo branco | 120 lupi | il trofeo del lupo |
+| Spaccalegna · Le vene della terra | 1000 di legno · 400 di minerale | colpo pieno uno ogni 4–8 invece di 14–26 ([balance.md](balance.md) → «Attrezzi») |
+| Filo dritto · Mano pesante · Punta ferma | 180 nemici con quell'arma | spade, asce da guerra o lance si consumano la metà |
+| Il fuoco non si spegne | 10 assalti | in un assalto le armi non si consumano |
+| Un soffio | 200 schivate | ogni colpo schivato ridà 4 di vita |
+| La voce | 250 urli | ogni quinto urlo torna subito |
+| Il paiolo sul fuoco | 80 piatti | i piatti durano il doppio |
+| Un'altra alba | 100 giorni | «Riposato» dura 5 minuti in più |
+| Quattro mura | 140 pezzi | un baule in più nella base |
+| Mani che sanno | 250 oggetti | quello che si fa a mano è pronto in metà tempo |
+| Fin dove si arriva | 10 luoghi | sulla mappa del mondo si viaggia in metà tempo |
+| Dove finiscono i gradini | 20 cripte | dalla seconda visita ogni terra ha la sua cripta |
+| A chi li porta | 25 sigilli | chi porta il sigillo è sempre sulla minimappa |
+| Più giù | piano 15 | nel tumulo senza fondo si parte con un aiuto |
 
 ## Urli: la voce che si impara
 
@@ -167,12 +189,15 @@ I danni crescono del 25% per ogni re abbattuto, così non invecchiano.
 
 ## Sempre un obiettivo vicino, uno medio, uno lontano
 
-Tre righe a sinistra, riducibili:
+Quattro righe a sinistra, riducibili:
 1. **Saga** — il passo adesso, col contatore («Assi 3/6»). Un obiettivo già fatto si chiude da solo.
 2. **Segnato da te** — «Segna» su una ricetta, un pezzo o un gradino: il gioco conta zaino e bauli e dice cosa manca e **dove si trova** («Minerale 4/10 · Pietraia»).
-3. **Il re** — «Tumulo del Cacciatore: sigilli 2/3», poi «ti aspetta».
+3. **La richiesta dei corvi** (dal 2026-12-24) — una sola delle tre, col conto e la terra dove si fa: l'ultima che ha fatto un passo avanti, poi una che si fa dove si è, poi la più vicina a finire (`Ravens.now`). A saga finita prende la prima riga.
+4. **Il re** — «Tumulo del Cacciatore: sigilli 2/3», poi «ti aspetta».
 
-**Richieste dei corvi** (dal gradino 2): tre alla volta (raccogli, abbatti, crea, scopri) da 5–15 min; se ne cambia una a uscita, non scadono, nessun tetto. Pagano fama e materiali utili al passo dopo.
+**Richieste dei corvi** (dal gradino 2): tre alla volta (raccogli, abbatti, crea, scopri) da 5–15 min; se ne cambia una a uscita, non scadono, nessun tetto. Pagano fama e materiali utili al passo dopo. Dal 2026-12-24 si vedono anche mentre si sceglie dove andare: sulla mappa del mondo il corvo col numero sta sul segnalino delle terre dove se ne fanno, e scheda e modale le elencano (`Ravens.by_place`).
+
+**Tornando a casa** la scheda del ritorno chiude con quello a cui manca meno e dove si prende («Lancia: ti manca / Legno ×1 · Pini»); un tocco lo segna ([ui.md](ui.md) → «Scheda del ritorno»).
 
 ## La storia
 

@@ -46,7 +46,7 @@ Morire dentro: si torna a casa, la porta resta aperta (niente sigillo nuovo). Ch
 
 ## I re
 
-| Re | Tumulo | Cosa insegna la battaglia | La sua forza (una fra tre, per sempre) |
+| Re | Tumulo | Cosa insegna la battaglia | Le sue forze (una cadendo, le altre coi bracieri) |
 |---|---|---|---|
 | **Vemund il Cacciatore** | verde | schivare una carica in linea; chiama due cani | più danno al primo colpo · passo più svelto · un pezzo in più da ogni bestia |
 | **Ketill il Fabbro** | arancione | uscire dai cerchi: martello che scoppia, braci che restano a terra | armi che durano di più · più danno con ogni arma · stazioni più svelte |
@@ -60,6 +60,7 @@ Regola: ogni attacco pericoloso si annuncia a terra (cerchio, linea, cono) almen
 - Ogni stanza ha al massimo un contenitore; lo scrigno del re dà sempre **argento del tumulo** e materiali dell'anello dopo.
 - Pezzo raro del re (arma o vestito col suo nome): garantito entro la quinta volta, la probabilità sale a ogni giro a vuoto. Si decide quando il re cade: entrare e morire non fa avanzare né perdere la garanzia.
 - **Prove**: battuto il re, davanti alla porta si accendono da zero a tre bracieri fra quattro: *Sangue* (nemici +40%), *Ritorno* (chi cade si rialza una volta con metà vita), *Digiuno* (cibo, bende e unguenti non curano), *Buio* (torce a meno di metà). Ognuno dà +35% di argento. Valgono per una discesa sola, mai un obbligo.
+- **Le altre forze del re** (2026-12-24, di Claude, da confermare; prima se ne prendeva una sola per sempre): battuto di nuovo con due bracieri accesi ne cede una seconda, con tre l'ultima (tre subito valgono per tutte e due). Lo dicono la porta, prima di entrare, e il suo riquadro in Eroe → «Forze dei re». Così ridiscendere ha uno scopo oltre all'argento, e la prima scelta resta quella che si usa per ore. Non vale nel tumulo senza fondo. Codice: `Progress.GIFT_TRIALS`, `beat_king(re, bracieri)`; i tetti delle statistiche contano tutti i doni (`test_runes.gd`).
 
 ## Il tumulo senza fondo
 
@@ -209,4 +210,4 @@ Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto 
 ## Da decidere con l'utente
 
 - Aspetto delle stanze (kit fatto in autonomia, da approvare) e musica del tumulo (manca: serve un brano; per ora letto cupo, gocce e braci).
-- Oggetti unici dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`). Per ora il Cacciatore dà la spada d'acciaio e il Fabbro l'ascia da guerra; il Gelido e il Senza Nome aspettano le loro armi.
+- Oggetti unici dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`). Per ora il Cacciatore dà la spada d'acciaio e il Fabbro l'ascia da guerra; il Gelido e il Senza Nome aspettano le loro armi. Proposta (2026-12-24): ogni arma di re con un effetto solo suo, da fare insieme ai modelli.

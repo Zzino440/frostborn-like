@@ -11,6 +11,7 @@ signal raised(level: int)      ## salito di un gradino (1 = acceso la prima volt
 
 const DIR := "res://data/hearth/"
 const PIECES := "res://data/build/"
+const REST_GOLD := 5           ## minuti in più con l'oro dei giorni passati fuori
 const FIRST_CHESTS := 4        ## bauli prima che i gradini ne diano altri
 const ANNOUNCE_AFTER := 1.5    ## dalla fiammata alla scritta grande col nome del gradino (s)
 const RESTED := &"rested"      ## id dell'effetto «Riposato» (PlayerStats)
@@ -147,7 +148,7 @@ func comfort() -> int:
 
 
 func rest_minutes() -> int:
-	return mini(REST_MINUTES + comfort(), REST_MOST)
+	return mini(REST_MINUTES + comfort(), REST_MOST) + (REST_GOLD if Saga.feats.golden(&"feat_days") else 0)
 
 
 ## Cosa aggiungerebbe comodità, da quello che si può già avere: i primi `most` pezzi che mancano.
@@ -202,7 +203,7 @@ func rest_text() -> String:
 
 
 func max_chests() -> int:
-	var most := FIRST_CHESTS
+	var most := FIRST_CHESTS + int(Saga.feats.golden(&"feat_built"))
 	for entry in _levels:
 		if entry.level <= level:
 			most += entry.chests

@@ -5,6 +5,8 @@ extends VBoxContainer
 
 signal deeper_requested
 
+var _king: StringName
+
 @onready var _seals: Label = %SealsText
 @onready var _note: Label = %SealsNote
 @onready var _trials: VBoxContainer = %Trials
@@ -50,6 +52,7 @@ func show_place(place: PlaceData, enter: Button) -> void:
 	BarrowTrials.lit.clear()
 	if not visible:
 		return
+	_king = place.king
 	var beaten := Progress.has_beaten(place.king)
 	var open := BarrowLog.is_open(place)
 	var can := ready_to_open(place)
@@ -71,5 +74,8 @@ func _show_rules() -> void:
 	var lines: Array[String] = []
 	for id in BarrowTrials.lit:
 		lines.append(BarrowTrials.ALL[id][1])
+	var needed: int = Progress.trials_for_next(_king)     # con tanti bracieri il re cede un'altra delle sue forze
 	_rules.text = "Fino a tre bracieri: ognuno una regola in più e più argento." if lines.is_empty() \
 			else "%s.\nArgento +%d%%" % [". ".join(lines), roundi((BarrowTrials.silver_factor() - 1.0) * 100.0)]
+	if needed > 0:
+		_rules.text += " · un'altra forza del re" if lines.size() >= needed else "\nCon %s il re ti lascia un'altra forza." % ["due", "tre"][needed - 2]

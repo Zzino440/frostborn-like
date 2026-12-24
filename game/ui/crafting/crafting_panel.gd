@@ -401,12 +401,17 @@ func _change_amount(by: int) -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	_progress.value = _elapsed / _crafting.craft_time
+	_progress.value = _elapsed / _time_of(_crafting)
 	_next_beat -= delta
 	if _next_beat <= 0.0:
 		_work_beat()
-	if _elapsed >= _crafting.craft_time:
+	if _elapsed >= _time_of(_crafting):
 		_finish()
+
+
+## Con l'oro degli oggetti creati ci vuole la metà.
+func _time_of(recipe: RecipeData) -> float:
+	return recipe.craft_time * (0.5 if Saga.feats.golden(&"feat_made") else 1.0)
 
 
 func _work_beat() -> void:

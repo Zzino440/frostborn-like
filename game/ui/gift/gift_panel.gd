@@ -1,13 +1,15 @@
 extends ScreenPanel
-## La forza di un re abbattuto (docs/progression.md → «I re»): tre riquadri, se ne tocca uno e si conferma col pulsante
-## sotto; resta per sempre. Si apre da solo poco dopo la caduta del re, quando intorno è tornata la calma; chiuso senza
-## scegliere, la scelta aspetta nella schermata Eroe → «Forze dei re».
+## La forza di un re abbattuto (docs/dungeon.md → «Prove»): un riquadro per ogni forza che ha ancora, se ne tocca uno e si
+## conferma col pulsante sotto; resta per sempre. Si apre da solo poco dopo la caduta del re, quando intorno è tornata la calma;
+## chiuso senza scegliere, la scelta aspetta nella schermata Eroe → «Forze dei re».
 
 const DELAY := 3.0                     ## secondi dalla caduta del re
 const LOOK_EVERY := 0.5
+const FIRST := "È caduto, e quello che lo teneva in piedi adesso cerca te. Scegline una: per averne un'altra dovrà cadere di nuovo, coi bracieri accesi."
+const MORE := "È caduto di nuovo, col tumulo contro di te. Un'altra delle sue forze è tua."
 const NEAR := 16.0                     ## metri entro cui un nemico che ha visto il PG fa aspettare
 
-var _king: StringName
+var _offered: Array[GiftData] = []
 var _cards: Array[GiftCard] = []
 var _picked: GiftData
 var _look := Timer.new()
@@ -23,10 +25,9 @@ func _ready() -> void:
 
 
 func _bound() -> void:
-	Progress.king_beaten.connect(func(king: StringName) -> void:
-		if not Progress.gifts_of(king).is_empty():
-			_since = 0.0
-			_look.start())
+	Progress.gift_earned.connect(func(_king_id: StringName) -> void:
+		_since = 0.0
+		_look.start())
 
 
 func _open_when_calm() -> void:
@@ -58,11 +59,13 @@ func _refresh() -> void:
 	if king == &"":
 		hide()
 		return
-	if king != _king:
-		_king = king
-		_picked = null
+	var offered: Array[GiftData] = Progress.gifts_of(king).filter(func(gift: GiftData) -> bool: return not Progress.has_gift(gift.id))
+	if offered != _offered:
+		_offered = offered
+		_picked = offered[0] if offered.size() == 1 else null
 		_build()
 	%Title.text = "La forza di %s" % (load("res://data/enemies/%s.tres" % king) as EnemyData).display_name
+	%Note.text = FIRST if Progress.gifts_from(king).is_empty() else MORE
 	for card in _cards:
 		card.show_picked(card.gift == _picked)
 	%Take.disabled = _picked == null
@@ -73,7 +76,7 @@ func _build() -> void:
 	for card in _cards:
 		card.queue_free()
 	_cards.clear()
-	for gift: GiftData in Progress.gifts_of(_king):
+	for gift in _offered:
 		var card := GiftCard.new(gift)
 		card.pressed.connect(func() -> void:
 			_picked = gift

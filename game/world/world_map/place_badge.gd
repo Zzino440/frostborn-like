@@ -5,6 +5,7 @@ extends Control
 ## re tiene ancora (Progress.is_open) e «In arrivo» per quelli non ancora costruiti. Sta nella UI: world_map.gd lo mette ogni frame sopra il luogo, sempre della stessa misura.
 ## Dove è rimasto un sacco del PG (DeathSacks) c'è il suo tondino azzurro appeso al medaglione.
 ## Dove si trova quello che manca (Saga.places_to_mark) c'è un segno azzurro pieno dall'altra parte (`mark_wanted`).
+## Dove si fanno le richieste dei corvi c'è il corvo con quante sono, a destra sopra la targa (`mark_ravens`).
 ## Stati: normale, spento (In arrivo), selezionato (alone crema), «sei qui» (medaglione più grande con l'elmo).
 
 const ICONS := [preload("res://assets/ui/map/map_house.svg"), preload("res://assets/ui/map/map_tree.svg"),
@@ -161,6 +162,44 @@ func mark_wanted() -> void:
 	dot.position = Vector2(8, 8)
 	dot.size = Vector2(8, 8)
 	mark.add_child(dot)
+	_medal.add_child(mark)
+
+
+## Il corvo e quante delle sue richieste si fanno qui.
+func mark_ravens(count: int) -> void:
+	var mark := PanelContainer.new()
+	mark.name = "Ravens"
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.063, 0.082, 0.102, 0.95)
+	style.set_border_width_all(2)
+	style.border_color = CREAM
+	style.set_corner_radius_all(13)
+	style.content_margin_left = 6.0
+	style.content_margin_right = 8.0
+	mark.add_theme_stylebox_override(&"panel", style)
+	mark.mouse_filter = MOUSE_FILTER_IGNORE
+	mark.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
+	mark.grow_horizontal = GROW_DIRECTION_END
+	mark.offset_left = -10.0
+	mark.offset_top = -36.0
+	mark.offset_bottom = -10.0
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 4)
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	var icon := TextureRect.new()
+	icon.texture = Ravens.ICON
+	icon.custom_minimum_size = Vector2(20, 20)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	var label := Label.new()
+	label.theme_type_variation = &"NameLabel"
+	label.add_theme_font_size_override(&"font_size", 19)
+	label.text = str(count)
+	label.mouse_filter = MOUSE_FILTER_IGNORE
+	row.add_child(label)
+	mark.add_child(row)
 	_medal.add_child(mark)
 
 

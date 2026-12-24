@@ -1,6 +1,7 @@
 class_name GiftData
 extends Resource
-## La forza di un re dei tumuli: abbattuto lui se ne sceglie una fra le sue, resta per sempre (docs/progression.md → «I re»).
+## La forza di un re dei tumuli: abbattuto lui se ne sceglie una fra le sue, resta per sempre; le altre le cede cadendo di nuovo
+## coi bracieri accesi (docs/dungeon.md → «Prove»).
 
 @export var id: StringName
 @export var king: StringName              ## re che la offre (Progress.kings)

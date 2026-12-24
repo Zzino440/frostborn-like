@@ -8,7 +8,8 @@ extends Node3D
 ## descrizione, risorse ed «Entra». «Torna» (solo finché non si è viaggiato) rimette nella
 ## mappa da cui si è usciti. Trascinare sposta la vista, pinch e rotella fanno lo zoom.
 ## La scheda e la modale mostrano cosa si trova: un anello azzurro sulle cose che mancano a quello che si è segnato
-## (Saga.pin_wanted), e lo stesso azzurro sul segnalino dei luoghi dove andare (Saga.places_to_mark).
+## (Saga.pin_wanted), e lo stesso azzurro sul segnalino dei luoghi dove andare (Saga.places_to_mark). Sotto, le richieste dei
+## corvi che si fanno lì col loro conto (Ravens.by_place), e sul segnalino il corvo con quante sono.
 ## I tumuli stanno fra una terra e l'altra, con la loro porta: il segnalino dice i sigilli, la modale (BarrowCard) li spende.
 ## Caduto un re, la terra che teneva si accende la prima volta che si rivede la mappa (`_show_new_lands`).
 ## main la mette in scena e ascolta i due segnali; il plastico sta lontano dalla mappa lasciata, che resta ferma e nascosta.
@@ -41,6 +42,7 @@ var _pinch := 0.0
 var _token := Node3D.new()       ## punto a terra dove sta il medaglione «Tu» (%Token, in UI)
 var _route := Node3D.new()
 var _wanted: Array[ItemData] = []   ## i materiali che mancano a quello che si è segnato
+var _asked := {}                 ## id del luogo → richieste dei corvi che si fanno lì
 var _badges := {}                ## WorldPlace → PlaceBadge (segnalini nella UI, sopra i luoghi)
 
 @onready var _camera: WorldMapCamera = $Camera
@@ -210,6 +212,7 @@ func _select(place: WorldPlace) -> void:
 		%SelInfo.text = "Nessun segno sulla porta. Nessuno, qui attorno, ne parla."
 	_show_resources(%SelResources, data, 40)
 	%SelResources.visible = open or data.kind != PlaceData.Kind.BARROW   # un tumulo chiuso non dice cosa tiene
+	_show_ravens(%SelRavens, data)
 	%SelPower.visible = open and data.power > 0
 	%SelPower.text = "Forza consigliata %d · la tua %d" % [data.power, power]
 	%SelPower.add_theme_color_override(&"font_color", PlaceData.power_color(power, data.power))
@@ -298,7 +301,7 @@ func _route_curve(from: WorldPlace, to: WorldPlace) -> Curve3D:
 
 
 func _duration(curve: Curve3D) -> float:
-	return clampf(curve.get_baked_length() * SECONDS_PER_METER, 3.0, 8.0)
+	return clampf(curve.get_baked_length() * SECONDS_PER_METER, 3.0, 8.0) * (0.5 if Saga.feats.golden(&"feat_places") else 1.0)
 
 
 func _arrive(to: WorldPlace) -> void:
@@ -325,6 +328,7 @@ func _open_modal() -> void:
 		%Difficulty.text = "%s · Forza consigliata %d · la tua %d" % [place.summary(), place.power, power]
 		%Difficulty.add_theme_color_override(&"font_color", PlaceData.power_color(power, place.power))
 	_show_resources(%Resources, place, 56)
+	_show_ravens(%Ravens, place)
 	%Modal.show()
 
 
@@ -360,6 +364,28 @@ func _show_resources(row: Container, place: PlaceData, side: int) -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(label)
 		row.add_child(box)
+
+
+## Le richieste dei corvi che si fanno nel luogo, una riga l'una.
+func _show_ravens(box: Container, place: PlaceData) -> void:
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+	for request: ObjectiveData in _asked.get(place.id, []):
+		var row := HBoxContainer.new()
+		var icon := TextureRect.new()
+		icon.texture = Ravens.ICON
+		icon.custom_minimum_size = Vector2(22, 22)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+		var label := Label.new()
+		label.theme_type_variation = &"AccentLabel"
+		label.add_theme_font_size_override(&"font_size", 19)
+		label.text = request.title + (" %d/%d" % [Saga.ravens.count(request), request.quantity] if request.quantity > 1 else "")
+		row.add_child(label)
+		box.add_child(row)
+	box.visible = box.get_child_count() > 0
 
 
 func _wanted_ring() -> Panel:
@@ -449,12 +475,15 @@ func _make_badges() -> void:
 	places.assign($Places.get_children().map(func(p: WorldPlace) -> PlaceData: return p.place))
 	_wanted = Saga.pin_wanted(places)
 	var marked := Saga.places_to_mark(places)
+	_asked = Saga.ravens.by_place(places)
 	for p: WorldPlace in $Places.get_children():
 		var badge := PlaceBadge.new(p.place)
 		layer.add_child(badge)
 		_badges[p] = badge
 		if p.place in marked:
 			badge.mark_wanted()
+		if _asked.has(p.place.id):
+			badge.mark_ravens(_asked[p.place.id].size())
 	_refresh_badges()
 
 

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Prova headless della mappa del mondo (docs/dungeon.md → «Sulla mappa»): i quattro tumuli stanno sul plastico, il segnalino dice i
 ## sigilli, la modale apre la porta spendendoli una volta sola, le prove si accendono a re caduto, la terra nuova si mostra una volta.
-## Quello che manca a ciò che si è segnato: anello sulle risorse, segno sui luoghi.
+## Quello che manca a ciò che si è segnato: anello sulle risorse, segno sui luoghi. Le richieste dei corvi sul luogo dove si fanno.
 ## Uso: timeout 60 godot --headless --path . --script tools/godot/test_world_map.gd
 
 const BARROWS := ["hunter", "smith", "frost", "nameless"]
@@ -46,6 +46,8 @@ func _run() -> void:
 	await _close(map)
 
 	await _wanted_marks()
+	await _raven_marks()
+	await _swift_feet()
 
 	for at: Array in [["place_barrow_hunter", false], ["place_pine_forest", true]]:
 		var again = load("res://game/world/world_map/world_map.tscn").instantiate()
@@ -138,6 +140,55 @@ func _wanted_marks() -> void:
 	await _close(map)
 	saga.pin(null)
 	saga.done.clear()
+
+
+## I corvi: quante richieste si fanno in ogni luogo, e quali.
+func _raven_marks() -> void:
+	var ravens = root.get_node("Saga").ravens
+	var map = await _open("place_base", 1)
+	_check(_asked_of(map).is_empty(), "senza richieste nessun corvo")
+	await _close(map)
+	ravens._load({"active": ["req_iron_ore", "req_wolves", "req_wood_pile"], "base": {}})
+	map = await _open("place_base", 1)
+	_check(_asked_of(map) == {&"place_pine_forest": "2", &"place_stone_field": "1"}, "due nel bosco (lupi e legna), una alla Pietraia (%s)" % [_asked_of(map)])
+	map._select(_place(map, &"place_stone_field"))
+	_check(_lines(map.get_node("%SelRavens")) == ["Ferro da beccare 0/8"], "la scheda dice quale: %s" % [_lines(map.get_node("%SelRavens"))])
+	map._select(_place(map, &"place_dark_wood"))
+	_check(not map.get_node("%SelRavens").visible, "dove non ce ne sono, niente")
+	await _close(map)
+	ravens._load({"active": ["req_planks", "req_stone_orange"], "base": {}})
+	map = await _open("place_pine_forest", 1)
+	_check(_asked_of(map) == {&"place_pine_forest": "1"}, "le assi si fanno a casa, la pietra è nella prima terra che ne ha una (%s)" % [_asked_of(map)])
+	map._open_modal()
+	_check(_lines(map.get_node("%Ravens")) == ["La mano di Ásta"], "anche nella finestra d'arrivo: %s" % [_lines(map.get_node("%Ravens"))])
+	await _close(map)
+	ravens._load({})
+
+
+## L'oro dei luoghi visti: si viaggia in metà tempo.
+func _swift_feet() -> void:
+	var feats = root.get_node("Saga").feats
+	var map = await _open("place_base", 1)
+	var path = map._route_curve(_place(map, &"place_base"), _place(map, &"place_pine_forest"))
+	var seconds: float = map._duration(path)
+	feats._reached[&"feat_places"] = 3
+	_check(is_equal_approx(map._duration(path), seconds * 0.5), "con l'oro dei luoghi: %.1f s invece di %.1f" % [map._duration(path), seconds])
+	feats._reached.clear()
+	await _close(map)
+
+
+## Luogo → il numero accanto al corvo del segnalino.
+func _asked_of(map) -> Dictionary:
+	var out := {}
+	for spot in map.get_node("Places").get_children():
+		var mark = map._badges[spot].find_child("Ravens", true, false)
+		if mark:
+			out[spot.place.id] = _lines(mark)[0]
+	return out
+
+
+func _lines(box: Node) -> Array:
+	return box.find_children("*", "Label", true, false).map(func(label) -> String: return label.text)
 
 
 func _marked(map) -> Array:

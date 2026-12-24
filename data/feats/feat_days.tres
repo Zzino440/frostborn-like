@@ -11,3 +11,4 @@ text = "Giorni passati fuori"
 icon = ExtResource("2")
 event = &"day"
 goals = Array[int]([10, 40, 100])
+gives = "Riposato dura 5 minuti in più"

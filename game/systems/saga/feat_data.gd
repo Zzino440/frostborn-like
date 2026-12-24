@@ -13,3 +13,9 @@ extends Resource
 @export var goals: Array[int] = [10, 40, 120]
 @export var rune := false                ## l'oro dà una runa da incidere
 @export var trophy: ItemData             ## l'oro dà questo per la casa
+@export var gives := ""                  ## l'oro lascia questo, detto al giocatore: chi lo fa valere chiede Saga.feats.golden(id)
+
+
+## Cosa c'è in cima, oltre alla Fama.
+func prize() -> String:
+	return "Una runa da incidere" if rune else trophy.display_name if trophy else gives

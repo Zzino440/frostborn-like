@@ -12,6 +12,7 @@ signal rune_carved(rune: RuneData)
 signal step_opened(step: WayStepData, way: WayData)   ## le rune incise bastano per un passo della via di quella famiglia
 signal galdr_learned(song: GaldrData)
 signal king_beaten(id: StringName)               ## prima volta che un re cade: si apre l'anello dopo
+signal gift_earned(king: StringName)             ## una forza di quel re da scegliere: alla prima caduta e poi coi bracieri
 signal seals_changed
 
 const RuneEffects := preload("res://game/systems/progress/rune_effects.gd")
@@ -27,6 +28,7 @@ const FIRST_RUNE := 3                   ## prima runa a questo livello, poi una 
 ## I re dei tumuli, nell'ordine in cui si affrontano (docs/progression.md → «I re»): id dell'EnemyData.
 const KINGS: Array[StringName] = [&"enemy_king_hunter", &"enemy_king_smith", &"enemy_king_frost", &"enemy_king_nameless"]
 const WORDS := 3                        ## parole di un urlo: la prima dalla pietra, una in più per ognuno dei primi due re
+const GIFT_TRIALS: Array[int] = [0, 2, 3]   ## bracieri accesi con cui deve cadere un re per la sua prima, seconda e terza forza
 const SEALS_FIRST := 3                  ## sigilli per aprire un tumulo la prima volta
 const SEALS_AGAIN := 1                  ## e ogni volta dopo
 const LEVEL_ICONS := 5                  ## caselle nell'annuncio del livello
@@ -48,6 +50,7 @@ var songs: Array[StringName] = []       ## galdr (gli urli) imparati
 var slots: Array[StringName] = [&""]    ## quello sul pulsante: uno solo, in una lista perché i salvataggi vecchi ne avevano due
 var gifts: Array[StringName] = []       ## doni presi ai re
 var kings: Array[StringName] = []       ## re dei tumuli abbattuti, nell'ordine
+var trials := {}                        ## re → il massimo di bracieri accesi con cui è caduto
 var chosen_name: String:                ## il nome che il giocatore si dà a saga finita ("" = non ancora); si salva da sé
 	get:
 		return _name
@@ -375,15 +378,22 @@ func has_beaten(king: StringName) -> bool:
 
 
 ## Un re è caduto. La prima volta apre l'anello dopo e dà una runa; il dono lo sceglie il giocatore (GiftPanel). I primi due
-## ridanno anche una parola agli urli.
-func beat_king(king: StringName) -> void:
+## ridanno anche una parola agli urli. Le volte dopo, coi bracieri accesi (`GIFT_TRIALS`), cede le altre forze.
+func beat_king(king: StringName, braziers := 0) -> void:
 	GameEvents.happened.emit(&"king", king)
-	if has_beaten(king):
-		return
-	kings.append(king)
+	var had := gifts_earned(king)
+	var first_time := not has_beaten(king)
+	if first_time:
+		kings.append(king)
+	trials[king] = maxi(trials.get(king, 0), braziers)
 	SaveGame.save_soon()
-	king_beaten.emit(king)
+	if first_time:
+		king_beaten.emit(king)
+	if gifts_earned(king) > had:
+		gift_earned.emit(king)
 	changed.emit()
+	if not first_time:
+		return
 	if not songs.is_empty() and kings.size() < WORDS:
 		GameEvents.announced.emit("Una parola torna alla tua voce", "Tieni premuto l'urlo per dirne %s" % ["due", "tre"][kings.size() - 1])
 
@@ -447,25 +457,36 @@ func has_gift(id: StringName) -> bool:
 	return id in gifts
 
 
-## La forza presa a quel re (null = non ancora scelta, o il re è in piedi).
-func gift_from(king: StringName) -> GiftData:
-	for gift in gifts_of(king):
-		if has_gift(gift.id):
-			return gift
-	return null
+## Quelle prese a quel re.
+func gifts_from(king: StringName) -> Array[GiftData]:
+	return gifts_of(king).filter(func(gift: GiftData) -> bool: return has_gift(gift.id))
 
 
-## Il primo re abbattuto a cui non si è ancora presa la forza (&"" = nessuno).
+## Quante forze ha ceduto finora: la prima cadendo, le altre coi bracieri accesi.
+func gifts_earned(king: StringName) -> int:
+	if not has_beaten(king):
+		return 0
+	var lit: int = trials.get(king, 0)
+	return mini(GIFT_TRIALS.filter(func(needed: int) -> bool: return needed <= lit).size(), gifts_of(king).size())
+
+
+## Bracieri con cui deve cadere per cederne un'altra (0 = le ha già cedute tutte, o non ne ha).
+func trials_for_next(king: StringName) -> int:
+	var earned := gifts_earned(king)
+	return GIFT_TRIALS[earned] if earned < gifts_of(king).size() else 0
+
+
+## Il primo re abbattuto che ha una forza ancora da prendere (&"" = nessuno).
 func king_waiting() -> StringName:
 	for king in kings:
-		if not gifts_of(king).is_empty() and not gift_from(king):
+		if gifts_from(king).size() < gifts_earned(king):
 			return king
 	return &""
 
 
-## Una forza sola per re, per sempre.
+## Una forza per volta, fra quelle che il re ha ceduto: resta per sempre.
 func take_gift(gift: GiftData) -> void:
-	if not has_beaten(gift.king) or gift_from(gift.king):
+	if has_gift(gift.id) or gifts_from(gift.king).size() >= gifts_earned(gift.king):
 		return
 	gifts.append(gift.id)
 	_recount()
@@ -512,7 +533,7 @@ func _load_dir(dir: String) -> Array:
 
 func _save() -> Dictionary:
 	return {"level": level, "fame": fame, "carved": carved, "songs": songs, "slots": slots, "gifts": gifts,
-			"kings": kings, "seals": seals, "firsts": firsts.keys(), "name": chosen_name, "won_runes": won_runes}
+			"kings": kings, "trials": trials, "seals": seals, "firsts": firsts.keys(), "name": chosen_name, "won_runes": won_runes}
 
 
 ## Chi giocava prima dei livelli riparte da quello della cosa più avanti che si era fatto da sé (stazioni, attrezzi): le ricette
@@ -541,6 +562,11 @@ func _load(saved: Dictionary) -> void:
 	if saved_kings is Array:
 		for id in saved_kings:
 			kings.append(StringName(str(id)))
+	trials = {}
+	var saved_trials: Variant = saved.get("trials")
+	if saved_trials is Dictionary:
+		for king in saved_trials:
+			trials[StringName(str(king))] = int(saved_trials[king])
 	seals = {}
 	var saved_seals: Variant = saved.get("seals")
 	if saved_seals is Dictionary:

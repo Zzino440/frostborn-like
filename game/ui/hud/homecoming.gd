@@ -1,7 +1,8 @@
 extends PanelContainer
 ## Scheda del ritorno (docs/ui.md → «Scheda del ritorno»): rientrando nella base dopo un viaggio dice cosa si è portato a casa
 ## (i pezzi migliori, la Fama, i nemici, i sigilli) e, al massimo tre righe da toccare, cosa si può fare adesso: le stazioni,
-## l'orto e la catasta da svuotare (due o più: «Ritira tutto»), un pezzo migliore di quello che si ha addosso, il focolare da alzare. Resta HOLD s; un tocco o un colpo preso la chiudono.
+## l'orto e la catasta da svuotare (due o più: «Ritira tutto»), un pezzo migliore di quello che si ha addosso, il focolare da
+## alzare, e quello a cui manca meno, con cosa manca e dove si prende. Resta HOLD s; un tocco o un colpo preso la chiudono.
 ## Il viaggio comincia al primo luogo fuori dalla base (`leave`, dall'HUD: anche riaprendo il gioco in una zona) e somma anche
 ## più terre di fila; «Torna» dalla mappa del mondo non lo tocca. Viaggio vuoto = niente scheda; dopo una morte parla solo la schermata della morte. Aprendo il gioco nella base con
 ## qualcosa di pronto, la stessa scheda («Mentre eri via») con le sole stazioni.
@@ -267,7 +268,28 @@ func _next_steps() -> Array[Dictionary]:
 		out.append({icon = recipe.result.icon, text = "Si può creare: %s" % recipe.result.display_name, action = _open_recipe.bind(recipe)})
 	if Hearth.can_raise() and Hearth.can_pay(_player):
 		out.append({icon = FIRE, text = "Il focolare può salire: %s" % Hearth.next().title, action = func() -> void: owner.open_panel(&"HearthPanel")})
+	var missing: Resource = Saga.pinned if Saga.pin_state().get("item") else nearest_missing()
+	if missing:
+		var state: Dictionary = Saga.state_of(missing)
+		out.append({icon = state.icon, text = "%s: ti manca\n%s ×%d%s" % [state.title, state.item.display_name, state.need - state.have,
+				" · %s" % state.hint if state.hint else ""], action = _pin.bind(missing)})
 	return out
+
+
+## Fra i pezzi migliori che si sanno già fare e il gradino del focolare, quello a cui manca meno; null = nessuno.
+func nearest_missing() -> Resource:
+	var wanted: Array[Resource] = []
+	wanted.assign(RecipeBook.by_hand().filter(func(recipe: RecipeData) -> bool:
+		return _gain(recipe.result) > 0 and owner.get_node(^"%CraftingPanel").why_closed(recipe) == ""))
+	if Hearth.can_raise():
+		wanted.append(Hearth.next())
+	return Saga.nearest(wanted)
+
+
+## Segnato: da qui il segnalatore conta cosa manca e la mappa del mondo dice dove andare.
+func _pin(thing: Resource) -> void:
+	Saga.tracker_open = true
+	Saga.pin(thing)
 
 
 func _open_recipe(recipe: RecipeData) -> void:

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Prova headless di ricompense e ritorno a casa (docs/ui.md → «Notifica di creazione», «Scheda del ritorno», «Segno sulle
 ## stazioni»): un «Prendi tutto» si vede intero, un pezzo raro non lo caccia nessuno, l'annuncio del livello ha le sue caselle,
-## il viaggio si somma e si racconta, la stazione che finisce lo dice una volta.
+## il viaggio si somma e si racconta con quello che manca al pezzo più vicino, la stazione che finisce lo dice una volta.
 ##   timeout 170 godot --headless --fixed-fps 60 --path . --script tools/godot/test_rewards.gd      → REWARDS ok
 
 const ITEMS := "res://data/items/"
@@ -259,6 +259,21 @@ func _trip() -> void:
 		var panel: Node = _hud.get_node("%CraftingPanel")
 		_check(panel.visible and panel._shown[panel._selected] == better, "toccandola si apre la sua ricetta")
 	_hud.close_panels()
+	# Quello a cui manca meno: cosa e dove; un tocco lo segna
+	var saga: Node = root.get_node("Saga")
+	_player.inventory.clear()
+	for item: ItemData in recipe.ingredients:
+		_player.inventory.add_item(item, recipe.ingredients[item] - int(item == wood))
+	_check(_card.nearest_missing() == recipe, "manca un legno alla lancia: è la più vicina")
+	var line: Dictionary = _card._next_steps().back()
+	_check(line.text.begins_with("Lancia: ti manca\nLegno ×1 · Pini"), "la scheda dice cosa manca e dove: %s" % line.text.c_escape())
+	saga.tracker_open = false
+	line.action.call()
+	_check(saga.pinned == recipe and saga.tracker_open, "un tocco la segna, e il segnalatore si apre")
+	_player.inventory.clear()
+	_check(_card._next_steps().back().text.begins_with("Lancia: ti manca"), "quello che si è segnato resta anche senza niente in mano")
+	saga.pin(null)
+	_check(_card.nearest_missing() == null, "senza un solo materiale non propone niente")
 
 
 func _on_ready_told(_station: Node, _item: ItemData, _quantity: int) -> void:

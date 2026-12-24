@@ -137,6 +137,8 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 
 **Regola unica** (`Player.tool_for`): si usa sempre l'attrezzo migliore che si ha. Ogni livello in più di quello che il nodo chiede aggiunge mezzo colpo a ogni gesto (`ResourceNode.blows`): stesso materiale, meno fatica. La durata si paga a colpo del nodo, non a gesto, quindi il migliore non si spreca sulla roba facile. I prezzi delle risorse restano quelli con l'attrezzo giusto: il tempo guadagnato è il premio.
 
+**Colpo pieno** (2026-12-24, di Claude, da confermare): uno ogni 14–26 alberi (o giacimenti) ancora intatti viene giù al primo gesto, con un tonfo e un avviso suoi; uno ogni 4–8 con l'oro dell'impresa di quell'attrezzo. Dà gli stessi pezzi e consuma l'attrezzo come i colpi che risparmia: si guadagna solo tempo (dal 2 al 4% dei gesti su un pino, dall'8 al 13% con l'oro), quindi prezzi e costi non cambiano. Si contano i nodi, non si tira a sorte: né due di fila né mai (`Player._full_blow_due`, prova in `test_feats.gd`).
+
 ### Cosa apre ogni livello di Fama
 
 Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o tutte e due (`balance_report.gd` stampa l'elenco e fallisce se un livello resta vuoto o se un grado esce dal suo anello). Una ricetta chiusa si vede già nel Crafting, col livello.

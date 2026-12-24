@@ -68,6 +68,11 @@ const GATHER_DANGER := 10.0            ## con un nemico che dà la caccia o colp
 const GATHER_STUCK := 0.5              ## secondi senza avvicinarsi al nodo: rinuncia
 const EDGE_MARGIN := 4.0               ## metri dentro l'uscita della mappa oltre i quali non va da solo a raccogliere
 const FULL_NOTICE := 3.0               ## secondi tra un avviso «Zaino pieno» e l'altro, tenendo premuto Raccogli
+const FULL_BLOW := Vector2i(14, 26)    ## colpo pieno: uno ogni tanti alberi (o giacimenti) ancora intatti…
+const FULL_BLOW_GOLD := Vector2i(4, 8) ## …e con l'oro dell'impresa di quell'attrezzo
+const FULL_BLOW_FEATS := {ItemData.ToolFamily.AXE: &"feat_wood", ItemData.ToolFamily.PICKAXE: &"feat_ore"}
+const WEAPON_FEATS := {&"sword": &"feat_sword", &"axe": &"feat_axe", &"spear": &"feat_spear"}   ## l'oro dimezza l'usura di quell'arma
+const DODGE_HEAL := 4.0                ## vita resa da ogni colpo schivato, con l'oro delle schivate
 
 signal held_changed(item: ItemData)
 signal target_changed(node: ResourceNode)  ## nodo risorsa più vicino a portata (null = nessuno)
@@ -179,6 +184,8 @@ var _dodge_wait := 0.0
 var _dodge_asked := 0.0                ## secondi in cui una schivata chiesta troppo presto è ancora valida
 var _dodge_dir := Vector3.ZERO
 var _slipped := false                  ## questa schivata ha già evitato un colpo
+var _to_full := {}                     ## famiglia di attrezzi → nodi intatti che mancano al prossimo colpo pieno
+var _blow_rng := RandomNumberGenerator.new()   ## suo: le prove dei nemici contano sulla sequenza globale
 var _striking: ItemData                ## l'arma del colpo che sta arrivando: chi cade adesso l'ha abbattuto lei, anche se si è appena rotta
 var _walking := false                  ## il gesto in corso si fa camminando (urlo, boccone)
 var _glide: Tween                      ## scivolata o passo in corso verso il punto del gesto
@@ -244,14 +251,23 @@ func _on_avoided() -> void:
 	if _slipped or _dodge_left <= 0.0 or _shield_left > 0.0:
 		return
 	_slipped = true
-	DamageNumber.word(get_parent(), global_position + Vector3.UP * 2.3, "Schivato", RuneCell.ICE)
+	var word := "Schivato"
+	if Saga.feats.golden(&"feat_dodges"):
+		health.heal(DODGE_HEAL)
+		word += " +%d" % DODGE_HEAL
+	DamageNumber.word(get_parent(), global_position + Vector3.UP * 2.3, word, RuneCell.ICE)
 	GameEvents.happened.emit(&"dodged", &"")
+
+
+## Il genere di un'arma: weapon_axe_war → axe.
+func _family(weapon: ItemData) -> StringName:
+	return StringName(String(weapon.id).get_slice("_", 1))
 
 
 ## Un nemico forte o un re che cade: un attimo di rallentatore, tonfo, scossa. L'arma che l'ha abbattuto si conta (imprese).
 func _on_enemy_killed(data: EnemyData, enemy: Node3D) -> void:
 	if _striking:
-		GameEvents.happened.emit(&"felled", StringName(String(_striking.id).get_slice("_", 1)))   # weapon_axe_war → axe
+		GameEvents.happened.emit(&"felled", _family(_striking))
 	if data.rank == EnemyData.Rank.COMMON or dead:
 		return
 	Melee.hitstop(get_tree(), 0.45 if data.rank == EnemyData.Rank.BOSS else 0.28, 0.22)
@@ -312,6 +328,11 @@ func use_up(item: ItemData, uses := 1.0) -> void:
 	if not item or not item.wears_out():
 		return
 	uses *= maxf(1.0 - stats.value(StatModifier.Stat.WEAR_SAVING), 0.1)
+	if item.kind == ItemData.Kind.WEAPON:
+		if Saga.feats.golden(&"feat_raids") and Raid.running(get_tree()):
+			return
+		if Saga.feats.golden(WEAPON_FEATS.get(_family(item), &"")):
+			uses *= 0.5
 	var slot := inventory.most_worn(item) if item != held else null
 	if item != held and not slot:
 		return
@@ -817,14 +838,16 @@ func tool_for(node: ResourceNode) -> ItemData:
 
 
 ## Impatto dell'attrezzo sul nodo: un gesto vale uno o più colpi (ResourceNode.blows). Col secondo passo della via di Freyr il
-## primo gesto su un nodo intatto ne vale uno in più, se il nodo ne chiede più di ResourceNode.FEWEST.
+## primo gesto su un nodo intatto ne vale uno in più, se il nodo ne chiede più di ResourceNode.FEWEST; ogni tanto è un colpo
+## pieno e li vale tutti.
 ## Si sente nel telefono; l'ultimo colpo (cade, si spacca) di più, con un fermo immagine e una spinta leggera della camera.
 func _use_tool(node, tool: ItemData) -> void:
 	if not is_instance_valid(node):
 		return
-	var head_start := int(node.whole and node.hits > ResourceNode.FEWEST and Progress.has_step(&"freyr_notch"))
+	var blows: int = node.blows(tool) + int(node.whole and node.hits > ResourceNode.FEWEST and Progress.has_step(&"freyr_notch"))
+	var full: bool = node.whole and node.hits > blows and _full_blow_due(tool.tool_family)
 	var landed := false
-	for i in node.blows(tool) + head_start:
+	for i in (node.hits if full else blows):
 		landed = _harvest(node, tool) or landed
 	if not landed:
 		return
@@ -832,8 +855,20 @@ func _use_tool(node, tool: ItemData) -> void:
 		Haptics.tap(0.2)
 		return
 	Haptics.tap(0.6)
-	nudge_camera(node.global_position - global_position, 0.3)
-	Melee.hitstop(get_tree(), 0.03)
+	nudge_camera(node.global_position - global_position, 0.6 if full else 0.3)
+	Melee.hitstop(get_tree(), 0.06 if full else 0.03)
+	if full:
+		sound_at(HEAVY_SOUND, node.global_position)
+		GameEvents.notice.emit(tool.icon, "Colpo pieno", "Giù in un colpo solo")
+
+
+## Tocca a un colpo pieno? Stesso materiale e stessa usura dei colpi che risparmia: si guadagna solo tempo, la resa non cambia
+## (docs/balance.md → «Attrezzi»). Si contano i nodi intatti, non si tira a sorte: né due di fila né mai.
+func _full_blow_due(family: ItemData.ToolFamily) -> bool:
+	var every := FULL_BLOW_GOLD if Saga.feats.golden(FULL_BLOW_FEATS[family]) else FULL_BLOW
+	var left := mini(_to_full.get(family, _blow_rng.randi_range(every.x, every.y)), every.y) - 1
+	_to_full[family] = left if left > 0 else _blow_rng.randi_range(every.x, every.y)
+	return left <= 0
 
 
 ## Si ha un attrezzo della famiglia giusta ma di livello troppo basso (es. piccone di pietra sul rame): il migliore
@@ -1096,7 +1131,7 @@ func _consume(item: ItemData) -> void:
 	if item.heal > 0.0:
 		cure(item.heal)
 	if not item.buffs.is_empty():
-		stats.add_buff(&"food", item.display_name, item.icon, item.buffs, item.buff_time)
+		stats.add_buff(&"food", item.display_name, item.icon, item.buffs, Saga.feats.buff_time(item))
 	GameEvents.used.emit(item)
 
 

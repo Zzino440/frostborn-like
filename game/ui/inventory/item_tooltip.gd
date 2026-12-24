@@ -172,7 +172,8 @@ static func _rows(item: ItemData) -> Dictionary:
 	if item.heal > 0.0:
 		rows["Cura"] = [item.heal, "%d"]
 	if item.buff_time > 0.0 and not item.buffs.is_empty():
-		rows["Durata in minuti"] = [item.buff_time / 60.0, "%d"]
+		var saga := (Engine.get_main_loop() as SceneTree).root.get_node(^"Saga")   # per nome: le prove compilano questo script prima degli autoload
+		rows["Durata in minuti"] = [saga.feats.buff_time(item) / 60.0, "%d"]
 	if item.bag_size > 0:
 		rows["Caselle dello zaino"] = [item.bag_size, "%d"]
 	if item.durability > 0:

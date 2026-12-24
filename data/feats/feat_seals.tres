@@ -11,3 +11,4 @@ text = "Sigilli strappati"
 icon = ExtResource("2")
 event = &"seal"
 goals = Array[int]([3, 10, 25])
+gives = "Chi porta il sigillo è sempre sulla minimappa"

@@ -13,7 +13,7 @@ const BANDAGE: Resource = preload("res://data/items/consumables/con_bandage_base
 const WOLF: Resource = preload("res://data/enemies/enemy_wolf.tres")
 const GAME := "res://game/"
 const BATTLE := "res://game/systems/combat/battle_runes.gd"   ## le rune dei combattimenti stanno qui
-## Tetti della somma di rune, doni (uno per re) e livello: statistica → massimo (docs/progression.md → «Rune»).
+## Tetti della somma di rune, doni (tutti) e livello: statistica → massimo (docs/progression.md → «Rune»).
 const CEILINGS := {0: 2.0, 1: 0.04, 4: 0.25, 5: 0.1, 7: 0.18, 8: 0.5}
 
 var _errors := 0
@@ -119,17 +119,14 @@ func _code(dir: String) -> String:
 	return out
 
 
-## Tutte le rune, il dono più alto di ogni re e il livello massimo stanno sotto i tetti.
+## Tutte le rune, tutti i doni dei re e il livello massimo stanno sotto i tetti.
 func _ceilings() -> void:
 	for stat: int in CEILINGS:
 		var total := 0.0
 		for rune in _progress.runes():
 			total += _of(rune.modifiers, stat)
-		for king in _progress.KINGS:
-			var best := 0.0
-			for gift in _progress.gifts_of(king):
-				best = maxf(best, _of(gift.modifiers, stat))
-			total += best
+		for gift in _progress.all_gifts():
+			total += _of(gift.modifiers, stat)
 		_check(total <= CEILINGS[stat] + 0.0001, "statistica %d: rune e doni danno al massimo %.3f (tetto %.3f)" % [stat, total, CEILINGS[stat]])
 
 

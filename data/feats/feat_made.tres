@@ -11,3 +11,4 @@ text = "Oggetti creati"
 icon = ExtResource("2")
 event = &"made"
 goals = Array[int]([15, 80, 250])
+gives = "Quello che fai a mano è pronto in metà tempo"

@@ -12,3 +12,4 @@ icon = ExtResource("2")
 event = &"felled"
 targets = Array[StringName]([&"axe"])
 goals = Array[int]([15, 60, 180])
+gives = "Le asce da guerra si consumano la metà"
