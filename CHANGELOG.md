@@ -2,6 +2,16 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.7.0 (2026-12-24, `develop`)
+
+Progressione più chiara e premi che restano, più il secondo epico; da provare con F5 e sul telefono.
+- Richieste dei corvi in vista: una riga nell'HUD, il corvo col numero sulla mappa del mondo, l'elenco in scheda e modale.
+- Imprese: avviso quando manca poco; quelle d'oro danno un effetto che resta.
+- Scheda del ritorno: cosa manca al prossimo passo e dove si trova.
+- Colpo pieno: ogni tanto un albero o un giacimento intatto viene giù al primo gesto, più spesso con l'oro.
+- Re: le forze non scelte si guadagnano ribattendoli con i bracieri accesi.
+- Epico «del signore dei lupi»: cinque capi col pelo di lupo accanto al custode, stessi livelli, costi e difesa; icone nuove.
+
 ## v0.6.0 (2026-12-23, `develop`)
 
 Due outfit nuovi disegnati da noi in 3D Builds, senza crediti; da provare con F5 e sul telefono.
