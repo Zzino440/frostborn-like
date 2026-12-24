@@ -22,6 +22,7 @@ const VERSION := 1
 const DELAY := 2.0   ## secondi dopo il primo cambiamento: una scrittura per raffica
 const MIN_HEALTH := 0.2   ## si riparte almeno con questa quota della vita massima: chiudere quasi morti non condanna
 const COPIES: Array[String] = ["", ".bak", ".day.bak"]   ## il file e le sue copie, nell'ordine in cui si provano
+const SCRIPT_PATH := "user://script/character.json"   ## foto e strumenti (`--script` con la finestra): la partita copiata qui
 
 var path := "user://save/character.json"
 ## In headless (prove, controlli) non si salva: uno script di prova lo riaccende cambiando anche `path`.
@@ -45,6 +46,8 @@ var _timer := Timer.new()
 
 
 func _ready() -> void:
+	if enabled and "--script" in OS.get_cmdline_args():
+		_use_copy()
 	_timer.one_shot = true
 	_timer.wait_time = DELAY
 	_timer.timeout.connect(save)
@@ -56,6 +59,17 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
 		save()
+
+
+## Uno strumento lanciato con la finestra carica la partita vera per mostrarla, ma scrive su una copia: una foto dell'HUD
+## riscriveva il personaggio di chi gioca (2026-12-24).
+func _use_copy() -> void:
+	DirAccess.make_dir_recursive_absolute(SCRIPT_PATH.get_base_dir())
+	for copy in COPIES:
+		DirAccess.remove_absolute(SCRIPT_PATH + copy)
+	if has_save():
+		DirAccess.copy_absolute(_first_copy(), SCRIPT_PATH)
+	path = SCRIPT_PATH
 
 
 func has_save() -> bool:
