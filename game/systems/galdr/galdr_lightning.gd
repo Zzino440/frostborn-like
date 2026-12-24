@@ -16,8 +16,8 @@ var _ring: ShaderMaterial
 
 
 func _begin() -> void:
-	var body := body_of(target)
-	_at = Vector3(body.global_position.x, ground(body.global_position), body.global_position.z)
+	var to := body_of(target).global_position if target else global_position
+	_at = Vector3(to.x, ground(to), to.z)
 	_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_look.disable_fog = true               # sul prato chiaro e nella foschia una luce sommata sbiadirebbe
 	_look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -29,7 +29,9 @@ func _begin() -> void:
 		if foe != target:
 			_hits.append(body_of(foe).global_position + Vector3.UP * 0.8 - _at)
 			strike(foe, song.power * SPLASH)
-	strike(target, song.power)
+	if target:
+		strike(target, song.power)
+		Haptics.tap(1.0)
 	_ring = wave(_at, song.reach + 0.4, {color = Color(0.45, 0.7, 1.0), hot = Color(0.95, 0.99, 1.0), rough = 0.8, width = 0.35, trail = 2.4})
 	flash(_at + Vector3.UP * 1.8, Color(0.7, 0.86, 1.0), 14.0, 13.0, LIFE + 0.1)
 	Burst.spawn(get_parent(), _at + Vector3.UP * 0.4, {count = 26, color = Color(0.8, 0.93, 1.0), size = 0.11, speed = 8.0, seconds = 0.55,
@@ -37,7 +39,6 @@ func _begin() -> void:
 	Burst.spawn(get_parent(), _at + Vector3.UP * 0.2, {count = 10, color = Color(0.3, 0.3, 0.32, 0.55), size = 0.9, speed = 1.6, seconds = 1.1,
 			fall = 0.8, radius = 0.5})
 	shake(_at - global_position, 1.0)
-	Haptics.tap(1.0)
 	_process(0.0)
 
 

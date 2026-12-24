@@ -15,7 +15,7 @@ var _ring: ShaderMaterial
 
 
 func _begin() -> void:
-	var center := body_of(target).global_position if target else caster.global_position
+	var center := body_of(target).global_position if target else global_position
 	_held = foes(center, song.reach)
 	_ring = wave(center, song.reach + 0.4, {color = Color(0.27, 0.35, 0.14, 0.85), hot = Color(0.6, 0.66, 0.36), rough = 1.3, width = 0.3, trail = 3.0})
 	glide(create_tween(), _ring, &"front", 0.2, song.reach, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
@@ -23,6 +23,9 @@ func _begin() -> void:
 	shake(center - global_position, 0.45)
 	for foe in _held:
 		_grab(foe)
+	if only_look:                          # nessuno da stringere: riempiono il cerchio
+		for i in 6:
+			_grow(center + Vector3(song.reach * 0.66, 0.0, 0.0).rotated(Vector3.UP, TAU * i / 5.0 + 0.4) * signf(i), randf_range(0.75, 1.15))
 	_squeeze()
 
 
@@ -31,9 +34,13 @@ func _grab(foe: Health) -> void:
 	if body.has_method(&"hold"):
 		body.hold(song.seconds)
 	HoldMark.put(body, song.seconds, Color(0.7, 0.76, 0.46))
-	var node := add_mesh(_mesh(), Vector3(body.global_position.x, ground(body.global_position) - 0.1, body.global_position.z))
+	_grow(body.global_position, clampf(foe.bar_height * 0.62, 0.8, 1.5))
+
+
+## Una stretta alta `tall` metri che esce da terra in `at`.
+func _grow(at: Vector3, tall: float) -> void:
+	var node := add_mesh(_mesh(), Vector3(at.x, ground(at) - 0.1, at.z))
 	node.rotation.y = randf() * TAU
-	var tall := clampf(foe.bar_height * 0.62, 0.8, 1.5)
 	node.scale = Vector3(1.15, 0.02, 1.15)
 	node.create_tween().tween_property(node, ^"scale", Vector3(1.0, tall, 1.0), GROW).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_roots.append(node)

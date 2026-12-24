@@ -209,6 +209,7 @@ Rifatti il 2026-12-22 (l'utente: scontro «legnoso e macchinoso»), da provare c
 - **Botta** (`burst_fx_stone`): zolle e polvere, e la terra che si spacca (`game/systems/combat/ground_crack.gd`): crepe dal punto del colpo al bordo della forma annunciata, accese un attimo, poi scure per 3,6 s. Tutto attorno, a ventaglio o lungo la striscia; azzurre se il colpo è di gelo.
 - **Gelo** (`burst_fx_ice`): punte di ghiaccio (`game/world/enemies/ice_burst.gd`) a gruppetti di tre, dal centro verso il bordo; rientrano dopo mezzo secondo, o restano finché resta il ghiaccio a terra.
 - **Fuoco** (`burst_fx_fire`): `Blaze`, come prima.
+- **Urli del Senza Nome** (mossa con `song` e senza `fx`): Folgore, Radici e Boato si vedono come quelli del PG (`GaldrEffect.look`, solo da vedere: danni e bersaglio restano del colpo). Prima uscivano punte di ghiaccio e sassi.
 - L'avviso a terra sfuma quasi tutto nei primi 0,05 s: sotto si deve vedere cosa ha fatto il colpo.
 - **Difetto corretto**: schegge e polvere partivano dal centro della mappa, perché la posizione arrivava dopo l'ingresso in scena e le particelle partono subito. **Regola**: un effetto si posiziona prima di `add_child`. Controllo in `test_enemies.gd` («schianti»).
 - Peso: un disegno solo per le crepe e uno per le punte, senza luci, ombre né `Decal`; al massimo sei crepe insieme. Gli shader si preparano nella schermata di caricamento.
@@ -218,7 +219,7 @@ Rifatti il 2026-12-22 (l'utente: scontro «legnoso e macchinoso»), da provare c
 Tutto in `enemy.gd`, **solo aspetto**: non ferma, non ritarda e non annulla un attacco (quello lo fa solo il peso ≥ 0,8 su un comune, sopra). Costruito il 2026-12-22, da provare con F5.
 
 - **Contraccolpo**: il modello si piega via da chi colpisce di 12° (comune), 6° (forte), 2° (re), va in 0,04 s e torna in 0,16. Si somma alla pendenza del terreno (`_pose_model`): chi tocca la rotazione del modello passa di lì.
-- **Punto d'impatto** (2026-12-24, da provare con F5): dove il colpo entra, un lampo di traverso alla sua direzione e cinque raggi, per 0,16 s (`game/systems/combat/hit_spark.gd`): chiaro se colpisce il PG, d'oro e più grande se è un colpo forte, rosso addosso al PG quando lo prende lui. Un disegno solo, niente luci.
+- **Punto d'impatto** (2026-12-24, da provare con F5): dove il colpo entra, un lampo di traverso alla sua direzione e cinque raggi, per 0,16 s (`game/systems/combat/hit_spark.gd`): chiaro se colpisce il PG (anche il manichino), d'oro e più grande se è un colpo forte, rosso addosso al PG quando lo prende lui. Un disegno solo, niente luci.
 - **Lampo** per 0,05 s, poi sfuma in 0,16: accende i bordi e schiarisce appena il resto (`hit_glow.gdshader`), prima copriva tutta la figura di bianco. Il materiale sopra c'è solo mentre si vede.
 - **Effetto di colpo** (`hit_fx`, al massimo 17 particelle e quattro effetti vivi insieme; niente sangue): pelo per lupi e orso, schegge d'osso e polvere `hit_fx_bone` per draugr, guardie e il Senza Nome, faville e fili `hit_fx_cloth` per i predoni, ghiaccio per chi è di brina. Cacciatore e Fabbro senza, di proposito.
 - **Comune abbattuto**: polvere quando il corpo tocca terra (0,5 s) e, se l'ha ucciso il PG, fermo immagine di 0,03 s se non ne corre già uno più lungo. In pratica si nota con gli urli: con un'arma vale il suo, più lungo.

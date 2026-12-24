@@ -47,7 +47,7 @@ const READ := 0.6                      ## secondi per leggere un colpo: in misch
 @export var phase := 1                 ## dalla fase in poi (EnemyData.phases)
 @export var last_phase := 9            ## e fino a questa
 @export var weight := 1.0              ## quanto spesso la sceglie fra quelle pronte
-@export var song := &""                ## solo se il PG ha questo galdr sul pulsante: il Senza Nome lo grida contro di lui
+@export var song := &""                ## solo se il PG ha questo galdr sul pulsante: il Senza Nome lo grida contro di lui (senza `fx` si vede come quell'urlo)
 @export var on_threat := false         ## solo quando il PG gli sta tirando un colpo (scarto, parata)
 @export_group("Compagni")
 @export var summon: PackedScene        ## SUMMON: chi arriva

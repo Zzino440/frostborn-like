@@ -363,6 +363,8 @@ func _land(strike: Strike) -> void:
 		_leave_on_ground(warning, move)
 	if move.fx:
 		impact(_me.get_parent(), move, strike.origin, strike.dir, warning)
+	elif move.song and warning:            # un urlo del PG gridato contro di lui
+		GaldrEffect.look(Progress.song(move.song), _me, strike.origin, move.reach, move.slow_time)
 	if move.impact_sound and (hit or warning):
 		_me.voice(move.impact_sound)
 	elif hit:

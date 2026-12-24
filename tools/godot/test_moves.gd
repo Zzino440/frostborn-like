@@ -264,6 +264,17 @@ func _check_nameless() -> void:
 	_player.attacking = false
 	_check(stepped, "scarta di lato mentre il PG lo colpisce")
 	_clear()
+	for song in songs.filter(func(m: Resource) -> bool: return m.shape != 6 and m.fx == null):   # 6 = SUMMON
+		king = await _spawn("king_nameless", 2.0)
+		_taken = 0.0
+		king.state = ATTACK
+		king._moves.start(song)
+		var seen := false
+		while king._moves.current == song:
+			await physics_frame
+			seen = seen or _main.map.get_children().any(func(n: Node) -> bool: return n.get(&"only_look") == true)
+		_check(seen and is_equal_approx(_taken, song.damage * song.count), "%s: si vede come l'urlo, il male lo fa solo il colpo (%d danni)" % [song.id, _taken])
+		_clear()
 
 
 # --- attrezzi -------------------------------------------------------------

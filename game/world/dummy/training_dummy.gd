@@ -33,6 +33,8 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 	_last_from = from
 	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * (_health.bar_height + 0.8), amount)  # sopra la barra della vita
 	_play_hit()
+	HitSpark.spawn(get_parent(), global_position + (from - global_position).slide(Vector3.UP).limit_length(0.3) + Vector3.UP * hit_height, from,
+			HitSpark.GOLD if DamageNumber.strong else HitSpark.STEEL, 1.9 if DamageNumber.strong else 1.3)
 	if _flash:
 		_flash.kill()
 	_overlay.albedo_color.a = flash_strength

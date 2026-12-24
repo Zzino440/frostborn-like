@@ -107,7 +107,7 @@ func _run() -> void:
 		for n in enemies.get_children():
 			n.free()                            # anche gli avvisi e i suoni
 		await _frames(1)
-	_check(born.size() >= 5 and born.max() < 6.0, "schianti: %d, tutti dove arriva il colpo (il più lontano a %.1f m)" % [born.size(), born.max()])
+	_check(not born.is_empty() and born.max() < 6.0, "schianti: %d, tutti dove arriva il colpo (il più lontano a %.1f m)" % [born.size(), born.max()])
 	_check(NAMES.slice(-KINGS).all(func(n: String) -> bool: return load("res://data/enemies/enemy_%s.tres" % n).rank == 3), "i quattro re hanno il loro grado")
 
 	print("ENEMIES ok" if _fails == 0 else "ENEMIES %d errori" % _fails)

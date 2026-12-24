@@ -217,6 +217,9 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 	for move in WeaponMoves.ALL:
 		RuneFlash.spawn(holder, at, move.rune, 1.0)
 	WeaponTrail.warm(holder, at)
+	var song := GaldrEffect.new()
+	holder.add_child(song)
+	song.wave(at, 1.0).set_shader_parameter(&"front", 1.0)
 	for scene: PackedScene in _weapons(player):
 		var weapon := scene.instantiate() as Node3D
 		holder.add_child(weapon)

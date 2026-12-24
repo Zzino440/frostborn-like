@@ -22,6 +22,7 @@ var caster: CollisionObject3D
 var target: Health                     ## null = parte da chi canta
 var force := 1.0                       ## moltiplicatore del danno
 var words := 1                         ## parole dette
+var only_look := false                 ## lo grida un nemico: qui si vede e basta, chi prende lo decide il suo colpo
 
 var _terrain: Terrain3D
 
@@ -50,6 +51,21 @@ static func release(data: GaldrData, by: CollisionObject3D, aim: Health = null, 
 	return me
 
 
+## Lo stesso urlo in bocca a un nemico (EnemyMoves): si vede in `at`, largo `reach`. Danni, suono e bersaglio sono del suo colpo.
+static func look(data: GaldrData, by: CollisionObject3D, at: Vector3, reach: float, seconds: float) -> void:
+	var me: GaldrEffect = data.effect.new()
+	me.only_look = true
+	me.caster = by
+	me.song = data.duplicate() as GaldrData
+	me.song.reach = reach
+	me.song.seconds = seconds
+	var map := by.get_tree().get_first_node_in_group(&"game_map")
+	(map if map else by.get_parent()).add_child(me)
+	me.global_position = at
+	me._terrain = map.terrain if map else null
+	me._begin()
+
+
 func _begin() -> void:
 	pass
 
@@ -59,6 +75,8 @@ func _begin() -> void:
 ## I nemici vivi di chi canta entro `radius` metri da `at`.
 func foes(at: Vector3, radius: float) -> Array[Health]:
 	var out: Array[Health] = []
+	if only_look:
+		return out
 	for body: Node3D in get_tree().get_nodes_in_group(Targeting.GROUP if caster.is_in_group(&"player") else &"player"):
 		var health := Health.of(body)
 		if health and health.is_alive() and flat(body.global_position - at).length() <= radius:

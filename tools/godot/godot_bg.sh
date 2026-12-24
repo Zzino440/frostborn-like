@@ -7,7 +7,8 @@
 #
 # Lavora sul progetto in cui sta questo script. Per la durata del lancio crea `override.cfg` nella radice (ignorato da git): la
 # finestra parte ridotta a icona e background/background_window.gd la apre in fondo. Un F5 dell'utente nel frattempo resta normale.
-# Parte senza audio (richiesta dell'utente del 2026-12-22); per sentirlo: GODOT_AUDIO=WASAPI davanti al comando.
+# Parte senza audio (richiesta dell'utente del 2026-12-22); per sentirlo: GODOT_AUDIO=WASAPI davanti al comando. E senza sincronia
+# verticale: a schermo spento o bloccato Windows darebbe 4 fotogrammi al secondo e le foto non finirebbero mai.
 # Con --headless non serve (nessuna finestra). Su Linux e in cloud lancia Godot e basta.
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -43,6 +44,6 @@ trap finish EXIT
 trap 'kill "$PID" 2>/dev/null; exit 143' TERM INT
 touch "$RUNS/$$"
 cp "$HERE/override.cfg.txt" "$ROOT/override.cfg"
-GODOT_BACKGROUND=1 "$GODOT" --audio-driver "${GODOT_AUDIO:-Dummy}" "$@" &
+GODOT_BACKGROUND=1 "$GODOT" --audio-driver "${GODOT_AUDIO:-Dummy}" --disable-vsync "$@" &
 PID=$!
 wait "$PID"
