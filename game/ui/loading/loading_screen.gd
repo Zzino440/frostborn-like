@@ -213,6 +213,7 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 	SweepRing.spawn(body, 1.5)
 	HoldMark.put(body, 1.0, Color.WHITE)
 	BlowSign.warm(body)
+	HitSpark.spawn(holder, at, at + Vector3.BACK)
 	for move in WeaponMoves.ALL:
 		RuneFlash.spawn(holder, at, move.rune, 1.0)
 	WeaponTrail.warm(holder, at)

@@ -258,6 +258,8 @@ func _on_hurt(amount: float, from: Vector3) -> void:
 		share *= 0.3
 	else:
 		model.hit()
+		HitSpark.spawn(get_parent(), global_position + ((from - global_position) * Vector3(1, 0, 1)).limit_length(0.35) + Vector3.UP * 1.1, from,
+				HitSpark.PAIN, 1.2 + share)
 	_struck = true
 	nudge_camera(global_position - from, share)
 	Haptics.tap(share)
@@ -842,13 +844,16 @@ func _landed(weapon: ItemData, hits: int, ahead: Vector3, foe: Health) -> void:
 	use_up(weapon)
 
 
-## Quello che si vede di un colpo forte: il terzo della catena scintille d'oro da chi lo prende. Le mosse la runa a terra, la stessa
-## del pulsante: nel Giro sotto il PG, con l'anello che si apre; nel Balzo sotto il bersaglio, con la polvere, e lui stordito.
+## Quello che si vede di un colpo forte: il terzo della catena scintille d'oro da chi lo prende, e con l'ascia la terra spaccata. Le
+## mosse la runa a terra, la stessa del pulsante: nel Giro sotto il PG, con l'anello che si apre; nel Balzo sotto il bersaglio, con
+## la polvere e le crepe, e lui stordito.
 func _show_gold(weapon: ItemData, body: Node3D, ahead: Vector3) -> void:
 	var at := body.global_position if body and _blow.whirl == 0.0 else global_position + (ahead if _blow.whirl == 0.0 else Vector3.ZERO)
 	if not _move:
 		Burst.spawn(get_parent(), at + Vector3.UP * 1.1, {count = 14, color = GOLD, size = 0.13, speed = 5.5, seconds = 0.4, fall = -7.0,
 				radius = 0.12, spread = 100.0, drag = 4.0, glow = true})
+		if _blow.weight >= 0.8:                # l'ascia arriva fino a terra
+			GroundCrack.split(get_parent(), at, ahead, 1.6, 360.0, GOLD)
 		return
 	RuneFlash.spawn(get_parent(), at, _move.rune, 1.4)
 	if _blow.whirl > 0.0:
@@ -856,6 +861,7 @@ func _show_gold(weapon: ItemData, body: Node3D, ahead: Vector3) -> void:
 	if _blow.leap > 0.0:
 		Burst.spawn(get_parent(), at + Vector3.UP * 0.15, {count = 18, color = Color(0.62, 0.58, 0.5, 0.5), size = 0.75, speed = 5.0,
 				seconds = 0.6, fall = 0.2, lift = 0.12, spread = 180.0, drag = 6.0})
+		GroundCrack.split(get_parent(), at, ahead, 2.6, 360.0, GOLD)
 	if _blow.stun > 0.0 and body and body.has_method(&"daze"):
 		body.daze(_blow.stun, GOLD)
 

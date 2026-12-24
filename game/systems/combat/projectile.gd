@@ -8,12 +8,14 @@ signal landed(on_prey: bool)           ## arrivata: vero = ha preso chi doveva p
 const HEIGHT := 1.3                    ## metri da terra a cui parte
 const LIFE := 2.0                      ## secondi di volo al massimo
 const STUCK := 1.2                     ## secondi in cui resta piantata
+const TAIL := 2.4                      ## metri di coda in volo
 
 var _velocity := Vector3.ZERO
 var _damage := 0.0
 var _shooter: CollisionObject3D
 var _only: Node                        ## solo lui si fa male (frecce dei nemici: il PG), gli altri la fermano e basta
 var _left := LIFE
+var _tail: MeshInstance3D              ## la striscia che si lascia dietro in volo
 
 
 ## Parte da chi tira verso `at` (un punto a terra). `scene` = modello con la punta verso −Z.
@@ -21,6 +23,9 @@ static func shoot(scene: PackedScene, shooter: CollisionObject3D, at: Vector3, a
 	var p := new()
 	if scene:
 		p.add_child(scene.instantiate())
+	p._tail = WeaponTrail.tail(TAIL, 0.2, BlowTrail.WARM if shooter is Enemy else WeaponTrail.STEEL)
+	p._tail.scale.z = 0.01
+	p.add_child(p._tail)
 	p._shooter = shooter
 	p._only = only
 	p._damage = attack.damage * scale
@@ -51,12 +56,14 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 		global_position = hit.position
+		_tail.queue_free()
 		set_physics_process(false)
 		get_tree().create_timer(STUCK, false).timeout.connect(queue_free)
 		return
 	if is_instance_valid(_shooter) and _shooter is Enemy and _passes(_shooter.prey_was(), to):
 		_shooter.slipped()
 	global_position = to
+	_tail.scale.z = minf(_velocity.length() * (LIFE - _left) / TAIL, 1.0)
 	if _left <= 0.0:
 		landed.emit(false)
 		queue_free()

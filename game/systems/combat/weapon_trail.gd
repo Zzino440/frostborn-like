@@ -2,6 +2,7 @@ class_name WeaponTrail
 extends MeshInstance3D
 ## Scia dell'arma: un nastro fra impugnatura e punta del modello in mano, da poco prima a poco dopo l'impatto. Un disegno solo,
 ## senza luci né ombra. Un affondo (`ActionData.thrust`) lascia una striscia corta e dritta. Gli attrezzi non ce l'hanno.
+## Quella dei nemici (`follow`) la guida BlowTrail: senza arma segue una mano o una zampa (`limb`, `claws`).
 ##   trail.sweep(model, item, action, from)    # parte quel colpo della catena dal secondo `from` della clip (Player._start_swing)
 ##   trail.strong = true               # colpo speciale delle rune, terzo colpo, mossa: d'oro
 ##   trail.stop()                      # colpo interrotto: quello che c'è sfuma
@@ -28,8 +29,11 @@ static var _material: ShaderMaterial
 static var _ends := {}                 ## scena dell'arma → [impugnatura, punta] nello spazio della sua radice
 
 var strong := false
+var limb := 0.0                        ## metri: quanto è largo il segno di una mano o di una zampa (0 = arma, da impugnatura a punta)
+var claws := false                     ## …e se sono graffi
 
-var _model: CharacterModel
+var _skeleton: Skeleton3D
+var _blade: Node3D                     ## il modello in mano, o l'osso
 var _tint := STEEL
 var _thrust := false
 var _grip := Vector3.ZERO
@@ -56,23 +60,40 @@ func sweep(model: CharacterModel, item: ItemData, action: ActionData, from := 0.
 	var held := model.held_model()
 	if not held:
 		return
-	if _model != model:                # i punti si prendono a scheletro aggiornato: in _process l'arma sarebbe quella di prima
-		_model = model
-		model.skeleton.skeleton_updated.connect(_sample)
-	var ends := _ends_of(item.held_scene, held)
-	_grip = ends[0]
-	_tip = ends[1]
 	_thrust = action.thrust
-	_tint = STEEL.lerp(_rarity_color(item.rarity), TINT) if RARITY.has(item.rarity) else STEEL
+	follow(model.skeleton, held, action.seconds(from, action.impact_time),
+			STEEL.lerp(_rarity_color(item.rarity), TINT) if RARITY.has(item.rarity) else STEEL, action.seconds(0.0, action.whirl))
 	strong = action.golden
-	_time = BEFORE - action.seconds(from, action.impact_time)
-	_until = BEFORE + action.seconds(0.0, action.whirl) + AFTER
+
+
+## `blade` (un'arma, o l'osso di una mano) arriva al colpo fra `left` secondi e continua a correre per `longer`.
+func follow(skeleton: Skeleton3D, blade: Node3D, left: float, tint: Color, longer := 0.0) -> void:
+	if _skeleton != skeleton:          # i punti si prendono a scheletro aggiornato: in _process l'arma sarebbe quella di prima
+		_skeleton = skeleton
+		skeleton.skeleton_updated.connect(_sample)
+	_blade = blade
+	if limb == 0.0:
+		var ends := _ends_of(blade)
+		_grip = ends[0]
+		_tip = ends[1]
+	_tint = tint
+	strong = false
+	_time = BEFORE - left
+	_until = BEFORE + longer + AFTER
 	_fade = 1.0
 	_grips.clear()
 	_tips.clear()
 	_ribbon.clear_surfaces()
 	show()
 	set_process(true)
+
+
+## Metri corsi finora dalla punta.
+func road() -> float:
+	var far := 0.0
+	for i in _tips.size() - 1:
+		far += _tips[i].distance_to(_tips[i + 1])
+	return far
 
 
 ## Il colpo non c'è più: niente punti nuovi, quello che si vede sfuma.
@@ -94,19 +115,16 @@ func _process(delta: float) -> void:
 
 
 func _sample() -> void:
-	if not is_processing() or _time < 0.0 or _time > _until:
+	if not is_processing() or _time < 0.0 or _time > _until or not is_instance_valid(_blade) or _blade.is_queued_for_deletion():
 		return
-	var held := _model.held_model()
-	if not held:
-		return
-	var tip := held.global_transform * _tip
+	var tip := _blade.global_transform * _tip
 	var again := _frame == Engine.get_process_frames() or (not _tips.is_empty() and _tips[-1].distance_to(tip) < STEP)
 	if again and not _tips.is_empty():
 		_tips[-1] = tip
-		_grips[-1] = held.global_transform * _grip
+		_grips[-1] = _blade.global_transform * _grip
 	else:
 		_tips.append(tip)
-		_grips.append(held.global_transform * _grip)
+		_grips.append(_blade.global_transform * _grip)
 	_frame = Engine.get_process_frames()
 	if _tips.size() >= 2:
 		_draw_ribbon()
@@ -116,7 +134,9 @@ func _draw_ribbon() -> void:
 	var color := (GOLD if strong else _tint).srgb_to_linear()
 	_ribbon.clear_surfaces()
 	_ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	if _thrust:
+	if limb > 0.0:
+		_add_swipe(color)
+	elif _thrust:
 		_add_streak(color)
 	else:
 		_add_fan(color)
@@ -164,6 +184,22 @@ func _add_streak(color: Color) -> void:
 		_add_pair(at - width, at + width, Color(color, shown * u), 1.0)
 
 
+## Mano o zampa: una fascia lungo la strada che ha fatto, di taglio verso la camera, sottile in coda.
+func _add_swipe(color: Color) -> void:
+	var camera := get_viewport().get_camera_3d()
+	var eye := camera.global_basis.z if camera else Vector3.UP
+	var last := _tips.size() - 1
+	for k in SEGMENTS + 1:
+		var u := float(k) / SEGMENTS
+		var i := mini(floori(u * last), last - 1)
+		var t := u * last - i
+		var before := _tips[maxi(i - 1, 0)]
+		var after := _tips[mini(i + 2, last)]
+		var at := _tips[i].cubic_interpolate(_tips[i + 1], before, after, t)
+		var side := (after - before).cross(eye).normalized() * limb * 0.5 * minf(0.25 + u * 1.1, (1.0 - u) * 5.0 + 0.15)
+		_add_pair(at - side, at + side, Color(color, OPACITY * _fade * u), 2.0 if claws else 1.0)
+
+
 func _add_pair(a: Vector3, b: Vector3, color: Color, kind: float) -> void:
 	_ribbon.surface_set_color(color)
 	_ribbon.surface_set_uv(Vector2(kind, 0.0))
@@ -174,7 +210,8 @@ func _add_pair(a: Vector3, b: Vector3, color: Color, kind: float) -> void:
 
 
 ## Impugnatura (punto `Grip`) e punta: l'estremo del modello più lontano dalla mano lungo il suo asse lungo. Una volta per arma.
-static func _ends_of(scene: PackedScene, held: Node3D) -> Array:
+static func _ends_of(held: Node3D) -> Array:
+	var scene := held.scene_file_path
 	if not _ends.has(scene):
 		var box := AABB()
 		var first := true
@@ -206,6 +243,23 @@ static func _shared() -> ShaderMaterial:
 		_material = ShaderMaterial.new()
 		_material.shader = preload("res://game/systems/combat/weapon_trail.gdshader")
 	return _material
+
+
+## La coda di una freccia: una striscia ferma dietro a chi vola verso −Z, e che si sposta con lei.
+static func tail(length: float, width: float, tint: Color) -> MeshInstance3D:
+	var me := MeshInstance3D.new()
+	var strip := ImmediateMesh.new()
+	strip.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for end: Vector2 in [Vector2(length, 0.0), Vector2(0.0, OPACITY)]:
+		for edge in 2:
+			strip.surface_set_color(Color(tint.srgb_to_linear(), end.y))
+			strip.surface_set_uv(Vector2(1.0, edge))
+			strip.surface_add_vertex(Vector3((edge - 0.5) * width, 0.0, end.x))
+	strip.surface_end()
+	me.mesh = strip
+	me.material_override = _shared()
+	me.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return me
 
 
 ## Una scia ferma in `at`, per far preparare lo shader durante il caricamento (coperta dalla schermata). Se ne va con `parent`.

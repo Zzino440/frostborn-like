@@ -34,7 +34,7 @@ enum State { IDLE, CHASE, ATTACK, RETURN, DEAD, WANDER, MARCH }   # i nuovi in f
 @export var walk_step_times: PackedFloat32Array = [0.22, 0.52, 0.87, 1.1]
 @export var step_volume_db := -14.0
 @export var turn_speed := 10.0
-@export var flash_strength := 0.45
+@export var flash_strength := 0.8
 @export var hit_volume_db := 0.0
 ## Vagare a riposo (draugr): cammina piano verso punti a caso entro tanti metri dal suo punto, con pause in `clip_idle`.
 ## 0 = resta fermo (lupo).
@@ -136,12 +136,13 @@ var _impacts: Array[float] = []        ## impatti del morso che devono ancora ar
 var _last_impact := 0.0
 var _loading := 1.0                    ## velocità della clip mentre carica (gli ultimi SNAP secondi sempre 1)
 var _sign: BlowSign                    ## il lampo di chi sta per colpire
+var _trail: BlowTrail                  ## la scia dell'arma, del pugno o della zampa
 var _step_left := 0.0                  ## metri di passo avanti rimasti a questo colpo
 var _beside := false                   ## è alla distanza del colpo
 var _slip_left := SLIP
 var _girth := 0.35                     ## raggio del corpo (collisione)
 var _call_in := 0.0                    ## secondi al prossimo verso da fermo
-var _overlay := StandardMaterial3D.new()
+var _overlay := ShaderMaterial.new()
 var _flash: Tween
 var _recoil := Quaternion.IDENTITY     ## contraccolpo del modello, nello spazio del corpo
 var _recoiling: Tween
@@ -201,9 +202,7 @@ func _ready() -> void:
 	add_to_group(Targeting.GROUP)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
-	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_overlay.albedo_color = Color(1.0, 0.95, 0.85, 0.0)
+	_overlay.shader = preload("res://game/world/enemies/hit_glow.gdshader")
 	var players := _model.find_children("*", "AnimationPlayer", true, false)
 	if players.is_empty():   # modello senza clip (draugr): le tracce `%GeneralSkeleton:` partono dalla radice del modello
 		_anim = AnimationPlayer.new()
@@ -544,7 +543,9 @@ func _load(at: float, lead: float) -> void:
 	_anim.speed_scale = _loading
 	if not _sign:
 		_sign = BlowSign.new(self)
+		_trail = BlowTrail.new(self)
 	_sign.watch()
+	_trail.watch()
 
 
 ## Secondi al prossimo colpo che sta per dare (INF = nessuno). `on_prey` = solo se adesso prenderebbe il PG.
@@ -556,6 +557,11 @@ func blow_left(on_prey := false) -> float:
 	if _impacts.is_empty() or (on_prey and not near_prey(data.attack, _step_left)):
 		return INF
 	return _impacts[0] - _bite_time
+
+
+## La mossa in corso (null = il colpo semplice, o niente).
+func move_now() -> EnemyMoveData:
+	return _moves.current if _moves else null
 
 
 ## Chi dà il primo colpo che adesso prenderebbe il PG (null = nessuno): il momento di schivare è il suo `blow_left(true)`.
@@ -1235,6 +1241,9 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 		elif not _voice.cry(EnemyVoice.HURT, data.hit_sound, data.voice_pitch) and not DamageNumber.strong:   # da morto suona `death_sound` (_on_died)
 			_blow_only()                   # il colpo d'oro ha già il suo, dal PG
 	_spawn_hit_fx(from)
+	var toward := _flat(from - global_position)
+	HitSpark.spawn(get_parent(), global_position + toward.limit_length(0.4) + Vector3.UP * clampf(health.bar_height * 0.5, 0.5, 1.5), from,
+			HitSpark.GOLD if DamageNumber.strong else HitSpark.STEEL, 1.9 if DamageNumber.strong else 1.3)
 	_recoil_from(from)
 	asleep = false
 	if _goal and _flat(from - global_position).length() > 0.5:   # più vicino: non è un colpo, sono i pali che ha sotto i piedi
@@ -1243,11 +1252,11 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 		_moves.wounded(health.health / health.max_health)
 	if _flash:
 		_flash.kill()
-	_overlay.albedo_color.a = flash_strength
+	_overlay.set_shader_parameter(&"strength", flash_strength)
 	_wear_overlay(_overlay)
 	_flash = create_tween()
 	_flash.tween_interval(FLASH_HOLD)
-	_flash.tween_property(_overlay, "albedo_color:a", 0.0, FLASH_FADE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_flash.tween_property(_overlay, ^"shader_parameter/strength", 0.0, FLASH_FADE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_flash.tween_callback(_wear_overlay.bind(null))
 	# Colpito da fermo, o tornando mentre il PG è ancora nel territorio: insegue. Tornando con il PG fuori no,
 	# se no non si scappa.

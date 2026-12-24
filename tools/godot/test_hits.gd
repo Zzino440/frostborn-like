@@ -73,7 +73,7 @@ func _check_every_enemy() -> void:
 			load(FOLDER + "enemy_voice.gd").get(turns).clear()
 		enemy.health.damage(1.0, from)
 		_check(enemy._model.find_children("*", "MeshInstance3D", true, false).any(func(m: MeshInstance3D) -> bool: return m.material_overlay == enemy._overlay)
-				and is_equal_approx(enemy._overlay.albedo_color.a, 0.45), "%s: lampo acceso" % id)
+				and is_equal_approx(enemy._overlay.get_shader_parameter(&"strength"), enemy.flash_strength), "%s: lampo acceso" % id)
 		if enemy.health.damage_reduction == 0.0:   # con lo scudo alzato suona lo scudo (_check_shield)
 			_check(_pitches(enemy.data.hit_sound).has(snappedf(enemy.data.voice_pitch, 0.001)), "%s: lamento a %.2f" % [id, enemy.data.voice_pitch])
 		var most := 0.0

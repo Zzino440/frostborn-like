@@ -23,6 +23,7 @@ var _left: Dictionary[StringName, float] = {}    ## galdr → secondi che mancan
 var _total: Dictionary[StringName, float] = {}
 var _held := false                     ## il pulsante è ancora premuto: finita una parola se ne dice un'altra
 var _breath := 0.0                     ## secondi dall'inizio della parola di adesso
+var _breathed := false                 ## …il fiato che si vede è già uscito
 var _line: Label3D                     ## le parole sopra la testa, finché l'urlo non esce
 
 @onready var _player: CharacterBody3D = get_parent()
@@ -36,6 +37,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_breath += delta
+	if _line and not _breathed and _breath >= OPENS:
+		_breathed = true
+		_breathe(said + 1)
 	for id in _left.keys():
 		_left[id] -= delta
 		if _left[id] <= 0.0:
@@ -144,6 +148,7 @@ func _goes_on(song: GaldrData) -> bool:
 ## Comincia la prossima parola: compare sopra la testa dopo le altre, il gesto si fa più grande, il fiato più basso e più forte.
 func _say(song: GaldrData) -> void:
 	_breath = 0.0
+	_breathed = false
 	if said == 0:
 		_line = SongStone.glowing("")
 		_line.modulate.a = 1.0
@@ -168,6 +173,15 @@ func _say(song: GaldrData) -> void:
 	voice.play()
 	Haptics.tap(0.15 * (said + 1))
 	_player.nudge_camera(-_player.visual.global_basis.z, 0.1 * (said + 1))
+
+
+## Il fiato esce quando la bocca si apre, più lungo a ogni parola.
+func _breathe(word: int) -> void:
+	var skeleton: Skeleton3D = _player.model.skeleton
+	var ahead := skeleton.global_basis.z.normalized()
+	var mouth := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"Head")).origin + ahead * 0.16 + Vector3.UP * 0.05
+	Flurry.puff(mouth, 6 + 5 * word, {color = Color(Flurry.BREATH, 0.6), speed = 0.5 + 0.2 * word, lift = 0.1, ahead = ahead * (2.5 + 1.5 * word),
+			spread = 0.05, size = 0.09 + 0.05 * word, life = 0.45, fall = -0.2, drag = 2.6, bits = 0.0})
 
 
 ## Con un bersaglio la riga parte dalla testa e va dall'altra parte: in mezzo gli coprirebbe il nome e la vita (TargetBar).
