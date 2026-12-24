@@ -180,6 +180,14 @@ func _run() -> void:
 	panel = _main.get_node("Hud/Root/LootPanel")
 	_main.get_node("Hud")._open_loot(loot)
 	_check(panel.visible and not panel.get_node("%TakeAll").disabled, "Bottino riaperto, Prendi tutto acceso")
+	var bag: Control = _main.get_node("Hud/Root/InventoryPanel")
+	await _tab()
+	_check(not panel.visible and not bag.visible, "Tab mentre si rovista: chiude, lo Zaino non si apre")
+	await _tab()
+	_check(bag.visible, "Tab senza Bottino: apre lo Zaino")
+	await _tab()
+	_check(not bag.visible, "e lo richiude")
+	_main.get_node("Hud")._open_loot(loot)
 	panel._take_all()
 	_check(not panel.visible, "svuotato: il Bottino si chiude")
 	_check(wolf.gone and _player.inventory.has_item(MEAT), "presa la carne: il cadavere sparisce")
@@ -284,6 +292,15 @@ static func _flat(v: Vector3) -> Vector3:
 func _frames(n: int) -> void:
 	for i in n:
 		await physics_frame
+
+
+func _tab() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_TAB
+	key.physical_keycode = KEY_TAB
+	key.pressed = true
+	Input.parse_input_event(key)
+	await _frames(3)
 
 
 func _check(ok: bool, what: String) -> void:

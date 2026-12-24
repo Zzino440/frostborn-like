@@ -189,6 +189,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		var panel: Control = $Root.get_node(NodePath(PANEL_KEYS[key.keycode]))
 		_toggle(panel, not panel.visible)
 		return
+	if key.keycode == KEY_TAB and _loot.visible:   # mentre si rovista Tab chiude, non passa allo Zaino (I sì)
+		_loot.hide()
+		return
 	match key.keycode:
 		KEY_I, KEY_TAB:
 			_toggle(_inventory, not _inventory.visible)
