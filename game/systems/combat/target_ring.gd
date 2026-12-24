@@ -82,6 +82,20 @@ static func diameter_around(body: Node3D) -> float:
 	return (radius + MARGIN) / 0.86 * 2.0     # il filo sta a 0,86 del raggio dell'anello (shader)
 
 
+## Diametro che gira attorno a quello che si vede (le mesh del corpo), con MARGIN: per le cose piccole da cogliere a mano, che hanno
+## la collisione molto più larga di loro perché il dito le trovi.
+static func diameter_of_model(body: Node3D) -> float:
+	var radius := 0.0
+	var to_body := body.global_transform.affine_inverse()
+	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		var box := (to_body * mesh.global_transform) * mesh.get_aabb()
+		for side: float in [-box.position.x, -box.position.z, box.end.x, box.end.z]:
+			radius = maxf(radius, side)
+	if radius <= 0.0:
+		return diameter_around(body)
+	return (radius * body.global_basis.get_scale().x + MARGIN) / 0.86 * 2.0
+
+
 func _fit_terrain() -> void:
 	var map := get_tree().get_first_node_in_group(&"game_map")
 	var data: Terrain3DData = map.terrain.data if map and map.terrain else null

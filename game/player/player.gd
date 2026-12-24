@@ -1491,7 +1491,8 @@ func _set_next(node: ResourceNode) -> void:
 ## L'anello crema: sul nodo verso cui cammina da solo, altrimenti su quello a portata.
 func _show_gather_ring() -> void:
 	var node := _next if _next else target
-	_gather_ring.follow_body(node, TargetRing.diameter_around(node) if node else 0.0)
+	var by_hand := node != null and node.tool == null
+	_gather_ring.follow_body(node, 0.0 if not node else TargetRing.diameter_of_model(node) if by_hand else TargetRing.diameter_around(node))
 
 
 ## Un nemico dà la caccia, colpisce o marcia entro GATHER_DANGER.

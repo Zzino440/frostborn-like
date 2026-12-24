@@ -42,6 +42,7 @@ func _run() -> void:
 	await _by_a_container()
 	await _edge()
 	await _one_tree_in_the_base()
+	_rings()
 	_main._show_world_map(false)
 	_main._on_place_entered(load("res://data/places/place_pine_forest.tres"))
 	await _ready_map()
@@ -49,6 +50,16 @@ func _run() -> void:
 	await _trees_in_a_zone()
 	print("GATHER WALK ok" if _fails == 0 else "GATHER WALK %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
+
+
+## Il filo dell'anello crema gira attorno a quello che si vede, non alla collisione, larga perché il dito trovi le cose piccole.
+func _rings() -> void:
+	for plant: String in ["pickup_fiber", "pickup_berry_bush", "pickup_branch", "pickup_stone"]:
+		var node: Node3D = load("res://game/world/pickup/%s.tscn" % plant).instantiate()
+		_main.map.add_child(node)
+		var wire: float = load("res://game/systems/combat/target_ring.gd").diameter_of_model(node) * 0.43
+		_check(wire > 0.3 and wire < 0.8, "%s: anello di %.2f m di raggio" % [plant, wire])
+		node.free()
 
 
 func _five_branches() -> void:
