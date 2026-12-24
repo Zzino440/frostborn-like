@@ -7,7 +7,7 @@ extends SceneTree
 
 const SAVE := "user://test_enemies/character.json"
 const FOLDER := "res://game/world/enemies/"
-const NAMES: Array[String] = ["wolf_alpha", "draugr_axe", "raider", "archer", "bear", "raider_chief", "wolf_frost", "draugr_frost",
+const NAMES: Array[String] = ["wolf_alpha", "draugr_axe", "raider", "archer", "bear", "raider_chief", "wolf_black", "wolf_frost", "draugr_frost",
 	"undead_guard", "guard_chief", "king_hunter", "king_smith", "king_frost", "king_nameless"]
 const KINGS := 4                       ## gli ultimi della lista
 const PATIENCE := 60 * 12              ## passi entro cui deve aver colpito

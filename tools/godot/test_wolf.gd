@@ -58,7 +58,7 @@ func _run() -> void:
 		if n is AudioStreamPlayer3D: heard.append(n.stream)
 		elif n.scene_file_path.ends_with("hit_fx_fur.tscn"): heard.append("fur"))
 
-	# 1. Un lupo a 8 m si avvicina e morde: 20 da nudo
+	# 1. Un lupo a 8 m si avvicina e morde: da nudo, il danno intero
 	_place(wolf.global_position + Vector3(8.0, 0.0, 0.0))
 	# Manichino accanto al PG, dal lato del lupo: il morso non deve toccarlo
 	var dummy: Node3D = load("res://game/world/dummy/training_dummy.tscn").instantiate()
@@ -80,7 +80,7 @@ func _run() -> void:
 			break
 	_check(ran, "inseguendo corre (clip %s)" % wolf.clip_run)
 	_check(steps >= 3, "inseguendo si sentono i passi (%d)" % steps)
-	_check(bites.size() == 1 and is_equal_approx(bites[0], 20.0), "morso da nudo = 20 (%s)" % [bites])
+	_check(bites.size() == 1 and is_equal_approx(bites[0], wolf.data.attack.damage), "morso da nudo = %.0f (%s)" % [wolf.data.attack.damage, bites])
 	var dummy_health: Node = dummy.get_node("Health")
 	var to_dummy := _flat(dummy.global_position - wolf.global_position)
 	var attack: Resource = wolf.data.attack
@@ -97,17 +97,18 @@ func _run() -> void:
 	# 2. Morso con l'outfit base (10,2): tolto col corpo v09, i capi vecchi sono in data/_archivio/wear/. Da rimettere
 	#    col primo outfit rifatto (era: indossa i capi dello zaino, poi un morso = 10,2).
 
-	# 3. Due colpi di spada lo uccidono: il cadavere resta, con pelle e carne
+	# 3. Pochi colpi di spada lo uccidono: il cadavere resta, con pelle e carne
 	health.reset()
 	_player.hold_item(SWORD)
 	heard.clear()
-	for i in 2:
+	var blows := ceili(wolf.data.max_health / SWORD.attack.damage)
+	for i in blows:
 		var to: Vector3 = wolf.global_position - _player.global_position
 		_player.global_position = wolf.global_position - _flat(to).normalized() * 1.2
 		Melee.hit(_player, _flat(to), SWORD.attack)
-	_check(not wolf.health.is_alive() and wolf.state == DEAD, "2 colpi di spada uccidono il lupo")
-	_check(heard.count(wolf.data.hit_sound) == 1 and wolf.data.death_sound in heard and heard.count("fur") == 2,
-			"colpito: guaito una volta, morte, 2 ciuffi di pelo (%s)" % [heard])
+	_check(not wolf.health.is_alive() and wolf.state == DEAD, "%d colpi di spada uccidono il lupo" % blows)
+	_check(wolf.data.hit_sound in heard and wolf.data.death_sound in heard and heard.count("fur") == blows,
+			"colpito: guaito, poi la morte, e un ciuffo di pelo a colpo (%s)" % [heard])
 	await _frames(2)
 	_check(_player.enemy_target == null, "il cadavere non resta agganciato")
 	await _frames(90)

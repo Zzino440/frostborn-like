@@ -18,7 +18,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 45.0
+damage = 56.0
 reach = 1.65
 arc_deg = 60.0
 lunge = 0.65
@@ -29,7 +29,7 @@ script = ExtResource("r4")
 id = &"bite"
 windup = 0.38
 recover = 0.7
-damage = 45.0
+damage = 56.0
 reach = 1.65
 lunge = 0.65
 arc_deg = 60.0
@@ -46,13 +46,13 @@ display_name = "Lupo del gelo"
 rank = 0
 fame = 80
 biped = false
-max_health = 260.0
+max_health = 320.0
 bar_height = 1.9
 speed = 4.1
 detect_range = 11.0
 leash_range = 30.0
 attack = SubResource("blow")
-attack_interval = 1.7
+attack_interval = 1.6
 windup = 0.38
 moves = Array[ExtResource("r4")]([SubResource("m_bite")])
 drops = Dictionary[ExtResource("r3"), int]({

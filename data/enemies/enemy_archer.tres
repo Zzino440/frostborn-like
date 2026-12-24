@@ -21,7 +21,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 34.0
+damage = 42.0
 reach = 13.0
 arc_deg = 90.0
 lunge = 0.0
@@ -34,7 +34,7 @@ shape = 4
 clip = ExtResource("r5")
 windup = 0.85
 recover = 0.8
-damage = 34.0
+damage = 42.0
 reach = 13.0
 warning = 0.95
 speed = 20.0
@@ -50,7 +50,7 @@ display_name = "Arciere"
 rank = 0
 fame = 50
 biped = true
-max_health = 160.0
+max_health = 190.0
 bar_height = 2.1
 speed = 2.9
 detect_range = 12.0

@@ -15,14 +15,16 @@ const COLD_FROST := 0.10 / 60.0       ## frazione della vita che si gela in un s
 const SNOW_WOLVES := 2          ## lupi in più a zona quando nevica
 const SNOW_PLANTS := 0.5        ## fibre e bacche sotto la neve
 ## Le prime visite alle terre verdi, finché nessun re è caduto: [quanti nemici, quanto valgono in vita e danni]. Il PG ci arriva
-## senza vestiti: si impara con pochi, e giovani; quando ha l'abito da cacciatore li trova come sono (docs/balance.md → «Primi passi»).
+## senza vestiti: si impara con pochi, e giovani, poi crescono con lui; con l'abito da cacciatore li trova come sono
+## (docs/gameplay.md → «Primi passi»).
 const FIRST_VISITS := {
-	&"place_pine_forest": [[0.45, 0.6], [0.7, 0.8]],
-	&"place_stone_field": [[0.6, 0.7], [0.8, 0.85]],
+	&"place_pine_forest": [[0.45, 0.52], [0.7, 0.7], [1.0, 0.8], [1.0, 0.9]],
+	&"place_stone_field": [[0.6, 0.62], [0.8, 0.76], [1.0, 0.85], [1.0, 0.93]],
 }
 
 ## In quanti stanno insieme i nemici di una zona, da–a (`ZoneProps.enemy_pack`, docs/gameplay.md → «Nemici in gruppetti»): nelle
 ## terre verdi dalla terza visita, quando si sa anche il Giro (`WeaponMoveData.outings`).
+const PACKS_FROM := 2           ## visite a una terra verde prima di trovarli in gruppo
 const PACKS := {PlaceData.Difficulty.EASY: Vector2i(2, 3), PlaceData.Difficulty.MEDIUM: Vector2i(3, 4), PlaceData.Difficulty.HARD: Vector2i(3, 4)}
 
 ## Tempo e ora di una visita (docs/world.md → «Atmosfere»), scelti da giornata e luogo: tornandoci lo stesso giorno sono gli stessi.
@@ -83,11 +85,12 @@ func _dress_zone(props: ZoneProps, place: PlaceData) -> void:
 	if visits < first.size() and Progress.kings.is_empty():
 		ZoneRules.scale_enemies(props, first[visits][0])
 		ZoneRules.weaken_enemies(props, first[visits][1])
-	if visits >= first.size():
+	if visits >= PACKS_FROM or first.is_empty():
 		props.enemy_pack = PACKS.get(place.difficulty, Vector2i.ONE)
 	if not is_winter():
 		return
-	ZoneRules.change_enemies(props, "wolf", SNOW_WOLVES)
+	for wolf: String in ["wolf", "wolf_black"]:
+		ZoneRules.change_enemies(props, wolf, SNOW_WOLVES)
 	props.extra_pickup_counts = props.extra_pickup_counts.duplicate()
 	for i in props.extra_pickup_counts.size():
 		props.extra_pickup_counts[i] = Vector2i((Vector2(props.extra_pickup_counts[i]) * SNOW_PLANTS).ceil())

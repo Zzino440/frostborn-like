@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="r1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite.tres" id="r5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite_flesh.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/items/resources/res_meat_wolf.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r10"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_growl.tres" id="r11"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_hurt.tres" id="r12"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_death.tres" id="r13"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_steps.tres" id="r14"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_howl.tres" id="r15"]
+
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("r2")
+damage = 38.0
+reach = 1.5
+arc_deg = 60.0
+lunge = 0.6
+hitstop = 0.0
+
+[sub_resource type="Resource" id="m_bite"]
+script = ExtResource("r4")
+id = &"bite"
+windup = 0.38
+recover = 0.7
+damage = 38.0
+reach = 1.5
+lunge = 0.6
+arc_deg = 60.0
+distance = Vector2(0.0, 1.8)
+weight = 1.4
+sound = ExtResource("r5")
+impact_sound = ExtResource("r6")
+
+[sub_resource type="Resource" id="m_worry"]
+script = ExtResource("r4")
+id = &"worry"
+windup = 0.38
+recover = 0.9
+damage = 38.0
+reach = 1.5
+lunge = 0.6
+arc_deg = 60.0
+count = 2
+every = 0.75
+distance = Vector2(0.0, 1.8)
+sound = ExtResource("r5")
+impact_sound = ExtResource("r6")
+
+[resource]
+script = ExtResource("r1")
+id = &"enemy_wolf_black"
+display_name = "Lupo nero"
+rank = 0
+fame = 40
+biped = false
+max_health = 220.0
+bar_height = 1.75
+speed = 4.2
+detect_range = 11.0
+leash_range = 30.0
+attack = SubResource("blow")
+attack_interval = 1.6
+windup = 0.38
+moves = Array[ExtResource("r4")]([SubResource("m_bite"), SubResource("m_worry")])
+drops = Dictionary[ExtResource("r3"), int]({
+ExtResource("r7"): 1,
+ExtResource("r10"): 2
+})
+chance_drops = Dictionary[ExtResource("r3"), float]({
+ExtResource("r8"): 0.6,
+ExtResource("r9"): 0.3
+})
+voice_pitch = 0.92
+alert_sound = ExtResource("r11")
+attack_sound = ExtResource("r5")
+bite_hit_sound = ExtResource("r6")
+hit_sound = ExtResource("r12")
+death_sound = ExtResource("r13")
+step_sound = ExtResource("r14")
+idle_sound = ExtResource("r15")

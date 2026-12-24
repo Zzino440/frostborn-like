@@ -228,14 +228,52 @@ Conti di `balance_report.gd`, non misure: uscite per atto, cure usate e carne tr
 - Senza cibo la catasta alta passa le 10 ore: la regola si guarda a passo pieno.
 - Dal terzo atto la legna avanza: è il materiale di due anelli prima. **Se in prova abbonda già nel secondo, si abbassa il tetto (32 → 26), non la velocità.**
 
+## Quanto costa uno scontro (2026-12-24)
+
+L'utente: «col nuovo sistema di combattimento sembra tutto molto semplice». Misurato prima di toccare: `tools/godot/fight_cost.gd` fa combattere i gruppetti veri di ogni terra con chi ci arriva col gradino giusto, senza cure, con tre mani. La difficoltà non era bassa ovunque: **non saliva**. Le terre arancioni erano le più facili di tutte (due predoni toglievano meno di un draugr), i lupi non contavano mai.
+
+**Fasce scelte**, vita persa in un gruppetto tipico senza curarsi. Sono scelte di Claude, da confermare giocando:
+
+| Terre | Solo Attacco | Mano normale (schiva metà dei colpi) | Mano brava (nove su dieci) |
+|---|---|---|---|
+| Verdi | 45–70% | 15–25% | 2–10% |
+| Arancioni | 55–90% | 15–35% | 6–18% |
+| Rosse | 75–100% | 30–45% | 11–28% |
+
+Chi porta il sigillo costa di più: 75%, 125% e 160% a chi preme solo Attacco, cioè nelle terre arancioni e rosse senza schivare si perde.
+
+| Gruppetto | Prima: solo Attacco · normale · brava | Ora |
+|---|---|---|
+| 2 draugr | 36 · 9 · 3% | 41 · 14 · 2% |
+| 3 draugr | 54 · 22 · 3% | 72 · 29 · 6% |
+| 3 lupi | 23 · 10 · 4% | 41 · 16 · 4% |
+| Capobranco e lupo | 40 · 5 · 9% | 61 · 22 · 10% |
+| Draugr con l'ascia e draugr | 64 · 37 · 15% | 73 · 31 · 7% |
+| Orso | 17 · 17 · 14% | 60 · 26 · 14% |
+| 3 lupi (arancioni), ora lupi neri | 8 · 2 · 0% | 92 · 33 · 18% |
+| 2 predoni | 15 · 2 · 2% | 56 · 9 · 6% |
+| 2 predoni e arciere | 25 · 12 · 15% | 66 · 17 · 10% |
+| Capo dei predoni e predone | 90 · 40 · 12% | 127 · 51 · 26% |
+| 3 lupi del gelo | 38 · 17 · 2% | 85 · 35 · 15% |
+| 3 draugr di brina | 83 · 34 · 14% | uguale |
+| 2 guardiani e draugr di brina | 73 · 35 · 28% | uguale |
+
+- **Cosa è cambiato**: vita, danni e pause di lupo, draugr, capobranco, orso, predone, arciere e lupo del gelo. Draugr con l'ascia, capo dei predoni, draugr di brina, guardiano, capitano e re restano com'erano. Il lupo delle terre arancioni è diventato il **lupo nero** ([gameplay.md](gameplay.md) → «Nemici: gradini»).
+- **Le prime uscite non cambiano**: nemici più forti, quindi più bassa la quota delle prime due visite (`Seasons.FIRST_VISITS`) e dei primi due lupi (`FirstWolves.YOUNG`), così che vita e danni veri siano quelli di prima. Poi crescono col giocatore: terza e quarta visita all'80–93%, dalla quinta (o dal primo re) interi.
+- **Partite intere col giocatore automatico** (una prima metà di gioco e due atti avanzati, gli stessi semi prima e dopo): nelle terre arancioni la vita persa passa da 815 a 1.866 e i pasti da 23 a 47, con zero morti e gli stessi progressi; dall'inizio al primo re una morte in 70 minuti. Più cibo e più attenzione, nessun muro.
+- **Il primo re** chiama due lupi, ora più forti: col giocatore automatico (abilità 0,6) 6 vittorie su 8, prima 8 su 8; le due sconfitte col re al 5% di vita.
+- **La vita si riprende solo mangiando o con le cure** (scelta dell'utente del 2026-12-22): coi nemici più forti la scorta conta di più. La rete di sicurezza è l'unguento, due fibre e due bacche, che si fa ovunque: una visita al Bosco di pini ne dà 3–5.
+- **La differenza la fa la mano**: chi schiva perde da un terzo a un quinto di chi non schiva. È quello che si voleva col lampo e col contrattacco ([combat.md](combat.md) → «Quando schivare, e cosa si guadagna»).
+
 ## Come si tara un contenuto nuovo
 
 1. Risorsa grezza nuova → prezzo in `PRICES` (da colpi, scarsità della zona, rischio).
 2. Ricetta o pezzo → costo scelto con le regole 1–3, `craft_time` con la regola 3 se è di stazione.
 3. Attrezzo o arma → durabilità con la regola 4. Vestito o arma di un grado → `power` secondo la tabella dei gradi e livello dentro il suo anello (`TIERS` di `balance_report.gd`).
 4. Lanciare `Godot --headless --path . --script tools/godot/balance_report.gd`: se serve, un traguardo nuovo in `MILESTONES`.
-5. Aiuto nuovo → regola 7 e una riga in `_aids()`; se cambia cosa si costruisce in un atto, si aggiorna `ACTS`.
-6. Dopo la prova F5 si ritocca prima il prezzo di base (o la fascia), non i costi uno per uno.
+5. Nemico nuovo → dentro le fasce di «Quanto costa uno scontro», misurato con `tools/godot/fight_cost.gd -- --group=<scena>,<scena>` e con almeno 5 semi.
+6. Aiuto nuovo → regola 7 e una riga in `_aids()`; se cambia cosa si costruisce in un atto, si aggiorna `ACTS`.
+7. Dopo la prova F5 si ritocca prima il prezzo di base (o la fascia), non i costi uno per uno.
 
 Confronto con Frostborn: prima la copia locale del suo wiki (`docs/research/frostborn-wiki.md`), il sito solo se la pagina manca o è vecchia; è un termine di paragone, non una tabella da copiare. Il numero usato come confronto si annota qui con pagina e data.
 

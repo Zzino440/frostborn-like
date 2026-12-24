@@ -21,6 +21,7 @@ const ENEMY_ATTACK := 2          ## Enemy.State.ATTACK
 const DODGE_SHARE := 0.6         ## quota dei colpi non annunciati che schiva, per `--skill`
 const ON_HIM := 2.6              ## metri: un nemico più vicino di così gli è addosso
 const BARROW := 3                ## PlaceData.Kind.BARROW
+const SPARE_LIFE := 150.0        ## vita da avere da parte in cibo e cure: sotto, bacche e fibre si prendono passando
 const BARROWS := "res://game/world/barrow/barrow_log.gd"
 ## Come si arriva all'inizio di ogni atto (docs/progression.md → «Tabella di marcia»): livello, gradino del focolare, re caduti,
 ## quello che si ha addosso, in mano e nei bauli.
@@ -589,10 +590,29 @@ func _goals() -> Array:
 	var bag: Resource = _best_makeable(func(item: Resource) -> bool: return item.bag_size > _player.inventory.slots.size(), func(item: Resource) -> float: return item.bag_size)
 	if bag:
 		out.append({what = "zaino", item = bag})
-	var cure: Resource = _best_makeable(func(item: Resource) -> bool: return item.heal > 0.0, func(item: Resource) -> float: return item.heal, true)
-	if cure and _stock(cure) < 8:
-		out.append({what = "cura", item = cure})
+	for cure in _cures():            # con quello che avanza: la più forte che si riesce a fare
+		if _stock(cure) < 8:
+			out.append({what = "cura", item = cure})
 	return out
+
+
+## Cibo e cure che si sanno fare adesso, dalla più forte.
+func _cures() -> Array:
+	var out := []
+	for recipe: Resource in _recipes:
+		if recipe.result.heal > 0.0 and recipe.result not in out and _can_use(recipe) and _obtainable(recipe):
+			out.append(recipe.result)
+	out.sort_custom(func(a: Resource, b: Resource) -> bool: return a.heal > b.heal)
+	return out
+
+
+## Quanta vita si ha da parte, in cibo e cure.
+func _life_in_store() -> float:
+	var total := 0.0
+	for item: Resource in _items:
+		if item.heal > 0.0:
+			total += item.heal * _stock(item)
+	return total
 
 
 ## Senza più armi: la più semplice da rifare, quella che chiede meno roba grezza ancora da trovare.
@@ -615,13 +635,13 @@ func _spare_weapon() -> Resource:
 
 
 ## Il migliore che si potrebbe creare adesso (livello e stazione ci sono) e che è meglio di quello che si ha già.
-func _best_makeable(fits: Callable, value: Callable, repeat := false) -> Resource:
+func _best_makeable(fits: Callable, value: Callable) -> Resource:
 	var owned := -1.0
 	for item: Resource in _items:
 		if fits.call(item) and (_stock(item) > 0 or _worn(item)):
 			owned = maxf(owned, value.call(item))
 	var best: Resource
-	var best_value := -INF if repeat else owned
+	var best_value := owned
 	for recipe: Resource in _recipes:
 		var item: Resource = recipe.result
 		if fits.call(item) and value.call(item) > best_value and _can_use(recipe) and _obtainable(recipe):
@@ -744,6 +764,14 @@ func _raw_needs() -> Dictionary:
 	var goals := _goals()
 	_goal_text = "punta a " + ", ".join(goals.slice(0, 3).map(func(g: Dictionary) -> String:
 		return g.item.display_name if g.has("item") else (g.piece.display_name if g.has("piece") else "focolare %d" % (_hearth.level + 1))))
+	var cures := _cures()
+	if _life_in_store() < SPARE_LIFE and not cures.is_empty():   # bacche e fibre si prendono passando, prima di restare senza
+		var simplest: Resource = cures.back()
+		for item: Resource in _plan({simplest: _stock(simplest) + 4}).raw:
+			need[item] = 1
+		if _life_ahead() < _player.health.max_health * 0.5 and _life_in_store() <= 0.0 and not need.is_empty():
+			_goal_text = "punta a curarsi"      # ferito e a mani vuote: prima di tutto quello
+			return need
 	for goal: Dictionary in goals.slice(0, 4):
 		var plan := _plan(goal.cost if goal.has("cost") else {goal.item: _stock(goal.item) + 1})
 		for item: Resource in plan.raw:
@@ -1220,6 +1248,21 @@ func _heal() -> bool:
 		_release()
 		_count.meals = _count.get("meals", 0) + 1
 		return true
+	return await _mix()
+
+
+## Un unguento da quello che c'è nello zaino, anche lontano da casa; al giro dopo lo usa.
+func _mix() -> bool:
+	if _threat():
+		return false
+	for recipe: Resource in _recipes:
+		if recipe.station == &"" and recipe.result.heal > 0.0 and _can_use(recipe) \
+				and recipe.ingredients.keys().all(func(i: Resource) -> bool: return _player.inventory.get_item_count(i) >= recipe.ingredients[i]):
+			for item: Resource in recipe.ingredients:
+				_player.inventory.remove_item(item, recipe.ingredients[item])
+			_player.inventory.add_item(recipe.result, recipe.result_quantity)
+			await _wait(UI_SECONDS.craft + recipe.craft_time)
+			return true
 	return false
 
 
@@ -1244,6 +1287,7 @@ func _flee() -> bool:
 	if not _main.map.persistent:
 		await _go_home()
 		return false
+	await physics_frame              # nemici ancora lontani: chi chiama ricomincia, mai un giro senza un fotogramma
 	var end := _clock + 12.0         # a casa non si esce: si corre via da lui finché molla
 	while _clock < end and _threat() and not _player.dead:
 		var away: Vector3 = _player.global_position - _threat().global_position

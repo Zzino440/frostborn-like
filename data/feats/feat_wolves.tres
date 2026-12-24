@@ -11,5 +11,5 @@ title = "Branco dopo branco"
 text = "Lupi abbattuti"
 icon = ExtResource("2")
 event = &"killed"
-targets = Array[StringName]([&"enemy_wolf", &"enemy_wolf_alpha", &"enemy_wolf_frost"])
+targets = Array[StringName]([&"enemy_wolf", &"enemy_wolf_black", &"enemy_wolf_alpha", &"enemy_wolf_frost"])
 trophy = ExtResource("3")

@@ -17,7 +17,7 @@
 
 [sub_resource type="Resource" id="bite"]
 script = ExtResource("2")
-damage = 20.0
+damage = 24.0
 reach = 1.35
 arc_deg = 60.0
 lunge = 0.55
@@ -27,13 +27,13 @@ hitstop = 0.0
 script = ExtResource("1")
 id = &"enemy_wolf"
 display_name = "Lupo"
-max_health = 90.0
+max_health = 110.0
 bar_height = 1.5
 speed = 4.0
 detect_range = 10.0
 leash_range = 30.0
 attack = SubResource("bite")
-attack_interval = 1.6
+attack_interval = 1.5
 windup = 0.38
 drops = Dictionary[ExtResource("6"), int]({
 ExtResource("4"): 1,

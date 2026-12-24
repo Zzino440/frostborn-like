@@ -17,7 +17,7 @@
 
 [sub_resource type="Resource" id="punch"]
 script = ExtResource("2")
-damage = 22.0
+damage = 24.0
 reach = 1.5
 arc_deg = 80.0
 lunge = 0.15
@@ -29,13 +29,13 @@ id = &"enemy_draugr"
 fame = 25
 biped = true
 display_name = "Draugr"
-max_health = 160.0
+max_health = 170.0
 bar_height = 2.15
 speed = 2.6
 detect_range = 9.0
 leash_range = 25.0
 attack = SubResource("punch")
-attack_interval = 3.2
+attack_interval = 3.0
 windup = 0.39
 more_impacts = PackedFloat32Array(1.86)
 drops = Dictionary[ExtResource("6"), int]({

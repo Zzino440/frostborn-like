@@ -100,7 +100,7 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
 
 ## Nemici: gradini (2026-12-22)
 
-Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al tumulo. Lupo e draugr restano com'erano (modello, clip, numeri, quantità); i draugr hanno in più la voce.
+Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al tumulo. Lupo e draugr restano com'erano (modello, clip, quantità); i draugr hanno in più la voce. **Vita, danni e pause ritarati il 2026-12-24** sulla vita persa a scontro: perché e misure in [balance.md](balance.md) → «Quanto costa uno scontro».
 
 **Mosse.** Un nemico con più di un attacco le ha in `EnemyData.moves` (`EnemyMoveData`, `game/systems/combat/enemy_move_data.gd`), portate avanti da `EnemyMoves`: vicino, cerchio, striscia, ventaglio, freccia, carica, chiamata dei compagni, urlo che li sprona, scarto di lato. Chi non ne ha (lupo, draugr) usa il morso di sempre.
 - **Ogni colpo che si evita solo muovendosi si annuncia a terra almeno 0,7 s prima** (`Telegraph`), e il danno arriva solo a chi sta dentro la forma quando scade: chi si vede fuori è fuori (le cariche comprese: prendono largo e lungo quanto la striscia). Annunciato il colpo, la direzione non cambia più. Rosso = danno, ghiaccio = danno e rallenta.
@@ -110,13 +110,16 @@ Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al t
 
 | Nemico | Dove | Vita | Colpi per abbatterlo (con) | Un colpo toglie | Cosa sa fare |
 |---|---|---|---|---|---|
-| Capobranco, forte | verde | 300 | 4 (spada di ferro) | 16 · balzo 24% | balzo annunciato; ferito chiama un lupo, una volta |
+| Lupo | verde | 110 | 2 (lancia d'osso) | 11% | morde e basta, in branco |
+| Draugr | verde | 170 | 3 | 10% a pugno | due pugni di fila |
+| Capobranco, forte | verde | 340 | 5 (spada di ferro) | 17 · balzo 24% | balzo annunciato; ferito chiama un lupo, una volta |
 | Draugr con l'ascia, forte | verde | 360 | 5 | 19 · schianto 25% | cerchio largo |
-| Predone | arancione | 210 | 3 (spada del guardiano) | 13% | due fendenti di fila, scarto di lato quando lo stai colpendo |
-| Arciere | arancione | 160 | 2 | 13% | tiene 5–9 m, linea di mira 0,95 s prima della freccia, scappa se gli vai addosso |
-| Orso | arancione | 320 | 4 | 17 · carica 23% | carica dritta, schianto |
+| Lupo nero | arancione | 220 | 3 (spada del guardiano) | 13% | più grosso e scuro: una volta su due o tre morde due volte di fila (chi schiva il primo evita anche il secondo) |
+| Predone | arancione | 270 | 4 | 15% | due fendenti di fila, scarto di lato quando lo stai colpendo |
+| Arciere | arancione | 190 | 3 | 15% | tiene 5–9 m, linea di mira 0,95 s prima della freccia, scappa se gli vai addosso |
+| Orso | arancione | 480 | 6 | 19 · carica 24% | carica dritta, schianto |
 | Capo dei predoni, forte | arancione | 750 | 8 | 21 · carica 25% | sprona gli altri, carica; sotto il 55% schianta |
-| Lupo del gelo | rosso | 260 | 2 (spada runica) | 12% | il morso rallenta 1,5 s |
+| Lupo del gelo | rosso | 320 | 3 (spada runica) | 15% | il morso rallenta 1,5 s |
 | Draugr di brina | rosso | 340 | 3 | 12% a pugno · scoppio 20% | attorno a lui si va piano; dove cade scoppia dopo 1,2 s |
 | Guardiano caduto | rosso | 300 | 3 | 16% | lo scudo ferma il 70% da davanti: si colpisce di lato, dopo il suo colpo o mentre è stordito |
 | Capitano della guardia, forte | rosso | 1050 | 8 | 22 · fendente 24% | striscia lunga; sotto metà vita cerchio di gelo |
@@ -129,11 +132,11 @@ I colpi sono con l'arma del gradino, la quota di vita con l'abito e il livello c
 
 Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, arancione 69–80, rosso 145–162, i forti circa il triplo dei loro (130–140, 219, 490), i re 375, 550, 720 e 930 (`docs/balance.md`). I `.tres` stanno in `data/enemies/`, le scene in `game/world/enemies/`.
 
-**Il portasigillo** (`game/world/enemies/seal_bearer.gd`): dalla seconda uscita in un anello uno dei nemici lontani (≥ 28 m dall'arrivo) lascia il posto al più forte della sua gente, con una guardia accanto, mai un orso (due nelle terre rosse; nel Bosco cupo qualche volta è solo). Segno del sigillo sulla minimappa e chiarore ghiaccio ai piedi. Quanti nemici ci sono in tutto non cambia. Abbattuto: `Progress.add_seal(anello)` e avviso «Sigillo 2/3»; non passa dal bottino e non si perde morendo.
+**Il portasigillo** (`game/world/enemies/seal_bearer.gd`): dalla seconda uscita in un anello uno dei nemici lontani (≥ 28 m dall'arrivo) lascia il posto al più forte della sua gente (capobranco o draugr con l'ascia nelle terre verdi, capo dei predoni nelle arancioni, capitano nelle rosse), con una guardia accanto, mai un orso (due nelle terre rosse; nel Bosco cupo qualche volta è solo). Segno del sigillo sulla minimappa e chiarore ghiaccio ai piedi. Quanti nemici ci sono in tutto non cambia. Abbattuto: `Progress.add_seal(anello)` e avviso «Sigillo 2/3»; non passa dal bottino e non si perde morendo.
 
 **Un corpo solo per gli umani** (`HumanoidModel`): predoni, guardie e il Senza Nome sono il corpo del PG con i suoi vestiti e le sue armi, tinti (`wear_tint`), in mano destra l'arma, nella sinistra arco o scudo (`off_hand`). Al massimo quattro insieme in una zona.
 
-**Primi passi** (2026-12-22): i numeri di lupo e draugr sono tarati su un PG vestito, ma una partita nuova comincia senza abiti. I due lupi della base sono «giovani» (60% di vita e danni, `FirstWolves.YOUNG`), e le prime due visite al Bosco di pini e alla Pietraia hanno meno nemici e più deboli (`Seasons.FIRST_VISITS`, `Enemy.might`), finché nessun re è caduto. Dalla terza sono quelli di sempre.
+**Primi passi** (2026-12-22): i numeri di lupo e draugr sono tarati su un PG vestito, ma una partita nuova comincia senza abiti. I due lupi della base sono «giovani» (metà di vita e danni, `FirstWolves.YOUNG`; 60% fino al 2026-12-24, coi lupi più deboli: in cifre è uguale), e le prime visite al Bosco di pini e alla Pietraia, finché nessun re è caduto, salgono a gradini (`Seasons.FIRST_VISITS`, `Enemy.might`): nelle prime due meno nemici, più deboli e mai in gruppo; nella terza e nella quarta quelli di sempre ma non ancora a piena forza (80–93%); dalla quinta interi.
 
 **Chi tiene la distanza** (arciere) indietreggia al massimo 1,6 s, poi si pianta e tira per 4 s anche col giocatore addosso (`Enemy.FLEE_FOR`, `STAND_FOR`): prima correva via per sempre e non lo si prendeva mai.
 
