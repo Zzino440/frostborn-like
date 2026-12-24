@@ -6,8 +6,9 @@
 script = ExtResource("1")
 plan = "   ###TXT#
    ##u..u#
-   Su.C..S
+   Su.C.4S
  ++G.u..u#*$
  &+T.t...H*b
    #uu.o##
    ###E###"
+tales = Array[String](["thief"])

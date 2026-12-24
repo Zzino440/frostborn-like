@@ -3,8 +3,11 @@ extends Resource
 ## Cosa cambia da un tumulo all'altro (docs/dungeon.md → «I re»): chi lo abita, quali stanze pesca, cosa c'è nel baule del re.
 ## Uno per tumulo in `data/barrows/`; la mappa (`game/world/barrow/barrow_<nome>.tscn`) porta il suo.
 
+enum Vein { MELT, ICE, ROOT, STEPS }           ## metallo fuso, ghiaccio, radici, orme di chi è sceso prima
+
 @export var place := &""                       ## id del luogo (PlaceData.id): sigilli, porta aperta, re
 @export var king: PackedScene
+@export var tale := &""                        ## come si chiama il re nelle scene delle stanze (`BarrowTale.TALES`: king_<nome>, court_<nome>)
 @export_group("Stanze")
 @export var deck: Array[PackedScene] = []      ## da qui se ne pescano `rooms`, mai due uguali
 @export var rooms := 4
@@ -30,7 +33,9 @@ extends Resource
 @export_range(0, 12) var drips := 3                   ## gocce che cadono, per stanza
 @export_range(0, 60) var snow := 0                    ## fiocchi nell'aria, per stanza
 @export_range(0.0, 1.0, 0.05) var roots := 0.16       ## muri nudi con le radici
-@export_range(0.0, 8.0, 0.1) var fissures := 0.0      ## crepe col metallo fuso, per stanza (in media): poche all'ingresso, di più verso il re
+@export_range(0.0, 8.0, 0.1) var veins := 0.0         ## linee a terra che corrono verso il re, per stanza (in media)
+@export var vein := Vein.MELT                         ## di che cosa sono
+@export var grows: Array[StringName] = []             ## i suoi pezzi in `dressing`: rari all'ingresso, fitti davanti alla sua porta (come vene, radici, gocce, neve, braci e quello che ricopre la pietra)
 @export_range(0.0, 1.0, 0.05) var clutter := 0.5      ## quanto è arredata una stanza (BarrowDecor)
 @export var dressing: Dictionary[StringName, float] = {}   ## pezzo del kit → peso: chi non c'è ancora si salta
 @export_range(0.0, 1.0, 0.05) var paved := 0.55       ## quante lastre restano per terra: il resto è terra battuta

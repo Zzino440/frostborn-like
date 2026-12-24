@@ -6,8 +6,9 @@
 script = ExtResource("1")
 plan = "#T#qXq#T#
 #.......#
-S.......S
+S..4.4..S
 #.B...B.#
-F.......F
+F..4.4..F
 ####E####"
 ring_door = true
+tales = Array[String](["court_*"])

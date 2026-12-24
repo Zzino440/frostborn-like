@@ -5,9 +5,10 @@
 [node name="RoomEntrance" type="Node3D"]
 script = ExtResource("1")
 plan = "###TXT#
-#.....#
+#5....#
 T..t..S
-#.o...#
+#.o..4#
 ###E###"
 corridor = true
 way_in = true
+tales = Array[String](["fled", "camp"])

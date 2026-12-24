@@ -8,9 +8,10 @@ plan = "##TXTN###
 ##....###
 N.....###
 N..P..T##
-S.......#
-T....P..N
+S44....5#
+T44..P..N
 ###.....S
 ##N.t...T
 ####....N
 #####E###"
+tales = Array[String](["king_*|stand", "fallen"])

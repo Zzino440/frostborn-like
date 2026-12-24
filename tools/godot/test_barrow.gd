@@ -31,12 +31,14 @@ func _run() -> void:
 	world.add_child(_player)
 	await process_frame
 	_rooms_have_a_way()
+	await _scenes(world)
 	await _same_seed(world)
 	_doors_and_seals()
 	await _whole_run(world, "hunter", 7)
 	await _whole_run(world, "frost", 21)
 	await _whole_run(world, "smith", 8)
 	await _foundry(world)
+	await _omens(world)
 	await _secret_and_trials(world)
 	await _nobody_out_of_reach(world)
 	await _depths(world)
@@ -74,6 +76,106 @@ func _rooms_have_a_way() -> void:
 		if not room.spot("~").is_empty():
 			_check(_crosses(room, "=") and _crosses(room, "-"), "  il canale si passa sia dalle grate sia dal ponte di pietra")
 		room.queue_free()
+
+
+## Le scene (BarrowTale): una in ogni stanza e mai due uguali nella stessa discesa, senza cambiare nemici e bottino; la loro roba non
+## sta su trappole, porte e cose da usare, e quella solida non chiude nessun angolo.
+func _scenes(world: Node3D) -> void:
+	var tale = load("res://game/world/barrow/barrow_tale.gd")
+	for place: String in PLACES:
+		var bare := 0
+		var twice := 0
+		var changed := 0
+		var over := {}
+		var shut := {}
+		var done := {}
+		for n in 4:
+			var crowds := []
+			for all: bool in [false, true]:         # come viene, poi con una scena in ogni posto
+				tale.asked.assign([&"-"] if all else [])
+				var map = _make(world, place, 40 + n)
+				var seen := {}
+				for room in map.rooms.filter(func(one) -> bool: return one != map.hall):
+					bare += int(room.shown.is_empty())
+					for one: StringName in room.shown:
+						twice += int(seen.has(one))
+						seen[one] = true
+						if not done.has([one, room.scene_file_path, room.flipped]):
+							done[[one, room.scene_file_path, room.flipped]] = true
+							for mark: String in _over(room, tale.TALES[one], room.shown[one]):
+								over["%s su %s (%s)" % [one, mark, room.name]] = true
+							for cell: Vector2i in _shut_in(room):
+								shut["%s: %s in %s" % [one, cell, room.name]] = true
+				crowds.append(_crowd(map))
+				map.queue_free()
+				await process_frame
+			changed += int(crowds[0] != crowds[1] or crowds[0].size() < 10)
+		_check(bare == 0 and twice == 0, "%s: una scena in ogni stanza, mai due uguali (%d vuote, %d doppie)" % [place, bare, twice])
+		_check(over.is_empty(), "  niente su trappole, porte, cose da usare, né di solido sulla strada %s" % [over.keys()])
+		_check(shut.is_empty(), "  nessun angolo chiuso %s" % [shut.keys()])
+		_check(changed == 0, "  nemici e bottino non cambiano")
+	tale.asked.clear()
+
+
+## Su cosa sta, oltre al pavimento libero, quello che in una scena è più alto di un palmo (due dita oltre il bordo non contano):
+## caselle con qualcosa, e per la roba solida anche la strada.
+func _over(room, things: Array, place: Transform3D) -> Array:
+	var kit = load("res://game/world/barrow/barrow_kit.gd")
+	var tale = load("res://game/world/barrow/barrow_tale.gd")
+	var decor = load("res://game/world/barrow/barrow_decor.gd").new()
+	decor._room = room
+	decor._find_lane()
+	var out := {}
+	for thing: Array in things:
+		var stand := place * Transform3D(Basis(Vector3.UP, deg_to_rad(thing[3])).scaled(Vector3.ONE * (thing[4] if thing.size() > 4 else 1.0)), Vector3(thing[1], 0.0, thing[2]))
+		for point: Vector3 in kit.mesh(thing[0]).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var at := stand * point
+			var cell := Vector2i(roundi(at.x / 2.0), roundi(at.z / 2.0))
+			if at.y < 0.1 or room.is_solid(cell) or maxf(absf(at.x - cell.x * 2.0), absf(at.z - cell.y * 2.0)) > 0.8:
+				continue
+			if not room.cells[cell] in ".45":
+				out[room.cells[cell]] = true
+			elif room.cells[cell] == "." and decor._lane.has(cell) and tale.POSTS.has(thing[0]):
+				out["la strada"] = true
+	return out.keys()
+
+
+## Le caselle di pavimento dove non si arriva, a passi di un quarto di metro, girando attorno agli ingombri tondi (il PG ha 0,35 m di raggio).
+func _shut_in(room) -> Array:
+	var posts: Array[Vector3] = []
+	for shape in room.body.get_children():
+		if shape is CollisionShape3D and shape.shape is CylinderShape3D:
+			posts.append(Vector3(shape.position.x, shape.position.z, shape.shape.radius + 0.35))
+	var seen := {Vector2i.ZERO: true}
+	var open: Array[Vector2i] = [Vector2i.ZERO]
+	var reached := {}
+	while not open.is_empty():
+		var spot: Vector2i = open.pop_back()
+		for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next := spot + way
+			if seen.has(next):
+				continue
+			seen[next] = true
+			var at := Vector2(next) * 0.25
+			var cell := Vector2i(roundi(at.x / 2.0), roundi(at.y / 2.0))
+			if room.is_solid(cell) or room.cells[cell] in BLOCKS or posts.any(func(post: Vector3) -> bool: return at.distance_to(Vector2(post.x, post.y)) < post.z):
+				continue
+			open.append(next)
+			reached[cell] = true
+	return room.cells.keys().filter(func(cell: Vector2i) -> bool: return room.cells[cell] in ".45" and not reached.has(cell))
+
+
+## Chi e cosa c'è in una discesa: nemici, bauli e urne, al loro posto.
+func _crowd(map) -> Array:
+	var out := []
+	for enemy in map.find_children("*", "CharacterBody3D", true, false):
+		out.append([enemy.scene_file_path, enemy.global_position.snappedf(0.01), snappedf(enemy.global_rotation.y, 0.01)])
+	for chest in map.find_children("Loot", "", true, false):
+		if chest.get("inventory"):
+			out.append([chest.get_parent().global_position.snappedf(0.01), chest.inventory.slots.map(func(slot) -> Array: return [slot.item, slot.quantity] if slot else [])])
+	for urn in map.find_children("*", "BarrowUrn", true, false):
+		out.append(urn.global_position.snappedf(0.01))
+	return out
 
 
 ## Dall'ingresso all'uscita chiudendo le caselle `shut`.
@@ -193,11 +295,13 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	await _frames(6)
 	_check(map.here == map.rooms.size() - 1, "%s: nella sala del re" % place)
 	_check(map._grate != null and not map._grate.is_open, "  la grata cade alle spalle")
+	_check(map._omen.hushed, "  tace tutto finché dorme")
 	await _go(map.hall.to_global(map.hall.CENTER))
 	await _seconds(12.0)
 	_check(map.floor_plan().size() > 30, "  la minimappa ha la pianta di tutte le stanze viste")
 	var king = map.hall.king
 	_check(king.visible and king.is_physics_processing() and king.global_position.y > -0.5, "  il re si alza e combatte")
+	_check(not map._omen.hushed and map.get_node(^"Music")._quiet_for.has(&"king"), "  e il silenzio lascia il posto alla sua musica")
 	king.health.damage(1.0e6)
 	await _seconds(9.0)
 	_check(beaten.size() == 1 or root.get_node("Progress").has_beaten(load("res://data/places/place_barrow_%s.tres" % place).king), "  il re è caduto e resta segnato")
@@ -288,6 +392,62 @@ func _foundry(world: Node3D) -> void:
 	_check(wet == 0, "  il PG dalla riva non ci cade")
 	map.queue_free()
 	await process_frame
+
+
+## Il re che si avvicina: più roba sua di stanza in stanza; un segno quando è tutto fermo, sempre più vicino, mai durante uno scontro né nella
+## fonderia; silenzio davanti alla sua porta finché non ci si allontana.
+func _omens(world: Node3D) -> void:
+	Engine.time_scale = 6.0
+	for place: String in PLACES:
+		var map = _make(world, place, 8)
+		var omen = map._omen
+		var last: int = map.rooms.size() - 2
+		var share: Array = map.rooms.map(func(room) -> float: return room.grown(1.0))
+		_check(range(last).all(func(i: int) -> bool: return share[i] < share[i + 1]) and is_equal_approx(share[-1], 1.0), "%s: di stanza in stanza c'è più roba sua" % place)
+		for door in map.doors.slice(0, last):
+			if door:
+				door.open(true)
+		var fight = map.rooms.filter(func(room) -> bool: return room != map.hall and not room.enemies.is_empty())[0]
+		await _go(fight.to_global(Vector3(0.0, 0.0, -1.5)))
+		var hunter = fight.enemies[0]
+		if hunter.has_node(^"Sleeper"):
+			hunter.get_node(^"Sleeper").wake()
+		hunter.hunt()
+		_check(not await _sign(omen), "  finché uno lo insegue, niente segni")
+		for enemy in fight.enemies:
+			enemy.health.damage(1.0e6)
+		var heard := []
+		for i in last + 1:
+			var room = map.rooms[i]
+			await _go(room.to_global(Vector3(0.0, 0.0, -1.5)))
+			for enemy in room.enemies:
+				enemy.health.damage(1.0e6)
+			if await _sign(omen):
+				heard.append(omen.near)
+			elif not room.spots.has("O"):
+				print("       nessun segno in %s" % room.name)
+		var rising := heard.duplicate()
+		rising.sort()
+		_check(heard.size() == last + 1 - int(place == "smith") and heard == rising and heard[-1] == 1.0, "  un segno in ogni stanza, sempre più vicino %s" % [heard])
+		await _seconds(6.0)
+		_check(map._light.stirred == omen.CALM, "  poi i fuochi tornano come prima")
+		var sounds: Array = [map.get_node(^"Music"), map.get_node(^"AmbientSound")]
+		await _go(map.ring_door.global_position + Vector3(0.0, 0.0, 4.0))
+		await _seconds(0.5)
+		_check(omen.hushed and sounds[0]._quiet_for.has(&"door") and sounds[1]._quiet and not await _sign(omen), "  davanti alla sua porta tace tutto")
+		await _go(map.rooms[last - 1].global_position)
+		await _seconds(0.5)
+		_check(not omen.hushed and sounds[0]._quiet_for.is_empty() and not sounds[1]._quiet, "  se ci si allontana i suoni tornano")
+		map.queue_free()
+		await process_frame
+
+
+## Il prossimo segno adesso, se può: vero se è arrivato.
+func _sign(omen) -> bool:
+	var before: int = omen.told
+	omen._wait = 0.0
+	await _seconds(1.5)
+	return omen.told > before
 
 
 ## Dalla quarta stanza fino alla scala e ritorno: ogni stanza ripassata si rivede e ha il pavimento.
@@ -407,6 +567,7 @@ func _depths(world: Node3D) -> void:
 		_player.frozen = false
 		await _frames(4)
 		_check(depths.depth == floor_number + 1 and map.here == 0 and _player.global_position.y > 2.0, "  si riparte in cima alla scala del piano %d" % depths.depth)
+		_check(is_equal_approx(map.rooms[0].deep, floor_number / 5.0), "  e il re è un piano più vicino")
 	_check(_player.health.max_health > health, "  l'aiuto scelto vale")
 	_check(barrows.depth_record == 4, "  il record resta")
 	_check(map.hall != null and depths.is_king_floor() and map.trials.size() == 1, "  al quinto piano c'è un re, con una regola in più")

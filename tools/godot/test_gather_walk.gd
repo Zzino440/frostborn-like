@@ -248,7 +248,7 @@ func _lay(scene: String, offsets: Array, clean := true, at := Vector3(0, 0, -14)
 				break
 			await physics_frame
 		for node in _main.map.find_children("*", "StaticBody3D", true, false):
-			if &"drop_per_hit" in node:
+			if &"drop_per_hit" in node or node.get_parent().name == &"Landmarks":       # il tronco gigante, dieci metri di traverso, chiude la strada
 				node.free()
 		_at = at
 		_player.global_position = _ground(at) + Vector3.UP * 0.05

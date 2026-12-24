@@ -1,8 +1,8 @@
 class_name BarrowMelt
 extends MeshInstance3D
-## Metallo fuso di una stanza dei tumuli (docs/dungeon.md → «Il metallo fuso»): nastri e pozze in una mesh sola, opaca. Le crepe del
-## pavimento (`crack_open`) sono poche, lunghe e mai uguali: nascono al piede di un muro e corrono verso il fondo, dove sta la fornace
-## del re; più ci si avvicina a lui, più sono.
+## Metallo fuso di una stanza dei tumuli (docs/dungeon.md → «Il metallo fuso»): nastri e pozze in una mesh sola, opaca. Le vene del
+## pavimento (`run_veins`) sono poche, lunghe e mai uguali: nascono al piede di un muro e corrono verso il fondo, dove sta il re; più ci
+## si avvicina a lui, più sono. Dal Fabbro sono crepe col metallo; ghiaccio, acqua nera e radici degli altri le disegna la stanza.
 
 const SHADER := preload("res://game/world/barrow/barrow_melt.gdshader")
 const SKIN := preload("res://assets/environment/barrow/barrow_melt_v02.png")
@@ -91,12 +91,14 @@ func finish() -> void:
 		mesh = _tool.commit()
 
 
-# --- crepe -------------------------------------------------------------------------------------------------------------------------------
+# --- vene a terra ------------------------------------------------------------------------------------------------------------------------
 
-func crack_open(room: BarrowRoom, seed_value: int) -> void:
+func run_veins(room: BarrowRoom, seed_value: int) -> void:
+	if BarrowKit.look.vein == BarrowData.Vein.STEPS:        # le orme seguono la strada: le mette BarrowDecor
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, "crepe"])
-	var want := BarrowKit.look.fissures * lerpf(0.4, 1.6, room.deep)
+	var want := room.grown(BarrowKit.look.veins)
 	var feet: Array = []                   # [punto al piede di un muro, verso cui si apre]
 	for cell in room.cells:
 		if not _bare(room, cell):
@@ -117,16 +119,19 @@ func crack_open(room: BarrowRoom, seed_value: int) -> void:
 				break
 
 
-## Una crepa da `from` verso `way` (radianti, 0 = nord): spezzata, si assottiglia e si biforca. Falso se non aveva posto.
+## Una vena da `from` verso `way` (radianti, 0 = nord): si assottiglia e si biforca; spezzata dove la pietra si è rotta, morbida se cresce o cola.
+## Falso se non aveva posto.
 func _crack(room: BarrowRoom, from: Vector3, way: float, long: float, wide: float, rng: RandomNumberGenerator, branch := false) -> bool:
 	var path := PackedVector3Array([from])
 	var gone := 0.0
 	var forks: Array = []
+	var kind := BarrowKit.look.vein
+	var bend := 0.7 if kind in [BarrowData.Vein.MELT, BarrowData.Vein.ICE] else 0.3
 	while gone < long:
 		var step := rng.randf_range(0.16, 0.42)
 		var next := Vector3.INF
 		for attempt in 5:                  # contro un muro o una colonna si gira
-			var turn := way + rng.randf_range(-0.7, 0.7) * (1.0 + attempt * 0.35)
+			var turn := way + rng.randf_range(-bend, bend) * (1.0 + attempt * 0.35)
 			var there := path[-1] + Vector3(-sin(turn), 0.0, -cos(turn)) * step
 			if _bare(room, room.cell_at(there)):
 				next = there
@@ -147,9 +152,15 @@ func _crack(room: BarrowRoom, from: Vector3, way: float, long: float, wide: floa
 		half.append(maxf(wide * pow(1.0 - t, 0.55) * rng.randf_range(0.75, 1.3), 0.02) * (0.4 if i == 0 and not branch else 1.0))
 		heat.append((0.3 + 0.7 * pow(1.0 - t, 0.7)) * (0.8 if branch else 1.0))
 		path[i].y = LOW + (0.003 if branch else 0.0)
-		if not branch and i % 3 == 1:      # quello che ne esce sul pavimento
+		if kind == BarrowData.Vein.MELT and not branch and i % 3 == 1:      # quello che ne esce sul pavimento
 			room.shafts.append(Vector4(path[i].x, path[i].z, 0.75, -0.6 * (1.0 - 0.7 * t)))
-	ribbon(path, half, heat, 0.0, 0.0, true)
+	match kind:
+		BarrowData.Vein.MELT:
+			ribbon(path, half, heat, 0.0, 0.0, true)
+		BarrowData.Vein.ROOT:
+			room.add_root(path, half)
+		BarrowData.Vein.ICE:
+			room.add_ice(path, half)
 	for fork: Array in forks:
 		_crack(room, fork[0], fork[1], fork[2], wide * (1.0 - fork[3] * 0.6) * 0.62, rng, true)
 	return true

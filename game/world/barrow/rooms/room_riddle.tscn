@@ -9,6 +9,7 @@ plan = "###KTXT##
 K.1.2.3.K
 T.......T
 #.B...B.#
-#.......G++
-##t....##&+
+#4......G++
+##t...5##&+
 ####E####"
+tales = Array[String](["waited", "fallen"])

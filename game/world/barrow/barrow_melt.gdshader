@@ -13,6 +13,7 @@ uniform vec4 map_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec3 king_color : source_color = vec3(1.0, 0.46, 0.17);
 uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);
 uniform float asleep = 0.1;
+uniform float stir = 1.0;                              // un colpo di maglio del re: le crepe si aprono (BarrowOmen)
 instance uniform float flood = 1000.0;                 // fin dove è arrivato il metallo (UV.y): prima è un solco vuoto
 instance uniform float heat = 1.0;                     // 1 = com'è nei vertici, meno = si raffredda
 instance uniform float surge = -100.0;                 // l'onda più calda che corre nel canale (UV.y)
@@ -31,7 +32,7 @@ void vertex() {
 		VERTEX.y -= 60.0;
 	}
 	float near = 1.0 - smoothstep(0.5, 2.6, distance(v_world.xz, player_pos.xz));
-	v_heat = COLOR.r * heat * (1.0 + 0.3 * COLOR.b * near);
+	v_heat = COLOR.r * heat * (1.0 + 0.3 * COLOR.b * near) * stir;
 	v_lit = v_world.z > wake.w ? 1.0 : mix(asleep, 1.0, smoothstep(0.0, 3.5, wake.z - distance(v_world.xz, wake.xy))) * smoothstep(0.0, 4.0, wake.z - distance(v_world.xz, wake.xy));
 }
 

@@ -53,18 +53,18 @@ Già buono: porte col segno, fuochi che prendono a onda quando si aprono, porta 
 
 1. Fila dritta: stanza, porta in alto al centro, stanza. Nessun anello; l'unica scelta è la cameretta di lato.
 2. Sette stanze in tutto, le stesse per Fabbro, Gelido e Senza Nome, quattro a discesa: dopo tre discese se ne sono viste in media più di sei *(calcolo mio)*. Il Cacciatore pesca fra sei di quelle. Ingresso, anticamera e sala del re sono uguali per tutti. Fonderia e sala nuova lo risolvono solo per il Fabbro.
-3. Dalla prima stanza all'ultima il posto non cambia: non si sente di scendere. Solo nel Fabbro, da oggi, le crepe crescono verso il re.
+3. Dalla prima stanza all'ultima il posto non cambia: non si sente di scendere. *Fatto lo stesso giorno (idea 2).*
 
 **Cosa succede**
 
 4. Al passaggio reagiscono i morti nelle nicchie, le trappole e le urne; per il resto la stanza è ferma. Fuori invece restano le orme e l'erba si piega.
-5. Caduti i nemici la stanza non ha più niente da dire, e quasi nulla arriva senza che lo annunci il segno sulla porta.
+5. Caduti i nemici la stanza non ha più niente da dire, e quasi nulla arriva senza che lo annunci il segno sulla porta. *In parte risolto (idee 1 e 2).*
 
 **Aspetto**
 
-6. Gli arredi stanno lungo i muri e il centro è vuoto: il punto da guardare è quasi sempre la porta, nello stesso posto dell'inquadratura.
+6. Gli arredi stanno lungo i muri e il centro è vuoto: il punto da guardare è quasi sempre la porta, nello stesso posto dell'inquadratura. *Fatto lo stesso giorno (idea 1).*
 7. Oltre il muro è nero su ogni lato: niente sotto, niente davanti. Nei corridoi è circa metà schermo (a occhio).
-8. Gli arredi sono pezzi singoli pescati a caso: nessuno racconta che cosa è successo lì.
+8. Gli arredi sono pezzi singoli pescati a caso: nessuno racconta che cosa è successo lì. *Fatto lo stesso giorno (idea 1).*
 
 ## Idee
 
@@ -72,14 +72,14 @@ Le prime cinque sono la classifica. Costi **stimati**, non misurati: oggi una st
 
 | # | Idea | Da dove | Come sarebbe da noi | Costo sul telefono | Lavoro | C'è già? |
 |---|---|---|---|---|---|---|
-| 1 | **Una scena per stanza** | Skyrim [16][19], Path of Exile [26] | Un gruppo fisso di 3–5 pezzi del kit, staccato dal muro, con un lumino o un raggio di luna, che dice cosa è successo lì: ossa trafitte davanti al muso dei dardi (e si capisce dove colpiscono), bara graffiata da dentro, tavola pronta per chi non è tornato. Una dozzina, pescate come le stanze | basso: cucite nella mesh degli arredi, nessuna draw call in più | S–M | no |
-| 2 | **Più scendi, più è suo** | Diablo 4 [7], punto di riferimento mostrato a tratti [31] | Dalla prima stanza all'anticamera crescono umido, ghiaccio, muschio, arredi e linee a terra che corrono verso il re (radici, vene di ghiaccio, rivoli neri). Ogni 20–30 s un suo segno, più forte a ogni stanza: martellate che fanno cadere polvere, latrati, un soffio che piega le torce, passi uguali ai tuoi. Davanti alla sua porta, silenzio | basso: parametri e polvere che ci sono già, un suono | S–M | in parte (crepe del Fabbro, con `BarrowRoom.deep`) |
+| 1 | **Una scena per stanza** | Skyrim [16][19], Path of Exile [26] | Un gruppo fisso di 3–5 pezzi del kit, staccato dal muro, con un lumino o un raggio di luna, che dice cosa è successo lì: ossa trafitte davanti al muso dei dardi (e si capisce dove colpiscono), bara graffiata da dentro, tavola pronta per chi non è tornato. Una dozzina, pescate come le stanze | basso: cucite nella mesh degli arredi, nessuna draw call in più | S–M | sì, dal 2026-12-24 ([dungeon.md](../dungeon.md) → «Le scene») |
+| 2 | **Più scendi, più è suo** | Diablo 4 [7], punto di riferimento mostrato a tratti [31] | Dalla prima stanza all'anticamera crescono umido, ghiaccio, muschio, arredi e linee a terra che corrono verso il re (radici, vene di ghiaccio, crepe di metallo, orme). Ogni 20–30 s un suo segno, più forte a ogni stanza: martellate che fanno cadere polvere, latrati, un soffio che piega le torce, passi uguali ai tuoi. Davanti alla sua porta, silenzio | basso: parametri e polvere che ci sono già, un suono | S–M | sì, dal 2026-12-24 ([dungeon.md](../dungeon.md) → «Il re che si avvicina») |
 | 3 | **Il pavimento finisce** | Diablo 4 [7], Hades [22] | In una o due stanze il lastricato si spezza: a sud, dove la camera vede la parete scendere, o di lato. 4–6 m più giù, al posto della terra nera, acqua coi lumi, ghiaccio azzurro o radici sotto la luna. Filo di pietre e collisione: non si cade | basso: +1–3 draw call, 5–10 mila primitive, luce di sotto nei colori dei vertici | M | in parte (il bordo scende, sotto è nero) |
 | 4 | **Il tumulo risponde ai passi** | scie nell'acqua di Diablo 4 [8], il nostro mondo di fuori | Cerchi nelle pozze, crepe sottili sul ghiaccio, orme nella fuliggine e nella polvere, candele che si piegano quando si passa, ragnatele che si strappano | basso: piccoli piani a terra in una draw call, come le ombre di oggi; la posizione del PG è già nello shader dell'aria | M | no (fuori sì) |
 | 5 | **Stanza ad anello** | Skyrim [18], Unexplored [30], Frostborn [1] | Al centro un blocco di roccia o, meglio, una fossa (la 3), che non copre niente. Due strade si ritrovano alla porta: corta sulle trappole, lunga fra i morti; e si combatte girandoci attorno | basso: stessi pezzi | S–M: da provare i nemici, che aggirano gli ostacoli seguendone il bordo | no |
 | 6 | **Luci che aspettano il PG** | chiarori che guidano di Diablo 4 [7] | In galleria e in anticamera torce e candele prendono 3–4 m davanti a chi cammina e restano accese. Non nei corridoi: lì le trappole si devono vedere prima | basso: al massimo tre fuochi vivi, poi si cuociono | S | in parte (onda alla porta) |
-| 7 | **Un luogo unico per re** | Path of Exile [26], Diablo Immortal [12][13] | Quello che la fonderia è per il Fabbro: fossa sotto le radici con le ossa di una bestia enorme, lago gelato coi morti sotto il ghiaccio, cisterna nera con la passerella | medio: un pezzo grande da 3–6 mila triangoli l'uno | M l'uno | in parte (fonderia, da approvare) |
-| 8 | **Una sala per ogni re** | Frostborn [4], Diablo Immortal [13] | Stesso codice, tre cose diverse: il centro, i muri, e qualcosa che entrando si vede fermo e a metà vita si sveglia (statue di ghiaccio, radici, candele che si spengono) | medio: pezzi nuovi, stessi materiali | M l'una | in parte (Fabbro, da approvare) |
+| 7 | **Un luogo unico per re** | Path of Exile [26], Diablo Immortal [12][13] | Quello che la fonderia è per il Fabbro: fossa sotto le radici con le ossa di una bestia enorme, lago gelato coi morti sotto il ghiaccio, cisterna nera con la passerella | medio: un pezzo grande da 3–6 mila triangoli l'uno | M l'uno | in parte (fonderia) |
+| 8 | **Una sala per ogni re** | Frostborn [4], Diablo Immortal [13] | Stesso codice, tre cose diverse: il centro, i muri, e qualcosa che entrando si vede fermo e a metà vita si sveglia (statue di ghiaccio, radici, candele che si spengono) | medio: pezzi nuovi, stessi materiali | M l'una | in parte (Fabbro) |
 | 9 | **Cose davanti alla camera** | Diablo 4 [7], V Rising [24] | Sul bordo a sud e negli angoli neri catene che dondolano, radici, un capitello spezzato, quasi neri. Mai sopra il pavimento; se coprono il PG si dissolvono come i muri | basso: nella mesh degli arredi, dondolio nei vertici | S–M | no |
 | 10 | **Una regola per re** | Last Epoch [23], Frostborn [3][6] | Una cosa del posto che si impara nelle stanze e serve contro il re. Gelido: lontano dai fuochi si rallenta, accanto si riparte, e nella sala i bracieri si spengono uno alla volta | basso: fuochi che ci sono già | M l'una | in parte (ogni re insegna qualcosa, ma solo nella sua sala) |
 | 11 | **Prova a sorpresa** | Diablo 4 [9][11] | In una discesa su due una pietra da toccare: i fuochi cambiano colore, due ondate in 40 s, mai più di tre morti insieme, poi il baule. Bottino spostato, non aggiunto | basso: stessi nemici e fuochi | M | in parte (agguati delle camerette) |
@@ -99,7 +99,7 @@ Nessuna delle prime cinque tocca le torce approvate; la luce media di una stanza
 4. **Il tumulo risponde ai passi**: la risposta più diretta a «cosa succede quando ci si muove», e porta sotto terra ciò che fuori è già approvato.
 5. **Stanza ad anello**: rompe la fila dritta con una pianta di testo nuova.
 
-Poi 7 e 8, un re alla volta, quando quelle del Fabbro sono approvate.
+Poi 7 e 8, un re alla volta, ora che quelle del Fabbro sono approvate.
 
 **Stanno già bene nella fonderia**: 3 (chiarore sotto le griglie), 5 (ponte corto fra le vampe o giro lungo), 1 (un aiutante caduto sulle forme, la lama a metà), 9 (catene e gancio in primo piano). Il metallo fuso conviene ai lati e non sotto i piedi: il cappotto del PG è dello stesso arancio.
 

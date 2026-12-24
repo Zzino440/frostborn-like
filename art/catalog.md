@@ -114,6 +114,7 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | ui_world_map_terrain | ui/world_map | base (terreno dipinto del plastico della mappa del mondo, 1136×912 = 80×64 m; bozza da `tools/world_map_guide.py` ridipinta con Klein Edit; v02 = v01 senza i sentieri dipinti; v03 = v02 con la gradazione fredda, slavata nel gioco; v04 = fredda senza schiarita, più contrasto) | v04 | n/a (texture in `assets/ui/world_map/`) | n/a | concept ok |
 | barrow_kit | environment/barrow | base (kit delle stanze di tumuli e cripte, forme naturali; pezzi e uso in `docs/dungeon.md` → «Il kit») | n/a (da script) | v04 (2026-12-24, `tools/blender/make_barrow_kit.py`, 255 pezzi; arredi `barrow_props` v03, pietra `barrow_stone` v02, terra `barrow_ground` v02) | n/a | modello ok |
 | barrow_smith_kit | environment/barrow | base (fonderia e sala del re, solo del Fabbro) | v01 (crosta del metallo fuso, `barrow_melt_base_concept_v01`) | v01 (2026-12-24, `tools/blender/make_smith_kit.py`; metallo `barrow_melt` v02, cerchio `barrow_ring_smith` v01) | n/a | modello ok |
+| barrow_tale_kit | environment/barrow | base (morti in posa e la loro roba, per le scene nelle stanze di tumuli e cripte; `docs/dungeon.md` → «Le scene») | n/a (da script) | v01 (2026-12-24, `tools/blender/make_tale_kit.py`, 34 pezzi; texture del kit comune) | n/a | modello ok |
 
 ## Da approvare (fatti in autonomia il 2026-12-22)
 

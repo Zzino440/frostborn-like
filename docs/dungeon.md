@@ -22,6 +22,8 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
    - *sala dell'enigma*: tre pilastri con lupo, corvo, serpente da girare; la risposta è incisa sui muri, e la sbarra della porta si ritira;
    - *stanza dei vasi*: urne che si rompono passandoci contro, un baule;
    - *stanza nascosta* (nella catacomba e nella stanza dei vasi): un muro crepato da sfondare, dietro un braciere e un baule (sulla minimappa compare solo a muro caduto).
+
+   In ognuna una scena racconta cosa è successo lì: «Le scene». Di stanza in stanza cresce quello che viene dal re, e fra uno scontro e l'altro lo si sente: «Il re che si avvicina».
 4. **La porta ad anelli**: tre anelli con lupo, corvo, serpente; da vicino si tocca un anello e gira. La risposta sta su tre lastre viste lungo la strada, quelle lette restano segnate in basso; dopo tre giri a vuoto i segni si accendono da soli.
 5. **La sala del re**: rotonda, quattro pilastri. A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, il coperchio cade, il re si alza. Una grata cade alle spalle.
 6. **Dopo**: dal pavimento sale lo scrigno del re e, la prima volta, la pietra del canto; il muro in fondo si abbassa e la scala riporta fuori. Si riapre anche la grata alle spalle: si può tornare a prendere quello che si è lasciato.
@@ -72,13 +74,13 @@ I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «
 
 ## Come è fatto (per chi ci lavora)
 
-- **Una stanza è un testo**: `game/world/barrow/rooms/room_*.tscn` porta solo `plan`, un carattere = 2 m, nord in alto (legenda in testa a `barrow_room.gd`). `build` cuce i pezzi del kit in due mesh, mette collisioni, torce e segnaposti; `barrow.gd` li riempie. Stanza nuova: un file nuovo, poi nel mazzo di `data/barrows/barrow_*.tres`; `test_barrow.gd` controlla che si arrivi dappertutto.
+- **Una stanza è un testo**: `game/world/barrow/rooms/room_*.tscn` porta solo `plan`, un carattere = 2 m, nord in alto (legenda in testa a `barrow_room.gd`), e `tales`, le sue scene. `build` cuce i pezzi del kit in due mesh, mette collisioni, torce e segnaposti; `barrow.gd` li riempie. Stanza nuova: un file nuovo, poi nel mazzo di `data/barrows/barrow_*.tres`; `test_barrow.gd` controlla che si arrivi dappertutto.
 - **Tutto viene da un numero** (`Barrow.seed_value`): lo stesso numero rifà la stessa discesa.
 - **Il kit** (`assets/environment/barrow/barrow_kit_model_v04.glb`, 255 pezzi di cui 147 sono caselle del pavimento, più quello del solo Fabbro, `barrow_smith_kit_model_v01.glb`, e torcia e statua con un modello loro): vedi «Il kit» qui sotto. Segni e fregi da `tools/barrow_signs.py`; suoni da `tools/audio/barrow_sounds.py`.
 - **La luce** è cotta quando si monta il tumulo e letta dallo shader della pietra (`barrow_stone.gdshader`): vedi «Come è fatta la luce». I muri fra la camera e il PG si abbassano da soli. Preset «E · tumulo» in `ambience.gd`.
 - **Aspetto di un tumulo** (`BarrowData` → Aspetto): due tinte di pietra (vicine fra loro), la tinta della terra (`earth`) e il colore del fuoco; `BarrowKit.dress` le mette nei materiali prima di montare le stanze.
-- **Arredo** (`barrow_decor.gd`): lungo i muri e negli angoli, da una lista pesata per tumulo (`BarrowData.dressing`, quantità `clutter`), con un caso suo che non sposta nemici e bottino. Mai su trappole, porte, bottino, steli, arrivo e corsia centrale; senza collisioni; cucito nelle mesh della stanza. Un pezzo che manca nel kit si salta (`BarrowKit.has_piece`). Masso, mucchio d'ossa e fasci di luna: regole in testa a `barrow_decor.gd` (il fascio sta sempre a nord del punto che illumina, mai fra la camera e la corsia: copriva mezzo PG).
-- **Pavimento e muri di un tumulo** (`BarrowData`): `paved` quante lastre restano, `floors` dove c'è una pozza o una griglia, `rough` quanti muri sono di pietra grezza, `walls` quelli diversi in mezzo ai normali, `pillars` i suoi pilastri, `fissures` quante crepe col metallo. **La stanza che c'è solo lì** è `signature`, la sua sala del re `hall`: per ora ce l'ha il Fabbro (il pilota).
+- **Arredo** (`barrow_decor.gd`): lungo i muri e negli angoli, da una lista pesata per tumulo (`BarrowData.dressing`, quantità `clutter`), con un caso suo che non sposta nemici e bottino. Mai su trappole, porte, bottino, steli, arrivo e corsia centrale, e un fascio di luna mai davanti a pilastri, scene e cose da leggere; senza collisioni; cucito nelle mesh della stanza. Un pezzo che manca nel kit si salta (`BarrowKit.has_piece`). Masso, mucchio d'ossa e fasci di luna: regole in testa a `barrow_decor.gd` (il fascio sta sempre a nord del punto che illumina, mai fra la camera e la corsia: copriva mezzo PG).
+- **Pavimento e muri di un tumulo** (`BarrowData`): `paved` quante lastre restano, `floors` dove c'è una pozza o una griglia, `rough` quanti muri sono di pietra grezza, `walls` quelli diversi in mezzo ai normali, `pillars` i suoi pilastri, `veins` e `vein` quante linee a terra e di che cosa (metallo, ghiaccio, radici, orme), `grows` gli arredi che crescono verso il re. **La stanza che c'è solo lì** è `signature`, la sua sala del re `hall`: per ora ce l'ha il Fabbro (il pilota).
 - **Luci vere**: due, senza ombre, solo per chi cammina (PG e nemici), prese dalla luce cotta e dal fuoco più vicino; più una nella sala quando sale il baule del re (`BarrowKit.lamp`).
 - **Tornare indietro**: si può fino alla scala; le porte restano aperte. Pavimento e muri ci sono sempre, anche delle stanze spente (nessuno può cadere).
 - **Nessuno fuori portata**: la porta aspetta che cadano tutti, quindi chi dorme in una nicchia esce solo verso la stanza (mai verso la porta) e chi finisce oltre i muri torna al suo posto (`Barrow._call_back_strays`, `BarrowRoom.holds`).
@@ -144,8 +146,8 @@ Richiesta dell'utente: «forme molto squadrate, tutto molto artificiale… il pi
 - **Pavimento**: un tappeto solo di 14 × 14 m, terra battuta a gobbe con lastre vecchie affondate, di ogni misura, che combaciano anche oltre il bordo; la stanza ne prende un pezzo a caso, girato. Le lastre restano dove si passa (`_paving`, `paved`) e si perdono lungo i muri. Niente piastrelle da 2 m, niente disegno che torna.
 - **Muri**: a secco, e a tratti pietra grezza (`rough`): lastroni in piedi o roccia che affiora. Un blocco di roccia in mezzo alla stanza finisce scendendo a massi (`wall_spur`), non con uno spigolo.
 - **Pilastri** diversi per tumulo (`pillars`), mai girati uguali; quelli di pietra fitta (`pillar_stone`: Senza Nome, cripte arancioni) guardano la camera con la loro fascia scolpita.
-- **Pozze e ghiaccio** (`add_puddle`): una macchia di terra sempre più fonda verso il centro; fin dove arriva l'acqua lo decide la trama nello shader (`UV.x` negativo), quindi il bordo è frastagliato e non ce n'è due uguali. `BarrowKit.POOLS` sono i nomi che nei dati vogliono dire «una pozza».
-- **Crepe col metallo** (`BarrowMelt.crack_open`, `fissures`): poche e lunghe, nascono al piede di un muro, si biforcano, corrono verso il re e sono di più man mano che ci si avvicina. Prima erano una piastrella con le braci, sempre quella.
+- **Pozze e ghiaccio** (`add_puddle`; l'acqua è increspata appena: liscia era una macchia piatta): una macchia di terra sempre più fonda verso il centro; fin dove arriva l'acqua lo decide la trama nello shader (`UV.x` negativo), quindi il bordo è frastagliato e non ce n'è due uguali. `BarrowKit.POOLS` sono i nomi che nei dati vogliono dire «una pozza».
+- **Vene a terra** (`BarrowMelt.run_veins`, `veins`): poche e lunghe, nascono al piede di un muro, si biforcano, corrono verso il re e sono di più man mano che ci si avvicina. Dal Fabbro crepe col metallo (prima erano una piastrella con le braci, sempre quella), dal Gelido ghiaccio, dal Cacciatore radici. Dal Senza Nome sono **orme** (`BarrowDecor._leave_prints`), che seguono la strada: «Il re che si avvicina». Scartati i rivoli d'acqua: riflettevano e sembravano rami bianchi.
 - **Ghiaia**: la texture del terreno (`barrow_ground_base_albedo_v02.png`) non ha più sassi chiari: ripetuta e illuminata di lato erano pallini bianchi.
 - **Al buio** la pietra non fa più chiazze viola e verdi: il renderer Mobile tiene il 3D in 10 bit lineari, cioè quattro livelli in tutto negli scuri. In fondo a `barrow_stone` e `barrow_melt` c'è una grana di mezzo scalino, sfasata nei tre colori (`STEP`). `use_debanding` del progetto non basta: agisce dopo, sugli 8 bit.
 - **Dissolvenza davanti al PG**: finisce un po' prima del massimo (`* 1.15`), o di una catena quasi sparita restavano i puntini neri (il resto in «Il kit» → «Davanti al PG, o intero o sparito»).
@@ -170,6 +172,55 @@ Richiesta dell'utente: «forme molto squadrate, tutto molto artificiale… il pi
 ## La sala del Fabbro (2026-12-24, pilota)
 
 `BarrowForgeHall` (estende `BarrowHall`, scelta da `BarrowData.hall`). Al posto degli otto bracieri: una gola vuota ai piedi del muro, quattro forni a torre come pilastri, lo stampo di una spada lunga quattro metri in mezzo. Al primo colpo di maglio due teste di bestia versano il metallo, che corre lungo i muri e chiude la sala; prendono i forni, si riempie lo stampo, il re si alza. Caduto lui, si raffredda. Il pavimento dove si combatte resta libero e scuro: i segni a terra dei suoi colpi si leggono come prima. Prove con `king_arena.gd` (guardiano, spada del guardiano, livello 12, quattro semi): quattro vittorie in 72–89 s, nessuno incastrato.
+
+## Le scene (2026-12-24, approvate il 2026-12-25)
+
+Proposta accettata dall'utente: «pochi oggetti che raccontano cosa è successo lì». Prima il centro delle stanze era vuoto e gli arredi, pescati a caso lungo i muri, non dicevano niente. Ora ogni stanza di tumuli e cripte, tranne la sala del re, ha una scena messa a mano (`BarrowTale`, `barrow_tale.gd`), mai due uguali nella stessa discesa; dove la pianta prevede due posti, il secondo c'è otto volte su dieci.
+
+| Stanza | Scene |
+|---|---|
+| Ingresso | chi correva verso la scala ed è caduto (`fled`); chi si è seduto un momento contro il muro (`camp`) |
+| Corridoio delle trappole | inchiodato dai dardi accanto alla lastra (`pierced`); tagliato in due sotto l'ascia (`halved`). Si vede cosa fa la trappola prima di arrivarci |
+| Corridoio del fuoco | bruciato sulle griglie, con la fuliggine attorno (`burnt`); uno che quasi ce l'aveva fatta (`singed`) |
+| Catacomba | il sepolto vivo, mezzo fuori dalla sua bara (`buried`) |
+| Galleria | due schiena contro schiena, con gli scudi e le lance attorno (`stand`) |
+| Sala dei pilastri | la nave col suo morto, sotto la luna (`boat`); il banchetto con le candele ancora accese (`feast`) |
+| Enigma | chi non ha trovato la risposta, coi giorni contati nella polvere (`waited`) |
+| Vasi | il ladro con la testa nell'urna (`thief`) |
+| Fonderia | l'aiutante incatenato al muro (`chained`) |
+| Anticamera | quattro in ginocchio davanti alla porta, ognuno nel modo del suo re (`court_*`) |
+| Ultima stanza di una cripta | due che vegliano (`vigil`) |
+
+**La scena del re** (`king_*`, nella catacomba, nella galleria, nella sala dei pilastri o nella fonderia) mostra come combatte: il Cacciatore ha trafitto un uomo coi suoi due cani accanto, il Fabbro ne ha schiacciato uno dentro il cerchio del martello, attorno al fuoco spento i compagni di Skarde sono gelati stando fermi, davanti al Senza Nome due uguali si sono uccisi con lo stesso colpo. È quello che la battaglia chiederà (tabella «I re»).
+
+- **Dove**: le caselle `4`–`7` della pianta; `tales` nel nodo della stanza dice quali scene ci stanno, posto per posto (`|` = una di queste, `*` = il re di questo tumulo: dove non c'è un re si salta). Scena nuova: una riga in `BarrowTale.TALES` (pezzo, metri, gradi) e il suo nome in una stanza.
+- **Mai d'impiccio**: niente su trappole, porte, bottino o strada; si passa attraverso quasi tutto, e quello che ferma è tondo (`POSTS`) e abbastanza lontano dai muri da girarci attorno (`INWARD`). Niente sembra da raccogliere: nessun bottino in più.
+- **Costano solo triangoli**: si cuciono nella mesh degli arredi della stanza. I lumini sono cotti.
+- **Le cose stese a terra** (`add_piece(…, low)`, `BarrowRoom.LOW`) non prendono tutto il buio del loro stesso piede; con la regola dei massi, che raddoppia anche la foschia, i mantelli avevano chiazze azzurre.
+- **I pezzi** (`barrow_tale_kit_model_v01.glb`, 34, 47.959 triangoli in tutto) nascono da `tools/blender/make_tale_kit.py` (codice in `barrow_kit/dead.py`, i morti, e `relics.py`, la loro roba). Guardarle tutte: `barrow_shot.gd -- --place=hunter --rooms=catacomb,gallery --tale=buried,stand`.
+- **Prove**: `test_barrow.gd` (`_scenes`: una per stanza, mai doppie, niente su trappole e cose da usare, nessun angolo chiuso, stessi nemici e bottino a parità di seme) e `test_walk.gd` (non ci si pianta).
+
+## Il re che si avvicina (2026-12-24, approvato il 2026-12-25)
+
+Proposta accettata dall'utente: «ghiaccio, radici o brace crescono di stanza in stanza e lo si sente sempre più forte. Così succede qualcosa anche fra uno scontro e l'altro.»
+
+**Cresce quello che è suo.** All'ingresso non ce n'è quasi (il 10% di quanto dicono i dati), nell'anticamera quasi il doppio (`BarrowRoom.grown`, da `deep`): vene a terra, radici ai muri, pozze, gocce, fiocchi, braci, gli arredi in `grows`, e quello che ricopre la pietra (brina, muschio, fuliggine, umido: `grow` in `barrow_stone`), che vicino a lui dalle crepe sale sulle facce dei blocchi. Dal Senza Nome a terra ci sono orme come quelle del PG: vanno tutte verso di lui, nessuna torna, e di stanza in stanza sono di meno (quattro file all'ingresso, una davanti alla sua porta). La sua sala e le cripte restano com'erano. Nel tumulo senza fondo la strada fino al re è lunga cinque piani.
+
+**Si fa sentire** (`BarrowOmen`, `barrow_omen.gd`). Quando nella stanza non si muove più niente arriva un suo segno: il suono parte da dove sta lui, ovattato dalle stanze in mezzo, e i fuochi rispondono.
+
+| Re | Segno |
+|---|---|
+| Cacciatore | i lupi lontani, e da metà strada anche il corno; poi una folata piega i fuochi e porta via la polvere |
+| Fabbro | colpi di maglio, da uno a tre: a ognuno i fuochi e le crepe si alzano e dal soffitto cade polvere |
+| Gelido | il ghiaccio che si spacca: i fuochi si fanno piccoli e dall'alto scende brina |
+| Senza Nome | passi come quelli del PG, quando ci si ferma: vengono dalla sua parte e si avvicinano. Se ci si muove, smettono |
+
+- **Quando**: 3,5 s dopo essere entrati in una stanza nuova, 2 s dopo l'ultimo caduto, poi ogni 24–36 s; mai due a meno di 12 s, mai con qualcuno che insegue, mai nella fonderia (ha la sua voce) né nel corridoio del fuoco (fiamme più basse sembrerebbero innocue).
+- **Più vicino, più forte**: volume, colpi, polvere, fuochi. L'ultimo segno è davanti alla porta ad anelli; tre secondi dopo tacciono musica, vento e versi, finché il re non si alza e parte la sua musica. Chi torna indietro li risente.
+- Un nodo solo nel tumulo, che ascolta quello che c'è già (stanza, nemici svegli, porta). Scartate le aree di innesco scritte in ogni stanza: andrebbero rifatte a ogni pianta e non sanno se si sta combattendo.
+- **I fuochi** si alzano e calano tutti insieme (`BarrowLight.stir`): un numero negli shader, nessuna luce in più. L'alone del PG non cambia mai: si vede sempre dove si va.
+- **Suoni** (`assets/third_party/freesound/omen/`, da `tools/audio/build_omen_sounds.py`): registrazioni già nel progetto, con la coda di una sala di pietra dentro. Scelti con le misure e approvati dall'utente sul filmato (2026-12-25).
+- **Prove**: `test_barrow.gd` → `_omens`. Fotografare un segno: `barrow_shot.gd -- --place=smith --sign=4,12,30`; filmarlo coi suoni del gioco: `--write-movie <file.avi> --fixed-fps 30` prima dei due trattini e `--sign=190` (stampa il fotogramma in cui comincia ognuno).
 
 ## Muoversi (2026-12-24)
 
