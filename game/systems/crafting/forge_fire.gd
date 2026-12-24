@@ -1,7 +1,7 @@
 extends Node3D
 ## Fuoco della fucina (docs/gameplay.md → «Stazioni e metallo»): acceso finché la stazione genitore lavora (minerale e legna nelle caselle).
-## Braci con crepe che si accendono (`forge_embers.gdshader`), bagliore nella bocca in cima (`forge_glow.gdshader`), lingue di
-## fiamma in cima e nella bocca (`forge_flame.gdshader`), fumo, scintille e luce che tremola; si accende in `fade_in` s, si spegne in `fade_out` s.
+## Braci con crepe che si accendono (`forge_embers.gdshader`), bagliore nella bocca in cima (`forge_glow.gdshader`), fiamme in cima e
+## nella bocca con scintille e fumo (`Fire`) e luce che tremola; si accende in `fade_in` s, si spegne in `fade_out` s.
 ## Suoni 3D: fuoco in loop che segue il calore, un soffio di mantice ogni 4–8 s con la fiamma che si ravviva, e «pronto»
 ## (tintinnio + sfrigolio) quando un lingotto passa nell'uscita (`CraftingStation.produced`, non al caricamento).
 ## Gira `_process` solo mentre è acceso o cambia stato.
@@ -9,9 +9,8 @@ extends Node3D
 const EMBERS_SHADER := preload("res://game/systems/crafting/forge_embers.gdshader")
 
 @export var embers: MeshInstance3D
-@export var flames: Array[MeshInstance3D] = []   ## lingue di fiamma (cima e bocca) e bagliore: tutte con `intensity`
-@export var smoke: GPUParticles3D
-@export var sparks: GPUParticles3D
+@export var glow: MeshInstance3D
+@export var fires: Array[Fire] = []              ## cima e bocca
 @export var light: OmniLight3D
 @export var fire_sound: AudioStreamPlayer3D   ## loop, volume col calore
 @export var bellows_sound: AudioStreamPlayer3D
@@ -50,8 +49,6 @@ func is_lit() -> bool:
 
 func _sync() -> void:
 	_target = 1.0 if _station.is_working() else 0.0
-	smoke.emitting = is_lit()
-	sparks.emitting = is_lit()
 	_listening = true
 	set_process(true)
 
@@ -82,9 +79,10 @@ func _apply() -> void:
 	var flicker := 0.85 + 0.15 * sin(_time * 13.0) * sin(_time * 7.3 + 1.0)
 	var boost := 1.0 + 0.6 * _flare * _flare
 	embers.set_instance_shader_parameter(&"heat", minf(heat * (1.0 + 0.3 * _flare), 1.3))
-	for f in flames:
-		f.visible = heat > 0.01
-		f.set_instance_shader_parameter(&"intensity", heat * heat * boost)   # le fiamme calano prima delle braci
+	glow.visible = heat > 0.01
+	glow.set_instance_shader_parameter(&"intensity", heat * heat * boost)   # le fiamme calano prima delle braci
+	for fire in fires:
+		fire.burn(heat * heat * boost)
 	light.visible = heat > 0.01
 	light.light_energy = light_energy * heat * flicker * boost * (_ambience.fire if _ambience else 1.0)
 	if heat > 0.01 and not fire_sound.playing:

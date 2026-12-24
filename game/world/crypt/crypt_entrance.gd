@@ -30,7 +30,7 @@ func _ready() -> void:
 	_below.name = "Below"
 	_land.add_child.call_deferred(_below)
 	var layer := CanvasLayer.new()
-	layer.layer = 90
+	layer.layer = 89                       # sotto la schermata di caricamento
 	_below.add_child(layer)
 	_dark.color = Color.BLACK
 	_dark.modulate.a = 0.0
@@ -59,6 +59,9 @@ func go_down(player: Node3D) -> void:
 	if _moving:
 		return
 	await _cover(player)
+	var screen := LoadingScreen.of(self) if crypt == null else null   # la prima volta va costruita
+	if screen:
+		await screen.raise()
 	_put_to_sleep()
 	Seasons.show_snow(0.0)
 	if crypt == null:
@@ -74,6 +77,8 @@ func go_down(player: Node3D) -> void:
 		crypt.add_to_group(&"game_map")
 	crypt.reopen()
 	_arrive(player, crypt)
+	if screen:
+		await screen.cover(crypt, player)
 	await _uncover(player)
 
 

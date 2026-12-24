@@ -424,6 +424,29 @@ func foes_to_come() -> Array[PackedScene]:
 	return out
 
 
+## Tutta la discesa in un'occhiata dall'alto: la grafica di ogni stanza si prepara qui, al coperto, e non fermando il gioco alla sua porta.
+func show_ahead() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:                     # prove senza camera
+		return
+	set_process(false)                     # `_show_rooms` le rinasconderebbe
+	for room in rooms:
+		room.show()
+	var above := Camera3D.new()
+	above.projection = Camera3D.PROJECTION_ORTHOGONAL
+	above.size = 60.0 - rooms[-1].position.z
+	above.far = 100.0
+	add_child(above)
+	above.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 50.0, rooms[-1].position.z * 0.5))
+	above.make_current()
+	for n in 3:
+		await get_tree().process_frame
+	camera.make_current()
+	above.queue_free()
+	set_process(true)
+	_show_rooms()
+
+
 ## `side` = sta nella cameretta: non conta per la stanza finché la sua porta è chiusa.
 func _enemy(room: BarrowRoom, scene: PackedScene, where: Vector3, side: BarrowSide = null) -> Node3D:
 	if scene == null:
@@ -747,6 +770,11 @@ func _step_through(i: int) -> void:
 		for enemy in rooms[i + 1].enemies:
 			if is_instance_valid(enemy) and enemy.is_in_group(Targeting.GROUP):
 				enemy.hold(GRACE)
+
+
+## In fondo alla scala: le altre stanze cambiano a ogni discesa.
+func sack_spot() -> Vector3:
+	return rooms[0].to_global(Vector3(0.0, 0.0, -2.0))
 
 
 ## Pavimento delle stanze viste finora (minimappa).

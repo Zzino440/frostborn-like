@@ -16,19 +16,16 @@ var _player: Node3D
 var _still := 0.0
 
 @onready var _fire: Node3D = $Fire
+@onready var _flame: Fire = $Fire/Flame
 @onready var _use: Interactable = $Loot
 
 
 func _ready() -> void:
 	_fire.remove_from_group(BitingCold.FIRES)
-	_flames(false)
+	_flame.burn(0.0)
+	_fire.get_node(^"Light").visible = false
 	_use.used.connect(_on_used)
 	set_process(false)
-
-
-func _flames(on: bool) -> void:
-	for node: Node3D in _fire.find_children("Flame*", "MeshInstance3D", true, false) + [_fire.get_node(^"Light")]:
-		node.visible = on
 
 
 func _on_used(player: Node3D) -> void:
@@ -39,13 +36,11 @@ func _on_used(player: Node3D) -> void:
 	player.inventory.remove_item(WOOD, COST)
 	_use.active = false
 	_player = player
-	_flames(true)
 	_fire.add_to_group(BitingCold.FIRES)
 	var rise := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	for flame: Node3D in _fire.find_children("Flame*", "MeshInstance3D", true, false):
-		flame.scale = Vector3.ONE * 0.1
-		rise.tween_property(flame, ^"scale", Vector3.ONE, 0.7)
+	rise.tween_method(_flame.burn, 0.05, 1.0, 0.7)
 	var light: Light3D = _fire.get_node(^"Light")
+	light.visible = true
 	light.light_energy = 0.0
 	rise.tween_property(light, ^"light_energy", GLOW, 0.7)
 	set_process(true)

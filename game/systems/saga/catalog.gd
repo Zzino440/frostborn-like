@@ -1,8 +1,8 @@
 class_name Catalog
 ## Dall'id alla sua risorsa in data/: oggetto, pezzo, luogo (null = il gioco non lo conosce). Gli id hanno come prefisso la
 ## famiglia, le cartelle sono poche: niente elenchi da tenere aggiornati. Quello che si chiede resta in memoria.
-## I luoghi no: un PlaceData si porta dietro la mappa intera, e la saga li guarda tutti. Qui ne sta una copia leggera, senza
-## mappa; che dica le stesse cose dei .tres lo controlla tools/godot/test_saga.gd.
+## I luoghi no: un PlaceData si porta dietro anteprima e oggetti, e la saga li guarda tutti già dal titolo. Qui ne sta una copia
+## leggera; che dica le stesse cose dei .tres lo controlla tools/godot/test_saga.gd.
 
 const ITEM_DIRS := {res = "resources", con = "consumables", tool = "tools", weapon = "weapons", wear = "wear", bag = "bags", build = "build"}
 const STATION_PIECES := {&"runes": &"build_rune_altar"}   ## stazioni il cui pezzo non si chiama build_<stazione>
@@ -51,8 +51,7 @@ static func place(id: StringName) -> PlaceData:
 		light.king = PLACES[id][3]
 		if light.king != &"":
 			light.kind = PlaceData.Kind.BARROW
-		if has_map(id):
-			light.map_scene = PackedScene.new()   # vuota: conta solo che ci sia
+		light.map_path = "-"       # conta solo che ci sia: oggi ogni luogo ha la sua mappa
 		_places[id] = light
 	return _places[id]
 
@@ -62,12 +61,6 @@ static func places() -> Array[PlaceData]:
 	for id: StringName in PLACES:
 		out.append(place(id))
 	return out
-
-
-## Il luogo ha una mappa: si guarda a cosa rimanda il suo .tres, senza caricarla.
-static func has_map(id: StringName) -> bool:
-	return Array(ResourceLoader.get_dependencies("res://data/places/%s.tres" % id)).any(func(path: String) -> bool:
-		return path.contains(".tscn"))
 
 
 static func _load(path: String) -> Resource:

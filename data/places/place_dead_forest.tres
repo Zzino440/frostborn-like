@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="PlaceData" format=3]
 
 [ext_resource type="Script" path="res://game/world/world_map/place_data.gd" id="1"]
-[ext_resource type="PackedScene" path="res://game/world/zones/dead_forest/dead_forest.tscn" id="2"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="3"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="10"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="11"]
@@ -15,7 +14,7 @@ script = ExtResource("1")
 id = &"place_dead_forest"
 title = "Foresta morta"
 description = "Terra grigia e alberi spenti da tanto. Le guardie dei tumuli camminano ancora attorno alle loro pietre, e addosso hanno schegge di rune."
-map_scene = ExtResource("2")
+map_path = "res://game/world/zones/dead_forest/dead_forest.tscn"
 preview = ExtResource("preview")
 resources = Array[ExtResource("3")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("r_hide_wolf")])
 difficulty = 3

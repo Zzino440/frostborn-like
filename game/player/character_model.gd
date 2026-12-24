@@ -296,10 +296,15 @@ func _process(delta: float) -> void:
 ## gesto pronto per strike(). È l'ingresso per gioco e playground: i pezzi qui sotto (hold, hold_off_hand, set_action)
 ## servono da soli solo a chi prova un modello o una clip senza oggetto.
 func equip(item: ItemData) -> void:
-	hold(item.held_scene.instantiate() if item and item.held_scene else null)
-	hold_off_hand(item.off_hand_scene.instantiate() if item and item.off_hand_scene else null)
+	take(item)
 	if item and item.action:
 		set_action(item.action)
+
+
+## Solo l'oggetto nelle mani: il gesto resta quello di prima, che forse sta ancora sfumando.
+func take(item: ItemData) -> void:
+	hold(item.held_scene.instantiate() if item and item.held_scene else null)
+	hold_off_hand(item.off_hand_scene.instantiate() if item and item.off_hand_scene else null)
 
 
 ## Mette in mano un modello (null = mani vuote): il suo punto "Grip" va sul punto di presa della mano destra.

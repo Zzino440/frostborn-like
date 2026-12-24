@@ -5,6 +5,7 @@ extends Control
 ## Prove e strumenti che aprono `main.tscn` da soli non passano di qui; `-- --new-game` e la sonda delle prestazioni saltano il titolo.
 
 const GAME := "res://game/main/main.tscn"
+const HOME := "res://data/places/place_base.tres"
 const LOADING := preload("res://game/ui/loading/loading_screen.tscn")
 const SHARE := 0.4                             ## quanta barra tocca al caricamento della scena; il resto è di LoadingScreen.cover
 const GAME_TITLE := "Senza nome"               ## provvisorio: si cambia solo qui
@@ -15,6 +16,7 @@ const ZOOM := 1.06                             ## l'immagine respira: si avvicin
 const ZOOM_TIME := 24.0
 
 var _leaving := false
+var _save := {}                                ## la partita da continuare (vuota = nessuna)
 ## Carica il gioco. Un filo nostro e non `load_threaded_request`: con quello Godot 4.7 divide il lavoro fra più fili e ogni tanto due
 ## si aspettano a vicenda, con la barra ferma per sempre (docs/optimization.md → «Avvio fermo sulla barra»).
 var _loader := Thread.new()
@@ -51,7 +53,15 @@ func _ready() -> void:
 ## comprese (es. un'impresa da premiare). Lì possono caricare un pezzo della base: col filo già al lavoro si aspetterebbero a vicenda.
 func _process(_delta: float) -> void:
 	set_process(false)
-	_loader.start(ResourceLoader.load.bind(GAME))
+	_loader.start(_load_game)
+
+
+## Il gioco e la mappa da cui si riparte: caricata poi, fermerebbe la barra. Le altre mappe si caricano andandoci.
+func _load_game() -> PackedScene:
+	var game := load(GAME) as PackedScene
+	var place := PlaceData.of_save(_save)
+	var _map: PackedScene = (place if place else load(HOME) as PlaceData).map_scene   # resta in memoria: la tiene il luogo
+	return game
 
 
 ## Zoom dal centro e fiocchi su tutta la larghezza, qualunque sia lo schermo.
@@ -64,6 +74,7 @@ func _center_art() -> void:
 ## «Continua» c'è solo con un salvataggio che si legge; leggerlo dà già a ogni sistema il suo stato, da qui livello e giornate.
 func _show_save() -> void:
 	var data := SaveGame.load_data()
+	_save = data
 	%Continue.visible = not data.is_empty()
 	%Summary.visible = not data.is_empty()
 	%NewGame.theme_type_variation = &"AccentButton" if data.is_empty() else &"SecondaryButton"

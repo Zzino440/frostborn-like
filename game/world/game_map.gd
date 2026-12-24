@@ -132,6 +132,16 @@ func foes_to_come() -> Array[PackedScene]:
 	return []
 
 
+## Quello che si vedrà solo più avanti (stanze ancora chiuse), disegnato una volta sotto la schermata di caricamento.
+func show_ahead() -> void:
+	pass
+
+
+## Dove si ritrova il sacco di chi è caduto qui (INF = dov'è caduto).
+func sack_spot() -> Vector3:
+	return Vector3.INF
+
+
 ## Cheat: rimette alberi, rocce, raccoglibili e nemici come nella scena, tranne quelli sotto i pezzi costruiti.
 func reset_resources() -> void:
 	var fresh: Node = (load(scene_file_path) as PackedScene).instantiate()

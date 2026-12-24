@@ -120,7 +120,7 @@ func _whole_chain() -> void:
 	for place in _catalog.places():              # le terre ancora senza mappa: qui si prova la catena, non la mappa
 		if not place.is_open():
 			print("  --  %s non ha ancora la mappa" % place.id)
-			place.map_scene = PackedScene.new()
+			place.map_path = "-"
 	_reset()
 	var closed := [0]
 	var openings: Array[int] = []

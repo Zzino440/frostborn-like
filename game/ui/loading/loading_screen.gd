@@ -10,12 +10,14 @@ extends CanvasLayer
 
 const LEVEL_UP: PackedScene = preload("res://game/systems/progress/level_up_fx.tscn")
 const QUIET_MS := 1000   ## nessuna pipeline nuova per tanto = finito (la preparazione vera continua in sottofondo)
+const QUIET_AGAIN_MS := 250   ## lo stesso dove si è già stati in questa sessione: di solito sono già tutte pronte
 const MAX_MS := 4000
 ## Poi si aspetta che il gioco giri fluido: Godot finisce di preparare le pipeline in sottofondo e intanto la GPU va
 ## lenta (sul telefono ~3 s a 45–55 ms per fotogramma). Fluido = FAST_FRAMES fotogrammi di fila sotto FAST_MS.
 const FAST_MS := 40.0
 const FAST_FRAMES := 15
 const MAX_FAST_MS := 8000
+const MOUNTED := 0.3     ## quanta barra tocca a chi monta la mappa con la schermata già su (`raise`)
 
 ## Consigli durante il caricamento: testo → livello da cui si vede (non si parla di quello che non c'è ancora). Solo cose vere.
 const TIPS := {
@@ -44,6 +46,7 @@ const TIPS := {
 const TIP_SECONDS := 4.0
 
 static var _fought := false            ## effetti di scontro uguali per tutti già preparati in questa sessione
+static var _been := {}                 ## mappe già coperte in questa sessione (scena → true)
 static var carried := 0.0              ## a che punto era la barra del titolo: qui continua, non riparte da zero
 
 var _from := 0.0
@@ -62,13 +65,41 @@ func _process(delta: float) -> void:
 		_tip.text = known.pick_random()
 
 
+## Quella del gioco; null in una prova senza la scena principale.
+static func of(node: Node) -> LoadingScreen:
+	var scene := node.get_tree().current_scene
+	return scene.get_node_or_null(^"LoadingScreen") as LoadingScreen if scene else null
+
+
+## Su subito, prima di montare una mappa: montarla ferma il gioco, e il fermo deve trovare questa schermata, non l'ultima immagine.
+## La mappa di `where`, se non è già in memoria, si carica qui un pezzo a fotogramma, così la barra cammina (niente fili:
+## docs/optimization.md → «Avvio fermo sulla barra»). Poi chi chiama usa `cover`, che la toglie.
+func raise(where: PlaceData = null) -> void:
+	_bar.value = 0.0
+	_tip_left = 0.0
+	carried = MOUNTED
+	show()
+	for n in 2:                            # il tempo che si veda davvero
+		await get_tree().process_frame
+	if where == null or ResourceLoader.has_cached(where.map_path):
+		return
+	var parts := ResourceLoader.get_dependencies(where.map_path)
+	var held: Array[Resource] = []
+	for part in parts:
+		held.append(load(part.get_slice("::", 2)))
+		_bar.value = MOUNTED * held.size() / parts.size()
+		await get_tree().process_frame
+	held.append(where.map_scene)           # coi pezzi pronti; da qui la tiene il luogo
+
+
 ## Copre lo schermo, riscalda con gli oggetti raccoglibili di `map` davanti a `player` e si toglie.
 func cover(map: GameMap, player: Node3D) -> void:
+	if not visible:
+		_tip_left = 0.0
 	show()
 	_from = carried
 	carried = 0.0
 	_bar.value = _from
-	_tip_left = 0.0
 	Settings.set_hurry(true)
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	AudioServer.set_bus_mute(_sfx, true)
@@ -79,6 +110,7 @@ func cover(map: GameMap, player: Node3D) -> void:
 	var hud := get_tree().current_scene.get_node_or_null(^"Hud")
 	if hud:
 		await hud.warm_up()   # pannelli e vestiti dello zaino: la loro grafica si prepara qui, non al primo tocco. Prima di tutto: aperti spengono il 3D
+	await map.show_ahead()
 	var seen := {}
 	var offset := 0
 	for node: ResourceNode in map.find_children("*", "ResourceNode", true, false):
@@ -101,13 +133,15 @@ func cover(map: GameMap, player: Node3D) -> void:
 	party.global_position = player.global_position
 	await get_tree().process_frame         # almeno un fotogramma anche nelle prove senza GPU
 	var quiet_since := start
+	var quiet_ms := QUIET_AGAIN_MS if _been.has(map.scene_file_path) else QUIET_MS
+	_been[map.scene_file_path] = true
 	var count := _pipelines()
-	while not no_gpu and Time.get_ticks_msec() - quiet_since < QUIET_MS and Time.get_ticks_msec() - start < MAX_MS:
+	while not no_gpu and Time.get_ticks_msec() - quiet_since < quiet_ms and Time.get_ticks_msec() - start < MAX_MS:
 		await get_tree().process_frame
 		if _pipelines() != count:
 			count = _pipelines()
 			quiet_since = Time.get_ticks_msec()
-		_progress(0.6 * maxf(_fraction(start, MAX_MS), _fraction(quiet_since, QUIET_MS)))
+		_progress(0.6 * maxf(_fraction(start, MAX_MS), _fraction(quiet_since, quiet_ms)))
 	if is_instance_valid(holder):          # mappa cambiata a metà caricamento: se n'è già andato con lei
 		holder.queue_free()
 	for enemy: Variant in flashing:
@@ -138,15 +172,13 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 	for enemy: Variant in foes:
 		if not is_instance_valid(enemy):
 			continue
-		if enemy.hit_fx:
-			effects[enemy.hit_fx] = true
+		_note_effects(enemy, effects)
 		if enemy.health.is_alive() and not kinds.has(enemy.scene_file_path):
 			kinds[enemy.scene_file_path] = enemy
 			enemy.warm_flash(true)
 	for scene in map.foes_to_come():
-		var enemy := scene.instantiate() as Enemy   # mai nella scena: serve solo sapere che effetto ha
-		if enemy.hit_fx:
-			effects[enemy.hit_fx] = true
+		var enemy := scene.instantiate() as Enemy   # mai nella scena: serve solo sapere che effetti ha
+		_note_effects(enemy, effects)
 		enemy.free()
 	for effect: PackedScene in effects:
 		var fx := effect.instantiate() as Node3D
@@ -163,6 +195,9 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 	for glow in [false, true]:
 		Burst.spawn(holder, at, {count = 2, glow = glow})
 	Flurry.puff(at, 2)
+	var fire := Fire.new()
+	holder.add_child(fire)
+	fire.global_position = at
 	for strong in [false, true]:
 		DamageNumber.strong = strong
 		DamageNumber.spawn(holder, at, 10.0)
@@ -180,6 +215,15 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 		holder.add_child(weapon)
 		weapon.global_position = at + Vector3.UP
 	return out
+
+
+## Quello che un nemico fa comparire: le particelle quando lo si colpisce e quelle delle sue mosse.
+func _note_effects(enemy: Enemy, effects: Dictionary) -> void:
+	if enemy.hit_fx:
+		effects[enemy.hit_fx] = true
+	for move in enemy.data.moves + [enemy.data.death_move]:
+		if move and move.fx:
+			effects[move.fx] = true
 
 
 ## Modelli delle armi che ha con sé: in mano o nello zaino.

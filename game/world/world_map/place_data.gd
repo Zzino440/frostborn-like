@@ -13,7 +13,7 @@ const KIND_NAMES := ["Base", "Bosco", "Roccioso", "Tumulo"]
 @export var id: StringName
 @export var title := ""
 @export_multiline var description := ""
-@export var map_scene: PackedScene
+@export_file("*.tscn") var map_path := ""   ## quale mappa si carica entrando. Un percorso e non la scena: la mappa del mondo tiene tutti i luoghi, e al primo avvio si caricherebbero tutte le mappe
 @export var preview: Texture2D            ## anteprima nella modale (null = niente immagine)
 @export var resources: Array[ItemData] = []   ## cosa ci si trova, come icone nella modale
 @export var difficulty := Difficulty.NONE
@@ -25,9 +25,23 @@ const KIND_NAMES := ["Base", "Bosco", "Roccioso", "Tumulo"]
 @export_range(0.0, 1.0) var cold := 0.0   ## freddo di suo, sempre (vette): neve e gelo (Seasons.snow_at, frost_at)
 
 
+## La mappa: si carica la prima volta che serve (sotto la schermata: `LoadingScreen.raise`), poi resta qui per quando ci si torna.
+var map_scene: PackedScene:
+	get:
+		if map_scene == null and map_path:
+			map_scene = load(map_path)
+		return map_scene
+
+
+## Il luogo scritto in un salvataggio: solo fra quelli di data/places/, altrimenti null.
+static func of_save(data: Dictionary) -> PlaceData:
+	var path := str(data.get("player", {}).get("place", "")).simplify_path()
+	return load(path) as PlaceData if path.begins_with("res://data/places/") and ResourceLoader.exists(path) else null
+
+
 ## Si può entrare: la mappa esiste (le zone non ancora costruite non ce l'hanno).
 func is_open() -> bool:
-	return map_scene != null
+	return map_path != ""
 
 
 func color() -> Color:

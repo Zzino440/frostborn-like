@@ -50,7 +50,7 @@ static func lay(enemy: Enemy, model: Node3D) -> Node3D:
 	pile.global_basis = Basis(Vector3.UP, yaw)
 	at.y = _ground(enemy, at)
 	pile.global_position = at
-	if GroundMarks.here and Ground.normal(GroundMarks.here.terrain.data, at).is_finite():
+	if GroundMarks.here and is_finite(Ground.height(GroundMarks.here.terrain.data, at)):   # in una cripta il terreno di sopra non arriva
 		pile.global_basis = Ground.lie(GroundMarks.here.terrain.data, at, yaw)
 	pile.scale = Vector3.ONE * clampf((enemy.get_node(^"Shape").shape as CapsuleShape3D).radius / 0.35, 1.0, 2.0)
 	return pile

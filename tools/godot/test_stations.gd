@@ -192,8 +192,8 @@ func _run() -> void:
 	panel._drop_on_station(Vector2.ZERO, panel.BAG + _bag_index(WOOD))   # trascinata sulla stazione
 	_check(forge.fuel_slot.item == WOOD and forge.fuel_slot.quantity == 2 and forge.is_working(), "legna trascinata sotto: lavora")
 	await create_timer(1.2).timeout
-	_check(fire.is_lit() and fire.heat == 1.0 and fire.get_node("Light").visible and fire.get_node("Smoke").emitting,
-			"al lavoro: fuoco acceso (braci, luce, fumo)")
+	_check(fire.is_lit() and fire.heat == 1.0 and fire.get_node("Light").visible and fire.fires.all(func(f: Node3D) -> bool: return f.visible),
+			"al lavoro: fuoco acceso (braci, luce, fiamme)")
 	_check(fire.get_node("FireSound").playing and fire.get_node("FireSound").bus == &"SFX", "fuoco acceso: loop del fuoco sul bus SFX")
 	_check(not fire.get_node("ReadySound").playing, "niente «pronto» prima del lingotto")
 	station_script.clock_offset += INGOT_RECIPE.craft_time + 0.5
@@ -219,9 +219,10 @@ func _run() -> void:
 	_check(forge.output.inventory.get_item_count(INGOT) == 2 and forge.material.quantity == 4 and forge.fuel_slot.is_empty()
 			and not forge.is_working(), "il tempo passato da chiusa conta: finita la legna, 2 lingotti e si ferma")
 	fire = forge.get_node("Fire")
-	_check(not fire.is_lit() and not fire.get_node("Smoke").emitting, "ferma: il fuoco si spegne")
+	_check(not fire.is_lit(), "ferma: il fuoco si spegne")
 	await create_timer(3.3).timeout
-	_check(fire.heat == 0.0 and not fire.get_node("Light").visible and not fire.is_processing(), "spento del tutto dopo 3 s, niente _process")
+	_check(fire.heat == 0.0 and not fire.get_node("Light").visible and not fire.fires.any(func(f: Node3D) -> bool: return f.visible) and not fire.is_processing(),
+			"spento del tutto dopo 3 s, niente _process")
 	_check(not fire.get_node("FireSound").playing, "spenta: il loop del fuoco si ferma")
 	_player.inventory.clear()
 	_place(forge.global_position + Vector3(0.0, 0.0, 1.6))
