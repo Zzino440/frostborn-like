@@ -1,0 +1,7 @@
+origine: concept art/concept/environment/plants/berry_bush/plant_berry_bush_base_concept_v01.png; forma in 3D Builds https://claude.ai/artifact/2NLJN3jpaiXhfJMr5XjkPR (tools/plants_3dbuilds/leaf.part.txt e berry.part.txt)
+crescita: tools/plants_3dbuilds/grow.py --seed 4 --step 0.142 --clusters 15 --leaf 0.132
+rilievo e colore: bake_leaf.py -> maps.npz, paint.py 512
+modello: game_mesh.py <plant.json> <colore.png> <out.glb> plant_berry_bush 3860
+risultato: 3857 tris, 1,32 x 1,32 x 0,76 m, texture 512x512, un materiale opaco plant_berry_bush_leaf; due mesh, leaves e berries (garden_look.gd nasconde quelle con «berr» nel nome finché non sono mature)
+neve: alfa del colore dei vertici = quanta ne prende il punto (bacche poca), letta da wind_sway.gdshader
+approvato: dall'utente il 2026-12-24 dal confronto con la v01 (era cand5, poi bacche separate dalle foglie, stessa forma)

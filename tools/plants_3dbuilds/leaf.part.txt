@@ -1,0 +1,29 @@
+partdown 2
+part "Foglia" {
+  material "Leaf" (density: 0.0007 g/mm3)
+  color "#3f5a36"
+  made by "growing"
+
+  param long: length = 120 in 80..160 "Lunghezza"
+  param half: length = 31 in 20..45 "Mezza larghezza"
+  param arch: length = 12 in 0..30 "Arco"
+  param cup: length = 9 in 0..20 "Bordi rialzati"
+
+  // obovate outline: narrow at the stalk, widest past the middle
+  let s = formula(v, is: 180 deg * (0.62 * v + 0.38 * v * v))
+  let w = formula(v, is: 3.4 + half * (0.45 * sin(s(v)) + 0.55 * sqrt(max(sin(s(v)), 0))))
+  let grid_ = plot(v, from: 0, to: 1, count: 19, at: plot(u, from: -1, to: 1, count: 13, at: [w(v) * u, long * v, arch * sin(180 deg * v) - 12 * v * v + cup * u * u * sin(180 deg * v)]))
+  // the blade, bent along its length and cupped across
+  blade = skin(grid_, thick: 4.4, side: outside)
+
+  // midrib and side veins, sunk as on a leathery evergreen leaf
+  veins = sculpt([
+    raise(limb([[0, 0, 0], [0, long * 0.25, 7], [0, long * 0.5, 9], [0, long * 0.75, 2], [0, long * 0.96, -9]], d: [[6, 9, 14], [5, 9, 14], [4.4, 9, 14], [3.4, 9, 14], [2, 9, 14]]), by: -0.75, blend: 2.4),
+    raise(limb([[5, 16.8, 4.9], [8.1, 22.8, 7.3], [21.2, 33.6, 14.2]], d: [[3.6, 3.6, 14], [2.8, 2.8, 14], [1, 1, 14]], pair: true), by: -0.6, blend: 2),
+    raise(limb([[5, 32.4, 8.1], [11.3, 38.4, 10.4], [26.7, 49.2, 16.8]], d: [[3.6, 3.6, 14], [2.8, 2.8, 14], [1, 1, 14]], pair: true), by: -0.6, blend: 2),
+    raise(limb([[5, 48.0, 9.5], [13.6, 54.0, 11.2], [29.7, 64.8, 16.0]], d: [[3.6, 3.6, 14], [2.8, 2.8, 14], [1, 1, 14]], pair: true), by: -0.6, blend: 2),
+    raise(limb([[5, 63.6, 8.6], [14.7, 69.6, 9.4], [29.2, 80.4, 11.5]], d: [[3.6, 3.6, 14], [2.8, 2.8, 14], [1, 1, 14]], pair: true), by: -0.6, blend: 2),
+    raise(limb([[5, 79.2, 5.3], [13.8, 85.2, 4.9], [24.3, 96.0, 3.9]], d: [[3.6, 3.6, 14], [2.8, 2.8, 14], [1, 1, 14]], pair: true), by: -0.6, blend: 2),
+    raise(limb([[5, 93.6, 0.3], [10.9, 99.6, -1.2], [14.8, 110.4, -5.3]], d: [[3.6, 3.6, 14], [2.8, 2.8, 14], [1, 1, 14]], pair: true), by: -0.6, blend: 2)
+  ], detail: 0.7)
+}

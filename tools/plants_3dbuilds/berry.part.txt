@@ -1,0 +1,14 @@
+partdown 2
+part "Bacca" {
+  material "Berry" (density: 0.001 g/mm3)
+  color "#8f1a1c"
+  made by "growing"
+  param d: length = 54 in 30..80 "Diametro"
+  // round fruit, slightly flattened, with the dried flower crown at its end
+  fruit = sculpt([
+    ball([0, 0, 0], d: [d, d, d * 0.93]),
+    cut(ball([0, 0, d * 0.5], d: [d * 0.36, d * 0.36, d * 0.24])),
+    group([limb([[d * 0.05, 0, d * 0.41], [d * 0.13, 0, d * 0.45], [d * 0.2, 0, d * 0.52]], d: [5, 5, 1.6])], spin: 5, blend: 1.5),
+    raise(ball([0, 0, -d * 0.48], d: [10, 10, 10]), by: -1.2, blend: 4)
+  ], blend: 3, detail: 0.6)
+}

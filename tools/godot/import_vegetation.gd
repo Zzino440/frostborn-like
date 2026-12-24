@@ -35,9 +35,12 @@ func _post_import(scene: Node) -> Object:
 	for start: String in TINTS:
 		if get_source_file().get_file().begins_with(start):
 			tint = TINTS[start]
-	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+	var meshes := scene.find_children("*", "MeshInstance3D", true, false)
+	var aabb: AABB = meshes[0].mesh.get_aabb()   # della pianta intera: le bacche, mesh a parte, si piegano come le foglie che hanno sotto
+	for mi: MeshInstance3D in meshes:
+		aabb = aabb.merge(mi.mesh.get_aabb())
+	for mi: MeshInstance3D in meshes:
 		var mesh := mi.mesh
-		var aabb := mesh.get_aabb()
 		for s in mesh.get_surface_count():
 			var src := mesh.surface_get_material(s) as StandardMaterial3D
 			if not src:
