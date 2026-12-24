@@ -3,6 +3,7 @@ func _initialize() -> void: _run.call_deferred()
 ## Foto di confronto in gioco, vecchio a sinistra e candidato a destra, ognuno con accanto il cespuglio di bacche del gioco:
 ##   timeout 150 tools/godot/godot_bg.sh --path . --resolution 1608x720 --script tools/plants_3dbuilds/compare.gd -- --out=<foto> --new=<cand.glb> \
 ##     [--old=res://game/world/plants/plant_bush.tscn] [--tint=0.6,0.64,0.56] [--atmosphere=snowfall --snow=1] [--wind=1]
+## Con --lineup=1 una foto sola delle proporzioni: candidato, bacche, fibre, fungo, pino, giacimento e PG, con le misure (MISURA) stampate.
 ## Il candidato prende gli shader del gioco e la tinta che import_vegetation.gd (TINTS) darà al suo nome.
 func mats(n: Node, tint: Color) -> void:
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
@@ -50,6 +51,16 @@ func _run() -> void:
 			var d := GLTFDocument.new(); var st := GLTFState.new(); d.append_from_file(path, st); n = d.generate_scene(st); mats(n, tint); n.scale = sc
 		world.add_child(n); var p: Vector3 = s + right * off.x + fwd * off.y; p.y = G.height(map.terrain.data, p); n.global_position = p; return n
 	var tint := Color(float(a.tint.get_slice(",", 0)), float(a.tint.get_slice(",", 1)), float(a.tint.get_slice(",", 2)))
+	if a.has("lineup"):
+		var all := {"res://game/world/tree_pine/tree_pine.tscn": Vector2(-5.2, 2.2), "res://game/world/rock/rock_iron.tscn": Vector2(4.9, 1.6), "res://game/world/pickup/pickup_berry_bush.tscn": Vector2(-1.6, .2), "res://game/world/pickup/pickup_fiber.tscn": Vector2(-2.9, .2), "res://game/world/plants/plant_mushroom.tscn": Vector2(.8, -.3), a.new: Vector2(1.9, .2)}
+		for k: String in all:
+			var n: Node3D = put.call(k, all[k], Vector3.ONE, tint); var b := AABB()
+			for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+				if mi.is_visible_in_tree():
+					var box: AABB = n.global_transform.affine_inverse() * mi.global_transform * mi.get_aabb(); b = b.merge(box) if b.has_volume() else box
+			print("MISURA ", k.get_file(), " ", b.size.snapped(Vector3.ONE * .01), " cima ", snappedf(b.end.y, .01))
+		for i in 60: await process_frame
+		root.get_texture().get_image().save_png(a.out + ".png"); print("FOTO"); quit(); return
 	put.call(a.old, Vector2(-2.1, .3), Vector3.ONE, tint); put.call(a.new, Vector2(2.1, .3), Vector3.ONE, tint)
 	for side in [-1, 1]: put.call("res://game/world/pickup/pickup_berry_bush.tscn", Vector2(3.6 * side, .7), Vector3.ONE, tint)
 	for i in 60: await process_frame

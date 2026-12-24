@@ -45,6 +45,7 @@ L'editor tiene in memoria `.tres` e `.tscn` e, salvando, li riscrive con la sua 
 | Modificare un'immagine esistente senza rigenerarla | `asset-edit` |
 | Texture tileabile del terreno (erba, terra, sottobosco…) fino al test in Godot | `asset-texture` |
 | Modello 3D da gioco mobile partendo dal concept approvato (TRELLIS.2 → Blender → prova in Godot) | `asset-3d` |
+| Piante basse: cespugli, arbusti, piante con frutti (foglia o rametto in 3D Builds → crescita da script → modello leggero → foto in gioco → al posto della vecchia), senza crediti | `asset-plant` |
 | Vestiti e armature del PG: strada preferita senza crediti, una base (già fatta in `art/wear_bases/` o nuova) e poi gli outfit disegnati sopra in 3D Builds riusando i pezzi (forma approvata sull'artefatto → `outfit.sh`: capi, colore, pesi, gesti, `WEAR ok` → viewer → `finish_wear.py` con `CHECK ok` → icone); Tripo alternativa di riserva, outfit intero o capo singolo, con domanda all'utente a ogni scelta con crediti | `asset-outfit` |
 | Capelli e barba del PG (concept su testa-manichino → TRELLIS.2 → gusci dalla testa + bake, sfumatura nella pelle, colore dal materiale → viewer) | `asset-hair` |
 | Icona inventario dal modello 3D approvato (render in Blender, set fisso) | `asset-icon` |
