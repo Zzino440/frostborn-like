@@ -42,7 +42,7 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
 ## 6. Esportare e collegare
 - OGG in `assets/third_party/freesound/` (nome `<cosa>_<materiale>_NN.ogg`), sorgente e autore in `LICENSE.txt` della cartella. Git LFS li prende da `.gitattributes`.
 - Livelli: colpi `loudnorm` -16 LUFS; detriti -20 LUFS e in gioco `debris_volume_db` -14 dB con 0,06 s di ritardo.
-- `AudioStreamRandomizer` `.tres` in `game/systems/harvest/` (`playback_mode = 1`, `random_pitch` 1,03–1,08, `random_volume_offset_db` 1,5–2).
+- `AudioStreamRandomizer` `.tres` in `game/systems/harvest/` (`playback_mode = 0` = a caso senza ripetere l'ultimo; 1 ripete, `random_pitch` 1,03–1,08, `random_volume_offset_db` 1,5–2).
 - Collegamento: `hit_sound` / `debris_sound` di `resource_node.gd` nella scena della risorsa; suono finale con `_play(...)` (es. in `_fall`) o con `sound` di `shatter_fx.gd`. Tutto sul bus `SFX`, `AudioStreamPlayer3D` usa e getta con `unit_size` 6.
 - Lascia lo script di build in `tools/audio/` con i numeri scelti, così si può rifare.
 - **Suoni d'interfaccia** (schermate, pulsanti; primo caso: Crafting, `tools/audio/build_crafting_sounds.py`): `AudioStreamPlayer` senza posizione dentro la scena del pannello, bus `SFX`, OGG in `assets/third_party/freesound/<schermata>/`, randomizer accanto alla scena (in `game/ui/sounds/` se più pannelli li usano, es. la borsa di Zaino e Crafting). Apertura e chiusura distinte: apertura chiara che cresce, chiusura scura e corta (anche un semitono più bassa). Gesti ripetuti (lavoro durante una barra): pezzi corti suonati a caso dal codice a intervalli casuali, non un loop: valgono per qualsiasi durata e non si sente la giunta.

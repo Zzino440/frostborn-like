@@ -323,7 +323,7 @@ def bank(path: str, files: list[str], pitch=1.05, volume=1.5):
     out.parent.mkdir(parents=True, exist_ok=True)
     head_ = '[gd_resource type="AudioStreamRandomizer" format=3]\n\n'
     ext = "".join(f'[ext_resource type="AudioStream" path="res://{f}" id="{i}"]\n' for i, f in enumerate(files, 1))
-    body = f"\n[resource]\nplayback_mode = 1\nrandom_pitch = {pitch}\nrandom_volume_offset_db = {volume}\nstreams_count = {len(files)}\n"
+    body = f"\n[resource]\nplayback_mode = 0\nrandom_pitch = {pitch}\nrandom_volume_offset_db = {volume}\nstreams_count = {len(files)}\n"
     body += "".join(f'stream_{i}/stream = ExtResource("{i + 1}")\n' for i in range(len(files)))
     out.write_text(head_ + ext + body)
 

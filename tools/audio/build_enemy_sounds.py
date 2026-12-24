@@ -117,7 +117,7 @@ def main():
             files.append(path)
         text = '[gd_resource type="AudioStreamRandomizer" format=3]\n\n'
         text += "".join('[ext_resource type="AudioStream" path="res://%s" id="%d"]\n' % (f, i + 1) for i, f in enumerate(files))
-        text += "\n[resource]\nplayback_mode = 1\nrandom_pitch = 1.06\nrandom_volume_offset_db = 1.0\nstreams_count = %d\n" % len(files)
+        text += "\n[resource]\nplayback_mode = 0\nrandom_pitch = 1.06\nrandom_volume_offset_db = 1.0\nstreams_count = %d\n" % len(files)
         text += "".join('stream_%d/stream = ExtResource("%d")\n' % (i, i + 1) for i in range(len(files)))
         open("%s%s.tres" % (RES, name), "w").write(text)
         print(name, len(files))

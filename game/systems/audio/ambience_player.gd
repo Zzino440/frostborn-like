@@ -6,6 +6,7 @@ extends Node
 ## Il volume generale si regola sul bus "Ambience" (default_bus_layout.tres).
 ## Le raffiche passano dal bus "Gust": il nodo Wind ne misura il volume e muove alberi e particelle.
 
+const GROUP := &"ambience_player"
 const Keeper := preload("res://game/systems/audio/sound_keeper.gd")
 
 @export_group("Letto")
@@ -22,11 +23,16 @@ const Keeper := preload("res://game/systems/audio/sound_keeper.gd")
 @export_group("Uccelli")
 @export var birds: Array[AudioStream] = []
 ## Secondi di silenzio tra un uccello e l'altro (minimo, massimo).
-@export var bird_pause := Vector2(3.0, 12.0)
+@export var bird_pause := Vector2(8.0, 24.0)
 ## Distanza dalla camera in metri (minimo, massimo): più lontano = più piano e ovattato.
 @export var bird_distance := Vector2(6.0, 24.0)
 ## Probabilità che lo stesso uccello canti di nuovo subito dopo, dallo stesso punto.
-@export_range(0.0, 1.0) var bird_repeat_chance := 0.4
+@export_range(0.0, 1.0) var bird_repeat_chance := 0.2
+
+@export_group("Nemici")
+## Secondi di silenzio tra il verso da fermo di un nemico e quello di un altro, in tutta la mappa (minimo, massimo): uno alla volta,
+## quanti che siano. Ringhi d'avviso, colpi e morti non aspettano.
+@export var call_pause := Vector2(25.0, 50.0)
 
 var _bed: AudioStreamPlayer
 var _gust: AudioStreamPlayer
@@ -35,9 +41,14 @@ var _gust_timer: Timer
 var _bird_timer: Timer
 var _last_gust := -1
 var _last_bird := -1
+var _gust_bag: Array[int] = []
+var _bird_bag: Array[int] = []
+var _calls_from := 0                   ## tick di fisica da cui un nemico può di nuovo farsi sentire
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	_hush(randf_range(call_pause.x * 0.3, call_pause.x))
 	if bed:
 		if bed is AudioStreamOggVorbis:
 			bed.loop = true
@@ -79,7 +90,7 @@ func _drift(time: float) -> void:
 
 
 func _play_gust() -> void:
-	_last_gust = _pick(gusts.size(), _last_gust)
+	_last_gust = _pick(gusts.size(), _last_gust, _gust_bag)
 	_gust.stream = gusts[_last_gust]
 	_gust.volume_db = randf_range(-6.0, -1.0)
 	_gust.play()
@@ -93,17 +104,31 @@ func _play_bird() -> void:
 		var angle := randf() * TAU
 		var dist := randf_range(bird_distance.x, bird_distance.y)
 		_bird.global_position = camera.global_position + Vector3(cos(angle), 0.0, sin(angle)) * dist
-	_last_bird = _pick(birds.size(), _last_bird)
+	_last_bird = _pick(birds.size(), _last_bird, _bird_bag)
 	_bird.stream = birds[_last_bird]
-	_bird.pitch_scale = randf_range(0.97, 1.04)
+	_bird.pitch_scale = randf_range(0.94, 1.07)
 	_bird.play()
 	var pause := randf_range(0.5, 1.5) if same_bird else randf_range(bird_pause.x, bird_pause.y)
 	_bird_timer.start(_bird.stream.get_length() + pause)
 
 
-## Indice a caso, diverso dall'ultimo.
-func _pick(count: int, last: int) -> int:
-	if count < 2:
-		return 0
-	var i := randi() % (count - 1)
-	return i + 1 if i >= last and last >= 0 else i
+## Un nemico vuole fare il suo verso da fermo: sì se la mappa tace da abbastanza, e il turno è preso.
+func take_call() -> bool:
+	if Engine.get_physics_frames() < _calls_from:
+		return false
+	_hush(randf_range(call_pause.x, call_pause.y))
+	return true
+
+
+func _hush(seconds: float) -> void:
+	_calls_from = Engine.get_physics_frames() + int(seconds * Engine.physics_ticks_per_second)
+
+
+## Indice a caso: prima di risentirne uno passano tutti gli altri (`bag` = quelli che mancano al giro), mai due volte di fila.
+func _pick(count: int, last: int, bag: Array[int]) -> int:
+	if bag.is_empty():
+		bag.assign(range(count))
+		bag.shuffle()
+		if count > 1 and bag.back() == last:
+			bag.push_front(bag.pop_back())
+	return bag.pop_back()

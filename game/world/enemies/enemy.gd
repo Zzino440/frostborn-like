@@ -876,12 +876,15 @@ func _end_fight(won: bool) -> void:
 # --- vita da fermo e passi ------------------------------------------------
 
 ## Da fermo, ogni tanto, il verso con la sua clip (il lupo ulula). Solo se il PG è entro `wake_range` (IDLE si
-## ferma prima, oltre): così non ulula nessuno lontano e fuori schermo.
+## ferma prima, oltre): così non ulula nessuno lontano e fuori schermo. E uno alla volta in tutta la mappa (`AmbiencePlayer.take_call`).
 func _idle_call(delta: float) -> void:
 	_call_in -= delta
 	if _call_in > 0.0 or data.idle_sound == null:
 		return
 	_call_in = randf_range(data.idle_sound_every.x, data.idle_sound_every.y)
+	var ambient := get_tree().get_first_node_in_group(AmbiencePlayer.GROUP) as AmbiencePlayer
+	if ambient and not ambient.take_call():
+		return
 	if _anim.has_animation(clip_idle_call):
 		_anim.play(clip_idle_call, 0.3)
 		_anim.queue(clip_idle)

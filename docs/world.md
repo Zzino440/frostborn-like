@@ -135,6 +135,17 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
   Prova headless `tools/godot/test_finds.gd` → `FINDS ok` (gelo, fuoco, e ogni imprevisto in tre terre).
 - **Tipo di zona = una definizione in `data/`** (`data/biomes/…` o simile): terreno, vegetazione, mostri, tabelle di loot, difficoltà, modellino per la mappa del mondo. Aggiungere una zona nuova = aggiungere dati, non codice.
 - **Suoni d'ambiente a strati, nella scena di ogni mappa** (2026-12-10): nodo `AmbientSound` (`AmbiencePlayer`, `game/systems/audio/ambience_player.gd`) con tre strati, ognuno facoltativo: **letto** in loop (vento, non posizionale, volume che sale e scende piano di ±2 dB), **raffiche** ogni 15–40 s a volume casuale, **uccelli** come canti singoli in un punto casuale a 6–24 m dalla camera (`AudioStreamPlayer3D`: più lontano = più piano e ovattato; 40% di probabilità che lo stesso uccello ricanti subito dallo stesso punto, intonazione ±4%). Bus `Ambience` a -20 dB (abbassato da -12 in due passi dopo i primi ascolti). Una mappa senza uccelli (dungeon, neve) lascia vuoto lo strato. Base: `amb_wind_pine_loop` (96 s), `amb_gust_01–04`, `amb_bird_01–14` in `assets/third_party/freesound/ambience/`, registrazioni CC0 di Freesound montate da `tools/audio/build_ambience_base.py`. Scartati: un solo file in loop con tutto dentro (si sente il giro che si ripete), la generazione (uccelli finti; resta da provare sul vento, `TODO.md`), riverbero sul bus (costo su mobile). Da aggiungere se servono: picchio (il corvo c'è dal 2026-12-18 nella Pietraia: `amb_raven_01–07`), suoni locali 3D (pini secchi, falò, acqua), variante notturna. Col cambio di mappa andrà in un autoload insieme alla musica.
+  - **Versi più radi e meno ripetitivi** (2026-12-24, l'utente: «ora stancano»; da sentire con F5). Causa: ogni nemico aveva il suo timer, quindi più nemici = più versi (misurati 16–41 in due minuti, anche sovrapposti). Ora i versi da fermo hanno **un turno solo per mappa** (`AmbiencePlayer.call_pause`, `take_call`): 2–4 in due minuti, quanti che siano i nemici. Avvisi, colpi e morti non aspettano. Uccelli, corvi, legni e raffiche fanno il giro completo prima di ripetersi; rantoli, ululati e orso mai due volte lo stesso di fila, con altezza e volume più vari. Prova: `tools/godot/test_calls.gd` (`CALLS ok`).
+
+    | Mappa | Pausa fra i versi dei nemici | Pausa fra i versi d'ambiente |
+    |---|---|---|
+    | Base, Bosco di pini | 25–50 s | 8–24 s |
+    | Pietraia | 22–45 s | 12–32 s |
+    | Bosco cupo | 22–45 s | 16–40 s |
+    | Foresta morta | 18–38 s | 14–36 s |
+    | Gola delle rocce | 25–50 s | 18–45 s |
+    | Picchi di ferro | 30–60 s | 25–60 s |
+    | Tumuli | 20–40 s | 10–26 s |
 
 - **Atmosfere** (2026-12-22, direzione «il focolare contro il freddo», `art/style-guide.md`; branch `feature/direzione-artistica`, da confermare giocando): ora e tempo sono **dati**, `AtmosphereData` in `data/world/light/` (`overcast`, `sunset`, `night`, `snowfall`, `blizzard`): sole, luce ambiente, saturazione, aria (tinta, distanza e forza della nebbia, fiocchi, vento), chiarore del PG e forza dei fuochi. Le texture non cambiano mai.
   - *Un solo scrittore della luce*: `Ambience`. `set_atmosphere(dati, secondi)` sfuma dall'una all'altra; sopra ci stanno `chill` (l'assalto raffredda) e l'aria propria di ogni terra (`fog_color`), che l'atmosfera moltiplica. Il sole non cambia mai direzione in pianta: sfumando, le ombre si allungano ma non girano. I tumuli hanno la loro luce e restano com'erano.

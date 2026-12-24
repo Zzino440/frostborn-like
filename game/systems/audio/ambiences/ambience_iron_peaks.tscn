@@ -17,5 +17,6 @@ bed_volume_db = -3.0
 gusts = Array[AudioStream]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
 gust_pause = Vector2(7, 16)
 birds = Array[AudioStream]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
-bird_pause = Vector2(18, 45)
+bird_pause = Vector2(25, 60)
 bird_repeat_chance = 0.0
+call_pause = Vector2(30, 60)

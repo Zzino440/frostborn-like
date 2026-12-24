@@ -88,8 +88,9 @@ script = ExtResource("ambience_player")
 bed = ExtResource("amb_bed")
 gusts = Array[AudioStream]([ExtResource("amb_gust_stone_01"), ExtResource("amb_gust_stone_02"), ExtResource("amb_gust_stone_03"), ExtResource("amb_gust_stone_04"), ExtResource("amb_gust_stone_05")])
 birds = Array[AudioStream]([ExtResource("amb_raven_01"), ExtResource("amb_raven_02"), ExtResource("amb_raven_03"), ExtResource("amb_raven_04"), ExtResource("amb_raven_05"), ExtResource("amb_raven_06"), ExtResource("amb_raven_07"), ExtResource("amb_pebbles_01"), ExtResource("amb_pebbles_02"), ExtResource("amb_pebbles_03"), ExtResource("amb_pebbles_04"), ExtResource("amb_pebbles_05"), ExtResource("amb_pebbles_06"), ExtResource("amb_pebbles_07"), ExtResource("amb_rockslide_01"), ExtResource("amb_bird_03"), ExtResource("amb_bird_11")])
-bird_pause = Vector2(6, 16)
-bird_repeat_chance = 0.25
+bird_pause = Vector2(12, 32)
+bird_repeat_chance = 0.1
+call_pause = Vector2(22, 45)
 
 [node name="Props" type="Node3D" parent="."]
 script = ExtResource("5")
