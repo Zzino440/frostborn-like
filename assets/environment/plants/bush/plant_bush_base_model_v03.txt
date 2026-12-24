@@ -1,0 +1,5 @@
+origine: ginepro basso nello stile del cespuglio di bacche v02; forma in 3D Builds https://claude.ai/artifact/PJwwZxoGFje14dfJFuwkeP
+crescita e texture: tools/plants_3dbuilds/grow_juniper.py <cartella> (valori di default: seed 5, step 0.108, leaf 0.29, tall 0.52, wide 0.55)
+modello: juniper_mesh.py <plant.json> <color.png> <out.glb> plant_bush
+risultato: 1470 tris, 1,52 x 1,64 m, alto 0,72 m da terra, a scala 1; atlante 512x512, un materiale ritagliato plant_bush_foliage
+approvato: dall'utente il 2026-12-24 dal confronto con la v02 (era cand3; cand4 = stessa forma, nucleo interno che prende neve)

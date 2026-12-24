@@ -25,7 +25,7 @@ Scelta dell'utente del 2026-12-22; costruita lo stesso giorno sulla branch `feat
 Regole per tenerla coerente in ogni luogo (2026-12-22):
 - **Suolo calmo, figure leggibili**: il terreno ha poco contrasto (grana al 60%, saturazione 0,7) e macchie larghe e morbide prese da una texture senza giunture; mai rumore calcolato nello shader (si vedevano i quadrati).
 - **Verdi spenti, legno morto grigio**: una sola tavola di tinte per tutte le piante, `TINTS` in `tools/godot/import_vegetation.gd`; una pianta nuova si aggiunge lì, non si ritinge zona per zona.
-- **Misure delle piante rispetto al PG (1,85 m)**: felci al ginocchio, cespugli alla coscia-vita (0,75–1,5 m), cespuglio di bacche a metà coscia (~0,65 m, largo ~1,1 m; dal 2026-12-24), ciuffo di fibre sotto la vita (~0,9 m), funghi alla caviglia (~0,2–0,3 m).
+- **Misure delle piante rispetto al PG (1,85 m)**: felci al ginocchio, ginepro alla coscia (~0,7 m, largo ~1,55 m; dal 2026-12-24), altri cespugli fino alla vita (0,75–1,5 m), cespuglio di bacche a metà coscia (~0,65 m, largo ~1,1 m; dal 2026-12-24), ciuffo di fibre sotto la vita (~0,9 m), funghi alla caviglia (~0,2–0,3 m).
 - **Ogni cosa tocca terra**: felci e piante si scuriscono al piede (`foot` in `wind_sway.gdshaderinc`), gli oggetti bassi seguono la pendenza e affondano di quanto sporgono (`Ground.lie`, `Ground.overhang_box`).
 - **La neve ricopre, non colora**: si posa a strati sopra il suolo, dove ha un motivo per stare (contro le rocce, sottovento, poca sotto le chiome).
 - **Il caldo sta vicino al fuoco**: anche nei tumuli la luce delle torce si spegne verso il grigio della pietra; mai una stanza tutta arancione, il PG in cuoio ci si perde. Nessuno è una sagoma nera: i vestiti scuri si schiariscono con la tinta (`wear_tint` sopra 1).

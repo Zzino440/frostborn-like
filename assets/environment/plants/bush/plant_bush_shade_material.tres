@@ -1,16 +1,16 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://game/world/ambience/wind_sway_cutout.gdshader" id="1"]
-[ext_resource type="Texture2D" path="res://assets/environment/plants/bush/plant_bush_base_model_v02_bush_h_foliage.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/plants/bush/plant_bush_base_model_v03_plant_bush_color_cand3.png" id="2"]
 
 [resource]
 shader = ExtResource("1")
 shader_parameter/albedo_tex = ExtResource("2")
-shader_parameter/albedo = Color(0.5, 0.64, 0.5, 1)
+shader_parameter/albedo = Color(0.37, 0.47, 0.33, 1)
 shader_parameter/alpha_scissor = 0.5
 shader_parameter/roughness_value = 0.9
-shader_parameter/base_y = -0.062
-shader_parameter/height = 0.673
+shader_parameter/base_y = -0.043
+shader_parameter/height = 0.766
 shader_parameter/bend = 0.25
 shader_parameter/flutter = 0.015
 shader_parameter/push = 0.25
