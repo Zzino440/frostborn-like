@@ -39,6 +39,8 @@ const TIPS := {
 	"Un attrezzo consumato si rompe: tieni da parte il materiale per rifarlo.": 3,
 	"Un albero o un giacimento troppo duro chiede un attrezzo migliore.": 3,
 	"La Forza consigliata di un luogo non chiude niente: rossa vuol dire «pensaci».": 3,
+	"Il filo attorno alla minimappa dice fra quanto arriva il branco: esci prima, o preparati.": 4,
+	"Il branco teme il fuoco: riaccendi un vecchio falò e avrai due minuti in più.": 4,
 	"Tre sigilli aprono un tumulo la prima volta, dopo ne basta uno.": 4,
 	"Nel baule «Deposita uguali» mette via solo quello che c'è già.": 4,
 	"Le rune si rincidono al focolare quando vuoi, senza spendere niente.": 5,

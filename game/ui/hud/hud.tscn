@@ -52,6 +52,7 @@
 [ext_resource type="Script" path="res://game/ui/hud/hint_bubble.gd" id="hint_bubble"]
 [ext_resource type="Script" path="res://game/ui/hud/work_ring.gd" id="work_ring"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/homecoming.tscn" id="homecoming"]
+[ext_resource type="Script" path="res://game/ui/hud/hunt_clock.gd" id="hunt_clock"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -336,6 +337,17 @@ offset_top = 24.0
 offset_right = -32.0
 offset_bottom = 180.0
 grow_horizontal = 0
+
+[node name="HuntClock" type="Control" parent="Root/Minimap"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("hunt_clock")
 
 [node name="TargetBar" type="VBoxContainer" parent="Root"]
 unique_name_in_owner = true

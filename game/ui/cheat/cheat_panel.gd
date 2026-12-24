@@ -2,7 +2,7 @@ extends Control
 ## Menu cheat, solo nelle build di debug (docs/ui.md → "Menu cheat"): F1 o il pulsante in alto dell'HUD.
 ## Serve per provare senza restare senza risorse, visto che la base non si rigenera (docs/gameplay.md).
 ## Schede: Oggetti (ogni ItemData di res://data/items/ con +1, +10, pila piena), Progressi (corredo di prova, Fama, re,
-## sigilli, focolare), Mappa (+50 risorse, lupo vicino, rigenera le risorse e i lupi della mappa, azzera le costruzioni, nuova partita, teletrasporto), Grafica (atmosfera e neve da provare, un interruttore per effetto, non salvati, e i
+## sigilli, focolare), Mappa (+50 risorse, lupo vicino, il branco adesso, rigenera le risorse e i lupi della mappa, azzera le costruzioni, nuova partita, teletrasporto), Grafica (atmosfera e neve da provare, un interruttore per effetto, non salvati, e i
 ## tempi in diretta: docs/optimization.md → «Qualità grafica»). Costruito da codice: è uno strumento, non fa parte del
 ## design dell'interfaccia di gioco (canvas UI).
 
@@ -185,6 +185,11 @@ func _map_tab() -> Control:
 		wolf.global_position = _player.global_position + ahead * 8.0
 		wolf.look_at(_player.global_position, Vector3.UP, true)   # il lupo guarda +Z
 		hide()))
+	box.add_child(_button("Il branco ti fiuta adesso (e arriva fra 20 secondi)", func() -> void:
+		var hunt := _map().get_node_or_null(^"Hunt") as Hunt
+		if hunt:
+			hunt.hurry(20.0)
+			hide()))
 	box.add_child(_button("Rigenera alberi, rocce, raccoglibili e lupi (le costruzioni restano)", func() -> void:
 		_player.target = null
 		_player.target_changed.emit(null)

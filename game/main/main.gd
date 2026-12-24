@@ -218,6 +218,7 @@ func _load_place(where: PlaceData) -> void:
 		map.get_node(^"Ambience").set_atmosphere(Seasons.atmosphere_at(where))
 	map.enter(_player)
 	DeathSacks.place(map, where, map.sack_spot())
+	Hunt.begin(map, where)   # in una terra non si resta quanto si vuole: dopo un po' arriva il branco
 	if not map.persistent:   # zone: 5 s senza danni appena entrati (lo scudo parte quando il PG si muove, dopo il caricamento)
 		_player.shield()
 	map.exit_reached.connect(_on_exit_reached)

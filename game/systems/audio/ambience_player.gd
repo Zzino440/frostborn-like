@@ -118,6 +118,12 @@ func _play_bird() -> void:
 	_bird_timer.start(_bird.stream.get_length() + pause)
 
 
+## Gli uccelli tacciono, fino alla prossima mappa: c'è qualcosa in giro (Hunt).
+func quiet_birds() -> void:
+	if _bird_timer:
+		_bird_timer.stop()
+
+
 ## Un nemico vuole fare il suo verso da fermo: sì se la mappa tace da abbastanza, e il turno è preso.
 func take_call() -> bool:
 	if Engine.get_physics_frames() < _calls_from:

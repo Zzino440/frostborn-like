@@ -151,6 +151,7 @@ func bind(player: Node) -> void:
 ## Nuova mappa caricata (main): la minimappa rifà il fondo e rilegge la base.
 func show_map(map: GameMap) -> void:
 	%Minimap.show_map(map)
+	%HuntClock.follow(map.get_node_or_null(^"Hunt"))
 	var plot := get_tree().get_first_node_in_group(&"base_plot")
 	_can_build = plot != null and map.is_ancestor_of(plot)
 	%Build.visible = _can_build and not _build.visible

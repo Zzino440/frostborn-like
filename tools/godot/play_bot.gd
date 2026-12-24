@@ -984,6 +984,9 @@ func _gather_here(need: Dictionary, seconds: float, wander: bool) -> int:
 	var got := 0
 	while _clock < until and not _player.dead:
 		await physics_frame              # mai un giro senza un fotogramma
+		if wander and _hunted():         # il branco sta arrivando: si esce con quello che c'è
+			_count.hunted = _count.get("hunted", 0) + 1
+			break
 		if await _danger():
 			continue
 		if _life_ahead() < _player.health.max_health * 0.35 and wander:
@@ -1001,6 +1004,12 @@ func _gather_here(need: Dictionary, seconds: float, wander: bool) -> int:
 		if _bag_full():
 			break
 	return got
+
+
+## Il branco arriva fra poco, o è già qui (Hunt).
+func _hunted() -> bool:
+	var hunt: Node = _main.map.get_node_or_null(^"Hunt")
+	return hunt != null and hunt.phase > 0 and (hunt.phase == 2 or hunt.seconds() < 30.0)
 
 
 func _bag_total() -> int:

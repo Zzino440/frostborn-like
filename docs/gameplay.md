@@ -501,6 +501,29 @@ Dal focolare 2, accanto al fuoco c'è un corno. Il giocatore lo suona **quando �
 - Premio: la prima volta uno stendardo da appendere e Fama; poi Fama e un baule di materiali, più ricco con più fiamme accese. Una vittoria per ritorno.
 - Prova: `test_raid.gd`. Scartati: assalti a sorpresa o a orologio, muri da riparare, bauli rubati. Rimandati: pali aguzzi, obiettivo della saga dedicato.
 
+## La caccia del branco (2026-12-24, da provare con F5)
+
+Richiesta dell'utente: «il giocatore deve sentire che la roba va raccolta anche con un po' di fretta (ora può fare quello che vuole e prendersela comoda)». Forma, tempi e numeri di Claude, da confermare giocando. Codice: `game/systems/hunt/hunt.gd` (un nodo che `main` mette nella mappa), orologio in `game/ui/hud/hunt_clock.gd`.
+
+**In una terra non si resta quanto si vuole.** Dopo qualche minuto il branco fiuta il giocatore; se non se ne va, arriva.
+
+| | Terre verdi | Arancioni | Rosse |
+|---|---|---|---|
+| Lo fiutano a | 4 min 30 | 4 min | 3 min 30 |
+| Arrivano a | 6 min | 5 min 30 | 5 min |
+| Chi | lupi | lupi neri | lupi del gelo |
+
+- **Prima si sente, poi si vede.** Fiutato: un ululato lontano, gli uccelli tacciono, in 25 s scende la sera (con la neve si va verso la bufera), avviso «Un ululato lontano». A 35 s dall'arrivo si risentono, più vicini. All'arrivo in 8 s è notte, attaccano i tamburi, «Il branco è qui». È la luce a dire quanto manca, anche senza guardare l'orologio.
+- **Ondate**: due, due, poi tre lupi ogni minuto, mai più di quattro vivi; dalla terza il 10% più forti ogni volta. Sbucano dalla nebbia dal lato più vicino ma ad almeno 20 m, con gli occhi accesi, e seguono ovunque: non hanno territorio.
+- **Non rendono niente**: né bottino, né Fama, né imprese. Restare è una scelta (finire un giacimento, un baule), non un modo di guadagnare. Uscire dalla nebbia li semina; da qualunque punto l'uscita è a una decina di secondi.
+- **Quando non c'è**: a casa, sotto terra, la prima volta in una terra, e nelle prime due visite alle terre verdi finché nessun re è caduto. Sulla mappa del mondo e nelle cripte il tempo si ferma e poi riprende da lì.
+- **Il vecchio fuoco** riacceso li tiene lontani altri due minuti: due legni comprano tempo.
+- **Orologio**: un arco attorno alla minimappa, ghiaccio, poi ambra, poi rosso che pulsa; dal primo ululato anche una targhetta col tempo ([ui.md](ui.md) → «Minimappa»).
+- **Perché non un conto alla rovescia che chiude la zona**: sarebbe un muro. Qui chi è forte può restare, e lo decide lui.
+- **Ritmo**: col giocatore automatico (70 minuti dall'inizio, stesso seme) primo re a 43 minuti contro 42 e livello 15 contro 14: esce poco prima dell'arrivo e non resta indietro.
+
+Prova headless `tools/godot/test_hunt.gd` → `HUNT ok`. Per vederla subito: menu cheat → Mappa → «Il branco ti fiuta adesso».
+
 ## Zaino: caselle e primo zaino (scelte dell'utente del 2026-12-19)
 
 Allineato ai dati di Frostborn (wiki dei fan: 15 caselle di base, massimo 30, zaino +5 presto, sacco +10 molto dopo).

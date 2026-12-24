@@ -1,6 +1,7 @@
 extends StaticBody3D
 ## Vecchio fuoco spento (docs/world.md → «Imprevisti»): si riaccende con un po' di legna. Acceso scioglie il gelo
-## (BitingCold) e a chi ci si ferma accanto dà «Riposato» per qualche minuto, meno del focolare di casa.
+## (BitingCold), tiene lontano il branco per un po' (Hunt) e a chi ci si ferma accanto dà «Riposato» per qualche minuto, meno
+## del focolare di casa.
 
 const WOOD := preload("res://data/items/resources/res_wood_base.tres")
 const ICON := preload("res://assets/third_party/game_icons/campfire.svg")
@@ -11,6 +12,7 @@ const RESTED := &"rested"              ## lo stesso effetto del focolare: si rin
 const MINUTES := 4
 const HEALING := 0.5
 const GLOW := 1.2                      ## luce del fuoco: sulla neve basta poca
+const KEEPS_OFF := 120.0               ## secondi in più prima che arrivi il branco
 
 var _player: Node3D
 var _still := 0.0
@@ -44,6 +46,10 @@ func _on_used(player: Node3D) -> void:
 	light.light_energy = 0.0
 	rise.tween_property(light, ^"light_energy", GLOW, 0.7)
 	set_process(true)
+	var hunt := get_tree().get_first_node_in_group(Hunt.GROUP) as Hunt
+	if hunt:
+		hunt.hold_off(KEEPS_OFF)
+		GameEvents.notice.emit(ICON, "Il fuoco arde", "Il branco ne ha paura: %d minuti in più" % roundi(KEEPS_OFF / 60.0))
 
 
 func _process(delta: float) -> void:

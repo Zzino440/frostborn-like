@@ -134,7 +134,7 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
   |---|---|
   | Il viandante | un fuoco spento, quel che resta della bestia da soma, una lancia piantata e il sacco: un baule di rovina più bende e fune |
   | La carcassa | due o tre lupi della terra attorno (presi tra i suoi), poi pelli, ossa e carne |
-  | Il vecchio fuoco | si riaccende con 2 legni: scioglie il gelo e, fermandosi 3 s, dà «Riposato» per 4 minuti (solo le cure più forti, meno del focolare). Ai Picchi c'è sempre |
+  | Il vecchio fuoco | si riaccende con 2 legni: scioglie il gelo e, fermandosi 3 s, dà «Riposato» per 4 minuti (solo le cure più forti, meno del focolare). Ai Picchi c'è sempre. Dal 2026-12-24 tiene lontano il branco altri due minuti ([gameplay.md](gameplay.md) → «La caccia del branco») |
   | Il nascondiglio | un sacco sotto i sassi, col corvo che ci gira sopra e grida: lo si sente prima di vederlo |
   | Il draugr avaro | solo accanto alla sua tomba aperta, al posto di un lupo della zona: vita e Fama ×1,7, e addosso 1–4 argento del tumulo secondo l'anello |
 
