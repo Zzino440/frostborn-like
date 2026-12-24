@@ -326,7 +326,7 @@ Inventario del 2026-12-09 (rig maschile; quasi tutto esiste anche femminile). Ob
 |---|---|---|
 | Fermo, camminata, corsa (nel gioco) | `Idle01`, `Walk01`, `Run01` | Basic Motions |
 | Varianti da fermo, girarsi sul posto, scatto, schivata | `Idle02` + transizioni, `Idle01_Break01`, `Turn01`, `Sprint01`, `Roll01`, `Dodge01` | Basic Motions, Crafting, Melee |
-| Raccolta da terra (nel gioco) e da cespuglio; apertura di banco e fucina (**nel gioco**: `Gathering01`, 2026-12-18) | `Loot01`, `PickUpObject01`, `Gathering01–03` | Crafting |
+| Raccolta da terra (nel gioco) e da cespuglio; apertura di banco e fucina (**nel gioco**: `Gathering01`, 2026-12-18); bauli e sacchi (**nel gioco**: `Opening01` e `Loot01` col ciclo, 2026-12-24) | `Loot01`, `Opening01`, `PickUpObject01`, `Gathering01–03` | Crafting |
 | Minare (**nel gioco**, a due mani) | `Mining01` (a terra e a parete, fusi), `MiningOneHand01` | Crafting |
 | Tagliare alberi (**nel gioco**: la 02, taglio laterale) | `TreeChopping01–02` | Crafting |
 | Costruire e riparare | `HammeringGround/Table/Wall/Anvil01` | Crafting |

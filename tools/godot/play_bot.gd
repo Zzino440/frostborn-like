@@ -1046,8 +1046,12 @@ func _take(goal: Node3D) -> bool:
 	if container:
 		if _player.container == null:
 			_player.choose_container(goal.get_node(^"Loot"))
+		var loot: LootContainer = goal.get_node(^"Loot")
+		var work := loot.work_left()
 		_player.gather()
-		await _wait(1.2)
+		await _wait(1.2 + work)
+		if work > 0.0 and is_instance_valid(loot) and not loot.opened:   # l'hanno interrotto: ci riprova
+			return false
 		if is_instance_valid(goal) and goal.has_node(^"Loot"):
 			goal.get_node(^"Loot").take_all(_player)
 			_main.get_node("Hud").close_panels()

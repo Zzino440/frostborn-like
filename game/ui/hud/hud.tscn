@@ -50,6 +50,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/hud/boss_bar.tscn" id="boss_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/announcer.tscn" id="announcer"]
 [ext_resource type="Script" path="res://game/ui/hud/hint_bubble.gd" id="hint_bubble"]
+[ext_resource type="Script" path="res://game/ui/hud/work_ring.gd" id="work_ring"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/homecoming.tscn" id="homecoming"]
 
 [node name="Hud" type="CanvasLayer"]
@@ -481,6 +482,11 @@ ask = NodePath("../../AskLeaveFire")
 [node name="FameBar" parent="Root/Play" instance=ExtResource("fame_bar")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="WorkRing" type="Control" parent="Root/Play"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("work_ring")
 
 [node name="HintBubble" type="PanelContainer" parent="Root/Play"]
 visible = false

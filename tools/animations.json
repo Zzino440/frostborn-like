@@ -41,6 +41,10 @@
 
 		"res://playground/sandbox/anim_candidates/humanpack_loot_begin.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Begin.fbx", "nota": "rigenerati dal .fbx, i due loot danno una raccolta diversa da quella approvata di 0,36° al massimo (spalla, fine clip): i .glb approvati sono di una versione precedente del convertitore"},
 		"res://playground/sandbox/anim_candidates/humanpack_loot_stop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Stop.fbx", "nota": "vedi loot_begin"},
+		"res://playground/sandbox/anim_candidates/humanpack_loot_loop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Loot/HumanM@Loot01 - Loop.fbx"},
+		"res://playground/sandbox/anim_candidates/work/humanpack_opening_begin.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Open/HumanM@Opening01 - Begin.fbx"},
+		"res://playground/sandbox/anim_candidates/work/humanpack_opening_loop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Open/HumanM@Opening01 - Loop.fbx"},
+		"res://playground/sandbox/anim_candidates/work/humanpack_opening_stop.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Misc/Open/HumanM@Opening01 - Stop.fbx"},
 		"res://playground/sandbox/anim_candidates/work/humanpack_gathering01.glb": {"zip": "Human Crafting Animations.zip", "fbx": "Animations/Male/Work/Gathering/HumanM@Gathering01.fbx", "nota": "in piedi, mani avanti a 1,1-1,35 m, destra poi sinistra; Gathering02 (accovacciato) e 03 (in ginocchio) scartati per le stazioni il 2026-12-18"}
 	},
 	"cotture": [
@@ -118,6 +122,22 @@
 			"sinistra": true,
 			"sorgenti": ["humanpack_loot_begin.glb", "humanpack_loot_stop.glb"],
 			"dipende_dal_corpo": "no"
+		},
+		{
+			"nome": "lavoro_in_piedi",
+			"script": "bake_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/work_opening01.tres",
+			"sorgenti": ["work/humanpack_opening_begin.glb", "work/humanpack_opening_loop.glb", "work/humanpack_opening_stop.glb"],
+			"dipende_dal_corpo": "no",
+			"note": "bauli chiusi e porte (data/actions/action_work_high.tres): impact_time e chain_from = inizio del ciclo, chain_at = fine del ciclo, stampati"
+		},
+		{
+			"nome": "lavoro_in_ginocchio",
+			"script": "bake_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/work_loot01.tres",
+			"sorgenti": ["humanpack_loot_begin.glb", "humanpack_loot_loop.glb", "humanpack_loot_stop.glb"],
+			"dipende_dal_corpo": "no",
+			"note": "sacchi e fuochi da riaccendere (data/actions/action_work_low.tres): come lavoro_in_piedi"
 		},
 		{
 			"nome": "gesto_stazione",

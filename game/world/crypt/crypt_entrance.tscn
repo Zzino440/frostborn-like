@@ -78,6 +78,7 @@ icon = ExtResource("6")
 direct = true
 verb = "Scendi"
 on_map = false
+work = 0.8
 
 [node name="Doorstep" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.1)

@@ -1,7 +1,8 @@
 extends SceneTree
-## Prova headless dei bauli delle terre nel gioco intero (docs/world.md → «Bauli»): si entra in una terra, ci si china su un
-## baule con dentro qualcosa di raro e la luce si vede prima che il pannello fermi il 3D; aperto conta una volta sola, un'arma
-## consumata resta consumata nello zaino, il coperchio torna giù. Un sacco si apre subito, col suo nome e senza Fama.
+## Prova headless dei bauli delle terre nel gioco intero (docs/world.md → «Bauli»): si entra in una terra, si lavora attorno a un
+## baule con dentro qualcosa di raro (anello che si riempie; joystick o un colpo preso lo fanno lasciare) e la luce si vede prima
+## che il pannello fermi il 3D; aperto conta una volta sola e la volta dopo si apre subito, un'arma consumata resta consumata nello
+## zaino, il coperchio torna giù. Un sacco vuole meno lavoro, col suo nome e senza Fama.
 ## timeout 170 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/test_land_chest.gd
 ## Con `-- --shots=<cartella>` (e uno schermo) salva anche le foto. Esce con 0 se tutto passa (`LAND CHEST ok`).
 
@@ -66,8 +67,25 @@ func _run() -> void:
 	load("res://game/systems/events/game_events.gd").chest_opened.connect(fame)
 
 	await _stand_at(chest, 1.15)
+	var ring: Control = _hud.get_node(^"Root/Play/WorkRing")
 	await _press()
-	_check(await _until(func() -> bool: return loot.opened, 120), "ci si china e si apre")
+	await _physics(30)
+	_check(ring.visible and not loot.opened and not _player.is_free(), "ci si lavora attorno, con l'anello")
+	await _shot("work")
+	Input.action_press("move_down")
+	await _physics(10)
+	Input.action_release("move_down")
+	await _physics(40)
+	_check(not ring.visible and not loot.opened and _player.is_free(), "il joystick lo fa lasciare")
+	await _stand_at(chest, 1.15)
+	await _press()
+	await _physics(30)
+	_player.shield(0.0)
+	_player.health.damage(3.0, chest.global_position)
+	await _physics(40)
+	_check(not ring.visible and not loot.opened and _player.is_free(), "un colpo preso anche")
+	await _press()
+	_check(await _until(func() -> bool: return loot.opened, 600), "finito il lavoro si apre")
 	_check(not _hud._loot.visible and not root.disable_3d and chest._lid_up, "roba rara: prima la si vede aprirsi")
 	await _frames(_seen(20))
 	await _shot("open")
@@ -77,6 +95,11 @@ func _run() -> void:
 	await _shot("panel")
 	_check(_hud._loot.get_node("%LootTitle").text == "Baule", "si chiama Baule")
 	_check(counts.chest == 1, "conta una volta")
+	_hud.close_panels()
+	await _until(func() -> bool: return _player.is_free(), 200)
+	_check(loot.work_left() == 0.0 and not ring.visible, "la volta dopo si apre subito")
+	await _press()
+	_check(await _until(func() -> bool: return _hud._loot.visible, 120), "e il pannello torna")
 	_hud._loot._take_all()
 	await _frames(2)
 	var got: Array = _player.inventory.slots.filter(func(s: Object) -> bool: return s.item == sword and s.wear > 0.0)
@@ -90,9 +113,9 @@ func _run() -> void:
 	sack.fill({load("res://data/items/resources/res_fiber_base.tres"): 2})
 	await _stand_at(sack, 0.8)
 	await _press()
-	_check(await _until(func() -> bool: return sack.get_node(^"Loot").opened, 120), "il sacco si apre")
+	_check(await _until(func() -> bool: return sack.get_node(^"Loot").opened, 300), "il sacco si apre")
 	await _frames(3)
-	_check(_hud._loot.visible and _hud._loot.get_node("%LootTitle").text == "Sacco", "subito, e si chiama Sacco")
+	_check(_hud._loot.visible and _hud._loot.get_node("%LootTitle").text == "Sacco", "e si chiama Sacco")
 	await _shot("sack")
 	_check(counts.chest == 1, "un sacco non è un baule")
 	_hud.close_panels()
@@ -143,6 +166,11 @@ func _press() -> void:
 func _frames(count: int) -> void:
 	for i in count:
 		await process_frame
+
+
+func _physics(count: int) -> void:
+	for i in count:
+		await physics_frame
 
 
 func _until(done: Callable, frames: int) -> bool:

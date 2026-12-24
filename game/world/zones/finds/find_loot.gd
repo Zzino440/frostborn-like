@@ -10,6 +10,7 @@ extends "res://game/world/ruins/ruin_chest.gd"
 
 
 func _ready() -> void:
+	super()
 	var props := get_parent().get_parent() as ZoneProps
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()

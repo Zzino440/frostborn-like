@@ -12,6 +12,8 @@ const TINTS := {ChestLoot.Kind.SIMPLE: Color(1.7, 1.8, 1.85), ChestLoot.Kind.GUA
 const GLOWS := {ItemData.Rarity.UNCOMMON: Color("8fd1a6"), ItemData.Rarity.RARE: Color("8cc4f2"), ItemData.Rarity.EPIC: Color("b892f2")}
 const COINS := preload("res://game/ui/sounds/coin_silver.tres")
 const BOWL := preload("res://assets/third_party/freesound/combat/song_learned.ogg")   ## CC0, licenza accanto; da ascoltare
+const WORK := {ChestLoot.Kind.SIMPLE: 1.2, ChestLoot.Kind.GUARDED: 2.0, ChestLoot.Kind.GOOD: 2.0}   ## secondi per aprirlo la prima volta
+const SACK_WORK := 0.8
 const SHOW_TIME := 0.75                ## secondi in cui si vede aprirsi prima del pannello Bottino, che ferma il 3D (Hud._open_loot)
 const GLOW_TIME := 1.8                 ## secondi di luce alla prima apertura
 const MAP_CLOSED := preload("res://data/map_icons/map_icon_container.tres")
@@ -39,6 +41,12 @@ func _init() -> void:
 	add_child(LootContainer.new())
 
 
+func _ready() -> void:
+	var loot := LootContainer.of(self)
+	loot.low = lid == null                 # un sacco: ci si fruga in ginocchio
+	loot.work = WORK.get(kind, WORK[ChestLoot.Kind.SIMPLE]) if lid else SACK_WORK
+
+
 ## Mette dentro il bottino (oggetto → quantità): da chiamare dopo l'ingresso nell'albero.
 ## `worn`: attrezzo o arma → quota già consumata (0–1).
 func fill(items: Dictionary, worn := {}) -> void:
@@ -56,6 +64,7 @@ func fill(items: Dictionary, worn := {}) -> void:
 ## Il legno del suo tipo.
 func dress(as_kind: ChestLoot.Kind) -> void:
 	kind = as_kind
+	LootContainer.of(self).work = WORK[kind]
 	for part: MeshInstance3D in $Model.find_children("*", "MeshInstance3D", true, false):
 		for i in part.mesh.get_surface_count():
 			var wood := part.mesh.surface_get_material(i)   # dopo la prima terra è già quello con la neve (SnowSkin)

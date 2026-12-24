@@ -12,6 +12,7 @@ func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var clip := Animation.new()
 	var offset := 0.0
+	var joints: PackedStringArray = []
 	for part in args.slice(1):
 		var source := load(SRC + part) as AnimationLibrary
 		var piece := source.get_animation(source.get_animation_list()[0])
@@ -27,8 +28,9 @@ func _init() -> void:
 			for key in piece.track_get_key_count(track):
 				clip.track_insert_key(target, offset + piece.track_get_key_time(track, key), piece.track_get_key_value(track, key))
 		offset += piece.length
+		joints.append("%.3f" % offset)
 	clip.length = offset
 	clip.loop_mode = Animation.LOOP_NONE
 	ResourceSaver.save(clip, args[0])
-	print("CLIP %s  %.2f s  %d tracce" % [args[0], clip.length, clip.get_track_count()])
+	print("CLIP %s  %.2f s  %d tracce, i pezzi finiscono a %s s" % [args[0], clip.length, clip.get_track_count(), ", ".join(joints)])
 	quit()

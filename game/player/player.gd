@@ -27,6 +27,10 @@ extends CharacterBody3D
 const PICKUP_RIGHT: ActionData = preload("res://data/actions/action_pickup_right.tres")
 const PICKUP_LEFT: ActionData = preload("res://data/actions/action_pickup_left.tres")
 const STATION_USE: ActionData = preload("res://data/actions/action_station_use.tres")   ## banco e fucina: mani avanti sul piano
+const DOOR_PUSH: ActionData = preload("res://data/actions/action_door_push.tres")   ## porte: le mani sul legno, finché non cede (Interactable.DOOR_WORK)
+const WORK_HIGH: ActionData = preload("res://data/actions/action_work_high.tres")   ## bauli chiusi: in piedi, mani sul fermo
+const WORK_LOW: ActionData = preload("res://data/actions/action_work_low.tres")   ## sacchi: in ginocchio
+const HANDS_ON := 0.4        ## secondi in cui chi tocca il pulsante camminando può ancora tenere il joystick (_work_on)
 const STATION_GAP := 0.3     ## dal bordo della stazione al PG quando la apre: le mani (0,4–0,6 m avanti) arrivano sul piano
 const TARGET_SWITCH_GAP := 0.5         ## metri: di quanto un altro nemico (o nodo risorsa) dev'essere più vicino per prendere il bersaglio
 const TARGET_KEEP_MARGIN := 0.4        ## metri oltre `reach` entro cui il nodo risorsa attuale resta bersaglio
@@ -83,6 +87,8 @@ signal gathered(item: ItemData, quantity: int)  ## raccolta (attrezzo o a mano):
 signal enemy_target_changed(health: Health)     ## bersaglio agganciato (null = nessuno): barra sopra di lui e anello a terra
 signal tool_too_weak(tool: ItemData)  ## Raccogli toccato su un nodo troppo duro per l'attrezzo che si ha (il migliore della famiglia)
 signal container_opened(loot: LootContainer)    ## il PG si è chinato sul contenitore: si apre il pannello Bottino
+signal work_started(loot: LootContainer, seconds: float)   ## prima ci si lavora un po': l'anello lì accanto (WorkRing)
+signal work_ended(done: bool)                   ## si apre, o l'ha lasciato a metà
 signal wear_changed(item: ItemData, left: float)  ## attrezzo o arma usati: quota di vita rimasta (0–1) quando passa un segno che si vede
 signal item_broken(item: ItemData)              ## consumato del tutto: è sparito
 signal blow_done(hits: int)                     ## un colpo dell'arma è arrivato all'impatto: quanti ne ha presi (0 = a vuoto)
@@ -187,6 +193,7 @@ var _swing := 0                        ## numero del gesto in corso: cambia quan
 var _looping := false                  ## dentro _strike_loop: la schivata lo può interrompere (le raccolte da terra no)
 var _dodge_left := 0.0
 var _dodge_wait := 0.0
+var _struck := false                   ## un colpo preso: chi stava aprendo qualcosa lascia (_work_on)
 var _dodge_asked := 0.0                ## secondi in cui una schivata chiesta troppo presto è ancora valida
 var _dodge_dir := Vector3.ZERO
 var _slipped := false                  ## questa schivata ha già evitato un colpo
@@ -247,6 +254,7 @@ func _on_hurt(amount: float, from: Vector3) -> void:
 		share *= 0.3
 	else:
 		model.hit()
+	_struck = true
 	nudge_camera(global_position - from, share)
 	Haptics.tap(share)
 	if health.is_alive():
@@ -1023,10 +1031,13 @@ func _ready_weapon(fading: bool) -> void:
 		model.set_action(held.action)
 
 
-## Contenitore: si gira verso di lui, si china (gesto di raccolta) e quando la mano arriva a terra si apre il pannello.
+## Contenitore: si gira verso di lui, si china (gesto di raccolta) e quando la mano arriva a terra si apre il pannello. Un baule
+## ancora chiuso, un sacco o una porta prima vogliono un po' di lavoro (`_work_on`).
 ## Da lì, su un cadavere, un baule o una porta, il joystick lascia il gesto; una stazione lo finisce.
 func _open_container(loot: LootContainer) -> void:
-	if loot is Interactable and (loot as Interactable).direct:   # sgabello: ci si siede, niente gesto
+	var work := loot.work_left()
+	var direct := loot is Interactable and (loot as Interactable).direct   # sgabello, scala: niente gesto, il movimento lo fa chi risponde
+	if direct and work <= 0.0:
 		_chosen_container = null
 		container_opened.emit(loot)
 		return
@@ -1043,30 +1054,70 @@ func _open_container(loot: LootContainer) -> void:
 	# Stazione (banco, fucina): mani avanti all'altezza del piano, a mani vuote (l'oggetto in mano torna dopo);
 	# cadaveri, bauli e orto: si china come per raccogliere.
 	var station := loot.get_parent() is CraftingStation and not (loot.get_parent() as CraftingStation).kneel
-	var push := loot is Interactable and (loot as Interactable).push   # porta: la spinge con tutte e due le mani
-	var pickup := STATION_USE if station or push else (PICKUP_LEFT if held else PICKUP_RIGHT)
-	if station or push:
+	var pickup := STATION_USE if station else (PICKUP_LEFT if held else PICKUP_RIGHT)
+	if work > 0.0:
+		pickup = DOOR_PUSH if loot is Interactable else (WORK_LOW if loot.low else WORK_HIGH)
+	if direct:
+		_chosen_container = null
+		if await _work_on(loot, work, null):
+			container_opened.emit(loot)
+		_busy = false
+		return
+	if station or work > 0.0:
 		model.equip(null)
-	if station:
+	if station or (work > 0.0 and not loot is Interactable):
 		_step_to_station(loot.get_parent())
 	model.set_action(pickup)
 	model.strike()
 	_play_at(pickup_body_sound, global_position + Vector3.UP, pickup_body_volume_db)
-	await get_tree().create_timer(pickup.impact_time).timeout
+	var open := true
+	if work > 0.0:
+		open = await _work_on(loot, work, pickup)
+	else:
+		await get_tree().create_timer(pickup.impact_time).timeout
 	# Fermo = intanto si è aperta la mappa del mondo: il pannello uscirebbe lì sopra e spegnerebbe il 3D del plastico.
-	if is_instance_valid(loot) and not dead and can_process():
+	if open and is_instance_valid(loot) and not dead and can_process():
 		_dodge_asked = 0.0         # chiesta prima che si aprisse il pannello: non parte lì sotto
 		loot.open()
 		container_opened.emit(loot)
 	_chosen_container = null   # scelta usata: poi tornano i nodi vicini (per riaprirlo, un altro tocco)
-	var left_early := await _end_gesture(not station)
+	var left_early := not open or await _end_gesture(not station)
 	if station:
 		model.equip(held)
 	else:
-		if push:
+		if work > 0.0:
 			model.take(held)
 		_ready_weapon(left_early)
 	_busy = false
+
+
+## Armeggia finché l'anello non è pieno (vero). Il joystick, una schivata, Attacco, un pannello aperto o un colpo preso glielo
+## fanno lasciare, e la volta dopo si ricomincia da capo.
+func _work_on(loot: LootContainer, seconds: float, gesture: ActionData) -> bool:
+	_struck = false
+	work_started.emit(loot, seconds)
+	var loops := gesture != null and gesture.chain_at > 0.0   # senza, la clip va avanti da sola (porta)
+	var spent := 0.0
+	var clip := 0.0
+	while spent < seconds:
+		await get_tree().process_frame
+		var delta := get_process_delta_time()
+		spent += delta
+		clip += delta * (gesture.speed if gesture else 1.0)
+		if loops and clip >= gesture.chain_at:
+			clip = gesture.chain_from
+			model.chain_strike(clip)
+		if _struck or dead or frozen or not can_process() or get_viewport().disable_3d or not is_instance_valid(loot) \
+				or (spent > HANDS_ON and (_move_input() or attacking or _attack_pressed)) or (_dodge_asked > 0.0 and _dodge_asked >= _dodge_wait):
+			if gesture:
+				model.stop_strike()
+				_stop_glide()
+			work_ended.emit(false)
+			return false
+	if loops:
+		model.chain_strike(gesture.chain_at)              # fatto: da qui la clip torna in piedi
+	work_ended.emit(true)
+	return true
 
 
 ## Stazione aperta da lontano: il PG va (scivolando, mentre il gesto parte) a STATION_GAP dal bordo della sua

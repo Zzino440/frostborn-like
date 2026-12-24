@@ -12,6 +12,8 @@ const SIZE := 12
 
 @export var map_icon: MapIconData      ## sulla minimappa, se il corpo non ha un MapMarker suo; null = il rombo di ciò che si usa
 @export var on_map := true             ## no: sedili, muri che nascondono qualcosa
+@export var work := 0.0                ## secondi di lavoro prima che si apra la prima volta, con l'anello lì accanto (WorkRing); 0 = subito
+@export var low := false               ## ci si lavora in ginocchio (un sacco), non in piedi
 
 var inventory := Inventory.new()
 var opened := false                    ## il PG ci ha già guardato dentro (minimappa: baule aperto); si salva
@@ -24,6 +26,11 @@ func open() -> void:
 	if not opened:
 		opened = true
 		changed.emit()
+
+
+## Secondi che il PG deve ancora lavorarci: già aperto una volta, niente.
+func work_left() -> float:
+	return 0.0 if opened else work
 
 
 func _init() -> void:

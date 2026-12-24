@@ -16,3 +16,5 @@ Asset Store EULA: uso commerciale consentito senza royalty, rivendita dei file n
   tools/godot/bake_work_clip.gd; nel taglio l'accetta è girata di 70° attorno al manico. Colpi di piccone e accetta
   (data/items/tools/).
 - pose_grip_hands.tres: dita della destra da "ObjectGripHands01" (Masked Poses), tools/godot/bake_pose.gd.
+- work_opening01.tres, work_loot01.tres: "Opening01" e "Loot01" (Human Crafting Animations 2.2, rig maschile), Begin + Loop + Stop in
+  fila con tools/godot/bake_clip.gd. Bauli, porte e sacchi che si aprono con un po' di lavoro (game/player/player.gd → _work_on).

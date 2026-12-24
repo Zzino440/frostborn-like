@@ -8,6 +8,8 @@ extends LootContainer
 
 signal used(player: Node3D)
 
+const DOOR_WORK := 0.9                     ## secondi di spinta prima che una porta ceda
+
 @export var icon: Texture2D                ## icona del pulsante contestuale (null = la mano)
 @export var verb := ""                     ## una parola sotto il pulsante, dove l'icona non basta («Scendi»)
 @export var direct := false                ## niente gesto di chi si china: il movimento lo fa chi risponde a `used` (sgabello)
@@ -29,6 +31,11 @@ func _offer() -> void:
 		get_parent().add_to_group(GROUP)
 	else:
 		get_parent().remove_from_group(GROUP)
+
+
+## Le porte si spingono ogni volta; il resto solo se ha un suo `work`.
+func work_left() -> float:
+	return work if work > 0.0 or not push else DOOR_WORK
 
 
 ## Lo chiama l'HUD quando il gesto è arrivato.
