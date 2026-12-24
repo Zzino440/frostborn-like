@@ -55,6 +55,7 @@ enum ToolFamily { NONE, PICKAXE, AXE }
 
 @export_group("Consumabile")
 @export var heal := 0.0                ## vita resa usandolo (0 = non cura)
+@export var heal_time := 5.0           ## secondi in cui la rende, man mano (0 = subito: per ora nessuno, docs/combat.md)
 @export var bag_size := 0              ## zaino: usato porta lo Zaino a tante caselle, una volta (0 = non è uno zaino)
 @export var is_food := false           ## si mangia (pulsante «Mangia»); falso = si usa (bende, unguento)
 @export var thaw := 0.0                ## gelo tolto dalla barra della vita (0,3 = 30% della vita massima; cibi caldi)

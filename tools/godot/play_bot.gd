@@ -958,7 +958,7 @@ func _gather_here(need: Dictionary, seconds: float, wander: bool) -> int:
 		await physics_frame              # mai un giro senza un fotogramma
 		if await _danger():
 			continue
-		if _player.health.health < _player.health.max_health * 0.35 and wander:
+		if _life_ahead() < _player.health.max_health * 0.35 and wander:
 			if not await _heal():
 				if not await _heal_up(0.6) and got > 0:   # senza niente da mangiare e senza bottino da salvare raccoglie lo stesso
 					break
@@ -1102,8 +1102,8 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 	while is_instance_valid(enemy) and _alive(enemy) and not _player.dead and _clock < end:
 		_player.set_enemy_target(enemy.get_node(^"Health"), true)
 		_player.attacking = true
-		var share: float = _player.health.health / _player.health.max_health
-		if share < 0.45 and not await _heal() and share < 0.3 and not _holding:   # davanti al suo fuoco non scappa
+		var share: float = _life_ahead() / _player.health.max_health
+		if share < 0.6 and not await _heal() and share < 0.3 and not _holding:   # la cura arriva man mano: si mangia presto. Davanti al suo fuoco non scappa
 			_player.attacking = false
 			return await _flee()
 		_sing()
@@ -1195,6 +1195,11 @@ func _warnings() -> Array:
 	return _signs
 
 
+## Vita di adesso più quella che sta tornando: con un boccone già in corso non se ne mangia subito un altro.
+func _life_ahead() -> float:
+	return _player.health.health + _player.health.mending()
+
+
 func _heal() -> bool:
 	for slot in _player.inventory.slots:
 		if slot.is_empty() or slot.item.heal <= 0.0 or not _player.can_use_now(slot.item):
@@ -1217,6 +1222,9 @@ func _heal() -> bool:
 ## Mangia e si medica finché la vita non arriva a `share` (da sola non torna): vero se ci è riuscito.
 func _heal_up(share: float) -> bool:
 	while not _threat() and not _player.dead and _player.health.health < _player.health.limit() * share:
+		if _player.health.mending() > 0.0:
+			await _wait(0.5)
+			continue
 		if _main.map.persistent:        # in casa attinge ai bauli
 			_take_supplies()
 		if not await _heal():

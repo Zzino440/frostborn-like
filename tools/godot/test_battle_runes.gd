@@ -197,9 +197,37 @@ func _eating() -> void:
 	health.health = 40.0
 	_player.use_item(meat)
 	await _frames(40)
-	_check(is_equal_approx(health.health, 40.0 + meat.heal) and not _player.inventory.has_item(meat, 2), "a gesto finito cura %.0f e ne toglie uno" % meat.heal)
+	_check(health.health < 40.0 + meat.heal * 0.5 and health.mending() > meat.heal * 0.5 and not _player.inventory.has_item(meat, 2), "a gesto finito ne toglie uno e la vita comincia a tornare (%.0f, ne arrivano ancora %.0f)" % [health.health, health.mending()])
 	await _frames(20)
 	_check(_player.is_free(), "e torna libero")
+	await _frames(ceili(meat.heal_time * 60.0))
+	_check(is_equal_approx(health.health, 40.0 + meat.heal) and health.mending() == 0.0, "in %.0f secondi ne rende %.0f (%.1f)" % [meat.heal_time, meat.heal, health.health])
+	# Due di fila si mettono in coda: durano il doppio, non fanno più in fretta
+	health.health = 20.0
+	health.mend(30.0, 3.0)
+	health.mend(30.0, 3.0)
+	await _frames(180)
+	_check(absf(health.health - 50.0) < 2.0, "due cure insieme: dopo 3 secondi è arrivata solo la prima (%.1f)" % health.health)
+	await _frames(200)
+	_check(is_equal_approx(health.health, 80.0), "poi la seconda (%.1f)" % health.health)
+	# Chi si sta già curando abbastanza non spreca un altro boccone; un colpo non ferma la cura, la morte sì
+	_player.inventory.add_item(meat, 2)
+	health.health = health.max_health - 10.0
+	health.mend(12.0, 3.0)
+	_check(not _player.can_use_now(meat) and _player.why_not(meat).contains("già curando"), "con abbastanza vita in arrivo non si mangia: «%s»" % _player.why_not(meat))
+	health.health = 50.0
+	health.mend(30.0, 3.0)
+	health.damage(5.0, _player.global_position)
+	_check(health.mending() > 30.0, "un colpo non ferma la cura")
+	health.reset()
+	var other: Node = load("res://game/systems/combat/health.gd").new()
+	root.add_child(other)
+	other.health = 50.0
+	other.mend(30.0, 3.0)
+	other.damage(1000.0)
+	await _frames(30)
+	_check(other.mending() == 0.0 and not other.is_alive(), "la morte sì")
+	other.queue_free()
 
 
 # --- attrezzi -------------------------------------------------------------

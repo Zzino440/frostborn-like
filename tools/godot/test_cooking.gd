@@ -75,7 +75,7 @@ func _run() -> void:
 		pot.output.take_all(_player)
 		_check(_player.inventory.get_item_count(recipe.result) == 2, "%s nello zaino" % recipe.result.display_name)
 
-	# 3. Mangiare: vita subito, un effetto a tempo, un piatto alla volta
+	# 3. Mangiare: vita man mano, un effetto a tempo, un piatto alla volta
 	var stew: ItemData = load(DISH % "con_stew_hunter")
 	var broth: ItemData = load(DISH % "con_broth_bone")
 	var health: Node = _player.health
@@ -85,7 +85,9 @@ func _run() -> void:
 		_player.use_item(stew)
 		await _frames(1)
 	await _frames(50)
-	_check(health.health >= 20.0 + stew.heal, "stufato: +%d di vita (%.1f)" % [stew.heal, health.health])
+	_check(health.health < 20.0 + stew.heal * 0.5, "stufato: la vita sale man mano (%.1f)" % health.health)
+	await _frames(ceili(stew.heal_time * 60.0))
+	_check(health.health >= 20.0 + stew.heal - 0.1, "stufato: +%d di vita in %d secondi (%.1f)" % [stew.heal, stew.heal_time, health.health])
 	_check(is_equal_approx(health.max_health, full + 20.0) and _player.stats.has_buff(&"food"), "stufato: vita massima %d" % health.max_health)
 	await _frames(60)
 	_player.use_item(broth)

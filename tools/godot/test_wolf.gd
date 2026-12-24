@@ -206,7 +206,7 @@ func _run() -> void:
 	_check(_player.inventory.has_item(MEAT), "a vita piena la carne resta")
 	health.health = 50.0
 	_player.use_item(MEAT)
-	await _frames(45)                       # il gesto di mangiare: cura dopo mezzo secondo
+	await _frames(45 + ceili(MEAT.heal_time * 60.0))   # il gesto di mangiare, poi la vita torna man mano
 	_check(is_equal_approx(health.health, 75.0) and not _player.inventory.has_item(MEAT), "la carne cura 25 (%.1f)" % health.health)
 
 	# 9. La vita non torna da sola, nemmeno stando fermi

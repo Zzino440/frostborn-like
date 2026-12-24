@@ -301,6 +301,14 @@ Con `tools/godot/king_arena.gd --whole`: tumulo intero col giocatore automatico 
 - **Oggi Ketill e il Senza Nome sono troppo facili**, e la difficoltà non cresce fino all'ultimo. Skarde non è un muro, ma dipende dal cibo: partendo davanti alla sala con 3 cure, 4 su 10; in una partita dell'atto III a Forza 88–91 tre tentativi falliti, in un'altra vinto al primo (87).
 - **Livelli dell'atto III**: dal 17 al 24 in circa 30 minuti (2 partite), uno ogni 4–5 minuti contro gli 8–9 dell'atto II; i livelli 19–24 finiscono quasi tutti prima di Skarde.
 - Campioni piccoli. Ritaratura di re e Fama **rimandata**: prima si decide se il combattimento cambia ancora.
+- **Cura man mano** (2026-12-24, `king_arena.gd`: solo la sala del re, 12 cibi, abilità 0,6, stessi semi per riga). Vince chi mangia prima, non chi mangia di più:
+
+| Re (Forza) | Cura subito | ~7 punti/s | **~10 punti/s, scelto** (chi gioca mangia sotto il 60%) |
+|---|---|---|---|
+| Vemund (28) | 3 su 5 | 0 su 3 | 8 su 8 |
+| Ketill (53) | 4 su 4 | 2 su 3 | 6 su 7 |
+| Skarde (78) | 7 su 7 | 2 su 2 | — |
+| Senza Nome (103) | 2 su 2 | 1 su 1 | — |
 
 ### Con Giro e Balzo (2026-12-23)
 

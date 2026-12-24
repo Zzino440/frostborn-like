@@ -39,6 +39,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/hero/fame_bar.tscn" id="fame_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/buff_strip.tscn" id="buff_strip"]
 [ext_resource type="Script" path="res://game/ui/hud/frost_bar.gd" id="frost_bar"]
+[ext_resource type="Script" path="res://game/ui/hud/mend_bar.gd" id="mend_bar"]
 [ext_resource type="Script" path="res://game/ui/hud/rind_bar.gd" id="rind_bar"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/galdr_buttons.tscn" id="galdr_buttons"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/dodge_button.tscn" id="dodge_button"]
@@ -268,6 +269,16 @@ mouse_filter = 2
 theme_type_variation = &"HealthBar"
 value = 100.0
 show_percentage = false
+
+[node name="Mend" type="Control" parent="Root/Vitals/HealthBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("mend_bar")
 
 [node name="Frost" type="Control" parent="Root/Vitals/HealthBar"]
 layout_mode = 1

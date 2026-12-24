@@ -7,7 +7,8 @@
 script = ExtResource("1")
 id = &"con_bandage_base"
 display_name = "Bende"
-description = "Si fanno a mano nel Crafting con 2 tessuti e 1 fune. Usate curano 50."
+description = "Si fanno a mano nel Crafting con 2 tessuti e 1 fune. Usate rendono 50 di vita in 5 secondi."
 max_stack = 20
 heal = 50.0
+heal_time = 5.0
 icon = ExtResource("2")

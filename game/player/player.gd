@@ -226,6 +226,7 @@ func _ready() -> void:
 	health.last_stand = runes.last_stand
 	health.damaged.connect(_on_hurt)
 	health.avoided.connect(_on_avoided)
+	health.mended.connect(_show_healed)
 	GameEvents.enemy_killed.connect(_on_enemy_killed)
 	health.died.connect(_set_dead.bind(true))
 	health.health_changed.connect(func(_health: float, _max: float) -> void:
@@ -1096,7 +1097,7 @@ func can_use_now(item: ItemData) -> bool:
 		return item.bag_size > inventory.slots.size()
 	if fasting and item.heal > 0.0:
 		return false
-	return (item.heal > 0.0 and health.health < health.limit()) or (item.thaw > 0.0 and health.frost > 0.0) or not item.buffs.is_empty()
+	return (item.heal > 0.0 and health.health + health.mending() < health.limit()) or (item.thaw > 0.0 and health.frost > 0.0) or not item.buffs.is_empty()
 
 
 ## Perché adesso non si può usare, per chi ha toccato lo slot (vuota = si può).
@@ -1107,7 +1108,7 @@ func why_not(item: ItemData) -> String:
 		return "Non ne hai più"
 	if item.bag_size > 0:
 		return "Ne porti già uno più grande"
-	return "La vita è già piena"
+	return "La vita è già piena" if health.health >= health.limit() else "Ti stai già curando: la vita sta tornando"
 
 
 ## Usa dallo Zaino o dagli slot rapidi. Uno zaino si apre subito; cibo, unguenti e bende vogliono un attimo (EAT, mezzo secondo
@@ -1138,18 +1139,27 @@ func _consume(item: ItemData) -> void:
 	health.frost -= item.thaw
 	sound_at(EAT_SOUND if item.is_food else SALVE_SOUND, global_position + Vector3.UP, -4.0)
 	if item.heal > 0.0:
-		cure(item.heal)
+		health.mend(_healing(item.heal), item.heal_time)
 	if not item.buffs.is_empty():
 		stats.add_buff(&"food", item.display_name, item.icon, item.buffs, Saga.feats.buff_time(item))
 	GameEvents.used.emit(item)
 
 
-## Vita resa da cibo, cure o rune, col numero verde sopra la testa. Da sola non torna mai (scelta dell'utente del 2026-12-22).
+## Vita resa subito (rune), col numero verde sopra la testa. Cibo e cure la rendono man mano (`Health.mend`, scelta dell'utente
+## del 2026-12-24); da sola non torna mai (sua, del 2026-12-22).
 func cure(amount: float) -> void:
 	var before := health.health
-	health.heal(runes.healing(amount * stats.factor(StatModifier.Stat.HEALING)))
+	health.heal(_healing(amount))
 	if health.health - before >= 1.0:
-		DamageNumber.heal(get_parent(), global_position + Vector3.UP * 2.3, health.health - before)
+		_show_healed(health.health - before)
+
+
+func _healing(amount: float) -> float:
+	return runes.healing(amount * stats.factor(StatModifier.Stat.HEALING))
+
+
+func _show_healed(amount: float) -> void:
+	DamageNumber.heal(get_parent(), global_position + Vector3.UP * 2.3, amount)
 
 
 ## Suono usa e getta nel mondo, bus SFX (galdr, rune, colpi pesanti).

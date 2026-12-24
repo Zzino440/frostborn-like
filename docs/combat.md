@@ -181,7 +181,15 @@ Tutto in `enemy.gd`, **solo aspetto**: non ferma, non ritarda e non annulla un a
 
 ## Mangiare e curarsi
 
-Cibo, unguento e bende si usano anche nello scontro, camminando piano: il pezzo si consuma e cura dopo **mezzo secondo**, una schivata prima lo annulla e il pezzo resta. Se non serve, un avviso dice perché. Ingresso unico: `Player.use_item`.
+Cibo, unguento e bende si usano anche nello scontro, camminando piano: il pezzo si consuma dopo **mezzo secondo**, una schivata prima lo annulla e il pezzo resta. Se non serve, un avviso dice perché. Ingresso unico: `Player.use_item`.
+
+**La vita torna man mano** (richiesta dell'utente, 2026-12-24; da provare con F5): non più tutta insieme, circa **10 punti al secondo** (`ItemData.heal_time`, i secondi che ci mette). Così ci si cura prima di essere all'ultimo colpo, e un colpo può arrivare a metà.
+- **In fila**: finché una cura è in corso non se ne usa un'altra se la vita in arrivo basta già a riempire la barra («Ti stai già curando»); se non basta, la seconda parte quando finisce la prima. Il tempo corre anche a vita piena: niente scorta da tenere pronta.
+- **Si vede**: sulla barra della vita un tratto verde dopo il rosso, fin dove arriverà (`game/ui/hud/mend_bar.gd`); un numero verde ogni secondo sopra il PG. Nelle schede: «Cura 35 in 4 s».
+- **Subito** restano le rune che rendono vita a colpo o uccisione, il salto di livello e il risveglio. `heal_time = 0` cura subito: per ora nessun oggetto, tenuto per piatti e cure migliori di più avanti (idea dell'utente).
+- Morire la ferma; il salvataggio conta anche quella in arrivo.
+- Codice: `Health.mend(punti, secondi)`, segnale `mended`. Prove: `test_battle_runes.gd`, `test_cooking.gd`, `test_wolf.gd`.
+- **Taratura**: provati 7 e 10 punti al secondo col giocatore automatico (`docs/balance.md` → «I re misurati»); a 7 il primo re diventava un muro.
 
 ## Barra del re
 

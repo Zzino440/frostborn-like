@@ -7,9 +7,10 @@
 script = ExtResource("1")
 id = &"res_meat_wolf"
 display_name = "Carne di lupo"
-description = "Carne cruda. Mangiata cura 25."
+description = "Carne cruda. Mangiata rende 25 di vita in 3 secondi."
 max_stack = 20
 heal = 25.0
+heal_time = 3.0
 icon = ExtResource("2")
 is_food = true
 found = "Lupi e orsi"

@@ -170,7 +170,7 @@ static func _rows(item: ItemData) -> Dictionary:
 		var label: Array = StatModifier.LABELS[m.stat]
 		rows[label[0]] = [m.value, "%d%%" if label[1] else "%d"]
 	if item.heal > 0.0:
-		rows["Cura"] = [item.heal, "%d"]
+		rows["Cura"] = [item.heal, "%%d in %d s" % item.heal_time if item.heal_time > 0.0 else "%d"]
 	if item.buff_time > 0.0 and not item.buffs.is_empty():
 		var saga := (Engine.get_main_loop() as SceneTree).root.get_node(^"Saga")   # per nome: le prove compilano questo script prima degli autoload
 		rows["Durata in minuti"] = [saga.feats.buff_time(item) / 60.0, "%d"]

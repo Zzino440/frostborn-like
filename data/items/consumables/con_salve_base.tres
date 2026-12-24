@@ -7,7 +7,8 @@
 script = ExtResource("1")
 id = &"con_salve_base"
 display_name = "Unguento"
-description = "Si fa a mano nel Crafting con 2 fibre e 2 bacche. Usato cura 15."
+description = "Si fa a mano nel Crafting con 2 fibre e 2 bacche. Usato rende 15 di vita in 2 secondi."
 max_stack = 20
 heal = 15.0
+heal_time = 2.0
 icon = ExtResource("2")

@@ -271,7 +271,7 @@ func _data() -> Dictionary:
 			"worn": worn,
 			"held": _player.held.resource_path if _player.held else null,
 			"held_wear": _player.held_wear,
-			"health": snappedf(health.health if health.is_alive() else health.max_health, 0.01),   # da morto: rinasce con la vita piena
+			"health": snappedf(health.health + health.mending() if health.is_alive() else health.max_health, 0.01),   # con la cura in corso; da morto: rinasce con la vita piena
 			"pos": [pos.x, pos.z] if save_position else [],
 			"place": place,
 		},
