@@ -122,6 +122,19 @@ func _wanted_marks() -> void:
 	map = await _open("place_stone_field", 1)
 	map._open_modal()
 	_check(_ringed(map.get_node("%Resources")).has(ore), "finestra d'arrivo: lo stesso anello")
+	_check("rottami" in map.get_node("%Chests").text, "e cosa c'è nei bauli: %s" % map.get_node("%Chests").text)
+	var icon: Control = map.get_node("%Resources").find_children("*", "TextureRect", true, false).filter(func(i) -> bool: return i.has_meta(&"item") and i.get_meta(&"item") == ore)[0]
+	var sheet: Control = load("res://game/ui/inventory/item_slot.gd").sheet()
+	for i in 3:                                   # la finestra si dispone
+		await process_frame
+	for down: bool in [true, false]:
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.position = icon.get_global_rect().get_center()
+		press.pressed = down
+		root.push_input(press, true)
+		await process_frame
+		_check(sheet.visible == down, "icona del ferro: %s" % ("premuta, si legge dove si trova" if down else "lasciata, la scheda si chiude"))
 	await _close(map)
 
 	var plank = load("res://data/items/resources/res_plank_base.tres")

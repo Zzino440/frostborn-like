@@ -29,7 +29,7 @@ const TIPS := {
 	"Vestiti e arma in mano restano con te anche quando cadi.": 1,
 	"La vita non torna da sola: mangia o medicati, e parti con qualche scorta.": 1,
 	"Bacche e fibre fanno un unguento anche lontano da casa.": 1,
-	"Tieni premuto un oggetto per leggere a cosa serve.": 1,
+	"Tieni premuto un oggetto per leggere a cosa serve e dove si trova, anche sulla mappa del mondo.": 1,
 	"Tieni premuto uno slot rapido per scegliere cosa ci sta.": 1,
 	"Nella base quello che tagli non ricresce: scegli bene cosa abbattere.": 1,
 	"Smantellando un pezzo della base riprendi tutto quello che è costato.": 1,

@@ -269,12 +269,12 @@ func _on_up() -> void:
 		_sheet.hide()
 
 
-## La scheda condivisa, creata la prima volta (anche per le prove headless).
-func sheet() -> ItemTooltip:
+## La scheda condivisa, creata la prima volta (anche per le prove headless, e per chi non è una casella: la mappa del mondo).
+static func sheet() -> ItemTooltip:
 	if not is_instance_valid(_sheet):
 		var layer := CanvasLayer.new()
 		layer.layer = 100
-		get_tree().root.add_child(layer)
+		(Engine.get_main_loop() as SceneTree).root.add_child(layer)
 		_sheet = ItemTooltip.new()
 		_sheet.theme = preload("res://game/ui/theme/ui_theme.tres")
 		layer.add_child(_sheet)

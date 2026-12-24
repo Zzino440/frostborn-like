@@ -335,7 +335,7 @@ func _open_modal() -> void:
 
 
 ## Le icone di cosa si trova nel luogo (di un tumulo anche il bottino del re), con un anello azzurro su quelle che mancano a ciò
-## che si è segnato. Nella modale (le icone grandi) c'è anche il nome.
+## che si è segnato. Nella modale (le icone grandi) c'è anche il nome. Tenendone premuta una si legge a cosa serve e da chi si prende.
 func _show_resources(row: Container, place: PlaceData, side: int) -> void:
 	for c in row.get_children():
 		row.remove_child(c)
@@ -352,6 +352,7 @@ func _show_resources(row: Container, place: PlaceData, side: int) -> void:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		icon.set_meta(&"item", item)
+		icon.gui_input.connect(_on_icon_input.bind(icon, item))
 		if item in _wanted:
 			icon.add_child(_wanted_ring())
 		if side < 56:
@@ -366,6 +367,16 @@ func _show_resources(row: Container, place: PlaceData, side: int) -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(label)
 		row.add_child(box)
+
+
+## La scheda dell'oggetto di sempre (Zaino, Crafting), finché il dito è giù.
+func _on_icon_input(event: InputEvent, icon: Control, item: ItemData) -> void:
+	var touch := event as InputEventMouseButton
+	if touch and touch.button_index == MOUSE_BUTTON_LEFT:
+		if touch.pressed:
+			ItemSlot.sheet().show_for(item, icon)
+		else:
+			ItemSlot.sheet().hide()
 
 
 ## Le richieste dei corvi che si fanno nel luogo, una riga l'una.
