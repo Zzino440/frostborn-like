@@ -115,7 +115,7 @@ func _on_chest_opened(chest: Node3D) -> void:
 		return
 	var more := kinds[_rng.randi() % kinds.size()]
 	loot.fill({more: 1})
-	GameEvents.notice.emit(more.icon, "Mano larga", "+1 %s nel baule" % more.display_name)
+	GameEvents.notice.emit(more.icon, "Mano larga", "+1 %s in più in questo baule" % more.display_name)
 
 
 ## La terra parla (via di Freyr): chi lascia la base riposato trova un cibo nello zaino, e chi porta il sigillo resta sul bordo
@@ -141,7 +141,7 @@ func _pack_food() -> void:
 		return
 	while _covered():                      # sotto la schermata di caricamento l'avviso passerebbe senza che nessuno lo legga
 		await get_tree().create_timer(0.3).timeout
-	GameEvents.notice.emit(food.icon, "La terra parla", "%s nello zaino, il sigillo sulla mappa" % food.display_name)
+	GameEvents.notice.emit(food.icon, "La terra parla", "%s nello zaino, e sulla mappa si vede chi porta il sigillo" % food.display_name)
 
 
 func _covered() -> bool:

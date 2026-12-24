@@ -1,10 +1,10 @@
 extends Control
 ## Annuncio grande in alto al centro (GameEvents.announced; con le caselle di quello che si apre, `announced_with`): nuovo livello, stagione, capitolo della saga, luogo scoperto.
-## Uno alla volta, gli altri in coda; aspetta che finisca il caricamento e che i pannelli siano chiusi. Non prende tocchi.
+## Uno alla volta, gli altri in coda; aspetta che finisca il caricamento e che i pannelli siano chiusi. Resta il tempo di
+## leggerlo e poi si ritrova nel Diario della Saga (MessageLog). Non prende tocchi.
 ## Sta in alto, sopra la testa del PG (che è al centro), subito sotto le notifiche e la barra del re o del fuoco se ci sono.
 
-const HOLD := 2.2
-const HOLD_ICONS := 3.4                 ## con le caselle c'è di più da guardare
+const LOOK_ICONS := 1.2                 ## secondi in più per guardare le caselle
 const ICONS := 5                        ## caselle al massimo
 const ICON_PX := 56.0
 const POP_EVERY := 0.08                 ## fra una casella e la dopo
@@ -22,14 +22,17 @@ var _showing := false
 
 
 func _ready() -> void:
-	GameEvents.announced.connect(func(title: String, text: String) -> void:
-		_queue.append([title, text, []])
-		_next.call_deferred())
-	GameEvents.announced_with.connect(func(title: String, text: String, icons: Array) -> void:
-		_queue.append([title, text, icons])
-		_next.call_deferred())
+	GameEvents.announced.connect(_add.bind([]))
+	GameEvents.announced_with.connect(_add)
 	if _above[0]:
 		_above[0].resized.connect(_make_room)
+
+
+func _add(title: String, text: String, icons: Array) -> void:
+	_queue.append([title, text, icons])
+	_next.call_deferred()
+	var first: Variant = icons[0] if icons else null
+	MessageLog.add(first.icon if first is ItemData else first, title, text)
 
 
 ## Una riga di storia aspetta che sia finito (StoryStage.whisper): due voci insieme non si leggono.
@@ -59,7 +62,7 @@ func _next() -> void:
 	var tween := create_tween()
 	tween.set_parallel().tween_property(self, ^"modulate:a", 1.0, FADE)
 	tween.tween_property(self, ^"scale", Vector2.ONE, FADE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.chain().tween_interval(HOLD_ICONS if words[2] else HOLD)
+	tween.chain().tween_interval(ItemToasts.reading(words[0] + words[1]) + (LOOK_ICONS if words[2] else 0.0))
 	tween.chain().tween_property(self, ^"modulate:a", 0.0, FADE)
 	await tween.finished
 	_showing = false

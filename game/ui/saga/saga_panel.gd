@@ -1,8 +1,9 @@
 class_name SagaPanel
 extends ScreenPanel
-## La saga del giocatore (tasto J, docs/progression.md → «La storia»), in cinque linguette: gli atti con la loro strofa,
+## La saga del giocatore (tasto J, docs/progression.md → «La storia»), in sei linguette: gli atti con la loro strofa,
 ## scritta man mano, e i passi fatti; le richieste dei corvi; le imprese coi loro gradini (FeatsPage); le pietre di Ásta lette;
-## i conti della partita. Solo il passo di adesso è svelato: quelli dopo si contano e basta.
+## i conti della partita; il diario, gli ultimi messaggi da rileggere (MessageLog). Solo il passo di adesso è svelato: quelli
+## dopo si contano e basta.
 ## Da fuori: `Hud.open_panel(&"SagaPanel").show_tab(&"requests")`.
 
 const CHECK := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
@@ -10,15 +11,15 @@ const FAME_ICON := preload("res://assets/third_party/game_icons/trophy.svg")
 const PARCHMENT := Color("ece4d2")
 const ICE := Color("8fd6f2")
 const BRONZE := Color("c9ab74")
-const TABS: Array[StringName] = [&"story", &"requests", &"feats", &"stones", &"records"]
+const TABS: Array[StringName] = [&"story", &"requests", &"feats", &"stones", &"records", &"log"]
 
 var _tab := &"story"
 var _chapter := -1                              ## atto mostrato (-1 = quello di adesso)
 var _stone: StoneData
 var _feats_dot := AttentionDot.new(6.0)         ## gradini presi da quando si è guardata la lista
 
-@onready var _tab_buttons := {story = %StoryTab, requests = %RequestsTab, feats = %FeatsTab, stones = %StonesTab, records = %RecordsTab}
-@onready var _pages := {story = %Story, requests = %Requests, feats = %Feats, stones = %Stones, records = %Records}
+@onready var _tab_buttons := {story = %StoryTab, requests = %RequestsTab, feats = %FeatsTab, stones = %StonesTab, records = %RecordsTab, log = %LogTab}
+@onready var _pages := {story = %Story, requests = %Requests, feats = %Feats, stones = %Stones, records = %Records, log = %Log}
 
 
 func _bound() -> void:
@@ -64,6 +65,8 @@ func _refresh() -> void:
 			_refresh_stones()
 		&"records":
 			_refresh_records()
+		&"log":
+			_refresh_log()
 
 
 # --- atti -----------------------------------------------------------------
@@ -299,6 +302,32 @@ func _places_seen() -> String:
 	var all := Catalog.places()
 	var seen := all.filter(func(place: PlaceData) -> bool: return Saga.tally(&"place", place.id) > 0).size()
 	return "%d di %d" % [seen, all.size()]
+
+
+# --- diario ---------------------------------------------------------------
+
+## Gli ultimi messaggi, il più nuovo in alto, con quanto tempo fa.
+func _refresh_log() -> void:
+	_clear(%LogList)
+	if MessageLog.lines.is_empty():
+		%LogList.add_child(_label("Qui si rilegge quello che è successo da quando giochi", 22, PARCHMENT))
+	for line in MessageLog.lines:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 16)
+		var icon := _icon(line.icon, 40)
+		row.add_child(icon)
+		var words := VBoxContainer.new()
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.add_theme_constant_override(&"separation", -2)
+		words.add_child(_label(line.title, 22, ICE))
+		if line.text:
+			var text := _label(line.text, 20, PARCHMENT)
+			text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			words.add_child(text)
+		row.add_child(words)
+		var ago := (Time.get_ticks_msec() - int(line.at)) / 60000
+		row.add_child(_label("adesso" if ago < 1 else "%d min fa" % ago if ago < 60 else "%d h fa" % (ago / 60), 20, BRONZE))
+		%LogList.add_child(row)
 
 
 # --- pezzi ----------------------------------------------------------------

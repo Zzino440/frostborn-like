@@ -190,7 +190,7 @@ func _on_day_passed(_day: int) -> void:
 			_fill(id)
 	if sharp != &"":
 		sharp = &""
-		GameEvents.notice.emit(person(SMITH).service_icon, "Filo consumato", "Odd può rifarlo, alla base")
+		GameEvents.notice.emit(person(SMITH).service_icon, "Filo consumato", "La tua arma non è più affilata: Odd può rifare il filo, alla base")
 		_refresh_stats()
 	SaveGame.save_soon()
 	changed.emit()

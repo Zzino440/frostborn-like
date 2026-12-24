@@ -80,7 +80,7 @@ func _notices() -> void:
 	# La propria spada ripresa da un baule di casa: un avviso come gli altri, nessuna festa
 	await _take({_item("weapons/weapon_sword_warden"): 1}, true)
 	_check(not _toast(_item("weapons/weapon_sword_warden")).prize, "la spada ripresa dal baule non è una festa")
-	await _wait(3.0)
+	await _wait(4.0)
 	var many := {}
 	for id: String in ["wood_base", "stone_base", "bone_base", "fiber_base", "hide_wolf", "berry_base", "resin_base", "rope_base"]:
 		many[_item("resources/res_" + id)] = 1
@@ -135,16 +135,16 @@ func _station() -> void:
 	await process_frame
 	_check(mark.visible and mark.get_node("Count").text == "×%d" % bench.ready_slot().quantity, "assi pronte: il segno c'è (%s)" % mark.get_node("Count").text)
 	_check(_told == 1 and _toast(plank) != null and _toast(plank).quantity == bench.ready_slot().quantity, "tre assi finite insieme: un avviso solo")
-	await _wait(3.0)
+	await _wait(5.5)
 	_work(bench, 1)
 	await process_frame
-	_check(_toast(plank) == null, "finisce di nuovo dopo tre secondi: non lo ridice")
+	_check(_toast(plank) == null, "finisce di nuovo poco dopo: non lo ridice")
 	_check(mark.get_node("Count").text == "×%d" % bench.ready_slot().quantity, "ma il segno conta anche quella")
 	bench.output.take_all(_player)
 	await process_frame
 	_check(not mark.visible, "ritirate: il segno sparisce")
 	_hud._ready_told.clear()
-	await _wait(3.0)
+	await _wait(5.5)
 	_hud._toggle(_hud._station, true)
 	_hud._station.open(bench)
 	_work(bench, 1)

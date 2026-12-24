@@ -174,7 +174,7 @@ func last_stand() -> bool:
 			size = 0.28, speed = 4.5, seconds = 0.8, fall = 0.6, glow = true})
 	_player.sound_at(DEATH_SOUND, _player.global_position, -4.0)
 	Melee.hitstop(get_tree(), 0.35, 0.25)
-	GameEvents.notice.emit(_glyph(&"rune_perthro"), "Perthro", "La sorte ti ha lasciato in piedi")
+	GameEvents.notice.emit(_glyph(&"rune_perthro"), "Perthro ti ha salvato", "Il colpo era mortale: sei rimasto in piedi. Una volta a uscita")
 	return true
 
 
@@ -195,7 +195,7 @@ func hurt(from: Vector3) -> void:
 		_stoned = true
 		var skin: GaldrData = Progress.song(&"galdr_stoneskin")
 		GaldrEffect.release(skin, _player)
-		GameEvents.notice.emit(skin.icon, "Via di Hagall", "La pelle di pietra è venuta da sola")
+		GameEvents.notice.emit(skin.icon, skin.title, "Eri quasi a terra: è partita da sola (via di Hagall)")
 
 
 func _hardened() -> float:

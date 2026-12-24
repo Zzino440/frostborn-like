@@ -2,9 +2,11 @@ class_name ItemToasts
 extends VBoxContainer
 ## Notifiche «oggetto ricevuto» in alto al centro dell'HUD, sopra i pannelli (docs/ui.md → "Notifica di creazione"):
 ## icona dell'oggetto, scritta piccola («Creato», «Raccolto»), nome e quantità in ambra (variante Toast del tema).
-## Compare (dissolvenza e un piccolo ingrandimento), resta HOLD s, svanisce; al massimo MAX insieme, la più vecchia
+## Compare (dissolvenza e un piccolo ingrandimento), resta HOLD s, svanisce; al massimo MAX insieme, l'oggetto più vecchio
 ## se ne va subito. Stesso oggetto e stessa scritta mentre è a schermo = si somma lì («+2» → «+4»), sobbalza e
 ## riparte il tempo: tenendo premuto Raccogli resta una notifica sola. Non prende i tocchi.
+## Un avviso da leggere («Zaino pieno», «Sigillo 2/3») resta il tempo di leggerlo (`reading`) e non lo caccia nessuno: se i posti
+## sono tutti di avvisi così, il prossimo aspetta. Resta anche nel Diario della Saga (MessageLog).
 ## Presi insieme quattro oggetti diversi o più (`collect`: un «Prendi tutto»), i comuni stanno in un avviso solo, una fila di
 ## caselle, così se ne vedono sempre tre avvisi e nessun oggetto si perde. Un pezzo raro da indossare, da impugnare o da
 ## appendere (ItemData.is_treasure) ha il nome del suo colore, un riflesso che passa, resta PRIZE_HOLD s e non lo caccia nessuno: trovato
@@ -13,8 +15,11 @@ extends VBoxContainer
 ## anche togliersi un vestito aggiunge allo zaino.
 
 const MAX := 3
-const HOLD := 2.0      ## secondi a schermo, dopo la comparsa
-const PRIZE_HOLD := 3.2
+const HOLD := 2.6      ## secondi a schermo, dopo la comparsa
+const PRIZE_HOLD := 3.6
+const READ_MOST := 7.0 ## secondi al massimo per un avviso da leggere
+const WAITING := 6     ## avvisi in attesa al massimo…
+const STALE := 10.0    ## …e secondi dopo i quali uno non si mostra più (è nel Diario)
 const MANY := 4        ## tipi insieme da cui i comuni si raggruppano
 const ROW := 6         ## caselle della fila; oltre, «+N»
 const SWEEP := 0.7     ## durata del riflesso
@@ -24,24 +29,41 @@ const FADE := 0.35
 
 class Toast extends PanelContainer:
 	var item: ItemData
+	var icon: Texture2D   ## avvisi senza oggetto
 	var caption := ""
 	var quantity := 0
 	var plus := false
 	var text := ""        ## avvisi senza oggetto (show_message)
+	var row: Dictionary[ItemData, int] = {}   ## la fila di caselle di un «Prendi tutto»
 	var slot: ItemSlot
 	var amount: Label
 	var tween: Tween
+	var hold := HOLD
 	var prize := false   ## pezzo raro: resta di più e non si toglie per far posto
+	var words := false   ## avviso da leggere: non si toglie per far posto
+	var since := 0       ## ms da quando aspetta
 
 
 static var _beam: GradientTexture2D        ## il riflesso, uno per tutti
 
 var _arriving: Dictionary[ItemData, int] = {}   ## presi in questo fotogramma
 var _found: Dictionary[ItemData, bool] = {}     ## di quelli, bottino e prodotti: non roba già sua
+var _waiting: Array[Toast] = []                 ## non ancora a schermo: i posti sono di avvisi da leggere
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for toast in _waiting:
+			toast.free()
+
+
+## Secondi per leggere `text` mentre si gioca: accorgersene, poi una quindicina di lettere al secondo.
+static func reading(text: String) -> float:
+	return clampf(1.8 + text.length() / 15.0, HOLD, READ_MOST)
 
 
 ## Oggetti raccolti o presi: quelli dello stesso fotogramma si mostrano insieme.
@@ -76,109 +98,141 @@ func _show_arrived() -> void:
 
 
 func _show_row(items: Array, quantities: Dictionary[ItemData, int]) -> void:
-	_make_space()
 	var toast := _make(null, "Raccolto", " ")
 	toast.text = "row"
-	toast.slot.hide()
-	var row := toast.amount.get_parent()
-	row.get_child(0).hide()
-	(row as BoxContainer).add_theme_constant_override(&"separation", 6)
-	(row.get_parent() as BoxContainer).add_theme_constant_override(&"separation", 3)
-	add_child(toast)
+	toast.hold = PRIZE_HOLD
 	for item: ItemData in items.slice(0, ROW):
-		var slot := _slot()
-		row.add_child(slot)
-		slot.show_item(item, quantities[item], false)
+		toast.row[item] = quantities[item]
 	toast.quantity = maxi(items.size() - ROW, 0)
 	toast.plus = true
-	row.move_child(toast.amount, -1)
-	toast.modulate.a = 0.0
-	_play(toast)
+	_put(toast)
 
 
 ## Una stazione ha finito: «Pronto · Fucina» e quanto c'è da ritirare. Se è già a schermo si aggiorna lì;
 ## `fresh` falso = lo si è appena detto: se non è più a schermo si tace.
 func show_ready(title: String, item: ItemData, quantity: int, fresh := true) -> void:
 	var caption := "Pronto · " + title
-	for child in get_children():
-		var old := child as Toast
-		if old.item == item and old.caption == caption and not old.is_queued_for_deletion():
-			old.quantity = quantity
-			_play(old)
-			return
-	if fresh:
-		show_item(item, quantity, caption)
+	var old := _same(item, caption)
+	if old:
+		old.quantity = quantity
+		_play(old)
+	elif fresh:
+		var toast := _make(item, caption)
+		toast.quantity = quantity
+		_to_read(toast, caption + item.display_name)
+		_put(toast)
 
 
 ## plus: quantità come «+N» (raccolta, si somma a vista) invece di «×N» (creazione). feast: è appena
 ## diventato suo; se è raro, il suo avviso è una festa.
 func show_item(item: ItemData, quantity: int, caption: String, plus := false, feast := true) -> void:
-	for child in get_children():
-		var old := child as Toast
-		if old.item == item and old.caption == caption and not old.is_queued_for_deletion():
-			old.quantity += quantity
-			_play(old)
-			return
-	_make_space()
+	var old := _same(item, caption)
+	if old:
+		old.quantity += quantity
+		_play(old)
+		return
 	var toast := _make(item, caption)
 	toast.quantity = quantity
 	toast.plus = plus
 	toast.prize = feast and item.is_treasure()
-	add_child(toast)
 	if toast.prize:
-		_shine(toast)
-	toast.slot.show_item(item, 1, false)   # dentro l'albero: i colori della rarità vengono dal tema
-	toast.modulate.a = 0.0
-	_play(toast)
+		toast.hold = PRIZE_HOLD
+	_put(toast)
 
 
 ## Avviso senza quantità (es. «Troppo duro» / «Serve un piccone migliore» con l'icona dell'attrezzo che si ha):
 ## lo stesso avviso mentre è a schermo sobbalza e riparte il tempo.
 func show_notice(item: ItemData, caption: String, text: String) -> void:
-	for child in get_children():
-		var old := child as Toast
-		if old.item == item and old.caption == caption and not old.is_queued_for_deletion():
-			_play(old)
-			return
-	_make_space()
+	MessageLog.add(item.icon, caption, text)
+	var old := _same(item, caption)
+	if old:
+		_play(old)
+		return
 	var toast := _make(item, caption, text)
-	add_child(toast)
-	toast.slot.show_item(item, 1, false)
-	toast.modulate.a = 0.0
-	_play(toast)
+	_to_read(toast, caption + text)
+	_put(toast)
 
 
 ## Avviso senza oggetto (livello, obiettivo, stagione): icona facoltativa, scritta piccola e testo (GameEvents.notice). Lo
 ## stesso avviso mentre è a schermo sobbalza; testi diversi con la stessa scritta sono avvisi diversi. Senza testo («Zaino
 ## pieno») la scritta è l'unica riga, grande.
 func show_message(icon: Texture2D, caption: String, text: String) -> void:
-	for child in get_children():
-		var old := child as Toast
-		if old.item == null and old.caption == caption and old.text == text and not old.is_queued_for_deletion():
-			_play(old)
-			return
-	_make_space()
+	MessageLog.add(icon, caption, text)
+	var old := _same(null, caption, text)
+	if old:
+		_play(old)
+		return
 	var toast := _make(null, caption, text) if text else _make(null, "", caption)
+	toast.icon = icon
 	toast.caption = caption
 	toast.text = text
+	_to_read(toast, caption + text)
+	_put(toast)
+
+
+## Lo stesso avviso, a schermo o in attesa.
+func _same(item: ItemData, caption: String, text := "") -> Toast:
+	for toast: Toast in get_children() + _waiting:
+		if toast.item == item and toast.caption == caption and toast.text == text and not toast.is_queued_for_deletion():
+			return toast
+	return null
+
+
+func _to_read(toast: Toast, text: String) -> void:
+	toast.words = true
+	toast.hold = reading(text)
+
+
+## A schermo. Se i posti sono presi va via l'oggetto più vecchio; se sono tutti di avvisi da leggere o di pezzi rari, aspetta.
+func _put(toast: Toast) -> void:
+	if get_child_count() >= MAX:
+		var others := get_children().filter(func(child: Node) -> bool: return not (child as Toast).prize and not (child as Toast).words)
+		if others.is_empty():
+			toast.since = Time.get_ticks_msec()
+			_waiting.append(toast)
+			if _waiting.size() > WAITING:
+				_waiting.pop_front().free()
+			return
+		remove_child(others[0])
+		others[0].queue_free()
 	add_child(toast)
-	toast.slot.show_item(null, 1, false)
-	toast.slot.icon = icon                 # dopo show_item, che la azzera
-	toast.slot.visible = icon != null
-	if not icon:
-		(toast.get_child(0) as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+	if toast.prize:
+		_shine(toast)
+	if toast.row:
+		_fill_row(toast)
+	else:
+		toast.slot.show_item(toast.item, 1, false)   # dentro l'albero: i colori della rarità vengono dal tema
+	if not toast.item:
+		toast.slot.icon = toast.icon                 # dopo show_item, che la azzera
+		toast.slot.visible = toast.icon != null
+		if not toast.icon and not toast.row:
+			(toast.get_child(0) as BoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 	toast.modulate.a = 0.0
 	_play(toast)
 
 
-## Posto per un avviso in più: va via il più vecchio, mai un pezzo raro (a meno che siano rari tutti e tre).
-func _make_space() -> void:
-	if get_child_count() < MAX:
-		return
-	var others := get_children().filter(func(child: Node) -> bool: return not (child as Toast).prize)
-	var oldest: Node = others[0] if others else get_child(0)
-	remove_child(oldest)
-	oldest.queue_free()
+func _fill_row(toast: Toast) -> void:
+	var row := toast.amount.get_parent()
+	row.get_child(0).hide()
+	(row as BoxContainer).add_theme_constant_override(&"separation", 6)
+	(row.get_parent() as BoxContainer).add_theme_constant_override(&"separation", 3)
+	for item in toast.row:
+		var slot := _slot()
+		row.add_child(slot)
+		slot.show_item(item, toast.row[item], false)
+	row.move_child(toast.amount, -1)
+
+
+## Letto: si libera un posto per chi aspetta.
+func _leave(toast: Toast) -> void:
+	remove_child(toast)
+	toast.queue_free()
+	while not _waiting.is_empty() and get_child_count() < MAX:
+		var next: Toast = _waiting.pop_front()
+		if next.words and Time.get_ticks_msec() - next.since > STALE * 1000.0:
+			next.free()
+		else:
+			_put(next)
 
 
 ## Pezzo raro: il nome del suo colore e un riflesso che passa una volta.
@@ -216,8 +270,10 @@ static func _beam_texture() -> Texture2D:
 	return _beam
 
 
-## (Ri)parte: scrive la quantità, compare (o sobbalza se c'era già), resta HOLD s e svanisce.
+## (Ri)parte: scrive la quantità, compare (o sobbalza se c'era già), resta `hold` s e svanisce. Se aspetta, continua ad aspettare.
 func _play(toast: Toast) -> void:
+	if toast in _waiting:
+		return
 	toast.amount.text = "" if toast.quantity == 0 else ("+%d" if toast.plus else "×%d") % toast.quantity   # 0 = avviso
 	if toast.tween:
 		toast.tween.kill()
@@ -225,9 +281,9 @@ func _play(toast: Toast) -> void:
 	toast.tween = toast.create_tween()
 	toast.tween.tween_property(toast, ^"modulate:a", 1.0, SHOW)
 	toast.tween.parallel().tween_property(toast, ^"scale", Vector2.ONE, SHOW).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	toast.tween.tween_interval(PRIZE_HOLD if toast.prize else HOLD)
+	toast.tween.tween_interval(toast.hold)
 	toast.tween.tween_property(toast, ^"modulate:a", 0.0, FADE)
-	toast.tween.tween_callback(toast.queue_free)
+	toast.tween.tween_callback(_leave.bind(toast))
 
 
 func _make(item: ItemData, caption: String, title := "") -> Toast:

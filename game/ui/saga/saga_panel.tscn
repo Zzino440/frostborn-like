@@ -132,6 +132,14 @@ focus_mode = 0
 theme_type_variation = &"IconButton"
 text = "Conti"
 
+[node name="LogTab" type="Button" parent="Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 64)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "Diario"
+
 [node name="Story" type="HBoxContainer" parent="Panel/Content"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -254,6 +262,19 @@ theme_override_constants/line_spacing = 6
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="Log" type="ScrollContainer" parent="Panel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="LogList" type="VBoxContainer" parent="Panel/Content/Log"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
 
 [node name="Records" type="MarginContainer" parent="Panel/Content"]
 unique_name_in_owner = true

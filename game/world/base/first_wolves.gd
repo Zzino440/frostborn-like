@@ -58,7 +58,7 @@ func _look() -> void:
 	_timer.start(HOWL_AFTER)
 	await _timer.timeout
 	_howl()
-	GameEvents.notice.emit(ICON, "Un ululato", "Ti hanno sentito. Tieni l'arma pronta")
+	GameEvents.notice.emit(ICON, "Un ululato", "I lupi ti hanno sentito e arrivano. Tieni l'arma pronta")
 	_timer.start(RUN_AFTER)
 	await _timer.timeout
 	var pack := _away.duplicate()

@@ -415,7 +415,7 @@ func _offer() -> void:
 		return
 	_offer_day = Seasons.days
 	SaveGame.save_soon()
-	GameEvents.notice.emit(ICON, "Vogliono il fuoco", "Si vede da lontano. Quando sei pronto, suona il corno")
+	GameEvents.notice.emit(ICON, "Vogliono il fuoco", "Il tuo si vede da lontano. Quando sei pronto a difenderlo, suona il corno")
 
 
 # --- il baule e il salvataggio --------------------------------------------

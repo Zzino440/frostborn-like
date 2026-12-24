@@ -199,7 +199,7 @@ func _release(song: GaldrData, aim: Variant) -> void:
 	_shouts += 1
 	if _shouts % FREE_EVERY == 0 and Saga.feats.golden(&"feat_songs"):
 		_left.erase(song.id)
-		GameEvents.notice.emit(song.icon, "La voce", "%s è già pronto" % song.title)
+		GameEvents.notice.emit(song.icon, song.title, "Pronto di nuovo subito, senza ricarica")
 	GaldrEffect.release(song, _player, target, said)
 	Haptics.tap(0.6)
 	_fly(song)

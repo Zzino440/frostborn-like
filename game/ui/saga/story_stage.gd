@@ -137,6 +137,7 @@ func calm() -> void:
 
 ## Partita nuova o ricaricata: i sussurri in coda, e quello che aspetta sotto un pannello, erano di quella di prima.
 func forget() -> void:
+	MessageLog.lines.clear()
 	_lines.clear()
 	_stale = true
 
@@ -332,6 +333,7 @@ static func clean_name(text: String) -> String:
 
 ## Una riga di Ásta in basso, senza fermare niente: una alla volta, quando si può leggere.
 func whisper(line: String) -> void:
+	MessageLog.add(null, "Una voce", line)
 	_lines.append(line)
 	_next_whisper.call_deferred()
 
