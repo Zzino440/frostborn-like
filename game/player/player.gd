@@ -59,6 +59,8 @@ const DODGE_TIME := 0.5                ## secondi di spostamento (3,3 m)
 const DODGE_SAFE := 0.35               ## secondi senza danni dall'inizio
 const DODGE_EVERY := 1.2               ## secondi da una schivata alla prossima
 const DODGE_MEMORY := 0.25             ## secondi in cui una schivata chiesta troppo presto resta in attesa e parte appena può
+const DODGE_COUNTS := 0.65             ## secondi dalla partenza in cui un colpo che arriva dov'era prima vale come schivato: chi è svelto non ci perde
+const DODGE_SLOW := Vector2(0.14, 0.35)   ## schivato davvero: secondi veri di rallentatore, e quanto
 const SWING_VOLUME := -10.0            ## dB del fruscio dell'arma (ActionData.swing_sound): sotto il colpo che va a segno
 const DODGE_SOUND := preload("res://game/systems/combat/sounds/dodge.tres")
 const EAT: ActionData = preload("res://data/actions/action_eat.tres")   ## mano alla bocca: anche unguento e bende
@@ -192,6 +194,8 @@ var _shield := MeshInstance3D.new()
 var _swing := 0                        ## numero del gesto in corso: cambia quando una schivata lo interrompe
 var _looping := false                  ## dentro _strike_loop: la schivata lo può interrompere (le raccolte da terra no)
 var _dodge_left := 0.0
+var _dodge_counts := 0.0               ## secondi in cui un colpo che arriva in `_dodge_from` vale ancora come schivato
+var _dodge_from := Vector3.ZERO
 var _dodge_wait := 0.0
 var _struck := false                   ## un colpo preso: chi stava aprendo qualcosa lascia (_work_on)
 var _dodge_asked := 0.0                ## secondi in cui una schivata chiesta troppo presto è ancora valida
@@ -261,17 +265,27 @@ func _on_hurt(amount: float, from: Vector3) -> void:
 		runes.hurt(from)
 
 
-## Un colpo arrivato mentre si rotola: schivato davvero (una volta a schivata, lo scudo d'ingresso non conta).
+## Un colpo arrivato mentre si rotola, o dov'era prima di farlo: schivato davvero (una volta a schivata, lo scudo d'ingresso non
+## conta). Un attimo di rallentatore, chi l'ha dato resta scoperto (`overreach`) e il prossimo colpo fa di più.
 func _on_avoided() -> void:
-	if _slipped or _dodge_left <= 0.0 or _shield_left > 0.0:
+	if _slipped or maxf(_dodge_left, _dodge_counts) <= 0.0 or _shield_left > 0.0:
 		return
 	_slipped = true
-	var word := "Schivato"
+	var word := "Schivato!"
 	if Saga.feats.golden(&"feat_dodges"):
 		health.heal(DODGE_HEAL)
 		word += " +%d" % DODGE_HEAL
-	DamageNumber.word(get_parent(), global_position + Vector3.UP * 2.3, word, RuneCell.ICE)
+	DamageNumber.word(get_parent(), global_position + Vector3.UP * 2.3, word, GOLD)
+	runes.slipped()
+	Melee.hitstop(get_tree(), DODGE_SLOW.x, DODGE_SLOW.y)
+	if is_instance_valid(health.attacker) and health.attacker.has_method(&"overreach"):
+		health.attacker.overreach()
 	GameEvents.happened.emit(&"dodged", &"")
+
+
+## Da dove è rotolato via, finché un colpo che arriva lì vale come schivato (INF = no).
+func rolled_from() -> Vector3:
+	return _dodge_from if _dodge_counts > 0.0 else Vector3.INF
 
 
 ## Il genere di un'arma: weapon_axe_war → axe.
@@ -1361,12 +1375,18 @@ func _can_dodge() -> bool:
 	return not dead and not frozen and _dodge_wait <= 0.0 and (not _busy or _looping) and not _leaping()
 
 
+## Serve adesso: può partire subito.
+func can_dodge() -> bool:
+	return _can_dodge() and not get_viewport().disable_3d
+
+
 ## Secondi che mancano alla prossima schivata.
 func dodge_left() -> float:
 	return _dodge_wait
 
 
-## Schivata: capriola verso il joystick (fermo = via dal bersaglio agganciato, o dove guarda), DODGE_SAFE secondi senza danni.
+## Schivata: capriola verso il joystick (fermo = dove si esce dal colpo in arrivo, se no via dal bersaglio agganciato o dove
+## guarda), DODGE_SAFE secondi senza danni.
 ## Interrompe un colpo d'arma o d'attrezzo (il suo impatto non arriva più), un urlo o un boccone; una raccolta da terra solo
 ## dopo la presa. Chiesta quando non si può resta in attesa DODGE_MEMORY secondi (_physics_process).
 func dodge() -> void:
@@ -1382,6 +1402,9 @@ func dodge() -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var cam := get_viewport().get_camera_3d()
 	_dodge_dir = Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, cam.global_rotation.y if cam else 0.0).normalized()
+	var striker := Enemy.next_striker()
+	if _dodge_dir == Vector3.ZERO and striker:
+		_dodge_dir = striker.way_out()
 	if _dodge_dir == Vector3.ZERO and is_instance_valid(enemy_target) and enemy_target.is_alive():
 		_dodge_dir = global_position - (enemy_target.get_parent() as Node3D).global_position
 		_dodge_dir.y = 0.0
@@ -1394,6 +1417,8 @@ func dodge() -> void:
 	var mine := _swing
 	_busy = true
 	_dodge_left = DODGE_TIME
+	_dodge_counts = DODGE_COUNTS
+	_dodge_from = global_position
 	_slipped = false
 	_dodge_wait = runes.dodge_wait(DODGE_EVERY)
 	runes.dodged()
@@ -1780,6 +1805,7 @@ func _physics_process(delta: float) -> void:
 		if _shield_left <= 0.0:
 			shield(0.0)
 	_dodge_wait = maxf(_dodge_wait - delta, 0.0)
+	_dodge_counts -= delta
 	if _dodge_left > 0.0:
 		_dodge_left -= delta
 		health.invulnerable = _shield_left > 0.0 or _dodge_left > DODGE_TIME - DODGE_SAFE

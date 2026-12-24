@@ -9,6 +9,8 @@ signal rind_broken                     ## la scorza ha parato: la barra si rompe
 const STREAK := 3                      ## colpi della catena (ActionData.then): il terzo è quello di Tiwaz e della Falce
 const STREAK_MEMORY := 3.0             ## secondi senza colpire e la catena riparte dal primo
 const SPECIAL := 1.6                   ## Tiwaz e Laguz: +60%
+const COUNTER := 1.5                   ## contrattacco, senza rune: il primo colpo dopo aver schivato davvero, entro COUNTER_TIME
+const COUNTER_TIME := 3.0
 const AFTER_DODGE := 3.0               ## Laguz: secondi per usare il colpo dopo la schivata
 const SHELTER := 2.0                   ## Algiz: secondi di riparo dopo la schivata
 const WEAK_LIFE := 0.35                ## Naudiz: sotto questa quota di vita
@@ -42,6 +44,7 @@ var streak := 0                        ## a che colpo della catena si è (0, 1, 
 var in_move := false                   ## il colpo di adesso è una mossa: non è della catena, né la fa avanzare (lo dice il Player)
 
 var _since_swing := INF
+var _counter := 0.0                    ## secondi rimasti per il contrattacco
 var _dodged := 0.0                     ## secondi rimasti per il colpo di Laguz
 var _shelter := 0.0                    ## secondi rimasti del riparo di Algiz
 var _stood := false                    ## Perthro già usata in questa uscita
@@ -75,6 +78,7 @@ func _process(delta: float) -> void:
 	_since_swing += delta
 	if _since_swing > STREAK_MEMORY:
 		streak = 0
+	_counter -= delta
 	_dodged -= delta
 	_shelter -= delta
 
@@ -87,6 +91,8 @@ func against(foe: Health) -> float:
 	var out := 1.0
 	if streak == STREAK - 1 and not in_move and Progress.has(&"rune_tiwaz"):
 		out *= SPECIAL
+	if _counter > 0.0:
+		out *= COUNTER
 	if _dodged > 0.0 and Progress.has(&"rune_laguz"):
 		out *= SPECIAL
 	var enemy := foe.get_parent()
@@ -130,6 +136,7 @@ func swung(hits: int) -> void:
 	_since_swing = 0.0
 	if hits > 0:
 		_dodged = 0.0
+		_counter = 0.0
 	if in_move:
 		return
 	if hits > 0 and streak == STREAK - 1 and Progress.has_step(&"tyr_scythe"):
@@ -220,6 +227,11 @@ func _striker(from: Vector3) -> Node3D:
 
 
 # --- schivata, cure, urli -------------------------------------------------
+
+## Un colpo è andato a vuoto grazie alla schivata: il prossimo del PG fa di più.
+func slipped() -> void:
+	_counter = COUNTER_TIME
+
 
 func dodged() -> void:
 	_dodged = AFTER_DODGE

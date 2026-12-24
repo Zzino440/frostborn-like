@@ -134,7 +134,7 @@ func _fight(id: String, way: StringName, seconds: float) -> Dictionary:
 			move_was = now
 		elif e._cooldown > cool + 0.5:
 			begun = true
-			for impact: float in [e.data.windup] + Array(e.data.more_impacts):
+			for impact: float in e._impacts:
 				due.append(_now + impact)
 		cool = e._cooldown
 		if begun:

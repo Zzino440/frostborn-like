@@ -62,10 +62,10 @@ func is_alive() -> bool:
 func damage(amount: float, from := Vector3.ZERO, by: Node3D = null) -> void:
 	if not is_alive() or amount <= 0.0:
 		return
+	attacker = by
 	if invulnerable:
 		avoided.emit()
 		return
-	attacker = by
 	amount = maxf(1.0, (amount - defense) * (1.0 - minf(damage_reduction, MAX_REDUCTION)))
 	if guard.is_valid():
 		amount = maxf(1.0, guard.call(amount))

@@ -8,6 +8,8 @@ const ICE := Color(0.561, 0.839, 0.949)          ## #8fd6f2, l'accento del gioco
 const RING_WIDTH := 5.0
 const SECONDS_FROM := 3.0              ## ricariche più corte di così non mostrano il numero
 const DIM := 0.38                      ## icona mentre ricarica, o quando manca il bersaglio
+const NOW := Color(1.0, 0.42, 0.24)    ## è il momento: lo stesso rosso del lampo sul nemico (BlowSign)
+const CLOSING := 0.55                  ## quanto è più largo del pulsante l'anello quando comincia a stringersi
 
 var chimes := true                     ## suona quando torna pronto (dopo una ricarica lunga)
 var dimmed := false:                   ## adesso non servirebbe (nessun bersaglio a tiro)
@@ -15,6 +17,13 @@ var dimmed := false:                   ## adesso non servirebbe (nessun bersagli
 		if dimmed != value:
 			dimmed = value
 			_tint()
+
+## Da premere adesso: 1 → 0, quanto manca (un anello rosso gli si stringe attorno); sotto zero = niente.
+var closing := -1.0:
+	set(value):
+		if closing != value:
+			closing = value
+			_ring.queue_redraw()
 
 var _left := 0.0
 var _total := 1.0
@@ -97,5 +106,9 @@ func _draw_ring() -> void:
 	if _left > 0.0:
 		_ring.draw_arc(center, radius, 0.0, TAU, 48, TRACK, RING_WIDTH, true)
 		_ring.draw_arc(center, radius, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - _left / _total), 48, ICE, RING_WIDTH, true)
+	elif closing >= 0.0:
+		_ring.draw_circle(center, radius, Color(NOW, 0.34))
+		_ring.draw_arc(center, radius, 0.0, TAU, 48, NOW, RING_WIDTH, true)
+		_ring.draw_arc(center, radius * (1.0 + CLOSING * closing), 0.0, TAU, 48, Color(NOW, 1.0 - 0.6 * closing), RING_WIDTH, true)
 	elif not dimmed:
 		_ring.draw_arc(center, radius, 0.0, TAU, 48, Color(ICE, 0.55), 2.0, true)

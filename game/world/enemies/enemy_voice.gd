@@ -28,7 +28,8 @@ func _init(me: Enemy) -> void:
 
 ## Prova a fare un verso; falso = tace. `pitch` = EnemyData.voice_pitch per la voce, 1 per i colpi (montati a tempo col gesto).
 ## `matters` = secondi in cui i versi meno importanti non lo coprono (un attacco: fino all'ultimo impatto); 0 = finché dura.
-func cry(kind: int, stream: AudioStream, pitch := 1.0, matters := 0.0) -> bool:
+## `wait` = secondi prima che si senta: la gola è già sua.
+func cry(kind: int, stream: AudioStream, pitch := 1.0, matters := 0.0, wait := 0.0) -> bool:
 	var now := Engine.get_physics_frames()
 	if stream == null or (now < _until and kind < _kind):
 		return false
@@ -48,11 +49,14 @@ func cry(kind: int, stream: AudioStream, pitch := 1.0, matters := 0.0) -> bool:
 	cut()
 	_kind = kind
 	_until = now + _ticks(matters if matters > 0.0 else _length(stream))
-	_choir[_me.get_instance_id()] = Vector2i(now + _ticks(_length(stream)), kind)
+	_choir[_me.get_instance_id()] = Vector2i(now + _ticks(wait + _length(stream)), kind)
 	_next[kind] = now + _ticks(APART.get(kind, 0.0))
 	if kind == HURT:
 		_groan_from = now + _ticks(GROAN_AGAIN)
 	_sound = _me.sound(stream, _me, pitch, SECOND if kind == ATTACK and attacking else 0.0)
+	if wait > 0.0:
+		_sound.stop()
+		_me.get_tree().create_timer(wait, false).timeout.connect(_sound.play)
 	return true
 
 

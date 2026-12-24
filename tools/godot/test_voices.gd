@@ -109,7 +109,7 @@ func _same_one() -> void:
 	_check(_count(foe.data.hit_sound) == 3, "e dopo 1,6 s si lamenta ancora")
 
 
-## Due pugni, a 0,39 e 1,86 s: il lamento aspetta il secondo.
+## Due pugni, a 0,6 e 2,07 s: il lamento aspetta il secondo.
 func _growl_and_groan() -> void:
 	var foe: Node3D = (await _three(1.2))[1]
 	foe._player = _player
@@ -117,7 +117,7 @@ func _growl_and_groan() -> void:
 	await _frames(30)
 	foe.health.damage(1.0, _player.global_position, _player)
 	_check(_count(foe.data.attack_sound) == 1 and _count(foe.data.hit_sound) == 0 and _count(load(BLOW)) == 1, "colpito fra i due pugni: il ringhio va avanti")
-	await _frames(85)
+	await _frames(100)
 	foe.health.damage(1.0, _player.global_position, _player)
 	_check(_count(foe.data.hit_sound) == 1, "dopo l'ultimo impatto si lamenta")
 

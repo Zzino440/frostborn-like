@@ -67,7 +67,7 @@ func _run() -> void:
 	_check(_bubble._done.has(&"move") and _bubble._done.has(&"craft") and not _bubble._done.has(&"bag"), "dopo il riavvio non ripete quello che si sa")
 
 	_bubble._restore({})
-	_check(_bubble._done.size() == 7 and [&"dodge", &"leap", &"spin", &"shout"].all(func(id: StringName) -> bool: return not _bubble._done.has(id)),
+	_check(_bubble._done.size() == 7 and [&"flash", &"leap", &"spin", &"shout"].all(func(id: StringName) -> bool: return not _bubble._done.has(id)),
 			"chi giocava già vede solo la schivata, le mosse e le parole dell'urlo")
 
 	await _moves()

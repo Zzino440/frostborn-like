@@ -1142,7 +1142,7 @@ func _dodge_blows() -> void:
 		_swinging[body.get_instance_id()] = true
 		if _rng.randf() > _skill * DODGE_SHARE or _player.dodge_left() > 0.0:
 			continue
-		await _wait(maxf(body.data.windup - 0.2, 0.05))
+		await _until(func() -> bool: return not is_instance_valid(body) or body.blow_left() <= 0.2 or not is_finite(body.blow_left()), 2.0)
 		if _player.dead or not is_instance_valid(body):
 			return
 		_player.attacking = false

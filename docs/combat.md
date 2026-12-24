@@ -96,12 +96,46 @@ Tempi misurati a 60 fotogrammi; «un colpo ogni» è la media della catena, senz
 
 ## Schivata
 
-- Pulsante tondo a sinistra di Attacco, **Alt** su PC (fino al 2026-12-24 Maiusc, che ora fa correre). Rotola di 3,3 m in mezzo secondo verso il joystick; a joystick fermo si allontana dal bersaglio agganciato, senza bersaglio va dove guarda.
+- Pulsante tondo a sinistra di Attacco, **Alt** su PC (fino al 2026-12-24 Maiusc, che ora fa correre). Rotola di 3,3 m in mezzo secondo verso il joystick; a joystick fermo esce dal colpo che sta arrivando (via da chi lo dà, **di lato** se è una carica, una freccia o una striscia a terra), se no si allontana dal bersaglio agganciato, senza bersaglio va dove guarda.
 - **0,35 s senza danni** dall'inizio, torna in 1,2 s (Ehwaz: 0,8). Muri e massi la fermano.
 - Interrompe un colpo d'arma o d'attrezzo prima dell'impatto, un urlo, un boccone. La raccolta da terra solo dopo la presa.
 - **Comandi che tornano subito** (2026-12-22, da provare): finito lo spostamento (0,5 s), se il joystick è mosso o Attacco è premuto la coda della capriola si lascia; altrimenti la clip finisce (~0,65 s).
 - **Tocco in anticipo**: chiesta quando non si può (ricarica, raccolta in corso) resta valida 0,25 s (`DODGE_MEMORY`) e parte appena può. Si dimentica con la morte, i comandi fermi, un pannello aperto o i comandi lasciati.
 - Numeri: costanti `DODGE_*` in `player.gd`. Clip: `tools/godot/bake_roll.gd`.
+
+### Quando schivare, e cosa si guadagna
+
+(2026-12-24, l'utente: «si deve capire quando farla e deve servire davvero». Scelte e numeri di Claude, da confermare con F5 e sul telefono.)
+
+**Cosa non andava**, misurato con duelli di 30 s e riflessi da persona (0,42 s da quando il colpo si vede): lupi, draugr e predoni colpivano 0,38–0,43 s dopo l'inizio del gesto, quindi prima che uno potesse reagire; a dirlo c'era solo il ringhio; chi rotolava dava fra il 28 e il 75% dei danni di chi picchiava e basta, ne prendeva ancora fino al 78%, e non riceveva niente in cambio. Uscire di portata rotolando non valeva nemmeno come schivata.
+
+- **Ogni colpo si legge**: in mischia passano almeno 0,6 s dall'inizio all'impatto (`EnemyMoveData.READ`). Chi ha il gesto più svelto carica piano e dà gli ultimi 0,2 s alla sua velocità (`Enemy.SNAP`), così il colpo resta secco. Il tempo fra un attacco e l'altro non cambia; il ringhio parte più tardi, lo schiocco resta sull'impatto.
+- **Un segno solo per tutti** (`game/world/enemies/blow_sign.gd`): negli ultimi 0,6 s una stella rossa davanti a chi colpisce, con un anello che le si stringe addosso; chiuso l'anello, arriva il colpo. Vale per il morso di un lupo come per l'ascia di un re, anche dove c'è già l'avviso a terra; per cariche e frecce si chiude quando arrivano, non quando partono. Non c'è per evocazioni, sproni, scarti e cerchi disegnati sotto i piedi. Se il colpo è annullato sparisce.
+- **Il pulsante si accende insieme**, con lo stesso anello, ma solo se il colpo prenderebbe davvero il personaggio e la schivata è pronta (`Enemy.next_striker`).
+- **Vale anche togliersi**: un colpo che arriva dove si era fino a 0,65 s prima è schivato, come se avesse attraversato la capriola (`Player.rolled_from`). Chi è svelto non ci perde.
+- **Schivare conviene**: «Schivato!» in oro, un attimo di rallentatore, e
+  - **contrattacco**: il primo colpo entro 3 s fa la metà in più, coi segni dei colpi speciali (`BattleRunes.COUNTER`; si somma a Laguz e al Marchio);
+  - **chi ha colpito resta scoperto 2,4 s** (`Enemy.WINDOW`), con l'anello d'oro ai piedi che si consuma: non comincia altri colpi, quelli che mancavano allo stesso gesto non arrivano, lo scudo gli resta giù. **I re no**: contro di loro resta il contrattacco.
+- **Primi passi**: la riga «Schiva quando vedi il lampo rosso» esce dopo il primo colpo preso e resta finché non ne riesce una (prima spariva con la prima capriola). Esce una volta anche a chi aveva già una partita.
+- Un nemico nuovo non chiede niente: il lampo guarda `blow_left`.
+
+Duelli di 30 s con la spada d'acciaio, riflessi da persona; dati e presi in % di chi tiene premuto Attacco e basta:
+
+| Nemico | Schivando, prima: dati · presi | Schivando, adesso: dati · presi |
+|---|---|---|
+| Lupo | 58% · 56% | 79% · 0% |
+| Capobranco | 63% · 58% | 69% · 0% |
+| Lupo del gelo | 42% · 73% | 61% · 0% |
+| Draugr | 41% · 24% | 67% · 0% |
+| Draugr di brina | 42% · 8% | 69% · 0% |
+| Predone | 75% · 43% | 78% · 0% |
+| Guardiano caduto | 28% · 78% | 70% · 0% |
+| Orso | 61% · 0% | 63% · 0% |
+| Capo dei predoni | 60% · 0% | 67% · 0% |
+
+Lettura: è chi schiva **sempre e bene**, a quel lampo; chi gioca ne sbaglia qualcuna. Picchiare e basta resta il modo più svelto, e si paga in vita.
+
+- Prova: `test_dodge.gd` → `DODGE ok`.
 
 ## Urli
 
@@ -158,6 +192,7 @@ Rifatti il 2026-12-22 (l'utente: scontro «legnoso e macchinoso»), da provare c
 
 - **Prende chi si vede preso.** `reach` è fin dove arriva la punta (muso, pugno, lama) più 0,15 m, misurata sul modello con `tools/godot/measure_reach.gd`: dal centro del nemico al **bordo** del PG (0,3 m). Prima l'orso prendeva a 1 m dalla zampa e i lupi a 0,7 m dal muso.
 - **Passo avanti** (`lunge`): la portata tolta è diventata un passo visibile negli ultimi 0,35 s, solo quanto serve ad arrivarci. Portata + passo = la distanza di prima, quindi si scappa come prima. I colpi con l'avviso a terra non lo fanno: vale la forma disegnata.
+- **Almeno 0,6 s prima dell'impatto** (2026-12-24), col lampo di chi sta per colpire → «Quando schivare, e cosa si guadagna».
 - **Gli ultimi 0,16 s non si gira più**: chi si sposta o schiva adesso è fuori. Prima segue il PG, mai oltre 8° a fotogramma, e coi passi se deve voltarsi da fermo.
 - **Niente tempi morti**: finito il colpo, se il PG se n'è andato riparte dopo 0,3 s; in attesa del prossimo gli gira attorno al passo e si volta 0,3 s prima (chi ha lo scudo resta di fronte). Entra addosso a una distanza ed esce 0,45 m più in là, così non trema sul bordo. Ogni gesto sfuma nel successivo.
 - **In gruppo**: due alla volta come prima (`CROWD`); correndo si scostano fra loro, e chi è spalla a spalla fa un passo di lato prima di colpire.

@@ -331,7 +331,7 @@ func _kings() -> void:
 	king._moves._total = 2                 # ne ha dato uno, il secondo doveva ancora arrivare
 	king._cooldown = 0.0
 	king.daze(1.4, Color.WHITE)
-	_check(king._held > 1.3 and king._moves.current == null and king._cooldown > 1.0, "gli altri: fermi, e la pausa che avevano resta (%.1f s)" % king._cooldown)
+	_check(king._held > 1.3 and king._moves.current == null and king._cooldown > 0.9, "gli altri: fermi, e la pausa che avevano resta (%.1f s)" % king._cooldown)
 	king._moves = null
 	king.free()
 

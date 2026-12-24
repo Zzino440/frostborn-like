@@ -236,7 +236,7 @@ func _run() -> void:
 	wolf2.home = home2 + Vector3(0.0, 0.0, -40.0)
 	await _frames(30)
 	_check(wolf2.state == RETURN, "di nuovo fuori: torna")
-	_place(wolf2.global_position + Vector3(30.0, 0.0, 30.0))
+	_place(wolf2.global_position + Vector3(-30.0, 0.0, 0.0))   # lontano ma dentro la mappa: nella nebbia si parte e la mappa si ferma
 	wolf2.home = wolf2.global_position + Vector3(0.0, 0.0, -2.0)
 	for i in 300:
 		await physics_frame

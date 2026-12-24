@@ -1,5 +1,6 @@
 extends Control
-## Schivata: pulsante tondo accanto ad Attacco, a portata di pollice, con l'anello della ricarica. Tastiera: Alt.
+## Schivata: pulsante tondo accanto ad Attacco, a portata di pollice, con l'anello della ricarica. Tastiera: Alt. Si accende
+## insieme al lampo sul nemico (BlowSign) quando sta per arrivare un colpo che prenderebbe il PG, se può schivarlo.
 
 const ICON := preload("res://assets/third_party/game_icons/dodging.svg")
 
@@ -18,6 +19,12 @@ func _ready() -> void:
 func bind(player: Node) -> void:
 	_player = player
 	player.dodged.connect(_button.run)
+
+
+func _process(_delta: float) -> void:
+	var striker := Enemy.next_striker() if _player and _player.can_dodge() else null
+	var left := striker.blow_left(true) if striker else INF
+	_button.closing = left / EnemyMoveData.READ if left <= EnemyMoveData.READ else -1.0
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

@@ -74,6 +74,7 @@ func _given() -> void:
 	_carve([&"rune_laguz"])
 	_player.dodge()
 	await _frames(50)
+	_player.runes._counter = 0.0       # se il draugr stava colpendo c'è anche il contrattacco: qui si guarda solo Laguz
 	_check(is_equal_approx(await _blow(draugr), base * 1.6) and is_equal_approx(await _blow(draugr), base), "Laguz: solo il colpo dopo la schivata +60%")
 	draugr.queue_free()
 	_carve([&"rune_dagaz"])

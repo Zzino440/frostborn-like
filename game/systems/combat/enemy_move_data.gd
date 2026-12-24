@@ -10,6 +10,8 @@ extends Resource
 ## STEP scarto di lato · LEAP salta e cade sul cerchio (con `at_player` sotto il PG). In coda: i .tres salvano il numero.
 enum Shape { MELEE, CIRCLE, LINE, CONE, PROJECTILE, CHARGE, SUMMON, RALLY, STEP, LEAP }
 
+const READ := 0.6                      ## secondi per leggere un colpo: in mischia ci mette almeno tanto (chi ha il gesto più svelto lo carica di più), e da qui si accende il lampo (BlowSign)
+
 @export var id := &""
 @export var shape := Shape.MELEE
 @export_group("Gesto")
@@ -58,4 +60,6 @@ enum Shape { MELEE, CIRCLE, LINE, CONE, PROJECTILE, CHARGE, SUMMON, RALLY, STEP,
 
 ## Quanto dura l'avvicinamento al colpo: l'avviso, o il gesto se non c'è avviso.
 func lead() -> float:
-	return warning if warning > 0.0 else windup
+	if warning > 0.0:
+		return warning
+	return maxf(windup, READ) if shape == Shape.MELEE else windup

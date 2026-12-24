@@ -1,6 +1,7 @@
 extends SceneTree
 ## Prova headless della schivata (docs/combat.md → «Schivata»): verso dove e di quanto si sposta, i decimi senza danni, la
-## ricarica, il colpo d'arma interrotto prima dell'impatto, il muro che la ferma, i comandi che tornano, pulsante e tasto.
+## ricarica, il colpo d'arma interrotto prima dell'impatto, il muro che la ferma, i comandi che tornano, pulsante e tasto; il
+## lampo di chi sta per colpire e quello che si guadagna a schivare.
 ## timeout 170 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_dodge.gd
 ## Deve dare `DODGE ok`.
 
@@ -39,6 +40,9 @@ func _run() -> void:
 	await _swing_and_trail()
 	await _wall()
 	await _against_a_bite()
+	await _flash()
+	await _pays()
+	await _along_a_line()
 	await _control_back()
 	await _remembered()
 	await _walk_and_run()
@@ -57,7 +61,7 @@ func _way_and_length() -> void:
 	health.damage(20.0, _player.global_position + Vector3.RIGHT)
 	_check(health.health == health.max_health, "mentre rotola il colpo non arriva")
 	_check(_player.dodge_left() > 1.0, "la ricarica corre (%.2f s)" % _player.dodge_left())
-	await _frames(18)
+	await _frames(24)                  # un quarto passa al rallentatore: il colpo di prima è schivato
 	health.damage(20.0, _player.global_position + Vector3.RIGHT)
 	_check(health.health < health.max_health, "dopo 0,4 s il colpo arriva")
 	health.reset()
@@ -219,7 +223,108 @@ func _against_a_bite() -> void:
 	await _frames(36)
 	_check(_player.health.health == _player.health.max_health, "schivato in tempo il morso va a vuoto")
 	wolf.queue_free()
-	await _frames(40)
+	await _frames(90)
+
+
+## Ogni colpo in mischia si legge: almeno READ secondi, il lampo sul nemico e l'anello sul pulsante che si stringono insieme.
+func _flash() -> void:
+	var button: Control = _main.get_node("Hud").get_node("%DodgeButton").get_child(0)
+	for id: String in ["wolf", "draugr", "raider", "draugr_axe"]:
+		_player.health.reset()
+		var foe := await _foe(id, 1.5)
+		var from := Engine.get_physics_frames()
+		var lit := 0
+		var last := 2.0
+		var closes := true
+		while foe.blow_left() < INF and Engine.get_physics_frames() - from < 120:
+			await process_frame
+			if foe._sign.visible and button.closing >= 0.0:
+				lit += 1
+				closes = closes and button.closing <= last
+				last = button.closing
+			await physics_frame
+			if foe._impacts.size() == 1 and foe.data.more_impacts.size() == 1 or foe._moves and foe._moves._strikes.is_empty():
+				break
+		var waited := (Engine.get_physics_frames() - from) / 60.0
+		_check(waited >= 0.58, "%s: il colpo si legge per %.2f s" % [id, waited])
+		_check(lit >= 30 and closes and last < 0.12, "%s: lampo e pulsante accesi per %.2f s, fino al colpo (%.2f)" % [id, lit / 60.0, last])
+		foe.free()
+		await _frames(4)
+	await process_frame
+	_check(button.closing < 0.0, "senza colpi in arrivo il pulsante è spento")
+
+
+## Schivato davvero: chi ha colpito resta scoperto per WINDOW secondi, e il primo colpo del PG fa la metà in più.
+func _pays() -> void:
+	var happened: Signal = load("res://game/systems/events/game_events.gd").happened
+	_player.hold_item(load("res://data/items/weapons/weapon_sword_steel.tres"))
+	for id: String in ["wolf", "draugr", "raider"]:
+		_player.health.reset()
+		var foe := await _foe(id, 1.5)
+		var plain: float = _player.runes.against(foe.health)
+		while foe.blow_left() > 0.3:
+			await physics_frame
+		var wins := [0]
+		var count := func(what: StringName, _of: StringName) -> void: wins[0] += 1 if what == &"dodged" else 0
+		happened.connect(count)
+		_player.dodge()
+		await _frames(30)
+		_check(wins[0] == 1 and _player.health.health == _player.health.max_health, "%s: schivato (%d)" % [id, wins[0]])
+		_check(is_equal_approx(_player.runes.against(foe.health), plain * 1.5), "%s: il prossimo colpo fa la metà in più" % id)
+		var free := 0
+		while foe.blow_left() == INF and free < 400:
+			await physics_frame
+			free += 1
+		_check(free >= 100 and free < 400, "%s: poi per %.2f s non colpisce" % [id, free / 60.0])
+		happened.disconnect(count)
+		foe.free()
+		await _frames(90)
+	_player.hold_item(null)
+
+
+## Carica e freccia: col joystick fermo si esce di lato, e chi se ne toglie prima ha schivato lo stesso.
+func _along_a_line() -> void:
+	for id: String in ["bear", "archer"]:
+		_player.health.reset()
+		var foe := await _foe(id, 6.0, 5 if id == "bear" else 4)
+		var line: Vector3 = foe._moves.line()
+		while foe.blow_left(true) > 0.3 and foe.blow_left() < INF:
+			await physics_frame
+		var from := _player.global_position
+		_player.dodge()
+		await _frames(45)
+		var gone := _flat(_player.global_position - from).normalized()
+		_check(absf(gone.dot(line)) < 0.2, "%s: si esce di lato (%.2f)" % [id, absf(gone.dot(line))])
+		_check(_player.health.health == _player.health.max_health and _player._slipped, "%s: schivato" % id)
+		foe.free()
+		await _frames(80)
+
+
+## Un nemico solo davanti al PG a `away` metri, all'inizio del suo colpo (di forma `shape`, −1 = qualunque).
+func _foe(id: String, away: float, shape := -1) -> Node3D:
+	_to_start()
+	var foe: Node3D = load("res://game/world/enemies/%s.tscn" % id).instantiate()
+	foe.data = foe.data.duplicate()
+	if shape >= 0:
+		foe.data.moves.assign(foe.data.moves.filter(func(m: Resource) -> bool: return m.shape == shape))
+	_main.map.add_child(foe)
+	for k in 16:                           # il focolare è lì accanto: da una parte senza niente in mezzo
+		foe.global_position = _player.global_position + Vector3(0.0, 0.0, -away).rotated(Vector3.UP, k * TAU / 16.0)
+		await physics_frame
+		foe._player = _player
+		if foe.sees_prey() and not foe.test_move(foe.global_transform, _flat(_player.global_position - foe.global_position) * 0.7):
+			break
+	foe.home = foe.global_position
+	foe.look_at(foe.global_position - _flat(_player.global_position - foe.global_position))
+	foe.hunt()
+	if foe._moves:
+		foe._moves._ready_at.clear()       # la prima mossa pesante aspetterebbe un poco
+	_player.set_enemy_target(foe.get_node("Health"), true)
+	for i in 600:
+		await physics_frame
+		if foe.blow_left() < INF:
+			break
+	return foe
 
 
 ## Finito lo spostamento i comandi tornano subito, se il joystick o Attacco li chiedono; senza, la capriola finisce la sua posa.

@@ -54,7 +54,15 @@ func _physics_process(delta: float) -> void:
 		set_physics_process(false)
 		get_tree().create_timer(STUCK, false).timeout.connect(queue_free)
 		return
+	if is_instance_valid(_shooter) and _shooter is Enemy and _passes(_shooter.prey_was(), to):
+		_shooter.slipped()
 	global_position = to
 	if _left <= 0.0:
 		landed.emit(false)
 		queue_free()
+
+
+## In questo passo attraversa il punto da cui il PG è appena rotolato via.
+func _passes(spot: Vector3, to: Vector3) -> bool:
+	var at := Vector2(spot.x, spot.z)
+	return spot.is_finite() and Geometry2D.get_closest_point_to_segment(at, Vector2(global_position.x, global_position.z), Vector2(to.x, to.z)).distance_to(at) < Enemy.PREY_BODY

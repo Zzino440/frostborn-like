@@ -44,9 +44,10 @@ var _total := 0                        ## colpi di fila della mossa in corso
 var _strikes: Array[Strike] = []
 var _open_until := 0.0                 ## fine della mossa: l'ultimo colpo più `recover`
 var _hit_once := false                 ## il primo colpo è già arrivato: da qui è scoperto
-var _dash := Vector3.ZERO              ## direzione della carica in corso
+var _dash := Vector3.ZERO              ## direzione della carica in corso, o della freccia in volo
 var _dash_left := 0.0
 var _dash_done := false                ## ha già preso il PG
+var _arrow: Node3D                     ## la freccia in volo (null = nessuna)
 var _takeoff := Vector3.INF            ## da dove è partito il salto in corso (INF = coi piedi a terra)
 
 
@@ -148,7 +149,7 @@ func start(move: EnemyMoveData) -> void:
 	if move.shape in [EnemyMoveData.Shape.CHARGE, EnemyMoveData.Shape.STEP]:
 		_open_until += move.reach / move.speed
 	if move.sound:
-		_me.growl(move.sound, _open_until - move.recover)
+		_me.growl(move.sound, _open_until - move.recover, move.lead() - move.windup if move.warning <= 0.0 else 0.0)
 
 
 ## Un passo della mossa in corso; falso = finita.
@@ -203,6 +204,64 @@ func has_hit() -> bool:
 ## Scoperto più a lungo.
 func stay_open(seconds: float) -> void:
 	_open_until += seconds
+
+
+## Schivato: i colpi che restano non partono e non ne comincia altri per almeno `window` secondi. Restituisce quanti.
+func overreach(window: float) -> float:
+	for strike in _strikes:
+		if is_instance_valid(strike.warning):
+			strike.warning.cancel()
+	_strikes.clear()
+	_total = _begun
+	var pause := current.recover + _me._pause_after(current)
+	_open_until = _time + current.recover + maxf(window - pause, 0.0)
+	return maxf(window, pause)
+
+
+## Secondi a quando arriva il prossimo colpo (INF = nessuno); una carica o una freccia, dal via, deve ancora correre fin lì.
+## `on_prey` = solo se adesso prenderebbe il PG: sta nella forma, o a portata del passo. Senza, un cerchio disegnato sotto il PG
+## non conta: non è lui che si muove.
+func blow_left(on_prey := false) -> float:
+	var out := INF
+	if current == null or current.shape in [EnemyMoveData.Shape.SUMMON, EnemyMoveData.Shape.RALLY, EnemyMoveData.Shape.STEP]:
+		return out
+	if _runs() and (is_instance_valid(_arrow) or (_dash_left > 0.0 and not _dash_done)):
+		var from := _arrow.global_position if is_instance_valid(_arrow) else _me.global_position
+		var ahead := Enemy._flat(_me.prey_position() - from).dot(_dash) > 0.0
+		return _run_left(from) if ahead and _on_strip(from, _me.prey_position()) else INF
+	for strike in _strikes:
+		if (_reaches_prey(strike) if on_prey else (not current.at_player or current.shape == EnemyMoveData.Shape.LEAP)):
+			out = minf(out, strike.at - _time + (_run_left(_me.global_position) if _runs() else 0.0))
+	return out
+
+
+## Lungo che direzione corre il colpo (carica, freccia, striscia); ZERO = non corre.
+func line() -> Vector3:
+	if current == null or not (_runs() or current.shape == EnemyMoveData.Shape.LINE):
+		return Vector3.ZERO
+	return _dash if _strikes.is_empty() else _strikes[0].dir
+
+
+func _runs() -> bool:
+	return current.shape in [EnemyMoveData.Shape.CHARGE, EnemyMoveData.Shape.PROJECTILE]
+
+
+func _run_left(from: Vector3) -> float:
+	return maxf(Enemy._flat(_me.prey_position() - from).length() - Enemy.PREY_BODY - DASH_BODY, 0.0) / current.speed
+
+
+func _reaches_prey(strike: Strike) -> bool:
+	if not is_instance_valid(strike.warning):
+		return _me.near_prey(_attacks[current], _me.step_left())
+	if current.shape == EnemyMoveData.Shape.PROJECTILE:   # la linea di mira è un filo, il PG no
+		return absf(Enemy._flat(_me.prey_position() - strike.origin).cross(strike.dir).y) < Enemy.PREY_BODY
+	return strike.warning.covers(_me.prey_position())
+
+
+## Il punto sta sulla strada di quello che corre lungo `_dash` partito da `from`, avanti o dietro.
+func _on_strip(from: Vector3, point: Vector3) -> bool:
+	var half := Enemy.PREY_BODY if current.shape == EnemyMoveData.Shape.PROJECTILE else current.width * 0.5
+	return point.is_finite() and absf(Enemy._flat(point - from).cross(_dash).y) <= half
 
 
 ## Di nuovo a vita piena (è tornato al suo posto): da capo.
@@ -272,8 +331,9 @@ func _land(strike: Strike) -> void:
 		EnemyMoveData.Shape.PROJECTILE:
 			var at := strike.origin + strike.dir * clampf(_me.to_prey().length(), 1.0, move.reach)
 			at.y = _me.prey_position().y
-			var arrow := ARROW.shoot(move.projectile, _me, at, _attacks[move], _me.prey(), _me.might, move.speed)
-			arrow.landed.connect(_on_arrow.bind(move))
+			_dash = strike.dir
+			_arrow = ARROW.shoot(move.projectile, _me, at, _attacks[move], _me.prey(), _me.might, move.speed)
+			_arrow.landed.connect(_on_arrow.bind(move))
 		EnemyMoveData.Shape.CHARGE:
 			_dash = strike.dir
 			_dash_left = move.reach - DASH_BODY
@@ -295,8 +355,10 @@ func _land(strike: Strike) -> void:
 			hit = _me.strike_prey(_attacks[move])
 			if hit:
 				_chill(move)
-		_:
-			hit = warning != null and warning.covers(_me.prey_position()) and _hurt(move)
+		_ when warning and warning.covers(_me.prey_position()):
+			hit = _hurt(move)
+		_ when warning and _me.prey_was().is_finite() and warning.covers(_me.prey_was()):
+			_me.slipped()
 	if move.stays > 0.0 and warning:
 		_leave_on_ground(warning, move)
 	if move.fx:
@@ -338,6 +400,7 @@ static func chill(prey: Node3D, amount: float, seconds: float) -> void:
 
 
 func _on_arrow(on_prey: bool, move: EnemyMoveData) -> void:
+	_arrow = null
 	if on_prey and is_instance_valid(_me) and _me.is_inside_tree():
 		_chill(move)
 
@@ -370,6 +433,9 @@ func _run_dash(delta: float) -> void:
 		_dash_done = _hurt(current)
 		if _dash_done:
 			_me.voice(sound)
+	elif not _dash_done and to.dot(_dash) < 0.0 and _on_strip(_me.global_position, _me.prey_was()):   # gli è passata accanto
+		_dash_done = true
+		_me.slipped()
 	if _dash_left <= 0.0 or done < current.speed * delta * DASH_STUCK:
 		_dash_left = 0.0
 		_me.end_dash()

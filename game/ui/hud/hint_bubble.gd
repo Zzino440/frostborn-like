@@ -17,7 +17,7 @@ const HINTS := {
 	&"move": "Trascina qui per muoverti",
 	&"weapon": "A mani nude non si combatte: serve un'arma",
 	&"attack": "Tieni premuto per colpire",
-	&"dodge": "Schiva quando sta per colpirti",
+	&"flash": "Schiva quando vedi il lampo rosso",
 	&"leap": "Salta addosso al bersaglio e lo stordisce",
 	&"spin": "Gira la lama: prende tutti quelli attorno",
 	&"gather": "Tieni premuto per raccogliere",
@@ -31,7 +31,7 @@ var _player: Node
 var _done := {}                        ## id → true
 var _now := &""
 var _enemy: Health                     ## bersaglio agganciato
-var _hurt := false                     ## colpito almeno una volta: la schivata serve
+var _hurt := false                     ## colpito almeno una volta: la schivata serve, finché non ne riesce una
 var _last := Vector3.INF
 var _walked := 0.0
 var _left := 0.0
@@ -40,7 +40,7 @@ var _fade: Tween
 @onready var _text: Label = $Text
 @onready var _controls := {
 	&"move": owner.get_node(^"Joystick"), &"gather": owner.get_node(^"%Gather"), &"craft": owner.get_node(^"%Crafting"),
-	&"rune": owner.get_node(^"%Hero"), &"bag": owner.get_node(^"%Backpack"), &"weapon": owner.get_node(^"%Attack"), &"attack": owner.get_node(^"%Attack"), &"dodge": owner.get_node(^"%DodgeButton"),
+	&"rune": owner.get_node(^"%Hero"), &"bag": owner.get_node(^"%Backpack"), &"weapon": owner.get_node(^"%Attack"), &"attack": owner.get_node(^"%Attack"), &"flash": owner.get_node(^"%DodgeButton"),
 	&"shout": owner.get_node(^"%GaldrButtons").button, &"leap": owner.get_node(^"%LeapButton"), &"spin": owner.get_node(^"%SpinButton"),
 }
 
@@ -57,10 +57,9 @@ func bind(player: Node) -> void:
 	player.enemy_target_changed.connect(func(health: Health) -> void: _enemy = health)
 	player.health.damaged.connect(func(_amount: float, _from: Vector3) -> void: _hurt = true)
 	player.gathered.connect(func(_item: ItemData, _quantity: int) -> void: _finish(&"gather"))
-	if player.has_signal(&"dodged"):
-		player.connect(&"dodged", func(_wait: float) -> void: _finish(&"dodge"))
-	else:
-		_done[&"dodge"] = true
+	GameEvents.happened.connect(func(what: StringName, _of: StringName) -> void:
+		if what == &"dodged":
+			_finish(&"flash"))
 	player.galdr.sung.connect(func(_song: GaldrData) -> void:
 		if player.galdr.said > 1:
 			_finish(&"shout"))
@@ -81,10 +80,11 @@ func bind(player: Node) -> void:
 func _restore(state: Dictionary) -> void:
 	_done.clear()
 	for id: String in state.get("done", []):
-		_done[StringName(id)] = true
+		if HINTS.has(StringName(id)):
+			_done[StringName(id)] = true
 	if state.is_empty() and SaveGame.has_progress():
 		for id: StringName in HINTS:
-			if id not in [&"dodge", &"leap", &"spin", &"shout"]:
+			if id not in [&"flash", &"leap", &"spin", &"shout"]:
 				_done[id] = true
 
 
@@ -131,7 +131,7 @@ func _wanted(id: StringName) -> bool:
 			return _enemy != null and not _enemy.harmless
 		&"attack":
 			return _enemy != null and _player.can_attack()
-		&"dodge":
+		&"flash":
 			return _hurt and _enemy != null
 		&"leap", &"spin":                 # il Giro quando ce n'è più d'uno
 			return _enemy != null and _player.moves.fits(_controls[id].move) and (id == &"leap" or Melee.around(_player, CROWD).size() > 1)
@@ -180,7 +180,7 @@ func _show_hint(id: StringName) -> void:
 	var place := Vector2(target.get_center().x - size.x / 2.0, above if above >= MARGIN else target.end.y + GAP)   # in alto: sotto il pulsante
 	if target.get_center().x > area.x * 0.75:   # fra i pulsanti di destra si allarga verso il centro: non copre quelli accanto
 		place.x = minf(place.x, target.end.x - size.x)
-		if id == &"dodge" and _controls[&"shout"].is_visible_in_tree():   # sopra la schivata c'è l'urlo: la riga gli sta accanto
+		if id == &"flash" and _controls[&"shout"].is_visible_in_tree():   # sopra la schivata c'è l'urlo: la riga gli sta accanto
 			place.x = _rect_of(&"shout").position.x - GAP - size.x
 	position = place.clamp(Vector2.ONE * MARGIN, area - size - Vector2.ONE * MARGIN)
 	queue_redraw()
