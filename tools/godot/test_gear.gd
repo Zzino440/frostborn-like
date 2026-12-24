@@ -74,6 +74,10 @@ func _data() -> void:
 		var defense: float = _player.stats.value(0)
 		_check(defense > before, "%s: difesa %.1f (prima %.1f)" % [outfit, defense, before])
 		before = defense
+	var numbers := func() -> Array: return [_player.power()] + StatModifier.Stat.values().map(func(stat: int) -> float: return _player.stats.value(stat))
+	var keeper: Array = numbers.call()
+	_wear("wolf", TIERS.runekeeper[1][-1])
+	_check(numbers.call() == keeper, "signore dei lupi: Forza e statistiche del custode, si sceglie a gusto")
 	var same := PackedStringArray()
 	var bare := PackedStringArray()
 	for dir in ["resources", "wear", "weapons", "tools"]:

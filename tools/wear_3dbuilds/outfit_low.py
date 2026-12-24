@@ -56,7 +56,7 @@ def shell(name,q):
     e,_=edges_of(f); s=seen(co,f,soup([one(q["from"]),"body",*q["under"]]),q.get("every",4))
     if q.get("both"):                                                       # metà specchiata sotto un capo storto: conta il lato dove si vede di più
         K=KDTree(len(co)); [K.insert(p,i) for i,p in enumerate(co)]; K.balance(); s=np.maximum(s,s[[K.find((-x,y,z))[1] for x,y,z in co]])
-    vis=(s[f].mean(1)>np.where(inside(co,f),getattr(O,"LINING",.25),.05)); size=np.linalg.norm(co[e[:,0]]-co[e[:,1]],axis=1).mean()
+    vis=(s[f].mean(1)>np.where(inside(co,f),q.get("lining",getattr(O,"LINING",.25)),.05)); size=np.linalg.norm(co[e[:,0]]-co[e[:,1]],axis=1).mean()
     t=co[f]; ar=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)/2
     for want in (True,False):                                               # via le isolette, tappati i buchini
         l=pieces_of(f,len(co),vis==want); w=np.bincount(l[l>=0],ar[l>=0],minlength=len(f)); vis[(l>=0)&(w[l.clip(0)]<(2e-4 if want else 4e-4))]=not want

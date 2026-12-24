@@ -10,7 +10,7 @@ enum Kind { SIMPLE, GUARDED, GOOD, SACK }
 
 const RESOURCES := "res://data/items/resources/res_%s.tres"
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
-const TIER_WEAR: Array[String] = ["", "hunter", "studded", "explorer", "runekeeper"]
+const TIER_WEAR := [[], ["hunter"], ["studded"], ["explorer"], ["runekeeper", "wolf"]]   ## outfit di ogni grado: due = si sceglie
 const WEAR := {                        ## pezzo → casella del corpo
 	"helmet": ItemData.Slot.HEAD, "bracers": ItemData.Slot.HANDS, "trousers": ItemData.Slot.LEGS, "boots": ItemData.Slot.FEET}
 const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i primi, di legno e pietra)
@@ -117,9 +117,9 @@ static func gear_of(tier: int, reach: Dictionary) -> Array[ItemData]:
 		var item: ItemData = load("res://data/items/%s.tres" % path)
 		if _open(item, reach):
 			out.append(item)
-	if tier > 0:
+	for outfit: String in TIER_WEAR[tier]:
 		for piece: String in WEAR:
-			var item: ItemData = load("res://data/items/wear/wear_%s_%s.tres" % [piece, TIER_WEAR[tier]])
+			var item: ItemData = load("res://data/items/wear/wear_%s_%s.tres" % [piece, outfit])
 			if item.power > reach.best.get(item.slot, 0) and not reach.made.has(item.id) and _open(item, reach):
 				out.append(item)
 	return out

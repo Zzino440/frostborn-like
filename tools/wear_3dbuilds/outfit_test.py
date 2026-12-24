@@ -4,7 +4,7 @@ import sys,os,importlib; sys.path.insert(0,os.path.dirname(os.path.abspath(__fil
 from posetest import *
 import posetest as Pt
 A=sys.argv[sys.argv.index("--")+1:]; O=importlib.import_module("outfit_"+A[0]); OUT=os.path.abspath(O.WORK)
-SHOW=A[1].split(",") if len(A)>1 else ["locomotion_idle01","locomotion_walk01","locomotion_run01","strike_mining","axe_chop","strike_attack1h04","strike_polearm03","dodge_roll","pickup_loot_right","sit_idle"]
+SHOW=A[1].split(",") if len(A)>1 else ["locomotion_run01","strike_mining","dodge_roll","sit_idle"]                    # i quattro che piegano di più: il corpo è consolidato, gli altri gesti solo per un dubbio
 def merged(parts,names):
     names=[n for n in names if n in parts]; k=np.cumsum([0]+[len(parts[n].co) for n in names]); return Part("+".join(names),np.concatenate([parts[n].co for n in names]),np.concatenate([parts[n].f+k[i] for i,n in enumerate(names)]),np.concatenate([parts[n].W for n in names]))
 bpy.ops.wm.open_mainfile(filepath=os.path.join(OUT,"work.blend"))

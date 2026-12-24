@@ -18,6 +18,6 @@ ExtResource("c1"): 6,
 ExtResource("c2"): 5
 })
 king = &"enemy_king_smith"
-opens = PackedStringArray("Pietra delle rune: armi e corazza del custode", "Un baule in più")
+opens = PackedStringArray("Pietra delle rune: armi e abiti epici", "Un baule in più")
 icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1")])
 chests = 1

@@ -8,8 +8,8 @@ def name(glb):
     """nome del materiale del pelo in un .glb, None se il capo non ne ha"""
     b=Path(glb).read_bytes(); return next((m["name"] for m in json.loads(b[20:20+struct.unpack("<I",b[12:16])[0]]).get("materials",[]) if m["name"].endswith("_fur")),None)
 def place(fur,out,root):
-    """materiale e atlante in `out` (prima dell'import); un materiale già lì resta com'è"""
-    png=out/(fur+"_color.png"); shutil.copyfile(ATLAS,png); res="res://"+out.relative_to(root).as_posix(); tres=out/(fur+".tres")
+    """materiale e atlante in `out` (prima dell'import); un materiale già lì resta com'è. L'atlante è quello del progetto, o quello dell'outfit se in art/wear_bases/fur/ c'è <outfit>_fur_color.png"""
+    png=out/(fur+"_color.png"); own=ATLAS.with_name(png.name); shutil.copyfile(own if own.exists() else ATLAS,png); res="res://"+out.relative_to(root).as_posix(); tres=out/(fur+".tres")
     if not tres.exists(): tres.write_text(f'''[gd_resource type="StandardMaterial3D" format=3]
 
 [ext_resource type="Texture2D" path="{res}/{png.name}" id="1"]
@@ -20,6 +20,7 @@ transparency = 2
 alpha_scissor_threshold = 0.4
 alpha_antialiasing_mode = 1
 cull_mode = 2
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.95, 0.9, 0.84, 1)
 albedo_texture = ExtResource("1")
 roughness = 0.95

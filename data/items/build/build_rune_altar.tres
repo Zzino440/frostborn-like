@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"build_rune_altar"
 display_name = "Pietra delle rune"
-description = "Da piazzare nella base (Costruzione → Arredi). Le rune scaldano il metallo: qui nascono le armi e la corazza del custode."
+description = "Da piazzare nella base (Costruzione → Arredi). Le rune scaldano il metallo: qui nascono le armi del custode e gli abiti epici."
 max_stack = 1
 sound = 2
 icon = ExtResource("2")

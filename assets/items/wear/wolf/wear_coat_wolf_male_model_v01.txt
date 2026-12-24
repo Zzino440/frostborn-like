@@ -1,0 +1,8 @@
+outfit epico «del signore dei lupi» (wolf), capo: giacca di cuoio nero sopra una tunica rosso scuro, mantello di pelo di lupo, spallacci a due lame, cinturone con la testa di lupo, seconda cintura con scarsella, pelle di lupo dietro, collana di denti
+origine: concept wear_outfit_wolf_concept_v01 (art/concept/items/wear/wolf/); forma in 3D Builds (https://claude.ai/artifact/Q6UGPi4ZT1tnC7fpEX2fNd) sulle sezioni della base hunter, nessun credito
+forma: tools/wear_3dbuilds/gen_wolf.py (build.sh <cartella> gen_wolf.py), pelo da pelt.py; sculture in art/wear_bases/hunter/wolf/sculpt/
+capo: bash tools/wear_3dbuilds/outfit.sh wolf (ricetta outfit_wolf.py, colore, ORM e normal da paint_wolf.py, nessuna texture generata)
+finitura: python tools/finish_wear.py <capo intero> wear_coat_wolf
+risultato: 6.900 triangoli, guida 5000 (+38%, quasi tutto pelo), texture 1024 (ORM 512), 2176 KB, pelo a ciuffi col materiale wolf_fur.tres, hides torso, upperarm, forearm, waist; WEAR ok, CHECK ok
+capo intero, prima del taglio: art/wear_bases/hunter/wolf/wear_coat_wolf.glb
+approvato dall'utente il 2026-12-24

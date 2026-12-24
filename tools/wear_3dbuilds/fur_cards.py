@@ -1,6 +1,7 @@
 """Pelliccia da gioco lungo un bordo: due frange sovrapposte con le ciocche dell'atlante (make_fur_atlas.py) e ciuffi staccati; col rotolo sotto dove il bordo si vede da dietro.
 
     m=fur_mesh(voce)               voce "fur" di low.json: line=[[punto, fuori, verso del pelo],…] in mm, closed, pair, L (lunghezza), roll (spessore), lift (alzata)
+    m=fur_mesh(voce con "cards")   superfici intere: una carta per ciocca (pelt.cards), tinta per vertice in "c"
     m=fur_mesh(voce,roll=True)     bordi col pelo in avanti (cappello attorno al viso): sotto le frange anche il rotolo
     o=fur_object("nome",m,mat)     in Blender: mesh in metri con UV, normali proprie e l'attributo "anchor" (punto del bordo da cui prendere i pesi)
 
@@ -32,8 +33,18 @@ class Out:
 def wave(rnd,n,closed,amp,ks=(1,2,3)):
     """scarti lisci lungo il bordo, più un po' di caso"""
     t=np.arange(n)/(n if closed else max(1,n-1)); return amp*(sum(rnd.uniform(.3,1)*np.sin(6.2832*(k*t+rnd.random())) for k in ks)*.45+rnd.uniform(-.55,.55,n))
+def scatter(K,seed=1):
+    """una carta per ciocca, piegata a metà lungo la superficie: gira un poco sul suo asse e di lato. La luce è quella della superficie, appena tonda: con le normali della carta ogni ciuffo sarebbe una scaglia. I pesi li prende riga per riga da dove sta: rigido con la radice, dove la pelle si stira ci affondava"""
+    rnd=np.random.default_rng(seed); o=Out(); C=[]
+    for q,n,x,w,t in K:
+        q,n,x=np.array(q),np.array(n),np.array(x); g,r=rnd.uniform(-.20,.20),rnd.uniform(-.30,.30); u=unit(n[0]); turn=lambda v:v*math.cos(g)+np.cross(u,v)*math.sin(g)+(v@u)[...,None]*u*(1-math.cos(g)); q=q[0]+turn(q-q[0]); x=turn(x)
+        w*=rnd.uniform(.86,1.16); y=n[1]; x=unit(x-y*(x@y)); s=x*math.cos(r)+y*math.sin(r); d=unit(q[2]-q[0]); V=np.stack([[p-s*w*k/2,p+s*w*k/2] for p,k in zip(q,(.88,1.,.95))]); NN=np.stack([[unit(a+d*b-s*.15),unit(a+d*b+s*.15)] for a,b in zip(n,(-.12,.0,.10))])
+        i=int(rnd.integers(CLUMPS)); x0,x1=(i+.02)/CLUMPS,(i+.98)/CLUMPS; x0,x1=(x1,x0) if rnd.random()<.5 else (x0,x1); y0,y1=BANDS["C"]; h=np.linalg.norm(q[1]-q[0]); h/=h+np.linalg.norm(q[2]-q[1]); vv=[1-(y0+2+k*(y1-y0-5))/TH for k in (0,h,1)]
+        o.grid(V,NN,q[:,None],np.array([[(x0,v),(x1,v)] for v in vv]),False); k=t*rnd.uniform(.90,1.10); C+=[k*.76]*2+[k]*2+[k*1.07]*2
+    return dict(o.done(),c=np.array(C))
 def fur_mesh(e,roll=False,size=1.35,seed=1,scale=.001):
     """size: quanto il pelo del gioco è più grande di quello scolpito (a misura 1 dalla camera di gioco è una riga)"""
+    if "cards" in e: return both(scatter(e["cards"],seed),e["pair"],scale)
     rnd=np.random.default_rng(seed); L,R,lift=e["L"]*size,e["roll"]*size,e["lift"]/.45; line=Line(e); o=Out(); n=max(4,round(line.len/STEP)); closed=line.closed; t=np.arange(n)*line.len/n if closed else np.linspace(0,line.len,n); P,N,D,T=line(t)
     end=np.ones(n)
     if not closed: end[[0,-1]]=.55                                            # ai capi aperti il pelo si abbassa
@@ -52,9 +63,12 @@ def fur_mesh(e,roll=False,size=1.35,seed=1,scale=.001):
             F0=unit(dd+nn*a*1.35); F1=unit(dd+nn*a*.55); side=lambda F:unit(np.cross(F,nn))*-1; turn=lambda F:F*math.cos(g)+tt*math.sin(g); F0,F1=unit(turn(F0)),unit(turn(F1)); S_=unit(np.cross(nn,F0)); S_=S_ if S_@tt>0 else -S_
             C=[root,root+F0*l*.5,root+F0*l*.5+F1*l*.5]; V=np.stack([[x-S_*w*k,x+S_*w*k] for x,k in zip(C,(.92,1.,.92))]); h=c["at"][1]; U=lambda k:unit(nn*(.95-.35*k)-dd*(.15+.75*k)); NN=np.stack([[unit(U(k)-tt*.22),unit(U(k)+tt*.22)] for k in (.8-h,.45-h*.5,.12)])
             i=int(rnd.integers(CLUMPS)); x0,x1=(i+.06)/CLUMPS,(i+.94)/CLUMPS; x0,x1=(x1,x0) if rnd.random()<.5 else (x0,x1); y0,y1=BANDS["C"]; vv=[1-(y0+2+k*(y1-y0-5))/TH for k in (0,.5,1)]; o.grid(V,NN,p,np.array([[(x0,y),(x1,y)] for y in vv]),False)
-    m=o.done(); m["v"]*=scale; m["a"]*=scale; fn=np.cross(m["v"][m["f"][:,2]]-m["v"][m["f"][:,0]],m["v"][m["f"][:,3]]-m["v"][m["f"][:,1]]); bad=(fn*m["n"][m["f"]].mean(1)).sum(1)<0; m["f"][bad]=m["f"][bad][:,::-1]; m["uv"][bad]=m["uv"][bad][:,::-1]   # le facce guardano fuori
-    if e["pair"]:                                                              # l'altro lato, a specchio
-        x=np.array([-1,1,1]); k=len(m["v"]); m=dict(v=np.r_[m["v"],m["v"]*x],f=np.r_[m["f"],m["f"][:,::-1]+k],uv=np.r_[m["uv"],m["uv"][:,::-1]],n=np.r_[m["n"],m["n"]*x],a=np.r_[m["a"],m["a"]*x])
+    return both(o.done(),e["pair"],scale)
+def both(m,pair,scale):
+    """in metri, facce in fuori, e l'altro lato a specchio"""
+    m["v"]*=scale; m["a"]*=scale; m.setdefault("c",np.ones(len(m["v"]))); fn=np.cross(m["v"][m["f"][:,2]]-m["v"][m["f"][:,0]],m["v"][m["f"][:,3]]-m["v"][m["f"][:,1]]); bad=(fn*m["n"][m["f"]].mean(1)).sum(1)<0; m["f"][bad]=m["f"][bad][:,::-1]; m["uv"][bad]=m["uv"][bad][:,::-1]   # le facce guardano fuori
+    if pair:                                                                   # l'altro lato, a specchio
+        x=np.array([-1,1,1]); k=len(m["v"]); m=dict(v=np.r_[m["v"],m["v"]*x],f=np.r_[m["f"],m["f"][:,::-1]+k],uv=np.r_[m["uv"],m["uv"][:,::-1]],n=np.r_[m["n"],m["n"]*x],a=np.r_[m["a"],m["a"]*x],c=np.r_[m["c"],m["c"]])
     return m
 def fur_material(color,normal=None,name="wear_fur",cutoff=.4):
     """due lati, ritaglio (alphaMode MASK) dal canale alfa dell'atlante"""
@@ -67,6 +81,7 @@ def fur_material(color,normal=None,name="wear_fur",cutoff=.4):
 def fur_object(name,m,mat):
     import bpy
     me=bpy.data.meshes.new(name); me.from_pydata(m["v"].tolist(),[],m["f"].tolist()); me.update(); me.materials.append(mat); u=me.uv_layers.new(name="UVMap"); lo=np.empty(len(me.loops),np.int32); me.loops.foreach_get("vertex_index",lo); assert (lo==m["f"].ravel()).all(); u.data.foreach_set("uv",m["uv"].ravel()); me.attributes.new("anchor","FLOAT_VECTOR","POINT").data.foreach_set("vector",m["a"].ravel()); me.shade_smooth(); me.normals_split_custom_set_from_vertices(m["n"].tolist())
+    if (m["c"]!=1).any(): me.color_attributes.new("Color","FLOAT_COLOR","POINT").data.foreach_set("color",np.c_[np.repeat(m["c"][:,None],3,1),m["c"]*0+1].astype(np.float32).ravel())
     o=bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(o); return o
 if __name__=="__main__":
     import json,sys

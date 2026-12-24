@@ -100,13 +100,14 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 | 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / 15% | 6,2 min | 2,1 min |
 | 2 battitore | + lingotti, chiodi, cuoio | spada di ferro, ascia da guerra | fucina | 8–11 | 40 | 12 / 22% | 16,2 min | 9,7–11,2 min |
 | 3 esploratore, armi del guardiano | + rame, pelliccia d'orso, argento | lancia, spada, ascia | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
-| 4 custode delle rune | + acciaio, schegge runiche, argento | lancia, spada, ascia | pietra delle rune; stivali e bracciali all'incudine | 19–24 | 80 | 20 / 37% | 110 min | 43–74 min |
+| 4 custode delle rune o signore dei lupi, armi del custode | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo) | lancia, spada, ascia | pietra delle rune; stivali e bracciali all'incudine | 19–24 | 80 | 20 / 37% | 110 min | 43–74 min |
 
 - **Vestiti del grado 3** (scelta dell'utente del 2026-12-23): dell'esploratore (`explorer`) al posto del guardiano, con gli stessi costi, livelli, difesa e Forza. Armi e zaino restano del guardiano; i capi `warden` li portano solo predoni, guardie dei tumuli e tre abitanti, chi gioca non li trova più.
+- **Due vestiti del grado 4** (scelta dell'utente del 2026-12-24: «accanto al custode», livelli, costi e difesa uguali): il signore dei lupi (`wolf`) sta accanto al custode, stessi livelli, stazioni, difesa, Forza e segni. È una scelta d'aspetto, non di forza. Nei capi col pelo le pelli di lupo prendono il posto di una scheggia runica (cappuccio, guanti, stivali) o della pelliccia d'orso (giacca); le braghe costano uguale. Lavoro attivo 109,9 min contro 110,0. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia; armi e zaino epici restano solo del custode. Un terzo epico si aggiunge a `TIER_WEAR` (`chest_loot.gd`) e ai traguardi di `balance_report.gd`.
 - **Forza**: la somma di `ItemData.power` di vestiti e arma è la stessa con ogni arma del grado (elmo 2/4/6/8, giaco 5/9/13/17, bracciali 2/4/6/8, braghe 3/5/7/9, stivali 2/4/6/8; armi 6/14/22/30, lancia di legno 3); a questa si aggiunge il livello di Fama. È il numero da confrontare con la Forza consigliata di una zona.
 - **Costo**: ogni grado costa ~2,6 volte il precedente (regola 2) e chiede un materiale dell'anello nuovo. Il grado si finisce dentro il suo anello: nessun livello di Fama tiene chiuso un pezzo quando i materiali ci sono già tutti da un pezzo.
-- **Il grado comincia alla stazione di prima** (2026-12-22): stivali e guanti dell'esploratore si fanno alla fucina, stivali e bracciali del custode all'incudine. Col primo rame e la prima pelliccia d'orso ci si veste nella stessa sessione, prima della stazione nuova; costi, livelli e Forza sono quelli di prima. (Prima i cinque capi del guardiano aspettavano l'incudine e uscivano tutti insieme: nella partita del giocatore automatico, in mezzo minuto.)
-- **Un segno per grado**, oltre ai numeri: stivali da cacciatore +3% di passo, bracciali del battitore −10% di consumo, giacca dell'esploratore +15 vita, giaco del custode +25 vita, elmo del custode urli e mosse un po' più pronti.
+- **Il grado comincia alla stazione di prima** (2026-12-22): stivali e guanti dell'esploratore si fanno alla fucina, stivali e bracciali del grado 4 all'incudine. Col primo rame e la prima pelliccia d'orso ci si veste nella stessa sessione, prima della stazione nuova; costi, livelli e Forza sono quelli di prima. (Prima i cinque capi del guardiano aspettavano l'incudine e uscivano tutti insieme: nella partita del giocatore automatico, in mezzo minuto.)
+- **Un segno per grado**, oltre ai numeri: stivali da cacciatore +3% di passo, bracciali del battitore −10% di consumo, giacca dell'esploratore +15 vita, giaco del custode o giacca del lupo +25 vita, elmo del custode o cappuccio del lupo urli e mosse un po' più pronti.
 - Lingotto di rame 2 minerale + 1 legna (5 min 15); acciaio 1 lingotto di ferro + 2 cristalli di gelo, che nella fucina vanno al posto della legna (10 min); asse dura 2 legni duri (1 min 12).
 
 ### Armi
@@ -150,10 +151,10 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 | 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada del guardiano, giacca dell'esploratore |
 | 4 | fucina, lingotti, braghe da cacciatore | 17 | ascia del guardiano |
 | 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio |
-| 6 | zaino, conceria, cuoio, strisce | 19 | stivali e bracciali del custode |
-| 7 | piccone di ferro | 20 | zaino, lancia e braghe del custode |
-| 8 | accetta di ferro, stivali e bracciali del battitore | 21 | elmo del custode |
-| 9 | spada di ferro, cappuccio del battitore | 22 | giaco del custode |
+| 6 | zaino, conceria, cuoio, strisce | 19 | stivali e bracciali del custode, stivali e guanti del lupo |
+| 7 | piccone di ferro | 20 | zaino, lancia e braghe del custode, braghe del lupo |
+| 8 | accetta di ferro, stivali e bracciali del battitore | 21 | elmo del custode, cappuccio del lupo |
+| 9 | spada di ferro, cappuccio del battitore | 22 | giaco del custode, giacca del lupo |
 | 10 | zaino di cuoio, ascia da guerra, braghe del battitore | 23 | spada del custode |
 | 11 | asse dura, corpetto del battitore | 24 | ascia del custode |
 | 12 | telaio, tessuto, lingotto di rame | 25 | (runa) |

@@ -105,15 +105,15 @@ class Rare(Worn):
         """quanto un punto sta in un incavo"""
         return np.clip(.9 * np.clip(self.deep[i], 0, 1) + 1.1 * (1 - self.ao[i]).clip(0, 1) - .12, 0, 1)
 
-    def gold(self, m, bright=1.):
-        """oro vecchio: patina scura negli incavi, spigoli lucidi, colpetti e graffi"""
+    def gold(self, m, bright=1., tint="gold"):
+        """oro vecchio, o un altro metallo (tint, tint_lo, tint_hi): patina scura negli incavi, spigoli lucidi, colpetti e graffi"""
         i = np.nonzero(m > .004)[0]
         p, low = self.p[i], self.low_(i)
         big, dents = fbm(p, 14, 3, 160), noise(p, 4.6, 161)
         scratch = step(np.abs(noise(p * np.array((1, .25, 1), np.float32), 3.4, 162)), .05, 0) * step(noise(p, 11, 163), 0, .4)
-        c = C["gold"] * (bright * (1 + .16 * big + .07 * dents))[:, None]
-        c = mix(c, C["gold_lo"], .88 * step(low, .12, .75))
-        c = mix(c, C["gold_hi"], np.clip(.75 * np.clip(self.edge[i], 0, 1) + .30 * scratch, 0, 1))
+        c = C[tint] * (bright * (1 + .16 * big + .07 * dents))[:, None]
+        c = mix(c, C[tint + "_lo"], .88 * step(low, .12, .75))
+        c = mix(c, C[tint + "_hi"], np.clip(.75 * np.clip(self.edge[i], 0, 1) + .30 * scratch, 0, 1))
         self.put(i, m[i], c, .42 + .10 * big + .28 * low, .10 * dents - .08 * scratch)
         self.metal[i] += (.78 - .40 * low - self.metal[i]) * m[i]
 
