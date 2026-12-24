@@ -69,6 +69,8 @@ func _check_every_enemy() -> void:
 		_put(enemy, _spot)
 		await _frames(3)
 		var from := enemy.global_position + Vector3(3.0, 0.0, 0.0)
+		for turns: String in ["_next", "_choir"]:   # le voci di quelli prima farebbero tacere questo
+			load(FOLDER + "enemy_voice.gd").get(turns).clear()
 		enemy.health.damage(1.0, from)
 		_check(enemy._model.find_children("*", "MeshInstance3D", true, false).any(func(m: MeshInstance3D) -> bool: return m.material_overlay == enemy._overlay)
 				and is_equal_approx(enemy._overlay.albedo_color.a, 0.45), "%s: lampo acceso" % id)

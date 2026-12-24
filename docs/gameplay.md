@@ -137,6 +137,13 @@ Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, ara
 
 **Chi tiene la distanza** (arciere) indietreggia al massimo 1,6 s, poi si pianta e tira per 4 s anche col giocatore addosso (`Enemy.FLEE_FOR`, `STAND_FOR`): prima correva via per sempre e non lo si prendeva mai.
 
+**Le voci dei nemici** (2026-12-24, l'utente: si accavallano, «soprattutto i draugr»; da sentire con F5). Causa: ogni verso partiva per conto suo. Un branco che ti vede erano tre avvisi da 2 s insieme, ogni colpo un lamento per ognuno che prendevi (0,6–1,1 s, più lungo del tempo fra due colpi), sotto i due pugni del draugr che da soli durano 2,2 s, e chi moriva continuava anche il ringhio. Ora passa tutto da `EnemyVoice` (`game/world/enemies/enemy_voice.gd`):
+- **una gola per nemico**: un verso alla volta; il più importante copre gli altri (fermo < avviso < lamento < attacco < morte < re), e il ringhio di un attacco non si interrompe prima dell'ultimo impatto, perché è lui che dice quando schivare. Fermato (Balzo, colpo pesante, Boato) o morto, il ringhio si spegne;
+- **due voci in tutto lo scontro**: lamenti e avvisi oltre la seconda tacciono; attacchi, morti e re si sentono sempre, il secondo che attacca insieme 7 dB sotto;
+- **pause**: un avviso ogni 1,6 s, un lamento ogni 0,9 s chiunque sia, lo stesso nemico ogni 1,6 s. Il colpo d'oro li fa lamentare sempre;
+- **il colpo si sente comunque**: chi non si lamenta suona il colpo che entra (`heavy_hit` più chiaro e 9 dB sotto), uno per fendente quanti che ne prenda.
+I versi da fermo hanno già il loro turno in tutta la mappa ([world.md](world.md) → suoni d'ambiente). Prova: `test_voices.gd` → `VOICES ok`.
+
 **Per aggiungerne uno**: `.tres` con vita, mosse e bottino; scena che eredita da quella più vicina (`draugr.tscn`, `raider.tscn`, `wolf.tscn`, `lord.tscn`); il nome in `tools/godot/test_enemies.gd`. Le mosse si provano con `test_moves.gd`, il sigillo con `test_seal_bearer.gd`.
 
 ## Da decidere

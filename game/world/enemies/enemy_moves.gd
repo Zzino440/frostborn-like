@@ -148,7 +148,7 @@ func start(move: EnemyMoveData) -> void:
 	if move.shape in [EnemyMoveData.Shape.CHARGE, EnemyMoveData.Shape.STEP]:
 		_open_until += move.reach / move.speed
 	if move.sound:
-		_me.voice(move.sound)
+		_me.growl(move.sound, _open_until - move.recover)
 
 
 ## Un passo della mossa in corso; falso = finita.

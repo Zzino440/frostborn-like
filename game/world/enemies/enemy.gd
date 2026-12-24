@@ -54,6 +54,7 @@ const DEAD_DROP := 0.1                  ## la clip di morte (Meshy) lascia il fi
 const MAP_CLOSED := preload("res://data/map_icons/map_icon_corpse.tres")
 const MAP_OPENED := preload("res://data/map_icons/map_icon_corpse_opened.tres")
 const ARROW := preload("res://game/systems/combat/projectile.gd")
+const BLOW := preload("res://game/systems/combat/sounds/heavy_hit.tres")   ## colpito senza lamento: solo il colpo
 const EDGE_PROBE := 0.5                ## quanto avanti prova la strada seguendo un bordo (m)
 const EDGE_RADIUS := 0.5               ## raggio con cui piega verso il bordo quando lo perde: gira gli spigoli (m)
 const EDGE_MAX := 20.0                 ## metri lungo un bordo, poi riparte dritto e al prossimo urto prova dall'altro lato
@@ -114,6 +115,7 @@ const FURROW_EVERY := 0.28               ## metri fra un pezzo e l'altro del sol
 const BIG_GIRTH := 0.6                   ## corpo più largo di così (m): orme da orso
 
 static var _striking: Dictionary[int, bool] = {}   ## chi sta colpendo il PG (id dell'istanza)
+static var _blow_from := 0                         ## tick da cui si può sentire un altro colpo senza voce
 
 var state := State.IDLE
 var home := Vector3.ZERO               ## punto di partenza (dal salvataggio: la chiave del nemico)
@@ -165,6 +167,7 @@ var _push := Vector3.ZERO              ## spinta che si spegne (`push`)
 var _haste_left := 0.0                 ## secondi in cui va più svelto (`rally`)
 var _haste := 1.0
 var _moves: EnemyMoves                 ## null = solo il morso di EnemyData.attack
+var _voice := EnemyVoice.new(self)
 var _fled := 0.0                       ## da quanto indietreggia (s); sotto zero = piantato, finché non torna a zero
 var _fleeing := false                  ## chi tiene la distanza sta scappando dal PG troppo vicino
 var _aura: TargetRing                  ## cerchio di freddo (EnemyData.aura_radius)
@@ -341,7 +344,7 @@ func _set_state(value: State) -> void:
 	if _goal and value in [State.RETURN, State.IDLE]:
 		value = State.MARCH                # chi marcia non ha una casa a cui tornare
 	if value == State.CHASE and state in [State.IDLE, State.RETURN, State.WANDER]:
-		_say(data.alert_sound)          # ti ha visto: ringhia e parte
+		_voice.cry(EnemyVoice.ROAR if data.rank >= EnemyData.Rank.NAMED else EnemyVoice.ALERT, data.alert_sound, data.voice_pitch)   # ti ha visto: ringhia e parte
 		_begin_fight()
 	elif value == State.RETURN:
 		if _moves:
@@ -435,7 +438,7 @@ func _blow(what: Node3D) -> void:
 	else:
 		_anim.play(ATTACK_CLIP, 0.1)
 	_anim.queue(clip_idle)
-	_play(move.sound if move else data.attack_sound, self)
+	growl(move.sound if move else data.attack_sound, lead)
 	await get_tree().create_timer(lead, false).timeout
 	if not state in [State.MARCH, State.CHASE] or _held > 0.0 or not is_inside_tree() or not is_instance_valid(what):
 		return
@@ -475,7 +478,7 @@ func _bite() -> void:
 	_anim.speed_scale = 1.0
 	_restart(ATTACK_CLIP, 0.1)
 	_anim.queue(clip_idle)
-	_play(data.attack_sound, self)          # ringhio + schiocco, già a tempo con l'impatto
+	growl(data.attack_sound, data.windup if data.more_impacts.is_empty() else data.more_impacts[-1])   # ringhio + schiocco, già a tempo con l'impatto
 	_bite_time = 0.0
 	_impacts.assign([data.windup] + Array(data.more_impacts))
 	_step_left = data.attack.lunge
@@ -493,7 +496,7 @@ func _biting(distance: float, delta: float) -> bool:
 		if data.ranged:
 			ARROW.shoot(data.projectile, self, _player.global_position, data.attack, _player, might)
 		elif strike_prey(data.attack):
-			_play(data.bite_hit_sound, _player)   # carne: solo se il colpo prende
+			sound(data.bite_hit_sound, _player)   # carne: solo se il colpo prende
 		return true
 	var after := _bite_time - (data.windup if data.more_impacts.is_empty() else data.more_impacts[-1])
 	if after < FOLLOW_AFTER or (_anim.current_animation.ends_with("attack") and distance <= _bite_range() + BESIDE):
@@ -691,7 +694,7 @@ func _pause_after(move: EnemyMoveData) -> float:
 
 ## Il re passa di fase: verso, un attimo fermo, poi la mossa nuova (EnemyMoves.choose).
 func _on_phase(_phase: int) -> void:
-	_play(data.phase_sound, self)
+	_voice.cry(EnemyVoice.ROAR, data.phase_sound)
 	if state == State.ATTACK and _moves.current:
 		return                             # finisce la mossa annunciata, poi cambia ritmo
 	_cooldown = minf(_cooldown, 0.4)
@@ -746,7 +749,12 @@ func speed_up_gesture() -> void:
 
 
 func voice(stream: AudioStream) -> void:
-	_play(stream, self)
+	sound(stream, self)
+
+
+## Il verso di un attacco che parte, l'ultimo colpo fra `lands` secondi. Lo zittisce chi lo ferma.
+func growl(stream: AudioStream, lands: float) -> void:
+	_voice.cry(EnemyVoice.ATTACK, stream, 1.0, lands)
 
 
 func prey() -> Node3D:
@@ -885,10 +893,9 @@ func _idle_call(delta: float) -> void:
 	var ambient := get_tree().get_first_node_in_group(AmbiencePlayer.GROUP) as AmbiencePlayer
 	if ambient and not ambient.take_call():
 		return
-	if _anim.has_animation(clip_idle_call):
+	if _voice.cry(EnemyVoice.IDLE, data.idle_sound, data.voice_pitch) and _anim.has_animation(clip_idle_call):
 		_anim.play(clip_idle_call, 0.3)
 		_anim.queue(clip_idle)
-	_say(data.idle_sound)
 
 
 ## Il morso parte da qui: la portata del colpo meno un margine, così il muso arriva davvero.
@@ -1120,9 +1127,9 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 	var stopped := data.guard > 0.0 and health.damage_reduction > 0.0
 	if health.is_alive():
 		if stopped:
-			_play(data.guard_sound, self)
-		else:
-			_say(data.hit_sound)           # da morto suona `death_sound` (_on_died)
+			sound(data.guard_sound, self)
+		elif not _voice.cry(EnemyVoice.HURT, data.hit_sound, data.voice_pitch) and not DamageNumber.strong:   # da morto suona `death_sound` (_on_died)
+			_blow_only()                   # il colpo d'oro ha già il suo, dal PG
 	_spawn_hit_fx(from)
 	_recoil_from(from)
 	asleep = false
@@ -1154,6 +1161,8 @@ func hold(seconds: float) -> void:
 	if state == State.DEAD:
 		return
 	_held = maxf(_held, seconds)
+	if _voice.attacking():
+		_voice.cut()                       # il colpo che annunciava non arriva più
 	velocity = Vector3.ZERO
 	_anim.speed_scale = 0.0
 	if data.guard > 0.0:
@@ -1213,26 +1222,28 @@ func _spawn_hit_fx(from: Vector3) -> void:
 
 
 ## Player usa e getta nel genitore, come il manichino: il suono finisce anche se il nemico sparisce.
-## `at` = nodo dove suona (il nemico, o il PG per la carne del morso).
-func _play(stream: AudioStream, at: Node3D, pitch := 1.0) -> void:
+## `at` = nodo dove suona (il nemico, o il PG per la carne del morso). La sua voce passa da EnemyVoice.
+func sound(stream: AudioStream, at: Node3D, pitch := 1.0, volume_db := 0.0) -> AudioStreamPlayer3D:
 	if stream == null or at == null:
-		return
+		return null
 	var p := AudioStreamPlayer3D.new()
 	p.stream = stream
 	p.bus = &"SFX"
-	p.volume_db = hit_volume_db
+	p.volume_db = hit_volume_db + volume_db
 	p.pitch_scale = pitch
 	p.unit_size = 6.0                      # la camera di gioco sta a ~14 m
 	p.finished.connect(p.queue_free)
 	get_parent().add_child(p)
 	p.global_position = at.global_position + Vector3.UP * 0.6
 	p.play()
+	return p
 
 
-## La sua voce (avviso, lamento, morte, verso da fermo) all'altezza di `EnemyData.voice_pitch`. I suoni dei colpi mai: sono
-## montati a tempo col caricamento del gesto.
-func _say(stream: AudioStream) -> void:
-	_play(stream, self, data.voice_pitch)
+## Preso ma senza voce: il colpo che entra, più leggero di quello d'oro. Uno solo per fendente, quanti che ne prenda.
+func _blow_only() -> void:
+	if Engine.get_physics_frames() >= _blow_from:
+		_blow_from = Engine.get_physics_frames() + 4
+		sound(BLOW, self, 1.22, -9.0)
 
 
 func _on_died() -> void:
@@ -1246,7 +1257,7 @@ func _on_died() -> void:
 	_end_fight(true)
 	_anim.speed_scale = 1.0
 	_anim.play(clip_dead, 0.15)
-	_say(data.death_sound)                  # guaito, caduta a 0,68 s, lamento
+	_voice.cry(EnemyVoice.DEATH, data.death_sound, data.voice_pitch)   # guaito, caduta a 0,68 s, lamento
 	if data.rank == EnemyData.Rank.COMMON and is_instance_valid(health.attacker) and health.attacker.is_in_group(&"player"):
 		Melee.hitstop(get_tree(), KILL_STOP)   # forti e re hanno già il loro rallentatore (Player)
 	var away := _flat(global_position - health.attacker.global_position) if is_instance_valid(health.attacker) else -_flat(global_basis.z)
@@ -1280,7 +1291,7 @@ func _burst(move: EnemyMoveData) -> void:
 		at.add_child(fx)
 		fx.global_position = spot
 		if is_instance_valid(self) and is_inside_tree():
-			_play(move.impact_sound, self)
+			sound(move.impact_sound, self)
 		if is_instance_valid(near) and warning.covers(near.global_position):
 			Health.of(near).damage(damage, spot)
 			EnemyMoves.chill(near, move.slow, move.slow_time))
