@@ -96,7 +96,7 @@ Tempi misurati a 60 fotogrammi; «un colpo ogni» è la media della catena, senz
 
 ## Schivata
 
-- Pulsante tondo a sinistra di Attacco, **Maiusc** su PC. Rotola di 3,3 m in mezzo secondo verso il joystick; a joystick fermo si allontana dal bersaglio agganciato, senza bersaglio va dove guarda.
+- Pulsante tondo a sinistra di Attacco, **Alt** su PC (fino al 2026-12-24 Maiusc, che ora fa correre). Rotola di 3,3 m in mezzo secondo verso il joystick; a joystick fermo si allontana dal bersaglio agganciato, senza bersaglio va dove guarda.
 - **0,35 s senza danni** dall'inizio, torna in 1,2 s (Ehwaz: 0,8). Muri e massi la fermano.
 - Interrompe un colpo d'arma o d'attrezzo prima dell'impatto, un urlo, un boccone. La raccolta da terra solo dopo la presa.
 - **Comandi che tornano subito** (2026-12-22, da provare): finito lo spostamento (0,5 s), se il joystick è mosso o Attacco è premuto la coda della capriola si lascia; altrimenti la clip finisce (~0,65 s).

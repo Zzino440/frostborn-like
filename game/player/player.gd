@@ -1,6 +1,6 @@
 extends CharacterBody3D
 ## Personaggio giocante: si muove sul piano rispetto alla camera e si gira verso la direzione di marcia.
-## Input: azioni move_left/right/up/down (WASD/frecce su PC, VirtualJoystick su touch).
+## Input: azioni move_left/right/up/down (WASD/frecce su PC, VirtualJoystick su touch). Da tastiera si cammina, con Maiusc tenuto si corre.
 
 @export var speed := 3.2               ## metri al secondo: uguale a BodyProfile.jog_speed, così a velocità piena si vede la corsa pura e il piede non scivola
 @export var acceleration := 30.0
@@ -60,6 +60,7 @@ const SALVE_SOUND := preload("res://game/ui/sounds/inv_cloth_place.tres")
 const HEAVY_SOUND := preload("res://game/systems/combat/sounds/heavy_hit.tres")
 const FINISHER_RUNE := preload("res://assets/ui/runes/rune_tiwaz.svg")   ## sotto il terzo colpo della catena
 const GOLD := Color(1.0, 0.76, 0.34)   ## le mosse: runa, polvere, anello di chi è stordito
+const MOVE_KEYS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
 const WALKING_PACE := 0.6              ## frazione del passo mentre grida o mangia: il gesto muove solo busto e braccia
 const RECOVER := 0.12                  ## secondi dall'impatto di un gesto fatto camminando a quando si torna liberi
 const WEAR_WARNING := 0.2              ## sotto questa quota attrezzi e armi avvisano che stanno per rompersi (docs/balance.md)
@@ -821,6 +822,11 @@ func _show_gold(weapon: ItemData, body: Node3D, ahead: Vector3) -> void:
 
 func _move_input() -> bool:
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down").length_squared() > 0.01
+
+
+## Tastiera senza Maiusc: si cammina. Il joystick del telefono non passa di qui, lì il passo lo dà quanto lo si spinge.
+func _strolling() -> bool:
+	return not Input.is_key_pressed(KEY_SHIFT) and MOVE_KEYS.any(Input.is_physical_key_pressed)
 
 
 ## Attrezzo dello zaino (o in mano) per il nodo: della famiglia di `node.tool` e di livello almeno `node.tier`.
@@ -1720,6 +1726,8 @@ func _physics_process(delta: float) -> void:
 	var follow := _follow_target(delta) if _aim else Vector3.ZERO
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var dir := Vector3(input.x, 0.0, input.y)
+	if not _walking and _strolling():
+		dir *= model.body.walk_speed / speed
 	var stuck: bool = model.is_striking() or _busy
 	if ((model.is_striking() or _busy) and not _walking) or dead or frozen:
 		dir = Vector3.ZERO

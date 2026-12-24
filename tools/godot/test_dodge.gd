@@ -41,6 +41,7 @@ func _run() -> void:
 	await _against_a_bite()
 	await _control_back()
 	await _remembered()
+	await _walk_and_run()
 	await _button()
 	print("DODGE ok" if _fails == 0 else "DODGE %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
@@ -315,18 +316,54 @@ func _button() -> void:
 	_check(times[0] == 1, "toccato: rotola")
 	await _frames(90)
 	var key := InputEventKey.new()
-	key.keycode = KEY_SHIFT
+	key.keycode = KEY_ALT
 	key.pressed = true
 	Input.parse_input_event(key)
 	await _frames(3)
-	_check(times[0] == 2, "Maiusc: rotola")
+	_check(times[0] == 2, "Alt: rotola")
 	await _frames(60)
-	_player.dodge()                    # troppo presto dopo Maiusc: resta in attesa, e intanto muore
+	_player.dodge()                    # troppo presto dopo Alt: resta in attesa, e intanto muore
 	_player.health.damage(10000.0)
 	var before: int = times[0]
 	_player.dodge()
 	await _frames(20)
 	_check(times[0] == before, "da morto no, nemmeno quella in attesa")
+
+
+## Da tastiera si cammina, con Maiusc tenuto si corre (e non si rotola); il joystick spinto a fondo corre da solo.
+func _walk_and_run() -> void:
+	_to_start()
+	await _frames(90)
+	var rolls := [0]
+	_player.dodged.connect(func(_wait: float) -> void: rolls[0] += 1)
+	_key(KEY_D, true)
+	await _frames(30)
+	_check(absf(_pace() - _player.model.body.walk_speed) < 0.1, "tasto di direzione: cammina (%.2f m/s)" % _pace())
+	_key(KEY_SHIFT, true)
+	await _frames(20)
+	_check(absf(_pace() - _player.speed) < 0.1, "con Maiusc tenuto: corre (%.2f m/s)" % _pace())
+	_key(KEY_SHIFT, false)
+	await _frames(20)
+	_check(absf(_pace() - _player.model.body.walk_speed) < 0.1, "lasciato Maiusc: di nuovo al passo (%.2f m/s)" % _pace())
+	_key(KEY_D, false)
+	await _frames(20)
+	Input.action_press(&"move_left")
+	await _frames(30)
+	_check(absf(_pace() - _player.speed) < 0.1, "joystick a fondo: corre (%.2f m/s)" % _pace())
+	Input.action_release(&"move_left")
+	_check(rolls[0] == 0, "Maiusc non rotola più")
+
+
+func _pace() -> float:
+	return Vector2(_player.velocity.x, _player.velocity.z).length()
+
+
+func _key(code: Key, down: bool) -> void:
+	var key := InputEventKey.new()
+	key.keycode = code
+	key.physical_keycode = code
+	key.pressed = down
+	Input.parse_input_event(key)
 
 
 func _dummy(offset: Vector3) -> Node3D:

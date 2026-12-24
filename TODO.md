@@ -2,6 +2,8 @@
 
 Idee e lavori rimandati. Lo stato del lavoro corrente sta in `CLAUDE.md` → "Stato del lavoro".
 
+**Difetti del gioco**: lista dell'utente su Notion, https://app.notion.com/p/Difetti-gioco-44028f36105d80a68085dd7311ac7c09. Si legge prima di lavorare su un difetto; quando un punto è risolto si spunta lì, con una riga su cosa si è scelto (regola dell'utente, 2026-12-24).
+
 ## Aggancio del gioco: farsi un nome (dal 2026-12-22) — leggere prima di parlare di direzione, mercato o progressione
 
 Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «niente grind, niente pay-to-win» (sessione con l'utente del 2026-12-18). Serviva anche un aggancio in positivo. Il 2026-12-18 era stato scelto «l'inverno che avanza»; il 2026-12-22 l'utente ha corretto: «è importante soprattutto **la progressione in sé**, non la cosa dell'inverno». Quindi:
