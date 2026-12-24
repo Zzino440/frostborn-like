@@ -444,7 +444,7 @@ Gradini, costi e re stanno in `docs/progression.md` → «Il focolare»; qui com
 
 ### Riposato e comodità
 
-- Tre secondi entro 4 m dal focolare acceso, o seduti sul ceppo entro 8 m, danno **Riposato**: +10% Fama e +50% di vita da cibo e cure.
+- Tre secondi entro 4 m dal focolare acceso, o seduti sul ceppo entro 8 m, danno **Riposato**: +10% Fama e +50% di vita da cibo e cure, e di più ai gradini 3, 5, 6 e 7 del focolare (`docs/progression.md` → «Il focolare»).
 - Dura 8 minuti più uno per punto di comodità, fino a 20. La comodità è la somma di `BuildPieceData.comfort` dei pezzi **diversi** nel recinto: due tavoli contano uno. Il pannello propone i prossimi tre pezzi.
 - Riposato e l'effetto di un piatto **restano chiudendo il gioco** (parte `effects` del salvataggio, `PlayerStats.state/restore`): conta solo il tempo giocato. Gli effetti sotto il minuto, come gli urli, no.
 

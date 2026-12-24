@@ -10,3 +10,4 @@ extends Resource
 @export var opens: PackedStringArray = []     ## cosa apre, una riga l'una, come si legge nel pannello
 @export var icons: Array[Texture2D] = []      ## un'icona per riga di `opens`
 @export var chests := 0                       ## bauli in più nella base da questo gradino
+@export var rest: Array[StatModifier] = []    ## cosa aggiunge a «Riposato» da questo gradino in su

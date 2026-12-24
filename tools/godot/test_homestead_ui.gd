@@ -233,14 +233,11 @@ func _storehouse() -> void:
 
 
 func _hearth() -> void:
-	var step: Resource = root.get_node("Hearth").data(5)
-	var opens: PackedStringArray = step.opens
-	step.opens = opens + PackedStringArray(["Una riga in più", "E un'altra un po' più lunga"])
 	var panel: Control = _hud.open_panel(&"HearthPanel")
-	panel._pick(5)
-	await _frames(3)
-	_check(panel.find_child("Opens", true, false).columns == 2 and _inside(panel) and panel.get_node(^"%Body").get_global_rect().end.x <= 1280.0 - 104.0 - 24.0, "«Cosa apre» con %d righe: due colonne, tutto nello schermo" % step.opens.size())
-	step.opens = opens
+	for level in range(1, 8):
+		panel._pick(level)
+		await _frames(3)
+		_check(_inside(panel) and panel.get_node(^"%Body").get_global_rect().end.x <= 1280.0 - 104.0 - 24.0, "gradino %d: tutto nello schermo" % level)
 	panel._show_tab(true)
 	await _frames(3)
 	_check(panel.get_node(^"%Body").get_child_count() == 5 and _inside(panel), "«La casa»: cinque posti")

@@ -9,6 +9,12 @@
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i1"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_woodshed_icon_v01.png" id="h0"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_garden_icon_v01.png" id="h1"]
+[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="rest0"]
+script = ExtResource("stat")
+stat = 8
+value = 0.2
 
 [resource]
 script = ExtResource("1")
@@ -20,6 +26,7 @@ ExtResource("c1"): 4,
 ExtResource("c2"): 3
 })
 king = &"enemy_king_hunter"
-opens = PackedStringArray("Incudine: armi rare e abiti dell'esploratore", "Un baule in più", "Tettoia: più posto per la legna", "Un secondo orto")
+opens = PackedStringArray("Incudine: armi e abiti rari", "Un baule in più", "Tettoia: più posto per la legna", "Un secondo orto")
 icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1"), ExtResource("h0"), ExtResource("h1")])
 chests = 1
+rest = Array[ExtResource("stat")]([SubResource("rest0")])

@@ -3,8 +3,8 @@ extends Node
 ## gradino alla volta. Ogni gradino apre una stazione, un servizio o un baule in più: `BuildPieceData.unlock_tier` è il
 ## livello che serve per costruire un pezzo. Costi e testi in data/hearth/ (HearthLevelData); si paga con quello che c'è nello
 ## zaino e nei bauli della base (`pay_and_raise`).
-## Accanto al fuoco acceso ci si riposa (`rest`): «Riposato» dà Fama e vita per il viaggio dopo, e dura di più in una casa
-## comoda (`comfort`: BuildPieceData.comfort dei pezzi diversi nel recinto).
+## Accanto al fuoco acceso ci si riposa (`rest`): «Riposato» dà Fama e cure per il viaggio dopo, di più a certi gradini
+## (`HearthLevelData.rest`), e dura di più in una casa comoda (`comfort`: BuildPieceData.comfort dei pezzi diversi nel recinto).
 
 signal changed
 signal raised(level: int)      ## salito di un gradino (1 = acceso la prima volta: fine del risveglio)
@@ -17,8 +17,6 @@ const ANNOUNCE_AFTER := 1.5    ## dalla fiammata alla scritta grande col nome de
 const RESTED := &"rested"      ## id dell'effetto «Riposato» (PlayerStats)
 const REST_MINUTES := 8        ## durata senza comodità; +1 minuto per punto
 const REST_MOST := 20
-const REST_FAME := 0.1
-const REST_HEALING := 0.5
 const REST_ICON := preload("res://assets/third_party/game_icons/campfire.svg")
 const HERE := &"hearth"        ## `RecipeData.station` di quello che si fa a mano sul fuoco acceso
 const STATION_PIECE := {&"runes": "build_rune_altar"}   ## stazioni il cui pezzo non si chiama build_<stazione>
@@ -76,8 +74,10 @@ func raise() -> void:
 
 func _announce(step: HearthLevelData) -> void:
 	if step.level == level:   # nel frattempo può essere cominciata un'altra partita
-		GameEvents.announced_with.emit("Focolare %d · %s" % [step.level, step.title],
-				"Si apre: %s" % "  ·  ".join(Array(step.opens).map(func(line: String) -> String: return line.get_slice(":", 0))), step.icons)
+		var news := Array(step.opens).map(func(line: String) -> String: return line.get_slice(":", 0))
+		if step.level > 1 and not step.rest.is_empty():
+			news.append("Riposo più forte")
+		GameEvents.announced_with.emit("Focolare %d · %s" % [step.level, step.title], "Si apre: %s" % "  ·  ".join(news), step.icons)
 
 
 ## Quanti ce ne sono fra lo zaino e i bauli della base.
@@ -190,16 +190,30 @@ func rest(player: Node) -> void:
 	var seconds := rest_minutes() * 60.0
 	if left > seconds - 5.0:
 		return
-	player.stats.add_buff(RESTED, "Riposato", REST_ICON, [StatModifier.make(StatModifier.Stat.FAME, REST_FAME),
-			StatModifier.make(StatModifier.Stat.HEALING, REST_HEALING)] as Array[StatModifier], seconds)
+	player.stats.add_buff(RESTED, "Riposato", REST_ICON, rest_gives(), seconds)
 	if left < seconds * 0.5:
-		GameEvents.notice.emit(REST_ICON, "Riposato", "%s per %d minuti" % [rest_text(), rest_minutes()])
+		GameEvents.notice.emit(REST_ICON, "Riposato", "%s per %d minuti" % [", ".join(rest_lines()), rest_minutes()])
 		GameEvents.happened.emit(&"rest", &"")
 
 
-## «+10% di Fama e +50% di vita da cibo e cure», come si legge nel pannello e nell'avviso.
-func rest_text() -> String:
-	return "%s, %s" % [StatModifier.describe(StatModifier.Stat.FAME, REST_FAME), StatModifier.describe(StatModifier.Stat.HEALING, REST_HEALING)]
+## Cosa dà «Riposato» adesso: la somma di quello che aggiungono i gradini accesi.
+func rest_gives() -> Array[StatModifier]:
+	var out: Array[StatModifier] = []
+	for entry in _levels:
+		if entry.level > level:
+			break
+		for gain in entry.rest:
+			var same := out.filter(func(m: StatModifier) -> bool: return m.stat == gain.stat)
+			if same.is_empty():
+				out.append(StatModifier.make(gain.stat, gain.value))
+			else:
+				same[0].value += gain.value
+	return out
+
+
+## «+10% Fama», «+50% Vita da cibo e cure»…, una riga l'una.
+func rest_lines() -> PackedStringArray:
+	return PackedStringArray(rest_gives().map(func(m: StatModifier) -> String: return StatModifier.describe(m.stat, m.value)))
 
 
 func max_chests() -> int:

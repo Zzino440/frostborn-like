@@ -158,6 +158,18 @@ func _run() -> void:
 	progress.beat_king(&"enemy_king_hunter")
 	_check(_hearth.pay_and_raise(_player) and _hearth.level == 4 and _hearth.max_chests() == 6, "col re caduto si sale (bauli %d)" % _hearth.max_chests())
 
+	# 7b. Il riposo cresce coi gradini, e il pannello mostra il fuoco di quello scelto
+	_check(_gives(_hearth) == {10: 0.1, 3: 0.5, 2: 10.0}, "gradino 4: Fama, cure e vita (%s)" % [_hearth.rest_lines()])
+	_hearth.level = 7
+	_check(_gives(_hearth) == {10: 0.2, 3: 0.5, 2: 10.0, 8: 0.2, 11: 0.15}, "gradino 7: %s" % [_hearth.rest_lines()])
+	_hearth.level = 4
+	_main.get_node("Hud").open_panel(&"HearthPanel")
+	panel._pick(6)
+	await _frames(3)
+	_check(panel._model.is_inside_tree() and panel._model._hearth.shown == 6 and panel._model._hearth.stones[0].visible, "nel pannello il fuoco del gradino 6, con le pietre incise")
+	_check(get_nodes_in_group(&"hearth").size() == 1, "quello del pannello non è un secondo focolare")
+	_main.get_node("Hud").close_panels()
+
 	# 8. Comodità: pezzi diversi, una volta sola; la pelliccia non chiude il passo
 	_plot.place(load(PIECE % "build_table_wood"), Vector3i(1, 1, SPOT_DECOR))
 	_plot.place(load(PIECE % "build_table_wood"), Vector3i(2, 1, SPOT_DECOR), 1)
@@ -281,6 +293,13 @@ func _give(items: Dictionary) -> void:
 
 func _count(id: String) -> int:
 	return _player.inventory.get_item_count(load(RES % id))
+
+
+func _gives(hearth: Node) -> Dictionary:
+	var out := {}
+	for gain: Resource in hearth.rest_gives():
+		out[gain.stat] = snappedf(gain.value, 0.01)
+	return out
 
 
 func _button(panel: Control, text: String) -> Button:

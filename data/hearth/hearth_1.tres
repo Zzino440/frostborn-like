@@ -6,6 +6,17 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="c1"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/workbench/build_workbench_base_icon_v01.png" id="i0"]
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/campfire.svg" id="i1"]
+[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="rest0"]
+script = ExtResource("stat")
+stat = 10
+value = 0.1
+
+[sub_resource type="Resource" id="rest1"]
+script = ExtResource("stat")
+stat = 3
+value = 0.5
 
 [resource]
 script = ExtResource("1")
@@ -18,3 +29,4 @@ ExtResource("c1"): 4
 opens = PackedStringArray("Banco del falegname: assi", "Riposo accanto al fuoco")
 icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1")])
 chests = 0
+rest = Array[ExtResource("stat")]([SubResource("rest0"), SubResource("rest1")])

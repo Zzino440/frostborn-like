@@ -41,6 +41,13 @@ const REST_STRENGTH := 0.5
 @export var swell_sound: AudioStreamPlayer3D
 @export var ready_sound: AudioStreamPlayer3D
 
+## ≥ 0: è quello del pannello (HearthModel), mostra questo gradino e per il gioco non c'è: niente pulsante, riposo e suoni.
+var shown := -1:
+	set(value):
+		shown = value
+		if is_node_ready():
+			_sync()
+
 ## C'è il pavimento attorno (lo dice BasePlot): lastra di pietra al posto della terra battuta.
 var paved := false:
 	set(value):
@@ -61,11 +68,6 @@ var _ambience: Node                        ## la sua `fire`: di notte e col brut
 
 
 func _ready() -> void:
-	add_to_group(GROUP)
-	var use := Interactable.new()
-	use.icon = FIRE
-	add_child(use)
-	use.used.connect(_on_used)
 	pot.hide()
 	var burning := ShaderMaterial.new()   # la legna arde da dentro, e la neve non ci si posa
 	burning.shader = EMBERS_SHADER
@@ -73,6 +75,14 @@ func _ready() -> void:
 	logs.material_override = burning
 	core.material_override = core.material_override.duplicate()
 	core.material_override.render_priority = 2          # davanti all'arancio che ha attorno
+	if shown >= 0:
+		_sync()
+		return
+	add_to_group(GROUP)
+	var use := Interactable.new()
+	use.icon = FIRE
+	add_child(use)
+	use.used.connect(_on_used)
 	Hearth.changed.connect(_sync)
 	Hearth.raised.connect(_on_raised)
 	var tick := Timer.new()
@@ -91,10 +101,15 @@ func _on_used(_by: Node3D) -> void:
 
 
 func _on_raised(_level: int) -> void:
-	_swell = 1.0
-	burst.restart()
+	flare()
 	swell_sound.play()
 	ready_sound.play()
+
+
+## La fiammata di quando sale.
+func flare() -> void:
+	_swell = 1.0
+	burst.restart()
 
 
 ## Un colpo durante l'assalto: ne resta `left`, le fiamme si piegano e volano scintille.
@@ -106,7 +121,7 @@ func take_blow(left: float) -> void:
 
 ## Mostra il gradino di adesso.
 func _sync() -> void:
-	_stage = clampi(Hearth.level, 0, LAST)
+	_stage = clampi(Hearth.level if shown < 0 else shown, 0, LAST)
 	var lit := _stage > 0
 	logs.visible = lit
 	logs.scale = Vector3.ONE * LOGS[_stage]
@@ -121,7 +136,7 @@ func _sync() -> void:
 	light.omni_range = RANGE[_stage]
 	light.light_color = Color(1.0, 0.64, 0.36) if _stage >= 7 else Color(1.0, 0.62, 0.26)
 	fire_sound.volume_db = VOLUME[_stage]
-	if lit and not fire_sound.playing:
+	if lit and shown < 0 and not fire_sound.playing:
 		fire_sound.play(randf() * fire_sound.stream.get_length())
 	elif not lit:
 		fire_sound.stop()

@@ -9,6 +9,12 @@
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/cooking_pot.svg" id="i1"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/chest/build_chest_wood_icon_v01.png" id="i2"]
 [ext_resource type="Texture2D" path="res://assets/environment/buildings/homestead/build_woodcutter_icon_v01.png" id="h0"]
+[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="rest0"]
+script = ExtResource("stat")
+stat = 2
+value = 10.0
 
 [resource]
 script = ExtResource("1")
@@ -22,3 +28,4 @@ ExtResource("c2"): 2
 opens = PackedStringArray("Conceria: cuoio e strisce", "Paiolo: si cucina", "Un baule in più", "Taglialegna: legna anche mentre sei via")
 icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1"), ExtResource("i2"), ExtResource("h0")])
 chests = 1
+rest = Array[ExtResource("stat")]([SubResource("rest0")])
