@@ -172,6 +172,14 @@ func _run() -> void:
 	hud._open_loot(forge.output)
 	await _frames(2)
 	_check(panel.visible and panel.station == forge and panel.get_node("%FuelBox").visible, "fucina: due caselle (minerale e legna)")
+	var bag: Control = hud.get_node("%InventoryPanel")
+	await _tab()
+	_check(not panel.visible and not bag.visible, "Tab davanti alla fucina: chiude, lo Zaino non si apre")
+	await _tab()
+	_check(bag.visible, "Tab senza stazione: apre lo Zaino")
+	await _tab()
+	hud._open_loot(forge.output)
+	await _frames(2)
 	var fire: Node = forge.get_node("Fire")
 	_check(not fire.is_lit() and not fire.get_node("Light").visible, "fucina ferma: fuoco spento")
 	_player.inventory.clear()
@@ -343,6 +351,15 @@ func _place(at: Vector3) -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await physics_frame
+
+
+func _tab() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_TAB
+	key.physical_keycode = KEY_TAB
+	key.pressed = true
+	Input.parse_input_event(key)
+	await _frames(3)
 
 
 func _seconds(s: float) -> void:
