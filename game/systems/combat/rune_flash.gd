@@ -1,7 +1,7 @@
 class_name RuneFlash
 extends MeshInstance3D
-## La runa d'oro dei colpi forti (docs/combat.md → «Il Guerriero»): si accende a terra sotto il terzo colpo della catena e sotto
-## Giro e Balzo, si stringe di scatto e si spegne. Un disegno solo, senza luci; si toglie da sé.
+## La runa d'oro delle mosse (docs/combat.md → «Giro e Balzo»): la stessa del pulsante premuto, si accende a terra, si stringe di
+## scatto e si spegne. Un disegno solo, senza luci; si toglie da sé.
 
 const SHADER := preload("res://game/systems/combat/rune_flash.gdshader")
 const POP := 0.12                      ## secondi in cui si stringe alla sua misura

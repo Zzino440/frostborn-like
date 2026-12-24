@@ -1,7 +1,7 @@
 class_name DamageNumber
 extends Label3D
 ## Numero del danno sopra il bersaglio: sale un po', sfuma e si toglie da solo. I colpi speciali (di sorpresa, il terzo di fila,
-## dopo una schivata) sono più grandi e dorati, le cure verdi.
+## una mossa, dopo una schivata) sono più grandi e dorati, le cure verdi.
 
 const DURATION := 0.7
 const RISE := 0.6

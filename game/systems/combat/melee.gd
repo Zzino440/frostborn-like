@@ -72,9 +72,9 @@ static func anything(body: CollisionObject3D, reach: float) -> bool:
 ## `scale` = moltiplicatore del danno (statistiche del PG, galdr); `each` = un altro per bersaglio, `each.call(health) -> float`
 ## (rune: chi non ti ha visto, chi cammina su due piedi…); da STRONG in su è un colpo speciale. `weight` = peso del colpo
 ## (ActionData.weight): chi lo prende viene spinto (`stagger`). `locked` = il bersaglio agganciato che era a portata quando il colpo
-## è partito: lo prende anche SLACK metri più in là. ma non oltre un
-## muro. Senza `only` conta il bordo dei corpi anche nel ventaglio.
-static func hit(body: CollisionObject3D, facing: Vector3, attack: AttackData, only: Node = null, scale := 1.0, each := Callable(), weight := 0.0, locked: Health = null) -> int:
+## è partito: lo prende anche SLACK metri più in là, ma non oltre un muro. Senza `only` conta il bordo dei corpi anche nel ventaglio.
+## `golden` = il terzo colpo della catena: il suo numero è sempre quello dei colpi speciali.
+static func hit(body: CollisionObject3D, facing: Vector3, attack: AttackData, only: Node = null, scale := 1.0, each := Callable(), weight := 0.0, locked: Health = null, golden := false) -> int:
 	var count := 0
 	facing.y = 0.0
 	facing = facing.normalized()
@@ -97,7 +97,7 @@ static func hit(body: CollisionObject3D, facing: Vector3, attack: AttackData, on
 		if angle > half:
 			continue
 		var special: float = each.call(health) if each.is_valid() else 1.0
-		DamageNumber.strong = special >= STRONG
+		DamageNumber.strong = golden or special >= STRONG
 		health.damage(attack.damage * scale * special, body.global_position, body)
 		DamageNumber.strong = false
 		if weight > 0.0:

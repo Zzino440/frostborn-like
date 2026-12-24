@@ -34,7 +34,7 @@ extends Resource
 @export var power := 1.0               ## quanto fa questo colpo rispetto al danno dell'arma
 @export var arc_deg := 0.0             ## ventaglio di questo colpo (0 = quello dell'arma, AttackData; tutt'attorno = 400: chi sta dietro è a 180° esatti)
 @export var more_reach := 0.0          ## metri di portata in più di quelli dell'arma
-@export var golden := false            ## colpo forte: scia d'oro e runa a terra quando va a segno
+@export var golden := false            ## colpo forte: scia, numero e scintille d'oro quando va a segno (la runa a terra solo per le mosse)
 @export_group("Mosse")
 ## Le mosse che si fanno con l'arma di questo gesto (docs/combat.md → «Giro e Balzo»): possono entrare a colpo in corso.
 @export var moves: Array[WeaponMoveData] = []

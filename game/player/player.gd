@@ -58,7 +58,6 @@ const EAT: ActionData = preload("res://data/actions/action_eat.tres")   ## mano 
 const EAT_SOUND := preload("res://assets/third_party/freesound/combat/eat_bite.ogg")
 const SALVE_SOUND := preload("res://game/ui/sounds/inv_cloth_place.tres")
 const HEAVY_SOUND := preload("res://game/systems/combat/sounds/heavy_hit.tres")
-const FINISHER_RUNE := preload("res://assets/ui/runes/rune_tiwaz.svg")   ## sotto il terzo colpo della catena
 const GOLD := Color(1.0, 0.76, 0.34)   ## le mosse: runa, polvere, anello di chi è stordito
 const MOVE_KEYS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
 const WALKING_PACE := 0.6              ## frazione del passo mentre grida o mangia: il gesto muove solo busto e braccia
@@ -737,7 +736,7 @@ func _melee_hit(weapon: ItemData) -> void:
 func _strike(weapon: ItemData, ahead: Vector3, locked: Health, only: Node = null) -> int:
 	_striking = weapon
 	var hits := Melee.hit(self, ahead, runes.sweep(weapon.attack.shaped(_blow)), only, runes.weapon_factor() * (1.0 if _move else _blow.power),
-			_share.bind(locked.get_instance_id() if locked else 0), _blow.weight, locked)
+			_share.bind(locked.get_instance_id() if locked else 0), _blow.weight, locked, _blow.golden)
 	_striking = null
 	return hits
 
@@ -806,11 +805,15 @@ func _landed(weapon: ItemData, hits: int, ahead: Vector3, foe: Health) -> void:
 	use_up(weapon)
 
 
-## Quello che si vede di un colpo forte: la runa a terra sotto chi lo prende; nel Giro sotto il PG, con l'anello che si apre; nel
-## Balzo anche la polvere, e il bersaglio stordito.
+## Quello che si vede di un colpo forte: il terzo della catena scintille d'oro da chi lo prende. Le mosse la runa a terra, la stessa
+## del pulsante: nel Giro sotto il PG, con l'anello che si apre; nel Balzo sotto il bersaglio, con la polvere, e lui stordito.
 func _show_gold(weapon: ItemData, body: Node3D, ahead: Vector3) -> void:
 	var at := body.global_position if body and _blow.whirl == 0.0 else global_position + (ahead if _blow.whirl == 0.0 else Vector3.ZERO)
-	RuneFlash.spawn(get_parent(), at, _move.rune if _move else FINISHER_RUNE, 1.4 if _move else 0.95)
+	if not _move:
+		Burst.spawn(get_parent(), at + Vector3.UP * 1.1, {count = 14, color = GOLD, size = 0.13, speed = 5.5, seconds = 0.4, fall = -7.0,
+				radius = 0.12, spread = 100.0, drag = 4.0, glow = true})
+		return
+	RuneFlash.spawn(get_parent(), at, _move.rune, 1.4)
 	if _blow.whirl > 0.0:
 		SweepRing.spawn(self, weapon.attack.shaped(_blow).reach)
 	if _blow.leap > 0.0:

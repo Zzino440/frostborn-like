@@ -14,7 +14,7 @@ Come si combatte, oltre alle basi di `gameplay.md` («Combattimento: basi», «B
 | **Giro** | gira su sé stesso e prende tutti quelli attorno → «Giro e Balzo» | fatto, da provare |
 | **Balzo** | salta addosso al bersaglio: lo stordisce e gli interrompe il colpo (i re no) | fatto, da provare |
 | Pulsanti | disposizione classica del genere, con Giro e Balzo in più → [ui.md](ui.md) → «Pulsanti dello scontro» | fatti, da provare |
-| Effetti | i primi due colpi realistici; il terzo, il Giro e il Balzo con la **runa d'oro**. L'azzurro e il rosso a terra restano gli avvisi dei nemici | fatti, da provare |
+| Effetti | i primi due colpi realistici; il terzo, il Giro e il Balzo **d'oro**. La runa a terra solo per Giro e Balzo (dal 2026-12-24). L'azzurro e il rosso a terra restano gli avvisi dei nemici | fatti, da provare |
 | Nemici | stesso numero, ma **in gruppetti** → [gameplay.md](gameplay.md) → «Nemici in gruppetti» | fatto, da provare |
 
 Scelte di Claude, da dire se non piacciono:
@@ -66,7 +66,7 @@ Tempi misurati a 60 fotogrammi; «un colpo ogni» è la media della catena, senz
 - **Passare da un colpo all'altro**: si lascia il gesto a `chain_at`, si entra nel prossimo da `chain_from`, dissolvenza di 0,2 s. La regola, misurata: **uscire presto (0,17–0,2 s dopo l'impatto) ed entrare presto**, con la carica del colpo dopo che si vede. A parità di ritmo, nel passaggio la punta fa 28–52 cm a fotogramma invece di 96–203. Aspettare la fine del gesto e saltare la carica fa scattare il braccio.
 - **`impact_time`** è il fotogramma in cui la punta passa davanti al PG, non quello in cui parte: 0,02 s prima la lama è ancora di lato di 25–30° e il danno arriva prima del colpo.
 - **Distanza dal bersaglio** (`AttackData.stop_distance`): col passo finiva a 0,55–0,8 m dal suo corpo, cioè addosso, e il gesto non si vedeva. Ora spada 0,95, ascia 1,35, lancia 1,2.
-- **Il terzo colpo è d'oro** (`golden`): fa una volta e mezzo gli altri, scia d'oro, fruscio e colpo più gravi, fermo immagine più lungo (×1,4), una runa a terra quando va a segno.
+- **Il terzo colpo è d'oro** (`golden`): fa una volta e mezzo gli altri, scia d'oro, fruscio e colpo più gravi, fermo immagine più lungo (×1,4) e, quando va a segno, il numero grande d'oro e scintille. Fino al 2026-12-24 accendeva anche una runa a terra, quella di Týr (ᛏ): l'utente vedeva «un cerchio con una freccia» comparire ogni tanto senza capire perché, dato che era l'unica runa accesa senza aver premuto niente. A terra ora ci sono solo quelle di Giro e Balzo, le stesse dei loro pulsanti.
 - **Danno al secondo**: `ActionData.blows_per_second()`, la media dei tre colpi; lo usa `balance_report.gd`.
 - **Vedere una catena**: `tools/godot/godot_bg.sh --path . --resolution 1920x1080 --script tools/godot/chain_preview.gd -- --out=<cartella> --weapon=<id> --action=<gesto.tres>` salva un'immagine a fotogramma dalla camera di gioco; `chain_try.gd` apre una partita di prova con tre manichini (F5 spada, F6 ascia, F7 lancia; F8 un draugr, F9 tre; R Giro, F Balzo, Q urlo).
 - Prova: `test_chain.gd` → `CHAIN ok`.
