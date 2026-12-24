@@ -13,8 +13,8 @@ extends SceneTree
 ## alberi, rocce e oggetti da raccogliere: da rilanciare dopo averli spostati o dopo `--pickups`. Cancella le felci
 ## ritoccate a mano col pennello dell'instancer.
 ## Con `-- --plot` spiana una volta la radura del recinto della base (docs/world.md → "Radura del recinto"): terreno a
-## quota unica nel quadrato con bordo raccordato, via alberi, rocce e raccoglibili dentro, manichini spostati appena
-## fuori, nodo `BasePlot` al centro. Poi rilanciare `--plot-props`, `--plants` e `--contact`.
+## quota unica nel quadrato con bordo raccordato, via alberi, rocce e raccoglibili dentro, nodo
+## `BasePlot` al centro. Poi rilanciare `--plot-props`, `--plants` e `--contact`.
 ## Con `-- --plot-props` rimette dentro il recinto qualche pino, roccia e raccoglibile (nodi `Plot…`, rifatti da capo a ogni
 ## lancio), lontano dalla casetta iniziale e dal punto di partenza: si tagliano e ci si costruisce sopra. Da rilanciare
 ## dopo `--plot` e dopo `--pickups` (che rifà tutti i raccoglibili); poi `--plants` e `--contact`.
@@ -74,8 +74,6 @@ const FIBERS := 20
 const BERRIES := 6
 const PLOT_FIBERS := 3
 const PLOT_BERRIES := 1
-## Manichini appena fuori dal lato sud del recinto, davanti al PG.
-const DUMMY_SPOTS := [Vector3(-3, 0, 11.5), Vector3(0, 0, 12.2), Vector3(3, 0, 11.5)]
 
 var _soil := FastNoiseLite.new()     ## chiazze di terra
 var _moss := FastNoiseLite.new()     ## chiazze di sottobosco
@@ -192,7 +190,7 @@ func _save(base: Node3D) -> void:
 	var text := FileAccess.get_file_as_string(SCENE)
 	var fix := RegEx.create_from_string("_shader_parameters = \\{[^}]*\\}")
 	text = fix.sub(text, "world_background = 1")
-	# La scena salvata da istanziata ha già eseguito i _ready: nelle istanze (alberi, rocce, manichini, Ambience) le
+	# La scena salvata da istanziata ha già eseguito i _ready: nelle istanze (alberi, rocce, Ambience) le
 	# proprietà della loro scena finirebbero copiate una per una. Di un'istanza si tiene solo la posizione.
 	var blocks: PackedStringArray = []
 	for block in text.strip_edges().split("\n\n"):
@@ -482,7 +480,7 @@ func _flatten_plot(data: Terrain3DData) -> float:
 
 
 ## Nel testo di base.tscn (come `_write_pickups`, per non cuocere i _ready già passati): toglie alberi, rocce e
-## raccoglibili nel recinto, rimette alla quota nuova quelli del raccordo, sposta i manichini, mette `BasePlot`.
+## raccoglibili nel recinto, rimette alla quota nuova quelli del raccordo, mette `BasePlot`.
 func _write_plot(base: Node3D, data: Terrain3DData, level: float) -> void:
 	var moved := {}     # "genitore/nome" → nuova origine
 	var removed := 0
@@ -495,11 +493,6 @@ func _write_plot(base: Node3D, data: Terrain3DData, level: float) -> void:
 				removed += 1
 			elif d < PLOT_BLEND + 1.0:
 				moved[group + "/" + c.name] = Vector3(p.x, Ground.height(data, p), p.z)
-	var i := 0
-	for c: Node3D in base.get_node("Dummies").get_children():
-		var spot: Vector3 = DUMMY_SPOTS[i % DUMMY_SPOTS.size()]
-		moved["Dummies/" + c.name] = Vector3(spot.x, Ground.height(data, spot), spot.z)
-		i += 1
 	var number := RegEx.create_from_string("transform = Transform3D\\(([^)]*)\\)")
 	var blocks: PackedStringArray = []
 	var plot_transform := "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)" % [PLOT_CENTER.x, level, PLOT_CENTER.z]
@@ -530,7 +523,7 @@ func _write_plot(base: Node3D, data: Terrain3DData, level: float) -> void:
 	if not has_plot:   # prima volta: nodo nudo, lo script e i pezzi si aggiungono a mano (docs/world.md)
 		blocks.append("[node name=\"BasePlot\" type=\"Marker3D\" parent=\".\"]\n" + plot_transform)
 	FileAccess.open(SCENE, FileAccess.WRITE).store_string("\n\n".join(blocks) + "\n")
-	print("Recinto: centro (%s, %s), quota %.3f, %d oggetti tolti, manichini spostati" % [PLOT_CENTER.x, PLOT_CENTER.z,
+	print("Recinto: centro (%s, %s), quota %.3f, %d oggetti tolti" % [PLOT_CENTER.x, PLOT_CENTER.z,
 			level, removed])
 
 

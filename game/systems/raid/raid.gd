@@ -78,6 +78,7 @@ func _ready() -> void:
 		if node is Enemy:
 			_enlist.call_deferred(node))
 	Hearth.changed.connect(_place_horn)
+	plot.changed.connect(_place_horn)          # il focolare si può spostare
 	GameEvents.player_died.connect(func(_place: PlaceData) -> void: lose(true))
 	GameEvents.place_entered.connect(func(_place: PlaceData) -> void: _offer())
 	SaveGame.register_part(&"raid", _save, _load)

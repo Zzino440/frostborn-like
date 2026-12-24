@@ -47,7 +47,6 @@
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_branch.tscn" id="pickup_branch"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_stone.tscn" id="pickup_stone"]
 [ext_resource type="Script" path="res://game/world/base/first_wolves.gd" id="first_wolves"]
-[ext_resource type="PackedScene" path="res://game/world/dummy/training_dummy.tscn" id="training_dummy"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/wolf.tscn" id="wolf"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_fiber.tscn" id="pickup_fiber"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_berry_bush.tscn" id="pickup_berry"]
@@ -327,17 +326,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
 [node name="Runestone" parent="." instance=ExtResource("runestone")]
 transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -6.5, -0.23, 11)
 stone = ExtResource("stone_home")
-
-[node name="Dummies" type="Node3D" parent="." unique_id=684648102]
-
-[node name="TrainingDummy1" type="StaticBody3D" parent="Dummies" unique_id=1899382145 instance=ExtResource("training_dummy")]
-transform = Transform3D(0.921061, 0.0, -0.389418, 0.0, 1.0, 0.0, 0.389418, 0.0, 0.921061, -3.0, -0.450468, 11.5)
-
-[node name="TrainingDummy2" type="StaticBody3D" parent="Dummies" unique_id=1127553700 instance=ExtResource("training_dummy")]
-transform = Transform3D(0.980067, 0.0, 0.198669, 0.0, 1.0, 0.0, -0.198669, 0.0, 0.980067, 0.0, -0.472522, 12.2)
-
-[node name="TrainingDummy3" type="StaticBody3D" parent="Dummies" unique_id=1841819900 instance=ExtResource("training_dummy")]
-transform = Transform3D(0.62161, 0.0, -0.783327, 0.0, 1.0, 0.0, 0.783327, 0.0, 0.62161, 3.0, -0.379854, 11.5)
 
 [node name="PickupBranchStart1" type="StaticBody3D" parent="Props/Pickups" instance=ExtResource("pickup_branch")]
 transform = Transform3D(0.939693, 0, 0.342020, 0, 1, 0, -0.342020, 0, 0.939693, -2.4, 0.154379, 6.6)

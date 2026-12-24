@@ -7,13 +7,15 @@ extends Resource
 
 ## STATION: banco, fucina… (CraftingStation), uno per tipo su una casella libera, anche senza pavimento.
 ## DECOR: arredo di casa (tavolo, pelliccia, trofeo…), quanti se ne vuole; con `passable` ci si cammina sopra.
-enum Kind { FLOOR, WALL, CHEST, STATION, DECOR }
+## HEARTH: il focolare, che c'è sempre e si può solo spostare (BasePlot).
+enum Kind { FLOOR, WALL, CHEST, STATION, DECOR, HEARTH }
 
 @export var id := &""                  ## es. build_floor_wood: è anche la chiave nel salvataggio
 @export var display_name := ""
 @export var icon: Texture2D
 @export var kind := Kind.FLOOR
 @export var passable := false          ## porta o pelliccia: il PG ci passa (BasePlot: «Ti chiuderesti dentro»)
+@export var outdoors := false          ## orto, capanno, legnaia: da solo si mette sul prato, non dentro casa (PlotSnap)
 @export var scene: PackedScene         ## StaticBody3D; muro lungo l'asse X, centrato sul bordo, poggiato a y 0
 ## Smantellando torna tutto. Arredi (CHEST, STATION, DECOR): il loro oggetto ×1, creato dal Crafting (data/items/build/),
 ## che piazzandolo esce dallo zaino e smantellandolo ci torna (docs/gameplay.md → «Arredi dal Crafting»).

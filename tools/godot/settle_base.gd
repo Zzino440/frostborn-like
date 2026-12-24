@@ -1,13 +1,13 @@
 extends SceneTree
 ## Rimette a terra gli oggetti della base (base.tscn) con le regole di Ground, senza spostarli in pianta né rigirarli:
-## pini, rocce e manichini dritti e affondati di quanto sporge il bordo della base, raccoglibili inclinati come il terreno;
+## pini e rocce dritti e affondati di quanto sporge il bordo della base, raccoglibili inclinati come il terreno;
 ## felci salvate nei dati del terreno alla quota vera. Si rilancia quando il terreno della base cambia (a mano in
 ## Terrain3D o con bake_base_draft.gd), con l'editor chiuso o ricaricando il progetto dopo. Scrive solo le righe
 ## `transform` di base.tscn, il resto del file (ritocchi a mano) resta com'è.
 ## Lancia: timeout 120 Godot_..._console.exe --headless --path . --script tools/godot/settle_base.gd
 
 const SCENE := "res://game/world/base/base.tscn"
-const GROUPS := {"Props/Trees": false, "Props/Rocks": false, "Props/Pickups": true, "Dummies": false}   # gruppo → basso (inclinato)
+const GROUPS := {"Props/Trees": false, "Props/Rocks": false, "Props/Pickups": true}   # gruppo → basso (inclinato)
 
 
 func _init() -> void:

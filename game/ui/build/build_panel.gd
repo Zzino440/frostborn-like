@@ -1,12 +1,14 @@
 extends Control
 ## Modalità costruzione (bozza CostruzioneD kit D del canvas UI, docs/ui.md → "Costruzione"): pezzi nella colonna a
 ## sinistra col costo (rosso se manca), legno in alto a destra, Chiudi. La camera si allarga sul recinto (PlayerCamera).
-## Scelto un pezzo compare il fantasma (verde = si può, rosso col motivo) sul posto libero più vicino al centro dello
-## schermo; si sposta toccando o trascinandolo, ✓ costruisce (il legno si toglie e il fantasma passa al posto libero
-## vicino), ✗ lo toglie. Senza pezzo scelto, toccare un pezzo costruito lo evidenzia con Smantella (+ legno restituito:
-## tutto il costo, anche dei muri che restano senza pavimento). Il baule si gira con Ruota (quarti di giro) e si smantella
-## solo vuoto; un pavimento con sopra un baule non si smantella. Accanto a Smantella c'è Potenzia (costo del livello
-## successivo, docs/gameplay.md → «Livelli di pavimenti e muri»): il pezzo resta evidenziato al nuovo livello.
+## Scelto un pezzo compare il fantasma (verde = si può, rosso col motivo) dove serve (PlotSnap: il buco nel pavimento, il
+## contorno della casa, contro un muro); si sposta toccando o trascinandolo, ✓ o un tocco sul fantasma lo costruisce (il legno
+## si toglie e il fantasma passa al posto dopo), ✗ lo toglie. Senza pezzo scelto, toccare un pezzo costruito lo evidenzia con
+## Sposta (lo stesso fantasma, gratis: `_moving`) e Smantella (+ legno restituito: tutto il costo, anche dei muri che restano
+## senza pavimento). Il baule si gira con Ruota (quarti di giro) e si smantella solo vuoto; un pavimento con sopra un baule non
+## si smantella. Il focolare si può solo spostare. Una porta o una finestra puntata su un muro ne prende il posto, gratis
+## (BasePlot.swap_at). Accanto a Smantella c'è Potenzia (costo del livello successivo,
+## docs/gameplay.md → «Livelli di pavimenti e muri»): il pezzo resta evidenziato al nuovo livello.
 ## Trascinare fuori dal fantasma sposta la vista entro il recinto. Il root ferma i tocchi: col pannello aperto
 ## joystick e bersagli non li ricevono (l'HUD nasconde i suoi comandi e ferma il PG).
 ## Linguette Strutture | Arredi (canvas CostruzioneD): gli arredi (bauli e stazioni) si creano dal Crafting e qui si
@@ -20,10 +22,13 @@ const BAD_COLOR := Color(0.95, 0.32, 0.28, 0.45)
 const LOCK_COLOR := Color("e3a24a")   ## «Focolare 4» su un pezzo ancora chiuso
 const PICK_COLOR := Color(1.0, 0.72, 0.3, 0.5)
 const TAP_SLOP := 12.0        ## px: oltre, il tocco diventa un trascinamento
-const GRAB_RADIUS := 80.0     ## px dal fantasma: si trascina lui invece della vista
+const GRAB_RADIUS := 60.0     ## px dalla figura del fantasma: si trascina lui invece della vista
+const TOUCH_RADIUS := 26.0    ## px: un tocco così vicino è sul fantasma, e lo costruisce
+const GLIDE := 0.08           ## s: il fantasma scivola da un posto all'altro
 const WOOD := preload("res://data/items/resources/res_wood_base.tres")
 const CLOSE_ICON := preload("res://assets/ui/icons/ui_close_base_icon_v01.svg")
 const CHECK_ICON := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
+const MOVE_ICON := preload("res://assets/ui/icons/ui_move_base_icon_v01.svg")
 const ROTATE_ICON := preload("res://assets/ui/icons/ui_rotate_base_icon_v01.svg")
 const PLACE_SOUND := preload("res://game/ui/sounds/build_place.tres")
 const PLACE_STONE_SOUND := preload("res://game/ui/sounds/build_place_stone.tres")   ## BuildPieceData.stone
@@ -40,12 +45,20 @@ var _plot: BasePlot
 var _piece: BuildPieceData            ## pezzo scelto; null = nessuno
 var _spot: Variant                    ## dove sta il fantasma: casella (Vector2i) o bordo (Vector3i)
 var _reason := ""                     ## "" = si può costruire qui
-var _turn := 0                        ## verso del baule fantasma, in quarti di giro
+var _turn := 0                        ## verso dell'arredo fantasma, in quarti di giro: le spalle al muro, finché non lo gira il giocatore
+var _turned := false                  ## lo ha girato lui: il verso resta quello
 var _ghost: Node3D
-var _target: Variant                  ## pezzo costruito evidenziato per smantellarlo
+var _ghost_top := 0.0                 ## altezza della sua figura (m)
+var _last: Variant                    ## gli ultimi due posti costruiti con questo pezzo: il prossimo li segue
+var _before: Variant
+var _moving: Variant                  ## da dove viene il pezzo che si sta spostando; null = se ne costruisce uno nuovo
+var _covered: Node3D                  ## il muro di cui il fantasma prenderebbe il posto: intanto non si vede
+var _target: Variant                  ## pezzo costruito evidenziato per spostarlo o smantellarlo
+var _target_top := 0.0
 var _pressed := false
 var _moved := false
 var _grab_ghost := false
+var _grab := Vector3.ZERO             ## dal punto a terra sotto il dito alla base del fantasma: preso in alto, non deve saltare
 var _press := Vector2.ZERO
 var _slots: Array[Button] = []
 var _costs: Array[Dictionary] = []    ## per pulsante: materiale → etichetta della quantità
@@ -71,6 +84,7 @@ var _rotate: Button
 var _why: Label
 var _remove: HBoxContainer
 var _remove_button: Button
+var _move_button: Button
 var _upgrade_button: Button
 
 
@@ -180,9 +194,11 @@ func _build_ui() -> void:
 	_actions.add_theme_constant_override(&"separation", 14)
 	add_child(_actions)
 	var cancel := _icon_button(CLOSE_ICON, "Annulla")
+	cancel.theme_type_variation = &"CloseButton"   # col fondo scuro: sul pavimento chiaro l'icona da sola si perde
 	cancel.pressed.connect(_pick.bind(-1))
 	_actions.add_child(cancel)
 	_rotate = _icon_button(ROTATE_ICON, "Ruota")
+	_rotate.theme_type_variation = &"CloseButton"
 	_rotate.pressed.connect(_on_rotate)
 	_actions.add_child(_rotate)
 	_confirm = _icon_button(CHECK_ICON, "Costruisci qui")
@@ -200,9 +216,19 @@ func _build_ui() -> void:
 	_remove.add_theme_constant_override(&"separation", 10)
 	add_child(_remove)
 	var keep := _icon_button(CLOSE_ICON, "Annulla")
+	keep.theme_type_variation = &"CloseButton"
 	keep.custom_minimum_size = Vector2(48, 48)
 	keep.pressed.connect(_set_target.bind(null))
 	_remove.add_child(keep)
+	_move_button = RoomyButton.new()
+	_move_button.theme_type_variation = &"AccentButton"
+	_move_button.focus_mode = Control.FOCUS_NONE
+	_move_button.custom_minimum_size = Vector2(0, 48)
+	_move_button.text = "Sposta"
+	_move_button.icon = MOVE_ICON
+	_move_button.add_theme_constant_override(&"icon_max_width", 20)
+	_move_button.pressed.connect(_on_move)
+	_remove.add_child(_move_button)
 	_remove_button = RoomyButton.new()
 	_remove_button.theme_type_variation = &"AccentButton"
 	_remove_button.focus_mode = Control.FOCUS_NONE
@@ -321,32 +347,32 @@ func _refresh() -> void:
 			else:
 				label.text = str(piece.cost[item]) if item.icon else "%d %s" % [piece.cost[item], item.display_name]
 			label.theme_type_variation = &"NameLabel" if owned >= piece.cost[item] else &"MissingLabel"
-		_tiles[i].visible = furniture == (_tab == 1) and (not furniture or _affordable(piece) or piece == _piece)
+		var on := piece == _piece and _moving == null
+		_tiles[i].visible = furniture == (_tab == 1) and (not furniture or _affordable(piece) or on)
 		var open := Hearth.allows(piece)
 		_slots[i].disabled = not open
 		_slots[i].self_modulate.a = 1.0 if open else 0.45   # solo l'icona: la scritta resta piena
 		_locks[i].text = "" if open else Hearth.needs(piece)
 		shown += int(_tiles[i].visible)
-		var on := piece == _piece
 		_slots[i].theme_type_variation = &"SlotSelected" if on else &""
 		_names[i].theme_type_variation = &"NameLabel" if on else &"DimLabel"
 	_empty.visible = _tab == 1 and shown == 0
 	if _piece:
 		_show_spot()
-	if _piece:
-		_hint.text = "Trascina il pezzo o tocca dove metterlo, poi conferma"
 	elif _target != null:
 		var block := _plot.removal_block(_target)
 		var next := _plot.next_level(_target)
 		var gives := "torna nello zaino" if _is_furniture(_plot.node_at(_target).get_meta(&"piece")) else "torna tutto il legno"
 		_hint.text = block if block != "" else "Smantella: " + gives
+		_move_button.disabled = _plot.move_block(_target) != ""
+		_remove_button.visible = not BasePlot.is_hearth(_target)
 		if next:
 			_hint.text += "  ·  Potenzia: %s (livello %d)" % [next.display_name, next.level]
 			_upgrade_button.disabled = not _affordable(next)
 		_upgrade_button.visible = next != null
 		_remove_button.disabled = block != ""
 	else:
-		_hint.text = "Scegli un pezzo a sinistra, oppure tocca un pezzo costruito per smantellarlo"
+		_hint.text = "Scegli un pezzo a sinistra, o toccane uno costruito per spostarlo, potenziarlo o smantellarlo"
 
 
 ## Quanti se ne hanno: zaino e bauli.
@@ -360,7 +386,7 @@ func _show_stock() -> void:
 		_stock.remove_child(child)
 		child.queue_free()
 	var next := _plot.next_level(_target) if _target != null and not _piece else null
-	var piece := _piece if _piece and not _is_furniture(_piece) else next
+	var piece := _piece if _piece and _moving == null and not _is_furniture(_piece) else next
 	var items: Array = piece.cost.keys() if piece else [WOOD]
 	var in_chests := false
 	for item: ItemData in items:
@@ -440,7 +466,9 @@ func _gui_input(event: InputEvent) -> void:
 			_pressed = true
 			_moved = false
 			_press = button.global_position
-			_grab_ghost = _ghost != null and _screen_of(_ghost.global_position).distance_to(_press) < GRAB_RADIUS
+			_grab_ghost = _on_ghost(_press, GRAB_RADIUS)
+			if _grab_ghost:
+				_grab = _plot.spot_transform(_spot).origin - _ground(_press)
 		elif _pressed:
 			_pressed = false
 			if not _moved:
@@ -453,7 +481,7 @@ func _gui_input(event: InputEvent) -> void:
 			_moved = true
 		if _moved:
 			if _grab_ghost:
-				_move_ghost(motion.global_position)
+				_move_ghost(motion.global_position, _grab)
 			else:
 				get_viewport().get_camera_3d().pan(motion.relative)
 		accept_event()
@@ -461,7 +489,10 @@ func _gui_input(event: InputEvent) -> void:
 
 func _tap(screen: Vector2) -> void:
 	if _piece:
-		_move_ghost(screen)
+		if _on_ghost(screen, TOUCH_RADIUS):
+			_on_confirm()
+		else:
+			_move_ghost(screen)
 		return
 	var at := _ground(screen)
 	_set_target(_plot.piece_at(at) if at.is_finite() else null)
@@ -479,45 +510,157 @@ func _screen_of(world: Vector3) -> Vector2:
 	return get_viewport().get_camera_3d().unproject_position(world)
 
 
+## Il dito è sulla figura del fantasma: la casella di un pavimento, il muro da un capo all'altro, un arredo dalla base alla cima.
+func _on_ghost(screen: Vector2, slack: float) -> bool:
+	if not _ghost:
+		return false
+	var at := _plot.spot_transform(_spot)
+	var half := at.basis.x * BasePlot.CELL * 0.5
+	var from := at.origin
+	var to := at.origin + Vector3.UP * _ghost_top
+	match _piece.kind:
+		BuildPieceData.Kind.FLOOR:
+			from = at.origin - half * 0.7
+			to = at.origin + half * 0.7
+		BuildPieceData.Kind.WALL:
+			from = at.origin - half + Vector3.UP * _ghost_top * 0.5
+			to = at.origin + half + Vector3.UP * _ghost_top * 0.5
+	return screen.distance_to(Geometry2D.get_closest_point_to_segment(screen, _screen_of(from), _screen_of(to))) < slack
+
+
 # --- Pezzo scelto e fantasma ---------------------------------------------------------------------------------
 
 ## Sceglie il pezzo `index` della colonna (lo stesso di nuovo, o -1, = nessuno).
 func _pick(index: int) -> void:
 	var piece: BuildPieceData = _plot.pieces[index] if _plot and index >= 0 else null
-	if piece == _piece:
+	if piece == _piece and _moving == null:
 		piece = null
 	if piece:
 		_set_target(null)
+	_drop()
 	_piece = piece
-	if _ghost:
-		_ghost.queue_free()
-		_ghost = null
-	_why.hide()   # il motivo è del fantasma: senza, resterebbe scritto accanto al pezzo appena posato
+	_last = null
+	_before = null
 	if piece:
-		_ghost = piece.scene.instantiate()
-		if _ghost is CollisionObject3D:
-			_ghost.collision_layer = 0
-			_ghost.collision_mask = 0
-		for mesh in _ghost.find_children("*", "MeshInstance3D", true, false):
-			mesh.material_override = _ghost_mat
-			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_plot.add_child(_ghost)
-		_rotate.visible = _is_furniture(piece)
-		_spot = _free_spot_near(_ground(get_viewport_rect().size * 0.5))
+		var model := piece.scene.instantiate() as Node3D
+		_turn = 0
+		_go_to(_next_spot())
+		_hold(model)
+		model.free()
 	_refresh()
 
 
-func _move_ghost(screen: Vector2) -> void:
+## Il pezzo in mano: il fantasma di `model`, già al suo posto.
+func _hold(model: Node3D) -> void:
+	_ghost = _shape_of(model)
+	_ghost_top = _height(model)
+	_plot.add_child(_ghost)
+	_ghost.global_transform = _plot.spot_transform(_spot, _turn)
+	_turned = false
+	_rotate.visible = _is_furniture(_piece)
+
+
+## Via il fantasma; quello che si stava spostando ricompare dov'era.
+func _drop() -> void:
+	if _ghost:
+		_ghost.queue_free()
+		_ghost = null
+	if _moving != null and is_instance_valid(_plot):
+		_plot.node_at(_moving).show()
+		_plot.lifted = null
+	_moving = null
+	_spot = null
+	_cover(null)
+	_why.hide()   # il motivo è del fantasma: senza, resterebbe scritto accanto al pezzo appena posato
+
+
+## Solo la figura di un pezzo, senza script, luci, suoni né collisioni: un manichino fantasma non si aggancia, un focolare
+## fantasma non scalda.
+func _shape_of(model: Node3D) -> Node3D:
+	var shape := Node3D.new()
+	var meshes := _meshes_of(model)
+	for mesh in meshes:
+		var copy := MeshInstance3D.new()
+		copy.mesh = mesh.mesh
+		copy.transform = meshes[mesh]
+		copy.material_override = _ghost_mat
+		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		shape.add_child(copy)
+	return shape
+
+
+## Le mesh di un pezzo che si vedono, ognuna col suo posto dentro il pezzo (che può non essere ancora nella scena). Non i piani
+## stesi a terra, come la terra battuta attorno al focolare: sono più larghi del pezzo.
+static func _meshes_of(model: Node3D) -> Dictionary[MeshInstance3D, Transform3D]:
+	var out: Dictionary[MeshInstance3D, Transform3D] = {}
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var at := Transform3D.IDENTITY
+		var seen := mesh.mesh != null and mesh.get_aabb().size.y > 0.001
+		var node: Node = mesh
+		while node != model:
+			if node is Node3D:
+				at = node.transform * at
+				seen = seen and node.visible
+			node = node.get_parent()
+		if seen:
+			out[mesh] = at
+	return out
+
+
+## Altezza sopra cui stanno i pulsanti di un pezzo.
+static func _height(model: Node3D) -> float:
+	var meshes := _meshes_of(model)
+	var top := 0.3
+	for mesh in meshes:
+		top = maxf(top, (meshes[mesh] * mesh.get_aabb()).end.y)
+	return top
+
+
+## Il muro che il fantasma sostituirebbe sparisce finché lui ci sta sopra.
+func _cover(node: Node3D) -> void:
+	if is_instance_valid(_covered):
+		_covered.show()
+	_covered = node
+	if node:
+		node.hide()
+
+
+func _move_ghost(screen: Vector2, offset := Vector3.ZERO) -> void:
 	var at := _ground(screen)
 	if at.is_finite():
-		_spot = _plot.spot_at(_piece, at)
+		_go_to(PlotSnap.under(_plot, _piece, at + offset))
 		_show_spot()
 
 
+## Il fantasma sul nuovo posto. Un arredo dà le spalle al muro che trova.
+func _go_to(spot: Variant) -> void:
+	if spot != null and not is_same(spot, _spot):
+		_spot = spot
+		if _is_furniture(_piece) and not _turned:
+			_turn = PlotSnap.turn_at(_plot, Vector2i(spot.x, spot.y), _turn if _moving != null else 0)
+
+
+## Dove va da solo: la prima volta vicino a dove si guarda, poi di seguito a quello appena posato (un arredo, lì accanto).
+## null = non resta niente da fare.
+func _next_spot() -> Variant:
+	var near := _ground(get_viewport_rect().size * 0.5)
+	if _last != null and _is_furniture(_piece):
+		near = _plot.spot_transform(_last).origin
+	elif not near.is_finite():
+		near = _plot.global_position
+	var spot: Variant = PlotSnap.best(_plot, _piece, near, _last, _before)
+	return spot if spot != null or _last != null else _plot.spot_at(_piece, near)
+
+
 func _show_spot() -> void:
-	_ghost.global_transform = _plot.spot_transform(_spot, _turn)
+	_ghost.create_tween().tween_property(_ghost, ^"global_transform", _plot.spot_transform(_spot, _turn), GLIDE)
+	var swap := _plot.swap_at(_piece, _spot)
+	_cover(_plot.node_at(_spot) if swap else null)
+	_hint.text = "Trascinalo o tocca dove metterlo, poi conferma" if _moving != null \
+			else "Prende il posto di quello che c'è, senza costi" if swap \
+			else "Tocca dove metterlo o trascinalo: un tocco sul pezzo lo costruisce"
 	_reason = _plot.check(_piece, _spot)
-	if _reason == "" and not _affordable(_piece):
+	if _reason == "" and _moving == null and not swap and not _affordable(_piece):
 		_reason = "Crealo dal Crafting" if _is_furniture(_piece) else "Mancano materiali"
 		if not Supplies.at_home(_player) and not _plot.chests.is_empty():
 			_reason = "Non l'hai addosso: entra nel recinto per usare i bauli"
@@ -525,36 +668,6 @@ func _show_spot() -> void:
 	_confirm.disabled = _reason != ""
 	_why.text = _reason
 	_why.visible = _reason != ""
-
-
-## Posto libero (dove `check` dice sì) più vicino al punto; nessuno libero = quello sotto il punto.
-func _free_spot_near(at: Vector3) -> Variant:
-	if not at.is_finite():
-		at = _plot.global_position
-	var best: Variant = _plot.spot_at(_piece, at)
-	var best_d := INF
-	for x in _plot.cells + 1:
-		for z in _plot.cells + 1:
-			var spots: Array
-			match _piece.kind:
-				BuildPieceData.Kind.FLOOR:
-					spots = [Vector2i(x, z)]
-				BuildPieceData.Kind.CHEST:
-					spots = [Vector3i(x, z, BasePlot.SPOT_CHEST)]
-				BuildPieceData.Kind.STATION:
-					spots = [Vector3i(x, z, BasePlot.SPOT_STATION)]
-				BuildPieceData.Kind.DECOR:
-					spots = [Vector3i(x, z, BasePlot.SPOT_DECOR)]
-				_:
-					spots = [Vector3i(x, z, BasePlot.EDGE_N), Vector3i(x, z, BasePlot.EDGE_W)]
-			for spot in spots:
-				if _plot.check(_piece, spot) != "":
-					continue
-				var d := _plot.spot_transform(spot).origin.distance_squared_to(at)
-				if d < best_d:
-					best_d = d
-					best = spot
-	return best
 
 
 func _on_tab(index: int) -> void:
@@ -577,6 +690,7 @@ func _affordable(piece: BuildPieceData) -> bool:
 
 func _on_rotate() -> void:
 	_turn = (_turn + 1) % 4
+	_turned = true
 	_show_spot()
 
 
@@ -584,18 +698,53 @@ func _on_confirm() -> void:
 	if _reason != "":
 		_play(REJECT_SOUND)
 		return
-	for item in _piece.cost:
-		Supplies.take(item, _piece.cost[item], _player)
-	_stored = Supplies.stored(_player)
-	var placed := _plot.spot_transform(_spot).origin
-	_plot.place(_piece, _spot, _turn)
-	GameEvents.built.emit(_piece)
 	_play(PLACE_STONE_SOUND if _piece.stone else PLACE_SOUND)
 	Haptics.buzz(20)
+	if _moving != null:
+		var there: Variant = _spot
+		_plot.move(_moving, there, _turn)
+		_moving = there                    # è lui il suo posto, adesso: `_drop` lo fa ricomparire lì
+		_pick(-1)
+		_set_target(there)
+		return
+	var swap := _plot.swap_at(_piece, _spot)
+	if swap:
+		_plot.replace(_spot, swap)
+	else:
+		for item in _piece.cost:
+			Supplies.take(item, _piece.cost[item], _player)
+		_stored = Supplies.stored(_player)
+		_plot.place(_piece, _spot, _turn)
+		GameEvents.built.emit(_piece)
 	if _is_furniture(_piece) and not _affordable(_piece):   # piazzato l'ultimo: la sua casella sparisce
 		_pick(-1)
 		return
-	_spot = _free_spot_near(placed)
+	_before = _last
+	_last = _spot
+	var next: Variant = _next_spot()
+	if next == null:
+		_pick(-1)
+		_hint.text = "La casa è chiusa tutt'attorno: per un muro in mezzo scegli il pezzo e tocca dove"
+		return
+	_go_to(next)
+	_refresh()
+
+
+## Sposta: il pezzo toccato torna in mano, senza costi; nel recinto resta suo il posto finché non si conferma.
+func _on_move() -> void:
+	var from: Variant = _target
+	if _plot.move_block(from) != "":
+		_play(REJECT_SOUND)
+		return
+	_set_target(null)
+	var node := _plot.node_at(from)
+	_piece = node.get_meta(&"piece")
+	_moving = from
+	_spot = from
+	_plot.lifted = from
+	_turn = int(node.get_meta(&"turn"))
+	_hold(node)
+	node.hide()
 	_refresh()
 
 
@@ -607,6 +756,7 @@ func _set_target(spot: Variant) -> void:
 	_target = spot
 	if spot != null:
 		_highlight(spot, _pick_mat)
+		_target_top = _height(_plot.node_at(spot))
 		var refund := _plot.refund(spot)
 		_remove_button.text = "Smantella  +" + _cost_text(refund)
 		_remove_button.icon = _cost_icon(refund)
@@ -633,7 +783,7 @@ func _cost_icon(cost: Dictionary) -> Texture2D:
 
 func _highlight(spot: Variant, mat: Material) -> void:
 	for s in _plot.removal(spot):
-		for mesh in _plot.node_at(s).find_children("*", "MeshInstance3D", true, false):
+		for mesh in _meshes_of(_plot.node_at(s)):
 			mesh.material_overlay = mat
 
 
@@ -682,31 +832,13 @@ func _process(_delta: float) -> void:
 	_actions.visible = _ghost != null
 	_remove.visible = _target != null and _piece == null
 	if _ghost:
-		var top := _screen_of(_ghost.global_position + Vector3.UP * _top_of(_piece, _ghost))
+		var top := _screen_of(_ghost.global_position + Vector3.UP * _ghost_top)
 		var base := _screen_of(_ghost.global_position)
 		_place(_actions, top - Vector2(_actions.size.x * 0.5, _actions.size.y + 10))
 		_place(_why, base + Vector2(-_why.size.x * 0.5, 14))
 	if _remove.visible:
-		var node := _plot.node_at(_target)
-		var piece: BuildPieceData = node.get_meta(&"piece")
-		var top := _screen_of(node.global_position + Vector3.UP * _top_of(piece, node))
+		var top := _screen_of(_plot.node_at(_target).global_position + Vector3.UP * _target_top)
 		_place(_remove, top - Vector2(_remove.size.x * 0.5, _remove.size.y + 10))
-
-
-## Altezza sopra cui stanno i pulsanti. Stazioni e arredi: la cima del box di collisione (banco 0,9 m, fucina 1,15 m).
-func _top_of(piece: BuildPieceData, node: Node3D) -> float:
-	if piece.kind in [BuildPieceData.Kind.STATION, BuildPieceData.Kind.DECOR]:
-		for child in node.get_children():
-			if child is CollisionShape3D and child.shape is BoxShape3D:
-				return child.position.y + (child.shape as BoxShape3D).size.y * 0.5
-	match piece.kind:
-		BuildPieceData.Kind.WALL:
-			return 1.7
-		BuildPieceData.Kind.CHEST:
-			return 0.7
-		BuildPieceData.Kind.STATION:
-			return 1.1
-	return 0.3
 
 
 ## Dentro lo schermo e fuori dalla colonna dei pezzi.

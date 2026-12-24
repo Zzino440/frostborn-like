@@ -6,7 +6,9 @@ extends Marker3D
 ## bauli su una casella con pavimento (spot Vector3i(x, z, SPOT_CHEST), verso 0–3 di 90°, al massimo Hearth.max_chests()),
 ## stazioni (banco, fucina) su una casella libera, una per tipo (spot Vector3i(x, z, SPOT_STATION), verso come i bauli),
 ## arredi di casa (tavolo, pelliccia, trofei) su una casella libera, quanti se ne vuole (SPOT_DECOR).
-## Il focolare (BaseHearth) c'è sempre, su `hearth_cell`: su quella casella non si mette niente, attorno sì.
+## Il focolare (BaseHearth) c'è sempre, su `hearth_cell`: su quella casella non si mette niente, attorno sì. Si sposta come gli
+## altri pezzi (spot Vector3i(x, z, SPOT_HEARTH)), ma non si toglie.
+## Spostare (`move`) tiene lo stesso nodo: il baule resta pieno e la stazione continua il suo lavoro.
 ## La scelta di casella e bordo è matematica di griglia sul piano del recinto, non fisica.
 ## Stato salvato da SaveGame (parte `base`): pezzi {piece, cell, edge, data}; `data` terrà il contenuto dei bauli.
 ## Personaggio nuovo (nessun pezzo salvato) = `starter_layout`, la casa in rovina da rimettere in piedi.
@@ -24,8 +26,14 @@ const EDGE_W := 1
 const SPOT_CHEST := 2            ## terza componente dello spot di un baule: Vector3i(x, z, SPOT_CHEST)
 const SPOT_STATION := 3          ## terza componente dello spot di una stazione
 const SPOT_DECOR := 4            ## terza componente dello spot di un arredo di casa
+const SPOT_HEARTH := 5           ## terza componente dello spot del focolare
+const SPOTS := {BuildPieceData.Kind.CHEST: SPOT_CHEST, BuildPieceData.Kind.STATION: SPOT_STATION,
+		BuildPieceData.Kind.DECOR: SPOT_DECOR, BuildPieceData.Kind.HEARTH: SPOT_HEARTH}
 const PIECE_DIR := "res://data/build/"
 const PLAYER_RADIUS := 0.3       ## capsula del PG: un pezzo non si costruisce sopra di lui
+## I manichini di chi comincia, nell'angolo in fondo: pezzi come gli altri, si spostano e si smantellano.
+const DUMMIES: Array[Dictionary] = [{"piece": "build_dummy_straw", "cell": [1, 10]},
+		{"piece": "build_dummy_straw", "cell": [0, 11]}, {"piece": "build_dummy_straw", "cell": [2, 11]}]
 const HEARTH := preload("res://game/systems/hearth/base_hearth.tscn")
 
 @export var cells := 12
@@ -49,6 +57,7 @@ var chests: Dictionary[Vector3i, Node3D] = {}   ## (x, z, SPOT_CHEST); verso nel
 var stations: Dictionary[Vector3i, Node3D] = {} ## (x, z, SPOT_STATION); CraftingStation, verso nella meta `turn`
 var decor: Dictionary[Vector3i, Node3D] = {}    ## (x, z, SPOT_DECOR); verso nella meta `turn`
 var hearth: Node3D                              ## BaseHearth
+var lifted: Variant = null                      ## il pezzo che si sta spostando: per le regole lì non c'è più, nel salvataggio sì
 
 
 func _ready() -> void:
@@ -115,15 +124,19 @@ static func is_decor(spot: Variant) -> bool:
 	return spot is Vector3i and spot.z == SPOT_DECOR
 
 
-## Oggetto che sta su una casella (baule, stazione o arredo), non un muro.
+static func is_hearth(spot: Variant) -> bool:
+	return spot is Vector3i and spot.z == SPOT_HEARTH
+
+
+## Oggetto che sta su una casella (baule, stazione, arredo o focolare), non un muro.
 static func is_cell_object(spot: Variant) -> bool:
-	return is_chest(spot) or is_station(spot) or is_decor(spot)
+	return is_chest(spot) or is_station(spot) or is_decor(spot) or is_hearth(spot)
 
 
 ## Cosa c'è sulla casella: spot del baule, della stazione o dell'arredo; null = niente.
 func object_on(cell: Vector2i) -> Variant:
 	for spot: Vector3i in [Vector3i(cell.x, cell.y, SPOT_CHEST), Vector3i(cell.x, cell.y, SPOT_STATION), Vector3i(cell.x, cell.y, SPOT_DECOR)]:
-		if node_at(spot):
+		if node_at(spot) and not is_same(spot, lifted):
 			return spot
 	return null
 
@@ -134,22 +147,15 @@ func edge_transform(edge: Vector3i) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, PI / 2), corner() + Vector3(edge.x * CELL, 0, (edge.y + 0.5) * CELL))
 
 
-## Dove va il pezzo per il punto toccato: casella (Vector2i) per i pavimenti, bordo (Vector3i) per i muri,
-## casella col terzo numero SPOT_CHEST per i bauli.
+## Il posto del pezzo proprio sotto quel punto: casella (Vector2i) per i pavimenti, bordo (Vector3i) per i muri, casella col
+## terzo numero SPOT_* per il resto.
 func spot_at(piece: BuildPieceData, world: Vector3) -> Variant:
-	match piece.kind:
-		BuildPieceData.Kind.FLOOR:
-			return cell_at(world)
-		BuildPieceData.Kind.CHEST:
-			var cell := cell_at(world)
-			return Vector3i(cell.x, cell.y, SPOT_CHEST)
-		BuildPieceData.Kind.STATION:
-			var cell := cell_at(world)
-			return Vector3i(cell.x, cell.y, SPOT_STATION)
-		BuildPieceData.Kind.DECOR:
-			var cell := cell_at(world)
-			return Vector3i(cell.x, cell.y, SPOT_DECOR)
-	return edge_at(world)
+	return edge_at(world) if piece.kind == BuildPieceData.Kind.WALL else spot_on(piece, cell_at(world))
+
+
+## Il posto di un pezzo che sta su una casella (tutti tranne i muri).
+func spot_on(piece: BuildPieceData, cell: Vector2i) -> Variant:
+	return Vector3i(cell.x, cell.y, SPOTS[piece.kind]) if SPOTS.has(piece.kind) else cell
 
 
 ## `turn` (0–3, quarti di giro) conta solo per bauli e stazioni.
@@ -159,15 +165,16 @@ func spot_transform(spot: Variant, turn := 0) -> Transform3D:
 	return cell_transform(spot) if spot is Vector2i else edge_transform(spot)
 
 
-## "" = si può; altrimenti il motivo da mostrare. Il costo lo controlla chi costruisce.
+## "" = si può; altrimenti il motivo da mostrare. Il costo lo controlla chi costruisce. Un pezzo che si sta spostando (`lifted`)
+## c'è già: valgono solo le regole del posto.
 func check(piece: BuildPieceData, spot: Variant) -> String:
-	if not Hearth.allows(piece):
+	if lifted == null and not Hearth.allows(piece):
 		return Hearth.needs(piece)
-	var why := _check_grid(piece, spot)
-	var most := Hearth.max_chests()   # di più col focolare più alto; non in _check_grid: un baule salvato si rimette sempre
-	if why == "" and piece.kind == BuildPieceData.Kind.CHEST and chests.size() >= most:
+	var why := check_grid(piece, spot)
+	var most := Hearth.max_chests()   # di più col focolare più alto; non in check_grid: un baule salvato si rimette sempre
+	if why == "" and lifted == null and piece.kind == BuildPieceData.Kind.CHEST and chests.size() >= most:
 		why = "Massimo %d bauli" % most
-	if why == "" and not piece.more_at.is_empty():   # come i bauli: quelli salvati si rimettono sempre
+	if why == "" and lifted == null and not piece.more_at.is_empty():   # come i bauli: quelli salvati si rimettono sempre
 		why = _check_more(piece)
 	if why == "" and piece.kind != BuildPieceData.Kind.FLOOR and not (piece.kind != BuildPieceData.Kind.WALL and piece.passable):
 		why = _check_player(piece, spot)
@@ -208,21 +215,24 @@ func reset_pieces() -> void:
 	_load({})
 
 
-func _check_grid(piece: BuildPieceData, spot: Variant) -> String:
+## Le regole della griglia da sole: il posto esiste, è vuoto e il pezzo ha quello su cui poggia.
+func check_grid(piece: BuildPieceData, spot: Variant) -> String:
 	if piece.kind == BuildPieceData.Kind.WALL:
-		return _check_edge(spot)
+		return "" if swap_at(piece, spot) else _check_edge(spot)
 	var cell := Vector2i(spot.x, spot.y)
 	if not in_plot(cell):
 		return "Fuori dal recinto"
-	if cell == hearth_cell:
+	if cell == hearth_cell and not is_hearth(lifted):
 		return "Qui c'è il focolare"
 	if piece.kind == BuildPieceData.Kind.FLOOR:
-		return "Occupato" if floors.has(cell) else ""
+		return "Occupato" if floors.has(cell) and not is_same(cell, lifted) else ""
 	if object_on(cell) != null:
 		return "Occupato"
+	if piece.kind == BuildPieceData.Kind.HEARTH:
+		return "Togli prima il pavimento" if floors.has(cell) else ""
 	if piece.kind == BuildPieceData.Kind.CHEST:
 		return "" if floors.has(cell) else "Serve un pavimento"
-	if piece.kind == BuildPieceData.Kind.STATION and piece.more_at.is_empty() and has_piece(piece.id):
+	if piece.kind == BuildPieceData.Kind.STATION and lifted == null and piece.more_at.is_empty() and has_piece(piece.id):
 		return "Ne hai già uno"
 	return ""
 
@@ -238,7 +248,7 @@ func _check_more(piece: BuildPieceData) -> String:
 func _check_edge(spot: Vector3i) -> String:
 	if not edge_in_plot(spot):
 		return "Fuori dal recinto"
-	if walls.has(spot):
+	if walls.has(spot) and not is_same(spot, lifted):
 		return "Occupato"
 	return "" if _has_floor_beside(spot, floors) else "Serve un pavimento accanto"
 
@@ -294,12 +304,16 @@ func piece_at(world: Vector3) -> Variant:
 	var on: Variant = object_on(cell)
 	if on != null:
 		return on
+	if cell == hearth_cell:
+		return Vector3i(cell.x, cell.y, SPOT_HEARTH)
 	return cell if floors.has(cell) else null
 
 
 ## "" = si può smantellare; altrimenti il motivo. Baule solo vuoto, stazione senza coda né uscita;
 ## pavimento non sotto un baule o una stazione.
 func removal_block(spot: Variant) -> String:
+	if is_hearth(spot):
+		return "Il focolare si può solo spostare"
 	if is_chest(spot):
 		return "" if LootContainer.of(chests[spot]).is_empty() else "Svuota il baule"
 	if is_station(spot):
@@ -309,6 +323,34 @@ func removal_block(spot: Variant) -> String:
 	if on != null:
 		return "C'è un baule" if is_chest(on) else ("C'è una stazione" if is_station(on) else "C'è un arredo")
 	return ""
+
+
+## "" = si può spostare; altrimenti il motivo. Baule pieno e stazione al lavoro si spostano come sono; un pavimento solo se non
+## ci sta sopra niente e nessun muro resterebbe senza.
+func move_block(spot: Variant) -> String:
+	if spot is Vector2i and object_on(spot) != null:
+		return removal_block(spot)
+	return "Regge dei muri" if removal(spot).size() > 1 else ""
+
+
+## Sposta il pezzo in `from` su `to`: lo stesso nodo, con dentro quello che ha.
+func move(from: Variant, to: Variant, turn := 0) -> void:
+	lifted = null
+	var node := node_at(from)
+	if is_hearth(from):
+		hearth_cell = Vector2i(to.x, to.y)
+		_stand_hearth()
+	else:
+		for built: Dictionary in [floors, walls, chests, stations, decor]:
+			if built.find_key(node) != null:
+				built.erase(from)
+				built[to] = node
+				break
+		node.set_meta(&"turn", turn)
+		node.global_transform = spot_transform(to, turn)
+	if _map():
+		_map().clear(footprint(to))
+	_changed()
 
 
 ## Pezzi che smantellare `spot` toglierebbe: lui e, per un pavimento, i muri che restano senza pavimento accanto.
@@ -353,20 +395,35 @@ func paid_for(piece: BuildPieceData) -> Dictionary[ItemData, int]:
 	return piece.cost.duplicate()
 
 
+## Muro, porta e finestra si scambiano sul posto, al livello che c'è già: costano uguale, quindi è gratis. Quello che ci andrebbe
+## scegliendo `piece`; null = lì non c'è un muro, o è già quello.
+func swap_at(piece: BuildPieceData, spot: Variant) -> BuildPieceData:
+	if piece.kind != BuildPieceData.Kind.WALL or lifted != null or not walls.has(spot):
+		return null
+	var here: BuildPieceData = walls[spot].get_meta(&"piece")
+	var there := piece
+	while there and there.level < here.level:
+		there = there.upgrade
+	return there if there != here else null
+
+
 ## Livello successivo del pezzo in `spot` (null = è già all'ultimo o non si potenzia).
 func next_level(spot: Variant) -> BuildPieceData:
 	var node := node_at(spot)
 	return node.get_meta(&"piece").upgrade if node else null
 
 
-## Potenzia: il pezzo in `spot` lascia il posto al suo livello successivo (stesso posto e verso). Il costo lo toglie
-## chi chiama.
+## Potenzia: il pezzo in `spot` lascia il posto al suo livello successivo. Il costo lo toglie chi chiama.
 func upgrade(spot: Variant) -> void:
+	replace(spot, next_level(spot))
+
+
+## Un altro pezzo al posto di quello in `spot`, nello stesso verso.
+func replace(spot: Variant, with: BuildPieceData) -> void:
 	var old := node_at(spot)
-	var next: BuildPieceData = old.get_meta(&"piece").upgrade
 	var turn := int(old.get_meta(&"turn"))
 	old.queue_free()
-	place(next, spot, turn)
+	place(with, spot, turn)
 
 
 func remove(spot: Variant) -> void:
@@ -386,6 +443,8 @@ func remove(spot: Variant) -> void:
 
 
 func node_at(spot: Variant) -> Node3D:
+	if is_hearth(spot):
+		return hearth
 	if is_chest(spot):
 		return chests.get(spot)
 	if is_station(spot):
@@ -414,7 +473,7 @@ func to_dict() -> Dictionary:
 	for spot in decor:
 		out.append({"piece": String(decor[spot].get_meta(&"piece").id), "cell": [spot.x, spot.y],
 				"data": {"turn": int(decor[spot].get_meta(&"turn"))}})
-	return {"pieces": out, "hearth": [hearth_cell.x, hearth_cell.y]}
+	return {"pieces": out, "hearth": [hearth_cell.x, hearth_cell.y], "dummies": true}
 
 
 func _load(base: Dictionary) -> void:
@@ -425,7 +484,10 @@ func _load(base: Dictionary) -> void:
 		while p:   # anche i livelli sopra, salvati col loro id
 			by_id[String(p.id)] = p
 			p = p.upgrade
-	for entry in base.get("pieces", starter_layout):
+	var layout: Array = base.get("pieces", starter_layout)
+	if not base.has("dummies"):   # partita nuova, o di quando stavano nel prato fuori dal recinto (fino al 24 dicembre 2026)
+		layout = layout + DUMMIES
+	for entry in layout:
 		var piece: BuildPieceData = by_id.get(str(entry.get("piece")))
 		var c: Array = entry.get("cell", [])
 		if not piece or c.size() != 2:
@@ -441,7 +503,7 @@ func _load(base: Dictionary) -> void:
 			spot = Vector3i(int(c[0]), int(c[1]), SPOT_STATION)
 		elif piece.kind == BuildPieceData.Kind.DECOR:
 			spot = Vector3i(int(c[0]), int(c[1]), SPOT_DECOR)
-		if _check_grid(piece, spot) == "":   # solo la griglia: lo stato del mondo si ripristina dopo (GameMap)
+		if check_grid(piece, spot) == "":   # solo la griglia: lo stato del mondo si ripristina dopo (GameMap)
 			place(piece, spot, int(data.get("turn", 0)) % 4)
 			if is_chest(spot) and data.get("items") is Array:
 				LootContainer.of(chests[spot]).load_saved(data["items"])
@@ -487,7 +549,18 @@ func _place_hearth(base: Dictionary) -> void:
 		hearth_cell = _free_hearth_cell(base["pieces"])
 	if not hearth:
 		hearth = HEARTH.instantiate()
+		var piece := BuildPieceData.new()   # per spostarlo come gli altri; non sta in data/build/: non si costruisce
+		piece.id = &"hearth"
+		piece.display_name = "Focolare"
+		piece.kind = BuildPieceData.Kind.HEARTH
+		piece.stone = true
+		hearth.set_meta(&"piece", piece)
+		hearth.set_meta(&"turn", 0)
 		add_child(hearth)
+	_stand_hearth()
+
+
+func _stand_hearth() -> void:
 	hearth.global_transform = cell_transform(hearth_cell).translated(Vector3.DOWN * FLOOR_TOP)
 	_pave_hearth()
 
@@ -551,9 +624,9 @@ func _check_player(piece: BuildPieceData, spot: Variant) -> String:
 	var blocked_edge := func(edge: Vector3i) -> bool:
 		if edge == spot and piece.kind == BuildPieceData.Kind.WALL:
 			return not piece.passable
-		return walls.has(edge) and not walls[edge].get_meta(&"piece").passable
+		return walls.has(edge) and not is_same(edge, lifted) and not walls[edge].get_meta(&"piece").passable
 	var blocked_cell := func(cell: Vector2i) -> bool:
-		if cell == hearth_cell or (is_cell_object(spot) and Vector2i(spot.x, spot.y) == cell):
+		if (cell == hearth_cell and not is_hearth(lifted)) or (is_cell_object(spot) and Vector2i(spot.x, spot.y) == cell):
 			return true
 		var on: Variant = object_on(cell)
 		return on != null and not node_at(on).get_meta(&"piece").passable
