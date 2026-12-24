@@ -9,5 +9,6 @@ id = &"rune_ansuz"
 title = "Ansuz"
 order = 4
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.344, 0.902, 0.344, 0.098, 0.334, 0.118, 0.696, 0.398, 0.334, 0.352, 0.697, 0.632)
 meaning = "La bocca del dio: chi ascolta sa dove guardare."
 text = "Bauli, giacimenti e pietre incise si vedono sul bordo della minimappa anche da lontano."

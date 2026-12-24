@@ -9,5 +9,6 @@ id = &"rune_thurisaz"
 title = "Thurisaz"
 order = 3
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.344, 0.902, 0.344, 0.098, 0.334, 0.259, 0.666, 0.507, 0.666, 0.493, 0.334, 0.741)
 meaning = "La spina, il gigante: chi la stringe si ferisce."
 text = "Ogni quarto colpo di piccone stacca un pezzo in più."

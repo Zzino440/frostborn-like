@@ -10,5 +10,6 @@ title = "Naudiz"
 aett = 1
 order = 2
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.5, 0.902, 0.5, 0.098, 0.303, 0.353, 0.697, 0.616)
 meaning = "Il bisogno: stringe il petto e insegna a resistere."
 text = "Sotto il 35% di vita subisci il 30% di danni in meno."

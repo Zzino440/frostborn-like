@@ -4,7 +4,17 @@
 [ext_resource type="Theme" path="res://game/ui/theme/ui_theme.tres" id="ui_theme"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="theme"]
 [ext_resource type="FontFile" path="res://assets/fonts/barlow/BarlowCondensed-Medium.ttf" id="medium"]
-[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_stone.svg" id="stone"]
+[ext_resource type="Script" path="res://game/ui/saga/story_words.gd" id="words"]
+[ext_resource type="Script" path="res://game/ui/saga/story_sign.gd" id="sign"]
+[ext_resource type="Shader" path="res://game/ui/saga/story_sign.gdshader" id="sign_shader"]
+[ext_resource type="Shader" path="res://game/ui/saga/story_backdrop.gdshader" id="backdrop"]
+[ext_resource type="PackedScene" path="res://game/ui/saga/story_slab.tscn" id="slab"]
+[ext_resource type="Texture2D" path="res://assets/environment/barrow/barrow_mist_v01.png" id="rough"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/story/story_dark.ogg" id="dark_sound"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/story/story_slab.ogg" id="slab_sound"]
+[ext_resource type="AudioStream" path="res://game/ui/saga/story_breath.tres" id="breath_sound"]
+[ext_resource type="Texture2D" path="res://assets/environment/barrow/barrow_door_sign_crown_v01.png" id="crown"]
+[ext_resource type="Texture2D" path="res://assets/environment/barrow/barrow_door_sign_hand_v01.png" id="hand"]
 
 [sub_resource type="Gradient" id="line_gradient"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -16,13 +26,32 @@ width = 256
 height = 2
 
 [sub_resource type="Gradient" id="band_gradient"]
-offsets = PackedFloat32Array(0, 0.22, 0.78, 1)
-colors = PackedColorArray(0.03, 0.04, 0.05, 0, 0.03, 0.04, 0.05, 0.62, 0.03, 0.04, 0.05, 0.62, 0.03, 0.04, 0.05, 0)
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.03, 0.04, 0.05, 0.74, 0.03, 0.04, 0.05, 0.56, 0.03, 0.04, 0.05, 0)
 
 [sub_resource type="GradientTexture2D" id="band"]
 gradient = SubResource("band_gradient")
-width = 256
-height = 4
+width = 128
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="ShaderMaterial" id="backdrop_look"]
+shader = ExtResource("backdrop")
+shader_parameter/rough = ExtResource("rough")
+
+[sub_resource type="ShaderMaterial" id="sign_look"]
+shader = ExtResource("sign_shader")
+shader_parameter/rough = ExtResource("rough")
+
+[sub_resource type="Gradient" id="spark_fade"]
+offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
+colors = PackedColorArray(1, 0.75, 0.4, 0, 1, 0.68, 0.32, 0.95, 0.95, 0.38, 0.12, 0.7, 0.6, 0.15, 0.05, 0)
+
+[sub_resource type="Gradient" id="ash_fade"]
+offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
+colors = PackedColorArray(0.62, 0.7, 0.76, 0, 0.62, 0.7, 0.76, 0.45, 0.5, 0.56, 0.6, 0.35, 0.4, 0.45, 0.5, 0)
 
 [sub_resource type="StyleBoxFlat" id="edit"]
 content_margin_left = 20.0
@@ -72,27 +101,44 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -26.0
+offset_right = 40.0
+offset_bottom = 26.0
 mouse_filter = 2
 texture = SubResource("band")
 expand_mode = 1
 
-[node name="WhisperText" type="Label" parent="Root/Whisper"]
-unique_name_in_owner = true
+[node name="Row" type="HBoxContainer" parent="Root/Whisper"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 60.0
-offset_right = -60.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.925, 0.894, 0.824, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.5)
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Hand" type="TextureRect" parent="Root/Whisper/Row"]
+modulate = Color(0.561, 0.839, 0.949, 0.85)
+texture_filter = 4
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("hand")
+expand_mode = 1
+
+[node name="WhisperText" type="RichTextLabel" parent="Root/Whisper/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/default_color = Color(0.925, 0.894, 0.824, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.55)
 theme_override_constants/outline_size = 5
-theme_override_constants/line_spacing = -2
-theme_override_font_sizes/font_size = 24
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
+theme_override_constants/line_separation = -2
+theme_override_font_sizes/normal_font_size = 24
+autowrap_mode = 0
+script = ExtResource("words")
 
 [node name="Veil" type="Control" parent="Root"]
 unique_name_in_owner = true
@@ -112,7 +158,55 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+color = Color(0.022, 0.03, 0.038, 0.86)
+
+[node name="Backdrop" type="ColorRect" parent="Root/Veil"]
+unique_name_in_owner = true
+material = SubResource("backdrop_look")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 color = Color(0.022, 0.03, 0.038, 1)
+
+[node name="Sparks" type="CPUParticles2D" parent="Root/Veil/Backdrop"]
+unique_name_in_owner = true
+emitting = false
+amount = 26
+lifetime = 5.0
+preprocess = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(700, 20)
+direction = Vector2(0, -1)
+spread = 24.0
+gravity = Vector2(0, -8)
+initial_velocity_min = 45.0
+initial_velocity_max = 130.0
+tangential_accel_min = -18.0
+tangential_accel_max = 18.0
+scale_amount_min = 1.5
+scale_amount_max = 3.6
+color_ramp = SubResource("spark_fade")
+
+[node name="Ash" type="CPUParticles2D" parent="Root/Veil/Backdrop"]
+unique_name_in_owner = true
+emitting = false
+amount = 30
+lifetime = 9.0
+preprocess = 8.0
+emission_shape = 3
+emission_rect_extents = Vector2(760, 20)
+direction = Vector2(0.25, 1)
+spread = 18.0
+gravity = Vector2(0, 2)
+initial_velocity_min = 45.0
+initial_velocity_max = 85.0
+tangential_accel_min = -10.0
+tangential_accel_max = 10.0
+scale_amount_min = 1.5
+scale_amount_max = 4.0
+color_ramp = SubResource("ash_fade")
 
 [node name="Card" type="VBoxContainer" parent="Root/Veil"]
 unique_name_in_owner = true
@@ -130,16 +224,18 @@ mouse_filter = 2
 theme_override_constants/separation = 18
 alignment = 1
 
-[node name="Emblem" type="TextureRect" parent="Root/Veil/Card"]
+[node name="Sign" type="TextureRect" parent="Root/Veil/Card"]
 unique_name_in_owner = true
-modulate = Color(0.561, 0.839, 0.949, 0.9)
-custom_minimum_size = Vector2(72, 72)
+texture_filter = 4
+material = SubResource("sign_look")
+custom_minimum_size = Vector2(168, 168)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-texture = ExtResource("stone")
+texture = ExtResource("crown")
 expand_mode = 1
 stretch_mode = 5
+script = ExtResource("sign")
 
 [node name="Caption" type="Label" parent="Root/Veil/Card"]
 unique_name_in_owner = true
@@ -151,6 +247,7 @@ horizontal_alignment = 1
 uppercase = true
 
 [node name="Line" type="TextureRect" parent="Root/Veil/Card"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(420, 2)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -158,16 +255,21 @@ mouse_filter = 2
 texture = SubResource("line")
 expand_mode = 1
 
-[node name="Words" type="Label" parent="Root/Veil/Card"]
+[node name="Words" type="RichTextLabel" parent="Root/Veil/Card"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.925, 0.894, 0.824, 1)
-theme_override_constants/line_spacing = 8
-theme_override_fonts/font = ExtResource("medium")
-theme_override_font_sizes/font_size = 34
-horizontal_alignment = 1
-autowrap_mode = 3
+theme_override_colors/default_color = Color(0.925, 0.894, 0.824, 1)
+theme_override_constants/line_separation = 8
+theme_override_constants/outline_size = 7
+theme_override_fonts/normal_font = ExtResource("medium")
+theme_override_font_sizes/normal_font_size = 34
+script = ExtResource("words")
+
+[node name="Slab" parent="Root/Veil/Card" instance=ExtResource("slab")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
 
 [node name="Hint" type="Label" parent="Root/Veil/Card"]
 unique_name_in_owner = true
@@ -268,6 +370,40 @@ size_flags_horizontal = 4
 focus_mode = 0
 theme_type_variation = &"AccentButton"
 text = "Incidilo"
+
+[node name="DarkSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("dark_sound")
+volume_db = -10.0
+bus = &"SFX"
+
+[node name="SlabSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("slab_sound")
+volume_db = -10.0
+bus = &"SFX"
+
+[node name="SignSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -12.0
+bus = &"SFX"
+
+[node name="NoteSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -10.0
+bus = &"SFX"
+
+[node name="TickSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -14.0
+max_polyphony = 3
+bus = &"SFX"
+
+[node name="BreathSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("breath_sound")
+volume_db = -16.0
+bus = &"SFX"
 
 [node name="Skip" type="Button" parent="Root/Veil"]
 unique_name_in_owner = true

@@ -16,6 +16,7 @@ title = "Ingwaz"
 aett = 2
 order = 6
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.492, 0.163, 0.805, 0.509, 0.805, 0.491, 0.492, 0.837, 0.508, 0.837, 0.195, 0.491, 0.195, 0.509, 0.508, 0.163)
 meaning = "Ing, che attraversò l'onda e il suo carro lo seguì."
 text = "Urli, Giro e Balzo tornano pronti in tre quarti del tempo."
 modifiers = Array[ExtResource("stat")]([SubResource("m1")])

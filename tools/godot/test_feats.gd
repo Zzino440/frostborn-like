@@ -346,6 +346,14 @@ func _page() -> void:
 	_check(_feats.unseen == 0 and not panel._feats_dot.visible, "guardata la lista si spegne")
 	var page: Node = panel.get_node("%Feats")
 	_check(page._grid.get_child_count() == 3 and page._note.text.contains(str(_feats.all().size() - 3)), "tre schede, le altre si contano e basta")
+	var card: Node = page._grid.get_child(0)
+	_check(card.studs.shown == 0 and _feats.steps(_feat(&"feat_songs")) == 1, "davanti quella col gradino nuovo, e la borchia manca ancora")
+	await create_timer(0.9).timeout
+	_check(card.studs.shown == 1 and page._grid.get_child(0) == card, "poi si pianta")
+	_saga.note(&"killed", &"enemy_wolf", 1)
+	await _frames(3)
+	card = page._grid.get_child(0)
+	_check(card.id == &"feat_songs" and card.studs.shown == 1, "la lista che si rifà non cambia chi sta davanti, né toglie la borchia")
 	_main.get_node("Hud").close_panels()
 
 

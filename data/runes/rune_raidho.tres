@@ -9,5 +9,6 @@ id = &"rune_raidho"
 title = "Raidho"
 order = 5
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.312, 0.902, 0.312, 0.098, 0.302, 0.12, 0.651, 0.302, 0.65, 0.29, 0.35, 0.507, 0.384, 0.459, 0.694, 0.9)
 meaning = "Il cavalcare: lieve a chi lo racconta, duro a chi sta in sella."
 text = "Cammini il 10% più in fretta quando non combatti."

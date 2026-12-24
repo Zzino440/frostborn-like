@@ -1,10 +1,13 @@
 extends VBoxContainer
 ## Linguetta «Rune» della schermata Eroe: tre famiglie da otto, e sotto una scheda per famiglia. La scheda mostra la prossima
-## da incidere, o quella toccata nella fila. In fondo a ogni fila le tacche della sua via: toccandole, sotto ci sono i tre passi
-## al posto delle rune; quando una runa ne apre uno si va lì da soli. «Rincidi» le fa tornare tutte da scegliere, gratis, ma
-## solo nella base.
+## da incidere, o quella toccata nella fila: tenendo premuto «Incidi» la si scava nella pietra (RuneCard). In fondo a ogni fila
+## le tacche della sua via: toccandole, sotto ci sono i tre passi al posto delle rune; quando una runa ne apre uno si va lì da
+## soli. «Rincidi» le fa tornare tutte da scegliere, gratis, ma solo nella base.
+
+signal rune_carved
 
 const AETT_NAMES := ["Freyr", "Hagall", "Týr"]
+const CARVE_DB := -11.0
 const AMONG := ["", "è rimasta una famiglia sola", "scegline una fra queste due", "scegline una fra queste tre"]   ## per famiglie non finite
 
 var _player: Node
@@ -16,6 +19,7 @@ var _steps: Array[StepCard] = []
 var _way: WayData                      ## via mostrata sotto (null = le rune)
 var _status := Label.new()
 var _forget := RoomyButton.new()
+var _hushing: Tween
 
 
 func _ready() -> void:
@@ -58,6 +62,8 @@ func _ready() -> void:
 	add_child(cards)
 	for aett: int in RuneData.Aett.values():
 		var card := RuneCard.new()
+		card.carving.connect(_start_sound)
+		card.let_go.connect(_hush)
 		card.carve_pressed.connect(_carve)
 		cards.add_child(card)
 		_cards.append(card)
@@ -69,7 +75,7 @@ func _ready() -> void:
 	Progress.step_opened.connect(_on_step_opened)
 	%AskForget.confirmed.connect(func() -> void:
 		Progress.forget_runes()
-		%CarveSound.play())
+		%ForgetSound.play())
 
 
 func bind(player: Node) -> void:
@@ -132,8 +138,10 @@ func _show_way(way: WayData) -> void:
 	refresh()
 
 
-## La runa appena incisa ha aperto un passo: è quello che si vede.
+## La runa appena incisa ha aperto un passo: accesa la pietra, è quello che si vede.
 func _on_step_opened(step: WayStepData, way: WayData) -> void:
+	while _cards.any(func(card: RuneCard) -> bool: return card.is_busy()):
+		await get_tree().process_frame
 	if not is_visible_in_tree():
 		return
 	_way = way
@@ -147,13 +155,24 @@ func _on_step_opened(step: WayStepData, way: WayData) -> void:
 
 func _carve(rune: RuneData) -> void:
 	_picked[rune.aett] = null
-	if not Progress.carve(rune):
-		return
+	if Progress.carve(rune):
+		_branches[rune.aett].light_up(rune)
+		rune_carved.emit()
+
+
+## Lo scalpello suona da quando si preme: i colpi cadono insieme a quelli che si vedono.
+func _start_sound() -> void:
+	if _hushing:
+		_hushing.kill()
+	%CarveSound.volume_db = CARVE_DB
 	%CarveSound.play()
-	Haptics.buzz(30)
-	for cell in _branches[rune.aett].cells:
-		if cell.rune == rune:
-			cell.flash()
+
+
+## Lasciata a metà: il suono si spegne lì.
+func _hush() -> void:
+	_hushing = create_tween()
+	_hushing.tween_property(%CarveSound, ^"volume_db", -60.0, 0.15)
+	_hushing.tween_callback(%CarveSound.stop)
 
 
 func _ask_forget() -> void:

@@ -1,9 +1,9 @@
 class_name SagaPanel
 extends ScreenPanel
-## La saga del giocatore (tasto J, docs/progression.md → «La storia»), in sei linguette: gli atti con la loro strofa,
-## scritta man mano, e i passi fatti; le richieste dei corvi; le imprese coi loro gradini (FeatsPage); le pietre di Ásta lette;
-## i conti della partita; il diario, gli ultimi messaggi da rileggere (MessageLog). Solo il passo di adesso è svelato: quelli
-## dopo si contano e basta.
+## La saga del giocatore (tasto J, docs/progression.md → «La storia»), in sei linguette: gli atti col loro segno e la strofa,
+## scritta man mano (i versi nuovi si accendono la prima volta che si guardano), e i passi fatti; le richieste dei corvi; le
+## imprese coi loro gradini (FeatsPage); le pietre di Ásta lette, sulla loro lastra (StorySlab); i conti della partita; il
+## diario, gli ultimi messaggi da rileggere (MessageLog). Solo il passo di adesso è svelato: quelli dopo si contano e basta.
 ## Da fuori: `Hud.open_panel(&"SagaPanel").show_tab(&"requests")`.
 
 const CHECK := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
@@ -11,11 +11,17 @@ const FAME_ICON := preload("res://assets/third_party/game_icons/trophy.svg")
 const PARCHMENT := Color("ece4d2")
 const ICE := Color("8fd6f2")
 const BRONZE := Color("c9ab74")
+const VERSE := 1.5                              ## secondi per accendere un verso nuovo
+const EMBER_GAP := 210                          ## millisecondi fra uno scoppiettio e l'altro
 const TABS: Array[StringName] = [&"story", &"requests", &"feats", &"stones", &"records", &"log"]
 
 var _tab := &"story"
 var _chapter := -1                              ## atto mostrato (-1 = quello di adesso)
+var _verses := {}                               ## atto → i suoi versi l'ultima volta che si sono guardati («» = da scrivere)
+var _verse_of := -1                             ## atto della strofa disegnata adesso
+var _ticked := 0
 var _stone: StoneData
+var _carved: StoneData                          ## quella sulla lastra adesso
 var _feats_dot := AttentionDot.new(6.0)         ## gradini presi da quando si è guardata la lista
 
 @onready var _tab_buttons := {story = %StoryTab, requests = %RequestsTab, feats = %FeatsTab, stones = %StonesTab, records = %RecordsTab, log = %LogTab}
@@ -32,7 +38,11 @@ func _bound() -> void:
 	Progress.changed.connect(refresh)
 	visibility_changed.connect(func() -> void:
 		if not visible:
-			_chapter = -1)
+			_chapter = -1
+			_verse_of = -1)
+	%SlabBox.resized.connect(_fit_slab)
+	for chapter: ChapterData in Saga.chapters():
+		_verses[chapter.number] = _verses_of(chapter)
 	_on_ravens_changed()
 
 
@@ -85,20 +95,18 @@ func _refresh_story() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.disabled = data.number > now
-		button.text = "   %s\n   %s" % [data.title if data.number <= now else "Atto ancora da scrivere",
-				"%d di %d" % [closed, steps.size()] if data.number <= now else ""]
+		if data.number <= now:
+			button.add_child(_chapter_row(data, "%d di %d" % [closed, steps.size()], data.number == shown))
+		else:
+			button.text = "   Atto ancora da scrivere"
 		button.pressed.connect(func() -> void:
 			_chapter = data.number
 			refresh())
 		%Chapters.add_child(button)
 	var chapter: ChapterData = Saga.chapter(shown)
 	%VerseTitle.text = chapter.title
-	_clear(%Verse)
-	for i in chapter.lines.size():
-		var written: bool = Saga.is_written(chapter, i)
-		var line := _label(Saga.verse(chapter, i) if written else "· · ·", 25, PARCHMENT if written else Color(PARCHMENT, 0.25))
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		%Verse.add_child(line)
+	%Mark.texture = chapter.mark
+	_write_verse(chapter)
 	_clear(%Steps)
 	if step and step.chapter == shown:
 		%Steps.add_child(_current_row(step))
@@ -110,6 +118,67 @@ func _refresh_story() -> void:
 	closed_steps.reverse()
 	for objective: ObjectiveData in closed_steps:
 		%Steps.add_child(_done_row(objective))
+
+
+## Segno, titolo e passi fatti di un atto, dentro il suo pulsante.
+func _chapter_row(data: ChapterData, count: String, picked: bool) -> Control:
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 14)
+	var mark := _icon(data.mark, 52)
+	mark.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.modulate = BRONZE if picked else Color(PARCHMENT, 0.7)
+	row.add_child(mark)
+	var names := VBoxContainer.new()
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	names.add_theme_constant_override(&"separation", -4)
+	names.add_child(_label(data.title, 22, PARCHMENT))
+	names.add_child(_label(count, 19, Color(PARCHMENT, 0.65)))
+	row.add_child(names)
+	return row
+
+
+func _verses_of(chapter: ChapterData) -> Array:
+	return range(chapter.lines.size()).map(func(i: int) -> String: return Saga.verse(chapter, i) if Saga.is_written(chapter, i) else "")
+
+
+## La strofa: i versi scritti dall'ultima volta che si è guardata si accendono uno dopo l'altro.
+func _write_verse(chapter: ChapterData) -> void:
+	var before: Array = _verses[chapter.number]
+	var now := _verses_of(chapter)
+	if _verse_of == chapter.number and now == before:
+		return                                   # niente di nuovo: quelli che si stanno accendendo continuano
+	_verse_of = chapter.number
+	_verses[chapter.number] = now
+	_clear(%Verse)
+	var fresh := create_tween()
+	fresh.tween_interval(0.35)
+	for i in now.size():
+		if now[i] == "":
+			%Verse.add_child(_label("· · ·", 25, Color(PARCHMENT, 0.25)))
+			continue
+		var line := StoryWords.new()
+		line.centered = false
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.add_theme_font_size_override(&"normal_font_size", 25)
+		line.add_theme_color_override(&"default_color", PARCHMENT)
+		%Verse.add_child(line)
+		if now[i] == before[i]:
+			line.text = now[i]
+			continue
+		line.text = " "
+		line.word_lit.connect(_tick.unbind(1))
+		fresh.tween_callback(line.write.bind(now[i], VERSE))
+		fresh.tween_interval(VERSE)
+
+
+func _tick() -> void:
+	if Time.get_ticks_msec() - _ticked >= EMBER_GAP:
+		_ticked = Time.get_ticks_msec()
+		%VerseSound.play()
 
 
 func _steps_of(number: int) -> Array:
@@ -249,8 +318,17 @@ func _refresh_stones() -> void:
 			_stone = stone
 			refresh())
 		%StoneList.add_child(button)
-	%StoneTitle.text = _stone.title if _stone else "Le pietre di Ásta"
-	%StoneText.text = _stone.text if _stone else "Qualcuno incide righe sulle pietre e le lascia in giro. Una a uscita, nelle terre: la minimappa la segna."
+	%NoStones.visible = _stone == null
+	%SlabBox.visible = _stone != null
+	if _stone and _stone != _carved:
+		_carved = _stone
+		%Slab.carve(_stone.title, %Slab.words.balanced(Saga.stone_words(_stone), 34, %Slab.words.size.x), 34)
+
+
+## La lastra ha le sue misure: nei pannelli stretti si rimpicciolisce tutta.
+func _fit_slab() -> void:
+	%Slab.scale = Vector2.ONE * minf(%SlabBox.size.x / %Slab.size.x, 1.0)
+	%Slab.position = (%SlabBox.size - %Slab.size * %Slab.scale) * 0.5
 
 
 ## Dove cercarne una non letta, senza svelarne il titolo.

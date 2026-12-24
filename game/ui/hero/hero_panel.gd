@@ -22,6 +22,7 @@ func _ready() -> void:
 		button.add_child(_dots[button])
 	for title: String in ["Vita", "Difesa", "Riduzione", "Danno"]:
 		_stats[title] = _pill(title)
+	%Runes.rune_carved.connect(%Preview.glow)
 	%Gifts.choose_pressed.connect(func() -> void: owner.open_panel(&"GiftPanel"))
 	_show_tab(_runes_button)
 

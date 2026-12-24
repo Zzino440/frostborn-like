@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/rune_carve.ogg" id="carve"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/story/story_slab.ogg" id="forget"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="pick"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/rune_ready.ogg" id="way"]
 [ext_resource type="PackedScene" path="res://game/ui/hero/hero_preview.tscn" id="preview"]
@@ -262,6 +263,12 @@ layout_mode = 1
 unique_name_in_owner = true
 stream = ExtResource("carve")
 volume_db = -11.0
+bus = &"SFX"
+
+[node name="ForgetSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("forget")
+volume_db = -8.0
 bus = &"SFX"
 
 [node name="WaySound" type="AudioStreamPlayer" parent="."]

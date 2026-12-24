@@ -10,5 +10,6 @@ title = "Isa"
 aett = 1
 order = 3
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.5, 0.902, 0.5, 0.098)
 meaning = "Il ghiaccio, ponte largo che non perdona."
 text = "Ogni colpo subìto ti indurisce la pelle: fino al 32% di danni in meno per 6 secondi."

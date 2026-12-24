@@ -423,7 +423,7 @@ func _in_game() -> void:
 	_saga.stage.whisper("Riga della partita nuova.")
 	hud.close_panels()
 	await create_timer(2.2).timeout
-	_check(band.modulate.a > 0.9 and _saga.stage.get_node("%WhisperText").text == "Riga della partita nuova.", "partita nuova: il sussurro di quella vecchia non torna")
+	_check(band.modulate.a > 0.9 and _saga.stage.get_node("%WhisperText").get_parsed_text() == "Riga della partita nuova.", "partita nuova: il sussurro di quella vecchia non torna")
 
 	# Due passi chiusi di fila: si salutano tutti e due
 	var two: Array = _saga.objectives().slice(0, 2)
@@ -456,6 +456,7 @@ func _in_game() -> void:
 		hud.open_panel(&"SagaPanel").show_tab(tab)
 		await process_frame
 	var panel: Control = hud.open_panel(&"SagaPanel")
+	_check(panel.get_node(^"%Slab")._look != _saga.stage.get_node(^"%Slab")._look, "la lastra del cartello e quella della Saga hanno ognuna la sua scritta")
 	panel.show_tab(&"requests")
 	await process_frame
 	_check(panel.get_node("%Cards").get_child_count() == 3 and not _saga.ravens.unseen, "pannello: tre richieste, il corvo le sa lette")

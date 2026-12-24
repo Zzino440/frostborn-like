@@ -16,6 +16,7 @@ title = "Sowilo"
 aett = 1
 order = 8
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.682, 0.104, 0.334, 0.319, 0.334, 0.307, 0.666, 0.506, 0.666, 0.494, 0.334, 0.694, 0.334, 0.681, 0.682, 0.897)
 meaning = "Il sole, ruota lucente e rovina del ghiaccio."
 text = "Ogni nemico abbattuto ti rende 6 di vita."
 modifiers = Array[ExtResource("stat")]([SubResource("m1")])

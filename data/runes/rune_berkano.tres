@@ -10,5 +10,6 @@ title = "Berkano"
 aett = 2
 order = 2
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.312, 0.902, 0.312, 0.098, 0.302, 0.12, 0.682, 0.318, 0.682, 0.307, 0.318, 0.505, 0.318, 0.494, 0.682, 0.693, 0.682, 0.682, 0.302, 0.88)
 meaning = "La betulla: non dà frutti, eppure rinasce sempre."
 text = "Cibi e cure rendono il 35% in più."

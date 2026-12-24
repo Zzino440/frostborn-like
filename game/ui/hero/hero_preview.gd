@@ -2,11 +2,14 @@ extends LiveView
 ## Il PG dal vivo in un riquadro (schermata Eroe): copia del modello in un mondo 3D suo, come nello Zaino. Si gira col dito.
 
 const TURN_SPEED := 0.01                ## radianti per pixel di trascinamento
+const GLOW := Color(0.62, 0.90, 1.0)    ## la luce di una runa appena incisa
 
 var _player: Node
 var _model: CharacterModel
 var _worn: Dictionary[int, ItemData] = {}
 var _held: ItemData
+
+@onready var _plain := ($Viewport/Light as DirectionalLight3D).light_color
 
 
 func bind(player: Node) -> void:
@@ -27,6 +30,14 @@ func sync() -> void:
 		if item != _worn.get(slot):
 			_worn[slot] = item
 			_model.set_wear(slot, item)
+
+
+## Una runa incisa arriva anche a chi la porta: la luce si fa di ghiaccio e poi torna quella di sempre.
+func glow() -> void:
+	var light: DirectionalLight3D = $Viewport/Light
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(light, ^"light_color", _plain, 1.1).from(GLOW)
+	tween.tween_property(light, ^"light_energy", 1.0, 1.1).from(1.8)
 
 
 func _gui_input(event: InputEvent) -> void:

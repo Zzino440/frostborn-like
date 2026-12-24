@@ -9,5 +9,6 @@ id = &"rune_gebo"
 title = "Gebo"
 order = 7
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.196, 0.132, 0.804, 0.869, 0.804, 0.132, 0.196, 0.868)
 meaning = "Il dono: chi dà riceve, e il conto torna sempre."
 text = "Ogni cibo o cura che crei ne dà uno in più."

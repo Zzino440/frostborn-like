@@ -1,15 +1,32 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/ui/hud/announcer.gd" id="1"]
+[ext_resource type="Script" path="res://game/ui/saga/story_words.gd" id="words"]
+[ext_resource type="FontFile" path="res://assets/fonts/barlow/BarlowCondensed-SemiBold.ttf" id="semibold"]
 
 [sub_resource type="Gradient" id="band"]
-offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
-colors = PackedColorArray(0.03, 0.04, 0.05, 0, 0.03, 0.04, 0.05, 0.72, 0.03, 0.04, 0.05, 0.72, 0.03, 0.04, 0.05, 0)
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.03, 0.04, 0.05, 0.82, 0.03, 0.04, 0.05, 0.62, 0.03, 0.04, 0.05, 0)
 
 [sub_resource type="GradientTexture2D" id="band_tex"]
 gradient = SubResource("band")
-width = 256
-height = 4
+width = 128
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="line"]
+colors = PackedColorArray(0.89, 0.71, 0.42, 0, 0.89, 0.71, 0.42, 0.95)
+
+[sub_resource type="GradientTexture2D" id="line_in"]
+gradient = SubResource("line")
+width = 128
+height = 2
+
+[sub_resource type="FontVariation" id="spaced"]
+base_font = ExtResource("semibold")
+spacing_glyph = 1
 
 [node name="Announcer" type="Control"]
 modulate = Color(1, 1, 1, 0)
@@ -30,6 +47,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = -22.0
+offset_bottom = 22.0
 mouse_filter = 2
 texture = SubResource("band_tex")
 expand_mode = 1
@@ -43,13 +62,40 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
 
-[node name="Title" type="Label" parent="Lines"]
+[node name="Head" type="HBoxContainer" parent="Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="LineLeft" type="TextureRect" parent="Lines/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 2)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = SubResource("line_in")
+expand_mode = 1
+
+[node name="Title" type="RichTextLabel" parent="Lines/Head"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 40
-text = "Titolo"
-horizontal_alignment = 1
+theme_override_colors/default_color = Color(0.96, 0.94, 0.89, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/normal_font = SubResource("spaced")
+theme_override_font_sizes/normal_font_size = 40
+autowrap_mode = 0
+script = ExtResource("words")
+
+[node name="LineRight" type="TextureRect" parent="Lines/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 2)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = SubResource("line_in")
+expand_mode = 1
+flip_h = true
 
 [node name="Text" type="Label" parent="Lines"]
 unique_name_in_owner = true

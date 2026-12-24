@@ -10,5 +10,6 @@ title = "Laguz"
 aett = 2
 order = 5
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.375, 0.902, 0.375, 0.098, 0.366, 0.117, 0.696, 0.398)
 meaning = "L'acqua che cade dal monte e non si ferma."
 text = "Il colpo dopo una schivata fa il 60% di danni in più."

@@ -9,6 +9,7 @@ const ICONS := 5                        ## caselle al massimo
 const ICON_PX := 56.0
 const POP_EVERY := 0.08                 ## fra una casella e la dopo
 const FADE := 0.35
+const WRITING := 0.55                   ## il titolo si accende una lettera alla volta, i due filetti si aprono con lui
 const TOP := 96.0                       ## con al massimo una notifica
 const GAP := 10.0
 const SIDE := 372.0                     ## a sinistra ci sono la vita e la saga: il testo non ci arriva
@@ -52,7 +53,7 @@ func _next() -> void:
 	while get_viewport().disable_3d or _loading():   # sotto un pannello o la schermata di caricamento non si leggerebbe
 		await get_tree().create_timer(0.2).timeout
 	var words: Array = _queue.pop_front()
-	%Title.text = words[0]
+	%Title.write(words[0], WRITING)
 	%Text.text = _in_lines(words[1])
 	%Text.visible = words[1] != ""
 	_show_icons(words[2])
@@ -62,6 +63,10 @@ func _next() -> void:
 	var tween := create_tween()
 	tween.set_parallel().tween_property(self, ^"modulate:a", 1.0, FADE)
 	tween.tween_property(self, ^"scale", Vector2.ONE, FADE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(%Text, ^"modulate:a", 1.0, FADE).from(0.0).set_delay(FADE)
+	for line: TextureRect in [%LineLeft, %LineRight]:
+		line.pivot_offset.x = line.custom_minimum_size.x if line == %LineLeft else 0.0
+		tween.tween_property(line, ^"scale:x", 1.0, WRITING + 0.25).from(0.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.chain().tween_interval(ItemToasts.reading(words[0] + words[1]) + (LOOK_ICONS if words[2] else 0.0))
 	tween.chain().tween_property(self, ^"modulate:a", 0.0, FADE)
 	await tween.finished

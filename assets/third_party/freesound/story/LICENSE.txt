@@ -1,0 +1,97 @@
+Suoni montati da tools/audio/build_story_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+story_chisel_01.ogg: un colpo di scalpello sulla pietra, per parola
+  «chisel in the quarry» di Artiom_Constantinov - https://freesound.org/s/841053/ (art/sounds/chisel_quarry.ogg)
+  assets/../art/sounds/chisel_quarry.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_chisel_02.ogg: un colpo di scalpello sulla pietra, per parola
+  «chisel in the quarry» di Artiom_Constantinov - https://freesound.org/s/841053/ (art/sounds/chisel_quarry.ogg)
+  assets/../art/sounds/chisel_quarry.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_chisel_03.ogg: un colpo di scalpello sulla pietra, per parola
+  «chisel in the quarry» di Artiom_Constantinov - https://freesound.org/s/841053/ (art/sounds/chisel_quarry.ogg)
+  assets/../art/sounds/chisel_quarry.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_11.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_chisel_04.ogg: un colpo di scalpello sulla pietra, per parola
+  «chisel in the quarry» di Artiom_Constantinov - https://freesound.org/s/841053/ (art/sounds/chisel_quarry.ogg)
+  assets/../art/sounds/chisel_quarry.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_chisel_05.ogg: un colpo di scalpello sulla pietra, per parola
+  «chisel in the quarry» di Artiom_Constantinov - https://freesound.org/s/841053/ (art/sounds/chisel_quarry.ogg)
+  assets/../art/sounds/chisel_quarry.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_chisel_06.ogg: un colpo di scalpello sulla pietra, per parola
+  «chisel in the quarry» di Artiom_Constantinov - https://freesound.org/s/841053/ (art/sounds/chisel_quarry.ogg)
+  assets/../art/sounds/chisel_quarry.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_11.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_ember_01.ogg: uno scoppiettio di brace, per parola
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_ember_02.ogg: uno scoppiettio di brace, per parola
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_ember_03.ogg: uno scoppiettio di brace, per parola
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_ember_04.ogg: uno scoppiettio di brace, per parola
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_ember_05.ogg: uno scoppiettio di brace, per parola
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_ember_06.ogg: uno scoppiettio di brace, per parola
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+story_note_d3.ogg: una nota di lira per cartello, col tamburo appena sotto
+  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
+  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
+story_note_f3.ogg: una nota di lira per cartello, col tamburo appena sotto
+  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
+  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
+story_note_g3.ogg: una nota di lira per cartello, col tamburo appena sotto
+  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
+  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
+story_note_a3.ogg: una nota di lira per cartello, col tamburo appena sotto
+  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
+  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
+story_note_d4.ogg: una nota di lira per cartello, col tamburo appena sotto
+  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
+  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
+story_note_f4.ogg: una nota di lira per cartello, col tamburo appena sotto
+  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
+  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
+story_dark.ogg: lo schermo si copre: la ciotola di bronzo grave e un respiro di vento
+  assets/third_party/freesound/ambience/amb_gust_snow_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
+story_slab.ogg: una torcia che si accosta alla pietra incisa
+  assets/third_party/freesound/barrow/brazier_light_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/ring_turn_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
+  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
+story_sign.ogg: la mano di Ásta si accende in fondo alla pietra: due cristalli
+  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
+  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
+  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
+story_name.ogg: il nome scelto è inciso: la lira intera sul tamburo, poi i cristalli
+  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
+  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
+  «chisel in the quarry» di Artiom_Constantinov - https://freesound.org/s/841053/ (art/sounds/chisel_quarry.ogg)
+  assets/../art/sounds/chisel_quarry.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
+  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
+story_breath_01.ogg: un fiato prima del sussurro
+  assets/third_party/freesound/ambience/amb_gust_snow_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
+  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
+story_breath_02.ogg: un fiato prima del sussurro
+  assets/third_party/freesound/ambience/amb_gust_snow_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
+  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
+story_breath_03.ogg: un fiato prima del sussurro
+  assets/third_party/freesound/ambience/amb_gust_snow_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
+  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
+story_stud_bronze.ogg: una borchia piantata nella scheda di un'impresa
+  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
+story_stud_silver.ogg: una borchia piantata nella scheda di un'impresa
+  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
+story_stud_gold.ogg: una borchia piantata nella scheda di un'impresa
+  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
+  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)

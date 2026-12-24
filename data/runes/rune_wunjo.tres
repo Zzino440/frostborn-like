@@ -9,5 +9,6 @@ id = &"rune_wunjo"
 title = "Wunjo"
 order = 8
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.344, 0.902, 0.344, 0.098, 0.334, 0.118, 0.666, 0.334, 0.666, 0.322, 0.334, 0.537)
 meaning = "La gioia di chi ha un tetto, un fuoco e dei vicini."
 text = "L'albero che cade ne trascina giù un altro vicino, e la legna è tua."

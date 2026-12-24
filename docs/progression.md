@@ -129,7 +129,7 @@ Per le fasi avanzate: le terre già note tornano a contare, più dure e meglio p
 
 ## Rune: 24 segni, tre famiglie
 
-Le 24 rune antiche sono divise per tradizione in tre *ættir* da otto. A ogni runa guadagnata se ne sceglie **una fra tre**: la prossima di ogni famiglia. A fine storia se ne hanno 16 su 24: due giocatori non sono uguali. Si rincidono al focolare, gratis. Ogni runa cambia un gesto o una regola, non solo un numero.
+Le 24 rune antiche sono divise per tradizione in tre *ættir* da otto. A ogni runa guadagnata se ne sceglie **una fra tre**: la prossima di ogni famiglia. A fine storia se ne hanno 16 su 24: due giocatori non sono uguali. Si rincidono al focolare, gratis. Ogni runa cambia un gesto o una regola, non solo un numero. Si incide **tenendo premuto** (dal 2026-12-25, [ui.md](ui.md) → «Incidere una runa»).
 
 | # | **Freyr — la terra** | **Hagall — la tempra** | **Týr — la guerra** |
 |---|---|---|---|
@@ -227,6 +227,7 @@ Voce unica: **Ásta**, la scalda che teneva i nomi e ha inciso le pietre. 2–3 
 - Tu non hai nome ma mangi, dormi, accendi il fuoco. Nessun draugr ha mai acceso un fuoco. Perché tu sì?
 - La risposta: il quarto tumulo è vuoto. Il quarto re si alzò, aprì la porta da dentro e lasciò il nome sulla soglia perché gli altri potessero riprendersi i loro. **Eri tu.** In fondo ti aspetta quello che hai lasciato: la tua armatura, che cammina senza di te.
 - Vinta quella, il nome lo scegli. Viene inciso sulla pietra davanti a casa. Sotto, il tumulo continua a scendere.
+- **Come si presenta** (2026-12-25): cartelli che si scrivono da soli, pietre scolpite, un segno per atto (`ChapterData.mark`): [ui.md](ui.md) → «Le parole della storia». Il prologo intero sta sotto i 12 secondi (`test_saga.gd`).
 
 ## Le stagioni, contorno
 

@@ -1,13 +1,14 @@
 class_name RuneCell
 extends Button
-## Una runa nel ramo della sua famiglia: incisa = accesa, la prossima = leggibile (e con la cornice se c'è una runa da
-## incidere), le altre appena visibili.
+## Una runa nel ramo della sua famiglia: incisa = accesa, la prossima = leggibile (e con la cornice che respira se c'è una runa
+## da incidere), le altre appena visibili.
 
 enum State { LATER, NEXT, READY, CARVED }
 
 const ICE := Color(0.561, 0.839, 0.949)
 const SIDE := 68.0
 const NOTCH := Vector2(14.0, 9.0)      ## il segno sotto le rune che aprono un passo della via
+const BREATH := 1.8                    ## secondi di un respiro della cornice
 
 var rune: RuneData
 var _state := State.LATER
@@ -26,6 +27,10 @@ func _init(data: RuneData) -> void:
 	_opens = Progress.way_of(data.aett).steps.any(func(step: WayStepData) -> bool: return step.runes == data.order)
 
 
+func _ready() -> void:
+	set_process(_state == State.READY)
+
+
 func show_state(state: State, picked: bool) -> void:
 	_state = state
 	theme_type_variation = &"SlotSelected" if picked else &"Slot"
@@ -33,6 +38,11 @@ func show_state(state: State, picked: bool) -> void:
 			State.READY: Color.WHITE, State.CARVED: ICE}[state]
 	for part: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color"]:
 		add_theme_color_override(part, tint)
+	set_process(state == State.READY)
+	queue_redraw()
+
+
+func _process(_delta: float) -> void:
 	queue_redraw()
 
 
@@ -48,7 +58,9 @@ func _draw() -> void:
 	if _state == State.CARVED:
 		draw_rect(Rect2(Vector2.ONE * 5.0, size - Vector2.ONE * 10.0), Color(ICE, 0.13))
 	elif _state == State.READY:
-		draw_rect(Rect2(Vector2.ONE * 4.0, size - Vector2.ONE * 8.0), Color(ICE, 0.85), false, 2.0)
+		var breath := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.001 * TAU / BREATH)
+		draw_rect(Rect2(Vector2.ONE * 5.0, size - Vector2.ONE * 10.0), Color(ICE, 0.10 * breath))
+		draw_rect(Rect2(Vector2.ONE * 4.0, size - Vector2.ONE * 8.0), Color(ICE, 0.55 + 0.45 * breath), false, 2.0)
 	if _opens:
 		var tip := Vector2(size.x * 0.5, size.y - 4.0)
 		draw_colored_polygon(PackedVector2Array([tip, tip - NOTCH, tip + Vector2(NOTCH.x, -NOTCH.y)]),

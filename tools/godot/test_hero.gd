@@ -100,6 +100,13 @@ func _fame_and_level() -> void:
 	_check(_progress.level == 6 and _player.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("LevelUpFx")).size() == 1, "tre livelli insieme, una luce sola")
 
 
+## Tiene premuto «Incidi» finché la runa è incisa.
+func _hold(card: Node) -> void:
+	card._carve.button_down.emit()
+	await _wait(1.0)
+	card._carve.button_up.emit()
+
+
 func _carving() -> void:
 	_progress._load({"level": 5})
 	_hud.open_panel(&"HeroPanel")
@@ -112,9 +119,22 @@ func _carving() -> void:
 	_check(_panel.get_node("%Next").text.begins_with("Al livello 6: "), "cosa porta il livello dopo: «%s»" % _panel.get_node("%Next").text)
 	var card: Node = runes._cards[1]
 	_check(card._title.text == "Hagalaz" and card._carve.visible, "la scheda di Hagall mostra Hagalaz, da incidere")
-	card._carve.pressed.emit()
-	_check(_progress.has(&"rune_hagalaz") and card._title.text == "Naudiz", "«Incidi» la incide e la scheda passa a Naudiz")
-	runes._cards[0]._carve.pressed.emit()
+	card._carve.button_down.emit()
+	await _wait(0.1)
+	card._carve.button_up.emit()
+	_check(not _progress.has(&"rune_hagalaz") and card._carve.text == "Tieni premuto", "un tocco non basta: il pulsante dice di tenerlo premuto")
+	card._carve.button_down.emit()
+	await _wait(0.7)
+	_check(card._stone.cut > 0.5 and not _progress.has(&"rune_hagalaz"), "tenendo premuto lo scalpello avanza (%.2f)" % card._stone.cut)
+	card._carve.button_up.emit()
+	await _wait(0.4)
+	_check(card._stone.cut == 0.0 and not _progress.has(&"rune_hagalaz"), "lasciata a metà si ricomincia")
+	await _hold(card)
+	_check(_progress.has(&"rune_hagalaz") and card._title.text == "Hagalaz", "«Incidi» la incide, e la pietra resta un momento")
+	await _wait(1.2)
+	_check(card._title.text == "Naudiz", "poi la scheda passa a Naudiz")
+	await _hold(runes._cards[0])
+	await _wait(1.2)
 	_check(_progress.carved.size() == 2 and _progress.rune_points() == 0 and not card._carve.visible, "finite le rune, «Incidi» sparisce")
 	runes._branches[2].cells[6].pressed.emit()
 	_check(runes._cards[2]._title.text == "Dagaz" and runes._cards[2]._state.text == "Dopo Ingwaz", "toccata nella fila, una runa lontana si legge")

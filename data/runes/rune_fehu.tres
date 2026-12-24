@@ -8,5 +8,6 @@ script = ExtResource("1")
 id = &"rune_fehu"
 title = "Fehu"
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.344, 0.902, 0.344, 0.098, 0.334, 0.398, 0.696, 0.102, 0.335, 0.617, 0.696, 0.321)
 meaning = "Il bestiame e l'oro: ricchezza che vale solo se gira."
 text = "Ogni nemico abbattuto lascia un pezzo in più."

@@ -9,5 +9,6 @@ id = &"rune_kenaz"
 title = "Kenaz"
 order = 6
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.68, 0.179, 0.335, 0.508, 0.335, 0.492, 0.68, 0.821)
 meaning = "La torcia: chi ha il fuoco lavora anche di notte."
 text = "Le stazioni della base ci mettono un quarto di tempo in meno."

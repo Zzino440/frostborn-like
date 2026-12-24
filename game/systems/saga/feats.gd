@@ -16,6 +16,7 @@ const TO_METALS: Array[String] = ["al bronzo", "all'argento", "all'oro"]
 const NEAR := 0.1                                ## parte del traguardo che manca quando lo si dice (almeno una volta: 9 su 10)
 
 var unseen := 0                                  ## gradini presi da quando si è guardata la lista
+var fresh := {}                                  ## e di chi: id → gradini che si erano già visti (FeatsPage pianta gli altri)
 
 var _all: Array[FeatData] = []
 var _reached := {}                               ## id → gradini già premiati
@@ -93,6 +94,7 @@ func hidden() -> int:
 func mark_seen() -> void:
 	if unseen > 0:
 		unseen = 0
+		fresh = {}
 		SaveGame.save_soon()
 		changed.emit()
 
@@ -115,6 +117,7 @@ func _look() -> void:
 	for feat in _all:
 		var counted := count(feat)
 		while steps(feat) < feat.goals.size() and counted >= feat.goals[steps(feat)]:
+			fresh[feat.id] = fresh.get(feat.id, steps(feat))
 			_reached[feat.id] = steps(feat) + 1
 			taken.append([feat, steps(feat)])
 	_tell_near()
@@ -174,6 +177,7 @@ func _save() -> Dictionary:
 
 func _load(saved: Dictionary) -> void:
 	_reached = {}
+	fresh = {}
 	_told = {}
 	_quiet = true
 	var kept: Variant = saved.get("reached")

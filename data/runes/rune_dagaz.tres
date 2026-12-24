@@ -10,5 +10,6 @@ title = "Dagaz"
 aett = 2
 order = 7
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.219, 0.902, 0.219, 0.098, 0.781, 0.902, 0.781, 0.098, 0.212, 0.116, 0.788, 0.884, 0.788, 0.116, 0.212, 0.884)
 meaning = "Il giorno: luce uguale per chi ha tutto e per chi ha niente."
 text = "Il primo colpo a chi non ti ha visto fa il triplo."

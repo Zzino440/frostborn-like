@@ -10,5 +10,6 @@ title = "Algiz"
 aett = 1
 order = 7
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.5, 0.902, 0.5, 0.098, 0.507, 0.509, 0.227, 0.147, 0.493, 0.509, 0.773, 0.147)
 meaning = "L'erba di palude che taglia la mano di chi la afferra."
 text = "Per 2 secondi dopo una schivata subisci il 40% di danni in meno."

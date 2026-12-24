@@ -15,6 +15,7 @@ id = &"rune_uruz"
 title = "Uruz"
 order = 2
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.297, 0.902, 0.297, 0.098, 0.287, 0.134, 0.697, 0.397, 0.688, 0.348, 0.688, 0.902)
 meaning = "L'uro, il bue selvatico che nessuno ha mai aggiogato."
 text = "+25 di vita."
 modifiers = Array[ExtResource("stat")]([SubResource("m1")])

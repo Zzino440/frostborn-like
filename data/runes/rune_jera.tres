@@ -10,5 +10,6 @@ title = "Jera"
 aett = 1
 order = 4
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.524, 0.148, 0.273, 0.383, 0.273, 0.367, 0.524, 0.602, 0.476, 0.398, 0.727, 0.633, 0.727, 0.617, 0.476, 0.852)
 meaning = "L'anno buono: quello che si semina torna."
 text = "Fibre, bacche e funghi raccolti a mano sono doppi."

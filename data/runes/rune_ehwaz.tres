@@ -10,5 +10,6 @@ title = "Ehwaz"
 aett = 2
 order = 3
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.266, 0.902, 0.266, 0.098, 0.734, 0.902, 0.734, 0.098, 0.257, 0.116, 0.508, 0.368, 0.492, 0.368, 0.743, 0.117)
 meaning = "Il cavallo, orgoglio di chi lo monta e riposo degli inquieti."
 text = "La schivata torna pronta in due terzi del tempo."

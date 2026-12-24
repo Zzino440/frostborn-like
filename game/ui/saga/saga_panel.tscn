@@ -6,6 +6,8 @@
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/rune_stone.svg" id="rune"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/page_turn.tres" id="open"]
+[ext_resource type="AudioStream" path="res://game/ui/saga/story_ember.tres" id="ember"]
+[ext_resource type="PackedScene" path="res://game/ui/saga/story_slab.tscn" id="slab"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/page_turn.tres" id="close"]
 
 [sub_resource type="Gradient" id="veil_gradient"]
@@ -157,13 +159,32 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="VerseTitle" type="Label" parent="Panel/Content/Story/Page"]
+[node name="Top" type="HBoxContainer" parent="Panel/Content/Story/Page"]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="Mark" type="TextureRect" parent="Panel/Content/Story/Page/Top"]
+unique_name_in_owner = true
+modulate = Color(0.788, 0.671, 0.455, 1)
+texture_filter = 4
+custom_minimum_size = Vector2(146, 146)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Words" type="VBoxContainer" parent="Panel/Content/Story/Page/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="VerseTitle" type="Label" parent="Panel/Content/Story/Page/Top/Words"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 theme_override_font_sizes/font_size = 24
 
-[node name="Verse" type="VBoxContainer" parent="Panel/Content/Story/Page"]
+[node name="Verse" type="VBoxContainer" parent="Panel/Content/Story/Page/Top/Words"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 2
@@ -232,12 +253,24 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"DetailPanel"
 
-[node name="Lines" type="VBoxContainer" parent="Panel/Content/Stones/Reading"]
+[node name="SlabBox" type="Control" parent="Panel/Content/Stones/Reading"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Slab" parent="Panel/Content/Stones/Reading/SlabBox" instance=ExtResource("slab")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 980.0
+offset_bottom = 430.0
+
+[node name="NoStones" type="VBoxContainer" parent="Panel/Content/Stones/Reading"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="Emblem" type="TextureRect" parent="Panel/Content/Stones/Reading/Lines"]
+[node name="Emblem" type="TextureRect" parent="Panel/Content/Stones/Reading/NoStones"]
 modulate = Color(0.561, 0.839, 0.949, 0.9)
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
@@ -246,20 +279,20 @@ texture = ExtResource("rune")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="StoneTitle" type="Label" parent="Panel/Content/Stones/Reading/Lines"]
-unique_name_in_owner = true
+[node name="StoneTitle" type="Label" parent="Panel/Content/Stones/Reading/NoStones"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 theme_override_font_sizes/font_size = 26
+text = "Le pietre di Ásta"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="StoneText" type="Label" parent="Panel/Content/Stones/Reading/Lines"]
-unique_name_in_owner = true
+[node name="StoneText" type="Label" parent="Panel/Content/Stones/Reading/NoStones"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.925, 0.894, 0.824, 1)
 theme_override_constants/line_spacing = 6
 theme_override_font_sizes/font_size = 28
+text = "Qualcuno incide righe sulle pietre e le lascia in giro. Una a uscita, nelle terre: la minimappa la segna."
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -328,4 +361,10 @@ bus = &"SFX"
 unique_name_in_owner = true
 stream = ExtResource("close")
 volume_db = -12.0
+bus = &"SFX"
+
+[node name="VerseSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("ember")
+max_polyphony = 2
 bus = &"SFX"

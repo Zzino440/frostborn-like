@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="ChapterData" format=3]
 
 [ext_resource type="Script" path="res://game/systems/saga/chapter_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/story/story_sign_bow_v01.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 number = 1
 title = "Il Cacciatore"
 opening = "Un re, tre sigilli, una collina."
+mark = ExtResource("2")
 lines = PackedStringArray("Ferro dalla pietraia, fiato nel mantice.", "Tre sigilli spezzati, tre passi verso il buio.", "Vemund fischiò ai suoi cani. I cani guardarono l'altro.", "Ai cacciatori tornò il nome, e la caccia finì.")
 written_by = Array[StringName]([&"saga_forge", &"saga_seals_green", &"saga_king_hunter", &"saga_king_hunter"])

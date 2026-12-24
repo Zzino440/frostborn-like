@@ -9,5 +9,6 @@ id = &"rune_tiwaz"
 title = "Tiwaz"
 aett = 2
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.5, 0.902, 0.5, 0.098, 0.508, 0.116, 0.242, 0.399, 0.492, 0.116, 0.758, 0.399)
 meaning = "Týr, il dio che diede la mano per tenere la parola."
 text = "Ogni terzo colpo di fila fa il 60% di danni in più."

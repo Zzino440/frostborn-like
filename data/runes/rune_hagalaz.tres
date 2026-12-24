@@ -9,5 +9,6 @@ id = &"rune_hagalaz"
 title = "Hagalaz"
 aett = 1
 glyph = ExtResource("2")
+strokes = PackedVector2Array(0.281, 0.902, 0.281, 0.098, 0.719, 0.902, 0.719, 0.098, 0.271, 0.369, 0.729, 0.63)
 meaning = "La grandine, il più freddo dei semi."
 text = "Chi ti colpisce rallenta per 2 secondi."

@@ -618,6 +618,13 @@ func all_stones() -> Array[StoneData]:
 	return _stones
 
 
+## Le sue righe com'è adesso: quella di casa, scelto il nome, non è più grattata.
+func stone_words(stone: StoneData) -> String:
+	if stone.place == HOME and hero_name:
+		return "%s.\nQui c'era un nome grattato via. Adesso ce n'è uno inciso a fondo." % hero_name
+	return stone.text
+
+
 ## La prossima pietra da leggere in quella terra (null = lette tutte): prima le sue, poi quelle senza un posto.
 func next_stone(place: StringName) -> StoneData:
 	for own: bool in [true, false]:

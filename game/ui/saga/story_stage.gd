@@ -3,19 +3,42 @@ extends CanvasLayer
 ## Le parole della storia sopra il gioco (docs/progression.md → «La storia»): cartelli a schermo pieno che fermano il mondo
 ## (prologo, pietre di Ásta, finale col nome da scrivere) e i sussurri, una riga in basso che non ferma niente. È figlio
 ## dell'autoload Saga: resta quando la scena si ricarica. Un tocco va avanti, «Salta» o Esc chiudono tutto.
+## Sul nero un segno inciso brucia al suo posto (StorySign), le lettere si accendono come braci (StoryWords) e ogni cartello ha la sua
+## nota di lira: in fila fanno le frasi della musica del titolo. Le pietre sono una lastra scolpita (StorySlab).
 
 signal closed
 
+enum Mood { WORLD, EMBER, ASH }         ## dietro: il gioco fermo, una brace nel buio, cenere e luce fredda
+
+const CROWN := preload("res://assets/environment/barrow/barrow_door_sign_crown_v01.png")   ## il re addormentato: apre e chiude la storia
+const DEAD := preload("res://assets/environment/barrow/barrow_door_sign_dead_v01.png")
+const WORN := preload("res://assets/environment/barrow/barrow_door_sign_worn_v01.png")
+const HAND := preload("res://assets/environment/barrow/barrow_door_sign_hand_v01.png")
+const EYE := preload("res://assets/environment/barrow/barrow_door_sign_eye_v01.png")
+const HELMET := preload("res://assets/ui/story/story_sign_helmet_v01.png")
+
+const RE_LOW := preload("res://assets/third_party/freesound/story/story_note_d3.ogg")
+const FA_LOW := preload("res://assets/third_party/freesound/story/story_note_f3.ogg")
+const SOL := preload("res://assets/third_party/freesound/story/story_note_g3.ogg")
+const LA := preload("res://assets/third_party/freesound/story/story_note_a3.ogg")
+const RE := preload("res://assets/third_party/freesound/story/story_note_d4.ogg")
+const FA := preload("res://assets/third_party/freesound/story/story_note_f4.ogg")
+const SONG: Array[AudioStream] = [RE_LOW, LA, RE, FA, RE]          ## una nota per atto, quando la saga si canta intera
+const CHISEL := preload("res://game/ui/saga/story_chisel.tres")
+const CRACKLE := preload("res://game/ui/saga/story_ember.tres")
+const SIGNED := preload("res://assets/third_party/freesound/story/story_sign.ogg")
+const NAMED := preload("res://assets/third_party/freesound/story/story_name.ogg")
+
 const PROLOGUE: Array[Dictionary] = [
-	{text = "Quattro re non vollero essere dimenticati.\nSi chiusero vivi nei tumuli, coi nomi degli altri.", seconds = 3.2},
-	{text = "Chi resta senza nome non muore.\nCammina.", seconds = 2.4},
-	{text = "Stamattina ti sei svegliato senza il tuo.\nFattene uno.", seconds = 3.0},
+	{text = "Quattro re non vollero essere dimenticati.\nSi chiusero vivi nei tumuli, coi nomi degli altri.", seconds = 3.6, mark = CROWN, note = RE_LOW},
+	{text = "Chi resta senza nome non muore.\nCammina.", seconds = 2.4, mark = DEAD, note = LA},
+	{text = "Stamattina ti sei svegliato senza il tuo.\nFattene uno.", seconds = 3.2, mark = WORN, note = RE},
 ]
 const FALL: Array[Dictionary] = [
-	{text = "L'elmo rotola fino ai tuoi piedi.\nDentro non c'è nessuno."},
-	{text = "Il quarto re si alzò, aprì la porta da dentro\ne posò il suo nome sulla soglia,\nperché gli altri potessero riprendersi i loro."},
-	{text = "Poi camminò fino a un cerchio di pietre fredde\ne si addormentò.\nEri tu."},
-	{text = "Quel nome non lo rivuole nessuno. Nemmeno tu.\nHo lo scalpello in mano da un pezzo: dimmi il prossimo."},
+	{text = "L'elmo rotola fino ai tuoi piedi.\nDentro non c'è nessuno.", mark = HELMET, note = LA},
+	{text = "Il quarto re si alzò, aprì la porta da dentro\ne posò il suo nome sulla soglia,\nperché gli altri potessero riprendersi i loro.", mark = WORN, note = SOL},
+	{text = "Poi camminò fino a un cerchio di pietre fredde\ne si addormentò.\nEri tu.", mark = CROWN, note = FA_LOW},
+	{text = "Quel nome non lo rivuole nessuno. Nemmeno tu.\nHo lo scalpello in mano da un pezzo: dimmi il prossimo.", mark = HAND, note = RE_LOW},
 ]
 const FALL_PAUSE := 2.6                 ## secondi per vederlo cadere, prima del buio
 const LAST_WORDS := "Sotto il quarto tumulo la scala scende ancora.\nNessuno sa quanto. Adesso però sanno chi ci va."
@@ -25,7 +48,13 @@ const NAMES: Array[String] = ["Eirik", "Sigrid", "Halvard", "Runa", "Torsten", "
 const NAME_MIN := 2
 const NAME_MAX := 16
 const FADE := 0.45
+const WRITING := 0.6                            ## parte di un cartello a tempo che serve a scriverlo
+const TICK_CHISEL := 130                        ## millisecondi almeno fra un colpo di scalpello e il dopo
+const TICK_EMBER := 210
+const ICE := Color("8fd6f2")
+const FIRE := Color("ffb25e")
 const WHISPER_FADE := 0.4
+const WHISPER_WIDE := 540.0
 const CAMERA_WAKE := 6.0                        ## distanza della camera quando si riaprono gli occhi, poi torna la sua
 
 var _tapped := false
@@ -35,6 +64,7 @@ var _paused_here := false
 var _asking := false                            ## si sta già chiedendo il nome
 var _lines: Array[String] = []                  ## sussurri in coda
 var _whispering := false
+var _ticked := 0                                ## quando si è sentita l'ultima parola (ms)
 var _stale := false                              ## il sussurro in vista è della partita di prima
 
 @onready var _veil: Control = %Veil
@@ -49,13 +79,18 @@ func _ready() -> void:
 	%NameEdit.text_submitted.connect(func(_text: String) -> void: _confirm_name())
 	%Carve.pressed.connect(_confirm_name)
 	%Others.pressed.connect(_suggest)
+	%Words.word_lit.connect(func(_at: Vector2) -> void: _tick(CRACKLE, TICK_EMBER))
+	%Slab.word_lit.connect(_tick.bind(CHISEL, TICK_CHISEL))
+	%Slab.signed.connect(func() -> void: %SignSound.play())
+	%WhisperText.letters.hot = ICE
+	%WhisperText.letters.halo = false
 
 
 # --- scene ----------------------------------------------------------------
 
 ## Partita nuova: tre cartelli sul nero (meno di 12 secondi), poi si aprono gli occhi accanto al fuoco spento.
 func prologue() -> void:
-	_open(1.0, true)
+	_open(Mood.EMBER, true)
 	for card in PROLOGUE:
 		if not _skipped:
 			await _show(card)
@@ -70,11 +105,8 @@ func prologue() -> void:
 
 ## Una pietra di Ásta: il titolo, le sue righe che compaiono come incise, quante se ne sono lette.
 func show_stone(stone: StoneData) -> void:
-	_open(0.86, false)
-	var words := stone.text
-	if stone.place == Saga.HOME and Saga.hero_name:
-		words = "%s.\nQui c'era un nome grattato via. Adesso ce n'è uno inciso a fondo." % Saga.hero_name
-	await _show({caption = stone.title, text = words, emblem = true,
+	_open(Mood.WORLD, false)
+	await _show({caption = stone.title, text = Saga.stone_words(stone), stone = true,
 			hint = "Pietre lette %d di %d" % [Saga.stones.size(), Saga.all_stones().size()]})
 	await _close(0.35)
 
@@ -97,12 +129,13 @@ func ask_who_you_are() -> void:
 	var music := AudioServer.get_bus_index(&"Music")
 	var was_mute := AudioServer.is_bus_mute(music)
 	AudioServer.set_bus_mute(music, true)
-	_open(1.0, false)
+	_open(Mood.ASH, false)
 	for card in FALL:
 		await _show(card)
 	Saga.set_name_chosen(await _ask_name())
+	_set_mood(Mood.EMBER, 2.5)                    # col nome torna il fuoco
+	await _show({caption = "Inciso sulla pietra davanti a casa", text = Saga.hero_name, stone = true, big = true})
 	AudioServer.set_bus_mute(music, was_mute)
-	await _show({caption = "Inciso sulla pietra davanti a casa", text = Saga.hero_name, big = true})
 	await _close(1.0)
 	_asking = false
 
@@ -112,16 +145,16 @@ func sing() -> void:
 	await calm()
 	if Saga.ending != Saga.Ending.NAMED:
 		return
-	_open(1.0, true)
+	_open(Mood.EMBER, true)
 	for data in Saga.chapters():
 		if _skipped:
 			break
 		var lines: Array[String] = []
 		for i in data.lines.size():
 			lines.append(Saga.verse(data, i))
-		await _show({caption = data.title, text = "\n".join(lines), seconds = 6.5})
+		await _show({caption = data.title, text = "\n".join(lines), seconds = 6.5, mark = data.mark, note = SONG[data.number % SONG.size()]})
 	_skipped = false
-	await _show({caption = "La saga di %s" % Saga.hero_name, text = LAST_WORDS})
+	await _show({caption = "La saga di %s" % Saga.hero_name, text = LAST_WORDS, mark = EYE, note = RE_LOW})
 	Saga.ending = Saga.Ending.SUNG
 	SaveGame.save_soon()
 	await _close(1.0)
@@ -143,11 +176,12 @@ func forget() -> void:
 
 
 ## Copre lo schermo e ferma il mondo. `skippable` = col pulsante «Salta».
-func _open(darkness: float, skippable: bool) -> void:
+func _open(mood: Mood, skippable: bool) -> void:
 	_close_panels()
 	_on = true
 	_skipped = false
-	%Dark.color.a = darkness
+	_set_mood(mood)
+	(%SlabSound if mood == Mood.WORLD else %DarkSound).play()
 	%Card.modulate.a = 0.0
 	%NameBox.hide()
 	%Skip.visible = skippable
@@ -156,6 +190,24 @@ func _open(darkness: float, skippable: bool) -> void:
 	if not get_tree().paused:
 		get_tree().paused = true
 		_paused_here = true
+
+
+## Cosa c'è dietro le parole. `seconds` = quanto ci mette a cambiare.
+func _set_mood(mood: Mood, seconds := 0.0) -> void:
+	var wide := _veil.get_viewport_rect().size
+	%Backdrop.visible = mood != Mood.WORLD
+	for flakes: CPUParticles2D in [%Sparks, %Ash]:
+		flakes.position = Vector2(wide.x * 0.5, wide.y + 20.0 if flakes == %Sparks else -20.0)
+		flakes.emission_rect_extents.x = wide.x * 0.5 + 60.0
+	%Sparks.emitting = mood == Mood.EMBER
+	%Ash.emitting = mood == Mood.ASH
+	var look := %Backdrop.material as ShaderMaterial
+	var cold := 1.0 if mood == Mood.ASH else 0.0
+	if seconds > 0.0:
+		create_tween().tween_property(look, ^"shader_parameter/cold", cold, seconds)
+	else:
+		look.set_shader_parameter(&"cold", cold)
+	%Words.letters.hot = ICE if mood == Mood.ASH else FIRE
 
 
 func _close(seconds: float) -> void:
@@ -168,6 +220,8 @@ func _close(seconds: float) -> void:
 	tween.tween_property(_veil, ^"modulate:a", 0.0, seconds)
 	await tween.finished
 	_veil.hide()
+	%Sparks.emitting = false
+	%Ash.emitting = false
 	_on = false
 	closed.emit()
 
@@ -179,30 +233,41 @@ func _close_panels() -> void:
 		hud.close_panels()
 
 
-## Un cartello: {text, caption, seconds (senza = aspetta un tocco), hint, emblem, big}.
+## Un cartello: {text, caption, seconds (senza = aspetta un tocco), hint, mark (il segno), note, stone (sulla lastra), big (un nome)}.
 func _show(card: Dictionary) -> void:
+	var on_stone: bool = card.get("stone", false)
+	var big: bool = card.get("big", false)
+	var letters := 96 if big else 34
+	var page: StoryWords = %Slab.words if on_stone else %Words
+	var words := page.balanced(card.text, letters, page.size.x if on_stone else %Card.size.x)
+	%Slab.visible = on_stone
+	%Words.visible = not on_stone
+	%Line.visible = not on_stone
 	%Caption.text = card.get("caption", "")
-	%Caption.visible = %Caption.text != ""
-	%Emblem.visible = card.get("emblem", false)
-	var letters := 96 if card.get("big", false) else 34
-	%Words.text = _balanced(card.text, %Words, letters, %Card.size.x)
-	%Words.add_theme_font_size_override(&"font_size", letters)
-	%Words.add_theme_color_override(&"font_color", Color("8fd6f2") if card.get("big", false) else Color("ece4d2"))
+	%Caption.visible = %Caption.text != "" and not on_stone
+	%Sign.burn_in(card.get("mark"), ICE if %Ash.emitting else FIRE)
 	var waits: bool = not card.has("seconds")
 	%Hint.text = card.get("hint", "")
+	%Hint.visible = %Hint.text != ""
 	%Tap.visible = waits
 	%NameBox.hide()
 	%Card.show()
-	%Words.visible_ratio = 0.0
 	_tapped = false
-	var tween := create_tween()
+	if on_stone:
+		%SignSound.stream = NAMED if big else SIGNED
+		%Slab.carve(card.get("caption", ""), words, letters, big)
+	else:
+		page.write(words, 2.6 if waits else card.seconds * WRITING)
+	if card.has("note"):
+		%NoteSound.stream = card.note
+		%NoteSound.play()
+	%Line.pivot_offset = %Line.size * 0.5
+	var tween := create_tween().set_parallel()
 	tween.tween_property(%Card, ^"modulate:a", 1.0, FADE)
-	tween.parallel().tween_property(%Words, ^"visible_ratio", 1.0, clampf(card.text.length() * 0.016, 0.5, 2.0))
+	tween.tween_property(%Line, ^"scale:x", 1.0, 0.9).from(0.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await _wait(INF if waits else card.seconds)
-	if tween.is_running():                       # primo tocco mentre si scrive: le righe intere, poi si aspetta il secondo
-		tween.kill()
-		%Card.modulate.a = 1.0
-		%Words.visible_ratio = 1.0
+	if page.is_writing():                        # primo tocco mentre si scrive: le righe intere, poi si aspetta il secondo
+		page.finish()
 		_tapped = false
 		await _wait(INF if waits else card.seconds)
 	var out := create_tween()
@@ -210,20 +275,13 @@ func _show(card: Dictionary) -> void:
 	await out.finished
 
 
-## Una riga più larga di `most` si spezza a metà, sullo spazio più vicino: mai una parola sola a capo.
-func _balanced(text: String, label: Label, letters: int, most: float) -> String:
-	var font := label.get_theme_font(&"font")
-	var out := PackedStringArray()
-	for line in text.split("\n"):
-		if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > most:
-			var middle := line.length() / 2
-			var before := line.rfind(" ", middle)
-			var after := line.find(" ", middle)
-			var cut := after if before < 0 or (after >= 0 and after - middle < middle - before) else before
-			if cut > 0:
-				line = line.left(cut) + "\n" + line.substr(cut + 1)
-		out.append(line)
-	return "\n".join(out)
+## Una parola che si accende: un colpo di scalpello o uno scoppiettio, mai più fitti di `gap` millisecondi.
+func _tick(sound: AudioStream, gap: int) -> void:
+	if Time.get_ticks_msec() - _ticked < gap:
+		return
+	_ticked = Time.get_ticks_msec()
+	%TickSound.stream = sound
+	%TickSound.play()
 
 
 ## Fino al tocco, a «Salta» o a `seconds`.
@@ -352,7 +410,9 @@ func _next_whisper() -> void:
 		await get_tree().create_timer(0.3).timeout
 	_stale = false
 	var line: String = "" if _lines.is_empty() else _lines.pop_front()
-	%WhisperText.text = _balanced(line, %WhisperText, %WhisperText.get_theme_font_size(&"font_size"), %WhisperText.size.x)
+	%WhisperText.write(%WhisperText.balanced(line, %WhisperText.get_theme_font_size(&"normal_font_size"), WHISPER_WIDE))
+	if line:
+		%BreathSound.play()
 	var left := maxf(3.6, line.length() * 0.062) if line else 0.0
 	while left > 0.0 and not _stale:              # un pannello sopra (il dono del re, il bottino): sparisce e torna dopo
 		await _fade_whisper(1.0)
