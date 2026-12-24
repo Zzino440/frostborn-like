@@ -201,6 +201,17 @@ Rifatti il 2026-12-22 (l'utente: scontro «legnoso e macchinoso»), da provare c
 - **Difficoltà uguale**: danno al secondo a chi sta fermo come prima; giocatore automatico (atto 3, 12 partite da 14 minuti contro 11) 17,7 di vita persa per nemico abbattuto, prima 17,5. Chi gira attorno a un'ascia adesso viene preso, e quattro lupi insieme fanno 24–27,5 danni al secondo a chi sta fermo (prima 23,3).
 - Prova: `test_blows.gd` → `BLOWS ok` (fermo 100%, schivata e fuga in tempo 0%, nessun fotogramma perso, niente mucchi); con `--measure` stampa solo i numeri.
 
+## Schianti
+
+(2026-12-24, di Claude, da provare con F5.) Dove arriva a terra un colpo annunciato resta il segno di quanto pesava. Ingresso unico `EnemyMoves.impact`, scelto da `EnemyMoveData.fx`:
+
+- **Botta** (`burst_fx_stone`): zolle e polvere, e la terra che si spacca (`game/systems/combat/ground_crack.gd`): crepe dal punto del colpo al bordo della forma annunciata, accese un attimo, poi scure per 3,6 s. Tutto attorno, a ventaglio o lungo la striscia; azzurre se il colpo è di gelo.
+- **Gelo** (`burst_fx_ice`): punte di ghiaccio (`game/world/enemies/ice_burst.gd`) a gruppetti di tre, dal centro verso il bordo; rientrano dopo mezzo secondo, o restano finché resta il ghiaccio a terra.
+- **Fuoco** (`burst_fx_fire`): `Blaze`, come prima.
+- L'avviso a terra sfuma quasi tutto nei primi 0,05 s: sotto si deve vedere cosa ha fatto il colpo.
+- **Difetto corretto**: schegge e polvere partivano dal centro della mappa, perché la posizione arrivava dopo l'ingresso in scena e le particelle partono subito. **Regola**: un effetto si posiziona prima di `add_child`. Controllo in `test_enemies.gd` («schianti»).
+- Peso: un disegno solo per le crepe e uno per le punte, senza luci, ombre né `Decal`; al massimo sei crepe insieme. Gli shader si preparano nella schermata di caricamento.
+
 ## Chi prende il colpo
 
 Tutto in `enemy.gd`, **solo aspetto**: non ferma, non ritarda e non annulla un attacco (quello lo fa solo il peso ≥ 0,8 su un comune, sopra). Costruito il 2026-12-22, da provare con F5.

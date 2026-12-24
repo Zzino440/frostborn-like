@@ -1391,9 +1391,7 @@ func _burst(move: EnemyMoveData) -> void:
 	var spot := global_position
 	var at := get_parent() as Node3D
 	warning.landed.connect(func() -> void:
-		var fx := move.fx.instantiate() as Node3D
-		at.add_child(fx)
-		fx.global_position = spot
+		EnemyMoves.impact(at, move, spot, Vector3.BACK, warning)
 		if is_instance_valid(self) and is_inside_tree():
 			sound(move.impact_sound, self)
 		if is_instance_valid(near) and warning.covers(near.global_position):

@@ -362,7 +362,7 @@ func _land(strike: Strike) -> void:
 	if move.stays > 0.0 and warning:
 		_leave_on_ground(warning, move)
 	if move.fx:
-		_spawn_fx(strike, move)
+		impact(_me.get_parent(), move, strike.origin, strike.dir, warning)
 	if move.impact_sound and (hit or warning):
 		_me.voice(move.impact_sound)
 	elif hit:
@@ -478,12 +478,20 @@ func _leave_on_ground(warning: Telegraph, move: EnemyMoveData) -> void:
 				_chill(move))
 
 
-func _spawn_fx(strike: Strike, move: EnemyMoveData) -> void:
+## Come si vede arrivare a terra: fuoco e punte di ghiaccio prendono tutta la forma, e se il colpo lascia il segno restano con lui
+## (`warning`); una botta spacca la terra fino al bordo.
+static func impact(parent: Node3D, move: EnemyMoveData, origin: Vector3, dir: Vector3, warning: Telegraph) -> void:
 	var fx := move.fx.instantiate() as Node3D
-	_me.get_parent().add_child(fx)
-	if fx is Blaze:                        # il fuoco prende su tutta la forma, e se lascia il segno resta acceso con lui
-		fx.global_position = strike.origin
-		fx.spread(strike.dir, move.reach, move.arc_deg if move.shape == EnemyMoveData.Shape.CONE else 360.0, 0.2,
-				strike.warning if move.stays > 0.0 and is_instance_valid(strike.warning) else null)
-		return
-	fx.global_position = strike.origin if move.shape == EnemyMoveData.Shape.CIRCLE else strike.origin + strike.dir * minf(move.reach, 1.4)
+	var line := move.shape == EnemyMoveData.Shape.LINE
+	var arc := move.arc_deg if move.shape == EnemyMoveData.Shape.CONE else 360.0
+	var until := warning if move.stays > 0.0 else null
+	fx.position = parent.to_local(origin)  # prima di entrare: le particelle partono subito
+	parent.add_child(fx)
+	if fx is Blaze:
+		fx.spread(dir, move.reach, arc, 0.2, until)
+	elif fx is IceBurst:
+		fx.spread(dir, move.reach, arc, move.width if line else 0.0, 0.3 if line else 0.16, until)
+	elif line:
+		GroundCrack.run(parent, origin, dir, move.reach, move.width, Telegraph.FROST if move.icy else Telegraph.DANGER)
+	else:
+		GroundCrack.split(parent, origin, dir, move.reach, arc, Telegraph.FROST if move.icy else Telegraph.DANGER)

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/systems/harvest/hit_fx.gd" id="1"]
+[ext_resource type="Script" path="res://game/world/enemies/ice_burst.gd" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="chip_mat"]
 vertex_color_use_as_albedo = true
@@ -54,7 +54,8 @@ point_count = 2
 offsets = PackedFloat32Array(0, 0.333333, 0.666667, 1)
 colors = PackedColorArray(0.8, 0.9, 0.96, 0, 0.8, 0.9, 0.96, 0.5, 0.8, 0.9, 0.96, 0.25, 0.8, 0.9, 0.96, 0)
 
-[node name="BurstFxIce" type="Node3D"]
+[node name="BurstFxIce" type="MultiMeshInstance3D"]
+cast_shadow = 0
 script = ExtResource("1")
 
 [node name="Chips" type="CPUParticles3D" parent="."]

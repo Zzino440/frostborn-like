@@ -186,6 +186,8 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 		var fx := effect.instantiate() as Node3D
 		fx.position = at
 		holder.add_child(fx)
+		if fx is IceBurst:
+			fx.spread(Vector3.BACK, 1.0, 360.0, 0.0)
 	var out: Array[Enemy] = []
 	out.assign(kinds.values())
 	if _fought:
@@ -194,6 +196,7 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 	Telegraph.circle(holder, at, 1.0, 1.0)
 	Telegraph.line(holder, at, Vector3.RIGHT, 2.0, 0.8, 1.0)
 	Telegraph.cone(holder, at, Vector3.LEFT, 2.0, 70.0, 1.0)
+	GroundCrack.split(holder, at, Vector3.BACK, 1.0)
 	for glow in [false, true]:
 		Burst.spawn(holder, at, {count = 2, glow = glow})
 	Flurry.puff(at, 2)

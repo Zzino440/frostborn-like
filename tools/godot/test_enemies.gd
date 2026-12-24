@@ -43,6 +43,10 @@ func _run() -> void:
 	_player.hold_item(SPEAR)
 	Engine.max_fps = 0                         # di base il gioco sta a 30: la prova durerebbe il doppio
 	var inward := Vector3(-spot.x, 0.0, -spot.z).normalized()
+	var born: Array[float] = []                # quanto lontano da chi colpisce e dal PG nasce ogni schianto
+	enemies.child_entered_tree.connect(func(n: Node) -> void:
+		if "burst_fx" in n.scene_file_path:
+			born.append(minf(n.global_position.distance_to(spot), n.global_position.distance_to(_player.global_position))))
 
 	for one in NAMES:
 		var enemy: Node3D = load(FOLDER + one + ".tscn").instantiate()
@@ -103,6 +107,7 @@ func _run() -> void:
 		for n in enemies.get_children():
 			n.free()                            # anche gli avvisi e i suoni
 		await _frames(1)
+	_check(born.size() >= 5 and born.max() < 6.0, "schianti: %d, tutti dove arriva il colpo (il più lontano a %.1f m)" % [born.size(), born.max()])
 	_check(NAMES.slice(-KINGS).all(func(n: String) -> bool: return load("res://data/enemies/enemy_%s.tres" % n).rank == 3), "i quattro re hanno il loro grado")
 
 	print("ENEMIES ok" if _fails == 0 else "ENEMIES %d errori" % _fails)

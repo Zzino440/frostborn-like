@@ -7,13 +7,16 @@ vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
 roughness = 0.95
 
-[sub_resource type="BoxMesh" id="chip_mesh"]
+[sub_resource type="SphereMesh" id="chip_mesh"]
 material = SubResource("chip_mat")
-size = Vector3(0.09, 0.06, 0.075)
+radius = 0.065
+height = 0.09
+radial_segments = 5
+rings = 2
 
 [sub_resource type="Gradient" id="chip_colors"]
 offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.3, 0.27, 0.22, 1, 0.45, 0.41, 0.35, 1, 0.6, 0.56, 0.5, 1)
+colors = PackedColorArray(0.16, 0.125, 0.09, 1, 0.24, 0.195, 0.145, 1, 0.36, 0.32, 0.265, 1)
 
 [sub_resource type="Curve" id="chip_scale"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.65, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -51,7 +54,7 @@ point_count = 2
 
 [sub_resource type="Gradient" id="puff_fade"]
 offsets = PackedFloat32Array(0, 0.333333, 0.666667, 1)
-colors = PackedColorArray(0.62, 0.58, 0.5, 0, 0.62, 0.58, 0.5, 0.5, 0.62, 0.58, 0.5, 0.28, 0.62, 0.58, 0.5, 0)
+colors = PackedColorArray(0.72, 0.68, 0.61, 0, 0.72, 0.68, 0.61, 0.6, 0.7, 0.67, 0.61, 0.32, 0.68, 0.66, 0.62, 0)
 
 [node name="BurstFxStone" type="Node3D"]
 script = ExtResource("1")
@@ -59,7 +62,7 @@ script = ExtResource("1")
 [node name="Chips" type="CPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 emitting = false
-amount = 16
+amount = 22
 lifetime = 0.8
 one_shot = true
 explosiveness = 1.0
@@ -74,14 +77,14 @@ emission_ring_inner_radius = 0.2
 direction = Vector3(0, 1, 0)
 spread = 38
 gravity = Vector3(0, -9.8, 0)
-initial_velocity_min = 2.6
-initial_velocity_max = 4.6
+initial_velocity_min = 2.8
+initial_velocity_max = 5.6
 angular_velocity_min = -540.0
 angular_velocity_max = 540.0
 angle_min = -180.0
 angle_max = 180.0
 scale_amount_min = 0.6
-scale_amount_max = 1.7
+scale_amount_max = 2.0
 scale_amount_curve = SubResource("chip_scale")
 color_initial_ramp = SubResource("chip_colors")
 

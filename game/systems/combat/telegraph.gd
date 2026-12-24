@@ -17,7 +17,7 @@ enum Shape { CIRCLE, LINE, CONE }
 
 const LIFT := 0.05
 const STEP := 0.75                     ## metri fra un vertice e l'altro della griglia piegata sul terreno
-const FADE := 0.18                     ## secondi per sparire dopo il colpo
+const FADE := 0.18                     ## secondi per sparire dopo il colpo, quasi tutto nei primi 0,05: sotto c'è quello che ha fatto il colpo
 const DANGER := Color(0.95, 0.42, 0.28)
 const WARNING := preload("res://assets/third_party/freesound/fight/warning.ogg")
 const WARNING_PAUSE := 350             ## millisecondi: avvisi che partono insieme fanno un suono solo
@@ -119,7 +119,7 @@ func _process(delta: float) -> void:
 
 func _vanish() -> void:
 	_fading = create_tween()
-	_fading.tween_property(_material, ^"shader_parameter/fade", 0.0, FADE)
+	_fading.tween_property(_material, ^"shader_parameter/fade", 0.0, FADE).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	_fading.tween_callback(queue_free)
 
 
