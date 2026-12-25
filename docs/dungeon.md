@@ -230,7 +230,7 @@ Richiesta dell'utente: «il giocatore e il movimento devono essere fluidi e chia
 - **Ingombri tondi** (`BarrowRoom.add_post`) e roccia che segue il contorno vero.
 - **Porte**: si torna a muoversi 0,6 s dopo la spinta (prima 1,1), battenti che lasciano 0,7 m in più.
 - **Ombra di contatto** sotto chi cammina oltre a quella del fuoco: si capisce dove poggia. Dietro ai pilastri c'è la sagoma.
-- **Scatti**: tutto quello che serve si prepara sotto la schermata di caricamento (`GameMap.show_ahead`, `docs/optimization.md` → «Riscaldamento degli shader»): pipeline preparate mentre si gioca da 15 a 1. La camera non è cambiata.
+- **Scatti**: tutto quello che serve si prepara sotto la schermata di caricamento (`GameMap.show_ahead`, `docs/optimization.md` → «Riscaldamento degli shader»): pipeline preparate mentre si gioca da 15 a 1; dal 2026-12-25 anche i primi colpi e le prime morti, da 7 a 0. La camera non è cambiata.
 
 ## Come i tumuli stanno col resto del gioco (2026-12-22)
 

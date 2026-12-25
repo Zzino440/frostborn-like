@@ -125,7 +125,7 @@ func cover(map: GameMap, player: Node3D) -> void:
 			offset += 1
 			copy.hits = 1 if last else maxi(copy.hits, 2)   # nella base l'originale può essere già a metà
 			copy.hit(player.global_position)
-	var flashing := _warm_fight(map, player, holder, foes)
+	_warm_fight(map, player, holder, foes)
 	var no_gpu := DisplayServer.get_name() == "headless"   # prove: niente shader da scaldare, bastano i fotogrammi per assestarsi
 	var start := Time.get_ticks_msec()
 	var party := LEVEL_UP.instantiate() as Node3D   # la luce del livello nuovo: deve accendersi senza scatti già la prima volta
@@ -144,9 +144,6 @@ func cover(map: GameMap, player: Node3D) -> void:
 		_progress(0.6 * maxf(_fraction(start, MAX_MS), _fraction(quiet_since, quiet_ms)))
 	if is_instance_valid(holder):          # mappa cambiata a metà caricamento: se n'è già andato con lei
 		holder.queue_free()
-	for enemy: Variant in flashing:
-		if is_instance_valid(enemy):
-			enemy.warm_flash(false)
 	start = Time.get_ticks_msec()
 	var fast := 0
 	while fast < FAST_FRAMES and Time.get_ticks_msec() - start < MAX_FAST_MS:
@@ -163,9 +160,9 @@ func cover(map: GameMap, player: Node3D) -> void:
 
 
 ## Il primo scontro: quello che di solito compare la prima volta a metà di un colpo si disegna qui, davanti alla camera e sotto la
-## copertura. Tutto figlio di `holder` (se ne va con lui), senza segnali né danni. Una volta per sessione, tranne gli effetti di
-## colpo dei nemici di questa mappa. Restituisce i nemici col lampo addosso, uno per tipo: chi chiama glielo toglie.
-func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]) -> Array[Enemy]:
+## copertura. Tutto figlio di `holder` (se ne va con lui), senza segnali né danni. Una volta per sessione, tranne i nemici di questa
+## mappa: effetti di colpo, e come si vedono colpiti e abbattuti, uno per tipo.
+func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]) -> void:
 	var at := player.global_position + Vector3(0.0, 0.0, 2.0)
 	var effects := {}
 	var kinds := {}
@@ -174,8 +171,8 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 			continue
 		_note_effects(enemy, effects)
 		if enemy.health.is_alive() and not kinds.has(enemy.scene_file_path):
-			kinds[enemy.scene_file_path] = enemy
-			enemy.warm_flash(true)
+			kinds[enemy.scene_file_path] = true
+			enemy.warm(holder, at)
 	for scene in map.foes_to_come():
 		var enemy := scene.instantiate() as Enemy   # mai nella scena: serve solo sapere che effetti ha
 		_note_effects(enemy, effects)
@@ -184,10 +181,8 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 		var fx := effect.instantiate() as Node3D
 		fx.position = at
 		holder.add_child(fx)
-	var out: Array[Enemy] = []
-	out.assign(kinds.values())
 	if _fought:
-		return out
+		return
 	_fought = true
 	Telegraph.circle(holder, at, 1.0, 1.0)
 	Telegraph.line(holder, at, Vector3.RIGHT, 2.0, 0.8, 1.0)
@@ -214,7 +209,6 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 		var weapon := scene.instantiate() as Node3D
 		holder.add_child(weapon)
 		weapon.global_position = at + Vector3.UP
-	return out
 
 
 ## Quello che un nemico fa comparire: le particelle quando lo si colpisce e quelle delle sue mosse.
