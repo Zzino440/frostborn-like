@@ -3,7 +3,7 @@
 ## In breve
 
 - Telefono di prova: OPPO Reno10 5G (CPH2531), Android 15, GPU **Mali-G68 MC4**, schermo 2412×1080 (logico 1608×720).
-- Obiettivo: **30 FPS stabili** come base; più avanti **60 FPS** come opzione «Prestazioni» nelle Impostazioni.
+- Obiettivo: **60 FPS stabili** in ogni zona (dal 2026-12-25; prima 30). Dove siamo, cosa è servito e cosa resta: «60 FPS», qui sotto. Le sezioni più vecchie restano come diario.
 - Primo APK (2026-12-14): **8–9 FPS**, tutto per la GPU (CPU sotto 3 ms). Causa: lo **shader del terreno** di Terrain3D, che legge fino a 16 texture per pixel su 2,6 milioni di pixel.
 - Fatto: shader del terreno nostro (`game/world/terrain/terrain_light.gdshader`), attivo nel gioco su PC e telefono; APK senza asset non usati (`tools/godot/export_android.sh`). Risoluzione 3D a 1440 px di larghezza: sul telefono da 22 a 40 FPS. Qualità grafica, risoluzione 3D, limite FPS e antialiasing nelle Impostazioni; scheda Grafica nel menu Cheat per le prove (vedi «Qualità grafica»).
 
@@ -16,6 +16,52 @@
 | **Ombre delle nuvole dentro lo shader del terreno** (non più un `Decal`) + **normal map del terreno spente** | 39 → 45–48 FPS (fotogramma 26 → 21–22 ms) | il Decal ridisegnava tutto il terreno una seconda volta (~4 ms); le normal map costavano ~1,6 ms senza differenza a vista |
 
 La lezione: **sul telefono il terreno è il costo grosso, ed è il fragment shader per pixel**. Plugin, mesh, LOD, tassellazione, ombre proiettate dal terreno non contano. Prima di aggiungere qualcosa che si disegna sopra il terreno (decal, effetti a tutto schermo) o una texture in più, misurarlo sul telefono. Regole per chi lavora sul terreno: [world.md](world.md) → «Shader del terreno nel gioco».
+
+## 60 FPS (2026-12-26, telefono di prova, qualità Media, 3D a 1440 px)
+
+Richiesta dell'utente: 60 FPS stabili in ogni zona senza perdere qualità. **Raggiunti nella base e in cinque terre su sei; nel bosco cupo 59–60 al centro e 56–59 al campo dei predoni.** Nessun taglio a vista: ogni passo confrontato con foto dello stesso fotogramma sul PC, poi con foto dal telefono.
+
+FPS al limite di 60, in ogni terra all'arrivo / al centro / al luogo unico (fra parentesi la GPU nel punto peggiore):
+
+| Zona | 0.11.0 | Dopo |
+|---|---|---|
+| Base (recinto / bordo) | 47 / 49 (19,1 ms) | 59 / 59 (13,5 ms) |
+| Bosco di pini | 48 / 45 / 42 (21,3) | 59 / 60 / 59 (13,3) |
+| Pietraia | 42 / 47 / 45 (20,9) | 60 / 59 / 60 (13,3) |
+| Gola delle rocce | 42 / 49 / 43 (21,0) | 60 / 60 / 60 (13,5) |
+| Foresta morta | 40 / 40 / 39 (23,4) | 60 / 60 / 60 (13,8) |
+| Picchi | 38 / 46 / 43 (23,6) | 60 / 60 / 60 (13,3) |
+| Bosco cupo | 42 / 39 / 35 (25,6) | 59 / 55 / 50 (16,8) |
+
+- Il giro «dopo» è fatto prima di nebbia e felci (ultime due righe sotto) e col disegno di riferimento della sonda acceso, che costa 0,7–1,1 ms. Rimisurato dopo, come si gioca, solo il bosco cupo (fermo / in cammino): centro 59,3 / 59,8 (era 58,6 / 56,8), campo dei predoni 57,6 / 58,8 (era 56,6 / 57,3).
+- Come si gioca, nella base: 59–60 con coperto, tramonto, notte, pioggia, temporale, nevicata e bufera.
+
+| Cosa | Guadagno misurato | Commit |
+|---|---|---|
+| **Terreno**: altezze, tinta e pesi delle texture preparati al caricamento (`GroundMaps`), luce ambiente sommata dallo shader (`ambient_now`) invece di leggere il cielo | fotogramma 22,1 → 16,3 ms nella base (3D 11,5 → 5,7) | `2766d1c4` |
+| **Ombre del sole**: una fascia sola che segue la camera al posto di quattro fino a 60 m; sul telefono atlante a 1024 e fascia stretta a quello che si vede | passaggio delle ombre 5,7 → 3,8 → 2,2 ms; la seconda parte vale −2,1 ± 0,7 ms nel bosco cupo | `e039de76`, `bbfab0f5` |
+| Terreno fuori dalla mappa delle ombre nelle cinque terre piatte | non misurato da solo | `57e87be4` |
+| Minimappa ritagliata al suo riquadro | −0,7 ms | `a13f245b` |
+| Banchi di nebbia: mesh stretta attorno alla macchia (`veil.gdshader`) | GPU −0,7 ± 0,3 ms al campo dei predoni, −0,4 ± 0,3 al centro | `9479a46f` |
+| Felci a riquadri da 8 m (`TerrainPlants`) invece dei blocchi da 32 di Terrain3D | −0,3 ± 0,5 ms: poco, nel rumore | `f99eee36` |
+
+Per tornare indietro su una cosa sola: `git revert <commit>`.
+
+**Perché.** Il telefono è fermo sulla memoria, non sui calcoli. I tre passaggi a risoluzione piena (resa ~1,9 ms, interfaccia ~2,5, copia finale ~2,0) valgono ~6,5 ms e in Godot non si evitano: al resto ne restano ~10. L'interfaccia non disegna niente di grande, il suo costo è rileggere e riscrivere lo schermo. MSAA 2× è gratis. Il regolatore del telefono va a gradini (60, 45, 30): se un punto pesante lo fa scendere, resta giù per un po'.
+
+**Provato e scartato** (non rifarlo senza un motivo nuovo): 3D in un viewport suo (quello che guadagna la resa lo perde l'interfaccia); finestra a risoluzione minore (la copia finale di Godot non sfuma, verrebbe a blocchi); terreno disegnato per primo o per ultimo, a pezzi più piccoli, senza anisotropia; soglia dei livelli di dettaglio più alta; riflessi del cielo tolti da piante e rocce; secondo passaggio di neve e fango sul PG. Personaggi a un livello di dettaglio più basso: −0,4 ms, ma si vede (grembiule dei draugr, cute fra i capelli).
+
+**Resta:**
+- **Mai misurati a 60**: scontri con tanti nemici, caccia del branco, tumuli e cripte.
+- **Bosco cupo**: le limature invisibili sono finite. L'unica leva è la risoluzione 3D: 0,55 invece di 0,60 vale −0,5 ± 0,3 ms al campo dei predoni, a vista quasi uguale. Decide l'utente (foto `campo_060`, `campo_055`, `campo_050`).
+- Limite FPS di base: oggi 30 (`Settings.get_fps_cap`); con questi numeri può diventare 60. Decide l'utente.
+- Prove, registri e foto: `../frostborn-like-builds/android/prove-60fps-20261226/` (fuori da git, `LEGGIMI.md` dentro).
+
+**Per chi aggiunge:**
+- Una terra nuova con pareti alte riaccende `cast_shadows` del suo Terrain3D (acceso solo in gola delle rocce e picchi).
+- Una texture del suolo sostituita: il suo colore medio lineare sta nelle chiamate `lay(…)` di `terrain_light.gdshader` e in `GROUND_MEAN` di `ground_cover.gd`.
+- Cambiata la texture dei banchi di nebbia (`puff_v01`), si rimisurano gli ovali di `veil.gdshader`.
+- Piante e sassi ripetuti: MultiMesh a riquadri piccoli (8 m), mai uno grande quanto la mappa. Il contatore dei triangoli di Godot non moltiplica per le istanze quando il modello ha livelli di dettaglio: un MultiMesh pesante non si vede nei numeri.
 
 ## Come si misura
 
@@ -40,7 +86,7 @@ Col vsync, spegnendo una cosa alla volta (shader completo): ombre, nebbia, corre
 ## Decisioni
 
 - **Terrain3D resta**: il costo è lo shader, non il plugin; toglierlo vorrebbe dire rifare strumenti di pittura, felci e collisioni senza guadagno.
-- **Shader del terreno nostro** `game/world/terrain/terrain_light.gdshader` (dal `lightweight` di Terrain3D): vertex uguale, fragment per le nostre 3 texture (erba 0, terra 1, sottobosco 2) con una lettura ciascuna, `normal_maps` accendibile (3 o 6 letture invece di 4–16), niente variazione macro, AO, proiezione. Lo mette `GameMap._ready` sul materiale del terreno di ogni mappa, **su PC e telefono** (l'utente vuole vedere sul PC il gioco come sul telefono); nell'editor resta lo shader completo, che serve per dipingere.
+- **Shader del terreno nostro** `game/world/terrain/terrain_light.gdshader` (dal `lightweight` di Terrain3D): vertex uguale, fragment per le nostre texture (dal 2026-12-18 cinque) con una lettura ciascuna, niente normal map, variazione macro, AO, proiezione; dal 2026-12-26 legge altezze, tinta e pesi da `GroundMaps` e non dalle regioni di Terrain3D. Lo mette `GameMap._ready` sul materiale del terreno di ogni mappa, **su PC e telefono** (l'utente vuole vedere sul PC il gioco come sul telefono); nell'editor resta lo shader completo, che serve per dipingere.
 - **Risoluzione 3D a 1440 pixel di larghezza, ingrandita bilineare** (2026-12-14; FSR1 c'è solo nel renderer Forward+: nel Mobile Godot avvisa e torna al bilineare, quindi le misure «con FSR» erano bilineari): `Settings` → `QUALITY_WIDTH` (era `main.gd`), scala = 1440 / larghezza della finestra (fra 0,5 e 1), ricalcolata se la finestra cambia; l'interfaccia resta nativa. Telefono 2412 → 0,6 (da 22 a 40 FPS, tetto del vsync), PC 1920 → 0,75. Su PC e telefono, per lo stesso aspetto. Poi: opzione Qualità/Prestazioni nelle Impostazioni.
 - **Swappy spento nel progetto** (2026-12-14, `display/window/frame_pacing/android/enable_frame_pacing=false`): Swappy legge `Engine.max_fps` solo all'avvio, quindi il Limite FPS cambiato a gioco aperto restava a 30 fino al riavvio (provato: 30 → riavvio → 52 FPS). Senza Swappy il limitatore di Godot cambia subito; a 120 Hz 30 e 60 sono multipli esatti del refresh. Si perde l'adattamento automatico (con 60 scelto Swappy scendeva da solo a 30 quando non ce la faceva).
 - **Lo shader del terreno legge solo le texture presenti** sui 4 vertici attorno al pixel (−2 ms).
@@ -114,7 +160,7 @@ Dopo i primi tagli (2026-12-14): **ombre delle nuvole disegnate dallo shader del
 | Ombre del sole su 1 / 2 / 4 fasce, portata 35 m | 22,1 / 22,2 / 22,3 ms | 45 |
 | Ombre del sole spente | 19,8 | 50 |
 
-- Fasce e portata delle ombre non cambiano nulla: costa il passaggio delle ombre in sé (~2,5 ms). Restano come sono (4 fasce, 60 m).
+- Fasce e portata delle ombre non cambiano nulla: costa il passaggio delle ombre in sé (~2,5 ms). Restano come sono (4 fasce, 60 m). **Superato il 2026-12-26**: con meno rumore nelle misure una fascia sola rende (→ «60 FPS»).
 - Il fotogramma resta ~5 ms sopra la GPU misurata: sospetto il passaggio finale a risoluzione piena (tonemap **AgX**, il più pesante, più regolazioni di colore) su 2,6 milioni di pixel. Da misurare.
 - Le prove lente erano lo **schermo bloccato**: l'export dura ~5 minuti, il telefono si blocca, il gioco parte dietro il blocco e resta in pausa finché lo si sblocca.
 
@@ -256,6 +302,7 @@ GPU del PC, Bosco di pini, PG a 32,5 m, 3216×1440 (mediana di 3 × 150 fotogram
 - 8 mesh (4 lati × margine e pieno, ~2.000 triangoli per lato), escluse dalla vista quando si è al centro; quote del terreno lette una volta all'ingresso.
 
 ## Ombre del sole: niente da guadagnare (2026-12-17)
+**Superato il 2026-12-26** (→ «60 FPS»): una fascia sola e atlante a 1024 valgono 3,5 ms.
 - Bosco all'ingresso, Media: ombre di oggi (60 m, 4 fasce, atlante 4096) 15,5 ms; 40 m 15,9; 40 m e 2 fasce 16,8; atlante 2048 15,7. Nessuna variante aiuta: restano come sono.
 - La stessa misura ripetuta a fine serie è salita a 19,0 ms: il telefono scalda e rallenta. Sotto ~1 ms le differenze tra prove non sono affidabili; confrontare solo prove vicine nel tempo e col telefono freddo.
 
@@ -397,7 +444,7 @@ Esploratore, signore dei lupi e veterano avevano 45 texture intere nella memoria
 1. ~~Shader del terreno nostro: misura e confronto a vista~~ (fatto il 2026-12-14: 8 → 20 FPS, a vista uguale).
 2. Texture del terreno a 512, rimisura.
 3. Scelta Vulkan / OpenGL e risoluzione 3D sul telefono.
-4. Verso i 60 FPS: rimisurare aghi dei pini (alpha), ombre, decal delle nuvole e nebbia col budget di 16 ms; carta di riserva: terreno cotto in mesh (`Terrain3D.bake_mesh`) con una texture di colore pre-mescolata.
+4. ~~Verso i 60 FPS~~ (fatto il 2026-12-26 → «60 FPS»); restano scontri affollati, caccia del branco, tumuli.
 5. Prova lunga (10+ minuti) per il calore.
 
 ## Crash del filo dell'audio

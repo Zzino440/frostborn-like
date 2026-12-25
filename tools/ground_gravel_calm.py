@@ -2,7 +2,7 @@
 a pallini. Qui ogni sasso prende un tono suo (grigio caldo, ardesia, terroso), una parte resta mezza interrata e la terra schiarisce un
 poco. Stessa posizione dei sassi, quindi vale ancora la normale della v01, e si ripete senza giunture.
   python tools/ground_gravel_calm.py assets/environment/ground/gravel/ground_gravel_base_albedo_height_v01.png <uscita.png>
-Stampa la media lineare: va in GROUND_MEAN di terrain_light.gdshader e di ground_cover.gd."""
+Stampa la media lineare: va nella chiamata lay(…) di terrain_light.gdshader e in GROUND_MEAN di ground_cover.gd."""
 import sys
 import numpy as np
 from PIL import Image
