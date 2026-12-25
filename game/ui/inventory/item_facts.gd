@@ -23,8 +23,8 @@ static func show(box: Control, item: ItemData, old: ItemData, bag_slots := 0, wi
 				before += other.value if other.stat == modifier.stat else 0.0
 		var label: Array = StatModifier.LABELS[modifier.stat]
 		_add(box, label[0], modifier.value * (100.0 if label[1] else 1.0), before * (100.0 if label[1] else 1.0), "%" if label[1] else "")
-	if item.wears_out():
-		_add(box, "Colpi", item.durability, old.durability if old else 0)
+	if item.wears_out():   # un'arma ne dà, un vestito ne prende
+		_add(box, "Regge" if item.can_wear() else "Colpi", item.durability, old.durability if old else 0, " colpi" if item.can_wear() else "")
 	if item.heal > 0.0:
 		_add(box, "Cura", item.heal, 0.0, " in %d s" % item.heal_time if item.heal_time > 0.0 else "")
 	if item.bag_size > 0:

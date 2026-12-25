@@ -258,4 +258,4 @@ Ogni tanto nevica per tre uscite (`Seasons`): cambia l'aspetto delle terre, due 
 Due confronti del 2026-12-22: struttura della progressione (copia locale del wiki, `docs/research/frostborn-wiki.md`) e 13.557 recensioni di 23 giochi del genere. Cosa ne è rimasto:
 - gradini fitti all'inizio e nessun riempitivo; tempo per abbattere un nemico costante, niente «spugne»; danno ×1,5 a gradino;
 - ciò che fa tornare: progresso visibile, una storia che fa domande, una base che cambia, sblocchi che danno verbi e luoghi;
-- ciò che fa smettere: salvataggi persi, morte che toglie tutto, attese, durabilità corta, «non so cosa fare».
+- ciò che fa smettere: salvataggi persi, morte che toglie tutto, attese, durabilità corta (la nostra si ripara a casa e pesa il 2–10% di una visita, `balance.md` → «Riparare»), «non so cosa fare».

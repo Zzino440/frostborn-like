@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/items/weapons/spear/weapon_spear_warden.tscn" id="3"]
 [ext_resource type="Resource" path="res://data/actions/action_spear_thrust.tres" id="4"]
 [ext_resource type="Script" uid="uid://e1lmt35suuaq" path="res://game/systems/combat/attack_data.gd" id="5"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="mend"]
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("5")
@@ -24,3 +25,5 @@ held_scene = ExtResource("3")
 action = ExtResource("4")
 attack = SubResource("attack")
 durability = 520
+mend_with = ExtResource("mend")
+mend_count = 4

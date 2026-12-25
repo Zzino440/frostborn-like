@@ -409,12 +409,15 @@ func _on_station_ready(station: CraftingStation, item: ItemData, quantity: int) 
 	%ItemToasts.show_ready(station.title, item, quantity, not again)
 
 
-## Attrezzo o arma consumati sotto la soglia: un avviso solo, quando la passa (Player.WEAR_WARNING, docs/balance.md).
+## Attrezzo, arma o vestito consumati sotto la soglia: un avviso solo, quando la passa (Player.WEAR_WARNING, docs/balance.md).
+## Un vestito non si rompe: arrivato a zero lo dice un'altra volta, da lì dà la metà.
 func _on_wear_changed(item: ItemData, left: float) -> void:
 	_refresh()
-	if left <= _player.WEAR_WARNING and not item.id in _worn_told:
+	if item.can_wear() and left <= 0.0:
+		%ItemToasts.show_notice(item, "Da riparare", "%s: dà la metà finché non si ripara, a casa" % item.display_name)
+	elif left <= _player.WEAR_WARNING and not item.id in _worn_told:
 		_worn_told[item.id] = true
-		%ItemToasts.show_notice(item, "Quasi rotto", "%s: resta il %d%%" % [item.display_name, ceili(left * 100.0)])
+		%ItemToasts.show_notice(item, "Sta cedendo" if item.can_wear() else "Quasi rotto", "%s: resta il %d%%" % [item.display_name, ceili(left * 100.0)])
 	elif left > _player.WEAR_WARNING:
 		_worn_told.erase(item.id)
 

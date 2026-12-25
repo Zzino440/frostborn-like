@@ -58,7 +58,7 @@ var _items: Array = []
 var _recipes: Array = []
 var _pieces: Array = []
 var _log: Array[String] = []
-var _count := {deaths = 0, kills = 0, visits = {}, stuck = 0, hits = 0, damage = 0.0, gathered = {}, fled = 0}
+var _count := {deaths = 0, kills = 0, visits = {}, stuck = 0, hits = 0, damage = 0.0, gathered = {}, fled = 0, mended = {}}
 var _place_sources := {}         ## id del luogo → { id oggetto: [famiglia, gradino] }
 var _places: Array = []
 var _last_visit := {}
@@ -233,6 +233,7 @@ func _home() -> void:
 	_load_stations()
 	_wear_best()
 	_take_supplies()
+	_mend()
 	var need := _raw_needs()
 	# Quello che c'è nella base stessa (rami, sassi, i primi alberi) si prende senza partire.
 	if await _gather_here(need, 90.0, false) > 0:
@@ -861,9 +862,23 @@ func _craft(recipe: Resource) -> bool:
 
 func _put_away() -> void:
 	for slot in _player.inventory.slots:
-		if not slot.is_empty() and slot.item.tool_family == 0 and slot.item.durability == 0:
+		if not slot.is_empty() and slot.item.tool_family == 0 and (slot.item.durability == 0 or slot.item.kind == 3):
 			_stash[slot.item] = _stash.get(slot.item, 0) + slot.quantity
 			_player.inventory.remove_item(slot.item, slot.quantity)
+
+
+## «Ripara tutto» di quello che usa, coi materiali di casa.
+func _mend() -> void:
+	var mending: GDScript = load("res://game/systems/crafting/mending.gd")
+	var pieces: Array = mending.due(_player)
+	var price: Dictionary = mending.cost(pieces)
+	for item: Resource in price:
+		_bring(item, price[item])
+	var spent: Dictionary = mending.mend(pieces, _player)
+	for item: Resource in spent:
+		_count.mended[item.id] = _count.mended.get(item.id, 0) + spent[item]
+	if not price.is_empty():
+		_note("ripara %s%s" % [mending.words(spent) if not spent.is_empty() else "niente", "" if spent == price else " (gli servivano %s)" % mending.words(price)])
 
 
 ## Attrezzi, armi e cure da portare con sé.
@@ -1507,6 +1522,7 @@ func _report() -> void:
 			_count.kills, _count.hits, _count.damage, _count.get("dodges", 0), _count.get("moves", 0), _count.get("meals", 0), _count.get("sacks", 0), _count.stuck])
 	print("visite: ", _count.visits)
 	print("raccolto: ", _count.gathered)
+	print("speso in riparazioni: ", _count.mended)
 	var goals := _goals()
 	print("adesso punta a: ", ", ".join(goals.slice(0, 5).map(func(g: Dictionary) -> String:
 		return g.item.display_name if g.has("item") else (g.piece.display_name if g.has("piece") else "focolare"))))

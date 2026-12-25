@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/items/tools/pickaxe/tool_pickaxe_hard_icon_v01.png" id="2"]
 [ext_resource type="PackedScene" path="res://assets/items/tools/pickaxe/tool_pickaxe_hard.tscn" id="3"]
 [ext_resource type="Resource" path="res://data/actions/action_mining.tres" id="4"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="mend"]
 
 [resource]
 script = ExtResource("1")
@@ -18,3 +19,5 @@ action = ExtResource("4")
 tool_family = 1
 tool_tier = 3
 durability = 800
+mend_with = ExtResource("mend")
+mend_count = 6

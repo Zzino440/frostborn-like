@@ -22,10 +22,11 @@ Le stazioni lavorano **anche a gioco chiuso** (deciso il 2026-12-21, → «Stazi
 | Ritmo | **Medio**, confermato il 2026-12-18 dopo la prova del «grind onesto» (tempo di gioco cumulativo): attrezzi di pietra ~3 min, stanza e baule ~15 min, banco e fucina ~30–40 min, primo attrezzo di ferro ~1 h, set di ferro ~2–3 h | sessioni da telefono di 15–20 min: ogni sessione porta a qualcosa | prova F5 cronometrata, contenuti nuovi |
 | Dove sta la lentezza | **Stazioni lunghe** (lavorano anche da lontano) e **scarsità per zona**; non più colpi per nodo | aspettare senza fare nulla non annoia, ripetere lo stesso colpo sì | — |
 | Durabilità | **Si rompe e si rifà**: barra che scende a ogni uso, avviso al 20%, a zero l'oggetto sparisce. Ogni attrezzo rende ~10 volte il suo costo prima di rompersi | consumo continuo di risorse, nessuna schermata in più | se rifarli diventa noioso: riparazione al banco |
+| Consumo dei vestiti e riparazione (2026-12-25, richiesta dell'utente di dare una durabilità anche ai vestiti; regole e numeri di Claude, da confermare) | I vestiti si consumano coi colpi presi, **non spariscono mai**: a zero danno la metà. Vestiti, armi e attrezzi **si riparano a casa**, un materiale solo per oggetto (→ «I vestiti si consumano», «Riparare») | chi schiva spende meno; un pezzo della crescita non si perde per un colpo sfortunato; riparare conviene sempre rispetto a rifare | prova F5: se si nota poco o se pesa |
 | Varietà | **Materiali stratificati** (2026-12-19): fibre, fune, ossa, materiali solo dai bauli, chiodi, tessuto sostituiscono parte di legna e pietra nelle ricette; la fucina chiede minerale grezzo | profondità, non difficoltà (`docs/gameplay.md` → «Materiali stratificati, fase A») | dopo la fase A in gioco |
 | Morte | **Sacco da recuperare**: lo zaino resta in un sacco dove sei morto; ~~in una zona finché non esci~~ dal 2026-12-22 aspetta anche le visite dopo (di Claude, da confermare), nella base finché non lo svuoti. Vestiti e arma in mano restano come oggi | sfidante ma non frustrante: torni a prenderlo rischiando | — |
 
-Durabilità costruita (`ItemData.durability`, barra sulle caselle, avviso al 20%, a zero l'oggetto sparisce; regola 4 e tabelle qui sotto).
+Durabilità costruita (`ItemData.durability`, barra sulle caselle, avviso al 20%, a zero armi e attrezzi spariscono; regola 4 e tabelle qui sotto).
 
 ## Prezzi delle risorse grezze
 
@@ -54,7 +55,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 1. **Costo attivo** di un oggetto = somma dei prezzi dei materiali (anche attraverso i lavorati: un asse costa 2 legna = 9 s).
 2. **Livelli**: ogni livello costa ~2,5–3× il precedente e chiede un materiale di una zona nuova.
 3. **Stazioni**: un prodotto richiede **~3×** il prezzo attivo dei suoi ingredienti, arrotondato (assi 30 s, cuoio 2 min 15, lingotto 4 min 15; dal 2026-12-21, prima 1–1,5×): si carica la stazione e intanto si va in zona o si chiude il gioco. Il Crafting a mano (pannello C) resta di pochi secondi.
-4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Attrezzi di pietra 100 colpi, di ferro 400, rinforzati 800. Armi, colpi a segno: lancia 200, lancia d'osso 260, guardiano 520, custode 800; spada e ascia di più perché colpiscono più spesso (sotto, «Armi»). I vestiti non si rompono: sono il punto fermo della crescita.
+4. **Durabilità**: usi = 10 × costo attivo dell'attrezzo ÷ valore di un colpo (prezzo di quello che rende). Attrezzi di pietra 100 colpi, di ferro 400, rinforzati 800. Armi, colpi a segno: lancia 200, lancia d'osso 260, guardiano 520, custode 800; spada e ascia di più perché colpiscono più spesso (sotto, «Armi»). ~~I vestiti non si rompono: sono il punto fermo della crescita~~ Dal 2026-12-25 anche i vestiti si consumano, ma restano: → «I vestiti si consumano».
 5. **Zone**: un ingresso dà ~1/3 di zaino del materiale tipico della zona. Bosco di pini: pini fitti, 6 rocce, 15 raccoglibili. Pietraia: 1–2 giacimenti di ferro (decisione dell'altra sessione, `docs/world.md` → «Pietraia, cosa la distingue»).
 6. **Traguardi**: il lavoro attivo è circa metà del tempo di gioco (il resto è camminare, esplorare, combattere, aspettare); le fasce in `balance_report.gd` sono quindi la metà del ritmo.
 7. **Aiuti** (orto, taglialegna; 2026-12-22, → «Aiuti: quanto coprono»). Si automatizza solo il materiale dell'**anello prima**: mai minerali, argento, cristalli, schegge, pelli, ossa. Un aiuto copre **al massimo il 90%** del bisogno nell'atto in cui si completa, si riempie in **4–10 ore** e poi aspetta, si ripaga in **1–5 carichi**. Un tocco ritira tutto, il cibo non è mai obbligatorio (parole dell'utente: «non deve diventare un peso»), quello che fanno gli altri non dà Fama. Li controlla la sezione AIUTI di `balance_report.gd`.
@@ -281,11 +282,62 @@ Vita persa in media nei cinque gruppetti delle terre rosse da chi ci arriva col 
 - **Gli altri sono stime** da confermare giocando: Digiuno = due o tre gruppetti in tutto prima di dover uscire; Preda = 150–180 s prima del branco, quindi si va dritti al sigillo; Notte fonda dà già più Fama da sola (un terzo di nemici in più), quindi +25% e non +30%.
 - Il di più è solo Fama e, con tre insieme, un sigillo: nessun materiale, così l'economia delle risorse non cambia.
 
+## I vestiti si consumano (2026-12-25)
+
+Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. Le regole e i numeri sono di Claude, da confermare giocando.
+
+- **Ogni colpo che ferisce consuma un pezzo solo**, un uso alla volta: su sei colpi due vanno al torso e uno a testa, mani, gambe e piedi, in un giro mescolato (`Equipment.HITS`), così non capita la serie sfortunata sullo stesso capo. Dove non c'è niente addosso non si consuma niente. Contano nemici e trappole, non il gelo. **Schivare salva anche i vestiti.**
+- **A zero il pezzo resta addosso e dà la metà** (difesa, riduzione, effetti e Forza, `Equipment.WORN_OUT`) finché non lo si ripara. Scartato farlo sparire come le armi: un capo del grado 4 costa fino a 42 minuti di lavoro ed è la crescita del personaggio, perderlo per tre lupi sarebbe un muro. Scartato anche il calo graduale: la difesa che cambia a ogni colpo non si capisce.
+- **Quanto regge**: un set intero 108 colpi il cacciatore, 144 il battitore, 180 l'esploratore, 216 i due epici; il torso il doppio degli altri pezzi. A mano normale (~0,9 colpi presi a nemico) sono dalle 10 visite del cacciatore alle 23 degli epici.
+- **I segni valgono anche qui**: i bracciali del battitore, le rune e i doni che fanno durare di più armi e attrezzi valgono per i vestiti (`WEAR_SAVING`).
+- **Un pezzo migliorato torna nuovo**; quelli pronti trovati nei bauli sono già consumati come le armi (al 55–80%).
+
+| Vestiti | Usi (torso) | Si ripara con | Set da logoro a nuovo | Quota del costo |
+|---|---|---|---|---|
+| cacciatore | 18 (36) | 3 Fune a pezzo (6) | 162 s | 44% |
+| battitore | 24 (48) | 3 Strisce di pelle (6) | 270 s | 28% |
+| esploratore, guardiano | 30 (60) | 3 Cuoio (6) | 810 s | 32% |
+| custode delle rune | 36 (72) | 3 Lingotti di ferro (6) | 1.521 s | 23% |
+| signore dei lupi | 36 (72) | 6 Cuoio (12) | 1.620 s | 25% |
+
+## Riparare (2026-12-25)
+
+È la strada che la decisione del 2026-12-18 lasciava aperta («se rifarli diventa noioso: riparazione al banco»), senza il banco: **si ripara a casa, dallo Zaino**, coi materiali di zaino e bauli e nessuna stazione né attesa. Chi ha il materiale lo sa già lavorare, e una stazione in più davanti a cui stare fermi non aggiunge scelte.
+
+- **Un materiale per oggetto** (`ItemData.mend_with`, `mend_count` = quanto ne serve da zero a nuovo), sempre uno che chi ha quel pezzo fa già. Si paga quanto è consumato.
+- **Il conto si fa sul totale**, non pezzo per pezzo: tre capi consumati a metà chiedono la fune di uno e mezzo, arrotondata una volta. «Ripara tutto» rimette quindi a nuovo davvero, e riparare spesso o di rado costa uguale. Sotto mezza unità di materiale aspetta.
+- **Se il materiale non basta** si mette quello che c'è, cominciando dal pezzo messo peggio.
+- **«Ripara tutto» guarda quello che si usa**: i vestiti addosso, le armi forti come la migliore, l'attrezzo migliore di ogni tipo. Una lancia di legno tenuta per ricordo non si mangia niente; volendo, si ripara dalla sua scheda.
+- **Armi e attrezzi a zero si rompono ancora** (decisione dell'utente del 2026-12-18, resta): ripararli prima costa **circa la metà** che rifarli. Regola: **40–60%** per armi e attrezzi, **20–50%** per i vestiti, che non si perdono e quindi non hanno bisogno dello sconto; la parte cara di un pezzo (cristalli, argento, schegge) non si paga due volte.
+
+| Oggetto | Si ripara con | Quota |
+|---|---|---|
+| Lancia di legno; piccone e accetta di pietra | 4 Legno; 4 Pietra | 40–50% |
+| Lancia d'osso | 3 Ossa | 48% |
+| Spada di ferro, ascia da guerra; piccone e accetta di ferro | 3, 4; 3 Lingotti di ferro | 44–50% |
+| Lancia, spada, ascia del guardiano; attrezzi rinforzati | 4, 7, 8; 6 Lingotti di rame | 48–49% |
+| Lancia, spada, ascia del custode | 6, 9, 10 Lingotti di acciaio | 46–48% |
+
+**Quanto pesa** (sezioni «RIPARARE» e «MANUTENZIONE» di `balance_report.gd`: nemici, nodi e bottino veri di ogni terra; colpi presi per nemico misurati con `fight_cost.gd`). Vestiti, arma e attrezzi insieme, in secondi di lavoro su quello che rende una visita:
+
+| Terra | Solo Attacco | Mano normale | Mano brava |
+|---|---|---|---|
+| Bosco di pini | 61 (7%) | 35 (4%) | 26 (3%) |
+| Pietraia | 110 (8%) | 71 (5%) | 57 (4%) |
+| Bosco cupo | 186 (11%) | 125 (8%) | 103 (6%) |
+| Gola rocciosa | 180 (6%) | 119 (4%) | 97 (3%) |
+| Foresta morta | 274 (10%) | 163 (6%) | 122 (5%) |
+| Picchi | 278 (7%) | 166 (4%) | 124 (3%) |
+
+- **Regola**: con la mano normale la manutenzione sta fra il **2 e il 10%** di una visita. Si nota, non decide mai dove andare. I soli vestiti sono fra l'1 e il 3%: la differenza fra chi schiva e chi no è più che altro nelle cure e nel sangue perso, qui se ne sente l'eco.
+- **Prima** armi e attrezzi si rifacevano da capo: il 4–11% di una visita. Riparandoli in tempo quella spesa si dimezza e i vestiti ne riprendono una parte: il totale resta poco sotto a prima.
+- **Confronto con Frostborn** (`Repair_Table`, copia locale del wiki): un tavolo apposta, 3 secondi, gratis ma con −10% di durata massima per sempre, oppure coi materiali e torna intero; le armature reggono 147–189 colpi. Da noi niente durata che scende per sempre: sarebbe un modo lento di far sparire il pezzo.
+
 ## Come si tara un contenuto nuovo
 
 1. Risorsa grezza nuova → prezzo in `PRICES` (da colpi, scarsità della zona, rischio).
 2. Ricetta o pezzo → costo scelto con le regole 1–3, `craft_time` con la regola 3 se è di stazione.
-3. Attrezzo o arma → durabilità con la regola 4. Vestito o arma di un grado → `power` secondo la tabella dei gradi e livello dentro il suo anello (`TIERS` di `balance_report.gd`).
+3. Attrezzo o arma → durabilità con la regola 4. Vestito o arma di un grado → `power` secondo la tabella dei gradi e livello dentro il suo anello (`TIERS` di `balance_report.gd`). **Vestiti, armi e attrezzi** → `mend_with` e `mend_count` nelle quote di «Riparare», e per i vestiti gli usi del loro grado: chi li dimentica fa fallire «RIPARARE».
 4. Lanciare `Godot --headless --path . --script tools/godot/balance_report.gd`: se serve, un traguardo nuovo in `MILESTONES`.
 5. Nemico nuovo → dentro le fasce di «Quanto costa uno scontro», misurato con `tools/godot/fight_cost.gd -- --group=<scena>,<scena>` e con almeno 5 semi.
 6. Aiuto nuovo → regola 7 e una riga in `_aids()`; se cambia cosa si costruisce in un atto, si aggiorna `ACTS`.
@@ -328,6 +380,7 @@ Dal wiki (pagine omonime; date tra parentesi = ultima modifica). Rese di Frostbo
 | Accetta di pietra | 5 legna + 3 pietra | 4 tronchi + 3 calcare (2026-09) | noi ~20% meno |
 | Lancia | 6 legna + 2 pietra | 2 tronchi + 2 calcare (2026-09) | noi ~30% di più |
 | Durabilità attrezzi base | ~100 colpi | 50 colpi (~12 pini) (2026-09) | noi il doppio |
+| Riparare | a casa, col materiale del pezzo, torna nuovo | al tavolo, 3 s: gratis perdendo il 10% di durata massima, o coi materiali | noi una strada sola, senza perdite |
 | Baule | 10 legna + 4 fibre + 1 fune (3 fibre), 20 caselle | 5 tronchi + 5 fibre + 2 funi (4 fibre), 15 caselle (2021) | noi più legna, più caselle |
 | Banco | 20 legna + 8 pietra + 4 funi | 10 tronchi + 3 minerale di ferro (2026-09) | loro meno legna ma ferro subito |
 | Fucina | 4 assi + 16 pietra + 2 minerale | 6 assi + 10 calcare + 6 minerale, livello 7 (2024) | loro 3× il ferro |

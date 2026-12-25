@@ -323,7 +323,7 @@ Il passo che dà progressione al giro: ferro e pelle servono a qualcosa, la base
 | Pietraia | Prima versione già in questo passo: stesso generatore del bosco di pini, aperta sul plastico | senza, il ferro non esiste | — |
 | Oggetti di ferro | Piccone di ferro, accetta di ferro, spada (`weapon_sword_steel`, nome mostrato «Spada di ferro»; file e id restano: il salvataggio tiene gli oggetti per percorso) | si usano asset già fatti | acciaio |
 | Accetta di ferro | Taglierà gli **alberi di livello**; quali alberi: rimandato (oggi tutti i pini sono di livello 1) | scelta dell'utente | zone arancioni |
-| Usura | Decisa il 2026-12-18, da costruire: si rompe e si rifà, ~10 volte il suo costo (→ `docs/balance.md`) | consumo continuo di risorse | se rifare annoia |
+| Usura | Si rompe e si rifà, ~10 volte il suo costo (→ `docs/balance.md`); dal 2026-12-25 si può riparare prima, a casa (→ «Usura e riparazione») | consumo continuo di risorse | se rifare annoia |
 | Asset | Fatti il 2026-12-18: modelli di banco e fucina (Meshy), fuoco e suoni; icone di assi, cuoio e lingotto dal concept; piccone e accetta di ferro (Meshy) con l'accento del livello ferro (bronzo + grip rosso scuro) | prima il giro che funziona | — |
 
 Costi e tempi: tarati col metodo di `docs/balance.md` (2026-12-18; prima erano assunti e bassi per le prove); al massimo 20 pezzi per casella (banco e telaio 40 dal focolare 4, 2026-12-22); livello 2 di muri e pavimenti in assi.
@@ -388,6 +388,15 @@ Come nei survival mobile del genere: banco, fucina e baule non si pagano piazzan
 - **Primo pezzo**: se il posto è vuoto, un vestito appena fatto si indossa da solo e un'arma va in mano.
 - **Cosa apre una ricetta** (`CraftingPanel.why_closed`, in quest'ordine): il livello di Fama (`RecipeData.level`), la stazione (`station`; per le ricette del fuoco, il focolare acceso) e, per gli arredi, il gradino del focolare che li lascia mettere giù (`BuildPieceData.unlock_tier`): non si spendono materiali per un arredo che poi resta nello zaino.
 - Prova headless: `tools/godot/test_gear.gd`.
+
+## Usura e riparazione (2026-12-25, da provare con F5)
+
+Richiesta dell'utente: durabilità anche ai vestiti, in equilibrio col resto. Regole, numeri e perché in [balance.md](balance.md) → «I vestiti si consumano» e «Riparare»: ogni colpo che ferisce consuma un pezzo addosso, a zero il pezzo resta ma dà la metà, a casa si ripara tutto con un materiale solo per oggetto. Scelte di Claude, da confermare.
+
+- **Dove si ripara**: a casa, nello Zaino. «Ripara tutto» nella testata col costo dentro il pulsante; il martello nella scheda di un pezzo per farne uno solo. Tornando da una terra con un pezzo sotto la metà, la scheda del ritorno lo propone e un tocco basta. Fuori casa si legge solo «Dà la metà finché non si ripara, a casa».
+- **Cosa si vede**: il filo dell'usura sulle caselle dei vestiti addosso come su armi e attrezzi; avvisi «Sta cedendo» al 20% e «Da riparare» a zero; nella scheda dell'oggetto quanti colpi regge.
+- **Codice**: `Equipment.wear` accanto a `worn`, `use_up`, `share` (quanto vale il pezzo adesso) letto da statistiche e Forza; `Player._wear_down` sul danno preso; `Mending` (`game/systems/crafting/mending.gd`), solo funzioni statiche come `Supplies`: chi va riparato, quanto costa, lo fa. Salvata in `worn_wear`, facoltativa: con un file vecchio i vestiti sono nuovi. Scartati: una stazione apposta come in Frostborn (un posto in più davanti a cui stare fermi) e un nodo o un autoload (non c'è stato da tenere).
+- Prova headless: `tools/godot/test_mending.gd` (`MENDING ok`); il giocatore automatico ripara a ogni ritorno e dice quanto ha speso.
 
 ## Il magazzino della base (richiesta dell'utente del 2026-12-22)
 

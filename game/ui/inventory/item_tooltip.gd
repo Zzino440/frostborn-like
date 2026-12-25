@@ -177,5 +177,5 @@ static func _rows(item: ItemData) -> Dictionary:
 	if item.bag_size > 0:
 		rows["Caselle dello zaino"] = [item.bag_size, "%d"]
 	if item.durability > 0:
-		rows["Usi"] = [item.durability, "%d"]
+		rows["Colpi che regge" if item.can_wear() else "Usi"] = [item.durability, "%d"]
 	return rows

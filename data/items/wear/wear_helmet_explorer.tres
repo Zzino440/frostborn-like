@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
 [ext_resource type="PackedScene" path="res://assets/items/wear/explorer/wear_helmet_explorer_male_model_v01.glb" id="3"]
 [ext_resource type="Texture2D" path="res://assets/items/wear/explorer/wear_helmet_explorer_icon_v01.png" id="4"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="mend"]
 
 [sub_resource type="Resource" id="defense"]
 script = ExtResource("2")
@@ -28,6 +29,9 @@ description = "Lana spessa e pelo sulle guance. Con gli occhiali, la neve non ac
 icon = ExtResource("4")
 rarity = 2
 power = 6
+durability = 30
+mend_with = ExtResource("mend")
+mend_count = 3
 slot = 0
 wear_male = ExtResource("3")
 hides = PackedStringArray("hair")

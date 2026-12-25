@@ -2,8 +2,8 @@ extends SceneTree
 ## Conto dell'economia (docs/balance.md): per ogni ricetta e pezzo della Costruzione il tempo di lavoro attivo
 ## (prezzi delle risorse grezze qui sotto) e il tempo passivo delle stazioni; poi i traguardi del ritmo deciso, la Forza di
 ## ogni grado di equipaggiamento e cosa apre ogni livello di Fama (niente livelli vuoti, niente ricette fuori posto);
-## quanto valgono i bauli di una visita, terra per terra, e che quota sono di quello che la visita rende; infine quanto
-## coprono gli aiuti di casa, orto e taglialegna (regola 7).
+## quanto valgono i bauli di una visita, terra per terra, e che quota sono di quello che la visita rende; quanto se ne va in
+## riparazioni; infine quanto coprono gli aiuti di casa, orto e taglialegna (regola 7).
 ## Solo lettura: un contenuto nuovo si controlla rilanciandolo.
 ##   Godot --headless --path . --script tools/godot/balance_report.gd
 
@@ -88,6 +88,23 @@ const CHESTS_BEFORE := {"pine_forest": 24.0, "stone_field": 43.0, "dark_wood": 3
 const CHEST_FASTER := 0.09
 const BAG_WOOD := 20         ## legna e pietra che ci si porta via da una visita (una pila di ognuna): il resto si lascia lì
 
+## Riparare (docs/balance.md → «Riparare»): quota di quello che costa rifare il pezzo. Attrezzi e armi circa la metà, così lasciarli
+## rompere non conviene mai. I vestiti meno: non si rompono, e la parte cara (cristalli, argento, schegge) non si paga due volte.
+const MEND_GEAR := [0.4, 0.6]
+const MEND_WEAR := [0.2, 0.5]
+## Con cosa si gioca ogni terra: vestiti, arma, accetta e piccone.
+const WORN_IN := {
+	"pine_forest": ["hunter", &"weapon_spear_bone", &"tool_axe_base", &"tool_pickaxe_base"],
+	"stone_field": ["studded", &"weapon_sword_steel", &"tool_axe_iron", &"tool_pickaxe_iron"],
+	"dark_wood": ["explorer", &"weapon_sword_warden", &"tool_axe_hard", &"tool_pickaxe_hard"],
+	"rock_gorge": ["explorer", &"weapon_sword_warden", &"tool_axe_hard", &"tool_pickaxe_hard"],
+	"dead_forest": ["runekeeper", &"weapon_sword_runekeeper", &"tool_axe_hard", &"tool_pickaxe_hard"],
+	"iron_peaks": ["wolf", &"weapon_axe_runekeeper", &"tool_axe_hard", &"tool_pickaxe_hard"],
+}
+## Colpi presi da ogni nemico secondo la mano di chi gioca (`fight_cost.gd`, 2026-12-24): chi schiva spende meno.
+const TAKEN := {"solo Attacco": 2.4, "normale": 0.9, "brava": 0.35}
+const UPKEEP := [0.02, 0.1]                ## quota di una visita che se ne va in riparazioni, con la mano normale
+
 ## Aiuti (docs/balance.md → regola 7). Quello che si va a prendere fuori resta fuori: mai in un orto o su una catasta.
 const NEVER := [&"res_ore_iron_base", &"res_ore_copper_base", &"res_scrap_iron_base", &"res_silver_barrow", &"res_frost_base", &"res_rune_shard",
 	&"res_hide_wolf", &"res_fur_bear", &"res_bone_base"]
@@ -124,6 +141,7 @@ const ACTS := [
 var _recipes := {}   ## id del risultato → RecipeData
 var _pieces := {}    ## id del pezzo → BuildPieceData
 var _all: Array[RecipeData] = []
+var _toil := {}      ## terra → {worth, foes, life, wood, ore}: quanto rende una visita e quanto ci si consuma (_chests)
 
 
 func _initialize() -> void:
@@ -161,6 +179,7 @@ func _run() -> void:
 	bad += _weapons()
 	bad += _levels()
 	bad += _chests()
+	bad += _mending()
 	bad += _aids()
 	print("BALANCE ok" if bad == 0 else "BALANCE %d fuori fascia" % bad)
 	quit(0 if bad == 0 else 1)
@@ -274,8 +293,83 @@ func _chests() -> int:
 		bad += 0 if ok else 1
 		print("  %-12s %s = %3.0f su %4.0f: %2.0f%%, visita %+.0f%%, un pezzo pronto ogni %.0f visite  %s" % [land, " + ".join(line), chests, chests + rest,
 				share * 100.0, faster * 100.0, visits / maxf(gear, 1.0), "ok" if ok else "TROPPO"])
+		_toil[land] = _visit_toil(props)
+		_toil[land].worth = chests + rest
 		map.free()
 	return bad
+
+
+## Cosa si consuma in una visita: nemici e loro vita, colpi d'accetta e di piccone (i nodi della terra e una pila di legna e una di
+## pietra, un pezzo a colpo).
+func _visit_toil(props: Node) -> Dictionary:
+	var out := {foes = 0.0, life = 0.0, wood = float(BAG_WOOD), ore = float(BAG_WOOD)}
+	for i in props.enemies.size():
+		var enemy: Node = props.enemies[i].instantiate()
+		out.foes += _mid(props.enemy_counts[i])
+		out.life += enemy.data.max_health * _mid(props.enemy_counts[i])
+		enemy.free()
+	for i in props.ore_rocks.size():
+		out.ore += _node_hits(props.ore_rocks[i]) * (_mid(props.ore_counts[i]) if not props.ore_counts.is_empty() \
+				else (props.ore_min + props.ore_max) * 0.5 / props.ore_rocks.size())
+	for i in props.rare_trees.size():
+		out.wood += _node_hits(props.rare_trees[i]) * _mid(props.rare_tree_counts[i])
+	return out
+
+
+func _node_hits(scene: PackedScene) -> int:
+	var node: Node = scene.instantiate()
+	var hits: int = (node.deposit if &"deposit" in node and node.deposit else node).hits
+	node.free()
+	return hits
+
+
+## Quanto costa riparare un pezzo rispetto a rifarlo, e che quota di una visita se ne va in riparazioni con tre mani diverse.
+## Ritorna quanti sono fuori.
+func _mending() -> int:
+	print("RIPARARE (s di lavoro da consumato a nuovo, quota di quello che costa rifarlo)")
+	var bad := 0
+	for tier: Array in TIERS:
+		for outfit: String in tier[0]:
+			var parts := _parts(outfit)
+			var price: float = parts.reduce(func(sum: float, item: ItemData) -> float: return sum + _mend_price(item), 0.0)
+			var uses: int = parts.reduce(func(sum: int, item: ItemData) -> int: return sum + item.durability, 0)
+			var share := price / active(StringName(outfit))
+			bad += _line(outfit, "%5.0f, %2.0f%%, regge %d colpi" % [price, share * 100.0, uses],
+					share >= MEND_WEAR[0] and share <= MEND_WEAR[1] and parts.all(func(item: ItemData) -> bool: return item.durability > 0 and item.mend_with != null))
+	for id: StringName in _recipes:
+		var item: ItemData = _recipes[id].result
+		if item.can_equip() or item.tool_family != ItemData.ToolFamily.NONE:
+			var share := _mend_price(item) / active(id)
+			bad += _line(id, "%5.0f, %2.0f%%" % [_mend_price(item), share * 100.0], share >= MEND_GEAR[0] and share <= MEND_GEAR[1])
+	print("MANUTENZIONE (s a visita: vestiti + arma + attrezzi, su quello che rende)")
+	for land: String in WORN_IN:
+		var with: Array = WORN_IN[land]
+		var visit: Dictionary = _toil[land]
+		var a_blow := 0.0                    # quanto costa un colpo preso, in media sui posti dove arriva (Equipment.HITS)
+		for item: ItemData in _parts(with[0]):
+			a_blow += _mend_price(item) / item.durability * Equipment.HITS.count(item.slot) / float(Equipment.HITS.size())
+		var weapon: ItemData = _recipes[with[1]].result
+		var arm: float = visit.life / weapon.attack.damage * _mend_price(weapon) / weapon.durability
+		var axe: ItemData = _recipes[with[2]].result
+		var pick: ItemData = _recipes[with[3]].result
+		var tools: float = visit.wood * _mend_price(axe) / axe.durability + visit.ore * _mend_price(pick) / pick.durability
+		var words := PackedStringArray()
+		var ok := true
+		for hand: String in TAKEN:
+			var total: float = visit.foes * TAKEN[hand] * a_blow + arm + tools
+			words.append("%s %.0f (%.0f%%)" % [hand, total, total / visit.worth * 100.0])
+			if hand == "normale":
+				ok = total / visit.worth >= UPKEEP[0] and total / visit.worth <= UPKEEP[1]
+		bad += _line(land, "%.0f nemici: un colpo preso %.1f, arma %.0f, attrezzi %.0f → %s su %.0f" % [visit.foes, a_blow, arm, tools, ", ".join(words), visit.worth], ok)
+	return bad
+
+
+func _parts(outfit: String) -> Array:
+	return PIECES.map(func(piece: String) -> ItemData: return load("res://data/items/wear/wear_%s_%s.tres" % [piece, outfit]))
+
+
+func _mend_price(item: ItemData) -> float:
+	return active(item.mend_with.id) * item.mend_count if item.mend_with else 0.0
 
 
 func _has_spot(scene: PackedScene) -> bool:

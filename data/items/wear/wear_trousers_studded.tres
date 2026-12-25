@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
 [ext_resource type="PackedScene" path="res://assets/items/wear/studded/wear_trousers_studded_male_model_v01.glb" id="3"]
 [ext_resource type="Texture2D" path="res://assets/items/wear/studded/wear_trousers_studded_icon_v02.png" id="4"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="mend"]
 
 [sub_resource type="Resource" id="defense"]
 script = ExtResource("2")
@@ -28,6 +29,9 @@ description = "Cuoio scuro, doppio sulle ginocchia: le tracce si leggono da vici
 icon = ExtResource("4")
 rarity = 1
 power = 5
+durability = 24
+mend_with = ExtResource("mend")
+mend_count = 3
 slot = 3
 wear_male = ExtResource("3")
 hides = PackedStringArray("pelvis", "thigh", "shin")

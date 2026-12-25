@@ -1,8 +1,9 @@
 extends PanelContainer
 ## Scheda del ritorno (docs/ui.md → «Scheda del ritorno»): rientrando nella base dopo un viaggio dice cosa si è portato a casa
 ## (i pezzi migliori, la Fama, i nemici, i sigilli) e, al massimo tre righe da toccare, cosa si può fare adesso: le stazioni,
-## l'orto e la catasta da svuotare (due o più: «Ritira tutto»), un pezzo migliore di quello che si ha addosso, il focolare da
-## alzare, e quello a cui manca meno, con cosa manca e dove si prende. Resta HOLD s; un tocco o un colpo preso la chiudono.
+## l'orto e la catasta da svuotare (due o più: «Ritira tutto»), quello che si è rovinato da riparare, un pezzo migliore di quello
+## che si ha addosso, il focolare da alzare, e quello a cui manca meno, con cosa manca e dove si prende. Resta HOLD s; un tocco o
+## un colpo preso la chiudono.
 ## Il viaggio comincia al primo luogo fuori dalla base (`leave`, dall'HUD: anche riaprendo il gioco in una zona) e somma anche
 ## più terre di fila; «Torna» dalla mappa del mondo non lo tocca. Viaggio vuoto = niente scheda; dopo una morte parla solo la schermata della morte. Aprendo il gioco nella base con
 ## qualcosa di pronto, la stessa scheda («Mentre eri via») con le sole stazioni.
@@ -17,6 +18,7 @@ const FINDS := 6
 const LINES := 3
 const SLOT := 56.0
 const FIRE := preload("res://assets/third_party/game_icons/campfire.svg")
+const MEND_SOUND := preload("res://game/ui/crafting/craft_done.tres")
 
 var finds: Dictionary[ItemData, int] = {}
 var fame := 0
@@ -268,6 +270,10 @@ func _station_lines() -> Array[Dictionary]:
 
 func _next_steps() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if Mending.is_urgent(_player):
+		out.append({icon = Mending.ICON, text = "Ripara tutto: %s" % Mending.words(Mending.cost(Mending.due(_player))), action = func() -> void:
+			if Mending.mend_all_and_tell(_player):
+				_player.sound_at(MEND_SOUND, _player.global_position)})
 	var recipe := better_recipe()
 	if recipe:
 		out.append({icon = recipe.result.icon, text = "Si può creare: %s" % recipe.result.display_name, action = _open_recipe.bind(recipe)})

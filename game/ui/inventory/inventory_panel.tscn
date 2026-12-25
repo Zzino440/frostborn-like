@@ -16,6 +16,8 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_place.tres" id="snd_metal_place"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_equip.tres" id="snd_metal_equip"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_reject.tres" id="snd_reject"]
+[ext_resource type="AudioStream" path="res://game/ui/crafting/craft_done.tres" id="snd_mend"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/anvil_impact.svg" id="icon_mend"]
 [ext_resource type="Theme" path="res://game/ui/theme/screen_theme.tres" id="screen_theme"]
 [ext_resource type="Script" path="res://game/ui/theme/roomy_button.gd" id="roomy"]
 
@@ -57,6 +59,7 @@ equip_sounds = Dictionary[int, AudioStream]({
 4: ExtResource("snd_metal_equip")
 })
 reject_sound = ExtResource("snd_reject")
+mend_sound = ExtResource("snd_mend")
 
 [node name="Dim" type="TextureRect" parent="."]
 layout_mode = 1
@@ -104,6 +107,36 @@ vertical_alignment = 1
 [node name="Home" type="HBoxContainer" parent="Panel/Content/Header"]
 layout_mode = 2
 theme_override_constants/separation = 12
+
+[node name="Mend" type="Button" parent="Panel/Content/Header/Home"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Rimette a nuovo i vestiti che porti, le armi e gli attrezzi che usi"
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+theme_override_constants/icon_max_width = 28
+text = " Ripara tutto"
+icon = ExtResource("icon_mend")
+alignment = 0
+script = ExtResource("roomy")
+
+[node name="Price" type="HBoxContainer" parent="Panel/Content/Header/Home/Mend"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -16.0
+offset_right = -16.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
 
 [node name="Storehouse" type="Button" parent="Panel/Content/Header/Home"]
 unique_name_in_owner = true
@@ -228,6 +261,19 @@ theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 text_overrun_behavior = 3
 max_lines_visible = 3
+
+[node name="MendOne" type="Button" parent="Panel/Content/Body/Left/Detail/Row/Line"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Ripara"
+focus_mode = 0
+theme_override_constants/icon_max_width = 26
+icon = ExtResource("icon_mend")
+icon_alignment = 1
+script = ExtResource("roomy")
 
 [node name="Action" type="Button" parent="Panel/Content/Body/Left/Detail/Row/Line"]
 unique_name_in_owner = true

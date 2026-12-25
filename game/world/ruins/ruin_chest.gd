@@ -48,7 +48,7 @@ func _ready() -> void:
 
 
 ## Mette dentro il bottino (oggetto → quantità): da chiamare dopo l'ingresso nell'albero.
-## `worn`: attrezzo o arma → quota già consumata (0–1).
+## `worn`: attrezzo, arma o vestito → quota già consumata (0–1).
 func fill(items: Dictionary, worn := {}) -> void:
 	add_to_group(LootContainer.GROUP)
 	var loot := LootContainer.of(self)

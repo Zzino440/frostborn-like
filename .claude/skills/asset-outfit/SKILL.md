@@ -102,7 +102,8 @@ Con `AskUserQuestion`, consiglio in prima posizione col motivo, decide l'utente:
   MCP `tripo` collegato, Blender aperto con l'addon MCP.
 - Prima del gioco (passo 6), per ogni capo un `data/items/wear/wear_<capo>_<outfit>.tres`: se manca, copialo da un capo dello
   stesso slot e cambia `id`, `display_name`, `description`, `rarity`, `slot`, `hides` (regioni obbligatorie per slot in
-  `MUST_HIDE` di `tools/godot/check_character.gd`); poi l'utente ricarica il progetto in Godot.
+  `MUST_HIDE` di `tools/godot/check_character.gd`), `durability`, `mend_with` e `mend_count` del suo grado (`docs/balance.md` →
+  «I vestiti si consumano», «Riparare»; senza, `balance_report.gd` fallisce); poi l'utente ricarica il progetto in Godot.
 
 ## Finitura (passo 6; con Tripo anche prima del colore)
 

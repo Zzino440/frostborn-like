@@ -43,7 +43,7 @@ const ICON_STATES := [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_
 const BUMP_SCALE := 1.1                ## rimbalzo quando un oggetto arriva nello slot
 const BUMP_TIME := 0.12
 
-## Usura di attrezzi e armi: filo in basso, lungo quanto resta (canvas «InventarioD»); sotto WORN diventa rosso.
+## Usura di attrezzi, armi e vestiti: filo in basso, lungo quanto resta (canvas «InventarioD»); sotto WORN diventa rosso.
 const WEAR_SIDE := 10.0
 const WEAR_BOTTOM := 7.0
 const WEAR_HEIGHT := 4.0
@@ -186,7 +186,7 @@ func _drop_data(_at: Vector2, data: Variant) -> void:
 		item_dropped.emit(data)
 
 
-## `left` = quota di vita rimasta (Inventory.Slot.condition, Player.held_condition).
+## `left` = quota di vita rimasta (Inventory.Slot.condition, Player.held_condition, Equipment.condition).
 func show_item(new_item: ItemData, quantity: int, selected: bool, left := 1.0) -> void:
 	item = new_item
 	condition = left

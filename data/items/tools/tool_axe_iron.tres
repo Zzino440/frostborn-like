@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://assets/items/tools/axe/tool_axe_iron_model_v02.glb" id="3"]
 [ext_resource type="Texture2D" path="res://assets/items/tools/axe/tool_axe_iron_icon_v02.png" id="5"]
 [ext_resource type="Resource" path="res://data/actions/action_chop.tres" id="4"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="mend"]
 
 [resource]
 script = ExtResource("1")
@@ -18,3 +19,5 @@ action = ExtResource("4")
 tool_family = 2
 tool_tier = 2
 durability = 400
+mend_with = ExtResource("mend")
+mend_count = 3

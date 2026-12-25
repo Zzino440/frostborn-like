@@ -8,7 +8,7 @@ signal changed
 class Slot extends RefCounted:
 	var item: ItemData
 	var quantity := 0
-	var wear := 0.0                        ## usi già consumati di un attrezzo o un'arma (ItemData.durability); 0 = nuovo
+	var wear := 0.0                        ## usi già consumati di un attrezzo, un'arma o un vestito (ItemData.durability); 0 = nuovo
 
 	func is_empty() -> bool:
 		return item == null
@@ -125,6 +125,15 @@ func take_worn(item: ItemData) -> float:
 		slot.clear()
 	changed.emit()
 	return wear
+
+
+## La casella con il pezzo più intero di `item` (null = non c'è): il vestito che si mette addosso.
+func least_worn(item: ItemData) -> Slot:
+	var best: Slot
+	for slot in slots:
+		if slot.item == item and (best == null or slot.wear < best.wear):
+			best = slot
+	return best
 
 
 ## La casella con il pezzo più consumato di `item` (null = non c'è).

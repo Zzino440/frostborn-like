@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bgw087ovjah43" path="res://assets/items/tools/axe/tool_axe_base_icon_v01.png" id="2"]
 [ext_resource type="PackedScene" uid="uid://bxlodevb73sax" path="res://assets/items/tools/axe/tool_axe_base_model_v01.glb" id="3"]
 [ext_resource type="Resource" path="res://data/actions/action_chop.tres" id="4"]
+[ext_resource type="Resource" path="res://data/items/resources/res_stone_base.tres" id="mend"]
 
 [resource]
 script = ExtResource("1")
@@ -16,3 +17,5 @@ held_scene = ExtResource("3")
 action = ExtResource("4")
 tool_family = 2
 durability = 100
+mend_with = ExtResource("mend")
+mend_count = 4

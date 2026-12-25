@@ -263,6 +263,7 @@ func _on_hurt(amount: float, from: Vector3) -> void:
 	_struck = true
 	nudge_camera(global_position - from, share)
 	Haptics.tap(share)
+	_wear_down()
 	if health.is_alive():
 		runes.hurt(from)
 
@@ -394,6 +395,19 @@ func use_up(item: ItemData, uses := 1.0) -> void:
 			inventory.changed.emit()
 
 
+## Un colpo preso consuma uno dei vestiti addosso (Equipment.next_hit). Non sparisce mai: a zero è logoro, dà la metà e si ripara
+## a casa (Mending). Chi schiva li salva.
+func _wear_down() -> void:
+	var slot := equipment.next_hit()
+	var item := equipment.get_item(slot)
+	if not item or not item.wears_out() or equipment.is_worn_out(slot):
+		return
+	var before := equipment.condition(slot)
+	equipment.use_up(slot, maxf(1.0 - stats.value(StatModifier.Stat.WEAR_SAVING), 0.1))
+	if ceili(before * 100.0) != ceili(equipment.condition(slot) * 100.0):
+		wear_changed.emit(item, equipment.condition(slot))
+
+
 ## Quota di vita rimasta dell'oggetto in mano (1 = nuovo, o non si consuma).
 func held_condition() -> float:
 	return 1.0 - held_wear / held.durability if held and held.wears_out() else 1.0
@@ -426,31 +440,37 @@ func _replace_broken() -> void:
 		model.equip(null)
 
 
-## Indossa un vestito dello zaino nel suo slot. Esce dallo zaino; quello che era nello slot ci torna
-## (c'è sempre posto: il pezzo nuovo ha appena liberato il suo).
-func wear_item(item: ItemData) -> void:
-	if not item or not item.can_wear() or equipment.get_item(item.slot) == item:
+## Indossa un vestito dello zaino nel suo slot. Esce dallo zaino; quello che era nello slot ci torna, con la sua usura
+## (c'è sempre posto: il pezzo nuovo ha appena liberato il suo). `from` = la casella scelta: due pezzi uguali possono essere
+## consumati in modo diverso; senza, il più intero.
+func wear_item(item: ItemData, from: Inventory.Slot = null) -> void:
+	if not item or not item.can_wear() or (equipment.get_item(item.slot) == item and not from):
 		return
 	var previous := equipment.get_item(item.slot)
-	inventory.remove_item(item)
-	if previous and inventory.add_item(previous) > 0:
-		inventory.add_item(item)
+	var previous_wear: float = equipment.wear.get(item.slot, 0.0)
+	var cell := from if from else inventory.least_worn(item)
+	var wear := cell.wear if cell else 0.0
+	if cell:
+		inventory.remove_from(inventory.slots.find(cell), 1)
+	if previous and not inventory.add_worn(previous, previous_wear):
+		inventory.add_worn(item, wear)
 		return
-	_set_wear(item.slot, item)
+	_set_wear(item.slot, item, wear)
 
 
 ## Toglie il pezzo dello slot e lo rimette nello zaino. Zaino pieno = resta indossato.
 func unwear(slot: ItemData.Slot) -> void:
 	var item := equipment.get_item(slot)
-	if not item or inventory.add_item(item) > 0:
+	if not item or not inventory.add_worn(item, equipment.wear[slot]):
 		return
 	_set_wear(slot, null)
 
 
-## Ripristino dal salvataggio (SaveGame): vestiti (slot → oggetto) e oggetto in mano con la sua usura, senza passare dallo zaino.
-func restore(worn: Dictionary, item: ItemData, wear := 0.0) -> void:
+## Ripristino dal salvataggio (SaveGame): vestiti (slot → oggetto, e in `worn_wear` slot → usura) e oggetto in mano con la sua
+## usura, senza passare dallo zaino.
+func restore(worn: Dictionary, item: ItemData, wear := 0.0, worn_wear := {}) -> void:
 	for slot: ItemData.Slot in worn:
-		_set_wear(slot, worn[slot])
+		_set_wear(slot, worn[slot], worn_wear.get(slot, 0.0))
 	held = item
 	held_wear = wear if item else 0.0
 	model.equip(held)
@@ -458,8 +478,8 @@ func restore(worn: Dictionary, item: ItemData, wear := 0.0) -> void:
 
 
 ## Equipaggiamento, modello e protezione insieme.
-func _set_wear(slot: ItemData.Slot, item: ItemData) -> void:
-	equipment.set_item(slot, item)
+func _set_wear(slot: ItemData.Slot, item: ItemData, wear := 0.0) -> void:
+	equipment.set_item(slot, item, wear)
 	model.set_wear(slot, item)
 
 
@@ -475,13 +495,10 @@ func update_max_health(grown := false) -> void:
 	health.set_max(base_health + stats.value(StatModifier.Stat.MAX_HEALTH), grown)
 
 
-## La Forza: livello più quello che danno vestiti e arma in mano (`ItemData.power`). Un numero solo da confrontare con quella
-## consigliata per un luogo (`PlaceData.power`, docs/progression.md → «Equipaggiamento»); non entra nei colpi.
+## La Forza: livello più quello che danno vestiti e arma in mano (`ItemData.power`; un vestito logoro la metà). Un numero solo da
+## confrontare con quella consigliata per un luogo (`PlaceData.power`, docs/progression.md → «Equipaggiamento»); non entra nei colpi.
 func power() -> int:
-	var total: int = Progress.level + (held.power if held else 0)
-	for item: ItemData in equipment.worn.values():
-		total += item.power
-	return total
+	return Progress.level + (held.power if held else 0) + equipment.power()
 
 
 ## Pulsante Attacco: colpisce solo con un'arma in mano. Gli attrezzi colpiscono dal pulsante contestuale.

@@ -4,7 +4,8 @@ extends Control
 ## come spada e scudo (docs/gameplay.md → "Slot arma unico"). Vestiti: Testa, Torso, Mani, Gambe, Piedi, uno per slot;
 ## Schiena non è ancora attiva. Sotto il personaggio la Forza e le statistiche dell'equipaggiamento (pillole). Di armi e vestiti la
 ## scheda mostra i numeri col confronto (ItemFacts) e una riga sola di descrizione; la freccia sulla casella = più Forza di adesso.
-## In base, accanto al titolo: «Deposita» (le risorse dello zaino nei bauli, Supplies.stash) e «Magazzino».
+## In base, accanto al titolo: «Deposita» (le risorse dello zaino nei bauli, Supplies.stash), «Magazzino» e, se qualcosa è
+## consumato, «Ripara tutto» col suo costo (Mending); il pezzo scelto si ripara da solo col martello nella scheda.
 
 signal storehouse_asked                 ## «Magazzino» toccato: lo apre l'HUD
 
@@ -22,6 +23,7 @@ const VIBRATE_MS := 20                  ## vibrazione breve del telefono quando 
 const SLOT_PX := 100                    ## lato massimo di una casella; si stringe se lo zaino non starebbe nello schermo
 const POWER_TIME := 0.35                ## s in cui la Forza conta fino al numero nuovo quando si cambia un pezzo
 const PREVIEW_HZ := 30.0                ## il riquadro del personaggio si ridisegna al massimo tante volte al secondo (telefono)
+const PRICE_ICON := 32.0                ## icone del costo su «Ripara tutto»
 
 ## Suoni dello Zaino per famiglia di oggetto (ItemData.Sound, docs/ui.md → "Suoni dello Zaino").
 @export_group("Suoni degli oggetti")
@@ -31,6 +33,7 @@ const PREVIEW_HZ := 30.0                ## il riquadro del personaggio si ridise
 @export var equip_sounds: Dictionary[ItemData.Sound, AudioStream] = {}
 ## Oggetto lasciato dove non può andare, o zaino pieno.
 @export var reject_sound: AudioStream
+@export var mend_sound: AudioStream
 
 var _player: Node
 var _slots: Array[ItemSlot] = []
@@ -70,6 +73,8 @@ func _ready() -> void:
 	%Stash.pressed.connect(func() -> void:
 		_play(place_sounds.get(ItemData.Sound.MATERIAL) if Supplies.stash_and_tell(_player) > 0 else reject_sound))
 	%Storehouse.pressed.connect(func() -> void: storehouse_asked.emit())
+	%Mend.pressed.connect(func() -> void: _mend(Mending.due(_player)))
+	%MendOne.pressed.connect(func() -> void: _mend([_worn_piece()]))
 	%Select.toggled.connect(_set_selecting)
 	%SelectCancel.pressed.connect(_set_selecting.bind(false))
 	%SelectDestroy.pressed.connect(func(): _ask_destroy(_checked.keys()))
@@ -94,7 +99,7 @@ func _ready() -> void:
 				wear.accepts = func(from: int) -> bool:
 					var item := _item_at(from)
 					return item != null and item.can_wear() and item.slot == WEAR_SLOTS[part]
-				wear.item_dropped.connect(func(from: int): _equip(_item_at(from)))
+				wear.item_dropped.connect(func(from: int): _equip(_item_at(from), from))
 	for equip: ItemSlot in _take_off:
 		equip.drag_out = true
 		equip.drag_failed.connect(func(): _play(reject_sound))
@@ -295,7 +300,7 @@ func _on_action() -> void:
 		_player.use_item(item)
 		_play(place_sounds.get(item.sound_family()))
 	elif item and (item.can_equip() or item.can_wear()):
-		_equip(item)
+		_equip(item, _selected)
 	elif item:
 		_split()
 
@@ -322,12 +327,12 @@ func _sort() -> void:
 	_play(place_sounds.get(ItemData.Sound.CLOTH))
 
 
-## Impugna o indossa. Riuscito: suono della famiglia, rimbalzo dello slot e vibrazione;
-## non riuscito (zaino pieno per l'oggetto che c'era, colpo in corso): tonfo di rifiuto.
-func _equip(item: ItemData) -> void:
+## Impugna o indossa (`from` = la casella del vestito: due uguali possono essere consumati in modo diverso). Riuscito: suono della
+## famiglia, rimbalzo dello slot e vibrazione; non riuscito (zaino pieno per l'oggetto che c'era, colpo in corso): tonfo di rifiuto.
+func _equip(item: ItemData, from := -1) -> void:
 	var slot: ItemSlot
 	if item.can_wear():
-		_player.wear_item(item)
+		_player.wear_item(item, _player.inventory.slots[from] if from >= 0 else null)
 		slot = _wear.get(item.slot)
 	else:
 		_player.hold_item(item)
@@ -351,6 +356,56 @@ func _unequip(slot: ItemSlot) -> int:
 	return landing
 
 
+## Il pezzo scelto, se è consumato e si può riparare; null = niente da fare.
+func _worn_piece() -> Mending.Piece:
+	var cell: Inventory.Slot = _player.inventory.slots[_selected]
+	var piece := Mending.Piece.new(cell.item, cell.wear, cell)
+	if _equip_selected:
+		var item := _equip_selected.item
+		piece = Mending.Piece.new(item, _player.held_wear if _equip_selected == _hand else _player.equipment.wear[item.slot])
+	return piece if Mending.can_mend(piece.item) and piece.wear > 0.0 else null
+
+
+## Ripara quei pezzi: le caselle tornate nuove rimbalzano. Senza materiali resta l'avviso di cosa serve.
+func _mend(pieces: Array[Mending.Piece]) -> void:
+	var before := {}
+	for slot: ItemSlot in _slots + _take_off.keys():
+		before[slot] = slot.condition
+	_play(mend_sound if Mending.mend_and_tell(pieces, _player) else reject_sound)
+	for slot: ItemSlot in before:
+		if slot.condition > before[slot]:
+			slot.bump()
+
+
+## Nella scheda, al posto della descrizione di un pezzo consumato: con cosa si ripara, e che logoro dà la metà.
+func _mend_words(piece: Mending.Piece) -> String:
+	var price := Mending.cost([piece])
+	var with := Mending.words(price)
+	var have := Supplies.count(piece.item.mend_with, _player)
+	var lack: String = "" if have >= price[piece.item.mend_with] else ", ne hai %d" % have
+	return ("Dà la metà finché non si ripara: %s%s" if piece.condition() <= 0.0 else "Si ripara con %s%s") % [with, lack]
+
+
+## Il costo sul pulsante «Ripara tutto»: icona e numero di ogni materiale, rosso se non basta. Il pulsante si allarga con lui.
+func _show_price(price: Dictionary[ItemData, int]) -> void:
+	for child in %Price.get_children():
+		%Price.remove_child(child)
+		child.queue_free()
+	for item in price:
+		var icon := TextureRect.new()
+		icon.texture = item.icon
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.custom_minimum_size = Vector2(PRICE_ICON, PRICE_ICON)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		%Price.add_child(icon)
+		var amount := Label.new()
+		amount.text = "%d " % price[item]
+		amount.theme_type_variation = &"NameLabel" if Supplies.count(item, _player) >= price[item] else &"MissingLabel"
+		%Price.add_child(amount)
+	%Mend.custom_minimum_size.x = 0.0
+	%Mend.custom_minimum_size.x = %Mend.get_combined_minimum_size().x + %Price.get_combined_minimum_size().x + 10.0
+
+
 ## Suono della famiglia dell'oggetto e rimbalzo dello slot dove è arrivato.
 func _feedback(item: ItemData, slot: ItemSlot, equip: bool) -> void:
 	var family := item.sound_family()
@@ -372,7 +427,7 @@ func _refresh() -> void:
 	_show_home()
 	_hand.show_item(_player.held, 1, _equip_selected == _hand, _player.held_condition())
 	for slot in _wear:
-		_wear[slot].show_item(_player.equipment.get_item(slot), 1, _equip_selected == _wear[slot])
+		_wear[slot].show_item(_player.equipment.get_item(slot), 1, _equip_selected == _wear[slot], _player.equipment.condition(slot))
 	if _equip_selected and _equip_selected.item == null:   # tolto o cambiato altrove: torna la casella dello zaino
 		_equip_selected = null
 	for i in _slots.size():
@@ -394,6 +449,11 @@ func _refresh() -> void:
 	_description.max_lines_visible = 1 if gear else 3
 	if gear:
 		ItemFacts.show(%Facts, item, ItemTooltip.compared(item), 0, FACTS_WIDTH)
+	var piece := _worn_piece()
+	%MendOne.visible = piece != null and Supplies.at_home(_player)
+	if %MendOne.visible or (piece and piece.condition() <= 0.0):
+		_description.text = _mend_words(piece) if %MendOne.visible else "Dà la metà finché non si ripara, a casa."
+		_description.max_lines_visible = 2
 	if _equip_selected:
 		_action.disabled = false
 		_action.text = "Togli"
@@ -416,6 +476,10 @@ func _show_home() -> void:
 	var to_go := Supplies.to_stash(_player)
 	%Stash.disabled = to_go == 0
 	%Stash.text = "Deposita %d %s" % [to_go, "risorsa" if to_go == 1 else "risorse"] if to_go > 0 else "Deposita le risorse"
+	var due := Mending.due(_player)
+	%Mend.visible = %Storehouse.visible and not due.is_empty()
+	if %Mend.visible:
+		_show_price(Mending.cost(due))
 
 
 ## La Forza nella pillola: cambiato un pezzo conta fino al numero nuovo con un piccolo rimbalzo (azzurra se sale, rossa se scende).

@@ -8,9 +8,9 @@ extends Node
 ##   { version: 1, player: { inventory: [[path, quantità] | null, …], inventory_size: caselle (facoltativo), worn: {slot: path}, held: path | null,
 ##     health: vita, pos: [x, z], place: path del PlaceData }, base: {…},
 ##     world: { <id mappa>: { "x,z": "cut" | "gone" | "<colpi rimasti>", enemies: { "x,z": {…} | "gone" } } }, parts: { <id>: {…} } }
-## Una casella di un attrezzo o un'arma usati ha un terzo valore, l'usura: [path, 1, usura] (Inventory.Slot.wear); `held_wear` è
-## quella dell'arma in mano. `world`, `parts`, `health` e usura sono facoltativi (file vecchi senza: mondo intatto, sistemi da zero,
-## vita piena, oggetti nuovi), per questo il formato resta il v1.
+## Una casella di un attrezzo, un'arma o un vestito usati ha un terzo valore, l'usura: [path, 1, usura] (Inventory.Slot.wear);
+## `held_wear` è quella dell'arma in mano, `worn_wear` ({slot: usura}) quella dei vestiti addosso. `world`, `parts`, `health` e usura
+## sono facoltativi (file vecchi senza: mondo intatto, sistemi da zero, vita piena, oggetti nuovi), per questo il formato resta il v1.
 ## Un sistema nuovo (livelli, stagioni, saga…) salva il suo stato con `register_part`, senza toccare questo file.
 ## Il salvataggio non si perde mai: `version` è quella del formato, non del gioco (cambia solo se cambia il formato,
 ## e i file vecchi si convertono in load_data); a ogni scrittura il file precedente resta in `.bak` e una volta al giorno una
@@ -163,12 +163,14 @@ func apply(player: Node, data: Dictionary) -> void:
 		slot.wear = float(cell[2]) if item and cell.size() > 2 else 0.0
 	inventory.changed.emit()
 	var worn := {}
+	var worn_wear := {}
 	for key in saved.get("worn", {}):
 		var item := _item(saved.worn[key])
 		if item and item.can_wear():
 			worn[item.slot] = item
+			worn_wear[item.slot] = float(saved.get("worn_wear", {}).get(key, 0.0))   # file vecchi senza: come nuovi
 	var held := _item(saved.get("held"))
-	player.restore(worn, held if held and held.can_hold() else null, float(saved.get("held_wear", 0.0)))
+	player.restore(worn, held if held and held.can_hold() else null, float(saved.get("held_wear", 0.0)), worn_wear)
 	for item_path in in_chests():
 		_item(item_path)   # i bauli li legge la base, saltando quello che non conosce: qui si guarda solo se serve la copia
 	if _skipped:
@@ -259,8 +261,10 @@ func _data() -> Dictionary:
 	for slot: Inventory.Slot in _player.inventory.slots:
 		cells.append(slot.to_save())
 	var worn := {}
+	var worn_wear := {}
 	for slot: int in _player.equipment.worn:
 		worn[ItemData.Slot.find_key(slot)] = _player.equipment.worn[slot].resource_path
+		worn_wear[ItemData.Slot.find_key(slot)] = snappedf(_player.equipment.wear[slot], 0.01)
 	var pos: Vector3 = _player.global_position
 	var health: Health = _player.health
 	return {
@@ -269,6 +273,7 @@ func _data() -> Dictionary:
 			"inventory": cells,
 			"inventory_size": _player.inventory.slots.size(),
 			"worn": worn,
+			"worn_wear": worn_wear,
 			"held": _player.held.resource_path if _player.held else null,
 			"held_wear": _player.held_wear,
 			"health": snappedf(health.health + health.mending() if health.is_alive() else health.max_health, 0.01),   # con la cura in corso; da morto: rinasce con la vita piena

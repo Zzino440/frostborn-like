@@ -13,7 +13,7 @@ enum Stat {
 	MOVE_SPEED,         ## frazione in più della velocità
 	WARMTH,             ## calore: punti che frenano il gelo d'inverno
 	GATHER_BONUS,       ## probabilità (0–1) di un pezzo in più a ogni colpo di piccone o accetta
-	WEAR_SAVING,        ## frazione in meno del consumo di attrezzi e armi
+	WEAR_SAVING,        ## frazione in meno del consumo di attrezzi, armi e vestiti
 	KILL_HEAL,          ## punti vita resi a ogni nemico ucciso
 	FAME,               ## frazione in più di Fama guadagnata
 	GALDR_HASTE,        ## frazione in meno del recupero degli urli (abilità attive)

@@ -40,8 +40,14 @@ enum ToolFamily { NONE, PICKAXE, AXE }
 @export_group("Attrezzo")
 @export var tool_family := ToolFamily.NONE
 @export var tool_tier := 1             ## scava/taglia i nodi di livello uguale o più basso (pietra 1, ferro 2)
-## Usi prima di rompersi, per attrezzi e armi (docs/balance.md → «Regole», 4): un colpo a segno = un uso. 0 = non si consuma.
+
+@export_group("Usura")
+## Usi prima di consumarsi del tutto (docs/balance.md → «Regole», 4). Attrezzi e armi: un colpo a segno = un uso, a zero si rompono.
+## Vestiti: un colpo preso = un uso (Equipment.next_hit), a zero sono logori e danno la metà. 0 = non si consuma.
 @export var durability := 0
+## Con cosa si ripara a casa, e quanti ne servono da tutto consumato a nuovo (Mending); null = non si ripara.
+@export var mend_with: ItemData
+@export var mend_count := 0
 
 @export_group("Indossabile")
 @export var slot := Slot.CHEST
@@ -89,7 +95,7 @@ func is_furniture() -> bool:
 	return id.begins_with("build_")
 
 
-## Si consuma con l'uso (attrezzi e armi con `durability`).
+## Si consuma: attrezzi e armi colpendo, vestiti coi colpi presi.
 func wears_out() -> bool:
 	return durability > 0
 
