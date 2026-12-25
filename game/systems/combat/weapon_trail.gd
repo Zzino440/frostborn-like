@@ -115,7 +115,7 @@ func _process(delta: float) -> void:
 
 
 func _sample() -> void:
-	if not is_processing() or _time < 0.0 or _time > _until or not is_instance_valid(_blade) or _blade.is_queued_for_deletion():
+	if not is_processing() or not is_inside_tree() or _time < 0.0 or _time > _until or not is_instance_valid(_blade) or _blade.is_queued_for_deletion():
 		return
 	var tip := _blade.global_transform * _tip
 	var again := _frame == Engine.get_process_frames() or (not _tips.is_empty() and _tips[-1].distance_to(tip) < STEP)

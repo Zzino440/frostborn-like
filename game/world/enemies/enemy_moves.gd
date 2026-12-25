@@ -474,10 +474,10 @@ func _leave_on_ground(warning: Telegraph, move: EnemyMoveData) -> void:
 		if not is_instance_valid(_me) or not _me.health.is_alive():
 			warning.cancel()                   # caduto lui la terra si spegne: non si muore a scontro vinto
 		elif _me.prey() and warning.covers(_me.prey_position()):
-			if move.stay_damage > 0.0:
-				_hurt(move, move.stay_damage)
-			else:
-				_chill(move))
+			if move.stay_damage <= 0.0:
+				_chill(move)
+			elif not Health.of(_me.prey()).invulnerable:   # rotolarci sopra non è schivare un colpo
+				_hurt(move, move.stay_damage))
 
 
 ## Come si vede arrivare a terra: fuoco e punte di ghiaccio prendono tutta la forma, e se il colpo lascia il segno restano con lui

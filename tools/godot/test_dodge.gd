@@ -43,6 +43,8 @@ func _run() -> void:
 	await _flash()
 	await _pays()
 	await _along_a_line()
+	await _held_archer()
+	await _embers()
 	await _control_back()
 	await _remembered()
 	await _walk_and_run()
@@ -298,6 +300,41 @@ func _along_a_line() -> void:
 		_check(_player.health.health == _player.health.max_health and _player._slipped, "%s: schivato" % id)
 		foe.free()
 		await _frames(80)
+
+
+## La freccia è già per aria quando un urlo ferma chi l'ha tirata: schivarla vale, anche rotolando nella sua direzione (non lo
+## riprende più avanti), e lui è già scoperto così.
+func _held_archer() -> void:
+	_player.health.reset()
+	var foe := await _foe("archer", 9.0, 4)
+	while not is_instance_valid(foe._moves._arrow) and foe.state == 2:   # Enemy.State.ATTACK
+		await physics_frame
+	foe.hold(3.0)
+	_player.dodge()
+	await _frames(45)
+	_check(_player._slipped and _player.health.health == _player.health.max_health, "arciere fermato: la sua freccia si schiva")
+	_check(foe.state == 2 and foe._held > 0.0 and foe._open_left <= 0.0, "e lui resta fermo, senza altro")
+	foe.free()
+	await _frames(80)
+
+
+## Braci rimaste a terra: rotolarci sopra non è schivare un colpo (niente premio), e chi ci resta si scotta.
+func _embers() -> void:
+	_player.health.reset()
+	var foe := await _foe("archer", 9.0, 4)
+	foe.hold(30.0)
+	var move: Resource = load("res://data/crypts/moves/crypt_embers.tres").duplicate()
+	move.stay_damage = 5.0
+	foe._moves._leave_on_ground(load("res://game/systems/combat/telegraph.gd").circle(_main.map, _player.global_position, 8.0, 0.05), move)
+	await _frames(20)
+	_player.dodge()                        # mezzo secondo fra una scottatura e l'altra: la prima cade nella capriola
+	await _frames(24)
+	_check(not _player._slipped and _player.health.health == _player.health.max_health, "braci: rotolandoci sopra non scottano, e non è una schivata riuscita")
+	await _frames(40)
+	_check(_player.health.health < _player.health.max_health, "braci: chi ci resta si scotta")
+	foe.free()
+	_player.health.reset()
+	await _frames(80)
 
 
 ## Un nemico solo davanti al PG a `away` metri, all'inizio del suo colpo (di forma `shape`, −1 = qualunque).

@@ -14,6 +14,7 @@ var _velocity := Vector3.ZERO
 var _damage := 0.0
 var _shooter: CollisionObject3D
 var _only: Node                        ## solo lui si fa male (frecce dei nemici: il PG), gli altri la fermano e basta
+var _dodged := false                   ## schivata: passa oltre, anche se chi è rotolato via è ancora sulla sua strada
 var _left := LIFE
 var _tail: MeshInstance3D              ## la striscia che si lascia dietro in volo
 
@@ -41,8 +42,12 @@ func _physics_process(delta: float) -> void:
 	_left -= delta
 	var to := global_position + _velocity * delta
 	var query := PhysicsRayQueryParameters3D.create(global_position, to, 1)
+	var past: Array[RID] = []
 	if is_instance_valid(_shooter):
-		query.exclude = [_shooter.get_rid()]
+		past.append(_shooter.get_rid())
+	if _dodged and is_instance_valid(_only):
+		past.append((_only as CollisionObject3D).get_rid())
+	query.exclude = past
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit:
 		var health := Health.of(hit.collider)
@@ -61,6 +66,7 @@ func _physics_process(delta: float) -> void:
 		get_tree().create_timer(STUCK, false).timeout.connect(queue_free)
 		return
 	if is_instance_valid(_shooter) and _shooter is Enemy and _passes(_shooter.prey_was(), to):
+		_dodged = true
 		_shooter.slipped()
 	global_position = to
 	_tail.scale.z = minf(_velocity.length() * (LIFE - _left) / TAIL, 1.0)
