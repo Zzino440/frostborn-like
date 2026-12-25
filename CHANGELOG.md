@@ -2,6 +2,16 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.12.0 (2026-12-26, `develop` e `main`)
+
+60 FPS sul telefono di prova senza tagli visibili, e suoni rifatti; i suoni sono da provare con F5, gli scontri da misurare sul telefono.
+- Prestazioni (qualità Media, nemici fermi): base e cinque terre su sei da 38–49 a 57–60 FPS, bosco cupo da 35–42 a 56–60. Terreno preparato al caricamento, ombre del sole solo fin dove arriva la vista, minimappa e nebbia ritagliate, felci a riquadri piccoli. Numeri e come togliere ogni passo: `docs/optimization.md` → «60 FPS».
+- Suoni rifatti: colpi a strati (arma, corpo, schianto) a tempo col colpo, nemici compresi; costruzione per materiale, pietre, casa e raccolta; tolta la risata dei predoni.
+- Ciuffo di fibre nuovo, a foglie larghe con fili che si staccano: si vede meglio dalla camera di gioco.
+- Corretto: tuoni muti sul telefono, fendenti dei re in ritardo, frecce mute sul giocatore.
+- Dal menu Cheat via l'interruttore delle normal map del terreno, che non esistono più.
+- Difetti noti: l'anello a terra del ciuffo di fibre è troppo largo (0,90 m, prova `gather_walk` rossa).
+
 ## v0.11.0 (2026-12-25, `develop`)
 
 Armi e armature che cambiano come si gioca; le armi a due mani approvate sul filmato, il resto da provare con F5 e sul telefono.
