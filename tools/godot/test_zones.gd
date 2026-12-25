@@ -2,7 +2,7 @@ extends SceneTree
 ## Prova headless delle quattro terre arancioni e rosse (docs/world.md → «Le quattro terre nuove»): ognuna caricata più
 ## volte, ogni volta disposta a caso. Il suo materiale c'è sempre e nella quantità scritta nella scena, il luogo unico c'è
 ## sempre col baule buono e le sentinelle, i nemici stanno lontani dall'arrivo, niente sta dentro una rupe, e da dove si
-## arriva si raggiunge a piedi tutto quello che si raccoglie, i bauli e i nemici. Le due terre verdi: test_stone_field.gd.
+## arriva si raggiunge a piedi tutto quello che si raccoglie, i bauli e i nemici. Le due terre verdi: test_green_lands.gd.
 ## Bauli (docs/balance.md → «Bottino delle rovine»), in tutte e sei: uno almeno a ogni visita, anche la prima, quanti ne
 ## dice la scena per tipo, lontani dall'arrivo e raggiungibili; le guardie sono nemici della visita e non in più; quello
 ## che c'è dentro va bene a ogni punto della partita, da zero a dopo l'ultimo re.

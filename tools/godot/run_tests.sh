@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Lancia le prove headless del gioco in parallelo e riassume (tutte: ~30–60 s su 4 core).
+# Lancia le prove headless del gioco in parallelo e riassume (tutte: ~6 minuti).
 #
 #   tools/godot/run_tests.sh                 tutte: test_*.gd, balance_report.gd, check_character.gd
 #   tools/godot/run_tests.sh wolf draugr     solo quelle il cui nome contiene una delle parole
-#   JOBS=2 tools/godot/run_tests.sh          quante insieme (predefinito: i core, al massimo 4)
+# Mentre si lavora: solo quelle dell'area toccata. Il giro completo prima di un commit.
+#
+#   JOBS=2 tools/godot/run_tests.sh          quante insieme (predefinito: la metà dei core, al massimo 6)
 #   GODOT="/percorso/Godot_console.exe" …    eseguibile (predefinito: `godot` nel PATH, poi quello di Windows in CLAUDE.md)
 #
 # Si regola da sola sul carico del PC (pc_room.sh): prima di ogni prova aspetta che ci sia posto, e gira a priorità bassa.
@@ -21,22 +23,22 @@ if [ -z "${GODOT:-}" ]; then
 		GODOT="/z/Zzino/Programs/Game Dev/Godot_v4.7.2-stable_win64.exe/Godot_Game_Engine_4.7.2_console.exe"
 	fi
 fi
-JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
-[ "$JOBS" -gt 4 ] && JOBS=4
+JOBS="${JOBS:-$(( ($(nproc 2>/dev/null || echo 8) + 1) / 2 ))}"
+[ "$JOBS" -gt 6 ] && JOBS=6
 LOGS="$(mktemp -d)"
 export GODOT LOGS
 
 run_one() {
 	local start end code
 	# Una alla volta si guarda se c'è posto e si parte: la prossima vede già il peso di questa. Dopo tre minuti si parte comunque.
-	until mkdir "$LOGS/_gate" 2>/dev/null; do sleep 1; done
+	until mkdir "$LOGS/_gate" 2>/dev/null; do sleep 0.3; done
 	bash tools/godot/pc_room.sh --wait 180 >/dev/null
 	start=$(date +%s)
 	local pace="--fixed-fps 60"
 	[ "$1" = test_sound_keeper ] && pace="--max-fps 60"   # l'audio conta i secondi veri: questa va a velocità vera
 	timeout 170 nice -n 10 "$GODOT" --headless $pace --path . --script "tools/godot/$1.gd" >"$LOGS/$1.log" 2>&1 &
 	local pid=$!
-	sleep 4
+	sleep 1   # pc_room.sh misura due secondi: basta perché la prossima veda questa
 	rmdir "$LOGS/_gate"
 	# Un errore dentro `_run` ferma la prova senza chiudere Godot: inutile aspettare il tempo massimo.
 	while kill -0 "$pid" 2>/dev/null; do

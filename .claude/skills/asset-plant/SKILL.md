@@ -68,7 +68,7 @@ Il nome del materiale deve contenere una parola che `import_vegetation.gd` ricon
 2. Percorso nuovo in **tutte** le scene e i `.tres` trovati al passo 1, scala a misura, `metadata/radius`, raggio e altezza della collisione in proporzione.
 3. Varianti con materiale proprio (`plant_bush_shade_material.tres`): texture, `base_y`, `height` e tinta sono del modello vecchio, si rifanno. Anche il nome del nodo in `[editable path]` cambia col modello.
 4. Rifai le foto con `--new=res://<scena>.tscn` (e `--place=dark_wood` per la variante scura): è il modello importato davvero, non quello caricato al volo.
-5. `tools/godot/run_tests.sh ground decor atmosphere living first_minutes`, più `homestead materials` se si raccoglie o si coltiva.
+5. `tools/godot/run_tests.sh ground green_lands atmosphere living first_minutes`, più `homestead materials` se si raccoglie o si coltiva.
 6. `art/catalog.md`, misure in `art/style-guide.md`, `docs/gameplay.md` se si raccoglie. All'utente: ricaricare il progetto in Godot, F5, attraversare la pianta. FPS sul telefono: `prestazioni-telefono`. Commit solo se lo chiede.
 
 ## Problemi noti
