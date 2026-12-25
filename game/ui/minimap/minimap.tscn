@@ -12,6 +12,7 @@ tooltip_text = "Minimappa: tocca per vederla grande"
 script = ExtResource("1")
 
 [node name="Mask" type="Control" parent="."]
+clip_contents = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

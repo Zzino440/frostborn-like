@@ -252,7 +252,8 @@ func _draw_content() -> void:
 	_content.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## Oltre l'uscita della mappa: scuro, come la nebbia. `o` = centro della mappa relativo al centro della vista.
+## Oltre l'uscita della mappa: scuro, come la nebbia. `o` = centro della mappa relativo al centro della vista. Mask ritaglia
+## (`clip_contents`): senza, questi rettangoli coprivano quasi tutto lo schermo, invisibili ma pagati (0,7 ms sul telefono).
 func _draw_fog(o: Vector2) -> void:
 	var h := _map_half
 	var far := h + 200.0
