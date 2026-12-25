@@ -319,7 +319,7 @@ Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. L
 - **Ogni colpo che ferisce consuma un pezzo solo**, un uso alla volta: su sei colpi due vanno al torso e uno a testa, mani, gambe e piedi, in un giro mescolato (`Equipment.HITS`), così non capita la serie sfortunata sullo stesso capo. Dove non c'è niente addosso non si consuma niente. Contano nemici e trappole, non il gelo. **Schivare salva anche i vestiti.**
 - **A zero il pezzo resta addosso e dà la metà** (difesa, riduzione, effetti e Forza, `Equipment.WORN_OUT`) finché non lo si ripara. Scartato farlo sparire come le armi: un capo del grado 4 costa fino a 42 minuti di lavoro ed è la crescita del personaggio, perderlo per tre lupi sarebbe un muro. Scartato anche il calo graduale: la difesa che cambia a ogni colpo non si capisce.
 - **Quanto regge**: un set intero 108 colpi il cacciatore, 144 il battitore e il veterano, 180 l'esploratore e il corvo, 216 i due epici; il torso il doppio degli altri pezzi. A mano normale (~0,9 colpi presi a nemico) sono dalle 10 visite del cacciatore alle 23 degli epici.
-- **I segni valgono anche qui**: i bracciali del battitore, le rune e i doni che fanno durare di più armi e attrezzi valgono per i vestiti (`WEAR_SAVING`).
+- **I segni valgono anche qui**: i bracciali del battitore e del veterano, le rune e i doni che fanno durare di più armi e attrezzi valgono per i vestiti (`WEAR_SAVING`).
 - **Un pezzo migliorato torna nuovo**; quelli pronti trovati nei bauli sono già consumati come le armi (al 55–80%).
 
 | Vestiti | Usi (torso) | Si ripara con | Set da logoro a nuovo | Quota del costo |

@@ -5,9 +5,11 @@ extends Control
 ## sulla Schiena si vede lo zaino in uso (non si toglie). Gli slot vuoti hanno la sagoma di cosa ci va. Sotto il personaggio la Forza e le statistiche dell'equipaggiamento (pillole). Di armi e vestiti la
 ## scheda mostra i numeri col confronto (ItemFacts) e una riga sola di descrizione; la freccia sulla casella = più Forza di adesso.
 ## In base, accanto al titolo: «Deposita» (le risorse dello zaino nei bauli, Supplies.stash), «Magazzino» e, se qualcosa è
-## consumato, «Ripara tutto» col suo costo (Mending); il pezzo scelto si ripara da solo col martello nella scheda.
+## consumato, «Ripara tutto» col suo costo (Mending); il pezzo scelto si ripara da solo col martello nella scheda. Un arredo, a casa,
+## ha «Posa»: la Costruzione si apre con quello in mano.
 
 signal storehouse_asked                 ## «Magazzino» toccato: lo apre l'HUD
+signal place_asked(item: ItemData)      ## «Posa» su un arredo: apre la Costruzione l'HUD
 
 const EQUIP_LEFT := ["Testa", "Torso", "Mani", "Gambe"]
 const EQUIP_RIGHT := ["Piedi", "Schiena", "Arma"]
@@ -311,8 +313,14 @@ func _on_action() -> void:
 		_play(place_sounds.get(item.sound_family()))
 	elif item and (item.can_equip() or item.can_wear()):
 		_equip(item, _selected)
+	elif _can_place(item):
+		place_asked.emit(item)
 	elif item:
 		_split()
+
+
+func _can_place(item: ItemData) -> bool:
+	return item != null and item.is_furniture() and get_tree().has_group(&"base_plot")
 
 
 ## Materiali: la metà della pila passa in una casella vuota, che resta scelta.
@@ -473,11 +481,11 @@ func _refresh() -> void:
 		%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 		_sync_preview()
 		return
-	# Sempre visibile, spento se non vale. Materiali e arredi non si usano da qui: il pulsante divide la pila.
+	# Sempre visibile, spento se non vale. I materiali non si usano da qui: il pulsante divide la pila.
 	var splits: bool = item != null and not (item.can_equip() or item.can_wear() or item.can_use()) and item.max_stack > 1
-	_action.disabled = item == null or not (item.can_equip() or item.can_wear() or _player.can_use_now(item) or (splits and slots[_selected].quantity > 1))
+	_action.disabled = item == null or not (item.can_equip() or item.can_wear() or _player.can_use_now(item) or _can_place(item) or (splits and slots[_selected].quantity > 1))
 	_action.text = "Indossa" if item and item.can_wear() else "Impugna" if item and item.can_equip() \
-			else "Dividi" if splits else "Mangia" if item and item.is_food else "Usa"
+			else "Posa" if _can_place(item) else "Dividi" if splits else "Mangia" if item and item.is_food else "Usa"
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	_sync_preview()
 

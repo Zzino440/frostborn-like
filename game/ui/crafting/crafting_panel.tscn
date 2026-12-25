@@ -260,6 +260,16 @@ focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 text = "Segna"
 
+[node name="Place" type="Button" parent="Panel/Content/Body/Detail/Box/Buttons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(148, 64)
+layout_mode = 2
+tooltip_text = "Mettilo in casa"
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+text = "Posa"
+
 [node name="Amount" type="HBoxContainer" parent="Panel/Content/Body/Detail/Box/Buttons"]
 unique_name_in_owner = true
 visible = false

@@ -9,7 +9,8 @@ extends Control
 ## Gli ingredienti si contano nello zaino e, dentro il recinto, anche nei bauli (Supplies); chi migliora un pezzo lo può avere
 ## addosso (Crafting.uses_worn). Toccando un ingrediente si va alla sua ricetta («Torna a: …» riporta
 ## indietro di un passo) o si legge dove si trova.
-## «Segna» tiene la ricetta fra gli obiettivi sullo schermo (Saga.pin).
+## «Segna» tiene la ricetta fra gli obiettivi sullo schermo (Saga.pin). Su un arredo che si ha già, a casa, al suo posto c'è «Posa»:
+## la Costruzione si apre con quello in mano.
 ## Crea: barra «Creazione…» lunga RecipeData.craft_time con passate di coltello e colpetti di martello a caso,
 ## poi Crafting.craft_for, suono di fine e l'icona che sobbalza. Chiudere non ferma niente: la barra finisce anche a menu chiuso (gli ingredienti si tolgono a barra piena).
 ## Di quello che si impila se ne fanno fino a MOST di fila (− / +): una barra per pezzo, gli ingredienti se ne vanno pezzo per
@@ -20,6 +21,8 @@ extends Control
 signal crafted(item: ItemData, quantity: int)
 ## Quante ricette appena aperte non si sono ancora guardate: il numero sul pulsante dell'HUD.
 signal news_changed(count: int)
+## «Posa» toccato: apre la Costruzione l'HUD.
+signal place_asked(item: ItemData)
 
 const CRAFT_TEXT := {
 	Crafting.Check.OK: "Crea",
@@ -79,6 +82,7 @@ func _ready() -> void:
 	%Close.pressed.connect(hide)
 	_craft.pressed.connect(_on_craft)
 	%Pin.pressed.connect(_on_pin)
+	%Place.pressed.connect(func() -> void: place_asked.emit(_shown[_selected].result))
 	%Less.pressed.connect(_change_amount.bind(-1))
 	%More.pressed.connect(_change_amount.bind(1))
 	%TrailBack.pressed.connect(_on_trail_back)
@@ -540,6 +544,8 @@ func _refresh() -> void:
 	_craft.disabled = closed != "" or check != Crafting.Check.OK
 	_craft.text = closed if closed != "" else ("Migliora" if upgrade and check == Crafting.Check.OK else CRAFT_TEXT[check])
 	_show_amount(recipe)
+	%Place.visible = recipe.result.is_furniture() and get_tree().has_group(&"base_plot") and Supplies.count(recipe.result, _player) > 0
+	%Pin.visible = not %Place.visible   # tutti e due, con − e +, non ci stanno
 	for child in %Ingredients.get_children():
 		child.queue_free()
 	for item in recipe.ingredients:

@@ -13,10 +13,13 @@ extends Control
 ## Trascinare fuori dal fantasma sposta la vista entro il recinto. Il root ferma i tocchi: col pannello aperto
 ## joystick e bersagli non li ricevono (l'HUD nasconde i suoi comandi e ferma il PG).
 ## Linguette Strutture | Arredi (canvas CostruzioneD): gli arredi (bauli e stazioni) si creano dal Crafting e qui si
-## vedono solo quelli che si hanno nello zaino, con ×N al posto del costo; smantellati tornano nello zaino.
+## vedono solo quelli che si hanno nello zaino, con ×N al posto del costo; smantellati tornano nello zaino. «Crea» porta alle loro
+## ricette; «Posa», nel Crafting e nello Zaino, apre qui con l'arredo già in mano (`take`).
 ## Materiali e arredi sono quelli dello zaino e, da casa, dei bauli (Supplies): in alto a destra il totale di quello che serve al
 ## pezzo scelto (o il legno), con «N nei bauli». Smantellando, quello che non entra nello zaino va nei bauli.
 ## Un pezzo che il focolare non apre ancora resta nella colonna, spento, con «Focolare N» (Hearth.allows).
+
+signal craft_asked                    ## «Crea» fra gli arredi: apre il Crafting l'HUD
 
 const OK_COLOR := Color(0.45, 0.9, 0.45, 0.45)
 const BAD_COLOR := Color(0.95, 0.32, 0.28, 0.45)
@@ -72,7 +75,9 @@ var _tiles: Array[Control] = []
 var _tab := 0                         ## 0 = Strutture, 1 = Arredi
 var _tabs: Array[Button] = []
 var _title: Label
+var _scroll: ScrollContainer
 var _empty: Label
+var _make: Button
 var _ghost_mat := StandardMaterial3D.new()
 var _pick_mat := StandardMaterial3D.new()
 var _sound := AudioStreamPlayer.new()
@@ -151,18 +156,34 @@ func _build_ui() -> void:
 	_title.add_theme_font_size_override(&"font_size", 26)
 	_title.add_theme_color_override(&"font_color", Color(0.949, 0.949, 0.933))
 	list.add_child(_title)
+	_scroll = ScrollContainer.new()   # più di cinque arredi non stanno in altezza
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.scroll_deadzone = 12
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.add_child(_scroll)
+	var pieces := VBoxContainer.new()
+	pieces.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(pieces)
 	_grid = GridContainer.new()
 	_grid.columns = 1
 	_grid.add_theme_constant_override(&"h_separation", 8)
 	_grid.add_theme_constant_override(&"v_separation", 6)
-	list.add_child(_grid)
+	pieces.add_child(_grid)
 	_empty = Label.new()
 	_empty.text = "Crea banco, fucina, bauli e arredi dal Crafting: li trovi qui"
 	_empty.theme_type_variation = &"DimLabel"
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_empty.custom_minimum_size.x = 110
-	list.add_child(_empty)
+	pieces.add_child(_empty)
+	_make = RoomyButton.new()
+	_make.text = "Crea"
+	_make.tooltip_text = "Le ricette degli arredi"
+	_make.custom_minimum_size = Vector2(110, 48)
+	_make.focus_mode = Control.FOCUS_NONE
+	_make.pressed.connect(craft_asked.emit)
+	list.add_child(_make)
+	list.add_child(pad.duplicate())
 
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override(&"separation", 16)
@@ -272,6 +293,7 @@ func _make_slots() -> void:
 		var slot := Button.new()
 		slot.custom_minimum_size = Vector2(88, 88)
 		slot.focus_mode = Control.FOCUS_NONE
+		slot.mouse_filter = Control.MOUSE_FILTER_PASS   # il dito che trascina fa scorrere la colonna
 		var furniture_item: ItemData = piece.cost.keys()[0] if _is_furniture(piece) else null
 		slot.icon = furniture_item.icon if furniture_item and furniture_item.icon else piece.icon   # arredi: la stessa icona dello zaino
 		slot.expand_icon = true
@@ -370,6 +392,7 @@ func _refresh() -> void:
 		_slots[i].theme_type_variation = &"SlotSelected" if on else &""
 		_names[i].theme_type_variation = &"NameLabel" if on else &"DimLabel"
 	_empty.visible = _tab == 1 and shown == 0
+	_make.visible = _tab == 1
 	if _piece:
 		_show_spot()
 	elif _target != null:
@@ -604,6 +627,16 @@ func _pick(index: int) -> void:
 		_hold(model)
 		model.free()
 	_refresh()
+
+
+## «Posa» dal Crafting o dallo Zaino: si apre con questo arredo già in mano.
+func take(item: ItemData) -> void:
+	_tab = 1
+	var index := _plot.pieces.find_custom(func(piece: BuildPieceData) -> bool: return _is_furniture(piece) and piece.cost.has(item))
+	_pick(index)
+	await get_tree().process_frame   # la colonna si misura al frame dopo
+	if visible:
+		_scroll.ensure_control_visible(_tiles[index])
 
 
 ## Il pezzo in mano: il fantasma di `model`, già al suo posto.

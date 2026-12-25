@@ -140,6 +140,11 @@ func bind(player: Node) -> void:
 	_crafting.crafted.connect(func(item: ItemData, quantity: int): %ItemToasts.show_item(item, quantity, "Creato"))
 	_crafting.count_on(%Crafting)
 	_inventory.storehouse_asked.connect(open_panel.bind(&"StorehousePanel"))
+	_inventory.place_asked.connect(_place)
+	_crafting.place_asked.connect(_place)
+	_build.craft_asked.connect(func() -> void:
+		_open_crafting()
+		_crafting.open_tab(RecipeData.Category.HOME))
 	player.gathered.connect(%ItemToasts.collect)
 	GameEvents.looted.connect(%ItemToasts.mark_found)
 	GameEvents.produced.connect(%ItemToasts.mark_found)
@@ -385,6 +390,13 @@ func _open_loot(loot: LootContainer) -> void:
 ## Crafting (pulsante e tasto C).
 func _open_crafting() -> void:
 	_toggle(_crafting, true)
+
+
+## «Posa» (Crafting, Zaino): la Costruzione con l'arredo già in mano.
+func _place(item: ItemData) -> void:
+	_toggle(_build, true)
+	if _build.visible:
+		_build.take(item)
 
 
 ## Costruzione aperta o chiusa: via i comandi di gioco, PG fermo.

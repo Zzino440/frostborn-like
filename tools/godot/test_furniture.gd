@@ -1,7 +1,9 @@
 extends SceneTree
 ## Prova headless degli arredi dal Crafting (docs/gameplay.md → «Arredi dal Crafting»): il banco si crea col pannello C
 ## e finisce nello zaino, nella Costruzione compare solo nella linguetta Arredi (×1), piazzarlo lo toglie dallo zaino
-## e lo fa sparire dalla colonna, smantellarlo lo rende. Salvataggio in un file temporaneo (user://test_furniture/).
+## e lo fa sparire dalla colonna, smantellarlo lo rende. «Posa» dal Crafting e dallo Zaino apre la Costruzione col banco in mano,
+## «Crea» fra gli arredi porta alle ricette della casa; con tutti gli arredi del gioco la colonna scorre. Salvataggio in un file
+## temporaneo (user://test_furniture/).
 ## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_furniture.gd
 ## Esce con 0 se tutto passa (riga finale `FURNITURE ok`), 1 altrimenti.
 
@@ -77,6 +79,48 @@ func _run() -> void:
 	panel.show()
 	await process_frame
 	_check(panel._tiles.size() == plot.pieces.size() and panel._tiles[i].visible, "riaperto su un recinto nuovo: caselle rifatte")
+
+	# 6. «Crea» fra gli arredi → le ricette della casa; «Posa» → la Costruzione col banco in mano; lo stesso dallo Zaino
+	var inventory: Control = _main.find_child("InventoryPanel", true, false)
+	panel._make.pressed.emit()
+	await process_frame
+	await process_frame
+	_check(crafting.visible and not panel.visible and crafting._category == RECIPE.category, "«Crea» apre il Crafting sulla casa")
+	await crafting.open_recipe(RECIPE)
+	var place: Button = crafting.get_node("%Place")
+	_check(place.visible and not crafting.get_node("%Pin").visible, "il banco c'è: «Posa» al posto di «Segna»")
+	place.pressed.emit()
+	_check(panel.visible and not crafting.visible and panel._piece == BENCH and panel._reason == "", "«Posa»: Costruzione col banco in mano")
+	panel.hide()
+	inventory.show()
+	await process_frame
+	inventory._selected = _player.inventory.slots.find_custom(func(s: Object) -> bool: return s.item == BENCH_ITEM)
+	inventory._refresh()
+	_check(inventory._action.text == "Posa" and not inventory._action.disabled, "Zaino: «%s»" % inventory._action.text)
+	inventory._on_action()
+	_check(panel.visible and not inventory.visible and panel._piece == BENCH, "anche da lì, col banco in mano")
+	panel._on_confirm()
+	await process_frame
+	panel.hide()
+	crafting.show()
+	await process_frame
+	await crafting.open_recipe(RECIPE)
+	_check(not place.visible and crafting.get_node("%Pin").visible, "posato l'ultimo: di nuovo «Segna»")
+	crafting.hide()
+
+	# 7. Tutti gli arredi del gioco: la colonna scorre, «Crea» resta sullo schermo e «Posa» porta la vista sulla casella giusta
+	var furniture: Array = plot.pieces.filter(func(piece: Resource) -> bool: return panel._is_furniture(piece))
+	_player.inventory.grow_to(furniture.size() + 10)
+	for piece in furniture:
+		_player.inventory.add_item(piece.cost.keys()[0])
+	inventory.place_asked.emit(furniture[-1].cost.keys()[0])
+	for n in 3:
+		await process_frame
+	var screen := Rect2(Vector2.ZERO, root.get_visible_rect().size)
+	var last: Rect2 = panel._slots[plot.pieces.find(furniture[-1])].get_global_rect()
+	_check(panel._piece == furniture[-1] and screen.encloses(last) and last.end.y <= panel._make.global_position.y,
+			"%d arredi: l'ultimo è in mano e si vede (%s)" % [furniture.size(), last])
+	_check(screen.encloses(panel._make.get_global_rect()), "«Crea» sullo schermo (%s)" % panel._make.get_global_rect())
 	panel.hide()
 
 	print("FURNITURE ok" if _fails == 0 else "FURNITURE %d errori" % _fails)
