@@ -310,6 +310,16 @@ Tutto il nuovo acceso / tutto spento, stessa scena, qualità Media, 1608×720, m
 - **Se il telefono non regge**, in quest'ordine: `GroundCover` a metà anche a Media (`_thin`), `shafts = 0` nelle zone boscose, `mist = 0`.
 - Da misurare sul telefono prima di unire a `main`: il bosco era già a 52–56 FPS.
 
+## Texture dei vestiti compresse (2026-12-25, su PC, **telefono da misurare**)
+
+Esploratore, signore dei lupi e veterano avevano 45 texture intere nella memoria della scheda grafica: quattro volte lo spazio di quelle compresse.
+
+- **Causa**: Godot comprime da sé la texture di un modello solo quando l'editor la vede in 3D (`detect_3d`). `finish_wear.py` importa da riga di comando, quindi restava intera finché qualcuno non apriva il capo nell'editor (corvo e battitore sì, questi tre no). Nessun avviso.
+- **Correzione**: `compress` in `finish_wear.py`, fra i due import; gli stessi valori sui tre outfit.
+- **Memoria delle texture, appena entrati nella base**: 511 → 363 MB. Il guadagno c'è sempre: i vestiti stanno in memoria anche se nessuno li porta.
+- **Aspetto**, dallo stesso punto e nella stessa posa: nel formato del telefono (ETC2) la luminosità cambia al massimo dello 0,3%, da vicino resta qualche puntino colorato sulla maglia di ferro. Su PC (S3TC) escono più scuri dell'1–3%: da riga di comando Godot comprime senza scheda grafica, con un metodo meno preciso (errore medio 3,7–4,5 su 255 contro 1,4–2,7). «Reimporta» dall'editor li rifà con la scheda grafica; sul telefono non cambia niente.
+- **Restano intere**: le icone (apposta), stendardi e maschere piccole (12 file, circa 6 MB).
+
 ## Da decidere
 
 - **Ombre delle nuvole su tutto, da ricontrollare** (rinuncia del 2026-12-14): oggi le disegna lo shader del terreno, quindi scuriscono **solo il terreno**; alberi, rocce, case e PG restano in piena luce mentre l'ombra ci passa sotto. Prima erano un `Decal` che scuriva tutto, tolto perché costava ~4 ms sul telefono (ridisegna il terreno una seconda volta). Da riprovare quando il resto è più leggero (obiettivo 60 FPS raggiunto con margine, o qualità Alta su telefoni più forti): rimettere il Decal solo con Qualità Alta, oppure ombre di nuvole anche negli shader del vento (`wind_sway.gdshaderinc`, alberi) e del PG leggendo la stessa `cloud_map` (costo per pixel solo dove c'è l'oggetto, niente secondo passaggio). La versione Decal è nel commit `7ba017f` (`git show 7ba017f:game/world/ambience/cloud_shadows.gd`). Misurare col menu Cheat → Grafica e la sonda prima di decidere.
@@ -319,6 +329,7 @@ Tutto il nuovo acceso / tutto spento, stessa scena, qualità Media, 1608×720, m
 - **Normal map del terreno** accese o spente.
 - **Texture del terreno a 512** invece di 1024 (meno banda; con la camera a 14 m si vede poco).
 - **ASTC invece di ETC2**: oggi l'APK ha solo texture ETC2.
+- **Vestiti caricati solo quando servono**: le texture dei sette outfit occupano circa 92 MB (PC, 2026-12-25) anche se se ne porta uno. Da pesare contro lo scatto al primo capo indossato.
 - Esposizione di Media e Bassa (`FAST_EXPOSURE`) ritarata a vista sul telefono; costo dell'antialiasing e alpha-to-coverage sugli aghi.
 
 ## Piano
