@@ -11,10 +11,22 @@
 [ext_resource type="Resource" path="res://data/items/weapons/weapon_axe_war.tres" id="axe"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/remains_axe.tscn" id="remains"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_king.tres" id="mm_icon"]
+[ext_resource type="Script" path="res://game/player/character_appearance.gd" id="look"]
+[ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_profile.tres" id="body"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_short_model_v04.glb" id="hair"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/beard/char_beard_boxed_model_v04.glb" id="beard"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
 height = 1.7
+
+[sub_resource type="Resource" id="face"]
+script = ExtResource("look")
+body = ExtResource("body")
+hair = ExtResource("hair")
+beard = ExtResource("beard")
+hair_color = Color(0.85, 0.87, 0.9, 1)
+skin_color = Color(0.5, 0.58, 0.52, 1)
 
 [node name="KingNameless" instance=ExtResource("1")]
 data = ExtResource("2")
@@ -31,6 +43,7 @@ mirrors_player = true
 off_hand = null
 left_arm_pose = null
 wear_tint = Color(1, 1, 1, 1)
+appearance = SubResource("face")
 
 [node name="Shape" parent="." index="2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)

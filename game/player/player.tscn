@@ -23,8 +23,8 @@
 [ext_resource type="Script" path="res://game/systems/combat/weapon_moves.gd" id="moves"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="snd_body"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="snd_bag"]
-[ext_resource type="PackedScene" uid="uid://bpcchxk4fgl2t" path="res://assets/characters/human/hair/char_hair_short_model_v03.glb" id="hair"]
-[ext_resource type="PackedScene" uid="uid://b0gs141s7fwkw" path="res://assets/characters/human/beard/char_beard_boxed_model_v03.glb" id="beard"]
+[ext_resource type="PackedScene" uid="uid://c5cv1g61hqhql" path="res://assets/characters/human/hair/char_hair_short_model_v04.glb" id="hair"]
+[ext_resource type="PackedScene" uid="uid://bu143k7bhh81n" path="res://assets/characters/human/beard/char_beard_boxed_model_v04.glb" id="beard"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.3

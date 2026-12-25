@@ -4,8 +4,8 @@
 [ext_resource type="Resource" path="res://data/enemies/enemy_raider_chief.tres" id="2"]
 [ext_resource type="Script" path="res://game/player/character_appearance.gd" id="3"]
 [ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_profile.tres" id="4"]
-[ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_short_model_v03.glb" id="5"]
-[ext_resource type="PackedScene" path="res://assets/characters/human/beard/char_beard_boxed_model_v03.glb" id="beard"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_long_model_v01.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/beard/char_beard_braided_model_v01.glb" id="beard"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_trousers_warden.tres" id="7"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_boots_warden.tres" id="8"]
@@ -18,7 +18,7 @@ script = ExtResource("3")
 body = ExtResource("4")
 hair = ExtResource("5")
 beard = ExtResource("beard")
-hair_color = Color(0.1, 0.08, 0.07, 1)
+hair_color = Color(0.16, 0.13, 0.11, 1)
 skin_color = Color(0.86, 0.76, 0.7, 1)
 
 [sub_resource type="CapsuleShape3D" id="shape"]

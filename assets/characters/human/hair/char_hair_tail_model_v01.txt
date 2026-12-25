@@ -1,0 +1,6 @@
+origine: calcolata in Blender sulla testa del corpo v10, senza scultura e senza immagini generate (tools/blender/hair_styles.py); texture unica dipinta da tools/hair_atlas.py
+finitura: blender.exe --background art/blender/characters/char_body_base_male_v10.blend --python tools/blender/hair_styles.py -- <cartella> --only hair_tail --version v01
+colore: materiale condiviso char_hair_material.tres (use_external nel .import), tinta da CharacterAppearance.hair_color; punte e bordi nell'alfa a soglia, senza trasparenza
+risultato: lati rasati (dipinti nella pelle) e coda, 1.080 triangoli; la coda pesa su B-head e B-neck
+addosso a: predone
+approvato: no, da approvare

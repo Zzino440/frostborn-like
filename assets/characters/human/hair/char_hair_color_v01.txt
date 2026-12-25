@@ -1,0 +1,4 @@
+origine: dipinta da script (tools/hair_atlas.py), nessuna immagine generata: in alto il fondo pettinato, in basso dieci ciocche
+finitura: python tools/hair_atlas.py <cartella> → char_hair_color_v01.png (1024×512, alfa = quanto resiste ogni pelo) e char_hair_normal_v01.png
+uso: tutti i capelli e le barbe di hair_styles.py, con char_hair_material.tres; grigio chiaro, la tinta la dà CharacterAppearance.hair_color
+approvato: no, da approvare

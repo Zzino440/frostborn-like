@@ -248,9 +248,9 @@ func _ready() -> void:
 
 	if appearance.hair:
 		hair_meshes = _attach(appearance.hair)
-		_tint(hair_meshes, appearance.hair_color)
+		_tint(hair_meshes, appearance.hair_color, "char_hair")
 	if appearance.beard:
-		_tint(_attach(appearance.beard), appearance.hair_color)
+		_tint(_attach(appearance.beard), appearance.hair_color, "char_hair")
 	_tint(model.find_children("*", "MeshInstance3D", true, false), appearance.skin_color, "char_skin")
 
 	_blend = PoseBlend.new()

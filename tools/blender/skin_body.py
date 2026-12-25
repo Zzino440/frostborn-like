@@ -4,6 +4,7 @@ come mesh sulla testa (docs/character.md → "Pelle, occhi"). Asset MakeHuman in
 
     blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/skin_body.py --
         <versione corpo> <versione uscita> [--skin middleage_caucasian_male] [--eyes bluegreen] [--tex 1024]
+        [--prefix char_body_folk_yrsa --brow eyebrow001 --hair .3,.16,.09]      un altro viso (face_variant.py)
 
 Passi:
 1. occhi, sopracciglia e ciglia (.mhclo) adattati al corpo MPFB grezzo della versione (con gli helper), poi portati sul
@@ -27,11 +28,10 @@ PROJECT = os.environ.get("FROSTBORN_ROOT", r"Z:\Zzino\Projects\My Projects\frost
 MH = os.path.join(PROJECT, "art", "blender", "mpfb_assets", "data")
 CHAR = os.path.join(PROJECT, "art", "blender", "characters")
 OUT = os.path.join(PROJECT, "assets", "characters", "human", "body")
-BROW = "eyebrows/eyebrow004/eyebrow004.mhclo"
 LASH = "eyelashes/eyelashes01/eyelashes01.mhclo"
 EYES = "eyes/low-poly/low-poly.mhclo"
 UNDERWEAR = (0.55, 0.5, 0.42)   # sRGB, come il vecchio materiale char_underwear
-STUBBLE = (0.5, 0.75)   # forza di attaccatura e barba corta sulla pelle
+STUBBLE = (0.62, 0.66)   # forza di attaccatura e barba corta sulla pelle
 # pelle dipinta con --maps: forza di ogni passata (paint_surface)
 PAINT = {"photo": 1.0, "tone": np.array([1.02, 0.985, 0.98], np.float32), "ao": 0.25, "cavity": 0.05, "crest": 0.03, "broad": 0.0,
          "warm": 0.06, "red": 0.22, "sun": 0.8, "vein": 0.15, "grime": 0.12, "normal": 1.3}
@@ -47,16 +47,21 @@ def parse():
     p.add_argument("--skin", default="middleage_caucasian_male")
     p.add_argument("--eyes", default="bluegreen")
     p.add_argument("--tex", type=int, default=1024)
-    p.add_argument("--stubble", help="skin_stubble.npy di bake_hair.py: barba corta e attaccatura dipinte sotto i gusci")
+    p.add_argument("--prefix", default="char_body_base_male", help="nome del corpo, senza versione")
+    p.add_argument("--brow", default="eyebrow004")
+    p.add_argument("--hair", type=lambda t: np.array([float(v) for v in t.split(",")], np.float32), default=BROW_COLOR,
+                   help="colore sRGB di sopracciglia, ciglia e ombra dei peli")
+    p.add_argument("--stubble", help="maschera .npy di hair_styles.py --stubble: attaccatura e barba corta dipinte sotto i peli")
     p.add_argument("--maps", help="mappe di body_v10.py (.npz): ombre, rossori e vene dipinti nella pelle, normale e ruvidità")
     p.add_argument("--fit-only", help="solo il passo 1, salvato in questo .blend per controllo")
+    p.add_argument("--texture-only", help="solo la pelle, in questo .png: per provarla senza rifare il corpo")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 
 # --- 1. proxy MakeHuman sul corpo ---------------------------------------------------------------------------------
 
-def grezzo(version):
-    path = os.path.join(CHAR, "char_body_base_male_%s_mpfb_grezzo.blend" % version)
+def grezzo(name):
+    path = os.path.join(CHAR, name + "_mpfb_grezzo.blend")
     with bpy.data.libraries.load(path, link=False) as (_, dst):
         dst.objects = ["char_body_mpfb"]
     obj = dst.objects[0]
@@ -126,12 +131,12 @@ def head_transform(raw_world, fitted, arm):
 
 def proxies(a):
     arm = bpy.data.objects["Armature"]
-    fitted = bpy.data.objects["char_body_base_male_%s" % a.body]
-    raw, local = grezzo(a.body)
+    fitted = bpy.data.objects["%s_%s" % (a.prefix, a.body)]
+    raw, local = grezzo(fitted.name)
     raw_world = [raw.matrix_world @ c for c in local]
     m = head_transform(raw_world, fitted, arm) @ raw.matrix_world
     out = {}
-    for key, rel in (("eyes", EYES), ("brow", BROW), ("lash", LASH)):
+    for key, rel in (("eyes", EYES), ("brow", "eyebrows/{0}/{0}.mhclo".format(a.brow)), ("lash", LASH)):
         obj, refs = fit_proxy(rel, local, m)
         obj.name = obj.data.name = "char_" + key
         out[key] = (obj, refs)
@@ -429,7 +434,7 @@ def skin_texture(a, fitted, game, prox):
             for v, d in zip(vs, far):
                 t = (d - min(far)) / (max(far) - min(far))
                 v.co.x -= BROW_LIFT[0] * (1 - t) + BROW_LIFT[1] * t
-        png = glob.glob(os.path.join(MH, os.path.dirname(BROW if key == "brow" else LASH), "*.png"))[0]
+        png = glob.glob(os.path.join(MH, "eyebrows/" + a.brow if key == "brow" else os.path.dirname(LASH), "*.png"))[0]
         image = bpy.data.images.load(png)
         flat.data.materials.clear()
         flat.data.materials.append(emit_material("uv_" + key, image=image))
@@ -442,12 +447,12 @@ def skin_texture(a, fitted, game, prox):
                 for dx in range(-1, 2):
                     if dx * dx + dy * dy <= 1:
                         grow = np.maximum(grow, np.roll(np.roll(alpha, dy, 0), dx, 1))
-            alpha = box_blur(grow, 1) * 0.85
+            alpha = np.clip(box_blur(grow, 1) * 1.25, 0, .92)
             row = np.abs((np.arange(size, dtype=np.float32) + 0.5) / size - middle) - min(far)
             alpha = alpha * np.clip(0.35 + row / 0.022 * 0.65, 0, 1)[:, None, None]   # il capo interno nasce sfumato
         else:
             alpha = alpha * 0.4
-        hair = np.array(BROW_COLOR, np.float32) * (0.6 + 0.8 * px[:, :, :3].mean(2, keepdims=True))
+        hair = np.array(a.hair, np.float32) * (0.6 + 0.8 * px[:, :, :3].mean(2, keepdims=True))
         skin = skin * (1 - alpha) + hair * alpha
         print("SKIN %s dipinte: %d pixel" % (key, int((alpha > 0.3).sum())))
     if a.stubble:
@@ -527,8 +532,8 @@ def surface_images(a):
     fine = np.clip((ma[:, :, :1] - 0.5) * 2, -1, 1)
     rough = np.clip(0.60 - 0.07 * fine - 0.05 * ma[:, :, 2:3] + 0.12 * mb[:, :, 1:2], 0.45, 0.8)
     rough = np.where(ao[:, :, :1] < 0.02, 0.6, rough)
-    normal = save_png(n * 0.5 + 0.5, "char_body_base_male_%s_normal" % a.out, data=True)
-    orm = save_png(np.concatenate([np.ones_like(rough), rough, np.zeros_like(rough)], 2), "char_body_base_male_%s_orm" % a.out, data=True)
+    normal = save_png(n * 0.5 + 0.5, "%s_%s_normal" % (a.prefix, a.out), data=True)
+    orm = save_png(np.concatenate([np.ones_like(rough), rough, np.zeros_like(rough)], 2), "%s_%s_orm" % (a.prefix, a.out), data=True)
     return normal, orm
 
 
@@ -538,7 +543,7 @@ def paint_stubble(a, fitted, body_uv, skin, size):
     resta morbido invece che netto."""
     masks = np.load(a.stubble)[:, :len(fitted.data.vertices)].copy()
     p = np.array([fitted.matrix_world @ v.co for v in fitted.data.vertices])
-    masks[1][(np.abs(p[:, 0]) < .045) & (p[:, 1] < -.08) & (p[:, 2] > 1.685)] = 0   # la barba prendeva anche naso e angolo dell'occhio: occhiaie
+    masks[1][(np.abs(p[:, 0]) < .045) & (p[:, 1] < -.08) & (p[:, 2] > 1.677)] = 0   # la barba prendeva anche naso e angolo dell'occhio: occhiaie
     rng = np.random.default_rng(3)
     dots = box_blur(rng.random((size, size, 1), dtype=np.float32), 1)
     dots = np.clip((dots - 0.35) / 0.3, 0.0, 1.0)
@@ -549,9 +554,9 @@ def paint_stubble(a, fitted, body_uv, skin, size):
         m = render_uv([flat], size)
         bpy.data.objects.remove(flat)
         m = srgb_to_lin(m[:, :, 0]) * m[:, :, 3]
-        alpha = np.clip((m - 0.06) / 0.34, 0.0, 1.0)[..., None]
+        alpha = np.clip(m, 0.0, 1.0)[..., None]
         alpha = box_blur(alpha, 2) * strength * (0.55 + 0.45 * dots)
-        skin = skin * (1 - alpha) + np.array(BROW_COLOR, np.float32) * alpha
+        skin = skin * (1 - alpha) + np.array(a.hair, np.float32) * alpha
         print("SKIN %s dipinta: %d pixel" % (key, int((alpha > 0.1).sum())))
     return skin
 
@@ -590,15 +595,15 @@ def resize(px, size):
 
 def finish(a, fitted, prox, rgb):
     """Materiali con la texture, occhi uniti al corpo da gioco, export diviso."""
-    game_src = bpy.data.objects["char_body_base_male_%s_game" % a.body]
+    game_src = bpy.data.objects["%s_%s_game" % (a.prefix, a.body)]
     game = game_src.copy()
     game.data = game_src.data.copy()
-    name = "char_body_base_male_%s_%sgame" % (a.out, "skin_" if a.out == a.body else "")   # accanto al corpo senza pelle
+    name = "%s_%s_%sgame" % (a.prefix, a.out, "skin_" if a.out == a.body else "")   # accanto al corpo senza pelle
     if name in bpy.data.objects:
         bpy.data.objects.remove(bpy.data.objects[name])
     game.name = game.data.name = name
     bpy.context.scene.collection.objects.link(game)
-    tex = save_png(rgb, "char_body_base_male_%s_skin" % a.out)
+    tex = save_png(rgb, "%s_%s_skin" % (a.prefix, a.out))
     surface = surface_images(a) if a.maps else None
     for name in ("char_skin", "char_underwear"):  # le mutande restano un materiale solo per split_body (bacino)
         mat = bpy.data.materials.new(name + "_" + a.out)
@@ -633,9 +638,9 @@ def finish(a, fitted, prox, rgb):
     iris = load_rgba(os.path.join(MH, "eyes", "materials", a.eyes + "_eye.png"))[:, :, :3]
     lum = iris @ np.array([0.299, 0.587, 0.114], np.float32)
     iris = lum[..., None] + (iris - lum[..., None]) * 0.45  # colori smorzati: il saturo è per i materiali speciali
-    if a.maps:  # sguardo meno vitreo: sclera non bianca, iride più scura e spenta
-        lum = iris @ np.array([0.299, 0.587, 0.114], np.float32)
-        iris = paint_gaze((lum[..., None] + (iris - lum[..., None]) * 0.4) * np.array([0.72, 0.70, 0.68], np.float32))
+    # sguardo meno vitreo: sclera non bianca, iride più scura e spenta
+    lum = iris @ np.array([0.299, 0.587, 0.114], np.float32)
+    iris = paint_gaze((lum[..., None] + (iris - lum[..., None]) * 0.4) * np.array([0.72, 0.70, 0.68], np.float32))
     node.image = save_png(iris, "char_eyes_%s" % a.out)
     mat.node_tree.links.new(node.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.25
@@ -651,14 +656,14 @@ def finish(a, fitted, prox, rgb):
     for key in ("brow", "lash"):
         bpy.data.objects.remove(prox[key][0])
     print("SKIN %s: %d triangoli con gli occhi" % (game.name, sum(len(p.vertices) - 2 for p in game.data.polygons)))
-    tex.filepath_raw = os.path.join(CHAR, "char_body_base_male_%s_skin.png" % a.out)
+    tex.filepath_raw = os.path.join(CHAR, "%s_%s_skin.png" % (a.prefix, a.out))
     tex.file_format = "PNG"
     tex.save()
-    out = os.path.join(OUT, "char_body_base_male_model_%s.glb" % a.out)
+    out = os.path.join(OUT, "%s_model_%s.glb" % (a.prefix, a.out))
     split_body = {"__name__": "split_body"}
     exec(open(os.path.join(PROJECT, "tools", "blender", "split_body.py"), encoding="utf-8").read(), split_body)
     split_body["export_split"](game, out)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(CHAR, "char_body_base_male_%s.blend" % a.out), copy=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(CHAR, "%s_%s.blend" % (a.prefix, a.out)), copy=True)
     print("BODY %s → %s" % (a.out, out))
 
 
@@ -669,8 +674,13 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=a.fit_only, copy=True)
         print("SKIN fit →", a.fit_only)
         return
-    game = bpy.data.objects["char_body_base_male_%s_game" % a.body]
+    game = bpy.data.objects["%s_%s_game" % (a.prefix, a.body)]
     rgb = skin_texture(a, fitted, game, prox)
+    if a.texture_only:
+        img = save_png(rgb, "pelle")
+        img.filepath_raw, img.file_format = a.texture_only, "PNG"
+        img.save()
+        return
     finish(a, fitted, prox, rgb)
 
 
