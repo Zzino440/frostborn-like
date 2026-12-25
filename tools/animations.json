@@ -224,6 +224,7 @@
 			"uscita": "res://assets/third_party/human_pack/strike_attack2h01.tres",
 			"arma": "res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb",
 			"sorgenti": ["combat/humanpack_attack2h01.glb"],
+			"sul_manico": true,
 			"dipende_dal_corpo": "misure",
 			"note": "catena di tre colpi (docs/combat.md): larga, da destra a sinistra. Tempi in data/actions/action_axe_war.tres"
 		},
@@ -243,7 +244,17 @@
 			"arma": "res://assets/items/weapons/spear/weapon_spear_base_model_v01.glb",
 			"sorgenti": ["combat/humanpack_attackpolearm02.glb"],
 			"dipende_dal_corpo": "misure",
-			"note": "catena di tre colpi (docs/combat.md): spazzata larga; la stessa clip e' il secondo colpo dell'ascia. Tempi in data/actions/action_spear_thrust.tres"
+			"note": "catena di tre colpi (docs/combat.md): spazzata larga (l'ascia ha la sua: catena_polearm02_ascia). Tempi in data/actions/action_spear_thrust.tres"
+		},
+		{
+			"nome": "catena_polearm02_ascia",
+			"script": "bake_attack_clip.gd",
+			"uscita": "res://assets/third_party/human_pack/strike_polearm02_axe.tres",
+			"arma": "res://assets/items/weapons/axe/weapon_axe_war_model_v01.glb",
+			"sorgenti": ["combat/humanpack_attackpolearm02.glb"],
+			"sul_manico": true,
+			"dipende_dal_corpo": "misure",
+			"note": "la stessa spazzata di catena_polearm02 con la sinistra chiusa sul manico delle armi a due mani: secondo colpo di data/actions/action_axe_war.tres"
 		},
 		{
 			"nome": "catena_polearm03",
@@ -280,6 +291,39 @@
 			"sorgenti": [],
 			"dipende_dal_corpo": "clip",
 			"note": "riscrive anche il profilo (carry_two_handed); con un corpo nuovo passa il suo profilo"
+		},
+		{
+			"nome": "arma_a_due_mani",
+			"script": "bake_carry_weapon.gd",
+			"profilo": "res://assets/characters/human/body/char_body_base_male_profile.tres",
+			"uscite": [
+				"res://assets/characters/human/body/char_body_base_male_weapon_idle.tres",
+				"res://assets/characters/human/body/char_body_base_male_weapon_walk.tres",
+				"res://assets/characters/human/body/char_body_base_male_weapon_run.tres"
+			],
+			"sorgenti": ["work/humanpack_object_grip_hands.glb"],
+			"dipende_dal_corpo": "clip",
+			"note": "fermo, camminata e corsa con un'arma a due mani davanti al corpo (posa e peso dell'arma in testa allo script), costruiti su quelli del profilo: da rifare dopo ogni cambio di fermo o passi. Riscrive anche il profilo (weapon_idle, weapon_walk, weapon_run)"
+		},
+		{
+			"nome": "capriola_due_mani",
+			"script": "bake_two_handed_gesture.gd",
+			"profilo": "res://assets/characters/human/body/char_body_base_male_profile.tres",
+			"gesto": "res://game/player/dodge_roll.tres",
+			"uscita": "res://game/player/dodge_roll_two_handed.tres",
+			"sorgenti": [],
+			"dipende_dal_corpo": "clip",
+			"note": "la capriola con un'arma a due mani, di traverso davanti al petto (ActionData.two_handed in data/actions/action_dodge.tres): stesso corpo e stessi tempi, cambiano le braccia. Dopo arma_a_due_mani: le mani stanno sul manico dove le mette quella"
+		},
+		{
+			"nome": "raccolta_due_mani",
+			"script": "bake_two_handed_gesture.gd",
+			"profilo": "res://assets/characters/human/body/char_body_base_male_profile.tres",
+			"gesto": "res://assets/third_party/human_pack/pickup_loot_left.tres",
+			"uscita": "res://assets/third_party/human_pack/pickup_loot_left_two_handed.tres",
+			"sorgenti": [],
+			"dipende_dal_corpo": "clip",
+			"note": "la raccolta con la sinistra appoggiandosi all'arma a due mani piantata accanto al piede destro (data/actions/action_pickup_left.tres)"
 		}
 	]
 }

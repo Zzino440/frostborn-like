@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/world/barrow/barrow_data.gd" id="1"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
-[ext_resource type="Resource" path="res://data/items/weapons/weapon_axe_war.tres" id="unique"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_hammer_smith.tres" id="unique"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/king_smith.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_gallery.tscn" id="5"]

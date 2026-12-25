@@ -1,0 +1,6 @@
+weapon_hammer smith v01: martello a due mani di Ketill il Fabbro, approvato il 2026-12-25
+origine: art/concept/items/weapons/hammer/weapon_hammer_smith_concept_v01.png
+script: tools/blender/make_hammer.py (12 lati, 1024), poi slim_model.py --tex 512; senza crediti
+risultato: 2.572 tris, 4 texture 512 (colore, ORM, normale, emissione), 0,24 MB, 0,60 x 0,33 x 1,69 m
+presa: Grip 0,30 m, Grip2 0,19 m, manico 5 cm
+versione alta (icona, solo in locale): art/blender/items/weapons/hammer/weapon_hammer_smith_model_v01_hires.glb = --sides 24 --px 2048, 6.996 tris

@@ -314,4 +314,4 @@ Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto 
 ## Da decidere con l'utente
 
 - Musica del tumulo (manca: serve un brano; per ora letto cupo, gocce e braci).
-- Oggetti unici dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`). Per ora il Cacciatore dà la spada d'acciaio e il Fabbro l'ascia da guerra; il Gelido e il Senza Nome aspettano le loro armi. Proposta (2026-12-24): ogni arma di re con un effetto solo suo, da fare insieme ai modelli.
+- Oggetti unici dei re: il posto nello scrigno e la garanzia entro cinque discese ci sono (`BarrowData.uniques`). Il Fabbro dà il **martello di Ketill** (2026-12-25, da provare con F5; prima l'ascia da guerra): il terzo colpo lascia braci a terra come le sue ([combat.md](combat.md) → «Schianti»). Per ora il Cacciatore dà la spada d'acciaio; il Gelido e il Senza Nome aspettano le loro armi. Proposta (2026-12-24): ogni arma di re con un effetto solo suo, da fare insieme ai modelli.

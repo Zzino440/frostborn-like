@@ -1,0 +1,4 @@
+seamless tileable material texture, flat surface seen straight from the front filling the whole image, old dark blackened forged iron plate, cool charcoal grey, fine brushed directional scratches, small hammer dents, scattered tiny chips showing brighter bare steel, a few small pits with faint brown rust, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, even flat diffuse lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no objects, no border, no text
+seed 6101 "prompt_id": "623c30d5-dcbf-43f2-9fd8-dc3602aa6e0c"
+Campioni di materiale del martello (klein4b_t2i, batch 2): iron cand 2, bronze cand 1, leather cand 1. Ritaglio del centro, ombreggiature larghe tolte. Li legge tools/blender/make_hammer.py.
+file: hammer_mat_iron_00002_.png

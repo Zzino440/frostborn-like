@@ -5,6 +5,9 @@ extends Resource
 ## gesto e i numeri stanno in un posto solo. Le misure valgono per il corpo su cui la clip è cotta (tools/animations.json).
 
 @export var clip: Animation
+## Lo stesso gesto per chi ha in mano un'arma a due mani: stesse gambe, busto e tempi, cambiano arma e braccia
+## (tools/godot/bake_two_handed_gesture.gd). Vuoto = va bene `clip`.
+@export var two_handed: Animation
 ## A che velocità si suona la clip (1 = com'è). Tutti i tempi qui sotto sono secondi della clip a velocità 1, come li stampano
 ## gli script che la cuociono; in gioco passano `speed` volte più in fretta (`seconds`).
 @export var speed := 1.0

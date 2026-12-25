@@ -1,0 +1,4 @@
+weapon_hammer smith, icona v01 (approvata il 2026-12-25)
+origine: art/blender/items/weapons/hammer/weapon_hammer_smith_model_v01_hires.glb
+script: tools/blender/render_icon.py, set fisso
+risultato: 256x256 PNG RGBA

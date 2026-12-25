@@ -84,7 +84,7 @@ const FULL_NOTICE := 3.0               ## secondi tra un avviso «Zaino pieno» 
 const FULL_BLOW := Vector2i(14, 26)    ## colpo pieno: uno ogni tanti alberi (o giacimenti) ancora intatti…
 const FULL_BLOW_GOLD := Vector2i(4, 8) ## …e con l'oro dell'impresa di quell'attrezzo
 const FULL_BLOW_FEATS := {ItemData.ToolFamily.AXE: &"feat_wood", ItemData.ToolFamily.PICKAXE: &"feat_ore"}
-const WEAPON_FEATS := {&"sword": &"feat_sword", &"seax": &"feat_sword", &"axe": &"feat_axe", &"spear": &"feat_spear"}   ## l'oro dimezza l'usura di quell'arma
+const WEAPON_FEATS := {&"sword": &"feat_sword", &"seax": &"feat_sword", &"axe": &"feat_axe", &"hammer": &"feat_axe", &"spear": &"feat_spear"}   ## l'oro dimezza l'usura di quell'arma
 const DODGE_HEAL := 4.0                ## vita resa da ogni colpo schivato, con l'oro delle schivate
 
 signal held_changed(item: ItemData)
@@ -869,9 +869,18 @@ func _landed(weapon: ItemData, hits: int, ahead: Vector3, foe: Health) -> void:
 	Haptics.tap(maxf(weight * 0.6, 0.7 if strong else 0.15))
 	if _blow.golden:
 		_show_gold(weapon, foe.get_parent() as Node3D if foe else null, ahead)
+		if weapon.attack.embers > 0.0 and not _move:
+			EmberPatch.light(self, (foe.get_parent() as Node3D).global_position if foe else global_position + ahead, _burn.bind(weapon))
 	if _move:
 		moves.spend(_move)
 	use_up(weapon)
+
+
+## Una bruciatura delle braci lasciate da `weapon`: chi ci cade l'ha abbattuto lei.
+func _burn(foe: Health, weapon: ItemData) -> void:
+	_striking = weapon
+	foe.damage(weapon.attack.embers * runes.weapon_factor(), global_position, self)
+	_striking = null
 
 
 ## Quello che si vede di un colpo forte: il terzo della catena scintille d'oro da chi lo prende, e con l'ascia la terra spaccata. Le

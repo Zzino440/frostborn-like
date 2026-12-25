@@ -44,7 +44,12 @@ extends Resource
 @export var hand_scale := 1.0
 
 @export_group("Due mani")
-## Come porta gli oggetti a due mani mentre si muove: in spalla con la destra (posa di spalla e braccio destro, sopra la
+## Fermo, camminata e corsa con un'arma a due mani: davanti al corpo, con le due mani sul manico, da dove partono e tornano i
+## colpi (tools/godot/bake_carry_weapon.gd). Stesse gambe e durate di quelle qui sopra. null = la porta come gli attrezzi.
+@export var weapon_idle: Animation
+@export var weapon_walk: Animation
+@export var weapon_run: Animation
+## Come porta gli attrezzi a due mani mentre si muove: in spalla con la destra (posa di spalla e braccio destro, sopra la
 ## locomozione). Non si disegna a mano: la cuoce tools/godot/bake_carry_two_handed.gd con l'IK, una volta per corpo.
 @export var carry_two_handed: Animation
 

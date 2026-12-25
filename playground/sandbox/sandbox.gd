@@ -156,4 +156,4 @@ func _select(index: int) -> void:
 	$PracticeTrunk/Shape.disabled = not axe
 	$PracticeRock.visible = not axe
 	$PracticeRock/Shape.disabled = axe
-	_model.hold(held_items[index].instantiate() if index >= 0 else null)
+	_model.hold(held_items[index].instantiate() if index >= 0 else null, AXE_WAR_SLASH if war_axe else null)

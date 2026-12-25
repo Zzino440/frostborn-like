@@ -16,6 +16,8 @@ extends CharacterModel
 const HELD_CLIPS := [&"idle", &"walk", &"run"]   ## qui le mani seguono le pose, non la clip
 
 var _second: Node3D                          ## quello che ha nella sinistra
+var _in_front := false                       ## la sua arma si porta davanti al corpo con tutte e due le mani (_carry_in_front)
+var _carrying := true                        ## sta suonando una di HELD_CLIPS
 
 
 func _ready() -> void:
@@ -29,6 +31,7 @@ func _ready() -> void:
 	if player_body and player_body.held and player_body.held.action:
 		weapon = player_body.held
 	equip(weapon)                            # serve _tree: prima di spegnerlo
+	_in_front = _heavy != null
 	if off_hand:
 		_second = off_hand.instantiate() as Node3D
 		hand_l.add_child(_second)
@@ -41,8 +44,11 @@ func _ready() -> void:
 	player.root_node = player.get_path_to(model)   # le tracce sono `%GeneralSkeleton:Osso`, unico dentro `model`
 	var library := AnimationLibrary.new()
 	for id: StringName in [&"idle", &"walk", &"run", &"hit", &"death"]:
-		library.add_animation(id, _held_clip(body.get(id), id in HELD_CLIPS))
+		var held := id in HELD_CLIPS
+		library.add_animation(id, _held_clip(body.get("weapon_" + id if held and _in_front else id), held))
 	player.add_animation_library(&"", library)
+	if _in_front:
+		player.current_animation_changed.connect(_on_clip)
 	var action := _blow()
 	if action:
 		var attack := AnimationLibrary.new()
@@ -76,13 +82,23 @@ func fit_clip(clip: Animation) -> Animation:
 	return _held_clip(clip, false)
 
 
+## Con l'arma portata davanti, entrando in un gesto o uscendone busto e braccia li raccorda HaftBlend, come nel PG.
+func _on_clip(clip: StringName) -> void:
+	var carrying := clip in HELD_CLIPS
+	if _heavy and not (carrying and _carrying):
+		_haft.catch_pose(HAFT_IN.y)
+	_carrying = carrying
+
+
 ## Copia della clip (Enemy ne cambia il loop) con sopra le pose delle mani: dita destre chiuse sull'arma, e nelle clip di
-## fermo e passo arma a due mani in spalla e braccio sinistro nella sua posa.
+## fermo e passo attrezzo a due mani in spalla e braccio sinistro nella sua posa.
 func _held_clip(source: Animation, moving: bool) -> Animation:
 	var clip := for_body(source).duplicate() as Animation
 	if weapon:
 		_lay_pose(clip, body.grip_hands, "Right")
-		if moving and body.carry_two_handed and _held.has_node(^"Grip2"):
+		if _in_front:
+			_rest_weapon(clip)
+		elif moving and body.carry_two_handed and _held.has_node(^"Grip2"):
 			_lay_pose(clip, body.carry_two_handed, "Right")
 	if moving and left_arm_pose:
 		_lay_pose(clip, left_arm_pose, "Left")
@@ -103,6 +119,21 @@ static func _lay_pose(clip: Animation, pose: Animation, side: String) -> void:
 		var track := clip.add_track(Animation.TYPE_ROTATION_3D)
 		clip.track_set_path(track, path)
 		clip.rotation_track_insert_key(track, 0.0, pose.track_get_key_value(t, 0))
+
+
+## I gesti non muovono l'osso dell'arma: qui lo si mette a riposo, con la destra su `Grip`. L'AnimationPlayer lo lascerebbe dove
+## l'ha messo il fermo, più su lungo il manico.
+func _rest_weapon(clip: Animation) -> void:
+	var path := NodePath("%GeneralSkeleton:" + body.hand_bone)
+	if clip.find_track(path, Animation.TYPE_POSITION_3D) >= 0:
+		return
+	var rest := skeleton.get_bone_rest(skeleton.find_bone(body.hand_bone))
+	var place := clip.add_track(Animation.TYPE_POSITION_3D)
+	clip.track_set_path(place, path)
+	clip.position_track_insert_key(place, 0.0, rest.origin / skeleton.motion_scale)
+	var turn := clip.add_track(Animation.TYPE_ROTATION_3D)
+	clip.track_set_path(turn, path)
+	clip.rotation_track_insert_key(turn, 0.0, rest.basis.get_rotation_quaternion())
 
 
 func _light_eyes() -> void:

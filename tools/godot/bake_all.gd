@@ -73,7 +73,7 @@ func _init() -> void:
 ## Argomenti di ogni script, nell'ordine in cui li legge.
 func _script_args(bake: Dictionary) -> Array:
 	match bake.script:
-		"bake_locomotion.gd", "bake_gait.gd", "bake_carry_two_handed.gd":
+		"bake_locomotion.gd", "bake_gait.gd", "bake_carry_two_handed.gd", "bake_carry_weapon.gd":
 			return [bake.profilo]
 		"bake_idle.gd":
 			return []
@@ -88,7 +88,9 @@ func _script_args(bake: Dictionary) -> Array:
 		"bake_clip.gd":
 			return [bake.uscita] + bake.sorgenti
 		"bake_attack_clip.gd":
-			return [bake.uscita, bake.arma] + bake.sorgenti
+			return [bake.uscita, bake.arma] + bake.sorgenti + (["sul_manico"] if bake.get("sul_manico", false) else [])
+		"bake_two_handed_gesture.gd":
+			return [bake.profilo, bake.gesto, bake.uscita]
 		"bake_shouts.gd":
 			return [bake.profilo] + bake.sorgenti + bake.uscite
 		"bake_pickup.gd":

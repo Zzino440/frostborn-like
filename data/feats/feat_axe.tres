@@ -7,9 +7,9 @@
 script = ExtResource("1")
 id = &"feat_axe"
 title = "Mano pesante"
-text = "Nemici abbattuti con l'ascia"
+text = "Nemici abbattuti con ascia o martello"
 icon = ExtResource("2")
 event = &"felled"
-targets = Array[StringName]([&"axe"])
+targets = Array[StringName]([&"axe", &"hammer"])
 goals = Array[int]([15, 60, 180])
-gives = "Le asce da guerra si consumano la metà"
+gives = "Asce da guerra e martello si consumano la metà"

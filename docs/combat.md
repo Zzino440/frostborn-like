@@ -11,6 +11,7 @@ Come si combatte, oltre alle basi di `gameplay.md` («Combattimento: basi», «B
 |---|---|---|
 | Colpo base | tre colpi diversi in fila, da soli tenendo premuto → «Catena di tre colpi» | fatto, da provare |
 | Lancia | a due mani **solo mentre colpisce**: affondo, colpo dall'alto, spazzata larga. Camminando si tiene come prima | fatta, da provare |
+| Armi a due mani | si portano **davanti al petto con due mani**, non più in spalla (2026-12-25): da lì partono e lì tornano tutti i gesti → [character.md](character.md) → «Armi a due mani davanti al corpo» | fatto, da provare |
 | **Giro** | gira su sé stesso e prende tutti quelli attorno → «Giro e Balzo» | fatto, da provare |
 | **Balzo** | salta addosso al bersaglio: lo stordisce e gli interrompe il colpo (i re no) | fatto, da provare |
 | Pulsanti | disposizione classica del genere, con Giro e Balzo in più → [ui.md](ui.md) → «Pulsanti dello scontro» | fatti, da provare |
@@ -58,7 +59,7 @@ Tempi misurati a 60 fotogrammi; «un colpo ogni» è la media della catena, senz
 |---|---|---|---|
 | Spada (`action_sword_slash`) | fendente, `Attack1H04` | dal basso, `Attack1H05` | affondo largo, `Attack1H03`, 140° |
 | Seax (`action_seax_slash`) | gli stessi della spada, a velocità 1,3 invece di 1,1 | | |
-| Ascia (`action_axe_war`) | larga, `Attack2H01`, 150° | diagonale, `AttackPolearm02` | schianto, `Attack2H02` |
+| Ascia e martello (`action_axe_war`) | larga, `Attack2H01`, 150° | diagonale, `AttackPolearm02` | schianto, `Attack2H02` |
 | Lancia (`action_spear_thrust`) | affondo, `AttackPolearm01` | dall'alto, `AttackPolearm03` | spazzata, `AttackPolearm02`, 160° |
 
 - **Tre gesti per arma, come dati.** `ItemData.action` è il primo colpo, `ActionData.then` quelli dopo. Ognuno ha clip, tempi, peso, fruscio e i numeri suoi: `power` (quanto fa rispetto al danno dell'arma), `arc_deg` e `more_reach` (ventaglio e portata, 0 = quelli dell'arma). `then` vuoto = si ripete il primo: attrezzi e armi senza catena vanno come prima. Dei nemici lo usa solo il Senza Nome, che copia l'arma del PG (il primo colpo); i capi con l'ascia hanno la clip nelle loro mosse, Bersi `action_axe_smash`.
@@ -215,6 +216,8 @@ Rifatti il 2026-12-22 (l'utente: scontro «legnoso e macchinoso»), da provare c
 - L'avviso a terra sfuma quasi tutto nei primi 0,05 s: sotto si deve vedere cosa ha fatto il colpo.
 - **Difetto corretto**: schegge e polvere partivano dal centro della mappa, perché la posizione arrivava dopo l'ingresso in scena e le particelle partono subito. **Regola**: un effetto si posiziona prima di `add_child`. Controllo in `test_enemies.gd` («schianti»).
 - Peso: un disegno solo per le crepe e uno per le punte, senza luci, ombre né `Decal`; al massimo sei crepe insieme. Gli shader si preparano nella schermata di caricamento.
+
+- **Braci di un'arma** (`EmberPatch`, 2026-12-25, da provare con F5): con `AttackData.embers` il terzo colpo della catena (non le mosse) accende la terra sotto il bersaglio, 1,7 m, tre bruciature in 2,4 s ai nemici che ci stanno sopra; il PG e i viandanti no. Fiamme senza cerchio: il cerchio vuol dire pericolo. Prova: `test_embers.gd` → `EMBERS ok`.
 
 ## Chi prende il colpo
 

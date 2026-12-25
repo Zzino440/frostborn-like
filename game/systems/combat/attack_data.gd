@@ -9,6 +9,7 @@ extends Resource
 @export var lunge := 0.7               ## passo massimo verso il bersaglio mentre il colpo parte (m)
 @export var stop_distance := 0.55      ## il passo si ferma a questa distanza dal bordo del bersaglio
 @export var hitstop := 0.05            ## fermo immagine all'impatto, secondi reali (0 = niente)
+@export var embers := 0.0                ## danno di ogni bruciatura delle braci che il terzo colpo lascia a terra (EmberPatch; 0 = niente)
 
 var _shapes: Dictionary[ActionData, AttackData] = {}
 

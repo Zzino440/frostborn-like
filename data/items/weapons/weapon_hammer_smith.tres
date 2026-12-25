@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/weapons/hammer/weapon_hammer_smith_icon_v01.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/hammer/weapon_hammer_smith_model_v01.glb" id="3"]
+[ext_resource type="Resource" path="res://data/actions/action_axe_war.tres" id="4"]
+[ext_resource type="Script" uid="uid://e1lmt35suuaq" path="res://game/systems/combat/attack_data.gd" id="5"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="mend"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("5")
+damage = 106.0
+stop_distance = 1.35
+reach = 2.1
+arc_deg = 120.0
+embers = 12.0
+
+[resource]
+script = ExtResource("1")
+id = &"weapon_hammer_smith"
+kind = 2
+display_name = "Martello di Ketill"
+description = "L'incudine si spezzò e il fuoco ci rimase dentro. Il terzo colpo di fila lascia braci a terra: chi ci sta sopra brucia."
+icon = ExtResource("2")
+rarity = 3
+power = 30
+found = "Scrigno di Ketill, nel Tumulo del Fabbro"
+held_scene = ExtResource("3")
+action = ExtResource("4")
+attack = SubResource("attack")
+durability = 1250
+mend_with = ExtResource("mend")
+mend_count = 10

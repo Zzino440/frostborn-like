@@ -1,0 +1,20 @@
+Martello epico a due mani di Ketill il Fabbro (approvato dall'utente il 2026-12-25). Unione al pixel di tre immagini (weapon_hammer_smith_concept_v01_merge.py): base E1, crepa di brace del ritocco v2, fasce di bronzo del ritocco v3.
+
+== base (klein4b_t2i, cand 1)
+An epic two-handed war maul of an undead nordic smith king, the massive hammer head is a broken anvil of blackened iron, split by deep jagged cracks glowing with dull orange embers from inside, held together by a cage of thick curved iron claws and tarnished bronze bands with knotwork riveted over it, two huge flared square striking faces with chipped edges, one on each side, a short thick jagged iron crown of broken spikes on top of the head. The shaft is a very long thin dark iron and black oak pole, very long slender proportions, the head takes only the top quarter of the total length, the shaft divided by several raised forged rings and knuckles, a dark leather wrapped grip in the lower part, ending in a small sculpted iron pommel with a short spike. Gothic grim dark fantasy weapon, ancient, cursed, brutal and heavy, layered overlapping metal plates with visible thickness, jagged aggressive silhouette, desaturated blackened iron with tarnished old bronze edges, deep grime in the recesses, worn bright edges, placed diagonally from the bottom left corner to the top right corner of the image, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no flames, no smoke, no sparks, no text, no snow, no ice, no gems, clean silhouette
+
+seed: 88341
+batch: 4
+workflow: klein4b_t2i
+prompt_id: 331bb010-b3fe-4dda-90d6-5149f23ff9e3
+file: comfy/output/331bb010_000.png
+
+== ritocco (klein4b_edit su E1)
+Keep exactly the same war hammer, the same shape, the same spikes, the same claws, the same shaft, the same pose, the same colors, the same lighting and the same plain light grey background. Change only these two details. First: the glowing crack in the middle of the iron block becomes longer and wider, a big jagged branching crack running across the whole front of the block between the two bronze bands, from the top edge down to the shaft socket, with dull glowing orange embers deep inside it, no flames, no smoke, no sparks. Second: the flat faces of the bronze bands riveted around the head are engraved with a large simple old nordic interlaced knotwork braid in raised relief, same tarnished bronze, same rivets.
+seed 4101 "prompt_id": "02b0fc3e-2505-460c-a2f8-e204dc6394e5"
+seed 4202 "prompt_id": "70386e02-530b-45dd-a254-3ae6809d684e"
+seed 4303 "prompt_id": "c65ac5ec-5f86-400e-bbaf-e3264f2f460d"
+seed 4404 "prompt_id": "c8eadef1-654e-4d27-bd04-a742ac0de23c"
+crepa: seed 4202; fasce: seed 4303
+file: comfy/output/70386e02_000.png
+file: comfy/output/c65ac5ec_000.png

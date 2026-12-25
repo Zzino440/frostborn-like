@@ -77,6 +77,8 @@ const TIERS := [
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)
 ## Danno al secondo di un'arma tenendo premuto, per grado (docs/balance.md → «Armi»): dalla lancia di legno, +30% a ogni grado,
 ## con qualunque arma. Chi è lento colpisce più forte, chi è largo ne prende di più: a parità di grado nessuna arma è uno sbaglio.
+## Armi che si trovano soltanto (lo scrigno di un re) → il loro grado, da 0.
+const UNIQUES := {&"weapon_hammer_smith": 3}
 const FIRST_WEAPON := &"weapon_spear_base"
 const WEAPON_STEP := 1.3
 const WEAPON_SPREAD := 0.07  ## scarto ammesso dalla scala
@@ -230,8 +232,9 @@ func _weapons() -> int:
 	print("  %-24s %5.0f" % [FIRST_WEAPON, wanted])
 	for tier in TIERS:
 		wanted *= WEAPON_STEP
-		for id in tier[1]:
-			var hurt := _hurt(_recipes[id].result)
+		var found: Array = UNIQUES.keys().filter(func(id: StringName) -> bool: return TIERS[UNIQUES[id]] == tier)
+		for id: StringName in tier[1] + found:
+			var hurt := _hurt(load("res://data/items/weapons/%s.tres" % id))
 			var ok := absf(hurt / wanted - 1.0) <= WEAPON_SPREAD
 			bad += 0 if ok else 1
 			print("  %-24s %5.0f  (scala %.0f) %s" % [id, hurt, wanted, "ok" if ok else "FUORI"])
@@ -239,7 +242,8 @@ func _weapons() -> int:
 
 
 func _hurt(weapon: ItemData) -> float:
-	return weapon.attack.damage * weapon.action.blows_per_second()
+	var chain: float = weapon.action.links().reduce(func(sum: float, step: ActionData) -> float: return sum + step.cycle(), 0.0)
+	return weapon.attack.damage * weapon.action.blows_per_second() + weapon.attack.embers * EmberPatch.TICKS / chain
 
 
 ## Cosa apre ogni livello: ricette e, dal 3 in su uno sì e uno no, una runa. Ritorna quanti livelli non aprono niente.
