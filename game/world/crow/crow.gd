@@ -8,6 +8,8 @@ extends Node3D
 
 enum State { CIRCLE, PERCHED, TAKEOFF }
 
+const GROUP := &"crows"
+
 const REST_V := 35.0                    ## gradi: il modello ha le ali alzate a «V» come nel concept
 
 @export var flee_dist := 5.0
@@ -46,7 +48,15 @@ var _player: Node3D
 @onready var _caw: AudioStreamPlayer3D = $Caw
 
 
+## Uno schianto o un urlo in `at`: i corvi posati entro `reach` metri si alzano, uno dopo l'altro.
+static func startle(at: Vector3, reach: float, from: Node) -> void:
+	for crow: Crow in from.get_tree().get_nodes_in_group(GROUP):
+		if crow.state == State.PERCHED and crow.global_position.distance_to(at) < reach:
+			crow.create_tween().tween_callback(crow._take_off.bind(at)).set_delay(randf_range(0.05, 0.45))
+
+
 func _ready() -> void:
+	add_to_group(GROUP)
 	_player = get_tree().get_first_node_in_group(&"player") as Node3D
 	for m: GeometryInstance3D in _fly.find_children("*", "GeometryInstance3D"):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # in volo l'ombra cadrebbe lontano, slegata
@@ -144,7 +154,7 @@ func _set_wing(elev: float, tip: float) -> void:
 
 func _perched_step(delta: float) -> void:
 	if _player and _flat(_player.global_position - global_position) < flee_dist:
-		_take_off()
+		_take_off(_player.global_position)
 		return
 	_idle_in -= delta
 	if _idle_in > 0.0:
@@ -166,8 +176,11 @@ func _perched_step(delta: float) -> void:
 			global_position = from.lerp(to, k) + Vector3.UP * sin(k * PI) * 0.12, 0.0, 1.0, 0.25)
 
 
-func _take_off() -> void:
-	var away := _flat_dir(global_position - _player.global_position)
+## Via da `danger`.
+func _take_off(danger: Vector3) -> void:
+	if state != State.PERCHED:
+		return
+	var away := _flat_dir(global_position - danger)
 	_vel = away * 3.0 + Vector3.UP * 3.5
 	rotation = Vector3(0.0, atan2(-away.x, -away.z), 0.0)
 	_set_state(State.TAKEOFF)

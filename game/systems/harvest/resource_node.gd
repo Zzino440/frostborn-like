@@ -39,6 +39,11 @@ var _spare := 0.0                      ## mezzi colpi avanzati da un attrezzo mi
 var _model_basis: Basis
 
 
+func _ready() -> void:
+	if scene_file_path.get_file() in SnowLay.LEAFY:
+		add_to_group(SnowLay.GROUP)
+
+
 ## Quanti colpi vale il gesto che sta arrivando con quell'attrezzo: uno, più mezzo per ogni livello oltre `tier`. Un pino da 4
 ## cade in 3 gesti col ferro e in 2 col rinforzato: stesso materiale, meno fatica (docs/balance.md → «Attrezzi»).
 func blows(with: ItemData) -> int:

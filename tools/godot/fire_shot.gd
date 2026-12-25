@@ -1,7 +1,7 @@
 ## Tutti i fuochi del gioco in fila sul prato vero, dalla camera di gioco e da vicino, per confrontarli (docs/world.md → «Il fuoco»).
 ## Non tocca il salvataggio. Serve la finestra (non --headless):
 ##   timeout 150 tools/godot/godot_bg.sh --path . --resolution 1608x720 --script tools/godot/fire_shot.gd -- --out=C:/cartella
-## In più: --atmosphere=overcast|sunset|night|snowfall|blizzard, --level=1–7 (focolare), --only=hearth,forge,cauldron,campfire,torch (o ashes, il bivacco spento),
+## In più: --atmosphere=overcast|sunset|night|rain|storm|snowfall|blizzard, --level=1–7 (focolare), --only=hearth,forge,cauldron,campfire,torch (o ashes, il bivacco spento),
 ## --near=3.2 (metri della camera da vicino), --frames=4 --every=5 (più fotogrammi di seguito). I file: <atmosfera>_fila.png, <atmosfera>_<fuoco>_<n>.png.
 extends SceneTree
 

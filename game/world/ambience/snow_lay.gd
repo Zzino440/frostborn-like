@@ -7,6 +7,7 @@ const REACH := 3.0              ## metri attorno a un oggetto
 const PILE := 0.45              ## quanto si alza contro un oggetto…
 const LEE := 0.5                ## …e in più sottovento
 const CANOPY := 3.0             ## raggio al riparo di una chioma
+const GROUP := &"leafy"         ## gli alberi con la chioma ancora in piedi
 const LEAFY: PackedStringArray = ["tree_pine.tscn", "tree_pine_old.tscn", "tree_oak.tscn"]   ## alberi con la chioma
 const BARE := 0.75              ## quanta ne manca lì sotto
 

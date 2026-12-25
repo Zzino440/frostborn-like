@@ -10,7 +10,7 @@ render_mode cull_disabled;
 void fragment() {
 	vec4 c = texture(albedo_tex, UV) * albedo;
 	ALBEDO = mix(c.rgb, snow_on(c.rgb, snow_up, c.g), COLOR.a * (1.0 - snow_shed));   // COLOR.a = quanta neve prende il punto (poca sulle bacche); 1 dove il modello non ha colore per vertice
-	ROUGHNESS = roughness_value;
+	ROUGHNESS = slick(roughness_value);
 	if (foot > 0.0) {
 		AO = mix(0.35, 1.0, smoothstep(0.0, foot, foot_h));
 		AO_LIGHT_AFFECT = 0.4;

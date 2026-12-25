@@ -52,7 +52,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = mix(COLOR.rgb, SNOW_COLOR, white);
+	ALBEDO = mix(COLOR.rgb * (1.0 - 0.32 * rain_amount), SNOW_COLOR, white);
 	ROUGHNESS = 1.0;
 	if (grows > 0.5 && !FRONT_FACING) NORMAL = -NORMAL;   // cull_disabled la gira sulle facce viste da dietro
 }

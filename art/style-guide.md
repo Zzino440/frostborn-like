@@ -33,7 +33,9 @@ Regole per tenerla coerente in ogni luogo (2026-12-22):
 - **Quello che cresce prende il colore del suolo** (2026-12-23): erba, erica, sassi e rametti in volume nascono dalla texture che hanno sotto, a macchie e più fitti contro rocce e tronchi; mai sopra ciò che si raccoglie (`GroundCover`).
 - **Una sagoma da ricordare per ogni terra** (2026-12-23): un luogo solo, grande, che si riconosce dall'alto e in controluce (colosso, ossa, vecchio pino, nave, campo, cerchio di pietre).
 - **Niente sangue**: i non morti si sgretolano in polvere e lasciano ossa, bestie e uomini restano dove cadono.
-- **Atmosfere dalla stessa tavolozza**: coperto, tramonto, notte (blu e leggibile, mai nera), nevicata, bufera. Eventi futuri: un solo colore fuori tavolozza (aurora verde, luna rossa) e qualche momento di respiro (alba limpida, radura al sole).
+- **Il fuoco azzurro è dei morti** (2026-12-25): ghiaccio, stretto, solo al buio e solo sopra un tesoro. Freddo di colore perché non scalda: un fuoco caldo resta sempre un posto sicuro.
+- **L'acqua è scura** (2026-12-25): le pozze hanno il bordo netto e riflettono un cielo spento; chiare sembrano neve o brina.
+- **Atmosfere dalla stessa tavolozza**: coperto, pioggia, temporale, tramonto, notte (blu e leggibile, mai nera), nevicata, bufera. Eventi futuri: un solo colore fuori tavolozza (aurora verde, luna rossa) e qualche momento di respiro (alba limpida, radura al sole).
 
 ## Prompt — blocchi fissi
 

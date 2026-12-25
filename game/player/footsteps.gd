@@ -102,6 +102,14 @@ func _leave_print(ankle: Vector3, toes: Vector3) -> void:
 	GroundMarks.leave(GroundMarks.Kind.BOOT, sole, yaw)
 	if in_snow:
 		Flurry.kick(sole, yaw)
+	elif _raining():
+		Flurry.puff(sole + Vector3.UP * 0.03, 6, {color = Flurry.WATER, speed = 0.9, lift = 1.2, size = 0.11, life = 0.3, fall = 9.0, drag = 0.2,
+				spread = 0.08, bits = 1.0})
+
+
+func _raining() -> bool:
+	var sky := get_tree().get_first_node_in_group(&"ambience")
+	return sky != null and sky.get_node(^"Wind").rainfall > 0.3
 
 
 ## Nella neve alta gli stivali spariscono sotto il manto: si abbassa il modello, il terreno copre il resto.

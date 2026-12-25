@@ -371,6 +371,15 @@ Tutto il nuovo acceso / tutto spento, stessa scena, qualità Media, 1608×720, m
 - **Quanto aiuta: non dimostrato.** I cambi di volume sono molti meno (misurato nella prova), ma nel gioco accelerato, con pause provocate di 8 ms, le cadute non sono calate: 2 su 40 prima, 4 su 40 dopo; numeri troppo piccoli per dire altro. A velocità vera col codice di prima: 0 su 12 partite da 12 s, con 2.197 pause provocate da 40 ms. Il difetto resta nel motore: da qui si riducono le occasioni, non si toglie.
 - Prova: `test_sound_keeper.gd` (il comportamento dei suoni, non il crash).
 
+## Pioggia (2026-12-25, su PC, **da misurare sul telefono**)
+
+Bosco di pini, 3216×1440, tre punti, due giri, tempi di GPU: coperto 0,79–0,88 ms, **pioggia 0,85–0,92 (+7%)**, temporale 0,75–0,82 (niente ombre del sole), bufera 0,69–0,76. CPU uguale.
+
+- Gocce e schizzi: due draw call, 1.360 mesh da pochi triangoli mosse nei vertici, niente simulazione. Seguono la camera.
+- Pozze e riflessi: nello shader del terreno, dalle mappe che legge già; con `rain_amount` a 0 si saltano.
+- Lampo: cambia solo luce ambiente, nebbia e tinta dell'aria; niente luce nuova né ombre.
+- Se sul telefono pesa: prima le pozze (sono a tutto schermo), poi il numero di gocce (`Rain.DROPS`).
+
 ## Caricare le mappe ai passaggi
 
 (2026-12-24, scelta dell'utente: caricamenti fra una zona e l'altra, primo caricamento leggero; PC, in finestra. Cosa si vede: `docs/world.md` → «Caricamenti ai passaggi»)

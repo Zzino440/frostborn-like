@@ -8,7 +8,8 @@ const CELL := 0.375                       ## m fra due quote
 const MISTY: Array[StringName] = [&"place_dark_wood", &"place_dead_forest"]   ## qui un velo ristagna sempre
 const VEIL := 0.45                        ## quanta nebbia, dove ristagna (1 = quella di una terra chiusa)
 const LIFT_SECONDS := 2.8
-const FLAKES := 60                        ## fiocchi sopra una terra in bufera
+const FLAKES := 60                        ## fiocchi sopra una terra in bufera…
+const DROPS := 320                        ## …e gocce sotto un temporale
 const CROWS := 3                          ## corvi sopra una terra dove hanno chiesto qualcosa
 
 @export var heights: Image
@@ -44,22 +45,24 @@ func stand(places: Array) -> void:
 
 
 ## Il tempo di oggi sopra le terre: chiuse nella nebbia finché non cade il re che le tiene (la mappa la alza con `lift_mist` la prima
-## volta che le mostra), fiocchi dove adesso nevica.
+## volta che le mostra), fiocchi dove adesso nevica e gocce dove piove.
 func show_today(places: Array) -> void:
-	var flakes := PackedVector3Array()
+	var falling := PackedVector4Array()       # dove, e 1 se è una goccia
 	for p: WorldPlace in places:
 		if p.place.kind == PlaceData.Kind.BARROW or p.place.kind == PlaceData.Kind.BASE:
 			continue
 		var seen := p.place.kings_needed == 0 or (Progress.is_open(p.place) and Progress.firsts.has("shown:" + p.place.id))
 		if not seen or p.place.id in MISTY:
 			_lay_mist(p, VEIL if seen else 1.0)
-		for i in roundi(Seasons.atmosphere_at(p.place).snowfall * FLAKES):
-			flakes.append(p.position + Vector3(randf_range(-6.0, 4.0), 0.0, randf_range(-4.5, 4.5)))
-	if flakes:
+		var sky := Seasons.atmosphere_at(p.place)
+		for i in roundi(sky.snowfall * FLAKES + sky.rainfall * DROPS):
+			var at := p.position + Vector3(randf_range(-6.0, 4.0), 0.0, randf_range(-4.5, 4.5))
+			falling.append(Vector4(at.x, at.y, at.z, float(sky.rainfall > 0.0)))
+	if falling:
 		var tilt := Basis(Vector3.RIGHT, deg_to_rad(-52.0))   # di faccia alla camera, che non gira mai
-		_scatter(flake, null, flakes.size(), func(all: MultiMesh, i: int) -> void:
-			all.set_instance_transform(i, Transform3D(tilt.scaled(Vector3.ONE * randf_range(0.7, 1.3)), flakes[i]))
-			all.set_instance_custom_data(i, Color(randf(), randf(), 0, 0)))
+		_scatter(flake, null, falling.size(), func(all: MultiMesh, i: int) -> void:
+			all.set_instance_transform(i, Transform3D(tilt.scaled(Vector3.ONE * randf_range(0.7, 1.3)), Vector3(falling[i].x, falling[i].y, falling[i].z)))
+			all.set_instance_custom_data(i, Color(randf(), randf(), falling[i].w, 0)))
 
 
 ## La nebbia si alza da una terra appena aperta.

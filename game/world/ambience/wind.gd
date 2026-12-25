@@ -24,6 +24,10 @@ extends Node
 
 const GROUND_SPAN := 96                ## m di lato della mappa delle altezze, un punto al metro (SPAN in veil.gdshader)
 const SNOW_VEIL := Color(0.88, 0.92, 0.97, 0.75)   ## folate della bufera; alfa anche di quelle di polvere
+const SHAKES := Vector2(0.45, 0.25)    ## raffica da cui gli alberi si scrollano (SnowShed.sway), e sotto cui è passata
+const SHAKEN := 6                      ## quanti, i più vicini a dove guarda la camera…
+const SIGHT := 12.0                    ## …entro tanti metri
+const FRONT := 10.0                    ## m/s con cui la raffica attraversa la vista
 
 var air_boost := 1.0     # quanto soffia di più con l'atmosfera di adesso (Ambience)
 var snowfall := 0.0:     # fiocchi che cadono, 0..1 (Ambience)
@@ -32,9 +36,19 @@ var snowfall := 0.0:     # fiocchi che cadono, 0..1 (Ambience)
 			return
 		snowfall = value
 		_snow.visible = value > 0.01
-		if _air:
-			_air.visible = value < 0.3   # sotto la neve niente aghi né foglie
 		_storm = smoothstep(0.55, 1.0, value)
+		_settle_air()
+var rainfall := 0.0:     # pioggia, 0..1 (Ambience)
+	set(value):
+		if value == rainfall:
+			return
+		rainfall = value
+		if value > 0.0 and not _rain:
+			_rain = Rain.new()
+			_rain.read_ground(_heights)
+			_particles.add_child(_rain)
+		_rain.visible = value > 0.01
+		_settle_air()
 var mist := 0.0:         # banchi di nebbia bassa, 0..1 (Ambience)
 	set(value):
 		mist = value
@@ -44,8 +58,11 @@ var mist_level := 0.0    # quota a cui galleggiano
 var gust := 0.3          # raffica lisciata, 0..1; si arriva con una che cala, così la polvere si prepara sotto il caricamento
 var _storm := 0.0        # bufera vera, 0..1: fiocchi veloci e folate
 var _test_gust := 0.0    # raffica di prova del tasto V
+var _blowing := false    # la raffica di adesso ha già scrollato gli alberi
 var _bus := -1
 var _time := 0.0
+var _rain: Rain          # solo dove piove
+var _heights: Texture2D  # altezze del terreno (read_ground)
 
 @onready var _particles: Node3D = $WindParticles
 @onready var _air: Node3D = airborne.instantiate() if airborne else null
@@ -63,6 +80,12 @@ func _ready() -> void:
 		_particles.add_child(_air)
 
 
+## Sotto la neve e la pioggia niente aghi né foglie in giro.
+func _settle_air() -> void:
+	if _air:
+		_air.visible = maxf(snowfall, rainfall) < 0.3
+
+
 ## Altezze del terreno per l'aria, una volta per mappa: i banchi di nebbia svaniscono a riva, le folate seguono il suolo, foglie e
 ## aghi ci si posano. `edge` = dove comincia e dove è piena la nebbia ai bordi: i banchi svaniscono anche lì.
 func read_ground(data: Terrain3DData, edge: Vector2) -> void:
@@ -71,12 +94,14 @@ func read_ground(data: Terrain3DData, edge: Vector2) -> void:
 		for x in GROUND_SPAN:
 			var h := data.get_height(Vector3(x + 0.5 - GROUND_SPAN * 0.5, 0.0, z + 0.5 - GROUND_SPAN * 0.5))
 			image.set_pixel(x, z, Color(0.0 if is_nan(h) else h, 0.0, 0.0))
-	var heights := ImageTexture.create_from_image(image)
+	_heights = ImageTexture.create_from_image(image)
+	if _rain:
+		_rain.read_ground(_heights)
 	for look: ShaderMaterial in [_mist_look, _veils_look]:
-		look.set_shader_parameter(&"ground", heights)
+		look.set_shader_parameter(&"ground", _heights)
 		look.set_shader_parameter(&"edge", edge)
 	for flying in _air.get_children() if _air else []:
-		((flying as GPUParticles3D).process_material as ShaderMaterial).set_shader_parameter(&"ground", heights)
+		((flying as GPUParticles3D).process_material as ShaderMaterial).set_shader_parameter(&"ground", _heights)
 
 
 func _process(delta: float) -> void:
@@ -91,10 +116,23 @@ func _process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"wind_dir", dir)
 	RenderingServer.global_shader_parameter_set(&"wind_strength", strength)
 	RenderingServer.global_shader_parameter_set(&"wind_gust", gust)
-	_update_particles(Vector3(dir.x, 0.0, dir.y), clampf(strength + gust, 0.0, 1.0))
+	_update_particles(Vector3(dir.x, 0.0, dir.y), clampf(strength + gust, 0.0, 1.0), delta)
+	if gust > SHAKES.x and not _blowing:
+		_shake_trees(Vector3(dir.x, 0.0, dir.y))
+	_blowing = gust > (SHAKES.y if _blowing else SHAKES.x)
 
 
-func _update_particles(dir: Vector3, force: float) -> void:
+## La raffica passa sugli alberi che si vedono, uno dopo l'altro nel verso del vento.
+func _shake_trees(dir: Vector3) -> void:
+	var focus := _particles.global_position
+	var near := get_tree().get_nodes_in_group(SnowLay.GROUP).filter(func(tree: Node3D) -> bool: return tree.global_position.distance_to(focus) < SIGHT)
+	near.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(focus) < b.global_position.distance_squared_to(focus))
+	for tree: Node3D in near.slice(0, SHAKEN):
+		var wait := (dir.dot(tree.global_position - focus) + SIGHT) / FRONT
+		tree.create_tween().tween_callback(SnowShed.sway.bind(tree, dir, rainfall > 0.3)).set_delay(wait)
+
+
+func _update_particles(dir: Vector3, force: float, delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera:   # sul terreno davanti alla camera, dove guarda
 		var fwd := -camera.global_basis.z
@@ -110,6 +148,8 @@ func _update_particles(dir: Vector3, force: float) -> void:
 		fall.initial_velocity_max = slant.length() * 1.2
 		_snow.position = Vector3(0.0, 6.5, 0.0) - Vector3(slant.x, 0.0, slant.z) * 1.3   # nascono sopravento: di traverso, ne arrivano ovunque
 		_snow_look.set_shader_parameter(&"rush", slant * lerpf(0.0, 0.028, _storm))
+	if rainfall > 0.0:
+		_rain.fall(_particles.global_position, rainfall, dir, force, delta)
 	if _mist.visible:
 		_mist.global_position.y = mist_level
 		(_mist.process_material as ParticleProcessMaterial).direction = dir

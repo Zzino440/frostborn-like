@@ -302,6 +302,31 @@ uniform float edge_wobble = 4.0;                                // metri di spos
 uniform float snow_relief : hint_range(0., 1.) = 0.3;           // pendenza delle dune nella luce
 group_uniforms;
 
+// Pioggia (docs/world.md → «Pioggia»): il suolo si scurisce e nelle conche si ferma l'acqua, che riflette il cielo e trema a ogni goccia.
+group_uniforms rain;
+global uniform vec3 air_tint;
+uniform float puddle_period = 8.0;                              // metri di ripetizione delle buche piccole, dentro le conche larghe
+uniform float puddles : hint_range(0., 1.) = 0.3;               // quanta terra piana finisce sott'acqua a pioggia piena
+const float SKY_HEIGHT = 16.0;                                  // metri a cui stanno le nuvole riflesse: più in alto, più scorrono con la camera
+const float CROWN_HEIGHT = 4.0;                                 // …e le chiome, che nell'acqua si vedono scure
+
+// Cerchi delle gocce sull'acqua: la pendenza in `at`. Una goccia per cella, ogni volta in un punto un po' diverso.
+vec2 drop_rings(vec2 at) {
+	vec2 cell = floor(at);
+	vec3 dice = fract(vec3(cell.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	dice += dot(dice, dice.yzx + 33.33);
+	dice = fract((dice.xxy + dice.yzz) * dice.zyx);
+	float t = TIME * (1.1 + 0.6 * dice.z) + dice.z * 9.0;
+	float lap = floor(t);
+	t -= lap;
+	vec2 from = at - cell - 0.5 - (fract(dice.xy + lap * vec2(0.618, 0.414)) - 0.5) * 0.45;
+	float d = length(from);
+	float front = t * 0.55;
+	float wave = sin((d - front) * 42.0) * smoothstep(front + 0.03, front - 0.02, d) * smoothstep(front - 0.24, front - 0.04, d);
+	return from / max(d, 0.01) * wave * (1.0 - t) * (1.0 - t);
+}
+group_uniforms;
+
 // Segni nella neve (game/world/marks/ground_marks.gd): riquadri di 4 m attorno al PG, uno strato ciascuno. R altezza (0,5 = intatta,
 // 0 = schiacciata al suolo, 1 = sollevata), G e B pendenza lungo x e z, A neve caduta fino ad allora (la nuova li riempie).
 group_uniforms marks;
@@ -421,6 +446,33 @@ void fragment() {
 		float cloud = texture(cloud_map, (v_vertex.xz - cloud_offset) / cloud_period).r;
 		ALBEDO = mix(ALBEDO, cloud_color, cloud * cloud_strength);
 	}
+	if (rain_amount > 0.0) {
+		float h = total > 0.0 ? albedo_height.a * inv_total : 0.5;
+		float hollow = textureLod(drift_map, v_vertex.xz / puddle_period + 0.31, 0.0).r;
+		float level = drift.r * 0.5 + hollow * 0.5 + h * 0.12 + (1.0 - v_normal.y) * 5.0;   // il bordo lo mordono sassi ed erba
+		float under = puddles * mix(0.75, 1.0, rain_amount) + 0.06 - level;
+		float pool = smoothstep(0.0, 0.012, under);
+		float deep = smoothstep(0.0, 0.1, under);                        // a riva si vede ancora il fondo
+		float mud = smoothstep(-0.07, 0.0, under);                       // attorno la terra è zuppa
+		vec3 to_eye = normalize(v_camera_pos - v_vertex);
+		vec2 ring = pool > 0.0 ? (drop_rings(v_vertex.xz * 2.3) + drop_rings(v_vertex.xz * 1.6 + 7.7)) * pool : vec2(0.0);
+		// il cielo che si vede nell'acqua: nuvole che scorrono col vento e, muovendosi, con la camera
+		vec2 away = -to_eye.xz / max(to_eye.y, 0.25);
+		vec2 up_there = v_vertex.xz + away * SKY_HEIGHT + ring * 5.0 + wind_dir * TIME * 0.6;
+		float cloud = textureLod(drift_map, up_there / 30.0, 1.5).r;
+		vec3 sky = mix(vec3(0.014, 0.019, 0.026), vec3(0.102, 0.122, 0.148), smoothstep(0.1, 0.95, cloud)) * air_tint;
+		if (pool > 0.0) {
+			// gli alberi: dove il raggio riflesso passa per una chioma (alfa del color map sotto 0,5, SnowLay)
+			vec2 there = v_vertex.xz + away * CROWN_HEIGHT + ring * 1.2;
+			vec3 at = get_index_uv(there * _vertex_density * _region_texel_size + 0.5 * _region_texel_size);
+			float crown = at.z > -1.0 ? smoothstep(0.47, 0.3, textureLod(_color_maps, at, 0.0).a) : 0.0;
+			sky = mix(sky, vec3(0.006, 0.01, 0.009), crown * 0.85);
+		}
+		sky *= 1.0 + dot(ring, vec2(0.5, -0.9)) * 1.6;
+		float graze = 1.0 - to_eye.y;
+		ALBEDO *= mix(1.0, mix(mix(0.76, 0.55, mud), 0.32, deep), rain_amount);
+		EMISSION = sky * pool * mix(0.4, 0.85, deep) * (0.75 + 1.2 * graze * graze) * smoothstep(0.0, 0.5, rain_amount);
+	}
 	if (snow_amount > 0.0) {
 		// Due strati: una spolverata che si ferma nelle parti basse (fra i fili d'erba e i sassi) e, dove si accumula,
 		// il manto che copre tutto. Il suolo sotto la spolverata è bagnato, più scuro.
@@ -433,6 +485,7 @@ void fragment() {
 			// nel fondo di un'orma arriva meno cielo: più scura e più blu; il bordo sollevato ne prende di più
 			vec3 shade = mix(vec3(1.0), vec3(0.42, 0.51, 0.66), clamp(-mark.x, 0.0, 1.0)) * (1.0 + 0.2 * max(mark.x, 0.0));
 			ALBEDO = mix(ALBEDO, SNOW_COLOR * mix(vec3(1.0), grain * 2.0, 0.8) * shade, k);
+			EMISSION *= 1.0 - k;
 			vec2 slope = ((drift.gb * 2.0 - 1.0) * snow_relief + mark.yz * marks_relief) * k;
 			NORMAL = normalize((VIEW_MATRIX * vec4(normalize(v_normal - vec3(slope.x, 0.0, slope.y)), 0.0)).xyz);
 		}

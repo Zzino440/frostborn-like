@@ -11,7 +11,9 @@ const FIRE_REACH := 3.5
 const MOVING := 0.7                    ## in corsa ne resta addosso al massimo tanta
 const WADE := 3.5                      ## secondi di cammino nella neve per averne fino al ginocchio
 const LEGS_DRY := 14.0
-const WASH := 20.0                     ## secondi a casa per ripulirsi
+const WASH := 20.0                     ## secondi a casa per ripulirsi, o sotto la pioggia
+const SOAK := 14.0                     ## secondi di pioggia piena per essere fradici…
+const DRY := 45.0                      ## …e per asciugarsi all'aria (accanto al fuoco come la neve)
 const BLOW_DIRT := 0.035               ## sporco per ogni nemico colpito
 const HURT_DIRT := 0.09                ## …per ogni colpo preso
 const ROLL_DIRT := 0.08                ## …per ogni capriola sulla terra (nella neve ci si imbianca)
@@ -28,6 +30,7 @@ static var _layers := {}               ## materiale → la sua passata
 var snow := 0.0
 var legs := 0.0
 var dirt := 0.0
+var wet := 0.0
 var _in := 0.0
 
 @onready var _body := owner as CharacterBody3D
@@ -52,6 +55,7 @@ func _process(delta: float) -> void:
 	var speed := Vector2(_body.velocity.x, _body.velocity.z).length()
 	var sky := get_tree().get_first_node_in_group(&"ambience")
 	var falling: float = sky.get_node(^"Wind").snowfall if sky else 0.0
+	var raining: float = sky.get_node(^"Wind").rainfall if sky else 0.0
 	if _by_fire():
 		snow = move_toward(snow, 0.0, TICK / FIRE_MELT)
 		legs = move_toward(legs, 0.0, TICK / FIRE_MELT)
@@ -63,9 +67,10 @@ func _process(delta: float) -> void:
 		legs = move_toward(legs, 1.0, TICK / WADE)
 	elif not _steps.in_snow:
 		legs = move_toward(legs, 0.0, TICK / LEGS_DRY)
-	if get_tree().get_first_node_in_group(HOME_FIRE):
+	wet = move_toward(wet, 1.0, TICK * raining / SOAK) if raining > 0.05 else move_toward(wet, 0.0, TICK / (FIRE_MELT if _by_fire() else DRY))
+	if raining > 0.05 or get_tree().get_first_node_in_group(HOME_FIRE):
 		dirt = move_toward(dirt, 0.0, TICK / WASH)
-	RenderingServer.global_shader_parameter_set(&"worn", Vector4(snow, legs, dirt, 0.0))
+	RenderingServer.global_shader_parameter_set(&"worn", Vector4(snow, legs, dirt, wet))
 
 
 ## Un colpo preso o una capriola: ci si sporca, e la neve che si aveva addosso vola via (`share` quanta).

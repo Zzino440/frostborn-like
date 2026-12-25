@@ -112,6 +112,10 @@ trod_map={
 "type": "sampler2D",
 "value": ""
 }
+rain_amount={
+"type": "float",
+"value": 0.0
+}
 worn={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

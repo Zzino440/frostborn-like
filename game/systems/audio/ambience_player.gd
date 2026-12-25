@@ -8,6 +8,10 @@ extends Node
 
 const GROUP := &"ambience_player"
 const Keeper := preload("res://game/systems/audio/sound_keeper.gd")
+## La pioggia, uguale in ogni terra: parte solo dove piove (`set_rain`). Volume a pioggia piena, e quanti dB in meno se è appena.
+const RAIN := "res://assets/third_party/darkworld/rain/amb_rain_loop.ogg"
+const RAIN_DB := Vector2(-1.0, 16.0)
+const SHELTER := 0.8                   ## da tanta pioggia in su gli uccelli stanno al riparo; con meno cantano più di rado
 
 @export_group("Letto")
 @export var bed: AudioStream
@@ -46,6 +50,9 @@ var _bird_bag: Array[int] = []
 var _calls_from := 0                   ## tick di fisica da cui un nemico può di nuovo farsi sentire
 var _quiet := false
 var _bed_tween: Tween
+var _rain: AudioStreamPlayer
+var _rain_tween: Tween
+var _raining := 0.0
 
 
 func _ready() -> void:
@@ -103,6 +110,29 @@ func set_silenced(on: bool, time := 2.0) -> void:
 		_drift(time)
 
 
+## Quanto piove, 0–1 (Ambience, anche a metà di una dissolvenza).
+func set_rain(amount: float) -> void:
+	if amount == _raining:
+		return
+	_raining = amount
+	if not _rain:
+		_rain = AudioStreamPlayer.new()
+		_rain.bus = &"Ambience"
+		_rain.stream = load(RAIN)
+		(_rain.stream as AudioStreamOggVorbis).loop = true
+		_rain.volume_db = -50.0
+		add_child(_rain)
+	if not _rain.playing:
+		_rain.play(randf() * _rain.stream.get_length())
+	if _rain_tween:
+		_rain_tween.kill()
+	var target := RAIN_DB.x - RAIN_DB.y * (1.0 - amount) if amount > 0.0 else -50.0
+	_rain_tween = create_tween()
+	_rain_tween.tween_method(Keeper.slide.bind(_rain, target), _rain.volume_db, target, 2.0)
+	if amount <= 0.0:
+		_rain_tween.tween_callback(_rain.stop)
+
+
 ## Una raffica adesso (entrando nella nebbia ai bordi), se non ne sta già passando una.
 func blow() -> void:
 	if _gust and not _gust.playing:
@@ -118,6 +148,9 @@ func _play_gust() -> void:
 
 
 func _play_bird() -> void:
+	if _raining > SHELTER:
+		_bird_timer.start(bird_pause.y)
+		return
 	var same_bird := _last_bird >= 0 and randf() < bird_repeat_chance
 	var camera := get_viewport().get_camera_3d()
 	if camera and not same_bird:
@@ -129,7 +162,7 @@ func _play_bird() -> void:
 	_bird.pitch_scale = randf_range(0.94, 1.07)
 	_bird.play()
 	var pause := randf_range(0.5, 1.5) if same_bird else randf_range(bird_pause.x, bird_pause.y)
-	_bird_timer.start(_bird.stream.get_length() + pause)
+	_bird_timer.start(_bird.stream.get_length() + pause * (1.0 + 2.0 * _raining))
 
 
 ## Gli uccelli tacciono, fino alla prossima mappa: c'è qualcosa in giro (Hunt).

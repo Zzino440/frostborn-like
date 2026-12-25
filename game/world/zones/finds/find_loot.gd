@@ -6,7 +6,7 @@ extends "res://game/world/ruins/ruin_chest.gd"
 @export var items: Array[ItemData] = []
 @export var counts: Array[Vector2i] = []
 @export var odds := PackedFloat32Array()
-@export var bird: PackedScene          ## corvo che ci gira sopra e grida: si nota da lontano (null = niente)
+@export var bird: PackedScene          ## corvo che ci gira sopra e grida: si nota da lontano, e di notte ci arde un fuoco azzurro (null = niente)
 
 
 func _ready() -> void:
@@ -24,3 +24,6 @@ func _ready() -> void:
 		crow.caw_pause = Vector2(3.0, 6.0)
 		add_child(crow)
 		crow.circle(global_position)
+		var flame := GraveFire.new()
+		flame.position.y = 0.3
+		add_child(flame)

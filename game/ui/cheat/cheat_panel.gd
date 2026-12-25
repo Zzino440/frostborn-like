@@ -8,7 +8,7 @@ extends Control
 
 const ITEMS_DIR := "res://data/items/"
 const RESOURCES_DIR := "res://data/items/resources/"
-const ATMOSPHERES := [["overcast", "Coperto"], ["sunset", "Tramonto"], ["night", "Notte"], ["snowfall", "Nevicata"], ["blizzard", "Bufera"]]
+const ATMOSPHERES := [["overcast", "Coperto"], ["sunset", "Tramonto"], ["night", "Notte"], ["rain", "Pioggia"], ["storm", "Temporale"], ["snowfall", "Nevicata"], ["blizzard", "Bufera"]]
 const WOLF_SCENE := preload("res://game/world/enemies/wolf.tscn")
 ## «Corredo di prova»: attrezzi e armi per provare senza rifare la partita da capo.
 const KIT: Dictionary[ItemData, int] = {
@@ -91,8 +91,7 @@ func _graphics_tab() -> Control:
 	var note := Label.new()
 	note.text = "Accesi = come la qualità scelta. Spegnere vale fino all'uscita, non si salva."
 	box.add_child(note)
-	var skies := HBoxContainer.new()
-	skies.add_theme_constant_override(&"separation", 8)
+	var skies := HFlowContainer.new()
 	box.add_child(skies)
 	for sky: Array in ATMOSPHERES:   # sfuma in 4 s, come faranno il ciclo del giorno e il tempo
 		skies.add_child(_button(sky[1], func() -> void:

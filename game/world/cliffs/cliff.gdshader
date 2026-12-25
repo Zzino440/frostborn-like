@@ -35,13 +35,14 @@ void fragment() {
 	vec3 c = rock.rgb * tint * mix(0.5, 1.2, rock.a) * mix(0.72, 1.22, smoothstep(0.35, 0.65, layers));
 	c *= mix(0.45, 1.0, smoothstep(0.0, 1.6, rise));
 	c *= mix(0.35, 1.0, COLOR.r);      // pieghe scure delle statue; le rupi non hanno colori ai vertici = 1
+	c *= 1.0 - 0.32 * rain_amount;
 	// la neve segue la forma morbida del masso, non i triangoli, e il suo bordo lo mordono sassi e venature; le fessure
 	// contano come buche basse e basta, se no si riempiono di bianco anche senza neve
 	float lie = mix(up_normal.y, n.y, 0.22);
 	float k = smoothstep(0.0, 0.35, snow_amount * 1.75 - 0.5 - (1.0 - lie) * 2.1 - (max(rock.a, 0.55) - 0.4) * 1.1 - (layers - 0.5) * 1.3);
 	ALBEDO = mix(c, SNOW_COLOR * mix(vec3(0.66, 0.77, 0.93), vec3(1.0), clamp(n.y, 0.0, 1.0)) * (0.92 + 0.2 * rock.a), k);
 	n = normalize(mix(n, up_normal, k * 0.8));      // sotto la neve gli spigoli si arrotondano
-	ROUGHNESS = 0.95;
-	SPECULAR = 0.25;
+	ROUGHNESS = slick(0.95);
+	SPECULAR = 0.25 + 0.25 * rain_amount;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }

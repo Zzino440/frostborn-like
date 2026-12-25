@@ -506,7 +506,7 @@ Il paiolo è una stazione a caselle come banco e fucina: sopra l'ingrediente, so
 **Funghi** (2026-12-25, richiesta dell'utente: «migliorare funghi e aggiungerli come elemento di gioco»; forma, regole e numeri di Claude, da provare con F5). Prima erano scenario, un puntino che non si poteva toccare. Adesso ogni fungo che si vede si raccoglie, e ogni specie serve a una cosa:
 - **Porcini** → zuppa, il piatto di chi va a lavorare (gli altri sono da combattimento o da viaggio). Bosco di pini 6–9 gruppi a visita, Bosco cupo 8–11.
 - **Cappelli rossi** → infuso del berserkr, il solo piatto che costa qualcosa: si colpisce più forte e si prende di più. È per il re che si conosce a memoria, non per la prima volta. Bosco cupo 4–6 gruppi, Foresta morta 3–5.
-- **Dove**: solo ai piedi degli alberi, a 1–1,7 m dal tronco e dal lato della camera (`ZoneProps.SHADE`): chi li cerca impara a guardare lì. Due pezzi a tocco, con la neve la metà, doppi con la runa Jera. Attorno al pino caduto ce ne sono sempre tre gruppi, dal lato che si vede.
+- **Dove**: solo ai piedi degli alberi, a 1–1,7 m dal tronco e dal lato della camera (`ZoneProps.SHADE`): chi li cerca impara a guardare lì. Due pezzi a tocco, con la neve la metà, una volta e mezza quando piove, doppi con la runa Jera. Attorno al pino caduto ce ne sono sempre tre gruppi, dal lato che si vede.
 - Mai nell'orto né nei bauli: si vanno a prendere. I corvi ne chiedono (`req_mushrooms`, `req_mushrooms_red`) e pagano col piatto finito, così lo si prova.
 - Scene `game/world/pickup/pickup_mushroom.tscn` e `pickup_mushroom_red.tscn`; prove `test_cooking.gd`, `test_materials.gd`.
 
@@ -538,7 +538,7 @@ Richiesta dell'utente: «il giocatore deve sentire che la roba va raccolta anche
 | Arrivano a | 6 min | 5 min 30 | 5 min |
 | Chi | lupi | lupi neri | lupi del gelo |
 
-- **Prima si sente, poi si vede.** Fiutato: un ululato lontano, gli uccelli tacciono, in 25 s scende la sera (con la neve si va verso la bufera), avviso «Un ululato lontano». A 35 s dall'arrivo si risentono, più vicini. All'arrivo in 8 s è notte, attaccano i tamburi, «Il branco è qui». È la luce a dire quanto manca, anche senza guardare l'orologio.
+- **Prima si sente, poi si vede.** Fiutato: un ululato lontano, gli uccelli tacciono, in 25 s scende la sera (con la neve si va verso la bufera, con la pioggia verso il temporale), avviso «Un ululato lontano». A 35 s dall'arrivo si risentono, più vicini. All'arrivo in 8 s è notte, attaccano i tamburi, «Il branco è qui». È la luce a dire quanto manca, anche senza guardare l'orologio.
 - **Ondate**: due, due, poi tre lupi ogni minuto, mai più di quattro vivi; dalla terza il 10% più forti ogni volta. Sbucano dalla nebbia dal lato più vicino ma ad almeno 20 m, con gli occhi accesi, e seguono ovunque: non hanno territorio.
 - **Non rendono niente**: né bottino, né Fama, né imprese. Restare è una scelta (finire un giacimento, un baule), non un modo di guadagnare. Uscire dalla nebbia li semina; da qualunque punto l'uscita è a una decina di secondi.
 - **Quando non c'è**: a casa, sotto terra, la prima volta in una terra, e nelle prime due visite alle terre verdi finché nessun re è caduto. Sulla mappa del mondo e nelle cripte il tempo si ferma e poi riprende da lì.

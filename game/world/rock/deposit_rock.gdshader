@@ -137,7 +137,7 @@ void fragment() {
 	}
 	ALBEDO = snow_on(albedo, snow_up, albedo.g);
 	AO = orm.r;
-	ROUGHNESS = rough;
+	ROUGHNESS = slick(rough);
 	METALLIC = metal;
 	NORMAL_MAP = nmap;
 }

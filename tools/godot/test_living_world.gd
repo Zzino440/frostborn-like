@@ -3,7 +3,8 @@ extends SceneTree
 ## «Come finiscono i nemici»): l'erba si toglie da sotto un pavimento e ricresce uguale; camminando restano le orme e nel tumulo no;
 ## nella bufera il PG si imbianca e accanto al fuoco si asciuga; un non morto lascia il mucchietto e una bestia il corpo, anche dal
 ## salvataggio, e svuotati spariscono; chi ha addosso qualcosa di raro luccica finché non lo si apre; un cespuglio di bacche raccolto
-## resta spoglio e le bacche passano per la mano; ogni terra ha il suo luogo e dentro lo scafo della nave non cresce niente.
+## resta spoglio e le bacche passano per la mano; ogni terra ha il suo luogo e dentro lo scafo della nave non cresce niente; una
+## raffica scrolla gli alberi, uno schianto alza i corvi, di notte sui tesori arde il fuoco azzurro.
 ## timeout 170 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_living_world.gd
 ## Esce con 0 se tutto passa (riga finale `LIVING ok`), 1 altrimenti.
 
@@ -40,6 +41,7 @@ func _run() -> void:
 	await _weather()
 	await _endings()
 	await _hand()
+	await _air()
 	for id: String in PLACES:
 		await _landmark(id)
 	_main._load_place(load("res://data/places/place_barrow_hunter.tres"))
@@ -138,6 +140,54 @@ func _hand() -> void:
 	_check(held.size() == 1 and held[0].find_child("berries", true, false).visible and not held[0].find_child("leaves", true, false).visible, "le bacche sono nella mano")
 	await _frames(60)
 	_check(_player.find_children("*", "Handful", true, false).is_empty(), "e poi nella borsa")
+
+
+func _air() -> void:
+	var sky: Node = _main.map.get_node("Ambience")
+	var wind: Node = sky.get_node("Wind")
+	var dice: RandomNumberGenerator = load("res://game/world/marks/flurry.gd").dice
+	var here := _player.global_position
+	var tree: Node3D = load("res://game/world/tree_pine/tree_pine.tscn").instantiate()
+	_main.map.add_child(tree)
+	tree.global_position = here + Vector3(4.0, 0.0, 0.0)
+	root.get_node("Seasons").show_snow(0.8)
+	await _frames(30)
+	var before := dice.state
+	wind._test_gust = 1.0
+	await _frames(60 * 4)
+	_check(dice.state != before, "la raffica scrolla la neve dagli alberi vicini")
+	wind._test_gust = 0.0
+	root.get_node("Seasons").show_snow(0.0)
+
+	var crows: Array[Node3D] = []
+	for away: float in [12.0, 40.0]:
+		var crow: Node3D = load("res://game/world/crow/crow.tscn").instantiate()
+		_main.map.add_child(crow)
+		crow.perch_at(here + Vector3(away, 0.0, 0.0), 0.0)
+		crows.append(crow)
+	load("res://game/world/marks/snow_shed.gd").felled(here, Vector3.FORWARD)
+	await _frames(40)
+	_check(crows[0].state != 1 and crows[1].state == 1, "allo schianto si alza il corvo vicino, non quello lontano")
+
+	var chest: Node3D = load("res://game/world/ruins/ruin_chest.tscn").instantiate()
+	_main.map.add_child(chest)
+	chest.global_position = here + Vector3(-3.0, 0.0, 0.0)
+	chest.dress(2)                 # ChestLoot.Kind.GOOD
+	chest.fill({load("res://data/items/resources/res_nail_iron_base.tres"): 3})
+	var fires := chest.get_children().filter(func(n: Node) -> bool: return n.get_script() == load("res://game/world/fire/grave_fire.gd"))
+	_check(fires.size() == 1, "sul baule buono c'è il fuoco azzurro")
+	await _frames(60 * 2)
+	_check(not fires[0].visible, "di giorno non si vede")
+	sky.set_atmosphere(load("res://data/world/light/night.tres"))
+	await _frames(60 * 5)
+	_check(fires[0].visible and fires[0]._level > 0.95, "di notte arde (%.2f)" % fires[0]._level)
+	chest.get_node("Loot").open()
+	await _frames(60 * 5)
+	_check(not fires[0].visible, "aperto il baule si spegne")
+	sky.set_atmosphere(load("res://data/world/light/overcast.tres"))
+	for node: Node3D in [tree, chest, crows[0], crows[1]]:
+		node.queue_free()
+	await process_frame
 
 
 func _landmark(id: String) -> void:

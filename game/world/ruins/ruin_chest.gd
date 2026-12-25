@@ -79,6 +79,9 @@ func dress(as_kind: ChestLoot.Kind) -> void:
 			part.set_surface_override_material(i, _woods[[wood, kind]])
 	if kind == ChestLoot.Kind.GOOD:
 		Motes.over(self, Color(1.0, 0.78, 0.4), Vector3.UP * 0.75, Vector3(0.5, 0.1, 0.3))
+		var flame := GraveFire.new()
+		flame.position.y = 0.55
+		add_child(flame)
 
 
 ## La cosa più rara che c'è dentro (il baule buono è almeno non comune).

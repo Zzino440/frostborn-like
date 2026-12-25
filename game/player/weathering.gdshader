@@ -1,11 +1,11 @@
 shader_type spatial;
 // Quello che il PG si porta addosso, sopra qualunque capo (docs/world.md → «Segni addosso»): neve posata dall'alto, neve presa
-// camminandoci, fango e fuliggine dopo gli scontri. È la seconda passata dei suoi materiali (CharacterModel._add_xray → Weathering.layer):
+// camminandoci, fango e fuliggine dopo gli scontri, l'acqua della pioggia. È la seconda passata dei suoi materiali (CharacterModel._add_xray → Weathering.layer):
 // i capi restano com'erano. Quanto ce n'è lo scrive Weathering nel parametro globale `worn`.
 render_mode blend_mix, depth_draw_never, cull_back;
 #include "res://game/world/ambience/snow.gdshaderinc"
 
-global uniform vec4 worn;                 // x neve posata, y neve sulle gambe, z sporco, w non usato (0..1)
+global uniform vec4 worn;                 // x neve posata, y neve sulle gambe, z sporco, w bagnato (0..1)
 global uniform vec3 player_pos;           // i piedi: l'altezza si misura da lì
 uniform sampler2D grain : hint_default_white, filter_linear_mipmap, repeat_enable;   // macchie: la mappa dei cumuli del terreno
 uniform sampler2D cut_tex : hint_default_white, filter_linear_mipmap, repeat_enable; // capelli e barba: dove sono ritagliati
@@ -17,7 +17,7 @@ varying float high;                       // metri sopra i piedi
 varying float up;
 
 void vertex() {
-	if (worn.x + worn.y + worn.z < 0.01) {
+	if (worn.x + worn.y + worn.z + worn.w < 0.01) {
 		VERTEX = vec3(0.0);               // pulito: triangoli vuoti, nessun pixel
 	}
 	high = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y - player_pos.y;
@@ -38,8 +38,10 @@ void fragment() {
 	float stain = smoothstep(0.52, 0.8, spots) * (0.45 + 0.4 * g);
 	float dirt = pow(worn.z, 0.7) * max(mud, stain);
 	float a = snow + dirt * (1.0 - snow);
-	ALBEDO = mix(DIRT, SNOW_COLOR * (0.9 + 0.2 * g), snow / max(a, 0.001));
-	ALPHA = a;
-	ROUGHNESS = 1.0;
-	SPECULAR = 0.1;
+	// bagnato: la stoffa si scurisce, prima testa e spalle, e prende un filo di luce
+	float soaked = worn.w * mix(0.16, 0.42, smoothstep(-0.2, 0.7, up + (g - 0.5) * 0.5)) * (1.0 - a);
+	ALBEDO = mix(vec3(0.0), mix(DIRT, SNOW_COLOR * (0.9 + 0.2 * g), snow / max(a, 0.001)), a / max(a + soaked, 0.001));
+	ALPHA = a + soaked;
+	ROUGHNESS = mix(1.0, 0.3, soaked / max(a + soaked, 0.001));
+	SPECULAR = mix(0.1, 0.6, soaked / max(a + soaked, 0.001));
 }

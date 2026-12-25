@@ -25,8 +25,9 @@ const TOUGHER := 0.1                   ## vita e danni in più a ogni ondata, da
 const CLEAR := 20.0                    ## metri dal PG a cui sbucano: fuori dallo schermo
 const STEP := 0.45                     ## uno dietro l'altro (s)
 const APART := 2.2                     ## metri tra loro, lungo il bordo
-## Il cielo di dopo (nomi in data/world/light/): di giorno la sera e poi la notte, con la neve la bufera. Gli altri restano.
-const DARKER: Dictionary[String, String] = {"overcast": "sunset", "sunset": "night", "snowfall": "blizzard"}
+## Il cielo di dopo (nomi in data/world/light/): di giorno la sera e poi la notte, con la neve la bufera, con la pioggia il
+## temporale. Gli altri restano.
+const DARKER: Dictionary[String, String] = {"overcast": "sunset", "sunset": "night", "snowfall": "blizzard", "rain": "storm"}
 
 var phase := Phase.QUIET
 var wave := 0

@@ -14,6 +14,7 @@ const COLD_FROST := 0.10 / 60.0       ## frazione della vita che si gela in un s
 
 const SNOW_WOLVES := 2          ## lupi in più a zona quando nevica
 const SNOW_PLANTS := 0.5        ## fibre, bacche e funghi sotto la neve
+const RAIN_MUSHROOMS := 1.5     ## funghi quando piove
 ## Le prime visite alle terre verdi, finché nessun re è caduto: [quanti nemici, quanto valgono in vita e danni]. Il PG ci arriva
 ## senza vestiti: si impara con pochi, e giovani, poi crescono con lui; con l'abito da cacciatore li trova come sono
 ## (docs/gameplay.md → «Primi passi»).
@@ -30,7 +31,7 @@ const PACKS := {PlaceData.Difficulty.EASY: Vector2i(2, 3), PlaceData.Difficulty.
 ## Tempo e ora di una visita (docs/world.md → «Atmosfere»), scelti da giornata e luogo: tornandoci lo stesso giorno sono gli stessi.
 ## Si ripete in fila nel tempo: più volte la stessa voce = più spesso.
 const LIGHT := "res://data/world/light/%s.tres"
-const CLEAR_SKIES: Array[StringName] = [&"overcast", &"overcast", &"sunset", &"overcast", &"night"]
+const CLEAR_SKIES: Array[StringName] = [&"overcast", &"rain", &"sunset", &"overcast", &"night", &"overcast"]
 const SNOWY_SKIES: Array[StringName] = [&"snowfall", &"overcast", &"night", &"snowfall", &"blizzard"]
 const COLD_LAND := 0.5          ## da questo `PlaceData.cold` in su il tempo è sempre da neve
 
@@ -90,13 +91,20 @@ func _dress_zone(props: ZoneProps, place: PlaceData) -> void:
 		ZoneRules.weaken_enemies(props, first[visits][1])
 	if visits >= PACKS_FROM or first.is_empty():
 		props.enemy_pack = PACKS.get(place.difficulty, Vector2i.ONE)
+	if atmosphere_at(place).rainfall > 0.0:
+		_scale_plants(props, RAIN_MUSHROOMS, func(path: String) -> bool: return path in ZoneProps.SHADE)
 	if not is_winter():
 		return
 	for wolf: String in ["wolf", "wolf_black"]:
 		ZoneRules.change_enemies(props, wolf, SNOW_WOLVES)
+	_scale_plants(props, SNOW_PLANTS, func(_path: String) -> bool: return true)
+
+
+func _scale_plants(props: ZoneProps, by: float, which: Callable) -> void:
 	props.extra_pickup_counts = props.extra_pickup_counts.duplicate()
 	for i in props.extra_pickup_counts.size():
-		props.extra_pickup_counts[i] = Vector2i((Vector2(props.extra_pickup_counts[i]) * SNOW_PLANTS).ceil())
+		if which.call(props.extra_pickups[i].resource_path):
+			props.extra_pickup_counts[i] = Vector2i((Vector2(props.extra_pickup_counts[i]) * by).ceil())
 
 
 func _load(saved: Dictionary) -> void:

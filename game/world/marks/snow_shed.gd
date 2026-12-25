@@ -1,6 +1,7 @@
 class_name SnowShed
 ## La neve che viene giù dagli alberi (docs/world.md → «Segni a terra»): a ogni colpo dell'accetta un po' cade dai rami, la chioma
 ## torna verde e sotto restano i mucchietti; l'albero abbattuto la perde tutta e stampa il tronco nel manto. Solo dove c'è neve.
+## Una raffica (Wind) porta via dalle chiome quello che c'è: neve, acqua, aghi o foglie.
 
 const FROM := 0.35                     ## neve mostrata da cui i rami ne hanno abbastanza
 const BARE := 0.35                     ## quanta neve hanno addosso gli alberi senza chioma (secchi, spezzati)
@@ -8,25 +9,22 @@ const HEAPS := 5                       ## mucchietti a terra per colpo
 const LONG := 5.2                      ## metri di tronco che tocca terra
 const BRANCHES := 15                   ## rami stampati a terra dall'albero abbattuto
 const SHAKE_FROM := 10.0               ## metri entro cui lo schianto si sente nella camera
+const SCARES := 22.0                   ## …ed entro cui i corvi si alzano
 
 
 ## Un colpo: `share` 0–1 è quanta neve perde (sommata a quella già caduta).
 static func shake(tree: ResourceNode, share: float) -> void:
 	if GroundMarks.here == null or tree.get_node(^"/root/Seasons").snow_shown < FROM or not tree.falls:
 		return
-	var model := tree.get_node(^"Model") as Node3D
 	var full := 1.0 if tree.scene_file_path.get_file() in SnowLay.LEAFY else BARE
-	var box := Ground.model_box(model, model.transform)
-	var size := tree.global_basis.get_scale().x
-	var crown := tree.global_position + Vector3.UP * box.end.y * 0.55 * size
-	var wide := minf(box.size.x, box.size.z) * 0.32 * size
-	Flurry.puff(crown, roundi(lerpf(26.0, 70.0, share) * full), {spread = Vector3(wide, box.size.y * 0.24 * size, wide), speed = 0.5, lift = 0.0,
+	var crown := _crown(tree)
+	Flurry.puff(crown.position, roundi(lerpf(26.0, 70.0, share) * full), {spread = crown.size, speed = 0.5, lift = 0.0,
 			ahead = Vector3.DOWN * 1.2, size = 0.36, life = 1.3, fall = 4.6, drag = 0.35, bits = 0.45})
-	_strip(model, share)
+	_strip(tree.get_node(^"Model"), share)
 	if GroundMarks.muted:
 		return
 	var at := tree.global_position
-	var reach := wide * 1.15
+	var reach := crown.size.x * 1.15
 	tree.get_tree().create_timer(0.75, false).timeout.connect(func() -> void:
 		for i in roundi(HEAPS * full * (1.0 + share)):
 			var turn := Flurry.dice.randf() * TAU
@@ -35,12 +33,39 @@ static func shake(tree: ResourceNode, share: float) -> void:
 			Flurry.puff(p + Vector3.UP * 0.1, 2, {size = 0.3, life = 0.6, speed = 0.7}))
 
 
+## Una raffica scrolla la chioma verso `push`: quello che ha addosso se ne va col vento.
+static func sway(tree: ResourceNode, push: Vector3, raining: bool) -> void:
+	if GroundMarks.here == null or not tree.has_node(^"Model"):
+		return
+	var crown := _crown(tree)
+	if tree.get_node(^"/root/Seasons").snow_shown >= FROM:
+		Flurry.puff(crown.position, 26, {spread = crown.size, speed = 0.6, lift = 0.0, ahead = push * 2.4 + Vector3.DOWN * 0.5, size = 0.55,
+				life = 1.7, fall = 1.8, drag = 0.4, bits = 0.35})
+	elif raining:
+		Flurry.puff(crown.position, 34, {color = Flurry.WATER, spread = crown.size, speed = 0.7, lift = 0.0, ahead = push * 1.8 + Vector3.DOWN * 1.2,
+				size = 0.2, life = 0.9, fall = 8.0, drag = 0.1, bits = 0.85})
+	else:
+		var oak := tree.scene_file_path.get_file().begins_with("tree_oak")
+		Litter.toss(Litter.Kind.LEAF if oak else Litter.Kind.NEEDLES, crown.position, 7, tree.global_position.y,
+				{spread = crown.size, speed = 0.6, lift = 0.2, ahead = push * 1.8, life = 3.6})
+
+
+## Il mezzo della chioma, e quanto è larga e alta attorno a lì.
+static func _crown(tree: ResourceNode) -> AABB:
+	var model := tree.get_node(^"Model") as Node3D
+	var box := Ground.model_box(model, model.transform)
+	var size := tree.global_basis.get_scale().x
+	var wide := minf(box.size.x, box.size.z) * 0.32 * size
+	return AABB(tree.global_position + Vector3.UP * box.end.y * 0.55 * size, Vector3(wide, box.size.y * 0.24 * size, wide))
+
+
 ## Il tronco tocca terra lungo `away`: solco, nuvola di neve o di polvere con quello che si stacca dalla chioma (`tree`, la sua
 ## scena), e l'erba sotto resta schiacciata. Da vicino lo sente anche la camera.
 static func felled(at: Vector3, away: Vector3, tree := "") -> void:
 	if GroundMarks.here == null:
 		return
 	var way := Vector3(away.x, 0.0, away.z).normalized()
+	Crow.startle(at, SCARES, GroundMarks.here)
 	var aside := way.cross(Vector3.UP)
 	for i in BRANCHES:                 # i rami, a lisca di pesce: più lunghi in basso, verso la punta sempre meno
 		var along := clampf((i + Flurry.dice.randf_range(-0.6, 0.6)) / BRANCHES, 0.0, 1.0)

@@ -45,6 +45,50 @@ func _snow() -> void:
 	map.free()
 
 
+## La pioggia: gocce e suono solo dove piove, lampi solo col temporale, e i funghi sono di più.
+func _rain(ambience: Node3D, day: Resource) -> void:
+	var sounds = load("res://game/systems/audio/ambience_player.gd").new()
+	root.add_child(sounds)
+	var wind: Node = ambience.get_node("Wind")
+	ambience.set_atmosphere(day)
+	_check(wind.rainfall == 0.0 and not wind.find_child("Rain", true, false) and sounds._rain == null, "col sereno niente pioggia, nemmeno pronta")
+	ambience.set_atmosphere(load("res://data/world/light/rain.tres"))
+	var drops: Node3D = wind.find_child("Rain", true, false)
+	_check(drops and drops.visible and sounds._rain.playing and ambience._lightning == null, "piove: gocce, suono, niente lampi")
+	ambience.set_atmosphere(load("res://data/world/light/storm.tres"))
+	var env: Environment = ambience.get_node("WorldEnvironment").environment
+	var dark := env.ambient_light_energy
+	ambience._lightning.strike(0.0)
+	var peak := dark
+	for i in 60:
+		await process_frame
+		peak = maxf(peak, env.ambient_light_energy)
+	_check(peak > dark + 0.8 and is_equal_approx(env.ambient_light_energy, dark), "un lampo schiarisce e finisce (%.2f → %.2f)" % [dark, peak])
+	ambience.set_atmosphere(day)
+	_check(not drops.visible and wind.rainfall == 0.0, "smette")
+	var seasons = root.get_node("Seasons")
+	var pine = load("res://data/places/place_pine_forest.tres")
+	var wet := -1
+	var dry := -1
+	for d in range(12, 400):
+		seasons.days = d
+		if not seasons.is_winter():
+			if seasons.atmosphere_at(pine).rainfall > 0.0: wet = d
+			else: dry = d
+	var many := []
+	for d in [dry, wet]:
+		seasons.days = d
+		var zone = load("res://game/world/zones/pine_forest/pine_forest.tscn").instantiate()
+		var props = zone.find_children("*", "ZoneProps", true, false)[0]
+		seasons._dress_zone(props, pine)
+		for i in props.extra_pickups.size():
+			if props.extra_pickups[i].resource_path.contains("mushroom"):
+				many.append(props.extra_pickup_counts[i])
+		zone.free()
+	_check(many.size() == 2 and many[1].x > many[0].x and many[1].y > many[0].y, "quando piove più funghi (%s)" % [many])
+	sounds.free()
+
+
 func _run() -> void:
 	root.get_node("SaveGame").enabled = false
 	var day = load("res://data/world/light/overcast.tres")
@@ -84,9 +128,10 @@ func _run() -> void:
 	for d in 40:
 		seasons.days = d
 		var now = seasons.atmosphere_at(pine)
-		_check(now == seasons.atmosphere_at(pine) and (now.snowfall == 0.0 or seasons.is_winter()), "giorno %d: stessa a ogni ingresso, nevica solo d'inverno" % d)
+		_check(now == seasons.atmosphere_at(pine) and (now.snowfall == 0.0 or seasons.is_winter()) and (now.rainfall == 0.0 or not seasons.is_winter()),
+				"giorno %d: stessa a ogni ingresso, nevica solo d'inverno e piove solo quando non nevica" % d)
 		seen[now] = true
-	_check(seen.size() == 5, "in 40 giornate si vedono tutte e cinque")
+	_check(seen.size() == 6, "in 40 giornate si vedono tutte e sei (%d)" % seen.size())
 	for id in ["base", "pine_forest", "dark_wood", "dead_forest", "stone_field", "iron_peaks", "rock_gorge"]:
 		var place = load("res://data/places/place_%s.tres" % id)
 		var winter := {}
@@ -95,6 +140,7 @@ func _run() -> void:
 			if seasons.is_winter():
 				winter[seasons.atmosphere_at(place)] = true
 		_check(winter.size() == 4, "%s: d'inverno escono tutti e quattro i cieli (%d)" % [id, winter.size()])
+	await _rain(ambience, day)
 	await _snow()
 	print("ATMOSPHERE ok" if _bad == 0 else "ATMOSPHERE %d errori" % _bad)
 	quit(_bad)

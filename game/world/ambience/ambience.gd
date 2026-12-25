@@ -91,6 +91,8 @@ const NEAREST_FOG := 13.0                      ## la nebbia non comincia mai pri
 const NEAREST_FOG_END := 24.0                 ## …e non si chiude prima di così: attorno al PG i nemici si devono vedere
 const GLOW_AT := Vector3(0.0, 2.2, 1.2)        ## chiarore del PG: sopra e verso la camera, rischiara il lato che si vede
 const INDOOR := 5                      ## indice della luce dei tumuli
+const FLASH := Color(0.75, 0.84, 1.0)          ## un lampo: di che colore, e quanta luce in più
+const FLASH_POWER := 1.0
 
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _env: Environment = $WorldEnvironment.environment
@@ -103,15 +105,23 @@ var chill := 0.0:
 	set(value):
 		chill = value
 		_write_air()
+## Quanto il cielo è acceso da un lampo adesso, 0–1 (Lightning).
+var flash := 0.0:
+	set(value):
+		flash = value
+		_write_air()
 ## Forza dei fuochi di questa atmosfera (BaseHearth, ForgeFire).
 var fire := 1.0
 var snowfall: float:   ## fiocchi che cadono adesso, 0–1
 	get: return _air.snowfall
+var dark: float:       ## quanto è buio adesso, 0–1: il chiarore che serve attorno al PG (GraveFire)
+	get: return _air.player_glow
 var _air := AtmosphereData.new()   ## quella che si vede adesso, anche a metà di una dissolvenza
 var _from: AtmosphereData
 var _to: AtmosphereData = OVERCAST
 var _fade: Tween
 var _player: Node3D
+var _lightning: Lightning   ## solo dove c'è temporale
 var _grade_on := false   # correzione colore spenta di default (da rivalutare, TODO.md); G in debug
 ## Effetti spenti a mano dalla scheda Grafica del menu Cheat (solo debug, non salvati): chiave → true = spento.
 ## Chiavi: shadows, clouds, tonemap (resa colore lineare), adjust (regolazioni colore), fog.
@@ -167,6 +177,7 @@ func show_plain(on: bool) -> void:
 
 ## L'atmosfera sopra la luce di base: stato di adesso → freddo dell'assalto → aria della terra.
 func _write_air() -> void:
+	RenderingServer.global_shader_parameter_set(&"rain_amount", _air.rainfall if preset == DAY else 0.0)   # al chiuso è asciutto
 	if preset != DAY or not is_node_ready():
 		return
 	_sun.rotation_degrees.x = -_air.sun_elevation
@@ -178,16 +189,28 @@ func _write_air() -> void:
 	_env.ambient_light_sky_contribution = 0.0
 	_env.ambient_light_color = _air.ambient_color.lerp(COLD_AIR, COLD * chill)
 	_env.ambient_light_energy = _air.ambient_energy
+	var air := _air.air_tint
+	if flash > 0.0:
+		_env.ambient_light_color = _env.ambient_light_color.lerp(FLASH, flash)
+		_env.ambient_light_energy += FLASH_POWER * flash
+		air = air.lerp(FLASH * 1.5, flash)
 	_env.adjustment_saturation = _air.saturation
 	_env.adjustment_contrast = _air.contrast
 	var own := fog_color.a > 0.0
-	_env.fog_light_color = (fog_color if own else PRESETS[DAY].fog_color as Color) * _air.air_tint
+	_env.fog_light_color = (fog_color if own else PRESETS[DAY].fog_color as Color) * air
 	_env.fog_depth_begin = maxf(fog_begin * _air.fog_reach, minf(fog_begin, NEAREST_FOG))
 	_env.fog_depth_end = maxf(fog_end * _air.fog_reach, minf(fog_end, NEAREST_FOG_END))
 	_env.fog_density = minf((fog_max if own else PRESETS[DAY].fog_max as float) * _air.fog_thickness, 0.85)
-	RenderingServer.global_shader_parameter_set(&"air_tint", Vector3(_air.air_tint.r, _air.air_tint.g, _air.air_tint.b))
+	RenderingServer.global_shader_parameter_set(&"air_tint", Vector3(air.r, air.g, air.b))
 	_wind.air_boost = _air.wind
 	_wind.snowfall = _air.snowfall
+	_wind.rainfall = _air.rainfall
+	get_tree().call_group(AmbiencePlayer.GROUP, &"set_rain", _air.rainfall)
+	if _air.thunder > 0.0 and not _lightning:
+		_lightning = Lightning.new(self)
+		add_child(_lightning)
+	if _lightning:
+		_lightning.power = _air.thunder
 	var still := mist * clampf(1.6 - 0.6 * _air.wind, 0.2, 1.0)   # il vento forte la porta via
 	_env.fog_height = mist_level
 	_env.fog_height_density = still

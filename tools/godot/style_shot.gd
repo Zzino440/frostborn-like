@@ -1,6 +1,6 @@
 ## Foto di una zona dal gioco vero, per confrontare luce, neve e terreno (docs/world.md → «Atmosfere», «Neve»). Non tocca il salvataggio.
 ##   timeout 90 tools/godot/godot_bg.sh --path . --resolution 1608x720 --script tools/godot/style_shot.gd -- --place=pine_forest --out=C:/cartella --n=2 --seed=7
-## In più: --atmosphere=overcast|sunset|night|snowfall|blizzard, --snow=0–1 (senza: quella della stagione), --quality=0|1|2, --hearth=1–7,
+## In più: --atmosphere=overcast|sunset|night|rain|storm|snowfall|blizzard, --snow=0–1 (senza: quella della stagione), --quality=0|1|2, --hearth=1–7,
 ## --at=BrokenColossus (davanti a un luogo della zona), --off=shadow|tcast|sun50|shader|plants (una cosa spenta). Le foto si chiamano <luogo>_<atmosfera>_<n>.png. Serve la finestra (non --headless).
 extends SceneTree
 func _initialize() -> void:

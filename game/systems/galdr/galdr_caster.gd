@@ -9,6 +9,7 @@ signal refilled                        ## tutti pronti in un colpo solo, o finit
 
 const CAST: ActionData = preload("res://data/actions/action_galdr_cast.tres")   ## il gesto, uno per parola (`then`), sempre più grande; ogni parola dura il suo `impact_time`
 const OPENS := 0.24                    ## secondo dei gesti in cui le braccia si aprono: un urlo lasciato a metà parola esce da lì
+const SCARES := 9.0                    ## metri per parola entro cui i corvi si alzano
 const CAST_SOUND := preload("res://game/systems/galdr/sounds/song_cast.tres")
 const LINE_AT := 2.35                  ## metri da terra della riga delle parole, sopra la testa
 const LINE_IN := 24.0                  ## punti di cui la riga, messa di lato, torna sopra la testa
@@ -212,6 +213,7 @@ func _release(song: GaldrData, aim: Variant) -> void:
 	_total[song.id] = _player.runes.recharge(song.recharge * GaldrEffect.RECHARGE[said - 1])
 	_left[song.id] = _total[song.id]
 	_shouts += 1
+	Crow.startle(_player.global_position, SCARES * said, _player)
 	if _shouts % FREE_EVERY == 0 and Saga.feats.golden(&"feat_songs"):
 		_left.erase(song.id)
 		GameEvents.notice.emit(song.icon, song.title, "Pronto di nuovo subito, senza ricarica")

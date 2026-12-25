@@ -18,3 +18,7 @@ hit_dummy_NN: DesignedPunch1-4 + impactPlank_medium di Kenney (CC0) + un filo di
 chest/ (tools/audio/build_chest_sounds.py: ritagliati, mono, sfumati)
 chest_lid_open_01: OldDoorOpen (scatto + cigolio ravvicinati)
 chest_lid_close_01: OldDoorClose, 2 semitoni sotto
+
+rain/ (tools/audio/build_rain_sounds.py: ritagliati, a strati, ridotti di tono, sfumati; montati con le misure, da ascoltare)
+amb_rain_loop: cascata e tubo che trabocca (Environment) + tonfi d'acqua uno per uno, con gli scoppiettii di hearth_fire_loop (CC0, ../freesound/hearth) come gocce sulle foglie
+amb_thunder_01-03: pietre che cadono, un'ottava e mezza sotto, in una valle

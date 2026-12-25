@@ -37,6 +37,7 @@ const TIPS := {
 	"Far crescere il focolare apre stazioni nuove.": 2,
 	"Le stazioni lavorano anche a gioco chiuso: lasciale cariche prima di uscire.": 3,
 	"I funghi crescono solo ai piedi degli alberi: i porcini fanno una zuppa, i cappelli rossi un infuso.": 3,
+	"Quando piove i funghi spuntano a frotte: buon giorno per il bosco.": 3,
 	"Un attrezzo consumato si rompe: a casa, dallo Zaino, si ripara prima e costa la metà.": 3,
 	"Ogni colpo che prendi consuma un vestito: chi schiva li salva. Si riparano a casa, dallo Zaino.": 2,
 	"Un albero o un giacimento troppo duro chiede un attrezzo migliore.": 3,

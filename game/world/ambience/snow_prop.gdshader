@@ -20,7 +20,7 @@ void fragment() {
 	if (vertex_tint) c *= COLOR.rgb;
 	vec4 orm = texture(rough_tex, UV);
 	ALBEDO = snow_on(c, snow_up, c.g);
-	ROUGHNESS = dot(orm, rough_channel) * roughness_value;
+	ROUGHNESS = slick(dot(orm, rough_channel) * roughness_value);
 	METALLIC = orm.b * metallic;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 }

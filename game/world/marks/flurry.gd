@@ -8,6 +8,7 @@ extends GPUParticles3D
 
 const AMOUNT := 360                    ## insieme al massimo: oltre, le nuove si perdono
 const SNOW := Color(0.62, 0.69, 0.8, 0.75)
+const WATER := Color(0.55, 0.62, 0.7, 0.55)
 const BREATH := Color(0.74, 0.79, 0.86, 0.34)
 const INDOORS := 0.3                   ## quanta luce prendono nei tumuli
 const KICK_FROM := 0.4                 ## neve mostrata da cui un passo ne alza un po'
