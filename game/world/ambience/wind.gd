@@ -64,16 +64,17 @@ func _ready() -> void:
 
 
 ## Altezze del terreno per l'aria, una volta per mappa: i banchi di nebbia svaniscono a riva, le folate seguono il suolo, foglie e
-## aghi ci si posano.
-func read_ground(data: Terrain3DData) -> void:
+## aghi ci si posano. `edge` = dove comincia e dove è piena la nebbia ai bordi: i banchi svaniscono anche lì.
+func read_ground(data: Terrain3DData, edge: Vector2) -> void:
 	var image := Image.create_empty(GROUND_SPAN, GROUND_SPAN, false, Image.FORMAT_RH)
 	for z in GROUND_SPAN:
 		for x in GROUND_SPAN:
 			var h := data.get_height(Vector3(x + 0.5 - GROUND_SPAN * 0.5, 0.0, z + 0.5 - GROUND_SPAN * 0.5))
 			image.set_pixel(x, z, Color(0.0 if is_nan(h) else h, 0.0, 0.0))
 	var heights := ImageTexture.create_from_image(image)
-	_mist_look.set_shader_parameter(&"ground", heights)
-	_veils_look.set_shader_parameter(&"ground", heights)
+	for look: ShaderMaterial in [_mist_look, _veils_look]:
+		look.set_shader_parameter(&"ground", heights)
+		look.set_shader_parameter(&"edge", edge)
 	for flying in _air.get_children() if _air else []:
 		((flying as GPUParticles3D).process_material as ShaderMaterial).set_shader_parameter(&"ground", heights)
 

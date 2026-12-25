@@ -49,25 +49,9 @@ func _exp_steps() -> Array:
 	var player: Node3D = main.get_node("Player")
 	var terrain: Node = main.map.get_node("Terrain3D")
 	var edge: MapEdge = main.map.find_children("*", "MapEdge", true, false)[0]
-	var mats: Array = []
-	for m: MeshInstance3D in edge.get_children().filter(func(n): return n is MeshInstance3D):
-		if not mats.has(m.material_override):
-			mats.append(m.material_override)
-	var shader0: Shader = mats[0].shader
-	var noise0: Texture2D = mats[0].get_shader_parameter("noise")
-	var mip := Shader.new()
-	mip.code = shader0.code.replace("repeat_enable, filter_linear;", "repeat_enable, filter_linear_mipmap;")
-	assert(mip.code != shader0.code)
-	var small := NoiseTexture2D.new()   # stesso disegno in 128 px: frequenza ×4
-	small.width = 128
-	small.height = 128
-	small.seamless = true
-	small.noise = FastNoiseLite.new()
-	small.noise.frequency = 0.08
-	var use := func(on: bool, sh: Shader, tex: Texture2D) -> void:
-		for mt: ShaderMaterial in mats:
-			mt.shader = sh if on else shader0
-			mt.set_shader_parameter("noise", tex if on else noise0)
+	var after := func(on: bool) -> void:   # il banco disegnato dopo il terreno: quanto risparmia venire prima
+		for bank: MeshInstance3D in edge.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D):
+			bank.material_override.render_priority = 1 if on else -1
 	var p := Vector3(26.0, 0.0, 2.0)
 	p.y = Ground.height(terrain.data, p) + 0.2
 	player.global_position = p
@@ -75,9 +59,7 @@ func _exp_steps() -> Array:
 	Settings.set_quality(1)
 	return [
 		["bordo, nebbia di oggi", func(on): pass, "nb_oggi"],
-		["bordo, rumore con mipmap", func(on): use.call(on, mip, noise0), "nb_mip"],
-		["bordo, rumore 128 px", func(on): use.call(on, shader0, small), "nb_128"],
-		["bordo, mipmap e 128 px", func(on): use.call(on, mip, small), "nb_tutto"],
+		["bordo, banco dopo il terreno", after],
 		["bordo, nebbia spenta", func(on): edge.visible = not on],
 		["bordo, nebbia di oggi (ripetuto)", func(on): pass],
 	]

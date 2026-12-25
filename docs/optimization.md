@@ -222,6 +222,21 @@ Sonda: `bash tools/godot/probe_android.sh vk` (base) o `… vk place_pine_forest
 - Bosco di pini all'ingresso (PG sul bordo, nebbia su mezzo schermo), Media: 5 strati GPU 17,1 ms (52,6 FPS), 2 strati 15,3 (59), spenta 14,7. Al centro del bosco già 59 FPS anche con 5 strati.
 - Serie completa dopo il cambio, bosco all'ingresso: Alta 53,5, Media 55–57, Bassa 60 FPS. Il telefono scalda: tra una serie e l'altra ±1 ms.
 
+## Nebbia ai bordi: un banco solo (2026-12-25)
+
+Al posto dei due strati piani trasparenti: un margine trasparente di 8 m e, oltre, nebbia **opaca** con `render_priority` −1, disegnata prima del terreno (`docs/world.md` → «Nebbia ai bordi»). Il terreno sotto la nebbia piena non arriva allo shader: mezzo schermo di nebbia costa meno del suolo che copre.
+
+GPU del PC, Bosco di pini, PG a 32,5 m, 3216×1440 (mediana di 3 × 150 fotogrammi, stessa scena; `spenta` = si vede il terreno):
+
+| Lato | 2 strati (prima) | Banco | Banco disegnato dopo il terreno | Spenta |
+|---|---|---|---|---|
+| nord | 0,82 ms | 0,77 | 0,82 | 0,79 |
+| est | 0,81 ms | 0,69 | 0,78 | 0,76 |
+| sud | 0,84 ms | 0,79 | 0,79 | 0,76 |
+
+- Sul telefono i due strati costavano 0,6–1,2 ms più che spenta: **da rimisurare** con la sonda (`PerfProbe`, righe «bordo»).
+- 8 mesh (4 lati × margine e pieno, ~2.000 triangoli per lato), escluse dalla vista quando si è al centro; quote del terreno lette una volta all'ingresso.
+
 ## Ombre del sole: niente da guadagnare (2026-12-17)
 - Bosco all'ingresso, Media: ombre di oggi (60 m, 4 fasce, atlante 4096) 15,5 ms; 40 m 15,9; 40 m e 2 fasce 16,8; atlante 2048 15,7. Nessuna variante aiuta: restano come sono.
 - La stessa misura ripetuta a fine serie è salita a 19,0 ms: il telefono scalda e rallenta. Sotto ~1 ms le differenze tra prove non sono affidabili; confrontare solo prove vicine nel tempo e col telefono freddo.

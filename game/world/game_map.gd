@@ -56,6 +56,7 @@ func _ready() -> void:
 		add_child(GroundMarks.new(terrain))
 	add_child(Flurry.new(terrain == null))
 	if has_node(^"MapEdge"):
+		$MapEdge.lay(terrain.data)
 		$MapEdge.exit_reached.connect(func(_body: Node3D) -> void: exit_reached.emit())
 	if persistent:   # dopo i _ready dei figli: Deposit ha già scelto rotazione e tinta, BasePlot ha messo i pezzi
 		SaveGame.register_map(map_id, _save_state, _restore)
@@ -71,7 +72,7 @@ func lay_snow() -> void:
 	if terrain:
 		SnowLay.paint(self, terrain.data, $MapEdge.fog_full)
 		add_child(GroundCover.new(self))
-		$Ambience/Wind.read_ground(terrain.data)
+		$Ambience/Wind.read_ground(terrain.data, Vector2($MapEdge.fog_start, $MapEdge.fog_full))
 		if shafts > 0:
 			add_child(SunShafts.new(self, shafts))
 

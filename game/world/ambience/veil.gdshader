@@ -12,6 +12,8 @@ uniform sampler2D puff : hint_default_white, filter_linear_mipmap, repeat_disabl
 
 uniform sampler2D ground : hint_default_black, filter_linear, repeat_disable;   // altezza del terreno (Wind.read_ground)
 uniform float follow = 0.0;              // 1 = segue il terreno
+uniform vec2 edge = vec2(1000.0, 1001.0);   // la nebbia ai bordi (MapEdge): dove comincia e dove è piena. Lì il suolo è lei
+const float BANK = 2.2;                  // m, quanto è alta al massimo (fog_bank.gdshaderinc)
 const float SPAN = 96.0;                 // m di lato della mappa delle altezze
 
 void vertex() {
@@ -19,7 +21,7 @@ void vertex() {
 	vec3 at = MODEL_MATRIX[3].xyz;
 	at.xz += wind_dir * size * stretch.x * VERTEX.x
 			+ vec2(-wind_dir.y, wind_dir.x) * size * stretch.y * (INSTANCE_ID % 3 == 0 ? -1.0 : 1.0) * VERTEX.z;
-	float soil = textureLod(ground, at.xz / SPAN + 0.5, 0.0).r;
+	float soil = textureLod(ground, at.xz / SPAN + 0.5, 0.0).r + BANK * smoothstep(edge.x, edge.y, max(abs(at.x), abs(at.z)));
 	at.y += follow * soil;
 	float above = at.y - soil;
 	at.y = max(at.y, soil + 0.05);
