@@ -62,6 +62,7 @@ var _tapped := false
 var _skipped := false
 var _on := false                                ## un cartello copre lo schermo
 var _paused_here := false
+var _kept: Array[Node] = []                     ## musica e ambiente che suonano a mondo fermo (_keep_sounds)
 var _asking := false                            ## si sta già chiedendo il nome
 var _lines: Array[String] = []                  ## sussurri in coda
 var _whispering := false
@@ -198,8 +199,19 @@ func _open(mood: Mood, skippable: bool) -> void:
 	_veil.modulate.a = 1.0
 	_veil.show()
 	if not get_tree().paused:
+		if mood == Mood.WORLD:
+			_keep_sounds()
 		get_tree().paused = true
 		_paused_here = true
+
+
+## La pausa ferma anche musica e suoni d'ambiente: dietro una pietra, dove il gioco si vede, vanno avanti.
+func _keep_sounds() -> void:
+	for kind: String in ["MusicPlayer", "AmbiencePlayer"]:
+		for node in get_tree().root.find_children("*", kind, true, false):
+			if node.process_mode == PROCESS_MODE_INHERIT and node.can_process():   # una cripta che dorme no
+				node.process_mode = PROCESS_MODE_ALWAYS
+				_kept.append(node)
 
 
 ## Cosa c'è dietro le parole. `seconds` = quanto ci mette a cambiare.
@@ -226,6 +238,10 @@ func _close(seconds: float) -> void:
 	if _paused_here:
 		get_tree().paused = false
 		_paused_here = false
+	for node in _kept:
+		if is_instance_valid(node):
+			node.process_mode = PROCESS_MODE_INHERIT
+	_kept.clear()
 	var tween := create_tween()
 	tween.tween_property(_veil, ^"modulate:a", 0.0, seconds)
 	await tween.finished
