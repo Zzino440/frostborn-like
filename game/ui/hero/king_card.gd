@@ -90,6 +90,7 @@ func refresh() -> void:
 		var mine := gift in taken
 		_rows[gift][0].self_modulate = RuneCell.ICE if mine else Color.WHITE
 		_rows[gift][1].text = gift.text if beaten else gift.title
+		_rows[gift][0].custom_minimum_size = Vector2.ONE * (34.0 if beaten else 26.0)   # sopra c'è il testo lungo dei sigilli
 		_rows[gift][0].get_parent().modulate = Color.WHITE if mine or _choose.visible else DIM
 	if beaten:
 		var needed: int = Progress.trials_for_next(_king)

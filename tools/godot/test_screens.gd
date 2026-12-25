@@ -223,12 +223,20 @@ func _panels() -> void:
 		for tab: Button in tabs:
 			tab.pressed.emit()
 			await _look(panel, "%s, %s" % [panel.name, tab.text])
-		if panel.name == &"HeroPanel":             # le parole che tornano coi re
+		if panel.name == &"HeroPanel":             # le parole che tornano coi re, e le loro schede coi testi più lunghi
 			var kings: Array = root.get_node(^"Progress").kings
+			var seals: Dictionary = root.get_node(^"Progress").seals
 			var fallen := kings.duplicate()
+			var had := seals.duplicate()
 			kings.clear()
 			panel.get_node(^"%SongsButton").pressed.emit()
 			await _look(panel, "HeroPanel, Urli prima dei re")
+			kings.assign(fallen.slice(0, 2))
+			gifts.assign(taken.slice(0, 1))
+			seals.clear()
+			panel.get_node(^"%GiftsButton").pressed.emit()
+			await _look(panel, "HeroPanel, una forza da scegliere e i sigilli da trovare")
+			seals.merge(had)
 			kings.assign(fallen)
 		_hud.close_panels()
 		gifts.assign(taken)
