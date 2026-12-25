@@ -296,6 +296,10 @@ func _settle_site(group: Node3D, node: Node3D, rng: RandomNumberGenerator, data:
 	group.add_child(node)
 	_boulders.append(best)
 	_boulder_r.append(r)
+	var step := node.get_node_or_null(^"Doorstep") as Node3D
+	if step:   # davanti a una porta si sta in piedi: niente sassi sul gradino
+		_boulders.append(step.global_position)
+		_boulder_r.append(0.6)
 	for post: Marker3D in node.find_children("Post*", "Marker3D"):
 		_posts.append(post)
 	if node.has_meta(&"ground"):   # terra battuta sotto, come alle rovine

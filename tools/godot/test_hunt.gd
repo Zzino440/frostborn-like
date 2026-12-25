@@ -41,8 +41,8 @@ func _run() -> void:
 	_player = _main.get_node("Player")
 	while _player.process_mode == Node.PROCESS_MODE_DISABLED:
 		await process_frame
-	_player.health.max_health = 100000.0
-	_player.health.health = 100000.0
+	_player.base_health = 100000.0   # quella di partenza: salendo di livello per le imprese la vita si rifà da qui
+	_player.update_max_health(true)
 
 	_check(_hunt() == null and not _clock().visible, "nella base niente caccia e niente orologio")
 	for visits in 3:
@@ -126,8 +126,6 @@ func _whole(id: String) -> void:
 	await _until(func() -> bool: return _main.place.difficulty == 0, 8.0)
 	_main.get_node("Hud").close_panels()
 	await _seconds(0.5)
-	_player.health.max_health = 100000.0
-	_player.health.health = 100000.0
 
 
 ## Sul plastico il tempo si ferma; tornando riprende, col cielo di prima anche se la giornata è passata.

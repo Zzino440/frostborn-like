@@ -29,6 +29,7 @@ func _run() -> void:
 	var hearth := _load_all("res://data/hearth/")
 	hearth.sort_custom(func(a: Resource, b: Resource) -> bool: return a.level < b.level)
 	var raids := _load_all("res://data/raids/")
+	var feats := _load_all("res://data/feats/")
 	var places := _load_all("res://data/places/")
 	var sources := {}   # luogo → cosa c'è (letto una volta: istanziare una mappa costa)
 	for place: Resource in places:
@@ -46,6 +47,12 @@ func _run() -> void:
 			if _hearth >= maxi(raid.level, 2):
 				for item: Resource in raid.first_prize.keys() + raid.spoils.keys():
 					_obtain(item.id)
+		for place: Resource in places:   # otto tacche in una terra (Notches): il suo stendardo; serve anche un giuramento, gradino 6
+			if place.landmark != "" and _kings >= place.kings_needed and _have.has(place.harvest.id) and _hearth >= 6:
+				_obtain(StringName("build_banner_" + String(place.id).trim_prefix("place_")))
+		for feat: Resource in feats:   # l'oro di un'impresa; i nomi veri cominciano a tornare dopo il primo re (Fifty)
+			if feat.trophy and (feat.event != &"named" or _kings >= 1):
+				_obtain(feat.trophy.id)
 		if _hearth < hearth.size():
 			var next: Resource = hearth[_hearth]
 			if next.cost.keys().all(func(item: Resource) -> bool: return _have.has(item.id)) and (next.king == &"" or _king_number(next.king) <= _kings):
