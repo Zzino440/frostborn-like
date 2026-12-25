@@ -7,6 +7,6 @@ script = ExtResource("1")
 id = &"stone_last"
 order = 14
 title = "La mia, questa"
-text = "Quando hai acceso il fuoco mi è caduto lo scalpello.
-Non ti ho detto niente: un nome posato non si riprende. Se ne fa un altro."
+text = "Il nome su casa tua l'ho grattato via io, da destra a sinistra, come mi avevi chiesto.
+Poi hai acceso un fuoco. E io ho ripreso lo scalpello e ho ricominciato a scrivere di te."
 kings_needed = 3

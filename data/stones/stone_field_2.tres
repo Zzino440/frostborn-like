@@ -7,6 +7,6 @@ script = ExtResource("1")
 id = &"stone_field_2"
 order = 5
 title = "La pietra di chi cammina"
-text = "Chi perde il nome non muore. Si alza, gira, torna dove abitava e non sa perché.
-Li chiamano draugr. Io ne conosco qualcuno. Non mi salutano."
+text = "Chi nessuno nomina più non muore. Si alza, gira, torna dove abitava e non sa perché.
+Li chiamano draugr. Io ne conosco cinquanta. Quando passano guardo da un'altra parte."
 place = &"place_stone_field"

@@ -44,6 +44,7 @@ func _run() -> void:
 	await _air()
 	for id: String in PLACES:
 		await _landmark(id)
+	_main.map.free()
 	_main._load_place(load("res://data/places/place_barrow_hunter.tres"))
 	await _loaded()
 	_check(not _main.map.has_node("GroundMarks") and not _main.map.has_node("GroundCover"), "nel tumulo né segni né manto")
@@ -191,6 +192,7 @@ func _air() -> void:
 
 
 func _landmark(id: String) -> void:
+	_main.map.free()   # come nel gioco: due terreni insieme dividono il materiale e il motore può cadere
 	_main._load_place(load("res://data/places/place_%s.tres" % id))
 	await _loaded()
 	var mark := _main.map.get_node("Props/Landmarks").get_node_or_null(PLACES[id]) as Node3D

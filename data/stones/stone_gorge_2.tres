@@ -7,7 +7,7 @@ script = ExtResource("1")
 id = &"stone_gorge_2"
 order = 9
 title = "La pietra del quarto"
-text = "Del quarto re nessuno racconta niente. Non era il peggiore.
-Arrivò alla collina per ultimo, si fermò sulla soglia e guardò il fumo delle case."
+text = "La canzone del quarto re l'avevo già finita, ed era la migliore di tutte.
+Lui l'ascoltò fino in fondo. Poi non disse «grazie». Disse: «E gli altri?»"
 place = &"place_rock_gorge"
 kings_needed = 1

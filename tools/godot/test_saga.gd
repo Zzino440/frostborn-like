@@ -537,15 +537,22 @@ func _in_game() -> void:
 	var plot: Node = _main.map.get_node("BasePlot")
 	_check(home != null and not plot.is_inside(home.global_position) if plot.has_method(&"is_inside") else home != null, "la pietra di casa sta fuori dal recinto")
 	for expected in [&"stone_pine_1", &"stone_pine_2"]:
-		_main._load_place(load("res://data/places/place_pine_forest.tres"))
+		_enter_pines()
 		await process_frame
 		var found: Array = _main.map.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == home_script())
 		_check(found.size() == 1 and found[0].stone.id == expected, "nel bosco una pietra sola, non letta (%s)" % expected)
 		if found.size() == 1:
 			_saga.read_stone(found[0].stone)
-	_main._load_place(load("res://data/places/place_pine_forest.tres"))
+	_enter_pines()
 	await process_frame
 	_check(_main.map.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == home_script()).is_empty(), "lette tutte: nel bosco nessuna pietra")
+
+
+## Come nel gioco, la mappa di prima si toglie: due terreni accesi insieme dividono il materiale e il motore può cadere.
+func _enter_pines() -> void:
+	_main.get_node("World").remove_child(_main.map)
+	_main.map.free()
+	_main._load_place(load("res://data/places/place_pine_forest.tres"))
 
 
 # --- prologo e finale -----------------------------------------------------

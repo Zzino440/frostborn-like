@@ -30,18 +30,19 @@ const SIGNED := preload("res://assets/third_party/freesound/story/story_sign.ogg
 const NAMED := preload("res://assets/third_party/freesound/story/story_name.ogg")
 
 const PROLOGUE: Array[Dictionary] = [
-	{text = "Quattro re non vollero essere dimenticati.\nSi chiusero vivi nei tumuli, coi nomi degli altri.", seconds = 3.6, mark = CROWN, note = RE_LOW},
+	{text = "Si canta di quattro re che si chiusero vivi nei tumuli,\ncoi nomi degli altri.", seconds = 3.6, mark = CROWN, note = RE_LOW},
 	{text = "Chi resta senza nome non muore.\nCammina.", seconds = 2.4, mark = DEAD, note = LA},
 	{text = "Stamattina ti sei svegliato senza il tuo.\nFattene uno.", seconds = 3.2, mark = WORN, note = RE},
 ]
 const FALL: Array[Dictionary] = [
 	{text = "L'elmo rotola fino ai tuoi piedi.\nDentro non c'è nessuno.", mark = HELMET, note = LA},
-	{text = "Il quarto re si alzò, aprì la porta da dentro\ne posò il suo nome sulla soglia,\nperché gli altri potessero riprendersi i loro.", mark = WORN, note = SOL},
-	{text = "Poi camminò fino a un cerchio di pietre fredde\ne si addormentò.\nEri tu.", mark = CROWN, note = FA_LOW},
-	{text = "Quel nome non lo rivuole nessuno. Nemmeno tu.\nHo lo scalpello in mano da un pezzo: dimmi il prossimo.", mark = HAND, note = RE_LOW},
+	{text = "Non è mai stato un uomo. È la canzone che avevo scritto per te,\nil quarto re. Era venuta così bene che camminava da sola.", mark = CROWN, note = SOL},
+	{text = "In un verso ci stava un nome solo. Così sono nati i re,\ne così sono nati i draugr. I nomi li ho persi io, non loro.", mark = DEAD, note = FA_LOW},
+	{text = "Tu hai chiesto degli altri, e poi hai posato il tuo.\nE io, appena ti sei svegliato, ho ricominciato a cantarti.", mark = WORN, note = SOL},
+	{text = "Stavolta fermami tu. Dimmi un nome,\ne lo incido dove lo legge solo chi viene a cena.", mark = HAND, note = RE_LOW},
 ]
 const FALL_PAUSE := 2.6                 ## secondi per vederlo cadere, prima del buio
-const LAST_WORDS := "Sotto il quarto tumulo la scala scende ancora.\nNessuno sa quanto. Adesso però sanno chi ci va."
+const ALL_IN := "\nCi stavano tutti. Bastava andare a capo."
 ## Nomi proposti a chi non ne ha uno pronto.
 const NAMES: Array[String] = ["Eirik", "Sigrid", "Halvard", "Runa", "Torsten", "Ingrid", "Leif", "Solveig", "Ivar", "Freydis",
 		"Orm", "Hilda", "Sverre", "Thora", "Ulf", "Liv"]
@@ -140,7 +141,7 @@ func ask_who_you_are() -> void:
 	_asking = false
 
 
-## Tornati a casa col nome: la saga intera, strofa per strofa, e l'invito a scendere ancora.
+## Tornati a casa col nome: la saga intera, strofa per strofa, e stavolta anche chi sta attorno al fuoco. Poi l'invito a scendere ancora.
 func sing() -> void:
 	await calm()
 	if Saga.ending != Saga.Ending.NAMED:
@@ -154,10 +155,19 @@ func sing() -> void:
 			lines.append(Saga.verse(data, i))
 		await _show({caption = data.title, text = "\n".join(lines), seconds = 6.5, mark = data.mark, note = SONG[data.number % SONG.size()]})
 	_skipped = false
-	await _show({caption = "La saga di %s" % Saga.hero_name, text = LAST_WORDS, mark = EYE, note = RE_LOW})
+	await _show({caption = "La saga di %s" % Saga.hero_name, text = _everyone() + ALL_IN, mark = EYE, note = RE_LOW})
 	Saga.ending = Saga.Ending.SUNG
 	SaveGame.save_soon()
 	await _close(1.0)
+	Saga.tell(&"stair")
+
+
+## «E di Bersi, di Yrsa, di Odd.»
+func _everyone() -> String:
+	var names: Array = Folk.here.map(func(id: StringName) -> String: return "di " + Folk.person(id).display_name)
+	if Saga.fifty.count() == Fifty.ALL:
+		names.append("dei cinquanta")
+	return "E %s." % ", ".join(names) if names else "E di chi siederà a questo fuoco."
 
 
 # --- cartelli -------------------------------------------------------------
@@ -391,7 +401,7 @@ static func clean_name(text: String) -> String:
 
 ## Una riga di Ásta in basso, senza fermare niente: una alla volta, quando si può leggere.
 func whisper(line: String) -> void:
-	MessageLog.add(null, "Una voce", line)
+	MessageLog.add(null, "Ásta" if &"stone_pine_1" in Saga.stones else "Una voce", line)
 	_lines.append(line)
 	_next_whisper.call_deferred()
 

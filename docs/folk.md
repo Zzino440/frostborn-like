@@ -21,6 +21,8 @@ All'inizio si è soli vicino a un cerchio di pietre fredde. Poi arriva una perso
 - **Nessuno blocca.** I corpi non hanno collisione, scelgono una casella libera lontana da stazioni, bauli e porte, e si spostano se ci si costruisce sopra (`FolkCamp`).
 - A ogni ritorno uno di loro dice una riga, mai la stessa due volte di fila. Finita la saga chiamano il giocatore col nome scelto.
 
+- **I racconti** (2026-12-25, testi di Claude, da confermare): **parlandoci**, una volta a viaggio, ognuno dice un pezzo di quello che si ricorda dei tempi della canzone (`PersonData.tales`, tre a testa, in ordine, una volta sola; `Folk.talk`). È la storia di Ásta da chi in quel verso non ci stava: «Il capobranco l'ho preso io, quell'inverno. La canzone dice Vemund.» Restano nel Diario. Bersi comincia quando gli torna il nome. Odd aspetta un amico, Grim (`missed`, `thanks`): trovato, ringrazia una volta sola ([progression.md](progression.md) → «I cinquanta»).
+
 ## Bersi
 
 - **Il nome.** Arriva senza: è «Il taglialegna» e lo dice («Non so come mi chiamo. So da che parte cade un albero.»), e finché il capanno manca lo chiede, una volta sì e una no (`PersonData.asks`). Al primo ritorno dopo la caduta di re Vemund gli torna, e lo dice **una volta sola**; da lì ovunque è «Bersi, il taglialegna». Chi lo accoglie a re già caduto lo sente presentarsi col nome. In `PersonData`: `named_by`, `unnamed`, `unnamed_lines`, `found_name`, `news_text_named`; in codice sempre `Folk.name_of` / `Folk.full_name`, mai `display_name`.

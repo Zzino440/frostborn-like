@@ -29,7 +29,7 @@ func _bound() -> void:
 
 ## Chi ha parlato (Person): una riga nuova ogni volta che la si va a trovare.
 func tell(data: PersonData) -> void:
-	_side.tell(data, Folk.line(data))
+	_side.tell(data, Folk.talk(data))
 	Folk.seen_offers()
 
 

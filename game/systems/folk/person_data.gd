@@ -32,5 +32,9 @@ extends Resource
 @export var does: Array[String] = []         ## righe della «Casa»: cosa fa per te
 @export var service_icon: Texture2D          ## sopra la testa quando ha qualcosa per te
 @export_multiline var lines: Array[String] = []
+## Quello che si ricorda dei tempi della canzone: parlandoci, una a viaggio, in ordine, ognuna una volta sola (Folk.talk).
+@export_multiline var tales: Array[String] = []
+@export var missed := &""                    ## chi aspetta: un fabbro di Fifty (Saga.tally(&"smith", …))
+@export_multiline var thanks := ""           ## quello che dice una volta sola, quando gli hai ridato il nome
 ## Dopo la fine della saga, col nome scelto al posto di %s.
 @export_multiline var named_lines: Array[String] = []

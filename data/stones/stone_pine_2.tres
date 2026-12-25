@@ -7,6 +7,6 @@ script = ExtResource("1")
 id = &"stone_pine_2"
 order = 3
 title = "La pietra dei cani"
-text = "Vemund contava i cervi, poi si mise a contare gli uomini.
-Da vecchio si fece chiudere nella collina coi suoi cani, e coi nomi di tutti i cacciatori della valle."
+text = "L'inverno dei lupi Vemund uscì con cinquanta cacciatori, e a primavera la valle era ancora viva.
+La canzone venne bella. Lui volle risentirla la sera dopo. E quella dopo."
 place = &"place_pine_forest"

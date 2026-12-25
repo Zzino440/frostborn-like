@@ -218,7 +218,7 @@ Tre passi per famiglia, a 3, 5 e 8 rune (`data/ways/`, `Progress.has_step`). Mes
 
 ## Imprese
 
-Ventuno liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre gradini: bronzo, argento e oro danno 60, 150 e 400 di Fama. Contano dall'inizio della partita, non scadono, e quelle non cominciate non si vedono: si scoprono facendole. Niente liste giornaliere. Prova: `test_feats.gd`.
+Ventidue liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre gradini: bronzo, argento e oro danno 60, 150 e 400 di Fama. Contano dall'inizio della partita, non scadono, e quelle non cominciate non si vedono: si scoprono facendole. Niente liste giornaliere. Prova: `test_feats.gd`.
 
 **Manca poco** (2026-12-24): quando al gradino dopo manca un decimo, un avviso piccolo lo dice, una volta per gradino («Manca poco all'argento», «Spaccalegna · 271/300»). Aprendo una partita, di quello che era già vicino non si dice niente.
 
@@ -228,6 +228,7 @@ Ventuno liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre g
 |---|---|---|
 | Di nuovo sottoterra · Corone per terra · Quello che scriveva Ásta | 180 morti · 10 re · 14 pietre | una runa ciascuna |
 | Branco dopo branco | 120 lupi | il trofeo del lupo |
+| I cinquanta | 50 cacciatori col loro nome (10 · 25 · 50) | la pietra dei cinquanta |
 | Spaccalegna · Le vene della terra | 1000 di legno · 400 di minerale | colpo pieno uno ogni 4–8 invece di 14–26 ([balance.md](balance.md) → «Attrezzi») |
 | Filo dritto · Mano pesante · Punta ferma | 180 nemici con quell'arma | spade, asce da guerra o lance si consumano la metà |
 | Il fuoco non si spegne | 10 assalti | in un assalto le armi non si consumano |
@@ -249,7 +250,7 @@ Ventuno liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre g
 
 Ogni urlo è fatto di tre parole antiche e si impara da una **pietra del canto**: una per terra (sempre trovabile entro la seconda visita, custodita) e una in fondo a ogni tumulo. Sul pulsante ne sta uno solo: il primo imparato ci va da sé, poi si cambia al focolare (Eroe → «Urli»).
 
-**Le parole tornano coi re.** La pietra ne insegna una; i primi due re abbattuti ne ridanno una ciascuno, a tutti gli urli insieme (`Progress.words_known`). Avevano preso i nomi e le parole degli altri. È il dono che prende il posto della seconda casella. Come si dicono e quanto valgono due e tre parole: [combat.md](combat.md) → «Urli».
+**Le parole tornano coi re.** La pietra ne insegna una; i primi due re abbattuti ne ridanno una ciascuno, a tutti gli urli insieme (`Progress.words_known`). È il dono che prende il posto della seconda casella. Come si dicono e quanto valgono due e tre parole: [combat.md](combat.md) → «Urli».
 
 | Urlo | Parole | Dove | Cosa fa con una parola | Torna in |
 |---|---|---|---|---|
@@ -276,12 +277,44 @@ Quattro righe a sinistra, riducibili:
 
 ## La storia
 
-Voce unica: **Ásta**, la scalda che teneva i nomi e ha inciso le pietre. 2–3 righe a pietra.
-- Un re che muore viene cantato. Quattro re non si fidarono dei canti: si chiusero nei tumuli vivi, coi cani, l'oro e i servi, e presero i nomi degli altri. **Vemund** quelli dei cacciatori, **Ketill** quelli dei fabbri, **Skarde** quelli di chi era morto di freddo.
-- Tu non hai nome ma mangi, dormi, accendi il fuoco. Nessun draugr ha mai acceso un fuoco. Perché tu sì?
-- La risposta: il quarto tumulo è vuoto. Il quarto re si alzò, aprì la porta da dentro e lasciò il nome sulla soglia perché gli altri potessero riprendersi i loro. **Eri tu.** In fondo ti aspetta quello che hai lasciato: la tua armatura, che cammina senza di te.
-- Vinta quella, il nome lo scegli. Viene inciso sulla pietra davanti a casa. Sotto, il tumulo continua a scendere.
-- **Come si presenta** (2026-12-25): cartelli che si scrivono da soli, pietre scolpite, un segno per atto (`ChapterData.mark`): [ui.md](ui.md) → «Le parole della storia». Il prologo intero sta sotto i 12 secondi (`test_saga.gd`).
+(Riscritta il 2026-12-25 su richiesta dell'utente, «storia meno scontata e con dettagli raccontati meglio». Trama e testi di Claude, **da confermare**: stanno in un commit solo, `git revert` rimette quelli di prima.)
+
+Voce unica: **Ásta**, che incide le pietre. Secca, precisa, un po' colpevole. Due righe a pietra.
+- **Quello che si canta**: quattro re si chiusero vivi nei tumuli coi nomi degli altri. Chi resta senza nome non muore: cammina.
+- **Quello che è successo**: erano eroi. **Vemund** salvò la valle dai lupi con cinquanta cacciatori, **Ketill** fece un aratro per ogni casa con cento fabbri, **Skarde** portò giù i bambini nella notte bianca. Ásta li cantò, e in un verso ci stava un nome solo. La canzone venne bella, loro ci presero gusto; chi ne era rimasto fuori nessuno lo nominò più, e si alzò. **I nomi li ha persi lei, non i re.**
+- **Il quarto** ascoltò la sua fino in fondo e chiese: «E gli altri?». Non ci stavano. «Allora togli il mio». Lo grattò via lei, dalla pietra davanti a casa. **Eri tu**, e la pietra delle orme lo dice prima della fine, di passaggio: «L'avevi già capito, vero? Non è questa la parte che non ti ho detto».
+- **Il Senza Nome** non è un uomo: è la canzone che lei aveva già scritto per te, venuta così bene che camminava da sola.
+- **La parte che non ha detto**: da quando ti sei svegliato ha ricominciato a cantarti. Le strofe degli atti sono quelle, e una era già di Vemund (`stone_dark_1`: «Due lupi lo videro. Due lupi tacquero.»). Stavolta le chiedi di fermarsi: il nome lo legge solo chi viene a cena.
+- **Alla fine** la saga si canta intera e finisce con chi sta attorno al fuoco: «E di Bersi, di Yrsa, di Hallbera… Ci stavano tutti. Bastava andare a capo.»
+- **Tema**: un nome non è quello che cantano di te, è quello con cui ti chiamano a cena. È il focolare contro il freddo ([ARCHITECTURE.md](ARCHITECTURE.md)), detto con le parole.
+
+Dove si racconta, un pezzo alla volta e quasi mai fermando il gioco:
+
+| Dove | Cosa dice |
+|---|---|
+| 14 pietre (`data/stones/`) | i fatti, nell'ordine; le ultime dopo i re |
+| Sussurri (`Whispers`) | una riga nei momenti che contano; dal 2026-12-25 anche davanti ai sei luoghi unici: chi li ha fatti e perché |
+| La gente al fuoco (`PersonData.tales`) | la stessa storia da chi in quel verso non ci stava: [folk.md](folk.md) → «I racconti» |
+| I draugr | «I cinquanta», qui sotto |
+| Prologo, caduta, saga cantata (`StoryStage`) | l'inizio che tutti cantano, la fine vera |
+
+**Prima e dopo**: prima i re rubavano i nomi, il quarto li restituiva posando il suo, e la sorpresa era solo «eri tu», detta sull'ultimo cartello. Adesso quello si capisce a tre quarti, e la sorpresa riguarda chi racconta.
+
+### I cinquanta
+
+(2026-12-25, `game/systems/saga/fifty.gd`, `Saga.fifty`; nomi, righe e numeri di Claude, da provare con F5. Prova: `test_fifty.gd`.)
+
+Caduto Vemund, i suoi cacciatori si ricordano come si chiamano. Due sono vivi e sono già in casa: Bersi e Hallbera. Gli altri quarantotto sono draugr.
+- A ogni uscita **tre draugr portano un nome**, scritto in azzurro sopra la testa al posto di «Draugr». Vale dove i draugr camminano: Bosco di pini, Pietraia, terre rosse, e chi fa la guardia a un baule.
+- Quando ne cade uno, Ásta dice chi era: «Geir. Aveva paura dei cavalli.» +15 Fama. Chi si lascia in piedi si ritrova la volta dopo. L'ultima, Eldrid, arriva quando gli altri ci sono tutti.
+- Li conta l'impresa **I cinquanta** (10 · 25 · 50). L'oro è la **Pietra dei cinquanta**, un arredo (comodità +3). I nomi si rileggono sulla lastra, nella linguetta Pietre.
+- Un fabbro solo, **Grim**, dopo Ketill nella Foresta morta: ne parla Odd, che poi ringrazia.
+- È un obiettivo lontano e facoltativo: 16 uscite almeno, in terre dove si va comunque; niente lo chiede per andare avanti.
+- Pattern: un nodo figlio di Saga che ascolta i segnali e i conti che ci sono già (`Saga.tally(&"named", …)`), come tacche e corvi. Scartati un nemico nuovo «draugr col nome» (stessa cosa con altri dati) e quarantotto `.tres` di una riga.
+
+### Come si presenta
+
+(2026-12-25) Cartelli che si scrivono da soli, pietre scolpite, un segno per atto (`ChapterData.mark`): [ui.md](ui.md) → «Le parole della storia». Il prologo intero sta sotto i 12 secondi (`test_saga.gd`).
 
 ## Le stagioni, contorno
 
@@ -298,13 +331,14 @@ Ogni tanto nevica per tre uscite (`Seasons`): cambia l'aspetto delle terre, due 
 | Rami di crescita | 24 rune, una fra tre | si legge sul telefono, cambia un gesto | albero con gradi «+1%». Le classi, scartate qui, le ha volute l'utente lo stesso giorno → «Le due classi» |
 | Prime due uscite | nemici al 45% e 70% del pieno nel Bosco di pini | chi inizia muore il doppio nelle prime ore; dalla terza vale la scelta dell'utente del 2026-12-21 | abbassare il pieno |
 | Partita nuova | mani vuote | il corredo di prova saltava l'ora più bella; ora sta nel menu cheat | corredo iniziale |
+| Storia (2026-12-25) | la verità nuova riguarda chi racconta: i nomi li ha persi la cantastorie, il re che cammina è la sua canzone | «il re eri tu» si indovina presto, quindi si dice prima e di passaggio; quello che resta non si aspetta e spiega draugr, re e strofe insieme | un tradimento di uno della gente (romperebbe la casa), un dio dietro a tutto (il più scontato), lasciarla com'era |
 | Tempi morti a metà gioco (2026-12-25) | tacche e presagi: le stesse terre chiedono e danno cose diverse | riempie i 7–10 minuti senza novità con quello che c'è già; obiettivi vicini (una tacca) e lontani (la terra tua) | costi più alti, liste giornaliere, terre nuove (mesi di lavoro) |
 | Fasi avanzate (2026-12-24) | giuramenti: la stessa terra con una regola in più, scelta da chi gioca | riusa terre, nemici, caccia e sigilli che ci sono già; più difficile e meglio pagato, non più lungo | materiali più cari e livelli in più (grind), offerte di materiali per Fama, un quinto gradino di equipaggiamento (toglierebbe valore al quarto) |
 | Parole degli urli | una dalla pietra, una in più per ognuno dei primi due re | la voce cresce con la storia, e dopo un re si combatte subito in un modo nuovo | la seconda casella col primo re: l'utente vuole un pulsante solo |
 
 ## Da decidere con l'utente
 
-- Nomi dei re, testi delle pietre e il finale.
+- La storia riscritta il 2026-12-25 (→ «La storia»): trama, testi e finale.
 - I menu aperti in zona non fermano il gioco (scelta attuale): nelle recensioni del genere è una lamentela tipica.
 - Vestiti di gradino 1: l'`hunter` ridipinto o la base nuova (`hunterbase` nel viewer). Il 2 e il 3 sono già capi nuovi.
 

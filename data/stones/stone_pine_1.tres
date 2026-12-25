@@ -7,6 +7,6 @@ script = ExtResource("1")
 id = &"stone_pine_1"
 order = 2
 title = "La mano che scrive"
-text = "Mi chiamo Ásta. Tengo i nomi di chi muore: li canto, e chi li sente se li ricorda.
-È un lavoro lento. Non ne avevo mai perso uno, prima dei quattro re."
+text = "Mi chiamo Ásta. Canto chi muore, una volta sola, e chi ascolta se lo ricorda.
+In tutta la vita ho perso cinquanta nomi. Tutti nello stesso verso."
 place = &"place_pine_forest"

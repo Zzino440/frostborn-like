@@ -94,7 +94,7 @@ func refresh() -> void:
 	if beaten:
 		var needed: int = Progress.trials_for_next(_king)
 		_title.text = _name
-		_text.text = "Il nome che teneva adesso è tuo." if _rows.is_empty() \
+		_text.text = "Era la tua canzone. Adesso tace." if _rows.is_empty() \
 				else "Una delle sue forze ti aspetta:" if _choose.visible \
 				else "Per un'altra delle sue forze deve cadere con %s bracieri accesi." % ["due", "tre"][needed - 2] if needed > 0 \
 				else "Tutte le sue forze sono tue."

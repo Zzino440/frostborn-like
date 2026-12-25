@@ -7,7 +7,7 @@ script = ExtResource("1")
 id = &"stone_peaks_1"
 order = 12
 title = "La pietra della soglia"
-text = "Davanti alla quarta porta ho trovato un nome, posato sul gradino come un paio di stivali.
-Nessuno lascia lì il proprio nome. A meno che non voglia restituirlo."
+text = "Gli dissi che in un verso gli altri non ci stavano. «Allora togli il mio», disse.
+E lo posò sul gradino della quarta porta, come un paio di stivali."
 place = &"place_iron_peaks"
 kings_needed = 2

@@ -10,21 +10,32 @@ const LINES := {
 	&"fire_4": "Un fuoco così non è più un riparo. È una casa.",
 	&"fire_7": "Questo non si spegne più. Nemmeno se te ne vai.",
 	&"rune": "La prima runa si taglia piano. Le altre vengono da sole.",
-	&"draugr": "Era un cacciatore. Il nome l'ha perso prima delle gambe.",
+	&"draugr": "Era un cacciatore, uno di cinquanta. Come si chiamava, non me lo chiedere.",
 	&"seal": "Un pezzo di porta. Con tre, la collina ti sente bussare.",
 	&"stone": "Quella mano è la mia. Ne ho lasciate altre, in giro.",
-	&"death": "Sei tornato. Anche i draugr si rialzano, ma a casa non ci tornano mai.",
+	&"old_verse": "È anche nella tua saga, sì. Speravo non te ne accorgessi.",
+	&"death": "Ti sei rialzato. Lo fanno anche i draugr, ma loro non hanno un fuoco a cui tornare.",
 	&"snow": "Nevica. Qualche uscita e passa: la terra si copre, non cambia idea.",
 	&"before_enemy_king_hunter": "Vemund non rincorre: prende la mira. Quando abbassa la testa, spostati.",
 	&"before_enemy_king_smith": "Ketill colpisce la terra. Stai dove la terra non si accende.",
 	&"before_enemy_king_frost": "Skarde aspetta che tu stia fermo. Non stare fermo.",
-	&"before_enemy_king_nameless": "Non ti dico chi è. Guarda come tiene l'arma.",
-	&"after_enemy_king_hunter": "Vemund è giù. Stanotte i cacciatori della valle si ricordano chi erano.",
+	&"before_enemy_king_nameless": "Guarda come tiene l'arma. È il mio lavoro migliore.",
+	&"after_enemy_king_hunter": "Vemund è giù. Stanotte cinquanta persone si svegliano sapendo come si chiamano.",
 	&"after_enemy_king_smith": "Senti? Sotto la gola non batte più nessuno.",
-	&"after_enemy_king_frost": "Skarde è acqua. Restano una porta e una domanda.",
-	&"fourth_door": "Guarda i segni sulla pietra. Questa porta l'hanno aperta da dentro.",
+	&"after_enemy_king_frost": "Skarde è acqua. Adesso li conto di nuovo: undici, dodici.",
+	&"fourth_door": "Questa porta l'hanno aperta da dentro. Sì, sei stato tu. Il resto te lo dico in fondo.",
 	&"home_named": "La pietra davanti a casa ha qualcosa da farti leggere. Nessuna fretta.",
+	&"stair": "Sotto il quarto tumulo la scala scende ancora.\nQuella non l'ho scritta io.",
+	&"first_name": "Uno. Ne mancano quarantasette. Se ti va.",
+	&"fifty": "Cinquanta. Li ho riscritti tutti, uno sotto l'altro.",
+	&"landmark_place_pine_forest": "Di questo pino si diceva che reggesse il cielo.\nÈ caduto una notte, e il cielo niente.",
+	&"landmark_place_stone_field": "È Vemund. Se lo fece scolpire da vivo, alto come la canzone.\nLa testa è venuta giù per prima.",
+	&"landmark_place_dark_wood": "Vengono da fuori valle. Dicono che qui si lavora bene:\nnessuno si ricorda le facce.",
+	&"landmark_place_rock_gorge": "Ketill giurava di averlo ammazzato lui, col martello.\nEra già ossa quando mia nonna era bambina.",
+	&"landmark_place_dead_forest": "Qui la valle si riuniva ad ascoltarmi.\nIl posto in mezzo era per uno solo.",
+	&"landmark_place_iron_peaks": "Skarde volle una nave, per l'ultimo viaggio.\nNessuno ebbe cuore di dirgli dov'era il mare.",
 }
+const OLD_VERSE := &"stone_dark_1"            ## la pietra col verso già usato
 
 
 ## Metodi e non lambda: questi segnali durano quanto il gioco, e all'uscita una lambda resterebbe appesa a uno script già tolto.
@@ -37,6 +48,7 @@ func _ready() -> void:
 	GameEvents.enemy_killed.connect(_on_enemy_killed)
 	GameEvents.place_entered.connect(_on_place_entered)
 	GameEvents.happened.connect(_on_happened)
+	Saga.notches.carved.connect(_on_carved)
 
 
 func _on_hearth_raised(level: int) -> void:
@@ -68,6 +80,14 @@ func _on_place_entered(place: PlaceData) -> void:
 		Saga.tell(&"fourth_door")
 
 
-func _on_happened(what: StringName, _target: StringName) -> void:
+func _on_happened(what: StringName, target: StringName) -> void:
 	if what in [&"rune", &"seal", &"stone"]:
 		Saga.tell(what)
+	if target == OLD_VERSE:
+		Saga.tell(&"old_verse")
+
+
+## Trovato il luogo unico di una terra: cos'era, detto da chi c'era.
+func _on_carved(place: PlaceData, notch: NotchData) -> void:
+	if notch.id == &"landmark":
+		Saga.tell("landmark_" + place.id)

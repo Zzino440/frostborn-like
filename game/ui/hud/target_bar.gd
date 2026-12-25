@@ -6,6 +6,7 @@ extends VBoxContainer
 
 const FONT_SIZE := 19
 const WIDTH := 150.0                   ## al minimo: con un nome lungo («Guardiano caduto») la barra si allarga
+const NAMED := Color("8fd6f2")         ## un draugr che si ricorda come si chiama (Fifty): il colore di Ásta
 const TWEEN_TIME := 0.25               ## la barra scende e si riempie (manichino che si rialza) senza scatti
 
 var _target: Health
@@ -46,6 +47,7 @@ func show_target(health: Health) -> void:
 		return
 	health.health_changed.connect(_on_health_changed)
 	_name.text = health.display_name
+	_name.self_modulate = NAMED if Saga.fifty.has_name(health.get_parent()) else Color.WHITE
 	_name.custom_minimum_size.x = _name.get_theme_font(&"font").get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x   # un nome lungo allarga la barra, non si taglia
 	if _tween:
 		_tween.kill()

@@ -37,6 +37,9 @@ var _people: Array[PersonData] = []
 var _said := {}                               ## id → ultima riga detta: mai la stessa due volte di fila
 var _last_speaker := &""
 var _told: Array[StringName] = []             ## chi ha già detto il nome che gli è tornato (PersonData.found_name)
+var _tales := {}                              ## id → quanti dei suoi racconti ha già fatto (PersonData.tales)
+var _thanked: Array[StringName] = []          ## chi ha già ringraziato (PersonData.thanks)
+var _talked: Array[StringName] = []           ## chi ha già raccontato qualcosa da quando si è a casa
 
 
 func _ready() -> void:
@@ -170,6 +173,28 @@ func line(data: PersonData) -> String:
 	return lines[picked].replace("%s", Progress.chosen_name)
 
 
+## Quando ci si parla: a ogni viaggio, una volta sola, un pezzo di quello che si ricorda (resta nel Diario); poi le solite righe.
+func talk(data: PersonData) -> String:
+	var tale := "" if data.id in _talked or not knows_name(data) else _next_tale(data)
+	if tale == "":
+		return line(data)
+	_talked.append(data.id)
+	MessageLog.add(null, data.display_name, tale)
+	SaveGame.save_soon()
+	return tale
+
+
+func _next_tale(data: PersonData) -> String:
+	if data.missed and Saga.tally(&"smith", data.missed) > 0 and not data.id in _thanked:
+		_thanked.append(data.id)
+		return data.thanks
+	var told: int = _tales.get(data.id, 0)
+	if told >= data.tales.size():
+		return ""
+	_tales[data.id] = told + 1
+	return data.tales[told]
+
+
 ## Ha qualcosa da darti: il segno sopra la testa.
 func has_news(id: StringName) -> bool:
 	match id:
@@ -183,6 +208,7 @@ func has_news(id: StringName) -> bool:
 # --- ogni viaggio ---------------------------------------------------------
 
 func _on_day_passed(_day: int) -> void:
+	_talked.clear()
 	for id: StringName in here:
 		if id == TRADER:
 			_restock()
@@ -377,7 +403,8 @@ func _save() -> Dictionary:
 			kept[String(id)][String(item.id)] = gifts[id][item]
 	return {"here": here.map(func(id: StringName) -> String: return String(id)), "gifts": kept, "sharp": String(sharp),
 			"fresh": fresh, "trader": trader.to_save(), "said": _said.duplicate(),
-			"told": _told.map(func(id: StringName) -> String: return String(id))}
+			"told": _told.map(func(id: StringName) -> String: return String(id)), "tales": _tales.duplicate(),
+			"thanked": _thanked.map(func(id: StringName) -> String: return String(id))}
 
 
 func _load(saved: Dictionary) -> void:
@@ -399,6 +426,13 @@ func _load(saved: Dictionary) -> void:
 	_told.clear()
 	for id: Variant in saved.get("told", []):
 		_told.append(StringName(str(id)))
+	_tales = {}
+	for id: String in saved.get("tales", {}):
+		_tales[StringName(id)] = int(saved["tales"][id])
+	_thanked.clear()
+	for id: Variant in saved.get("thanked", []):
+		_thanked.append(StringName(str(id)))
+	_talked.clear()
 	_said = {}
 	for id: String in saved.get("said", {}):
 		_said[StringName(id)] = int(saved["said"][id])

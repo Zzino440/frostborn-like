@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/building/pieces/build_glow_stone.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/environment/props/runestone/prop_runestone_base_model_v01.glb" id="runestone"]
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.09, 1.35, 0.64)
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(0.8, 1.35, 0.46)
+
+[node name="FiftyStone" type="StaticBody3D"]
+script = ExtResource("script")
+glow_color = Color(1, 0.88, 0.62, 1)
+metadata/surface = &"stone"
+
+[node name="Model" parent="." instance=ExtResource("runestone")]
+transform = Transform3D(0.72, 0, 0, 0, 0.72, 0, 0, 0, 0.72, 0, 0, 0)
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
+shape = SubResource("shape0")
+
+[node name="Reach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
+shape = SubResource("reach")
+disabled = true

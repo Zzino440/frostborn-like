@@ -2,8 +2,8 @@ class_name SagaPanel
 extends ScreenPanel
 ## La saga del giocatore (tasto J, docs/progression.md → «La storia»), in sei linguette: gli atti col loro segno e la strofa,
 ## scritta man mano (i versi nuovi si accendono la prima volta che si guardano), e i passi fatti; le richieste dei corvi; le
-## imprese coi loro gradini (FeatsPage); le pietre di Ásta lette, sulla loro lastra (StorySlab); i conti della partita; il
-## diario, gli ultimi messaggi da rileggere (MessageLog). Solo il passo di adesso è svelato: quelli dopo si contano e basta.
+## imprese coi loro gradini (FeatsPage); le pietre di Ásta lette, sulla loro lastra (StorySlab), e in fondo i nomi dei cinquanta
+## (Fifty); i conti della partita; il diario, gli ultimi messaggi da rileggere (MessageLog). Solo il passo di adesso è svelato: quelli dopo si contano e basta.
 ## Da fuori: `Hud.open_panel(&"SagaPanel").show_tab(&"requests")`.
 
 const CHECK := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
@@ -13,6 +13,7 @@ const ICE := Color("8fd6f2")
 const BRONZE := Color("c9ab74")
 const VERSE := 1.5                              ## secondi per accendere un verso nuovo
 const EMBER_GAP := 210                          ## millisecondi fra uno scoppiettio e l'altro
+const NAMES_SIZE := 27                          ## i nomi dei cinquanta sulla lastra, che ci stiano tutti
 const TABS: Array[StringName] = [&"story", &"requests", &"feats", &"stones", &"records", &"log"]
 
 var _tab := &"story"
@@ -21,7 +22,8 @@ var _verses := {}                               ## atto → i suoi versi l'ultim
 var _verse_of := -1                             ## atto della strofa disegnata adesso
 var _ticked := 0
 var _stone: StoneData
-var _carved: StoneData                          ## quella sulla lastra adesso
+var _names := false                             ## sulla lastra ci sono i cinquanta al posto di una pietra
+var _carved := &""                              ## cosa c'è scritto adesso sulla lastra
 var _feats_dot := AttentionDot.new(6.0)         ## gradini presi da quando si è guardata la lista
 
 @onready var _tab_buttons := {story = %StoryTab, requests = %RequestsTab, feats = %FeatsTab, stones = %StonesTab, records = %RecordsTab, log = %LogTab}
@@ -305,24 +307,37 @@ func _refresh_stones() -> void:
 		for stone: StoneData in Saga.all_stones():
 			if stone.id in Saga.stones:
 				_stone = stone
+	var found: Array[StringName] = Saga.fifty.found()
+	if found:
+		_list_stone("I cinquanta · %d di %d" % [found.size(), Fifty.ALL], _names, func() -> void: _names = true)
 	for stone: StoneData in Saga.all_stones():
 		var read: bool = stone.id in Saga.stones
-		var button := Button.new()
-		button.theme_type_variation = &"SlotSelected" if stone == _stone else &"IconButton"
-		button.custom_minimum_size = Vector2(0, 64)
-		button.focus_mode = Control.FOCUS_NONE
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.disabled = not read
-		button.text = "   " + (stone.title if read else _where_is(stone))
-		button.pressed.connect(func() -> void:
+		_list_stone(stone.title if read else _where_is(stone), stone == _stone and not _names, func() -> void:
 			_stone = stone
-			refresh())
-		%StoneList.add_child(button)
-	%NoStones.visible = _stone == null
-	%SlabBox.visible = _stone != null
-	if _stone and _stone != _carved:
-		_carved = _stone
-		%Slab.carve(_stone.title, %Slab.words.balanced(Saga.stone_words(_stone), 34, %Slab.words.size.x), 34)
+			_names = false).disabled = not read
+	%NoStones.visible = _stone == null and not _names
+	%SlabBox.visible = not %NoStones.visible
+	var written := StringName("fifty_%d" % found.size()) if _names else _stone.id if _stone else &""
+	if written != _carved:
+		_carved = written
+		if _names:
+			%Slab.carve("I cinquanta", ", ".join(found) + ".", NAMES_SIZE)
+		elif _stone:
+			%Slab.carve(_stone.title, %Slab.words.balanced(Saga.stone_words(_stone), 34, %Slab.words.size.x), 34)
+
+
+func _list_stone(text: String, picked: bool, pick: Callable) -> Button:
+	var button := Button.new()
+	button.theme_type_variation = &"SlotSelected" if picked else &"IconButton"
+	button.custom_minimum_size = Vector2(0, 64)
+	button.focus_mode = Control.FOCUS_NONE
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.text = "   " + text
+	button.pressed.connect(func() -> void:
+		pick.call()
+		refresh())
+	%StoneList.add_child(button)
+	return button
 
 
 ## La lastra ha le sue misure: nei pannelli stretti si rimpicciolisce tutta.

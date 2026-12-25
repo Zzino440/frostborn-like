@@ -7,7 +7,7 @@ script = ExtResource("1")
 id = &"stone_peaks_2"
 order = 13
 title = "La pietra delle orme"
-text = "Da quella collina partono delle orme. Vanno verso una radura con un cerchio di pietre.
-In fondo alle orme ho trovato cenere vecchia, e uno che dormiva."
+text = "Le orme scendono dalla quarta collina fino a un cerchio di pietre. In fondo c'eri tu, che dormivi.
+L'avevi già capito, vero? Non è questa la parte che non ti ho detto."
 place = &"place_iron_peaks"
 kings_needed = 2

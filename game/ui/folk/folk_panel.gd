@@ -32,7 +32,7 @@ func _bound() -> void:
 func tell(data: PersonData) -> void:
 	_data = data
 	_asking = false
-	_side.tell(data, Folk.line(data))
+	_side.tell(data, Folk.talk(data))
 	refresh()
 
 

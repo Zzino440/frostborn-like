@@ -13,11 +13,13 @@ const VERSES: Array[String] = [
 	"La terra ti ha assaggiato\ne ti ha sputato via.",
 	"Il fuoco è acceso.\nQualcuno ti stava aspettando.",
 	"Anche i lupi cadono.\nPoi tornano, più magri e più attenti.",
-	"I morti camminano perché hanno dimenticato.\nTu ricordi la strada di casa.",
+	"I morti camminano perché nessuno li chiama.\nTu sai ancora la strada di casa.",
 	"Una ferita è una riga nella saga.\nAdesso scrivi la prossima.",
 ]
 
 const FIRE_VERSE := 4                  ## parla del fuoco acceso: a focolare spento non si dice
+const NAMELESS_VERSE := 1              ## vale finché non si ha un nome; poi c'è NAMED
+const NAMED := "Da casa ti hanno chiamato per nome.\nHai sentito."
 
 var _verse := -1
 
@@ -28,7 +30,7 @@ func tell(fell: PlaceData, lost: Array, power: int) -> void:
 	_verse = next if next < _verse else next + 1
 	if _verse == FIRE_VERSE and not Hearth.is_lit():
 		_verse += 1
-	%Verse.text = VERSES[_verse]
+	%Verse.text = NAMED if _verse == NAMELESS_VERSE and Saga.hero_name else VERSES[_verse]
 	%Where.text = fell.title
 	for child in %Items.get_children():
 		child.queue_free()

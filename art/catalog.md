@@ -136,6 +136,7 @@ Nel gioco ma **senza l'ok dell'utente**. Quando uno è approvato (skill `asset-a
 | Luoghi | `environment/props/beacon`, `/runestone`, `/sack` | falò di segnale, pietra incisa, sacco della morte |
 | Base | `environment/buildings/hearth`, `/tannery`, `/furniture`, `/raid` | focolare, conceria, incudine, arredi e trofei, corno e sette stendardi |
 | Stendardi delle terre (2026-12-25, **da approvare**) | `environment/buildings/lands` | sei: tela 256×448 e icona 256, asta degli stendardi degli assalti; disegnati da `tools/land_banners.py` (pini, colosso, quercia, costole del gigante, cerchio di pietre, nave) |
+| Pietra dei cinquanta (2026-12-25, **da approvare**) | `environment/buildings/furniture/build_stone_fifty_icon_v01.png` | la pietra runica dei re, più alta e con la luce del fuoco; icona ricavata da quella di Skarde cambiando il colore delle rune |
 | Armi e attrezzi | `items/weapons`, `items/tools` | arco e freccia, scudo tondo; icone delle armi guardiano, custode e osso, piccone e accetta rinforzati |
 | Vestiti | `items/wear/hunter`, `items/wear/studded`, `wear_helmet_warden` | outfit cacciatore, battitore (`studded`: modelli v01 da 3D Builds, icone v02, 2026-12-23) e cuffia del guardiano |
 | Zaini | `items/bags/backpack` | di cuoio, del guardiano, del custode |

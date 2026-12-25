@@ -28,7 +28,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 1. Musica dei tumuli e delle cripte (oggi segnaposto): dopo il lavoro sull'aspetto dei tumuli (utente, 2026-12-24).
 2. Cosa resta da fare dopo il finale: armi degli ultimi due re, casa di pietra col cavapietre. Fatto il 2026-12-24: i giuramenti (`docs/progression.md`), un obiettivo sempre visibile per ogni terra.
 3. Nome vero del gioco.
-4. Nomi e storia: il taglialegna senza nome che lo ritrova dopo Vemund.
+4. Storia riscritta il 2026-12-25 (`docs/progression.md` → «La storia»): confermare trama, testi delle pietre e finale.
 5. Colori molto accesi del Fabbro e del Senza Nome (dipendono dalla luce approvata).
 
 **Claude da solo**

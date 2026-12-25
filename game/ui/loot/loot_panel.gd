@@ -111,7 +111,7 @@ func _set_loot(loot: LootContainer) -> void:
 		elif body is DeathSack:
 			%LootTitle.text = body.title
 		else:
-			%LootTitle.text = body.data.display_name if "data" in body and body.data else chest_name
+			%LootTitle.text = body.health.display_name if body is Enemy else chest_name
 		if body.has_method(&"open_lid"):
 			body.open_lid(true)
 	# Baule: caselle come lo zaino (80 px, 5 colonne), zaino toccabile, Deposita. Sacco pieno: 7 colonne più piccole.

@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = &"stone_dark_1"
 order = 6
-title = "La pietra del carbone"
-text = "Ketill non sopportava che un altro battesse il ferro meglio di lui.
-Comprò i nomi dei fabbri, uno a uno, e li pagò bene. Loro pensavano a uno scherzo."
+title = "Un verso vecchio"
+text = "«Due lupi lo videro. Due lupi tacquero.» L'avevo scritto per Vemund, che aveva sedici anni.
+È un buon verso. Mi sembrava un peccato usarlo una volta sola."
 place = &"place_dark_wood"
 kings_needed = 1

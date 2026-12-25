@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = &"stone_gorge_1"
 order = 8
-title = "La pietra dell'incudine"
-text = "I colpi che senti sotto la gola sono di Ketill: batte sempre lo stesso ferro.
-Ha cento mestieri rubati e nessuna idea sua."
+title = "La pietra dell'aratro"
+text = "Ketill fece un aratro per ogni casa e non volle niente in cambio. Con lui battevano in cento.
+Nel verso ne entrava uno. Dopo la festa, gli altri non trovarono più la porta di casa."
 place = &"place_rock_gorge"
 kings_needed = 1

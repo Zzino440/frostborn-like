@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = &"stone_dead_1"
 order = 10
-title = "La pietra dei piccoli"
-text = "Skarde prese i nomi di chi moriva di freddo: tanto non li usano più, diceva.
-Quasi tutti avevano meno anni dei loro cani."
+title = "La pietra dei dodici"
+text = "Nella notte bianca Skarde portò a valle undici bambini, in spalla, uno alla volta.
+Nella canzone ho scritto «tutti». Erano dodici."
 place = &"place_dead_forest"
 kings_needed = 2

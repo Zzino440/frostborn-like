@@ -196,6 +196,7 @@ func _in_game() -> void:
 
 	# Giornata: passa uscendo da una zona dopo 90 s, una volta sola a visita
 	_seasons._load({})
+	_main.map.free()   # come nel gioco: due terreni insieme dividono il materiale e il motore può cadere
 	_main._load_place(PINE)
 	await process_frame
 	var before: int = _seasons.days
