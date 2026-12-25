@@ -52,6 +52,7 @@ const MILESTONES := [
 	["Vestiti del corvo", {&"raven": 1}, 34.0, 52.0],
 	["Vestiti del custode", {&"runekeeper": 1}, 90.0, 130.0],
 	["Vestiti del signore dei lupi", {&"wolf": 1}, 90.0, 130.0],
+	["Vestiti dello jarl", {&"jarl": 1}, 90.0, 130.0],
 	["Lancia d'osso", {&"weapon_spear_bone": 1}, 1.5, 4.0],
 	["Arma di ferro", {&"weapon_sword_steel": 1}, 5.0, 12.0],
 	["Arma del guardiano", {&"weapon_sword_warden": 1}, 15.0, 32.0],
@@ -63,14 +64,14 @@ const MILESTONES := [
 ]
 
 const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
-## Gradi di equipaggiamento: vestiti (due = si sceglie), armi, Forza dell'insieme (la stessa con ogni arma del grado) e livelli di Fama con cui
+## Gradi di equipaggiamento: vestiti (più d'uno = si sceglie), armi, Forza dell'insieme (la stessa con ogni arma del grado) e livelli di Fama con cui
 ## si gioca l'anello di terre che li dà (docs/progression.md): le ricette del grado stanno tutte lì dentro, così un pezzo si
 ## apre quando i suoi materiali si trovano già, e il grado è finito prima dell'anello dopo.
 const TIERS := [
 	[["hunter"], [&"weapon_spear_bone"], 20, 1, 7],
 	[["studded", "bulwark"], [&"weapon_sword_steel", &"weapon_axe_war"], 40, 7, 12],
 	[["explorer", "raven"], [&"weapon_spear_warden", &"weapon_sword_warden", &"weapon_axe_warden"], 60, 12, 18],
-	[["runekeeper", "wolf"], [&"weapon_spear_runekeeper", &"weapon_sword_runekeeper", &"weapon_axe_runekeeper"], 80, 18, 25],
+	[["runekeeper", "wolf", "jarl"], [&"weapon_spear_runekeeper", &"weapon_sword_runekeeper", &"weapon_axe_runekeeper"], 80, 18, 25],
 ]
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)
 ## Danno al secondo di un'arma tenendo premuto, per grado (docs/balance.md → «Armi»): dalla lancia di legno, +30% a ogni grado,

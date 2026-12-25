@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/jarl/wear_trousers_jarl_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/jarl/wear_trousers_jarl_icon_v01.png" id="4"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="mend"]
+
+[sub_resource type="Resource" id="defense"]
+script = ExtResource("2")
+value = 5.0
+
+[sub_resource type="Resource" id="reduction"]
+script = ExtResource("2")
+stat = 1
+value = 0.075
+
+[sub_resource type="Resource" id="warmth"]
+script = ExtResource("2")
+stat = 6
+value = 10.0
+
+[resource]
+script = ExtResource("1")
+id = &"wear_trousers_jarl"
+icon = ExtResource("4")
+kind = 3
+display_name = "Braghe dello jarl"
+description = "Lana rosso bruno, ginocchiere d'acciaio orlate d'oro. Non toccano terra davanti a nessuno."
+rarity = 3
+slot = 3
+wear_male = ExtResource("3")
+hides = PackedStringArray("pelvis", "thigh", "shin")
+power = 9
+durability = 36
+mend_with = ExtResource("mend")
+mend_count = 3
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("warmth")])

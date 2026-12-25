@@ -5,10 +5,10 @@ la forma la scrive uno script nell'artefatto «3D Builds» di Claude, il resto (
 Niente crediti, e i pezzi fatti passano da un outfit all'altro. Qui flusso, scelte e pezzi; comandi, file e tempi in
 `tools/wear_3dbuilds/README.md`; storia in `docs/character.md` → «Outfit cacciatore: base da 3D Builds».
 
-**Fin dove è provata** (2026-12-24): base `hunter` fino al viewer, e cinque outfit sopra la base fino al gioco, con forma, colore e
+**Fin dove è provata** (2026-12-25): base `hunter` fino al viewer, e sei outfit sopra la base fino al gioco, con forma, colore e
 movimento approvati: quello di pelle (non comune, `studded` «del battitore»), quello dell'esploratore (raro, `explorer`), quello del
-signore dei lupi (epico, `wolf`) e i due da guerriero, di ferro e maglia (non comune, `bulwark` «del veterano») e di piume d'acciaio
-(raro, `raven` «del corvo»). Dall'uno all'altro sono passati metodo, script, sezioni della base e gli aiuti dei generatori
+signore dei lupi (epico, `wolf`) e i tre da guerriero, di ferro e maglia (non comune, `bulwark` «del veterano»), di piume d'acciaio
+(raro, `raven` «del corvo»), d'acciaio lucido e oro (epico, `jarl` «dello jarl»). Dall'uno all'altro sono passati metodo, script, sezioni della base e gli aiuti dei generatori
 (ricami, cordoni, placche, fibbie). Un pezzo riusato così com'è non l'ha ancora fatto nessuno: il primo che ci passa corregge questa
 pagina.
 
@@ -62,7 +62,9 @@ Regole dell'utente:
   forma. I capi che nelle immagini non ci sono si disegnano noi, dello stesso insieme.
 - **Più è raro, più è bello da vedere** dell'ultimo fatto: ricami, metallo, osso, pelliccia, più strati.
 - **Un animale su fibbie e spille si deve riconoscere**: la testa di lupo ha muso lungo e stretto, orecchie dritte e distanti, guance di
-  pelo (la prima sembrava un felino). Si guarda da vicino con `shot.py` prima di mostrarla.
+  pelo (la prima sembrava un felino). Un drago (jarl: il primo è stato rifiutato, «bestie») ha muso lungo e stretto, fauci aperte
+  coi denti in vista, corna, cresta, squame nette: si riconosce dal profilo contro il cielo, quindi testa a tutto tondo, mai un
+  rilievo steso sulla piastra. Si guarda da vicino con `shot.py`, di lato, da davanti e dalla camera del gioco, prima di mostrarla.
 - **Guanti con cinque dita**, sempre: è la mano della base.
 - **Un artefatto nuovo per ogni outfit**: quelli vecchi non si toccano.
 - In forma quello che fa ombra o si vede da lontano (strati, falde, orli, pieghe, fibbie, scaglie); cuciture, grana, trama e
@@ -74,8 +76,8 @@ armi sono oggetti a parte.
 ## 3. Forma dell'outfit
 
 1. `gen_<outfit>.py`, copia del più vicino: `gen_hunter_leather.py` (cuoio, scaglie, cinghie), `gen_explorer.py` (lana, ricami,
-   bordi di pelo, mantella), `gen_wolf.py` (cuoio a strati, argento, capi interi di pelo), `gen_bulwark.py` (piastre di ferro, maglia) o
-   `gen_raven.py` (piume d'acciaio, bronzo a nodi, bassorilievo). Prende da solo sezioni e capi della base e i
+   bordi di pelo, mantella), `gen_wolf.py` (cuoio a strati, argento, capi interi di pelo), `gen_bulwark.py` (piastre di ferro, maglia),
+   `gen_raven.py` (piume d'acciaio, bronzo a nodi, bassorilievo) o `gen_jarl.py` (acciaio lucido, oro a nodi e girali, gemme, teste di drago). Prende da solo sezioni e capi della base e i
    pezzi di `pieces.py` (quello del lupo anche ricami, cordoni e fibbie dell'esploratore); poi ha un blocco `# ---- NOME` per capo:
    si tengono quelli che servono, si riscrivono gli altri. In quello di pelle, tolto un blocco si tolgono anche i suoi nomi da `P`
    e le sue linee dall'ultima riga; nell'altro fanno da soli. I blocchi dopo possono usare le misure di quelli prima.
@@ -86,7 +88,8 @@ armi sono oggetti a parte.
    lacci, tracolla e mezze maniche si copia dal blocco. Le voci vanno prima del `part(…)` del loro pezzo, che dà loro il nome.
    **Metallo fine e ripetuto** (piume, trecce, nodi, fili, un animale in rilievo): con `steel.py`, non col costruttore, che perde ciò
    che è più sottile del suo `detail` e ci mette minuti. I suoi pezzi si appoggiano alle sezioni o a un pezzo già costruito (`fuori` in
-   `gen_raven.py` misura quanto sporge), e ogni piuma ha già la sua versione da gioco.
+   `gen_raven.py` misura quanto sporge), e ogni piuma ha già la sua versione da gioco. Una testa o una figura piena: `carve.py`; un drago
+   è già fatto in `drago.py`. Le squame sono foglie sottili posate una per una (`squama`): scavate sulla griglia vengono molli.
 4. Bordi, falde e toppe che il colore dovrà seguire si aggiungono a `lines.json` (ultima riga).
 5. `build.sh <cartella di lavoro> gen_<outfit>.py` finché è tutto a 0. Costruisce solo i pezzi cambiati, tre insieme; `look.png` è la
    foto intera, da vicino si guarda con `shot.py`. Ricami, cuciture e pelo si appoggiano sul capo già costruito: cambiato il capo, si
@@ -133,6 +136,23 @@ triangoli, chi sta sopra a chi; ogni chiave è spiegata in testa ai file), poi `
   cambiano in 2 cm e gli anelli si allungano di 4–5 volte. `ease=(10, dove)` li distende: 2,4 volte, quanto la pelle.
 - **Camaglio** (`curtain`): in cima tutto con la testa, l'orlo 90% petto e 10% collo, raccordo in 9 cm. Con più testa il ferro lo buca
   nei colpi, col raccordo più in alto si scopre la nuca.
+- **Collo e spalle a braccia giù** (jarl): la pelle sotto un capo è spenta, quindi dove collare, manica e calotta si scostano si vede il
+  vuoto. A braccia aperte non si nota: si guardano da vicino, fermi e in corsa (viewer: `head_front`, `head_back`, `torso_back`). Si chiude
+  con una striscia solo nel capo da gioco, scritta dal generatore (`bassa_griglia` in `gen_jarl.py`: fodera del collo, risvolto del collare,
+  imbottitura della calotta), e lo si dice all'utente. Chi sta sotto un pezzo fermo sta fermo con lui (`shoulders` in `outfit_jarl.py`).
+- **Manica che buca le lame della spalla** (jarl, braccio alzato): le lame seguono il braccio solo in parte (55% e 74%), la manica sotto lo seguiva
+  quasi tutta. Sotto le lame prende la loro quota, e una striscia di riempimento prende i pesi della lama che ha sopra (`bassa_griglia`, `arm`).
+  `sunk` si annulla vicino a un orlo anche se lo copre la lama accanto: `under_lames` guarda solo l'orlo libero e affonda fino a 3 cm. Punti di manica
+  a vista in 14 gesti: da 2.866 a 510.
+- **Due affondi si sommano** (`sunk` sotto il collare e sotto la calotta: 3,6 cm, un buco). Dove i due si coprono ne vale uno (`tucked`).
+- **Quanto guarda la cottura**: `reach` = quanto un dettaglio può sporgere sopra il capo ridotto (9 mm se non si dice; occhi, borchie, scaglie
+  e gemme del jarl 12–26: con meno escono scuri o a metà); `down` = quanto può starci sotto (6 mm); `square` = raggi dritti sulla faccia, per
+  rilievi bassi su facce larghe (elmo). Una scultura fatta di solidi uno sull'altro (nodi su un disco, scaglie) va anche per prima nel suo `over`.
+- **Striscia che entra nella pelle visibile** (fodera del collo del jarl): per `WEAR` è «pelle fuori». Bassa dove la pelle arriva sotto l'orlo,
+  alta solo alla nuca.
+- **Pezzo leggero scritto dal generatore**: tiene le aperture della scultura e, dove copre un altro pezzo, le stesse colonne di quello.
+- **Che cosa si rifà**: con `worn` o `fix`, o coi soli pesi (`w`) di un pezzo del generatore, bastano `weights` ed `export`, la texture resta buona. Cambiata la mesh leggera: `uv`, cottura del
+  capo (la cotta del jarl 270 s), colore, `export`. Quindi prima di ricuocere si raccolgono tutti i difetti, su foto del viewer ingrandite 4×.
 - I triangoli oltre la guida si dicono all'utente col numero: la scelta è sua. Per scendere: `tris` del pezzo, o meno scaglie.
 - La prova dei gesti resta leggera (richiesta dell'utente, ripetuta sul terzo outfit: il corpo è consolidato): i quattro gesti che
   piegano di più, si guarda la tavola e non si inseguono i millimetri. Un altro gesto solo per un dubbio:
@@ -165,9 +185,9 @@ Da qui vale `SKILL.md`: `.tres`, «Finitura», passi 7 e 8. In più:
 - non c'è una versione alta colorata: l'icona si fa dal `.glb` intero (`--wear --no-rim`; torso anche `--arms-down 50`, bracciali `--pair`, piume e lamine sottili `--dark-back`), dopo `finish_wear.py` se il capo ha il pelo;
 - **l'icona nel `.tres` si scrive quando il file c'è**: una risorsa che manca può bloccare il caricamento di tutto il `.tres`, e con lui `finish_wear.py`
   e le prove. Prima `finish_wear.py` senza la riga `icon`, poi icone, import, riga;
-- **se si affianca a un altro outfit dello stesso grado** (signore dei lupi accanto al custode, veterano accanto al battitore, corvo accanto all'esploratore, 2026-12-24): `.tres` e ricette ricalcati
+- **se si affianca a un altro outfit dello stesso grado** (signore dei lupi accanto al custode, veterano accanto al battitore, corvo accanto all'esploratore, jarl accanto ai due epici, 2026-12-25): `.tres` e ricette ricalcati
   sull'altro (stessi numeri, livelli e stazioni; cambia qualche ingrediente, che abbia lo stesso prezzo), `TIER_WEAR` di
-  `chest_loot.gd` e `TIERS` di `balance_report.gd` tengono un elenco per grado, un traguardo suo in `MILESTONES`, `or_target` nell'impresa
+  `chest_loot.gd` e `TIERS` di `balance_report.gd` tengono un elenco per grado, un traguardo suo in `MILESTONES`, l'id fra gli `or_targets` dell'impresa
   che chiedeva l'altro (testo entro 78 lettere), i testi di focolare e stazioni che nominavano solo quello (si cercano in `data/` col nome
   italiano, l'id non c'è: «abiti rari», «abiti epici»). La coppia va in `test_gear.gd`, che controlla che i numeri restino uguali; dal
   raro in su l'id va anche in `test_zones.gd`, che non vuole quei pezzi nelle terre più facili. Poi `bash tools/godot/run_tests.sh gear saga zones progression rewards`;
@@ -275,6 +295,22 @@ Del corvo (`art/wear_bases/hunter/raven/sculpt/`). Blocco = la funzione in `gen_
 | elmo con fascia a nodi e guance, testa di corvo | `elmo` | `helmet`, `helmet_bronze`, `helmet_trim`, `extra_crest` | `cap()` |
 | bracciali e schinieri a lame, ginocchiere a punta | `bracciali`, `schinieri`, `ginocchia` | `vambraces`, `shin_guards`, `knee_guards` | `gloves()`, `boots()`, `trousers()` |
 
+Dello jarl (`art/wear_bases/hunter/jarl/sculpt/`). Blocco = la funzione in `gen_jarl.py`; ricetta in `outfit_jarl.py`; colore = in
+`paint_jarl.py`. Quasi tutti i pezzi scrivono anche la loro versione da gioco (`bassa*`, in `low.json`).
+
+| Pezzo | Blocco | STL | Colore |
+|---|---|---|---|
+| testa di drago a tutto tondo, anche in piccolo | `drago.py`: `pezzi`, `leggera`; `testa_T`, `scaglie`, `spallacci` | `shoulder_dragons`, `dragon_scales`, `dragon_horns`, `dragon_teeth`, `dragon_mouth`, `dragon_eyes`, `extra_crest` | `coat()`: `gold`; `cap()` |
+| corazza lucida coi due draghi intrecciati | `corazza`, `draghi`, `stemma` | `cuirass`, `cuirass_gold`, `cuirass_piping`, `dragons` | `coat()`: `polished`, `gold` |
+| collare di cuoio alto con placche d'oro e granati | `collare`, `gola`, `granato` | `collar`, `collar_gold`, `collar_gems` | `coat()` |
+| spallacci lisci a due lame orlate | `spallacci`, `calotta`, `lama` | `shoulder_plates`, `shoulder_gold`, `shoulder_cloth` | `coat()` |
+| disco col nodo a quattro occhielli | `disco`, `nodo4`, `intreccio` | `back_disc`, `back_gems` | `coat()` |
+| cintura a placche d'oro | `cintura` | `belt`, `belt_gold`, `belt_gems` | `coat()` |
+| gonna a lastre con girali, oro e acciaio | `gonna`, `pannello`, `girali` | `skirt_plates`, `skirt_gold`, `skirt_scrolls`, `skirt_gems` | `coat()` |
+| elmo con la maschera d'oro, nodi sulla calotta | `elmo`, `losanga`, `extra` | `helmet`, `helmet_gold`, `helmet_plates`, `helmet_gems`, `extra_dome` | `cap()` |
+| bracciali con la treccia, ginocchiere a scudo, schinieri con la spina d'oro, lame sul piede | `bracciali`, `ginocchia`, `schinieri`, `piede`, `extra` | `vambraces*`, `knee_*`, `shin_*`, `boot_*`, `extra_inlay` | `gloves()`, `trousers()`, `boots()` |
+| fascia rossa e treccia d'oro su maniche e orlo | `fascia`, `extra` | `hem_band`, `extra_bands`, `extra_embroidery` | `coat()`: `cloth`, `thread_` |
+
 Dalla base: casacca, maniche, braghe con toppe, stivali e guanti sono in `art/wear_bases/hunter/sculpt/`, colore in
 `paint_hunter.py`. In coda a `gen_hunter.py` ci sono anche una cintura con coda annodata e un cappuccio più semplice, disegnati e
 mai approvati.
@@ -366,6 +402,10 @@ video invece di 0,7. La giacca supera la guida del 38%, gli stivali del 17%: det
   angolo e quota; poi almeno 8 mm di aria. Segnale nel costruttore: «The finished part is 2 separate pieces» su un capo che dovrebbe essere uno.
 - **Fessura sottile in una piastra tonda** (`steel.py`: guancia dell'elmo, ginocchiera): la griglia di `disk` fa il giro, quindi
   `plate(…, True)` e `normals(…, True)`; sennò la prima e l'ultima colonna non si toccano.
+- **Spigoli aperti di un millesimo dopo aver girato un pezzo** (teste del jarl, 16): `clean()` di `steel.py` saldava i punti ma ne
+  restituiva le copie non arrotondate, e la rotazione le separava. Ora li restituisce arrotondati a 0,001 mm.
+- **Spigoli con più di due facce in un pezzo specchiato** (scaglie sulla nuca, 1.984): una foglia che cade sul piano di mezzo si
+  schiaccia e si somma alla gemella. Quelle che non toccano la superficie si scartano (`drago.py`, `riga`).
 - **Facce girate al contrario**: le foto sembrano giuste, ma il costruttore svuota dove due gusci si coprono e la cottura del rilievo fa
   macchie. Le conta `build.sh` («girate» in `bordi.txt`, dev'essere 0). In una mesh scritta da noi il verso si controlla pezzo per
   pezzo: tappi, punte e fondi compresi. `lite.py` rovesciava i gusci che si attraversano: ora ricalcola le normali solo se ha chiuso un buco.
@@ -411,6 +451,16 @@ video invece di 0,7. La giacca supera la guida del 38%, gli stivali del 17%: det
 - **Ricamo a chiazze su un orlo a pieghe**: il capo ridotto taglia dritto sulle pieghe e la cottura cerca solo entro 9 mm. `reach=.018`.
 - **Rombetti scuri su una piastra**: un vertice della faccia interna buca quella fuori. La interna rientra di 4 mm (`tucked` in `outfit_raven.py`).
 - **Macchia chiara che sembra pelle**: prima di spostare la stoffa si rifà la foto con la pelle verde acceso. Era bronzo in luce.
+- **`nan` nelle mappe**: schegge di area nulla nate saldando le due metà. `outfit_low.py` ora le toglie da sé.
+- **Spicchi scuri su una lastra liscia**: l'ombra si calcola ai vertici, e lì la scultura ne ha pochi. `FINE=.008` nella ricetta divide i lati lunghi.
+- **Fessura sulla linea di mezzo** di un pezzo scritto dal generatore: mezza griglia, specchiata e saldata (`bassa_specchio`), non due copie.
+- **Corazza che buca lo stemma chinandosi**: si toglie il guscio dietro la lastra, tranne 14 mm lungo il bordo (`behind`); il pezzo col buco si
+  apre con `cut="ring"`.
+- **Riga chiara puntinata su un pezzo scritto dal generatore** (calotta del jarl): triangoli girati, perché dove le scaglie
+  finiscono ad arco l'anello di mezzo cadeva dentro l'arco. I suoi punti si scelgono nella mappa del pezzo (gradi, mm dal colmo), fuori dall'arco e
+  in ordine; ogni quadrato si taglia sulla diagonale corta (`corte`). Prima di ricuocere tutto si cuoce il solo pezzo e si guarda
+  la mappa (`outfit_piece.py`, 25 s): una mesh sbagliata dà strisce che nella riduzione non si vedono.
+- **`low` che non finisce in 10 minuti** (62 sculture): un capo per volta, tre insieme, poi `unisci` (README, sezione 3).
 - **Capo fuori dalle linee del gioco di qualche cm** (orlo del corvo, 2,4): `worn` lo fa salire lungo la sua superficie, col profilo della gonna
   (`short`), insieme ai pezzi appoggiati sopra; la cottura resta buona.
 - **Capo fuori dalle linee del gioco di qualche mm** (inizio dei guanti, fondo delle braghe): `ends` nella ricetta, 7 mm bastano.
@@ -437,6 +487,11 @@ video invece di 0,7. La giacca supera la guida del 38%, gli stivali del 17%: det
   ombra piena. Un minimo di `q.ao` sul pezzo (0,58) e metà cavità. Le foto da dietro si guardano ingrandite.
 - **Dentini lungo un bordo** (bracciali): tra due sculture accostate spunta lo spessore di una terza. La zona si decide a maggioranza (`soft`), poi
   `mend` in `paint_raven.py` spiana ombra e rilievo.
+- **Acciaio che sembra vernice bianca**: tinta troppo chiara. Lucido (`polished` in `paint_jarl.py`): non oltre `#8b8276`, metallo .76, ruvidità
+  .31, media del capo sotto .60 (`WEAR`). Si giudica accanto al corvo.
+- **Pezzo nero in gioco**: gli manca un minimo di `q.ao`. Ne ha uno ogni pezzo coperto a riposo o piccolo e attaccato a un altro (.40–.74).
+- **Lembo chiaro che spunta da sotto una piastra nei gesti**: la parte coperta si dipinge come il pezzo accanto, con un orlo dritto (maniche del
+  jarl, rosse sotto le lame fino a 44,2 cm). Costa un giro di colore, spostare la stoffa una cottura.
 - **Ferro e maglia che dal gioco si confondono**: la piastra va più chiara della maglia. Si giudica nella vista `game`, accanto agli
   altri outfit, non da vicino.
 

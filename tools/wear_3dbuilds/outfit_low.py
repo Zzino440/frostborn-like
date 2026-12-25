@@ -60,7 +60,7 @@ def shell(name,q):
     t=co[f]; ar=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)/2
     for want in (True,False):                                               # via le isolette, tappati i buchini
         l=pieces_of(f,len(co),vis==want); w=np.bincount(l[l>=0],ar[l>=0],minlength=len(f)); vis[(l>=0)&(w[l.clip(0)]<(2e-4 if want else 4e-4))]=not want
-    if "keep" in q: vis|=q["keep"](t.mean(1))                               # parti coperte che si vedono solo in movimento
+    if "keep" in q: k=q["keep"](t.mean(1)); vis|=k&~inside(co,f) if q.get("out") else k      # parti coperte che si vedono solo in movimento; `out`: solo il lato di fuori, sennò la fodera di una lastra sottile buca il davanti
     v=np.zeros(len(co),bool); v[f[vis].ravel()]=True; at=np.nonzero(v)[0]; v=rings(e,len(co),v,round(q.get("margin",.008)/size)); kf=v[f].all(1)
     if getattr(O,"TIGHT",False):                                            # margine in metri veri: dove la faccia interna ha triangoli lunghi, contato in giri se la porterebbe dietro tutta
         K=KDTree(len(at)); [K.insert(co[i],i) for i in at]; K.balance(); kf&=vis|np.array([k and K.find(p)[2]<q.get("margin",.008)*1.25 for k,p in zip(kf,t.mean(1))])
@@ -248,7 +248,13 @@ if __name__=="__main__":
         if "flat" in q:                                                     # rilievi bassi da lasciare alla normal map: qui si spianano prima di ridurre
             co,f=arrays(s.data); t=s.data.copy(); Rd.taubin(t,80); c2,_=arrays(t); s.data.vertices.foreach_set("co",(co+(c2-co)*q["flat"](co)[:,None]).astype(np.float32).ravel()); s.data.update()
         Rd.SMOOTH[n]=q.get("smooth",6); Rd.reduce(s,n,q["tris"],q.get("half",False)); bpy.data.objects.remove(s)
-        me=bpy.data.objects[n+"_low"].data; bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm,geom=[x for x in bm.faces if all(abs(v.co.x)<1e-6 for v in x.verts)],context="FACES"); bm.to_mesh(me); bm.free()      # doppioni sul piano di mezzo
+        me=bpy.data.objects[n+"_low"].data; bm=bmesh.new(); bm.from_mesh(me)
+        if q.get("half"):                                                   # le due metà si saldano in mezzo: dove un bordo finisce lì restava una fessura
+            m=[v for v in bm.verts if abs(v.co.x)<.0015]
+            for v in m: v.co.x=0
+            bmesh.ops.remove_doubles(bm,verts=m,dist=.0006)
+        bmesh.ops.delete(bm,geom=[x for x in bm.faces if all(abs(v.co.x)<1e-6 for v in x.verts)],context="FACES")      # doppioni sul piano di mezzo
+        bmesh.ops.delete(bm,geom=[v for v in bm.verts if sum(x.calc_area() for x in v.link_faces)<1e-9],context="VERTS"); bm.to_mesh(me); bm.free()      # schegge staccate di area nulla: stese diventano triangoli giganti
         co,f=arrays(me); e,k=edges_of(f); t=co[f]; l=np.stack([np.linalg.norm(t[:,i]-t[:,(i+1)%3],axis=1) for i in range(3)],1); ar=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)/2
         print("LOW %s: %d triangoli, bordi %d, >2 facce %d, a lama %d, %.0f s"%(n,len(f),(k==1).sum(),(k>2).sum(),(ar/(l.max(1)**2)<.05).sum(),time.time()-t0))
     for o in SC.values(): bpy.data.objects.remove(o)

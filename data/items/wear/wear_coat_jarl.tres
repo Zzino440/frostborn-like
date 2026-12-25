@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/jarl/wear_coat_jarl_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/jarl/wear_coat_jarl_icon_v01.png" id="4"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="mend"]
+
+[sub_resource type="Resource" id="defense"]
+script = ExtResource("2")
+value = 7.5
+
+[sub_resource type="Resource" id="reduction"]
+script = ExtResource("2")
+stat = 1
+value = 0.125
+
+[sub_resource type="Resource" id="mark"]
+script = ExtResource("2")
+stat = 2
+value = 25.0
+
+[sub_resource type="Resource" id="warmth"]
+script = ExtResource("2")
+stat = 6
+value = 19.0
+
+[resource]
+script = ExtResource("1")
+id = &"wear_coat_jarl"
+icon = ExtResource("4")
+kind = 3
+display_name = "Corazza dello jarl"
+description = "Due draghi d'oro intrecciati sul petto, altri due di guardia sulle spalle."
+rarity = 3
+slot = 1
+wear_male = ExtResource("3")
+hides = PackedStringArray("torso", "upperarm", "forearm", "waist", "hips")
+power = 17
+durability = 72
+mend_with = ExtResource("mend")
+mend_count = 6
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("mark"), SubResource("warmth")])

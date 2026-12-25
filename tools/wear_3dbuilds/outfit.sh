@@ -8,7 +8,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd -W)"; B="/z/Zzino/Programs/Game Dev/Blender/blender.exe"; O="$1"; FROM="${2:-low}"; V10=art/blender/characters/char_body_base_male_v10.blend; export PYTHONIOENCODING=utf-8 PYTHONDONTWRITEBYTECODE=1
 cfg() { sed -nE "s/.*\\b$1=\"([^\"]+)\".*/\\1/p" "$HERE/outfit_$O.py" | head -1; }
 ID="$(cfg ID)"; WORK="$(cfg WORK)"; G="$WORK/glb"; CAPI=$(grep -oE '^"[a-z_]+":dict\(slot' "$HERE/outfit_$O.py" | cut -d'"' -f2); STEPS="low uv weights test bake paint export"; on=0
-go() { timeout 300 "$B" --background --factory-startup --python "$HERE/outfit_$1.py" -- "$O" "${@:2}" < /dev/null 2>&1 | grep -E "^(LOW|ITEM|UV|BAKE|WEIGHTS|TEST|SKIN|EXPORT)|VUOTO|Error|Traceback|File \""; }
+go() { timeout 600 "$B" --background --factory-startup --python "$HERE/outfit_$1.py" -- "$O" "${@:2}" < /dev/null 2>&1 | grep -E "^(LOW|ITEM|UV|BAKE|WEIGHTS|TEST|SKIN|EXPORT)|VUOTO|Error|Traceback|File \""; }
 taglia() { timeout 100 "$B" --background --factory-startup --python tools/blender/split_wear.py -- "$G/wear_$1_$ID.glb" "$G/cut/wear_$1_$ID.glb" --slot $2 < /dev/null 2>&1 | grep -E "SPLIT|Error|Traceback"; }
 controlla() { timeout 100 "$B" --background "$V10" --python tools/blender/wear_check.py -- "$G/cut/wear_$1_$ID.glb" --slot $2 --hides $3 < /dev/null 2>&1 | grep -E "^WEAR|^  !|^  ✗|Error|Traceback"; }
 export -f go taglia controlla; export HERE B O V10 G ID

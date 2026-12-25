@@ -13,7 +13,7 @@ title = "Cuoio o ferro"
 text = "Dal Crafting: la casacca vecchia finisce nel corpetto o nella cotta nuova."
 event = &"made"
 target = &"wear_coat_studded"
-or_target = &"wear_coat_bulwark"
+or_targets = Array[StringName]([&"wear_coat_bulwark"])
 fame = 150
 rewards = Dictionary[ExtResource("2"), int]({
 ExtResource("r0"): 1

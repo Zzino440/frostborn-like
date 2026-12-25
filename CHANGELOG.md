@@ -2,6 +2,32 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.10.0 (2026-12-25, `develop`)
+
+La lista dei difetti quasi per intero: 48 voci fra correzioni e miglioramenti; da provare con F5, ascoltare e misurare sul telefono.
+- Combattimento: lampo rosso prima dei colpi, chi schiva colpisce più forte, urli in tre gradi, colpi e schianti che si vedono.
+- Pressione: la caccia del branco (si resta in una terra 5–6 minuti, poi arrivano i lupi), nemici ritarati, vita che torna man mano.
+- Progressione: otto tacche per terra, presagi, giuramenti, focolare che mostra cosa apre ogni gradino, vestiti che si consumano e si riparano.
+- Viandanti: altri cacciatori nelle terre, in pace o no; chi ne ammazza uno in pace è fuorilegge per tre giornate.
+- Storia riscritta, «I cinquanta», parole che si accendono, rune da incidere.
+- Mondo: pioggia e temporale, vento e aria diversi per terra, nebbia ai bordi e mappa del mondo rifatte, funghi da raccogliere, uscita camminando nella nebbia.
+- Personaggio: camminata e corsa dal passo umano, sei tagli di capelli e quattro barbe, un viso per ogni abitante.
+- Costruzione: il pezzo va dove serve, tutto si sposta, «Tutti» potenzia la casa in due tocchi, un arredo appena creato si posa subito, manichini dal Crafting.
+- Interfaccia: messaggi che si leggono e si rileggono, minimappa con tutto ciò che si tocca, usura nei pulsanti, zaino più leggibile.
+- Suoni: ogni evento il suo, versi dei nemici che non si accavallano più.
+- Modelli in 3D Builds: vedetta e riparo dei predoni, incudine, ceppo della quercia.
+- Più svelto: focolare e mappa del mondo non fermano più il gioco, luoghi e bauli delle terre sono già pronti quando li si incontra, avvio più corto, 150 MB di memoria video in meno nella base; una prova avvisa se un modello torna a pesare troppo.
+- Corretti rileggendo: freccia in volo di un nemico fermato, freccia schivata che colpiva lo stesso, braci che contavano come colpo schivato, felci sospese sul terreno spianato, caricamento che poteva non finire coi funghi di troppo, urlo tenuto premuto che usciva nella terra già ferma.
+
+## v0.9.0 (2026-12-25, `develop`)
+
+Serie del guerriero completa: tre outfit in ferro accanto a quelli già in gioco, stessi numeri; da provare con F5 e sul telefono.
+- Non comune «del veterano»: piastre di ferro e maglia, accanto al battitore.
+- Raro «del corvo»: piume d'acciaio e bronzo, accanto all'esploratore.
+- Epico «dello jarl»: acciaio lucido e oro, teste di drago sulle spalle, accanto a custode e signore dei lupi; si fa dai pezzi del corvo, senza pellicce d'orso.
+- Imprese dei giachi e bauli: valgono e danno anche gli outfit del guerriero.
+- Primo colpo e prima morte senza scatti; texture di tre outfit compresse.
+
 ## v0.8.0 (2026-12-25, `develop`)
 
 Tumuli e cripte rifatti, un fuoco solo per tutto il gioco e caricamenti ai passaggi; da provare con F5 e sul telefono.

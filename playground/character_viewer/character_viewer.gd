@@ -15,7 +15,7 @@ extends Node3D
 ##   Godot_console.exe --path <progetto> res://playground/character_viewer/character_viewer.tscn -- \
 ##     --shot=C:/percorso/out.png [--outfit=runekeeper] [--wear=wear_helmet_runekeeper,wear_coat_runekeeper] [--hold=tool_axe_base] \
 ##     [--clip=strike_mining] [--time=0.8] [--views=front,right,back,head] [--body=game|visible|hidden|bare] [--studio] [--ui]
-## Viste: full, front, back, left, right, threequarter, head, head_front, head_side, head_back, head_game, head_game_back, torso, hands, feet, game.
+## Viste: full, front, back, left, right, threequarter, head, head_front, head_side, head_back, head_game, head_game_back, torso, torso_back, hands, feet, game.
 
 const WEAR_DIRS := ["res://data/items/wear/", "res://playground/model_review/candidate_wear/"]   ## in gioco, poi in prova (fuori da git)
 const HELD_DIRS := ["res://data/items/tools/", "res://data/items/weapons/"]
@@ -42,6 +42,7 @@ const VIEWS := {
 	"head_game": [PI - 0.6, deg_to_rad(50.0), 2.2, "Head"],
 	"head_game_back": [0.6, deg_to_rad(50.0), 2.2, "Head"],
 	"torso": [PI - 0.4, 0.1, 1.6, "Chest"],
+	"torso_back": [0.4, 0.1, 1.6, "Chest"],
 	"hands": [PI - 0.6, 0.25, 1.2, "LeftHand,RightHand"],
 	"feet": [PI - 0.5, 0.35, 1.2, "LeftFoot,RightFoot"],
 	"hand_back": [-0.5, 0.15, 0.55, "LeftHand"],
@@ -51,7 +52,7 @@ const VIEWS := {
 	"game": [0.0, deg_to_rad(55.0), 14.5, 1.0],
 }
 const VIEW_LABELS := {"full": "Intero", "front": "Fronte", "back": "Retro", "left": "Sinistra", "right": "Destra",
-	"threequarter": "3/4", "head": "Testa", "head_front": "Testa davanti", "head_side": "Testa di lato", "head_back": "Testa dietro", "head_game": "Testa 50°", "head_game_back": "Testa 50° da dietro", "torso": "Busto", "hands": "Mani", "feet": "Piedi", "hand_back": "Mano dietro", "hand_low": "Mano sotto", "hand_side": "Mano di lato", "hand_front": "Mano davanti", "game": "Gioco 55°"}
+	"threequarter": "3/4", "head": "Testa", "head_front": "Testa davanti", "head_side": "Testa di lato", "head_back": "Testa dietro", "head_game": "Testa 50°", "head_game_back": "Testa 50° da dietro", "torso": "Busto", "torso_back": "Busto dietro", "hands": "Mani", "feet": "Piedi", "hand_back": "Mano dietro", "hand_low": "Mano sotto", "hand_side": "Mano di lato", "hand_front": "Mano davanti", "game": "Gioco 55°"}
 const FRAME := 1.0 / 30.0
 
 @onready var _model: CharacterModel = $CharacterModel

@@ -186,7 +186,7 @@ func _standing(objective: ObjectiveData) -> int:
 		&"king":
 			return int(Progress.has_beaten(objective.target))
 		&"place", &"made":
-			return int([objective.target, objective.or_target].any(func(id: StringName) -> bool: return Progress.firsts.has("%s:%s" % [objective.event, id])))
+			return int(([objective.target] + objective.or_targets).any(func(id: StringName) -> bool: return Progress.firsts.has("%s:%s" % [objective.event, id])))
 		&"built":
 			return int(SaveGame.has_built(objective.target))
 	return 0
@@ -202,7 +202,7 @@ func _set_of(item: ItemData) -> StringName:
 ## Le ricette che chiudono un obiettivo di `made` o `made_set`, dalla prima che si apre.
 func _recipes_for(objective: ObjectiveData) -> Array[RecipeData]:
 	var out: Array[RecipeData] = RecipeBook.all().filter(func(r: RecipeData) -> bool:
-		return (r.result.id if objective.event == &"made" else _set_of(r.result)) in [objective.target, objective.or_target])
+		return (r.result.id if objective.event == &"made" else _set_of(r.result)) in [objective.target] + objective.or_targets)
 	out.sort_custom(func(a: RecipeData, b: RecipeData) -> bool: return a.level < b.level)
 	return out
 
@@ -222,7 +222,7 @@ func recipe_now() -> RecipeData:
 ## si fa niente, o tocca al giocatore scegliere fra più cose.
 func thing_now() -> Resource:
 	var step := current()
-	if not step or step.event == &"made_set" or step.or_target != &"":
+	if not step or step.event == &"made_set" or not step.or_targets.is_empty():
 		return null
 	return Hearth.next() if step.event == &"hearth" else recipe_now()
 

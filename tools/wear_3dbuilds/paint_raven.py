@@ -16,15 +16,15 @@ C.update({k: np.array([int(v[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 25
 class Raven(War):
     work, size, shade = WORK, dict.fromkeys(ITEMS, 1024), (.52, .48, 1.2)
 
-    def burnished(self, m, tint="steel", bright=1., hammer=.40, worn=1., rough=.40, metal=.74):
-        """acciaio brunito: tono a nuvole larghe, colpi di martello appena visibili, scuro negli incavi, spigoli lucidi e graffi sottili"""
+    def burnished(self, m, tint="steel", bright=1., hammer=.40, worn=1., rough=.40, metal=.74, cloud=1.):
+        """acciaio brunito: tono a nuvole larghe (cloud = quanto), colpi di martello appena visibili, scuro negli incavi, spigoli lucidi e graffi sottili"""
         i = np.nonzero(m > .004)[0]
         p, low = self.p[i], self.low_(i)
         side = step(np.abs(self.x[i]), 14, 74)                                    # destra e sinistra hanno gli stessi pixel: sulla linea di mezzo le macchie farebbero un disegno allo specchio
         bowl, rnd = blows(p + noise(p, 30, 400)[:, None] * 7, 24)
         big, mid = fbm(p, 110, 3, 401), fbm(p, 27, 3, 402)
-        c = C[tint] * (bright * (1 + .17 * big * side + .07 * mid + .05 * (rnd[:, 0] - .5)))[:, None]
-        c = mix(c, C[tint + "_lo"], np.clip(.24 * side * step(fbm(p, 58, 3, 403), .08, .75) + .80 * step(low, .12, .80), 0, 1))
+        c = C[tint] * (bright * (1 + cloud * (.17 * big * side + .07 * mid + .05 * (rnd[:, 0] - .5))))[:, None]
+        c = mix(c, C[tint + "_lo"], np.clip(.24 * cloud * side * step(fbm(p, 58, 3, 403), .08, .75) + .80 * step(low, .12, .80), 0, 1))
         rub = np.clip(self.edge[i] * (.85 + .8 * mid) * worn, 0, 1)
         scratch = np.maximum(nicks(p, 52, .7, 2), .55 * nicks(p, 30, .45, 3)) * step(noise(p, 64, 404), -.05, .40) * side
         c = mix(c, C[tint + "_hi"], np.clip(.80 * rub + .42 * scratch, 0, 1))

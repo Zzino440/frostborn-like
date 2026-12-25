@@ -13,8 +13,8 @@ mirror=lambda T:(T*(-1,1,1))[:,::-1]                                         # l
 both=lambda T:np.concatenate([T,mirror(T)])
 def stl(T):
     T=np.asarray(T,"<f4"); n=unit(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0])); o=np.zeros(len(T),dtype=np.dtype([("n","<f4",3),("v","<f4",(3,3)),("a","<u2")])); o["n"],o["v"]=n,T; return bytes(80)+struct.pack("<I",len(T))+o.tobytes()
-def clean(T):                                                               # via i triangoli nulli
-    q=np.round(T,3); return T[~((q[:,0]==q[:,1]).all(1)|(q[:,1]==q[:,2]).all(1)|(q[:,0]==q[:,2]).all(1))]
+def clean(T):                                                               # punti al millesimo e via i triangoli nulli (senza arrotondare, un pezzo girato dopo si riapre)
+    q=np.round(T,3); return q[~((q[:,0]==q[:,1]).all(1)|(q[:,1]==q[:,2]).all(1)|(q[:,0]==q[:,2]).all(1))]
 def volume(T): return float(np.einsum("ij,ij->",T[:,0],np.cross(T[:,1],T[:,2])))/6
 def outward(T): return T if volume(T)>=0 else T[:,::-1]
 def _quads(I):                                                              # indici (righe, colonne) -> triangoli, normale = colonne x righe

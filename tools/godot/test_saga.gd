@@ -93,7 +93,7 @@ func _exists(objective: Resource) -> bool:
 	match objective.event:
 		&"gathered", &"looted", &"made":
 			return (_catalog.item(objective.target) != null or _coming(objective.target)) \
-					and (objective.or_target == &"" or _catalog.item(objective.or_target) != null)
+					and objective.or_targets.all(func(id: StringName) -> bool: return _catalog.item(id) != null)
 		&"made_set":
 			return not _saga._recipes_for(objective).is_empty() or _coming(objective.target)
 		&"built":
@@ -186,7 +186,7 @@ func _do(step: Resource) -> void:
 		&"looted":
 			_events.looted.emit(_catalog.item(step.target), missing)
 		&"made":
-			_events.crafted.emit(_catalog.item(step.or_target if step.or_target else step.target), missing)   # dove si sceglie vale anche l'altro
+			_events.crafted.emit(_catalog.item(step.or_targets[-1] if step.or_targets else step.target), missing)   # dove si sceglie vale anche l'ultimo
 		&"made_set":
 			_events.produced.emit(_saga._recipes_for(step)[0].result, missing)
 		&"built":
