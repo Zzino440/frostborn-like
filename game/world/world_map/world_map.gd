@@ -426,11 +426,7 @@ func _show_resources(row: Container, place: PlaceData, side: int) -> void:
 	for c in row.get_children():
 		row.remove_child(c)
 		c.queue_free()
-	var found := place.resources.duplicate()
-	if place.kind == PlaceData.Kind.BARROW:
-		for item: ItemData in (load("res://data/barrows/%s.tres" % String(place.id).trim_prefix("place_")) as BarrowData).king_loot:
-			found.append(item)
-	for item in found:
+	for item: ItemData in place.resources + place.king_loot:
 		var icon := TextureRect.new()
 		icon.texture = item.icon
 		icon.custom_minimum_size = Vector2(side, side)

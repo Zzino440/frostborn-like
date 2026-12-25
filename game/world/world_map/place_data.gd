@@ -22,7 +22,8 @@ const KIND_NAMES := ["Base", "Bosco", "Roccioso", "Tumulo"]
 @export var unlock := ""                  ## cosa serve per arrivarci, scritto nella scheda del plastico (vuota = niente)
 @export var kings_needed := 0             ## re dei tumuli da abbattere prima di poterci andare (Progress.is_open)
 @export var power := 0                    ## Forza consigliata (Player.power), scritta nella scheda; non chiude niente
-@export var king: StringName              ## tumuli: chi ci sta in fondo
+@export var king: StringName              ## tumuli: chi ci sta in fondo…
+@export var king_loot: Array[ItemData] = []   ## …e i materiali del suo baule, come icone nella modale: gli stessi di `BarrowData`, che si porta dietro tutto il tumulo (lo controlla test_progression)
 @export_range(0.0, 1.0) var cold := 0.0   ## freddo di suo, sempre (vette): neve e gelo (Seasons.snow_at, frost_at)
 @export_group("Tacche")                   ## docs/progression.md → «Le terre conosciute» (Notches); vuoto = casa e tumuli
 @export var landmark := ""                ## il suo luogo unico, com'è detto: «Il pino caduto»

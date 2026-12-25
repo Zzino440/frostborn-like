@@ -265,6 +265,21 @@ Misura con la sonda `scatti` (`FRESCO=1 bash tools/godot/probe_android.sh vk sca
 - **Camminata e chiusura dei pannelli**: nessuna pipeline nuova; 3–11 fotogrammi lenti ogni 2,5 s, come nel controllo da fermi (3–6). È margine di GPU (14,7–15,8 ms su 16,7 di budget, e a 120 Hz un fotogramma in ritardo dura 25 ms), non uno scatto da togliere.
 - **Bordo della base** (PG a 26 m): 52,7 FPS, GPU 17,1 ms; nebbia del bordo spenta 15,9 (≈1,2 ms di nebbia su mezzo schermo). Al centro 58,7.
 
+## Scatti: pannelli che leggevano dal disco (2026-12-25, su PC, **da misurare sul telefono**)
+
+| Il gioco resta fermo | Prima | Dopo |
+|---|---|---|
+| Focolare, a ogni ridisegno | 170–240 ms | circa 6 ms |
+| Mappa del mondo, tocco su un tumulo | 771 ms la prima volta, poi circa 90 | 0,7 ms |
+| «La forza di…» | 50 ms | 0,1 ms |
+| Avvio della partita, senza grafica (media di 4) | 10,6 s | 9,8 s |
+
+- **Causa**: per scrivere un nome o quattro icone si caricava dal disco tutto un re (`EnemyData`: modello, suoni, mosse) o tutto un tumulo (`BarrowData`: stanze e nemici). Nessuno lo teneva, quindi si ricominciava ogni volta.
+- **Correzione**: il nome da `Saga.king_name`, i luoghi dal `Catalog`, i materiali del re da `PlaceData.king_loot`. Che dicano le stesse cose dei dati veri lo controlla `test_progression`.
+- **Regola**: un pannello non carica nemici, tumuli o mappe per leggerne una riga. Il dato leggero si ripete dove serve e una prova lo tiene uguale.
+- **Il resto**: nei primi tre atti giocati dal bot (circa 75 minuti di gioco) nessun caricamento oltre 12 ms fuori dalle schermate; la mappa del mondo si apre in 29–40 ms.
+- **Effetti nuovi al primo uso** (finestra, pipeline preparate al volo): capriola, raccolta, livello, neve, passi nella neve e nebbia ai bordi nessuna; arrivo del branco 3–4, primo baule posato 8, mappa del mondo circa 86 la prima volta (130–166 ms, mentre la nebbia copre lo schermo).
+
 ## Nebbia del bordo: il costo non è nella texture (2026-12-17)
 - Bordo della base (PG a 26 m), Media: nebbia di oggi 16,4–17,2 ms; rumore con mipmap 16,9; rumore 128 px 17,1; entrambi 17,0; nebbia spenta 15,9. Nessuna variante della texture aiuta: il costo è la trasparenza su mezzo schermo, non la lettura del rumore.
 - Anche senza nebbia il bordo resta più caro del centro (15,9 contro 15,3): si vede più terreno e più roba.

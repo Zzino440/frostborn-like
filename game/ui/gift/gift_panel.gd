@@ -64,7 +64,7 @@ func _refresh() -> void:
 		_offered = offered
 		_picked = offered[0] if offered.size() == 1 else null
 		_build()
-	%Title.text = "La forza di %s" % (load("res://data/enemies/%s.tres" % king) as EnemyData).display_name
+	%Title.text = "La forza di %s" % Saga.king_name(king)
 	%Note.text = FIRST if Progress.gifts_from(king).is_empty() else MORE
 	for card in _cards:
 		card.show_picked(card.gift == _picked)

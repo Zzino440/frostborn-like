@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://game/world/world_map/place_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="3"]
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="10"]
+[ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="11"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="12"]
+[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="13"]
 
 [resource]
 script = ExtResource("1")
@@ -16,3 +19,4 @@ kind = 3
 kings_needed = 0
 power = 30
 king = &"enemy_king_hunter"
+king_loot = Array[ExtResource("3")]([ExtResource("11"), ExtResource("12"), ExtResource("13")])

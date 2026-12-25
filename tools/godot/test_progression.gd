@@ -172,8 +172,10 @@ func _sources(place: Resource) -> Dictionary:
 		for item: Resource in map.data.king_loot.keys() + map.data.side_loot.keys() + map.data.uniques + [map.data.trophy]:
 			if item:
 				out[item.id] = [0, 0]
+		_check(place.king_loot == map.data.king_loot.keys(), "%s: sulla mappa del mondo il bottino del re è un altro" % place.title)
 	if place.king != &"":
 		var king: Resource = load("res://data/enemies/%s.tres" % place.king)
+		_check(root.get_node(^"Saga").king_name(place.king) == king.display_name, "%s: nei pannelli ha un altro nome" % king.display_name)
 		for item: Resource in king.drops.keys() + king.chance_drops.keys():
 			out[item.id] = [0, 0]
 	map.free()

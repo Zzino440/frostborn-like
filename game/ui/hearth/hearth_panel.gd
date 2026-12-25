@@ -149,7 +149,7 @@ func _wants(entry: HearthLevelData) -> String:
 
 
 func _king(entry: HearthLevelData) -> String:
-	return (load("res://data/enemies/%s.tres" % entry.king) as EnemyData).display_name
+	return Saga.king_name(entry.king)
 
 
 # --- Il gradino scelto ---------------------------------------------------------------------------------------

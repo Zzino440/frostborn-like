@@ -4,8 +4,6 @@ extends PanelContainer
 
 signal choose_pressed
 
-const PLACES := "res://data/places/"
-const ENEMY := "res://data/enemies/%s.tres"
 const FACE: Texture2D = preload("res://assets/third_party/game_icons/viking_head.svg")
 const SHADOW := Color(0.05, 0.07, 0.09, 0.8)
 const DIM := Color(1.0, 1.0, 1.0, 0.6)
@@ -23,10 +21,9 @@ var _choose := Button.new()
 
 func _init(king: StringName) -> void:
 	_king = king
-	_name = (load(ENEMY % king) as EnemyData).display_name
-	for file in ResourceLoader.list_directory(PLACES):
-		var place := load(PLACES + file) as PlaceData if file.ends_with(".tres") else null
-		if place and place.king == king:
+	_name = Saga.king_name(king)
+	for place in Catalog.places():
+		if place.king == king:
 			_barrow = place
 	theme_type_variation = &"DetailPanel"
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL

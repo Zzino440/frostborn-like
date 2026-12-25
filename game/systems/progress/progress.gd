@@ -410,7 +410,7 @@ func why_closed(place: PlaceData) -> String:
 		return "Nessuno sa ancora come arrivarci"
 	var missing := place.kings_needed - kings.size()
 	var next := KINGS.filter(func(id: StringName) -> bool: return not has_beaten(id))
-	var who: String = load("res://data/enemies/%s.tres" % next[0]).display_name if not next.is_empty() else "un re dei tumuli"
+	var who: String = Saga.king_name(next[0]) if not next.is_empty() else "un re dei tumuli"
 	return "Si apre quando cade %s" % who if missing == 1 else "Prima devono cadere %d re: il primo è %s" % [missing, who]
 
 

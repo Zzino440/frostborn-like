@@ -590,7 +590,8 @@ func next_king() -> Dictionary:
 	return {}
 
 
-## «Vemund il Cacciatore»: è il titolo del passo che lo chiede.
+## «Vemund il Cacciatore»: è il titolo del passo che lo chiede, già in memoria. Da `EnemyData` si caricherebbe dal disco tutto il re
+## (modello, suoni, mosse: 50 ms sul PC) per leggerne il nome; che siano uguali lo controlla test_progression.
 func king_name(king: StringName) -> String:
 	for objective in _objectives:
 		if objective.event == &"king" and objective.target == king:
