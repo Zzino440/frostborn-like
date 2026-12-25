@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/systems/crafting/crafting_place.gd" id="script"]
-[ext_resource type="PackedScene" path="res://assets/environment/trees/pine/tree_pine_stump_model_v01.glb" id="stump"]
-[ext_resource type="PackedScene" path="res://assets/environment/buildings/furniture/build_anvil_model_v01.glb" id="anvil"]
+[ext_resource type="PackedScene" path="res://assets/environment/buildings/furniture/build_anvil_model_v02.glb" id="anvil"]
 [ext_resource type="Texture2D" path="res://assets/third_party/game_icons/anvil_impact.svg" id="icon"]
 
 [sub_resource type="BoxShape3D" id="reach"]
@@ -18,11 +17,7 @@ title = "Incudine"
 icon = ExtResource("icon")
 metadata/surface = &"stone"
 
-[node name="Stump" parent="." instance=ExtResource("stump")]
-transform = Transform3D(0.95, 0, 0, 0, 0.8, 0, 0, 0, 0.95, 0, 0, 0)
-
 [node name="Model" parent="." instance=ExtResource("anvil")]
-transform = Transform3D(1.35, 0, 0, 0, 1.3, 0, 0, 0, 1.5, -0.04, 0.5, 0)
 
 [node name="Shape0" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)

@@ -1,4 +1,4 @@
 origine: quercia del Bosco cupo (legno duro), forma e texture da script, senza generazione
 tecnica: tronco e rami in geometria + 92 ciuffi di foglie a cards, Blender headless: tools/blender/make_oak.py --seed 3
 ciuffo: tools/paint_leaves.py --seed 7 (512x512, dipinto da script); corteccia: quella del pino v02 scurita
-risultato: 708 tris, 2 texture 512 (corteccia, fronde con alpha a ritaglio), 6,3 x 6,2 x 5,7 m; ceppo 70 tris (--stump)
+risultato: 708 tris, 2 texture 512 (corteccia, fronde con alpha a ritaglio), 6,3 x 6,2 x 5,7 m; il ceppo è rifatto: tree_oak_stump.txt

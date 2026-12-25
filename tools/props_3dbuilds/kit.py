@@ -8,19 +8,21 @@ Metri, assi di Blender (x destra, y lontano, z su).
 """
 import glob, json, math, os, pickle, sys
 import bpy, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import low_single
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 A = sys.argv[sys.argv.index("--") + 1:]
 MODE, WORK = A[0], A[1]
-SIDE, BAKE = 1024, 2048
 # posto di ogni pezzo nell'atlante: x, y (dall'alto), larghezza, altezza, in pixel su 1024. Le stesse di paint.py.
 CELL = {"trunk": (0, 0, 128, 512), "pole": (128, 0, 64, 512), "plank_a": (192, 0, 72, 512), "plank_b": (264, 0, 72, 512), "plank_c": (336, 0, 72, 512),
     "hide": (408, 0, 312, 384), "rung": (408, 384, 40, 128), "end": (448, 384, 64, 64), "hurdle": (720, 0, 304, 200), "wrap": (720, 200, 304, 72), "skull": (720, 272, 240, 240),
     "cover": (0, 512, 384, 400), "furs": (384, 512, 320, 160), "stone_a": (704, 512, 160, 160), "stone_b": (864, 512, 160, 160), "basket": (384, 672, 320, 104), "basket_top": (704, 672, 104, 104)}
 PAD = 2.5
-marks = {}
-for f in glob.glob(os.path.join(WORK, "kit_*.json")): marks.update(json.load(open(f))["marks"])
+kits = [json.load(open(f)) for f in glob.glob(os.path.join(WORK, "kit*.json"))]; marks = {k: v for q in kits for k, v in q["marks"].items()}; SIDE = kits[0].get("side", 1024); BAKE = SIDE * 2
+SOLO = kits[0].get("pieces", {})                    # gli oggetti di gen_single.py: posto nell'atlante e sculture da cuocere insieme ("over")
+if SOLO: CELL = {k: tuple(q["cell"]) for k, q in SOLO.items()}
 
 
 def at(name, u, v):
@@ -188,7 +190,7 @@ def mesh(name, v, f, uv, no, col=None):
 
 BUILD = {"trunk": lambda n, T: tube(n, T, 9, 6, (False, True)), "pole": lambda n, T: tube(n, T, 6, 4), "rung": lambda n, T: tube(n, T, 5, 3), "plank_a": plank, "plank_b": plank, "plank_c": plank, "wrap": wrap, "hurdle": hurdle,
     "hide": lambda n, T: sheet(n, 1, 1), "cover": lambda n, T: sheet(n, 1, 1), "stone_a": dome, "stone_b": dome, "basket": basket, "skull": lambda n, T: shrink(n, 300), "furs": lambda n, T: shrink(n, 420, True)}
-REACH = {"wrap": .05, "hurdle": .06, "furs": .06, "skull": .03, "stone_a": .06, "stone_b": .06, "basket": .04, "trunk": .05, "pole": .03, "rung": .02}
+REACH = {"oak_stump": .05, "anvil_log": .05, "wrap": .05, "hurdle": .06, "furs": .06, "skull": .03, "stone_a": .06, "stone_b": .06, "basket": .04, "trunk": .05, "pole": .03, "rung": .02}
 
 
 def make_low():
@@ -201,15 +203,16 @@ def make_low():
     mp = bpy.data.materials.new("pos"); mp.use_nodes = True; nt = mp.node_tree; nt.nodes.clear(); g = nt.nodes.new("ShaderNodeNewGeometry"); ad = nt.nodes.new("ShaderNodeVectorMath"); ad.operation = "ADD"; ad.inputs[1].default_value = (5, 5, 5)
     em = nt.nodes.new("ShaderNodeEmission"); o = nt.nodes.new("ShaderNodeOutputMaterial"); nt.links.new(g.outputs["Position"], ad.inputs[0]); nt.links.new(ad.outputs[0], em.inputs["Color"]); nt.links.new(em.outputs[0], o.inputs["Surface"])
     out = {}; total = 0
-    for name in [n for n in CELL if n in BUILD]:
+    for name in [n for n in CELL if n in (low_single.BUILD if SOLO else BUILD)]:
         path = os.path.join(WORK, name + ".stl")
         if not os.path.exists(path): print("manca", path); continue
-        v, f = dense(name); T = BVHTree.FromPolygons(v.tolist(), f.tolist()); low = BUILD[name](name, T); no = normals(low); out[name] = (low.v, low.f, low.uv, no); tr = sum(len(q) - 2 for q in low.f)
+        v, f = dense(name); T = BVHTree.FromPolygons(v.tolist(), f.tolist()); low = low_single.BUILD[name](Low, ray, at, name, T, marks[name]) if SOLO else BUILD[name](name, T); no = normals(low, 40 if SOLO else 52); out[name] = (low.v, low.f, low.uv, no); tr = sum(len(q) - 2 for q in low.f)
         print("LOW %-9s %4d triangoli" % (name, tr)); k = 0; F, U, N = [], [], []
         for q, u, b in zip(low.f, low.uv, low.bake):
             if b: F.append(q); U.append(u); N += no[k:k + len(q)].tolist()
             k += len(q)
         if not F: continue
+        for k in SOLO.get(name, {}).get("over", []): a, b = dense(k); f = np.concatenate([f, b + len(v)]); v = np.concatenate([v, a])
         me = bpy.data.meshes.new("hi"); me.from_pydata(v.tolist(), [], f.tolist()); me.shade_smooth(); hi = bpy.data.objects.new("hi", me); sc.collection.objects.link(hi); me.materials.append(mp); lo = mesh("lo", low.v, F, U, N); lo.data.materials.append(mb)
         for x in bpy.context.selected_objects: x.select_set(False)
         hi.select_set(True); lo.select_set(True); bpy.context.view_layer.objects.active = lo; far = REACH.get(name, .03)
@@ -234,10 +237,10 @@ def sky(co, no, T, rays=72, far=1.5):
 
 def mount(kit, out, mat):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-    items = json.load(open(kit))["items"]; low = pickle.load(open(os.path.join(WORK, "low.pkl"), "rb")); V, F, U, N, I = [], [], [], [], []; r = np.random.default_rng(7); tint = []
+    low = pickle.load(open(os.path.join(WORK, "low.pkl"), "rb")); items = [e for e in json.load(open(kit))["items"] if e["piece"] in low]; V, F, U, N, I = [], [], [], [], []; r = np.random.default_rng(7); tint = []
     for e in items:
         v, f, uv, no = low[e["piece"]]; M = np.array(e["matrix"]); R = np.linalg.inv(M[:3, :3]).T; b = len(V); V += (np.array(v) @ M[:3, :3].T + M[:3, 3]).tolist(); F += [[i + b for i in q] for q in f]; U += uv
-        n = no @ R.T; N.append(n / np.linalg.norm(n, axis=1, keepdims=True)); I += [len(tint)] * len(f); warm = r.normal(0, .035); k = {"wrap": .10, "stone_a": .10, "stone_b": .10}.get(e["piece"], .085); tint.append(np.clip(1 + r.normal(0, k), .80, 1.16) * np.array([1 + warm, 1, 1 - warm]))
+        n = no @ R.T; N.append(n / np.linalg.norm(n, axis=1, keepdims=True)); I += [len(tint)] * len(f); warm = r.normal(0, .035); k = {"wrap": .10, "stone_a": .10, "stone_b": .10}.get(e["piece"], .085); tint.append(np.ones(3) if SOLO else np.clip(1 + r.normal(0, k), .80, 1.16) * np.array([1 + warm, 1, 1 - warm]))
     V, N = np.array(V), np.concatenate(N); T = BVHTree.FromPolygons(V.tolist(), F); at_v = {}; col = []; k = 0; memo = {}
     for q, i in zip(F, I):
         for j in q:

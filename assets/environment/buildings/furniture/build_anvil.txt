@@ -1,0 +1,8 @@
+origine: nessun concept; la v01 (make_anvil.py, 764 tris) era di scatole sopra il ceppo di pino schiacciato
+via: 3D Builds, senza crediti (2026-12-25): «Incudine sul ceppo cerchiato» https://claude.ai/artifact/RhrW52HHpg7Lb7usND3x9f
+forma: tools/props_3dbuilds/gen_single.py anvil: ferro col corno, foro quadro e bordi sbeccati, quattro arpioni nel legno, tondo con due cerchi di ferro, pinze appese
+modello: low_single.py (mesh ad anelli appoggiate alla scultura) + kit.py low e mount; i cerchi sono cotti nella normale, non sono geometria
+texture: paint_single.py, 512: colore, normali, ORM (verde ruvidità, blu metallo)
+risultato: build_anvil_model_v02 550 tris, 0,75 x 0,61 x 0,91 m; icona v02 con render_icon.py --prop 30
+approvato: da approvare (Claude in autonomia)
+collisione: quella di prima, in build_anvil.tscn

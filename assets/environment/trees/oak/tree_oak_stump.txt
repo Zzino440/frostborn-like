@@ -1,0 +1,8 @@
+origine: nessun concept; la v01 (make_oak.py --stump, 70 tris) era un cilindro a dieci lati
+via: 3D Builds, senza crediti (2026-12-25): «Ceppo di quercia abbattuta» https://claude.ai/artifact/XpTeg2EBm94pAQaSjHf1pF
+forma: tools/props_3dbuilds/gen_single.py oak_stump: nove radici a contrafforte, tacca e taglio dell'ascia, la cerniera scheggiata dove il tronco si è strappato
+modello: low_single.py (anelli appoggiati alla scultura) + kit.py low e mount
+texture: paint_single.py, 512: colore e normali; la corteccia è quella della quercia in piedi, scaldata
+risultato: tree_oak_stump_model_v02 509 tris, 1,57 x 1,68 x 0,69 m
+approvato: da approvare (Claude in autonomia)
+collisione: quella di prima, in game/world/tree_oak/tree_oak_stump.tscn

@@ -1,6 +1,9 @@
 # Oggetti d'ambiente da 3D Builds
 
-Costruzioni e oggetti del mondo fatti di pezzi scolpiti e riusati, senza crediti. Provato il 2026-12-25 con la vedetta e il riparo dei predoni (15 pezzi, un atlante, una mesh per luogo).
+Costruzioni e oggetti del mondo scolpiti in 3D Builds, senza crediti. Provato il 2026-12-25 in due modi:
+- **costruzioni**, fatte di pezzi riusati: vedetta e riparo dei predoni (15 pezzi, un atlante, una mesh per luogo), passi qui sotto;
+- **oggetti singoli**, con la texture tutta loro: incudine e ceppo della quercia → «Oggetti singoli».
+
 **Mai armi**, nemmeno finte o stilizzate: 3D Builds non le fa. Per quelle ci sono `asset-3d` (TRELLIS.2) o Meshy.
 
 `S` = cartella di lavoro fuori dal progetto, `B` = Blender `--background --factory-startup --python`. Artefatto, costruttore `cad` e somma da controllare: `tools/wear_3dbuilds/README.md`, sezione 1, punto 2.
@@ -14,7 +17,16 @@ Costruzioni e oggetti del mondo fatti di pezzi scolpiti e riusati, senza crediti
 7. **In Godot**: due import, poi nel `.glb.import` il materiale esterno (`_subresources/materials/<nome>/use_external`), un `StandardMaterial3D` solo per tutte le cose del kit con `vertex_color_use_as_albedo`; texture compresse con le mipmap. La neve ci si posa da sola (`SnowSkin`).
 8. **Foto in gioco** a coperto, tramonto, notte e neve: `tools/godot/style_shot.gd -- --place= --atmosphere= --at=<nodo> --seed=`.
 
+## Oggetti singoli
+Stessi passi, tre file diversi (incudine 550 tris, ceppo 509, texture 512):
+1. `gen_single.py S/<cosa> <cosa>` al posto di `gen_timber.py`: i pezzi e in `kit.json` le celle dell'atlante (`pieces`), i segni che servono alla mesh e alla pittura (`marks`) e i pezzi da cuocere sopra un altro senza farne geometria (`over`: i cerchi di ferro del ceppo).
+2. Le sculture escono dalla stessa cartella (`--only`), poi `B kit.py -- low S/<cosa>`: `kit.json` con `pieces` prende le mesh da `low_single.py`, **fatte a mano ad anelli** appoggiati alla scultura coi raggi. Per Blender vanno copiati **tutti e due** (`kit.py` e `low_single.py`).
+3. `paint_single.py S/<cosa> <uscita>` dipinge dalla posizione nella scultura, coi pennelli di `brush.py` (gli stessi di `paint.py`); con del ferro scrive anche `_orm`.
+4. `mount`, poi in Godot come sopra. Icona: `B textured.py -- <glb> <albedo> <normal> <orm o -> <out.glb>` mette le texture nel modello, poi `render_icon.py --prop`.
+
 ## Problemi noti
+- Riduzione e UV automatiche su un oggetto piccolo: isole minuscole, metà texture sprecata, bordi molli. Una mesh ad anelli costa mezz'ora e meno triangoli.
+- Buchi neri nella cottura sui rilievi alti (cerchi, ribattini): raggio troppo corto, `REACH` in `kit.py`.
 - **Colori**: col cielo coperto la luce d'ambiente è azzurra. Un legno con rosso/blu 1,1 esce blu, 1,4 esce grigio, 1,7–1,9 esce bruno: si dipinge più caldo e più scuro di come sembra in Blender (`GRADE` in `paint.py`). Per un modello già fatto basta un materiale esterno con la tinta (`ruin_palisade_base_material.tres`).
 - `--only` su un pezzo che il montaggio allunga dà «The assembly resizes or mirrors that part»: per questo le sculture escono da una cartella senza montaggio.
 - Blender non apre uno script in un percorso con spazi: copiarlo nella cartella di lavoro. `python` è un `.bat`: niente argomenti con spazi, percorsi relativi al progetto.

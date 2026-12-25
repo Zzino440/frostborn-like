@@ -133,10 +133,10 @@ Nel gioco ma **senza l'ok dell'utente**. Quando uno è approvato (skill `asset-a
 |---|---|---|
 | Creature | `creatures/bear`, `creatures/lord` | orso, re dei tumuli |
 | Tumuli e cripte | `environment/barrow`, `environment/ruins/barrow` | segni delle porte (`barrow_door_sign_*_v01`, `tools/barrow_signs.py`), torcia al muro `barrow_torch` v01 (Meshy, 1.262 tris, texture 512), fiamma simulata `barrow_flame_sheet` v01 (atlante 1024, materiale nostro, `tools/flame/sim_torch_flame.py`), statua del re guerriero `barrow_statue` v01 (Meshy, 2.088 tris, pietra del kit), ingresso. Il kit delle stanze è approvato (`barrow_kit`, `barrow_smith_kit` qui sopra) |
-| Terre | `environment/trees/oak`, `environment/rocks/frost`, `environment/ores/frost`, `rocks/limestone/rock_limestone_cliff` | quercia, spoglia e ceppo; roccia e cristalli di gelo; rupe |
+| Terre | `environment/trees/oak`, `environment/rocks/frost`, `environment/ores/frost`, `rocks/limestone/rock_limestone_cliff` | quercia, spoglia e ceppo (ceppo v02 del 2026-12-25, 3D Builds, 509 tris: radici, tacca dell'ascia, cerniera scheggiata); roccia e cristalli di gelo; rupe |
 | Fuoco | `environment/fire` | fiamma dei fuochi grandi `fire_pyre_sheet` v01 (2026-12-24, simulata, `tools/flame/sim_torch_flame.py --shape pyre`); quella piccola è `barrow_flame_sheet` v01 dei tumuli. Chi le usa: `docs/world.md` → «Il fuoco» |
 | Luoghi | `environment/props/beacon`, `/runestone`, `/sack` | falò di segnale, pietra incisa, sacco della morte |
-| Base | `environment/buildings/hearth`, `/tannery`, `/furniture`, `/raid` | focolare, conceria, incudine, arredi e trofei, corno e sette stendardi |
+| Base | `environment/buildings/hearth`, `/tannery`, `/furniture`, `/raid` | focolare, conceria, incudine (v02 e icona v02 del 2026-12-25, 3D Builds, 550 tris: tondo cerchiato, arpioni, pinze), arredi e trofei, corno e sette stendardi |
 | Stendardi delle terre (2026-12-25, **da approvare**) | `environment/buildings/lands` | sei: tela 256×448 e icona 256, asta degli stendardi degli assalti; disegnati da `tools/land_banners.py` (pini, colosso, quercia, costole del gigante, cerchio di pietre, nave) |
 | Pietra dei cinquanta (2026-12-25, **da approvare**) | `environment/buildings/furniture/build_stone_fifty_icon_v01.png` | la pietra runica dei re, più alta e con la luce del fuoco; icona ricavata da quella di Skarde cambiando il colore delle rune |
 | Armi e attrezzi | `items/weapons`, `items/tools` | arco e freccia, scudo tondo; icone delle armi guardiano, custode e osso, piccone e accetta rinforzati |

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqqe8nmoot00p"
-path="res://.godot/imported/build_anvil_icon_v01.png-a8e2d1b8ee0983bbcb105a92a5f0c03c.ctex"
+uid="uid://dx8qwt2obu3ny"
+path="res://.godot/imported/build_anvil_icon_v02.png-741f4c9b26465865948cf4a25c4574e0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environment/buildings/furniture/build_anvil_icon_v01.png"
-dest_files=["res://.godot/imported/build_anvil_icon_v01.png-a8e2d1b8ee0983bbcb105a92a5f0c03c.ctex"]
+source_file="res://assets/environment/buildings/furniture/build_anvil_icon_v02.png"
+dest_files=["res://.godot/imported/build_anvil_icon_v02.png-741f4c9b26465865948cf4a25c4574e0.ctex"]
 
 [params]
 
