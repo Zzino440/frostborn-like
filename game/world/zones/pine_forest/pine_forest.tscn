@@ -63,6 +63,7 @@ shafts = 16
 data_directory = "res://game/world/zones/pine_forest/terrain_data"
 material = SubResource("material")
 assets = ExtResource("2")
+cast_shadows = 0
 displacement_sharpness = 0.5
 top_level = true
 metadata/_edit_lock_ = true

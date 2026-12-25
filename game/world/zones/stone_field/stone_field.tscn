@@ -70,6 +70,7 @@ bloom = 0.7
 data_directory = "res://game/world/zones/stone_field/terrain_data"
 material = SubResource("material")
 assets = ExtResource("2")
+cast_shadows = 0
 displacement_sharpness = 0.5
 top_level = true
 metadata/_edit_lock_ = true
