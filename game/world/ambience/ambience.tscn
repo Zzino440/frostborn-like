@@ -34,7 +34,8 @@ shadow_enabled = true
 shadow_bias = 0.02
 shadow_normal_bias = 0.6
 directional_shadow_mode = 0
-directional_shadow_max_distance = 26.0
+directional_shadow_max_distance = 22.5
+directional_shadow_fade_start = 0.92
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

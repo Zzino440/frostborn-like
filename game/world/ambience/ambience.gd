@@ -92,8 +92,9 @@ const NEAREST_FOG_END := 24.0                 ## …e non si chiude prima di cos
 const GLOW_AT := Vector3(0.0, 2.2, 1.2)        ## chiarore del PG: sopra e verso la camera, rischiara il lato che si vede
 const INDOOR := 5                      ## indice della luce dei tumuli
 ## Fin dove arriva l'ombra del sole, in distanze della camera: sfuma appena oltre l'ultimo pezzo di suolo che si vede. Una fascia
-## sola invece di quattro (docs/optimization.md → «60 FPS»): attorno al PG la grana dell'ombra è la stessa.
-const SHADOW_REACH := 2.08
+## sola invece di quattro (docs/optimization.md → «60 FPS»): attorno al PG la grana dell'ombra è la stessa, con un quarto della memoria
+## (sul telefono l'atlante è 1024: `directional_shadow/size.mobile` in project.godot).
+const SHADOW_REACH := 1.8
 const FLASH := Color(0.75, 0.84, 1.0)          ## un lampo: di che colore, e quanta luce in più
 const FLASH_POWER := 1.0
 
