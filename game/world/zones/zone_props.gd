@@ -186,11 +186,17 @@ func _place_boulders(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vec
 			continue
 		var node: Boulder = boulder.instantiate()
 		node.setup(wide, tall, rng.randf_range(0.25, 0.35), deg_to_rad(rng.randf_range(0.0, 10.0 if spur else 4.0)), rng, boulder_material)
-		node.position = Vector3(p.x, Ground.height(data, p) - Ground.overhang(data, p, Vector3.UP, r * 0.9), p.z)   # raggio della sua collisione, oltre a quanto affonda già il suo setup
+		node.position = p
+		_sit_boulder(node, r, data)
 		node.rotation.y = rng.randf() * TAU
 		group.add_child(node)
 		_boulders.append(p)
 		_boulder_r.append(r)
+
+
+## Un masso a terra: affonda di quanto sporge il bordo della sua collisione, oltre a quanto affonda già il suo setup.
+func _sit_boulder(node: Node3D, r: float, data: Terrain3DData) -> void:
+	node.position.y = Ground.height(data, node.position) - Ground.overhang(data, node.position, Vector3.UP, r * 0.9)
 
 
 ## Rovine (scenario, a volte col baule): diverse tra loro, su terreno quasi piano, lontane dall'arrivo. La prima dove
@@ -603,6 +609,10 @@ func _level_ground(c: Vector3, r: float, data: Terrain3DData) -> float:
 			var k := 1.0 - smoothstep(r + 0.3, reach, _flat(p - c))
 			if k > 0.0:
 				data.set_height(p, lerpf(data.get_height(p), level, k))
+	var stones := get_node_or_null(^"Boulders")   # posati per primi, stessi numeri di `_boulders`: seguono il terreno nuovo
+	for i in (stones.get_child_count() if stones else 0):
+		if _flat(_boulders[i] - c) < reach + _boulder_r[i]:
+			_sit_boulder(stones.get_child(i), _boulder_r[i], data)
 	_leveled = true
 	return level
 
