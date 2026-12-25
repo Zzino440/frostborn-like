@@ -144,7 +144,7 @@ Lettura: è chi schiva **sempre e bene**, a quel lampo; chi gioca ne sbaglia qua
 
 - **Un pulsante** a sinistra di Attacco (**Q**), nascosto finché non si conosce un urlo; anello che si riempie e secondi che mancano. Spento se l'urlo vuole un bersaglio e a tiro non c'è nessuno.
 - **Toccare = una parola**: esce dopo 0,38 s, come prima. **Tenere premuto** ne dice un'altra ogni ~0,38 s, finché se ne sanno (`Progress.words_known`: una, più una per ognuno dei primi due re). All'ultima parte da solo; lasciando prima parte subito, con le parole dette fino in fondo.
-- Si grida **camminando piano**. Una schivata prima che esca lo annulla senza consumare la ricarica, anche a due parole già dette. Premuto troppo presto (si rotola, si mangia, si raccoglie, manca poco alla ricarica, il nemico non è ancora a tiro) parte appena può, finché il dito resta giù: un urlo solo per pressione.
+- Si grida **camminando piano**. Una schivata prima che esca lo annulla senza consumare la ricarica, anche a due parole già dette; lo stesso uscendo nella nebbia col pulsante premuto. Premuto troppo presto (si rotola, si mangia, si raccoglie, manca poco alla ricarica, il nemico non è ancora a tiro) parte appena può, finché il dito resta giù: un urlo solo per pressione.
 - Il bersaglio è quello agganciato se è a tiro, altrimenti il più vicino; se cade mentre si grida si va sul più vicino. +25% di danno per ogni re abbattuto.
 - **Cosa fanno le parole**: più portata; chi dura (Boato, Radici, Pelle di pietra, Fratello lupo) dura di più e non fa più male, Vampa e Folgore fanno più danno; la ricarica si allunga. Così una parola sola resta utile: esce prima e torna prima. Non cambiano mai la distanza a cui si aggancia e il 60% di Pelle di pietra.
 

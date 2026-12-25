@@ -200,6 +200,14 @@ func _interrupted() -> void:
 		_player.galdr.sing()
 		await _frames(1)
 	_check(_left(&"galdr_flame") > 0.0, "toccando ancora il pulsante a metà del gesto l'urlo esce lo stesso")
+	_player.galdr.refill()
+	await _until_free()
+	_player.galdr.sing(true)
+	await _frames(20)
+	_player.halt()                         # uscito nella nebbia col pulsante premuto: si apre la mappa del mondo
+	_player.galdr.let_go()
+	await _frames(60)
+	_check(_left(&"galdr_flame") == 0.0 and _shown() == "" and _player.is_free(), "fermandosi il gioco l'urlo tenuto si perde e non costa niente")
 
 
 ## Tenendo premuto se ne dicono di più: una in più per ognuno dei primi due re. Vampa: 45 danni entro 3,5 m, torna in 25 s.

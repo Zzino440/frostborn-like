@@ -587,9 +587,11 @@ func face(body: Node3D) -> void:
 				visual.rotation.y + wrapf(atan2(-to.x, -to.z) - visual.rotation.y, -PI, PI), AIM_TIME)
 
 
-## Il gioco si interrompe (mappa del mondo, un'altra app): via i pulsanti tenuti, che nessuno rilascerà, e lo slancio della schivata.
+## Il gioco si interrompe (mappa del mondo, un'altra app): via i pulsanti tenuti, che nessuno rilascerà, lo slancio della schivata
+## e il gesto a metà (un urlo tenuto uscirebbe nella terra già ferma, spendendo la ricarica).
 func halt() -> void:
 	release_buttons()
+	break_off(null)
 	_dodge_left = 0.0
 	velocity = Vector3.ZERO
 
