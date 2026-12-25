@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/bag_backpack"
+        "frostborn-like/hammer_mat_leather"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "small simple travel sack for a viking survivor, a plain soft drawstring bag of undyed grey-brown coarse wool cloth, round and squat, about as wide as it is tall, gathered and cinched at the top by a thick braided hemp rope tied in a simple knot with two short rope ends, the fabric bunched in soft folds around the neck, one plain dark leather carrying strap looped from the neck to the bottom, the sack sits on its rounded bottom slightly bulging as if half full, very simple chunky shape with few details, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, three-quarter view, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette, no shadow on the ground, nothing hanging loosely"
+        "seamless tileable material texture, flat surface seen straight from the front filling the whole image, old dark reddish brown leather, smooth worn hide with fine creases and small wrinkles, subtle scuffs and lighter rubbed areas, no stitches, no seams, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, even flat diffuse lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no objects, no border, no text"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        51862,
+        6103,
         "fixed"
       ]
     }
@@ -569,7 +569,7 @@
             "widgets_values": [
               1024,
               1024,
-              4
+              2
             ]
           },
           {
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              51862,
+              6103,
               "fixed"
             ]
           },
