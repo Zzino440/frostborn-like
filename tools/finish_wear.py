@@ -6,7 +6,7 @@ Più capi si danno insieme: gli import di Godot, la parte lenta, sono due in tut
 1. taglio della parte coperta (`split_wear.py`, solo torso e braghe: slot dal .tres);
 2. copia in assets/items/wear/<outfit>/wear_<capo>_<outfit>_male_model_vNN.glb
    (NN = la versione dopo l'ultima; --v NN riscrive quella versione, per i giri di uno stesso candidato non approvato);
-3. import di Godot, `.import` col bone_map e texture_map_mode=1 come gli altri capi, secondo import; se il capo ha il
+3. import di Godot, `.import` col bone_map e texture_map_mode=1 come gli altri capi, texture compresse, secondo import; se il capo ha il
    pelo (materiale <outfit>_fur) anche il materiale ritagliato condiviso dell'outfit (`wear_3dbuilds/fur_godot.py`);
 4. `wear_male` del .tres sul file nuovo (stampa la versione di prima, per tornare indietro);
 5. WEAR (wear_check.py, slot e hides dal .tres) e CHECK (check_character.gd).
@@ -80,6 +80,17 @@ def cut(p):
     p.src = glb
 
 
+def compress(folder, stem):
+    """texture del capo compresse per la scheda grafica (un quarto della memoria video): da sé Godot lo fa solo quando
+    l'editor le vede in 3D, e un import da riga di comando non ci passa mai"""
+    for imp in folder.glob(stem + "_*.import"):
+        t = imp.read_text(encoding="utf-8")
+        for key, value in {"compress/mode": 2, "compress/normal_map": int("_normal." in imp.name), "roughness/mode": 1,
+                           "detect_3d/compress_to": 0}.items():
+            t = re.sub(rf"^{key}=.*$", f"{key}={value}", t, flags=re.M)
+        imp.write_text(t, encoding="utf-8")
+
+
 def check(p):
     out = run([BLENDER, "--background", str(BODY), "--python", "tools/blender/wear_check.py", "--", str(p.dest),
                "--slot", p.slot] + (["--hides", ",".join(p.hides)] if p.hides else []))
@@ -108,6 +119,7 @@ for p in pieces:
     t = re.sub(r"_subresources=\{.*?\n(?=gltf/naming_version)", lambda _: subres, t, flags=re.S)
     t = t.replace("gltf/texture_map_mode=0", "gltf/texture_map_mode=1")
     imp.write_text(t, encoding="utf-8")
+    compress(p.dir, p.dest.stem)
 run([GODOT, "--headless", "--path", ".", "--import"])
 
 # 4. .tres

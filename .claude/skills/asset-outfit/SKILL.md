@@ -115,7 +115,8 @@ Tutti i capi di un outfit in un comando solo: tagli e controlli insieme, import 
 1. taglio della parte coperta (`split_wear.py`, solo torso e braghe; slot e `hides` letti dal `.tres`);
 2. copia in `assets/items/wear/<outfit>/wear_<capo>_<outfit>_male_model_vNN.glb`, `vNN` = versione dopo l'ultima
    (mai sopra una esistente). I giri successivi dello **stesso candidato non approvato** riscrivono con `--v NN`;
-3. import di Godot, `.import` col `bone_map` e `texture_map_mode=1` (senza, il capo esplode in gioco), secondo import; se il
+3. import di Godot, `.import` col `bone_map` e `texture_map_mode=1` (senza, il capo esplode in gioco) e texture compresse per la
+   scheda grafica (`compress`: da riga di comando Godot le lascia intere, quattro volte la memoria video), secondo import; se il
    capo ha il pelo, anche il suo materiale (`<outfit>_fur.tres` nella cartella dell'outfit);
 4. `wear_male` del `.tres` sul file nuovo; stampa la versione di prima: se il candidato è scartato si rimette quella e
    si cancellano i file `vNN` (glb, `.import`, texture estratte);

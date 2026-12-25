@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bl5u6dxrhq54l"
-path="res://.godot/imported/wear_trousers_bulwark_male_model_v01_trousers_color.jpg-90116a93b91f7cf9e990b7bc6229abcb.ctex"
+path.s3tc="res://.godot/imported/wear_trousers_bulwark_male_model_v01_trousers_color.jpg-90116a93b91f7cf9e990b7bc6229abcb.s3tc.ctex"
+path.etc2="res://.godot/imported/wear_trousers_bulwark_male_model_v01_trousers_color.jpg-90116a93b91f7cf9e990b7bc6229abcb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "07ec8cb98f768d9a13cd5e1d44892e5f"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/items/wear/bulwark/wear_trousers_bulwark_male_model_v01_trousers_color.jpg"
-dest_files=["res://.godot/imported/wear_trousers_bulwark_male_model_v01_trousers_color.jpg-90116a93b91f7cf9e990b7bc6229abcb.ctex"]
+dest_files=["res://.godot/imported/wear_trousers_bulwark_male_model_v01_trousers_color.jpg-90116a93b91f7cf9e990b7bc6229abcb.s3tc.ctex", "res://.godot/imported/wear_trousers_bulwark_male_model_v01_trousers_color.jpg-90116a93b91f7cf9e990b7bc6229abcb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -28,7 +30,7 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=0
+roughness/mode=1
 roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
