@@ -30,6 +30,7 @@ void fragment() {
 	if (left < gone || tex.a < 0.4) {
 		discard;
 	}
+	tex.rgb = min(tex.rgb, 0.8);                   // un capo tinto oltre il bianco non si accende mentre se ne va (CharacterModel._tint)
 	vec3 orm = texture(orm_map, UV).rgb;
 	float rim = 1.0 - smoothstep(0.0, 0.16, left - gone);
 	float dusty = clamp(gone * 1.4 + rim * 0.6, 0.0, 1.0) * step(0.001, gone);

@@ -397,6 +397,7 @@ func set_outline_gap(metres := OUTLINE_GAP) -> void:
 ## Copia con lo stencil di ogni materiale, una sola e tenuta viva: una copia nuova a ogni cambio arma faceva
 ## ricompilare lo shader (Godot lo libera quando l'ultimo materiale che lo usa sparisce), uno scatto a ogni cambio.
 static var _stencil_copies := {}
+static var _black: Texture2D               ## un punto nero, per `_spare_light_parts`
 
 
 ## Sagoma visibile quando il personaggio è coperto (xray_silhouette.gdshader).
@@ -428,7 +429,21 @@ func _tint(meshes: Array, color: Color, prefix := "") -> void:
 			if material and material.resource_name.begins_with(prefix):
 				material = material.duplicate()
 				material.albedo_color = color
+				if maxf(color.r, maxf(color.g, color.b)) > 1.0:
+					_spare_light_parts(material)
 				mesh.set_surface_override_material(surface, material)
+
+
+## Una tinta oltre il bianco schiarisce una stoffa scura, ma accende come una lampada gli orli già chiari: si moltiplica per il nero
+## dove la texture è chiara (il suo rosso fa da maschera).
+static func _spare_light_parts(material: BaseMaterial3D) -> void:
+	if not _black:
+		_black = ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGB8))
+	material.detail_enabled = true
+	material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	material.detail_albedo = _black
+	material.detail_normal = material.normal_texture
+	material.detail_mask = material.albedo_texture
 
 
 ## Veste lo slot (ItemData.Slot) col capo, nella mesh fatta per questo corpo (maschile o femminile), legata allo
