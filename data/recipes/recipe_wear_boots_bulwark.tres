@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_bulwark.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/wear/wear_boots_hunter.tres" id="wear_boots_hunter"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="res_nail_iron_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="res_leather_strip_base"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("wear_boots_hunter"): 1,
+ExtResource("res_nail_iron_base"): 3,
+ExtResource("res_leather_strip_base"): 1
+})
+craft_time = 4.0
+station = &"forge"
+level = 8
+category = 2
+order = 29

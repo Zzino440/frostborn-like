@@ -1,0 +1,9 @@
+outfit raro «del corvo» (raven), capo: corazza col corvo di bronzo in rilievo, gorgiera a lame, collana ritorta con due teste di corvo, spallacci e schiena di piume d'acciaio, cinturone a borchie, piastre sui fianchi, gonna di piume sulla tunica prugna con la treccia d'osso
+origine: concept wear_outfit_raven_concept_v01 (art/concept/items/wear/raven/); forma in 3D Builds (https://claude.ai/artifact/1KrbVXVW59Ef1Gx8sdHzbF) sulle sezioni della base hunter, nessun credito
+forma: tools/wear_3dbuilds/gen_raven.py (stoffa e cuoio) e steel.py (piume, piastre, nodi, bassorilievo); sculture in art/wear_bases/hunter/raven/sculpt/
+capo: bash tools/wear_3dbuilds/outfit.sh raven (ricetta outfit_raven.py, colore, ORM e normal da paint_raven.py, nessuna texture generata)
+ritocchi: orlo di tunica e piume 2,4 cm più alto della forma approvata (regola «sopra le ginocchia», 0,674); maniche e tunica rientrano dove le piastre le coprono; 4.933 triangoli prima del taglio, +1% sulla guida dopo
+finitura: python tools/finish_wear.py <capo intero> wear_coat_raven
+risultato: 5.057 triangoli, guida 5000, texture 1024 (ORM 512), 1915 KB, hides torso, upperarm, forearm, waist, hips; WEAR ok, CHECK ok
+capo intero, prima del taglio: art/wear_bases/hunter/raven/wear_coat_raven.glb
+forma, colore e movimento approvati dall'utente il 2026-12-24

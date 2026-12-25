@@ -1,0 +1,9 @@
+outfit raro «del corvo» (raven), capo: guanti chiusi a cinque dita di cuoio nero, bracciali d'acciaio a scaglie di piuma orlati di bronzo
+origine: concept wear_outfit_raven_concept_v01 (art/concept/items/wear/raven/); forma in 3D Builds (https://claude.ai/artifact/1KrbVXVW59Ef1Gx8sdHzbF) sulle sezioni della base hunter, nessun credito
+forma: tools/wear_3dbuilds/gen_raven.py (stoffa e cuoio) e steel.py (piume, piastre, nodi, bassorilievo); sculture in art/wear_bases/hunter/raven/sculpt/
+capo: bash tools/wear_3dbuilds/outfit.sh raven (ricetta outfit_raven.py, colore, ORM e normal da paint_raven.py, nessuna texture generata)
+ritocchi: partono 4 mm più in basso della forma approvata (0,575); bracciali tutti sull'avambraccio
+finitura: python tools/finish_wear.py <capo intero> wear_bracers_raven
+risultato: 2.096 triangoli, guida 2500, texture 1024 (ORM 512), 1074 KB, hides hands, sleeve_end; WEAR ok, CHECK ok
+capo intero, prima del taglio: art/wear_bases/hunter/raven/wear_gloves_raven.glb
+forma, colore e movimento approvati dall'utente il 2026-12-24

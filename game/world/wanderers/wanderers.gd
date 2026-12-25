@@ -32,7 +32,7 @@ const WEAPONS := {
 }
 const TOOLS := {PlaceData.Difficulty.EASY: "base", PlaceData.Difficulty.MEDIUM: "iron", PlaceData.Difficulty.HARD: "hard"}
 const OUTFITS := {
-	PlaceData.Difficulty.EASY: ["hunter"], PlaceData.Difficulty.MEDIUM: ["studded"], PlaceData.Difficulty.HARD: ["explorer", "wolf"]}
+	PlaceData.Difficulty.EASY: ["hunter"], PlaceData.Difficulty.MEDIUM: ["studded", "bulwark"], PlaceData.Difficulty.HARD: ["explorer", "raven", "wolf"]}
 const MAYBE := {"helmet": 0.45, "bracers": 0.6}   ## gli altri pezzi li hanno tutti
 const DYES: Array[Color] = [Color.WHITE, Color.WHITE, Color(0.8, 0.86, 0.96), Color(0.96, 0.82, 0.68), Color(0.8, 0.9, 0.76)]
 

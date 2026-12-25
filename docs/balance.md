@@ -100,16 +100,19 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 | Grado | Vestiti | Armi | Stazione | Livelli | Forza | Difesa / riduzione | Vestiti, attivo | Arma, attivo |
 |---|---|---|---|---|---|---|---|---|
 | 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / 15% | 6,2 min | 2,1 min |
-| 2 battitore | + lingotti, chiodi, cuoio | spada di ferro, ascia da guerra | fucina | 8–11 | 40 | 12 / 22% | 16,2 min | 9,7–11,2 min |
-| 3 esploratore, armi del guardiano | + rame, pelliccia d'orso, argento | lancia, spada, ascia | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
+| 2 battitore o veterano | + lingotti, chiodi, cuoio | spada di ferro, ascia da guerra | fucina | 8–11 | 40 | 12 / 22% | 16,2 min | 9,7–11,2 min |
+| 3 esploratore o corvo, armi del guardiano | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | lancia, spada, ascia | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
 | 4 custode delle rune o signore dei lupi, armi del custode | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo) | lancia, spada, ascia | pietra delle rune; stivali e bracciali all'incudine | 19–24 | 80 | 20 / 37% | 110 min | 43–74 min |
 
+- **Due vestiti del grado 2** (2026-12-24, serie del guerriero): il veterano (`bulwark`) sta accanto al battitore, stessi livelli, stazione, difesa, Forza e segni. Finché la serie non è finita è una scelta d'aspetto; poi «Armature per tipo», qui sotto. Costa più ferro e meno cuoio: oltre ai pezzi da cacciatore, 13 minerali di ferro contro 9 e una pelle contro quasi 5. Lavoro attivo 16,3 min contro 16,2. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia.
 - **Vestiti del grado 3** (scelta dell'utente del 2026-12-23): dell'esploratore (`explorer`) al posto del guardiano, con gli stessi costi, livelli, difesa e Forza. Armi e zaino restano del guardiano; i capi `warden` li portano solo predoni, guardie dei tumuli e tre abitanti, chi gioca non li trova più.
+- **Due vestiti del grado 3** (2026-12-24, il raro della serie del guerriero): il corvo (`raven`) sta accanto all'esploratore, stessi livelli, stazioni, difesa, Forza e segni. Parte dai pezzi del veterano. Stesso rame (9 lingotti) e stesso argento (2); al posto di 4 pellicce d'orso e 4 cuoi, 2 lingotti di ferro e 13 chiodi (una decina di minerali). Lavoro attivo 41,6 min per tutti e due. Chi va di ferro non ha bisogno degli orsi per vestirsi: gli servono ancora per lo zaino del guardiano, e il legno duro per le armi. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia. **Gli epici partono ancora dai pezzi dell'esploratore**: finché manca l'epico del guerriero, chi veste il corvo non ha un grado sopra fatto coi suoi pezzi.
 - **Due vestiti del grado 4** (scelta dell'utente del 2026-12-24: «accanto al custode», livelli, costi e difesa uguali): il signore dei lupi (`wolf`) sta accanto al custode, stessi livelli, stazioni, difesa, Forza e segni. È una scelta d'aspetto, non di forza. Nei capi col pelo le pelli di lupo prendono il posto di una scheggia runica (cappuccio, guanti, stivali) o della pelliccia d'orso (giacca); le braghe costano uguale. Lavoro attivo 109,9 min contro 110,0. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia; armi e zaino epici restano solo del custode. Un terzo epico si aggiunge a `TIER_WEAR` (`chest_loot.gd`) e ai traguardi di `balance_report.gd`.
 - **Forza**: la somma di `ItemData.power` di vestiti e arma è la stessa con ogni arma del grado (elmo 2/4/6/8, giaco 5/9/13/17, bracciali 2/4/6/8, braghe 3/5/7/9, stivali 2/4/6/8; armi 6/14/22/30, lancia di legno 3); a questa si aggiunge il livello di Fama. È il numero da confrontare con la Forza consigliata di una zona.
 - **Costo**: ogni grado costa ~2,6 volte il precedente (regola 2) e chiede un materiale dell'anello nuovo. Il grado si finisce dentro il suo anello: nessun livello di Fama tiene chiuso un pezzo quando i materiali ci sono già tutti da un pezzo.
-- **Il grado comincia alla stazione di prima** (2026-12-22): stivali e guanti dell'esploratore si fanno alla fucina, stivali e bracciali del grado 4 all'incudine. Col primo rame e la prima pelliccia d'orso ci si veste nella stessa sessione, prima della stazione nuova; costi, livelli e Forza sono quelli di prima. (Prima i cinque capi del guardiano aspettavano l'incudine e uscivano tutti insieme: nella partita del giocatore automatico, in mezzo minuto.)
-- **Un segno per grado**, oltre ai numeri: stivali da cacciatore +3% di passo, bracciali del battitore −10% di consumo, giacca dell'esploratore +15 vita, giaco del custode o giacca del lupo +25 vita, elmo del custode o cappuccio del lupo urli e mosse un po' più pronti.
+- **Il grado comincia alla stazione di prima** (2026-12-22): stivali e guanti dell'esploratore e del corvo si fanno alla fucina, stivali e bracciali del grado 4 all'incudine. Col primo rame e la prima pelliccia d'orso ci si veste nella stessa sessione, prima della stazione nuova; costi, livelli e Forza sono quelli di prima. (Prima i cinque capi del guardiano aspettavano l'incudine e uscivano tutti insieme: nella partita del giocatore automatico, in mezzo minuto.)
+- **Un segno per grado**, oltre ai numeri: stivali da cacciatore +3% di passo, bracciali del battitore o guanti del veterano −10% di consumo, giacca dell'esploratore o corazza del corvo +15 vita, giaco del custode o giacca del lupo +25 vita, elmo del custode o cappuccio del lupo urli e mosse un po' più pronti.
+- **Armature per tipo** (idea dell'utente del 2026-12-24, si costruisce a serie del guerriero finita): oggi i vestiti dello stesso grado hanno gli stessi numeri. Poi ogni tipo (cacciatore, guerriero, mago) avrà i suoi bonus passivi, e il guerriero più difesa ma passo più lento. Si fanno **insieme**: nei dati il passo più lento è un passivo col segno meno nella stessa lista (`StatModifier`, `MOVE_SPEED`), e si tara una volta sola. Allora si decide se i segni per grado qui sopra diventano quelli del tipo; confronto con Frostborn, dove ogni classe è specializzata in armatura leggera, media o pesante (`docs/research/frostborn-wiki/pages/Warrior.wiki`).
 - Lingotto di rame 2 minerale + 1 legna (5 min 15); acciaio 1 lingotto di ferro + 2 cristalli di gelo, che nella fucina vanno al posto della legna (10 min); asse dura 2 legni duri (1 min 12).
 
 ### Armi
@@ -148,19 +151,19 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 
 | Livello | Ricette | Livello | Ricette |
 |---|---|---|---|
-| 1 | attrezzi di pietra, lancia, fune, unguento, baule, banco, assi; cucina e altri arredi, che aspettano il focolare | 14 | piccone rinforzato, lancia del guardiano, braghe dell'esploratore |
-| 2 | bende, guanti da cacciatore | 15 | zaino del guardiano, accetta rinforzata, cappello dell'esploratore |
-| 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada del guardiano, giacca dell'esploratore |
+| 1 | attrezzi di pietra, lancia, fune, unguento, baule, banco, assi; cucina e altri arredi, che aspettano il focolare | 14 | piccone rinforzato, lancia del guardiano, braghe dell'esploratore e del corvo |
+| 2 | bende, guanti da cacciatore | 15 | zaino del guardiano, accetta rinforzata, cappello dell'esploratore, elmo del corvo |
+| 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada del guardiano, giacca dell'esploratore, corazza del corvo |
 | 4 | fucina, lingotti, braghe da cacciatore | 17 | ascia del guardiano |
 | 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio |
 | 6 | zaino, conceria, cuoio, strisce | 19 | stivali e bracciali del custode, stivali e guanti del lupo |
 | 7 | piccone di ferro | 20 | zaino, lancia e braghe del custode, braghe del lupo |
-| 8 | accetta di ferro, stivali e bracciali del battitore | 21 | elmo del custode, cappuccio del lupo |
-| 9 | spada di ferro, cappuccio del battitore | 22 | giaco del custode, giacca del lupo |
-| 10 | zaino di cuoio, ascia da guerra, braghe del battitore | 23 | spada del custode |
-| 11 | asse dura, corpetto del battitore | 24 | ascia del custode |
+| 8 | accetta di ferro, stivali e bracciali del battitore, stivali e guanti del veterano | 21 | elmo del custode, cappuccio del lupo |
+| 9 | spada di ferro, cappuccio del battitore, elmo del veterano | 22 | giaco del custode, giacca del lupo |
+| 10 | zaino di cuoio, ascia da guerra, braghe del battitore e del veterano | 23 | spada del custode |
+| 11 | asse dura, corpetto del battitore, cotta del veterano | 24 | ascia del custode |
 | 12 | telaio, tessuto, lingotto di rame | 25 | (runa) |
-| 13 | stivali e guanti dell'esploratore | | |
+| 13 | stivali e guanti dell'esploratore e del corvo | | |
 
 ## Bottino delle rovine (2026-12-18, rifatto il 2026-12-22)
 
@@ -315,7 +318,7 @@ Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. L
 
 - **Ogni colpo che ferisce consuma un pezzo solo**, un uso alla volta: su sei colpi due vanno al torso e uno a testa, mani, gambe e piedi, in un giro mescolato (`Equipment.HITS`), così non capita la serie sfortunata sullo stesso capo. Dove non c'è niente addosso non si consuma niente. Contano nemici e trappole, non il gelo. **Schivare salva anche i vestiti.**
 - **A zero il pezzo resta addosso e dà la metà** (difesa, riduzione, effetti e Forza, `Equipment.WORN_OUT`) finché non lo si ripara. Scartato farlo sparire come le armi: un capo del grado 4 costa fino a 42 minuti di lavoro ed è la crescita del personaggio, perderlo per tre lupi sarebbe un muro. Scartato anche il calo graduale: la difesa che cambia a ogni colpo non si capisce.
-- **Quanto regge**: un set intero 108 colpi il cacciatore, 144 il battitore, 180 l'esploratore, 216 i due epici; il torso il doppio degli altri pezzi. A mano normale (~0,9 colpi presi a nemico) sono dalle 10 visite del cacciatore alle 23 degli epici.
+- **Quanto regge**: un set intero 108 colpi il cacciatore, 144 il battitore e il veterano, 180 l'esploratore e il corvo, 216 i due epici; il torso il doppio degli altri pezzi. A mano normale (~0,9 colpi presi a nemico) sono dalle 10 visite del cacciatore alle 23 degli epici.
 - **I segni valgono anche qui**: i bracciali del battitore, le rune e i doni che fanno durare di più armi e attrezzi valgono per i vestiti (`WEAR_SAVING`).
 - **Un pezzo migliorato torna nuovo**; quelli pronti trovati nei bauli sono già consumati come le armi (al 55–80%).
 
@@ -323,7 +326,9 @@ Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. L
 |---|---|---|---|---|
 | cacciatore | 18 (36) | 3 Fune a pezzo (6) | 162 s | 44% |
 | battitore | 24 (48) | 3 Strisce di pelle (6) | 270 s | 28% |
+| veterano | 24 (48) | 2 Chiodi (4) | 267 s | 28% |
 | esploratore, guardiano | 30 (60) | 3 Cuoio (6) | 810 s | 32% |
+| corvo | 30 (60) | 6 Chiodi (12) | 801 s | 32% |
 | custode delle rune | 36 (72) | 3 Lingotti di ferro (6) | 1.521 s | 23% |
 | signore dei lupi | 36 (72) | 6 Cuoio (12) | 1.620 s | 25% |
 

@@ -47,7 +47,9 @@ const MILESTONES := [
 	["Set di ferro", {&"tool_axe_iron": 1, &"weapon_sword_steel": 1}, 12.0, 30.0],
 	["Vestiti da cacciatore", {&"hunter": 1}, 5.0, 8.0],
 	["Vestiti del battitore", {&"studded": 1}, 13.0, 20.0],
+	["Vestiti del veterano", {&"bulwark": 1}, 13.0, 20.0],
 	["Vestiti dell'esploratore", {&"explorer": 1}, 34.0, 52.0],
+	["Vestiti del corvo", {&"raven": 1}, 34.0, 52.0],
 	["Vestiti del custode", {&"runekeeper": 1}, 90.0, 130.0],
 	["Vestiti del signore dei lupi", {&"wolf": 1}, 90.0, 130.0],
 	["Lancia d'osso", {&"weapon_spear_bone": 1}, 1.5, 4.0],
@@ -66,8 +68,8 @@ const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
 ## apre quando i suoi materiali si trovano già, e il grado è finito prima dell'anello dopo.
 const TIERS := [
 	[["hunter"], [&"weapon_spear_bone"], 20, 1, 7],
-	[["studded"], [&"weapon_sword_steel", &"weapon_axe_war"], 40, 7, 12],
-	[["explorer"], [&"weapon_spear_warden", &"weapon_sword_warden", &"weapon_axe_warden"], 60, 12, 18],
+	[["studded", "bulwark"], [&"weapon_sword_steel", &"weapon_axe_war"], 40, 7, 12],
+	[["explorer", "raven"], [&"weapon_spear_warden", &"weapon_sword_warden", &"weapon_axe_warden"], 60, 12, 18],
 	[["runekeeper", "wolf"], [&"weapon_spear_runekeeper", &"weapon_sword_runekeeper", &"weapon_axe_runekeeper"], 80, 18, 25],
 ]
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)

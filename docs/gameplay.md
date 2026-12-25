@@ -562,7 +562,7 @@ Richiesta dell'utente: «Giocatori IA nelle zone: fanno le stesse cose del gioca
 | Ce n'è uno | 7 visite su 10 (due, 1,5 su 10) | 4,5 su 10 | 3,5 su 10 |
 | Ce l'ha col PG da subito | 1 su 10 | 3 su 10 | 4,5 su 10 |
 | Vita e colpi, rispetto a un predone | 62% | uguali | +20% |
-| Porta | cacciatore, lancia | battitore, spada o ascia | esploratore o lupo, armi del guardiano |
+| Porta | cacciatore, lancia | battitore o veterano, spada o ascia | esploratore, corvo o lupo, armi del guardiano |
 | Fama di chi ha attaccato lui | 30 | 50 | 80 |
 
 - **Fa quello che fa il giocatore**, coi suoi gesti e i suoi tempi: taglia, spacca, raccoglie da terra (e quello che prende non c'è più), mangia quando è ferito. Prende solo roba comune (legna, pietra, fibre, bacche): minerali, legno duro, funghi e bauli li lascia al PG, e non tocca quello che il PG ha davanti.

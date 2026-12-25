@@ -1,0 +1,4 @@
+origine: art/wear_bases/hunter/bulwark/wear_gloves_bulwark.glb (capo intero)
+script: tools/blender/render_icon.py --wear --no-rim --pair (set fisso)
+risultato: 256x256 PNG RGBA
+approvata dall'utente il 2026-12-24

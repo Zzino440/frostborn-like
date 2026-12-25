@@ -1,0 +1,9 @@
+outfit non comune «del veterano» (bulwark), capo: cotta di maglia col grembiule sopra una veste trapuntata grigio-verde, gorgiera a V, piastra sulla schiena, spallacci, cinturone con la fibbia, quattro piastre appese
+origine: concept wear_outfit_bulwark_concept_v01 (art/concept/items/wear/bulwark/); forma in 3D Builds (https://claude.ai/artifact/1bmYcYNYZKwHRpvp21pUP8) sulle sezioni della base hunter, nessun credito
+forma: tools/wear_3dbuilds/gen_bulwark.py (build.sh <cartella> gen_bulwark.py; con RINGS=0 la maglia liscia da cuocere, *_plain.stl); sculture in art/wear_bases/hunter/bulwark/sculpt/
+capo: bash tools/wear_3dbuilds/outfit.sh bulwark (ricetta outfit_bulwark.py, colore, ORM e normal da paint_bulwark.py, nessuna texture generata)
+ritocchi: colletto di maglia allargato nel generatore dopo l'ok (richiesta dell'utente, 2026-12-24): sta 8 mm fuori dalla pelle tutto attorno, prima ai lati restava aperto 3 cm; dove le piastre la coprono la maglia rientra da 8 a 20 mm
+finitura: python tools/finish_wear.py <capo intero> wear_coat_bulwark
+risultato: 4.724 triangoli, guida 5000, texture 1024 (ORM 512), 2213 KB, hides torso, upperarm, forearm, waist, hips; WEAR ok, CHECK ok
+capo intero, prima del taglio: art/wear_bases/hunter/bulwark/wear_coat_bulwark.glb
+forma, colore e movimento approvati dall'utente il 2026-12-24

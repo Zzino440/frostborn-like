@@ -202,7 +202,7 @@ func _check_contents(id: String) -> void:
 					_check(not String(item.id).begins_with("wear_coat") and not made.has(item.id), "%s: %s non si trova" % [where, item.id])
 					_check(not item.can_wear() or item.power > reach.best.get(item.slot, 0), "%s: %s, ha già di meglio" % [where, item.id])
 					_check(item.wears_out() == found.worn.has(item) and found.worn.get(item, 0.5) < 1.0, "%s: %s consumato" % [where, item.id])
-					_check(not (place.difficulty == 1 and ("warden" in item.id or "explorer" in item.id or "hard" in item.id)) and not (place.difficulty < 3 and ("runekeeper" in item.id or "wolf" in item.id)),
+					_check(not (place.difficulty == 1 and ("warden" in item.id or "explorer" in item.id or "raven" in item.id or "hard" in item.id)) and not (place.difficulty < 3 and ("runekeeper" in item.id or "wolf" in item.id)),
 							"%s: %s è di un'altra terra" % [where, item.id])
 				if kind == GOOD:
 					_check(gear.size() == 1 or found.items.has(loot.SILVER), where + ": il baule buono vale il viaggio")

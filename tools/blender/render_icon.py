@@ -22,6 +22,8 @@ Usa la versione alta del modello (art/blender/.../*_hires.glb).
          (build_kit_textured.py), sennò escono bianchi.
 --grey-fur = vestiti: pelo senza la tinta calda del suo .tres, che nel gioco serve solo a compensare il celeste delle ombre
          (outfit del lupo: grigio in gioco, marrone nell'icona).
+--dark-back = vestiti: il rovescio ha il colore vero in ombra e non il cuoio. Per piume e lamine sottili, che si vedono anche
+         da dietro (outfit del corvo: le penne d'acciaio dell'elmo uscivano marroni).
 --check = immagine di controllo: l'icona su sfondo scuro e chiaro, a 256 e a 64 px.
 """
 import math
@@ -122,6 +124,11 @@ if wear:
         nt.links.new(geo.outputs["Backfacing"], mix.inputs["Factor"])
         nt.links.new(src_sock, mix.inputs[6])
         mix.inputs[7].default_value = (0.06, 0.04, 0.03, 1.0)
+        if "--dark-back" in args:
+            dark = nt.nodes.new("ShaderNodeMix")
+            dark.data_type, dark.inputs["Factor"].default_value, dark.inputs[7].default_value = "RGBA", 0.65, (0.0, 0.0, 0.0, 1.0)
+            nt.links.new(src_sock, dark.inputs[6])
+            nt.links.new(dark.outputs[2], mix.inputs[7])
         # attributo "rim" (solo --pair): orlo in cima alla fascia, dove il bake ha preso la pelle → cuoio medio
         attr = nt.nodes.new("ShaderNodeAttribute")
         attr.attribute_name = "rim"

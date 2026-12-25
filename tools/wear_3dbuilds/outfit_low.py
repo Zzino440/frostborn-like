@@ -15,11 +15,11 @@ def dirs(n=72):
 DIRS=dirs()
 one=lambda f:f if isinstance(f,str) else "+".join(f)                        # nome di una scultura, o di più sculture da prendere insieme
 def source(name,fine):
-    """la scultura; se sono più d'una, fuse in una superficie sola (fine = passo in m)"""
+    """la scultura; se sono più d'una, o c'è `voxel` (fine = passo in m), fuse in una superficie sola: spariscono anche i pezzi che si infilano uno nell'altro"""
     N=name.split("+"); o=import_stl(os.path.join(os.path.abspath(O.BODY) if name=="body" else SRC,N[0]+".stl"),"sculpt_"+name)
-    if len(N)>1:
+    if len(N)>1 or fine:
         P=[arrays(x.data) for x in [o]+[import_stl(os.path.join(SRC,n+".stl"),"x") for n in N[1:]]]; k=np.cumsum([0]+[len(c) for c,_ in P]); me=bpy.data.meshes.new(name); me.from_pydata(np.concatenate([c for c,_ in P]).tolist(),[],np.concatenate([f+k[i] for i,(_,f) in enumerate(P)]).tolist()); o.data=me
-        m=o.modifiers.new("r","REMESH"); m.mode="VOXEL"; m.voxel_size=fine; o.data=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear()
+        m=o.modifiers.new("r","REMESH"); m.mode="VOXEL"; m.voxel_size=fine or .0012; o.data=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear()
     return o
 def soup(names):
     V,F,k=[],[],0
@@ -61,7 +61,9 @@ def shell(name,q):
     for want in (True,False):                                               # via le isolette, tappati i buchini
         l=pieces_of(f,len(co),vis==want); w=np.bincount(l[l>=0],ar[l>=0],minlength=len(f)); vis[(l>=0)&(w[l.clip(0)]<(2e-4 if want else 4e-4))]=not want
     if "keep" in q: vis|=q["keep"](t.mean(1))                               # parti coperte che si vedono solo in movimento
-    v=np.zeros(len(co),bool); v[f[vis].ravel()]=True; v=rings(e,len(co),v,round(q.get("margin",.008)/size)); kf=v[f].all(1)
+    v=np.zeros(len(co),bool); v[f[vis].ravel()]=True; at=np.nonzero(v)[0]; v=rings(e,len(co),v,round(q.get("margin",.008)/size)); kf=v[f].all(1)
+    if getattr(O,"TIGHT",False):                                            # margine in metri veri: dove la faccia interna ha triangoli lunghi, contato in giri se la porterebbe dietro tutta
+        K=KDTree(len(at)); [K.insert(co[i],i) for i in at]; K.balance(); kf&=vis|np.array([k and K.find(p)[2]<q.get("margin",.008)*1.25 for k,p in zip(kf,t.mean(1))])
     if "clip" in q: kf&=~q["clip"](t.mean(1))                               # parti da togliere comunque
     l=pieces_of(f,len(co),kf); w=np.bincount(l[l>=0],ar[l>=0],minlength=len(f)); kf&=~((l>=0)&(w[l.clip(0)]<(w.max()*.6 if q.get("one") else 2e-4))); f=f[kf]; u,g=np.unique(f,return_inverse=True)
     me=bpy.data.meshes.new(name); me.from_pydata(co[u].tolist(),[],g.reshape(-1,3).tolist()); me.update(); bm=bmesh.new(); bm.from_mesh(me)
@@ -177,17 +179,21 @@ def mask(q,tree,co,step=11.5,edge=4.5,wall=9):
     T=delaunay_2d_cdt([Vector(x) for x in np.r_[B,I]],[],[r.tolist()],1,1e-6)[2]; F=[(k*m+x,k*m+y,k*m+m+y) for k in (0,1) for x,y in zip(r,s)]+[(k*m+x,k*m+m+y,k*m+m+x) for k in (0,1) for x,y in zip(r,s)]+[tuple(2*m+x for x in t) for t in T]; F=np.array(F)
     c=V[F]; g=np.cross(c[:,1]-c[:,0],c[:,2]-c[:,0]); out=np.concatenate([turn(np.c_[N[:,0],N[:,0]*0,N[:,1]],q["turn"])]*2+[np.tile(-d,(m+len(I),1))])[F].mean(1); flip=(g*out).sum(1)<0; F[flip]=F[flip][:,::-1]
     p=np.concatenate([A,A,B,I]); w=np.c_[np.arctan2(V[:,0],-40-V[:,1])*122,p[:,1]]; w[:m]=w[m:2*m]+N*wall; return V,F,np.zeros(len(V),int),[V[2*m:].mean(0)],np.c_[p,np.repeat([1,0],[m,len(p)-m])][F],w[F],np.zeros(len(F),int)
-KIND=dict(pouch=pouch,plate=plate,band=band,cord=cord,frame=frame,teeth=teeth,mask=mask)
+def mesh(q):
+    """lastra già in triangoli (piume d'acciaio, piastrine: le scrive il generatore, steel.py): uv = posto in piano, mm; rows = quali punti si muovono insieme, senza è tutta d'un pezzo"""
+    V,F,u=np.array(q["v"],float),np.array(q["f"]),np.array(q.get("like",q["uv"]),float); U=np.array(q.get("rows") or [0]*len(V)); return V,F,U,[V[U==i].mean(0) for i in range(U.max()+1)],np.c_[u,np.full(len(u),float(q["set"]))][F],u[F],np.zeros(len(F),int)
+KIND=dict(pouch=pouch,plate=plate,band=band,cord=cord,frame=frame,teeth=teeth,mask=mask,mesh=mesh)
 def small(name,q,LOW):
-    V,F,U,C,A,P,I=[],[],[],[],[],[],[]; L=[x for x in LOW if x["piece"]==one(q["from"]).split("+")[0] and x["kind"]==q["kind"] and q.get("where",lambda x:True)(x)]; nv=nu=ni=0
+    V,F,U,C,A,P,I,H=[],[],[],[],[],[],[],[]; other=lambda w:{b[:-1]+"LR"["RL".index(b[-1])] if b[-2:] in (".L",".R") else b:k for b,k in w.items()}; L=[x for x in LOW if x["piece"]==one(q["from"]).split("+")[0] and x["kind"]==q["kind"] and q.get("where",lambda x:True)(x)]; nv=nu=ni=0
     if q["kind"] in ("band","mask"):
         co,f=arrays(SC[q["from"]].data); T={p:(BVHTree.FromPolygons(co.tolist(),(f[co[f][:,:,0].min(1)>0] if p else f).tolist()),co) for p in {x["pair"] for x in L}}
     for e,x in enumerate(L):
         if "stack" in q and "shape" in x: x=dict(x,like=next(y["shape"] for y in L if len(y["shape"])==len(x["shape"])))      # taglie diverse, stesso disegno
+        if "stack" in q and "uv" in x: x=dict(x,like=next(y["uv"] for y in L if y["set"]==x["set"]))
         v,g,u,c,a,p,s=KIND[x["kind"]](x,*T[x["pair"]]) if x["kind"] in ("band","mask") else KIND[x["kind"]](x); v=np.asarray(v,float); g=np.asarray(g); c=np.asarray(c,float).reshape(-1,3); p=np.full((len(g),3,2),np.nan) if p is None else p
         for m in ((1,-1) if x["pair"] else (1,)):                          # la copia a specchio usa la stessa texture; dove gli elementi sono tanti e uguali (stack) se ne dipingono pochi e si alternano
-            k=(e*7+(m<0)*3)%q["stack"]*100+s+1000*len(x.get("shape",())) if "stack" in q else ni+s
-            F.append((g if m>0 else g[:,::-1])+nv); A.append(a if m>0 else a[:,::-1]); P.append(p if m>0 else p[:,::-1]); I.append(k); U.append(u+nu); V.append(v*(m,1,1)); C.append(c*(m,1,1)); nv+=len(v); nu+=len(c)
+            k=(e*7+(m<0)*3)%q["stack"]*100+s+1000*(x["set"] if "uv" in x else len(x.get("shape",()))) if "stack" in q else ni+s
+            F.append((g if m>0 else g[:,::-1])+nv); A.append(a if m>0 else a[:,::-1]); P.append(p if m>0 else p[:,::-1]); I.append(k); U.append(u+nu); V.append(v*(m,1,1)); C.append(c*(m,1,1)); H+=[(x["w"] if m>0 else other(x["w"])) if x.get("w") else {}]*len(c); nv+=len(v); nu+=len(c)
         ni+=s.max()+1
     V,U,C=np.concatenate(V)/1000,np.concatenate(U),np.concatenate(C)/1000; F,A,P,I=(np.concatenate(x) for x in (F,A,P,I)); I=np.unique(I,return_inverse=True)[1]
     if "under" in q:                                                        # elementi in parte coperti da un altro pezzo: la parte coperta si accorcia fin sotto il suo bordo, così muovendosi non buca; via quelli che restano briciole
@@ -199,9 +205,10 @@ def small(name,q,LOW):
                 d=V[k].mean(0)-V[i]; lo,hi=0,1
                 for _ in range(7): t=(lo+hi)/2; lo,hi=(t,hi) if hid(V[i]+d*t,U[i]) else (lo,t)
                 V[i]+=d*max(0,lo-.006/np.linalg.norm(d))
-        gone=(np.bincount(U,h)==np.bincount(U))|(size()<a*.3); ok=~gone[U]; k=ok[F[:,0]]; F=(np.cumsum(ok)-1)[F[k]]; A,P,I=A[k],P[k],I[k]; V,U=V[ok],(np.cumsum(~gone)-1)[U[ok]]; C=C[~gone]
+        gone=(np.bincount(U,h)==np.bincount(U))|(size()<a*.3); ok=~gone[U]; k=ok[F[:,0]]; F=(np.cumsum(ok)-1)[F[k]]; A,P,I=A[k],P[k],I[k]; V,U=V[ok],(np.cumsum(~gone)-1)[U[ok]]; C=C[~gone]; H=[h for h,g in zip(H,gone) if not g]
     me=bpy.data.meshes.new(name+"_low"); me.from_pydata(V.tolist(),[],F.tolist()); me.update(); put=lambda n,t,d,x,a:me.attributes.new(n,t,d).data.foreach_set(x,a.ravel())
     put("unit","INT","POINT","value",U.astype(np.int32)); put("anchor","FLOAT_VECTOR","POINT","vector",C[U].astype(np.float32)); put("loc","FLOAT_VECTOR","CORNER","vector",A.astype(np.float32)); put("flat","FLOAT_VECTOR","CORNER","vector",np.pad(P,((0,0),(0,0),(0,1))).astype(np.float32)); put("isl","INT","FACE","value",I.astype(np.int32))
+    for b in sorted({b for h in H for b in h}): put("w:"+b,"FLOAT","POINT","value",np.array([h.get(b,0) for h in H],np.float32)[U])      # pesi già decisi dal generatore
     o=bpy.data.objects.new(name+"_low",me); bpy.context.scene.collection.objects.link(o); print("LOW %s: %d triangoli, %d elementi"%(name,len(F),len(C))); return o
 
 if __name__=="__main__":
@@ -221,7 +228,7 @@ if __name__=="__main__":
                 if n+s in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[n+s])
     else: bpy.ops.wm.read_factory_settings(use_empty=True)
     SC={}
-    for n in {"body"}|{x for q in PZ.values() if q.get("kind") in (None,"band","plate","mask") for x in (*((one(q["from"]),) if q.get("kind")!="plate" else ()),*q.get("under",()))}: SC[n]=source(n,next((q["voxel"] for q in PZ.values() if "voxel" in q and one(q["from"])==n),.0012))
+    for n in {"body"}|{x for q in PZ.values() if q.get("kind") in (None,"band","plate","mask") for x in (*((one(q["from"]),) if q.get("kind")!="plate" else ()),*q.get("under",()))}: SC[n]=source(n,next((q["voxel"] for q in PZ.values() if "voxel" in q and one(q["from"])==n),None))
     def ends(me,n):
         fn=O.PIECES[n].get("ends")
         if fn: co,_=arrays(me); me.vertices.foreach_set("co",fn(co).astype(np.float32).ravel()); me.update()

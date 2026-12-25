@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/bulwark/wear_bracers_bulwark_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/bulwark/wear_bracers_bulwark_icon_v01.png" id="4"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="mend"]
+
+[sub_resource type="Resource" id="defense"]
+script = ExtResource("2")
+value = 1.5
+
+[sub_resource type="Resource" id="reduction"]
+script = ExtResource("2")
+stat = 1
+value = 0.03
+
+[sub_resource type="Resource" id="mark"]
+script = ExtResource("2")
+stat = 8
+value = 0.1
+
+[sub_resource type="Resource" id="warmth"]
+script = ExtResource("2")
+stat = 6
+value = 2.0
+
+[resource]
+script = ExtResource("1")
+id = &"wear_bracers_bulwark"
+kind = 3
+display_name = "Guanti del veterano"
+description = "Cuoio nero sotto bracciali ribattuti. Un colpo si ferma anche con l'avambraccio."
+icon = ExtResource("4")
+rarity = 1
+power = 4
+durability = 24
+mend_with = ExtResource("mend")
+mend_count = 2
+slot = 2
+wear_male = ExtResource("3")
+hides = PackedStringArray("hands", "sleeve_end")
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("mark"), SubResource("warmth")])

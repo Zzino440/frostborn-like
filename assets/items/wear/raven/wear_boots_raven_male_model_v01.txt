@@ -1,0 +1,9 @@
+outfit raro «del corvo» (raven), capo: stivali di cuoio nero, schinieri d'acciaio orlati e intarsiati di bronzo, piume dietro al polpaccio, lame a penna sul piede
+origine: concept wear_outfit_raven_concept_v01 (art/concept/items/wear/raven/); forma in 3D Builds (https://claude.ai/artifact/1KrbVXVW59Ef1Gx8sdHzbF) sulle sezioni della base hunter, nessun credito
+forma: tools/wear_3dbuilds/gen_raven.py (stoffa e cuoio) e steel.py (piume, piastre, nodi, bassorilievo); sculture in art/wear_bases/hunter/raven/sculpt/
+capo: bash tools/wear_3dbuilds/outfit.sh raven (ricetta outfit_raven.py, colore, ORM e normal da paint_raven.py, nessuna texture generata)
+ritocchi: schinieri e piume tutti sullo stinco, le lame sul piede
+finitura: python tools/finish_wear.py <capo intero> wear_boots_raven
+risultato: 1.974 triangoli, guida 2500, texture 1024 (ORM 512), 1242 KB, hides feet, leg_end; WEAR ok, CHECK ok
+capo intero, prima del taglio: art/wear_bases/hunter/raven/wear_boots_raven.glb
+forma, colore e movimento approvati dall'utente il 2026-12-24
