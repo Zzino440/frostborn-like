@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/weapons/seax/weapon_seax_iron_icon_v01.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/seax/weapon_seax_iron_model_v01.glb" id="3"]
+[ext_resource type="Resource" path="res://data/actions/action_seax_slash.tres" id="4"]
+[ext_resource type="Script" uid="uid://e1lmt35suuaq" path="res://game/systems/combat/attack_data.gd" id="5"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="mend"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("5")
+damage = 40.0
+reach = 1.45
+stop_distance = 0.95
+arc_deg = 100.0
+
+[resource]
+script = ExtResource("1")
+id = &"weapon_seax_iron"
+kind = 2
+display_name = "Seax di ferro"
+description = "Lama corta e larga a un solo filo, con un serpente intrecciato nel ferro. Più svelta della spada, arriva meno lontano."
+icon = ExtResource("2")
+rarity = 1
+held_scene = ExtResource("3")
+action = ExtResource("4")
+attack = SubResource("attack")
+durability = 780
+mend_with = ExtResource("mend")
+mend_count = 3
+power = 14

@@ -43,6 +43,10 @@ func _run() -> void:
 		await process_frame
 	_player.base_health = 100000.0
 	_player.update_max_health(true)
+	var blows: Dictionary = (load("res://game/world/wanderers/wanderer.gd") as GDScript).get_script_constant_map().BLOWS
+	for arms: Array in (load("res://game/world/wanderers/wanderers.gd") as GDScript).get_script_constant_map().WEAPONS.values():
+		for id: String in arms:
+			_check(blows.has(id.get_slice("_", 1)), "%s: un viandante sa come usarla" % id)
 	_check(_all().is_empty(), "nella base non ce n'è")
 	for visits in 2:
 		_saga.tallies["place:place_pine_forest"] = visits

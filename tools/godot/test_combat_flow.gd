@@ -7,7 +7,7 @@ extends SceneTree
 ## Deve dare `COMBAT FLOW ok`. Con `-- --measure` stampa solo i numeri. Scrive su un file di prova.
 
 const SAVE := "user://test_combat_flow/character.json"
-const WEAPONS := ["weapon_spear_base", "weapon_sword_steel", "weapon_axe_war"]
+const WEAPONS := ["weapon_spear_base", "weapon_sword_steel", "weapon_seax_iron", "weapon_axe_war"]
 const FIGHT := 10.0                      ## secondi di ogni scontro
 const PLACE := Vector3(0, 0, -14)        ## punto aperto della base
 

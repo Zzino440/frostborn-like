@@ -28,6 +28,11 @@ Flusso provato sull'ascia rara `weapon_axe_war` (2026-12-15, 20 crediti; dettagl
 3. Se la forma va (anteprima Blender), texture, 10 crediti: `texture_model` su `task_id` con `ai_model: meshy-7`, `enable_pbr: true`, `texture_resolution: 2k`, `texture_image_upload_id` = upload del concept (non `texture_prompt` insieme all'immagine).
 4. Scarica il glb (`download_model`, poi `get_task` di nuovo per il link se scaduto). Meshy tiene l'oggetto **inclinato come nel concept**: raddrizza lungo l'asse principale (PCA dei vertici) e poi `finish_model.py` con `--grip`/`--grip2`; `slim_model.py --tex <budget>`. La versione alta è il glb raddrizzato con texture 2048 e i punti Grip.
 
+## 2c. Armi: forma da script in Blender (senza crediti)
+Scelta dell'utente del 2026-12-25, primo caso `weapon_seax_iron` (approvato e nel gioco): lame dritte e disegni netti, che TRELLIS non fa. 3D Builds non si usa per le armi.
+1. Forma, UV e colore PBR in uno script: `tools/blender/make_seax.py -- <out.glb> [--sides 32] [--gold]` è l'esempio da copiare (profilo `BLADE`, fornimenti `slab`, intreccio `braid`). Filo verso +X, `Grip` senza rotazione a 0,10 m dal pomo. Poi `slim_model.py --tex 256`; `--sides 32` a 1024 per l'icona.
+2. Si giudica in mano al PG, con la luce del gioco, accanto all'arma da cui deve distinguersi. Dalla camera di gioco la lama si vede di taglio: il segno che la distingue va anche sul dorso (bronzo), non solo sul piatto.
+
 ## 3. Finitura e anteprima (Blender headless, ~15 s l'una)
 Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factory-startup --python <script> -- <args>`
 1. `tools/blender/finish_model.py -- <grezzo>.glb art/_inbox/<id>_3d/<id>_base_model_cand<N>.glb <dimensione_m>` (un oggetto, scala reale, origine al centro della base). Anche per la versione alta (`…_cand<N>_hires.glb`). Percorsi **assoluti** (`Z:/...`) per input e output.

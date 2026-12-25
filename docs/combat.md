@@ -57,6 +57,7 @@ Tempi misurati a 60 fotogrammi; «un colpo ogni» è la media della catena, senz
 | Arma (gesto) | 1 | 2 | 3, d'oro |
 |---|---|---|---|
 | Spada (`action_sword_slash`) | fendente, `Attack1H04` | dal basso, `Attack1H05` | affondo largo, `Attack1H03`, 140° |
+| Seax (`action_seax_slash`) | gli stessi della spada, a velocità 1,3 invece di 1,1 | | |
 | Ascia (`action_axe_war`) | larga, `Attack2H01`, 150° | diagonale, `AttackPolearm02` | schianto, `Attack2H02` |
 | Lancia (`action_spear_thrust`) | affondo, `AttackPolearm01` | dall'alto, `AttackPolearm03` | spazzata, `AttackPolearm02`, 160° |
 

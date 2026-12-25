@@ -18,7 +18,7 @@ const EAT_SOUND := preload("res://assets/third_party/freesound/combat/eat_bite.o
 ## Prende solo roba comune: minerali, legno duro e funghi li lascia al PG.
 const TAKES: Array[StringName] = [&"res_wood_base", &"res_stone_base", &"res_fiber_base", &"res_berry_base"]
 ## Genere dell'arma → danno (volte quello dei dati), portata (m), ampiezza (gradi), secondi fra l'inizio di un colpo e del successivo.
-const BLOWS := {"spear": [0.85, 2.1, 60.0, 2.0], "sword": [1.0, 1.9, 90.0, 2.3], "axe": [1.3, 2.2, 110.0, 2.9]}
+const BLOWS := {"spear": [0.85, 2.1, 60.0, 2.0], "sword": [1.0, 1.9, 90.0, 2.3], "seax": [0.85, 1.75, 85.0, 1.95], "axe": [1.3, 2.2, 110.0, 2.9]}
 const FROM_BEASTS := 0.55              ## quanto gli fanno i colpi di bestie e morti: ci è abituato
 
 const THINK := 0.3                     ## secondi fra uno sguardo attorno e l'altro

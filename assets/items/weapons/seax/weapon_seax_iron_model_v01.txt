@@ -1,0 +1,6 @@
+[origine] forma, UV e colore da script, senza concept approvato né crediti: tools/blender/make_seax.py -- <out.glb> (approvato dall'utente il 2026-12-25, candidato 2 «D · Acciaio»).
+finitura: slim_model.py --tex 256.
+risultato: 467 tris, 0,13 x 0,05 x 0,70 m, texture 256 JPEG, 0,04 MB; punto Grip a 0,10 m dal pomo (una mano), filo verso +X.
+versione alta: art/blender/items/weapons/seax/weapon_seax_iron_model_v01_hires.glb (stesso script con --sides 32, texture 1024).
+scartati: A rebbi, B serpente, C ricurva, D bronzo (--gold), in art/blender/items/weapons/seax/prove/.
+filo: guida il colpo nella catena della spada (+0,78, +0,73, +0,84) e nel Balzo (+0,63); 1 = taglia di filo.

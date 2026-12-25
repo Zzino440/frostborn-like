@@ -100,7 +100,7 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 | Grado | Vestiti | Armi | Stazione | Livelli | Forza | Difesa / riduzione | Vestiti, attivo | Arma, attivo |
 |---|---|---|---|---|---|---|---|---|
 | 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / 15% | 6,2 min | 2,1 min |
-| 2 battitore o veterano | + lingotti, chiodi, cuoio | spada di ferro, ascia da guerra | fucina | 8–11 | 40 | 12 / 22% | 16,2 min | 9,7–11,2 min |
+| 2 battitore o veterano | + lingotti, chiodi, cuoio | spada di ferro, seax, ascia da guerra | fucina | 8–11 | 40 | 12 / 22% | 16,2 min | 9,7–11,2 min |
 | 3 esploratore o corvo, armi del guardiano | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | lancia, spada, ascia | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
 | 4 custode delle rune, signore dei lupi o jarl, armi del custode | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo; jarl: rame) | lancia, spada, ascia | pietra delle rune; stivali e bracciali all'incudine | 19–24 | 80 | 20 / 37% | 110 min | 43–74 min |
 
@@ -148,6 +148,8 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 ### Cosa apre ogni livello di Fama
 
 Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o tutte e due (`balance_report.gd` stampa l'elenco e fallisce se un livello resta vuoto o se un grado esce dal suo anello). Una ricetta chiusa si vede già nel Crafting, col livello.
+(2026-12-25, **seax di ferro** `weapon_seax_iron`, grado 2 accanto a spada e ascia: danno 40 ogni ~0,53 s, 75 al secondo come la spada; più svelto ma più corto, 1,45 m, ventaglio 100°. 780 usi: dura gli stessi scontri. 4 lingotti, 1 asse, 6 chiodi, 6 strisce: 9,5 min di lavoro contro 9,7; si ripara con 3 lingotti (44%). Diventa la spada del guardiano con gli stessi materiali di quella di ferro, `recipe_weapon_sword_warden_seax`. Numeri di Claude.)
+
 
 | Livello | Ricette | Livello | Ricette |
 |---|---|---|---|
@@ -346,7 +348,7 @@ Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. L
 |---|---|---|
 | Lancia di legno; piccone e accetta di pietra | 4 Legno; 4 Pietra | 40–50% |
 | Lancia d'osso | 3 Ossa | 48% |
-| Spada di ferro, ascia da guerra; piccone e accetta di ferro | 3, 4; 3 Lingotti di ferro | 44–50% |
+| Spada e seax di ferro, ascia da guerra; piccone e accetta di ferro | 3, 3, 4; 3 Lingotti di ferro | 44–50% |
 | Lancia, spada, ascia del guardiano; attrezzi rinforzati | 4, 7, 8; 6 Lingotti di rame | 48–49% |
 | Lancia, spada, ascia del custode | 6, 9, 10 Lingotti di acciaio | 46–48% |
 

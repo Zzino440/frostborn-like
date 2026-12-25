@@ -27,7 +27,7 @@ const GEAR := 0.1                      ## e quanti un pezzo d'equipaggiamento di
 
 const WEAPONS := {
 	PlaceData.Difficulty.EASY: ["weapon_spear_base", "weapon_spear_bone"],
-	PlaceData.Difficulty.MEDIUM: ["weapon_sword_steel", "weapon_axe_war"],
+	PlaceData.Difficulty.MEDIUM: ["weapon_sword_steel", "weapon_seax_iron", "weapon_axe_war"],
 	PlaceData.Difficulty.HARD: ["weapon_spear_warden", "weapon_sword_warden", "weapon_axe_warden"],
 }
 const TOOLS := {PlaceData.Difficulty.EASY: "base", PlaceData.Difficulty.MEDIUM: "iron", PlaceData.Difficulty.HARD: "hard"}

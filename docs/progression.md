@@ -230,7 +230,7 @@ Ventidue liste di cose fatte tante volte (`data/feats/`, `Saga.feats`), con tre 
 | Branco dopo branco | 120 lupi | il trofeo del lupo |
 | I cinquanta | 50 cacciatori col loro nome (10 · 25 · 50) | la pietra dei cinquanta |
 | Spaccalegna · Le vene della terra | 1000 di legno · 400 di minerale | colpo pieno uno ogni 4–8 invece di 14–26 ([balance.md](balance.md) → «Attrezzi») |
-| Filo dritto · Mano pesante · Punta ferma | 180 nemici con quell'arma | spade, asce da guerra o lance si consumano la metà |
+| Filo dritto · Mano pesante · Punta ferma | 180 nemici con quell'arma | spade (anche il seax), asce da guerra o lance si consumano la metà |
 | Il fuoco non si spegne | 10 assalti | in un assalto le armi non si consumano |
 | Un soffio | 200 schivate | ogni colpo schivato ridà 4 di vita |
 | La voce | 250 urli | ogni quinto urlo torna subito |

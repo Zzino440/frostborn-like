@@ -10,9 +10,10 @@ id = &"saga_sword"
 chapter = 1
 order = 11
 title = "Una spada di ferro"
-text = "Dal Crafting, con la fucina: lingotti, chiodi e strisce di pelle."
+text = "Spada o seax, dal Crafting con la fucina: lingotti, chiodi e strisce."
 event = &"made"
 target = &"weapon_sword_steel"
+or_targets = Array[StringName]([&"weapon_seax_iron"])
 fame = 150
 rewards = Dictionary[ExtResource("2"), int]({
 ExtResource("r0"): 1

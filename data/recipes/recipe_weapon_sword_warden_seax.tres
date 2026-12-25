@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_sword_warden.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_seax_iron.tres" id="weapon_seax_iron"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="res_ingot_copper_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="res_plank_hard"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="res_leather_strip_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="res_silver_barrow"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("weapon_seax_iron"): 1,
+ExtResource("res_ingot_copper_base"): 7,
+ExtResource("res_plank_hard"): 1,
+ExtResource("res_leather_strip_base"): 2,
+ExtResource("res_silver_barrow"): 2
+})
+craft_time = 5.0
+station = &"anvil"
+level = 16
+category = 1
+order = 61

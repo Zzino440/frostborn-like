@@ -84,7 +84,7 @@ const FULL_NOTICE := 3.0               ## secondi tra un avviso «Zaino pieno» 
 const FULL_BLOW := Vector2i(14, 26)    ## colpo pieno: uno ogni tanti alberi (o giacimenti) ancora intatti…
 const FULL_BLOW_GOLD := Vector2i(4, 8) ## …e con l'oro dell'impresa di quell'attrezzo
 const FULL_BLOW_FEATS := {ItemData.ToolFamily.AXE: &"feat_wood", ItemData.ToolFamily.PICKAXE: &"feat_ore"}
-const WEAPON_FEATS := {&"sword": &"feat_sword", &"axe": &"feat_axe", &"spear": &"feat_spear"}   ## l'oro dimezza l'usura di quell'arma
+const WEAPON_FEATS := {&"sword": &"feat_sword", &"seax": &"feat_sword", &"axe": &"feat_axe", &"spear": &"feat_spear"}   ## l'oro dimezza l'usura di quell'arma
 const DODGE_HEAL := 4.0                ## vita resa da ogni colpo schivato, con l'oro delle schivate
 
 signal held_changed(item: ItemData)

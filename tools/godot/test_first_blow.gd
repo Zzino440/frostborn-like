@@ -6,7 +6,7 @@ extends SceneTree
 ## Deve dare `FIRST BLOW ok`. Con `-- --measure` stampa solo i numeri.
 
 const SAVE := "user://test_first_blow/character.json"
-const WEAPONS := ["weapon_spear_base", "weapon_sword_steel", "weapon_axe_war"]
+const WEAPONS := ["weapon_spear_base", "weapon_sword_steel", "weapon_seax_iron", "weapon_axe_war"]
 const PLACE := Vector3(-6, 0, -14)
 
 var _fails := 0

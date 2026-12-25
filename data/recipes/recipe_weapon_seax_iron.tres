@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_seax_iron.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="ingot"]
+[ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="plank"]
+[ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="nail"]
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_strip_base.tres" id="strip"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("ingot"): 4,
+ExtResource("plank"): 1,
+ExtResource("nail"): 6,
+ExtResource("strip"): 6
+})
+craft_time = 5.0
+station = &"forge"
+level = 9
+category = 1
+order = 35

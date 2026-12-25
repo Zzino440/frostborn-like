@@ -1,0 +1,4 @@
+[origine] art/blender/items/weapons/seax/weapon_seax_iron_model_v01_hires.glb.
+script: tools/blender/render_icon.py (set fisso).
+risultato: 256x256 PNG RGBA; faccia larga già lungo X, nessuna rotazione.
+approvata dall'utente il 2026-12-25.
