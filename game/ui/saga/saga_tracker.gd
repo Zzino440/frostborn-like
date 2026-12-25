@@ -113,7 +113,8 @@ func _show_king() -> void:
 		return
 	var state: Dictionary = Saga.next_king() if Saga.tracker_open else {}
 	var step := Saga.current()
-	%King.visible = not state.is_empty() and (state.have > 0 or (step != null and step.chapter > 0)) 			and not (step and step.target in [state.place.id, state.place.king])
+	%King.visible = not state.is_empty() and (state.have > 0 or (step != null and step.chapter > 0)) \
+			and not (step and step.target in [state.place.id, state.place.king])
 	if %King.visible:
 		_fill(%King, KING_ICON, state.place.title, "" if state.have >= state.need else "%d/%d" % [state.have, state.need],
 				_king_hint(state, step), state.place.id)
