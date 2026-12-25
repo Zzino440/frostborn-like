@@ -28,3 +28,7 @@ kind = 2
 kings_needed = 2
 power = 84
 cold = 1
+landmark = "La nave nella neve"
+landmark_path = "res://game/world/zones/iron_peaks/ice_ship.tscn"
+harvest = ExtResource("10")
+harvest_count = 120

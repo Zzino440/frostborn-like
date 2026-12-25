@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="OmenData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/seasons/omen_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/map/map_tree_broken.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"windfall"
+order = 4
+title = "Il vento ha tagliato"
+words = "Stanotte il vento ha fatto il tuo lavoro"
+text = "legna a terra ovunque, meno alberi in piedi"
+icon = ExtResource("2")
+lands = Array[StringName]([&"place_pine_forest", &"place_dark_wood"])
+trees = 0.6
+branches = 30

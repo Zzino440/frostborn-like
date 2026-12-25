@@ -9,7 +9,8 @@ extends Node3D
 ## mappa da cui si è usciti. Trascinare sposta la vista, pinch e rotella fanno lo zoom.
 ## La scheda e la modale mostrano cosa si trova: un anello azzurro sulle cose che mancano a quello che si è segnato
 ## (Saga.pin_wanted), e lo stesso azzurro sul segnalino dei luoghi dove andare (Saga.places_to_mark). Sotto, le richieste dei
-## corvi che si fanno lì col loro conto (Ravens.by_place), e sul segnalino il corvo con quante sono.
+## corvi che si fanno lì col loro conto (Ravens.by_place), e sul segnalino il corvo con quante sono. Di una terra già vista anche
+## le sue tacche (Notches), accese quelle fatte, e il presagio che ci è caduto sopra (Omens).
 ## I tumuli stanno fra una terra e l'altra, con la loro porta: il segnalino dice i sigilli, la modale (BarrowCard) li spende.
 ## Caduto un re, la terra che teneva si accende la prima volta che si rivede la mappa (`_show_new_lands`).
 ## main la mette in scena e ascolta i due segnali; il plastico sta lontano dalla mappa lasciata, che resta ferma e nascosta.
@@ -81,7 +82,8 @@ func _ready() -> void:
 	if resumed:
 		_open_modal()
 	else:
-		_show_new_lands()
+		await _show_new_lands()
+		_show_omens()
 
 
 ## «Torna» rimette nella mappa lasciata. Dopo una chiusura dietro c'è una mappa rifatta da capo: per un tumulo sarebbe una discesa
@@ -136,6 +138,15 @@ func _show_new_lands() -> void:
 			return
 		glow.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 		_ring.hide()
+
+
+## I presagi caduti da quando si è guardata la mappa l'ultima volta: il segnalino si gonfia e un avviso lo dice.
+func _show_omens() -> void:
+	for p: WorldPlace in $Places.get_children():
+		if Seasons.omens.tell(p.place):
+			(_badges[p] as PlaceBadge).light_up()
+			_tell(p.place, Seasons.omens.at(p.place).title)
+			await get_tree().create_timer(LAND_SECONDS + 0.6).timeout
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -249,7 +260,10 @@ func _select(place: WorldPlace) -> void:
 		%SelInfo.text = "Nessun segno sulla porta. Nessuno, qui attorno, ne parla."
 	_show_resources(%SelResources, data, 40)
 	%SelResources.visible = open or data.kind != PlaceData.Kind.BARROW   # un tumulo chiuso non dice cosa tiene
+	%SelNotches.visible = Notches.shown(data)
+	_show_notches(%SelNotches, data, 30)
 	_show_ravens(%SelRavens, data)
+	_show_omen(%SelRavens, data)
 	%SelPower.visible = open and data.power > 0
 	%SelPower.text = "Forza consigliata %d · la tua %d" % [data.power, power]
 	%SelPower.add_theme_color_override(&"font_color", PlaceData.power_color(power, data.power))
@@ -394,10 +408,14 @@ func _open_modal() -> void:
 	if place.kind == PlaceData.Kind.BARROW:
 		%Difficulty.text = "%s · Forza consigliata %d · la tua %d" % [place.summary(), place.power, power]
 		%Difficulty.add_theme_color_override(&"font_color", PlaceData.power_color(power, place.power))
+	%Notches.visible = Notches.shown(place)
+	%NotchTitle.text = "%s %d/%d" % [Notches.RANKS[Saga.notches.rank(place)], Saga.notches.count(place), Saga.notches.all().size()]
+	_show_notches(%NotchGrid, place, 48)
 	_show_resources(%Resources, place, 56)
 	%Chests.visible = not place.chests.is_empty()
 	%Chests.text = "Nei bauli: " + ", ".join(PackedStringArray(place.chests.map(func(item: ItemData) -> String: return item.display_name.to_lower())))
 	_show_ravens(%Ravens, place)
+	_show_omen(%Ravens, place)
 	_show_oaths(%Ravens, place)
 	%Modal.show()
 
@@ -420,7 +438,7 @@ func _show_resources(row: Container, place: PlaceData, side: int) -> void:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		icon.set_meta(&"item", item)
-		icon.gui_input.connect(_on_icon_input.bind(icon, item))
+		_read_on_hold(icon, ItemSlot.sheet().show_for.bind(item, icon))
 		if item in _wanted:
 			icon.add_child(_wanted_ring())
 		if side < 56:
@@ -437,14 +455,51 @@ func _show_resources(row: Container, place: PlaceData, side: int) -> void:
 		row.add_child(box)
 
 
-## La scheda dell'oggetto di sempre (Zaino, Crafting), finché il dito è giù.
-func _on_icon_input(event: InputEvent, icon: Control, item: ItemData) -> void:
-	var touch := event as InputEventMouseButton
-	if touch and touch.button_index == MOUSE_BUTTON_LEFT:
-		if touch.pressed:
-			ItemSlot.sheet().show_for(item, icon)
-		else:
-			ItemSlot.sheet().hide()
+## La scheda di sempre (Zaino, Crafting), finché il dito è giù.
+func _read_on_hold(icon: Control, read: Callable) -> void:
+	icon.gui_input.connect(func(event: InputEvent) -> void:
+		var touch := event as InputEventMouseButton
+		if touch and touch.button_index == MOUSE_BUTTON_LEFT:
+			if touch.pressed:
+				read.call()
+			else:
+				ItemSlot.sheet().hide())
+
+
+## Le tacche di una terra: tonde, accese quelle fatte. Tenendone premuta una si legge cos'è e come si prende.
+func _show_notches(row: Container, place: PlaceData, side: int) -> void:
+	for c in row.get_children():
+		row.remove_child(c)
+		c.queue_free()
+	for notch in Saga.notches.all() if Notches.has_notches(place) else ([] as Array[NotchData]):
+		var done := Saga.notches.has(place, notch.id)
+		var mark := Panel.new()
+		mark.custom_minimum_size = Vector2(side, side)
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(PlaceBadge.BRONZE, 0.3) if done else Color(0, 0, 0, 0.25)
+		style.set_border_width_all(2)
+		style.border_color = PlaceBadge.BRONZE if done else Color(1, 1, 1, 0.14)
+		style.set_corner_radius_all(side)
+		mark.add_theme_stylebox_override(&"panel", style)
+		var icon := TextureRect.new()
+		icon.texture = notch.icon
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.modulate = PlaceBadge.CREAM if done else Color(1, 1, 1, 0.34)
+		icon.position = Vector2.ONE * side * 0.2
+		icon.size = Vector2.ONE * side * 0.6
+		mark.add_child(icon)
+		row.add_child(mark)
+		_read_on_hold(mark, func() -> void:
+			ItemSlot.sheet().show_text(Saga.notches.title(place, notch), "Tacca fatta" if done else "Tacca da fare", Saga.notches.text(place, notch), mark))
+
+
+## Il presagio che c'è adesso su quella terra.
+func _show_omen(box: Container, place: PlaceData) -> void:
+	var omen: OmenData = Seasons.omens.at(place)
+	if omen:
+		_add_line(box, omen.icon, "%s: %s" % [omen.title, omen.text], &"NameLabel")
 
 
 ## Le richieste dei corvi che si fanno nel luogo, una riga l'una.
@@ -469,6 +524,8 @@ func _add_line(box: Container, texture: Texture2D, text: String, variation: Stri
 	label.theme_type_variation = variation
 	label.add_theme_font_size_override(&"font_size", 19)
 	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
 	box.add_child(row)
 	box.show()

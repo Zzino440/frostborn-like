@@ -2,8 +2,9 @@ extends SceneTree
 ## Conto dell'economia (docs/balance.md): per ogni ricetta e pezzo della Costruzione il tempo di lavoro attivo
 ## (prezzi delle risorse grezze qui sotto) e il tempo passivo delle stazioni; poi i traguardi del ritmo deciso, la Forza di
 ## ogni grado di equipaggiamento e cosa apre ogni livello di Fama (niente livelli vuoti, niente ricette fuori posto);
-## quanto valgono i bauli di una visita, terra per terra, e che quota sono di quello che la visita rende; quanto se ne va in
-## riparazioni; infine quanto coprono gli aiuti di casa, orto e taglialegna (regola 7).
+## quanto valgono i bauli di una visita, terra per terra, e che quota sono di quello che la visita rende; quanto la cambia un
+## presagio e in quante visite si prende il materiale della sua tacca; quanto se ne va in riparazioni; infine quanto coprono gli
+## aiuti di casa, orto e taglialegna (regola 7).
 ## Solo lettura: un contenuto nuovo si controlla rilanciandolo.
 ##   Godot --headless --path . --script tools/godot/balance_report.gd
 
@@ -88,6 +89,10 @@ const CHEST_SHARE := 0.28    ## i bauli non danno mai più di questa quota di un
 ## intera non deve rendere oltre CHEST_FASTER in più di allora, o i traguardi si accorciano.
 const CHESTS_BEFORE := {"pine_forest": 24.0, "stone_field": 43.0, "dark_wood": 340.0, "rock_gorge": 580.0, "dead_forest": 513.0, "iron_peaks": 766.0}
 const CHEST_FASTER := 0.09
+const OMEN_WORTH := [-0.35, 0.35]  ## quanto un presagio può cambiare quello che rende una visita
+const GUARDED_WORTH := 90.0  ## un baule sorvegliato dove di solito non ce n'è: il più ricco di quelli misurati
+const NOTCH_VISITS := [4.0, 8.0]   ## visite per il materiale della tacca di una terra
+const NOTCH_WOOD := 2.0      ## legna: chi viene per quella ne porta via due pile
 const BAG_WOOD := 20         ## legna e pietra che ci si porta via da una visita (una pila di ognuna): il resto si lascia lì
 
 ## Riparare (docs/balance.md → «Riparare»): quota di quello che costa rifare il pezzo. Attrezzi e armi circa la metà, così lasciarli
@@ -181,6 +186,8 @@ func _run() -> void:
 	bad += _weapons()
 	bad += _levels()
 	bad += _chests()
+	bad += _omens()
+	bad += _notches()
 	bad += _mending()
 	bad += _aids()
 	print("BALANCE ok" if bad == 0 else "BALANCE %d fuori fascia" % bad)
@@ -260,6 +267,7 @@ func _chests() -> int:
 		var camp: bool = props.landmarks.any(func(scene: PackedScene) -> bool: return _has_spot(scene))
 		var worth := [0.0, 0.0, 0.0, 0.0]
 		var count := [0, 0, 0, 0]
+		var own := 0                         # quanto del materiale della tacca sta nei bauli
 		var gear := 0
 		for stage: Array in LANDS[land]:
 			var reach := {level = stage[0], kings = stage[1], best = {}, made = {}}
@@ -281,6 +289,7 @@ func _chests() -> int:
 						count[kind] += 1
 						for item: ItemData in found.items:
 							worth[kind] += active(item.id) * found.items[item]
+							own += found.items[item] if item == place.harvest else 0
 							gear += 1 if item.kind != ItemData.Kind.RESOURCE and item.max_stack == 1 else 0
 		var visits: float = CHEST_VISITS * LANDS[land].size()
 		var chests := 0.0
@@ -297,6 +306,9 @@ func _chests() -> int:
 				share * 100.0, faster * 100.0, visits / maxf(gear, 1.0), "ok" if ok else "TROPPO"])
 		_toil[land] = _visit_toil(props)
 		_toil[land].worth = chests + rest
+		_toil[land].own = own / visits
+		_toil[land].given = worth.map(func(sum: float) -> float: return sum / visits)
+		_toil[land].each = range(4).map(func(kind: int) -> float: return worth[kind] / maxf(count[kind], 1.0) if count[kind] else GUARDED_WORTH)
 		map.free()
 	return bad
 
@@ -323,6 +335,65 @@ func _node_hits(scene: PackedScene) -> int:
 	var hits: int = (node.deposit if &"deposit" in node and node.deposit else node).hits
 	node.free()
 	return hits
+
+
+## Quanto rende una visita col presagio addosso, contro una senza: di più o di meno, mai una via molto più corta. Ritorna quanti sono fuori.
+func _omens() -> int:
+	print("PRESAGI (quanto rende la visita, in più o in meno; quanti nemici)")
+	var rules: GDScript = load("res://game/systems/seasons/omens.gd")
+	var bad := 0
+	for file in DirAccess.get_files_at("res://data/omens"):
+		if not file.ends_with(".tres"):
+			continue
+		var omen: Resource = load("res://data/omens/" + file)
+		var line := PackedStringArray()
+		var fine := true
+		for land: String in LANDS:
+			if not omen.lands.is_empty() and not StringName("place_" + land) in omen.lands:
+				continue
+			var map: Node = load("res://data/places/place_%s.tres" % land).map_scene.instantiate()
+			var props: Node = map.get_node(^"Props")
+			var foes := _count_foes(props)
+			var chests := [_mid(props.simple_chests), props.guarded_chance, props.good_chance, _mid(props.sacks)]
+			rules.dress(props, omen)
+			var worth: float = _visit_worth(props) + omen.branches * active(&"res_wood_base")
+			var now := [_mid(props.simple_chests), props.guarded_chance, props.good_chance, _mid(props.sacks)]
+			var each: Array = _toil[land].each
+			var before: float = _toil[land].worth
+			for kind in 4:                       # il campo dei predoni ha già il suo baule sorvegliato
+				worth += each[kind] * now[kind]
+				before += each[kind] * chests[kind] - _toil[land].given[kind]
+			var more: float = worth / before - 1.0
+			fine = fine and more >= OMEN_WORTH[0] and more <= OMEN_WORTH[1]
+			line.append("%s %+.0f%% (%.0f→%.0f)" % [land, more * 100.0, foes, _count_foes(props)])
+			map.free()
+		bad += 0 if fine else 1
+		print("  %-20s %s  %s" % [omen.title, ", ".join(line), "ok" if fine else "FUORI"])
+	return bad
+
+
+func _count_foes(props: Node) -> float:
+	var out := 0.0
+	for count: Vector2i in props.enemy_counts:
+		out += _mid(count)
+	return out
+
+
+## In quante visite si prende il materiale della tacca di una terra (docs/progression.md → «Le terre conosciute»). Ritorna quante sono fuori.
+func _notches() -> int:
+	print("TACCHE (visite per prendere quello che una terra dà)")
+	var bad := 0
+	for land: String in LANDS:
+		var place: Resource = load("res://data/places/place_%s.tres" % land)
+		var map: Node = place.map_scene.instantiate()
+		var one: float = _visit_gives(map.get_node(^"Props")).get(place.harvest.id, 0.0) * (NOTCH_WOOD if place.harvest.id == &"res_wood_base" else 1.0) \
+				+ _toil[land].own
+		var visits: float = place.harvest_count / one
+		var ok := visits >= NOTCH_VISITS[0] and visits <= NOTCH_VISITS[1]
+		bad += 0 if ok else 1
+		print("  %-12s %3d di %-20s %4.1f a visita, %.1f visite  %s" % [land, place.harvest_count, place.harvest.display_name, one, visits, "ok" if ok else "FUORI"])
+		map.free()
+	return bad
 
 
 ## Quanto costa riparare un pezzo rispetto a rifarlo, e che quota di una visita se ne va in riparazioni con tre mani diverse.
@@ -381,40 +452,37 @@ func _has_spot(scene: PackedScene) -> bool:
 	return spot
 
 
-## Quello che ci si porta via da una visita oltre ai bauli: giacimenti, alberi contati, ciuffi e cespugli, il bottino dei
-## nemici, e una pila di legna e una di pietra.
 func _visit_worth(props: Node) -> float:
-	var total := 2.0 * BAG_WOOD * float(PRICES[&"res_wood_base"])
+	var gives := _visit_gives(props)
+	return gives.keys().reduce(func(sum: float, id: StringName) -> float: return sum + active(id) * gives[id], 0.0)
+
+
+## Quello che ci si porta via da una visita oltre ai bauli, id → quanti: giacimenti, alberi contati, ciuffi e cespugli, il bottino
+## dei nemici, e una pila di legna e una di pietra.
+func _visit_gives(props: Node) -> Dictionary:
+	var out := {&"res_wood_base": float(BAG_WOOD), &"res_stone_base": float(BAG_WOOD)}
 	for i in props.ore_rocks.size():
-		total += _node_worth(props.ore_rocks[i]) * (_mid(props.ore_counts[i]) if not props.ore_counts.is_empty() \
-				else (props.ore_min + props.ore_max) * 0.5 / props.ore_rocks.size())
+		_node_gives(props.ore_rocks[i], _mid(props.ore_counts[i]) if not props.ore_counts.is_empty() \
+				else (props.ore_min + props.ore_max) * 0.5 / props.ore_rocks.size(), out)
 	for i in props.rare_trees.size():
-		total += _node_worth(props.rare_trees[i]) * _mid(props.rare_tree_counts[i])
+		_node_gives(props.rare_trees[i], _mid(props.rare_tree_counts[i]), out)
 	for i in props.extra_pickups.size():
-		total += _node_worth(props.extra_pickups[i]) * _mid(props.extra_pickup_counts[i])
+		_node_gives(props.extra_pickups[i], _mid(props.extra_pickup_counts[i]), out)
 	for i in props.enemies.size():
 		var enemy: Node = props.enemies[i].instantiate()
-		var one := 0.0
-		for item: ItemData in enemy.data.drops:
-			one += _price(item) * enemy.data.drops[item]
-		for item: ItemData in enemy.data.chance_drops:
-			one += _price(item) * enemy.data.chance_drops[item]
-		total += one * _mid(props.enemy_counts[i])
+		for drops: Dictionary in [enemy.data.drops, enemy.data.chance_drops]:
+			for item: ItemData in drops:
+				out[item.id] = out.get(item.id, 0.0) + drops[item] * _mid(props.enemy_counts[i])
 		enemy.free()
-	return total
+	return out
 
 
-## Minerale o legno pregiato di un nodo intero (la pietra di contorno è già nella pila).
-func _node_worth(scene: PackedScene) -> float:
+## Minerale o legno pregiato di `many` nodi interi (la pietra di contorno è già nella pila).
+func _node_gives(scene: PackedScene, many: float, out: Dictionary) -> void:
 	var node: Node = scene.instantiate()
 	var from: Object = node.deposit if &"deposit" in node and node.deposit else node
-	var worth: float = _price(from.drop) * from.drop_per_hit * from.hits
+	out[from.drop.id] = out.get(from.drop.id, 0.0) + from.drop_per_hit * from.hits * many
 	node.free()
-	return worth
-
-
-func _price(item: ItemData) -> float:
-	return active(item.id)
 
 
 func _mid(count: Vector2i) -> float:

@@ -49,13 +49,14 @@ var _along := Vector3.ZERO             ## …e come si allargano
 var _drums: KingMusic
 
 
-## La mette `main` caricando una terra. Niente caccia nella base, al chiuso e la prima volta in una terra, quando s'impara (le
-## prime due nelle terre verdi, finché nessun re è caduto): a meno di averlo giurato al fuoco.
+## La mette `main` caricando una terra. Niente caccia nella base, al chiuso, la prima volta in una terra, quando s'impara (le
+## prime due nelle terre verdi, finché nessun re è caduto), e quando il gelo tiene in tana anche i lupi (OmenData): a meno di averlo
+## giurato al fuoco.
 static func begin(map: GameMap, where: PlaceData) -> void:
 	if map.persistent or not map.terrain or where.difficulty == PlaceData.Difficulty.NONE:
 		return
 	var learning := Seasons.PACKS_FROM if Progress.kings.is_empty() and Seasons.FIRST_VISITS.has(where.id) else 1
-	if Saga.tally(&"place", where.id) >= learning or Hearth.oaths.factor(where, &"hunt_time") < 1.0:
+	if (Saga.tally(&"place", where.id) >= learning and Seasons.omens.factor(where, &"hunt_time") > 0.0) or Hearth.oaths.factor(where, &"hunt_time") < 1.0:
 		map.add_child(Hunt.new(map, where))
 
 
@@ -67,7 +68,8 @@ func _init(map: GameMap = null, where: PlaceData = null) -> void:
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	_arrives = ARRIVES[_place.difficulty] * Hearth.oaths.factor(_place, &"hunt_time")
+	var omen: float = Seasons.omens.factor(_place, &"hunt_time")
+	_arrives = (ARRIVES[_place.difficulty] + Saga.notches.quiet(_place)) * Hearth.oaths.factor(_place, &"hunt_time") * (omen if omen > 0.0 else 1.0)
 	_left = _arrives - SCENT_TIME
 	_wolf = load("res://game/world/enemies/%s.tscn" % WOLVES[_place.difficulty])   # adesso, sotto la schermata di caricamento
 	var one := _wolf.instantiate() as Enemy
@@ -154,6 +156,7 @@ func _arrive() -> void:
 	_left += EVERY
 	if phase != Phase.HERE:
 		phase = Phase.HERE
+		GameEvents.happened.emit(&"hunt", _place.id)
 		_darken(8.0)
 		_drums.begin()
 		GameEvents.announced.emit("Il branco è qui", "Esci dalla nebbia, o tieni pronta l'arma")

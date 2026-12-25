@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/zones/finds/find_fire.tscn" id="1"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_fire_lit.tres" id="2"]
+
+[node name="FindFire" instance=ExtResource("1")]
+lit = true
+
+[node name="MapMarker" parent="." index="6"]
+icon = ExtResource("2")

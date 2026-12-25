@@ -565,6 +565,12 @@ custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 theme_override_constants/separation = 12
 
+[node name="SelNotches" type="HBoxContainer" parent="UI/Root/Selection/Pad/Row/Text"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
 [node name="SelRavens" type="VBoxContainer" parent="UI/Root/Selection/Pad/Row/Text"]
 unique_name_in_owner = true
 visible = false
@@ -664,12 +670,36 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Preview" type="TextureRect" parent="UI/Root/Modal/Panel/Content/Body"]
+[node name="Left" type="VBoxContainer" parent="UI/Root/Modal/Panel/Content/Body"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Preview" type="TextureRect" parent="UI/Root/Modal/Panel/Content/Body/Left"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 150)
 layout_mode = 2
+size_flags_vertical = 3
 expand_mode = 1
 stretch_mode = 6
+
+[node name="Notches" type="VBoxContainer" parent="UI/Root/Modal/Panel/Content/Body/Left"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="NotchTitle" type="Label" parent="UI/Root/Modal/Panel/Content/Body/Left/Notches"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+uppercase = true
+
+[node name="NotchGrid" type="GridContainer" parent="UI/Root/Modal/Panel/Content/Body/Left/Notches"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4
 
 [node name="Info" type="VBoxContainer" parent="UI/Root/Modal/Panel/Content/Body"]
 layout_mode = 2

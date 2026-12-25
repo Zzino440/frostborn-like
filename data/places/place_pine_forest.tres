@@ -27,3 +27,7 @@ kind = 1
 resources = Array[ExtResource("3")]([ExtResource("4"), ExtResource("r_fiber_base"), ExtResource("r_bone_base"), ExtResource("r_hide_wolf"), ExtResource("r_berry_base"), ExtResource("mushroom"), ExtResource("r_resin_base")])
 chests = Array[ExtResource("3")]([ExtResource("r_fiber_base"), ExtResource("rope"), ExtResource("salve"), ExtResource("meat_roast"), ExtResource("r_resin_base"), ExtResource("plank")])
 power = 3
+landmark = "Il pino caduto"
+landmark_path = "res://game/world/zones/pine_forest/fallen_giant.tscn"
+harvest = ExtResource("4")
+harvest_count = 240

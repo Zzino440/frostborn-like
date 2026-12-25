@@ -41,7 +41,7 @@ Come cresce chi gioca, dal primo ramo raccolto al proprio nome inciso nella piet
 | 2:30–5:00 | Bosco cupo, Gola delle rocce: legno duro, rame, orsi, predoni | telaio, mercante, incudine, seconda parola degli urli | 12–18 | abito dell'esploratore, armi del guardiano, Ketill |
 | 5:00–8:00 | Foresta morta, Picchi di ferro: acciaio, cristalli di gelo | pietra delle rune, terza parola degli urli | 18–23 | abito del custode o del signore dei lupi, armi del custode, Skarde |
 | 8:00–9:00 | il tumulo senza nome | il finale, il nome | 23–25 | — |
-| dopo | tumulo senza fondo, prove più dure, **giuramenti** nelle terre (dal gradino 6 del focolare, ~5 h), trofei | rune mancanti, record | 25+ | quanto in fondo arrivi, tre anelli per ogni terra |
+| dopo | tumulo senza fondo, prove più dure, **giuramenti** nelle terre (dal gradino 6 del focolare, ~5 h), trofei | rune mancanti, record | 25+ | quanto in fondo arrivi, tre anelli per ogni terra, le sei terre tue |
 
 ## Fama: i livelli
 
@@ -91,6 +91,60 @@ Tre anelli sul plastico, ognuno con una terra boscosa, una rocciosa e un tumulo.
 
 **Il portasigillo**: a ogni uscita (dalla seconda) un nemico forte tiene un pezzo di sigillo del tumulo di quell'anello, segnato sulla minimappa. Tre sigilli aprono il tumulo la prima volta, uno le volte dopo. Così ogni uscita ha un bersaglio, e lo si affronta quando si vuole.
 Dal 2026-12-24 il gioco lo spiega ovunque compaiano i sigilli, con le stesse parole (`SealBearer.where`: «Un sigillo a uscita dal nemico più forte: Bosco di pini o Pietraia.»): segnatore, scheda e finestra del tumulo, scheda del re. Il sigillo che apre un tumulo per la prima volta si annuncia in grande («Si apre il Tumulo del Cacciatore») e la mappa del mondo, alla prima apertura, ci porta sopra la camera come per le terre nuove.
+
+## Le terre conosciute (2026-12-25, scelte di Claude da confermare giocando)
+
+**Il problema**: misurando le partite automatiche (`play_bot.gd`), nel secondo e terzo atto passavano 7–10 minuti fra una novità e l'altra, e una terra già vista non chiedeva più niente. Allungare i costi l'avrebbe peggiorato («grind onesto»). Quindi ogni terra ha **otto tacche**: otto cose da farci almeno una volta, tutte con quello che nel gioco c'era già.
+
+| Tacca | Come si fa |
+|---|---|
+| il suo luogo unico | arrivarci davanti: c'è a ogni visita, mai nello stesso punto |
+| Le pietre di Ásta | leggerle tutte e due |
+| Il baule nascosto | trovarlo e aprirlo: non c'è sempre |
+| Chi porta il sigillo | abbatterlo lì |
+| La cripta | trovare la porta, scendere e mettere a riposo chi ci sta |
+| Quello che dà | prendere lì una certa quantità del materiale della terra (4–6 visite, tabella sotto) |
+| La notte del branco | restare finché arrivano i lupi, poi uscire vivi dalla nebbia |
+| La parola data | mantenere lì un giuramento (dal gradino 6 del focolare) |
+
+| Terra | Luogo unico | Quello che dà |
+|---|---|---|
+| Bosco di pini | Il pino caduto | 240 Legno |
+| Pietraia | Il colosso spezzato | 30 Minerale di ferro |
+| Bosco cupo | Il campo dei predoni | 120 Legno duro |
+| Gola delle rocce | Le ossa del gigante | 140 Minerale di rame |
+| Foresta morta | Il cerchio di pietre | 24 Scheggia runica |
+| Picchi di ferro | La nave nella neve | 120 Cristallo di gelo |
+
+- **Ogni tacca** dà Fama: 20, 30 o 40 secondo l'anello (1.440 in tutto, un livello a metà gioco).
+- **A quattro tacche «Terra conosciuta»**: il branco ci mette un minuto in più ad arrivare.
+- **A otto «Terra tua»**: due minuti in più, il vecchio fuoco lo si trova già acceso e segnato sulla minimappa («Riposato» per quattro minuti), e lo **stendardo della terra** da appendere in casa (comodità +2).
+- **Perché questi premi**: tempo e sicurezza in un posto che si conosce, mai materiali o forza. Chi le salta non resta indietro.
+- **Dove si vedono**: otto trattini sotto il nome della terra sulla mappa del mondo, otto segni nella scheda e nella finestra del viaggio (tenuti premuti dicono cosa manca), la scheda del ritorno ([ui.md](ui.md) → «Mappa del mondo»).
+- **Le partite di prima** si ritrovano le tacche già meritate (pietre lette, giuramenti mantenuti), dette in una riga sola.
+- Scartati: liste giornaliere, materiali più cari, livelli in più, «bauli e giacimenti sulla minimappa» come premio (è già la runa Ansuz).
+- Codice: `Saga.notches` (`game/systems/saga/notches.gd`), dati in `data/notches/` e, per terra, in `PlaceData` («Tacche»); prova `test_notches.gd` → `NOTCHES ok`. Una terra nuova vuole `landmark`, `landmark_path`, `harvest`, `harvest_count` e il suo `build_banner_<terra>` (`tools/land_banners.py`).
+
+## I presagi (2026-12-25, scelte di Claude da confermare giocando)
+
+Ogni tanto una terra già conosciuta cambia per una visita: è l'appunto dell'utente sugli «eventi sulle mappe». Dal secondo gradino del focolare, tornando a casa può cadere un presagio su una terra aperta; resta finché non ci si va, tre giornate al massimo. **Sempre uno scambio**: qualcosa di più e qualcosa di peggio, mai solo un regalo. Chi non ci va non perde niente.
+
+| Presagio | Dove | Cosa cambia |
+|---|---|---|
+| Luna dei lupi | ovunque | è notte, lupi il doppio, gli altri la metà |
+| Fuochi sui tumuli | Bosco di pini, Pietraia, Foresta morta, Picchi | è notte, un terzo di morti in più, il baule nascosto c'è di sicuro |
+| La frana | Pietraia, Gola, Picchi | minerale +60%, meno alberi, il branco arriva prima (×0,7) |
+| Il vento ha tagliato | Bosco di pini, Bosco cupo | rami a terra ovunque, 40% di alberi in piedi in meno |
+| Stagione piena | Bosco di pini, Pietraia, Bosco cupo (non d'inverno) | piove, piante il doppio, lupi la metà, gli altri un terzo in più |
+| La carovana perduta | ovunque | tre sacchi in più e un baule sorvegliato di sicuro, nemici più forti del 15% |
+| Il gelo è sceso | tutte tranne i Picchi | il freddo morde e nevica, il branco non caccia, metà delle piante |
+
+- **Quando**: a ogni giornata 6 volte su 10 se c'è posto (il primo di sicuro), uno solo per volta, due da tre terre aperte in su. Mai sulla terra da cui si esce, mai su una terra verde nelle prime due visite finché nessun re è caduto, mai lo stesso di fila; solo nell'anello più avanti e in quello prima. Usato, finisce con la giornata.
+- **Dove si vedono**: targhetta viola sul medaglione della terra, annuncio sotto il titolo della mappa del mondo la prima volta, riga nella scheda e nella finestra del viaggio, annuncio grande all'ingresso.
+- **Quanto pesano**: la visita rende dal −12% al +33% → [balance.md](balance.md) → «Tacche e presagi».
+- **I giuramenti vincono**: con «Notte fonda» è notte comunque; con «Preda» il branco arriva anche col gelo.
+- Scartati: la «nebbia fitta» (sul telefono si vede già poco lontano), presagi che chiudono una terra (sarebbe un muro), conti alla rovescia in ore vere.
+- Codice: `Seasons.omens` (`game/systems/seasons/omens.gd`), dati in `data/omens/`; prova `test_omens.gd` → `OMENS ok`. Per vederli subito: menu Cheat → Mappa → «Fai cadere un presagio…».
 
 ## Il focolare
 
@@ -244,6 +298,7 @@ Ogni tanto nevica per tre uscite (`Seasons`): cambia l'aspetto delle terre, due 
 | Rami di crescita | 24 rune, una fra tre | si legge sul telefono, cambia un gesto | albero con gradi «+1%». Le classi, scartate qui, le ha volute l'utente lo stesso giorno → «Le due classi» |
 | Prime due uscite | nemici al 45% e 70% del pieno nel Bosco di pini | chi inizia muore il doppio nelle prime ore; dalla terza vale la scelta dell'utente del 2026-12-21 | abbassare il pieno |
 | Partita nuova | mani vuote | il corredo di prova saltava l'ora più bella; ora sta nel menu cheat | corredo iniziale |
+| Tempi morti a metà gioco (2026-12-25) | tacche e presagi: le stesse terre chiedono e danno cose diverse | riempie i 7–10 minuti senza novità con quello che c'è già; obiettivi vicini (una tacca) e lontani (la terra tua) | costi più alti, liste giornaliere, terre nuove (mesi di lavoro) |
 | Fasi avanzate (2026-12-24) | giuramenti: la stessa terra con una regola in più, scelta da chi gioca | riusa terre, nemici, caccia e sigilli che ci sono già; più difficile e meglio pagato, non più lungo | materiali più cari e livelli in più (grind), offerte di materiali per Fama, un quinto gradino di equipaggiamento (toglierebbe valore al quarto) |
 | Parole degli urli | una dalla pietra, una in più per ognuno dei primi due re | la voce cresce con la storia, e dopo un re si combatte subito in un modo nuovo | la seconda casella col primo re: l'utente vuole un pulsante solo |
 

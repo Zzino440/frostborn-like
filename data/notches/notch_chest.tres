@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NotchData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/notch_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_chest_base_icon_v01.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"chest"
+order = 3
+title = "Il baule nascosto"
+text = "Non c'è sempre. Sta in fondo alla terra, e di notte ci arde sopra un fuoco azzurro."
+icon = ExtResource("2")

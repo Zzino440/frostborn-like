@@ -1,7 +1,7 @@
 extends StaticBody3D
 ## Vecchio fuoco spento (docs/world.md → «Imprevisti»): si riaccende con un po' di legna. Acceso scioglie il gelo
 ## (BitingCold), tiene lontano il branco per un po' (Hunt) e a chi ci si ferma accanto dà «Riposato» per qualche minuto, meno
-## del focolare di casa.
+## del focolare di casa. In una terra che è sua (Notches) il PG lo trova già acceso (`lit`, find_fire_lit.tscn).
 
 const WOOD := preload("res://data/items/resources/res_wood_base.tres")
 const ICON := preload("res://assets/third_party/game_icons/campfire.svg")
@@ -14,6 +14,8 @@ const HEALING := 0.5
 const GLOW := 1.2                      ## luce del fuoco: sulla neve basta poca
 const KEEPS_OFF := 120.0               ## secondi in più prima che arrivi il branco
 
+@export var lit := false
+
 var _player: Node3D
 var _still := 0.0
 
@@ -23,6 +25,11 @@ var _still := 0.0
 
 
 func _ready() -> void:
+	if lit:
+		_use.active = false
+		_player = get_tree().get_first_node_in_group(&"player")
+		set_process(_player != null)
+		return
 	_fire.remove_from_group(BitingCold.FIRES)
 	_flame.burn(0.0)
 	_fire.get_node(^"Light").visible = false

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="OmenData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/seasons/omen_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/knapsack.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"lost_caravan"
+order = 6
+title = "La carovana perduta"
+words = "Dovevano arrivare da giorni"
+text = "sacchi e un baule sorvegliato, nemici più forti"
+icon = ExtResource("2")
+enemy_might = 1.15
+sacks = 3
+guarded_chest = true

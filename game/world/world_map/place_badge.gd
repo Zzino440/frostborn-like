@@ -6,7 +6,8 @@ extends Control
 ## arrivo» per i luoghi non ancora costruiti. Sotto la targa non sta niente: finiva sopra i luoghi vicini. Sta nella UI: world_map.gd lo mette ogni frame sopra il luogo, sempre della stessa misura.
 ## Dove è rimasto un sacco del PG (DeathSacks) c'è il suo tondino azzurro appeso al medaglione.
 ## Dove si trova quello che manca (Saga.places_to_mark) c'è un segno azzurro pieno dall'altra parte (`mark_wanted`).
-## Dove si fanno le richieste dei corvi c'è il corvo con quante sono, a destra sopra la targa (`mark_ravens`).
+## Dove si fanno le richieste dei corvi c'è il corvo con quante sono, a destra sopra la targa (`mark_ravens`). Un presagio (Omens)
+## sta al posto dello stato, col suo segno; le tacche della terra (Notches) sono in fila sul bordo basso della targa.
 ## Stati: normale, spento (In arrivo), selezionato (alone crema), «sei qui» (medaglione più grande con l'elmo).
 
 const ICONS := [preload("res://assets/ui/map/map_house.svg"), preload("res://assets/ui/map/map_tree.svg"),
@@ -21,6 +22,8 @@ const CREAM := Color("e9dfc6")
 const ICE := Color("8fd6f2")
 const SIZE := 52.0
 const SIZE_HERE := 64.0
+const OMEN := Color("c3a6ec")
+const TICK := 3.0               ## una tacca sulla targa: quanto è alta, e quanto dista dalla prossima
 const EDGE := 48.0              ## pixel: un luogo appena fuori dallo schermo tiene il segnalino sul bordo, più lontano no (lì si ammucchierebbero)
 
 var place: PlaceData
@@ -74,6 +77,11 @@ func _init(data: PlaceData) -> void:
 		_state = _chip(SEAL if "/" in words[1] else null, words[1], READY if BarrowCard.ready_to_open(data) else BRONZE, true)
 	elif not open:
 		_state = _chip(LOCK if data.is_open() else null, "" if data.is_open() else "in arrivo", BRONZE, true)
+	var omen: OmenData = Seasons.omens.at(data)
+	if omen:
+		_chip(omen.icon, "", OMEN, true).get_parent().get_parent().name = "Omen"
+	if Notches.shown(data):
+		_plaque.draw.connect(_draw_notches)
 	if not open:
 		_medal.modulate = Color(0.8, 0.8, 0.8)
 		_icon.modulate.a = 0.6
@@ -88,6 +96,8 @@ func _ready() -> void:
 	var sb := _plaque.get_theme_stylebox(&"normal").duplicate() as StyleBox
 	var left := sb.content_margin_left
 	sb.content_margin_left = left + 12.0
+	if Notches.shown(place):
+		sb.content_margin_bottom += TICK
 	_plaque.add_theme_stylebox_override(&"normal", sb)
 	var gem := Panel.new()
 	var gs := StyleBoxFlat.new()
@@ -107,6 +117,15 @@ func _ready() -> void:
 	_plaque.resized.connect(put)
 	_box.reset_size()
 	put.call()
+
+
+func _draw_notches() -> void:
+	var many := Saga.notches.all().size()
+	var done := Saga.notches.count(place)
+	var wide := (_plaque.size.x - 16.0 - TICK * (many - 1)) / many
+	for i in many:
+		_plaque.draw_rect(Rect2(8.0 + i * (wide + TICK), _plaque.size.y - TICK - 3.0, wide, TICK),
+				(CREAM if done == many else BRONZE) if i < done else Color(1, 1, 1, 0.16))
 
 
 func _sack_mark() -> Control:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/buildings/lands/build_banner_dead_forest_icon_v01.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"build_banner_dead_forest"
+display_name = "Stendardo del cerchio"
+description = "Da piazzare nella base (Costruzione → Arredi), comodità +2. Le pietre ti hanno contato, e hai il tuo posto."
+rarity = 2
+max_stack = 1
+sound = 2
+icon = ExtResource("2")

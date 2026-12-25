@@ -162,6 +162,9 @@ func _listen() -> void:
 	_hearth.raised.connect(func(level: int) -> void: _mark("focolare %d" % level))
 	_progress.king_beaten.connect(func(king: StringName) -> void: _mark("RE ABBATTUTO %s" % king))
 	_progress.galdr_learned.connect(func(song: Resource) -> void: _mark("urlo «%s»" % song.title))
+	var notches: Node = root.get_node("Saga").notches
+	notches.carved.connect(func(place: Resource, notch: Resource) -> void:
+		_mark("tacca: %s, %s (%d di 8)" % [place.title, notches.title(place, notch), notches.count(place)]))
 	events.crafted.connect(func(item: Resource, _n: int) -> void:
 		if item.kind != 0 and _first(item.id):
 			_mark("creato: %s" % item.display_name))
@@ -1356,6 +1359,9 @@ func _travel(place: Resource) -> void:
 	await _loaded()
 	if _first(place.id):
 		_mark("prima volta: %s" % place.title)
+	var omen: Resource = root.get_node("Seasons").omens.at(place)
+	if omen:
+		_mark("presagio: %s, %s" % [place.title, omen.title])
 
 
 func _walk_to(goal: Node3D, stop: float) -> bool:

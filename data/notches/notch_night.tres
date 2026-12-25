@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NotchData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/notch_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/wolf_howl.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"night"
+order = 7
+title = "La notte del branco"
+text = "Resta finché arrivano i lupi, poi esci dalla nebbia sulle tue gambe."
+icon = ExtResource("2")

@@ -2,7 +2,8 @@ extends Node
 ## La saga (autoload Saga, docs/progression.md → «La storia»): la catena di obiettivi della storia, uno alla volta, e i conti
 ## di tutto quello che il giocatore ha fatto. I conti partono dall'inizio della partita: un obiettivo già fatto si chiude da
 ## solo. Qui stanno anche le pietre di Ásta (una non letta a uscita), i versi, i sussurri e il nome scelto; le richieste dei
-## corvi in `ravens` (Ravens), le imprese in `feats` (Feats), i cartelli a schermo pieno in `stage` (StoryStage).
+## corvi in `ravens` (Ravens), le imprese in `feats` (Feats), le tacche delle terre in `notches` (Notches), i cartelli a schermo pieno in
+## `stage` (StoryStage).
 ## Chi aggiunge un fatto nuovo lo annuncia con GameEvents (o `GameEvents.happened`): qui si conta da solo.
 ##   Saga.tally(&"killed", &"enemy_wolf")   Saga.pin(recipe)   Saga.tell(&"first_fire")
 
@@ -47,6 +48,7 @@ var started := false                            ## il prologo è passato
 var plays_scenes := true                       ## prologo, finale e sussurri partono da soli; spento se il gioco lo guida uno script
 var ravens := Ravens.new()
 var feats := Feats.new()
+var notches := Notches.new()
 var stage: StoryStage
 
 var _objectives: Array[ObjectiveData] = []      ## tutti, in ordine
@@ -90,6 +92,8 @@ func _ready() -> void:
 	add_child(ravens)
 	feats.name = "Feats"
 	add_child(feats)
+	notches.name = "Notches"
+	add_child(notches)
 	stage = (load(STAGE_SCENE) as PackedScene).instantiate()
 	add_child(stage)
 	add_child(Whispers.new())

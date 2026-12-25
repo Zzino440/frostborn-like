@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NotchData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/saga/notch_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_oath_base_icon_v01.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"oath"
+order = 8
+title = "La parola data"
+text = "Mantieni qui un giuramento, dal gradino 6 del focolare."
+icon = ExtResource("2")

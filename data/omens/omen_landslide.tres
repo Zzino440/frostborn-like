@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OmenData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/seasons/omen_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/mining.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"landslide"
+order = 3
+title = "La frana"
+words = "La montagna ha ceduto, e l'hanno sentita da lontano"
+text = "molto più minerale, ma il branco arriva prima"
+icon = ExtResource("2")
+lands = Array[StringName]([&"place_stone_field", &"place_rock_gorge", &"place_iron_peaks"])
+hunt_time = 0.7
+ores = 1.6
+trees = 0.6

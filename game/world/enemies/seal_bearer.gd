@@ -166,6 +166,7 @@ func _on_died() -> void:
 	set_process(false)
 	remove_from_group(GROUP)
 	hand_over(ring)
+	GameEvents.happened.emit(&"bearer", _bearer.data.id)
 	var tween := create_tween()
 	tween.tween_property(self, ^"scale", Vector3.ONE * 0.01, FADE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tween.tween_callback(queue_free)

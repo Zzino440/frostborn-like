@@ -1,7 +1,7 @@
 extends Node
 ## Il tempo che passa (autoload Seasons, docs/progression.md → «Le stagioni, contorno»): una giornata a ogni uscita in zona.
 ## Ogni tanto nevica per qualche giornata: cambia l'aspetto e un po' quello che si trova. Niente si blocca, niente scade.
-## Il gelo non è una stagione: c'è solo nei luoghi freddi di loro (`PlaceData.cold`).
+## Il gelo non è una stagione: c'è solo nei luoghi freddi di loro (`PlaceData.cold`), o dove lo porta un presagio (`omens`).
 
 signal changed
 signal day_passed(day: int)
@@ -33,15 +33,18 @@ const PACKS := {PlaceData.Difficulty.EASY: Vector2i(2, 3), PlaceData.Difficulty.
 const LIGHT := "res://data/world/light/%s.tres"
 const CLEAR_SKIES: Array[StringName] = [&"overcast", &"rain", &"sunset", &"overcast", &"night", &"overcast"]
 const SNOWY_SKIES: Array[StringName] = [&"snowfall", &"overcast", &"night", &"snowfall", &"blizzard"]
-const COLD_LAND := 0.5          ## da questo `PlaceData.cold` in su il tempo è sempre da neve
+const COLD_LAND := 0.5          ## da questo freddo (`cold_at`) in su il tempo è sempre da neve
 
 var days := 0                   ## giornate passate in tutto
 var snow_shown := 0.0       ## neve che si vede adesso (`show_snow`): i passi la sentono (Footsteps)
+var omens := Omens.new()        ## le terre che per qualche giornata sono diverse
 
 
 func _ready() -> void:
 	SaveGame.register_part(&"seasons", func() -> Dictionary: return {"days": days}, _load)
 	ZoneRules.add(_dress_zone)
+	omens.name = "Omens"
+	add_child(omens)
 
 
 func is_winter() -> bool:
@@ -56,24 +59,35 @@ func pass_day() -> void:
 	changed.emit()
 
 
+## Quanto è freddo oggi quel luogo (0–1): di suo, o per un presagio.
+func cold_at(place: PlaceData) -> float:
+	var omen := omens.at(place)
+	return maxf(place.cold, omen.cold if omen else 0.0)
+
+
 ## Quanta neve c'è oggi in quel luogo (0–1).
 func snow_at(place: PlaceData) -> float:
-	return clampf(maxf(SNOW[place.difficulty] if is_winter() else 0.0, place.cold * 0.85), 0.0, 1.0)
+	return clampf(maxf(SNOW[place.difficulty] if is_winter() else 0.0, cold_at(place) * 0.85), 0.0, 1.0)
 
 
-## Luce e aria di oggi in quel luogo. Il primo giorno è sempre coperto. Chi ha giurato di partire col buio trova la notte.
+## Luce e aria di oggi in quel luogo. Il primo giorno è sempre coperto. Chi ha giurato di partire col buio trova la notte, poi conta
+## il cielo di un presagio.
 func atmosphere_at(place: PlaceData) -> AtmosphereData:
 	var promised := Hearth.oaths.sky(place)
+	var omen := omens.at(place)
+	if promised == &"" and omen:
+		promised = omen.sky
 	if promised != &"":
 		return load(LIGHT % promised)
-	var skies := SNOWY_SKIES if is_winter() or place.cold >= COLD_LAND else CLEAR_SKIES
-	var at := 0 if days == 0 and place.cold < COLD_LAND else posmod(hash("%s %d" % [place.id, days]), skies.size())   # mescolati: days da solo va a tempo col ciclo delle stagioni
+	var cold := cold_at(place) >= COLD_LAND
+	var skies := SNOWY_SKIES if is_winter() or cold else CLEAR_SKIES
+	var at := 0 if days == 0 and not cold else posmod(hash("%s %d" % [place.id, days]), skies.size())   # mescolati: days da solo va a tempo col ciclo delle stagioni
 	return load(LIGHT % skies[at])
 
 
 ## Frazione della vita che si gela in un secondo in quel luogo, senza vestiti caldi (0 = non fa freddo).
 func frost_at(place: PlaceData) -> float:
-	return place.cold * COLD_FROST
+	return cold_at(place) * COLD_FROST
 
 
 ## Neve sullo schermo: terreno, alberi e rocce leggono il parametro globale (game/world/ambience/snow.gdshaderinc).

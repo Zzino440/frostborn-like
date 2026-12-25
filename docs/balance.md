@@ -283,6 +283,15 @@ Vita persa in media nei cinque gruppetti delle terre rosse da chi ci arriva col 
 - **Gli altri sono stime** da confermare giocando: Digiuno = due o tre gruppetti in tutto prima di dover uscire; Preda = 150–180 s prima del branco, quindi si va dritti al sigillo; Notte fonda dà già più Fama da sola (un terzo di nemici in più), quindi +25% e non +30%.
 - Il di più è solo Fama e, con tre insieme, un sigillo: nessun materiale, così l'economia delle risorse non cambia.
 
+## Tacche e presagi (2026-12-25)
+
+Contati da `balance_report.gd` (sezioni «PRESAGI» e «TACCHE»): fuori fascia non danno `BALANCE ok`. Regole in [progression.md](progression.md) → «Le terre conosciute» e «I presagi».
+
+- **Un presagio cambia quello che rende la visita fra −35% e +35%**, bauli compresi. Misurato: Fuochi sui tumuli +21–31%, La frana +12–33%, Stagione piena +17–24%, Il vento ha tagliato +8–14%, La carovana perduta +4–12% (più bauli già pronti da aprire), Luna dei lupi −12/+10%, Il gelo è sceso −8/0% (lì si guadagna tempo: niente branco). Il primo giro dava alla Frana +56% nella Gola e ai Fuochi +40% nella Foresta morta: minerale da ×2 a ×1,6, morti da ×1,5 a ×1,3.
+- **Il materiale di una tacca si prende in 4–8 visite** facendo quello che si farebbe comunque: 6 il legno (chi viene per quello ne porta via due pile), 5 il ferro, 4–4,5 legno duro, rame, schegge e cristalli, contando anche quello che c'è nei bauli. Le schegge erano 14: il giocatore automatico le aveva in due visite.
+- **Nessun materiale regalato**: le tacche danno Fama, tempo e uno stendardo.
+- **Tempi morti, prima e dopo** (giocatore automatico, 45 minuti, stesso seme): nel secondo atto 15 novità in più, buchi oltre i 4 minuti da 7,8 · 7,7 · 7,0 a 7,7 · 4,7 · 4,7; nel terzo 12 in più, il più lungo da 5,3 a 4,6. Stesso passo della storia.
+
 ## I vestiti si consumano (2026-12-25)
 
 Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. Le regole e i numeri sono di Claude, da confermare giocando.

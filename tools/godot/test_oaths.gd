@@ -42,6 +42,7 @@ func _run() -> void:
 	while _player.process_mode == Node.PROCESS_MODE_DISABLED:
 		await process_frame
 	root.get_node("Saga").tallies["place:place_dark_wood"] = 5
+	root.get_node("Saga").notches._got[&"place_dark_wood"] = [&"oath"]   # la sua Fama non c'entra con quella messa da parte
 	for ring in [1, 2, 3]:
 		_progress.firsts["ring:%d" % ring] = true
 

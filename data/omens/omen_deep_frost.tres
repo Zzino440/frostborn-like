@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OmenData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/seasons/omen_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/snowflake_2.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"deep_frost"
+order = 7
+title = "Il gelo è sceso"
+words = "Anche il branco è rimasto in tana"
+text = "il freddo morde, ma il branco non caccia"
+icon = ExtResource("2")
+lands = Array[StringName]([&"place_pine_forest", &"place_stone_field", &"place_dark_wood", &"place_rock_gorge", &"place_dead_forest"])
+cold = 0.7
+hunt_time = 0.0
+plants = 0.5

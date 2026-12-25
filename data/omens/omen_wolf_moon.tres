@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OmenData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/seasons/omen_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/third_party/game_icons/moon.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"wolf_moon"
+order = 1
+title = "Luna dei lupi"
+words = "Stanotte cantano tutti insieme"
+text = "lupi il doppio, gli altri la metà"
+icon = ExtResource("2")
+sky = &"night"
+wolves = 2.0
+dead = 0.5
+others = 0.5

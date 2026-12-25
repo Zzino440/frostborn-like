@@ -2,7 +2,8 @@ class_name ItemTooltip
 extends PanelContainer
 ## Scheda dell'oggetto che appare tenendo premuta una casella (docs/ui.md → «Scheda dell'oggetto»):
 ## nome nel colore della rarità, rarità e tipo, descrizione, numeri utili col confronto con quello che si ha addosso (verde =
-## meglio, rosso = peggio), a cosa serve e dove si trova. Resta finché il dito è giù.
+## meglio, rosso = peggio), a cosa serve e dove si trova. Resta finché il dito è giù. `show_text`: la stessa per una cosa che non è
+## un oggetto (le tacche di una terra).
 
 const RARITY_NAMES := { ItemData.Rarity.COMMON: "Comune", ItemData.Rarity.UNCOMMON: "Non comune", ItemData.Rarity.RARE: "Raro", ItemData.Rarity.EPIC: "Epico" }
 const KIND_NAMES := { ItemData.Kind.RESOURCE: "Materiale", ItemData.Kind.TOOL: "Attrezzo", ItemData.Kind.WEAPON: "Arma", ItemData.Kind.WEAR: "Da indossare" }
@@ -50,8 +51,6 @@ func _init() -> void:
 		box.add_child(part)
 
 
-## Mostra la scheda di `item` accanto a `slot`, dove non c'è la mano: a sinistra, e cresce verso l'alto (il dito e il palmo coprono
-## destra e sotto). Se a sinistra non ci sta, a destra ma tutta sopra la casella; se nemmeno sopra ci sta, a destra ma più in là della mano.
 func show_for(item: ItemData, slot: Control) -> void:
 	_name.text = item.display_name
 	if item.rarity == ItemData.Rarity.COMMON:
@@ -68,6 +67,23 @@ func show_for(item: ItemData, slot: Control) -> void:
 	_uses.visible = uses != ""
 	_found.text = "Si trova: %s" % item.found
 	_found.visible = item.found != ""
+	_put_beside(slot)
+
+
+func show_text(title: String, sub: String, text: String, slot: Control) -> void:
+	_name.text = title
+	_name.remove_theme_color_override(&"font_color")
+	_sub.text = sub
+	_desc.text = text
+	_desc.show()
+	for part: Control in [_stats, _uses, _found]:
+		part.hide()
+	_put_beside(slot)
+
+
+## Accanto a `slot`, dove non c'è la mano: a sinistra, e cresce verso l'alto (il dito e il palmo coprono destra e sotto). Se a
+## sinistra non ci sta, a destra ma tutta sopra la casella; se nemmeno sopra ci sta, a destra ma più in là della mano.
+func _put_beside(slot: Control) -> void:
 	size = Vector2(WIDTH, 0)
 	reset_size()
 	_shown += 1

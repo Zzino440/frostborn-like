@@ -2,7 +2,7 @@ extends Control
 ## Menu cheat, solo nelle build di debug (docs/ui.md → "Menu cheat"): F1 o il pulsante in alto dell'HUD.
 ## Serve per provare senza restare senza risorse, visto che la base non si rigenera (docs/gameplay.md).
 ## Schede: Oggetti (ogni ItemData di res://data/items/ con +1, +10, pila piena), Progressi (corredo di prova, Fama, re,
-## sigilli, focolare), Mappa (+50 risorse, lupo vicino, il branco adesso, rigenera le risorse e i lupi della mappa, azzera le costruzioni, nuova partita, teletrasporto), Grafica (atmosfera e neve da provare, un interruttore per effetto, non salvati, e i
+## sigilli, focolare), Mappa (+50 risorse, lupo vicino, il branco adesso, un presagio, una tacca, rigenera le risorse e i lupi della mappa, azzera le costruzioni, nuova partita, teletrasporto), Grafica (atmosfera e neve da provare, un interruttore per effetto, non salvati, e i
 ## tempi in diretta: docs/optimization.md → «Qualità grafica»). Costruito da codice: è uno strumento, non fa parte del
 ## design dell'interfaccia di gioco (canvas UI).
 
@@ -189,6 +189,16 @@ func _map_tab() -> Control:
 		if hunt:
 			hunt.hurry(20.0)
 			hide()))
+	box.add_child(_button("Fai cadere un presagio diverso su ogni terra aperta", func() -> void:
+		var omens := Seasons.omens.all().duplicate()
+		omens.shuffle()
+		for place in Catalog.places():
+			for omen: OmenData in omens:
+				if Notches.has_notches(place) and Progress.is_open(place) and Seasons.omens.can_fall(omen, place):
+					Seasons.omens.fall(omen, place)
+					omens.erase(omen)
+					break))
+	box.add_child(_button("+1 tacca in questa terra", Saga.notches.give))
 	box.add_child(_button("Rigenera alberi, rocce, raccoglibili e lupi (le costruzioni restano)", func() -> void:
 		_player.target = null
 		_player.target_changed.emit(null)

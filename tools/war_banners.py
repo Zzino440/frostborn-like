@@ -80,12 +80,13 @@ def sign(d, n, c):
         poly(d, [(x - 20, y + 14), (x, y - 22), (x + 20, y + 14), (x, y + 30)], c)
 
 
-def cloth(n, rng):
-    base, paint, low = LOOKS[n - 1]
+def cloth(n, rng, look=None, draw=sign, frays=None):
+    """La tela dipinta: `draw(d, n, colore)` mette il segno. Gli stendardi delle terre (tools/land_banners.py) passano i loro."""
+    base, paint, low = look or LOOKS[n - 1]
     old = Image.open(os.path.join(HERE, "furniture/build_banner_wool_cloth_v01.png")).convert("RGBA")
     layer = Image.new("RGB", (W * BIG, H * BIG), base)
     d = ImageDraw.Draw(layer)
-    sign(d, n, paint)
+    draw(d, n, paint)
     for y in (26, 336):                                           # due strisce cucite
         line(d, [(14, y), (242, y)], 5, tuple(int(p * 0.8) for p in paint))
     layer = layer.resize((W, H), Image.LANCZOS)
@@ -106,13 +107,13 @@ def cloth(n, rng):
     alpha = np.asarray(old)[..., 3].astype(np.float32)
     shape = Image.fromarray(alpha.astype(np.uint8))
     s = ImageDraw.Draw(shape)
-    for i in range(9 + n):                                        # sfrangiata in basso, lontano dall'asta
+    for i in range(9 + n if frays is None else frays):            # sfrangiata in basso, lontano dall'asta
         side = -1 if i % 2 else 1
         x = 128 + side * rng.uniform(34, 124)
         edge = 380 + abs(x - 128) / 128 * 66
         deep, half = rng.uniform(12, 44), rng.uniform(2.5, 6)
         s.polygon([(x - half, edge + 8), (x + half, edge + 8), (x + rng.uniform(-3, 3), edge - deep)], fill=0)
-    for _ in range(3):                                            # buchi
+    for _ in range(3 if frays is None else 0):                    # buchi
         x, y, r = rng.choice([-1, 1]) * rng.uniform(62, 104) + 128, rng.uniform(250, 326), rng.uniform(3, 7)
         s.ellipse([x - r, y - r * 1.6, x + r, y + r * 1.6], fill=0)
     out = np.dstack([np.clip(a, 0, 1) * 255, np.asarray(shape, dtype=np.float32)]).astype(np.uint8)
@@ -138,9 +139,10 @@ def icon(new):
     return Image.fromarray(np.dstack([rgb, alpha]).clip(0, 255).astype(np.uint8), "RGBA")
 
 
-os.makedirs(OUT, exist_ok=True)
-for n in range(1, 8):
-    made = cloth(n, random.Random(n))
-    made.save(os.path.join(OUT, f"build_war_banner_{n}_cloth_v01.png"))
-    icon(made).save(os.path.join(OUT, f"build_war_banner_{n}_icon_v01.png"))
-    print("banner", n)
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    for n in range(1, 8):
+        made = cloth(n, random.Random(n))
+        made.save(os.path.join(OUT, f"build_war_banner_{n}_cloth_v01.png"))
+        icon(made).save(os.path.join(OUT, f"build_war_banner_{n}_icon_v01.png"))
+        print("banner", n)

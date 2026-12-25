@@ -28,3 +28,7 @@ chests = Array[ExtResource("3")]([ExtResource("r_scrap_iron_base"), ExtResource(
 difficulty = 1
 kind = 2
 power = 10
+landmark = "Il colosso spezzato"
+landmark_path = "res://game/world/zones/stone_field/broken_colossus.tscn"
+harvest = ExtResource("11")
+harvest_count = 30

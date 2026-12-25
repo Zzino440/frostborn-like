@@ -1,6 +1,6 @@
 extends PanelContainer
 ## Scheda del ritorno (docs/ui.md → «Scheda del ritorno»): rientrando nella base dopo un viaggio dice cosa si è portato a casa
-## (i pezzi migliori, la Fama, i nemici, i sigilli) e, al massimo tre righe da toccare, cosa si può fare adesso: le stazioni,
+## (i pezzi migliori, la Fama, i nemici, i sigilli, le tacche) e, al massimo tre righe da toccare, cosa si può fare adesso: le stazioni,
 ## l'orto e la catasta da svuotare (due o più: «Ritira tutto»), quello che si è rovinato da riparare, un pezzo migliore di quello
 ## che si ha addosso, il focolare da alzare, e quello a cui manca meno, con cosa manca e dove si prende. Resta HOLD s; un tocco o
 ## un colpo preso la chiudono.
@@ -24,6 +24,7 @@ var finds: Dictionary[ItemData, int] = {}
 var fame := 0
 var kills := 0
 var seals := 0
+var notches := 0                       ## tacche nuove delle terre (Notches)
 var promised := -1                     ## Fama di un giuramento mantenuto, già dentro `fame` (-1 = nessuno)
 
 var _player: Node
@@ -60,6 +61,7 @@ func bind(player: Node) -> void:
 		seals += maxi(now - _seals_had, 0) if _away else 0
 		_seals_had = now)
 	Hearth.oaths.kept.connect(func(more: int) -> void: promised = more)
+	Saga.notches.carved.connect(func(_place: PlaceData, _notch: NotchData) -> void: notches += int(_away))
 	GameEvents.place_entered.connect(_on_place_entered)
 	GameEvents.player_died.connect(func(_place: Resource) -> void:
 		_forget()
@@ -111,6 +113,7 @@ func _forget() -> void:
 	fame = 0
 	kills = 0
 	seals = 0
+	notches = 0
 	promised = -1
 
 
@@ -196,6 +199,8 @@ func _fill(trip: bool) -> void:
 			_add_deed("1 nemico" if kills == 1 else "%d nemici" % kills)
 		if seals > 0:
 			_add_deed("1 sigillo" if seals == 1 else "%d sigilli" % seals)
+		if notches > 0:
+			_add_deed("1 tacca" if notches == 1 else "%d tacche" % notches)
 		if promised >= 0:
 			_add_deed("Giuramento +%d" % promised)
 		%Trip.visible = %Finds.get_child_count() + %Deeds.get_child_count() > 0

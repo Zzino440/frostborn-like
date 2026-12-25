@@ -544,6 +544,7 @@ Richiesta dell'utente: «il giocatore deve sentire che la roba va raccolta anche
 - **Quando non c'è**: a casa, sotto terra, la prima volta in una terra, e nelle prime due visite alle terre verdi finché nessun re è caduto. Sulla mappa del mondo e nelle cripte il tempo si ferma e poi riprende da lì.
 - **Chi giura «Preda»** ([progression.md](progression.md) → «I giuramenti») li ha addosso in metà tempo, anche la prima volta.
 - **Il vecchio fuoco** riacceso li tiene lontani altri due minuti: due legni comprano tempo.
+- **Una terra che si conosce** dà più tempo: un minuto con quattro tacche, due con tutte e otto ([progression.md](progression.md) → «Le terre conosciute»). I presagi lo cambiano per una visita: prima con «La frana», mai con «Il gelo è sceso».
 - **Orologio**: un arco attorno alla minimappa, ghiaccio, poi ambra, poi rosso che pulsa; dal primo ululato anche una targhetta col tempo ([ui.md](ui.md) → «Minimappa»).
 - **Perché non un conto alla rovescia che chiude la zona**: sarebbe un muro. Qui chi è forte può restare, e lo decide lui.
 - **Ritmo**: col giocatore automatico (70 minuti dall'inizio, stesso seme) primo re a 43 minuti contro 42 e livello 15 contro 14: esce poco prima dell'arrivo e non resta indietro.

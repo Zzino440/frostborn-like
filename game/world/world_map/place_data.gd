@@ -24,6 +24,11 @@ const KIND_NAMES := ["Base", "Bosco", "Roccioso", "Tumulo"]
 @export var power := 0                    ## Forza consigliata (Player.power), scritta nella scheda; non chiude niente
 @export var king: StringName              ## tumuli: chi ci sta in fondo
 @export_range(0.0, 1.0) var cold := 0.0   ## freddo di suo, sempre (vette): neve e gelo (Seasons.snow_at, frost_at)
+@export_group("Tacche")                   ## docs/progression.md → «Le terre conosciute» (Notches); vuoto = casa e tumuli
+@export var landmark := ""                ## il suo luogo unico, com'è detto: «Il pino caduto»
+@export_file("*.tscn") var landmark_path := ""   ## e la sua scena, una di `ZoneProps.landmarks`
+@export var harvest: ItemData             ## il materiale che fa conoscere quella terra…
+@export var harvest_count := 0            ## …e quanto prenderne lì
 
 
 ## La mappa: si carica la prima volta che serve (sotto la schermata: `LoadingScreen.raise`), poi resta qui per quando ci si torna.

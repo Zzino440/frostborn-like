@@ -1,9 +1,9 @@
 class_name BitingCold
 extends Node
-## Il freddo che morde (nodo `Cold` dei Picchi di ferro; docs/world.md → «Il gelo»).
+## Il freddo che morde (nodo `Cold` dei Picchi di ferro, o messo da un presagio; docs/world.md → «Il gelo»).
 ## Coi minuti una parte della vita gela (Health.frost): non uccide, ma non torna finché non ci si scalda. Lo tengono fuori i
 ## vestiti caldi (StatModifier.WARMTH), lo sciolgono un fuoco acceso (gruppo FIRES) e i cibi caldi (ItemData.thaw).
-## Quanto morde lo dice il luogo (PlaceData.cold → Seasons.frost_at). Lasciando la terra il gelo se ne va.
+## Quanto morde lo dice il luogo (Seasons.cold_at → frost_at). Lasciando la terra il gelo se ne va.
 
 const FIRES := &"warm_fires"           ## fuochi accesi di una zona: accanto ci si scalda
 const FIRE_REACH := 3.5                ## metri dal fuoco
@@ -23,7 +23,7 @@ var _warned := false
 func _ready() -> void:
 	var props := get_parent().get_node(^"Props") as ZoneProps
 	if props.place:                    # null nelle prove che caricano la zona da sola
-		_cold = props.place.cold
+		_cold = Seasons.cold_at(props.place)
 		_bite = Seasons.frost_at(props.place)
 	_player = get_tree().get_first_node_in_group(&"player") as Node3D
 	set_process(_player != null and _bite > 0.0)
