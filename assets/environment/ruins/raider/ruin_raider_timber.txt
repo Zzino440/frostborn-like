@@ -1,0 +1,8 @@
+origine: nessun concept; sagoma dal gioco (la vedetta e il riparo di prima erano travi e assi del baule allungate) e da torri di guardia di legno grezzo
+via: 3D Builds, senza crediti (2026-12-25): «Vedetta di tronchi» https://claude.ai/artifact/NskuUtBUm5hZ2tA8CYzYxi, «Riparo di pelli» https://claude.ai/artifact/ANHWGtCMsrcc7c9vmVnAvm
+forma: tools/props_3dbuilds/gen_timber.py, 15 pezzi scolpiti e riusati (tronco, palo, piolo, tre assi, legatura, graticcio, due teli, giaciglio, due pietre, cesto, teschio di caprone)
+modello: kit.py low (55 s) + mount: una mesh per luogo, ombre e tinte nei colori dei vertici
+texture: paint.py, un atlante 1024 per tutti e due (colore, normali); il legno viene dalle texture dei muri del gioco
+risultato: ruin_raider_lookout_model_v01 4095 tris, 3,50 x 3,69 x 4,58 m; ruin_raider_shelter_model_v01 2182 tris, 3,40 x 2,76 x 2,24 m
+approvato: da approvare (Claude in autonomia)
+collisione: quella di prima, nelle scene raider_lookout.tscn e raider_camp.tscn

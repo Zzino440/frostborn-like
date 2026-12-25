@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/ruins/planks/ruin_planks_base_model_v01_Image_0.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/ruins/planks/ruin_planks_base_model_v01_Image_2.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/ruins/planks/ruin_planks_base_model_v01_Image_1.jpg" id="3"]
+
+[resource]
+resource_name = "ruin_planks"
+albedo_color = Color(1.75, 1.45, 1.1, 1)
+albedo_texture = ExtResource("1")
+roughness_texture = ExtResource("3")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2")
