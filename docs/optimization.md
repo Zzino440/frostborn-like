@@ -39,13 +39,13 @@ FPS al limite di 60, PG fermo, cielo coperto, in ogni terra all'arrivo / al cent
 | Cosa | Guadagno misurato | Commit |
 |---|---|---|
 | **Terreno**: altezze, tinta e pesi delle texture preparati al caricamento (`GroundMaps`), luce ambiente sommata dallo shader (`ambient_now`) invece di leggere il cielo | fotogramma 22,1 → 16,3 ms nella base (3D 11,5 → 5,7) | `2766d1c4` |
-| **Ombre del sole**: una fascia sola che segue la camera al posto di quattro fino a 60 m; sul telefono atlante a 1024 e fascia stretta a quello che si vede | passaggio delle ombre 5,7 → 3,8 → 2,2 ms; la seconda parte vale −2,1 ± 0,7 ms nel bosco cupo | `e039de76`, `bbfab0f5` |
+| **Ombre del sole**: una fascia sola che segue la camera al posto di quattro fino a 60 m; sul telefono atlante a 1024 e fascia stretta a quello che si vede | passaggio delle ombre 5,7 → 3,8 → 2,2 ms (a GPU rallentata: a velocità piena meno, stesso rapporto); la seconda parte vale −2,1 ± 0,7 ms nel bosco cupo | `e039de76`, `bbfab0f5` |
 | Terreno fuori dalla mappa delle ombre nelle cinque terre piatte | non misurato da solo | `57e87be4` |
 | Minimappa ritagliata al suo riquadro | −0,7 ms | `a13f245b` |
 | Banchi di nebbia: mesh stretta attorno alla macchia (`veil.gdshader`) | GPU −0,7 ± 0,3 ms al campo dei predoni, −0,4 ± 0,3 al centro | `9479a46f` |
 | Felci a riquadri da 8 m (`TerrainPlants`) invece dei blocchi da 32 di Terrain3D | −0,3 ± 0,5 ms: poco, nel rumore | `f99eee36` |
 
-Per tornare indietro su una cosa sola: `git revert <commit>`.
+Per tornare indietro su una cosa sola: `git revert <commit>` (controllato sullo stato unito: nessun conflitto). Due hanno un passo prima: il terreno `2766d1c4` vuole tolte prima le felci `f99eee36`, la fascia unica delle ombre `e039de76` vuole tolto prima `bbfab0f5`. Tutto in un colpo: `git revert -m 2 61a96346`, con conflitti solo in questo documento e nella skill del telefono.
 
 **Perché.** Il telefono è fermo sulla memoria, non sui calcoli. I tre passaggi a risoluzione piena (resa ~1,9 ms, interfaccia ~2,5, copia finale ~2,0) valgono ~6,5 ms e in Godot non si evitano: al resto ne restano ~10. L'interfaccia non disegna niente di grande, il suo costo è rileggere e riscrivere lo schermo. MSAA 2× è gratis. Il regolatore del telefono va a gradini (60, 45, 30): se un punto pesante lo fa scendere, resta giù per un po'.
 
@@ -302,7 +302,7 @@ GPU del PC, Bosco di pini, PG a 32,5 m, 3216×1440 (mediana di 3 × 150 fotogram
 - 8 mesh (4 lati × margine e pieno, ~2.000 triangoli per lato), escluse dalla vista quando si è al centro; quote del terreno lette una volta all'ingresso.
 
 ## Ombre del sole: niente da guadagnare (2026-12-17)
-**Superato il 2026-12-26** (→ «60 FPS»): una fascia sola e atlante a 1024 valgono 3,5 ms.
+**Superato il 2026-12-26** (→ «60 FPS»): una fascia sola e atlante a 1024 più che dimezzano il passaggio.
 - Bosco all'ingresso, Media: ombre di oggi (60 m, 4 fasce, atlante 4096) 15,5 ms; 40 m 15,9; 40 m e 2 fasce 16,8; atlante 2048 15,7. Nessuna variante aiuta: restano come sono.
 - La stessa misura ripetuta a fine serie è salita a 19,0 ms: il telefono scalda e rallenta. Sotto ~1 ms le differenze tra prove non sono affidabili; confrontare solo prove vicine nel tempo e col telefono freddo.
 
