@@ -18,7 +18,7 @@ Nata dai due cespugli approvati il 2026-12-24: bacche (`plant_berry_bush` v02) e
 | felce | 1,04 × 0,47 |
 | bacche | 1,12 × 0,65 (scala 0,85) |
 | ginepro | 1,52–1,64 × 0,72 |
-| fibre | 0,57 × 0,82 |
+| fibre | 1,45 × 0,90 |
 | PG / giacimento di ferro / pino | 1,85 / 1,04 / ~5 alti |
 
 ## 2. Quale strada
@@ -32,6 +32,8 @@ Nata dai due cespugli approvati il 2026-12-24: bacche (`plant_berry_bush` v02) e
 | Colore dei vertici | alfa = quanta neve prende il punto | RGB = luce che arriva al punto; **alfa sempre 1**, lo shader la moltiplica al ritaglio |
 
 **Senza foglie (funghi, radici, zucche…)**: niente 3D Builds e niente crescita. `tools/blender/make_mushrooms.py -- <base|red> <out.glb>` tornisce le forme da un profilo, dipinge la texture e scrive la neve nell'alfa dei vertici; con `--icon` fa i due pezzi per `render_icon.py --prop`. Per una specie nuova: un profilo in `LOOK`, un gruppo in `GROUP`, i colori della texture. Le piante che non si piegano vanno in `STIFF` di `import_vegetation.gd`.
+
+**Erbe a ciuffo (fibre)**: anche qui niente 3D Builds. `tools/blender/make_fiber.py -- <out.glb>`: foglie a nastro opache in più fasci (`TUFTS`), fili chiari che si staccano dai bordi, texture a otto colonne (`FOOT`, `MID`, `TIP`), neve nell'alfa dei vertici. 1.540 triangoli (10–14 per zona).
 
 Tutte e due: un materiale, una texture 512, foglie più grandi del vero (~11 cm), sennò dalla camera di gioco diventano una macchia scura.
 
@@ -80,6 +82,8 @@ Il nome del materiale deve contenere una parola che `import_vegetation.gd` ricon
 - **Variante scura color menta**: la tinta era tarata sulla texture vecchia. Si confronta con una foto fatta **prima** del cambio, dalla stessa scena.
 - **«the work budget ran out» nell'artefatto**: un `.stl.txt` di ~3 MB è troppo per il costruttore; `grow_juniper.py` divide quei pezzi in due (`_b`). `--final` si lancia sulla cartella pubblicata, non su una copia vecchia.
 - **«Your copy has no manifest.txt»**: `--manifest new` al primo giro.
+- **Fili neri verso la camera** (fibre): lo shader opaco ribalta le normali viste da dietro. Ogni foglia ha due facce staccate di 3 mm, tutte e due con la normale verso l'alto (`make_fiber.py`).
+- **Pianta che ne ricorda un'altra** (fibre): spighe dorate = grano, fiocchi bianchi = bucaneve, steli aperti in cima = palmette. Si guarda dalla camera di gioco che cosa sembra, prima di mostrarla.
 - **Strade scartate per i cespugli**: carte di fronde su una cupola (vuote, buco in cima), Meshy e Tripo (`asset-3d` → «Problemi noti»).
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).
