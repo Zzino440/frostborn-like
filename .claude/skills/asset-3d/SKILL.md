@@ -32,6 +32,7 @@ Flusso provato sull'ascia rara `weapon_axe_war` (2026-12-15, 20 crediti; dettagl
 Scelta dell'utente del 2026-12-25, primo caso `weapon_seax_iron` (approvato e nel gioco): lame dritte e disegni netti, che TRELLIS non fa. 3D Builds non si usa per le armi.
 1. Forma, UV e colore PBR in uno script: `tools/blender/make_seax.py -- <out.glb> [--sides 32] [--gold]` è l'esempio da copiare (profilo `BLADE`, fornimenti `slab`, intreccio `braid`). Filo verso +X, `Grip` senza rotazione a 0,10 m dal pomo. Poi `slim_model.py --tex 256`; `--sides 32` a 1024 per l'icona.
 2. Si giudica in mano al PG, con la luce del gioco, accanto all'arma da cui deve distinguersi. Dalla camera di gioco la lama si vede di taglio: il segno che la distingue va anche sul dorso (bronzo), non solo sul piatto.
+3. Nel gioco (dati, ricetta, bauli, viandanti), prove di un'arma, ~2 minuti: `tools/godot/run_tests.sh balance_report gear chain weapon_moves combat_flow first_blow wanderers feats saga textures mending`. Un genere d'arma nuovo (seconda parola dell'id) va anche in `BLOWS` di `wanderer.gd` e in `WEAPON_FEATS` di `player.gd`; le texture del `.glb` vanno compresse nel `.import` (`compress/mode=2`).
 
 ## 3. Finitura e anteprima (Blender headless, ~15 s l'una)
 Blender: `"Z:\Zzino\Programs\Game Dev\Blender\blender.exe" --background --factory-startup --python <script> -- <args>`

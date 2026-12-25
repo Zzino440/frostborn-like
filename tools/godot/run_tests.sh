@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Lancia le prove headless del gioco in parallelo e riassume (tutte: ~6 minuti).
+# Lancia le prove headless del gioco in parallelo e riassume (tutte: ~10 minuti col PC occupato anche da altri).
 #
 #   tools/godot/run_tests.sh                 tutte: test_*.gd, balance_report.gd, check_character.gd
 #   tools/godot/run_tests.sh wolf draugr     solo quelle il cui nome contiene una delle parole
-# Mentre si lavora: solo quelle dell'area toccata. Il giro completo prima di un commit.
+#
+# Di norma solo quelle dell'area toccata, anche prima di un commit. Tutte solo se si tocca qualcosa che usano tutti (giocatore,
+# nemici, salvataggio) e prima di una versione.
 #
 #   JOBS=2 tools/godot/run_tests.sh          quante insieme (predefinito: la metà dei core, al massimo 6)
 #   GODOT="/percorso/Godot_console.exe" …    eseguibile (predefinito: `godot` nel PATH, poi quello di Windows in CLAUDE.md)
