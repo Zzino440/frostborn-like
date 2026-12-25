@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmc7am8dhd08o"
-path="res://.godot/imported/char_body_folk_hallbera_model_v01_char_body_folk_hallbera_v01_skin.png-bb39e798bfa39ea741a96b596a858215.ctex"
+path.s3tc="res://.godot/imported/char_body_folk_hallbera_model_v01_char_body_folk_hallbera_v01_skin.png-bb39e798bfa39ea741a96b596a858215.s3tc.ctex"
+path.etc2="res://.godot/imported/char_body_folk_hallbera_model_v01_char_body_folk_hallbera_v01_skin.png-bb39e798bfa39ea741a96b596a858215.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "39530a188f96a3ab35562ad6188e2838"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/human/body/char_body_folk_hallbera_model_v01_char_body_folk_hallbera_v01_skin.png"
-dest_files=["res://.godot/imported/char_body_folk_hallbera_model_v01_char_body_folk_hallbera_v01_skin.png-bb39e798bfa39ea741a96b596a858215.ctex"]
+dest_files=["res://.godot/imported/char_body_folk_hallbera_model_v01_char_body_folk_hallbera_v01_skin.png-bb39e798bfa39ea741a96b596a858215.s3tc.ctex", "res://.godot/imported/char_body_folk_hallbera_model_v01_char_body_folk_hallbera_v01_skin.png-bb39e798bfa39ea741a96b596a858215.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

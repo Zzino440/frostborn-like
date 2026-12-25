@@ -1,6 +1,7 @@
 origine: corpo char_body_base_male v10 (forma MPFB2), cambia solo la testa: tools/blender/face_variant.py; dal collo in giù stessi vertici, stessi pesi, stesse ossa
 viso: blender.exe --background art/blender/characters/char_body_base_male_v10.blend --python tools/blender/face_variant.py -- v10 char_body_folk_odd v01 --macros gender=1,age=.95,weight=.5 --targets head-age-incr=.4,nose-scale-vert-incr=.3,nose-hump-incr=.4,nose-width2-incr=.25,lr-cheek-volume-decr=.25,lr-eye-bag-incr=.4,mouth-laugh-lines-in=.3 → art/blender/characters/char_body_folk_odd_v01.blend e ..._v01_mpfb_grezzo.blend (solo in locale: si rifanno con questo comando)
 pelle: blender.exe --background art/blender/characters/char_body_folk_odd_v01.blend --python tools/blender/skin_body.py -- v01 v01 --prefix char_body_folk_odd --skin old_caucasian_male --brow eyebrow012 --hair .50,.52,.54 --stubble <maschera> (la maschera: hair_styles.py -- <cartella> --full char_body_folk_odd_v01 --only hair_short,beard_long --stubble <maschera>); solo colore 1024, senza normal e ORM
+occhi: gli stessi del protagonista, letti dal suo file (tools/glb_share_image.py)
 risultato: viso di vecchio, naso adunco, 9.972 triangoli con gli occhi, 9 parti body_<regione>
 capelli: char_hair_short_odd_model_v01.glb e char_beard_long_odd_model_v01.glb, costruiti su questa testa
 profilo: char_body_folk_odd_profile.tres (= quello del v10 con questa scena)

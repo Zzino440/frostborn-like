@@ -65,6 +65,9 @@ blender.exe --background art/blender/characters/char_body_base_male_v09.blend --
 1. `.glb` in `assets/characters/human/hair|beard|body/`. `.import` accanto, con `[params]` copiati da
    `char_hair_short_model_v04.glb.import` (retarget `humanpack_bone_map.tres` e materiale condiviso) o, per un corpo, da
    `char_body_base_male_model_v10.glb.import`; poi due giri di `--import`.
+   Un corpo si porta dietro una copia degli occhi del PG: prima dell'import `python tools/glb_share_image.py <file.glb> char_eyes
+   char_body_base_male_model_v10_char_eyes_v10.png`. La pelle estratta resta intera (quattro volte la memoria video): nel suo
+   `.import` `compress/mode=2` e `detect_3d/compress_to=0`, poi un altro `--import`.
 2. Corpo nuovo: `<nome>_profile.tres` copiato da quello di partenza con la `scene` nuova. `check_character.gd` → `CHECK ok`.
 3. Chi lo porta: `appearance` della scena (`player.tscn`, `character_viewer.tscn`, `game/world/folk/people/`, nemici).
    Una scena che eredita da un'altra eredita anche la testa: controllare chi estende quella toccata.
