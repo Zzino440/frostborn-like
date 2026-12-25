@@ -23,6 +23,7 @@ Elimina solo **file generati e rifacibili**. Non tocca mai `art/concept/`, `art/
 5. Rispondi con: quanti file e MB eliminati, cosa è stato tenuto e perché.
 
 ## Problemi noti
+- Un `.txt` vuoto fra le sorgenti dava un errore «Value cannot be null» nella lettura delle citazioni (corretto il 2026-12-25). Dallo stesso giorno i file delle ultime 24 ore si tengono sempre: un'altra chat può averli in lavorazione.
 - Con Windows PowerShell 5.1 (`powershell -File …`) lo script restava bloccato per minuti senza scrivere niente; con PowerShell 7 (`pwsh`) finisce in pochi secondi.
 - Le inbox dei modelli 3D (`asset-3d`) non hanno `prompt.txt`: lo script proteggeva solo i prompt_id e metteva tra i "da eliminare" gli output grezzi di TRELLIS di un lavoro aperto. Ora tiene anche gli output che iniziano col nome di una cartella dell'inbox.
 - Il percorso dell'inbox scritto `"$root\art\_inbox"` si era rovinato (`\a` salvato come carattere BEL): l'inbox non veniva mai letta e la protezione qui sopra non funzionava (corretto il 2026-12-16). Se modifichi lo script con uno strumento che interpreta le sequenze `\`, ricontrolla quella riga.
