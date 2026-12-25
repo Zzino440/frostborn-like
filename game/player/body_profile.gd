@@ -23,8 +23,8 @@ extends Resource
 @export var death: Animation
 
 @export_group("Passi")
-@export var walk_speed := 2.0          ## m/s a cui la camminata non scivola (tools/godot/bake_locomotion.gd)
-@export var jog_speed := 3.4           ## m/s a cui la corsa non scivola (tools/godot/bake_locomotion.gd)
+@export var walk_speed := 2.0          ## m/s a cui la camminata non scivola (tools/godot/bake_gait.gd)
+@export var jog_speed := 3.4           ## m/s a cui la corsa non scivola (tools/godot/bake_gait.gd)
 
 @export_group("Presa")
 ## Osso a cui si aggancia l'oggetto in mano. I corpi sullo scheletro dei pacchetti "Human …" hanno l'osso B-handProp.R,

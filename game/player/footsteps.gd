@@ -17,10 +17,10 @@ const ROLL_MARK := 0.3                   ## metri fra un pezzo di solco e l'altr
 @export var terrain_surfaces: Array[StringName] = [&"grass", &"dirt", &"forest", &"gravel", &"rock"]  ## id della texture di Terrain3D → materiale
 @export var default_surface := &"grass"  ## materiale senza suoni suoi o non riconosciuto
 @export var volume_db := -18.0
-## Altezza della caviglia sull'origine del personaggio (tarate sul corpo base, docs/gameplay.md → "Passi"):
-## il passo parte quando il piede scende sotto contact_height, e si riarma quando risale sopra lift_height.
-@export var contact_height := 0.175
-@export var lift_height := 0.22
+## Il piede ha toccato terra quando smette di andare avanti rispetto al corpo ed è basso (tarato sul corpo base, docs/gameplay.md →
+## "Passi"); il prossimo passo conta da quando resta dietro. L'altezza da sola non basta: camminando la caviglia sfiora terra anche a metà volo.
+@export var contact_height := 0.125      ## metri della caviglia sull'origine del personaggio
+@export var behind := 0.1                ## metri dietro il corpo
 @export var min_speed := 0.3             ## m/s: da fermo (o mentre colpisce sul posto) niente passi
 
 var _feet: Array[int] = []
@@ -32,6 +32,7 @@ var _roll_left := 0.0
 var _roll_from := Vector3.ZERO
 var _rolling_on := 0
 var _armed: Array[bool] = [false, false]
+var _ahead: Array[float] = [0.0, 0.0]    ## il punto più avanti di ogni piede in questo passo
 var _last_pos: Vector3
 var _terrain: Terrain3D
 var _player: AudioStreamPlayer3D
@@ -62,11 +63,13 @@ func _physics_process(delta: float) -> void:
 	var speed := Vector2(pos.x - _last_pos.x, pos.z - _last_pos.z).length() / delta
 	_last_pos = pos
 	for i in 2:
-		var foot := skeleton.global_transform * skeleton.get_bone_global_pose(_feet[i]).origin
-		var height := foot.y - pos.y + _sink
-		if height > lift_height:
+		var reach := skeleton.get_bone_global_pose(_feet[i]).origin
+		var foot := skeleton.global_transform * reach
+		if reach.z < -behind:
 			_armed[i] = true
-		elif height < contact_height and _armed[i]:
+			_ahead[i] = reach.z
+		_ahead[i] = maxf(_ahead[i], reach.z)
+		if _armed[i] and reach.z < _ahead[i] - 0.01 and foot.y - pos.y + _sink < contact_height:
 			_armed[i] = false
 			if speed > min_speed:
 				_step(foot)

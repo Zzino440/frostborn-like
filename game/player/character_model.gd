@@ -280,8 +280,11 @@ func _show_move(delta: float) -> void:
 	if absf(_speed - _shown_speed) < 0.01:
 		_shown_speed = _speed
 	var walking := _shown_speed < body.walk_speed
-	_tree["parameters/locomotion/blend_position"] = minf(_shown_speed / SLOW_WALK, 1.0) * body.walk_speed if walking else _shown_speed
-	_tree["parameters/pace/scale"] = lerpf(1.0, maxf(_shown_speed, SLOW_WALK) / body.walk_speed, minf(_shown_speed / SLOW_WALK, 1.0)) if walking else 1.0
+	var share := minf(_shown_speed / SLOW_WALK, 1.0)   # quanta camminata c'è nella posa: il resto è il fermo
+	_tree["parameters/locomotion/blend_position"] = share * body.walk_speed if walking else _shown_speed
+	# la fusione dura la media delle due clip: col fermo dentro (un respiro ogni 4 s) i passi piccoli rallentavano e il piede scivolava
+	var pace := maxf(_shown_speed, SLOW_WALK) / body.walk_speed * lerpf(body.idle.length, body.walk.length, share) / body.walk.length
+	_tree["parameters/pace/scale"] = lerpf(1.0, pace, minf(share * 4.0, 1.0)) if walking else 1.0
 	var ease_in := 1.0 - exp(-delta / LEAN_EASE)
 	var yaw := global_rotation.y
 	if delta > 0.0:

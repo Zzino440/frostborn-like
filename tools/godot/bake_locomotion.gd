@@ -1,16 +1,14 @@
 extends SceneTree
-## Cuoce fermo, camminata e corsa del personaggio dalle azioni del .blend del corpo (Idle01_naturale, Walk01_naturale,
-## Run01_naturale, dai pacchetti in HUMAN PACK/ → .glb in playground/sandbox/anim_candidates/locomotion/ importati col retarget di humanpack_bone_map.tres)
-## in clip .tres in loop accanto alla licenza, e stampa a che velocità scorre il piede in appoggio su questo corpo:
-## è la velocità a cui camminata e corsa non scivolano (BodyProfile.walk_speed / jog_speed). Le versioni [RM] del pacchetto
-## avanzano a 2,0 e 4,0 m/s. La corsa ha la falcata intera (stride in tools/blender/naturalize_locomotion.py) e si cuoce
-## rallentata (PLAYBACK, ~146 passi al minuto, ciclo di 0,82 s): insieme danno la velocità del PG (player.gd speed, 3,2 m/s), così in
-## gioco si vede la corsa pura. Controllo in gioco: tools/godot/check_locomotion.gd.
+## Cuoce il fermo del personaggio, e fermo, camminata e corsa di draugr e signori dei tumuli (*_guard), dalle azioni del .blend del corpo
+## (Idle01_naturale, Walk01_naturale, Run01_naturale, dai pacchetti in HUMAN PACK/ → .glb in playground/sandbox/anim_candidates/locomotion/
+## importati col retarget di humanpack_bone_map.tres) in clip .tres in loop accanto alla licenza, e stampa a che velocità scorre il
+## piede in appoggio su questo corpo: walk_clip_speed / run_clip_speed di quei nemici. Camminata e corsa del personaggio, della gente e
+## dei predoni dal 2026-12-25 le costruisce tools/godot/bake_gait.gd.
 ##
 ## Godot --headless --path . --script tools/godot/bake_locomotion.gd -- <profilo.tres>
 const SRC := "res://playground/sandbox/anim_candidates/locomotion/humanpack_%s.glb"
 const OUT := "res://assets/third_party/human_pack/locomotion_%s.tres"
-const CLIPS := ["idle01", "idle01_guard", "walk01", "run01"]   ## idle01_guard = Idle01 originale, a ginocchia piegate: draugr e signori
+const CLIPS := {"idle01": "idle01", "idle01_guard": "idle01_guard", "walk01": "walk01_guard", "run01": "run01_guard"}   ## .glb → clip; idle01_guard = Idle01 originale, a ginocchia piegate
 const PLAYBACK := {"run01": 0.73, "walk01": 0.943, "idle01": 0.68}   ## clip → velocità di riproduzione cotta nella clip (1 = originale); il fermo: un respiro ogni 4 s
 ## Mano rilassata in fermo e passi: quanto ogni dito va dalla mano aperta dei pacchetti verso il pugno (pose_grip_hands), dall'indice al
 ## mignolo sempre di più; la sinistra è un poco più aperta. La media della destra (0,36) decide BodyProfile.grip_open_diameter.
@@ -47,12 +45,12 @@ func _bake() -> void:
 		clip.length /= playback
 		if clip_name in ["idle01", "walk01"]:
 			relax_hands(clip)
-		ResourceSaver.save(clip, OUT % clip_name)
+		ResourceSaver.save(clip, OUT % CLIPS[clip_name])
 		library.add_animation(clip_name, clip)
 	player.add_animation_library(&"", library)
 	for clip_name: String in CLIPS:
 		player.play(clip_name)
-		print("LOCO %s  %.2f s  piede in appoggio %.2f m/s" % [OUT % clip_name, library.get_animation(clip_name).length, _stance_speed(player, sk)])
+		print("LOCO %s  %.2f s  piede in appoggio %.2f m/s" % [OUT % CLIPS[clip_name], library.get_animation(clip_name).length, _stance_speed(player, sk)])
 	quit()
 
 

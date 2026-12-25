@@ -1,6 +1,6 @@
 extends SceneTree
 ## Misura la locomozione come la vede il gioco: il vero AnimationTree di CharacterModel a una velocità data.
-## Stampa la velocità del piede in appoggio (deve essere uguale alla velocità di movimento, altrimenti il piede scivola),
+## Stampa la velocità della pianta in appoggio (deve essere uguale alla velocità di movimento, altrimenti il piede scivola),
 ## il rimbalzo del bacino, la torsione del petto e le clip con un fotogramma fermo all'inizio del ciclo.
 ##
 ## Godot --headless --path . --script tools/godot/check_locomotion.gd -- <profilo.tres> [velocità m/s, predefinita 3.2]
@@ -30,7 +30,7 @@ func _check() -> void:
 	for i in int(SECONDS / STEP):
 		tree.advance(STEP)
 		var sample := {}
-		for bone in ["Hips", "LeftFoot", "RightFoot", "LeftToes", "RightToes"]:
+		for bone in ["Hips", "LeftToes", "RightToes"]:
 			sample[bone] = sk.get_bone_global_pose(sk.find_bone(bone)).origin
 		sample["chest"] = sk.get_bone_global_pose(sk.find_bone("Chest")).basis.get_euler().y
 		samples.append(sample)
@@ -46,7 +46,7 @@ func _check() -> void:
 	for i in range(1, samples.size()):
 		for side in ["Left", "Right"]:
 			if samples[i][side + "Toes"].y - ground < 0.015:
-				var step: Vector3 = (samples[i][side + "Foot"] - samples[i]["Hips"]) - (samples[i - 1][side + "Foot"] - samples[i - 1]["Hips"])
+				var step: Vector3 = samples[i][side + "Toes"] - samples[i - 1][side + "Toes"]   # la caviglia no: mentre il piede rotola va avanti
 				speeds.append(Vector2(step.x, step.z).length() / STEP)
 	speeds.sort()
 	var stance: float = speeds[speeds.size() / 2] if speeds else 0.0

@@ -1,8 +1,8 @@
 [gd_resource type="AnimationLibrary" format=3]
 
 [ext_resource type="Animation" path="res://assets/third_party/human_pack/locomotion_idle01_guard.tres" id="idle"]
-[ext_resource type="Animation" path="res://assets/third_party/human_pack/locomotion_walk01.tres" id="walk"]
-[ext_resource type="Animation" path="res://assets/third_party/human_pack/locomotion_run01.tres" id="run"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/locomotion_walk01_guard.tres" id="walk"]
+[ext_resource type="Animation" path="res://assets/third_party/human_pack/locomotion_run01_guard.tres" id="run"]
 [ext_resource type="Animation" path="res://assets/third_party/human_pack/death_death01.tres" id="death"]
 
 [resource]

@@ -53,10 +53,19 @@
 			"nome": "locomozione",
 			"script": "bake_locomotion.gd",
 			"profilo": "res://assets/characters/human/body/char_body_base_male_profile.tres",
-			"uscite": ["res://assets/third_party/human_pack/locomotion_idle01.tres", "res://assets/third_party/human_pack/locomotion_idle01_guard.tres", "res://assets/third_party/human_pack/locomotion_walk01.tres", "res://assets/third_party/human_pack/locomotion_run01.tres"],
+			"uscite": ["res://assets/third_party/human_pack/locomotion_idle01.tres", "res://assets/third_party/human_pack/locomotion_idle01_guard.tres", "res://assets/third_party/human_pack/locomotion_walk01_guard.tres", "res://assets/third_party/human_pack/locomotion_run01_guard.tres"],
 			"sorgenti": ["locomotion/humanpack_idle01.glb", "locomotion/humanpack_idle01_guard.glb", "locomotion/humanpack_walk01.glb", "locomotion/humanpack_run01.glb"],
 			"dipende_dal_corpo": "misure",
-			"note": "stampa la velocità del piede in appoggio: va in walk_speed / jog_speed del profilo"
+			"note": "fermo del personaggio, e fermo e passi di draugr e signori (_guard): stampa la velocità del piede in appoggio, va in walk_clip_speed / run_clip_speed delle loro scene"
+		},
+		{
+			"nome": "passi",
+			"script": "bake_gait.gd",
+			"profilo": "res://assets/characters/human/body/char_body_base_male_profile.tres",
+			"uscite": ["res://assets/third_party/human_pack/locomotion_walk01.tres", "res://assets/third_party/human_pack/locomotion_run01.tres"],
+			"sorgenti": [],
+			"dipende_dal_corpo": "clip",
+			"note": "camminata e corsa costruite dalle curve del passo umano (GAITS nello script) sulle clip che ci sono già, di cui tiene dita e oggetti in mano: stampa la velocità del piede in appoggio, va in walk_speed / jog_speed del profilo"
 		},
 		{
 			"nome": "fermo_variazioni",
