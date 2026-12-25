@@ -134,9 +134,33 @@ func foes_to_come() -> Array[PackedScene]:
 	return []
 
 
-## Quello che si vedrà solo più avanti (stanze ancora chiuse), disegnato una volta sotto la schermata di caricamento.
+## Quello che si vedrà solo più avanti, disegnato una volta sotto la schermata di caricamento: se no la sua grafica si prepara, fermando
+## il gioco, quando lo si incontra. Qui un oggetto per ogni aspetto (luoghi unici, bauli, arredo), come se fosse già in vista; nei
+## tumuli le stanze ancora chiuse.
 func show_ahead() -> void:
-	pass
+	var looks := {}
+	for node: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		if node.is_visible_in_tree():
+			looks[_look(node)] = node
+	var margins := {}
+	for node: GeometryInstance3D in looks.values():
+		margins[node] = node.extra_cull_margin
+		node.extra_cull_margin = 16384.0       # il massimo: si disegna ovunque sia
+	for n in 3:
+		await get_tree().process_frame
+	for node: Variant in margins:
+		if is_instance_valid(node):
+			node.extra_cull_margin = margins[node]
+
+
+## Materiali e formato di ogni superficie: chi li ha uguali si disegna con la stessa grafica già pronta.
+func _look(node: GeometryInstance3D) -> Array:
+	var mesh: Mesh = node.multimesh.mesh if node is MultiMeshInstance3D and node.multimesh else node.get(&"mesh")
+	var look := [node.material_override, node.material_overlay, node is MultiMeshInstance3D]
+	for i in mesh.get_surface_count() if mesh else 0:
+		look.append(node.get_active_material(i) if node is MeshInstance3D else mesh.surface_get_material(i))
+		look.append(mesh.surface_get_format(i) if mesh is ArrayMesh else mesh.get_class())
+	return look
 
 
 ## Dove si ritrova il sacco di chi è caduto qui (INF = dov'è caduto).

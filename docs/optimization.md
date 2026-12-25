@@ -155,7 +155,8 @@ Deciso con l'utente (skill `miglioramento-ux-ui`, prototipo di confronto): pochi
 - **Primo scontro** (2026-12-22, `LoadingScreen._warm_fight`): insieme ad alberi e rocce si disegnano avvisi a terra (cerchio, linea, cono), sbuffi normali e luminosi, numeri del danno, giro di lama, runa d'oro dei colpi forti e anello di chi è stordito (dal 2026-12-23), armi che il PG ha con sé, gli effetti di colpo dei nemici della mappa (nei tumuli anche di quelli che arrivano dopo: `GameMap.foes_to_come`) e come si vedono colpiti e abbattuti. Una volta per sessione, tranne quello che riguarda i nemici. I pannelli (`HUD.warm_up`) si scaldano prima: aperti spengono il 3D, e gli effetti sotto non si disegnerebbero. Costa 3–5 ms di CPU, poi 1–2; quanto aggiungano le pipeline sulla GPU **è da misurare sul telefono**: partono con le altre, quindi l'attesa fissa (1 s senza pipeline nuove, massimo 4 s) non cambia.
 - **Quello che c'è più avanti** (2026-12-24, `GameMap.show_ahead`): nei tumuli e nelle cripte, sotto la schermata, una camera dall'alto prende per tre fotogrammi tutta la discesa: stanze, sala del re, metallo. Coi colpi dei nemici che arrivano dopo ci pensa il primo scontro, come prima. Pipeline preparate mentre si gioca (contate sul disegno, girando tutto il tumulo): Fabbro da 15 a 1, Cacciatore da 9 a 1.
 - **Primo colpo e prima morte** (2026-12-25, `Passing.warm`): lampo, corpo che si sgretola e mucchietto si preparavano **sul nemico vero**, che sotto la schermata la camera non vede (chiuso in una stanza, o lontano): la grafica arrivava lo stesso al primo colpo. Ora sono due copie del modello, una per modo, davanti alla camera e via con le altre. Pipeline preparate al volo colpendo e abbattendo un nemico per tipo, contate sul PC: tumulo del Fabbro da 7 a 0, bosco di pini da 14 a 1, bosco cupo da 18 a 6. **Regola**: quello che si riscalda deve stare davanti alla camera; su una cosa nascosta o fuori vista non serve a niente.
-- **Restano**, sul PC: nelle terre quello che si incontra lontano dall'ingresso (1 nel bosco di pini, 6 nel bosco cupo); nel tumulo del Fabbro 2 camminando e 1 quando il re si alza. Da guardare sul telefono con `FRESCO=1` prima di toccarli.
+- **Anche nelle terre** (2026-12-25, `GameMap.show_ahead`): sotto la schermata un oggetto per ogni aspetto (stessi materiali, stesso formato: 40–80 per terra) si disegna per tre fotogrammi come se fosse già in vista (`extra_cull_margin` al massimo). Serve per quello che sta lontano dall'ingresso: luoghi unici, bauli, fuochi, stendardi, ossa. Pipeline preparate sul disegno girando tutta la mappa, sul PC: bosco cupo da 5–7 a 0, pini da 6 a 0, rupi del ferro da 4 a 0, le altre tre da 1–6 a 0. Il caricamento dura uguale (tre giri alternati prima e dopo: 3,0–3,4 s, bosco cupo 4,8 e 5,0 s).
+- **Restano**, sul PC: nel tumulo del Fabbro 2 camminando e 1 quando il re si alza. Da guardare sul telefono con `FRESCO=1` prima di toccarli.
 - **Dove si è già stati l'attesa è più corta** (2026-12-24): 250 ms senza pipeline nuove invece di 1 s (`QUIET_AGAIN_MS`), perché di solito sono già tutte pronte.
 - Una cosa nuova che compare in gioco (nemico, effetto, oggetto in mano con materiale nuovo) va aggiunta al riscaldamento se il log mostra pipeline al primo uso.
 
@@ -319,6 +320,18 @@ Tre serie, sempre con le stesse stanze (seme 8), da un personaggio nuovo che non
 - **Obiettivo**: ogni stanza sotto i 15 ms di GPU (60 FPS); nella discesa nessun fotogramma oltre 50 ms.
 - **Contate sul PC con l'interfaccia** (1608×720): Fabbro 96–139 draw call e 122–168 mila primitive, la fonderia è la peggiore; cripta del bosco cupo 88–124 e 95–151 mila. **Più di metà delle draw call è l'interfaccia** (82 su 139 nella fonderia), non il tumulo.
 - **Da verificare per prima cosa**: `discard` nello shader della pietra (serve a diradare quello che copre il PG) sul Mali spegne lo scarto dei pixel coperti. Se la prova «pietra senza discard» guadagna molto, pavimento e rocce, che non si diradano mai, passano a un materiale senza: stesso aspetto, una draw call in più per stanza.
+
+## Terre e pannelli sul telefono (sonda pronta il 2026-12-25, **misure da fare**)
+Anche qui da un personaggio nuovo che non tocca il salvataggio, con gli stessi comandi dei tumuli (`PRONTO=1` salta l'export, `FRESCO=1` mostra la prima volta):
+
+| Comando (`bash tools/godot/probe_android.sh vk …`) | Cosa dice |
+|---|---|
+| `place_dark_wood` (o un'altra terra) | costo vero della terra, una cosa spenta alla volta; per prime pioggia, temporale, nemici e un viandante accanto |
+| `"moments dark_wood"` | quello che può scattare, al limite di 60 FPS: pannelli di focolare, Saga ed Eroe, mappa del mondo, tocco sui tumuli, caricamento della terra, cammino, pioggia, temporale, viandante, arrivo del branco |
+| `world_map` | la mappa del mondo, una cosa spenta alla volta |
+
+- **Obiettivo**: nessun fotogramma oltre 50 ms nei momenti; nella terra sotto i 15 ms di GPU anche quando piove.
+- **Sul PC** (1608×720, il solo limite di FPS dà punte di 31 ms): pannelli, mappa del mondo e tocco sui tumuli 30–31 ms; caricamento del bosco cupo 2,7–3,1 s con la barra ferma al più 0,8 s; pioggia, temporale e viandante 30–42 ms; branco 17 ms.
 
 ## Atmosfere, neve e terreno nuovo (2026-12-22, su PC, **mai misurati sul telefono**)
 Confronto relativo a qualità Media, 1608×720, mediana GPU di 240 fotogrammi (su PC i numeri assoluti non dicono niente del telefono):
