@@ -8,7 +8,7 @@ extends SceneTree
 const ZONES := ["res://game/world/zones/stone_field/stone_field.tscn", "res://game/world/zones/pine_forest/pine_forest.tscn",
 		"res://game/world/base/base.tscn"]
 const LOW := ["pickup_stone.tscn", "pickup_branch.tscn", "ruin_bones.tscn", "ruin_planks.tscn", "tree_pine_log.tscn",
-		"plant_bush.tscn", "plant_mushroom.tscn", "plant_mushroom_red.tscn"]
+		"plant_bush.tscn", "pickup_mushroom.tscn"]
 const ENEMY := "res://game/world/enemies/enemy.gd"   # per percorso: la classe usa gli autoload e qui non si compilerebbe
 const UPRIGHT := ["tree_pine.tscn", "tree_pine_dead.tscn", "tree_pine_broken.tscn", "tree_pine_stump.tscn", "rock.tscn",
 		"rock_iron.tscn", "rock_copper.tscn", "boulder.tscn", "ruin_campfire.tscn"]

@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r_bone_base"]
 [ext_resource type="Resource" path="res://data/items/resources/res_hide_wolf.tres" id="r_hide_wolf"]
 [ext_resource type="Resource" path="res://data/items/resources/res_berry_base.tres" id="r_berry_base"]
+[ext_resource type="Resource" path="res://data/items/resources/res_mushroom_base.tres" id="mushroom"]
 [ext_resource type="Resource" path="res://data/items/resources/res_resin_base.tres" id="r_resin_base"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
 [ext_resource type="Resource" path="res://data/items/consumables/con_salve_base.tres" id="salve"]
@@ -23,6 +24,6 @@ map_path = "res://game/world/zones/pine_forest/pine_forest.tscn"
 preview = ExtResource("preview")
 difficulty = 1
 kind = 1
-resources = Array[ExtResource("3")]([ExtResource("4"), ExtResource("r_fiber_base"), ExtResource("r_bone_base"), ExtResource("r_hide_wolf"), ExtResource("r_berry_base"), ExtResource("r_resin_base")])
+resources = Array[ExtResource("3")]([ExtResource("4"), ExtResource("r_fiber_base"), ExtResource("r_bone_base"), ExtResource("r_hide_wolf"), ExtResource("r_berry_base"), ExtResource("mushroom"), ExtResource("r_resin_base")])
 chests = Array[ExtResource("3")]([ExtResource("r_fiber_base"), ExtResource("rope"), ExtResource("salve"), ExtResource("meat_roast"), ExtResource("r_resin_base"), ExtResource("plank")])
 power = 3

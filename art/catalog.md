@@ -41,6 +41,10 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | res_nail_iron | items/resources/nail_iron | base (chiodi dalla fucina, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | res_seed_berry | items/resources/seed_berry | base (semi di bacche, solo inventario) | n/a | n/a (cestino di `basket.tscn` e semi da script) | v01 (`tools/godot/make_home_icons.gd`) | da approvare |
 | res_seed_fiber | items/resources/seed_fiber | base (semi di fibre, solo inventario) | n/a | n/a (come sopra) | v01 (`tools/godot/make_home_icons.gd`) | da approvare |
+| res_mushroom | items/resources/mushroom | base (porcini, 2026-12-25) | n/a | n/a (a terra è `plant_mushroom` base) | v01 (`make_mushrooms.py -- base --icon`, poi `render_icon.py --prop`) | da approvare |
+| res_mushroom | items/resources/mushroom | red (cappelli rossi, 2026-12-25) | n/a | n/a (a terra è `plant_mushroom` red) | v01 (come sopra, `-- red --icon`) | da approvare |
+| con_soup | items/consumables/soup_mushroom | mushroom (zuppa di porcini nella ciotola di legno, 2026-12-25) | n/a | n/a (solo icona) | v01 (`make_dishes.py`, poi `render_icon.py --prop`) | da approvare |
+| con_brew | items/consumables/brew_berserker | berserker (infuso del berserkr: corno con un cappello rosso, 2026-12-25) | n/a | n/a (solo icona) | v01 (come sopra) | da approvare |
 | con_salve | items/consumables/salve | base (unguento, cura 15, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | con_bandage | items/consumables/bandage | base (bende, cura 50, 2026-12-19) | v01 | n/a | v01 (dal concept, `tools/icon_from_concept.py`) | completo |
 | build_loom | environment/buildings/loom | base (telaio, terza stazione, 2026-12-19, in `build_loom.tscn`) | v02 | v01 (Tripo Smart Mesh P2) | v01 | completo |
@@ -69,8 +73,8 @@ Le skill aggiornano la propria colonna; seed, prompt e origine stanno nel `.txt`
 | tree_pine | environment/trees/pine | log (tronco caduto, oggetto basso delle zone) | v01 | v01 (Meshy, 1552 tris, 2,5 m, diametro ~0,6 m, texture 512) | n/a | modello ok |
 | plant_fern | environment/plants/fern | base | texture v01 (fronda su fondo bianco, `plant_fern_frond_texture_v01.png`) | v02 (14 fronde a cards in due giri, `tools/blender/make_plant_cards.py`, 112 tris, ~1 x 0,5 m; prima v01) | n/a | nel gioco, v02 da approvare |
 | plant_bush | environment/plants/bush | base (ginepro basso a cumulo, oggetto basso delle zone) | v01 | v03 (ginepro da 3D Builds nello stile delle bacche, `tools/plants_3dbuilds/`: 170 fronde ritagliate, 1.470 tris, texture 512, 1,52 × 1,64 × 0,72 m a scala 1; variante scura `plant_bush_shade.tscn`; approvato 2026-12-24) | n/a | modello ok |
-| plant_mushroom | environment/plants/mushroom | base (gruppetto su legno marcio, oggetto basso delle zone) | v01 | v01 (Meshy, 1138 tris, 0,35 m, texture 256) | n/a | modello ok |
-| plant_mushroom | environment/plants/mushroom | red (cappelli rossi a puntini bianchi, oggetto basso delle zone) | v01 (del base) | v01 (base v01 ricolorato con `recolor_caps.py`, 0 crediti) | n/a | modello ok |
+| plant_mushroom | environment/plants/mushroom | base (porcini su un cuscinetto di muschio, si raccolgono) | v01 (non seguito dal v02) | v02 (`tools/blender/make_mushrooms.py`, 960 tris, 5 funghi, 0,60 × 0,33 m, texture 512, 0 crediti; prima v01 Meshy, 0,35 m) | n/a | nel gioco, v02 da approvare |
+| plant_mushroom | environment/plants/mushroom | red (cappelli rossi a puntini bianchi, si raccolgono) | v01 (del base; non seguito dal v02) | v02 (`make_mushrooms.py -- red`, 1.061 tris, 4 funghi, 0,60 × 0,35 m, texture 512, 0 crediti; prima v01 ricolorato dal base) | n/a | nel gioco, v02 da approvare |
 | plant_grass | environment/plants/grass | base (ciuffo d'erba alta) | texture v01 (`plant_grass_tuft_texture_v01.png`) | — (da rivalutare: candidato a cards provato, si nota poco) | n/a | concept ok |
 | ground_grass | environment/ground/grass | base | v02 (da approvare; prima v01) | texture v02 (albedo/normal/roughness/height) | n/a | nel gioco, da approvare |
 | ground_dirt | environment/ground/dirt | base | v01 | texture v01 (albedo/normal/roughness/height) | n/a | completo |

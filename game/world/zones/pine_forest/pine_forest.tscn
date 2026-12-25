@@ -42,11 +42,10 @@
 [ext_resource type="Resource" path="res://data/items/consumables/con_meat_roast.tres" id="roast"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_fiber.tscn" id="pickup_fiber"]
 [ext_resource type="PackedScene" path="res://game/world/pickup/pickup_berry_bush.tscn" id="pickup_berry"]
+[ext_resource type="PackedScene" path="res://game/world/pickup/pickup_mushroom.tscn" id="pickup_mushroom"]
 
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_log.tscn" id="decor_log"]
 [ext_resource type="PackedScene" path="res://game/world/plants/plant_bush.tscn" id="decor_bush"]
-[ext_resource type="PackedScene" path="res://game/world/plants/plant_mushroom.tscn" id="decor_mushroom"]
-[ext_resource type="PackedScene" path="res://game/world/plants/plant_mushroom_red.tscn" id="decor_mushroom_red"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_planks.tscn" id="decor_planks"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="decor_bones"]
 [ext_resource type="PackedScene" path="res://game/world/zones/pine_forest/fallen_giant.tscn" id="landmark"]
@@ -92,8 +91,8 @@ half = 32.0
 tree_max = 36
 rocks = 6
 pickups = 15
-extra_pickups = Array[PackedScene]([ExtResource("pickup_fiber"), ExtResource("pickup_berry")])
-extra_pickup_counts = Array[Vector2i]([Vector2i(10, 14), Vector2i(7, 10)])
+extra_pickups = Array[PackedScene]([ExtResource("pickup_fiber"), ExtResource("pickup_berry"), ExtResource("pickup_mushroom")])
+extra_pickup_counts = Array[Vector2i]([Vector2i(10, 14), Vector2i(7, 10), Vector2i(6, 9)])
 extra_near = 2
 ruins = Array[PackedScene]([ExtResource("ruin_hut"), ExtResource("ruin_palisade"), ExtResource("ruin_cart")])
 ruins_min = 1
@@ -126,8 +125,8 @@ ground_pools = 0.3
 campfire = ExtResource("campfire")
 crow = ExtResource("crow")
 crows = Vector2i(0, 2)
-decor = Array[PackedScene]([ExtResource("decor_log"), ExtResource("decor_bush"), ExtResource("decor_mushroom"), ExtResource("decor_mushroom_red")])
-decor_counts = Array[Vector2i]([Vector2i(8, 12), Vector2i(35, 45), Vector2i(15, 20), Vector2i(4, 6)])
+decor = Array[PackedScene]([ExtResource("decor_log"), ExtResource("decor_bush")])
+decor_counts = Array[Vector2i]([Vector2i(8, 12), Vector2i(35, 45)])
 
 [node name="MapEdge" parent="." instance=ExtResource("4")]
 fog_start = 32.0

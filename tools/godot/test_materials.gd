@@ -2,7 +2,7 @@ extends SceneTree
 ## Prova headless dei materiali stratificati, fase A (docs/gameplay.md → «Materiali stratificati, fase A»): fune a mano,
 ## telaio che fa tessuto, fucina che fa chiodi e lingotto dai rottami, conceria che fa strisce di pelle, lupo con 1 osso
 ## (fune a volte), bauli delle rovine con resina, rottami e strisce, fucina che non si crea senza minerale, ciuffi e
-## cespugli nelle zone e nella base. Senza la scena del gioco: stazioni, lupo e zaino istanziati da soli.
+## cespugli nelle zone e nella base, funghi solo ai piedi degli alberi. Senza la scena del gioco: stazioni, lupo e zaino istanziati da soli.
 ## timeout 120 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/test_materials.gd
 ## Esce con 0 se tutto passa (riga finale `MATERIALS ok`), 1 altrimenti.
 
@@ -132,6 +132,10 @@ func _run() -> void:
 		var paths: Array = props.extra_pickups.map(func(p: PackedScene) -> String: return p.resource_path)
 		_check("res://game/world/pickup/pickup_fiber.tscn" in paths and "res://game/world/pickup/pickup_berry_bush.tscn" in paths,
 				"%s: ciuffi di fibre e cespugli di bacche" % props.owner.name)
+	_check(_grows(forest, "mushroom") and not _grows(forest, "mushroom_red") and not _grows(field, "mushroom"), "porcini nel bosco di pini, niente nella Pietraia")
+	await _shade("res://game/world/zones/pine_forest/pine_forest.tscn", 6)
+	await _shade("res://game/world/zones/dark_wood/dark_wood.tscn", 12)
+	await _shade("res://game/world/zones/dead_forest/dead_forest.tscn", 3)
 	var base := FileAccess.get_file_as_string("res://game/world/base/base.tscn")
 	_check(base.count("instance=ExtResource(\"pickup_fiber\")") >= 10 and base.count("instance=ExtResource(\"pickup_berry\")") >= 3,
 			"base: ciuffi e cespugli a terra")
@@ -143,6 +147,27 @@ func _run() -> void:
 
 	print("MATERIALS ok" if _fails == 0 else "MATERIALS %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
+
+
+func _grows(props: Node, kind: String) -> bool:
+	return props.extra_pickups.any(func(p: PackedScene) -> bool: return p.resource_path == "res://game/world/pickup/pickup_%s.tscn" % kind)
+
+
+## I funghi di una terra: almeno tanti gruppi, tutti accanto a un tronco e dal lato della camera (+Z).
+func _shade(path: String, least: int) -> void:
+	var zone: Node3D = load(path).instantiate()
+	root.add_child(zone)
+	await process_frame
+	var trees := zone.get_node("Props/Trees").get_children()
+	var groups := zone.get_node("Props/Pickups").get_children().filter(func(n: Node) -> bool: return "pickup_mushroom" in n.scene_file_path)
+	var astray := 0
+	for group: Node3D in groups:
+		astray += int(not trees.any(func(t: Node3D) -> bool:
+			var away: Vector3 = group.global_position - t.global_position
+			var flat := Vector2(away.x, away.z).length()
+			return flat > 0.9 and flat < 1.8 and away.z > -0.4))
+	_check(groups.size() >= least and astray == 0, "%s: %d gruppi di funghi, lontani da un albero o dietro %d" % [zone.name, groups.size(), astray])
+	zone.free()
 
 
 func _props(path: String) -> Node:

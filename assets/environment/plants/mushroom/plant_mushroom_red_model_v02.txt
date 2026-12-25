@@ -1,0 +1,6 @@
+origine: forma da script, senza concept e senza crediti: tools/blender/make_mushrooms.py -- red (profili torniti, seed 3)
+colore: dipinto dallo stesso script, texture 512; i puntini bianchi sono rilievi, non disegnati
+modello: 1.061 tris, 4 cappelli rossi su un cuscinetto di muschio, 0,60 x 0,53 x 0,35 m, un materiale opaco
+neve: come il base
+icona: res_mushroom_red_icon_v01.png, dallo stesso script con --icon e tools/blender/render_icon.py --prop
+da approvare: 2026-12-25, montati da Claude al posto dei v01 (scenario)

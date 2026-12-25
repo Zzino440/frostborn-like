@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/consumables/brew_berserker/con_brew_berserker_icon_v01.png" id="2"]
+[ext_resource type="Script" path="res://game/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="b0"]
+script = ExtResource("stat")
+stat = 4
+value = 0.2
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("stat")
+stat = 1
+value = -0.15
+
+[resource]
+script = ExtResource("1")
+id = &"con_brew_berserker"
+display_name = "Infuso del berserkr"
+description = "Amaro, e il cuore corre. Per 3 minuti colpi molto più forti (+20%), ma quelli che prendi fanno più male (−15% di riduzione dei danni)."
+max_stack = 10
+icon = ExtResource("2")
+is_food = true
+buffs = Array[ExtResource("stat")]([SubResource("b0"), SubResource("b1")])
+buff_time = 180.0

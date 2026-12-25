@@ -28,6 +28,8 @@ const PRICES := {
 	&"res_rune_shard": 90.0,
 	&"res_seed_berry": 6.0,
 	&"res_seed_fiber": 6.0,
+	&"res_mushroom_base": 3.0,
+	&"res_mushroom_red": 12.0,
 }
 
 ## Traguardi: nome, cosa serve (id ricetta o pezzo → quanti), fascia di lavoro attivo in minuti. Il lavoro attivo è
@@ -107,7 +109,7 @@ const UPKEEP := [0.02, 0.1]                ## quota di una visita che se ne va i
 
 ## Aiuti (docs/balance.md → regola 7). Quello che si va a prendere fuori resta fuori: mai in un orto o su una catasta.
 const NEVER := [&"res_ore_iron_base", &"res_ore_copper_base", &"res_scrap_iron_base", &"res_silver_barrow", &"res_frost_base", &"res_rune_shard",
-	&"res_hide_wolf", &"res_fur_bear", &"res_bone_base"]
+	&"res_hide_wolf", &"res_fur_bear", &"res_bone_base", &"res_mushroom_base", &"res_mushroom_red"]
 const AID_SHARE := 0.9                     ## quota massima del bisogno nell'atto in cui l'aiuto si completa
 const AID_FULL := [4.0, 10.0]              ## ore per riempirsi
 const AID_LOADS := [1.0, 5.0]              ## carichi pieni che ripagano il pezzo

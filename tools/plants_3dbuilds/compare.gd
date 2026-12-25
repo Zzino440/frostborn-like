@@ -52,7 +52,7 @@ func _run() -> void:
 		world.add_child(n); var p: Vector3 = s + right * off.x + fwd * off.y; p.y = G.height(map.terrain.data, p); n.global_position = p; return n
 	var tint := Color(float(a.tint.get_slice(",", 0)), float(a.tint.get_slice(",", 1)), float(a.tint.get_slice(",", 2)))
 	if a.has("lineup"):
-		var all := {"res://game/world/tree_pine/tree_pine.tscn": Vector2(-5.2, 2.2), "res://game/world/rock/rock_iron.tscn": Vector2(4.9, 1.6), "res://game/world/pickup/pickup_berry_bush.tscn": Vector2(-1.6, .2), "res://game/world/pickup/pickup_fiber.tscn": Vector2(-2.9, .2), "res://game/world/plants/plant_mushroom.tscn": Vector2(.8, -.3), a.new: Vector2(1.9, .2)}
+		var all := {"res://game/world/tree_pine/tree_pine.tscn": Vector2(-5.2, 2.2), "res://game/world/rock/rock_iron.tscn": Vector2(4.9, 1.6), "res://game/world/pickup/pickup_berry_bush.tscn": Vector2(-1.6, .2), "res://game/world/pickup/pickup_fiber.tscn": Vector2(-2.9, .2), "res://game/world/pickup/pickup_mushroom.tscn": Vector2(.8, -.3), a.new: Vector2(1.9, .2)}
 		for k: String in all:
 			var n: Node3D = put.call(k, all[k], Vector3.ONE, tint); var b := AABB()
 			for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):

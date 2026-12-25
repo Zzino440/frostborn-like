@@ -1,6 +1,6 @@
 extends SceneTree
 ## Prova headless della cucina (docs/gameplay.md → «Cucina»): arrosto a mano solo col focolare acceso, paiolo che cuoce da
-## solo carne, ossa e bacche con la legna, un piatto alla volta, effetto che finisce, valori sotto i tetti di
+## solo carne, ossa, bacche e funghi con la legna, un piatto alla volta, effetto che finisce, valori sotto i tetti di
 ## docs/balance.md. Salvataggio in un file temporaneo (user://test_cooking/).
 ## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_cooking.gd
 ## Esce con 0 se tutto passa (riga finale `COOKING ok`), 1 altrimenti.
@@ -9,7 +9,7 @@ const SAVE := "user://test_cooking/character.json"
 const RES := "res://data/items/resources/res_%s.tres"
 const DISH := "res://data/items/consumables/%s.tres"
 const SPOT_STATION := 3
-const CAPS := {2: 30.0, 3: 0.6, 4: 0.1, 5: 0.05, 6: 5.0}   ## il più che un piatto può dare, per StatModifier.Stat (niente nomi di classe con --script)
+const CAPS := {2: 30.0, 3: 0.6, 4: 0.1, 5: 0.05, 6: 5.0, 7: 0.1}   ## il più che un piatto può dare, per StatModifier.Stat (niente nomi di classe con --script)
 
 var _fails := 0
 var _main: Node
@@ -62,7 +62,7 @@ func _run() -> void:
 	var dishes := {}
 	for recipe: Resource in pot.recipes:
 		dishes[recipe.result.id] = recipe
-	_check(dishes.size() == 3, "nel paiolo: %s" % [dishes.keys()])
+	_check(dishes.size() == 5, "nel paiolo: %s" % [dishes.keys()])
 	for id: StringName in dishes:
 		var recipe: Resource = dishes[id]
 		var main_item: ItemData = recipe.ingredients.keys().filter(func(i: ItemData) -> bool: return i != pot.fuel)[0]
@@ -80,6 +80,7 @@ func _run() -> void:
 	var broth: ItemData = load(DISH % "con_broth_bone")
 	var health: Node = _player.health
 	var full: float = health.max_health
+	await _frames(3)                     # i livelli dei piatti appena fatti riempiono la vita: adesso, non a metà dei conti
 	health.health = 20.0
 	for i in 40:                         # il gesto: mezzo secondo camminando piano; chi picchietta non lo fa ricominciare
 		_player.use_item(stew)
@@ -102,15 +103,40 @@ func _run() -> void:
 	_check(not _player.stats.has_buff(&"food"), "finito il tempo l'effetto passa")
 
 	# 4. Ogni piatto: icona, un effetto solo (il brodo due: è l'unico che scalda), 5–10 minuti, sotto i tetti
-	for id in ["con_meat_roast", "con_smoked_meat", "con_stew_hunter", "con_broth_bone", "con_mead_berry"]:
+	for id in ["con_meat_roast", "con_smoked_meat", "con_stew_hunter", "con_broth_bone", "con_mead_berry", "con_soup_mushroom"]:
 		var dish: ItemData = load(DISH % id)
 		var fine: bool = dish.icon != null and dish.is_food and dish.buffs.size() == (2 if id == "con_broth_bone" else 1) and dish.buff_time >= 300.0 and dish.buff_time <= 600.0
 		for buff: Resource in dish.buffs:
 			fine = fine and buff.value > 0.0 and buff.value <= CAPS.get(buff.stat, 0.0)
 		_check(fine, "%s: %d di vita, %d minuti" % [dish.display_name, dish.heal, dish.buff_time / 60.0])
 
+	# 5. L'infuso del berserkr è l'eccezione: niente vita, il doppio del tetto sul danno, corto, e si paga prendendo di più
+	var brew: ItemData = load(DISH % "con_brew_berserker")
+	_player.stats.restore({})
+	var bare: float = _player.stats.value(4)
+	var plain: float = _hurt(20.0)
+	_player.inventory.add_item(brew)
+	health.health = health.max_health
+	_player.use_item(brew)               # a vita piena si beve lo stesso
+	await _frames(90)
+	_check(is_equal_approx(_player.stats.value(4), bare + 0.2) and is_equal_approx(health.health, health.max_health), "infuso: danno +20%, niente vita")
+	var mad: float = _hurt(20.0)
+	_check(mad > plain * 1.1 and mad < plain * 1.25, "e un colpo da 20 ne toglie %.1f invece di %.1f" % [mad, plain])
+	_player.stats._process(brew.buff_time + 1.0)
+	_check(brew.buff_time == 180.0 and is_equal_approx(_player.stats.value(4), bare), "dopo tre minuti passa")
+
 	print("COOKING ok" if _fails == 0 else "COOKING %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
+
+
+## Quanta vita toglie un colpo al PG, che poi torna com'era.
+func _hurt(amount: float) -> float:
+	var health: Node = _player.health
+	health.health = health.max_health
+	health.damage(amount)
+	var lost: float = health.max_health - health.health
+	health.health = health.max_health
+	return lost
 
 
 func _frames(n: int) -> void:

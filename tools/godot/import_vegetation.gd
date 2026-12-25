@@ -16,6 +16,9 @@ const LOW_HEIGHT := 1.5
 const LOW_BEND := 0.25
 const LOW_FLUTTER := 0.015
 const LOW_PUSH := 0.25
+## Carnosi (funghi): il vento non li muove, il PG non li scosta e non li schiaccia; l'ombra al piede è bassa come loro.
+const STIFF := ["plant_mushroom"]
+const STIFF_FOOT := 0.1
 
 ## Tinta sopra la texture di ogni modello, perché piante fatte in momenti diversi stiano nella stessa terra (art/style-guide.md →
 ## «Direzione»): verdi spenti e scuri, legno morto grigio e non bianco. Dopo un cambio va reimportato il .glb.
@@ -62,5 +65,9 @@ func _post_import(scene: Node) -> Object:
 			if low:
 				mat.set_shader_parameter("bend", LOW_BEND)
 				mat.set_shader_parameter("push", LOW_PUSH)
+			if STIFF.any(func(w: String) -> bool: return get_source_file().get_file().begins_with(w)):
+				mat.set_shader_parameter("bend", 0.0)
+				mat.set_shader_parameter("push", 0.0)
+				mat.set_shader_parameter("foot", STIFF_FOOT)
 			mesh.surface_set_material(s, mat)
 	return scene

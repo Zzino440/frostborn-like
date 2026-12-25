@@ -91,7 +91,7 @@ func _panels() -> void:
 		hud.close_panels()
 		await _frames(2)
 	var panel: Control = hud.open_panel(&"HearthPanel")
-	panel._show_tab(true)
+	panel._show_tab(&"home")
 	await _frames(3)
 	_check(panel.get_node("%Body").get_child_count() == 5, "«La casa»: cinque ritratti")
 	hud.close_panels()

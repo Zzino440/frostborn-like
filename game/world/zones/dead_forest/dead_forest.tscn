@@ -31,6 +31,7 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="e45"]
 [ext_resource type="Resource" path="res://data/items/consumables/con_salve_base.tres" id="e46"]
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="plank_hard"]
+[ext_resource type="PackedScene" path="res://game/world/pickup/pickup_mushroom_red.tscn" id="pickup_mushroom_red"]
 [ext_resource type="PackedScene" path="res://game/world/map_edge/map_edge.tscn" id="e48"]
 [ext_resource type="PackedScene" path="res://game/systems/audio/ambiences/ambience_dead_forest.tscn" id="amb_scene"]
 [ext_resource type="PackedScene" path="res://game/world/ambience/airs/air_ash.tscn" id="air"]
@@ -94,6 +95,8 @@ ore_rocks = Array[PackedScene]([ExtResource("e27")])
 ore_counts = Array[Vector2i]([Vector2i(0, 1)])
 pickups = 10
 stone_share = 0.4
+extra_pickups = Array[PackedScene]([ExtResource("pickup_mushroom_red")])
+extra_pickup_counts = Array[Vector2i]([Vector2i(3, 5)])
 landmarks = Array[PackedScene]([ExtResource("e28")])
 enemies = Array[PackedScene]([ExtResource("e29"), ExtResource("e30"), ExtResource("e31")])
 enemy_counts = Array[Vector2i]([Vector2i(2, 3), Vector2i(4, 5), Vector2i(3, 4)])

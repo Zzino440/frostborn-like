@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/systems/harvest/resource_node.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/resources/res_mushroom_red.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/environment/plants/mushroom/plant_mushroom_red_model_v02.glb" id="3"]
+[ext_resource type="AudioStream" path="res://game/world/pickup/pickup_branch_sound.tres" id="snd"]
+[ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_mushroom_red.tres" id="mm_icon"]
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.8
+
+[node name="PickupMushroomRed" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+drop = ExtResource("2")
+drop_per_hit = 2
+hits = 1
+hit_sound = ExtResource("snd")
+
+[node name="Model" parent="." instance=ExtResource("3")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="MapMarker" type="Node3D" parent="."]
+script = ExtResource("mm_script")
+icon = ExtResource("mm_icon")

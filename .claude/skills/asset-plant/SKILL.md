@@ -31,6 +31,8 @@ Nata dai due cespugli approvati il 2026-12-24: bacche (`plant_berry_bush` v02) e
 | Triangoli | 3.857 (6–10 per zona) | 1.470 (35–45 per zona) |
 | Colore dei vertici | alfa = quanta neve prende il punto | RGB = luce che arriva al punto; **alfa sempre 1**, lo shader la moltiplica al ritaglio |
 
+**Senza foglie (funghi, radici, zucche…)**: niente 3D Builds e niente crescita. `tools/blender/make_mushrooms.py -- <base|red> <out.glb>` tornisce le forme da un profilo, dipinge la texture e scrive la neve nell'alfa dei vertici; con `--icon` fa i due pezzi per `render_icon.py --prop`. Per una specie nuova: un profilo in `LOOK`, un gruppo in `GROUP`, i colori della texture. Le piante che non si piegano vanno in `STIFF` di `import_vegetation.gd`.
+
 Tutte e due: un materiale, una texture 512, foglie più grandi del vero (~11 cm), sennò dalla camera di gioco diventano una macchia scura.
 
 ## 3. Forma e texture
@@ -72,6 +74,8 @@ Il nome del materiale deve contenere una parola che `import_vegetation.gd` ricon
 ## Problemi noti
 - **Nero tra le foglie nella neve** (ginepro): l'interno scuro aveva le normali di lato e non si imbiancava. In alto devono guardare in su (`juniper_mesh.py`).
 - **Frutti bianchi nella neve**: alfa bassa nel colore dei vertici delle bacche; `wind_sway.gdshader` la legge. Nei modelli senza colore per vertice vale 1.
+- **Pianta raccoglibile che non si vede** (funghi v01, 0,35 m a misura vera): dalla camera di gioco era un puntino. Se si raccoglie, il gruppo è largo almeno 0,6 m, su una base che lo stacca dal suolo.
+- **Alfa dei vertici che non arriva nel .glb** (funghi): l'esportatore prende il colore «di render», non quello attivo: `mesh.color_attributes.render_color_index`.
 - **Frutti che non spariscono nell'orto**: foglie e bacche erano una mesh sola. Vanno separate, vedi passo 3.
 - **Variante scura color menta**: la tinta era tarata sulla texture vecchia. Si confronta con una foto fatta **prima** del cambio, dalla stessa scena.
 - **«the work budget ran out» nell'artefatto**: un `.stl.txt` di ~3 MB è troppo per il costruttore; `grow_juniper.py` divide quei pezzi in due (`_b`). `--final` si lancia sulla cartella pubblicata, non su una copia vecchia.

@@ -11,7 +11,8 @@ extends Node3D
 ## Rovine (`ruins`, gruppo `Ruins`, dopo i massi): 1–2 diverse a visita, raccolte in un insediamento abbandonato, a volte
 ## col baule di risorse lavorate; sotto e attorno terra e ombra dipinte sul terreno, felci, pini, ceppi, macerie e più
 ## raccoglibili (docs/world.md → «Mappe più vive», contenuto per zona in docs/balance.md → «Bottino delle rovine»).
-## Oggetti bassi (scenario, gruppo `Decor`, dopo alberi e rocce): tronchi, cespugli, funghi… sparsi, metà ai piedi di un
+## Funghi (`SHADE`, tra gli `extra_pickups`): solo ai piedi degli alberi, dal lato della camera; chi li cerca guarda lì.
+## Oggetti bassi (scenario, gruppo `Decor`, dopo alberi e rocce): tronchi, cespugli… sparsi, metà ai piedi di un
 ## pino; assi e ossa (`ruin_decor`) attorno alle rovine. Il loro cerchio (`metadata/radius`) lo evitano raccoglibili e nemici.
 ## Terre arancioni e rosse (docs/world.md → «Le quattro terre nuove»): alberi propri (`tree_kinds`) e contati (`rare_trees`),
 ## giacimenti contati per minerale (`ore_counts`), rupi su cui non si mette niente (`top`), roccia tinta (`rock_tint`).
@@ -32,6 +33,9 @@ const ROCK := preload("res://game/world/rock/rock.tscn")
 const NEAR := 15.0                     ## metri dall'arrivo (`extra_near`)
 const PICKUP_BRANCH := preload("res://game/world/pickup/pickup_branch.tscn")
 const PICKUP_STONE := preload("res://game/world/pickup/pickup_stone.tscn")
+const SHADE := ["res://game/world/pickup/pickup_mushroom.tscn", "res://game/world/pickup/pickup_mushroom_red.tscn"]
+const SHADE_AT := Vector2(1.0, 1.7)    ## metri dal tronco a cui crescono
+const SHADE_GAP := 3.0                 ## e tra un gruppo e l'altro
 const RUIN_CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const CHEST_FORGOTTEN := preload("res://game/world/zones/chests/chest_forgotten.tscn")
 const CHEST_GUARDED := preload("res://game/world/zones/chests/chest_guarded.tscn")
@@ -69,7 +73,7 @@ const PACK_GAP := 12.0                 ## metri da tutti gli altri nemici: più 
 @export var ore_counts: Array[Vector2i] = []   ## giacimenti di ogni voce di `ore_rocks`, da–a, al posto di `ore_min`–`ore_max` presi a caso
 @export var pickups := 24
 @export_range(0.0, 1.0) var stone_share := 0.5   ## quota di sassi tra i raccoglibili (il resto rami)
-@export var extra_pickups: Array[PackedScene] = []   ## altri raccoglibili a mano (ciuffi di fibre, cespugli di bacche), oltre ai `pickups`
+@export var extra_pickups: Array[PackedScene] = []   ## altri raccoglibili a mano (ciuffi di fibre, cespugli di bacche, funghi), oltre ai `pickups`
 @export var extra_pickup_counts: Array[Vector2i] = []   ## quanti a visita, da–a, per voce di `extra_pickups`
 @export var extra_near := 0            ## quanti per voce stanno entro `NEAR` metri dall'arrivo: chi arriva ferito trova subito di che curarsi
 @export var spawn_clear := 4.0        ## raggio libero attorno al punto di partenza
@@ -106,7 +110,7 @@ const PACK_GAP := 12.0                 ## metri da tutti gli altri nemici: più 
 @export_range(0.0, 1.0) var ruin_pickup_share := 0.0   ## quota dei raccoglibili messi attorno alle rovine
 @export var ruin_decor: Array[PackedScene] = []   ## oggetti bassi attorno alle rovine (assi, ossa), a caso tra questi
 @export var ruin_decor_count := Vector2i(0, 0)    ## per rovina, da–a
-@export var decor: Array[PackedScene] = []        ## oggetti bassi sparsi nella zona (tronchi, cespugli, funghi…)
+@export var decor: Array[PackedScene] = []        ## oggetti bassi sparsi nella zona (tronchi, cespugli…)
 @export var decor_counts: Array[Vector2i] = []    ## quanti a visita, da–a, per voce di `decor`
 @export var fern_groups := Vector2i(0, 0)    ## gruppetti di felci sparsi nella zona, da–a (felce `ruin_fern_id`)
 @export var fern_per_group := Vector2i(2, 6)
@@ -342,9 +346,15 @@ func _place_chests(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vecto
 		terrain.collision.build()   # la collisione può essere già fatta, con le quote vecchie
 
 
-## Ossa e tronchi che fanno già parte di un luogo: inclinati e affondati come il terreno sotto (la scena li ha in piano).
+## Ossa, tronchi e funghi che fanno già parte di un luogo: inclinati e affondati come il terreno sotto (la scena li ha in
+## piano). Un ceppo resta dritto e affonda soltanto; i funghi passano dal lato che la camera vede (+Z).
 func _lay_low(site: Node3D, data: Terrain3DData) -> void:
-	for node: Node3D in site.get_children().filter(func(n: Node) -> bool: return n.scene_file_path in LOW_SCENES):
+	for node: Node3D in site.get_children().filter(func(n: Node) -> bool: return n.scene_file_path == STUMP.resource_path):
+		var p := node.global_position
+		node.global_position.y = Ground.height(data, p) - Ground.overhang(data, p, Vector3.UP, Ground.base_radius(node))
+	for node: Node3D in site.get_children().filter(func(n: Node) -> bool: return n.scene_file_path in LOW_SCENES or n.scene_file_path in SHADE):
+		if node.scene_file_path in SHADE and site.global_basis.z.z < 0.0:
+			node.position.z *= -1.0
 		var p := node.global_position
 		var over := p.y - site.global_position.y
 		if over > 0.1:                           # appoggiato su altro, non a terra
@@ -845,13 +855,20 @@ func _place_pickups(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 	var near: Array[int] = []             # quali di loro stanno vicino all'arrivo
 	for i in extra_pickups.size():
 		for n in rng.randi_range(extra_pickup_counts[i].x, extra_pickup_counts[i].y):
-			if n < extra_near:
+			if n < extra_near and not extra_pickups[i].resource_path in SHADE:
 				near.append(scenes.size())
 			scenes.append(extra_pickups[i])
+	var grown: Array[Vector3] = []        # i funghi già messi
 	var placed := 0
 	while placed < scenes.size():
 		var p := Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
-		if placed in near:
+		var shade := scenes[placed].resource_path in SHADE and not trees.is_empty()
+		if shade:
+			var tree := trees[rng.randi() % trees.size()]
+			p = Vector3(tree.x, 0, tree.z) + Vector3.RIGHT.rotated(Vector3.UP, -rng.randf_range(-0.2, PI + 0.2)) * rng.randf_range(SHADE_AT.x, SHADE_AT.y)   # +Z: dietro il tronco non si vedrebbero
+			if absf(p.x) > half or absf(p.z) > half or _near(p, grown, SHADE_GAP):
+				continue
+		elif placed in near:
 			p = spawn + Vector3(rng.randf_range(-NEAR, NEAR), 0, rng.randf_range(-NEAR, NEAR))
 			if absf(p.x) > half or absf(p.z) > half or _flat(p - spawn) > NEAR:
 				continue
@@ -859,10 +876,12 @@ func _place_pickups(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 			var ruin := _ruins[rng.randi() % _ruins.size()]
 			var a := rng.randf() * TAU
 			p = Vector3(ruin.position.x, 0, ruin.position.z) + Vector3(cos(a), 0, sin(a)) * (ruin.get_meta(&"radius") + rng.randf_range(0.7, 2.5))
-		if _flat(p - spawn) < 1.5 or _near(p, trees, 1.3) or _blocked(p, 0.6):
+		if _flat(p - spawn) < 1.5 or _near(p, trees, SHADE_AT.x - 0.05 if shade else 1.3) or _blocked(p, 0.6):
 			continue
 		if _add(group, scenes[placed], p, data, rng, true):   # posti a caso: l'ordine non conta
 			placed += 1
+			if shade:
+				grown.append(p)
 
 
 ## Nemici sparsi (zone miste: più draugr che lupi), lontani dall'arrivo, dal bordo e dai massi; si mettono come nella base (`Enemies`), e prendono lì il loro punto.

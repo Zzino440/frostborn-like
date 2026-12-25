@@ -13,7 +13,7 @@ const SNOW := [0.5, 0.6, 0.75, 0.9]   ## neve per PlaceData.Difficulty (base, ve
 const COLD_FROST := 0.10 / 60.0       ## frazione della vita che si gela in un secondo dove `cold` è 1, senza vestiti caldi
 
 const SNOW_WOLVES := 2          ## lupi in più a zona quando nevica
-const SNOW_PLANTS := 0.5        ## fibre e bacche sotto la neve
+const SNOW_PLANTS := 0.5        ## fibre, bacche e funghi sotto la neve
 ## Le prime visite alle terre verdi, finché nessun re è caduto: [quanti nemici, quanto valgono in vita e danni]. Il PG ci arriva
 ## senza vestiti: si impara con pochi, e giovani, poi crescono con lui; con l'abito da cacciatore li trova come sono
 ## (docs/gameplay.md → «Primi passi»).

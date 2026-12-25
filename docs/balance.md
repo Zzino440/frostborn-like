@@ -46,6 +46,7 @@ Secondi di lavoro attivo per un pezzo (colpi ~1,2 s, spostamento tra i nodi, quo
 | Scheggia runica | 90 s (2026-12-22) | guardie dei tumuli nelle terre rosse |
 | Pelle di lupo | 45 s | un lupo (dal 2026-12-21 pelle al 40%, ma i lupi sono 3–4 nel bosco e 2–3 nella Pietraia a ogni ingresso: le pelli per visita restano ~quelle di prima, prezzo invariato) |
 | Fibre, bacche | 3 s | ciuffi e cespugli a mano, 2 pezzi a tocco (2026-12-19). **Regola (2026-12-22): ogni terra verde basta a sé per le prime cure** (almeno 6 unguenti a visita, d'inverno la metà) |
+| Porcini · cappelli rossi | 3 s · 12 s (2026-12-25) | ai piedi degli alberi, 2 pezzi a tocco: i porcini come le bacche; i rossi pochi e solo dopo il primo re, come il legno duro. Piatti: zuppa 16,5 s, infuso 40,5 s |
 | Ossa | 20 s | 1 a lupo (dal 2026-12-21; erano 2), con carne, pelle al 40% e fune al 20%; 2 a draugr, con fune al 40%, tessuto al 30% e un rottame di ferro al 10% (~47 s di bottino, 2026-12-21) |
 | Resina, rottami di ferro | 20 s | resina e rottami dai bauli delle rovine (bosco; Pietraia): metà di un minerale, un premio e non una scorciatoia. Dal 2026-12-21 un rottame raro anche dai draugr della Pietraia (10%, scelta dell'utente: il ferro resta del minerale) |
 | Strisce di pelle | 15 s | bauli della Pietraia; stesso prezzo della strada del banco (1 cuoio, 45 s → 3) |

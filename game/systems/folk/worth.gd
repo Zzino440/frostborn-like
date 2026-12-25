@@ -9,7 +9,7 @@ const RAW := {
 	&"res_hide_wolf": 45.0, &"res_meat_wolf": 0.0, &"res_fiber_base": 3.0, &"res_berry_base": 3.0, &"res_bone_base": 20.0,
 	&"res_resin_base": 20.0, &"res_scrap_iron_base": 20.0, &"res_leather_strip_base": 15.0, &"res_wood_hard": 12.0,
 	&"res_fur_bear": 70.0, SILVER: 60.0, &"res_frost_base": 60.0, &"res_rune_shard": 90.0,
-	&"res_seed_berry": 6.0, &"res_seed_fiber": 6.0,
+	&"res_seed_berry": 6.0, &"res_seed_fiber": 6.0, &"res_mushroom_base": 3.0, &"res_mushroom_red": 12.0,
 }
 
 

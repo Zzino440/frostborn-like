@@ -51,7 +51,6 @@
 
 [ext_resource type="PackedScene" path="res://game/world/tree_pine/tree_pine_log.tscn" id="decor_log"]
 [ext_resource type="PackedScene" path="res://game/world/plants/plant_bush.tscn" id="decor_bush"]
-[ext_resource type="PackedScene" path="res://game/world/plants/plant_mushroom.tscn" id="decor_mushroom"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_planks.tscn" id="decor_planks"]
 [ext_resource type="PackedScene" path="res://game/world/ruins/ruin_bones.tscn" id="decor_bones"]
 [ext_resource type="PackedScene" path="res://game/world/zones/stone_field/broken_colossus.tscn" id="landmark"]
@@ -144,8 +143,8 @@ ruin_decor_count = Vector2i(1, 3)
 campfire = ExtResource("campfire")
 crow = ExtResource("crow")
 crows = Vector2i(3, 4)
-decor = Array[PackedScene]([ExtResource("decor_log"), ExtResource("decor_bush"), ExtResource("decor_mushroom"), ExtResource("decor_bones")])
-decor_counts = Array[Vector2i]([Vector2i(0, 1), Vector2i(2, 4), Vector2i(0, 2), Vector2i(2, 3)])
+decor = Array[PackedScene]([ExtResource("decor_log"), ExtResource("decor_bush"), ExtResource("decor_bones")])
+decor_counts = Array[Vector2i]([Vector2i(0, 1), Vector2i(2, 4), Vector2i(2, 3)])
 
 [node name="MapEdge" parent="." instance=ExtResource("4")]
 fog_start = 32.0

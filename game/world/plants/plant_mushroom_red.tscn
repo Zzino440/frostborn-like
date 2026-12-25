@@ -1,9 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="PackedScene" path="res://assets/environment/plants/mushroom/plant_mushroom_red_model_v01.glb" id="1"]
-
-[node name="PlantMushroomRed" type="Node3D"]
-metadata/radius = 0.2
-
-[node name="Model" parent="." instance=ExtResource("1")]
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
