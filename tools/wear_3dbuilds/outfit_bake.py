@@ -19,7 +19,7 @@ for item in A[1:] or O.ITEMS:
     who,E=who[t],E[t]; ts=np.tile((0.,0.,1.),(len(I),1)); dn=nor.copy(); ao=np.ones(len(I)); cu=np.zeros((len(I),2)); note=[]; src=np.zeros(len(I),np.uint8)
     for i,p in enumerate(names):
         q=O.PIECES[p]; j=np.nonzero(who==i)[0]; base,over=parts(q); flat="kind" in q and not q.get("relief")
-        if "stack" in q and flat or not len(j) or base[0] not in SC: continue  # elementi tutti uguali: la loro ombra si dipinge
+        if "stack" in q and flat and not q.get("shade") or not len(j) or base[0] not in SC: continue  # elementi tutti uguali: la loro ombra si dipinge
         W=[SC[k] for k in (*base,*over)]; k=np.cumsum([0]+[len(c) for c,_ in W]); co=np.concatenate([c for c,_ in W]); f=np.concatenate([g+k[n_] for n_,(_,g) in enumerate(W)]); nb=sum(len(g) for _,g in W[:len(base)]); own=np.repeat([SRCS.index(k) for k in (*base,*over)],[len(g) for _,g in W])
         T=BVHTree.FromPolygons(co.tolist(),f[:nb].tolist()); e,_=edges_of(f); nn=vnormals(co,f)
         if flat:

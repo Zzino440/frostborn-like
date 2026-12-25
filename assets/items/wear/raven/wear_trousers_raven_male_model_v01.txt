@@ -1,0 +1,9 @@
+outfit raro «del corvo» (raven), capo: braghe di lana prugna scura, ginocchiere d'acciaio a punta orlate e intarsiate di bronzo, con le cinghie
+origine: concept wear_outfit_raven_concept_v01 (art/concept/items/wear/raven/); forma in 3D Builds (https://claude.ai/artifact/1KrbVXVW59Ef1Gx8sdHzbF) sulle sezioni della base hunter, nessun credito
+forma: tools/wear_3dbuilds/gen_raven.py (stoffa e cuoio) e steel.py (piume, piastre, nodi, bassorilievo); sculture in art/wear_bases/hunter/raven/sculpt/
+capo: bash tools/wear_3dbuilds/outfit.sh raven (ricetta outfit_raven.py, colore, ORM e normal da paint_raven.py, nessuna texture generata)
+ritocchi: ginocchiere rigide, per l'80% sulla coscia e il 20% sullo stinco; 2.422 triangoli prima del taglio
+finitura: python tools/finish_wear.py <capo intero> wear_trousers_raven
+risultato: 2.570 triangoli, guida 3000, texture 1024 (ORM 512), 1359 KB, hides pelvis, thigh, shin; WEAR ok, CHECK ok
+capo intero, prima del taglio: art/wear_bases/hunter/raven/wear_trousers_raven.glb
+forma, colore e movimento approvati dall'utente il 2026-12-24

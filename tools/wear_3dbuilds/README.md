@@ -3,7 +3,8 @@
 Forma disegnata nell'artefatto «3D Builds» di Claude (niente crediti Tripo o Meshy), poi ridotta, dipinta, pesata e provata
 in locale. Qui i comandi e che cosa fa ogni script. Quando usarli, che cosa chiedere all'utente, pezzi da riusare e problemi
 noti: skill `asset-outfit` → `references/3dbuilds.md`. Fatti così, tutti in `art/wear_bases/hunter/`: la base del cacciatore, l'outfit
-di pelle (`hunter_leather`) e quello dell'esploratore (`explorer`) il 2026-12-23, quello del signore dei lupi (`wolf`) il 2026-12-24.
+di pelle (`hunter_leather`) e quello dell'esploratore (`explorer`) il 2026-12-23, quelli del signore dei lupi (`wolf`), del veterano
+(`bulwark`) e del corvo (`raven`) il 2026-12-24.
 
 Comandi da Bash, dalla radice del progetto; `<B>` = Blender, `<G>` = Godot console (percorsi in `CLAUDE.md`).
 
@@ -17,20 +18,24 @@ Comandi da Bash, dalla radice del progetto; `<B>` = Blender, `<G>` = Godot conso
    costruttore sta nei file dell'artefatto, `artifact-type/` (`read_file`): si copia in una cartella di lavoro fuori dal progetto.
    Vuole Node. Accanto si scrive `cad.sum`, una riga: `<somma sha256>  artifact-type/cli.mjs`, con la somma che dà `describe_type`;
    se non torna `build.sh` si ferma, e il programma si riprende da lì, mai da altrove. Dal 2026-12-23 il costruttore è in più file:
-   oltre a `cli.mjs` servono `check.mjs`, `kernel/partdown.md`, `physics/mujoco.txt` e la cartella `v2/`. `cli-files.txt` ha somma, byte e
-   percorso dei più grossi: `tr -d '\r' < artifact-type/cli-files.txt | awk 'NF==3{print $1"  "$3}' > somme.txt`, poi `sha256sum -c` sulle
-   righe dei file scaricati.
+   oltre a `cli.mjs` servono `check.mjs`, `kernel/partdown.md`, `physics/mujoco.txt` e la cartella `v3/` (`v2/` fino al 2026-12-24:
+   `editor`, `server`, `wasm`, `kernel/{cad,worker,convert}.mjs`, `kernel/piece-1…5.txt`, `kernel/whole/whole.mjs`), un file da 4 MB per
+   lettura. `cli-files.txt` ha somma, byte e percorso dei più grossi: `tr -d '\r' < artifact-type/cli-files.txt | awk 'NF==3{print $1"  "$3}' >
+   somme.txt`, poi `sha256sum -c` sulle righe dei file scaricati. Può cambiare anche a lavoro aperto (2026-12-24, 2026-12-25): stessa strada,
+   file dall'artefatto e somma di oggi; i pezzi scritti prima si costruiscono uguali.
 3. **Capi**: li scrive un generatore. Base: `gen_hunter.py` (sezioni del corpo più il margine, poi pieghe, bordi e tagli).
-   Outfit: `gen_hunter_leather.py`, `gen_explorer.py`, `gen_wolf.py` (sezioni dalla base, capi ridisegnati).
+   Outfit: `gen_hunter_leather.py`, `gen_explorer.py`, `gen_wolf.py`, `gen_bulwark.py` (sezioni dalla base, capi ridisegnati) e
+   `gen_raven.py`: stoffa e cuoio col costruttore, partendo dal veterano; il metallo fine (piume, piastre, trecce, nodi, bassorilievo) lo
+   scrive `steel.py` come mesh chiuse, un milione di triangoli in ~4 s con gli spigoli netti sotto il millimetro.
 4. **Costruzione**: `bash tools/wear_3dbuilds/build.sh <cartella di lavoro> [gen_<outfit>.py] [pezzo…]` (senza secondo argomento la
-   base; ~50 s, l'esploratore ~4 min; poi rifà solo i pezzi cambiati) → un STL per pezzo, punti del corpo scoperti e bordi
-   aperti (tutti a 0), foto `look.png`. Un outfit scrive anche `low.json` (pezzi piccoli, bordi di pelo) e `lines.json` (linee del
-   taglio, in mm). Da vicino: `<B> --background --factory-startup --python tools/wear_3dbuilds/shot.py -- <body.stl> <out.png>
+   base; ~50 s, l'esploratore ~4 min; poi rifà solo i pezzi cambiati) → un STL per pezzo, punti del corpo scoperti, bordi
+   aperti e facce girate al contrario (tutti a 0), foto `look.png`. Un outfit scrive anche `low.json` (pezzi piccoli, bordi di pelo) e `lines.json` (linee del
+   taglio, in mm). Ribattini e fibbie si posano sul pezzo già costruito: cambiato quello, si lancia due volte. Da vicino: `<B> --background --factory-startup --python tools/wear_3dbuilds/shot.py -- <body.stl> <out.png>
    "<cartella>[:pezzo+pezzo]" "giro,altezza,x,y,z,campo;…"` (~10 s).
 5. **Approvazione**: i file di `project/` nell'artefatto (`publish_files`), l'utente guarda lì. Se il disegno intero supera il tetto
    dei passi (`too many steps`), si pubblica una copia di `project/` coi pezzi pesanti già costruiti: `<B> --background
    --factory-startup --python tools/wear_3dbuilds/lite.py -- <cartella di lavoro> <copia>/project <pezzo>:<triangoli>,…` (esploratore:
-   pelo, ricami, trecce e cuciture). Approvata la forma, gli STL vanno in `art/wear_bases/<base>/sculpt/`; quelli di un outfit, coi
+   pelo, ricami, trecce e cuciture; solo pezzi lisci: sugli spigoli vivi di un pezzo importato il visore disegna righe nere, ma non nello stile Realistic). Un invio porta al massimo 64 MB: il corvo (55) in due. Approvata la forma, gli STL vanno in `art/wear_bases/<base>/sculpt/`; quelli di un outfit, coi
    due `.json` e senza il pelo dei bordi, in `<base>/<outfit>/sculpt/`.
 
 ## 2. Base: dagli STL ai capi
@@ -54,7 +59,7 @@ oggi cambiano le UV e le texture, non la forma (`WEAR ok`, 2026-12-23). I capi i
 
 ## 3. Outfit sopra una base: dagli STL ai capi
 
-Tre file, copiati da quelli dell'outfit più vicino (`<outfit>` = `hunter_leather`, `explorer` o `wolf`), con lo stesso nome in fondo:
+Tre file, copiati da quelli dell'outfit più vicino (`<outfit>` = `hunter_leather`, `explorer`, `wolf`, `bulwark` o `raven`), con lo stesso nome in fondo:
 
 | File | Cosa contiene |
 |---|---|
@@ -108,9 +113,10 @@ stesse toppe, solo incastrate in modo diverso nella texture, perché erano stati
 |---|---|---|---|
 | `export_body.py`, `sec.py` | misure del corpo | solo per un corpo nuovo | — |
 | `gen_hunter.py` | forma della base | copia | lo legge |
-| `gen_hunter_leather.py`, `gen_explorer.py`, `gen_wolf.py` | forma dei tre outfit | — | copia del più vicino; su un'altra base, riga `G=` in testa |
+| `gen_hunter_leather.py`, `gen_explorer.py`, `gen_wolf.py`, `gen_bulwark.py`, `gen_raven.py` | forma degli outfit | — | copia del più vicino; su un'altra base, riga `G=` in testa |
 | `pieces.py` | sezioni, sagome, rilievi e pezzi ripetuti (borsa, fibbia, cinghia, scaglie) dei generatori | — | un pezzo che torna uguale in due outfit va qui |
-| `build.sh`, `mesh.py`, `cover.py`, `shot.py` | costruzione, bordi aperti, corpo scoperto, foto | cartella `SCULPT` in `build.sh` | — |
+| `steel.py` | metallo scritto come mesh chiuse (solo numpy): lastre da una griglia, profili trascinati, piume con la versione da gioco, cordoni, trecce, nodi che si incrociano, borchie, bassorilievi | — | niente: lo richiama il generatore (`gen_raven.py`) |
+| `build.sh`, `mesh.py`, `cover.py`, `shot.py` | costruzione, bordi aperti e facce girate, corpo scoperto, foto | cartella `SCULPT` in `build.sh` | — |
 | `lite.py` | pezzi pesanti già costruiti, per l'artefatto | — | — |
 | `common.py` | funzioni comuni e, per la base, cartelle, pezzi, `ATLAS` (pezzi nella stessa texture e lato) | cartelle, pezzi, `ATLAS` | — |
 | `run.sh`, `shell.py`, `pits.py`, `reduce.py`, `bake.py`, `export.py` | i passi della sezione 2 | nomi e `hides` in `run.sh`; `TARGET`, `need`, `ends` in `reduce.py` | — |
@@ -118,7 +124,7 @@ stesse toppe, solo incastrate in modo diverso nella texture, perché erano stati
 | `paint_hunter.py` | materiali (cuoio, lana, cuciture, sporco) e colore della base | copia: tinte e zone. Stesso taglio e altri colori: basta questo | ne usa i materiali |
 | `weights.py` | pesi dalla pelle e della gonna | `share` (dove destra e sinistra si passano), `skirt` | `share` nella ricetta |
 | `outfit.sh`, `outfit_low.py`, `outfit_uv.py`, `outfit_bake.py`, `outfit_weights.py`, `outfit_test.py`, `outfit_skin.py`, `outfit_export.py` | i passi della sezione 3 | — | niente: leggono la ricetta |
-| `outfit_hunter_leather.py`, `paint_hunter_leather.py`, `outfit_explorer.py`, `paint_explorer.py`, `outfit_wolf.py`, `paint_wolf.py` | ricetta e colore dei tre outfit | — | copie |
+| `outfit_hunter_leather.py`, `paint_hunter_leather.py`, `outfit_explorer.py`, `paint_explorer.py`, `outfit_wolf.py`, `paint_wolf.py`, `outfit_bulwark.py`, `paint_bulwark.py`, `outfit_raven.py`, `paint_raven.py` | ricetta e colore degli outfit | — | copie |
 | `pelt.py` | pelo che copre un capo intero: pettina la superficie, posa le ciocche, sceglie i ciuffi per il gioco (`cards`) | — | niente: lo richiama il generatore (`furs` in `gen_wolf.py`) |
 | `make_fur_atlas.py`, `fur_cards.py`, `fur_godot.py` | pelo: atlante (comune, o uno dell'outfit in `art/wear_bases/fur/<ID>_fur_color.png`), frange lungo i bordi e ciuffi, materiale in Godot | — | niente: linee e ciuffi in `low.json`, tinta in `<ID>_fur.tres` |
 | `to_godot.py` | candidati nel viewer (`playground/model_review/candidate_wear/`, fuori da git) | nomi e `hides` | niente |

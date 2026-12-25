@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/raven/wear_coat_raven_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/raven/wear_coat_raven_icon_v01.png" id="4"]
+
+[sub_resource type="Resource" id="defense"]
+script = ExtResource("2")
+value = 6.0
+
+[sub_resource type="Resource" id="reduction"]
+script = ExtResource("2")
+stat = 1
+value = 0.1
+
+[sub_resource type="Resource" id="mark"]
+script = ExtResource("2")
+stat = 2
+value = 15.0
+
+[sub_resource type="Resource" id="warmth"]
+script = ExtResource("2")
+stat = 6
+value = 14.0
+
+[resource]
+script = ExtResource("1")
+id = &"wear_coat_raven"
+icon = ExtResource("4")
+kind = 3
+display_name = "Corazza del corvo"
+description = "Piume d'acciaio sulle spalle, due ali chiuse sulla schiena. Le lame scivolano come pioggia."
+rarity = 2
+slot = 1
+wear_male = ExtResource("3")
+hides = PackedStringArray("torso", "upperarm", "forearm", "waist", "hips")
+power = 13
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("mark"), SubResource("warmth")])

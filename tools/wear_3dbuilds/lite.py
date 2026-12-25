@@ -17,11 +17,12 @@ for q in A[2].split(","):
     else:
         V,i=np.unique(np.round(T,3),axis=0,return_inverse=True); F=i.reshape(-1,3); F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]; me=bpy.data.meshes.new(n); me.from_pydata(V.tolist(),[],F.tolist()); print('LITE pulite',c-len(F),'valida',me.validate(verbose=False),flush=True); o=bpy.data.objects.new(n,me); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.objects.active=o
     m=o.modifiers.new("d","DECIMATE"); m.ratio=min(1,k/len(o.data.polygons)); bpy.ops.object.modifier_apply(modifier="d")
-    print('LITE decimata',len(o.data.polygons),flush=True); b=bmesh.new(); b.from_mesh(o.data); bmesh.ops.triangulate(b,faces=b.faces); bad=[e for e in b.edges if len(e.link_faces)!=2]
+    print('LITE decimata',len(o.data.polygons),flush=True); b=bmesh.new(); b.from_mesh(o.data); bmesh.ops.triangulate(b,faces=b.faces); bad=[e for e in b.edges if len(e.link_faces)!=2]; fix=bool(bad)
     for _ in range(4):                                                      # dove la decimazione lascia un orlo aperto o doppio si toglie e si richiude
         if not bad: break
         bmesh.ops.delete(b,geom=list({f for e in bad for f in e.link_faces}),context="FACES"); bmesh.ops.delete(b,geom=[v for v in b.verts if not v.link_faces],context="VERTS"); bmesh.ops.holes_fill(b,edges=[e for e in b.edges if len(e.link_faces)==1],sides=0); bmesh.ops.triangulate(b,faces=b.faces); bad=[e for e in b.edges if len(e.link_faces)!=2]
-    bmesh.ops.recalc_face_normals(b,faces=b.faces); F=[[v.co[:] for v in f.verts] for f in b.faces]; vol=b.calc_volume()
+    if fix: bmesh.ops.recalc_face_normals(b,faces=b.faces)                  # solo dopo una toppa: su molte forme sovrapposte ne rovescia alcune
+    F=[[v.co[:] for v in f.verts] for f in b.faces]; vol=b.calc_volume()
     out=bytearray(80)+struct.pack("<I",len(F))
     for t in F: out+=struct.pack("<12fH",0,0,0,*[x for v in t for x in v],0)
     open(os.path.join(P,n+".stl.txt"),"w",newline="").write(base64.b64encode(bytes(out)).decode())

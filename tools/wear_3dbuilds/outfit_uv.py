@@ -1,5 +1,5 @@
 # Outfit sopra una base, 2) UV: una texture sola per capo, con tutti i suoi pezzi. I grandi si aprono dove li cucirebbe un sarto (`cut` nel file dell'outfit), i piccoli
-# hanno già la loro forma in piano da outfit_low.py; destra e sinistra, e le scaglie tutte uguali, usano la stessa zona. -- <outfit>
+# hanno già la loro forma in piano da outfit_low.py; destra e sinistra, e le scaglie tutte uguali, usano la stessa zona (whole=True: no, il pezzo ha uno stemma da un lato solo). -- <outfit>
 import sys,os,importlib; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 import uv as Uv
@@ -16,6 +16,11 @@ def cut(kind,co,f):
         return out
     if kind=="hood":                                                        # in mezzo: sopra la testa e dietro, poi sotto il mento
         lo,hi=sorted(range(len(L)),key=lambda i:mid[i][2]); return sum([Uv.path(co,f,L[hi],L[lo],lambda p:abs(p[0])/.006+(50 if w(p) else 0)) for w in (lambda p:p[1]<0 and p[2]<1.75,lambda p:p[1]>-.05 or p[2]>1.60)],[])
+    if kind=="shirt":                                                       # metà cotta con la manica attaccata, in tre teli: sotto la manica e giù per il fianco, attorno alla manica (sta sotto lo spallaccio), in cima alla spalla
+        B=np.concatenate(L); a,b=B[(co[B,0]>.50)],B[(co[B,2]<1.20)&(co[B,0]>.12)]; V=np.unique(f); close=lambda v,p:[v[np.linalg.norm(co[v]-p,axis=1).argmin()]]
+        if not len(a) or not len(b): return []
+        low=Uv.path(co,f,a,b,lambda p:Uv.around(p,0,Uv.ARM,(0,-1)) if p[0]>.25 else abs(p[1]-Uv.at(p[2],Uv.SIDE))/.012); top=close(V,(.243,.01,1.56))
+        return low+sum([Uv.path(co,f,top,close(np.unique(low),(.243,.01,1.38)),lambda p:abs(p[0]-.243)/.012+(50 if s*(p[1]-.012)>0 else 0)) for s in (1,-1)],[])+Uv.path(co,f,top,B[co[B,2]>1.58],lambda p:abs(p[1]-np.interp(p[0],[.09,.24],[-.04,0]))/.012)
     if kind=="side":                                                        # metà giacca: sul fianco, da sotto l'ascella all'orlo, e in cima alla spalla
         B=np.concatenate(L); p=B[(co[B,2]>1.22)&(co[B,2]<1.42)&(co[B,0]>.10)]; arm=[v for v in min(L,key=lambda l:-co[l][:,0].mean()) if co[v,2]>1.45]; neck=[v for v in max(L,key=len) if co[v,2]>1.45]
         return Uv.path(co,f,[p[np.linalg.norm(co[p]-(.19,-.05,1.36),axis=1).argmin()]],B[co[B,2]<.78],lambda p:abs(p[1]-Uv.at(p[2],Uv.SIDE))/.012)+Uv.path(co,f,arm,neck,lambda p:abs(p[1]+.008)/.012)
@@ -59,10 +64,10 @@ for item,x in O.ITEMS.items():
             half=np.ones(len(f),bool)
         else:
             half=np.ones(len(f),bool)
-            if q.get("half"): half=(co[f][:,:,0]>-1e-6).all(1); k=[frozenset(map(Uv.key,t)) for t in co[f]]; own={a for a,h in zip(k,half) if h}; half|=np.array([a not in own for a in k])      # una metà, più le facce a cavallo del mezzo
-            S=[s for y in split(f[half]) for s in cut(q["cut"],co,y)] if "cut" in q else []
-            _,w,uv,ids=Uv.flatten(co,f[half],S)
-            uv=uv*1000*np.sqrt(np.linalg.norm(np.cross(w[:,1]-w[:,0],w[:,2]-w[:,0]),axis=1).sum()/2/area(uv).sum())
+            if q.get("half") and not q.get("whole"): half=(co[f][:,:,0]>-1e-6).all(1); k=[frozenset(map(Uv.key,t)) for t in co[f]]; own={a for a,h in zip(k,half) if h}; half|=np.array([a not in own for a in k])      # una metà, più le facce a cavallo del mezzo
+            if "sheet" in q: w=co[f[half]]; uv=q["sheet"](w.reshape(-1,3)).reshape(-1,3,2); ids=np.zeros(len(w),int)      # foglio deciso dall'outfit: (n, 3) in metri -> mm
+            else: _,w,uv,ids=Uv.flatten(co,f[half],[s for y in split(f[half]) for s in cut(q["cut"],co,y)] if "cut" in q else [])
+            uv=uv if "sheet" in q else uv*1000*np.sqrt(np.linalg.norm(np.cross(w[:,1]-w[:,0],w[:,2]-w[:,0]),axis=1).sum()/2/area(uv).sum())
         uv=uv*q.get("dens",1); P.append((name,me,co[f[half]],uv,ids+n)); n+=ids.max()+1
     T=pack(np.concatenate([p[3] for p in P]),np.concatenate([p[4] for p in P]),2.5/SIZE); Q,W=[],[]
     for name,me,w,uv,ids in P:

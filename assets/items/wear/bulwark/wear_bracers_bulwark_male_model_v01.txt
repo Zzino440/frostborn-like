@@ -1,0 +1,9 @@
+outfit non comune «del veterano» (bulwark), capo: guanti chiusi a cinque dita di cuoio nero, imbottiti sul dorso, bracciali di ferro ribattuti, aperti sotto e chiusi da cinghiette
+origine: concept wear_outfit_bulwark_concept_v01 (art/concept/items/wear/bulwark/); forma in 3D Builds (https://claude.ai/artifact/1bmYcYNYZKwHRpvp21pUP8) sulle sezioni della base hunter, nessun credito
+forma: tools/wear_3dbuilds/gen_bulwark.py (build.sh <cartella> gen_bulwark.py; con RINGS=0 la maglia liscia da cuocere, *_plain.stl); sculture in art/wear_bases/hunter/bulwark/sculpt/
+capo: bash tools/wear_3dbuilds/outfit.sh bulwark (ricetta outfit_bulwark.py, colore, ORM e normal da paint_bulwark.py, nessuna texture generata)
+ritocchi: bracciali tutti sull'avambraccio, il guanto ne prende i pesi dove ci passa sotto
+finitura: python tools/finish_wear.py <capo intero> wear_bracers_bulwark
+risultato: 2.118 triangoli, guida 2500, texture 1024 (ORM 512), 1107 KB, hides hands, sleeve_end; WEAR ok, CHECK ok
+capo intero, prima del taglio: art/wear_bases/hunter/bulwark/wear_gloves_bulwark.glb
+forma, colore e movimento approvati dall'utente il 2026-12-24

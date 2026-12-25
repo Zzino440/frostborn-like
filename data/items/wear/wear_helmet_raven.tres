@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/raven/wear_helmet_raven_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/raven/wear_helmet_raven_icon_v01.png" id="4"]
+
+[sub_resource type="Resource" id="defense"]
+script = ExtResource("2")
+value = 2.0
+
+[sub_resource type="Resource" id="reduction"]
+script = ExtResource("2")
+stat = 1
+value = 0.04
+
+[sub_resource type="Resource" id="warmth"]
+script = ExtResource("2")
+stat = 6
+value = 5.0
+
+[resource]
+script = ExtResource("1")
+id = &"wear_helmet_raven"
+icon = ExtResource("4")
+kind = 3
+display_name = "Elmo del corvo"
+description = "Un corvo di bronzo sulla fronte, piume d'acciaio sulla nuca. Vede prima di te."
+rarity = 2
+power = 6
+slot = 0
+wear_male = ExtResource("3")
+hides = PackedStringArray("hair")
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("warmth")])

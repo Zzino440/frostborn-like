@@ -1,0 +1,9 @@
+outfit raro «del corvo» (raven), capo: elmo d'acciaio brunito con la costola, fascia di bronzo a nodi, guance orlate d'osso, penne d'acciaio sulla nuca e sulle tempie, testa di corvo di bronzo sulla fronte
+origine: concept wear_outfit_raven_concept_v01 (art/concept/items/wear/raven/); forma in 3D Builds (https://claude.ai/artifact/1KrbVXVW59Ef1Gx8sdHzbF) sulle sezioni della base hunter, nessun credito
+forma: tools/wear_3dbuilds/gen_raven.py (stoffa e cuoio) e steel.py (piume, piastre, nodi, bassorilievo); sculture in art/wear_bases/hunter/raven/sculpt/
+capo: bash tools/wear_3dbuilds/outfit.sh raven (ricetta outfit_raven.py, colore, ORM e normal da paint_raven.py, nessuna texture generata)
+ritocchi: becco della testa di corvo più corto e grosso del primo disegno; metallo medio tenuto a 0,57 (tetto 0,60)
+finitura: python tools/finish_wear.py <capo intero> wear_helmet_raven
+risultato: 1.868 triangoli, guida 2500, texture 1024 (ORM 512), 1077 KB, hides hair; WEAR ok, CHECK ok
+capo intero, prima del taglio: art/wear_bases/hunter/raven/wear_cap_raven.glb
+forma, colore e movimento approvati dall'utente il 2026-12-24

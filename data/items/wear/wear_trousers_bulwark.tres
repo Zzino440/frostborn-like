@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/bulwark/wear_trousers_bulwark_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/bulwark/wear_trousers_bulwark_icon_v01.png" id="4"]
+
+[sub_resource type="Resource" id="defense"]
+script = ExtResource("2")
+value = 3.0
+
+[sub_resource type="Resource" id="reduction"]
+script = ExtResource("2")
+stat = 1
+value = 0.045
+
+[sub_resource type="Resource" id="warmth"]
+script = ExtResource("2")
+stat = 6
+value = 4.0
+
+[resource]
+script = ExtResource("1")
+id = &"wear_trousers_bulwark"
+kind = 3
+display_name = "Braghe del veterano"
+description = "Lana scura e ginocchiere di ferro. Per chi non arretra."
+icon = ExtResource("4")
+rarity = 1
+power = 5
+slot = 3
+wear_male = ExtResource("3")
+hides = PackedStringArray("pelvis", "thigh", "shin")
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("warmth")])
