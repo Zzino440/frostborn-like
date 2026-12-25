@@ -150,22 +150,21 @@ static func fade(enemy: Enemy) -> Tween:
 	return tween
 
 
-## Riscaldamento degli shader (LoadingScreen): per qualche fotogramma il modello si disegna come se si stesse disfacendo e c'è anche il
-## mucchietto, poi torna com'era.
-static func warm(enemy: Enemy, model: Node3D, on: bool) -> void:
-	if enemy.remains and on:
-		_dress(lay(enemy, model), enemy.ash, enemy.spark, 0.0)
-	elif enemy.remains and enemy.has_node(^"Remains"):
-		enemy.get_node(^"Remains").free()
-	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		if on:
-			mesh.set_meta(&"worn", range(mesh.get_surface_override_material_count()).map(mesh.get_surface_override_material))
-			_swap(mesh)
-		elif mesh.has_meta(&"worn"):
-			var was: Array = mesh.get_meta(&"worn")
-			for i in was.size():
-				mesh.set_surface_override_material(i, was[i])
-			mesh.remove_meta(&"worn")
+## Riscaldamento degli shader (LoadingScreen): due copie del modello in `at`, figlie di `holder`, una col lampo addosso e una che si disfa,
+## e il mucchietto nei due modi. Copie davanti alla camera e non il nemico vero: chiuso in una stanza, o lontano, non si disegnerebbe.
+static func warm(enemy: Enemy, model: Node3D, flash: Material, holder: Node3D, at: Vector3) -> void:
+	for falling in [false, true]:
+		var things: Array[Node] = [model.duplicate(0)]   # senza script né segnali: solo l'aspetto
+		if enemy.remains:
+			things.append(enemy.remains.instantiate())
+		for thing: Node3D in things:
+			holder.add_child(thing)
+			thing.global_position = at
+			if falling:
+				_dress(thing, enemy.ash, enemy.spark, at.y)
+		if not falling:
+			for mesh: MeshInstance3D in things[0].find_children("*", "MeshInstance3D", true, false):
+				mesh.material_overlay = flash
 
 
 ## Mette a tutte le mesh il materiale che si disfa.

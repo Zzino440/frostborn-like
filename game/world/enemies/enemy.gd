@@ -1230,10 +1230,9 @@ static func _flat(v: Vector3) -> Vector3:
 	return Vector3(v.x, 0.0, v.z)
 
 
-## Sotto la schermata di caricamento (LoadingScreen): il lampo addosso, spento, così la GPU ne prepara la grafica prima del primo colpo.
-func warm_flash(on: bool) -> void:
-	_wear_overlay(_overlay if on else null)
-	Passing.warm(self, _model, on)
+## Sotto la schermata di caricamento (LoadingScreen): come si vedrà colpito e abbattuto, così la GPU ne prepara la grafica prima del primo colpo.
+func warm(holder: Node3D, at: Vector3) -> void:
+	Passing.warm(self, _model, _overlay, holder, at)
 
 
 ## Il lampo del colpo sta addosso solo mentre si vede: anche trasparente, ridisegnerebbe tutto il nemico a ogni fotogramma.
