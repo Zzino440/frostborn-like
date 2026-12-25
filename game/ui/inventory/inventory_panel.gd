@@ -2,7 +2,7 @@ extends Control
 ## Schermata Zaino (bozza kit D del canvas UI, docs/ui.md): griglia 6×5 a sinistra con scheda dell'oggetto scelto,
 ## slot d'equipaggiamento attorno al posto del personaggio 3D. Arma: uno slot unico, anche per armi in due parti
 ## come spada e scudo (docs/gameplay.md → "Slot arma unico"). Vestiti: Testa, Torso, Mani, Gambe, Piedi, uno per slot;
-## Schiena non è ancora attiva. Sotto il personaggio la Forza e le statistiche dell'equipaggiamento (pillole). Di armi e vestiti la
+## sulla Schiena si vede lo zaino in uso (non si toglie). Gli slot vuoti hanno la sagoma di cosa ci va. Sotto il personaggio la Forza e le statistiche dell'equipaggiamento (pillole). Di armi e vestiti la
 ## scheda mostra i numeri col confronto (ItemFacts) e una riga sola di descrizione; la freccia sulla casella = più Forza di adesso.
 ## In base, accanto al titolo: «Deposita» (le risorse dello zaino nei bauli, Supplies.stash), «Magazzino» e, se qualcosa è
 ## consumato, «Ripara tutto» col suo costo (Mending); il pezzo scelto si ripara da solo col martello nella scheda.
@@ -11,6 +11,12 @@ signal storehouse_asked                 ## «Magazzino» toccato: lo apre l'HUD
 
 const EQUIP_LEFT := ["Testa", "Torso", "Mani", "Gambe"]
 const EQUIP_RIGHT := ["Piedi", "Schiena", "Arma"]
+## Di chi è la sagoma negli slot vuoti.
+const GHOSTS := {
+	"Testa": "wear/wear_helmet_hunter", "Torso": "wear/wear_coat_hunter", "Mani": "wear/wear_bracers_hunter",
+	"Gambe": "wear/wear_trousers_hunter", "Piedi": "wear/wear_boots_hunter", "Schiena": "bags/bag_backpack_base",
+	"Arma": "weapons/weapon_sword_steel",
+}
 const WEAR_SLOTS := {
 	"Testa": ItemData.Slot.HEAD, "Torso": ItemData.Slot.CHEST, "Mani": ItemData.Slot.HANDS,
 	"Gambe": ItemData.Slot.LEGS, "Piedi": ItemData.Slot.FEET,
@@ -40,6 +46,7 @@ var _slots: Array[ItemSlot] = []
 var _selected := 0
 var _equip_selected: ItemSlot             ## slot d'equipaggiamento scelto con un tocco (null = casella dello zaino)
 var _hand: ItemSlot
+var _back: ItemSlot                        ## lo zaino in uso: si guarda e basta
 var _wear: Dictionary[int, ItemSlot] = {}   ## ItemData.Slot → slot del pannello
 var _last_tap := 0
 var _equip_taps: Dictionary[ItemSlot, int] = {}   ## ultimo tocco su ogni slot d'equipaggiamento
@@ -100,6 +107,9 @@ func _ready() -> void:
 					var item := _item_at(from)
 					return item != null and item.can_wear() and item.slot == WEAR_SLOTS[part]
 				wear.item_dropped.connect(func(from: int): _equip(_item_at(from), from))
+			else:
+				_back = slot.get_child(1)
+				_back.pressed.connect(_on_equip_pressed.bind(_back))
 	for equip: ItemSlot in _take_off:
 		equip.drag_out = true
 		equip.drag_failed.connect(func(): _play(reject_sound))
@@ -186,7 +196,7 @@ func _on_equip_pressed(slot: ItemSlot) -> void:
 		return
 	var now := Time.get_ticks_msec()
 	_equip_selected = slot
-	if now - _equip_taps.get(slot, 0) < DOUBLE_TAP_MS:
+	if _take_off.has(slot) and now - _equip_taps.get(slot, 0) < DOUBLE_TAP_MS:
 		_take_off_selected()
 		now = 0
 	_equip_taps[slot] = now
@@ -358,6 +368,8 @@ func _unequip(slot: ItemSlot) -> int:
 
 ## Il pezzo scelto, se è consumato e si può riparare; null = niente da fare.
 func _worn_piece() -> Mending.Piece:
+	if _equip_selected == _back:
+		return null
 	var cell: Inventory.Slot = _player.inventory.slots[_selected]
 	var piece := Mending.Piece.new(cell.item, cell.wear, cell)
 	if _equip_selected:
@@ -426,6 +438,7 @@ func _refresh() -> void:
 	_add_slots()
 	_show_home()
 	_hand.show_item(_player.held, 1, _equip_selected == _hand, _player.held_condition())
+	_back.show_item(_bag_in_use(), 1, _equip_selected == _back)
 	for slot in _wear:
 		_wear[slot].show_item(_player.equipment.get_item(slot), 1, _equip_selected == _wear[slot], _player.equipment.condition(slot))
 	if _equip_selected and _equip_selected.item == null:   # tolto o cambiato altrove: torna la casella dello zaino
@@ -455,8 +468,8 @@ func _refresh() -> void:
 		_description.text = _mend_words(piece) if %MendOne.visible else "Dà la metà finché non si ripara, a casa."
 		_description.max_lines_visible = 2
 	if _equip_selected:
-		_action.disabled = false
-		_action.text = "Togli"
+		_action.disabled = not _take_off.has(_equip_selected)
+		_action.text = "In uso" if _action.disabled else "Togli"
 		%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 		_sync_preview()
 		return
@@ -467,6 +480,14 @@ func _refresh() -> void:
 			else "Dividi" if splits else "Mangia" if item and item.is_food else "Usa"
 	%Count.text = "%d / %d slot" % [slots.reduce(func(n: int, s: Inventory.Slot) -> int: return n + int(not s.is_empty()), 0), slots.size()]
 	_sync_preview()
+
+
+## Lo zaino che si porta: quello con tante caselle quante ce ne sono adesso (null = ancora la sacca di partenza).
+func _bag_in_use() -> ItemData:
+	for recipe in RecipeBook.all():
+		if recipe.result.bag_size == _slots.size():
+			return recipe.result
+	return null
 
 
 ## I comandi del magazzino: solo da casa; «Deposita» quando c'è almeno un baule.
@@ -574,13 +595,12 @@ func _on_visibility_changed() -> void:
 
 
 ## Caselle al lato più grande (SLOT_PX) con cui tutto il pannello sta nello schermo: uno zaino più grande aggiunge righe, e oltre
-## 25 caselle una colonna (con 7 righe sarebbero troppo piccole per il dito).
+## 25 caselle una o due colonne (`ItemSlot.bag_columns`; con 7 righe sarebbero troppo piccole per il dito).
 func _fit_slots() -> void:
 	if _slots.is_empty() or _selecting:   # in selezione le caselle restano com'erano: il testo andato a capo si misura solo dopo
 		return
-	var big := _slots.size() > 25
-	_grid.columns = 6 if big else 5
-	var side := 82 if big else SLOT_PX     # 6 colonne nella larghezza di 5
+	_grid.columns = ItemSlot.bag_columns(_slots.size(), size.x)
+	var side := 82 if _grid.columns > 5 else SLOT_PX     # 6 colonne nella larghezza di 5
 	var rows := ceili(_slots.size() / float(_grid.columns))
 	_size_slots(side)
 	var over: float = %Panel.get_combined_minimum_size().y - (size.y - %Panel.offset_top + %Panel.offset_bottom)
@@ -613,6 +633,7 @@ func _equip_slot(part: String) -> VBoxContainer:
 	box.add_child(label)
 	var slot := ItemSlot.new()
 	slot.custom_minimum_size = Vector2(88, 88)
+	slot.ghost = (load("res://data/items/%s.tres" % GHOSTS[part]) as ItemData).icon
 	slot.show_item(null, 0, false)
 	box.add_child(slot)
 	return box

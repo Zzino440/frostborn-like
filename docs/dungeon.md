@@ -70,7 +70,7 @@ Dopo il finale, dalla modale del tumulo del Senza Nome: «Scendi oltre la sala d
 
 ## Sulla mappa
 
-I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: «Sigilli 1/3» (verde quando bastano), «Porta aperta», «Chiuso». Un tumulo tenuto da un altro re dice chi deve cadere, per nome («Si apre quando cade Vemund il Cacciatore»: `Progress.why_closed`); il quarto dice solo «Nessun segno sulla porta». Caduto un re, la prima volta che si rivede la mappa la camera va sulle terre nuove, l'anello si accende e un avviso lo dice.
+I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: una targhetta accanto al medaglione, «1/3» col segno del sigillo (verde quando bastano), «aperta», o il lucchetto. Un tumulo tenuto da un altro re dice chi deve cadere, per nome («Si apre quando cade Vemund il Cacciatore»: `Progress.why_closed`); il quarto dice solo «Nessun segno sulla porta». Caduto un re, la prima volta che si rivede la mappa la camera va sulle terre nuove, l'anello si accende e un avviso lo dice.
 
 ## Come è fatto (per chi ci lavora)
 

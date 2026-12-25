@@ -53,6 +53,8 @@
 [ext_resource type="Script" path="res://game/ui/hud/work_ring.gd" id="work_ring"]
 [ext_resource type="PackedScene" path="res://game/ui/hud/homecoming.tscn" id="homecoming"]
 [ext_resource type="Script" path="res://game/ui/hud/hunt_clock.gd" id="hunt_clock"]
+[ext_resource type="Material" path="res://game/ui/hud/icon_rim.tres" id="icon_rim"]
+[ext_resource type="Material" path="res://game/ui/hud/icon_edge.tres" id="icon_edge"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -84,6 +86,7 @@ theme = ExtResource("2")
 
 [node name="Backpack" type="Button" parent="Root"]
 unique_name_in_owner = true
+material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -104,6 +107,7 @@ icon_alignment = 1
 
 [node name="Build" type="Button" parent="Root"]
 unique_name_in_owner = true
+material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -121,6 +125,7 @@ icon_alignment = 1
 
 [node name="Crafting" type="Button" parent="Root"]
 unique_name_in_owner = true
+material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -141,6 +146,7 @@ icon_alignment = 1
 
 [node name="Settings" type="Button" parent="Root"]
 unique_name_in_owner = true
+material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -206,6 +212,7 @@ horizontal_alignment = 1
 
 [node name="Attack" type="Button" parent="Root"]
 unique_name_in_owner = true
+material = ExtResource("icon_rim")
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -366,6 +373,7 @@ mouse_filter = 2
 
 [node name="Saga" type="Button" parent="Root/Play"]
 unique_name_in_owner = true
+material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -383,6 +391,7 @@ icon_alignment = 1
 
 [node name="Hero" type="Button" parent="Root/Play"]
 unique_name_in_owner = true
+material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -401,6 +410,7 @@ icon_alignment = 1
 [node name="Storehouse" type="Button" parent="Root/Play"]
 unique_name_in_owner = true
 visible = false
+material = ExtResource("icon_edge")
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0

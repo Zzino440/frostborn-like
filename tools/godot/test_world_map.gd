@@ -39,7 +39,7 @@ func _run() -> void:
 		var badge = map._badges[spot] if spot else null
 		_check(badge != null and spot.find_children("Door", "MeshInstance3D", true, false).size() == 1, "%s: sul plastico, con la sua porta" % id)
 	var hunter = _spot(map, "hunter")
-	_check(map._badges[hunter]._soon.text == "Sigilli 0/3", "segnalino: Sigilli 0/3")
+	_check(map._badges[hunter]._state.text == "0/3", "segnalino: 0/3 sigilli")
 	map._select(_spot(map, "nameless"))
 	_check(map.get_node("%TravelButton").disabled and "Nessun segno" in map.get_node("%SelInfo").text, "il quarto c'è da subito, senza nome e chiuso")
 	map._select(_spot(map, "smith"))

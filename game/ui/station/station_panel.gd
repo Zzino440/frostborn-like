@@ -420,7 +420,7 @@ func _add_bag_slots() -> void:
 		slot.item_dropped.connect(func(from: int): _drop_on_bag(Vector2.ZERO, from))
 		%BagGrid.add_child(slot)
 		_bag.append(slot)
-	# Come nel pannello Bottino: sei righe da 80 px stanno nello schermo, con uno zaino più grande una colonna in più.
-	%BagGrid.columns = 5 if count <= 30 else 6
+	# Come nel pannello Bottino, ma sei righe da 80 px stanno nello schermo: le colonne crescono da 31 caselle.
+	%BagGrid.columns = ItemSlot.bag_columns(count, get_viewport_rect().size.x, 30)
 	for slot in _bag:
-		slot.custom_minimum_size = Vector2.ONE * (80 if count <= 30 else 72)
+		slot.custom_minimum_size = Vector2.ONE * (72 if %BagGrid.columns == 6 else 80)

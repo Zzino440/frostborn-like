@@ -11,6 +11,7 @@ extends VBoxContainer
 ## caselle, così se ne vedono sempre tre avvisi e nessun oggetto si perde. Un pezzo raro da indossare, da impugnare o da
 ## appendere (ItemData.is_treasure) ha il nome del suo colore, un riflesso che passa, resta PRIZE_HOLD s e non lo caccia nessuno: trovato
 ## o creato, non ripreso da un baule di casa o dal proprio sacco (`mark_found`).
+## Con un pannello a tutto schermo aperto la colonna passa in basso a destra (`stand_aside`).
 ## La chiama chi sa cosa è successo (Crafting a creazione finita, Player.gathered), non ogni aggiunta allo zaino:
 ## anche togliersi un vestito aggiunge allo zaino.
 
@@ -25,6 +26,9 @@ const ROW := 6         ## caselle della fila; oltre, «+N»
 const SWEEP := 0.7     ## durata del riflesso
 const SHOW := 0.2
 const FADE := 0.35
+const TOP := 20.0      ## dal bordo in alto
+const HALF := 240.0    ## metà larghezza della colonna
+const ASIDE := Vector2(118, 112)   ## dagli angoli in basso a destra, con un pannello aperto: fuori dalla striscia «Chiudi», sopra i pulsanti
 
 
 class Toast extends PanelContainer:
@@ -49,6 +53,7 @@ static var _beam: GradientTexture2D        ## il riflesso, uno per tutti
 var _arriving: Dictionary[ItemData, int] = {}   ## presi in questo fotogramma
 var _found: Dictionary[ItemData, bool] = {}     ## di quelli, bottino e prodotti: non roba già sua
 var _waiting: Array[Toast] = []                 ## non ancora a schermo: i posti sono di avvisi da leggere
+var _aside := false
 
 
 func _init() -> void:
@@ -59,6 +64,25 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for toast in _waiting:
 			toast.free()
+
+
+## Con un pannello a tutto schermo gli avvisi stanno in basso a destra, sopra il suo pulsante principale: in alto coprirebbero il
+## titolo e le linguette. Lì la colonna cresce verso l'alto e l'ultimo arrivato è il più vicino al dito.
+func stand_aside(on: bool) -> void:
+	_aside = on
+	grow_horizontal = GROW_DIRECTION_BEGIN if on else GROW_DIRECTION_BOTH
+	grow_vertical = GROW_DIRECTION_BEGIN if on else GROW_DIRECTION_END
+	set_anchors_preset(PRESET_BOTTOM_RIGHT if on else PRESET_CENTER_TOP)
+	offset_right = -ASIDE.x if on else HALF
+	offset_left = offset_right - HALF * 2.0
+	offset_bottom = -ASIDE.y if on else TOP
+	offset_top = offset_bottom
+	for toast: Toast in get_children():
+		toast.size_flags_horizontal = _side()
+
+
+func _side() -> SizeFlags:
+	return SIZE_SHRINK_END if _aside else SIZE_SHRINK_CENTER
 
 
 ## Secondi per leggere `text` mentre si gioca: accorgersene, poi una quindicina di lettere al secondo.
@@ -195,6 +219,7 @@ func _put(toast: Toast) -> void:
 			return
 		remove_child(others[0])
 		others[0].queue_free()
+	toast.size_flags_horizontal = _side()
 	add_child(toast)
 	if toast.prize:
 		_shine(toast)
@@ -292,7 +317,6 @@ func _make(item: ItemData, caption: String, title := "") -> Toast:
 	toast.caption = caption
 	toast.theme_type_variation = &"Toast"
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toast.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	toast.custom_minimum_size.x = 200      # pila ordinata anche con nomi corti
 	toast.resized.connect(func(): toast.pivot_offset = toast.size / 2)
 	var row := _box(HBoxContainer.new(), 10)

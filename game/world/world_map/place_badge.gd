@@ -1,8 +1,9 @@
 class_name PlaceBadge
 extends Control
 ## Segnalino di un luogo sulla mappa del mondo (canvas «Mappa del mondo – segnalini, targhe e Torna»): medaglione con
-## l'icona del tipo di luogo e l'anello nel colore della difficoltà, targa col nome sotto, «Chiuso» per i luoghi che un
-## re tiene ancora (Progress.is_open) e «In arrivo» per quelli non ancora costruiti. Sta nella UI: world_map.gd lo mette ogni frame sopra il luogo, sempre della stessa misura.
+## l'icona del tipo di luogo e l'anello nel colore della difficoltà, targa col nome sotto. A sinistra del medaglione una targhetta
+## dice lo stato (`_state`): il lucchetto dove un re chiude ancora la terra (Progress.is_open), i sigilli di un tumulo, «In
+## arrivo» per i luoghi non ancora costruiti. Sotto la targa non sta niente: finiva sopra i luoghi vicini. Sta nella UI: world_map.gd lo mette ogni frame sopra il luogo, sempre della stessa misura.
 ## Dove è rimasto un sacco del PG (DeathSacks) c'è il suo tondino azzurro appeso al medaglione.
 ## Dove si trova quello che manca (Saga.places_to_mark) c'è un segno azzurro pieno dall'altra parte (`mark_wanted`).
 ## Dove si fanno le richieste dei corvi c'è il corvo con quante sono, a destra sopra la targa (`mark_ravens`).
@@ -12,6 +13,9 @@ const ICONS := [preload("res://assets/ui/map/map_house.svg"), preload("res://ass
 		preload("res://assets/ui/map/map_rock.svg"), preload("res://assets/third_party/game_icons/dungeon_gate.svg")]   ## per PlaceData.Kind
 const HELMET := preload("res://assets/ui/icons/ui_helmet_base_icon_v01.svg")
 const SACK := preload("res://data/map_icons/map_icon_sack.tres")
+const SEAL := preload("res://assets/ui/map/map_seal.svg")
+const LOCK := preload("res://assets/ui/icons/ui_lock_base_icon_v01.svg")
+const READY := Color("8fe0a0")
 const BRONZE := Color("c9ab74")
 const CREAM := Color("e9dfc6")
 const ICE := Color("8fd6f2")
@@ -24,7 +28,7 @@ var place: PlaceData
 var _medal := Panel.new()
 var _icon := TextureRect.new()
 var _plaque := Label.new()
-var _soon := Label.new()
+var _state: Label                    ## la scritta della targhetta dello stato, se c'è
 var _box := VBoxContainer.new()
 var _style := StyleBoxFlat.new()
 
@@ -65,20 +69,11 @@ func _init(data: PlaceData) -> void:
 	_box.add_child(_plaque)
 
 	var open := Progress.is_open(data)
-	var barrow := open and data.kind == PlaceData.Kind.BARROW
-	_soon.text = BarrowCard.state(data) if barrow else "Chiuso" if data.is_open() else "In arrivo"
-	_soon.uppercase = true
-	_soon.theme_type_variation = &"DimLabel"
-	_soon.add_theme_font_size_override(&"font_size", 19)
-	_soon.add_theme_color_override(&"font_color", Color("f1ede4"))
-	_soon.add_theme_color_override(&"font_outline_color", Color(0.03, 0.035, 0.045, 0.9))
-	_soon.add_theme_constant_override(&"outline_size", 6)
-	_soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_soon.mouse_filter = MOUSE_FILTER_IGNORE
-	_soon.visible = not open or barrow
-	if barrow and BarrowCard.ready_to_open(data):
-		_soon.add_theme_color_override(&"font_color", Color("8fe0a0"))
-	_plaque.add_child(_soon)   # appeso sotto la targa, fuori dalla colonna (che sovrappone targa e medaglione)
+	if open and data.kind == PlaceData.Kind.BARROW:
+		var words := BarrowCard.state(data).split(" ")   # «Sigilli 1/3», «Porta aperta»
+		_state = _chip(SEAL if "/" in words[1] else null, words[1], READY if BarrowCard.ready_to_open(data) else BRONZE, true)
+	elif not open:
+		_state = _chip(LOCK if data.is_open() else null, "" if data.is_open() else "in arrivo", BRONZE, true)
 	if not open:
 		_medal.modulate = Color(0.8, 0.8, 0.8)
 		_icon.modulate.a = 0.6
@@ -167,40 +162,50 @@ func mark_wanted() -> void:
 
 ## Il corvo e quante delle sue richieste si fanno qui.
 func mark_ravens(count: int) -> void:
+	_chip(Ravens.ICON, str(count), CREAM).get_parent().get_parent().name = "Ravens"
+
+
+## Targhetta appesa al fondo del medaglione, a destra o a sinistra: un'icona, una scritta corta, o tutte e due.
+func _chip(texture: Texture2D, text: String, color: Color, left := false) -> Label:
 	var mark := PanelContainer.new()
-	mark.name = "Ravens"
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.063, 0.082, 0.102, 0.95)
 	style.set_border_width_all(2)
-	style.border_color = CREAM
+	style.border_color = color
 	style.set_corner_radius_all(13)
 	style.content_margin_left = 6.0
-	style.content_margin_right = 8.0
+	style.content_margin_right = 8.0 if text else 6.0
 	mark.add_theme_stylebox_override(&"panel", style)
 	mark.mouse_filter = MOUSE_FILTER_IGNORE
-	mark.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
-	mark.grow_horizontal = GROW_DIRECTION_END
-	mark.offset_left = -10.0
+	mark.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT if left else PRESET_BOTTOM_RIGHT)
+	mark.grow_horizontal = GROW_DIRECTION_BEGIN if left else GROW_DIRECTION_END
+	mark.offset_left = 10.0 if left else -10.0
+	mark.offset_right = mark.offset_left
 	mark.offset_top = -36.0
 	mark.offset_bottom = -10.0
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 4)
 	row.mouse_filter = MOUSE_FILTER_IGNORE
-	var icon := TextureRect.new()
-	icon.texture = Ravens.ICON
-	icon.custom_minimum_size = Vector2(20, 20)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.mouse_filter = MOUSE_FILTER_IGNORE
-	row.add_child(icon)
+	if texture:
+		var icon := TextureRect.new()
+		icon.texture = texture
+		icon.custom_minimum_size = Vector2(20, 20)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = MOUSE_FILTER_IGNORE
+		row.add_child(icon)
 	var label := Label.new()
 	label.theme_type_variation = &"NameLabel"
 	label.add_theme_font_size_override(&"font_size", 19)
-	label.text = str(count)
+	label.text = text
+	label.visible = text != ""
 	label.mouse_filter = MOUSE_FILTER_IGNORE
+	if color == READY:
+		label.add_theme_color_override(&"font_color", READY)
 	row.add_child(label)
 	mark.add_child(row)
 	_medal.add_child(mark)
+	return label
 
 
 ## `here`: il PG è in questo luogo (elmo al posto dell'icona); `selected`: alone crema attorno al medaglione.
@@ -225,18 +230,15 @@ func light_up() -> void:
 	tween.tween_property(_medal, ^"scale", Vector2.ONE, 0.6)
 
 
-## Il punto in basso al centro del segnalino sta su `at` (pixel dello schermo), tenuto dentro lo schermo con la riga sotto la
-## targa e fuori dai riquadri `taken` (il titolo in alto, «Torna» in basso); un luogo ben fuori dallo schermo non si mostra.
+## Il punto in basso al centro del segnalino sta su `at` (pixel dello schermo), tenuto dentro lo schermo e fuori dai riquadri `taken` (il titolo in alto, «Torna» in basso); un luogo ben fuori dallo schermo non si mostra.
 func place_at(at: Vector2, taken: Array[Rect2] = []) -> void:
 	var screen := get_viewport_rect().size
 	visible = Rect2(Vector2.ZERO, screen).grow(EDGE).has_point(at)
 	if not visible:
 		return
 	var half := _box.size.x * 0.5
-	var tail := _soon.size.y if _soon.visible else 0.0   # la scritta appesa sotto la targa
-	position = Vector2(clampf(at.x, half + 8.0, screen.x - half - 8.0), clampf(at.y, _box.size.y + 8.0, screen.y - 8.0 - tail))
+	position = Vector2(clampf(at.x, half + 8.0, screen.x - half - 8.0), clampf(at.y, _box.size.y + 8.0, screen.y - 8.0))
 	for rect in taken:
-		if rect.grow(4.0).intersects(Rect2(position - Vector2(half, _box.size.y), _box.size + Vector2(0.0, tail))):
-			position.y = rect.end.y + 4.0 + _box.size.y if rect.position.y < screen.y * 0.5 else rect.position.y - 4.0 - tail
+		if rect.grow(4.0).intersects(Rect2(position - Vector2(half, _box.size.y), _box.size)):
+			position.y = rect.end.y + 4.0 + _box.size.y if rect.position.y < screen.y * 0.5 else rect.position.y - 4.0
 	_box.position = Vector2(-half, -_box.size.y)
-	_soon.position = Vector2((_plaque.size.x - _soon.size.x) * 0.5, _plaque.size.y)

@@ -2,8 +2,7 @@ extends Control
 ## Schermata Impostazioni (bozza ImpostazioniD kit D del canvas UI, docs/ui.md): colonne Audio e gioco, Grafica.
 ## Audio, ogni riga: nome, altoparlante (tocco = muto/acceso, il volume resta), slider a passi del 5 %, percentuale.
 ## Grafica: le scelte sono gruppi di pulsanti (uno acceso); la qualità senza pulsante acceso = «Personalizzata».
-## A tutto schermo su un velo leggero (docs/ui.md): si vede il gioco cambiare dietro. Misure da telefono: testi 20,
-## righe e pulsanti alti 64 (il tema resta com'è finché Zaino e Crafting non passano a tutto schermo).
+## A tutto schermo, fondo pieno come gli altri pannelli (docs/ui.md). Misure da telefono: testi 20, righe e pulsanti alti 64.
 
 const TEXT := 20
 const ROW := 64
@@ -50,6 +49,7 @@ func _ready() -> void:
 	%Close.pressed.connect(hide)
 	%Back.pressed.connect(hide)
 	%ToTitle.pressed.connect(_to_title)
+	%Version.text = "Versione %s" % ProjectSettings.get_setting("application/config/version")
 	%Reset.pressed.connect(func(): Settings.reset(); _refresh())
 	visibility_changed.connect(func(): if not visible: Settings.save())
 	for row in ROWS:

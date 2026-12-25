@@ -40,6 +40,11 @@ const BETTER_SIZE := 24.0
 const ICON_SPILL := Vector4(2, 4, 2, 0)   ## icona un po' più grande dello slot: sporge di 2 px ai lati e 4 in alto (sinistra, alto, destra, basso)
 const ICON_STATES := [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color", &"icon_focus_color", &"icon_disabled_color"]
 
+const GHOST := Color(0, 0, 0, 0.3)     ## la sagoma di cosa ci va, in uno slot d'equipaggiamento vuoto
+const GHOST_INSET := 0.12
+const RIM := preload("res://game/ui/hud/icon_rim.tres")   ## sull'HUD: un filo chiaro attorno all'icona, se no una lama scura si perde nel vetro
+const WIDE := 1400.0                   ## larghezza dello schermo (punti) da cui uno zaino grande sta su 7 colonne
+
 const BUMP_SCALE := 1.1                ## rimbalzo quando un oggetto arriva nello slot
 const BUMP_TIME := 0.12
 
@@ -51,6 +56,7 @@ const WORN := 0.25
 const WEAR_COLOR := Color("9cc27a")
 const WORN_COLOR := Color("e0705a")
 
+var ghost: Texture2D                   ## slot d'equipaggiamento vuoto: l'icona di cosa ci va, disegnata come sagoma scura
 var condition := 1.0                   ## quota di vita rimasta (1 = nuovo, o oggetto che non si consuma: niente filo)
 var _quantity: Label
 var _rarity: ColorRect
@@ -114,7 +120,19 @@ func _init() -> void:
 	add_child(_quantity)
 
 
+## Colonne della griglia dello zaino: 5 fino a `few` caselle; oltre 6, o 7 dove lo schermo è largo (meno righe, caselle più grandi).
+static func bag_columns(count: int, width: float, few := 25) -> int:
+	return 5 if count <= few else 7 if width >= WIDE else 6
+
+
+func _ready() -> void:
+	if on_hud:
+		material = RIM
+
+
 func _draw() -> void:
+	if ghost and not item:
+		draw_texture_rect(ghost, Rect2(Vector2.ZERO, size).grow(-size.x * GHOST_INSET), false, GHOST)
 	if icon:
 		draw_texture_rect(icon, Rect2(-ICON_SPILL.x, -ICON_SPILL.y, size.x + ICON_SPILL.x + ICON_SPILL.z, size.y + ICON_SPILL.y + ICON_SPILL.w), false)
 	if item and condition < 0.995:

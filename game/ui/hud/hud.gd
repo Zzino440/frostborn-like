@@ -271,6 +271,7 @@ func _update_freeze() -> void:
 	if _frozen:   # chiusura senza un'apertura prima (3D spento da altri, es. le prove): non c'è foto da nascondere
 		_frozen.visible = open
 	vp.disable_3d = open
+	%ItemToasts.stand_aside(open)
 	%Announcer.visible = not open   # un annuncio già fuori si leggerebbe sopra il pannello: aspetta e riprende da dov'era
 	%Announcer.process_mode = PROCESS_MODE_DISABLED if open else PROCESS_MODE_INHERIT
 

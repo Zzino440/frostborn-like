@@ -632,7 +632,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 40)
 layout_mode = 2
 size_flags_horizontal = 6
-size_flags_vertical = 0
+size_flags_vertical = 4
 theme_type_variation = &"PlaqueLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -640,7 +640,6 @@ uppercase = true
 
 [node name="CloseBox" type="MarginContainer" parent="UI/Root/Modal/Panel/Content/Header"]
 layout_mode = 2
-theme_override_constants/margin_top = 40
 theme_override_constants/margin_right = 4
 
 [node name="Close" type="Button" parent="UI/Root/Modal/Panel/Content/Header/CloseBox"]

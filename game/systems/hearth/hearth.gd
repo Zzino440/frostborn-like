@@ -194,7 +194,10 @@ func rest(player: Node) -> void:
 		return
 	player.stats.add_buff(RESTED, "Riposato", REST_ICON, rest_gives(), seconds)
 	if left < seconds * 0.5:
-		GameEvents.notice.emit(REST_ICON, "Riposato", "%s per %d minuti" % [", ".join(rest_lines()), rest_minutes()])
+		var gives := rest_lines()
+		if gives.size() > 2:   # l'elenco intero sta nel pannello del focolare: su una riga sola passerebbe lo schermo
+			gives = [gives[0], "altri %d vantaggi" % (gives.size() - 1)]
+		GameEvents.notice.emit(REST_ICON, "Riposato", "%s per %d minuti" % [" e ".join(gives), rest_minutes()])
 		GameEvents.happened.emit(&"rest", &"")
 
 

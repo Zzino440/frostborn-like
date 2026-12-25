@@ -37,7 +37,6 @@ texture = SubResource("veil")
 expand_mode = 1
 
 [node name="Panel" type="PanelContainer" parent="."]
-self_modulate = Color(1, 1, 1, 0.82)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -136,10 +135,11 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Version" type="Label" parent="Panel/Content/Footer"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"DimLabel"
-text = "Versione 0.1 (bozza)"
+text = "Versione"
 
 [node name="ToTitle" type="Button" parent="Panel/Content/Footer"]
 unique_name_in_owner = true

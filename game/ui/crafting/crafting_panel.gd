@@ -34,6 +34,7 @@ const INGREDIENT := Vector2(84, 84)
 const BRIGHT := Color("#ffffff")
 const PLAIN := Color("#c3cdd2")
 const DIM := Color("#8d999f")
+const NAME_SHADE := Color("#1b232a")
 const CLOSED := Color(0.72, 0.76, 0.8, 0.5)   ## tessera di una ricetta ancora chiusa
 const MISSING := Color("#e0705a")
 const MOST := 10                         ## pezzi di fila al massimo
@@ -49,6 +50,7 @@ var _shown: Array[RecipeData] = []       ## ricette visibili, sezione per sezion
 var _category := -1                      ## linguetta scelta (RecipeData.Category); -1 = tutte
 var _tabs: Dictionary[int, Button] = {}  ## categoria → linguetta
 var _player: Node
+static var _shade: GradientTexture2D     ## la sfumatura dietro i nomi, una per tutte le tessere
 var _tiles: Array[ItemSlot] = []
 var _names: Array[Label] = []
 var _badges: Array[Label] = []
@@ -281,6 +283,13 @@ func _tile(recipe: RecipeData) -> Control:
 	slot.mouse_filter = Control.MOUSE_FILTER_PASS   # il dito che trascina fa scorrere l'elenco
 	slot.pressed.connect(_select.bind(_shown.size()))
 	cell.add_child(slot)
+	var shade := TextureRect.new()   # dietro il nome: sopra un'icona piena di dettagli non si leggerebbe
+	shade.texture = _name_shade()
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
+	shade.anchor_top = 0.42
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_child(shade)
 	var label := Label.new()
 	label.text = recipe.result.display_name
 	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -315,6 +324,18 @@ func _tile(recipe: RecipeData) -> Control:
 	_badges.append(badge)
 	_locks.append(lock)
 	return cell
+
+
+static func _name_shade() -> Texture2D:
+	if not _shade:
+		_shade = GradientTexture2D.new()
+		_shade.gradient = Gradient.new()
+		_shade.gradient.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+		_shade.gradient.colors = PackedColorArray([Color(NAME_SHADE, 0.0), Color(NAME_SHADE, 0.62), Color(NAME_SHADE, 0.82)])
+		_shade.width = 4
+		_shade.height = 64
+		_shade.fill_to = Vector2(0, 1)
+	return _shade
 
 
 func _select(index: int) -> void:
