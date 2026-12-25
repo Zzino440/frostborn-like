@@ -19,9 +19,9 @@ La lezione: **sul telefono il terreno è il costo grosso, ed è il fragment shad
 
 ## 60 FPS (2026-12-26, telefono di prova, qualità Media, 3D a 1440 px)
 
-Richiesta dell'utente: 60 FPS stabili in ogni zona senza perdere qualità. **Raggiunti nella base e in cinque terre su sei; nel bosco cupo 59–60 al centro e 56–59 al campo dei predoni.** Nessun taglio a vista: ogni passo confrontato con foto dello stesso fotogramma sul PC, poi con foto dal telefono.
+Richiesta dell'utente: 60 FPS stabili in ogni zona senza perdere qualità. **Raggiunti, nei punti misurati, nella base e in cinque terre su sei (57–60 al centro della foresta morta); nel bosco cupo 59–60 al centro e 56–59 al campo dei predoni.** Tutto misurato **con i nemici fermi e il branco sospeso**: quanto tengono gli scontri non si sa. Nessun taglio a vista: ogni passo confrontato con foto dello stesso fotogramma sul PC; quelli prima di nebbia e felci anche con foto dal telefono.
 
-FPS al limite di 60, in ogni terra all'arrivo / al centro / al luogo unico (fra parentesi la GPU nel punto peggiore):
+FPS al limite di 60, PG fermo, cielo coperto, in ogni terra all'arrivo / al centro / al luogo unico (fra parentesi la GPU nel punto peggiore):
 
 | Zona | 0.11.0 | Dopo |
 |---|---|---|
@@ -34,7 +34,7 @@ FPS al limite di 60, in ogni terra all'arrivo / al centro / al luogo unico (fra 
 | Bosco cupo | 42 / 39 / 35 (25,6) | 59 / 55 / 50 (16,8) |
 
 - Il giro «dopo» è fatto prima di nebbia e felci (ultime due righe sotto) e col disegno di riferimento della sonda acceso, che costa 0,7–1,1 ms. Rimisurato dopo, come si gioca, solo il bosco cupo (fermo / in cammino): centro 59,3 / 59,8 (era 58,6 / 56,8), campo dei predoni 57,6 / 58,8 (era 56,6 / 57,3).
-- Come si gioca, nella base: 59–60 con coperto, tramonto, notte, pioggia, temporale, nevicata e bufera.
+- «Come si gioca» = vsync acceso, limite di 60, 8 secondi di camminata attorno al punto. Nella base 59–60 con coperto, tramonto, notte, pioggia, temporale, nevicata e bufera. Prima di nebbia e felci, e non rimisurati dopo: centro della foresta morta 57–60; bosco cupo di notte al campo 53–56, con la pioggia al centro 56–57. Nelle altre quattro terre solo da fermi.
 
 | Cosa | Guadagno misurato | Commit |
 |---|---|---|
@@ -52,7 +52,7 @@ Per tornare indietro su una cosa sola: `git revert <commit>`.
 **Provato e scartato** (non rifarlo senza un motivo nuovo): 3D in un viewport suo (quello che guadagna la resa lo perde l'interfaccia); finestra a risoluzione minore (la copia finale di Godot non sfuma, verrebbe a blocchi); terreno disegnato per primo o per ultimo, a pezzi più piccoli, senza anisotropia; soglia dei livelli di dettaglio più alta; riflessi del cielo tolti da piante e rocce; secondo passaggio di neve e fango sul PG. Personaggi a un livello di dettaglio più basso: −0,4 ms, ma si vede (grembiule dei draugr, cute fra i capelli).
 
 **Resta:**
-- **Mai misurati a 60**: scontri con tanti nemici, caccia del branco, tumuli e cripte.
+- **Mai misurati a 60**: scontri (nemici che si muovono), caccia del branco, tumuli e cripte, partite lunghe col telefono caldo.
 - **Bosco cupo**: le limature invisibili sono finite. L'unica leva è la risoluzione 3D: 0,55 invece di 0,60 vale −0,5 ± 0,3 ms al campo dei predoni, a vista quasi uguale. Decide l'utente (foto `campo_060`, `campo_055`, `campo_050`).
 - Limite FPS di base: oggi 30 (`Settings.get_fps_cap`); con questi numeri può diventare 60. Decide l'utente.
 - Prove, registri e foto: `../frostborn-like-builds/android/prove-60fps-20261226/` (fuori da git, `LEGGIMI.md` dentro).
