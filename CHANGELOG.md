@@ -2,6 +2,17 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.11.0 (2026-12-25, `develop`)
+
+Armi e armature che cambiano come si gioca; le armi a due mani approvate sul filmato, il resto da provare con F5 e sul telefono.
+- Martello di Ketill: prima arma epica di un re, solo dallo scrigno del Fabbro; il terzo colpo lascia braci a terra che bruciano i nemici.
+- Armi a due mani portate davanti al petto con tutte e due le mani: fermo, passi, capriola e raccolta loro; in spalla restano piccone e accetta.
+- Armature per tipo: quelle da guerriero danno più difesa e un passo più lento; a 3 e a 5 capi dello stesso tipo un bonus, fino a Muro di ferro e Passo di lupo. Lo Zaino mostra il tipo e quanti capi mancano.
+- Seax di ferro: seconda lama non comune, più corta e più svelta della spada, stessi danni al secondo.
+- Musica e ambiente continuano mentre si legge una pietra.
+- Corretto nell'APK: rocce di calcare che potevano mancare sul telefono; ora ogni export controlla che non manchino risorse.
+- Difetti noti: con l'armatura dello jarl il manico entra per un attimo nella gonna in alcuni gesti; nel secondo colpo la sinistra lascia il manico per 0,4 s.
+
 ## v0.10.0 (2026-12-25, `develop`)
 
 La lista dei difetti quasi per intero: 48 voci fra correzioni e miglioramenti; da provare con F5, ascoltare e misurare sul telefono.
