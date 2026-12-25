@@ -39,7 +39,6 @@ const REST_STRENGTH := 0.5
 @export var light: OmniLight3D
 @export var fire_sound: AudioStreamPlayer3D
 @export var swell_sound: AudioStreamPlayer3D
-@export var ready_sound: AudioStreamPlayer3D
 
 ## ≥ 0: è quello del pannello (HearthModel), mostra questo gradino e per il gioco non c'è: niente pulsante, riposo e suoni.
 var shown := -1:
@@ -103,7 +102,6 @@ func _on_used(_by: Node3D) -> void:
 func _on_raised(_level: int) -> void:
 	flare()
 	swell_sound.play()
-	ready_sound.play()
 
 
 ## La fiammata di quando sale.

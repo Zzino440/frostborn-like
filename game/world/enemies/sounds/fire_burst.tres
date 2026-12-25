@@ -1,8 +1,8 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/enemies/fire_burst_01.ogg" id="1"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/enemies/fire_burst_02.ogg" id="2"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/enemies/fire_burst_03.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/blows/fire_burst_01.ogg" id="1"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/blows/fire_burst_02.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/blows/fire_burst_03.ogg" id="3"]
 
 [resource]
 playback_mode = 0

@@ -1,7 +1,7 @@
-"""Suoni dei luoghi: passi del PG su neve, legno e pietra della cripta, ambienti delle quattro terre nuove, focolare.
+"""Suoni dei luoghi: passi del PG su neve, legno e pietra della cripta, ambienti delle quattro terre nuove.
 
-Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_places_sounds.py [steps|lands|hearth|beds]
-Uscita: assets/third_party/freesound/{footsteps,ambience,hearth}/, randomizer dei passi in game/player/ e le scene pronte
+Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_places_sounds.py [steps|lands|beds]
+Uscita: assets/third_party/freesound/{footsteps,ambience}/, randomizer dei passi in game/player/ e le scene pronte
 game/systems/audio/ambiences/ambience_<terra>.tscn (nodo `AmbientSound`, AmbiencePlayer): una mappa la istanzia e basta.
 Letti da registrazioni nuove per foresta morta e vette; quelli di bosco cupo e gola, e le raffiche del bosco cupo, si ricavano da
 pino e pietra (`beds`, dal 2026-12-24, senza sorgenti da scaricare). Le scene sono state ritoccate a mano dopo: `lands` le riscrive. Livelli
@@ -142,19 +142,6 @@ bird_repeat_chance = {again}
     (SCENES / f"ambience_{name}.tscn").write_text(text, encoding="utf-8")
 
 
-def hearth():
-    """Focolare: più caldo e lento del fuoco della fucina (meno soffio, più brace), 26 s in cerchio."""
-    fire = rec(444920, 1.0, 30.0, 0, af="highpass=f=60,bass=g=3:f=160,treble=g=-3:f=5000")
-    crack = rec(484338, 12.0, 30.0, -2, af="highpass=f=400,lowpass=f=7000")
-    rms = lambda x: x / np.sqrt(np.mean(x ** 2))
-    m = min(len(fire), len(crack), int(30 * SR))
-    x = rms(loop(rms(fire[:m]) + np.tanh(rms(crack[:m]) * 0.5) * 0.7, 4.0))
-    big = np.abs(x) > 3.2                    # uno schiocco solo, 22 dB sopra il resto, fa riconoscere il giro: piegato a 14
-    x[big] = np.sign(x[big]) * (3.2 + 1.8 * np.tanh((np.abs(x[big]) - 3.2) / 1.8))
-    save_loop(x, FS / "hearth/hearth_fire_loop.ogg", -25, "focolare che arde piano, brace e qualche schiocco", 4)
-    licence(FS / "hearth", "tools/audio/build_places_sounds.py")
-
-
 def beds():
     """Letti di bosco cupo e gola ricavati da quelli di pino e pietra, così ogni terra ha il suo vento."""
     amb = "third_party/freesound/ambience/"
@@ -173,6 +160,6 @@ def beds():
     save_loop(loop(room(x, "cripta", -9.0, False), 8.0), AMB / "amb_wind_gorge_loop.ogg", -25.2, "vento di pietra che risuona fra le pareti, ululi lontani", 3)
 
 
-for part in (steps, lands, hearth, beds):
+for part in (steps, lands, beds):
     if not ONLY or part.__name__ in ONLY:
         part()

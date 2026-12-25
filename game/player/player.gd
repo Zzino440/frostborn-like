@@ -62,15 +62,26 @@ const DODGE_EVERY := 1.2               ## secondi da una schivata alla prossima
 const DODGE_MEMORY := 0.25             ## secondi in cui una schivata chiesta troppo presto resta in attesa e parte appena può
 const DODGE_COUNTS := 0.65             ## secondi dalla partenza in cui un colpo che arriva dov'era prima vale come schivato: chi è svelto non ci perde
 const DODGE_SLOW := Vector2(0.14, 0.35)   ## schivato davvero: secondi veri di rallentatore, e quanto
-const SWING_VOLUME := -10.0            ## dB del fruscio dell'arma (ActionData.swing_sound): sotto il colpo che va a segno
+const SWING_VOLUME := -8.0             ## dB del fruscio dell'arma (ActionData.swing_sound): sotto il colpo che va a segno…
+const SWING_GOLD := 2.0                ## …e più forte nel terzo colpo e nelle mosse
+## Il colpo che entra (docs/combat.md → «Come suona un colpo»): per genere d'arma (_family), e sotto il corpo di chi lo prende.
+const IMPACTS := {
+	&"sword": preload("res://game/systems/combat/sounds/hit_sword.tres"), &"seax": preload("res://game/systems/combat/sounds/hit_seax.tres"),
+	&"spear": preload("res://game/systems/combat/sounds/hit_spear.tres"), &"axe": preload("res://game/systems/combat/sounds/hit_axe.tres"),
+	&"hammer": preload("res://game/systems/combat/sounds/hit_hammer.tres"),
+}
+const IMPACT_VOLUME := -1.5            ## dB
+const BODY_VOLUME := -8.5              ## dB (EnemyData.body_sound)
+const CRIT := preload("res://game/systems/combat/sounds/crit.tres")   ## sopra l'impatto: terzo colpo, mosse, colpi speciali, un nemico forte che cade
+const CRIT_DRY := preload("res://game/systems/combat/sounds/crit_dry.tres")   ## senza carne: il colpo pieno su alberi e rocce
 const DODGE_SOUND := preload("res://game/systems/combat/sounds/dodge.tres")
 const EAT: ActionData = preload("res://data/actions/action_eat.tres")   ## mano alla bocca: anche unguento e bende
 const EAT_SOUND := preload("res://assets/third_party/freesound/combat/eat_bite.ogg")
-const SALVE_SOUND := preload("res://game/ui/sounds/inv_cloth_place.tres")
+const DRINK_SOUND := preload("res://game/player/drink.tres")
+const SALVE_SOUND := preload("res://game/player/bandage.tres")
 const HEALING := Color("9cc27a")       ## faville mentre la cura arriva: verdi come il suo tratto sulla barra
 const EMBER := Color("ffb25e")         ## e calde col cibo
 const SOIL := Color(0.3, 0.24, 0.18, 0.9)   ## briciole di terra attaccate a quello che si strappa
-const HEAVY_SOUND := preload("res://game/systems/combat/sounds/heavy_hit.tres")
 const GOLD := Color(1.0, 0.76, 0.34)   ## le mosse: runa, polvere, anello di chi è stordito
 const MOVE_KEYS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
 const WALKING_PACE := 0.6              ## frazione del passo mentre grida o mangia: il gesto muove solo busto e braccia
@@ -210,6 +221,8 @@ var _slipped := false                  ## questa schivata ha già evitato un col
 var _to_full := {}                     ## famiglia di attrezzi → nodi intatti che mancano al prossimo colpo pieno
 var _blow_rng := RandomNumberGenerator.new()   ## suo: le prove dei nemici contano sulla sequenza globale
 var _striking: ItemData                ## l'arma del colpo che sta arrivando: chi cade adesso l'ha abbattuto lei, anche se si è appena rotta
+var _rang := false                     ## in questo colpo l'arma si è già sentita
+var _stopped := 0                      ## quanti, di quelli che ha preso, l'hanno fermato con lo scudo
 var _walking := false                  ## il gesto in corso si fa camminando (urlo, boccone)
 var _glide: Tween                      ## scivolata o passo in corso verso il punto del gesto
 var _trail := WeaponTrail.new()
@@ -314,7 +327,7 @@ func _on_enemy_killed(data: EnemyData, enemy: Node3D) -> void:
 	if data.rank == EnemyData.Rank.COMMON or dead:
 		return
 	Melee.hitstop(get_tree(), 0.45 if data.rank == EnemyData.Rank.BOSS else 0.28, 0.22)
-	sound_at(HEAVY_SOUND, enemy.global_position)
+	_play_at(CRIT, enemy.global_position, 0.0).pitch_scale = 0.8   # più grosso di quello che l'ha ucciso, e insieme
 	nudge_camera(enemy.global_position - global_position, 1.0)
 	Haptics.tap(1.0)
 
@@ -711,7 +724,7 @@ func _start_swing(from: float, weapon: ItemData) -> void:
 	var mine := _swing
 	await get_tree().create_timer(action.seconds(from, action.swing_at)).timeout
 	if mine == _swing and not dead:
-		_whoosh = _play_at(action.swing_sound, global_position + Vector3.UP - visual.global_basis.z * 0.6, SWING_VOLUME)
+		_whoosh = _play_at(action.swing_sound, global_position + Vector3.UP - visual.global_basis.z * 0.6, SWING_VOLUME + (SWING_GOLD if action.golden else 0.0))
 
 
 ## Mentre il colpo parte: si gira verso il bersaglio e gli va incontro fino a `stop_distance` dal suo bordo, al massimo `lunge`
@@ -804,17 +817,36 @@ func _melee_hit(weapon: ItemData) -> void:
 ## Il danno di `_blow` a chi prende, `only` = a quello solo. Restituisce quanti.
 func _strike(weapon: ItemData, ahead: Vector3, locked: Health, only: Node = null) -> int:
 	_striking = weapon
+	_rang = false
+	_stopped = 0
 	var hits := Melee.hit(self, ahead, runes.sweep(weapon.attack.shaped(_blow)), only, runes.weapon_factor() * (1.0 if _move else _blow.power),
 			_share.bind(locked.get_instance_id() if locked else 0), _blow.weight, locked, _blow.golden)
 	_striking = null
 	return hits
 
 
-## Quanto fa in più `_blow` a `foe`: le rune; una mossa anche il suo danno (così il numero è quello dei colpi speciali), e meno a
-## chi non è il bersaglio.
+## Il colpo entra in `foe`: si sente adesso. Restituisce quanto fa in più: le rune; una mossa anche il suo danno (così il numero è
+## quello dei colpi speciali), e meno a chi non è il bersaglio.
 func _share(foe: Health, locked: int) -> float:
+	_sound_blow(foe)
 	var out := runes.against(foe)
 	return out * _blow.power * (1.0 if foe.get_instance_id() == locked else _blow.crowd) if _move else out
+
+
+## L'arma si sente una volta a fendente, quanti che ne prenda; sotto, di che cosa è fatto ognuno. Se il colpo lo ferma uno scudo
+## suona solo quello (Enemy); manichini e vasi hanno il loro suono.
+func _sound_blow(foe: Health) -> void:
+	var enemy := foe.get_parent() as Enemy
+	if enemy == null:
+		return
+	if enemy.shielded():
+		_stopped += 1
+		return
+	var at := enemy.global_position + Vector3.UP
+	if not _rang:
+		_rang = true
+		sound_at(IMPACTS.get(_family(_striking)), at, IMPACT_VOLUME)
+	sound_at(enemy.data.body_sound, at, BODY_VOLUME)
 
 
 ## Il Giro: da adesso la lama gira in senso orario per `whirl` e prende ognuno quando gli arriva addosso, con un fermo immagine
@@ -863,8 +895,8 @@ func _landed(weapon: ItemData, hits: int, ahead: Vector3, foe: Health) -> void:
 		Melee.hitstop(get_tree(), WHIRL_STOP)
 	else:
 		Melee.hitstop(get_tree(), weapon.attack.hitstop * (1.8 if strong else (1.4 if _blow.golden else 1.0)))
-	if strong or _blow.golden or weight >= 0.8:
-		sound_at(HEAVY_SOUND, global_position + ahead, 0.0 if strong else -7.0)
+	if (strong or _blow.golden) and hits > _stopped:
+		sound_at(CRIT, global_position + ahead)
 	nudge_camera(ahead, maxf(weight * 0.7, 0.8 if strong else 0.0))
 	Haptics.tap(maxf(weight * 0.6, 0.7 if strong else 0.15))
 	if _blow.golden:
@@ -949,7 +981,7 @@ func _use_tool(node, tool: ItemData) -> void:
 	nudge_camera(node.global_position - global_position, 0.6 if full else 0.3)
 	Melee.hitstop(get_tree(), 0.06 if full else 0.03)
 	if full:
-		sound_at(HEAVY_SOUND, node.global_position)
+		sound_at(CRIT_DRY, node.global_position)
 		GameEvents.notice.emit(tool.icon, "Colpo pieno", "Giù in un colpo solo")
 
 
@@ -1053,6 +1085,7 @@ func _pick_up(node: ResourceNode) -> void:
 	model.set_outline_gap(1.0)
 	model.strike()
 	_play_at(pickup_body_sound, global_position + Vector3.UP, pickup_body_volume_db)
+	node.rustle(pickup.impact_time)
 	await get_tree().create_timer(pickup.impact_time).timeout
 	if is_instance_valid(node) and not dead:
 		var ground: Vector3 = node.global_position
@@ -1284,7 +1317,7 @@ func _consume(item: ItemData) -> void:
 		return
 	inventory.remove_item(item)
 	health.frost -= item.thaw
-	sound_at(EAT_SOUND if item.is_food else SALVE_SOUND, global_position + Vector3.UP, -4.0)
+	sound_at(DRINK_SOUND if item.is_drink else EAT_SOUND if item.is_food else SALVE_SOUND, global_position + Vector3.UP, -4.0)
 	if item.heal > 0.0:
 		health.mend(_healing(item.heal), item.heal_time)
 		Motes.over(self, HEALING if not item.is_food else EMBER, Vector3.UP * 0.8, Vector3(0.28, 0.6, 0.28), maxf(item.heal_time, 0.8))
@@ -1331,6 +1364,7 @@ func _play_at(stream: AudioStream, at: Vector3, volume_db: float, delay := 0.0) 
 		get_tree().create_timer(delay).timeout.connect(p.play)
 	else:
 		p.play()
+		p.notification(NOTIFICATION_INTERNAL_PHYSICS_PROCESS)   # parte adesso: da solo aspetterebbe il prossimo passo di fisica (33 ms a 30 FPS)
 	return p
 
 

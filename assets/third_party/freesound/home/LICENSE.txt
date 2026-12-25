@@ -1,0 +1,51 @@
+Suoni montati da tools/audio/build_home_sounds.py (2026-12-25). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Scelti a orecchio.
+
+drink_01.ogg: due sorsi pieni
+  "Potion - drink - swallow.wav" di ValentinPetiteau - https://freesound.org/s/574077/
+  "Gulp - Hard Swallow" di magnuswaker - https://freesound.org/s/531755/
+drink_02.ogg: due sorsi pieni
+  "Potion - drink - swallow.wav" di ValentinPetiteau - https://freesound.org/s/574077/
+  "Gulp - Hard Swallow" di magnuswaker - https://freesound.org/s/531755/
+meal_01.ogg: un morso e un sorso
+  assets/third_party/freesound/combat/eat_bite.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Gulp - Hard Swallow" di magnuswaker - https://freesound.org/s/531755/
+meal_02.ogg: un morso e un sorso
+  assets/third_party/freesound/combat/eat_bite.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Gulp - Hard Swallow" di magnuswaker - https://freesound.org/s/531755/
+pick_leaves_01.ogg: cespuglio frugato e strappo leggero
+  "The Rustle of a Bush" di Montacue - https://freesound.org/s/178615/
+  "Bush Cut.wav" di Kreastricon62 - https://freesound.org/s/327894/
+pick_leaves_02.ogg: cespuglio frugato e strappo leggero
+  "The Rustle of a Bush" di Montacue - https://freesound.org/s/178615/
+  "Bush Cut.wav" di Kreastricon62 - https://freesound.org/s/327894/
+pick_leaves_03.ogg: cespuglio frugato e strappo leggero
+  "The Rustle of a Bush" di Montacue - https://freesound.org/s/178615/
+  "Bush Cut.wav" di Kreastricon62 - https://freesound.org/s/327894/
+pick_mushroom_01.ogg: gambo che esce dalla terra
+  "Shovel in dirt" di RavenWolfProds - https://freesound.org/s/503672/
+  "Bush Cut.wav" di Kreastricon62 - https://freesound.org/s/327894/
+pick_mushroom_02.ogg: gambo che esce dalla terra
+  "Shovel in dirt" di RavenWolfProds - https://freesound.org/s/503672/
+  "Bush Cut.wav" di Kreastricon62 - https://freesound.org/s/327894/
+pick_mushroom_03.ogg: gambo che esce dalla terra
+  "Shovel in dirt" di RavenWolfProds - https://freesound.org/s/503672/
+  "Bush Cut.wav" di Kreastricon62 - https://freesound.org/s/327894/
+bandage_01.ogg: panno strappato e avvolto
+  "Cloth Rip Fast" di Rudmer_Rotteveel - https://freesound.org/s/591195/
+  "Wrapping cloth" di ChuckleNutsDev - https://freesound.org/s/718668/
+bandage_02.ogg: panno strappato e avvolto
+  "Cloth Rip Fast" di Rudmer_Rotteveel - https://freesound.org/s/591195/
+  "Wrapping cloth" di ChuckleNutsDev - https://freesound.org/s/718668/
+cauldron_boil_loop.ogg: acqua che bolle nel paiolo
+  "Boiling Pot of Water" di monsterthing - https://freesound.org/s/456382/
+cauldron_lid_01.ogg: il coperchio del paiolo
+  "Clsoing pot lid.wav" di akennedybrewer - https://freesound.org/s/389172/
+cauldron_lid_02.ogg: il coperchio del paiolo
+  "Clsoing pot lid.wav" di akennedybrewer - https://freesound.org/s/389172/
+whetstone_01.ogg: la lama passata sulla cote, due volte
+  "knife sharpen - slow 02.wav" di Anthousai - https://freesound.org/s/336588/
+  "knife sharpen - slow 01.wav" di Anthousai - https://freesound.org/s/336589/
+whetstone_02.ogg: la lama passata sulla cote, due volte
+  "knife sharpen - slow 02.wav" di Anthousai - https://freesound.org/s/336588/
+  "knife sharpen - slow 01.wav" di Anthousai - https://freesound.org/s/336589/

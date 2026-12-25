@@ -17,4 +17,5 @@ cost = Dictionary[ExtResource("5"), int]({
 ExtResource("7"): 1
 })
 unlock_tier = 4
+made_of = 3
 comfort = 1

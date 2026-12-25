@@ -18,6 +18,7 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/arrow_hit.tres" id="snd_bite_hit_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/archer_shot_slow.tres" id="snd_attack"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_flesh.tres" id="snd_body_flesh"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -73,5 +74,6 @@ alert_sound = ExtResource("snd_alert_a")
 attack_sound = ExtResource("snd_attack")
 bite_hit_sound = ExtResource("snd_bite_hit_a")
 hit_sound = ExtResource("r15")
+body_sound = ExtResource("snd_body_flesh")
 death_sound = ExtResource("r16")
 step_sound = ExtResource("snd_step_a")

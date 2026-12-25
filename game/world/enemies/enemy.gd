@@ -55,7 +55,6 @@ const MAP_CLOSED := preload("res://data/map_icons/map_icon_corpse.tres")
 const MAP_OPENED := preload("res://data/map_icons/map_icon_corpse_opened.tres")
 const STRONG_ON_MAP := 1.25            ## la sagoma dei forti sulla minimappa, più grande
 const ARROW := preload("res://game/systems/combat/projectile.gd")
-const BLOW := preload("res://game/systems/combat/sounds/heavy_hit.tres")   ## colpito senza lamento: solo il colpo
 const EDGE_PROBE := 0.5                ## quanto avanti prova la strada seguendo un bordo (m)
 const EDGE_RADIUS := 0.5               ## raggio con cui piega verso il bordo quando lo perde: gira gli spigoli (m)
 const EDGE_MAX := 20.0                 ## metri lungo un bordo, poi riparte dritto e al prossimo urto prova dall'altro lato
@@ -119,7 +118,6 @@ const FURROW_EVERY := 0.28               ## metri fra un pezzo e l'altro del sol
 const BIG_GIRTH := 0.6                   ## corpo più largo di così (m): orme da orso
 
 static var _striking: Dictionary[int, bool] = {}   ## chi sta colpendo il PG (id dell'istanza)
-static var _blow_from := 0                         ## tick da cui si può sentire un altro colpo senza voce
 
 var state := State.IDLE
 var home := Vector3.ZERO               ## punto di partenza (dal salvataggio: la chiave del nemico)
@@ -1288,12 +1286,10 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 		hurt_by_player = true
 		if _rival:
 			turn_on(null)
-	var stopped := data.guard > 0.0 and health.damage_reduction > 0.0
-	if health.is_alive():
-		if stopped:
-			sound(data.guard_sound, self)
-		elif not _voice.cry(EnemyVoice.HURT, data.hit_sound, data.voice_pitch) and not DamageNumber.strong:   # da morto suona `death_sound` (_on_died)
-			_blow_only()                   # il colpo d'oro ha già il suo, dal PG
+	if shielded():
+		sound(data.guard_sound, self)
+	elif health.is_alive():                # il colpo lo suona chi lo dà (Player._sound_blow), da morto `death_sound` (_on_died)
+		_voice.cry(EnemyVoice.HURT, data.hit_sound, data.voice_pitch)
 	_spawn_hit_fx(from)
 	var toward := _flat(from - global_position)
 	HitSpark.spawn(get_parent(), global_position + toward.limit_length(0.4) + Vector3.UP * clampf(health.bar_height * 0.5, 0.5, 1.5), from,
@@ -1316,6 +1312,11 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 	# se no non si scappa.
 	if health.is_alive() and _player and (state in [State.IDLE, State.WANDER] or (state == State.RETURN and _in_territory(REAGGRO_MARGIN))):
 		_set_state(State.CHASE)
+
+
+## Un colpo che arriva adesso lo ferma lo scudo.
+func shielded() -> bool:
+	return data.guard > 0.0 and health.damage_reduction > 0.0
 
 
 ## Non ti ha ancora visto: fermo o che vaga (runa Dagaz: il primo colpo).
@@ -1390,7 +1391,7 @@ func _spawn_hit_fx(from: Vector3) -> void:
 
 ## Player usa e getta nel genitore, come il manichino: il suono finisce anche se il nemico sparisce.
 ## `at` = nodo dove suona (il nemico, o il PG per la carne del morso). La sua voce passa da EnemyVoice.
-func sound(stream: AudioStream, at: Node3D, pitch := 1.0, volume_db := 0.0) -> AudioStreamPlayer3D:
+func sound(stream: AudioStream, at: Node3D, pitch := 1.0, volume_db := 0.0, wait := 0.0) -> AudioStreamPlayer3D:
 	if stream == null or at == null:
 		return null
 	var p := AudioStreamPlayer3D.new()
@@ -1402,15 +1403,15 @@ func sound(stream: AudioStream, at: Node3D, pitch := 1.0, volume_db := 0.0) -> A
 	p.finished.connect(p.queue_free)
 	get_parent().add_child(p)
 	p.global_position = at.global_position + Vector3.UP * 0.6
-	p.play()
+	var now := p.notification.bind(NOTIFICATION_INTERNAL_PHYSICS_PROCESS)   # parte adesso, non al prossimo passo di fisica (Player._play_at)
+	if wait > 0.0:
+		var timer := get_tree().create_timer(wait, false)
+		timer.timeout.connect(p.play)
+		timer.timeout.connect(now)
+	else:
+		p.play()
+		now.call()
 	return p
-
-
-## Preso ma senza voce: il colpo che entra, più leggero di quello d'oro. Uno solo per fendente, quanti che ne prenda.
-func _blow_only() -> void:
-	if Engine.get_physics_frames() >= _blow_from:
-		_blow_from = Engine.get_physics_frames() + 4
-		sound(BLOW, self, 1.22, -9.0)
 
 
 func _on_died() -> void:

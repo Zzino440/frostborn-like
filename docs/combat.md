@@ -180,11 +180,34 @@ Tutte in `game/systems/combat/battle_runes.gd` (figlio del PG): il colpo dato ch
 - Le scosse e la vibrazione tacciono se il giocatore le spegne (`Settings.camera_shake`, `Settings.vibration`).
 - **Attrezzi** (2026-12-22, da provare sul telefono): vibrazione leggera a ogni colpo (0,2), appena sentita prendendo da terra (0,08), forte all'ultimo colpo di un albero o di una roccia (0,6) con una spinta leggera della camera e un fermo immagine di 0,03 s. Il permesso Android lo accende `tools/godot/export_android.sh`.
 
+## Come suona un colpo
+
+(2026-12-25: suoni scelti a orecchio dall'utente uno per uno; da provare con F5. Non li ha ancora sentiti: impatti del seax, strati del corpo, artigli, gelo e dardi dei nemici.)
+
+Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo. Ora sono strati, ognuno da chi lo conosce, tutti nello stesso istante:
+
+| Strato | Da dove | Quando | dB |
+|---|---|---|---|
+| Fruscio | `ActionData.swing_sound` | sempre, anche a vuoto | -8, +2 nel terzo colpo e nelle mosse |
+| Arma | `Player.IMPACTS`, uno per genere (`hit_sword`, `hit_seax`, `hit_spear`, `hit_axe`, `hit_hammer`) | una volta a fendente, quanti che ne prenda | -1,5 |
+| Corpo | `EnemyData.body_sound`: carne, osso, ferro, ghiaccio | uno per nemico preso | -8,5 |
+| Schianto | `crit`, secco e pesante; su alberi e rocce `crit_dry` | terzo colpo, mosse, colpi speciali; più grave quando cade un nemico forte o un re | 0 |
+| Lamento | `EnemyVoice`, comincia 0,05 s dopo il colpo | ogni tanto ([gameplay.md](gameplay.md) → «Le voci dei nemici») | -6 |
+
+- Fermato da uno scudo suona solo lo scudo (`Enemy.shielded`). Manichino e vasi hanno il loro suono, più lo schianto.
+- **I nemici**: lo sforzo parte con la mossa; se contiene il gesto che colpisce (lama, denti, artigli) la banca dice a che secondo cade (`metadata/lands`) e `EnemyMoves._call_out` lo fa partire in tempo, a ogni colpo di una serie. Chi viene preso sente `blow_fist`, `blow_blade`, `blow_claw`, `blow_ice`, `bolt` o la freccia; a terra `slam_heavy`, sulla pietra dei tumuli `slam_stone`. Una carica suona solo se prende.
+- **A tempo** (misurato registrando il gioco, un bus per strato): le armi si sentono 0–10 ms dopo che il colpo entra, i nemici entro 30; il fruscio ha il massimo 40–70 ms prima, nel Giro mentre la lama gira. Tre cose da non perdere:
+  - un `AudioStreamPlayer3D` parte solo al passo di fisica dopo `play()` (17 ms, 33 sul telefono a 30 FPS): chi suona un colpo lo fa partire subito con `notification(NOTIFICATION_INTERNAL_PHYSICS_PROCESS)`. Tutti o nessuno: uno strato in ritardo sembra un doppio colpo;
+  - un impatto è forte dal primo istante: `save(..., quiet=SHARP)` in `sound_kit.py` gli taglia la testa;
+  - il fermo immagine rallenta i timer ma non i suoni: un ritardo dopo il colpo sta nel file, non nel codice.
+- **Un genere d'arma nuovo** vuole la sua banca in `Player.IMPACTS`; **un gesto nuovo** `swing_sound` e `swing_at`; **un nemico nuovo** `body_sound`, e `lands` sullo sforzo se ha dentro il colpo. Poi `python tools/audio/check_sync.py` (`SYNC ok`: legge file e dati, senza Godot) e `run_tests.sh voices audio`.
+- Ricette e registrazioni CC0: `tools/audio/build_blow_sounds.py`, `assets/third_party/freesound/blows/LICENSE.txt`.
+
 ## Fruscio e scia dell'arma
 
-(2026-12-22, di Claude: suono da ascoltare e scia da approvare con F5.)
+(2026-12-22, di Claude: scia da approvare con F5.)
 
-- **Fruscio** (`ActionData.swing_sound`, `swing_at`): spada e lancia `blade_swing.tres`, ascia da guerra `heavy_swing.tres`, le stesse registrazioni dei nemici. `swing_at` è il secondo della clip in cui parte: il file ha il massimo a metà (~0,16 s la lama, ~0,31 s l'ascia), che cade ~0,04 s prima dell'impatto. A -10 dB (`Player.SWING_VOLUME`). Una schivata prima lo annulla. La regola resta: **il suono del colpo lo porta il bersaglio**; il fruscio è il movimento e si sente anche a vuoto.
+- **Fruscio** (`ActionData.swing_sound`, `swing_at`): spada, seax e lancia `swing_blade`, ascia e martello `swing_heavy`, nel terzo colpo la versione `_strong`, nel Giro `swing_whirl`. `swing_at` è il secondo della clip in cui parte, scelto perché il **massimo del file** (non l'inizio) cada ~0,04 s prima dell'impatto: fino al 2026-12-25 il terzo colpo di spada, seax e lancia usava quello dell'ascia e arrivava 0,1 s dopo. Una schivata prima lo annulla.
 - **Scia** (`game/systems/combat/weapon_trail.gd`): nastro fra impugnatura e punta del modello, da 0,15 s prima a 0,08 s dopo l'impatto, sfuma in 0,12 s. Acciaio chiaro con un po' del colore della rarità, d'oro col colpo speciale delle rune. La lancia (`ActionData.thrust`) lascia una striscia corta e dritta. Un disegno solo, senza luci né ombre; col fermo immagine si ferma; niente scia agli attrezzi.
 - La punta è l'estremo del modello più lontano dal `Grip` lungo il suo asse lungo: **un'arma nuova non chiede niente**, basta che il suo gesto abbia `impact_time`, `swing_sound` e `swing_at`.
 - **Anche i nemici** (2026-12-24, da provare con F5): la stessa scia, ambra rossiccia (azzurra per i colpi di gelo), mai bianca come quella del PG. La accende `game/world/enemies/blow_trail.gd` 0,15 s prima di ogni colpo guardando `blow_left`, come il lampo d'avviso: dietro l'arma se ne ha una in mano (`HandR`), se no tre graffi dietro la zampa o un soffio dietro il pugno che corre di più, tutti e due se picchia a due mani. Un nemico nuovo non chiede niente se ha le ossa `LeftHand`/`RightHand` o `frontToe.L`/`.R`. Niente scia a cariche e tiri; la freccia ha la sua coda (`WeaponTrail.tail`).

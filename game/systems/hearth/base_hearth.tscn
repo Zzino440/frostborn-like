@@ -7,7 +7,6 @@
 [ext_resource type="Shader" path="res://game/systems/crafting/forge_glow.gdshader" id="glow"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/hearth/hearth_fire_loop.ogg" id="fire_loop"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/progress/hearth_raise.ogg" id="bellows"]
-[ext_resource type="AudioStream" path="res://game/systems/crafting/forge_ready.tres" id="ready"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="marker"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_hearth.tres" id="map_icon"]
 [ext_resource type="Shader" path="res://game/systems/hearth/hearth_ground.gdshader" id="ground"]
@@ -95,7 +94,7 @@ scale_min = 0.8
 scale_max = 1.7
 color_ramp = SubResource("spark_ramp")
 
-[node name="BaseHearth" type="StaticBody3D" node_paths=PackedStringArray("logs", "embers", "fire", "core", "flame_root", "posts", "pot", "ground", "slab", "stones", "burst", "light", "fire_sound", "swell_sound", "ready_sound")]
+[node name="BaseHearth" type="StaticBody3D" node_paths=PackedStringArray("logs", "embers", "fire", "core", "flame_root", "posts", "pot", "ground", "slab", "stones", "burst", "light", "fire_sound", "swell_sound")]
 script = ExtResource("script")
 logs = NodePath("Model/Logs")
 embers = NodePath("Embers")
@@ -111,7 +110,6 @@ burst = NodePath("Burst")
 light = NodePath("Light")
 fire_sound = NodePath("FireSound")
 swell_sound = NodePath("SwellSound")
-ready_sound = NodePath("ReadySound")
 metadata/surface = &"stone"
 
 [node name="Model" parent="." instance=ExtResource("model")]
@@ -198,15 +196,6 @@ bus = &"SFX"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 stream = ExtResource("bellows")
 volume_db = -5.0
-unit_size = 8.0
-max_distance = 30.0
-bus = &"SFX"
-
-[node name="ReadySound" type="AudioStreamPlayer3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-stream = ExtResource("ready")
-volume_db = -9.0
-pitch_scale = 0.8
 unit_size = 8.0
 max_distance = 30.0
 bus = &"SFX"

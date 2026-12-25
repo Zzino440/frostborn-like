@@ -38,7 +38,8 @@ enum Rank { COMMON, ELITE, NAMED, BOSS }   ## comune, forte (anello suo), con un
 @export var alert_sound: AudioStream    ## ti avvista e parte (ringhio)
 @export var attack_sound: AudioStream   ## parte col morso, impatto a `windup`
 @export var bite_hit_sound: AudioStream ## sul PG, solo se il morso lo prende (carne)
-@export var hit_sound: AudioStream      ## colpito ma vivo
+@export var hit_sound: AudioStream      ## colpito ma vivo: solo la voce, il colpo lo suona chi lo dà
+@export var body_sound: AudioStream     ## di che cosa è fatto, sotto l'arma che lo colpisce (carne, osso, ferro, ghiaccio)
 @export var death_sound: AudioStream    ## morte, già montata a tempo con la caduta della clip
 @export var step_sound: AudioStream     ## zampe a terra, ai tempi `Enemy.run_step_times` / `walk_step_times`
 @export var idle_sound: AudioStream     ## ogni tanto da fermo, con la clip `Enemy.clip_idle_call` (ululato)

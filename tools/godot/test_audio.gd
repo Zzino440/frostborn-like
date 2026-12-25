@@ -1,17 +1,17 @@
 extends SceneTree
 ## Prova headless dei suoni (docs/ → «Suoni»): ogni audio nuovo si carica e ha una durata, i cicli girano, i randomizer hanno
-## tutte le varianti, nessun nemico è senza voce, il PG ha un passo per ogni materiale, gli ambienti pronti sono pieni e la
+## tutte le varianti, nessun nemico è senza voce e nessuna arma senza impatto, il PG ha un passo per ogni materiale, gli ambienti pronti sono pieni e la
 ## musica del re parte, si infuria e finisce da sola; il PG si lamenta, gli batte il cuore e muore a voce.
 ## timeout 120 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/test_audio.gd
 ## Esce con 0 se tutto passa (riga finale `AUDIO ok`), 1 altrimenti.
 
 const SOUNDS := "res://assets/third_party/freesound/"
-const FOLDERS := ["draugr", "bear", "raider", "king", "barrow", "galdr", "fight", "progress", "footsteps", "hearth", "ambience", "building"]
+const FOLDERS := ["draugr", "bear", "raider", "king", "barrow", "galdr", "fight", "progress", "footsteps", "hearth", "ambience", "building", "blows", "home", "story"]
 const MUSIC := ["barrow/music_barrow_a_v01", "king/music_king_a_v01_calm", "king/music_king_a_v01_rage", "title/music_title_a_v01"]
 ## Suonati così come sono da un AudioStreamPlayer: devono avere `loop` nell'import. I letti d'ambiente no, lo mette AmbiencePlayer.
-const LOOPS := ["fight/heartbeat", "hearth/hearth_fire_loop"]
+const LOOPS := ["fight/heartbeat", "hearth/hearth_fire_loop", "home/cauldron_boil_loop"]
 const LANDS := ["dark_wood", "rock_gorge", "dead_forest", "iron_peaks", "barrow"]
-const VOICES := ["alert_sound", "attack_sound", "bite_hit_sound", "hit_sound", "death_sound", "step_sound"]
+const VOICES := ["alert_sound", "attack_sound", "bite_hit_sound", "hit_sound", "body_sound", "death_sound", "step_sound"]
 const SURFACES: Array[StringName] = [&"grass", &"forest", &"gravel", &"rock", &"snow", &"wood", &"stone"]
 
 var _fails := 0
@@ -96,6 +96,10 @@ func _check_steps() -> void:
 	var steps: Footsteps = player.get_node("Footsteps")
 	for surface in SURFACES:
 		_expect(steps.sounds.get(surface) != null, "passi senza suono su %s" % surface)
+	for file in ResourceLoader.list_directory("res://data/items/weapons"):
+		var weapon: ItemData = load("res://data/items/weapons/" + file)
+		_expect(player.IMPACTS.get(player._family(weapon)) != null, "%s senza impatto (Player.IMPACTS)" % weapon.id)
+		_expect(weapon.action.links().all(func(blow: ActionData) -> bool: return blow.swing_sound != null), "%s: un colpo senza fruscio" % weapon.id)
 	player.free()
 
 

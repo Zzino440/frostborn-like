@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_windup_slow.tres" id="r5"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r6"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_windup_slow.tres" id="r7"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r8"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_alert.tres" id="r9"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_heavy.tres" id="r10"]
@@ -16,7 +15,6 @@
 [ext_resource type="Animation" path="res://assets/characters/human/poses/clip_shout.tres" id="r14"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_fire.tscn" id="r15"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/fire_burst.tres" id="r16"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_crack.tres" id="r17"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/war_horn.tres" id="r18"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/wolf_frost.tscn" id="r19"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_howl.tres" id="r20"]
@@ -26,6 +24,10 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/king/king_death.ogg" id="snd_death_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_idle.tres" id="snd_idle_a"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_iron.tres" id="snd_body_iron"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_windup.tres" id="snd_guard_windup"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_stone.tres" id="snd_slam_stone"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bolt.tres" id="snd_bolt"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -49,7 +51,7 @@ every = 1.05
 icy = true
 distance = Vector2(0.0, 2.3)
 weight = 1.6
-sound = ExtResource("r5")
+sound = ExtResource("snd_guard_windup")
 impact_sound = ExtResource("r6")
 
 [sub_resource type="Resource" id="m_side_step"]
@@ -64,7 +66,7 @@ speed = 9.0
 distance = Vector2(0.0, 3.2)
 recharge = 3.5
 on_threat = true
-sound = ExtResource("r7")
+sound = ExtResource("snd_step_a")
 
 [sub_resource type="Resource" id="m_cleave"]
 script = ExtResource("r4")
@@ -81,7 +83,7 @@ fx = ExtResource("r8")
 distance = Vector2(1.0, 7.0)
 recharge = 5.0
 sound = ExtResource("r9")
-impact_sound = ExtResource("r10")
+impact_sound = ExtResource("snd_slam_stone")
 
 [sub_resource type="Resource" id="m_dash"]
 script = ExtResource("r4")
@@ -160,7 +162,7 @@ distance = Vector2(1.5, 16.0)
 recharge = 9.0
 song = &"galdr_lightning"
 sound = ExtResource("r12")
-impact_sound = ExtResource("r17")
+impact_sound = ExtResource("snd_bolt")
 
 [sub_resource type="Resource" id="m_song_roots"]
 script = ExtResource("r4")
@@ -243,6 +245,7 @@ alert_sound = ExtResource("r12")
 attack_sound = ExtResource("r5")
 bite_hit_sound = ExtResource("r6")
 hit_sound = ExtResource("r23")
+body_sound = ExtResource("snd_body_iron")
 death_sound = ExtResource("snd_death_a")
 step_sound = ExtResource("snd_step_a")
 idle_sound = ExtResource("snd_idle_a")

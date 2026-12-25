@@ -11,8 +11,9 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_step.tres" id="snd_step"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup_slow.tres" id="snd_attack"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_fist.tres" id="snd_bite_hit"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_hurt.tres" id="snd_hit"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_idle.tres" id="snd_idle"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_hurt.tres" id="snd_draugr_hurt"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_iron.tres" id="snd_body_iron"]
 
 [sub_resource type="Resource" id="smash"]
 script = ExtResource("2")
@@ -45,7 +46,8 @@ ExtResource("cloth"): 2
 alert_sound = ExtResource("snd_alert")
 attack_sound = ExtResource("snd_attack")
 bite_hit_sound = ExtResource("snd_bite_hit")
-hit_sound = ExtResource("snd_hit")
+hit_sound = ExtResource("snd_draugr_hurt")
+body_sound = ExtResource("snd_body_iron")
 death_sound = ExtResource("snd_death")
 step_sound = ExtResource("snd_step")
 idle_sound = ExtResource("snd_idle")

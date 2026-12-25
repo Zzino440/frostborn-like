@@ -35,6 +35,7 @@ var whole := true                      ## nessuno l'ha ancora colpito (via di Fr
 
 var _sway: Tween
 var _heard_at := -1                    ## fotogramma dell'ultimo colpo sentito: più colpi in un gesto solo fanno un suono
+var _rustled := false                  ## chi lo coglie si è già sentito (`rustle`)
 var _spare := 0.0                      ## mezzi colpi avanzati da un attrezzo migliore del necessario
 var _model_basis: Basis
 
@@ -64,7 +65,7 @@ func hit(from := Vector3.ZERO) -> int:
 	_hit_fx(from)
 	var heard := _heard_at == Engine.get_process_frames()
 	_heard_at = Engine.get_process_frames()
-	if not heard:
+	if not heard and not _rustled:
 		_play(hit_sound)
 	SnowShed.shake(self, 0.3 if hits > 0 else 1.0)   # prima di `_fall`, che porta via il modello
 	if hits > 0:
@@ -90,6 +91,15 @@ func hit(from := Vector3.ZERO) -> int:
 		queue_free()
 		depleted.emit(s)
 	return drop_per_hit
+
+
+## La mano lo coglie fra `left` secondi: quello che si fruga prima di strappare si sente già (meta `lands` del suono: a che secondo
+## viene via).
+func rustle(left: float) -> void:
+	var lands: float = hit_sound.get_meta(&"lands", 0.0) if hit_sound else 0.0
+	if lands > 0.0:
+		_rustled = true
+		_play(hit_sound, 0.0, left - lands)
 
 
 ## Cosa dà un colpo: oggetto → quantità.
@@ -163,6 +173,7 @@ func _play(stream: AudioStream, volume_db := 0.0, delay := 0.0) -> void:
 		get_tree().create_timer(delay).timeout.connect(p.play)
 	else:
 		p.play()
+		p.notification(NOTIFICATION_INTERNAL_PHYSICS_PROCESS)   # subito, insieme agli altri suoni del colpo (Player._play_at)
 
 
 ## Oscillazione smorzata attorno alla base: si inclina lontano da chi colpisce e torna in ~0,45 s.

@@ -6,9 +6,7 @@
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
 [ext_resource type="Animation" path="res://assets/creatures/lord/creature_lord_base_smash_v01.tres" id="r5"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup_slow.tres" id="r6"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r7"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_shout.tres" id="r8"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_heavy.tres" id="r9"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r10"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_hurt.tres" id="r11"]
 [ext_resource type="Animation" path="res://assets/characters/human/poses/clip_shout.tres" id="r12"]
@@ -19,6 +17,10 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/king/king_death.ogg" id="snd_death_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_idle.tres" id="snd_idle_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_fist.tres" id="snd_blow_fist"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_iron.tres" id="snd_body_iron"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_windup.tres" id="snd_king_windup"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_stone.tres" id="snd_slam_stone"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -40,8 +42,8 @@ arc_deg = 110.0
 warning = 0.85
 distance = Vector2(0.0, 2.7)
 weight = 1.6
-sound = ExtResource("r6")
-impact_sound = ExtResource("r7")
+sound = ExtResource("snd_king_windup")
+impact_sound = ExtResource("snd_blow_fist")
 
 [sub_resource type="Resource" id="m_charge"]
 script = ExtResource("r4")
@@ -59,7 +61,7 @@ distance = Vector2(3.0, 9.0)
 recharge = 6.0
 last_phase = 1
 sound = ExtResource("r8")
-impact_sound = ExtResource("r9")
+impact_sound = ExtResource("snd_slam_stone")
 
 [sub_resource type="Resource" id="m_charges"]
 script = ExtResource("r4")
@@ -79,7 +81,7 @@ distance = Vector2(0.0, 9.0)
 recharge = 9.0
 phase = 2
 sound = ExtResource("r8")
-impact_sound = ExtResource("r9")
+impact_sound = ExtResource("snd_slam_stone")
 
 [sub_resource type="Resource" id="m_slam"]
 script = ExtResource("r4")
@@ -95,8 +97,8 @@ ahead = 1.0
 fx = ExtResource("r10")
 distance = Vector2(0.0, 4.0)
 recharge = 7.0
-sound = ExtResource("r11")
-impact_sound = ExtResource("r9")
+sound = ExtResource("snd_king_windup")
+impact_sound = ExtResource("snd_slam_stone")
 
 [sub_resource type="Resource" id="m_howl"]
 script = ExtResource("r4")
@@ -141,8 +143,9 @@ phase_sound = ExtResource("r8")
 voice_pitch = 0.92
 alert_sound = ExtResource("r8")
 attack_sound = ExtResource("r6")
-bite_hit_sound = ExtResource("r7")
+bite_hit_sound = ExtResource("snd_blow_fist")
 hit_sound = ExtResource("r11")
+body_sound = ExtResource("snd_body_iron")
 death_sound = ExtResource("snd_death_a")
 step_sound = ExtResource("snd_step_a")
 idle_sound = ExtResource("snd_idle_a")

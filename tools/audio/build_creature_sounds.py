@@ -5,7 +5,8 @@ Uscita: assets/third_party/freesound/{bear,raider,king}/ e randomizer in game/wo
 Orso: una voce sola (479380, bestia grossa registrata lunga) più respiro e ringhio veri; tutto pesante e senza fretta.
 Predoni: grida e sforzi di uomo senza parole, una voce per gli attacchi (719511) e una per il dolore (643670), -2 semitoni.
 Re: canto di gola (732443) e grugniti di uomo grosso (770124) abbassati, ferro, pietra; stanza di cripta già dentro.
-Impatti: orso 0,50 s, spada del predone 0,43 s, re 0,39 s (EnemyData.windup il 2026-12-22); caduta degli umani 0,16 e 0,46 s.
+Impatti: LANDS qui sotto; caduta degli umani 0,16 e 0,46 s.
+I lamenti sono solo voce, 0,05 s dopo il colpo: arma, carne e ferro li suona chi colpisce (build_blow_sounds.py, dal 2026-12-25).
 """
 import sys
 
@@ -14,6 +15,7 @@ from sound_kit import *
 RES = "game/world/enemies/sounds"
 ONLY = sys.argv[1:]
 BEAST = 479380
+LANDS = {"bear_attack": 0.50, "bear_attack_slow": 0.98, "raider_effort": 0.43, "raider_effort_slow": 0.76, "king_windup": 0.85, "king_windup_slow": 1.35}   # secondi all'impatto
 names: dict[str, list[str]] = {}
 
 
@@ -59,7 +61,7 @@ def bear():
         out("bear", "bear_alert", i + 1, room(place(p, 2.4)), -16.5, "ruggito che si apre: ti ha visto")
     for i in range(3):
         v = [beast(9.3, 0.8, 1, 0.01, 0.35), fade(rec(771873, 0.0, 0.75, 1), 0.005, 0.35), beast(35.2, 0.85, 2, 0.01, 0.35)][i]
-        out("bear", "bear_hurt", i + 1, room(place([(level(v, -20), 0.02, 0), (level(thud(i, -3), -20), 0, -2)], 1.0)), -17, "tonfo nella pelliccia e ringhio corto")
+        out("bear", "bear_hurt", i + 1, room(place([(level(v, -20), 0.05, 0)], 1.0)), -20, "ringhio corto, solo voce", lead=None)
     for i in range(2):
         v = [beast(27.4, 3.2, -1, 0.02, 1.8), beast(36.8, 2.9, -3, 0.02, 1.6)][i]
         v = curve(v, [(0, 0), (0.55, 0), (0.75, -7), (2.9, -14)])
@@ -94,8 +96,7 @@ def raider():
         out("raider", "raider_effort_slow", i + 1, room(place(p, 1.3)), -18, "fiato preso, sforzo e arma pesante nell'aria, impatto a 0,76 s", lead=None)
     for i, (a, d) in enumerate(((10.45, 0.44), (12.94, 0.36), (15.24, 0.42))):
         v = fade(rec(643670, a, d, -2), 0.005, 0.12)
-        out("raider", "raider_hurt", i + 1, room(place([(level(v, -20), 0.03, 0), (level(thud(i, 1), -20), 0, -3), (level(plate((4, 7, 2)[i], 2), -20), 0.0, -11)], 0.75)), -17,
-            "colpo su cuoio e maglia, gemito corto")
+        out("raider", "raider_hurt", i + 1, room(place([(level(v, -20), 0.05, 0)], 0.75)), -20, "gemito corto, solo voce", lead=None)
     for i, (a, d) in enumerate(((9.10, 0.62), (3.15, 0.62), (0.08, 0.56))):
         v = fade(rec(643670, a, d, -4), 0.005, 0.25)
         breath = fade(rec(850702, (1.35, 5.35, 9.25)[i], 1.1, -2), 0.15, 0.7)
@@ -125,21 +126,20 @@ def king():
         out("king", "king_shout", i + 1, room(place(p, 2.5), "cripta", -12), -14.5, "urlo del re: ruggito e canto di gola insieme", tail=36)
     for i, (a, d) in enumerate(((2.02, 0.36), (3.04, 0.42), (5.99, 0.42))):
         v = fade(rec(770124, a, d, -4), 0.004, 0.15)
-        p = [(level(v, -20), 0.03, 0), (level(fade(rec(445995, 0.4, 0.5, -3), 0.02, 0.25), -20), 0.05, -6), (level(plate((2, 4, 7)[i], -3), -20), 0.0, -2), (level(thud(i, -4), -20), 0, -3)]
-        out("king", "king_hurt", i + 1, room(place(p, 1.0), "pietra", -14), -16.5, "colpo sul ferro, grugnito di uomo enorme")
+        p = [(level(v, -20), 0.05, 0), (level(fade(rec(445995, 0.4, 0.5, -3), 0.02, 0.25), -20), 0.07, -6)]
+        out("king", "king_hurt", i + 1, room(place(p, 1.0), "pietra", -14), -20, "grugnito di uomo enorme, solo voce", lead=None)
     v = curve(fade(rec(487513, 0.05, 2.3, -7), 0.02, 1.2), [(0, 0), (1.0, 0), (1.25, -10), (3.2, -16)])
     p = [(level(v, -20), 0.0, 0), (level(curve(chant(7.0, 4.0, -5, 0.05, 2.4), [(0, -4), (1.05, 0), (1.25, -10), (4.5, -18)]), -20), 0.05, -2),
          (level(thud(0, -5), -20), 0.62, 0), (level(plate(4, -5), -20), 0.62, -4), (level(body(0, -4), -20), 1.25, 9), (level(plate(6, -5), -20), 1.27, 6),
          (level(fade(rec(703247, 0.02, 3.2, -4), 0.005, 1.8), -20), 1.27, 1), (level(drum(-5), -20), 1.25, 6), (level(sub(1.4), -20), 1.25, 2),
          (level(fade(rec(445995, 0.0, 1.4, -8), 0.3, 1.0), -20), 2.1, -7)]
     out("king", "king_death", 0, room(place(p, 4.6), "cripta", -11), -15.5, "urlo che cede, ginocchio a 0,62 s, crollo di ferro e pietre a 1,25 s, rantolo", tail=32)
-    for name, at in (("king_windup", 0.39), ("king_windup_slow", 1.35)):
+    for name, at in (("king_windup", 0.85), ("king_windup_slow", 1.35)):
         for i in range(2):
             v = [rec(770124, 3.96, 0.42, -4), rec(445983, 0.05, 0.75, -5)][i]
             p = [(level(curve(fade(v, 0.05, 0.2), [(0, -6), (0.3, 0), (0.7, -6)]), -20), at - 0.34, 0), (level(whoosh(i + 2, -7), -20), at - 0.22, 0),
                  (level(plate((0, 5)[i], -4), -20), 0.05, -9)]
-            if at > 1:
-                p.append((level(curve(chant((3.0, 8.0)[i], 1.2, -3, 0.3, 0.3), [(0, -14), (1.2, 0)]), -20), 0.0, -4))
+            p.append((level(curve(chant((3.0, 8.0)[i], at - 0.15, -3, 0.3, 0.3), [(0, -14), (at - 0.15, 0)]), -20), 0.0, -4))
             out("king", name, i + 1, room(place(p, at + 0.8), "pietra", -14), -16.5, f"carica del colpo del re, impatto a {at:.2f} s".replace(".", ","), lead=None)
 
 
@@ -151,4 +151,4 @@ for who, make in (("bear", bear), ("raider", raider), ("king", king)):
     licence(FS / who, "tools/audio/build_creature_sounds.py")
     for g, files in names.items():
         if len(files) > 1:
-            bank(f"{RES}/{g}.tres", files, 1.08 if "step" in g else 1.05, 1.5)
+            bank(f"{RES}/{g}.tres", files, 1.08 if "step" in g else 1.05, 1.5, LANDS.get(g, 0.0))

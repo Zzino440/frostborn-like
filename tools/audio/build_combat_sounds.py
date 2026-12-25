@@ -51,16 +51,11 @@ for name, at in (("archer_shot", 0.43), ("archer_shot_slow", 0.85)):
         p = [(L(leather((0.2, 2.6)[i], at - 0.02, 0)), 0.02, -6), (L(fade(rec(536187, (0.95, 1.95)[i], min(0.6, at - 0.05), 0), 0.05, 0.08)), 0.02, -10)]
         out(name, i + 1, room(place(p + [(x, t + at, g + 2) for x, t, g in shot(i)], at + 0.7), "bosco", -16), -19, f"arco che si tende, scocca a {at:.2f} s".replace(".", ","), lead=None)
 
-for i in range(4):
-    p = [(L(flesh(i, -3)), 0.0, 0), (L(thud(i, -2)), 0.0, 1), (L(boom((-3, -5, -4, -6)[i])), 0.0, 0), (L(ground((8, 32, 27, 6)[i], -2)), 0.02, -9)]
-    out("heavy_hit", i + 1, room(place(p, 0.8), "bosco", -15), -15.5, "colpo pesante che entra: carne, tonfo, un colpo di tamburo sotto", end=0.42)
 for i in range(3):
-    out("blow_fist", i + 1, room(place([(L(thud(i, 2)), 0.0, 0), (L(flesh(i + 4, -1)), 0.0, -4), (L(jacket(i, 2)), 0.0, -10)], 0.45), "bosco", -16), -18, "pugno sul PG: cuoio e corpo")
+    out("blow_fist", i + 1, room(place([(L(thud(i, 2)), 0.0, 0), (L(flesh(i + 4, -1)), 0.0, -4), (L(jacket(i, 2)), 0.0, -10)], 0.45), "bosco", -16), -18, "pugno sul PG: cuoio e corpo", quiet=SHARP)
     out("blow_blade", i + 1, room(place([(L(flesh((3, 5, 7)[i], -1)), 0.0, 0), (L(fade(rec(395373, (0.19, 1.45, 0.19)[i], 0.32, (-3, -2, -5)[i], af="lowpass=f=6000"), 0.01, 0.15)), 0.0, -6), (L(thud(i, 1)), 0.0, -3)], 0.5), "bosco", -16), -17.5,
-        "lama sul PG: cuoio tagliato e corpo")
+        "lama sul PG: cuoio tagliato e corpo", quiet=SHARP)
     out("shield_block", i + 1, room(place([(L(wood(i)), 0.0, 0), (L(ring(i)), 0.0, -7), (L(thud(i, -1)), 0.0, -3)], 0.6), "bosco", -14), -16.5, "colpo fermato dallo scudo: legno, borchia, peso")
-p = [(L(fade(rec(395373, 0.19, 0.34, -1), 0.004, 0.15)), 0.0, 0), (L(flesh(1, -3)), 0.03, 0), (L(boom(-7)), 0.05, 3), (L(fade(rec(850702, 9.3, 0.8, -3), 0.05, 0.5)), 0.12, -10)]
-out("sneak_hit", 0, room(place(p, 1.2), "pietra", -12), -16, "colpo di sorpresa: lama, un battito cupo, poi il fiato che esce")
 
 for i, (a, d) in enumerate(((0.12, 0.38), (2.96, 0.34), (7.30, 0.38), (10.07, 0.50))):
     out("player_hurt", i + 1, room(place([(L(hurt(a, d)), 0.02, 0), (L(thud(i, 1)), 0.0, -6)], 0.65), "bosco", -17), -18, "il PG si fa male, senza parole")
@@ -76,7 +71,7 @@ x = warm(x, 4.0, 210, 1300)                  # un cuore sta sotto i 100 Hz: sul 
 save_loop(fade(x, 0.002, 0.03), OUT / "heartbeat.ogg", -24, "cuore a 80 battiti, otto battiti in cerchio", q=4)
 
 licence(OUT, "tools/audio/build_combat_sounds.py")
-for g in ("dodge", "arrow_shot", "heavy_hit", "shield_block", "player_hurt"):
+for g in ("dodge", "arrow_shot", "shield_block", "player_hurt"):
     bank(f"{RES}/{g}.tres", names[g], 1.06, 1.5)
 for g in ("arrow_hit", "blow_fist", "blow_blade", "archer_shot", "archer_shot_slow"):
     bank(f"{FOES}/{g}.tres", names[g], 1.05, 1.5)

@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_windup.tres" id="r5"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_hurt.tres" id="r6"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_ice.tscn" id="r7"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_burst.tres" id="r8"]
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="r9"]
@@ -13,11 +12,13 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="r11"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="r12"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_alert.tres" id="snd_alert_a"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="snd_bite_hit_a"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_hurt.tres" id="snd_hit_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_death.tres" id="snd_death_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_frost_idle.tres" id="snd_idle_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_ice.tres" id="snd_blow_ice"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_hurt.tres" id="snd_draugr_hurt"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_ice.tres" id="snd_body_ice"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_punches.tres" id="snd_draugr_punches"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -40,8 +41,8 @@ arc_deg = 90.0
 count = 2
 every = 1.47
 distance = Vector2(0.0, 1.5)
-sound = ExtResource("r5")
-impact_sound = ExtResource("r6")
+sound = ExtResource("snd_draugr_punches")
+impact_sound = ExtResource("snd_blow_ice")
 
 [sub_resource type="Resource" id="m_burst"]
 script = ExtResource("r4")
@@ -85,8 +86,9 @@ ExtResource("r12"): 0.4
 })
 alert_sound = ExtResource("snd_alert_a")
 attack_sound = ExtResource("r5")
-bite_hit_sound = ExtResource("snd_bite_hit_a")
-hit_sound = ExtResource("snd_hit_a")
+bite_hit_sound = ExtResource("snd_blow_ice")
+hit_sound = ExtResource("snd_draugr_hurt")
+body_sound = ExtResource("snd_body_ice")
 death_sound = ExtResource("snd_death_a")
 step_sound = ExtResource("snd_step_a")
 idle_sound = ExtResource("snd_idle_a")

@@ -128,6 +128,24 @@ def curve(x, points):
     return x * (g if x.ndim == 1 else g[:, None])
 
 
+def peak_time(x) -> float:
+    """Secondi del massimo dell'inviluppo (2,5 ms)."""
+    m = np.abs(x) if x.ndim == 1 else np.abs(x).max(1)
+    hop = 110
+    return int(np.argmax(m[:len(m) // hop * hop].reshape(-1, hop).max(1))) * hop / SR
+
+
+def hit(parts, total, at=0.02, end=0.12):
+    """Strati coi massimi insieme, `at` secondi dall'inizio: (suono, ritardo del suo massimo, dB). Quel che cade prima si taglia."""
+    out = []
+    for x, late, g in parts:
+        s = at + late - peak_time(x)
+        if s < 0:
+            x, s = fade(x[int(-s * SR):], 0.002, 0.0), 0.0
+        out.append((x, s, g))
+    return place(out, total, end)
+
+
 def place(parts, total, end=0.12):
     """Somma strati: (segnale, secondo d'inizio, dB). Tutti mono o tutti stereo. Quelli più lunghi del totale sfumano negli
     ultimi `end` secondi: 0,12 per i rumori, 1 o più per le note tenute, se no il corno si spegne di colpo."""
@@ -250,14 +268,18 @@ def trim_tail(x, below=46.0):
     return fade(x[:min(len(x), (last + 2) * hop)], 0.0, 0.06)
 
 
-def save(x, path: Path, lufs=-16.0, note="", q=6, lead=0.0, squeeze=False, top=0.84, tail=46.0, end=0.02, passes=1):
+SHARP = 16.0
+
+
+def save(x, path: Path, lufs=-16.0, note="", q=6, lead=0.0, squeeze=False, top=0.84, tail=46.0, end=0.02, passes=1, quiet=42.0):
     """OGG al livello chiesto. Toglie il silenzio in testa (tranne `lead` secondi) e in coda, registra le sorgenti per LICENSE.txt.
+    `quiet` = dB sotto il massimo entro cui la testa è ancora silenzio: 16 (SHARP) per gli impatti, che devono sentirsi subito.
     `end` = secondi di sfumo in fondo: allungarlo quando la coda è ancora viva lì dove il suono finisce (note, risonanze, polvere).
     `passes` = giri del limitatore: di più per i colpi col picco altissimo, che se no restano sotto il livello dei loro vicini."""
     if squeeze:
         x = fx(level(x, -22), SQUEEZE)
     if lead is not None:
-        x = x[max(0, onset(x, 42) - int((lead + 0.004) * SR)):]
+        x = x[max(0, onset(x, quiet) - int((lead + 0.004) * SR)):]
     if tail:
         x = trim_tail(x, tail)
     x = fade(x, 0.004, end)
@@ -317,22 +339,30 @@ def save_loop(x, path: Path, rms=-26.0, note="", q=4, top=0.7):
     return x
 
 
-def bank(path: str, files: list[str], pitch=1.05, volume=1.5):
-    """AudioStreamRandomizer (percorso da res://) con le varianti: niente ripetizioni, altezza e volume un filo diversi."""
+def bank(path: str, files: list[str], pitch=1.05, volume=1.5, lands=0.0):
+    """AudioStreamRandomizer (percorso da res://) con le varianti: niente ripetizioni, altezza e volume un filo diversi.
+    `lands` = secondo del suono in cui cade il colpo che annuncia (sforzo e arma nell'aria di un nemico): EnemyMoves lo fa partire in
+    tempo per quello vero. 0 = un grido, parte con la mossa."""
     out = ROOT / path
     out.parent.mkdir(parents=True, exist_ok=True)
     head_ = '[gd_resource type="AudioStreamRandomizer" format=3]\n\n'
     ext = "".join(f'[ext_resource type="AudioStream" path="res://{f}" id="{i}"]\n' for i, f in enumerate(files, 1))
     body = f"\n[resource]\nplayback_mode = 0\nrandom_pitch = {pitch}\nrandom_volume_offset_db = {volume}\nstreams_count = {len(files)}\n"
     body += "".join(f'stream_{i}/stream = ExtResource("{i + 1}")\n' for i in range(len(files)))
+    if lands:
+        body += f"metadata/lands = {lands}\n"
     out.write_text(head_ + ext + body)
 
 
-def licence(folder: Path, script: str, extra="", file="LICENSE.txt"):
-    """LICENSE.txt della cartella: per ogni gruppo di file che cosa è, da quali registrazioni e la licenza."""
+def licence(folder: Path, script: str, extra="", file="LICENSE.txt", heard=False):
+    """LICENSE.txt della cartella: per ogni gruppo di file che cosa è, da quali registrazioni e la licenza. `heard` = scelti a orecchio
+    dall'utente fra i candidati della pagina d'ascolto del 2026-12-25."""
     lines = [f"Suoni montati da {script} (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0",
              "(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti",
              "con le misure (forma d'onda, spettro, livello), non ancora a orecchio.", ""]
+    if heard:
+        lines = [f"Suoni montati da {script} (2026-12-25). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0",
+                 "(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Scelti a orecchio.", ""]
     if extra:
         lines += [extra, ""]
     blocks: dict[str, list[str]] = {}

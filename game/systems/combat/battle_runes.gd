@@ -33,7 +33,6 @@ const RIND_TIME := 10.0
 const SONG_LIFE := 8.0                 ## Fiato
 const STONE_LIFE := 0.25               ## Roccia: sotto questa quota di vita
 const RUNE_ICON := preload("res://assets/third_party/game_icons/rune_stone.svg")
-const SNEAK_SOUND := preload("res://assets/third_party/freesound/fight/sneak_hit.ogg")
 const FURY_ICON := preload("res://assets/third_party/game_icons/muscle_up.svg")
 const RIND_SOUND := preload("res://assets/third_party/freesound/fight/shield_block_01.ogg")
 const DEATH_SOUND := preload("res://assets/third_party/freesound/galdr/song_stoneskin.ogg")
@@ -101,7 +100,6 @@ func against(foe: Health) -> float:
 		out *= 1.2
 	if Progress.has(&"rune_dagaz") and enemy.has_method(&"unaware") and enemy.unaware():
 		out *= 3.0
-		_player.sound_at(SNEAK_SOUND, enemy.global_position, -2.0)
 	if WayMark.take(enemy):
 		out *= MARKED
 	strong = strong or out >= Melee.STRONG

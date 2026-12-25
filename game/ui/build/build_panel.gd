@@ -35,11 +35,18 @@ const CLOSE_ICON := preload("res://assets/ui/icons/ui_close_base_icon_v01.svg")
 const CHECK_ICON := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
 const MOVE_ICON := preload("res://assets/ui/icons/ui_move_base_icon_v01.svg")
 const ROTATE_ICON := preload("res://assets/ui/icons/ui_rotate_base_icon_v01.svg")
-const PLACE_SOUND := preload("res://game/ui/sounds/build_place.tres")
-const PLACE_STONE_SOUND := preload("res://game/ui/sounds/build_place_stone.tres")   ## BuildPieceData.stone
+const PLACE_SOUNDS := {   ## toccano terra col pezzo (PieceFx.FALL)
+	BuildPieceData.Made.WOOD: preload("res://game/ui/sounds/build_place.tres"),
+	BuildPieceData.Made.STONE: preload("res://game/ui/sounds/build_place_stone.tres"),
+	BuildPieceData.Made.IRON: preload("res://game/ui/sounds/build_place_iron.tres"),
+	BuildPieceData.Made.BANNER: preload("res://game/ui/sounds/build_place_banner.tres"),
+	BuildPieceData.Made.FUR: preload("res://game/ui/sounds/build_place_fur.tres"),
+	BuildPieceData.Made.EARTH: preload("res://game/ui/sounds/build_place_earth.tres"),
+}
 const REMOVE_SOUND := preload("res://game/ui/sounds/build_remove.tres")
 const UPGRADE_SOUND := preload("res://game/ui/sounds/build_upgrade.tres")
 const REJECT_SOUND := preload("res://game/ui/sounds/inv_reject.tres")
+const VOLUME := -8.0          ## dB dei suoni di posa, smantella e potenzia
 const GRID_SHADER := preload("res://game/systems/building/plot_grid.gdshader")
 const STRUCTURES_ICON := preload("res://assets/ui/icons/ui_build_structures_base_icon_v01.svg")
 const FURNITURE_ICON := preload("res://assets/ui/icons/ui_build_furniture_base_icon_v01.svg")
@@ -80,7 +87,6 @@ var _empty: Label
 var _make: Button
 var _ghost_mat := StandardMaterial3D.new()
 var _pick_mat := StandardMaterial3D.new()
-var _sound := AudioStreamPlayer.new()
 var _grid_mesh: MeshInstance3D           ## griglia a terra, solo col pannello aperto
 
 var _grid: GridContainer
@@ -104,8 +110,6 @@ func _ready() -> void:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_pick_mat.albedo_color = PICK_COLOR
-	_sound.bus = &"SFX"
-	add_child(_sound)
 	_build_ui()
 	visibility_changed.connect(_on_visibility_changed)
 	set_process(false)
@@ -787,7 +791,7 @@ func _on_confirm() -> void:
 	if _reason != "":
 		_play(REJECT_SOUND)
 		return
-	_play(PLACE_STONE_SOUND if _piece.stone else PLACE_SOUND)
+	_play(PLACE_SOUNDS[_piece.made_of], VOLUME)
 	Haptics.buzz(20)
 	if _moving != null:
 		var there: Variant = _spot
@@ -897,12 +901,12 @@ func _on_remove() -> void:
 	_highlight(_target, null)
 	for spot in _plot.removal(_target):
 		var old := _plot.node_at(spot)
-		PieceFx.crumble(_plot, _plot.footprint(spot), old.global_position.y, Ground.model_box(old).size.y, old.get_meta(&"piece").stone)
+		PieceFx.crumble(_plot, _plot.footprint(spot), old.global_position.y, Ground.model_box(old).size.y, old.get_meta(&"piece").made_of in [BuildPieceData.Made.STONE, BuildPieceData.Made.IRON])
 	_plot.remove(_target)
 	_target = null
 	for item in refund:
 		Supplies.give(item, refund[item], _player)
-	_play(REMOVE_SOUND)
+	_play(REMOVE_SOUND, VOLUME)
 	_refresh()
 
 
@@ -915,7 +919,7 @@ func _on_upgrade() -> void:
 	_set_target(null)
 	_improve(spot)
 	_set_target(spot)
-	_play(UPGRADE_SOUND)
+	_play(UPGRADE_SOUND, VOLUME)
 	Haptics.buzz(40)
 
 
@@ -933,14 +937,15 @@ func _on_upgrade_all() -> void:
 	var todo := _together
 	_set_target(null)
 	_working = true
-	for spot in todo:
-		_improve(spot)
-		_play(PLACE_SOUND)
+	for i in todo.size():
+		_improve(todo[i])
+		if i % 3 == 0:                     # tutti si accavallerebbero in un rombo
+			_play(PLACE_SOUNDS[BuildPieceData.Made.WOOD], VOLUME)
 		await get_tree().create_timer(WAVE).timeout
 		if not visible:
 			break
 	_working = false
-	_play(UPGRADE_SOUND)
+	_play(UPGRADE_SOUND, VOLUME)
 	Haptics.buzz(40)
 
 
@@ -953,9 +958,14 @@ func _improve(spot: Variant) -> void:
 	GameEvents.upgraded.emit(next)
 
 
-func _play(stream: AudioStream) -> void:
-	_sound.stream = stream
-	_sound.play()
+func _play(stream: AudioStream, volume_db := 0.0) -> void:
+	var sound := AudioStreamPlayer.new()
+	sound.stream = stream
+	sound.volume_db = volume_db
+	sound.bus = &"SFX"
+	sound.finished.connect(sound.queue_free)
+	add_child(sound)
+	sound.play()
 
 
 # --- Pulsanti sopra il pezzo ---------------------------------------------------------------------------------

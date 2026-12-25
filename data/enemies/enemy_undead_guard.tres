@@ -18,6 +18,7 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_death.tres" id="snd_death_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_idle.tres" id="snd_idle_a"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_iron.tres" id="snd_body_iron"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -89,6 +90,7 @@ alert_sound = ExtResource("snd_alert_a")
 attack_sound = ExtResource("r6")
 bite_hit_sound = ExtResource("r7")
 hit_sound = ExtResource("snd_hit_a")
+body_sound = ExtResource("snd_body_iron")
 death_sound = ExtResource("snd_death_a")
 step_sound = ExtResource("snd_step_a")
 idle_sound = ExtResource("snd_idle_a")

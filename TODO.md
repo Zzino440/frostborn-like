@@ -21,7 +21,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 **Serve l'utente**
 1. Giocare sul telefono: dungeon fluidi (`docs/optimization.md`), combattimento, orto e taglialegna, primi 20 minuti da partita nuova.
 2. Dire quando mergiare in `main`: mai senza il suo ok.
-3. Ascoltare i suoni nuovi (fruscio delle armi, voci dei nemici, costruzione, ritrovamento epico).
+3. Ascoltare con F5 i suoni rifatti il 2026-12-25 (colpi, costruzione, pietre, casa: `docs/combat.md` → «Come suona un colpo»), poi voci dei nemici e ritrovamento epico.
 4. Approvare a vista gli asset «da approvare» di `art/catalog.md` (torcia, fiamme, statua, pietra dei tumuli, orto, Bersi).
 
 **Da fare insieme**

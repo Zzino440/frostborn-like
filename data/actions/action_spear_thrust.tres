@@ -4,8 +4,8 @@
 [ext_resource type="Script" path="res://game/systems/combat/weapon_move_data.gd" id="move"]
 [ext_resource type="Resource" path="res://data/moves/move_leap.tres" id="leap"]
 [ext_resource type="Resource" path="res://data/moves/move_spin.tres" id="spin"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blade_swing.tres" id="blade_swing"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/heavy_swing.tres" id="heavy_swing"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/swing_blade.tres" id="swing_blade"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/swing_blade_strong.tres" id="swing_blade_strong"]
 [ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_polearm01.tres" id="spear_p01"]
 [ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_polearm02.tres" id="spear_p02"]
 [ext_resource type="Animation" path="res://assets/third_party/human_pack/strike_polearm03.tres" id="spear_p03"]
@@ -20,7 +20,7 @@ chain_at = 0.77
 fade_in = 0.12
 fade_out = 0.12
 weight = 0.25
-swing_sound = ExtResource("blade_swing")
+swing_sound = ExtResource("swing_blade")
 swing_at = 0.33
 power = 0.87
 
@@ -34,7 +34,7 @@ chain_at = 0.86
 fade_in = 0.12
 fade_out = 0.12
 weight = 0.6
-swing_sound = ExtResource("heavy_swing")
+swing_sound = ExtResource("swing_blade_strong")
 swing_at = 0.23
 power = 1.31
 arc_deg = 160.0
@@ -50,7 +50,7 @@ chain_at = 0.64
 fade_in = 0.12
 fade_out = 0.12
 weight = 0.25
-swing_sound = ExtResource("blade_swing")
+swing_sound = ExtResource("swing_blade")
 swing_at = 0.2
 power = 0.87
 thrust = true

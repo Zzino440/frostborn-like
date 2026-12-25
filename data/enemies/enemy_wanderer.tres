@@ -9,6 +9,7 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_death.tres" id="r13"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_alert.tres" id="snd_alert_a"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_flesh.tres" id="snd_body_flesh"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -43,7 +44,7 @@ speed = 8.0
 distance = Vector2(0, 3)
 recharge = 5.0
 on_threat = true
-sound = ExtResource("r6")
+sound = ExtResource("snd_step_a")
 
 [resource]
 script = ExtResource("r1")
@@ -64,5 +65,6 @@ alert_sound = ExtResource("snd_alert_a")
 attack_sound = ExtResource("r6")
 bite_hit_sound = ExtResource("r7")
 hit_sound = ExtResource("r12")
+body_sound = ExtResource("snd_body_flesh")
 death_sound = ExtResource("r13")
 step_sound = ExtResource("snd_step_a")

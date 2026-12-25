@@ -34,6 +34,7 @@ Dalla scena del progetto alle misure sul telefono vero, e dalla misura alla caus
 - Annota in `docs/optimization.md` misure (con data, renderer, vsync), decisioni e cosa resta da provare.
 
 ## Problemi noti
+- **Un suono o un modello c'è sul PC e manca sul telefono**: `export_android.sh` tiene in `assets/` solo i file citati col percorso intero; uno composto nel codice (`"…_0%d.ogg" % n`) non lo vede e lo scarta, e `check_apk.py` non se ne accorge. Successo ai tuoni (`lightning.gd`, corretto il 2026-12-25): nel codice i percorsi si scrivono interi, meglio con `preload`.
 - **Scatti «solo la prima volta» che spariscono da soli**: il telefono tiene la grafica già preparata in `files/shader_cache` e `files/vulkan`, quindi dalla seconda prova non si vedono più e una correzione sembra funzionare anche quando non serve. Per gli scatti misurare con `FRESCO=1 bash tools/godot/probe_android.sh vk scatti` (cancella solo quelle due cartelle, i salvataggi restano).
 - **Mai `get_image()` di un viewport nel gioco**: ferma la GPU per copiare nella CPU (36 ms a 2412×1080). Per tenere un fotogramma usare la copia GPU→GPU di `hud.gd` → `_snapshot`.
 - **Mappa del mondo**: `bash tools/godot/probe_android.sh vk world_map` scrive `world_map` nel file della sonda e misura il plastico invece della mappa di gioco. Scrivere il file con `adb shell "run-as <pacchetto> sh -c '… > files/perf_probe'"` tutto in una stringa: con gli argomenti separati la redirezione la fa la shell di adb, senza permessi (`can't create files/perf_probe`), e il gioco parte senza sonda.
