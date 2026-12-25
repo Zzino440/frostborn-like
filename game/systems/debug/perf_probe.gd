@@ -122,10 +122,9 @@ func _map_steps() -> Array:
 	var mat: Resource = terrain.material
 	var light: Shader = mat.shader_override
 	var flat := Shader.new()   # stesso vertex, fragment a colore fisso: dice quanto pesano i pixel del terreno
-	flat.code = light.code.replace("void fragment() {\n", "void fragment() {\n\tif (UV.x > -1e9) { ALBEDO = vec3(0.35, 0.4, 0.25); ROUGHNESS = 0.9; } else {\n").strip_edges() + "\n}\n"
+	flat.code = light.code.replace("void fragment() {\n", "void fragment() {\n\tif (UV.x > -1e9) { ALBEDO = vec3(0.35, 0.4, 0.25); ROUGHNESS = 0.9; EMISSION = ALBEDO * ambient_now; } else {\n").strip_edges() + "\n}\n"
 	var sun: DirectionalLight3D = map.find_children("*", "DirectionalLight3D", true, false)[0]
 	var env: Environment = map.find_children("*", "WorldEnvironment", true, false)[0].environment
-	var inst0: int = terrain.get(&"instancer_mode")
 	var q0 := Settings.get_quality()
 	var vpn := get_viewport()
 	var quality := func(q: int, on: bool) -> void:
@@ -154,7 +153,7 @@ func _map_steps() -> Array:
 		["media: nebbia spenta", func(on): env.fog_enabled = not on],
 		["media: terreno colore fisso", func(on): mat.shader_override = flat if on else light],
 		["media: alberi e rocce spenti", func(on): hide.call(props, on)],
-		["media: felci spente", func(on): terrain.set(&"instancer_mode", 0 if on else inst0)],
+		["media: felci spente", func(on): hide.call([map.get_node(^"TerrainPlants")], on)],
 		["media: PG spento", func(on): hide.call([main.get_node("Player")], on)],
 		["media: bordo nebbia spento", func(on): hide.call(edge, on)],
 		["media: particelle spente", func(on): hide.call(parts, on)],
