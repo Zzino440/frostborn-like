@@ -5,7 +5,12 @@ extends Node
 
 const PAUSE := Vector2(13.0, 32.0)     ## secondi da un lampo all'altro, a temporale pieno
 const AWAY := Vector2(0.5, 3.2)        ## …e dal lampo al tuono
-const THUNDER := "res://assets/third_party/darkworld/rain/amb_thunder_0%d.ogg"
+## Per esteso, non col nome composto: l'APK tiene solo i suoni che trova citati (tools/godot/export_android.sh).
+const THUNDER: Array[AudioStream] = [
+	preload("res://assets/third_party/darkworld/rain/amb_thunder_01.ogg"),
+	preload("res://assets/third_party/darkworld/rain/amb_thunder_02.ogg"),
+	preload("res://assets/third_party/darkworld/rain/amb_thunder_03.ogg"),
+]
 
 var power := 0.0:                      ## 0–1
 	set(value):
@@ -38,7 +43,7 @@ func strike(far: float) -> void:
 		light.tween_property(_sky, ^"flash", step[0], step[1])
 	_last = (_last + randi_range(1, 2)) % 3
 	var clap := AudioStreamPlayer.new()
-	clap.stream = load(THUNDER % (_last + 1))
+	clap.stream = THUNDER[_last]
 	clap.bus = &"Ambience"
 	clap.volume_db = lerpf(5.0, -5.0, far)
 	clap.pitch_scale = randf_range(0.92, 1.06)
