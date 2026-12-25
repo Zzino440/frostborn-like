@@ -1,94 +1,50 @@
 shader_type spatial;
-render_mode cull_disabled;
-// Suolo del plastico: colori puliti da `color_map` (RGB; A = acqua) × pennellate delle texture dipinte (ground_*_painted),
-// scelte dai pesi di `mask_map` (R terra, G sottobosco, B roccia, A neve; il resto è erba). Delle texture conta solo
-// la variazione attorno alla loro media (colore e chiaroscuro delle pennellate): la tinta la dà la mappa dei colori.
-// Le normal map danno la luce del motore, la stessa di pini e rocce 3D. Mappe fatte da tools/world_map_ground.py.
+render_mode unshaded, shadows_disabled;
+// Suolo del plastico. Sole, ombre, cielo e colori sono già cotti in `ground` (tools/world_map_ground.py): qui restano la grana da
+// vicino, le ombre delle nuvole, il chiarore del focolare e, nelle giornate di neve, il bianco sopra tutto. Tre letture a pixel, quattro d'inverno.
 
-uniform sampler2D color_map : source_color, filter_linear_mipmap, repeat_disable;
-uniform sampler2D mask_map : filter_linear_mipmap, repeat_disable;
-uniform sampler2D grass_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D grass_nr : filter_linear_mipmap, repeat_enable;
-uniform sampler2D dirt_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D dirt_nr : filter_linear_mipmap, repeat_enable;
-uniform sampler2D rock_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D rock_nr : filter_linear_mipmap, repeat_enable;
-uniform sampler2D snow_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D snow_nr : filter_linear_mipmap, repeat_enable;
-uniform vec2 size = vec2(80.0, 64.0);   // metri coperti dalle mappe
-uniform float tile_m = 1.8;             // metri per ripetizione della grana
-uniform float grain : hint_range(0.0, 1.0) = 0.35;
-uniform float normal_depth : hint_range(0.0, 2.0) = 0.6;
-uniform float macro_m = 14.0;           // metri delle pennellate larghe su tutto il plastico
-uniform float macro : hint_range(0.0, 1.0) = 0.35;
-// Ombre di nuvole che scorrono col vento (come cloud_map in terrain_light.gdshader): solo sul suolo, costo minimo.
-uniform sampler2D cloud_noise : repeat_enable, filter_linear_mipmap;
-uniform float cloud_scale = 0.012;      // ripetizioni per metro (una ogni ~80 m)
-uniform vec2 cloud_drift = vec2(0.5, 0.15);   // m/s, come le nuvole del bordo
-uniform float cloud_shadow : hint_range(0.0, 1.0) = 0.45;
-uniform vec3 cloud_tint : source_color = vec3(0.7, 0.78, 0.95);
+#include "res://game/world/world_map/diorama_air.gdshaderinc"
+uniform sampler2D ground : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;   // pennellate attorno a 0,5: R prato, G roccia, B neve
+uniform float winter = 0.0;              // 1 = oggi c'è neve dappertutto (Seasons.is_winter)
 
-#include "res://game/world/ambience/snow.gdshaderinc"
-varying vec2 p;
-varying float snow_up;
+const float SCALE = 0.62;                // come la cottura: la neve al sole passa 1
+const float GRAIN_SPAN = 3.2;            // m per ripetizione
+const float GRAIN = 0.55;
+const vec2 HEARTH = vec2(1.1, 1.2);      // il focolare dell'accampamento
+const vec3 GLOW = vec3(1.9, 0.85, 0.26);
+const vec3 SNOW = vec3(0.40, 0.47, 0.56);
+
+varying vec3 at;
+varying vec4 land;                       // roccia, neve, quanto è chiaro il suolo senza luce, quanto guarda in su
+varying vec2 world;
 
 void vertex() {
-	p = VERTEX.xz;
-	snow_up = NORMAL.y;
+	at = VERTEX;
+	land = COLOR;
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 }
 
-// Pennellate attorno a 1: colore del punto diviso la media della texture (mip più piccolo), due scale ruotate.
-// textureGrad: si chiama dentro rami che cambiano da pixel a pixel, dove le derivate implicite non valgono.
-vec3 strokes(sampler2D t, vec2 a, vec2 b, vec4 ga, vec4 gb) {
-	vec3 c = (textureGrad(t, a, ga.xy, ga.zw).rgb + textureGrad(t, b, gb.xy, gb.zw).rgb) * 0.5;
-	return c / max(textureLod(t, vec2(0.5), 12.0).rgb, vec3(0.05));
+// Dove leggere `ground`: più fitta dove stanno i luoghi, larga sui monti lontani (`unwarp` della cottura).
+vec2 sheet(vec2 p) {
+	float x = abs(p.x);
+	float u = x < 46.0 ? x / 46.0 * 0.36 : 0.36 + (x - 46.0) / 50.0 * 0.14;
+	float v = p.y < -36.0 ? (p.y + 72.0) / 36.0 * 0.17 : p.y < 36.0 ? 0.17 + (p.y + 36.0) / 72.0 * 0.73 : 0.90 + (p.y - 36.0) / 24.0 * 0.10;
+	return vec2(0.5 + sign(p.x) * u, v);
 }
 
 void fragment() {
-	vec2 uv = p / size + 0.5;
-	vec4 col = texture(color_map, uv);
-	vec4 m = texture(mask_map, uv);
-	float w_grass = max(1.0 - m.r - m.g - m.b - m.a, 0.0) + m.g;   // il sottobosco usa le pennellate dell'erba
-	float w_dirt = m.r;
-	float w_rock = m.b;
-	float w_snow = m.a;
-	float sum = w_grass + w_dirt + w_rock + w_snow + 0.0001;
-	vec2 t1 = p / tile_m;
-	vec2 t2 = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p / (tile_m * 2.3);
-	// Solo le superfici presenti nel punto (sul telefono leggerle tutte e quattro era metà del costo della mappa).
-	vec4 g1 = vec4(dFdx(t1), dFdy(t1));
-	vec4 g2 = vec4(dFdx(t2), dFdy(t2));
-	vec3 s = vec3(0.0);
-	vec4 nr = vec4(0.0);
-	if (w_grass > 0.01) {
-		s += w_grass * strokes(grass_tex, t1, t2, g1, g2);
-		nr += w_grass * textureGrad(grass_nr, t1, g1.xy, g1.zw);
+	vec3 c = texture(ground, sheet(at.xz)).rgb / SCALE;
+	vec3 stroke = texture(grain, vec2(at.x, at.z * 0.788 - at.y * 0.616) / GRAIN_SPAN).rgb * 2.0;   // come la vede la camera: sui ripidi non si stira
+	c *= mix(1.0, mix(mix(stroke.r, stroke.g, land.r), stroke.b, land.g), GRAIN);
+	float fire = exp(-dot(at.xz - HEARTH, at.xz - HEARTH) * 0.13);
+	if (winter > 0.0) {
+		float light = dot(c, vec3(0.21, 0.72, 0.07)) / max(land.b, 0.05);   // la luce che c'era nel colore
+		float patch_ = texture(smoke, at.xz / 21.0).g;
+		float here = patch_ * 0.5 + land.a - smoothstep(0.5, 1.0, land.r) * 0.35;
+		here *= 1.0 - smoothstep(0.25, 0.75, fire + (patch_ - 0.5) * 0.7);
+		c = mix(c, SNOW * min(light, 1.7), winter * smoothstep(0.62, 0.95, here));
 	}
-	if (w_dirt > 0.01) {
-		s += w_dirt * strokes(dirt_tex, t1, t2, g1, g2);
-		nr += w_dirt * textureGrad(dirt_nr, t1, g1.xy, g1.zw);
-	}
-	if (w_rock > 0.01) {
-		s += w_rock * strokes(rock_tex, t1, t2, g1, g2);
-		nr += w_rock * textureGrad(rock_nr, t1, g1.xy, g1.zw);
-	}
-	if (w_snow > 0.01) {
-		s += w_snow * strokes(snow_tex, t1, t2, g1, g2);
-		nr += w_snow * textureGrad(snow_nr, t1, g1.xy, g1.zw);
-	}
-	s /= sum;
-	nr /= sum;
-	// pennellate larghe: le strisce della terra dipinta, molto ingrandite, solo chiaroscuro
-	vec2 m1 = p / macro_m;
-	vec2 m2 = mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / (macro_m * 1.7);
-	vec3 big = strokes(dirt_tex, m1, m2, vec4(dFdx(m1), dFdy(m1)), vec4(dFdx(m2), dFdy(m2)));
-	float b = dot(big, vec3(0.33));
-	float sh = smoothstep(0.45, 0.62, texture(cloud_noise, (p - TIME * cloud_drift) * cloud_scale).r) * cloud_shadow;
-	float water = col.a;
-	ALBEDO = col.rgb * mix(vec3(1.0), s, grain * (1.0 - water)) * mix(1.0, b, macro) * mix(vec3(1.0), cloud_tint, sh);
-	ALBEDO = mix(snow_on(ALBEDO, snow_up, b * 0.4), ALBEDO, water);   // il mare resta
-	NORMAL_MAP = mix(nr.rgb, vec3(0.5, 0.5, 1.0), water);
-	NORMAL_MAP_DEPTH = normal_depth;
-	ROUGHNESS = mix(nr.a, 0.4, water);
-	SPECULAR = mix(0.2, 0.4, water);
+	c += c * GLOW * fire * (0.9 + 0.1 * sin(TIME * 9.0) * sin(TIME * 5.3));
+	ALBEDO = c * cloud_shade(world);
 }

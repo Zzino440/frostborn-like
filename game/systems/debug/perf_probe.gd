@@ -172,22 +172,18 @@ func _world_map_steps() -> Array:
 	var dio: MeshInstance3D = wm.get_node("Diorama")
 	var plain := StandardMaterial3D.new()
 	plain.albedo_color = Color(0.55, 0.65, 0.35)
-	var decor := dio.get_children() + wm.get_node("Places").get_children()
-	var sun: DirectionalLight3D = wm.get_node("Sun")
+	var places := wm.get_node("Places")
 	var vpn := get_viewport()
 	var scale0 := vpn.scaling_3d_scale
-	print("PERF risoluzione %s  scala 3D %s  decor %d" % [DisplayServer.window_get_size(), scale0, dio.get_child_count()])
-	var show_decor := func(on: bool) -> void:
-		for n: Node3D in decor:
-			n.visible = not on
+	print("PERF risoluzione %s  scala 3D %s  nel plastico %d nodi" % [DisplayServer.window_get_size(), scale0, dio.get_child_count()])
 	return [
 		["mappa media", func(on): at.call(30.0, Vector3.ZERO, on), "wm_mid"],
 		["mappa vicina", func(on): at.call(cam.min_distance, Vector3(4, 0, -3), on), "wm_near"],
 		["mappa lontana", far, "wm_far"],
-		["lontana: nuvole spente", func(on): far.call(on); wm.get_node("Clouds").visible = not on],
-		["lontana: pini e rocce spenti", func(on): far.call(on); show_decor.call(on)],
+		["lontana: mare di nebbia spento", func(on): far.call(on); dio.get_node("Sea").visible = not on],
+		["lontana: boschi spenti", func(on): far.call(on); dio.get_node("Trees").visible = not on],
+		["lontana: modellini spenti", func(on): far.call(on); places.visible = not on],
 		["lontana: terreno semplice", func(on): far.call(on); dio.material_override = plain if on else null],
-		["lontana: ombre sole spente", func(on): far.call(on); sun.shadow_enabled = not on],
 		["lontana: UI spenta", func(on): far.call(on); wm.get_node("UI").visible = not on],
 		["lontana: scala 3D 0.5", func(on): far.call(on); vpn.scaling_3d_scale = 0.5 if on else scale0],
 		["mappa lontana (ripetuto)", far],

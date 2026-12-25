@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfwub45oakdk1"
-path.s3tc="res://.godot/imported/ui_world_map_color_v02.png-b21b707c4e41dca45b3e32b9ddc65cb7.s3tc.ctex"
-path.etc2="res://.godot/imported/ui_world_map_color_v02.png-b21b707c4e41dca45b3e32b9ddc65cb7.etc2.ctex"
+uid="uid://bydwiath6q5na"
+path.bptc="res://.godot/imported/ui_world_map_color_v03.png-50f5072bf1a86111b901b6f8dc3de2f4.bptc.ctex"
+path.astc="res://.godot/imported/ui_world_map_color_v03.png-50f5072bf1a86111b901b6f8dc3de2f4.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,13 +12,13 @@ metadata={
 
 [deps]
 
-source_file="res://assets/ui/world_map/ui_world_map_color_v02.png"
-dest_files=["res://.godot/imported/ui_world_map_color_v02.png-b21b707c4e41dca45b3e32b9ddc65cb7.s3tc.ctex", "res://.godot/imported/ui_world_map_color_v02.png-b21b707c4e41dca45b3e32b9ddc65cb7.etc2.ctex"]
+source_file="res://assets/ui/world_map/ui_world_map_color_v03.png"
+dest_files=["res://.godot/imported/ui_world_map_color_v03.png-50f5072bf1a86111b901b6f8dc3de2f4.bptc.ctex", "res://.godot/imported/ui_world_map_color_v03.png-50f5072bf1a86111b901b6f8dc3de2f4.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

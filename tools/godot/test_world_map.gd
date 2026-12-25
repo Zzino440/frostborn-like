@@ -1,6 +1,7 @@
 extends SceneTree
 ## Prova headless della mappa del mondo (docs/dungeon.md → «Sulla mappa»): i quattro tumuli stanno sul plastico, il segnalino dice i
 ## sigilli, la modale apre la porta spendendoli una volta sola, le prove si accendono a re caduto, la terra nuova si mostra una volta.
+## Le strade seguono i sentieri dipinti fra ogni coppia di luoghi, la nebbia sta sulle terre chiuse e si alza da quelle aperte.
 ## Quello che manca a ciò che si è segnato: anello sulle risorse, segno sui luoghi. Le richieste dei corvi sul luogo dove si fanno.
 ## Uso: timeout 60 godot --headless --path . --script tools/godot/test_world_map.gd
 
@@ -31,6 +32,8 @@ func _run() -> void:
 	barrows.ensure()
 
 	var map = await _open("place_base", 1)
+	_roads(map)
+	_check(_foggy(map) == ["Bosco cupo", "Foresta morta", "Gola delle rocce", "Picchi di ferro"], "nebbia sulle quattro terre chiuse: %s" % [_foggy(map)])
 	for id: String in BARROWS:
 		var spot = _spot(map, id)
 		var badge = map._badges[spot] if spot else null
@@ -98,6 +101,7 @@ func _run() -> void:
 				said.append(line.text)
 	_check(said.size() == 3 and said.has("Bosco cupo · La strada è aperta") and said.has("Tumulo del Fabbro · Hai i sigilli: la porta si apre"),
 			"le terre appena aperte si mostrano, e il tumulo di cui si hanno i sigilli: %s" % " / ".join(said))
+	_check(_foggy(map) == ["Foresta morta", "Picchi di ferro"], "e la nebbia si alza da loro: resta su %s" % [_foggy(map)])
 	await _close(map)
 	map = await _open("place_base", 40)
 	await create_timer(1.5).timeout
@@ -185,6 +189,37 @@ func _raven_marks() -> void:
 	_check(_lines(map.get_node("%Ravens")) == ["La mano di Ásta"], "anche nella finestra d'arrivo: %s" % [_lines(map.get_node("%Ravens"))])
 	await _close(map)
 	ravens._load({})
+
+
+## Da ogni luogo a ogni altro: la strada parte e arriva accanto ai modellini, senza salti, e sta tutta sul plastico.
+func _roads(map) -> void:
+	var bad: Array[String] = []
+	var spots: Array = map.get_node("Places").get_children()
+	for from in spots:
+		for to in spots:
+			if from == to:
+				continue
+			var road = map._route_curve(from, to)
+			var points: PackedVector3Array = road.get_baked_points()
+			var jump := 0.0
+			for i in range(1, road.point_count):
+				jump = maxf(jump, road.get_point_position(i).distance_to(road.get_point_position(i - 1)))
+			var ends := maxf(Vector2(points[0].x - from.position.x, points[0].z - from.position.z).length(),
+					Vector2(points[-1].x - to.position.x, points[-1].z - to.position.z).length())
+			if ends > 3.2 or jump > 6.0:
+				bad.append("%s → %s (capi a %.1f m, salto di %.1f m)" % [from.name, to.name, ends, jump])
+	_check(bad.is_empty(), "le %d strade seguono i sentieri: %s" % [spots.size() * (spots.size() - 1), bad])
+
+
+## Le terre ancora coperte dalla nebbia fitta, in ordine alfabetico.
+func _foggy(map) -> Array:
+	var out := []
+	var mists: Dictionary = map.get_node("Diorama")._mists
+	for spot in mists:
+		if mists[spot].get_instance_shader_parameter(&"cover") > 0.9:
+			out.append(spot.place.title)
+	out.sort()
+	return out
 
 
 ## L'oro dei luoghi visti: si viaggia in metà tempo.

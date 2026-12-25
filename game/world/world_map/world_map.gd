@@ -22,8 +22,10 @@ const PICK_RADIUS := 80.0       ## pixel attorno al luogo (o al suo nome) che co
 const LAND_SECONDS := 2.0       ## quanto resta la riga di una terra nuova: la dopo entra quando lei è andata via
 const DASH_EVERY := 1.6         ## m tra una freccia e l'altra del sentiero
 const SECONDS_PER_METER := 0.3  ## durata del viaggio, tra 3 e 8 s
+const SIGNS := 5                ## render_priority di anello e frecce: dopo boschi e nebbia del plastico (0–4)
 const ROUTE_COLOR := Color(0.95, 0.93, 0.89)
-const TOKEN_OFFSET := Vector3(0, 0, 2.6)   ## il medaglione sta davanti al modellino (verso la camera), non sopra
+const TRAILS: JSON = preload("res://assets/ui/world_map/ui_world_map_trails_v01.res")   ## i sentieri dipinti: id del luogo → da dove ci si arriva, punti (x, z)
+const IN_FRONT := Vector3(0, 0, 2.6)   ## un luogo di passaggio si attraversa davanti al modellino (verso la camera), non sopra
 
 var current: PlaceData          ## dove si trova il PG: main lo imposta prima di metterla in scena
 var power := 0                  ## Forza del PG (Player.power), da confrontare con quella dei luoghi
@@ -52,13 +54,14 @@ var _badges := {}                ## WorldPlace → PlaceBadge (segnalini nella U
 
 func _ready() -> void:
 	_camera.make_current()
-	_pastelize($Diorama)
-	_pastelize($Places)
+	_diorama.stand($Places.get_children())
+	_diorama.show_today($Places.get_children())
+	for p: WorldPlace in $Places.get_children():
+		_pastelize(p, 0.9 if Seasons.is_winter() else Seasons.snow_at(p.place))
 	_origin = current
 	_here = _find(current)
 	add_child(_token)
 	add_child(_route)
-	_token.position = _ground(_here.position + TOKEN_OFFSET)
 	_camera.focus = _here.position
 	_camera._place(1.0)
 	%Back.pressed.connect(back_requested.emit)
@@ -121,6 +124,7 @@ func _show_new_lands() -> void:
 		glow.albedo_color = p.place.color()
 		glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_ring.show()
+		_diorama.lift_mist(p)
 		(_badges[p] as PlaceBadge).light_up()
 		_tell(p.place, "Hai i sigilli: la porta si apre" if ready_now else "La strada è aperta")
 		var tween := create_tween()
@@ -306,6 +310,7 @@ func _travel(to: WorldPlace) -> void:
 		dashes.append(dash)
 		s += DASH_EVERY
 	var duration := _duration(curve)
+	_token.position = _ground(curve.sample_baked(0.0))
 	%TokenTime.show()
 	%Token.show()
 	_here = null   # in viaggio nessun luogo è «sei qui»
@@ -322,15 +327,44 @@ func _travel(to: WorldPlace) -> void:
 	tween.tween_callback(_arrive.bind(to))
 
 
-## Sentiero ad arco da un luogo all'altro (davanti ai modellini, dove sta il segnalino).
+## La strada da un luogo all'altro sui sentieri dipinti: si dividono dall'accampamento in poi, quindi ce n'è una sola.
 func _route_curve(from: WorldPlace, to: WorldPlace) -> Curve3D:
-	var a := from.position + TOKEN_OFFSET
-	var b := to.position + TOKEN_OFFSET
-	var side := (b - a).cross(Vector3.UP).normalized() * a.distance_to(b) * 0.18
+	var back := _legs(from)
+	var out := _legs(to)
+	while back and out and back[-1] == out[-1]:   # il tratto in comune non si percorre
+		back.pop_back()
+		out.pop_back()
+	out.reverse()
+	var points := PackedVector3Array()
+	var legs := back + out
+	for i in legs.size():
+		var trail: Dictionary = TRAILS.data[legs[i]]
+		var line := PackedVector3Array()
+		for k in range(0, trail.points.size(), 2):
+			line.append(Vector3(trail.points[k], 0, trail.points[k + 1]))
+		if i < back.size():
+			line.reverse()
+		points.append_array(line)
+		if i < legs.size() - 1:
+			var stop: String = trail.from if i < back.size() else legs[i]
+			for p: WorldPlace in $Places.get_children():
+				if p.place.id == stop:
+					points.append(p.position + IN_FRONT)
 	var curve := Curve3D.new()
-	curve.add_point(a, Vector3.ZERO, (side + (b - a) * 0.3))
-	curve.add_point(b, (side - (b - a) * 0.3), Vector3.ZERO)
+	for i in points.size():
+		var along := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]) / 6.0
+		curve.add_point(points[i], -along, along)
 	return curve
+
+
+## I tratti che portano da un luogo all'accampamento, dal più vicino al luogo.
+func _legs(place: WorldPlace) -> Array[String]:
+	var out: Array[String] = []
+	var id := String(place.place.id)
+	while TRAILS.data.has(id):
+		out.append(id)
+		id = TRAILS.data[id].from
+	return out
 
 
 func _duration(curve: Curve3D) -> float:
@@ -486,7 +520,8 @@ func _make_ring() -> void:
 	mesh.rings = 48
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.no_depth_test = true   # non sparisce dietro colline e modellini
+	mat.no_depth_test = true   # non sparisce dietro colline, boschi e nebbia
+	mat.render_priority = SIGNS
 	_ring = MeshInstance3D.new()
 	_ring.mesh = mesh
 	_ring.material_override = mat
@@ -508,6 +543,8 @@ func _chevron_mesh() -> ArrayMesh:
 	mat.albedo_color = ROUTE_COLOR
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.no_depth_test = true
+	mat.render_priority = SIGNS
 	var mesh_out := st.commit()
 	mesh_out.surface_set_material(0, mat)
 	return mesh_out
@@ -546,6 +583,7 @@ func _make_badges() -> void:
 			badge.mark_wanted()
 		if _asked.has(p.place.id):
 			badge.mark_ravens(_asked[p.place.id].size())
+	_diorama.send_crows($Places.get_children().filter(func(p: WorldPlace) -> bool: return _asked.has(p.place.id)))
 	_refresh_badges()
 
 
@@ -557,12 +595,15 @@ func _refresh_badges() -> void:
 const PASTEL := preload("res://game/world/world_map/pastel_sway.gdshader")
 const PASTEL_CUTOUT := preload("res://game/world/world_map/pastel_sway_cutout.gdshader")
 const SWAY_CUTOUT := preload("res://game/world/ambience/wind_sway_cutout.gdshader")
+const CLIFF := preload("res://game/world/cliffs/cliff.gdshader")
+const PASTEL_ROCK := preload("res://game/world/world_map/pastel_rock.gdshader")
+const CLOUDS := preload("res://assets/environment/air/air_fog_bank_v01.png")   ## le ombre di nuvole del plastico passano anche sui modellini
 var _pastel_cache := {}   ## materiale del modello → versione pastello (una per materiale: le draw call non salgono)
 
 
-## Pini e rocce del plastico con la resa pastello (pastel.gdshaderinc), al posto dei loro materiali: stesso vento per
-## i pini (parametri copiati), rocce ferme. Solo sul plastico: i modelli nel gioco non cambiano.
-func _pastelize(root: Node) -> void:
+## Un modellino con la resa del plastico (pastel.gdshaderinc) al posto dei suoi materiali, e addosso la neve che c'è oggi in quel
+## luogo: stesso vento per legno e stoffe (parametri copiati), pietre ferme. Solo sul plastico: i modelli nel gioco non cambiano.
+func _pastelize(root: Node, snow: float) -> void:
 	for node in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi.material_override or not mi.mesh:
@@ -571,6 +612,7 @@ func _pastelize(root: Node) -> void:
 			var m := mi.get_active_material(i)
 			if m:
 				mi.set_surface_override_material(i, _pastel_of(m))
+				mi.set_instance_shader_parameter(&"snow_here", snow)
 
 
 func _pastel_of(m: Material) -> Material:
@@ -578,9 +620,11 @@ func _pastel_of(m: Material) -> Material:
 		return _pastel_cache[m]
 	var out := m
 	if m is ShaderMaterial:
-		var cutout := (m as ShaderMaterial).shader == SWAY_CUTOUT
 		var p := ShaderMaterial.new()
-		p.shader = PASTEL_CUTOUT if cutout else PASTEL
+		match (m as ShaderMaterial).shader:
+			SWAY_CUTOUT: p.shader = PASTEL_CUTOUT
+			CLIFF: p.shader = PASTEL_ROCK
+			_: p.shader = PASTEL
 		for u in (m as ShaderMaterial).shader.get_shader_uniform_list():
 			p.set_shader_parameter(u.name, m.get_shader_parameter(u.name))
 		p.set_shader_parameter(&"albedo", Color.WHITE)   # le tinte delle piante sono per la luce del gioco, il plastico ha la sua resa
@@ -593,5 +637,7 @@ func _pastel_of(m: Material) -> Material:
 		p.set_shader_parameter(&"roughness_value", m.roughness)
 		p.set_shader_parameter(&"bend", 0.0)
 		out = p
+	if out != m:
+		(out as ShaderMaterial).set_shader_parameter(&"smoke", CLOUDS)
 	_pastel_cache[m] = out
 	return out

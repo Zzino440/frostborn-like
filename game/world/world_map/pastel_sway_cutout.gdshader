@@ -7,7 +7,7 @@ render_mode cull_disabled;
 
 void fragment() {
 	vec4 c = texture(albedo_tex, UV) * albedo;
-	ALBEDO = snow_on(pastel(c.rgb), snow_up, c.g);
+	ALBEDO = snow_by(pastel(c.rgb), snow_up, c.g, snow_here) * cloud_shade((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
 	if (!FRONT_FACING) NORMAL = -NORMAL;   // come wind_sway_cutout: normali delle fronde verso l'esterno
 	ROUGHNESS = roughness_value;
 	ALPHA = c.a;

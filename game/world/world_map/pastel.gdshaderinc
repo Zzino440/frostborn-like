@@ -1,6 +1,8 @@
 // Resa di pini, rocce e casa sul plastico (solo mappa del mondo; nel gioco restano i loro materiali). Dal 2026-12-22 fredda e spenta
 // come le terre (style-guide → «Direzione»), non più pastello: il nome del file è rimasto.
 // Toni scuri schiariti (gamma) senza perdere la tinta, luce che «avvolge» (lato in ombra non nero), ombre schiarite e azzurrine.
+#include "res://game/world/world_map/diorama_air.gdshaderinc"
+instance uniform float snow_here = 0.0;   // neve di quel luogo oggi (world_map.gd): qui si vedono tutti insieme, quella globale non basta
 uniform float pastel_lift : hint_range(0.5, 1.0) = 0.9;   // gamma: sotto 1 schiarisce i toni scuri tenendo la tinta
 uniform float pastel_sat : hint_range(0.0, 1.5) = 0.8;
 uniform float wrap : hint_range(0.0, 1.0) = 0.25;           // luce che gira oltre il bordo in ombra

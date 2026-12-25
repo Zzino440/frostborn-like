@@ -183,6 +183,21 @@ Sonda: `bash tools/godot/probe_android.sh vk world_map` (apre la mappa dopo la s
 - **Correzione**: legge solo le superfici con peso > 0,01 nel punto (rami con `textureGrad`, derivate calcolate fuori) e filtro `linear_mipmap` senza anisotropico. A vista uguale (confronto sul PC). Da lontano da 27 a 36 FPS, sopra il limite di 30.
 - Le draw call (fino a 677) pesano poco sul telefono: `MultiMesh` per pini e rocce non serve per ora. Resto diviso in parti simili (pini e rocce ~5 ms, nuvole ~4, ombre ~6).
 
+### Mappa del mondo cotta (2026-12-25, su PC, **da misurare sul telefono**)
+Plastico rifatto (`docs/world.md` → *Plastico*): luce, ombre e colori in una texture sola, boschi in una draw call, niente ombre in gioco. PC, 3216×1440, senza UI:
+
+| Vista | GPU ms prima → dopo | Draw call | Triangoli |
+|---|---|---|---|
+| vicina (18 m) | 0,84 → 0,26 | 184 → 26 | 318k → 92k |
+| media (38 m) | 0,95 → 0,31 | 460 → 59 | 532k → 121k |
+| lontana (60 m) | 1,02 → 0,34 | 645 → 61 | 575k → 118k |
+| angoli | 0,87–0,94 → 0,28–0,31 | 187–417 → 23–40 | 199–467k → 91–102k |
+
+- Apertura (nascosta dal velo di nebbia): da 186 a ~105 ms.
+- Il suolo legge tre texture a pixel (quattro nelle giornate di neve), senza luce né ombre: il tetto che si era misurato sul telefono a «terreno a colore fisso» era −7 ms, le ombre −6. Attesi da lontano 10–12 ms al posto di 23, stima di Claude.
+- Da guardare sul telefono: la trasparenza sovrapposta dei boschi (~3.900 rettangoli). Se pesa: meno alberi oltre i monti, o sagome più strette nell'atlante.
+- Sonda: `world_map` in `perf_probe.gd`, coi passi nuovi (mare di nebbia, boschi, modellini, terreno semplice).
+
 ## Base e bosco di pini, una cosa alla volta (2026-12-17, Vulkan, vsync e limite FPS spenti)
 Sonda: `bash tools/godot/probe_android.sh vk` (base) o `… vk place_pine_forest` (ci va dalla mappa del mondo); misura dopo la schermata di caricamento, le tre qualità e poi, a qualità Media, una cosa spenta alla volta (`_map_steps`). Rumore ±1 ms, il telefono si scalda (riferimento ripetuto in fondo +1,3 ms).
 
