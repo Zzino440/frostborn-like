@@ -1,0 +1,7 @@
+weapon_bow horn v01: arco non comune di corno, approvato il 2026-12-25
+origine: art/concept/items/weapons/bow/weapon_bow_horn_concept_v01.png
+script: tools/blender/make_bow.py -- <out.glb> horn (1024), poi slim_model.py --tex 512; senza crediti
+risultato: 2.548 tris, 3 texture 512 (colore, ORM, normale), 0,22 MB, 0,38 x 0,08 x 1,59 m; corda a riposo a 0,26 m dal pugno, bracci flessi di 48 gradi da teso
+corda: chiave di forma draw, 0 = riposo, 1 = tesa; lunga sempre uguale, a 1 sta a 0,86 m dal pugno, dove sono le dita del PG in BowShot01
+presa: osso B-handProp.L senza spostamenti (arco lungo Y, tira verso +X); Grip 4,5 cm, Nock = metà corda a riposo, NockFull = corda tesa
+versione alta (icona, solo in locale): art/blender/items/weapons/bow/weapon_bow_horn_model_v01_hires.glb = --fine, 10.216 tris

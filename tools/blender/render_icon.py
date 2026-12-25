@@ -9,6 +9,8 @@ inquadratura automatica con margine; luce chiave + riempimento + controluce; sfo
 Usa la versione alta del modello (art/blender/.../*_hires.glb).
 --toward = inclina la testa dell'oggetto verso la camera (default 0). Solo per oggetti che si riconoscono dalla faccia in testa
            (tronchetto: la sezione tonda con gli anelli, 40); attrezzi, armi e il resto restano a 0.
+--turn <gradi> = gira l'oggetto sul proprio asse prima della posa, per scegliere il lato che si vede (archi, 120: corda in basso
+         a destra come nei concept; a 0 si vede solo il lato della corda). Il set resta lo stesso.
 --wear = vestiti (glb di asset-outfit, capo in piedi nella posa del corpo): niente diagonale, capo dritto girato di 3/4
          (WEAR_ROLL_DEG); --pair = paio separato per lato (fasce/guanti): i due pezzi in piedi, affiancati, dorso verso la camera;
          --no-rim con --pair: lascia il colore vero in cima (senza, l'ultimo cm e mezzo diventa cuoio medio).
@@ -45,6 +47,7 @@ args = sys.argv[sys.argv.index("--") + 1:]
 src, out = args[:2]
 check = args[args.index("--check") + 1] if "--check" in args else None
 toward = float(args[args.index("--toward") + 1]) if "--toward" in args else 0.0
+turn = float(args[args.index("--turn") + 1]) if "--turn" in args else 0.0
 wear = "--wear" in args
 prop = "--prop" in args
 i = args.index("--prop") + 1 if prop else 0
@@ -198,7 +201,7 @@ elif wear:
 else:
   root.rotation_euler = (Euler((math.radians(toward), 0, 0)).to_matrix()
                        @ Euler((0, math.radians(DIAGONAL_DEG), 0)).to_matrix()
-                       @ Euler((0, 0, math.radians(ROLL_DEG))).to_matrix()).to_euler()
+                       @ Euler((0, 0, math.radians(ROLL_DEG + turn))).to_matrix()).to_euler()
 bpy.context.view_layer.update()
 
 scene = bpy.context.scene

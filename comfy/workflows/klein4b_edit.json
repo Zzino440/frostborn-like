@@ -50,7 +50,7 @@
         }
       },
       "widgets_values": [
-        "frostborn-like/weapon_hammer_f4404"
+        "frostborn-like/weapon_quiver_e_base"
       ]
     },
     {
@@ -230,7 +230,7 @@
         }
       },
       "widgets_values": [
-        "weapon_hammer_smith_e1.png",
+        "weapon_quiver_base_sketch.png",
         "image"
       ]
     },
@@ -385,8 +385,8 @@
         "flux-2-klein-4b-fp8.safetensors",
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
-        "Keep exactly the same war hammer, the same shape, the same spikes, the same claws, the same shaft, the same pose, the same colors, the same lighting and the same plain light grey background. Change only these two details. First: the glowing crack in the middle of the iron block becomes longer and wider, a big jagged branching crack running across the whole front of the block between the two bronze bands, from the top edge down to the shaft socket, with dull glowing orange embers deep inside it, no flames, no smoke, no sparks. Second: the flat faces of the bronze bands riveted around the head are engraved with a large simple old nordic interlaced knotwork braid in raised relief, same tarnished bronze, same rivets.",
-        4404
+        "Turn this rough flat sketch of one quiver full of arrows and one single arrow lying beside it into a finished detailed asset. Keep exactly the same silhouettes, the same shapes, the same proportions, the same positions and the same diagonal angle, the same number of arrows, one quiver and one single loose arrow only. The quiver is a primitive hunting quiver: a tube of thick stiff raw brown hide, with visible creases and worn edges, closed along its front by big cross stitches of twisted hemp cord, a thick folded leather rim at the mouth and a darker leather cap at the bottom. A long straight yew wood stave runs along its side to keep it straight, pale cream sapwood on the outer half and warm reddish brown heartwood on the inner half, carved by hand with flat knife cut facets. The beige bands are tight lashings of rough twisted hemp rope that tie the stave to the leather. The arrows have pale ash wood shafts and big grey barred goose feather fletchings with split barbs, bound with hemp thread, and simple wooden nocks. The loose arrow has the same shaft and the same feathers and a hand forged dark iron leaf shaped arrowhead with hammer marks, tied with hemp cord. No bronze, no paint. stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, whole objects visible, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette, no bow, no straps, nothing dangling",
+        511
       ]
     }
   ],

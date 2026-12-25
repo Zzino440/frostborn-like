@@ -1,0 +1,9 @@
+Arco non comune di corno (approvato dall'utente il 2026-12-25). Schizzo a colori della sagoma, da script sulle misure vere, ridipinto con prep.py edit: da testo Klein non sa disegnare gli archi.
+
+Turn this rough flat sketch of one strung bow into a finished detailed asset. Keep exactly the same silhouette, the same curves, the same thickness, the same position and the same diagonal angle, and keep exactly one single thin straight bowstring in the same place, one bow only. The bow has two limbs made of two big real goat horns, dark brown almost black, with strong raised growth rings all along their length, turning translucent warm amber near the ends, the last curled part carved from pale polished bone with a notch for the string. The golden bands are wide old bronze collars engraved with nordic knotwork, dull and worn, holding the horns to the handle. The handle in the middle is wrapped with overlapping strips of dark red leather and a thin bronze wire. Strong heavy crafted war bow. stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette, no arrow, nothing dangling
+
+seed: 511
+workflow: klein4b_edit
+prompt_id: bedf05d3-4124-4385-8d68-d7df11717a35
+file: weapon_bow_e_horn_00001_.png
+schizzo e scartati (solo in locale): art/blender/items/weapons/bow/prove/concept/

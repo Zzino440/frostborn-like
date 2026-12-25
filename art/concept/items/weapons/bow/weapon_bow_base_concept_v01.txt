@@ -1,0 +1,9 @@
+Arco comune di tasso (approvato dall'utente il 2026-12-25). Schizzo a colori della sagoma, da script sulle misure vere, ridipinto con prep.py edit: da testo Klein non sa disegnare gli archi.
+
+Turn this rough flat sketch of one strung bow into a finished detailed asset. Keep exactly the same silhouette, the same curves, the same thickness, the same position and the same diagonal angle, and keep exactly one single thin straight bowstring in the same place, one bow only. The bow is a primitive hunting bow carved by hand from one yew stave: warm reddish brown heartwood on the inner side facing the string and a pale cream sapwood layer on the outer side, long wood grain following the curve, flat knife cut facets, small natural knots that swell slightly, tiny cracks. The middle is wrapped with overlapping worn brown leather strips. The beige bands are tight lashings of rough twisted hemp rope. At both ends a carved notch holds the loop of the twisted sinew string. No metal, no paint. stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette, no arrow, nothing dangling
+
+seed: 622
+workflow: klein4b_edit
+prompt_id: d8e2c608-eb59-41de-b6ef-da7f1b3117a6
+file: weapon_bow_e_base_00002_.png
+schizzo e scartati (solo in locale): art/blender/items/weapons/bow/prove/concept/

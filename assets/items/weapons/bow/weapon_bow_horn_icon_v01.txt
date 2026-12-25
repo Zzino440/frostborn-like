@@ -1,0 +1,4 @@
+weapon_bow horn, icona v01 (approvata il 2026-12-25)
+origine: art/blender/items/weapons/bow/weapon_bow_horn_model_v01_hires.glb
+script: tools/blender/render_icon.py, set fisso, --turn 120
+risultato: 256x256 PNG RGBA

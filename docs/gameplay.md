@@ -155,6 +155,7 @@ I versi da fermo hanno già il loro turno in tutta la mappa ([world.md](world.md
 
 ## Da decidere
 
+- **Frecce e faretra** (utente, 2026-12-25): per partire semplici le frecce sono infinite e la faretra compare addosso insieme all'arco. Da decidere presto: faretra come oggetto equipaggiabile a parte, frecce da trovare in giro o fabbricare → `TODO.md` → «Archi del Cacciatore».
 - Statistiche di sopravvivenza: fame, sete, freddo, stamina? Quali e quanto pesano?
 - Combattimento: schivata, galdr e rune di guerra fatti il 2026-12-22 → `docs/combat.md`; niente stamina, da confermare.
 - **Rarità degli oggetti** (per tutti gli oggetti: attrezzi, armi, vestiti, risorse; decisione dell'utente del 2026-12-11). Fatto il 2026-12-12: campo `rarity` in `ItemData` (`COMMON`, `UNCOMMON`, `RARE`, `EPIC`), negli slot fondo colorato con alone e bordo dalla non comune in su (style guide → "Interfaccia"), primo oggetto raro il torso `wear_mail_huscarl`. Da decidere: `legendary` e il suo colore, cosa cambia oltre alle statistiche dei vestiti (scala per rarità decisa, sopra) e ai materiali, ~~dove sta nei dati~~ (fatto: campo `rarity` in `ItemData`; per i vestiti la rarità è dell'outfit, `docs/character.md` → "Outfit: capi, nomi e rarità").

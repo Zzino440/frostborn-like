@@ -39,7 +39,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "frostborn-like/hammer_mat_leather"
+        "frostborn-like/weapon_bow_plated"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "secondTabWidth": 65
       },
       "widgets_values": [
-        "seamless tileable material texture, flat surface seen straight from the front filling the whole image, old dark reddish brown leather, smooth worn hide with fine creases and small wrinkles, subtle scuffs and lighter rubbed areas, no stitches, no seams, stylized-realistic hand-painted game texture for a dark nordic fantasy survival game, painterly details, even flat diffuse lighting, no cast shadows, no strong highlights, uniform density across the whole image, no perspective, no objects, no border, no text"
+        "A heavy nordic war bow, a strung recurve bow seen exactly from the side: two wide thick laminated limbs made of three glued layers, dark walnut wood, pale horn and dark walnut wood, the layers visible along the edge, the ends of the limbs curling forward, the last part of each limb capped with a pointed forged dark iron tip with a notch, exactly one thin taut straight bowstring stretched from one tip to the other tip, the middle a sturdy grip wrapped with dark red leather, an angular forged dark iron plate riveted on the outer side of the grip with a golden bronze raven relief, bronze rivets, strong rope bindings where the plate ends, aggressive strong silhouette, no arrow, no quiver, nothing dangling, the bow placed diagonally from the bottom left corner to the top right corner of the image, stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, single object, whole object visible and centered, side view showing the full profile of the bow and its string, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette"
       ]
     },
     {
@@ -192,7 +192,7 @@
         "qwen_3_4b.safetensors",
         "flux2-vae.safetensors",
         "",
-        6103,
+        41204,
         "fixed"
       ]
     }
@@ -569,7 +569,7 @@
             "widgets_values": [
               1024,
               1024,
-              2
+              4
             ]
           },
           {
@@ -718,7 +718,7 @@
               "secondTabWidth": 65
             },
             "widgets_values": [
-              6103,
+              41204,
               "fixed"
             ]
           },

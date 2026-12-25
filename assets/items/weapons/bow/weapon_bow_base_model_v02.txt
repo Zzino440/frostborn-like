@@ -1,0 +1,8 @@
+weapon_bow base v02: arco comune di tasso, approvato il 2026-12-25
+origine: art/concept/items/weapons/bow/weapon_bow_base_concept_v01.png
+script: tools/blender/make_bow.py -- <out.glb> base (1024), poi slim_model.py --tex 512; senza crediti
+risultato: 1.880 tris, 3 texture 512 (colore, ORM, normale), 0,20 MB, 0,33 x 0,07 x 1,49 m; corda a riposo a 0,28 m dal pugno, bracci flessi di 35 gradi da teso
+corda: chiave di forma draw, 0 = riposo, 1 = tesa; lunga sempre uguale, a 1 sta a 0,86 m dal pugno, dove sono le dita del PG in BowShot01
+presa: osso B-handProp.L senza spostamenti (arco lungo Y, tira verso +X); Grip 4,5 cm, Nock = metà corda a riposo, NockFull = corda tesa
+sostituisce il segnaposto v01, che resta finché lo usano l'arciere nemico (game/world/enemies/archer.tscn) e Hallbera (folk_hallbera.tscn): il v01 tira verso +Z, questo verso +X
+versione alta (icona, solo in locale): art/blender/items/weapons/bow/weapon_bow_base_model_v02_hires.glb = --fine, 6.704 tris
