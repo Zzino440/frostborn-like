@@ -504,20 +504,32 @@ GATHER = lambda b: [[(0, 46.5), (0, 90), (0, 140), (0, b - 16), (0, b)], [(18, 5
                     [(48, 44), (59, 88), (60, 138), (42, b - 12), (9, b + 5)], [(53, 40), (62, 80), (64.5, 132), (49, b - 11), (10, b + 8)]]
 
 
-def gathered(head, m, rng, b, volume=1., rows=((.66, 9, .38), (.52, 11, .38), (.39, 12, .38), (.27, 13, .38), (.16, 13, .38), (.06, 13, .38), (0., 13, .30)), nape=False):
-    """Capelli lunghi tirati indietro dall'attaccatura e raccolti in un punto dietro (angolo b); `nape`: anche quelli della nuca, all'insù."""
+def gathered(head, m, rng, b, volume=1., rows=((.66, 9, .38), (.52, 11, .38), (.39, 12, .38), (.27, 13, .38), (.16, 13, .38), (.06, 13, .38), (0., 13, .30)), nape=False, low=3.):
+    """Capelli lunghi tirati indietro dall'attaccatura e raccolti in un punto dietro (angolo b); `nape`: anche quelli della nuca, all'insù;
+    `low`: di quanti gradi l'attaccatura scende sulla fronte rispetto a quella da uomo."""
     top = lambda s: np.interp(s, [0, .04, .14, .32, .55, .80, 1], [.001, .006, .012, .013, .012, .010, .010]) * volume
     sheets = []
     if nape:
-        low = dome(head, [[(0, 216), (0, 196), (0, b + 6)], [(34, 212), (22, 192), (4, b + 6)], [(54, 196), (37, 184), (7, b + 5)], [(67, 172), (50, 166), (9, b + 1)], [(67, 146), (50, 142), (9, b - 8)]],
+        up = dome(head, [[(0, 216), (0, 196), (0, b + 6)], [(34, 212), (22, 192), (4, b + 6)], [(54, 196), (37, 184), (7, b + 5)], [(67, 172), (50, 166), (9, b + 1)], [(67, 146), (50, 142), (9, b - 8)]],
                    lambda u, s: .0010 + .008 * smooth(s, 0, .5))
-        scalp_shell(low, m, .010, 15, (1., 99., 3.), [0, .10, .25, .45, .7, 1])
-        fill(low, m, rng, [(.32, 9, .66), (.10, 12, .66), (0., 13, .62)], .0195, .0018, end=1.03, segs=3, du=.02)
-        sheets = [low]
-    sheet = dome(head, GATHER(b), lambda u, s: top(s) * np.interp(u, [0, .4, .7, .9, 1], [1, .95, .75, .55, .35]) + .0008)
+        scalp_shell(up, m, .010, 15, (1., 99., 3.), [0, .10, .25, .45, .7, 1])
+        fill(up, m, rng, [(.32, 9, .66), (.10, 12, .66), (0., 13, .62)], .0195, .0018, end=1.03, segs=3, du=.02)
+        sheets = [up]
+    lines = [[(l[0][0], l[0][1] - low * (1 - i / 5))] + l[1:] for i, l in enumerate(GATHER(b))]
+    sheet = dome(head, lines, lambda u, s: top(s) * np.interp(u, [0, .4, .7, .9, 1], [1, .95, .75, .55, .35]) + .0008)
     scalp_shell(sheet, m, .011, 19, (1., 99.))
     fill(sheet, m, rng, rows, .0200, .0022, lambda u, s: 1 - .5 * smooth(abs(u * 2 - 1), .55, 1), end=1.02, du=.02)
     return [sheet] + sheets
+
+
+def wisp(head, m, rng, side, length):
+    """Ciocca sfuggita alla tempia che scende davanti all'orecchio (side 1 o −1, length 1 = fino alla mascella)."""
+    at = [skull(head, math.radians(43), math.radians(54), .004), skull(head, math.radians(50), math.radians(42), .009)]
+    at += [head.side(y, z) + (off, 0, 0) for y, z, off in ((-.0885, 1.722, .008), (-.0905, 1.694, .010), (-.0880, 1.664, .011), (-.0930, 1.640, .009), (-.0980, 1.622, .010))]
+    path = curve(np.array(at) * [side, 1, 1], 9)[:max(4, round(9 * length))]
+    out = unit(path - head.real(0, -.030, 1.690))
+    strip(m, rng, path, out, .0125, None, .92, .25 * side, .8, .12, True)
+    strip(m, rng, path + (0, .004, 0), out, .0150, LOCKS - 1, .85, -.2 * side, .8, .10, True)
 
 
 def make_braid(head, rng):
@@ -530,6 +542,8 @@ def make_braid(head, rng):
     c, t, n, b = braid(m, p, o, .0200, 4.5)
     tie(m, c[-1], t[-1], n[-1], .0095, .014, .34)
     bundle(m, rng, [c[-1], c[-1] + t[-1] * .025, c[-1] + t[-1] * .060], [n[-1]] * 3, [(0, .005), (.4, .009), (1, .002)], 6, .020, 3)
+    wisp(head, m, rng, 1, 1.)
+    wisp(head, m, rng, -1, .75)
     m.hang = (1.52, 1.665, .20)
     return m, sheets
 
@@ -556,6 +570,8 @@ def make_pony(head, rng):
     o = [np.array(q, float) for q in ((0, 0, 1), (0, .2, 1), (0, .7, .7), (0, 1, .25), (0, 1, 0), (0, 1, .1), (0, 1, .1))]
     bundle(m, rng, p, o, [(0, .008), (.12, .014), (.38, .022), (.72, .018), (1, .004)], 11, .034, 7, wave=.009)
     bundle(m, rng, p, o, [(0, .004), (.3, .009), (.7, .009), (1, .002)], 5, .030, 6, tone=(.55, .7), wave=.006)
+    wisp(head, m, rng, -1, 1.)
+    wisp(head, m, rng, 1, .6)
     m.hang = (1.50, 1.68, .30)
     return m, sheets
 

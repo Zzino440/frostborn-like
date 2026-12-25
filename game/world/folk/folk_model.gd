@@ -8,7 +8,6 @@ extends HumanoidModel
 @export var build := Vector3.ONE             ## corporatura: larghezza, altezza, profondità
 @export var tints: Dictionary[ItemData.Slot, Color] = {}   ## colore dei singoli vestiti
 @export var tool: PackedScene                ## in mano, col suo punto Grip
-@export var skin: Texture2D                  ## un'altra pelle al posto di quella del corpo (senza l'ombra della barba)
 
 const BLEND := 0.35
 const NECK := 0.4                            ## quanta parte del giro fa il collo; il resto la testa
@@ -35,8 +34,6 @@ func _ready() -> void:
 	super()
 	for slot in tints:
 		_tint(_wear.get(slot, []), tints[slot], "wear")
-	if skin:
-		_change_skin()
 	clips = find_children("*", "AnimationPlayer", false, false)[0]
 	var calm := rest.duplicate() as Animation
 	if tool:
@@ -87,12 +84,3 @@ func show_held(on: bool) -> void:
 
 func walk(pace: float) -> void:
 	clips.play(&"walk", BLEND, pace / body.walk_speed)
-
-
-## `_tint` ha già dato a questo corpo le sue copie dei materiali della pelle.
-func _change_skin() -> void:
-	for mesh: MeshInstance3D in model.find_children("body_*", "MeshInstance3D", true, false):
-		for surface in mesh.get_surface_override_material_count():
-			var material := mesh.get_active_material(surface) as BaseMaterial3D
-			if material and material.resource_name.begins_with("char_skin"):
-				material.albedo_texture = skin

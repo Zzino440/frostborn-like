@@ -1,0 +1,6 @@
+origine: calcolata in Blender sulla testa di char_body_folk_odd v01, senza scultura e senza immagini generate (tools/blender/hair_styles.py); texture unica dipinta da tools/hair_atlas.py
+finitura: blender.exe --background art/blender/characters/char_body_folk_odd_v01.blend --python tools/blender/hair_styles.py -- <cartella> --full char_body_folk_odd_v01 --only hair_short --version v01
+colore: materiale condiviso char_hair_material.tres (use_external nel .import), tinta da CharacterAppearance.hair_color; punte e bordi nell'alfa a soglia, senza trasparenza
+risultato: taglio di char_hair_short v04 sulla testa di Odd, 1.244 triangoli
+addosso a: Odd
+approvato: no, da approvare

@@ -51,6 +51,7 @@ def parse():
     p.add_argument("--brow", default="eyebrow004")
     p.add_argument("--hair", type=lambda t: np.array([float(v) for v in t.split(",")], np.float32), default=BROW_COLOR,
                    help="colore sRGB di sopracciglia, ciglia e ombra dei peli")
+    p.add_argument("--lips", type=float, default=0.6, help="quanto le labbra della foto si avvicinano al tono del viso")
     p.add_argument("--stubble", help="maschera .npy di hair_styles.py --stubble: attaccatura e barba corta dipinte sotto i peli")
     p.add_argument("--maps", help="mappe di body_v10.py (.npz): ombre, rossori e vene dipinti nella pelle, normale e ruvidità")
     p.add_argument("--fit-only", help="solo il passo 1, salvato in questo .blend per controllo")
@@ -457,7 +458,7 @@ def skin_texture(a, fitted, game, prox):
         print("SKIN %s dipinte: %d pixel" % (key, int((alpha > 0.3).sum())))
     if a.stubble:
         skin = paint_stubble(a, fitted, body_uv, skin, size)
-    skin = calm_lips(skin)
+    skin = calm_lips(skin, a.lips)
     return np.clip(resize(skin, a.tex), 0.0, 1.0)
 
 
@@ -511,13 +512,13 @@ def paint_surface(a, skin, size):
     return skin, shade
 
 
-def calm_lips(skin):
-    """Labbra da uomo, non truccate: nella foto sono molto più rosse del viso, qui si avvicinano al tono della pelle attorno."""
+def calm_lips(skin, k):
+    """Labbra non truccate: nella foto sono molto più rosse del viso, qui si avvicinano al tono della pelle attorno."""
     size = skin.shape[0]
     v, u = (np.mgrid[:size, :size].astype(np.float32) + 0.5) / size
     near = np.clip(1.6 - np.hypot((u - 0.908) / 0.022, (v - 0.484) / 0.036), 0, 1)[..., None]
     light = skin.mean(2, keepdims=True)
-    return skin * (1 - 0.6 * near) + light * np.array([1.30, 0.93, 0.77], np.float32) * 0.6 * near
+    return skin * (1 - k * near) + light * np.array([1.30, 0.93, 0.77], np.float32) * k * near
 
 
 def surface_images(a):

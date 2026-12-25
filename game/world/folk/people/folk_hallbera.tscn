@@ -3,12 +3,10 @@
 [ext_resource type="Script" path="res://game/world/folk/person.gd" id="person"]
 [ext_resource type="Script" path="res://game/world/folk/folk_model.gd" id="model"]
 [ext_resource type="Script" path="res://game/player/character_appearance.gd" id="look"]
-[ext_resource type="Resource" path="res://assets/characters/human/body/char_body_base_male_v09_profile.tres" id="body"]
-[ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_short_model_v03.glb" id="hair"]
+[ext_resource type="Resource" path="res://assets/characters/human/body/char_body_folk_hallbera_profile.tres" id="body"]
+[ext_resource type="PackedScene" path="res://assets/characters/human/hair/char_hair_braid_model_v01.glb" id="hair"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="item"]
-[ext_resource type="Texture2D" path="res://assets/characters/human/body/char_skin_smooth_v01.png" id="skin"]
 [ext_resource type="Animation" path="res://game/world/folk/clips/folk_kneel_work.tres" id="rest"]
-[ext_resource type="Resource" path="res://data/items/wear/wear_helmet_hunter.tres" id="wear0"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_coat_hunter.tres" id="wear1"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_bracers_hunter.tres" id="wear2"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_trousers_hunter.tres" id="wear3"]
@@ -23,8 +21,8 @@
 script = ExtResource("look")
 body = ExtResource("body")
 hair = ExtResource("hair")
-hair_color = Color(0.8, 0.64, 0.36, 1)
-skin_color = Color(0.96, 0.87, 0.82, 1)
+hair_color = Color(0.84, 0.62, 0.36, 1)
+skin_color = Color(0.94, 0.80, 0.70, 1)
 
 [sub_resource type="StandardMaterial3D" id="hide_mat"]
 transparency = 2
@@ -47,10 +45,9 @@ head = 1.6
 [node name="Model" type="Node3D" parent="."]
 script = ExtResource("model")
 rest = ExtResource("rest")
-skin = ExtResource("skin")
 rest_speed = 0.8
 build = Vector3(0.91, 0.96, 0.92)
-wear = Array[ExtResource("item")]([ExtResource("wear0"), ExtResource("wear1"), ExtResource("wear2"), ExtResource("wear3"), ExtResource("wear4")])
+wear = Array[ExtResource("item")]([ExtResource("wear1"), ExtResource("wear2"), ExtResource("wear3"), ExtResource("wear4")])
 appearance = SubResource("appearance")
 
 [node name="Things" type="Node3D" parent="."]

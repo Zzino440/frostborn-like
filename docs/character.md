@@ -379,14 +379,26 @@ Ogni corpo ha un **`BodyProfile`** (`game/player/body_profile.gd`), un `.tres` a
 - **Causa del «manichino»**: sullo scheletro v09 la testa era troppo alta e il torace troppo basso, e il collo diventava un tubo. `proportions()` in `tools/blender/body_v10.py` sposta solo le articolazioni: torace, collo e spalle +1,5 cm, testa −0,8 cm, spalle +1,2 cm per lato. Le clip ruotano le ossa (posizione solo al bacino), quindi non si rifanno; 55 ossa, stessi nomi, altezza 1,85 m, gambe e braccia lunghe come prima.
 - **Misure**: mento–sterno 9 cm (era 12), larghezza ai deltoidi 52–54 cm. La testa cresce del 5% **nel gioco** (`BodyProfile.head_scale`): in Blender resta quella di prima, capelli e barba si costruiscono lì.
 - **Forma e pelle**: spalle e collo scolpiti a braccia giù e riportati in posa a T (`relax_shoulders`), tratti in `body_muscles.py`; la forma la danno mesh e normal map, niente ombre dipinte (`PAINT` in `skin_body.py`). 9.972 triangoli, pelle e normal 1024, ORM 512.
-- **Capelli e barba v03**: da script (`tools/blender/hair_cards.py`), 1.410 e circa 800 triangoli; se cambia la testa si rilancia.
+- **Capelli e barba**: v04 dal 2026-12-25 → «Capelli, barbe e visi»; se cambia la testa si rilanciano.
 - **Panno alla vita** (`BodyProfile.underwear`, `make_waist_wrap.py`) al posto dei pantaloni strappati; in alto due zone che i giacchi spengono: `waist` (fascia, fino a 0,935 m: tutti) e `hips` (fianchi, fino a 0,80 m: solo i giacchi lunghi, orlo sotto 0,80). Un corpetto corto non mette `hips`, sennò senza braghe resta un vuoto (corpetto del battitore, 2026-12-23).
 - **Giacche v02** (`refit_coats.py`): le v01 riadattate, stesse texture. Le v01 restano: le v02 si ricavano da lì.
-- **Hallbera, Ingunn e Yrsa** usano `char_body_base_male_v09_profile.tres`: sul v10 il viso diventava maschile.
+- **La gente del focolare** ha corpi suoi dal 2026-12-25 (→ «Capelli, barbe e visi»): Hallbera, Ingunn e Yrsa sul v09, più stretto di spalle; Bersi e Odd sul v10.
 - **Movimento**: `CharacterModel._show_move` smorza il cambio di passo e piega il corpo nelle curve; chi guida l'AnimationTree a mano (strumenti) lo chiama dopo `set_move_speed`. Con un oggetto a una mano il braccio destro dondola meno (`HELD_STILL`).
 - **Dopo aver cambiato il fermo si ricuociono**: arco (`bow_clip.gd`), nemici (`bake_enemy_clips.gd`), boccone (`bake_gestures.gd`), urli (`bake_all.gd -- urli`), trasporto in spalla, piccone e accetta.
 - **Confronti prima/dopo**: `tools/godot/action_sheet.gd` (tutti i gesti, punti d'impatto entro 2 cm), `wear_sheet.gd` (outfit, abitanti, nemici), `locomotion_sheet.gd`.
 - **Difetti noti**: `TODO.md` → «Corpo v10, seguito».
+
+## Capelli, barbe e visi
+
+(2026-12-25, richiesta dell'utente: «migliorare la grafica ora che possiamo modellare meglio, magari anche barba e capelli»; forme, colori e scelte di Claude, **da approvare**) Prima tutto il gioco aveva una testa sola: PG, predoni, guardie e cinque abitanti con lo stesso viso, lo stesso taglio e la stessa barba, ricolorati; le donne avevano il viso del PG senza barba.
+- **Pelo**: da script, senza crediti (`tools/blender/hair_styles.py`): un guscio calcolato sulla testa dà il volume, ciocche piatte sopra danno il dettaglio e il bordo mosso. Una texture sola per tutti (`tools/hair_atlas.py`, 1024×512 con normal) e un materiale solo (`char_hair_material.tres`), alfa a soglia: niente trasparenza da ordinare. Scartati: sculture 3D Builds o TRELLIS (sul pelo si impastano quando si riducono), una texture per taglio.
+- **Tagli**: `short` v04 (quello del PG, rifatto), `tail` (rasato ai lati, coda), `long`, `pony`, `braid`, `crown`; barbe `boxed` v04, `short`, `long`, `braided` (treccia con anello). 630–2.200 triangoli. Quello che pende segue in parte il collo e il petto.
+- **Pelle del PG** meno bianca (`skin_color` 0,94/0,84/0,77), ombra dei peli dipinta sotto i bordi nuovi, sopracciglia che si vedono anche da lontano. Mesh, ossa e UV del v10 identiche.
+- **Visi** (`tools/blender/face_variant.py`): la differenza fra due teste MPFB, spenta lungo il collo, applicata al corpo da gioco: dal collo in giù non cambia un vertice, quindi vestiti e gesti valgono. Scartato un corpo femminile intero: vuole tutti i capi rifatti (lavoro grosso, da proporre).
+- **Chi porta cosa**: PG `short` + `boxed`; predone `tail` + `short`; capo dei predoni `long` + `braided`; arciere `short`, solo ombra; guardie non morte `long` + `long`; Senza Nome la testa del PG. Bersi viso largo, collo grosso, capelli lunghi; Odd vecchio, naso adunco, barba lunga grigia; Hallbera adulta, treccia bionda, **senza più la cuffia** (non si vedeva il viso); Ingunn anziana, treccia attorno alla testa; Yrsa ragazza, coda rossa.
+- Il personaggio può averne altri: tagli e barbe nuovi si montano sulla sua testa (foglio dei candidati mandato all'utente), pronti per la schermata di creazione quando ci sarà.
+- Tolti dal progetto (nella storia di git): capelli e barba v03 con `hair_cards.py`, corpo v09 `.glb` col suo profilo, `char_skin_smooth_v01.png` con `smooth_skin.py`.
+- Come si fa: skill `asset-hair`. Foto: `tools/godot/head_sheet.gd`.
 
 ## Outfit cacciatore: base da 3D Builds
 

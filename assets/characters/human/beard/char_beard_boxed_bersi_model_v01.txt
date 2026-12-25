@@ -1,0 +1,6 @@
+origine: calcolata in Blender sulla testa di char_body_folk_bersi v01, senza scultura e senza immagini generate (tools/blender/hair_styles.py); texture unica dipinta da tools/hair_atlas.py
+finitura: blender.exe --background art/blender/characters/char_body_folk_bersi_v01.blend --python tools/blender/hair_styles.py -- <cartella> --full char_body_folk_bersi_v01 --only beard_boxed --version v01
+colore: materiale condiviso char_hair_material.tres (use_external nel .import), tinta da CharacterAppearance.hair_color; punte e bordi nell'alfa a soglia, senza trasparenza
+risultato: barba di char_beard_boxed v04 sulla testa di Bersi, 1.082 triangoli
+addosso a: Bersi
+approvato: no, da approvare

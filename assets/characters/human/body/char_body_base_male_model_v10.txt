@@ -1,7 +1,7 @@
 origine: corpo MPFB2 del v09 (stessi vertici), macro muscle 0,9 e weight 0,55 più target; giunture spostate (body_v10.py → proportions: petto, collo e spalle +1,5 cm, testa -0,8 cm, spalle +1,2 cm per lato), spalle modellate a braccia abbassate e riportate in T-pose (relax_shoulders), collo, clavicole, scapole e muscoli scolpiti a tratti da tools/blender/body_muscles.py
 costruzione: blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/body_v10.py -- v10 → art/blender/characters/char_body_base_male_v10.blend, ..._v10_mpfb_grezzo.blend e ..._v10_maps.npz (rilievo cotto dalla copia densa)
 pelle: blender.exe --background art/blender/characters/char_body_base_male_v10.blend --python tools/blender/skin_body.py -- v10 v10 --tex 1024 --maps art/blender/characters/char_body_base_male_v10_maps.npz --stubble <maschera> (la maschera è l'ombra dei peli sotto capelli e barba nuovi: hair_styles.py -- <cartella> --only hair_short,beard_boxed --stubble <maschera>; rifatta il 2026-12-25, stessa mesh; colore 1024 dipinto sul rilievo, normal 1024, ORM 512)
-donne del focolare: restano sul v09 (char_body_base_male_v09_profile.tres) con char_skin_smooth_v01.png
+gente del focolare: ognuno col suo viso (char_body_folk_<nome>_model_v01.glb, tools/blender/face_variant.py)
 risultato: alto 1,851 m con la testa ×1,05 (BodyProfile.head_scale, scala dell'osso nel gioco: qui 1,843), 9.972 triangoli con gli occhi, 9 parti body_<regione>; stesse 55 ossa del v09, braccia e gambe lunghe uguali; a riposo testa 0,245 m, mento → giugulo 0,092 m
 profilo: char_body_base_male_profile.tres
 approvato: no, da approvare

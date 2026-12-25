@@ -32,7 +32,7 @@ All'inizio si è soli vicino a un cerchio di pietre fredde. Poi arriva una perso
 
 ## Per aggiungere una persona
 
-`PersonData` in `data/folk/`, scena in `game/world/folk/people/`, ritratto 420×480 con `tools/godot/make_folk_portraits.gd -- <id>`, la cosa che fa in `folk.gd`. Chi cambia mestiere secondo la casa estende `Person` (`_settle`, `look_around`), come `WoodcutterPerson`. Prove: `test_folk.gd`, `test_trader.gd`, `test_homestead_ui.gd`.
+`PersonData` in `data/folk/`, scena in `game/world/folk/people/`, ritratto 420×480 con `tools/godot/make_folk_portraits.gd -- <id>`, la cosa che fa in `folk.gd`. Il viso si fa con `tools/blender/face_variant.py`, capelli e barba con `hair_styles.py` (skill `asset-hair`). Chi cambia mestiere secondo la casa estende `Person` (`_settle`, `look_around`), come `WoodcutterPerson`. Prove: `test_folk.gd`, `test_trader.gd`, `test_homestead_ui.gd`.
 
 ## Decisioni (di Claude, 2026-12-22, da confermare)
 
@@ -41,6 +41,6 @@ All'inizio si è soli vicino a un cerchio di pietre fredde. Poi arriva una perso
 
 ## Da fare
 
-- Ritratti e corpi da approvare.
+- Visi, capelli e ritratti da approvare (rifatti il 2026-12-25).
 
-Corpo: Hallbera, Ingunn e Yrsa restano sul corpo v09 (`char_body_base_male_v09_profile.tres`), gli altri sul v10 → `docs/character.md` → «Corpo v10».
+Viso, capelli e barba: ognuno i suoi dal 2026-12-25 (`char_body_folk_<nome>_model_v01.glb`), prima erano cinque copie del PG ricolorate → `docs/character.md` → «Capelli, barbe e visi».

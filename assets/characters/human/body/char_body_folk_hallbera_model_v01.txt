@@ -1,0 +1,7 @@
+origine: corpo char_body_base_male v09 (forma MPFB2), cambia solo la testa: tools/blender/face_variant.py; dal collo in giù stessi vertici, stessi pesi, stesse ossa
+viso: blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/face_variant.py -- v09 char_body_folk_hallbera v01 --macros gender=0,age=.57,weight=.48 --targets lr-eye-scale-incr=.35,mouth-upperlip-volume-incr=.2,mouth-lowerlip-volume-incr=.3,nose-hump-incr=.15,lr-cheek-bones-incr=.5,head-oval=.25,chin-width-decr=.2 → art/blender/characters/char_body_folk_hallbera_v01.blend e ..._v01_mpfb_grezzo.blend (solo in locale: si rifanno con questo comando)
+pelle: blender.exe --background art/blender/characters/char_body_folk_hallbera_v01.blend --python tools/blender/skin_body.py -- v01 v01 --prefix char_body_folk_hallbera --skin middleage_caucasian_female --brow eyebrow001 --hair .42,.29,.16 --lips .25 --stubble <maschera> (la maschera: hair_styles.py -- <cartella> --full char_body_folk_hallbera_v01 --only hair_braid --stubble <maschera>); solo colore 1024, senza normal e ORM
+risultato: viso di donna adulta, 9.972 triangoli con gli occhi, 9 parti body_<regione>
+capelli: char_hair_braid_model_v01.glb, costruiti su questa testa
+profilo: char_body_folk_hallbera_profile.tres (= quello del v09 con questa scena)
+approvato: no, da approvare

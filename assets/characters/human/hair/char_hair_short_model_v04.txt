@@ -2,5 +2,5 @@ origine: calcolata in Blender sulla testa del corpo v10, senza scultura e senza 
 finitura: blender.exe --background art/blender/characters/char_body_base_male_v10.blend --python tools/blender/hair_styles.py -- <cartella> --only hair_short --version v04
 colore: materiale condiviso char_hair_material.tres (use_external nel .import), tinta da CharacterAppearance.hair_color; punte e bordi nell'alfa a soglia, senza trasparenza
 risultato: capelli corti pettinati all'indietro, 1.244 triangoli, tutto il peso su B-head
-addosso a: personaggio, arciere, Odd, Senza Nome
+addosso a: personaggio, arciere, Senza Nome
 approvato: no, da approvare

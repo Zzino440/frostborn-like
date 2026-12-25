@@ -1,117 +1,91 @@
 ---
 name: asset-hair
-description: Crea capelli e barba del PG (acconciatura nuova, barba nuova o tutte e due) dal concept fino al gioco - un concept unico su testa-manichino grigia, TRELLIS.2 come scultura, gusci ricavati dalla testa e cotti con colore e normali (tools/blender/bake_hair.py), sfumatura dipinta nella pelle, colore regolabile dal materiale, prova nel viewer e approvazione. Usala quando l'utente dice "nuovi capelli", "un'altra barba", "acconciatura", "capelli lunghi", "barba lunga", "fammi una treccia", "rifai i capelli", "i capelli si staccano dalla testa", "la barba copre la bocca", anche senza nominare la skill. Per copricapi ed elmi usa asset-outfit; per la pelle del corpo tools/blender/skin_body.py.
+description: Crea capelli, barbe e visi del PG e della gente del gioco, senza crediti e senza immagini generate - acconciature e barbe disegnate da script sulla testa (tools/blender/hair_styles.py, una texture unica), ombra dei peli e pelle (skin_body.py), un viso diverso sullo stesso corpo (face_variant.py), foto con la luce del gioco (head_sheet.gd), ritratti e approvazione. Usala quando l'utente dice "nuovi capelli", "un'altra barba", "acconciatura", "capelli lunghi", "barba lunga", "fammi una treccia", "rifai i capelli", "i capelli si staccano dalla testa", "la barba copre la bocca", "cambia la faccia", "un viso per …", "sembrano tutti uguali", "un viso da donna", "più vecchio", anche senza nominare la skill. Per copricapi ed elmi usa asset-outfit.
 ---
 
 # asset-hair
 
-Da un concept a `assets/characters/human/hair/char_hair_<nome>_model_vNN.glb` e
-`assets/characters/human/beard/char_beard_<nome>_model_vNN.glb`, montati da `CharacterAppearance` (`hair`, `beard`,
-`hair_color`). Provato una volta end-to-end il 2026-12-11 (capelli `short` e barba `boxed` v01); v02 rifatti sul corpo
-v09 il 2026-12-16 (stessa scultura). Dettagli e numeri in `docs/character.md` → Piano, punto 6, e «Corpo v09».
+Provato fino al gioco il 2026-12-25: sei acconciature, quattro barbe, cinque visi. Tutto da script, ~20 s a modello.
+Storia e scelte: `docs/character.md` → «Capelli, barbe e visi». Partire da un concept disegnato si può ancora:
+`references/scultura-trellis.md` (metodo di riserva).
 
-**Dal 2026-12-22 per tagli corti si parte da `tools/blender/hair_cards.py`** (v03: guscio + ciocche calcolati sulla testa, senza
-concept né TRELLIS, ~20 s; comando nella testata). Taglio e contorni: `HAIR_LINE`, `BEARD_LINE`, spessori e file di ciocche.
-Nell'import dei PNG estratti: `compress/mode=2`, e `compress/normal_map=1` per la normal. Il metodo qui sotto resta per trecce e capelli lunghi.
+| Cosa | Dove |
+|---|---|
+| Texture dei peli, una per tutti | `tools/hair_atlas.py` → `assets/characters/human/hair/char_hair_color_v01.png`, `…_normal_v01.png`, materiale `char_hair_material.tres` |
+| Acconciature e barbe | `tools/blender/hair_styles.py`, elenco in `STYLES` |
+| Viso diverso sullo stesso corpo | `tools/blender/face_variant.py` |
+| Pelle, sopracciglia, ombra dei peli | `tools/blender/skin_body.py` |
+| Foto con la luce del gioco | `tools/godot/head_sheet.gd` |
 
-## Perché questo metodo (non cambiarlo senza motivo)
+Perché così: TRELLIS sul pelo non funziona, le ciocche scolpite si impastano quando si riducono. Il volume lo dà un guscio
+calcolato sulla testa, il dettaglio le ciocche piatte sopra e la texture; niente trasparenza (alfa a soglia), quindi costa
+poco sul telefono. I colori li dà il materiale (`CharacterAppearance.hair_color`).
 
-- **Concept unico su testa-manichino grigia**, non capelli e barba da soli: i concept separati davano teste finte,
-  ciocche a punte, barba lunga e baffi arricciati; sulla testa i due pezzi nascono già combacianti alle basette.
-- **Gusci ricavati dalla testa del corpo pieno** (come la cuffia, rigidi su `B-head`), spinti fino alla superficie dei
-  capelli della scultura: TRELLIS usato come mesh è a doppia parete e pesante. Il dettaglio arriva dal bake.
-- **Allineamento a punti fissi** (cima dei capelli = cranio + 2 cm, fondo della barba = mento − 3,5 cm, centro della
-  testa): l'ICP con la scala libera rimpiccioliva la scultura fino a farla stare sulla faccia.
-- **Taglio lungo una curva** del campo capelli/pelle levigato: prendendo facce intere il bordo veniva a gradini.
-- **Colore in grigio chiaro**, tinto nel gioco da `hair_color`: una texture per tutti i colori.
-- **Copricapi**: i capelli spariscono (`"hair"` in `hides`, deciso con l'utente), la barba resta.
+I comandi con `<corpo>.blend` cercano `art/blender/characters/` nella cartella principale: da un worktree si passa
+`FROSTBORN_ROOT=<cartella con art/ e assets/>`.
 
-## 0. Concept
-
-Comandi di `asset-concept` (`server_info`, `prep.py t2i`, batch 4, inbox `art/_inbox/char_hair_<nome>/`). Prompt di
-partenza: `art/concept/characters/hair/char_hair_beard_short_concept_v01.txt`. Regole:
-- "head and neck bust … made of smooth plain light grey clay with no skin colour, calm neutral face with closed mouth
-  and closed eyes": la pelle grigia separa capelli e argilla per colore (`hair_pixels`: scuro o saturo = capello).
-- Capelli e barba **scuri o saturi** (con capelli grigi o biondi chiari la separazione dal grigio non regge: va
-  rivista `hair_pixels`), **vicini alla testa**, a grosse ciocche morbide; vieta per nome punte, trecce, perline,
-  baffi arricciati se non voluti.
-- "cut cleanly at the base of the neck, no shoulders, no clothes, no stand", "front three-quarter view", "floating, no
-  shadow".
-Scarta (e dillo con il motivo): teste colorate come pelle, capelli lontani dal cranio, pezzi staccati, ombre a terra.
-Approvazione con `asset-approve` in `art/concept/characters/hair/`.
-
-## 1. TRELLIS.2
-
-`upload_file` del concept, poi direttamente l'alta (la forma si sceglie dal concept):
-`python comfy/tools/prep3d.py --image <concept>.png --prefix frostborn-like/char_hair_<nome>_3d_c1_hires --seed 100 --tris 60000 --tex 2048`,
-`run_workflow` su `comfy/workflows/trellis2_i2m.json`, `job` wait (anche 20 minuti con ComfyUI condiviso). Copia in
-`art/_inbox/char_hair_<nome>_3d/raw_c1_hires.glb` e anteprima con `tools/blender/preview_model.py`.
-
-## 2. Gusci e bake (`tools/blender/bake_hair.py`)
+## 1. Taglio o barba
 
 ```
-blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/bake_hair.py -- \
-    Z:/…/art/_inbox/char_hair_<nome>_3d/raw_c1_hires.glb Z:/…/art/_inbox/char_hair_<nome>_3d \
-    --hair char_hair_<nome> --beard char_beard_<nome> \
-    --game char_body_base_male_v09_skin_game --full char_body_base_male_v09 [--check Z:/…/check.blend]
+blender.exe --background art/blender/characters/char_body_base_male_v10.blend --python tools/blender/hair_styles.py -- \
+    <cartella> --only hair_short,beard_boxed --version v04 [--shot foglio.png --atlas assets/characters/human/hair --tint .33,.23,.17]
 ```
-~3 min. Prima volta con `--check` (solo allineamento e gusci) e un render di controllo con la scultura accanto.
-Righe del log da leggere:
-- `HAIR scultura: … % capelli` (busto v01: 57%);
-- `HAIR punti fissi: cranio 1.850 mento 1.613 scala …, scarto argilla mediano …` (corpo v09, v02: scala 0,395; v01:
-  scarto 1,7 cm; molto di più = scultura storta o classificazione sbagliata);
-- `HAIR bocca a … m` (v02: 1,666; se è all'altezza degli occhi ha preso le palpebre);
-- `HAIR hair/beard: N → M triangoli, spessore mediano …` (v01: capelli 862, barba 600; tetti in `TRIS`).
-Escono `<nome>_cand.glb` (bake 1024), le texture, `hair_work.blend` e `skin_stubble.npy`.
+- Prima `--shot` (foglio da sei lati, non esporta), poi senza per i `.glb`. Budget: capelli 1.000–2.200 triangoli, barbe 600–1.700.
+- Un taglio nuovo è una funzione in `STYLES`. I pezzi: `dome` / `drape` (foglio di pelo dalle linee del cranio o libero),
+  `scalp_shell` (guscio), `fill` (righe di ciocche), `gathered` (capelli raccolti in un punto), `braid`, `bundle` (coda),
+  `tie`, `wisp` (ciocca che sfugge). Il numero in `STYLES` è il seme: stesse ciocche a ogni lancio.
+- Quello che pende (`m.hang`) si divide il peso fra testa, collo e petto.
+- Le misure si adattano da sole a un'altra testa: con `--full <oggetto>` si costruisce su quella.
 
-Zone fisse per il viso (costanti in testa allo script, pensate per barba corta con baffi): `LIPS` (labbra libere),
-`MOUSTACHE` (baffi, raccordi agli angoli della bocca e mento pieno forzati a pelo: lì la scultura era argilla),
-`HAIR_TOP`/`BEARD_DROP` (punti fissi). **Barba lunga, senza baffi o senza barba** → vanno rese opzioni e annotate qui.
+## 2. Pelle
 
-## 3. Pelle
+Sotto il bordo ci vuole l'ombra dei peli, se no sembra una parrucca. Cambiando taglio o barba si rifà:
+```
+… hair_styles.py -- <cartella> --only hair_short,beard_boxed --stubble <maschera>.npy
+… skin_body.py -- v10 v10 --tex 1024 --maps art/blender/characters/char_body_base_male_v10_maps.npz --stubble <maschera>.npy
+```
+`--hair r,g,b` è il colore di sopracciglia, ciglia e ombra (uguale ai capelli, un po' più scuro); `--brow eyebrow001…012`;
+`--lips 0…1` quanto si spengono le labbra della foto (uomo 0,6, donna 0,25); `--texture-only <png>` per provare senza esportare.
+
+## 3. Un viso diverso
 
 ```
-blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/skin_body.py -- \
-    v09 v09 --stubble Z:/…/skin_stubble.npy
+blender.exe --background art/blender/characters/char_body_base_male_v09.blend --python tools/blender/face_variant.py -- \
+    v09 char_body_folk_<nome> v01 --macros gender=0,age=.5,weight=.5 --targets lr-eye-scale-incr=.4,head-oval=.4
 ```
-Rifà la pelle v09 con barba corta e attaccatura sfumate sotto il bordo dei gusci (`STUBBLE` = forze) ed esporta
-`char_body_base_male_model_v09.glb`. Il colore della barba dipinta è fisso (bruno scuro): con capelli chiari va tinto.
-Un solo corpo per tutte le acconciature: se ne convivono più d'una, la maschera va unita o resa leggera.
+- Senza `--factory-startup` (serve MPFB). Cambia solo la testa: dal collo in giù stessi vertici, quindi vestiti e gesti valgono.
+- Donne dal v09 (spalle e collo più sottili), uomini dal v10. `gender=0` basta per un viso femminile; l'età giusta la danno
+  insieme `age` e la foto della pelle (`young_…`, `middleage_…`, `old_caucasian_female|male`).
+- I nomi dei tratti sono i file `.target` di MPFB; `lr-` davanti vale per i due lati. Pesi fra 0,15 e 0,5: oltre, caricatura.
+- Poi, sul `.blend` che ne esce: maschera, pelle con `--prefix char_body_folk_<nome>` e capelli con `--full char_body_folk_<nome>_v01`.
+  Le ricette dei cinque visi sono nei `.txt` accanto ai modelli.
 
-## 4. Gioco
+## 4. Nel gioco
 
-1. `slim_model.py <cand>.glb <slim>.glb --tex 512` per capelli e barba.
-2. Copia in `assets/characters/human/hair/char_hair_<nome>_model_vNN.glb` e `…/beard/char_beard_<nome>_model_vNN.glb`.
-3. `Godot…console.exe --headless --path . --import`, poi nel `.import` sostituisci tutto da `[params]` in giù con
-   quello di `assets/characters/human/hair/char_hair_short_model_v02.glb.import` (retarget `humanpack_bone_map.tres`:
-   senza, la mesh non si lega a `Head`) e reimporta.
-4. `hair`/`beard` nell'aspetto di `game/player/player.tscn` e `playground/character_viewer/character_viewer.tscn`
-   (ext_resource con l'uid del `.import`). Di' all'utente di ricaricare il progetto nell'editor.
-5. Prova: `Godot…console.exe --path . res://playground/character_viewer/character_viewer.tscn -- --shot=<scratchpad>/h.png --views=head,threequarter,back`
-   e con `--outfit=runekeeper` (capelli spariti sotto l'elmo); `tools/godot/check_character.gd` → `CHECK ok`. Corsa e
-   colpi li guarda l'utente (F6).
+1. `.glb` in `assets/characters/human/hair|beard|body/`. `.import` accanto, con `[params]` copiati da
+   `char_hair_short_model_v04.glb.import` (retarget `humanpack_bone_map.tres` e materiale condiviso) o, per un corpo, da
+   `char_body_base_male_model_v10.glb.import`; poi due giri di `--import`.
+2. Corpo nuovo: `<nome>_profile.tres` copiato da quello di partenza con la `scene` nuova. `check_character.gd` → `CHECK ok`.
+3. Chi lo porta: `appearance` della scena (`player.tscn`, `character_viewer.tscn`, `game/world/folk/people/`, nemici).
+   Una scena che eredita da un'altra eredita anche la testa: controllare chi estende quella toccata.
+4. Foto: `tools/godot/head_sheet.gd` (persone vere, o tagli provati addosso al PG con `--who`), poi il viewer con gli outfit.
+   Guardare sempre anche `game` (dalla camera alta) e una luce di sera (`--air=night`).
+5. Abitanti: ritratto con `make_folk_portraits.gd -- <id>`.
 
 ## 5. Approvazione (solo con ok esplicito)
 
-`asset-approve` (parte "Modelli 3D"): `.txt` accanto a ogni glb (origine, seed, prompt_id, comando, punti fissi,
-risultato); solo in locale in `art/blender/characters/human/hair|beard/`: `…_model_vNN_hires.glb` (il `cand`),
-scultura TRELLIS, `.blend` di lavoro, `skin_stubble` `.npy`. Catalogo `art/catalog.md`, `docs/character.md`, riga di
-stato in `CLAUDE.md`. Niente icona (non sono oggetti da inventario).
+`.txt` accanto a ogni `.glb` (comando esatto, risultato, chi lo porta), `art/catalog.md`, `docs/character.md`. Niente icona.
 
 ## Problemi noti
 
-- **ICP che rimpicciolisce la scultura** (scala ×0,19, poi ×0,187 anche nei due versi): sostituito dai punti fissi.
-- **Collarino e falda grigio scuro alla base del busto** presi per capelli: la cima e il fondo usano i quantili 0,999
-  e 0,03 dei capelli, la falda è esclusa dalla fascia del centro.
-- **Bordo a dente di sega** (testa da gioco) e **a scaletta** (testa densa a facce intere) → taglio lungo la curva a
-  0,5 del campo levigato (`iso_cut`, `SMOOTH`).
-- **Barba lungo il collo fino alle clavicole**: dal collo il raggio verso fuori prendeva la barba sopra → collo sotto
-  il mento escluso.
-- **Capelli che sporgono dalla scultura** tra le ciocche → guscio 3 mm dentro (`INSET`).
-- **Baffi sul labbro / baffi spariti / mento nudo**: dalla bocca i raggi prendevano argilla (faccia della scultura
-  1,7 cm fuori) → zone fisse `LIPS` e `MOUSTACHE`. La bocca si cerca tra mento e naso (senza limite vincono le palpebre).
+- **Capelli chiari che diventano azzurri o verdi in ombra**: la luce d'ambiente è fredda. Bianco 0,95/0,90/0,80, grigio
+  0,56/0,49/0,41, biondo 0,84/0,62/0,36.
+- **Vertici spariti o NaN** in coda e trecce: pezzi allungati fuori dalla portata delle ossa restavano senza peso.
+  I passi del percorso vanno a `frame`, e si controlla che ogni vertice abbia un peso.
+- **Fessura in mezzo ai baffi o ai lati della coda**: le due metà devono sovrapporsi di qualche millimetro.
+- **La fronte sembra alta** nelle acconciature raccolte da donna: attaccatura più bassa (`low` di `gathered`) e una ciocca libera.
+- **Pelle color porcellana**: `skin_color` 0,94–0,97 / 0,80–0,83 / 0,70–0,74 per le donne, 0,93–0,95 / 0,82 / 0,75 per gli uomini.
 - **Capelli fuori dalla cuffia** dietro e ai lati → `hides = ["hair"]` nei copricapi (obbligatorio per lo slot testa in
-  `check_character.gd`); il viewer li nasconde in `_apply_body_mode`.
-- `rm` con `*` dentro una cartella relativa è bloccato dal controllo di sicurezza: percorso assoluto.
+  `check_character.gd`); la barba resta.
 
 Se qualcosa va in errore e trovi la soluzione, aggiorna questa sezione (vedi CLAUDE.md).
