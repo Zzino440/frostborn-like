@@ -1,0 +1,9 @@
+outfit epico «dello jarl» (jarl), capo: guanti neri chiusi a cinque dita, bracciali d'acciaio lucido con volute incise, anelli d'oro col granato e treccia d'oro al polso
+origine: concept wear_outfit_jarl_concept_v01 (art/concept/items/wear/jarl/); forma in 3D Builds (https://claude.ai/artifact/JcAmko3NZhn7m9ca9a2BZG) sulle sezioni della base hunter, nessun credito
+forma: tools/wear_3dbuilds/gen_jarl.py (stoffa e cuoio), steel.py (piastre, nodi, bassorilievo) e drago.py (teste di drago); sculture in art/wear_bases/hunter/jarl/sculpt/
+capo: bash tools/wear_3dbuilds/outfit.sh jarl (ricetta outfit_jarl.py, colore, ORM e normal da paint_jarl.py, nessuna texture generata)
+ritocchi: bracciali rigidi sull'avambraccio
+finitura: python tools/finish_wear.py <capo intero> wear_bracers_jarl
+risultato: 2.098 triangoli, guida 2500, texture 1024 (ORM 512), 1184 KB, hides hands, sleeve_end; WEAR ok, CHECK ok
+capo intero, prima del taglio: art/wear_bases/hunter/jarl/wear_gloves_jarl.glb
+forma approvata dall'utente il 2026-12-25; colore e movimento: via libera lo stesso giorno («va abbastanza bene»)

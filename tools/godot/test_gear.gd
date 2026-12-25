@@ -75,7 +75,7 @@ func _data() -> void:
 		_check(defense > before, "%s: difesa %.1f (prima %.1f)" % [outfit, defense, before])
 		before = defense
 	var numbers := func() -> Array: return [_player.power()] + StatModifier.Stat.values().map(func(stat: int) -> float: return _player.stats.value(stat))
-	for pair: Array in [["studded", "bulwark"], ["explorer", "raven"], ["runekeeper", "wolf"]]:   # due vestiti dello stesso grado: si sceglie a gusto
+	for pair: Array in [["studded", "bulwark"], ["explorer", "raven"], ["runekeeper", "wolf"], ["runekeeper", "jarl"]]:   # vestiti dello stesso grado: si sceglie a gusto
 		_wear(pair[0], TIERS[pair[0]][1][-1])
 		var first: Array = numbers.call()
 		_wear(pair[1], TIERS[pair[0]][1][-1])

@@ -10,7 +10,7 @@ enum Kind { SIMPLE, GUARDED, GOOD, SACK }
 
 const RESOURCES := "res://data/items/resources/res_%s.tres"
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
-const TIER_WEAR := [[], ["hunter"], ["studded", "bulwark"], ["explorer", "raven"], ["runekeeper", "wolf"]]   ## outfit di ogni grado: due = si sceglie
+const TIER_WEAR := [[], ["hunter"], ["studded", "bulwark"], ["explorer", "raven"], ["runekeeper", "wolf", "jarl"]]   ## outfit di ogni grado: più d'uno = si sceglie
 const WEAR := {                        ## pezzo → casella del corpo
 	"helmet": ItemData.Slot.HEAD, "bracers": ItemData.Slot.HANDS, "trousers": ItemData.Slot.LEGS, "boots": ItemData.Slot.FEET}
 const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i primi, di legno e pietra)

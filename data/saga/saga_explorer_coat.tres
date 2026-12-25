@@ -13,7 +13,7 @@ title = "Pelliccia o piume"
 text = "Dal Crafting, con l'incudine. Giacca dell'esploratore o corazza del corvo."
 event = &"made"
 target = &"wear_coat_explorer"
-or_target = &"wear_coat_raven"
+or_targets = Array[StringName]([&"wear_coat_raven"])
 fame = 200
 rewards = Dictionary[ExtResource("2"), int]({
 ExtResource("r0"): 2

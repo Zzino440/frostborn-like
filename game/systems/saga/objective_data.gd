@@ -10,7 +10,7 @@ extends Resource
 @export_multiline var text := ""              ## cosa fare e dove, una riga
 @export var event: StringName                 ## fatto che conta: chiave di `Saga.tally` (&"gathered", &"made", &"place"…)
 @export var target: StringName                ## id di oggetto, pezzo, nemico, luogo…; vuoto = qualunque
-@export var or_target: StringName             ## vale anche questo (`made`: due abiti epici fra cui scegliere); vuoto = solo `target`
+@export var or_targets: Array[StringName] = []   ## valgono anche questi (`made`: abiti dello stesso grado fra cui scegliere); vuoto = solo `target`
 @export var quantity := 1
 @export var place: StringName                 ## luogo dove si fa (richieste: si offre solo se è aperto); vuoto = ovunque
 @export var fame := 50

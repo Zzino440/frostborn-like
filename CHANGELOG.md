@@ -2,6 +2,15 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.9.0 (2026-12-25, `develop`)
+
+Serie del guerriero completa: tre outfit in ferro accanto a quelli già in gioco, stessi numeri; da provare con F5 e sul telefono.
+- Non comune «del veterano»: piastre di ferro e maglia, accanto al battitore.
+- Raro «del corvo»: piume d'acciaio e bronzo, accanto all'esploratore.
+- Epico «dello jarl»: acciaio lucido e oro, teste di drago sulle spalle, accanto a custode e signore dei lupi; si fa dai pezzi del corvo, senza pellicce d'orso.
+- Imprese dei giachi e bauli: valgono e danno anche gli outfit del guerriero.
+- Primo colpo e prima morte senza scatti; texture di tre outfit compresse.
+
 ## v0.8.0 (2026-12-25, `develop`)
 
 Tumuli e cripte rifatti, un fuoco solo per tutto il gioco e caricamenti ai passaggi; da provare con F5 e sul telefono.

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/jarl/wear_bracers_jarl_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/jarl/wear_bracers_jarl_icon_v01.png" id="4"]
+
+[sub_resource type="Resource" id="defense"]
+script = ExtResource("2")
+value = 2.5
+
+[sub_resource type="Resource" id="reduction"]
+script = ExtResource("2")
+stat = 1
+value = 0.05
+
+[sub_resource type="Resource" id="warmth"]
+script = ExtResource("2")
+stat = 6
+value = 5.0
+
+[resource]
+script = ExtResource("1")
+id = &"wear_bracers_jarl"
+icon = ExtResource("4")
+kind = 3
+display_name = "Guanti dello jarl"
+description = "Anelli d'oro sull'acciaio dei bracciali. Uno jarl li porta per donarli."
+rarity = 3
+slot = 2
+wear_male = ExtResource("3")
+hides = PackedStringArray("hands", "sleeve_end")
+power = 8
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("warmth")])

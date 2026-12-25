@@ -27,9 +27,10 @@ def cut(kind,co,f):
     if kind=="mantle":                                                      # mantella: davanti e dietro, divisi in cima alle spalle
         lo,hi=min(range(len(L)),key=lambda i:-len(L[i])),max(range(len(L)),key=lambda i:mid[i][2]); return sum([Uv.path(co,f,L[hi],L[lo],lambda p:abs(p[1]+.005)/.012+(0 if s*p[0]>0 else 50)) for s in (1,-1)],[])
     if kind=="hat":                                                         # metà cappello: la calotta staccata sotto il cinturino
-        B=np.concatenate(L); m=B[(co[B,0]<1e-5)&(co[B,2]>1.70)]; z=lambda p:abs(p[2]-1.814-.009*(-(p[1]+.04)/.13))/.004; return Uv.path(co,f,[min(m[co[m,1]<-.05],key=lambda i:z(co[i]))],[min(m[co[m,1]>.0],key=lambda i:z(co[i]))],z)
+        B=np.concatenate(L); m=B[(co[B,0]<1e-5)&(co[B,2]>1.70)]; z=lambda p:abs(p[2]-1.814-.009*(-(p[1]+.04)/.13))/.004; return [] if not (co[m,1]<-.05).any() or not (co[m,1]>.0).any() else Uv.path(co,f,[min(m[co[m,1]<-.05],key=lambda i:z(co[i]))],[min(m[co[m,1]>.0],key=lambda i:z(co[i]))],z)
     if kind=="leg":                                                         # una gamba larga: solo l'interno
         leg=min(range(len(L)),key=lambda i:mid[i][2]); m=[v for v in np.unique(f) if co[v,0]<1e-5]; return Uv.path(co,f,[min(m,key=lambda i:co[i,2])],L[leg],lambda p:Uv.around(p,2,Uv.LEG,(-1,0)))
+    if kind=="ring": return Uv.path(co,f,L[0],L[1],lambda p:0) if len(L)==2 else []      # piastra con un'apertura in mezzo: il cammino più corto fra i due bordi
     if kind in ("tube","arm") and len(L)<2: return []
     if kind=="arm": a,*_,b=sorted(range(len(L)),key=lambda i:mid[i][0]); return Uv.path(co,f,L[a],L[b],lambda p:Uv.around(p,0,Uv.ARM,(.35,-.94)))      # maniche e polsini: sotto il braccio
     if kind=="tube":                                                        # fasce e risvolti: dietro
