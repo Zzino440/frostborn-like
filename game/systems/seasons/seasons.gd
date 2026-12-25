@@ -38,6 +38,7 @@ const COLD_LAND := 0.5          ## da questo freddo (`cold_at`) in su il tempo Ã
 var days := 0                   ## giornate passate in tutto
 var snow_shown := 0.0       ## neve che si vede adesso (`show_snow`): i passi la sentono (Footsteps)
 var omens := Omens.new()        ## le terre che per qualche giornata sono diverse
+var wanderers := Wanderers.new()   ## chi altro gira per le terre
 
 
 func _ready() -> void:
@@ -45,6 +46,8 @@ func _ready() -> void:
 	ZoneRules.add(_dress_zone)
 	omens.name = "Omens"
 	add_child(omens)
+	wanderers.name = "Wanderers"
+	add_child(wanderers)
 
 
 func is_winter() -> bool:

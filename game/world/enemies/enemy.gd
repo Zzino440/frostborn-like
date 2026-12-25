@@ -127,8 +127,10 @@ var gone := false                      ## cadavere svuotato: sta sparendo
 var truce := false                     ## non se la prende più col PG (assalto finito: se ne va)
 var ford := Callable()                 ## (da, a) → fin dove si va dritti senza finire in un canale, INF = fino alla meta (BarrowRoom.way)
 var march_sight := MARCH_SIGHT         ## in marcia: quanto vicino deve arrivargli il PG perché lasci la strada (m)
+var hurt_by_player := false            ## il PG l'ha colpito almeno una volta: abbatterlo è anche merito suo
 
-var _player: Node3D
+var _player: Node3D                    ## la sua preda: il PG, o un viandante (`turn_on`)
+var _rival := false                    ## la preda non è il PG
 var _terrain: Terrain3D
 var _anim: AnimationPlayer
 var _cooldown := 0.0
@@ -269,19 +271,26 @@ func _physics_process(delta: float) -> void:
 			if state == State.ATTACK:
 				_set_state(State.CHASE)
 		return
-	if not _player:
+	if not is_instance_valid(_player):     # la prima volta, o il viandante con cui ce l'aveva non c'è più
 		_player = get_tree().get_first_node_in_group(&"player")
 		var map := get_tree().get_first_node_in_group(&"game_map") as GameMap
 		_terrain = map.terrain if map else null
 		_snap(true)   # anche se il PG è lontano: posato sul terreno da subito
 		if not _player:
 			return
+		if _rival:
+			turn_on(null)
 	var to_player := _flat(_player.global_position - global_position)
 	var distance := to_player.length()
 	if state in [State.IDLE, State.WANDER] and distance > wake_range:
 		return
 	if asleep:
 		_move(Vector3.ZERO, 0.0, delta)
+		return
+	if _rival and (not _prey_alive() or state == State.RETURN):   # è caduto, sparito o l'ha lasciato andare
+		turn_on(null)
+		return
+	if _live(delta):
 		return
 	if _aura:
 		_chill_around(distance, delta)
@@ -348,6 +357,11 @@ func _physics_process(delta: float) -> void:
 				_move(to_home, data.speed * return_speed, delta)
 
 
+## Chi ha altro da fare che aspettare il PG (Wanderer) lo fa qui; vero = per questo passo basta così.
+func _live(_delta: float) -> bool:
+	return false
+
+
 ## La mappa cambia a metà scontro (il PG è morto mentre il re colpiva): la barra grande non resta appesa a casa.
 func _exit_tree() -> void:
 	_end_fight(false)
@@ -382,6 +396,26 @@ func _set_state(value: State) -> void:
 func hunt() -> void:
 	if state != State.DEAD:
 		_set_state(State.CHASE)
+
+
+## Se la prende con `who` (un viandante) al posto del PG, finché quello è vivo o il PG non lo colpisce; null = torna a guardare il
+## PG. Quando si battono fra loro niente lampi, e non contano fra quelli che il PG ha addosso.
+func turn_on(who: Node3D) -> void:
+	if state == State.DEAD:
+		return
+	_rival = who != null
+	_player = who if who else get_tree().get_first_node_in_group(&"player")
+	_striking.erase(get_instance_id())
+	if not who:
+		_set_state(State.RETURN)           # e da lì, se vede il PG, gli va addosso
+	elif not is_fighting():
+		asleep = false
+		_set_state(State.CHASE)
+
+
+## È il PG che cerca, insegue o colpisce.
+func after_player() -> bool:
+	return not _rival and state in [State.CHASE, State.ATTACK, State.MARCH]
 
 
 ## Assalto alla base (docs/gameplay.md → «Assalto»): da qui va verso `goal` seguendo `road` (func(chi) -> Vector3, il prossimo
@@ -486,7 +520,7 @@ func be_worth(factor: float) -> void:
 ## Più impatti nella stessa clip (pugni destro e sinistro): `EnemyData.more_impacts`, ognuno col suo danno.
 func _bite() -> void:
 	state = State.ATTACK
-	_striking[get_instance_id()] = true
+	_strikes_player()
 	_cooldown = data.attack_interval
 	_detour = Vector3.ZERO
 	_slip_left = SLIP
@@ -501,6 +535,11 @@ func _bite() -> void:
 	_last_impact = _impacts[-1]
 	growl(data.attack_sound, _last_impact, late)   # ringhio + schiocco, già a tempo con l'impatto
 	_step_left = data.attack.lunge
+
+
+func _strikes_player() -> void:
+	if not _rival:
+		_striking[get_instance_id()] = true
 
 
 ## Un passo del morso in corso; falso = finito (o il PG se n'è andato dopo l'ultimo impatto).
@@ -547,7 +586,8 @@ func _load(at: float, lead: float) -> void:
 	if not _sign:
 		_sign = BlowSign.new(self)
 		_trail = BlowTrail.new(self)
-	_sign.watch()
+	if not _rival:
+		_sign.watch()
 	_trail.watch()
 
 
@@ -703,7 +743,7 @@ func _elbow_room() -> Vector3:
 ## stacca. Così tre nemici si leggono, su uno schermo piccolo, e non tolgono il triplo di uno. Forti, re e chi tira da
 ## lontano non aspettano (ma contano).
 func _waits_turn() -> bool:
-	if data.rank != EnemyData.Rank.COMMON or data.ranged or data.keep.y > 0.0:
+	if _rival or data.rank != EnemyData.Rank.COMMON or data.ranged or data.keep.y > 0.0:
 		return false
 	var others := 0
 	for id: int in _striking.keys():
@@ -748,7 +788,7 @@ func _hunt(to_player: Vector3, distance: float, delta: float) -> void:
 				return
 			_slip_left = SLIP
 			state = State.ATTACK
-			_striking[get_instance_id()] = true
+			_strikes_player()
 			_detour = Vector3.ZERO
 			_moves.start(move)
 			return
@@ -1023,7 +1063,7 @@ func _in_territory(margin: float) -> bool:
 
 func _prey_alive() -> bool:
 	var prey_health := Health.of(_player)
-	return prey_health != null and prey_health.is_alive() and not truce
+	return prey_health != null and prey_health.is_alive() and not truce and not (_rival and _player.state == State.DEAD)   # se n'è andato
 
 
 ## Passo sul piano verso la meta (`to_goal`, ZERO = fermo), poi posato sul terreno e girato verso dove va.
@@ -1242,7 +1282,12 @@ func _wear_overlay(material: Material) -> void:
 
 
 func _on_damaged(amount: float, from: Vector3) -> void:
-	DamageNumber.spawn(get_parent(), global_position + Vector3.UP * (health.bar_height + 0.8), amount)
+	if not _hit_by_rival():                # i colpi che si danno fra loro non hanno numeri
+		DamageNumber.spawn(get_parent(), global_position + Vector3.UP * (health.bar_height + 0.8), amount)
+	if is_instance_valid(health.attacker) and health.attacker.is_in_group(&"player"):
+		hurt_by_player = true
+		if _rival:
+			turn_on(null)
 	var stopped := data.guard > 0.0 and health.damage_reduction > 0.0
 	if health.is_alive():
 		if stopped:
@@ -1398,7 +1443,12 @@ func _on_died() -> void:
 		_lie_down()
 		get_tree().create_timer(BODY_STAYS, false).timeout.connect(_vanish)
 	state_changed.emit()
-	GameEvents.enemy_killed.emit(data, self)
+	if hurt_by_player or not _hit_by_rival():   # l'ha abbattuto un viandante, da solo: non è merito del PG
+		GameEvents.enemy_killed.emit(data, self)
+
+
+func _hit_by_rival() -> bool:
+	return is_instance_valid(health.attacker) and health.attacker is Enemy
 
 
 ## Cerchio che resta dove cade (draugr di brina): annunciato, poi prende chi non si è spostato.

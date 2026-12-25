@@ -5,6 +5,7 @@ extends Node
 ## guarda quanto manca al colpo: comincia WeaponTrail.BEFORE secondi prima, e un colpo annullato non la accende.
 
 const WARM := Color(1.0, 0.63, 0.46)   ## mai il bianco dell'arma del PG: si vede di chi è il colpo
+const CALM := Color(0.5, 0.5, 0.48)    ## si battono fra loro: non è un colpo per il PG
 const HANDS: Array[StringName] = [&"LeftHand", &"RightHand"]
 const PAWS: Array[StringName] = [&"frontToe.L", &"frontToe.R"]
 const FIST := 0.34                     ## metri, su un nemico alto come un uomo
@@ -52,7 +53,7 @@ func _start(left: float) -> void:
 	var move := _me.move_now()
 	if _me.data.ranged or (move and move.shape in [EnemyMoveData.Shape.PROJECTILE, EnemyMoveData.Shape.CHARGE]):
 		return
-	var tint := Telegraph.FROST if move and move.icy else WARM
+	var tint := CALM if not _me.after_player() else Telegraph.FROST if move and move.icy else WARM
 	var hand := _skeleton.get_node_or_null(^"HandR")
 	if hand and hand.get_child_count() > 0:
 		if not _weapon:

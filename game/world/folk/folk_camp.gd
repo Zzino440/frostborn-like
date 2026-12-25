@@ -181,7 +181,7 @@ func _on_tick() -> void:
 		one.walk_to(_spot(one.cell), _facing(one.cell))
 	elif not one.is_walking() and _calm >= PATIENCE and one.global_position.distance_to(player.global_position) < HEAR:
 		one.say(_waiting.pop_front()[1])
-		_calm = -Person.SAY_TIME
+		_calm = -Saying.TIME
 
 
 func _map() -> GameMap:

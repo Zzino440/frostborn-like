@@ -107,7 +107,7 @@ Il mondo è fatto di mappe separate. La **base** è la prima mappa, dove il PG n
   | Materiale | **legno duro**: 5–7 querce, accetta di ferro | **rame**: 3–4 giacimenti (e 1–2 di ferro) | **schegge di runa** dai nemici e dai bauli, 2–3 querce secche | **cristalli di gelo**: 3–4 giacimenti, piccone di grado 3 (e 3–4 di ferro) |
   | Suolo | sottobosco scuro, muschio e pozze di terra, felci alte | terra ocra e ghiaia tra pareti di roccia | terra grigia crepata con un velo di brina, niente verde | roccia e ghiaia sotto la neve, tutto l'anno |
   | Alberi | pini vecchi, alti e fitti (≤ 42) | pochi (≤ 12) | pini bruciati e spezzati (≤ 34) | ≤ 9, secchi |
-  | Nemici per visita | 3–4 orsi, 2 razziatori, 1 arciere, 2–3 lupi | 2 razziatori, 1 arciere, 2–3 orsi, 3–4 lupi | 2–3 guardie, 4–5 draugr di brina, 3–4 lupi del gelo | 2 guardie, 3–4 draugr di brina, 4–5 lupi del gelo |
+  | Nemici per visita (lupo nero nelle arancioni dal 2026-12-24) | 3–4 orsi, 2 razziatori, 1 arciere, 2–3 lupi neri | 2 razziatori, 1 arciere, 2–3 orsi, 3–4 lupi neri | 2–3 guardie, 4–5 draugr di brina, 3–4 lupi del gelo | 2 guardie, 3–4 draugr di brina, 4–5 lupi del gelo |
   | Luogo unico, col baule sorvegliato | accampamento dei razziatori | posto di vedetta | cerchio di pietre | conca di ghiaccio |
 
   - *Luogo unico* (`ZoneProps.landmarks`): uno per terra, in un punto a caso ma sempre presente. I nemici che ci stanno di guardia (`Post…`, `metadata/enemy`) sono presi tra quelli della visita, non in più. Se non c'è un posto piatto abbastanza grande il terreno si spiana di quel che serve (`_level_ground`, al massimo 1,3 m, raccordato).

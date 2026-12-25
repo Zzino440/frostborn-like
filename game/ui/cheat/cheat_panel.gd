@@ -184,6 +184,12 @@ func _map_tab() -> Control:
 		wolf.global_position = _player.global_position + ahead * 8.0
 		wolf.look_at(_player.global_position, Vector3.UP, true)   # il lupo guarda +Z
 		hide()))
+	for foe: bool in [false, true]:
+		box.add_child(_button("Un viandante vicino a te, %s" % ("ostile" if foe else "in pace"), func() -> void:
+			var props := _map().get_node_or_null(^"Props") as ZoneProps
+			if props and props.place:
+				Seasons.wanderers.add(props, props.place, foe, _player.global_position - _player.visual.global_basis.z * 9.0)
+				hide()))
 	box.add_child(_button("Il branco ti fiuta adesso (e arriva fra 20 secondi)", func() -> void:
 		var hunt := _map().get_node_or_null(^"Hunt") as Hunt
 		if hunt:

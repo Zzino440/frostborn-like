@@ -40,6 +40,7 @@ const TIPS := {
 	"Quando piove i funghi spuntano a frotte: buon giorno per il bosco.": 3,
 	"Un attrezzo consumato si rompe: a casa, dallo Zaino, si ripara prima e costa la metà.": 3,
 	"Ogni colpo che prendi consuma un vestito: chi schiva li salva. Si riparano a casa, dallo Zaino.": 2,
+	"Non tutti quelli che incontri ce l'hanno con te: qualcuno sa dov'è un baule ancora chiuso.": 3,
 	"Un albero o un giacimento troppo duro chiede un attrezzo migliore.": 3,
 	"La Forza consigliata di un luogo non chiude niente: rossa vuol dire «pensaci».": 3,
 	"Il filo attorno alla minimappa dice fra quanto arriva il branco: esci prima, o preparati.": 4,

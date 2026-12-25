@@ -64,7 +64,7 @@ static func walled(body: CollisionObject3D, target: Node3D) -> bool:
 static func anything(body: CollisionObject3D, reach: float) -> bool:
 	return _overlap(body, reach).any(func(result: Dictionary) -> bool:
 		var health := Health.of(result.collider)
-		return health != null and health.is_alive())
+		return health != null and health.is_alive() and not Targeting.is_stranger(health))
 
 
 ## Colpisce tutti i bersagli vivi nel ventaglio davanti (`facing` sul piano): restituisce quanti.
@@ -83,7 +83,7 @@ static func hit(body: CollisionObject3D, facing: Vector3, attack: AttackData, on
 		if only and result.collider != only:
 			continue
 		var health := Health.of(result.collider)
-		if not health or not health.is_alive():
+		if not health or not health.is_alive() or (Targeting.is_stranger(health) and health != locked):
 			continue
 		var to := (result.collider as Node3D).global_position - body.global_position
 		to.y = 0.0
@@ -138,7 +138,7 @@ static func around(body: CollisionObject3D, radius: float) -> Array[Health]:
 	var out: Array[Health] = []
 	for result in _overlap(body, radius):
 		var health := Health.of(result.collider)
-		if health and health.is_alive() and not health in out:
+		if health and health.is_alive() and not health in out and not Targeting.is_stranger(health):
 			out.append(health)
 	return out
 

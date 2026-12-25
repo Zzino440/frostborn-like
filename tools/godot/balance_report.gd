@@ -91,6 +91,7 @@ const CHESTS_BEFORE := {"pine_forest": 24.0, "stone_field": 43.0, "dark_wood": 3
 const CHEST_FASTER := 0.09
 const OMEN_WORTH := [-0.35, 0.35]  ## quanto un presagio può cambiare quello che rende una visita
 const GUARDED_WORTH := 90.0  ## un baule sorvegliato dove di solito non ce n'è: il più ricco di quelli misurati
+const WANDERER_SHARE := 0.12 ## le borse dei viandanti, per chi li ammazza tutti: mai più di questa quota di una visita
 const NOTCH_VISITS := [4.0, 8.0]   ## visite per il materiale della tacca di una terra
 const NOTCH_WOOD := 2.0      ## legna: chi viene per quella ne porta via due pile
 const BAG_WOOD := 20         ## legna e pietra che ci si porta via da una visita (una pila di ognuna): il resto si lascia lì
@@ -187,6 +188,7 @@ func _run() -> void:
 	bad += _levels()
 	bad += _chests()
 	bad += _omens()
+	bad += _wanderers()
 	bad += _notches()
 	bad += _mending()
 	bad += _aids()
@@ -369,6 +371,35 @@ func _omens() -> int:
 			map.free()
 		bad += 0 if fine else 1
 		print("  %-20s %s  %s" % [omen.title, ", ".join(line), "ok" if fine else "FUORI"])
+	return bad
+
+
+## Le borse dei viandanti, con metà di quello che raccolgono lì (di solito li si incontra a metà giro): quanto valgono, e quanto della
+## visita per chi li ammazza tutti e per chi risponde solo a chi attacca. Ritorna quante terre sono fuori.
+func _wanderers() -> int:
+	print("VIANDANTI (una borsa in secondi di lavoro; quota della visita ammazzandoli tutti, o solo chi attacca)")
+	var road: GDScript = load("res://game/world/wanderers/wanderers.gd")
+	var picked: float = load("res://game/world/wanderers/wanderer.gd").BAG * 0.5 * active(&"res_wood_base")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var bad := 0
+	for land: String in LANDS:
+		var place: Resource = load("res://data/places/place_%s.tres" % land)
+		var map: Node = place.map_scene.instantiate()
+		var props: Node = map.get_node(^"Props")
+		var worth := 0.0
+		for stage: Array in LANDS[land]:
+			for n in CHEST_VISITS:
+				var found: Dictionary = road.pack(props, place.difficulty, {level = stage[0], kings = stage[1], best = {}, made = {}}, rng)
+				for item: ItemData in found.items:
+					worth += active(item.id) * found.items[item]
+		worth = worth / (CHEST_VISITS * LANDS[land].size()) + picked
+		var odds: Dictionary = road.LANDS[place.difficulty]
+		var all: float = worth * (odds.one + odds.two) / _toil[land].worth
+		var ok: bool = all <= WANDERER_SHARE
+		bad += 0 if ok else 1
+		print("  %-12s %4.0f s; %4.1f%% tutti, %4.1f%% chi attacca  %s" % [land, worth, all * 100.0, worth * odds.one * odds.foes / _toil[land].worth * 100.0, "ok" if ok else "TROPPO"])
+		map.free()
 	return bad
 
 

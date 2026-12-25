@@ -241,7 +241,8 @@ func _is_tap(event: InputEvent) -> bool:
 func _pick_target(screen_pos: Vector2) -> void:
 	var health := Targeting.at_screen(get_viewport(), screen_pos)
 	if health:
-		_player.set_enemy_target(health, true)
+		var again: bool = health == _player.enemy_target and Targeting.is_stranger(health)   # un viandante si lascia toccandolo ancora
+		_player.set_enemy_target(null if again else health, true)
 		return
 	var loot := Targeting.container_at_screen(get_viewport(), screen_pos)
 	if loot:

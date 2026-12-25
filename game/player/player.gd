@@ -1632,7 +1632,7 @@ func _show_gather_ring() -> void:
 func _hunted() -> bool:
 	for body in get_tree().get_nodes_in_group(Targeting.GROUP):
 		var enemy := body as Enemy
-		if enemy and enemy.state in [Enemy.State.CHASE, Enemy.State.ATTACK, Enemy.State.MARCH] and _flat_distance(enemy) <= GATHER_DANGER:
+		if enemy and enemy.after_player() and _flat_distance(enemy) <= GATHER_DANGER:
 			return true
 	return false
 
@@ -1678,11 +1678,12 @@ func set_enemy_target(health: Health, chosen := false) -> void:
 func _update_enemy_target() -> void:
 	if not is_instance_valid(enemy_target):
 		enemy_target = null            # sparito senza passare da cadavere: chi lo legge non deve trovare un nodo già tolto
+	var stranger := enemy_target != null and Targeting.is_stranger(enemy_target)   # un viandante: si tiene solo se scelto col tocco…
 	if enemy_target and (not is_instance_valid(enemy_target) or enemy_target.is_queued_for_deletion() \
-			or not enemy_target.get_parent().is_in_group(Targeting.GROUP)):   # cadavere di un nemico: non è più un bersaglio
+			or not (enemy_target.get_parent().is_in_group(Targeting.GROUP) or (stranger and _target_chosen))):   # cadavere di un nemico: non è più un bersaglio
 		set_enemy_target(null)
 	if enemy_target and _target_chosen:
-		if _distance_to(enemy_target) <= lose_range:
+		if _distance_to(enemy_target) <= lose_range and not (stranger and _nearest_enemy()):   # …e lascia il posto a un nemico vero
 			return
 		set_enemy_target(null)
 	var near := _nearest_enemy()

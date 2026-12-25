@@ -551,6 +551,32 @@ Richiesta dell'utente: «il giocatore deve sentire che la roba va raccolta anche
 
 Prova headless `tools/godot/test_hunt.gd` → `HUNT ok`. Per vederla subito: menu cheat → Mappa → «Il branco ti fiuta adesso».
 
+## Viandanti (2026-12-25, da provare con F5)
+
+Richiesta dell'utente: «Giocatori IA nelle zone: fanno le stesse cose del giocatore e si possono attaccare». Regole, numeri e battute di Claude, da confermare giocando. Codice: `game/world/wanderers/` (`wanderer.gd` = lui; `wanderers.gd` = quanti arrivano, chi sono, cosa portano e cosa dicono, figlio di `Seasons`), dati in `data/enemies/enemy_wanderer.tres`.
+
+**Nelle terre c'è qualcun altro.** Un uomo o una donna di un altro focolare, col suo nome («Ulf di Hvam»), la sua testa, i vestiti, l'arma e gli attrezzi del grado di quella terra.
+
+| | Terre verdi | Arancioni | Rosse |
+|---|---|---|---|
+| Ce n'è uno | 7 visite su 10 (due, 1,5 su 10) | 4,5 su 10 | 3,5 su 10 |
+| Ce l'ha col PG da subito | 1 su 10 | 3 su 10 | 4,5 su 10 |
+| Vita e colpi, rispetto a un predone | 62% | uguali | +20% |
+| Porta | cacciatore, lancia | battitore, spada o ascia | esploratore o lupo, armi del guardiano |
+| Fama di chi ha attaccato lui | 30 | 50 | 80 |
+
+- **Fa quello che fa il giocatore**, coi suoi gesti e i suoi tempi: taglia, spacca, raccoglie da terra (e quello che prende non c'è più), mangia quando è ferito. Prende solo roba comune (legna, pietra, fibre, bacche): minerali, legno duro, funghi e bauli li lascia al PG, e non tocca quello che il PG ha davanti.
+- **Coi nemici** si batte se gli vengono troppo vicini, qualche volta va a cercarseli, e fruga chi ha abbattuto. Sceglie: uno comune con un compagno al massimo, mai un forte, un orso o chi sta di guardia a un baule. Se il PG ne ha uno addosso lì accanto gli dà una mano; se l'hanno abbattuto in due, la prima volta divide quello che ha. I nemici che uccide da solo non danno Fama né imprese; basta averli feriti e contano.
+- **Col PG** è in pace: saluta, dopo un po' dice cosa ha visto (un baule ancora chiuso o un nemico forte, e da che parte), avverte se gli si punta l'arma. Il primo che si incontra non attacca mai.
+- **Si può attaccare**, ma solo volendolo: si aggancia toccandolo e si lascia toccandolo di nuovo; i colpi larghi, il Giro e gli urli non lo prendono; se arriva un nemico vero il bersaglio passa a quello. Colpito, risponde, e con lui chi ha visto; uno su due, ferito, scappa. Morto lascia tutta la borsa.
+- **Fuorilegge**: chi ne ammazza uno che non gli aveva fatto niente non prende Fama, e per tre giornate nelle terre tutti lo attaccano a vista. È un prezzo, non un muro: chi vuole fare il brigante può.
+- **Se ne va** nella nebbia con la borsa piena (24 pezzi: di solito dopo due o tre minuti, in cui fra un lavoro e l'altro gira la terra), o di corsa appena si sente il branco: è un altro modo di sapere che è ora. Dalle bestie scappa quando le sta prendendo: morti da soli non se ne trovano quasi mai.
+- **Quando non c'è**: a casa, sotto terra, la prima volta in una terra e nelle prime due visite alle terre verdi finché nessun re è caduto (come la caccia).
+- **Scia dei colpi**: fra loro è grigia; resta calda solo quella dei colpi per il PG. Sulla minimappa è una persona, o il segno dei predoni se è ostile.
+- **Com'è fatto**: una macchina a stati su due livelli, sopra quella dei nemici, che lo fa già inseguire, girare attorno agli ostacoli e combattere. Scartati: navmesh (mappe piccole, nodi che spariscono), behavior tree con un addon (sette compiti non lo ripagano), stati a nodi (sarebbero stati un secondo cervello accanto a quello del nemico).
+
+Quanto valgono le borse: [balance.md](balance.md) → «Viandanti». Prova headless `tools/godot/test_wanderers.gd` → `WANDERERS ok`. Per vederne uno subito: menu cheat → Mappa → «Un viandante vicino a te».
+
 ## Zaino: caselle e primo zaino (scelte dell'utente del 2026-12-19)
 
 Allineato ai dati di Frostborn (wiki dei fan: 15 caselle di base, massimo 30, zaino +5 presto, sacco +10 molto dopo).

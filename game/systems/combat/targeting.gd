@@ -4,6 +4,7 @@ class_name Targeting
 ## un raggio sulla collisione mancherebbe spesso.
 
 const GROUP := &"targets"              ## i corpi con un `Health` che ha un nome (Health._ready)
+const STRANGERS := &"strangers"        ## chi non ce l'ha col PG (Wanderer): si aggancia solo toccandolo, e i colpi che non sono per lui lo saltano
 const TOLERANCE_PX := 56.0             ## px a 720p: un polpastrello
 
 
@@ -14,7 +15,7 @@ static func at_screen(viewport: Viewport, screen_pos: Vector2) -> Health:
 		return null
 	var best: Health
 	var best_distance := TOLERANCE_PX
-	for body: Node3D in viewport.get_tree().get_nodes_in_group(GROUP):
+	for body: Node3D in viewport.get_tree().get_nodes_in_group(GROUP) + viewport.get_tree().get_nodes_in_group(STRANGERS):
 		var health := Health.of(body)
 		if not health or camera.is_position_behind(body.global_position):
 			continue
@@ -25,6 +26,10 @@ static func at_screen(viewport: Viewport, screen_pos: Vector2) -> Health:
 			best = health
 			best_distance = distance
 	return best
+
+
+static func is_stranger(health: Health) -> bool:
+	return health.get_parent().is_in_group(STRANGERS)
 
 
 ## Il contenitore (cadavere) sotto `screen_pos`: la sua figura a terra, dalla base a mezzo metro d'altezza.

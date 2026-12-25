@@ -293,6 +293,22 @@ Contati da `balance_report.gd` (sezioni «PRESAGI» e «TACCHE»): fuori fascia 
 - **I cinquanta** ([progression.md](progression.md)): 15 di Fama a nome più i gradini dell'impresa, 1.330 in tutto in almeno 16 uscite, quanto le tacche di sei terre (1.440). Non tolgono e non danno materiali: i draugr sono quelli di sempre.
 - **Tempi morti, prima e dopo** (giocatore automatico, 45 minuti, stesso seme): nel secondo atto 15 novità in più, buchi oltre i 4 minuti da 7,8 · 7,7 · 7,0 a 7,7 · 4,7 · 4,7; nel terzo 12 in più, il più lungo da 5,3 a 4,6. Stesso passo della storia.
 
+## Viandanti (2026-12-25)
+
+Regole in [gameplay.md](gameplay.md) → «Viandanti». Contati da `balance_report.gd` (sezione «VIANDANTI»): fuori fascia non danno `BALANCE ok`.
+
+- **La borsa** è un baule semplice di quella terra, a volte (4 su 10) con un unguento o una benda e di rado (1 su 10) con un pezzo di scorta, più quello che ha raccolto lì (24 pezzi al massimo; nella tabella metà, perché di solito lo si incontra a metà giro).
+
+| | Bosco di pini | Pietraia | Bosco cupo | Gola delle rocce | Foresta morta | Picchi di ferro |
+|---|---|---|---|---|---|---|
+| Una borsa, in secondi di lavoro | 85 | 109 | 158 | 255 | 240 | 328 |
+| Ammazzandoli tutti, sulla visita | 7,6% | 7,1% | 4,0% | 3,6% | 3,0% | 2,8% |
+| Solo chi attacca | 0,6% | 0,6% | 1,2% | 1,1% | 1,3% | 1,3% |
+
+- **Regola**: chi li ammazza tutti non passa mai il 12% di una visita. Fare il brigante è un modo di giocare, non una via più corta: costa anche la Fama, che per tre giornate non arriva da nessuno di loro.
+- **Quello che tolgono**: 24 pezzi di roba comune su una terra che ne ha da 80 (Picchi di ferro) a 240 (Bosco cupo); niente minerali, legno duro e bauli.
+- **Un nuovo tipo di viandante** prende arma, attrezzi e vestiti dal grado della terra (`Wanderers.WEAPONS`, `TOOLS`, `OUTFITS`) e i colpi dal genere dell'arma (`Wanderer.BLOWS`), così danno e vita restano quelli di un predone di quell'anello.
+
 ## I vestiti si consumano (2026-12-25)
 
 Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. Le regole e i numeri sono di Claude, da confermare giocando.

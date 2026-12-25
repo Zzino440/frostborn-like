@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_data.gd" id="r1"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="r2"]
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_effort.tres" id="r6"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r7"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_hurt.tres" id="r12"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_death.tres" id="r13"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_step.tres" id="snd_step_a"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/raider_alert.tres" id="snd_alert_a"]
+
+[sub_resource type="Resource" id="blow"]
+script = ExtResource("r2")
+damage = 42.0
+reach = 1.9
+arc_deg = 90.0
+lunge = 0.3
+hitstop = 0.0
+
+[sub_resource type="Resource" id="m_blow"]
+script = ExtResource("r4")
+id = &"blow"
+windup = 0.43
+recover = 0.8
+damage = 42.0
+reach = 1.9
+lunge = 0.3
+arc_deg = 90.0
+distance = Vector2(0, 1.8)
+sound = ExtResource("r6")
+impact_sound = ExtResource("r7")
+
+[sub_resource type="Resource" id="m_side_step"]
+script = ExtResource("r4")
+id = &"side_step"
+shape = 8
+clip_name = &"run"
+windup = 0.03
+recover = 0.05
+reach = 2.0
+speed = 8.0
+distance = Vector2(0, 3)
+recharge = 5.0
+on_threat = true
+sound = ExtResource("r6")
+
+[resource]
+script = ExtResource("r1")
+id = &"enemy_wanderer"
+display_name = "Viandante"
+fame = 0
+biped = true
+max_health = 270.0
+bar_height = 2.1
+speed = 3.0
+detect_range = 10.0
+leash_range = 25.0
+attack = SubResource("blow")
+attack_interval = 2.3
+windup = 0.43
+moves = Array[ExtResource("r4")]([SubResource("m_blow"), SubResource("m_side_step")])
+alert_sound = ExtResource("snd_alert_a")
+attack_sound = ExtResource("r6")
+bite_hit_sound = ExtResource("r7")
+hit_sound = ExtResource("r12")
+death_sound = ExtResource("r13")
+step_sound = ExtResource("snd_step_a")

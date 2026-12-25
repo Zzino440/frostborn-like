@@ -202,6 +202,8 @@ Direzione **E: tono medio e luce** (2026-12-19, scelta dell'utente sul canvas, r
 - **Slot rapidi**: vetro scuro `#12171c` α 0,58 (vuoti α 0,34) con **filo chiaro** α 0,22, angoli 6; scelto = filo ghiaccio 2 px con alone. La rarità sull'HUD colora **solo il filo**, mai il fondo.
 - **Misure uniformi** (richiesta dell'utente, 2026-12-21): slot rapidi e icone accanto 72 px, pulsante dell'arma 108 (1,5 volte uno slot), pulsanti tondi secondari (Raccogli, consumabili) 72–84, mosse, urlo e schivata 88 (2026-12-22: si toccano senza guardare); mai un pulsante d'azione molto più grande del resto.
 - **Adesso** (2026-12-24): il rosso acceso `#ff6b3d` con un anello che si stringe vuol dire «premi ora», e solo quello: sul pulsante Schivata e nel lampo davanti a chi sta per colpire. L'oro resta dei colpi forti e delle occasioni del giocatore («Schivato!», anello ai piedi di chi è scoperto).
+- **Tempo che manca** (orologio della caccia, 2026-12-24): un filo attorno alla minimappa che si consuma, ghiaccio `#8fd6f2` finché è tranquillo, ambra `#e3a24a` da quando ti hanno fiutato, rosso `#ff6b3d` quando sono qui; il tempo scritto solo dal primo avviso (`docs/ui.md` → «Minimappa»).
+- **Riquadri dal vivo** (`LiveView`, 2026-12-24): dove conta vedere una cosa com'è (il PG in Eroe, il focolare ai suoi gradini) il pannello mostra il modello vero in 3D, non un'icona né un render fermo; 30 volte al secondo e solo quando si vede.
 - **Joystick**: **anello** chiaro α 0,55 di 3 px su un velo appena scuro, levetta piena chiara α 0,8.
 - **Vita**: barra 16 px con filo chiaro α 0,22 attorno.
 - **Suggerimenti** (primi passi, 2026-12-23): riquadro piccolo con una **punta** dello stesso colore (20 px di base, 10 di altezza) verso il comando di cui parla.

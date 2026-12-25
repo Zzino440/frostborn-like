@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/wanderers/wanderer.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/combat/health.gd" id="2"]
+[ext_resource type="Resource" path="res://data/enemies/enemy_wanderer.tres" id="3"]
+[ext_resource type="Script" path="res://game/world/enemies/humanoid_model.gd" id="4"]
+[ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
+[ext_resource type="Resource" path="res://data/map_icons/map_icon_person.tres" id="mm_icon"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/hit_fx_cloth.tscn" id="fx"]
+[ext_resource type="Script" path="res://game/world/marks/breath.gd" id="breath"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.35
+height = 1.5
+
+[node name="Wanderer" type="CharacterBody3D"]
+script = ExtResource("1")
+data = ExtResource("3")
+clip_idle = &"idle"
+clip_run = &"run"
+clip_walk = &"walk"
+clip_dead = &"death"
+clip_idle_call = &""
+wake_range = 200.0
+run_clip_speed = 3.2
+walk_clip_speed = 2.0
+run_step_times = PackedFloat32Array(0.02, 0.39)
+walk_step_times = PackedFloat32Array(0.03, 0.47)
+hit_fx = ExtResource("fx")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+script = ExtResource("4")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("shape")
+
+[node name="MapMarker" type="Node3D" parent="."]
+script = ExtResource("mm_script")
+icon = ExtResource("mm_icon")
+
+[node name="Breath" type="Node" parent="."]
+script = ExtResource("breath")

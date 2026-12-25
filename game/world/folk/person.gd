@@ -13,7 +13,6 @@ const HEAD_MOST := 1.15                      ## radianti: oltre, la testa non si
 const NEAR := 13.0                           ## da qui in là la clip va a scatti di SLOW secondi
 const FAR := 24.0                            ## e da qui sta ferma: è fuori dallo schermo
 const SLOW := 0.12
-const SAY_TIME := 5.5
 const TALK_ICON := preload("res://assets/third_party/game_icons/discussion.svg")
 const ON_MAP := preload("res://data/map_icons/map_icon_person.tres")
 
@@ -28,9 +27,8 @@ var _goal := Vector3.INF                     ## dove sta andando (INF = è arriv
 var _facing := 0.0
 var _player: Node3D
 var _late := 0.0
-var _line := Label3D.new()
+var _line := Saying.new()
 var _mark := Sprite3D.new()
-var _words: Tween
 var _time := 0.0
 
 
@@ -42,22 +40,8 @@ func _ready() -> void:
 	use.direct = true
 	add_child(use)
 	use.used.connect(_on_used)
-	_line.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_line.no_depth_test = true
-	_line.fixed_size = true
-	_line.pixel_size = 0.0011
-	_line.font = preload("res://assets/fonts/barlow/Barlow-Bold.ttf")
-	_line.font_size = 24
-	_line.outline_size = 8
-	_line.modulate = Color(0.97, 0.94, 0.86)
-	_line.outline_modulate = Color(0.06, 0.05, 0.05, 0.9)
-	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_line.width = 330.0
-	_line.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_line.render_priority = 6
-	_line.outline_render_priority = 5
 	_line.position.y = head + 0.12
-	_line.hide()
+	_line.over.connect(_show_mark)
 	add_child(_line)
 	_mark.texture = data.service_icon
 	_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -90,22 +74,8 @@ func walk_to(at: Vector3, facing: float) -> void:
 
 
 func say(text: String) -> void:
-	if _words:
-		_words.kill()
-	_line.text = text
-	_line.modulate.a = 0.0
-	_line.outline_modulate.a = 0.0
-	_line.show()
+	_line.say(text)
 	_mark.hide()
-	_words = create_tween()
-	_words.tween_property(_line, ^"modulate:a", 1.0, 0.3)
-	_words.parallel().tween_property(_line, ^"outline_modulate:a", 0.9, 0.3)
-	_words.tween_interval(SAY_TIME)
-	_words.tween_property(_line, ^"modulate:a", 0.0, 0.5)
-	_words.parallel().tween_property(_line, ^"outline_modulate:a", 0.0, 0.5)
-	_words.tween_callback(func() -> void:
-		_line.hide()
-		_show_mark())
 
 
 ## È al suo posto: cosa fa da fermo.
