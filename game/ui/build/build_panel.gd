@@ -8,7 +8,8 @@ extends Control
 ## senza pavimento). Il baule si gira con Ruota (quarti di giro) e si smantella solo vuoto; un pavimento con sopra un baule non
 ## si smantella. Il focolare si può solo spostare. Una porta o una finestra puntata su un muro ne prende il posto, gratis
 ## (BasePlot.swap_at). Accanto a Smantella c'è Potenzia (costo del livello successivo,
-## docs/gameplay.md → «Livelli di pavimenti e muri»): il pezzo resta evidenziato al nuovo livello.
+## docs/gameplay.md → «Livelli di pavimenti e muri»): il pezzo resta evidenziato al nuovo livello. «Tutti» potenzia insieme quelli
+## come lui: il primo tocco li evidenzia e dice quanto costano, il secondo conferma.
 ## Trascinare fuori dal fantasma sposta la vista entro il recinto. Il root ferma i tocchi: col pannello aperto
 ## joystick e bersagli non li ricevono (l'HUD nasconde i suoi comandi e ferma il PG).
 ## Linguette Strutture | Arredi (canvas CostruzioneD): gli arredi (bauli e stazioni) si creano dal Crafting e qui si
@@ -25,6 +26,7 @@ const TAP_SLOP := 12.0        ## px: oltre, il tocco diventa un trascinamento
 const GRAB_RADIUS := 60.0     ## px dalla figura del fantasma: si trascina lui invece della vista
 const TOUCH_RADIUS := 26.0    ## px: un tocco così vicino è sul fantasma, e lo costruisce
 const GLIDE := 0.08           ## s: il fantasma scivola da un posto all'altro
+const WAVE := 0.07            ## s: fra un pezzo e l'altro, potenziandoli insieme
 const WOOD := preload("res://data/items/resources/res_wood_base.tres")
 const CLOSE_ICON := preload("res://assets/ui/icons/ui_close_base_icon_v01.svg")
 const CHECK_ICON := preload("res://assets/ui/icons/ui_check_base_icon_v01.svg")
@@ -55,6 +57,8 @@ var _moving: Variant                  ## da dove viene il pezzo che si sta spost
 var _covered: Node3D                  ## il muro di cui il fantasma prenderebbe il posto: intanto non si vede
 var _target: Variant                  ## pezzo costruito evidenziato per spostarlo o smantellarlo
 var _target_top := 0.0
+var _together: Array = []             ## i pezzi che «Tutti» sta per potenziare, evidenziati: il secondo tocco conferma
+var _working := false                 ## li sta potenziando, uno dopo l'altro: intanto i tocchi non valgono
 var _pressed := false
 var _moved := false
 var _grab_ghost := false
@@ -86,6 +90,7 @@ var _remove: HBoxContainer
 var _remove_button: Button
 var _move_button: Button
 var _upgrade_button: Button
+var _all_button: Button
 
 
 func _ready() -> void:
@@ -218,7 +223,7 @@ func _build_ui() -> void:
 	var keep := _icon_button(CLOSE_ICON, "Annulla")
 	keep.theme_type_variation = &"CloseButton"
 	keep.custom_minimum_size = Vector2(48, 48)
-	keep.pressed.connect(_set_target.bind(null))
+	keep.pressed.connect(func() -> void: _set_target(null if _together.is_empty() else _target))
 	_remove.add_child(keep)
 	_move_button = RoomyButton.new()
 	_move_button.theme_type_variation = &"AccentButton"
@@ -247,6 +252,14 @@ func _build_ui() -> void:
 	_upgrade_button.add_theme_constant_override(&"icon_max_width", 24)
 	_upgrade_button.pressed.connect(_on_upgrade)
 	_remove.add_child(_upgrade_button)
+	_all_button = RoomyButton.new()
+	_all_button.theme_type_variation = &"AccentButton"
+	_all_button.focus_mode = Control.FOCUS_NONE
+	_all_button.custom_minimum_size = Vector2(0, 48)
+	_all_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_all_button.add_theme_constant_override(&"icon_max_width", 24)
+	_all_button.pressed.connect(_on_upgrade_all)
+	_remove.add_child(_all_button)
 
 
 ## Un pulsante per pezzo del recinto: il recinto arriva con la mappa, dopo l'HUD, e si cerca alla prima apertura.
@@ -364,15 +377,53 @@ func _refresh() -> void:
 		var next := _plot.next_level(_target)
 		var gives := "torna nello zaino" if _is_furniture(_plot.node_at(_target).get_meta(&"piece")) else "torna tutto il legno"
 		_hint.text = block if block != "" else "Smantella: " + gives
+		var sure := not _together.is_empty()
 		_move_button.disabled = _plot.move_block(_target) != ""
-		_remove_button.visible = not BasePlot.is_hearth(_target)
+		_move_button.visible = not sure
+		_remove_button.visible = not BasePlot.is_hearth(_target) and not sure
 		if next:
 			_hint.text += "  ·  Potenzia: %s (livello %d)" % [next.display_name, next.level]
 			_upgrade_button.disabled = not _affordable(next)
-		_upgrade_button.visible = next != null
+		_upgrade_button.visible = next != null and not sure
 		_remove_button.disabled = block != ""
+		_show_all(_plot.alike(_target) if next else [])
 	else:
 		_hint.text = "Scegli un pezzo a sinistra, o toccane uno costruito per spostarlo, potenziarlo o smantellarlo"
+
+
+## «Tutti»: quanti pezzi come questo si possono potenziare con quello che si ha; dopo il primo tocco, quanto costano insieme.
+func _show_all(alike: Array) -> void:
+	var payable := _payable(alike).size()
+	_all_button.visible = alike.size() > 1
+	_all_button.disabled = payable < 2
+	_all_button.icon = null
+	_all_button.text = "Tutti  ×%d" % alike.size() if payable < 2 or payable == alike.size() else "Tutti  %d su %d" % [payable, alike.size()]
+	if not _together.is_empty():
+		var cost := _cost_of(_together)
+		_all_button.text = "Potenzia %d pezzi  %s" % [_together.size(), _cost_text(cost)]
+		_all_button.icon = _cost_icon(cost)
+		_hint.text = "Tocca ancora Potenzia per confermare, ✗ per lasciar perdere"
+
+
+func _cost_of(spots: Array) -> Dictionary[ItemData, int]:
+	var out: Dictionary[ItemData, int] = {}
+	for spot in spots:
+		var cost := _plot.next_level(spot).cost
+		for item in cost:
+			out[item] = out.get(item, 0) + cost[item]
+	return out
+
+
+## I primi pezzi di `spots` che si possono pagare tutti insieme.
+func _payable(spots: Array) -> Array:
+	var left := {}
+	for i in spots.size():
+		var cost := _plot.next_level(spots[i]).cost
+		for item in cost:
+			left[item] = left.get(item, _count(item)) - cost[item]
+			if left[item] < 0:
+				return spots.slice(0, i)
+	return spots
 
 
 ## Quanti se ne hanno: zaino e bauli.
@@ -460,6 +511,9 @@ func _show_grid(on: bool) -> void:
 # --- Tocchi sul mondo ----------------------------------------------------------------------------------------
 
 func _gui_input(event: InputEvent) -> void:
+	if _working:
+		accept_event()
+		return
 	var button := event as InputEventMouseButton
 	if button and button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed:
@@ -532,6 +586,8 @@ func _on_ghost(screen: Vector2, slack: float) -> bool:
 
 ## Sceglie il pezzo `index` della colonna (lo stesso di nuovo, o -1, = nessuno).
 func _pick(index: int) -> void:
+	if _working and index >= 0:
+		return
 	var piece: BuildPieceData = _plot.pieces[index] if _plot and index >= 0 else null
 	if piece == _piece and _moving == null:
 		piece = null
@@ -753,6 +809,9 @@ func _on_move() -> void:
 # --- Smantella -----------------------------------------------------------------------------------------------
 
 func _set_target(spot: Variant) -> void:
+	for s in _together:
+		_tint(s, null)
+	_together = []
 	if _target != null:
 		_highlight(_target, null)
 	_target = spot
@@ -785,8 +844,12 @@ func _cost_icon(cost: Dictionary) -> Texture2D:
 
 func _highlight(spot: Variant, mat: Material) -> void:
 	for s in _plot.removal(spot):
-		for mesh in _meshes_of(_plot.node_at(s)):
-			mesh.material_overlay = mat
+		_tint(s, mat)
+
+
+func _tint(spot: Variant, mat: Material) -> void:
+	for mesh in _meshes_of(_plot.node_at(spot)):
+		mesh.material_overlay = mat
 
 
 func _on_remove() -> void:
@@ -815,16 +878,46 @@ func _on_upgrade() -> void:
 	if not next or not _affordable(next):
 		_play(REJECT_SOUND)
 		return
-	for item in next.cost:
-		Supplies.take(item, next.cost[item], _player)
 	var spot: Variant = _target
 	_set_target(null)
-	_plot.upgrade(spot)
-	PieceFx.land(_plot.node_at(spot), _plot.footprint(spot))
-	GameEvents.upgraded.emit(next)
+	_improve(spot)
 	_set_target(spot)
 	_play(UPGRADE_SOUND)
 	Haptics.buzz(40)
+
+
+## «Tutti»: prima si vede quali, poi un pezzo dopo l'altro a partire da quello toccato. Ognuno si paga quando tocca a lui: chiudendo
+## a metà, quelli che restano sono com'erano.
+func _on_upgrade_all() -> void:
+	if _together.is_empty():
+		var spots := _payable(_plot.alike(_target))
+		_highlight(_target, null)
+		for spot in spots:
+			_tint(spot, _pick_mat)
+		_together = spots
+		_refresh()
+		return
+	var todo := _together
+	_set_target(null)
+	_working = true
+	for spot in todo:
+		_improve(spot)
+		_play(PLACE_SOUND)
+		await get_tree().create_timer(WAVE).timeout
+		if not visible:
+			break
+	_working = false
+	_play(UPGRADE_SOUND)
+	Haptics.buzz(40)
+
+
+func _improve(spot: Variant) -> void:
+	var next := _plot.next_level(spot)
+	for item in next.cost:
+		Supplies.take(item, next.cost[item], _player)
+	_plot.upgrade(spot)
+	PieceFx.land(_plot.node_at(spot), _plot.footprint(spot))
+	GameEvents.upgraded.emit(next)
 
 
 func _play(stream: AudioStream) -> void:
@@ -843,6 +936,7 @@ func _process(_delta: float) -> void:
 		_place(_actions, top - Vector2(_actions.size.x * 0.5, _actions.size.y + 10))
 		_place(_why, base + Vector2(-_why.size.x * 0.5, 14))
 	if _remove.visible:
+		_remove.reset_size()              # i pulsanti cambiano: resta centrato sul pezzo
 		var top := _screen_of(_plot.node_at(_target).global_position + Vector3.UP * _target_top)
 		_place(_remove, top - Vector2(_remove.size.x * 0.5, _remove.size.y + 10))
 

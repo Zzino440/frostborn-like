@@ -33,7 +33,7 @@ const TIPS := {
 	"Tieni premuto uno slot rapido per scegliere cosa ci sta.": 1,
 	"Nella base quello che tagli non ricresce: scegli bene cosa abbattere.": 1,
 	"Smantellando un pezzo della base riprendi tutto quello che è costato.": 1,
-	"In Costruzione tocca un muro o un pavimento che hai già: Potenzia lo migliora.": 2,
+	"In Costruzione tocca un muro o un pavimento che hai già: Potenzia lo migliora, Tutti migliora anche gli altri.": 2,
 	"Far crescere il focolare apre stazioni nuove.": 2,
 	"Le stazioni lavorano anche a gioco chiuso: lasciale cariche prima di uscire.": 3,
 	"I funghi crescono solo ai piedi degli alberi: i porcini fanno una zuppa, i cappelli rossi un infuso.": 3,

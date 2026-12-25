@@ -413,6 +413,18 @@ func next_level(spot: Variant) -> BuildPieceData:
 	return node.get_meta(&"piece").upgrade if node else null
 
 
+## I pezzi che si potenziano come quello in `spot`, lui compreso e dal più vicino a lui: i pavimenti, o i muri con porte e finestre,
+## che sono al suo stesso livello.
+func alike(spot: Variant) -> Array:
+	var level: int = node_at(spot).get_meta(&"piece").level
+	var at := spot_transform(spot).origin
+	var out: Array = (floors if spot is Vector2i else walls).keys().filter(func(s: Variant) -> bool:
+		return next_level(s) != null and node_at(s).get_meta(&"piece").level == level)
+	out.sort_custom(func(a: Variant, b: Variant) -> bool:
+		return spot_transform(a).origin.distance_squared_to(at) < spot_transform(b).origin.distance_squared_to(at))
+	return out
+
+
 ## Potenzia: il pezzo in `spot` lascia il posto al suo livello successivo. Il costo lo toglie chi chiama.
 func upgrade(spot: Variant) -> void:
 	replace(spot, next_level(spot))

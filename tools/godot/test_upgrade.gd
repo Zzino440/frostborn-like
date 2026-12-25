@@ -79,14 +79,40 @@ func _run() -> void:
 			and plot.refund(edge).get(NAIL, 0) == WALL_LOG.cost[NAIL],
 			"smantellando torna il costo dei due livelli (%s)" % plot.refund(edge))
 	panel._set_target(null)
+
+	# 4. Tutti insieme: solo quelli che si possono pagare, dal più vicino; un tocco li mostra, il secondo conferma
+	var other := Vector3i(5, 7, EDGE_N)
+	var alike: Array = plot.alike(other)
+	_check(alike.size() > 3 and alike[0] == other and not edge in alike and alike.all(func(s: Variant) -> bool: return s is Vector3i),
+			"come lui ce ne sono %d, tutti muri del suo livello" % alike.size())
+	_player.inventory.clear()
+	_player.inventory.add_item(PLANK, WALL_LOG.cost[PLANK] * 2 + 1)
+	_player.inventory.add_item(NAIL, WALL_LOG.cost[NAIL] * 2)
+	panel._set_target(other)
+	_check(panel._all_button.visible and not panel._all_button.disabled and "2 su %d" % alike.size() in panel._all_button.text,
+			"materiali per due: «%s»" % panel._all_button.text)
+	panel._on_upgrade_all()
+	_check(panel._together.size() == 2 and plot.node_at(other).get_meta(&"piece") == WALL and not panel._upgrade_button.visible,
+			"il primo tocco li mostra soltanto: «%s»" % panel._all_button.text)
+	panel._remove.get_child(0).pressed.emit()
+	_check(panel._together.is_empty() and panel._target == other and panel._upgrade_button.visible, "✗ torna al pezzo toccato")
+	panel._on_upgrade_all()
+	panel._on_upgrade_all()
+	await _frames(60)
+	var done: Array = alike.filter(func(s: Variant) -> bool: return plot.node_at(s).get_meta(&"piece").level == 2)
+	_check(done == alike.slice(0, 2) and not panel._working, "il secondo ne potenzia %d, i più vicini" % done.size())
+	_check(_player.inventory.get_item_count(PLANK) == 1 and not _player.inventory.has_item(NAIL), "pagati tutti e due, non di più")
+	panel._set_target(alike[2])
+	_check(panel._all_button.visible and panel._all_button.disabled, "senza più materiali: Tutti spento")
+	panel._set_target(null)
 	panel.hide()
 
-	# 4. Salvataggio: il livello resta
+	# 5. Salvataggio: il livello resta
 	save_game.save()
 	await _restart()
 	plot = _main.map.get_node("BasePlot")
 	_check(plot.node_at(edge) != null and plot.node_at(edge).get_meta(&"piece") == WALL_LOG, "riletto al livello 2")
-	_check(plot.node_at(Vector3i(5, 7, EDGE_N)).get_meta(&"piece") == WALL, "gli altri restano al livello 1")
+	_check(plot.node_at(other).get_meta(&"piece") == WALL_LOG and plot.node_at(alike[-1]).get_meta(&"piece").level == 1, "anche gli altri, e chi non è stato toccato")
 
 	print("UPGRADE ok" if _fails == 0 else "UPGRADE %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
