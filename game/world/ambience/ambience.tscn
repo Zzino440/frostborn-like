@@ -33,7 +33,8 @@ light_color = Color(1, 0.96, 0.9, 1)
 shadow_enabled = true
 shadow_bias = 0.02
 shadow_normal_bias = 0.6
-directional_shadow_max_distance = 60.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 26.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
