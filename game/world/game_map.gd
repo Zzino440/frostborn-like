@@ -71,6 +71,7 @@ func _exit_tree() -> void:
 func lay_snow() -> void:
 	if terrain:
 		SnowLay.paint(self, terrain.data, $MapEdge.fog_full)
+		GroundMaps.give(terrain)
 		add_child(GroundCover.new(self))
 		$Ambience/Wind.read_ground(terrain.data, Vector2($MapEdge.fog_start, $MapEdge.fog_full))
 		if shafts > 0:

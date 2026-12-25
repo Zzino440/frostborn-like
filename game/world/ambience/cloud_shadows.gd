@@ -26,6 +26,9 @@ var _mat: Resource   # Terrain3DMaterial della mappa (Ambience e Terrain3D sono 
 
 
 func _ready() -> void:
+	if not enabled:   # ogni parametro scritto fa ricaricare tutto il materiale del terreno: da spente non scrivono niente
+		set_process(false)
+		return
 	var noise := FastNoiseLite.new()
 	noise.seed = randi()
 	noise.frequency = 0.03
@@ -54,4 +57,4 @@ func _process(delta: float) -> void:
 	var dir := Vector2.from_angle(deg_to_rad(_wind.direction_deg))
 	_scroll = (_scroll + dir * speed * (1.0 + 0.5 * _wind.gust) * delta).posmod(period)
 	_mat.set_shader_param("cloud_offset", _scroll)
-	_mat.set_shader_param("cloud_strength", strength if enabled else 0.0)
+	_mat.set_shader_param("cloud_strength", strength)

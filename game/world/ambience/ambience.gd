@@ -171,6 +171,7 @@ func show_plain(on: bool) -> void:
 		_sun.light_color = PRESETS[DAY].sun_color
 		_sun.light_energy = PRESETS[DAY].sun_energy
 		_glow.visible = false
+		RenderingServer.global_shader_parameter_set(&"ambient_now", Vector3.ONE * 0.5225)   # il grigio di Minimap._bake (0,75), lineare
 	else:
 		apply(preset)
 
@@ -178,7 +179,10 @@ func show_plain(on: bool) -> void:
 ## L'atmosfera sopra la luce di base: stato di adesso → freddo dell'assalto → aria della terra.
 func _write_air() -> void:
 	RenderingServer.global_shader_parameter_set(&"rain_amount", _air.rainfall if preset == DAY else 0.0)   # al chiuso è asciutto
-	if preset != DAY or not is_node_ready():
+	if not is_node_ready():
+		return
+	if preset != DAY:
+		_share_ambient()
 		return
 	_sun.rotation_degrees.x = -_air.sun_elevation
 	_sun.light_color = _air.sun_color.lerp(COLD_SUN, COLD * chill)
@@ -194,6 +198,7 @@ func _write_air() -> void:
 		_env.ambient_light_color = _env.ambient_light_color.lerp(FLASH, flash)
 		_env.ambient_light_energy += FLASH_POWER * flash
 		air = air.lerp(FLASH * 1.5, flash)
+	_share_ambient()
 	_env.adjustment_saturation = _air.saturation
 	_env.adjustment_contrast = _air.contrast
 	var own := fog_color.a > 0.0
@@ -221,6 +226,12 @@ func _write_air() -> void:
 	fire = _air.fire
 
 
+## La luce ambiente anche a chi la somma da sé (terrain_light.gdshader): lineare, come la usa Godot.
+func _share_ambient() -> void:
+	var c := _env.ambient_light_color.srgb_to_linear() * _env.ambient_light_energy
+	RenderingServer.global_shader_parameter_set(&"ambient_now", Vector3(c.r, c.g, c.b))
+
+
 func _process(_delta: float) -> void:
 	if not _glow.visible:
 		return
@@ -246,6 +257,8 @@ func apply(index: int) -> void:
 	_env.background_mode = Environment.BG_COLOR if p.amb_sky == 0.0 else Environment.BG_SKY   # al chiuso niente cielo: nero
 	_env.background_color = p.sky_top
 	_env.ambient_light_sky_contribution = p.amb_sky
+	# dove il cielo non ci mette niente non va nemmeno letto: con la sorgente «cielo» ogni pixel lo leggeva per moltiplicarlo per zero
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if preset == DAY or p.amb_sky == 0.0 else Environment.AMBIENT_SOURCE_SKY
 	_env.ambient_light_color = amb_color if amb_color.a > 0.0 else p.amb_color
 	_env.ambient_light_energy = p.amb_energy
 	var quality := Settings.get_quality()

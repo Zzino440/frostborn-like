@@ -26,10 +26,10 @@ const KIT: Dictionary[ItemData, int] = {
 var _player: Node
 var _times: Label
 
-## Effetti spegnibili dalla scheda Grafica: chiave di Ambience.debug_off (normals = normal map del terreno).
+## Effetti spegnibili dalla scheda Grafica: chiave di Ambience.debug_off.
 const GRAPHICS_TOGGLES := [
 	["shadows", "Ombre del sole"], ["clouds", "Ombre di nuvole"], ["tonemap", "Resa colore (spenta = lineare)"],
-	["adjust", "Regolazioni colore"], ["fog", "Nebbia"], ["normals", "Normal map del terreno"],
+	["adjust", "Regolazioni colore"], ["fog", "Nebbia"],
 ]
 
 
@@ -103,7 +103,7 @@ func _graphics_tab() -> Control:
 	for t: Array in GRAPHICS_TOGGLES:
 		var check := CheckBox.new()
 		check.text = t[1]
-		check.button_pressed = t[0] != "normals"   # la normal map è spenta di base (terrain_light.gdshader)
+		check.button_pressed = true
 		check.focus_mode = Control.FOCUS_NONE
 		check.custom_minimum_size.y = 48
 		check.toggled.connect(_set_effect.bind(t[0]))
@@ -112,11 +112,6 @@ func _graphics_tab() -> Control:
 
 
 func _set_effect(on: bool, key: String) -> void:
-	if key == "normals":
-		var terrain := _map().get_node_or_null("Terrain3D")
-		if terrain:
-			terrain.material.set_shader_param(&"normal_maps", on)
-		return
 	var ambience := get_tree().get_first_node_in_group(&"ambience")
 	ambience.debug_off[key] = not on
 	ambience.apply(ambience.preset)
