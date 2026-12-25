@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="defense"]
 script = ExtResource("2")
-value = 2.0
+value = 2.5
 
 [sub_resource type="Resource" id="reduction"]
 script = ExtResource("2")
@@ -20,6 +20,11 @@ script = ExtResource("2")
 stat = 6
 value = 5.0
 
+[sub_resource type="Resource" id="weight"]
+script = ExtResource("2")
+stat = 5
+value = -0.01
+
 [resource]
 script = ExtResource("1")
 id = &"wear_boots_raven"
@@ -29,10 +34,11 @@ display_name = "Stivali del corvo"
 description = "Schinieri con le piume, lame d'acciaio sul piede. Il corvo arriva a battaglia finita, tu prima."
 rarity = 2
 slot = 4
+armor = 2
 wear_male = ExtResource("3")
 hides = PackedStringArray("feet", "leg_end")
 power = 6
 durability = 30
 mend_with = ExtResource("mend")
 mend_count = 6
-modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("warmth")])
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("warmth"), SubResource("weight")])

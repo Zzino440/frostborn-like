@@ -29,6 +29,7 @@ display_name = "Guanti dell'esploratore"
 description = "Polsini alti, foderati di pelo. La presa tiene anche nel gelo."
 rarity = 2
 slot = 2
+armor = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("hands", "sleeve_end")
 power = 6

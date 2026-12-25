@@ -19,6 +19,7 @@ func _ready() -> void:
 func bind(player: Node) -> void:
 	_player = player
 	player.dodged.connect(_button.run)
+	player.dodge_back.connect(_button.run.bind(0.0))
 
 
 func _process(_delta: float) -> void:

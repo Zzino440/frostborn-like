@@ -29,6 +29,7 @@ display_name = "Stivali dell'esploratore"
 description = "Cinghie strette, suola bassa. Sul risvolto, la rosa dei venti."
 rarity = 2
 slot = 4
+armor = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("feet", "leg_end")
 power = 6

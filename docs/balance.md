@@ -112,8 +112,44 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 - **Costo**: ogni grado costa ~2,6 volte il precedente (regola 2) e chiede un materiale dell'anello nuovo. Il grado si finisce dentro il suo anello: nessun livello di Fama tiene chiuso un pezzo quando i materiali ci sono già tutti da un pezzo.
 - **Il grado comincia alla stazione di prima** (2026-12-22): stivali e guanti dell'esploratore e del corvo si fanno alla fucina, stivali e bracciali del grado 4 all'incudine. Col primo rame e la prima pelliccia d'orso ci si veste nella stessa sessione, prima della stazione nuova; costi, livelli e Forza sono quelli di prima. (Prima i cinque capi del guardiano aspettavano l'incudine e uscivano tutti insieme: nella partita del giocatore automatico, in mezzo minuto.)
 - **Un segno per grado**, oltre ai numeri: stivali da cacciatore +3% di passo, bracciali del battitore o guanti del veterano −10% di consumo, giacca dell'esploratore o corazza del corvo +15 vita, giaco del custode, giacca del lupo o corazza dello jarl +25 vita, elmo del custode, cappuccio del lupo o elmo dello jarl urli e mosse un po' più pronti.
-- **Armature per tipo** (idea dell'utente del 2026-12-24, si costruisce a serie del guerriero finita): oggi i vestiti dello stesso grado hanno gli stessi numeri. Poi ogni tipo (cacciatore, guerriero, mago) avrà i suoi bonus passivi, e il guerriero più difesa ma passo più lento. Si fanno **insieme**: nei dati il passo più lento è un passivo col segno meno nella stessa lista (`StatModifier`, `MOVE_SPEED`), e si tara una volta sola. Allora si decide se i segni per grado qui sopra diventano quelli del tipo; confronto con Frostborn, dove ogni classe è specializzata in armatura leggera, media o pesante (`docs/research/frostborn-wiki/pages/Warrior.wiki`).
+- **Armature per tipo** (2026-12-25): a parità di grado, costi, Forza e segni sono uguali; difesa, passo e bonus cambiano col tipo → «Armature per tipo», qui sotto.
 - Lingotto di rame 2 minerale + 1 legna (5 min 15); acciaio 1 lingotto di ferro + 2 cristalli di gelo, che nella fucina vanno al posto della legna (10 min); asse dura 2 legni duri (1 min 12).
+
+### Armature per tipo
+
+(Grill con l'utente del 2026-12-25, costruite lo stesso giorno, **da provare con F5**. La classe resta l'arma in mano e non dà numeri: progression.md → «Le due classi».)
+
+| Decisione | Scelta | Perché | Da rivedere quando |
+|---|---|---|---|
+| Arma | il bonus vale con qualsiasi arma | l'arma dice come colpisci, l'armatura come resisti | arriva l'arco |
+| Attivazione | a 3 e a 5 capi dello stesso tipo, anche di gradi diversi | si può mescolare 3+2; un traguardo vicino e uno lontano | — |
+| Che cosa dà | un numero a 3, un'abilità a 5 | il completo cambia come si gioca | — |
+| Peso del guerriero | +25% difesa, −6% passo coi cinque capi; il cacciatore resta coi numeri di oggi | si sente nello scontro senza rendere noioso girare | prova con F5 |
+| 3 capi | guerriero +15 vita; cacciatore +5% danno delle armi | la pelle rende in attacco quello che non ha in difesa; i prezzi delle risorse non cambiano | — |
+| 5 capi, guerriero | **Muro di ferro**: ogni 12 s il primo colpo preso è parato (ne passa metà, suono di ferro) e chi ha colpito barcolla e resta scoperto 1 s; i re no. Deciso «quasi niente danni», portato a metà dopo le misure qui sotto, confermato dall'utente il 2026-12-25 | premia chi sta in mezzo | `fight_cost.gd` esce dalle fasce |
+| 5 capi, cacciatore | **Passo di lupo**: schivato davvero un colpo, la schivata torna pronta subito e per 3 s si corre il 20% più veloce | l'opposto del guerriero: non farsi prendere | `fight_cost.gd` esce dalle fasce |
+| Custode delle rune | sarà l'epico del mago: numeri di oggi e nessun bonus di tipo fino a quella serie | il mago ha già un traguardo | si fa la serie del mago |
+
+Tipi: cacciatore = `hunter`, `studded`, `explorer`, `wolf`; guerriero = `bulwark`, `raven`, `jarl`.
+
+**Misure** (`fight_cost.gd --runs=6`, media dei gruppetti, vita persa in %: solo Attacco · normale · brava; vestiti con `--gear=`):
+
+| | Arancioni | Rosse |
+|---|---|---|
+| Fascia | 55–90 · 15–35 · 6–18 | 75–100 · 30–45 · 11–28 |
+| Senza bonus di tipo | 58 · 16 · 11 | 84 · 36 · 14 |
+| Cacciatore | 52 · 17 · 12 | 82 · 31 · 15 |
+| Guerriero, sola difesa | 61 · 20 · 14 | 73 · 30 · 13 |
+| Guerriero, parata quasi intera e 2,4 s scoperto | 42 · 7 · 4 | 59 · 21 · 8 |
+| **Guerriero, com'è** | 55 · 15 · 8 | 64 · 27 · 10 |
+
+Lettura: la difesa da sola compensa il danno e il passo in meno; il di più lo fa il Muro di ferro. Nelle terre rosse il guerriero sta poco sotto la fascia: è il suo vantaggio, tenuto apposta. Se con F5 è troppo facile si tocca `WALL_TIME`. Nel misurarlo sono usciti due difetti di `fight_cost.gd`, corretti: l'arma non cambiava se un colpo era in corso, e i vestiti si logoravano durante la misura.
+
+- **Codice**: `ItemData.armor` dice il tipo; nomi, soglie e parole in `game/items/armor_kind.gd`, effetti in `game/systems/combat/armor_set.gd` (`ArmorSet`, figlio del Player; i numeri sono costanti in cima). Un vestito nuovo vuole `armor`; un tipo nuovo una voce in `ItemData.Armor`, `NAMES`, `GIVES` e `SKILLS`, e la sua abilità in `ArmorSet`.
+- Il muro para solo i colpi di qualcuno: trappole e braci passano. Mentre deve tornare si vede fra gli effetti sotto la vita. Un colpo parato non consuma la Scorza di Hagall.
+- Prova: `test_armor_kinds.gd` → `ARMOR KINDS ok`.
+
+Dati per scontati da Claude, da dire se non vanno: i segni per grado restano e si sommano; Forza, costi e calore non cambiano; 3 e 5 si sommano; un capo consumato a zero conta ancora per il tipo; i bonus non crescono col grado; il giuramento senza armatura spegne anche i bonus di tipo; lo Zaino mostra il tipo e quanti capi mancano.
 
 ### Armi
 
@@ -128,6 +164,8 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 | 4 custode delle rune | 130 | 70 | 80 | 118 |
 
 (2026-12-23, catene: la tabella dà il danno dell'arma; i primi due colpi ne fanno 0,8–0,87, il terzo 1,2–1,31 (`ActionData.power`), il danno al secondo resta questo.)
+
+(2026-12-25, **seax di ferro** `weapon_seax_iron`, grado 2 accanto a spada e ascia: danno 40 ogni ~0,53 s, 75 al secondo come la spada; più svelto ma più corto, 1,45 m, ventaglio 100°. 780 usi: dura gli stessi scontri. 4 lingotti, 1 asse, 6 chiodi, 6 strisce: 9,5 min di lavoro contro 9,7; si ripara con 3 lingotti (44%). Diventa la spada del guardiano con gli stessi materiali di quella di ferro, `recipe_weapon_sword_warden_seax`. Numeri di Claude.)
 
 (2026-12-22, combattimento più fluido: spada e ascia colpiscono più spesso e ogni colpo fa in proporzione meno danno, il danno al secondo è lo stesso. Gli usi salgono altrettanto, così un'arma dura gli stessi scontri: spada 660/930/1410, ascia 590/830/1250. [combat.md](combat.md) → «Colpire senza sprechi».)
 
@@ -148,8 +186,6 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 ### Cosa apre ogni livello di Fama
 
 Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o tutte e due (`balance_report.gd` stampa l'elenco e fallisce se un livello resta vuoto o se un grado esce dal suo anello). Una ricetta chiusa si vede già nel Crafting, col livello.
-(2026-12-25, **seax di ferro** `weapon_seax_iron`, grado 2 accanto a spada e ascia: danno 40 ogni ~0,53 s, 75 al secondo come la spada; più svelto ma più corto, 1,45 m, ventaglio 100°. 780 usi: dura gli stessi scontri. 4 lingotti, 1 asse, 6 chiodi, 6 strisce: 9,5 min di lavoro contro 9,7; si ripara con 3 lingotti (44%). Diventa la spada del guardiano con gli stessi materiali di quella di ferro, `recipe_weapon_sword_warden_seax`. Numeri di Claude.)
-
 
 | Livello | Ricette | Livello | Ricette |
 |---|---|---|---|

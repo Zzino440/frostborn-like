@@ -34,6 +34,7 @@ display_name = "Giacca dell'esploratore"
 description = "Cuoio orlato di pelliccia, mantella di lana sulle spalle. Il vento resta fuori."
 rarity = 2
 slot = 1
+armor = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("torso", "upperarm", "forearm", "waist")
 power = 13

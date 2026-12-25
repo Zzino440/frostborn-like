@@ -184,12 +184,13 @@ func _clear() -> void:
 	changed.emit()
 
 
-## Petto nudo: difesa e riduzione dei vestiti non contano (quelle di rune e doni sì).
+## Petto nudo: difesa, riduzione e bonus di tipo dei vestiti non contano (quelli di rune e doni sì).
 func _bare() -> void:
 	var player := get_tree().get_first_node_in_group(&"player")
 	if not player:
 		return
-	if forbids(&"armor"):
+	player.armor.off = forbids(&"armor")
+	if player.armor.off:
 		player.stats.add_source(SOURCE, func(stat: StatModifier.Stat) -> float:
 			return -player.equipment.get_stat(stat) if stat in [StatModifier.Stat.DEFENSE, StatModifier.Stat.DAMAGE_REDUCTION] else 0.0)
 	else:

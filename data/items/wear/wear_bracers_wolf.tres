@@ -29,6 +29,7 @@ description = "Cuoio trapuntato, pelo ai polsi. La presa è quella di un morso."
 icon = ExtResource("4")
 rarity = 3
 slot = 2
+armor = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("hands", "sleeve_end")
 power = 8

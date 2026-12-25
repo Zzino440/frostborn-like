@@ -37,6 +37,7 @@ durability = 18
 mend_with = ExtResource("mend")
 mend_count = 3
 slot = 4
+armor = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("feet", "leg_end")
 modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("mark"), SubResource("warmth")])

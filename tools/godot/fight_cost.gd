@@ -3,7 +3,8 @@ extends SceneTree
 ## vita persa in % di quella intera, senza mai curarsi. Tre mani: chi tiene premuto Attacco e basta; una mano normale, che schiva metà
 ## dei colpi diretti a lui (riflessi 0,42 ± 0,09 s dal lampo) e usa Giro e Balzo; una brava, che ne schiva nove su dieci.
 ##   timeout 590 godot --headless --fixed-fps 60 --path . --script tools/godot/fight_cost.gd -- [verdi|arancioni|rosse] [--runs=5]
-##       [--group=raider,archer] [--trace]
+##       [--group=raider,archer] [--gear=studded,bulwark,raven] [--trace]
+## `--gear`: l'abito di ogni terra (verdi, arancioni, rosse) al posto di quello del cacciatore.
 ## `--group`: solo quel gruppetto (nomi delle scene in game/world/enemies/). `--trace`: cosa fa ogni nemico, istante per istante.
 ## Uno scontro cambia molto col caso: sotto i 5 semi le cifre ballano di un terzo. Giro intero con 5: circa 6 minuti.
 ## Niente nomi di classe del gioco che usano gli autoload: con --script si compilano prima.
@@ -32,6 +33,7 @@ var _rng := RandomNumberGenerator.new()
 var _runs := 5
 var _trace := false
 var _only := []
+var _gear := []
 var _now := 0.0
 var _taken := 0.0
 var _hits := 0
@@ -53,6 +55,8 @@ func _run() -> void:
 			_runs = arg.get_slice("=", 1).to_int()
 		elif arg.begins_with("--group="):
 			_only = Array(arg.get_slice("=", 1).split(","))
+		elif arg.begins_with("--gear="):
+			_gear = Array(arg.get_slice("=", 1).split(","))
 		elif arg == "--trace":
 			_trace = true
 		else:
@@ -124,7 +128,9 @@ func _dress(tier: Dictionary) -> void:
 		if choices.is_empty() or not progress.carve(choices[_rng.randi() % choices.size()]):
 			break
 	for slot: String in ["helmet", "coat", "bracers", "trousers", "boots"]:
-		_player.wear_item(load("res://data/items/wear/wear_%s_%s.tres" % [slot, tier.gear]))
+		_player.wear_item(load("res://data/items/wear/wear_%s_%s.tres" % [slot, _gear[TIERS.find(tier)] if _gear else tier.gear]))
+	while _player.model.is_striking():      # a colpo in corso l'arma non si cambia
+		await physics_frame
 	_player.hold_item(load("res://data/items/weapons/%s.tres" % tier.weapon))
 	for i in 20:
 		await physics_frame
@@ -161,6 +167,10 @@ func _fight(group: Array, hand: Array, run: int) -> float:
 	_player.global_position = at
 	_player.velocity = Vector3.ZERO
 	_player.held_wear = 0.0
+	for slot: int in _player.equipment.wear:   # tutto intero: qui si misura lo scontro, non l'usura
+		_player.equipment.wear[slot] = 0.0
+	_player.stats.clear_buffs()
+	_player.stats.refresh()
 	_player.health.max_health = 1.0e6
 	_player.moves.refill()
 	var foes: Array[Node3D] = []

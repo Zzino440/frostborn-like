@@ -34,6 +34,7 @@ description = "Pelo grigio, orecchie dritte. Quando urli, qualcuno risponde."
 icon = ExtResource("4")
 rarity = 3
 slot = 0
+armor = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("hair")
 power = 8

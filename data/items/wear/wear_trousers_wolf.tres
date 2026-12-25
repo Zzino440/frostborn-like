@@ -29,6 +29,7 @@ display_name = "Braghe del signore dei lupi"
 description = "Cuoio nero, ginocchiere borchiate. Per chi caccia fino all'alba."
 rarity = 3
 slot = 3
+armor = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("pelvis", "thigh", "shin")
 power = 9

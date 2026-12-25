@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="defense"]
 script = ExtResource("2")
-value = 4.5
+value = 5.625
 
 [sub_resource type="Resource" id="reduction"]
 script = ExtResource("2")
@@ -19,6 +19,11 @@ value = 0.075
 script = ExtResource("2")
 stat = 6
 value = 8.0
+
+[sub_resource type="Resource" id="weight"]
+script = ExtResource("2")
+stat = 5
+value = -0.02
 
 [resource]
 script = ExtResource("1")
@@ -33,6 +38,7 @@ durability = 48
 mend_with = ExtResource("mend")
 mend_count = 4
 slot = 1
+armor = 2
 wear_male = ExtResource("3")
 hides = PackedStringArray("torso", "upperarm", "forearm", "waist", "hips")
-modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("warmth")])
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("warmth"), SubResource("weight")])

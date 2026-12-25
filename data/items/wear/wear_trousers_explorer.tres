@@ -29,6 +29,7 @@ display_name = "Braghe dell'esploratore"
 description = "Lana a righe, ginocchiere di cuoio. Fatte per chi sale ancora."
 rarity = 2
 slot = 3
+armor = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("pelvis", "thigh", "shin")
 power = 7

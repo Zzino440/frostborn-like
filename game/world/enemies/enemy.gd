@@ -677,17 +677,17 @@ func slipped() -> void:
 	target.avoided.emit()
 
 
-## Il PG ha schivato il suo colpo (Player): va a vuoto lungo, il resto del gesto non arriva, e per WINDOW secondi non ne comincia
-## un altro e lo scudo gli resta giù.
-func overreach() -> void:
+## Il PG ha schivato il suo colpo (Player), o l'ha parato (ArmorSet): va a vuoto lungo, il resto del gesto non arriva, e per
+## `window` secondi non ne comincia un altro e lo scudo gli resta giù.
+func overreach(window := WINDOW) -> void:
 	if data.rank == EnemyData.Rank.BOSS or state != State.ATTACK or _held > 0.0:   # tenuto fermo: scoperto lo è già, e la mossa non c'è più
 		return
 	if _moves:
-		_open_left = _moves.overreach(WINDOW)
+		_open_left = _moves.overreach(window)
 		_anim.queue(clip_idle)
 	else:
 		_impacts.clear()
-		_cooldown = maxf(_cooldown, WINDOW)
+		_cooldown = maxf(_cooldown, window)
 		_open_left = _cooldown
 	HoldMark.put(self, _open_left, OPEN)
 

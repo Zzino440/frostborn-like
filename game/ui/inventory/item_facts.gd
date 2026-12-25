@@ -12,6 +12,8 @@ static func show(box: Control, item: ItemData, old: ItemData, bag_slots := 0, wi
 	for child in box.get_children():
 		box.remove_child(child)
 		child.queue_free()
+	if item.armor != ItemData.Armor.NONE and is_instance_valid(ItemTooltip.wearer):
+		_chip(box, ArmorKind.tally(ItemTooltip.wearer.equipment, item.armor))
 	if item.power > 0:
 		_add(box, "Forza", item.power, old.power if old else 0)
 	if item.attack:
@@ -46,14 +48,19 @@ static func _fit(box: Control, width: float) -> void:
 
 
 static func _add(box: Control, label: String, value: float, before: float, unit := "") -> void:
-	var chip := Label.new()
 	var changed := before > 0.0 and not is_equal_approx(before, value)
-	chip.text = "%s %s%s%s" % [label, "%s » " % _number(before) if changed else "", _number(value), unit]
-	chip.theme_type_variation = &"FactLabel"
-	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var chip := _chip(box, "%s %s%s%s" % [label, "%s » " % _number(before) if changed else "", _number(value), unit])
 	if changed:
 		chip.add_theme_color_override(&"font_color", BETTER if value > before else WORSE)
+
+
+static func _chip(box: Control, text: String) -> Label:
+	var chip := Label.new()
+	chip.text = text
+	chip.theme_type_variation = &"FactLabel"
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(chip)
+	return chip
 
 
 static func _number(value: float) -> String:

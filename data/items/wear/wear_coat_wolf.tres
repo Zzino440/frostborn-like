@@ -34,6 +34,7 @@ description = "Cuoio nero e una pelle di lupo intera sulle spalle. Il branco ti 
 icon = ExtResource("4")
 rarity = 3
 slot = 1
+armor = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("torso", "upperarm", "forearm", "waist")
 power = 17

@@ -173,7 +173,7 @@ Per le fasi avanzate: le terre già note tornano a contare, più dure e meglio p
 | Notte fonda | si parte col buio, nemici un terzo di più | +25% |
 | Digiuno | cibo, bende e unguenti non curano | +35% |
 | Sangue | nemici più forti del 30% (vita e danni) | +35% |
-| Petto nudo | difesa e riduzione dei vestiti non contano | +40% |
+| Petto nudo | difesa, riduzione e bonus di tipo dei vestiti non contano | +40% |
 
 - **Dove**: nelle sei terre e nelle loro cripte. Non nella base e non nei tumuli, che hanno i loro bracieri ([dungeon.md](dungeon.md) → «Ricompense»). Il viaggio può toccare più terre: basta un sigillo, e il segno resta su quella dove lo si è preso (se lì non lo porta nessuno, basta tornare vivi).
 - **Cosa rende**: la parte in più conta su tutta la Fama presa nelle terre e si vede crescere nel segnatore («Digiuno, Preda +240»); arriva a casa, una volta sola. Con **tre insieme il sigillo vale due**. Chi cade o torna senza sigillo perde solo il di più: quello che aveva preso resta.

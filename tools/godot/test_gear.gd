@@ -75,11 +75,21 @@ func _data() -> void:
 		_check(defense > before, "%s: difesa %.1f (prima %.1f)" % [outfit, defense, before])
 		before = defense
 	var numbers := func() -> Array: return [_player.power()] + StatModifier.Stat.values().map(func(stat: int) -> float: return _player.stats.value(stat))
-	for pair: Array in [["studded", "bulwark"], ["explorer", "raven"], ["runekeeper", "wolf"], ["runekeeper", "jarl"]]:   # vestiti dello stesso grado: si sceglie a gusto
+	for pair: Array in [["studded", "bulwark"], ["explorer", "raven"], ["runekeeper", "wolf"], ["runekeeper", "jarl"]]:   # vestiti dello stesso grado: cambia solo il tipo (docs/balance.md → «Armature per tipo»)
 		_wear(pair[0], TIERS[pair[0]][1][-1])
 		var first: Array = numbers.call()
+		if pair[0] == "studded" or pair[0] == "explorer":
+			first[1 + StatModifier.Stat.WEAPON_DAMAGE] -= 0.05
+		if pair[1] == "wolf":
+			first[1 + StatModifier.Stat.WEAPON_DAMAGE] += 0.05
+		else:
+			first[1 + StatModifier.Stat.DEFENSE] *= 1.25
+			first[1 + StatModifier.Stat.MAX_HEALTH] += 15.0
+			first[1 + StatModifier.Stat.MOVE_SPEED] -= 0.06
 		_wear(pair[1], TIERS[pair[0]][1][-1])
-		_check(numbers.call() == first, "%s: Forza e statistiche di %s" % [pair[1], pair[0]])
+		var now: Array = numbers.call()
+		_check(range(now.size()).all(func(i: int) -> bool: return is_equal_approx(now[i], first[i]) or absf(now[i] - first[i]) < 0.0001),
+				"%s: Forza e statistiche di %s, più quelle del suo tipo" % [pair[1], pair[0]])
 	var same := PackedStringArray()
 	var bare := PackedStringArray()
 	for dir in ["resources", "wear", "weapons", "tools"]:

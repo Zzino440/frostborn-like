@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="defense"]
 script = ExtResource("2")
-value = 2.5
+value = 3.125
 
 [sub_resource type="Resource" id="reduction"]
 script = ExtResource("2")
@@ -25,6 +25,11 @@ script = ExtResource("2")
 stat = 6
 value = 8.0
 
+[sub_resource type="Resource" id="weight"]
+script = ExtResource("2")
+stat = 5
+value = -0.01
+
 [resource]
 script = ExtResource("1")
 id = &"wear_helmet_jarl"
@@ -34,10 +39,11 @@ display_name = "Elmo dello jarl"
 description = "Nodi d'oro sulla calotta, un drago sulla fronte. In mezzo alla mischia si sa chi seguire."
 rarity = 3
 slot = 0
+armor = 2
 wear_male = ExtResource("3")
 hides = PackedStringArray("hair")
 power = 8
 durability = 36
 mend_with = ExtResource("mend")
 mend_count = 3
-modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("mark"), SubResource("warmth")])
+modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("mark"), SubResource("warmth"), SubResource("weight")])

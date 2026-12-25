@@ -15,6 +15,8 @@ enum Rarity { COMMON, UNCOMMON, RARE, EPIC }
 enum Sound { AUTO, MATERIAL, TOOL, CLOTH, METAL }
 ## Famiglia dell'attrezzo: un nodo risorsa chiede una famiglia e un livello minimo (docs/gameplay.md → «Stazioni e metallo»).
 enum ToolFamily { NONE, PICKAXE, AXE }
+## Tipo di armatura: a 3 e a 5 capi dello stesso tipo si ha un bonus (ArmorKind, docs/balance.md → «Armature per tipo»).
+enum Armor { NONE, HUNTER, WARRIOR }
 
 @export var id := &""                  ## es. tool_pickaxe_base: lo stesso id di catalogo e asset
 @export var kind := Kind.RESOURCE
@@ -51,6 +53,7 @@ enum ToolFamily { NONE, PICKAXE, AXE }
 
 @export_group("Indossabile")
 @export var slot := Slot.CHEST
+@export var armor := Armor.NONE
 ## Mesh con i pesi sullo scheletro del corpo, una per corpo; null = nessun modello (cambia solo le statistiche).
 @export var wear_male: PackedScene
 @export var wear_female: PackedScene

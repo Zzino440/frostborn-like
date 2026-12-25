@@ -29,6 +29,7 @@ description = "Gambali di pelo, cinghie incrociate. Nella neve non fanno rumore.
 icon = ExtResource("4")
 rarity = 3
 slot = 4
+armor = 1
 wear_male = ExtResource("3")
 hides = PackedStringArray("feet", "leg_end")
 power = 8

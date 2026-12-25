@@ -19,6 +19,7 @@ var _name := Label.new()
 var _sub := Label.new()
 var _desc := Label.new()
 var _stats := GridContainer.new()       ## nome, numero, differenza con quello addosso
+var _kind: Array[Label] = [Label.new(), Label.new(), Label.new()]   ## tipo di armatura: quanti capi, cosa danno 3 e 5
 var _uses := Label.new()
 var _found := Label.new()
 var _shown := 0                         ## conta le aperture: scarta la misura di una scheda già sostituita
@@ -42,11 +43,11 @@ func _init() -> void:
 	_stats.columns = 3
 	_stats.add_theme_constant_override(&"h_separation", 14)
 	_stats.add_theme_constant_override(&"v_separation", 0)
-	for label: Label in [_uses, _found]:
+	for label: Label in _kind + [_uses, _found]:
 		label.theme_type_variation = &"DimLabel"
 		label.add_theme_font_size_override(&"font_size", 19)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for part: Control in [_name, _sub, _desc, _stats, _uses, _found]:
+	for part: Control in [_name, _sub, _desc, _stats] + _kind + [_uses, _found]:
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(part)
 
@@ -62,6 +63,7 @@ func show_for(item: ItemData, slot: Control) -> void:
 	_desc.text = item.description
 	_desc.visible = item.description != ""
 	_fill_stats(item)
+	_fill_kind(item)
 	var uses := ItemUses.text(item)
 	_uses.text = "Serve per: %s" % uses
 	_uses.visible = uses != ""
@@ -76,7 +78,7 @@ func show_text(title: String, sub: String, text: String, slot: Control) -> void:
 	_sub.text = sub
 	_desc.text = text
 	_desc.show()
-	for part: Control in [_stats, _uses, _found]:
+	for part: Control in [_stats] + _kind + [_uses, _found]:
 		part.hide()
 	_put_beside(slot)
 
@@ -113,6 +115,25 @@ static func kind_name(item: ItemData) -> String:
 	if item.can_use():
 		return "Cibo" if item.is_food else "Cura"
 	return KIND_NAMES[item.kind]
+
+
+## «Guerriero 3/5» e cosa dà: accese le righe che valgono già, coi capi addosso adesso.
+func _fill_kind(item: ItemData) -> void:
+	var shown := item.armor != ItemData.Armor.NONE and is_instance_valid(wearer)
+	for label in _kind:
+		label.visible = shown
+	if not shown:
+		return
+	var pieces := ArmorKind.count(wearer.equipment, item.armor)
+	var words := ArmorKind.words(item.armor)
+	_kind[0].text = ArmorKind.tally(wearer.equipment, item.armor)
+	_kind[1].text = words[0]
+	_kind[2].text = words[1]
+	for i in 2:
+		if pieces >= [ArmorKind.SOME, ArmorKind.FULL][i]:
+			_kind[i + 1].add_theme_color_override(&"font_color", BETTER)
+		else:
+			_kind[i + 1].remove_theme_color_override(&"font_color")
 
 
 func _fill_stats(item: ItemData) -> void:

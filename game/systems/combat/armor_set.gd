@@ -1,0 +1,63 @@
+class_name ArmorSet
+extends Node
+## Cosa danno i capi dello stesso tipo addosso (docs/balance.md → «Armature per tipo»): il numero dei tre capi è una fonte di
+## PlayerStats, le abilità dei cinque le chiama il Player quando prende un colpo e quando ne schiva uno. Figlio del Player.
+
+const WALL := &"iron_wall"             ## finché l'effetto si vede sotto la vita, il muro deve ancora tornare
+const WALL_TIME := 12.0
+const WALL_LETS := 0.5                 ## quanto passa del colpo parato
+const WALL_OPEN := 1.0                 ## secondi in cui chi l'ha dato resta scoperto (chi è schivato 2,4)
+const WALL_PUSH := 2.0                 ## m/s: chi l'ha dato fa un passo indietro
+const STEP := &"wolf_step"
+const STEP_SPEED := 0.2
+const STEP_TIME := 3.0
+const WALL_ICON := preload("res://assets/third_party/game_icons/shield_reflect.svg")
+const STEP_ICON := preload("res://assets/third_party/game_icons/wolf_head.svg")
+const WALL_SOUND := preload("res://assets/third_party/freesound/fight/shield_block_02.ogg")
+const IRON := Color("d5dde3")
+
+var off := false                       ## petto nudo (Oaths): i bonus di tipo non contano
+
+@onready var _player: CharacterBody3D = get_parent()
+
+
+## Fonte di PlayerStats: quello che danno tre capi dello stesso tipo.
+func give(stat: StatModifier.Stat) -> float:
+	var total := 0.0
+	for kind: ItemData.Armor in ArmorKind.GIVES:
+		if ArmorKind.GIVES[kind][0] == stat and _has(kind, ArmorKind.SOME):
+			total += ArmorKind.GIVES[kind][1]
+	return total
+
+
+## Muro di ferro: è pronto e il colpo l'ha dato qualcuno (trappole e braci no).
+func can_parry() -> bool:
+	return _has(ItemData.Armor.WARRIOR, ArmorKind.FULL) and not _player.stats.has_buff(WALL) and is_instance_valid(_player.health.attacker)
+
+
+## Para il colpo: quanto ne passa. Chi l'ha dato fa un passo indietro e resta scoperto un attimo; un re no.
+func parry(amount: float) -> float:
+	_player.stats.add_buff(WALL, ArmorKind.SKILLS[ItemData.Armor.WARRIOR][0], WALL_ICON, [] as Array[StatModifier], WALL_TIME)
+	var at := _player.global_position + Vector3.UP
+	Burst.spawn(_player.get_parent(), at, {count = 14, color = Color(1.0, 0.86, 0.6, 0.95), size = 0.12, speed = 4.5, seconds = 0.4,
+			fall = -6.0, radius = 0.4, glow = true})
+	_player.sound_at(WALL_SOUND, at)
+	DamageNumber.word(_player.get_parent(), at + Vector3.UP * 1.3, "Parato!", IRON)
+	var foe := _player.health.attacker as Enemy
+	if foe and foe.data.rank != EnemyData.Rank.BOSS:
+		foe.overreach(WALL_OPEN)
+		foe.push(foe.global_position - _player.global_position, WALL_PUSH)
+	return amount * WALL_LETS
+
+
+## Passo di lupo: ha schivato davvero un colpo. Vero = la schivata è di nuovo pronta.
+func slipped() -> bool:
+	if not _has(ItemData.Armor.HUNTER, ArmorKind.FULL):
+		return false
+	_player.stats.add_buff(STEP, ArmorKind.SKILLS[ItemData.Armor.HUNTER][0], STEP_ICON,
+			[StatModifier.make(StatModifier.Stat.MOVE_SPEED, STEP_SPEED)] as Array[StatModifier], STEP_TIME)
+	return true
+
+
+func _has(kind: ItemData.Armor, pieces: int) -> bool:
+	return not off and ArmorKind.count(_player.equipment, kind) >= pieces

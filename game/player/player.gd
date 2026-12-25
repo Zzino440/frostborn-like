@@ -99,6 +99,7 @@ signal wear_changed(item: ItemData, left: float)  ## attrezzo o arma usati: quot
 signal item_broken(item: ItemData)              ## consumato del tutto: è sparito
 signal blow_done(hits: int)                     ## un colpo dell'arma è arrivato all'impatto: quanti ne ha presi (0 = a vuoto)
 signal dodged(wait: float)                      ## è rotolato: la prossima fra `wait` secondi (DodgeButton)
+signal dodge_back                               ## la schivata è tornata prima del tempo (ArmorSet, Passo di lupo)
 
 @onready var visual: Node3D = $Visual  ## tutto ciò che si vede (ruota da solo, la collisione resta ferma)
 @onready var model: CharacterModel = $Visual/CharacterModel
@@ -107,6 +108,7 @@ signal dodged(wait: float)                      ## è rotolato: la prossima fra 
 @onready var stats: PlayerStats = $Stats
 @onready var health: Health = $Health
 @onready var runes: BattleRunes = $Runes
+var armor := ArmorSet.new()
 @onready var galdr: GaldrCaster = $Galdr
 @onready var moves: WeaponMoves = $Moves
 @onready var base_health: float = health.max_health   ## senza livelli, rune e vestiti
@@ -238,12 +240,14 @@ func _ready() -> void:
 	_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_shield.visible = false
 	add_child(_shield)
+	add_child(armor)
 	stats.add_source(&"equipment", equipment.get_stat)
+	stats.add_source(&"armor", armor.give)
 	equipment.changed.connect(stats.refresh)
 	stats.changed.connect(_on_stats_changed)
 	SaveGame.register_part(&"effects", stats.state, stats.restore)
 	tree_exiting.connect(SaveGame.unregister_part.bind(&"effects"))
-	health.guard = runes.guard
+	health.guard = func(amount: float) -> float: return armor.parry(amount) if armor.can_parry() else runes.guard(amount)
 	health.last_stand = runes.last_stand
 	health.damaged.connect(_on_hurt)
 	health.avoided.connect(_on_avoided)
@@ -284,6 +288,9 @@ func _on_avoided() -> void:
 		word += " +%d" % DODGE_HEAL
 	DamageNumber.word(get_parent(), global_position + Vector3.UP * 2.3, word, GOLD)
 	runes.slipped()
+	if armor.slipped():
+		_dodge_wait = 0.0
+		dodge_back.emit()
 	Melee.hitstop(get_tree(), DODGE_SLOW.x, DODGE_SLOW.y)
 	if is_instance_valid(health.attacker) and health.attacker.has_method(&"overreach"):
 		health.attacker.overreach()
