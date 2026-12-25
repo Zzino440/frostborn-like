@@ -17,6 +17,8 @@ func _ready() -> void:
 	var what := FileAccess.get_file_as_string("user://perf_probe").strip_edges()
 	if what.begins_with("barrow") or what.begins_with("moments"):
 		SaveGame.enabled = false   # un PG nuovo, sempre lo stesso: la partita che c'è sul telefono non si legge e non si tocca
+	else:
+		SaveGame._use_copy()       # la partita vera, ma su una copia: le prove non la cambiano
 	# Si misura solo a gioco iniziato: prima la schermata di caricamento riscalda gli shader e la GPU va lenta apposta.
 	await _loaded()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)   # col vsync i tempi si agganciano a 16,7/33,3/50 ms
@@ -26,6 +28,16 @@ func _ready() -> void:
 		return
 	if what.begins_with("moments"):
 		await _moments(what.get_slice(" ", 1))
+		return
+	if what.begins_with("giro"):
+		await _tour(vp, what.split(" ", false).slice(1))
+		return
+	if what.begins_with("prove"):      # prove scritte sul momento e mandate con adb: `func run(probe: Node, vp: RID, words)`, senza rifare l'APK
+		var tests := GDScript.new()
+		tests.source_code = FileAccess.get_file_as_string("user://perf_probe_tests.gd")
+		tests.reload()
+		await tests.new().run(self, vp, what.split(" ", false).slice(1))
+		print("PERF fine")
 		return
 	if what == "world_map":
 		await _run(vp, await _world_map_steps())
@@ -241,14 +253,144 @@ func _step(vp: RID, step: Array, warmup := WARMUP, seconds := MEASURE) -> void:
 	print("PERF %-34s fps %5.1f  frame %6.1f ms  gpu %6.1f ms  cpu %5.1f ms  logica %5.1f ms  draw %d  prim %dk" % [step[0], 1000.0 / r.x, r.x, r.y, r.z, r.w,
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
 	if step.size() > 2:
-		print("PERF screenshot ", step[2])
-		Engine.max_fps = 30   # mentre aspetta lo scatto il telefono si raffredda un po'
+		print("PERF screenshot ", step[2])   # niente limite più basso mentre aspetta: il telefono rallenterebbe la GPU anche dopo
 		await _wait(4.0)
 	step[1].call(false)
 
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, true, false, true).timeout
+
+
+# --- il giro delle zone ------------------------------------------------------------------------------------------------------------
+
+const TOUR := ["base", "pine_forest", "stone_field", "dark_wood", "rock_gorge", "dead_forest", "iron_peaks"]
+const TOUR_SEED := 7                   ## lo stesso di `-- --seed=7` (ZoneProps): ogni giro trova le terre uguali
+
+
+## Il giro (file user://perf_probe con scritto `giro`, o `giro base dark_wood:rain`): ogni zona sempre uguale, da fermi in tre punti, alla
+## qualità salvata. Di ogni punto: costo vero senza limiti, quanto costa ogni passaggio della GPU (serve `--gpu-profile`) e come si vede
+## al limite di 60 FPS. Un cielo dopo i due punti (data/world/light/); senza, coperto.
+func _tour(vp: RID, words: PackedStringArray) -> void:
+	print("PERF inizio  schermo %s  scala 3D %.2f  qualità %d  driver %s" % [DisplayServer.window_get_size(), Settings.get_render_scale(),
+		Settings.get_quality(), RenderingServer.get_current_rendering_driver_name()])
+	_start_gauge()
+	for word: String in words if not words.is_empty() else PackedStringArray(TOUR):
+		var land := word.get_slice(":", 0)
+		var sky := word.get_slice(":", 1) if ":" in word else "overcast"
+		var main := get_tree().current_scene
+		if main.place.id != "place_" + land:
+			main._show_world_map(false)
+			await _wait(1.5)
+			var where: PlaceData = load("res://data/places/place_%s.tres" % land)
+			Saga.tallies["place:place_%s" % land] = 9   # terra già visitata: nemici come nella partita avviata
+			seed(TOUR_SEED)
+			main._on_place_entered(where)
+			await _loaded()
+		var map: Node3D = main.map
+		main.get_node("Player").shield(0.0)
+		main.get_node("Player").health.invulnerable = true
+		if map.has_node(^"Hunt"):
+			map.get_node(^"Hunt").hold_off(3600.0)
+		for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):   # fermi dove sono nati: ogni giro inquadra le stesse cose
+			enemy.set_physics_process(false)
+		get_tree().get_first_node_in_group(&"ambience").set_atmosphere(load("res://data/world/light/%s.tres" % sky))
+		var spots := _spots(map)
+		for spot: String in spots:
+			var at: Vector3 = spots[spot]
+			at.y = Ground.height(map.terrain.data, at)
+			_put(at)
+			await _cost(vp, "%s %s" % [word, spot], "%s_%s" % [word.replace(":", "_"), spot])
+	print("PERF fine")
+
+
+## Dove ci si ferma: all'arrivo (accanto alla nebbia ai bordi), al centro, davanti al luogo unico; nella base recinto e bordo.
+func _spots(map: Node3D) -> Dictionary[String, Vector3]:
+	if map.persistent:
+		return {"recinto": map.spawn_point.global_position, "bordo": Vector3(26.0, 0.0, 2.0)}
+	var out: Dictionary[String, Vector3] = {"arrivo": map.spawn_point.global_position, "centro": Vector3.ZERO}
+	var marks := map.get_node_or_null(^"Props/Landmarks")
+	if marks and marks.get_child_count() > 0:
+		var mark: Node3D = marks.get_child(0)
+		out["luogo"] = mark.global_position + (map.spawn_point.global_position - mark.global_position).normalized() * (float(mark.get_meta(&"radius", 1.5)) + 2.0)
+	return out
+
+
+func _cost(vp: RID, label: String, shot := "") -> void:
+	_cap60()   # prima come si gioca: è lì che il telefono sceglie quanto far correre la GPU (il «peso» lo dice)
+	await _wait(3.0)
+	_passes.clear()
+	var held := await _measure(vp, 5.0)
+	var weight := _weight()
+	print("PERF %-24s a 60: fps %5.1f  gpu %5.1f ms  peso %.2f  cpu %4.1f ms  logica %4.1f ms  draw %d  prim %dk" % [label, 1000.0 / held.x, held.y, weight, held.z, held.w,
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
+	if not _passes.is_empty():
+		var names := _passes.keys().filter(func(pass_name: String) -> bool: return _passes[pass_name] / _passed >= 0.03)
+		print("PERF passi %-22s " % label + " | ".join(names.map(func(pass_name: String) -> String: return "%s %.2f" % [pass_name, _passes[pass_name] / _passed])))
+	await _watch("%s, a 60" % label, 5.0)
+	if shot:   # si resta a 60: con un limite più basso il telefono rallenta la GPU, e ce la tiene anche nelle misure dopo
+		print("PERF screenshot ", shot)
+		await _wait(3.0)
+	Engine.max_fps = 0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	await _wait(1.5)
+	var free := await _measure(vp, 4.0)
+	print("PERF %-24s senza limite: fps %5.1f  gpu %5.1f ms  peso %.2f" % [label, 1000.0 / free.x, free.y, _weight()])
+
+
+# Un disegno sempre uguale a ogni fotogramma, fuori dallo schermo: quanto ci mette (il «peso») dice a che velocità va la GPU in quel
+# momento. Il telefono la alza e la abbassa da solo, e senza saperlo due misure non si confrontano. Sul telefono di prova: 0,65 ms = piena.
+const GAUGE := """shader_type canvas_item;
+render_mode unshaded, blend_disabled;
+void fragment() {
+	vec3 v = vec3(UV, 0.5);
+	for (int i = 0; i < 24; i++) { v = fract(v * 1.37 + v.yzx * 0.71); }
+	COLOR = vec4(v, 1.0);
+}
+"""
+var _gauge: RID
+var _weights: Array[float] = []
+
+
+func _start_gauge() -> void:
+	var view := SubViewport.new()
+	view.size = Vector2i(512, 512)
+	view.disable_3d = true
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var rect := ColorRect.new()
+	rect.size = Vector2(512, 512)
+	rect.material = ShaderMaterial.new()
+	rect.material.shader = Shader.new()
+	rect.material.shader.code = GAUGE
+	view.add_child(rect)
+	add_child(view)
+	_gauge = view.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(_gauge, true)
+
+
+## Mediana del peso nell'ultima misura.
+func _weight() -> float:
+	_weights.sort()
+	return _weights[_weights.size() / 2] if _weights else 0.0
+
+
+var _passes := {}                      ## passaggio della GPU → ms in tutto
+var _passed := 0                       ## fotogrammi contati
+var _last_frame := 0
+
+
+## I tempi della GPU passaggio per passaggio, dell'ultimo fotogramma finito. Li raccoglie Godot, avviato con `--gpu-profile`.
+func _note_passes() -> void:
+	var rd := RenderingServer.get_rendering_device()
+	if rd == null or rd.get_captured_timestamps_count() < 3 or rd.get_captured_timestamps_frame() == _last_frame:
+		return
+	_last_frame = rd.get_captured_timestamps_frame()
+	if _passes.is_empty():
+		_passed = 0
+	_passed += 1
+	for i in rd.get_captured_timestamps_count() - 1:
+		var called := rd.get_captured_timestamp_name(i).trim_prefix("> ")
+		_passes[called] = _passes.get(called, 0.0) + (rd.get_captured_timestamp_gpu_time(i + 1) - rd.get_captured_timestamp_gpu_time(i)) / 1e6
 
 
 # --- tumuli e cripte ---------------------------------------------------------------------------------------------------------------
@@ -627,6 +769,7 @@ func _orig(obj: Object, prop: String) -> Variant:
 
 ## Medie in ms: x fotogramma, y GPU, z CPU per mandare il disegno, w script e fisica (dall'inizio del giro a quando si disegna).
 func _measure(vp: RID, seconds := MEASURE) -> Vector4:
+	_weights.clear()
 	var n := 0
 	var gpu := 0.0
 	var cpu := 0.0
@@ -645,6 +788,9 @@ func _measure(vp: RID, seconds := MEASURE) -> Vector4:
 	while Time.get_ticks_usec() - t0 < seconds * 1e6:
 		await get_tree().process_frame
 		n += 1
+		_note_passes()
+		if _gauge:
+			_weights.append(RenderingServer.viewport_get_measured_render_time_gpu(_gauge))
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
 		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp)
 	var frame := (Time.get_ticks_usec() - t0) / 1000.0 / n

@@ -4,6 +4,8 @@
 #   world_map = misura la mappa del mondo (sonda: _world_map_steps) invece della mappa di gioco; barrow, barrow_off, barrow_play =
 #   tumuli e cripte (sonda: _barrows).
 #   place_dark_wood = una terra; "moments dark_wood" = i momenti che possono scattare fuori dai tumuli (sonda: _map_steps, _moments).
+#   giro = tutte le terre sempre uguali, col costo di ogni passaggio della GPU e i FPS al limite di 60; "giro base dark_wood:rain" =
+#   solo quelle, la seconda sotto la pioggia (sonda: _tour). È la prova da rifare uguale prima e dopo un'ottimizzazione.
 #   PRONTO=1 davanti = l'APK è già quello esportato l'ultima volta: per le serie dopo la prima, senza rifare l'export.
 #   vk = renderer del progetto (Mobile, Vulkan); gl = esporta una variante Compatibility (OpenGL) senza toccare il progetto.
 # Esporta l'APK di debug, riavvia adb (l'export lo spegne), installa, attiva la sonda, avvia il gioco, salva gli
@@ -14,18 +16,21 @@ cd "$(dirname "$0")/../.."
 MODE="${1:-vk}"
 A="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
 P=com.example.frostbornlike
-OUT=../frostborn-like-builds/android
+OUT="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/../frostborn-like-builds/android"   # la stessa anche da un worktree
 APK="$OUT/frostborn-like-$MODE.apk"
 SHOTS="$OUT/probe"; mkdir -p "$SHOTS"
 
 if [ "${PRONTO:-}" != 1 ]; then
 BAK="$(mktemp)"; cp project.godot "$BAK"
+PRESETS="$(mktemp)"; cp export_presets.cfg "$PRESETS"
 # Senza vsync (Swappy è già spento nel progetto, 2026-12-14): con il vsync i FPS restano agganciati a 120/n e la GPU rallenta
 # per riempire l'attesa, e prove diverse danno tutte lo stesso tempo (docs/optimization.md)
 sed -i 's|^\[display\]|&\n\nwindow/vsync/vsync_mode=0|' project.godot
 [ "$MODE" = gl ] && sed -i 's|^renderer/rendering_method="mobile"|&\nrenderer/rendering_method.mobile="gl_compatibility"|' project.godot
+# I tempi della GPU passaggio per passaggio, e terre sempre uguali (righe «PERF passi», modo `giro`)
+sed -i 's|^command_line/extra_args=.*|command_line/extra_args="--gpu-profile -- --seed=7"|' export_presets.cfg
 bash tools/godot/export_android.sh "$APK" 2>&1 | grep -E "Parse Error|Failed to load script|^MANCA|^APK"; DONE=${PIPESTATUS[0]}
-cp "$BAK" project.godot; rm -f "$BAK"
+cp "$BAK" project.godot; cp "$PRESETS" export_presets.cfg; rm -f "$BAK" "$PRESETS"
 [ "$DONE" = 0 ] || { echo "Export fallito: niente da installare"; exit 1; }
 fi
 
@@ -41,7 +46,7 @@ heat
 "$A" shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 
 taken=""
-for _ in $(seq 1 240); do
+for _ in $(seq 1 400); do
   sleep 2
   L=$("$A" logcat -d -s godot:V)
   for t in $(echo "$L" | grep -oE "PERF screenshot [a-z0-9_]+" | awk '{print $3}'); do
