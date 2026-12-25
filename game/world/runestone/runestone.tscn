@@ -24,6 +24,7 @@ size = Vector3(1, 1.9, 0.5)
 [node name="Runestone" type="StaticBody3D"]
 script = ExtResource("1")
 metadata/radius = 0.9
+metadata/surface = &"stone"
 
 [node name="Model" parent="." instance=ExtResource("model")]
 

@@ -245,16 +245,17 @@ static func _shared() -> ShaderMaterial:
 	return _material
 
 
-## La coda di una freccia: una striscia ferma dietro a chi vola verso −Z, e che si sposta con lei.
+## La coda di una freccia: una striscia ferma dietro a chi vola verso −Z, che si sposta con lei e finisce a punta.
 static func tail(length: float, width: float, tint: Color) -> MeshInstance3D:
 	var me := MeshInstance3D.new()
 	var strip := ImmediateMesh.new()
 	strip.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for end: Vector2 in [Vector2(length, 0.0), Vector2(0.0, OPACITY)]:
+	for i in 9:
+		var u := i / 8.0                   # 0 in coda, 1 alla freccia
 		for edge in 2:
-			strip.surface_set_color(Color(tint.srgb_to_linear(), end.y))
+			strip.surface_set_color(Color(tint.srgb_to_linear(), OPACITY * u))
 			strip.surface_set_uv(Vector2(1.0, edge))
-			strip.surface_add_vertex(Vector3((edge - 0.5) * width, 0.0, end.x))
+			strip.surface_add_vertex(Vector3((edge - 0.5) * width * sqrt(u), 0.0, length * (1.0 - u)))
 	strip.surface_end()
 	me.mesh = strip
 	me.material_override = _shared()

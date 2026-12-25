@@ -7,6 +7,7 @@ height = 0.36
 radius = 0.6
 
 [node name="RockStump" type="StaticBody3D"]
+metadata/surface = &"rock"
 
 [node name="Model" parent="." instance=ExtResource("1")]
 
