@@ -13,7 +13,7 @@
 [ext_resource type="Resource" path="res://data/items/wear/wear_boots_hunter.tres" id="wear4"]
 [ext_resource type="Texture2D" path="res://assets/items/resources/hide_wolf/res_hide_wolf_base_icon_v01.png" id="hide"]
 [ext_resource type="PackedScene" path="res://game/world/folk/people/basket.tscn" id="basket"]
-[ext_resource type="PackedScene" path="res://assets/environment/plants/fiber_tuft/plant_fiber_tuft_base_model_v01.glb" id="tuft"]
+[ext_resource type="PackedScene" path="res://assets/environment/plants/fiber_tuft/plant_fiber_tuft_base_model_v02.glb" id="tuft"]
 [ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_bow_base_model_v01.glb" id="bow"]
 [ext_resource type="PackedScene" path="res://assets/items/resources/wood/res_wood_base_model_v01.glb" id="wood"]
 
@@ -61,7 +61,7 @@ mesh = SubResource("hide_mesh")
 transform = Transform3D(0.9553, 0, 0.2955, 0, 1, 0, -0.2955, 0, 0.9553, 0.78, 0, -0.05)
 
 [node name="Tuft" parent="Things" instance=ExtResource("tuft")]
-transform = Transform3D(0.2495, 0, 0.4902, 0, 0.55, 0, -0.4902, 0, 0.2495, 0.8, 0.12, -0.04)
+transform = Transform3D(0.0998, 0, 0.1961, 0, 0.3, 0, -0.1961, 0, 0.0998, 0.8, 0.12, -0.04)
 
 [node name="Bow" parent="Things" instance=ExtResource("bow")]
 transform = Transform3D(0, -0.9394, 0.3429, 1, 0, 0, 0, 0.3429, 0.9394, -0.72, 0.05, 0.05)

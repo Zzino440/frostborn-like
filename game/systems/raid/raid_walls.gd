@@ -18,7 +18,7 @@ const LEAN := 0.16                         ## quanto pende un muro quasi a terra
 const PLAN_FRAMES := 24                    ## ogni quanti passi di fisica chi sta fuori dal recinto sceglie da dove entrare
 const HIT_SOUND := preload("res://game/systems/harvest/hit_sound_wood.tres")
 const HIT_DEBRIS := preload("res://game/systems/harvest/hit_debris_wood.tres")
-const FALL_SOUND := preload("res://assets/third_party/freesound/tree_fall_timber.ogg")
+const FALL_SOUND := preload("res://game/systems/raid/wall_fall.tres")   ## scricchiola, e a 0,44 s è a terra: con lui (_fall)
 const UP_SOUND := preload("res://game/ui/sounds/inv_material_place.tres")
 const HIT_FX := preload("res://game/systems/harvest/hit_fx_wood.tscn")
 const SPLINTER := Color(0.62, 0.47, 0.31)
@@ -146,7 +146,7 @@ func _fall(piece: Node3D, side: float) -> void:
 	for shape: CollisionShape3D in piece.find_children("Shape*", "CollisionShape3D", false, false):
 		shape.set_deferred(&"disabled", true)
 	var at := piece.global_position + Vector3.UP * 0.7
-	_sound(FALL_SOUND, at, -4.0)
+	_sound(FALL_SOUND, at, -6.0)
 	Burst.spawn(self, at, {count = 26, color = SPLINTER, size = 0.16, speed = 4.2, seconds = 0.8, fall = -9.0, radius = 0.7, drag = 0.6})
 	Burst.spawn(self, at + Vector3.DOWN * 0.4, {count = 12, color = Color(0.55, 0.51, 0.45, 0.55), size = 0.9, speed = 1.3, seconds = 0.9, fall = 0.2, radius = 0.8})
 	var model := piece.get_node(^"Model") as Node3D

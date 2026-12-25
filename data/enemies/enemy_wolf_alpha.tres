@@ -16,6 +16,7 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_hurt.tres" id="r14"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_death.tres" id="r15"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_steps.tres" id="r16"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_flesh.tres" id="snd_body_flesh"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -102,6 +103,7 @@ alert_sound = ExtResource("r7")
 attack_sound = ExtResource("r5")
 bite_hit_sound = ExtResource("r6")
 hit_sound = ExtResource("r14")
+body_sound = ExtResource("snd_body_flesh")
 death_sound = ExtResource("r15")
 step_sound = ExtResource("r16")
 idle_sound = ExtResource("r9")

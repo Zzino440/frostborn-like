@@ -9,7 +9,6 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_blade.tres" id="r7"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r8"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_alert.tres" id="r9"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_heavy.tres" id="r10"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_ice.tscn" id="r11"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/ice_burst.tres" id="r12"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="r13"]
@@ -22,6 +21,8 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_death.tres" id="snd_death_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/guard_idle.tres" id="snd_idle_a"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_iron.tres" id="snd_body_iron"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/slam_stone.tres" id="snd_slam_stone"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -60,7 +61,7 @@ fx = ExtResource("r8")
 distance = Vector2(1.0, 6.2)
 recharge = 5.0
 sound = ExtResource("r9")
-impact_sound = ExtResource("r10")
+impact_sound = ExtResource("snd_slam_stone")
 
 [sub_resource type="Resource" id="m_slam"]
 script = ExtResource("r4")
@@ -113,6 +114,7 @@ alert_sound = ExtResource("snd_alert_a")
 attack_sound = ExtResource("r6")
 bite_hit_sound = ExtResource("r7")
 hit_sound = ExtResource("snd_hit_a")
+body_sound = ExtResource("snd_body_iron")
 death_sound = ExtResource("snd_death_a")
 step_sound = ExtResource("snd_step_a")
 idle_sound = ExtResource("snd_idle_a")

@@ -14,3 +14,4 @@ stream_0/stream = ExtResource("1")
 stream_1/stream = ExtResource("2")
 stream_2/stream = ExtResource("3")
 stream_3/stream = ExtResource("4")
+metadata/lands = 0.38

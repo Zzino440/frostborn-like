@@ -5,9 +5,8 @@
 [ext_resource type="Script" path="res://game/systems/crafting/forge_fire.gd" id="3"]
 [ext_resource type="Script" path="res://game/world/fire/fire.gd" id="fire"]
 [ext_resource type="Shader" path="res://game/systems/crafting/forge_glow.gdshader" id="glow"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/forge/forge_fire_loop.ogg" id="6"]
-[ext_resource type="AudioStream" path="res://game/systems/crafting/forge_bellows.tres" id="7"]
-[ext_resource type="AudioStream" path="res://game/systems/crafting/forge_ready.tres" id="8"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/home/cauldron_boil_loop.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://game/systems/crafting/cauldron_lid.tres" id="8"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_base.tres" id="wood"]
 
 [sub_resource type="BoxShape3D" id="reach"]
@@ -34,14 +33,13 @@ metadata/surface = &"stone"
 [node name="Model" parent="." instance=ExtResource("2")]
 transform = Transform3D(0.74, 0, 0, 0, 0.78, 0, 0, 0, 0.74, 0, 0, 0)
 
-[node name="Fire" type="Node3D" parent="." node_paths=PackedStringArray("embers", "glow", "fires", "light", "fire_sound", "bellows_sound", "ready_sound")]
+[node name="Fire" type="Node3D" parent="." node_paths=PackedStringArray("embers", "glow", "fires", "light", "fire_sound", "ready_sound")]
 script = ExtResource("3")
 embers = NodePath("../Model/Logs")
 glow = NodePath("Glow")
 fires = [NodePath("Flame")]
 light = NodePath("Light")
 fire_sound = NodePath("FireSound")
-bellows_sound = NodePath("BellowsSound")
 ready_sound = NodePath("ReadySound")
 bellows_every = Vector2(9, 16)
 fire_volume_db = -10.0
@@ -74,15 +72,6 @@ omni_range = 2.8
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 stream = ExtResource("6")
 volume_db = -10.0
-unit_size = 6.0
-max_distance = 25.0
-bus = &"SFX"
-
-[node name="BellowsSound" type="AudioStreamPlayer3D" parent="Fire"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-stream = ExtResource("7")
-volume_db = -22.0
-pitch_scale = 1.3
 unit_size = 6.0
 max_distance = 25.0
 bus = &"SFX"

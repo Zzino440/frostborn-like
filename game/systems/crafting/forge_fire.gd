@@ -13,7 +13,7 @@ const EMBERS_SHADER := preload("res://game/systems/crafting/forge_embers.gdshade
 @export var fires: Array[Fire] = []              ## cima e bocca
 @export var light: OmniLight3D
 @export var fire_sound: AudioStreamPlayer3D   ## loop, volume col calore
-@export var bellows_sound: AudioStreamPlayer3D
+@export var bellows_sound: AudioStreamPlayer3D   ## null = la fiamma si ravviva da sola (paiolo)
 @export var ready_sound: AudioStreamPlayer3D
 @export var bellows_every := Vector2(4.0, 8.0)  ## pausa a caso tra due soffi (s)
 @export var fire_volume_db := -6.0
@@ -66,7 +66,8 @@ func _process(delta: float) -> void:
 		_next_bellows -= delta
 		if _next_bellows <= 0.0:
 			if heat > 0.9:
-				bellows_sound.play()
+				if bellows_sound:
+					bellows_sound.play()
 				_flare = 1.0
 			_next_bellows = randf_range(bellows_every.x, bellows_every.y)
 	_apply()

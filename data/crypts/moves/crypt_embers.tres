@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e1"]
 [ext_resource type="Animation" path="res://assets/characters/human/poses/clip_shout.tres" id="e2"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_fire.tscn" id="e3"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_hurt.tres" id="e4"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/fire_burst.tres" id="e5"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/king_shout.tres" id="snd_king_shout"]
 
 [resource]
 script = ExtResource("e1")
@@ -26,5 +26,5 @@ fx = ExtResource("e3")
 distance = Vector2(0, 16)
 recharge = 7.0
 weight = 1.6
-sound = ExtResource("e4")
+sound = ExtResource("snd_king_shout")
 impact_sound = ExtResource("e5")

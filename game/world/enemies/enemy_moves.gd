@@ -148,8 +148,7 @@ func start(move: EnemyMoveData) -> void:
 	_open_until = (_total - 1) * move.every + move.lead() + move.recover
 	if move.shape in [EnemyMoveData.Shape.CHARGE, EnemyMoveData.Shape.STEP]:
 		_open_until += move.reach / move.speed
-	if move.sound:
-		_me.growl(move.sound, _open_until - move.recover, move.lead() - move.windup if move.warning <= 0.0 else 0.0)
+	_call_out(0, move.lead())
 
 
 ## Un passo della mossa in corso; falso = finita.
@@ -301,6 +300,18 @@ func _announce(index: int) -> void:
 	_me.ready_step(_attacks[current])
 	if index == 0 or not (current.one_gesture or current.at_player):
 		_me.gesture(current, current.lead())
+		if index > 0:
+			_call_out(index, strike.at - _time)
+
+
+## Il verso della mossa, col colpo fra `left` secondi. Quello montato su un colpo (meta `lands` del suono: a che secondo cade) aspetta
+## per caderci insieme, e torna a ogni gesto; un grido parte subito e una volta sola.
+func _call_out(index: int, left: float) -> void:
+	if current.sound == null:
+		return
+	var lands: float = current.sound.get_meta(&"lands", 0.0)
+	if index == 0 or lands > 0.0:
+		_me.growl(current.sound, _open_until - current.recover - _time, maxf(left - lands, 0.0) if lands > 0.0 else 0.0)
 
 
 func _warn(strike: Strike) -> Telegraph:
@@ -365,7 +376,7 @@ func _land(strike: Strike) -> void:
 		impact(_me.get_parent(), move, strike.origin, strike.dir, warning)
 	elif move.song and warning:            # un urlo del PG gridato contro di lui
 		GaldrEffect.look(Progress.song(move.song), _me, strike.origin, move.reach, move.slow_time)
-	if move.impact_sound and (hit or warning):
+	if move.impact_sound and (hit or (warning and move.shape != EnemyMoveData.Shape.CHARGE)):   # una carica adesso scatta: suona se lo prende (_run_dash)
 		_me.voice(move.impact_sound)
 	elif hit:
 		_me.voice(_me.data.bite_hit_sound)
@@ -404,6 +415,7 @@ static func chill(prey: Node3D, amount: float, seconds: float) -> void:
 func _on_arrow(on_prey: bool, move: EnemyMoveData) -> void:
 	_arrow = null
 	if on_prey and is_instance_valid(_me) and _me.is_inside_tree():
+		_me.sound(_me.data.bite_hit_sound, _me.prey())
 		_chill(move)
 
 

@@ -1,0 +1,342 @@
+Suoni montati da tools/audio/build_blow_sounds.py (2026-12-25). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Scelti a orecchio.
+
+hit_sword_01.ogg: spada: lama su cuoio e carne
+  "Sword sound 1.wav" di Merrick079 - https://freesound.org/s/568170/
+  "Knife Stab.wav" di Mixedupmoviestuff - https://freesound.org/s/179222/
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+hit_sword_02.ogg: spada: lama su cuoio e carne
+  "Sword sound 2.wav" di Merrick079 - https://freesound.org/s/568169/
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+hit_sword_03.ogg: spada: lama su cuoio e carne
+  "Sword sound 1.wav" di Merrick079 - https://freesound.org/s/568170/
+  "Knife Stab.wav" di Mixedupmoviestuff - https://freesound.org/s/179222/
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+hit_sword_04.ogg: spada: lama su cuoio e carne
+  "Sword sound 2.wav" di Merrick079 - https://freesound.org/s/568169/
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+hit_seax_01.ogg: seax: come la spada, più leggero e più acuto
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+  "Knife Stab.wav" di Mixedupmoviestuff - https://freesound.org/s/179222/
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+hit_seax_02.ogg: seax: come la spada, più leggero e più acuto
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+  "Knife Stab.wav" di Mixedupmoviestuff - https://freesound.org/s/179222/
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+hit_seax_03.ogg: seax: come la spada, più leggero e più acuto
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+  "Knife Stab.wav" di Mixedupmoviestuff - https://freesound.org/s/179222/
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+hit_seax_04.ogg: seax: come la spada, più leggero e più acuto
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+  "Knife Stab.wav" di Mixedupmoviestuff - https://freesound.org/s/179222/
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+hit_spear_01.ogg: lancia: la punta che entra e si ritira
+  "Knife Stab.wav" di Mixedupmoviestuff - https://freesound.org/s/179222/
+  "Large Swede Stab with Whoosh.wav" di minituffy - https://freesound.org/s/385966/
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+hit_spear_02.ogg: lancia: la punta che entra e si ritira
+  "Knife Stab.wav" di Mixedupmoviestuff - https://freesound.org/s/179222/
+  "Large Swede Stab with Whoosh.wav" di minituffy - https://freesound.org/s/385966/
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+hit_spear_03.ogg: lancia: la punta che entra e si ritira
+  "Knife Stab.wav" di Mixedupmoviestuff - https://freesound.org/s/179222/
+  "Large Swede Stab with Whoosh.wav" di minituffy - https://freesound.org/s/385966/
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+hit_spear_04.ogg: lancia: la punta che entra e si ritira
+  "Knife Stab.wav" di Mixedupmoviestuff - https://freesound.org/s/179222/
+  "Large Swede Stab with Whoosh.wav" di minituffy - https://freesound.org/s/385966/
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+hit_axe_01.ogg: ascia: polpa pesante, legno duro e osso sotto
+  "squelch watermelon" di MaddieCooper - https://freesound.org/s/739184/
+  "Chop.ogg" di egomassive - https://freesound.org/s/536736/
+  "bone break_5.wav" di Vinni_R - https://freesound.org/s/630594/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+hit_axe_02.ogg: ascia: polpa pesante, legno duro e osso sotto
+  "squelch watermelon" di MaddieCooper - https://freesound.org/s/739184/
+  "Chop.ogg" di egomassive - https://freesound.org/s/536736/
+  "bone break_1.wav" di Vinni_R - https://freesound.org/s/630593/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+hit_axe_03.ogg: ascia: polpa pesante, legno duro e osso sotto
+  "squelch watermelon" di MaddieCooper - https://freesound.org/s/739184/
+  "Chop.ogg" di egomassive - https://freesound.org/s/536736/
+  "bone break_2.wav" di Vinni_R - https://freesound.org/s/630592/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+hit_axe_04.ogg: ascia: polpa pesante, legno duro e osso sotto
+  "squelch watermelon" di MaddieCooper - https://freesound.org/s/739184/
+  "Chop.ogg" di egomassive - https://freesound.org/s/536736/
+  "Hard Candy / Bone Crunch" di clif_creates - https://freesound.org/s/392883/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+hit_hammer_01.ogg: martello: niente taglio, tonfo largo e ossa
+  "DullThud.wav" di TriqyStudio - https://freesound.org/s/653370/
+  "Soft impact" di DasWaff - https://freesound.org/s/743678/
+  "DeathCrunch Gore SFX Blood and Bone" di AKkingStudio - https://freesound.org/s/784768/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+hit_hammer_02.ogg: martello: niente taglio, tonfo largo e ossa
+  "DullThud.wav" di TriqyStudio - https://freesound.org/s/653370/
+  "Soft impact" di DasWaff - https://freesound.org/s/743678/
+  "DeathCrunch Gore SFX Blood and Bone" di AKkingStudio - https://freesound.org/s/784768/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+hit_hammer_03.ogg: martello: niente taglio, tonfo largo e ossa
+  "DullThud.wav" di TriqyStudio - https://freesound.org/s/653370/
+  "Soft impact" di DasWaff - https://freesound.org/s/743678/
+  "DeathCrunch Gore SFX Blood and Bone" di AKkingStudio - https://freesound.org/s/784768/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+hit_hammer_04.ogg: martello: niente taglio, tonfo largo e ossa
+  "DullThud.wav" di TriqyStudio - https://freesound.org/s/653370/
+  "Soft impact" di DasWaff - https://freesound.org/s/743678/
+  "DeathCrunch Gore SFX Blood and Bone" di AKkingStudio - https://freesound.org/s/784768/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+body_bone_01.ogg: chi prende il colpo: osso secco
+  "bone break_5.wav" di Vinni_R - https://freesound.org/s/630594/
+  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
+body_bone_02.ogg: chi prende il colpo: osso secco
+  "bone break_1.wav" di Vinni_R - https://freesound.org/s/630593/
+  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
+body_bone_03.ogg: chi prende il colpo: osso secco
+  "bone break_2.wav" di Vinni_R - https://freesound.org/s/630592/
+  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
+body_iron_01.ogg: chi prende il colpo: ferro di una corazza
+  "clank.wav" di Empiremonkey - https://freesound.org/s/616492/
+  "Sword sound 2.wav" di Merrick079 - https://freesound.org/s/568169/
+  "01ARMOR03.aif" di lostchocolatelab - https://freesound.org/s/1418/
+  "Sword hitting a shield" di marchelonia - https://freesound.org/s/588277/
+body_iron_02.ogg: chi prende il colpo: ferro di una corazza
+  "clank.wav" di Empiremonkey - https://freesound.org/s/616492/
+  "Sword sound 2.wav" di Merrick079 - https://freesound.org/s/568169/
+  "01ARMOR03.aif" di lostchocolatelab - https://freesound.org/s/1418/
+  "Sword hitting a shield" di marchelonia - https://freesound.org/s/588277/
+body_iron_03.ogg: chi prende il colpo: ferro di una corazza
+  "clank.wav" di Empiremonkey - https://freesound.org/s/616492/
+  "Sword sound 2.wav" di Merrick079 - https://freesound.org/s/568169/
+  "01ARMOR03.aif" di lostchocolatelab - https://freesound.org/s/1418/
+  "Sword hitting a shield" di marchelonia - https://freesound.org/s/588277/
+body_flesh_01.ogg: chi prende il colpo: carne
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+  "Pound of Flesh 1" di magnuswaker - https://freesound.org/s/522091/
+body_flesh_02.ogg: chi prende il colpo: carne
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+  "Pound of Flesh 1" di magnuswaker - https://freesound.org/s/522091/
+body_flesh_03.ogg: chi prende il colpo: carne
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+  "Pound of Flesh 1" di magnuswaker - https://freesound.org/s/522091/
+body_ice_01.ogg: chi prende il colpo: osso e brina che si scheggia
+  "bone break_5.wav" di Vinni_R - https://freesound.org/s/630594/
+  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
+  "Ice - Break 02" di Vrymaa - https://freesound.org/s/785104/
+body_ice_02.ogg: chi prende il colpo: osso e brina che si scheggia
+  "bone break_1.wav" di Vinni_R - https://freesound.org/s/630593/
+  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
+  "Ice - Break 02" di Vrymaa - https://freesound.org/s/785104/
+body_ice_03.ogg: chi prende il colpo: osso e brina che si scheggia
+  "bone break_2.wav" di Vinni_R - https://freesound.org/s/630592/
+  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
+  "Ice - Break 02" di Vrymaa - https://freesound.org/s/785104/
+crit_01.ogg: colpo forte: l'osso che cede sotto un colpo pieno
+  "Hit Impact Sword 3" di CogFireStudios - https://freesound.org/s/547042/
+  "Hard Candy / Bone Crunch" di clif_creates - https://freesound.org/s/392883/
+  "Soft impact" di DasWaff - https://freesound.org/s/743678/
+  "DeathCrunch Gore SFX Blood and Bone" di AKkingStudio - https://freesound.org/s/784768/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+crit_02.ogg: colpo forte: l'osso che cede sotto un colpo pieno
+  "Hit Impact Sword 2" di CogFireStudios - https://freesound.org/s/547036/
+  "bone break_5.wav" di Vinni_R - https://freesound.org/s/630594/
+  "Soft impact" di DasWaff - https://freesound.org/s/743678/
+  "DeathCrunch Gore SFX Blood and Bone" di AKkingStudio - https://freesound.org/s/784768/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+crit_03.ogg: colpo forte: l'osso che cede sotto un colpo pieno
+  "Hit Impact Sword 3" di CogFireStudios - https://freesound.org/s/547042/
+  "BoneSnaping.mp3" di samueleunimancer - https://freesound.org/s/578874/
+  "Soft impact" di DasWaff - https://freesound.org/s/743678/
+  "DeathCrunch Gore SFX Blood and Bone" di AKkingStudio - https://freesound.org/s/784768/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+crit_04.ogg: colpo forte: l'osso che cede sotto un colpo pieno
+  "Hit Impact Sword 2" di CogFireStudios - https://freesound.org/s/547036/
+  "bone break_1.wav" di Vinni_R - https://freesound.org/s/630593/
+  "Soft impact" di DasWaff - https://freesound.org/s/743678/
+  "DeathCrunch Gore SFX Blood and Bone" di AKkingStudio - https://freesound.org/s/784768/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+crit_dry_01.ogg: colpo pieno su alberi e rocce: schianto secco, senza sangue
+  "Major punch" di janbezouska - https://freesound.org/s/399183/
+  "DullThud.wav" di TriqyStudio - https://freesound.org/s/653370/
+  "Hard Candy / Bone Crunch" di clif_creates - https://freesound.org/s/392883/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+crit_dry_02.ogg: colpo pieno su alberi e rocce: schianto secco, senza sangue
+  "Major punch" di janbezouska - https://freesound.org/s/399183/
+  "DullThud.wav" di TriqyStudio - https://freesound.org/s/653370/
+  "bone break_5.wav" di Vinni_R - https://freesound.org/s/630594/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+crit_dry_03.ogg: colpo pieno su alberi e rocce: schianto secco, senza sangue
+  "Major punch" di janbezouska - https://freesound.org/s/399183/
+  "DullThud.wav" di TriqyStudio - https://freesound.org/s/653370/
+  "bone break_1.wav" di Vinni_R - https://freesound.org/s/630593/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+swing_blade_01.ogg: spada, seax e lancia nell'aria, massimo a 0,16 s
+  "Fast whoosh, bamboo swoosh through air, version 2" di zapsplat.com - https://freesound.org/s/719637/
+  "Swing 1_2" di Joao_Janz - https://freesound.org/s/485259/
+swing_blade_02.ogg: spada, seax e lancia nell'aria, massimo a 0,16 s
+  "Fast whoosh, bamboo swoosh through air, version 1" di zapsplat.com - https://freesound.org/s/719636/
+  "Swing 1_12" di Joao_Janz - https://freesound.org/s/485252/
+swing_blade_03.ogg: spada, seax e lancia nell'aria, massimo a 0,16 s
+  "Swosh Sword Swing" di qubodup - https://freesound.org/s/59992/
+  "Swing 1_2" di Joao_Janz - https://freesound.org/s/485259/
+swing_blade_04.ogg: spada, seax e lancia nell'aria, massimo a 0,16 s
+  "Fast Sword Swing Sound" di qubodup - https://freesound.org/s/60004/
+  "Swing 1_12" di Joao_Janz - https://freesound.org/s/485252/
+swing_blade_strong_01.ogg: terzo colpo di spada, seax e lancia: la lama si sente, massimo a 0,16 s
+  "Fast whoosh, bamboo swoosh through air, version 2" di zapsplat.com - https://freesound.org/s/719637/
+  "Sword Swing 3" di Nomagician - https://freesound.org/s/840717/
+swing_blade_strong_02.ogg: terzo colpo di spada, seax e lancia: la lama si sente, massimo a 0,16 s
+  "Fast whoosh, bamboo swoosh through air, version 1" di zapsplat.com - https://freesound.org/s/719636/
+  "Sword Swing 1" di Nomagician - https://freesound.org/s/840716/
+swing_blade_strong_03.ogg: terzo colpo di spada, seax e lancia: la lama si sente, massimo a 0,16 s
+  "Swosh Sword Swing" di qubodup - https://freesound.org/s/59992/
+  "Sword Swing 3" di Nomagician - https://freesound.org/s/840717/
+swing_blade_strong_04.ogg: terzo colpo di spada, seax e lancia: la lama si sente, massimo a 0,16 s
+  "Fast Sword Swing Sound" di qubodup - https://freesound.org/s/60004/
+  "Sword Swing 1" di Nomagician - https://freesound.org/s/840716/
+swing_heavy_01.ogg: ascia e martello nell'aria, massimo a 0,31 s
+  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "Whoosh - Long Bamboo stick - OS ST 13" di Sadiquecat - https://freesound.org/s/855844/
+  "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
+swing_heavy_02.ogg: ascia e martello nell'aria, massimo a 0,31 s
+  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "Whoosh - Long Bamboo stick - OS ST 13" di Sadiquecat - https://freesound.org/s/855844/
+  "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
+swing_heavy_03.ogg: ascia e martello nell'aria, massimo a 0,31 s
+  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "Whoosh - Long Bamboo stick - OS ST 13" di Sadiquecat - https://freesound.org/s/855844/
+  "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
+swing_heavy_strong_01.ogg: terzo colpo di ascia e martello, e il Balzo: massimo a 0,28 s
+  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
+  "swing.mp3" di GaussTheWizard - https://freesound.org/s/367182/
+swing_heavy_strong_02.ogg: terzo colpo di ascia e martello, e il Balzo: massimo a 0,28 s
+  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
+  "swing.mp3" di GaussTheWizard - https://freesound.org/s/367182/
+swing_heavy_strong_03.ogg: terzo colpo di ascia e martello, e il Balzo: massimo a 0,28 s
+  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
+  "swing.mp3" di GaussTheWizard - https://freesound.org/s/367182/
+swing_whirl_01.ogg: il Giro: massimo a 0,09 s, poi segue la lama
+  "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
+  "swing.mp3" di GaussTheWizard - https://freesound.org/s/367182/
+swing_whirl_02.ogg: il Giro: massimo a 0,09 s, poi segue la lama
+  "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
+  "swing.mp3" di GaussTheWizard - https://freesound.org/s/367182/
+swing_whirl_03.ogg: il Giro: massimo a 0,09 s, poi segue la lama
+  "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
+  "swing.mp3" di GaussTheWizard - https://freesound.org/s/367182/
+slam_heavy_01.ogg: schianto sulla terra: peso, zolle, qualche sasso
+  "Concrete SMASH 2" di magnuswaker - https://freesound.org/s/522099/
+  "BODY FALL - V HVY - DIRT" di leonelmail - https://freesound.org/s/504626/
+  "Single Rock hit Dirt.wav" di worthahep88 - https://freesound.org/s/319222/
+  "Rock Dropped on Forest Ground 1_3" di Joao_Janz - https://freesound.org/s/504435/
+  "Bricks/Stones/Rocks/Gravel Falling" di iwanPlays - https://freesound.org/s/567249/
+slam_heavy_02.ogg: schianto sulla terra: peso, zolle, qualche sasso
+  "Concrete SMASH 2" di magnuswaker - https://freesound.org/s/522099/
+  "BODY FALL - V HVY - DIRT" di leonelmail - https://freesound.org/s/504626/
+  "Single Rock hit Dirt.wav" di worthahep88 - https://freesound.org/s/319222/
+  "Rock Dropped on Forest Ground 1_2" di Joao_Janz - https://freesound.org/s/504428/
+  "Bricks/Stones/Rocks/Gravel Falling" di iwanPlays - https://freesound.org/s/567249/
+slam_heavy_03.ogg: schianto sulla terra: peso, zolle, qualche sasso
+  "Concrete SMASH 2" di magnuswaker - https://freesound.org/s/522099/
+  "BODY FALL - V HVY - DIRT" di leonelmail - https://freesound.org/s/504626/
+  "Single Rock hit Dirt.wav" di worthahep88 - https://freesound.org/s/319222/
+  "Rock Dropped on Forest Ground 1_3" di Joao_Janz - https://freesound.org/s/504435/
+  "Bricks/Stones/Rocks/Gravel Falling" di iwanPlays - https://freesound.org/s/567249/
+slam_stone_01.ogg: schianto sulla roccia dei tumuli, che si spacca
+  "Concrete SMASH 2" di magnuswaker - https://freesound.org/s/522099/
+  "impact-stone-heavy.wav" di kasparsj - https://freesound.org/s/513694/
+  "Bricks/Stones/Rocks/Gravel Falling" di iwanPlays - https://freesound.org/s/567249/
+  "Chop.ogg" di egomassive - https://freesound.org/s/536736/
+slam_stone_02.ogg: schianto sulla roccia dei tumuli, che si spacca
+  "Concrete SMASH 2" di magnuswaker - https://freesound.org/s/522099/
+  "impact-stone-heavy.wav" di kasparsj - https://freesound.org/s/513694/
+  "Bricks/Stones/Rocks/Gravel Falling" di iwanPlays - https://freesound.org/s/567249/
+  "Chop.ogg" di egomassive - https://freesound.org/s/536736/
+slam_stone_03.ogg: schianto sulla roccia dei tumuli, che si spacca
+  "Concrete SMASH 2" di magnuswaker - https://freesound.org/s/522099/
+  "impact-stone-heavy.wav" di kasparsj - https://freesound.org/s/513694/
+  "Bricks/Stones/Rocks/Gravel Falling" di iwanPlays - https://freesound.org/s/567249/
+  "Chop.ogg" di egomassive - https://freesound.org/s/536736/
+fire_burst_01.ogg: fiammata secca che si accende
+  "Fire Burst Flash" di Za-Games - https://freesound.org/s/539972/
+  "Match Ignite (No Strike)" di brachern - https://freesound.org/s/398448/
+  "fire ambience, flames, crackles, pops, burning" di ahriik - https://freesound.org/s/508110/
+fire_burst_02.ogg: fiammata secca che si accende
+  "Fire Burst Flash" di Za-Games - https://freesound.org/s/539972/
+  "Match Ignite (No Strike)" di brachern - https://freesound.org/s/398448/
+  "fire ambience, flames, crackles, pops, burning" di ahriik - https://freesound.org/s/508110/
+fire_burst_03.ogg: fiammata secca che si accende
+  "Fire Burst Flash" di Za-Games - https://freesound.org/s/539972/
+  "Match Ignite (No Strike)" di brachern - https://freesound.org/s/398448/
+  "fire ambience, flames, crackles, pops, burning" di ahriik - https://freesound.org/s/508110/
+ice_burst_01.ogg: lastra di lago che si spacca
+  "ICEBrk_Break04_InMotionAudio_FREESampleSunday" di InMotionAudio - https://freesound.org/s/719973/
+  "Breaking ice - medium 2" di Aurelon - https://freesound.org/s/422625/
+  "rock hitting icy lake" di ultraaxvii - https://freesound.org/s/591152/
+  "BODY FALL - V HVY - DIRT" di leonelmail - https://freesound.org/s/504626/
+ice_burst_02.ogg: lastra di lago che si spacca
+  "ICEBrk_Break04_InMotionAudio_FREESampleSunday" di InMotionAudio - https://freesound.org/s/719973/
+  "Breaking ice - medium 2" di Aurelon - https://freesound.org/s/422625/
+  "rock hitting icy lake" di ultraaxvii - https://freesound.org/s/591152/
+  "BODY FALL - V HVY - DIRT" di leonelmail - https://freesound.org/s/504626/
+ice_burst_03.ogg: lastra di lago che si spacca
+  "ICEBrk_Break04_InMotionAudio_FREESampleSunday" di InMotionAudio - https://freesound.org/s/719973/
+  "Breaking ice - medium 2" di Aurelon - https://freesound.org/s/422625/
+  "rock hitting icy lake" di ultraaxvii - https://freesound.org/s/591152/
+  "BODY FALL - V HVY - DIRT" di leonelmail - https://freesound.org/s/504626/
+ice_crack_01.ogg: una crepa nel ghiaccio
+  "ICEBrk_Break04_InMotionAudio_FREESampleSunday" di InMotionAudio - https://freesound.org/s/719973/
+  "Breaking ice - medium 2" di Aurelon - https://freesound.org/s/422625/
+ice_crack_02.ogg: una crepa nel ghiaccio
+  "ICEBrk_Break04_InMotionAudio_FREESampleSunday" di InMotionAudio - https://freesound.org/s/719973/
+  "Breaking ice - medium 2" di Aurelon - https://freesound.org/s/422625/
+ice_crack_03.ogg: una crepa nel ghiaccio
+  "ICEBrk_Break04_InMotionAudio_FREESampleSunday" di InMotionAudio - https://freesound.org/s/719973/
+  "Breaking ice - medium 2" di Aurelon - https://freesound.org/s/422625/
+war_horn_01.ogg: corno di vacca soffiato davvero
+  "R12-46-Blowing Note on Cow Horn.wav" di craigsmith - https://freesound.org/s/479998/
+war_horn_02.ogg: corno di vacca soffiato davvero
+  "R12-46-Blowing Note on Cow Horn.wav" di craigsmith - https://freesound.org/s/479998/
+blow_ice_01.ogg: pugno di brina sul PG: corpo, cuoio, ghiaccio che si scheggia
+  assets/third_party/freesound/fight/blow_fist_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Ice - Break 02" di Vrymaa - https://freesound.org/s/785104/
+blow_ice_02.ogg: pugno di brina sul PG: corpo, cuoio, ghiaccio che si scheggia
+  assets/third_party/freesound/fight/blow_fist_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Ice - Break 02" di Vrymaa - https://freesound.org/s/785104/
+blow_ice_03.ogg: pugno di brina sul PG: corpo, cuoio, ghiaccio che si scheggia
+  assets/third_party/freesound/fight/blow_fist_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Ice - Break 02" di Vrymaa - https://freesound.org/s/785104/
+blow_claw_01.ogg: zampata dell'orso sul PG: peso, carne, unghie
+  "DullThud.wav" di TriqyStudio - https://freesound.org/s/653370/
+  "Pound of Flesh 1" di magnuswaker - https://freesound.org/s/522091/
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+blow_claw_02.ogg: zampata dell'orso sul PG: peso, carne, unghie
+  "DullThud.wav" di TriqyStudio - https://freesound.org/s/653370/
+  "Pound of Flesh 1" di magnuswaker - https://freesound.org/s/522091/
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+blow_claw_03.ogg: zampata dell'orso sul PG: peso, carne, unghie
+  "DullThud.wav" di TriqyStudio - https://freesound.org/s/653370/
+  "Pound of Flesh 1" di magnuswaker - https://freesound.org/s/522091/
+  "Knife Stab Pull.wav" di neilsher - https://freesound.org/s/411742/
+  "Sword hits the body.wav" di vdovitsky - https://freesound.org/s/411122/
+  "Hit_Impact" di gulfstreamav - https://freesound.org/s/842508/
+bolt_01.ogg: saetta che cade vicino
+  "Closeup Thunder Strike 01" di loganzsound - https://freesound.org/s/840628/
+bolt_02.ogg: saetta che cade vicino
+  "Closeup Thunder Strike 01" di loganzsound - https://freesound.org/s/840628/
+bolt_03.ogg: saetta che cade vicino
+  "Closeup Thunder Strike 01" di loganzsound - https://freesound.org/s/840628/

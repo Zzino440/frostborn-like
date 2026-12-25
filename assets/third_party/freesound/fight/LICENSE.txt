@@ -67,26 +67,6 @@ archer_shot_slow_02.ogg: arco che si tende, scocca a 0,85 s
   "Leather Creak / Stretching" di IENBA - https://freesound.org/s/536187/
   "Longbow Release 2.wav" di saturdaysoundguy - https://freesound.org/s/394179/
   "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
-heavy_hit_01.ogg: colpo pesante che entra: carne, tonfo, un colpo di tamburo sotto
-  "stabs.wav" di nicktermer - https://freesound.org/s/259542/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
-  assets/third_party/freesound/footstep_forest_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-heavy_hit_02.ogg: colpo pesante che entra: carne, tonfo, un colpo di tamburo sotto
-  "stabs.wav" di nicktermer - https://freesound.org/s/259542/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
-  assets/third_party/freesound/footstep_forest_32.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-heavy_hit_03.ogg: colpo pesante che entra: carne, tonfo, un colpo di tamburo sotto
-  "stabs.wav" di nicktermer - https://freesound.org/s/259542/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
-  assets/third_party/freesound/footstep_forest_27.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-heavy_hit_04.ogg: colpo pesante che entra: carne, tonfo, un colpo di tamburo sotto
-  "stabs.wav" di nicktermer - https://freesound.org/s/259542/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
-  assets/third_party/freesound/footstep_forest_06.ogg (già nel progetto, licenza nel suo LICENSE.txt)
 blow_fist_01.ogg: pugno sul PG: cuoio e corpo
   "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
   "stabs.wav" di nicktermer - https://freesound.org/s/259542/
@@ -123,11 +103,6 @@ shield_block_03.ogg: colpo fermato dallo scudo: legno, borchia, peso
   "cheap blade metal on wood clank.wav" di rsellick - https://freesound.org/s/545557/
   "Sword hitting a shield" di marchelonia - https://freesound.org/s/588277/
   "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-sneak_hit.ogg: colpo di sorpresa: lama, un battito cupo, poi il fiato che esce
-  "Sword stab 2" di ihitokage - https://freesound.org/s/395373/
-  "stabs.wav" di nicktermer - https://freesound.org/s/259542/
-  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
-  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
 player_hurt_01.ogg: il PG si fa male, senza parole
   "Soft Male Vocal, Short Pained/Exhertion Groans - Vocal Efforts" di salemaudio - https://freesound.org/s/803168/
   "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/

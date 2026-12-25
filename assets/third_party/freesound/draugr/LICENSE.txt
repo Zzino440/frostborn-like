@@ -26,26 +26,18 @@ draugr_alert_03.ogg: schiocco d'osso, poi gola bassa e rantolo: ti ha visto
   "Zombie growl noise 02.mp3" di Vaporpup - https://freesound.org/s/565792/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
   "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
-draugr_hurt_01.ogg: tonfo asciutto, osso e verso corto
+draugr_hurt_01.ogg: verso corto, solo voce
   "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
-draugr_hurt_02.ogg: tonfo asciutto, osso e verso corto
+draugr_hurt_02.ogg: verso corto, solo voce
   "Zombie Groan 3" di OwNathan - https://freesound.org/s/754441/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
-draugr_hurt_03.ogg: tonfo asciutto, osso e verso corto
+draugr_hurt_03.ogg: verso corto, solo voce
   "Zombie Pain 5.wav" di tonsil5 - https://freesound.org/s/555426/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
-draugr_hurt_04.ogg: tonfo asciutto, osso e verso corto
+draugr_hurt_04.ogg: verso corto, solo voce
   "Zombie Groan 0" di OwNathan - https://freesound.org/s/754438/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
 draugr_death_01.ogg: verso, ginocchia a 0,16 s, busto a 0,46 s, ossa che si posano, rantolo
   "Monster Death Noises" di EwanPenman11 - https://freesound.org/s/671190/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
@@ -131,24 +123,6 @@ draugr_frost_alert_02.ogg: come draugr_alert, con brina che si spacca
   "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
   "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
   "Ice - Break 02" di Vrymaa - https://freesound.org/s/785104/
-draugr_frost_hurt_01.ogg: come draugr_hurt, con scheggia di ghiaccio
-  "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
-  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
-  "Ice - Break 02" di Vrymaa - https://freesound.org/s/785104/
-draugr_frost_hurt_02.ogg: come draugr_hurt, con scheggia di ghiaccio
-  "Zombie Groan 3" di OwNathan - https://freesound.org/s/754441/
-  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
-  "Ice - Break 02" di Vrymaa - https://freesound.org/s/785104/
-draugr_frost_hurt_03.ogg: come draugr_hurt, con scheggia di ghiaccio
-  "Zombie Pain 5.wav" di tonsil5 - https://freesound.org/s/555426/
-  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
-  "Ice - Break 02" di Vrymaa - https://freesound.org/s/785104/
 draugr_frost_death_01.ogg: come draugr_death, il corpo di ghiaccio si spezza a terra
   "Monster Death Noises" di EwanPenman11 - https://freesound.org/s/671190/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
@@ -187,21 +161,15 @@ guard_alert_02.ogg: draugr_alert dentro l'elmo, corazza che si muove
   "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
   "pencil snap break wood crack fruit stem branch twig.flac" di kyles - https://freesound.org/s/637746/
   "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
-guard_hurt_01.ogg: colpo sulla lamiera, verso dentro l'elmo
+guard_hurt_01.ogg: verso dentro l'elmo, solo voce
   "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
-  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-guard_hurt_02.ogg: colpo sulla lamiera, verso dentro l'elmo
+guard_hurt_02.ogg: verso dentro l'elmo, solo voce
   "Zombie Groan 3" di OwNathan - https://freesound.org/s/754441/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
-  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-guard_hurt_03.ogg: colpo sulla lamiera, verso dentro l'elmo
+guard_hurt_03.ogg: verso dentro l'elmo, solo voce
   "Zombie Pain 5.wav" di tonsil5 - https://freesound.org/s/555426/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
-  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
 guard_death_01.ogg: verso nell'elmo, corazza a terra a 0,46 s
   "Monster Death Noises" di EwanPenman11 - https://freesound.org/s/671190/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/

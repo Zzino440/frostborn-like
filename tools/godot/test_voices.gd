@@ -1,13 +1,15 @@
 extends SceneTree
-## Prova headless delle voci dei nemici (docs/gameplay.md → «Le voci dei nemici»): un branco che ti vede ringhia una volta; un fendente
-## che ne prende tre è un lamento e un colpo; lo stesso non si lamenta a ogni colpo, tranne che al colpo d'oro; chi attacca non lascia il
-## ringhio a metà per un lamento, ma dopo l'impatto sì; chi muore o viene fermato smette; il secondo che attacca insieme è più piano.
+## Prova headless delle voci dei nemici (docs/gameplay.md → «Le voci dei nemici») e dei colpi del PG (docs/combat.md → «Come suona un
+## colpo»): un branco che ti vede ringhia una volta; un fendente che ne prende tre è un lamento, l'arma una volta e l'osso di ognuno; il
+## terzo colpo ci mette sopra lo schianto; lo scudo suona da solo; lo stesso non si lamenta a ogni colpo, tranne che al colpo d'oro; chi
+## attacca non lascia il ringhio a metà per un lamento, ma dopo l'impatto sì; chi muore o viene fermato smette; il secondo che attacca
+## insieme è più piano.
 ## timeout 120 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_voices.gd
 ## Esce con 0 se tutto passa (riga finale `VOICES ok`), 1 altrimenti.
 
 const SAVE := "user://test_voices/character.json"
 const DRAUGR := "res://game/world/enemies/draugr.tscn"
-const BLOW := "res://game/systems/combat/sounds/heavy_hit.tres"
+const BLOWS := "res://game/systems/combat/sounds/"
 
 var _fails := 0
 var _player: CharacterBody3D
@@ -43,9 +45,13 @@ func _run() -> void:
 		if n is AudioStreamPlayer3D:
 			_heard.append(n)
 			_streams.append(n.stream))
+	_player.get_parent().child_entered_tree.connect(func(n: Node) -> void:   # quelli dell'arma stanno accanto al PG
+		if n is AudioStreamPlayer3D:
+			_streams.append(n.stream))
 
 	await _pack_sees_you()
 	await _one_swing()
+	await _on_a_shield()
 	await _same_one()
 	await _growl_and_groan()
 	await _stopped_and_dead()
@@ -86,11 +92,30 @@ func _pack_sees_you() -> void:
 
 
 func _one_swing() -> void:
-	var pack: Array = await _three(5.0)
-	for foe: Node3D in pack:
-		foe.health.damage(1.0, _player.global_position, _player)
+	var pack: Array = await _three(1.3)
+	_swing(0)
 	_check(_count(pack[0].data.hit_sound) == 1, "un fendente su tre: un lamento (%d)" % _count(pack[0].data.hit_sound))
-	_check(_count(load(BLOW)) == 1, "e un colpo per gli altri due (%d)" % _count(load(BLOW)))
+	_check(_blow("hit_sword") == 1 and _blow("body_bone") == 3, "la spada si sente una volta (%d), l'osso di tutti e tre (%d)" % [_blow("hit_sword"), _blow("body_bone")])
+	_check(_blow("crit") == 0, "niente schianto sul primo colpo")
+	await _three(1.3)
+	_swing(2)
+	_check(_blow("hit_sword") == 1 and _blow("crit") == 1, "il terzo della catena: sopra la spada, lo schianto (%d)" % _blow("crit"))
+
+
+## Il guardiano a scudo alzato: né lama, né ferro, né lamento.
+func _on_a_shield() -> void:
+	for old in await _three(1.3):
+		old.free()
+	var guard: Node3D = load("res://game/world/enemies/undead_guard.tscn").instantiate()
+	guard.truce = true
+	_enemies.add_child(guard)
+	guard.global_position = _spot
+	guard.home = _spot
+	guard.rotation.y = PI * 0.5                # verso il PG
+	await _frames(3)
+	_streams.clear()
+	_swing(2)
+	_check(_count(guard.data.guard_sound) == 1 and _count(guard.data.hit_sound) + _blow("hit_sword") + _blow("body_iron") + _blow("crit") == 0, "fermato dallo scudo: si sente solo quello")
 
 
 func _same_one() -> void:
@@ -99,11 +124,11 @@ func _same_one() -> void:
 	foe.health.damage(1.0, _player.global_position, _player)
 	await _frames(60)
 	foe.health.damage(1.0, _player.global_position, _player)
-	_check(_count(foe.data.hit_sound) == 1 and _count(load(BLOW)) == 1, "dopo 1 s lo stesso non si lamenta di nuovo, il colpo si sente")
+	_check(_count(foe.data.hit_sound) == 1, "dopo 1 s lo stesso non si lamenta di nuovo")
 	numbers.strong = true
 	foe.health.damage(1.0, _player.global_position, _player)
 	numbers.strong = false
-	_check(_count(foe.data.hit_sound) == 2 and _count(load(BLOW)) == 1, "il colpo d'oro lo fa lamentare sempre")
+	_check(_count(foe.data.hit_sound) == 2, "il colpo d'oro lo fa lamentare sempre")
 	await _frames(100)
 	foe.health.damage(1.0, _player.global_position, _player)
 	_check(_count(foe.data.hit_sound) == 3, "e dopo 1,6 s si lamenta ancora")
@@ -116,7 +141,7 @@ func _growl_and_groan() -> void:
 	foe._bite()
 	await _frames(30)
 	foe.health.damage(1.0, _player.global_position, _player)
-	_check(_count(foe.data.attack_sound) == 1 and _count(foe.data.hit_sound) == 0 and _count(load(BLOW)) == 1, "colpito fra i due pugni: il ringhio va avanti")
+	_check(_count(foe.data.attack_sound) == 1 and _count(foe.data.hit_sound) == 0, "colpito fra i due pugni: il ringhio va avanti")
 	await _frames(100)
 	foe.health.damage(1.0, _player.global_position, _player)
 	_check(_count(foe.data.hit_sound) == 1, "dopo l'ultimo impatto si lamenta")
@@ -147,8 +172,23 @@ func _two_attack() -> void:
 	_check(_count(pack[2].data.hit_sound) == 0, "con due voci il terzo tace")
 
 
+## Un colpo di spada nudo, il numero `step` della catena, su chi sta davanti: quello che fa l'impatto (Player._melee_hit).
+func _swing(step: int) -> void:
+	var sword: ItemData = load("res://data/items/weapons/weapon_sword_steel.tres")
+	_player.visual.rotation.y = PI * 0.5       # i nemici sono verso -X
+	_player.held = sword
+	_player._blow = sword.action.links()[step]
+	_player._melee_hit(sword)
+	_player.held = null
+	Engine.time_scale = 1.0
+
+
 func _count(stream: AudioStream) -> int:
 	return _streams.count(stream)
+
+
+func _blow(bank: String) -> int:
+	return _count(load(BLOWS + bank + ".tres"))
 
 
 func _place(at: Vector3) -> void:

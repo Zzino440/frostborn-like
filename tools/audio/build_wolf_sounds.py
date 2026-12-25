@@ -8,7 +8,6 @@ G = "C:/Users/Zzino/Downloads/Game Dev"
 SRC = G + "/free sounds/wolf"
 PROVA = G + "/prova_lupo"
 K = G + "/kenney_impact-sounds/Audio"
-D = G + "/free sounds/Darkworld Audio - Survival Effects [Free]"
 OUT = sys.argv[1] if len(sys.argv) > 1 else PROVA + "/v1"
 SR = 44100
 
@@ -92,7 +91,6 @@ GROWLS = [12, 13, 14, 15, 16, 17]
 YELPS = [1, 2, 11, 12]
 DEATHS = [4, 5, 6, 13]
 SNAPS = [1, 4, 13, 16]
-PUNCH = [D + f"/Combat/DesignedPunch{i}.wav" for i in (1, 2, 3, 4)]
 
 def raw(sid, start, length):
     """Tratto di una registrazione di free sounds/wolf per id Freesound."""
@@ -149,13 +147,12 @@ for i in range(4):
     # anteprima intera per l'ascolto (in gioco sono due suoni: la carne solo se il morso prende)
     write(place(bite + [(x, t + BITE_AT - 0.01, g - 3) for x, t, g in flesh], 1.15), f"_ascolto_morso_intero_{i + 1:02d}")
 
-# 3. Colpito: colpo sordo + guaito più grave (-3 semitoni, meno «cagnolino») + coda di ringhio: ferito ma arrabbiato.
+# 3. Colpito: guaito più grave (-3 semitoni, meno «cagnolino») + coda di ringhio: ferito ma arrabbiato. Solo voce, 0,05 s dopo il
+#    colpo: arma e carne le suona chi colpisce (build_blow_sounds.py, dal 2026-12-25).
 for i, n in enumerate(YELPS):
-    thud = fade(head(load(PUNCH[(i + 1) % 4]), 0.25), 0.002, 0.1)
     yelp = fade(head(cut("c_guaito", n, semitones=-3), 0.35), 0.003, 0.12)
     tail = fade(head(cut("a_ringhio", GROWLS[i], semitones=-1), 0.55), 0.08, 0.3)   # entra sotto il guaito
-    write(place([(level(thud, -20), 0.0, -2), (level(yelp, -20), 0.0, -3), (level(tail, -20), 0.1, -2)], 0.75),
-          f"wolf_hurt_{i + 1:02d}")
+    write(place([(level(yelp, -20), 0.05, -3), (level(tail, -20), 0.15, -2)], 0.8), f"wolf_hurt_{i + 1:02d}", -23)
 
 # 4. Morte: guaito grave al colpo, tonfo del corpo a terra (0,68 s) con fruscio d'erba, lamento che si spegne.
 for i, n in enumerate(DEATHS):

@@ -6,8 +6,8 @@
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_open.tres" id="open"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/bag_close.tres" id="close"]
 [ext_resource type="AudioStream" path="res://game/ui/sounds/inv_material_place.tres" id="take"]
-[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_metal_equip.tres" id="sharpen"]
-[ext_resource type="AudioStream" path="res://game/ui/sounds/inv_cloth_place.tres" id="eat"]
+[ext_resource type="AudioStream" path="res://game/ui/folk/whetstone.tres" id="sharpen"]
+[ext_resource type="AudioStream" path="res://game/ui/folk/meal.tres" id="eat"]
 
 [sub_resource type="Gradient" id="veil_gradient"]
 colors = PackedColorArray(0.04, 0.055, 0.067, 0.3, 0.016, 0.024, 0.031, 0.55)
@@ -131,5 +131,5 @@ bus = &"SFX"
 [node name="EatSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 stream = ExtResource("eat")
-volume_db = -8.0
+volume_db = -10.0
 bus = &"SFX"

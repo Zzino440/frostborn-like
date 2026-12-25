@@ -2,28 +2,32 @@
 
   note       una nota di lira per cartello, con un tamburo appena: in fila fanno le frasi della musica del titolo
   braci      uno scoppiettio per parola sui cartelli neri
-  scalpello  un colpo per parola sulle pietre di Ásta (tre colpi veri, più alti o più bassi, sopra un sasso toccato)
+  scalpello  i colpi veri di una cava, a frasi, mentre si legge una pietra di Ásta (StoryStage.STROKES); uno per lettera per il nome scelto
   buio       lo schermo che si copre: la ciotola di bronzo molto grave e un respiro di vento
-  lastra     una torcia che si accosta alla pietra
-  mano       la mano di Ásta che si accende in fondo: due cristalli
+  lastra     la mano spazza la polvere, la lastra si assesta
+  mano       la pietra è finita: l'ultimo colpo, poi il soffio che porta via la polvere
   nome       il nome scelto è inciso: la lira intera, il tamburo, i cristalli
   fiato      un sussurro sta per arrivare
   borchie    un gradino di un'impresa si pianta nella sua scheda: bronzo sordo, argento chiaro, oro coi cristalli
 
-Uso: python tools/audio/build_story_sounds.py       (scrive in assets/third_party/freesound/story e i randomizer in game/ui/saga)
-Non scarica niente: lira, ciotola, cristalli e tamburo vengono da build_feast_sounds.py, il resto da suoni già nel progetto. CC0.
-Da ascoltare: scelto con le misure, non ancora a orecchio.
+Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_story_sounds.py [chisels|slab|hand|…]
+Scrive in assets/third_party/freesound/story e i randomizer in game/ui/saga. Lira, ciotola, cristalli e tamburo vengono da
+build_feast_sounds.py, scalpello, lastra e mano da Freesound, il resto da suoni già nel progetto. CC0.
+Scalpello, lastra e mano scelti a orecchio dall'utente il 2026-12-25; il resto con le misure, ancora da ascoltare.
 """
+import sys
+
 import build_feast_sounds as feast
 from build_feast_sounds import *
 
 HERE = FS / "story"
 F3, G3, F4 = 53, 55, 65
-HEARTH = "third_party/freesound/hearth/hearth_fire_loop.ogg"
+HEARTH = "../art/sounds/hearth_fire_v01.ogg"     # il focolare di prima del 2026-12-25
 SNOW = "third_party/freesound/ambience/amb_gust_snow_%02d.ogg"
 STONE = "third_party/freesound/"
 BLOWS = (0.26, 0.51, 0.805)                    # i tre colpi puliti della registrazione dello scalpello
 POPS = (14.465, 21.005, 3.130, 7.230, 16.835, 0.475)     # gli scoppi più netti del fuoco di casa
+QUARRY = {0: 2.614, 1: 3.068, 2: 4.47, 3: 5.388, 4: 6.321, 5: 7.693, 12: 14.662}     # colpi dello scalpellino al lavoro (841053)
 
 
 def hit(i, st):
@@ -34,10 +38,20 @@ def hit(i, st):
     return place([(L(fade(iron, 0.0005, 0.07)), 0.0, 0), (L(fade(head(rock, 0.12), 0.001, 0.08)), 0.0, -4)], 0.2)
 
 
+def stroke(i, st=-1.0, d=0.34):
+    """Un colpo di scalpello vero, in cava."""
+    return fade(rec(841053, QUARRY[i] - 0.006, d, st, af="highpass=f=110,lowpass=f=6500"), 0.001, 0.2)
+
+
+def dust(a, d, st=-3.0):
+    """La mano che spazza la polvere dalla pietra."""
+    return fade(rec(464579, a, d, st, af="highpass=f=350,lowpass=f=5200"), 0.05, 0.25)
+
+
 def chisels():
-    for k, (i, st) in enumerate(((0, 0), (1, 0), (2, 0), (0, 1.7), (1, -1.6), (2, 1.2)), 1):
-        save(room(hit(i, st), "pietra", -15), HERE / f"story_chisel_{k:02d}.ogg", -24.0, "un colpo di scalpello sulla pietra, per parola", tail=30, end=0.08)
-    bank("game/ui/saga/story_chisel.tres", ["assets/third_party/freesound/story/story_chisel_%02d.ogg" % k for k in range(1, 7)], 1.06, 2.5)
+    for i in range(6):
+        save(room(L(stroke(i, -1 + 0.6 * (i % 3 - 1))), "pietra", -14), HERE / f"story_chisel_{i + 1:02d}.ogg", -22.0, "un colpo di scalpello vero, in cava", tail=40)
+    bank("game/ui/saga/story_chisel.tres", ["assets/third_party/freesound/story/story_chisel_%02d.ogg" % k for k in range(1, 7)], 1.04, 1.2)
 
 
 def embers():
@@ -64,15 +78,15 @@ def dark():
 
 
 def slab():
-    torch = own("third_party/freesound/barrow/brazier_light_02.ogg", 0.0, 1.4, 1.0, af="highpass=f=150,lowpass=f=5200")
-    drag = own("third_party/freesound/barrow/ring_turn_02.ogg", 0.3, 0.8, 2.0, af="highpass=f=120,lowpass=f=1800")
-    p = [(L(fade(torch, 0.05, 0.8)), 0.0, 0), (L(fade(drag, 0.12, 0.45)), 0.0, -8), (crystal(D5, 1.6), 0.25, -15)]
-    save(room(place(p, 1.7, 0.7), "pietra", -12), HERE / "story_slab.ogg", -23.0, "una torcia che si accosta alla pietra incisa", tail=36, end=0.6)
+    drag = fade(rec(743243, 0.02, 0.5, -3, af="highpass=f=70,lowpass=f=3200"), 0.12, 0.25)
+    p = [(L(dust(0.0, 0.75, -5)), 0.0, -4), (L(dust(1.05, 0.7, -6)), 0.42, -8), (L(drag), 0.12, 0)]
+    save(room(place(p, 1.35, 0.3), "pietra", -14), HERE / "story_slab.ogg", -23.0, "la mano spazza la polvere, la lastra si assesta", tail=40)
 
 
 def hand():
-    p = [(crystal(A5, 1.4), 0.0, -4), (crystal(D6, 1.6), 0.13, -2), (pluck(D4, 1.6, 0.4), 0.0, -8)]
-    save(room(place(p, 1.8, 0.8), "sala", -10), HERE / "story_sign.ogg", -23.0, "la mano di Ásta si accende in fondo alla pietra: due cristalli", tail=34, end=0.7)
+    breath = fade(rec(717167, 0.05, 1.2, -2, af="highpass=f=300,lowpass=f=4500"), 0.1, 0.6)
+    p = [(L(stroke(12, -2, 0.4)), 0.0, 0), (L(breath), 0.34, -8), (L(dust(4.35, 0.6)), 0.5, -12)]
+    save(room(place(p, 2.4, 0.5), "pietra", -10), HERE / "story_sign.ogg", -20.0, "la pietra è finita: l'ultimo colpo, poi il soffio sulla polvere", tail=40, end=0.4)
 
 
 def name():
@@ -103,5 +117,6 @@ def studs():
 if __name__ == "__main__":
     sound_kit._used.clear()
     for build in (chisels, embers, notes, dark, slab, hand, name, breath, studs):
-        build()
-    licence(HERE, "tools/audio/build_story_sounds.py")
+        if not sys.argv[1:] or build.__name__ in sys.argv[1:]:
+            build()
+    licence(HERE, "tools/audio/build_story_sounds.py", "story_chisel, story_slab e story_sign: scelti a orecchio il 2026-12-25.")

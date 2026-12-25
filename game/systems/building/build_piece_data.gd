@@ -9,6 +9,7 @@ extends Resource
 ## DECOR: arredo di casa (tavolo, pelliccia, trofeo…), quanti se ne vuole; con `passable` ci si cammina sopra.
 ## HEARTH: il focolare, che c'è sempre e si può solo spostare (BasePlot).
 enum Kind { FLOOR, WALL, CHEST, STATION, DECOR, HEARTH }
+enum Made { WOOD, STONE, IRON, BANNER, FUR, EARTH }
 
 @export var id := &""                  ## es. build_floor_wood: è anche la chiave nel salvataggio
 @export var display_name := ""
@@ -28,5 +29,5 @@ enum Kind { FLOOR, WALL, CHEST, STATION, DECOR, HEARTH }
 ## Stazioni di cui se ne può avere più d'una: i gradini del focolare che ne danno una ([2, 5] = la seconda al 5). Vuoto = una sola.
 @export var more_at: Array[int] = []
 @export var toughness := 0.0            ## vita di un muro o di una porta, solo durante un assalto (RaidWalls): poi torna su da solo
-@export var stone := false               ## posato suona di pietra invece che di legno (fucina, incudine, pietra delle rune)
+@export var made_of := Made.WOOD         ## di che cosa è: il suono con cui si posa, e le schegge quando si smantella
 @export var comfort := 0                ## punti di comodità della casa: più ce n'è, più dura «Riposato» (docs/progression.md → «Il focolare»)

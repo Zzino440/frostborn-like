@@ -565,7 +565,7 @@ func _place_hearth(base: Dictionary) -> void:
 		piece.id = &"hearth"
 		piece.display_name = "Focolare"
 		piece.kind = BuildPieceData.Kind.HEARTH
-		piece.stone = true
+		piece.made_of = BuildPieceData.Made.STONE
 		hearth.set_meta(&"piece", piece)
 		hearth.set_meta(&"turn", 0)
 		add_child(hearth)

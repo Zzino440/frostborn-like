@@ -5,12 +5,9 @@ extends Node
 
 const PAUSE := Vector2(13.0, 32.0)     ## secondi da un lampo all'altro, a temporale pieno
 const AWAY := Vector2(0.5, 3.2)        ## …e dal lampo al tuono
-## Per esteso, non col nome composto: l'APK tiene solo i suoni che trova citati (tools/godot/export_android.sh).
-const THUNDER: Array[AudioStream] = [
-	preload("res://assets/third_party/darkworld/rain/amb_thunder_01.ogg"),
-	preload("res://assets/third_party/darkworld/rain/amb_thunder_02.ogg"),
-	preload("res://assets/third_party/darkworld/rain/amb_thunder_03.ogg"),
-]
+const THUNDER: Array[AudioStream] = [     # percorsi interi: uno composto con %d l'export non lo riconosce, e nell'APK il tuono mancava
+	preload("res://assets/third_party/darkworld/rain/amb_thunder_01.ogg"), preload("res://assets/third_party/darkworld/rain/amb_thunder_02.ogg"),
+	preload("res://assets/third_party/darkworld/rain/amb_thunder_03.ogg")]
 
 var power := 0.0:                      ## 0–1
 	set(value):

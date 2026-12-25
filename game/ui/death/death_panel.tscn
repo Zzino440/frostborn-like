@@ -134,12 +134,12 @@ text = "Torna al focolare"
 
 [node name="OpenSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
-stream = ExtResource("close")
+stream = ExtResource("open")
 volume_db = -12.0
 bus = &"SFX"
 
 [node name="CloseSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
-stream = ExtResource("open")
+stream = ExtResource("close")
 volume_db = -12.0
 bus = &"SFX"

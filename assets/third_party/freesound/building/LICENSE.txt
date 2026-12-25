@@ -1,46 +1,83 @@
-Suoni montati da tools/audio/build_building_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
-(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
-con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+Suoni montati da tools/audio/build_building_sounds.py (2026-12-25). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Scelti a orecchio.
 
-build_place_01.ogg: legno che si appoggia, poi uno o due colpetti di martello
-  assets/third_party/freesound/hit_axe_wood_rec_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/crafting/craft_work_tap_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/crafting/craft_work_tap_13.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-build_place_02.ogg: legno che si appoggia, poi uno o due colpetti di martello
-  assets/third_party/freesound/hit_axe_wood_rec_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/crafting/craft_work_tap_07.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-build_place_03.ogg: legno che si appoggia, poi uno o due colpetti di martello
-  assets/third_party/freesound/hit_axe_wood_rec_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/crafting/craft_work_tap_20.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/crafting/craft_work_tap_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-build_place_stone_01.ogg: blocco di pietra posato, con un tonfo sotto e un po' di briciole
-  assets/third_party/freesound/hit_pickaxe_stone_rec_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/hit_axe_wood_rec_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/debris_stone_07.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-build_place_stone_02.ogg: blocco di pietra posato, con un tonfo sotto e un po' di briciole
-  assets/third_party/freesound/hit_pickaxe_stone_rec_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/hit_axe_wood_rec_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/debris_stone_10.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-build_place_stone_03.ogg: blocco di pietra posato, con un tonfo sotto e un po' di briciole
-  assets/third_party/freesound/hit_pickaxe_stone_rec_11.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/hit_axe_wood_rec_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/debris_stone_17.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-build_remove_01.ogg: tonfo sordo e pezzi di legno che cadono
-  assets/third_party/freesound/hit_axe_wood_rec_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/debris_wood_12.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-build_remove_02.ogg: tonfo sordo e pezzi di legno che cadono
-  assets/third_party/freesound/hit_axe_wood_rec_06.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/debris_wood_07.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-build_remove_03.ogg: tonfo sordo e pezzi di legno che cadono
-  assets/third_party/freesound/hit_axe_wood_rec_09.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/debris_wood_14.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-build_upgrade_01.ogg: tre colpetti che stringono e il pezzo finito
-  assets/third_party/freesound/crafting/craft_work_tap_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/crafting/craft_work_tap_07.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/crafting/craft_work_tap_13.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/crafting/craft_done_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-build_upgrade_02.ogg: tre colpetti che stringono e il pezzo finito
-  assets/third_party/freesound/crafting/craft_work_tap_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/crafting/craft_work_tap_20.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/crafting/craft_work_tap_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/crafting/craft_done_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+build_place_01.ogg: legno posato di peso, due colpi di mazzuolo
+  "drop-item-heavy2.mp3" di rottako - https://freesound.org/s/693582/
+  "Wood - Wood on wood 1 stereo" di ldezem - https://freesound.org/s/386228/
+  "Hammering_Wood.wav" di CapsLok - https://freesound.org/s/204946/
+build_place_02.ogg: legno posato di peso, due colpi di mazzuolo
+  "drop-item-heavy2.mp3" di rottako - https://freesound.org/s/693582/
+  "Wood - Wood on wood 1 stereo" di ldezem - https://freesound.org/s/386228/
+  "Hammering_Wood.wav" di CapsLok - https://freesound.org/s/204946/
+build_place_03.ogg: legno posato di peso, due colpi di mazzuolo
+  "drop-item-heavy2.mp3" di rottako - https://freesound.org/s/693582/
+  "Wood - Wood on wood 1 stereo" di ldezem - https://freesound.org/s/386228/
+  "Hammering_Wood.wav" di CapsLok - https://freesound.org/s/204946/
+build_place_stone_01.ogg: masso spinto a posto, un filo di ghiaia
+  "impact-stone-heavy.wav" di kasparsj - https://freesound.org/s/513694/
+  "Rock Dropped on Stone 1_2" di Joao_Janz - https://freesound.org/s/504389/
+  "Heavy Stone Push" di msavioti - https://freesound.org/s/558254/
+  "Bricks/Stones/Rocks/Gravel Falling" di iwanPlays - https://freesound.org/s/567249/
+build_place_stone_02.ogg: masso spinto a posto, un filo di ghiaia
+  "impact-stone-heavy.wav" di kasparsj - https://freesound.org/s/513694/
+  "Rock Dropped on Stone 1_2" di Joao_Janz - https://freesound.org/s/504389/
+  "Heavy Stone Push" di msavioti - https://freesound.org/s/558254/
+  "Bricks/Stones/Rocks/Gravel Falling" di iwanPlays - https://freesound.org/s/567249/
+build_place_stone_03.ogg: masso spinto a posto, un filo di ghiaia
+  "impact-stone-heavy.wav" di kasparsj - https://freesound.org/s/513694/
+  "Rock Dropped on Stone 1_2" di Joao_Janz - https://freesound.org/s/504389/
+  "Heavy Stone Push" di msavioti - https://freesound.org/s/558254/
+  "Bricks/Stones/Rocks/Gravel Falling" di iwanPlays - https://freesound.org/s/567249/
+build_remove_01.ogg: assi schiodate
+  "Wooden Door Being Removed (MS Stereo) 32bit 44.1kHz" di djericmark - https://freesound.org/s/731199/
+  "Wood - Wood on wood 1 stereo" di ldezem - https://freesound.org/s/386228/
+build_remove_02.ogg: assi schiodate
+  "Wooden Door Being Removed (MS Stereo) 32bit 44.1kHz" di djericmark - https://freesound.org/s/731199/
+  "Wood - Wood on wood 1 stereo" di ldezem - https://freesound.org/s/386228/
+build_remove_03.ogg: assi schiodate
+  "Wooden Door Being Removed (MS Stereo) 32bit 44.1kHz" di djericmark - https://freesound.org/s/731199/
+  "Wood - Wood on wood 1 stereo" di ldezem - https://freesound.org/s/386228/
+build_upgrade_01.ogg: quattro martellate e il pezzo si assesta
+  "Hammering_Wood.wav" di CapsLok - https://freesound.org/s/204946/
+  "drop-item-heavy2.mp3" di rottako - https://freesound.org/s/693582/
+build_upgrade_02.ogg: quattro martellate e il pezzo si assesta
+  "Hammering_Wood.wav" di CapsLok - https://freesound.org/s/204946/
+  "drop-item-heavy2.mp3" di rottako - https://freesound.org/s/693582/
+build_place_iron_01.ogg: ghisa che si appoggia
+  "Setting Cast Iron on Stove.mp3" di shelbyshark - https://freesound.org/s/513887/
+  "Heavy Metal Thud on Ground" di 7of9Designs - https://freesound.org/s/640204/
+build_place_iron_02.ogg: ghisa che si appoggia
+  "Setting Cast Iron on Stove.mp3" di shelbyshark - https://freesound.org/s/513887/
+  "Heavy Metal Thud on Ground" di 7of9Designs - https://freesound.org/s/640204/
+build_place_banner_01.ogg: l'asta piantata, poi la stoffa si apre
+  "Shovel in dirt" di RavenWolfProds - https://freesound.org/s/503672/
+  "Soft impact" di DasWaff - https://freesound.org/s/743678/
+  "flap flag throw unfurl dramatically, or laundry sheet or blanket.flac" di kyles - https://freesound.org/s/637534/
+build_place_banner_02.ogg: l'asta piantata, poi la stoffa si apre
+  "Shovel in dirt" di RavenWolfProds - https://freesound.org/s/503672/
+  "Soft impact" di DasWaff - https://freesound.org/s/743678/
+  "flap flag throw unfurl dramatically, or laundry sheet or blanket.flac" di kyles - https://freesound.org/s/637534/
+build_place_fur_01.ogg: pelle stesa a terra
+  "clothes drop 4" di ZoviPoland - https://freesound.org/s/517723/
+  "Canvas Dropcloth Snap 2" di zembacraftworks - https://freesound.org/s/428336/
+build_place_fur_02.ogg: pelle stesa a terra
+  "clothes drop 4" di ZoviPoland - https://freesound.org/s/517723/
+  "Canvas Dropcloth Snap 2" di zembacraftworks - https://freesound.org/s/428336/
+build_place_earth_01.ogg: vanga e zolle che cadono
+  "Shovel in dirt" di RavenWolfProds - https://freesound.org/s/503672/
+  "Single Rock hit Dirt.wav" di worthahep88 - https://freesound.org/s/319222/
+build_place_earth_02.ogg: vanga e zolle che cadono
+  "Shovel in dirt" di RavenWolfProds - https://freesound.org/s/503672/
+  "Single Rock hit Dirt.wav" di worthahep88 - https://freesound.org/s/319222/
+wall_fall_01.ogg: il muro cede e crolla
+  "Wooden Structure Breaking" di modusmogulus - https://freesound.org/s/794523/
+  "Wood Collapse" di modusmogulus - https://freesound.org/s/794522/
+  "drop-item-heavy2.mp3" di rottako - https://freesound.org/s/693582/
+wall_fall_02.ogg: il muro cede e crolla
+  "Wooden Structure Breaking" di modusmogulus - https://freesound.org/s/794523/
+  "Wood Collapse" di modusmogulus - https://freesound.org/s/794522/
+  "drop-item-heavy2.mp3" di rottako - https://freesound.org/s/693582/
+wall_fall_03.ogg: il muro cede e crolla
+  "Wooden Structure Breaking" di modusmogulus - https://freesound.org/s/794523/
+  "Wood Collapse" di modusmogulus - https://freesound.org/s/794522/
+  "drop-item-heavy2.mp3" di rottako - https://freesound.org/s/693582/

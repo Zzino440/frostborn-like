@@ -14,6 +14,7 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_fist.tres" id="snd_bite_hit_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/draugr_idle.tres" id="snd_idle_a"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_bone.tres" id="snd_body_bone"]
 
 [sub_resource type="Resource" id="punch"]
 script = ExtResource("2")
@@ -50,6 +51,7 @@ alert_sound = ExtResource("snd_alert")
 attack_sound = ExtResource("snd_attack_a")
 bite_hit_sound = ExtResource("snd_bite_hit_a")
 hit_sound = ExtResource("snd_hit")
+body_sound = ExtResource("snd_body_bone")
 death_sound = ExtResource("snd_death")
 step_sound = ExtResource("snd_step_a")
 idle_sound = ExtResource("snd_idle_a")

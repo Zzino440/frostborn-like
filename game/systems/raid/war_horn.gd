@@ -35,6 +35,6 @@ func sound() -> void:
 	blast.play()
 	var tween := create_tween()
 	tween.tween_property(horn, ^"rotation:z", 0.32, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	for i in 8:
+	for i in 28:
 		tween.tween_property(horn, ^"rotation:x", 0.03 if i % 2 == 0 else -0.03, 0.11)
 	tween.tween_property(horn, ^"rotation", Vector3.ZERO, 0.5).set_trans(Tween.TRANS_SINE)

@@ -108,7 +108,7 @@ def traps():
     soft = lambda x, f=4200: fx(x, f"lowpass=f={f}")
     flare = lambda st, d=1.3: fade(rec(675772, 0.12, d, st), 0.09, 0.6)
     gust = lambda st, d=1.7: fade(rec(412558, 0.3, d, st), 0.1, 0.8)
-    crackle = lambda a, d: fade(own("third_party/freesound/hearth/hearth_fire_loop.ogg", a, d), 0.25, 0.8)
+    crackle = lambda a, d: fade(own("../art/sounds/hearth_fire_v01.ogg", a, d), 0.25, 0.8)
     for i, (st, a) in enumerate(((3, 2.0), (1, 9.0), (5, 16.0))):
         out("trap_fire", i + 1, crypt(soft(place([(L(warm(flare(st))), 0.0, 0), (L(warm(gust(st + 1))), 0.05, -1), (L(crackle(a, 1.6)), 0.15, -7)], 2.0), 3600), -15), -21, "vampata dal pavimento: si alza piano, 1,2 s, si spegne", tail=36, end=0.4)
     for i, (st, a) in enumerate(((0, 2.0), (-2, 12.0))):

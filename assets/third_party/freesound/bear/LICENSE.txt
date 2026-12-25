@@ -26,18 +26,15 @@ bear_alert_03.ogg: ruggito che si apre: ti ha visto
   "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
   "Bear Angry Growl" di celldroid - https://freesound.org/s/763026/
   "Growl" di Cromell - https://freesound.org/s/771873/
-bear_hurt_01.ogg: tonfo nella pelliccia e ringhio corto
+bear_hurt_01.ogg: ringhio corto, solo voce
   "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
   "Growl" di Cromell - https://freesound.org/s/771873/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-bear_hurt_02.ogg: tonfo nella pelliccia e ringhio corto
+bear_hurt_02.ogg: ringhio corto, solo voce
   "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
   "Growl" di Cromell - https://freesound.org/s/771873/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-bear_hurt_03.ogg: tonfo nella pelliccia e ringhio corto
+bear_hurt_03.ogg: ringhio corto, solo voce
   "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
   "Growl" di Cromell - https://freesound.org/s/771873/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
 bear_death_01.ogg: ruggito che si spezza, peso che cade a 0,62 s, ultimo soffio
   "Dragon: Several roars, growls and snarls" di Breviceps - https://freesound.org/s/479380/
   "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/

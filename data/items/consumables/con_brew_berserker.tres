@@ -22,5 +22,6 @@ description = "Amaro, e il cuore corre. Per 3 minuti colpi molto più forti (+20
 max_stack = 10
 icon = ExtResource("2")
 is_food = true
+is_drink = true
 buffs = Array[ExtResource("stat")]([SubResource("b0"), SubResource("b1")])
 buff_time = 180.0

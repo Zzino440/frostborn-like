@@ -1,0 +1,4 @@
+origine: forma e texture da script (niente crediti), al posto della v01 (3 fogli piatti incrociati, 18 tris: dalla camera si vedeva appena)
+script: blender --background --factory-startup --python tools/blender/make_fiber.py -- <out.glb>   (seed 4)
+risultato: tre fasci di foglie larghe a nastro, rigate, con fili di fibra che si staccano dai bordi; 1.540 tris, 1,48 x 1,41 x 0,90 m, texture 512, un materiale opaco plant_grass (vento con import_vegetation.gd); alfa dei vertici = neve
+approvato: dalle foto in gioco il 2026-12-25 (scartate le spighe dorate: «sembra molto del grano»)

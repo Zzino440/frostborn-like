@@ -50,7 +50,9 @@ const NAME_MIN := 2
 const NAME_MAX := 16
 const FADE := 0.45
 const WRITING := 0.6                            ## parte di un cartello a tempo che serve a scriverlo
-const TICK_CHISEL := 130                        ## millisecondi almeno fra un colpo di scalpello e il dopo
+const STROKES: Array[float] = [0.5, 0.88, 1.25, 2.05, 2.42]   ## i colpi di chi scolpisce mentre si legge: a frasi, non uno per parola
+const STROKES_END := 0.35                       ## secondi prima della fine da cui tace: la mano in fondo ha il suo colpo
+const TICK_CHISEL := 130                        ## millisecondi almeno fra una lettera e la dopo, nel nome scelto
 const TICK_EMBER := 210
 const ICE := Color("8fd6f2")
 const FIRE := Color("ffb25e")
@@ -67,6 +69,7 @@ var _asking := false                            ## si sta già chiedendo il nome
 var _lines: Array[String] = []                  ## sussurri in coda
 var _whispering := false
 var _ticked := 0                                ## quando si è sentita l'ultima parola (ms)
+var _strokes: Tween                             ## i colpi di scalpello che mancano
 var _stale := false                              ## il sussurro in vista è della partita di prima
 
 @onready var _veil: Control = %Veil
@@ -82,8 +85,13 @@ func _ready() -> void:
 	%Carve.pressed.connect(_confirm_name)
 	%Others.pressed.connect(_suggest)
 	%Words.word_lit.connect(func(_at: Vector2) -> void: _tick(CRACKLE, TICK_EMBER))
-	%Slab.word_lit.connect(_tick.bind(CHISEL, TICK_CHISEL))
-	%Slab.signed.connect(func() -> void: %SignSound.play())
+	%Slab.word_lit.connect(func() -> void:
+		if %SignSound.stream == NAMED:
+			_tick(CHISEL, TICK_CHISEL))
+	%Slab.signed.connect(func() -> void:
+		if _strokes:
+			_strokes.kill()
+		%SignSound.play())
 	%WhisperText.letters.hot = ICE
 	%WhisperText.letters.halo = false
 
@@ -282,6 +290,8 @@ func _show(card: Dictionary) -> void:
 	if on_stone:
 		%SignSound.stream = NAMED if big else SIGNED
 		%Slab.carve(card.get("caption", ""), words, letters, big)
+		if not big:
+			_chisel(page.lasts() - STROKES_END)
 	else:
 		page.write(words, 2.6 if waits else card.seconds * WRITING)
 	if card.has("note"):
@@ -301,12 +311,23 @@ func _show(card: Dictionary) -> void:
 	await out.finished
 
 
-## Una parola che si accende: un colpo di scalpello o uno scoppiettio, mai più fitti di `gap` millisecondi.
+## I colpi di chi scolpisce, finché le righe si scrivono: al più tardi a `last` secondi. Un tocco che le finisce li ferma.
+func _chisel(last: float) -> void:
+	var due := STROKES.filter(func(at: float) -> bool: return at <= last)
+	if due.is_empty():
+		return
+	_strokes = create_tween().set_parallel()
+	for at: float in due:
+		_strokes.tween_callback(_tick.bind(CHISEL, 0)).set_delay(at)
+
+
+## Una parola che si accende o un colpo di scalpello, mai più fitti di `gap` millisecondi.
 func _tick(sound: AudioStream, gap: int) -> void:
 	if Time.get_ticks_msec() - _ticked < gap:
 		return
 	_ticked = Time.get_ticks_msec()
-	%TickSound.stream = sound
+	if %TickSound.stream != sound:             # cambiarlo zittisce le code
+		%TickSound.stream = sound
 	%TickSound.play()
 
 

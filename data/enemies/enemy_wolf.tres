@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="6"]
 [ext_resource type="Resource" path="res://data/items/resources/res_bone_base.tres" id="bone"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="rope"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_flesh.tres" id="snd_body_flesh"]
 
 [sub_resource type="Resource" id="bite"]
 script = ExtResource("2")
@@ -47,6 +48,7 @@ alert_sound = ExtResource("s_alert")
 attack_sound = ExtResource("s_bite")
 bite_hit_sound = ExtResource("s_flesh")
 hit_sound = ExtResource("5")
+body_sound = ExtResource("snd_body_flesh")
 death_sound = ExtResource("s_death")
 step_sound = ExtResource("s_steps")
 idle_sound = ExtResource("s_howl")

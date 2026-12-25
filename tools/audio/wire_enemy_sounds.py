@@ -12,28 +12,30 @@ from pathlib import Path
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
 SOUNDS = "res://game/world/enemies/sounds/"
-FIELDS = ("alert_sound", "attack_sound", "bite_hit_sound", "hit_sound", "death_sound", "step_sound", "idle_sound")
-#          avvista    attacco: {impatto: suono}                                             sul PG        colpito       muore         passi         da fermo
-DEAD = ("draugr_alert", {0.39: "draugr_windup", 0.76: "draugr_windup_slow"}, "blow_blade", "draugr_hurt", "draugr_death", "draugr_step", "draugr_idle")
-FROST = ("draugr_frost_alert", DEAD[1], "blow_blade", "draugr_frost_hurt", "draugr_frost_death", "draugr_step", "draugr_frost_idle")
-GUARD = ("guard_alert", {0.43: "guard_windup", 0.76: "guard_windup_slow"}, "blow_blade", "guard_hurt", "guard_death", "guard_step", "guard_idle")
-MAN = ("raider_alert", {0.43: "raider_effort", 0.76: "raider_effort_slow"}, "blow_blade", "raider_hurt", "raider_death", "raider_step", None)
-KING = ("king_shout", {0.39: "king_windup", 0.76: "guard_windup_slow", 1.35: "king_windup_slow"}, "blow_blade", "king_hurt", "king_death", "guard_step", "guard_idle")
-WOLF = ("wolf_growl", {0.38: "wolf_bite"}, "wolf_bite_flesh", "wolf_hurt", "wolf_death", "wolf_steps", "wolf_howl")
+FIELDS = ("alert_sound", "attack_sound", "bite_hit_sound", "hit_sound", "body_sound", "death_sound", "step_sound", "idle_sound")
+#          avvista    attacco: {impatto: suono}                                             sul PG        colpito       di che è fatto  muore         passi         da fermo
+DEAD = ("draugr_alert", {0.39: "draugr_windup", 0.76: "draugr_windup_slow"}, "blow_blade", "draugr_hurt", "body_bone", "draugr_death", "draugr_step", "draugr_idle")
+FROST = ("draugr_frost_alert", DEAD[1], "blow_ice", "draugr_hurt", "body_ice", "draugr_frost_death", "draugr_step", "draugr_frost_idle")
+GUARD = ("guard_alert", {0.43: "guard_windup", 0.76: "guard_windup_slow"}, "blow_blade", "guard_hurt", "body_iron", "guard_death", "guard_step", "guard_idle")
+MAN = ("raider_alert", {0.43: "raider_effort", 0.76: "raider_effort_slow"}, "blow_blade", "raider_hurt", "body_flesh", "raider_death", "raider_step", None)
+KING = ("king_shout", {0.76: "guard_windup_slow", 0.85: "king_windup", 1.35: "king_windup_slow"})
+THEIR = ("king_hurt", "body_iron", "king_death", "guard_step", "guard_idle")
+WOLF = ("wolf_growl", {0.38: "wolf_bite"}, "wolf_bite_flesh", "wolf_hurt", "body_flesh", "wolf_death", "wolf_steps", "wolf_howl")
 WHO = {
     "enemy_draugr": ("draugr_alert", {0.39: "draugr_punches"}, "blow_fist") + DEAD[3:],
     "enemy_draugr_axe": DEAD, "enemy_draugr_frost": FROST,
     "enemy_undead_guard": GUARD, "enemy_guard_chief": GUARD,
     "enemy_raider": MAN, "enemy_raider_chief": MAN,
     "enemy_archer": ("raider_alert", {0.43: "archer_shot", 0.85: "archer_shot_slow"}, "arrow_hit") + MAN[3:],
-    "enemy_bear": ("bear_alert", {0.5: "bear_attack", 0.98: "bear_attack_slow"}, "wolf_bite_flesh", "bear_hurt", "bear_death", "bear_step", "bear_idle"),
+    "enemy_bear": ("bear_alert", {0.5: "bear_attack", 0.98: "bear_attack_slow"}, "blow_claw", "bear_hurt", "body_flesh", "bear_death", "bear_step", "bear_idle"),
     "enemy_wolf_alpha": WOLF, "enemy_wolf_frost": WOLF,
-    "enemy_lord": ("king_shout", {1.35: "king_windup_slow"}, "blow_fist", "draugr_frost_hurt", "king_death", "guard_step", "draugr_frost_idle"),
-    "enemy_king_hunter": KING, "enemy_king_smith": KING, "enemy_king_frost": KING, "enemy_king_nameless": KING,
+    "enemy_lord": ("king_shout", {1.35: "king_windup_slow"}, "blow_fist", "draugr_hurt", "body_iron", "king_death", "guard_step", "draugr_frost_idle"),
+    "enemy_king_hunter": (*KING, "blow_fist", *THEIR), "enemy_king_smith": (*KING, "blow_fist", *THEIR),   # a mani nude
+    "enemy_king_frost": (*KING, "blow_ice", *THEIR), "enemy_king_nameless": (*KING, "blow_blade", *THEIR),
 }
-SWAP = {"slam_ground": "bear_slam", "steel_hit": "blow_blade", "bear_roar": "bear_alert", "king_roar": "king_shout", "king_death": "king_death",
+SWAP = {"steel_hit": "blow_blade", "bear_roar": "bear_alert", "king_roar": "king_shout", "king_death": "king_death",
     "bow_draw": "bow_draw", "bow_shot": "arrow_shot", "shield_block": "shield_block",
-    "heavy_swing": "attacco", "draugr_swing": "attacco", "blade_swing": "attacco", "enemy_steps_heavy": "passo"}   # attacco, passo: quelli del nemico
+    "draugr_swing": "attacco", "enemy_steps_heavy": "passo"}   # attacco, passo: quelli del nemico
 IDLE_EVERY = {"draugr": "Vector2(9, 24)", "guard": "Vector2(9, 24)", "bear": "Vector2(12, 28)"}   # il lupo ulula di rado: 25-50 s
 
 
@@ -58,7 +60,7 @@ for enemy, bank in WHO.items():
     picked = [bank[0], bank[1][min(bank[1], key=lambda t: abs(t - windup))], *bank[2:]]
     body = re.sub(r"^(%s|idle_sound_every) = .*\n" % "|".join(FIELDS), "", body, flags=re.M)
     for old, new in SWAP.items():            # prima i segnaposto delle mosse: così un suono non resta citato due volte
-        new = {"attacco": picked[1], "passo": picked[5]}.get(new, new)
+        new = {"attacco": picked[1], "passo": picked[6]}.get(new, new)
         head = head.replace(f'path="{SOUNDS}{old}.tres"', f'path="{path_of(new)}"')
     lines = []
     for field, name in zip(FIELDS, picked):

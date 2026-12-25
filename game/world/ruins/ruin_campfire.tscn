@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://assets/environment/ruins/campfire/ruin_campfire_base_model_v01.glb" id="1"]
 [ext_resource type="Shader" path="res://game/world/ruins/ruin_embers.gdshader" id="2"]
-[ext_resource type="AudioStream" path="res://assets/third_party/freesound/forge/forge_fire_loop.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/hearth/hearth_fire_loop.ogg" id="3"]
 
 [sub_resource type="FastNoiseLite" id="ember_noise"]
 frequency = 0.012

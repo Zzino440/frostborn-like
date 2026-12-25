@@ -43,8 +43,6 @@ song_wolf.ogg: fratello lupo: ululato che arriva dalla nebbia
   "Woosh - Collection 01" di Vrymaa - https://freesound.org/s/767407/
 song_lightning.ogg: fulmine vicino, schianto e coda
   "Closeup Thunder Strike 01" di loganzsound - https://freesound.org/s/840628/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
-  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
 song_learn.ogg: la pietra che ronza e insegna: ciotole basse, voce, un colpo di tamburo a 1,9 s
   "singingbowlstruck2.wav" di Coleco - https://freesound.org/s/59159/
   "Singing Bowl - Soft Stick Meditative Hit" di Rimych - https://freesound.org/s/616335/
@@ -52,6 +50,5 @@ song_learn.ogg: la pietra che ronza e insegna: ciotole basse, voce, un colpo di 
   "AMBUndr_Subterranean Howling Wind Loop_KOLBYR_FREE SOUNDS" di KolbyRFX - https://freesound.org/s/852822/
   "chisel in the quarry" di Artiom_Constantinov - https://freesound.org/s/841053/
   "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
-song_ready.ogg: il galdr è di nuovo pronto: un soffio e una nota
-  "Kalimba (C-note)" di foochie_foochie - https://freesound.org/s/331047/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+song_ready.ogg: il galdr è di nuovo pronto: un respiro
+  "- Deep Breath" di rrehl - https://freesound.org/s/717167/

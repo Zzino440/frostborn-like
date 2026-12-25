@@ -51,15 +51,14 @@ howl = fade(own("third_party/freesound/wolf/wolf_howl_01.ogg", 0.0, 2.3, 1.5), 0
 p = [(L(howl), 0.1, 0), (L(fade(rec(852822, 30.0, 2.6, 2), 0.7, 1.2)), 0.0, -8), (L(voice(5.0, 1.5, -1, 0.1, 0.8)), 0.0, -8), (L(fade(rec(767407, 5.0, 0.6, -6), 0.1, 0.3)), 0.0, -7)]
 out("song_wolf", 0, room(place(p, 2.5), "sala", -5), -17, "fratello lupo: ululato che arriva dalla nebbia", tail=36)
 
-p = [(L(fade(rec(840628, 0.5, 2.4, 0), 0.002, 1.3)), 0.0, 2), (L(voice(1.0, 0.7, 3, 0.01)), 0.0, -8), (L(sub(1.0)), 0.02, -2)]
-out("song_lightning", 0, room(place(p, 2.3), "pietra", -16), -14.5, "fulmine vicino, schianto e coda", squeeze=True, tail=34)
+# scelti a orecchio dall'utente il 2026-12-25: il fulmine vero da solo (la voce sotto lo copriva), il pronto come un respiro
+out("song_lightning", 0, fade(rec(840628, 0.62, 3.2, 0, af="highpass=f=35,lowpass=f=11000"), 0.001, 1.6), -15.5, "fulmine vicino, schianto e coda", passes=3, end=0.25)
 
 p = [(L(fade(rec(59159, 0.1, 4.2, -4), 0.25, 2.4)), 0.0, 0), (L(fade(rec(616335, 0.1, 4.0, -7), 0.4, 2.2)), 0.35, -3), (L(voice(6.5, 2.6, -3, 0.8, 1.3)), 0.2, -1), (L(voice(10.0, 2.2, 4, 0.9, 1.1)), 0.6, -8),
      (L(fade(rec(852822, 40.0, 3.4, 0), 1.0, 1.5)), 0.0, -9), (L(fade(rec(841053, 0.22, 0.2, -3), 0.001, 0.1)), 0.02, -5), (L(boom(-5)), 1.9, 3)]
 out("song_learn", 0, room(place(p, 3.6), "sala", -8), -17, "la pietra che ronza e insegna: ciotole basse, voce, un colpo di tamburo a 1,9 s", tail=36)
 
-p = [(L(fade(rec(331047, 0.0, 0.5, -5), 0.002, 0.35)), 0.0, 0), (L(voice(3.0, 0.4, 0, 0.05, 0.25)), 0.0, -10)]
-out("song_ready", 0, room(place(p, 0.55), "pietra", -14), -25, "il galdr è di nuovo pronto: un soffio e una nota", tail=40)
+out("song_ready", 0, fade(rec(717167, 0.05, 1.1, -4, af="highpass=f=150,lowpass=f=5000"), 0.15, 0.3), -24, "il galdr è di nuovo pronto: un respiro", passes=3, end=0.25)
 
 licence(OUT, "tools/audio/build_galdr_sounds.py")
 bank(f"{RES}/song_cast.tres", names["song_cast"], 1.05, 1.5)

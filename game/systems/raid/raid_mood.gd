@@ -7,7 +7,6 @@ const TORCHES := 2                             ## accese insieme (una luce senza
 const TORCH := preload("res://game/systems/raid/raid_torch.tscn")
 const MARK := preload("res://data/map_icons/map_icon_raid.tres")
 const WAR_CRY := preload("res://game/world/enemies/sounds/war_horn.tres")
-const LAUGH := preload("res://game/world/enemies/sounds/raider_effort.tres")
 const STRUCK := preload("res://game/world/enemies/sounds/fire_burst.tres")
 const WON := preload("res://assets/third_party/freesound/progress/hearth_raise.ogg")   ## il fuoco che riprende forza
 const DRUMS: PackedFloat32Array = [0.0, 0.15, 0.55, 1.0]   ## intensità dei tamburi: attesa e tre ondate
@@ -39,7 +38,7 @@ func show_sides(_from: Array[StringName]) -> void:
 func wave(number: int) -> void:
 	music.blend_to(DRUMS[number])
 	for mark in _marks:
-		_play(WAR_CRY, mark.global_position, 2.0, 0.82 if number == Raid.WAVES else 0.95)
+		_play(WAR_CRY, mark.global_position, 2.0, 0.87 if number == Raid.WAVES else 1.0)
 
 
 ## Fiaccola nella mano sinistra di chi ha uno scheletro umano, finché ce n'è una libera.
@@ -72,13 +71,6 @@ func hearth_struck(at: Vector3) -> void:
 func won() -> void:
 	calm()
 	_play(WON, (get_parent() as Raid).plot.hearth.global_position, -9.0, 1.0)
-
-
-## Risata: quattro colpi di voce che scendono, da chi è rimasto.
-func lost(at: Vector3) -> void:
-	calm()
-	for i in 5:
-		get_tree().create_timer(0.35 + 0.2 * i, false).timeout.connect(_play.bind(LAUGH, at, 1.0, 0.84 - 0.05 * i))
 
 
 func calm() -> void:

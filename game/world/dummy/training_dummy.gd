@@ -57,6 +57,7 @@ func _play_hit() -> void:
 	get_parent().add_child(p)
 	p.global_position = global_position + Vector3.UP * hit_height
 	p.play()
+	p.notification(NOTIFICATION_INTERNAL_PHYSICS_PROCESS)   # subito, insieme agli altri suoni del colpo (Player._play_at)
 
 
 ## Oscillazione smorzata attorno alla base, come i pini (ResourceNode._sway_from).

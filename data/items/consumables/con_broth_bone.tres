@@ -24,6 +24,7 @@ icon = ExtResource("2")
 heal = 30.0
 heal_time = 3.0
 is_food = true
+is_drink = true
 thaw = 0.5
 buffs = Array[ExtResource("stat")]([SubResource("b0"), SubResource("b1")])
 buff_time = 600.0

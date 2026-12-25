@@ -20,3 +20,4 @@ ExtResource("7"): 1
 unlock_tier = 2
 more_at = Array[int]([2, 5])
 outdoors = true
+made_of = 5

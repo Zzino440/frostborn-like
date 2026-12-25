@@ -309,7 +309,7 @@ func _win() -> void:
 func lose(died: bool) -> void:
 	if not is_running():
 		return
-	mood.lost(plot.hearth.global_position)
+	mood.calm()
 	var leaving := _alive.duplicate()
 	_exit.global_position = _on_side(sides[0], 0.0) + SIDES[sides[0]] * 8.0
 	_finish()

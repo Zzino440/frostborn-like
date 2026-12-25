@@ -63,6 +63,11 @@ func is_writing() -> bool:
 	return letters.now < _ends
 
 
+## Quanti secondi ci mette a scriversi.
+func lasts() -> float:
+	return _ends
+
+
 ## Tutto acceso subito, già freddo.
 func finish() -> void:
 	letters.now = _ends + 10.0

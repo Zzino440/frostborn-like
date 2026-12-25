@@ -57,7 +57,7 @@ def clicks():
     """Attacchi secchi presi dal tonfo d'acqua e dallo scoppiettio: 8–26 ms, passa-alto."""
     bits = []
     for x, count in [(own(D + "WaterSplash1.wav", af="highpass=f=1500"), 14), (own(D + "WaterSplash2.wav", af="highpass=f=1500"), 14),
-                     (own("third_party/freesound/hearth/hearth_fire_loop.ogg", 0, 20, af="highpass=f=1800"), 30)]:
+                     (own("../art/sounds/hearth_fire_v01.ogg", 0, 20, af="highpass=f=1800"), 30)]:
         hop = 256
         e = np.sqrt(np.mean(x[:len(x) // hop * hop].reshape(-1, hop) ** 2, 1)) + 1e-9
         rise = np.log(e[1:] / e[:-1])

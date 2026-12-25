@@ -7,6 +7,7 @@ stesso autore) sotto il respiro raschiato di 189281; ossa che schioccano e tonfi
 Tempi presi dalle clip (tools/godot, misurati il 2026-12-22): pugni all'impatto 0,39 e 1,86 s, colpo d'arma 0,39 s; nella clip
 di morte le ginocchia toccano a 0,16 s e il busto a 0,46 s.
 Brina = la stessa voce con ghiaccio che scricchiola; guardia = la stessa voce dentro un elmo chiuso (risonanze + ferro).
+I lamenti sono solo voce, 0,05 s dopo il colpo: arma, osso e ferro li suona chi colpisce (build_blow_sounds.py, dal 2026-12-25).
 """
 import sys
 
@@ -21,6 +22,8 @@ THROAT = 445981      # gola bassa tenuta
 GARGLE = 445983      # gorgoglio secco
 MOAN = 683281        # lamenti che cambiano
 KNUCKLES = 637746    # rametto spezzato: abbassato sembra osso
+
+LANDS = {"draugr_windup": 0.39, "draugr_windup_slow": 0.76, "draugr_punches": 0.39, "guard_windup": 0.43, "guard_windup_slow": 0.76}   # secondi all'impatto
 
 names: dict[str, list[str]] = {}
 
@@ -88,12 +91,9 @@ def alert(i):
     return place(p, 2.0)
 
 
-def hurt(i, dry=True):
+def hurt(i):
     v = [lambda: rec(GARGLE, 0.09, 0.5, -1), lambda: rec(754441, 0.12, 0.5, -5), lambda: rec(555426, 0.18, 0.4, -4), lambda: rec(754438, 0.14, 0.55, -6)][i]()
-    p = [(level(fade(v, 0.006, 0.2), -20), 0.03, 0), (level(fade(rec(FRY, 0.45, 0.45, 2), 0.02, 0.2), -20), 0.08, -7)]
-    if dry:
-        p += [(level(thud(i), -20), 0.0, -2), (level(bone(i, -7), -20), 0.01, -5)]
-    return place(p, 0.85)
+    return place([(level(fade(v, 0.006, 0.2), -20), 0.05, 0), (level(fade(rec(FRY, 0.45, 0.45, 2), 0.02, 0.2), -20), 0.10, -7)], 0.87)
 
 
 def death(i, dry=True):
@@ -150,7 +150,7 @@ def main():
             out("draugr_alert", i + 1, glue(alert(i)), -17, "schiocco d'osso, poi gola bassa e rantolo: ti ha visto", squeeze=True)
     if want("draugr_hurt"):
         for i in range(4):
-            out("draugr_hurt", i + 1, glue(hurt(i)), -17, "tonfo asciutto, osso e verso corto", squeeze=True)
+            out("draugr_hurt", i + 1, glue(hurt(i)), -20, "verso corto, solo voce", squeeze=True, lead=None)
     if want("draugr_death"):
         for i in range(3):
             out("draugr_death", i + 1, glue(death(i)), -18.5, "verso, ginocchia a 0,16 s, busto a 0,46 s, ossa che si posano, rantolo", squeeze=True)
@@ -174,9 +174,6 @@ def main():
         for i in range(2):
             x = place([(level(alert(i), -20), 0.0, 0), (level(ice((0, 1)[i], -2), -20), 0.05, 0)], 2.0)
             out("draugr_frost_alert", i + 1, glue(x), -17, "come draugr_alert, con brina che si spacca", squeeze=True)
-        for i in range(3):
-            x = place([(level(hurt(i), -20), 0.0, 0), (level(ice((3, 4, 5)[i], 0), -20), 0.0, 1)], 0.95)
-            out("draugr_frost_hurt", i + 1, glue(x), -17, "come draugr_hurt, con scheggia di ghiaccio", squeeze=True)
         for i in range(2):
             x = place([(level(death(i), -20), 0.0, 0), (level(ice(1, -4), -20), 0.44, 2), (level(ice(6, -2), -20), 0.7, -5)], 2.7)
             out("draugr_frost_death", i + 1, glue(x), -18.5, "come draugr_death, il corpo di ghiaccio si spezza a terra", squeeze=True)
@@ -188,8 +185,7 @@ def main():
             x = place([(helmet(level(alert(i), -20)), 0.05, 0), (level(plate((1, 6)[i]), -20), 0.0, -6)], 2.1)
             out("guard_alert", i + 1, glue(x), -17, "draugr_alert dentro l'elmo, corazza che si muove", squeeze=True)
         for i in range(3):
-            x = place([(helmet(level(hurt(i, dry=False), -20)), 0.02, -1), (level(plate((2, 4, 7)[i], 0), -20), 0.0, 1), (level(thud(i, -2), -20), 0.0, -3)], 0.95)
-            out("guard_hurt", i + 1, glue(x), -17, "colpo sulla lamiera, verso dentro l'elmo", squeeze=True)
+            out("guard_hurt", i + 1, glue(helmet(level(hurt(i), -20))), -20, "verso dentro l'elmo, solo voce", squeeze=True, lead=None)
         for i in range(2):
             x = place([(helmet(level(death(i, dry=False), -20)), 0.0, 0), (level(thud(i, -3), -20), 0.155, -4), (level(plate(1, -3), -20), 0.14, -8),
                        (level(body(i), -20), 0.45, 4), (level(plate((4, 6)[i], -4), -20), 0.45, 3), (level(plate(3, -1), -20), 0.95, -12)], 2.8)
@@ -202,10 +198,10 @@ def main():
         for i, a in enumerate((1.17, 4.11, 6.96, 10.55)):
             p = [(level(fade(head(rec(770072, a, 0.5, -2), 0.26), 0.003, 0.12), -20), 0.0, 0), (level(thud(i, -3), -20), 0.0, -6), (level(plate(i + 2, -1)[:int(0.35 * SR)], -20), 0.02, -9)]
             out("guard_step", i + 1, curve(place(p, 0.5), [(0, 0), (0.2, 0), (0.36, -16)]), -24, "passo in armatura", end=0.12)
+    licence(OUT, "tools/audio/build_draugr_sounds.py")
     if not ONLY:
-        licence(OUT, "tools/audio/build_draugr_sounds.py")
         for g, files in names.items():
-            bank(f"{RES}/{g}.tres", files, 1.06 if "step" not in g else 1.08, 1.5)
+            bank(f"{RES}/{g}.tres", files, 1.06 if "step" not in g else 1.08, 1.5, LANDS.get(g, 0.0))
 
 
 main()

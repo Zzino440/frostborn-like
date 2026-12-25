@@ -2,7 +2,7 @@ class_name EnemyVoice
 extends RefCounted
 ## La gola di un nemico (docs/gameplay.md → «Le voci dei nemici»): un verso alla volta, e in tutto lo scontro due. Prima ogni verso
 ## partiva per conto suo: un branco addosso erano tre avvisi, due ringhi d'attacco lunghi due secondi e un lamento a ogni colpo,
-## tutti insieme. Chi non trova posto tace; il colpo si sente lo stesso (Enemy._on_damaged).
+## tutti insieme. Chi non trova posto tace; il colpo si sente lo stesso, lo suona l'arma (Player._sound_blow).
 
 enum { IDLE, ALERT, HURT, ATTACK, DEATH, ROAR }   ## in ordine: nella stessa gola un verso copre solo quelli prima di lui
 
@@ -10,6 +10,7 @@ const CHOIR := 2                       ## voci insieme: oltre, lamenti e avvisi 
 const APART := {ALERT: 1.6, HURT: 0.9, DEATH: 0.25}   ## secondi fra due versi dello stesso tipo, chiunque li faccia
 const GROAN_AGAIN := 1.6               ## secondi prima che lo stesso nemico si lamenti ancora (il colpo d'oro non aspetta)
 const SECOND := -7.0                   ## dB: attacca mentre un altro sta già attaccando
+const UNDER := {HURT: -6.0, DEATH: -3.0}   ## dB: sotto il colpo che li provoca
 const CUT := 0.08                      ## secondi in cui si spegne il verso che lascia il posto
 
 static var _choir: Dictionary[int, Vector2i] = {}   ## chi sta facendo un verso (id dell'istanza) → (tick in cui finisce, tipo)
@@ -53,10 +54,7 @@ func cry(kind: int, stream: AudioStream, pitch := 1.0, matters := 0.0, wait := 0
 	_next[kind] = now + _ticks(APART.get(kind, 0.0))
 	if kind == HURT:
 		_groan_from = now + _ticks(GROAN_AGAIN)
-	_sound = _me.sound(stream, _me, pitch, SECOND if kind == ATTACK and attacking else 0.0)
-	if wait > 0.0:
-		_sound.stop()
-		_me.get_tree().create_timer(wait, false).timeout.connect(_sound.play)
+	_sound = _me.sound(stream, _me, pitch, SECOND if kind == ATTACK and attacking else UNDER.get(kind, 0.0), wait)
 	return true
 
 

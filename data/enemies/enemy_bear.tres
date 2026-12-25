@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="r3"]
 [ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="r4"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_hurt.tres" id="r5"]
-[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/wolf_bite_flesh.tres" id="r6"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_stone.tscn" id="r7"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_alert.tres" id="r8"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/bear/bear_slam.ogg" id="r9"]
@@ -16,6 +15,8 @@
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_step.tres" id="snd_step_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_idle.tres" id="snd_idle_a"]
 [ext_resource type="AudioStream" path="res://game/world/enemies/sounds/bear_attack_slow.tres" id="snd_attack"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/blow_claw.tres" id="snd_blow_claw"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/body_flesh.tres" id="snd_body_flesh"]
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
@@ -36,8 +37,8 @@ lunge = 0.85
 arc_deg = 100.0
 distance = Vector2(0.0, 2.0)
 weight = 1.6
-sound = ExtResource("r5")
-impact_sound = ExtResource("r6")
+sound = ExtResource("snd_attack")
+impact_sound = ExtResource("snd_blow_claw")
 
 [sub_resource type="Resource" id="m_slam"]
 script = ExtResource("r4")
@@ -97,8 +98,9 @@ ExtResource("r12"): 0.5
 })
 alert_sound = ExtResource("r8")
 attack_sound = ExtResource("snd_attack")
-bite_hit_sound = ExtResource("r6")
+bite_hit_sound = ExtResource("snd_blow_claw")
 hit_sound = ExtResource("r5")
+body_sound = ExtResource("snd_body_flesh")
 death_sound = ExtResource("r13")
 step_sound = ExtResource("snd_step_a")
 idle_sound = ExtResource("snd_idle_a")

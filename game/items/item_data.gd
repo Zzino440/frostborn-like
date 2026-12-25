@@ -67,6 +67,7 @@ enum Armor { NONE, HUNTER, WARRIOR }
 @export var heal_time := 5.0           ## secondi in cui la rende, man mano (0 = subito: per ora nessuno, docs/combat.md)
 @export var bag_size := 0              ## zaino: usato porta lo Zaino a tante caselle, una volta (0 = non è uno zaino)
 @export var is_food := false           ## si mangia (pulsante «Mangia»); falso = si usa (bende, unguento)
+@export var is_drink := false          ## è un cibo che si beve (idromele, infusi, zuppe): cambia solo il suono
 @export var thaw := 0.0                ## gelo tolto dalla barra della vita (0,3 = 30% della vita massima; cibi caldi)
 ## Effetto a tempo dopo averlo usato: statistiche in più per `buff_time` secondi. Un cibo nuovo sostituisce quello di prima.
 @export var buffs: Array[StatModifier] = []

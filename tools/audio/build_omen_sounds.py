@@ -42,7 +42,7 @@ def hunter():
     for k, (a, b) in enumerate([("01", "03"), ("02", "01")], 1):
         x = place([(L(own(F + f"wolf/wolf_howl_{a}.ogg", st=-2)), 0.0, 0.0), (L(own(F + f"wolf/wolf_howl_{b}.ogg", st=-4)), 1.3, -7.0)], 6.2, end=0.6)
         out("omen_howl", k, far(x), -18, "due lupi che si rispondono, in fondo al tumulo", tail=40, end=0.4)
-        out("omen_horn", k, far(L(own(F + f"enemies/war_horn_0{k}.ogg", st=-2))), -18, "il corno del re, in fondo al tumulo", tail=40, end=0.4)
+        out("omen_horn", k, far(L(own(f"../art/sounds/war_horn_0{k}.ogg", st=-2))), -18, "il corno del re, in fondo al tumulo", tail=40, end=0.4)
         gust = own(F + f"ambience/amb_gust_gorge_0{k}.ogg", af="highpass=f=90")
         loud = np.convolve(np.abs(gust), np.ones(SR), "same")
         a0 = max(0, int(np.argmax(loud)) - int(1.6 * SR))
@@ -54,8 +54,8 @@ def hunter():
 
 def frost():
     """Il ghiaccio di un lago che si spacca e geme: schiocchi in fila, poi il lamento lungo e basso."""
-    crack = lambda n, st: L(own(F + f"enemies/ice_crack_0{n}.ogg", st=st))
-    groan = lambda st: L(fade(own(F + "enemies/ice_burst_01.ogg", st=st, af="lowpass=f=1100"), 0.05, 0.9))
+    crack = lambda n, st: L(own(f"../art/sounds/ice_crack_0{n}.ogg", st=st))
+    groan = lambda st: L(fade(own("../art/sounds/ice_burst_01.ogg", st=st, af="lowpass=f=1100"), 0.05, 0.9))
     for k, parts in enumerate([
             [(crack(1, -4), 0.0, 0.0), (crack(3, -7), 0.42, -4.0), (groan(-13), 0.5, -2.0)],
             [(crack(2, -6), 0.0, -2.0), (crack(1, -3), 0.2, -5.0), (crack(3, -9), 0.7, 0.0), (groan(-15), 0.8, -3.0)],

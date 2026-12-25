@@ -44,7 +44,7 @@ Id: `creature_<nome>` (prefisso `creature`, cartella `creatures/<nome>`, vedi `a
    Icone dopo, con `asset-3d`/`asset-icon`: intanto la casella mostra il nome.
 2. Dati: copia `data/enemies/enemy_wolf.tres` → `enemy_<nome>.tres`: nome, vita, `bar_height`, velocità (sotto i
    3,2 m/s del PG se deve potersi scappare), `detect_range`, `leash_range`, `attack` (`AttackData`: danno, portata,
-   arco), `attack_interval`, `windup`, `drops`, `hit_sound`.
+   arco), `attack_interval`, `windup`, `drops`, `hit_sound` (solo la voce), `body_sound` (carne, osso, ferro, ghiaccio).
    - **Portata misurata, non a occhio**: `measure_reach.gd` dice dove arriva la punta all'impatto; `reach` = punta + 0,15, il resto è `lunge` (passo avanti), riga in `TIPS` di `test_blows.gd` → `BLOWS ok` (`docs/combat.md` → «I colpi dei nemici»).
 3. Scena: copia `game/world/enemies/wolf.tscn` → `<nome>.tscn`: istanza del modello, `data`, `attack_clip`, nomi delle
    clip negli export di `Enemy` (`clip_idle`, `clip_run`, `clip_walk`, `clip_dead`), capsula sulla misura del modello in
