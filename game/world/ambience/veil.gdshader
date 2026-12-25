@@ -15,8 +15,15 @@ uniform float follow = 0.0;              // 1 = segue il terreno
 uniform vec2 edge = vec2(1000.0, 1001.0);   // la nebbia ai bordi (MapEdge): dove comincia e dove è piena. Lì il suolo è lei
 const float BANK = 2.2;                  // m, quanto è alta al massimo (fog_bank.gdshaderinc)
 const float SPAN = 96.0;                 // m di lato della mappa delle altezze
+// Ogni forma di `puff` riempie meno di metà del suo riquadro: la mesh si stringe nell'ovale che la contiene (centro e raggi, riquadro da
+// -1 a 1), così il telefono non mescola angoli vuoti. Cambiata la texture, si rimisurano.
+const vec4 OVALS[4] = vec4[4](vec4(0.12, 0.02, 0.85, 0.83), vec4(-0.12, 0.09, 0.97, 0.83), vec4(-0.10, -0.01, 0.97, 1.0), vec4(0.0, 0.10, 0.81, 1.02));
 
 void vertex() {
+	vec2 q = VERTEX.xz * 2.0;
+	vec4 oval = OVALS[INSTANCE_ID % 4];
+	q = clamp(oval.xy + q * sqrt(1.0 - 0.5 * q.yx * q.yx) * oval.zw, vec2(-1.0), vec2(1.0));
+	VERTEX.xz = q * 0.5;
 	float size = length(MODEL_MATRIX[0].xyz);
 	vec3 at = MODEL_MATRIX[3].xyz;
 	at.xz += wind_dir * size * stretch.x * VERTEX.x
@@ -27,7 +34,7 @@ void vertex() {
 	at.y = max(at.y, soil + 0.05);
 	VERTEX = at;
 	MODELVIEW_MATRIX = VIEW_MATRIX;
-	UV = UV * 0.5 + vec2(float(INSTANCE_ID % 2), float((INSTANCE_ID / 2) % 2)) * 0.5;
+	UV = q * 0.25 + 0.25 + vec2(float(INSTANCE_ID % 2), float((INSTANCE_ID / 2) % 2)) * 0.5;
 	COLOR.a *= strength * tint.a * smoothstep(0.02, 0.75, above);      // a riva niente: mai un taglio netto
 }
 
