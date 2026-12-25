@@ -2,7 +2,8 @@ extends SceneTree
 ## Prova headless del mondo che reagisce (docs/world.md → «Segni a terra», «Segni addosso», «Manto a terra», «Luoghi memorabili»,
 ## «Come finiscono i nemici»): l'erba si toglie da sotto un pavimento e ricresce uguale; camminando restano le orme e nel tumulo no;
 ## nella bufera il PG si imbianca e accanto al fuoco si asciuga; un non morto lascia il mucchietto e una bestia il corpo, anche dal
-## salvataggio, e svuotati spariscono; ogni terra ha il suo luogo e dentro lo scafo della nave non cresce niente.
+## salvataggio, e svuotati spariscono; chi ha addosso qualcosa di raro luccica finché non lo si apre; un cespuglio di bacche raccolto
+## resta spoglio e le bacche passano per la mano; ogni terra ha il suo luogo e dentro lo scafo della nave non cresce niente.
 ## timeout 170 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_living_world.gd
 ## Esce con 0 se tutto passa (riga finale `LIVING ok`), 1 altrimenti.
 
@@ -38,6 +39,7 @@ func _run() -> void:
 	await _steps()
 	await _weather()
 	await _endings()
+	await _hand()
 	for id: String in PLACES:
 		await _landmark(id)
 	_main._load_place(load("res://data/places/place_barrow_hunter.tres"))
@@ -102,10 +104,40 @@ func _endings() -> void:
 	var again: Node3D = _spawn("draugr")
 	again.restore_corpse(pile.save_state())
 	_check(again.has_node("Remains") and not again.get_node("Model").visible, "dal salvataggio il mucchietto c'è subito")
+	_check(not pile.has_node("Motes") and not body.has_node("Motes"), "roba comune: niente faville")
+	var rich: Node3D = await _kill("draugr_frost")
+	_check(rich.has_node("Motes") and rich.get_node("Motes").emitting, "chi ha addosso qualcosa di raro luccica")
+	rich.get_node("Loot").open()
+	await _frames(200)
+	_check(not rich.has_node("Motes"), "guardato dentro, smette")
+	rich.queue_free()
 	for enemy: Node3D in [pile, body, again]:
 		enemy._vanish()
 	await _frames(60 * 3)
 	_check(not is_instance_valid(pile) and not is_instance_valid(body) and not is_instance_valid(again), "svuotati si disfano e spariscono")
+
+
+func _hand() -> void:
+	var bush: Node3D = load("res://game/world/pickup/pickup_berry_bush.tscn").instantiate()
+	_main.map.get_node("Props/Pickups").add_child(bush)
+	bush.global_position = _player.global_position + Vector3(0.9, 0.0, 0.0)
+	var at := bush.global_position
+	var stumps := get_nodes_in_group(&"stump").size()
+	await _frames(10)
+	_player.gathering = true
+	for i in 200:
+		await process_frame
+		if not is_instance_valid(bush) or bush.is_queued_for_deletion():
+			break
+	_player.gathering = false
+	await _frames(3)
+	var bare: Array = get_nodes_in_group(&"stump").filter(func(s: Node3D) -> bool: return s.global_position.distance_to(at) < 0.1)
+	_check(bare.size() == 1 and get_nodes_in_group(&"stump").size() == stumps + 1 and not bare[0].find_child("berries").visible
+			and bare[0].find_child("leaves").visible, "il cespuglio raccolto resta, senza bacche")
+	var held := _player.find_children("*", "Handful", true, false)
+	_check(held.size() == 1 and held[0].find_child("berries", true, false).visible and not held[0].find_child("leaves", true, false).visible, "le bacche sono nella mano")
+	await _frames(60)
+	_check(_player.find_children("*", "Handful", true, false).is_empty(), "e poi nella borsa")
 
 
 func _landmark(id: String) -> void:

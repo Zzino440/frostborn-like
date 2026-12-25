@@ -9,7 +9,6 @@ extends StaticBody3D
 
 const TINTS := {ChestLoot.Kind.SIMPLE: Color(1.7, 1.8, 1.85), ChestLoot.Kind.GUARDED: Color(1.08, 0.86, 0.72),
 	ChestLoot.Kind.GOOD: Color(1.9, 1.05, 0.55)}
-const GLOWS := {ItemData.Rarity.UNCOMMON: Color("8fd1a6"), ItemData.Rarity.RARE: Color("8cc4f2"), ItemData.Rarity.EPIC: Color("b892f2")}
 const COINS := preload("res://game/ui/sounds/coin_silver.tres")
 const BOWL := preload("res://assets/third_party/freesound/combat/song_learned.ogg")   ## CC0, licenza accanto; da ascoltare
 const WORK := {ChestLoot.Kind.SIMPLE: 1.2, ChestLoot.Kind.GUARDED: 2.0, ChestLoot.Kind.GOOD: 2.0}   ## secondi per aprirlo la prima volta
@@ -79,42 +78,12 @@ func dress(as_kind: ChestLoot.Kind) -> void:
 				_woods[[wood, kind]] = tinted
 			part.set_surface_override_material(i, _woods[[wood, kind]])
 	if kind == ChestLoot.Kind.GOOD:
-		_add_motes()
-
-
-## Poche faville lente sopra il baule buono: un invito che si nota passando, non un faro.
-func _add_motes() -> void:
-	var motes := CPUParticles3D.new()
-	motes.name = "Motes"
-	motes.amount = 9
-	motes.lifetime = 2.6
-	motes.preprocess = 2.6
-	motes.mesh = Burst._quad(true)
-	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	motes.emission_box_extents = Vector3(0.5, 0.1, 0.3)
-	motes.direction = Vector3.UP
-	motes.spread = 12.0
-	motes.gravity = Vector3.ZERO
-	motes.initial_velocity_min = 0.18
-	motes.initial_velocity_max = 0.45
-	motes.scale_amount_min = 0.09
-	motes.scale_amount_max = 0.18
-	var ramp := Gradient.new()
-	ramp.colors = PackedColorArray([Color(1.0, 0.75, 0.35, 0.0), Color(1.0, 0.8, 0.45, 0.9), Color(1.0, 0.7, 0.3, 0.0)])
-	ramp.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
-	motes.color_ramp = ramp
-	add_child(motes)
-	motes.position = Vector3.UP * 0.75
+		Motes.over(self, Color(1.0, 0.78, 0.4), Vector3.UP * 0.75, Vector3(0.5, 0.1, 0.3))
 
 
 ## La cosa più rara che c'è dentro (il baule buono è almeno non comune).
 func rarity() -> ItemData.Rarity:
-	var top := ItemData.Rarity.UNCOMMON if kind == ChestLoot.Kind.GOOD else ItemData.Rarity.COMMON
-	for slot in LootContainer.of(self).inventory.slots:
-		if slot.item:
-			top = maxi(top, slot.item.rarity) as ItemData.Rarity
-	return top
+	return maxi(ItemData.Rarity.UNCOMMON if kind == ChestLoot.Kind.GOOD else ItemData.Rarity.COMMON, LootContainer.of(self).rarity()) as ItemData.Rarity
 
 
 ## Luce che sale dal baule, faville e una nota: più è raro, più dura. Un baule di roba comune si apre e basta.
@@ -123,7 +92,7 @@ func _reveal() -> void:
 	if top == ItemData.Rarity.COMMON:
 		return
 	_shown_at = Time.get_ticks_msec() / 1000.0
-	var color: Color = GLOWS[top]
+	var color: Color = Motes.GLOWS[top]
 	var at := global_position + Vector3.UP * 0.6
 	Burst.spawn(get_parent(), at, {count = 8 + 8 * top, color = color, size = 0.16 + 0.02 * top, speed = 1.5 + 0.3 * top, seconds = 0.9 + 0.3 * top, fall = -0.6,
 			lift = 1.0, spread = 32.0, glow = true})
@@ -142,7 +111,7 @@ func _reveal() -> void:
 	else:
 		_play(BOWL, -7.0 if top == ItemData.Rarity.RARE else -4.0, 1.25 if top == ItemData.Rarity.RARE else 1.0)
 	if has_node(^"Motes"):                 # il baule buono non chiama più
-		$Motes.emitting = false
+		$Motes.stop()
 
 
 ## Secondi che la prima apertura vuole ancora per sé prima che il pannello la copra; 0 = niente da vedere.

@@ -78,8 +78,9 @@ func hit(from := Vector3.ZERO) -> int:
 			var away := global_position - from
 			away.y = 0.0
 			var fx := break_fx.instantiate() as Node3D
-			get_parent().add_child(fx)
-			fx.global_transform = Transform3D(Basis.looking_at(away) if away.length_squared() > 0.0001 else Basis(), global_position)
+			var parent := get_parent() as Node3D
+			fx.transform = parent.global_transform.affine_inverse() * Transform3D(Basis.looking_at(away) if away.length_squared() > 0.0001 else Basis(), global_position)
+			parent.add_child(fx)
 		var s := _add_stump()
 		queue_free()
 		depleted.emit(s)
@@ -200,7 +201,7 @@ func _fall(from: Vector3) -> void:
 	$Model.reparent(pivot)  # tiene posa e scala dell'istanza
 	var tween := log.create_tween()
 	tween.tween_property(pivot, "rotation:x", -1.48, 2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_callback(SnowShed.felled.bind(global_position, away))
+	tween.tween_callback(SnowShed.felled.bind(global_position, away, scene_file_path.get_file()))
 	tween.tween_property(pivot, "rotation:x", -1.36, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(pivot, "rotation:x", -1.48, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tween.tween_interval(0.6)

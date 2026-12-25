@@ -26,6 +26,7 @@ extends CharacterBody3D
 ## impact_time = la mano tocca terra, target_offset = dove tocca rispetto al personaggio.
 const PICKUP_RIGHT: ActionData = preload("res://data/actions/action_pickup_right.tres")
 const PICKUP_LEFT: ActionData = preload("res://data/actions/action_pickup_left.tres")
+const PALM := Vector3(0.0, 0.09, 0.0)              ## dal polso sinistro al palmo: la destra ha già il suo punto di presa
 const STATION_USE: ActionData = preload("res://data/actions/action_station_use.tres")   ## banco e fucina: mani avanti sul piano
 const DOOR_PUSH: ActionData = preload("res://data/actions/action_door_push.tres")   ## porte: le mani sul legno, finché non cede (Interactable.DOOR_WORK)
 const WORK_HIGH: ActionData = preload("res://data/actions/action_work_high.tres")   ## bauli chiusi: in piedi, mani sul fermo
@@ -66,6 +67,9 @@ const DODGE_SOUND := preload("res://game/systems/combat/sounds/dodge.tres")
 const EAT: ActionData = preload("res://data/actions/action_eat.tres")   ## mano alla bocca: anche unguento e bende
 const EAT_SOUND := preload("res://assets/third_party/freesound/combat/eat_bite.ogg")
 const SALVE_SOUND := preload("res://game/ui/sounds/inv_cloth_place.tres")
+const HEALING := Color("9cc27a")       ## faville mentre la cura arriva: verdi come il suo tratto sulla barra
+const EMBER := Color("ffb25e")         ## e calde col cibo
+const SOIL := Color(0.3, 0.24, 0.18, 0.9)   ## briciole di terra attaccate a quello che si strappa
 const HEAVY_SOUND := preload("res://game/systems/combat/sounds/heavy_hit.tres")
 const GOLD := Color(1.0, 0.76, 0.34)   ## le mosse: runa, polvere, anello di chi è stordito
 const MOVE_KEYS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
@@ -1028,6 +1032,7 @@ func _pick_up(node: ResourceNode) -> void:
 	if shield:
 		model.hold_off_hand(null)
 	model.set_action(pickup)
+	model.set_outline_gap(1.0)
 	model.strike()
 	_play_at(pickup_body_sound, global_position + Vector3.UP, pickup_body_volume_db)
 	await get_tree().create_timer(pickup.impact_time).timeout
@@ -1037,11 +1042,27 @@ func _pick_up(node: ResourceNode) -> void:
 		_play_at(pickup_bag_sound, global_position + Vector3.UP, pickup_bag_volume_db, pickup_bag_delay)
 		if _harvest(node):
 			Haptics.tap(0.08)
+			_grab(node, left)
 	var left_early := await _end_gesture()
+	model.set_outline_gap()
 	if shield and held and held.off_hand_scene:
 		model.hold_off_hand(held.off_hand_scene.instantiate())
 	_ready_weapon(left_early)
 	_busy = false
+
+
+## Quello che ha appena preso va in mano e nella borsa; dal punto in cui l'ha strappato volano foglie, erba, terra o neve.
+func _grab(node: ResourceNode, left: bool) -> void:
+	if not node.is_queued_for_deletion():
+		return
+	var at := node.global_position
+	Handful.take(node, model.hand_l if left else model.hand_r, PALM if left else Vector3.ZERO)
+	if Seasons.snow_shown >= Flurry.KICK_FROM:
+		Flurry.puff(at + Vector3.UP * 0.05, 9, {speed = 0.9, lift = 1.2, size = 0.18, life = 0.6, spread = 0.18, bits = 0.6})
+	else:
+		Flurry.puff(at + Vector3.UP * 0.05, 7, {color = SOIL, speed = 0.7, lift = 1.3, size = 0.13, life = 0.5, spread = 0.12, fall = 6.0, bits = 1.0})
+	Litter.toss(Litter.Kind.LEAF if node.stump else Litter.Kind.BLADE, at + Vector3.UP * 0.25, 9 if node.stump or node.drop.id == &"res_fiber_base" else 4,
+			at.y, {spread = Vector3(0.3, 0.2, 0.3) if node.stump else 0.15})
 
 
 ## Aspetta la fine del gesto in corso, dopo il suo impatto. `leavable` = il joystick o una schivata in attesa lo lasciano prima:
@@ -1248,6 +1269,7 @@ func _consume(item: ItemData) -> void:
 	sound_at(EAT_SOUND if item.is_food else SALVE_SOUND, global_position + Vector3.UP, -4.0)
 	if item.heal > 0.0:
 		health.mend(_healing(item.heal), item.heal_time)
+		Motes.over(self, HEALING if not item.is_food else EMBER, Vector3.UP * 0.8, Vector3(0.28, 0.6, 0.28), maxf(item.heal_time, 0.8))
 	if not item.buffs.is_empty():
 		stats.add_buff(&"food", item.display_name, item.icon, item.buffs, Saga.feats.buff_time(item))
 	GameEvents.used.emit(item)

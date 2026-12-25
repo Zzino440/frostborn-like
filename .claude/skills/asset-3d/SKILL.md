@@ -50,6 +50,7 @@ Misure e collisione dalla regola `art/style-guide.md` → «Pezzi della base: mi
 
 ## Problemi noti
 - Modelli con scheletro e animazioni (lupo Meshy, 2026-12-15): **non passarli da Blender** (`slim_model.py`, `finish_model.py`): import+export sposta la posizione a riposo dell'osso radice (vi somma l'offset dell'oggetto armatura) ma non le chiavi delle clip, e in Godot il modello sprofonda di quell'offset. Le texture si riducono dentro il `.glb` con `python tools/glb_textures.py <in> <out> --tex 1024` (mesh, ossa e clip intatte). Se serve Blender, scena a 30 fps prima dell'import, altrimenti le clip Meshy (30 fps) escono accorciate.
+- **Pietra o legno quasi neri e lucidi in gioco** (sasso e ramo da raccogliere, 2026-12-25): TRELLIS aveva messo 0,4–0,5 di metallo anche dove non c'è metallo, e un metallo riflette il cielo invece di mostrare il suo colore. Controllo di ogni modello nuovo: `python tools/glb_metal.py <file.glb>`; se il pezzo non è di metallo, `python tools/glb_metal.py --zero <file.glb>` azzera il fattore (forma e texture restano identiche). Attrezzi, armi, minerali e armature di metallo ne hanno davvero.
 - Gli output di ComfyUI Desktop stanno in `Z:\Comfy-Desktop\ComfyUI-Shared\output`, non nella cartella dell'installazione.
 - `fetch_outputs` con immagini inline può chiudere la connessione ("Connection closed") anche se i file arrivano: copia i .glb direttamente dalla cartella condivisa.
 - `python -c` su più righe in Git Bash fallisce: usa `python - <<'EOF' … EOF`.

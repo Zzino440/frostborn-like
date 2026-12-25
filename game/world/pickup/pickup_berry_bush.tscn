@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/environment/plants/berry_bush/plant_berry_bush_base_model_v02.glb" id="3"]
 [ext_resource type="AudioStream" path="res://game/world/pickup/pickup_branch_sound.tres" id="snd"]
 [ext_resource type="Script" path="res://game/ui/minimap/map_marker.gd" id="mm_script"]
+[ext_resource type="PackedScene" path="res://game/world/pickup/pickup_berry_bush_bare.tscn" id="bare"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_berry.tres" id="mm_icon"]
 
 [sub_resource type="SphereShape3D" id="shape"]
@@ -17,6 +18,7 @@ script = ExtResource("1")
 drop = ExtResource("2")
 drop_per_hit = 2
 hits = 1
+stump = ExtResource("bare")
 hit_sound = ExtResource("snd")
 
 [node name="Model" parent="." instance=ExtResource("3")]

@@ -45,6 +45,11 @@ func _run() -> void:
 	_check(_panel._spot == Vector2i(6, 8) and _panel._reason == "", "pavimento: il buco della casa (%s)" % _panel._spot)
 	_panel._on_confirm()
 	_check(_beside(_panel._spot) > 0, "poi una casella attaccata alla casa (%s)" % _panel._spot)
+	var laid: Node3D = _plot.floors[Vector2i(6, 8)].get_node("Model")
+	var rest: float = _plot.floors.values()[0].get_node("Model").position.y
+	_check(laid.position.y > rest + 0.2, "il pezzo posato scende dall'alto")
+	await _frames(25)
+	_check(is_equal_approx(laid.position.y, rest), "e si assesta alla quota degli altri")
 	_panel._pick(-1)
 	_pick("build_wall_wood")
 	var walls := []

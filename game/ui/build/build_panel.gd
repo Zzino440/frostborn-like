@@ -703,6 +703,7 @@ func _on_confirm() -> void:
 	if _moving != null:
 		var there: Variant = _spot
 		_plot.move(_moving, there, _turn)
+		PieceFx.land(_plot.node_at(there), _plot.footprint(there))
 		_moving = there                    # è lui il suo posto, adesso: `_drop` lo fa ricomparire lì
 		_pick(-1)
 		_set_target(there)
@@ -716,6 +717,7 @@ func _on_confirm() -> void:
 		_stored = Supplies.stored(_player)
 		_plot.place(_piece, _spot, _turn)
 		GameEvents.built.emit(_piece)
+	PieceFx.land(_plot.node_at(_spot), _plot.footprint(_spot))
 	if _is_furniture(_piece) and not _affordable(_piece):   # piazzato l'ultimo: la sua casella sparisce
 		_pick(-1)
 		return
@@ -797,6 +799,9 @@ func _on_remove() -> void:
 		_hint.text = "Zaino e bauli pieni: libera spazio per riprenderlo" if _plot.chests.size() > 0 else "Zaino pieno: libera spazio per riprenderlo"
 		return
 	_highlight(_target, null)
+	for spot in _plot.removal(_target):
+		var old := _plot.node_at(spot)
+		PieceFx.crumble(_plot, _plot.footprint(spot), old.global_position.y, Ground.model_box(old).size.y, old.get_meta(&"piece").stone)
 	_plot.remove(_target)
 	_target = null
 	for item in refund:
@@ -815,6 +820,7 @@ func _on_upgrade() -> void:
 	var spot: Variant = _target
 	_set_target(null)
 	_plot.upgrade(spot)
+	PieceFx.land(_plot.node_at(spot), _plot.footprint(spot))
 	GameEvents.upgraded.emit(next)
 	_set_target(spot)
 	_play(UPGRADE_SOUND)

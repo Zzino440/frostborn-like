@@ -33,6 +33,15 @@ func work_left() -> float:
 	return 0.0 if opened else work
 
 
+## La cosa più rara che c'è dentro.
+func rarity() -> ItemData.Rarity:
+	var top := ItemData.Rarity.COMMON
+	for slot in inventory.slots:
+		if slot.item:
+			top = maxi(top, slot.item.rarity) as ItemData.Rarity
+	return top
+
+
 func _init() -> void:
 	name = "Loot"
 	inventory.size = SIZE

@@ -197,6 +197,7 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 	for glow in [false, true]:
 		Burst.spawn(holder, at, {count = 2, glow = glow})
 	Flurry.puff(at, 2)
+	Litter.toss(Litter.Kind.BLADE, at, 1, at.y)
 	var fire := Fire.new()
 	holder.add_child(fire)
 	fire.global_position = at

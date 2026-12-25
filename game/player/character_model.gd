@@ -7,6 +7,7 @@ extends Node3D
 ## Le clip non stanno qui: fermo, passi, variazioni e dita vengono dal corpo (BodyProfile), i gesti dagli oggetti
 ## (ItemData.action) o da chi li lancia (set_action).
 const XRAY := preload("res://game/player/xray_silhouette.tres")
+const OUTLINE_GAP := 0.3               ## `min_gap` di xray_silhouette.gdshader
 const FIDGET_WAIT := Vector2(5.0, 10.0)   ## secondi da fermo prima di una variazione (a caso tra i due)
 const FIDGET_FADE := 0.4
 const IDLE_SPEED := 0.05                   ## sotto questa velocità (m/s) il personaggio è fermo
@@ -385,6 +386,12 @@ func _socket(socket: Transform3D, grip: Node3D) -> Transform3D:
 	_tree["parameters/curl/blend_amount"] = clampf(inverse_lerp(body.grip_open_diameter, body.grip_closed_diameter, diameter), 0.0, 1.0)
 	socket.origin.z += (diameter - body.grip_closed_diameter) / 2.0
 	return socket
+
+
+## Quanti metri dev'essere davanti al corpo una cosa perché compaia la sagoma: di più mentre si china a raccogliere, se no la
+## accendono il cespuglio in cui ha infilato la mano e quello che ha appena preso.
+func set_outline_gap(metres := OUTLINE_GAP) -> void:
+	XRAY.set_shader_parameter(&"min_gap", metres)
 
 
 ## Copia con lo stencil di ogni materiale, una sola e tenuta viva: una copia nuova a ogni cambio arma faceva

@@ -7,13 +7,14 @@ vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
 roughness = 0.95
 
-[sub_resource type="BoxMesh" id="chip_mesh"]
+[sub_resource type="PrismMesh" id="chip_mesh"]
 material = SubResource("chip_mat")
-size = Vector3(0.04, 0.028, 0.034)
+left_to_right = 0.25
+size = Vector3(0.05, 0.075, 0.03)
 
 [sub_resource type="Gradient" id="chip_colors"]
 offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.42, 0.4, 0.37, 1, 0.58, 0.56, 0.52, 1, 0.74, 0.72, 0.67, 1)
+colors = PackedColorArray(0.3, 0.3, 0.29, 1, 0.44, 0.43, 0.41, 1, 0.6, 0.58, 0.54, 1)
 
 [sub_resource type="Curve" id="chip_scale"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.6, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -53,6 +54,17 @@ point_count = 2
 offsets = PackedFloat32Array(0, 0.25, 1)
 colors = PackedColorArray(0.76, 0.73, 0.67, 0, 0.76, 0.73, 0.67, 0.55, 0.76, 0.73, 0.67, 0)
 
+[sub_resource type="StandardMaterial3D" id="spark_mat"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+[sub_resource type="BoxMesh" id="spark_mesh"]
+material = SubResource("spark_mat")
+size = Vector3(0.014, 0.1, 0.014)
+[sub_resource type="Gradient" id="spark_fade"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.86, 0.6, 1, 1, 0.55, 0.2, 0.9, 0.9, 0.3, 0.1, 0)
 [node name="HitFxStone" type="Node3D"]
 script = ExtResource("1")
 
@@ -67,6 +79,7 @@ local_coords = false
 mesh = SubResource("chip_mesh")
 emission_shape = 1
 emission_sphere_radius = 0.03
+particle_flag_align_y = true
 direction = Vector3(0, 0.6, -1)
 spread = 40.0
 gravity = Vector3(0, -9.8, 0)
@@ -104,3 +117,21 @@ scale_amount_min = 0.8
 scale_amount_max = 1.2
 scale_amount_curve = SubResource("dust_scale")
 color_ramp = SubResource("dust_fade")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 6
+lifetime = 0.28
+one_shot = true
+explosiveness = 1.0
+randomness = 0.6
+local_coords = false
+mesh = SubResource("spark_mesh")
+particle_flag_align_y = true
+direction = Vector3(0, 0.5, -1)
+spread = 55.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 2.4
+initial_velocity_max = 5.0
+scale_amount_min = 0.5
+color_ramp = SubResource("spark_fade")

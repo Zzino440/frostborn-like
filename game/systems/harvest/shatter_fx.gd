@@ -14,6 +14,8 @@ extends Node3D
 
 
 func _ready() -> void:
+	Flurry.puff(global_position + Vector3.UP * 0.4, 26, {color = Color(0.56, 0.54, 0.5, 0.5), spread = Vector3(0.6, 0.3, 0.6), speed = 1.7, lift = 0.4, size = 0.5,
+			life = 1.0, fall = 0.7, drag = 2.2, bits = 0.3})
 	if sound:
 		var snd := AudioStreamPlayer3D.new()
 		snd.stream = sound

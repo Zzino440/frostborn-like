@@ -1467,8 +1467,10 @@ func _become_corpse(items: Dictionary) -> void:
 	loot.fill(items)
 	loot.changed.connect(state_changed.emit)
 	loot.changed.connect(_show_on_map)
+	loot.changed.connect(_glitter)
 	loot.emptied.connect(_vanish)
 	_show_on_map()
+	_glitter()
 
 
 ## Sulla minimappa il cadavere è un teschio: oro finché il PG non ci guarda dentro, poi oro spento.
@@ -1478,6 +1480,17 @@ func _show_on_map() -> void:
 		marker.icon = MAP_OPENED if LootContainer.of(self).opened else MAP_CLOSED
 		marker.grow = 1.0
 		marker.alert = false
+
+
+## Se ha addosso qualcosa di non comune, faville del suo colore (come i bauli) finché il PG non ci guarda dentro.
+func _glitter() -> void:
+	var loot := LootContainer.of(self)
+	var motes := get_node_or_null(^"Motes") as Motes
+	if loot.opened:
+		if motes:
+			motes.stop()
+	elif not motes and loot.rarity() > ItemData.Rarity.COMMON:
+		Motes.over(self, Motes.GLOWS[loot.rarity()], Vector3.UP * 0.45, Vector3(0.45, 0.1, 0.45))
 
 
 ## Se ne va senza morire (assalto finito): non è più un bersaglio e si perde nella nebbia.

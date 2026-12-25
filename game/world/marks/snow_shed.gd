@@ -7,6 +7,7 @@ const BARE := 0.35                     ## quanta neve hanno addosso gli alberi s
 const HEAPS := 5                       ## mucchietti a terra per colpo
 const LONG := 5.2                      ## metri di tronco che tocca terra
 const BRANCHES := 15                   ## rami stampati a terra dall'albero abbattuto
+const SHAKE_FROM := 10.0               ## metri entro cui lo schianto si sente nella camera
 
 
 ## Un colpo: `share` 0–1 è quanta neve perde (sommata a quella già caduta).
@@ -34,8 +35,9 @@ static func shake(tree: ResourceNode, share: float) -> void:
 			Flurry.puff(p + Vector3.UP * 0.1, 2, {size = 0.3, life = 0.6, speed = 0.7}))
 
 
-## Il tronco tocca terra lungo `away`: solco, nuvola di neve o di polvere, e l'erba sotto resta schiacciata.
-static func felled(at: Vector3, away: Vector3) -> void:
+## Il tronco tocca terra lungo `away`: solco, nuvola di neve o di polvere con quello che si stacca dalla chioma (`tree`, la sua
+## scena), e l'erba sotto resta schiacciata. Da vicino lo sente anche la camera.
+static func felled(at: Vector3, away: Vector3, tree := "") -> void:
 	if GroundMarks.here == null:
 		return
 	var way := Vector3(away.x, 0.0, away.z).normalized()
@@ -47,9 +49,21 @@ static func felled(at: Vector3, away: Vector3) -> void:
 		for n in 2 if along < Flurry.dice.randf_range(0.3, 0.9) else 1:
 			GroundMarks.leave(GroundMarks.Kind.BRANCH, at + way * lerpf(LONG * 0.3, LONG * 0.94, along) + go * (0.35 + 0.6 * n), atan2(go.x, go.z))
 	GroundMarks.drag(GroundMarks.Kind.TRUNK, at + way * 0.6, at + way * LONG)
+	var middle := at + way * LONG * 0.6
+	var along := Vector3(absf(way.x) * 2.2 + 0.5, 0.2, absf(way.z) * 2.2 + 0.5)
 	if GroundMarks.here.get_node(^"/root/Seasons").snow_shown >= FROM:
-		Flurry.puff(at + way * LONG * 0.6, 46, {spread = Vector3(absf(way.x) * 2.2 + 0.5, 0.2, absf(way.z) * 2.2 + 0.5), speed = 1.9, lift = 1.7, size = 0.62,
-				life = 1.3, fall = 1.6, drag = 1.9})
+		Flurry.puff(middle, 46, {spread = along, speed = 1.9, lift = 1.7, size = 0.62, life = 1.3, fall = 1.6, drag = 1.9})
+	else:
+		Flurry.puff(middle, 34, {color = PieceFx.DUST, spread = along, speed = 1.7, lift = 0.9, size = 0.6, life = 1.2, fall = 0.8, drag = 2.0, bits = 0.25})
+	if tree in SnowLay.LEAFY:
+		var kinds := {Litter.Kind.LEAF: 46} if tree.begins_with("tree_oak") else {Litter.Kind.NEEDLES: 40, Litter.Kind.SPRIG: 14}
+		for kind: Litter.Kind in kinds:
+			Litter.toss(kind, middle + Vector3.UP * 0.3, kinds[kind], at.y, {spread = along, speed = 2.4, lift = 3.0, life = 3.0})
+	var player := GroundMarks.here.get_tree().get_first_node_in_group(&"player") as Node3D
+	var near := 1.0 - player.global_position.distance_to(at) / SHAKE_FROM if player else 0.0
+	if near > 0.0:
+		Haptics.tap(0.5 * near)
+		player.nudge_camera(way, 0.45 * near)
 
 
 ## Meno neve su questo albero soltanto (parametro d'istanza, stesso materiale di tutti).
