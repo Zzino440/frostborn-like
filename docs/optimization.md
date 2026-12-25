@@ -364,6 +364,8 @@ Esploratore, signore dei lupi e veterano avevano 45 texture intere nella memoria
 - **Memoria delle texture, appena entrati nella base**: 511 → 363 MB. Il guadagno c'è sempre: i vestiti stanno in memoria anche se nessuno li porta.
 - **Aspetto**, dallo stesso punto e nella stessa posa: nel formato del telefono (ETC2) la luminosità cambia al massimo dello 0,3%, da vicino resta qualche puntino colorato sulla maglia di ferro. Su PC (S3TC) escono più scuri dell'1–3%: da riga di comando Godot comprime senza scheda grafica, con un metodo meno preciso (errore medio 3,7–4,5 su 255 contro 1,4–2,7). «Reimporta» dall'editor li rifà con la scheda grafica; sul telefono non cambia niente.
 - **Restano intere**: le icone (apposta), stendardi e maschere piccole (12 file, circa 6 MB).
+- **Gente e funghi** (stesso giorno): stesso difetto sulla pelle dei cinque abitanti e sui due funghi. In più ogni abitante si portava una copia degli occhi del protagonista: ora i loro `.glb` leggono il suo file (`tools/glb_share_image.py`). In tutto 52 MB in meno; con tutto dentro, nella base, 358 MB. Teste da vicino uguali (differenza media 0,2 su 255).
+- **Perché non ricapiti**: `test_textures.gd` (`TEXTURES ok`) cade se la texture di un modello è rimasta intera, e dice quale.
 
 ## Da decidere
 
