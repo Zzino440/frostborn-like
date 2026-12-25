@@ -103,6 +103,8 @@ func _check_visit(id: String, map: Node3D, where: String) -> void:
 	for group: String in ["Trees", "Rocks", "Pickups", "Enemies"]:
 		for node in props.get_node(group).get_children():
 			if node is CollisionObject3D and not _reached(seen, node.position, 1.0 + _radius(node)):
+				if group == "Trees" and _reached(_flood(_walkable(props, map, data, false), spawn), node.position, 1.0 + _radius(node)):
+					continue                     # chiuso solo da rocce: spaccata una, ci si arriva
 				_check(false, "%s: %s a %s non si raggiunge" % [where, node.scene_file_path.get_file(), node.position])
 	_check_chests(props, spawn, seen, where)
 	if props.top > 0.0:
@@ -209,12 +211,15 @@ func _check_contents(id: String) -> void:
 	map.free()
 
 
-## Celle su cui il personaggio può stare: niente collisioni di alberi, rocce, massi, rupi e luoghi, e niente pareti del terreno.
-func _walkable(props: Node3D, map: Node3D, data: Terrain3DData) -> Dictionary:
+## Celle su cui il personaggio può stare: niente collisioni di alberi, rocce (se `rocks`), massi, rupi e luoghi, e niente pareti del
+## terreno.
+func _walkable(props: Node3D, map: Node3D, data: Terrain3DData, rocks := true) -> Dictionary:
 	var blocked := {}
 	for shape: CollisionShape3D in map.find_children("*", "CollisionShape3D", true, false):
 		var body := shape.get_parent() as CollisionObject3D
 		if not body is StaticBody3D or body.get_parent() is MapEdge or not (body.collision_layer & 1):
+			continue
+		if not rocks and body.get_parent().name == &"Rocks":
 			continue
 		var r := 0.0
 		if shape.shape is CylinderShape3D:

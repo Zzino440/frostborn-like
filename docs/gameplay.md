@@ -507,6 +507,7 @@ Il paiolo è una stazione a caselle come banco e fucina: sopra l'ingrediente, so
 **Funghi** (2026-12-25, richiesta dell'utente: «migliorare funghi e aggiungerli come elemento di gioco»; forma, regole e numeri di Claude, da provare con F5). Prima erano scenario, un puntino che non si poteva toccare. Adesso ogni fungo che si vede si raccoglie, e ogni specie serve a una cosa:
 - **Porcini** → zuppa, il piatto di chi va a lavorare (gli altri sono da combattimento o da viaggio). Bosco di pini 6–9 gruppi a visita, Bosco cupo 8–11.
 - **Cappelli rossi** → infuso del berserkr, il solo piatto che costa qualcosa: si colpisce più forte e si prende di più. È per il re che si conosce a memoria, non per la prima volta. Bosco cupo 4–6 gruppi, Foresta morta 3–5.
+- **Mai più di quanti ne stiano sotto gli alberi**: nel Bosco cupo con la «stagione piena» sotto la pioggia se ne chiedono fino a 51 su 42 alberi; chi non trova posto non cresce (`ZoneProps.SHADE_TRIES`).
 - **Dove**: solo ai piedi degli alberi, a 1–1,7 m dal tronco e dal lato della camera (`ZoneProps.SHADE`): chi li cerca impara a guardare lì. Due pezzi a tocco, con la neve la metà, una volta e mezza quando piove, doppi con la runa Jera. Attorno al pino caduto ce ne sono sempre tre gruppi, dal lato che si vede.
 - Mai nell'orto né nei bauli: si vanno a prendere. I corvi ne chiedono (`req_mushrooms`, `req_mushrooms_red`) e pagano col piatto finito, così lo si prova.
 - Scene `game/world/pickup/pickup_mushroom.tscn` e `pickup_mushroom_red.tscn`; prove `test_cooking.gd`, `test_materials.gd`.

@@ -36,6 +36,7 @@ const PICKUP_STONE := preload("res://game/world/pickup/pickup_stone.tscn")
 const SHADE := ["res://game/world/pickup/pickup_mushroom.tscn", "res://game/world/pickup/pickup_mushroom_red.tscn"]
 const SHADE_AT := Vector2(1.0, 1.7)    ## metri dal tronco a cui crescono
 const SHADE_GAP := 3.0                 ## e tra un gruppo e l'altro
+const SHADE_TRIES := 300               ## a vuoto di fila: ogni albero ha già i suoi, quelli che restano non crescono
 const RUIN_CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const CHEST_FORGOTTEN := preload("res://game/world/zones/chests/chest_forgotten.tscn")
 const CHEST_GUARDED := preload("res://game/world/zones/chests/chest_guarded.tscn")
@@ -348,6 +349,7 @@ func _place_chests(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vecto
 		var terrain: Terrain3D = get_parent().get_node(^"Terrain3D")
 		data.update_maps(Terrain3DRegion.TYPE_HEIGHT)
 		terrain.collision.build()   # la collisione può essere già fatta, con le quote vecchie
+		Ground.settle_instances(terrain)   # e così le felci salvate nel terreno
 
 
 ## Ossa, tronchi e funghi che fanno già parte di un luogo: inclinati e affondati come il terreno sotto (la scena li ha in
@@ -863,11 +865,16 @@ func _place_pickups(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 				near.append(scenes.size())
 			scenes.append(extra_pickups[i])
 	var grown: Array[Vector3] = []        # i funghi già messi
+	var missed := 0
 	var placed := 0
 	while placed < scenes.size():
 		var p := Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
 		var shade := scenes[placed].resource_path in SHADE and not trees.is_empty()
 		if shade:
+			missed += 1
+			if missed > SHADE_TRIES:
+				placed += 1
+				continue
 			var tree := trees[rng.randi() % trees.size()]
 			p = Vector3(tree.x, 0, tree.z) + Vector3.RIGHT.rotated(Vector3.UP, -rng.randf_range(-0.2, PI + 0.2)) * rng.randf_range(SHADE_AT.x, SHADE_AT.y)   # +Z: dietro il tronco non si vedrebbero
 			if absf(p.x) > half or absf(p.z) > half or _near(p, grown, SHADE_GAP):
@@ -886,6 +893,7 @@ func _place_pickups(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vect
 			placed += 1
 			if shade:
 				grown.append(p)
+				missed = 0
 
 
 ## Nemici sparsi (zone miste: più draugr che lupi), lontani dall'arrivo, dal bordo e dai massi; si mettono come nella base (`Enemies`), e prendono lì il loro punto.

@@ -2,7 +2,7 @@ extends SceneTree
 ## Oggetti delle zone a terra sui dislivelli. Bassi (felci, rametti, sassi, ossa, assi, tronchi, piante): il piano della
 ## base non sta più di 5 cm sopra il terreno vero (raycast sulla collisione) sotto l'impronta. Dritti (pini, rocce, massi,
 ## ceppi, fuocherello): sul bordo della base (raggio della collisione a cilindro) l'origine non sta più di 5 cm sopra
-## il terreno. Le felci dell'instancer hanno l'origine a terra. Lancia: timeout 150 Godot_..._console.exe --headless --path . --script tools/godot/test_ground.gd
+## il terreno. Le felci dell'instancer hanno l'origine a terra, anche dove un luogo unico ha spianato il terreno. Lancia: timeout 150 Godot_..._console.exe --headless --path . --script tools/godot/test_ground.gd
 ## Deve dare GROUND ok.
 
 const ZONES := ["res://game/world/zones/stone_field/stone_field.tscn", "res://game/world/zones/pine_forest/pine_forest.tscn",
@@ -10,6 +10,7 @@ const ZONES := ["res://game/world/zones/stone_field/stone_field.tscn", "res://ga
 const LOW := ["pickup_stone.tscn", "pickup_branch.tscn", "ruin_bones.tscn", "ruin_planks.tscn", "tree_pine_log.tscn",
 		"plant_bush.tscn", "pickup_mushroom.tscn"]
 const ENEMY := "res://game/world/enemies/enemy.gd"   # per percorso: la classe usa gli autoload e qui non si compilerebbe
+const SAVED_FERN := Vector3(-27.5, 0.0, 24.5)   ## vicino a una felce salvata nel terreno della Pietraia
 const UPRIGHT := ["tree_pine.tscn", "tree_pine_dead.tscn", "tree_pine_broken.tscn", "tree_pine_stump.tscn", "rock.tscn",
 		"rock_iron.tscn", "rock_copper.tscn", "boulder.tscn", "ruin_campfire.tscn"]
 
@@ -42,20 +43,37 @@ func _run() -> void:
 				elif node.get_script() and node.get_script().resource_path == ENEMY:
 					_check_enemy(node, terrain, path.get_file())
 					count += 1
-			var ferns := 0
-			for region in terrain.data.get_regions_active():
-				for mesh_id in region.instances:
-					for cell in region.instances[mesh_id]:
-						for t: Transform3D in region.instances[mesh_id][cell][0]:
-							var o := t.origin + Vector3(region.location.x, 0, region.location.y) * region.region_size * terrain.vertex_spacing
-							var y := _ground(o.x, o.z)
-							if not is_nan(y):
-								_check(absf(o.y - y) < 0.02, "%s: felce a %s staccata di %.2f m" % [path.get_file(), o, o.y - y])
-								ferns += 1
-			print("%s giro %d: oggetti %d, felci %d" % [path.get_file(), round, count, ferns])
+			print("%s giro %d: oggetti %d, felci %d" % [path.get_file(), round, count, _check_ferns(terrain, path.get_file())])
 			scene.free()
+	var scene: Node3D = load(ZONES[0]).instantiate()
+	var terrain: Terrain3D = scene.get_node("Terrain3D")
+	terrain.collision.mode = Terrain3DCollision.FULL_GAME
+	root.add_child(scene)
+	var props: Node = scene.get_node("Props")
+	props._level_ground(SAVED_FERN, 3.0, terrain.data)
+	props.chest_items = props.chest_items.slice(0, 0)   # niente altri bauli: solo quello che si fa a terreno spianato
+	props._place_chests(RandomNumberGenerator.new(), terrain.data, Vector3.ZERO)
+	for i in 5:
+		await physics_frame
+	_space = scene.get_world_3d().direct_space_state
+	print("terreno spianato: felci %d" % _check_ferns(terrain, "terreno spianato"))
+	scene.free()
 	print("GROUND FALLITO" if _failed else "GROUND ok")
 	quit(1 if _failed else 0)
+
+
+func _check_ferns(terrain: Terrain3D, zone: String) -> int:
+	var ferns := 0
+	for region in terrain.data.get_regions_active():
+		for mesh_id in region.instances:
+			for cell in region.instances[mesh_id]:
+				for t: Transform3D in region.instances[mesh_id][cell][0]:
+					var o := t.origin + Vector3(region.location.x, 0, region.location.y) * region.region_size * terrain.vertex_spacing
+					var y := _ground(o.x, o.z)
+					if not is_nan(y):
+						_check(absf(o.y - y) < 0.02, "%s: felce a %s staccata di %.2f m" % [zone, o, o.y - y])
+						ferns += 1
+	return ferns
 
 
 func _check_base(node: Node3D, zone: String) -> void:

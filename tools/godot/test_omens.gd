@@ -3,7 +3,7 @@ extends SceneTree
 ## giornata su una terra aperta e già imparata, mai su quella da cui si esce, mai lo stesso di fila; restano finché non ci si va,
 ## tre giornate al massimo; uno alla volta con due terre, due con di più. Ognuno cambia davvero la sua terra, in più e in meno, e
 ## resta dentro i limiti (nessun nemico oltre il doppio, un tipo non sparisce). Gelo, cielo, branco, bauli e sacchi in gioco.
-## Salvataggio e mappa del mondo.
+## Salvataggio e mappa del mondo. Più funghi di quanti ne stiano sotto gli alberi: la mappa si apre lo stesso.
 ## timeout 170 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_omens.gd
 ## Esce con 0 se tutto passa (riga finale `OMENS ok`), 1 altrimenti.
 
@@ -179,8 +179,21 @@ func _run() -> void:
 			map._select(spot)
 	_check(map.get_node("%SelRavens").visible and map.get_node("%SelRavens").find_children("*", "Label", true, false).any(func(l: Label) -> bool: return "lupi il doppio" in l.text), "la scheda dice cosa cambia")
 	map.free()
+
+	# 7. Stagione piena nel Bosco cupo: quelli che non trovano un albero libero non crescono, e il caricamento finisce
+	load("res://game/world/zones/zone_rules.gd").add(_more_mushrooms)
+	_omens._active.clear()
+	_fall("full_season", "dark_wood")
+	_go("dark_wood")
+	var trunks := _props().get_node(^"Trees").get_children()
+	var grown := _props().get_node(^"Pickups").get_children().filter(func(n: Node) -> bool: return "mushroom" in n.scene_file_path)
+	_check(grown.size() >= trunks.size() * 0.8 and grown.size() <= trunks.size() * 2, "stagione piena: %d gruppi di funghi su %d alberi" % [grown.size(), trunks.size()])
 	print("OMENS ok" if _fails == 0 else "OMENS %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
+
+
+func _more_mushrooms(props: Node, _where: Resource) -> void:
+	props.extra_pickup_counts.assign(props.extra_pickup_counts.map(func(count: Vector2i) -> Vector2i: return count * 5))
 
 
 func _place(id: String) -> Resource:
