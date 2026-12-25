@@ -24,8 +24,9 @@ BAK="$(mktemp)"; cp project.godot "$BAK"
 # per riempire l'attesa, e prove diverse danno tutte lo stesso tempo (docs/optimization.md)
 sed -i 's|^\[display\]|&\n\nwindow/vsync/vsync_mode=0|' project.godot
 [ "$MODE" = gl ] && sed -i 's|^renderer/rendering_method="mobile"|&\nrenderer/rendering_method.mobile="gl_compatibility"|' project.godot
-bash tools/godot/export_android.sh "$APK" 2>&1 | grep -E "Parse Error|Failed to load script"
+bash tools/godot/export_android.sh "$APK" 2>&1 | grep -E "Parse Error|Failed to load script|^MANCA|^APK"; DONE=${PIPESTATUS[0]}
 cp "$BAK" project.godot; rm -f "$BAK"
+[ "$DONE" = 0 ] || { echo "Export fallito: niente da installare"; exit 1; }
 fi
 
 "$A" kill-server >/dev/null 2>&1; "$A" start-server >/dev/null 2>&1

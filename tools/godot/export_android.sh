@@ -5,7 +5,7 @@
 # Esporta tutte le risorse tranne:
 #  - playground/ (scene di prova);
 #  - modelli e suoni in assets/ che nessun file del gioco cita (per percorso o uid), insieme alle
-#    texture estratte dal modello (stesso prefisso del file: <modello>_*), e icone non citate.
+#    texture estratte dal modello (stesso prefisso del file: <modello>_*) se nessuno usa nemmeno quelle, e icone non citate.
 # Le esclusioni si ricalcolano a ogni export: una risorsa che il gioco inizia a usare torna da sola.
 # Le cartelle lette per percorso (data/items/, terrain_data/) non vengono mai toccate.
 set -euo pipefail
@@ -29,7 +29,12 @@ EXCL="playground/*"
 while read -r f; do
   cited "$f" && continue
   case "$f" in
-    *.glb|*.obj|*.fbx) EXCL="$EXCL, ${f%.*}*" ;;   # modello + sue texture estratte
+    *.glb|*.obj|*.fbx)
+      if grep -qF "res://${f%.*}_" "$TMP/refs.txt"; then   # un materiale usa ancora le sue texture: via solo il modello
+        EXCL="$EXCL, $f"
+      else
+        EXCL="$EXCL, ${f%.*}*"                             # modello + sue texture estratte
+      fi ;;
     *) EXCL="$EXCL, $f" ;;
   esac
 done < <(find assets -type f \( -name '*.glb' -o -name '*.obj' -o -name '*.fbx' -o -name '*.ogg' -o -name '*.wav' -o -name '*_icon_v*.png' \) | sort)
@@ -48,3 +53,4 @@ echo "Esclusi: $(echo "$EXCL" | tr ',' '\n' | wc -l) voci"
 mkdir -p "$(dirname "$OUT")"
 "$GODOT" --headless --path . --export-debug "Android" "$OUT" 2>&1 | grep -vE '^ADDING:|^\[ *[0-9]+% \]' || true
 ls -la "$OUT"
+python tools/godot/check_apk.py "$OUT"
