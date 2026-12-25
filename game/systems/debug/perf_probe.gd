@@ -15,7 +15,7 @@ func _ready() -> void:
 	var vp := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
 	var what := FileAccess.get_file_as_string("user://perf_probe").strip_edges()
-	if what.begins_with("barrow"):
+	if what.begins_with("barrow") or what.begins_with("moments"):
 		SaveGame.enabled = false   # un PG nuovo, sempre lo stesso: la partita che c'è sul telefono non si legge e non si tocca
 	# Si misura solo a gioco iniziato: prima la schermata di caricamento riscalda gli shader e la GPU va lenta apposta.
 	await _loaded()
@@ -23,6 +23,9 @@ func _ready() -> void:
 	Engine.max_fps = 0   # senza limite FPS: si misura il costo vero
 	if what.begins_with("barrow"):
 		await _barrows(vp, what.split(" ", false))
+		return
+	if what.begins_with("moments"):
+		await _moments(what.get_slice(" ", 1))
 		return
 	if what == "world_map":
 		await _run(vp, await _world_map_steps())
@@ -130,7 +133,7 @@ func _map_steps() -> Array:
 	var preview_msaa := preview.msaa_3d
 	print("PERF mappa %s  qualità %d  props %s  particelle %d" % [map.name, q0, props.map(func(n): return n.name), parts.size()])
 	Settings.set_quality(1)
-	return [
+	return _land_steps(main) + [
 		["alta", func(on): quality.call(2, on), "q_alta"],
 		["media", func(on): pass, "q_media"],
 		["bassa", func(on): quality.call(0, on), "q_bassa"],
@@ -151,6 +154,37 @@ func _map_steps() -> Array:
 		["media: scala 3D 0.5", func(on): vpn.scaling_3d_scale = 0.5 if on else Settings.get_render_scale()],
 		["media (ripetuto)", func(on): pass],
 	]
+
+
+## In più, solo in una terra (non nella base): pioggia, temporale, nemici, un viandante accanto. Il branco aspetta e i colpi non fanno male.
+func _land_steps(main: Node) -> Array:
+	var map: Node3D = main.map
+	if map.persistent:
+		return []
+	var player: Node3D = main.get_node("Player")
+	player.health.invulnerable = true
+	if map.has_node("Hunt"):                 # alle prime visite non c'è
+		map.get_node("Hunt").hold_off(3600.0)
+	var sky: Node = get_tree().get_first_node_in_group(&"ambience")
+	var fair: Resource = sky._to
+	var weather := func(called: String, on: bool) -> void:
+		sky.set_atmosphere(load("res://data/world/light/%s.tres" % called) if on else fair)
+	var guest: Array[Node] = []
+	var wanderer := func(on: bool) -> void:
+		if on:
+			guest.append(_wanderer(main))
+		else:
+			guest.pop_back().queue_free()
+	return [
+		["media: pioggia", func(on): weather.call("rain", on), "pioggia"],
+		["media: temporale", func(on): weather.call("storm", on), "temporale"],
+		["media: nemici spenti", func(on): map.get_node("Props/Enemies").visible = not on],
+		["media: un viandante accanto", wanderer, "viandante"],
+	]
+
+
+func _wanderer(main: Node) -> Node:
+	return Seasons.wanderers.add(main.map.get_node("Props"), main.place, false, main.get_node("Player").global_position + Vector3(2.5, 0.0, 0.0))
 
 
 ## Mappa del mondo (file user://perf_probe con scritto `world_map`): la apre come se il PG uscisse dal bordo, poi
@@ -430,6 +464,43 @@ func _fight(player: Node, foes: Array, called: String) -> void:
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------
+
+## Fuori dai tumuli, i momenti che possono scattare: al limite di FPS del gioco, con un PG nuovo che non si salva (file user://perf_probe
+## con scritto `moments dark_wood`). Pannelli pesanti, i tumuli toccati sulla mappa del mondo, pioggia, lampi, un viandante, il branco.
+func _moments(land: String) -> void:
+	var main := get_tree().current_scene
+	var hud: Node = main.get_node("Hud")
+	_cap60()
+	await _watch("controllo: fermo", 2.5)
+	for panel: StringName in [&"HearthPanel", &"SagaPanel", &"HeroPanel"]:
+		for i in 2:
+			hud.open_panel(panel)
+			await _watch("apro %s %d" % [panel, i + 1], 1.5)
+			hud.close_panels()
+			await _watch("chiudo %s %d" % [panel, i + 1], 1.0)
+	main._show_world_map(false)
+	await _watch("si apre la mappa del mondo", 4.0)
+	for tomb: Node in main._world_map.find_children("*", "WorldPlace", true, false):
+		if tomb.place and tomb.place.kind == PlaceData.Kind.BARROW:
+			main._world_map._select(tomb)
+			await _watch("tocco %s" % tomb.place.title, 1.5)
+	Saga.tallies["place:place_%s" % land] = 9   # terra già visitata: alle prime visite il branco non c'è
+	main._world_map.place_entered.emit(load("res://data/places/place_%s.tres" % land))
+	await _covered("%s, caricamento" % land)
+	_cap60()                               # entrando torna il limite delle impostazioni
+	main.get_node("Player").health.invulnerable = true
+	await _watch("fermo", 2.5)
+	await _walk()
+	var sky: Node = get_tree().get_first_node_in_group(&"ambience")
+	for weather: String in ["rain", "storm"]:
+		sky.set_atmosphere(load("res://data/world/light/%s.tres" % weather), 4.0)
+		await _watch("arriva: %s" % weather, 12.0)
+	_wanderer(main)
+	await _watch("compare un viandante", 4.0)
+	main.map.get_node("Hunt").hurry(5.0)
+	await _watch("arriva il branco", 20.0)
+	print("PERF fine")
+
 
 var _saved := {}
 

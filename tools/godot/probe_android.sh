@@ -3,6 +3,7 @@
 # Uso (Git Bash, dalla radice del progetto): tools/godot/probe_android.sh [vk|gl] [world_map | "barrow smith nameless"]
 #   world_map = misura la mappa del mondo (sonda: _world_map_steps) invece della mappa di gioco; barrow, barrow_off, barrow_play =
 #   tumuli e cripte (sonda: _barrows).
+#   place_dark_wood = una terra; "moments dark_wood" = i momenti che possono scattare fuori dai tumuli (sonda: _map_steps, _moments).
 #   PRONTO=1 davanti = l'APK è già quello esportato l'ultima volta: per le serie dopo la prima, senza rifare l'export.
 #   vk = renderer del progetto (Mobile, Vulkan); gl = esporta una variante Compatibility (OpenGL) senza toccare il progetto.
 # Esporta l'APK di debug, riavvia adb (l'export lo spegne), installa, attiva la sonda, avvia il gioco, salva gli

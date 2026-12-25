@@ -74,10 +74,11 @@ func _run() -> void:
 
 	# 5. App dietro a un'altra: fermo e zitto, poi come prima
 	var master := AudioServer.get_bus_index(&"Master")
+	var silent := AudioServer.is_bus_mute(master)   # l'audio può essere già spento nelle impostazioni di chi lancia la prova
 	main._set_away(true)
 	_check(paused and AudioServer.is_bus_mute(master), "in secondo piano: fermo e zitto")
 	main._set_away(false)
-	_check(not paused and not AudioServer.is_bus_mute(master), "al ritorno riparte")
+	_check(not paused and AudioServer.is_bus_mute(master) == silent, "al ritorno riparte")
 
 	# 6. Nuova partita: conferma, copia tenuta, tutto da zero
 	save.leave()
