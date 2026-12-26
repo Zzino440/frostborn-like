@@ -1,4 +1,4 @@
-Suoni montati da tools/audio/build_barrow_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+Suoni montati da tools/audio/build_barrow_sounds.py e build_voice_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
 (CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
 con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
 
@@ -12,9 +12,9 @@ barrow_far_02.ogg: lamento lontano di chi non dorme
 barrow_far_03.ogg: una lastra che si sposta in un'altra stanza
   "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
   "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
-barrow_far_04.ogg: un canto di gola in fondo alla pietra
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
-  "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
+barrow_far_04.ogg: dietro la porta del re: qualcuno di enorme che respira nel sonno
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+  "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
 barrow_near_01.ogg: goccia nella grotta
   "Water Dripping in Cave.wav" di Sclolex - https://freesound.org/s/177958/
 barrow_near_02.ogg: gocce nella grotta
@@ -74,10 +74,6 @@ lid_fall.ogg: il coperchio del sarcofago tocca terra a 0 s, rimbalza, polvere
   "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
   "Big falling debris (crash)" di xkeril - https://freesound.org/s/703247/
   "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
-brazier_light.ogg: braciere che prende fuoco da solo
-  "Fireball" di NearTheAtmoshphere - https://freesound.org/s/683179/
-  "Fire Burst Flash" di Za-Games - https://freesound.org/s/539972/
-  assets/third_party/freesound/forge/forge_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
 trap_click.ogg: la lastra di pietra cede sotto il piede
   "Pressure Plate" di proolsen - https://freesound.org/s/466272/
   "Pressure_Plate_Stone.wav" di IPaddeh - https://freesound.org/s/422870/
@@ -102,10 +98,6 @@ trap_axe_03.ogg: la lama a pendolo che passa: aria smossa e il legno che geme
   "Whoosh - Long Bamboo stick - Slow low - OS ST 2" di Sadiquecat - https://freesound.org/s/855719/
   "Whoosh #1" di Kinoton - https://freesound.org/s/427823/
   "Creaking Wood 8.wav" di Greg_Surr - https://freesound.org/s/590158/
-trap_fire.ogg: fuoco dal pavimento, 1,2 s pieni e si spegne
-  "Foley_Object_Flame_Thrower_Loop_Stereo.wav" di Nox_Sound - https://freesound.org/s/563138/
-  "Fire Burst Flash" di Za-Games - https://freesound.org/s/539972/
-  "Fireball" di NearTheAtmoshphere - https://freesound.org/s/683179/
 urn_break_01.ogg: urna di coccio che va in pezzi
   "Clay Pottery Drop ’n’ Break" di Kinoton - https://freesound.org/s/399080/
   "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/

@@ -1,6 +1,6 @@
 """Suoni dei premi: impresa, livello, runa pronta e incisa, pezzo raro ed epico, sigillo, nome scelto (2026-12-26).
 
-Prima erano lira e cristallo ricostruiti con onde pure (build_feast_sounds.py): all'utente sembravano «suonini metallici da
+Prima erano lira e cristallo ricostruiti con onde pure: all'utente sembravano «suonini metallici da
 gioco anni 90». Adesso solo registrazioni vere, scelte a orecchio dall'utente: tamburi e corni, più la materia di ogni premio
 (scudo, lama, pietra, ceralacca, scalpello). Tutto in RE come le musiche; acuti e bassi come i suoni già approvati: medie
 (300-4000 Hz) sopra -5 dB del totale, se no sul telefono non resta niente.
@@ -74,10 +74,10 @@ out(OUT, "find_epic", place([(draw(0.95), 0, -5), (timpani(2.2), 0.5, 2), (bendi
 out(OUT, "seal_get", place([(wax(), 0, -3), (timpani(2.0), 0.03, 1), (toll(2.2), 0.04, -4)], 2.4, 1.1), -18.5,
     "un sigillo in mano: la ceralacca impressa, il timpano e una campana grave; 2,6 s")
 if not TRY:
-    licence(OUT, "tools/audio/build_progress_sounds.py e build_reward_sounds.py",
+    licence(OUT, "tools/audio/build_progress_sounds.py, build_reward_sounds.py e build_voice_sounds.py",
             "goal_done, level_up, rune_ready, rune_carve, recipe_new, find_epic e seal_get (build_reward_sounds.py): scelti a orecchio il 2026-12-26.")
 out(STORY, "story_name", place([(chisel(), 0, -3), (bendir(), 0.22, 1), (horn(2.4, -12, 0.25, 1.4, 1400), 0.24, -1),
     (horn(2.1, -5, 0.35, 1.3, 1500), 0.55, -5)], 3.0, 1.3), -19.0, "il nome scelto è inciso: l'ultimo colpo, il tamburo e corni calmi; 3,5 s")
 if not TRY:
-    licence(STORY, "tools/audio/build_story_sounds.py",
+    licence(STORY, "tools/audio/build_story_sounds.py, build_reward_sounds.py e build_voice_sounds.py",
             "story_chisel, story_slab e story_sign: scelti a orecchio il 2026-12-25; story_name (build_reward_sounds.py) il 2026-12-26.")

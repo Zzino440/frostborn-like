@@ -1,8 +1,6 @@
-Suoni montati da tools/audio/build_progress_sounds.py e build_reward_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+Suoni montati da tools/audio/build_progress_sounds.py, build_reward_sounds.py e build_voice_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
 (CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
 con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
-
-goal_done, level_up, rune_ready, rune_carve, recipe_new, find_epic e seal_get (build_reward_sounds.py): scelti a orecchio il 2026-12-26.
 
 level_up.ogg: livello nuovo: rullo, timpano e tre corni che si aprono; 3,7 s
   "bodhran hits.wav" di Teh_Bucket - https://freesound.org/s/521586/
@@ -38,20 +36,17 @@ hearth_raise.ogg: il focolare che sale: vampa, tamburo, corno grave
   "F Horn - sustain - D3 (MOHorn_sus_D2_v4_1.wav)" di sgossner - https://freesound.org/s/373269/
   "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
   assets/third_party/freesound/forge/forge_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-king_fallen.ogg: un re è caduto: tamburi, corni gravi in quinta, voce di gola; 5 s
-  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
-  "Frame drum_oneshot_RAW_13.wav" di cabled_mess - https://freesound.org/s/345636/
-  "Tuba - sustain - E#3 (Tuba3_sus_F2_v3_rr1_Mid.wav)" di sgossner - https://freesound.org/s/374271/
-  "F Horn - sustain - D3 (MOHorn_sus_D2_v4_1.wav)" di sgossner - https://freesound.org/s/373269/
+king_fallen.ogg: un re è caduto: scudi battuti, corni e il grido degli uomini; 5,9 s
+  "Massive Timpani 1.wav" di Sorinious_Genious - https://freesound.org/s/573254/
+  "BASS BENDIR" di hadescolossus - https://freesound.org/s/696751/
+  "Rowdy Group Hype Grunt, Boot Stomp and Shield Smash - WITH reverb.wav" di WelvynZPorterSamples - https://freesound.org/s/621326/
   "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
-  "Big falling debris (crash)" di xkeril - https://freesound.org/s/703247/
-  "Singing Bowl - Soft Stick Meditative Hit" di Rimych - https://freesound.org/s/616335/
-title_open.ogg: il titolo appare: vento, un tamburo, un corno da lontano
+  "Men Shouting Hey.wav" di Jace - https://freesound.org/s/57204/
+title_open.ogg: il titolo appare: vento, un tamburo e due corni lontani
   "AMBUndr_Subterranean Howling Wind Loop_KOLBYR_FREE SOUNDS" di KolbyRFX - https://freesound.org/s/852822/
-  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
+  "Massive Timpani 1.wav" di Sorinious_Genious - https://freesound.org/s/573254/
+  "BASS BENDIR" di hadescolossus - https://freesound.org/s/696751/
   "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
 page_turn_01.ogg: pagina di pergamena
   "Parchment - Unroll" di Vrymaa - https://freesound.org/s/753282/
 page_turn_02.ogg: pagina di pergamena

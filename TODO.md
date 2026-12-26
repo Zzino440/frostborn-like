@@ -212,13 +212,9 @@ Giro di gioco completo con segnaposto prima di nuovi asset. Ogni passo aggiunge 
   Oggi: budget per singolo modello in `art/style-guide.md` → "Budget modelli 3D" (piccone 0,22 MB). APK Android di debug 99 MB il 2026-12-14 (`tools/godot/export_android.sh`; 143 MB con tutte le risorse): circa metà sono texture ETC2 1024² da 1,4 MB l'una, soprattutto normal map dei capi; prima leva: normal map a 512 sul mobile. Da stimare: VRAM per scena.
   Leve se si sfora: atlas di texture condivise tra oggetti simili, varianti di materiale che riusano la mesh e cambiano solo il colore, `size_limit` delle texture nell'import di Godot, LOD sugli oggetti grandi.
 
-- [ ] **Versi strani da rifare** (segnalato dall'utente il 2026-12-26): alcuni suoni sembrano ancora versi che non c'entrano, per esempio quello che si sente arrivando alla schermata iniziale.
-  - Titolo: `title_open.ogg` (nodo `OpenSound` di `title_screen.tscn`, ricetta in `tools/audio/build_progress_sounds.py`). Il sospetto è il canto di gola (Freesound 732443) sotto vento, tamburo e corno: provare senza.
-  - Stesso canto di gola, da riascoltare insieme: urli (`song_cast` e gli altri di `build_galdr_sounds.py`), re (`king_rise`, `king_shout`, `king_fallen`), fondo dei tumuli (`barrow_far`), musiche `music_barrow_a_v01` e `music_king_a_v01`.
-  - Come: l'utente dice quali altri non gli tornano, poi candidati a orecchio con la skill `asset-sfx`.
-
-- [ ] **Suoni dei premi** (rifatti il 2026-12-26 → `docs/ui.md` → «Le feste in fila»): provarli con F5.
-  - Hanno ancora la lira o il cristallo ricostruiti (`build_feast_sounds.py`), da sostituire se anche questi suonano finti: note dei cartelli della storia (`story_note_*`), schermo che si copre (`story_dark`), fiato dei sussurri (`story_breath_*`), borchia d'oro (`story_stud_gold`).
+- [ ] **Versi strani e suoni dei premi, rifiniture** (rifatti il 2026-12-26 → `docs/ui.md` → «Le feste in fila»): provarli con F5; l'utente ha preso le versioni consigliate e in futuro vuole rifinirle.
+  - Il canto di gola (Freesound 732443) c'è ancora solo nelle due musiche `music_barrow_a_v01` e `music_king_a_v01` (`build_drum_music.py`, `throat`): toglierlo se dà fastidio anche lì.
+  - Le altre versioni già montate si riascoltano su https://claude.ai/artifact/34x9T6K58j25bCj7AQW7nb (versi) e https://claude.ai/artifact/2iitJbX5X8fnSgJ5FQdNvY (premi).
 
 - [ ] **Passi**: sentire con F5 i passi sull'erba (volume `volume_db` di `Footsteps` in `player.tscn`, a tempo coi piedi); sentire anche il sottobosco (7 passi a strati: erba + scricchiolio) e decidere la terra (per ora usa l'erba); ghiaia e roccia della Pietraia fatte e sentite con F5 (2026-12-18); poi un suono per ogni terreno: terra, legno, paglia (`straw`) → `docs/gameplay.md` → "Passi".
 - [ ] **Provare almeno una volta gli effetti sonori generati in locale** (Stable Audio Open 1.0 in ComfyUI, già supportato di serie; alternativa MMAudio per i suoni di contatto).

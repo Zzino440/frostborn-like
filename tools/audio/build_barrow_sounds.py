@@ -56,7 +56,7 @@ def events():
     out("barrow_far", 1, wide(far(place([(L(warm(rumble(-2), 1.2)), 0.0, 2), (L(stone(4.05, 0.5, -4)), 1.6, -6), (L(crumbs(2.6, -3)), 1.8, -10)], 7.0))), -23, "crollo lontano: rombo, sassi, polvere", tail=40)
     out("barrow_far", 2, wide(far(place([(L(fade(rec(643741, 0.0, 3.5, -7), 0.6, 1.6)), 0.2, 0), (L(fade(rec(445995, 0.0, 1.4, -9), 0.4, 0.8)), 2.6, -9)], 6.5))), -24, "lamento lontano di chi non dorme", tail=40)
     out("barrow_far", 3, wide(far(place([(L(drag(16.2, 1.2, -5, 0.3, 0.4)), 0.0, 0), (L(clunk(1, -8)), 1.5, -2)], 5.0))), -24, "una lastra che si sposta in un'altra stanza", tail=40)
-    out("barrow_far", 4, wide(far(place([(L(fade(rec(732443, 2.0, 4.0, -5), 1.2, 1.8)), 0.0, 0), (L(rumble(-4)), 0.8, -2)], 7.0))), -25, "un canto di gola in fondo alla pietra", tail=40)
+    # barrow_far_04, il re che dorme: build_voice_sounds.py
     # vicini: mono, li suona AmbiencePlayer in un punto a caso attorno alla camera
     drip = lambda a, d, st=0.0: fade(rec(177958, a, d, st, af="highpass=f=350"), 0.01, 0.6)
     out("barrow_near", 1, crypt(drip(1.0, 3.0), -14), -23, "goccia nella grotta")
@@ -137,7 +137,7 @@ def chain(a, d, st=-3.0):
 for part in (events, props, traps, bed):
     if not ONLY or part.__name__ in ONLY:
         part()
-licence(OUT, "tools/audio/build_barrow_sounds.py")
+licence(OUT, "tools/audio/build_barrow_sounds.py e build_voice_sounds.py")
 for g in ("ring_turn", "trap_darts", "trap_axe", "trap_fire", "brazier_light", "urn_break", "niche_wake"):
     if g in names:
         bank(f"{RES}/{g}.tres", names[g], 1.06, 1.5)

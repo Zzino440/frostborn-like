@@ -1,40 +1,44 @@
 """Suoni delle scritte della storia (StoryStage): poche cose piccole, sotto le parole (2026-12-24).
 
-  note       una nota di lira per cartello, con un tamburo appena: in fila fanno le frasi della musica del titolo
   braci      uno scoppiettio per parola sui cartelli neri
   scalpello  i colpi veri di una cava, a frasi, mentre si legge una pietra di Ásta (StoryStage.STROKES); uno per lettera per il nome scelto
-  buio       lo schermo che si copre: la ciotola di bronzo molto grave e un respiro di vento
   lastra     la mano spazza la polvere, la lastra si assesta
   mano       la pietra è finita: l'ultimo colpo, poi il soffio che porta via la polvere
-  fiato      un sussurro sta per arrivare
-  borchie    un gradino di un'impresa si pianta nella sua scheda: bronzo sordo, argento chiaro, oro coi cristalli
+  borchie    un gradino di un'impresa si pianta nella sua scheda: bronzo sordo, argento chiaro (l'oro no)
 
 Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_story_sounds.py [chisels|slab|hand|…]
-Scrive in assets/third_party/freesound/story e i randomizer in game/ui/saga. Lira, ciotola, cristalli e tamburo vengono da
-build_feast_sounds.py, scalpello, lastra e mano da Freesound, il resto da suoni già nel progetto. CC0.
-Il nome scelto (story_name) sta in build_reward_sounds.py. Scalpello, lastra e mano scelti a orecchio dall'utente il 2026-12-25; il resto con le misure, ancora da ascoltare.
+Scrive in assets/third_party/freesound/story e i randomizer in game/ui/saga. Scalpello, lastra e mano da
+Freesound, scelti a orecchio dall'utente il 2026-12-25; il resto da suoni già nel progetto, con le misure. CC0.
+Note, buio, fiato e borchia d'oro stanno in build_voice_sounds.py, il nome scelto in build_reward_sounds.py.
 """
 import sys
 
-import build_feast_sounds as feast
-from build_feast_sounds import *
+import sound_kit
+from sound_kit import *
 
 HERE = FS / "story"
-F3, G3, F4 = 53, 55, 65
 HEARTH = "../art/sounds/hearth_fire_v01.ogg"     # il focolare di prima del 2026-12-25
-SNOW = "third_party/freesound/ambience/amb_gust_snow_%02d.ogg"
+KENNEY = Path.home() / "Downloads/Game Dev/kenney_impact-sounds/Audio"
 STONE = "third_party/freesound/"
-BLOWS = (0.26, 0.51, 0.805)                    # i tre colpi puliti della registrazione dello scalpello
 POPS = (14.465, 21.005, 3.130, 7.230, 16.835, 0.475)     # gli scoppi più netti del fuoco di casa
 QUARRY = {0: 2.614, 1: 3.068, 2: 4.47, 3: 5.388, 4: 6.321, 5: 7.693, 12: 14.662}     # colpi dello scalpellino al lavoro (841053)
 
 
-def hit(i, st):
-    """Un colpo di scalpello dentro la pietra: il ferro in alto, un sasso toccato sotto, che non resti solo un tintinnio."""
-    uses(CHISEL_FROM)
-    iron = own("../art/sounds/chisel_quarry.ogg", BLOWS[i] - 0.006, 0.11, st, af="highpass=f=300,lowpass=f=6000")
-    rock = own(STONE + "footstep_rock_%02d.ogg" % (2, 5, 11)[i], 0.0, 0.16, 5 + st, af="highpass=f=180,lowpass=f=3200")
-    return place([(L(fade(iron, 0.0005, 0.07)), 0.0, 0), (L(fade(head(rock, 0.12), 0.001, 0.08)), 0.0, -4)], 0.2)
+L = lambda x, db=-20.0: level(x, db)
+
+
+def uses(source):
+    """Segna la sorgente per LICENSE.txt, una volta per suono."""
+    if source not in sound_kit._used:
+        sound_kit._used.append(source)
+
+
+def pack(name, st=0.0, af=""):
+    """Un suono del pacchetto Kenney (CC0, fuori dal progetto)."""
+    uses("«Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds")
+    chain = ["aresample=%d" % SR] + (["asetrate=%d" % round(SR * 2 ** (st / 12)), "aresample=%d" % SR] if st else []) + ([af] if af else [])
+    cmd = ["ffmpeg", "-v", "error", "-i", str(KENNEY / (name + ".ogg")), "-af", ",".join(chain), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
+    return np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).copy()
 
 
 def stroke(i, st=-1.0, d=0.34):
@@ -62,20 +66,6 @@ def embers():
     bank("game/ui/saga/story_ember.tres", ["assets/third_party/freesound/story/story_ember_%02d.ogg" % k for k in range(1, 7)], 1.08, 3.0)
 
 
-def notes():
-    for name, note in (("d3", D3), ("f3", F3), ("g3", G3), ("a3", A3), ("d4", D4), ("f4", F4)):
-        p = [(pluck(note, 2.6, 0.1), 0.0, 0), (drum(-3, 1.2), 0.0, -13)] + ([(pluck(note + 12, 1.8, 0.5, 3), 0.03, -15)] if note < D4 else [])
-        save(room(place(p, 2.6, 1.0), "sala", -10), HERE / f"story_note_{name}.ogg", -21.0, "una nota di lira per cartello, col tamburo appena sotto", tail=38, end=0.9)
-
-
-def dark():
-    wind = own(SNOW % 1, 0.0, 3.6, -5, af="highpass=f=120,lowpass=f=900")
-    bowl = fx(feast._bowl, "asetrate=%d,aresample=%d" % (round(SR * 2 ** (-14 / 12)), SR))
-    feast.uses(BOWL_FROM)
-    p = [(L(warm(fade(head(bowl, 4.0), 0.25, 2.2), 0.5)), 0.0, -2), (L(fade(wind, 0.9, 1.6)), 0.0, -7)]
-    save(room(place(p, 4.0, 1.6), "sala", -10), HERE / "story_dark.ogg", -23.0, "lo schermo si copre: la ciotola di bronzo grave e un respiro di vento", tail=38, end=1.4)
-
-
 def slab():
     drag = fade(rec(743243, 0.02, 0.5, -3, af="highpass=f=70,lowpass=f=3200"), 0.12, 0.25)
     p = [(L(dust(0.0, 0.75, -5)), 0.0, -4), (L(dust(1.05, 0.7, -6)), 0.42, -8), (L(drag), 0.12, 0)]
@@ -88,28 +78,17 @@ def hand():
     save(room(place(p, 2.4, 0.5), "pietra", -10), HERE / "story_sign.ogg", -20.0, "la pietra è finita: l'ultimo colpo, poi il soffio sulla polvere", tail=40, end=0.4)
 
 
-def breath():
-    for k, (i, at, st) in enumerate(((1, 0.6, 3), (2, 0.5, 2), (3, 0.7, 4)), 1):
-        air = own(SNOW % i, at, 1.1, st, af="highpass=f=850,lowpass=f=5200")
-        air = curve(L(air), [(0.0, -40), (0.16, 0), (0.30, -3), (0.85, -38)])
-        save(room(place([(air, 0.0, 0), (crystal(D6, 0.9), 0.12, -22)], 1.0, 0.3), "pietra", -14), HERE / f"story_breath_{k:02d}.ogg", -29.0,
-             "un fiato prima del sussurro", tail=34, end=0.2)
-    bank("game/ui/saga/story_breath.tres", ["assets/third_party/freesound/story/story_breath_%02d.ogg" % k for k in range(1, 4)], 1.05, 1.5)
-
-
 def studs():
-    for metal, st, ring, lufs in (("bronze", -5.0, 0.35, -21.0), ("silver", 0.0, 0.5, -20.0), ("gold", 3.0, 0.8, -18.5)):
-        tap = feast.pack("impactPlate_medium_002", st * 0.5 - 2, af="lowpass=f=5200")
-        bell = feast.pack("impactMetal_light_001", st - 3, af="highpass=f=500,lowpass=f=7500")
+    for metal, st, ring, lufs in (("bronze", -5.0, 0.35, -21.0), ("silver", 0.0, 0.5, -20.0)):
+        tap = pack("impactPlate_medium_002", st * 0.5 - 2, af="lowpass=f=5200")
+        bell = pack("impactMetal_light_001", st - 3, af="highpass=f=500,lowpass=f=7500")
         p = [(L(fade(head(tap, 0.3), 0.0008, 0.18)), 0.0, 0), (L(fade(head(bell, 0.9), 0.0008, ring)), 0.0, -7)]
-        if metal == "gold":
-            p += [(crystal(D6, 1.2), 0.07, -10), (crystal(A6, 1.2), 0.16, -12)]
         save(room(place(p, 1.0, 0.4), "sala", -13), HERE / f"story_stud_{metal}.ogg", lufs, "una borchia piantata nella scheda di un'impresa", tail=34, end=0.3)
 
 
 if __name__ == "__main__":
     sound_kit._used.clear()
-    for build in (chisels, embers, notes, dark, slab, hand, breath, studs):
+    for build in (chisels, embers, slab, hand, studs):
         if not sys.argv[1:] or build.__name__ in sys.argv[1:]:
             build()
-    licence(HERE, "tools/audio/build_story_sounds.py", "story_chisel, story_slab e story_sign: scelti a orecchio il 2026-12-25; story_name (build_reward_sounds.py) il 2026-12-26.")
+    licence(HERE, "tools/audio/build_story_sounds.py, build_reward_sounds.py e build_voice_sounds.py", "story_chisel, story_slab e story_sign: scelti a orecchio il 2026-12-25; story_name (build_reward_sounds.py) il 2026-12-26.")

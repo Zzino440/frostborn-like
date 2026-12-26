@@ -1,4 +1,4 @@
-Suoni montati da tools/audio/build_story_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+Suoni montati da tools/audio/build_story_sounds.py, build_reward_sounds.py e build_voice_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
 (CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
 con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
 
@@ -28,27 +28,28 @@ story_ember_05.ogg: uno scoppiettio di brace, per parola
   assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
 story_ember_06.ogg: uno scoppiettio di brace, per parola
   assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-story_note_d3.ogg: una nota di lira per cartello, col tamburo appena sotto
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
-story_note_f3.ogg: una nota di lira per cartello, col tamburo appena sotto
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
-story_note_g3.ogg: una nota di lira per cartello, col tamburo appena sotto
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
-story_note_a3.ogg: una nota di lira per cartello, col tamburo appena sotto
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
-story_note_d4.ogg: una nota di lira per cartello, col tamburo appena sotto
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
-story_note_f4.ogg: una nota di lira per cartello, col tamburo appena sotto
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
-story_dark.ogg: lo schermo si copre: la ciotola di bronzo grave e un respiro di vento
+story_note_d3.ogg: una corda d'arpa per cartello, col tamburo appena sotto
+  "Harp - C3 (KSHarp_C3_mf.wav)" di sgossner - https://freesound.org/s/373562/
+  "bodhran hits.wav" di Teh_Bucket - https://freesound.org/s/521586/
+story_note_f3.ogg: una corda d'arpa per cartello, col tamburo appena sotto
+  "Harp - E3 (KSHarp_E3_mf.wav)" di sgossner - https://freesound.org/s/373567/
+  "bodhran hits.wav" di Teh_Bucket - https://freesound.org/s/521586/
+story_note_g3.ogg: una corda d'arpa per cartello, col tamburo appena sotto
+  "Harp - E3 (KSHarp_E3_mf.wav)" di sgossner - https://freesound.org/s/373567/
+  "bodhran hits.wav" di Teh_Bucket - https://freesound.org/s/521586/
+story_note_a3.ogg: una corda d'arpa per cartello, col tamburo appena sotto
+  "Harp - B3 (KSHarp_B3_mf.wav)" di sgossner - https://freesound.org/s/373559/
+  "bodhran hits.wav" di Teh_Bucket - https://freesound.org/s/521586/
+story_note_d4.ogg: una corda d'arpa per cartello, col tamburo appena sotto
+  "Harp - D4 (KSHarp_D4_mf.wav)" di sgossner - https://freesound.org/s/373565/
+  "bodhran hits.wav" di Teh_Bucket - https://freesound.org/s/521586/
+story_note_f4.ogg: una corda d'arpa per cartello, col tamburo appena sotto
+  "Harp - E#4 (KSHarp_F4_mf.wav)" di sgossner - https://freesound.org/s/373570/
+  "bodhran hits.wav" di Teh_Bucket - https://freesound.org/s/521586/
+story_dark.ogg: lo schermo si copre: corda grave, tamburo piano e vento
   assets/third_party/freesound/ambience/amb_gust_snow_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
+  "Massive Timpani 1.wav" di Sorinious_Genious - https://freesound.org/s/573254/
+  "Harp - D2 (KSHarp_D2_mf.wav)" di sgossner - https://freesound.org/s/373564/
 story_slab.ogg: la mano spazza la polvere, la lastra si assesta
   "Move Stone Rune 1" di qubodup - https://freesound.org/s/743243/
   "Dust_Rustle.wav" di Galbenshire - https://freesound.org/s/464579/
@@ -62,20 +63,16 @@ story_name.ogg: il nome scelto è inciso: l'ultimo colpo, il tamburo e corni cal
   "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
 story_breath_01.ogg: un fiato prima del sussurro
   assets/third_party/freesound/ambience/amb_gust_snow_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
-  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
 story_breath_02.ogg: un fiato prima del sussurro
   assets/third_party/freesound/ambience/amb_gust_snow_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
-  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
 story_breath_03.ogg: un fiato prima del sussurro
   assets/third_party/freesound/ambience/amb_gust_snow_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
-  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
 story_stud_bronze.ogg: una borchia piantata nella scheda di un'impresa
   «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
 story_stud_silver.ogg: una borchia piantata nella scheda di un'impresa
   «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
-story_stud_gold.ogg: una borchia piantata nella scheda di un'impresa
-  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
-  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
+story_stud_gold.ogg: la borchia d'oro: martello, tamburo e due corde d'arpa
+  assets/third_party/freesound/story/story_stud_silver.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "bodhran hits.wav" di Teh_Bucket - https://freesound.org/s/521586/
+  "Harp - D4 (KSHarp_D4_mf.wav)" di sgossner - https://freesound.org/s/373565/
+  "Harp - A4 (KSHarp_A4_mf.wav)" di sgossner - https://freesound.org/s/373556/

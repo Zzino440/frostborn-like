@@ -1,26 +1,24 @@
-Suoni montati da tools/audio/build_creature_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+Suoni montati da tools/audio/build_creature_sounds.py e build_voice_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
 (CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
 con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
 
-king_rise.ogg: lastra che gratta, canto di gola che si accende, ferro, tamburo a 2,45 s
+king_rise.ogg: lastra che gratta, respiro, corno grave che monta, tamburo a 2,45 s
   "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
-  "Tibetan Zombie Monk" di Breviceps - https://freesound.org/s/445981/
-  "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
-  "Timpani - E3 (Timpani4_Hit_v4_rr2_Sum.wav)" di sgossner - https://freesound.org/s/373935/
+  "Big falling debris (crash)" di xkeril - https://freesound.org/s/703247/
+  "Massive Timpani 1.wav" di Sorinious_Genious - https://freesound.org/s/573254/
   "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
-king_shout_01.ogg: urlo del re: ruggito e canto di gola insieme
-  "Monster Roar" di NicknameLarry - https://freesound.org/s/487513/
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
+king_shout_01.ogg: urlo del re: grido d'uomo enorme
+  ""HA!" - WITH reverb.wav" di WelvynZPorterSamples - https://freesound.org/s/623440/
   "Scary Monster Roar #2" di NicknameLarry - https://freesound.org/s/489901/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
-  "Tibetan Zombie Monk" di Breviceps - https://freesound.org/s/445981/
   "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
-king_shout_02.ogg: urlo del re: ruggito e canto di gola insieme
-  "Monster Roar" di NicknameLarry - https://freesound.org/s/487513/
+  "Metallic Slam (Anvil)" di OOF9 - https://freesound.org/s/841804/
+king_shout_02.ogg: urlo del re: grido d'uomo enorme
+  ""HA!" - WITH reverb.wav" di WelvynZPorterSamples - https://freesound.org/s/623440/
   "Scary Monster Roar #2" di NicknameLarry - https://freesound.org/s/489901/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
-  "Tibetan Zombie Monk" di Breviceps - https://freesound.org/s/445981/
   "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+  "Metallic Slam (Anvil)" di OOF9 - https://freesound.org/s/841804/
 king_hurt_01.ogg: grugnito di uomo enorme, solo voce
   "Big Character Grunts" di IENBA - https://freesound.org/s/770124/
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
@@ -32,7 +30,6 @@ king_hurt_03.ogg: grugnito di uomo enorme, solo voce
   "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
 king_death.ogg: urlo che cede, ginocchio a 0,62 s, crollo di ferro e pietre a 1,25 s, rantolo
   "Monster Roar" di NicknameLarry - https://freesound.org/s/487513/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
   "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
   "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
   "Body - Fall, heavy dangerous" di Vrymaa - https://freesound.org/s/734629/
@@ -46,22 +43,22 @@ king_windup_01.ogg: carica del colpo del re, impatto a 0,85 s
   "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
   "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
   "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
 king_windup_02.ogg: carica del colpo del re, impatto a 0,85 s
   "Big Character Grunts" di IENBA - https://freesound.org/s/770124/
   "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
   "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
   "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
 king_windup_slow_01.ogg: carica del colpo del re, impatto a 1,35 s
   "Big Character Grunts" di IENBA - https://freesound.org/s/770124/
   "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
   "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
   "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/
 king_windup_slow_02.ogg: carica del colpo del re, impatto a 1,35 s
   "Big Character Grunts" di IENBA - https://freesound.org/s/770124/
   "Zombie gargles" di Breviceps - https://freesound.org/s/445983/
   "Airy Whooshes.wav" di Nic3_one - https://freesound.org/s/434872/
   "S09-02 metal armor helmet open & close; hinges and clanks.wav" di craigsmith - https://freesound.org/s/675817/
-  "Kargyraa Throat Chant/Singing (Lower Register Vocal Folds)" di Hjaarlmarch - https://freesound.org/s/732443/
+  "Male Inhale And Sigh" di IENBA - https://freesound.org/s/850702/

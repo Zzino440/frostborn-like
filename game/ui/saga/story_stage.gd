@@ -4,7 +4,7 @@ extends CanvasLayer
 ## (prologo, pietre di Ásta, finale col nome da scrivere) e i sussurri, una riga in basso che non ferma niente. È figlio
 ## dell'autoload Saga: resta quando la scena si ricarica. Un tocco va avanti, «Salta» o Esc chiudono tutto.
 ## Sul nero un segno inciso brucia al suo posto (StorySign), le lettere si accendono come braci (StoryWords) e ogni cartello ha la sua
-## nota di lira: in fila fanno le frasi della musica del titolo. Le pietre sono una lastra scolpita (StorySlab).
+## nota d'arpa: in fila fanno le frasi della musica del titolo. Le pietre sono una lastra scolpita (StorySlab).
 
 signal closed
 
