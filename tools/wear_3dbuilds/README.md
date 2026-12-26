@@ -4,7 +4,7 @@ Forma disegnata nell'artefatto «3D Builds» di Claude (niente crediti Tripo o M
 in locale. Qui i comandi e che cosa fa ogni script. Quando usarli, che cosa chiedere all'utente, pezzi da riusare e problemi
 noti: skill `asset-outfit` → `references/3dbuilds.md`. Fatti così, tutti in `art/wear_bases/hunter/`: la base del cacciatore, l'outfit
 di pelle (`hunter_leather`) e quello dell'esploratore (`explorer`) il 2026-12-23, quelli del signore dei lupi (`wolf`), del veterano
-(`bulwark`) e del corvo (`raven`) il 2026-12-24, quello dello jarl (`jarl`) il 2026-12-25.
+(`bulwark`) e del corvo (`raven`) il 2026-12-24, quello dello jarl (`jarl`) il 2026-12-25, il cacciatore povero (`trapper`, in gioco `hunter`) il 2026-12-26.
 
 Comandi da Bash, dalla radice del progetto; `<B>` = Blender, `<G>` = Godot console (percorsi in `CLAUDE.md`).
 
@@ -115,7 +115,7 @@ stesse toppe, solo incastrate in modo diverso nella texture, perché erano stati
 |---|---|---|---|
 | `export_body.py`, `sec.py` | misure del corpo | solo per un corpo nuovo | — |
 | `gen_hunter.py` | forma della base | copia | lo legge |
-| `gen_hunter_leather.py`, `gen_explorer.py`, `gen_wolf.py`, `gen_bulwark.py`, `gen_raven.py`, `gen_jarl.py` | forma degli outfit | — | copia del più vicino; su un'altra base, riga `G=` in testa |
+| `gen_hunter_leather.py`, `gen_explorer.py`, `gen_wolf.py`, `gen_bulwark.py`, `gen_raven.py`, `gen_jarl.py`, `gen_trapper.py` | forma degli outfit | — | copia del più vicino; su un'altra base, riga `G=` in testa |
 | `pieces.py` | sezioni, sagome, rilievi e pezzi ripetuti (borsa, fibbia, cinghia, scaglie) dei generatori | — | un pezzo che torna uguale in due outfit va qui |
 | `steel.py` | metallo scritto come mesh chiuse (solo numpy): lastre da una griglia, profili trascinati, piume con la versione da gioco, cordoni, trecce, nodi che si incrociano, borchie, bassorilievi | — | niente: lo richiama il generatore (`gen_raven.py`, `gen_jarl.py`) |
 | `carve.py` | figure a tutto tondo: forme sfumate una nell'altra (uova, tubi, denti, solchi) chiuse in una mesh sola (solo numpy) | — | niente: lo richiama chi scolpisce (`drago.py`) |
@@ -128,7 +128,7 @@ stesse toppe, solo incastrate in modo diverso nella texture, perché erano stati
 | `paint_hunter.py` | materiali (cuoio, lana, cuciture, sporco) e colore della base | copia: tinte e zone. Stesso taglio e altri colori: basta questo | ne usa i materiali |
 | `weights.py` | pesi dalla pelle e della gonna | `share` (dove destra e sinistra si passano), `skirt` | `share` nella ricetta |
 | `outfit.sh`, `outfit_low.py`, `outfit_uv.py`, `outfit_bake.py`, `outfit_weights.py`, `outfit_test.py`, `outfit_skin.py`, `outfit_export.py`, `outfit_piece.py` | i passi della sezione 3, e la cottura di prova di un pezzo | — | niente: leggono la ricetta |
-| `outfit_hunter_leather.py`, `paint_hunter_leather.py`, `outfit_explorer.py`, `paint_explorer.py`, `outfit_wolf.py`, `paint_wolf.py`, `outfit_bulwark.py`, `paint_bulwark.py`, `outfit_raven.py`, `paint_raven.py`, `outfit_jarl.py`, `paint_jarl.py` | ricetta e colore degli outfit | — | copie |
+| `outfit_hunter_leather.py`, `paint_hunter_leather.py`, `outfit_explorer.py`, `paint_explorer.py`, `outfit_wolf.py`, `paint_wolf.py`, `outfit_bulwark.py`, `paint_bulwark.py`, `outfit_raven.py`, `paint_raven.py`, `outfit_jarl.py`, `paint_jarl.py`, `outfit_trapper.py`, `paint_trapper.py` | ricetta e colore degli outfit | — | copie |
 | `pelt.py` | pelo che copre un capo intero: pettina la superficie, posa le ciocche, sceglie i ciuffi per il gioco (`cards`) | — | niente: lo richiama il generatore (`furs` in `gen_wolf.py`) |
 | `make_fur_atlas.py`, `fur_cards.py`, `fur_godot.py` | pelo: atlante (comune, o uno dell'outfit in `art/wear_bases/fur/<ID>_fur_color.png`), frange lungo i bordi e ciuffi, materiale in Godot | — | niente: linee e ciuffi in `low.json`, tinta in `<ID>_fur.tres` |
 | `to_godot.py` | candidati nel viewer (`playground/model_review/candidate_wear/`, fuori da git) | nomi e `hides` | niente |

@@ -1,0 +1,8 @@
+outfit comune del cacciatore (hunter), rifatto da capo, capo: stivali con fasce, corda e risvolto di pelo
+origine: nessun concept (scelta dell'utente); forma in 3D Builds (https://claude.ai/artifact/Xn8zHh42rGMqBCg5pXAb2t) sulle sezioni della base hunter, nessun credito
+forma: tools/wear_3dbuilds/gen_trapper.py; sculture in art/wear_bases/hunter/trapper/sculpt/
+capo: bash tools/wear_3dbuilds/outfit.sh trapper (ricetta outfit_trapper.py, colore, ORM e normal da paint_trapper.py)
+finitura: python tools/finish_wear.py <capo intero> wear_boots_hunter --v 01
+risultato: 2.604 triangoli, texture 1024; WEAR ok, CHECK ok
+capo intero, prima del taglio: art/wear_bases/hunter/trapper/wear_boots_trapper.glb
+approvato dall'utente il 2026-12-26 (forma, colore, movimento)

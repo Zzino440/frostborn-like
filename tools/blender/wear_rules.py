@@ -27,7 +27,7 @@ ARMOR_CLEAR = 0.010   # pezzi rigidi attorno a un arto (polsino, gambale): minim
 # --- Guida dei triangoli per slot (non un tetto: fino a ~20% in più se l'aspetto lo chiede, dicendolo) ---
 TRIS = {"chest": 5000, "legs": 3000, "feet": 2500, "hands": 2500, "head": 2500}
 TRIS_OVER = 0.20
-TEX_COMMON, TEX_RARE = 512, 1024   # lato delle texture del capo da gioco: comuni 512, non comuni e oltre 1024 (non comuni: scelta dell'utente, 2026-12-15, `raider`: a 512 le lamelle e la corda si impastavano)
+TEX_COMMON, TEX_RARE = 1024, 1024   # lato delle texture del capo da gioco: 1024 per tutti (comuni a 512 fino al 2026-12-26, scelta dell'utente col cacciatore rifatto: a 512 stoffa e cuciture si impastavano)
 
 # --- Aspetto ---
 METAL_MAX = 0.6       # metallo medio della ORM: oltre, il capo riflette il cielo e in gioco esce «slavato»

@@ -68,7 +68,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def fur(mat):
     """pelo dei capi: nel glb c'è solo il nome del materiale, qui atlante, ritaglio e tinta come nel gioco (wear_3dbuilds/fur_godot.py)"""
-    text = (ROOT / f"assets/items/wear/{mat.name[:-4]}/{mat.name}.tres").read_text(encoding="utf-8")
+    text = next((ROOT / "assets/items/wear").glob(f"*/{mat.name}.tres")).read_text(encoding="utf-8")      # la cartella è quella dell'outfit nel gioco, il nome quello del viewer (trapper_fur in hunter/)
     num = lambda k: [float(v) for v in re.search(k + r" = (?:Color\()?([\d., ]+)", text).group(1).split(",")]
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
@@ -83,7 +83,7 @@ def fur(mat):
     bsdf.inputs["Roughness"].default_value = num("roughness")[0]
     nt.links.new(tex.outputs["Color"], mix.inputs[6])
     nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
-    if "vertex_color_use_as_albedo = true" in text:   # ogni ciuffo ha la sua tinta (outfit del lupo)
+    if "vertex_color_use_as_albedo = true" in text and any(m.color_attributes for m in bpy.data.meshes):   # ogni ciuffo ha la sua tinta (outfit del lupo); un pelo senza tinte veniva nero
         tone, both = nt.nodes.new("ShaderNodeVertexColor"), nt.nodes.new("ShaderNodeMix")
         both.data_type, both.blend_type, both.inputs["Factor"].default_value = "RGBA", "MULTIPLY", 1.0
         nt.links.new(mix.outputs[2], both.inputs[6])

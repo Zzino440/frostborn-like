@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
-[ext_resource type="PackedScene" path="res://assets/items/wear/hunter/wear_coat_hunter_male_v02.tscn" id="3"]
-[ext_resource type="Texture2D" path="res://assets/items/wear/hunter/wear_coat_hunter_icon_v01.png" id="4"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/hunter/wear_coat_hunter_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/hunter/wear_coat_hunter_icon_v02.png" id="4"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="mend"]
 
 [sub_resource type="Resource" id="defense"]
@@ -25,7 +25,7 @@ script = ExtResource("1")
 id = &"wear_coat_hunter"
 kind = 3
 display_name = "Casacca da cacciatore"
-description = "Cuoio trapuntato col collo di lupo. È la prima cosa che ti separa dai denti."
+description = "Pelle rattoppata su lana grezza, corda in vita e alamari d'osso. È la prima cosa che ti separa dai denti."
 icon = ExtResource("4")
 power = 5
 durability = 36
@@ -34,5 +34,5 @@ mend_count = 6
 slot = 1
 armor = 1
 wear_male = ExtResource("3")
-hides = PackedStringArray("torso", "upperarm", "waist", "hips")
+hides = PackedStringArray("torso", "upperarm", "forearm", "waist", "hips")
 modifiers = Array[ExtResource("2")]([SubResource("defense"), SubResource("reduction"), SubResource("warmth")])

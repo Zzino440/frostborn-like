@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
-[ext_resource type="PackedScene" path="res://assets/items/wear/hunter/wear_boots_hunter_male_v01.tscn" id="3"]
-[ext_resource type="Texture2D" path="res://assets/items/wear/hunter/wear_boots_hunter_icon_v01.png" id="4"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/hunter/wear_boots_hunter_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/hunter/wear_boots_hunter_icon_v02.png" id="4"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="mend"]
 
 [sub_resource type="Resource" id="defense"]
@@ -30,7 +30,7 @@ script = ExtResource("1")
 id = &"wear_boots_hunter"
 kind = 3
 display_name = "Stivali da cacciatore"
-description = "Pelle morbida: si cammina leggeri."
+description = "Pelle morbida, fasce di lana e corda: si cammina leggeri."
 icon = ExtResource("4")
 power = 2
 durability = 18

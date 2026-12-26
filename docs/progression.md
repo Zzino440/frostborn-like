@@ -340,7 +340,7 @@ Ogni tanto nevica per tre uscite (`Seasons`): cambia l'aspetto delle terre, due 
 
 - La storia riscritta il 2026-12-25 (→ «La storia»): trama, testi e finale.
 - I menu aperti in zona non fermano il gioco (scelta attuale): nelle recensioni del genere è una lamentela tipica.
-- Vestiti di gradino 1: l'`hunter` ridipinto o la base nuova (`hunterbase` nel viewer). Il 2 e il 3 sono già capi nuovi.
+- Vestiti di gradino 1: fatto il 2026-12-26, `hunter` rifatto da capo (cacciatore povero).
 
 ## Da dove vengono le scelte
 

@@ -74,7 +74,7 @@ Con `AskUserQuestion`, consiglio in prima posizione col motivo, decide l'utente:
   torso.
 - **Triangoli, guida per slot**: torso 5.000, gambe 3.000, piedi 2.500, mani 2.500, testa 2.500. Di più si accetta se
   l'aspetto lo chiede (torso `huscarl` v07 9.797, tenuto dall'utente): dillo col numero, non ridurre senza ok.
-- **Texture**: comuni 512, non comuni e oltre 1024 (non comuni: scelta dell'utente 2026-12-15) (colore, ORM, normal). Un materiale per capo.
+- **Texture**: 1024 per ogni grado, comuni compresi (scelta dell'utente 2026-12-26) (colore, ORM, normal). Un materiale per capo.
 - **Correzioni di forma**: con 3D Builds nel generatore, poi di nuovo sull'artefatto (un ritocco sul capo ridotto si perde al
   giro dopo). Con Tripo dal vivo, non script alla cieca: polsini, orli, colli, punte, buchi e pesi si correggono nel
   Blender dell'utente via MCP (`execute_blender_code`, `look` a riposo e in pose piegate); solo quello che regge si

@@ -193,7 +193,7 @@ def small(name,q,LOW):
         v,g,u,c,a,p,s=KIND[x["kind"]](x,*T[x["pair"]]) if x["kind"] in ("band","mask") else KIND[x["kind"]](x); v=np.asarray(v,float); g=np.asarray(g); c=np.asarray(c,float).reshape(-1,3); p=np.full((len(g),3,2),np.nan) if p is None else p
         for m in ((1,-1) if x["pair"] else (1,)):                          # la copia a specchio usa la stessa texture; dove gli elementi sono tanti e uguali (stack) se ne dipingono pochi e si alternano
             k=(e*7+(m<0)*3)%q["stack"]*100+s+1000*(x["set"] if "uv" in x else len(x.get("shape",()))) if "stack" in q else ni+s
-            F.append((g if m>0 else g[:,::-1])+nv); A.append(a if m>0 else a[:,::-1]); P.append(p if m>0 else p[:,::-1]); I.append(k); U.append(u+nu); V.append(v*(m,1,1)); C.append(c*(m,1,1)); H+=[(x["w"] if m>0 else other(x["w"])) if x.get("w") else {}]*len(c); nv+=len(v); nu+=len(c)
+            F.append((g if m>0 else g[:,::-1])+nv); A.append(a if m>0 else a[:,::-1]); P.append(p if m>0 else p[:,::-1]); I.append(k); U.append(u+nu); V.append(v*(m,1,1)); C.append(c*(m,1,1)); H+=[(x["w"] if m>0 else other(x["w"])) if isinstance(x.get("w"),dict) else {}]*len(c); nv+=len(v); nu+=len(c)
         ni+=s.max()+1
     V,U,C=np.concatenate(V)/1000,np.concatenate(U),np.concatenate(C)/1000; F,A,P,I=(np.concatenate(x) for x in (F,A,P,I)); I=np.unique(I,return_inverse=True)[1]
     if "under" in q:                                                        # elementi in parte coperti da un altro pezzo: la parte coperta si accorcia fin sotto il suo bordo, così muovendosi non buca; via quelli che restano briciole

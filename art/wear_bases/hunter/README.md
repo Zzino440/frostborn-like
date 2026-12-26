@@ -15,12 +15,13 @@ ORM. Niente accessori: li portano gli outfit disegnati sopra (sotto).
 | `sculpt/*.stl` | la scultura, un file per pezzo, in millimetri: da qui si rifanno i capi e si copia il rilievo | circa 396.000 | | |
 | `sculpt/body.stl`, `body.json` | il corpo v10 su cui è disegnata, con giunture e linee dei capi | | | |
 
-In gioco c'è ancora l'`hunter` ridipinto; prove e limiti in `docs/character.md` → «Outfit cacciatore: base da 3D Builds».
+L'`hunter` in gioco è `trapper/` (sotto); prove e limiti in `docs/character.md` → «Outfit cacciatore: base da 3D Builds».
 
 ## Outfit sopra questa base
 
 | Cartella | Outfit | Stato | Cosa c'è |
 |---|---|---|---|
+| `trapper/` | cacciatore povero, comune: berretto di lana col bordo di pelo, casacca di pelle con alamari d'osso su tunica di lana, corda in vita, braghe con le toppe, stivali con fasce e corda, guanti col polsino allacciato; niente metallo | approvato il 2026-12-26 (forma, colore, movimento), nel gioco come `hunter` | `sculpt/`: gli STL, `low.json`, `lines.json`. Accanto, i 5 `.glb` interi |
 | `leather/` | cacciatore di pelle (`hunterleather` nel viewer): corpetto incrociato con falde e scaglie, cinturone con borse, tracolla, ginocchiere, bracciali a strati, stivali col puntale, cappuccio | approvato il 2026-12-23 (forma, colore, movimento), nel gioco come `studded` «del battitore» | `sculpt/`: 23 STL (uno per pezzo), `low.json` (scaglie, cinghie, lacci, fibbie e borse, una voce l'uno), `lines.json` (linee del taglio, in mm). Accanto, i 5 `.glb` interi e colorati |
 | `explorer/` | esploratore: cappello con paraorecchie e occhiali da neve, mantella, giacca orlata di pelo, cinturone con placche e corda, braghe a righe, stivali col risvolto, guanti a polsino alto | approvato il 2026-12-23 (forma, colore, movimento), nel gioco come `explorer` «dell'esploratore» | `sculpt/`: 51 STL, `low.json` (anche le linee dei bordi di pelo), `lines.json`. Le sculture del pelo non ci sono: si rifà a frange. Accanto, i 5 `.glb` interi; il materiale del pelo è in `../fur/` e in `assets/items/wear/explorer/explorer_fur.tres` |
 | `wolf/` | signore dei lupi: cappuccio, mantello e gambali di pelo di lupo, giacca di cuoio nero a strati su una tunica rosso scuro, spallacci, cinturone con la testa di lupo, denti e argento, guanti con bracciale trapuntato, ginocchiere a scudo | approvato il 2026-12-24 (forma, colore, movimento), nel gioco come `wolf` «del signore dei lupi», epico accanto al custode delle rune | `sculpt/`: 81 STL (il pelo c'è, una per tinta: si cuoce sul guscio), `low.json` (anche i ciuffi), `lines.json`. Accanto, i 5 `.glb` interi; atlante del pelo in `../fur/wolf_fur_color.png`, materiale in `assets/items/wear/wolf/wolf_fur.tres` |

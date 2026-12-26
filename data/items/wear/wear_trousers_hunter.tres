@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://sm1d3msdcs34" path="res://game/items/stat_modifier.gd" id="2"]
-[ext_resource type="PackedScene" path="res://assets/items/wear/hunter/wear_trousers_hunter_male_v01.tscn" id="3"]
-[ext_resource type="Texture2D" path="res://assets/items/wear/hunter/wear_trousers_hunter_icon_v01.png" id="4"]
+[ext_resource type="PackedScene" path="res://assets/items/wear/hunter/wear_trousers_hunter_male_model_v01.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/items/wear/hunter/wear_trousers_hunter_icon_v02.png" id="4"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="mend"]
 
 [sub_resource type="Resource" id="defense"]
@@ -25,7 +25,7 @@ script = ExtResource("1")
 id = &"wear_trousers_hunter"
 kind = 3
 display_name = "Braghe da cacciatore"
-description = "Tessuto spesso, cucito doppio sulle ginocchia."
+description = "Lana spessa, con due toppe di pelle sulle ginocchia."
 icon = ExtResource("4")
 power = 3
 durability = 18

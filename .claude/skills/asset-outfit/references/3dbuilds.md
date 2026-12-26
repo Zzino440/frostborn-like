@@ -295,6 +295,11 @@ Del corvo (`art/wear_bases/hunter/raven/sculpt/`). Blocco = la funzione in `gen_
 | elmo con fascia a nodi e guance, testa di corvo | `elmo` | `helmet`, `helmet_bronze`, `helmet_trim`, `extra_crest` | `cap()` |
 | bracciali e schinieri a lame, ginocchiere a punta | `bracciali`, `schinieri`, `ginocchia` | `vambraces`, `shin_guards`, `knee_guards` | `gloves()`, `boots()`, `trousers()` |
 
+Del cacciatore povero (`art/wear_bases/hunter/trapper/sculpt/`, `gen_trapper.py`, `outfit_trapper.py`, `paint_trapper.py`), per outfit senza metallo:
+berretto (`cap`, `cap_stitches`, `fur_cap`), casacca senza maniche con sprone (`jerkin`, `yoke`), alamari (`toggles`, `loops`), corda in vita (`rope`),
+borsetta (`bag`), toppe cucite (`patches`, `knees`), polsino allacciato (`gauntlets`, `glove_lace`), fasce con corda (`shaft`, `boot_ropes`); lana, corda, osso
+e pezze stanno nella classe `Poor`.
+
 Dello jarl (`art/wear_bases/hunter/jarl/sculpt/`). Blocco = la funzione in `gen_jarl.py`; ricetta in `outfit_jarl.py`; colore = in
 `paint_jarl.py`. Quasi tutti i pezzi scrivono anche la loro versione da gioco (`bassa*`, in `low.json`).
 
@@ -414,6 +419,10 @@ video invece di 0,7. La giacca supera la guida del 38%, gli stivali del 17%: det
 - **Spessori sotto i 6 mm che spariscono** togliendo il capo sotto: `cut(…, blend: 0)`.
 - **Pellicina attorno al puntale**: era sfumato con lo stivale, poi tolto; sta in un gruppo dentro un gruppo con `blend: 0`.
 - **Punti d'appoggio** (`WAIST`, `STRAP`, lacci, placchette): si misurano sul capo costruito, non sul corpo.
+- **Berretto a secchio**: il cranio è più stretto di quanto pare. A 1–2 cm dalla pelle (qui 192×232 mm al massimo), orlo più basso sulla nuca.
+- **Buco sulla spalla tra smanicato e manica**: alla stessa altezza il taglio del giro manica si mangia la spalla. Lo smanicato sale di 9 mm lì.
+- **Fessure nere** (spacchi laterali): sotto c'è la parte spenta. Senza un capo dietro, niente spacco.
+- **Capo appoggiato che non segue uno spostamento** (cuciture, lacci): `build.sh` confronta il testo del pezzo, non quello sotto. Si cancella il suo STL.
 - **Capo riaperto dopo un aggiornamento del costruttore**: dal 2026-12-23 vuole `project/manifest.txt` (lo scrive `build.sh`) e altri file
   accanto a `cli.mjs` (README, «Forma»).
 
@@ -426,7 +435,11 @@ video invece di 0,7. La giacca supera la guida del 38%, gli stivali del 17%: det
 - **Pelo marrone nell'icona e grigio in gioco**: la tinta calda del `.tres` compensa il celeste delle ombre del gioco, nel set delle icone
   no → `render_icon.py --grey-fur` per il pelo grigio.
 
+- **Bordo di pelo piatto e scuro** (berretto): ciuffi all'insù. Pettinati in giù, in tre giri uno sull'altro.
+- **Pelo nero nell'icona**: niente tinta per ciuffo nel capo. `render_icon.py` ora lo riconosce.
+
 **Riduzione e UV**
+- **Ascella scura nella picconata**: la manica non seguiva lo smanicato. `like="jerkin"` con `near` nella ricetta.
 - **Parti coperte che si scoprono muovendosi** (la maglia sotto le ascelle): la riduzione toglie ciò che a riposo non si vede. `keep`
   nella ricetta le tiene, `ends` le fa rientrare di un centimetro perché non buchino il capo sopra.
 - **Dati sugli angoli che spariscono** al secondo giro di `outfit_uv.py`: in Blender un attributo `FLOAT2` sugli angoli è una mappa
@@ -466,6 +479,8 @@ video invece di 0,7. La giacca supera la guida del 38%, gli stivali del 17%: det
 - **Capo fuori dalle linee del gioco di qualche mm** (inizio dei guanti, fondo delle braghe): `ends` nella ricetta, 7 mm bastano.
 
 **Colore**
+- **La gente non prende la tinta** (`tints` in `folk_*.tscn`): vale solo per materiali che cominciano per `wear` → `MAT="wear_<nome>"` nella ricetta.
+- **Osso che pare metallo**: ruvidità almeno .86.
 - **Dentini lungo i solchi**: spigoli e cavità venivano dalla scultura, che ha triangoli grossi. Si ammorbidiscono (`Worn.soft`,
   circa 3 mm); vicino al bordo di una pezza li disegna la sua linea (`panel`), non la scultura.
 - **Chiazze e puntini scuri** su spalle e solchi: la fodera scura era scelta con la normale coi rilievi. Dentro e fuori si leggono da

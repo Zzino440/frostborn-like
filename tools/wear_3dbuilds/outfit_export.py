@@ -18,6 +18,6 @@ if any("Color" in m.color_attributes for m in FU):               # le frange sen
         if "Color" not in m.color_attributes: m.color_attributes.new("Color","FLOAT_COLOR","POINT").data.foreach_set("color",[1.]*4*len(m.vertices))
 fur=named(O.ID+"_fur") if hasattr(O,"FUR") else None      # solo il nome: in Godot il materiale vero è <ID>_fur.tres, uno per tutti i capi (to_godot.py)
 for item,x in O.ITEMS.items():
-    painted=os.path.exists(os.path.join(WORK,"tex",item+"_color.jpg")); one=Ex.mat(WORK,item,O.ID) if painted else None
+    painted=os.path.exists(os.path.join(WORK,"tex",item+"_color.jpg")); one=Ex.mat(WORK,item,getattr(O,"MAT",O.ID)) if painted else None
     Ex.write(arm,[bpy.data.objects[n+"_low"] for n in (*x["pieces"],*x.get("fur",()))],[one or flat(n) for n in x["pieces"]]+[fur]*len(x.get("fur",())),"wear_%s_%s"%(item,O.ID),OUT)
 json.dump({k:dict(slot=x["slot"],hides=x["hides"],name=x["name"],fur=bool(x.get("fur"))) for k,x in O.ITEMS.items()},open(os.path.join(OUT,"cut","items.json"),"w"))
