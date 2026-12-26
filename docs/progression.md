@@ -212,7 +212,7 @@ Tre passi per famiglia, a 3, 5 e 8 rune (`data/ways/`, `Progress.has_step`). Mes
 
 - **La classe è l'arma che hai in mano.** Nessuna schermata di scelta: la prima arma che ti fabbrichi dice da dove cominci (lancia = Guerriero, arco = Cacciatore). L'altra si apre abbattendo il primo re. Finché l'arco non c'è, tutti sono Guerrieri, e chi ha già una partita lo diventa senza perdere niente.
 - **Si cambia cambiando arma**, anche fuori casa. Le ricariche delle mosse sono in comune: cambiare arma non dà mosse in più.
-- **Ogni classe ha due mosse**, attive solo con le sue armi. Guerriero (lancia, spada, ascia): Giro e Balzo.
+- **Ogni classe ha due mosse**, attive solo con le sue armi. Guerriero (lancia, spada, ascia): Giro e Balzo. Cacciatore (arco): Ventaglio e Balzo indietro, sugli stessi pulsanti (2026-12-26).
 - **Una mossa alla volta**, ognuna con una riga che la spiega: la schivata c'è subito, il Balzo dopo la prima uscita, il Giro dopo la seconda, in tempo per i primi nemici in gruppo (dalla terza visita alla stessa terra). Vale anche se l'uscita finisce male.
 - La classe non dà numeri suoi (niente «+10% di danno del Guerriero»). Come cresce si decide dopo aver giocato il Guerriero.
 

@@ -4,7 +4,7 @@ extends Resource
 ## (ActionData: clip, danno, ventaglio, giro o salto); qui sta quello che serve a pulsante e ricarica. Con che armi si fa lo
 ## dicono loro (`ActionData.moves`).
 
-@export var id := &""
+@export var id := &""                  ## il pulsante: due mosse con lo stesso id sono la stessa con armi diverse (WeaponMoves.now)
 @export var title := ""
 @export_multiline var text := ""       ## una riga: cosa fa
 @export var icon: Texture2D

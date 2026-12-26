@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponMoveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/weapon_move_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/ui_move_volley_base_icon_v01.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/runes/rune_tiwaz.svg" id="3"]
+[ext_resource type="Resource" path="res://data/actions/action_move_volley.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"move_spin"
+title = "Ventaglio"
+text = "Tiri tre frecce insieme, a tre nemici diversi"
+icon = ExtResource("2")
+rune = ExtResource("3")
+action = ExtResource("4")
+recharge = 10.0
+outings = 2

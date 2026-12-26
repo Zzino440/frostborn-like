@@ -15,6 +15,9 @@ const REACH_STRING := 0.13             ## metri fra dita e corda a riposo a cui 
 const LATEST := 0.3                    ## secondi prima del tiro in cui le dita sono comunque sulla corda
 const REST := Vector3(0.0, 0.045, 0.02)   ## dove l'asta appoggia, sopra il pugno
 const SNAP := 0.07                     ## secondi in cui la corda torna a posto
+const FAN := deg_to_rad(16.0)          ## fra una freccia e l'altra del Ventaglio, se vanno dritte…
+const SEEKS := deg_to_rad(24.0)        ## …e di quanto ognuna può scostarsi per prendere qualcuno
+const FAN_NOCK := deg_to_rad(9.0)      ## lo stesso, mentre sono incoccate: di più uscirebbero dal pugno
 
 var data: BowData
 
@@ -23,7 +26,9 @@ var _shape: MeshInstance3D             ## il modello con la chiave `draw` (0 = a
 var _nock := 0.0                       ## x della corda a riposo e tesa
 var _nock_full := 0.0
 var _arrow: Node3D
+var _others: Array[Node3D] = []        ## le altre del Ventaglio, incoccate ai due lati
 var _left := 0.0                       ## secondi al tiro mentre si tende (0 = non si sta tendendo)
+var _nocked := 1                       ## quante frecce sulla corda
 var _on_string := false
 var _pull := 0.0
 var _aside := 1.0
@@ -43,6 +48,9 @@ static func make(item: ItemData, skeleton: Skeleton3D) -> Bow:
 	bow._arrow = bow.data.arrow.instantiate()
 	bow._arrow.hide()
 	bow.add_child(bow._arrow)
+	for i in 2:
+		bow._others.append(bow._arrow.duplicate())
+		bow.add_child(bow._others[i])
 	return bow
 
 
@@ -52,9 +60,10 @@ func _ready() -> void:
 	_skeleton.skeleton_updated.connect(_follow_hand)   # a posa fatta: in _process le dita sarebbero quelle di prima
 
 
-## Il gesto è partito: fra `seconds` la freccia parte.
-func draw(seconds: float) -> void:
+## Il gesto è partito: fra `seconds` la freccia parte (o le `arrows` del Ventaglio).
+func draw(seconds: float, arrows := 1) -> void:
 	_left = seconds
+	_nocked = arrows
 	_on_string = false
 	_voice = AudioStreamPlayer3D.new()
 	_voice.stream = DRAW_SOUND
@@ -70,7 +79,7 @@ func draw(seconds: float) -> void:
 func let_down() -> void:
 	_left = 0.0
 	_on_string = false
-	_arrow.hide()
+	_hide_arrows()
 	if is_instance_valid(_voice):
 		_voice.queue_free()
 
@@ -79,7 +88,7 @@ func let_down() -> void:
 func loose(shooter: CollisionObject3D, at: Vector3, prey: Node3D, hit: Callable) -> Node3D:
 	_left = 0.0
 	_on_string = false
-	_arrow.hide()
+	_hide_arrows()
 	_pull = minf(_pull, 1.0)
 	create_tween().tween_property(self, ^"_pull", 0.0, SNAP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if prey:                           # la freccia mira a un metro da `at`: un lupo è più basso, un orso no
@@ -90,6 +99,29 @@ func loose(shooter: CollisionObject3D, at: Vector3, prey: Node3D, hit: Callable)
 	arrow.steer = data.steer
 	arrow.spare(get_tree().get_nodes_in_group(Targeting.STRANGERS).filter(func(one: Node) -> bool: return one != prey))
 	return arrow
+
+
+## Dove vanno `arrows` frecce tirate insieme verso `ahead`: la prima a `prey`, le altre aperte ai lati, ognuna al nemico più vicino
+## alla sua direzione entro `reach` (null = nessuno, va dritta). Una voce a freccia: [chi, punto a terra].
+static func fan(shooter: CollisionObject3D, ahead: Vector3, prey: Node3D, arrows: int, reach: float) -> Array:
+	var from := shooter.global_position
+	if prey:
+		ahead = ((prey.global_position - from) * Vector3(1, 0, 1)).normalized()
+	var out := [[prey, prey.global_position if prey else from + ahead * reach]]
+	var taken: Array[Node3D] = [prey]
+	for i in range(1, arrows):
+		var way := ahead.rotated(Vector3.UP, FAN * ceilf(i / 2.0) * (1.0 if i % 2 else -1.0))
+		var best: Node3D
+		var off := SEEKS
+		for foe in Melee.around(shooter, reach):
+			var body := foe.get_parent() as Node3D
+			var angle := way.angle_to((body.global_position - from) * Vector3(1, 0, 1))
+			if angle < off and body not in taken and clear(shooter, body):
+				best = body
+				off = angle
+		taken.append(best)
+		out.append([best, best.global_position if best else from + way * reach])
+	return out
 
 
 ## Fra l'arco di `shooter` e `target` non c'è niente che fermi la freccia: alberi, massi, muri, terreno. Altri nemici non contano.
@@ -141,6 +173,14 @@ func _follow_hand() -> void:
 		nock = Vector3(lerpf(_nock, _nock_full, _pull), 0.0, 0.0)
 	_arrow.visible = true
 	_arrow.transform = Transform3D(Basis.looking_at(REST - nock, Vector3.UP), nock)
+	for i in _nocked - 1:
+		_others[i].visible = true
+		_others[i].transform = _arrow.transform.rotated_local(Vector3.RIGHT, FAN_NOCK * (1.0 - 2.0 * i))
+
+
+func _hide_arrows() -> void:
+	for arrow: Node3D in [_arrow] + _others:
+		arrow.hide()
 
 
 func _show_pull(amount: float) -> void:

@@ -1,6 +1,7 @@
 class_name WeaponMoves
 extends Node
-## Le mosse del Guerriero (docs/combat.md → «Giro e Balzo»): quali si sanno, se l'arma in mano le fa, quanto manca a ognuna. Il
+## Le mosse delle armi (docs/combat.md → «Giro e Balzo»): quali si sanno, se l'arma in mano le fa, quanto manca a ognuna. Con
+## l'arco gli stessi due pulsanti fanno altro: è la mossa con lo stesso `id` fra quelle dell'arma (`now`), e la ricarica è una. Il
 ## colpo lo dà il Player (`use_move`), come quelli della catena. Figlio del Player. La ricarica è della mossa, non dell'arma:
 ## cambiandola in mano non torna.
 
@@ -37,9 +38,18 @@ func known(move: WeaponMoveData) -> bool:
 	return Seasons.days >= move.outings
 
 
+## Quello che `move` è con l'arma in mano (null = non la fa).
+func now(move: WeaponMoveData) -> WeaponMoveData:
+	if _player.can_attack():
+		for one: WeaponMoveData in _player.held.action.moves:
+			if one.id == move.id:
+				return one
+	return null
+
+
 ## L'arma in mano la fa.
 func fits(move: WeaponMoveData) -> bool:
-	return _player.can_attack() and move in _player.held.action.moves
+	return now(move) != null
 
 
 ## Secondi che mancano perché torni (0 = pronta).
@@ -74,5 +84,6 @@ func refill() -> void:
 func _learn() -> void:
 	for move in ALL:
 		if known(move) and Progress.first("move:%s" % move.id):
-			GameEvents.announced_with.emit("Nuova mossa · %s" % move.title, move.text, [move.icon])
+			var mine := now(move) if fits(move) else move
+			GameEvents.announced_with.emit("Nuova mossa · %s" % mine.title, mine.text, [mine.icon])
 	changed.emit()

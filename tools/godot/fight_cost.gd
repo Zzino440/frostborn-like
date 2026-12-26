@@ -3,7 +3,8 @@ extends SceneTree
 ## vita persa in % di quella intera, senza mai curarsi. Tre mani: chi tiene premuto Attacco e basta; una mano normale, che schiva metà
 ## dei colpi diretti a lui (riflessi 0,42 ± 0,09 s dal lampo) e usa Giro e Balzo; una brava, che ne schiva nove su dieci.
 ##   timeout 590 godot --headless --fixed-fps 60 --path . --script tools/godot/fight_cost.gd -- [verdi|arancioni|rosse] [--runs=5]
-##       [--group=raider,archer] [--gear=studded,bulwark,raven] [--trace]
+##       [--group=raider,archer] [--gear=studded,bulwark,raven] [--weapon=weapon_bow_horn] [--trace]
+## `--weapon`: quest'arma in tutte le terre.
 ## `--gear`: l'abito di ogni terra (verdi, arancioni, rosse) al posto di quello del cacciatore.
 ## `--group`: solo quel gruppetto (nomi delle scene in game/world/enemies/). `--trace`: cosa fa ogni nemico, istante per istante.
 ## Uno scontro cambia molto col caso: sotto i 5 semi le cifre ballano di un terzo. Giro intero con 5: circa 6 minuti.
@@ -34,6 +35,7 @@ var _runs := 5
 var _trace := false
 var _only := []
 var _gear := []
+var _weapon := ""                      ## al posto di quella della terra
 var _now := 0.0
 var _taken := 0.0
 var _hits := 0
@@ -57,6 +59,8 @@ func _run() -> void:
 			_only = Array(arg.get_slice("=", 1).split(","))
 		elif arg.begins_with("--gear="):
 			_gear = Array(arg.get_slice("=", 1).split(","))
+		elif arg.begins_with("--weapon="):
+			_weapon = arg.get_slice("=", 1)
 		elif arg == "--trace":
 			_trace = true
 		else:
@@ -131,7 +135,7 @@ func _dress(tier: Dictionary) -> void:
 		_player.wear_item(load("res://data/items/wear/wear_%s_%s.tres" % [slot, _gear[TIERS.find(tier)] if _gear else tier.gear]))
 	while _player.model.is_striking():      # a colpo in corso l'arma non si cambia
 		await physics_frame
-	_player.hold_item(load("res://data/items/weapons/%s.tres" % tier.weapon))
+	_player.hold_item(load("res://data/items/weapons/%s.tres" % (_weapon if _weapon else tier.weapon)))
 	for i in 20:
 		await physics_frame
 	_player.update_max_health()
@@ -238,7 +242,8 @@ func _use_moves(foes: Array[Node3D]) -> void:
 			continue
 		if not _thumb.has(move.id):
 			_thumb[move.id] = _now + _rng.randf_range(0.2, 2.5)
-		var useful: bool = _far(target) > 2.5 or target.state == 2 if move.action.leap > 0.0 else _far(target) < 2.3
+		var action: Resource = _player.moves.now(move).action
+		var useful: bool = _far(target) > 2.5 or target.state == 2 if action.leap > 0.0 else (action.arrows > 1 or _far(target) < 2.3)
 		if _now >= _thumb[move.id] and useful:
 			_player.use_move(move)
 			return

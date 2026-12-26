@@ -14,9 +14,8 @@ var _player: Node
 
 func _ready() -> void:
 	button.set_anchors_preset(Control.PRESET_FULL_RECT)
-	button.tooltip_text = "%s [%s]" % [move.title, OS.get_keycode_string(key)]
+	_show(move)
 	add_child(button)
-	button.show_icon(move.icon)
 	button.chimes = false                  # il suono è degli urli: qui tornerebbe ogni pochi secondi
 	button.pressed.connect(func() -> void: _player.use_move(move))
 	var look := Timer.new()
@@ -42,7 +41,15 @@ func _refresh() -> void:
 
 func _look() -> void:
 	if _player and is_visible_in_tree():
+		if _player.moves.fits(move):
+			_show(_player.moves.now(move))
 		button.dimmed = not _player.moves.fits(move) or not is_instance_valid(_player.enemy_target)
+
+
+## La mossa com'è con l'arma in mano.
+func _show(now: WeaponMoveData) -> void:
+	button.tooltip_text = "%s [%s]" % [now.title, OS.get_keycode_string(key)]
+	button.show_icon(now.icon)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

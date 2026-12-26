@@ -1233,7 +1233,8 @@ func _use_moves(enemy: Node3D) -> void:
 			continue
 		if not _thumb.has(move.id):
 			_thumb[move.id] = _clock + _rng.randf_range(0.2, 2.5)
-		var useful: bool = far > 2.5 or enemy.get("state") == ENEMY_ATTACK if move.action.leap > 0.0 else far < 2.3
+		var action: Resource = _player.moves.now(move).action
+		var useful: bool = far > 2.5 or enemy.get("state") == ENEMY_ATTACK if action.leap > 0.0 else (action.arrows > 1 or far < 2.3)
 		if _clock >= _thumb[move.id] and useful:
 			_player.use_move(move)
 			return

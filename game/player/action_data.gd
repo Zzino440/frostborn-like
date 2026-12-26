@@ -43,9 +43,11 @@ extends Resource
 ## Le mosse che si fanno con l'arma di questo gesto (docs/combat.md → «Giro e Balzo»): possono entrare a colpo in corso.
 @export var moves: Array[WeaponMoveData] = []
 @export var whirl := 0.0               ## giro: secondi della clip, da `impact_time`, in cui la lama fa il giro in senso orario; prende ognuno quando gli passa davanti
-@export var leap := 0.0                ## salto: metri che può fare verso il bersaglio, al posto del passo dell'arma
+@export var leap := 0.0                ## salto: metri che può fare verso il bersaglio, al posto del passo dell'arma; negativo = via da lui
+@export var airborne := Vector2.ZERO   ## salto via: secondi della clip in cui i piedi sono staccati da terra
 @export var stun := 0.0                ## secondi in cui il bersaglio resta stordito
 @export var crowd := 1.0               ## quanto fa a chi non è il bersaglio
+@export var arrows := 1                ## arco: quante frecce insieme, a ventaglio (Bow.fan)
 
 
 ## Secondi veri fra due punti della clip.

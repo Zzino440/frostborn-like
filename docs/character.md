@@ -287,7 +287,7 @@ L'affondo a una mano di prima («fa veramente molto brutto») non è più colleg
 
 ### Arco
 
-(2026-12-26, posa di Claude, da provare con F5.) `tools/godot/bake_bow.gd` (`bake_all.gd -- arco`) cuoce due clip: il **tiro** da `BowShot01` dei pacchetti (Load dalla corda alla tensione piena, 0,22 s di mira, Release) e il **braccio sinistro che porta l'arco** (`BodyProfile.carry_bow`): pugno accanto al fianco, punta alta in avanti, uguale da fermo, camminando e correndo. L'arco sta sull'osso `B-handProp.L`, la faretra su `Chest`. Mentre lo si porta gira di 28° nel pugno (`Bow.ASIDE`), così la corda passa accanto all'avambraccio. La corda segue le dita vere, quindi un'altra clip di tiro funziona senza ritocchi. Con un attrezzo in mano la faretra resta.
+(2026-12-26, posa di Claude, da provare con F5.) `tools/godot/bake_bow.gd` (`bake_all.gd -- arco`) cuoce tre clip: il **tiro** da `BowShot01` dei pacchetti (Load dalla corda alla tensione piena, 0,22 s di mira, Release) e il **braccio sinistro che porta l'arco** (`BodyProfile.carry_bow`): pugno accanto al fianco, punta alta in avanti, uguale da fermo, camminando e correndo. L'arco sta sull'osso `B-handProp.L`, la faretra su `Chest`. Mentre lo si porta gira di 28° nel pugno (`Bow.ASIDE`), così la corda passa accanto all'avambraccio. La corda segue le dita vere, quindi un'altra clip di tiro funziona senza ritocchi. Con un attrezzo in mano la faretra resta. Il **balzo indietro** (`strike_bow_leap_back.tres`) è lo stesso tiro sulle gambe di `Jump01` del pacchetto Archer: il bacino resta di fianco, la sua altezza si ricava dai piedi, che toccano terra a 0,48 s, prima che la freccia parta (0,68 s). Quello che si sposta lo muove il Player (`ActionData.airborne`).
 
 ### Armi a due mani davanti al corpo
 

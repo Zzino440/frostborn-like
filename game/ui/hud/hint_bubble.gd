@@ -171,7 +171,7 @@ func _show_hint(id: StringName) -> void:
 		_fade.tween_property(self, ^"modulate:a", 0.0, 0.2)
 		_fade.tween_callback(hide)
 		return
-	_text.text = HINTS[id]
+	_text.text = _player.moves.now(_controls[id].move).text if id in [&"leap", &"spin"] and _player.held.bow else HINTS[id]
 	show()
 	reset_size()
 	var target := _rect_of(id)

@@ -87,7 +87,7 @@ Tempi misurati a 60 fotogrammi; «un colpo ogni» è la media della catena, senz
 | Torna in | 14 s | 10 s |
 
 - **Una mossa è un colpo dell'arma con i suoi dati** (`WeaponMoveData` in `data/moves/`: nome, icona, runa, ricarica, dopo quante uscite; il gesto è un `ActionData` come quelli della catena). Passa dalla stessa strada di un attacco: portata, passo, scia, rune, usura, e nella catena entra ed esce senza scatti. Scartato: un sistema di abilità a parte, con stati suoi; avrebbe voluto dire rifare quello che un colpo fa già e avere due modi di interrompersi.
-- **Quali armi**: `ActionData.moves` sul gesto dell'arma. Con le altre il pulsante è spento e, toccato, dice quale serve.
+- **Quali armi**: `ActionData.moves` sul gesto dell'arma. Con l'arco gli stessi pulsanti danno Ventaglio e Balzo indietro («L'arco»). Senza un'arma il pulsante è spento e, toccato, lo dice.
 - **Quando parte**: chiesta a metà di un colpo, subito se il colpo è lontano dall'impatto, se no appena ha colpito. Senza nemici a tiro non parte e non si spende. A vuoto non si ricarica. Il terzo colpo della catena resta il terzo: le mosse non contano.
 - **Il Balzo**: se il bersaglio è più lontano gli va prima incontro. In volo non si schiva; una schivata chiesta in volo parte appena a terra. Il salto finisce sul nemico verso cui è partito, anche toccandone un altro; se quello cade prima si scende lì dove si è, e la mossa non si consuma. **I re** restano fermi metà tempo e mai mentre annunciano un colpo: non si interrompe il loro cerchio a terra. Preso appena ha colpito, un re resta scoperto 0,7 s in più. Gli altri, fermati in quel momento (Balzo, ascia pesante, Boato), tengono la pausa che avevano: fermarli non li fa riattaccare prima.
 - **Il Giro** prende quasi tutto un branco che attacca: 2,9 su 3 draugr, 3,7 su 4 predoni, uguale con le tre armi (`_whirl`: un fermo immagine breve a testa).
@@ -234,7 +234,19 @@ Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo.
 - **Un arco nuovo**: modello con `Nock`, `NockFull` e chiave `draw`, un `.tres` con `bow`, ricetta. Niente codice.
 - **Tiro**: 1,18 s fra una freccia e l'altra, la prima dopo 0,84 s; schivando a corda tesa non parte. Portata 7,5 m: di più, di lato, uno schermo 16:9 non inquadra il bersaglio. Alberi, massi e muri la fermano: se il bersaglio è coperto il PG si avvicina finché lo vede (`Bow.clear`); gli altri nemici sulla linea la prendono loro.
 - **Mira da sola**: parte un po' avanti a chi si muove e in volo lo segue poco (`steer`).
-- **Non ancora**: mosse (Giro e Balzo restano spenti), catena, un'impresa sua, viandanti con l'arco (oggi non ne hanno).
+- **Due mosse** (2026-12-26, approvate dall'utente come idea; numeri di Claude, da provare con F5 e misurare sul telefono), sugli stessi pulsanti di Giro e Balzo, che cambiano icona con l'arma in mano. Stesse ricariche, in comune: passare all'arco non ne dà in più. Si imparano dopo le stesse uscite.
+
+| | Balzo indietro (F) | Ventaglio (R) |
+|---|---|---|
+| Cosa fa | salta via dal bersaglio, 4,5 m, e tira appena atterra | tre frecce insieme, a tre nemici diversi |
+| Danno dell'arma | ×1,5 | ×1,4 al bersaglio, ×0,84 agli altri due |
+| In più | stordisce 1 s; in volo non si schiva | ogni freccia laterale cerca chi le sta più vicino (24°), se no va dritta |
+| Torna in | 14 s | 10 s |
+
+  - Il Balzo indietro salta di lato se dietro c'è un muro, e meno se il bersaglio è già lontano (minimo 2,5 m): atterrando resta a tiro. Se il bersaglio cade in volo il salto si finisce e la mossa non si consuma.
+  - Del Ventaglio ognuno prende una freccia sola: addosso a uno solo non vale il triplo. Le tre contano come un colpo (`Player._loose`), l'arco si consuma a freccia a segno.
+  - Una mossa per un'altra arma: un `.tres` in `data/moves/` con lo **stesso `id`** del pulsante, messo in `ActionData.moves` del gesto dell'arma (`WeaponMoves.now`). Per l'arco i campi sono `arrows`, `leap` negativo e `airborne`.
+- **Non ancora**: freccia caricata tenendo premuto (cambierebbe l'attacco normale), un'impresa sua, viandanti con l'arco (oggi non ne hanno).
 - Prova: `run_tests.sh bow` → `BOW ok`.
 
 ## I colpi dei nemici

@@ -1,7 +1,7 @@
 extends SceneTree
 ## L'arco del PG (docs/combat.md → «L'arco»): si impugna nella sinistra con la faretra addosso, la freccia prende da lontano, un
 ## tronco in mezzo la ferma e il PG cerca la visuale, una schivata annulla il tiro, un colpo a segno consuma l'arco, con un
-## attrezzo in mano la faretra resta e con la lancia sparisce.
+## attrezzo in mano la faretra resta e con la lancia sparisce. Le due mosse: Ventaglio e Balzo indietro.
 ## timeout 120 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_bow.gd
 ## Deve dare `BOW ok`.
 
@@ -45,6 +45,8 @@ func _run() -> void:
 		await _shots(id)
 	await _tree_between()
 	await _dodged()
+	await _volley()
+	await _leap_back()
 	await _tools()
 	print("BOW ok" if _fails == 0 else "BOW: %d NO" % _fails)
 	quit(_fails)
@@ -126,6 +128,106 @@ func _dodged() -> void:
 	await _frames(100)
 	_check(_hits == 0, "schivando a corda tesa la freccia non parte")
 	wolf.free()
+
+
+## Tre frecce a tre nemici, una a testa; con uno solo le altre due vanno a vuoto. Il pulsante è quello del Giro, con la sua ricarica.
+func _volley() -> void:
+	var wolf := await _wolf(BOWS[0], 6.0)
+	root.get_node("Seasons").days = 2
+	_player.moves.refill()
+	var spin: Control = _main.get_node("Hud").get_node(^"%SpinButton")
+	var move: WeaponMoveData = _player.moves.now(spin.move)
+	_check(move != spin.move and spin.button.tooltip_text.begins_with("Ventaglio"), "sul pulsante del Giro c'è il Ventaglio (%s)" % spin.button.tooltip_text)
+	var others: Array[Node3D] = [_more(Vector3(5.0, 0, -2.0)), _more(Vector3(5.0, 0, 2.2)), _more(Vector3(4.0, 0, 4.5))]
+	var took := {}
+	for foe: Node3D in others + [wolf]:
+		foe.health.damaged.connect(func(amount: float, _f: Vector3) -> void: took.get_or_add(foe, []).append(snappedf(amount / _player.held.attack.damage, 0.01)))
+	await _frames(20)
+	_player.set_enemy_target(wolf.health, true)
+	_player.use_move(spin.move)
+	await _frames(35)
+	_check(_player.model.held_model()._others[0].visible, "tre frecce sulla corda")
+	await _frames(85)
+	_check(str(took.get(wolf)) == "[1.4]" and str(took.get(others[0])) == "[0.84]" and str(took.get(others[1])) == "[0.84]" and not took.has(others[2]), "una a testa ai tre più vicini alla mira (%s)" % [took.values()])
+	_check(_player.moves.left(spin.move) > 8.0, "la ricarica è quella del Giro (%.1f s)" % _player.moves.left(spin.move))
+	for foe in others:
+		foe.free()
+	took.clear()
+	await _until_free()
+	_player.moves.refill()
+	_player.global_position = _ground(wolf.global_position + Vector3.LEFT * 1.6)
+	await _frames(5)
+	_player.use_move(spin.move)
+	await _frames(120)
+	_check(str(took.get(wolf)) == "[1.4]", "uno solo, addosso: una freccia sola lo prende (%s)" % [took.values()])
+	await _until_free()
+	wolf.free()
+
+
+## Dal lupo addosso salta via e tira atterrando; con un muro dietro salta di lato; se il lupo cade a mezz'aria finisce il salto.
+func _leap_back() -> void:
+	var leap: Control = _main.get_node("Hud").get_node(^"%LeapButton")
+	var wolf := await _wolf(BOWS[0], 1.6)
+	_player.moves.refill()
+	_check(leap.button.tooltip_text.begins_with("Balzo indietro"), "sul pulsante del Balzo c'è il Balzo indietro")
+	var from := _player.global_position
+	_hits = 0
+	_player.set_enemy_target(wolf.health, true)
+	_player.use_move(leap.move)
+	await _frames(22)
+	_player.dodge()
+	_check(_player._dodge_left <= 0.0, "in volo non si schiva")
+	await _frames(9)
+	var landed := _player.global_position
+	_check(landed.distance_to(from) > 4.0 and _hits == 0, "salta via di %.1f m, prima di tirare" % landed.distance_to(from))
+	await _frames(35)
+	_check(_hits == 1 and is_equal_approx(snappedf(_hurt / _player.held.attack.damage, 0.01), 1.5) and wolf._held > 0.5, "poi la freccia: danno %.0f, stordito %.1f s" % [_hurt, wolf._held])
+	_check(_player.moves.left(leap.move) > 12.0, "la ricarica è quella del Balzo")
+	await _until_free()
+	await _frames(70)
+	wolf.free()
+	wolf = await _wolf(BOWS[0], 1.6)
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3(0.4, 3.0, 2.4)
+	wall.add_child(shape)
+	_main.map.add_child(wall)
+	wall.global_position = _player.global_position + Vector3(-1.4, 1.0, 0)
+	_player.moves.refill()
+	await _frames(3)
+	from = _player.global_position
+	_player.set_enemy_target(wolf.health, true)
+	_player.use_move(leap.move)
+	await _frames(31)
+	_check(_player.global_position.distance_to(from) > 3.0, "con un muro dietro salta di lato: %.1f m" % _player.global_position.distance_to(from))
+	await _until_free()
+	await _frames(30)
+	wall.free()
+	wolf.free()
+	wolf = await _wolf(BOWS[0], 1.6)
+	_player.moves.refill()
+	_player.set_enemy_target(wolf.health, true)
+	_player.use_move(leap.move)
+	await _frames(12)
+	from = _player.global_position
+	wolf.health.damage(1.0e7, Vector3.ZERO)
+	await _frames(60)
+	_check(_player.global_position.distance_to(from) > 3.0 and _player.moves.left(leap.move) == 0.0, "caduto lui in volo: finisce il salto e la mossa non si consuma")
+	await _until_free()
+	wolf.free()
+
+
+## Un altro lupo fermo, a `offset` dal posto del PG.
+func _more(offset: Vector3) -> Node3D:
+	var wolf: Node3D = load("res://game/world/enemies/wolf.tscn").instantiate()
+	_main.map.add_child(wolf)
+	wolf.set_physics_process(false)
+	wolf.global_position = _ground(PLACE + offset)
+	wolf.home = wolf.global_position
+	wolf.health.max_health = 1.0e6
+	wolf.health.health = 1.0e6
+	return wolf
 
 
 func _tools() -> void:

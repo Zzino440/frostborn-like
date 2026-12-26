@@ -78,6 +78,13 @@ static func shoot(scene: PackedScene, shooter: CollisionObject3D, at: Vector3, a
 	return p
 
 
+## La freccia di una mossa: scia d'oro.
+func gild() -> void:
+	var gold := WeaponTrail.tail(TAIL, TAIL_WIDTH * 1.8, WeaponTrail.GOLD)
+	_tail.mesh = gold.mesh
+	gold.free()
+
+
 ## Questi corpi li passa senza toccarli.
 func spare(bodies: Array) -> void:
 	for body: CollisionObject3D in bodies:

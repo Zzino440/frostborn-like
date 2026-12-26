@@ -48,6 +48,7 @@ const SAME_WAY := 0.7                  ## joystick ancora com'era al tocco (cose
 const SIGHT := 10.0                    ## toccando Attacco senza nessuno a tiro si cerca fin qui, solo chi si vede
 const LANDS_SOON := 0.12              ## secondi all'impatto sotto i quali una mossa lascia arrivare il colpo in corso invece di tagliarlo
 const SETTLE := 0.08                   ## secondi dopo l'impatto prima che una mossa prenda il posto della posa
+const HOP_LEAST := 2.5                 ## metri: il Balzo indietro più corto, da chi è già lontano
 const WHIRL_LEAD := 0.7                ## radianti: quanto prima di dove guarda comincia il giro della lama (_whirl)
 const WHIRL_STOP := 0.03               ## secondi di fermo immagine per ognuno che il Giro prende
 const GLANCE := Vector2(0.1, 0.55)     ## quota di joystick lungo il muro: sotto la prima è dritto contro e si ferma, sopra la seconda tiene il passo pieno (_along)
@@ -229,6 +230,7 @@ var _trail := WeaponTrail.new()
 var _whoosh: AudioStreamPlayer3D       ## fruscio del colpo in corso: tace se il colpo si annulla
 var _gesture: ActionData               ## gesto di `play_action` in corso (o l'ultimo)
 var _blow: ActionData                  ## colpo della catena in corso (o l'ultimo)
+var _hop_way := Vector3.ZERO           ## m/s del Balzo indietro
 var _leapt_at: Health                  ## su chi si è saltati (Balzo): fino a terra resta lui, anche se intanto se ne aggancia un altro
 
 
@@ -656,15 +658,17 @@ func attack() -> void:
 	_replace_broken()
 
 
-## Una mossa dell'arma in mano (Giro, Balzo): un colpo come gli altri, al posto del prossimo della catena e con la stessa regola
+## Una mossa dell'arma in mano (Giro, Balzo; con l'arco Ventaglio e Balzo indietro): un colpo come gli altri, al posto del prossimo della catena e con la stessa regola
 ## (si va dal bersaglio, poi si colpisce). A colpo in corso gli prende il posto: subito, o appena arrivato se manca poco
 ## all'impatto. Un attrezzo si lascia; una schivata, un urlo, un boccone e l'altra mossa si finiscono.
 func use_move(move: WeaponMoveData) -> void:
 	var fighting := _busy and _swing == _fight
+	if moves.fits(move):
+		move = moves.now(move)
 	if dead or frozen or moves.left(move) > 0.0 or (fighting and _move == move):
 		return
 	if not moves.fits(move):
-		GameEvents.notice.emit(move.icon, move.title, "Serve una spada, un'ascia o una lancia")
+		GameEvents.notice.emit(move.icon, move.title, "Serve un'arma in mano")
 		return
 	_press()
 	_asked = move
@@ -699,9 +703,9 @@ func _press() -> void:
 	_press_stick = _stick_dir().normalized() if is_inside_tree() else Vector3.ZERO
 
 
-## A mezz'aria nel Balzo: niente lo interrompe finché non atterra.
+## A mezz'aria nel Balzo, avanti o indietro: niente lo interrompe finché non atterra.
 func _leaping() -> bool:
-	return _aim != null and _blow.leap > 0.0
+	return _aim != null and _blow.leap != 0.0
 
 
 ## Parte un colpo dell'arma (`_blow`) dal secondo `from` della clip: mira, scia e fruscio. Il fruscio culmina appena prima
@@ -718,10 +722,12 @@ func _start_swing(from: float, weapon: ItemData) -> void:
 	_turning_back = not _move_input() and not _move
 	_blow_wait = action.cycle()
 	runes.keep_streak()
-	if action.leap > 0.0:
+	if action.leap != 0.0:
 		runes.pass_through(_aim_left)
+	if action.leap < 0.0:
+		_hop(action, from)
 	if weapon.bow:
-		(model.held_model() as Bow).draw(_aim_left)
+		(model.held_model() as Bow).draw(_aim_left, action.arrows)
 		return
 	_trail.sweep(model, weapon, action, from)
 	if action.swing_sound == null:
@@ -743,19 +749,57 @@ func _follow_target(delta: float) -> Vector3:
 		return Vector3.ZERO
 	var prey := _prey()
 	if not prey:
-		return Vector3.ZERO
+		return _backing()
 	var foe := prey.get_parent() as Node3D
 	var to := foe.global_position - global_position
 	to.y = 0.0
 	if to.length_squared() < 0.0001:
 		return Vector3.ZERO
 	visual.rotation.y = rotate_toward(visual.rotation.y, atan2(-to.x, -to.z), AIM_TURN * delta)
+	if _blow.leap < 0.0:
+		return _backing()
 	var missing := minf(Melee.gap(foe, global_position) - _aim.stop_distance, _step_left)
 	if missing <= 0.01:
 		return Vector3.ZERO
 	var pace := minf(missing / maxf(_aim_left, delta), INF if _leaping() else LUNGE_SPEED)
 	_step_left -= pace * delta
 	return to.normalized() * pace
+
+
+## Il Balzo indietro: da che parte si salta via (_hop), finché i piedi sono staccati da terra.
+func _backing() -> Vector3:
+	return _hop_way if _leaping() and _aim_time > _blow.seconds(0.0, _blow.airborne.x) and _aim_time <= _blow.seconds(0.0, _blow.airborne.y) else Vector3.ZERO
+
+
+## Parte il Balzo indietro: via dal bersaglio, o più di lato se dietro c'è qualcosa. Più è già lontano meno si salta: atterrando
+## deve restare a tiro. Polvere e fruscio quando stacca, polvere quando tocca terra.
+func _hop(action: ActionData, from: float) -> void:
+	var away := visual.global_basis.z
+	var far := -action.leap
+	if _leapt_at:
+		var foe := _leapt_at.get_parent() as Node3D
+		away = ((global_position - foe.global_position) * Vector3(1, 0, 1)).normalized()
+		far = clampf(held.attack.reach - Melee.gap(foe, global_position), HOP_LEAST, far)
+	var best := -1.0
+	for side: float in [0.0, 0.6, -0.6, 1.2, -1.2]:
+		var way := away.rotated(Vector3.UP, side)
+		var hit := KinematicCollision3D.new()
+		var free := far
+		if test_move(global_transform.translated(Vector3.UP * 0.4), way * far, hit) and not Health.of(hit.get_collider()):
+			free = hit.get_travel().length()
+		if free > best + 0.5:
+			best = free
+			_hop_way = way * far / action.seconds(action.airborne.x, action.airborne.y)
+	var mine := _swing
+	for at: float in [action.airborne.x, action.airborne.y]:
+		await get_tree().create_timer(action.seconds(from, at)).timeout
+		if mine != _swing or dead:
+			return
+		from = at
+		if at == action.airborne.x:
+			sound_at(DODGE_SOUND, global_position + Vector3.UP * 0.5, -3.0)
+		Burst.spawn(get_parent(), global_position + Vector3.UP * 0.12, {count = 12, color = Color(0.55, 0.52, 0.45, 0.45), size = 0.65,
+				speed = 2.2, seconds = 0.55, fall = 0.25, radius = 0.25, lift = 0.3})
 
 
 ## Contro chi va il colpo in corso (null = nessuno, o è caduto): il bersaglio agganciato; nel Balzo quello su cui è saltato.
@@ -824,43 +868,62 @@ func _melee_hit(weapon: ItemData) -> void:
 	_landed(weapon, hits, ahead, locked)
 
 
-## La freccia parte: verso il bersaglio, un po' avanti se si muove, o dove guarda. Il colpo è di quando arriva (_arrow_hit).
+## La freccia parte: verso il bersaglio, un po' avanti se si muove, o dove guarda; nel Ventaglio con le altre ai lati (Bow.fan). Il
+## colpo è di quando arriva (_arrow_hit); arrivate tutte, si conta come uno solo.
 func _loose(weapon: ItemData, ahead: Vector3, locked: Health) -> void:
-	var at := global_position + ahead * weapon.attack.reach
-	var prey: Node3D = locked.get_parent() if locked else null
-	if prey:
-		at = prey.global_position
+	var bow := model.held_model() as Bow
+	var blow := _blow
+	var move := _move
+	var aims := Bow.fan(self, ahead, locked.get_parent() if locked else null, blow.arrows, weapon.attack.reach)
+	sound_at(Bow.LOOSE_SOUND, global_position + Vector3.UP)
+	nudge_camera(-ahead, 0.3 if move else 0.12)
+	Haptics.tap(0.4 if move else 0.2)
+	var shot := {flying = aims.size(), hits = 0}
+	for aim: Array in aims:
+		var prey: Node3D = aim[0]
+		var at: Vector3 = aim[1]
 		if prey is CharacterBody3D:
 			at += Vector3(prey.velocity.x, 0.0, prey.velocity.z) * global_position.distance_to(at) / weapon.bow.speed
-	sound_at(Bow.LOOSE_SOUND, global_position + Vector3.UP)
-	nudge_camera(-ahead, 0.12)
-	Haptics.tap(0.2)
-	var power := _blow.power
-	var weight := _blow.weight
-	var arrow := (model.held_model() as Bow).loose(self, at, prey, func(foe: Health) -> void: _arrow_hit(foe, weapon, power, weight))
-	arrow.landed.connect(func(on_prey: bool) -> void:
-		if not on_prey:
-			runes.swung(0)
-			blow_done.emit(0))
+		var share := 1.0 if aim == aims[0] else blow.crowd
+		var arrow := bow.loose(self, at, prey, func(foe: Health) -> void:
+			shot.hits += 1
+			_arrow_hit(foe, weapon, blow, move, share, shot.hits == 1))
+		arrow.spare(aims.filter(func(other: Array) -> bool: return other[0] and other != aim).map(func(other: Array) -> Node3D: return other[0]))
+		if blow.golden:
+			arrow.gild()
+		arrow.landed.connect(func(_on_prey: bool) -> void:
+			shot.flying -= 1
+			if shot.flying == 0:
+				var was := runes.in_move
+				runes.in_move = move != null
+				runes.swung(shot.hits)
+				runes.in_move = was
+				blow_done.emit(shot.hits))
 
 
 ## Una freccia del PG ha preso `foe`: le stesse rune, spinta, usura e feste di un colpo in mischia. Non ferma l'immagine: chi ha
-## tirato è lontano.
-func _arrow_hit(foe: Health, weapon: ItemData, power: float, weight: float) -> void:
+## tirato è lontano. `share` = quanto del danno; `first` = la prima del tiro ad arrivare: lì la mossa si spende e si vede la runa.
+func _arrow_hit(foe: Health, weapon: ItemData, blow: ActionData, move: WeaponMoveData, share: float, first: bool) -> void:
+	var was := runes.in_move
 	runes.strong = false
-	runes.in_move = false
+	runes.in_move = move != null
 	var more := runes.against(foe)
-	var to := (foe.get_parent() as Node3D).global_position - global_position
+	runes.in_move = was
+	var body := foe.get_parent() as Node3D
+	var to := body.global_position - global_position
 	_striking = weapon
-	DamageNumber.strong = runes.strong
-	foe.damage(weapon.attack.damage * power * runes.weapon_factor() * more, global_position, self)
+	DamageNumber.strong = runes.strong or blow.golden
+	foe.damage(weapon.attack.damage * blow.power * share * runes.weapon_factor() * more, global_position, self)
 	DamageNumber.strong = false
 	_striking = null
-	Melee.stagger(foe.get_parent(), Vector3(to.x, 0.0, to.z), weight)
-	if runes.strong:
-		sound_at(CRIT, global_position + to)
-	runes.swung(1)
-	blow_done.emit(1)
+	Melee.stagger(body, Vector3(to.x, 0.0, to.z), blow.weight)
+	if runes.strong or (blow.golden and first):
+		sound_at(CRIT, body.global_position)
+	if move and first:
+		moves.spend(move)
+		RuneFlash.spawn(get_parent(), body.global_position, move.rune, 1.4)
+	if blow.stun > 0.0 and body.has_method(&"daze"):
+		body.daze(blow.stun, GOLD)
 	use_up(weapon)
 
 
