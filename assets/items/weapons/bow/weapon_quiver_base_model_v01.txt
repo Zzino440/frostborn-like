@@ -1,0 +1,6 @@
+weapon_quiver base v01: faretra dell'arco di tasso, approvata il 2026-12-26
+origine: art/concept/items/weapons/bow/weapon_quiver_base_concept_v01.png
+script: tools/blender/make_quiver.py -- <out.glb> base (1024), poi slim_model.py --tex 512; senza crediti
+risultato: 1.343 tris, 3 texture 512 (colore, ORM, normale), 0,13 MB, 0,24 x 0,18 x 0,93 m
+addosso: punto Back sull'osso Chest; non è un oggetto, compare quando si equipaggia il suo arco
+versione alta (solo in locale): art/blender/items/weapons/bow/weapon_quiver_base_model_v01_hires.glb = stessa forma, texture 1024

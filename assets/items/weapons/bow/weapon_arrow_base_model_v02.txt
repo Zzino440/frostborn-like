@@ -1,0 +1,6 @@
+weapon_arrow base v02: freccia dell'arco di tasso, anche dell'arciere nemico, approvata il 2026-12-26
+origine: art/concept/items/weapons/bow/weapon_quiver_base_concept_v01.png
+script: tools/blender/make_quiver.py -- <out.glb> base --arrow (1024), poi slim_model.py --tex 256; senza crediti
+risultato: 367 tris, 3 texture 256 (colore, ORM, normale), 0,04 MB, lunga 0,96 m
+origine alla cocca, punta verso -Z; la tira game/systems/combat/projectile.gd
+versione alta (solo in locale): art/blender/items/weapons/bow/weapon_arrow_base_model_v02_hires.glb = stessa forma, texture 1024

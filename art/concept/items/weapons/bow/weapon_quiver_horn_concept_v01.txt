@@ -1,0 +1,9 @@
+Faretra e freccia dell'arco di corno (approvate dall'utente il 2026-12-26). Schizzo a colori da script, ridipinto con prep.py edit.
+
+Turn this rough flat sketch of one quiver full of arrows and one single arrow lying beside it into a finished detailed asset. Keep exactly the same silhouettes, the same shapes, the same proportions, the same positions and the same diagonal angle, the same number of arrows, one quiver and one single loose arrow only. The upper body of the quiver is dark red leather wound with a few turns of thin bronze wire. The lower end is one big real goat horn, dark brown almost black, with strong raised growth rings, turning translucent warm amber near its curved tip, closed by a small bronze collar and a pale polished bone point. The golden bands are wide old bronze collars engraved with nordic knotwork, dull and worn. The arrows have dark stained wood shafts and big glossy raven black feather fletchings with split barbs, two of them dark red, bound with dark red thread, with pale bone nocks. The loose arrow has the same dark shaft, the same black feathers and a heavy old bronze leaf shaped arrowhead with a raised central rib and a bronze socket. stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, whole objects visible, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette, no bow, no straps, nothing dangling
+
+seed: 622
+workflow: klein4b_edit
+prompt_id: 6fcaad84-e655-42e0-9246-f3744ab7d9fb
+file: weapon_quiver_e_horn_00002_.png (tolto a mano un pezzo staccato)
+schizzo e scartati (solo in locale): art/blender/items/weapons/bow/prove/concept/

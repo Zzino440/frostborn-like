@@ -1,0 +1,9 @@
+Faretra e freccia dell'arco di tasso (approvate dall'utente il 2026-12-26). Schizzo a colori da script, ridipinto con prep.py edit.
+
+Turn this rough flat sketch of one quiver full of arrows and one single arrow lying beside it into a finished detailed asset. Keep exactly the same silhouettes, the same shapes, the same proportions, the same positions and the same diagonal angle, the same number of arrows, one quiver and one single loose arrow only. The quiver is a primitive hunting quiver: a tube of thick stiff raw brown hide, with visible creases and worn edges, closed along its front by big cross stitches of twisted hemp cord, a thick folded leather rim at the mouth and a darker leather cap at the bottom. A long straight yew wood stave runs along its side to keep it straight, pale cream sapwood on the outer half and warm reddish brown heartwood on the inner half, carved by hand with flat knife cut facets. The beige bands are tight lashings of rough twisted hemp rope that tie the stave to the leather. The arrows have pale ash wood shafts and big grey barred goose feather fletchings with split barbs, bound with hemp thread, and simple wooden nocks. The loose arrow has the same shaft and the same feathers and a hand forged dark iron leaf shaped arrowhead with hammer marks, tied with hemp cord. No bronze, no paint. stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, simplified chunky readable shapes, subtle wear and scratches, painterly textures, muted natural colors, whole objects visible, soft studio lighting, isolated on plain light grey background, no text, no snow, no ice, clean silhouette, no bow, no straps, nothing dangling
+
+seed: 622
+workflow: klein4b_edit
+prompt_id: 7941e5a0-6f22-4795-8c48-e555649593aa
+file: weapon_quiver_e_base_00002_.png
+schizzo e scartati (solo in locale): art/blender/items/weapons/bow/prove/concept/
