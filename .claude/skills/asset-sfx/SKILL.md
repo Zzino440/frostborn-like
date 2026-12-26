@@ -75,6 +75,13 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
   Per misurare il gioco vero: Godot con `--write-movie` e `--fixed-fps 60` da `godot_bg.sh`, un bus con `AudioEffectCapture` per tipo di suono, e si segna il fotogramma di ogni `Health.damaged`: così si sono visti il passo di fisica perso e le teste di silenzio, che i file da soli non dicono. L'`.avi` pesa ~300 MB: si cancella.
 - **Scegliere tanti suoni in una volta** (2026-12-25): pagina privata con le alternative A/B/C di ogni suono, quello di oggi accanto e un pulsante che copia le scelte; l'utente ha risposto in un messaggio solo.
 
+- **Suoni che vengono in fila** (tiro con l'arco, 2026-12-26): l'utente ha bocciato le alternative pezzo per pezzo («molto meccanico, non amalgamato»). Si montano e si fanno ascoltare **versioni intere del gesto** (tre di fila, col vento della mappa sotto), non ogni suono da solo:
+  1. partire da riprese dello stesso autore e microfono, con la loro coda; non tagliare a 0,2–0,4 s;
+  2. la tensione cresce e si scioglie, senza inizio né fine netti; niente registrazioni piene di ticchettii (si vedono nello spettro come righe verticali);
+  3. scatti abbassati sul corpo del suono, passa-basso morbido, stessa stanza all'aperto per tutti;
+  4. un velo d'aria (vento vero filtrato che si chiude) lega scocco e impatto; un fruscio con una nota fissa si sente uguale ogni volta;
+  5. volumi diversi fra i pezzi: tensione e volo ~8–10 dB sotto scocco e impatto.
+
 ## Problemi noti
 - Freesound, tante ricerche di fila: 60 richieste al minuto, poi HTTP 429; una sola ricerca alla volta e con una pausa. Tutte le parole devono comparire insieme: con più di due parole spesso i risultati sono zero.
 - Fruscio di un colpo: conta dove cade il **picco** nel file, non l'inizio. Quello dell'ascia partiva 0,20 s prima dell'impatto ma col picco a 0,31 s: su spada, seax e lancia arrivava dopo il colpo (2026-12-25, corretto).

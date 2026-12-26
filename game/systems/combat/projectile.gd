@@ -22,8 +22,11 @@ const MEN: Array[StringName] = [&"Hips", &"Spine", &"Chest", &"UpperChest"]   ##
 const BEASTS: Array[StringName] = [&"root", &"spine2", &"spine_03"]    ## …lupi e orsi: la schiena, lontano dalla testa
 const BODY := 0.12                     ## metri dall'osso alla pelle
 const CHIPS := preload("res://game/systems/harvest/hit_fx_wood.tscn")
-const THUD := preload("res://game/world/enemies/sounds/arrow_hit.tres")
-const CLINK := preload("res://game/world/enemies/sounds/steel_hit.tres")
+const FLY := preload("res://game/systems/combat/sounds/arrow_fly.tres")
+const IN_BODY := preload("res://game/systems/combat/sounds/arrow_body.tres")
+const IN_WOOD := preload("res://game/systems/combat/sounds/arrow_wood.tres")
+const IN_GROUND := preload("res://game/systems/combat/sounds/arrow_ground.tres")
+const ON_STONE := preload("res://game/systems/combat/sounds/arrow_stone.tres")
 
 static var _stuck := []                ## quelle ferme, dalla più vecchia
 
@@ -36,6 +39,7 @@ var _left := LIFE
 var _shaft := Node3D.new()             ## il modello, con l'origine dove entra: lì fa perno quando vibra
 var _tail: MeshInstance3D              ## la striscia che si lascia dietro in volo
 var _nock := Vector3.ZERO              ## la cocca, da dove comincia
+var _air: AudioStreamPlayer3D          ## il suo soffio in volo
 var _twirl := 0.0                      ## rimbalzata: radianti al secondo a cui gira cadendo
 
 
@@ -65,6 +69,7 @@ static func shoot(scene: PackedScene, shooter: CollisionObject3D, at: Vector3, a
 	p.global_position = from + way.normalized() * 0.5
 	p._velocity.y += ARC * (way.length() - 0.5) / speed * 0.5
 	p.look_at(p.global_position + p._velocity)
+	p._air = p._sound(FLY)
 	return p
 
 
@@ -83,6 +88,8 @@ func _physics_process(delta: float) -> void:
 		_shooter.slipped()
 	_velocity.y -= ARC * delta
 	global_position = to
+	if is_instance_valid(_air):
+		_air.global_position = to
 	look_at(to + _velocity)
 	_shaft.rotate_z(TAU * SPIN * delta)
 	_tail.scale.z = minf(_velocity.length() * (LIFE - _left) / TAIL, 1.0)
@@ -118,6 +125,8 @@ func _meets(hit: Dictionary) -> bool:
 	var close := _tail.create_tween()
 	close.tween_property(_tail, ^"scale:z", 0.01, TAIL / _velocity.length())
 	close.tween_callback(_tail.queue_free)
+	if is_instance_valid(_air):        # la sua coda si scioglie sotto l'impatto
+		_air.create_tween().tween_property(_air, ^"volume_db", -40.0, 0.09)
 	var bones: Array = (hit.collider as Node).find_children("*", "Skeleton3D", true, false) if hit.collider is PhysicsBody3D else []
 	if bones.is_empty() and _is_stone(hit.collider):
 		_glance(hit)
@@ -150,6 +159,7 @@ func _stick_in(body: Node3D, skeleton: Skeleton3D, at: Vector3) -> void:
 	var here := global_transform
 	reparent(bone, false)
 	transform = pose.affine_inverse() * here
+	_sound(IN_BODY)
 	_shake()
 	if body.is_in_group(&"player"):
 		body.model._add_xray(_shaft)   # se no la sagoma di chi è coperto le si disegna sopra
@@ -180,14 +190,14 @@ func _stick(hit: Dictionary) -> void:
 	if earth:
 		Flurry.puff(at, 8, {color = Flurry.SNOW if Passing.on_snow(self) else Color(Passing.EARTH * 2.0, 0.5),
 				ahead = hit.normal * 0.8, speed = 0.8, lift = 0.8, size = 0.12, life = 0.5})
-		_sound(THUD, -12.0, 0.8)
+		_sound(IN_GROUND)
 	elif Health.of(hit.collider) == null:   # il manichino ha effetti suoi
 		var chips := CHIPS.instantiate() as Node3D
 		(chips.get_node(^"Chips") as CPUParticles3D).amount = 6
 		var map := get_parent() as Node3D
 		chips.transform = map.global_transform.affine_inverse() * Transform3D(Basis.looking_at(global_basis.z), hit.position)   # prima di entrare: partono subito
 		map.add_child(chips)
-		_sound(THUD, -6.0, 1.0)
+		_sound(IN_WOOD)
 	_shake()
 	_stay(self, STAYS)
 
@@ -195,7 +205,7 @@ func _stick(hit: Dictionary) -> void:
 ## Sulla pietra non entra: una scintilla e rimbalza.
 func _glance(hit: Dictionary) -> void:
 	HitSpark.spawn(get_parent(), hit.position, global_position, HitSpark.STEEL, 0.6)
-	_sound(CLINK, -14.0, 1.5)
+	_sound(ON_STONE)
 	_enter(hit.position + global_basis.z * PIERCE)
 	var middle := (_nock.z - PIERCE) * 0.5   # da qui gira attorno al suo centro
 	_shaft.position.z = -middle
@@ -265,13 +275,15 @@ func _stay(what: Node, seconds := 0.0) -> void:
 		tween.tween_callback(what.queue_free)
 
 
-func _sound(stream: AudioStream, volume_db: float, pitch: float) -> void:
+## Fuori dalla freccia: finisce anche se lei cambia posto o sparisce subito.
+func _sound(stream: AudioStream) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()
 	p.stream = stream
 	p.bus = &"SFX"
-	p.volume_db = volume_db
-	p.pitch_scale = pitch
 	p.unit_size = 6.0                  # la camera di gioco sta a ~14 m
-	add_child(p)
+	p.finished.connect(p.queue_free)
+	get_viewport().add_child(p)
+	p.global_position = global_position
 	p.play()
 	p.notification(NOTIFICATION_INTERNAL_PHYSICS_PROCESS)   # subito, insieme al colpo (Player._play_at)
+	return p

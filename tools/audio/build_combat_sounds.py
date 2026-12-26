@@ -1,10 +1,10 @@
-"""Suoni dello scontro: schivata, avviso, arco, colpi, scudo, voce del PG, cuore.
+"""Suoni dello scontro: schivata, avviso, colpi, scudo, voce del PG, cuore.
 
 Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_combat_sounds.py
 Uscita: assets/third_party/freesound/fight/ e randomizer in game/systems/combat/sounds/ (quelli dei nemici in
 game/world/enemies/sounds/). La cartella non si chiama combat per non mescolarsi coi suoni dei galdr già lì.
 Il PG ha una voce sola (803168, uomo che si fa male senza parole, -1 semitono). Colpi: carne con l'attacco ammorbidito e
-un tonfo che si sente anche dal telefono (150-400 Hz), niente «splat». Arciere: tende e scocca a 0,43 o a 0,85 s.
+un tonfo che si sente anche dal telefono (150-400 Hz), niente «splat». Arco e freccia: build_bow_sounds.py.
 """
 from sound_kit import *
 
@@ -31,25 +31,12 @@ wood = lambda i, st=-2.0: fade(rec(545557, (3.06, 5.53, 0.63)[i % 3], 0.3, st), 
 ring = lambda i, st=-3.0: fade(rec(588277, (9.05, 14.02, 17.82)[i % 3], 0.45, st, af="lowpass=f=6500"), 0.001, 0.25)
 ground = lambda n, st=0.0: fade(own(f"third_party/freesound/footstep_forest_{n:02d}.ogg", 0.0, 0.5, st), 0.004, 0.15)
 hurt = lambda a, d, st=-1.0, o=0.12: fade(rec(803168, a, d, st, af="highpass=f=80"), 0.004, o)
-leather = lambda a, d, st=-1.0: fade(rec(559079, a, d, st, af="highpass=f=150"), 0.05, 0.08)
-fly = lambda a, st=2.0: fade(rec(675821, a, 0.55, st), 0.03, 0.2)
 
 for i in range(3):
     p = [(L(jacket(i + 1)), 0.0, 0), (L(whoosh(i, 1)), 0.0, -3), (L(thud(i, 1)), 0.21, -3), (L(ground((6, 27, 33)[i], -1)), 0.19, -5), (L(ground((8, 31, 51)[i], 1)), 0.34, -9)]
     out("dodge", i + 1, room(place(p, 0.75), "bosco", -16), -20, "scarto: vesti nell'aria, spalla a terra a 0,2 s, foglie")
 p = [(L(curve(fade(rec(685256, 1.55, 0.62, 3), 0.1, 0.05), [(0, -14), (0.5, 0)])), 0.0, 0), (L(curve(fade(ring(1, -1)[::-1].copy(), 0.1, 0.02), [(0, -12), (0.4, 0)])), 0.1, -8)]
 out("warning", 0, room(place(p, 0.6), "pietra", -16), -18, "avviso corto che sale: fra poco arriva il colpo pesante (forte: deve passare sopra i tamburi del re)", lead=None)
-
-out("bow_draw", 0, place([(L(leather(0.15, 0.75)), 0.0, 0), (L(fade(rec(536187, 0.95, 0.5, -1), 0.05, 0.1)), 0.05, -4)], 0.8), -23, "corda e legno che si tendono")
-shot = lambda i: [(L(fade(head(rec(394185 if i != 1 else 394179, 0.0, None, (0, 0, -2)[i]), 0.32, 12, 0.003), 0.001, 0.15)), 0.0, 0), (L(fly((0.28, 1.33, 2.43)[i])), 0.03, -4)]
-for i in range(3):
-    out("arrow_shot", i + 1, room(place(shot(i), 0.7), "bosco", -16), -18, "corda che scocca e freccia che parte")
-    out("arrow_hit", i + 1, room(place([(L(fade(head(rec(384919 if i != 1 else 534956, 0.6 if i != 1 else 0.0, 0.6, (0, -2, -3)[i], af="highpass=f=80"), 0.4, 12, 0.003), 0.001, 0.2)), 0.0, 0), (L(thud(i, 2)), 0.0, -3), (L(flesh(i + 2)), 0.0, -5)], 0.5), "bosco", -16), -18,
-        "freccia che si pianta")
-for name, at in (("archer_shot", 0.43), ("archer_shot_slow", 0.85)):
-    for i in range(2):
-        p = [(L(leather((0.2, 2.6)[i], at - 0.02, 0)), 0.02, -6), (L(fade(rec(536187, (0.95, 1.95)[i], min(0.6, at - 0.05), 0), 0.05, 0.08)), 0.02, -10)]
-        out(name, i + 1, room(place(p + [(x, t + at, g + 2) for x, t, g in shot(i)], at + 0.7), "bosco", -16), -19, f"arco che si tende, scocca a {at:.2f} s".replace(".", ","), lead=None)
 
 for i in range(3):
     out("blow_fist", i + 1, room(place([(L(thud(i, 2)), 0.0, 0), (L(flesh(i + 4, -1)), 0.0, -4), (L(jacket(i, 2)), 0.0, -10)], 0.45), "bosco", -16), -18, "pugno sul PG: cuoio e corpo", quiet=SHARP)
@@ -71,7 +58,7 @@ x = warm(x, 4.0, 210, 1300)                  # un cuore sta sotto i 100 Hz: sul 
 save_loop(fade(x, 0.002, 0.03), OUT / "heartbeat.ogg", -24, "cuore a 80 battiti, otto battiti in cerchio", q=4)
 
 licence(OUT, "tools/audio/build_combat_sounds.py")
-for g in ("dodge", "arrow_shot", "shield_block", "player_hurt"):
+for g in ("dodge", "shield_block", "player_hurt"):
     bank(f"{RES}/{g}.tres", names[g], 1.06, 1.5)
-for g in ("arrow_hit", "blow_fist", "blow_blade", "archer_shot", "archer_shot_slow"):
+for g in ("blow_fist", "blow_blade"):
     bank(f"{FOES}/{g}.tres", names[g], 1.05, 1.5)

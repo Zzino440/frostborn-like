@@ -23,50 +23,6 @@ dodge_03.ogg: scarto: vesti nell'aria, spalla a terra a 0,2 s, foglie
 warning.ogg: avviso corto che sale: fra poco arriva il colpo pesante (forte: deve passare sopra i tamburi del re)
   "Riser sound effect short.wav" di syntheffects - https://freesound.org/s/685256/
   "Sword hitting a shield" di marchelonia - https://freesound.org/s/588277/
-bow_draw.ogg: corda e legno che si tendono
-  "Foley_Leather_Stress_Mono.wav" di Nox_Sound - https://freesound.org/s/559079/
-  "Leather Creak / Stretching" di IENBA - https://freesound.org/s/536187/
-arrow_shot_01.ogg: corda che scocca e freccia che parte
-  "Arrow  Loose.wav" di saturdaysoundguy - https://freesound.org/s/394185/
-  "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
-arrow_hit_01.ogg: freccia che si pianta
-  "Crossbow Firing and Hitting Target" di Ali_6868 - https://freesound.org/s/384919/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "stabs.wav" di nicktermer - https://freesound.org/s/259542/
-arrow_shot_02.ogg: corda che scocca e freccia che parte
-  "Longbow Release 2.wav" di saturdaysoundguy - https://freesound.org/s/394179/
-  "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
-arrow_hit_02.ogg: freccia che si pianta
-  "ARROW_WOOD_IMPACT_SINGLE_ARCHERY_01" di JoeDinesSound - https://freesound.org/s/534956/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "stabs.wav" di nicktermer - https://freesound.org/s/259542/
-arrow_shot_03.ogg: corda che scocca e freccia che parte
-  "Arrow  Loose.wav" di saturdaysoundguy - https://freesound.org/s/394185/
-  "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
-arrow_hit_03.ogg: freccia che si pianta
-  "Crossbow Firing and Hitting Target" di Ali_6868 - https://freesound.org/s/384919/
-  "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
-  "stabs.wav" di nicktermer - https://freesound.org/s/259542/
-archer_shot_01.ogg: arco che si tende, scocca a 0,43 s
-  "Foley_Leather_Stress_Mono.wav" di Nox_Sound - https://freesound.org/s/559079/
-  "Leather Creak / Stretching" di IENBA - https://freesound.org/s/536187/
-  "Arrow  Loose.wav" di saturdaysoundguy - https://freesound.org/s/394185/
-  "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
-archer_shot_02.ogg: arco che si tende, scocca a 0,43 s
-  "Foley_Leather_Stress_Mono.wav" di Nox_Sound - https://freesound.org/s/559079/
-  "Leather Creak / Stretching" di IENBA - https://freesound.org/s/536187/
-  "Longbow Release 2.wav" di saturdaysoundguy - https://freesound.org/s/394179/
-  "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
-archer_shot_slow_01.ogg: arco che si tende, scocca a 0,85 s
-  "Foley_Leather_Stress_Mono.wav" di Nox_Sound - https://freesound.org/s/559079/
-  "Leather Creak / Stretching" di IENBA - https://freesound.org/s/536187/
-  "Arrow  Loose.wav" di saturdaysoundguy - https://freesound.org/s/394185/
-  "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
-archer_shot_slow_02.ogg: arco che si tende, scocca a 0,85 s
-  "Foley_Leather_Stress_Mono.wav" di Nox_Sound - https://freesound.org/s/559079/
-  "Leather Creak / Stretching" di IENBA - https://freesound.org/s/536187/
-  "Longbow Release 2.wav" di saturdaysoundguy - https://freesound.org/s/394179/
-  "S27-05 Five arrows whoosh by.wav" di craigsmith - https://freesound.org/s/675821/
 blow_fist_01.ogg: pugno sul PG: cuoio e corpo
   "Hard impact hit.wav" di npeng - https://freesound.org/s/482267/
   "stabs.wav" di nicktermer - https://freesound.org/s/259542/

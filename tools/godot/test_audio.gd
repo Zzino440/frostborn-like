@@ -6,7 +6,7 @@ extends SceneTree
 ## Esce con 0 se tutto passa (riga finale `AUDIO ok`), 1 altrimenti.
 
 const SOUNDS := "res://assets/third_party/freesound/"
-const FOLDERS := ["draugr", "bear", "raider", "king", "barrow", "galdr", "fight", "progress", "footsteps", "hearth", "ambience", "building", "blows", "home", "story"]
+const FOLDERS := ["draugr", "bear", "raider", "king", "barrow", "galdr", "fight", "progress", "footsteps", "hearth", "ambience", "building", "blows", "home", "story", "bow"]
 const MUSIC := ["barrow/music_barrow_a_v01", "king/music_king_a_v01_calm", "king/music_king_a_v01_rage", "title/music_title_a_v01"]
 ## Suonati così come sono da un AudioStreamPlayer: devono avere `loop` nell'import. I letti d'ambiente no, lo mette AmbiencePlayer.
 const LOOPS := ["fight/heartbeat", "hearth/hearth_fire_loop", "home/cauldron_boil_loop"]

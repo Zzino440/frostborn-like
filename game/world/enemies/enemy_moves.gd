@@ -321,7 +321,7 @@ func _warn(strike: Strike) -> Telegraph:
 		EnemyMoveData.Shape.LINE, EnemyMoveData.Shape.CHARGE:
 			return Telegraph.line(parent, strike.origin, strike.dir, current.reach, current.width, current.warning, color)
 		EnemyMoveData.Shape.PROJECTILE:
-			return Telegraph.line(parent, strike.origin, strike.dir, current.reach, AIM_WIDTH, current.warning, color)
+			return Telegraph.line(parent, strike.origin, strike.dir, current.reach, AIM_WIDTH, current.warning, color, true)
 		EnemyMoveData.Shape.CONE, EnemyMoveData.Shape.MELEE:
 			return Telegraph.cone(parent, strike.origin, strike.dir, current.reach, current.arc_deg, current.warning, color)
 		EnemyMoveData.Shape.STEP, EnemyMoveData.Shape.SUMMON:
@@ -415,7 +415,6 @@ static func chill(prey: Node3D, amount: float, seconds: float) -> void:
 func _on_arrow(on_prey: bool, move: EnemyMoveData) -> void:
 	_arrow = null
 	if on_prey and is_instance_valid(_me) and _me.is_inside_tree():
-		_me.sound(_me.data.bite_hit_sound, _me.prey())
 		_chill(move)
 
 

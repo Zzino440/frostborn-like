@@ -37,16 +37,17 @@ static func circle(parent: Node, at: Vector3, radius: float, seconds: float, col
 	return _make(parent, Shape.CIRCLE, at, Vector3.BACK, Vector2.ONE * radius * 2.0, TAU, seconds, color)
 
 
-## Striscia larga `width` che parte da `from` e arriva a `length` metri lungo `direction`.
-static func line(parent: Node, from: Vector3, direction: Vector3, length: float, width: float, seconds: float, color := DANGER) -> Telegraph:
-	return _make(parent, Shape.LINE, from, direction, Vector2(width, length), 0.0, seconds, color)
+## Striscia larga `width` che parte da `from` e arriva a `length` metri lungo `direction`. `silent`: ad avvisare è già il
+## suono della mossa (l'arco che si tende).
+static func line(parent: Node, from: Vector3, direction: Vector3, length: float, width: float, seconds: float, color := DANGER, silent := false) -> Telegraph:
+	return _make(parent, Shape.LINE, from, direction, Vector2(width, length), 0.0, seconds, color, silent)
 
 
 static func cone(parent: Node, from: Vector3, direction: Vector3, reach: float, arc_deg: float, seconds: float, color := DANGER) -> Telegraph:
 	return _make(parent, Shape.CONE, from, direction, Vector2.ONE * reach * 2.0, deg_to_rad(arc_deg), seconds, color)
 
 
-static func _make(parent: Node, shape: Shape, at: Vector3, direction: Vector3, size: Vector2, arc: float, seconds: float, color: Color) -> Telegraph:
+static func _make(parent: Node, shape: Shape, at: Vector3, direction: Vector3, size: Vector2, arc: float, seconds: float, color: Color, silent := false) -> Telegraph:
 	var me := Telegraph.new()
 	me._shape = shape
 	me._size = size
@@ -63,7 +64,7 @@ static func _make(parent: Node, shape: Shape, at: Vector3, direction: Vector3, s
 	direction.y = 0.0
 	me.global_transform = Transform3D(Basis(Vector3.UP, atan2(direction.x, direction.z)), at)
 	me._lay()
-	if Time.get_ticks_msec() - _warned_at >= WARNING_PAUSE:
+	if not silent and Time.get_ticks_msec() - _warned_at >= WARNING_PAUSE:
 		_warned_at = Time.get_ticks_msec()
 		var sound := AudioStreamPlayer3D.new()
 		sound.stream = WARNING

@@ -1,0 +1,68 @@
+Suoni montati da tools/audio/build_bow_sounds.py (2026-12-25). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Scelti a orecchio.
+
+Versione «Morbida», scelta dall'utente il 2026-12-26.
+
+bow_draw_01.ogg: corda e cuoio che si tendono
+  "Leather Creak / Stretching" di IENBA - https://freesound.org/s/536187/
+  "Foley_Cloth_Movement_Jacket_96khz.wav" di Nox_Sound - https://freesound.org/s/555307/
+bow_draw_02.ogg: corda e cuoio che si tendono
+  "Leather Creak / Stretching" di IENBA - https://freesound.org/s/536187/
+  "Foley_Cloth_Movement_Jacket_96khz.wav" di Nox_Sound - https://freesound.org/s/555307/
+bow_draw_03.ogg: corda e cuoio che si tendono
+  "Leather Creak / Stretching" di IENBA - https://freesound.org/s/536187/
+  "Foley_Cloth_Movement_Jacket_96khz.wav" di Nox_Sound - https://freesound.org/s/555307/
+arrow_shot_01.ogg: corda che scocca, e l'aria della freccia che va
+  "Bow Release (Bow and Arrow)" di Ali_6868 - https://freesound.org/s/384915/
+  "SHOOTING_ARROW_SINGLE_ARCHERY_FOLEY_01" di JoeDinesSound - https://freesound.org/s/534955/
+  assets/third_party/freesound/ambience/amb_gust_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+arrow_shot_02.ogg: corda che scocca, e l'aria della freccia che va
+  "Bow Release (Bow and Arrow) 2" di Ali_6868 - https://freesound.org/s/384916/
+  "SHOOTING_ARROW_SINGLE_ARCHERY_FOLEY_03" di JoeDinesSound - https://freesound.org/s/534953/
+  assets/third_party/freesound/ambience/amb_gust_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+arrow_shot_03.ogg: corda che scocca, e l'aria della freccia che va
+  "Bow Release (Bow and Arrow) 3" di Ali_6868 - https://freesound.org/s/384918/
+  "SHOOTING_ARROW_SINGLE_ARCHERY_FOLEY_01" di JoeDinesSound - https://freesound.org/s/534955/
+  assets/third_party/freesound/ambience/amb_gust_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+arrow_fly_01.ogg: freccia in volo
+  assets/third_party/freesound/ambience/amb_gust_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+arrow_fly_02.ogg: freccia in volo
+  assets/third_party/freesound/ambience/amb_gust_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+arrow_fly_03.ogg: freccia in volo
+  assets/third_party/freesound/ambience/amb_gust_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+arrow_body_01.ogg: freccia in un corpo
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_04" di JoeDinesSound - https://freesound.org/s/534943/
+  "Impact_Melon_with_target.wav" di DaleT92 - https://freesound.org/s/207806/
+arrow_body_02.ogg: freccia in un corpo
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_05" di JoeDinesSound - https://freesound.org/s/534948/
+  "Impact_Melon_with_target.wav" di DaleT92 - https://freesound.org/s/207806/
+arrow_body_03.ogg: freccia in un corpo
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_06" di JoeDinesSound - https://freesound.org/s/534947/
+  "Impact_Melon_with_target.wav" di DaleT92 - https://freesound.org/s/207806/
+arrow_wood_01.ogg: freccia nel legno
+  "ARROW_WOOD_IMPACT_SINGLE_ARCHERY_01" di JoeDinesSound - https://freesound.org/s/534956/
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_09" di JoeDinesSound - https://freesound.org/s/534952/
+arrow_wood_02.ogg: freccia nel legno
+  "ARROW_WOOD_IMPACT_SINGLE_ARCHERY_01" di JoeDinesSound - https://freesound.org/s/534956/
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_03" di JoeDinesSound - https://freesound.org/s/534944/
+arrow_wood_03.ogg: freccia nel legno
+  "ARROW_WOOD_IMPACT_SINGLE_ARCHERY_01" di JoeDinesSound - https://freesound.org/s/534956/
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_02" di JoeDinesSound - https://freesound.org/s/534945/
+arrow_ground_01.ogg: freccia che si pianta a terra
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_09" di JoeDinesSound - https://freesound.org/s/534952/
+  assets/third_party/freesound/footstep_forest_06.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+arrow_ground_02.ogg: freccia che si pianta a terra
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_03" di JoeDinesSound - https://freesound.org/s/534944/
+  assets/third_party/freesound/footstep_forest_27.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+arrow_ground_03.ogg: freccia che si pianta a terra
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_02" di JoeDinesSound - https://freesound.org/s/534945/
+  assets/third_party/freesound/footstep_forest_33.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+arrow_stone_01.ogg: freccia che rimbalza sulla pietra
+  "arrows clattering" di Fenodyrie - https://freesound.org/s/841529/
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_09" di JoeDinesSound - https://freesound.org/s/534952/
+arrow_stone_02.ogg: freccia che rimbalza sulla pietra
+  "arrows clattering" di Fenodyrie - https://freesound.org/s/841529/
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_03" di JoeDinesSound - https://freesound.org/s/534944/
+arrow_stone_03.ogg: freccia che rimbalza sulla pietra
+  "arrows clattering" di Fenodyrie - https://freesound.org/s/841529/
+  "ARROW_TARGET_IMPACT_SINGLE_ARCHERY_02" di JoeDinesSound - https://freesound.org/s/534945/

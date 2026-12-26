@@ -220,7 +220,10 @@ Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo.
 - **Volo**: un filo ad arco (passa dal punto mirato, poi scende a terra), gira su sé stessa. È disegnata una volta e mezzo più grossa del vero, perché dalla camera l'asta sarebbe un pixel. Dietro le penne una scia sottile (`WeaponTrail.tail`): acciaio per il PG, ambra rossiccia per i nemici.
 - **Resta dove arriva** e vibra per mezzo secondo: nel legno e a terra 8 s (un muro che cade nell'assalto e il manichino che si piega se la portano dietro); in un nemico finché c'è lui, e si sgretola col suo corpo; nel PG 3 s, ma se rotola se la toglie subito. Ferme al massimo 12 insieme, poi sparisce la più vecchia. In lupi e orsi entra dall'alto nella schiena: dritta, a chi corre incontro passerebbe dentro la testa.
 - **Sulla pietra rimbalza**: scintilla, cade girando e resta stesa; di striscio scivola oltre. È di pietra quello che lo dichiara (`metadata/surface` = `stone` o `rock`, lo stesso dei passi) o che si rompe col piccone; il resto è legno. **Una roccia o una rovina nuova vuole quel metadato**, sennò la freccia ci si pianta.
-- **Suoni**: `arrow_hit` nel legno, più basso e grave a terra; `steel_hit` acuto sulla pietra. Nei corpi suona chi colpisce, come prima.
+- **Suoni** (versione «Morbida», scelta a orecchio dall'utente il 2026-12-26 fra tre versioni intere del tiro; da provare con F5): un gesto solo, non pezzi in fila. Ricetta e regole: `tools/audio/build_bow_sounds.py`, registrazioni in `assets/third_party/freesound/bow/LICENSE.txt`.
+  - La freccia porta con sé i suoi: `arrow_fly` in volo, che si scioglie sotto l'impatto, poi `arrow_body`, `arrow_wood`, `arrow_ground` o `arrow_stone` secondo cosa trova. Chi tira mette solo la corda (`bow_draw`, `lands` 0,87 = quando parte la freccia) e lo scocco (`arrow_shot`): l'arciere come `sound` e `impact_sound` della mossa, poi l'arco del PG.
+  - I volumi fra un pezzo e l'altro stanno nei file: nel gioco tutti a 0 dB.
+  - Per un tiro l'avviso è la corda che si tende: il fruscio degli altri colpi annunciati la copriva e si troncava (`Telegraph.line(…, silent)`). La striscia a terra resta.
 - Chi la schiva la vede passare oltre anche mentre rotola. Danno, velocità e tempi sono quelli di prima. Prove: `run_tests.sh dodge enemies audio raid`.
 
 ## I colpi dei nemici
