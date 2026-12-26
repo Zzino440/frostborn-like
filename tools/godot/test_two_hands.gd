@@ -35,6 +35,8 @@ func _run() -> void:
 	_model.skeleton.skeleton_updated.connect(_look)
 	for file in DirAccess.get_files_at(WEAPONS):
 		var item: ItemData = load(WEAPONS + file)
+		if item.bow:                       # sta nella sinistra, senza `Grip` da stringere (test_bow.gd)
+			continue
 		_model.equip(item)
 		await _frames(40)
 		var both := _model.held_model() != null and _model.held_model().has_node(^"Grip2")

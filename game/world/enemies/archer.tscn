@@ -9,7 +9,7 @@
 [ext_resource type="Resource" path="res://data/items/wear/wear_trousers_warden.tres" id="7"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_boots_warden.tres" id="8"]
 [ext_resource type="Resource" path="res://data/items/wear/wear_coat_warden.tres" id="9"]
-[ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_bow_base_v01.tscn" id="bow"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_bow_base_model_v02.glb" id="bow"]
 [ext_resource type="Animation" path="res://assets/characters/human/poses/pose_left_fist.tres" id="fist"]
 [ext_resource type="Resource" path="res://data/map_icons/map_icon_archer.tres" id="mm_icon"]
 
@@ -29,7 +29,7 @@ wear = Array[ExtResource("6")]([ExtResource("7"), ExtResource("8"), ExtResource(
 wear_tint = Color(1.3, 1.4, 0.75, 1)
 weapon = null
 off_hand = ExtResource("bow")
-off_hand_at = Transform3D(-0.94827, -0.1015, 0.30081, -0.31646, 0.22665, -0.92113, 0.02531, -0.96867, -0.24705, 0, 0.09, 0.035)
+off_hand_at = Transform3D(-0.30081, -0.1015, -0.94827, 0.92113, 0.22665, -0.31646, 0.24705, -0.96867, 0.02531, 0, 0.09, 0.035)
 left_arm_pose = ExtResource("fist")
 appearance = SubResource("look")
 

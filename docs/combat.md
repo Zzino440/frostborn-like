@@ -215,16 +215,27 @@ Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo.
 
 ## La freccia
 
-(2026-12-26, richiesta dell'utente: «facciamolo al meglio»; scelte di Claude, da provare con F5 e misurare sul telefono.) Una per tutti, oggi l'arciere nemico, poi l'arco del PG: `game/systems/combat/projectile.gd`, `shoot(modello, chi tira, punto, attacco, …)`. Un modello nuovo deve solo avere la punta verso −Z: il resto lo ricava dalle misure.
+(2026-12-26, richiesta dell'utente: «facciamolo al meglio»; scelte di Claude, da provare con F5 e misurare sul telefono.) Una per tutti, l'arciere nemico e l'arco del PG («L'arco», qui sotto): `game/systems/combat/projectile.gd`, `shoot(modello, chi tira, punto, attacco, …)`. Un modello nuovo deve solo avere la punta verso −Z: il resto lo ricava dalle misure.
 
 - **Volo**: un filo ad arco (passa dal punto mirato, poi scende a terra), gira su sé stessa. È disegnata una volta e mezzo più grossa del vero, perché dalla camera l'asta sarebbe un pixel. Dietro le penne una scia sottile (`WeaponTrail.tail`): acciaio per il PG, ambra rossiccia per i nemici.
 - **Resta dove arriva** e vibra per mezzo secondo: nel legno e a terra 8 s (un muro che cade nell'assalto e il manichino che si piega se la portano dietro); in un nemico finché c'è lui, e si sgretola col suo corpo; nel PG 3 s, ma se rotola se la toglie subito. Ferme al massimo 12 insieme, poi sparisce la più vecchia. In lupi e orsi entra dall'alto nella schiena: dritta, a chi corre incontro passerebbe dentro la testa.
 - **Sulla pietra rimbalza**: scintilla, cade girando e resta stesa; di striscio scivola oltre. È di pietra quello che lo dichiara (`metadata/surface` = `stone` o `rock`, lo stesso dei passi) o che si rompe col piccone; il resto è legno. **Una roccia o una rovina nuova vuole quel metadato**, sennò la freccia ci si pianta.
 - **Suoni** (versione «Morbida», scelta a orecchio dall'utente il 2026-12-26 fra tre versioni intere del tiro; da provare con F5): un gesto solo, non pezzi in fila. Ricetta e regole: `tools/audio/build_bow_sounds.py`, registrazioni in `assets/third_party/freesound/bow/LICENSE.txt`.
-  - La freccia porta con sé i suoi: `arrow_fly` in volo, che si scioglie sotto l'impatto, poi `arrow_body`, `arrow_wood`, `arrow_ground` o `arrow_stone` secondo cosa trova. Chi tira mette solo la corda (`bow_draw`, `lands` 0,87 = quando parte la freccia) e lo scocco (`arrow_shot`): l'arciere come `sound` e `impact_sound` della mossa, poi l'arco del PG.
+  - La freccia porta con sé i suoi: `arrow_fly` in volo, che si scioglie sotto l'impatto, poi `arrow_body`, `arrow_wood`, `arrow_ground` o `arrow_stone` secondo cosa trova. Chi tira mette solo la corda (`bow_draw`, `lands` 0,87 = quando parte la freccia) e lo scocco (`arrow_shot`): l'arciere come `sound` e `impact_sound` della mossa, il PG da `Bow`.
   - I volumi fra un pezzo e l'altro stanno nei file: nel gioco tutti a 0 dB.
   - Per un tiro l'avviso è la corda che si tende: il fruscio degli altri colpi annunciati la copriva e si troncava (`Telegraph.line(…, silent)`). La striscia a terra resta.
 - Chi la schiva la vede passare oltre anche mentre rotola. Danno, velocità e tempi sono quelli di prima. Prove: `run_tests.sh dodge enemies audio raid`.
+
+## L'arco
+
+(2026-12-26, richiesta dell'utente: flusso semplice, frecce infinite, tutto in un punto solo; numeri e posa di Claude, da provare con F5.) Si equipaggia come ogni arma, la faretra compare sulla schiena, tenendo premuto Attacco si tira.
+
+- **Il punto unico**: `BowData` (`ItemData.bow`: freccia, faretra, velocità, quanto la freccia segue il bersaglio) e `Bow` (`game/systems/combat/bow.gd`: arco nella sinistra, corda sulle dita, freccia incoccata, suoni, tiro). **Frecce contate o scelte dallo zaino si aggiungono in `Bow.loose`.** Danno, portata e tempi stanno dove li hanno le altre armi (`attack`, `action`). Il `Player` chiede solo `draw` e `loose`, e all'arrivo (`_arrow_hit`) dà rune, spinta e usura come un colpo in mischia.
+- **Un arco nuovo**: modello con `Nock`, `NockFull` e chiave `draw`, un `.tres` con `bow`, ricetta. Niente codice.
+- **Tiro**: 1,18 s fra una freccia e l'altra, la prima dopo 0,84 s; schivando a corda tesa non parte. Portata 7,5 m: di più, di lato, uno schermo 16:9 non inquadra il bersaglio. Alberi, massi e muri la fermano: se il bersaglio è coperto il PG si avvicina finché lo vede (`Bow.clear`); gli altri nemici sulla linea la prendono loro.
+- **Mira da sola**: parte un po' avanti a chi si muove e in volo lo segue poco (`steer`).
+- **Non ancora**: mosse (Giro e Balzo restano spenti), catena, un'impresa sua, viandanti con l'arco (oggi non ne hanno).
+- Prova: `run_tests.sh bow` → `BOW ok`.
 
 ## I colpi dei nemici
 

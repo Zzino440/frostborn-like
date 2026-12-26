@@ -50,6 +50,8 @@ var body: BodyProfile                  ## il corpo scelto nell'aspetto, con la s
 var skeleton: Skeleton3D
 var hand_r: BoneAttachment3D           ## qui si agganciano attrezzi e armi tenuti in una mano
 var hand_l: BoneAttachment3D           ## seconda parte dell'arma (scudo)
+var bow_hand: BoneAttachment3D         ## l'arco
+var back: BoneAttachment3D             ## la faretra
 var model: Node3D                      ## il corpo istanziato
 
 var _wear: Dictionary[int, Array] = {}                  ## slot → mesh del vestito montate sullo scheletro
@@ -59,6 +61,7 @@ var hair_meshes: Array[MeshInstance3D] = [] ## mesh dei capelli: spariscono sott
 var _tree: AnimationTree
 var _held: Node3D
 var _off_hand: Node3D
+var _quiver: Node3D
 var _fading := false                   ## colpo interrotto che sta sfumando: non conta più come colpo in corso
 var _step: ActionData                  ## il gesto che sta suonando: uno della catena di _action
 var _blend: PoseBlend                  ## raccorda i gesti che si interrompono a vicenda
@@ -304,6 +307,12 @@ func _ready() -> void:
 	hand_l.name = "HandL"
 	hand_l.bone_name = &"LeftHand"
 	skeleton.add_child(hand_l)
+	bow_hand = BoneAttachment3D.new()
+	bow_hand.bone_name = Bow.HAND
+	skeleton.add_child(bow_hand)
+	back = BoneAttachment3D.new()
+	back.bone_name = &"Chest"
+	skeleton.add_child(back)
 
 	_setup_animations(model)
 	_add_xray(model)
@@ -371,13 +380,15 @@ func _process(delta: float) -> void:
 ## servono da soli solo a chi prova un modello o una clip senza oggetto.
 func equip(item: ItemData) -> void:
 	take(item)
+	if not item or item.kind == ItemData.Kind.WEAPON:   # con un attrezzo in mano la faretra resta
+		_carry_quiver(item.bow if item else null)
 	if item and item.action:
 		set_action(item.action)
 
 
 ## Solo l'oggetto nelle mani: il gesto resta quello di prima, che forse sta ancora sfumando.
 func take(item: ItemData) -> void:
-	hold(item.held_scene.instantiate() if item and item.held_scene else null,
+	hold(Bow.make(item, skeleton) if item and item.bow else item.held_scene.instantiate() if item and item.held_scene else null,
 			item.action if item and item.kind == ItemData.Kind.WEAPON else null)
 	hold_off_hand(item.off_hand_scene.instantiate() if item and item.off_hand_scene else null)
 
@@ -387,10 +398,17 @@ func take(item: ItemData) -> void:
 ## corpo con tutte e due (_carry_in_front); un attrezzo in spalla con la destra (BodyProfile.carry_two_handed), e la sinistra lo
 ## prende solo nelle animazioni d'azione.
 ## Le dita si chiudono quanto permette lo spessore del manico ("handle_diameter" nel Grip, da finish_model.py).
+## Un arco (`Bow`) sta nella sinistra, col braccio fermo accanto al fianco (BodyProfile.carry_bow); la destra resta libera.
 func hold(item: Node3D, blows: ActionData = null) -> void:
 	if _held:
 		_held.queue_free()
 	_held = item
+	if body.carry_bow:
+		_tree["parameters/bow/blend_amount"] = 1.0 if item is Bow else 0.0
+	if item is Bow:
+		bow_hand.add_child(item)
+		_add_xray(item)
+		item = null
 	var heavy := blows if item and item.has_node("Grip2") and body.weapon_idle else null
 	if (heavy == null) != (_heavy == null):
 		_haft.catch_pose(HAFT_IN.y, true)
@@ -451,6 +469,18 @@ func hold_off_hand(item: Node3D) -> void:
 	_add_xray(item)
 	var grip := item.get_node_or_null("Grip") as Node3D
 	item.transform = grip.transform.affine_inverse() if grip else Transform3D.IDENTITY
+
+
+## La faretra sulla schiena (null = nessuna).
+func _carry_quiver(bow: BowData) -> void:
+	if _quiver:
+		_quiver.queue_free()
+		_quiver = null
+	if bow and bow.quiver:
+		_quiver = bow.quiver.instantiate()
+		back.add_child(_quiver)
+		_add_xray(_quiver)
+		_quiver.transform = (_quiver.get_node(^"Back") as Node3D).transform.affine_inverse()
 
 
 ## Punto di presa della mano per il manico di questo Grip: chiude le dita
@@ -670,6 +700,18 @@ func _setup_animations(model: Node3D) -> void:
 		root.connect_node(&"carry", 0, previous)
 		root.connect_node(&"carry", 1, &"carry_pose")
 		previous = &"carry"
+	if body.carry_bow:
+		var bow_pose := AnimationNodeAnimation.new()
+		bow_pose.animation = &"body/carry_bow"
+		var bow := AnimationNodeBlend2.new()
+		bow.filter_enabled = true
+		for track in body.carry_bow.get_track_count():
+			bow.set_filter_path(body.carry_bow.track_get_path(track), true)
+		root.add_node(&"bow_pose", bow_pose)
+		root.add_node(&"bow", bow)
+		root.connect_node(&"bow", 0, previous)
+		root.connect_node(&"bow", 1, &"bow_pose")
+		previous = &"bow"
 	# Dita sul manico: tra mano rilassata (quella del fermo) e chiusa in presa secondo lo spessore, solo sulle ossa delle dita destre.
 	for pose: Array in [[&"curl_open", &"locomotion/idle"], [&"curl_closed", &"body/grip_hands"]]:
 		var clip := AnimationNodeAnimation.new()
@@ -755,6 +797,8 @@ func _setup_animations(model: Node3D) -> void:
 		body_library.add_animation(StringName("idle_%d" % i), for_body(body.idle_fidgets[i]))
 	if body.carry_two_handed:
 		body_library.add_animation(&"carry_two_handed", body.carry_two_handed)
+	if body.carry_bow:
+		body_library.add_animation(&"carry_bow", body.carry_bow)
 	if body.hit:
 		body_library.add_animation(&"hit", for_body(body.hit))
 	if body.death:

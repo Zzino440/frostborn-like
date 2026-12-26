@@ -324,6 +324,15 @@
 			"sorgenti": [],
 			"dipende_dal_corpo": "clip",
 			"note": "la raccolta con la sinistra appoggiandosi all'arma a due mani piantata accanto al piede destro (data/actions/action_pickup_left.tres)"
+		},
+		{
+			"nome": "arco",
+			"script": "bake_bow.gd",
+			"profilo": "res://assets/characters/human/body/char_body_base_male_profile.tres",
+			"uscite": ["res://assets/characters/human/body/char_body_base_male_carry_bow.tres", "res://assets/third_party/human_pack/strike_bow_shot01.tres"],
+			"sorgenti": ["bow/humanpack_bow_shot_load.glb", "bow/humanpack_bow_shot_release.glb"],
+			"dipende_dal_corpo": "clip",
+			"note": "tiro (Load, mira, Release) e braccio sinistro che porta l'arco: da rifare dopo un cambio del fermo. Il profilo cita la posa: su un corpo nuovo serve prima un .tres vuoto. I tempi stampati vanno in data/actions/action_bow_draw.tres"
 		}
 	]
 }

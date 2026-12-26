@@ -46,7 +46,7 @@ func _sit(player: Node3D) -> void:
 	var move := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	move.tween_property(_who, ^"global_position", Vector3(global_position.x, _who.global_position.y, global_position.z), SETTLE)
 	move.tween_property(_who.visual, ^"rotation:y", _who.visual.rotation.y + wrapf(yaw - _who.visual.rotation.y, -PI, PI), SETTLE)
-	_who.model.equip(null)
+	_who.model.take(null)
 	_who.model.set_action(SIT)
 	_who.model.strike()
 	set_physics_process(true)

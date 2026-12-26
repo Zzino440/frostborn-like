@@ -16,8 +16,8 @@ const WEAR := {                        ## pezzo → casella del corpo
 	"helmet": ItemData.Slot.HEAD, "bracers": ItemData.Slot.HANDS, "trousers": ItemData.Slot.LEGS, "boots": ItemData.Slot.FEET}
 const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i primi, di legno e pietra)
 	["weapons/weapon_spear_base", "tools/tool_axe_base", "tools/tool_pickaxe_base"],
-	["weapons/weapon_spear_bone"],
-	["weapons/weapon_sword_steel", "weapons/weapon_seax_iron", "weapons/weapon_axe_war", "tools/tool_axe_iron", "tools/tool_pickaxe_iron"],
+	["weapons/weapon_spear_bone", "weapons/weapon_bow_base"],
+	["weapons/weapon_sword_steel", "weapons/weapon_seax_iron", "weapons/weapon_axe_war", "weapons/weapon_bow_horn", "tools/tool_axe_iron", "tools/tool_pickaxe_iron"],
 	["weapons/weapon_spear_warden", "weapons/weapon_sword_warden", "weapons/weapon_axe_warden", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
 	["weapons/weapon_spear_runekeeper", "weapons/weapon_sword_runekeeper", "weapons/weapon_axe_runekeeper"],
 ]

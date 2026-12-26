@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/weapons/bow/weapon_bow_base_icon_v01.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_bow_base_model_v02.glb" id="3"]
+[ext_resource type="Resource" path="res://data/actions/action_bow_draw.tres" id="4"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="5"]
+[ext_resource type="Script" path="res://game/systems/combat/bow_data.gd" id="6"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_arrow_base_model_v02.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_quiver_base_model_v01.glb" id="8"]
+[ext_resource type="Resource" path="res://data/items/resources/res_rope_base.tres" id="mend"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("5")
+damage = 59.0
+reach = 7.5
+lunge = 0.0
+
+[sub_resource type="Resource" id="bow"]
+script = ExtResource("6")
+arrow = ExtResource("7")
+quiver = ExtResource("8")
+speed = 22.0
+
+[resource]
+script = ExtResource("1")
+id = &"weapon_bow_base"
+kind = 2
+display_name = "Arco di tasso"
+description = "Un ramo di tasso piegato piano, corda ritorta e cuoio alla presa. Colpisce da lontano, ma alberi e massi fermano la freccia."
+icon = ExtResource("2")
+rarity = 0
+held_scene = ExtResource("3")
+action = ExtResource("4")
+attack = SubResource("attack")
+bow = SubResource("bow")
+durability = 145
+mend_with = ExtResource("mend")
+mend_count = 6
+power = 6

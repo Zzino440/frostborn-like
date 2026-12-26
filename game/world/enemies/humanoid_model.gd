@@ -28,7 +28,7 @@ func _ready() -> void:
 		if wear_tint != Color.WHITE:
 			_tint(_wear.get(item.slot, []), wear_tint, "wear")
 	var player_body := get_tree().get_first_node_in_group(&"player") if mirrors_player else null
-	if player_body and player_body.held and player_body.held.action:
+	if player_body and player_body.held and player_body.held.action and not player_body.held.bow:
 		weapon = player_body.held
 	equip(weapon)                            # serve _tree: prima di spegnerlo
 	_in_front = _heavy != null

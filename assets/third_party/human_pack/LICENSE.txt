@@ -20,3 +20,5 @@ Asset Store EULA: uso commerciale consentito senza royalty, rivendita dei file n
   fila con tools/godot/bake_clip.gd. Bauli, porte e sacchi che si aprono con un po' di lavoro (game/player/player.gd → _work_on).
 - shout_word1.tres, shout_word2.tres, shout_word3.tres: "Angry01" (Human Basic Motions, rig maschile), solo busto, braccia e
   dita della sinistra, in tre misure (una per parola) con tools/godot/bake_shouts.gd. Gesti degli urli (game/systems/galdr/).
+- strike_bow_shot01.tres: "BowShot01 - Load" + "Release" (rig maschile), unite da tools/godot/bake_bow.gd. Tiro con l'arco
+  (data/actions/action_bow_draw.tres).

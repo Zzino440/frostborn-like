@@ -30,6 +30,11 @@ const ON_STONE := preload("res://game/systems/combat/sounds/arrow_stone.tres")
 
 static var _stuck := []                ## quelle ferme, dalla più vecchia
 
+## Freccia del PG (Bow.loose): chi segue un poco in volo, quanto (radianti al secondo), e chi dà il colpo al posto suo.
+var prey: Node3D
+var steer := 0.0
+var strike := Callable()
+
 var _velocity := Vector3.ZERO
 var _damage := 0.0
 var _shooter: CollisionObject3D
@@ -61,7 +66,7 @@ static func shoot(scene: PackedScene, shooter: CollisionObject3D, at: Vector3, a
 	p._shooter = shooter
 	p._past.append(shooter.get_rid())
 	p._only = only
-	p._damage = attack.damage * scale
+	p._damage = attack.damage * scale if attack else 0.0
 	shooter.get_parent().add_child(p)
 	var from := shooter.global_position + Vector3.UP * HEIGHT
 	var way := at + Vector3.UP - from
@@ -73,11 +78,22 @@ static func shoot(scene: PackedScene, shooter: CollisionObject3D, at: Vector3, a
 	return p
 
 
+## Questi corpi li passa senza toccarli.
+func spare(bodies: Array) -> void:
+	for body: CollisionObject3D in bodies:
+		_past.append(body.get_rid())
+
+
 func _physics_process(delta: float) -> void:
 	_left -= delta
 	if _twirl != 0.0:
 		_drop(delta)
 		return
+	if steer > 0.0 and is_instance_valid(prey):
+		var to_prey := prey.global_position - global_position
+		var turn := Vector2(_velocity.x, _velocity.z).angle_to(Vector2(to_prey.x, to_prey.z))
+		if absf(turn) < PI * 0.5:          # già passata: non torna indietro
+			_velocity = _velocity.rotated(Vector3.DOWN, clampf(turn, -steer * delta, steer * delta))
 	var to := global_position + (_velocity + Vector3.DOWN * ARC * delta * 0.5) * delta
 	var hit := _ahead(to)
 	if hit and _meets(hit):
@@ -115,7 +131,10 @@ func _meets(hit: Dictionary) -> bool:
 	if on_prey:
 		var before := health.health
 		var dodged := health.invulnerable
-		health.damage(_damage, global_position - _velocity, _shooter if is_instance_valid(_shooter) else null)
+		if strike.is_valid():
+			strike.call(health)
+		else:
+			health.damage(_damage, global_position - _velocity, _shooter if is_instance_valid(_shooter) else null)
 		on_prey = health.health < before
 		if dodged:
 			_past.append(hit.rid)

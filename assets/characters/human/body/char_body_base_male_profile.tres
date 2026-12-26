@@ -14,6 +14,7 @@
 [ext_resource type="Animation" path="res://assets/characters/human/body/char_body_base_male_weapon_idle.tres" id="13_l0oxm"]
 [ext_resource type="Animation" path="res://assets/characters/human/body/char_body_base_male_weapon_run.tres" id="14_lp1d3"]
 [ext_resource type="Animation" path="res://assets/characters/human/body/char_body_base_male_weapon_walk.tres" id="15_6lqoy"]
+[ext_resource type="Animation" path="res://assets/characters/human/body/char_body_base_male_carry_bow.tres" id="carry_bow"]
 [ext_resource type="Resource" path="res://assets/characters/human/underwear/char_underwear_wrap.tres" id="underwear"]
 
 [resource]
@@ -39,3 +40,4 @@ weapon_idle = ExtResource("13_l0oxm")
 weapon_walk = ExtResource("15_6lqoy")
 weapon_run = ExtResource("14_lp1d3")
 carry_two_handed = ExtResource("1_sumc3")
+carry_bow = ExtResource("carry_bow")

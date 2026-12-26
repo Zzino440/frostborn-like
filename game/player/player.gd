@@ -544,7 +544,7 @@ func play_action(action: ActionData, on_impact: Callable, bare := false, walking
 	_gesture = action
 	var mine := _swing
 	if bare:
-		model.equip(null)
+		model.take(null)
 	model.set_action(action)
 	model.strike()
 	await get_tree().create_timer(action.impact_time).timeout
@@ -592,6 +592,8 @@ func break_off(gesture: ActionData) -> bool:
 
 ## Il colpo d'arma in corso non c'è più: niente mira. Se non era ancora arrivato, il prossimo può partire subito.
 func _drop_blow() -> void:
+	if _aim and model.held_model() is Bow:
+		(model.held_model() as Bow).let_down()
 	if _aim:
 		_blow_wait = 0.0
 		if is_instance_valid(_whoosh):
@@ -718,6 +720,9 @@ func _start_swing(from: float, weapon: ItemData) -> void:
 	runes.keep_streak()
 	if action.leap > 0.0:
 		runes.pass_through(_aim_left)
+	if weapon.bow:
+		(model.held_model() as Bow).draw(_aim_left)
+		return
 	_trail.sweep(model, weapon, action, from)
 	if action.swing_sound == null:
 		return
@@ -781,6 +786,8 @@ func _can_strike(data: AttackData) -> bool:
 ## Il bordo di quel corpo è entro la portata, o ci arriva con una parte del passo se non c'è un muro in mezzo.
 func _reaches(body: Node3D, data: AttackData) -> bool:
 	var far := Melee.gap(body, global_position)
+	if held and held.bow:
+		return far <= data.reach and Bow.clear(self, body)
 	return far <= data.reach or (far <= data.reach + data.lunge * START_SHARE and not Melee.walled(self, body))
 
 
@@ -805,6 +812,9 @@ func _melee_hit(weapon: ItemData) -> void:
 	_aim = null                            # il passo finisce qui: se il bersaglio cade non si va verso un altro
 	runes.strong = false
 	runes.in_move = _move != null
+	if weapon.bow:
+		_loose(weapon, ahead, locked)
+		return
 	if _blow.whirl > 0.0:
 		_whirl(weapon, ahead, locked)
 		return
@@ -812,6 +822,46 @@ func _melee_hit(weapon: ItemData) -> void:
 	if locked and Melee.gap(locked.get_parent() as Node3D, global_position) > weapon.attack.shaped(_blow).reach + Melee.SLACK:
 		locked = null                      # si è tolto: se ne ha presi, sono altri
 	_landed(weapon, hits, ahead, locked)
+
+
+## La freccia parte: verso il bersaglio, un po' avanti se si muove, o dove guarda. Il colpo è di quando arriva (_arrow_hit).
+func _loose(weapon: ItemData, ahead: Vector3, locked: Health) -> void:
+	var at := global_position + ahead * weapon.attack.reach
+	var prey: Node3D = locked.get_parent() if locked else null
+	if prey:
+		at = prey.global_position
+		if prey is CharacterBody3D:
+			at += Vector3(prey.velocity.x, 0.0, prey.velocity.z) * global_position.distance_to(at) / weapon.bow.speed
+	sound_at(Bow.LOOSE_SOUND, global_position + Vector3.UP)
+	nudge_camera(-ahead, 0.12)
+	Haptics.tap(0.2)
+	var power := _blow.power
+	var weight := _blow.weight
+	var arrow := (model.held_model() as Bow).loose(self, at, prey, func(foe: Health) -> void: _arrow_hit(foe, weapon, power, weight))
+	arrow.landed.connect(func(on_prey: bool) -> void:
+		if not on_prey:
+			runes.swung(0)
+			blow_done.emit(0))
+
+
+## Una freccia del PG ha preso `foe`: le stesse rune, spinta, usura e feste di un colpo in mischia. Non ferma l'immagine: chi ha
+## tirato è lontano.
+func _arrow_hit(foe: Health, weapon: ItemData, power: float, weight: float) -> void:
+	runes.strong = false
+	runes.in_move = false
+	var more := runes.against(foe)
+	var to := (foe.get_parent() as Node3D).global_position - global_position
+	_striking = weapon
+	DamageNumber.strong = runes.strong
+	foe.damage(weapon.attack.damage * power * runes.weapon_factor() * more, global_position, self)
+	DamageNumber.strong = false
+	_striking = null
+	Melee.stagger(foe.get_parent(), Vector3(to.x, 0.0, to.z), weight)
+	if runes.strong:
+		sound_at(CRIT, global_position + to)
+	runes.swung(1)
+	blow_done.emit(1)
+	use_up(weapon)
 
 
 ## Il danno di `_blow` a chi prende, `only` = a quello solo. Restituisce quanti.
@@ -1173,7 +1223,7 @@ func _open_container(loot: LootContainer) -> void:
 		_busy = false
 		return
 	if station or work > 0.0:
-		model.equip(null)
+		model.take(null)
 	if station or (work > 0.0 and not loot is Interactable):
 		_step_to_station(loot.get_parent())
 	model.set_action(pickup)
@@ -1743,25 +1793,31 @@ func _update_enemy_target() -> void:
 		set_enemy_target(near)         # il manichino lascia il posto a un nemico vero, e a mani nude non si aggancia
 		return
 	if enemy_target and enemy_target.is_alive() and (attacking or _busy or _chasing) \
-			and _distance_to(enemy_target) <= (SIGHT + 1.0 if _chasing else target_range):   # visto da lontano: ci sta andando
+			and _distance_to(enemy_target) <= (SIGHT + 1.0 if _chasing else _aim_range()):   # visto da lontano: ci sta andando
 		return
-	if enemy_target and near != enemy_target and _distance_to(enemy_target) <= target_range \
+	if enemy_target and near != enemy_target and _distance_to(enemy_target) <= _aim_range() \
 			and (not near or _distance_to(near) > _distance_to(enemy_target) - TARGET_SWITCH_GAP):
 		return
 	set_enemy_target(near)
 
 
-## Il nemico vivo più vicino entro `target_range` (gruppo `targets`: niente query fisiche, che a 7 m
+## Entro quanti metri un nemico si aggancia da solo: con un'arma che arriva più lontano, fin dove arriva.
+func _aim_range() -> float:
+	return maxf(target_range, held.attack.reach) if can_attack() and held.attack else target_range
+
+
+## Il nemico vivo più vicino entro `_aim_range` (gruppo `targets`: niente query fisiche, che a 7 m
 ## si riempirebbero di alberi e sassi). Un manichino (`Health.harmless`) viene dopo qualunque nemico, e solo con un'arma in mano.
 func _nearest_enemy() -> Health:
 	var best: Health
-	var best_distance := target_range
+	var within := _aim_range()
+	var best_distance := within
 	for body in get_tree().get_nodes_in_group(Targeting.GROUP):
 		var health := Health.of(body)
 		if not health or not health.is_alive() or (health.harmless and (not can_attack() or (best and not best.harmless))):
 			continue
 		var distance := _distance_to(health)
-		if distance <= best_distance or (distance <= target_range and best and best.harmless and not health.harmless):
+		if distance <= best_distance or (distance <= within and best and best.harmless and not health.harmless):
 			best = health
 			best_distance = distance
 	return best

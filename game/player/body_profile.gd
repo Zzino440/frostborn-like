@@ -52,6 +52,8 @@ extends Resource
 ## Come porta gli attrezzi a due mani mentre si muove: in spalla con la destra (posa di spalla e braccio destro, sopra la
 ## locomozione). Non si disegna a mano: la cuoce tools/godot/bake_carry_two_handed.gd con l'IK, una volta per corpo.
 @export var carry_two_handed: Animation
+## Come porta l'arco: spalla, braccio e mano sinistri fermi accanto al fianco (tools/godot/bake_bow.gd).
+@export var carry_bow: Animation
 
 
 ## Punto di presa della mano destra nello spazio dell'osso RightHand: +Y lungo il manico verso la testa (linea mignolo→indice),

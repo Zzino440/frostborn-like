@@ -58,6 +58,8 @@ func _run() -> void:
 func _real_weapons() -> void:
 	for file in DirAccess.get_files_at("res://data/items/weapons"):
 		var item: ItemData = load("res://data/items/weapons/" + file)
+		if item.bow:                       # un tiro solo, senza mosse (test_bow.gd)
+			continue
 		var steps := item.action.links()
 		var fine := steps.size() == 3 and item.action.moves.size() == 2 and item.attack.stop_distance > 0.9
 		for i in steps.size():

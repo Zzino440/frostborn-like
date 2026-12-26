@@ -75,7 +75,7 @@ func _script_args(bake: Dictionary) -> Array:
 	match bake.script:
 		"bake_locomotion.gd", "bake_gait.gd", "bake_carry_two_handed.gd", "bake_carry_weapon.gd":
 			return [bake.profilo]
-		"bake_idle.gd":
+		"bake_idle.gd", "bake_bow.gd":
 			return []
 		"bake_pose.gd":
 			return [bake.sorgente, bake.uscita] + bake.ossa

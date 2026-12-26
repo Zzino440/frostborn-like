@@ -19,6 +19,8 @@ const KIT: Dictionary[ItemData, int] = {
 	preload("res://data/items/weapons/weapon_seax_iron.tres"): 1,
 	preload("res://data/items/weapons/weapon_axe_war.tres"): 1,
 	preload("res://data/items/weapons/weapon_hammer_smith.tres"): 1,
+	preload("res://data/items/weapons/weapon_bow_base.tres"): 1,
+	preload("res://data/items/weapons/weapon_bow_horn.tres"): 1,
 	preload("res://data/items/resources/res_wood_base.tres"): 20,
 	preload("res://data/items/resources/res_stone_base.tres"): 20,
 }

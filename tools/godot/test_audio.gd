@@ -98,6 +98,8 @@ func _check_steps() -> void:
 		_expect(steps.sounds.get(surface) != null, "passi senza suono su %s" % surface)
 	for file in ResourceLoader.list_directory("res://data/items/weapons"):
 		var weapon: ItemData = load("res://data/items/weapons/" + file)
+		if weapon.bow:                     # corda e scocco li suona Bow, gli impatti la freccia
+			continue
 		_expect(player.IMPACTS.get(player._family(weapon)) != null, "%s senza impatto (Player.IMPACTS)" % weapon.id)
 		_expect(weapon.action.links().all(func(blow: ActionData) -> bool: return blow.swing_sound != null), "%s: un colpo senza fruscio" % weapon.id)
 	player.free()

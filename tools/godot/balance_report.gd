@@ -56,6 +56,8 @@ const MILESTONES := [
 	["Lancia d'osso", {&"weapon_spear_bone": 1}, 1.5, 4.0],
 	["Arma di ferro", {&"weapon_sword_steel": 1}, 5.0, 12.0],
 	["Seax di ferro", {&"weapon_seax_iron": 1}, 5.0, 12.0],
+	["Arco di tasso", {&"weapon_bow_base": 1}, 1.5, 3.0],
+	["Arco di corno", {&"weapon_bow_horn": 1}, 5.0, 12.0],
 	["Arma del guardiano", {&"weapon_sword_warden": 1}, 15.0, 32.0],
 	["Arma del custode", {&"weapon_sword_runekeeper": 1}, 38.0, 75.0],
 	["Attrezzo rinforzato", {&"tool_pickaxe_hard": 1}, 15.0, 28.0],
@@ -69,8 +71,8 @@ const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
 ## si gioca l'anello di terre che li dà (docs/progression.md): le ricette del grado stanno tutte lì dentro, così un pezzo si
 ## apre quando i suoi materiali si trovano già, e il grado è finito prima dell'anello dopo.
 const TIERS := [
-	[["hunter"], [&"weapon_spear_bone"], 20, 1, 7],
-	[["studded", "bulwark"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war"], 40, 7, 12],
+	[["hunter"], [&"weapon_spear_bone", &"weapon_bow_base"], 20, 1, 7],
+	[["studded", "bulwark"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war", &"weapon_bow_horn"], 40, 7, 12],
 	[["explorer", "raven"], [&"weapon_spear_warden", &"weapon_sword_warden", &"weapon_axe_warden"], 60, 12, 18],
 	[["runekeeper", "wolf", "jarl"], [&"weapon_spear_runekeeper", &"weapon_sword_runekeeper", &"weapon_axe_runekeeper"], 80, 18, 25],
 ]
@@ -82,6 +84,7 @@ const UNIQUES := {&"weapon_hammer_smith": 3}
 const FIRST_WEAPON := &"weapon_spear_base"
 const WEAPON_STEP := 1.3
 const WEAPON_SPREAD := 0.07  ## scarto ammesso dalla scala
+const FROM_AFAR := 0.85      ## quota della scala per un arco: chi tira sta al sicuro
 
 ## Bauli: per ogni terra, i punti della partita in cui la si gioca (livello di Fama, re abbattuti).
 const LANDS := {
@@ -234,8 +237,9 @@ func _weapons() -> int:
 		wanted *= WEAPON_STEP
 		var found: Array = UNIQUES.keys().filter(func(id: StringName) -> bool: return TIERS[UNIQUES[id]] == tier)
 		for id: StringName in tier[1] + found:
-			var hurt := _hurt(load("res://data/items/weapons/%s.tres" % id))
-			var ok := absf(hurt / wanted - 1.0) <= WEAPON_SPREAD
+			var weapon: ItemData = load("res://data/items/weapons/%s.tres" % id)
+			var hurt := _hurt(weapon)
+			var ok := absf(hurt / (wanted * (FROM_AFAR if weapon.bow else 1.0)) - 1.0) <= WEAPON_SPREAD
 			bad += 0 if ok else 1
 			print("  %-24s %5.0f  (scala %.0f) %s" % [id, hurt, wanted, "ok" if ok else "FUORI"])
 	return bad

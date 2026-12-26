@@ -38,6 +38,7 @@ enum Armor { NONE, HUNTER, WARRIOR }
 @export var action: ActionData
 ## Danno, portata e passo verso il bersaglio dell'arma (game/systems/combat/attack_data.gd); null = non fa danni (attrezzi).
 @export var attack: AttackData
+@export var bow: BowData               ## arco: si porta e si tira con la sinistra (game/systems/combat/bow.gd); null = arma da mischia
 
 @export_group("Attrezzo")
 @export var tool_family := ToolFamily.NONE
