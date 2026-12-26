@@ -1,24 +1,11 @@
-"""Suoni delle feste (EventSounds, scheda Eroe): ognuna ha il suo strumento, così si riconosce senza guardare (2026-12-24).
+"""Strumenti ripresi dalle musiche del progetto (lira, ciotola, tamburo) e dal pacchetto Kenney, per build_story_sounds.py.
 
-Prima corni, tamburo e voce di gola stavano in tutte. Adesso i corni restano al re e al focolare che sale, e:
-  livello    la lira: le tre note con cui comincia la musica del titolo (re la re), poi l'accordo intero su un tamburo
-  runa       cristallo e pietra: due rintocchi quando è pronta; scalpello e poi i rintocchi che sbocciano quando si incide
-  pezzo      metallo e corde sfiorate verso l'alto: corte per un raro, due ottave e una campana per un epico
-  obiettivo  un tocco di legno e due note: torna spesso, deve restare piccolo
-  sigillo    una campana di bronzo
-
-Uso: python tools/audio/build_feast_sounds.py [cartella di prova]     (di base scrive in assets/third_party/freesound/progress;
-     nella cartella di prova mette anche due alternative per il livello)
-Non scarica niente. Lira, ciotola e tamburo si riprendono dalle musiche del progetto, dove suonano da soli: la stessa nota di
-lira torna fino a otto volte, si allineano le copie e la media copre il vento. Lo scalpello è in art/sounds, vetro, campana e
-legno vengono dal pacchetto Kenney Impact Sounds. Tutto CC0. Da ascoltare: scelto con le misure, non ancora a orecchio.
+Fino al 2026-12-26 da qui uscivano anche i suoni dei premi: lira e cristallo sono ricostruiti sommando onde pure e all'utente
+sembravano «da gioco anni 90». I premi ora vengono da registrazioni vere: build_reward_sounds.py. Non usarli per suoni nuovi.
 """
-import sys
-
 import sound_kit
 from sound_kit import *
 
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else FS / "progress"
 KENNEY = Path.home() / "Downloads/Game Dev/kenney_impact-sounds/Audio"
 P = "third_party/freesound/progress/"
 L = lambda x, db=-20.0: level(x, db)
@@ -26,7 +13,6 @@ midi = lambda n: 440 * 2 ** ((n - 69) / 12)
 LYRE_FROM = "«Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)"
 BOWL_FROM = "«Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)"
 DRUM_FROM = "«BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)"
-CHISEL_FROM = "«chisel in the quarry» di Artiom_Constantinov - https://freesound.org/s/841053/ (art/sounds/chisel_quarry.ogg)"
 D3, A3, D4, E4, G4, A4, D5, E5, G5, A5, D6, E6, A6, D7 = 50, 57, 62, 64, 67, 69, 74, 76, 79, 81, 86, 88, 93, 98
 
 
@@ -159,96 +145,3 @@ def drum(st=0.0, d=1.3):
     uses(DRUM_FROM)
     x = fx(_drum, "asetrate=%d,aresample=%d" % (round(SR * 2 ** (st / 12)), SR)) if st else _drum
     return L(warm(fade(head(x, d), 0.001, d * 0.6), 0.6))
-
-
-def coin(i, st=0.0, d=0.4):
-    return L(fade(own(P + f"coin_silver_0{i}.ogg", 0.0, d, st), 0.002, d * 0.6))
-
-
-def sweep(notes, step, ring=1.4, swell=6.0, seed=0):
-    """Le corde sfiorate una dopo l'altra: ogni nota un filo più forte, mai a tempo perfetto."""
-    rng = np.random.default_rng(40 + seed)
-    out, t = [], 0.0
-    for k, note in enumerate(notes):
-        out.append((pluck(note, ring, 0.6, k), max(0.0, t + rng.normal(0, 0.003)), -swell * (1 - k / max(1, len(notes) - 1))))
-        t += step * (1 - 0.25 * k / len(notes))
-    return out
-
-
-def later(parts, t, db=0.0):
-    return [(x, at + t, g + db) for x, at, g in parts]
-
-
-# --- le feste ---------------------------------------------------------------------------------------------------------
-def level_up():
-    chord = [(pluck(n, 2.3, 0.2, 5), 0.60 + 0.022 * k, g) for k, (n, g) in enumerate(((D4, -6), (A4, -5), (D5, -4), (E5, -10), (A5, -4), (D6, -2)))]
-    p = [(drum(0, 0.9), 0.0, -9), (pluck(D4, 1.2, 0.2), 0.0, -4), (pluck(A4, 1.2, 0.2), 0.19, -3), (pluck(D5, 1.2, 0.2), 0.38, -2),
-         (drum(-2, 1.4), 0.60, -4), (pluck(D3, 2.2), 0.60, -6), (coin(1, -3), 0.61, -17)] + chord
-    p += [(crystal(D6, 1.8), 0.72, -13), (crystal(A6, 1.6), 0.88, -15), (crystal(D7, 1.4), 1.04, -19)]
-    save(room(place(p, 2.5, 0.9), "sala", -12), OUT / "level_up.ogg", -18.0,
-         "livello nuovo: le tre note di lira del titolo (re la re), poi l'accordo intero sul tamburo; 2,6 s", tail=36, end=0.8)
-
-
-def rune_ready():
-    p = [(crystal(D6, 1.1), 0.0, -2), (crystal(A6, 1.2), 0.17, -1), (crystal(D5, 1.2), 0.17, -9)]
-    save(room(place(p, 1.2, 0.6), "sala", -11), OUT / "rune_ready.ogg", -20.0, "una runa da incidere: due rintocchi di cristallo; 1,5 s", tail=30, end=0.5)
-
-
-def rune_carve():
-    uses(CHISEL_FROM)
-    bloom = [(D5, 0.90, -4), (A5, 0.97, -4), (D6, 1.05, -2), (E6, 1.15, -9), (A6, 1.26, -4), (D7, 1.40, -9)]
-    p = [(L(_chisel), 0.0, 1)] + [(crystal(n, 1.7), t, g) for n, t, g in bloom] + [(pluck(D3, 1.9), 0.90, -9)]
-    save(room(place(p, 2.6, 0.9), "sala", -12), OUT / "rune_carve.ogg", -18.5,
-         "runa incisa: lo scalpello, poi la runa si accende in rintocchi di cristallo; 3,1 s", tail=38, end=0.8)
-
-
-def goal_done():
-    wood = L(fade(pack("impactWood_light_000", -3), 0.001, 0.1))
-    p = [(wood, 0.0, -8), (pluck(A4, 0.7, 0.5), 0.02, -3), (pluck(D5, 0.9, 0.5), 0.14, 0)]
-    save(room(place(p, 1.0, 0.5), "pietra", -12), OUT / "goal_done.ogg", -20.0, "obiettivo raggiunto: un tocco di legno e due note di lira; 0,9 s", tail=34, end=0.4)
-
-
-def find_rare():
-    p = [(coin(2, -3), 0.0, -5)] + later(sweep((D4, E4, G4, A4, D5), 0.055, 0.8), 0.07, -3) + [(pluck(A5, 1.1, 0.2), 0.34, 0), (coin(1), 0.34, -14)]
-    save(room(place(p, 1.35, 0.6), "pietra", -11), OUT / "recipe_new.ogg", -19.0, "un pezzo raro trovato o creato: metallo e le corde della lira sfiorate verso l'alto; 1,2 s", tail=34, end=0.5)
-
-
-def find_epic():
-    p = [(coin(2, -5), 0.0, -5), (coin(1, -2), 0.13, -10)] + later(sweep((D4, E4, G4, A4, D5, E5, G5, A5), 0.056, 1.1), 0.08, -4)
-    p += [(pluck(n, 1.8, 0.2, 9), 0.52 + 0.018 * k, g) for k, (n, g) in enumerate(((A4, -7), (D5, -5), (A5, -4), (D6, -2)))]
-    p += [(L(fade(pack("impactBell_heavy_001", 3.53), 0.002, 0.6)), 0.52, -3), (coin(1, -1), 0.53, -11)]
-    p += [(crystal(A6, 1.6), 0.66, -9), (crystal(D7, 1.4), 0.80, -12), (crystal(A6, 1.2), 0.98, -16)]
-    save(room(place(p, 2.3, 0.9), "sala", -12), OUT / "find_epic.ogg", -18.5,
-         "un pezzo epico trovato o creato: due ottave di corde sfiorate fino a una campana, coi cristalli sopra; 2,3 s", tail=36, end=0.8)
-
-
-def seal_get():
-    uses(BOWL_FROM)
-    bronze = L(fade(pack("impactBell_heavy_001", 3.53), 0.001, 0.6))
-    bowl = lambda st, d: L(fade(fx(_bowl, "asetrate=%d,aresample=%d" % (round(SR * 2 ** (st / 12)), SR))[:int(d * SR)], 0.001, d * 0.6))
-    p = [(coin(3, -9), 0.0, -8), (bowl(0, 2.2), 0.05, -2), (bowl(12, 1.9), 0.05, -4), (bronze, 0.05, -5), (pluck(D3, 1.6, 0.4), 0.06, -6)]
-    save(room(place(p, 1.9, 0.9), "sala", -11), OUT / "seal_get.ogg", -18.5, "un sigillo in mano: bronzo antico che suona a lungo; 2,3 s", tail=38, end=0.8)
-
-
-# --- alternative (solo con una cartella di prova) ---------------------------------------------------------------------
-def level_up_allegro():
-    """Come quello scelto ma in maggiore (fa diesis) e di corsa: più festa, meno saga."""
-    run = [(pluck(n, 1.0, 0.2), 0.075 * k, -6 + k) for k, n in enumerate((D4, 66, A4, D5, 78))]
-    chord = [(pluck(n, 2.2, 0.2, 5), 0.42 + 0.02 * k, g) for k, (n, g) in enumerate(((D4, -6), (A4, -5), (D5, -4), (78, -7), (A5, -4), (D6, -1)))]
-    p = [(drum(-2, 1.4), 0.42, -4), (pluck(D3, 2.0), 0.42, -6), (coin(1, -3), 0.43, -15), (crystal(D6, 1.6), 0.54, -13), (crystal(A6, 1.5), 0.68, -14)] + run + chord
-    save(room(place(p, 2.3, 0.9), "sala", -12), OUT / "level_up_allegro.ogg", -18.0, "alternativa", tail=36, end=0.8)
-
-
-def level_up_corto():
-    """Solo l'accordo sul tamburo: mezzo secondo e via."""
-    chord = [(pluck(n, 1.7, 0.2, 5), 0.03 * k, g) for k, (n, g) in enumerate(((D4, -6), (A4, -5), (D5, -4), (A5, -4), (D6, -1)))]
-    p = [(drum(-2, 1.2), 0.0, -4), (pluck(D3, 1.6), 0.0, -6), (coin(1, -3), 0.01, -15), (crystal(A6, 1.4), 0.17, -13)] + chord
-    save(room(place(p, 1.6, 0.7), "sala", -13), OUT / "level_up_corto.ogg", -18.0, "alternativa", tail=34, end=0.6)
-
-
-if __name__ == "__main__":
-    feasts = [level_up, rune_ready, rune_carve, goal_done, find_rare, find_epic, seal_get]
-    for feast in feasts + ([level_up_allegro, level_up_corto] if len(sys.argv) > 1 else []):
-        feast()
-    if len(sys.argv) == 1:
-        licence(OUT, "tools/audio/build_progress_sounds.py e build_feast_sounds.py")

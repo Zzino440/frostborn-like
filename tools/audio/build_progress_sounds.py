@@ -1,5 +1,5 @@
 """Suoni del progresso e dell'interfaccia: focolare, re caduto, titolo, monete, pagine.
-Livello, rune, scoperte, obiettivi e sigilli dal 2026-12-24 stanno in build_feast_sounds.py, ognuno col suo strumento.
+Livello, rune, scoperte, obiettivi e sigilli stanno in build_reward_sounds.py (2026-12-26).
 
 Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_progress_sounds.py
 Uscita: assets/third_party/freesound/progress/ e randomizer in game/ui/sounds/.

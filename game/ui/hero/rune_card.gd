@@ -9,7 +9,7 @@ signal let_go                          ## lasciata prima del tempo
 signal carve_pressed(rune: RuneData)   ## incisa
 
 const STONE := preload("res://game/ui/hero/rune_stone.tscn")
-const HOLD := 0.9                      ## secondi da tenere premuto: poi, nel suono, arrivano i cristalli
+const HOLD := 0.9                      ## secondi da tenere premuto: poi, nel suono, la pietra batte e arrivano i corni
 const BLOWS: Array[float] = [0.26, 0.51, 0.815]   ## i colpi di scalpello di rune_carve.ogg
 const BITE := 14.0                     ## quanto in fretta il segno avanza dopo un colpo
 const AFTERGLOW := 0.8                 ## la pietra appena incisa resta un momento, poi si volta sulla prossima

@@ -1,33 +1,35 @@
-Suoni montati da tools/audio/build_progress_sounds.py e build_feast_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+Suoni montati da tools/audio/build_progress_sounds.py e build_reward_sounds.py (2026-12-22). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
 (CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
 con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
 
-level_up.ogg: livello nuovo: le tre note di lira del titolo (re la re), poi l'accordo intero sul tamburo; 2,6 s
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
-  assets/third_party/freesound/progress/coin_silver_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
-  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
-rune_carve.ogg: runa incisa: lo scalpello, poi la runa si accende in rintocchi di cristallo; 3,1 s
-  «chisel in the quarry» di Artiom_Constantinov - https://freesound.org/s/841053/ (art/sounds/chisel_quarry.ogg)
-  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
-  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-rune_ready.ogg: una runa da incidere: due rintocchi di cristallo; 1,5 s
-  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
-  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
-goal_done.ogg: obiettivo raggiunto: un tocco di legno e due note di lira; 0,9 s
-  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-recipe_new.ogg: un pezzo raro trovato o creato: metallo e le corde della lira sfiorate verso l'alto; 1,2 s
-  assets/third_party/freesound/progress/coin_silver_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-  assets/third_party/freesound/progress/coin_silver_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-seal_get.ogg: un sigillo in mano: bronzo antico che suona a lungo; 2,3 s
-  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
-  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
-  assets/third_party/freesound/progress/coin_silver_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
+goal_done, level_up, rune_ready, rune_carve, recipe_new, find_epic e seal_get (build_reward_sounds.py): scelti a orecchio il 2026-12-26.
+
+level_up.ogg: livello nuovo: rullo, timpano e tre corni che si aprono; 3,7 s
+  "bodhran hits.wav" di Teh_Bucket - https://freesound.org/s/521586/
+  "Massive Timpani 1.wav" di Sorinious_Genious - https://freesound.org/s/573254/
+  "BASS BENDIR" di hadescolossus - https://freesound.org/s/696751/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
+rune_carve.ogg: runa incisa: lo scalpello, poi a 0,9 s la pietra e i corni; 3,5 s
+  assets/../art/sounds/chisel_quarry.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "heavy thumps on stone.wav" di vestibule-door - https://freesound.org/s/669719/
+  "Whoosh Deep Heavy" di Qvantor - https://freesound.org/s/877977/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
+rune_ready.ogg: una runa da incidere: la pietra batte e prende fiato; 2,3 s
+  "heavy thumps on stone.wav" di vestibule-door - https://freesound.org/s/669719/
+  "Whoosh Deep Heavy" di Qvantor - https://freesound.org/s/877977/
+  "Bonfire Being Lit" di samararaine - https://freesound.org/s/186374/
+goal_done.ogg: impresa o obiettivo: uno scudo battuto e il tamburo; 0,9 s
+  "Rowdy Group Hype Grunt, Boot Stomp and Shield Smash - WITH reverb.wav" di WelvynZPorterSamples - https://freesound.org/s/621326/
+  "bodhran hits.wav" di Teh_Bucket - https://freesound.org/s/521586/
+  "Bass drum (bdrum_pp_1.wav)" di sgossner - https://freesound.org/s/375276/
+recipe_new.ogg: un pezzo raro trovato o creato: la lama sfoderata e il tamburo; 1,2 s
+  "Sword Drawing 1.wav" di paulfabb - https://freesound.org/s/577619/
+  "bodhran hits.wav" di Teh_Bucket - https://freesound.org/s/521586/
+  "Frame drum_oneshot_RAW_07.wav" di cabled_mess - https://freesound.org/s/345623/
+seal_get.ogg: un sigillo in mano: la ceralacca impressa, il timpano e una campana grave; 2,6 s
+  "Wax seal" di Cerise_Virtuelle - https://freesound.org/s/759526/
+  "Massive Timpani 1.wav" di Sorinious_Genious - https://freesound.org/s/573254/
+  "Deep Church Bell" di ZoshP - https://freesound.org/s/530914/
 hearth_raise.ogg: il focolare che sale: vampa, tamburo, corno grave
   "Fireball" di NearTheAtmoshphere - https://freesound.org/s/683179/
   "Foley_Object_Flame_Thrower_Loop_Stereo.wav" di Nox_Sound - https://freesound.org/s/563138/
@@ -60,9 +62,9 @@ coin_silver_02.ogg: argento del tumulo che tintinna
   "Counting Me Shillings.mp3" di husky70 - https://freesound.org/s/161315/
 coin_silver_03.ogg: argento del tumulo che tintinna
   "Gold coins - Weighting the loot, balance" di Vrymaa - https://freesound.org/s/770106/
-find_epic.ogg: un pezzo epico trovato o creato: due ottave di corde sfiorate fino a una campana, coi cristalli sopra; 2,3 s
-  assets/third_party/freesound/progress/coin_silver_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/progress/coin_silver_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
-  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
+find_epic.ogg: un pezzo epico trovato o creato: la lama, il timpano e due corni; 3,4 s
+  "Sword Drawing 1.wav" di paulfabb - https://freesound.org/s/577619/
+  "Massive Timpani 1.wav" di Sorinious_Genious - https://freesound.org/s/573254/
+  "BASS BENDIR" di hadescolossus - https://freesound.org/s/696751/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
+  "Metallic Slam (Anvil)" di OOF9 - https://freesound.org/s/841804/

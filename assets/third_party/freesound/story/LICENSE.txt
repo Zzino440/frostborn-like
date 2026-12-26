@@ -2,7 +2,7 @@ Suoni montati da tools/audio/build_story_sounds.py (2026-12-22). Sorgenti: antep
 (CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
 con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
 
-story_chisel, story_slab e story_sign: scelti a orecchio il 2026-12-25.
+story_chisel, story_slab e story_sign: scelti a orecchio il 2026-12-25; story_name (build_reward_sounds.py) il 2026-12-26.
 
 story_chisel_01.ogg: un colpo di scalpello vero, in cava
   "chisel in the quarry" di Artiom_Constantinov - https://freesound.org/s/841053/
@@ -56,14 +56,10 @@ story_sign.ogg: la pietra è finita: l'ultimo colpo, poi il soffio sulla polvere
   "- Deep Breath" di rrehl - https://freesound.org/s/717167/
   "chisel in the quarry" di Artiom_Constantinov - https://freesound.org/s/841053/
   "Dust_Rustle.wav" di Galbenshire - https://freesound.org/s/464579/
-story_name.ogg: il nome scelto è inciso: la lira intera sul tamburo, poi i cristalli
-  «Lyre.flac» di Hedmarking - https://freesound.org/s/191883/ (note riprese da music_title_a_v01.ogg)
-  «BASS BENDIR» di hadescolossus - https://freesound.org/s/696751/ (un colpo ripreso da music_barrow_a_v01.ogg)
-  «chisel in the quarry» di Artiom_Constantinov - https://freesound.org/s/841053/ (art/sounds/chisel_quarry.ogg)
-  assets/../art/sounds/chisel_quarry.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)
-  «Impact Sounds» di Kenney - https://www.kenney.nl/assets/impact-sounds
+story_name.ogg: il nome scelto è inciso: l'ultimo colpo, il tamburo e corni calmi; 3,5 s
+  "chisel in the quarry" di Artiom_Constantinov - https://freesound.org/s/841053/
+  "BASS BENDIR" di hadescolossus - https://freesound.org/s/696751/
+  "Viking Horn in D.wav" di roemergruft - https://freesound.org/s/704440/
 story_breath_01.ogg: un fiato prima del sussurro
   assets/third_party/freesound/ambience/amb_gust_snow_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
   «Singing Bowl - Soft Stick Meditative Hit» di Rimych - https://freesound.org/s/616335/ (ripresa da music_barrow_a_v01.ogg)

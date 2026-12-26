@@ -6,14 +6,13 @@
   buio       lo schermo che si copre: la ciotola di bronzo molto grave e un respiro di vento
   lastra     la mano spazza la polvere, la lastra si assesta
   mano       la pietra è finita: l'ultimo colpo, poi il soffio che porta via la polvere
-  nome       il nome scelto è inciso: la lira intera, il tamburo, i cristalli
   fiato      un sussurro sta per arrivare
   borchie    un gradino di un'impresa si pianta nella sua scheda: bronzo sordo, argento chiaro, oro coi cristalli
 
 Uso: AUDIO_SRC=<cartella delle sorgenti> python tools/audio/build_story_sounds.py [chisels|slab|hand|…]
 Scrive in assets/third_party/freesound/story e i randomizer in game/ui/saga. Lira, ciotola, cristalli e tamburo vengono da
 build_feast_sounds.py, scalpello, lastra e mano da Freesound, il resto da suoni già nel progetto. CC0.
-Scalpello, lastra e mano scelti a orecchio dall'utente il 2026-12-25; il resto con le misure, ancora da ascoltare.
+Il nome scelto (story_name) sta in build_reward_sounds.py. Scalpello, lastra e mano scelti a orecchio dall'utente il 2026-12-25; il resto con le misure, ancora da ascoltare.
 """
 import sys
 
@@ -89,12 +88,6 @@ def hand():
     save(room(place(p, 2.4, 0.5), "pietra", -10), HERE / "story_sign.ogg", -20.0, "la pietra è finita: l'ultimo colpo, poi il soffio sulla polvere", tail=40, end=0.4)
 
 
-def name():
-    chord = [(pluck(n, 2.8, 0.15, 7), 0.10 + 0.034 * k, g) for k, (n, g) in enumerate(((D3, -5), (A3, -4), (D4, -3), (F4, -8), (A4, -4), (D5, -2)))]
-    p = [(drum(-3, 1.6), 0.0, -3), (hit(0, -2.0), 0.0, -6)] + chord + [(crystal(D6, 1.9), 0.42, -11), (crystal(A6, 1.7), 0.62, -14), (crystal(D7, 1.5), 0.86, -18)]
-    save(room(place(p, 3.0, 1.2), "sala", -11), HERE / "story_name.ogg", -18.5, "il nome scelto è inciso: la lira intera sul tamburo, poi i cristalli", tail=38, end=1.1)
-
-
 def breath():
     for k, (i, at, st) in enumerate(((1, 0.6, 3), (2, 0.5, 2), (3, 0.7, 4)), 1):
         air = own(SNOW % i, at, 1.1, st, af="highpass=f=850,lowpass=f=5200")
@@ -116,7 +109,7 @@ def studs():
 
 if __name__ == "__main__":
     sound_kit._used.clear()
-    for build in (chisels, embers, notes, dark, slab, hand, name, breath, studs):
+    for build in (chisels, embers, notes, dark, slab, hand, breath, studs):
         if not sys.argv[1:] or build.__name__ in sys.argv[1:]:
             build()
-    licence(HERE, "tools/audio/build_story_sounds.py", "story_chisel, story_slab e story_sign: scelti a orecchio il 2026-12-25.")
+    licence(HERE, "tools/audio/build_story_sounds.py", "story_chisel, story_slab e story_sign: scelti a orecchio il 2026-12-25; story_name (build_reward_sounds.py) il 2026-12-26.")
