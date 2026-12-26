@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Calci da gioco</title>
+<meta name="claude:search" content="Visualizzatore 3D di tre colpi di calcio per un gioco d'azione vichingo: volante, girato in aria e di sfondamento, contro un manichino di paglia sulla neve. Si sceglie il colpo, si rallenta, si scorre fotogramma per fotogramma e si gira la camera.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Alegreya:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3ece0;--dim:#c3c6cc;--fire:#f0a045;--panel:#1d232deb}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#59677a;color:var(--ink);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+header{position:fixed;left:0;right:0;top:0;padding:16px 20px 44px;pointer-events:none;background:linear-gradient(#1d232dd0,#1d232d00)}
+h1{font:700 34px/1.05 Alegreya,Georgia,serif;margin:0}
+header p{margin:4px 0 0}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--panel);padding:12px 20px 14px;display:grid;gap:10px}
+footer>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:700;color:var(--ink);background:#39424f;border:0;border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--fire);color:#22170a}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gap{flex:1}
+input{flex:1 1 90px;height:44px;accent-color:var(--fire);font-size:16px}
+output{font-variant-numeric:tabular-nums;color:var(--dim);width:4.5em;text-align:end}
+#play{width:92px}
+@media(max-width:700px){footer{padding:10px 12px}button{padding:0 9px;font-size:16px}#play{width:74px}#kicks button{flex:1 1 auto}output{width:3.6em}h1{font-size:28px}.gap{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c" aria-label="Personaggio 3D che tira il calcio scelto"></canvas>
+<header><h1 id="name">Calcio volante</h1><p id="note">Carico il personaggio…</p></header>
+<footer>
+<div id="kicks" role="group" aria-label="Calcio"></div>
+<div><button id="play">Pausa</button><input id="bar" type="range" min="0" max="1" step="0.0001" value="0" aria-label="Punto dell'animazione"><output id="time"></output></div>
+<div><span id="speeds" role="group" aria-label="Velocità" style="display:flex;gap:8px"></span><span class="gap"></span><span id="cams" role="group" aria-label="Camera" style="display:flex;gap:8px;flex-wrap:wrap"></span></div>
+</footer>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=i=>document.getElementById(i);
+// id, nome, nota, istante dell'impatto, fermo immagine, distanza del manichino, quanto si piega, stacco, atterraggio
+const KICKS=[
+ {id:'calcio_volante',name:'Calcio volante',note:'Salto, ginocchio al petto, gamba tesa di taglio',imp:.55,stop:.09,at:2.2,bend:52,hit:[1.5,1.98],up:[.29,.1,.2],down:[.82,.05,1.45],side:1},
+ {id:'calcio_girato_in_aria',name:'Calcio girato in aria',note:'Un giro completo in volo, il tallone arriva alla fine',imp:.62,stop:.08,at:1.9,bend:42,hit:[1.52,1.66],up:[.36,.1,.2],down:[.9,.05,.98],side:-1},
+ {id:'calcio_sfondamento',name:'Calcio di sfondamento',note:'A terra: ginocchio alto e pianta del piede in pieno petto',imp:.45,stop:.12,at:1.42,bend:64,hit:[1.1,1.2],up:null,down:[.75,-.14,.85],side:1}];
+const CAMS={side:['Di fianco',[-4.7,1.45,2.3],[0,1.0,1.0]],game:['Dall\u2019alto',[-4.3,6.2,-3.3],[0,.7,1.0]],front:['Dal bersaglio',[-1.9,1.35,5.3],[0,1.0,.7]]};
+const r=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.15;
+const s=new T.Scene(),sky=new T.Color('#59677a');s.background=sky;s.fog=new T.Fog(sky,9,26);
+s.add(new T.HemisphereLight('#cfdcf0','#77747a',1.9));
+const sun=new T.DirectionalLight('#fff0dc',3.2);sun.position.set(-2.5,6,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;sun.shadow.bias=-.0004;sun.shadow.normalBias=.015;
+Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:14});s.add(sun);
+const fire=new T.DirectionalLight('#ff8a3c',1.6);fire.position.set(5,1.6,-3);s.add(fire);
+{ // neve: un piano appena mosso
+const g=new T.PlaneGeometry(60,60,90,90),p=g.attributes.position;
+for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),d=Math.hypot(x,y);p.setZ(i,Math.max(0,d-5)*.05*(1+Math.sin(x*.7)*Math.cos(y*.55)))}
+g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#8d98a8',roughness:.95}));m.rotation.x=-Math.PI/2;m.receiveShadow=true;s.add(m);}
+const cam=new T.PerspectiveCamera(35,1,.1,80),orb=new OrbitControls(cam,$('c'));
+orb.enablePan=false;orb.minDistance=2;orb.maxDistance=12;orb.maxPolarAngle=1.6;
+let mix,act,clips={},cur=0,speed=1,p=0,dummy,trail=[],on=!matchMedia('(prefers-reduced-motion:reduce)').matches,view='side';
+const press=(box,k)=>{for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset.k===String(k))};
+const fill=(box,list,f)=>{$(box).innerHTML=list.map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('');$(box).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset.k)}};
+function setCam(k){view=k;const[,p,t]=CAMS[k];const f=Math.max(k==='game'?.8:1,1.15/cam.aspect);orb.target.set(...t);cam.position.set(...p).sub(orb.target).multiplyScalar(f).add(orb.target);orb.update();press('cams',k)}
+function setKick(i){cur=+i;press('kicks',i);$('name').textContent=KICKS[i].name;if(!mix)return;$('note').textContent=KICKS[i].note;mix.stopAllAction();act=mix.clipAction(clips[KICKS[i].id]);act.play();act.setLoop(T.LoopOnce);act.clampWhenFinished=true;p=0;dummy.position.z=KICKS[i].at;trail=sample()}
+function setSpeed(v){speed=+v;press('speeds',v)}
+function setOn(v){on=v;$('play').textContent=v?'Pausa':'Avvia'}
+fill('kicks',KICKS.map((k,i)=>[i,['Volante','Girato','Sfondamento'][i]]),setKick);fill('speeds',[[1,'Normale'],[.5,'Metà'],[.2,'Lento']],setSpeed);fill('cams',Object.entries(CAMS).map(([k,v])=>[k,v[0]]),setCam);
+$('play').onclick=()=>setOn(!on);
+$('bar').oninput=e=>{if(!act)return;setOn(false);p=e.target.value*total()};
+function size(){const w=innerWidth,h=innerHeight,f=document.querySelector('footer').offsetHeight;r.setSize(w,h,false);cam.aspect=w/Math.max(h-f,100);
+ cam.setViewOffset(w,Math.max(h-f,100),0,0,w,h);cam.updateProjectionMatrix()}
+addEventListener('resize',()=>{size();setCam(view)});size();setCam('side');setSpeed(1);setOn(on);setKick(0);
+
+// ---- il tempo di gioco p comprende il fermo immagine; tutto il resto e' funzione di p
+const total=()=>act.getClip().duration+KICKS[cur].stop+.45;
+const clipTime=q=>{const k=KICKS[cur],d=act.getClip().duration;return Math.min(q<k.imp?q:q<k.imp+k.stop?k.imp:q-k.stop,d-.0005)};
+const world=new T.Group();s.add(world);let foot,toe;
+const soft=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),d=g.createRadialGradient(32,32,2,32,32,31);d.addColorStop(0,'#fff');d.addColorStop(.5,'#fff9');d.addColorStop(1,'#fff0');g.fillStyle=d;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function puff(n,size,color,speed,up,grav,life,add){const g=new T.BufferGeometry(),v=[];for(let i=0;i<n;i++){const a=rnd()*6.283,b=.35+.65*rnd();v.push([Math.cos(a)*speed*b,up*rnd(),Math.sin(a)*speed*b])}
+ g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));
+ const o=new T.Points(g,new T.PointsMaterial({size,map:soft,color,transparent:true,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending}));o.frustumCulled=false;world.add(o);
+ return(t,x,y,z,bias=0)=>{o.visible=t>=0&&t<life;if(!o.visible)return;const q=t/life,e=(1-Math.exp(-4*t))/4,P=g.attributes.position;
+  v.forEach((d,i)=>P.setXYZ(i,x+d[0]*e,Math.max(.02,y+d[1]*e-grav*t*t),z+(d[2]+bias)*e));P.needsUpdate=true;o.material.opacity=(1-q)*(1-q);o.material.size=size*(1+1.4*q)}}
+const fxUp=puff(26,.2,'#f4f7ff',2.2,1.3,.5,.6),fxDown=puff(46,.24,'#f4f7ff',3.4,1.6,.6,.75),fxStraw=puff(46,.055,'#e8c06a',3.6,3.4,3.2,.8),fxHit=puff(14,.3,'#ffe2a8',2.4,2.2,0,.16,true);
+const flash=new T.Sprite(new T.SpriteMaterial({map:soft,color:'#ffe9c0',transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending}));world.add(flash);
+// scia del piede: nastro lungo gli ultimi istanti
+const RN=22,rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(new Float32Array(RN*6),3));rg.setAttribute('color',new T.BufferAttribute(new Float32Array(RN*6),3));
+rg.setIndex([...Array(RN-1).keys()].flatMap(i=>[2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2]));
+const ribbon=new T.Mesh(rg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.55,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false}));ribbon.frustumCulled=false;world.add(ribbon);
+function sample(){const L=[],d=act.getClip().duration,a=new T.Vector3(),b=new T.Vector3();world.position.set(0,0,0);for(let t=0;t<d;t+=1/240){act.time=t;mix.update(0);world.updateMatrixWorld(true);foot.getWorldPosition(a);toe.getWorldPosition(b);L.push([a.clone(),b.clone().lerp(a,-.35)])}return L}
+function tail(t){const k=KICKS[cur],on=T.MathUtils.smoothstep(t,k.imp-.13,k.imp-.05)*(1-T.MathUtils.smoothstep(t,k.imp+.03,k.imp+.14));ribbon.visible=on>.01;if(!ribbon.visible)return;
+ const P=rg.attributes.position,C=rg.attributes.color;for(let i=0;i<RN;i++){const e=trail[Math.max(0,Math.min(trail.length-1,Math.round((t-i*.0055)*240)))],f=on*(1-i/(RN-1))**1.6;
+ P.setXYZ(2*i,e[0].x,e[0].y,e[0].z);P.setXYZ(2*i+1,e[1].x,e[1].y,e[1].z);C.setXYZ(2*i,f*.5,f*.42,f*.3);C.setXYZ(2*i+1,f,f*.85,f*.6)}P.needsUpdate=C.needsUpdate=true}
+function pose(){const k=KICKS[cur],t=clipTime(p);act.time=t;act.paused=false;act.enabled=true;mix.update(0);
+ const since=p-k.imp,b=dummy.userData.body;
+ if(since>0){const u=Math.max(0,since-.03),amp=k.bend*Math.PI/180;const w=since-k.stop,rise=T.MathUtils.smoothstep(p,total()-.42,total()-.04);const a=amp*(w<0?.2*Math.min(1,since/.03):T.MathUtils.lerp(.2,1,1-(1-Math.min(1,w/.13))**2)*(1-.3*(1-Math.exp(-5*w)*Math.cos(13*w)))*(1-rise));
+  b.rotation.set(a,k.side*a*.5*(cur===1?1.2:.25),cur===1?-a*.45:0)}else b.rotation.set(0,0,0);
+ tail(t);
+ if(k.up)fxUp(t-k.up[0],k.up[1],.05,k.up[2],-1);else fxUp(-1);
+ fxDown(t-k.down[0],k.down[1],.05,k.down[2],.4);
+ const hs=since<k.stop?since*.25:since-k.stop*.75;fxStraw(since<0?-1:hs,0,k.hit[0],k.hit[1]+.15,2.2);fxHit(since<0?-1:since,0,k.hit[0],k.hit[1]);
+ flash.visible=since>=0&&since<.11;flash.position.set(0,k.hit[0],k.hit[1]);flash.scale.setScalar(.25+4*Math.max(since,0));flash.material.opacity=Math.max(0,.6*(1-since/.11));
+ const sh=since>0?.045*Math.exp(-13*since):0,sl=t-k.down[0],s2=sl>0?.022*Math.exp(-14*sl):0;world.position.set(sh*Math.sin(since*95),sh*Math.cos(since*80)*.7-s2*Math.cos(sl*70),0)}
+const ck=new T.Clock();
+function draw(){if(act){pose();$('bar').value=p/total();$('time').textContent=clipTime(p).toFixed(2).replace('.',',')+' s'}r.render(s,cam)}
+function loop(){const dt=Math.min(ck.getDelta(),.05);if(act&&on){p+=dt*speed;if(p>=total())p=0}orb.update();draw();if(!window.CAPTURE)requestAnimationFrame(loop)}
+window.api={setKick,setCam,total:()=>total(),seek(v){p=v;draw()},cam,orb,KICKS,ready:false};
+const load=u=>new Promise((a,b)=>new GLTFLoader().load(u,a,undefined,b));
+Promise.all([load('pg.glb'),load('dummy.glb')]).then(([g,d])=>{
+ for(const S of[g.scene,d.scene])S.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;
+  for(const m of[].concat(o.material)){if(m.name.startsWith('char_hair'))m.color.setRGB(.33,.23,.17,T.SRGBColorSpace);if(m.transparent){m.transparent=false;m.alphaTest=.5}}});
+ world.add(g.scene);dummy=new T.Group();dummy.add(d.scene);world.add(dummy);const body=d.scene.getObjectByName('Body');dummy.userData.body=body;
+ dummy.rotation.y=0;
+ g.scene.traverse(o=>{if(/^B-foot\.?R$/.test(o.name))foot=o;if(/^B-toe\.?R$/.test(o.name))toe=o});
+ mix=new T.AnimationMixer(g.scene);for(const c of g.animations)clips[c.name]=c;setKick(cur);api.ready=true;loop();
+}).catch(e=>{console.error(e);$('note').textContent='Il personaggio non si è caricato: ricarica la pagina.'});
+</script></body></html>

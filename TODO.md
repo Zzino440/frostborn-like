@@ -67,6 +67,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
   4. [x] Urli al posto dei canti (2026-12-23, `docs/combat.md` → «Urli»; `GALDR ok`): da provare con F5 e sul telefono; da ascoltare il fiato e il suono dell'urlo a due e tre parole.
   5. [ ] Fermarsi e farlo provare con F5 e sul telefono (misurare anche la Foresta morta con la pietra dell'urlo: i corpi umani arrivano a cinque, uno oltre il limite; era già così). Poi il Cacciatore; il Veggente si decide giocando.
   - Alla fine, non prima: vita dei re (già troppo facili Ketill e il Senza Nome) e livelli 17–24 (`king_arena.gd`, `balance_report.gd`).
+- [ ] **Calci, in prova** (2026-12-26): scegliere quale e a cosa serve, poi portarlo nel sandbox di Godot → `docs/combat.md` → «Calci, in prova».
 - [ ] **Archi del Cacciatore** (2026-12-25, a passi, scelta dell'utente: «prima consolidiamo gli archi e poi faremo il resto»):
   1. [x] Modelli e icone approvati il 2026-12-25: comune di tasso (`weapon_bow_base` v02) e non comune di corno (`weapon_bow_horn` v01). Per un arco raro c'è già un concept di riserva, punte a testa di drago (`art/blender/items/weapons/bow/prove/concept/weapon_bow_prow_edit_cand2.png`, solo in locale).
   2. [x] Freccia e faretra per ogni arco, con gli stessi materiali (scelta dell'utente del 2026-12-25): la faretra non è un oggetto, compare addosso quando si equipaggia l'arco. Quattro modelli (`tools/blender/make_quiver.py`) provati addosso e approvati il 2026-12-26; la freccia nuova (`weapon_arrow_base` v02) la tira già l'arciere nemico.

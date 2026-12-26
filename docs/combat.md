@@ -96,6 +96,14 @@ Tempi misurati a 60 fotogrammi; «un colpo ogni» è la media della catena, senz
 - **Quanto pesano**: 19–26% del danno ai quattro re col giocatore automatico (12 scontri con, 12 senza); lo scontro dura dal 5 al 35% in meno. Con i primi numeri (×2 e ×1,5, 12 e 8 s) erano il 36–39%.
 - Prova: `test_weapon_moves.gd` → `MOVES ok`. Per guardarle: `chain_try.gd` (R e F).
 
+## Calci, in prova
+
+(2026-12-26, idea dell'utente partita da un suo video; poi «diversa dal video, ma fatta meglio», come nei giochi d'azione. **Candidati: non nel gioco, non approvati, mai provati in Godot.**)
+
+- Tre colpi a mani nude costruiti da script sul corpo v10: **volante** (salto e gamba tesa di lato), **girato in aria** (giro completo, tallone alla fine), **di sfondamento** (a terra, pianta del piede in pieno petto). Tempi, misure e come rifarli: `art/animations/kicks/README.md`.
+- Regola usata: carica breve ma leggibile, gamba tesa in meno di 0,1 s, fermo immagine all'impatto, atterraggio pesante.
+- **Da decidere** (utente): quale tenere, e a cosa serve: mossa nuova col suo pulsante, alternativa al Balzo, o attacco a mani nude. Parere di Claude: lo sfondamento è il più vichingo e il più facile da inserire.
+
 ## Schivata
 
 - Pulsante tondo a sinistra di Attacco, **Alt** su PC (fino al 2026-12-24 Maiusc, che ora fa correre). Rotola di 3,3 m in mezzo secondo verso il joystick; a joystick fermo esce dal colpo che sta arrivando (via da chi lo dà, **di lato** se è una carica, una freccia o una striscia a terra), se no si allontana dal bersaglio agganciato, senza bersaglio va dove guarda.

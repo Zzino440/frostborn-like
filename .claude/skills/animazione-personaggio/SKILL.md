@@ -53,6 +53,15 @@ Posa, clip e misure: `docs/character.md` → «Armi a due mani davanti al corpo�
 4. **Uno scatto entrando o uscendo**: cerca il fotogramma e l'osso prima di allungare i tempi (`HAFT_*` in `character_model.gd`).
 5. **Verifica**: `test_two_hands.gd` → `TWO HANDS ok`, poi guarda i fotogrammi, anche col martello e con `jarl`. Per sapere se il manico taglia il corpo conta gli attraversamenti del suo asse coi **triangoli** di corpo e vestiti: la distanza dalle superfici inganna.
 
+## Colpo costruito da zero, senza pacchetti (calci, 2026-12-26)
+
+Fatto in Blender senza Godot e visto nel browser; in Godot è ancora da provare.
+
+1. **Video come riferimento**: `tools/pose_from_video.py` dà pose e tempi. Braccia e ritmo si possono usare; gambe, bacino e appoggi vanno rifatti a chiavi. Copiare il video rende un gesto fiacco: per un colpo da gioco si tengono le idee e si rifanno i tempi.
+2. **Pose a chiavi** in uno script (`tools/blender/kicks/kick_poses.py`): direzione della coscia, piega del ginocchio e verso della rotula, non angoli delle ossa; piede piantato con l'IK, gamba libera senza; salto come parabola.
+3. **Controlli** in `build_kicks.py` (`KICKS ok`): scatto fra i fotogrammi e piedi sotto terra. Coscia che si ribalta per un fotogramma = il verso del ginocchio è finito in linea con anca e caviglia: va preso perpendicolare alla coscia.
+4. **Anteprima**: `--viewer=<cartella>` scrive la pagina 3D col manichino.
+
 ## Problemi noti
 
 - **Prima e dopo ogni modifica al fermo, ai passi o allo scheletro**: `tools/godot/action_sheet.gd` con `--against` confronta tutti i gesti; se il fermo cambia, va rifatta la catena di `docs/character.md` → «Corpo v10».
