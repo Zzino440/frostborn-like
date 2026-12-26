@@ -1,14 +1,15 @@
 """Archi del Cacciatore fatti da script, senza crediti: forma, UV, colore PBR e corda che si tende.
 
 Uso (Blender headless), poi slim_model.py --tex 512 per la versione da gioco:
-  blender --background --factory-startup --python tools/blender/make_bow.py -- <out.glb> base|horn [--fine] [--px 1024]
+  blender --background --factory-startup --python tools/blender/make_bow.py -- <out.glb> base|horn|raven [--fine] [--px 1024]
 
-base = arco di tasso (comune); horn = arco di corno (non comune). --fine = più lati, per l'icona; --px = lato della texture.
+base = arco di tasso (comune); horn = arco di corno (non comune); raven = arco del corvo (raro). --fine = più lati, per l'icona; --px = lato della texture.
 Assi di Blender: arco in piedi lungo Z, bersaglio verso +X, corda verso -X. Metri. Concept: weapon_bow_<variante>_concept_v01.
 Ogni pezzo si disegna su un arco steso dritto, in (n, b, s): n verso il bersaglio, b di lato, s lungo l'arco dall'impugnatura.
 Piegarlo a riposo o teso è la stessa funzione: la chiave di forma `draw` (0 = riposo, 1 = tesa) flette i bracci finché la
 corda, lunga sempre uguale, arriva a DRAWN dal pugno. Punti Grip, Nock (metà corda a riposo) e NockFull (corda tesa).
-Le due corna sono una sola specchiata, con la stessa texture. Stampa "STATS".
+I due bracci sono uno solo specchiato, con la stessa texture (non nel base). Penne e teste del corvo sono pezzi rigidi: seguono il
+braccio dal punto in cui sono attaccati (`anchor`) senza piegarsi. Stampa "STATS".
 """
 import math
 import random
@@ -20,7 +21,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 from atlas_paint import noise, smoothstep
-from long_piece import LongPiece, braid, mix, path, ring, rope, swatch
+from long_piece import LongPiece, braid, mix, path, plume, plume_arc, plume_half, ring, rope, swatch
 
 args = sys.argv[sys.argv.index("--") + 1:]
 out, kind = args[:2]
@@ -28,10 +29,11 @@ fine = "--fine" in args
 px = int(args[args.index("--px") + 1]) if "--px" in args else 1024
 random.seed(7)
 
+GIVE = {"base": 1.0, "horn": 1.10, "raven": 1.08}          # di quanto cede la corda tesa: a lunghezza uguale i bracci si chiudevano a ferro di cavallo (48-52 gradi)
 DRAWN = 0.86                                                # pugno-corda ad arco teso: la corda sta nelle dita del PG nel gesto BowShot01 dei pacchetti
 HANDLE = 0.045                                              # più stretta dei 5 cm degli attrezzi: nel pugno delle clip dell'arciere 5 cm bucano i guanti
-WOOD, ROPE, LEATHER, HORN, BRONZE, BONE, CORD, SERVING, TWINE = range(9)
-CREASE = {WOOD: 34, ROPE: 75, LEATHER: 48, HORN: 75, BRONZE: 34, BONE: 75, CORD: 180, SERVING: 180, TWINE: 180}      # gradi oltre i quali lo spigolo è vivo
+WOOD, ROPE, LEATHER, HORN, BRONZE, BONE, CORD, SERVING, TWINE, OAK, STEEL, RAVEN, BEAK, GEM = range(14)
+CREASE = {WOOD: 34, ROPE: 75, LEATHER: 48, HORN: 75, BRONZE: 34, BONE: 75, CORD: 180, SERVING: 180, TWINE: 180, OAK: 50, STEEL: 20, RAVEN: 180, BEAK: 60, GEM: 180}      # gradi oltre i quali lo spigolo è vivo
 
 if kind == "base":
     # linea dell'arco (x, z) dal basso in alto: appena storta, come il ramo da cui viene
@@ -47,7 +49,7 @@ if kind == "base":
             ((0.300, -0.030), (0.334, -0.018), (0.366, -0.026), (0.392, -0.020)), ((0.334, -0.018), (0.326, -0.008)), ((-0.545, -0.022), (-0.580, -0.012), (-0.606, -0.021)), ((-0.580, -0.012), (-0.592, -0.003)),
             ((-0.355, -0.016), (-0.382, -0.026), (-0.412, -0.018)), ((-0.700, 0.012), (-0.722, 0.020)), ((0.690, -0.010), (0.715, -0.016)))    # crepe: (s, metri attorno all'arco)
     CHIPS = ((0.379, 0.026, 0.0110), (-0.541, 0.017, 0.0100), (0.345, -0.023, 0.0090), (-0.394, -0.024, 0.0105), (0.609, 0.022, 0.0075))      # schegge saltate: (s, attorno, raggio)
-else:
+elif kind == "horn":
     half = ((0.003, 0.048), (0.012, 0.096), (0.043, 0.172), (0.040, 0.282), (-0.020, 0.402), (-0.130, 0.514), (-0.220, 0.598), (-0.258, 0.676), (-0.226, 0.752), (-0.138, 0.793))
     LINE = tuple((x, -z) for x, z in half[::-1]) + ((0.0, 0.0),) + half
     MIDDLE, STRING_AT, LIMBER = 10, 0.745, (0.15, 0.30, 0.52, 0.70)
@@ -56,6 +58,16 @@ else:
     COLLARS = ((0.088, 0.1475, 0.0405, 0.0388), (0.756, 0.808, 0.0268, 0.0250))       # da, a, raggio dell'orlo dal lato del pugno e dall'altro
     WRAPS = ((0.7375, 0.7535, 2),)                           # cappio della corda sotto il puntale
     GRIP_HALF, WIRE = 0.094, 0.0212                          # impugnatura e passo del filo di bronzo che la stringe
+else:
+    half = ((0.003, 0.048), (0.012, 0.096), (0.040, 0.180), (0.036, 0.300), (-0.018, 0.430), (-0.105, 0.555), (-0.178, 0.650), (-0.236, 0.722), (-0.275, 0.770))
+    LINE = tuple((x, -z) for x, z in half[::-1]) + ((0.0, 0.0),) + half
+    MIDDLE, STRING_AT, LIMBER = 9, 0.790, (0.13, 0.26, 0.60, 0.76)
+    BODY = ((0.00, 0.0215, 0.0215), (0.10, 0.0220, 0.0220), (0.14, 0.0200, 0.0178), (0.30, 0.0204, 0.0178), (0.50, 0.0190, 0.0168), (0.70, 0.0178, 0.0160), (0.85, 0.0170, 0.0155))
+    COLLARS = ((0.088, 0.1400, 0.0385, 0.0365), (0.385, 0.425, 0.0262, 0.0256), (0.798, 0.824, 0.0232, 0.0236))
+    WRAPS = ((0.7820, 0.7970, 2),)
+    GRIP_HALF, WIRE = 0.094, 0.0212
+    HEAD_AT, HEAD = 0.806, 1.26                                          # da qui il braccio diventa il collo del corvo; grandezza della testa
+    PANELS = ((0.150, 0.375), (0.435, 0.774))                # tratti di braccio con l'intreccio di bronzo
 
 
 # --- linea dell'arco: a riposo e teso ----------------------------------------------------------
@@ -94,9 +106,11 @@ def bent(up: float, down: float) -> tuple:
     return x - x[zero] + line[zero, 0], z - z[zero] + line[zero, 1], angle
 
 
-def at(shape: tuple, n, b, s) -> np.ndarray:
-    x, z, a = (np.interp(s, S, c) for c in shape)
-    return np.stack([x + n * np.cos(a), np.broadcast_to(b, np.shape(s)), z - n * np.sin(a)], axis=-1)
+def at(shape: tuple, n, b, s, held=None) -> np.ndarray:
+    """Punti dell'arco piegato; `held` = s a cui un pezzo rigido è attaccato."""
+    held = s if held is None else held
+    x, z, a = (np.interp(held, S, c) for c in shape)
+    return np.stack([x + n * np.cos(a) + (s - held) * np.sin(a), np.broadcast_to(b, np.shape(s)), z - n * np.sin(a) + (s - held) * np.cos(a)], axis=-1)
 
 
 TIED = -0.8 * half_deep(STRING_AT)                         # dove la corda entra nel cappio, sul ventre
@@ -107,17 +121,18 @@ bends = []
 for way, tie in zip((1, -1), TIES):
     long = np.linalg.norm(tie - MID_REST)
     low, high = 0.0, 2.0
-    for _ in range(40):                                     # quanto si flette il braccio perché la corda resti lunga uguale
+    for _ in range(40):                                     # quanto si flette il braccio perché la corda ci arrivi
         turn = (low + high) / 2
         shape = bent(turn, turn)
         reach = np.linalg.norm(at(shape, TIED, 0.0, way * STRING_AT) - MID_FULL)
-        low, high = (turn, high) if reach > long else (low, turn)
+        low, high = (turn, high) if reach > long * GIVE[kind] else (low, turn)
     bends.append(turn)
 FULL = bent(*bends)
 
 # --- pezzi, sull'arco steso --------------------------------------------------------------------
 bow = LongPiece()
 sweep = bow.sweep
+anchor = {}                                                 # vertice -> s a cui è attaccato il suo pezzo rigido
 on_cord = {}                                                # vertice -> metà di corda a cui appartiene
 
 
@@ -135,6 +150,22 @@ def lashing(s0: float, s1: float, turns: int, lift: float, thick: float, twin: b
         up = -0.0012 if last else lift + thick * abs(math.sin(math.pi * i / steps))
         rows.append([(n, b, s + (0.0 if last else 0.0021 * math.sin(math.atan2(b, n) + s0 * 40)), s) for n, b, _ in ring(s, half_deep(s) + up, half_wide(s) + up, sides)])
     sweep(rows, ROPE, twin=twin)
+
+
+def fittings() -> None:
+    """Collari di bronzo e impugnatura di cuoio degli archi di corno e del corvo."""
+    sides = 24 if fine else 12
+    for s0, s1, near, far in COLLARS:
+        big = near > 0.03
+        lip = 0.0030 if big else 0.0022
+        r = lambda s, more: ring(s, near + (far - near) * (s - s0) / (s1 - s0) + more, near + (far - near) * (s - s0) / (s1 - s0) + more, sides if big or fine else 9)
+        inner = [(s0, -0.0205 if big else -0.0085), (s0, lip - 0.0010), (s0 + 0.0020, lip), (s0 + 0.0062, lip), (s0 + 0.0072, 0.0), (s1 - 0.0072, 0.0), (s1 - 0.0062, lip), (s1 - 0.0020, lip), (s1, lip - 0.0010), (s1, -0.0075)]
+        if not fine:
+            inner = [inner[0], inner[2], inner[3], inner[4], inner[5], inner[6], inner[7], inner[9]]
+        sweep([r(s, more) for s, more in inner], BRONZE, twin=True, dense=1.35)
+    # impugnatura: cuoio rosso, tonda, con la pancia al centro del palmo
+    sides = 20 if fine else 10
+    sweep([ring(s, HANDLE / 2 - 0.0012 + 0.0018 * math.cos(s / GRIP_HALF * 1.35), HANDLE / 2 - 0.0022 + 0.0018 * math.cos(s / GRIP_HALF * 1.35), sides) for s in np.linspace(-GRIP_HALF, GRIP_HALF, 13 if fine else 7)], LEATHER)
 
 
 CROSSED = [(way * math.pi / 2, turn) for way in (1, -1) for turn in (1, -1)]      # cordoni incrociati fra i due polsini: angolo a s = 0, verso
@@ -183,7 +214,7 @@ if kind == "base":
             a, r = crossing(s, middle, turn), 0.0186 + (0.0032 if turn > 0 else 0.0) * math.exp(-(s / 0.011) ** 2)
             track.append((r * math.cos(a), r * math.sin(a), s))
         bow.strand(track, 0.0042, 3.0 + i, TWINE, 6 if fine else 3)
-else:
+elif kind == "horn":
     # corno: un dosso per anello di crescita, più fitti e più bassi verso la punta, forti dal lato del bersaglio e quasi lisci sul ventre
     sides = 18 if fine else 8
     RIDGES, s = [], HORN_FROM + 0.034
@@ -210,15 +241,7 @@ else:
             row.append((n * (half_deep(s) + bump + keel), b * (half_wide(s) + bump * 0.8), s + float(lean * n + swing * b), s))
         rows.append(row)
     sweep(rows, HORN, chop=(len(rows) // 2 - 3,), twin=True)
-    sides = 24 if fine else 12
-    for s0, s1, near, far in COLLARS:
-        big = near > 0.03
-        lip = 0.0030 if big else 0.0022
-        r = lambda s, more: ring(s, near + (far - near) * (s - s0) / (s1 - s0) + more, near + (far - near) * (s - s0) / (s1 - s0) + more, sides if big or fine else 9)
-        inner = [(s0, -0.0205 if big else -0.0085), (s0, lip - 0.0010), (s0 + 0.0020, lip), (s0 + 0.0062, lip), (s0 + 0.0072, 0.0), (s1 - 0.0072, 0.0), (s1 - 0.0062, lip), (s1 - 0.0020, lip), (s1, lip - 0.0010), (s1, -0.0075)]
-        if not fine:
-            inner = [inner[0], inner[2], inner[3], inner[4], inner[5], inner[6], inner[7], inner[9]]
-        sweep([r(s, more) for s, more in inner], BRONZE, twin=True, dense=1.35)
+    fittings()
     # puntale d'osso: dal collare alla punta, che torna verso il bersaglio
     end = S[-1]
     sides = 16 if fine else 8
@@ -229,9 +252,96 @@ else:
         rows.append(ring(s, r * 1.06, r * 0.94, sides))
     sweep(rows, BONE, twin=True, tip=(0.0, 0.0, end))
     lashing(*WRAPS[0], 0.0012, 0.0030, twin=True)
-    # impugnatura: cuoio rosso, tonda, con la pancia al centro del palmo
+else:
+    def place(made: range, moves: list) -> None:
+        """Mette un pezzo rigido, disegnato per conto suo, in ogni posto di `moves`: (spostamento in (n, b, s), s a cui è attaccato, specchiato)."""
+        own = {v for i in made for v in bow.faces[i]}
+        for move, held, flip in moves[1:]:
+            first = len(bow.verts)
+            bow.copy(made, move, flip)
+            anchor.update(dict.fromkeys(range(first, len(bow.verts)), held))
+        for v in own:
+            bow.verts[v] = moves[0][0](*bow.verts[v])
+        anchor.update(dict.fromkeys(own, moves[0][1]))
+
+    def both(moves: list) -> list:
+        """Gli stessi posti anche sul braccio di sotto."""
+        down = lambda move: lambda *q: (lambda n, b, s: (n, b, -s))(*move(*q))
+        return moves + [(down(move), -held, not flip) for move, held, flip in moves]
+
+    # braccio di quercia, coi fianchi piatti per l'intreccio
     sides = 20 if fine else 10
-    sweep([ring(s, HANDLE / 2 - 0.0012 + 0.0018 * math.cos(s / GRIP_HALF * 1.35), HANDLE / 2 - 0.0022 + 0.0018 * math.cos(s / GRIP_HALF * 1.35), sides) for s in np.linspace(-GRIP_HALF, GRIP_HALF, 13 if fine else 7)], LEATHER)
+    flat_side = lambda v: math.copysign(abs(v) ** 0.72, v)
+    stops = list(np.linspace(0.128, HEAD_AT + 0.004, 25 if fine else 10))
+    rows = []
+    for s in stops:
+        deep, wide = half_deep(s), half_wide(s)
+        rows.append([(deep * flat_side(n), wide * flat_side(b), s) for n, b, _ in ring(s, 1.0, 1.0, sides)])
+    sweep(rows, OAK, chop=(len(rows) // 2,), twin=True)
+    lashing(*WRAPS[0], 0.0024, 0.0030, twin=True)
+    fittings()
+
+    # penne: lama d'acciaio con la costa in mezzo, disegnata in (larghezza verso il bersaglio, spessore, lunghezza)
+    def feather(kind_at: float, long: float, wide: float, thick: float) -> range:
+        rows = []
+        for u in (np.linspace(0, 0.95, 12) if fine else (0.0, 0.22, 0.50, 0.78)):
+            half, off = plume_half(u) * wide, plume_arc(u) * long
+            t = thick * (1 - 0.75 * u)
+            rows.append([(off - half, 0.0, kind_at + u * long), (off, -t, kind_at + u * long), (off + half, 0.0, kind_at + u * long), (off, t, kind_at + u * long)])
+        return sweep(rows, STEEL, tip=(plume_arc(1.0) * long, 0.0, kind_at + long))
+
+    def leaning(kind_at: float, root: float, angle: float, size: float, splay: float = 0.0, aside: float = 0.0) -> tuple:
+        """Una penna attaccata al dorso a s = `root`, inclinata di `angle` dal braccio e aperta di `splay` su un fianco."""
+        ca, sa, cb, sb = math.cos(angle), math.sin(angle), math.cos(splay), math.sin(splay)
+        rise = half_deep(root) - 0.008
+
+        def move(w, t, l):
+            l = l - kind_at
+            along, b = l * cb - t * sb, l * sb + t * cb
+            return rise + (along * sa + w * ca) * size, b * size + aside, root + (along * ca - w * sa) * size
+        return move, root, False
+
+    LONG, SHORT = (1.0, 0.190, 0.0230, 0.0044), (2.0, 0.120, 0.0195, 0.0038)
+    place(feather(*LONG), both([leaning(1.0, root, math.radians(lean), size) for root, lean, size in
+                                zip(np.linspace(0.158, 0.640, 6), (37, 32, 27, 25, 25, 24), (0.86, 0.98, 1.04, 1.0, 0.94, 0.84))]))
+    place(feather(*SHORT), both([leaning(2.0, root, math.radians(lean), size, way * math.radians(7), way * 0.0085) for way in (1, -1) for root, lean, size in
+                                 zip(np.linspace(0.176, 0.676, 5), (27, 23, 20, 18, 17), (0.92, 1.04, 1.04, 1.0, 0.92))]))
+
+    # testa di corvo: il braccio diventa il collo, curva verso il bersaglio e finisce nel becco. Disegnata dritta in (u = verso il cranio, b, l = lungo il collo)
+    ALONG = np.linspace(0, 0.20, 401)
+    CURL = np.radians(np.interp(ALONG, (0.0, 0.010, 0.030, 0.056, 0.080, 0.118, 0.145, 0.175), (0, 4, 30, 68, 82, 84, 98, 138)))
+    WAY = [np.append(0, np.cumsum(f(CURL))[:-1]) * ALONG[1] for f in (np.sin, np.cos)]
+
+    def head(u, b, l):
+        n, s, turn = (np.interp(max(l, 0.0), ALONG, c) for c in (*WAY, CURL))
+        return (n - u * math.cos(turn)) * HEAD, b * HEAD, HEAD_AT + (s + u * math.sin(turn) + min(l, 0.0)) * HEAD
+
+    def shell(rows: tuple, part: int, count: int, narrow: float = 0.0, skew: float = 0.0, **ends) -> range:
+        """Pelle ad anelli (l, sopra, sotto, mezza larghezza); `narrow` stringe il sopra, `skew` tira indietro la base dalla parte del cranio."""
+        if fine:
+            f = np.linspace(0, len(rows) - 1, 3 * len(rows) - 2)
+            col = [spline(tuple((row[0], row[k]) for row in rows), len(f))[1] for k in (1, 2, 3)]
+            rows = [(col[0][i, 0], *(c[i, 1] for c in col)) for i in range(len(f))]
+        made = []
+        for l, up, low, wide in rows:
+            made.append([((up if n < 0 else low) * -n, b * wide * (1 - narrow * max(-n, 0)), l + skew * n * (l < rows[0][0] + 0.003)) for n, b, _ in ring(l, 1.0, 1.0, count)])
+        return sweep(made, part, **ends)
+
+    BROW = lambda l: 0.0150 - 0.17 * (l - 0.0710)            # quota del sopracciglio, verso il cranio
+    skull = ((0.004, 0.0138, 0.0138, 0.0128), (0.018, 0.0156, 0.0146, 0.0146), (0.032, 0.0205, 0.0160, 0.0182), (0.046, 0.0262, 0.0180, 0.0222), (0.062, 0.0300, 0.0206, 0.0250), (0.078, 0.0298, 0.0210, 0.0248), (0.092, 0.0240, 0.0190, 0.0208), (0.104, 0.0150, 0.0140, 0.0140))
+    beak = ((0.0900, 0.0150, 0.0130, 0.0140), (0.0902, 0.0202, 0.0186, 0.0196), (0.108, 0.0186, 0.0156, 0.0160), (0.128, 0.0166, 0.0116, 0.0126), (0.146, 0.0132, 0.0066, 0.0086), (0.160, 0.0088, 0.0020, 0.0050))
+    place(shell(skull, RAVEN, 24 if fine else 12), both([(head, HEAD_AT, False)]))
+    place(shell(beak, BEAK, 18 if fine else 10, 0.40, 0.006, tip=(0.0010, 0.0, 0.1780)), both([(head, HEAD_AT, False)]))
+    # occhio: goccia di granato in (l, u, sporgenza)
+    EYE = (0.0710, 0.0060, 0.0232)
+    # sopracciglio: una costola di bronzo che esce dalla fronte e scende fino al becco
+    skin = lambda l, u: np.interp(l, [q[0] for q in skull], [q[3] for q in skull]) * math.sqrt(1 - (u / np.interp(l, [q[0] for q in skull], [q[1] for q in skull])) ** 2)
+    brow = [[(BROW(l) + y * f, skin(l, BROW(l)) + (x * f if x > 0 else x), l) for y, x in ((-0.0024, -0.0025), (-0.0010, 0.0026), (0.0010, 0.0022), (0.0042, -0.0025))]
+            for l, f in ((0.0500, 0.15), (0.0600, 0.8), (0.0710, 1.1), (0.0830, 1.0), (0.0950, 0.6))]
+    place(sweep(brow, BRONZE), both([(head, HEAD_AT, False), (lambda u, b, l: head(u, -b, l), HEAD_AT, True)]))
+    dome = [[(-q * r, w * r, h) for q, w, _ in ring(h, 1.0, 1.0, 14 if fine else 7)] for r, h in ((0.0062, 0.0), (0.0056, 0.0028), (0.0034, 0.0046))]
+    eye = lambda way: (lambda x, y, h: head(EYE[1] + y, way * (EYE[2] + h), EYE[0] + x), HEAD_AT, way < 0)
+    place(sweep(dome, GEM, tip=(0.0, 0.0, 0.0053)), both([eye(1), eye(-1)]))
 
 # corda: due metà che partono dal centro; ogni tratto usa lo stesso pezzetto di texture. Al centro la fasciatura dove si incocca
 CORD_R, PIECE = 0.0038, 0.095
@@ -359,7 +469,7 @@ for one in sorted(set(bow.parts)):
             c = c * under[:, None]
             rr, k = 0.64 - 0.14 * worn, still
         else:
-            c = mix((0.180, 0.033, 0.038), (0.400, 0.098, 0.094), worn) * ratio
+            c = mix(*(((0.180, 0.033, 0.038), (0.400, 0.098, 0.094)) if kind == "horn" else ((0.170, 0.030, 0.052), (0.390, 0.090, 0.130))), worn) * ratio
             lap = ((s + phi / math.tau * WIRE) / WIRE) % 1                          # striscia di cuoio a spirale, col filo di bronzo nella giunta
             wire = np.minimum(lap, 1 - lap) * WIRE
             c = mix(c, c * 1.6 + 0.02, 0.50 * np.exp(-((lap - 0.45) / 0.22) ** 2) * worn)
@@ -421,6 +531,95 @@ for one in sorted(set(bow.parts)):
             h = h + np.where(band, 0.0024 * relief - 0.0008 * groove, 0) + np.where(here & ~band, 0.0018, 0)
             rim = here & (np.abs(across) > free + 0.0010)
             c = np.where(rim[:, None], mix(c, (0.700, 0.545, 0.320), 0.55 * smoothstep(0.32, 0.68, noise(p, 70, 53, 2))), c)
+    elif one == OAK:
+        fibre, cloud = grain(520, 81, 0.03), noise(p, 34, 82, 3)
+        c = mix((0.060, 0.050, 0.046), (0.200, 0.165, 0.145), np.clip(0.75 * fibre + 0.35 * cloud - 0.05, 0, 1))
+        split = smoothstep(0.66, 0.74, grain(300, 83, 0.02, 2))
+        c, h, k, rr = c * (1 - 0.6 * split)[:, None], 0.0009 * fibre - 0.0008 * split, still.copy(), 0.62 - 0.12 * cloud
+        back = np.maximum(n / half_deep(s) - 0.62, 0) / 0.38
+        c = c * (1 - 0.45 * back)[:, None]                                          # sotto le penne è più buio
+        for s0, s1 in PANELS:                               # intreccio di bronzo sui due fianchi, chiuso a punta
+            inside = np.minimum(s - s0, s1 - s)
+            taper = np.sqrt(np.clip(inside / 0.022, 0, 1))
+            pace = math.tau * round((s1 - s0) / 0.066) / (s1 - s0)
+            seen, middle = braid(n, (s - s0) * pace, still + pace, 0.0092, 0.0025, 0.0010)
+            seen = np.where(inside > 0, np.minimum(seen, 0.0125 * taper - np.abs(n)), -1)
+            on = smoothstep(-0.0004, 0.0005, seen)
+            near = np.where(inside > 0, np.exp(-(np.maximum(-seen, 0) / 0.0020) ** 2), 0)
+            c = c * (1 - 0.70 * near * (1 - on))[:, None]                           # incavo attorno al filo
+            metal_c = mix((0.350, 0.262, 0.135), (0.700, 0.560, 0.330), np.clip(0.55 * smoothstep(0.0, 0.0024, seen) + 0.6 * noise(p, 90, 84, 2) - 0.05, 0, 1))
+            c = mix(c, metal_c, on)
+            h, k, rr = h * (1 - on) + 0.0030 * on * np.sqrt(np.clip(seen / 0.0025, 0, 1)) - 0.0010 * near * (1 - on), np.maximum(k, 0.42 * on), rr * (1 - on) + 0.42 * on
+        edge = np.minimum(np.abs(s - COLLARS[0][1]), np.minimum(np.abs(s - COLLARS[1][0]), np.minimum(np.abs(s - COLLARS[1][1]), np.abs(s - COLLARS[2][0]))))
+        c = c * (1 - 0.65 * np.exp(-edge / 0.0050))[:, None]
+    elif one == STEEL:
+        short = s > 1.9
+        long_, wide_ = np.where(short, SHORT[1], LONG[1]), np.where(short, SHORT[2], LONG[2])
+        u = np.clip((s - np.where(short, 2.0, 1.0)) / long_, 0, 1)
+        c, h, rr, k = plume(n, b, u, long_, wide_, p, np.where(short, 1.22, 1.0))
+    elif one in (RAVEN, BEAK):
+        # qui n = verso il cranio, s = lungo il collo fino alla punta del becco
+        ratio, fleck = swatch("bronze", n + 0.4, s + 0.1, 0.16, 1.0)
+        old = smoothstep(0.48, 0.76, noise(p, 38, 91, 4))
+        bronze = mix(mix((0.310, 0.222, 0.112), (0.560, 0.430, 0.235), noise(p, 30, 92, 3)), (0.190, 0.135, 0.075), 0.60 * old) * ratio
+        bh, br, bk = 0.0005 * np.clip(fleck - 1, -0.7, 0.7), 0.44 + 0.20 * old, 0.42 - 0.18 * old
+        if one == RAVEN:
+            cloud = noise(p, 34, 93, 3)
+            fibre = noise(np.stack([n, b, s * 0.06], axis=1), 520, 94, 3)
+            c = mix((0.060, 0.050, 0.046), (0.200, 0.165, 0.145), np.clip(0.75 * fibre + 0.35 * cloud - 0.05, 0, 1))
+            h, rr, k = 0.0007 * fibre, 0.60 - 0.12 * cloud, still
+            # penne del collo: tre file di lingue a punta che scendono verso il braccio, ognuna con la costa e il bordo di bronzo
+            turned = np.arctan2(np.abs(b), n)                                       # 0 = nuca, pi = gola
+            across, down = turned * 0.0205, 0.0530 + 0.0060 * np.cos(turned) - s
+            WIDE, LONG_ = math.pi * 0.0205 / 5, 0.0190
+            best, spine_, edge_, depth = still - 1, still.copy(), still.copy(), still.copy()
+            for line_ in range(3, -1, -1):                                          # la fila più vicina alla faccia sta sopra
+                along = (down - line_ * 0.0150) / LONG_
+                x = np.abs((across / WIDE + 0.5 * (line_ % 2)) % 1 - 0.5) * 2       # 0 = costa, 1 = fra una penna e l'altra
+                room = np.sqrt(np.clip(1 - np.clip((along - 0.35) / 0.65, 0, 1) ** 1.6, 0, 1)) - x
+                inside = (along > 0) & (along < 1) & (room > 0)
+                far = np.minimum(room * WIDE / 2, np.where(along > 0.35, (1 - along) * LONG_, 1))
+                best = np.where(inside, line_, best)
+                spine_ = np.where(inside, np.exp(-(x * WIDE / 2 / 0.0009) ** 2) * smoothstep(0.0, 0.15, along) * smoothstep(1.0, 0.8, along), spine_)
+                edge_ = np.where(inside, 1 - smoothstep(0.0004, 0.0015, far), edge_)
+                depth = np.where(inside, along, depth)
+            on = best >= 0
+            c = np.where(on[:, None], c * (0.55 + 0.75 * depth)[:, None], c)
+            h = h + np.where(on, 0.0012 * depth + 0.0008 * spine_, 0)
+            c = mix(c, bronze * 1.15, 0.88 * edge_ * on)
+            k = np.maximum(k, 0.40 * edge_ * on)
+            h = h + 0.0009 * edge_ * on
+            c = c * (1 - 0.55 * np.exp(-np.maximum(s - 0.017, 0) / 0.0040))[:, None]                                   # ombra del collare
+            # occhio: anello di bronzo con una coda sul collo, come gli intagli delle polene
+            x, y = s - EYE[0], n - EYE[1]
+            ring_ = 0.0013 - np.abs(np.hypot(x, y) - 0.0096)
+            tail = 0.0014 - np.abs(y + 0.0030 - 0.10 * x + 9.0 * x ** 2)            # coda che scende sul collo
+            tail = np.where(x < -0.0075, np.minimum(tail, (x + 0.0360) * 0.10), -1)
+            line_ = np.where(np.abs(b) > 0.006, np.maximum(ring_, tail), -1)
+            on = smoothstep(-0.0004, 0.0004, line_)
+            near = np.exp(-(np.maximum(-line_, 0) / 0.0016) ** 2)
+            c = c * (1 - 0.70 * near * (1 - on))[:, None]
+            c = mix(c, bronze * 1.30, on)
+            h, rr, k = h * (1 - on) + 0.0022 * on - 0.0008 * near * (1 - on), rr * (1 - on) + 0.42 * on, np.maximum(k, 0.42 * on)
+            c = c * (1 - 0.75 * np.exp(-np.maximum(np.hypot(x, y) - 0.0062, 0) / 0.0016) * (np.hypot(x, y) < 0.0085))[:, None]      # fondo dell'orbita
+            c = c * (1 - 0.65 * np.exp(-np.maximum(0.0895 - 0.006 * n / 0.020 - s, 0) / 0.0022))[:, None]              # giunta col becco
+        else:
+            c, h, rr, k = bronze * 1.12, bh, br - 0.05, bk
+            up = np.interp(s, [q[0] for q in beak[1:]] + [0.178], [q[1] for q in beak[1:]] + [0.0020])
+            mouth = np.abs(n - np.interp(s, (0.084, 0.108, 0.140, 0.160), (-0.0070, -0.0050, -0.0036, -0.0010)))
+            gap = np.exp(-(mouth / 0.0011) ** 2) * (s < 0.156)
+            c, h = c * (1 - 0.88 * gap)[:, None], h - 0.0016 * gap
+            lip = np.exp(-((mouth - 0.0036) / 0.0010) ** 2) * (n > -0.006) * (s < 0.152)
+            c, h = c * (1 + 0.45 * lip)[:, None], h + 0.0009 * lip
+            ridge = np.exp(-((n - up) / 0.0036) ** 2)
+            c = mix(c, (0.780, 0.625, 0.375), 0.55 * ridge)                         # colmo lucidato
+            band = np.abs(s + 0.006 * n / 0.020 - 0.0945)                           # cordoncino alla base del becco
+            c, h = c * (1 - 0.60 * np.exp(-((band - 0.0042) / 0.0008) ** 2))[:, None], h + 0.0012 * smoothstep(0.0042, 0.0028, band)
+            hole = np.hypot((s - 0.1060) / 2.2, n - 0.0075) - 0.0013                # narice
+            c, h = mix(c, (0.080, 0.050, 0.032), 1 - smoothstep(-0.0003, 0.0006, hole)), h - 0.0012 * (1 - smoothstep(-0.0003, 0.0008, hole))
+    elif one == GEM:
+        c = mix((0.130, 0.010, 0.022), (0.420, 0.040, 0.065), smoothstep(0.35, 1.0, 1 - r / 0.0070) * 0.8 + 0.2 * noise(p, 300, 95, 2))
+        h, rr, k = still, still + 0.16, still
     elif one == BONE:
         u = (s - 0.796) / (S[-1] - 0.796)
         fibre = grain(420, 61, 0.05)
@@ -440,11 +639,12 @@ for one in sorted(set(bow.parts)):
 
 # --- modello: lo stesso arco, piegato a riposo e teso ------------------------------------------
 flat = np.array(bow.verts, np.float64)
+fixed = np.array([anchor.get(i, q[2]) for i, q in enumerate(bow.verts)])
 halves = np.array([on_cord.get(i, 0) for i in range(len(flat))])
 
 
 def posed(shape: tuple, middle: np.ndarray) -> np.ndarray:
-    where = at(shape, flat[:, 0], flat[:, 1], flat[:, 2])
+    where = at(shape, flat[:, 0], flat[:, 1], flat[:, 2], fixed)
     for way, long in zip((1, -1), lengths):                 # le due metà di corda: dal centro al braccio
         m = halves == way
         tie = at(shape, TIED, 0.0, way * STRING_AT)
@@ -467,7 +667,7 @@ for label, where in (("Grip", (0, 0, 0)), ("Nock", MID_REST), ("NockFull", MID_F
         point["handle_diameter"] = HANDLE
     bpy.context.scene.collection.objects.link(point)
 bpy.context.view_layer.update()
-print("TRIS", bow.tris(mesh, ("legno", "legature", "cuoio", "corno", "bronzo", "osso", "corda", "fasciatura", "cordoni")))
+print("TRIS", bow.tris(mesh, ("legno", "legature", "cuoio", "corno", "bronzo", "osso", "corda", "fasciatura", "cordoni", "quercia", "penne", "testa", "becco", "occhi")))
 print(f"TENSIONE riposo {-MID_REST[0]:.3f} m, tesa {DRAWN:.2f} m, bracci flessi di {math.degrees(bends[0]):.0f} e {math.degrees(bends[1]):.0f} gradi, corda {sum(lengths):.3f} m")
 print(f"STATS tris={len(mesh.loop_triangles)} size_m={obj.dimensions.x:.3f}x{obj.dimensions.y:.3f}x{obj.dimensions.z:.3f} tex={px} pieno={(bow.owner >= 0).mean():.0%} punti_per_metro={np.median(bow.meter[bow.owner >= 0]):.0f}")
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_image_format="AUTO", export_yup=True, export_extras=True, export_morph=True, export_morph_normal=True)

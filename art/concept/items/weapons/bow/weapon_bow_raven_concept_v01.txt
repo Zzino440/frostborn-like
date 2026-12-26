@@ -1,0 +1,21 @@
+Arco raro del corvo (approvato dall'utente il 2026-12-26, a tema con l'outfit raro raven). Schizzo a colori da script, ridipinto con prep.py edit; teste rifatte da vicino e specchiate.
+
+Turn this rough flat sketch of one strung bow into a finished, extremely detailed masterwork asset. Keep the same overall silhouette, the same curves, the same position and the same diagonal angle, and keep exactly one single thin straight bowstring in the same place, one bow only. This is a rare, precious weapon made by the best craftsman of the north, clearly far richer than a common hunting bow: many different handcrafted parts, layered materials, deep carving and engraving. Theme: the raven. The dark blades along the outer side of both limbs are two overlapping rows of forged steel feathers like a folded raven wing: solid metal plates shaped like feathers, dark gunmetal steel, raised central rib, thin pale polished edge, no soft feathers. The limbs are black oak carved with interlaced nordic knotwork inlaid with bronze. Both ends are sculpted old bronze raven heads seen in profile, with a thick short strong beak, engraved feathers on the head and a small dark red garnet eye. The golden bands are wide bronze collars with braided relief. The handle is wrapped with overlapping wine red leather strips and fine bronze wire. Muted natural colors. stylized-realistic 3D game asset for a dark nordic fantasy survival game, believable hand-crafted materials, chunky readable shapes, subtle wear and scratches, painterly textures, single object, whole object visible and centered, soft studio lighting, isolated on plain light grey background, no text, no snow, clean silhouette, no arrow, nothing dangling
+
+source: weapon_bow_raven_sketch.png (bow_sketch_special.py)
+workflow: klein4b_edit
+edit_cand1: seed 511, file: weapon_bow_r_raven_511_00001_.png
+edit_cand2: seed 622, file: weapon_bow_r_raven_622_00001_.png
+edit_cand3: seed 733, file: weapon_bow_r_raven_733_00001_.png
+
+edit_cand4: edit_cand2 con le teste rifatte: raven_head_sketch2.png -> edit_raven_head2.txt (seed 55, raven_h2_55_00001_.png) -> edit_raven_head3.txt (seed 22, raven_h3_22_00001_.png) -> join_raven.py (becco -18%, testa specchiata in alto)
+
+== teste, edit_raven_head2.txt
+Keep exactly the same image and the same framing. A sculpted golden bronze raven head decorates the end of a black wooden bow limb with steel feathers. Finish the smooth beak on the left so that it is cast in one piece with the head, in exactly the same worn golden bronze: a short, very thick, blunt raven beak with a gently curved top, fine engraved lines along the top edge and one closed mouth line. The only eye is the red garnet. Do not add any other eye, any hole, any spot, any rope. The engraved feather lines of the head flow onto the base of the beak. Plain flat light grey background, no shadow, no text.
+
+== teste, edit_raven_head3.txt
+Keep exactly the same image, the same framing, the same beak shape and the same bronze color. Change only the joint between the beak and the head: the hard edge disappears, small engraved bronze feathers of the head overlap the base of the upper beak and the back end of the lower beak, so that beak, cheek and chin are one continuous sculpted bronze raven head, the chin flowing smoothly into the round throat. No other eye, no hole. Plain flat light grey background, no shadow, no text.
+file: weapon_bow_r_raven_622_00001_.png
+file: raven_h2_55_00001_.png
+file: raven_h3_22_00001_.png
+schizzi, script e scartati (solo in locale): art/blender/items/weapons/bow/prove/raro/

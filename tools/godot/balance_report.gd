@@ -58,6 +58,7 @@ const MILESTONES := [
 	["Seax di ferro", {&"weapon_seax_iron": 1}, 5.0, 12.0],
 	["Arco di tasso", {&"weapon_bow_base": 1}, 1.5, 3.0],
 	["Arco di corno", {&"weapon_bow_horn": 1}, 5.0, 12.0],
+	["Arco del corvo", {&"weapon_bow_raven": 1}, 15.0, 32.0],
 	["Arma del guardiano", {&"weapon_sword_warden": 1}, 15.0, 32.0],
 	["Arma del custode", {&"weapon_sword_runekeeper": 1}, 38.0, 75.0],
 	["Attrezzo rinforzato", {&"tool_pickaxe_hard": 1}, 15.0, 28.0],
@@ -73,7 +74,7 @@ const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
 const TIERS := [
 	[["hunter"], [&"weapon_spear_bone", &"weapon_bow_base"], 20, 1, 7],
 	[["studded", "bulwark"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war", &"weapon_bow_horn"], 40, 7, 12],
-	[["explorer", "raven"], [&"weapon_spear_warden", &"weapon_sword_warden", &"weapon_axe_warden"], 60, 12, 18],
+	[["explorer", "raven"], [&"weapon_spear_warden", &"weapon_sword_warden", &"weapon_axe_warden", &"weapon_bow_raven"], 60, 12, 18],
 	[["runekeeper", "wolf", "jarl"], [&"weapon_spear_runekeeper", &"weapon_sword_runekeeper", &"weapon_axe_runekeeper"], 80, 18, 25],
 ]
 const GROWING := 25          ## livelli che devono aprire qualcosa (Progress.GROWING)

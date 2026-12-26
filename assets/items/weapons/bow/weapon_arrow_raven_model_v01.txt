@@ -1,0 +1,6 @@
+weapon_arrow raven v01: freccia dell'arco del corvo, approvata il 2026-12-26
+origine: nessun concept suo, dai materiali di weapon_bow_raven v01; punta d'acciaio con le alette, due penne nere e una grigia
+script: tools/blender/make_quiver.py -- <out.glb> raven --arrow (1024), poi slim_model.py --tex 256; senza crediti
+risultato: 307 tris, 3 texture 256 (colore, ORM, normale), 0,03 MB, lunga 0,96 m
+origine alla cocca, punta verso -Z; la tira game/systems/combat/projectile.gd
+versione alta (solo in locale): art/blender/items/weapons/bow/weapon_arrow_raven_model_v01_hires.glb = stessa forma, texture 1024

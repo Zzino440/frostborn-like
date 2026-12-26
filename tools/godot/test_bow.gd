@@ -6,7 +6,7 @@ extends SceneTree
 ## Deve dare `BOW ok`.
 
 const SAVE := "user://test_bow/character.json"
-const BOWS := ["weapon_bow_base", "weapon_bow_horn"]
+const BOWS := ["weapon_bow_base", "weapon_bow_horn", "weapon_bow_raven"]
 const PLACE := Vector3(-6, 0, -14)
 
 var _fails := 0

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/weapons/bow/weapon_bow_raven_icon_v01.png" id="2"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_bow_raven_model_v01.glb" id="3"]
+[ext_resource type="Resource" path="res://data/actions/action_bow_draw.tres" id="4"]
+[ext_resource type="Script" path="res://game/systems/combat/attack_data.gd" id="5"]
+[ext_resource type="Script" path="res://game/systems/combat/bow_data.gd" id="6"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_arrow_raven_model_v01.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/items/weapons/bow/weapon_quiver_raven_model_v01.glb" id="8"]
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_copper_base.tres" id="mend"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("5")
+damage = 100.0
+reach = 7.5
+lunge = 0.0
+
+[sub_resource type="Resource" id="bow"]
+script = ExtResource("6")
+arrow = ExtResource("7")
+quiver = ExtResource("8")
+speed = 30.0
+
+[resource]
+script = ExtResource("1")
+id = &"weapon_bow_raven"
+kind = 2
+display_name = "Arco del corvo"
+description = "Quercia nera e penne d'acciaio, con due teste di corvo in cima ai bracci. Dove guardano loro, la freccia arriva."
+icon = ExtResource("2")
+rarity = 2
+held_scene = ExtResource("3")
+action = ExtResource("4")
+attack = SubResource("attack")
+bow = SubResource("bow")
+durability = 560
+mend_with = ExtResource("mend")
+mend_count = 7
+power = 22

@@ -101,7 +101,7 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 |---|---|---|---|---|---|---|---|---|
 | 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / 15% | 6,2 min | 2,1 min |
 | 2 battitore o veterano | + lingotti, chiodi, cuoio | spada di ferro, seax, ascia da guerra | fucina | 8–11 | 40 | 12 / 22% | 16,2 min | 9,7–11,2 min |
-| 3 esploratore o corvo, armi del guardiano | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | lancia, spada, ascia | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
+| 3 esploratore o corvo, armi del guardiano | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | lancia, spada, ascia, arco del corvo | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
 | 4 custode delle rune, signore dei lupi o jarl, armi del custode | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo; jarl: rame) | lancia, spada, ascia | pietra delle rune; stivali e bracciali all'incudine | 19–24 | 80 | 20 / 37% | 110 min | 43–74 min |
 
 - **Due vestiti del grado 2** (2026-12-24, serie del guerriero): il veterano (`bulwark`) sta accanto al battitore, stessi livelli, stazione, difesa, Forza e segni. Finché la serie non è finita è una scelta d'aspetto; poi «Armature per tipo», qui sotto. Costa più ferro e meno cuoio: oltre ai pezzi da cacciatore, 13 minerali di ferro contro 9 e una pelle contro quasi 5. Lavoro attivo 16,3 min contro 16,2. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia.
@@ -169,7 +169,7 @@ Dati per scontati da Claude, da dire se non vanno: i segni per grado restano e s
 
 (2026-12-25, **martello di Ketill** `weapon_hammer_smith`, grado 4, non si crea: solo dallo scrigno del Fabbro, una discesa su cinque e sicuro entro la quinta. Danno 106 con i tempi dell'ascia (~117 al secondo) più le braci del terzo colpo, 3 bruciature da 12 (~14 al secondo): 130 come le altre armi del grado, se chi le prende ci resta sopra; di più contro un gruppo. Forza 30, 1.250 usi, si ripara con 10 acciai come l'ascia del custode. Arriva prima delle altre armi del grado: è il premio di chi torna da Ketill. `balance_report.gd` conta le braci e lo controlla (`UNIQUES`). Numeri di Claude.)
 
-(2026-12-26, **archi**, numeri di Claude: l'85% del danno al secondo del loro grado (`FROM_AFAR` in `balance_report.gd`), perché chi tira sta al sicuro. Un colpo ogni 1,18 s, portata 7,5 m. **Di tasso** `weapon_bow_base`, grado 1: danno 59 (50 al secondo), 145 usi, 10 legna, 2 funi, 3 ossa, livello 4, a mano: 2,0 min; si ripara con 6 funi (44%). **Di corno** `weapon_bow_horn`, grado 2: danno 76 (64 al secondo), 415 usi, dall'arco di tasso con 6 ossa, 6 strisce, 3 resine, 2 lingotti, fucina, livello 9: 9,4 min; si ripara con 3 lingotti (45%). Tutti e due anche nei bauli del loro grado. Le frecce sono gratis finché sono infinite.) **Con le due mosse** (stesso giorno), terre arancioni, arco di corno contro spada d'acciaio, 4 semi (`fight_cost.gd -- arancioni --weapon=weapon_bow_horn`): scontri lunghi uguali (6–15 s contro 7–16); con una mano normale si perde un po' meno vita (4–33% contro 7–34%), tenendo solo premuto Attacco in mezzo a un gruppo di più (tre lupi neri 134% contro 80%). Premia chi si muove, e va bene così.
+(2026-12-26, **archi**, numeri di Claude: l'85% del danno al secondo del loro grado (`FROM_AFAR` in `balance_report.gd`), perché chi tira sta al sicuro. Un colpo ogni 1,18 s, portata 7,5 m. **Di tasso** `weapon_bow_base`, grado 1: danno 59 (50 al secondo), 145 usi, 10 legna, 2 funi, 3 ossa, livello 4, a mano: 2,0 min; si ripara con 6 funi (44%). **Di corno** `weapon_bow_horn`, grado 2: danno 76 (64 al secondo), 415 usi, dall'arco di tasso con 6 ossa, 6 strisce, 3 resine, 2 lingotti, fucina, livello 9: 9,4 min; si ripara con 3 lingotti (45%). **Del corvo** `weapon_bow_raven`, grado 3: danno 100 (85 al secondo), freccia più svelta (30 m/s), 560 usi, dall'arco di corno con 5 rame, 2 lingotti di ferro, 3 assi dure, 4 strisce, 2 argento, incudine, livello 15: 25,1 min; si ripara con 7 rame (49%). Tutti e tre anche nei bauli del loro grado. Le frecce sono gratis finché sono infinite.) **Con le due mosse** (stesso giorno), terre arancioni, arco di corno contro spada d'acciaio, 4 semi (`fight_cost.gd -- arancioni --weapon=weapon_bow_horn`): scontri lunghi uguali (6–15 s contro 7–16); con una mano normale si perde un po' meno vita (4–33% contro 7–34%), tenendo solo premuto Attacco in mezzo a un gruppo di più (tre lupi neri 134% contro 80%). Premia chi si muove, e va bene così.
 
 (2026-12-22, combattimento più fluido: spada e ascia colpiscono più spesso e ogni colpo fa in proporzione meno danno, il danno al secondo è lo stesso. Gli usi salgono altrettanto, così un'arma dura gli stessi scontri: spada 660/930/1410, ascia 590/830/1250. [combat.md](combat.md) → «Colpire senza sprechi».)
 
@@ -194,7 +194,7 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 | Livello | Ricette | Livello | Ricette |
 |---|---|---|---|
 | 1 | attrezzi di pietra, lancia, fune, unguento, baule, banco, assi; cucina e altri arredi, che aspettano il focolare | 14 | piccone rinforzato, lancia del guardiano, braghe dell'esploratore e del corvo |
-| 2 | bende, guanti da cacciatore | 15 | zaino del guardiano, accetta rinforzata, cappello dell'esploratore, elmo del corvo |
+| 2 | bende, guanti da cacciatore | 15 | zaino del guardiano, accetta rinforzata, arco del corvo, cappello dell'esploratore, elmo del corvo |
 | 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada del guardiano, giacca dell'esploratore, corazza del corvo |
 | 4 | fucina, lingotti, braghe da cacciatore | 17 | ascia del guardiano |
 | 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio |
@@ -389,7 +389,7 @@ Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. L
 | Lancia di legno; piccone e accetta di pietra | 4 Legno; 4 Pietra | 40–50% |
 | Lancia d'osso | 3 Ossa | 48% |
 | Spada e seax di ferro, ascia da guerra; piccone e accetta di ferro | 3, 3, 4; 3 Lingotti di ferro | 44–50% |
-| Lancia, spada, ascia del guardiano; attrezzi rinforzati | 4, 7, 8; 6 Lingotti di rame | 48–49% |
+| Lancia, spada, ascia del guardiano, arco del corvo; attrezzi rinforzati | 4, 7, 8, 7; 6 Lingotti di rame | 48–49% |
 | Lancia, spada, ascia del custode | 6, 9, 10 Lingotti di acciaio | 46–48% |
 
 **Quanto pesa** (sezioni «RIPARARE» e «MANUTENZIONE» di `balance_report.gd`: nemici, nodi e bottino veri di ogni terra; colpi presi per nemico misurati con `fight_cost.gd`). Vestiti, arma e attrezzi insieme, in secondi di lavoro su quello che rende una visita:

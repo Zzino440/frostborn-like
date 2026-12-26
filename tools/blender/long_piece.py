@@ -233,3 +233,31 @@ def braid(across: np.ndarray, a: np.ndarray, pace: np.ndarray, reach: float, thi
         one = np.take_along_axis(signed, k[None], 0)[0]
         seen, cover = np.maximum(seen, np.minimum(one, -(cover + gap))), np.maximum(cover, one)
     return seen, signed.max(0)
+
+
+def plume_half(u):
+    """Penna d'acciaio: mezza larghezza lungo la penna (0 = attacco, 1 = punta), con la pancia a metà."""
+    return np.interp(u, (0.0, 0.22, 0.50, 0.78, 1.0), (0.42, 0.84, 1.0, 0.66, 0.0))
+
+
+def plume_arc(u):
+    """Quanto la costa della penna si scosta dalla retta, in lunghezze: è appena ad arco."""
+    return 0.055 * np.sin(np.pi * np.asarray(u) * 0.9) - 0.05 * np.asarray(u) ** 2
+
+
+def plume(across: np.ndarray, t: np.ndarray, u: np.ndarray, long: np.ndarray, wide: np.ndarray, p: np.ndarray, light: np.ndarray) -> tuple:
+    """Penna d'acciaio brunito con costa, barbe incise e filo molato: colore, rilievo, ruvidità, metallo. `light` = quanto è chiara."""
+    w = across - plume_arc(u) * long
+    q = np.abs(w) / np.maximum(plume_half(u) * wide, 0.0015)
+    rim = np.maximum(plume_half(u) * wide, 0) * (1 - q)                             # metri dal bordo
+    cloud, fine = noise(p, 45, 85, 3), noise(np.stack([w, t, u * 0.004], axis=1), 900, 86, 2)
+    barb = ((u * long - 1.15 * np.abs(w)) / 0.0062) % 1                             # barbe a spina di pesce
+    groove = np.exp(-(np.minimum(barb, 1 - barb) / 0.17) ** 2) * smoothstep(0.0022, 0.0040, rim) * smoothstep(0.0022, 0.0038, np.abs(w))
+    c = mix((0.176, 0.160, 0.146), (0.345, 0.318, 0.292), np.clip(0.55 * cloud + 0.35 * fine + 0.25 * u, 0, 1)) * light[:, None]
+    c = c * (1 - 0.50 * groove)[:, None]
+    spine = np.exp(-(w / 0.0019) ** 2)
+    c = mix(c, (0.520, 0.484, 0.446), 0.75 * spine)
+    ground = 1 - smoothstep(0.0008, 0.0024 + 0.0014 * noise(p, 120, 87, 2), rim)
+    c = mix(c, (0.760, 0.715, 0.660), 0.72 * ground * smoothstep(0.10, 0.35, u))
+    c = c * (0.34 + 0.66 * smoothstep(0.02, 0.36, u))[:, None]                      # la radice sta all'ombra delle altre
+    return c, 0.0010 * spine - 0.0009 * groove - 0.0006 * ground, 0.50 + 0.14 * cloud - 0.12 * ground, np.full(len(u), 0.22, np.float32)      # poco metallo: in ombra rifletterebbe il blu del cielo

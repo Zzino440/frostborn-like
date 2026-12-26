@@ -1,9 +1,10 @@
 """Faretre e frecce degli archi, da script e senza crediti: stessi materiali dell'arco a cui vanno (make_bow.py).
 
 Uso (Blender headless), poi slim_model.py --tex 512 (faretra) o 256 (freccia) per la versione da gioco:
-  blender --background --factory-startup --python tools/blender/make_quiver.py -- <out.glb> base|horn [--arrow] [--px 1024]
+  blender --background --factory-startup --python tools/blender/make_quiver.py -- <out.glb> base|horn|raven [--arrow] [--px 1024]
 
-base = cuoio grezzo, corda e doga di tasso; horn = cuoio rosso, bronzo e corno. --arrow = la freccia da sola.
+base = cuoio grezzo, corda e doga di tasso; horn = cuoio rosso, bronzo e corno; raven = cuoio vinaccia, bronzo e quercia nera sotto un'ala
+chiusa di penne d'acciaio. --arrow = la freccia da sola.
 Faretra in piedi lungo Z con sette frecce, fuori verso +Y e schiena verso -Y; il punto Back va sull'osso Chest del PG.
 Freccia lungo +Y con la cocca nell'origine: in Godot punta verso -Z. Metri. Concept: weapon_quiver_<variante>_concept_v01.
 Ogni pezzo si disegna steso, in (n, b, s): n fuori dalla schiena, b verso la destra del PG, s in su (freccia: dalla cocca alla punta).
@@ -20,18 +21,18 @@ from mathutils.geometry import convex_hull_2d
 
 sys.path.insert(0, str(Path(__file__).parent))
 from atlas_paint import noise, smoothstep
-from long_piece import LongPiece, braid, mix, path, ring, rope, swatch
+from long_piece import LongPiece, braid, mix, path, plume, plume_arc, plume_half, ring, rope, swatch
 
 args = sys.argv[sys.argv.index("--") + 1:]
 out, kind = args[:2]
 alone = "--arrow" in args
 px = int(args[args.index("--px") + 1]) if "--px" in args else 1024
-base = kind == "base"
+base, raven = kind == "base", kind == "raven"
 random.seed(11)
 
-HIDE, CAP, INSIDE, WOOD, ROPE, BRONZE, HORN, BONE, SHAFT, THREAD, NOCK, VANE, WORN, PROUD, HEAD, TANG = range(16)
-NAMES = ("cuoio", "fondo e orlo", "interno", "doga", "corda", "bronzo", "corno", "osso", "aste", "fili", "cocche", "penne", "penne rotte", "penne chiare", "punta", "codolo")
-CREASE = {**dict.fromkeys(range(16), 50), HIDE: 80, HORN: 80, ROPE: 80, BRONZE: 34, BONE: 80, SHAFT: 100, THREAD: 80, HEAD: 12, WOOD: 30}
+HIDE, CAP, INSIDE, WOOD, ROPE, BRONZE, HORN, BONE, SHAFT, THREAD, NOCK, VANE, WORN, PROUD, HEAD, TANG, STEEL, GEM = range(18)
+NAMES = ("cuoio", "fondo e orlo", "interno", "doga", "corda", "bronzo", "corno", "osso", "aste", "fili", "cocche", "penne", "penne rotte", "penne chiare", "punta", "codolo", "penne d'acciaio", "granato")
+CREASE = {**dict.fromkeys(range(18), 50), HIDE: 80, HORN: 80, ROPE: 80, BRONZE: 34, BONE: 80, SHAFT: 100, THREAD: 80, HEAD: 12, WOOD: 30, STEEL: 20, GEM: 180}
 ROPE_DARK, ROPE_LIGHT = (0.300, 0.212, 0.140), (0.680, 0.545, 0.395)
 piece = LongPiece()
 
@@ -97,6 +98,9 @@ if alone:
         BLADE = ((0.860, 0.0085, 0.852, 0.0080), (0.832, 0.0300, 0.858, 0.0080), (0.868, 0.0285, 0.876, 0.0072), (0.906, 0.0200, 0.906, 0.0056), (0.936, 0.0100, 0.936, 0.0034), (LENGTH, 0.0003, LENGTH, 0.0003))
         rows = [ring(s, q, q, 7) for s, q in [(0.812, SHAFT_R - 0.001)] + [(0.813 + 0.0050 * i, SHAFT_R + (0.0046 if i % 2 else 0.0020)) for i in range(9)] + [(0.856, 0.0050)]]
         piece.sweep(rows, TANG)
+    elif raven:                                             # lama a foglia con le alette, gorbia di bronzo
+        BLADE = ((0.858, 0.0088, 0.850, 0.0104), (0.828, 0.0300, 0.862, 0.0100), (0.866, 0.0262, 0.876, 0.0086), (0.908, 0.0205, 0.908, 0.0064), (0.938, 0.0100, 0.938, 0.0036), (LENGTH, 0.0003, LENGTH, 0.0003))
+        piece.sweep([ring(s, q, q, 8) for s, q in ((0.800, 0.0070), (0.801, 0.0132), (0.812, 0.0138), (0.814, 0.0106), (0.850, 0.0112), (0.856, 0.0080))], TANG)
     else:
         BLADE = ((0.856, 0.0110, 0.856, 0.0110), (0.882, 0.0262, 0.882, 0.0160), (0.925, 0.0140, 0.925, 0.0094), (LENGTH, 0.0003, LENGTH, 0.0003))
         piece.sweep([ring(s, q, q, 8) for s, q in ((0.806, 0.0070), (0.807, 0.0142), (0.819, 0.0148), (0.821, 0.0108), (0.854, 0.0124), (0.858, 0.0095))], TANG)
@@ -113,7 +117,7 @@ if alone:
 else:
     # --- faretra: s in su, 0 a metà del corpo ----------------------------------------------------
     MOUTH, FLOOR = 0.278, 0.198                             # bocca e fondo scuro da cui escono le frecce
-    BODY = ((-0.29, 0.0465, 0.0590), (-0.10, 0.0505, 0.0655), (0.10, 0.0530, 0.0695), (0.28, 0.0565, 0.0740)) if base else ((-0.12, 0.0500, 0.0590), (0.02, 0.0510, 0.0620), (0.28, 0.0555, 0.0700))
+    BODY = ((-0.29, 0.0465, 0.0590), (-0.10, 0.0505, 0.0655), (0.10, 0.0530, 0.0695), (0.28, 0.0565, 0.0740)) if base else ((-0.355, 0.0225, 0.0225), (-0.16, 0.0390, 0.0430), (0.05, 0.0500, 0.0600), (0.28, 0.0555, 0.0700)) if raven else ((-0.12, 0.0500, 0.0590), (0.02, 0.0510, 0.0620), (0.28, 0.0555, 0.0700))
     deep = lambda s: np.interp(s, [r[0] for r in BODY], [r[1] for r in BODY])
     wide = lambda s: np.interp(s, [r[0] for r in BODY], [r[2] for r in BODY])
     skin = lambda phi, s: 1 / np.sqrt((np.cos(phi) / deep(s)) ** 2 + (np.sin(phi) / wide(s)) ** 2)      # raggio del corpo a quell'angolo
@@ -187,39 +191,78 @@ else:
             steps = turns * 2
             piece.sweep([girdle(s0 + (s1 - s0) * i / steps, 0.0 if i in (0, steps) else 0.0035 + 0.0050 * (i % 2), 13) for i in range(steps + 1)], ROPE)
     else:
-        COLLARS = ((-0.112, -0.040), (0.212, MOUTH))        # fasce di bronzo: da, a
-        WIRES = (0.026, 0.080, 0.134)                       # giri di filo sul cuoio
+        COLLARS = ((0.030, 0.092), (0.212, MOUTH)) if raven else ((-0.112, -0.040), (0.212, MOUTH))      # fasce di bronzo: da, a
+        WIRES = (0.122, 0.152, 0.182) if raven else (0.026, 0.080, 0.134)      # giri di filo sul cuoio
         HORN_FROM, HORN_TO = -0.100, -0.372                 # corno: dalla fascia in giù
-        tube(((-0.050, 1.0, 0), (0.030, 1.0, 1), (0.120, 1.0, 1), (0.220, 1.0, 0)), HIDE, dent=0.03)
+        tube(((0.085, 1.0, 0), (0.150, 1.0, 1), (0.220, 1.0, 0)) if raven else ((-0.050, 1.0, 0), (0.030, 1.0, 1), (0.120, 1.0, 1), (0.220, 1.0, 0)), HIDE, dent=0.03)
         for s0, s1 in COLLARS:
             top = s1 == MOUTH
             tilt = (lambda s: smoothstep(0.212, 0.245, s)) if top else (lambda s: 0.0)
             marks = ((s0, 1.0, -4), (s0 + 0.001, 1.0, 7.5), (s0 + 0.008, 1.0, 7.5), (s0 + 0.009, 1.0, 4.5), (s1 - 0.009, 1.0, 4.5), (s1 - 0.008, 1.0, 7.5), (s1 - 0.001, 1.0, 7.5), (s1, 1.0, 4.5 if top else -4))
             tube(marks, BRONZE, tilt=tilt, dense=1.35)
         hollow(BRONZE, dense=1.35)
-        # corno: anelli di crescita, più fitti e bassi verso la punta
-        size = lambda s: float(np.interp((HORN_FROM - s) / (HORN_FROM - HORN_TO), (0, 0.35, 0.75, 1), (0.0545, 0.0480, 0.0320, 0.0200)))
-        RIDGES, s = [], HORN_FROM - 0.030
-        while s > HORN_TO + 0.045:
-            u = (HORN_FROM - s) / (HORN_FROM - HORN_TO)
-            RIDGES.append((s, (0.0046 * (1 - u) + 0.0012) * random.choice((0.75, 0.9, 1.0, 1.3))))
-            s -= (0.0105 * (1 - u) + 0.0225) * random.uniform(0.82, 1.2)
-        marks = [(HORN_FROM, 0.0)]
-        for (s, high), (after, _) in zip(RIDGES, RIDGES[1:] + [(HORN_TO + 0.028, 0.0)]):
-            marks += [(s, high), ((s + after) / 2, -0.0008)]
-        marks += [(HORN_TO + 0.028, 0.0), (HORN_TO, 0.0)]
-        rows = []
-        for s, high in marks[::-1]:
-            rows.append([(n * (size(s) * 0.95 + high), b * (size(s) * 1.04 + high), s + (0.004 * n if high > 0 else 0.0), s) for n, b, _ in ring(s, 1.0, 1.0, 9)])
-        piece.sweep(rows, HORN, chop=(len(rows) // 2 + 1,))
-        r = lambda s, q: ring(s, q, q, 9)
-        piece.sweep([r(s, q) for s, q in ((-0.392, 0.0150), (-0.391, 0.0222), (-0.386, 0.0232), (-0.370, 0.0246), (-0.365, 0.0240), (-0.364, 0.0170))], BRONZE, dense=1.35)
-        piece.sweep([ring(s, q, q, 7) for s, q in ((-0.462, 0.0046), (-0.438, 0.0094), (-0.412, 0.0135), (-0.386, 0.0162))], BONE, foot=(0.0, 0.0, -0.482))
+        if raven:
+            # quercia nera fino al puntale di bronzo, coperta da un'ala chiusa: tre file di penne d'acciaio che pendono dal collare
+            tube(((-0.330, 1.0, 0), (-0.160, 1.0, 0), (0.036, 1.0, 0)), WOOD)
+            piece.sweep([ring(s, q, q, 9) for s, q in ((-0.372, 0.0120), (-0.352, 0.0205), (-0.348, 0.0262), (-0.338, 0.0272), (-0.334, 0.0250), (-0.312, 0.0262), (-0.308, 0.0300), (-0.300, 0.0300), (-0.299, 0.0240))], BRONZE, dense=1.35, foot=(0.0, 0.0, -0.392))
+            PLUMES = ((1.0, 0.145, 0.0225), (2.0, 0.185, 0.0240), (3.0, 0.262, 0.0250))                      # dove si disegna, lunghezza, mezza larghezza
+            ROWS = ((0.037, (-80, -48, -16, 16, 48, 80), 0.0030, 0.12, 0.05), (-0.045, (-68, -34, 0, 34, 68), 0.0034, 0.08, 0.16), (-0.130, (-56, -28, 0, 28, 56), 0.0026, 0.05, 0.36))      # attacco, angoli, stacco dal legno, quanto si alza la punta, quanto si apre a coda
+
+            def hung(start: float, root: float, angle: float, lift: float, rise: float, fan: float, odd: int):
+                a = math.radians(angle)
+                far = float(skin(np.float64(a), root)) + lift + 0.0022 * odd
+                out = np.array((math.cos(a), math.sin(a)))
+                side = np.array((-out[1], out[0]))
+
+                def move(w, t, l):
+                    l, open_ = (l - start) * (1 - 0.6 * fan * (angle / 60) ** 2), fan * angle / 60      # le laterali più corte: coda a cuneo
+                    n, b = out * (far + t + (rise - 0.05) * l) + side * (w + open_ * l)
+                    return n, b, root - l + open_ * w
+                return move
+
+            for (start, long, wide_), (root, angles, *how) in zip(PLUMES, ROWS):
+                rows = []
+                for u in (0.0, 0.22, 0.50, 0.78):
+                    half, off = plume_half(u) * wide_, plume_arc(u) * long
+                    rows.append([(off - half, 0.0, start + u * long), (off + half, 0.0, start + u * long), (off, 0.0050 * (1 - 0.7 * u), start + u * long)])
+                made = piece.sweep(rows, STEEL, tip=(plume_arc(1.0) * long, 0.0, start + long))
+                own = {v for i in made for v in piece.faces[i]}
+                for i, angle in list(enumerate(angles))[1:]:
+                    piece.copy(made, hung(start, root, angle, *how, i % 2))
+                first = hung(start, root, angles[0], *how, 0)
+                for v in own:
+                    piece.verts[v] = first(*piece.verts[v])
+            # granato in mezzo al collare, come gli occhi dei corvi
+            GEM_AT = (deep(0.061) + 0.0045, 0.061)
+            dome = [[(q * 0.0135 * k, w * 0.0155 * k, h) for q, w, _ in ring(h, 1.0, 1.0, 9)] for k, h in ((1.0, 5.0), (0.92, 5.0045), (0.55, 5.0082))]
+            made = piece.sweep(dome, GEM, tip=(0.0, 0.0, 5.0095))
+            for v in {v for i in made for v in piece.faces[i]}:
+                y, z, h = piece.verts[v]
+                piece.verts[v] = (GEM_AT[0] + h - 5.0, y, GEM_AT[1] + z)
+        else:
+            # corno: anelli di crescita, più fitti e bassi verso la punta
+            size = lambda s: float(np.interp((HORN_FROM - s) / (HORN_FROM - HORN_TO), (0, 0.35, 0.75, 1), (0.0545, 0.0480, 0.0320, 0.0200)))
+            RIDGES, s = [], HORN_FROM - 0.030
+            while s > HORN_TO + 0.045:
+                u = (HORN_FROM - s) / (HORN_FROM - HORN_TO)
+                RIDGES.append((s, (0.0046 * (1 - u) + 0.0012) * random.choice((0.75, 0.9, 1.0, 1.3))))
+                s -= (0.0105 * (1 - u) + 0.0225) * random.uniform(0.82, 1.2)
+            marks = [(HORN_FROM, 0.0)]
+            for (s, high), (after, _) in zip(RIDGES, RIDGES[1:] + [(HORN_TO + 0.028, 0.0)]):
+                marks += [(s, high), ((s + after) / 2, -0.0008)]
+            marks += [(HORN_TO + 0.028, 0.0), (HORN_TO, 0.0)]
+            rows = []
+            for s, high in marks[::-1]:
+                rows.append([(n * (size(s) * 0.95 + high), b * (size(s) * 1.04 + high), s + (0.004 * n if high > 0 else 0.0), s) for n, b, _ in ring(s, 1.0, 1.0, 9)])
+            piece.sweep(rows, HORN, chop=(len(rows) // 2 + 1,))
+            r = lambda s, q: ring(s, q, q, 9)
+            piece.sweep([r(s, q) for s, q in ((-0.392, 0.0150), (-0.391, 0.0222), (-0.386, 0.0232), (-0.370, 0.0246), (-0.365, 0.0240), (-0.364, 0.0170))], BRONZE, dense=1.35)
+            piece.sweep([ring(s, q, q, 7) for s, q in ((-0.462, 0.0046), (-0.438, 0.0094), (-0.412, 0.0135), (-0.386, 0.0162))], BONE, foot=(0.0, 0.0, -0.482))
 
     # frecce: dove escono dalla bocca (n, b), dove arriva la cocca (n, b, metri sopra la bocca), giro attorno all'asta
     HELD = (((0.006, -0.044), (0.012, -0.104, 0.262), 0.3), ((0.026, -0.022), (0.054, -0.052, 0.308), 1.4), ((-0.014, -0.012), (0.000, -0.012, 0.338), 0.9), ((0.028, 0.018), (0.072, 0.034, 0.278), 2.1),
             ((-0.014, 0.026), (0.006, 0.058, 0.314), 0.1), ((0.010, 0.046), (0.030, 0.108, 0.286), 1.8), ((0.036, -0.002), (0.098, -0.010, 0.232), 0.6))
-    PALE = (1, 5) if base else (0, 3)                       # frecce con le penne chiare (rosse nel corno)
+    PALE = (1, 5) if base else (0, 3)                       # frecce con le penne chiare (rosse nel corno, grigio acciaio nel corvo)
 
     def planted(mouth: tuple, nock: tuple, roll: float):
         at = np.array((nock[0], nock[1], MOUTH + nock[2]))
@@ -302,7 +345,7 @@ for one in sorted(set(piece.parts)):
             stave = np.abs(np.remainder(phi - STAVE[0] + math.pi, math.tau) - math.pi) * r
             c = c * (1 - 0.62 * np.exp(-(np.maximum(stave - 0.010, 0) / 0.0100) ** 2))[:, None]                                # ombra della doga
         elif one == HIDE:
-            c = mix((0.185, 0.034, 0.038), (0.410, 0.100, 0.094), worn) * ratio
+            c = mix(*(((0.170, 0.030, 0.052), (0.390, 0.090, 0.130)) if raven else ((0.185, 0.034, 0.038), (0.410, 0.100, 0.094))), worn) * ratio
             c = mix(c, np.clip(c * 1.55 + 0.02, 0, 0.8), 0.55 * scuff)
             c, h = cracked(c, h, p, (0.560, 0.200, 0.170), (0.070, 0.018, 0.018))
             for at in WIRES:                                # filo di bronzo che stringe il cuoio
@@ -329,6 +372,18 @@ for one in sorted(set(piece.parts)):
             c = c * (1 - 0.55 * np.exp(-np.abs(s - 0.210) / 0.0060) * (s > 0.2095))[:, None]
     elif one == INSIDE:
         c, h, rr = np.full((len(s), 3), (0.030, 0.020, 0.016), np.float32), still, still + 0.95
+    elif one == WOOD and raven:                             # quercia nera, più buia sotto le penne
+        fibre, cloud = streak(520, 81), noise(p, 34, 82, 3)
+        c = mix((0.060, 0.050, 0.046), (0.200, 0.165, 0.145), np.clip(0.75 * fibre + 0.35 * cloud - 0.05, 0, 1)) * (0.55 + 0.45 * smoothstep(1.2, 1.7, np.abs(phi)))[:, None]
+        c = c * (1 - 0.65 * np.exp(-np.minimum(np.abs(s - 0.030), np.abs(s + 0.300)) / 0.0060))[:, None]
+        h, rr = 0.0009 * fibre, 0.62 - 0.12 * cloud
+    elif one == STEEL:
+        row = np.clip(np.floor(s + 0.002).astype(int) - 1, 0, 2)
+        start, long_, wide_ = (np.array([q[i] for q in PLUMES])[row] for i in range(3))
+        c, h, rr, k = plume(n, b, np.clip((s - start) / long_, 0, 1), long_, wide_, p, np.array((1.25, 1.08, 0.92))[row])
+    elif one == GEM:
+        c = mix((0.130, 0.010, 0.022), (0.420, 0.040, 0.065), smoothstep(0.30, 1.0, 1 - np.hypot(n, b) / 0.0150) * 0.8 + 0.2 * noise(p, 300, 95, 2))
+        h, rr = still, still + 0.16
     elif one == WOOD:                                       # doga: alburno chiaro fuori, durame rosso verso il cuoio (n = fuori dalla faretra)
         vein, thin = streak(230, 3), streak(640, 4, octaves=2)
         lean = STAVE[0] - math.radians(8)                   # la linea fra i due legni guarda chi sta dietro: chiaro a sinistra, rosso verso il cuoio
@@ -373,7 +428,13 @@ for one in sorted(set(piece.parts)):
             c = np.where(rim[:, None], mix(c, (0.700, 0.545, 0.320), 0.55 * smoothstep(0.32, 0.68, noise(p, 70, 53, 2))), c)
         inner = (s > FLOOR - 0.001) & (r < skin(phi, s) + 0.0008)
         c = np.where(inner[:, None], c * (0.10 + 0.60 * smoothstep(FLOOR + 0.02, MOUTH, s))[:, None], c)
-        small = s < HORN_TO + 0.02                          # anello sulla punta: due solchi
+        if raven:                                           # castone attorno al granato
+            off = np.hypot((s - GEM_AT[1]), arc) * (n > 0) + (n <= 0)
+            seat = smoothstep(0.0205, 0.0192, off)
+            c = mix(c, np.asarray((0.560, 0.430, 0.235)) * (0.75 + 0.5 * noise(p, 90, 96, 2))[:, None], seat)
+            c = c * (1 - 0.70 * np.exp(-((off - 0.0212) / 0.0012) ** 2))[:, None] * (1 - 0.60 * smoothstep(0.0165, 0.0150, off))[:, None]
+            h = h * (1 - seat) + 0.0032 * seat
+        small = (s < HORN_TO + 0.02) & (not raven)          # anello sulla punta: due solchi
         c = np.where(small[:, None], c * (1 - 0.70 * np.exp(-((np.abs(s + 0.3785) - 0.0062) / 0.0013) ** 2))[:, None], c)
     elif one == HORN:
         u = (HORN_FROM - s) / (HORN_FROM - HORN_TO)
@@ -413,14 +474,16 @@ for one in sorted(set(piece.parts)):
         h, rr = 0.0003 * fibre, still + 0.72
     elif one == THREAD:
         wound = np.abs(2 * (((s + phi / math.tau * 0.0034) / 0.0034) % 1) - 1)
-        dark, light = (ROPE_DARK, ROPE_LIGHT) if base else ((0.150, 0.030, 0.028), (0.420, 0.095, 0.080))
+        dark, light = (ROPE_DARK, ROPE_LIGHT) if base else ((0.150, 0.026, 0.044), (0.420, 0.095, 0.135)) if raven else ((0.150, 0.030, 0.028), (0.420, 0.095, 0.080))
         c = mix(light, dark, smoothstep(0.30, 1.0, wound)) * (0.85 + 0.3 * noise(p, 200, 73, 2))[:, None]
         h, rr = 0.0009 * (1 - wound), still + 0.80
     elif one == NOCK:
         fibre = streak(500, 74, 0.05)
         c = mix((0.250, 0.142, 0.086), (0.470, 0.290, 0.185), fibre) if base else mix((0.620, 0.505, 0.345), (0.880, 0.780, 0.600), fibre)
+        if raven:
+            c, _, rr, k = bronze(p, arc, s)
         slot = (1 - smoothstep(0.0012, 0.0021, np.abs(b))) * (1 - smoothstep(0.0085, 0.0100, s))
-        c, h, rr = mix(c, (0.040, 0.026, 0.020), 0.95 * slot), 0.0002 * fibre - 0.0016 * slot, still + 0.62
+        c, h, rr = mix(c, (0.040, 0.026, 0.020), 0.95 * slot), 0.0002 * fibre - 0.0016 * slot, rr if raven else still + 0.62
     elif one in (VANE, WORN, PROUD):                        # b = altezza dall'asta
         barb = s + LEAN * b                                 # uguale lungo una barba
         fine = noise(np.stack([barb, b * 0.02, still + one], axis=1), 900, 75 + one, 2)
@@ -431,6 +494,8 @@ for one in sorted(set(piece.parts)):
             c = mix(dark, light, 0.25 + 0.65 * bars)
         else:
             dark, light = ((0.036, 0.036, 0.046), (0.135, 0.140, 0.165)) if one != PROUD else ((0.190, 0.030, 0.030), (0.450, 0.095, 0.082))
+            if raven:                                       # tinte calde: all'ombra il cielo le tira già verso il blu
+                dark, light = ((0.044, 0.037, 0.033), (0.158, 0.136, 0.120)) if one != PROUD else ((0.250, 0.212, 0.178), (0.590, 0.510, 0.430))
             c = mix(dark, light, clump)
         c = c * (0.62 + 0.50 * fine + 0.26 * clump)[:, None]
         for at in {VANE: (0.074, 0.151), WORN: (0.060, 0.150), PROUD: (0.090, 0.128)}[one]:                    # dove le barbe si staccano
@@ -441,14 +506,18 @@ for one in sorted(set(piece.parts)):
         c = mix(c, (0.560, 0.450, 0.320) if base else (0.200, 0.150, 0.120), quill)
         h, rr = 0.0007 * fine + 0.0012 * quill, still + (0.86 if base else 0.78)
     elif one == HEAD:
-        ratio, fleck = swatch("iron" if base else "bronze", b + 0.3, s, 0.10, 1.1)
-        width = np.interp(s, [r[0] for r in BLADE[base:]], [r[1] for r in BLADE[base:]])
+        ratio, fleck = swatch("bronze" if kind == "horn" else "iron", b + 0.3, s, 0.10, 1.1)
+        width = np.interp(s, [r[0] for r in BLADE[kind != "horn":]], [r[1] for r in BLADE[kind != "horn":]])
         edge = np.clip(width - np.abs(b), 0, None)
-        if base:
+        if kind != "horn":
             c = mix((0.150, 0.142, 0.138), (0.330, 0.315, 0.300), noise(p, 90, 81, 3)) * ratio
             c = mix(c, (0.640, 0.620, 0.590), 0.85 * np.exp(-(edge / 0.0024) ** 2) + 0.45 * np.exp(-(b / 0.0012) ** 2))
             rr, k = 0.42 + 0.18 * noise(p, 90, 82, 2), still + 0.45
             h = 0.0006 * np.clip(fleck - 1, -0.7, 0.7)
+            if raven:                                       # stesse barbe incise delle penne
+                barb = ((s + 1.15 * np.abs(b)) / 0.0070) % 1
+                groove = np.exp(-(np.minimum(barb, 1 - barb) / 0.17) ** 2) * smoothstep(0.0030, 0.0050, edge) * smoothstep(0.0020, 0.0040, np.abs(b))
+                c, h, k = c * np.array((1.06, 1.0, 0.94)) * (1 - 0.45 * groove)[:, None], h - 0.0008 * groove, still + 0.25
         else:
             c, h, rr, k = bronze(p, b, s)
             c = mix(c, (0.740, 0.580, 0.345), 0.80 * np.exp(-(edge / 0.0026) ** 2) + 0.55 * np.exp(-(b / 0.0013) ** 2))
@@ -459,7 +528,7 @@ for one in sorted(set(piece.parts)):
         rr = still + 0.86
     else:                                                   # gorbia di bronzo
         c, h, rr, k = bronze(p, arc, s)
-        c = c * (1 - 0.65 * np.exp(-((s - 0.8215) / 0.0018) ** 2))[:, None]
+        c = c * (1 - 0.65 * np.exp(-((s - (0.8145 if raven else 0.8215)) / 0.0018) ** 2))[:, None]
         c = mix(c, (0.720, 0.560, 0.330), 0.50 * (s < 0.8195) * smoothstep(0.3, 0.7, noise(p, 90, 83, 2)))
     color[m], height[m], rough[m], metal[m] = c, h, rr, k
 
@@ -468,7 +537,7 @@ where = np.array(piece.verts, np.float64)
 if alone:
     where = where[:, (1, 2, 0)]                             # b di lato, s verso +Y, n in su
 else:
-    if not base:                                            # il corno si arriccia: di lato e in fuori, tornando su
+    if kind == "horn":                                      # il corno si arriccia: di lato e in fuori, tornando su
         START, TURN, LAST = -0.125, math.radians(128), -0.482
         toward = np.array((math.sin(math.radians(28)), -math.cos(math.radians(28))))      # verso della curva, in (n, b)
         track = np.linspace(START, LAST, 400)

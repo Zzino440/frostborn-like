@@ -1,0 +1,7 @@
+weapon_bow raven v01: arco raro del corvo, approvato il 2026-12-26
+origine: art/concept/items/weapons/bow/weapon_bow_raven_concept_v01.png; teste rifatte rispetto al concept (scelta dell'utente): il braccio diventa il collo, testa di quercia con becco, occhio e bordi delle penne in bronzo
+script: tools/blender/make_bow.py -- <out.glb> raven (1024), poi slim_model.py --tex 512; senza crediti
+risultato: 3.232 tris, 3 texture 512 (colore, ORM, normale), 0,31 MB, 0,46 x 0,08 x 1,76 m; corda a riposo a 0,23 m dal pugno, bracci flessi di 31 gradi da teso
+corda: chiave di forma draw, 0 = riposo, 1 = tesa; da tesa cede dell'8%, a 1 sta a 0,86 m dal pugno; penne e teste sono pezzi rigidi che seguono il braccio
+presa: come weapon_bow_horn (osso B-handProp.L, Grip, Nock, NockFull)
+versione alta (icona, solo in locale): art/blender/items/weapons/bow/weapon_bow_raven_model_v01_hires.glb = --fine, 12.180 tris
