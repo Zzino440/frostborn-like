@@ -43,8 +43,8 @@ func _furnish_hall() -> void:
 	for i in TOWERS.size():
 		_tower(CENTER + Vector3(sin(deg_to_rad(TOWERS[i])), 0.0, cos(deg_to_rad(TOWERS[i]))) * 4.9, 1.7 + 0.35 * i)
 	for side: float in [-1.0, 1.0]:       # i magli del re, incrociati dietro la sua testa
-		add_piece("great_hammer", COFFIN + Vector3(0.78 * side, 0.0, -1.78 - 0.09 * side), 0.0 if side < 0.0 else 180.0)
-		_block(COFFIN + Vector3(0.78 * side, 0.0, -1.8), Vector3(1.15, 1.2, 0.8))
+		add_piece("great_hammer", COFFIN + Vector3(0.78 * side, 0.0, -2.28 - 0.09 * side), 0.0 if side < 0.0 else 180.0)
+		_block(COFFIN + Vector3(0.78 * side, 0.0, -2.3), Vector3(1.15, 1.2, 0.8))
 	_tomb(MOULD)
 	_circle.set_instance_shader_parameter(&"fill", 0.0)
 	melt.set_instance_shader_parameter(&"flood", 0.0)

@@ -1012,6 +1012,23 @@ func rise(seconds := 0.9) -> void:
 	create_tween().tween_property(_model, ^"position:y", 0.0, seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
+## Il fermo di questo corpo, già adattato a quello che ha in mano.
+func idle_clip() -> Animation:
+	return _anim.get_animation(clip_idle)
+
+
+## Recita una clip per intero, poi torna nel fermo (CoffinRise). Chi chiama lo tiene senza fisica finché dura.
+func act(clip: Animation) -> void:
+	if _anim.has_animation_library(&"act"):
+		_anim.remove_animation_library(&"act")
+	var library := AnimationLibrary.new()
+	library.add_animation(&"act", clip)
+	_anim.add_animation_library(&"act", library)
+	_anim.speed_scale = 1.0
+	_anim.play(&"act/act", 0.0)
+	_anim.queue(clip_idle)
+
+
 ## Un capo lo sprona: per `seconds` corre `factor` volte più svelto.
 func rally(factor: float, seconds: float) -> void:
 	if is_fighting():

@@ -299,7 +299,7 @@ func _every_dead() -> void:
 		_player.global_position = vault.global_position + Vector3(0, 0.2, -4.5)
 		var fell := [0]
 		vault.fell.connect(func() -> void: fell[0] += 1)
-		await _seconds(7.0 if who.attitude == TWINS else 6.0)
+		await _seconds(12.5 if who.attitude == TWINS else 11.5)
 		_check(_bars.size() >= 1 and _bars[0] in ([who.title] + Array(who.names)), "%s: la barra dice «%s»" % [who.id, _bars[0] if _bars else "-"])
 		var body = vault.dead.bodies[0]
 		match int(who.attitude):

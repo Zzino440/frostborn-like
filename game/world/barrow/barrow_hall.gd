@@ -12,6 +12,7 @@ const RADIUS := CELL * SIDES / TAU
 const CENTER := Vector3(0.0, 0.0, -1.0 - RADIUS)
 const COFFIN := CENTER + Vector3(0.0, 0.0, -4.7)
 const BRAZIERS: Array[float] = [28.0, -28.0, 66.0, -66.0, 104.0, -104.0, 146.0, -146.0]   ## gradi da sud, nell'ordine in cui si accendono
+const STIRS := 5                       ## al braciere che prende, da sotto il coperchio si sente bussare
 const WAKE := 8.6                      ## metri dal sarcofago a cui comincia tutto
 const SONG_STONE := preload("res://game/systems/galdr/song_stone.tscn")
 
@@ -19,7 +20,8 @@ var king: Node3D
 var loot := {}                         ## oggetto → quantità del baule del re
 var song: GaldrData
 
-var _lid: MeshInstance3D
+var coffin_size := Vector3.ONE         ## prima di `build`: quella di chi ci dorme (`BarrowData.king_coffin`)
+var coffin: BarrowCoffin               ## `lay` ci mette il re
 var _back_wall: MeshInstance3D
 var _back_shape: CollisionShape3D
 var _circle: MeshInstance3D
@@ -150,7 +152,7 @@ func _furnish_hall() -> void:
 		add_post(c, 0.4, 1.2)
 		add_torch(c + Vector3.UP * 0.86, 0.0, Vector2(1.35, 1.5), BarrowKit.fire)
 	for side: float in [-1.0, 1.0]:       # due zanne attorno alla testa del re, due figure di pietra ai lati del muro scolpito
-		add_piece("king_tusk", COFFIN + Vector3(1.35 * side, 0.0, -1.1), 0.0 if side < 0.0 else 180.0)
+		add_piece("king_tusk", COFFIN + Vector3(1.5 * side, 0.0, -2.0), 0.0 if side < 0.0 else 180.0)
 		var angle := PI + side * 0.3
 		var c := CENTER + Vector3(sin(angle), 0.0, cos(angle)) * (RADIUS - 0.8)
 		add_piece("statue", c, rad_to_deg(angle) + 180.0)
@@ -160,13 +162,7 @@ func _furnish_hall() -> void:
 
 ## Il sarcofago col suo coperchio e il cerchio scolpito in mezzo alla sala.
 func _tomb(circle: Texture2D) -> void:
-	add_piece("sarcophagus", COFFIN)
-	for side in [-1.0, 1.0]:       # il sarcofago aperto si aggira: due scatole basse lasciano uscire il re
-		_block(COFFIN + Vector3(0.66 * side, 0.0, 0.0), Vector3(0.24, 1.6, 2.6))
-	_lid = BarrowKit.piece("lid")
-	_lid.layers = 2
-	add_child(_lid)
-	_lid.position = COFFIN + Vector3.UP * 0.85
+	coffin = BarrowCoffin.place(self, COFFIN, coffin_size)
 	_circle = BarrowKit.carving(circle, Vector2(7.4, 7.4))
 	add_child(_circle)
 	_circle.position = CENTER + Vector3.UP * 0.03
@@ -210,10 +206,9 @@ func _physics_process(_delta: float) -> void:
 
 ## Luce, coperchio, re.
 func _awaken() -> void:
+	coffin.kindled.connect(gasp)
 	await _light_up()
-	await open_coffin(_lid, COFFIN)
-	await _wait(0.45)
-	await climb_out(king, COFFIN)
+	await coffin.open()
 	Health.of(king).died.connect(_on_king_died, CONNECT_ONE_SHOT)
 	king_rose.emit(king)
 
@@ -222,6 +217,8 @@ func _awaken() -> void:
 func _light_up() -> void:
 	for i in flames.size():
 		light_flame(i, 1.5)
+		if i == STIRS:
+			coffin.stir()
 		await _wait(0.34)
 	await _wait(0.5)
 	BarrowKit.glow(_circle, 0.5, 1.6)
@@ -244,12 +241,12 @@ func _reward() -> void:
 	create_tween().tween_property(lamp, ^"light_energy", 2.2, 1.5)
 	var chest := CHEST.instantiate()
 	BarrowKit.dress_chest(chest)
-	_raise(chest, COFFIN + Vector3(-2.0, 0.0, 1.3), 18.0)
+	_raise(chest, COFFIN + Vector3(-2.2, 0.0, 1.3), 18.0)
 	chest.fill(loot)
 	if song:
 		var stone := SONG_STONE.instantiate()
 		stone.galdr = song
-		_raise(stone, COFFIN + Vector3(2.2, 0.0, 1.75), -14.0)
+		_raise(stone, COFFIN + Vector3(2.2, 0.0, 2.9), -14.0)
 
 
 func _open_back() -> void:

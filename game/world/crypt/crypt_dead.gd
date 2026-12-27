@@ -26,7 +26,7 @@ var _down: Enemy                       ## gemello a terra che sta per rialzarsi
 var _count: Telegraph                  ## e il cerchio che dice quanto manca
 
 
-## Prepara i corpi, nascosti e fermi finché la bara non si apre (`BarrowRoom.climb_out`).
+## Prepara i corpi, nascosti e fermi finché la bara non si apre (`BarrowCoffin.open`).
 func setup(which: CryptDeadData, ring: CryptData, worth: float) -> void:
 	who = which
 	data = ring

@@ -22,6 +22,7 @@
 script = ExtResource("1")
 place = &"place_barrow_nameless"
 king = ExtResource("3")
+king_coffin = Vector3(1, 1, 1)
 tale = &"nameless"
 deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 rooms = 4

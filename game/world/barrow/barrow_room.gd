@@ -599,38 +599,7 @@ func add_ascent(from: Vector3) -> void:
 	way_out = from + Vector3(0.0, LANDING, -6.4)
 
 
-# --- chi si alza da una bara (sala del re, cripte) --------------------------------------------------------------------------------
-
-## Il coperchio scorre di lato e cade.
-func open_coffin(lid: Node3D, coffin: Vector3) -> void:
-	BarrowKit.sound(self, BarrowKit.SLIDE, to_global(coffin), 1.0)
-	BarrowKit.dust(to_global(coffin) + Vector3.UP * 0.9, Vector3(0.6, 0.05, 1.2), 24)
-	var slide := create_tween()
-	slide.tween_property(lid, ^"position:x", coffin.x + 0.75, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	slide.tween_property(lid, ^"position", coffin + Vector3(1.55, 0.42, 0.0), 0.28).set_ease(Tween.EASE_IN)
-	slide.parallel().tween_property(lid, ^"rotation:z", deg_to_rad(-52.0), 0.28)
-	await slide.finished
-	BarrowKit.sound(self, BarrowKit.SLAB, to_global(coffin), 2.0)
-	BarrowKit.dust(to_global(coffin) + Vector3(1.5, 0.2, 0.0), Vector3(0.4, 0.1, 1.2), 26)
-
-
-## Il morto si alza, scavalca il bordo e scende: solo adesso si può colpire.
-func climb_out(who: Node3D, coffin: Vector3) -> void:
-	who.visible = true
-	who.global_position = to_global(coffin) + Vector3.DOWN * 1.3
-	who.rotation.y = 0.0
-	who.process_mode = Node.PROCESS_MODE_INHERIT
-	who.set_physics_process(false)
-	BarrowKit.sound(self, BarrowKit.KING_RISE, to_global(coffin) + Vector3.UP, 3.0)
-	var rise := create_tween()
-	rise.tween_property(who, ^"global_position:y", global_position.y + 0.3, 1.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	rise.tween_interval(0.5)
-	rise.tween_property(who, ^"global_position", to_global(coffin + Vector3(0.0, 0.0, 2.2)), 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await rise.finished
-	who.home = who.global_position
-	who.set_physics_process(true)
-	who.add_to_group(Targeting.GROUP)
-
+# --- quello che la stanza tira fuori ----------------------------------------------------------------------------------------------------
 
 ## Una cosa sale dal pavimento: il baule di chi è caduto, la pietra del canto.
 func _raise(node: Node3D, where: Vector3, turn: float) -> void:
@@ -1073,6 +1042,20 @@ func light_flame(i: int, power: float) -> void:
 			fire_settled.emit(i))
 
 
+## I fuochi si abbassano tutti insieme, come se mancasse l'aria, poi divampano e tornano com'erano: qualcosa si è svegliato.
+func gasp() -> void:
+	var base := powers.duplicate()
+	var set_all := func(v: float) -> void:
+		for i in flames.size():
+			if flames[i] >= 0 and i < steady.size() and steady[i]:
+				air.set_level(flames[i], v)
+				powers[i] = base[i] * v
+	var tween := create_tween()
+	tween.tween_method(set_all, 1.0, 0.3, 0.14)
+	tween.tween_method(set_all, 0.3, 1.45, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_method(set_all, 1.45, 1.0, 1.1).set_trans(Tween.TRANS_SINE)
+
+
 ## Al buio finché qualcuno non la accende (`light_up_from`).
 func dim() -> void:
 	awake = 0.0
@@ -1291,8 +1274,14 @@ func _block(where: Vector3, size: Vector3) -> void:
 	shape.shape = box
 	shape.position = where + Vector3.UP * size.y * 0.5
 	body.add_child(shape)
-	if size.x < 1.5 and size.z < 2.7:      # sarcofagi, statue: buio al piede, e quelli alti fermano la luce
+	if size.x < 1.9 and size.z < 3.4:      # sarcofagi, statue: buio al piede, e quelli alti fermano la luce
 		shades.append(Vector4(where.x, where.z, size.x * 0.55, 1.0 if size.y > 2.0 else 0.0))
+
+
+## Una vasca di pietra grande `size` volte il suo pezzo, che si aggira tutta intorno (BarrowCoffin).
+func add_box(piece: String, where: Vector3, size: Vector3) -> void:
+	_sew(piece, Transform3D(Basis.from_scale(size), where), where, 0.0, false)
+	_block(where, Vector3(1.4, 1.6, 2.6) * size)
 
 
 ## Un ingombro tondo (pilastri, bracieri, massi): chi cammina ci scivola attorno senza piantarsi in uno spigolo. `dark` = buio al suo piede.
