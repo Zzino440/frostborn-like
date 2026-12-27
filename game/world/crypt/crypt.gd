@@ -31,6 +31,11 @@ func _exit_tree() -> void:
 	wear_dark(false)
 
 
+## Chi esce lo accompagna l'ingresso nella terra (CryptEntrance.come_up).
+func _leave() -> void:
+	exit_reached.emit()
+
+
 ## La camera vede il buio della cripta al posto della luce della terra.
 func wear_dark(on: bool) -> void:
 	Settings.set_underground(on)

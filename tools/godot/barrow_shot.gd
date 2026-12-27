@@ -11,7 +11,9 @@ extends SceneTree
 ## [--rooms=catacomb,gallery] (queste stanze al posto di quelle pescate) [--tale=boat,feast] (queste scene dove ci stanno, col PG lì accanto: solo le stanze che
 ## ne hanno una). [--sign=10,40,80] (un segno del re: uno scatto tanti fotogrammi dopo che è cominciato; col suono, in un filmato: aggiungere
 ## prima dei due trattini --write-movie <file.avi> --fixed-fps 30, e tagliare dai fotogrammi che stampa).
-## [--walk=0,-2/0,-6/7.5,-10] (nella stessa stanza una foto per ogni punto, senza ricaricare: si vede se qualcosa va e viene) [--side] (la
+## [--walk=0,-2/0,-6/7.5,-10] (nella stessa stanza una foto per ogni punto, senza ricaricare: si vede se qualcosa va e viene; il terzo numero è
+## la quota: 0,6.1,2.4 = in cima alla scala d'ingresso, `out` = in cima a quella d'uscita) [--won] (l'ultima sala già vinta, con la via aperta) [--pass=5,40,70] (chi entra, o
+## con --won chi esce: uno scatto tanti fotogrammi dopo il primo passo) [--side] (la
 ## cameretta c'è di sicuro, dove la pianta ne ha una) [--unseal] (camerette aperte e muri crepati già giù) [--all] (nessuna porta chiusa: si
 ## vede tutto quello che c'è oltre) [--fast] (le attese non si disegnano: senza scheda video fa molto prima; vuole --fixed-fps 60 prima dei due trattini).
 
@@ -159,9 +161,37 @@ func _run() -> void:
 				root.get_texture().get_image().save_png("%s/%s_%s_torcia_%03d.png" % [asked.out, asked.place, called, n])
 			print("FOTO torce di %s: %s" % [called, room.torches])
 			continue
+		if asked.has("won") and room == map.rooms[-1]:
+			if room == map.hall:
+				room._reward()
+				room._open_back()
+			else:
+				room.door.open(true)
+				room.unveil()
+			map._know(map.rooms.size())
+			for n in 200:
+				await process_frame
+		if asked.has("pass"):              # chi entra (prima stanza) o chi esce (l'ultima, con --won), a tempo di gioco
+			if room == map.rooms[0]:
+				map.walk_in()
+			else:
+				player.global_position = room.to_global(room.way_out + Vector3(0.0, 0.1, 0.7))
+				map._left = true
+				map._leave()
+			camera.call(&"snap")
+			var gone := 0
+			for wait: String in asked.pass.split(","):
+				while gone < int(wait):
+					await process_frame
+					gone += 1
+				if root.disable_3d:
+					await _draw()
+				root.get_texture().get_image().save_png("%s/%s_%s_passo_%03d.png" % [asked.out, asked.place, called, gone])
+			continue
 		if asked.has("walk"):
 			for stop: String in asked.walk.split("/"):
-				player.global_position = room.to_global(Vector3(float(stop.get_slice(",", 0)), 0.1, float(stop.get_slice(",", 1))))
+				var high := float(stop.get_slice(",", 2)) if stop.get_slice_count(",") > 2 else 0.0
+				player.global_position = room.to_global(room.way_out + Vector3.UP * 0.1 if stop == "out" else Vector3(float(stop.get_slice(",", 0)), high + 0.1, float(stop.get_slice(",", 1))))
 				camera.call(&"snap")
 				for n in 22:
 					await process_frame

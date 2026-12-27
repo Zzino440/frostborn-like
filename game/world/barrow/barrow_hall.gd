@@ -264,6 +264,7 @@ func _reward() -> void:
 
 func _open_back() -> void:
 	way_opened.emit()
+	let_day_in()
 	BarrowKit.sound(self, BarrowKit.WALL, _back_wall.global_position, 2.0, 1.13)
 	BarrowKit.dust(_back_wall.global_position + Vector3(0.0, 0.1, 0.3), Vector3(1.0, 0.05, 0.3), 24)
 	var tween := create_tween()

@@ -40,6 +40,7 @@ const ASIDE := 10000.0                 ## (UV2) la roccia davanti al passaggio d
 const PASSAGE := "HG"                  ## da qui si entra in una stanza di lato
 const SINK := Vector2(0.0, 0.5)        ## un muro a nord si abbassa quando il PG è già sulla soglia, non quando l'ha passata
 const LANDING := 2.4                   ## altezza del pianerottolo della scala d'ingresso
+const DAWN := 2.2                      ## secondi in cui arriva il giorno, quando la via d'uscita si apre
 const NORTH := Vector2i(0, -1)
 const EAST := Vector2i(1, 0)
 const SOUTH := Vector2i(0, 1)
@@ -92,6 +93,7 @@ var flipped := false                   ## specchiata
 var side: BarrowSide                   ## cameretta di lato, se c'è
 var solved := true                     ## falso finché l'enigma della stanza aspetta
 var beyond: Node3D                     ## la scala oltre l'uscita, dove ce n'è una: si vede solo a porta aperta
+var day: BarrowDay                     ## il giorno in cima alla scala d'uscita, dove ce n'è una
 var way_out := Vector3.ZERO            ## in cima alla scala d'uscita, dove ce n'è una (`add_ascent`)
 var body := StaticBody3D.new()
 
@@ -629,13 +631,20 @@ func _way_to_light() -> void:
 	add_ascent(at(exit_cell) + Vector3(0.0, 0.0, -1.0))
 	_finish(_tool, BarrowKit.STONE, "Stairs", beyond)
 	_tool = room_tool
-	_sky = add_daylight(way_out, 0.0)
 
 
 ## La scala che risale alla luce: due metri di passaggio da `from` verso nord, poi i gradini. Da chiamare mentre si costruisce.
 func add_ascent(from: Vector3) -> void:
 	add_piece("deck_1", from + Vector3(0.0, 0.0, -1.0))
 	add_piece("stairs", from + Vector3(0.0, 0.0, -5.6), 180.0)
+	add_piece("deck_0", from + Vector3(0.0, LANDING, -6.35), 0.0, false, 1.22)
+	add_piece("way_up", from + Vector3(0.0, LANDING, -7.5))
+	day = BarrowDay.new(true)
+	(beyond if beyond else self).add_child(day)
+	day.position = from + Vector3(0.0, LANDING, -7.5)
+	_sky = add_daylight(from + Vector3(0.0, LANDING, -6.9), 0.0)
+	for step in 3:                         # giù per i gradini la luce si perde
+		shafts.append(Vector4(from.x, from.z - 5.2 + 1.7 * step, 1.4, 1.3 - 0.35 * step))
 	for side in [-1.0, 1.0]:
 		for i in 3:
 			for level in 2:
@@ -1013,8 +1022,14 @@ func unveil() -> void:
 		_veil.queue_free()
 	if beyond:
 		beyond.show()
-	if _sky >= 0:
-		air.set_level(_sky, 0.32)
+	if day:
+		let_day_in()
+
+
+## La via d'uscita è aperta: da in cima alla scala arriva il giorno.
+func let_day_in() -> void:
+	day.rise(DAWN)
+	create_tween().tween_method(func(level: float) -> void: air.set_level(_sky, level), 0.0, 0.32, DAWN)
 
 
 ## Un tetto di nebbia (UV.y = 1, barrow_stone.gdshader): dalla camera non si vede cosa c'è sotto.
@@ -1211,7 +1226,8 @@ func light_area() -> Rect2:
 ## Metri dal muro più vicino (meno di zero = dentro la roccia) e dal bordo verso la camera, per chi cuoce la luce.
 func edges(p: Vector3) -> Vector2:
 	if (way_in and p.z > 1.0) or (way_up and p.z < exit_cell.y * CELL - 1.0):
-		return Vector2(1.2 - absf(p.x - (exit_cell.x * CELL if p.z < 0.0 else 0.0)), 5.0)
+		var flare := maxf(p.z - 6.9, 0.0) if p.z > 0.0 else 0.0                    # fuori dalla porta il giorno prende anche le pietre ai lati
+		return Vector2(1.2 + flare - absf(p.x - (exit_cell.x * CELL if p.z < 0.0 else 0.0)), 5.0)
 	var cell := cell_at(p)
 	var inside := not _shut(cell)
 	var q := Vector2(p.x, p.z)
@@ -1330,17 +1346,22 @@ func _stairs() -> void:
 			for level in 2:
 				add_piece("wall_%d" % _rng.randi_range(0, 2), Vector3(1.2 * side, 2.4 * level, 1.95 + 2.0 * i), -90.0 * side)
 	add_piece("deck_0", Vector3(0.0, LANDING, 5.85), 0.0, false, 1.22)
-	add_piece("deck_1", Vector3(0.0, LANDING, 8.25), 90.0, false, 1.22)
+	add_piece("deck_1", Vector3(0.0, LANDING, 8.1), 90.0, false, 1.22)
+	add_piece("way_down", Vector3(0.0, LANDING, 7.55))
 	add_daylight(Vector3(0.0, LANDING, 6.6))
+	shafts.append(Vector4(0.0, 8.3, 2.0, 1.3))
+	var day := BarrowDay.new(false)
+	add_child(day)
+	day.position = Vector3(0.0, LANDING, 7.55)
 	var ramp := CollisionShape3D.new()
 	var slope := ConvexPolygonShape3D.new()
 	slope.points = PackedVector3Array([Vector3(-1.4, 0, 0.9), Vector3(1.4, 0, 0.9), Vector3(-1.4, LANDING, 4.6), Vector3(1.4, LANDING, 4.6),
-			Vector3(-1.4, LANDING, 8.0), Vector3(1.4, LANDING, 8.0), Vector3(-1.4, 0, 8.0), Vector3(1.4, 0, 8.0)])
+			Vector3(-1.4, LANDING, 9.2), Vector3(1.4, LANDING, 9.2), Vector3(-1.4, 0, 9.2), Vector3(1.4, 0, 9.2)])
 	ramp.shape = slope
 	body.add_child(ramp)
-	_block(Vector3(-1.7, 0.0, 4.4), Vector3(1.0, 6.0, 7.2))
-	_block(Vector3(1.7, 0.0, 4.4), Vector3(1.0, 6.0, 7.2))
-	_block(Vector3(0.0, 0.0, 8.4), Vector3(4.0, 6.0, 1.0))
+	_block(Vector3(-1.7, 0.0, 5.0), Vector3(1.0, 6.0, 8.4))
+	_block(Vector3(1.7, 0.0, 5.0), Vector3(1.0, 6.0, 8.4))
+	_block(Vector3(0.0, 0.0, 9.6), Vector3(4.0, 6.0, 1.0))
 
 
 func _block(where: Vector3, size: Vector3) -> void:

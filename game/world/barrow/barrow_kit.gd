@@ -9,6 +9,7 @@ const MODELS: Array[PackedScene] = [
 	preload("res://assets/environment/barrow/barrow_statue_base_model_v01.glb"),
 	preload("res://assets/environment/barrow/barrow_smith_kit_model_v01.glb"),       ## la fonderia, e le scorie rifatte
 	preload("res://assets/environment/barrow/barrow_tale_kit_model_v01.glb"),        ## i morti e la roba delle scene (BarrowTale)
+	preload("res://assets/environment/barrow/barrow_ways_kit_model_v01.glb"),        ## le due porte sul mondo di fuori (BarrowDay)
 ]
 const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")      ## arredi e porte: atlante di legno, ferro, osso…
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
@@ -132,6 +133,8 @@ static func dress(data: BarrowData) -> void:
 		material.set_shader_parameter(&"cover", data.cover)
 		material.set_shader_parameter(&"glitter", data.glitter)
 		material.set_shader_parameter(&"deep_color", data.deep_color)
+	BarrowDay.dress().set_shader_parameter(&"day_color", BarrowDay.color(data))
+	BarrowDay.dress().set_shader_parameter(&"ground_color", Vector3(data.earth.r, data.earth.g, data.earth.b))
 	for value: StringName in [&"deep_mist", &"deep_glow", &"pool_color", &"pool_deep", &"lights_color", &"lights"]:
 		BarrowRift.dress().set_shader_parameter(value, data.get(value))
 

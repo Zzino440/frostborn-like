@@ -12,7 +12,11 @@ const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const GATE_ICON := preload("res://assets/third_party/game_icons/dungeon_gate.svg")
 const BANDAGE := preload("res://data/items/consumables/con_bandage_base.tres")
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
-const WAY_IN := Vector3(0.0, 0.1, 1.0) ## da dove comincia a camminare chi entra, rispetto all'arrivo
+const WAY_IN := Vector3(0.0, 0.1, 2.0) ## da dove comincia a camminare chi entra, rispetto all'arrivo: fra le pietre della porta
+const WAY_OUT := 1.6                   ## fin dove cammina chi esce, oltre il punto da cui si esce: nella luce
+const PACE := 1.9                      ## m/s di chi entra ed esce
+const VEIL_AFTER := 0.65               ## secondi dal primo passo a quando la luce di fuori comincia a coprire tutto…
+const VEIL_TIME := 0.7                 ## …e quanto ci mette
 const GRACE := 0.8                     ## secondi fra la porta aperta e il primo passo di chi c'è dietro
 const FAR_NORTH := 12.0                ## metri dalla porta oltre cui la stanza di là non entra nell'inquadratura (verso nord…
 const FAR_SOUTH := 7.0                 ## …e verso la camera): lì si spegne
@@ -55,6 +59,7 @@ var _shrines := 0
 var _sides := 0
 var _told := {}                        ## scene già viste nelle stanze di questa discesa (BarrowTale)
 var _down := Vector3.INF               ## tumulo senza fondo: la scala per il piano sotto
+var _veil: FogVeil                     ## la luce di fuori, che copre il passaggio alla mappa del mondo
 
 
 func _ready() -> void:
@@ -104,19 +109,55 @@ func visitor() -> Node3D:
 
 ## Entra camminando dalla porta, e si ferma in cima alla scala.
 func walk_in() -> void:
-	_left = true                           # parte dal punto da cui si esce
-	_player.global_position = spawn_point.global_position + WAY_IN
-	await _player.lead(spawn_point.global_position, 1.9, 1.5)
+	await _step_inside(spawn_point.global_position + WAY_IN, spawn_point.global_position)
+
+
+## Cammina nella luce della porta da cui sta uscendo.
+func walk_out() -> void:
+	var door := _nearest_door(_player.global_position)
+	_player.lead(door + _outward(door) * WAY_OUT, PACE, 2.0)
+
+
+func veil() -> FogVeil:
+	return _veil
+
+
+## Esce: la luce di fuori viene avanti dalla porta, copre tutto e sotto si apre la mappa del mondo (main).
+func _leave() -> void:
+	_player.frozen = true
+	_player.shield(INF)
+	if _veil == null:
+		_veil = FogVeil.new(BarrowDay.color(BarrowKit.look), MapEdge.SMOKE)
+		add_child(_veil)
+	_veil.close(0.0, Vector2(0.0, _outward(_nearest_door(_player.global_position)).z))
+	walk_out()
+	await get_tree().create_timer(VEIL_AFTER, false).timeout
+	await _veil.cover(VEIL_TIME)
+	_player.frozen = false
+	_player.shield(0.0)
+	exit_reached.emit()
+
+
+## Da fuori a dentro: intanto il punto da cui si esce, che è lì, non conta.
+func _step_inside(from: Vector3, to: Vector3) -> void:
+	_left = true
+	_player.global_position = from
+	(_player.visual as Node3D).global_rotation.y = atan2(from.x - to.x, from.z - to.z)
+	await _player.lead(to, PACE, 2.0)
 	_left = false
 
 
-## Va verso la luce della porta da cui sta uscendo.
-func walk_out() -> void:
+func _nearest_door(at: Vector3) -> Vector3:
 	var nearest: Vector3 = _exits[0]
 	for point in _exits:
-		if point.distance_squared_to(_player.global_position) < nearest.distance_squared_to(_player.global_position):
+		if point.distance_squared_to(at) < nearest.distance_squared_to(at):
 			nearest = point
-	_player.lead(nearest + (Vector3.BACK if nearest == _exits[0] else Vector3.FORWARD) * 0.5, 1.9, 0.6)
+	return nearest
+
+
+## Verso fuori: la porta da cui si scende guarda la camera, quella in cima alla scala d'uscita il nord.
+func _outward(door: Vector3) -> Vector3:
+	return Vector3.BACK if door == _exits[0] else Vector3.FORWARD
 
 
 func _ready_for(player: Node3D) -> void:
@@ -157,14 +198,11 @@ func rebuild() -> void:
 		camera.call(&"snap")
 
 
-## «Torna» dalla mappa del mondo: di nuovo in cima alla scala da cui era uscito, a un passo dall'uscita.
+## «Torna» dalla mappa del mondo: rientra dalla porta da cui era uscito, un passo dentro.
 func enter_from_edge(player: Node3D) -> void:
-	var nearest := _exits[0]
-	for point in _exits:
-		if point.distance_squared_to(player.global_position) < nearest.distance_squared_to(player.global_position):
-			nearest = point
-	player.global_position = nearest + (Vector3(0.0, 0.1, -1.4) if nearest == _exits[0] else Vector3(0.0, 0.1, 1.4))
-	_left = false
+	var door := _nearest_door(player.global_position)
+	var out := _outward(door)
+	_step_inside(door + out * 0.6 + Vector3.UP * 0.1, door - out * 1.4)
 	Settings.set_underground(true)
 	if depths:
 		depths.came_back()
@@ -727,7 +765,7 @@ func _physics_process(_delta: float) -> void:
 		for point in _exits:
 			if _player.global_position.distance_squared_to(point) < 0.8:
 				_left = true
-				exit_reached.emit()
+				_leave()
 	_hint_door()
 
 

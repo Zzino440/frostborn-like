@@ -343,8 +343,11 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	var out := [false]
 	map.exit_reached.connect(func() -> void: out[0] = true)
 	await _go(map.hall.to_global(map.hall.way_out))
-	await _seconds(1.0)
+	for i in 12:                           # cammina nella luce, poi la nebbia copre tutto
+		if not out[0]:
+			await _seconds(0.25)
 	_check(out[0], "  in cima alla scala si esce")
+	_player.health.invulnerable = true     # uscito, lo scudo della scena è finito: il robot resta al sicuro anche nelle prove dopo
 	root.get_node("Progress").king_beaten.disconnect(on_king)
 	map.queue_free()
 	await process_frame
