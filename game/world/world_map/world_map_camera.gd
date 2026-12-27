@@ -4,6 +4,8 @@ extends Camera3D
 ## la distanza. Il punto guardato resta dentro `bounds`; durante il viaggio segue `follow` (il segnalino).
 ## Coordinate locali alla mappa del mondo (il plastico sta lontano dal centro del mondo).
 
+const THRESHOLD := 0.7           ## m dalla porta a cui finisce `dive`
+
 @export var pitch_deg := 52.0
 @export var distance := 30.0
 @export var min_distance := 14.0
@@ -13,6 +15,7 @@ extends Camera3D
 
 var focus := Vector3.ZERO
 var follow: Node3D
+var _move: Tween                 ## una mossa da sola (`pull_back`, `dive`)
 
 
 func _ready() -> void:
@@ -27,7 +30,33 @@ func pan(screen_delta: Vector2) -> void:
 
 
 func zoom_by(factor: float) -> void:
+	if _move:
+		_move.kill()                 # chi zooma comanda
 	distance = clampf(distance * factor, min_distance, max_distance)
+
+
+## Uscendo da un tumulo: parte vicina a quel che guarda e si allontana fino a dove sta di solito.
+func pull_back(from: float, time: float) -> void:
+	var usual := distance
+	distance = from
+	_place(1.0)
+	_move = create_tween()
+	_move.tween_property(self, ^"distance", usual, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.4)
+
+
+## Entrando in un tumulo: scende verso `door`, prima dall'alto e solo alla fine rasoterra. Si avvicina a passi in proporzione (ogni istante
+## una parte di quel che manca), così la porta cresce sempre più svelta e non arriva tutta nell'ultimo fotogramma.
+func dive(door: Vector3, time: float) -> void:
+	if _move:
+		_move.kill()
+	follow = null
+	smooth = 40.0
+	var from := distance
+	_move = create_tween().set_parallel().set_ease(Tween.EASE_IN)
+	_move.tween_property(self, ^"focus", door, time * 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_move.tween_method(func(t: float) -> void: distance = from * pow(THRESHOLD / from, t), 0.0, 1.0, time).set_trans(Tween.TRANS_QUAD)
+	_move.tween_property(self, ^"pitch_deg", 12.0, time).set_trans(Tween.TRANS_CUBIC)
+	await _move.finished
 
 
 func _process(delta: float) -> void:

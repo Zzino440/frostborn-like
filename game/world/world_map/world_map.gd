@@ -11,7 +11,8 @@ extends Node3D
 ## (Saga.pin_wanted), e lo stesso azzurro sul segnalino dei luoghi dove andare (Saga.places_to_mark). Sotto, le richieste dei
 ## corvi che si fanno lì col loro conto (Ravens.by_place), e sul segnalino il corvo con quante sono. Di una terra già vista anche
 ## le sue tacche (Notches), accese quelle fatte, e il presagio che ci è caduto sopra (Omens).
-## I tumuli stanno fra una terra e l'altra, con la loro porta: il segnalino dice i sigilli, la modale (BarrowCard) li spende.
+## I tumuli stanno fra una terra e l'altra, ognuno col suo modellino che si muove (king_mound.gdshader e gli altri king_*): il segnalino
+## dice i sigilli, la modale (BarrowCard) li spende; entrando la camera scende nella porta (`step_in`), uscendone riparte da lì.
 ## Caduto un re, la terra che teneva si accende la prima volta che si rivede la mappa (`_show_new_lands`).
 ## main la mette in scena e ascolta i due segnali; il plastico sta lontano dalla mappa lasciata, che resta ferma e nascosta.
 
@@ -26,6 +27,8 @@ const SECONDS_PER_METER := 0.3  ## durata del viaggio, tra 3 e 8 s
 const SIGNS := 5                ## render_priority di anello e frecce: dopo boschi e nebbia del plastico (0–4)
 const ROUTE_COLOR := Color(0.95, 0.93, 0.89)
 const TRAILS: JSON = preload("res://assets/ui/world_map/ui_world_map_trails_v01.res")   ## i sentieri dipinti: id del luogo → da dove ci si arriva, punti (x, z)
+const DIVE := 1.3               ## secondi per scendere nella porta di un tumulo
+const PORCH := 15.0             ## m da cui riparte la vista quando se ne esce
 const IN_FRONT := Vector3(0, 0, 2.6)   ## un luogo di passaggio si attraversa davanti al modellino (verso la camera), non sopra
 
 var current: PlaceData          ## dove si trova il PG: main lo imposta prima di metterla in scena
@@ -65,6 +68,8 @@ func _ready() -> void:
 	add_child(_route)
 	_camera.focus = _here.position
 	_camera._place(1.0)
+	if current.kind == PlaceData.Kind.BARROW and not resumed:
+		_camera.pull_back(PORCH, 1.8)
 	%Back.pressed.connect(back_requested.emit)
 	%Enter.pressed.connect(_on_enter_pressed)
 	%BarrowCard.deeper_requested.connect(func() -> void:
@@ -97,6 +102,22 @@ func _on_enter_pressed() -> void:
 	var place := _here.place
 	if place.kind != PlaceData.Kind.BARROW or BarrowLog.open_door(place):
 		place_entered.emit(place)
+
+
+## Entrando in un tumulo (main, prima della schermata di caricamento): via i segnalini, la camera scende fin dentro la porta e si fa buio.
+## Nelle terre non serve: ci si arriva a piedi, dalla nebbia.
+func step_in(place: PlaceData) -> void:
+	if place.kind != PlaceData.Kind.BARROW:
+		return
+	$UI.hide()
+	var dark := ColorRect.new()
+	dark.color = Color(Color.BLACK, 0.0)
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var over := CanvasLayer.new()
+	over.add_child(dark)
+	add_child(over)
+	create_tween().tween_property(dark, ^"color", Color.BLACK, DIVE * 0.2).set_delay(DIVE * 0.8)
+	await _camera.dive(_here.position + _here.door, DIVE)
 
 
 ## Un tumulo mai aperto di cui si hanno tutti i sigilli.
@@ -650,6 +671,7 @@ const PASTEL_CUTOUT := preload("res://game/world/world_map/pastel_sway_cutout.gd
 const SWAY_CUTOUT := preload("res://game/world/ambience/wind_sway_cutout.gdshader")
 const CLIFF := preload("res://game/world/cliffs/cliff.gdshader")
 const PASTEL_ROCK := preload("res://game/world/world_map/pastel_rock.gdshader")
+const KING_MOUND := preload("res://game/world/world_map/king_mound.gdshader")
 const CLOUDS := preload("res://assets/environment/air/air_fog_bank_v01.png")   ## le ombre di nuvole del plastico passano anche sui modellini
 var _pastel_cache := {}   ## materiale del modello → versione pastello (una per materiale: le draw call non salgono)
 
@@ -672,7 +694,11 @@ func _pastel_of(m: Material) -> Material:
 	if _pastel_cache.has(m):
 		return _pastel_cache[m]
 	var out := m
-	if m is ShaderMaterial:
+	if m is ShaderMaterial and (m as ShaderMaterial).shader.resource_path.contains("/world_map/king_"):   # i tumuli dei re nascono già per il plastico
+		if (m as ShaderMaterial).shader == KING_MOUND:
+			m.set_shader_parameter(&"origin", global_position)
+			m.set_shader_parameter(&"winter", float(Seasons.is_winter()))
+	elif m is ShaderMaterial:
 		var p := ShaderMaterial.new()
 		match (m as ShaderMaterial).shader:
 			SWAY_CUTOUT: p.shader = PASTEL_CUTOUT

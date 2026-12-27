@@ -257,6 +257,7 @@ func _show_world_map(resumed: bool) -> void:
 			await veil.cover()
 		_on_world_map_back(), CONNECT_ONE_SHOT)
 	_world_map.place_entered.connect(func(where: PlaceData) -> void:
+		await _world_map.step_in(where)
 		await $LoadingScreen.raise(where)
 		_on_place_entered(where), CONNECT_ONE_SHOT)           # un secondo «Entra» mentre si carica non conta
 	$World.add_child(_world_map)
