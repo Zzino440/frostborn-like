@@ -1,8 +1,8 @@
 class_name CryptDead
 extends Node
 ## Il morto col nome in fondo a una cripta: il corpo di un nemico dell'anello, coi numeri di CryptData e il modo di combattere di
-## CryptDeadData. Quello che si dice con una mossa sta nei suoi `moves`; qui il resto: chi si alza alla chiamata, la vita bevuta, lo
-## scudo che cade, i gemelli. Figlio della stanza (CryptVault).
+## CryptDeadData. Quello che si dice con una mossa sta nei suoi `moves`; qui il resto: chi si alza alla chiamata, la vita bevuta, i
+## gemelli. Il Portachiusa ha già tutto di suo (Gatekeeper). Figlio della stanza (CryptVault).
 
 signal fell                            ## caduto per davvero (i gemelli: tutti e due)
 
@@ -12,7 +12,6 @@ const TWIN_WAIT := 8.0                 ## secondi per far cadere anche l'altro
 const TWIN_RISES := 0.5                ## quota di vita con cui si rialza
 const CALLED_MIGHT := 0.6              ## chi risponde alla chiamata vale meno dei morti delle nicchie
 const DRUNK := 2.2                     ## vita ripresa per ogni punto tolto al PG
-const DISARMED := 1.6                  ## secondi in cui resta scoperto quando perde lo scudo
 const SIGHT := 14.0
 const LEASH := 45.0
 
@@ -41,6 +40,10 @@ func _add_body(i: int, health_left: float) -> Enemy:
 	body.data = _numbers(body.data, i)
 	body.might = might
 	(body.get_node(^"Model") as Node3D).scale = Vector3.ONE * SIZE
+	if body is Gatekeeper:
+		(body.get_node(^"Model") as Node3D).scale *= 1.05      # il più grosso dei morti
+		body.look = data.look
+		body.half = who.half
 	get_parent().add_child(body)
 	body.health.health = body.health.max_health * health_left
 	if i < bodies.size():
@@ -51,8 +54,6 @@ func _add_body(i: int, health_left: float) -> Enemy:
 		body.remove_from_group(Targeting.GROUP)
 		body.process_mode = Node.PROCESS_MODE_DISABLED
 	body.health.died.connect(_on_died.bind(i), CONNECT_ONE_SHOT)
-	if who.attitude == CryptDeadData.Attitude.SHIELD:
-		body.health.damaged.connect(_on_struck.bind(body))
 	return body
 
 
@@ -66,7 +67,8 @@ func _numbers(from: EnemyData, i: int) -> EnemyData:
 	out.fame = data.dead_fame / 2 if twins else data.dead_fame
 	out.detect_range = SIGHT
 	out.leash_range = LEASH
-	out.phases = who.phases
+	if not who.phases.is_empty():
+		out.phases = who.phases
 	var stronger := data.dead_damage / from.attack.damage
 	out.attack = from.attack.duplicate()
 	out.attack.damage = data.dead_damage
@@ -141,31 +143,6 @@ func _on_player_hurt(amount: float, _from: Vector3) -> void:
 		return
 	body.health.heal(amount * DRUNK)
 	DamageNumber.heal(get_parent(), body.global_position + Vector3.UP * (body.data.bar_height + 0.5), amount * DRUNK)
-
-
-# --- lo scudo ---------------------------------------------------------------------------------------------------------------------
-
-## Un colpo che non arriva da davanti gli porta via lo scudo: da lì è un nemico come gli altri.
-func _on_struck(_amount: float, from: Vector3, body: Enemy) -> void:
-	var to := from - body.global_position
-	to.y = 0.0
-	if body.data.guard <= 0.0 or body.global_basis.z.angle_to(to) <= deg_to_rad(body.data.guard_arc * 0.5):
-		return
-	body.data.guard = 0.0
-	body.health.damage_reduction = 0.0
-	if not body.health.is_alive():
-		return
-	body.hold(DISARMED)
-	body.voice(body.data.guard_sound)
-	var shield: Node3D = body.get_node(^"Model").drop_off_hand()
-	if shield:
-		var at := shield.global_position
-		shield.reparent(get_parent())
-		var fall := shield.create_tween().set_parallel()
-		fall.tween_property(shield, ^"global_position", Vector3(at.x, get_parent().global_position.y + 0.06, at.z) + to.normalized() * 0.7, 0.5) \
-				.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		fall.tween_property(shield, ^"global_rotation", Vector3(-PI * 0.5, randf() * TAU, 0.0), 0.35)
-	BarrowKit.dust(body.global_position + Vector3.UP, Vector3(0.3, 0.3, 0.3), 14)
 
 
 # --- i gemelli --------------------------------------------------------------------------------------------------------------------

@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_gallery.tscn" id="e4"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr.tscn" id="e5"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/draugr_axe.tscn" id="e6"]
-[ext_resource type="PackedScene" path="res://game/world/enemies/undead_guard.tscn" id="e7"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/gatekeeper.tscn" id="e7"]
 [ext_resource type="Resource" path="res://data/items/build/build_rug_fur.tres" id="e8"]
 [ext_resource type="Resource" path="res://data/items/build/build_banner_wool.tres" id="e9"]
 [ext_resource type="Resource" path="res://data/items/build/build_stool_wood.tres" id="e10"]
@@ -29,6 +29,7 @@ script = ExtResource("e1")
 fights = Array[PackedScene]([ExtResource("e3"), ExtResource("e4")])
 niches = 3
 bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("e7")])
+look = 1
 called = ExtResource("e5")
 dead_health = 760.0
 dead_damage = 40.0

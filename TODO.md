@@ -60,6 +60,7 @@ Il gioco sarà **gratuito con acquisti solo estetici e permanenti**: promessa «
 
 ## Urgente
 
+- [ ] **Figure nuove delle cripte** (2026-12-27, `docs/dungeon.md` → «Le tre figure delle cripte»): il Portachiusa è fatto, da approvare sul filmato, poi provare con F5 (difficoltà, suoni) e misurare sul telefono. Solo dopo il suo ok lo Scarno (artigli, a quattro zampe) e il Veglio (bende, chiama gli altri). Se il flusso piace, farne una skill (`tools/sculpt/README.md`).
 - [ ] **Il Guerriero** (grill con l'utente del 2026-12-22, unito in `develop` il 2026-12-23; decisioni in `docs/combat.md` → «Il Guerriero: cosa si costruisce», classi in `docs/progression.md` → «Le due classi»). A pezzi, provando spesso: il giudizio è «è divertente?», non «la prova passa».
   1. [x] Catene di spada, ascia e lancia scelte dall'utente (2026-12-23; `test_chain.gd` → `CHAIN ok`).
   2. [x] Catena scelta nelle dieci armi (da provare: `tools/godot/chain_try.gd`): clip in `assets/third_party/human_pack/` con le ricette in `tools/animations.json`, danno, scia, suono, peso e fermo immagine diversi per colpo, terzo colpo con la runa d'oro, `stop_distance` nuova. I capi con l'ascia tengono il loro gesto.

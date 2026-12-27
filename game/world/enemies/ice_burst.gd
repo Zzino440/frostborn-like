@@ -8,6 +8,9 @@ const APART := 1.05                    ## metri fra un gruppetto e l'altro: una 
 const HOLD := 0.5
 const SINK := 0.45                     ## come lo shader: 0,3 s, più il ritardo di ognuna
 
+## Lo stesso gesto fatto di roccia (burst_fx_rocks.tscn): spuntoni tozzi e scuri, e la crepa che li tira su.
+@export var rock := false
+
 static var _spike: ArrayMesh
 
 var _look := ShaderMaterial.new()
@@ -16,6 +19,11 @@ var _out := INF                        ## quando cominciano a rientrare
 
 
 func _ready() -> void:
+	if rock:
+		_look.set_shader_parameter(&"deep", Vector3(0.03, 0.026, 0.022))
+		_look.set_shader_parameter(&"body", Vector3(0.085, 0.074, 0.062))
+		_look.set_shader_parameter(&"tip", Vector3(0.15, 0.135, 0.115))
+		_look.set_shader_parameter(&"cold", 0.0)
 	for c in get_children():
 		if c is CPUParticles3D:
 			c.emitting = true
@@ -56,6 +64,9 @@ func spread(dir: Vector3, reach: float, arc: float, width: float, seconds := 0.1
 					at.y = Ground.height(terrain.data, global_position + at) - global_position.y
 				var tall := randf_range(0.6, 1.0) + 0.3 * share if k == 0 else randf_range(0.25, 0.5)
 				var thick := tall * randf_range(0.13, 0.17) if k == 0 else tall * randf_range(0.18, 0.24)
+				if rock:
+					tall *= 0.72
+					thick *= 1.75
 				var stand := Basis(Vector3.UP.cross(lean).normalized(), randf_range(0.2, 0.6) + 0.25 * mini(k, 1)) * Basis(Vector3.UP, randf() * TAU)
 				spots.append(Transform3D(stand.scaled_local(Vector3(thick, tall, thick)), at))
 				starts.append(seconds * share + 0.03 * k)

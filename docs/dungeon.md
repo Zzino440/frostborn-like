@@ -326,6 +326,27 @@ Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto 
 - **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza; ogni tanto una cosa per la casa.
 - Dentro la nebbia è spenta (`ambience`): attorno alle stanze è nero. Prova: `test_crypts.gd`.
 
+## Le tre figure delle cripte (2026-12-27, la prima fatta, da approvare)
+
+Richiesta dell'utente: i guerrieri in fondo alle cripte erano «semplicemente draugr vestiti in modo diverso», quello con lo scudo il peggiore. Al loro posto tre figure con modello, movimenti, attacchi ed effetti solo loro, uguali in tutte le terre ma segnate da quella in cui sono sepolte. I re dei tumuli non cambiano. Una alla volta: la seconda dopo l'ok sulla prima. Vita e danni dei morti restano quelli di `CryptData`.
+
+| Figura | Chi | Stato |
+|---|---|---|
+| **Il Portachiusa** | chi aveva lo scudo (Ottar, Bersi) | fatto, da provare con F5 |
+| **Lo Scarno**: magro, a quattro zampe, artigli | chi combatte a mani nude | proposto |
+| **Il Veglio**: alto, avvolto nelle bende, chiama gli altri | chi chiama e comanda | proposto |
+
+**Il Portachiusa** (`Gatekeeper`, `game/world/enemies/gatekeeper.gd`, modello e clip da script: `tools/sculpt/README.md`). Al braccio la porta della sua tomba, in mano la sbarra che la chiudeva. Movimenti pensati dal peso («naturali e non meccanici», richiesta dell'utente): il bacino parte, l'arma arriva per ultima.
+
+- **Risveglio**: porta e sbarra stanno appoggiate ai piedi della bara. Sceso, le va a prendere e pianta la porta davanti a sé: il sigillo si accende (`bury`, `take_up`).
+- **Con la porta**: di fronte passa poco (`guard` 0,7), ma si volta piano. *Spinta* di spalla, *sbarrata* da fuori verso dentro (la porta si scosta), *carica* da lontano, *porta piantata* con la terra che si apre e le pietre che escono in fila.
+- **La porta perde pezzi**: ogni colpo che non ferma (di fianco, o mentre è scoperto dopo una mossa schivata) ne fa volare uno, e da lì ferma meno. Al terzo scoppia; al secondo per Bersi, che ce l'ha già a metà (`CryptDeadData.half`). Scoppia comunque sotto il 45% della vita.
+- **Contro un muro** la carica finisce in uno schianto: stordito 2,2 s, un pezzo in meno. È il modo più svelto di aprirlo.
+- **Senza porta**: si guarda la mano vuota, impugna la sbarra a due mani e urla. Più svelto del 30%, niente difesa, tre colpi larghi (di taglio, dall'alto con le pietre, giro largo). Non torna indietro, nemmeno se si scappa.
+- **La terra** (`CryptData.look`): verde muschio e radici, luce verde; arancione cenere e luce di brace; rossa ghiaccio addosso e sulla porta, luce azzurra.
+- Prova: `test_gatekeeper.gd` → `GATEKEEPER ok`. Filmato dello scontro: `coffin_film.gd -- --dead=ottar --skip --fight=plant,charge,flank,hew,smash,sweep,kill`; con `--headless` controlla solo la scena, in 5 secondi.
+- Suoni presi da quelli che c'erano (scudo, schianti, legno): da giudicare a orecchio.
+
 ## Decisioni (di Claude, 2026-12-22, da confermare)
 
 | Decisione | Scelta | Perché | Scartato |

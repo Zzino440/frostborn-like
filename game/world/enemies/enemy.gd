@@ -1029,6 +1029,21 @@ func act(clip: Animation) -> void:
 	_anim.queue(clip_idle)
 
 
+## Lo mettono a dormire in una bara (BarrowCoffin.lay), già nel punto in cui si fermerà una volta sceso: chi ha delle cose sue le
+## lascia lì accanto (Gatekeeper).
+func bury() -> void:
+	pass
+
+
+## È sceso dalla bara: prende le sue cose. Prima di allora non combatte; dura `take_up_lasts()` secondi.
+func take_up() -> void:
+	pass
+
+
+func take_up_lasts() -> float:
+	return 0.0
+
+
 ## Un capo lo sprona: per `seconds` corre `factor` volte più svelto.
 func rally(factor: float, seconds: float) -> void:
 	if is_fighting():

@@ -15,7 +15,6 @@ extends CharacterModel
 
 const HELD_CLIPS := [&"idle", &"walk", &"run"]   ## qui le mani seguono le pose, non la clip
 
-var _second: Node3D                          ## quello che ha nella sinistra
 var _in_front := false                       ## la sua arma si porta davanti al corpo con tutte e due le mani (_carry_in_front)
 var _carrying := true                        ## sta suonando una di HELD_CLIPS
 
@@ -33,9 +32,9 @@ func _ready() -> void:
 	equip(weapon)                            # serve _tree: prima di spegnerlo
 	_in_front = _heavy != null
 	if off_hand:
-		_second = off_hand.instantiate() as Node3D
-		hand_l.add_child(_second)
-		_second.transform = off_hand_at
+		var second := off_hand.instantiate() as Node3D
+		hand_l.add_child(second)
+		second.transform = off_hand_at
 	if eye_glow.a > 0.0:
 		_light_eyes()
 	_tree.active = false
@@ -54,13 +53,6 @@ func _ready() -> void:
 		var attack := AnimationLibrary.new()
 		attack.add_animation(&"attack", fit_clip(action.clip))
 		player.add_animation_library(&"enemy", attack)
-
-
-## Perde quello che ha nella sinistra (lo scudo): chi chiama lo fa cadere. Null se non aveva niente.
-func drop_off_hand() -> Node3D:
-	var lost := _second
-	_second = null
-	return lost
 
 
 ## L'albero dei gesti qui è spento: il colpo è la clip `enemy/attack`. Niente copie delle clip della catena.

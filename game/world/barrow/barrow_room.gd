@@ -1098,11 +1098,12 @@ func light_up_from(point: Vector3, seconds: float) -> void:
 					BarrowKit.sound(get_parent(), BarrowKit.IGNITE, point, -6.0 - 3.0 * n, 0.9 + 0.12 * n))
 
 
-## Corpi, bauli e fili di luce sotto le porte non passano dallo shader della pietra: nel buio pieno galleggerebbero.
+## Corpi, bauli, fili di luce sotto le porte e quello che sta nel gruppo «unlit» non passano dallo shader della pietra: nel buio
+## pieno galleggerebbero.
 func _hide_unlit() -> void:
 	for node in get_children():
 		var shown := (node.gleaming() if node is BarrowDoor else node) as Node3D
-		if is_instance_valid(shown) and shown.visible and (node is BarrowDoor or node is CharacterBody3D or node.has_method(&"open_lid")):
+		if is_instance_valid(shown) and shown.visible and (node is BarrowDoor or node is CharacterBody3D or node.has_method(&"open_lid") or node.is_in_group(&"unlit")):
 			shown.visible = false
 			_unlit.append(shown)
 

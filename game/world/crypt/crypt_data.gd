@@ -7,7 +7,8 @@ extends BarrowData
 @export var fights: Array[PackedScene] = []    ## una di queste c'è sempre: i morti nelle nicchie. Le altre vengono dal `deck`
 @export var niches := 3                        ## nicchie occupate per stanza, al massimo
 @export_group("Il morto col nome")
-@export var bodies: Array[PackedScene] = []    ## per CryptDeadData.build: a mani nude, con l'arma, con lo scudo
+@export var bodies: Array[PackedScene] = []    ## per CryptDeadData.build: a mani nude, con l'arma, con la porta (Gatekeeper)
+@export var look := Gatekeeper.Look.MOSS       ## che cosa gli è cresciuto addosso in questa terra
 @export var called: PackedScene                ## chi si alza quando chiama
 @export var dead_health := 380.0
 @export var dead_damage := 26.0                ## il suo colpo normale; le mosse pesanti ne sono una quota
