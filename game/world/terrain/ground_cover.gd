@@ -131,6 +131,8 @@ func _close(plot: BasePlot) -> PackedByteArray:
 	for body: StaticBody3D in _map.find_children("*", "StaticBody3D", true, false):
 		if body.has_meta(&"bare"):      # luoghi aperti in mezzo (lo scafo di una nave): niente erba dentro
 			areas.append(Rect2(body.global_position.x, body.global_position.z, 0.0, 0.0).grow(body.get_meta(&"bare")))
+		for area: Rect2 in body.get_meta(&"bare_areas", []):      # lo stesso, riquadro per riquadro (la scala di una cripta): sta dritto sugli assi
+			areas.append(Rect2(area.position + Vector2(body.global_position.x, body.global_position.z), area.size))
 	for area in areas:
 		var from := Vector2i((area.position / CLEAR_CELL).floor()) + Vector2i.ONE * (CLEAR_SIDE / 2)
 		var to := Vector2i((area.end / CLEAR_CELL).floor()) + Vector2i.ONE * (CLEAR_SIDE / 2)

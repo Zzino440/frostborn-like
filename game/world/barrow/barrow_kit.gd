@@ -9,6 +9,7 @@ const MODELS: Array[PackedScene] = [
 	preload("res://assets/environment/barrow/barrow_statue_base_model_v01.glb"),
 	preload("res://assets/environment/barrow/barrow_smith_kit_model_v01.glb"),       ## la fonderia, e le scorie rifatte
 	preload("res://assets/environment/barrow/barrow_tale_kit_model_v01.glb"),        ## i morti e la roba delle scene (BarrowTale)
+	preload("res://assets/environment/barrow/barrow_ways_kit_model_v01.glb"),        ## le due porte sul mondo di fuori (BarrowDay)
 ]
 const PROP := preload("res://game/world/barrow/barrow_prop_material.tres")      ## arredi e porte: atlante di legno, ferro, osso…
 const STONE := preload("res://game/world/barrow/barrow_stone_material.tres")
@@ -27,6 +28,7 @@ const SIGNS: Array[Texture2D] = [
 ]
 const MIST := preload("res://assets/environment/barrow/barrow_mist_v01.png")
 
+const WORKS := -9.0                    ## dB in meno a tutto quello che si muove da solo: porte, anelli, leve, grate (`works`)
 const RING := preload("res://game/world/barrow/sounds/ring_turn.tres")          ## pietra che gira, incastro a 0,9 s
 const RING_DOOR := preload("res://assets/third_party/freesound/barrow/ring_door_open.ogg")                     ## macina 4 s, si ferma a 4,05
 const GATE_OPEN := preload("res://assets/third_party/freesound/barrow/grate_open.ogg")                         ## ferma a 1,5 s
@@ -91,7 +93,7 @@ static func piece(name: String, material: Material = null) -> MeshInstance3D:
 ## I materiali che leggono la luce del tumulo.
 static func lit() -> Array[ShaderMaterial]:
 	if _lit.is_empty():
-		_lit = [STONE, IRON, CLAY, PROP, TORCH, CHEST, BarrowMelt.dress()]
+		_lit = [STONE, IRON, CLAY, PROP, TORCH, CHEST, BarrowMelt.dress(), BarrowRift.dress()]
 	return _lit
 
 
@@ -131,6 +133,11 @@ static func dress(data: BarrowData) -> void:
 		material.set_shader_parameter(&"cover_color", data.cover_color)
 		material.set_shader_parameter(&"cover", data.cover)
 		material.set_shader_parameter(&"glitter", data.glitter)
+		material.set_shader_parameter(&"deep_color", data.deep_color)
+	BarrowDay.dress().set_shader_parameter(&"day_color", BarrowDay.color(data))
+	BarrowDay.dress().set_shader_parameter(&"ground_color", Vector3(data.earth.r, data.earth.g, data.earth.b))
+	for value: StringName in [&"deep_mist", &"deep_glow", &"pool_color", &"pool_deep", &"lights_color", &"lights"]:
+		BarrowRift.dress().set_shader_parameter(value, data.get(value))
 
 
 ## Il baule del gioco dentro un tumulo: stesso modello e stesse texture, ma legge le torce cotte come la pietra attorno.
@@ -144,7 +151,7 @@ static func dress_chest(chest: Node3D) -> void:
 static func lamp(reach: float) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	light.omni_range = reach
-	light.omni_attenuation = 1.1
+	light.omni_attenuation = BarrowLight.LAMP_FADE
 	light.light_energy = 0.0
 	light.light_cull_mask = 1
 	light.light_color = fire.lerp(Color.WHITE, 0.4)
@@ -195,6 +202,11 @@ static func sound(parent: Node3D, stream: AudioStream, at: Vector3, volume_db :=
 	p.global_position = at
 	p.play()
 	return p
+
+
+## Porte, anelli, leve, grate, muri che rientrano: si aprono a decine per discesa, e stanno sotto ai colpi e alle voci (WORKS dB in meno).
+static func works(parent: Node3D, stream: AudioStream, at: Vector3, volume_db := 0.0, pitch := 1.0) -> AudioStreamPlayer3D:
+	return sound(parent, stream, at, volume_db + WORKS, pitch)
 
 
 ## Un colpo che si sente sotto i piedi.

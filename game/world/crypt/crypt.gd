@@ -31,17 +31,17 @@ func _exit_tree() -> void:
 	wear_dark(false)
 
 
+## Chi esce lo accompagna l'ingresso nella terra (CryptEntrance.come_up).
+func _leave() -> void:
+	exit_reached.emit()
+
+
 ## La camera vede il buio della cripta al posto della luce della terra.
 func wear_dark(on: bool) -> void:
 	Settings.set_underground(on)
 	var camera := get_viewport().get_camera_3d() if get_viewport() else null
 	if camera:
 		camera.environment = ($Ambience/WorldEnvironment as WorldEnvironment).environment if on else null
-
-
-## Si torna giù: l'uscita vale di nuovo.
-func reopen() -> void:
-	_left = false
 
 
 func _prepare() -> void:
@@ -75,6 +75,7 @@ func _build_end(holder: Node3D, at: Vector3) -> void:
 	vault.build(_rng.randi(), _rng.randf() < 0.5)
 	vault.fell.connect(_on_dead_fell)
 	rooms.append(vault)
+	vault.door.opening.connect(_know.bind(rooms.size()))
 	for i in rooms.size() - 1:
 		_fill(i)
 	vault.loot = _without_aside(_dead_loot())

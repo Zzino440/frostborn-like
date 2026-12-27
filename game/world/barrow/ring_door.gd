@@ -114,7 +114,7 @@ func turn(ring: int) -> void:
 	_busy[ring] = true
 	turns += 1
 	shown[ring] = (shown[ring] + 1) % 3
-	BarrowKit.sound(self, BarrowKit.RING, global_position + Vector3.UP * R, 0.0, 1.12 + 0.08 * ring)
+	BarrowKit.works(self, BarrowKit.RING, global_position + Vector3.UP * R, 0.0, 1.12 + 0.08 * ring)
 	var tween := create_tween()
 	tween.tween_property(_rings[ring], ^"rotation:z", _rings[ring].rotation.z + TAU / 3.0, TURN_TIME) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -141,7 +141,7 @@ func _solve() -> void:
 		BarrowKit.glow(_signs[i][shown[i]], 1.6, 0.5)
 	await get_tree().create_timer(1.0, false).timeout
 	opening.emit()
-	BarrowKit.sound(self, BarrowKit.RING_DOOR, global_position + Vector3.UP, 2.0)
+	BarrowKit.works(self, BarrowKit.RING_DOOR, global_position + Vector3.UP, 1.0)
 	BarrowKit.dust(global_position + Vector3(0.0, 0.1, 0.3), Vector3(1.3, 0.05, 0.25), 26)
 	var tween := create_tween()
 	tween.tween_property(_disc, ^"position:y", -2.0 * R - 0.1, 4.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

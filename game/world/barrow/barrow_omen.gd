@@ -17,9 +17,11 @@ const OWN_FIRE := "Ov"                 ## stanze coi fuochi che dicono già qual
 const CARRY := 40.0                    ## metri a cui un suo suono è pieno: più in là cala (10 dB in meno dall'ingresso), e la pietra gli toglie le punte
 const CALM := Vector2(1.0, 0.0)        ## i fuochi di sempre (BarrowLight.stir)
 const BEAT := 0.62                     ## fra un colpo di maglio e l'altro, come nella fonderia
-const HOWL := preload("res://game/world/barrow/sounds/omen_howl.tres")
-const HORN := preload("res://game/world/barrow/sounds/omen_horn.tres")
-const GUST := preload("res://game/world/barrow/sounds/omen_gust.tres")
+const STRIDES := 6                     ## la corsa dietro ai muri: falcate dentro `omen_run`…
+const STRIDE := 0.5                    ## …e secondi fra una e l'altra (tools/audio/build_omen_sounds.py)
+const SNIFFS := 0.5                    ## da quanto vicino al re si ferma ad annusare
+const RUN := preload("res://game/world/barrow/sounds/omen_run.tres")
+const SNIFF := preload("res://game/world/barrow/sounds/omen_sniff.tres")
 const ICE := preload("res://game/world/barrow/sounds/omen_ice.tres")
 const STEP := preload("res://game/world/barrow/sounds/omen_step.tres")
 
@@ -136,17 +138,52 @@ func _hammer(player: Node3D) -> void:
 			_stir(Vector2(1.2 + 0.4 * near, 0.0), 0.04, 0.0, 0.5)).set_delay(BEAT if i else 0.0)
 
 
-## La caccia: i lupi, e da metà strada il corno. Poi arriva la folata, che piega i fuochi e porta via la polvere.
+## La muta: qualcosa di grosso corre dietro al muro, da un fianco del PG fino alla porta che va dal re, e a ogni falcata dalla parete
+## scende terra. Dalla metà strada in poi lì si ferma e annusa, e il filo di luce sotto la porta si spegne: c'è qualcuno davanti.
 func _hunt(player: Node3D) -> void:
-	_call_out(HORN if near > 0.5 and told % 2 == 0 else HOWL)
-	var way := 1.0 if randf() < 0.5 else -1.0
+	var room := _barrow.rooms[_barrow.here]
+	var door := room.to_global(room.at(room.exit_cell)) + Vector3(0.0, 1.0, -1.0)
+	var here := player.global_position
+	var ahead := Vector3(door.x - here.x, 0.0, door.z - here.z - 0.01).normalized()
+	var side := deg_to_rad(105.0) * (1.0 if randf() < 0.5 else -1.0)
+	var trail: Array[Vector3] = []
+	for i in STRIDES:
+		trail.append(_wall(room, here, ahead.rotated(Vector3.UP, side * (1.0 - float(i) / (STRIDES - 1)))))
+	var voice := BarrowKit.sound(self, RUN, trail[0], lerpf(-8.0, 2.0, near))
+	var along := voice.create_tween()  # suo: finisce con lui, e le falcate restano a tempo
+	for i in STRIDES:
+		_run.tween_callback(_stride.bind(trail[i], player)).set_delay(STRIDE if i else 0.0)
+		along.tween_property(voice, ^"global_position", trail[mini(i + 1, STRIDES - 1)], STRIDE)
+	_stir(Vector2(0.9 - 0.25 * near, -0.06 * signf(side)), 0.4, 1.8, 0.9)
+	if near < SNIFFS:
+		return
 	_run.tween_callback(func() -> void:
-		var at := player.global_position
-		BarrowKit.sound(self, GUST, at + Vector3(-3.0 * way, 1.5, -2.0), lerpf(-8.0, 1.0, near))
-		_stir(Vector2(0.8 - 0.35 * near, (0.15 + 0.25 * near) * way), 0.8, 0.7, 1.8)
-		for i in 3 + roundi(3.0 * near):
-			Flurry.puff(at + Vector3(randf_range(-6.0, 6.0), 0.15, randf_range(-5.0, 3.0)), 8, {color = BarrowKit.DUST, ahead = Vector3(2.4 * way, 0.1, 0.6),
-					spread = Vector3(0.8, 0.1, 0.8), speed = 0.3, lift = 0.15, size = 0.26, life = 1.2, fall = 0.2, drag = 0.8, bits = 0.5})).set_delay(2.2)
+		BarrowKit.sound(self, SNIFF, door, lerpf(-5.0, 1.0, near))
+		var leaves := _barrow.doors[_barrow.here] if _barrow.here < _barrow.doors.size() else null
+		if leaves:
+			leaves.loom(2.0)).set_delay(STRIDE + 0.5)
+
+
+## Una falcata: terra che cola dalla parete, e la polvere dove arriva.
+func _stride(at: Vector3, player: Node3D) -> void:
+	var inside := at.direction_to(player.global_position) * 0.5
+	var foot := at + Vector3(inside.x, 0.0, inside.z)
+	Flurry.puff(foot + Vector3.UP * 2.1, 9 + roundi(12.0 * near), {color = BarrowKit.DUST, spread = Vector3(0.5, 0.35, 0.5), speed = 0.15, lift = 0.0,
+			size = 0.24, life = 1.0, fall = 3.4, drag = 0.3, bits = 0.8})
+	Flurry.puff(foot + Vector3.UP * 0.3, 3 + roundi(4.0 * near), {color = BarrowKit.DUST, spread = Vector3(0.6, 0.1, 0.6), speed = 0.4, lift = 0.25,
+			size = 0.3, life = 1.5, fall = 0.4, bits = 0.0})
+	if near > 0.3:
+		BarrowKit.shake(self, 0.12 * near)
+
+
+## Dove finisce la stanza guardando da `from` verso `way`: ai piedi della parete.
+func _wall(room: BarrowRoom, from: Vector3, way: Vector3) -> Vector3:
+	var at := from
+	for i in 40:
+		if not room.holds(at + way * 0.35):
+			break
+		at += way * 0.35
+	return at
 
 
 ## Il ghiaccio che si spacca e geme: passa il freddo, i fuochi si fanno piccoli e dal soffitto scende brina.

@@ -135,6 +135,8 @@ var target: ResourceNode:
 var container: LootContainer:
 	get:
 		return container if is_instance_valid(container) else null
+var _lead_to := Vector3.INF            ## dove una scena lo porta da sola (`lead`)…
+var _lead_pace := 0.0                  ## …e a quanti m/s
 var _offered := false                  ## l'ultimo target_changed offriva qualcosa: se poi sparisce da solo si avvisa lo stesso
 var _chosen_container: LootContainer   ## toccato: vince sui nodi risorsa quando è a portata, finché non si apre o ci si allontana oltre `lose_range`
 ## Pulsanti tenuti premuti: colpi di fila. Col joystick mosso i colpi non ripartono da soli (si cammina),
@@ -609,6 +611,24 @@ func face(body: Node3D) -> void:
 	if Vector2(to.x, to.z).length_squared() > 0.0001:
 		create_tween().tween_property(visual, "rotation:y",
 				visual.rotation.y + wrapf(atan2(-to.x, -to.z) - visual.rotation.y, -PI, PI), AIM_TIME)
+
+
+## Cammina da solo fino ad `at`, anche fermo (`frozen`): le scale di cripte e tumuli. Finisce quando arriva, o dopo `most` secondi.
+func lead(at: Vector3, pace := 1.9, most := 3.0) -> void:
+	_lead_to = at
+	_lead_pace = pace
+	var left := most
+	while left > 0.0 and _lead_to == at and Vector2(at.x - global_position.x, at.z - global_position.z).length() > 0.12:
+		await get_tree().physics_frame
+		left -= get_physics_process_delta_time()
+	if _lead_to == at:
+		_lead_to = Vector3.INF
+
+
+## Aspetta che abbia finito di camminare da solo.
+func led() -> void:
+	while _lead_to.is_finite():
+		await get_tree().physics_frame
 
 
 ## Il gioco si interrompe (mappa del mondo, un'altra app): via i pulsanti tenuti, che nessuno rilascerà, lo slancio della schivata
@@ -2011,11 +2031,11 @@ func _distance_to(health: Health) -> float:
 
 
 ## Scudo d'ingresso: `seconds` senza danni, con il guscio che sfuma nell'ultimo secondo. Il tempo scorre solo col PG
-## attivo: durante la schermata di caricamento resta fermo.
+## attivo: durante la schermata di caricamento resta fermo. Senza fine (`INF`) è una scena che lo tiene al sicuro: il guscio non si vede.
 func shield(seconds := shield_time) -> void:
 	_shield_left = seconds
 	health.invulnerable = seconds > 0.0
-	_shield.visible = seconds > 0.0
+	_shield.visible = seconds > 0.0 and is_finite(seconds)
 
 
 func _physics_process(delta: float) -> void:
@@ -2057,9 +2077,10 @@ func _physics_process(delta: float) -> void:
 	if not _walking and _strolling():
 		dir *= model.body.walk_speed / speed
 	var stuck: bool = model.is_striking() or _busy
+	var on_lead := _lead_to.is_finite() and not dead
 	if ((model.is_striking() or _busy) and not _walking) or dead or frozen:
 		dir = Vector3.ZERO
-		if dead or frozen:
+		if dead or (frozen and not on_lead):
 			velocity.x = 0
 			velocity.z = 0
 	var cam := get_viewport().get_camera_3d()
@@ -2067,7 +2088,10 @@ func _physics_process(delta: float) -> void:
 		dir = dir.rotated(Vector3.UP, cam.global_rotation.y)
 	if chase != Vector3.ZERO and not model.is_striking():
 		dir = chase
-	dir = _along(dir, delta)
+	if on_lead:
+		dir = ((_lead_to - global_position) * Vector3(1.0, 0.0, 1.0)).normalized() * _lead_pace / (speed * stats.factor(StatModifier.Stat.MOVE_SPEED))
+	else:
+		dir = _along(dir, delta)
 
 	var target := dir * speed * stats.factor(StatModifier.Stat.MOVE_SPEED) * (WALKING_PACE if _walking else 1.0)
 	if _dodge_left > 0.0 and not dead:

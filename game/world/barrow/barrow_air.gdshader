@@ -37,6 +37,7 @@ uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);
 uniform float asleep = 0.1;
 uniform float night = 1.0;
 uniform vec2 stir = vec2(1.0, 0.0);                    // un segno del re: forza dei fuochi, e quanto li piega la folata (BarrowOmen)
+uniform vec2 aside = vec2(0.0);                        // il PG è entrato in una stanza di lato: z del passaggio, e quanto (−1 a ovest, 1 a est)
 global uniform vec3 player_pos;
 global uniform vec2 wind_dir;
 global uniform float wind_strength;
@@ -96,7 +97,8 @@ void vertex() {
 	float open = at.z > wake.w ? 1.0 : smoothstep(0.0, 4.0, wake.z - distance(at.xz, wake.xy));
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
-	bool lowered = !open_air && length(MODEL_MATRIX[2].xyz) < 1.5 && at.y > 1.3 && at.z > player_pos.z + 0.9;                  // sul muro abbassato davanti al PG la torcia non c'è più; z doppia = su un muro che resta intero
+	float stays = length(MODEL_MATRIX[2].xyz) - 1.0;                         // sul muro abbassato davanti al PG la torcia non c'è più (BarrowAir.put)
+	bool lowered = !open_air && at.y > 1.3 && (stays < 1500.0 ? at.z - stays > player_pos.z + 0.9 : abs(at.z - aside.x) < 12.0 && aside.y * (stays < 2500.0 ? -1.0 : 1.0) > 0.5);
 	if (kind == FLAME || kind == PYRE) {
 		force *= lowered ? 0.0 : woken;
 		force *= 1.0 + 1.3 * (woken - asleep) * (1.0 - woken);               // quando prende divampa, poi si calma

@@ -14,20 +14,6 @@ omen_hammer_03.ogg: un maglio sull'incudine, lontano nella pietra
   assets/third_party/freesound/barrow/lid_fall.ogg (già nel progetto, licenza nel suo LICENSE.txt)
   assets/third_party/freesound/enemies/steel_hit_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
   assets/third_party/freesound/debris_stone_17.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-omen_howl_01.ogg: due lupi che si rispondono, in fondo al tumulo
-  assets/third_party/freesound/wolf/wolf_howl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/wolf/wolf_howl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-omen_horn_01.ogg: il corno del re, in fondo al tumulo
-  assets/third_party/freesound/enemies/war_horn_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-omen_gust_01.ogg: la folata che passa per le stanze
-  assets/third_party/freesound/ambience/amb_gust_gorge_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-omen_howl_02.ogg: due lupi che si rispondono, in fondo al tumulo
-  assets/third_party/freesound/wolf/wolf_howl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-  assets/third_party/freesound/wolf/wolf_howl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-omen_horn_02.ogg: il corno del re, in fondo al tumulo
-  assets/third_party/freesound/enemies/war_horn_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
-omen_gust_02.ogg: la folata che passa per le stanze
-  assets/third_party/freesound/ambience/amb_gust_gorge_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
 omen_ice_01.ogg: ghiaccio che si spacca e geme
   assets/third_party/freesound/enemies/ice_crack_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
   assets/third_party/freesound/enemies/ice_crack_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
@@ -47,3 +33,16 @@ omen_step_05.ogg: un passo dietro l'angolo
   assets/third_party/freesound/footsteps/footstep_stone_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
 omen_step_06.ogg: un passo dietro l'angolo
   assets/third_party/freesound/footsteps/footstep_stone_06.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+omen_run_01.ogg: qualcosa di grosso corre dietro al muro: sei falcate, 0,5 s l'una, e la terra che cade
+  "lolloping charging beast" di auryn73 - https://freesound.org/s/801015/
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+omen_run_02.ogg: qualcosa di grosso corre dietro al muro: sei falcate, 0,5 s l'una, e la terra che cade
+  "lolloping charging beast" di auryn73 - https://freesound.org/s/801015/
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+omen_run_03.ogg: qualcosa di grosso corre dietro al muro: sei falcate, 0,5 s l'una, e la terra che cade
+  "lolloping charging beast" di auryn73 - https://freesound.org/s/801015/
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+omen_sniff_01.ogg: annusa da dietro la porta
+  "Werewolf breathing and sniffing " di kd_jack - https://freesound.org/s/261464/
+omen_sniff_02.ogg: annusa da dietro la porta
+  "Werewolf breathing and sniffing " di kd_jack - https://freesound.org/s/261464/

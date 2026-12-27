@@ -84,6 +84,8 @@ Approccio scelto: **registrazioni vere CC0 tagliate**, non suoni sintetici o gen
   5. volumi diversi fra i pezzi: tensione e volo ~8–10 dB sotto scocco e impatto.
 
 ## Problemi noti
+- Freesound che risponde 403 o 429 in mezzo a uno script di montaggio (tante registrazioni di fila): `web()` di `sound_kit.py` aspetta 15 e poi 30 s e riprova (2026-12-27). Senza chiave API si cerca dal sito, col filtro `license:"Creative Commons 0"`, e la licenza si ricontrolla sulla pagina del suono come sempre.
+- Un suono che si sposta mentre suona (la corsa del Cacciatore dietro ai muri): il tween che muove la voce lo crea **la voce** (`voice.create_tween()`), così finisce con lei; gli effetti a tempo (terra che cade a ogni falcata) stanno in un altro tween. Nello stesso, quando il suono finiva si fermava tutto il resto.
 - Freesound, tante ricerche di fila: 60 richieste al minuto, poi HTTP 429; una sola ricerca alla volta e con una pausa. Tutte le parole devono comparire insieme: con più di due parole spesso i risultati sono zero.
 - Fruscio di un colpo: conta dove cade il **picco** nel file, non l'inizio. Quello dell'ascia partiva 0,20 s prima dell'impatto ma col picco a 0,31 s: su spada, seax e lancia arrivava dopo il colpo (2026-12-25, corretto).
 - Suono giusto nei file e in ritardo nel gioco: un `AudioStreamPlayer3D` parte al passo di fisica dopo `play()`, e in testa al file restava silenzio. Rimedi in «Suoni che cadono su un colpo».

@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/world_map/king_rime.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/air/air_fog_bank_v01.png" id="2"]
+
+[resource]
+resource_name = "ruin_barrow_frost_air"
+shader = ExtResource("1")
+shader_parameter/smoke = ExtResource("2")

@@ -19,6 +19,14 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="17"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="18"]
 [ext_resource type="Resource" path="res://data/items/build/build_trophy_frost.tres" id="trophy"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/frost_01.ogg" id="snd_frost_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/frost_02.ogg" id="snd_frost_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/frost_03.ogg" id="snd_frost_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_03.ogg" id="snd_near_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_06.ogg" id="snd_near_06"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_01.ogg" id="snd_far_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/frost_far_01.ogg" id="snd_frost_far_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/frost_far_02.ogg" id="snd_frost_far_02"]
 
 [resource]
 script = ExtResource("1")
@@ -43,6 +51,14 @@ shaft_color = Color(0.66, 0.84, 1, 1)
 embers = 0.15
 drips = 1
 snow = 36
+deep_color = Color(0.145, 0.205, 0.265, 1)
+deep_mist = 0.6
+deep_glow = Color(0.42, 0.68, 0.92, 0.07)
+pool_color = Color(0.125, 0.19, 0.25, 1)
+pool_deep = 6
+lights_color = Color(0.7, 0.88, 1, 0.3)
+lights = Vector4(3, 0.05, 0, 0)
+giants = Array[StringName]([&"ship", &"ice_spikes", &"pillar_rock_0", &"king_tusk"])
 roots = 0.0
 veins = 2.0
 vein = 1
@@ -92,3 +108,5 @@ ExtResource("16"): 2,
 ExtResource("18"): 1
 })
 trophy = ExtResource("trophy")
+near = Array[AudioStream]([ExtResource("snd_frost_01"), ExtResource("snd_frost_02"), ExtResource("snd_frost_03"), ExtResource("snd_near_03"), ExtResource("snd_near_06")])
+far = Array[AudioStream]([ExtResource("snd_far_01"), ExtResource("snd_frost_far_01"), ExtResource("snd_frost_far_02")])

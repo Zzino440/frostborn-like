@@ -1,8 +1,9 @@
 extends SceneTree
 ## La parte in Godot della cottura del plastico (docs/world.md → «Mappa del mondo» → *Plastico*); il resto lo fa
 ## tools/world_map_ground.py, e tools/world_map_bake.sh li mette in fila. Vuole la finestra (godot_bg.sh): in headless non si disegna.
-##   -- <cartella di lavoro> shoot   i modellini dei luoghi in triangoli, per le loro ombre (models.f32); pini, alberi secchi e
-##                                   massi veri ripresi dall'angolo fisso della camera, con tre livelli di neve (cells/)
+##   -- <cartella di lavoro> places  i modellini dei luoghi in triangoli, per le loro ombre (models.f32)
+##   -- <cartella di lavoro> shoot   gli stessi, e pini, alberi secchi e massi veri ripresi dall'angolo fisso della camera, con tre
+##                                   livelli di neve (cells/)
 ##   -- <cartella di lavoro> build   suolo, quote, boschi, nebbia e neve delle cime → assets/ui/world_map/*.res
 
 const OUT := "res://assets/ui/world_map/ui_world_map_%s_v01.res"
@@ -38,9 +39,10 @@ func _run() -> void:
 	_corner = Vector2(float(info[2]), float(info[3]))
 	_step = float(info[4])
 	_heights = _floats("height.f32")
-	if args[1] == "shoot":
+	if args[1] in ["places", "shoot"]:
 		_shoot_places()
-		await _shoot_trees()
+		if args[1] == "shoot":
+			await _shoot_trees()
 	else:
 		_build_land()
 		_build_heights()
@@ -81,6 +83,8 @@ func _shoot_places() -> void:
 		if place.has_node(^"Hut"):
 			place.get_node(^"Hut")._ready()   # la casa si cuce da sola
 		for node: MeshInstance3D in place.find_children("*", "MeshInstance3D", true, false):
+			if node.name == &"Air":
+				continue                         # nebbia, faville e luci dei tumuli dei re: niente ombra
 			var turn := Transform3D.IDENTITY
 			var shown := true
 			var up: Node = node

@@ -21,6 +21,14 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="e19"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="e20"]
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="e21"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/bones_01.ogg" id="snd_bones_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/bones_02.ogg" id="snd_bones_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/bones_03.ogg" id="snd_bones_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_01.ogg" id="snd_near_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_02.ogg" id="snd_near_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_05.ogg" id="snd_near_05"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_01.ogg" id="snd_far_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_03.ogg" id="snd_far_03"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/gatekeeper.tscn" id="gate"]
 
 [resource]
@@ -52,6 +60,10 @@ shaft_color = Color(0.66, 0.82, 1, 1)
 embers = 0.15
 drips = 3
 snow = 16
+deep_color = Color(0.2, 0.255, 0.32, 1)
+lights_color = Color(0.5, 0.8, 1, 0.35)
+lights = Vector4(4, 0.12, 0, 0)
+giants = Array[StringName]([&"statue", &"king_tusk", &"ice_spikes"])
 roots = 0.05
 glitter = 0.6
 clutter = 0.6
@@ -94,3 +106,5 @@ ExtResource("e21"): 1,
 ExtResource("e19"): 1
 })
 side_silver = Vector2i(1, 1)
+near = Array[AudioStream]([ExtResource("snd_bones_01"), ExtResource("snd_bones_02"), ExtResource("snd_bones_03"), ExtResource("snd_near_01"), ExtResource("snd_near_02"), ExtResource("snd_near_05")])
+far = Array[AudioStream]([ExtResource("snd_far_01"), ExtResource("snd_far_03")])

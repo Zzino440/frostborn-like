@@ -101,6 +101,12 @@ func enter_from_edge(player: Node3D) -> void:
 	player.global_position = Vector3(p.x, Ground.height(terrain.data, p) + 0.1, p.z)
 
 
+## Quello che copre lo schermo andando sulla mappa del mondo e tornando (null = niente).
+func veil() -> FogVeil:
+	var edge := get_node_or_null(^"MapEdge") as MapEdge
+	return edge.veil if edge else null
+
+
 static func key_of(node: Node3D) -> String:
 	return "%.2f,%.2f" % [node.global_position.x, node.global_position.z]
 

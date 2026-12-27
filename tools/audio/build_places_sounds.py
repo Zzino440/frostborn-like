@@ -114,7 +114,7 @@ def lands():
     scene("rock_gorge", "amb_wind_gorge_loop", -4.0, g("amb_gust_gorge", (1, 2, 3)) + g("amb_gust_stone", (1, 3)), (10, 24), g("amb_pebbles", (1, 3, 5, 6)) + g("amb_raven", (8, 10)) + ["amb_rockslide_01"], (10, 28), 0.15)
     scene("dead_forest", "amb_wind_dead_forest_loop", -4.0, g("amb_gust_stone", (2, 4)) + g("amb_gust", (4,)), (12, 28), g("amb_branch", range(1, 6)) + g("amb_creak", (4, 5)) + g("amb_raven", (9, 11, 12)), (7, 20), 0.25)
     scene("iron_peaks", "amb_wind_iron_peaks_loop", -3.0, g("amb_gust_snow", (1, 2, 3)), (7, 16), g("amb_raven", (10,)) + g("amb_creak", (3,)) + g("amb_pebbles", (2, 4)), (18, 45), 0.0)
-    scene("barrow", "../barrow/barrow_bed", -4.0, [f"../barrow/barrow_far_{i:02d}" for i in range(1, 5)], (14, 32), [f"../barrow/barrow_near_{i:02d}" for i in range(1, 7)], (5, 14), 0.3)
+    scene("barrow", "../barrow/barrow_bed", -4.0, [f"../barrow/barrow_far_{i:02d}" for i in (1, 3)], (14, 32), [f"../barrow/barrow_near_{i:02d}" for i in range(1, 7)], (10, 26), 0.1)
 
 
 def scene(name, bed, bed_db, gusts, gust_pause, calls, call_pause, again):

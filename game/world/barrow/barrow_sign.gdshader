@@ -16,13 +16,16 @@ instance uniform float stays = 0.0;                                       // 1 =
 instance uniform float fill = 2.0;                                        // fin dove si è acceso, dall'alto del disegno (0–1): lo stampo che si riempie
 
 uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);                     // come barrow_stone.gdshader: i segni di là aspettano la luce
+uniform vec2 aside = vec2(0.0);
 
 global uniform vec3 player_pos;
 varying float v_hide;
 
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	v_hide = smoothstep(0.25, 0.7, world.z - player_pos.z) * smoothstep(0.3, 0.6, world.y) * (1.0 - stays);
+	float hold = INSTANCE_CUSTOM.x;                                         // le fasce se ne vanno col loro muro (BarrowRoom.hold)
+	v_hide = hold < 1500.0 ? smoothstep(0.25, 0.7, world.z - hold - player_pos.z) : step(abs(world.z - aside.x), 12.0) * smoothstep(0.1, 0.9, aside.y * (hold < 2500.0 ? -1.0 : 1.0));
+	v_hide *= smoothstep(0.3, 0.6, world.y) * (1.0 - stays);
 	v_hide = max(v_hide, world.z > wake.w ? 0.0 : 1.0 - smoothstep(0.0, 4.0, wake.z - distance(world.xz, wake.xy)));
 }
 

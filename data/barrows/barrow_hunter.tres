@@ -20,6 +20,15 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="17"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="18"]
 [ext_resource type="Resource" path="res://data/items/build/build_trophy_hunter.tres" id="trophy"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/root_01.ogg" id="snd_root_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/root_02.ogg" id="snd_root_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/root_03.ogg" id="snd_root_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_05.ogg" id="snd_near_05"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_03.ogg" id="snd_near_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_06.ogg" id="snd_near_06"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_01.ogg" id="snd_far_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_03.ogg" id="snd_far_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/root_far_01.ogg" id="snd_root_far_01"]
 
 [resource]
 script = ExtResource("1")
@@ -41,6 +50,11 @@ shaft_color = Color(0.6, 0.76, 1, 1)
 embers = 0.25
 drips = 2
 snow = 0
+deep_color = Color(0.18, 0.24, 0.255, 1)
+deep_mist = 0.8
+lights_color = Color(0.95, 0.85, 0.35, 0.22)
+lights = Vector4(2.2, 0.075, 0, 1)
+giants = Array[StringName]([&"pillar_stack_0", &"pillar_stack_1", &"standing_stone"])
 roots = 0.45
 veins = 2.6
 vein = 2
@@ -91,3 +105,5 @@ ExtResource("17"): 1,
 ExtResource("18"): 2
 })
 trophy = ExtResource("trophy")
+near = Array[AudioStream]([ExtResource("snd_root_01"), ExtResource("snd_root_02"), ExtResource("snd_root_03"), ExtResource("snd_near_05"), ExtResource("snd_near_03"), ExtResource("snd_near_06")])
+far = Array[AudioStream]([ExtResource("snd_far_01"), ExtResource("snd_far_03"), ExtResource("snd_root_far_01")])

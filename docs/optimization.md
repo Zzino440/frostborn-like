@@ -242,6 +242,7 @@ Plastico rifatto (`docs/world.md` → *Plastico*): luce, ombre e colori in una t
 
 - Apertura (nascosta dal velo di nebbia): da 186 a ~105 ms.
 - Il suolo legge tre texture a pixel (quattro nelle giornate di neve), senza luce né ombre: il tetto che si era misurato sul telefono a «terreno a colore fisso» era −7 ms, le ombre −6. Attesi da lontano 10–12 ms al posto di 23, stima di Claude.
+- **Tumuli dei re** (2026-12-27): da 5.480 triangoli l'uno, tutti uguali, a 5,8–8,4 mila, tre draw call l'uno (pietra, arredi, quello che si muove). Accampamento a 38 m: 59 draw call e 131 mila triangoli (prima 59 e 121); da vicino a 14 m 12–17 e 84–100 mila. Le parti trasparenti (nebbia, faville, neve) sono poche e piccole.
 - Da guardare sul telefono: la trasparenza sovrapposta dei boschi (~3.900 rettangoli). Se pesa: meno alberi oltre i monti, o sagome più strette nell'atlante.
 - Sonda: `world_map` in `perf_probe.gd`, coi passi nuovi (mare di nebbia, boschi, modellini, terreno semplice).
 
@@ -350,6 +351,18 @@ Obiettivo per fotogramma, senza HUD: ≤ 110 draw call e ≤ 260.000 primitive n
 - **Vale per tutto il gioco**: ogni nemico portava sempre addosso il lampo del colpo, trasparente, e si disegnava due volte. Ora `enemy.gd` lo mette solo mentre si vede: sala dei pilastri del Senza Nome da 119 a 77 draw call.
 - **60 FPS nei tumuli** (Impostazioni, acceso di base): sottoterra il limite passa a 60 e torna quello scelto quando si esce (`Settings.set_underground`). Che il telefono li tenga è da misurare.
 - **Forme naturali, fonderia e sala del Fabbro** (2026-12-24, kit v04; 39 stanze di quattro tumuli e tre cripte, senza HUD): 13–63 draw call, 82–168 mila primitive. Più pietre non costano draw call (i pezzi si cuciono in una mesh), solo primitive.
+- **Spaccatura, porte sul giorno e ingressi** (2026-12-27, senza HUD). La roccia oltre i muri è una mesh opaca per stanza: 8–35 mila primitive e una o due draw call in più dove prima era nero.
+
+  | Dove | Prima (draw / primitive) | Dopo |
+  |---|---|---|
+  | Ingresso | 18–19 / 87 mila | 26 / 97–108 mila |
+  | Corridoi | 22 / 92 mila | 24–26 / 108–122 mila |
+  | Galleria | 29 / 119 mila | 24–28 / 132–146 mila |
+  | Catacomba | — | 37 / 167 mila |
+  | Sale dei re | — | 16–20 / 118–130 mila |
+
+  Montare un tumulo costa 37–55 ms in più (`BarrowRift.dig`), sotto la schermata di caricamento. Da misurare sul telefono: la nebbia della spaccatura la fa lo shader, su tutto quello che non è stanza.
+  Ingressi delle cripte, visti da fuori: Bosco di pini da 117 / 176 a 98 / 155 mila, Pietraia da 82 / 161 a 93 / 187, Bosco cupo da 135 / 188 a 137 / 185, Gola da 124 / 217 a 98 / 222, Foresta morta da 114 / 191 a 91–105 / 157–170, Picchi da 136 / 220 a 97 / 201; di notte coi fuochi accesi il peggiore è il Bosco cupo, 162 / 221.
 - **Il metallo fuso è opaco** (una draw call per stanza, una texture letta tre volte): niente strati trasparenti sovrapposti, la cosa che al telefono costa di più.
 - **Grana negli scuri**: due righe in fondo a `barrow_stone` e `barrow_melt`, col rumore che la dissolvenza calcolava già.
 - **Camminare lungo i muri** (`player.gd`, `_along`): al massimo sei prove di spostamento ogni 0,12 s, e solo mentre si è contro qualcosa.

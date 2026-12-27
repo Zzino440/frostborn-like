@@ -25,6 +25,14 @@
 [ext_resource type="Resource" path="res://data/items/build/build_trophy_smith.tres" id="trophy"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_foundry.tscn" id="foundry"]
 [ext_resource type="Script" path="res://game/world/barrow/barrow_forge_hall.gd" id="hall"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/iron_tick_01.ogg" id="snd_iron_tick_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/iron_tick_02.ogg" id="snd_iron_tick_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/iron_tick_03.ogg" id="snd_iron_tick_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_04.ogg" id="snd_near_04"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_03.ogg" id="snd_near_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_01.ogg" id="snd_far_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_03.ogg" id="snd_far_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/iron_far_01.ogg" id="snd_iron_far_01"]
 
 [resource]
 script = ExtResource("1")
@@ -51,6 +59,12 @@ shaft_color = Color(1, 0.62, 0.42, 1)
 embers = 1.0
 drips = 0
 snow = 0
+deep_color = Color(0.23, 0.15, 0.125, 1)
+deep_mist = 0.65
+deep_glow = Color(1, 0.45, 0.15, 0.5)
+pool_color = Color(0.1, 0.075, 0.07, 1)
+pool_deep = 6.5
+giants = Array[StringName]([&"great_hammer", &"anvil", &"pillar_rock_0"])
 roots = 0.04
 veins = 2.2
 grows = Array[StringName]([&"slag_heap", &"crucible", &"ingots", &"anvil"])
@@ -101,3 +115,5 @@ ExtResource("20"): 2,
 ExtResource("21"): 1
 })
 trophy = ExtResource("trophy")
+near = Array[AudioStream]([ExtResource("snd_iron_tick_01"), ExtResource("snd_iron_tick_02"), ExtResource("snd_iron_tick_03"), ExtResource("snd_near_04"), ExtResource("snd_near_03")])
+far = Array[AudioStream]([ExtResource("snd_far_01"), ExtResource("snd_far_03"), ExtResource("snd_iron_far_01")])

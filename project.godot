@@ -125,3 +125,11 @@ worn={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+air_fog={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+air_reach={
+"type": "vec4",
+"value": Vector4(30, 90, 0, 0)
+}
