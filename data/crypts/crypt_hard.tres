@@ -29,12 +29,14 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_05.ogg" id="snd_near_05"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_01.ogg" id="snd_far_01"]
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_03.ogg" id="snd_far_03"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/gatekeeper.tscn" id="gate"]
 
 [resource]
 script = ExtResource("e1")
 fights = Array[PackedScene]([ExtResource("e3"), ExtResource("e4")])
 niches = 3
-bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("e7")])
+bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("gate")])
+look = 2
 called = ExtResource("e8")
 dead_health = 840.0
 dead_damage = 50.0

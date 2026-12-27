@@ -189,6 +189,8 @@ func _warm_fight(map: GameMap, player: Node3D, holder: Node3D, foes: Array[Node]
 		holder.add_child(fx)
 		if fx is IceBurst:
 			fx.spread(Vector3.BACK, 1.0, 360.0, 0.0)
+	if map is Barrow:
+		CoffinWake.warm(holder, at)
 	if _fought:
 		return
 	_fought = true

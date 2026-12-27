@@ -7,6 +7,7 @@ enum Vein { MELT, ICE, ROOT, STEPS }           ## metallo fuso, ghiaccio, radici
 
 @export var place := &""                       ## id del luogo (PlaceData.id): sigilli, porta aperta, re
 @export var king: PackedScene
+@export var king_coffin := Vector3(1.3, 1.05, 1.25)   ## quante volte il sarcofago delle cripte: i signori sono alti 2,7 m e larghi più di uno, lì non ci stanno
 @export var tale := &""                        ## come si chiama il re nelle scene delle stanze (`BarrowTale.TALES`: king_<nome>, court_<nome>)
 @export_group("Stanze")
 @export var deck: Array[PackedScene] = []      ## da qui se ne pescano `rooms`, mai due uguali

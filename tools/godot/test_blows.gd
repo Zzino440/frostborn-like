@@ -7,11 +7,11 @@ extends SceneTree
 
 const FOLDER := "res://game/world/enemies/"
 const ALL: Array[String] = ["wolf", "wolf_black", "wolf_alpha", "wolf_frost", "draugr", "draugr_frost", "raider", "undead_guard", "bear", "draugr_axe",
-	"raider_chief", "guard_chief", "lord", "king_hunter", "king_nameless"]
+	"raider_chief", "guard_chief", "lord", "king_hunter", "king_nameless", "gatekeeper"]
 ## Niente nomi di classe del gioco (Enemy…): con --script si compilano prima degli autoload (SaveGame).
 ## Fin dove arriva davvero la punta (muso, pugno, lama) all'istante dell'impatto: metri davanti al centro, misurati sui modelli.
 const TIPS := {wolf = 1.2, wolf_black = 1.38, wolf_alpha = 1.73, wolf_frost = 1.5, draugr = 1.4, draugr_frost = 1.4, raider = 1.78, undead_guard = 1.78, bear = 1.39,
-	draugr_axe = 2.71, raider_chief = 2.62, guard_chief = 2.75, lord = 1.6}
+	draugr_axe = 2.71, raider_chief = 2.62, guard_chief = 2.75, lord = 1.6, gatekeeper = 1.7}
 const CHASE := 1                       ## Enemy.State
 const ATTACK := 2
 const WALK := 3.2                      ## passo del PG (Player.speed)

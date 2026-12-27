@@ -321,7 +321,7 @@ func _whole_run(world: Node3D, place: String, seed_value: int) -> void:
 	_check(map._grate != null and not map._grate.is_open, "  la grata cade alle spalle")
 	_check(map._omen.hushed, "  tace tutto finché dorme")
 	await _go(map.hall.to_global(map.hall.CENTER))
-	await _seconds(12.0)
+	await _seconds(14.0)                     # fuochi, colpi da dentro e risveglio (CoffinRise) ne chiedono poco più di dodici
 	_check(map.floor_plan().size() > 30, "  la minimappa ha la pianta di tutte le stanze viste")
 	var king = map.hall.king
 	_check(king.visible and king.is_physics_processing() and king.global_position.y > -0.5, "  il re si alza e combatte")

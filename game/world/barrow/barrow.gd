@@ -292,6 +292,7 @@ func _build_end(holder: Node3D, at: Vector3) -> void:
 		_down = rooms[-1].to_global(rooms[-1].at(rooms[-1].exit_cell))
 		return
 	hall = BarrowKit.look.hall.new() if BarrowKit.look.hall else BarrowHall.new()
+	hall.coffin_size = (depths.king() if depths else data).king_coffin
 	holder.add_child(hall)
 	hall.position = at
 	hall.build(_rng.randi())
@@ -471,11 +472,11 @@ func _fill_hall() -> void:
 	var king := (depths.king() if depths else data).king.instantiate()
 	_toughen(king, 1.0)                        # il re ha già i numeri del suo anello (data/enemies/enemy_king_*.tres)
 	hall.add_child(king)
-	king.position = BarrowHall.COFFIN
 	king.visible = false
 	king.remove_from_group(Targeting.GROUP)
 	king.process_mode = Node.PROCESS_MODE_DISABLED
 	hall.king = king
+	hall.coffin.lay(king)
 	hall.enemies.append(king)
 	for song in Progress.all_songs() if depths == null else []:
 		if song.place == data.place and not Progress.knows(song.id):

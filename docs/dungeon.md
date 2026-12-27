@@ -25,7 +25,7 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
 
    In ognuna una scena racconta cosa è successo lì: «Le scene». Di stanza in stanza cresce quello che viene dal re, e fra uno scontro e l'altro lo si sente: «Il re che si avvicina».
 4. **La porta ad anelli**: tre anelli con lupo, corvo, serpente; da vicino si tocca un anello e gira. La risposta sta su tre lastre viste lungo la strada, quelle lette restano segnate in basso; dopo tre giri a vuoto i segni si accendono da soli.
-5. **La sala del re**: rotonda, quattro pilastri. A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, il coperchio cade, il re si alza. Una grata cade alle spalle.
+5. **La sala del re**: rotonda, quattro pilastri. A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, da sotto il coperchio si sente bussare, il coperchio cade, il re si alza («Come si alza dal sarcofago»). Una grata cade alle spalle.
 6. **Dopo**: dal pavimento sale lo scrigno del re e, la prima volta, la pietra del canto; il muro in fondo si abbassa e la scala riporta fuori. Si riapre anche la grata alle spalle: si può tornare a prendere quello che si è lasciato.
 
 ## Le porte
@@ -222,6 +222,34 @@ Proposta accettata dall'utente: «ghiaccio, radici o brace crescono di stanza in
 - **Suoni** (`assets/third_party/freesound/omen/`, da `tools/audio/build_omen_sounds.py`): registrazioni già nel progetto, con la coda di una sala di pietra dentro. Scelti con le misure e approvati dall'utente sul filmato (2026-12-25).
 - **Prove**: `test_barrow.gd` → `_omens`. Fotografare un segno: `barrow_shot.gd -- --place=smith --sign=4,12,30`; filmarlo coi suoni del gioco: `--write-movie <file.avi> --fixed-fps 30` prima dei due trattini e `--sign=190` (stampa il fotogramma in cui comincia ognuno).
 
+## Come si alza dal sarcofago (2026-12-27, approvato sul filmato, da provare con F5)
+
+Richiesta dell'utente: un risveglio realistico e cinematografico, «un morto che si sveglia dopo molto tempo». Prima il re saliva rigido come su un ascensore e passava attraverso il bordo. Vale per i quattro re e per ogni morto delle cripte. Regole e tempi di Claude.
+
+**Cosa si vede** (dal primo colpo a quando combatte: 10,4 s; nella sala del re i colpi cadono mentre prendono gli ultimi bracieri, in tutto 12,2 s contro gli 8 di prima):
+
+| Quando | Lui | Attorno |
+|---|---|---|
+| −1,4 s | bussa due volte da sotto, la seconda più forte | la polvere salta dal coperchio e fila dalle fessure, ne cade dal soffitto |
+| 0–1,9 s | spinge via il coperchio | il coperchio scorre, passa il bordo e si abbatte; esce la luce del suo fuoco, l'aria chiusa trabocca e striscia via |
+| 1,5–2,5 s | una mano sul bordo, poi l'altra: le dita si chiudono una dopo l'altra | polvere a ogni presa |
+| 2,5–3,8 s | si tira a sedere tremando | fili di polvere dalle spalle |
+| 3,8–4,5 s | resta a testa bassa, poi la alza | **gli occhi si accendono**, con loro rune, ghiaccio o brace; i fuochi della sala mancano e divampano; il primo respiro |
+| 4,5–6 s | si mette in piedi | tamburo, la polvere rimasta viene giù |
+| 6–6,8 s | rimette a posto il collo, da una parte e dall'altra, e le spalle | |
+| 6,8–9 s | un piede sul bordo, scavalca, atterra pesante | polvere che corre via, scossa; la luce nella vasca si spegne |
+
+Finché non è sceso non si può colpire e non ferma nessuno. Chi sta dove cade il coperchio o dove lui scende viene scostato piano (`BarrowCoffin._make_room`). La camera si sporge verso il sarcofago e si avvicina un po' (`PlayerCamera.glance`): da dove comincia tutto, il re restava fuori dallo schermo.
+
+**Come è fatto**
+- `coffin_rise.gd` (`CoffinRise`): il gesto. Una clip sola calcolata sulle misure di quel corpo e di quel sarcofago mentre la stanza si monta (mani e piedi dicono dove, braccia e gambe ci arrivano); in gioco è una clip come le altre. **Un re nuovo con lo scheletro umanoide non vuole niente**; se ha un'arma la tiene, se ha uno scudo pure. I tempi del gesto sono momenti, i secondi li dà `when` (`PACE` = dove rallenta).
+- `coffin_wake.gd` (`CoffinWake`): luce, aria, polvere. Il colore è `BarrowKit.fire` del tumulo. Si accende tutto quello che nei materiali del nemico ha l'emissione: gli occhi di un nemico nuovo vanno fatti così.
+- `barrow_coffin.gd` (`BarrowCoffin`): vasca, coperchio, suoni e ordine delle cose. `place`, `lay`, `stir`, `open`; segnale `kindled`.
+- Misura del sarcofago: `BarrowData.king_coffin` (i signori 1,3 × 1,05 × 1,25 del pezzo del kit, larghi 1,2 m in una vasca da 0,9 non ci stavano; il Senza Nome 1). Per questo zanne, magli del Fabbro, baule e pietra del canto sono poco più in là.
+- Suoni: quelli che c'erano (`BarrowKit.SLAB`, `SLIDE`, `KING_RISE`), da giudicare a orecchio.
+- Prova: `test_coffin.gd` → `COFFIN ok` (mani e piedi arrivano, niente scatti, chiuso ci sta dentro, finisce nel suo fermo). Filmato: `tools/godot/coffin_film.gd`.
+- Corretto intanto: gli sbuffi (`Flurry`) non si vedevano oltre i 60 m dall'ingresso di un tumulo, quindi in nessuna sala del re.
+
 ## Muoversi (2026-12-24)
 
 Richiesta dell'utente: «il giocatore e il movimento devono essere fluidi e chiari». `test_walk.gd` (`WALK ok`) porta il PG lungo ogni muro e attorno a ogni ingombro di tumuli e cripte: i punti in cui restava piantato erano 505, ora 0.
@@ -297,6 +325,27 @@ Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto 
 - **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si toglie la sbarra alla porta in fondo, dietro cui c'è la scala.
 - **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza; ogni tanto una cosa per la casa.
 - Dentro la nebbia è spenta (`ambience`): attorno alle stanze è nero. Prova: `test_crypts.gd`.
+
+## Le tre figure delle cripte (2026-12-27, la prima fatta, da approvare)
+
+Richiesta dell'utente: i guerrieri in fondo alle cripte erano «semplicemente draugr vestiti in modo diverso», quello con lo scudo il peggiore. Al loro posto tre figure con modello, movimenti, attacchi ed effetti solo loro, uguali in tutte le terre ma segnate da quella in cui sono sepolte. I re dei tumuli non cambiano. Una alla volta: la seconda dopo l'ok sulla prima. Vita e danni dei morti restano quelli di `CryptData`.
+
+| Figura | Chi | Stato |
+|---|---|---|
+| **Il Portachiusa** | chi aveva lo scudo (Ottar, Bersi) | fatto, da provare con F5 |
+| **Lo Scarno**: magro, a quattro zampe, artigli | chi combatte a mani nude | proposto |
+| **Il Veglio**: alto, avvolto nelle bende, chiama gli altri | chi chiama e comanda | proposto |
+
+**Il Portachiusa** (`Gatekeeper`, `game/world/enemies/gatekeeper.gd`, modello e clip da script: `tools/sculpt/README.md`). Al braccio la porta della sua tomba, in mano la sbarra che la chiudeva. Movimenti pensati dal peso («naturali e non meccanici», richiesta dell'utente): il bacino parte, l'arma arriva per ultima.
+
+- **Risveglio**: porta e sbarra stanno appoggiate ai piedi della bara. Sceso, le va a prendere e pianta la porta davanti a sé: il sigillo si accende (`bury`, `take_up`).
+- **Con la porta**: di fronte passa poco (`guard` 0,7), ma si volta piano. *Spinta* di spalla, *sbarrata* da fuori verso dentro (la porta si scosta), *carica* da lontano, *porta piantata* con la terra che si apre e le pietre che escono in fila.
+- **La porta perde pezzi**: ogni colpo che non ferma (di fianco, o mentre è scoperto dopo una mossa schivata) ne fa volare uno, e da lì ferma meno. Al terzo scoppia; al secondo per Bersi, che ce l'ha già a metà (`CryptDeadData.half`). Scoppia comunque sotto il 45% della vita.
+- **Contro un muro** la carica finisce in uno schianto: stordito 2,2 s, un pezzo in meno. È il modo più svelto di aprirlo.
+- **Senza porta**: si guarda la mano vuota, impugna la sbarra a due mani e urla. Più svelto del 30%, niente difesa, tre colpi larghi (di taglio, dall'alto con le pietre, giro largo). Non torna indietro, nemmeno se si scappa.
+- **La terra** (`CryptData.look`): verde muschio e radici, luce verde; arancione cenere e luce di brace; rossa ghiaccio addosso e sulla porta, luce azzurra.
+- Prova: `test_gatekeeper.gd` → `GATEKEEPER ok`. Filmato dello scontro: `coffin_film.gd -- --dead=ottar --skip --fight=plant,charge,flank,hew,smash,sweep,kill`; con `--headless` controlla solo la scena, in 5 secondi.
+- Suoni presi da quelli che c'erano (scudo, schianti, legno): da giudicare a orecchio.
 
 ## Decisioni (di Claude, 2026-12-22, da confermare)
 

@@ -299,7 +299,7 @@ func _every_dead() -> void:
 		_player.global_position = vault.global_position + Vector3(0, 0.2, -4.5)
 		var fell := [0]
 		vault.fell.connect(func() -> void: fell[0] += 1)
-		await _seconds(7.0 if who.attitude == TWINS else 6.0)
+		await _seconds(12.5 if who.attitude == TWINS else 13.5 if who.attitude == SHIELD else 11.5)
 		_check(_bars.size() >= 1 and _bars[0] in ([who.title] + Array(who.names)), "%s: la barra dice «%s»" % [who.id, _bars[0] if _bars else "-"])
 		var body = vault.dead.bodies[0]
 		match int(who.attitude):
@@ -336,8 +336,12 @@ func _every_dead() -> void:
 				var full: float = body.health.health
 				body.health.damage(40.0, body.global_position + body.global_basis.z * 1.5)
 				var front: float = full - body.health.health
-				body.health.damage(40.0, body.global_position - body.global_basis.z * 1.5)
-				_check(front < 16.0 and body.data.guard == 0.0, "  di fronte passano %d su 40, di fianco perde lo scudo" % roundi(front))
+				var hits := 0
+				while not body.broken and hits < 5:
+					hits += 1
+					body.health.damage(10.0, body.global_position - body.global_basis.z * 1.5)
+					body._piece_in = 0.0
+				_check(front < 17.0 and body.data.guard == 0.0 and hits == (2 if who.half else 3), "  di fronte passano %d su 40, al colpo di fianco numero %d la porta va in pezzi" % [roundi(front), hits])
 				full = body.health.health
 				body.health.damage(40.0, body.global_position + body.global_basis.z * 1.5)
 				_check(full - body.health.health > 39.0, "  da lì in poi i colpi passano interi")

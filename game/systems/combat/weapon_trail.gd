@@ -211,6 +211,8 @@ func _add_pair(a: Vector3, b: Vector3, color: Color, kind: float) -> void:
 
 ## Impugnatura (punto `Grip`) e punta: l'estremo del modello più lontano dalla mano lungo il suo asse lungo. Una volta per arma.
 static func _ends_of(held: Node3D) -> Array:
+	if held.has_node(^"Tip"):              # un'arma che fa parte del modello (la sbarra del Portachiusa): solo i due punti
+		return [(held.get_node(^"Grip") as Node3D).position, (held.get_node(^"Tip") as Node3D).position]
 	var scene := held.scene_file_path
 	if not _ends.has(scene):
 		var box := AABB()

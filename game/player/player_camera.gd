@@ -10,6 +10,9 @@ extends Camera3D
 @export var follow_speed := 8.0        ## più alto = segue più stretto
 @export var look_height := 1.0         ## punto guardato sopra i piedi del bersaglio
 
+const GLANCE := Vector2(0.55, 3.9)     ## sporgendosi verso un punto: parte della distanza, e metri al più
+const GLANCE_IN := 0.16                ## …e di quanto si avvicina intanto (parte della distanza)
+const GLANCE_EASE := 1.1               ## secondi per andare e per tornare
 const NUDGE := 0.3                     ## metri della spinta più forte
 const NUDGE_SPEED := 32.0              ## quanto in fretta va e torna (radianti al secondo)
 const NUDGE_DAMP := 11.0               ## quanto in fretta si spegne: finita in ~0,3 s
@@ -27,6 +30,8 @@ var _game_view := Vector2.ZERO         ## distanza e inclinazione di gioco, ripr
 var _tween: Tween
 var _nudge := Vector3.ZERO             ## spinta in corso (metri nel mondo), si smorza oscillando
 var _nudge_time := 0.0
+var _glance_at := Vector3.ZERO         ## punto verso cui si sporge (`glance`)…
+var _glance := 0.0                     ## …e quanto
 
 
 func _ready() -> void:
@@ -77,12 +82,23 @@ func nudge(direction: Vector3, strength: float) -> void:
 	_nudge_time = 0.0
 
 
+## Per `seconds` si sporge verso `at` (un re che si alza dal sarcofago, più in su di quanto si vede), poi torna. Il PG resta inquadrato.
+func glance(at: Vector3, seconds: float) -> void:
+	_glance_at = at
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(self, ^"_glance", 1.0, GLANCE_EASE)
+	tween.tween_interval(maxf(seconds - GLANCE_EASE, 0.0))
+	tween.tween_property(self, ^"_glance", 0.0, GLANCE_EASE)
+
+
 func _process(delta: float) -> void:
 	var goal := _build_focus if _building else (target.global_position if target else _focus)
+	if _glance > 0.0 and not _building:
+		goal += ((_glance_at - goal) * Vector3(1, 0, 1) * GLANCE.x).limit_length(GLANCE.y) * _glance
 	_focus = _focus.lerp(goal, 1.0 - exp(-follow_speed * delta))
 	var look := _focus + Vector3.UP * look_height
 	var back := Vector3(0.0, sin(deg_to_rad(pitch_deg)), cos(deg_to_rad(pitch_deg)))
-	global_position = look + back * distance
+	global_position = look + back * distance * (1.0 - GLANCE_IN * (0.0 if _building else _glance))
 	look_at(look)
 	if _nudge != Vector3.ZERO:
 		_nudge_time += delta
