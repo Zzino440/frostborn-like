@@ -47,6 +47,7 @@ func _run() -> void:
 		await process_frame
 	_late_game()
 	await _frames(3)
+	_check(not root.physics_object_picking, "il motore non cerca corpi sotto il puntatore (docs/optimization.md → «Gioco piantato da un raggio guasto»)")
 
 	await _look(_hud.get_node(^"Root"), "HUD")
 	await _bag()

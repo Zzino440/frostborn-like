@@ -127,6 +127,7 @@ func _run() -> void:
 	if not _packs:
 		load("res://game/world/zones/zone_rules.gd").add(_scatter)
 	process_frame.connect(_tick)
+	physics_frame.connect(_watch)
 	_player.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
 		_count.hits += 1
 		_count.damage += amount
@@ -149,6 +150,16 @@ func _tick() -> void:
 	_clock += root.get_process_delta_time()
 	# Le stazioni lavorano con l'orologio vero: si sposta di quanto il gioco corre più del tempo vero.
 	_station_script.clock_offset = _clock - (Time.get_unix_time_from_system() - _unix_start)
+
+
+## Una posizione guasta (NaN) pianta il motore al primo raggio contro il terreno: si dice di chi è, e la partita finisce lì.
+func _watch() -> void:
+	var camera := root.get_camera_3d()
+	if _player.global_position.is_finite() and (camera == null or camera.global_transform.is_finite()):
+		return
+	print("%6.1f    POSIZIONE GUASTA in %s: PG %s, passo %s, camera %s di %s, punto %s, distanza %s, inclinazione %s, sporta %s verso %s" % [_clock / 60.0, _main.place.id, _player.global_position,
+			_player.velocity, camera.global_position, camera.get_path(), camera.get(&"_focus"), camera.get(&"distance"), camera.get(&"pitch_deg"), camera.get(&"_glance"), camera.get(&"_glance_at")])
+	quit(3)
 
 
 func _listen() -> void:
@@ -717,9 +728,11 @@ func _tool_tier(family: int) -> int:
 
 ## Fa la prima cosa possibile con quello che c'è a casa; falso = manca materiale per tutto.
 func _do_something_useful() -> bool:
-	for goal: Dictionary in _goals():
+	var goals := _goals()
+	var kept := _door_fire(goals)
+	for goal: Dictionary in goals:
 		var cost: Dictionary = goal.cost if goal.has("cost") else {goal.item: _stock(goal.item) + 1}
-		var plan := _plan(cost)
+		var plan := _plan(cost, kept.used if kept and goal != goals[0] else {})
 		if not plan.raw.is_empty():
 			continue
 		var steps: Array = plan.steps.filter(func(s: Array) -> bool: return not s[0].queued)
@@ -746,9 +759,15 @@ func _do_something_useful() -> bool:
 	return false
 
 
-## Cosa manca per avere `cost`: materiali grezzi da trovare e ricette da fare, in ordine.
-func _plan(cost: Dictionary) -> Dictionary:
-	var plan := {raw = {}, steps = [], used = {}}
+## Il piano del focolare che la prossima porta vuole, se è quello che manca: la sua roba non si spende in altro.
+func _door_fire(goals: Array) -> Dictionary:
+	var barrow := _next_barrow()
+	return _plan(goals[0].cost) if barrow and _progress.hearth_missing(barrow) and goals and goals[0].what == "focolare" else {}
+
+
+## Cosa manca per avere `cost`: materiali grezzi da trovare e ricette da fare, in ordine. `kept` = quello che è già promesso ad altro.
+func _plan(cost: Dictionary, kept := {}) -> Dictionary:
+	var plan := {raw = {}, steps = [], used = kept.duplicate()}
 	for item: Resource in cost:
 		_expand(item, cost[item], plan, 0)
 	return plan
@@ -778,6 +797,9 @@ func _raw_needs() -> Dictionary:
 	var goals := _goals()
 	_goal_text = "punta a " + ", ".join(goals.slice(0, 3).map(func(g: Dictionary) -> String:
 		return g.item.display_name if g.has("item") else (g.piece.display_name if g.has("piece") else "focolare %d" % (_hearth.level + 1))))
+	var fire := _door_fire(goals)
+	if fire:
+		_goal_text += " (al focolare della porta manca %s)" % ", ".join(fire.raw.keys().map(func(item: Resource) -> String: return "%d %s" % [fire.raw[item], item.display_name]))
 	var cures := _cures()
 	if _life_in_store() < SPARE_LIFE and not cures.is_empty():   # bacche e fibre si prendono passando, prima di restare senza
 		var simplest: Resource = cures.back()
@@ -798,6 +820,7 @@ func _choose_place(need: Dictionary) -> Resource:
 	var best: Resource
 	var best_value := -INF
 	var barrow := _next_barrow()
+	var fire: Dictionary = _door_fire(_goals()).get("raw", {})
 	for place: Resource in _places:
 		if not place.map_scene or place.difficulty == 0 or place.kind == BARROW or not _progress.is_open(place):
 			continue
@@ -811,7 +834,7 @@ func _choose_place(need: Dictionary) -> Resource:
 		for item: Resource in need:
 			var needs: Variant = sources.get(item.id)
 			if needs and (needs[0] == 0 or _tool_tier(needs[0]) >= needs[1]):
-				value += 3.0
+				value += 6.0 if fire.has(item) else 3.0
 		if value > best_value:
 			best = place
 			best_value = value

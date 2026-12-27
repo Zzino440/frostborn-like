@@ -77,6 +77,10 @@ move_down={
 ]
 }
 
+[physics]
+
+common/enable_object_picking=false
+
 [rendering]
 
 renderer/rendering_method="mobile"
