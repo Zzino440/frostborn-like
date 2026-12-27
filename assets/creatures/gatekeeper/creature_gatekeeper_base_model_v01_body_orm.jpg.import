@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mstujbs4f337"
-path="res://.godot/imported/creature_gatekeeper_base_model_v01_body_orm.jpg-61047ab9bff615bcae6f8465f5d552b7.ctex"
+path.s3tc="res://.godot/imported/creature_gatekeeper_base_model_v01_body_orm.jpg-61047ab9bff615bcae6f8465f5d552b7.s3tc.ctex"
+path.etc2="res://.godot/imported/creature_gatekeeper_base_model_v01_body_orm.jpg-61047ab9bff615bcae6f8465f5d552b7.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1e97d4636b764ec5e4f27d807cc01a26"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/creatures/gatekeeper/creature_gatekeeper_base_model_v01_body_orm.jpg"
-dest_files=["res://.godot/imported/creature_gatekeeper_base_model_v01_body_orm.jpg-61047ab9bff615bcae6f8465f5d552b7.ctex"]
+dest_files=["res://.godot/imported/creature_gatekeeper_base_model_v01_body_orm.jpg-61047ab9bff615bcae6f8465f5d552b7.s3tc.ctex", "res://.godot/imported/creature_gatekeeper_base_model_v01_body_orm.jpg-61047ab9bff615bcae6f8465f5d552b7.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
