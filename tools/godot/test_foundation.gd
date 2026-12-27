@@ -100,6 +100,55 @@ func _hearth_and_kings() -> void:
 	_check(_progress.kings.size() == 1 and _progress.seals_of(1) == 1 and _progress.seals_needed(barrow) == 1, "re e sigilli salvati e riletti")
 	_progress._load({})
 	_hearth._load({})
+	_last_doors()
+
+
+## Il finale non si salta: il Tumulo del Gelo vuole un sigillo da ognuna delle due terre rosse, la porta senza nome il focolare 6.
+func _last_doors() -> void:
+	var bearer: GDScript = load("res://game/world/enemies/seal_bearer.gd")
+	var frost: Resource = load("res://data/places/place_barrow_frost.tres")
+	var dead: Resource = load("res://data/places/place_dead_forest.tres")
+	var peaks: Resource = load("res://data/places/place_iron_peaks.tres")
+	for king in 2:
+		_progress.beat_king(_progress.KINGS[king])
+	_check("Foresta morta" in bearer.needs(frost)[0] and "Picchi di ferro" in bearer.needs(frost)[0], "Tumulo del Gelo: «%s»" % bearer.needs(frost)[0])
+	for i in 4:
+		_progress.add_seal(3, dead.id)
+	_check(_progress.seals_counted(frost) == 2 and not _progress.open_barrow(frost) and _progress.seals_of(3) == 4, "quattro dalla stessa terra contano per due, e restano")
+	_check("Picchi di ferro" in bearer.needs(frost)[0] and not "Foresta" in bearer.needs(frost)[0], "dice da dove manca: «%s»" % bearer.needs(frost)[0])
+	_check(_progress.wants_seal(frost, peaks) and not _progress.wants_seal(frost, dead), "nelle cripte il sigillo c'è solo dove serve")
+	_progress._load(JSON.parse_string(JSON.stringify(_progress._save())))
+	_check(_progress.lands_missing(frost).keys() == [peaks.id], "da quali terre vengono resta nel salvataggio")
+	_progress.add_seal(3, peaks.id)
+	_check(bearer.needs(frost).is_empty() and _progress.open_barrow(frost) and _progress.seals_of(3) == 2, "col primo dai Picchi si apre, e ne spende tre")
+	_check(_progress.seals_needed(frost) == 1 and _progress.lands_missing(frost).is_empty(), "poi ne basta uno, da dove si vuole")
+
+	var last: Resource = load("res://data/places/place_barrow_nameless.tres")
+	_progress.beat_king(_progress.KINGS[2])
+	_check(bearer.door(3).id == last.id, "caduto Skarde i sigilli rossi servono alla quarta porta")
+	_progress.add_seal(3, dead.id)
+	_hearth.level = 5
+	_check(_progress.seals_counted(last) == 3 and not _progress.open_barrow(last), "tre sigilli e focolare 5: la porta senza nome resta chiusa")
+	_check(bearer.needs(last).size() == 1 and "gradino 6" in bearer.needs(last)[0], "e lo dice: «%s»" % bearer.needs(last)[0])
+	_hearth.level = 6
+	_check(bearer.needs(last).is_empty() and _progress.open_barrow(last), "col focolare 6 si apre")
+	_hearth.level = 3
+	_progress.add_seal(3)
+	_check(_progress.can_open(last), "e le volte dopo non lo chiede più")
+
+	# Chi giocava prima: i sigilli non sanno da dove vengono, ma se bastavano bastano ancora; con meno, si va avanti da lì
+	_progress._load({"kings": ["enemy_king_hunter", "enemy_king_smith"], "seals": {"3": 3}, "firsts": ["ring:3"]})
+	_check(_progress.can_open(frost), "salvataggio di prima con tre sigilli rossi: la porta si apre come allora")
+	_progress._load({"kings": ["enemy_king_hunter", "enemy_king_smith"], "seals": {"3": 2}, "firsts": ["ring:3"]})
+	_check(_progress.seals_counted(frost) == 1, "con due se ne contano uno, e servono le due terre")
+	for land: Resource in [dead, peaks]:
+		_progress.add_seal(3, land.id)
+	_check(_progress.can_open(frost), "presi quelli, si apre")
+	_progress._load({"kings": ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"], "seals": {"3": 1}, "firsts": ["ring:3", "open:place_barrow_frost", "open:place_barrow_nameless"]})
+	_hearth.level = 4
+	_check(_progress.can_open(frost) and _progress.can_open(last), "porte già aperte una volta: un sigillo e basta, col focolare che si ha")
+	_progress._load({})
+	_hearth._load({})
 
 
 func _levels() -> void:

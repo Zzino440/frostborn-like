@@ -21,6 +21,7 @@ const KIND_NAMES := ["Base", "Bosco", "Roccioso", "Tumulo"]
 @export var kind := Kind.BASE
 @export var unlock := ""                  ## cosa serve per arrivarci, scritto nella scheda del plastico (vuota = niente)
 @export var kings_needed := 0             ## re dei tumuli da abbattere prima di poterci andare (Progress.is_open)
+@export var hearth_needed := 0            ## tumuli: gradino del focolare che la porta vuole la prima volta (Progress.hearth_missing)
 @export var power := 0                    ## Forza consigliata (Player.power), scritta nella scheda; non chiude niente
 @export var king: StringName              ## tumuli: chi ci sta in fondo…
 @export var king_loot: Array[ItemData] = []   ## …e i materiali del suo baule, come icone nella modale: gli stessi di `BarrowData`, che si porta dietro tutto il tumulo (lo controlla test_progression)

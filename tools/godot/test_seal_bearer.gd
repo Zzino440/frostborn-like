@@ -88,6 +88,8 @@ func _run() -> void:
 		await _frames(100)
 		_check(_bearers().is_empty(), "il chiarore si spegne")
 	_check(progress.seals_of(2) == 0 and progress.seals_of(3) == 0, "solo il sigillo del suo anello")
+	_check([forest, stones].all(func(land: Resource) -> bool: return progress.firsts.has("seal:" + land.id)) and progress.firsts.keys().filter(func(key: String) -> bool:
+		return key.begins_with("seal:")).size() == 2, "e si ricorda da quali terre vengono")
 	_check(kinds.size() >= 1, "chi l'ha portato: %s" % ", ".join(kinds.keys()))
 
 	# 5. Resta nel salvataggio

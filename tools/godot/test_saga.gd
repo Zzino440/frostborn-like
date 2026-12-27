@@ -80,8 +80,8 @@ func _data() -> void:
 	for file in ResourceLoader.list_directory("res://data/places/"):
 		var real: Resource = load("res://data/places/" + file)
 		var light: Resource = _catalog.place(real.id)
-		if light == null or [light.title, light.difficulty, light.kings_needed, light.king, light.is_open(), light.kind == 3] \
-				!= [real.title, real.difficulty, real.kings_needed, real.king, real.is_open(), real.kind == 3]:
+		if light == null or [light.title, light.difficulty, light.kings_needed, light.hearth_needed, light.king, light.is_open(), light.kind == 3] \
+				!= [real.title, real.difficulty, real.kings_needed, real.hearth_needed, real.king, real.is_open(), real.kind == 3]:
 			apart.append(real.id)
 	_check(apart.is_empty() and _catalog.PLACES.size() == ResourceLoader.list_directory("res://data/places/").size(),
 			"Catalog.PLACES dice le stesse cose dei luoghi %s" % str(apart))
@@ -200,8 +200,10 @@ func _do(step: Resource) -> void:
 		&"king":
 			_progress.beat_king(step.target)
 		&"seal":
+			var ring := int(String(step.target))
+			var lands: Array = _catalog.places().filter(func(p: Resource) -> bool: return p.difficulty == ring and p.king == &"")
 			for i in missing:
-				_progress.add_seal(int(String(step.target)))
+				_progress.add_seal(ring, lands[i % lands.size()].id)
 		&"hearth":
 			_hearth.raise()
 		&"floor":
@@ -514,6 +516,35 @@ func _in_game() -> void:
 	_check(_saga.hint(_saga.current()).begins_with("Ce l'hai"), "creata e non ancora posata: «%s»" % _saga.hint(_saga.current()))
 	_go_to(&"saga_seals_green")
 	_check(_ids(_saga.places_to_mark(_real_places())) == [&"place_pine_forest", &"place_stone_field"], "tre sigilli: segnate le due terre verdi")
+	var kings: Array = _progress.kings.duplicate()
+	_progress.kings.assign(_progress.KINGS.slice(0, 2))
+	var frost: Resource = _catalog.place(&"place_barrow_frost")
+	_go_to(&"saga_seals_red")
+	_check(_ids(_saga.places_to_mark(_real_places())) == [&"place_dead_forest", &"place_iron_peaks"], "sigilli rossi: segnate tutte e due le terre rosse")
+	for i in 3:
+		_progress.add_seal(3, &"place_dead_forest")
+	_check(_ids(_saga.places_to_mark(_real_places())) == [&"place_iron_peaks"], "tre dalla Foresta morta: resta segnata l'altra")
+	await create_timer(0.3).timeout
+	var bearer: GDScript = load("res://game/world/enemies/seal_bearer.gd")
+	_check(tracker.get_node("Panel/Rows/King/Text/Line/Count").text == "2/3" and bearer.needs(frost)[0].contains("dai Picchi di ferro"), "nel segnalatore 2/3, e si sa da dove («%s»)" % bearer.needs(frost)[0])
+	_go_to(&"saga_barrow_frost")
+	_check(_saga.hint(_saga.current()).contains("dai Picchi di ferro") and &"place_iron_peaks" in _ids(_saga.places_to_mark(_real_places())),
+			"«Scendi dal Gelido» senza quel sigillo: dice di andarlo a prendere («%s»)" % _saga.hint(_saga.current()))
+	# Tutte le frasi che una porta può dire stanno in due righe
+	var said: Array[String] = []
+	for lands: Array in [[], [&"place_dead_forest"], [&"place_dead_forest", &"place_dead_forest"], [&"place_iron_peaks"], [&"place_iron_peaks", &"place_iron_peaks"]]:
+		_forget_seals()
+		for land: StringName in lands:
+			_progress.add_seal(3, land)
+		said.append_array(bearer.needs(frost))
+	_progress.kings.assign(_progress.KINGS.slice(0, 3))
+	_forget_seals()
+	_hearth.level = 5
+	said.append_array(bearer.needs(_catalog.place(&"place_barrow_nameless")))
+	_hearth.level = 7
+	_check(said.size() == 7 and said.all(func(line: String) -> bool: return line.length() <= tracker.HINT_MOST), "quello che manca a una porta sta in due righe\n        %s" % "\n        ".join(said))
+	_forget_seals()
+	_progress.kings.assign(kings)
 	_go_to(&"saga_draugr")
 	_check(_ids(_saga.places_to_mark(_real_places())) == [&"place_pine_forest"], "tre draugr: segnato il bosco")
 	var wordy: Array = _saga.objectives().filter(func(o: ObjectiveData) -> bool: return o.text.length() > tracker.HINT_MOST)
@@ -639,6 +670,13 @@ func home_script() -> Script:
 
 func _title(tracker: Control, row: String) -> String:
 	return tracker.get_node("Panel/Rows/%s/Text/Line/Title" % row).text
+
+
+func _forget_seals() -> void:
+	_progress.seals = {}
+	for key: String in _progress.firsts.keys():
+		if key.begins_with("seal:"):
+			_progress.firsts.erase(key)
 
 
 func _hint(tracker: Control, row: String) -> String:

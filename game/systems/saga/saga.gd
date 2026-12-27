@@ -263,6 +263,8 @@ func blocked(objective: ObjectiveData) -> String:
 			var place := Catalog.place(objective.target)
 			if place and not Progress.is_open(place):
 				return Progress.why_closed(place)
+			if place and place.kind == PlaceData.Kind.BARROW and not SealBearer.needs(place).is_empty():
+				return SealBearer.needs(place)[0]
 		&"hearth":
 			var next := Hearth.next()
 			if next and next.king != &"" and not Progress.has_beaten(next.king):
@@ -502,7 +504,9 @@ func places_to_mark(places: Array[PlaceData]) -> Array[PlaceData]:
 				&"king":
 					asked = place.king == step.target
 				&"seal":
-					asked = str(place.difficulty) == step.target and place.kind != PlaceData.Kind.BARROW
+					asked = str(place.difficulty) == step.target and place.kind != PlaceData.Kind.BARROW and _seal_counts(place)
+				&"place":
+					asked = asked or Progress.lands_missing(Catalog.place(step.target)).has(place.id)   # la porta aspetta un sigillo da lì
 				&"killed":
 					asked = place.id == step.place
 			if asked and Progress.is_open(place):
@@ -511,6 +515,12 @@ func places_to_mark(places: Array[PlaceData]) -> Array[PlaceData]:
 		if not place in out:
 			out.append(place)
 	return out.slice(0, MARKS)
+
+
+## Un sigillo di quella terra serve alla porta di adesso: tutte, salvo quando ne manca solo da un'altra.
+func _seal_counts(land: PlaceData) -> bool:
+	var door := SealBearer.door(land.difficulty)
+	return Progress.lands_missing(door).is_empty() or Progress.wants_seal(door, land)
 
 
 ## I luoghi aperti che insieme danno di più: ognuno dopo il primo deve dare qualcosa che gli altri non danno.
@@ -586,7 +596,7 @@ func next_king() -> Dictionary:
 			if place.king == king:
 				var need := Progress.seals_needed(place)
 				var open := need == Progress.SEALS_AGAIN
-				return {place = place, have = need if open else mini(Progress.seals_of(place.difficulty), need), need = need, open = open}
+				return {place = place, have = need if open else Progress.seals_counted(place), need = need, open = open}
 	return {}
 
 

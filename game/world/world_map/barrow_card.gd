@@ -33,16 +33,16 @@ func _ready() -> void:
 		_braziers.add_child(button)
 
 
-## Sigilli che servono adesso e quanti ce ne sono: «Sigilli 1/3», o lo stato della porta.
+## Sigilli che servono adesso e quanti ce ne sono, col focolare se manca anche quello: «Sigilli 1/3 · Focolare 5/6»; o «Porta aperta».
 static func state(place: PlaceData) -> String:
 	if BarrowLog.is_open(place):
 		return "Porta aperta"
-	var needed := Progress.seals_needed(place)
-	return "Sigilli %d/%d" % [mini(Progress.seals_of(place.difficulty), needed), needed]
+	var text := "Sigilli %d/%d" % [Progress.seals_counted(place), Progress.seals_needed(place)]
+	return text + " · Focolare %d/%d" % [Hearth.level, place.hearth_needed] if Progress.hearth_missing(place) else text
 
 
 static func ready_to_open(place: PlaceData) -> bool:
-	return BarrowLog.is_open(place) or Progress.seals_of(place.difficulty) >= Progress.seals_needed(place)
+	return BarrowLog.is_open(place) or Progress.can_open(place)
 
 
 func show_place(place: PlaceData, enter: Button) -> void:
@@ -61,7 +61,7 @@ func show_place(place: PlaceData, enter: Button) -> void:
 	_seals.text = ("Il re è caduto · " if beaten else "") + state(place)
 	_seals.add_theme_color_override(&"font_color", PlaceData.power_color(1, 1) if can else Color("f1ede4"))
 	_note.text = "La porta resta aperta finché il re è in piedi. Chi chiude il gioco là sotto si ritrova qui davanti, con lo zaino com'era." if can \
-			else SealBearer.where(place.difficulty)
+			else " ".join(SealBearer.needs(place))
 	_trials.visible = beaten and can
 	for button: Button in _braziers.get_children():
 		button.set_pressed_no_signal(false)

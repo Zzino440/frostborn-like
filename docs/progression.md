@@ -91,7 +91,17 @@ Tre anelli sul plastico, ognuno con una terra boscosa, una rocciosa e un tumulo.
 | — (3 re) | Tumulo senza nome | tutto | te stesso |
 
 **Il portasigillo**: a ogni uscita (dalla seconda) un nemico forte tiene un pezzo di sigillo del tumulo di quell'anello, segnato sulla minimappa. Tre sigilli aprono il tumulo la prima volta, uno le volte dopo. Così ogni uscita ha un bersaglio, e lo si affronta quando si vuole.
-Dal 2026-12-24 il gioco lo spiega ovunque compaiano i sigilli, con le stesse parole (`SealBearer.where`: «Un sigillo a uscita dal nemico più forte: Bosco di pini o Pietraia.»): segnatore, scheda e finestra del tumulo, scheda del re. Il sigillo che apre un tumulo per la prima volta si annuncia in grande («Si apre il Tumulo del Cacciatore») e la mappa del mondo, alla prima apertura, ci porta sopra la camera come per le terre nuove.
+
+**Le ultime due porte** (2026-12-27, il finale non si salta; da provare con F5). Il giocatore automatico arrivava in fondo senza aver mai visto i Picchi di ferro e col focolare 5. Quindi, solo la prima volta:
+
+| Porta | Oltre ai re e ai tre sigilli vuole | Perché non è un muro |
+|---|---|---|
+| Tumulo del Gelo | almeno un sigillo dalla Foresta morta e uno dai Picchi di ferro (vale anche quello di una cripta di lì) | sono due uscite che la saga chiede già |
+| Tumulo senza nome | il focolare al gradino 6, Fuoco delle rune | chiede Ketill e materiali che a quel punto si hanno; il 7 vuole Skarde e resta facoltativo |
+
+I sigilli in più della stessa terra non si perdono: restano per le porte dopo. Caduto Skarde, i sigilli rossi si contano per la quarta porta, e le cripte rosse li danno finché servono. Chi giocava prima e aveva già tre sigilli rossi apre come allora. Regole in `Progress` (`SEALS_FROM`, `lands_missing`, `seals_counted`, `can_open`) e `PlaceData.hearth_needed`; una terra o una porta nuova si aggiunge lì.
+
+Il gioco dice cosa manca ovunque compaiano i sigilli, con le stesse parole (`SealBearer.needs`: «Un sigillo a uscita dal nemico più forte: Bosco di pini o Pietraia.», «Ne manca uno dai Picchi di ferro: ce l'ha il nemico più forte.», «La porta vuole il focolare al gradino 6.»): segnatore, scheda e finestra del tumulo, scheda del re; sulla mappa è segnata la terra da cui manca. Il sigillo che apre un tumulo per la prima volta si annuncia in grande («Si apre il Tumulo del Cacciatore») e la mappa del mondo, alla prima apertura, ci porta sopra la camera come per le terre nuove.
 
 ## Le terre conosciute (2026-12-25, scelte di Claude da confermare giocando)
 
@@ -158,7 +168,7 @@ Il livello della base (`BuildPieceData.unlock_tier` = gradino che serve). Si acc
 | 3 Fuoco vivo | conceria, paiolo, capanno del taglialegna, +1 baule; da riposati +10 di vita | assi, pietra, lingotti |
 | 4 Gran fuoco | telaio, mercante, ceppo grande, +1 baule | **re Cacciatore** + argento |
 | 5 Fuoco del fabbro | incudine (gradino 3; stivali e bracciali si fanno già alla fucina), tettoia della legna, secondo orto, +1 baule; da riposati armi e attrezzi si consumano il 20% in meno | legno duro, rame, argento |
-| 6 Fuoco delle rune | pietra delle rune (gradino 4; stivali e bracciali già all'incudine), +1 baule; da riposati urli e mosse tornano il 15% prima; **un giuramento** | **re Fabbro** + argento |
+| 6 Fuoco delle rune | pietra delle rune (gradino 4; stivali e bracciali già all'incudine), +1 baule; da riposati urli e mosse tornano il 15% prima; **un giuramento**; **la porta del Tumulo senza nome** («Le ultime due porte») | **re Fabbro** + argento |
 | 7 Fuoco che non si spegne | +2 bauli; da riposati altro +10% di Fama; **tre giuramenti insieme** | **re del Gelo** + acciaio, cristalli |
 
 **Riposato**: stare accanto al fuoco dà un bonus a tempo per l'uscita dopo; più la casa è comoda (`BuildPieceData.comfort`), più dura. La base serve a qualcosa oltre che a contenere. Dal 2026-12-24 **un fuoco più grande riposa di più** (`HearthLevelData.rest`, scelte di Claude da confermare): prima ogni gradino dava lo stesso riposo, e i due più cari erano quelli che davano meno («la casa di chi ha un nome» del settimo non apriva niente).

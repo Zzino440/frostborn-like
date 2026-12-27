@@ -162,7 +162,7 @@ func _settle() -> void:
 	GameEvents.announced_with.emit("Parola mantenuta", "+%d Fama" % fame if fame > 0 else "", oaths.map(func(oath: OathData) -> Texture2D: return oath.icon))
 	Progress.add(fame, "Giuramento", true)
 	if oaths.size() >= DOUBLE_SEAL:
-		SealBearer.hand_over(Catalog.place(lands[-1]).difficulty)
+		SealBearer.hand_over(Catalog.place(lands[-1]))
 	for oath: OathData in oaths:
 		GameEvents.happened.emit(&"oath", oath.id)      # l'impresa li conta
 	kept.emit(fame)

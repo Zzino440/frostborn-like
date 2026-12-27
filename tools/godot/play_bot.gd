@@ -352,9 +352,7 @@ func _ready_barrow() -> Resource:
 		return null
 	if place.id in _failed and _life_in_store() < SPARE_LIFE * 2.0:   # già respinto: ci torna con le scorte rifatte, come farebbe chiunque
 		return null
-	if not load(BARROWS).is_open(place) and _progress.seals_of(place.difficulty) < _progress.seals_needed(place):
-		return null
-	return place
+	return place if load(BARROWS).is_open(place) or _progress.can_open(place) else null
 
 
 ## Una discesa: una stanza dopo l'altra, il re, il suo baule, la luce in fondo.
@@ -579,6 +577,7 @@ func _start_later(state: Dictionary) -> void:
 ## Le cose da fare in ordine d'importanza: attrezzi e arma, focolare, stazioni, equipaggiamento migliore, cure.
 func _goals() -> Array:
 	var out := []
+	var barrow := _next_barrow()
 	for family in [2, 1]:            # accetta, poi piccone: senza non si va avanti
 		var tool: Resource = _best_makeable(func(item: Resource) -> bool: return item.tool_family == family, func(item: Resource) -> float: return item.tool_tier)
 		if tool:
@@ -590,7 +589,11 @@ func _goals() -> Array:
 	if weapon:
 		out.append({what = "arma", item = weapon})
 	if _hearth.can_raise():
-		out.append({what = "focolare", cost = _hearth.next().cost})
+		var fire := {what = "focolare", cost = _hearth.next().cost}
+		if barrow and _progress.hearth_missing(barrow):   # la prossima porta lo vuole: prima quello
+			out.push_front(fire)
+		else:
+			out.append(fire)
 	for piece: Resource in _pieces:
 		if piece.kind == SPOT_STATION and piece.unlock_tier <= _hearth.level and not _has_station_piece(piece):
 			out.append({what = "costruisci", piece = piece, cost = piece.cost})
@@ -802,8 +805,8 @@ func _choose_place(need: Dictionary) -> Resource:
 		var value: float = -gap * 0.2 - _count.visits.get(place.id, 0) * 0.05
 		if gap > 0.0 and (_player.power() < _beaten.get(place.id, 0) or _life_ahead() < _player.health.max_health * 0.5):
 			value -= 10.0                # troppo forte per lui: non ci torna con la stessa roba, né ferito. Prima si rinforza altrove
-		if barrow and place.difficulty == barrow.difficulty and _progress.seals_of(barrow.difficulty) < _progress.seals_needed(barrow):
-			value += 2.0                 # lì c'è chi porta i sigilli che mancano
+		if barrow and place.difficulty == barrow.difficulty and _progress.wants_seal(barrow, place):
+			value += 4.0 if _progress.lands_missing(barrow).has(place.id) else 2.0     # lì c'è chi porta i sigilli che mancano
 		var sources := _sources(place)
 		for item: Resource in need:
 			var needs: Variant = sources.get(item.id)

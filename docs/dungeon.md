@@ -12,7 +12,7 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
 
 ## Il giro di un tumulo
 
-1. **La porta** (mappa del mondo): «Sigilli 2/3». Con quelli giusti il pulsante dice «Apri ed entra»; la porta resta aperta finché il re è in piedi (si può morire, uscire, tornare), poi ne chiede uno solo.
+1. **La porta** (mappa del mondo): «Sigilli 2/3», e sotto cosa manca; le ultime due la prima volta chiedono qualcosa in più ([progression.md](progression.md) → «Le terre» → *Le ultime due porte*). Con quelli giusti il pulsante dice «Apri ed entra»; la porta resta aperta finché il re è in piedi (si può morire, uscire, tornare), poi ne chiede uno solo.
 2. **La discesa**: si entra camminando dalla porta, col giorno alle spalle; una scala, i primi loculi («Entrare e uscire»).
 3. **Tre o quattro stanze** pescate dal mazzo del tumulo, mai due uguali nella stessa discesa e spesso specchiate:
    - *catacomba*: nicchie lungo i muri; chi corre li sveglia da 3 m, chi va piano da 1,5; svegliato uno, gli altri lo seguono uno alla volta, mai più di tre insieme;
@@ -70,7 +70,7 @@ Dopo il finale, dalla modale del tumulo del Senza Nome: «Scendi oltre la sala d
 
 ## Sulla mappa
 
-I quattro tumuli stanno fra una terra e l'altra, ognuno con la forma del suo re (2026-12-27: [world.md](world.md) → «Mappa del mondo» → *Tumuli dei re*); entrando la camera scende dentro la porta, uscendo riparte da lì. Segnalino: una targhetta accanto al medaglione, «1/3» col segno del sigillo (verde quando bastano), «aperta», o il lucchetto. Un tumulo tenuto da un altro re dice chi deve cadere, per nome («Si apre quando cade Vemund il Cacciatore»: `Progress.why_closed`); il quarto dice solo «Nessun segno sulla porta». Caduto un re, la prima volta che si rivede la mappa la camera va sulle terre nuove, l'anello si accende e un avviso lo dice.
+I quattro tumuli stanno fra una terra e l'altra, ognuno con la forma del suo re (2026-12-27: [world.md](world.md) → «Mappa del mondo» → *Tumuli dei re*); entrando la camera scende dentro la porta, uscendo riparte da lì. Segnalino: una targhetta accanto al medaglione, «1/3» col segno del sigillo (verde quando bastano), «5/6» col fuoco se manca solo il focolare, «aperta», o il lucchetto. Un tumulo tenuto da un altro re dice chi deve cadere, per nome («Si apre quando cade Vemund il Cacciatore»: `Progress.why_closed`); il quarto dice solo «Nessun segno sulla porta». Caduto un re, la prima volta che si rivede la mappa la camera va sulle terre nuove, l'anello si accende e un avviso lo dice.
 
 ## Come è fatto (per chi ci lavora)
 

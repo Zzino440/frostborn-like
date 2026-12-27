@@ -275,8 +275,9 @@ func _select(place: WorldPlace) -> void:
 	if open and SealBearer.expected(data):
 		info += " · qualcuno porta un sigillo"
 	%SelInfo.text = "%s · ~%d s" % [info, roundi(_duration(_route_curve(_here, place)))] if open else Progress.why_closed(data)
-	if open and data.kind == PlaceData.Kind.BARROW and not BarrowCard.ready_to_open(data):
-		%SelInfo.text += "\n" + SealBearer.where(data.difficulty).replace(": ", ":\n")
+	if open and data.kind == PlaceData.Kind.BARROW:
+		for line in SealBearer.needs(data):
+			%SelInfo.text += "\n" + line.replace(": ", ":\n")
 	if not open and data.kind == PlaceData.Kind.BARROW and data.kings_needed == Progress.KINGS.size() - 1:
 		%SelInfo.text = "Nessun segno sulla porta. Nessuno, qui attorno, ne parla."
 	_show_resources(%SelResources, data, 40)

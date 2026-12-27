@@ -234,10 +234,18 @@ func _panels() -> void:
 			kings.assign(fallen.slice(0, 2))
 			gifts.assign(taken.slice(0, 1))
 			seals.clear()
+			var firsts: Dictionary = root.get_node(^"Progress").firsts
+			firsts.erase("open:place_barrow_frost")     # la porta che chiede un sigillo da ognuna delle due terre
 			panel.get_node(^"%GiftsButton").pressed.emit()
 			await _look(panel, "HeroPanel, una forza da scegliere e i sigilli da trovare")
-			seals.merge(had)
+			firsts["open:place_barrow_frost"] = true
 			kings.assign(fallen)
+			gifts.assign(taken)
+			root.get_node(^"Hearth").level = 5          # e quella che vuole anche il focolare
+			panel.get_node(^"%GiftsButton").pressed.emit()
+			await _look(panel, "HeroPanel, l'ultima porta")
+			root.get_node(^"Hearth").level = 6
+			seals.merge(had)
 		_hud.close_panels()
 		gifts.assign(taken)
 
@@ -259,6 +267,22 @@ func _world_map() -> void:
 		map._open_modal()
 		await _look(map.get_node(^"%Modal"), "Finestra del viaggio, " + spot.place.title)
 		map.get_node(^"%Modal").hide()
+	# Le ultime due porte quando dicono tutto quello che manca
+	var progress: Node = root.get_node(^"Progress")
+	root.get_node(^"Hearth").level = 5
+	progress.seals.clear()
+	progress.firsts.erase("open:place_barrow_frost")
+	for spot: Node3D in map.get_node(^"Places").get_children():
+		if spot.place.id in [&"place_barrow_frost", &"place_barrow_nameless"]:
+			_check(not map.get_node(^"%BarrowCard").ready_to_open(spot.place), "%s: porta chiusa" % spot.place.title)
+			map._here = spot
+			map._open_modal()
+			await _look(map.get_node(^"%Modal"), "Finestra del viaggio, %s chiuso" % spot.place.title)
+			map.get_node(^"%Modal").hide()
+			map._here = map.get_node(^"Places").get_child(0)
+			map._select(spot)
+			await create_timer(0.6).timeout
+			await _look(ui, "Mappa, %s chiuso" % spot.place.title, [SIZES[0], SIZES[2]])
 
 
 # --- controllo ---------------------------------------------------------------------------------------------------------------
