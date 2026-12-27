@@ -107,6 +107,11 @@ func _dead_loot() -> Dictionary:
 	items.merge(ring.king_loot)
 	if _rng.randf() < HOMELY_ODDS and not ring.homely.is_empty():
 		items[ring.homely[_rng.randi_range(0, ring.homely.size() - 1)]] = 1
+	var gear: ItemData = ChestLoot.find_gear(land.difficulty, ChestLoot.now(), _rng) if _rng.randf() < ring.gear_odds else null
+	if gear:
+		items[gear] = 1
+		if gear.wears_out():
+			vault.worn[gear] = _rng.randf_range(ChestLoot.WORN.x, ChestLoot.WORN.y)
 	return items
 
 

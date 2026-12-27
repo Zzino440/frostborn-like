@@ -12,6 +12,7 @@ const WAKE := 7.2                      ## metri dalla bara a cui comincia
 
 var dead := CryptDead.new()
 var loot := {}                         ## oggetto → quantità del suo baule
+var worn := {}                         ## e quanto è già consumato quello che si consuma (RuinChest.fill)
 
 var _coffins: Array[BarrowCoffin] = []
 var door := BarrowDoor.new()           ## verso la luce: sbarrata finché chi ci sta non è caduto
@@ -81,6 +82,6 @@ func _on_fell() -> void:
 	var chest := CHEST.instantiate()
 	BarrowKit.dress_chest(chest)
 	_raise(chest, where, 0.0)
-	chest.fill(loot)
+	chest.fill(loot, worn)
 	await _wait(1.0)
 	door.unbar()

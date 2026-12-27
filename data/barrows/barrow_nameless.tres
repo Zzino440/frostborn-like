@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://game/world/barrow/barrow_data.gd" id="1"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_sword_runekeeper.tres" id="unique_0"]
+[ext_resource type="Resource" path="res://data/items/weapons/weapon_spear_runekeeper.tres" id="unique_1"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/king_nameless.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_catacomb.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://game/world/barrow/rooms/room_gallery.tscn" id="5"]
@@ -34,6 +36,7 @@ king_coffin = Vector3(1, 1, 1)
 tale = &"nameless"
 deck = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 rooms = 4
+uniques = Array[ExtResource("2")]([ExtResource("unique_0"), ExtResource("unique_1")])
 stone_dark = Color(0.338, 0.352, 0.35, 1)
 stone_light = Color(0.377, 0.392, 0.39, 1)
 fire = Color(0.8, 0.95, 0.72, 1)

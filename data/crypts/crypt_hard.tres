@@ -42,6 +42,7 @@ dead_health = 920.0
 dead_damage = 63.0
 dead_fame = 380
 homely = Array[ExtResource("e2")]([ExtResource("e9"), ExtResource("e10"), ExtResource("e11"), ExtResource("e12")])
+gear_odds = 0.25
 place = &""
 deck = Array[PackedScene]([ExtResource("e13"), ExtResource("e14"), ExtResource("e15"), ExtResource("e16")])
 rooms = 3

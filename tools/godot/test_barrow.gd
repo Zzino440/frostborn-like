@@ -278,6 +278,8 @@ func _doors_and_seals() -> void:
 	while not barrows.unique_due(&"prova", 0.99):
 		dry += 1
 	_check(dry == 4, "oggetto unico sicuro alla quinta discesa")
+	_check(not barrows.unique_due(&"prova", 0.85, 3) and barrows.unique_due(&"prova", 0.99), "tre bracieri a vuoto: sicuro alla seconda")
+	_check(barrows.unique_due(&"prova", 0.55, 2) and barrows.unique_odds(&"prova") == 1, "con due bracieri 3 volte su 5, poi si ricomincia")
 
 
 ## Un PG-robot invulnerabile: entra in ogni stanza, uccide, risolve, passa.
@@ -605,6 +607,10 @@ func _depths(world: Node3D) -> void:
 	_check(_player.health.max_health > health, "  l'aiuto scelto vale")
 	_check(barrows.depth_record == 4, "  il record resta")
 	_check(map.hall != null and depths.is_king_floor() and map.trials.size() == 1, "  al quinto piano c'è un re, con una regola in più")
+	var arms := 0
+	for i in 200:
+		arms += map._king_loot().keys().filter(func(item) -> bool: return item in map.data.uniques).size()
+	_check(arms > 60 and arms < 100, "  le armi del Senza Nome non piovono: %d ogni 200 re dei piani" % arms)
 	map.queue_free()
 	await process_frame
 	await process_frame

@@ -294,6 +294,8 @@ func _every_dead() -> void:
 		_player.shield(INF)
 		var crypt = door.crypt
 		_check(crypt.who == who, "%s tocca a lui, l'unico mai visto" % who.id)
+		if at <= 3:
+			_ready_gear(crypt)
 		_bars.clear()
 		var vault = crypt.vault
 		_player.global_position = vault.global_position + Vector3(0, 0.2, -4.5)
@@ -359,6 +361,28 @@ func _every_dead() -> void:
 		_check(fell[0] == 1, "  caduto una volta sola")
 	_log.always = false
 	_log._load({})
+
+
+## Nelle terre rosse, una volta su quattro, il suo corredo ha un pezzo già pronto e già usato; mai la casacca, e altrove mai.
+func _ready_gear(crypt: Node) -> void:
+	var progress: Node = root.get_node("Progress")
+	var before: Dictionary = JSON.parse_string(JSON.stringify(progress._save()))
+	progress._load({"level": 20, "kings": ["enemy_king_hunter", "enemy_king_smith"]})
+	var found := {}
+	var many := 0
+	for i in 400:
+		for item: Resource in crypt._dead_loot():
+			if String(item.id).get_slice("_", 0) in ["weapon", "tool", "wear"]:
+				found[item] = true
+				many += 1
+	progress._load(before)
+	if crypt.land.difficulty < 3:
+		_check(many == 0, "  %s: nel corredo nessun pezzo pronto" % crypt.land.title)
+		return
+	_check(many > 70 and many < 130 and found.size() > 8, "  %s: un pezzo pronto %d volte su 400, di %d tipi" % [crypt.land.title, many, found.size()])
+	_check(found.keys().all(func(item: Resource) -> bool: return not "coat" in item.id and (not item.wears_out() or crypt.vault.worn[item] > 0.5)),
+			"  mai la casacca, e quello che si consuma è già usato")
+	crypt.vault.loot = crypt._dead_loot()
 
 
 ## La mossa la sceglie il caso, e in 25 secondi può non uscire mai: le altre si mettono a riposo, così tocca a lei.

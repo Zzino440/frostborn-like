@@ -7,7 +7,7 @@ Branch: `claude/inspiring-lovelace-t3lhnv` (parte da `develop` e ha già dentro 
 - [x] Vigore per la schivata → [combat.md](combat.md) → «Il vigore»
 - [x] Passo 1. Vestiti che si sentono e nemici più duri → [balance.md](balance.md) → «Quanto costa uno scontro», «I re misurati»; meno prevedibili (richiesta dell'utente in corso d'opera) → [combat.md](combat.md) → «Nemici meno a memoria»
 - [x] Passo 2. Il finale non si salta → [progression.md](progression.md) → «Le terre» → *Le ultime due porte*
-- [ ] Passo 3. Ricompense dei dungeon più difficili
+- [x] Passo 3. Ricompense dei dungeon più difficili → [dungeon.md](dungeon.md) → «Ricompense», «Cripte», [balance.md](balance.md) → «Bottino delle rovine»
 - [ ] Passo 4. Giro completo, documenti, Notion, canvas
 - [ ] Passo 5. Unire con `develop`
 - [ ] Per ultimo (richiesta dell'utente del 2026-12-27): animazioni ed effetti giusti per tutti i boss, col Portachiusa come modello ([dungeon.md](dungeon.md) → «Le tre figure delle cripte»)

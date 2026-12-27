@@ -14,3 +14,4 @@ extends BarrowData
 @export var dead_damage := 26.0                ## il suo colpo normale; le mosse pesanti ne sono una quota
 @export var dead_fame := 120
 @export var homely: Array[ItemData] = []       ## cose per la casa: una ogni tanto nel suo baule (HOMELY_ODDS)
+@export_range(0.0, 1.0, 0.05) var gear_odds := 0.0    ## e un'arma, un attrezzo o un capo già pronto, come nei bauli buoni (ChestLoot.find_gear)

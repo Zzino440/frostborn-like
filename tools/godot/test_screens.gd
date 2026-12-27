@@ -267,8 +267,21 @@ func _world_map() -> void:
 		map._open_modal()
 		await _look(map.get_node(^"%Modal"), "Finestra del viaggio, " + spot.place.title)
 		map.get_node(^"%Modal").hide()
-	# Le ultime due porte quando dicono tutto quello che manca
+	# Un re già caduto, coi bracieri accesi: la finestra più alta
 	var progress: Node = root.get_node(^"Progress")
+	var fallen: Array = progress.kings.duplicate()
+	progress.kings.assign(progress.KINGS)
+	progress.seals[3] = 9
+	for spot: Node3D in map.get_node(^"Places").get_children():
+		if spot.place.king != &"":
+			map._here = spot
+			map._open_modal()
+			for i in 3:
+				map.get_node(^"%BarrowCard").get_node(^"%Braziers").get_child(i).button_pressed = true
+			await _look(map.get_node(^"%Modal"), "Finestra del viaggio, %s coi bracieri" % spot.place.title)
+			map.get_node(^"%Modal").hide()
+	progress.kings.assign(fallen)
+	# Le ultime due porte quando dicono tutto quello che manca
 	root.get_node(^"Hearth").level = 5
 	progress.seals.clear()
 	progress.firsts.erase("open:place_barrow_frost")

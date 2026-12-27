@@ -45,12 +45,17 @@ static func close_door(id: StringName) -> void:
 
 
 ## Tocca un oggetto unico? La probabilità sale a ogni discesa a vuoto (`roll` fra 0 e 1), sicuro alla quinta.
-static func unique_due(id: StringName, roll: float) -> bool:
-	ensure()
-	var dry: int = dry_runs.get(id, 0) + 1
-	var due := roll * PITY < dry or dry >= PITY
-	dry_runs[id] = 0 if due else dry
+static func unique_due(id: StringName, roll: float, trials := 0) -> bool:
+	var odds := unique_odds(id, trials)
+	var due := roll * PITY < odds or odds == PITY
+	dry_runs[id] = 0 if due else odds
 	return due
+
+
+## Quante probabilità ha su `PITY` chi scende adesso: ogni braciere acceso vale una discesa a vuoto in più.
+static func unique_odds(id: StringName, trials := 0) -> int:
+	ensure()
+	return mini(dry_runs.get(id, 0) + 1 + trials, PITY)
 
 
 static func reached(depth: int) -> void:
