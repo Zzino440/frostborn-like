@@ -21,6 +21,7 @@ const ENEMY_ATTACK := 2          ## Enemy.State.ATTACK
 const DODGE_SHARE := 0.6         ## quota dei colpi non annunciati che schiva, per `--skill`
 const ON_HIM := 2.6              ## metri: un nemico più vicino di così gli è addosso
 const BARROW := 3                ## PlaceData.Kind.BARROW
+const STRONGER := 4              ## Forza in più prima di tornare dove è morto: un pezzo migliore, un paio di livelli
 const SPARE_LIFE := 150.0        ## vita da avere da parte in cibo e cure: sotto, bacche e fibre si prendono passando
 const BARROWS := "res://game/world/barrow/barrow_log.gd"
 ## Come si arriva all'inizio di ogni atto (docs/progression.md → «Tabella di marcia»): livello, gradino del focolare, re caduti,
@@ -62,6 +63,8 @@ var _count := {deaths = 0, kills = 0, visits = {}, stuck = 0, hits = 0, damage =
 var _place_sources := {}         ## id del luogo → { id oggetto: [famiglia, gradino] }
 var _places: Array = []
 var _last_visit := {}
+var _failed := {}                ## tumuli in cui non ce l'ha fatta
+var _beaten := {}                ## id della terra → Forza con cui ci riprova, dopo esserci morto
 var _tries := 0                        ## attese davanti a una porta che non si sblocca
 var _avoid: Array[Node] = []     ## cose a cui non è riuscito ad arrivare in questa visita
 var _started_ms := 0
@@ -175,6 +178,7 @@ func _listen() -> void:
 	events.gathered.connect(func(item: Resource, n: int) -> void: _count.gathered[item.id] = _count.gathered.get(item.id, 0) + n)
 	events.player_died.connect(func(place: Resource) -> void:
 		_count.deaths += 1
+		_beaten[place.id] = _player.power() + STRONGER
 		_note("MORTO in %s (vita massima %d, Forza %d)" % [place.title, _player.health.max_health, _player.power()]))
 
 
@@ -346,6 +350,8 @@ func _ready_barrow() -> Resource:
 	var place := _next_barrow()
 	if not place or _player.power() < place.power * _nerve:
 		return null
+	if place.id in _failed and _life_in_store() < SPARE_LIFE * 2.0:   # già respinto: ci torna con le scorte rifatte, come farebbe chiunque
+		return null
 	if not load(BARROWS).is_open(place) and _progress.seals_of(place.difficulty) < _progress.seals_needed(place):
 		return null
 	return place
@@ -442,6 +448,7 @@ func _barrow() -> void:
 		_mark("esce da %s dopo %.1f min" % [place.title, (_clock - from) / 60.0])
 	else:
 		_nerve += 0.08
+		_failed[place.id] = true
 		_mark("non ce la fa in %s: stanza %d di %d, %.1f min" % [place.title, map.here + 1 if is_instance_valid(map) and _main.map == map else 0,
 				map.rooms.size() if is_instance_valid(map) and _main.map == map else 0, (_clock - from) / 60.0])
 	if _main.map == map and not _player.dead:
@@ -793,6 +800,8 @@ func _choose_place(need: Dictionary) -> Resource:
 			continue
 		var gap: float = maxf(place.power - _player.power(), 0.0)
 		var value: float = -gap * 0.2 - _count.visits.get(place.id, 0) * 0.05
+		if gap > 0.0 and (_player.power() < _beaten.get(place.id, 0) or _life_ahead() < _player.health.max_health * 0.5):
+			value -= 10.0                # troppo forte per lui: non ci torna con la stessa roba, né ferito. Prima si rinforza altrove
 		if barrow and place.difficulty == barrow.difficulty and _progress.seals_of(barrow.difficulty) < _progress.seals_needed(barrow):
 			value += 2.0                 # lì c'è chi porta i sigilli che mancano
 		var sources := _sources(place)

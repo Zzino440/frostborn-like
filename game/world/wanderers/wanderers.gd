@@ -14,9 +14,9 @@ const BODY := "res://assets/characters/human/body/char_body_%s_profile.tres"
 ## Per anello di terre (PlaceData.Difficulty): probabilità che ce ne sia almeno uno, e due; quanti ce l'hanno col PG da subito; quanto
 ## valgono in vita e danni; la Fama di chi ha attaccato lui.
 const LANDS := {
-	PlaceData.Difficulty.EASY: {one = 0.7, two = 0.15, foes = 0.1, might = 0.62, fame = 30},
+	PlaceData.Difficulty.EASY: {one = 0.7, two = 0.15, foes = 0.1, might = 0.58, fame = 30},
 	PlaceData.Difficulty.MEDIUM: {one = 0.45, two = 0.0, foes = 0.3, might = 1.0, fame = 50},
-	PlaceData.Difficulty.HARD: {one = 0.35, two = 0.0, foes = 0.45, might = 1.2, fame = 80},
+	PlaceData.Difficulty.HARD: {one = 0.35, two = 0.0, foes = 0.45, might = 1.3, fame = 80},
 }
 const LATER := Vector2(50.0, 140.0)    ## secondi dopo cui arriva il secondo, dalla nebbia
 const FROM_HERO := 22.0                ## metri dal PG a cui comincia, o entra

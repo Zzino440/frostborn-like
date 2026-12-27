@@ -75,6 +75,7 @@ func _run() -> void:
 	var top := 0.0
 	var ran := false
 	var began := -1
+	var due := 0.0                          # quanto ci mette stavolta: ogni tanto resta alzato di più
 	var waited := 0
 	for i in 600:
 		await physics_frame
@@ -82,18 +83,19 @@ func _run() -> void:
 		ran = ran or anim.current_animation == bear.clip_run
 		if began < 0 and bear.state == ATTACK:
 			began = i
+			due = bear._moves.lead
 		if not hits.is_empty():
 			waited = i - began
 			break
 	_check(ran and top > _player.speed and top <= bear.data.speed + 0.05, "ti corre dietro a %.2f m/s (PG %.1f)" % [top, _player.speed])
 	_check(hits.size() == 1 and is_equal_approx(hits[0], bear.data.attack.damage), "zampata da %.0f (%s)" % [bear.data.attack.damage, hits])
-	_check(absf(waited / 60.0 - bear.data.windup) < 0.06 and waited >= 42, "colpisce %.2f s dopo l'inizio (%.2f)" % [waited / 60.0, bear.data.windup])
+	_check(absf(waited / 60.0 - due) < 0.06 and due >= bear.data.windup and waited >= 42, "colpisce %.2f s dopo l'inizio (%.2f)" % [waited / 60.0, due])
 	_check(anim.current_animation == &"enemy/attack", "con la clip cotta (%s)" % anim.current_animation)
 
 	# 4. Mentre si alza ci si toglie: la zampata va a vuoto
 	health.reset()
-	hits.clear()
 	await _attack_starts(bear)
+	hits.clear()                            # quelli presi aspettando: può metterne due in fila
 	await _frames(20)
 	_place(bear.global_position + inward * 4.5)
 	await _frames(60)

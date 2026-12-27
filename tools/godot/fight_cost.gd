@@ -5,7 +5,8 @@ extends SceneTree
 ## a richiesta, rotola appena può senza guardare il colpo, e intanto attacca (`--hands=raffica`): quella che il vigore deve fermare.
 ##   timeout 590 godot --headless --fixed-fps 60 --path . --script tools/godot/fight_cost.gd -- [verdi|arancioni|rosse] [--runs=5]
 ##       [--group=raider,archer] [--gear=studded,bulwark,raven] [--weapon=weapon_bow_horn] [--hands=normale,raffica] [--trace]
-##       [--life=1.2] [--hurt=1.1] [--tireless]   (prova: vita e danni dei nemici moltiplicati; schivate senza vigore)
+##       [--life=1.2] [--hurt=1.1] [--tireless] [--bare]   (prova: vita e danni dei nemici moltiplicati; schivate senza vigore; i
+##       vestiti non proteggono, come col giuramento «Petto nudo»)
 ## `--weapon`: quest'arma in tutte le terre.
 ## `--gear`: l'abito di ogni terra (verdi, arancioni, rosse) al posto di quello del cacciatore.
 ## `--group`: solo quel gruppetto (nomi delle scene in game/world/enemies/). `--trace`: cosa fa ogni nemico, istante per istante.
@@ -13,6 +14,7 @@ extends SceneTree
 ## Niente nomi di classe del gioco che usano gli autoload: con --script si compilano prima.
 
 const FOLDER := "res://game/world/enemies/"
+const Stats := preload("res://game/items/stat_modifier.gd")
 const FLASH := 0.6                     ## EnemyMoveData.READ: quanto prima del colpo si accende il lampo
 const HANDS := [["solo Attacco", 0.0, false], ["normale", 0.5, true], ["brava", 0.9, true], ["raffica", -1.0, true]]
 const LONGEST := 90.0
@@ -42,6 +44,7 @@ var _hands := HANDS.slice(0, 3)
 var _life := 1.0
 var _hurt := 1.0
 var _tireless := false
+var _bare := false
 var _now := 0.0
 var _taken := 0.0
 var _hits := 0
@@ -75,6 +78,8 @@ func _run() -> void:
 			_hurt = arg.get_slice("=", 1).to_float()
 		elif arg == "--tireless":
 			_tireless = true
+		elif arg == "--bare":
+			_bare = true
 		elif arg == "--trace":
 			_trace = true
 		else:
@@ -150,6 +155,10 @@ func _dress(tier: Dictionary) -> void:
 	while _player.model.is_striking():      # a colpo in corso l'arma non si cambia
 		await physics_frame
 	_player.hold_item(load("res://data/items/weapons/%s.tres" % (_weapon if _weapon else tier.weapon)))
+	if _bare:                              # come fa Oaths._bare
+		_player.armor.off = true
+		_player.stats.add_source(&"bare", func(stat: int) -> float:
+			return -_player.equipment.get_stat(stat) if stat in [Stats.Stat.DEFENSE, Stats.Stat.DAMAGE_REDUCTION] else 0.0)
 	for i in 20:
 		await physics_frame
 	_player.update_max_health()

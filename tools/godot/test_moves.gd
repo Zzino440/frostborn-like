@@ -1,7 +1,8 @@
 extends SceneTree
 ## Prova headless delle mosse dei nemici (EnemyData.moves, game/world/enemies/enemy_moves.gd): l'avviso a terra arriva almeno
 ## 0,7 s prima, il danno solo a chi sta dentro la forma quando scade, fermato o morto il colpo non arriva, si passa di fase e
-## arriva la mossa nuova, lo scudo ferma davanti e non di lato, i compagni arrivano una volta, il freddo rallenta.
+## arriva la mossa nuova, lo scudo ferma davanti e non di lato, i compagni arrivano una volta, il freddo rallenta. E non si
+## impara a memoria: tempi che cambiano, colpi in serie, i re addosso a chi si cura.
 ## timeout 180 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_moves.gd
 ## Esce con 0 se tutto passa (riga finale `MOVES ok`), 1 altrimenti.
 
@@ -50,6 +51,9 @@ func _run() -> void:
 	await _check_cold()
 	await _check_phases()
 	await _check_nameless()
+	await _check_rhythm()
+	await _check_strings()
+	await _check_cure()
 
 	print("MOVES ok" if _fails == 0 else "MOVES %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
@@ -61,6 +65,7 @@ func _check_data() -> void:
 	var silent: Array[String] = []
 	var heavy: Array[String] = []
 	var unseen: Array[String] = []
+	var lost: Array[String] = []
 	for file in ResourceLoader.list_directory(DATA):
 		var data: Resource = load(DATA + file)
 		var moves: Array = data.moves.duplicate()
@@ -79,6 +84,9 @@ func _check_data() -> void:
 				unseen.append(name)
 			if move.shape == MELEE and move.warning <= 0.0:
 				plain = minf(plain, move.damage)
+			for id: StringName in move.then:
+				if not data.moves.any(func(m: Resource) -> bool: return m.id == id and not m.on_threat and m.phase <= move.last_phase):
+					lost.append("%s → %s" % [name, id])
 		for move in moves:
 			if move.warning <= 0.0 and move.damage > plain * 1.3:   # un colpo più pesante del colpo normale si annuncia sempre
 				heavy.append("%s %s" % [data.display_name, move.id])
@@ -86,6 +94,7 @@ func _check_data() -> void:
 	_check(silent.is_empty(), "ogni mossa si sente %s" % [silent])
 	_check(heavy.is_empty(), "nessun colpo pesante senza avviso %s" % [heavy])
 	_check(unseen.is_empty(), "le mosse di una fase nuova si vedono anche standogli addosso %s" % [unseen])
+	_check(lost.is_empty(), "chi continua lo fa con una mossa che ha %s" % [lost])
 
 
 ## Il cerchio del draugr con l'ascia: dentro prende tutto, uscendo in tempo niente.
@@ -134,7 +143,7 @@ func _check_charge() -> void:
 	var charge := _move(bear, &"charge")
 	bear.state = ATTACK
 	bear._moves.start(charge)
-	await _frames(int((charge.lead() + charge.reach / charge.speed) * 60.0) + 6)
+	await _frames(int((bear._moves.lead + charge.reach / charge.speed) * 60.0) + 6)
 	_check(is_equal_approx(_taken, charge.damage), "la carica prende una volta sola: %d danni" % _taken)
 	_clear()
 	bear = await _spawn("bear", 5.0)
@@ -143,7 +152,7 @@ func _check_charge() -> void:
 	await _frames(20)
 	var from := bear.global_position
 	_place(_player.global_position + _inward.rotated(Vector3.UP, PI * 0.5) * 2.6)
-	await _frames(int((charge.lead() + charge.reach / charge.speed) * 60.0))
+	await _frames(int((bear._moves.lead + charge.reach / charge.speed) * 60.0))
 	_check(_taken == 0.0 and bear.global_position.distance_to(from) > 4.0, "spostandosi di lato passa via (%.1f m)" % bear.global_position.distance_to(from))
 	_clear()
 	bear = await _spawn("bear", 5.0)           # un passo appena fuori dal bordo basta: la striscia non mente
@@ -151,7 +160,7 @@ func _check_charge() -> void:
 	bear._moves.start(charge)
 	await _frames(20)
 	_place(_player.global_position + _inward.rotated(Vector3.UP, PI * 0.5) * (charge.width * 0.5 + 0.2))
-	await _frames(int((charge.lead() + charge.reach / charge.speed) * 60.0))
+	await _frames(int((bear._moves.lead + charge.reach / charge.speed) * 60.0))
 	_check(_taken == 0.0, "appena fuori dalla striscia non prende (%d danni)" % _taken)
 	_clear()
 
@@ -169,7 +178,10 @@ func _check_guard() -> void:
 	_place(guard.global_position + guard.global_basis.z * 1.6)
 	guard.state = ATTACK
 	guard._moves.start(_move(guard, &"cut"))
-	await _frames(40)                          # il colpo è arrivato: finché non torna in guardia è scoperto
+	for i in 90:                               # il colpo è arrivato: finché non torna in guardia è scoperto
+		if guard._moves.is_open():
+			break
+		await physics_frame
 	_check(guard._moves.is_open() and is_equal_approx(_hurt(guard, 40.0), 40.0), "dopo il colpo è scoperto")
 	guard._end_move()
 	guard._cooldown = 60.0
@@ -277,6 +289,92 @@ func _check_nameless() -> void:
 		_clear()
 
 
+## Contare non basta: l'avviso dura ogni volta un poco diverso (mai meno di SHORTEST), un colpo in mischia ogni tanto resta
+## trattenuto, e la pausa prima del prossimo cambia.
+func _check_rhythm() -> void:
+	var axe := await _spawn("draugr_axe", 1.6)
+	axe.set_physics_process(false)
+	var times := {slam = [], swing = []}
+	for id: String in times:
+		for i in 80:
+			axe._moves.start(_move(axe, StringName(id)))
+			times[id].append(axe._moves.lead)
+			axe._moves.cancel()
+	_check(times.slam.min() >= SHORTEST and times.slam.max() - times.slam.min() > 0.1, "l'avviso cambia, da %.2f a %.2f s" % [times.slam.min(), times.slam.max()])
+	var quick: float = _move(axe, &"swing").lead()
+	var held: int = times.swing.filter(func(s: float) -> bool: return s > quick + 0.2).size()
+	_check(held > 8 and held < 45 and times.swing.min() >= quick, "il fendente resta trattenuto %d volte su 80" % held)
+	_clear()
+	var wolf := await _spawn("wolf", 1.2)
+	wolf.set_physics_process(false)
+	var pauses: Array[float] = []
+	for i in 80:
+		wolf._bite()
+		pauses.append(wolf._cooldown - wolf._last_impact)
+	_check(pauses.min() > 0.0 and pauses.max() - pauses.min() > 0.4, "il lupo rimorde dopo %.1f–%.1f s" % [pauses.min(), pauses.max()])
+	_clear()
+
+
+## Finito un colpo può attaccarne un altro: uno in più in prima fase, due in seconda, e alla fine resta scoperto più a lungo.
+## Schivato si ferma lì; un re no.
+func _check_strings() -> void:
+	for one: String in ["raider_chief", "king_hunter"]:
+		var foe := await _spawn(one, 1.6)
+		var swing := _move(foe, &"swing")
+		var usual: float = swing.then_chance
+		swing.then_chance = 1.0
+		var first := await _string(foe, swing)
+		_check(first.row == 2 and first.rest > swing.recover, "%s: due colpi di fila, poi scoperto %.1f s (da solo %.1f)" % [one, first.rest, swing.recover])
+		foe._moves.phase = 2
+		foe._moves._ready_at.clear()
+		var second := await _string(foe, swing)
+		_check(second.row == 3 or second.ids[-1] != &"swing", "%s: in seconda fase %s" % [one, " → ".join(second.ids)])
+		foe._moves.phase = 1
+		var dodged := await _string(foe, swing, true)
+		_check(dodged.row == (2 if foe.data.rank == 3 else 1), "%s: schivato, %d di fila" % [one, dodged.row])   # 3 = EnemyData.Rank.BOSS
+		swing.then_chance = usual
+		_clear()
+
+
+## Dà `move` e lo segue finché non ha finito: quante di fila, quali, quanto resta scoperto alla fine.
+func _string(foe: Node3D, move: Resource, dodge := false) -> Dictionary:
+	var out := {row = 0, ids = [], rest = 0.0}
+	_place(_spot + _inward * 1.6)
+	foe.global_position = _spot
+	foe._held = 0.0
+	foe.state = ATTACK
+	foe._moves.start(move)
+	for i in 60 * 12:
+		await physics_frame
+		_player.health.reset()
+		if foe._moves.current == null:
+			break
+		if foe._moves._row + 1 > out.row:
+			out.row = foe._moves._row + 1
+			out.ids.append(foe._moves.current.id)
+		out.rest = foe._moves._rest
+		if dodge and foe._moves.is_open():
+			dodge = false
+			foe.overreach()
+	return out
+
+
+## Curarsi davanti a un re che sta aspettando: gli va addosso subito. A colpo partito non cambia niente.
+func _check_cure() -> void:
+	var king := await _spawn("king_hunter", 4.0)
+	king.hunt()
+	king._cooldown = 3.0
+	_player.cured.emit(0.0)
+	_check(king._cooldown > 2.9, "la cura che torna pronta non lo muove")
+	_player.cured.emit(6.0)
+	_check(king._cooldown < 0.3, "chi si cura se lo trova addosso (fra %.2f s)" % king._cooldown)
+	king.state = ATTACK
+	king._cooldown = 3.0
+	_player.cured.emit(6.0)
+	_check(king._cooldown > 2.9, "mentre colpisce no: è il momento buono")
+	_clear()
+
+
 # --- attrezzi -------------------------------------------------------------
 
 func _start() -> void:
@@ -308,7 +406,8 @@ func _spawn(scene: String, away: float) -> Node3D:
 	_player.health.reset()
 	_place(_spot + _inward * away)
 	await _frames(3)
-	enemy._moves.cancel()                      # niente mosse sue mentre la prova prepara la propria
+	if enemy._moves:
+		enemy._moves.cancel()                  # niente mosse sue mentre la prova prepara la propria
 	enemy.state = CHASE
 	enemy._cooldown = 0.5
 	_taken = 0.0

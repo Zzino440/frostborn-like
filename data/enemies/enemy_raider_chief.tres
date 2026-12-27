@@ -23,7 +23,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 48.0
+damage = 61.0
 reach = 2.5
 arc_deg = 100.0
 lunge = 0.0
@@ -35,11 +35,12 @@ id = &"swing"
 clip = ExtResource("r5")
 windup = 0.76
 recover = 0.8
-damage = 48.0
+damage = 61.0
 reach = 2.5
 arc_deg = 100.0
 distance = Vector2(0.0, 2.0)
 weight = 2.0
+then = Array[StringName]([&"swing", &"slam"])
 sound = ExtResource("r6")
 impact_sound = ExtResource("r7")
 
@@ -50,13 +51,15 @@ shape = 5
 clip_name = &"idle"
 windup = 1.0
 recover = 1.1
-damage = 56.0
+damage = 72.0
 reach = 7.5
 width = 1.6
 warning = 1.0
 speed = 12.0
 distance = Vector2(3.2, 7.5)
 recharge = 7.0
+then = Array[StringName]([&"swing"])
+then_chance = 0.5
 sound = ExtResource("snd_alert_a")
 impact_sound = ExtResource("r7")
 
@@ -81,7 +84,7 @@ shape = 1
 clip = ExtResource("r5")
 windup = 0.76
 recover = 1.1
-damage = 56.0
+damage = 72.0
 reach = 2.8
 warning = 1.1
 ahead = 1.2
@@ -99,7 +102,7 @@ display_name = "Capo dei predoni"
 rank = 1
 fame = 140
 biped = true
-max_health = 750.0
+max_health = 830.0
 bar_height = 2.35
 speed = 3.0
 detect_range = 11.0

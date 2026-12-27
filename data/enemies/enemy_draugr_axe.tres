@@ -22,7 +22,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 34.0
+damage = 37.0
 reach = 2.55
 arc_deg = 100.0
 lunge = 0.0
@@ -34,11 +34,13 @@ id = &"swing"
 clip = ExtResource("r5")
 windup = 0.76
 recover = 0.8
-damage = 34.0
+damage = 37.0
 reach = 2.55
 arc_deg = 100.0
 distance = Vector2(0.0, 2.0)
 weight = 2.0
+then = Array[StringName]([&"swing", &"slam"])
+then_chance = 0.2
 sound = ExtResource("r6")
 impact_sound = ExtResource("r7")
 
@@ -49,7 +51,7 @@ shape = 1
 clip = ExtResource("r5")
 windup = 0.76
 recover = 1.2
-damage = 43.0
+damage = 47.0
 reach = 2.7
 warning = 1.15
 ahead = 1.3
@@ -66,7 +68,7 @@ display_name = "Draugr con l'ascia"
 rank = 1
 fame = 70
 biped = true
-max_health = 360.0
+max_health = 390.0
 bar_height = 2.5
 speed = 2.5
 detect_range = 10.0

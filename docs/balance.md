@@ -112,7 +112,7 @@ Richieste dell'utente: «da una cura all'altra» dev'esserci un vero salto; sist
 - **Regola per una cura nuova**: rende almeno una volta e mezza quella del gradino prima, o fa un'altra cosa; mai una via di mezzo in più.
 - Prove: `test_battle_runes.gd` (attesa fra due cure, pozione subito), `test_cooking.gd`.
 
-**Coi re** (`king_arena.gd --cures=…`, sei semi, abilità 0,6, numeri dei re ancora vecchi): Vemund, outfit cacciatore e lancia d'osso, livello 7, 4 unguenti, 4 bende e 3 arrosti: **6 su 6**, con 95–137 di vita rimasta. Ketill, livello 14, 6 bende, 3 stufati e 4 unguenti: 3 su 6 con cacciatore e lancia d'osso (un grado sotto), 6 su 6 col grado giusto. Cioè i re reggono le cure nuove e possono diventare più duri.
+**Coi re**: le cure nuove li lasciavano facili (sei vittorie su sei col grado giusto), quindi lo stesso giorno i re sono diventati più duri → «I re misurati». Lì ogni scontro costa 4–6 cure a chi vince: si parte con le bende, non con gli unguenti.
 
 ## Quattro gradi di equipaggiamento (2026-12-22)
 
@@ -120,11 +120,12 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 
 | Grado | Vestiti | Armi | Stazione | Livelli | Forza | Difesa / riduzione | Vestiti, attivo | Arma, attivo |
 |---|---|---|---|---|---|---|---|---|
-| 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / 15% | 6,2 min | 2,1 min |
-| 2 battitore o veterano | + lingotti, chiodi, cuoio | spada di ferro, seax, ascia da guerra | fucina | 8–11 | 40 | 12 / 22% | 16,2 min | 9,7–11,2 min |
-| 3 esploratore o corvo, armi del guardiano | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | lancia, spada, ascia, arco del corvo | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / 30% | 41,6 min | 14,5–28,5 min |
-| 4 custode delle rune, signore dei lupi o jarl, armi del custode | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo; jarl: rame) | lancia, spada, ascia | pietra delle rune; stivali e bracciali all'incudine | 19–24 | 80 | 20 / 37% | 110 min | 43–74 min |
+| 1 cacciatore | pelle, ossa, fune, tessuto | lancia d'osso | a mano | 2–5 | 20 | 8 / **15%** | 6,2 min | 2,1 min |
+| 2 battitore o veterano | + lingotti, chiodi, cuoio | spada di ferro, seax, ascia da guerra | fucina | 8–11 | 40 | 12 / **30%** | 16,2 min | 9,7–11,2 min |
+| 3 esploratore o corvo, armi del guardiano | + rame, argento, pelliccia d'orso (corvo: ferro al suo posto) | lancia, spada, ascia, arco del corvo | incudine; stivali e guanti alla fucina | 13–17 | 60 | 16 / **45%** | 41,6 min | 14,5–28,5 min |
+| 4 custode delle rune, signore dei lupi o jarl, armi del custode | + acciaio, schegge runiche, argento (lupo: anche pelli di lupo; jarl: rame) | lancia, spada, ascia | pietra delle rune; stivali e bracciali all'incudine | 19–24 | 80 | 20 / **60%** | 110 min | 43–74 min |
 
+- **Ogni grado toglie 15 punti in più ai colpi** (2026-12-27, l'utente: «passare da un item all'altro sia un vero salto»; prima 15 · 22 · 30 · 37%, e a chi schivava bene l'abito non serviva) e i nemici picchiano in proporzione. Col grado giusto si sente poco più di prima, con uno in meno si perde quasi il doppio, con due circa il triplo → «Quanto costa uno scontro». In percentuale e non in punti di difesa: tanta difesa fissa renderebbe innocui i nemici delle terre verdi che tornano più avanti. Divisa fra i capi: elmo e bracciali 4 · 6 · 8%, giacca 10 · 15 · 20%, braghe e stivali 6 · 9 · 12%. Tetto con rune e doni 75% (`Health.MAX_REDUCTION`).
 - **Due vestiti del grado 2** (2026-12-24, serie del guerriero): il veterano (`bulwark`) sta accanto al battitore, stessi livelli, stazione, difesa, Forza e segni. Finché la serie non è finita è una scelta d'aspetto; poi «Armature per tipo», qui sotto. Costa più ferro e meno cuoio: oltre ai pezzi da cacciatore, 13 minerali di ferro contro 9 e una pelle contro quasi 5. Lavoro attivo 16,3 min contro 16,2. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia.
 - **Vestiti del grado 3** (scelta dell'utente del 2026-12-23): dell'esploratore (`explorer`) al posto del guardiano, con gli stessi costi, livelli, difesa e Forza. Armi e zaino restano del guardiano; i capi `warden` li portano solo predoni, guardie dei tumuli e tre abitanti, chi gioca non li trova più.
 - **Due vestiti del grado 3** (2026-12-24, il raro della serie del guerriero): il corvo (`raven`) sta accanto all'esploratore, stessi livelli, stazioni, difesa, Forza e segni. Parte dai pezzi del veterano. Stesso rame (9 lingotti) e stesso argento (2); al posto di 4 pellicce d'orso e 4 cuoi, 2 lingotti di ferro e 13 chiodi (una decina di minerali). Lavoro attivo 41,6 min per tutti e due. Chi va di ferro non ha bisogno degli orsi per vestirsi: gli servono ancora per lo zaino del guardiano, e il legno duro per le armi. I bauli danno i pezzi pronti di tutti e due e quanto spesso non cambia. Dai pezzi del corvo si sale allo jarl, da quelli dell'esploratore al custode o al signore dei lupi.
@@ -145,7 +146,7 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 | Arma | il bonus vale con qualsiasi arma | l'arma dice come colpisci, l'armatura come resisti | arriva l'arco |
 | Attivazione | a 3 e a 5 capi dello stesso tipo, anche di gradi diversi | si può mescolare 3+2; un traguardo vicino e uno lontano | — |
 | Che cosa dà | un numero a 3, un'abilità a 5 | il completo cambia come si gioca | — |
-| Peso del guerriero | +25% difesa, −6% passo coi cinque capi; il cacciatore resta coi numeri di oggi | si sente nello scontro senza rendere noioso girare | prova con F5 |
+| Peso del guerriero | difesa 16 · 22 · 28 contro 12 · 16 · 20 (dal 2026-12-27; prima +25% tondo: coi colpi più pesanti contava meno), −6% passo coi cinque capi | si sente nello scontro senza rendere noioso girare | prova con F5 |
 | 3 capi | guerriero +15 vita; cacciatore +5% danno delle armi | la pelle rende in attacco quello che non ha in difesa; i prezzi delle risorse non cambiano | — |
 | 5 capi, guerriero | **Muro di ferro**: ogni 12 s il primo colpo preso è parato (ne passa metà, suono di ferro) e chi ha colpito barcolla e resta scoperto 1 s; i re no. Deciso «quasi niente danni», portato a metà dopo le misure qui sotto, confermato dall'utente il 2026-12-25 | premia chi sta in mezzo | `fight_cost.gd` esce dalle fasce |
 | 5 capi, cacciatore | **Passo di lupo**: schivato davvero un colpo, la schivata torna pronta subito e per 3 s si corre il 20% più veloce | l'opposto del guerriero: non farsi prendere | `fight_cost.gd` esce dalle fasce |
@@ -153,18 +154,16 @@ La spina dorsale della progressione (`docs/progression.md`): ogni anello di terr
 
 Tipi: cacciatore = `hunter`, `studded`, `explorer`, `wolf`; guerriero = `bulwark`, `raven`, `jarl`.
 
-**Misure** (`fight_cost.gd --runs=6`, media dei gruppetti, vita persa in %: solo Attacco · normale · brava; vestiti con `--gear=`):
+**Misure** (`fight_cost.gd`, media dei gruppetti, vita persa in %: solo Attacco · normale · brava; vestiti con `--gear=`):
 
 | | Arancioni | Rosse |
 |---|---|---|
-| Fascia | 55–90 · 15–35 · 6–18 | 75–100 · 30–45 · 11–28 |
-| Senza bonus di tipo | 58 · 16 · 11 | 84 · 36 · 14 |
-| Cacciatore | 52 · 17 · 12 | 82 · 31 · 15 |
-| Guerriero, sola difesa | 61 · 20 · 14 | 73 · 30 · 13 |
-| Guerriero, parata quasi intera e 2,4 s scoperto | 42 · 7 · 4 | 59 · 21 · 8 |
-| **Guerriero, com'è** | 55 · 15 · 8 | 64 · 27 · 10 |
+| Cacciatore, 2026-12-25 | 52 · 17 · 12 | 82 · 31 · 15 |
+| Guerriero, 2026-12-25 | 55 · 15 · 8 | 64 · 27 · 10 |
+| **Cacciatore, dal 2026-12-27** | 105 · 34 · 14 | 113 · 41 · 21 |
+| **Guerriero, dal 2026-12-27** | 82 · 22 · 11 | 87 · 33 · 18 |
 
-Lettura: la difesa da sola compensa il danno e il passo in meno; il di più lo fa il Muro di ferro. Nelle terre rosse il guerriero sta poco sotto la fascia: è il suo vantaggio, tenuto apposta. Se con F5 è troppo facile si tocca `WALL_TIME`. Nel misurarlo sono usciti due difetti di `fight_cost.gd`, corretti: l'arma non cambiava se un colpo era in corso, e i vestiti si logoravano durante la misura.
+Lettura: la difesa da sola compensa il danno e il passo in meno; il di più lo fa il Muro di ferro. Il guerriero perde un quinto in meno (nelle arancioni un terzo): è il suo vantaggio, tenuto apposta, e lo paga andando più piano. Se con F5 è troppo facile si tocca `WALL_TIME`. Nel misurarlo sono usciti due difetti di `fight_cost.gd`, corretti: l'arma non cambiava se un colpo era in corso, e i vestiti si logoravano durante la misura.
 
 - **Codice**: `ItemData.armor` dice il tipo; nomi, soglie e parole in `game/items/armor_kind.gd`, effetti in `game/systems/combat/armor_set.gd` (`ArmorSet`, figlio del Player; i numeri sono costanti in cima). Un vestito nuovo vuole `armor`; un tipo nuovo una voce in `ItemData.Armor`, `NAMES`, `GIVES` e `SKILLS`, e la sua abilità in `ArmorSet`.
 - Il muro para solo i colpi di qualcuno: trappole e braci passano. Mentre deve tornare si vede fra gli effetti sotto la vita. Un colpo parato non consuma la Scorza di Hagall.
@@ -300,53 +299,63 @@ Conti di `balance_report.gd`, non misure: uscite per atto, cure usate e carne tr
 
 L'utente: «col nuovo sistema di combattimento sembra tutto molto semplice». Misurato prima di toccare: `tools/godot/fight_cost.gd` fa combattere i gruppetti veri di ogni terra con chi ci arriva col gradino giusto, senza cure, con tre mani. La difficoltà non era bassa ovunque: **non saliva**. Le terre arancioni erano le più facili di tutte (due predoni toglievano meno di un draugr), i lupi non contavano mai.
 
-**Fasce scelte**, vita persa in un gruppetto tipico senza curarsi. Sono scelte di Claude, da confermare giocando:
+**Fasce scelte** (rifatte il 2026-12-27 coi vestiti che tolgono 15 · 30 · 45 · 60%), vita persa in un gruppetto tipico senza curarsi. Sono scelte di Claude, da confermare giocando:
 
-| Terre | Solo Attacco | Mano normale (schiva metà dei colpi) | Mano brava (nove su dieci) |
+| Terre | Solo Attacco | Mano normale (schiva metà dei colpi) | Mano brava (nove su dieci) | Un grado sotto: normale · brava |
+|---|---|---|---|---|
+| Verdi | 45–70% | 15–22% | 3–9% | — |
+| Arancioni | 90–115% | 27–35% | 11–17% | 52–62 · 22–32% |
+| Rosse | 95–120% | 38–45% | 18–25% | 70–80 · 38–48% |
+
+Due gradi sotto, nelle rosse: oltre il 110% a una mano normale, cioè non se ne esce. Chi porta il sigillo costa di più: senza schivare, nelle terre arancioni e rosse si perde.
+
+**Misurate** (`fight_cost.gd`, 12 prove a riga; prima: 6). Vita persa, normale · brava:
+
+| Gruppetto | Solo Attacco: prima → ora | Grado giusto: prima → ora | Un grado sotto: prima → ora |
 |---|---|---|---|
-| Verdi | 45–70% | 15–25% | 2–10% |
-| Arancioni | 55–90% | 15–35% | 6–18% |
-| Rosse | 75–100% | 30–45% | 11–28% |
+| 2 draugr | 40 → 46% | 11 · 2 → 12 · 5% | — |
+| 3 draugr | 63 → 76% | 21 · 5 → 22 · 7% | — |
+| 3 lupi | 39 → 51% | 10 · 3 → 14 · 3% | — |
+| Capobranco e lupo | 56 → 66% | 12 · 6 → 30 · 10% | — |
+| Draugr con l'ascia e draugr | 69 → 97% | 34 · 13 → 44 · 15% | — |
+| **Verdi, media** | 44 → 55% | **14 · 5 → 19 · 7%** | — |
+| Orso | 55 → 78% | 26 · 15 → 34 · 20% | 31 · 18 → 47 · 27% |
+| 3 lupi neri | 74 → 114% | 21 · 11 → 28 · 6% | 51 · 19 → 72 · 23% |
+| 2 predoni | 52 → 70% | 5 · 7 → 11 · 8% | 27 · 0 → 24 · 6% |
+| 2 predoni e arciere | 86 → 121% | 25 · 20 → 44 · 23% | 55 · 21 → 54 · 46% |
+| Capo dei predoni e predone | 103 → 179% | 47 · 12 → 73 · 24% | 79 · 31 → 109 · 60% |
+| **Arancioni, media** | 70 → 105% | **23 · 12 → 34 · 14%** | **45 · 18 → 56 · 29%** |
+| 3 lupi del gelo | 88 → 135% | 29 · 15 → 36 · 21% | 48 · 19 → 68 · 43% |
+| 3 draugr di brina | 91 → 106% | 29 · 5 → 30 · 19% | 43 · 17 → 67 · 27% |
+| 2 guardiani e draugr di brina | 76 → 98% | 46 · 28 → 46 · 16% | 65 · 39 → 75 · 55% |
+| Capitano e 2 guardiani | 152 → 176% | 71 · 24 → 73 · 37% | 88 · 32 → 129 · 62% |
+| **Rosse, media** | 89 → 113% | **38 · 17 → 41 · 21%** | **56 · 26 → 76 · 44%** |
+| Rosse, due gradi sotto | — | — | 96 · 50 → 133 · 67% |
 
-Chi porta il sigillo costa di più: 75%, 125% e 160% a chi preme solo Attacco, cioè nelle terre arancioni e rosse senza schivare si perde.
-
-| Gruppetto | Prima: solo Attacco · normale · brava | Ora |
-|---|---|---|
-| 2 draugr | 36 · 9 · 3% | 41 · 14 · 2% |
-| 3 draugr | 54 · 22 · 3% | 72 · 29 · 6% |
-| 3 lupi | 23 · 10 · 4% | 41 · 16 · 4% |
-| Capobranco e lupo | 40 · 5 · 9% | 61 · 22 · 10% |
-| Draugr con l'ascia e draugr | 64 · 37 · 15% | 73 · 31 · 7% |
-| Orso | 17 · 17 · 14% | 60 · 26 · 14% |
-| 3 lupi (arancioni), ora lupi neri | 8 · 2 · 0% | 92 · 33 · 18% |
-| 2 predoni | 15 · 2 · 2% | 56 · 9 · 6% |
-| 2 predoni e arciere | 25 · 12 · 15% | 66 · 17 · 10% |
-| Capo dei predoni e predone | 90 · 40 · 12% | 127 · 51 · 26% |
-| 3 lupi del gelo | 38 · 17 · 2% | 85 · 35 · 15% |
-| 3 draugr di brina | 83 · 34 · 14% | uguale |
-| 2 guardiani e draugr di brina | 73 · 35 · 28% | uguale |
-
-- **Cosa è cambiato**: vita, danni e pause di lupo, draugr, capobranco, orso, predone, arciere e lupo del gelo. Draugr con l'ascia, capo dei predoni, draugr di brina, guardiano, capitano e re restano com'erano. Il lupo delle terre arancioni è diventato il **lupo nero** ([gameplay.md](gameplay.md) → «Nemici: gradini»).
-- **Le prime uscite non cambiano**: nemici più forti, quindi più bassa la quota delle prime due visite (`Seasons.FIRST_VISITS`) e dei primi due lupi (`FirstWolves.YOUNG`), così che vita e danni veri siano quelli di prima. Poi crescono col giocatore: terza e quarta visita all'80–93%, dalla quinta (o dal primo re) interi.
-- **Partite intere col giocatore automatico** (una prima metà di gioco e due atti avanzati, gli stessi semi prima e dopo): nelle terre arancioni la vita persa passa da 815 a 1.866 e i pasti da 23 a 47, con zero morti e gli stessi progressi; dall'inizio al primo re una morte in 70 minuti. Più cibo e più attenzione, nessun muro.
-- **Il primo re** chiama due lupi, ora più forti: col giocatore automatico (abilità 0,6) 6 vittorie su 8, prima 8 su 8; le due sconfitte col re al 5% di vita.
+- **Il 2026-12-27 il salto si sente** (l'utente: «voler chiaramente avere equipaggiamento migliore anche solo nelle zone»): col grado giusto si perde poco più di prima; con uno in meno una mano normale perde il 65–85% in più e una brava il doppio (prima la metà in più: a chi schivava bene il vestito serviva poco); con due in meno più del triplo. Vita dei nemici +10%, colpi +8% nelle terre verdi e circa +25% nelle altre. Niente spugne: col grado giusto un gruppetto cade in 5–21 s.
+- **Il ritmo che cambia e le serie di colpi** ([combat.md](combat.md) → «Nemici meno a memoria») pesano 2–3 punti a chi guarda il lampo, di più a chi conta i secondi.
+- **Le prime uscite non cambiano**: nemici più forti, quindi più bassa la quota delle prime quattro visite (`Seasons.FIRST_VISITS`) e dei primi due lupi (`FirstWolves.YOUNG`), così che vita e danni veri siano quelli di sempre; lì nessuno trattiene i colpi. Dalla quinta (o dal primo re) interi.
+- **La Forza consigliata dice il vero**: Bosco cupo da 38 a 44, Gola delle rocce da 48 a 52, cioè il secondo grado quasi intero. Coi soli livelli e l'abito da cacciatore si arrivava a 36, sembrava quasi abbastanza e si moriva lì. Le rosse (76 e 84) erano già giuste.
+- **Partite intere col giocatore automatico** (90 minuti, abilità 0,6). *Da capo*: il primo re cade al primo tentativo quattro volte su quattro, dopo 37–63 minuti (prima 33–52), e una partita arriva a battere Ketill; da 0 a 4 morti, quasi tutte nel Bosco cupo col secondo grado a metà (prima 2 o 3, nello stesso posto). *Dall'atto III*: Skarde al primo tentativo dopo 36–47 minuti; il Senza Nome respinge due volte su tre chi ci scende a Forza 85 e cade a chi torna a 93. Prima cadevano tutti e due al primo colpo, in 45–58 minuti. Nessun blocco, assalti tutti vinti.
+- **Il giocatore automatico fa come una persona** (`play_bot.gd`): non torna ferito, né con la stessa roba, dove è appena morto (`STRONGER`), e in un tumulo da cui è uscito sconfitto torna con le scorte rifatte. Senza, girava a vuoto nel Bosco cupo anche 28 volte, e le partite non dicevano niente.
+- **2026-12-24, il primo giro**: il lupo delle terre arancioni è diventato il **lupo nero** ([gameplay.md](gameplay.md) → «Nemici: gradini») e la vita persa in quelle terre è raddoppiata.
 - **La vita si riprende solo mangiando o con le cure** (scelta dell'utente del 2026-12-22): coi nemici più forti la scorta conta di più. La rete di sicurezza è l'unguento, due fibre e due bacche, che si fa ovunque: una visita al Bosco di pini ne dà 3–5.
 - **Rotolare di continuo non conviene più** (2026-12-27): la schivata costa vigore. Chi rotolava senza guardare perdeva lo 0–6% di vita a scontro, ora il 30–50% (oltre il 100% contro i capi); le altre mani non cambiano → [combat.md](combat.md) → «Il vigore».
 - **La differenza la fa la mano**: chi schiva perde da un terzo a un quinto di chi non schiva. È quello che si voleva col lampo e col contrattacco ([combat.md](combat.md) → «Quando schivare, e cosa si guadagna»).
 
 ## Quanto pesa un giuramento (2026-12-24)
 
-Vita persa in media nei cinque gruppetti delle terre rosse da chi ci arriva col gradino giusto (6 semi, `fight_cost.gd` con la forza dei nemici cambiata o i vestiti tolti). I giuramenti stanno in [progression.md](progression.md) → «I giuramenti».
+Vita persa in media nei cinque gruppetti delle terre rosse da chi ci arriva col gradino giusto (rimisurato il 2026-12-27, `fight_cost.gd`, 8 prove a riga; `--bare`, `--life` e `--hurt`). I giuramenti stanno in [progression.md](progression.md) → «I giuramenti».
 
 | | Solo Attacco | Mano normale | Mano brava | Fama |
 |---|---|---|---|---|
-| Senza | 91% | 36% | 16% | — |
-| Sangue, nemici ×1,3 | 162% | 68% (×1,9) | 34% | +35% |
-| Sangue, nemici ×1,4 (scartato) | 195% | 89% (×2,5) | 44% | — |
-| Petto nudo | 184% | 83% (×2,3) | 35% | +40% |
-| Petto nudo e ×1,4 | 340% | 141% (×3,9) | 63% | — |
+| Senza | 113% | 41% | 21% | — |
+| Sangue, nemici ×1,3 | 190% | 72% (×1,75) | 41% | +35% |
+| Petto nudo | 276% | 102% (×2,5) | 69% | +40% |
 
-- **La terra è il cursore**: con l'equipaggiamento delle rosse, due predoni e un arciere costano a una mano normale 18% a petto nudo, 9% col Sangue, 24% con tutti e due. Tre giuramenti insieme si provano prima nelle terre di prima, dove la Fama è la metà; nelle rosse sono la prova più dura fuori dai tumuli.
+- **Petto nudo pesa più di prima** (era ×2,3): il vestito adesso toglie il 45% dei colpi e non il 30%. La Fama resta +40%: è il giuramento di chi schiva tutto.
+- Scartato Sangue ×1,4: raddoppiava la vita persa già coi numeri vecchi.
+- **La terra è il cursore**: con l'equipaggiamento delle rosse, due predoni e un arciere costano a una mano normale 11%, 25% a petto nudo, 35% col Sangue, 72% con tutti e due. Tre giuramenti insieme si provano prima nelle terre di prima, dove la Fama è la metà; nelle rosse sono la prova più dura fuori dai tumuli.
 - **Gli altri sono stime** da confermare giocando: Digiuno = due o tre gruppetti in tutto prima di dover uscire; Preda = 150–180 s prima del branco, quindi si va dritti al sigillo; Notte fonda dà già più Fama da sola (un terzo di nemici in più), quindi +25% e non +30%.
 - Il di più è solo Fama e, con tre insieme, un sigillo: nessun materiale, così l'economia delle risorse non cambia.
 
@@ -374,7 +383,7 @@ Regole in [gameplay.md](gameplay.md) → «Viandanti». Contati da `balance_repo
 
 - **Regola**: chi li ammazza tutti non passa mai il 12% di una visita. Fare il brigante è un modo di giocare, non una via più corta: costa anche la Fama, che per tre giornate non arriva da nessuno di loro.
 - **Quello che tolgono**: 24 pezzi di roba comune su una terra che ne ha da 80 (Picchi di ferro) a 240 (Bosco cupo); niente minerali, legno duro e bauli.
-- **Un nuovo tipo di viandante** prende arma, attrezzi e vestiti dal grado della terra (`Wanderers.WEAPONS`, `TOOLS`, `OUTFITS`) e i colpi dal genere dell'arma (`Wanderer.BLOWS`), così danno e vita restano quelli di un predone di quell'anello.
+- **Un nuovo tipo di viandante** prende arma, attrezzi e vestiti dal grado della terra (`Wanderers.WEAPONS`, `TOOLS`, `OUTFITS`) e i colpi dal genere dell'arma (`Wanderer.BLOWS`), così danno e vita restano quelli di un predone di quell'anello. Dal 2026-12-27, coi vestiti e i predoni nuovi, la sua forza (`LANDS.might`) è 0,58 nelle terre verdi e 1,3 nelle rosse (erano 0,62 e 1,2).
 
 ## I vestiti si consumano (2026-12-25)
 
@@ -501,32 +510,36 @@ Lettura d'insieme: **i costi in materiali sono quasi gli stessi** (attrezzi di p
 - ~~Decidere come rendere banco e fucina più impegnativi senza alzare le quantità~~ (2026-12-21: tempi ~3× a gioco chiuso, → «Stazioni a gioco chiuso»; si riapre dopo la prova F5 se non basta).
 - Prova F5 dei gradi 3 e 4: quante uscite servono davvero per rame, pelliccia, cristalli e schegge.
 
-## I re misurati (2026-12-22, solo misure: niente è stato cambiato)
+## I re misurati (2026-12-27)
 
-Con `tools/godot/king_arena.gd --whole`: tumulo intero col giocatore automatico (abilità 0,6), 12 cibi e cure all'ingresso, combattimento nuovo. Vittorie al primo tentativo:
+L'utente: «boss più sfidanti», «necessario impegnarsi». Numeri di Claude, da provare con F5.
 
-| Re | Forza consigliata | Vittorie alla Forza giusta | Vittorie sotto |
+**Duravano la metà di quello che si credeva.** `tools/godot/king_arena.gd` (solo la sala del re, giocatore automatico, abilità 0,6, bende, stufato, unguenti o pozione di gelo) contava anche il risveglio dal sarcofago e il bottino, una quarantina di secondi. Contando solo lo scontro, dal primo passo del re alla caduta, e coi livelli a cui ci si arriva giocando:
+
+| Re (livello) | Vestiti e arma | Prima: vinti, durata | Ora: vinti, durata |
 |---|---|---|---|
-| Vemund | 30 | 4 su 4 (Forza 29), 3 su 3 (50) | — |
-| Ketill | 66 | 7 su 7 (67–68) | 4 su 4 (55) |
-| Skarde | 94 | 13 su 16 (94) | 3 su 7 (82) |
-| Senza Nome | 105 | 8 su 8 (104) | 6 su 7 (84; la settima si è bloccata) |
+| Vemund (8) | cacciatore, lancia d'osso | 8 su 8, 20 s | **17 su 20, 47 s** |
+| | lo stesso, col tumulo intero prima (livello 10, Forza 30) | 12 su 12, 24 s | **16 su 24, 56 s** |
+| Vemund (11) | grado 2 | 8 su 8, 15 s | 12 su 12, 28 s |
+| Ketill (15) | grado 2 | 8 su 8, 50 s | **16 su 20, 64 s** |
+| | un grado sotto | 7 su 8, 63 s | 0 su 8 |
+| Skarde (22) | grado 3 | 8 su 8, 55 s | **9 su 12, 66 s** |
+| | un grado sotto | 8 su 8, 72 s | 0 su 12 |
+| Senza Nome (25) | grado 4 | 8 su 8, 37 s | **15 su 20, 64 s** |
+| | un grado sotto | 8 su 8, 50 s | 0 su 8 |
 
-- **Oggi Ketill e il Senza Nome sono troppo facili**, e la difficoltà non cresce fino all'ultimo. Skarde non è un muro, ma dipende dal cibo: partendo davanti alla sala con 3 cure, 4 su 10; in una partita dell'atto III a Forza 88–91 tre tentativi falliti, in un'altra vinto al primo (87).
-- **Livelli dell'atto III**: dal 17 al 24 in circa 30 minuti (2 partite), uno ogni 4–5 minuti contro gli 8–9 dell'atto II; i livelli 19–24 finiscono quasi tutti prima di Skarde.
-- Campioni piccoli. Ritaratura di re e Fama **rimandata**: prima si decide se il combattimento cambia ancora.
-- **Cura man mano** (2026-12-24, `king_arena.gd`: solo la sala del re, 12 cibi, abilità 0,6, stessi semi per riga). Vince chi mangia prima, non chi mangia di più:
-
-| Re (Forza) | Cura subito | ~7 punti/s | **~10 punti/s, scelto** (chi gioca mangia sotto il 60%) |
-|---|---|---|---|
-| Vemund (28) | 3 su 5 | 0 su 3 | 8 su 8 |
-| Ketill (53) | 4 su 4 | 2 su 3 | 6 su 7 |
-| Skarde (78) | 7 su 7 | 2 su 2 | — |
-| Senza Nome (103) | 2 su 2 | 1 su 1 | — |
+- **Traguardi**: col grado giusto 60–80% di vittorie in 50–70 s; con uno in meno quasi mai, nemmeno a mano brava (abilità 0,9: 1 su 18). Sono i 15 punti a grado che lo vogliono: un re giusto per un vestito toglie 1,7 volte tanto a chi ha quello prima. Non è un muro: i pezzi si cambiano uno alla volta e i materiali stanno nelle terre di prima. Vemund è il primo e perdona: con l'abito da cacciatore si vince al primo tentativo due volte su tre, e chi perde lo lascia quasi sempre a un soffio. Più duro (vita 1450, colpi 35 e 49) era metà e metà, e nelle partite intere si perdeva anche cinque volte di fila: scartato.
+- **Com'è fatto**: più vita, perché le fasi abbiano il tempo di farsi vedere (Vemund da 800 a 1350, Ketill da 2150 a 2700, Skarde da 2850 a 3000, Senza Nome da 4300 a 6700), colpi più pesanti (+4%, +23%, ×2,1, ×2,5: il vestito epico adesso ne toglie il 60%) e pause più corte (Ketill 2,7 s, Skarde 2,5, Senza Nome 1,9).
+- **Nessun colpo solo ammazza**: il più forte toglie il 22, 30, 44 e 39% della vita col grado giusto, al massimo due terzi con uno in meno.
+- **Il giocatore automatico guarda il lampo**: i colpi trattenuti e il ritmo che cambia ([combat.md](combat.md) → «Nemici meno a memoria») a lui non costano niente, a una persona sì. Per questo si sta dalla parte facile dei traguardi.
+- **Per giudicare un re servono almeno 12 semi, meglio 24**: con 12 il caso sposta il risultato di 15 punti. Il primo re si misura anche con `--whole`: davanti alla sala si arriva con parte delle cure già usate.
+- **La settima discesa bloccata** della misura del 2026-12-22 era un difetto di `king_arena.gd`, non del gioco: portava il giocatore oltre la porta ad anelli senza aprirla, e sulla soglia la sala si spegneva col re dentro. Corretto.
+- **Cura man mano** (2026-12-24): scelti circa 10 punti al secondo; a 7 il primo re diventava un muro (0 su 3).
+- **Livelli dell'atto III**: dal 17 al 24 in circa 30 minuti, uno ogni 4–5 minuti contro gli 8–9 dell'atto II.
 
 ### Con Giro e Balzo (2026-12-23)
 
-Stessa arena, davanti al re, abilità 0,6, 12 cibi, tre semi con le mosse e tre senza (`--moves=0`). Vinti tutti e 24.
+Stessa arena, davanti al re, abilità 0,6, 12 cibi, tre semi con le mosse e tre senza (`--moves=0`). Vinti tutti e 24. Le durate di questa sezione contano ancora risveglio e bottino: lo scontro vero è circa 40 s più corto.
 
 | Re (Forza) | Durata con · senza | Danni presi con · senza | Danno dato dalle mosse |
 |---|---|---|---|

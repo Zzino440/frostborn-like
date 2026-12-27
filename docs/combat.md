@@ -287,6 +287,23 @@ Rifatti il 2026-12-22 (l'utente: scontro «legnoso e macchinoso»), da provare c
 - **Difficoltà uguale**: danno al secondo a chi sta fermo come prima; giocatore automatico (atto 3, 12 partite da 14 minuti contro 11) 17,7 di vita persa per nemico abbattuto, prima 17,5. Chi gira attorno a un'ascia adesso viene preso, e quattro lupi insieme fanno 24–27,5 danni al secondo a chi sta fermo (prima 23,3).
 - Prova: `test_blows.gd` → `BLOWS ok` (fermo 100%, schivata e fuga in tempo 0%, nessun fotogramma perso, niente mucchi); con `--measure` stampa solo i numeri.
 
+## Nemici meno a memoria
+
+(2026-12-27, l'utente: «rendere magari meno prevedibili e un po' più complessi sia nemici che boss». Regole e numeri di Claude, da provare con F5.)
+
+Prima ogni nemico colpiva a ritmo fisso: contata la pausa, si schivava senza guardare. Creature e animazioni sono le stesse, cambia come le mettono insieme. Vale per tutti, anche per chi si aggiungerà:
+
+- **La pausa cambia ogni volta**: fra metà e 1,4 volte quella dei dati (`Enemy.PACE`), in media la stessa.
+- **Colpo trattenuto**: in mischia, tre volte su dieci, il colpo resta caricato da 0,25 a 0,5 s in più (`HELD_ODDS`, `HELD_FOR`). Chi rotola appena vede partire il gesto lo prende, chi aspetta il lampo rosso no. Gli avvisi a terra durano fino al 15% in più o in meno, mai sotto 0,7 s (`EnemyMoves.OFF_BEAT`).
+- **Colpi in serie**: `then` dice con quali mosse può continuare, `then_chance` quante volte ci prova (`EnemyMoveData`, gruppo «Seguito»). Una mossa in più nella prima fase, due nella seconda, tre nella terza, a 0,3 s l'una dall'altra; alla fine resta scoperto più a lungo (35% per ogni mossa in più). **Schivato un colpo la serie finisce lì; quella di un re no.** Chi continua con cosa: [gameplay.md](gameplay.md) → «Nemici: gradini».
+- **Non si ripete**: la mossa appena fatta pesa meno della metà nella scelta della prossima.
+- **Un re non lascia curarsi in pace**: chi usa una cura mentre lui è libero se lo trova addosso subito (`POUNCE`). Il momento buono è dopo un suo colpo, quando è scoperto.
+- **Il lupo del gelo balza** come il capobranco: era l'unico delle terre rosse con un morso solo.
+
+Lupo e draugr delle terre verdi hanno solo le prime due, e nelle prime uscite (`might` sotto 1) nessuno trattiene il colpo: lì si impara a schivare. Contro i muri della base il ritmo resta fisso, così i conti dell'assalto non cambiano. Scelto: le serie come dati della mossa, scelte da `EnemyMoves`; scartato un copione per nemico (macchina a stati o albero di comportamento), più codice per ognuno e la stessa cosa da vedere. Un nemico nuovo non chiede niente; per una serie basta riempire `then`.
+
+- Prova: `test_moves.gd` → `MOVES ok`.
+
 ## Schianti
 
 (2026-12-24, di Claude, da provare con F5.) Dove arriva a terra un colpo annunciato resta il segno di quanto pesava. Ingresso unico `EnemyMoves.impact`, scelto da `EnemyMoveData.fx`:

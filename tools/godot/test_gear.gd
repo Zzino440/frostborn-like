@@ -15,6 +15,7 @@ const TIERS := {
 	"explorer": [60, ["spear_warden", "sword_warden", "axe_warden"]],
 	"runekeeper": [80, ["spear_runekeeper", "sword_runekeeper", "axe_runekeeper"]],
 }
+const STOUT := {bulwark = 16.0 / 12.0, raven = 22.0 / 16.0, jarl = 28.0 / 20.0}   ## difesa del guerriero, su quella del cacciatore dello stesso grado
 const SPOT_CHEST := 2
 
 var _fails := 0
@@ -83,7 +84,7 @@ func _data() -> void:
 		if pair[1] == "wolf":
 			first[1 + StatModifier.Stat.WEAPON_DAMAGE] += 0.05
 		else:
-			first[1 + StatModifier.Stat.DEFENSE] *= 1.25
+			first[1 + StatModifier.Stat.DEFENSE] *= STOUT[pair[1]]
 			first[1 + StatModifier.Stat.MAX_HEALTH] += 15.0
 			first[1 + StatModifier.Stat.MOVE_SPEED] -= 0.06
 		_wear(pair[1], TIERS[pair[0]][1][-1])

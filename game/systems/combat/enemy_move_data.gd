@@ -50,6 +50,9 @@ const READ := 0.6                      ## secondi per leggere un colpo: in misch
 @export var weight := 1.0              ## quanto spesso la sceglie fra quelle pronte
 @export var song := &""                ## solo se il PG ha questo galdr sul pulsante: il Senza Nome lo grida contro di lui (senza `fx` si vede come quell'urlo)
 @export var on_threat := false         ## solo quando il PG gli sta tirando un colpo (scarto, parata)
+@export_group("Seguito")               ## docs/combat.md → «Nemici meno a memoria»
+@export var then: Array[StringName] = []   ## mosse (id) con cui può continuare subito, senza scoprirsi: una pronta e adatta alla distanza
+@export_range(0.0, 1.0) var then_chance := 0.35   ## quante volte ci prova
 @export_group("Compagni")
 @export var summon: PackedScene        ## SUMMON: chi arriva
 @export var summon_max := 2            ## vivi insieme al massimo

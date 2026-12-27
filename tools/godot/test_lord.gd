@@ -84,6 +84,7 @@ func _run() -> void:
 	var top := 0.0
 	var walked := false
 	var began := -1
+	var due := 0.0                          # quanto ci mette stavolta: ogni tanto resta coi pugni in alto di più
 	var waited := 0
 	var highest := 0.0
 	for i in 900:
@@ -92,6 +93,7 @@ func _run() -> void:
 		walked = walked or anim.current_animation == lord.clip_run
 		if began < 0 and lord.state == ATTACK:
 			began = i
+			due = lord._impacts[0]
 		if began >= 0:
 			highest = maxf(highest, skeleton.get_bone_global_pose(skeleton.find_bone(&"RightHand")).origin.y)
 		if not hits.is_empty():
@@ -99,13 +101,13 @@ func _run() -> void:
 			break
 	_check(walked and top <= lord.data.speed + 0.05 and top < _player.speed, "ti viene incontro a %.2f m/s (PG %.1f)" % [top, _player.speed])
 	_check(hits.size() == 1 and is_equal_approx(hits[0], lord.data.attack.damage), "colpo da %.0f (%s)" % [lord.data.attack.damage, hits])
-	_check(absf(waited / 60.0 - lord.data.windup) < 0.06 and waited >= 42, "colpisce %.2f s dopo l'inizio (%.2f)" % [waited / 60.0, lord.data.windup])
+	_check(absf(waited / 60.0 - due) < 0.06 and due >= lord.data.windup and waited >= 42, "colpisce %.2f s dopo l'inizio (%.2f)" % [waited / 60.0, due])
 	_check(highest > 2.6, "prima alza i pugni sopra la testa (%.2f m)" % highest)
 
 	# 5. Mentre alza i pugni ci si toglie: il colpo va a vuoto
 	health.reset()
-	hits.clear()
 	await _attack_starts(lord)
+	hits.clear()
 	await _frames(40)
 	_place(lord.global_position + inward * 5.0)
 	await _frames(60)

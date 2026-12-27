@@ -98,6 +98,11 @@ const LOCK := 0.16                       ## negli ultimi secondi prima dell'impa
 const SNAP := 0.2                        ## chi ha il gesto più svelto di EnemyMoveData.READ lo carica piano, ma gli ultimi secondi vanno come sono: il colpo resta secco
 const WINDOW := 2.4                      ## schivato un suo colpo, secondi in cui non ne può cominciare un altro (l'anello d'oro ai piedi). Un re no
 const OPEN := Color(1.0, 0.76, 0.34)
+## Non si impara a memoria (docs/combat.md → «Nemici meno a memoria»): si guarda il lampo, non si conta.
+const PACE := Vector2(0.5, 1.4)          ## la pausa fra un attacco e l'altro, ogni volta diversa: fra tanto e tanto della sua
+const HELD_ODDS := 0.3                   ## quante volte un colpo in mischia resta trattenuto…
+const HELD_FOR := Vector2(0.25, 0.5)     ## …e di quanti secondi
+const POUNCE := 0.15                     ## un re che ti vede curarti non aspetta la sua pausa: attacca fra tanto (s)
 const LUNGE_FROM := 0.35                 ## da quanto prima dell'impatto fa il passo avanti
 const LUNGE_SPEED := 4.5
 const GRAZE := 0.15                      ## il passo si ferma quando la punta entra di tanto nel PG
@@ -514,25 +519,32 @@ func be_worth(factor: float) -> void:
 
 
 ## Il morso: clip cotta, danno all'impatto (`windup`) al PG se la punta ci arriva (`strike_prey`). Il prossimo dopo
-## `attack_interval` dall'inizio di questo; lo porta avanti `_biting`, a passi di fisica.
+## `attack_interval` dall'inizio di questo, più o meno (`PACE`); lo porta avanti `_biting`, a passi di fisica.
 ## Più impatti nella stessa clip (pugni destro e sinistro): `EnemyData.more_impacts`, ognuno col suo danno.
 func _bite() -> void:
 	state = State.ATTACK
 	_strikes_player()
-	_cooldown = data.attack_interval
 	_detour = Vector3.ZERO
 	_slip_left = SLIP
 	_restart(ATTACK_CLIP, 0.1)
 	_anim.queue(clip_idle)
-	var late := maxf(EnemyMoveData.READ - data.windup, 0.0)
+	var late := maxf(EnemyMoveData.READ - data.windup, 0.0) + held_back()
 	_load(data.windup, data.windup + late)
 	_bite_time = 0.0
 	_impacts.clear()
 	for impact: float in [data.windup] + Array(data.more_impacts):
 		_impacts.append(impact + late)
 	_last_impact = _impacts[-1]
+	var over := _last_impact + FOLLOW_AFTER
+	_cooldown = over + maxf(data.attack_interval - over, 0.0) * randf_range(PACE.x, PACE.y)
 	growl(data.attack_sound, _last_impact, late)   # ringhio + schiocco, già a tempo con l'impatto
 	_step_left = data.attack.lunge
+
+
+## Secondi in più per cui tiene il colpo caricato, a volte: chi si toglie appena vede partire il gesto lo prende lo stesso.
+## Chi vale meno degli altri (le prime uscite) non lo fa: lì si impara a schivare.
+func held_back() -> float:
+	return randf_range(HELD_FOR.x, HELD_FOR.y) if might >= 1.0 and randf() < HELD_ODDS else 0.0
 
 
 func _strikes_player() -> void:
@@ -830,7 +842,7 @@ func _end_move() -> void:
 		if state == State.ATTACK:
 			state = State.CHASE
 		return
-	_cooldown = _pause_after(move)
+	_cooldown = maxf(_pause_after(move) * randf_range(PACE.x, PACE.y), _open_left)   # schivato: mai prima che si chiuda l'anello d'oro
 	state = State.CHASE                # cosa fa adesso lo dice il passo dopo: il fermo in mezzo era uno scatto
 
 
@@ -1056,12 +1068,22 @@ func _begin_fight() -> void:
 	if data.rank >= EnemyData.Rank.NAMED and not _fighting:
 		_fighting = true
 		GameEvents.boss_started.emit(self)
+		if data.rank == EnemyData.Rank.BOSS and _player and _player.has_signal(&"cured"):
+			_player.cured.connect(_on_prey_cured)
 
 
 func _end_fight(won: bool) -> void:
 	if _fighting:
 		_fighting = false
 		GameEvents.boss_ended.emit(self, won)
+		if is_instance_valid(_player) and _player.has_signal(&"cured") and _player.cured.is_connected(_on_prey_cured):
+			_player.cured.disconnect(_on_prey_cured)
+
+
+## Davanti a un re ci si cura quando è scoperto (dopo un suo colpo) o lontano: se è libero, gli va addosso.
+func _on_prey_cured(wait: float) -> void:
+	if wait > 0.0 and state == State.CHASE:
+		_cooldown = minf(_cooldown, POUNCE)
 
 
 # --- vita da fermo e passi ------------------------------------------------

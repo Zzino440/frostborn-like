@@ -7,7 +7,7 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
 
 - Quattro tumuli, uno per re, ognuno con la sua pietra e il suo fuoco: arancione il Cacciatore, brace rossa il Fabbro, azzurro il Gelido, verde pallido il Senza Nome (le trappole restano arancioni, così si riconoscono). Si vedono sulla mappa del mondo dal primo giorno; la porta chiede i **sigilli** presi ai nemici forti delle terre attorno.
 - Dentro si scende: nicchie coi morti che si svegliano, trappole, un enigma, una stanza nascosta, la **porta ad anelli**, il re che si alza dal sarcofago. In fondo lo scrigno, la **pietra del canto** e una scorciatoia per uscire.
-- 6–8 minuti, 6–7 stanze, ogni volta in un ordine diverso. Un re la prima volta si combatte in 60–90 s.
+- 6–8 minuti, 6–7 stanze, ogni volta in un ordine diverso. Un re la prima volta si combatte in 50–70 s, da quando si alza a quando cade ([balance.md](balance.md) → «I re misurati»).
 - Dopo la storia il quarto tumulo diventa **senza fondo**: piani sempre più duri, un aiuto a scelta fra tre a ogni piano, il record di profondità.
 
 ## Il giro di un tumulo
@@ -66,7 +66,7 @@ Regola: ogni attacco pericoloso si annuncia a terra (cerchio, linea, cono) almen
 
 ## Il tumulo senza fondo
 
-Dopo il finale, dalla modale del tumulo del Senza Nome: «Scendi oltre la sala del re», senza sigilli. A ogni piano 2–3 stanze e una scala; i nemici crescono del 12% a piano, l'argento del 10%; ogni cinque piani un re già visto e da lì in poi una regola delle prove in più. Tra un piano e l'altro **un aiuto fra tre** (dodici in tutto, si sommano, valgono fino all'uscita) o l'uscita col bottino. Si esce anche risalendo la scala. Il record sta nella modale (parte di salvataggio `depths`); ogni piano finito manda `GameEvents.happened(&"floor")`.
+Dopo il finale, dalla modale del tumulo del Senza Nome: «Scendi oltre la sala del re», senza sigilli. A ogni piano 2–3 stanze e una scala; i nemici crescono del 12% a piano, l'argento del 10%; ogni cinque piani un re già visto e da lì in poi una regola delle prove in più. Tra un piano e l'altro **un aiuto fra tre** (dodici in tutto, si sommano, valgono fino all'uscita) o l'uscita col bottino. Si esce anche risalendo la scala. Il record sta nella modale (parte di salvataggio `depths`); ogni piano finito manda `GameEvents.happened(&"floor")`. Coi numeri del 2026-12-27 i morti dei piani pesano come prima (un colpo toglie il 15% al primo piano, il 50% al decimo, senza aiuti); i re adesso pesano quanto loro, prima erano la parte facile del piano.
 
 ## Sulla mappa
 

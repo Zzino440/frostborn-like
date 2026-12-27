@@ -109,7 +109,6 @@ func _fight(id: String, way: StringName, seconds: float) -> Dictionary:
 	var frames := int(seconds * 60.0)
 	var yaw: float = e.rotation.y
 	var clip := ""
-	var move_was: Object = null
 	var cool := 0.0
 	var state := 0
 	var flee_left := 0.0                   # quanto ancora si allontana
@@ -124,14 +123,13 @@ func _fight(id: String, way: StringName, seconds: float) -> Dictionary:
 		var begun := false
 		if e._moves:
 			var now: Object = e._moves.current
-			if now and now != move_was or (now and e._moves._time < 0.02 and state != ATTACK):
+			if now and e._moves._time == 0.0:   # anche quella che ne segue un'altra di fila
 				begun = true
 				ground = now.warning > 0.0
 				if now.shape in [0, 1, 2, 3, 5] and not now.at_player:
 					for i in now.count:
-						due.append(_now + now.lead() + i * now.every)
+						due.append(_now + e._moves.lead + i * now.every)
 						runs[due[-1]] = now.reach / now.speed if now.shape == 5 else 0.0
-			move_was = now
 		elif e._cooldown > cool + 0.5:
 			begun = true
 			for impact: float in e._impacts:

@@ -19,7 +19,7 @@
 
 [sub_resource type="Resource" id="blow"]
 script = ExtResource("r2")
-damage = 56.0
+damage = 71.0
 reach = 1.65
 arc_deg = 60.0
 lunge = 0.65
@@ -30,7 +30,7 @@ script = ExtResource("r4")
 id = &"bite"
 windup = 0.38
 recover = 0.7
-damage = 56.0
+damage = 71.0
 reach = 1.65
 lunge = 0.65
 arc_deg = 60.0
@@ -40,6 +40,28 @@ distance = Vector2(0.0, 1.9)
 sound = ExtResource("r5")
 impact_sound = ExtResource("r6")
 
+[sub_resource type="Resource" id="m_leap"]
+script = ExtResource("r4")
+id = &"leap"
+shape = 5
+clip_name = &"wolf_alert"
+windup = 0.9
+recover = 1.0
+damage = 85.0
+reach = 6.8
+width = 1.5
+warning = 0.9
+slow = 0.35
+slow_time = 1.5
+icy = true
+speed = 15.0
+distance = Vector2(3.0, 6.6)
+recharge = 7.0
+then = Array[StringName]([&"bite"])
+then_chance = 0.5
+sound = ExtResource("r11")
+impact_sound = ExtResource("r6")
+
 [resource]
 script = ExtResource("r1")
 id = &"enemy_wolf_frost"
@@ -47,7 +69,7 @@ display_name = "Lupo del gelo"
 rank = 0
 fame = 80
 biped = false
-max_health = 320.0
+max_health = 360.0
 bar_height = 1.9
 speed = 4.1
 detect_range = 11.0
@@ -55,7 +77,7 @@ leash_range = 30.0
 attack = SubResource("blow")
 attack_interval = 1.6
 windup = 0.38
-moves = Array[ExtResource("r4")]([SubResource("m_bite")])
+moves = Array[ExtResource("r4")]([SubResource("m_bite"), SubResource("m_leap")])
 drops = Dictionary[ExtResource("r3"), int]({
 ExtResource("r7"): 2,
 ExtResource("r8"): 2,

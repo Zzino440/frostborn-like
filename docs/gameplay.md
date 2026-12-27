@@ -39,7 +39,7 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
   - **Equipaggiamento** (`game/player/equipment.gd`, nodo `Equipment` del Player): `worn` (slot → oggetto), `get_stat()` somma i modificatori, segnale `changed`. Il Player (`wear_item()` / `unwear()`) tiene insieme zaino, equipaggiamento e modello (`CharacterModel.set_wear`).
   - **Danni subiti**: il PG ha un nodo `Health` (vita 100) con `defense` e `damage_reduction` presi dall'equipaggiamento. In `Health.damage()`: **danno = max(1, (colpo − difesa) × (1 − min(riduzione, 0,75)))**. Sta in `Health` (0 per chi non ha protezione) così ogni colpo futuro dei mostri ci passa senza saperlo. Morte del PG: per ora solo il segnale `died` (cosa succede si decide con i mostri).
   - **Primo outfit** (`data/items/wear/`, valori provvisori, ancora senza modello): cuffia di lana (difesa 1, 2%), tunica (3, 5%; nasconde torso e braccia), fasce di cuoio (1, 2%; mani), braghe (2, 3%; bacino, cosce, stinchi), stivali (1, 3%; piedi). Tutti e 5: difesa 8, riduzione 15% → un colpo da 20 fa 10,2. Sono nello zaino iniziale (`main.gd`).
-  - **Scala per rarità** (decisa dall'utente il 2026-12-16): i valori dei capi `base` × 1 (comune), × 1,5 (non comune), × 2 (raro), × 2,5 (epico), divisi tra i capi con le stesse proporzioni della base (testa 1/2%, torso 3/5%, mani 1/2%, gambe 2/3%, piedi 1/3% × il fattore). Primo outfit con la scala: `raider` (non comune), in tutto difesa 12 e riduzione 22,5% (berretto 1,5/3%, corpetto 4,5/7,5%, guanti 1,5/3%, braghe 3/4,5%, stivali 1,5/4,5%) → il morso del lupo (20) fa 6,2 (base 10,2, nudo 20). `huscarl` (raro) e `seidr` (epico) non hanno ancora statistiche: da mettere con la stessa scala.
+  - **Scala per rarità** (decisa dall'utente il 2026-12-16): i valori dei capi `base` × 1 (comune), × 1,5 (non comune), × 2 (raro), × 2,5 (epico), divisi tra i capi con le stesse proporzioni della base (testa 1/2%, torso 3/5%, mani 1/2%, gambe 2/3%, piedi 1/3% × il fattore). Primo outfit con la scala: `raider` (non comune), in tutto difesa 12 e riduzione 22,5% (berretto 1,5/3%, corpetto 4,5/7,5%, guanti 1,5/3%, braghe 3/4,5%, stivali 1,5/4,5%) → il morso del lupo (20) fa 6,2 (base 10,2, nudo 20). **Dal 2026-12-27 la riduzione sale di più**: × 1, 2, 3 e 4, cioè 15 · 30 · 45 · 60% con l'outfit intero; la difesa resta com'era → [balance.md](balance.md) → «Quattro gradi di equipaggiamento».
   - **Prova**: tasto **H** (solo build di debug, `main.gd`) = colpo da 20 al PG, stampa il danno effettivo. Nel sandbox tasto **O** veste/sveste tutto l'outfit.
 - **Zaino** (`game/systems/inventory/inventory.gd`): 30 slot fissi, pile fino a `max_stack` (attrezzi e armi 1), `add_item` restituisce quanti non ci stanno. Oggetto in mano: `Player.held` / `hold_item()`.
 - **Raccolta** (2026-12-09): pini e rocce sono `ResourceNode` (`game/systems/harvest/resource_node.gd`, script sulla radice di `tree_pine*.tscn` e `rock.tscn`): attrezzo richiesto, materiale, quantità per colpo, colpi. Pino 4 colpi, secco 3, spezzato 2, roccia 4; 2 unità a colpo. All'ultimo colpo il nodo sparisce (niente ricrescita sul posto: i nodi tornano solo rientrando in una mappa che si azzera, quando ci saranno le altre mappe; nella base non ricrescono). Il pino cade lontano da chi colpisce e sprofonda nel terreno (tween, `falls`), lasciando un ceppo (`tree_pine_stump.tscn`, modello `tree_pine_stump_model_v01.glb` schiacciato a ~0,45 m, tronco largo come quello dei pini); dal 2026-12-14 anche il secco e lo spezzato cadono e lasciano lo stesso ceppo (prima il secco cadeva senza ceppo e lo spezzato spariva). Nella base niente torna: vedi "Base: costruzione e salvataggio" → «Base persistente». Il PG cerca il nodo più vicino entro 1,2 m con una query fisica (non un `Area3D`: con Jolt le aree non vedono i corpi statici), si gira e si mette alla distanza su cui il colpo è cotto (`target_offset` del gesto, `ActionData` in `data/actions/`), il materiale entra nello zaino all'impatto (`impact_time` del gesto). Tenendo premuto i colpi si susseguono senza pause e senza tornare in spalla: dopo l'impatto la clip riparte da metà (presa a due mani) sfumando 0,2 s (`chain_from`/`chain_at` del gesto, `character_model.gd` → `chain_strike`). Accetta: da 0,25 a 1,15 s, un colpo ogni 0,9 s; piccone: da 0,30 a 1,50 s, ogni 1,2 s. Punti scelti cercando dove le pose di mani e testa si somigliano di più; nessuna animazione nuova. L'arma in mano non cambia. A ogni impatto, anche nella raccolta a mano, compare la notifica «Raccolto +N» ([ui.md](ui.md) → "Notifica di creazione"). Per ora l'attrezzo richiesto è l'oggetto esatto: con le varianti (accetta di ferro…) servirà un tipo di attrezzo.
@@ -104,7 +104,7 @@ Si raccolgono risorse e loot nelle zone, si combattono i mostri, si torna alla b
 
 ## Nemici: gradini (2026-12-22)
 
-Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al tumulo. Lupo e draugr restano com'erano (modello, clip, quantità); i draugr hanno in più la voce. **Vita, danni e pause ritarati il 2026-12-24** sulla vita persa a scontro: perché e misure in [balance.md](balance.md) → «Quanto costa uno scontro».
+Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al tumulo. Lupo e draugr restano com'erano (modello, clip, quantità); i draugr hanno in più la voce. **Vita, danni e pause ritarati il 2026-12-24 e il 2026-12-27** sulla vita persa a scontro: perché e misure in [balance.md](balance.md) → «Quanto costa uno scontro».
 
 **Mosse.** Un nemico con più di un attacco le ha in `EnemyData.moves` (`EnemyMoveData`, `game/systems/combat/enemy_move_data.gd`), portate avanti da `EnemyMoves`: vicino, cerchio, striscia, ventaglio, freccia, carica, chiamata dei compagni, urlo che li sprona, scarto di lato. Chi non ne ha (lupo, draugr) usa il morso di sempre.
 - **Ogni colpo che si evita solo muovendosi si annuncia a terra almeno 0,7 s prima** (`Telegraph`), e il danno arriva solo a chi sta dentro la forma quando scade: chi si vede fuori è fuori (le cariche comprese: prendono largo e lungo quanto la striscia). Annunciato il colpo, la direzione non cambia più. Rosso = danno, ghiaccio = danno e rallenta.
@@ -112,27 +112,27 @@ Ogni anello ha nemici suoi, uno forte che porta il sigillo e un re in fondo al t
 - I re e i capi cambiano fase a una quota di vita (`phases`): ritmo più svelto (`phase_pace`) e una mossa in più, fatta vedere subito anche a chi gli sta addosso (distanza minima 0). **Mai più danno.** Se il PG scappa tornano a vita piena e alla prima fase.
 - Dopo un colpo pesante resta scoperto (`recover`): è il momento per colpirlo.
 
-| Nemico | Dove | Vita | Colpi per abbatterlo (con) | Un colpo toglie | Cosa sa fare |
+| Nemico | Dove | Vita | Cade in (arma del gradino) | Un colpo toglie | Cosa sa fare |
 |---|---|---|---|---|---|
-| Lupo | verde | 110 | 2 (lancia d'osso) | 11% | morde e basta, in branco |
-| Draugr | verde | 170 | 3 | 10% a pugno | due pugni di fila |
-| Capobranco, forte | verde | 340 | 5 (spada di ferro) | 17 · balzo 24% | balzo annunciato; ferito chiama un lupo, una volta |
-| Draugr con l'ascia, forte | verde | 360 | 5 | 19 · schianto 25% | cerchio largo |
-| Lupo nero | arancione | 220 | 3 (spada del guardiano) | 13% | più grosso e scuro: una volta su due o tre morde due volte di fila (chi schiva il primo evita anche il secondo) |
-| Predone | arancione | 270 | 4 | 15% | due fendenti di fila, scarto di lato quando lo stai colpendo |
-| Arciere | arancione | 190 | 3 | 15% | tiene 5–9 m, linea di mira 0,95 s prima della freccia, scappa se gli vai addosso |
-| Orso | arancione | 480 | 6 | 19 · carica 24% | carica dritta, schianto |
-| Capo dei predoni, forte | arancione | 750 | 8 | 21 · carica 25% | sprona gli altri, carica; sotto il 55% schianta |
-| Lupo del gelo | rosso | 320 | 3 (spada runica) | 15% | il morso rallenta 1,5 s |
-| Draugr di brina | rosso | 340 | 3 | 12% a pugno · scoppio 20% | attorno a lui si va piano; dove cade scoppia dopo 1,2 s |
-| Guardiano caduto | rosso | 300 | 3 | 16% | lo scudo ferma il 70% da davanti: si colpisce di lato, dopo il suo colpo o mentre è stordito |
-| Capitano della guardia, forte | rosso | 1050 | 8 | 22 · fendente 24% | striscia lunga; sotto metà vita cerchio di gelo |
-| Vemund il Cacciatore | tumulo verde | 800 | ~13 (ferro) | 14 · 20% | cariche (tre di fila nella fase 2), schianto, da metà vita il corno che chiama due lupi |
-| Ketill il Fabbro | tumulo arancione | 2150 | ~22 (guardiano) | 17 · 26% | fiammata, braci che restano a terra, doppio schianto |
-| Skarde il Gelido | tumulo rosso | 2850 | ~22 (runica) | 14 · 24% | lama di ghiaccio che resta, gelo sotto i piedi, anello; nella fase 2 chiama due draugr di brina |
-| Il Senza Nome | tumulo senza nome | 4300 | ~33 (runica) | 14 · 25% | ha in mano **la tua arma**, scarta i tuoi colpi e usa il tuo urlo; tre fasi |
+| Lupo | verde | 120 | 2 s (lancia d'osso) | 11% | morde e basta, in branco |
+| Draugr | verde | 185 | 3 s | 11% a pugno | due pugni di fila |
+| Capobranco, forte | verde | 370 | 6 s | 18 · balzo 27% | balzo annunciato, e a volte morde appena atterra; ferito chiama un lupo, una volta |
+| Draugr con l'ascia, forte | verde | 390 | 7 s | 18 · schianto 24% | cerchio largo; può riattaccare con un altro colpo |
+| Lupo nero | arancione | 245 | 3 s (spada di ferro) | 14% | più grosso e scuro: una volta su due o tre morde due volte di fila (chi schiva il primo evita anche il secondo) |
+| Predone | arancione | 300 | 4 s | 17% | due fendenti di fila, a volte tre; scarto di lato quando lo stai colpendo, e una volta su due torna subito |
+| Arciere | arancione | 210 | 3 s | 17% | tiene 5–9 m, linea di mira 0,95 s prima della freccia, a volte ne tira una seconda; scappa se gli vai addosso |
+| Orso | arancione | 530 | 7 s | 21 · carica 26% | carica dritta e poi zampata, schianto |
+| Capo dei predoni, forte | arancione | 830 | 11 s | 20 · carica 25% | sprona gli altri, carica e colpisce; sotto il 55% schianta |
+| Lupo del gelo | rosso | 360 | 4 s (spada del guardiano) | 15 · balzo 19% | il morso rallenta 1,5 s; dal 2026-12-27 balza da lontano come il capobranco |
+| Draugr di brina | rosso | 380 | 4 s | 11% a pugno · scoppio 18% | attorno a lui si va piano; dove cade scoppia dopo 1,2 s |
+| Guardiano caduto | rosso | 330 | 3 s | 15% | lo scudo ferma il 70% da davanti: si colpisce di lato, dopo il suo colpo o mentre è stordito; dopo la botta di scudo può affondare |
+| Capitano della guardia, forte | rosso | 1160 | 12 s | 20 · fendente 23% | striscia lunga, spesso in fila coi colpi normali; sotto metà vita cerchio di gelo |
+| Vemund il Cacciatore | tumulo verde | 1350 | 50 s | 15 · 22% | cariche (tre di fila nella fase 2) che finiscono in un fendente, schianto, da metà vita il corno che chiama due lupi |
+| Ketill il Fabbro | tumulo arancione | 2700 | 60 s | 21 · 30% | fiammata, braci che restano a terra, doppio schianto, uno dopo l'altro |
+| Skarde il Gelido | tumulo rosso | 3000 | 65 s | 27 · 44% | lama di ghiaccio che resta, gelo sotto i piedi, anello; nella fase 2 chiama due draugr di brina |
+| Il Senza Nome | tumulo senza nome | 6700 | 65 s | 22 · 39% | ha in mano **la tua arma**, scarta i tuoi colpi e risponde, usa il tuo urlo; tre fasi, fino a quattro mosse di fila nell'ultima |
 
-I colpi sono con l'arma del gradino, la quota di vita con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, battitore liv. 12, esploratore liv. 18, custode liv. 21–25). **Re ritarati il 2026-12-22**: col giocatore automatico intero (cure, galdr, schivate imperfette) alla Forza consigliata i numeri di prima davano 2 vittorie su 15; tolto un quarto abbondante della vita e un decimo dei colpi, e coi lupi di Vemund solo da metà vita, sono 10 su 16 (Vemund 3 su 4, Ketill 2 su 4, Skarde 2 su 4, il Senza Nome 3 su 4), in 35–115 s. È un re che si perde una volta e si batte alla seconda, non un muro; da confermare con F5.
+La quota di vita è con l'abito e il livello che si hanno arrivando lì (cacciatore liv. 6, battitore liv. 12, esploratore liv. 18, custode liv. 24; dai re 8, 15, 22 e 25); il tempo per i nemici è a colpi continui, per i re la durata media di uno scontro vinto, da quando si alza a quando cade. **Numeri del 2026-12-27**: vita circa +10%, colpi più pesanti quanto i vestiti nuovi tolgono in più, i re di più. Misure, vittorie e perché: [balance.md](balance.md) → «Quanto costa uno scontro» e «I re misurati». Serie, colpi trattenuti e pause che cambiano: [combat.md](combat.md) → «Nemici meno a memoria».
 
 Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, arancione 69–80, rosso 145–162, i forti circa il triplo dei loro (130–140, 219, 490), i re 375, 550, 720 e 930 (`docs/balance.md`). I `.tres` stanno in `data/enemies/`, le scene in `game/world/enemies/`.
 
@@ -140,7 +140,7 @@ Bottino in secondi di lavoro, coi prezzi dei materiali nuovi: verde 40–47, ara
 
 **Un corpo solo per gli umani** (`HumanoidModel`): predoni, guardie e il Senza Nome sono il corpo del PG con i suoi vestiti e le sue armi, tinti (`wear_tint`; una tinta oltre 1 schiarisce la stoffa scura e lascia stare gli orli già chiari, che se no brillano di notte: `CharacterModel._spare_light_parts`), in mano destra l'arma, nella sinistra arco o scudo (`off_hand`). Al massimo quattro insieme in una zona.
 
-**Primi passi** (2026-12-22): i numeri di lupo e draugr sono tarati su un PG vestito, ma una partita nuova comincia senza abiti. I due lupi della base sono «giovani» (metà di vita e danni, `FirstWolves.YOUNG`; 60% fino al 2026-12-24, coi lupi più deboli: in cifre è uguale), e le prime visite al Bosco di pini e alla Pietraia, finché nessun re è caduto, salgono a gradini (`Seasons.FIRST_VISITS`, `Enemy.might`): nelle prime due meno nemici, più deboli e mai in gruppo; nella terza e nella quarta quelli di sempre ma non ancora a piena forza (80–93%); dalla quinta interi.
+**Primi passi** (2026-12-22): i numeri di lupo e draugr sono tarati su un PG vestito, ma una partita nuova comincia senza abiti. I due lupi della base sono «giovani» (46% di vita e danni, `FirstWolves.YOUNG`: la quota scende quando i lupi si induriscono, in cifre è sempre uguale), e le prime visite al Bosco di pini e alla Pietraia, finché nessun re è caduto, salgono a gradini (`Seasons.FIRST_VISITS`, `Enemy.might`): nelle prime due meno nemici, più deboli e mai in gruppo; nella terza e nella quarta quelli di sempre ma non ancora a piena forza (74–86%); dalla quinta interi.
 
 **Chi tiene la distanza** (arciere) indietreggia al massimo 1,6 s, poi si pianta e tira per 4 s anche col giocatore addosso (`Enemy.FLEE_FOR`, `STAND_FOR`): prima correva via per sempre e non lo si prendeva mai.
 
@@ -528,7 +528,7 @@ Dal focolare 2, accanto al fuoco c'è un corno. Il giocatore lo suona **quando �
 | Forza consigliata | 12 | 18 | 28 | 42 | 56 | 82 | 108 |
 
 - Il fuoco regge 40 colpi. Vita dei nemici: 40% di quella delle terre, più 7% a livello (`Raid.LIFE`, `LIFE_STEP`). Tarato col giocatore automatico: alla Forza consigliata e con dieci fra cibi e cure 24 vittorie su 28, spesso tirate; con sei soltanto 8 su 21: le scorte contano, perché la vita non torna da sola. Al massimo sei nemici insieme. Chi marcia va al focolare; due alla volta lasciano la strada per il giocatore.
-- **I muri servono davvero**: fermano finché reggono (`BuildPieceData.toughness`), i nemici cercano il varco o il punto più debole (`RaidWalls`). Finito l'assalto tornano su da soli, gratis, e nel salvataggio la base non cambia mai.
+- **I muri servono davvero**: fermano finché reggono (`BuildPieceData.toughness`), i nemici cercano il varco o il punto più debole (`RaidWalls`). Dal 2026-12-27 i nemici picchiano più forte ma non sul legno, che non mette vestiti migliori (`RaidWalls.BLOW` 0,6 → 0,5): i muri durano come prima. Finito l'assalto tornano su da soli, gratis, e nel salvataggio la base non cambia mai.
 - **Suoni** (2026-12-25, scelti a orecchio dall'utente): un corno di guerra vero, un muro che scricchiola e cade a tempo con lui (`wall_fall`). Tolta la risata dei predoni quando si perde: copriva il momento senza dire niente di nuovo.
 - **Vinto**: il fuoco riprende forza col suono del focolare che cresce, piano (`RaidMood.won`, da ascoltare).
 - **Non si perde niente**: fuoco spento o giocatore caduto = se ne vanno, si riprova. Uscire dalla base lo chiude, e prima il gioco chiede.

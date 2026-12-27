@@ -17,6 +17,12 @@ const SUMMON_FROM := Vector2(4.0, 6.5) ## metri dal capo a cui arrivano i compag
 const FLIGHT := 0.5                    ## secondi in aria di un salto: tocca terra all'istante del colpo
 const HOP := 1.7                       ## metri a metà del salto
 const LAND_SHORT := 0.9                ## cade un passo prima del centro del cerchio: non addosso al PG
+## Non si impara a memoria (docs/combat.md → «Nemici meno a memoria»)
+const OFF_BEAT := 0.15                 ## un colpo annunciato arriva prima o dopo di tanto (quota dell'avviso)…
+const SHORTEST := 0.7                  ## …ma mai con meno avviso di così (s)
+const AGAIN := 0.4                     ## quanto pesa ancora la mossa appena fatta, se ce n'è un'altra pronta
+const BEAT := 0.3                      ## secondi fra l'ultimo colpo di una mossa e quella con cui continua (`EnemyMoveData.then`)
+const SPENT := 0.35                    ## finita una serie resta scoperto di più: tanto per ogni mossa in più (quota di `recover`)
 
 
 ## Un colpo annunciato: quando arriva, da dove, verso dove, il suo avviso a terra.
@@ -29,6 +35,7 @@ class Strike extends RefCounted:
 
 var phase := 1
 var current: EnemyMoveData             ## mossa in corso (null = nessuna)
+var lead := 0.0                        ## secondi dall'inizio al colpo, stavolta
 
 var _me: Enemy
 var _moves: Array[EnemyMoveData] = []
@@ -44,6 +51,12 @@ var _total := 0                        ## colpi di fila della mossa in corso
 var _strikes: Array[Strike] = []
 var _open_until := 0.0                 ## fine della mossa: l'ultimo colpo più `recover`
 var _hit_once := false                 ## il primo colpo è già arrivato: da qui è scoperto
+var _rest := 0.0                       ## secondi in cui resta scoperto dopo l'ultimo
+var _last: EnemyMoveData               ## l'ultima mossa fatta
+var _row := 0                          ## quante ne ha messe in fila prima di questa
+var _settled := false                  ## ha già deciso se continua
+var _next: EnemyMoveData               ## …e con cosa (null = finisce qui)
+var _next_at := 0.0
 var _dash := Vector3.ZERO              ## direzione della carica in corso, o della freccia in volo
 var _dash_left := 0.0
 var _dash_done := false                ## ha già preso il PG
@@ -80,14 +93,18 @@ func choose(distance: float, threatened: bool) -> EnemyMoveData:
 			continue
 		if move.on_threat or (phase > 1 and move.phase == phase and not _used.has(move)):
 			return move
-		total += move.weight
+		total += _pull(move)
 	var pick := randf() * total
 	for move in _moves:
 		if total > 0.0 and _fits(move, distance, threatened):
-			pick -= move.weight
+			pick -= _pull(move)
 			if pick <= 0.0:
 				return move
 	return null
+
+
+func _pull(move: EnemyMoveData) -> float:
+	return move.weight * (AGAIN if move == _last else 1.0)
 
 
 func _fits(move: EnemyMoveData, distance: float, threatened: bool) -> bool:
@@ -135,8 +152,19 @@ func _alive_called() -> int:
 
 # --- esecuzione -----------------------------------------------------------
 
-func start(move: EnemyMoveData) -> void:
+## `row` = mosse che ha già messo in fila prima di questa.
+func start(move: EnemyMoveData, row := 0) -> void:
 	current = move
+	_last = move
+	_row = row
+	_settled = false
+	_next = null
+	lead = move.lead()
+	if move.warning > 0.0:
+		lead = maxf(lead * randf_range(1.0 - OFF_BEAT, 1.0 + OFF_BEAT), minf(lead, SHORTEST))
+	elif move.shape == EnemyMoveData.Shape.MELEE:
+		lead += _me.held_back()
+	_rest = move.recover * (1.0 + SPENT * row)
 	_time = 0.0
 	_begun = 0
 	_hit_once = false
@@ -145,10 +173,10 @@ func start(move: EnemyMoveData) -> void:
 	_ready_at[move] = _clock + move.recharge
 	_used[move] = _used.get(move, 0) + 1
 	_total = 1 if move.shape == EnemyMoveData.Shape.SUMMON else move.count   # i compagni arrivano tutti insieme
-	_open_until = (_total - 1) * move.every + move.lead() + move.recover
+	_open_until = (_total - 1) * move.every + lead + _rest
 	if move.shape in [EnemyMoveData.Shape.CHARGE, EnemyMoveData.Shape.STEP]:
 		_open_until += move.reach / move.speed
-	_call_out(0, move.lead())
+	_call_out(0, lead)
 
 
 ## Un passo della mossa in corso; falso = finita.
@@ -174,7 +202,30 @@ func tick(delta: float) -> bool:
 			_me.turn_to_prey(delta)
 	elif not _strikes.is_empty() and not current.at_player:
 		_me.turn_to(_strikes[0].dir, delta)   # annunciato: si gira verso la forma e non la lascia più
-	return _time < _open_until
+	if is_open() and _goes_on():
+		return true
+	return _next != null or _time < _open_until
+
+
+## Finiti i colpi di una mossa può attaccarne un'altra invece di scoprirsi; una in più per ogni fase. Vero = è già ripartito.
+func _goes_on() -> bool:
+	if not _settled:
+		_settled = true
+		if _row < phase and randf() < current.then_chance and _me._prey_alive():
+			var distance := _me.to_prey().length()
+			var ready := _moves.filter(func(m: EnemyMoveData) -> bool: return m.id in current.then and _fits(m, distance, false))
+			_next = ready.pick_random() if not ready.is_empty() else null
+			_next_at = _time + BEAT
+	if _next == null or _time < _next_at:
+		return false
+	start(_next, _row + 1)
+	return true
+
+
+## Schivato, stordito: finisce qui.
+func _stop_there() -> void:
+	_settled = true
+	_next = null
 
 
 ## La mossa si ferma: gli avvisi spariscono senza colpo. Quello che è già a terra (braci, ghiaccio) resta.
@@ -183,6 +234,7 @@ func cancel() -> void:
 		if is_instance_valid(strike.warning):
 			strike.warning.cancel()
 	_strikes.clear()
+	_next = null
 	_dash_left = 0.0
 	if _takeoff.is_finite():
 		_takeoff = Vector3.INF
@@ -202,6 +254,7 @@ func has_hit() -> bool:
 
 ## Scoperto più a lungo.
 func stay_open(seconds: float) -> void:
+	_stop_there()
 	_open_until += seconds
 
 
@@ -211,6 +264,7 @@ func overreach(window: float) -> float:
 		if is_instance_valid(strike.warning):
 			strike.warning.cancel()
 	_strikes.clear()
+	_stop_there()
 	_total = _begun
 	var pause := current.recover + _me._pause_after(current)
 	_open_until = _time + current.recover + maxf(window - pause, 0.0)
@@ -284,7 +338,7 @@ func wounded(left: float) -> void:
 
 func _announce(index: int) -> void:
 	var strike := Strike.new()
-	strike.at = _begun * current.every + current.lead()
+	strike.at = _begun * current.every + lead
 	strike.origin = _me.global_position
 	strike.dir = _me.to_prey().normalized()
 	if strike.dir == Vector3.ZERO:
@@ -299,7 +353,7 @@ func _announce(index: int) -> void:
 	_strikes.append(strike)
 	_me.ready_step(_attacks[current])
 	if index == 0 or not (current.one_gesture or current.at_player):
-		_me.gesture(current, current.lead())
+		_me.gesture(current, lead)
 		if index > 0:
 			_call_out(index, strike.at - _time)
 
@@ -311,7 +365,7 @@ func _call_out(index: int, left: float) -> void:
 		return
 	var lands: float = current.sound.get_meta(&"lands", 0.0)
 	if index == 0 or lands > 0.0:
-		_me.growl(current.sound, _open_until - current.recover - _time, maxf(left - lands, 0.0) if lands > 0.0 else 0.0)
+		_me.growl(current.sound, _open_until - _rest - _time, maxf(left - lands, 0.0) if lands > 0.0 else 0.0)
 
 
 func _warn(strike: Strike) -> Telegraph:
@@ -319,14 +373,14 @@ func _warn(strike: Strike) -> Telegraph:
 	var color := Telegraph.FROST if current.icy else Telegraph.DANGER
 	match current.shape:
 		EnemyMoveData.Shape.LINE, EnemyMoveData.Shape.CHARGE:
-			return Telegraph.line(parent, strike.origin, strike.dir, current.reach, current.width, current.warning, color)
+			return Telegraph.line(parent, strike.origin, strike.dir, current.reach, current.width, lead, color)
 		EnemyMoveData.Shape.PROJECTILE:
-			return Telegraph.line(parent, strike.origin, strike.dir, current.reach, AIM_WIDTH, current.warning, color, true)
+			return Telegraph.line(parent, strike.origin, strike.dir, current.reach, AIM_WIDTH, lead, color, true)
 		EnemyMoveData.Shape.CONE, EnemyMoveData.Shape.MELEE:
-			return Telegraph.cone(parent, strike.origin, strike.dir, current.reach, current.arc_deg, current.warning, color)
+			return Telegraph.cone(parent, strike.origin, strike.dir, current.reach, current.arc_deg, lead, color)
 		EnemyMoveData.Shape.STEP, EnemyMoveData.Shape.SUMMON:
 			return null
-	return Telegraph.circle(parent, strike.origin, current.reach, current.warning, color)
+	return Telegraph.circle(parent, strike.origin, current.reach, lead, color)
 
 
 ## Il colpo arriva. La mossa resta in mano (`move`): se il PG risponde e lo ammazza, `current` è già vuoto.

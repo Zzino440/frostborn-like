@@ -70,13 +70,14 @@ Ogni gradino costa 2,5–3 volte il precedente e chiede un materiale della terra
 | Gradino | Vestiti (difesa / riduzione, set intero) | Armi: danno | Da dove |
 |---|---|---|---|
 | 1 comune | **da cacciatore** 8 / 15% | lancia 25, lancia d'osso 32 | ossa, fune, tessuto, pelli |
-| 2 non comune | **del battitore** (`studded`) o, dal 2026-12-24, **del veterano** (`bulwark`, stessi numeri) 12 / 22,5% | spada di ferro 78, ascia da guerra 105 | ferro, cuoio, chiodi |
-| 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23 al posto del guardiano; armi e zaino restano del guardiano) o, dal 2026-12-24, **del corvo** (`raven`, stessi numeri) 16 / 30% | spada 100, ascia 135, lancia 54 | rame, legno duro, pelliccia d'orso (corvo: ferro), argento del tumulo |
-| 4 epico | **del custode** (`runekeeper`) o, dal 2026-12-24, **del signore dei lupi** (`wolf`) o, dal 2026-12-25, **dello jarl** (`jarl`), stessi numeri, 20 / 37,5% | spada 132, ascia 175, lancia 70 | acciaio, cristalli di gelo, schegge runiche, argento |
+| 2 non comune | **del battitore** (`studded`) o, dal 2026-12-24, **del veterano** (`bulwark`) 12 / 30% | spada di ferro 78, ascia da guerra 105 | ferro, cuoio, chiodi |
+| 3 raro | **dell'esploratore** (`explorer`, dal 2026-12-23 al posto del guardiano; armi e zaino restano del guardiano) o, dal 2026-12-24, **del corvo** (`raven`) 16 / 45% | spada 100, ascia 135, lancia 54 | rame, legno duro, pelliccia d'orso (corvo: ferro), argento del tumulo |
+| 4 epico | **del custode** (`runekeeper`) o, dal 2026-12-24, **del signore dei lupi** (`wolf`) o, dal 2026-12-25, **dello jarl** (`jarl`) 20 / 60% | spada 132, ascia 175, lancia 70 | acciaio, cristalli di gelo, schegge runiche, argento |
 
+- **Il vestito è il salto più grosso** (2026-12-27): ogni gradino toglie 15 punti in più ai colpi, e i nemici della terra dopo picchiano in proporzione. La serie del guerriero ha più difesa (16 · 22 · 28) → [balance.md](balance.md) → «Quattro gradi di equipaggiamento».
 - **Forza** = livello + quello che dà ogni pezzo (`ItemData.power`): circa 20 a gradino pieno. Verde, ambra o rossa accanto a quella consigliata dal luogo.
 - Attrezzi: il ferro apre rame e legno duro, quello rinforzato i cristalli. Durabilità come in `balance.md`.
-- Nemici: vita ×1,7 e un gesto nuovo a ogni anello. Con l'arma del gradino un nemico comune cade in 2–4 secondi di colpi, uno forte in 4–8, un re in 60–90 s di scontro.
+- Nemici: vita ×1,7 e un gesto nuovo a ogni anello. Con l'arma del gradino un nemico comune cade in 2–4 secondi di colpi, uno forte in 4–8 (chi porta il sigillo fino a 12), un re in 50–70 s di scontro vero.
 
 ## Le terre
 
