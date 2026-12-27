@@ -37,7 +37,10 @@ func _run() -> void:
 	for id: String in BARROWS:
 		var spot = _spot(map, id)
 		var badge = map._badges[spot] if spot else null
-		_check(badge != null and spot.find_children("Door", "MeshInstance3D", true, false).size() == 1, "%s: sul plastico, con la sua porta" % id)
+		var parts: Array = spot.get_node("Model").get_children().map(func(part: Node) -> String: return part.name) if spot else []
+		_check(badge != null and spot.get_node("Model").scene_file_path.contains(id) and spot.door != Vector3.ZERO, "%s: sul plastico, col suo tumulo e la sua porta" % id)
+		_check(["Stone", "Props", "Air"].all(func(part: String) -> bool: return part in parts and spot.get_node("Model/" + part).get_active_material(0).shader.resource_path.contains("king_")),
+				"%s: pietra, arredi e quello che si muove tengono i loro shader" % id)
 	var hunter = _spot(map, "hunter")
 	_check(map._badges[hunter]._state.text == "0/3", "segnalino: 0/3 sigilli")
 	map._select(_spot(map, "nameless"))

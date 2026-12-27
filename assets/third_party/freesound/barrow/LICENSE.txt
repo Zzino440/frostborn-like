@@ -6,9 +6,6 @@ barrow_far_01.ogg: crollo lontano: rombo, sassi, polvere
   "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
   "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
   "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
-barrow_far_02.ogg: lamento lontano di chi non dorme
-  "Ghostly Moan.mp3" di SnowFightStudios - https://freesound.org/s/643741/
-  "Zombie moan 3" di Breviceps - https://freesound.org/s/445995/
 barrow_far_03.ogg: una lastra che si sposta in un'altra stanza
   "Heavy Stone Scraping, Being Dragged" di CheatinSloth - https://freesound.org/s/738784/
   "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
@@ -160,3 +157,57 @@ brazier_light_01.ogg: un fuoco che prende: vampata corta, poi scoppietta
 brazier_light_02.ogg: un fuoco che prende: vampata corta, poi scoppietta
   "Combust.wav" di GrimGrum - https://freesound.org/s/412558/
   assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+root_01.ogg: una radice che tira la pietra
+  "Slow wooden creaks x5" di peridactyloptrix - https://freesound.org/s/218163/
+root_02.ogg: una radice che tira la pietra
+  "Slow wooden creaks x5" di peridactyloptrix - https://freesound.org/s/218163/
+root_03.ogg: una radice che tira la pietra
+  "Slow wooden creaks x5" di peridactyloptrix - https://freesound.org/s/218163/
+root_far_01.ogg: un tronco che cede lontano, e la terra dietro
+  "creak of bold trees.wav" di Oleh.Ibrahimov - https://freesound.org/s/620759/
+  "stone_rock_mono_falling.wav" di EricsSoundschmiede - https://freesound.org/s/668606/
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+iron_tick_01.ogg: metallo che si raffredda e si ritira
+  "Clicking Engine Cooldown" di CmdRobot - https://freesound.org/s/539514/
+iron_tick_02.ogg: metallo che si raffredda e si ritira
+  "Clicking Engine Cooldown" di CmdRobot - https://freesound.org/s/539514/
+iron_tick_03.ogg: metallo che si raffredda e si ritira
+  "Clicking Engine Cooldown" di CmdRobot - https://freesound.org/s/539514/
+iron_far_01.ogg: una catena che scorre e un peso di ferro che si posa, lontano
+  "chain light solid rattle various rough and soft SM leash3.flac" di kyles - https://freesound.org/s/637356/
+  "Metallic door - Open & close" di Vrymaa - https://freesound.org/s/734930/
+  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+frost_01.ogg: brina che scricchiola
+  "Ice - Fracture, roots or growing plants" di Vrymaa - https://freesound.org/s/735401/
+frost_02.ogg: brina che scricchiola
+  "Ice - Fracture, roots or growing plants" di Vrymaa - https://freesound.org/s/735401/
+frost_03.ogg: brina che scricchiola
+  "Ice - Fracture, roots or growing plants" di Vrymaa - https://freesound.org/s/735401/
+frost_far_01.ogg: ghiaccio spesso che si spacca lontano
+  "Ice - Fracture, roots or growing plants" di Vrymaa - https://freesound.org/s/735401/
+  "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
+  "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
+frost_far_02.ogg: ghiaccio spesso che si spacca lontano
+  "Ice - Fracture, roots or growing plants" di Vrymaa - https://freesound.org/s/735401/
+  "Foley_Impact_Stones_Strong_Debris_Stereo_DS.wav" di Nox_Sound - https://freesound.org/s/554148/
+  "Rumble 1" di _--Q--_ - https://freesound.org/s/719865/
+water_01.ogg: una goccia nell'acqua ferma
+  "Water Dripping in Cave.wav" di Sclolex - https://freesound.org/s/177958/
+water_02.ogg: una goccia nell'acqua ferma
+  "Water Dripping in Cave.wav" di Sclolex - https://freesound.org/s/177958/
+water_far_01.ogg: un sasso si stacca e cade nell'acqua, lontano
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+  "Rock In Water Splash-Plop 2.aif" di jc144940 - https://freesound.org/s/178736/
+  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+water_far_02.ogg: un sasso si stacca e cade nell'acqua, lontano
+  "Foley_Rocks_Stones_Impacts_Mono.wav" di Nox_Sound - https://freesound.org/s/567701/
+  "Rock In Water Splash-Plop 1.aif" di jc144940 - https://freesound.org/s/178735/
+  "Subterranean Deep Sub-Bass Rumble Drop" di brktkrgll - https://freesound.org/s/856174/
+bones_01.ogg: ossa che si assestano in una nicchia
+  "Rattling Bones.wav" di spookymodem - https://freesound.org/s/202102/
+bones_02.ogg: ossa che si assestano in una nicchia
+  "Rattling Bones.wav" di spookymodem - https://freesound.org/s/202102/
+bones_03.ogg: ossa che si assestano in una nicchia
+  "Rattling Bones.wav" di spookymodem - https://freesound.org/s/202102/
+outside_air.ogg: l'aria di fuori, dalla porta
+  assets/third_party/freesound/ambience/amb_wind_pine_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)

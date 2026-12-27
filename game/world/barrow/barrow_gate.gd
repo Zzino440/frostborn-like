@@ -34,7 +34,7 @@ func open(quiet := false) -> void:
 		_bars.position.y = -DEPTH
 		_shape.disabled = true
 		return
-	BarrowKit.sound(self, BarrowKit.GATE_OPEN, global_position + Vector3.UP)
+	BarrowKit.works(self, BarrowKit.GATE_OPEN, global_position + Vector3.UP)
 	BarrowKit.dust(global_position + Vector3.UP * 0.1, Vector3(1.0, 0.05, 0.15), 14)
 	var tween := create_tween()
 	tween.tween_property(_bars, ^"position:y", -DEPTH, TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
@@ -47,5 +47,5 @@ func close() -> void:
 		return
 	is_open = false
 	_shape.set_deferred(&"disabled", false)
-	BarrowKit.sound(self, BarrowKit.GATE_CLOSE, global_position + Vector3.UP)
+	BarrowKit.works(self, BarrowKit.GATE_CLOSE, global_position + Vector3.UP, 2.0)
 	create_tween().tween_property(_bars, ^"position:y", 0.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -231,7 +231,7 @@ func _pour() -> void:
 		var eye := mouth + Vector3(0.74 * side, 2.44, 0.45)
 		var up := Vector3(0.0, 0.88, -0.48) * 0.2
 		var wide := Vector3(0.38, 0.0, 0.0)
-		room.melt.plate(PackedVector3Array([eye - wide + up, eye + wide + up, eye + wide - up, eye - wide - up]), 0.4, 0.85, 0.0, Vector2(mouth.x, mouth.z) + BarrowRoom.SINK)
+		room.melt.plate(PackedVector3Array([eye - wide + up, eye + wide + up, eye + wide - up, eye - wide - up]), 0.4, 0.85, 0.0, room.north_pin(mouth))
 	var splash := mouth + Vector3(0.0, DEEP + 0.04, 1.6)         # a filo del metallo: più su tagliava la colata con una riga
 	_sparks.append(room.air.put(BarrowAir.Kind.GLOW, splash, Vector2(2.6, 2.0), BarrowKit.fire, 0.0))
 	for i in 14:
@@ -282,7 +282,7 @@ func _tools() -> void:
 	var rim := PackedVector3Array()
 	for k in 10:
 		rim.append(ladle + Vector3(sin(TAU * k / 10.0) * -0.37, 2.0, cos(TAU * k / 10.0) * 0.37))
-	room.melt.plate(rim, 0.0, 0.85, 0.0, Vector2(ladle.x, ladle.z))
+	room.melt.plate(rim, 0.0, 0.85)
 	for spot: Vector2 in [Vector2(-3.6, -0.5), Vector2(3.4, 0.7), Vector2(-9.0, 0.2)]:
 		room.add_piece("chain_hook", over + Vector3(spot.x * -signf(mouth.x), _rng.randf_range(-0.5, 0.4), spot.y), _rng.randf_range(0.0, 360.0))
 

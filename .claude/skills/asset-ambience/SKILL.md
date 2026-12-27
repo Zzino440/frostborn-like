@@ -58,6 +58,7 @@ Strada a mano (se non c'è la chiave):
 - `docs/world.md` → Decisioni (strati, valori, sorgenti, scartati) e, se cambia lo stato, la riga "Musica" di `docs/ARCHITECTURE.md` → Sistemi.
 
 ## Problemi noti
+- **Luoghi chiusi** (tumuli e cripte, 2026-12-27): l'utente non vuole né versi di animali né folate dove non c'è il cielo. Al loro posto i rumori di quel luogo (radici, metallo, ghiaccio, acqua, ossa), scritti nei dati (`BarrowData` → «Suoni», `near` e `far`) e messi con `AmbiencePlayer.dress`: niente scena nuova. L'aria di fuori solo vicino a una porta sul giorno.
 - Raffiche: il rilevatore «picco +5 dB sulle valli» con finestre di 0,5 s e media su 5 ne trova pochissime nelle registrazioni di folate fitte. Meglio guardare l'inviluppo secondo per secondo (riga di caratteri) e tagliare da valle a valle sui minimi locali dell'inviluppo a 0,25 s (Pietraia: 5 tagli di 12–14 s).
 - Corvi: passa-alto a 300 Hz, non a 1,5 kHz come gli uccelli canori (il gracchio sta più in basso).
 - Script con caratteri non ASCII in `print` dalla console di Windows (cp1252): `UnicodeEncodeError`; `freesound.py` riapre `stdout` in UTF-8.

@@ -62,6 +62,7 @@ func _run() -> void:
 			map.doors[i].open(true)
 	map.here = map.rooms.size() - 1
 	map._show_rooms()
+	map._know(map.here)                    # se no resta sotto la nebbia delle stanze non ancora viste (BarrowRift)
 	var grave: Node3D = room._coffins[0] if crypt else room.coffin
 	var coffin := grave.position
 	var lid: Node3D = grave._lid

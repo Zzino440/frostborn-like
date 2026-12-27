@@ -5,3 +5,4 @@ extends Node3D
 
 @export var place: PlaceData
 @export var label_height := 2.4   ## m sopra il luogo dove poggia il segnalino (sopra il modellino)
+@export var door := Vector3.ZERO  ## tumuli dei re: dov'è la porta del modellino, dal suo centro; entrando la camera ci scende dentro (WorldMap.step_in)

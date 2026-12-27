@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/trees/oak/tree_oak_base_model_v01_tree_oak_base_model_v01_bark.png" id="1"]
+
+[resource]
+resource_name = "crypt_mouth_dark_wood_bark"
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.45, 1.4, 1.3, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.95
+metallic_specular = 0.25

@@ -13,7 +13,7 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
 ## Il giro di un tumulo
 
 1. **La porta** (mappa del mondo): «Sigilli 2/3». Con quelli giusti il pulsante dice «Apri ed entra»; la porta resta aperta finché il re è in piedi (si può morire, uscire, tornare), poi ne chiede uno solo.
-2. **La discesa**: una scala, la luce di fuori alle spalle, i primi loculi.
+2. **La discesa**: si entra camminando dalla porta, col giorno alle spalle; una scala, i primi loculi («Entrare e uscire»).
 3. **Tre o quattro stanze** pescate dal mazzo del tumulo, mai due uguali nella stessa discesa e spesso specchiate:
    - *catacomba*: nicchie lungo i muri; chi corre li sveglia da 3 m, chi va piano da 1,5; svegliato uno, gli altri lo seguono uno alla volta, mai più di tre insieme;
    - *galleria*: stretta e a gomito, coi morti dietro l'angolo;
@@ -26,7 +26,7 @@ Le cripte dei re: dove si va a prendere la terra dopo. Posto nella progressione:
    In ognuna una scena racconta cosa è successo lì: «Le scene». Di stanza in stanza cresce quello che viene dal re, e fra uno scontro e l'altro lo si sente: «Il re che si avvicina».
 4. **La porta ad anelli**: tre anelli con lupo, corvo, serpente; da vicino si tocca un anello e gira. La risposta sta su tre lastre viste lungo la strada, quelle lette restano segnate in basso; dopo tre giri a vuoto i segni si accendono da soli.
 5. **La sala del re**: rotonda, quattro pilastri. A metà sala i bracieri prendono uno a uno, il cerchio a terra si accende, da sotto il coperchio si sente bussare, il coperchio cade, il re si alza («Come si alza dal sarcofago»). Una grata cade alle spalle.
-6. **Dopo**: dal pavimento sale lo scrigno del re e, la prima volta, la pietra del canto; il muro in fondo si abbassa e la scala riporta fuori. Si riapre anche la grata alle spalle: si può tornare a prendere quello che si è lasciato.
+6. **Dopo**: dal pavimento sale lo scrigno del re e, la prima volta, la pietra del canto; il muro in fondo si abbassa, entra il giorno e la scala riporta fuori. Si riapre anche la grata alle spalle: si può tornare a prendere quello che si è lasciato.
 
 ## Le porte
 
@@ -70,7 +70,7 @@ Dopo il finale, dalla modale del tumulo del Senza Nome: «Scendi oltre la sala d
 
 ## Sulla mappa
 
-I quattro tumuli stanno fra una terra e l'altra con la loro porta. Segnalino: una targhetta accanto al medaglione, «1/3» col segno del sigillo (verde quando bastano), «aperta», o il lucchetto. Un tumulo tenuto da un altro re dice chi deve cadere, per nome («Si apre quando cade Vemund il Cacciatore»: `Progress.why_closed`); il quarto dice solo «Nessun segno sulla porta». Caduto un re, la prima volta che si rivede la mappa la camera va sulle terre nuove, l'anello si accende e un avviso lo dice.
+I quattro tumuli stanno fra una terra e l'altra, ognuno con la forma del suo re (2026-12-27: [world.md](world.md) → «Mappa del mondo» → *Tumuli dei re*); entrando la camera scende dentro la porta, uscendo riparte da lì. Segnalino: una targhetta accanto al medaglione, «1/3» col segno del sigillo (verde quando bastano), «aperta», o il lucchetto. Un tumulo tenuto da un altro re dice chi deve cadere, per nome («Si apre quando cade Vemund il Cacciatore»: `Progress.why_closed`); il quarto dice solo «Nessun segno sulla porta». Caduto un re, la prima volta che si rivede la mappa la camera va sulle terre nuove, l'anello si accende e un avviso lo dice.
 
 ## Come è fatto (per chi ci lavora)
 
@@ -125,13 +125,23 @@ Fatto con Blender senza finestra, tranne **torcia e statua**, che vengono da Mes
 
 **Musica**: sotto suona solo quella del tumulo o della cripta. Chi vuole zitta una musica lo dice col suo nome (`MusicPlayer.set_silenced(…, who)`) e lei riprende quando nessuno la vuole più zitta: prima, finito lo scontro con un morto col nome, ripartiva anche quella della terra di sopra.
 
-**Bordo della stanza**: la roccia scende e si perde nel nero su tutti i lati. Per questo il tetto nero (`BarrowRoom._cap`) verso la camera sta sotto il pavimento, e le cime dei muri davanti al PG spariscono invece di abbassarsi. La roccia dietro il muro a nord sta bassa per tutta la fila: a porta aperta non taglia il pavimento della stanza dopo.
+**Bordo della stanza**: la roccia scende e si perde nella spaccatura su tutti i lati («Oltre i muri»; prima era tutto nero). Per questo il tetto nero (`BarrowRoom._cap`) verso la camera sta sotto il pavimento, e le cime dei muri davanti al PG spariscono invece di abbassarsi. La roccia dietro il muro a nord sta bassa per tutta la fila: a porta aperta non taglia il pavimento della stanza dopo.
 
 **Dietro una colonna si vede la sagoma del PG** (2026-12-22, chiesto dall'utente: la stessa di alberi e rocce, `xray_silhouette.gdshader`): le colonne e i massi restano sempre interi. Si dissolvono a puntini, e ne resta il piede, solo i muri e i portali della stanza lasciata alle spalle passando la porta: interi coprirebbero due metri di stanza nuova, coi nemici dentro, che una sagoma non hanno.
 
 **Suoni delle trappole** (2026-12-22, segnalato dall'utente: «troppo forti e si continuano a sentire»): Godot ascolta dalla camera, a 12,5 m dal PG, quindi una trappola accanto e una in fondo al corridoio avevano quasi lo stesso volume. `BarrowTrap.hush` misura la distanza dal PG: -16 dB a 9 m, oltre non suona. Livelli: fuoco e lama circa 10 dB più bassi di prima, dardi e lastra 3–5. Registrazioni nuove (`build_barrow_sounds.py traps`): vampata al posto del getto di lanciafiamme (tre varianti), aria e legno che geme al posto del sibilo di metallo, soffi e punte sulla pietra per i dardi, lastra di pietra; il fischio della lama parte 0,25 s prima, così culmina quando passa. Accensione delle torce più bassa, due varianti. Scelti con le misure, da confermare a orecchio.
 
-**Passando la porta**: muro a nord, portale e torce si abbassano **interi** quando il PG è sulla soglia (`BarrowRoom.pinned`, `SINK`: UV2 porta il punto del muro). Vertice per vertice le pietre si stiravano in punte e il PG spariva dietro. I muri di lato non coprono mai il PG e quindi **stanno fermi** (`BarrowRoom._side_pin`, 2026-12-22): interi quelli in fondo alla riga, bassi quelli del passaggio a sud, insieme alla porta quelli del passaggio a nord; la terra nera attorno sta sempre sotto il pavimento (alta, scendendo verso sud spuntava in blocchi neri alle spalle del PG). Ogni nicchia ha un lumino ai piedi: col muro abbassato chi dorme non sembra appeso nel vuoto.
+**Passando la porta**: muro a nord, portale e torce si abbassano **interi** quando il PG è sulla soglia (`BarrowRoom.pinned`, `SINK`: UV2 porta il punto del muro). Vertice per vertice le pietre si stiravano in punte e il PG spariva dietro. I muri di lato non coprono mai il PG e quindi **stanno fermi** (`BarrowRoom._side_pin`): bassi quelli del passaggio a sud, insieme alla porta quelli del passaggio a nord e della parte stretta che lo precede (`_widens`: in mezzo a due muri scesi restava in piedi un lastrone da solo), interi tutti gli altri. Fino al 2026-12-27 si abbassavano anche i muri attorno a una cameretta, camminando nella stanza accanto: erano i «pezzi che compaiono e scompaiono» segnalati dall'utente. Ora scendono solo quando il PG entra nella cameretta (`BarrowRoom.aside`), e insieme: il passaggio e tutto il muro da lì in giù (`_lies_below`). Da lì dentro quel muro si guarda da dietro, e i pezzi del kit sono gusci aperti: restando su ci si vedeva attraverso. La terra nera attorno sta sempre sotto il pavimento (alta, scendendo verso sud spuntava in blocchi neri alle spalle del PG). Ogni nicchia ha un lumino ai piedi: col muro abbassato chi dorme non sembra appeso nel vuoto.
+
+**Quello che resta di un muro abbassato** (2026-12-27, segnalato dall'utente: «problemi di ombre o shader ogni tanto, solo in certi punti»). I punti erano questi, tutti accanto a una porta appena passata:
+- il **moncone** teneva la trama e la luce della faccia del muro, schiacciate: venature arancioni come legno e pieghe nere. Ora è una pietra sola, disegnata come si vede, da sopra (`cap` in `barrow_stone.gdshader`);
+- **corna, stendardi, ferri delle torce e battenti aperti** finivano schiacciati sul moncone, rametti e graffi neri. Ora spariscono col loro muro (`BarrowRoom.hung`). Un pezzo nuovo da appendere va nella lista di `_faces_south`: se sta più in alto di mezzo metro, a farlo sparire ci pensa `_sew`;
+- la trama si sceglie dalla **faccia vera** del triangolo, non dalla normale smussata: sui massi inclinati si stirava.
+
+**Luce che saltava** (2026-12-27, stessa segnalazione; tutto in `BarrowLight`):
+- la **luce vera dei fuochi** sul PG saltava sul più vicino ripartendo da zero, e a metà strada fra due torce il PG si spegneva. Ora pesa tutti i fuochi vicini per quanta luce gli danno addosso e scivola dall'uno all'altro (`_light_walkers`, `_move_lamps`): lo scatto peggiore fra due fotogrammi, camminando dall'ingresso alla sala, è passato da circa 1,6 a 0,15–0,3;
+- l'**ombra ai piedi** gira piano (`_leans`): sul confine fra due stanze cambiava lato di colpo;
+- ogni stanza è cotta per conto suo e la luce accanto alla porta finiva **tagliata con una riga**: ora entra nella stanza dopo e si spegne in 3 m (`_pour`).
 
 **Davanti al PG, o intero o sparito** (2026-12-24): i pezzi che si dissolvono lo fanno in mezzo metro di strada del PG, contato dal loro perno (UV2), e chi si fermava lì in mezzo li lasciava a metà, una rete di puntini. Ora la soglia (`cut_z`, da `BarrowLight._follow_cut`) va a scatti di mezzo metro e li raggiunge in un attimo: da fermi niente resta a metà. Quindi:
 - ogni pezzo che si dissolve ha **un perno solo** (`BarrowRoom.pinned`): senza, sparisce vertice per vertice. Quelli sciolti sono in `BarrowRoom.LOOSE`; battenti e muro segreto si perniano da soli, sul cardine;
@@ -210,7 +220,7 @@ Proposta accettata dall'utente: «ghiaccio, radici o brace crescono di stanza in
 
 | Re | Segno |
 |---|---|
-| Cacciatore | i lupi lontani, e da metà strada anche il corno; poi una folata piega i fuochi e porta via la polvere |
+| Cacciatore | qualcosa di grosso corre dietro ai muri: sei falcate lungo la parete fino alla porta in fondo, e a ognuna cola terra; da metà strada si ferma lì dietro ad annusare, e la porta trema (2026-12-27) |
 | Fabbro | colpi di maglio, da uno a tre: a ognuno i fuochi e le crepe si alzano e dal soffitto cade polvere |
 | Gelido | il ghiaccio che si spacca: i fuochi si fanno piccoli e dall'alto scende brina |
 | Senza Nome | passi come quelli del PG, quando ci si ferma: vengono dalla sua parte e si avvicinano. Se ci si muove, smettono |
@@ -219,8 +229,38 @@ Proposta accettata dall'utente: «ghiaccio, radici o brace crescono di stanza in
 - **Più vicino, più forte**: volume, colpi, polvere, fuochi. L'ultimo segno è davanti alla porta ad anelli; tre secondi dopo tacciono musica, vento e versi, finché il re non si alza e parte la sua musica. Chi torna indietro li risente.
 - Un nodo solo nel tumulo, che ascolta quello che c'è già (stanza, nemici svegli, porta). Scartate le aree di innesco scritte in ogni stanza: andrebbero rifatte a ogni pianta e non sanno se si sta combattendo.
 - **I fuochi** si alzano e calano tutti insieme (`BarrowLight.stir`): un numero negli shader, nessuna luce in più. L'alone del PG non cambia mai: si vede sempre dove si va.
-- **Suoni** (`assets/third_party/freesound/omen/`, da `tools/audio/build_omen_sounds.py`): registrazioni già nel progetto, con la coda di una sala di pietra dentro. Scelti con le misure e approvati dall'utente sul filmato (2026-12-25).
+- **Suoni** (`assets/third_party/freesound/omen/`, da `tools/audio/build_omen_sounds.py`): registrazioni con la coda di una sala di pietra dentro. Scelti con le misure e approvati dall'utente sul filmato (2026-12-25). Quelli del Cacciatore sono nuovi e **da ascoltare**: ululati e vecchio corno davano fastidio all'utente e nei tumuli non ce ne sono più; nel resto del gioco restano. Le falcate sono dentro il suono (`STRIDE`): la voce si sposta lungo il muro e la terra cade a tempo.
 - **Prove**: `test_barrow.gd` → `_omens`. Fotografare un segno: `barrow_shot.gd -- --place=smith --sign=4,12,30`; filmarlo coi suoni del gioco: `--write-movie <file.avi> --fixed-fps 30` prima dei due trattini e `--sign=190` (stampa il fotogramma in cui comincia ognuno).
+
+## Entrare e uscire (2026-12-27, da approvare)
+
+Richiesta dell'utente: «fare gli ingressi e le uscite un po' meglio e più significativi». Prima si compariva in fondo a una scala qualunque e si spariva toccando l'ultimo gradino.
+
+- **Si entra**: dalla mappa del mondo la camera scende fin dentro la porta di quel tumulo. Dentro, il PG è fra le pietre della porta, col giorno del suo tumulo alle spalle steso per terra, e cammina da solo fino in cima alla scala. Da lì comanda il giocatore; l'aria di fuori si sente solo entro 9 m.
+- **Si esce**: caduto il re, il muro in fondo rientra e **il giorno arriva in due secondi** da una porta di pietre in piedi con le radici che pendono. Salita la scala, il PG ci cammina dentro, la luce copre tutto e sotto c'è la mappa, vicina a quel tumulo, che si allontana. Lo stesso tornando indietro dall'ingresso. Le cripte fanno uguale, ma si risale nella terra da cui si è scesi («Gli ingressi»).
+- **Come è fatto**: `Barrow.walk_in`, `walk_out`, `_leave` (`WAY_IN`, `WAY_OUT`, `PACE`); chi muove il PG da solo è `Player.lead`, e finché cammina non si può colpirlo. Le due porte sono pezzi del kit (`way_down` 1.924 triangoli, `way_up` 2.998: `barrow_ways_kit_model_v01.glb`, da `tools/blender/make_ways_kit.py`, forme in `barrow_kit/ways.py`).
+- **Il giorno** (`BarrowDay`, `barrow_day.gd`) è un foglio di terreno che si perde nella foschia chiara, colore da `BarrowDay.color`; niente luci vere. In fondo sale come un fondale, all'ingresso resta a terra perché sta fra la camera e il PG.
+- **Sulla mappa**: `WorldMap.step_in` e `WorldMapCamera.dive` / `pull_back`; dov'è la porta lo dice `WorldPlace.door`.
+- Prove: `test_barrow_ways.gd` → `WAYS ok`. Foto a tempo: `barrow_shot.gd -- --place=hunter --pass=5,40,70` (chi entra), con `--won` chi esce.
+
+## Oltre i muri (2026-12-27, da approvare)
+
+Richiesta dell'utente: «le zone nere … renderle più ambient». Attorno alle stanze era tutto nero piatto. Ora **la collina sotto è vuota**: le stanze stanno in piedi sull'orlo di una spaccatura, e in fondo c'è quello che è di quel re. Resta buio: si intravede, non distrae, e il PG, i nemici e i segni a terra si leggono come prima.
+
+| Dove | Cosa si intravede sotto |
+|---|---|
+| Cacciatore | nebbia, guglie di pietra, coppie d'occhi gialli che si aprono e si chiudono; quando passa la sua corsa si spalancano tutti da quella parte |
+| Fabbro | crepe di metallo sul fondo, martelli e incudini grandi come case |
+| Gelido | ghiaccio azzurro, prue di navi e zanne prese dentro |
+| Senza Nome | acqua nera, statue in piedi, lumini verdi che camminano piano verso di lui |
+| Cripte | lumini azzurri dei morti, stele e statue |
+
+- **Una mesh per stanza** (`BarrowRift`, `barrow_rift.gd` + `.gdshader`), opaca, senza luci né strati trasparenti: gradino attorno al pavimento, parete, sagome (pezzi del kit quattro volte più grandi), fondo. Non sale mai sopra il pavimento, quindi non copre niente. La nebbia è nello shader.
+- **La porta chiusa non svela niente** (regola di «Le porte»): di là c'è solo un banco di nebbia, che si alza quando la si apre (`BarrowRift.shut`, `Barrow._know`).
+- **Sala del re**: finché dorme la roccia attorno si vede al 30% (`BarrowHall.GLOOM`), e cresce mentre si alza.
+- **Il buio è uno solo** per pietra e spaccatura (`barrow_dark.gdshaderinc`): fra le due non c'è una riga.
+- **Dati**: `BarrowData` → «Oltre i muri» (`deep_color`, `deep_mist`, `deep_glow`, `pool_color`, `lights`, `giants`). **Un tumulo nuovo li vuole suoi.**
+- **Costo**: scavarla 37–55 ms mentre si monta il tumulo, poi una draw call a stanza. Numeri: `docs/optimization.md` → «Tumuli».
 
 ## Come si alza dal sarcofago (2026-12-27, approvato sul filmato, da provare con F5)
 
@@ -321,10 +361,31 @@ Foto di una cripta: `barrow_shot.gd` con `--place=<terra>` (es. `stone_field`, `
 
 Una discesa corta dentro una terra: 3–4 stanze dei tumuli e in fondo un morto che ha ancora il suo nome. Codice `game/world/crypt/`, dati `data/crypts/`.
 
-- **Dove**: la scala è un luogo unico della terra (`CryptEntrance`, scelta da `CryptLog`): mai alla prima visita, sempre alla seconda, poi circa 6 volte su 10. Sotto, la cripta si costruisce a 400 m nella stessa mappa: morire, uscire e salvare seguono le regole della terra, e risalendo fuori non è cambiato niente.
+- **Dove**: la scala è un luogo unico della terra (`CryptEntrance`, scelta da `CryptLog`; una forma per terra: «Gli ingressi»): mai alla prima visita, sempre alla seconda, poi circa 6 volte su 10. Sotto, la cripta si costruisce a 400 m nella stessa mappa: morire, uscire e salvare seguono le regole della terra, e risalendo fuori non è cambiato niente.
 - **Chi c'è**: dodici morti con un nome e un modo loro di combattere (`data/crypts/dead/`, mosse in `moves/`), pescati senza ripetersi subito. Chi si avvicina alla bara lo sveglia e la grata si chiude; caduto lui sale il corredo e si toglie la sbarra alla porta in fondo, dietro cui c'è la scala.
 - **Premio**: un sigillo (la prima volta per terra), poi argento quando ce ne sono abbastanza; ogni tanto una cosa per la casa.
-- Dentro la nebbia è spenta (`ambience`): attorno alle stanze è nero. Prova: `test_crypts.gd`.
+- Dentro la nebbia delle terre è spenta (`ambience`): attorno alle stanze c'è la spaccatura («Oltre i muri»). Prova: `test_crypts.gd`.
+
+## Gli ingressi (2026-12-27, da approvare)
+
+Richieste dell'utente: «che stiano meglio con tutto il resto», poi «appena meno squadrati e ancora meglio integrati nel paesaggio». Prima ogni cripta aveva la stessa scatola di pietra posata sull'erba. Ora **la scala scende in una trincea scavata davvero nel terreno**, con un rialzo dietro, e la porta è diversa in ogni terra:
+
+| Terra | Ingresso | Triangoli |
+|---|---|---|
+| Bosco di pini | casa di zolle nella collina, coi tronchi incrociati sopra la porta | 10.766 |
+| Pietraia | dolmen: un lastrone su due pietre, segni rossi d'ocra | 9.600 |
+| Bosco cupo | il ceppo cavo di una quercia enorme, ci si infila sotto le radici | 8.400 |
+| Gola delle rocce | fessura nella roccia con l'arco scolpito, le rune e due guardiani | 12.280 |
+| Foresta morta | una tomba aperta da sotto, con la terra buttata fuori | 6.325 |
+| Picchi di ferro | due lastre nere col ghiaccio e le spade piantate nella neve | 7.228 |
+
+- **Fusi col suolo**: terra e zolle del modello prendono la tinta del terreno lì attorno (`crypt_mouth.gdshader`), il sentiero calpestato e il suolo del rialzo sono dipinti nel terreno vero, erba e neve non entrano nella trincea (`metadata/bare_areas`, `metadata/buried`). Le pietre hanno profili mossi, mai spigoli da scatola.
+- **Si vede da lontano, si capisce da vicino**: dal fondo sale un chiarore freddo; entro 9 m prendono i fuochi azzurri dei morti. Attorno niente alberi davanti alla camera (`ZoneProps.VIEW_FRONT`, `VIEW_TREES`).
+- **Si scende camminando**: col pulsante o arrivando alla porta da sé. Risalendo si esce dalla stessa porta.
+- **Come è fatto**: `CryptEntrance` (`game/world/crypt/crypt_entrance.gd`) tiene quello che è uguale per tutte; la forma sta in `game/world/crypt/entrances/crypt_entrance_<terra>.tscn`. Modelli: `tools/blender/make_crypt_mouths.py -- <terra|all>` (forme in `barrow_kit/mouths.py`), poi `tools/blender/link_materials.py`. Fuochi e ingombri sono nodi vuoti dentro il modello (`Fire…`, `Solid…`).
+- **Una terra nuova vuole il suo ingresso**: una funzione e una riga di `GROUNDS` in `mouths.py`, i materiali, la scena col suo rialzo (`hill`, uguale a `GROUNDS`).
+- **Foschia della terra** (`air_fog`, `air_reach`): due parametri globali degli shader che `ambience.gd` scrive, così il fondo della trincea sbiadisce come il resto.
+- Prova: `test_crypts.gd`. Foto: `tools/godot/crypt_shot.gd`. Costo: `docs/optimization.md` → «Tumuli».
 
 ## Le tre figure delle cripte (2026-12-27, la prima fatta, da approvare)
 
@@ -347,6 +408,15 @@ Richiesta dell'utente: i guerrieri in fondo alle cripte erano «semplicemente dr
 - Prova: `test_gatekeeper.gd` → `GATEKEEPER ok`. Filmato dello scontro: `coffin_film.gd -- --dead=ottar --skip --fight=plant,charge,flank,hew,smash,sweep,kill`; con `--headless` controlla solo la scena, in 5 secondi.
 - Suoni presi da quelli che c'erano (scudo, schianti, legno): da giudicare a orecchio.
 
+## Suoni (2026-12-27, da ascoltare)
+
+Segnalati dall'utente: porte ed enigmi troppo forti, lupi e vento a caso, il vecchio corno. Montati con le misure, **senza ascolto**.
+
+- **Ogni tumulo i suoi rumori** (`BarrowData` → «Suoni»: `near` attorno, `far` oltre i muri; `AmbiencePlayer.dress`), mai versi né folate: Cacciatore radici che cedono; Fabbro metallo che si raffredda; Gelido ghiaccio che lavora; Senza Nome acqua; cripte ossa che si assestano. Vuoti = i soliti. Una cosa nuova prende il suo gruppo in `build_barrow_sounds.py places`.
+- **Quello che si muove da solo** (porte, anelli, leve, grate, muri) passa da `BarrowKit.works`: 9 dB sotto colpi e voci (`WORKS`).
+- **Vento** solo vicino a una porta sul giorno (`outside_air`, entro 9 m).
+- **Resta**: una sessione insieme su suoni e canzoni dei dungeon (proposta dell'utente) e la musica sua.
+
 ## Decisioni (di Claude, 2026-12-22, da confermare)
 
 | Decisione | Scelta | Perché | Scartato |
@@ -358,6 +428,7 @@ Richiesta dell'utente: i guerrieri in fondo alle cripte erano «semplicemente dr
 | Enigmi | uno a tumulo, 20–40 s, risposta sempre visibile | respiro fra due combattimenti, giocabile col pollice | enigmi lunghi o a tempo |
 | Uscita | scorciatoia dalla sala del re | non si rifà la strada a vuoto | tornare indietro a piedi |
 | Pietra e terra | le texture delle terre, luce invariata | richiesta dell'utente: tumuli coerenti col gioco | pietra da foto, lastre con le fughe nere, muri a filari |
+| Il nero attorno (2026-12-27) | una spaccatura viva, con quello che è di quel re, sempre sotto il pavimento | dà un posto a ogni tumulo senza coprire niente e senza strati trasparenti | nebbia piena attorno (piatta come il nero), stanze scavate in una caverna illuminata (si perdeva dove si cammina) |
 | Luce | torce e bracieri cotti in due mappe lette dallo shader, due luci vere per chi cammina, una sul baule del re | il telefono | luci vere per ogni torcia |
 
 ## Da decidere con l'utente

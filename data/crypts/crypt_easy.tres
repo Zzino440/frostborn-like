@@ -21,6 +21,14 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_nail_iron_base.tres" id="e19"]
 [ext_resource type="Resource" path="res://data/items/resources/res_cloth_base.tres" id="e20"]
 [ext_resource type="Resource" path="res://data/items/resources/res_scrap_iron_base.tres" id="e21"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/bones_01.ogg" id="snd_bones_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/bones_02.ogg" id="snd_bones_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/bones_03.ogg" id="snd_bones_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_01.ogg" id="snd_near_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_02.ogg" id="snd_near_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_05.ogg" id="snd_near_05"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_01.ogg" id="snd_far_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_03.ogg" id="snd_far_03"]
 
 [resource]
 script = ExtResource("e1")
@@ -50,6 +58,9 @@ shaft_color = Color(0.62, 0.76, 1, 1)
 embers = 0.25
 drips = 5
 snow = 0
+lights_color = Color(0.45, 0.75, 1, 0.2)
+lights = Vector4(4, 0.12, 0, 0)
+giants = Array[StringName]([&"standing_stone", &"pillar_stack_0", &"stele"])
 roots = 0.3
 glitter = 0.0
 clutter = 0.55
@@ -89,3 +100,5 @@ ExtResource("e20"): 2,
 ExtResource("e21"): 2
 })
 side_silver = Vector2i(0, 1)
+near = Array[AudioStream]([ExtResource("snd_bones_01"), ExtResource("snd_bones_02"), ExtResource("snd_bones_03"), ExtResource("snd_near_01"), ExtResource("snd_near_02"), ExtResource("snd_near_05")])
+far = Array[AudioStream]([ExtResource("snd_far_01"), ExtResource("snd_far_03")])

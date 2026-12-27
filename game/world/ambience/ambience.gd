@@ -223,6 +223,9 @@ func _write_air() -> void:
 	var still := mist * clampf(1.6 - 0.6 * _air.wind, 0.2, 1.0)   # il vento forte la porta via
 	_env.fog_height = mist_level
 	_env.fog_height_density = still
+	var veil := _env.fog_light_color.srgb_to_linear()                # …e a chi se la calcola da sé (crypt_mouth.gdshader)
+	RenderingServer.global_shader_parameter_set(&"air_fog", Vector4(veil.r, veil.g, veil.b, _env.fog_density if _env.fog_enabled else 0.0))
+	RenderingServer.global_shader_parameter_set(&"air_reach", Vector4(_env.fog_depth_begin, _env.fog_depth_end, mist_level, still if _env.fog_enabled else 0.0))
 	_wind.mist = minf(still, 1.0) if Settings.get_quality() > 0 else 0.0   # i banchi; quella che riempie le conche resta
 	_wind.mist_level = mist_level + 0.42
 	_glow.light_energy = _air.player_glow

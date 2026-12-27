@@ -202,27 +202,27 @@ swing_blade_strong_04.ogg: terzo colpo di spada, seax e lancia: la lama si sente
   "Fast Sword Swing Sound" di qubodup - https://freesound.org/s/60004/
   "Sword Swing 1" di Nomagician - https://freesound.org/s/840716/
 swing_heavy_01.ogg: ascia e martello nell'aria, massimo a 0,31 s
-  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "Swinging axe.mp3" di ZHRØ - https://freesound.org/s/514162/
   "Whoosh - Long Bamboo stick - OS ST 13" di Sadiquecat - https://freesound.org/s/855844/
   "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
 swing_heavy_02.ogg: ascia e martello nell'aria, massimo a 0,31 s
-  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "Swinging axe.mp3" di ZHRØ - https://freesound.org/s/514162/
   "Whoosh - Long Bamboo stick - OS ST 13" di Sadiquecat - https://freesound.org/s/855844/
   "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
 swing_heavy_03.ogg: ascia e martello nell'aria, massimo a 0,31 s
-  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "Swinging axe.mp3" di ZHRØ - https://freesound.org/s/514162/
   "Whoosh - Long Bamboo stick - OS ST 13" di Sadiquecat - https://freesound.org/s/855844/
   "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
 swing_heavy_strong_01.ogg: terzo colpo di ascia e martello, e il Balzo: massimo a 0,28 s
-  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "Swinging axe.mp3" di ZHRØ - https://freesound.org/s/514162/
   "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
   "swing.mp3" di GaussTheWizard - https://freesound.org/s/367182/
 swing_heavy_strong_02.ogg: terzo colpo di ascia e martello, e il Balzo: massimo a 0,28 s
-  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "Swinging axe.mp3" di ZHRØ - https://freesound.org/s/514162/
   "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
   "swing.mp3" di GaussTheWizard - https://freesound.org/s/367182/
 swing_heavy_strong_03.ogg: terzo colpo di ascia e martello, e il Balzo: massimo a 0,28 s
-  "Swinging axe.mp3" di ZHRÃ˜ - https://freesound.org/s/514162/
+  "Swinging axe.mp3" di ZHRØ - https://freesound.org/s/514162/
   "FX - Swoosh - Super Heavy (for swords, sticks, punches, etc)" di bolkmar - https://freesound.org/s/475131/
   "swing.mp3" di GaussTheWizard - https://freesound.org/s/367182/
 swing_whirl_01.ogg: il Giro: massimo a 0,09 s, poi segue la lama

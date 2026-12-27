@@ -11,6 +11,11 @@ extends SceneTree
 ## [--rooms=catacomb,gallery] (queste stanze al posto di quelle pescate) [--tale=boat,feast] (queste scene dove ci stanno, col PG lì accanto: solo le stanze che
 ## ne hanno una). [--sign=10,40,80] (un segno del re: uno scatto tanti fotogrammi dopo che è cominciato; col suono, in un filmato: aggiungere
 ## prima dei due trattini --write-movie <file.avi> --fixed-fps 30, e tagliare dai fotogrammi che stampa).
+## [--walk=0,-2/0,-6/7.5,-10] (nella stessa stanza una foto per ogni punto, senza ricaricare: si vede se qualcosa va e viene; il terzo numero è
+## la quota: 0,6.1,2.4 = in cima alla scala d'ingresso, `out` = in cima a quella d'uscita) [--won] (l'ultima sala già vinta, con la via aperta) [--pass=5,40,70] (chi entra, o
+## con --won chi esce: uno scatto tanti fotogrammi dopo il primo passo) [--side] (la
+## cameretta c'è di sicuro, dove la pianta ne ha una) [--unseal] (camerette aperte e muri crepati già giù) [--all] (nessuna porta chiusa: si
+## vede tutto quello che c'è oltre) [--fast] (le attese non si disegnano: senza scheda video fa molto prima; vuole --fixed-fps 60 prima dei due trattini).
 
 const SET := ["helmet", "coat", "bracers", "trousers", "boots"]
 
@@ -24,6 +29,7 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		var pair := arg.trim_prefix("--").split("=")
 		asked[pair[0]] = pair[1] if pair.size() > 1 else "si"
+	root.disable_3d = asked.has("fast")
 	var save = root.get_node("SaveGame")
 	save.path = "user://barrow_shot/character.json"
 	save.enabled = false
@@ -57,10 +63,19 @@ func _run() -> void:
 		map.data.deck.assign(Array(asked.rooms.split(",")).map(func(room: String) -> PackedScene: return load("res://game/world/barrow/rooms/room_%s.tscn" % room)))
 		map.data.rooms = map.data.deck.size()
 		map.data.signature = null
+	if asked.has("side"):
+		map.sure_side = true
 	world.add_child(map)
 	map.enter(player)
 	map._omen.set_process(false)       # i segni del re arrivano quando vogliono: le foto no
 	player.health.invulnerable = true
+	if asked.has("unseal"):
+		for room in map.rooms:
+			if room.side:
+				room.side.door.open(true)
+			if room.secret:
+				room.secret.smash()
+		await create_timer(2.6).timeout
 	for i in map.rooms.size():
 		var room = map.rooms[i]
 		var called: String = "Hall" if room == map.hall else String(room.scene_file_path.get_file().get_basename()).trim_prefix("room_")
@@ -74,6 +89,7 @@ func _run() -> void:
 				map.doors[k].open(true)
 		map.here = i
 		map._show_rooms()
+		map._know(map.rooms.size() if asked.has("all") else i)
 		if room == map.hall:
 			player.global_position = room.to_global(room.CENTER + Vector3(0.0, 0.1, float(asked.z) if asked.has("z") else 3.5 if asked.has("wake") else 7.0))
 		else:
@@ -99,8 +115,9 @@ func _run() -> void:
 				await process_frame
 			room.light_up_from(room.global_position + Vector3(0.0, 0.0, 1.0), 2.6)
 		if not asked.has("dawn") and not asked.has("open"):
-			var late := Time.get_ticks_msec() + 9000
-			while Time.get_ticks_msec() < late and map.rooms.any(func(other) -> bool: return other.awake < other.FULL):
+			for n in 900:
+				if map.rooms.all(func(other) -> bool: return other.awake >= other.FULL):
+					break
 				await process_frame
 		var forge = room.get_node_or_null(^"Forge")
 		if forge and not asked.has("dawn"):       # la fonderia col canale già pieno
@@ -110,9 +127,18 @@ func _run() -> void:
 			Engine.time_scale = 1.0
 		for n in int(asked.get("after", "0")):
 			await process_frame
-		for n in 70 if room == map.hall and asked.has("wake") else 1 if asked.has("torch") and asked.has("dawn") else int(asked.get("open", 30)):
+		for n in 70 if room == map.hall and asked.has("wake") and not root.disable_3d else 1 if asked.has("torch") and asked.has("dawn") else int(asked.get("open", 30)):
 			await process_frame
-		if asked.has("sign"):
+		if root.disable_3d:
+			if room == map.hall and asked.has("wake"):     # bracieri, coperchio, re: a tempo di gioco
+				await create_timer(9.0).timeout
+			while not map._light._tasks.is_empty():         # la luce si cuoce a tempo vero, su un altro filo
+				OS.delay_msec(5)
+				await process_frame
+			await _draw()
+		if asked.has("sign"):              # la polvere che cade va avanti solo se si disegna
+			await process_frame            # dopo che _draw ha rispento il 3D
+			root.disable_3d = false
 			map._omen._still = 1.0
 			print("SEGNO %s: dal fotogramma %d" % [called, Engine.get_frames_drawn()])
 			map._omen.give(player)
@@ -122,6 +148,7 @@ func _run() -> void:
 					await process_frame
 					gone += 1
 				root.get_texture().get_image().save_png("%s/%s_%s_segno_%03d.png" % [asked.out, asked.place, called, gone])
+			root.disable_3d = asked.has("fast")
 			continue
 		if asked.has("torch"):
 			if not asked.has("stay"):
@@ -137,6 +164,44 @@ func _run() -> void:
 				root.get_texture().get_image().save_png("%s/%s_%s_torcia_%03d.png" % [asked.out, asked.place, called, n])
 			print("FOTO torce di %s: %s" % [called, room.torches])
 			continue
+		if asked.has("won") and room == map.rooms[-1]:
+			if room == map.hall:
+				room._reward()
+				room._open_back()
+			else:
+				room.door.open(true)
+				room.unveil()
+			map._know(map.rooms.size())
+			for n in 200:
+				await process_frame
+		if asked.has("pass"):              # chi entra (prima stanza) o chi esce (l'ultima, con --won), a tempo di gioco
+			if room == map.rooms[0]:
+				map.walk_in()
+			else:
+				player.global_position = room.to_global(room.way_out + Vector3(0.0, 0.1, 0.7))
+				map._left = true
+				map._leave()
+			camera.call(&"snap")
+			var gone := 0
+			for wait: String in asked.pass.split(","):
+				while gone < int(wait):
+					await process_frame
+					gone += 1
+				if root.disable_3d:
+					await _draw()
+				root.get_texture().get_image().save_png("%s/%s_%s_passo_%03d.png" % [asked.out, asked.place, called, gone])
+			continue
+		if asked.has("walk"):
+			for stop: String in asked.walk.split("/"):
+				var high := float(stop.get_slice(",", 2)) if stop.get_slice_count(",") > 2 else 0.0
+				player.global_position = room.to_global(room.way_out + Vector3.UP * 0.1 if stop == "out" else Vector3(float(stop.get_slice(",", 0)), high + 0.1, float(stop.get_slice(",", 1))))
+				camera.call(&"snap")
+				for n in 22:
+					await process_frame
+				if root.disable_3d:
+					await _draw()
+				root.get_texture().get_image().save_png("%s/%s_%s_%s.png" % [asked.out, asked.place, called, stop.replace(",", "_")])
+			continue
 		var file := "%s/%s_%d_%s.png" % [asked.out, asked.place, i, called]
 		root.get_texture().get_image().save_png(file)
 		if asked.has("bench"):             # tempo medio di un fotogramma col renderer del momento (senza limite di FPS)
@@ -149,6 +214,15 @@ func _run() -> void:
 		print("FOTO %s: %d draw call, %d primitive" % [file.get_file(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()
+
+
+## Riaccende il 3D per i pochi fotogrammi dello scatto; al giro dopo si aspetta di nuovo senza disegnare.
+func _draw() -> void:
+	root.disable_3d = false
+	for n in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	(func() -> void: root.disable_3d = true).call_deferred()
 
 
 ## A tre passi da una scena, verso sud e verso il centro della stanza.

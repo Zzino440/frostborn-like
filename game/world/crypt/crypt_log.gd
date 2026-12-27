@@ -4,7 +4,8 @@ class_name CryptLog
 
 enum Seen { NOTHING, FOUND, CLEARED }
 
-const ENTRANCE := "res://game/world/crypt/crypt_entrance.tscn"
+const ENTRANCES := "res://game/world/crypt/entrances/crypt_entrance_%s.tscn"    ## la porta di ogni terra (docs/dungeon.md → «Gli ingressi»)
+const ANYWHERE := "stone_field"        ## …e quella di una terra che non ha ancora la sua
 const DEAD_DIR := "res://data/crypts/dead/"
 const ODDS := 0.6                      ## dalla terza visita in poi; la seconda è sicura
 
@@ -29,7 +30,12 @@ static func _dress(props: ZoneProps, place: PlaceData) -> void:
 	seen = Seen.NOTHING
 	seen_in = place.id
 	if hides_one(place):
-		props.landmarks = props.landmarks + ([load(ENTRANCE)] as Array[PackedScene])
+		props.landmarks = props.landmarks + ([_entrance(place)] as Array[PackedScene])
+
+
+static func _entrance(place: PlaceData) -> PackedScene:
+	var own := ENTRANCES % place.id.trim_prefix("place_")
+	return load(own if ResourceLoader.exists(own) else ENTRANCES % ANYWHERE)
 
 
 ## La prima visita serve a imparare la terra; alla seconda c'è di sicuro, poi quasi due volte su tre (sempre, con l'oro delle cripte).

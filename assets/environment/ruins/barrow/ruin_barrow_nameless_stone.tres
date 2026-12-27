@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/world_map/king_mound.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/rock/ground_rock_base_albedo_height_v01.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/world_map/ui_world_map_color_v03.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/environment/air/air_fog_bank_v01.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/environment/ground/grass/ground_grass_base_albedo_height_v02.png" id="5"]
+
+[resource]
+resource_name = "ruin_barrow_nameless_stone"
+shader = ExtResource("1")
+shader_parameter/stone_tex = ExtResource("2")
+shader_parameter/ground = ExtResource("3")
+shader_parameter/smoke = ExtResource("4")
+shader_parameter/cover_tex = ExtResource("5")
+shader_parameter/tint = Vector3(0.56, 0.6, 0.58)
+shader_parameter/cover_tint = Vector3(0.52, 0.58, 0.46)
+shader_parameter/soil_tint = Vector3(0.5, 0.45, 0.38)
+shader_parameter/glow_color = Color(0.72, 0.95, 0.68, 1)
+shader_parameter/glow = 0.9
+shader_parameter/span = 7.5
+shader_parameter/rhythm = 2

@@ -325,6 +325,9 @@ def plant(D):
         size = lo + (hi - lo) * r.random(len(pts)) ** 1.3
         out.append(np.column_stack([np.full(len(pts), kind), pts[:, 0], at(D["h"], pts[:, 0], pts[:, 1]), pts[:, 1], size, r.random(len(pts))]))
     out = np.concatenate(out)
+    for k in BARROWS:                         # i tumuli dei re: niente alberi addosso, né davanti a coprire la porta
+        x, z = PLACES[k][:2]
+        out = out[(np.hypot(out[:, 1] - x, out[:, 3] - z + 0.35) > 3.3) & ((abs(out[:, 1] - x) > 2.5) | (out[:, 3] < z) | (out[:, 3] > z + 4.4))]
     return out[np.argsort(out[:, 3])]         # da nord a sud: in gioco si disegnano in quest'ordine, da dietro in avanti
 
 

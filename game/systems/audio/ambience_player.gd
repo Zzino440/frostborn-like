@@ -133,6 +133,18 @@ func set_rain(amount: float) -> void:
 		_rain_tween.tween_callback(_rain.stop)
 
 
+## Altri versi e altre raffiche al posto dei soliti (un tumulo diverso dall'altro): valgono dal prossimo. Chi è vuoto resta com'è.
+func dress(new_birds: Array[AudioStream], new_gusts: Array[AudioStream]) -> void:
+	if not new_birds.is_empty():
+		birds = new_birds
+		_last_bird = -1
+		_bird_bag.clear()
+	if not new_gusts.is_empty():
+		gusts = new_gusts
+		_last_gust = -1
+		_gust_bag.clear()
+
+
 ## Una raffica adesso (entrando nella nebbia ai bordi), se non ne sta già passando una.
 func blow() -> void:
 	if _gust and not _gust.playing:

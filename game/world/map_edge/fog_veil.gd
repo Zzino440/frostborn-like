@@ -1,6 +1,6 @@
 class_name FogVeil
 extends CanvasLayer
-## Il banco di nebbia che si attraversa uscendo da una mappa (MapEdge): si chiude sullo schermo dal lato verso cui si va, copre
+## Il banco di nebbia che si attraversa uscendo da una mappa (MapEdge; da un tumulo, la luce di fuori: Barrow): si chiude sullo schermo dal lato verso cui si va, copre
 ## il cambio di scena e poi passa oltre, scoprendo la mappa del mondo; tornando si ritira da dov'era venuto.
 
 const COVER := 0.25          ## s per coprire tutto da sé (tornando dalla mappa del mondo)
@@ -31,8 +31,8 @@ func close(amount: float, from: Vector2) -> void:
 
 
 ## Copre tutto da sola, dal lato dell'ultima volta.
-func cover() -> void:
-	await _slide(0.0, 1.0, COVER)
+func cover(seconds := COVER) -> void:
+	await _slide(0.0, 1.0, seconds)
 
 
 ## È passata oltre: scopre dal lato da cui era venuta.

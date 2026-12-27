@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/world_map/king_mound.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/barrow/barrow_props_base_albedo_height_v03.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/world_map/ui_world_map_color_v03.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/environment/air/air_fog_bank_v01.png" id="4"]
+
+[resource]
+resource_name = "ruin_barrow_hunter_props"
+shader = ExtResource("1")
+shader_parameter/atlas_tex = ExtResource("2")
+shader_parameter/ground = ExtResource("3")
+shader_parameter/smoke = ExtResource("4")
+shader_parameter/atlas = true
+shader_parameter/tint = Vector3(1.05, 1, 0.94)

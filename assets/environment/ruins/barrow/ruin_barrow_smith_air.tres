@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/world/world_map/king_sparks.gdshader" id="1"]
+
+[resource]
+resource_name = "ruin_barrow_smith_air"
+shader = ExtResource("1")

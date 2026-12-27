@@ -46,7 +46,7 @@ const SIGNS: Dictionary[StringName, Array] = {
 	&"hand": [preload("res://assets/environment/barrow/barrow_door_sign_hand_v01.png"), "Una mano aperta", "Oltre il legno, solo silenzio.",
 			preload("res://assets/third_party/freesound/barrow/barrow_near_01.ogg"), 0.8],
 	&"worn": [preload("res://assets/environment/barrow/barrow_door_sign_worn_v01.png"), "Un segno grattato via", "Qualcuno non voleva che si sapesse.",
-			preload("res://assets/third_party/freesound/barrow/barrow_far_02.ogg"), 0.8],
+			preload("res://assets/third_party/freesound/barrow/barrow_far_03.ogg"), 0.8],
 }
 
 static var _told: Dictionary[StringName, bool] = {}     ## segni già spiegati: la seconda volta parlano da soli
@@ -57,6 +57,7 @@ static var _crack_mat: ShaderMaterial
 var state := State.BARRED
 var sign_name := &"worn"
 var on_floor := false                  ## porta di lato: dalla camera i battenti sono di taglio, il segno si ripete a terra
+var pin := 0.0                         ## porta di lato: il perno del suo telaio (BarrowRoom.ASIDE), da dire prima di metterla nella scena
 var gleam := 0.5                       ## luce che passa sotto (0 = di là è buio)
 var is_open: bool:
 	get: return state == State.OPEN
@@ -94,7 +95,7 @@ func _ready() -> void:
 		leaf.position = Vector3(side, 0.0, LEAF_Z)
 		add_child(leaf)
 		var panel := _part("door_left" if side < 0.0 else "door_right")
-		panel.mesh = BarrowRoom.pinned(panel.mesh, Vector2(0.001, 0.0))          # dal cardine: sparisce col telaio, tutto insieme
+		panel.mesh = BarrowRoom.pinned(BarrowRoom.hung(panel.mesh), Vector2(0.001, pin))          # dal cardine: sparisce col telaio, tutto insieme
 		leaf.add_child(panel)
 		_leaves.append(leaf)
 	if state == State.BARRED:
@@ -140,7 +141,20 @@ func tell(what: StringName, light: float) -> void:
 
 ## Quello che di questa porta fa luce da sé: una stanza ancora al buio lo tiene nascosto (BarrowRoom.light_up_from).
 func gleaming() -> Node3D:
-	return _crack
+	return _crack if is_instance_valid(_crack) else null       # aperta la porta, il filo non c'è più
+
+
+## Qualcuno si è fermato lì dietro (BarrowOmen): il filo di luce sotto si spegne, e torna quando se ne va.
+func loom(seconds: float) -> void:
+	if not gleaming():
+		return
+	var shade := _crack.create_tween()
+	shade.tween_method(_shine, 1.0, 0.1, 0.3)
+	shade.tween_method(_shine, 0.1, 1.0, 0.6).set_delay(seconds)
+
+
+func _shine(part: float) -> void:
+	_crack.set_instance_shader_parameter(&"intensity", gleam * part)
 
 
 ## La sbarra si ritira nello stipite: da adesso si può aprire.
@@ -155,8 +169,8 @@ func unbar(quiet := false) -> void:
 		for mark in _marks:
 			mark.set_instance_shader_parameter(&"glow", Color(BarrowKit.fire, 0.85))
 		return
-	BarrowKit.sound(self, LEVER, global_position + Vector3.UP, 0.0, 0.8)
-	BarrowKit.sound(self, BarrowKit.SLIDE, global_position + Vector3.UP, -7.0, 1.3)
+	BarrowKit.works(self, LEVER, global_position + Vector3.UP, 0.0, 0.8)
+	BarrowKit.works(self, BarrowKit.SLIDE, global_position + Vector3.UP, -6.0, 1.3)
 	var slide := create_tween()
 	slide.tween_property(_bar, ^"position:y", _bar.position.y + 0.12, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	slide.tween_property(_bar, ^"position:x", -2.0, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -184,9 +198,9 @@ func open(quiet := false) -> void:
 			_leaves[i].rotation.y = _open_angle(i)
 		_finish()
 		return
-	BarrowKit.sound(self, CREAK, global_position + Vector3.UP, 1.0, 0.72)
-	BarrowKit.sound(self, GROAN, global_position + Vector3.UP, 2.0, 0.8)
-	BarrowKit.sound(self, BarrowKit.SLAB, global_position, -9.0, 0.7)
+	BarrowKit.works(self, CREAK, global_position + Vector3.UP, 1.0, 0.72)
+	BarrowKit.works(self, GROAN, global_position + Vector3.UP, 1.0, 0.8)
+	BarrowKit.works(self, BarrowKit.SLAB, global_position, -5.0, 0.7)
 	BarrowKit.dust(to_global(Vector3(0.0, 2.2, 0.0)), Vector3(1.0, 0.05, 0.15), 12)
 	_breath()
 	var swing := create_tween().set_parallel()
@@ -225,7 +239,7 @@ func _physics_process(delta: float) -> void:
 	_murmur_in -= delta
 	if _murmur_in <= 0.0:
 		_murmur_in = randf_range(8.0, 15.0)
-		var behind := BarrowKit.sound(self, SIGNS[sign_name][3], to_global(Vector3(0.0, 1.0, -2.0)), -9.0, SIGNS[sign_name][4] * randf_range(0.95, 1.05))
+		var behind := BarrowKit.sound(self, SIGNS[sign_name][3], to_global(Vector3(0.0, 1.0, -2.0)), -13.0, SIGNS[sign_name][4] * randf_range(0.95, 1.05))
 		behind.attenuation_filter_cutoff_hz = 700.0
 		behind.attenuation_filter_db = -30.0
 

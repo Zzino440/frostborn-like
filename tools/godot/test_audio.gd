@@ -6,7 +6,7 @@ extends SceneTree
 ## Esce con 0 se tutto passa (riga finale `AUDIO ok`), 1 altrimenti.
 
 const SOUNDS := "res://assets/third_party/freesound/"
-const FOLDERS := ["draugr", "bear", "raider", "king", "barrow", "galdr", "fight", "progress", "footsteps", "hearth", "ambience", "building", "blows", "home", "story", "bow"]
+const FOLDERS := ["draugr", "bear", "raider", "king", "barrow", "galdr", "fight", "progress", "footsteps", "hearth", "ambience", "building", "blows", "home", "story", "bow", "omen"]
 const MUSIC := ["barrow/music_barrow_a_v01", "king/music_king_a_v01_calm", "king/music_king_a_v01_rage", "title/music_title_a_v01"]
 ## Suonati così come sono da un AudioStreamPlayer: devono avere `loop` nell'import. I letti d'ambiente no, lo mette AmbiencePlayer.
 const LOOPS := ["fight/heartbeat", "hearth/hearth_fire_loop", "home/cauldron_boil_loop"]
@@ -27,6 +27,7 @@ func _run() -> void:
 	_check_enemies()
 	_check_steps()
 	_check_lands()
+	_check_barrows()
 	await _check_king_music()
 	await _check_event_sounds()
 	print("AUDIO ok" if _fails == 0 else "AUDIO %d errori" % _fails)
@@ -114,6 +115,22 @@ func _check_lands() -> void:
 		_expect(node.gusts.size() > 1 and not node.gusts.has(null), "%s: raffiche mancanti" % land)
 		_expect(node.birds.size() > 2 and not node.birds.has(null), "%s: versi mancanti" % land)
 		node.free()
+
+
+## Ogni tumulo e ogni cripta hanno i loro suoni, vicini e lontani. Là sotto nessun lupo ulula: non si capiva da dove venisse.
+func _check_barrows() -> void:
+	var howls := (load("res://game/world/enemies/sounds/wolf_howl.tres") as AudioStreamRandomizer)
+	for folder: String in ["res://data/barrows/", "res://data/crypts/"]:
+		for file in ResourceLoader.list_directory(folder):
+			var data := load(folder + file) as BarrowData if file.ends_with(".tres") else null
+			if data == null:
+				continue
+			_expect(data.near.size() > 2 and not data.near.has(null), "%s: pochi suoni vicini" % file)
+			_expect(data.far.size() > 1 and not data.far.has(null), "%s: pochi suoni lontani" % file)
+	for file in ResourceLoader.list_directory("res://data/enemies"):
+		var king := load("res://data/enemies/" + file) as EnemyData if file.begins_with("enemy_king_") else null
+		if king:
+			_expect(king.moves.all(func(move: EnemyMoveData) -> bool: return move.sound != howls), "%s ulula" % file)
 
 
 func _check_king_music() -> void:

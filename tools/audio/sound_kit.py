@@ -12,6 +12,8 @@ import os
 import re
 import subprocess
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from html import unescape
 from pathlib import Path
@@ -30,6 +32,17 @@ _log: list[tuple[str, str, list[str]]] = []
 
 # --- sorgenti ---------------------------------------------------------------------------------------------------------
 
+def web(url: str) -> bytes:
+    """Freesound rifiuta (403 o 429) chi chiede troppo in fretta: si aspetta e si riprova."""
+    for wait in (15, 30, 0):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180).read()
+        except urllib.error.HTTPError as error:
+            if error.code not in (403, 429) or not wait:
+                raise
+            time.sleep(wait)
+
+
 def fetch(sid: str) -> Path:
     """La registrazione `sid`: dal disco, o da Freesound se manca (solo CC0)."""
     folder = SRC / sid
@@ -37,14 +50,14 @@ def fetch(sid: str) -> Path:
     if sound.exists() and info.exists():
         return sound
     folder.mkdir(parents=True, exist_ok=True)
-    page = urllib.request.urlopen(urllib.request.Request(f"https://freesound.org/s/{sid}/", headers=UA), timeout=60).read().decode()
+    page = web(f"https://freesound.org/s/{sid}/").decode()
     licence = re.search(r'title="Go to the full license text" href="([^"]+)"', page)[1]
     if "publicdomain/zero" not in licence:
         raise SystemExit(f"{sid}: licenza {licence}, non CC0")
     info.write_text(json.dumps({"title": unescape(re.search(r'data-title="([^"]*)"', page)[1]),
                                 "user": re.search(r'href="/people/([^/"]+)/sounds/' + sid, page)[1]}, ensure_ascii=False))
     url = re.search(r'data-ogg="([^"]+)"', page)[1].replace("-lq.ogg", "-hq.ogg")
-    sound.write_bytes(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180).read())
+    sound.write_bytes(web(url))
     return sound
 
 

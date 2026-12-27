@@ -1,0 +1,63 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://cmaqqoodsvr7q"
+path="res://.godot/imported/crypt_mouth_dead_forest_model_v01.glb-61b835e8b2b2048c1a3b533e20c3a362.scn"
+
+[deps]
+
+source_file="res://assets/environment/crypt/dead_forest/crypt_mouth_dead_forest_model_v01.glb"
+dest_files=["res://.godot/imported/crypt_mouth_dead_forest_model_v01.glb-61b835e8b2b2048c1a3b533e20c3a362.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=false
+meshes/create_shadow_meshes=true
+meshes/light_baking=0
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=false
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"crypt_props": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/crypt/dead_forest/crypt_mouth_dead_forest_props.tres",
+"use_external/path": "res://assets/environment/crypt/dead_forest/crypt_mouth_dead_forest_props.tres"
+},
+"crypt_stone": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/crypt/dead_forest/crypt_mouth_dead_forest_stone.tres",
+"use_external/path": "res://assets/environment/crypt/dead_forest/crypt_mouth_dead_forest_stone.tres"
+},
+"crypt_wood": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/buildings/wall/build_wood_log.tres",
+"use_external/path": "res://assets/environment/buildings/wall/build_wood_log.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

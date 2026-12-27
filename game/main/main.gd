@@ -251,25 +251,26 @@ func _show_world_map(resumed: bool) -> void:
 	_world_map.current = place
 	_world_map.power = _player.power()
 	_world_map.resumed = resumed
-	var edge := map.get_node_or_null(^"MapEdge") as MapEdge   # sotto terra non c'è
+	var veil := map.veil()
 	_world_map.back_requested.connect(func() -> void:
-		if edge:
-			await edge.veil.cover()
+		if veil:
+			await veil.cover()
 		_on_world_map_back(), CONNECT_ONE_SHOT)
 	_world_map.place_entered.connect(func(where: PlaceData) -> void:
+		await _world_map.step_in(where)
 		await $LoadingScreen.raise(where)
 		_on_place_entered(where), CONNECT_ONE_SHOT)           # un secondo «Entra» mentre si carica non conta
 	$World.add_child(_world_map)
-	if edge:
-		edge.veil.pass_over()
+	if veil:
+		veil.pass_over()
 
 
 ## «Torna»: di nuovo nella mappa lasciata, un passo dentro dal bordo, e la nebbia si ritira.
 func _on_world_map_back() -> void:
 	_close_world_map()
 	map.enter_from_edge(_player)
-	if map.has_node(^"MapEdge"):
-		map.get_node(^"MapEdge").veil.draw_back()
+	if map.veil():
+		map.veil().draw_back()
 	if not map.persistent:
 		_player.shield()
 	_set_playing(true)
@@ -288,8 +289,21 @@ func _on_place_entered(where: PlaceData) -> void:
 	_set_playing(true)
 	$Camera.snap()
 	GameEvents.place_entered.emit(where)
-	$LoadingScreen.cover(map, _player)
 	SaveGame.save_soon()
+	await $LoadingScreen.cover(map, _player)
+	if map is Barrow:
+		_walk_in(map)
+
+
+## In un tumulo si entra camminando dalla luce di fuori: i comandi arrivano quando si ferma, in cima alla scala.
+func _walk_in(barrow: Barrow) -> void:
+	_player.frozen = true
+	_player.shield(INF)
+	barrow.walk_in()
+	$Camera.snap()
+	await _player.led()
+	_player.frozen = false
+	_player.shield()
 
 
 func _close_world_map() -> void:
