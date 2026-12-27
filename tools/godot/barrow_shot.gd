@@ -136,7 +136,9 @@ func _run() -> void:
 				OS.delay_msec(5)
 				await process_frame
 			await _draw()
-		if asked.has("sign"):
+		if asked.has("sign"):              # la polvere che cade va avanti solo se si disegna
+			await process_frame            # dopo che _draw ha rispento il 3D
+			root.disable_3d = false
 			map._omen._still = 1.0
 			print("SEGNO %s: dal fotogramma %d" % [called, Engine.get_frames_drawn()])
 			map._omen.give(player)
@@ -146,6 +148,7 @@ func _run() -> void:
 					await process_frame
 					gone += 1
 				root.get_texture().get_image().save_png("%s/%s_%s_segno_%03d.png" % [asked.out, asked.place, called, gone])
+			root.disable_3d = asked.has("fast")
 			continue
 		if asked.has("torch"):
 			if not asked.has("stay"):

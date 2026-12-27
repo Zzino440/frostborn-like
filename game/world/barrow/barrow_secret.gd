@@ -40,12 +40,12 @@ func smash() -> void:
 	_use.active = false
 	var out := global_basis.z
 	for i in HITS:
-		BarrowKit.sound(self, BarrowKit.STONE_HIT, global_position + Vector3.UP, -2.0 + 2.0 * i, 1.0 - 0.1 * i)
+		BarrowKit.works(self, BarrowKit.STONE_HIT, global_position + Vector3.UP, 2.0 * i, 1.0 - 0.1 * i)
 		BarrowKit.dust(global_position + out * 0.2 + Vector3.UP * 1.0, Vector3(0.6, 0.6, 0.1), 10)
 		var shake := create_tween()
 		shake.tween_property(_wall, ^"position", Vector3(randf_range(-0.05, 0.05), 0.0, -0.08 * (i + 1)), 0.07)
 		await get_tree().create_timer(0.42, false).timeout
-	BarrowKit.sound(self, BarrowKit.SLAB, global_position, 0.0, 1.15)
+	BarrowKit.works(self, BarrowKit.SLAB, global_position, 1.0, 1.15)
 	BarrowKit.dust(global_position + Vector3.UP * 0.3, Vector3(0.9, 0.3, 0.5), 26)
 	var fall := create_tween()
 	fall.tween_property(_wall, ^"position:y", -2.4, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

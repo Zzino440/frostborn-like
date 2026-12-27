@@ -1,7 +1,8 @@
 """Il re che si avvicina: i suoi segni, sentiti da lontano attraverso la pietra (docs/dungeon.md → «Il re che si avvicina»).
 
 Uso: python tools/audio/build_omen_sounds.py [smith|hunter|frost|nameless]
-Uscita: assets/third_party/freesound/omen/ e i randomizer game/world/barrow/sounds/omen_*.tres. Solo ritagli CC0 già nel progetto.
+Uscita: assets/third_party/freesound/omen/ e i randomizer game/world/barrow/sounds/omen_*.tres. Ritagli CC0 già nel progetto e, per il
+Cacciatore, registrazioni CC0 di Freesound (scaricate da sole in AUDIO_SRC).
 Mono: partono dal punto dove sta il re, e l'ovatta dei muri la mette il gioco con la distanza (BarrowOmen). Qui c'è solo la coda della sala.
 """
 import sys
@@ -38,18 +39,19 @@ def smith():
 
 
 def hunter():
-    """La caccia: due lupi che si rispondono, il corno, la folata che arriva dopo."""
-    for k, (a, b) in enumerate([("01", "03"), ("02", "01")], 1):
-        x = place([(L(own(F + f"wolf/wolf_howl_{a}.ogg", st=-2)), 0.0, 0.0), (L(own(F + f"wolf/wolf_howl_{b}.ogg", st=-4)), 1.3, -7.0)], 6.2, end=0.6)
-        out("omen_howl", k, far(x), -18, "due lupi che si rispondono, in fondo al tumulo", tail=40, end=0.4)
-        out("omen_horn", k, far(L(own(f"../art/sounds/war_horn_0{k}.ogg", st=-2))), -18, "il corno del re, in fondo al tumulo", tail=40, end=0.4)
-        gust = own(F + f"ambience/amb_gust_gorge_0{k}.ogg", af="highpass=f=90")
-        loud = np.convolve(np.abs(gust), np.ones(SR), "same")
-        a0 = max(0, int(np.argmax(loud)) - int(1.6 * SR))
-        out("omen_gust", k, fade(gust[a0:a0 + int(4.6 * SR)], 1.1, 2.2), -20, "la folata che passa per le stanze", tail=0, end=0.1)
-    banks("omen_howl", 2)
-    banks("omen_horn", 2, 1.02)
-    banks("omen_gust", 2)
+    """La muta dietro ai muri: sei falcate di qualcosa di grosso, una ogni mezzo secondo (BarrowOmen.STRIDE), e la terra che viene giù
+    dalla parete dove passa. Poi annusa. Prima erano lupi, corno e una folata: si sentivano a caso, e non si capiva da dove (2026-12-27)."""
+    runs = ((0.95, 1.41, 1.83, 2.27, 2.69, 3.14), (9.70, 10.21, 10.66, 11.12, 11.60, 12.11), (3.57, 4.01, 4.42, 12.55, 13.02, 13.46))
+    for k, starts in enumerate(runs, 1):
+        paws = [(fade(rec(801015, t - 0.012, 0.36, -3, af="lowpass=f=2200,lowpass=f=3200"), 0.003, 0.12), 0.5 * i, (-7, -2, 0, 0, -2, -6)[i]) for i, t in enumerate(starts)]
+        earth = curve(fade(rec(668606, 1.5 + 0.2 * k, 2.6, -1, af="highpass=f=250,lowpass=f=6000"), 0.3, 1.0), [(0, -8), (1.2, 0), (2.4, -8)])
+        x = place([(L(warm(place(paws, 3.2, 0.3), 0.5)), 0.0, 0.0), (L(earth), 0.35, -11.0)], 3.4, end=0.5)
+        out("omen_run", k, room(x, "cripta", -8.0), -18, "qualcosa di grosso corre dietro al muro: sei falcate, 0,5 s l'una, e la terra che cade", lead=None, tail=40, end=0.4)
+    for k, (start, long) in enumerate([(4.10, 1.85), (22.05, 2.1)], 1):
+        x = fade(rec(261464, start, long, -4, af="highpass=f=110,lowpass=f=3000"), 0.05, 0.35)
+        out("omen_sniff", k, room(L(warm(x, 0.2)), "cripta", -11.0), -21, "annusa da dietro la porta", tail=40, end=0.3)
+    banks("omen_run", 3, 1.0)
+    banks("omen_sniff", 2, 1.05)
 
 
 def frost():

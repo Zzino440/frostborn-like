@@ -28,6 +28,7 @@ const SIGNS: Array[Texture2D] = [
 ]
 const MIST := preload("res://assets/environment/barrow/barrow_mist_v01.png")
 
+const WORKS := -9.0                    ## dB in meno a tutto quello che si muove da solo: porte, anelli, leve, grate (`works`)
 const RING := preload("res://game/world/barrow/sounds/ring_turn.tres")          ## pietra che gira, incastro a 0,9 s
 const RING_DOOR := preload("res://assets/third_party/freesound/barrow/ring_door_open.ogg")                     ## macina 4 s, si ferma a 4,05
 const GATE_OPEN := preload("res://assets/third_party/freesound/barrow/grate_open.ogg")                         ## ferma a 1,5 s
@@ -201,6 +202,11 @@ static func sound(parent: Node3D, stream: AudioStream, at: Vector3, volume_db :=
 	p.global_position = at
 	p.play()
 	return p
+
+
+## Porte, anelli, leve, grate, muri che rientrano: si aprono a decine per discesa, e stanno sotto ai colpi e alle voci (WORKS dB in meno).
+static func works(parent: Node3D, stream: AudioStream, at: Vector3, volume_db := 0.0, pitch := 1.0) -> AudioStreamPlayer3D:
+	return sound(parent, stream, at, volume_db + WORKS, pitch)
 
 
 ## Un colpo che si sente sotto i piedi.

@@ -17,6 +17,14 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="15"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="16"]
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="17"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/water_01.ogg" id="snd_water_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/water_02.ogg" id="snd_water_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_01.ogg" id="snd_near_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_02.ogg" id="snd_near_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_06.ogg" id="snd_near_06"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_01.ogg" id="snd_far_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/water_far_01.ogg" id="snd_water_far_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/water_far_02.ogg" id="snd_water_far_02"]
 
 [resource]
 script = ExtResource("1")
@@ -95,3 +103,5 @@ ExtResource("16"): 2,
 ExtResource("17"): 3,
 ExtResource("15"): 1
 })
+near = Array[AudioStream]([ExtResource("snd_water_01"), ExtResource("snd_water_02"), ExtResource("snd_near_01"), ExtResource("snd_near_02"), ExtResource("snd_near_06")])
+far = Array[AudioStream]([ExtResource("snd_far_01"), ExtResource("snd_water_far_01"), ExtResource("snd_water_far_02")])

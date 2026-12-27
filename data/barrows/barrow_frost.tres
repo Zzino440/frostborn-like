@@ -19,6 +19,14 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="17"]
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="18"]
 [ext_resource type="Resource" path="res://data/items/build/build_trophy_frost.tres" id="trophy"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/frost_01.ogg" id="snd_frost_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/frost_02.ogg" id="snd_frost_02"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/frost_03.ogg" id="snd_frost_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_03.ogg" id="snd_near_03"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_near_06.ogg" id="snd_near_06"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_01.ogg" id="snd_far_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/frost_far_01.ogg" id="snd_frost_far_01"]
+[ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/frost_far_02.ogg" id="snd_frost_far_02"]
 
 [resource]
 script = ExtResource("1")
@@ -100,3 +108,5 @@ ExtResource("16"): 2,
 ExtResource("18"): 1
 })
 trophy = ExtResource("trophy")
+near = Array[AudioStream]([ExtResource("snd_frost_01"), ExtResource("snd_frost_02"), ExtResource("snd_frost_03"), ExtResource("snd_near_03"), ExtResource("snd_near_06")])
+far = Array[AudioStream]([ExtResource("snd_far_01"), ExtResource("snd_frost_far_01"), ExtResource("snd_frost_far_02")])

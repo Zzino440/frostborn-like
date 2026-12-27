@@ -12,6 +12,9 @@ const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const GATE_ICON := preload("res://assets/third_party/game_icons/dungeon_gate.svg")
 const BANDAGE := preload("res://data/items/consumables/con_bandage_base.tres")
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
+const Keeper := preload("res://game/systems/audio/sound_keeper.gd")
+const OUTSIDE := preload("res://assets/third_party/freesound/barrow/outside_air.ogg")
+const AIR_FROM := Vector2(2.0, 9.0)    ## metri da una porta sul giorno: fin qui l'aria di fuori è piena, di là non arriva
 const WAY_IN := Vector3(0.0, 0.1, 2.0) ## da dove comincia a camminare chi entra, rispetto all'arrivo: fra le pietre della porta
 const WAY_OUT := 1.6                   ## fin dove cammina chi esce, oltre il punto da cui si esce: nella luce
 const PACE := 1.9                      ## m/s di chi entra ed esce
@@ -60,6 +63,7 @@ var _sides := 0
 var _told := {}                        ## scene già viste nelle stanze di questa discesa (BarrowTale)
 var _down := Vector3.INF               ## tumulo senza fondo: la scala per il piano sotto
 var _veil: FogVeil                     ## la luce di fuori, che copre il passaggio alla mappa del mondo
+var _air := AudioStreamPlayer.new()    ## l'aria di fuori, dalle porte da cui si vede il giorno
 
 
 func _ready() -> void:
@@ -73,6 +77,9 @@ func _ready() -> void:
 	add_child(_rift)
 	_omen.setup(self, _light)
 	add_child(_omen)
+	_air.stream = OUTSIDE
+	_air.bus = &"Ambience"
+	add_child(_air)
 	exit_reached.connect(Settings.set_underground.bind(false))       # la mappa del mondo si apre sopra: il tumulo resta caricato
 	_assemble()
 	_show_rooms()
@@ -231,6 +238,7 @@ func _assemble() -> void:
 	BarrowKit.dress(depths.look() if depths else data)
 	$Ambience.amb_color = BarrowKit.look.ambient.lerp(Color(0.5, 0.55, 0.62), 0.4)
 	$Ambience.apply($Ambience.preset)
+	($AmbientSound as AmbiencePlayer).dress(BarrowKit.look.near, BarrowKit.look.far)
 	_told = {}
 	var at := Vector3.ZERO
 	var scenes := _pick_rooms()
@@ -779,6 +787,21 @@ func _process(delta: float) -> void:
 		return
 	_relight = 0.12
 	_show_rooms()                      # quella dietro si spegne allontanandosi, si riaccende tornando
+	_breathe()
+
+
+## L'aria di fuori si sente solo vicino a una porta da cui si vede il giorno: così si capisce da dove viene.
+func _breathe() -> void:
+	var far := INF
+	for door in _exits:
+		if door == _exits[0] or rooms[-1].day and rooms[-1].day.visible:
+			far = minf(far, BarrowTrap.flat(_player.global_position, door))
+	if far > AIR_FROM.y:
+		_air.stop()
+		return
+	Keeper.slide(-34.0 * smoothstep(AIR_FROM.x, AIR_FROM.y, far), _air)
+	if not _air.playing:
+		_air.play(randf() * OUTSIDE.get_length())
 
 
 ## Chi finisce oltre i muri (spinto, o girando attorno a un ostacolo) non si può raggiungere, e la porta resterebbe sbarrata per

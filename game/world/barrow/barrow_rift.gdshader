@@ -49,7 +49,9 @@ float lit_dots(vec2 at) {
 	float d = dot(off, off) / (lights.y * lights.y);
 	float breath = sin(TIME * (0.35 + 0.4 * draw.x) + draw.y * 40.0);
 	breath = mix(0.75 + 0.25 * breath, smoothstep(0.1, 0.25, breath) * step(0.02, fract(TIME * (0.21 + 0.1 * draw.y) + draw.x)), lights.w);     // gli occhi si aprono, guardano, sbattono
-	return step(draw.z, lights_color.a) * breath * (0.4 + 0.6 * draw.y) * (exp(-d * 6.0) + 0.13 * exp(-d * 0.35) * (1.0 - lights.w));
+	float all = lights.w * clamp((1.0 - stir) * 3.0, 0.0, 1.0);                     // passa la muta: quelli chiusi si aprono, e ce n'è di più
+	breath = mix(breath, 1.0, all);
+	return step(draw.z, lights_color.a * (1.0 + 1.2 * all)) * breath * (0.4 + 0.6 * draw.y) * (exp(-d * 6.0) + 0.13 * exp(-d * 0.35) * (1.0 - lights.w));
 }
 
 void fragment() {

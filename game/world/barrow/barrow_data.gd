@@ -52,6 +52,9 @@ enum Vein { MELT, ICE, ROOT, STEPS }           ## metallo fuso, ghiaccio, radici
 @export var lights_color := Color(1, 0.7, 0.4, 0.0)   ## lumini nel buio (alfa = quanti)
 @export var lights := Vector4(2.4, 0.1, 0.0, 0.0)     ## a che profondità, raggio, m/s verso nord, 1 = a coppie: occhi
 @export var giants: Array[StringName] = [&"pillar_stack_0", &"pillar_stack_1"]      ## pezzi del kit grandi quattro volte, in piedi sul fondo
+@export_group("Suoni")
+@export var near: Array[AudioStream] = []             ## quello che si sente vicino ogni tanto: radici, metallo che si raffredda, gocce (vuoto = i soliti)
+@export var far: Array[AudioStream] = []              ## e da lontano, oltre i muri
 @export_group("Chi ci abita")
 @export var sleepers: Array[PackedScene] = []  ## nelle nicchie
 @export var guards: Array[PackedScene] = []

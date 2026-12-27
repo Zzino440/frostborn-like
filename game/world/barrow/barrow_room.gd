@@ -700,7 +700,7 @@ func _raise(node: Node3D, where: Vector3, turn: float) -> void:
 	node.position = where + Vector3.DOWN * 1.8
 	node.rotation_degrees.y = turn
 	BarrowKit.dust(to_global(where) + Vector3.UP * 0.1, Vector3(0.6, 0.05, 0.5), 20)
-	BarrowKit.sound(self, BarrowKit.SLIDE, to_global(where), -2.0, 0.92)
+	BarrowKit.works(self, BarrowKit.SLIDE, to_global(where), 1.0, 0.92)
 	create_tween().tween_property(node, ^"position:y", 0.0, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 

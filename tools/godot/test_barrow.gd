@@ -431,6 +431,13 @@ func _omens(world: Node3D) -> void:
 		var last: int = map.rooms.size() - 2
 		var share: Array = map.rooms.map(func(room) -> float: return room.grown(1.0))
 		_check(range(last).all(func(i: int) -> bool: return share[i] < share[i + 1]) and is_equal_approx(share[-1], 1.0), "%s: di stanza in stanza c'è più roba sua" % place)
+		if place == "hunter":              # chi si ferma ad annusare dietro la porta copre la luce che passa sotto
+			var door = map.doors[0]
+			door.loom(1.5)
+			await _seconds(1.0)
+			var dark: float = door.gleaming().get_instance_shader_parameter(&"intensity")
+			await _seconds(2.5)
+			_check(dark < 0.2 * door.gleam and is_equal_approx(door.gleaming().get_instance_shader_parameter(&"intensity"), door.gleam), "  un'ombra davanti alla luce sotto la porta, poi se ne va")
 		for door in map.doors.slice(0, last):
 			if door:
 				door.open(true)
