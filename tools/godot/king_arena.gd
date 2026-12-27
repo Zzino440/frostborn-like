@@ -3,6 +3,7 @@ extends "res://tools/godot/play_bot.gd"
 ## urlo e provviste scelti: per tarare i re senza giocare tutto l'atto (docs/balance.md → «I re misurati»). Uno scontro per lancio:
 ##   timeout 100 godot --headless --fixed-fps 30 --path . --script tools/godot/king_arena.gd -- --king=frost --gear=runekeeper --level=21
 ##       --weapon=sword_runekeeper [--skill=0.6] [--seed=1] [--food=4] [--whole] [--moves=0: senza Giro e Balzo]
+##       [--cures=bandage_base:6,stew_hunter:3,potion_frost:2]   (proprio queste, al posto di `food` unguenti, bende e carni)
 ##       [--life=1.2] [--hurt=1.1] [--hp=0.85]   (prova: vita e danni del re moltiplicati; vita con cui ci si arriva)
 ## Riga finale: `RE frost gear … VINTO|PERSO in … s, vita …, al re resta …%`.
 ## Il re è quello vero nella sua sala. Le stanze prima si saltano e si entra a vita piena; con `--whole` si fa tutto il tumulo e al
@@ -16,6 +17,7 @@ var _gear := "runekeeper"
 var _weapon := ""
 var _level := 21
 var _food := 4
+var _carried := {}                       ## nome (con_…) → quante, al posto di `_food`
 var _whole := false
 var _life := 1.0
 var _hurt := 1.0
@@ -32,6 +34,9 @@ func _run() -> void:
 			"--weapon": _weapon = value
 			"--level": _level = value.to_int()
 			"--food": _food = value.to_int()
+			"--cures":
+				for pair in value.split(",", false):
+					_carried["con_" + pair.get_slice(":", 0)] = pair.get_slice(":", 1).to_int()
 			"--whole": _whole = true
 			"--moves": _moves = value != "0"
 			"--life": _life = value.to_float()
@@ -100,8 +105,8 @@ func _run() -> void:
 		await _king(map)
 	var won: bool = _progress.has_beaten(StringName("enemy_king_" + _king_name))
 	var seconds: float = (_clock - from) if won or ends[1] == 0.0 else ends[1]
-	print("RE %s %s liv %d forza %d abilità %.2f seme %d: %s in %.0f s, colpi %d (%d), pasti %d, vita %d/%d, al re resta %d%%, mosse %d%% del danno %s" % [_king_name, _gear, _level, power,
-			_skill, _rng.seed, "VINTO" if won else ("PERSO" if _player.dead or ends[1] > 0.0 else "FUGA"), seconds, _count.hits, _count.damage, _count.get("meals", 0),
+	print("RE %s %s liv %d forza %d abilità %.2f seme %d: %s in %.0f s, colpi %d (%d), schivate %d, pasti %d, vita %d/%d, al re resta %d%%, mosse %d%% del danno %s" % [_king_name, _gear, _level, power,
+			_skill, _rng.seed, "VINTO" if won else ("PERSO" if _player.dead or ends[1] > 0.0 else "FUGA"), seconds, _count.hits, _count.damage, _count.get("dodges", 0), _count.get("meals", 0),
 			_player.health.health, _player.health.max_health, 0 if won else roundi(ends[0] * 100.0), roundi(by.mosse / maxf(by.arma + by.mosse + by.altro, 1.0) * 100.0), _at_door])
 	quit(0)
 
@@ -131,8 +136,10 @@ func _dress() -> void:
 	var weapon: Resource = load("res://data/items/weapons/weapon_%s.tres" % _weapon)
 	_player.inventory.add_item(weapon)
 	_player.hold_item(weapon)
-	for name in ["con_salve_base", "con_bandage_base", "con_meat_roast"]:
-		_player.inventory.add_item(load("res://data/items/consumables/%s.tres" % name), _food)
+	if _carried.is_empty():
+		_carried = {con_salve_base = _food, con_bandage_base = _food, con_meat_roast = _food}
+	for name: String in _carried:
+		_player.inventory.add_item(load("res://data/items/consumables/%s.tres" % name), _carried[name])
 	_player.health.damaged.connect(func(amount: float, _from: Vector3) -> void:
 		_count.hits += 1
 		_count.damage += amount)

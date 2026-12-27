@@ -67,10 +67,11 @@ func _run() -> void:
 	_check(_bubble._done.has(&"move") and _bubble._done.has(&"craft") and not _bubble._done.has(&"bag"), "dopo il riavvio non ripete quello che si sa")
 
 	_bubble._restore({})
-	_check(_bubble._done.size() == 7 and [&"flash", &"leap", &"spin", &"shout"].all(func(id: StringName) -> bool: return not _bubble._done.has(id)),
+	_check(_bubble._done.size() == 7 and [&"vigor", &"flash", &"leap", &"spin", &"shout"].all(func(id: StringName) -> bool: return not _bubble._done.has(id)),
 			"chi giocava già vede solo la schivata, le mosse e le parole dell'urlo")
 
 	await _moves()
+	await _vigor()
 
 	progress.learn(&"galdr_stoneskin")
 	await create_timer(0.6).timeout
@@ -107,6 +108,22 @@ func _moves() -> void:
 	_check(_bubble._done.has(&"spin") and _bubble._now == &"", "fatto anche quello (%s)" % _bubble._now)
 	for wolf in wolves:
 		wolf.free()
+
+
+## Rimasto senza vigore: una riga accanto alla Schivata, finché non ne torna un po', e poi mai più.
+func _vigor() -> void:
+	_player._vigor = 0.0
+	await create_timer(0.6).timeout
+	var dodge: Control = _main.get_node("Hud/%DodgeButton")
+	_check(_bubble._now == &"vigor" and _bubble.get_global_rect().end.y <= dodge.global_position.y, "finito il vigore si dice come torna (%s)" % _bubble._now)
+	_player._vigor = 1.5
+	await create_timer(0.6).timeout
+	_check(_bubble._now == &"vigor", "tornata una tacca resta ancora, il tempo di leggere")
+	_player._vigor = 2.5
+	await create_timer(0.6).timeout
+	_player._vigor = 0.0
+	await create_timer(0.6).timeout
+	_check(_bubble._done.has(&"vigor") and _bubble._now == &"", "una volta sola (%s)" % _bubble._now)
 
 
 func _wolf(offset: Vector3) -> Node3D:

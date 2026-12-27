@@ -65,7 +65,7 @@ Sempre salvati: personaggio (aspetto, equipaggiamento, inventario, statistiche) 
 | Assalto alla casa | [gameplay.md](gameplay.md) → «Assalto» | `game/systems/raid/` | sette livelli fatti, da tarare |
 | Gente al focolare e scambi | [folk.md](folk.md) | `game/systems/folk/`, `game/world/folk/` | cinque persone fatte |
 | La casa che lavora (orto, taglialegna) | [gameplay.md](gameplay.md) | `game/systems/homestead/`, `game/world/homestead/`, `game/ui/homestead/` | tappa 1 fatta: regole, quattro pezzi, Bersi e schermate; prove headless passate, da provare con F5 |
-| Combattimento: catena di colpi, Giro e Balzo, schivata, urli | [combat.md](combat.md) | `game/systems/combat/`, `data/moves/`, `data/actions/` | fatto, da provare con F5 e sul telefono |
+| Combattimento: catena di colpi, Giro e Balzo, schivata col vigore, urli | [combat.md](combat.md) | `game/systems/combat/`, `data/moves/`, `data/actions/` | fatto, da provare con F5 e sul telefono |
 | Schermata iniziale | [ui.md](ui.md) | `game/main/title/` | scena principale, titolo provvisorio |
 | Asset (concept, modelli, texture) | `art/README.md`, `art/style-guide.md`, `art/catalog.md` | `assets/` | pipeline attiva |
 

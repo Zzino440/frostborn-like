@@ -93,6 +93,27 @@ Traguardi dal 2026-12-21 (progressione delle stazioni): conceria e piccone di fe
 
 Traguardi (lavoro attivo, `balance_report.gd` → `BALANCE ok`): attrezzi di pietra 2 min, stanza 2×2 e baule 5,9 min, banco e fucina 5,8 min (la fucina dopo la prima Pietraia), piccone di ferro 8,4 min (+ fucina), telaio e 2 bende 9,8 min (fascia 8–15), set di ferro 18,1 min (2026-12-19; costi attivi tutti entro ±10% di prima). Nel conto la seconda strada del lingotto (rottami) non sostituisce la prima: stesso costo, 85 s. (Il 2026-12-18 provati costi ×3–5 e +30%: troppo, tornati a questi.)
 
+## Cure (2026-12-27)
+
+Richieste dell'utente: «da una cura all'altra» dev'esserci un vero salto; sistemare quelle che ci sono «senza aggiungerne troppe», le prime meno efficaci, le bende nettamente meglio. Una sola cura nuova, l'ultima. Numeri di Claude, da provare con F5.
+
+| Cura | Vita (secondi) | Prima | Prezzo | Da quando |
+|---|---|---|---|---|
+| Carne cruda | 15 (3) | 25 | — | primo lupo |
+| Unguento | 12 (2) | 15 | 12 s | subito |
+| Carne arrosto · brodo d'ossa | 25 (4) | 35 · 30 | 5 s e 1 carne · 65 s | focolare · paiolo |
+| Carne affumicata · zuppa di porcini | 30 (4 · 5) | 40 · 40 | 34 s e 2 carni · 17 s | paiolo |
+| Stufato del cacciatore | 45 (6) | 60 | 5 s e 2 carni | paiolo |
+| **Bende** | **65 (5)** | 50 | 21 s | telaio (livello 12); prima si trovano |
+| **Pozione di gelo** (nuova, epica) | **100, subito** | — | 89 s: 1 idromele + 1 cristallo di gelo | livello 18, terre rosse |
+
+- **Conta quale si porta, non quante**: nello scontro una cura ogni 6 s (`Player.CURE_EVERY`, [combat.md](combat.md) → «Mangiare e curarsi»). In 6 s un unguento rende 12, una benda 65: con le bende uno scontro lungo si regge, con gli unguenti no. L'unguento resta la rete di sicurezza dopo lo scontro.
+- **I piatti curano meno delle bende e danno un effetto**: si mangiano prima, non durante.
+- **Regola per una cura nuova**: rende almeno una volta e mezza quella del gradino prima, o fa un'altra cosa; mai una via di mezzo in più.
+- Prove: `test_battle_runes.gd` (attesa fra due cure, pozione subito), `test_cooking.gd`.
+
+**Coi re** (`king_arena.gd --cures=…`, sei semi, abilità 0,6, numeri dei re ancora vecchi): Vemund, outfit cacciatore e lancia d'osso, livello 7, 4 unguenti, 4 bende e 3 arrosti: **6 su 6**, con 95–137 di vita rimasta. Ketill, livello 14, 6 bende, 3 stufati e 4 unguenti: 3 su 6 con cacciatore e lancia d'osso (un grado sotto), 6 su 6 col grado giusto. Cioè i re reggono le cure nuove e possono diventare più duri.
+
 ## Quattro gradi di equipaggiamento (2026-12-22)
 
 La spina dorsale della progressione (`docs/progression.md`): ogni anello di terre dà i materiali del grado che serve per l'anello dopo. **Dal secondo grado il pezzo vecchio è un ingrediente**: un pezzo non si butta mai, diventa quello nuovo. Se è addosso o in mano lo si migliora lì (`Crafting.craft_for`), senza passare dallo zaino.
@@ -197,7 +218,7 @@ Dal 2 al 25 ogni livello apre qualcosa: ricette, una runa ai livelli dispari, o 
 | 2 | bende, guanti da cacciatore | 15 | zaino del guardiano, accetta rinforzata, arco del corvo, cappello dell'esploratore, elmo del corvo |
 | 3 | lancia d'osso, stivali e berretto da cacciatore | 16 | spada del guardiano, giacca dell'esploratore, corazza del corvo |
 | 4 | fucina, lingotti, braghe da cacciatore | 17 | ascia del guardiano |
-| 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio |
+| 5 | chiodi, casacca da cacciatore | 18 | lingotto d'acciaio, pozione di gelo |
 | 6 | zaino, conceria, cuoio, strisce | 19 | stivali e bracciali del custode, stivali e guanti del lupo e dello jarl |
 | 7 | piccone di ferro | 20 | zaino, lancia e braghe del custode, braghe del lupo e dello jarl |
 | 8 | accetta di ferro, stivali e bracciali del battitore, stivali e guanti del veterano | 21 | elmo del custode, cappuccio del lupo, elmo dello jarl |
@@ -310,6 +331,7 @@ Chi porta il sigillo costa di più: 75%, 125% e 160% a chi preme solo Attacco, c
 - **Partite intere col giocatore automatico** (una prima metà di gioco e due atti avanzati, gli stessi semi prima e dopo): nelle terre arancioni la vita persa passa da 815 a 1.866 e i pasti da 23 a 47, con zero morti e gli stessi progressi; dall'inizio al primo re una morte in 70 minuti. Più cibo e più attenzione, nessun muro.
 - **Il primo re** chiama due lupi, ora più forti: col giocatore automatico (abilità 0,6) 6 vittorie su 8, prima 8 su 8; le due sconfitte col re al 5% di vita.
 - **La vita si riprende solo mangiando o con le cure** (scelta dell'utente del 2026-12-22): coi nemici più forti la scorta conta di più. La rete di sicurezza è l'unguento, due fibre e due bacche, che si fa ovunque: una visita al Bosco di pini ne dà 3–5.
+- **Rotolare di continuo non conviene più** (2026-12-27): la schivata costa vigore. Chi rotolava senza guardare perdeva lo 0–6% di vita a scontro, ora il 30–50% (oltre il 100% contro i capi); le altre mani non cambiano → [combat.md](combat.md) → «Il vigore».
 - **La differenza la fa la mano**: chi schiva perde da un terzo a un quinto di chi non schiva. È quello che si voleva col lampo e col contrattacco ([combat.md](combat.md) → «Quando schivare, e cosa si guadagna»).
 
 ## Quanto pesa un giuramento (2026-12-24)

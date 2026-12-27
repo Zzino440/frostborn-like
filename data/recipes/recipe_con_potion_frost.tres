@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/crafting/recipe_data.gd" id="s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="i"]
+[ext_resource type="Resource" path="res://data/items/consumables/con_potion_frost.tres" id="r"]
+[ext_resource type="Resource" path="res://data/items/consumables/con_mead_berry.tres" id="mead"]
+[ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="frost"]
+
+[resource]
+script = ExtResource("s")
+result = ExtResource("r")
+ingredients = Dictionary[ExtResource("i"), int]({
+ExtResource("mead"): 1,
+ExtResource("frost"): 1
+})
+craft_time = 5.0
+station = &"cauldron"
+level = 18
+category = 5
+order = 24

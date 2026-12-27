@@ -269,7 +269,7 @@ func _physics_process(delta: float) -> void:
 	set_physics_process(not _crossed.is_empty())
 
 
-## Ehwaz: la schivata torna in due terzi del tempo.
+## Ehwaz: la schivata e il vigore tornano in due terzi del tempo.
 func dodge_wait(seconds: float) -> float:
 	return seconds * (2.0 / 3.0 if Progress.has(&"rune_ehwaz") else 1.0)
 

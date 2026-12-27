@@ -32,7 +32,7 @@ const STARTS := {
 	3: {level = 17, hearth = 5, kings = ["enemy_king_hunter", "enemy_king_smith"], minutes = 300.0,
 		gear = ["wear/wear_helmet_explorer", "wear/wear_coat_explorer", "wear/wear_bracers_explorer", "wear/wear_trousers_explorer", "wear/wear_boots_explorer",
 			"weapons/weapon_sword_warden", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
-	4: {level = 23, hearth = 6, kings = ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"], minutes = 480.0,
+	4: {level = 23, hearth = 6, kings = ["enemy_king_hunter", "enemy_king_smith", "enemy_king_frost"], minutes = 480.0, cures = ["con_potion_frost"],
 		gear = ["wear/wear_helmet_runekeeper", "wear/wear_coat_runekeeper", "wear/wear_bracers_runekeeper", "wear/wear_trousers_runekeeper", "wear/wear_boots_runekeeper",
 			"weapons/weapon_sword_runekeeper", "tools/tool_pickaxe_hard", "tools/tool_axe_hard", "bags/bag_backpack_base"]},
 }
@@ -552,7 +552,7 @@ func _start_later(state: Dictionary) -> void:
 			_player.inventory.grow_to(item.bag_size)
 		else:
 			_stash[item] = 1
-	for name: String in ["con_salve_base", "con_bandage_base", "con_meat_roast"]:   # chi è arrivato fin qui ne ha da parte
+	for name: String in ["con_salve_base", "con_bandage_base", "con_meat_roast"] + state.get("cures", []):   # chi è arrivato fin qui ne ha da parte
 		if ResourceLoader.exists("res://data/items/consumables/%s.tres" % name):
 			_stash[load("res://data/items/consumables/%s.tres" % name)] = 8
 		else:
@@ -1158,13 +1158,20 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 		return false
 	var end := _clock + seconds
 	var dodged := {}
+	var backing := false             ## aspetta che la cura torni, lontano dai colpi
 	while is_instance_valid(enemy) and _alive(enemy) and not _player.dead and _clock < end:
 		_player.set_enemy_target(enemy.get_node(^"Health"), true)
-		_player.attacking = true
 		var share: float = _life_ahead() / _player.health.max_health
-		if share < 0.6 and not await _heal() and share < 0.3 and not _holding:   # la cura arriva man mano: si mangia presto. Davanti al suo fuoco non scappa
+		if share < 0.6 and not await _heal(true) and share < 0.3 and not _holding and _best_cure() == null:   # la cura arriva man mano: si mangia presto. Davanti al suo fuoco non scappa
 			_player.attacking = false
 			return await _flee()
+		if share < 0.35 and _player.cure_left() > 0.0 and is_instance_valid(enemy):   # la prossima cura deve ancora tornare: tiene le distanze finché può
+			backing = true
+			_steer(((_player.global_position - enemy.global_position) * Vector3(1, 0, 1)).normalized())
+		elif backing:
+			backing = false
+			_release()
+		_player.attacking = not backing
 		_sing()
 		if _moves:
 			_use_moves(enemy)
@@ -1183,6 +1190,8 @@ func _fight(enemy: Node3D, seconds := 60.0) -> bool:
 					_release()
 		await physics_frame
 	_player.attacking = false
+	if backing:
+		_release()
 	return true
 
 
@@ -1260,9 +1269,24 @@ func _life_ahead() -> float:
 	return _player.health.health + _player.health.mending()
 
 
-func _heal() -> bool:
+## La cura più forte che ha addosso, anche se adesso deve aspettare (null = nessuna).
+func _best_cure() -> Resource:
+	var best: Resource
 	for slot in _player.inventory.slots:
-		if slot.is_empty() or slot.item.heal <= 0.0 or not _player.can_use_now(slot.item):
+		if not slot.is_empty() and slot.item.heal > 0.0 and (best == null or slot.item.heal > best.heal):
+			best = slot.item
+	return best
+
+
+## In uno scontro (`strong`) la cura più forte che non va sprecata, perché la prossima fa aspettare; fuori, la più debole.
+func _heal(strong := false) -> bool:
+	var lost: float = _player.health.limit() - _life_ahead()
+	var slots: Array = _player.inventory.slots.filter(func(slot: Object) -> bool: return not slot.is_empty() and slot.item.heal > 0.0)
+	slots.sort_custom(func(a: Object, b: Object) -> bool: return a.item.heal > b.item.heal if strong else a.item.heal < b.item.heal)
+	if strong:                       # quelle che renderebbero più di quanto manca, in fondo
+		slots = slots.filter(func(slot: Object) -> bool: return slot.item.heal * 0.8 <= lost) + slots.filter(func(slot: Object) -> bool: return slot.item.heal * 0.8 > lost)
+	for slot in slots:
+		if not _player.can_use_now(slot.item):
 			continue
 		_player.attacking = false        # si mangia camminando: smette di colpire e si allontana un attimo
 		_player.gathering = false

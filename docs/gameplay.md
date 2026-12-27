@@ -156,8 +156,8 @@ I versi da fermo hanno già il loro turno in tutta la mappa ([world.md](world.md
 ## Da decidere
 
 - **Frecce e faretra** (utente, 2026-12-25): per partire semplici le frecce sono infinite e la faretra compare addosso insieme all'arco. Da decidere presto: faretra come oggetto equipaggiabile a parte, frecce da trovare in giro o fabbricare → `TODO.md` → «Archi del Cacciatore».
-- Statistiche di sopravvivenza: fame, sete, freddo, stamina? Quali e quanto pesano?
-- Combattimento: schivata, galdr e rune di guerra fatti il 2026-12-22 → `docs/combat.md`; niente stamina, da confermare.
+- Statistiche di sopravvivenza: fame, sete, freddo? Quali e quanto pesano?
+- Combattimento: schivata, galdr e rune di guerra fatti il 2026-12-22 → `docs/combat.md`; stamina solo per la schivata dal 2026-12-27 (`docs/combat.md` → «Il vigore»), da confermare giocando.
 - **Rarità degli oggetti** (per tutti gli oggetti: attrezzi, armi, vestiti, risorse; decisione dell'utente del 2026-12-11). Fatto il 2026-12-12: campo `rarity` in `ItemData` (`COMMON`, `UNCOMMON`, `RARE`, `EPIC`), negli slot fondo colorato con alone e bordo dalla non comune in su (style guide → "Interfaccia"), primo oggetto raro il torso `wear_mail_huscarl`. Da decidere: `legendary` e il suo colore, cosa cambia oltre alle statistiche dei vestiti (scala per rarità decisa, sopra) e ai materiali, ~~dove sta nei dati~~ (fatto: campo `rarity` in `ItemData`; per i vestiti la rarità è dell'outfit, `docs/character.md` → "Outfit: capi, nomi e rarità").
 - Scudo e danni: la riduzione dei danni dello scudo si decide più avanti, insieme alle armature (decisione dell'utente del 2026-12-11). Vestiti: difesa e riduzione fatte (sopra); valori da bilanciare coi mostri.
 - Altre statistiche dei vestiti (calore, peso…) con la sopravvivenza.
@@ -309,7 +309,7 @@ Più tipi di materiale, non più quantità (`docs/balance.md` → «Profondità,
 | Descrizioni | Ogni materiale dice **dove si trova** (`ItemData.description`) | il giocatore sa dove andare | — |
 
 **Come è fatto** (2026-12-19; icone e modelli fatti lo stesso giorno; prove headless passate, provata con F5 dall'utente il 2026-12-19):
-- **Oggetti** in `data/items/resources/` (`res_fiber_base`, `res_berry_base`, `res_bone_base`, `res_rope_base`, `res_resin_base`, `res_scrap_iron_base`, `res_leather_strip_base`, `res_cloth_base`, `res_nail_iron_base`) e nella cartella nuova `data/items/consumables/` (`con_salve_base` cura 15 in 2 s, `con_bandage_base` cura 50 in 5 s: campi `heal` e `heal_time`; nello Zaino il pulsante dice «Usa», non «Mangia»). Icone v01 dal concept (2026-12-19), senza modello 3D; le bende hanno la croce rossa sulla fascia (scelta dell'utente).
+- **Oggetti** in `data/items/resources/` (`res_fiber_base`, `res_berry_base`, `res_bone_base`, `res_rope_base`, `res_resin_base`, `res_scrap_iron_base`, `res_leather_strip_base`, `res_cloth_base`, `res_nail_iron_base`) e nella cartella nuova `data/items/consumables/` (`con_salve_base`, `con_bandage_base`: campi `heal` e `heal_time`, valori in `docs/balance.md` → «Cure»; nello Zaino il pulsante dice «Usa», non «Mangia»). Icone v01 dal concept (2026-12-19), senza modello 3D; bende v02 da script (2026-12-27, scelta dell'utente: un rotolo di lino grezzo legato di rosso).
 - **Raccolta a mano**: ciuffo di fibre `game/world/pickup/pickup_fiber.tscn` e cespuglio di bacche `pickup_berry_bush.tscn` (`ResourceNode`, 1 tocco, 2 pezzi), dal 2026-12-25 anche i funghi (→ «Cucina»). Ingranditi il 2026-12-21 (si vedevano poco, confronto con screenshot dalla camera): ciuffo (dal 2026-12-25 modello v02, ~1,45 × 0,9 m) e cespuglio di bacche ×2 (~0,75 × 1,27 m e ~1,43 × 0,73 m; dal 2026-12-24 il cespuglio di bacche è il modello v02, ~1,12 × 0,65 m, allineato a felci e fibre), cespuglio decorativo `plant_bush.tscn` ×1,75 (~2,3 × 1,2 m; a ×2 copriva troppo; dal 2026-12-24 ginepro v03, ~1,55 × 0,72 m a scala 1); collisione e `metadata/radius` scalati uguale. **Cerchio di raccolta** dal 2026-12-24 largo quanto il modello (`TargetRing.diameter_of_model`), non quanto la collisione, che è larga per il dito: attorno a un ciuffo passa da 0,95 a ~0,5 m di raggio (richiesta dell'utente; modelli lasciati alla misura vera). Nelle zone da `ZoneProps.extra_pickups` / `extra_pickup_counts`, con le regole dei rami e sassi: bosco di pini 10–14 ciuffi e 7–10 cespugli, Pietraia 8–11 e 6–8 (dal 2026-12-22, richiesta dell'utente: nelle terre verdi si trova sempre di che curarsi, prima erano 2–4 e 0–2), con almeno due per tipo entro 15 m dall'arrivo (`ZoneProps.extra_near`). Nella base 20 ciuffi a 1,5–4 m dai pini (dove crescono le felci) e 6 cespugli, più 3 ciuffi e 1 cespuglio nel recinto: `bake_base_draft.gd -- --fibers` (nodi `Fiber…`, `Berry…`, `PlotFiber…`, `PlotBerry…`), aggiunti senza rifare rami e sassi, perché il salvataggio riconosce i raccoglibili dalla posizione.
 - **Lupo**: `EnemyData.chance_drops` (oggetto → probabilità, 1 pezzo), tirato alla morte su una copia del bottino. Lupo: pelle, carne, **2 ossa**, **fune al 40%**.
 - **Bauli delle rovine** (rifatti il 2026-12-22 → `docs/world.md` → «Bauli»; fino ad allora): bosco di pini assi 2–4 + resina 1–2 al 60%; Pietraia assi 2–4, strisce di pelle 2–3 al 40% (al posto del cuoio), rottami 2–4 al 45%, lingotto al 15% (`docs/balance.md` → «Bottino delle rovine»).
@@ -498,13 +498,15 @@ Il cibo aiuta, non serve mai per vivere. Vita man mano (fra parentesi i secondi)
 
 | Piatto | Dove | Ingredienti | Vita | Effetto |
 |---|---|---|---|---|
-| Carne arrosto | a mano, focolare acceso | 1 carne, 1 legno | 35 (4) | +30% vita da cibo e cure, 5 min |
-| Carne affumicata | a mano, col paiolo | 2 carne, 3 legno, 1 resina | 40 (4) | +5% velocità, 8 min |
-| Stufato del cacciatore | paiolo, 60 s | 2 carne, 1 legno | 60 (6) | +20 vita massima, 10 min |
-| Brodo d'ossa | paiolo, 75 s | 3 ossa, 1 legno | 30 (3) | +60% vita da cibo e cure e +5 calore (i vestiti pesanti ne danno 30–45), 10 min |
+| Carne arrosto | a mano, focolare acceso | 1 carne, 1 legno | 25 (4) | +30% vita da cibo e cure, 5 min |
+| Carne affumicata | a mano, col paiolo | 2 carne, 3 legno, 1 resina | 30 (4) | +5% velocità, 8 min |
+| Stufato del cacciatore | paiolo, 60 s | 2 carne, 1 legno | 45 (6) | +20 vita massima, 10 min |
+| Brodo d'ossa | paiolo, 75 s | 3 ossa, 1 legno | 25 (4) | +60% vita da cibo e cure e +5 calore (i vestiti pesanti ne danno 30–45), 10 min |
 | Idromele di bacche | paiolo, 90 s | 8 bacche, 1 legno | 10 (1) | +8% danni, 8 min |
-| Zuppa di porcini | paiolo, 60 s | 4 porcini, 1 legno | 40 (5) | un colpo di accetta o piccone su dieci rende un pezzo in più, 10 min |
+| Zuppa di porcini | paiolo, 60 s | 4 porcini, 1 legno | 30 (5) | un colpo di accetta o piccone su dieci rende un pezzo in più, 10 min |
 | Infuso del berserkr | paiolo, 90 s | 3 cappelli rossi, 1 legno | — | **+20% danni, −15% di riduzione dei danni**, 3 min |
+
+Dal 2026-12-27 i piatti rendono meno vita di prima: servono soprattutto per l'effetto, a curare sono unguento, bende e **pozione di gelo** (a mano col paiolo, livello 18: 1 idromele e 1 cristallo di gelo, 100 di vita subito) → `docs/balance.md` → «Cure».
 
 Il paiolo è una stazione a caselle come banco e fucina: sopra l'ingrediente, sotto la legna, cuoce anche da solo. La scritta della casella si sceglie con `CraftingStation.material_label`.
 

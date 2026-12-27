@@ -189,7 +189,7 @@ Le 24 rune antiche sono divise per tradizione in tre *ættir* da otto. A ogni ru
 |---|---|---|---|
 | 1 | Fehu: ogni nemico lascia un pezzo in più | Hagalaz: chi ti colpisce rallenta per 2 s | Tiwaz: ogni terzo colpo di fila fa +60% |
 | 2 | Uruz: +25 di vita | Naudiz: sotto il 35% di vita subisci il 30% in meno | Berkano: le cure rendono il 35% in più |
-| 3 | Thurisaz: ogni quarto colpo del piccone stacca un pezzo in più | Isa: ogni colpo subito indurisce la pelle, fino a −32% per 6 s | Ehwaz: la schivata torna in due terzi del tempo |
+| 3 | Thurisaz: ogni quarto colpo del piccone stacca un pezzo in più | Isa: ogni colpo subito indurisce la pelle, fino a −32% per 6 s | Ehwaz: la schivata e il vigore tornano in due terzi del tempo |
 | 4 | Ansuz: bauli, giacimenti e pietre si vedono sulla minimappa | Jera: fibre, bacche e funghi doppi | Mannaz: +20% contro chi cammina su due piedi |
 | 5 | Raidho: +10% di passo quando non combatti | Eihwaz: attrezzi e armi durano la metà in più | Laguz: il colpo dopo una schivata fa +60% |
 | 6 | Kenaz: le stazioni lavorano un quarto più in fretta | Perthro: una volta a uscita il colpo mortale ti lascia in piedi | Ingwaz: urli, Giro e Balzo tornano un quarto più in fretta |
