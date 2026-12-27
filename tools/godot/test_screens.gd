@@ -241,6 +241,8 @@ func _panels() -> void:
 			await _look(panel, "HeroPanel, una forza da scegliere e i sigilli da trovare")
 			firsts["open:place_barrow_frost"] = true
 			kings.assign(fallen)
+			panel.get_node(^"%GiftsButton").pressed.emit()
+			await _look(panel, "HeroPanel, due forze da scegliere")
 			gifts.assign(taken)
 			root.get_node(^"Hearth").level = 5          # e quella che vuole anche il focolare
 			panel.get_node(^"%GiftsButton").pressed.emit()

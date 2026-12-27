@@ -31,11 +31,13 @@ func _init(king: StringName) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 16)
 	add_child(row)
+	var side := VBoxContainer.new()
+	side.add_theme_constant_override(&"separation", 12)
+	row.add_child(side)
 	var stage := PanelContainer.new()
 	stage.theme_type_variation = &"IconStage"
 	stage.custom_minimum_size = Vector2(104.0, 104.0)
-	stage.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(stage)
+	side.add_child(stage)
 	_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	stage.add_child(_face)
@@ -67,12 +69,12 @@ func _init(king: StringName) -> void:
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		offer.add_child(title)
 		_rows[gift] = [icon, title]
-	_choose.text = "Scegli la sua forza"
+	_choose.text = "Scegli"
 	_choose.theme_type_variation = &"AccentButton"
 	_choose.custom_minimum_size.y = 64.0
 	_choose.focus_mode = Control.FOCUS_NONE
 	_choose.pressed.connect(choose_pressed.emit)
-	column.add_child(_choose)
+	side.add_child(_choose)                # sotto il volto, dove c'è posto: in fondo, con due re che aspettano, il pannello usciva dallo schermo
 
 
 func refresh() -> void:

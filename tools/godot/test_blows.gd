@@ -2,8 +2,8 @@ extends SceneTree
 ## Prova e misura dei colpi dei nemici (docs/combat.md → «I colpi dei nemici»), nemico per nemico, contro un PG mosso dalla
 ## prova: fermo (deve prenderli tutti), che schiva o se ne va in tempo (nessuno), che gira attorno, che si allontana e si
 ## ferma. Conta anche i fotogrammi persi fra la corsa e il colpo, gli scatti di direzione, le distanze, il gruppo di quattro.
-##   timeout 170 godot --headless --fixed-fps 60 --path . --script tools/godot/test_blows.gd [-- lupo|umani|forti] [--measure]
-## Senza parole: tutti. `--measure` = stampa i numeri e basta (per confrontare prima e dopo). Riga finale `BLOWS ok`.
+##   timeout 170 godot --headless --fixed-fps 60 --path . --script tools/godot/test_blows.gd [-- wolf,draugr] [--measure]
+## Senza nomi: tutti. `--measure` = stampa i numeri e basta (per confrontare prima e dopo). Riga finale `BLOWS ok`.
 
 const FOLDER := "res://game/world/enemies/"
 const ALL: Array[String] = ["wolf", "wolf_black", "wolf_alpha", "wolf_frost", "draugr", "draugr_frost", "raider", "undead_guard", "bear", "draugr_axe",
@@ -17,6 +17,7 @@ const ATTACK := 2
 const WALK := 3.2                      ## passo del PG (Player.speed)
 const ROLL := 6.6                      ## Player.DODGE_SPEED, per 0,5 s
 const LATE := 0.09                     ## secondi attorno all'impatto in cui il danno è di quel colpo
+const LIFE := 1.0e6                    ## vita del PG: qui non deve cadere mai
 const NEAR := 1.6                      ## metri di centro a centro oltre la portata d'inizio in cui «è addosso»
 
 var _fails := 0
@@ -43,7 +44,7 @@ func _run() -> void:
 		if arg == "--measure":
 			_measure = true
 		else:
-			names = ALL.filter(func(n: String) -> bool: return arg == n) if arg != "" else names
+			names = ALL.filter(func(n: String) -> bool: return n in arg.split(",")) if arg != "" else names
 	seed(7)
 	var save_game: Node = root.get_node("SaveGame")
 	save_game.path = "user://test_blows/character.json"
@@ -190,7 +191,7 @@ func _fight(id: String, way: StringName, seconds: float) -> Dictionary:
 		if at.distance_to(_spot) > 9.0:    # resta nel prato, senza portare il nemico fuori territorio
 			at = _spot + (at - _spot).limit_length(9.0).rotated(Vector3.UP, 0.02)
 		_put(at)
-		_player.health.health = _player.health.max_health
+		_heal()
 	_player.health.invulnerable = false
 	for t in due:
 		if t < _now - 0.2:
@@ -228,7 +229,7 @@ func _group(id: String) -> void:
 		await physics_frame
 		_now += 1.0 / 60.0
 		_put(_spot)
-		_player.health.health = _player.health.max_health
+		_heal()
 		if f < 120:
 			continue
 		for i in 4:
@@ -263,8 +264,7 @@ func _start() -> void:
 		if not "Terrain" in node.name:
 			node.queue_free()
 	_player.set_physics_process(false)     # lo muove la prova
-	_player.health.max_health = 1.0e6
-	_player.health.reset()
+	_heal()
 	_spot = Vector3(0.0, 0.0, 0.0)
 	await _frames(5)
 
@@ -287,6 +287,12 @@ func _put(at: Vector3) -> void:
 	at.y = _data.get_height(at) + 0.02
 	_player.global_position = at
 	_player.velocity = Vector3.ZERO
+
+
+## A ogni fotogramma: la vita massima torna quella vera appena cambia un bonus (finisce «Riposato»), e un re uccide con un colpo.
+func _heal() -> void:
+	_player.health.max_health = LIFE
+	_player.health.health = LIFE
 
 
 func _frames(count: int) -> void:

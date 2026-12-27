@@ -12,6 +12,8 @@ Il gioco sarà gratuito con acquisti solo estetici (`TODO.md` → «Aggancio del
 - **Il grind ha uno scopo.** Si raccoglie per qualcosa che si vede (la base che cresce, un livello nuovo, un re da affrontare), mai per far salire un numero e basta.
 - **Profondità, non difficoltà** (precisazione dell'utente del 2026-12-19): il gioco si fa più ricco con **più tipi di materiale, catene di prodotti intermedi, strade alternative e scelte** (da capire), mai togliendo risorse dal mondo o alzando le quantità. Un materiale nuovo entra al posto di una parte di quelli che ci sono, così il costo attivo resta quasi uguale. Proposta di partenza: `docs/research/materiali-stratificati.md`.
 - **Inizio veloce.** La prima mezz'ora resta rapida (attrezzi di pietra, casetta, primo baule): il giocatore deve agganciarsi.
+- **L'equipaggiamento migliore si deve volere** (scelta dell'utente del 2026-12-27): «necessario impegnarsi», «passare da un item all'altro sia un vero salto», anche solo per girare nelle zone. La difficoltà viene da quanto fanno male i nemici e da quanto spesso colpiscono, **non dalla vita**: niente spugne, con l'arma giusta un nemico comune cade in 2–4 s, uno forte in 4–8, un re in circa un minuto.
+- **Prima si consolida, poi si aggiunge** (stesso giorno): si bilancia e si rende più complesso quello che c'è. In sospeso per scelta sua: tempra, grandi opere, unguenti per le armi, creature nuove.
 
 Le stazioni lavorano **anche a gioco chiuso** (deciso il 2026-12-21, → «Stazioni a gioco chiuso»).
 
@@ -449,6 +451,30 @@ Richiesta dell'utente: durabilità anche ai vestiti, tenendo tutto bilanciato. L
 7. Dopo la prova F5 si ritocca prima il prezzo di base (o la fascia), non i costi uno per uno.
 
 Confronto con Frostborn: prima la copia locale del suo wiki (`docs/research/frostborn-wiki.md`), il sito solo se la pagina manca o è vecchia; è un termine di paragone, non una tabella da copiare. Il numero usato come confronto si annota qui con pagina e data.
+
+### Gli strumenti che misurano
+
+`G` = eseguibile di Godot 4.7.2 (`Godot_Game_Engine_4.7.2_console.exe`).
+
+```bash
+# Quanto costa uno scontro: terre in parallelo, almeno 5 prove a riga (con meno i numeri ballano di un terzo)
+timeout 590 $G --headless --fixed-fps 60 --path . --script tools/godot/fight_cost.gd -- arancioni --runs=5
+#   --gear=hunter,hunter,hunter --weapon=weapon_spear_bone  (un grado sotto)   --hands=normale,brava   --group=bear
+#   --life=1.1 --hurt=1.15  (prova senza toccare i file)   --tireless  (senza vigore)
+
+# Un re, un seme per lancio: si giudica su 12 semi, meglio 24
+timeout 400 $G --headless --fixed-fps 30 --path . --script tools/godot/king_arena.gd -- --king=smith --gear=studded \
+    --level=14 --weapon=sword_steel --cures=bandage_base:6,stew_hunter:3,salve_base:4 --skill=0.6 --seed=1
+
+# Una partita intera (90 minuti di gioco, 10–15 veri); --from=2..4 parte da un atto avanti
+timeout 1500 $G --headless --fixed-fps 30 --path . --script tools/godot/play_bot.gd -- --new-game --minutes=90 --seed=2
+```
+
+- **Prima si prova coi moltiplicatori** (`--life`, `--hurt`), poi si scrivono i file e si rimisura: prima i gruppetti, poi i re, poi due o tre partite intere.
+- Lanciate insieme: su Linux ognuna con la sua `HOME` e `XDG_DATA_HOME`, se no scrivono nello stesso salvataggio.
+- Su Linux Godot ogni tanto si chiude da solo («Aborted», segnale 11): si rilancia prima di cercare un guasto. Il giocatore automatico col seme 1 lo fa sempre: usare 2 e 3.
+- `fight_cost.gd` spegne il 3D: lì si guarda `_can_dodge()`, `can_dodge()` è sempre falso.
+- **Senza il PC dell'utente** (Linux, nel cloud): il progetto arriva coi puntatori di Git LFS. Si scarica Godot per Linux dalle release su GitHub, si fa una **copia** del progetto, lì `git lfs pull` e `$G --headless --path . --import`, e si prova sempre nella copia. L'errore «DoubleSlider» durante l'import è dell'addon del terreno.
 
 ## Stazioni a gioco chiuso (grill con l'utente del 2026-12-21)
 
