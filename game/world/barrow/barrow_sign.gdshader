@@ -24,7 +24,7 @@ varying float v_hide;
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float hold = INSTANCE_CUSTOM.x;                                         // le fasce se ne vanno col loro muro (BarrowRoom.hold)
-	v_hide = hold < 1500.0 ? smoothstep(0.25, 0.7, world.z - hold - player_pos.z) : step(abs(world.z - aside.x), 3.0) * smoothstep(0.1, 0.9, aside.y * (hold < 2500.0 ? -1.0 : 1.0));
+	v_hide = hold < 1500.0 ? smoothstep(0.25, 0.7, world.z - hold - player_pos.z) : step(abs(world.z - aside.x), 12.0) * smoothstep(0.1, 0.9, aside.y * (hold < 2500.0 ? -1.0 : 1.0));
 	v_hide *= smoothstep(0.3, 0.6, world.y) * (1.0 - stays);
 	v_hide = max(v_hide, world.z > wake.w ? 0.0 : 1.0 - smoothstep(0.0, 4.0, wake.z - distance(world.xz, wake.xy)));
 }

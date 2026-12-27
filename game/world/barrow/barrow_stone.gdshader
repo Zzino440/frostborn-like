@@ -30,7 +30,6 @@ uniform float ground_tile = 0.3;
 uniform vec3 tint_a : source_color = vec3(0.47, 0.475, 0.475);        // stretti: fra un blocco e l'altro il valore cambia poco, come sui massi
 uniform vec3 tint_b : source_color = vec3(0.525, 0.52, 0.50);
 uniform vec3 earth_color = vec3(1.0);                  // tinta della terra: moltiplica la texture
-uniform vec3 rock_color : source_color = vec3(0.40, 0.36, 0.32);       // la roccia in cui è scavata la stanza
 uniform bool bare = false;                             // modello del gioco senza colori nei vertici (il baule): vale tutto in luce
 uniform bool atlas = false;                            // arredi: UV sull'atlante (barrow_props_*), e B è brace invece che terra
 uniform bool charred = false;                          // torcia: la brace è legna annerita con le crepe accese
@@ -91,12 +90,18 @@ void vertex() {
 	near = cuts * (way_side == 0.0 ? near : smoothstep(0.1, 0.9, aside.y * way_side) * step(abs(pin.y - aside.x), 3.0));
 	// si dissolve a puntini (fragment) senza muoversi; la cima si abbassa solo quando ormai non si vede più: mai pietre schiacciate
 	v_gone = vec2(near, limit);
-	float y = near > 0.995 ? min(world.y, limit + max(world.y - limit, 0.0) * 0.003) : world.y;    // non proprio in piano: le facce schiacciate si litigavano a righe
+	bool gone = (atlas || gloss > 0.0) && COLOR.a < 0.25;               // appeso al muro: non lascia niente. Schiacciato sulla roccia era un rametto nero
+	float y = near > 0.995 && !gone ? min(world.y, limit + max(world.y - limit, 0.0) * 0.003) : world.y;    // non proprio in piano: le facce schiacciate si litigavano a righe
 	vec4 blend;
 	blend.x = clamp((world.y - y) * 3.0, 0.0, 1.0);
 	VERTEX.y += (y - world.y) / length(MODEL_MATRIX[1].xyz);
 	world.y = y;
 	v_world = world;
+	vec2 inside = n.xz * 0.45;                                          // il muro legge la luce un passo dentro la stanza
+	if (blend.x > 0.0) {                                                // il moncone si guarda da sopra: con la faccia di prima la trama si stirava in venature di legno, e la torcia lo accendeva come un muro
+		n = normalize(mix(n, vec3(0.0, 1.0, 0.0), blend.x) + vec3(0.0, 0.001, 0.0));
+		inside *= 1.0 - blend.x;
+	}
 	v_normal = n;
 	v_view = INV_VIEW_MATRIX[3].xyz - world;
 	vec2 read = world.xz;
@@ -105,7 +110,7 @@ void vertex() {
 		float out_by = (world.x - pin.x) * side;
 		read.x = pin.x + side * max(out_by, -out_by * 0.2);
 	}
-	v_map = (read + n.xz * 0.45 - map_rect.xy) * map_rect.zw;           // il muro legge la luce un passo dentro la stanza
+	v_map = (read + inside - map_rect.xy) * map_rect.zw;
 	float up = max(n.y, 0.0);
 	blend.w = clamp(world.y / 1.8, 0.0, 1.0) * (1.0 - up * 0.6 * (1.0 - smoothstep(1.0, 2.0, world.y)));
 	v_top = vec4(1.0 - smoothstep(2.3, 2.75, world.y) * (1.0 - up) * 0.8,
@@ -147,7 +152,7 @@ void fragment() {
 	if (v_gone.x > 0.0 && v_world.y > v_gone.y + 0.01 && speck < v_gone.x * 1.15) {          // oltre 1: di una catena quasi sparita restavano i puntini
 		discard;
 	}
-	vec3 an = abs(v_normal);
+	vec3 an = abs(cross(dFdx(v_world), dFdy(v_world)));                // la faccia vera del triangolo: con le normali smussate, sui massi inclinati la trama si stirava in venature
 	vec2 uv;
 	vec3 tangent;
 	vec3 binormal;
@@ -164,7 +169,8 @@ void fragment() {
 		tangent = vec3(1.0, 0.0, 0.0);
 		binormal = vec3(0.0, 1.0, 0.0);
 	}
-	uv = atlas ? UV : uv * tile + vec2(COLOR.g * 3.7, COLOR.g * 1.9);   // ogni blocco pesca un altro pezzo di trama
+	float cap = atlas ? 0.0 : smoothstep(0.5, 0.95, v_mix.x);          // sopra un moncone: una pietra sola, non le facce dei blocchi una sull'altra
+	uv = atlas ? UV : uv * tile + vec2(COLOR.g * 3.7, COLOR.g * 1.9) * step(cap, 0.0);        // ogni blocco pesca un altro pezzo di trama
 	vec4 stone = texture(stone_tex, uv);
 	vec2 bump = texture(stone_normal, uv).xy * 2.0 - 1.0;
 	vec4 lamp = texture(light_map, v_map);
@@ -176,7 +182,7 @@ void fragment() {
 		discard;
 	}
 	// terra e ghiaia: salgono sull'orlo delle lastre sfrangiate dalla trama, mai con un taglio netto
-	float soil = atlas ? v_mix.x : smoothstep(0.38, 0.62, max(COLOR.b, v_mix.x) - grain * 0.9);
+	float soil = atlas ? v_mix.x : smoothstep(0.38, 0.62, COLOR.b * (1.0 - cap) - grain * 0.9);
 
 	// umido: macchie grandi, più scure e più lisce; il pavimento smette di essere la stessa lastra ripetuta
 	float brim = max(-v_top.w, 0.0) * (1.0 - grain * 1.3);               // una pozza riempie prima le conche della terra: il bordo è suo, non della mesh
@@ -190,12 +196,11 @@ void fragment() {
 		vec2 wave = textureLod(mist_tex, v_world.xz * vec2(0.3, 0.55) + TIME * vec2(0.012, -0.009), 2.5).rg + textureLod(mist_tex, v_world.zx * 0.8 - TIME * vec2(0.014, 0.017), 2.5).gr - 0.95;
 		n = normalize(mix(n, v_normal, water * 0.8) + (tangent * wave.x + binormal * wave.y) * 0.3 * water);
 	}
-	vec3 color = stone.rgb * mix(tint_a, tint_b, COLOR.g) * (atlas ? 2.0 : mix(1.65, 1.95, way.a));
+	vec3 color = stone.rgb * mix(tint_a, tint_b, mix(COLOR.g, 0.3, cap)) * (atlas ? 2.0 : mix(1.65, 1.95, way.a));
 	if (atlas) {
 		color = mix(color, vec3(0.033, 0.023, 0.015) * (0.95 + grain), soil);
 	} else {
-		vec3 ground = texture(ground_tex, (an.y > 0.5 ? v_world.xz : uv) * ground_tile).rgb * earth_color;
-		color = mix(color, mix(ground, rock_color * (0.45 + stone.a), v_mix.x), soil);
+		color = mix(color, texture(ground_tex, (an.y > 0.5 ? v_world.xz : uv) * ground_tile).rgb * earth_color, soil);
 	}
 	float coat = min(cover * his, 1.0) * (atlas ? 0.35 : 1.0) * smoothstep(0.5, 0.74, (1.0 - way.a) * 0.75 + up * 0.2 + (1.0 - foot) * 0.45 + COLOR.b * (atlas ? 0.0 : 0.12) - grain * 0.75 + (his - 1.0) * 0.14) * (1.0 - soil * 0.5);       // nelle crepe e nei giunti prima che sulle facce: ci arriva vicino al re
 	color = mix(color, cover_color * (0.6 + stone.a * 0.8), coat);
@@ -224,7 +229,7 @@ void fragment() {
 	vec3 other = shaft_color * max(way.b, 0.0) + glim_color * max(-way.b, 0.0) * v_mix.y;      // luna, o lumini (con il meno)
 	light += other * (0.35 + 0.65 * max(n.y, 0.0));
 	light += ambient_color * v_mix.z * (0.6 + 0.4 * n.y);
-	float dark = COLOR.r * mix(foot, 1.0, max(smoothstep(0.6, 1.8, v_world.y) * 0.7, v_mix.x)) * (v_top.y < 0.0 ? 1.0 : v_top.y);
+	float dark = mix(COLOR.r, 0.9, cap) * mix(foot, 1.0, max(smoothstep(0.6, 1.8, v_world.y) * 0.7, v_mix.x)) * (v_top.y < 0.0 ? 1.0 : v_top.y);
 	vec3 shown = color * light * dark;
 
 	// riflesso bagnato (e ferro): la torcia si specchia dove è umido
@@ -250,7 +255,7 @@ void fragment() {
 	shown += v_fire.rgb * v_fire.rgb * (max(v_top.w, 0.0) * v_top.w * lamp.r * smoothstep(0.7, 1.6, lamp.r) * (0.25 + 1.3 * stone.a) * v_mix.y);        // la parete di un canale: non basta una torcia, ci vuole il metallo
 
 	// bordo: verso la camera e fuori dai muri la pietra si perde nel buio, a chiazze
-	float seen = smoothstep(0.04, 0.85, lamp.a * (1.0 + (1.0 - lamp.a) * (grain * 1.1 + (way.a - 0.5) * 0.9)));
+	float seen = smoothstep(0.04, 0.85, lamp.a * (1.0 + (1.0 - lamp.a) * (grain * 1.1 + (way.a - 0.5) * 0.9))) * (1.0 - cap * 0.45);
 	shown *= mix(1.0, 0.6, v_mix.x) * exposure;
 	shown = mix(atlas ? shown * 0.15 : unlit_rock(stone, v_normal, ambient_color, v_world.z) * exposure, shown, seen);
 	float hot = mix(atlas ? COLOR.b : 0.0, 0.3 + 0.7 * COLOR.g, v_top.z);

@@ -410,12 +410,14 @@ func _sew(piece: String, place: Transform3D, where: Vector3, turn: float, iron: 
 		add_puddle(where)
 		return
 	var mesh := BarrowKit.mesh(piece)
+	if BarrowKit.is_prop(piece) and _faces_south(piece) and mesh.get_aabb().position.y > 0.5:
+		mesh = hung(mesh)
 	if turn == 0.0 and _faces_south(piece):
 		mesh = pinned(mesh, north_pin(where))
 	elif absf(turn) == 90.0 and _faces_south(piece):
 		var side := WEST if turn > 0.0 else EAST
 		var pin := _side_pin(where, side)
-		var juts := pin.y == where.z or pin.y > ASIDE * 0.5          # dietro c'è altro pavimento da vedere
+		var juts := pin.y == where.z or (pin.y > ASIDE * 0.5 and not is_solid(_beside(where, side) + side * 2))      # dietro c'è altro pavimento da vedere
 		mesh = pinned(mesh, pin if not piece.begins_with("wall_spur") else Vector2(where.x, ALONE if side == EAST else ALONE * 2.0), juts)
 	elif piece.begins_with("pillar"):
 		mesh = pinned(mesh, Vector2(where.x, -ALWAYS))      # resta intera: dietro si vede la sagoma del PG, come dietro gli alberi
@@ -448,8 +450,9 @@ func north_pin(where: Vector3) -> Vector2:
 
 
 ## I muri di lato non coprono mai il PG (la camera guarda verso nord): si muovono il meno possibile. Quelli in fondo alla riga restano
-## interi, sempre; quelli del passaggio a nord si abbassano con la porta, tutti insieme; quelli del passaggio a sud sono bassi e basta.
-## Una stanza chiusa di lato conta come roccia: solo il suo passaggio, e la roccia che gli sta davanti, si abbassano quando il PG ci entra
+## interi, sempre; quelli del passaggio a nord, e della parte stretta che lo precede, si abbassano con la porta, tutti insieme; quelli del
+## passaggio a sud sono bassi e basta.
+## Una stanza chiusa di lato conta come roccia: il suo passaggio, e il muro da lì in giù, si abbassano insieme quando il PG ci entra
 ## (`aside`). Il resto (blocchi in mezzo alla stanza) si abbassa pezzo per pezzo, ognuno intero.
 func _side_pin(where: Vector3, side: Vector2i) -> Vector2:
 	var row := roundi(where.z / CELL)
@@ -458,9 +461,31 @@ func _side_pin(where: Vector3, side: Vector2i) -> Vector2:
 	if row >= 0:                       # il passaggio a sud e la scala d'ingresso
 		return Vector2(where.x, ALWAYS)
 	var cell := _beside(where, side)
-	if [cell + side, cell + side + NORTH].any(func(near: Vector2i) -> bool: return cells.get(near, "#") in PASSAGE):
-		return Vector2(where.x, where.z + _aside_mark(-side if is_hidden(cell) else side))
-	return Vector2(where.x, -ALWAYS if _stands(where) or _to_spur(cell, side) >= 0 else where.z)
+	for near in cells:
+		if cells[near] in PASSAGE and _lies_below(cell, side, near):
+			return Vector2(where.x, at(near).z + _aside_mark(-side if is_hidden(cell) else side))
+	if _stands(where):
+		if exit_cell != Vector2i.ZERO and _widens(cell, side):
+			return Vector2(where.x, at(exit_cell).z + 1.0) + SINK
+		return Vector2(where.x, -ALWAYS)
+	return Vector2(where.x, -ALWAYS if _to_spur(cell, side) >= 0 else where.z)
+
+
+## Andando a sud lungo questo muro la stanza si allarga? Allora lì c'è un muro che scende con la porta, e a nord pure: in mezzo questo
+## restava in piedi da solo, un lastrone sottile con la schiena vuota.
+func _widens(cell: Vector2i, side: Vector2i) -> bool:
+	var rock := func(at_cell: Vector2i) -> bool: return is_solid(at_cell) or is_hidden(at_cell)
+	while not rock.call(cell) and rock.call(cell + side):
+		cell += SOUTH
+	return not rock.call(cell)
+
+
+## Questo muro sta a sud del passaggio `near` di una stanza di lato? Da lì dentro lo si guarda da dietro, e i pezzi del kit sono gusci aperti:
+## se restava su si vedeva attraverso. Della stanza di lato conta solo il muro accanto al passaggio.
+func _lies_below(cell: Vector2i, side: Vector2i, near: Vector2i) -> bool:
+	if is_hidden(cell):
+		return near in [cell + side, cell + side + NORTH]
+	return near.y <= cell.y and absi(near.x - cell.x - side.x) < 3 and not is_solid(near - side) and not is_hidden(near - side)
 
 
 ## Il segno in UV2 dei pezzi che si abbassano con chi entra in una stanza di lato, a ovest o a est.
@@ -544,6 +569,19 @@ static func pinned(mesh: Mesh, where: Vector2, juts := false) -> ArrayMesh:
 			if colors[i].a < 0.25:
 				points[i].y -= maxf(-points[i].z - 0.35, 0.0) * 2.6
 		arrays[Mesh.ARRAY_VERTEX] = points
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
+
+
+## Quello che sta appeso al muro più in alto del piede che resta (corna, stendardi), e i battenti aperti, se ne vanno del tutto: schiacciati
+## sul moncone erano rametti e graffi neri.
+static func hung(mesh: Mesh) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	for i in colors.size():
+		colors[i].a = 0.0
+	arrays[Mesh.ARRAY_COLOR] = colors
 	var out := ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return out

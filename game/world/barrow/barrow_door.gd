@@ -95,7 +95,7 @@ func _ready() -> void:
 		leaf.position = Vector3(side, 0.0, LEAF_Z)
 		add_child(leaf)
 		var panel := _part("door_left" if side < 0.0 else "door_right")
-		panel.mesh = BarrowRoom.pinned(panel.mesh, Vector2(0.001, pin))          # dal cardine: sparisce col telaio, tutto insieme
+		panel.mesh = BarrowRoom.pinned(BarrowRoom.hung(panel.mesh), Vector2(0.001, pin))          # dal cardine: sparisce col telaio, tutto insieme
 		leaf.add_child(panel)
 		_leaves.append(leaf)
 	if state == State.BARRED:

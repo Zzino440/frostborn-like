@@ -98,7 +98,7 @@ void vertex() {
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
 	float stays = length(MODEL_MATRIX[2].xyz) - 1.0;                         // sul muro abbassato davanti al PG la torcia non c'è più (BarrowAir.put)
-	bool lowered = !open_air && at.y > 1.3 && (stays < 1500.0 ? at.z - stays > player_pos.z + 0.9 : abs(at.z - aside.x) < 3.0 && aside.y * (stays < 2500.0 ? -1.0 : 1.0) > 0.5);
+	bool lowered = !open_air && at.y > 1.3 && (stays < 1500.0 ? at.z - stays > player_pos.z + 0.9 : abs(at.z - aside.x) < 12.0 && aside.y * (stays < 2500.0 ? -1.0 : 1.0) > 0.5);
 	if (kind == FLAME || kind == PYRE) {
 		force *= lowered ? 0.0 : woken;
 		force *= 1.0 + 1.3 * (woken - asleep) * (1.0 - woken);               // quando prende divampa, poi si calma
