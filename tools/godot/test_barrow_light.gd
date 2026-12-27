@@ -158,8 +158,9 @@ func _down_mid_wave(world: Node3D, player) -> void:
 	_check(not is_instance_valid(room) and not wave.is_valid(), "  l'onda muore con la sua stanza")
 	_check(kit.STONE.get_shader_parameter(&"wake").w < -1000.0 and map._light.bakes.size() == map.rooms.size(), "  la luce è solo delle stanze nuove")
 	await create_timer(0.3).timeout
-	_check(map._light._lamps[1].light_energy == 0.0 or map.rooms.any(func(r) -> bool: return range(r.torches.size()).any(func(k: int) -> bool: \
-			return map._light._lamps[1].global_position.distance_to(r.to_global(r.torches[k])) < 1.0)), "  la luce vera sta su un fuoco che c'è")
+	_check(map._light._lamps[1].light_energy < 0.05 or map.rooms.any(func(r) -> bool: return range(r.torches.size()).any(func(k: int) -> bool: \
+			return player.global_position.distance_to(r.to_global(r.torches[k])) < 9.0)), "  la luce vera viene da un fuoco che c'è")
+	_check(_seams(map._light), "  la luce accanto a una porta non finisce tagliata sul confine")
 	map.queue_free()
 	await process_frame
 
@@ -214,3 +215,15 @@ func _dressing() -> void:
 					clean = clean and room.cells[cell] == "." and not decor._lane.has(cell)
 				room.free()
 		_check(clean and boulders > 0, "%s: %d pezzi, tutti fuori dal passaggio; fermano solo i %d massi negli angoli" % [place, placed, boulders])
+
+
+## Mezzo metro oltre il confine fra due stanze resta almeno metà della luce che c'è mezzo metro prima.
+func _seams(light) -> bool:
+	for i in range(1, light._rooms.size()):
+		var door: Vector3 = light._rooms[i].global_position
+		var at := func(z: float) -> float:
+			var p := Vector2i(((Vector2(door.x + 0.25, door.z + z) - light._origin) / light.TEXEL).floor())
+			return light._light_image.get_pixelv(p).r
+		if at.call(1.25) > 0.2 and at.call(0.75) < at.call(1.25) * 0.5:
+			return false
+	return true

@@ -138,6 +138,11 @@ Fatto con Blender senza finestra, tranne **torcia e statua**, che vengono da Mes
 - **corna, stendardi, ferri delle torce e battenti aperti** finivano schiacciati sul moncone, rametti e graffi neri. Ora spariscono col loro muro (`BarrowRoom.hung`). Un pezzo nuovo da appendere va nella lista di `_faces_south`: se sta più in alto di mezzo metro, a farlo sparire ci pensa `_sew`;
 - la trama si sceglie dalla **faccia vera** del triangolo, non dalla normale smussata: sui massi inclinati si stirava.
 
+**Luce che saltava** (2026-12-27, stessa segnalazione; tutto in `BarrowLight`):
+- la **luce vera dei fuochi** sul PG saltava sul più vicino ripartendo da zero, e a metà strada fra due torce il PG si spegneva. Ora pesa tutti i fuochi vicini per quanta luce gli danno addosso e scivola dall'uno all'altro (`_light_walkers`, `_move_lamps`): lo scatto peggiore fra due fotogrammi, camminando dall'ingresso alla sala, è passato da circa 1,6 a 0,15–0,3;
+- l'**ombra ai piedi** gira piano (`_leans`): sul confine fra due stanze cambiava lato di colpo;
+- ogni stanza è cotta per conto suo e la luce accanto alla porta finiva **tagliata con una riga**: ora entra nella stanza dopo e si spegne in 3 m (`_pour`).
+
 **Davanti al PG, o intero o sparito** (2026-12-24): i pezzi che si dissolvono lo fanno in mezzo metro di strada del PG, contato dal loro perno (UV2), e chi si fermava lì in mezzo li lasciava a metà, una rete di puntini. Ora la soglia (`cut_z`, da `BarrowLight._follow_cut`) va a scatti di mezzo metro e li raggiunge in un attimo: da fermi niente resta a metà. Quindi:
 - ogni pezzo che si dissolve ha **un perno solo** (`BarrowRoom.pinned`): senza, sparisce vertice per vertice. Quelli sciolti sono in `BarrowRoom.LOOSE`; battenti e muro segreto si perniano da soli, sul cardine;
 - **massi e speroni** (`SQUAT`, `ALONE`) e i muri tondi delle sale (`BarrowHall._stand`) non si dissolvono mai; i massi non si prendono tutto il buio che hanno al piede e gli speroni leggono la luce un passo dentro la stanza, o erano sagome nere accanto al PG;

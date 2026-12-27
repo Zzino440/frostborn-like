@@ -151,7 +151,7 @@ static func dress_chest(chest: Node3D) -> void:
 static func lamp(reach: float) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	light.omni_range = reach
-	light.omni_attenuation = 1.1
+	light.omni_attenuation = BarrowLight.LAMP_FADE
 	light.light_energy = 0.0
 	light.light_cull_mask = 1
 	light.light_color = fire.lerp(Color.WHITE, 0.4)
