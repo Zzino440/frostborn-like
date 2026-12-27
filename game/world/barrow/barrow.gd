@@ -12,6 +12,7 @@ const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const GATE_ICON := preload("res://assets/third_party/game_icons/dungeon_gate.svg")
 const BANDAGE := preload("res://data/items/consumables/con_bandage_base.tres")
 const SILVER := preload("res://data/items/resources/res_silver_barrow.tres")
+const WAY_IN := Vector3(0.0, 0.1, 1.0) ## da dove comincia a camminare chi entra, rispetto all'arrivo
 const GRACE := 0.8                     ## secondi fra la porta aperta e il primo passo di chi c'è dietro
 const FAR_NORTH := 12.0                ## metri dalla porta oltre cui la stanza di là non entra nell'inquadratura (verso nord…
 const FAR_SOUTH := 7.0                 ## …e verso la camera): lì si spegne
@@ -99,6 +100,23 @@ func enter(player: Node3D) -> void:
 ## Chi sta scendendo (BarrowDepths).
 func visitor() -> Node3D:
 	return _player
+
+
+## Entra camminando dalla porta, e si ferma in cima alla scala.
+func walk_in() -> void:
+	_left = true                           # parte dal punto da cui si esce
+	_player.global_position = spawn_point.global_position + WAY_IN
+	await _player.lead(spawn_point.global_position, 1.9, 1.5)
+	_left = false
+
+
+## Va verso la luce della porta da cui sta uscendo.
+func walk_out() -> void:
+	var nearest: Vector3 = _exits[0]
+	for point in _exits:
+		if point.distance_squared_to(_player.global_position) < nearest.distance_squared_to(_player.global_position):
+			nearest = point
+	_player.lead(nearest + (Vector3.BACK if nearest == _exits[0] else Vector3.FORWARD) * 0.5, 1.9, 0.6)
 
 
 func _ready_for(player: Node3D) -> void:

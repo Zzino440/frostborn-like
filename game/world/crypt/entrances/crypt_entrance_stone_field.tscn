@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/crypt/crypt_entrance.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/environment/crypt/stone_field/crypt_mouth_stone_field_model_v01.glb" id="2"]
+
+[node name="CryptEntrance" instance=ExtResource("1")]
+hill = Vector4(3.7, 0.9, 3.4, -2.6)
+hill_ground = 3
+path_ground = 1
+
+[node name="Model" parent="." instance=ExtResource("2")]

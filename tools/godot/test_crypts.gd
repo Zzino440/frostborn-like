@@ -149,7 +149,7 @@ func _drawn() -> void:
 
 
 func _doors() -> Array:
-	return _main.map.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n.scene_file_path.ends_with("crypt_entrance.tscn"))
+	return _main.map.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n.has_method(&"go_down"))
 
 
 ## Com'è la terra: posto, visibilità e modo di ogni nodo che le appartiene.

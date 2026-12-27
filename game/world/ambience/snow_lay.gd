@@ -22,6 +22,8 @@ static func paint(map: Node3D, data: Terrain3DData, half: float) -> void:
 	for body: StaticBody3D in map.find_children("*", "StaticBody3D", true, false):
 		if body.get_parent() is MapEdge or body.is_queued_for_deletion():   # alberi già tagliati della base
 			continue
+		if body.has_meta(&"buried"):       # il terreno gli sale addosso (la porta di una cripta): niente mucchi né ombra al piede
+			continue
 		var at := map.to_local(body.global_position)
 		if body.scene_file_path.get_file() in LEAFY:
 			_spot(lay, side, from, at, CANOPY)

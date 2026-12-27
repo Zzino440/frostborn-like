@@ -39,11 +39,6 @@ func wear_dark(on: bool) -> void:
 		camera.environment = ($Ambience/WorldEnvironment as WorldEnvironment).environment if on else null
 
 
-## Si torna giù: l'uscita vale di nuovo.
-func reopen() -> void:
-	_left = false
-
-
 func _prepare() -> void:
 	place = land
 	data = BY_RING[land.difficulty]

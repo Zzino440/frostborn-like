@@ -20,7 +20,8 @@ extends Node3D
 ## rovina), con `guarded_chance` uno sorvegliato (le guardie sono tra i nemici di oggi) e con `good_chance` uno buono, in
 ## fondo alla zona. Mai a meno di `chest_clear` m dall'arrivo. In più i sacchi dimenticati (`sacks`).
 ## Un luogo unico può portarsi le sentinelle (Marker3D `Post…` con `metadata/enemy`: ci va un nemico della zona, non uno in
-## più) e il baule sorvegliato della visita (Marker3D `ChestSpot`, tabella `rich_*`).
+## più) e il baule sorvegliato della visita (Marker3D `ChestSpot`, tabella `rich_*`). Uno che scava (`shape_ground`: la scala di una
+## cripta) sta sui metri interi con la fronte alla camera, si fa il terreno da sé e davanti non ha alberi che lo nascondono.
 ## Nemici in branchi (`enemy_pack`, lo decide Seasons): quanti sono non cambia, cambia dove stanno. Uno su tre da solo, gli orsi
 ## sempre; gli altri insieme fra simili, bestie con bestie e gente con gente (docs/gameplay.md → «Nemici in gruppetti»).
 
@@ -50,6 +51,8 @@ const STUMP := preload("res://game/world/tree_pine/tree_pine_stump.tscn")
 const LOW_SCENES := ["res://game/world/ruins/ruin_bones.tscn", "res://game/world/ruins/ruin_planks.tscn", "res://game/world/tree_pine/tree_pine_log.tscn"]   ## dentro un luogo si adagiano (_lay_low)
 const LEVEL_MAX := 1.3    ## dislivello che si spiana sotto un luogo unico (m); di più = parete o conca, altro posto
 const LEVEL_FADE := 4.0   ## m di pendio attorno al ripiano
+const VIEW_FRONT := Vector2(2.8, 9.0)  ## metri di lato, e davanti, da tenere liberi a un luogo che guarda la camera
+const VIEW_TREES := Vector2(4.6, 10.0) ## …e dove un albero lo coprirebbe con la chioma: di lato, e a sud
 const LONER := &"enemy_bear"            ## chi sta sempre da solo
 const PACK_AT := Vector2(1.2, 2.2)     ## metri dal centro del branco a cui stanno i suoi
 const PACK_ROAM := 2.0                 ## e quanto vagano dal loro punto, per restare insieme
@@ -144,7 +147,8 @@ var _boulder_r := PackedFloat32Array()   ## e il suo raggio a terra
 var _ways: Array[Vector3] = []        ## davanti ai bauli, da tenere sgombro: un albero nel varco di una capanna lo chiuderebbe
 var _ruins: Array[Node3D] = []
 var _posts: Array[Marker3D] = []      ## posti di guardia dei luoghi unici
-var _leveled := false                 ## qualche luogo unico ha spianato il terreno
+var _leveled := false                 ## qualche luogo unico ha spianato o scavato il terreno
+var _views: Array[Rect2] = []         ## a sud di un luogo che guarda la camera: un albero lì lo coprirebbe
 
 
 func _ready() -> void:
@@ -269,14 +273,20 @@ func _place_landmarks(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Ve
 func _settle_site(group: Node3D, node: Node3D, rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector3, clear: float, reach: float,
 		hidden := false) -> bool:
 	var r: float = node.get_meta(&"radius", 1.5)
+	var middle: Vector3 = node.get_meta(&"middle", Vector3.ZERO)   # il centro del suo cerchio, dove non è l'origine
+	var digs := node.has_method(&"shape_ground")
 	var best := Vector3.INF
 	var best_score := -INF
 	var good := 0
 	for k in 900:
 		var p := Vector3(rng.randf_range(-reach, reach), 0, rng.randf_range(-reach, reach))
+		if digs:
+			p = p.round()
+			if p.z - middle.z > half - VIEW_FRONT.y:                     # davanti ci si deve stare, fuori dalla nebbia
+				continue
 		if _flat(p - spawn) < clear or _blocked(p, r + (2.0 if k < 300 else 0.8)):
 			continue
-		if _low_ground(p, r, data) == INF and (k < 300 or _low_ground(p, r, data, LEVEL_MAX) == INF):   # nessun piano libero: poi si spiana
+		if _low_ground(p, r, data, LEVEL_MAX if digs else 0.3) == INF and (k < 300 or _low_ground(p, r, data, LEVEL_MAX) == INF):   # nessun piano libero: poi si spiana
 			continue
 		var score := _hiding(p, spawn) if hidden else 0.0
 		if score > best_score:
@@ -289,11 +299,18 @@ func _settle_site(group: Node3D, node: Node3D, rng: RandomNumberGenerator, data:
 		push_warning("Zona: nessun posto per %s" % node.scene_file_path)
 		node.free()
 		return false
-	var low := _low_ground(best, r, data)
-	if low == INF:
-		low = _level_ground(best, r, data)
-	node.position = Vector3(best.x, low, best.z)
-	node.rotation.y = atan2(spawn.x - best.x, spawn.z - best.z) + rng.randf_range(-0.5, 0.5)
+	var low := 0.0
+	if digs:
+		low = node.shape_ground(data, best - middle)
+		_resit_boulders(best, r + LEVEL_FADE, data)
+		_leveled = true
+		_views.append(Rect2(best.x - middle.x - VIEW_TREES.x, best.z - middle.z, VIEW_TREES.x * 2.0, VIEW_TREES.y))
+	else:
+		low = _low_ground(best, r, data)
+		if low == INF:
+			low = _level_ground(best, r, data)
+	node.position = Vector3(best.x, low, best.z) - middle
+	node.rotation.y = 0.0 if digs else atan2(spawn.x - best.x, spawn.z - best.z) + rng.randf_range(-0.5, 0.5)
 	group.add_child(node)
 	_boulders.append(best)
 	_boulder_r.append(r)
@@ -625,12 +642,22 @@ func _level_ground(c: Vector3, r: float, data: Terrain3DData) -> float:
 			var k := 1.0 - smoothstep(r + 0.3, reach, _flat(p - c))
 			if k > 0.0:
 				data.set_height(p, lerpf(data.get_height(p), level, k))
-	var stones := get_node_or_null(^"Boulders")   # posati per primi, stessi numeri di `_boulders`: seguono il terreno nuovo
+	_resit_boulders(c, reach, data)
+	_leveled = true
+	return level
+
+
+## I massi, posati per primi (stessi numeri di `_boulders`), seguono il terreno appena cambiato entro `reach` m da `c`.
+func _resit_boulders(c: Vector3, reach: float, data: Terrain3DData) -> void:
+	var stones := get_node_or_null(^"Boulders")
 	for i in (stones.get_child_count() if stones else 0):
 		if _flat(_boulders[i] - c) < reach + _boulder_r[i]:
 			_sit_boulder(stones.get_child(i), _boulder_r[i], data)
-	_leveled = true
-	return level
+
+
+## Un albero qui nasconderebbe alla camera un luogo che la guarda.
+func _hides(p: Vector3) -> bool:
+	return _views.any(func(view: Rect2) -> bool: return view.has_point(Vector2(p.x, p.z)))
 
 
 ## Il punto più basso del terreno sotto la rovina, o INF se il terreno pende troppo (la rovina galleggerebbe): dislivello
@@ -748,7 +775,7 @@ func _place_rare_trees(group: Node3D, placed: Array[Vector3], rng: RandomNumberG
 		for n in rng.randi_range(rare_tree_counts[i].x, rare_tree_counts[i].y):
 			for k in 200:
 				var p := Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
-				if _flat(p - spawn) < spawn_clear + 4.0 or _blocked(p, 1.2) or _near(p, placed, 9.0 if k < 100 else tree_min_dist):
+				if _flat(p - spawn) < spawn_clear + 4.0 or _blocked(p, 1.2) or _hides(p) or _near(p, placed, 9.0 if k < 100 else tree_min_dist):
 					continue
 				if _add(group, rare_trees[i], p, data, rng):
 					placed.append(p)
@@ -765,7 +792,7 @@ func _place_trees(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 			for k in 20:
 				var a := rng.randf() * TAU
 				var p := Vector3(ruin.position.x, 0, ruin.position.z) + Vector3(cos(a), 0, sin(a)) * (r + rng.randf_range(1.2, 2.5))
-				if _flat(p - spawn) < spawn_clear + 2.0 or _blocked(p, 1.0) or _near(p, placed, tree_min_dist * 0.7) \
+				if _flat(p - spawn) < spawn_clear + 2.0 or _blocked(p, 1.0) or _hides(p) or _near(p, placed, tree_min_dist * 0.7) \
 						or absf(p.x) > half or absf(p.z) > half:
 					continue
 				if _add(group, _pick_tree(rng), p, data, rng):
@@ -775,7 +802,7 @@ func _place_trees(rng: RandomNumberGenerator, data: Terrain3DData, spawn: Vector
 		if tree_max > 0 and placed.size() >= tree_max:
 			break
 		var p := Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
-		if _flat(p - spawn) < spawn_clear + 2.0 or _blocked(p, 1.0):
+		if _flat(p - spawn) < spawn_clear + 2.0 or _blocked(p, 1.0) or _hides(p):
 			continue
 		if rng.randf() > (0.25 + 0.75 * smoothstep(-0.4, 0.4, _groves.get_noise_2d(p.x, p.z))) * tree_chance:
 			continue
