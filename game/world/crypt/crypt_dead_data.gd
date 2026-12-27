@@ -9,7 +9,7 @@ enum Attitude {
 	EMBERS,      ## lancia braci: la terra brucia
 	LEAPS,       ## salta addosso a chi si allontana
 	DRINKS,      ## ogni colpo che va a segno gli ridà vita
-	SHIELD,      ## di fronte non passa niente, finché un colpo di fianco non gli porta via lo scudo
+	SHIELD,      ## di fronte non passa niente, finché i colpi di fianco non gli fanno a pezzi la porta (Gatekeeper)
 	TWINS,       ## sono in due: chi cade si rialza, se l'altro è ancora in piedi
 }
 
@@ -20,6 +20,7 @@ enum Build { BARE, ARMED, SHIELDED }
 @export var line := ""                 ## quello che di lui si racconta: dice anche come affrontarlo
 @export var attitude := Attitude.CALLS
 @export var build := Build.BARE
+@export var half := false              ## la sua porta è già rotta a metà
 @export var names: Array[String] = []  ## gemelli: il nome di ognuno, sulla sua barra
 @export var moves: Array[EnemyMoveData] = []   ## in più delle mosse del corpo; il danno è una quota del suo colpo normale
 @export var phases := PackedFloat32Array()     ## quote di vita a cui cambia (le mosse con `phase` 2)

@@ -21,12 +21,14 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_rune_shard.tres" id="e19"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="e20"]
 [ext_resource type="Resource" path="res://data/items/resources/res_frost_base.tres" id="e21"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/gatekeeper.tscn" id="gate"]
 
 [resource]
 script = ExtResource("e1")
 fights = Array[PackedScene]([ExtResource("e3"), ExtResource("e4")])
 niches = 3
-bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("e7")])
+bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("gate")])
+look = 2
 called = ExtResource("e8")
 dead_health = 840.0
 dead_damage = 50.0

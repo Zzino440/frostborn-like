@@ -504,6 +504,8 @@ static func impact(parent: Node3D, move: EnemyMoveData, origin: Vector3, dir: Ve
 		fx.spread(dir, move.reach, arc, 0.2, until)
 	elif fx is IceBurst:
 		fx.spread(dir, move.reach, arc, move.width if line else 0.0, 0.3 if line else 0.16, until)
+		if fx.rock and line:
+			GroundCrack.run(parent, origin, dir, move.reach, move.width)
 	elif line:
 		GroundCrack.run(parent, origin, dir, move.reach, move.width, Telegraph.FROST if move.icy else Telegraph.DANGER)
 	else:

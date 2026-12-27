@@ -51,7 +51,7 @@ func _process(_delta: float) -> void:
 
 func _start(left: float) -> void:
 	var move := _me.move_now()
-	if _me.data.ranged or (move and move.shape in [EnemyMoveData.Shape.PROJECTILE, EnemyMoveData.Shape.CHARGE]):
+	if _me.data.ranged or (move and (not move.trail or move.shape in [EnemyMoveData.Shape.PROJECTILE, EnemyMoveData.Shape.CHARGE])):
 		return
 	var tint := CALM if not _me.after_player() else Telegraph.FROST if move and move.icy else WARM
 	var hand := _skeleton.get_node_or_null(^"HandR")

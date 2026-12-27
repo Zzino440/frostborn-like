@@ -46,6 +46,7 @@ func lay(who: Enemy) -> void:
 	_rise = CoffinRise.of(who, who.idle_clip(), size)
 	who.global_position = to_global(Vector3(0.0, 0.0, _rise.out))
 	who.rotation.y = 0.0
+	who.bury()
 	_wake.cover(who)
 
 
@@ -69,7 +70,7 @@ func open() -> void:
 	_who.act(_rise.clip)
 	var camera := get_viewport().get_camera_3d()
 	if camera and camera.has_method(&"glance"):
-		camera.call(&"glance", global_position + Vector3(0.0, 0.0, _rise.out * 0.5), CoffinRise.when(CoffinRise.LENGTH) - 0.8)
+		camera.call(&"glance", global_position + Vector3(0.0, 0.0, _rise.out * 0.5), CoffinRise.when(CoffinRise.LENGTH) + _who.take_up_lasts() - 0.8)
 	_wake.open()
 	_move_lid()
 	_straighten()
@@ -84,6 +85,7 @@ func open() -> void:
 		beats.tween_callback(beat[1])
 		gone = at
 	await beats.finished
+	await _who.take_up()
 	_who.home = _who.global_position
 	_who.set_physics_process(true)
 	_who.add_to_group(Targeting.GROUP)

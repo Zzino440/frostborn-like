@@ -19,6 +19,7 @@ const READ := 0.6                      ## secondi per leggere un colpo: in misch
 @export var clip_name := &"enemy/attack"   ## clip che il modello ha già (`wolf_idle1`: l'ululato)
 @export var windup := 0.4              ## secondi della clip all'impatto: con un avviso la clip va più piano (o più svelta) e ci arriva insieme
 @export var one_gesture := false       ## i colpi di `count` stanno tutti nella stessa clip (pugno destro e sinistro): non riparte
+@export var trail := true              ## la scia dietro l'arma; no se colpisce con altro (una spallata, una porta)
 @export var recover := 0.7             ## secondi in cui resta scoperto dopo l'ultimo colpo: è il momento per colpirlo
 @export_group("Colpo")
 @export var damage := 10.0
