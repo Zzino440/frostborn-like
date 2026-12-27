@@ -27,6 +27,8 @@ func _init(indoors := false) -> void:
 	local_coords = false
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visibility_aabb = AABB(Vector3(-60, -20, -60), Vector3(120, 60, 120))
+	if indoors:                            # le stanze di un tumulo vanno a nord una dopo l'altra: la sala del re è oltre i 60 m, e lì gli sbuffi sparivano
+		visibility_aabb = AABB(Vector3(-100, -20, -300), Vector3(200, 60, 340))
 	var motion := ShaderMaterial.new()
 	motion.shader = preload("res://game/world/marks/flurry.gdshader")
 	process_material = motion

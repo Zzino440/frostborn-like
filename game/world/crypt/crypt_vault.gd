@@ -13,8 +13,7 @@ const WAKE := 7.2                      ## metri dalla bara a cui comincia
 var dead := CryptDead.new()
 var loot := {}                         ## oggetto → quantità del suo baule
 
-var _lids: Array[MeshInstance3D] = []
-var _coffins: Array[Vector3] = []
+var _coffins: Array[BarrowCoffin] = []
 var door := BarrowDoor.new()           ## verso la luce: sbarrata finché chi ci sta non è caduto
 var _started := false
 
@@ -34,8 +33,9 @@ func build(seed_value: int, mirrored := false) -> void:
 	door.position = at(exit_cell) + Vector3(0.0, 0.0, 1.0)
 	door.tell(&"hand", 0.55)
 	door.opening.connect(unveil)
-	_coffins.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
-	_lids.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.x < b.position.x)
+	_coffins.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.x < b.position.x)
+	for i in mini(_coffins.size(), dead.bodies.size()):      # senza `prepare` la stanza si monta vuota (prove)
+		_coffins[i].lay(dead.bodies[i])
 
 
 ## Finché lui è in piedi (o dorme) la grata dietro si chiude.
@@ -47,24 +47,15 @@ func _furnish(cell: Vector2i) -> void:
 	if cells[cell] != "R":
 		super(cell)
 		return
-	var c := at(cell)
-	add_piece("sarcophagus", c)
-	for side in [-1.0, 1.0]:           # aperta si aggira: due sponde basse lasciano uscire chi ci sta
-		_block(c + Vector3(0.66 * side, 0.0, 0.0), Vector3(0.24, 1.6, 2.6))
-	var lid := BarrowKit.piece("lid")
-	lid.layers = 2
-	add_child(lid)
-	lid.position = c + Vector3.UP * 0.85
-	_lids.append(lid)
-	_coffins.append(c)
+	_coffins.append(BarrowCoffin.place(self, at(cell)))
 
 
 func _physics_process(_delta: float) -> void:
 	if _started:
 		return
 	var player := get_tree().get_first_node_in_group(&"player") as Node3D
-	if player and Health.of(player).is_alive() and _coffins.any(func(c: Vector3) -> bool:
-			return BarrowTrap.flat(player.global_position, to_global(c)) < WAKE):
+	if player and Health.of(player).is_alive() and _coffins.any(func(c: BarrowCoffin) -> bool:
+			return BarrowTrap.flat(player.global_position, c.global_position) < WAKE):
 		_started = true
 		GameEvents.announced.emit(dead.who.title, dead.who.line)
 		for i in _coffins.size():
@@ -73,9 +64,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func _open(i: int) -> void:
-	await open_coffin(_lids[i], _coffins[i])
-	await _wait(0.2)
-	await climb_out(dead.bodies[i], _coffins[i])
+	_coffins[i].kindled.connect(gasp)
+	await _coffins[i].stir()
+	await _coffins[i].open()
 	dead.start(i)
 
 
@@ -84,7 +75,7 @@ func _on_fell() -> void:
 	await _wait(1.4)
 	var lamp := BarrowKit.lamp(6.0)        # quelle che seguono il PG non arrivano fin lì
 	add_child(lamp)
-	var where := Vector3(0.0, 0.0, _coffins[0].z + 2.4)
+	var where := Vector3(0.0, 0.0, _coffins[0].position.z + 2.4)
 	lamp.position = where + Vector3(0.0, 2.6, 1.0)
 	create_tween().tween_property(lamp, ^"light_energy", 2.0, 1.5)
 	var chest := CHEST.instantiate()
