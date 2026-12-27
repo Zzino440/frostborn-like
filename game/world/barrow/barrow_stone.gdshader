@@ -7,9 +7,11 @@ shader_type spatial;
 // - foschia bassa, umido, gelo e fuliggine stanno qui dentro: nessuno strato trasparente sopra il pavimento.
 // Colori dei vertici dal kit (make_barrow_kit.py): R luce nella fessura, G tinta del blocco, B terra,
 // A quando sta davanti al PG: 1 si abbassa, 0,5 resta com'è, 0 sparisce sotto il pavimento.
-// UV (la scrive la stanza): y = 1 cima della roccia piena; x = quanto arde da sotto (canale), col meno quanto è fonda l'acqua. UV2: il centro
-// dei pilastri; x = -1000 per il carbone dei bracieri.
+// UV (la scrive la stanza): x quanto arde da sotto (canale), col meno quanto è fonda l'acqua; y = 1 solo nebbia, quello che c'è sotto non si
+// sa ancora. UV2: il centro dei pilastri; x = -1000 per il carbone dei bracieri.
 render_mode unshaded, shadows_disabled, fog_disabled;
+
+#include "barrow_dark.gdshaderinc"
 
 // Il 3D del renderer Mobile ha 10 bit lineari (0–2): negli scuri sono quattro livelli in tutto, e la pietra andava a chiazze viola e verdi.
 // Una grana di mezzo scalino li fonde, sfasata nei tre colori: insieme si vedrebbe un tratteggio.
@@ -36,7 +38,6 @@ uniform float gloss = 0.0;                             // ferro: riflette anche 
 
 uniform vec3 torch_color : source_color = vec3(1.0, 0.56, 0.24);
 uniform vec3 king_color : source_color = vec3(1.0, 0.56, 0.24);      // il fuoco della sala del re
-uniform float king_from = -100000.0;                   // z da cui comincia, verso nord
 uniform vec3 hand_color : source_color = vec3(0.92, 0.82, 0.7);
 uniform float hand_light = 0.4;
 uniform vec3 ambient_color : source_color = vec3(0.16, 0.20, 0.28);
@@ -53,12 +54,14 @@ uniform float night = 1.0;                             // prova «Buio»: meno d
 uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);  // da dove si accende (XZ), fin dove è arrivata, z oltre cui è ancora buio
 uniform float asleep = 0.1;
 uniform vec4 grow = vec4(0.0, 0.0, 1.0, 1.0);          // quello che ricopre la pietra cresce verso il re: z da cui comincia, 1/metri, quanto lì e quanto alla sua porta (BarrowRoom.grown)
+uniform float shut = -100000.0;                        // z della porta ancora chiusa: di là solo nebbia (BarrowRift.shut)
 uniform float stir = 1.0;                              // un segno del re: i fuochi si alzano o calano tutti insieme (BarrowOmen)
 
 uniform vec4 live[3];              // xyz posizione, w forza (0 = spento)
 uniform vec4 live_color[3];
 uniform float cut_height = 0.42;
 uniform float cut_z = -100000.0;                       // z del PG per la dissolvenza: a scatti di mezzo metro, così da fermo nessun pezzo resta a metà (BarrowLight)
+uniform vec2 aside = vec2(0.0);                        // il PG è entrato in una stanza di lato: z del passaggio, e quanto (−1 a ovest, 1 a est)
 
 global uniform vec3 player_pos;
 
@@ -81,9 +84,11 @@ void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float cuts = abs(COLOR.a - 0.5) > 0.25 ? 1.0 : 0.0;
-	float limit = COLOR.a < 0.25 ? -1.3 : UV.y > 0.5 && !atlas ? 0.05 : cut_height + 0.09 * (sin(world.x * 4.3 + world.z * 6.1) + sin(world.z * 3.7 - world.x * 2.9));       // il piede che resta è a gobbe, non segato
-	vec2 pin = UV2 == vec2(0.0) ? world.xz : (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).xz;
-	float near = smoothstep(0.25, 0.75, round(pin.y * 2.0) * 0.5 - cut_z) * cuts;          // i perni stanno ogni mezzo metro, come le fermate di cut_z
+	float limit = COLOR.a < 0.25 ? -1.3 : cut_height + 0.09 * (sin(world.x * 4.3 + world.z * 6.1) + sin(world.z * 3.7 - world.x * 2.9));       // il piede che resta è a gobbe, non segato
+	float way_side = UV2.y > 15000.0 ? 1.0 : UV2.y > 7500.0 ? -1.0 : 0.0;                   // accanto al passaggio di una stanza di lato (BarrowRoom.ASIDE)
+	vec2 pin = UV2 == vec2(0.0) ? world.xz : (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y - (15000.0 + 5000.0 * way_side) * abs(way_side), 1.0)).xz;
+	float near = smoothstep(0.25, 0.75, round(pin.y * 2.0) * 0.5 - cut_z);                 // i perni stanno ogni mezzo metro, come le fermate di cut_z
+	near = cuts * (way_side == 0.0 ? near : smoothstep(0.1, 0.9, aside.y * way_side) * step(abs(pin.y - aside.x), 3.0));
 	// si dissolve a puntini (fragment) senza muoversi; la cima si abbassa solo quando ormai non si vede più: mai pietre schiacciate
 	v_gone = vec2(near, limit);
 	float y = near > 0.995 ? min(world.y, limit + max(world.y - limit, 0.0) * 0.003) : world.y;    // non proprio in piano: le facce schiacciate si litigavano a righe
@@ -123,7 +128,7 @@ void vertex() {
 	v_light = hand_color * hand * (0.4 + 0.6 * max(dot(n, hl), 0.0));
 	v_dir = hl * hand;
 	blend.z = mix(1.0, 0.4, smoothstep(30.0, 170.0, h2));               // lontano dal PG anche il buio è più buio
-	blend.z *= UV2.y < -4000.0 ? 2.2 : 1.0;                             // roccia alta che resta sempre intera: senza foschia davanti era una sagoma nera
+	blend.z *= UV2.y < -4000.0 || way_side != 0.0 ? 2.2 : 1.0;          // roccia alta che resta sempre intera: senza foschia davanti era una sagoma nera
 	for (int i = 0; i < LIVE; i++) {
 		if (live[i].w > 0.0) {
 			vec3 to = live[i].xyz - world;
@@ -167,8 +172,11 @@ void fragment() {
 	float foot = max(lamp.b, -v_top.y);                                 // un masso si prendeva tutto il buio del suo stesso piede: una sagoma nera
 	float up = max(v_normal.y, 0.0);
 	float grain = bare ? 0.0 : stone.a - 0.5;
+	if (!atlas && gloss == 0.0 && COLOR.a < 0.25 && COLOR.r < 0.42 * texture(mist_tex, v_world.xz * 0.31).r - 0.02) {     // la cima dei muri finisce a gobbe, non dritta: dietro c'è il vuoto (BarrowRift)
+		discard;
+	}
 	// terra e ghiaia: salgono sull'orlo delle lastre sfrangiate dalla trama, mai con un taglio netto
-	float soil = atlas ? v_mix.x : smoothstep(0.38, 0.62, max(COLOR.b, max(UV.y, v_mix.x)) - grain * 0.9);
+	float soil = atlas ? v_mix.x : smoothstep(0.38, 0.62, max(COLOR.b, v_mix.x) - grain * 0.9);
 
 	// umido: macchie grandi, più scure e più lisce; il pavimento smette di essere la stessa lastra ripetuta
 	float brim = max(-v_top.w, 0.0) * (1.0 - grain * 1.3);               // una pozza riempie prima le conche della terra: il bordo è suo, non della mesh
@@ -187,7 +195,7 @@ void fragment() {
 		color = mix(color, vec3(0.033, 0.023, 0.015) * (0.95 + grain), soil);
 	} else {
 		vec3 ground = texture(ground_tex, (an.y > 0.5 ? v_world.xz : uv) * ground_tile).rgb * earth_color;
-		color = mix(color, mix(ground, rock_color * (0.45 + stone.a), max(UV.y, v_mix.x)), soil);
+		color = mix(color, mix(ground, rock_color * (0.45 + stone.a), v_mix.x), soil);
 	}
 	float coat = min(cover * his, 1.0) * (atlas ? 0.35 : 1.0) * smoothstep(0.5, 0.74, (1.0 - way.a) * 0.75 + up * 0.2 + (1.0 - foot) * 0.45 + COLOR.b * (atlas ? 0.0 : 0.12) - grain * 0.75 + (his - 1.0) * 0.14) * (1.0 - soil * 0.5);       // nelle crepe e nei giunti prima che sulle facce: ci arriva vicino al re
 	color = mix(color, cover_color * (0.6 + stone.a * 0.8), coat);
@@ -216,7 +224,7 @@ void fragment() {
 	vec3 other = shaft_color * max(way.b, 0.0) + glim_color * max(-way.b, 0.0) * v_mix.y;      // luna, o lumini (con il meno)
 	light += other * (0.35 + 0.65 * max(n.y, 0.0));
 	light += ambient_color * v_mix.z * (0.6 + 0.4 * n.y);
-	float dark = COLOR.r * mix(foot, 1.0, max(smoothstep(0.6, 1.8, v_world.y) * 0.7, max(UV.y * (atlas ? 0.0 : 1.0), v_mix.x))) * (v_top.y < 0.0 ? 1.0 : v_top.y);
+	float dark = COLOR.r * mix(foot, 1.0, max(smoothstep(0.6, 1.8, v_world.y) * 0.7, v_mix.x)) * (v_top.y < 0.0 ? 1.0 : v_top.y);
 	vec3 shown = color * light * dark;
 
 	// riflesso bagnato (e ferro): la torcia si specchia dove è umido
@@ -243,7 +251,8 @@ void fragment() {
 
 	// bordo: verso la camera e fuori dai muri la pietra si perde nel buio, a chiazze
 	float seen = smoothstep(0.04, 0.85, lamp.a * (1.0 + (1.0 - lamp.a) * (grain * 1.1 + (way.a - 0.5) * 0.9)));
-	shown *= seen * mix(1.0, 0.6, v_mix.x) * exposure;
+	shown *= mix(1.0, 0.6, v_mix.x) * exposure;
+	shown = mix(atlas ? shown * 0.15 : unlit_rock(stone, v_normal, ambient_color, v_world.z) * exposure, shown, seen);
 	float hot = mix(atlas ? COLOR.b : 0.0, 0.3 + 0.7 * COLOR.g, v_top.z);
 	hot *= v_top.z < 0.5 ? 1.0 : clamp(power * 0.8 + length(v_light) - 0.45, 0.0, 1.0);            // un braciere spento non brilla
 	if (charred) {    // la testa della torcia: legna annerita, crepe più rosse della fiamma che si accendono e si spengono a chiazze
@@ -257,5 +266,9 @@ void fragment() {
 	} else {
 		shown += v_fire.rgb * hot * (0.4 + 0.9 * stone.a) * v_mix.y * 1.3;                 // braci
 	}
-	ALBEDO = shown * v_open + (fract(speck + vec3(0.0, 0.33, 0.67)) - 0.5) * STEP;
+	float known = v_open * (v_world.z > shut - 0.1 ? 1.0 : smoothstep(-1.6, 0.0, v_world.z - shut)) * (atlas ? 1.0 : 1.0 - UV.y);
+	if (known < 1.0) {
+		shown = mix(fog_bank(mist_tex, bank_point(v_world, v_view), deep_color), shown, known);
+	}
+	ALBEDO = shown + (fract(speck + vec3(0.0, 0.33, 0.67)) - 0.5) * STEP;
 }

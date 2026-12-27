@@ -57,6 +57,7 @@ static var _crack_mat: ShaderMaterial
 var state := State.BARRED
 var sign_name := &"worn"
 var on_floor := false                  ## porta di lato: dalla camera i battenti sono di taglio, il segno si ripete a terra
+var pin := 0.0                         ## porta di lato: il perno del suo telaio (BarrowRoom.ASIDE), da dire prima di metterla nella scena
 var gleam := 0.5                       ## luce che passa sotto (0 = di là è buio)
 var is_open: bool:
 	get: return state == State.OPEN
@@ -94,7 +95,7 @@ func _ready() -> void:
 		leaf.position = Vector3(side, 0.0, LEAF_Z)
 		add_child(leaf)
 		var panel := _part("door_left" if side < 0.0 else "door_right")
-		panel.mesh = BarrowRoom.pinned(panel.mesh, Vector2(0.001, 0.0))          # dal cardine: sparisce col telaio, tutto insieme
+		panel.mesh = BarrowRoom.pinned(panel.mesh, Vector2(0.001, pin))          # dal cardine: sparisce col telaio, tutto insieme
 		leaf.add_child(panel)
 		_leaves.append(leaf)
 	if state == State.BARRED:
@@ -140,7 +141,7 @@ func tell(what: StringName, light: float) -> void:
 
 ## Quello che di questa porta fa luce da sé: una stanza ancora al buio lo tiene nascosto (BarrowRoom.light_up_from).
 func gleaming() -> Node3D:
-	return _crack
+	return _crack if is_instance_valid(_crack) else null       # aperta la porta, il filo non c'è più
 
 
 ## La sbarra si ritira nello stipite: da adesso si può aprire.

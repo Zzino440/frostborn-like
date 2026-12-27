@@ -31,11 +31,13 @@ const SIDE := "G+&"
 const CHANNEL := "~-="                  ## caselle col canale sotto
 const VEIL := 0.45                     ## secondi dalla spinta a quando si vede oltre l'architrave
 const GROUPS: Array[StringName] = [Targeting.GROUP, LootContainer.GROUP, MapMarker.GROUP]     ## quello che il giocatore può trovare
-const CAP := -0.6                      ## altezza della terra nera attorno alla stanza
 const ALWAYS := 5000.0                 ## (UV2) sempre basso; col meno, sempre intero
 const ALONE := -9000.0                 ## (UV2) sempre intero, e legge la luce dal filo del muro in dentro: gli speroni di roccia in mezzo alla stanza (il doppio: la stanza sta a est)
 const SQUAT := -6000.0                 ## (UV2) sempre intero, e non si prende tutto il buio che ha al piede: i massi
 const LOW := -2000.0                   ## (UV2) lo stesso per le cose stese a terra, senza la schiaritura della roccia alta: la foschia le faceva azzurre
+const STILL := -3000.0                 ## (UV2) sempre intero, con la luce di tutto il resto: quello che sta in piedi staccato dai muri
+const ASIDE := 10000.0                 ## (UV2) la roccia davanti al passaggio di una stanza di lato: intera finché il PG non ci entra (a est il doppio)
+const PASSAGE := "HG"                  ## da qui si entra in una stanza di lato
 const SINK := Vector2(0.0, 0.5)        ## un muro a nord si abbassa quando il PG è già sulla soglia, non quando l'ha passata
 const LANDING := 2.4                   ## altezza del pianerottolo della scala d'ingresso
 const NORTH := Vector2i(0, -1)
@@ -47,8 +49,9 @@ const TORCH_AT := Vector2(2.32, 0.58)    ## la fiamma di una torcia: altezza e m
 const CHEST := preload("res://game/world/ruins/ruin_chest.tscn")
 const FIXED := "EXGHqO*$b+&~-="         ## accanto a porte, stanze chiuse e canale i muri restano sulla griglia
 const CARPET := 7                      ## caselle per lato del tappeto di terra e lastre (tools/blender/barrow_kit/bedrock.py)
-const LOOSE := ["statue", "standing_stone", "carved_post", "weapon_rack", "great_hammer", "king_tusk", "chain_lamp", "chain_hook", "ladle"]     ## alti e staccati dai muri: davanti al PG si dissolvono tutti insieme, non solo la metà più vicina
+const LOOSE := ["statue", "standing_stone", "carved_post", "weapon_rack", "great_hammer", "king_tusk", "chain_lamp", "chain_hook", "ladle"]     ## alti e staccati dai muri: restano interi come i pilastri (dietro c'è la sagoma del PG)
 const PROUD := 0.2                     ## quanto sporge un muro di pietra grezza (m)
+const HOOD := 3.25                     ## altezza della roccia che copre una stanza nascosta: appena sopra i suoi muri
 
 @export_multiline var plan := ""
 @export var corridor := false          ## ci si passa e basta: la porta in fondo è già pronta
@@ -94,7 +97,7 @@ var body := StaticBody3D.new()
 
 var _away: Array = []                  ## (nodo, gruppo) tolti dal gioco mentre è spenta
 var _veil: MeshInstance3D              ## buio sul passaggio oltre la porta chiusa
-var _cover: MeshInstance3D             ## tetto di roccia sulla stanza nascosta
+var _cover: MeshInstance3D             ## la roccia sulla stanza nascosta
 var _covered := false
 var _sky := -1                         ## il fascio di luce in cima alla scala, spento finché la porta è chiusa
 var _waking: Tween
@@ -104,8 +107,9 @@ var _iron := SurfaceTool.new()
 var _prop := SurfaceTool.new()         ## arredi dell'atlante
 var _torch := SurfaceTool.new()        ## torce al muro
 var _has_torches := false
-var _black := SurfaceTool.new()        ## la cima della roccia piena
+var _drawn := SurfaceTool.new()        ## facce scritte a mano: pozze, ghiaccio, orme, pareti del canale
 var _bands: Array[Transform3D] = []    ## fasce scolpite
+var _holds: Array[float] = []          ## e quando se ne vanno col loro muro (`hold`)
 var _roads: AStarGrid2D                ## le caselle dove si cammina, se c'è un canale di mezzo (`way`)
 var _rng := RandomNumberGenerator.new()
 var _bent: Dictionary[Vector2i, Vector2] = {}      ## spigolo della griglia (a nord-ovest della sua casella) → di quanto è spostato (m)
@@ -127,12 +131,10 @@ func build(seed_value: int, mirrored := false) -> void:
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_prop.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_drawn.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_bend()
 	for cell in cells:
-		if is_solid(cell):
-			_cap(cell)
-		else:
+		if not is_solid(cell):
 			_floor(cell)
 	for cell in cells:
 		if not is_solid(cell):
@@ -164,7 +166,7 @@ func build(seed_value: int, mirrored := false) -> void:
 	melt.finish()
 	if way_up:
 		_way_to_light()
-	_sew_black()
+	_sew_drawn()
 	_sew_bands()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
@@ -407,40 +409,90 @@ func _sew(piece: String, place: Transform3D, where: Vector3, turn: float, iron: 
 		return
 	var mesh := BarrowKit.mesh(piece)
 	if turn == 0.0 and _faces_south(piece):
-		mesh = pinned(mesh, Vector2(where.x, where.z) + SINK)
+		mesh = pinned(mesh, north_pin(where))
 	elif absf(turn) == 90.0 and _faces_south(piece):
 		var side := WEST if turn > 0.0 else EAST
 		var pin := _side_pin(where, side)
-		mesh = pinned(mesh, pin if not piece.begins_with("wall_spur") else Vector2(where.x, ALONE if side == EAST else ALONE * 2.0), pin.y == where.z)
+		var juts := pin.y == where.z or pin.y > ASIDE * 0.5          # dietro c'è altro pavimento da vedere
+		mesh = pinned(mesh, pin if not piece.begins_with("wall_spur") else Vector2(where.x, ALONE if side == EAST else ALONE * 2.0), juts)
 	elif piece.begins_with("pillar"):
 		mesh = pinned(mesh, Vector2(where.x, -ALWAYS))      # resta intera: dietro si vede la sagoma del PG, come dietro gli alberi
 	elif low:
 		mesh = pinned(mesh, Vector2(where.x, LOW))
 	elif piece.begins_with("boulder"):
 		mesh = pinned(mesh, Vector2(where.x, SQUAT))
-	elif piece in ["door_frame", "wall_corner"] or piece in LOOSE:
-		mesh = pinned(mesh, Vector2(where.x, where.z))
+	elif piece == "wall_corner":
+		mesh = pinned(mesh, north_pin(where + (Vector3.RIGHT if turn == 0.0 else Vector3.LEFT)))      # sta su uno spigolo: conta la sua casella
+	elif piece in LOOSE:
+		mesh = pinned(mesh, Vector2(where.x, STILL))
 	elif piece == "coals":
 		mesh = _hot(mesh)
 	(_iron if iron else _prop if BarrowKit.is_prop(piece) else _tool).append_from(mesh, 0, place)
 
 
-## Le cose di un muro a nord (senza giro) si abbassano intere, col muro: mentre il PG passa la porta, vertice per vertice le pietre si
-## stiravano in punte. Per i muri di lato: `_side_pin`.
+## Le cose di un muro (a nord senza giro, di lato con 90°) si abbassano intere, col muro: mentre il PG passa la porta, vertice per vertice
+## le pietre si stiravano in punte. Quando: `north_pin` e `_side_pin`.
 func _faces_south(piece: String) -> bool:
 	return piece.begins_with("wall_") or piece.begins_with("roots_") or piece.begins_with("forge_") or piece in ["niche", "shelves", "frieze", "slab", "dart_face", "banner", "antlers", "icicles", "cobweb", "door_frame", "wall_corner"]
 
 
+## Un muro a nord si abbassa quando il PG gli passa dietro. Se dietro, in quella fila di caselle, non c'è pavimento che possa coprire, sta su
+## finché il PG non esce dalla stanza: allora scende con la porta.
+func north_pin(where: Vector3) -> Vector2:
+	var cell := Vector2i(roundi(where.x / CELL), roundi((where.z + 1.0) / CELL))
+	if exit_cell != Vector2i.ZERO and cell.y > exit_cell.y and range(1, 4).all(func(n: int) -> bool: return is_solid(cell + NORTH * n)):
+		return Vector2(where.x, at(exit_cell).z + 1.0) + SINK
+	return Vector2(where.x, where.z) + SINK
+
+
 ## I muri di lato non coprono mai il PG (la camera guarda verso nord): si muovono il meno possibile. Quelli in fondo alla riga restano
 ## interi, sempre; quelli del passaggio a nord si abbassano con la porta, tutti insieme; quelli del passaggio a sud sono bassi e basta.
-## Il resto (blocchi in mezzo alla stanza) si abbassa pezzo per pezzo, ognuno intero.
+## Una stanza chiusa di lato conta come roccia: solo il suo passaggio, e la roccia che gli sta davanti, si abbassano quando il PG ci entra
+## (`aside`). Il resto (blocchi in mezzo alla stanza) si abbassa pezzo per pezzo, ognuno intero.
 func _side_pin(where: Vector3, side: Vector2i) -> Vector2:
 	var row := roundi(where.z / CELL)
 	if exit_cell != Vector2i.ZERO and row <= exit_cell.y:
 		return Vector2(where.x, at(exit_cell).z + 1.0) + SINK
 	if row >= 0:                       # il passaggio a sud e la scala d'ingresso
 		return Vector2(where.x, ALWAYS)
-	return Vector2(where.x, -ALWAYS if _stands(where) or _to_spur(_beside(where, side), side) >= 0 else where.z)
+	var cell := _beside(where, side)
+	if [cell + side, cell + side + NORTH].any(func(near: Vector2i) -> bool: return cells.get(near, "#") in PASSAGE):
+		return Vector2(where.x, where.z + _aside_mark(-side if is_hidden(cell) else side))
+	return Vector2(where.x, -ALWAYS if _stands(where) or _to_spur(cell, side) >= 0 else where.z)
+
+
+## Il segno in UV2 dei pezzi che si abbassano con chi entra in una stanza di lato, a ovest o a est.
+static func _aside_mark(way: Vector2i) -> float:
+	return ASIDE if way == WEST else ASIDE * 2.0
+
+
+## Il PG (mondo) è in una stanza di lato, o sulla sua soglia: a che z (mondo) sta il passaggio, e da che parte (−1 ovest, 1 est). Zero = no.
+func aside(point: Vector3) -> Vector2:
+	var p := to_local(point)
+	for near: float in [0.0, -0.2, 0.2]:       # un passo prima: quando ci arriva la roccia è già giù
+		var mark: String = cells.get(cell_at(p + Vector3(near, 0.0, 0.0)), "#")
+		var from := HIDDEN if mark in HIDDEN else SIDE if mark in SIDE else ""
+		if from and not _unseen(mark):
+			var door: Vector2i = spot(from[0])[0]
+			for way: Vector2i in [WEST, EAST]:
+				if not is_solid(door - way) and not is_hidden(door - way):
+					return Vector2(global_position.z + at(door).z, way.x)
+	return Vector2.ZERO
+
+
+## Lo stesso perno per quello che sta in `air` e per i segni incisi: quanti metri più a nord del suo posto deve arrivare il PG perché sparisca.
+static func hold(pin: Vector2, line: float) -> float:
+	if pin.y > ASIDE * 1.5:
+		return BarrowAir.EAST
+	if pin.y > ASIDE * 0.5:
+		return BarrowAir.WEST
+	return BarrowAir.STAYS if pin.y < STILL * 0.5 else maxf(line + SINK.y - pin.y, 0.0)
+
+
+## Il perno del muro fra una casella e la roccia da quella parte.
+func pin_of(cell: Vector2i, side: Vector2i) -> Vector2:
+	var line := at(cell) + Vector3(side.x, 0.0, side.y)
+	return north_pin(line) if side == NORTH else _side_pin(line, side)
 
 
 ## La casella di pavimento di un muro di lato, dal punto sul suo filo.
@@ -461,14 +513,15 @@ func _to_spur(cell: Vector2i, side: Vector2i) -> int:
 	return many if cells.get(cell + side) == "#" else -1
 
 
-## Muro di lato oltre il quale la stanza è finita, in questa riga e nelle due più a nord.
+## Muro di lato oltre il quale la stanza è finita, in questa riga e nelle due più a nord. Quelle chiuse sono altre stanze: contandole i
+## muri accanto andavano e venivano a ogni passo.
 func _stands(where: Vector3) -> bool:
 	var row := roundi(where.z / CELL)
 	if row >= 0:
 		return false
 	var edge := where.x / CELL
 	for way: int in [-1, 1]:
-		if cells.keys().all(func(cell: Vector2i) -> bool: return (cell.x - edge) * way < 0.0 or cell.y > row or cell.y < row - 2 or is_solid(cell)):
+		if cells.keys().all(func(cell: Vector2i) -> bool: return (cell.x - edge) * way < 0.0 or cell.y > row or cell.y < row - 2 or is_solid(cell) or is_hidden(cell)):
 			return true
 	return false
 
@@ -500,11 +553,11 @@ func _hot(mesh: Mesh) -> ArrayMesh:
 
 
 ## Un fuoco: fiamma, alone, scintille, filo di fumo e punto luce. Con `power` 0 è spento e aspetta `light_flame` (o chi gli cambia la forza a mano).
-## `lift` = quanto la fiamma sta sopra il punto, senza spostare la luce; `stands` = su un muro che resta intero davanti al PG.
-func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.torch, lift := 0.0, stands := false) -> void:
+## `lift` = quanto la fiamma sta sopra il punto, senza spostare la luce; `stays` = quando se ne va col suo muro (`hold`).
+func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.torch, lift := 0.0, stays := 0.0) -> void:
 	var on := 1.0 if power > 0.0 else 0.0
-	var smoke := air.put(BarrowAir.Kind.SMOKE, where + Vector3.UP * size.y * 0.5, Vector2(0.8, 1.6), tint, on, 0.0, randf(), stands) if size.y > 0.7 else -1       # prima della fiamma: le sta dietro
-	var flame := air.put(BarrowAir.Kind.FLAME, where + Vector3.UP * lift, size * FLAME, tint, on, 1.0, randf(), stands)
+	var smoke := air.put(BarrowAir.Kind.SMOKE, where + Vector3.UP * size.y * 0.5, Vector2(0.8, 1.6), tint, on, 0.0, randf(), stays) if size.y > 0.7 else -1       # prima della fiamma: le sta dietro
+	var flame := air.put(BarrowAir.Kind.FLAME, where + Vector3.UP * lift, size * FLAME, tint, on, 1.0, randf(), stays)
 	flames.append(flame)
 	if smoke >= 0:
 		air.follow(flame, smoke, 1.0)
@@ -514,7 +567,7 @@ func add_torch(where: Vector3, power: float, size: Vector2, tint := BarrowKit.to
 	steady.append(power > 0.0)
 	settled.append(false)
 	for i in maxi(roundi(grown(BarrowKit.look.embers) * 8.0 * size.y), 3 if size.y > 0.7 else 0):
-		air.follow(flame, air.put(BarrowAir.Kind.EMBER, where + Vector3.UP * 0.1, Vector2.ONE * randf_range(0.022, 0.045), tint, on * 1.6, size.x * 0.5, randf(), stands), 1.6)
+		air.follow(flame, air.put(BarrowAir.Kind.EMBER, where + Vector3.UP * 0.1, Vector2.ONE * randf_range(0.022, 0.045), tint, on * 1.6, size.x * 0.5, randf(), stays), 1.6)
 
 
 ## La luce di quello che scotta senza fiamma (il metallo nel canale): aspetta spenta, la accende `light_flame`. Ritorna il suo numero.
@@ -531,7 +584,7 @@ func add_heat(where: Vector3) -> int:
 ## Un lumino (candele): fiammella e una luce piccola già cotta.
 func add_glim(where: Vector3, power := 0.5, size := 0.16) -> void:
 	if size > 0.0:
-		air.put(BarrowAir.Kind.FLAME, where, Vector2(size * 0.6, size), BarrowKit.look.glim, 1.0, 1.5)
+		air.put(BarrowAir.Kind.FLAME, where, Vector2(size * 0.6, size), BarrowKit.look.glim, 1.0, 1.5, randf(), BarrowAir.STAYS)
 	glims.append(Vector4(where.x, where.y + 0.1, where.z, power * night))
 
 
@@ -685,29 +738,14 @@ func _read(mirrored: bool) -> void:
 		spots[mark].append(cell)
 
 
-## Terra nera al posto della roccia piena, sempre sotto il pavimento: alta, camminando verso sud spuntava alle spalle del PG in blocchi
-## neri che coprivano la stanza.
-func _cap(cell: Vector2i) -> void:
-	var c := at(cell)
-	_black.set_normal(Vector3.UP)
-	_black.set_color(Color(1, _rng.randf(), 1, 1))
-	_black.set_uv(Vector2(0, 1))
-	var a := c + Vector3(-1, CAP, -1)
-	var b := c + Vector3(1, CAP, -1)
-	var d := c + Vector3(1, CAP, 1)
-	var e := c + Vector3(-1, CAP, 1)
-	for v: Vector3 in [a, b, d, a, d, e]:
-		_black.add_vertex(v)
-
-
 ## Una faccia di roccia scritta a mano (`a` in alto a sinistra, poi in senso orario visto da davanti): le pareti del canale. `high` e `low`:
 ## quanto arde in cima e al piede, col metallo sotto.
 func add_rock(a: Vector3, b: Vector3, c: Vector3, d: Vector3, out: Vector3, tint: float, high: float, low: float) -> void:
-	_black.set_normal(out)
-	_black.set_color(Color(1.0, tint, 0.0, 0.5))
+	_drawn.set_normal(out)
+	_drawn.set_color(Color(1.0, tint, 0.0, 0.5))
 	for v: Vector3 in [a, b, c, a, c, d]:
-		_black.set_uv(Vector2(high if v == a or v == b else low, 0.0))
-		_black.add_vertex(v)
+		_drawn.set_uv(Vector2(high if v == a or v == b else low, 0.0))
+		_drawn.add_vertex(v)
 
 
 ## Terra battuta con le lastre che restano. Nelle caselle vuote, ogni tanto, una pozza o una griglia.
@@ -799,8 +837,8 @@ func add_puddle(where: Vector3) -> void:
 	var wide := Vector2(chance.randf_range(0.85, 1.25), chance.randf_range(0.7, 1.0))
 	const SIDES := 20
 	const RINGS: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.72, 0.42), Vector2(0.36, 0.85), Vector2(0.0, 1.0)]       # raggio, quanto è fonda
-	_black.set_normal(Vector3.UP)
-	_black.set_color(Color(1.0, 0.3, 0.95, 0.5))
+	_drawn.set_normal(Vector3.UP)
+	_drawn.set_color(Color(1.0, 0.3, 0.95, 0.5))
 	for r in RINGS.size() - 1:
 		for k in SIDES:
 			var corners: Array[Vector3] = []
@@ -810,15 +848,15 @@ func add_puddle(where: Vector3) -> void:
 				var p := (Vector2(cos(a), sin(a)) * wide * far).rotated(phase)
 				corners.append(where + Vector3(p.x, 0.012 if q.y > 0 else -0.02, p.y))
 			for i: int in [0, 1, 2, 0, 2, 3]:
-				_black.set_uv(Vector2(-RINGS[r + (1 if i > 1 else 0)].y, 0.0))
-				_black.add_vertex(corners[i])
+				_drawn.set_uv(Vector2(-RINGS[r + (1 if i > 1 else 0)].y, 0.0))
+				_drawn.add_vertex(corners[i])
 
 
 ## Una vena di ghiaccio lungo `path`, larga `half` da ogni parte: lo stesso delle pozze gelate, dentro un solco di terra fra le lastre.
 func add_ice(path: PackedVector3Array, half: PackedFloat32Array) -> void:
 	const ACROSS: Array[Vector3] = [Vector3(-1.0, -0.02, 0.0), Vector3(-0.6, 0.022, 0.5), Vector3(0.0, 0.026, 1.0), Vector3(0.6, 0.022, 0.5), Vector3(1.0, -0.02, 0.0)]     # di lato, in alto, quanto è fonda
-	_black.set_normal(Vector3.UP)
-	_black.set_color(Color(1.0, 0.3, 0.95, 0.5))
+	_drawn.set_normal(Vector3.UP)
+	_drawn.set_color(Color(1.0, 0.3, 0.95, 0.5))
 	for i in path.size() - 1:
 		var side := _side_of(path, i) * half[i]
 		var ahead := _side_of(path, i + 1) * half[i + 1]
@@ -827,21 +865,21 @@ func add_ice(path: PackedVector3Array, half: PackedFloat32Array) -> void:
 			var b := ACROSS[k + 1]
 			for corner: Array in [[path[i] + side * a.x, a], [path[i + 1] + ahead * a.x, a], [path[i + 1] + ahead * b.x, b],
 					[path[i] + side * a.x, a], [path[i + 1] + ahead * b.x, b], [path[i] + side * b.x, b]]:      # orario visto da sopra
-				_black.set_uv(Vector2(-corner[1].z, 0.0))
-				_black.add_vertex(Vector3(corner[0].x, corner[1].y, corner[0].z))
+				_drawn.set_uv(Vector2(-corner[1].z, 0.0))
+				_drawn.add_vertex(Vector3(corner[0].x, corner[1].y, corner[0].z))
 
 
 ## L'orma di uno stivale che va verso `yaw` (radianti, 0 = nord): suola e tacco, scuri nella polvere.
 func add_print(where: Vector3, yaw: float) -> void:
-	_black.set_normal(Vector3.UP)
-	_black.set_color(Color(0.3, 0.3, 0.95, 0.5))
-	_black.set_uv(Vector2.ZERO)
+	_drawn.set_normal(Vector3.UP)
+	_drawn.set_color(Color(0.3, 0.3, 0.95, 0.5))
+	_drawn.set_uv(Vector2.ZERO)
 	for part: Rect2 in [Rect2(0.0, -0.075, 0.052, 0.09), Rect2(0.0, 0.09, 0.04, 0.045)]:         # centro e mezze misure
 		for k in 8:
 			for a: float in [-1.0, TAU * k / 8.0, TAU * (k + 1) / 8.0]:
 				var out := Vector2.ZERO if a < 0.0 else Vector2(cos(a), sin(a)) * part.size
 				var p := (part.position + out).rotated(-yaw)
-				_black.add_vertex(where + Vector3(p.x, 0.024, p.y))
+				_drawn.add_vertex(where + Vector3(p.x, 0.024, p.y))
 
 
 ## Una radice che striscia lungo `path`: mezzo tubo con la corteccia dell'atlante, che ogni tanto rientra nella terra.
@@ -929,15 +967,14 @@ func _wall(cell: Vector2i, side: Vector2i) -> void:
 			if not _has_torches:
 				_has_torches = true
 				_torch.begin(Mesh.PRIMITIVE_TRIANGLES)
-			var line := at(cell) + Vector3(side.x, 0.0, side.y)
-			var pin := Vector2(line.x, line.z) + SINK if side == NORTH else _side_pin(line, side)
+			var pin := pin_of(cell, side)
 			_torch.append_from(pinned(BarrowKit.mesh("torch"), pin), 0, wall)
-			var stands := pin.y == -ALWAYS
-			air.stain(wall * Vector3(0.0, 2.7, 0.27), wall.basis.z, Vector2(1.7, 1.5), 0.85, stands)
-			add_torch(wall * Vector3(0.0, TORCH_AT.x, TORCH_AT.y), 1.9, Vector2(0.82, 1.25), BarrowKit.torch, 0.0, stands)
+			var stays := hold(pin, at(cell).z + side.y)
+			air.stain(wall * Vector3(0.0, 2.7, 0.27), wall.basis.z, Vector2(1.7, 1.5), 0.85, stays)
+			add_torch(wall * Vector3(0.0, TORCH_AT.x, TORCH_AT.y), 1.9, Vector2(0.82, 1.25), BarrowKit.torch, 0.0, stays)
 		"F":
 			add_wall("frieze", wall, cell, side)
-			_carve(Vector2(1.8, 0.45), wall * Transform3D(Basis(), Vector3(0.0, 1.5, 0.115)))
+			_carve(Vector2(1.8, 0.45), wall * Transform3D(Basis(), Vector3(0.0, 1.5, 0.115)), hold(pin_of(cell, side), at(cell).z + side.y))
 		"K":
 			add_wall("slab", wall, cell, side)
 		"V":
@@ -959,6 +996,7 @@ func _bare(cell: Vector2i, side: Vector2i, mark: String) -> String:
 ## Muro crepato fra la stanza e quella nascosta, che resta sotto un tetto nero finché non lo si sfonda.
 func _hide(cell: Vector2i, side: Vector2i) -> void:
 	secret = BarrowSecret.new()
+	secret.pin = _aside_mark(side) if side != NORTH else 0.0
 	add_child(secret)
 	secret.position = at(cell) + Vector3(side.x, 0.0, side.y)
 	secret.rotation_degrees.y = 0.0 if side == NORTH else 90.0 if side == WEST else -90.0
@@ -979,12 +1017,13 @@ func unveil() -> void:
 		air.set_level(_sky, 0.32)
 
 
-## Scatola nera senza fondo: dalla camera non si vede cosa c'è dentro.
+## Un tetto di nebbia (UV.y = 1, barrow_stone.gdshader): dalla camera non si vede cosa c'è sotto.
 func _dark_box(low: Vector3, high: Vector3) -> MeshInstance3D:
 	var dark := SurfaceTool.new()
 	dark.begin(Mesh.PRIMITIVE_TRIANGLES)
 	dark.set_normal(Vector3.UP)
 	dark.set_color(Color(0, 0, 0, 0.5))
+	dark.set_uv(Vector2(0.0, 1.0))
 	var a := Vector3(low.x, high.y, low.z)
 	var b := Vector3(high.x, high.y, low.z)
 	var c := high
@@ -1004,6 +1043,7 @@ func _close_side(cell: Vector2i, way: Vector2i) -> void:
 	var where := at(cell) + Vector3(way.x, 0.0, way.y)
 	var turn := 90.0 if way == WEST else -90.0
 	add_piece("door_frame", where, turn)
+	side.door.pin = _aside_mark(way)
 	add_child(side.door)
 	side.door.position = where
 	side.door.rotation_degrees.y = turn
@@ -1011,18 +1051,17 @@ func _close_side(cell: Vector2i, way: Vector2i) -> void:
 	side.found.connect(_open_up)              # la luce si ricuoce con dentro anche lei
 
 
-## Tetto e fianchi neri sulle caselle di questi segni; `cell` = la casella della stanza da cui ci si entra.
+## Roccia piena sulle caselle di questi segni, tetto e fianchi: da fuori la stanza non c'è. `cell` = la casella da cui ci si entra.
 func _cover_cells(marks: String, cell: Vector2i) -> MeshInstance3D:
-	var dark := SurfaceTool.new()
-	dark.begin(Mesh.PRIMITIVE_TRIANGLES)
-	dark.set_normal(Vector3.UP)
-	dark.set_color(Color(0, 0, 0, 0.5))       # nero e basta: con la trama si vedeva la scatola
+	var rock := SurfaceTool.new()
+	rock.begin(Mesh.PRIMITIVE_TRIANGLES)
+	rock.set_smooth_group(-1)
+	rock.set_color(Color(1.0, 0.5, 0.0, 0.5))
 	for hidden in cells:
 		if not cells[hidden] in marks:
 			continue
 		var c := at(hidden)
-		for v: Vector3 in [Vector3(-1, 3, -1.6), Vector3(1, 3, -1.6), Vector3(1, 3, 1.42), Vector3(-1, 3, -1.6), Vector3(1, 3, 1.42), Vector3(-1, 3, 1.42)]:
-			dark.add_vertex(c + v)
+		_crag(rock, c + Vector3(-1.0, HOOD, -1.6), Vector3(2.0, 0.0, 0.0), Vector3(0.0, 0.0, 3.02))
 		for way: Vector2i in [SOUTH, EAST, WEST]:       # e i fianchi, che da sud si vedrebbe dentro
 			if cells.get(hidden + way, "?") in marks:
 				continue
@@ -1032,15 +1071,19 @@ func _cover_cells(marks: String, cell: Vector2i) -> MeshInstance3D:
 			var south := maxf(across.z, 0.0) - maxf(-across.z, 0.0)      # i fianchi arrivano fin dove arriva il tetto
 			var a := face - across * (1.42 if south < 0.0 else 1.0)
 			var b := face + across * (1.42 if south > 0.0 else 1.0)
-			for v: Vector3 in [a, b, b + Vector3.UP * 3, a, b + Vector3.UP * 3, a + Vector3.UP * 3, a, b + Vector3.UP * 3, b, a, a + Vector3.UP * 3, b + Vector3.UP * 3]:
-				dark.add_vertex(v)
-	var cover := MeshInstance3D.new()
-	cover.mesh = dark.commit()
-	cover.material_override = BarrowKit.STONE
-	cover.layers = 2
-	cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(cover)
-	return cover
+			_crag(rock, b + Vector3.UP * HOOD, a - b, Vector3.DOWN * (HOOD + 0.4))
+	rock.generate_normals()
+	return _finish(rock, BarrowKit.STONE, "Cover")
+
+
+## Una faccia di roccia da `corner`, larga `u` e lunga `v`: smossa punto per punto a seconda di dove sta, così le vicine combaciano.
+func _crag(rock: SurfaceTool, corner: Vector3, u: Vector3, v: Vector3) -> void:
+	var many := Vector2i(ceili(u.length() / 0.6), ceili(v.length() / 0.6))
+	for x in many.x:
+		for y in many.y:
+			for bit: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var p := corner + u * (float(x + bit.x) / many.x) + v * (float(y + bit.y) / many.y)
+				rock.add_vertex(p + Vector3(_waves.get_noise_3dv(p * 4.0), 0.5 * _waves.get_noise_3dv(p * 4.0 + Vector3.ONE * 40.0), _waves.get_noise_3dv(p * 4.0 - Vector3.ONE * 40.0)) * 0.5)
 
 
 ## Il muro è caduto: via il tetto, il braciere prende.
@@ -1149,6 +1192,11 @@ func _unseen(mark: String) -> bool:
 	return (_covered and mark in HIDDEN) or (side != null and side.door.is_shut and mark in SIDE)
 
 
+## Dove finisce la stanza, a nord: la soglia della porta in fondo.
+func far_end() -> Vector3:
+	return at(exit_cell) + Vector3(0.0, 0.0, -1.0)
+
+
 ## Il rettangolo di stanza che la mappa della luce copre (XZ locale). Non passa le porte: là comincia quella dopo.
 func light_area() -> Rect2:
 	var low := 1000
@@ -1177,7 +1225,15 @@ func edges(p: Vector3) -> Vector2:
 			var ends := ends_of(under, SOUTH)
 			south = lerpf(ends[0].y, ends[1].y, clampf((q.x - ends[0].x) / (ends[1].x - ends[0].x), 0.0, 1.0)) - q.y
 			break
-	return Vector2(best if inside else -best * (0.12 if cells.get(cell, "#") == "N" else 1.0), south)      # chi dorme in una nicchia si vede anche col muro abbassato
+	return Vector2(best if inside else -best * (0.12 if _in_niche(cell, p, best) else 1.0), south)
+
+
+## Dentro l'arco di una nicchia, non nella roccia attorno: chi ci dorme si vede anche col muro abbassato.
+func _in_niche(cell: Vector2i, p: Vector3, deep: float) -> bool:
+	if deep > 1.3 or cells.get(cell, "#") != "N":
+		return false
+	var off := p - at(cell)
+	return (absf(off.x) < 0.85 and not (_shut(cell + NORTH) and _shut(cell + SOUTH))) or (absf(off.z) < 0.85 and not (_shut(cell + EAST) and _shut(cell + WEST)))
 
 
 func _shut(cell: Vector2i) -> bool:
@@ -1186,9 +1242,10 @@ func _shut(cell: Vector2i) -> bool:
 	return is_solid(cell) or _unseen(cells[cell])
 
 
-## Fascia a catena scolpita (larga `size`): tutte quelle della stanza in un MultiMesh solo.
-func _carve(size: Vector2, place: Transform3D) -> void:
+## Fascia a catena scolpita (larga `size`): tutte quelle della stanza in un MultiMesh solo. `stays` = quando se ne va col suo muro (`hold`).
+func _carve(size: Vector2, place: Transform3D, stays := 0.0) -> void:
 	_bands.append(place.scaled_local(Vector3(size.x, size.y, 1.0)))
+	_holds.append(stays)
 
 
 func _sew_bands() -> void:
@@ -1197,10 +1254,12 @@ func _sew_bands() -> void:
 	var one := BarrowKit.carving(BarrowKit.BAND, Vector2.ONE)
 	var all := MultiMesh.new()
 	all.transform_format = MultiMesh.TRANSFORM_3D
+	all.use_custom_data = true
 	all.mesh = one.mesh
 	all.instance_count = _bands.size()
 	for i in _bands.size():
 		all.set_instance_transform(i, _bands[i])
+		all.set_instance_custom_data(i, Color(_holds[i], 0.0, 0.0, 0.0))
 	var shown := MultiMeshInstance3D.new()
 	shown.multimesh = all
 	shown.material_override = one.material_override
@@ -1258,7 +1317,7 @@ func _furnish(cell: Vector2i) -> void:
 func add_pillar(where: Vector3) -> void:
 	var piece := BarrowKit.look.pillars[_rng.randi_range(0, BarrowKit.look.pillars.size() - 1)]
 	if piece == &"pillar_stone":
-		_carve(Vector2(0.62, 0.155), Transform3D(Basis(), where + Vector3(0.0, 1.78, 0.34)))
+		_carve(Vector2(0.62, 0.155), Transform3D(Basis(), where + Vector3(0.0, 1.78, 0.34)), BarrowAir.STAYS)
 	add_piece(piece, where, 0.0 if piece == &"pillar_stone" else _rng.randf_range(0.0, 360.0))
 	add_post(where, 0.5, 3.0)
 
@@ -1308,10 +1367,12 @@ func add_post(where: Vector3, radius: float, height: float, dark := true) -> voi
 		shades.append(Vector4(where.x, where.z, radius, 1.0 if height > 2.0 else 0.0))
 
 
-## I neri scritti a mano entrano nella mesh della stanza: `append_from` cuce solo quello che ha gli indici.
-func _sew_black() -> void:
-	_black.index()
-	_tool.append_from(_black.commit(), 0, Transform3D())
+## Le facce scritte a mano entrano nella mesh della stanza: `append_from` cuce solo quello che ha gli indici.
+func _sew_drawn() -> void:
+	_drawn.index()
+	var drawn := _drawn.commit()
+	if drawn.get_surface_count():
+		_tool.append_from(drawn, 0, Transform3D())
 
 
 func _finish(tool_used: SurfaceTool, material: Material, called: String, parent: Node3D = self) -> MeshInstance3D:

@@ -33,15 +33,18 @@ var here := 0                          ## stanza in cui sta il PG
 var place: PlaceData
 var depths: BarrowDepths               ## tumulo senza fondo: chi tiene il conto dei piani (null = discesa normale)
 var trials: Array[StringName] = []     ## prove accese davanti alla porta (BarrowTrials): valgono per questa discesa
+var sure_side := false                 ## le camerette ci sono di sicuro, dove la pianta ne ha una (foto e prove)
 
 var _rng := RandomNumberGenerator.new()
 var _player: Node3D
 var _relight := 0.0
 var _light := BarrowLight.new()        ## torce cotte nella pietra, fuochi vivi, ombre sotto i piedi
+var _rift := BarrowRift.new()          ## quello che c'è oltre i muri
 var _omen := BarrowOmen.new()          ## i segni del re che si avvicina
 var _stray := 1.5
 var _left := false
 var _seen := 0                         ## la stanza più avanti in cui si è stati
+var _ended := false                    ## si è aperto il fondo dell'ultima stanza: di là si vede
 var _warned: Dictionary[int, bool] = {}
 var _exits: Array[Vector3] = []        ## punti da cui si esce (mondo)
 var _grate: BarrowGate                 ## quella che cade alle spalle di chi entra nell'ultima sala
@@ -61,6 +64,7 @@ func _ready() -> void:
 	_rng.seed = seed_value
 	_prepare()
 	add_child(_light)
+	add_child(_rift)
 	_omen.setup(self, _light)
 	add_child(_omen)
 	exit_reached.connect(Settings.set_underground.bind(false))       # la mappa del mondo si apre sopra: il tumulo resta caricato
@@ -121,6 +125,7 @@ func rebuild() -> void:
 	ring_door = null
 	here = 0
 	_seen = 0
+	_ended = false
 	_left = false
 	_down = Vector3.INF
 	_assemble()
@@ -180,7 +185,7 @@ func _assemble() -> void:
 		room.deep = float(rooms.size()) / maxi(scenes.size() - 1, 1)
 		if depths:                         # al re di questa pietra si arriva in cinque piani
 			room.deep = ((depths.depth - 1) % BarrowDepths.KING_EVERY + room.deep) / BarrowDepths.KING_EVERY
-		room.with_side = room.plan.contains("G") and _sides < most_sides() and _rng.randf() < SIDE_ODDS
+		room.with_side = room.plan.contains("G") and _sides < most_sides() and (_rng.randf() < SIDE_ODDS or sure_side)
 		_sides += int(room.with_side)
 		room.told = _told
 		room.build(_rng.randi(), _rng.randf() < 0.5)
@@ -191,6 +196,8 @@ func _assemble() -> void:
 	_build_end(holder, at)
 	_mark_doors()
 	_light.bake(rooms, BarrowTrials.HALF_LIGHT if &"dark" in trials else 1.0)
+	_rift.dig(rooms, _light.bakes, seed_value)
+	_know(0)
 	_omen.begin()
 
 
@@ -411,6 +418,7 @@ func _fill_hall() -> void:
 			hall.song = song
 	hall.king_rose.connect(_on_king_rose)
 	hall.king_fell.connect(_on_king_fell)
+	hall.way_opened.connect(_know.bind(rooms.size()))
 
 
 ## Tre lastre coi segni della porta ad anelli, in tre stanze diverse (le più lontane dall'ingresso se sono di più).
@@ -678,6 +686,7 @@ func _slab_sign(room: BarrowRoom, cell: Vector2i, texture: Texture2D) -> MeshIns
 			mark.transform = room.wall_at(cell + way, -way) * Transform3D(Basis(), Vector3(0.0, 1.36, 0.16))
 			mark.set_instance_shader_parameter(&"glow", Color(BarrowKit.fire, 0.35))
 			mark.set_instance_shader_parameter(&"light", 0.9)
+			mark.set_instance_shader_parameter(&"stays", float(room.pin_of(cell + way, -way).y <= BarrowRoom.STILL))
 			return mark
 	return null
 
@@ -728,7 +737,7 @@ func _call_back_strays() -> void:
 
 func _enter_room() -> void:
 	_show_rooms()
-	_seen = maxi(_seen, here)
+	_know(here)
 	plan_changed.emit()
 	if rooms[here] == hall and is_instance_valid(hall.king) and Health.of(hall.king).is_alive():   # caduto e sparito: si rientra liberi
 		_shut_behind()
@@ -770,11 +779,18 @@ func _in_sight(i: int) -> bool:
 func _reveal(i: int, door: Node3D) -> void:
 	if i < doors.size() and doors[i]:
 		rooms[i].unveil()
-	_seen = clampi(i + 1, _seen, rooms.size() - 1)
+	_know(i + 1)
 	if i + 1 < rooms.size():
 		_show_rooms()
 		rooms[i + 1].light_up_from(door.global_position, REVEAL)
 	plan_changed.emit()
+
+
+## La stanza `i` si è vista. Oltre l'ultima porta ancora chiusa c'è solo nebbia (BarrowRift): si apre anche quella, e si vede tutto.
+func _know(i: int) -> void:
+	_seen = clampi(i, _seen, rooms.size() - 1)
+	_ended = _ended or i >= rooms.size()
+	BarrowRift.shut(BarrowRift.OPEN if _ended else rooms[_seen].to_global(rooms[_seen].far_end()).z)
 
 
 ## Porta aperta: di là ci si muove, ma chi aspettava lascia il tempo di guardare.

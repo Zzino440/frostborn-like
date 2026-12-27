@@ -75,6 +75,7 @@ func _build_end(holder: Node3D, at: Vector3) -> void:
 	vault.build(_rng.randi(), _rng.randf() < 0.5)
 	vault.fell.connect(_on_dead_fell)
 	rooms.append(vault)
+	vault.door.opening.connect(_know.bind(rooms.size()))
 	for i in rooms.size() - 1:
 		_fill(i)
 	vault.loot = _without_aside(_dead_loot())

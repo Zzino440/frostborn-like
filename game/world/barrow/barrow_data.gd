@@ -43,6 +43,15 @@ enum Vein { MELT, ICE, ROOT, STEPS }           ## metallo fuso, ghiaccio, radici
 @export_range(0.0, 1.0, 0.05) var rough := 0.5        ## quanti muri nudi sono pietra grezza, a tratti: lastroni in piedi, roccia che affiora
 @export var walls: Dictionary[StringName, float] = {}      ## muri diversi in mezzo a quelli nudi: pezzo → quota
 @export var pillars: Array[StringName] = [&"pillar_stack_0", &"pillar_stack_1"]     ## i suoi pilastri
+@export_group("Oltre i muri")
+@export var deep_color := Color(0.19, 0.24, 0.26)     ## la nebbia sotto le stanze e oltre le porte chiuse (BarrowRift)
+@export_range(0.0, 1.0, 0.05) var deep_mist := 0.75   ## quanta ce n'è
+@export var deep_glow := Color(1, 0.4, 0.1, 0.0)      ## la luce che sale dal fondo (alfa = quanta)
+@export var pool_color := Color(0, 0, 0, 0)           ## il fondo, se se ne vede uno: crosta sul metallo, ghiaccio, acqua nera (alfa 0 = no)
+@export_range(3.0, 9.0, 0.5) var pool_deep := 6.5     ## e quanto è giù
+@export var lights_color := Color(1, 0.7, 0.4, 0.0)   ## lumini nel buio (alfa = quanti)
+@export var lights := Vector4(2.4, 0.1, 0.0, 0.0)     ## a che profondità, raggio, m/s verso nord, 1 = a coppie: occhi
+@export var giants: Array[StringName] = [&"pillar_stack_0", &"pillar_stack_1"]      ## pezzi del kit grandi quattro volte, in piedi sul fondo
 @export_group("Chi ci abita")
 @export var sleepers: Array[PackedScene] = []  ## nelle nicchie
 @export var guards: Array[PackedScene] = []

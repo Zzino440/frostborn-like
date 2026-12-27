@@ -8,6 +8,8 @@ signal found
 const HITS := 3
 const ICON := preload("res://assets/items/tools/pickaxe/tool_pickaxe_base_icon_v01.png")
 
+var pin := 0.0                         ## il perno dei muri accanto (BarrowRoom.ASIDE), da dire prima di metterlo nella scena
+
 var _wall: MeshInstance3D
 var _use := Interactable.new()
 var _broken := false
@@ -16,7 +18,7 @@ var _broken := false
 func _ready() -> void:
 	set_meta(&"surface", &"stone")
 	_wall = BarrowKit.piece("wall_cracked")
-	_wall.mesh = BarrowRoom.pinned(_wall.mesh, Vector2(0.001, 0.0))       # davanti al PG sparisce tutto insieme, come i muri accanto
+	_wall.mesh = BarrowRoom.pinned(_wall.mesh, Vector2(0.001, pin))       # davanti al PG sparisce tutto insieme, come i muri accanto
 	_wall.layers = 2
 	add_child(_wall)
 	var shape := CollisionShape3D.new()

@@ -6,6 +6,7 @@ extends BarrowRoom
 
 signal king_rose(king: Node3D)
 signal king_fell
+signal way_opened                      ## il muro in fondo si muove
 
 const SIDES := 28
 const RADIUS := CELL * SIDES / TAU
@@ -14,6 +15,7 @@ const COFFIN := CENTER + Vector3(0.0, 0.0, -4.7)
 const BRAZIERS: Array[float] = [28.0, -28.0, 66.0, -66.0, 104.0, -104.0, 146.0, -146.0]   ## gradi da sud, nell'ordine in cui si accendono
 const WAKE := 8.6                      ## metri dal sarcofago a cui comincia tutto
 const SONG_STONE := preload("res://game/systems/galdr/song_stone.tscn")
+const GLOOM := 0.3                     ## quanto si vede la roccia attorno finché il re dorme (BarrowRift.dim)
 
 var king: Node3D
 var loot := {}                         ## oggetto → quantità del baule del re
@@ -29,13 +31,14 @@ var _started := false
 func build(seed_value: int, _mirrored := false) -> void:
 	_rng.seed = seed_value
 	_lay(seed_value)
+	BarrowRift.dim(GLOOM)
 	corridor = true
 	add_child(air)
 	add_child(melt)
 	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_iron.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_prop.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_black.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_drawn.begin(Mesh.PRIMITIVE_TRIANGLES)
 	body.name = "Body"
 	body.set_meta(&"surface", &"stone")
 	add_child(body)
@@ -53,7 +56,7 @@ func build(seed_value: int, _mirrored := false) -> void:
 	_furnish_hall()
 	add_ascent(CENTER + Vector3(0.0, 0.0, -RADIUS))      # dietro il muro in fondo
 	melt.finish()
-	_sew_black()
+	_sew_drawn()
 	_sew_bands()
 	_finish(_tool, BarrowKit.STONE, "Stone")
 	_finish(_iron, BarrowKit.IRON, "Iron")
@@ -61,6 +64,28 @@ func build(seed_value: int, _mirrored := false) -> void:
 	_block(CENTER + Vector3.DOWN, Vector3(RADIUS * 2.0 + 8.0, 1.0, RADIUS * 2.0 + 14.0))
 	_block(Vector3(-2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))
 	_block(Vector3(2.0, 0.0, 0.0), Vector3(2.0, 3.0, 3.0))
+
+
+## Le lastre a cavallo del cerchio si spezzano appena fuori e cadono: più in là c'è il vuoto (BarrowRift).
+func _ground(where: Vector3, cell: Vector2i, many: int) -> void:
+	if (where - CENTER).length() < RADIUS - 1.0:
+		super(where, cell, many)
+		return
+	var room_tool := _tool
+	_tool = SurfaceTool.new()
+	_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	super(where, cell, many)
+	var arrays := _tool.commit_to_arrays()
+	_tool = room_tool
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in points.size():
+		var out := points[i] - CENTER
+		if Vector2(out.x, out.z).length() > RADIUS + 0.7 and (absf(points[i].x) > 1.3 or out.z < 0.0):
+			points[i].y -= 3.0
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var broken := ArrayMesh.new()
+	broken.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_tool.append_from(broken, 0, Transform3D())
 
 
 ## Un lato del cerchio: muro pieno a nord, bordo basso verso la camera. `door` = il muro che si apre alla fine.
@@ -82,11 +107,7 @@ func _side(angle: float, door: bool) -> void:
 		_stand(shape, where, turn)
 		if shape.begins_with("wall_") and not shape.begins_with("wall_upright") and _rng.randf() < 0.5:
 			_stand("frieze", where, turn)
-			_carve(Vector2(1.8, 0.45), Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where - out * 0.115 + Vector3.UP * 1.5))
-	if not door:
-		_dark(angle, 0.2, 0.5)                 # il pavimento che sporge dal cerchio
-		if not low:
-			_dark(angle, 2.3, 1.0 if out.z > 0.1 else 0.5)            # la cima della roccia, che si abbassa col muro
+			_carve(Vector2(1.8, 0.45), Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where - out * 0.115 + Vector3.UP * 1.5), 0.0 if _ducks(where) else BarrowAir.STAYS)
 	var wall := _fence(angle, RADIUS, Vector3(CELL + 0.3, 3.0, 1.4))
 	if door:
 		_back_shape = wall
@@ -94,8 +115,12 @@ func _side(angle: float, door: bool) -> void:
 
 ## Un pezzo di muro del cerchio: resta intero. Il PG lo copre solo il lato appena a sud del centro, che si dissolve tutto insieme.
 func _stand(piece: String, where: Vector3, turn: float) -> void:
-	var pin := Vector2(where.x, where.z if where.z > CENTER.z + 0.1 else -ALWAYS * 0.6)       # −ALWAYS schiarirebbe la roccia (barrow_stone)
+	var pin := Vector2(where.x, where.z if _ducks(where) else STILL)       # −ALWAYS schiarirebbe la roccia (barrow_stone)
 	(_prop if BarrowKit.is_prop(piece) else _tool).append_from(pinned(BarrowKit.mesh(piece), pin), 0, Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), where))
+
+
+func _ducks(where: Vector3) -> bool:
+	return where.z > CENTER.z + 0.1
 
 
 ## Il pezzo che sta in un lato di muro intero: attorno al re un cerchio di pietre in piedi, ogni tanto un tratto a secco.
@@ -117,26 +142,6 @@ func _fence(angle: float, near: float, size: Vector3) -> CollisionShape3D:
 	shape.transform = Transform3D(Basis(Vector3.UP, angle), CENTER + Vector3(sin(angle), 0.0, cos(angle)) * (near + size.z * 0.5) + Vector3.UP * size.y * 0.5)
 	body.add_child(shape)
 	return shape
-
-
-## Fuori dal cerchio è terra che si perde nel buio: uno spicchio d'anello per lato, a questa altezza. `cut` = alfa dei vertici (barrow_stone.gdshader).
-func _dark(angle: float, height: float, cut: float) -> void:
-	var half := TAU / SIDES * 0.52
-	var from := Vector3(sin(angle - half), 0.0, cos(angle - half))
-	var to := Vector3(sin(angle + half), 0.0, cos(angle + half))
-	var near := RADIUS + 0.36
-	var far := RADIUS + 5.0
-	var most := RADIUS + 1.9               # verso sud si ferma alla porta: oltre c'è il pavimento dell'anticamera
-	var far_from := from * minf(far, most / maxf(from.z, 0.01))
-	var far_to := to * minf(far, most / maxf(to.z, 0.01))
-	var up := CENTER + Vector3.UP * height
-	_black.set_normal(Vector3.UP)
-	_black.set_color(Color(1, 0.4, 1, cut))
-	_black.set_uv(Vector2(0, 1))
-	for v: Vector3 in [from * near, to * near, far_to, from * near, far_to, far_from]:
-		_black.add_vertex(up + v)
-	for v: Vector3 in [from * near, far_to, to * near, from * near, far_from, far_to]:
-		_black.add_vertex(up + v)
 
 
 func _furnish_hall() -> void:
@@ -175,6 +180,10 @@ func _tomb(circle: Texture2D) -> void:
 
 func holds(point: Vector3) -> bool:
 	return BarrowTrap.flat(to_local(point), CENTER) < RADIUS
+
+
+func far_end() -> Vector3:
+	return CENTER + Vector3(0.0, 0.0, -RADIUS)
 
 
 func light_area() -> Rect2:
@@ -220,6 +229,7 @@ func _awaken() -> void:
 
 ## I bracieri prendono uno dopo l'altro, poi il cerchio a terra.
 func _light_up() -> void:
+	create_tween().tween_method(BarrowRift.dim, GLOOM, 1.0, 3.2)
 	for i in flames.size():
 		light_flame(i, 1.5)
 		await _wait(0.34)
@@ -253,6 +263,7 @@ func _reward() -> void:
 
 
 func _open_back() -> void:
+	way_opened.emit()
 	BarrowKit.sound(self, BarrowKit.WALL, _back_wall.global_position, 2.0, 1.13)
 	BarrowKit.dust(_back_wall.global_position + Vector3(0.0, 0.1, 0.3), Vector3(1.0, 0.05, 0.3), 24)
 	var tween := create_tween()

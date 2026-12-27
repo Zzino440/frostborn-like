@@ -31,6 +31,7 @@ func _run() -> void:
 	world.add_child(_player)
 	await process_frame
 	_rooms_have_a_way()
+	_walls_stay()
 	await _scenes(world)
 	await _same_seed(world)
 	_doors_and_seals()
@@ -76,6 +77,29 @@ func _rooms_have_a_way() -> void:
 		if not room.spot("~").is_empty():
 			_check(_crosses(room, "=") and _crosses(room, "-"), "  il canale si passa sia dalle grate sia dal ponte di pietra")
 		room.queue_free()
+
+
+## I muri di lato non vanno e vengono mentre si cammina: o restano interi, o se ne vanno con la porta, o seguono chi entra in una stanza
+## di lato (BarrowRoom._side_pin). Dritte, specchiate, con e senza cameretta.
+func _walls_stay() -> void:
+	var files := Array(DirAccess.get_files_at("res://game/world/barrow/rooms")).filter(func(file: String) -> bool: return file.ends_with(".tscn")) \
+			.map(func(file: String) -> String: return "res://game/world/barrow/rooms/" + file)
+	files.append("res://game/world/crypt/crypt_vault.tscn")
+	var restless := {}
+	for file: String in files:
+		for turn in 4:
+			var room = load(file).instantiate()
+			root.add_child(room)
+			room.with_side = turn > 1 and room.plan.contains("G")
+			room.build(5, turn % 2 == 1)
+			for cell: Vector2i in room.cells:
+				for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
+					if room.is_solid(cell) or not room.cells.has(cell + way) or not (room.is_solid(cell + way) or room.is_hidden(cell + way)) or room._to_spur(cell, way) == 0:
+						continue
+					if room.pin_of(cell, way).y == room.at(cell).z:
+						restless["%s %s" % [file.get_file(), cell]] = true
+			room.free()
+	_check(restless.is_empty(), "nessun muro di lato che si abbassa da solo mentre si cammina %s" % [restless.keys()])
 
 
 ## Le scene (BarrowTale): una in ogni stanza e mai due uguali nella stessa discesa, senza cambiare nemici e bottino; la loro roba non

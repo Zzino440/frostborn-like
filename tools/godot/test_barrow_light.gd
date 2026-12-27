@@ -156,7 +156,7 @@ func _down_mid_wave(world: Node3D, player) -> void:
 	await process_frame
 	await process_frame
 	_check(not is_instance_valid(room) and not wave.is_valid(), "  l'onda muore con la sua stanza")
-	_check(kit.STONE.get_shader_parameter(&"wake").w < -1000.0 and map._light._bakes.size() == map.rooms.size(), "  la luce è solo delle stanze nuove")
+	_check(kit.STONE.get_shader_parameter(&"wake").w < -1000.0 and map._light.bakes.size() == map.rooms.size(), "  la luce è solo delle stanze nuove")
 	await create_timer(0.3).timeout
 	_check(map._light._lamps[1].light_energy == 0.0 or map.rooms.any(func(r) -> bool: return range(r.torches.size()).any(func(k: int) -> bool: \
 			return map._light._lamps[1].global_position.distance_to(r.to_global(r.torches[k])) < 1.0)), "  la luce vera sta su un fuoco che c'è")

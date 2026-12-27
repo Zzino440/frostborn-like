@@ -91,7 +91,7 @@ static func piece(name: String, material: Material = null) -> MeshInstance3D:
 ## I materiali che leggono la luce del tumulo.
 static func lit() -> Array[ShaderMaterial]:
 	if _lit.is_empty():
-		_lit = [STONE, IRON, CLAY, PROP, TORCH, CHEST, BarrowMelt.dress()]
+		_lit = [STONE, IRON, CLAY, PROP, TORCH, CHEST, BarrowMelt.dress(), BarrowRift.dress()]
 	return _lit
 
 
@@ -131,6 +131,9 @@ static func dress(data: BarrowData) -> void:
 		material.set_shader_parameter(&"cover_color", data.cover_color)
 		material.set_shader_parameter(&"cover", data.cover)
 		material.set_shader_parameter(&"glitter", data.glitter)
+		material.set_shader_parameter(&"deep_color", data.deep_color)
+	for value: StringName in [&"deep_mist", &"deep_glow", &"pool_color", &"pool_deep", &"lights_color", &"lights"]:
+		BarrowRift.dress().set_shader_parameter(value, data.get(value))
 
 
 ## Il baule del gioco dentro un tumulo: stesso modello e stesse texture, ma legge le torce cotte come la pietra attorno.
