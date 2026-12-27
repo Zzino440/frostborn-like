@@ -222,7 +222,7 @@ Proposta accettata dall'utente: «ghiaccio, radici o brace crescono di stanza in
 - **Suoni** (`assets/third_party/freesound/omen/`, da `tools/audio/build_omen_sounds.py`): registrazioni già nel progetto, con la coda di una sala di pietra dentro. Scelti con le misure e approvati dall'utente sul filmato (2026-12-25).
 - **Prove**: `test_barrow.gd` → `_omens`. Fotografare un segno: `barrow_shot.gd -- --place=smith --sign=4,12,30`; filmarlo coi suoni del gioco: `--write-movie <file.avi> --fixed-fps 30` prima dei due trattini e `--sign=190` (stampa il fotogramma in cui comincia ognuno).
 
-## Come si alza dal sarcofago (2026-12-27, da confermare)
+## Come si alza dal sarcofago (2026-12-27, approvato sul filmato, da provare con F5)
 
 Richiesta dell'utente: un risveglio realistico e cinematografico, «un morto che si sveglia dopo molto tempo». Prima il re saliva rigido come su un ascensore e passava attraverso il bordo. Vale per i quattro re e per ogni morto delle cripte. Regole e tempi di Claude.
 
