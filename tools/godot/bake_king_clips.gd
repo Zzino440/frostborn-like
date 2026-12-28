@@ -1,7 +1,7 @@
 extends SceneTree
-## Cuoce i gesti dei re dei tumuli, dei morti col nome e delle guardie con lo scudo (docs/dungeon.md → «I gesti dei re»): uno per
+## Cuoce i gesti dei re dei tumuli e delle guardie con lo scudo (docs/dungeon.md → «I gesti dei re»): uno per
 ## mossa, scritti a pose chiave con gesture_rig.gd. Niente crediti, niente Blender.
-##   timeout 120 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/bake_king_clips.gd -- [--only=howl,swipe] [--body=lord|dead|guard]
+##   timeout 120 Godot_Game_Engine_4.7.2_console.exe --headless --path . --script tools/godot/bake_king_clips.gd -- [--only=howl,swipe] [--body=lord|guard]
 ## `impact` = secondo in cui il colpo arriva: lo stesso di `windup` nelle mosse (test_king_moves.gd lo controlla), scritto vicino
 ## all'avviso perché il gesto giri alla sua velocità. Un gesto con `mirror` esce due volte, dalle due mani (`_b`).
 ## `cues` = gli istanti in cui il corpo fa qualcosa che si deve vedere (nocche a terra, piede che raspa, mano che lancia): [secondo,
@@ -11,8 +11,6 @@ const Rig := preload("res://tools/godot/gesture_rig.gd")
 const BODIES := {
 	lord = {scene = "res://assets/creatures/lord/creature_lord_base_model_v01.glb", clips = "res://assets/creatures/lord/creature_lord_base_clips_v01.tres",
 			out = "res://assets/creatures/lord/creature_lord_base_%s_v01.tres"},
-	dead = {scene = "res://assets/creatures/draugr/creature_draugr_base_model_v01.glb", clips = "res://assets/creatures/draugr/creature_draugr_base_clips_v01.tres",
-			out = "res://assets/creatures/draugr/creature_draugr_dead_%s_v01.tres"},
 	guard = {scene = "res://assets/characters/human/body/char_body_base_male_model_v10.glb", idle = "res://assets/third_party/human_pack/locomotion_idle01.tres",
 			out = "res://assets/characters/human/poses/clip_shield_%s.tres"},
 }
@@ -366,42 +364,6 @@ func lord() -> Dictionary:
 		[1.10, {c = v(2, -21, 1), h = v(-3, -20, -2), rh = arm(-96, 10, 0.95), lh = arm(96, 10, 0.95), rc = 0.3, lc = 0.3}],
 		[1.26, {lf = v(0.02, 0.05, 0.05), rf = v(0, 0, 0)}],
 		[1.45, {}]]}
-	return out
-
-
-# --- i morti col nome delle cripte --------------------------------------------------------------------------------------------------------
-
-## Hanno il corpo del draugr, con o senza l'ascia nella destra: fa tutto la sinistra, la destra resta chiusa al fianco.
-func dead() -> Dictionary:
-	var out := {}
-	var side := {rh = arm(-52, -52, 0.88), rg = Rig.turned(v(-0.15, -0.96, 0.2), v(1, 0, 0))}
-
-	# raccoglie la brace da terra e la tira in alto, tre volte
-	out.embers = {impact = 1.15, cues = [[0.32, &"scoop", &"LeftHand"], [0.76, &"throw", &"LeftHand"], [1.31, &"throw", &"LeftHand"], [1.86, &"throw", &"LeftHand"]], keys = [
-		[0.0, {}],
-		[0.30, side.merged({p = v(0.06, -0.60, 0.04), pr = v(-12, 40, 4), c = v(-16, 36, 8), h = v(0, 26, 0), lh = fixed(0.34, 0.17, 0.92), lg = Rig.set_down(v(-0.2, -0.5, 0.8), v(-0.5, 0.2, 0.3)), lc = 0.35, le = v(0.9, 0.2, -0.3)})],
-		[0.40, {lh = fixed(0.18, 0.16, 0.98), lc = 0.7, p = v(0.06, -0.60, 0.04), pr = v(-12, 40, 4), c = v(-16, 36, 8)}],
-		[0.60, {p = v(0.03, -0.20, -0.06), pr = v(12, 6, 0), c = v(24, 6, 4), h = v(0, 0, 0), lh = arm(62, -34, 0.82), lg = along(40, -40, -110), lc = 0.7, le = v(0.7, 0.1, -0.7), rh = arm(-40, -46, 0.86)}],
-		[0.76, {p = v(-0.02, -0.05, 0.08), pr = v(-8, -2, 0), c = v(-14, -8, -4), h = v(0, -18, 0), lh = arm(-6, 58, 0.95), lg = along(-6, 58, -100), lc = 0.1, lt = Vector2(4, 14), rh = arm(-62, -54, 0.88)}],
-		[0.90, {lh = arm(-18, 72, 0.90), c = v(-16, -9, -4)}],
-		[1.14, {p = v(0.03, -0.18, -0.06), pr = v(12, 6, 0), c = v(22, 4, 4), h = v(0, -4, 0), lh = arm(66, -34, 0.80), lg = along(40, -40, -110), lc = 0.6, lt = Vector2(0, 0), rh = arm(-40, -46, 0.86)}],
-		[1.31, {p = v(-0.02, -0.05, 0.08), pr = v(-8, -2, 0), c = v(-14, -8, -4), h = v(0, -18, 0), lh = arm(-8, 56, 0.95), lg = along(-8, 56, -100), lc = 0.1, lt = Vector2(4, 14), rh = arm(-62, -54, 0.88)}],
-		[1.45, {lh = arm(-20, 70, 0.90), c = v(-16, -9, -4)}],
-		[1.69, {p = v(0.03, -0.24, -0.08), pr = v(16, 8, 0), c = v(26, 6, 4), h = v(0, -4, 0), lh = arm(70, -30, 0.84), lg = along(40, -40, -110), lc = 0.6, lt = Vector2(0, 0), rh = arm(-36, -44, 0.86)}],
-		[1.86, {p = v(-0.02, -0.02, 0.12), pr = v(-10, -4, 0), c = v(-18, -12, -4), h = v(0, -24, 0), lh = arm(-4, 62, 0.97), lg = along(-4, 62, -100), lc = 0.1, lt = Vector2(4, 20), rh = arm(-66, -54, 0.88)}],
-		[2.02, {lh = arm(-18, 76, 0.92)}],
-		[2.30, side.merged({p = v(0, -0.10, 0.02), pr = v(-2, 6, 0), c = v(-4, 10, 0), h = v(0, 6, 0), lh = arm(20, -34, 0.80), lc = 0.6})],
-		[2.65, {}]]}
-
-	# chiama chi dorme nelle nicchie: il palmo a terra, poi lo tira su
-	out.call = {impact = 0.8, tense = [[0.55, 1.28]], cues = [[0.26, &"knock", &"LeftHand"], [0.30, &"wake", &"Hips"]], keys = [
-		[0.0, {}],
-		[0.26, side.merged({p = v(0.06, -0.58, 0.04), pr = v(-10, 38, 4), c = v(-14, 34, 8), h = v(0, 14, 0), lh = fixed(0.30, 0.10, 0.92), lg = Rig.set_down(v(0.1, 0.05, 1), v(0, -1, 0)), lc = 0.05, le = v(0.9, 0.2, -0.3)})],
-		[0.44, {p = v(0.06, -0.60, 0.04), h = v(0, 8, 0)}],
-		[0.80, {p = v(0, 0.02, -0.05), pr = v(6, -4, 0), c = v(12, -14, 0), h = v(0, -18, 0), lh = arm(34, 40, 0.94), lg = Rig.turned(v(0.3, 0.3, 0.9), v(-0.1, 0.95, -0.2)), lc = 0.45, ls = 8.0, rh = arm(-60, -46, 0.9)}],
-		[1.20, {p = v(0, 0.03, -0.06), c = v(14, -17, 0), h = v(0, -24, 0), lh = arm(36, 54, 0.92), lc = 0.8}],
-		[1.42, {pr = v(0, 6, 0), c = v(0, 10, 0), h = v(0, 6, 0), lh = arm(40, -20, 0.74), lc = 1.0, ls = 0.0, rh = arm(-44, -50, 0.88)}],
-		[1.82, {}]]}
 	return out
 
 

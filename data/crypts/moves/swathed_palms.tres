@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyMoveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e1"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_palms.tres" id="e2"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_burn.tres" id="e3"]
+
+[resource]
+script = ExtResource("e1")
+id = &"palms"
+clip_name = &"palms"
+windup = 0.48
+one_gesture = true
+recover = 0.9
+damage = 0.75
+reach = 2.0
+lunge = 0.8
+arc_deg = 100.0
+count = 2
+every = 0.42
+distance = Vector2(0, 2.6)
+weight = 2.0
+then = Array[StringName]([&"ash", &"pyre"])
+then_chance = 0.3
+sound = ExtResource("e2")
+impact_sound = ExtResource("e3")

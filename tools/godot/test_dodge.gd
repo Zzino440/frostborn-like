@@ -326,7 +326,7 @@ func _embers() -> void:
 	_player.health.reset()
 	var foe := await _foe("archer", 9.0, 4)
 	foe.hold(30.0)
-	var move: Resource = load("res://data/crypts/moves/crypt_embers.tres").duplicate()
+	var move: Resource = load("res://data/crypts/moves/swathed_fling.tres").duplicate()
 	move.stay_damage = 5.0
 	foe._moves._leave_on_ground(load("res://game/systems/combat/telegraph.gd").circle(_main.map, _player.global_position, 8.0, 0.05), move)
 	await _frames(20)

@@ -301,17 +301,18 @@ func _every_dead() -> void:
 		_player.global_position = vault.global_position + Vector3(0, 0.2, -4.5)
 		var fell := [0]
 		vault.fell.connect(func() -> void: fell[0] += 1)
-		await _seconds(12.5 if who.attitude == TWINS else 13.5 if who.attitude in [SHIELD, LEAPS, DRINKS] else 11.5)
+		await _seconds(12.5 if who.attitude == TWINS else 13.5)
 		_check(_bars.size() >= 1 and _bars[0] in ([who.title] + Array(who.names)), "%s: la barra dice «%s»" % [who.id, _bars[0] if _bars else "-"])
 		var body = vault.dead.bodies[0]
 		match int(who.attitude):
 			CALLS:
 				body.health.damage(body.health.max_health * 0.55, _player.global_position)
-				await _seconds(6.0)
+				_check(await _uses(body, &"call"), "  strappate le bende, batte la verga")
+				await _seconds(2.5)
 				var friends: Array = vault.get_children().filter(func(n: Node) -> bool: return n.has_method(&"wake") and not n in vault.dead.bodies)
 				_check(friends.size() == 2 and friends[0].might < 1.0, "  a metà vita ne chiama %d, più deboli" % friends.size())
 			EMBERS:
-				_check(await _uses(body, &"embers"), "  lancia braci che restano a terra")
+				_check(await _uses(body, &"fling"), "  lancia braci che restano a terra")
 			LEAPS:
 				var up := 0.0
 				for i in 1200:

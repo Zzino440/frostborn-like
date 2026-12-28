@@ -15,6 +15,7 @@ const EYES := 2.6                      ## quanto sono accesi gli occhi
 @export var pale := Vector3.ONE        ## quanta di quella luce prende la sua pelle, terra per terra (`Look`): una pelle chiara vicino ai fuochi si brucia
 
 var _lit: Dictionary[StringName, StandardMaterial3D] = {}   ## quello che si accende: atlante del modello (`body`) → materiale, una copia solo sua
+var _laid: Array[MeshInstance3D] = []  ## le sue cose posate accanto alla bara, finché non le prende
 
 
 func _ready() -> void:
@@ -58,6 +59,42 @@ func _wear_land() -> void:
 					_lit[atlas] = now
 				made[was] = now
 			mesh.set_surface_override_material(i, made[was])
+
+
+## Dove sta davvero una mesh che segue un osso solo.
+func _where(mesh: MeshInstance3D, bone: StringName) -> Transform3D:
+	var skeleton := _bones()
+	var skin := mesh.skin
+	for i in skin.get_bind_count():
+		if skin.get_bind_name(i) == bone:
+			return skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone)) * skin.get_bind_pose(i)
+	push_error("%s non segue l'osso %s" % [mesh.name, bone])
+	return mesh.global_transform
+
+
+## Dorme senza le sue cose (mesh → osso che la porta): stanno dove `clip` va a prenderle al secondo `at`.
+func _lay_down(things: Dictionary[MeshInstance3D, StringName], clip: StringName, at: float) -> void:
+	_anim.play(clip, 0.0)
+	_anim.seek(at, true)
+	for mesh in things:
+		var copy := MeshInstance3D.new()
+		copy.mesh = mesh.mesh
+		copy.layers = mesh.layers
+		for i in mesh.mesh.get_surface_count():
+			copy.set_surface_override_material(i, mesh.get_active_material(i))
+		get_parent().add_child(copy)
+		copy.add_to_group(&"unlit")          # BarrowRoom: compare quando la sala si accende
+		copy.global_transform = _where(mesh, things[mesh])
+		_laid.append(copy)
+		mesh.hide()
+	_anim.play(clip_idle, 0.0)
+	_anim.seek(0.0, true)
+
+
+func _clear_laid() -> void:
+	for thing in _laid:
+		thing.queue_free()
+	_laid.clear()
 
 
 ## Una clip per intero, fermo e scoperto finché dura.

@@ -579,6 +579,7 @@ Rifacendo le figure si è visto che i morti col nome cadevano in **5–10 second
 
 - **Il posto giusto**: più di un capo, meno di un re (45–65 s). Col grado giusto si vince quasi sempre, perché la cripta è una deviazione e i sigilli delle terre rosse la prima volta passano da lì; il conto si paga in cure, dopo tre o quattro stanze di morti.
 - **Un grado sotto** si passa tre volte su quattro, a caro prezzo: più duri di tutti i gemelli (55% di quella vita a testa, ma picchiano in due) e chi beve, che si riprende quello che toglie.
+- **Il Veglio** con le mosse sue (Thordis, Hrolf, Brand, Asgerd; quattro semi a testa e per anello): 46 vinti su 48 col grado giusto, 26–31 s nelle verdi, 31–45 nelle arancioni, 30–41 nelle rosse, 1–3 cure; un grado sotto 36 su 40, 46–56 s e 2–5 cure. Coi primi numeri si vinceva sempre e quasi senza cure: colpi alzati due volte di circa un decimo, pausa fra gli attacchi da 2,4 a 2,1 s.
 - Una figura nuova si misura così, su tutti e tre gli anelli.
 
 ### Con Giro e Balzo (2026-12-23)

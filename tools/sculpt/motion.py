@@ -108,6 +108,7 @@ class Body:
             self.up[name] = up
         self.fingers = fingers
         self.props = tuple(props)
+        self.rod = getattr(g, "ROD", "Bar")                                       # quello che si impugna: la sbarra, la verga
         self.hanging = {k: (np.array(a, float), np.array(b, float), up, kind[0] if kind else "cloth" if k.startswith("Cloth") else "beard") for k, (a, b, up, *kind) in hanging.items()}
         for k, (a, _, up, _) in self.hanging.items():
             self.rest[k], self.up[k] = a, up
@@ -152,7 +153,7 @@ class Body:
         for side, s in ((".R", -1), (".L", 1)):
             free = c["rf"] if s < 0 else c["lf"]
             points = c["rp"] if s < 0 else c["lp"]
-            weights = (0, 0) if "Bar" not in R else (0, c["rw"][0]) if s < 0 else c["lw"]
+            weights = (0, 0) if self.rod not in R else (0, c["rw"][0]) if s < 0 else c["lw"]
             pole = c["re"] if s < 0 else c["le"]
             arm = [n + side for n in self.CHAIN]
             put(arm[0], chest)
@@ -199,9 +200,9 @@ class Body:
                     axis = np.array([1, .5 * s, -.2 * s]) if name == "thumb" else np.array([0, s, 0.0])
                     q = q @ rot(axis, bend * curl)
                     put(f"B-{name}0{i + 1}{side}", q)
-        if "Bar" in R:
-            Q["Bar"] = frame(c["bd"], np.array([1, 0, 0.0])) @ frame(np.array([0, -1.0, 0]), np.array([1, 0, 0.0])).T @ rot((0, 1, 0), float(c["br"][0]))
-            P["Bar"] = P["B-hand.R"] + Q["B-hand.R"] @ self.fist[".R"] if c["rw"][0] > .99 else np.array(c["b"], float)
+        if self.rod in R:
+            Q[self.rod] = frame(c["bd"], np.array([1, 0, 0.0])) @ frame(np.array([0, -1.0, 0]), np.array([1, 0, 0.0])).T @ rot((0, 1, 0), float(c["br"][0]))
+            P[self.rod] = P["B-hand.R"] + Q["B-hand.R"] @ self.fist[".R"] if c["rw"][0] > .99 else np.array(c["b"], float)
         if door is None:
             self.low = min(self.low, *(P[n + side][2] for n in ("B-hand", "B-foot", "B-toe", "B-middleFinger03") for side in (".L", ".R")))
         else:
@@ -237,48 +238,55 @@ def between(way, new):
     return rot(axis, np.degrees(np.arctan2(np.linalg.norm(axis), way @ new)))
 
 
-SWINGS = {"cloth": (70.0, 6.5, .7), "beard": (150.0, 9.0, .35), "hair": (60.0, 5.5, .85), "rag": (55.0, 5.0, .85), "chain": (110.0, 4.0, .95)}       # quanto tira la molla, quanto si smorza, quanto pesa verso terra
+SWINGS = {"cloth": (70.0, 6.5, .7), "gown": (90.0, 7.5, .45), "train": (30.0, 7.0, .35), "beard": (150.0, 9.0, .35), "hair": (60.0, 5.5, .85), "rag": (55.0, 5.0, .85), "chain": (110.0, 4.0, .95)}       # quanto tira la molla, quanto si smorza, quanto pesa verso terra
+FLOOR = {"gown": .045}                                                                           # quanto resta alta da terra la punta (le altre 2 cm): l'orlo di una veste ha lo strascico sotto
+SKIRTS = {"cloth": ((.11, .11), (.02, .10)), "gown": ((.070, .080), (.055, .075))}     # la stoffa che le gambe spingono in fuori: quanto sono grosse tibia e piede (davanti, altrove)
 
 
-def swing(body, out, loop):
+def swing(body, out, loop, pace=0.0):
     """Quello che pende (barba, capelli, stracci): una punta pesante tirata da dove l'ha messa il corpo, che arriva in ritardo, passa
-    oltre e si calma. La stoffa davanti e dietro (`cloth`) non entra nelle gambe, niente entra nel pavimento."""
+    oltre e si calma. La stoffa (`cloth` davanti e dietro, `gown` tutto attorno) non entra nelle gambe, niente entra nel pavimento. Una
+    veste e il suo strascico (`gown`, `train`) pendono verso terra anche se il corpo si piega. `pace` = m/s di un passo sul posto: quello
+    che pende resta indietro."""
     n = len(out["B-hips"][0])
+    faces = [rot((0, 0, 1), np.degrees(np.arctan2(q[1, 0], q[0, 0]))) for q in out["B-hips"][0]]
+    wind = np.array([0, .11 * pace, 0])
     for name, (pivot, tip, up, kind) in body.hanging.items():
         Q, P = out[up]
         long = np.linalg.norm(tip - pivot)
-        cloth = kind == "cloth"
-        stiff, damp, down = SWINGS[kind]
+        (stiff, damp, down), low = SWINGS[kind], FLOOR.get(kind, .02)
+        away = unit((pivot - body.rest["B-hips"]) * [1, 1, 0]) if kind == "gown" else np.array([0, -1.0 if name == "ClothF" else 1.0, 0])
         at = P + np.einsum("nij,j->ni", Q, pivot - body.rest[up])
         own = np.einsum("nij,j->ni", Q, unit(tip - pivot))
-        x, v = at[0] + own[0] * long, np.zeros(3)
+        hang = np.array([f @ unit(tip - pivot) for f in faces]) if kind in ("gown", "train") else own
+        x, v = at[0] + hang[0] * long, np.zeros(3)
         ways = np.zeros((n, 3))
         for turn in range(4 if loop else 1):
             for i in range(-12 if turn == 0 else (1 if loop else 0), n):
                 k = max(i, 0)
                 before = max(k - 1, 0)
+                side = faces[k] @ away if kind == "gown" else away
                 for sub in range(3):
                     mix = (sub + 1) / 3
                     a = at[before] + (at[k] - at[before]) * mix
-                    goal = a + unit(own[k] * (1 - down) + np.array([0, 0, -down])) * long
+                    goal = a + unit(hang[k] * (1 - down) + np.array([0, 0, -down]) + wind) * long
                     v += ((goal - x) * stiff - v * damp) / (FPS * 3)
                     x = x + v / (FPS * 3)
                     way = unit(x - a)
-                    if cloth:
-                        s = -1 if name == "ClothF" else 1
+                    if kind in SKIRTS:
                         reach = -9.0
                         for leg in (".L", ".R"):
-                            for joint, thick in (("B-shin", .11), ("B-foot", .02 if s < 0 else .10)):
+                            for joint, thick in zip(("B-shin", "B-foot"), SKIRTS[kind]):
                                 q = out[joint + leg][1][k]
                                 fall = a[2] - q[2]
                                 if fall > .12:
-                                    reach = max(reach, (s * (q[1] - a[1]) + thick) * min(1, long / fall) / min(fall, long))
+                                    reach = max(reach, (side @ (q - a) + thick[int(away[1] > -.5)]) * min(1, long / fall) / min(fall, long))
                         reach = min(reach, 1.7)
-                        if way[2] < -.05 and s * way[1] / -way[2] < reach:                      # la gamba la spinge fuori
-                            way = unit(np.array([way[0], s * reach * -way[2], way[2]]))
-                    if not cloth and a[2] + way[2] * long < .02:                                 # striscia sul pavimento
-                        fall = max(-1.0, (.02 - a[2]) / long)
-                        way = np.append(unit(way[:2] + 1e-6) * np.sqrt(max(0, 1 - fall * fall)), fall)
+                        if way[2] < -.05 and side @ way / -way[2] < reach:                      # la gamba la spinge fuori
+                            way = unit(way + side * (reach * -way[2] - side @ way))
+                    if kind != "cloth" and a[2] + way[2] * long < low:                           # striscia sul pavimento
+                        fall = max(-1.0, (low - a[2]) / long)
+                        way = np.append(unit(way[:2] + 1e-6) * np.sqrt(max(0, 1 - fall * fall)), min(fall, 1.0))
                     y = a + way * long
                     v = (v + (y - x) * FPS * .8) if np.linalg.norm(y - x) > 1e-4 else v
                     v -= way * (v @ way)
@@ -338,8 +346,28 @@ def play(base, keys, hits=(), tense=()):
     return f
 
 
+def mirror(pose):
+    """La stessa posa dall'altra parte."""
+    out = {}
+    swap = {"fl": "fr", "fr": "fl", "lf": "rf", "rf": "lf", "lp": "rp", "rp": "lp", "lc": "rc", "rc": "lc", "le": "re", "re": "le"}
+    for k, v in pose.items():
+        v = np.array(v, float)
+        if k in ("fl", "fr"):
+            v = v * [-1, 1, 1, -1, 1]
+        elif k in ("lf", "rf", "le", "re", "p"):
+            v = v * [-1, 1, 1]
+        elif k in ("lp", "rp"):
+            v = v * [-1, 1, 1, -1, 1, 1]
+        elif k in ("pr", "c", "h"):
+            v = v * [-1, 1, -1]
+        elif k == "bl":
+            v = v[::-1]
+        out[swap.get(k, k)] = v
+    return out
+
+
 def bake(body, clip):
-    """{osso: (n×3×3, n×3)} fotogramma per fotogramma. `clip` = (secondi, funzione(t) → maniglie[, gira in tondo])."""
+    """{osso: (n×3×3, n×3)} fotogramma per fotogramma. `clip` = (secondi, funzione(t) → maniglie[, gira in tondo[, m/s del passo]])."""
     long, f = clip[:2]
     n = int(round(long * FPS)) + 1
     body.miss, body.low = {}, 9.0
@@ -351,7 +379,7 @@ def bake(body, clip):
             out[name][0].append(Q[name])
             out[name][1].append(P[name])
     out = {k: (np.array(a), np.array(b)) for k, (a, b) in out.items()}
-    swing(body, out, len(clip) > 2 and clip[2])
+    swing(body, out, len(clip) > 2 and clip[2], clip[3] if len(clip) > 3 else 0.0)
     return np.linspace(0, long, n), out
 
 

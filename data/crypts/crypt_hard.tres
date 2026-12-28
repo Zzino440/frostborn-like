@@ -31,12 +31,13 @@
 [ext_resource type="AudioStream" path="res://assets/third_party/freesound/barrow/barrow_far_03.ogg" id="snd_far_03"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/gatekeeper.tscn" id="gate"]
 [ext_resource type="PackedScene" path="res://game/world/enemies/gaunt.tscn" id="gaunt"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/swathed.tscn" id="swathed"]
 
 [resource]
 script = ExtResource("e1")
 fights = Array[PackedScene]([ExtResource("e3"), ExtResource("e4")])
 niches = 3
-bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("gate"), ExtResource("gaunt")])
+bodies = Array[PackedScene]([ExtResource("e5"), ExtResource("e6"), ExtResource("gate"), ExtResource("gaunt"), ExtResource("swathed")])
 look = 2
 called = ExtResource("e8")
 dead_health = 2900.0

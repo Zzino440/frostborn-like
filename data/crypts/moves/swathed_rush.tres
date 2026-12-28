@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyMoveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e1"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_rush.tres" id="e2"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_burn.tres" id="e3"]
+
+[resource]
+script = ExtResource("e1")
+id = &"rush"
+shape = 5
+clip_name = &"rush"
+windup = 0.95
+trail = false
+recover = 1.4
+damage = 1.4
+reach = 8.0
+width = 1.6
+warning = 1.0
+speed = 8.6
+distance = Vector2(3, 9)
+recharge = 8.0
+weight = 2.6
+then = Array[StringName]([&"palms"])
+then_chance = 0.3
+sound = ExtResource("e2")
+impact_sound = ExtResource("e3")

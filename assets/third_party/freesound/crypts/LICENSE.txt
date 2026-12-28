@@ -157,3 +157,290 @@ gaunt_step_04.ogg: mano e unghie sulla pietra
   assets/third_party/freesound/footstep_rock_12.ogg (già nel progetto, licenza nel suo LICENSE.txt)
   "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
   "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+swathed_idle_01.ogg: sussurri in due, stoffa e ferri che tintinnano
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_hurt_01.ogg: un colpo di fiato e la stoffa
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  assets/third_party/freesound/building/build_place_banner_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_toll_01.ogg: la verga sulla pietra: tonfo e una campana rotta
+  assets/third_party/freesound/omen/omen_hammer_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/slam_stone_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_idle_02.ogg: sussurri in due, stoffa e ferri che tintinnano
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "Whispers02" di HOrvi64 - https://freesound.org/s/832266/
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_hurt_02.ogg: un colpo di fiato e la stoffa
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  assets/third_party/freesound/building/build_place_banner_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_toll_02.ogg: la verga sulla pietra: tonfo e una campana rotta
+  assets/third_party/freesound/omen/omen_hammer_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/slam_stone_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_idle_03.ogg: sussurri in due, stoffa e ferri che tintinnano
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+swathed_hurt_03.ogg: un colpo di fiato e la stoffa
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  assets/third_party/freesound/building/build_place_banner_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_toll_03.ogg: la verga sulla pietra: tonfo e una campana rotta
+  assets/third_party/freesound/omen/omen_hammer_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/slam_stone_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_alert_01.ogg: ti ha visto: un lamento cavo che cresce
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  "Whispers02" di HOrvi64 - https://freesound.org/s/832266/
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_death_01.ogg: la voce scende e finisce in aria
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+swathed_drag_01.ogg: la benda parte e lo trascina, a terra a 0,42 s
+  assets/third_party/freesound/building/build_place_banner_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_bone_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+swathed_jab_01.ogg: due puntate con la verga a 0,52 e 0,98 s
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+swathed_staff_01.ogg: la verga che prende il PG
+  assets/third_party/freesound/fight/blow_fist_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_lash_01.ogg: la benda che falcia, davanti a lui a 1,00 s
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/building/build_place_banner_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+swathed_crack_01.ogg: la benda sale e schiocca a 1,05 s
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  assets/third_party/freesound/home/bandage_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/building/build_place_banner_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  assets/third_party/freesound/building/build_place_banner_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+swathed_wail_01.ogg: si riempie d'aria, urlo cavo da 1,10 a 1,80 s
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "Whispers02" di HOrvi64 - https://freesound.org/s/832266/
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+swathed_raise_01.ogg: la verga sale, i ferri tremano, giù a 1,00 s
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+swathed_palms_01.ogg: due schiaffi di fuoco a 0,48 e 0,90 s
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/brazier_light_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/brazier_light_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_burn_01.ogg: la mano accesa che prende il PG
+  assets/third_party/freesound/blows/fire_burst_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/fight/blow_fist_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_alert_02.ogg: ti ha visto: un lamento cavo che cresce
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  "Whispers02" di HOrvi64 - https://freesound.org/s/832266/
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_death_02.ogg: la voce scende e finisce in aria
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+swathed_drag_02.ogg: la benda parte e lo trascina, a terra a 0,42 s
+  assets/third_party/freesound/building/build_place_banner_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/home/bandage_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_bone_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+swathed_jab_02.ogg: due puntate con la verga a 0,52 e 0,98 s
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+swathed_staff_02.ogg: la verga che prende il PG
+  assets/third_party/freesound/fight/blow_fist_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_lash_02.ogg: la benda che falcia, davanti a lui a 1,00 s
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  assets/third_party/freesound/home/bandage_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/building/build_place_banner_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+swathed_crack_02.ogg: la benda sale e schiocca a 1,05 s
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/building/build_place_banner_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  assets/third_party/freesound/building/build_place_banner_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+swathed_wail_02.ogg: si riempie d'aria, urlo cavo da 1,10 a 1,80 s
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  "Whispers02" di HOrvi64 - https://freesound.org/s/832266/
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+swathed_raise_02.ogg: la verga sale, i ferri tremano, giù a 1,00 s
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+swathed_palms_02.ogg: due schiaffi di fuoco a 0,48 e 0,90 s
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/brazier_light_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  assets/third_party/freesound/blows/swing_whirl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/brazier_light_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_burn_02.ogg: la mano accesa che prende il PG
+  assets/third_party/freesound/blows/fire_burst_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/fight/blow_fist_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_call_01.ogg: tre colpi piano (0,50 0,95 1,40 s), poi chiama i morti a 1,86
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Whispers02" di HOrvi64 - https://freesound.org/s/832266/
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+swathed_fling_01.ogg: tre manciate di brace lanciate a 0,81 1,36 1,91 s
+  assets/third_party/freesound/barrow/brazier_light_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  assets/third_party/freesound/blows/swing_whirl_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/brazier_light_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_whirl_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_ash_01.ogg: un mantice che si riempie, il soffio a 1,10 s
+  assets/third_party/freesound/forge/forge_bellows_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  assets/third_party/freesound/blows/fire_burst_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/barrow/brazier_light_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_rush_01.ogg: un gemito che sale, parte urlando a 0,95 s
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/barrow/brazier_light_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/fire_burst_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  assets/third_party/freesound/barrow/brazier_light_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_pyre_01.ogg: la voce che sale, le mani per terra a 1,00 s
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/barrow/brazier_light_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+  assets/third_party/freesound/blows/body_bone_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/building/build_place_banner_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+swathed_strain_01.ogg: le dita che tirano le bende
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+swathed_rip_01.ogg: la furia: le bende si strappano e la voce esce
+  assets/third_party/freesound/building/build_place_banner_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/building/build_place_banner_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "monster shriek.ogg" di Darsycho - https://freesound.org/s/442564/
+  assets/third_party/freesound/blows/body_bone_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_wake_01.ogg: chiama la verga, gli arriva a 0,98 s, la pianta a 1,42
+  assets/third_party/freesound/blows/swing_whirl_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Demonic Whisper" di Magnesus - https://freesound.org/s/438989/
+  assets/third_party/freesound/building/build_place_banner_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  assets/third_party/freesound/home/bandage_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/fight/blow_fist_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/slam_stone_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_light_01.ogg: le mani prendono fuoco a 1,28 s
+  "Foley-Neck-Crack-finger-crack.WAV" di roisin.gleeson - https://freesound.org/s/653113/
+  "Multiple Bones Cracking" di rydra_wong - https://freesound.org/s/621977/
+  "slow deep breath and sharp intake of breath (breathing).wav" di Tac_333 - https://freesound.org/s/511256/
+  assets/third_party/freesound/blows/fire_burst_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/brazier_light_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  "Zombie Breathing Groan" di xSylviaMoonx - https://freesound.org/s/377337/
+  "Shrieker_Screeching_Screaming_Nazgul_Demon_Voice_byTiffanyMarz.wav" di Voices_Of_Marz - https://freesound.org/s/433735/
+swathed_drop_01.ogg: muore: la verga a terra a 1,10 s, la stoffa si affloscia
+  assets/third_party/freesound/blows/body_bone_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/building/build_place_banner_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/iron_tick_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/omen/omen_hammer_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_bone_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_crumble_01.ogg: muore chi arde: ginocchia a 0,68 s, giù a 2,02
+  assets/third_party/freesound/story/story_ember_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/story/story_ember_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/story/story_ember_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/story/story_ember_04.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_bone_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/building/build_place_banner_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/brazier_light_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_bone_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/building/build_place_banner_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/fire_burst_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_step_01.ogg: la veste che striscia sulla pietra
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_step_02.ogg: la veste che striscia sulla pietra
+  assets/third_party/freesound/home/bandage_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_05.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_step_03.ogg: la veste che striscia sulla pietra
+  assets/third_party/freesound/home/bandage_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_08.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_step_04.ogg: la veste che striscia sulla pietra
+  assets/third_party/freesound/home/bandage_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/footstep_rock_12.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_slap_01.ogg: la benda, o la voce, che prende il PG
+  assets/third_party/freesound/fight/blow_fist_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/building/build_place_banner_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+swathed_slap_02.ogg: la benda, o la voce, che prende il PG
+  assets/third_party/freesound/fight/blow_fist_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/building/build_place_banner_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)

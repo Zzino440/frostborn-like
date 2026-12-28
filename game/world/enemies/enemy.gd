@@ -62,6 +62,7 @@ const EDGE_PROBE := 0.5                ## quanto avanti prova la strada seguendo
 const EDGE_RADIUS := 0.5               ## raggio con cui piega verso il bordo quando lo perde: gira gli spigoli (m)
 const EDGE_MAX := 20.0                 ## metri lungo un bordo, poi riparte dritto e al prossimo urto prova dall'altro lato
 const FLOOR_Y := 0.6                   ## normale più verticale di così = suolo, non un ostacolo
+const LIFTED := 0.3                    ## un passo lungo si prova alzati di tanto (m): da terra ci si fermerebbe alla prima gobba, e il muro dietro non si vedrebbe
 const WANDER_GIVE_UP := 8.0              ## secondi massimi per un tratto: se non arriva (ostacolo) si ferma lì
 const PUSH_SNAP := 1.35                ## la spinta parte più svelta e si spegne prima, stessa strada: uno strattone, non una scivolata
 const PUSH_STOP := 26.0                ## quanto in fretta si ferma chi è stato spinto (m/s ogni secondo)
@@ -705,6 +706,11 @@ func strike_prey(attack: AttackData) -> bool:
 	return target.health < before
 
 
+## Un colpo annunciato ha preso il PG: per chi gli lascia addosso qualcosa.
+func got_prey(_move: EnemyMoveData) -> void:
+	pass
+
+
 ## Da dove il PG è appena rotolato via (INF = non ha schivato).
 func prey_was() -> Vector3:
 	return _player.rolled_from() if _player.has_method(&"rolled_from") else Vector3.INF
@@ -1068,7 +1074,7 @@ func slide(at_speed: Vector3) -> void:
 
 
 func blocked(motion: Vector3) -> bool:
-	return _hits(motion)
+	return _hits(motion, LIFTED)
 
 
 ## Parte la carica. Il Balzo ce l'ha già nel gesto: da qui è in aria, e l'arma cade dove finisce la corsa.
@@ -1377,9 +1383,9 @@ func _follow_edge(to_goal: Vector3, speed: float, delta: float) -> Vector3:
 	return _detour
 
 
-func _hits(motion: Vector3) -> bool:
+func _hits(motion: Vector3, lift := 0.0) -> bool:
 	var hit := KinematicCollision3D.new()
-	return test_move(global_transform, motion, hit) and (hit.get_normal().y < FLOOR_Y or (_lump and hit.get_collider() == _lump))   # i pendii non contano
+	return test_move(global_transform.translated(Vector3.UP * lift), motion, hit) and (hit.get_normal().y < FLOOR_Y or (_lump and hit.get_collider() == _lump))   # i pendii non contano
 
 
 ## Un passo quando la clip di corsa o camminata supera uno dei suoi appoggi (anche a cavallo del giro).

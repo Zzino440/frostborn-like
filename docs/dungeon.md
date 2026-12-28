@@ -418,7 +418,7 @@ Richieste dell'utente: i guerrieri in fondo alle cripte erano «semplicemente dr
 |---|---|---|
 | **Il Portachiusa**: largo, la porta della sua tomba al braccio | chi si ripara (Ottar, Bersi) | fatto, da provare con F5 |
 | **Lo Scarno**: pelle e ossa, a quattro zampe, artigli | chi salta (Orm, Vigdis) e chi beve (Snorri, Gunnhild) | fatto, da provare con F5 e ascoltare |
-| **Il Veglio**: alto, fasciato da capo a piedi | chi chiama (Thordis, Hrolf) e chi ha le braci (Brand, Asgerd) | in lavorazione |
+| **Il Veglio**: alto, fasciato da capo a piedi, due monete sugli occhi | chi chiama (Thordis, Hrolf) e chi ha le braci (Brand, Asgerd) | fatto, da provare con F5 e ascoltare |
 | **I Legati**: due morti alla stessa catena | i gemelli (Hadd e Hake, Embla e Ulfrun) | proposto |
 
 **Per farne un'altra**: modello e clip da script (`tools/sculpt/README.md` → «Una figura nuova»), la scena eredita da `CryptFigure` (terra, luce, polvere, risveglio), il corpo va in `CryptData.bodies` e in `CryptDeadData.Build`, le mosse di tutti nella scheda `enemy_<figura>.tres`, quelle di un morto solo in `data/crypts/moves/`.
@@ -446,6 +446,19 @@ Richieste dell'utente: i guerrieri in fondo alle cripte erano «semplicemente dr
 - **La terra**: muschio e radici con luce verde, cenere con luce di brace, cristalli di ghiaccio sulla schiena con luce azzurra. Le vene di chi beve sono rosse ovunque.
 - **Voci sue** (`tools/audio/build_crypt_sounds.py`, CC0, montate sui tempi delle clip, **da ascoltare**): aria in una gola secca, mai un ringhio; urla sottili, ossa che schioccano, unghie sulla pietra.
 - Prova: `test_gaunt.gd` → `GAUNT ok`. Filmati: `coffin_film.gd -- --dead=orm --skip --seconds=21 --fight=leap,rake,run,leap,fury,run,leaps,frenzy,kill`; chi beve `--dead=snorri --fight=inhale,stand,bite,pounce,fury,frenzy`.
+
+**Il Veglio** (`Swathed`, `game/world/enemies/swathed.gd`). Sepolto con riguardo, bende e monete, e sveglio lo stesso: alto, la veste fino a terra, lo strascico dietro. Lento e di lunga portata, il contrario dello Scarno.
+
+- **Tutti e due**: a chi gli sta addosso risponde con lo *strattone*: una benda si aggrappa lontano e lo tira via di lato, spesso con un colpo subito dopo. A metà vita **il petto si strappa**: brandelli, le monete che cadono, dentro arde.
+- **Chi chiama** (cappuccio, bende chiare, una verga coi sonagli) non fa vedere i passi: striscia. Tocco di verga doppio da vicino. **Thordis** è voce e benda: *lamento* a ventaglio che rallenta, *benda* che spazza e resta attorno alle gambe di chi prende. **Hrolf** è peso: *frusta* dritta lungo una striscia, *rintocco* della verga tutto attorno, in furia tre rintocchi sotto i piedi del PG. In furia tutti e due battono la verga tre volte e arrivano due draugr.
+- **Chi ha le braci** (bruciato, niente cappuccio, le mani accese) zoppica e si butta: due *schiaffi*. **Brand** lancia tre *braci* che restano a terra e *corre* a braccia tese lasciando il fuoco dietro. **Asgerd** *soffia* cenere rovente che resta un momento. In furia si aprono e bruciano tutto attorno.
+- **Risveglio**: la verga è a terra accanto alla bara, una benda gliela porta in mano. Chi ha le braci si alza spento e stringe i pugni finché non prendono.
+- **Le bende** (`LinenBand`) sono una striscia sola piegata dallo shader: partono dalla mano vera e arrivano dove dice l'avviso.
+- **La terra**: solo la luce e la tinta; radici e ghiaccio crescono su chi chiama, mai su chi arde.
+- **Suoni suoi** (`build_crypt_sounds.py swathed`, CC0, **da ascoltare**): sussurro doppio, vento in un camino, stoffa, ferri che tintinnano, fuoco.
+- Prova: `test_swathed.gd` → `SWATHED ok`. Filmati: `coffin_film.gd -- --dead=thordis --skip --seconds=30 --fight=wail,lash,drag,fury,call,kill`; `--dead=hrolf --fight=crack,jab,toll,fury,tolls`; `--dead=brand --fight=palms,fling,rush,fury,pyre`; `--dead=asgerd --fight=ash,palms,fury,pyre`.
+
+**Lo scarto di lato** (`STEP`: Veglio, Scarno, capriole dei predoni) ora sceglie davvero la parte libera: la prova si fermava alla prima gobba del terreno e non vedeva il muro dietro (`Enemy.blocked`).
 
 ## Suoni (2026-12-27, da ascoltare)
 

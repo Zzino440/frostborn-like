@@ -9,6 +9,7 @@ extends SceneTree
 ## di lato finché non cambia fase, `kill` = lo abbatte, `fury` = lo porta sotto la soglia, `stand` = la mossa dopo il PG non la
 ## schiva, `run` = la evita correndo. [--skip] = si filma solo lo scontro. [--rel=0,3.4,5.6] = camera che lo segue da lì.
 ## [--foe=raider_chief] = al posto del re, nella sua sala, questo nemico già in piedi.
+## Con l'audio del gioco: `--write-movie <file>.avi` fra le opzioni di Godot; l'audio del filmato comincia al secondo scritto in `VIA`.
 
 var _asked := {place = "frost", out = "user://coffin", seconds = "9", seed = "5", weapon = "weapon_sword_steel", z = "5.5", fps = "25"}
 
@@ -97,6 +98,7 @@ func _run() -> void:
 		while not _on:
 			await process_frame
 	var last: int = only.max() if only else roundi(float(_asked.seconds) * fps)
+	print("VIA %.3f" % (Engine.get_frames_drawn() / fps))
 	for frame in last + 1:
 		if DisplayServer.get_name() != "headless" and (only.is_empty() or frame in only):      # senza schermo: solo la prova della scena
 			root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [_asked.out, frame], 0.93)
@@ -168,6 +170,7 @@ func _dodge(id: StringName, and_go := false) -> void:
 	if wanted == null:
 		print("FILM: %s non ha «%s»" % [_foe.data.id, id])
 		return
+	wanted.on_threat = false                  # uno scarto parte a comando, non solo contro un colpo
 	_pg.health.max_health = 1.0e6             # chi sale di livello la ricalcola
 	_pg.health.reset()
 	var runs: bool = wanted.shape == 5 and wanted.id == &"charge"

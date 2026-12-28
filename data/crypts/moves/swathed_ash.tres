@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyMoveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_fire.tscn" id="e2"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_ash.tres" id="e3"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/fire_burst.tres" id="e4"]
+
+[resource]
+script = ExtResource("e1")
+id = &"ash"
+shape = 3
+clip_name = &"ash"
+windup = 1.1
+trail = false
+recover = 1.2
+damage = 1.2
+reach = 5.5
+arc_deg = 70.0
+warning = 1.1
+stays = 2.5
+stay_damage = 0.15
+fx = ExtResource("e2")
+distance = Vector2(0, 5)
+recharge = 7.0
+weight = 2.2
+then = Array[StringName]([&"palms"])
+then_chance = 0.25
+sound = ExtResource("e3")
+impact_sound = ExtResource("e4")

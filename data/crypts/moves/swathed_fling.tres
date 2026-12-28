@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyMoveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://game/world/enemies/burst_fx_fire.tscn" id="e2"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_fling.tres" id="e3"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/fire_burst.tres" id="e4"]
+
+[resource]
+script = ExtResource("e1")
+id = &"fling"
+shape = 1
+clip_name = &"fling"
+windup = 1.15
+one_gesture = true
+trail = false
+recover = 0.9
+damage = 1.05
+reach = 1.7
+warning = 1.15
+at_player = true
+scatter = 2.2
+thrown = true
+count = 3
+every = 0.55
+stays = 4.5
+stay_damage = 0.25
+fx = ExtResource("e2")
+distance = Vector2(0, 16)
+recharge = 7.0
+weight = 1.6
+sound = ExtResource("e3")
+impact_sound = ExtResource("e4")

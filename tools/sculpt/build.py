@@ -75,8 +75,9 @@ def dress(job):
         glow = np.maximum(glow, g.lights(name, q, n))
     more = [np.maximum(glow, f(name, q, n) * (.4 + .6 * (1 - deep))) for _, f in getattr(g, "EXTRA", {}).values()]
     ao = np.clip(1 - 1.25 * ao, .12, 1) * (1 - .45 * deep)
-    dark = .42 + .58 * ao                                                                       # un po' d'ombra anche nel colore: dall'alto si legge
-    return np.clip(color * dark[:, None], 0, 1), normal, np.clip(ao, 0, 1), rough, metal, glow, more
+    dark = (.42 + .58 * ao)[:, None]                                                            # un po' d'ombra anche nel colore: dall'alto si legge
+    more += [np.clip(f(name, q, color, edge, deep) * dark, 0, 1) for _, f in getattr(g, "SKINS", {}).values()]
+    return np.clip(color * dark, 0, 1), normal, np.clip(ao, 0, 1), rough, metal, glow, more
 
 
 def raster(uv, tris, size):
@@ -150,6 +151,8 @@ def main():
     work, size = sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 1024
     start = time.time()
     save = {}
+    skins = getattr(g, "SKINS", {})
+    also = {**getattr(g, "EXTRA", {}), **skins}                       # mappe della luce e colori in più
     with Pool(4) as pool:
         made = pool.map(make, list(g.PARTS), chunksize=1)
         for atlas_name, side in ((a, int(size * k)) for a, k in g.ATLASES.items()):
@@ -173,7 +176,7 @@ def main():
             normal = np.zeros((side, side, 3), F)
             orm = np.zeros((side, side, 3), F)
             glow = np.zeros((side, side), F)
-            extra = {k: np.zeros((side, side), F) for k, (a, _) in getattr(g, "EXTRA", {}).items() if a == atlas_name}
+            extra = {k: np.zeros((side, side, 3) if k in skins else (side, side), F) for k, (a, _) in also.items() if a == atlas_name}
             done = np.zeros((side, side), bool)
             jobs, spots = [], []
             for name, v, n, uv, tri in pieces:
@@ -190,7 +193,7 @@ def main():
                     spots.append((y[part], x[part], (n[t[part]] * b[part]).sum(1), tt[part], sign[t[part, 0]]))
                 save[f"{name}/v"], save[f"{name}/n"], save[f"{name}/uv"], save[f"{name}/t"], save[f"{name}/atlas"] = v, n, uv, tri, atlas_name
             for (y, x, nn, tt, sign), (c, nor, ao, rough, metal, lit, more) in zip(spots, pool.map(dress, jobs, chunksize=1)):
-                for k, m in zip(getattr(g, "EXTRA", {}), more):
+                for k, m in zip(also, more):
                     if k in extra:
                         extra[k][y, x] = m
                 bit = np.cross(nn, tt) * sign[:, None]

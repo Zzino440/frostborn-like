@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyMoveData" format=3]
+
+[ext_resource type="Script" path="res://game/systems/combat/enemy_move_data.gd" id="e1"]
+[ext_resource type="AudioStream" path="res://game/world/enemies/sounds/swathed_lash.tres" id="e2"]
+
+[resource]
+script = ExtResource("e1")
+id = &"lash"
+shape = 3
+clip_name = &"lash"
+windup = 1.0
+trail = false
+recover = 1.0
+damage = 1.1
+reach = 5.2
+arc_deg = 120.0
+warning = 1.0
+slow = 0.35
+slow_time = 2.0
+distance = Vector2(1.5, 5)
+recharge = 6.0
+weight = 2.0
+then = Array[StringName]([&"jab", &"crack"])
+then_chance = 0.3
+sound = ExtResource("e2")

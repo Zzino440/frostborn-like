@@ -1,6 +1,6 @@
 # Creature scolpite da script
 
-Un nemico umanoide intero, senza crediti e senza Blender aperto: forme, colore, scheletro e animazioni escono da questi file. Provato con il **Portachiusa** (`gatekeeper`, 2026-12-27) e lo **Scarno** (`gaunt`, 2026-12-28): [docs/dungeon.md](../../docs/dungeon.md) → «Le figure delle cripte».
+Un nemico umanoide intero, senza crediti e senza Blender aperto: forme, colore, scheletro e animazioni escono da questi file. Provato con il **Portachiusa** (`gatekeeper`, 2026-12-27), lo **Scarno** (`gaunt`) e il **Veglio** (`swathed`, 2026-12-28): [docs/dungeon.md](../../docs/dungeon.md) → «Le figure delle cripte».
 
 Serve Python con `pip install bpy numpy scipy scikit-image xatlas pillow` (bpy 5.3.1). `F` = nome della figura, `S` = cartella di lavoro fuori dal progetto.
 
@@ -17,8 +17,9 @@ Serve Python con `pip install bpy numpy scipy scikit-image xatlas pillow` (bpy 5
 **Perché i movimenti non sembrano meccanici** (`motion.py`): prima si muove il bacino, poi petto, spalle, braccio e per ultima l'arma, ognuno in ritardo sul precedente; il peso passa sul piede che regge prima che l'altro si stacchi; i piedi non scivolano; ogni colpo ha carico, scatto, oltre e ritorno lento; barba e stoffa seguono con una molla; il fermo respira e non è mai uguale fra destra e sinistra. Una clip nuova si scrive così, non spostando un braccio solo.
 
 ## Una figura nuova
-1. `F.py`, copiando la più vicina: misure (`JOINTS`, `FINGERS`), pezzi (`PARTS`: forme, scatola, passo, triangoli, atlante), `OBJECTS` (i nodi del modello), `WEIGHTS`, quello che tiene in mano (`PROPS`, `HELD`) e quello che pende (`HANGING`), i suoi materiali in `PAINT`. Una seconda luce (le vene dello Scarno che beve) va in `EXTRA`.
-2. `F_clips.py`: `clips()` ritorna {nome: (secondi, funzione del tempo[, True se gira in tondo])}. I secondi dell'impatto sono gli stessi di `windup` nelle mosse.
+1. `F.py`, copiando la più vicina: misure (`JOINTS`, `FINGERS`), pezzi (`PARTS`: forme, scatola, passo, triangoli, atlante), `OBJECTS` (i nodi del modello), `WEIGHTS`, quello che tiene in mano (`PROPS`, `HELD`) e quello che pende (`HANGING`), i suoi materiali in `PAINT`. Una seconda luce (le vene dello Scarno che beve) va in `EXTRA`, un secondo colore (il Veglio bruciato) in `SKINS`: si guardano con `look.py --glow=` e `--skin=`, le parti di una veste sola si tolgono con `--hide=`.
+   Una veste lunga: catene di ossa attorno ai fianchi (`Gown…1`, `Gown…2`) e uno strascico, con le loro molle in `SWINGS` di `motion.py` (`gown`, `train`); `FLOOR` le tiene fuori dal pavimento, `SKIRTS` fuori dalle gambe. Un bastone si tiene dal suo osso (`ROD`).
+2. `F_clips.py`: `clips()` ritorna {nome: (secondi, funzione del tempo[, True se gira in tondo])}. I secondi dell'impatto sono gli stessi di `windup` nelle mosse. Un gesto che esce dalle due parti si scrive una volta sola: `mirror` (`motion.py`).
 3. Quello che cresce addosso in ogni terra sono oggetti a parte con lo stesso nome del corpo: `IceBody`, `RootsBody`. Li accende `CryptFigure`, che dà anche luce, tinta, polvere e risveglio: la scena nuova eredita da lì.
 4. Una prova sua (`tools/godot/test_gaunt.gd` è il modello): impatti a tempo coi gesti, clip senza scatti, mani e piedi a terra.
 5. Voci sue: `tools/audio/build_crypt_sounds.py`, montate sui secondi delle clip, poi `check_sync.py`.

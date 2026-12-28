@@ -461,6 +461,7 @@ func _hurt(move: EnemyMoveData, damage := move.damage) -> bool:
 	var passed := health.health < before
 	if passed:
 		_chill(move)
+		_me.got_prey(move)
 	return passed
 
 

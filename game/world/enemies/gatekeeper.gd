@@ -29,7 +29,6 @@ var broken := false                    ## la porta non c'è più
 var _pieces: Dictionary[int, MeshInstance3D] = {}
 var _growth: MeshInstance3D            ## quello che è cresciuto sulla porta
 var _bar: MeshInstance3D
-var _laid: Array[MeshInstance3D] = []  ## porta e sbarra appoggiate alla bara, finché non le prende
 var _hits_left := 3                    ## colpi passati oltre la porta che le restano
 var _piece_in := 0.0
 var _trail_in := 0.0
@@ -126,23 +125,11 @@ func _lose_piece(way: Vector3) -> void:
 func _fling(i: int, push: Vector3, lift: float) -> void:
 	var mesh := _pieces[i]
 	_pieces.erase(i)
-	var at := _where(mesh)
+	var at := _where(mesh, &"Door")
 	mesh.hide()
 	Shard.fling(get_parent(), mesh, at, push, lift, global_position.y)
 	var middle := at * mesh.get_aabb().get_center()
 	_splinters(middle, 9, push * 0.5)
-
-
-## Dove sta davvero una mesh che segue un osso solo: la porta il suo, la sbarra il suo.
-func _where(mesh: MeshInstance3D) -> Transform3D:
-	var skeleton := _bones()
-	var bone := &"Bar" if mesh == _bar else &"Door"
-	var skin := mesh.skin
-	for i in skin.get_bind_count():
-		if skin.get_bind_name(i) == bone:
-			return skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone)) * skin.get_bind_pose(i)
-	push_error("%s non segue l'osso %s" % [mesh.name, bone])
-	return mesh.global_transform
 
 
 func _splinters(at: Vector3, many: int, push := Vector3.ZERO) -> void:
@@ -194,14 +181,12 @@ func _drop_door(way := Vector3.ZERO) -> void:
 	BarrowKit.shake(self, 0.5)
 	var door := _pieces.keys()
 	if door:
-		Burst.spawn(get_parent(), _where(_pieces[door[0]]).origin, {count = 26, color = Color(light(), 0.95), size = 0.09, speed = 3.4, seconds = 0.7, fall = -3.0, radius = 0.35, lift = 0.6, glow = true})
+		Burst.spawn(get_parent(), _where(_pieces[door[0]], &"Door").origin, {count = 26, color = Color(light(), 0.95), size = 0.09, speed = 3.4, seconds = 0.7, fall = -3.0, radius = 0.35, lift = 0.6, glow = true})
 	for i: int in door:
 		_fling(i, way.rotated(Vector3.UP, randf_range(-1.1, 1.1)) * randf_range(1.6, 3.6), 3.0)
 	if _growth:
 		_growth.hide()
-	for thing in _laid:
-		thing.queue_free()
-	_laid.clear()
+	_clear_laid()
 	_lit.door.emission_energy_multiplier = SEAL_FLASH      # lo stesso materiale dei pezzi che volano: si spengono in aria
 	create_tween().tween_property(_lit.door, ^"emission_energy_multiplier", 0.0, 0.8)
 
@@ -308,25 +293,12 @@ func _flash_seal(seconds: float) -> void:
 ## Porta e sbarra stanno appoggiate ai piedi della bara, dove la clip `draw` va a prenderle, col sigillo spento.
 func bury() -> void:
 	_lit.door.emission_energy_multiplier = 0.0
-	_anim.play(&"draw", 0.0)
-	_anim.seek(GRABS, true)
-	var things: Array[MeshInstance3D] = [_bar]
-	things.append_array(_pieces.values())
+	var things: Dictionary[MeshInstance3D, StringName] = {_bar: &"Bar"}
+	for piece: MeshInstance3D in _pieces.values():
+		things[piece] = &"Door"
 	if _growth:
-		things.append(_growth)
-	for mesh in things:
-		var copy := MeshInstance3D.new()
-		copy.mesh = mesh.mesh
-		copy.layers = mesh.layers
-		for i in mesh.mesh.get_surface_count():
-			copy.set_surface_override_material(i, mesh.get_active_material(i))
-		get_parent().add_child(copy)
-		copy.add_to_group(&"unlit")          # BarrowRoom: compare quando la sala si accende
-		copy.global_transform = _where(mesh)
-		_laid.append(copy)
-		mesh.hide()
-	_anim.play(clip_idle, 0.0)
-	_anim.seek(0.0, true)
+		things[_growth] = &"Door"
+	_lay_down(things, &"draw", GRABS)
 
 
 func take_up_lasts() -> float:
@@ -338,9 +310,7 @@ func take_up() -> void:
 	_anim.play(&"draw", 0.25)
 	_anim.queue(clip_idle)
 	await get_tree().create_timer(GRABS, false).timeout
-	for thing in _laid:
-		thing.queue_free()
-	_laid.clear()
+	_clear_laid()
 	for piece: MeshInstance3D in _pieces.values() + [_bar]:
 		piece.show()
 	if _growth:

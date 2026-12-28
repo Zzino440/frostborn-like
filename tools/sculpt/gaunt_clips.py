@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 import gaunt as g
-from motion import Body, curve, play, write
+from motion import Body, curve, mirror, play, write
 
 IMPACT = {"rake": .42, "bite": .56, "leap": 1.05, "leaps": 1.05, "pounce": .95, "inhale": 1.20, "frenzy": .42}
 AGAIN = {"rake": .38, "frenzy": .30, "leaps": 1.10}      # fra un impatto e il successivo della stessa clip (`every`)
@@ -40,26 +40,6 @@ def on(x, y, z=0.0, turn=0.0, claw=.55, curl=.32):
 
 def hands(left, right, curl=.32):
     return dict(lf=left[0], lp=left[1], rf=right[0], rp=right[1], lc=(curl,), rc=(curl,))
-
-
-def mirror(pose):
-    """La stessa posa dall'altra parte."""
-    out = {}
-    swap = {"fl": "fr", "fr": "fl", "lf": "rf", "rf": "lf", "lp": "rp", "rp": "lp", "lc": "rc", "rc": "lc", "le": "re", "re": "le"}
-    for k, v in pose.items():
-        v = np.array(v, float)
-        if k in ("fl", "fr"):
-            v = v * [-1, 1, 1, -1, 1]
-        elif k in ("lf", "rf", "le", "re", "p"):
-            v = v * [-1, 1, 1]
-        elif k in ("lp", "rp"):
-            v = v * [-1, 1, 1, -1, 1, 1]
-        elif k in ("pr", "c", "h"):
-            v = v * [-1, 1, -1]
-        elif k == "bl":
-            v = v[::-1]
-        out[swap.get(k, k)] = v
-    return out
 
 
 # a quattro zampe, fermo: bacino alto dietro, petto basso, testa che guarda avanti

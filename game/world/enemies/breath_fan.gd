@@ -7,7 +7,7 @@ extends MeshInstance3D
 
 const THREADS := 46
 const STEPS := 12
-const LOOK := {near = Color(1.0, 0.2, 0.1), far = Color(0.5, 0.45, 0.41), thick = 0.5, wide = 1.0, out = false, fast = 3.4}
+const LOOK := {near = Color(1.0, 0.2, 0.1), far = Color(0.5, 0.45, 0.41), thick = 0.5, wide = 1.0, out = false, fast = 3.4, waves = 0.0}
 const FADE := 0.22
 
 static var _threads: ArrayMesh         ## uguali per tutti: li apre lo shader
@@ -17,7 +17,8 @@ var _tween: Tween
 
 
 ## `mouth` = dove sta la bocca di `body`; `seconds` a quando arriva il colpo. In `wish`: colori alla bocca (`near`) e al bordo (`far`),
-## `thick` quanto coprono i fili, `wide` quanto sono larghi, `fast` quante volte si percorrono, `out` = soffia.
+## `thick` quanto coprono i fili, `wide` quanto sono larghi, `fast` quante volte si percorrono, `out` = soffia: parte forte e si spegne, dal
+## colpo in poi (`seconds` = quanto dura); `waves` = una voce: i fili corrono insieme, a fronti, tanti per volta.
 static func spawn(body: Node3D, mouth: Vector3, ahead: Vector3, reach: float, arc_deg: float, seconds: float, wish := {}) -> BreathFan:
 	var opt := LOOK.merged(wish, true)
 	var ground := body.global_position.y
@@ -25,14 +26,14 @@ static func spawn(body: Node3D, mouth: Vector3, ahead: Vector3, reach: float, ar
 	var me := BreathFan.new()
 	me.custom_aabb = AABB(Vector3(-reach, 0.0, -reach), Vector3(reach * 2.0, 3.0, reach * 2.0))
 	for part: Array in [[&"arc", deg_to_rad(arc_deg)], [&"reach", reach], [&"mouth", Vector3(0.0, mouth.y - ground, 0.0)], [&"out_way", 1.0 if opt.out else -1.0],
-			[&"near_color", opt.near], [&"far_color", opt.far], [&"thick", opt.thick], [&"wide", opt.wide]]:
+			[&"near_color", opt.near], [&"far_color", opt.far], [&"thick", opt.thick], [&"wide", opt.wide], [&"waves", opt.waves]]:
 		me._look.set_shader_parameter(part[0], part[1])
 	me.rotation.y = atan2(ahead.x, ahead.z)
 	me.position = parent.to_local(Vector3(mouth.x, ground, mouth.z))
 	parent.add_child(me)
 	me._tween = me.create_tween().set_parallel()
-	GaldrEffect.glide(me._tween, me._look, &"shown", 0.0, 1.0, seconds * 0.7)
-	GaldrEffect.glide(me._tween, me._look, &"run", 0.0, opt.fast, seconds + FADE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	GaldrEffect.glide(me._tween, me._look, &"shown", 0.0, 1.0, 0.08 if opt.out else seconds * 0.7)
+	GaldrEffect.glide(me._tween, me._look, &"run", 0.0, opt.fast, seconds + FADE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT if opt.out else Tween.EASE_IN)
 	me._tween.chain().tween_callback(me.stop)
 	return me
 

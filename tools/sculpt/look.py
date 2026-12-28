@@ -1,7 +1,7 @@
 """Foto veloci di una figura scolpita, senza Blender e senza Godot (un secondo a posa): dalla cartella di lavoro di build.py, coi pesi della
 figura e le pose del suo file di clip. Per guardarla mentre la si fa; come viene nel gioco lo dice `tools/godot/clip_sheet.gd`.
   python tools/sculpt/look.py <figura> <cartella> <out.png> [--clip=walk,rake@0/.2/.5] [--views=0/10,90/10,180/10,35/40] [--show=IceBody]
-      [--hide=Hair] [--glow=veins] [--tint=1,.1,.05] [--size=360] [--wide=2.2] [--aim=0,0,.9] [--cols=6]
+      [--hide=Hair] [--glow=veins] [--skin=burnt] [--tint=1,.1,.05] [--size=360] [--wide=2.2] [--aim=0,0,.9] [--cols=6]
 Una vista è azimut/altezza in gradi (0 = di fronte, 90 = il suo fianco sinistro). Senza `--clip` è in posa a T."""
 import importlib
 import sys
@@ -110,7 +110,7 @@ def main():
     g = importlib.import_module(figure)
     hidden = [n for n in ask.get("hide", ",".join(n for n in g.OBJECTS if n.startswith(("Ice", "Roots")))).split(",") if n not in ask.get("show", "").split(",")]
     parts = load(g, work, hidden)
-    maps = {a: tuple(np.asarray(Image.open(f"{work}/{a}_{k}.png")).astype(np.float32) / 255 for k in ("color", "normal", "orm", ask.get("glow", "glow"))) for a in {p[7] for p in parts} if a not in g.UNLIT}
+    maps = {a: tuple(np.asarray(Image.open(f"{work}/{a}_{k}.png")).astype(np.float32) / 255 for k in (ask.get("skin", "color"), "normal", "orm", ask.get("glow", "glow"))) for a in {p[7] for p in parts} if a not in g.UNLIT}
     maps |= {a: tuple(np.asarray(Image.open(f"{work}/{a}_{k}.png")).astype(np.float32) / 255 for k in ("color", "normal", "orm", "glow")) for a in {p[7] for p in parts} if a in g.UNLIT}
     tint = np.array([float(x) for x in ask.get("tint", ".55,1,.62").split(",")])
     views = [tuple(float(x) for x in v.split("/")) for v in ask.get("views", "0/10,90/10,180/10,35/40").split(",")]

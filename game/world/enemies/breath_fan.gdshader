@@ -13,6 +13,7 @@ uniform float wide = 1.0;
 uniform vec3 far_color : source_color = vec3(0.8, 0.74, 0.68);
 uniform vec3 near_color : source_color = vec3(1.0, 0.2, 0.1);
 uniform float thick = 0.5;
+uniform float waves = 0.0;                     // più di 0: i fili corrono tutti insieme, a fronti (una voce); tanti per volta
 
 varying float along;                           // 0 bocca, 1 bordo
 varying float side;
@@ -38,8 +39,9 @@ void vertex() {
 }
 
 void fragment() {
-	float x = fract(-out_way * along * 1.15 + run * (0.8 + 0.5 * seed) + seed * 7.3);      // 0 = la testa della scia
-	float dash = smoothstep(0.0, 0.05, x) * (1.0 - smoothstep(0.05, 0.62, x));
+	float alone = -out_way * along * 1.15 + run * (0.8 + 0.5 * seed) + seed * 7.3;
+	float x = fract(waves > 0.0 ? run - out_way * along * waves + 0.16 * seed : alone);     // 0 = la testa della scia
+	float dash = smoothstep(0.0, 0.05, x) * (1.0 - smoothstep(0.05, waves > 0.0 ? 0.4 : 0.62, x));
 	float edge = 1.0 - side * side;
 	ALBEDO = mix(near_color, far_color, smoothstep(0.05, 0.5, along));
 	ALPHA = shown * thick * dash * edge * edge * smoothstep(0.0, 0.08, along) * (1.0 - smoothstep(0.55, 1.0, along));
