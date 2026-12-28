@@ -1,0 +1,46 @@
+Suoni montati da tools/audio/build_staff_sounds.py (2026-12-28). Sorgenti: anteprime -hq.ogg di Freesound, tutte Creative Commons 0
+(CC0 1.0, attribuzione non obbligatoria), licenza ricontrollata sulla pagina di ognuna. Da ascoltare: scelti
+con le misure (forma d'onda, spettro, livello), non ancora a orecchio.
+
+staff_cast_01.ogg: asta nell'aria e fiamma che si stacca
+  assets/third_party/freesound/blows/swing_heavy_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/fire_burst_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+staff_cast_02.ogg: asta nell'aria e fiamma che si stacca
+  assets/third_party/freesound/blows/swing_heavy_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/fire_burst_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+staff_cast_03.ogg: asta nell'aria e fiamma che si stacca
+  assets/third_party/freesound/blows/swing_heavy_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/fire_burst_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+staff_cast_strong_01.ogg: il fuoco si raccoglie e parte in una volta
+  assets/third_party/freesound/forge/forge_bellows_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/swing_heavy_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/fire_burst_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+hit_staff_01.ogg: il dardo scoppia addosso
+  assets/third_party/freesound/blows/fire_burst_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crypts/swathed_burn_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_flesh_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+hit_staff_02.ogg: il dardo scoppia addosso
+  assets/third_party/freesound/blows/fire_burst_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crypts/swathed_burn_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_flesh_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+hit_staff_03.ogg: il dardo scoppia addosso
+  assets/third_party/freesound/blows/fire_burst_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crypts/swathed_burn_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/body_flesh_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+staff_blast_01.ogg: lo scoppio del terzo colpo
+  assets/third_party/freesound/barrow/trap_fire_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/fire_burst_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/hit_hammer_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+staff_blast_02.ogg: lo scoppio del terzo colpo
+  assets/third_party/freesound/barrow/trap_fire_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/fire_burst_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/hit_hammer_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+staff_ash_01.ogg: Passo di cenere
+  assets/third_party/freesound/blows/fire_burst_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/fight/dodge_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/crypts/swathed_burn_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+staff_ring_01.ogg: Cerchio di braci: prende e poi crepita
+  assets/third_party/freesound/hearth/hearth_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/trap_fire_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/barrow/brazier_light_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+  assets/third_party/freesound/blows/fire_burst_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)

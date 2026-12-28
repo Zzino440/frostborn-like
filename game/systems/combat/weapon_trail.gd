@@ -22,6 +22,8 @@ const STREAK_TRAVEL := 0.35            ## metri di corsa della punta perché si 
 const OPACITY := 0.8
 const STEEL := Color(0.86, 0.91, 0.96)
 const GOLD := Color(1.0, 0.78, 0.4)
+const EMBER := Color(1.0, 0.5, 0.16)
+const EMBER_WIDE := 0.26               ## metri
 const TINT := 0.35                     ## quanto entra il colore della rarità
 const RARITY := { ItemData.Rarity.UNCOMMON: &"uncommon_line", ItemData.Rarity.RARE: &"rare_line", ItemData.Rarity.EPIC: &"epic_line" }
 
@@ -61,6 +63,10 @@ func sweep(model: CharacterModel, item: ItemData, action: ActionData, from := 0.
 	if not held:
 		return
 	_thrust = action.thrust
+	limb = EMBER_WIDE if item.staff else 0.0
+	if item.staff:                     # il bastone: solo la brace si lascia dietro una striscia di fuoco
+		follow(model.skeleton, (held as Staff).ember, action.seconds(from, action.impact_time), EMBER)
+		return
 	follow(model.skeleton, held, action.seconds(from, action.impact_time),
 			STEEL.lerp(_rarity_color(item.rarity), TINT) if RARITY.has(item.rarity) else STEEL, action.seconds(0.0, action.whirl))
 	strong = action.golden

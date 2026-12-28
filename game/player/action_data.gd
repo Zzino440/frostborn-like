@@ -47,6 +47,7 @@ extends Resource
 @export var airborne := Vector2.ZERO   ## salto via: secondi della clip in cui i piedi sono staccati da terra
 @export var stun := 0.0                ## secondi in cui il bersaglio resta stordito
 @export var crowd := 1.0               ## quanto fa a chi non è il bersaglio
+@export var ring := 0.0                ## bastone: secondi in cui resta acceso il cerchio di fuoco attorno al PG (EmberRing)
 @export var arrows := 1                ## arco: quante frecce insieme, a ventaglio (Bow.fan)
 
 

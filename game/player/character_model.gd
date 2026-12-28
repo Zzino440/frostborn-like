@@ -67,6 +67,7 @@ var _fading := false                   ## colpo interrotto che sta sfumando: non
 var _step: ActionData                  ## il gesto che sta suonando: uno della catena di _action
 var _blend: PoseBlend                  ## raccorda i gesti che si interrompono a vicenda
 var _haft: HaftBlend                   ## con un'arma a due mani, raccorda busto e braccia
+var _stance := ""                      ## con che clip sta fermo e cammina: "" a mani libere, "weapon_" arma a due mani, "staff_" bastone
 var _heavy: ActionData                 ## i colpi dell'arma a due mani che ha in mano; null = una mano, un attrezzo, niente
 var _blow_left := INF                  ## secondi alla fine del colpo in corso con quell'arma
 var _chain_input := 0                  ## quale delle due copie della clip del colpo sta suonando
@@ -389,7 +390,7 @@ func equip(item: ItemData) -> void:
 
 ## Solo l'oggetto nelle mani: il gesto resta quello di prima, che forse sta ancora sfumando.
 func take(item: ItemData) -> void:
-	hold(Bow.make(item, skeleton) if item and item.bow else item.held_scene.instantiate() if item and item.held_scene else null,
+	hold(Bow.make(item, skeleton) if item and item.bow else Staff.make(item) if item and item.staff else item.held_scene.instantiate() if item and item.held_scene else null,
 			item.action if item and item.kind == ItemData.Kind.WEAPON else null)
 	hold_off_hand(item.off_hand_scene.instantiate() if item and item.off_hand_scene else null)
 
@@ -399,7 +400,8 @@ func take(item: ItemData) -> void:
 ## corpo con tutte e due (_carry_in_front); un attrezzo in spalla con la destra (BodyProfile.carry_two_handed), e la sinistra lo
 ## prende solo nelle animazioni d'azione.
 ## Le dita si chiudono quanto permette lo spessore del manico ("handle_diameter" nel Grip, da finish_model.py).
-## Un arco (`Bow`) sta nella sinistra, col braccio fermo accanto al fianco (BodyProfile.carry_bow); la destra resta libera.
+## Un arco (`Bow`) sta nella sinistra, col braccio fermo accanto al fianco (BodyProfile.carry_bow); la destra resta libera. Un bastone
+## (`Staff`) sta nella destra, piantato a terra a ogni passo (BodyProfile.staff_idle).
 func hold(item: Node3D, blows: ActionData = null) -> void:
 	if _held:
 		_held.queue_free()
@@ -413,7 +415,7 @@ func hold(item: Node3D, blows: ActionData = null) -> void:
 	var heavy := blows if item and item.has_node("Grip2") and body.weapon_idle else null
 	if (heavy == null) != (_heavy == null):
 		_haft.catch_pose(HAFT_IN.y, true)
-		_carry_in_front(heavy != null)
+	_stand("weapon_" if heavy else "staff_" if item is Staff and body.staff_idle else "")
 	_heavy = heavy
 	var grip := item.get_node_or_null("Grip") as Node3D if item else null
 	_tree["parameters/grip/blend_amount"] = 1.0 if item else 0.0
@@ -423,7 +425,7 @@ func hold(item: Node3D, blows: ActionData = null) -> void:
 		fidget.set_filter_path(NodePath("%GeneralSkeleton:" + bone), item == null)
 	if body.carry_two_handed:
 		_tree["parameters/carry/blend_amount"] = 1.0 if item and item.has_node("Grip2") and not heavy else 0.0
-	_tree["parameters/steady/blend_amount"] = HELD_STILL if item and not item.has_node("Grip2") else 0.0
+	_tree["parameters/steady/blend_amount"] = HELD_STILL if item and not item.has_node("Grip2") and _stance == "" else 0.0
 	if not item:
 		return
 	hand_r.add_child(item)
@@ -431,14 +433,18 @@ func hold(item: Node3D, blows: ActionData = null) -> void:
 	item.transform = _socket(body.hand_socket(), grip) * (grip.transform.affine_inverse() if grip else Transform3D.IDENTITY)
 
 
-## Arma a due mani davanti al corpo: fermo, camminata e corsa sono quelli cotti con le mani sul manico (BodyProfile.weapon_idle), con
-## le stesse gambe e la stessa durata. Variazioni del fermo, colpo subito e giacco non muovono le braccia, o lo lascerebbero.
-func _carry_in_front(on: bool) -> void:
+## Fermo, camminata e corsa di chi ha in mano quell'arma, con le stesse gambe e la stessa durata: "weapon_" = le mani sul manico di
+## un'arma a due mani (BodyProfile.weapon_idle), "staff_" = il bastone nella destra, piantato a terra (BodyProfile.staff_idle).
+## Variazioni del fermo, colpo subito e giacco non muovono le braccia che la tengono, o la lascerebbero.
+func _stand(stance: String) -> void:
+	if stance == _stance:
+		return
+	_stance = stance
 	var root := _tree.tree_root as AnimationNodeBlendTree
 	var locomotion := root.get_node(&"locomotion") as AnimationNodeBlendSpace1D
 	for i in locomotion.get_blend_point_count():
 		var clip := locomotion.get_blend_point_node(i) as AnimationNodeAnimation
-		clip.animation = StringName("locomotion/%s%s" % ["weapon_" if on else "", locomotion.get_blend_point_name(i)])
+		clip.animation = StringName("locomotion/%s%s" % [stance, locomotion.get_blend_point_name(i)])
 	var loose := {}                        # nodo → le ossa che muove, braccia e mani comprese
 	if body.hit:
 		loose[&"hit"] = HIT_BONES.map(func(bone: String) -> NodePath: return NodePath("%GeneralSkeleton:" + bone))
@@ -448,10 +454,21 @@ func _carry_in_front(on: bool) -> void:
 			loose[&"fidget"].append(fidget.track_get_path(track))
 	for node: StringName in loose:
 		for path: NodePath in loose[node]:
-			var bone := path.get_concatenated_subnames()
-			if bone.begins_with("B-handProp") or not (bone in ["Hips", "Spine", "Chest", "UpperChest", "Neck", "Head"] or "Leg" in bone or "Foot" in bone or "Toe" in bone):
-				(root.get_node(node) as AnimationNodeOneShot).set_filter_path(path, not on)
-	_tree["parameters/coat/add_amount"] = 1.0 if _wear.has(ItemData.Slot.CHEST) and not on else 0.0
+			(root.get_node(node) as AnimationNodeOneShot).set_filter_path(path, not _keeps(path.get_concatenated_subnames(), node == &"fidget"))
+	(root.get_node(&"coat") as AnimationNodeAdd2).set_filter_path(^"%GeneralSkeleton:RightUpperArm", stance != "staff_")
+	_tree["parameters/coat/add_amount"] = 1.0 if _wear.has(ItemData.Slot.CHEST) and stance != "weapon_" else 0.0
+
+
+## Quell'osso, con quest'arma in mano, lo muove solo la sua andatura. `still` = nelle variazioni del fermo: col bastone a terra anche
+## busto e gambe stanno fermi, o la punta scivolerebbe.
+func _keeps(bone: String, still: bool) -> bool:
+	var trunk := bone in ["Hips", "Spine", "Chest", "UpperChest"] or "Leg" in bone or "Foot" in bone or "Toe" in bone
+	match _stance:
+		"weapon_":
+			return not trunk and not bone in ["Neck", "Head"]
+		"staff_":
+			return bone == "B-handProp.R" or (still and trunk) or (bone.begins_with("Right") and not trunk)
+	return false
 
 
 ## Seconda parte dell'arma nella mano sinistra (null = sinistra libera). Le variazioni del fermo non muovono più
@@ -616,7 +633,7 @@ func set_wear(slot: int, item: ItemData) -> void:
 		_wear[slot] = _attach(scene)
 		_wear_hides[slot] = item.hides
 	if slot == ItemData.Slot.CHEST:
-		_tree["parameters/coat/add_amount"] = 1.0 if scene and not _heavy else 0.0
+		_tree["parameters/coat/add_amount"] = 1.0 if scene and _stance != "weapon_" else 0.0
 	if _pack and slot in [ItemData.Slot.CHEST, ItemData.Slot.HEAD]:
 		_fit_pack()
 	var hidden := {}
@@ -736,7 +753,11 @@ func _setup_animations(model: Node3D) -> void:
 	var out_pose := AnimationNodeAnimation.new()
 	out_pose.animation = &"body/coat_arms"
 	root.add_node(&"coat_pose", out_pose)
-	root.add_node(&"coat", AnimationNodeAdd2.new())
+	var coat := AnimationNodeAdd2.new()
+	coat.filter_enabled = true
+	for bone in ["LeftUpperArm", "RightUpperArm"]:
+		coat.set_filter_path(NodePath("%GeneralSkeleton:" + bone), true)
+	root.add_node(&"coat", coat)
 	root.connect_node(&"coat", 0, &"steady")
 	root.connect_node(&"coat", 1, &"coat_pose")
 	var previous := &"coat"
@@ -837,6 +858,9 @@ func _setup_animations(model: Node3D) -> void:
 		locomotion_library.add_animation(clip[0], for_body(clip[1]))
 	if body.weapon_idle:
 		for clip: Array in [[&"weapon_idle", body.weapon_idle], [&"weapon_walk", body.weapon_walk], [&"weapon_run", body.weapon_run]]:
+			locomotion_library.add_animation(clip[0], for_body(clip[1]))
+	if body.staff_idle:
+		for clip: Array in [[&"staff_idle", body.staff_idle], [&"staff_walk", body.staff_walk], [&"staff_run", body.staff_run]]:
 			locomotion_library.add_animation(clip[0], for_body(clip[1]))
 	_tree.add_animation_library(&"locomotion", locomotion_library)
 	var body_library := AnimationLibrary.new()

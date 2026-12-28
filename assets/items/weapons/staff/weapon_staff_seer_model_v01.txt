@@ -1,0 +1,5 @@
+weapon_staff seer v01: bastone non comune, «Bastone del veggente» (rifatto con più dettagli su richiesta dell'utente il 2026-12-28, da confermare giocando)
+origine: nessun concept, forma scolpita da script senza crediti
+script: tools/sculpt/build.py staff_seer (staff_seer.py), poi tools/blender/make_staff.py -- <cartella> seer <out.glb>
+risultato: 2.125 tris, 4 texture 1024 (colore, ORM, normale, emissione della brace), alto 1,77 m; texture più grande delle altre armi per le rune incise
+presa: osso B-handProp.R, Grip a 1,10 m dal puntale, 4,3 cm; Ember = la brace, da dove parte il fuoco

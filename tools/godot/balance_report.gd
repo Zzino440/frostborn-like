@@ -61,6 +61,8 @@ const MILESTONES := [
 	["Seax di ferro", {&"weapon_seax_iron": 1}, 11.0, 19.0],
 	["Arco di tasso", {&"weapon_bow_base": 1}, 1.5, 3.0],
 	["Arco di corno", {&"weapon_bow_horn": 1}, 12.0, 20.0],
+	["Bastone di brace", {&"weapon_staff_base": 1}, 1.5, 3.0],
+	["Bastone del veggente", {&"weapon_staff_seer": 1}, 12.0, 20.0],
 	["Spada del corvo", {&"weapon_sword_raven": 1}, 36.0, 56.0],
 	["Arco del corvo", {&"weapon_bow_raven": 1}, 38.0, 60.0],
 	["Attrezzo rinforzato", {&"tool_pickaxe_hard": 1}, 25.0, 40.0],
@@ -71,8 +73,8 @@ const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
 ## si gioca l'anello di terre che li dà (docs/progression.md): le ricette del grado stanno tutte lì dentro, così un pezzo si
 ## apre quando i suoi materiali si trovano già, e il grado è finito prima dell'anello dopo.
 const TIERS := [
-	[["hunter"], [&"weapon_spear_bone", &"weapon_bow_base"], 20, 1, 7],
-	[["studded", "bulwark", "seer"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war", &"weapon_bow_horn"], 40, 7, 12],
+	[["hunter"], [&"weapon_spear_bone", &"weapon_bow_base", &"weapon_staff_base"], 20, 1, 7],
+	[["studded", "bulwark", "seer"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war", &"weapon_bow_horn", &"weapon_staff_seer"], 40, 7, 12],
 	[["explorer", "raven"], [&"weapon_sword_raven", &"weapon_bow_raven"], 60, 12, 18],
 	[["wolf", "jarl"], [], 80, 18, 25],
 ]
@@ -256,7 +258,7 @@ func _weapons() -> int:
 		for id: StringName in tier[1] + found:
 			var weapon: ItemData = load("res://data/items/weapons/%s.tres" % id)
 			var hurt := _hurt(weapon)
-			var ok := absf(hurt / (wanted * (FROM_AFAR if weapon.bow else 1.0)) - 1.0) <= WEAPON_SPREAD
+			var ok := absf(hurt / (wanted * (FROM_AFAR if weapon.from_afar() else 1.0)) - 1.0) <= WEAPON_SPREAD
 			bad += 0 if ok else 1
 			print("  %-24s %5.0f  (scala %.0f) %s" % [id, hurt, wanted, "ok" if ok else "FUORI"])
 	return bad
@@ -264,7 +266,8 @@ func _weapons() -> int:
 
 func _hurt(weapon: ItemData) -> float:
 	var chain: float = weapon.action.links().reduce(func(sum: float, step: ActionData) -> float: return sum + step.cycle(), 0.0)
-	return weapon.attack.damage * weapon.action.blows_per_second() + weapon.attack.embers * EmberPatch.TICKS / chain
+	var burning := weapon.attack.damage * weapon.staff.burn / weapon.staff.every if weapon.staff else 0.0   # chi è preso di continuo arde sempre
+	return weapon.attack.damage * weapon.action.blows_per_second() + weapon.attack.embers * EmberPatch.TICKS / chain + burning
 
 
 ## Cosa apre ogni livello: ricette e, dal 3 in su uno sì e uno no, una runa. Ritorna quanti livelli non aprono niente.

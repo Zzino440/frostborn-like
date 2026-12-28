@@ -16,8 +16,8 @@ const WEAR := {                        ## pezzo → casella del corpo
 	"helmet": ItemData.Slot.HEAD, "bracers": ItemData.Slot.HANDS, "trousers": ItemData.Slot.LEGS, "boots": ItemData.Slot.FEET}
 const GEAR := [                        ## armi e attrezzi di ogni grado (0 = i primi, di legno e pietra)
 	["weapons/weapon_spear_base", "tools/tool_axe_base", "tools/tool_pickaxe_base"],
-	["weapons/weapon_spear_bone", "weapons/weapon_bow_base"],
-	["weapons/weapon_sword_steel", "weapons/weapon_seax_iron", "weapons/weapon_axe_war", "weapons/weapon_bow_horn", "tools/tool_axe_iron", "tools/tool_pickaxe_iron"],
+	["weapons/weapon_spear_bone", "weapons/weapon_bow_base", "weapons/weapon_staff_base"],
+	["weapons/weapon_sword_steel", "weapons/weapon_seax_iron", "weapons/weapon_axe_war", "weapons/weapon_bow_horn", "weapons/weapon_staff_seer", "tools/tool_axe_iron", "tools/tool_pickaxe_iron"],
 	["weapons/weapon_sword_raven", "weapons/weapon_bow_raven", "tools/tool_axe_hard", "tools/tool_pickaxe_hard"],
 	[],                                ## le armi del grado 4 sono da rifare (TODO.md → «Scala di progressione da rifare»)
 ]

@@ -138,6 +138,11 @@ static func clear(shooter: CollisionObject3D, target: Node3D) -> bool:
 	return true
 
 
+## Il centro del suo corpo.
+static func heart(body: Node3D) -> Vector3:
+	return Vector3(body.global_position.x, _middle(body), body.global_position.z)
+
+
 ## A che altezza sta il centro del suo corpo.
 static func _middle(body: Node3D) -> float:
 	var shapes := body.find_children("*", "CollisionShape3D", false, false)

@@ -1,0 +1,4 @@
+weapon_staff seer, icona v01 (in attesa dell'ok dell'utente)
+origine: weapon_staff_seer_model_v01, dalla scultura
+script: tools/blender/make_staff.py --icon (asta accorciata solo nella foto, sennò a 64 px la testa è un puntino), poi render_icon.py, set fisso
+risultato: 256x256 PNG RGBA

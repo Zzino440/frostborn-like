@@ -71,7 +71,7 @@ const SWING_GOLD := 2.0                ## …e più forte nel terzo colpo e nell
 const IMPACTS := {
 	&"sword": preload("res://game/systems/combat/sounds/hit_sword.tres"), &"seax": preload("res://game/systems/combat/sounds/hit_seax.tres"),
 	&"spear": preload("res://game/systems/combat/sounds/hit_spear.tres"), &"axe": preload("res://game/systems/combat/sounds/hit_axe.tres"),
-	&"hammer": preload("res://game/systems/combat/sounds/hit_hammer.tres"),
+	&"hammer": preload("res://game/systems/combat/sounds/hit_hammer.tres"), &"staff": preload("res://game/systems/combat/sounds/hit_staff.tres"),
 }
 const IMPACT_VOLUME := -1.5            ## dB
 const BODY_VOLUME := -8.5              ## dB (EnemyData.body_sound)
@@ -84,6 +84,11 @@ const DRINK_SOUND := preload("res://game/player/drink.tres")
 const SALVE_SOUND := preload("res://game/player/bandage.tres")
 const HEALING := Color("9cc27a")       ## faville mentre la cura arriva: verdi come il suo tratto sulla barra
 const EMBER := Color("ffb25e")         ## e calde col cibo
+const FIRE_BLAST := preload("res://game/systems/combat/sounds/staff_blast.tres")   ## il terzo colpo del bastone, e quello che il Passo di cenere si lascia dietro
+const FIRE_RING := preload("res://game/systems/combat/sounds/staff_ring.tres")
+const ASH_STEP := preload("res://game/systems/combat/sounds/staff_ash.tres")
+const ASH := Color(0.2, 0.185, 0.175, 0.75)
+const BURNS_SLOW := Vector2(0.55, 0.9)   ## chi sta nel Cerchio di braci: quanto va piano, e per quanto da quando ne esce
 const SOIL := Color(0.3, 0.24, 0.18, 0.9)   ## briciole di terra attaccate a quello che si strappa
 const GOLD := Color(1.0, 0.76, 0.34)   ## le mosse: runa, polvere, anello di chi è stordito
 const MOVE_KEYS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
@@ -215,6 +220,7 @@ var _ring := TargetRing.new()
 var _loot_ring := TargetRing.new()    ## sotto il contenitore a portata (cadavere): si può aprire
 var _gather_ring := TargetRing.new()  ## attorno al nodo da raccogliere a portata (albero, giacimento, ramo, sasso)
 var _since_full := INF                 ## secondi dall'ultimo avviso «Zaino pieno»
+var _ashes := Vector3.ZERO             ## dov'era prima del Passo di cenere
 var _shield_left := 0.0                ## secondi di scudo rimasti (Health.invulnerable)
 var _shield := MeshInstance3D.new()
 var _swing := 0                        ## numero del gesto in corso: cambia quando una schivata lo interrompe
@@ -626,8 +632,9 @@ func break_off(gesture: ActionData) -> bool:
 
 ## Il colpo d'arma in corso non c'è più: niente mira. Se non era ancora arrivato, il prossimo può partire subito.
 func _drop_blow() -> void:
-	if _aim and model.held_model() is Bow:
-		(model.held_model() as Bow).let_down()
+	if _aim and (model.held_model() is Bow or model.held_model() is Staff):
+		model.held_model().let_down()
+	_vanish(false)
 	if _aim:
 		_blow_wait = 0.0
 		if is_instance_valid(_whoosh):
@@ -779,6 +786,8 @@ func _start_swing(from: float, weapon: ItemData) -> void:
 	if weapon.bow:
 		(model.held_model() as Bow).draw(_aim_left, action.arrows)
 		return
+	if weapon.staff:
+		(model.held_model() as Staff).charge(_aim_left, action.golden)
 	_trail.sweep(model, weapon, action, from)
 	if action.swing_sound == null:
 		return
@@ -822,7 +831,7 @@ func _backing() -> Vector3:
 
 
 ## Parte il Balzo indietro: via dal bersaglio, o più di lato se dietro c'è qualcosa. Più è già lontano meno si salta: atterrando
-## deve restare a tiro. Polvere e fruscio quando stacca, polvere quando tocca terra.
+## deve restare a tiro. Polvere e fruscio quando stacca, polvere quando tocca terra. Col bastone non salta: si fa cenere, e lì ricompare.
 func _hop(action: ActionData, from: float) -> void:
 	var away := visual.global_basis.z
 	var far := -action.leap
@@ -846,10 +855,29 @@ func _hop(action: ActionData, from: float) -> void:
 		if mine != _swing or dead:
 			return
 		from = at
+		if held.staff:
+			_vanish(at == action.airborne.x)
+			continue
 		if at == action.airborne.x:
 			sound_at(DODGE_SOUND, global_position + Vector3.UP * 0.5, -3.0)
 		Burst.spawn(get_parent(), global_position + Vector3.UP * 0.12, {count = 12, color = Color(0.55, 0.52, 0.45, 0.45), size = 0.65,
 				speed = 2.2, seconds = 0.55, fall = 0.25, radius = 0.25, lift = 0.3})
+
+
+## Passo di cenere: finché non è in nessun posto non lo si vede e niente lo prende.
+func _vanish(gone: bool) -> void:
+	if gone == not visual.visible:
+		return
+	visual.visible = not gone
+	health.invulnerable = gone or _shield_left > 0.0
+	var at := global_position + Vector3.UP * 0.9
+	if gone:
+		_ashes = global_position
+		sound_at(ASH_STEP, at)
+	Burst.spawn(get_parent(), at, {count = 26, color = ASH, end = Color(ASH, 0.01), size = 0.5, speed = 2.4 if gone else 1.5, seconds = 0.75, fall = 0.6,
+			radius = 0.5, lift = 0.5, drag = 3.0})
+	Burst.spawn(get_parent(), at, {count = 16, color = Color(1.0, 0.6, 0.22), end = Color(0.9, 0.2, 0.05, 0.01), size = 0.09, speed = 3.2, seconds = 0.6,
+			fall = 0.8, radius = 0.45, lift = 0.8, drag = 2.5, glow = true})
 
 
 ## Contro chi va il colpo in corso (null = nessuno, o è caduto): il bersaglio agganciato; nel Balzo quello su cui è saltato.
@@ -880,7 +908,7 @@ func _can_strike(data: AttackData) -> bool:
 ## Il bordo di quel corpo è entro la portata, o ci arriva con una parte del passo se non c'è un muro in mezzo.
 func _reaches(body: Node3D, data: AttackData) -> bool:
 	var far := Melee.gap(body, global_position)
-	if held and held.bow:
+	if held and held.from_afar():
 		return far <= data.reach and Bow.clear(self, body)
 	return far <= data.reach or (far <= data.reach + data.lunge * START_SHARE and not Melee.walled(self, body))
 
@@ -908,6 +936,12 @@ func _melee_hit(weapon: ItemData) -> void:
 	runes.in_move = _move != null
 	if weapon.bow:
 		_loose(weapon, ahead, locked)
+		return
+	if weapon.staff:
+		if _move:
+			_fire_move(weapon, ahead)
+		else:
+			_cast(weapon, ahead, locked)
 		return
 	if _blow.whirl > 0.0:
 		_whirl(weapon, ahead, locked)
@@ -975,6 +1009,120 @@ func _arrow_hit(foe: Health, weapon: ItemData, blow: ActionData, move: WeaponMov
 	if blow.stun > 0.0 and body.has_method(&"daze"):
 		body.daze(blow.stun, GOLD)
 	use_up(weapon)
+
+
+## Il fuoco parte dalla brace del bastone: verso il bersaglio, un po' avanti se si muove, o dove guarda. Come per la freccia il colpo è
+## di quando arriva; la catena invece va avanti adesso, o il colpo dopo sarebbe ancora lo stesso.
+func _cast(weapon: ItemData, ahead: Vector3, locked: Health) -> void:
+	var blow := _blow
+	var link := runes.streak
+	var prey := locked.get_parent() as Node3D if locked else null
+	var at := global_position + ahead * weapon.attack.reach
+	if prey:
+		at = Bow.heart(prey) - Vector3.UP
+	if prey is CharacterBody3D:
+		at += Vector3(prey.velocity.x, 0.0, prey.velocity.z) * global_position.distance_to(at) / weapon.staff.speed
+	var staff := model.held_model() as Staff
+	var bolt := staff.cast(blow.golden)
+	bolt.prey = prey
+	bolt.spare(get_tree().get_nodes_in_group(Targeting.STRANGERS).filter(func(one: Node) -> bool: return one != prey))
+	bolt.strike = func(foe: Health) -> void: _as_was(link, _arrow_hit.bind(foe, weapon, blow, null, 1.0, true))
+	bolt.popped.connect(func(where: Vector3, caught: Health) -> void: _as_was(link, _scorch.bind(where, caught, weapon, blow)))
+	bolt.launch(self, staff.ember.global_position, at, weapon.staff.speed)
+	runes.swung(0)
+	nudge_camera(-ahead, 0.3 if blow.golden else 0.1)
+	Haptics.tap(0.4 if blow.golden else 0.2)
+
+
+## Un colpo che arriva da lontano vale com'era la catena quando è partito: intanto è già al prossimo.
+func _as_was(link: int, what: Callable) -> void:
+	var now := [runes.streak, runes.in_move]
+	runes.streak = link
+	runes.in_move = false
+	what.call()
+	runes.streak = now[0]
+	runes.in_move = now[1]
+
+
+## Il dardo è scoppiato in `at`. Chi ha preso in pieno (`caught`) arde, chi gli sta addosso si scotta; quello forte scoppia largo, resta a
+## terra un momento e fa ardere tutti.
+func _scorch(at: Vector3, caught: Health, weapon: ItemData, blow: ActionData) -> void:
+	var fire := weapon.staff
+	var strong := blow.golden
+	if caught:
+		_set_alight(caught, weapon)
+	sound_at(FIRE_BLAST if strong else IMPACTS[&"staff"], at, IMPACT_VOLUME)
+	var near := _fire_wave(at, fire.blast if strong else fire.singe, blow.power * (fire.blast_share if strong else fire.singe_share), weapon, caught, strong)
+	if strong:
+		_blaze(at, fire.blast)
+		nudge_camera(at - global_position, 0.5)
+		Melee.hitstop(get_tree(), weapon.attack.hitstop if near > 0 or caught else 0.0)
+	if not caught and near > 0:
+		use_up(weapon)
+	runes.swung(near + (1 if caught else 0))
+	blow_done.emit(near + (1 if caught else 0))
+
+
+## Il fuoco prende chi sta entro `radius` da `at`, tranne `but`: `share` del danno dell'arma, e se `alight` arde. Restituisce quanti.
+func _fire_wave(at: Vector3, radius: float, share: float, weapon: ItemData, but: Health, alight: bool) -> int:
+	var hits := 0
+	for body: Node3D in get_tree().get_nodes_in_group(Targeting.GROUP):
+		var foe := Health.of(body)
+		if foe == null or foe == but or not foe.is_alive() or Targeting.is_stranger(foe) or Melee.gap(body, at) > radius:
+			continue
+		hits += 1
+		_striking = weapon
+		DamageNumber.strong = alight
+		foe.damage(weapon.attack.damage * share * runes.weapon_factor(), at, self)
+		DamageNumber.strong = false
+		_striking = null
+		if alight:
+			Melee.stagger(body, (body.global_position - at) * Vector3(1, 0, 1), 0.6)
+			_set_alight(foe, weapon)
+	return hits
+
+
+func _set_alight(foe: Health, weapon: ItemData) -> void:
+	var fire := weapon.staff
+	Burning.light(foe, fire.burns, fire.every, func(who: Health) -> void:
+		_striking = weapon
+		who.damage(weapon.attack.damage * fire.burn * runes.weapon_factor(), global_position, self)
+		_striking = null)
+
+
+func _blaze(at: Vector3, radius: float) -> void:
+	var fire := Blaze.new()
+	get_parent().add_child(fire)
+	fire.global_position = Vector3(at.x, global_position.y, at.z)
+	fire.spread(Vector3.BACK, radius, 360.0, 0.16)
+
+
+## Le due mosse del bastone (docs/combat.md → «Il Veggente»). Valgono anche senza nessuno davanti: si spendono sempre.
+func _fire_move(weapon: ItemData, ahead: Vector3) -> void:
+	var blow := _blow
+	var move := _move
+	(model.held_model() as Staff).flare()
+	var hits := 0
+	if blow.ring > 0.0:                    # Cerchio di braci
+		sound_at(FIRE_RING, global_position)
+		RuneFlash.spawn(get_parent(), global_position, move.rune, 1.6)
+		hits = _fire_wave(global_position, EmberRing.RADIUS, blow.power, weapon, null, true)
+		EmberRing.light(self, ahead, blow.ring, func(foe: Health) -> void:
+			_set_alight(foe, weapon)
+			if foe.get_parent().has_method(&"slow"):
+				foe.get_parent().slow(BURNS_SLOW.x, BURNS_SLOW.y))
+	else:                                  # Passo di cenere: scoppia dov'era
+		sound_at(FIRE_BLAST, _ashes, IMPACT_VOLUME)
+		RuneFlash.spawn(get_parent(), _ashes, move.rune, 1.4)
+		hits = _fire_wave(_ashes, weapon.staff.blast, blow.power, weapon, null, true)
+		_blaze(_ashes, weapon.staff.blast)
+	nudge_camera(ahead, 0.5)
+	Haptics.tap(0.6)
+	moves.spend(move)
+	if hits > 0:
+		use_up(weapon)
+	runes.swung(hits)
+	blow_done.emit(hits)
 
 
 ## Il danno di `_blow` a chi prende, `only` = a quello solo. Restituisce quanti.

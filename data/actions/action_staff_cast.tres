@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://game/player/action_data.gd" id="1"]
+[ext_resource type="Script" path="res://game/systems/combat/weapon_move_data.gd" id="move"]
+[ext_resource type="Resource" path="res://data/moves/move_ash_step.tres" id="step"]
+[ext_resource type="Resource" path="res://data/moves/move_ember_ring.tres" id="ring"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/staff_cast.tres" id="cast"]
+[ext_resource type="AudioStream" path="res://game/systems/combat/sounds/staff_cast_strong.tres" id="cast_strong"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_staff_cast_a.tres" id="a"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_staff_cast_b.tres" id="b"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_staff_cast_c.tres" id="c"]
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("1")
+clip = ExtResource("b")
+impact_time = 0.5
+chain_from = 0.14
+chain_at = 0.74
+fade_in = 0.12
+fade_out = 0.2
+weight = 0.25
+swing_sound = ExtResource("cast")
+swing_at = 0.2
+power = 0.85
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("1")
+clip = ExtResource("c")
+impact_time = 0.7
+chain_from = 0.14
+chain_at = 1.04
+fade_in = 0.12
+fade_out = 0.25
+weight = 0.8
+swing_sound = ExtResource("cast_strong")
+swing_at = 0.23
+power = 1.35
+golden = true
+
+[resource]
+script = ExtResource("1")
+clip = ExtResource("a")
+impact_time = 0.5
+chain_from = 0.12
+chain_at = 0.72
+fade_in = 0.12
+fade_out = 0.2
+weight = 0.25
+swing_sound = ExtResource("cast")
+swing_at = 0.2
+power = 0.85
+then = Array[ExtResource("1")]([SubResource("s2"), SubResource("s3")])
+moves = Array[ExtResource("move")]([ExtResource("step"), ExtResource("ring")])

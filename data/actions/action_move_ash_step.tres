@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://game/player/action_data.gd" id="1"]
+[ext_resource type="Animation" path="res://assets/characters/human/poses/clip_staff_step.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+clip = ExtResource("2")
+impact_time = 0.46
+chain_at = 0.8
+fade_in = 0.06
+fade_out = 0.25
+weight = 0.8
+power = 1.2
+more_reach = 8.0
+golden = true
+leap = -5.0
+airborne = Vector2(0.14, 0.36)

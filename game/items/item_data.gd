@@ -39,6 +39,7 @@ enum Armor { NONE, HUNTER, WARRIOR, SEER }
 ## Danno, portata e passo verso il bersaglio dell'arma (game/systems/combat/attack_data.gd); null = non fa danni (attrezzi).
 @export var attack: AttackData
 @export var bow: BowData               ## arco: si porta e si tira con la sinistra (game/systems/combat/bow.gd); null = arma da mischia
+@export var staff: StaffData           ## bastone da mago: lancia fuoco dalla brace in cima (game/systems/combat/staff.gd); null = non lo è
 
 @export_group("Attrezzo")
 @export var tool_family := ToolFamily.NONE
@@ -74,6 +75,11 @@ enum Armor { NONE, HUNTER, WARRIOR, SEER }
 ## Effetto a tempo dopo averlo usato: statistiche in più per `buff_time` secondi. Un cibo nuovo sostituisce quello di prima.
 @export var buffs: Array[StatModifier] = []
 @export var buff_time := 0.0
+
+
+## Arma che colpisce da lontano: arco o bastone.
+func from_afar() -> bool:
+	return bow != null or staff != null
 
 
 func can_hold() -> bool:
