@@ -51,6 +51,7 @@ const MILESTONES := [
 	["Vestiti da cacciatore", {&"hunter": 1}, 7.0, 11.0],
 	["Vestiti del battitore", {&"studded": 1}, 26.0, 40.0],
 	["Vestiti del veterano", {&"bulwark": 1}, 28.0, 42.0],
+	["Vestiti del veggente", {&"seer": 1}, 26.0, 40.0],
 	["Vestiti dell'esploratore", {&"explorer": 1}, 75.0, 110.0],
 	["Vestiti del corvo", {&"raven": 1}, 80.0, 120.0],
 	["Vestiti del signore dei lupi", {&"wolf": 1}, 180.0, 260.0],
@@ -71,7 +72,7 @@ const PIECES := ["helmet", "coat", "bracers", "trousers", "boots"]
 ## apre quando i suoi materiali si trovano già, e il grado è finito prima dell'anello dopo.
 const TIERS := [
 	[["hunter"], [&"weapon_spear_bone", &"weapon_bow_base"], 20, 1, 7],
-	[["studded", "bulwark"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war", &"weapon_bow_horn"], 40, 7, 12],
+	[["studded", "bulwark", "seer"], [&"weapon_sword_steel", &"weapon_seax_iron", &"weapon_axe_war", &"weapon_bow_horn"], 40, 7, 12],
 	[["explorer", "raven"], [&"weapon_sword_raven", &"weapon_bow_raven"], 60, 12, 18],
 	[["wolf", "jarl"], [], 80, 18, 25],
 ]

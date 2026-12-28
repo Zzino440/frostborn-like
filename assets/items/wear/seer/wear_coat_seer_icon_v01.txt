@@ -1,0 +1,4 @@
+origine: art/blender/items/wear/seer/glb/wear_coat_seer.glb (capo intero, da outfit.sh seer)
+script: tools/blender/render_icon.py --wear --no-rim --arms-down 50 (set fisso)
+risultato: 256x256 PNG RGBA
+da approvare

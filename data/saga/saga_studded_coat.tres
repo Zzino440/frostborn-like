@@ -9,11 +9,11 @@ script = ExtResource("1")
 id = &"saga_studded_coat"
 chapter = 2
 order = 5
-title = "Cuoio o ferro"
-text = "Dal Crafting: la casacca vecchia finisce nel corpetto o nella cotta nuova."
+title = "Cuoio, ferro o lana"
+text = "Dal Crafting: la casacca vecchia diventa corpetto, cotta o veste nuova."
 event = &"made"
 target = &"wear_coat_studded"
-or_targets = Array[StringName]([&"wear_coat_bulwark"])
+or_targets = Array[StringName]([&"wear_coat_bulwark", &"wear_coat_seer"])
 fame = 150
 rewards = Dictionary[ExtResource("2"), int]({
 ExtResource("r0"): 1

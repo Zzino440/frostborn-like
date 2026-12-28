@@ -1,0 +1,7 @@
+outfit non comune «del veggente» (seer), il primo del mago, capo: braghe di lana con le ginocchia trapuntate, fasce di lino sotto il ginocchio
+origine: nessun concept (nella sessione cloud ComfyUI non c'è): proposta di Claude dalle parole dell'utente, forma e colore da script, nessun credito e nessuna texture generata
+forma e colore: tools/sculpt/seer.py coi pezzi di gown.py, motifs.py e gear.py, pelo da tools/wear_3dbuilds/fur_cards.py; guida: skill asset-outfit → references/scolpito.md
+capo: bash tools/wear_3dbuilds/outfit.sh seer (ricetta outfit_seer.py: quali pezzi, pesi, prova nei gesti); il capo intero, prima del taglio, esce in art/blender/items/wear/seer/glb/ (solo in locale, ~1 minuto per rifarlo)
+finitura: python tools/finish_wear.py <capo intero> wear_trousers_seer
+risultato: 2.852 triangoli, guida 3000, texture 1024, 1119 KB, hides pelvis, thigh, shin; WEAR ok, CHECK ok
+nel gioco dal 2026-12-28 su richiesta dell'utente («metti nel gioco»)

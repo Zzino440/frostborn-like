@@ -4,14 +4,16 @@ class_name ArmorKind
 
 const SOME := 3                        ## capi dello stesso tipo per il numero in più
 const FULL := 5                        ## …e per l'abilità
-const NAMES := {ItemData.Armor.HUNTER: "Cacciatore", ItemData.Armor.WARRIOR: "Guerriero"}
+const NAMES := {ItemData.Armor.HUNTER: "Cacciatore", ItemData.Armor.WARRIOR: "Guerriero", ItemData.Armor.SEER: "Veggente"}
 const GIVES := {                       ## con SOME capi: statistica e quanto
 	ItemData.Armor.HUNTER: [StatModifier.Stat.WEAPON_DAMAGE, 0.05],
 	ItemData.Armor.WARRIOR: [StatModifier.Stat.MAX_HEALTH, 15.0],
+	ItemData.Armor.SEER: [StatModifier.Stat.GALDR_HASTE, 0.1],
 }
 const SKILLS := {                      ## con FULL capi: nome e cosa fa
 	ItemData.Armor.HUNTER: ["Passo di lupo", "schivato un colpo, la schivata torna subito pronta e corri più veloce per 3 secondi"],
 	ItemData.Armor.WARRIOR: ["Muro di ferro", "ogni 12 secondi dimezza un colpo, e chi l'ha dato barcolla (i re no)"],
+	ItemData.Armor.SEER: ["Vede prima", "ogni 12 secondi, quando un colpo sta per prenderti, il tempo rallenta per un attimo"],
 }
 
 

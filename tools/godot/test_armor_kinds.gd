@@ -1,6 +1,7 @@
 extends SceneTree
 ## Prova headless dei tipi di armatura (docs/balance.md → «Armature per tipo»): soglie a 3 e 5 capi anche di gradi diversi,
-## Muro di ferro (para, scopre chi ha colpito, torna dopo 12 s, niente trappole né re scoperti), Passo di lupo, petto nudo.
+## Muro di ferro (para, scopre chi ha colpito, torna dopo 12 s, niente trappole né re scoperti), Passo di lupo, Vede prima (il tempo
+## rallenta quando si accende il lampo, poi torna com'era), petto nudo.
 ## timeout 170 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_armor_kinds.gd
 ## Deve dare `ARMOR KINDS ok`.
 
@@ -9,6 +10,7 @@ const SLOTS := ["helmet", "coat", "bracers", "trousers", "boots"]
 const DAMAGE := 4                      ## StatModifier.Stat.WEAPON_DAMAGE
 const LIFE := 2
 const SPEED := 5
+const HASTE := 11
 
 var _fails := 0
 var _main: Node
@@ -37,6 +39,7 @@ func _run() -> void:
 	_steps()
 	await _wall()
 	await _wolf()
+	await _seer()
 	_bare()
 	print("ARMOR KINDS ok" if _fails == 0 else "ARMOR KINDS %d errori" % _fails)
 	quit(0 if _fails == 0 else 1)
@@ -51,6 +54,8 @@ func _steps() -> void:
 	_check(give.call(LIFE) == 15.0 and give.call(DAMAGE) == 0.0, "tre da guerriero di tre gradi e due da cacciatore: +15 vita e basta")
 	_wear(["studded", "wolf", "hunter", "jarl", "jarl"])
 	_check(give.call(LIFE) == 0.0 and is_equal_approx(give.call(DAMAGE), 0.05), "tre da cacciatore: +5% di danno")
+	_wear(["seer", "seer", "seer", "hunter", "hunter"])
+	_check(is_equal_approx(give.call(HASTE), 0.1) and give.call(DAMAGE) == 0.0, "tre da veggente: urli e mosse tornano il 10% prima")
 	_wear(["raven", "jarl", "wolf", "hunter"])
 	_check(give.call(LIFE) == 0.0 and give.call(DAMAGE) == 0.0, "due e due: niente")
 	var before: float = _player.health.max_health
@@ -107,6 +112,38 @@ func _wolf() -> void:
 			_check(_player.dodge_left() > 0.0 and is_zero_approx(gain), "quattro capi: niente")
 		await _frames(200)
 		_check(is_equal_approx(_player.stats.value(SPEED), speed), "dopo 3 secondi il passo è quello di prima")
+
+
+## Un draugr che morde: col completo il tempo rallenta quando si accende il lampo, una volta ogni 12 secondi; con quattro capi no.
+func _seer() -> void:
+	for full: bool in [false, true]:
+		_wear(["seer", "seer", "seer", "seer", "seer" if full else "jarl"])
+		_player.health.reset()
+		var foe := await _foe("draugr")
+		foe._bite()
+		var slowed := -1.0             # secondi che mancavano al colpo quando ha rallentato
+		var slow_frames := 0
+		for i in 150:
+			foe._bite_time += Engine.time_scale / 60.0        # sta fermo (_foe): il suo colpo lo porta avanti la prova
+			if Engine.time_scale < 1.0 and _player.stats.has_buff(&"seer_sight"):
+				slowed = foe.blow_left() if slowed < 0.0 else slowed
+				slow_frames += 1
+			await process_frame
+		if full:
+			_check(slowed > 0.4 and slowed <= 0.6 and slow_frames > 20, "cinque capi: vede il colpo %.2f s prima, il tempo rallenta per %d fotogrammi" % [slowed, slow_frames])
+			_check(Engine.time_scale == 1.0 and _player.stats.has_buff(&"seer_sight"), "poi il tempo torna com'era, e l'abilità deve tornare")
+			foe._bite()
+			var again := false
+			for i in 90:
+				foe._bite_time += 1.0 / 60.0
+				again = again or Engine.time_scale < 0.5
+				await process_frame
+			_check(not again, "il colpo dopo, entro 12 secondi: niente")
+		else:
+			_check(slowed < 0.0, "quattro capi: niente")
+		foe.queue_free()
+		_player.stats.clear_buffs()
+		await _frames(3)
 
 
 func _bare() -> void:

@@ -11,7 +11,9 @@ Più capi si danno insieme: gli import di Godot, la parte lenta, sono due in tut
 4. `wear_male` del .tres sul file nuovo (stampa la versione di prima, per tornare indietro);
 5. WEAR (wear_check.py, slot e hides dal .tres) e CHECK (check_character.gd).
 Dopo: l'utente ricarica il progetto in Godot.
+Fuori dal PC: BLENDER=tools/blender/bpy_run.py e GODOT=<eseguibile>, come in wear_3dbuilds/outfit.sh.
 """
+import os
 import re
 import shutil
 import subprocess
@@ -25,8 +27,9 @@ sys.stderr.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools/wear_3dbuilds"))
 import fur_godot
-BLENDER = r"Z:\Zzino\Programs\Game Dev\Blender\blender.exe"
-GODOT = r"Z:\Zzino\Programs\Game Dev\Godot_v4.7.2-stable_win64.exe\Godot_Game_Engine_4.7.2_console.exe"
+BLENDER = os.environ.get("BLENDER", r"Z:\Zzino\Programs\Game Dev\Blender\blender.exe")
+GODOT = os.environ.get("GODOT", r"Z:\Zzino\Programs\Game Dev\Godot_v4.7.2-stable_win64.exe\Godot_Game_Engine_4.7.2_console.exe")
+os.environ.setdefault("FROSTBORN_ROOT", str(ROOT))   # wear_check.py e wear_lengths.py cercano qui i loro file
 BODY = ROOT / "art/blender/characters/char_body_base_male_v10.blend"
 SLOTS = ["head", "chest", "hands", "legs", "feet", "back"]  # ItemData.Slot, stesso ordine
 SUBRES = """_subresources={
@@ -94,7 +97,7 @@ def compress(folder, stem):
 def check(p):
     out = run([BLENDER, "--background", str(BODY), "--python", "tools/blender/wear_check.py", "--", str(p.dest),
                "--slot", p.slot] + (["--hides", ",".join(p.hides)] if p.hides else []))
-    print("\n".join(l for l in out.splitlines() if l.startswith(("WEAR", "  !", "  ✗"))))
+    print("\n".join(l for l in out.splitlines() if l.startswith(("WEAR", "  !", "  ✗"))) or f"WEAR errore: {p.dest.name}\n{out[-1500:]}")
 
 
 pieces = [piece(src, item) for src, item in zip(args[::2], args[1::2])]
