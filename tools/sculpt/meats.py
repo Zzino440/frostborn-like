@@ -3,26 +3,10 @@ stanno nello zaino e non hanno un modello. Forme a volumi (sdf.py), colore dipin
 `python tools/sculpt/meats.py <cartella d'uscita> [passo] [roast|smoked]` (passo 0.006, un minuto circa; 0.012 per una prova veloce),
 poi `render_icon.py <cartella>/<id>.glb <icona> --prop 0`: gli oggetti sono già in posa.
 Assi: X a destra, Z in alto, la camera guarda da −Y. I colori sono scuri apposta: le luci dell'icona li schiariscono di circa due volte."""
-import sys
-from multiprocessing import Pool
-
 import numpy as np
 
-from sdf import F, V, both, box, cut, fbm, grid, join, limb, noise, ring, slope, smooth, turn
-
-
-def lin(r, g, b):
-    """Colore come si vuole vedere nell'icona (sRGB 0–255) → colore del materiale."""
-    c = np.array([r, g, b]) / 255
-    return np.where(c < .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4).astype(F) * .5
-
-
-def mix(a, b, t):
-    return a + (b - a) * np.clip(t, 0, 1)[:, None]
-
-
-def flat(color, p):
-    return np.tile(color, (len(p), 1)).astype(F)
+from sdf import F, V, both, box, fbm, join, limb, noise, ring, smooth, turn
+from still import flat, lin, mix, run
 
 
 # --- spiedo -----------------------------------------------------------------------------------------------------------------------------
@@ -221,54 +205,5 @@ MODELS = {
 }
 
 
-def piece(job):
-    """Un pezzo fitto di triangoli, col colore e l'ombra degli incavi in ogni vertice."""
-    from skimage.measure import marching_cubes
-    name, i, step = job
-    parts = MODELS[name][1]
-    f, paint, rough, low, high = parts[i]
-    values, origin = grid(f, low, high, step)
-    v, t, _, _ = marching_cubes(values, 0.0, spacing=(step,) * 3)
-    v = (v + origin).astype(F)
-    n = slope(f, v, .005)
-    edge = np.clip((.03 + f(v - n * .03)) / .03 * 1.6, 0, 1)
-    deep = np.clip((.03 - f(v + n * .03)) / .03 * 1.6, 0, 1)
-    shade = np.zeros(len(v), F)
-    for far, weight in ((.05, .4), (.12, .35), (.25, .25)):
-        near = np.minimum.reduce([g[0](v + n * far) for g in parts])
-        shade += weight * np.clip((far - near) / far, 0, 1)
-    color = paint(v, n, edge, deep) * (1 - .72 * np.clip(shade * 1.15, 0, 1))[:, None]
-    return name, i, v, t[:, ::-1], np.clip(color, 0, 1), rough
-
-
-def save(name, made, out):
-    import bpy
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    pose = np.asarray(MODELS[name][0]())
-    for _, i, v, t, color, rough in made:
-        me = bpy.data.meshes.new(f"{name}_{i}")
-        me.from_pydata((v @ pose.T).tolist(), [], t.tolist())
-        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-        paint = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
-        paint.data.foreach_set("color", np.hstack([color, np.ones((len(v), 1))]).astype(F).ravel())
-        mat = bpy.data.materials.new(f"{name}_{i}")
-        mat.use_nodes = True
-        nodes = mat.node_tree.nodes
-        bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-        bsdf.inputs["Roughness"].default_value = rough
-        tone = nodes.new("ShaderNodeVertexColor")
-        tone.layer_name = "Color"
-        mat.node_tree.links.new(tone.outputs[0], bsdf.inputs["Base Color"])
-        me.materials.append(mat)
-        bpy.context.scene.collection.objects.link(bpy.data.objects.new(me.name, me))
-    bpy.ops.export_scene.gltf(filepath=f"{out}/{name}.glb", export_format="GLB", export_vertex_color="MATERIAL")
-    print(name, sum(len(m[3]) for m in made), "triangoli")
-
-
 if __name__ == "__main__":
-    step = float(sys.argv[2]) if len(sys.argv) > 2 else .006
-    names = [n for n in MODELS if len(sys.argv) < 4 or sys.argv[3] in n]
-    with Pool(4) as pool:
-        made = pool.map(piece, [(n, i, step) for n in names for i in range(len(MODELS[n][1]))], chunksize=1)
-    for n in names:
-        save(n, [m for m in made if m[0] == n], sys.argv[1])
+    run(MODELS)
