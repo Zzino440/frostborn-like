@@ -44,3 +44,7 @@ staff_ring_01.ogg: Cerchio di braci: prende e poi crepita
   assets/third_party/freesound/barrow/trap_fire_02.ogg (già nel progetto, licenza nel suo LICENSE.txt)
   assets/third_party/freesound/barrow/brazier_light_01.ogg (già nel progetto, licenza nel suo LICENSE.txt)
   assets/third_party/freesound/blows/fire_burst_03.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+staff_fly_01.ogg: la fiamma in volo
+  assets/third_party/freesound/forge/forge_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)
+staff_fly_02.ogg: la fiamma in volo
+  assets/third_party/freesound/forge/forge_fire_loop.ogg (già nel progetto, licenza nel suo LICENSE.txt)

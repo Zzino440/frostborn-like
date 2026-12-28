@@ -4,12 +4,16 @@ extends "res://game/systems/combat/projectile.gd"
 
 signal popped(at: Vector3, caught: Health)   ## scoppiato lì; `caught` = chi ha preso in pieno (null = una cosa, la terra, nessuno)
 
+const FLAME_FLY := preload("res://game/systems/combat/sounds/staff_fly.tres")
+const FLY_VOLUME := -11.0              ## dB: sotto il lancio (Player.SWING_VOLUME) e molto sotto lo scoppio
+const HUSH := 0.05                      ## secondi in cui lancio e volo si spengono sotto lo scoppio, che se no ci si confonde dentro
 const EMBER := Color(1.0, 0.42, 0.1)
 const TRAIL := Vector2(1.9, 0.36)      ## scia: lunga, larga
 const SIZE := Vector2(0.42, 0.55)
 const BIG := 1.7                       ## il colpo forte
 
 var golden := false
+var whoosh: AudioStreamPlayer3D        ## il suono del lancio, di chi lo tira
 
 var _flame := Fire.new()
 
@@ -40,12 +44,15 @@ func launch(shooter: CollisionObject3D, from: Vector3, at: Vector3, speed: float
 	_velocity.y += ARC * way.length() / speed * 0.5
 	look_at(from + _velocity)
 	_place_flame()
+	_air = _sound(FLAME_FLY)
+	_air.volume_db = FLY_VOLUME
 
 
 func _physics_process(delta: float) -> void:
 	super(delta)
 	_place_flame()
 	if _left <= 0.0 and is_physics_processing():
+		_hush()
 		popped.emit(global_position, null)
 
 
@@ -65,10 +72,19 @@ func _meets(hit: Dictionary) -> bool:
 			_past.append(hit.rid)
 			return false
 	set_physics_process(false)
+	_hush()
 	popped.emit(hit.position, health)
 	_pop(hit.position)
 	queue_free()
 	return true
+
+
+func _hush() -> void:
+	for sound: Variant in [whoosh, _air]:
+		if is_instance_valid(sound):
+			var close: Tween = sound.create_tween()
+			close.tween_property(sound, ^"volume_db", -40.0, HUSH)
+			close.tween_callback(sound.queue_free)
 
 
 ## Una fiammata, faville e un lampo; al colpo forte ci aggiunge il fuoco a terra il Player.

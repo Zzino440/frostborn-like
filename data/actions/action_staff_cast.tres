@@ -20,7 +20,7 @@ fade_in = 0.12
 fade_out = 0.2
 weight = 0.25
 swing_sound = ExtResource("cast")
-swing_at = 0.2
+swing_at = 0.215
 power = 0.85
 
 [sub_resource type="Resource" id="s3"]
@@ -33,7 +33,7 @@ fade_in = 0.12
 fade_out = 0.25
 weight = 0.8
 swing_sound = ExtResource("cast_strong")
-swing_at = 0.23
+swing_at = 0.24
 power = 1.35
 golden = true
 
@@ -47,7 +47,7 @@ fade_in = 0.12
 fade_out = 0.2
 weight = 0.25
 swing_sound = ExtResource("cast")
-swing_at = 0.2
+swing_at = 0.215
 power = 0.85
 then = Array[ExtResource("1")]([SubResource("s2"), SubResource("s3")])
 moves = Array[ExtResource("move")]([ExtResource("step"), ExtResource("ring")])

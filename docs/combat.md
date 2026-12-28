@@ -295,7 +295,9 @@ Prima suonava solo il lamento di chi prendeva il colpo, più un tonfo sul terzo.
   - Tutte e due si spendono anche senza nessuno davanti: servono a stare al sicuro, non solo a colpire.
   - Il cerchio non segue chi lo fa: si combatte da dentro, o ci si tira dietro il branco.
 - **Portamento e gesti** → [character.md](character.md) → «Il bastone in mano». **Armatura del veggente** (urli più pronti, «Vede prima») → [balance.md](balance.md) → «Armature per tipo».
-- **Suoni** (`tools/audio/build_staff_sounds.py`, montati da registrazioni già nel progetto, **da ascoltare**): lancio, dardo addosso, scoppio, cenere, cerchio.
+- **Suoni** (`tools/audio/build_staff_sounds.py`, montati da registrazioni già nel progetto, **da ascoltare**): lancio, volo, dardo addosso, scoppio, cenere, cerchio.
+  - **A tempo col colpo** (2026-12-28, richiesta dell'utente: «che gli hit si sentano correttamente e coerentemente»): le fiammate restavano piatte per 0,2 s e l'orecchio non capiva quando il dardo prendeva. Ora il lancio cala appena il fuoco si stacca, il dardo in volo sventola piano, e dove scoppia lancio e volo si spengono in 0,05 s (`Firebolt.HUSH`) sotto un colpo secco, sempre allo stesso volume, col corpo di chi lo prende come per ogni arma. Misurato nel gioco: il massimo cade 17–42 ms dopo l'impatto.
+  - Chi arde non si lamenta a ogni vampata (`Burning.ticking`): sembravano colpi in più.
 - **Peso**: una luce sola per il bastone e una per dardo, senza ombre; fiamme e faville sono quelle del focolare e dei tumuli. Tre dardi in volo al massimo.
 - **Non ancora**: un'impresa sua, viandanti col bastone, raro ed epico.
 - Prova: `run_tests.sh staff` → `STAFF ok`.

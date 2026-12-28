@@ -1028,6 +1028,7 @@ func _cast(weapon: ItemData, ahead: Vector3, locked: Health) -> void:
 	bolt.spare(get_tree().get_nodes_in_group(Targeting.STRANGERS).filter(func(one: Node) -> bool: return one != prey))
 	bolt.strike = func(foe: Health) -> void: _as_was(link, _arrow_hit.bind(foe, weapon, blow, null, 1.0, true))
 	bolt.popped.connect(func(where: Vector3, caught: Health) -> void: _as_was(link, _scorch.bind(where, caught, weapon, blow)))
+	bolt.whoosh = _whoosh
 	bolt.launch(self, staff.ember.global_position, at, weapon.staff.speed)
 	runes.swung(0)
 	nudge_camera(-ahead, 0.3 if blow.golden else 0.1)
@@ -1050,6 +1051,7 @@ func _scorch(at: Vector3, caught: Health, weapon: ItemData, blow: ActionData) ->
 	var fire := weapon.staff
 	var strong := blow.golden
 	if caught:
+		_sound_body(caught)
 		_set_alight(caught, weapon)
 	sound_at(FIRE_BLAST if strong else IMPACTS[&"staff"], at, IMPACT_VOLUME)
 	var near := _fire_wave(at, fire.blast if strong else fire.singe, blow.power * (fire.blast_share if strong else fire.singe_share), weapon, caught, strong)
@@ -1077,6 +1079,7 @@ func _fire_wave(at: Vector3, radius: float, share: float, weapon: ItemData, but:
 		DamageNumber.strong = false
 		_striking = null
 		if alight:
+			_sound_body(foe)
 			Melee.stagger(body, (body.global_position - at) * Vector3(1, 0, 1), 0.6)
 			_set_alight(foe, weapon)
 	return hits
@@ -1157,7 +1160,14 @@ func _sound_blow(foe: Health) -> void:
 	if not _rang:
 		_rang = true
 		sound_at(IMPACTS.get(_family(_striking)), at, IMPACT_VOLUME)
-	sound_at(enemy.data.body_sound, at, BODY_VOLUME)
+	_sound_body(foe)
+
+
+## Di che cosa è fatto chi prende il colpo. Se lo ferma uno scudo, suona lo scudo.
+func _sound_body(foe: Health) -> void:
+	var enemy := foe.get_parent() as Enemy
+	if enemy and not enemy.shielded():
+		sound_at(enemy.data.body_sound, enemy.global_position + Vector3.UP, BODY_VOLUME)
 
 
 ## Il Giro: da adesso la lama gira in senso orario per `whirl` e prende ognuno quando gli arriva addosso, con un fermo immagine

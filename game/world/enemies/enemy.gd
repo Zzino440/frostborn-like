@@ -1580,7 +1580,9 @@ func _on_damaged(amount: float, from: Vector3) -> void:
 		hurt_by_player = true
 		if _rival:
 			turn_on(null)
-	if shielded():
+	if Burning.ticking:
+		pass                               # arde: la fiamma si vede, un verso ogni vampata sembrerebbe un colpo in più
+	elif shielded():
 		sound(data.guard_sound, self)
 	elif health.is_alive():                # il colpo lo suona chi lo dà (Player._sound_blow), da morto `death_sound` (_on_died)
 		_voice.cry(EnemyVoice.HURT, data.hit_sound, data.voice_pitch)

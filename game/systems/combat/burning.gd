@@ -6,6 +6,8 @@ extends Node3D
 const META := &"burning"
 const FADE := 0.35
 
+static var ticking := false           ## la vampata sta togliendo vita adesso: non è un colpo, chi la prende non si lamenta (Enemy)
+
 var _foe: Health
 var _body: Node3D
 var _hurt := Callable()
@@ -63,4 +65,6 @@ func _process(delta: float) -> void:
 		_wait += _every
 		_left -= 1
 		_level = 1.35                      # la vampata si vede
+		ticking = true
 		_hurt.call(_foe)
+		ticking = false
