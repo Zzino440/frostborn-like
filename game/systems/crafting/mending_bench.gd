@@ -5,12 +5,13 @@ extends CraftingPlace
 
 const TURNS := 1.1                     ## giri al secondo a regime
 const WORK := 3.4                      ## secondi di lavoro, rallentata finale compresa
-const SPARKS_AT: Array[float] = [0.7, 1.6]
+const SPARKS_AT: Array[float] = [0.7, 1.6]   ## a tempo col suono (tools/audio/build_mending_sounds.py)
 const RIM := Vector3(-0.09, 0.325, 0.0)   ## dove la lama toccherebbe la pietra, dall'asse
 
 var _time := WORK                      ## da quando gira; WORK = ferma
 
 @onready var _stone: Node3D = $Model/Grindstone
+@onready var _sound: AudioStreamPlayer3D = $Sound
 
 
 func _ready() -> void:
@@ -27,8 +28,12 @@ func _on_happened(what: StringName, _of: StringName) -> void:
 
 
 func _process(delta: float) -> void:
-	if get_viewport().disable_3d:
+	var hidden := get_viewport().disable_3d
+	_sound.stream_paused = hidden      # aperto un pannello a metà, si fermano insieme (riletto da fermo risponde sempre falso)
+	if hidden:
 		return
+	if _time == 0.0:
+		_sound.play()
 	var before := _time
 	_time += delta
 	_stone.rotation.z = wrapf(_stone.rotation.z + TAU * TURNS * delta * smoothstep(0.0, 0.4, _time) * (1.0 - smoothstep(WORK - 1.3, WORK, _time)), -PI, PI)

@@ -2,6 +2,10 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## Prossima versione (in lavorazione)
+
+- Suono della mola del banco delle riparazioni, a tempo con le scintille; da ascoltare con F5.
+
 ## v0.14.0 (2026-12-28, `develop`)
 
 Economia severa: più grind con uno scopo, a ogni ritorno a casa qualcosa di pronto; da provare con F5 e misurare sul telefono.

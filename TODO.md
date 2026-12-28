@@ -79,7 +79,7 @@ Trovato nel giro completo delle prove, c'era già prima di togliere il guardiano
 ## Urgente
 
 - [ ] **Economia severa** (2026-12-28, scelta dell'utente: «rendere davvero un po' grindy il gioco»). Fatto tutto, `BALANCE ok` e prove headless passate; numeri stimati su partite simulate, **da provare con F5 e sul telefono** → `docs/balance.md` → «Economia severa», «La curva»:
-  - banco delle riparazioni: forma, colori e icona v01 approvati il 2026-12-28, da provare con F5; da scegliere a orecchio il suono della mola (skill `asset-sfx`);
+  - banco delle riparazioni: forma, colori e icona v01 approvati il 2026-12-28, da provare con F5; suono della mola fatto (`tools/audio/build_mending_sounds.py`, scelta di Claude fra tre), da ascoltare in gioco;
   - da guardare giocando: se le attese della fucina pesano, se il terzo atto annoia, se una vena sola di rame fa venire voglia di tornarci o stanca, se cose che durano la metà danno fastidio;
   - i costi si confrontano con le uscite vere: se una partita con F5 va molto più svelta o più lenta di 9–10 · 17–21 · 19–24 · 15–16 uscite per atto, si ritoccano i numeri, non le regole;
   - idee dell'utente per rendere il grind più vario, dopo: eventi a caso sulla mappa e nelle terre, altre attività.
