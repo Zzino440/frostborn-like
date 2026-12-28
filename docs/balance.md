@@ -29,7 +29,7 @@ L'utente, lo stesso giorno: «tutto in funzione del gameplay loop». Si esce, si
 1. **A ogni ritorno c'è qualcosa di pronto.** Un'uscita dura circa 12 minuti, casa compresa. Alla stazione un pezzo comune ne vuole al massimo mezza, uno pregiato una, l'acciaio due.
 2. **Un carico pieno dura una pausa, al massimo una notte**: da 20 minuti a 3 ore, 5 e mezza per l'acciaio. L'attesa lunga cade quando si è chiuso il gioco.
 3. **Dal focolare 3 due stazioni di ogni tipo e caselle da 40**: la seconda fucina è l'obiettivo di chi comincia ad aspettare.
-4. **Le attese aggiungono circa un'uscita su dieci** a chi gioca due ore di fila, una su venti a chi ne gioca una, rispetto a stazioni istantanee. Di più vuol dire uscire solo per far passare il tempo.
+4. **Le attese aggiungono circa un'uscita su dieci** a chi gioca due ore di fila, una su venti a chi ne gioca una, rispetto a stazioni istantanee. Con l'economia di prima, una fucina sola, era più di una su tre. Di più vuol dire uscire solo per far passare il tempo.
 
 Le prime due le controlla GIRO (`balance_report.gd`). Le altre le ha misurate Claude su giocatori simulati, coi tempi veri fra una sessione e l'altra:
 
@@ -59,7 +59,7 @@ Giochi simili, per confronto (guide e wiki lette il 2026-12-28): Valheim 30 seco
 | Atto III, fino a Skarde | 24 (19–32) | 19 (12–27) | 1,8 | 3,6 | livello 21, Forza 83 |
 | Finale, fino al Senza Nome | 15 (7–20) | 16 (12–21) | 2,1 | 3,3 | livello 25, Forza 96 |
 
-Per chi gioca **un'ora a sera** in tutto **63 uscite** (57–72), 12 ore, 11 sere, 66 se segue la saga alla lettera: la tabella di marcia di [progression.md](progression.md). Con l'economia di prima lo stesso giocatore ne faceva 24, circa 4 ore. È una stima di Claude su 30 giocatori simulati (quanto raccolgono, quanta Fama fanno, un'uscita su venti andata male) coi costi, i bottini e i tempi delle stazioni veri: *cosa nuova* è un pezzo, un gradino, una stazione o un re, l'attesa conta anche i livelli. Da confrontare con F5.
+Per chi gioca **un'ora a sera** in tutto **63 uscite** (57–72), 12 ore, 11 sere, 66 se segue la saga alla lettera: la tabella di marcia di [progression.md](progression.md). Con l'economia di prima lo stesso giocatore ne faceva **41**, circa 8 ore, ma 15 erano solo per far passare il tempo dell'unica fucina: di materiali e livelli ne bastavano 26. Adesso i materiali ne chiedono 60 e le attese ne aggiungono 3. È una stima di Claude su 30 giocatori simulati (quanto raccolgono, quanta Fama fanno, un'uscita su venti andata male) coi costi, i bottini e i tempi delle stazioni veri: *cosa nuova* è un pezzo, un gradino, una stazione o un re, l'attesa conta anche i livelli. Da confrontare con F5.
 
 Regole per ogni contenuto nuovo:
 
