@@ -20,6 +20,7 @@ const ENERGY: PackedFloat32Array = [0.0, 1.0, 1.4, 1.8, 2.1, 2.3, 2.5, 3.0]
 const RANGE: PackedFloat32Array = [1.0, 5.0, 5.8, 6.6, 7.5, 8.2, 9.0, 10.5]
 const HEAT: PackedFloat32Array = [0.0, 0.25, 0.35, 0.75, 0.8, 0.85, 0.9, 1.0]   ## legna che arde da dentro
 const VOLUME: PackedFloat32Array = [-60.0, -10.0, -8.0, -6.5, -5.5, -5.0, -4.5, -3.0]
+const GROW_TIME := 0.12                    ## in quanto le fiamme vanno verso la grandezza nuova: senza, scattano
 const LAST := 7
 const FLINCH_TIME := 0.45
 const LOW_FLAME := 0.32                    ## quanto restano alte le fiamme quando il fuoco è quasi spento
@@ -60,7 +61,9 @@ var strength := 1.0
 var _stage := 0
 var _time := 0.0
 var _flinch := 0.0                         ## 1 appena colpito, cala a 0 in FLINCH_TIME
+var _size := 0.0                           ## grandezza delle fiamme adesso, insegue quella del gradino (GROW_TIME)
 var _swell := 0.0                          ## 1 appena salito, cala a 0 in SWELL_TIME
+var _blaze := 0.0                          ## quanto la fiammata ingrandisce le fiamme adesso, insegue `_swell`
 var _near := 0.0                           ## da quanto il PG è lì accanto (s)
 var _player: Node3D
 var _ambience: Node                        ## la sua `fire`: di notte e col brutto tempo il fuoco conta di più
@@ -138,6 +141,8 @@ func _sync() -> void:
 		fire_sound.play(randf() * fire_sound.stream.get_length())
 	elif not lit:
 		fire_sound.stop()
+	if _size <= 0.0 or not lit:              # appena nato o appena acceso: da qui in poi si cresce
+		_size = FLAME[_stage]
 	set_process(lit)
 	_apply()
 
@@ -146,14 +151,19 @@ func _process(delta: float) -> void:
 	_time += delta
 	_swell = maxf(0.0, _swell - delta / SWELL_TIME)
 	_flinch = maxf(0.0, _flinch - delta / FLINCH_TIME)
+	var step := 1.0 - exp(-delta / GROW_TIME)
+	_size = lerpf(_size, FLAME[_stage], step)
+	_blaze = lerpf(_blaze, 0.9 * _swell * _swell, step)
 	_apply()
+	fire.keep_time(delta)
+	core.keep_time(delta)
 
 
 ## Tremolio e fiammata: la luce segue le fiamme.
 func _apply() -> void:
 	var flicker := 0.87 + 0.13 * sin(_time * 12.0) * sin(_time * 7.1 + 1.0)
-	var boost := (1.0 + 0.9 * _swell * _swell) * lerpf(LOW_FLAME, 1.0, strength) * (1.0 - 0.55 * _flinch * absf(sin(_time * 34.0)))
-	flame_root.scale = Vector3.ONE * FLAME[_stage] * boost
+	var boost := (1.0 + _blaze) * lerpf(LOW_FLAME, 1.0, strength) * (1.0 - 0.55 * _flinch * absf(sin(_time * 34.0)))
+	flame_root.scale = Vector3.ONE * _size * boost
 	fire.burn(0.4 + 0.6 * boost, float(_stage >= 3), float(_stage >= 4))
 	core.burn(0.4 + 0.6 * boost if _stage >= 7 else 0.0)
 	logs.set_instance_shader_parameter(&"heat", minf(HEAT[_stage] * flicker * boost, 1.3))

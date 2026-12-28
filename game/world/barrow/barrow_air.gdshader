@@ -36,6 +36,8 @@ uniform bool open_air = false;
 uniform vec4 wake = vec4(0.0, 0.0, 100.0, -100000.0);
 uniform float asleep = 0.1;
 uniform float night = 1.0;
+uniform bool resized = false;                          // la fiamma cambia grandezza mentre arde: la sua velocità la conta Fire.keep_time
+uniform float drift = 0.0;                             // di quanti secondi è avanti o indietro rispetto a TIME, se `resized`
 uniform vec2 stir = vec2(1.0, 0.0);                    // un segno del re: forza dei fuochi, e quanto li piega la folata (BarrowOmen)
 uniform vec2 aside = vec2(0.0);                        // il PG è entrato in una stanza di lato: z del passaggio, e quanto (−1 a ovest, 1 a est)
 global uniform vec3 player_pos;
@@ -105,8 +107,9 @@ void vertex() {
 		float place = at.x * 0.31 + at.z * 0.23;                             // trema con la luce che fa (barrow_stone)
 		float beat = 0.09 * sin(TIME * 1.9 + place * 2.0) + 0.07 * sin(TIME * 7.3 + place) + 0.05 * sin(TIME * 12.1 - place * 1.7);
 		force *= (1.0 + beat) * stir.x;
-		float swift = clamp(sqrt(1.2 / size.y), 0.8, 1.6) * (0.92 + 0.16 * fract(seed * 13.7));      // un fuoco piccolo è più svelto
-		v_beat = vec4(TIME * FPS * swift + seed * 320.0, fract(seed * 57.3) < 0.5 ? -1.0 : 1.0,
+		// un fuoco piccolo è più svelto; se la grandezza cambia, TIME per una velocità che cambia farebbe scorrere i fotogrammi all'impazzata
+		float seconds = resized ? TIME + drift : TIME * clamp(sqrt(1.2 / size.y), 0.8, 1.6);
+		v_beat = vec4(seconds * FPS * (0.92 + 0.16 * fract(seed * 13.7)) + seed * 320.0, fract(seed * 57.3) < 0.5 ? -1.0 : 1.0,
 				0.16 * (fract(seed * 91.1) - 0.5) + 0.07 * sin(TIME * 0.8 + seed * 40.0) + 0.04 * sin(TIME * 2.3 + seed * 17.0) + stir.y * (1.0 + 0.3 * sin(TIME * 9.0 + place * 3.0)), min(force, 1.3));
 		size *= (0.5 + 0.5 * min(force, 1.25)) * vec2(1.0 + 0.2 * (fract(seed * 23.9) - 0.5), 1.0 + 0.24 * (fract(seed * 71.3) - 0.5));
 		vec2 frame = kind == PYRE ? size * vec2(1.25, 1.2) : room < CANDLE ? size * vec2(1.3, 1.36) : size;         // il fotogramma, col fumo sopra le punte
