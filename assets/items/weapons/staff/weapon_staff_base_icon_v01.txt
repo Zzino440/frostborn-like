@@ -1,4 +1,4 @@
-weapon_staff base, icona v01 (in attesa dell'ok dell'utente)
+weapon_staff base, icona v01 (approvata dall'utente il 2026-12-28)
 origine: weapon_staff_base_model_v01, dalla scultura
 script: tools/blender/make_staff.py --icon (asta accorciata solo nella foto, sennò a 64 px la testa è un puntino), poi render_icon.py, set fisso
 risultato: 256x256 PNG RGBA

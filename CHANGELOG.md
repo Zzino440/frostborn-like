@@ -2,8 +2,11 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
-## Prossima versione (in lavorazione)
+## v0.15.0 (2026-12-28, `develop`)
 
+Il mago, la terza classe, e gli zaini che si indossano; da provare con F5, ascoltare e misurare sul telefono.
+- Mago: outfit non comune «del veggente», una veste lunga col cappuccio di pelo, accanto a battitore e veterano (fucina, livelli 8–11, nei bauli). Tre capi rendono urli e mosse più pronti; cinque danno «Vede prima»: ogni 12 secondi il tempo rallenta quando un colpo sta per arrivare.
+- Due bastoni, di brace (livello 4) e del veggente (livello 9): dardi di fuoco che bruciano e scottano chi sta accanto, il terzo scoppia. Due mosse, Passo di cenere (F) e Cerchio di braci (R). `docs/combat.md` → «Il Veggente».
 - Gli zaini si indossano: slot Schiena, si vedono sul personaggio con ogni vestito (davanti niente cinghie, l'outfit resta intero), la faretra gli sta di fianco. Il doppio tocco li mette e li toglie; se le cose non ci starebbero restano addosso e un avviso dice quante caselle liberare. Chi ne aveva già usato uno se lo ritrova addosso. Zaino comune rifatto: canapa, corda e cuoio.
 - Zaino da viaggio, raro: 25 caselle (livello 15). Due materiali nuovi: il tessuto spesso, al telaio, e gli anelli di ferro, che si trovano solo nelle cripte e nei bauli delle terre arancioni e rosse.
 - Suono della mola del banco delle riparazioni, a tempo con le scintille; da ascoltare con F5.

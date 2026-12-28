@@ -77,7 +77,7 @@ L'utente ha fatto togliere guardiano e custode delle rune (armi e outfit, metodo
 - [ ] **Serie del mago** (2026-12-28, chiesta dall'utente come terza classe) → `docs/character.md` → «Outfit mago: la veste lunga», `docs/combat.md` → «Il Veggente».
   1. [x] Non comune nel gioco: veste del veggente, bastone di brace (comune) e del veggente, attacco col fuoco, due mosse, armatura, ricette, bauli, icone, suoni (`STAFF ok`, `CHECK ok`, `BALANCE ok`).
   2. [ ] Prova con F5 dell'utente: danni e portata, Passo di cenere e Cerchio di braci, il rallentamento di «Vede prima», suoni da ascoltare. Poi misura sul telefono (luce del bastone, scoppio, cerchio).
-  3. [ ] Ok sulle icone: cinque capi, due bastoni, due mosse, «Vede prima».
+  3. [x] Icone approvate dall'utente (2026-12-28): cinque capi, due bastoni, due mosse, «Vede prima».
   4. [ ] Polso del secondo colpo, che si piega un po' troppo (`bake_staff_clips.gd`).
   5. [ ] Un'impresa sua e viandanti col bastone (come per l'arco).
   6. [ ] Raro ed epico, dopo.

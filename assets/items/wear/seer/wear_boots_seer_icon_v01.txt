@@ -2,4 +2,4 @@ origine: art/blender/items/wear/seer/glb/wear_boots_seer.glb (capo intero, da ou
 script: tools/blender/render_icon.py --wear --no-rim (set fisso)
 stivali senza il tappo che chiude la cima nel modello del gioco: nell'icona si vede dentro, come negli altri
 risultato: 256x256 PNG RGBA
-da approvare
+approvata dall'utente il 2026-12-28
