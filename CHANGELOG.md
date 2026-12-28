@@ -2,6 +2,21 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
+## v0.13.0 (2026-12-28, `develop`)
+
+Un gioco che chiede impegno, dungeon rifatti dentro e fuori, l'arco; da provare con F5, ascoltare e misurare sul telefono.
+- Difficoltà: ogni grado di vestiti toglie 15 punti in più ai colpi (15 · 30 · 45 · 60%), nemici e re più duri e meno a memoria; con un grado in meno si perde quasi il doppio. Numeri: `docs/balance.md` → «Quanto costa uno scontro», «I re misurati».
+- Cure a gradini, una ogni 6 secondi nello scontro, con la pozione di gelo in cima; la schivata costa una di tre tacche di vigore, un colpo schivato davvero la rende.
+- Il finale non si salta: le ultime due porte chiedono i sigilli delle due terre rosse e il focolare al gradino 6, e il gioco dice cosa manca.
+- Ricompense: armi del custode da Skarde e dal Senza Nome, bracieri che avvicinano il pezzo del re, pezzi già pronti nelle cripte rosse.
+- Re, capi e guardie: un gesto per ogni mossa, coi suoi effetti; furia a ogni cambio di fase.
+- Cripte: quattro figure nuove al posto dei draugr vestiti (Portachiusa, Scarno, Veglio, Legati), con modello, movimenti, mosse e voci loro; lo scontro ora dura 20–40 secondi.
+- Dungeon: si entra e si esce camminando nella luce di fuori, un ingresso di cripta diverso per terra, una spaccatura viva al posto del nero, suoni loro, risveglio dal sarcofago rifatto; sulla mappa del mondo un tumulo diverso per ogni re.
+- Archi del Cacciatore: tasso, corno e raro del corvo, con faretra e freccia proprie, tiro, Ventaglio e Balzo indietro; frecce che restano piantate o rimbalzano sulla pietra.
+- Outfit comune rifatto da capo; suoni dei premi e delle voci da registrazioni vere.
+- Corretto: il gioco che si piantava per un raggio guasto contro il terreno, ombre strane accanto alle porte dei dungeon, muri che andavano e venivano.
+- Difetti noti: l'anello a terra del ciuffo di fibre è troppo largo (0,90 m, prova `gather_walk` rossa).
+
 ## v0.12.0 (2026-12-26, `develop` e `main`)
 
 60 FPS sul telefono di prova senza tagli visibili, e suoni rifatti; i suoni sono da provare con F5, gli scontri da misurare sul telefono.
