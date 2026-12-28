@@ -156,6 +156,7 @@ static func mend_and_tell(pieces: Array[Piece], player: Node) -> bool:
 	if spent.is_empty():
 		GameEvents.notice.emit(ICON, "Non si ripara", "Ti serve: %s" % words(price))
 		return false
+	GameEvents.happened.emit(&"mended", &"")              # la mola del banco si mette a girare
 	GameEvents.notice.emit(ICON, "Come nuovo" if spent == price else "Riparato in parte", words(spent))
 	return true
 
