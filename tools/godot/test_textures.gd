@@ -5,7 +5,7 @@ extends SceneTree
 ##   timeout 60 godot --headless --path . --script tools/godot/test_textures.gd      → TEXTURES ok
 ## Si corregge nel suo .import: compress/mode=2 e detect_3d/compress_to=0 (una normale anche compress/normal_map=1), poi --import.
 
-const FINE := ["res://assets/ui/", "res://assets/items/wear/seidr/",                    ## interfaccia, archivio…
+const FINE := ["res://assets/ui/",                                                        ## interfaccia…
 	"res://assets/environment/props/runestone/prop_runestone_home_scrape_v01.png"]      ## …e una maschera piccola
 
 var _whole := 0

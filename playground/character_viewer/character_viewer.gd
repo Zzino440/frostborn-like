@@ -178,7 +178,7 @@ func _wear(slot: int, item: ItemData) -> void:
 	_apply_body_mode()
 
 
-## Outfit completo: per ogni slot il capo il cui id finisce con "_<set>" (es. wear_tunic_base → set "base").
+## Outfit completo: per ogni slot il capo il cui id finisce con "_<set>" (es. wear_coat_raven → set "raven").
 func _wear_set(set_name: String) -> void:
 	for slot in SLOT_NAMES:
 		var match_item: ItemData = null

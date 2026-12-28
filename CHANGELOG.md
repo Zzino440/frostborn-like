@@ -6,6 +6,7 @@ Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
 - Tolti l'outfit e le tre armi del guardiano, fatti col metodo vecchio. Predoni, guardie dei tumuli, Bersi, Ingunn e Odd hanno vestiti delle serie nuove. Il grado 3 resta per ora senza armi corpo a corpo: `TODO.md` → «Scala di progressione da rifare».
 - Tolti anche il custode delle rune (outfit e tre armi), gli zaini dopo il primo e i file vecchi di cacciatore e borchiato. Il Senza Nome veste lo jarl; Skarde e il Senza Nome lasciano per ora un pezzo epico già pronto. Resta una sola arma epica, il martello di Ketill.
+- Tolti dal progetto i file dei cinque outfit archiviati (`base`, `huscarl`, `seidr`, `berserker`, `raider`), già fuori dal gioco dal 2026-12-16.
 
 ## v0.13.0 (2026-12-28, `develop`)
 

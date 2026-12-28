@@ -94,7 +94,7 @@ func _run() -> void:
 	_check(d.alert_sound in heard and d.attack_sound in heard and d.bite_hit_sound in heard,
 			"suoni: ringhio all'avvistamento, morso, carne sul PG")
 
-	# 2. Morso con l'outfit base (10,2): tolto col corpo v09, i capi vecchi sono in data/_archivio/wear/. Da rimettere
+	# 2. Morso con l'outfit base (10,2): tolto col corpo v09 (i capi vecchi stanno nella storia di git). Da rimettere
 	#    col primo outfit rifatto (era: indossa i capi dello zaino, poi un morso = 10,2).
 
 	# 3. Pochi colpi di spada lo uccidono: il cadavere resta, con pelle e carne

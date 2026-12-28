@@ -92,7 +92,7 @@ func _bag() -> void:
 	await _frames(3)
 	for path in _files("res://data/items"):
 		var item := load(path) as ItemData
-		if item == null or "_archivio" in path:
+		if item == null:
 			continue
 		text.text = item.description
 		if item.can_wear() or item.can_equip():   # dei pezzi qui si leggono i numeri: la descrizione intera sta nella scheda a pressione lunga
