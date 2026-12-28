@@ -1,6 +1,6 @@
 """Pelliccia da gioco lungo un bordo: due frange sovrapposte con le ciocche dell'atlante (make_fur_atlas.py) e ciuffi staccati; col rotolo sotto dove il bordo si vede da dietro.
 
-    m=fur_mesh(voce)               voce "fur" di low.json: line=[[punto, fuori, verso del pelo],…] in mm, closed, pair, L (lunghezza), roll (spessore), lift (alzata)
+    m=fur_mesh(voce)               voce "fur" di low.json: line=[[punto, fuori, verso del pelo],…] in mm, closed, pair, L (lunghezza), roll (spessore), lift (alzata), every (mm fra un ciuffo staccato e l'altro, se non 48), loose (solo ciuffi, senza frange: dove il bordo si vede da vicino le frange fanno un nastro), lining (falso = il rotolo senza la fodera verso il viso)
     m=fur_mesh(voce con "cards")   superfici intere: una carta per ciocca (pelt.cards), tinta per vertice in "c"
     m=fur_mesh(voce,roll=True)     bordi col pelo in avanti (cappello attorno al viso): sotto le frange anche il rotolo
     o=fur_object("nome",m,mat)     in Blender: mesh in metri con UV, normali proprie e l'attributo "anchor" (punto del bordo da cui prendere i pesi)
@@ -52,12 +52,12 @@ def fur_mesh(e,roll=False,size=1.35,seed=1,scale=.001):
     def uvs(band,vs,l):
         y0,y1=BANDS[band]; g=1.5 if y1>y0 else -1.5; per=TW/(abs(y1-y0)/l) if band!="D" else 170.; rep=line.len/per; rep=max(1,round(rep)) if closed else rep; c=n+1 if closed else n; u=np.arange(c)/(n if closed else n-1)*rep; u=rnd.random()+u*rnd.choice((-1,1)); v=1-(y0+g+np.asarray(vs)*(y1-y0-2*g))/TH; return np.stack(np.broadcast_arrays(u[None],v[:,None]),-1)
     if roll:
-        S=np.array(ROLL); V=np.stack([P+N*(R*a*end*(1+wave(rnd,n,closed,.10)))[:,None]+D*(R*b*end)[:,None] for a,b in S]); o.grid(V,np.stack([up(1),up(.42),up(-.15),unit(D*.9-N*.3)]),P,uvs("D",np.array([.04,.5,.96,.06]),R),closed)
-    for r in ROWS:
+        k=4 if e.get("lining",True) else 3; S=np.array(ROLL[:k]); V=np.stack([P+N*(R*a*end*(1+wave(rnd,n,closed,.10)))[:,None]+D*(R*b*end)[:,None] for a,b in S]); o.grid(V,np.stack([up(1),up(.42),up(-.15),unit(D*.9-N*.3)][:k]),P,uvs("D",np.array([.04,.5,.96,.06][:k]),R),closed)
+    for r in () if e.get("loose") else ROWS:
         at=[P+N*(R*a*end)[:,None]+D*(R*b*end)[:,None] for a,b in r["at"]]; l=L*r["l"]*end*(1+wave(rnd,n,closed,.13)); a=r["up"]*lift*(1+wave(rnd,n,closed,.30)); F=unit(D+N*a[:,None]); tip=at[-1]+F*l[:,None]+T*wave(rnd,n,closed,5.)[:,None]
         V=np.stack(at+[tip]); d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(V,axis=0),axis=-1).mean(1))]; w=d/d[-1]; o.grid(V,np.stack([up(1-.85*k) for k in w]),P,uvs(r["band"],w,d[-1]),closed)
     for c in (TUFTS,):
-        m=max(3,round(line.len/c["every"])); s=(np.arange(m)+rnd.uniform(-.28,.28,m)+rnd.random())*line.len/m if closed else np.clip((np.arange(m)+.5+rnd.uniform(-.28,.28,m))*line.len/m,c["w"]*.3,line.len-c["w"]*.3)
+        m=max(3,round(line.len/e.get("every",c["every"]))); s=(np.arange(m)+rnd.uniform(-.28,.28,m)+rnd.random())*line.len/m if closed else np.clip((np.arange(m)+.5+rnd.uniform(-.28,.28,m))*line.len/m,c["w"]*.3,line.len-c["w"]*.3)
         for q in s:
             p,nn,dd,tt=line(q); z=rnd.uniform(.82,1.18); l=L*c["l"]*z; w=c["w"]*rnd.uniform(.85,1.18)/2; g=math.radians(rnd.uniform(-17,17)); a=c["up"]*lift*rnd.uniform(.75,1.25); root=p+nn*R*c["at"][0]+dd*R*(c["at"][1]+rnd.uniform(-.08,.08))
             F0=unit(dd+nn*a*1.35); F1=unit(dd+nn*a*.55); side=lambda F:unit(np.cross(F,nn))*-1; turn=lambda F:F*math.cos(g)+tt*math.sin(g); F0,F1=unit(turn(F0)),unit(turn(F1)); S_=unit(np.cross(nn,F0)); S_=S_ if S_@tt>0 else -S_

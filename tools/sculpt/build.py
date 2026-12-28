@@ -2,6 +2,7 @@
 Scrive in <cartella> `mesh.npz` (vertici, UV, normali, pezzo) e `<atlante>_{color,normal,orm}.png`; il .glb lo fa `rig.py` (Blender).
 Niente cottura: ogni punto della texture chiede alla forma fine dov'è la superficie, com'è girata, quanto è incassata e di cosa è fatta."""
 import importlib
+import json
 import sys
 import time
 from multiprocessing import Pool
@@ -19,16 +20,29 @@ PAINT = {**{k: f for k, f in vars(paint).items() if callable(f)}, **g.PAINT}
 
 # --- pezzi ---------------------------------------------------------------------------------------------------------------------------------
 
+def detail(x):
+    """0 = forma grossa, 1 = anche il rilievo fine: nella figura e nella base da cui prende gli attrezzi (`ALSO`, es. gown.py)."""
+    for m in (g, *getattr(g, "ALSO", ())):
+        m.D = x
+
+
 def of(*shapes):
     return lambda p: np.minimum.reduce([s(p) for s in shapes])
 
 
 def make(name):
     shapes, low, high, step, tris, atlas = g.PARTS[name]
-    g.D = 0.0
+    detail(0.0)
     f = of(*[s for s, _ in shapes])
-    v, t = mesh(f, low, high, step, tris)
-    return name, atlas, v, t, slope(f, v, .004 if name in g.THIN else .006).astype(F)
+    v, t = mesh(f, low, high, step, tris, getattr(g, "UNSEEN", {}).get(name))
+    if name in getattr(g, "HALVED", ()):                                 # metà che si specchia: il taglio resta sul piano di mezzo
+        v[np.abs(v[:, 0]) < .003, 0] = 0
+    whole = getattr(g, "WHOLE", {}).get(name, f)                         # un pezzo tagliato da uno più lungo: le normali vengono dalla forma intera, o il taglio schiarisce
+    n = slope(whole, v, .004 if name in g.THIN else .006).astype(F)
+    if name in getattr(g, "HALVED", ()):
+        n[v[:, 0] == 0, 0] = 0
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+    return name, atlas, v, t, n
 
 
 def around_it(name):
@@ -47,24 +61,28 @@ def dress(job):
     name, p, n = job
     shapes = g.PARTS[name][0]
     fine = of(*[s for s, _ in shapes])
-    g.D = 1.0
+    detail(1.0)
     q = p.copy()
     for _ in range(4):
         q = q - np.clip(fine(q), -.012, .012)[:, None] * n * .9
     q = p + np.clip(((q - p) * n).sum(1), -.03, .03)[:, None] * n
     e = .0009 if name in g.FINE else .0012
     normal = slope(fine, q, e)
-    normal = np.where((normal * n).sum(1, keepdims=True) < .05, n, normal)
+    facing = (normal * n).sum(1, keepdims=True)                                                 # in fondo a una piega la forma fine guarda di lato: si raddrizza quel tanto che basta (di netto, restavano puntini piatti)
+    least = .8 if name in getattr(g, "SHEETS", ()) else .06
+    lean = least / np.sqrt(1 - least ** 2) * np.sqrt(np.maximum(1 - facing ** 2, 0)) - facing
+    normal = np.where(facing < -.3, n, normal + n * np.maximum(lean, 0))
+    normal = normal / np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
     h = .006
     edge = np.clip((h + fine(q - normal * h)) / h, 0, 1)
     deep = np.clip((h - fine(q + normal * h)) / h, 0, 1)
     deep = np.maximum(deep, .8 * np.clip((.016 - fine(q + normal * .016)) / .016, 0, 1))
-    g.D = 0.0
+    detail(0.0)
     shade = around_it(name)
     ao = np.zeros(len(q), F)
     for far, weight in ((.03, .3), (.07, .3), (.15, .25), (.28, .15)):
         ao += weight * np.clip((far - shade(q + n * far)) / far, 0, 1)
-    g.D = 1.0
+    detail(1.0)
     what = np.argmin(np.stack([s(q) for s, _ in shapes]), axis=0)
     color, rough, metal, glow = np.zeros((len(q), 3), F), np.ones(len(q), F), np.zeros(len(q), F), np.zeros(len(q), F)
     for i, (_, stuff) in enumerate(shapes):
@@ -74,10 +92,19 @@ def dress(job):
     if hasattr(g, "lights"):
         glow = np.maximum(glow, g.lights(name, q, n))
     more = [np.maximum(glow, f(name, q, n) * (.4 + .6 * (1 - deep))) for _, f in getattr(g, "EXTRA", {}).values()]
-    ao = np.clip(1 - 1.25 * ao, .12, 1) * (1 - .45 * deep)
+    ao = np.clip(1 - 1.25 * ao, getattr(g, "SHADE", .12), 1) * (1 - .45 * deep)              # SHADE: il fondo delle pieghe non scende sotto (stoffe chiare: 0,12 è nero)
     dark = (.42 + .58 * ao)[:, None]                                                            # un po' d'ombra anche nel colore: dall'alto si legge
     more += [np.clip(f(name, q, color, edge, deep) * dark, 0, 1) for _, f in getattr(g, "SKINS", {}).values()]
     return np.clip(color * dark, 0, 1), normal, np.clip(ao, 0, 1), rough, metal, glow, more
+
+
+def straight(v, tris):
+    """Normali di una lamina sottile (`SHEETS`: penna, nastro), un lato per volta: dritte fino all'orlo. Quelle della forma lì guardano di lato, e l'orlo prende il sole anche in ombra."""
+    n = np.zeros_like(v)
+    a, b, c = v[tris[:, 0]], v[tris[:, 1]], v[tris[:, 2]]
+    for i in range(3):
+        np.add.at(n, tris[:, i], np.cross(b - a, c - a))
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
 
 
 def raster(uv, tris, size):
@@ -170,7 +197,8 @@ def main():
             for i, (name, _, v, t, n) in enumerate(parts):
                 back, tri, uv = atlas[i]
                 uv = uv * np.array([atlas.width, atlas.height]) / fit
-                pieces.append((name, v[back], n[back], uv.astype(F), tri.astype(np.int32)))
+                n = straight(v[back], tri) if name in getattr(g, "SHEETS", ()) else n[back]
+                pieces.append((name, v[back], n, uv.astype(F), tri.astype(np.int32)))
                 base += len(tri)
             color = np.zeros((side, side, 3), F)
             normal = np.zeros((side, side, 3), F)
@@ -192,6 +220,7 @@ def main():
                     jobs.append((name, p[part].astype(F), nn[part].astype(F)))
                     spots.append((y[part], x[part], (n[t[part]] * b[part]).sum(1), tt[part], sign[t[part, 0]]))
                 save[f"{name}/v"], save[f"{name}/n"], save[f"{name}/uv"], save[f"{name}/t"], save[f"{name}/atlas"] = v, n, uv, tri, atlas_name
+                save[f"{name}/twin"] = name in g.MIRRORED                       # va aggiunto anche il gemello specchiato
             for (y, x, nn, tt, sign), (c, nor, ao, rough, metal, lit, more) in zip(spots, pool.map(dress, jobs, chunksize=1)):
                 for k, m in zip(also, more):
                     if k in extra:
@@ -212,6 +241,8 @@ def main():
                 Image.fromarray((m[near[0], near[1]] * 255 + .5).astype(np.uint8)).save(f"{out}_{k}.png")
             print(atlas_name, "tris", base, "pieno %.0f%%" % (done.mean() * 100), "%.0f s" % (time.time() - start), flush=True)
     np.savez(work + "/mesh.npz", **save)
+    if hasattr(g, "furs"):                                                    # i bordi di pelo dei vestiti: le frange le fa tools/wear_3dbuilds/fur_cards.py
+        json.dump(g.furs(), open(work + "/low.json", "w"))
     print("PEZZI", {n: len(t) for n, _, _, t, _ in made})
 
 

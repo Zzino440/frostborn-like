@@ -39,6 +39,8 @@ def weigh(n,q,o,sk,bones,done):
         s=under(done,names(q["like"])); a,b=q.get("near",(.03,.055)); t=np.array([ramp(-s[3].find_nearest(Vector(p))[3],-b,-a) for p in co]); t=t*(1-q["free"](co)) if "free" in q else t; W=W*(1-t[:,None])+np.array([on(*s,p) for p in co])*t[:,None]; W=smooth(W,e,1)
         if "ease" in q:                                                     # ease=(giri, dove(co)): oltre il bordo di quel pezzo i pesi cambiano in pochi cm e il capo si stira; qui si distendono
             for _ in range(q["ease"][0]): W=W+(smooth(W,e,1)-W)*q["ease"][1](co)[:,None]
+    if "both" in q:                                                         # both=metri: stoffa a due facce scolpite (cappuccio): dentro e fuori, nello stesso punto, prendono gli stessi pesi; sennò piegandosi la faccia di dentro buca quella di fuori
+        W=np.concatenate([(lambda k:k@W/k.sum(1,keepdims=True))(np.exp(-((co[i:i+256,None]-co[None])**2).sum(2)/(2*q["both"]**2))) for i in range(0,len(co),256)])
     if "worn" in q: co=q["worn"](co,nn); o.data.vertices.foreach_set("co",co.astype(np.float32).ravel()); o.data.update()      # ritocco di forma addosso: la texture resta quella cotta prima
     return co,f,W/W.sum(1,keepdims=True)
 if __name__=="__main__":

@@ -208,18 +208,26 @@ def solid(values, step):
     return values
 
 
-def mesh(f, low, high, step, tris):
-    """La superficie di `f` ridotta a circa `tris` triangoli."""
+def mesh(f, low, high, step, tris, unseen=None):
+    """La superficie di `f` ridotta a circa `tris` triangoli. `unseen(punti, normali)` = le facce che nessuno vede (il rovescio di una stoffa)."""
     from skimage.measure import marching_cubes
     values, origin = grid(f, low, high, step)
     values = solid(values, step)
     v, t, _, _ = marching_cubes(values, 0.000137, spacing=(step,) * 3)
     v = (v + origin).astype(F)
     t = t[:, ::-1]
+    if unseen is not None:
+        n = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+        mid = v[t].mean(1).astype(F)
+        if (n[:2000] * slope(f, mid[:2000])).sum() < 0:
+            n = -n
+        t = t[~unseen(mid, n.astype(F))]
     v, t = collapse(v, t, tris)
     a = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
     t = t[np.linalg.norm(a, axis=1) > 1e-10]
-    if (np.einsum("ij,ij->i", a[np.linalg.norm(a, axis=1) > 1e-10], v[t].mean(1) - v.mean(0))).sum() < 0:
+    out = v[t].mean(1) - v.mean(0) if unseen is None else slope(f, v[t].mean(1).astype(F))
+    if (np.einsum("ij,ij->i", a[np.linalg.norm(a, axis=1) > 1e-10], out)).sum() < 0:
         t = t[:, ::-1]
     return v.astype(F), t.astype(np.int32)
 

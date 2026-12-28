@@ -59,8 +59,9 @@ def rules(slot, verts, parts, hides, L):
                 errs.append("nasconde upperarm ma la manica finisce a %.3f, prima del gomito %.3f" % (end, L["elbow"]))
             if "forearm" in hides and end < L["wrist"] - 1.5 * CM:
                 errs.append("nasconde forearm ma la manica finisce a %.3f, prima del polso %.3f" % (end, L["wrist"]))
-        if rest and min(rest) < L["hem"] - CM:
-            errs.append("orlo a %.3f, sotto la linea %.3f (sopra le ginocchia)" % (min(rest), L["hem"]))
+        if rest and min(rest) < L["hem"] - CM and not L["robe_low"] <= min(rest) <= L["robe_top"]:
+            errs.append("orlo a %.3f: sopra le ginocchia (%.3f) o, se è una veste lunga, fra %.3f e %.3f" % (
+                min(rest), L["hem"], L["robe_low"], L["robe_top"]))
         if rest and min(rest) > L["waist"] - 5 * CM:
             errs.append("orlo a %.3f: non copre la vita delle braghe (%.3f)" % (min(rest), L["waist"]))
     elif slot == "legs":
