@@ -279,8 +279,8 @@ func _clip(source: Animation, keys: Dictionary, count: int, closed_left := true)
 		var to := _track(clip, bone, source.track_get_type(track))
 		for k in source.track_get_key_count(track):
 			clip.track_insert_key(to, source.track_get_key_time(track, k), source.track_get_key_value(track, k))
-	var hands := load(HANDS) as AnimationLibrary
-	var closed := hands.get_animation(hands.get_animation_list()[0])
+	var hands := load(HANDS) as AnimationLibrary if closed_left else null
+	var closed := hands.get_animation(hands.get_animation_list()[0]) if closed_left else null
 	var curl := clampf(inverse_lerp(_body.grip_open_diameter, _body.grip_closed_diameter, HANDLE), 0.0, 1.0)
 	for track in closed.get_track_count() if closed_left else 0:
 		var bone := closed.track_get_path(track).get_concatenated_subnames()

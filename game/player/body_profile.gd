@@ -54,6 +54,11 @@ extends Resource
 @export var carry_two_handed: Animation
 ## Come porta l'arco: spalla, braccio e mano sinistri fermi accanto al fianco (tools/godot/bake_bow.gd).
 @export var carry_bow: Animation
+## Fermo, camminata e corsa col bastone del mago nella destra: il puntale a terra da fermo e a ogni passo, sollevato in corsa
+## (tools/godot/bake_staff.gd). Cambia solo il braccio destro. null = lo porta come le altre armi a una mano.
+@export var staff_idle: Animation
+@export var staff_walk: Animation
+@export var staff_run: Animation
 
 
 ## Punto di presa della mano destra nello spazio dell'osso RightHand: +Y lungo il manico verso la testa (linea mignolo→indice),

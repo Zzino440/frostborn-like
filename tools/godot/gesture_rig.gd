@@ -8,7 +8,8 @@ extends RefCounted
 ## Assi del modello: +X la sua sinistra, +Y su, +Z davanti. Metri e gradi. Tutto è uno scarto dal fermo: a zero è il fermo.
 ##   p        bacino, dove                          pr   bacino: (gira a sinistra, piega in avanti, pende a sinistra)
 ##   c        petto sul bacino, idem                h    testa nel mondo, idem (il collo ci arriva finché può)
-##   rh lh    mano: `arm(giro, su, quanto)` dalla sua spalla, `near(x, y, z)` portata dal busto, `fixed(x, y, z)` ferma nel mondo
+##   rh lh    mano: `arm(giro, su, quanto)` dalla sua spalla, `near(x, y, z)` portata dal busto, `fixed(x, y, z)` ferma nel mondo;
+##            {metres = Vector3} come `fixed`, ma in metri veri di questo corpo (bake_staff_clips.gd: chi tiene un'asta lunga)
 ##   rg lg    come gira la mano: `turned(dita, palmo)` portata dal busto, `set_down(dita, palmo)` ferma nel mondo
 ##   rc lc    dita: 0 aperte, 1 pugno               re le  da che parte guarda il gomito (nel busto)     rs ls  spalla alzata (gradi)
 ##   rf lf    piede: scarto (m)                     rt lt  piede: (gira a sinistra, alza il tallone; sotto zero la punta)
@@ -275,6 +276,9 @@ func _hand_key(s: String, value: Dictionary, c: Dictionary) -> Dictionary:
 		out.arm = Basis(Vector3.UP, deg_to_rad(a.x)) * Basis(Vector3.RIGHT, deg_to_rad(-a.y)) * Vector3(0.0, 0.0, long)
 	elif value.has("near"):
 		out.arm = _fit(value.near) - _idle[_b[_side(s) + "UpperArm"]].origin
+	elif value.has("metres"):
+		out.world = value.metres
+		out.held = 1.0
 	else:
 		out.world = _fit(value.fixed)
 		out.held = 1.0

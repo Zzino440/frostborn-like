@@ -1,9 +1,10 @@
 """Bastone del mago: da `tools/sculpt/build.py staff_base|staff_seer <cartella> 512` al .glb da gioco.
 
-  blender --background --factory-startup --python tools/blender/make_staff.py -- <out.glb> staff_base|staff_seer <cartella>
+  blender --background --factory-startup --python tools/blender/make_staff.py -- <out.glb> staff_base|staff_seer <cartella> [--icon]
 
 Una mesh e un materiale (colore, ORM, normali, e la brace che arde in una texture sua). Alto Z, puntale a 0. Punti: `Grip` (il pugno, col
-diametro del manico) ed `Ember` (il centro della brace: da lì parte il colpo). Stampa "STATS"."""
+diametro del manico) ed `Ember` (il centro della brace: da lì parte il colpo). Stampa "STATS".
+`--icon` = la versione da fotografare per l'icona: asta sotto il pugno più corta e brace più accesa, se no a 64 px resta una riga."""
 import importlib
 import os
 import sys
@@ -12,6 +13,8 @@ import bpy
 import numpy as np
 
 out, kind, src = sys.argv[sys.argv.index("--") + 1:][:3]
+icon = "--icon" in sys.argv
+SHORT = (.10, .95, .42)                                             # icona: fra queste quote l'asta si accorcia di tanto
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sculpt"))
 staff = importlib.import_module(kind)
 HEAT = ((0, (0, 0, 0)), (.20, (54, 9, 1)), (.45, (150, 32, 3)), (.72, (222, 82, 10)), (1, (255, 168, 52)))        # dal buio al fuoco (sRGB), come le braci del martello
@@ -47,16 +50,16 @@ def material():
     fire = np.ones_like(maps["glow"])
     for c in range(3):
         fire[:, :, c] = np.interp(lit, [h for h, _ in HEAT], [v[c] / 255 for _, v in HEAT])
-    tree.links.new(picture(tree, name + "_color", maps["color"], "sRGB"), shade.inputs["Base Color"])
+    tree.links.new(picture(tree, "staff_color", maps["color"], "sRGB"), shade.inputs["Base Color"])
     split = tree.nodes.new("ShaderNodeSeparateColor")
-    tree.links.new(picture(tree, name + "_orm", maps["orm"], "Non-Color"), split.inputs[0])
+    tree.links.new(picture(tree, "staff_orm", maps["orm"], "Non-Color"), split.inputs[0])
     tree.links.new(split.outputs[1], shade.inputs["Roughness"])
     tree.links.new(split.outputs[2], shade.inputs["Metallic"])
     bump = tree.nodes.new("ShaderNodeNormalMap")
-    tree.links.new(picture(tree, name + "_normal", maps["normal"], "Non-Color"), bump.inputs["Color"])
+    tree.links.new(picture(tree, "staff_normal", maps["normal"], "Non-Color"), bump.inputs["Color"])
     tree.links.new(bump.outputs[0], shade.inputs["Normal"])
-    tree.links.new(picture(tree, name + "_ember", fire, "sRGB"), shade.inputs["Emission Color"])
-    shade.inputs["Emission Strength"].default_value = 2.0
+    tree.links.new(picture(tree, "staff_ember", fire, "sRGB"), shade.inputs["Emission Color"])
+    shade.inputs["Emission Strength"].default_value = 5.0 if icon else 2.0
     return m
 
 
@@ -67,6 +70,9 @@ for part in dict.fromkeys(k.split("/")[0] for k in data.files):
     vs.append(v), ns.append(data[part + "/n"]), uvs.append(data[part + "/uv"]), ts.append(data[part + "/t"] + base)
     base += len(v)
 v, n, uv, t = (np.concatenate(a) for a in (vs, ns, uvs, ts))
+if icon:
+    low, high, share = SHORT
+    v[:, 2] -= (np.clip(v[:, 2], low, high) - low) * (1 - share)
 mesh = bpy.data.meshes.new(name)
 mesh.from_pydata(v.tolist(), [], t.tolist())
 mesh.validate()                                                          # via le facce doppie della riduzione, prima delle UV
