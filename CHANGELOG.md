@@ -2,8 +2,9 @@
 
 Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 
-## Prossima versione (in lavorazione)
+## v0.14.0 (2026-12-28, `develop`)
 
+Economia severa: più grind con uno scopo, a ogni ritorno a casa qualcosa di pronto; da provare con F5 e misurare sul telefono.
 - Tumuli dei quattro re non più in fila: una sala di mezzo con la porta del re in vista e tre ali da fare nell'ordine che si vuole. In fondo a ognuna la lastra di un anello; al ritorno il suo braciere si accende e si alzano i morti che le avevano giurato. Cripte e tumulo senza fondo restano come prima. `docs/dungeon.md` → «La sala di mezzo».
 - Tolti l'outfit e le tre armi del guardiano, fatti col metodo vecchio. Predoni, guardie dei tumuli, Bersi, Ingunn e Odd hanno vestiti delle serie nuove. Le armi si rifanno una alla volta: `TODO.md` → «Scala di progressione da rifare».
 - Tolti anche il custode delle rune (outfit e tre armi), gli zaini dopo il primo e i file vecchi di cacciatore e borchiato. Il Senza Nome veste lo jarl; Skarde e il Senza Nome lasciano per ora un pezzo epico già pronto. Resta una sola arma epica, il martello di Ketill.
@@ -11,7 +12,7 @@ Regole in `CLAUDE.md` → «Versioni». La più recente in alto.
 - Economia più severa: rame, legno duro, gelo e argento sono rari davvero (una vena nelle terre arancioni, due o tre nelle rosse), gradini del focolare, stazioni, attrezzi, armi e vestiti costano da una volta e mezza a quattro volte tanto, i livelli dal 4 chiedono due volte e mezza la Fama. Fino in fondo circa 60 uscite e 12 ore, prima 40 e 8 ma molte solo per aspettare la fucina; ogni atto un po' più lento del precedente. `docs/balance.md` → «Economia severa».
 - Stazioni al passo del giro: a ogni ritorno c'è qualcosa di pronto e un carico pieno dura una pausa o una notte (ferro 5 minuti, rame 12, acciaio 25). Dal focolare 3 un secondo banco, fucina, conceria e paiolo (telaio dal 4, orto e capanno dal 5), allo stesso costo del primo, e 40 posti a casella.
 - Saga al passo della curva: ogni re si affronta col grado per cui è tarato, quello nuovo si chiede subito dopo (ferro e abito di grado 2 dopo Vemund, incudine e grado 3 dopo Ketill, abito epico dopo Skarde).
-- Banco delle riparazioni (focolare 3), con la mola che gira quando si ripara: senza, armi, attrezzi e vestiti non si riparano. Tutto regge circa la metà di prima; i salvataggi vecchi si convertono da soli.
+- Banco delle riparazioni (focolare 3), modello suo da script con la mola che gira quando si ripara: senza, armi, attrezzi e vestiti non si riparano. Tutto regge circa la metà di prima; i salvataggi vecchi si convertono da soli.
 - Forza consigliata di Ketill (58) e Skarde (86) uguale a quella con cui ci si arriva davvero.
 - Spada del corvo, la prima arma corpo a corpo rara della scala nuova: all'incudine dalla spada di ferro o dal seax (livello 16), nei bauli e in mano ai viandanti delle terre rosse; nella saga il passo «Un'arma del corvo».
 
