@@ -9,7 +9,6 @@
 [ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="silver"]
 [ext_resource type="Resource" path="res://data/items/resources/res_ore_copper_base.tres" id="copper"]
 [ext_resource type="Resource" path="res://data/items/resources/res_wood_hard.tres" id="hard"]
-[ext_resource type="Resource" path="res://data/items/resources/res_fur_bear.tres" id="fur"]
 [ext_resource type="Resource" path="res://data/items/build/build_war_banner_5.tres" id="banner"]
 
 [resource]
@@ -24,11 +23,10 @@ last_wave = Array[PackedScene]([ExtResource("raider"), ExtResource("archer"), Ex
 leader = ExtResource("raider_chief")
 first_prize = Dictionary[ExtResource("2"), int]({
 ExtResource("banner"): 1,
-ExtResource("silver"): 4
+ExtResource("silver"): 2
 })
 spoils = Dictionary[ExtResource("2"), int]({
-ExtResource("copper"): 5,
-ExtResource("hard"): 8,
-ExtResource("fur"): 2,
-ExtResource("silver"): 2
+ExtResource("copper"): 2,
+ExtResource("hard"): 4,
+ExtResource("silver"): 1
 })

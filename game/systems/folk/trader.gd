@@ -14,10 +14,10 @@ const WANT_LOTS := 3                         ## quante volte per viaggio prende 
 const GOODS := {
 	Kind.MATERIAL: [
 		[&"res_ingot_iron_base", 2, 1, 2], [&"res_nail_iron_base", 8, 1, 2], [&"res_scrap_iron_base", 6, 1, 2],
-		[&"res_leather_base", 4, 1, 4], [&"res_resin_base", 6, 1, 4], [&"res_wood_hard", 10, 1, 4],
-		[&"res_plank_hard", 5, 1, 4], [&"res_rope_base", 6, 1, 3], [&"res_cloth_base", 10, 1, 4],
-		[&"res_ore_copper_base", 5, 1, 3], [&"res_ingot_copper_base", 2, 2, 4], [&"res_fur_bear", 2, 1, 4],
-		[&"res_ingot_steel_base", 1, 2, 4], [&"res_frost_base", 2, 2, 4],
+		[&"res_leather_base", 4, 1, 4], [&"res_resin_base", 6, 1, 4], [&"res_wood_hard", 5, 1, 4],
+		[&"res_plank_hard", 3, 1, 4], [&"res_rope_base", 6, 1, 3], [&"res_cloth_base", 10, 1, 4],
+		[&"res_ore_copper_base", 2, 1, 3], [&"res_ingot_copper_base", 1, 2, 4], [&"res_fur_bear", 1, 1, 4],
+		[&"res_frost_base", 2, 2, 4],
 	],
 	Kind.COMFORT: [
 		[&"con_salve_base", 3, 1, 2], [&"con_bandage_base", 3, 1, 4], [&"con_stew_hunter", 2, 1, 4],
@@ -26,14 +26,14 @@ const GOODS := {
 	],
 	Kind.DEAL: [
 		[&"res_rune_shard", 1, 1, 1], [&"res_frost_base", 3, 1, 1], [&"res_ingot_steel_base", 1, 1, 1],
-		[&"res_rune_shard", 2, 2, 4], [&"res_ingot_steel_base", 2, 2, 4], [&"res_frost_base", 5, 2, 4],
+		[&"res_rune_shard", 1, 2, 4], [&"res_ingot_steel_base", 1, 2, 4], [&"res_frost_base", 4, 2, 4],
 	],
 }
 ## Cosa può cercare, a mucchi che valgono almeno un argento.
 const WANTED := [
 	[&"res_hide_wolf", 4, 1, 4], [&"res_bone_base", 9, 1, 4], [&"res_wood_base", 40, 1, 4], [&"res_stone_base", 40, 1, 4],
 	[&"res_ore_iron_base", 5, 1, 4], [&"res_scrap_iron_base", 9, 1, 4], [&"res_resin_base", 9, 1, 4],
-	[&"res_leather_base", 4, 1, 4], [&"res_wood_hard", 15, 1, 4], [&"res_ore_copper_base", 4, 2, 4], [&"res_fur_bear", 5, 1, 4],
+	[&"res_leather_base", 4, 1, 4], [&"res_ore_copper_base", 4, 2, 4], [&"res_fur_bear", 5, 1, 4],
 ]
 
 var offers: Array[Dictionary] = []           ## {item: ItemData, quantity, kind, sold}

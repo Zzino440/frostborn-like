@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1")
 id = &"saga_tannery"
-chapter = 1
-order = 9
+chapter = 2
+order = 1
 title = "La conceria"
 text = "Dal Crafting, poi in casa: le pelli diventano cuoio, il cuoio strisce."
 event = &"built"

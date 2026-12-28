@@ -92,11 +92,11 @@ champion = ExtResource("11")
 dwellers = 0.6
 awake = 2
 strength = 1.0
-silver = Vector2i(8, 12)
+silver = Vector2i(4, 6)
 king_loot = Dictionary[ExtResource("2"), int]({
-ExtResource("12"): 6,
-ExtResource("13"): 6,
-ExtResource("14"): 2
+ExtResource("12"): 4,
+ExtResource("13"): 3,
+ExtResource("14"): 1
 })
 side_loot = Dictionary[ExtResource("2"), int]({
 ExtResource("15"): 2,

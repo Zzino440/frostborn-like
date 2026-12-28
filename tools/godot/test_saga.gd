@@ -332,6 +332,19 @@ func _ravens() -> void:
 	_check(_saga.done == [&"saga_epic_coat"], "impresa che ha cambiato nome: resta chiusa")
 	_saga._load({"done": ["saga_warden_weapon"]})
 	_check(_saga.done == [&"saga_raven_weapon"], "chi aveva fatto l'arma del guardiano non rifà quella del corvo")
+	var up_to := func(id: StringName) -> Array:
+		var ids: Array = _saga.objectives().map(func(o: Resource) -> StringName: return o.id).filter(func(each: StringName) -> bool: return each != &"saga_mending_bench")
+		return ids.slice(0, ids.find(id) + 1)
+	_saga._load({"done": up_to.call(&"saga_pickaxe_iron")})
+	_check(_saga.current().id == &"saga_sword" and &"saga_mending_bench" in _saga.done, "chi era già oltre non torna indietro per il banco delle riparazioni")
+	_saga._load({"done": up_to.call(&"saga_tannery")})
+	_check(_saga.current().id == &"saga_mending_bench", "chi ci arriva adesso lo trova dopo la conceria")
+	# Prima di un re si chiede il grado con cui lui è tarato, mai quello dopo: se no la guida porta davanti a Vemund con la spada di ferro (balance.md → «La curva»)
+	var early := []
+	for step: Resource in _saga.objectives():
+		if step.event == &"made" and step.chapter > 0 and _catalog.item(step.target).rarity > step.chapter - 1:
+			early.append(step.id)
+	_check(early.is_empty(), "nessun passo chiede un grado prima del re che lo precede %s" % [early])
 	_saga._load({"stones": ["stone_pine_1"], "done": closed_then})
 
 

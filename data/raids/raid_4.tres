@@ -24,11 +24,11 @@ last_wave = Array[PackedScene]([ExtResource("raider"), ExtResource("archer"), Ex
 leader = ExtResource("raider_chief")
 first_prize = Dictionary[ExtResource("2"), int]({
 ExtResource("banner"): 1,
-ExtResource("silver"): 3
+ExtResource("silver"): 2
 })
 spoils = Dictionary[ExtResource("2"), int]({
-ExtResource("copper"): 5,
-ExtResource("ore"): 4,
-ExtResource("hard"): 8,
-ExtResource("silver"): 2
+ExtResource("copper"): 1,
+ExtResource("ore"): 2,
+ExtResource("hard"): 3,
+ExtResource("silver"): 1
 })

@@ -1,15 +1,16 @@
 extends SceneTree
-## Icone di quello che si fa in casa (docs/gameplay.md → «La casa che lavora»): i quattro pezzi, dalle loro scene, e i due semi, un
-## cestino colmo. Stessa vista degli arredi di render_icon.py --prop: camera ortografica dall'alto a 30°,
+## Icone di quello che si fa in casa (docs/gameplay.md → «La casa che lavora»): i quattro pezzi e il banco delle riparazioni, dalle
+## loro scene, e i due semi, un cestino colmo. Stessa vista degli arredi di render_icon.py --prop: camera ortografica dall'alto a 30°,
 ## oggetto di tre quarti, fondo trasparente, 256 px. Serve la grafica (non headless):
-##   Godot --path . --script tools/godot/make_home_icons.gd
+##   Godot --path . --script tools/godot/make_home_icons.gd [-- id …]   (solo quelli)
 
 const SIZE := 256
 const BIG := 3                              ## si disegna più grande e poi si riduce: bordi puliti
 const PIECES := {
-	"build_garden": -35.0, "build_woodcutter": 24.0, "build_chopping_block": -20.0, "build_woodshed": 24.0,
+	"build_garden": -35.0, "build_woodcutter": 24.0, "build_chopping_block": -20.0, "build_woodshed": 24.0, "build_mending_bench": -30.0,
 }
-const DIR := "res://assets/environment/buildings/homestead/%s_icon_v01.png"
+const DIR := "res://assets/environment/buildings/%s/%s_icon_v01.png"
+const FOLDERS := {"build_mending_bench": "mending_bench"}   ## dove va l'icona; gli altri in `homestead`
 const SEEDS := {
 	"res_seed_berry": [Color(0.27, 0.095, 0.06), Vector3(0.044, 0.038, 0.06), "res://assets/items/resources/seed_berry/%s_icon_v01.png"],
 	"res_seed_fiber": [Color(0.74, 0.6, 0.34), Vector3(0.034, 0.032, 0.11), "res://assets/items/resources/seed_fiber/%s_icon_v01.png"],
@@ -49,7 +50,10 @@ func _run() -> void:
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_view.add_child(_camera)
 	_camera.rotation_degrees.x = -30.0
+	var only := OS.get_cmdline_user_args()
 	for id: String in PIECES:
+		if only and not id in only:
+			continue
 		var piece: Node3D = load("res://game/systems/building/pieces/%s.tscn" % id).instantiate()
 		_view.add_child(piece)
 		if id == "build_garden":               # per nome: le classi del gioco si compilano prima degli autoload
@@ -61,8 +65,10 @@ func _run() -> void:
 		var pile := piece.get_node_or_null(^"Look/Pile") as MultiMeshInstance3D
 		if pile:
 			pile.multimesh.visible_instance_count = pile.multimesh.instance_count
-		await _shoot(piece, PIECES[id], DIR % id)
+		await _shoot(piece, PIECES[id], DIR % [FOLDERS.get(id, "homestead"), id])
 	for id: String in SEEDS:
+		if only and not id in only:
+			continue
 		await _shoot(_seeds(SEEDS[id][0], SEEDS[id][1]), 0.0, SEEDS[id][2] % id)
 	quit()
 

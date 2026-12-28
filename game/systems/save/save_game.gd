@@ -4,21 +4,22 @@ extends Node
 ## per le mappe persistenti (la base), lo stato di alberi, rocce e raccoglibili (`world`, dato da GameMap).
 ## JSON e non .tres: il file è dell'utente e caricare una risorsa può eseguire codice. Gli oggetti si caricano
 ## solo da path sotto res://data/.
-## Formato v1:
-##   { version: 1, player: { inventory: [[path, quantità] | null, …], inventory_size: caselle (facoltativo), worn: {slot: path}, held: path | null,
+## Formato v2:
+##   { version: 2, player: { inventory: [[path, quantità] | null, …], inventory_size: caselle (facoltativo), worn: {slot: path}, held: path | null,
 ##     health: vita, pos: [x, z], place: path del PlaceData }, base: {…},
 ##     world: { <id mappa>: { "x,z": "cut" | "gone" | "<colpi rimasti>", enemies: { "x,z": {…} | "gone" } } }, parts: { <id>: {…} } }
 ## Una casella di un attrezzo, un'arma o un vestito usati ha un terzo valore, l'usura: [path, 1, usura] (Inventory.Slot.wear);
 ## `held_wear` è quella dell'arma in mano, `worn_wear` ({slot: usura}) quella dei vestiti addosso. `world`, `parts`, `health` e usura
-## sono facoltativi (file vecchi senza: mondo intatto, sistemi da zero, vita piena, oggetti nuovi), per questo il formato resta il v1.
+## sono facoltativi (file vecchi senza: mondo intatto, sistemi da zero, vita piena, oggetti nuovi), per questo aggiungerli non cambia
+## il formato. Il v2 è lo stesso del v1 con l'usura di oggetti che durano meno (_convert).
 ## Un sistema nuovo (livelli, stagioni, saga…) salva il suo stato con `register_part`, senza toccare questo file.
 ## Il salvataggio non si perde mai: `version` è quella del formato, non del gioco (cambia solo se cambia il formato,
-## e i file vecchi si convertono in load_data); a ogni scrittura il file precedente resta in `.bak` e una volta al giorno una
+## e i file vecchi si convertono in _convert: quello di prima resta in `character.v1.json`); a ogni scrittura il file precedente resta in `.bak` e una volta al giorno una
 ## copia va in `.day.bak`: se il file manca o non si legge si prova il primo, poi il secondo; un file illeggibile, o con oggetti
 ## che il gioco non conosce più, viene tenuto a parte prima di essere sovrascritto; un file di una versione più nuova del gioco
 ## non si sovrascrive.
 
-const VERSION := 1
+const VERSION := 2
 const DELAY := 2.0   ## secondi dopo il primo cambiamento: una scrittura per raffica
 const MIN_HEALTH := 0.2   ## si riparte almeno con questa quota della vita massima: chiudere quasi morti non condanna
 const COPIES: Array[String] = ["", ".bak", ".day.bak"]   ## il file e le sue copie, nell'ordine in cui si provano
@@ -112,9 +113,41 @@ func _load_file() -> Dictionary:
 		push_error("Salvataggio di una versione più nuova del gioco: non si legge e non si sovrascrive")
 		_locked = true
 		return _loaded
-	# Qui, quando il formato cambierà: _keep_copy() e conversione dalla versione del file a VERSION, un passo per versione.
+	if data.version < VERSION:
+		var before := "%s.v%d.json" % [path.get_basename(), int(data.version)]
+		if not FileAccess.file_exists(before):
+			DirAccess.copy_absolute(_source, before)
+		_convert(data)
 	_loaded = data
 	return _loaded
+
+
+## Dal formato del file a VERSION, un passo per versione.
+## 1 → 2 (2026-12-28): armi, attrezzi e vestiti durano meno, al peggio il 40% di prima (docs/balance.md → «Quanto durano le cose»).
+## L'usura scende allo stesso modo per tutti: niente si trova rotto o logoro da un giorno all'altro.
+func _convert(data: Dictionary) -> void:
+	if data.version < 2:
+		_scale_wear(data, 0.4)
+	data.version = VERSION
+
+
+## L'usura sta nelle caselle ([path, 1, usura]: zaino, bauli, sacchi…), in `held_wear` e nei valori di `worn_wear`.
+func _scale_wear(state: Variant, by: float) -> void:
+	if state is Array:
+		if state.size() == 3 and state[0] is String and state[0].begins_with("res://data/items/"):
+			state[2] = float(state[2]) * by
+			return
+		for part: Variant in state:
+			_scale_wear(part, by)
+	elif state is Dictionary:
+		for key: Variant in state:
+			if key == "held_wear":
+				state[key] = float(state[key]) * by
+			elif key == "worn_wear" and state[key] is Dictionary:
+				for slot: Variant in state[key]:
+					state[key][slot] = float(state[key][slot]) * by
+			else:
+				_scale_wear(state[key], by)
 
 
 ## C'è una partita già cominciata, magari di prima che un sistema esistesse: chi si registra da zero può partire «da veterano».

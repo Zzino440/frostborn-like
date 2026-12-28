@@ -12,7 +12,7 @@ script = ExtResource("s")
 result = ExtResource("r")
 ingredients = Dictionary[ExtResource("i"), int]({
 ExtResource("weapon_spear_base"): 1,
-ExtResource("res_bone_base"): 4,
+ExtResource("res_bone_base"): 6,
 ExtResource("res_rope_base"): 1
 })
 craft_time = 4.0

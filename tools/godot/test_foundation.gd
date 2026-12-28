@@ -158,8 +158,9 @@ func _levels() -> void:
 	_check(_progress.level == 3 and _progress.fame == 0, "300 di Fama: livello 3")
 	_check(_progress.runes_earned() == mini(1, _progress.runes().size()), "al livello 3 la prima runa")
 	_check(_progress.stat(2) == 6.0, "+3 di vita a livello")
-	_progress.add(30000 - 300)
-	_check(_progress.level == 25, "30.000 di Fama: livello 25 (%d)" % _progress.level)
+	var all: int = range(1, 25).reduce(func(sum: int, at: int) -> int: return sum + _progress.cost(at), 0)
+	_progress.add(all - 300)
+	_check(all == 74100 and _progress.level == 25 and _progress.fame == 0, "%d di Fama: livello 25 (%d)" % [all, _progress.level])
 	_check(_progress.first("prova") and not _progress.first("prova"), "prima volta: una volta sola")
 	_progress._load({})
 

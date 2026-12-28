@@ -805,13 +805,13 @@ func _urns(room: BarrowRoom, where: Vector3) -> void:
 		urn.position = where + Vector3(cos(angle), 0.0, sin(angle)) * _rng.randf_range(0.36, 0.55)
 		urn.setup(_rng.randi_range(0, 2), _rng.randf() * TAU)
 		var roll := _rng.randf()
-		if roll < 0.16:
+		if roll > 0.95:
 			urn.loot = SILVER
-		elif roll < 0.42:
+		elif roll < 0.26:
 			urn.loot = preload("res://data/items/resources/res_bone_base.tres")
-		elif roll < 0.55:
+		elif roll < 0.39:
 			urn.loot = preload("res://data/items/resources/res_cloth_base.tres")
-		elif roll < 0.75:
+		elif roll < 0.59:
 			urn.loot = preload("res://data/items/consumables/con_salve_base.tres")   # la vita non torna da sola: qualcosa si trova qui
 
 

@@ -111,7 +111,7 @@ func _run() -> void:
 	_check(panel.visible and panel._stored.has(_wood) and not panel._stored.has(_stone) and panel.get_node("%Store").visible,
 			"«Nei bauli»: il legno sì, la pietra no")
 	var wood := _total(_wood)
-	var cap: int = bench.cap() if bench.has_method(&"cap") else bench.slot_cap   # 40 dal focolare 4 (docs/balance.md)
+	var cap: int = bench.cap() if bench.has_method(&"cap") else bench.slot_cap   # 40 dal focolare 3 (docs/balance.md)
 	var load_in := mini(wood, cap)
 	var at: int = panel.STORE + panel._stored.find(_wood)
 	panel._tap(at)

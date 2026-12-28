@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/systems/saga/objective_data.gd" id="1"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2"]
-[ext_resource type="Resource" path="res://data/items/resources/res_ingot_steel_base.tres" id="r0"]
+[ext_resource type="Resource" path="res://data/items/resources/res_silver_barrow.tres" id="r0"]
 
 [resource]
 script = ExtResource("1")

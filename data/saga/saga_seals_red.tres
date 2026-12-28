@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"saga_seals_red"
 chapter = 3
-order = 11
+order = 10
 title = "La porta di brina"
 text = "Uno almeno da ogni terra rossa. Li hanno i capitani della guardia."
 event = &"seal"

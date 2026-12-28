@@ -2,7 +2,8 @@ extends SceneTree
 ## Prova headless dei salvataggi di prima della progressione (senza `parts`: né livelli, né focolare, né saga) letti dal gioco di
 ## adesso: niente si perde (zaino, mano, bauli, stazioni che lavoravano), il focolare trova posto senza prendere quello di altri né
 ## chiudere la porta, il livello è quello della cosa più avanti che il giocatore si era fatto; recinto tutto pavimentato: il
-## pavimento sotto il focolare torna in materiali; oggetti e pezzi che il gioco non conosce più: si saltano e il file resta da parte.
+## pavimento sotto il focolare torna in materiali; oggetti e pezzi che il gioco non conosce più: si saltano e il file resta da parte;
+## formato 1 (gli oggetti duravano di più): l'usura scende con la durata, una volta sola, e il file di prima resta da parte.
 ## timeout 90 Godot_Game_Engine_4.7.2_console.exe --headless --path . --fixed-fps 60 --script tools/godot/test_old_save.gd
 ## Deve dare OLD SAVE ok. Scrive su un file di prova (user://test_old_save/), mai sul salvataggio vero.
 
@@ -38,18 +39,21 @@ func _run() -> void:
 ## Casa 2×2 con la porta a sud, due bauli, le quattro stazioni (la fucina proprio dove oggi nasce il focolare), attrezzi di ferro.
 func _veteran() -> void:
 	var pieces := _house()
-	pieces.append(_chest([5, 7], [[RES % "wood_base", 20], [RES % "ingot_iron_base", 7], null, [TOOL % "axe_base", 1]]))
+	pieces.append(_chest([5, 7], [[RES % "wood_base", 20], [RES % "ingot_iron_base", 7], null, [TOOL % "axe_base", 1, 90]]))
 	pieces.append(_chest([6, 7], [[RES % "cloth_base", 5], [RES % "nail_iron_base", 20]]))
 	pieces.append({"piece": "build_workbench", "cell": [2, 9], "data": {"turn": 1}})
 	pieces.append({"piece": "build_forge", "cell": [7, 9], "data": {"turn": 0, "fuel": [RES % "wood_base", 20],
 			"material": [RES % "ore_iron_base", 12], "started_at": Time.get_unix_time_from_system(), "items": [null]}})
 	pieces.append({"piece": "build_tannery", "cell": [9, 10], "data": {"turn": 0}})
 	pieces.append({"piece": "build_loom", "cell": [9, 8], "data": {"turn": 0}})
-	await _open(pieces, [[TOOL % "pickaxe_iron", 1], null, [RES % "berry_base", 17]])
+	await _open(pieces, [[TOOL % "pickaxe_iron", 1, 390.0], null, [RES % "berry_base", 17]], {}, {"held_wear": 580.0,
+			"worn": {"CHEST": "res://data/items/wear/wear_coat_hunter.tres"}, "worn_wear": {"CHEST": 35.0}})
 	var plot: Node = _main.map.get_node("BasePlot")
 	_check(_player.inventory.get_item_count(load(RES % "berry_base")) == 17 and _player.held == load(WAR_AXE), "zaino e arma in mano ci sono")
 	_check(plot.chests.size() == 2 and plot.stations.size() == 4 and plot.floors.size() == 4 and plot.walls.size() == 8, "tutti i pezzi al loro posto")
 	_check(_in_chests(plot, load(RES % "ingot_iron_base")) == 7 and _in_chests(plot, load(TOOL % "axe_base")) == 1 and _in_chests(plot, load(RES % "cloth_base")) == 5, "bauli intatti")
+	_used_things(plot, "roba quasi rotta quando durava di più: regge ancora")
+	_check(JSON.parse_string(FileAccess.get_file_as_string(DIR + "character.v1.json")).version == 1.0, "il file di prima è tenuto da parte")
 	var forge: Node = plot.stations[Vector3i(7, 9, 3)]
 	_check(forge.material.quantity == 12 and forge.fuel_slot.quantity == 20 and forge.is_working(), "la fucina lavora ancora")
 	var cell: Vector2i = plot.hearth_cell
@@ -61,6 +65,15 @@ func _veteran() -> void:
 	root.get_node("Progress").add(50)
 	await _reopen()
 	_check(root.get_node("Progress").level == 12 and root.get_node("Progress").fame == 50 and _main.map.get_node("BasePlot").hearth_cell == cell, "riaperta: livello e focolare di prima")
+	_used_things(_main.map.get_node("BasePlot"), "e l'usura non scende due volte")
+
+
+## Ascia da guerra 580, piccone 390, accetta nel baule 90, casacca 35: il 40% di allora.
+func _used_things(plot: Node, what: String) -> void:
+	var axe: Array = plot.chests.values().map(func(chest: Node) -> Array: return chest.get_node("Loot").inventory.slots.filter(
+			func(slot: RefCounted) -> bool: return slot.item == load(TOOL % "axe_base"))).filter(func(found: Array) -> bool: return not found.is_empty())
+	var wear := [_player.held_wear, _player.inventory.slots[0].wear, axe[0][0].wear, _player.equipment.wear[1]]
+	_check(wear == [232.0, 156.0, 36.0, 14.0] and _player.held.durability > 232 and _player.inventory.slots[0].item.durability > 156, "%s %s" % [what, wear])
 
 
 ## Pavimento ovunque e bauli attorno al posto del focolare: nessun baule si tocca, il pavimento tolto torna in materiali.
@@ -124,7 +137,7 @@ func _in_chests(plot: Node, item: Resource) -> int:
 	return total
 
 
-func _open(pieces: Array, bag: Array, parts := {}) -> void:
+func _open(pieces: Array, bag: Array, parts := {}, person := {}) -> void:
 	if _main:
 		_main.queue_free()
 		await process_frame
@@ -132,7 +145,7 @@ func _open(pieces: Array, bag: Array, parts := {}) -> void:
 		DirAccess.remove_absolute(DIR + f)
 	var file := FileAccess.open(SAVE, FileAccess.WRITE)
 	file.store_string(JSON.stringify({"version": 1, "player": {"inventory": bag, "inventory_size": 15, "worn": {}, "held": WAR_AXE,
-			"pos": [-2.0, 4.0], "place": "res://data/places/place_base.tres"}, "base": {"pieces": pieces}, "world": {}}.merged({"parts": parts} if parts else {})))
+			"pos": [-2.0, 4.0], "place": "res://data/places/place_base.tres"}.merged(person, true), "base": {"pieces": pieces}, "world": {}}.merged({"parts": parts} if parts else {})))
 	file.close()
 	await _start()
 

@@ -18,6 +18,6 @@ passable = true
 level = 2
 scene = ExtResource("2")
 cost = Dictionary[ExtResource("5"), int]({
-ExtResource("4"): 4,
-ExtResource("nail"): 1
+ExtResource("4"): 8,
+ExtResource("nail"): 2
 })

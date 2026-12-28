@@ -6,10 +6,10 @@
 script = ExtResource("1")
 id = &"saga_copper"
 chapter = 2
-order = 8
+order = 14
 title = "Rame"
 text = "Alla Gola, col piccone di ferro: cristalli rossi con un po' di verde."
 event = &"gathered"
 target = &"res_ore_copper_base"
-quantity = 8
+quantity = 4
 fame = 120

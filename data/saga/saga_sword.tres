@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1")
 id = &"saga_sword"
-chapter = 1
-order = 11
+chapter = 2
+order = 4
 title = "Una spada di ferro"
 text = "Spada o seax, dal Crafting con la fucina: lingotti, chiodi e strisce."
 event = &"made"

@@ -23,6 +23,6 @@ power = 6
 held_scene = ExtResource("3")
 action = ExtResource("4")
 attack = SubResource("attack")
-durability = 260
+durability = 200
 mend_with = ExtResource("mend")
 mend_count = 3

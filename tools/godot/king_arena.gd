@@ -2,7 +2,7 @@ extends "res://tools/godot/play_bot.gd"
 ## Un re contro il giocatore automatico (play_bot.gd), partendo già davanti alla sua sala con livello, abito, arma, rune,
 ## urlo e provviste scelti: per tarare i re senza giocare tutto l'atto (docs/balance.md → «I re misurati»). Uno scontro per lancio:
 ##   timeout 100 godot --headless --fixed-fps 30 --path . --script tools/godot/king_arena.gd -- --king=frost --gear=wolf --level=21
-##       --weapon=hammer_smith [--skill=0.6] [--seed=1] [--food=4] [--whole] [--moves=0: senza Giro e Balzo]
+##       (--gear=raven+jarl:boots:helmet = corvo, con stivali ed elmo dello jarl) --weapon=hammer_smith [--skill=0.6] [--seed=1] [--food=4] [--whole] [--moves=0: senza Giro e Balzo]
 ##       [--cures=bandage_base:6,stew_hunter:3,potion_frost:2]   (proprio queste, al posto di `food` unguenti, bende e carni)
 ##       [--life=1.2] [--hurt=1.1] [--hp=0.85]   (prova: vita e danni del re moltiplicati; vita con cui ci si arriva)
 ##   --dead=orm --land=dark_wood al posto di --king: il morto col nome in fondo alla cripta di quella terra (urli e doni sono quelli
@@ -170,7 +170,11 @@ func _dress() -> void:
 	root.get_node("Seasons").days = 2 if _moves else 0   # dalla seconda uscita Giro e Balzo si sanno (e non nevica)
 	_progress.learn(StringName("galdr_" + SONGS[_king_name][_rng.randi() % SONGS[_king_name].size()]))   # va sul pulsante da sé
 	for part in ["helmet", "coat", "bracers", "trousers", "boots"]:
-		var piece := load("res://data/items/wear/wear_%s_%s.tres" % [part, _gear])
+		var outfit := _gear.get_slice("+", 0)      # «raven+jarl:boots:helmet»: a metà di un grado
+		for other in _gear.split("+").slice(1):
+			if part in other.split(":"):
+				outfit = other.get_slice(":", 0)
+		var piece := load("res://data/items/wear/wear_%s_%s.tres" % [part, outfit])
 		_player.inventory.add_item(piece)
 		_player.wear_item(piece)
 	var weapon: Resource = load("res://data/items/weapons/weapon_%s.tres" % _weapon)

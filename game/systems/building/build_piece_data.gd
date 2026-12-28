@@ -5,7 +5,7 @@ extends Resource
 ## più la sua scena. Si costruisce sempre il pezzo della colonna (livello 1); i livelli sopra sono una catena
 ## (`upgrade`) e non stanno nella colonna.
 
-## STATION: banco, fucina… (CraftingStation), uno per tipo su una casella libera, anche senza pavimento.
+## STATION: banco, fucina… (CraftingStation), uno per tipo (di più con `more_at`) su una casella libera, anche senza pavimento.
 ## DECOR: arredo di casa (tavolo, pelliccia, trofeo…), quanti se ne vuole; con `passable` ci si cammina sopra.
 ## HEARTH: il focolare, che c'è sempre e si può solo spostare (BasePlot).
 enum Kind { FLOOR, WALL, CHEST, STATION, DECOR, HEARTH }

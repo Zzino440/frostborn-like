@@ -17,26 +17,33 @@ signal took                            ## legna presa: il suono è della scheda
 signal ate
 
 var _player: Node
-var _count: Label
-var _bar: ProgressBar
-var _next: Label
+var _huts: Array[Woodcutter] = []      ## un capanno, o due dal focolare 5: una catasta a testa
+var _counts: Array[Label] = []
+var _bars: Array[ProgressBar] = []
+var _nexts: Array[Label] = []
 
 
 func _init(player: Node) -> void:
 	_player = player
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override(&"separation", 14)
-	var hut := Homestead.hut()
-	if not hut:
+	_huts = Homestead.huts()
+	if _huts.is_empty():
 		add_child(_no_hut())
 		return
-	add_child(_pile(hut))
+	var piles := HBoxContainer.new()
+	piles.add_theme_constant_override(&"separation", 14)
+	add_child(piles)
+	for hut in _huts:
+		var pile := _pile(hut)
+		pile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		piles.add_child(pile)
 	add_child(_food())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 14)
 	add_child(row)
 	for i in HELPERS.size():
-		row.add_child(_helper(HELPERS[i], HELPS[i], hut))
+		row.add_child(_helper(HELPERS[i], HELPS[i], _huts[0]))
 	var tick := Timer.new()
 	tick.autostart = true
 	tick.timeout.connect(_tell_time)
@@ -55,16 +62,20 @@ func _pile(hut: Woodcutter) -> Control:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(words)
 	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", 10)
 	words.add_child(line)
-	var title := HomeParts.label("Catasta piena: aspetta te" if Homestead.state() == &"full" else "Sta spaccando", &"TitleLabel")
+	var title := HomeParts.label(("Catasta piena: aspetta te" if _huts.size() == 1 else "Piena") if hut.stock() >= hut.most() else "Sta spaccando", &"TitleLabel")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(title)
-	_count = HomeParts.label("", &"TitleLabel", HomeParts.AMBER)
-	line.add_child(_count)
-	_bar = HomeParts.bar(0.0, hut.most())
-	words.add_child(_bar)
-	_next = HomeParts.label("", &"DimLabel")
-	words.add_child(_next)
+	var count := HomeParts.label("", &"TitleLabel", HomeParts.AMBER)
+	line.add_child(count)
+	var bar := HomeParts.bar(0.0, hut.most())
+	words.add_child(bar)
+	var next := HomeParts.label("", &"DimLabel")
+	words.add_child(next)
+	_counts.append(count)
+	_bars.append(bar)
+	_nexts.append(next)
 	var take := HomeParts.button("Prendi la legna" if hut.stock() > 0 else "Niente da prendere", &"AccentButton", hut.stock() > 0)
 	take.pressed.connect(func() -> void:
 		var got := 0
@@ -78,13 +89,15 @@ func _pile(hut: Woodcutter) -> Control:
 
 ## Ogni secondo cambiano solo questi tre: i pulsanti restano sotto il dito.
 func _tell_time() -> void:
-	var hut := Homestead.hut()
-	if not hut:
-		return
-	_count.text = "%d / %d" % [hut.stock(), hut.most()]
-	_bar.value = hut.stock() + (hut.done if hut.stock() < hut.most() else 0.0)
-	_next.text = "Riprende appena fai posto." if hut.stock() >= hut.most() else \
-			"Un legno ogni %s, il prossimo fra %s. Ogni tuo viaggio vale un'ora." % [HomeParts.time(hut.wood_time()), HomeParts.time((1.0 - hut.done) * hut.wood_time())]
+	for i in _huts.size():
+		var hut := _huts[i]
+		if not is_instance_valid(hut):
+			continue
+		_counts[i].text = "%d / %d" % [hut.stock(), hut.most()]
+		_bars[i].value = hut.stock() + (hut.done if hut.stock() < hut.most() else 0.0)
+		_nexts[i].text = "Riprende appena fai posto." if hut.stock() >= hut.most() else \
+				("Un legno ogni %s, il prossimo fra %s." % [HomeParts.time(hut.wood_time()), HomeParts.time((1.0 - hut.done) * hut.wood_time())]
+				+ (" Ogni tuo viaggio vale un'ora." if _huts.size() == 1 else ""))
 
 
 # --- il cibo --------------------------------------------------------------

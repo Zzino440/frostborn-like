@@ -30,4 +30,4 @@ cold = 0.3
 landmark = "Il cerchio di pietre"
 landmark_path = "res://game/world/zones/dead_forest/stone_circle.tscn"
 harvest = ExtResource("10")
-harvest_count = 24
+harvest_count = 14

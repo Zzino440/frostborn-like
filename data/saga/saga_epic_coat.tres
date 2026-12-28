@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1")
 id = &"saga_epic_coat"
-chapter = 3
-order = 10
+chapter = 4
+order = 4
 title = "Lupo o jarl"
 text = "Dal Crafting: giacca del lupo o corazza dello jarl."
 event = &"made"

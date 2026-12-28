@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="HearthLevelData" format=3]
 
+[ext_resource type="Resource" path="res://data/items/resources/res_ingot_iron_base.tres" id="x_res_ingot_iron_base"]
 [ext_resource type="Script" path="res://game/systems/hearth/hearth_level_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="2"]
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_hard.tres" id="c0"]
@@ -21,12 +22,13 @@ script = ExtResource("1")
 level = 5
 title = "Fuoco del fabbro"
 cost = Dictionary[ExtResource("2"), int]({
-ExtResource("c0"): 8,
-ExtResource("c1"): 4,
-ExtResource("c2"): 3
+ExtResource("c0"): 12,
+ExtResource("c1"): 6,
+ExtResource("x_res_ingot_iron_base"): 10,
+ExtResource("c2"): 8
 })
 king = &"enemy_king_hunter"
-opens = PackedStringArray("Incudine: armi e abiti rari", "Un baule in più", "Tettoia: più posto per la legna", "Un secondo orto")
+opens = PackedStringArray("Incudine: armi e abiti rari", "Un baule in più", "Tettoia: più posto per la legna", "Un secondo orto e un secondo capanno")
 icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1"), ExtResource("h0"), ExtResource("h1")])
 chests = 1
 rest = Array[ExtResource("stat")]([SubResource("rest0")])

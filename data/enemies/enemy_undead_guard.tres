@@ -80,10 +80,10 @@ windup = 0.43
 moves = Array[ExtResource("r4")]([SubResource("m_cut"), SubResource("m_bash")])
 guard = 0.7
 drops = Dictionary[ExtResource("r3"), int]({
-ExtResource("r10"): 2,
-ExtResource("r11"): 1
+ExtResource("r10"): 2
 })
 chance_drops = Dictionary[ExtResource("r3"), float]({
+ExtResource("r11"): 0.4,
 ExtResource("r12"): 0.4,
 ExtResource("r13"): 0.15
 })

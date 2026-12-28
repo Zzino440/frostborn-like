@@ -10,12 +10,12 @@ id = &"req_wood_hard_red"
 chapter = 2
 order = 8
 title = "Tronchi neri"
-text = "Venti pezzi di legno duro."
+text = "Otto pezzi di legno duro."
 event = &"gathered"
 target = &"res_wood_hard"
-quantity = 20
+quantity = 8
 place = &"place_dead_forest"
 fame = 120
 rewards = Dictionary[ExtResource("2"), int]({
-ExtResource("r0"): 2
+ExtResource("r0"): 1
 })

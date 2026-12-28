@@ -8,12 +8,12 @@
 script = ExtResource("1")
 id = &"saga_king_frost"
 chapter = 3
-order = 13
+order = 12
 title = "Skarde il Gelido"
 text = "Colpisce chi si ferma. Le strisce di ghiaccio durano."
 event = &"king"
 target = &"enemy_king_frost"
 fame = 300
 rewards = Dictionary[ExtResource("2"), int]({
-ExtResource("r0"): 3
+ExtResource("r0"): 2
 })

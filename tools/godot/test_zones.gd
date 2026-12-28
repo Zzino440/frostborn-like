@@ -10,12 +10,12 @@ extends SceneTree
 ## Esce con 0 se tutto passa (riga finale `ZONES ok`), 1 altrimenti.
 
 const LANDS := {
-	"dark_wood": {tree = "tree_oak", trees = Vector2i(5, 7), ore = {}, foes = ["bear", "raider", "archer", "wolf_black"]},
-	"rock_gorge": {tree = "", trees = Vector2i.ZERO, ore = {&"deposit_copper": Vector2i(3, 4), &"deposit_iron": Vector2i(1, 2)}, places = 2,
+	"dark_wood": {tree = "tree_oak", trees = Vector2i(1, 1), ore = {}, foes = ["bear", "raider", "archer", "wolf_black"]},
+	"rock_gorge": {tree = "", trees = Vector2i.ZERO, ore = {&"deposit_copper": Vector2i(1, 1), &"deposit_iron": Vector2i(1, 2)}, places = 2,
 			foes = ["raider", "archer", "bear", "wolf_black"]},
 	"dead_forest": {tree = "tree_oak_bare", trees = Vector2i(2, 3), ore = {&"deposit_frost": Vector2i(0, 1)},
 			foes = ["undead_guard", "draugr_frost", "wolf_frost"]},
-	"iron_peaks": {tree = "", trees = Vector2i.ZERO, ore = {&"deposit_frost": Vector2i(3, 4), &"deposit_iron": Vector2i(3, 4)}, places = 2,
+	"iron_peaks": {tree = "", trees = Vector2i.ZERO, ore = {&"deposit_frost": Vector2i(1, 2), &"deposit_iron": Vector2i(1, 2), &"deposit_copper": Vector2i(2, 3)}, places = 2,
 			foes = ["undead_guard", "draugr_frost", "wolf_frost"]},
 }
 const GREEN := ["pine_forest", "stone_field"]

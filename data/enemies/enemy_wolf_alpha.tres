@@ -95,7 +95,7 @@ moves = Array[ExtResource("r4")]([SubResource("m_bite"), SubResource("m_leap"), 
 phases = PackedFloat32Array(0.7)
 phase_pace = 0.85
 drops = Dictionary[ExtResource("r3"), int]({
-ExtResource("r10"): 2,
+ExtResource("r10"): 1,
 ExtResource("r11"): 2,
 ExtResource("r12"): 2
 })

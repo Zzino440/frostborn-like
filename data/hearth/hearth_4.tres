@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="HearthLevelData" format=3]
 
+[ext_resource type="Resource" path="res://data/items/resources/res_leather_base.tres" id="x_res_leather_base"]
 [ext_resource type="Script" path="res://game/systems/hearth/hearth_level_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://cpvmvjh0umyos" path="res://game/items/item_data.gd" id="2"]
 [ext_resource type="Resource" path="res://data/items/resources/res_plank_base.tres" id="c0"]
@@ -15,11 +16,12 @@ script = ExtResource("1")
 level = 4
 title = "Gran fuoco"
 cost = Dictionary[ExtResource("2"), int]({
-ExtResource("c0"): 10,
-ExtResource("c1"): 4,
-ExtResource("c2"): 2
+ExtResource("c0"): 24,
+ExtResource("c1"): 14,
+ExtResource("x_res_leather_base"): 10,
+ExtResource("c2"): 5
 })
 king = &"enemy_king_hunter"
-opens = PackedStringArray("Telaio: tessuto", "Un mercante si ferma da te", "Un baule in più, 40 posti a banco e telaio", "Ceppo grande: più svelto a spaccare")
+opens = PackedStringArray("Telaio: tessuto", "Un mercante si ferma da te", "Un baule in più", "Ceppo grande: più svelto a spaccare")
 icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1"), ExtResource("i2"), ExtResource("h0")])
 chests = 1
